@@ -1,0 +1,1024 @@
+diff --git a/assets/scripts/core/managers/CloudSaveSync.ts b/assets/scripts/core/managers/CloudSaveSync.ts
+index 1587e22fc4..ac701e79e9 100644
+--- a/assets/scripts/core/managers/CloudSaveSync.ts
++++ b/assets/scripts/core/managers/CloudSaveSync.ts
+@@ -14,6 +14,39 @@ export interface CloudSaveSyncPort {
+     isServerConfigured(): boolean;
+     syncDelta(baseSave: object, currentSave: object): Promise<SaveSyncOutcome>;
+     resetFuCloudCheck?(): void;
++    setSnapshotGate?(gate: (cloud: object) => string | null): void;
++    clearHeldCloud?(): void;
++    recheckHeldCloud?(): Promise<'same' | 'changed' | 'failed'>;
++    acceptHeldCloud?(): void;
++    overwriteHeldCloud?(save: object): Promise<'done' | 'changed' | 'failed'>;
++}
++
++/** 玩家二選一用到的本機能力；沒給就不能選「用雲端的」 */
++export interface CloudChoicePorts {
++    /** 本機主存檔另存一份並讀回確認 */
++    backup(): Promise<boolean>;
++    /** 把記憶體（已換成雲端那份）寫進本機 */
++    persist(): Promise<unknown>;
++    inBattle(): boolean;
++    notify(): void;
++}
++
++export interface CloudChoiceSide { year: number | null; season: number | null; savedAt: string | null }
++export interface CloudChoice {
++    local: CloudChoiceSide;
++    cloud: CloudChoiceSide;
++    /** 雲端那份殘缺就只能用這台的 */
++    canUseCloud: boolean;
++}
++export type CloudChoiceResult = 'done' | 'changed' | 'failed' | 'battle' | 'backup-failed';
++
++/** 雲端檔內容可用（只是舊、另一局、沒有存檔時間）：玩家可以選雲端；其餘（殘缺）只能用這台的 */
++const CHOOSABLE_REASONS: ReadonlySet<string> = new Set(['same game behind local', 'other game', 'no savedAt', 'cloud changed']);
++
++function sideOf(save: unknown): CloudChoiceSide {
++    const s = (save ?? {}) as { gameTime?: { currentYear?: unknown; currentSeason?: unknown }; savedAt?: unknown };
++    const num = (v: unknown): number | null => (typeof v === 'number' ? v : null);
++    return { year: num(s.gameTime?.currentYear), season: num(s.gameTime?.currentSeason), savedAt: typeof s.savedAt === 'string' ? s.savedAt : null };
+ }
+ 
+ export interface CloudSaveSyncSessionPort {
+@@ -25,11 +58,52 @@ export interface CloudSaveSyncSessionPort {
+ /** 衝突套用失敗時發出的事件；畫面端收到後顯示重試 */
+ export const EVENT_SAVE_APPLY_FAILED = 'SAVE_APPLY_FAILED';
+ 
++/** 雲端那份等玩家選時發出 */
++export const EVENT_CLOUD_CHOICE = 'CLOUD_SAVE_CHOICE';
++
+ /** 伺服器不認得、只存本機的天下欄位（與 WORLD_SAVE_KEYS 同步）＋城主字串；只能從同一份存檔補回 */
+ const WORLD_OWNED_ROOTS: ReadonlySet<string> = new Set([
+     'worldCities', 'worldWars', 'worldPacts', 'worldLordPlans', 'worldOfficers', 'worldRulers', 'pendingAcademyYearSeasons', 'worldCityOwners',
+ ]);
+ 
++type Loose = Record<string, unknown>;
++const filled = (v: unknown): boolean => !!v && typeof v === 'object' && Object.keys(v as object).length > 0;
++const seasonsOf = (save: Loose): number => {
++    const t = (save.gameTime ?? {}) as { totalSeasonsElapsed?: number; currentYear?: number; currentSeason?: number };
++    return t.totalSeasonsElapsed ?? ((t.currentYear ?? 1) - 1) * 4 + (t.currentSeason ?? 1);
++};
++
++/**
++ * 雲端快照是不是殘缺到不能套（local＝最近一次本機完整存檔）；是就回原因。
++ * 名冊很少的新手局、沒有城池欄位的舊版雲端檔照常套用。
++ */
++export function cloudOverwriteProblem(cloud: unknown, local: Loose | null): string | null {
++    if (!filled(cloud) || Array.isArray(cloud)) return 'empty';
++    if (!local) return null;
++    const c = cloud as Loose;
++    for (const key of ['schemaVersion', 'gameTime', 'roster', 'deck']) {
++        if (local[key] !== undefined && (c[key] === undefined || c[key] === null)) return `missing ${key}`;
++    }
++    const time = c.gameTime as { currentYear?: unknown; currentSeason?: unknown } | undefined;
++    if (local.gameTime !== undefined && !(typeof time?.currentYear === 'number' && typeof time.currentSeason === 'number')) return 'bad gameTime';
++    if (Array.isArray(local.deck) && !Array.isArray(c.deck)) return 'bad deck';
++    if (filled(local.roster) && !(Array.isArray(c.roster) && c.roster.length > 0)) return 'empty roster';
++    if (filled(local.cityEconomy) && c.cityEconomy !== undefined && !filled(c.cityEconomy)) return 'empty cityEconomy';
++    return null;
++}
++
++/** 衝突時不可自動處理、要問玩家的原因：殘缺，或內容完整但另一局／進度倒退／沒有存檔時間 */
++export function cloudHoldReason(cloud: unknown, local: Loose | null): string | null {
++    const problem = cloudOverwriteProblem(cloud, local);
++    if (problem !== null || !local) return problem;
++    const c = cloud as Loose;
++    // 另一局（含沒有 npcPlayerId 的新局）不論進度多寡都問
++    if (local.npcPlayerId && c.npcPlayerId !== local.npcPlayerId) return 'other game';
++    if (seasonsOf(c) < seasonsOf(local)) return 'same game behind local';
++    if (local.savedAt !== undefined && !c.savedAt) return 'no savedAt';
++    return null;
++}
++
+ const SUCCESS_STATUSES =new Set<SaveSyncOutcome['status']>(['synced', 'merged', 'server-wins']);
+ 
+ function cloneSave<T extends object>(value: T): T {
+@@ -45,6 +119,9 @@ export class CloudSaveSync {
+     private _lastSyncedAt: number | null = null;
+     /** 套用失敗、等玩家重試的那份存檔 */
+     private _failed: PlayerSaveSnapshot | null = null;
++    private _blockedReason: string | null = null;
++    /** 最近一次被擋下的雲端快照原因（本機保留）；沒擋過為 null */
++    public get blockedReason(): string | null { return this._blockedReason; }
+ 
+     public get lastSyncedAt(): number | null { return this._lastSyncedAt; }
+ 
+@@ -58,11 +135,69 @@ export class CloudSaveSync {
+         /** 功能旗標關閉時只留本機、不上傳的頂層欄位（lifeBonds、lifeChildren）；未提供＝全部照常同步 */
+         private readonly heldBackRoots: () => readonly string[] = () => [],
+         private readonly notifyApplyFailed: () => void = () => undefined,
+-    ) {}
++        private readonly choice: CloudChoicePorts | null = null,
++    ) {
++        sync.setSnapshotGate?.((cloud) => cloudHoldReason(cloud, this.lastLocal));
++    }
++
++    /** 扣住、等玩家選的雲端那份 */
++    private _held: { snapshot: object; reason: string } | null = null;
++    private _choosing = false;
++    /** 正在套用玩家選的雲端那份（含套用失敗等重試） */
++    private _takingCloud = false;
++    private _applying = false;
++
++    public get pendingChoice(): CloudChoice | null {
++        if (!this._held || this._failed) return null;
++        const canUseCloud = !!this.choice && CHOOSABLE_REASONS.has(this._held.reason);
++        return { local: sideOf(this.lastLocal), cloud: sideOf(this._held.snapshot), canUseCloud };
++    }
++
++    /** 用這台的：本機完整存檔覆蓋雲端 */
++    public async chooseLocal(): Promise<CloudChoiceResult> {
++        if (this._choosing || this._failed || !this._held || !this.lastLocal || !this.sync.overwriteHeldCloud) return 'failed';
++        if (this.choice?.inBattle()) return 'battle';
++        this._choosing = true;
++        try {
++            const sent = cloneSave(this.lastLocal);
++            const result = await this.sync.overwriteHeldCloud(sent);
++            if (result === 'done') {
++                this.baseSave = sent;
++                this._held = null;
++                this._lastSyncedAt = Date.now();
++            }
++            return result;
++        } finally {
++            this._choosing = false;
++        }
++    }
++
++    /** 用雲端的：本機先備份並讀回確認，才套用、寫進本機、恢復同步 */
++    public async chooseCloud(): Promise<CloudChoiceResult> {
++        if (this._choosing || !this.choice || !this.pendingChoice?.canUseCloud) return 'failed';
++        this._choosing = true;
++        try {
++            const recheck = await this.sync.recheckHeldCloud?.() ?? 'failed';
++            if (recheck !== 'same') return recheck;
++            if (this.choice.inBattle()) return 'battle';
++            if (!(await this.choice.backup().catch(() => false))) return 'backup-failed';
++            // 備份途中可能開打
++            if (this.choice.inBattle()) return 'battle';
++            this._takingCloud = true;
++            return (await this._apply(this._fromCloud(this._held!.snapshot))) ? 'done' : 'failed';
++        } finally {
++            this._choosing = false;
++        }
++    }
+ 
+     /** 讀檔完成：以讀到的存檔作為之後 delta 的基準（只在有伺服器時才需要保存） */
+     public onLoaded(snapshot: PlayerSaveSnapshot): void {
+         this._failed = null; // 記憶體已完整換成一份存檔，舊的重試作廢
++        // 回大廳重讀同一局時保留待選；換了一局才作廢。套用中途發的讀檔事件不算
++        if (!this._applying) {
++            this._takingCloud = false;
++            if (this.lastLocal && this.lastLocal.npcPlayerId !== snapshot.npcPlayerId) { this._held = null; this.sync.clearHeldCloud?.(); }
++        }
+         this.sync.resetFuCloudCheck?.(); // 換了一局（含換帳號、還原）：雲端要重新確認
+         if (!this.sync.isServerConfigured()) return;
+         this.baseSave = cloneSave(snapshot);
+@@ -76,14 +211,33 @@ export class CloudSaveSync {
+         this.lastLocal = current as unknown as Record<string, unknown>;
+         const base = this.baseSave ?? {};
+         const outcome = await this.sync.syncDelta(base, current);
+-        if (outcome.status !== 'skipped') this.baseSave = current;
++        if (outcome.status !== 'skipped' && outcome.status !== 'held') this.baseSave = current;
+         if (SUCCESS_STATUSES.has(outcome.status)) this._lastSyncedAt = Date.now();
+     }
+ 
+     /** 同步衝突已解決：伺服器（或合併後）存檔取代記憶體存檔，並告知玩家 */
+     public async onConflictResolved(outcome: SaveSyncOutcome): Promise<void> {
++        if (outcome.status === 'held') {
++            this._hold(outcome.snapshot, outcome.reason);
++            return;
++        }
+         if (outcome.status !== 'merged' && outcome.status !== 'server-wins') return;
+-        const snapshot = { ...(outcome.snapshot as PlayerSaveSnapshot) } as PlayerSaveSnapshot & Record<string, unknown>;
++        // 殘缺的雲端快照：記憶體與磁碟都不動，改問玩家（另一局／倒退已在上傳端的閘門扣住）
++        const problem = cloudOverwriteProblem(outcome.snapshot, this.lastLocal);
++        this._blockedReason = problem;
++        if (problem !== null) { this._hold(outcome.snapshot, problem); return; }
++        await this._apply(this._fromCloud(outcome.snapshot));
++    }
++
++    private _hold(snapshot: object, reason: string): void {
++        this._held = { snapshot, reason };
++        this._blockedReason = reason;
++        this.choice?.notify();
++    }
++
++    /** 雲端快照要套進記憶體前：補回只存本機的欄位 */
++    private _fromCloud(cloud: object): PlayerSaveSnapshot {
++        const snapshot = { ...(cloud as PlayerSaveSnapshot) } as PlayerSaveSnapshot & Record<string, unknown>;
+         // 旗標關閉的欄位從不上傳，伺服器版本必然沒有；把本機既有的值補回，不被衝突處理清掉
+         for (const root of this.heldBackRoots()) {
+             // firstYearRework 是在認「這是哪一局」：伺服器版不是同一局就不補，免得舊流程存檔被貼上新版標記
+@@ -98,13 +252,16 @@ export class CloudSaveSync {
+             if (WORLD_OWNED_ROOTS.has(root) && !sameSave) continue;
+             if (snapshot[root] === undefined && this.lastLocal?.[root] !== undefined) snapshot[root] = cloneSave(this.lastLocal[root] as object);
+         }
++        // 舊版雲端檔沒有城池欄位：同一局就沿用本機的
++        if (sameSave && snapshot.cityEconomy === undefined && this.lastLocal?.cityEconomy !== undefined) snapshot.cityEconomy = cloneSave(this.lastLocal.cityEconomy as object) as never;
+         // 雲端蓋下來的檔不走讀檔驗證，這裡補併（開關關著時原樣）
+-        await this._apply(migrateFuMerge(snapshot) as typeof snapshot);
++        return migrateFuMerge(snapshot) as typeof snapshot;
+     }
+ 
+     /** 玩家按重試：再套一次失敗的那份；沒有待重試的回 true */
+     public async retryApply(): Promise<boolean> {
+-        return this._failed ? this._apply(this._failed) : true;
++        if (this._failed) return this._apply(this._failed);
++        return !this._held;
+     }
+ 
+     private async _apply(snapshot: PlayerSaveSnapshot): Promise<boolean> {
+@@ -112,14 +269,24 @@ export class CloudSaveSync {
+         try {
+             // 先解除上次的封鎖：套用途中舊檔補欄位會寫回一次
+             await this.session.reportSessionLoad?.(true);
++            this._applying = true;
+             await this.session.applySnapshot(snapshot);
++            // 玩家選的雲端檔要寫進本機才算數，寫不進去當成套用失敗
++            if (this._takingCloud) await this.choice!.persist();
+         } catch {
++            this._applying = false;
+             this._failed = base;
+             await this.session.reportSessionLoad?.(false);
+             this.notifyApplyFailed();
+             return false;
+         }
++        this._applying = false;
+         this._failed = null;
++        if (this._takingCloud) {
++            this._takingCloud = false;
++            this._held = null;
++            this.sync.acceptHeldCloud?.();
++        }
+         this.baseSave = base;
+         this._lastSyncedAt = Date.now();
+         this.notifyResolved();
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index fea94dd0c6..97c9507715 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -11821,6 +11821,9 @@ export class GameSession implements AcademyRecordPort {
+     }
+ 
+     /** 上一場結好了但還沒寫進存檔 */
++    /** 有還沒結束的戰鬥（期間不寫檔） */
++    public get hasOpenBattle(): boolean { return this._openBattles.size > 0; }
++
+     public get battleClaimUnsaved(): boolean {
+         return battleResumeEnabled() && this.savedBattleClaimId !== this._lastBattleClaimId;
+     }
+diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
+index 75b2dbc992..68f6baafd4 100644
+--- a/assets/scripts/core/managers/ServiceLoader.ts
++++ b/assets/scripts/core/managers/ServiceLoader.ts
+@@ -25,7 +25,7 @@ import { BattleSystem } from "../systems/BattleSystem";
+ import { NetworkService } from "../systems/NetworkService";
+ import { SyncManager, EVENT_SAVE_CONFLICT_RESOLVED } from "../systems/SyncManager";
+ import type { SaveSyncOutcome } from "../systems/SyncManager";
+-import { CloudSaveSync, EVENT_SAVE_APPLY_FAILED } from "./CloudSaveSync";
++import { CloudSaveSync, EVENT_CLOUD_CHOICE, EVENT_SAVE_APPLY_FAILED } from "./CloudSaveSync";
+ import { lifeBondsHeldBackRoots } from "../life/LifeBonds";
+ import { BATTLE_RESUME_HELD_BACK_ROOTS } from "../systems/BattleResumeHeldBack";
+ import { FIRST_YEAR_SAVE_HELD_BACK_ROOTS } from "../systems/FirstYearSaveHeldBack";
+@@ -461,7 +461,12 @@ export class ServiceLoader {
+         const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(FIRST_YEAR_SAVE_HELD_BACK_ROOTS, unionHeldBackRoots(unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots()), unionHeldBackRoots(BATTLE_RESUME_HELD_BACK_ROOTS, this.session.unknownSaveRoots())));
+         const cloud = new CloudSaveSync(this.sync, this.session, () => {
+             this.event.emit('SHOW_TOAST', { message: this.i18n.t('toast.save_synced_latest'), duration: 3 });
+-        }, lifeHeldBackRoots, () => { this.event.emit(EVENT_SAVE_APPLY_FAILED); });
++        }, lifeHeldBackRoots, () => { this.event.emit(EVENT_SAVE_APPLY_FAILED); }, {
++            backup: async () => (await this.saveService?.backupBeforeCloud()) ?? false,
++            persist: () => this.session.save(),
++            inBattle: () => this.session.hasOpenBattle,
++            notify: () => { this.event.emit(EVENT_CLOUD_CHOICE); },
++        });
+         // 生活圈結親生子旗標（PROG-2-12616）與事件紀錄旗標（lifeStory、lifeGossip）各自關閉時，對應欄位只留本機；兩者取聯集
+         this.sync.setHeldBackRoots(lifeHeldBackRoots);
+         this.cloudSave = cloud;
+diff --git a/assets/scripts/core/services/PlayerSaveService.ts b/assets/scripts/core/services/PlayerSaveService.ts
+index eddabbb3a5..3248b5656f 100644
+--- a/assets/scripts/core/services/PlayerSaveService.ts
++++ b/assets/scripts/core/services/PlayerSaveService.ts
+@@ -183,6 +183,7 @@ import { normalizeLifeProfileSave, type LifeProfileSave } from '../../shared/Lif
+ export const PLAYER_SAVE_KEY = 'player.save';
+ /** 備份槽的 key 後綴（DS-14）：主檔為 `<key>`，上一份有效存檔為 `<key>.bak` */
+ export const PLAYER_SAVE_BACKUP_SUFFIX = '.bak';
++export const PLAYER_SAVE_PRECLOUD_SUFFIX = '.precloud';
+ /** 「重新開始」前留的整局備份（PROG-2-12361）：只留最近一份，主檔、旁路鍵與相關資料一起存 */
+ export const PLAYER_SAVE_RESTART_SUFFIX = '.restart';
+ /** 對調還原時暫放目前這局的中繼鍵；成功後刪除，失敗時留著就不會遺失 */
+@@ -1365,6 +1366,26 @@ export class PlayerSaveService {
+         }
+     }
+ 
++    /** 採用雲端存檔前：目前主檔原樣另存到 `<key>.precloud`（只留最近一份），讀回一致且通過驗證才回 true */
++    public async backupBeforeCloud(): Promise<boolean> {
++        if (this.saveBlocked) return false;
++        try {
++            await this._ensureReady();
++            const job = this._writing.then(async () => {
++                const main = await this._adapter.get<unknown>(this._key);
++                if (main === null || !this._isValid(main)) return false;
++                const key = `${this._key}${PLAYER_SAVE_PRECLOUD_SUFFIX}`;
++                await this._adapter.set(key, main);
++                const back = await this._adapter.get<unknown>(key);
++                return back !== null && this._isValid(back) && comparable(back) === comparable(main);
++            });
++            this._writing = job.catch(() => undefined);
++            return await job;
++        } catch {
++            return false;
++        }
++    }
++
+     /** 清掉一份另存副本：進度最少的先清，同進度清最舊；沒有可清的回 false。只在正常存檔時用（讀檔失敗中不會走到這裡） */
+     private async _dropOldestCopy(): Promise<boolean> {
+         const found: { key: string; copy: RawCopy }[] = [];
+diff --git a/assets/scripts/core/systems/SyncManager.ts b/assets/scripts/core/systems/SyncManager.ts
+index 5ecceb3589..3e616eaa8d 100644
+--- a/assets/scripts/core/systems/SyncManager.ts
++++ b/assets/scripts/core/systems/SyncManager.ts
+@@ -59,6 +59,7 @@ export interface PulledSave {
+  * - synced：一次送成功。
+  * - merged：發生 409，已拉取伺服器最新存檔、把本機未送出的 delta 重新套上並送出；snapshot 是合併後的存檔。
+  * - server-wins：發生 409，重新套用失敗（或再次被拒）；保留伺服器版本，snapshot 是伺服器存檔，本機未送出的存檔變更作廢。
++ * - held：雲端那份不能自動處理，等玩家選；錨點不動、什麼都不上傳。
+  * - queued：離線，已排入佇列。
+  * - skipped：沒有設定伺服器或正在同步中。
+  * - failed：失敗（網路、拉取失敗等），本機狀態不變，之後可重試。
+@@ -67,6 +68,7 @@ export type SaveSyncOutcome =
+     | { status: 'synced' }
+     | { status: 'merged'; snapshot: object }
+     | { status: 'server-wins'; snapshot: object; reason: string }
++    | { status: 'held'; snapshot: object; reason: string }
+     | { status: 'queued' }
+     | { status: 'skipped' }
+     | { status: 'failed' };
+@@ -490,7 +492,7 @@ export class SyncManager {
+ 
+     private async syncNow(): Promise<void> {
+         if (this.writeGate && await this.isWriteClosed()) return;
+-        if (this.isSyncing || this.actionRecords.length === 0) return;
++        if (this.held || this.isSyncing || this.actionRecords.length === 0) return;
+         if (!this.isServerConfigured()) return; // 離線單機：資料留在本機佇列
+         
+         this.isSyncing = true;
+@@ -600,6 +602,7 @@ export class SyncManager {
+      */
+     public async syncDelta(baseSave: object, currentSave: object): Promise<SaveSyncOutcome> {
+         if (this.writeGate && await this.isWriteClosed()) return { status: 'skipped' };
++        if (this.held) return this.stillHeld();
+         if (this.isSyncing || !this.isServerConfigured()) return { status: 'skipped' };
+         if (!this.network?.isOnline) {
+             UCUFLogger.info(LogCategory.DATA, '[SyncManager] offline - queuing delta patch');
+@@ -643,6 +646,8 @@ export class SyncManager {
+                             patches = builder.build(pulled.snapshot, builder.applyStrict(healed, patches)) as SyncJsonPatch[];
+                         } catch (e) {
+                             this.deltaPatchQueue = [];
++                            const gated = this.holdIfGated(pulled);
++                            if (gated) return gated;
+                             return this.announceConflictOutcome({ status: 'server-wins', snapshot: pulled.snapshot, reason: `reapply failed: ${String((e as Error)?.message ?? e)}` });
+                         }
+                     }
+@@ -760,6 +765,80 @@ export class SyncManager {
+         this.queuePersistLocalState();
+     }
+ 
++    // ---------- 雲端那份等玩家選（只記在記憶體：重開後錨點仍是舊的，下次上傳再撞 409 重問） ----------
++
++    private held: { snapshot: object; anchorHash: string; reason: string } | null = null;
++    /** 回原因＝這份雲端存檔不可自動採用 */
++    private snapshotGate: ((cloud: object) => string | null) | null = null;
++    public setSnapshotGate(gate: (cloud: object) => string | null): void { this.snapshotGate = gate; }
++    public clearHeldCloud(): void { this.held = null; }
++
++    private stillHeld(): SaveSyncOutcome {
++        return { status: 'held', snapshot: this.held!.snapshot, reason: this.held!.reason };
++    }
++
++    private holdIfGated(pulled: PulledSave): SaveSyncOutcome | null {
++        const reason = this.snapshotGate?.(pulled.snapshot) ?? null;
++        if (reason === null) return null;
++        this.held = { ...pulled, reason };
++        this.deltaPatchQueue = [];
++        return this.announceConflictOutcome(this.stillHeld());
++    }
++
++    /** 玩家要採用雲端前再看一次：雲端又被寫過就換成新的那份、重新發事件問 */
++    public async recheckHeldCloud(): Promise<'same' | 'changed' | 'failed'> {
++        if (!this.held || !this.network?.isOnline) return 'failed';
++        const pulled = await this.pullLatest();
++        if (!pulled || !this.held) return 'failed';
++        if (pulled.anchorHash === this.held.anchorHash) return 'same';
++        this.held = { ...pulled, reason: this.snapshotGate?.(pulled.snapshot) ?? 'cloud changed' };
++        this.announceConflictOutcome(this.stillHeld());
++        return 'changed';
++    }
++
++    /** 雲端那份已套用並寫進本機：採用它的錨點，恢復上傳 */
++    public acceptHeldCloud(): void {
++        if (!this.held) return;
++        this.adoptServerAnchor(this.held.anchorHash);
++        this.held = null;
++    }
++
++    /** 玩家選本機：完整存檔覆蓋雲端。baseHash 用扣住的那份錨點，雲端又變過就 409、重新問，不硬蓋 */
++    public async overwriteHeldCloud(saveData: object): Promise<'done' | 'changed' | 'failed'> {
++        if (this.writeGate && await this.isWriteClosed()) return 'failed';
++        if (!this.held || this.isSyncing || !this.network?.isOnline) return 'failed';
++        this.isSyncing = true;
++        try {
++            const sentCount = this.actionRecords.length;
++            const request: FullSyncRequest = {
++                playerId: this.PLAYER_ID,
++                deviceId: this.deviceId,
++                sessionToken: this.sessionSecret,
++                baseHash: this.held.anchorHash,
++                saveData: this.withoutHeldBack(saveData, this.heldBackRoots()),
++                clientTimestamp: Date.now(),
++            };
++            const response = await fetch(`${this.serverUrl}/sync/full`, {
++                method: 'POST',
++                headers: { 'Content-Type': 'application/json' },
++                body: JSON.stringify(request),
++            });
++            if (response.status === 409) return (await this.recheckHeldCloud()) === 'changed' ? 'changed' : 'failed';
++            if (!response.ok) return 'failed';
++            const result: SyncEndpointResponse = await response.json();
++            this.held = null;
++            this.applySyncSuccess(sentCount, result.newHash, result.newSessionSecret);
++            this.deltaPatchQueue = [];
++            this.eventSystem?.emit(EVENT_SYNC_COMPLETE);
++            return 'done';
++        } catch (e) {
++            UCUFLogger.warn(LogCategory.DATA, '[SyncManager] overwrite cloud failed:', e);
++            return 'failed';
++        } finally {
++            this.isSyncing = false;
++        }
++    }
++
+     private announceConflictOutcome(outcome: SaveSyncOutcome): SaveSyncOutcome {
+         this.eventSystem?.emit(EVENT_SAVE_CONFLICT_RESOLVED, outcome);
+         return outcome;
+@@ -778,6 +857,8 @@ export class SyncManager {
+             UCUFLogger.warn(LogCategory.DATA, '[SyncManager] delta conflict (409) - pull latest save failed, will retry later');
+             return { status: 'failed' };
+         }
++        const gated = this.holdIfGated(pulled);
++        if (gated) return gated;
+         this.adoptServerAnchor(pulled.anchorHash);
+ 
+         const serverWins = (reason: string): SaveSyncOutcome => {
+@@ -815,6 +896,7 @@ export class SyncManager {
+      */
+     public async syncFull(saveData: object): Promise<SaveSyncOutcome> {
+         if (this.writeGate && await this.isWriteClosed()) return { status: 'skipped' };
++        if (this.held) return this.stillHeld();
+         if (this.isSyncing || !this.isServerConfigured()) return { status: 'skipped' };
+         this.isSyncing = true;
+         this.eventSystem?.emit(EVENT_SYNCING);
+@@ -843,6 +925,8 @@ export class SyncManager {
+                     UCUFLogger.warn(LogCategory.DATA, '[SyncManager] full sync conflict (409) - pull latest save failed, will retry later');
+                     return { status: 'failed' };
+                 }
++                const gated = this.holdIfGated(pulled);
++                if (gated) return gated;
+                 this.adoptServerAnchor(pulled.anchorHash);
+                 UCUFLogger.warn(LogCategory.DATA, '[SyncManager] full sync conflict (409) - keep server save');
+                 this.deltaPatchQueue = [];
+@@ -889,7 +973,7 @@ export class SyncManager {
+      */
+     public async flushCompressedActions(): Promise<void> {
+         if (this.writeGate && await this.isWriteClosed()) return;
+-        if (this.isSyncing || !this.isServerConfigured() || this.actionRecords.length === 0 || !this.network?.isOnline) return;
++        if (this.held || this.isSyncing || !this.isServerConfigured() || this.actionRecords.length === 0 || !this.network?.isOnline) return;
+ 
+         this.isSyncing = true;
+         try {
+diff --git a/assets/scripts/ui/components/CloudSaveChoice.ts b/assets/scripts/ui/components/CloudSaveChoice.ts
+new file mode 100644
+index 0000000000..5de81f9ffc
+--- /dev/null
++++ b/assets/scripts/ui/components/CloudSaveChoice.ts
+@@ -0,0 +1,59 @@
++/** 雲端存檔二選一：「用這台的／用雲端的」。按關閉＝之後再說（本機照玩、不上傳） */
++import type { Node } from 'cc';
++import type { CloudChoiceResult, CloudChoiceSide, CloudSaveSync } from '../../core/managers/CloudSaveSync';
++import { mountUiPopup } from '../kit/UiPopup';
++import { uiInk, uiLabel, uiMaterial, uiString, uiWrite } from '../kit/UiKitNodes';
++import type { UiButtonView, UiText } from '../kit/UiKitTypes';
++import { showUiToast } from '../kit/UiStatus';
++
++const t = (key: string, zhTW: string, ...args: string[]): UiText => ({ key: `ui.cloud_choice.${key}`, zhTW, args });
++
++function when(savedAt: string | null): string {
++    const at = savedAt ? new Date(savedAt) : null;
++    if (!at || Number.isNaN(at.getTime())) return '—';
++    const pad = (n: number): string => String(n).padStart(2, '0');
++    return `${at.getFullYear()}/${pad(at.getMonth() + 1)}/${pad(at.getDate())} ${pad(at.getHours())}:${pad(at.getMinutes())}`;
++}
++
++const args = (side: CloudChoiceSide): string[] => [String(side.year ?? '—'), String(side.season ?? '—'), when(side.savedAt)];
++
++const PROBLEMS: Partial<Record<CloudChoiceResult, UiText>> = {
++    failed: t('failed', '沒有成功，稍後再試。'),
++    battle: t('battle', '戰鬥結束後再選。'),
++    'backup-failed': t('backup_failed', '本機備份失敗，沒有套用。'),
++};
++
++export function showCloudSaveChoice(parent: Node, cloud: CloudSaveSync | null | undefined): void {
++    const pending = cloud?.pendingChoice;
++    if (!cloud || !pending || !parent.isValid) return;
++    const buttons: UiButtonView[] = [{ id: 'cloud.local', role: 'primary', text: t('use_local', '用這台的') }];
++    if (pending.canUseCloud) buttons.push({ id: 'cloud.remote', role: 'secondary', text: t('use_cloud', '用雲端的') });
++    let body: ReturnType<typeof uiLabel> | null = null;
++    const write = (w: number, h: number): void => {
++        if (!body) return;
++        const lines = [
++            uiString(t('local', '這台：第{0}年第{1}季　{2}', ...args(pending.local))),
++            uiString(t('cloud', '雲端：第{0}年第{1}季　{2}', ...args(pending.cloud))),
++            uiString(t('paused', '選好之前只存在這台，不會上傳。')),
++        ];
++        if (!pending.canUseCloud) lines.push(uiString(t('broken', '雲端那份不完整，不能使用。')));
++        uiWrite(body, lines.join('\n'), { x: 0, y: 0, w, h }, 14, true);
++        uiInk(body, uiMaterial(body.node), false);
++    };
++    const popup = mountUiPopup(parent, {
++        key: 'cloud-save-choice', size: 'medium', title: t('title', '要用哪一份進度？'),
++        buttons, close: { corner: true, mask: false },
++    }, (event) => {
++        if (event.type === 'relayout') write(event.width, event.height);
++        if (event.type === 'close') popup.destroy();
++        if (event.type !== 'press') return;
++        popup.destroy();
++        void (event.id === 'cloud.local' ? cloud.chooseLocal() : cloud.chooseCloud()).then((result) => {
++            const problem = PROBLEMS[result];
++            if (problem && parent.isValid) showUiToast({ key: 'cloud-save-choice', text: problem });
++        });
++    });
++    if (popup.content.children.length > 0) return;
++    body = uiLabel(popup.content, 'Body');
++    write(popup.contentSize().width, popup.contentSize().height);
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 9277a8d1f0..9003c25619 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -153,7 +153,8 @@ const lordAttackMemory = new Map<string, string>();
+ import { reloadApp } from '../../core/services/SaveRestartRunner';
+ import { warnVolatileSaveOnce } from '../components/VolatileSaveNotice';
+ import { installSavePausedHint } from '../components/SavePausedHint';
+-import { EVENT_SAVE_APPLY_FAILED } from '../../core/managers/CloudSaveSync';
++import { EVENT_CLOUD_CHOICE, EVENT_SAVE_APPLY_FAILED } from '../../core/managers/CloudSaveSync';
++import { showCloudSaveChoice } from '../components/CloudSaveChoice';
+ import { isLoadTimeoutError, SESSION_LOAD_TIMEOUT_MS, withTimeout } from '../../core/utils/LoadTimeout';
+ import { GeneralDetailComposite } from '../components/GeneralDetailComposite';
+ import { canOpenSoulInject, SOUL_INJECT_REASON_I18N_KEY, soulInjectCandidatesFor, type SoulInjectCandidate } from '../../core/systems/SoulInjectCandidates';
+@@ -1275,6 +1276,7 @@ export class LobbyScene extends Component {
+             bindLobbyShowToast(services().event),
+             bindUiBackRequested(services().event, () => this._closeTopLobbyOverlay()),
+             services().event.on(EVENT_SAVE_APPLY_FAILED, () => { this._setLobbyHidden(false); this._showSaveApplyRetry(); }),
++            services().event.on(EVENT_CLOUD_CHOICE, () => { this._setLobbyHidden(false); showCloudSaveChoice(this.node, services().cloudSave); }),
+         ];
+         void this._loadLimitedPoolSchedule();
+         // 為 LobbyScene 大背板生成穩定的組件背景
+@@ -1316,6 +1318,8 @@ export class LobbyScene extends Component {
+         if (!this._isNewPlayer) await this._catchUpSeasonEnd();
+         if (!this.node?.isValid) return; // PROG-2-9196: scene already destroyed (switched away), stop quietly
+         warnVolatileSaveOnce(this.node);
++        // 雲端進度在別的場景收到、或上次按了關閉：回大廳再問
++        showCloudSaveChoice(this.node, services().cloudSave);
+         // 開場優先（PROG-2-2223）：新玩家或讀檔接回開場時先掛開場面板、立刻顯示旁白，其餘面板之後再掛；
+         // 後掛的面板一律放在最上層，所以每掛一個就把開場面板拉回最上層。舊玩家照原順序。
+         const openingFirst = shouldMountOpeningFirst(this._isNewPlayer, services().session.openingPhase);
+diff --git a/i18n-requests/cloud-save-choice-1228.json b/i18n-requests/cloud-save-choice-1228.json
+new file mode 100644
+index 0000000000..7d1e5cb780
+--- /dev/null
++++ b/i18n-requests/cloud-save-choice-1228.json
+@@ -0,0 +1,75 @@
++{
++  "task": "cloud-save-choice-1228",
++  "requests": [
++    {
++      "key": "ui.cloud_choice.title",
++      "zhTW": "要用哪一份進度？",
++      "screen": "lobby",
++      "maxWidth": 10,
++      "note": "雲端存檔二選一"
++    },
++    {
++      "key": "ui.cloud_choice.use_local",
++      "zhTW": "用這台的",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "雲端存檔二選一"
++    },
++    {
++      "key": "ui.cloud_choice.use_cloud",
++      "zhTW": "用雲端的",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "雲端存檔二選一"
++    },
++    {
++      "key": "ui.cloud_choice.local",
++      "zhTW": "這台：第{0}年第{1}季　{2}",
++      "screen": "lobby",
++      "maxWidth": 34,
++      "note": "雲端存檔二選一"
++    },
++    {
++      "key": "ui.cloud_choice.cloud",
++      "zhTW": "雲端：第{0}年第{1}季　{2}",
++      "screen": "lobby",
++      "maxWidth": 34,
++      "note": "雲端存檔二選一"
++    },
++    {
++      "key": "ui.cloud_choice.paused",
++      "zhTW": "選好之前只存在這台，不會上傳。",
++      "screen": "lobby",
++      "maxWidth": 20,
++      "note": "雲端存檔二選一"
++    },
++    {
++      "key": "ui.cloud_choice.broken",
++      "zhTW": "雲端那份不完整，不能使用。",
++      "screen": "lobby",
++      "maxWidth": 18,
++      "note": "雲端存檔二選一"
++    },
++    {
++      "key": "ui.cloud_choice.failed",
++      "zhTW": "沒有成功，稍後再試。",
++      "screen": "lobby",
++      "maxWidth": 14,
++      "note": "雲端存檔二選一"
++    },
++    {
++      "key": "ui.cloud_choice.battle",
++      "zhTW": "戰鬥結束後再選。",
++      "screen": "lobby",
++      "maxWidth": 12,
++      "note": "雲端存檔二選一"
++    },
++    {
++      "key": "ui.cloud_choice.backup_failed",
++      "zhTW": "本機備份失敗，沒有套用。",
++      "screen": "lobby",
++      "maxWidth": 16,
++      "note": "雲端存檔二選一"
++    }
++  ]
++}
+diff --git a/tests/CloudOverwriteGuard.test.ts b/tests/CloudOverwriteGuard.test.ts
+new file mode 100644
+index 0000000000..55c4919ce3
+--- /dev/null
++++ b/tests/CloudOverwriteGuard.test.ts
+@@ -0,0 +1,50 @@
++/** 空的／殘缺的雲端快照不可蓋掉本機 */
++import { assert, TestSuite } from './TestRunner';
++import { CloudSaveSync, cloudHoldReason } from '../assets/scripts/core/managers/CloudSaveSync';
++
++const LOCAL = {
++    schemaVersion: 1, savedAt: 'x', npcPlayerId: 'me', gameTime: { currentYear: 3, currentSeason: 1, totalSeasonsElapsed: 8 },
++    roster: [{ id: 'a' }, { id: 'b' }], deck: ['a'], cityEconomy: { c1: { gold: 1 } },
++};
++const without = (key: string): Record<string, unknown> => { const s: Record<string, unknown> = { ...LOCAL }; delete s[key]; return s; };
++
++async function deliver(cloudSnapshot: unknown) {
++    const applied: any[] = [];
++    let reported = 0;
++    const cloud = new CloudSaveSync({ isServerConfigured: () => true, syncDelta: async () => ({ status: 'synced' }) },
++        { applySnapshot: async (s: any) => { applied.push(s); } }, () => undefined, () => [], () => undefined,
++        { backup: async () => true, persist: async () => undefined, inBattle: () => false, notify: () => { reported++; } });
++    cloud.onLoaded(LOCAL as any);
++    await cloud.onConflictResolved({ status: 'server-wins', snapshot: cloudSnapshot } as any);
++    return { applied, reported };
++}
++
++export function createCloudOverwriteGuardSuite(): TestSuite {
++    const suite = new TestSuite('CloudOverwriteGuard');
++    const bad: Array<[string, unknown]> = [
++        ['空物件', {}], ['缺名冊', without('roster')], ['空名冊', { ...LOCAL, roster: [] }], ['缺牌組', without('deck')], ['缺時間', without('gameTime')],
++        ['城池空', { ...LOCAL, cityEconomy: {} }],
++    ];
++    for (const [name, snapshot] of bad) {
++        suite.test(`擋：${name}`, async () => {
++            const r = await deliver(snapshot);
++            assert.equals(0, r.applied.length);
++            assert.equals(1, r.reported);
++        });
++    }
++    suite.test('另一局不論進度多寡都要問', () => {
++        for (const totalSeasonsElapsed of [0, 16]) assert.equals('other game', cloudHoldReason({ ...LOCAL, npcPlayerId: 'other', gameTime: { ...LOCAL.gameTime, totalSeasonsElapsed } }, LOCAL));
++    });
++    for (const [name, snapshot] of [['同局名冊很少', { ...LOCAL, roster: [{ id: 'a' }] }], ['舊版沒有城池欄位', without('cityEconomy')]] as Array<[string, unknown]>) {
++        suite.test(`不誤擋：${name}`, async () => {
++            assert.isTrue(cloudHoldReason(snapshot, LOCAL) === null);
++            const r = await deliver(snapshot);
++            assert.equals(1, r.applied.length);
++            assert.equals(0, r.reported);
++        });
++    }
++    suite.test('舊版雲端檔缺城池欄位：沿用本機', async () => {
++        assert.equals(1, Object.keys((await deliver(without('cityEconomy'))).applied[0].cityEconomy ?? {}).length);
++    });
++    return suite;
++}
+diff --git a/tests/CloudSaveChoice.test.ts b/tests/CloudSaveChoice.test.ts
+new file mode 100644
+index 0000000000..37ce2ec13a
+--- /dev/null
++++ b/tests/CloudSaveChoice.test.ts
+@@ -0,0 +1,285 @@
++/** 雲端存檔二選一：真 SyncManager／CloudSaveSync／GameSession／PlayerSaveService，對本機行程內的模擬同步伺服器 */
++import { assert, TestSuite } from './TestRunner';
++import { CloudSaveSync } from '../assets/scripts/core/managers/CloudSaveSync';
++import { GameSession, GAME_SESSION_EVENTS } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { SyncManager, EVENT_SAVE_CONFLICT_RESOLVED } from '../assets/scripts/core/systems/SyncManager';
++import { NetworkService } from '../assets/scripts/core/systems/NetworkService';
++import { EventSystem } from '../assets/scripts/core/systems/EventSystem';
++import { createDefaultPlayerStore, createSyncApp, PlayerStore } from '../server/src/sync';
++import { sys } from 'cc';
++
++const realFetch: typeof fetch | undefined = (globalThis as any).fetch;
++type Save = Record<string, any>;
++const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
++
++interface Rig {
++    adapter: MemoryStorageAdapter; session: GameSession; service: PlayerSaveService; sync: SyncManager; cloud: CloudSaveSync;
++    store: PlayerStore; calls: string[]; flags: { battle: boolean; applyBroken: boolean; asked: number; applyFailed: number };
++    local(): Save;
++    /** 雲端換成這份（別的裝置寫的：錨點跟著換） */
++    remote(snapshot: Save, anchor?: string): void;
++    server(): Save;
++    play(): Promise<void>;
++    /** 重開遊戲：同一份磁碟，全新的記憶體 */
++    restart(): Promise<void>;
++    close(): Promise<void>;
++}
++
++async function rig(): Promise<Rig> {
++    const store = createDefaultPlayerStore();
++    const app = createSyncApp(store, { log: () => undefined });
++    let server!: { close(cb: () => void): void };
++    const port = await new Promise<number>((resolve) => {
++        const listener = app.listen(0, '127.0.0.1', () => resolve((listener.address() as any).port));
++        server = listener;
++    });
++    const previousFetch = (globalThis as any).fetch;
++    const calls: string[] = [];
++    (globalThis as any).fetch = (url: string, init: any) => { calls.push(String(url).replace(/^.*\/sync/, '')); return realFetch!(url, init); };
++    // 全域替身用完要還原，免得影響後面的測試
++    const previousNetwork = (sys as any).getNetworkType;
++    (sys as any).getNetworkType = () => sys.NetworkType.LAN;
++    sys.localStorage.clear();
++    const adapter = new MemoryStorageAdapter();
++    const flags = { battle: false, applyBroken: false, asked: 0, applyFailed: 0 };
++    const jobs: Promise<unknown>[] = [];
++    const settle = async (): Promise<void> => { while (jobs.length) await jobs.shift(); };
++
++    const r = { adapter, store, calls, flags } as Rig;
++    const boot = async (): Promise<void> => {
++        const events = new EventSystem();
++        const net = new NetworkService();
++        const sync = new SyncManager();
++        net.setup(events);
++        sync.setServerUrl(`http://127.0.0.1:${port}`);
++        sync.setup(events, net);
++        await sync.whenHydrated();
++        const service = new PlayerSaveService(adapter);
++        const session = new GameSession(1);
++        session.setSaveService(service);
++        const apply = session.applySnapshot.bind(session);
++        session.applySnapshot = async (s) => { if (flags.applyBroken) throw new Error('apply broke'); await apply(s); };
++        const cloud = new CloudSaveSync(sync, session, () => undefined, () => [], () => { flags.applyFailed++; }, {
++            backup: () => service.backupBeforeCloud(), persist: () => session.save(),
++            inBattle: () => flags.battle, notify: () => { flags.asked++; },
++        });
++        session.setEventEmitter({ emit: (name: string, payload: any) => {
++            if (name === GAME_SESSION_EVENTS.Loaded) cloud.onLoaded(payload);
++            if (name === GAME_SESSION_EVENTS.Saved) jobs.push(cloud.onSaved(payload));
++        } } as any);
++        events.on(EVENT_SAVE_CONFLICT_RESOLVED, (o: any) => { jobs.push(cloud.onConflictResolved(o)); });
++        Object.assign(r, { sync, cloud, session, service });
++    };
++
++    // 本機：第 3 年第 1 季、名冊與牌組各一
++    await boot();
++    await r.session.save();
++    await r.session.load();
++    const seed = copy(r.session.createSnapshot()) as unknown as Save;
++    seed.savedAt = '2026-12-01T08:00:00.000Z';
++    Object.assign(seed.gameTime, { currentYear: 3, currentSeason: 1, totalSeasonsElapsed: 8 });
++    seed.roster = [{ id: 'zhang-fei', name: '張飛', hp: 100, maxHp: 100 }];
++    seed.deck = ['zhang-fei'];
++    await r.service.save(seed as any);
++    await r.session.load();
++
++    r.local = () => copy(r.session.createSnapshot()) as unknown as Save;
++    r.remote = (snapshot, anchor = 'OTHER_DEVICE') => { store.PLAYER_TEST_01.Save_Snapshot = copy(snapshot); store.PLAYER_TEST_01.Last_Sync_Hash = anchor; };
++    r.server = () => store.PLAYER_TEST_01.Save_Snapshot as Save;
++    r.play = async () => { await r.session.save(); await settle(); };
++    r.restart = async () => { await boot(); await r.session.load(); };
++    r.close = async () => {
++        await settle();
++        await r.sync.flushLocalState();
++        await new Promise<void>((resolve) => server.close(() => resolve()));
++        (globalThis as any).fetch = previousFetch;
++        (sys as any).getNetworkType = previousNetwork;
++        sys.localStorage.clear();
++    };
++    return r;
++}
++
++const year = (s: Save, y: number): Save => { Object.assign(s.gameTime, { currentYear: y, currentSeason: 1, totalSeasonsElapsed: (y - 1) * 4 }); return s; };
++const behind = (s: Save): Save => year(s, 2);
++const onDisk = async (r: Rig, key = 'player.save'): Promise<Save> => copy(await r.adapter.get<Save>(key)) as Save;
++
++export function createCloudSaveChoiceSuite(): TestSuite {
++    const suite = new TestSuite('CloudSaveChoice');
++    const test = (name: string, body: (r: Rig) => Promise<void>): void => {
++        suite.test(name, async () => { const r = await rig(); try { await body(r); } finally { await r.close(); } });
++    };
++    /** 雲端放這份、本機存一次（撞 409）後：問了玩家、兩邊都沒被改 */
++    const asks = async (r: Rig, cloudSave: Save, canUseCloud: boolean): Promise<void> => {
++        r.remote(cloudSave);
++        await r.play();
++        assert.equals(1, r.flags.asked);
++        assert.equals(canUseCloud, r.cloud.pendingChoice?.canUseCloud);
++        assert.equals(3, r.local().gameTime.currentYear);
++        assert.equals(3, (await onDisk(r)).gameTime.currentYear);
++        assert.equals(JSON.stringify(cloudSave), JSON.stringify(r.server()));
++    };
++
++    test('同局進度倒退：不套用不上傳，兩邊顯示年季與存檔時間', async (r) => {
++        const old = behind(r.local());
++        old.savedAt = '2026-11-01T00:00:00.000Z';
++        await asks(r, old, true);
++        const p = r.cloud.pendingChoice!;
++        assert.equals(3, p.local.year);
++        assert.equals(2, p.cloud.year);
++        assert.equals(1, p.cloud.season);
++        assert.equals(old.savedAt, p.cloud.savedAt);
++        assert.isTrue(!!p.local.savedAt);
++    });
++
++    test('漏擋：另一局但進度較多也要問', async (r) => asks(r, year({ ...r.local(), npcPlayerId: 'other' }, 9), true));
++    test('漏擋：沒有 npcPlayerId 的新局要問', async (r) => {
++        const s = year(r.local(), 9);
++        delete s.npcPlayerId;
++        await asks(r, s, true);
++    });
++    test('漏擋：gameTime 型別壞掉要問且不能用雲端', async (r) => asks(r, { ...r.local(), gameTime: 'broken' }, false));
++    test('漏擋：deck 型別壞掉要問且不能用雲端', async (r) => asks(r, { ...r.local(), deck: {} }, false));
++
++    test('誤擋：另一裝置重開的新局可以選雲端', async (r) => {
++        await asks(r, year({ ...r.local(), npcPlayerId: 'restarted' }, 1), true);
++        assert.equals('done', await r.cloud.chooseCloud());
++        assert.equals('restarted', (await onDisk(r)).npcPlayerId);
++    });
++    test('誤擋：缺 savedAt 的雲端檔可以選雲端', async (r) => {
++        const s = year(r.local(), 4);
++        delete s.savedAt;
++        await asks(r, s, true);
++        assert.equals('done', await r.cloud.chooseCloud());
++        assert.equals(4, (await onDisk(r)).gameTime.currentYear);
++    });
++
++    test('擋下後：用專屬通知，不走套用失敗；重試回 false、什麼都不做，本機照常存', async (r) => {
++        await asks(r, {}, false);
++        assert.equals(0, r.flags.applyFailed);
++        assert.isFalse(await r.cloud.retryApply());
++        await r.play();
++        assert.isFalse(r.service.saveBlocked);
++    });
++
++    test('未選之前停止上傳：之後存檔不送任何請求，壞雲端不會被疊上差異', async (r) => {
++        await asks(r, {}, false);
++        const anchor = r.sync.getAnchorHash();
++        const sent = r.calls.length;
++        year(r.local(), 3);
++        await r.play();
++        await r.play();
++        assert.equals('held', (await r.sync.syncFull(r.local())).status);
++        assert.equals(sent, r.calls.length);
++        assert.equals('{}', JSON.stringify(r.server()));
++        assert.equals(anchor, r.sync.getAnchorHash());
++    });
++
++    test('用這台的：完整存檔覆蓋雲端，之後照常同步', async (r) => {
++        await asks(r, {}, false);
++        assert.equals('failed', await r.cloud.chooseCloud());
++        assert.equals('done', await r.cloud.chooseLocal());
++        assert.equals(3, r.server().gameTime.currentYear);
++        assert.equals('zhang-fei', r.server().roster[0].id);
++        assert.isTrue(r.cloud.pendingChoice === null);
++        await r.play();
++        assert.equals(1, r.flags.asked);
++        assert.equals(r.store.PLAYER_TEST_01.Last_Sync_Hash, r.sync.getAnchorHash());
++    });
++
++    test('用雲端的：先備份原本機檔，套用後寫進本機並採用雲端錨點', async (r) => {
++        const before = await (async () => { await asks(r, behind(r.local()), true); return onDisk(r); })();
++        assert.equals('done', await r.cloud.chooseCloud());
++        assert.equals(2, r.local().gameTime.currentYear);
++        assert.equals(2, (await onDisk(r)).gameTime.currentYear);
++        assert.equals(JSON.stringify(before), JSON.stringify(await onDisk(r, 'player.save.precloud')));
++        assert.equals('OTHER_DEVICE', r.sync.getAnchorHash());
++        await r.play();
++        assert.equals(1, r.flags.asked);
++        assert.equals(2, r.server().gameTime.currentYear);
++    });
++
++    test('備份讀不回來就不套用', async (r) => {
++        await asks(r, behind(r.local()), true);
++        const set = r.adapter.set.bind(r.adapter);
++        r.adapter.set = async (key: string, value: unknown) => set(key, key.endsWith('.precloud') ? { broken: true } : value);
++        assert.equals('backup-failed', await r.cloud.chooseCloud());
++        assert.equals(3, r.local().gameTime.currentYear);
++        assert.equals(3, (await onDisk(r)).gameTime.currentYear);
++        assert.isTrue(!!r.cloud.pendingChoice);
++    });
++
++    test('重開遊戲後未選：下次存檔再問，兩邊仍沒被改', async (r) => {
++        await asks(r, behind(r.local()), true);
++        await r.restart();
++        assert.isTrue(r.cloud.pendingChoice === null);
++        await r.play();
++        assert.equals(2, r.flags.asked);
++        assert.equals(3, (await onDisk(r)).gameTime.currentYear);
++        assert.equals(2, r.server().gameTime.currentYear);
++    });
++
++    test('回大廳重讀同一局：待選還在', async (r) => {
++        await asks(r, behind(r.local()), true);
++        await r.session.load();
++        assert.isTrue(!!r.cloud.pendingChoice);
++    });
++
++    test('選擇前雲端又被寫過（409）：用這台的不硬蓋，重新問', async (r) => {
++        await asks(r, behind(r.local()), true);
++        r.remote(year(r.local(), 7), 'THIRD_DEVICE');
++        assert.equals('changed', await r.cloud.chooseLocal());
++        assert.equals(7, r.server().gameTime.currentYear);
++        assert.equals(2, r.flags.asked);
++        assert.equals(7, r.cloud.pendingChoice?.cloud.year);
++    });
++
++    test('選擇前雲端又被寫過：用雲端的不套舊的那份，重新問', async (r) => {
++        await asks(r, behind(r.local()), true);
++        r.remote(year(r.local(), 7), 'THIRD_DEVICE');
++        assert.equals('changed', await r.cloud.chooseCloud());
++        assert.equals(3, r.local().gameTime.currentYear);
++        assert.equals(7, r.cloud.pendingChoice?.cloud.year);
++    });
++
++    test('戰鬥進行中：收到只記下來，兩個選擇都不動作', async (r) => {
++        r.flags.battle = true;
++        await asks(r, behind(r.local()), true);
++        assert.equals('battle', await r.cloud.chooseCloud());
++        assert.equals('battle', await r.cloud.chooseLocal());
++        assert.equals(3, r.local().gameTime.currentYear);
++        assert.equals(2, r.server().gameTime.currentYear);
++    });
++
++    test('套用中途丟錯：停存、不採用錨點，重試成功才恢復', async (r) => {
++        await asks(r, behind(r.local()), true);
++        const anchor = r.sync.getAnchorHash();
++        r.flags.applyBroken = true;
++        assert.equals('failed', await r.cloud.chooseCloud());
++        assert.equals(1, r.flags.applyFailed);
++        assert.isTrue(r.service.saveBlocked);
++        assert.equals(anchor, r.sync.getAnchorHash());
++        assert.equals('failed', await r.cloud.chooseLocal());
++        r.flags.applyBroken = false;
++        assert.isTrue(await r.cloud.retryApply());
++        assert.equals(2, (await onDisk(r)).gameTime.currentYear);
++        assert.equals('OTHER_DEVICE', r.sync.getAnchorHash());
++    });
++
++    test('套用後寫不進本機：不採用錨點，重試寫成功才恢復', async (r) => {
++        await asks(r, behind(r.local()), true);
++        const anchor = r.sync.getAnchorHash();
++        const write = r.adapter.setIfMatches.bind(r.adapter);
++        r.adapter.setIfMatches = async () => { throw new Error('disk'); };
++        assert.equals('failed', await r.cloud.chooseCloud());
++        assert.equals(anchor, r.sync.getAnchorHash());
++        assert.equals(3, (await onDisk(r)).gameTime.currentYear);
++        r.adapter.setIfMatches = write;
++        assert.isTrue(await r.cloud.retryApply());
++        assert.equals(2, (await onDisk(r)).gameTime.currentYear);
++        assert.equals('OTHER_DEVICE', r.sync.getAnchorHash());
++    });
++
++    return suite;
++}
