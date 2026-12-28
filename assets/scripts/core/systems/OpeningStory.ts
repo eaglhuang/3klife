@@ -216,6 +216,16 @@ export function inviteDoneFromSeen(seen: Record<string, unknown> | undefined): b
     return seen?.[INVITE_DONE_SEEN_ID] !== undefined;
 }
 
+/**
+ * 大廳能不能掛邀約小卡（呼叫端唯一入口）：吃 storyMeta.seen 與本次是否跳過。
+ * 完成過 → 不掛；跳過且已過城市升級（seen 有 openingSeenId('upgrade')）→ 不掛；其餘 → 掛。
+ */
+export function inviteVisibleFromStory(seen: Record<string, unknown> | undefined, skipped: boolean): boolean {
+    if (inviteDoneFromSeen(seen)) return false;
+    const pastCityUpgrade = seen?.[openingSeenId('upgrade')] !== undefined;
+    return inviteRetryAllowed({ skipped, pastCityUpgrade }) || !skipped;
+}
+
 /** 邀約完成時寫入 seen 的紀錄（與 GameSession._setStorySeen 同形） */
 export function inviteDoneSeenRecord(nowMs: number): StorySeenRecord {
     return { at: nowMs, count: 1, choice: 'go' };

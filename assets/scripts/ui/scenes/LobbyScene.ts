@@ -475,7 +475,7 @@ import { INITIAL_SHOWCASE_ENTRIES, youthShowcaseEntries, type InitialShowcaseEnt
 import { isFirstYearReworkOn } from '../../core/systems/FirstYearFlow';
 import { recruitLinePath } from '../../core/dialogue/RecruitLineService';
 import { isFirstYearPopupCapOn, lobbyPopupBudget } from '../../core/systems/LobbyAutoPopupBudget';
-import { INVITE_VENUE_ID, inviteModelOfHeroine, invitePopupOpen, OPENING_STORY_STAGE_ID, openingStoryFlagged } from '../../core/systems/OpeningStory';
+import { INVITE_VENUE_ID, inviteModelOfHeroine, invitePopupOpen, inviteVisibleFromStory, OPENING_STORY_STAGE_ID, openingStoryFlagged } from '../../core/systems/OpeningStory';
 import { isOpeningInviteSettled, openOpeningInviteCard, relayoutOpeningInviteCard } from '../life/cocos/OpeningInviteCard';
 import { createNewPlayerOpeningFlow, INTRO_PANELS, OPENING_INTRO_DONE, SHOWCASE_DONE_EVENT, shouldMountOpeningFirst, introPanelsFor } from '../../core/systems/NewPlayerOpening';
 import { OPENING_BEAUTY_POOL_ID, openingBeautyCandidates } from '../../core/systems/OpeningBeauty';
@@ -7779,18 +7779,25 @@ export class LobbyScene extends Component {
         if (this._inviteNode?.isValid) { relayoutOpeningInviteCard(this._inviteNode); return; }
         if (isOpeningInviteSettled()) return;
         const s = services().session;
-        if (s.openingInviteDone()) return;
+        if (!inviteVisibleFromStory(s.openingSeenDict(), this._inviteSkipped)) return;
         const ev = s.nextOpeningStoryEvent();
         if (ev?.step !== 'invite') return;
         if (this._windows.hold('opening_invite', () => this._syncOpeningInvite())) return;
         const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node;
         if (!canvas?.isValid) return;
         const outcome = s.clearedStageIds.includes(OPENING_STORY_STAGE_ID) ? 'rescued' : 'escaped';
-        this._inviteNode = openOpeningInviteCard(canvas, inviteModelOfHeroine(ev.heroineId, outcome, INVITE_VENUE_ID), () => { this._inviteNode = null; });
+        this._inviteNode = openOpeningInviteCard(
+            canvas,
+            inviteModelOfHeroine(ev.heroineId, outcome, INVITE_VENUE_ID),
+            () => { this._inviteNode = null; },
+            () => { this._inviteSkipped = true; },
+        );
     }
 
     /** 開場邀約小卡的根節點；關閉或完成時由卡片清回 null */
     private _inviteNode: Node | null = null;
+    /** 本次遊戲按過「前往」卻走到跳過（不存檔）；搭配 inviteVisibleFromStory 判定能否再出現 */
+    private _inviteSkipped: boolean = false;
 
     private _openWindowIds(): string[] {
         if (!this.node?.isValid) return [];

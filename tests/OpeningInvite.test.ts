@@ -9,7 +9,7 @@ import type { PartState, PlayResult, SkillPlayInstance } from '../assets/scripts
 import { withPlayFallback } from '../assets/scripts/core/life/skillplay/SkillPlayZhFallback';
 import {
     INVITE_DONE_SEEN_ID, INVITE_VENUE_ID, OPENING_STORY_STAGE_ID, canGoFromTaskList, goInvite, inviteDoneFromSeen, inviteDoneSeenRecord,
-    inviteModelOf, inviteOutcomeOf, inviteRetryAllowed, invitePopupOpen, nextInviteEvent, openingHeroineOf, openingLineZh, openingSeenId, planInviteEntry,
+    inviteModelOf, inviteOutcomeOf, inviteRetryAllowed, inviteVisibleFromStory, invitePopupOpen, nextInviteEvent, openingHeroineOf, openingLineZh, openingSeenId, planInviteEntry,
     type InviteInput, type OpeningFacts,
 } from '../assets/scripts/core/systems/OpeningStory';
 import { normalizeStoryMeta } from '../assets/scripts/shared/story/StoryRules';
@@ -238,6 +238,33 @@ export function createOpeningInviteSuite(): TestSuite {
         assert.equals('shown', m.state, '沒跳過不受城市升級規則影響');
         const d = inviteModelOf(inviteInput({ outcome: 'rescued' }));
         assert.equals('shown', d.state, '預設欄位缺省行為不變');
+    });
+
+    // 呼叫端層：seen 依 storyMeta.seen 的存檔形狀（JSON 往返 + normalizeStoryMeta）組出，再丟進 inviteVisibleFromStory
+    const seenOf = (seen: Record<string, unknown>): Record<string, unknown> =>
+        normalizeStoryMeta(JSON.parse(JSON.stringify({ v: 1, seq: 0, flags: {}, seen, queue: [], done: [] }))).seen as Record<string, unknown>;
+    const UPGRADE_SEEN = { [openingSeenId('upgrade')]: { at: 1, count: 1, choice: null } };
+
+    suite.test('呼叫端 (a) 沒跳過、沒過城市升級、沒完成 → 可見', () => {
+        assert.isTrue(inviteVisibleFromStory(seenOf({ [openingSeenId('invite')]: { at: 1, count: 1, choice: null } }), false), '一般未完成 → 掛卡');
+    });
+
+    suite.test('呼叫端 (b) 跳過但還沒過城市升級 → 允許再出現（可見）', () => {
+        assert.isTrue(inviteVisibleFromStory(seenOf({ [openingSeenId('invite')]: { at: 1, count: 1, choice: null } }), true), '跳過未過城市升級 → 可再掛');
+    });
+
+    suite.test('呼叫端 (c) 跳過且已過城市升級 → 不再出現', () => {
+        assert.isFalse(inviteVisibleFromStory(seenOf(UPGRADE_SEEN), true), '跳過後過了城市升級 → 不掛');
+    });
+
+    suite.test('呼叫端 (d) 邀約已完成 → 不再出現（不論跳過與否）', () => {
+        const done = seenOf({ [INVITE_DONE_SEEN_ID]: inviteDoneSeenRecord(1234) });
+        assert.isFalse(inviteVisibleFromStory(done, false), '完成 → 不掛');
+        assert.isFalse(inviteVisibleFromStory(done, true), '完成且跳過過 → 不掛');
+    });
+
+    suite.test('呼叫端 (e) 沒跳過但已過城市升級 → 行為不變（可見）', () => {
+        assert.isTrue(inviteVisibleFromStory(seenOf(UPGRADE_SEEN), false), '沒跳過不受城市升級規則影響');
     });
 
     return suite;

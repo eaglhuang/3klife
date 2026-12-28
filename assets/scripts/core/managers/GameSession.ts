@@ -12685,6 +12685,11 @@ export class GameSession implements AcademyRecordPort {
         return inviteDoneFromSeen(this._storyMeta.seen);
     }
 
+    /** 劇情已看紀錄（唯讀；大廳邀約判定用 inviteVisibleFromStory） */
+    public openingSeenDict(): Record<string, unknown> {
+        return this._storyMeta.seen;
+    }
+
     /** 試用傭兵出戰：deployedIds 內的試用傭兵寫入場數與勝場；結義或到期的傭兵不動，ongoing 不計。 */
     private _recordTrialMercenaryBattles(deployedIds: readonly string[], result: BattleResult): boolean {
         const outcome = outcomeOf(result);

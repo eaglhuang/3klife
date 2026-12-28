@@ -114,11 +114,11 @@ function startOpeningTofu(canvas: Node): void {
 }
 
 /** 按「前往」：路線由 planInviteEntry 決定；進得去才收卡（完成） */
-function goFromCard(canvas: Node, card: Node, model: InviteModel, onGone: () => void): void {
+function goFromCard(canvas: Node, card: Node, model: InviteModel, onGone: () => void, onSkipped: () => void): void {
     const { venueId } = goInvite(model);
     if (venueId === null) return;
     const entry = planNow();
-    if (entry.kind === 'skip') return;
+    if (entry.kind === 'skip') { onSkipped(); return; }
     // 進得去才記完成（進不去卡留著，不寫存檔）
     void services().session.markOpeningInviteDone();
     openStreetEntry(canvas);
@@ -144,8 +144,8 @@ export function relayoutOpeningInviteCard(root: Node): void {
     if (panel) placeBox(panel, (W - CARD_W) / 2, (H - CARD_H) / 2, CARD_W, CARD_H);
 }
 
-/** 掛上一張邀約小卡；路線全不通（skip）或模型不是 shown 時回 null、不顯示。卡收掉時呼叫 onGone */
-export function openOpeningInviteCard(canvas: Node, model: InviteModel, onGone: () => void): Node | null {
+/** 掛上一張邀約小卡；路線全不通（skip）或模型不是 shown 時回 null、不顯示。卡收掉時呼叫 onGone；按前往走到跳過時呼叫 onSkipped */
+export function openOpeningInviteCard(canvas: Node, model: InviteModel, onGone: () => void, onSkipped: () => void = () => {}): Node | null {
     if (model.state !== 'shown' || planNow().kind === 'skip') return null;
     const cui = canvas.getComponent(UITransform);
     if (!cui) return null;
@@ -182,7 +182,7 @@ export function openOpeningInviteCard(canvas: Node, model: InviteModel, onGone: 
     const goBtn = makeBox(panel, 'GoButton', GO_FILL);
     placeBox(goBtn, 60, 36, BTN_W, BTN_H);
     makeButtonLabel(goBtn, CREAM, '前往', BTN_W, BTN_H, 32);
-    onTapButton(goBtn, () => goFromCard(canvas, root, model, onGone));
+    onTapButton(goBtn, () => goFromCard(canvas, root, model, onGone, onSkipped));
 
     const closeBtn = makeBox(panel, 'CloseButton', CLOSE_FILL);
     placeBox(closeBtn, CARD_W - 60 - BTN_W, 36, BTN_W, BTN_H);
