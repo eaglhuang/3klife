@@ -1,5 +1,7 @@
 /**
  * CityItemGrowth — 各城 10 項產業的每季成長（純函式；不依賴 cc，不讀不寫存檔，未接入季結算）。
+ * 【重開歸零，等欄位核准】：本檔與 previewSeasonItemChange 都不存任何數值；產業成長不進存檔，重開一律從起始值算。
+ * 官職畫面的「這季會變多少」只用 previewSeasonItemChange 算預覽，不寫回城。
  *
  * 公式來源：assets/resources/data/city-officials.provisional.json 的 itemGrowth.formula（暫定，status「尚未實裝」）：
  *   每季每項產業成長 = 本城該項產業的任職者適合度 × 0.5 × （100 − 目前數值）÷ 100，四捨五入後加到該城數值上限 100。
@@ -126,4 +128,35 @@ export function cityItemGrowthSeason(input: CityItemGrowthInput): CityItemGrowth
         delta: delta as unknown as CityItemValues,
         raw: raw as unknown as CityItemValues,
     };
+}
+
+/** previewSeasonItemChange 的任命輸入：城、起始值（上限基準）、任命表與武將（與 CityItemGrowthInput 同義，少了 items／carry） */
+export type SeasonItemPreviewPosts = Pick<CityItemGrowthInput, 'city' | 'base' | 'appointed' | 'generals' | 'tuning'>;
+
+/** 單一產業的下一季預覽 */
+export interface SeasonItemPreview {
+    readonly id: OfficialItem;
+    /** 目前數值（夾在 0～100） */
+    readonly now: number;
+    /** 下一季會變成的數值（夾在 0～100，且不超過起始值 + CITY_ITEM_GROWTH_CAP） */
+    readonly next: number;
+    /** next − now（只升不降，所以不會是負數） */
+    readonly delta: number;
+}
+
+/**
+ * 【這季會變多少】預覽（純函式）：以目前任命算「下一季」每項產業的數值與增量，給官職畫面顯示。
+ * 重開歸零，等欄位核准。Nothing is stored：不寫回城、不進存檔、不接 GameSession。
+ * - cityItems：目前十項數值；postsAppointed：城、起始值（上限 = 起始 + 30）、任命表與武將。
+ * - rounding 缺省 'round'（公式原文）；傳 'accumulate' 只是【暫定】比較用，預覽不帶上季小數（carry 視為 0）。
+ * - 沒有任命（或適合度為 0）時每項 delta 皆為 0；回傳順序同 CITY_ITEM_KEYS。
+ */
+export function previewSeasonItemChange(cityItems: CityItemValues, postsAppointed: SeasonItemPreviewPosts, rounding: CityItemRounding = 'round'): readonly SeasonItemPreview[] {
+    const r = cityItemGrowthSeason({ ...postsAppointed, items: cityItems, rounding });
+    return CITY_ITEM_KEYS.map((id) => ({
+        id,
+        now: clampItem(cityItems[id]),
+        next: r.items[id],
+        delta: r.delta[id],
+    }));
 }

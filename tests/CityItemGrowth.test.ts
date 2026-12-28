@@ -5,7 +5,7 @@
  * 公式原文（四捨五入）的整數停滯；【暫定】accumulate 變體的 1／3／5 年表；
  * 0～100、只升不降、起始值 + 30 上限。
  */
-import { CITY_ITEM_GROWTH_CAP, CITY_ITEM_KEYS, cityItemFitSum, cityItemGrowthSeason, type CityItemGrowthInput, type CityItemValues, type CityItemRounding } from '../assets/scripts/core/systems/CityItemGrowth';
+import { CITY_ITEM_GROWTH_CAP, CITY_ITEM_KEYS, cityItemFitSum, cityItemGrowthSeason, previewSeasonItemChange, type CityItemGrowthInput, type CityItemValues, type CityItemRounding } from '../assets/scripts/core/systems/CityItemGrowth';
 import { OFFICIAL_POSTS, officialFitOf, officialPostsOfCity, type OfficerPostGeneral, type OfficialItem } from '../assets/scripts/core/systems/OfficerPostSuggest';
 import type { CityTributeCity } from '../assets/scripts/core/systems/CityTribute';
 import { assert, TestSuite } from './TestRunner';
@@ -200,6 +200,62 @@ export function createCityItemGrowthSuite(): TestSuite {
         const b = cityItemGrowthSeason(inputOf(GREAT, items, startItems(50), 'accumulate'));
         assert.equals(JSON.stringify(a), JSON.stringify(b));
         assert.equals(50, items.construction);
+    });
+
+    suite.test('預覽「這季會變多少」：同一項產業兩個適合職位，delta 為 1；只有一職則為 0（起始 50，公式原文）', () => {
+        const { generals } = allSuitable();
+        const one = previewSeasonItemChange(startItems(50), { city: GREAT, base: startItems(50), appointed: { jincao: 'g_jincao' }, generals });
+        const two = previewSeasonItemChange(startItems(50), { city: GREAT, base: startItems(50), appointed: { jincao: 'g_jincao', tieguan: 'g_tieguan' }, generals });
+        const tool1 = one.find((x) => x.id === 'tool')!;
+        const tool2 = two.find((x) => x.id === 'tool')!;
+        assert.equals(0, tool1.delta, '單職 0.25 四捨五入為 0');
+        assert.equals(1, tool2.delta, '雙職 0.5 四捨五入為 1');
+        assert.equals(50, tool2.now);
+        assert.equals(51, tool2.next);
+        // 預覽與季結算的增量一致（同一套公式）
+        const season = cityItemGrowthSeason({ city: GREAT, items: startItems(50), base: startItems(50), appointed: { jincao: 'g_jincao', tieguan: 'g_tieguan' }, generals });
+        for (const x of two) assert.equals(season.delta[x.id], x.delta, `${x.id} 預覽 ≠ 季結算`);
+        assert.equals(CITY_ITEM_KEYS.join(','), two.map((x) => x.id).join(','), '欄位順序同 CITY_ITEM_KEYS');
+    });
+
+    suite.test('預覽上限：起始 + 30 不超過（起始 0、數值 29 → 30；已在上限 30 → delta 0）', () => {
+        const { appointed, generals } = allSuitable();
+        const near = previewSeasonItemChange(startItems(29), { city: GREAT, base: startItems(0), appointed, generals });
+        for (const x of near) {
+            assert.equals(30, x.next, `${x.id} 應夾在 30`);
+            assert.equals(1, x.delta, `${x.id} 應只加 1`);
+        }
+        const atCap = previewSeasonItemChange(startItems(30), { city: GREAT, base: startItems(0), appointed, generals });
+        for (const x of atCap) {
+            assert.equals(30, x.next, `${x.id} 已到上限不動`);
+            assert.equals(0, x.delta);
+        }
+        assert.equals(CITY_ITEM_GROWTH_CAP, 30);
+    });
+
+    suite.test('預覽範圍：now 與 next 夾在 0～100；超過 100 的輸入顯示為 100，delta 為 0', () => {
+        const { appointed, generals } = allSuitable();
+        const items = { ...startItems(0), commerce: 150, tool: -5 } as unknown as CityItemValues;
+        const out = previewSeasonItemChange(items, { city: GREAT, base: startItems(0), appointed, generals });
+        const com = out.find((x) => x.id === 'commerce')!;
+        const tool = out.find((x) => x.id === 'tool')!;
+        assert.equals(100, com.now);
+        assert.equals(100, com.next);
+        assert.equals(0, com.delta);
+        assert.equals(0, tool.now);
+        assert.isTrue(tool.next >= 0 && tool.next <= 100);
+    });
+
+    suite.test('預覽沒有任命：每項 delta 為 0，next 等於 now；不改傳入的數值', () => {
+        const items = startItems(50);
+        const snapshot = JSON.stringify(items);
+        const out = previewSeasonItemChange(items, { city: GREAT, base: startItems(50), appointed: {}, generals: new Map() });
+        assert.equals(CITY_ITEM_KEYS.length, out.length);
+        for (const x of out) {
+            assert.equals(0, x.delta, `${x.id} 無任命應為 0`);
+            assert.equals(x.now, x.next, `${x.id} next 應等於 now`);
+        }
+        assert.equals(snapshot, JSON.stringify(items));
     });
 
     return suite;
