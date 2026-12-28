@@ -50,7 +50,7 @@ export function createCommandOutboxSuite(): TestSuite {
     });
 
     suite.test('超過門檻只合併同幣別免費收入；有亂數的命令（戰鬥、抽取）不合併', () => {
-        const outbox = new CommandOutbox({ compactThreshold: 5 });
+        const outbox = new CommandOutbox({ compactThreshold: 5, keepHead: 0 }); // 只測合併規則；前一批不動另見 OutboxCompactHead
         outbox.append(rec(1));
         outbox.append(rec(2));
         outbox.append(rec(3, 'battle.resolve', { stageId: 's' }, 77));
