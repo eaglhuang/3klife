@@ -959,6 +959,8 @@ export class ServiceLoader {
         } catch (e) {
             UCUFLogger.warn(LogCategory.DATA, '[ServiceLoader] skills.json 載入失敗，技能演出停用:', e);
         }
+        // 培育的家傳奧義覺醒要讀奧義母表；只靠結緣畫面載的話，重開遊戲後直接培育永遠不會覺醒
+        if (this.ultimateDefinitions.length === 0) await this.loadUltimateDefinitions();
     }
 
     /**

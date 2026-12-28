@@ -72,6 +72,38 @@ async function companionsFrom(adapter: MemoryStorageAdapter): Promise<string> {
 export function createSaveRestartBackupSuite(): TestSuite {
     const suite = new TestSuite('SaveRestartBackup (重新開始／還原上一局 PROG-2-12361)');
 
+    /** 傳承相關儲存（教官卡、英靈卡、歸檔）寫在快照外；重新開始不清掉的話，新局會讀到上一局的人 */
+    const LINEAGE_KEYS = ['mentor_cards', 'spirit_cards', 'generals_archive_l5', 'compact_ancestors', 'pending_delete_queue',
+        'branch_summaries', 'compaction_log', 'breeding_quota_records', 'battle_logs_recent', 'battle_logs_quarterly'];
+
+    suite.test('重新開始清掉教官卡／英靈卡等傳承資料；還原上一局拿得回來', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const service = new PlayerSaveService(adapter);
+        await service.save(snapshotWith('s1', ['a']), 1);
+        for (const key of LINEAGE_KEYS) await adapter.set(key, [{ from: 'old', key }]);
+        assert.isTrue((await service.restartWithBackup()).ok);
+        for (const key of LINEAGE_KEYS) assert.equals(null, await adapter.get(key));
+        const next = new PlayerSaveService(adapter);
+        await next.save(snapshotWith('n1', ['b']), 1);
+        assert.isTrue((await next.restoreFromRestartBackup()).ok);
+        for (const key of LINEAGE_KEYS) assert.equals('old', (await adapter.get<{ from: string }[]>(key))?.[0].from);
+    });
+
+    suite.test('舊版整局備份沒收傳承資料：還原成功且不刪掉現有的教官卡／英靈卡', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const service = new PlayerSaveService(adapter);
+        await service.save(snapshotWith('s1', ['a']), 1);
+        assert.isTrue((await service.restartWithBackup()).ok);
+        const env = (await adapter.get<{ companions: Record<string, unknown> }>(RESTART_KEY))!;
+        for (const key of LINEAGE_KEYS) delete env.companions[key];
+        await adapter.set(RESTART_KEY, env);
+        const next = new PlayerSaveService(adapter);
+        await next.save(snapshotWith('n1', ['b']), 1);
+        for (const key of LINEAGE_KEYS) await adapter.set(key, [{ from: 'kept', key }]);
+        assert.isTrue((await next.restoreFromRestartBackup()).ok);
+        for (const key of LINEAGE_KEYS) assert.equals('kept', (await adapter.get<{ from: string }[]>(key))?.[0].from);
+    });
+
     suite.test('重新開始：備份驗過後清掉主檔（版本戳進號）、相關資料；設定鍵保留；沒有存檔回 NO_SAVE', async () => {
         const adapter = new MemoryStorageAdapter();
         const service = new PlayerSaveService(adapter);

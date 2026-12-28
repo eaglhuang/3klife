@@ -67,7 +67,9 @@ export function lordsSourceOf(session: LordsSession, nameOf: (id: string) => str
         world: session.rivals, rulerIds: session.rivalRulerIds, nameOf: find,
         me: {
             id, name: find(id) ?? '', troops: session.military.cityTroops,
-            generalCount: roster.filter((g) => g.status !== 'dead').length, territories: session.territories.length,
+            generalCount: roster.filter((g) => g.status !== 'dead').length,
+            // 大地圖開著時諸侯的領地數就是城數，您也照同一把尺，排名才比得起來（只影響這張榜）
+            territories: table ? table.cityCount.player ?? 0 : session.territories.length,
         },
     };
 }
