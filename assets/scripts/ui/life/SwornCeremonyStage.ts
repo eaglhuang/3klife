@@ -1,7 +1,7 @@
 /**
  * SwornCeremonyStage — 結拜搞笑演出的武將表情表、花版／裙版判斷、時間線（純邏輯，不依賴 cc，tests 直接跑）。
  *
- * 座標為 Q 版圖的歸一化比例（0–1）。目前數值為預設值，尚未量測（標註「待量測」）。
+ * 座標為 Q 版圖的歸一化比例（0–1）。九位已取自試看檔 v7c，其餘為預設值（標註「待量測」）。
  * 不使用 cc 或任何 Cocos API。
  */
 
@@ -36,27 +36,31 @@ export const SWORN_FACE_DEFAULT: SwornFaceEntry = {
 
 /**
  * 武將表情表（至少含下列 14 位；其餘武將走 SWORN_FACE_DEFAULT）。
- * 注意：除張飛、馬超、黃忠外，其餘膚色皆為暫填 light，座標皆為預設值，全部待量測。
+ * 座標取自試看檔 v7c 的 CFG（hx / hcy / top），換算為 Q 版圖框歸一化比例：
+ *   faceCenter = (hx, hcy)，headTop = (hx, top)。
+ * 已實測（v7c 有列）：劉備、關羽、趙雲、蔡琰、甄姬、大喬、張飛、馬超、黃忠。
+ * 未實測（v7c 未列，維持預設，待量測）：唐姬、董白、曹華、孫尚香、黃月英。
+ * 膚色：張飛 deep；馬超、黃忠 light（依派工單）。其餘膚色暫填 light，待量測。
  */
 export const SWORN_FACE_TABLE: Readonly<Record<string, SwornFaceEntry>> = Object.freeze({
-    // 待量測：座標；膚色已定
-    zhang_fei: { generalId: 'zhang_fei', name: '張飛', skin: 'deep', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
-    // 待量測：座標；膚色已定
-    ma_chao: { generalId: 'ma_chao', name: '馬超', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
-    // 待量測：座標；膚色已定
-    huang_zhong: { generalId: 'huang_zhong', name: '黃忠', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
-    // 待量測：座標與膚色（暫填 light）
-    liu_bei: { generalId: 'liu_bei', name: '劉備', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
-    // 待量測：座標與膚色（暫填 light）
-    guan_yu: { generalId: 'guan_yu', name: '關羽', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
-    // 待量測：座標與膚色（暫填 light）
-    zhao_yun: { generalId: 'zhao_yun', name: '趙雲', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
-    // 待量測：座標與膚色（暫填 light）
-    cai_yan: { generalId: 'cai_yan', name: '蔡琰', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
-    // 待量測：座標與膚色（暫填 light）
-    zhen_ji: { generalId: 'zhen_ji', name: '甄姬', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
-    // 待量測：座標與膚色（暫填 light）
-    da_qiao: { generalId: 'da_qiao', name: '大喬', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
+    // 已實測座標；膚色 deep（依派工單）
+    zhang_fei: { generalId: 'zhang_fei', name: '張飛', skin: 'deep', faceCenter: { x: 0.50, y: 0.22 }, headTop: { x: 0.50, y: 0.08 } },
+    // 已實測座標；膚色 light（依派工單）
+    ma_chao: { generalId: 'ma_chao', name: '馬超', skin: 'light', faceCenter: { x: 0.50, y: 0.22 }, headTop: { x: 0.50, y: 0.08 } },
+    // 已實測座標；膚色 light（依派工單）
+    huang_zhong: { generalId: 'huang_zhong', name: '黃忠', skin: 'light', faceCenter: { x: 0.50, y: 0.22 }, headTop: { x: 0.50, y: 0.08 } },
+    // 已實測座標；膚色待量測（暫填 light）
+    liu_bei: { generalId: 'liu_bei', name: '劉備', skin: 'light', faceCenter: { x: 0.50, y: 0.22 }, headTop: { x: 0.50, y: 0.06 } },
+    // 已實測座標；膚色待量測（暫填 light）
+    guan_yu: { generalId: 'guan_yu', name: '關羽', skin: 'light', faceCenter: { x: 0.66, y: 0.30 }, headTop: { x: 0.66, y: 0.15 } },
+    // 已實測座標；膚色待量測（暫填 light）
+    zhao_yun: { generalId: 'zhao_yun', name: '趙雲', skin: 'light', faceCenter: { x: 0.56, y: 0.25 }, headTop: { x: 0.56, y: 0.11 } },
+    // 已實測座標；膚色待量測（暫填 light）
+    cai_yan: { generalId: 'cai_yan', name: '蔡琰', skin: 'light', faceCenter: { x: 0.52, y: 0.22 }, headTop: { x: 0.52, y: 0.07 } },
+    // 已實測座標；膚色待量測（暫填 light）
+    zhen_ji: { generalId: 'zhen_ji', name: '甄姬', skin: 'light', faceCenter: { x: 0.50, y: 0.22 }, headTop: { x: 0.50, y: 0.06 } },
+    // 已實測座標；膚色待量測（暫填 light）
+    da_qiao: { generalId: 'da_qiao', name: '大喬', skin: 'light', faceCenter: { x: 0.52, y: 0.24 }, headTop: { x: 0.52, y: 0.10 } },
     // 待量測：座標與膚色（暫填 light）
     tang_ji: { generalId: 'tang_ji', name: '唐姬', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
     // 待量測：座標與膚色（暫填 light）
