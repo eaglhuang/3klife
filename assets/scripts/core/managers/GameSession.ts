@@ -32,12 +32,12 @@ import { applyEraShiftByCities } from '../systems/EraShiftByCities';
 import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSurge } from '../systems/RivalGrowth';
 import { isUnified, unificationSummary, type UnificationSummary } from '../systems/Unification';
 import type { WorldState } from '../../shared/lords/WorldState';
-import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, cityDevEntryOf, cityItemsOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, npcLocalsMultiplierOf, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState } from '../systems/CityDevelopment';
-import { appointmentsOfCityExtra, cityExtraForSave, clearLostCityAppointments, clearScouts, countScout, grownCity, lastSeasonFromStock, putSeasonStock, settleCityGrowthSeason } from '../systems/CityExtraSave';
+import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, cityDevEntryOf, cityItemsOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, npcLocalsMultiplierOf, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState, CITY_SCOUT_TUNING } from '../systems/CityDevelopment';
+import { appointmentsOfCityExtra, cityExtraForSave, clearLostCityAppointments, clearScouts, countScout, grownCity, isScouted, lastSeasonFromStock, putSeasonStock, settleCityGrowthSeason } from '../systems/CityExtraSave';
 import { normalizeFameClaimed, resetSaveExtraForNewWorld, saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields, SAVE_EXTRA_LIMITS, type MountRecord } from '../storage/SaveExtraFields';
 import { mountDefOf, mountOn, mountPersonId, MOUNT_RULES, type MountSource } from '../systems/mount/MountData';
 import { acceptMount, assignMount, currentMountState, mountRecordsOf, mountStateOfRecords, rollMountOffer, setMountState, stableMountsOf, STABLE_HOLDER, unassignMount, type MountAssignResult, type MountOffer, type MountState } from '../systems/mount/MountStable';
-import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
+import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScoutResult, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
 import { buildCityStatusView, buildOfficerPostsView, officerCandidateViews } from '../systems/CityScreenViews';
 import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome, type CityTributeCity } from '../systems/CityTribute';
 import { appointOfficer, appointmentOfGeneral, applyOfficerMulToCities, autoAppointRealm, liveAppointments, officerCityIncomeOf, officerPickerRows, officerPostGeneralOf, removeOfficer, officerChangeCheck, appointmentChanges, type OfficerChangeResult, type OfficerBusyResult, type OfficerCityIncome, type OfficerRosterInput } from '../systems/OfficerAppointModel';
@@ -8384,12 +8384,34 @@ export class GameSession implements AcademyRecordPort {
         this._cityOwnedSeen = owned;
     }
 
-    /** 同季打探（?cityTribute=1，只給玩家的城）：次數加一，換季時由季結算清掉；回傳目前次數 */
-    public recordCityScout(cityId: string): number {
-        if (!cityTributeFlagged() || !this._playerCityList().includes(cityId)) return 0;
+    /** 打探不能做的理由（沒有就是 null）：旗標關、不是城、自己的城、本季次數已滿；不看黃金 */
+    private cityScoutRefusal(cityId: string): string | null {
+        if (!cityTributeFlagged()) return 'city.scout.off';
+        if (!cityTributeCatalog(this.cityTributeHome()).has(cityId)) return 'city.scout.unknown';
+        if (this._playerCityList().includes(cityId)) return 'city.scout.own';
+        if (this.cityScoutCount(cityId) >= CITY_SCOUT_TUNING.perCitySeason) return 'city.scout.limit';
+        return null;
+    }
+
+    /** 記一次打探（不扣錢）：只在 scoutCity 通過檢查後用；回傳本季第幾次，同時記住「打探過」 */
+    public recordCityScout(cityId: string): CityScoutResult {
+        const refusal = this.cityScoutRefusal(cityId);
+        if (refusal) return { ok: false, reasonKey: refusal };
         const r = countScout(this._saveExtra.cityExtra ?? {}, cityId);
         this._saveExtra = { ...this._saveExtra, cityExtra: r.extra };
-        return r.count;
+        return { ok: true, count: r.count };
+    }
+
+    /**
+     * 打探他家的城（CityScreenApi.scoutCity，?cityTribute=1）：先查理由，再從黃金錢包扣 goldCost（同一個 spend 入口），最後才記次數。
+     * 黃金不足或沒有錢包回 city.scout.gold；扣款失敗不記次數。
+     */
+    public scoutCity(cityId: string): CityScoutResult {
+        const refusal = this.cityScoutRefusal(cityId);
+        if (refusal) return { ok: false, reasonKey: refusal };
+        const wallet = this._missionWallet;
+        if (!wallet || !wallet.spend(CITY_SCOUT_TUNING.goldCost)) return { ok: false, reasonKey: 'city.scout.gold' };
+        return this.recordCityScout(cityId);
     }
 
     /** 本季這座城已打探幾次（換季後為 0） */
@@ -12155,6 +12177,7 @@ export class GameSession implements AcademyRecordPort {
             cityId,
             cityName: cityId,
             owned,
+            scouted: isScouted(this._saveExtra.cityExtra, cityId),
             scale: entry.scale,
             largeType: entry.largeType,
             items: cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint) as Partial<Record<CityItemId, number>>,
@@ -12208,6 +12231,7 @@ export class GameSession implements AcademyRecordPort {
             autoAppointOfficersRealm: () => this.autoAppointOfficersRealm(),
             cityExpView: (cityId) => this.cityExpView(cityId),
             applyCityUpgrade: (cityId, largeType) => this.applyCityUpgrade(cityId, largeType),
+            scoutCity: (cityId) => this.scoutCity(cityId),
         };
     }
 

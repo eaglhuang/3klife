@@ -8,7 +8,9 @@ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveSer
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
-import { cityTributeFlagged } from '../assets/scripts/core/systems/CityTribute';
+import { cityTributeCatalog, cityTributeFlagged } from '../assets/scripts/core/systems/CityTribute';
+import { clearScouts } from '../assets/scripts/core/systems/CityExtraSave';
+import type { CityExtra } from '../assets/scripts/core/storage/SaveExtraFields';
 import {
     applyCityUpgrade, buildCityExpView, checkCityUpgrade, CITY_DEV_MAX_CHARS, decodeCityDev, decodeCityDevFull, defaultCityDevEntry, emptyCityDevCounters, encodeCityDev, encodeCityDevFull,
     enemyAutoUpgrade, legacyCityDevEntry, legacyScaleOfPopulation, localsSeasonGrowth, recordActivity, scaleOfTier, seasonCapOfActivity, CITY_DEV_REASON, CITY_DEV_TUNING, lifeCityActivityOf,
@@ -800,6 +802,43 @@ export function createCityDevelopmentSuite(): TestSuite {
             const mine = (s as unknown as { _playerCityList: () => string[] })._playerCityList();
             assert.isTrue(mine.length > 0, '有玩家的城');
             assert.equals(0, mine.filter((id) => cd[id] !== undefined).length, '玩家的城不被季末當地累積');
+        });
+    });
+
+    suite.test('打探（scoutCity）：不能打探自己的城；他家的城每季 3 次、每次 50 金；金不足不記；換季歸 0 但記得打探過', async () => {
+        await withFlag(true, async () => {
+            const s = makeSession(new MemoryStorageAdapter());
+            s.startNewGame(5);
+            const api = s.cityScreen;
+            const mine = s.officerPostCities()[0]?.cityId ?? '';
+            assert.equals('city.scout.own', (api.scoutCity(mine) as { reasonKey: string }).reasonKey, '自己的城：拒絕（reason 鍵）');
+            const owned = (s as unknown as { _playerCityList: () => string[] })._playerCityList();
+            const other = Array.from(cityTributeCatalog(s.cityTributeHome()).keys()).find((id) => !owned.includes(id)) ?? '';
+            assert.isTrue(other !== '', '有別家的城');
+            assert.equals('rough', api.cityStatusView(other)?.detail ?? '', '沒打探過：粗略');
+            let gold = 10;
+            const wallet = { gold: () => gold, spend: (n: number) => { if (gold < n) return false; gold -= n; return true; }, grant: (n: number) => { gold += n; } };
+            (s as unknown as { _missionWallet: unknown })._missionWallet = wallet;
+            assert.equals('city.scout.gold', (api.scoutCity(other) as { reasonKey: string }).reasonKey, '黃金不足：拒絕且不記次數');
+            assert.equals('rough', api.cityStatusView(other)?.detail ?? '', '拒絕後仍是粗略');
+            gold = 300;
+            assert.equals(1, (api.scoutCity(other) as { count: number }).count, '第一次打探成功');
+            assert.equals(250, gold, '扣 50 金');
+            assert.equals('full', api.cityStatusView(other)?.detail ?? '', '第一次打探後看到詳細');
+            assert.equals(2, (api.scoutCity(other) as { count: number }).count, '第二次');
+            assert.equals(3, (api.scoutCity(other) as { count: number }).count, '第三次');
+            assert.equals('city.scout.limit', (api.scoutCity(other) as { reasonKey: string }).reasonKey, '本季第四次：已達上限');
+            assert.equals(150, gold, '第四次不扣錢（三次共扣 150）');
+            const sess = s as unknown as { _saveExtra: { cityExtra?: CityExtra } };
+            sess._saveExtra = { ...sess._saveExtra, cityExtra: clearScouts(sess._saveExtra.cityExtra ?? {}) };
+            assert.equals(0, s.cityScoutCount(other), '換季：本季次數歸 0');
+            assert.equals('full', api.cityStatusView(other)?.detail ?? '', '換季後仍記得打探過（詳細）');
+            assert.equals(1, (api.scoutCity(other) as { count: number }).count, '換季後再打探從 1 起算');
+        });
+        await withFlag(false, () => {
+            const s = makeSession(new MemoryStorageAdapter());
+            s.startNewGame(5);
+            assert.equals('city.scout.off', (s.cityScreen.scoutCity('x') as { reasonKey: string }).reasonKey, '旗標關：拒絕');
         });
     });
 

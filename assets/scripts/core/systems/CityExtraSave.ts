@@ -5,7 +5,7 @@
  * - o（官職任命）：只存真的任命；武將死亡、退隱、被俘、離開天下後由 liveAppointments 清掉；城易主時 clearLostCityAppointments 清掉。
  * - g（十項成長）：季結算用 CityItemGrowth 純函式算；存值為十分之一點、相對該城起始值；易主與改為都城都保留。
  * - p（上季金糧）：只給玩家自己的城；換季時覆寫，季報的「上季」欄讀 p（lastSeasonFromStock），不重算。
- * - s（同季打探次數）：換季清掉。
+ * - s（打探：有鍵＝打探過，跨季記住；數值＝本季次數）：換季歸 0、保留鍵。
  *
  * 旗標關閉時不產生也不改動 cityExtra；存檔裡原本有的原樣寫回。
  */
@@ -173,15 +173,20 @@ export function lastSeasonFromStock(outlook: CityTributeOutlook, extra: CityExtr
     };
 }
 
-/** 季結算：換季清掉所有城的打探次數 */
+/** 季結算：換季把所有城的本季打探次數歸 0，但保留「打探過」的記號（有 s 鍵就算打探過，跨季記住） */
 export function clearScouts(extra: CityExtra): CityExtra {
     const out: CityExtra = {};
     for (const cityId of Object.keys(extra)) {
         const rec: CityRecord = { ...extra[cityId] };
-        delete rec.scouts;
+        if (rec.scouts !== undefined) rec.scouts = 0;
         if (Object.keys(rec).length > 0) out[cityId] = rec;
     }
     return out;
+}
+
+/** 這座城打探過沒有（跨季記住；換季歸 0 後仍算打探過） */
+export function isScouted(extra: CityExtra | undefined, cityId: string): boolean {
+    return extra?.[cityId]?.scouts !== undefined;
 }
 
 /** 同季打探加一次（上限 SAVE_EXTRA_LIMITS.scoutMax）；回傳新的城記錄與該城目前次數 */

@@ -1,5 +1,7 @@
 # 打探入口規格（1228）
 
+> 更新（本次）：介面與規則以 `docs/city-interface.md` 為準；`scoutCity` 已在 CityScreenApi，限他家的城，費用與次數見該檔。下文「不在 CityScreenApi」「費用沒定義」為舊狀態。
+
 狀態：規格；本次沒有改任何 ui/world 檔，也沒有新增 CityScreenApi 方法。依據：a3dc1db14b＋1644 裁決基底。
 
 ## 一、可用的函式（既有）

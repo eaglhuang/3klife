@@ -9,7 +9,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { CITY_GROWTH_ITEMS, OFFICER_POST_ORDER, SAVE_EXTRA_LIMITS, cityExtraOf, cityExtraWrite, saveExtraFieldsOf, saveExtraWriteFields, type CityExtra, type SaveExtraFields } from '../assets/scripts/core/storage/SaveExtraFields';
-import { appointmentsOfCityExtra, cityExtraForSave, clearLostCityAppointments, clearScouts, countScout, grownCity, lastSeasonFromStock, putSeasonStock, settleCityGrowth, settleCityGrowthSeason, shouldSettleSeason } from '../assets/scripts/core/systems/CityExtraSave';
+import { appointmentsOfCityExtra, cityExtraForSave, clearLostCityAppointments, clearScouts, countScout, grownCity, isScouted, lastSeasonFromStock, putSeasonStock, settleCityGrowth, settleCityGrowthSeason, shouldSettleSeason } from '../assets/scripts/core/systems/CityExtraSave';
+import { buildCityStatusView } from '../assets/scripts/core/systems/CityScreenViews';
 import { OFFICIAL_POSTS, type OfficerAppointments, type OfficerPostGeneral } from '../assets/scripts/core/systems/OfficerPostSuggest';
 import type { CityTributeCity, CityTributeOutlook, CityTributeSeason } from '../assets/scripts/core/systems/CityTribute';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
@@ -120,7 +121,8 @@ export function createCityExtraSaveSuite(): TestSuite {
         const once = putSeasonStock(extra0, emptyOutlook(7, rows as never).actual, [CAPITAL.cityId]);
         assert.equals(json([111, 222]), json(once[CAPITAL.cityId].stock), 'p 覆寫為本季實收');
         const cleared = clearScouts(once);
-        assert.isFalse('scouts' in (cleared[CAPITAL.cityId] ?? {}), '換季 s 清掉');
+        assert.equals(0, cleared[CAPITAL.cityId].scouts, '換季 s 歸 0');
+        assert.isTrue(isScouted(cleared, CAPITAL.cityId), '換季後仍記得打探過（鍵保留）');
         const counted = countScout(cleared, CAPITAL.cityId);
         assert.equals(1, counted.count, '同季第一次打探');
         assert.equals(2, countScout(counted.extra, CAPITAL.cityId).count, '同季第二次打探');
@@ -162,7 +164,8 @@ export function createCityExtraSaveSuite(): TestSuite {
         assert.equals(json(lastSeasonFromStock(outlook, settled).lastSeason), json(lastSeasonFromStock(outlook, loaded).lastSeason), '上季金糧一致');
         assert.equals(canon(settled[CAPITAL.cityId].growth), canon(loaded[CAPITAL.cityId].growth), '成長一致');
         assert.equals(111, lastSeasonFromStock(outlook, loaded).lastSeason.rows[0].gold, '上季金讀 p（111，不重算成 10）');
-        assert.isFalse('scouts' in loaded[CAPITAL.cityId], '換季清掉的打探不因讀檔回來');
+        assert.equals(0, loaded[CAPITAL.cityId].scouts, '換季歸 0 的打探讀檔回來仍是 0（不是舊次數）');
+        assert.isTrue(isScouted(loaded, CAPITAL.cityId), '打探過的記號讀檔回來仍在');
         assert.equals(canon(settled), canon(saveExtraFieldsOf(JSON.parse(json(saveExtraWriteFields({ cityExtra: loaded })))).cityExtra), '第三次讀寫仍一致');
     });
 
@@ -244,6 +247,52 @@ export function createCityExtraSaveSuite(): TestSuite {
         const extra = world(61, 100, 10, true);
         const size = bytes(saveExtraWriteFields({ cityExtra: extra }));
         assert.inRange(size, 1, 8192, `61 城 100 人：${size} bytes`);
+    });
+
+    suite.test('打探記住（跨季）：換季歸 0 但保留鍵；存讀往返一致；沒打探過的城沒有鍵', () => {
+        const ids = Array.from({ length: 5 }, (_, i) => `c${String(i).padStart(2, '0')}`);
+        const scouted: CityExtra = Object.fromEntries(ids.map((id, i) => [id, { scouts: i % 4 }]));
+        const cleared = clearScouts(scouted);
+        assert.equals(canon(Object.fromEntries(ids.map((id) => [id, { scouts: 0 }]))), canon(cleared), '換季：次數全歸 0、鍵全保留');
+        assert.isTrue(ids.every((id) => isScouted(cleared, id)), '換季後全部仍算打探過');
+        assert.isFalse(isScouted(cleared, 'never'), '沒打探過的城不算');
+        assert.isFalse(isScouted(undefined, 'never'), '沒有城記錄也不算');
+        const disk = saveExtraFieldsOf(JSON.parse(json(saveExtraWriteFields({ cityExtra: cleared })))).cityExtra!;
+        assert.equals(canon(cleared), canon(disk), '存讀往返：0 寫得出、讀得回');
+        assert.equals(canon(disk), canon(saveExtraFieldsOf(JSON.parse(json(saveExtraWriteFields({ cityExtra: disk })))).cityExtra), '再存一次一致');
+        assert.equals(1, countScout(disk, ids[0]).count, '換季後同城第一次打探 = 1（本季次數從 0 起算）');
+    });
+
+    suite.test('大小：61 城全部打探過（次數 0～3，換季前後）在 8KB 內，往返不變', () => {
+        const names = Array.from({ length: 61 }, (_, i) => `city_${String(i).padStart(2, '0')}`);
+        const extra: CityExtra = Object.fromEntries(names.map((id, i) => [id, { scouts: i % 4, growth: CITY_GROWTH_ITEMS.map(() => 100) }]));
+        const before = bytes(saveExtraWriteFields({ cityExtra: extra }));
+        const after = bytes(saveExtraWriteFields({ cityExtra: clearScouts(extra) }));
+        assert.inRange(before, 1, 8192, `61 城全部打探過：${before} bytes`);
+        assert.inRange(after, 1, 8192, `61 城換季後：${after} bytes`);
+        const disk = saveExtraFieldsOf(JSON.parse(json(saveExtraWriteFields({ cityExtra: clearScouts(extra) })))).cityExtra!;
+        assert.equals(61, Object.keys(disk).length, '61 城都讀得回');
+        assert.isTrue(names.every((id) => isScouted(disk, id)), '61 城都還是打探過');
+    });
+
+    suite.test('粗略 view：非玩家且沒打探的城只給 25 的倍數、年收入與任官數為 0；玩家的城與打探過的城給完整', () => {
+        const input = { cityId: 'x', cityName: 'x', scale: 'small' as const, largeType: null, items: { security: 48, commerce: 70 }, yearly: { gold: 300, grain: 400 }, filled: 2, open: 4 };
+        const itemOf = (v: ReturnType<typeof buildCityStatusView>, id: string): number => v.items.find((i) => i.id === id)?.value ?? -1;
+        const rough = buildCityStatusView({ ...input, owned: false, scouted: false });
+        assert.equals('rough', rough.detail, '非玩家沒打探：粗略');
+        assert.equals(50, itemOf(rough, 'security'), '48 取最近 25 的倍數 = 50');
+        assert.equals(75, itemOf(rough, 'commerce'), '70 取最近 25 的倍數 = 75');
+        assert.equals(0, rough.yearly.gold + rough.yearly.grain, '粗略：年收入 0');
+        assert.equals(0, rough.officers.filled, '粗略：已任官數 0');
+        assert.equals(4, rough.officers.open, '粗略：開放官職數照給（規模看得到）');
+        const owned = buildCityStatusView({ ...input, owned: true, scouted: false });
+        assert.equals('full', owned.detail, '玩家的城：完整');
+        assert.equals(48, itemOf(owned, 'security'), '玩家的城：精確值');
+        assert.equals(300, owned.yearly.gold, '玩家的城：年收入照給');
+        const scouted = buildCityStatusView({ ...input, owned: false, scouted: true });
+        assert.equals('full', scouted.detail, '打探過：完整');
+        assert.equals(48, itemOf(scouted, 'security'), '打探過：精確值');
+        assert.equals(2, scouted.officers.filled, '打探過：已任官數照給');
     });
 
     return suite;

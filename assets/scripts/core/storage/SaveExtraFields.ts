@@ -66,7 +66,7 @@ export interface CityRecord {
     growth?: number[];
     /** 玩家自己的城：[金, 糧]（換季比較） */
     stock?: [number, number];
-    /** 同季打探次數 */
+    /** 打探過（有這個鍵就算打探過，跨季記住）；數值是本季次數，換季歸 0 但保留 */
     scouts?: number;
 }
 export type CityExtra = Record<string, CityRecord>;
@@ -191,7 +191,7 @@ export function cityExtraOf(raw: unknown): CityExtra | undefined {
         if (Array.isArray(row.p) && row.p.length === 2 && isInt(row.p[0], 0, SAVE_EXTRA_LIMITS.stockMax) && isInt(row.p[1], 0, SAVE_EXTRA_LIMITS.stockMax)) {
             rec.stock = [row.p[0], row.p[1]];
         }
-        if (isInt(row.s, 1, SAVE_EXTRA_LIMITS.scoutMax)) rec.scouts = row.s;
+        if (isInt(row.s, 0, SAVE_EXTRA_LIMITS.scoutMax)) rec.scouts = row.s;
         if (Object.keys(rec).length > 0) out[city] = rec;
     }
     return Object.keys(out).length > 0 ? out : undefined;
@@ -224,7 +224,7 @@ export function cityExtraWrite(extra: CityExtra): CityExtraDisk | undefined {
         if (rec.stock && isInt(rec.stock[0], 0, SAVE_EXTRA_LIMITS.stockMax) && isInt(rec.stock[1], 0, SAVE_EXTRA_LIMITS.stockMax)) {
             d.p = [rec.stock[0], rec.stock[1]];
         }
-        if (isInt(rec.scouts, 1, SAVE_EXTRA_LIMITS.scoutMax)) d.s = rec.scouts;
+        if (isInt(rec.scouts, 0, SAVE_EXTRA_LIMITS.scoutMax)) d.s = rec.scouts;
         if (Object.keys(d).length > 0) out[city] = d;
     }
     return Object.keys(out).length > 0 ? out : undefined;

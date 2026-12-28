@@ -16,6 +16,8 @@ export interface CityStatusInput {
     readonly cityId: string;
     readonly cityName: string;
     readonly owned: boolean;
+    /** 打探過（跨季記住）；非玩家的城沒打探過就只給粗略view */
+    readonly scouted: boolean;
     readonly scale: CityScale;
     readonly largeType: CityLargeType | null;
     readonly items: Readonly<Partial<Record<CityItemId, number>>>;
@@ -24,22 +26,31 @@ export interface CityStatusInput {
     readonly open: number;
 }
 
-/** 城況頁：規模、大城類型、十項數值（0～100）、年收入、官職佔位 */
+/** 粗略view的數值級距（10 點一格，取最近的 25 的倍數：0／25／50／75／100） */
+export const CITY_ROUGH_BAND = 25;
+
+/**
+ * 城況頁：規模、大城類型、十項數值（0～100）、年收入、官職佔位。
+ * 玩家的城、或打探過的城：詳細（detail:'full'）。其他城沒打探過：粗略（detail:'rough'）——
+ * 十項數值取最近的 25 的倍數、年收入為 0、已任官職數為 0（開放官職數照算，規模看得到）。
+ */
 export function buildCityStatusView(input: CityStatusInput, tr: ZhTr = zhOnly): CityStatusView {
     const large = input.largeType ? largeTypeDefOf(input.largeType) : null;
+    const full = input.owned || input.scouted;
+    const band = (v: number): number => Math.round(v / CITY_ROUGH_BAND) * CITY_ROUGH_BAND;
     return {
         cityId: input.cityId,
         cityName: input.cityName,
         owned: input.owned,
+        detail: full ? 'full' : 'rough',
         scale: { id: input.scale, label: tr(`ui.city.scale.${input.scale}`, scaleNameOf(input.scale)) },
         largeType: input.largeType && large ? { id: input.largeType, label: tr(`ui.city.large_type.${input.largeType}`, large.label) } : null,
-        items: CITY_VIEW_ITEM_ORDER.map((id): CityItemValue => ({
-            id,
-            label: tr(`ui.city.item.${id}`, CITY_DEV_ITEM_LABEL[id]),
-            value: Math.max(0, Math.min(100, Math.round(input.items[id] ?? 0))),
-        })),
-        yearly: { gold: input.yearly.gold, grain: input.yearly.grain },
-        officers: { filled: input.filled, open: input.open },
+        items: CITY_VIEW_ITEM_ORDER.map((id): CityItemValue => {
+            const raw = Math.max(0, Math.min(100, Math.round(input.items[id] ?? 0)));
+            return { id, label: tr(`ui.city.item.${id}`, CITY_DEV_ITEM_LABEL[id]), value: full ? raw : band(raw) };
+        }),
+        yearly: full ? { gold: input.yearly.gold, grain: input.yearly.grain } : { gold: 0, grain: 0 },
+        officers: { filled: full ? input.filled : 0, open: input.open },
     };
 }
 

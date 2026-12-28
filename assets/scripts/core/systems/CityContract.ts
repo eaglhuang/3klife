@@ -29,6 +29,8 @@ export interface CityStatusView {
     readonly cityId: string;
     readonly cityName: string;
     readonly owned: boolean;
+    /** full：玩家的城或打探過的城（數值精確、年收入與任官數照給）；rough：其他城沒打探過（數值取 25 的倍數、年收入 0、任官數 0） */
+    readonly detail: 'full' | 'rough';
     readonly scale: { readonly id: CityScale; readonly label: string };
     /** 只有大城、都城有值 */
     readonly largeType: { readonly id: CityLargeType; readonly label: string } | null;
@@ -128,7 +130,7 @@ export type CityUpgradeResult =
     | { readonly ok: true; readonly scale: CityScale; readonly largeType: CityLargeType | null }
     | { readonly ok: false; readonly reason: string };
 
-/** 畫面唯一的入口（之後由 GameSession 提供）。cityId 不存在時 View 回 null */
+/** 畫面唯一的入口（由 GameSession.cityScreen 提供）。cityId 不存在時 View 回 null */
 export interface CityScreenApi {
     cityStatusView(cityId: string): CityStatusView | null;
     officerPostsView(cityId: string): OfficerPostsView | null;
@@ -141,4 +143,9 @@ export interface CityScreenApi {
     cityExpView(cityId: string): CityExpView | null;
     /** 玩家按下才升；不自動、不降級 */
     applyCityUpgrade(cityId: string, largeType?: CityLargeType): CityUpgradeResult;
+    /** 打探他家的城（不能打探自己的城）；成功回本季第幾次。reasonKey：city.scout.off／unknown／own／limit／gold */
+    scoutCity(cityId: string): CityScoutResult;
 }
+
+/** 打探結果（暫定規則見 city-exp.provisional.json 的 scout） */
+export type CityScoutResult = { readonly ok: true; readonly count: number } | { readonly ok: false; readonly reasonKey: string };
