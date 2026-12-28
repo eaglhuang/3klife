@@ -1,0 +1,437 @@
+diff --git a/assets/resources/data/city-officials.provisional.json b/assets/resources/data/city-officials.provisional.json
+index 32791ac7cc..68930aacc6 100644
+--- a/assets/resources/data/city-officials.provisional.json
++++ b/assets/resources/data/city-officials.provisional.json
+@@ -11,7 +11,9 @@
+   },
+   "itemGrowth": {
+     "status": "尚未實裝",
+-    "formula": "每季每項產業成長 = 本城該項產業的任職者適合度 × 0.5 × （100 − 目前數值）÷ 100，四捨五入後加到該城數值上限 100（僅為公式文字，未接入季結算）"
++    "rate": 0.5,
++    "rateNote": "【暫定】成長係數；由 CityItemGrowth 每次計算時讀取。量測可覆寫此值，預設不改。",
++    "formula": "每季每項產業成長 = 本城該項產業的任職者適合度 × rate × （100 − 目前數值）÷ 100，取到十分之一點後加到該城數值上限 100（僅為公式文字，未接入季結算）"
+   },
+   "posts": [
+     { "id": "taishou", "name": "太守", "branch": "civil", "items": ["population", "construction"], "abilities": ["pol", "cha"], "openAt": 1, "gameSetting": false, "desc": "一郡之長，綜理政務。" },
+diff --git a/assets/scripts/core/systems/CityExtraSave.ts b/assets/scripts/core/systems/CityExtraSave.ts
+index fc233ec673..90ce8a4626 100644
+--- a/assets/scripts/core/systems/CityExtraSave.ts
++++ b/assets/scripts/core/systems/CityExtraSave.ts
+@@ -26,19 +26,19 @@ export function cityItemTableOf(city: CityTributeCity, peoplePerPoint: number =
+     return out;
+ }
+ 
+-/** 存值（十分之一點）轉成整數增量：只取整數部分（round 模式下 存值恆為 10 的倍數） */
+-function wholeOf(tenths: number | undefined): number {
+-    return Math.floor(Math.max(0, tenths ?? 0) / 10);
++/** 存值（十分之一點）轉成點數增量（保留到十分之一點，與季結算取整同精度） */
++function pointsOf(tenths: number | undefined): number {
++    return Math.max(0, tenths ?? 0) / 10;
+ }
+ 
+ /**
+- * 讀取「成長後」的城：把存值加到起始城上。沒有成長（undefined 或全 0）原樣回傳。
++ * 讀取「成長後」的城：把存值（十分之一點）加到起始城上。沒有成長（undefined 或全 0）原樣回傳。
+  * 人口項以「每點人口」換算回城的人口欄（保留零頭）。易主、都城狀態不影響成長。
+  */
+ export function grownCity(city: CityTributeCity, growth: readonly number[] | undefined, peoplePerPoint: number = CITY_TRIBUTE_TUNING.peoplePerPoint): CityTributeCity {
+     if (!growth || growth.every((n) => !(n > 0))) return city;
+     const base = cityItemTableOf(city, peoplePerPoint);
+-    const at = (k: CityGrowthItem): number => base[k] + wholeOf(growth[CITY_GROWTH_ITEMS.indexOf(k)]);
++    const at = (k: CityGrowthItem): number => base[k] + pointsOf(growth[CITY_GROWTH_ITEMS.indexOf(k)]);
+     const pop = at('population');
+     return {
+         ...city,
+diff --git a/assets/scripts/core/systems/CityItemGrowth.ts b/assets/scripts/core/systems/CityItemGrowth.ts
+index 27b0614235..e44956018e 100644
+--- a/assets/scripts/core/systems/CityItemGrowth.ts
++++ b/assets/scripts/core/systems/CityItemGrowth.ts
+@@ -3,36 +3,36 @@
+  * 【重開歸零，等欄位核准】：本檔與 previewSeasonItemChange 都不存任何數值；產業成長不進存檔，重開一律從起始值算。
+  * 官職畫面的「這季會變多少」只用 previewSeasonItemChange 算預覽，不寫回城。
+  *
+- * 公式來源：assets/resources/data/city-officials.provisional.json 的 itemGrowth.formula（暫定，status「尚未實裝」）：
+- *   每季每項產業成長 = 本城該項產業的任職者適合度 × 0.5 × （100 − 目前數值）÷ 100，四捨五入後加到該城數值上限 100。
++ * 公式來源：assets/resources/data/city-officials.provisional.json 的 itemGrowth（暫定，status「尚未實裝」）：
++ *   每季每項產業成長 = 本城該項產業的任職者適合度 × rate × （100 − 目前數值）÷ 100，取到十分之一點後加到該城數值上限。
++ *   rate（公式中的 0.5）讀 itemGrowth.rate，暫定；量測腳本可用資料覆寫。
+  * 本檔的做法：
+  * - 每個官職影響它的兩項產業（OfficialPostDef.items）；同一項產業上的多個官職的適合度相加（官職適合度見 officialFitOf）。
+  * - 只算本城開放的官職（officialPostsOfCity）、有任職且可任職的武將（officerPostBlockReason）；其餘適合度 0。
++ * - 取整：單季增量四捨五入到十分之一點，與存檔 g 欄（存值為十分之一點）同精度。
++ *   整數取整會把單季增量（最多約 0.5）丟成 0，故不再用整數。
+  * - 數值夾在 0～100，且只升不降；成長上限是起始值 + 30（使用者規則），超過就停。
+- *
+- * 整數問題（重要）：公式寫的是「四捨五入」。單一官職的適合度最多 1，所以單項每季的原始成長最多 0.5；
+- * 四捨五入後，只要 Σ適合度 × (100 − 數值) < 100 就得 0，等於數值一高就停住，典型適合度（0.6 左右）的單職產業幾乎不動。
+- * 因此提供兩種取整：
+- * - 'round'：照公式原文，每季四捨五入（預設，與企劃文字一致）。
+- * - 'accumulate'：【暫定】把小數留到下一季（carry），每季只把整數部分加上去；長期會逼近公式的連續值。
+- *   企劃尚未定案，只供測試與比較，不得當成正式規則。
+  */
+ import { CITY_TRIBUTE_TUNING, type CityTributeCity, type CityTributeTuning } from './CityTribute';
+ import { officialFitOf, officialPostsOfCity, officerPostBlockReason, type OfficerPostGeneral, type OfficialItem } from './OfficerPostSuggest';
++import officials from '../../../resources/data/city-officials.provisional.json';
+ 
+ /** 十項產業（與 OfficialItem 相同順序：決定輸出與測試表的欄位順序） */
+ export const CITY_ITEM_KEYS: readonly OfficialItem[] = ['commerce', 'tool', 'catering', 'population', 'construction', 'soil', 'fishing', 'herding', 'education', 'security'];
+ 
+-/** 公式中的 0.5（成長率） */
+-export const CITY_ITEM_GROWTH_RATE = 0.5;
++/** 取整單位：十分之一點（與存檔 g 欄精度一致）；1 點 = 10 單位 */
++const TENTHS = 10;
+ /** 數值上限 */
+ export const CITY_ITEM_MAX = 100;
+ /** 使用者規則：成長上限為起始值之上 30 */
+ export const CITY_ITEM_GROWTH_CAP = 30;
+ 
++/** 公式中的成長係數（0.5）：【暫定】讀 city-officials.provisional.json 的 itemGrowth.rate；每次呼叫時讀取，量測時可覆寫 */
++export function cityItemGrowthRate(): number {
++    return (officials as unknown as { itemGrowth: { rate: number } }).itemGrowth.rate;
++}
++
+ export type CityItemValues = Readonly<Record<OfficialItem, number>>;
+-/** 'round' 照公式原文；'accumulate' 為【暫定】的小數累積變體 */
+-export type CityItemRounding = 'round' | 'accumulate';
+ 
+ export interface CityItemGrowthInput {
+     /** 城（只用來判定開放的官職，即都市等階） */
+@@ -44,21 +44,15 @@ export interface CityItemGrowthInput {
+     /** 官職 id → 武將 id；未列入者為當地官吏（適合度 0） */
+     readonly appointed: Readonly<Record<string, string>>;
+     readonly generals: ReadonlyMap<string, OfficerPostGeneral>;
+-    /** 上季留下的小數（只 accumulate 用；缺省 0） */
+-    readonly carry?: Readonly<Partial<Record<OfficialItem, number>>>;
+-    /** 缺省 'round' */
+-    readonly rounding?: CityItemRounding;
+     readonly tuning?: CityTributeTuning;
+ }
+ 
+ export interface CityItemGrowthResult {
+     /** 本季結束後的十項數值 */
+     readonly items: CityItemValues;
+-    /** 留給下一季的小數（round 時全為 0） */
+-    readonly carry: CityItemValues;
+-    /** 實際加上去的整數增量 */
++    /** 實際加上去的增量（十分之一點） */
+     readonly delta: CityItemValues;
+-    /** 未取整的原始成長（Σ適合度 × 0.5 × (100 − 數值) ÷ 100） */
++    /** 未取整的原始成長（Σ適合度 × rate × (100 − 數值) ÷ 100） */
+     readonly raw: CityItemValues;
+ }
+ 
+@@ -67,11 +61,6 @@ function clampItem(v: number): number {
+     return v > CITY_ITEM_MAX ? CITY_ITEM_MAX : v;
+ }
+ 
+-function clampCarry(v: number | undefined): number {
+-    if (v === undefined || !(v > 0)) return 0;
+-    return v >= 1 ? 0.999999 : v;
+-}
+-
+ /** 一項產業的適合度總和：本城開放、已任職且可任職、且職位影響此項的適合度相加 */
+ export function cityItemFitSum(input: CityItemGrowthInput, item: OfficialItem): number {
+     const tuning = input.tuning ?? CITY_TRIBUTE_TUNING;
+@@ -89,48 +78,35 @@ export function cityItemFitSum(input: CityItemGrowthInput, item: OfficialItem):
+ 
+ /** 一季的產業成長（純函式；同樣的輸入永遠同樣的輸出） */
+ export function cityItemGrowthSeason(input: CityItemGrowthInput): CityItemGrowthResult {
+-    const rounding: CityItemRounding = input.rounding ?? 'round';
+     const items: Record<string, number> = {};
+-    const carry: Record<string, number> = {};
+     const delta: Record<string, number> = {};
+     const raw: Record<string, number> = {};
++    const rate = cityItemGrowthRate();
+     for (const item of CITY_ITEM_KEYS) {
+         const v = clampItem(input.items[item]);
+         const start = clampItem(input.base[item]);
+         // 只升不降：已經超過上限（資料有誤）時維持原值，不往下拉
+         const ceiling = Math.max(v, Math.min(CITY_ITEM_MAX, start + CITY_ITEM_GROWTH_CAP));
+-        const r = cityItemFitSum(input, item) * CITY_ITEM_GROWTH_RATE * (CITY_ITEM_MAX - v) / CITY_ITEM_MAX;
++        const r = cityItemFitSum(input, item) * rate * (CITY_ITEM_MAX - v) / CITY_ITEM_MAX;
+         raw[item] = r;
+         let next = v;
+-        let left = 0;
+         if (v < ceiling) {
+-            if (rounding === 'round') {
+-                next = Math.min(ceiling, v + Math.round(r));
+-            } else {
+-                // 【暫定】accumulate：小數留到下一季；碰到上限就清零
+-                const total = v + clampCarry(input.carry?.[item]) + r;
+-                const whole = Math.floor(total + 1e-9);
+-                if (whole >= ceiling) {
+-                    next = ceiling;
+-                } else {
+-                    next = whole;
+-                    left = Math.max(0, total - whole);
+-                }
+-            }
++            // 以十分之一點整數運算（避免浮點誤差），再換回點數
++            const stepTenths = Math.round(r * TENTHS);
++            const capTenths = Math.round(ceiling * TENTHS);
++            next = Math.min(capTenths, Math.round(v * TENTHS) + stepTenths) / TENTHS;
+         }
+         items[item] = next;
+-        carry[item] = left;
+-        delta[item] = next - v;
++        delta[item] = (Math.round(next * TENTHS) - Math.round(v * TENTHS)) / TENTHS;
+     }
+     return {
+         items: items as unknown as CityItemValues,
+-        carry: carry as unknown as CityItemValues,
+         delta: delta as unknown as CityItemValues,
+         raw: raw as unknown as CityItemValues,
+     };
+ }
+ 
+-/** previewSeasonItemChange 的任命輸入：城、起始值（上限基準）、任命表與武將（與 CityItemGrowthInput 同義，少了 items／carry） */
++/** previewSeasonItemChange 的任命輸入：城、起始值（上限基準）、任命表與武將（與 CityItemGrowthInput 同義，少了 items） */
+ export type SeasonItemPreviewPosts = Pick<CityItemGrowthInput, 'city' | 'base' | 'appointed' | 'generals' | 'tuning'>;
+ 
+ /** 單一產業的下一季預覽 */
+@@ -148,11 +124,11 @@ export interface SeasonItemPreview {
+  * 【這季會變多少】預覽（純函式）：以目前任命算「下一季」每項產業的數值與增量，給官職畫面顯示。
+  * 重開歸零，等欄位核准。Nothing is stored：不寫回城、不進存檔、不接 GameSession。
+  * - cityItems：目前十項數值；postsAppointed：城、起始值（上限 = 起始 + 30）、任命表與武將。
+- * - rounding 缺省 'round'（公式原文）；傳 'accumulate' 只是【暫定】比較用，預覽不帶上季小數（carry 視為 0）。
++ * - 取整與季結算相同（十分之一點）。
+  * - 沒有任命（或適合度為 0）時每項 delta 皆為 0；回傳順序同 CITY_ITEM_KEYS。
+  */
+-export function previewSeasonItemChange(cityItems: CityItemValues, postsAppointed: SeasonItemPreviewPosts, rounding: CityItemRounding = 'round'): readonly SeasonItemPreview[] {
+-    const r = cityItemGrowthSeason({ ...postsAppointed, items: cityItems, rounding });
++export function previewSeasonItemChange(cityItems: CityItemValues, postsAppointed: SeasonItemPreviewPosts): readonly SeasonItemPreview[] {
++    const r = cityItemGrowthSeason({ ...postsAppointed, items: cityItems });
+     return CITY_ITEM_KEYS.map((id) => ({
+         id,
+         now: clampItem(cityItems[id]),
+diff --git a/tests/CityItemGrowth.test.ts b/tests/CityItemGrowth.test.ts
+index f622685f9d..fb3510600e 100644
+--- a/tests/CityItemGrowth.test.ts
++++ b/tests/CityItemGrowth.test.ts
+@@ -2,11 +2,11 @@
+  * CityItemGrowth — 各城產業每季成長的 headless 測試（純函式，未接入季結算）
+  *
+  * 鎖住：每職影響兩項、同項多職適合度相加；只計本城開放、已任職可任職的官職；
+- * 公式原文（四捨五入）的整數停滯；【暫定】accumulate 變體的 1／3／5 年表；
++ * 單季增量取到十分之一點（不再整數停滯）；成長係數 rate 讀 city-officials.provisional.json；
+  * 0～100、只升不降、起始值 + 30 上限。
+  */
+-import { CITY_ITEM_GROWTH_CAP, CITY_ITEM_KEYS, cityItemFitSum, cityItemGrowthSeason, previewSeasonItemChange, type CityItemGrowthInput, type CityItemValues, type CityItemRounding } from '../assets/scripts/core/systems/CityItemGrowth';
+-import { OFFICIAL_POSTS, officialFitOf, officialPostsOfCity, type OfficerPostGeneral, type OfficialItem } from '../assets/scripts/core/systems/OfficerPostSuggest';
++import { CITY_ITEM_GROWTH_CAP, CITY_ITEM_KEYS, cityItemFitSum, cityItemGrowthRate, cityItemGrowthSeason, previewSeasonItemChange, type CityItemGrowthInput, type CityItemValues } from '../assets/scripts/core/systems/CityItemGrowth';
++import { OFFICIAL_POSTS, officialFitOf, officialPostsOfCity, type OfficerPostGeneral } from '../assets/scripts/core/systems/OfficerPostSuggest';
+ import type { CityTributeCity } from '../assets/scripts/core/systems/CityTribute';
+ import { assert, TestSuite } from './TestRunner';
+ 
+@@ -37,29 +37,20 @@ function allSuitable(): { appointed: Record<string, string>; generals: Map<strin
+     return { appointed, generals };
+ }
+ 
+-function inputOf(city: CityTributeCity, items: CityItemValues, base: CityItemValues, rounding?: CityItemRounding, carry?: Partial<Record<OfficialItem, number>>): CityItemGrowthInput {
++function inputOf(city: CityTributeCity, items: CityItemValues, base: CityItemValues): CityItemGrowthInput {
+     const { appointed, generals } = allSuitable();
+-    return { city, items, base, appointed, generals, rounding, carry };
++    return { city, items, base, appointed, generals };
+ }
+ 
+ /** 連跑 n 季（同一城、同一起始值、全適合任職）；回傳最後一季的數值 */
+-function runSeasons(city: CityTributeCity, n: number, rounding: CityItemRounding): CityItemValues {
++function runSeasons(city: CityTributeCity, n: number): CityItemValues {
+     let items = startItems(START_VALUE);
+-    let carry: Partial<Record<OfficialItem, number>> = {};
+     for (let s = 0; s < n; s++) {
+-        const r = cityItemGrowthSeason(inputOf(city, items, startItems(START_VALUE), rounding, carry));
+-        items = r.items;
+-        carry = r.carry;
++        items = cityItemGrowthSeason(inputOf(city, items, startItems(START_VALUE))).items;
+     }
+     return items;
+ }
+ 
+-function assertTable(label: string, got: CityItemValues, want: Record<string, number>): void {
+-    for (const k of CITY_ITEM_KEYS) {
+-        assert.equals(want[k], got[k], `${label} ${k}`);
+-    }
+-}
+-
+ export function createCityItemGrowthSuite(): TestSuite {
+     const suite = new TestSuite('城的產業每季成長');
+ 
+@@ -104,126 +95,94 @@ export function createCityItemGrowthSuite(): TestSuite {
+         assert.equals(0, noOne);
+     });
+ 
+-    suite.test('公式原文（round）：單職適合度 1、數值 50 → 原始 0.25，四捨五入後 0；兩職（工具）原始 0.5 → +1', () => {
+-        const generals = new Map<string, OfficerPostGeneral>([['g', { id: 'g', name: '甲', status: 'Active', stats: ALL_FIT }]]);
+-        const one = cityItemGrowthSeason({ city: GREAT, items: startItems(50), base: startItems(50), appointed: { dushu: 'g' }, generals, rounding: 'round' });
+-        // 都尉影響 security、herding；只派了都尉：1 × 0.5 × (100 − 50) ÷ 100 = 0.25
+-        assert.equals(0.25, one.raw.security);
+-        assert.equals(0, one.delta.security);
+-        assert.equals(50, one.items.security);
+-        const two = cityItemGrowthSeason({ city: GREAT, items: startItems(50), base: startItems(50), appointed: { jincao: 'g', tieguan: 'g' }, generals: new Map([['g', { id: 'g', name: '甲', status: 'Active', stats: ALL_FIT }]]), rounding: 'round' });
+-        assert.equals(0.5, two.raw.tool);
+-        assert.equals(1, two.delta.tool);
+-        assert.equals(51, two.items.tool);
++    suite.test('成長係數 rate 讀自 city-officials.provisional.json 的 itemGrowth.rate（暫定，預設 0.5）', () => {
++        assert.equals(0.5, cityItemGrowthRate());
+     });
+ 
+-    suite.test('公式原文（round）整數停滯：全部適合但每項只有 1～2 職時，數值會停在某一點不再動（不是每季都 0，但會卡住）', () => {
+-        // 2 職的項目：0.5×(100−50)×2/100 = 0.5 → +1 後 51，之後原始 < 0.5 就 0
+-        const r20 = runSeasons(GREAT, 20, 'round');
+-        assert.equals(51, r20.tool, '工具（2 職）應卡在 51');
+-        assert.equals(51, r20.catering, '餐飲（2 職）應卡在 51');
+-        assert.equals(51, r20.education, '教化（2 職）應卡在 51');
++    suite.test('取到十分之一點（不再整數停滯）：單職適合度 1、數值 50 → 原始 0.25，取到 0.3；兩職（工具）原始 0.5 → +0.5', () => {
++        const { appointed, generals } = allSuitable();
++        // 都尉影響 security、herding（只派它：適合度 1）
++        const one = cityItemGrowthSeason({ city: GREAT, items: startItems(50), base: startItems(50), appointed: { dushu: appointed.dushu }, generals });
++        assert.equals(0.25, one.raw.herding, '單職原始 0.25');
++        assert.equals(50.3, one.items.herding, '單職取到 0.3');
++        const two = cityItemGrowthSeason({ city: GREAT, items: startItems(50), base: startItems(50), appointed: { jincao: 'g_jincao', tieguan: 'g_tieguan' }, generals });
++        assert.equals(0.5, two.raw.tool);
++        assert.equals(50.5, two.items.tool);
++        assert.equals(0.5, two.delta.tool);
++        assert.equals(50, two.items.soil, '未受任職影響的產業不動');
+     });
+ 
+-    suite.test('單職典型適合度（0.6）在 round 下整季都是 0（數值 50 起）', () => {
+-        const generals = new Map<string, OfficerPostGeneral>();
+-        const stats = { str: 64, int: 64, lea: 64, pol: 64, cha: 64 };
+-        generals.set('g', { id: 'g', name: '乙', status: 'Active', stats });
+-        const fit = officialFitOf(OFFICIAL_POSTS.find((p) => p.id === 'dushu')!, stats);
+-        assert.isTrue(Math.abs(fit - 0.6) < 1e-9, `適合度應為 0.6，實得 ${fit}`);
+-        let items = startItems(50);
+-        for (let s = 0; s < 40; s++) {
+-            const r = cityItemGrowthSeason({ city: GREAT, items, base: startItems(50), appointed: { dushu: 'g' }, generals, rounding: 'round' });
+-            assert.equals(0, r.delta.herding, `第 ${s + 1} 季不應成長`);
+-            items = r.items;
+-        }
++    suite.test('單季取整：原始 0.04 → 0；0.05 → 0.1（十分之一點四捨五入）', () => {
++        // 單職適合度 1、數值 v：raw = 0.5 × (100 − v) ÷ 100；v = 92 → 0.04；v = 90 → 0.05
++        const { appointed, generals } = allSuitable();
++        const at = (v: number) => cityItemGrowthSeason({ city: GREAT, items: startItems(v), base: startItems(v), appointed: { dushu: appointed.dushu }, generals });
++        const low = at(92);
++        assert.isTrue(Math.abs(low.raw.herding - 0.04) < 1e-9, '原始 0.04');
++        assert.equals(92, low.items.herding, 'raw 0.04 取到 0');
++        const hi = at(90);
++        assert.equals(90.1, hi.items.herding, 'raw 0.05 取到 0.1');
+     });
+ 
+-    suite.test('【暫定】accumulate：小數留到下一季，單職 0.6 適合度會慢慢長（不是整季 0）', () => {
+-        const generals = new Map<string, OfficerPostGeneral>();
+-        const stats = { str: 64, int: 64, lea: 64, pol: 64, cha: 64 };
+-        generals.set('g', { id: 'g', name: '乙', status: 'Active', stats });
+-        let items = startItems(50);
+-        let carry: Partial<Record<OfficialItem, number>> = {};
+-        for (let s = 0; s < 12; s++) {
+-            const r = cityItemGrowthSeason({ city: GREAT, items, base: startItems(50), appointed: { dushu: 'g' }, generals, rounding: 'accumulate', carry });
+-            items = r.items;
+-            carry = r.carry;
++    suite.test('全部適合（16 職）起始 50 的一季：每項增量 = 適合職數 × 0.5 × 50 ÷ 100，取到十分之一點', () => {
++        const r = runSeasons(GREAT, 1);
++        // 都城 16 職全開：每項的適合職數 × 0.25（= 1 × 0.5 × 50 ÷ 100），取到十分之一點
++        const count = (item: string): number => officialPostsOfCity(GREAT).filter((p) => p.items.indexOf(item as never) >= 0).length;
++        for (const k of CITY_ITEM_KEYS) {
++            const expect = Math.round(count(k) * 0.5 * 50 / 100 * 10) / 10;
++            assert.equals(50 + expect, r[k], `${k} 一季後`);
+         }
+-        assert.isTrue(items.herding > 50, '12 季後畜牧應有成長');
+-        assert.isTrue(items.herding <= 80, '不得超過起始值 + 30');
+-    });
+-
+-    suite.test('【暫定】1／3／5 年表：都城、16 職全部適合、起始 50（accumulate）', () => {
+-        assertTable('1 年（4 季）', runSeasons(GREAT, 1 * SEASONS_PER_YEAR, 'accumulate'), {
+-            commerce: 52, tool: 51, catering: 51, population: 53, construction: 54,
+-            soil: 53, fishing: 51, herding: 52, education: 51, security: 54,
+-        });
+-        assertTable('3 年（12 季）', runSeasons(GREAT, 3 * SEASONS_PER_YEAR, 'accumulate'), {
+-            commerce: 58, tool: 55, catering: 55, population: 60, construction: 63,
+-            soil: 60, fishing: 55, herding: 58, education: 55, security: 63,
+-        });
+-        assertTable('5 年（20 季）', runSeasons(GREAT, 5 * SEASONS_PER_YEAR, 'accumulate'), {
+-            commerce: 63, tool: 59, catering: 59, population: 66, construction: 70,
+-            soil: 66, fishing: 59, herding: 63, education: 59, security: 70,
+-        });
+     });
+ 
+     suite.test('上限：起始值 + 30（起始 50 → 最高 80），跑很多季也不超過，且停在上限', () => {
+-        const r = runSeasons(GREAT, 200, 'accumulate');
+-        for (const k of CITY_ITEM_KEYS) {
+-            assert.isTrue(r[k] <= 50 + CITY_ITEM_GROWTH_CAP, `${k} 超過上限 ${r[k]}`);
+-        }
+-        assert.equals(80, r.construction, '構建（5 職）應停在 80');
++        const r = runSeasons(GREAT, 400);
++        for (const k of CITY_ITEM_KEYS) assert.equals(80, r[k], `${k} 應停在 80`);
++        assert.equals(CITY_ITEM_GROWTH_CAP, 30);
+     });
+ 
+     suite.test('範圍與只升不降：數值夾在 0～100；原本已超過上限的不往下拉；沒有任職的不動', () => {
+-        const items = { commerce: 100, tool: 0, catering: 95, population: 150, construction: 79, soil: 80, fishing: 0, herding: 40, education: 81, security: -5 } as unknown as CityItemValues;
+-        const base = { commerce: 100, tool: 0, catering: 60, population: 50, construction: 40, soil: 50, fishing: 0, herding: 40, education: 50, security: 50 } as unknown as CityItemValues;
+-        for (const rounding of ['round', 'accumulate'] as const) {
+-            const r = cityItemGrowthSeason(inputOf(GREAT, items, base, rounding));
+-            for (const k of CITY_ITEM_KEYS) {
+-                assert.isTrue(r.items[k] >= 0 && r.items[k] <= 100, `${rounding} ${k} 出界 ${r.items[k]}`);
+-                assert.isTrue(r.items[k] >= Math.min(100, Math.max(0, items[k])), `${rounding} ${k} 下降了`);
+-            }
+-            assert.equals(100, r.items.commerce, '已滿不動');
+-            assert.equals(95, r.items.catering, '餐飲 95 > 起始 60 + 30，只升不降，不動');
+-            assert.equals(100, r.items.population, '超過 100 的輸入夾回 100');
++        const { appointed, generals } = allSuitable();
++        const items = { ...startItems(50), commerce: 120, tool: -3, soil: 99.95 } as unknown as CityItemValues;
++        const base = startItems(50);
++        const r = cityItemGrowthSeason({ city: GREAT, items, base, appointed, generals });
++        for (const k of CITY_ITEM_KEYS) {
++            assert.isTrue(r.items[k] >= 0 && r.items[k] <= 100, `${k} 出界 ${r.items[k]}`);
++            assert.isTrue(r.items[k] >= Math.min(100, Math.max(0, items[k])), `${k} 下降了`);
+         }
+-        const none = cityItemGrowthSeason({ city: GREAT, items: startItems(50), base: startItems(50), appointed: {}, generals: new Map(), rounding: 'accumulate' });
+-        for (const k of CITY_ITEM_KEYS) assert.equals(50, none.items[k], `無任職 ${k} 應不動`);
++        assert.equals(100, r.items.commerce, '超過 100 夾到 100');
++        const none = cityItemGrowthSeason({ city: GREAT, items: startItems(50), base: startItems(50), appointed: {}, generals: new Map() });
++        for (const k of CITY_ITEM_KEYS) assert.equals(50, none.items[k], `${k} 無任職不動`);
+     });
+ 
+     suite.test('同一輸入永遠同一輸出（確定性）；輸入不被改寫', () => {
+         const items = startItems(50);
+-        const a = cityItemGrowthSeason(inputOf(GREAT, items, startItems(50), 'accumulate'));
+-        const b = cityItemGrowthSeason(inputOf(GREAT, items, startItems(50), 'accumulate'));
++        const a = cityItemGrowthSeason(inputOf(GREAT, items, startItems(50)));
++        const b = cityItemGrowthSeason(inputOf(GREAT, items, startItems(50)));
+         assert.equals(JSON.stringify(a), JSON.stringify(b));
+         assert.equals(50, items.construction);
+     });
+ 
+-    suite.test('預覽「這季會變多少」：同一項產業兩個適合職位，delta 為 1；只有一職則為 0（起始 50，公式原文）', () => {
++    suite.test('預覽「這季會變多少」：同一項產業兩個適合職位，delta 為 0.5；只有一職則為 0.3（起始 50）', () => {
+         const { generals } = allSuitable();
+         const one = previewSeasonItemChange(startItems(50), { city: GREAT, base: startItems(50), appointed: { jincao: 'g_jincao' }, generals });
+         const two = previewSeasonItemChange(startItems(50), { city: GREAT, base: startItems(50), appointed: { jincao: 'g_jincao', tieguan: 'g_tieguan' }, generals });
+         const tool1 = one.find((x) => x.id === 'tool')!;
+         const tool2 = two.find((x) => x.id === 'tool')!;
+-        assert.equals(0, tool1.delta, '單職 0.25 四捨五入為 0');
+-        assert.equals(1, tool2.delta, '雙職 0.5 四捨五入為 1');
++        assert.equals(0.3, tool1.delta, '單職 0.25 取到十分之一點為 0.3');
++        assert.equals(0.5, tool2.delta, '雙職 0.5');
+         assert.equals(50, tool2.now);
+-        assert.equals(51, tool2.next);
++        assert.equals(50.5, tool2.next);
+         // 預覽與季結算的增量一致（同一套公式）
+         const season = cityItemGrowthSeason({ city: GREAT, items: startItems(50), base: startItems(50), appointed: { jincao: 'g_jincao', tieguan: 'g_tieguan' }, generals });
+         for (const x of two) assert.equals(season.delta[x.id], x.delta, `${x.id} 預覽 ≠ 季結算`);
+         assert.equals(CITY_ITEM_KEYS.join(','), two.map((x) => x.id).join(','), '欄位順序同 CITY_ITEM_KEYS');
+     });
+ 
+-    suite.test('預覽上限：起始 + 30 不超過（起始 0、數值 29 → 30；已在上限 30 → delta 0）', () => {
++    suite.test('預覽上限：起始 + 30 不超過（起始 0、數值 29.9 → 30；已在上限 30 → delta 0）', () => {
+         const { appointed, generals } = allSuitable();
+-        const near = previewSeasonItemChange(startItems(29), { city: GREAT, base: startItems(0), appointed, generals });
++        const near = previewSeasonItemChange(startItems(29.9), { city: GREAT, base: startItems(0), appointed, generals });
+         for (const x of near) {
+             assert.equals(30, x.next, `${x.id} 應夾在 30`);
+-            assert.equals(1, x.delta, `${x.id} 應只加 1`);
++            assert.equals(0.1, x.delta, `${x.id} 應只加 0.1`);
+         }
+         const atCap = previewSeasonItemChange(startItems(30), { city: GREAT, base: startItems(0), appointed, generals });
+         for (const x of atCap) {
