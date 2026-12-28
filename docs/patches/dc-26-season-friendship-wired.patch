@@ -1,0 +1,1112 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index e13907170..71af9869c 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -22,6 +22,10 @@
+  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
+  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
+  */
++import {
++    SEASON_CAP_EXEMPT_REASONS, allowedSeasonDelta, emptySeasonFriendshipNet, isEmptySeasonFriendshipNet, normalizeSeasonFriendshipNet,
++    recordSeasonDelta, seasonGainRoom, type SeasonFriendshipNet,
++} from '../systems/SeasonFriendshipCap';
+ import { emptyLifeStreetDay, isEmptyLifeStreetDay, lifeStreetDayOf, normalizeLifeStreetDay, withStreetVisit, type LifeStreetDaySave } from '../life/LifeStreetDay';
+ import { withSavesHeld } from '../systems/SavesHeld';
+ import { coalesceSave } from '../systems/CoalesceSave';
+@@ -454,7 +458,7 @@ import { createFemaleSource, normalizeFemaleSource, normalizeFemaleSourcesMap, t
+ import { normalizeGachaPityBook, type GachaPityBook } from '../systems/GachaDraw';
+ import { withFamousClanBonus } from '../systems/FamousClan';
+ import { drawFemalePool, femalePoolRemainingMs, isFemalePoolRefreshDue, type PoolCandidate } from '../systems/FemalePoolRefresh';
+-import { resolvePrisonerGift, type PrisonerGiftResult } from '../systems/PrisonerGift';
++import { resolvePrisonerGift, persuadeRateAfterGift, type PrisonerGiftResult } from '../systems/PrisonerGift';
+ import { IMPRISONED_PERSUADE_RELATION_PENALTY, IMPRISONED_RANSOM_RELATION_GAIN, IMPRISONED_RELEASE_RELATION_GAIN, relationAfterPersuade,imprisonedPersuadeFailLine, imprisonedPersuadeLine, imprisonedRansomLine, imprisonedRansomRefusedLine, imprisonedReleaseLine, imprisonedVisitLine, ransomPriceOf, relationAfterRansom, relationAfterRelease, visitRateBonusOf, needsVisitBeforePersuade, imprisonedAlreadyJoinedLine, type ImprisonedPersuadeResult, type ImprisonedRansomResult, type ImprisonedReleaseResult } from '../systems/ImprisonedPrisoner';
+ import { persuadeRate, type PowTarget } from '../systems/PrisonerOfWar';
+ import { checkEnrollmentBeauty, type EnrollmentBeautyResult } from '../systems/nurture/EnrollmentBeautyEvent';
+@@ -688,6 +692,8 @@ export const GAME_SESSION_EVENTS = {
+     FriendshipActionApplied: 'game-session-friendship-action-applied',
+     /** payload: { generalId: string }（作品已送出；台詞系統據此只載入該武將的送禮台詞檔，PROG-2-12453） */
+     LifeWorkGifted: 'game-session-life-work-gifted',
++    /** payload: { generalId }（本季好感已滿、這次有分數沒加到；每人每季一次） */
++    SeasonFriendshipFull: 'game-session-season-friendship-full',
+     /** payload: { name: string }（退隱的武將原本在任太守，已自動卸任） */
+     GovernorVacated: 'game-session-governor-vacated',
+     /** payload: MentorCard */
+@@ -1543,6 +1549,56 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 食肆／茶館當季次數與心情（存檔欄位 lifeStreetDay） */
+     private _lifeStreetDay: LifeStreetDaySave = emptyLifeStreetDay();
++    /** 本季每位武將的好感淨增加（存檔欄位 friendshipSeason）；友誼與情意合併算 */
++    private _friendshipSeason: SeasonFriendshipNet = emptySeasonFriendshipNet();
++    /** 本季已提示過「已滿」的人（只在記憶體：同一季同一人不重複跳） */
++    private _seasonFullNoticed = new Set<string>();
++
++    private _allowSeasonFriendship(generalId: string, delta: number, reason: string): number {
++        if (SEASON_CAP_EXEMPT_REASONS.includes(reason)) return delta;
++        const out = allowedSeasonDelta(this._friendshipSeason, this._clock.state.totalSeasonsElapsed, generalId, delta);
++        if (out.capped) this._noticeSeasonFull(generalId);
++        return out.delta;
++    }
++
++    private _recordSeasonFriendship(generalId: string, actual: number, reason: string): void {
++        if (SEASON_CAP_EXEMPT_REASONS.includes(reason)) return;
++        this._friendshipSeason = recordSeasonDelta(this._friendshipSeason, this._clock.state.totalSeasonsElapsed, generalId, actual);
++    }
++
++    private _noticeSeasonFull(generalId: string): void {
++        const key = `${this._clock.state.totalSeasonsElapsed}|${generalId}`;
++        if (this._seasonFullNoticed.has(key)) return;
++        this._seasonFullNoticed.add(key);
++        this._emit(GAME_SESSION_EVENTS.SeasonFriendshipFull, { generalId });
++    }
++
++    /** 本季還能加多少好感 */
++    public seasonFriendshipRoom(generalId: string): number {
++        return seasonGainRoom(this._friendshipSeason, this._clock.state.totalSeasonsElapsed, generalId);
++    }
++
++    /** 送作品前的預覽：想加多少、實際會加多少（0＝本季已滿，不扣禮物）；送不出去的作品回 null */
++    public giftSeasonPreview(generalId: string, workUid: string): { wanted: number; willAdd: number } | null {
++        const work = this._lifeWorks.work(workUid);
++        if (!work || work.heirloom) return null;
++        const skills = work.makers.map((m) => m.skillId);
++        if (giftTagsOfSkills(skills).includes(WINE_GIFT_TAG) && this.wineRefusal(generalId)) return null;
++        const wanted = this._giftWorkTotal(generalId, work).delta;
++        return { wanted, willAdd: Math.min(wanted, this.seasonFriendshipRoom(generalId)) };
++    }
++
++    private _giftWorkTotal(generalId: string, work: NonNullable<ReturnType<GameSession['_lifeWorks']['work']>>): { result: ReturnType<typeof giftWorkDelta>; renew: number; delta: number } {
++        const makerSkills = work.makers.map((m) => m.skillId);
++        const result = giftWorkDelta(work.quality, giftTagsOfSkills(makerSkills), giftTasteOf(generalId, makerSkills));
++        // 打工特技「巧手翻新」：同一收禮人每季只加一次；用互動明細推（加成過的那筆記 success），不另存欄位。
++        // 查不到對象（記不了明細）就不加，否則擋不住重複
++        const season = this._clock.state.totalSeasonsElapsed;
++        const renew = this._lordBondKey(generalId) !== null
++            && this.lordBondRecent(generalId, 1, (r) => r.kind === 'gift' && r.result === 'success' && r.season === season).length === 0
++            ? renewGiftBonus(work.makers) : 0;
++        return { result, renew, delta: result.delta + renew };
++    }
+ 
+     public lifeStreetDay(season: number): LifeStreetDaySave {
+         return lifeStreetDayOf(this._lifeStreetDay, season);
+@@ -1667,6 +1723,10 @@ export class GameSession implements AcademyRecordPort {
+     private _mercenaries: MercenarySaveBundle = createEmptyMercenaryBundle();
+ 
+     constructor(seed: number = Math.floor(Math.random() * 4294967296)) {
++        FriendshipService.getInstance().setSeasonGate({
++            allow: (id, delta, reason) => this._allowSeasonFriendship(id, delta, reason),
++            record: (id, actual, reason) => this._recordSeasonFriendship(id, actual, reason),
++        });
+         this._seeded = new SeededRandom(seed);
+         this._npcPlayerId = npcPlayerIdFromSeed(seed);
+         this._npcMemory = createNpcMemory(this._npcPlayerId);
+@@ -3637,7 +3697,9 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 送禮：回傳該武將更新後的好感（0~100） */
+     public giftFemale(uid: string, giftValue: number): number {
+-        this._femaleSystem = giftToFemale(this._femaleSystem, uid, giftValue);
++        const before = this._femaleSystem.giftAffection[uid] ?? 0;
++        this._femaleSystem = giftToFemale(this._femaleSystem, uid, this._allowSeasonFriendship(uid, giftValue, 'gift'));
++        this._recordSeasonFriendship(uid, (this._femaleSystem.giftAffection[uid] ?? 0) - before, 'gift');
+         // 首年目標「第一次親子談話」的替代判定：府內送禮算一次
+         if (giftValue > 0) {
+             this.reportYear1Goal({ type: 'home-gift' });
+@@ -3670,16 +3732,13 @@ export class GameSession implements AcademyRecordPort {
+         const tags = giftTagsOfSkills(makerSkills);
+         // 含酒的作品：當家或對方未成年都不能送（作品留在帳本）
+         if (tags.includes(WINE_GIFT_TAG) && this.wineRefusal(generalId)) return null;
+-        const result = giftWorkDelta(work.quality, tags, giftTasteOf(generalId, makerSkills));
++        // 本季好感已滿：不扣作品
++        if (this.seasonFriendshipRoom(generalId) === 0) { this._noticeSeasonFull(generalId); return null; }
++        const { result, renew, delta: wanted } = this._giftWorkTotal(generalId, work);
+         this._lifeWorks.take(workUid);
+-        // 打工特技「巧手翻新」：同一收禮人每季只加一次；用互動明細推（加成過的那筆記 success），不另存欄位。
+-        // 查不到對象（記不了明細）就不加，否則擋不住重複
+-        const season = this._clock.state.totalSeasonsElapsed;
+-        const renew = this._lordBondKey(generalId) !== null
+-            && this.lordBondRecent(generalId, 1, (r) => r.kind === 'gift' && r.result === 'success' && r.season === season).length === 0
+-            ? renewGiftBonus(work.makers) : 0;
+-        const delta = result.delta + renew;
+-        const affection = this.giftFemale(generalId, delta);
++        const before = this._femaleSystem.giftAffection[generalId] ?? 0;
++        const affection = this.giftFemale(generalId, wanted);
++        const delta = Math.min(wanted, affection - before);
+         this._noteLordBond(generalId, { kind: 'gift', target: work.recipeId, ...(renew > 0 ? { result: 'success' } : {}) });
+         this._emit(GAME_SESSION_EVENTS.LifeWorkGifted, { generalId });
+         if (this._autoSave && this._save) await this.save();
+@@ -5566,6 +5625,8 @@ export class GameSession implements AcademyRecordPort {
+         this._pendingSceneGambit = null;
+         this._shrineOfferingDay = null;
+         this._lifeStreetDay = emptyLifeStreetDay();
++        this._friendshipSeason = emptySeasonFriendshipNet();
++        this._seasonFullNoticed.clear();
+         this._quickResolve = emptyQuickResolveState();
+         this._seasonPass = createSeasonPassState();
+         this._restoreIdleProposals(undefined);
+@@ -6002,8 +6063,13 @@ export class GameSession implements AcademyRecordPort {
+         const pending = this._prison.pending.find((p) => p.record.targetUid === targetUid);
+         if (!pending || pending.target.gender !== '女' || pending.record.decision !== null) return null;
+         const affection = this.femaleSystemState.giftAffection[targetUid] ?? 0;
+-        const result = resolvePrisonerGift(pending.record.options.persuadeRate, affection, gold);
+-        if (!result.ok) return result;
++        // 本季好感已滿：不扣黃金；只剩一部分就照剩餘量算勸降成功率
++        const room = this.seasonFriendshipRoom(targetUid);
++        if (room === 0) { this._noticeSeasonFull(targetUid); return { ok: false, reason: 'SEASON_FULL' }; }
++        const full = resolvePrisonerGift(pending.record.options.persuadeRate, affection, gold);
++        if (!full.ok) return full;
++        const gained = Math.min(full.affectionGained, room);
++        const result = { ...full, affectionGained: gained, affection: affection + gained, persuadeRate: persuadeRateAfterGift(pending.record.options.persuadeRate, affection, affection + gained) };
+         this._bumpLordDeed('prison');
+         this.giftFemale(targetUid, result.affectionGained);
+         const record = { ...pending.record, options: { ...pending.record.options, persuadeRate: result.persuadeRate } };
+@@ -12674,8 +12740,8 @@ export class GameSession implements AcademyRecordPort {
+     }
+ 
+     /** 領地治理欄位（PROG-2-0975）：只寫入非預設值，舊檔格式與預設狀態的快照不變。 */
+-    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'lifeStreetDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> {
+-        const fields: Pick<PlayerSaveSnapshot, 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'lifeStreetDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> = {};
++    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'friendshipSeason' | 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'lifeStreetDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> {
++        const fields: Pick<PlayerSaveSnapshot, 'friendshipSeason' | 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'lifeStreetDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> = {};
+         if (this._magistrateUid) fields.magistrateUid = this._magistrateUid;
+         if (this._territoryLevel > 1) fields.territoryLevel = this._territoryLevel;
+         fields.cityEconomy = { ...this._cityEconomy };
+@@ -12729,6 +12795,7 @@ export class GameSession implements AcademyRecordPort {
+         if (this._grainDelist.lastFood !== null || !this._grainDelist.armed) fields.grainDelist = { ...this._grainDelist };
+         if (this._shrineOfferingDay) fields.shrineOfferingDay = this._shrineOfferingDay;
+         if (!isEmptyLifeStreetDay(this._lifeStreetDay)) fields.lifeStreetDay = this._lifeStreetDay;
++        if (!isEmptySeasonFriendshipNet(this._friendshipSeason)) fields.friendshipSeason = this._friendshipSeason;
+         if (!isDefaultQuickResolveState(this._quickResolve)) fields.quickResolve = quickResolveSaveOf(this._quickResolve);
+         if (!isDefaultSeasonPassState(this._seasonPass)) fields.seasonPass = this.seasonPass;
+         const idleSave = this._idleProposalSave();
+@@ -12795,6 +12862,8 @@ export class GameSession implements AcademyRecordPort {
+         this._pendingSceneGambit = normalizePendingSceneGambit(snapshot.pendingSceneGambit);
+         this._shrineOfferingDay = normalizeShrineOfferingDay(snapshot.shrineOfferingDay);
+         this._lifeStreetDay = normalizeLifeStreetDay(snapshot.lifeStreetDay);
++        this._friendshipSeason = normalizeSeasonFriendshipNet(snapshot.friendshipSeason);
++        this._seasonFullNoticed.clear();
+         this._quickResolve = normalizeQuickResolveSave(snapshot.quickResolve);
+         this._seasonPass = normalizeSeasonPassState(snapshot.seasonPass);
+         this._restoreIdleProposals(snapshot.idleProposals);
+diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
+index def13b804..5d350567a 100644
+--- a/assets/scripts/core/managers/ServiceLoader.ts
++++ b/assets/scripts/core/managers/ServiceLoader.ts
+@@ -653,12 +653,14 @@ export class ServiceLoader {
+             const generalId = env.source?.ref ?? '';
+             const amount = typeof effect.friendship === 'number' ? effect.friendship : 0;
+             if (!generalId || amount <= 0) throw new Error('insight 效果缺少武將 id 或友誼量');
+-            FriendshipService.getInstance().add(generalId, amount, 'insight');
++            // 頓悟首次是劇情一次性獎勵，不受每季好感上限
++            const reason = effect.tier === 'first' ? 'insight:first' : 'insight';
++            FriendshipService.getInstance().add(generalId, amount, reason);
+             return {
+                 applied: effect,
+                 trace: [`FRIENDSHIP+${amount}`],
+                 events: [{ evt: 'insight.granted', data: { generalId, tier: effect.tier ?? null, friendship: amount } }],
+-                undo: async () => { FriendshipService.getInstance().add(generalId, -amount, 'insight:undo'); },
++                undo: async () => { FriendshipService.getInstance().add(generalId, -amount, `${reason}:undo`); },
+             };
+         });
+         // 新手樂趣 FUN-01／FUN-03（PROG-2-10177）：親子好感與武將友誼都走獎勵框架，對象由 source.ref 帶入；已到上限時 applied 為 0（仍播放、不浮字）
+diff --git a/assets/scripts/core/services/FriendshipService.ts b/assets/scripts/core/services/FriendshipService.ts
+index 29b52fe29..a8632953b 100644
+--- a/assets/scripts/core/services/FriendshipService.ts
++++ b/assets/scripts/core/services/FriendshipService.ts
+@@ -27,6 +27,12 @@ export interface IFriendshipService {
+     onFriendshipChanged(listener: FriendshipChangeListener): () => void;
+ }
+ 
++/** add() 的把關：allow 回傳實際可套用的量，record 記實際變動量 */
++export interface FriendshipSeasonGate {
++    allow(generalId: string, delta: number, reason: string): number;
++    record(generalId: string, actual: number, reason: string): void;
++}
++
+ export class FriendshipService implements IFriendshipService {
+     private static _instance: FriendshipService | null = null;
+ 
+@@ -65,6 +71,12 @@ export class FriendshipService implements IFriendshipService {
+         return this._friendships.get(generalId) ?? 0;
+     }
+ 
++    private _seasonGate: FriendshipSeasonGate | null = null;
++
++    public setSeasonGate(gate: FriendshipSeasonGate | null): void {
++        this._seasonGate = gate;
++    }
++
+     /**
+      * 增加或減少武將友誼值（自動夾制於 [-100, 100]）
+      */
+@@ -73,12 +85,20 @@ export class FriendshipService implements IFriendshipService {
+             return this.get(generalId);
+         }
+ 
++        // 每季淨增加上限（SeasonFriendshipCap）：由遊戲 session 掛上
++        const gate = this._seasonGate;
++        if (gate) {
++            delta = gate.allow(generalId, delta, reason);
++            if (delta === 0) return this.get(generalId);
++        }
++
+         const oldValue = this.get(generalId);
+         const rawNewValue = oldValue + delta;
+         const newValue = Math.max(this._minCap, Math.min(this._maxCap, rawNewValue));
+ 
+         if (oldValue !== newValue) {
+             this._friendships.set(generalId, newValue);
++            gate?.record(generalId, newValue - oldValue, reason);
+             this._notifyChanged({
+                 generalId,
+                 oldValue,
+diff --git a/assets/scripts/core/services/PlayerSaveService.ts b/assets/scripts/core/services/PlayerSaveService.ts
+index ad304d129..23e2bd795 100644
+--- a/assets/scripts/core/services/PlayerSaveService.ts
++++ b/assets/scripts/core/services/PlayerSaveService.ts
+@@ -1,4 +1,5 @@
+ import { readLastGraduate, type AcademyLastGraduate } from '../systems/nurture/AcademyCohortCarryover';
++import { isEmptySeasonFriendshipNet, normalizeSeasonFriendshipNet, type SeasonFriendshipNet } from '../systems/SeasonFriendshipCap';
+ import { isEmptyLifeStreetDay, normalizeLifeStreetDay, type LifeStreetDaySave } from '../life/LifeStreetDay';
+ import { normalizePresetV2, type SortieLoadoutPresetV2, type SortiePresetEntry } from '../systems/SortieLoadoutPreset';
+ import { normalizeWorldStageSave } from '../systems/WorldStageDirector';
+@@ -380,6 +381,8 @@ export interface PlayerSaveSnapshot {
+     pendingSceneGambit?: PendingSceneGambit;
+     /** 食肆／茶館當季來店次數與加到的心情；選填，舊檔缺值視為本季沒去過，版號不升 */
+     lifeStreetDay?: LifeStreetDaySave;
++    /** 本季各武將好感淨增加（每季上限 20）；舊檔沒有＝0，版號不升 */
++    friendshipSeason?: SeasonFriendshipNet;
+     /** 祠堂每日供奉最後領取日（PROG-2-1915）；選填，舊檔缺值視為未領 */
+     shrineOfferingDay?: string;
+     /** 閒置武將季初提案帳本＋生活技能經驗＋精力（QLIFE-04，PROG-2-10347）；選填，舊檔缺值視為空，版號不升 */
+@@ -834,7 +837,7 @@ const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
+     wishPool: true, offlineInteractionLog: true, sandtableUnlockHistory: true, startingTalisman: true, lastBattleClaimId: true, firstYearRework: true, familySystemUnlocked: true,
+     matchmakerFirstVisitDone: true, amiTutor: true, openingPhase: true, enrollGrantDay: true, itemAcquisitionLog: true, aiAdaptiveStreak: true,
+     clanPrestige: true, infusionRecords: true, salaryLedger: true, grainDelist: true, extremeTask: true, pendingSceneGambit: true, shrineOfferingDay: true,
+-    lifeStreetDay: true,
++    lifeStreetDay: true, friendshipSeason: true,
+     idleProposals: true, stable: true, lifeWishClaimed: true, lifeBonds: true, lifeChildren: true, lifeStory: true, lifeGossip: true, lordDeeds: true,
+     lordSum: true, lordDict: true, lifeProfile: true, quickResolve: true, seasonPass: true, academy: true, gachaMentorJournal: true, hallAssignLog: true,
+     hallIntel: true, hallWaitSeasons: true, hallMissions: true, missionSave: true, tallyLoyalty: true, tallyHoldings: true, tallyCards: true,
+@@ -1069,6 +1072,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
+         ...normalizeLordDeedState({ lordDict: snapshot.lordDict, lordDeeds: snapshot.lordDeeds, lordSum: snapshot.lordSum }),
+         ...(normalizeLifeProfileSave(snapshot.lifeProfile) ? { lifeProfile: normalizeLifeProfileSave(snapshot.lifeProfile) } : {}),
+         ...(!isEmptyLifeStreetDay(normalizeLifeStreetDay(snapshot.lifeStreetDay)) ? { lifeStreetDay: normalizeLifeStreetDay(snapshot.lifeStreetDay) } : {}),
++        ...(!isEmptySeasonFriendshipNet(normalizeSeasonFriendshipNet(snapshot.friendshipSeason)) ? { friendshipSeason: normalizeSeasonFriendshipNet(snapshot.friendshipSeason) } : {}),
+         ...(normalizeShrineOfferingDay(snapshot.shrineOfferingDay) !== null ? { shrineOfferingDay: normalizeShrineOfferingDay(snapshot.shrineOfferingDay)! } : {}),
+         ...(!isDefaultQuickResolveState(normalizeQuickResolveSave(snapshot.quickResolve)) ? { quickResolve: quickResolveSaveOf(normalizeQuickResolveSave(snapshot.quickResolve)) } : {}),
+         ...(!isDefaultSeasonPassState(normalizeSeasonPassState(snapshot.seasonPass)) ? { seasonPass: normalizeSeasonPassState(snapshot.seasonPass) } : {}),
+diff --git a/assets/scripts/core/storage/FuMergeMigration.ts b/assets/scripts/core/storage/FuMergeMigration.ts
+index e1b724b56..4d85bc8eb 100644
+--- a/assets/scripts/core/storage/FuMergeMigration.ts
++++ b/assets/scripts/core/storage/FuMergeMigration.ts
+@@ -28,7 +28,7 @@ const VALUE_MAP: Readonly<Record<string, string>> = {
+ };
+ /** 只改清單上的根欄位；沒列的（含有自己編碼的欄位、待上傳命令原文）原樣保留 */
+ const ID_ROOTS = new Set(`leadGeneralId favoriteGeneralIds legendaryMentoringUsedIds firstMeetGeneralIds hallAssignments magistrateUid governanceAssignments
+-economy marketListings groceryMarket generalProductStock prison dynamicRelations relationEventKeys friendships friendshipPairs friendshipActionLog
++economy marketListings groceryMarket generalProductStock prison dynamicRelations relationEventKeys friendships friendshipPairs friendshipActionLog friendshipSeason
+ payrollGiftLog salaryLedger swornPacts marriageProposal familySynergy pedigreeProbes hiddenLineageProbes statProbes generalMind lifeSkills
+ idleProposals lifeWishClaimed findInquiries lifeBonds lifeChildren lifeStory lifeGossip streetEvent tallyLoyalty tallyHoldings tallyCards
+ inventoryRecords infusionRecords soulFragments familyState breedingBirthRecords bloodlineChildLedger bloodlineGrowthEvents funState lineage
+@@ -37,7 +37,7 @@ hallAssignLog hallMissions missionSave generalDispatch allyAid tournament offlin
+ rewardMeta itemMeta collectionState storyMeta journalEntries farewellLetters mercenaries femaleSystem femaleSources annualRanking honorWall
+ worldStage worldOfficers worldRulers rivals npcMemory lifeEncounter lifePractice streetEncounter lifeStreetDay`.split(/\s+/));
+ /** 兩邊都有時相加；其餘數字取較高 */
+-const SUM_ROOTS = new Set(['soulFragments', 'generalProductStock', 'economy', 'salaryLedger']);
++const SUM_ROOTS = new Set(['soulFragments', 'generalProductStock', 'economy', 'salaryLedger', 'friendshipSeason']);
+ 
+ const SHOU_BASE: Readonly<Record<string, number>> = { str: 72, int: 48, lea: 62, pol: 40, cha: 63, luk: 45, hp: 1352, ep: 59 };
+ const TONG_BASE: Readonly<Record<string, number>> = { str: 74, int: 50, lea: 65, pol: 42, cha: 60, luk: 48, hp: 1368, ep: 61 };
+diff --git a/assets/scripts/core/systems/PrisonerGift.ts b/assets/scripts/core/systems/PrisonerGift.ts
+index 955ec345f..960464241 100644
+--- a/assets/scripts/core/systems/PrisonerGift.ts
++++ b/assets/scripts/core/systems/PrisonerGift.ts
+@@ -17,7 +17,7 @@ export const PRISONER_GIFT_ITEM_NAME = '珍寶';
+ 
+ export type PrisonerGiftResult =
+     | { ok: true; goldSpent: number; affectionGained: number; affection: number; persuadeRate: number }
+-    | { ok: false; reason: 'GOLD_SHORT' | 'AFFECTION_FULL' };
++    | { ok: false; reason: 'GOLD_SHORT' | 'AFFECTION_FULL' | 'SEASON_FULL' };
+ 
+ /** 好感從 before 變 after 時的勸降成功率（百分比，封頂 100） */
+ export function persuadeRateAfterGift(rate: number, before: number, after: number): number {
+diff --git a/assets/scripts/core/systems/SeasonFriendshipCap.ts b/assets/scripts/core/systems/SeasonFriendshipCap.ts
+new file mode 100644
+index 000000000..fbf7589a8
+--- /dev/null
++++ b/assets/scripts/core/systems/SeasonFriendshipCap.ts
+@@ -0,0 +1,64 @@
++/**
++ * SeasonFriendshipCap — 同一位武將每季好感「淨增加」上限（總PM 2026-12-28）。純函式，不碰存檔、不依賴 cc。
++ *
++ * 淨額＝本季這位武將實際加到的分數合計 − 本季實際扣掉的分數合計。
++ * - 加分：最多加到淨額 = 上限（剩餘空間＝上限 − 淨額）。
++ * - 扣分：不受限，並且扣完會讓出同樣多的空間。淨額可以是負的：先扣 10，本季還能加 30，淨增加仍是 20。
++ * - 換季：舊季紀錄整份作廢。
++ * 記帳要用「實際變動量」：好感本身有 -100～100 的夾制，被夾掉的部分不算。
++ */
++export const SEASON_FRIENDSHIP_CAP = 20;
++
++export interface SeasonFriendshipNet {
++    season: number;
++    /** 武將 id → 本季淨額 */
++    net: Record<string, number>;
++}
++
++export function emptySeasonFriendshipNet(season = 0): SeasonFriendshipNet {
++    return { season, net: {} };
++}
++
++export function seasonNetOf(state: SeasonFriendshipNet, season: number, generalId: string): number {
++    return state.season === season ? state.net[generalId] ?? 0 : 0;
++}
++
++/** 本季還能加多少 */
++export function seasonGainRoom(state: SeasonFriendshipNet, season: number, generalId: string, cap = SEASON_FRIENDSHIP_CAP): number {
++    return Math.max(0, cap - seasonNetOf(state, season, generalId));
++}
++
++/** 本季已滿：送禮之類要花東西的行動，應先提示、不扣東西 */
++export function isSeasonFriendshipFull(state: SeasonFriendshipNet, season: number, generalId: string, cap = SEASON_FRIENDSHIP_CAP): boolean {
++    return seasonGainRoom(state, season, generalId, cap) === 0;
++}
++
++/** 這次想加（扣）delta，實際可以套用多少；capped＝被上限砍到，畫面要說明 */
++export function allowedSeasonDelta(state: SeasonFriendshipNet, season: number, generalId: string, delta: number, cap = SEASON_FRIENDSHIP_CAP): { delta: number; capped: boolean } {
++    if (!(delta > 0)) return { delta: Number.isFinite(delta) ? delta : 0, capped: false };
++    const allowed = Math.min(delta, seasonGainRoom(state, season, generalId, cap));
++    return { delta: allowed, capped: allowed < delta };
++}
++
++/** 套用完之後記帳（傳實際變動量），回傳新狀態 */
++export function recordSeasonDelta(state: SeasonFriendshipNet, season: number, generalId: string, actual: number): SeasonFriendshipNet {
++    const base = state.season === season ? state : emptySeasonFriendshipNet(season);
++    if (!actual) return base;
++    return { season, net: { ...base.net, [generalId]: (base.net[generalId] ?? 0) + actual } };
++}
++
++/** 劇情一次性加分（總PM 2026-12-28）：不受限、也不占額度。初見／第二年來信／頓悟首次。 */
++export const SEASON_CAP_EXEMPT_REASONS: readonly string[] = ['first-year-street', 'year2-letter', 'insight:first', 'insight:first:undo'];
++
++/** 存檔讀回（friendshipSeason 選填欄位）：壞資料或舊檔沒有欄位＝本季淨額 0 */
++export function normalizeSeasonFriendshipNet(raw: unknown): SeasonFriendshipNet {
++    const r = raw as Partial<SeasonFriendshipNet> | null | undefined;
++    if (!r || typeof r !== 'object' || !Number.isInteger(r.season) || !r.net || typeof r.net !== 'object' || Array.isArray(r.net)) return emptySeasonFriendshipNet();
++    const net: Record<string, number> = {};
++    for (const [id, value] of Object.entries(r.net)) if (id && Number.isFinite(value) && value !== 0) net[id] = value;
++    return { season: r.season as number, net };
++}
++
++export function isEmptySeasonFriendshipNet(state: SeasonFriendshipNet): boolean {
++    return Object.keys(state.net).length === 0;
++}
+diff --git a/assets/scripts/ui/components/SeasonFriendshipFullToast.ts b/assets/scripts/ui/components/SeasonFriendshipFullToast.ts
+new file mode 100644
+index 000000000..63c95bf40
+--- /dev/null
++++ b/assets/scripts/ui/components/SeasonFriendshipFullToast.ts
+@@ -0,0 +1,17 @@
++/**
++ * SeasonFriendshipFullToast — 本季好感已滿時的提示條（聊天、戰鬥、任務等所有來源共用；每人每季一次由 session 控制）。
++ */
++import { GAME_SESSION_EVENTS } from '../../core/managers/GameSession';
++import { services } from '../../core/managers/ServiceLoader';
++import { showUiToast } from '../kit/UiStatus';
++
++let installed = false;
++
++/** 安裝一次，之後跨場景有效 */
++export function installSeasonFriendshipFullToast(): void {
++    if (installed) return;
++    installed = true;
++    services().event.on(GAME_SESSION_EVENTS.SeasonFriendshipFull, () => {
++        showUiToast({ key: 'friendship.season-full', text: { key: 'ui.friendship.season_full', zhTW: '這一季你們已經很熟了，下季再聚' }, seconds: 3 } as Parameters<typeof showUiToast>[0]);
++    });
++}
+diff --git a/assets/scripts/ui/core/PrisonerDisposalController.ts b/assets/scripts/ui/core/PrisonerDisposalController.ts
+index 7c7ea1138..89e2c7b7e 100644
+--- a/assets/scripts/ui/core/PrisonerDisposalController.ts
++++ b/assets/scripts/ui/core/PrisonerDisposalController.ts
+@@ -12,6 +12,8 @@
+  * 所有 texts / actives / enabled 的 key 等於 prisoner-disposal-main(.portrait).json 的節點 id（測試會逐一比對）。
+  * 文案走 i18n ID（ui.pow.disp.*），找不到譯文時用 fallback 中文。
+  */
++import { PRISONER_GIFT_AFFECTION } from '../../core/systems/PrisonerGift';
++import { seasonFullGiftLine, seasonPartialGiftLine } from './SeasonGiftLines';
+ import { withSavesHeld } from '../../core/systems/SavesHeld';
+ import { rosterFactionDisplayName } from './FactionDisplay';
+ import { settleEpiphanyOffer } from './PrisonerEpiphanyAsk';
+@@ -51,6 +53,8 @@ export interface PrisonerDisposalDeps {
+         readonly territoryLevel?: number;
+         resolvePrisoner(targetUid: string, decision: PowDecision, options?: { gold?: number; askEpiphany?: boolean }): Promise<(PowResolution & { epiphanyOffer?: { cost: number } }) | null>;
+         giftPrisoner(targetUid: string, gold: number): Promise<PrisonerGiftResult | null>;
++        /** 本季還能加多少好感（每季上限） */
++        seasonFriendshipRoom?(targetUid: string): number;
+         acceptReleaseEpiphany?(supplies: number): Promise<{ suppliesSpent: number } | null>;
+     };
+     wallet: {
+@@ -71,6 +75,8 @@ interface OptionState {
+ }
+ 
+ export class PrisonerDisposalController {
++    /** 已提示過「這次只會加 N」的對象 */
++    private _partialAsked: string | null = null;
+     private _targetUid: string | null = null;
+     private _phase: DisposalPhase = 'choose';
+     private _selected: PowDecision | null = null;
+@@ -201,6 +207,13 @@ export class PrisonerDisposalController {
+     private async _gift(): Promise<PrisonerGiftResult | null> {
+         const current = this._resolve();
+         if (!current || this._phase !== 'choose') return null;
++        const room = this._deps.session.seasonFriendshipRoom?.(current.record.targetUid) ?? PRISONER_GIFT_AFFECTION;
++        if (room > 0 && room < PRISONER_GIFT_AFFECTION && this._partialAsked !== current.record.targetUid) {
++            this._partialAsked = current.record.targetUid;
++            this._speech = seasonPartialGiftLine(room);
++            return null;
++        }
++        this._partialAsked = null;
+         const result = await withSavesHeld(this._deps.session, async () => {
+             const done = await this._deps.session.giftPrisoner(current.record.targetUid, this._deps.wallet.gold());
+             if (done?.ok) this._deps.wallet.spendGold(done.goldSpent);
+@@ -210,7 +223,7 @@ export class PrisonerDisposalController {
+         if (result.ok) {
+             this._speech = prisonerGiftLine(current.record.targetName, result.affectionGained);
+         } else {
+-            this._speech = result.reason === 'GOLD_SHORT' ? this._t('prisonerDisposal.blocked.gold', '黃金不足') : prisonerGiftFailLine(current.record.targetName);
++            this._speech = result.reason === 'SEASON_FULL' ? seasonFullGiftLine() : result.reason === 'GOLD_SHORT' ? this._t('prisonerDisposal.blocked.gold', '黃金不足') : prisonerGiftFailLine(current.record.targetName);
+         }
+         return result;
+     }
+diff --git a/assets/scripts/ui/core/PrisonerPopupController.ts b/assets/scripts/ui/core/PrisonerPopupController.ts
+index 769cf836f..e9fa51c75 100644
+--- a/assets/scripts/ui/core/PrisonerPopupController.ts
++++ b/assets/scripts/ui/core/PrisonerPopupController.ts
+@@ -13,6 +13,8 @@
+  *
+  * Unity 對照：MVP 的 Presenter。按鈕 onClick 只呼叫 Cycle / Decide，畫面層拿 GetView() 一次刷新。
+  */
++import { PRISONER_GIFT_AFFECTION } from '../../core/systems/PrisonerGift';
++import { seasonFullGiftLine, seasonPartialGiftLine } from './SeasonGiftLines';
+ import { withSavesHeld } from '../../core/systems/SavesHeld';
+ import { settleEpiphanyOffer } from './PrisonerEpiphanyAsk';
+ import { captiveFemaleLine } from '../../core/systems/FemaleSourcePresenter';
+@@ -44,6 +46,8 @@ export interface PrisonerPopupDeps {
+         readonly territoryLevel?: number;
+         resolvePrisoner(targetUid: string, decision: PowDecision, options?: { gold?: number; askEpiphany?: boolean }): Promise<(PowResolution & { epiphanyOffer?: { cost: number } }) | null>;
+         giftPrisoner(targetUid: string, gold: number): Promise<PrisonerGiftResult | null>;
++        /** 本季還能加多少好感（每季上限） */
++        seasonFriendshipRoom?(targetUid: string): number;
+         acceptReleaseEpiphany?(supplies: number): Promise<{ suppliesSpent: number } | null>;
+     };
+     wallet: {
+@@ -59,6 +63,8 @@ export interface PrisonerPopupDeps {
+ const RARITY_TEXT: Record<string, string> = { R: 'R', SR: 'SR', SSR: 'SSR' };
+ 
+ export class PrisonerPopupController {
++    /** 已提示過「這次只會加 N」的對象 */
++    private _partialAsked: string | null = null;
+     private _targetUid: string | null = null;
+     private _notice = '';
+ 
+@@ -109,6 +115,13 @@ export class PrisonerPopupController {
+     async gift(): Promise<PrisonerGiftResult | null> {
+         const current = this._resolve();
+         if (!current) return null;
++        const room = this._deps.session.seasonFriendshipRoom?.(current.record.targetUid) ?? PRISONER_GIFT_AFFECTION;
++        if (room > 0 && room < PRISONER_GIFT_AFFECTION && this._partialAsked !== current.record.targetUid) {
++            this._partialAsked = current.record.targetUid;
++            this._notice = seasonPartialGiftLine(room);
++            return null;
++        }
++        this._partialAsked = null;
+         const result = await withSavesHeld(this._deps.session, async () => {
+             const done = await this._deps.session.giftPrisoner(current.record.targetUid, this._deps.wallet.gold());
+             if (done?.ok) this._deps.wallet.spendGold(done.goldSpent);
+@@ -118,7 +131,7 @@ export class PrisonerPopupController {
+         if (result.ok) {
+             this._notice = prisonerGiftLine(current.record.targetName, result.affectionGained);
+         } else {
+-            this._notice = result.reason === 'GOLD_SHORT' ? POW_FAIL_TEXT.GOLD_SHORT : prisonerGiftFailLine(current.record.targetName);
++            this._notice = result.reason === 'SEASON_FULL' ? seasonFullGiftLine() : result.reason === 'GOLD_SHORT' ? POW_FAIL_TEXT.GOLD_SHORT : prisonerGiftFailLine(current.record.targetName);
+         }
+         return result;
+     }
+diff --git a/assets/scripts/ui/core/SeasonGiftLines.ts b/assets/scripts/ui/core/SeasonGiftLines.ts
+new file mode 100644
+index 000000000..6ce4c905c
+--- /dev/null
++++ b/assets/scripts/ui/core/SeasonGiftLines.ts
+@@ -0,0 +1,10 @@
++/** 俘虜送禮遇到每季好感上限時的兩句提示 */
++import { services } from '../../core/managers/ServiceLoader';
++
++export function seasonFullGiftLine(): string {
++    return services().i18n.tr('ui.friendship.season_full_gift', '這一季已經很熟了，禮物先留著');
++}
++
++export function seasonPartialGiftLine(willAdd: number): string {
++    return services().i18n.tr('ui.friendship.season_partial_prisoner', '這次只會加 {0}，再按一次送出', String(willAdd));
++}
+diff --git a/assets/scripts/ui/general-detail/GeneralDetailModel.ts b/assets/scripts/ui/general-detail/GeneralDetailModel.ts
+index ac71796d8..81fa9efba 100644
+--- a/assets/scripts/ui/general-detail/GeneralDetailModel.ts
++++ b/assets/scripts/ui/general-detail/GeneralDetailModel.ts
+@@ -45,6 +45,8 @@ export interface GeneralDetailContext {
+     lookup?: GeneralDetailLookup;
+     /** 目前 PvP 賽季 ID（pvpSeasonIdOf）；資料頁「本季」用，拿不到就不傳 */
+     currentSeasonId?: string;
++    /** 本季好感已滿時的標示（好感數字旁）；沒滿不傳 */
++    seasonFullText?: string;
+     /** 忠誠度；看別人的武將（不在名冊）時不傳，畫面就不列 */
+     loyalty?: LoyaltyGaugeView;
+     nameOf(generalId: string): string;
+@@ -383,7 +385,7 @@ export function buildBonds(ctx: GeneralDetailContext): BondsView {
+     return {
+         stage: name(stage),
+         // 零和負數只寫數字，條是空的
+-        valueText: value > 0 ? t('page', value, goal) : String(value),
++        valueText: (value > 0 ? t('page', value, goal) : String(value)) + (ctx.seasonFullText ? `　${ctx.seasonFullText}` : ''),
+         ratio: Math.max(0, Math.min(1, value / goal)),
+         hint,
+         rows: bondNodes(ctx).map((node) => {
+diff --git a/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts b/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts
+index b005f84f3..a00b7071d 100644
+--- a/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts
++++ b/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts
+@@ -141,6 +141,7 @@ function contextOf(): GeneralDetailContext | null {
+         table: services().historicalPairTable(),
+         relations: session.dynamicRelations.snapshot(),
+         friendship: FriendshipService.getInstance().get(general.id),
++        seasonFullText: session.seasonFriendshipRoom?.(general.id) === 0 ? services().i18n.tr('ui.friendship.season_full_badge', '本季已滿') : undefined,
+         // 第一年抽到重複的會自動升星（不開頁）；之後由玩家自己選，StarUpBatch 的規則取反
+         autoStarUp: !starUpAutoOpens(session.currentYear),
+         lifeRows: lifeRowsOf(general),
+diff --git a/assets/scripts/ui/life/LifeGiftSettle.ts b/assets/scripts/ui/life/LifeGiftSettle.ts
+index 45aa3d64b..a2f7f760a 100644
+--- a/assets/scripts/ui/life/LifeGiftSettle.ts
++++ b/assets/scripts/ui/life/LifeGiftSettle.ts
+@@ -17,6 +17,8 @@ export interface LifeGiftPort {
+     t: (key: string, ...args: string[]) => string;
+     /** 送不成時要講的原因（如含酒作品遇到未成年）；沒有回 null */
+     refusal?: (generalId: string, workUid: string) => string | null;
++    /** 送出前的確認（每季好感上限）；回 false 就不送、可以重選 */
++    confirm?: (generalId: string, workUid: string) => Promise<boolean>;
+ }
+ 
+ export async function settleLifeGift(port: LifeGiftPort, generalId: string, workUid: string): Promise<LifeGiftResult> {
+@@ -35,6 +37,7 @@ export function onceGiftSender(port: LifeGiftPort, generalId: string, onSent: ()
+     return async (workUid) => {
+         if (sent) return;
+         sent = true;
++        if (port.confirm && !(await port.confirm(generalId, workUid))) { sent = false; return; }
+         onSent();
+         onResult(await settleLifeGift(port, generalId, workUid));
+     };
+diff --git a/assets/scripts/ui/life/cocos/LifeGiftSeasonConfirm.ts b/assets/scripts/ui/life/cocos/LifeGiftSeasonConfirm.ts
+new file mode 100644
+index 000000000..206e7e1b9
+--- /dev/null
++++ b/assets/scripts/ui/life/cocos/LifeGiftSeasonConfirm.ts
+@@ -0,0 +1,32 @@
++/**
++ * LifeGiftSeasonConfirm — 送作品前的每季好感上限提示：已滿就擋（不扣禮物）；會超過就先問「這次只會加 N」。
++ */
++import type { Node } from 'cc';
++import { services } from '../../../core/managers/ServiceLoader';
++import { showConfirmModal } from '../../components/ConfirmModal';
++
++const KEY = 'life.gift.season-cap';
++
++/** 可以送回 true；不需要提示時直接 true */
++export function confirmSeasonGift(parent: Node, generalId: string, workUid: string): Promise<boolean> {
++    const preview = services().session.giftSeasonPreview?.(generalId, workUid);
++    if (!preview || preview.willAdd >= preview.wanted) return Promise.resolve(true);
++    const i18n = services().i18n;
++    return new Promise((resolve) => {
++        const full = preview.willAdd <= 0;
++        showConfirmModal(parent, {
++            key: KEY,
++            touch: true,
++            title: '',
++            body: full
++                ? i18n.tr('ui.friendship.season_full_gift', '這一季已經很熟了，禮物先留著')
++                : i18n.tr('ui.friendship.season_partial_gift', '這一季快滿了，這次只會加 {0}', String(preview.willAdd)),
++            buttons: full
++                ? [{ label: i18n.tr('ui.academy.opportunity.confirm', '知道了'), primary: true, onClick: () => resolve(false) }]
++                : [
++                    { label: i18n.tr('ui.friendship.gift_send', '還是送'), primary: true, onClick: () => resolve(true) },
++                    { label: i18n.tr('ui.friendship.gift_hold', '先留著'), onClick: () => resolve(false) },
++                ],
++        });
++    });
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeGiftWindow.ts b/assets/scripts/ui/life/cocos/LifeGiftWindow.ts
+index 2f41bbd16..1081cc4b2 100644
+--- a/assets/scripts/ui/life/cocos/LifeGiftWindow.ts
++++ b/assets/scripts/ui/life/cocos/LifeGiftWindow.ts
+@@ -4,6 +4,7 @@
+  * parent 要是撐滿畫面的節點（UITransform 有全螢幕尺寸、錨點置中），窗子用 Widget 貼齊它。
+  * 扣作品與加好感走 GameSession.giftLifeWork（傳家寶不列、不能送）；這裡不加存檔欄位。
+  */
++import { confirmSeasonGift } from './LifeGiftSeasonConfirm';
+ import { Node } from 'cc';
+ import { services } from '../../../core/managers/ServiceLoader';
+ import { workDisplayName } from '../../../core/life/LifeWorks';
+@@ -106,6 +107,7 @@ export function openLifeGiftWindow(parent: Node, o: LifeGiftWindowOptions): Life
+     };
+     const send = onceGiftSender({
+         gift: (id, uid) => services().session.giftLifeWork(id, uid),
++        confirm: (id, uid) => confirmSeasonGift(parent, id, uid),
+         refusal: wineGiftRefusalText,
+         reaction: async (id, tag, level) => {
+             const source = services().dialogue.giftReactionSource(() => services().i18n.currentLocale);
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 68739fcdb..976a5b498 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -11,6 +11,7 @@
+  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
+  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
+  */
++import { confirmSeasonGift } from './LifeGiftSeasonConfirm';
+ import { isRingBlocked } from '../LifeRingGate';
+ import { BREWLESS_SKILL_NAME, isAdultId, isBrewBarred, isLineBlockedFor } from '../../../core/systems/AdultGate';
+ import { isFirstYearLineSkipActive } from '../../../core/systems/FirstYearLineSkip';
+@@ -2709,7 +2710,7 @@ export class LifeProtoScene extends Component {
+             t: this.t,
+             nameOf: (id) => services().session.roster.find((g) => g.id === id)?.name ?? this.nameOf(id),
+             people: () => this.actors.map((a) => ({ id: this.realIdOfActor(a.id), name: this.nameOf(a.id) })),
+-            gift: (id, uid) => services().session.giftLifeWork(id, uid),
++            gift: async (id, uid) => ((await confirmSeasonGift(this.node, id, uid)) ? services().session.giftLifeWork(id, uid) : null),
+             refusal: wineGiftRefusalText,
+             onSell: () => this.openMarketSell(),
+             onClose: () => undefined,
+diff --git a/assets/scripts/ui/life/cocos/LifeRingGiftBar.ts b/assets/scripts/ui/life/cocos/LifeRingGiftBar.ts
+index a1d13a2f8..850f30742 100644
+--- a/assets/scripts/ui/life/cocos/LifeRingGiftBar.ts
++++ b/assets/scripts/ui/life/cocos/LifeRingGiftBar.ts
+@@ -10,6 +10,7 @@ import { mountUiButton } from '../../kit/UiButton';
+ import { uiNode, uiPlace, uiPress } from '../../kit/UiKitNodes';
+ import { onceGiftSender, type LifeGiftResult } from '../LifeGiftSettle';
+ import { giftBarSlots } from '../LifeRingMenuModel';
++import { confirmSeasonGift } from './LifeGiftSeasonConfirm';
+ import { RING_ZH } from './LifeRingData';
+ import { paintRingIcon } from './LifeRingIcons';
+ 
+@@ -55,6 +56,7 @@ export function openLifeRingGiftBar(o: LifeRingGiftBarOptions): { readonly node:
+     uiPress(panel, { tap: () => undefined, longPress: () => undefined, wantsLongPress: () => false, stopPropagation: true });
+     MaterialPlate.attach(panel, { material: 'porcelain', kind: 'panel' });
+     let picked = false;
++    let asking = false;
+     const fly = (from: Vec3, uid: string): void => {
+         if (picked) return;
+         picked = true;
+@@ -70,7 +72,13 @@ export function openLifeRingGiftBar(o: LifeRingGiftBarOptions): { readonly node:
+         const btn = mountUiButton(bar, {
+             id: `life.ring.slot${i}`, role: 'secondary',
+             text: work ? { literal: workDisplayName(work) } : { key: 'life.talk.gift_make', zhTW: '去做一件' },
+-        }, () => (work ? fly(new Vec3(box.x, box.y, 0), work.uid) : o.onMake()));
++        }, () => {
++            if (!work) { o.onMake(); return; }
++            if (asking || picked) return;
++            asking = true;
++            // 本季好感上限：先問過才讓禮物飛出去
++            void confirmSeasonGift(o.parent, o.generalId, work.uid).then((ok) => { asking = false; if (ok && root.isValid) fly(new Vec3(box.x, box.y, 0), work.uid); });
++        });
+         btn.place(box.x, box.y, box.w, box.h);
+     });
+     const end = mountUiButton(bar, { id: 'life.ring.giftEnd', role: 'tertiary', text: { key: 'life.ring.end', zhTW: RING_ZH['life.ring.end'] } }, () => o.onBack());
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index b614a3b14..43fcf8d3d 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -322,6 +322,7 @@ import { seasonWorkReportLines } from '../../core/life/work/SeasonWorkReport';
+ import { clearInflight, forcedCloseSettle, peekInflight, saveInflight } from '../../core/outing/OutingInflight';
+ import { resolvePendingOnResume } from '../../core/outing/OutingBoxGate';
+ import { outingTabGuard } from '../../core/outing/OutingTabLock';
++import { installSeasonFriendshipFullToast } from '../components/SeasonFriendshipFullToast';
+ import { outingInflightStore } from '../../core/api/clientstorage/OutingInflightStorage';
+ import { createBorrowRecorder, createKidQuoteDeps, createSupportFormationInput, npcFriendSnapshots } from '../core/AcademyFlowWiring';
+ import { academyWhimsyConfig } from '../../core/systems/nurture/AcademyWhimsy';
+@@ -1305,6 +1306,7 @@ export class LobbyScene extends Component {
+             reload: () => { reloadApp((globalThis as { location?: { reload?: () => void } }).location, () => { (game as unknown as { restart(): void }).restart(); }); },
+         });
+         lobbyPopupBudget.begin(() => isFirstYearPopupCapOn(services().session));
++        installSeasonFriendshipFullToast();
+         // 別的分頁出巡到一半：本頁不讀檔、不存檔（否則會替它結算撤退，它自己也存不回去）
+         outingTabGuard.blocked = await outingTabGuard.heldElsewhere();
+         if (outingTabGuard.blocked || !this.node?.isValid) return;
+diff --git a/i18n-requests/season-friendship-cap.json b/i18n-requests/season-friendship-cap.json
+new file mode 100644
+index 000000000..0a0e801e5
+--- /dev/null
++++ b/i18n-requests/season-friendship-cap.json
+@@ -0,0 +1,54 @@
++{
++  "task": "season-friendship-cap",
++  "requests": [
++    {
++      "key": "ui.friendship.season_full",
++      "zhTW": "這一季你們已經很熟了，下季再聚",
++      "screen": "friendship_toast",
++      "maxWidth": 18,
++      "note": "本季好感淨增加已到上限時的提示"
++    },
++    {
++      "key": "ui.friendship.season_full_gift",
++      "zhTW": "這一季已經很熟了，禮物先留著",
++      "screen": "gift_window",
++      "maxWidth": 18,
++      "note": "上限已滿時送禮：擋下、不扣禮物"
++    },
++    {
++      "key": "ui.friendship.season_partial_gift",
++      "zhTW": "這一季快滿了，這次只會加 {0}",
++      "screen": "gift_window",
++      "maxWidth": 18,
++      "note": "送作品會超過上限時的確認"
++    },
++    {
++      "key": "ui.friendship.season_partial_prisoner",
++      "zhTW": "這次只會加 {0}，再按一次送出",
++      "screen": "prisoner",
++      "maxWidth": 18,
++      "note": "俘虜送禮會超過上限時的提示"
++    },
++    {
++      "key": "ui.friendship.gift_send",
++      "zhTW": "還是送",
++      "screen": "gift_window",
++      "maxWidth": 5,
++      "note": "確認送出"
++    },
++    {
++      "key": "ui.friendship.gift_hold",
++      "zhTW": "先留著",
++      "screen": "gift_window",
++      "maxWidth": 5,
++      "note": "取消送禮"
++    },
++    {
++      "key": "ui.friendship.season_full_badge",
++      "zhTW": "本季已滿",
++      "screen": "general_detail",
++      "maxWidth": 6,
++      "note": "好感數字旁的標示"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/server/schema/sync06-patch-whitelist.ts b/server/schema/sync06-patch-whitelist.ts
+index 2b9771943..875eab9d6 100644
+--- a/server/schema/sync06-patch-whitelist.ts
++++ b/server/schema/sync06-patch-whitelist.ts
+@@ -112,6 +112,7 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
+     'pendingSceneGambit',
+     'shrineOfferingDay',
+     'lifeStreetDay',
++    'friendshipSeason',
+     'quickResolve',
+     'seasonPass',
+     'gachaMentorJournal',
+@@ -353,6 +354,7 @@ export const SYNC_ROOT_KEY_KINDS: Readonly<Record<string, SyncRootValueKind>> =
+     pendingSceneGambit: 'object',
+     shrineOfferingDay: 'string',
+     lifeStreetDay: 'object',
++    friendshipSeason: 'object',
+     idleProposals: 'object',
+     stable: 'object',
+     quickResolve: 'object',
+diff --git a/tests/AdultGate.test.ts b/tests/AdultGate.test.ts
+index 62adcead3..a32e6f341 100644
+--- a/tests/AdultGate.test.ts
++++ b/tests/AdultGate.test.ts
+@@ -1,4 +1,5 @@
+ /** 戀愛、結親、喝酒只給成年人：每個入口各驗 17 歲擋、18 歲過、年齡不明擋 */
++import { setAffection } from './AffectionRig';
+ import { readFileSync, readdirSync, statSync } from 'fs';
+ import { join, relative } from 'path';
+ import { assert, TestSuite } from './TestRunner';
+@@ -44,7 +45,7 @@ async function newSession(girlAge: number | undefined) {
+     await session.startNewGameWithStarters(5, templates, {});
+     const holder = session as unknown as { _rivals: { nations: Array<{ id: string; officerRoster?: unknown }> } };
+     holder._rivals = { nations: holder._rivals.nations.map((n) => (n.id === 'wei' ? { ...n, officerRoster: { officers: [{ generalId: GIRL }], tallies: [] } } : n)) };
+-    session.giftFemale(GIRL, 100);
++    setAffection(session, GIRL, 100);
+     return session;
+ }
+ 
+diff --git a/tests/AdultHousehold.test.ts b/tests/AdultHousehold.test.ts
+index 48731010a..85ad41874 100644
+--- a/tests/AdultHousehold.test.ts
++++ b/tests/AdultHousehold.test.ts
+@@ -1,4 +1,5 @@
+ /** 當家未成年（或年齡不明）：所有成親／提親／說親／聯姻入口不成立，扣款前就擋、狀態不變 */
++import { setAffection } from './AffectionRig';
+ import { readFileSync } from 'fs';
+ import { join } from 'path';
+ import { assert, TestSuite } from './TestRunner';
+@@ -35,7 +36,7 @@ async function newSession(rework = false, gift = true): Promise<GameSession> {
+     session.configureOccupancyMatrix(read('occupancy-matrix'));
+     await session.startNewGameWithStarters(5, generals, {});
+     session.enrollGenerals([generals.find((g) => g.id === GIRL) as GeneralConfig]);
+-    if (gift) session.giftFemale(GIRL, 100);
++    if (gift) setAffection(session, GIRL, 100);
+     const rivals = session as unknown as { _rivals: { nations: Array<{ id: string; relation: number }> } };
+     rivals._rivals = { nations: rivals._rivals.nations.map((n) => (n.id === 'shu' ? { ...n, relation: 50 } : n)) };
+     return session;
+diff --git a/tests/AffectionRig.ts b/tests/AffectionRig.ts
+new file mode 100644
+index 000000000..02a22a39a
+--- /dev/null
++++ b/tests/AffectionRig.ts
+@@ -0,0 +1,8 @@
++import { giftToFemale, type FemaleSystemState } from '../assets/scripts/core/systems/FemaleSystemState';
++
++/** 測試前置：直接放入「跨好幾季累積到的情意」，不受每季好感上限（上限另有 SeasonFriendshipCapWiring 測） */
++export function setAffection(session: object, id: string, value: number): number {
++    const s = session as { _femaleSystem: FemaleSystemState };
++    s._femaleSystem = giftToFemale(s._femaleSystem, id, value);
++    return s._femaleSystem.giftAffection[id] ?? 0;
++}
+diff --git a/tests/FemaleSessionWire.test.ts b/tests/FemaleSessionWire.test.ts
+index 0c456acb4..dfaecb9e5 100644
+--- a/tests/FemaleSessionWire.test.ts
++++ b/tests/FemaleSessionWire.test.ts
+@@ -2,6 +2,7 @@
+ /**
+  * FemaleSessionWire — GameSession 女性來源狀態存讀與刷新 headless 測試（PROG-2-0564）
+  */
++import { setAffection } from './AffectionRig';
+ import { assert, TestSuite } from './TestRunner';
+ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+@@ -23,7 +24,7 @@ export function createFemaleSessionWireSuite(): TestSuite {
+     suite.test('送禮好感與刷新時間戳經存檔讀回', async () => {
+         const adapter = new MemoryStorageAdapter();
+         const session = createSession(adapter);
+-        assert.equals(40, session.giftFemale('f1', 40));
++        assert.equals(40, setAffection(session, 'f1', 40));
+         session.refreshFemalePoolIfDue([{ id: 'f1', gender: '女' }], 5 * HOUR, () => 0.5);
+         await session.save();
+ 
+diff --git a/tests/LifeBondsSyncGuard.test.ts b/tests/LifeBondsSyncGuard.test.ts
+index 9ae5441d5..0c23de4d9 100644
+--- a/tests/LifeBondsSyncGuard.test.ts
++++ b/tests/LifeBondsSyncGuard.test.ts
+@@ -10,6 +10,7 @@
+  * 4. 功能旗標（life-bonds.json bondsEnabled，預設關）：關閉時不新增結親生子、兩欄不上傳（delta／full）、
+  *    本機既有資料不被清掉（存讀、衝突取代都保留）；開啟後補送一次
+  */
++import { setAffection } from './AffectionRig';
+ import { readFileSync } from 'fs';
+ import { join } from 'path';
+ import { sys } from 'cc';
+@@ -68,7 +69,7 @@ async function newBundle() {
+     const girl = generals.find((g) => g.id === 'diao-chan') as GeneralConfig;
+     holder._rivals = { nations: holder._rivals.nations.map((n) => (n.id === 'wei'
+         ? { ...n, officerRoster: { officers: [{ generalId: girl.id }], tallies: [] } } : n)) };
+-    session.giftFemale(girl.id, 100);
++    setAffection(session, girl.id, 100);
+     return { session, cmd, holder, girl };
+ }
+ 
+diff --git a/tests/LifeWorkSkills.test.ts b/tests/LifeWorkSkills.test.ts
+index 8b5161f45..820e6ae02 100644
+--- a/tests/LifeWorkSkills.test.ts
++++ b/tests/LifeWorkSkills.test.ts
+@@ -78,6 +78,8 @@ export function createLifeWorkSkillsSuite(): TestSuite {
+         ]));
+         const works = (s as unknown as { _lifeWorks: LifeWorksLedger })._lifeWorks;
+         const gift = async (to: string, makerLv: number): Promise<number> => {
++            // 每次當成新的一季額度（本測試只看翻新加成，不看每季好感上限）
++            (s as unknown as { _friendshipSeason: { season: number; net: Record<string, number> } })._friendshipSeason = { season: 0, net: {} };
+             const w = works.addPracticeWork({ recipeId: 'r_cloth', name: '布', score: 50, generalId: 'da-qiao', skillId: 'weaving', lv: makerLv, familyName: '', year: 1, season: 1 })!;
+             return (await s.giftLifeWork(to, w.uid))!.delta;
+         };
+diff --git a/tests/PrisonerGiftFlow.test.ts b/tests/PrisonerGiftFlow.test.ts
+index 896f9665e..b66d4b10a 100644
+--- a/tests/PrisonerGiftFlow.test.ts
++++ b/tests/PrisonerGiftFlow.test.ts
+@@ -45,8 +45,11 @@ export function createPrisonerGiftFlowSuite(): TestSuite {
+         await session.giftPrisoner('f', 9999);
+         await session.giftPrisoner('f', 9999);
+         await session.giftPrisoner('f', 9999);
+-        assert.equals(30, session.femaleSystemState.giftAffection.f);
+-        assert.equals(Math.min(100, base + 9), rateOf(session, 'f'));
++        // 每季好感上限 20：第三次被擋（不扣金），只算兩次
++        assert.equals(20, session.femaleSystemState.giftAffection.f);
++        assert.equals(Math.min(100, base + 6), rateOf(session, 'f'));
++        const third = await session.giftPrisoner('f', 9999);
++        assert.equals('SEASON_FULL', third && !third.ok ? third.reason : '');
+     });
+ 
+     suite.test('不能送：男俘虜、不存在、勸降已失敗', async () => {
+diff --git a/tests/SeasonFriendshipCap.test.ts b/tests/SeasonFriendshipCap.test.ts
+new file mode 100644
+index 000000000..c251aeb89
+--- /dev/null
++++ b/tests/SeasonFriendshipCap.test.ts
+@@ -0,0 +1,53 @@
++import { TestSuite, assert } from './TestRunner';
++import { SEASON_FRIENDSHIP_CAP, allowedSeasonDelta, emptySeasonFriendshipNet, isSeasonFriendshipFull, recordSeasonDelta, seasonGainRoom, seasonNetOf, type SeasonFriendshipNet } from '../assets/scripts/core/systems/SeasonFriendshipCap';
++
++/** 依序套用，回傳實際加扣的量 */
++function run(deltas: number[], season = 3, start: SeasonFriendshipNet = emptySeasonFriendshipNet(season)) {
++    let state = start;
++    const applied = deltas.map((d) => {
++        const out = allowedSeasonDelta(state, season, 'a', d);
++        state = recordSeasonDelta(state, season, 'a', out.delta);
++        return out;
++    });
++    return { state, applied };
++}
++
++export function createSeasonFriendshipCapSuite(): TestSuite {
++    const suite = new TestSuite('SeasonFriendshipCap 每季好感淨增加上限');
++
++    suite.test('剛好 20 不算被砍，再加就是 0 且標記被砍', () => {
++        const { state, applied } = run([8, 6, 6, 1]);
++        assert.equals(20, SEASON_FRIENDSHIP_CAP);
++        assert.equals(false, applied[2].capped);
++        assert.equals(0, applied[3].delta);
++        assert.isTrue(applied[3].capped);
++        assert.isTrue(isSeasonFriendshipFull(state, 3, 'a'));
++    });
++
++    suite.test('超過的部分砍掉：18 再加 8 只進 2', () => {
++        const { applied } = run([18, 8]);
++        assert.equals(2, applied[1].delta);
++        assert.isTrue(applied[1].capped);
++    });
++
++    suite.test('扣分不受限，扣完讓出空間；淨額可為負', () => {
++        const a = run([20, -5, 9]);
++        assert.equals(-5, a.applied[1].delta);
++        assert.equals(5, a.applied[2].delta);
++        assert.equals(20, seasonNetOf(a.state, 3, 'a'));
++        const b = run([-10, 50]);
++        assert.equals(30, b.applied[1].delta);
++        assert.equals(20, seasonNetOf(b.state, 3, 'a'));
++    });
++
++    suite.test('跨季歸零；不同武將各算各的', () => {
++        const { state } = run([20]);
++        assert.equals(20, seasonGainRoom(state, 4, 'a'));
++        assert.equals(20, seasonGainRoom(state, 3, 'b'));
++        const next = recordSeasonDelta(state, 4, 'b', 3);
++        assert.equals(0, seasonNetOf(next, 4, 'a'));
++        assert.equals(3, seasonNetOf(next, 4, 'b'));
++    });
++
++    return suite;
++}
+diff --git a/tests/SeasonFriendshipCapWiring.test.ts b/tests/SeasonFriendshipCapWiring.test.ts
+new file mode 100644
+index 000000000..e2178cd1c
+--- /dev/null
++++ b/tests/SeasonFriendshipCapWiring.test.ts
+@@ -0,0 +1,40 @@
++import { TestSuite, assert } from './TestRunner';
++import { withFreshSingletons } from './CostCrashRig';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
++import { normalizeSeasonFriendshipNet } from '../assets/scripts/core/systems/SeasonFriendshipCap';
++
++export function createSeasonFriendshipCapWiringSuite(): TestSuite {
++    const suite = new TestSuite('SeasonFriendshipCap 接線');
++    const add = (id: string, delta: number, reason = 't') => FriendshipService.getInstance().add(id, delta, reason);
++
++    suite.test('友誼與情意合併算 20；扣分讓出空間', () => withFreshSingletons(async () => {
++        const s = new GameSession();
++        assert.equals(15, add('g1', 15));
++        assert.equals(5, s.giftFemale('g1', 12));
++        assert.equals(0, s.seasonFriendshipRoom('g1'));
++        assert.equals(15, add('g1', 8));
++        assert.equals(12, add('g1', -3));
++        assert.equals(3, s.seasonFriendshipRoom('g1'));
++    }));
++
++    suite.test('劇情例外：不受限也不占額度', () => withFreshSingletons(async () => {
++        const s = new GameSession();
++        add('g2', 20);
++        assert.equals(30, add('g2', 10, 'first-year-street'));
++        assert.equals(38, add('g2', 8, 'year2-letter'));
++        assert.equals(48, add('g2', 10, 'insight:first'));
++        assert.equals(48, add('g2', 2, 'insight'));
++        s.giftFemale('g3', 4);
++        add('g3', 10, 'year2-letter');
++        assert.equals(16, s.seasonFriendshipRoom('g3'));
++    }));
++
++    suite.test('存檔欄位：壞資料與舊檔＝沒有紀錄', () => {
++        assert.equals(0, Object.keys(normalizeSeasonFriendshipNet(undefined).net).length);
++        assert.equals(0, Object.keys(normalizeSeasonFriendshipNet({ season: 'x', net: { a: 1 } }).net).length);
++        assert.equals(7, normalizeSeasonFriendshipNet({ season: 2, net: { a: 7, b: 'z', c: 0 } }).net.a);
++    });
++
++    return suite;
++}
+diff --git a/tests/SpouseSources.test.ts b/tests/SpouseSources.test.ts
+index ba80960ce..faa26ddf5 100644
+--- a/tests/SpouseSources.test.ts
++++ b/tests/SpouseSources.test.ts
+@@ -4,6 +4,7 @@
+  * 涵蓋：好感門檻與一位只能納一次、邦交門檻與成婚 +20 與每國上限、媒人價格未定＝即將開放（E368）、
+  * 價格開放後固定種子候選與每年上限（E369）、錯誤碼與冪等。
+  */
++import { setAffection } from './AffectionRig';
+ import { readFileSync } from 'fs';
+ import { join } from 'path';
+ import { assert, TestSuite } from './TestRunner';
+@@ -53,7 +54,7 @@ export function createSpouseSourcesSuite(): TestSuite {
+         ensureOnRoster(session, 'diao-chan');
+         const low = await cmd({ source: 'bond', generalId: 'diao-chan' });
+         assert.isTrue(isApiFail(low) && low.errorCode === 'E365');
+-        session.giftFemale('diao-chan', 100);
++        setAffection(session, 'diao-chan', 100);
+         const ok = await cmd<{ generalId: string; created: boolean }>({ source: 'bond', generalId: 'diao-chan' });
+         assert.isTrue(!isApiFail(ok) && ok.result.created && session.isSpouse('diao-chan'));
+         const again = await cmd<{ generalId: string; created: boolean }>({ source: 'bond', generalId: 'diao-chan' });
+diff --git a/tests/SpouseWar.test.ts b/tests/SpouseWar.test.ts
+index 8e8fee59f..e25bf4b08 100644
+--- a/tests/SpouseWar.test.ts
++++ b/tests/SpouseWar.test.ts
+@@ -4,6 +4,7 @@
+  * SP1：他國仕官的女性武將結緣成婚＝自動辭官（原屬國名冊移除）、入我方名冊可出征、記母國。
+  * SP2：與配偶母國開戰＝心情 −30（換算成心智事件）、忠誠 −20、該場不可出征對抗母國；戰後解除；冪等。
+  */
++import { setAffection } from './AffectionRig';
+ import { readFileSync } from 'fs';
+ import { join } from 'path';
+ import { assert, TestSuite } from './TestRunner';
+@@ -115,7 +116,7 @@ export function createSpouseWarSuite(): TestSuite {
+         const male = generals.find((g) => g.gender === '男') as GeneralConfig;
+         holder._rivals = { nations: holder._rivals.nations.map((n) => (n.id === 'wei'
+             ? { ...n, officerRoster: { officers: [{ generalId: girl.id }, { generalId: male.id }], tallies: [] } } : n)) };
+-        session.giftFemale(girl.id, 100);
++        setAffection(session, girl.id, 100);
+         const maleTry = await cmd({ source: 'bond', generalId: male.id });
+         assert.isTrue(isApiFail(maleTry) && maleTry.errorCode === 'E364', '他國男性不能納為配偶');
+         const ok = await cmd<{ generalId: string; created: boolean }>({ source: 'bond', generalId: girl.id });
+@@ -134,7 +135,7 @@ export function createSpouseWarSuite(): TestSuite {
+         const low = await cmd({ source: 'bond', generalId: girl.id });
+         assert.isTrue(isApiFail(low) && low.errorCode === 'E365');
+         (session as unknown as { _rivalRulerIds: Record<string, string> })._rivalRulerIds = { wei: girl.id };
+-        session.giftFemale(girl.id, 100);
++        setAffection(session, girl.id, 100);
+         const ruler = await cmd({ source: 'bond', generalId: girl.id });
+         assert.isTrue(isApiFail(ruler) && ruler.errorCode === 'E364');
+     });
+diff --git a/tests/SyncServerRoots.test.ts b/tests/SyncServerRoots.test.ts
+index 05774a482..69025624e 100644
+--- a/tests/SyncServerRoots.test.ts
++++ b/tests/SyncServerRoots.test.ts
+@@ -21,7 +21,7 @@ function snapshotRoots(): string[] {
+ /** 客戶端有、但 v64 伺服器不認得的欄位（送出前要拿掉）。新增欄位時請在這裡登記或補進伺服器名單。 */
+ const NOT_SENT_TO_V64 = [
+     'lastBattleClaimId', 'firstYearRework', 'worldCities', 'worldCityOwners', 'worldWars', 'worldPacts',
+-    'worldLordPlans', 'worldOfficers', 'worldRulers', 'pendingAcademyYearSeasons', 'lifeStreetDay',
++    'worldLordPlans', 'worldOfficers', 'worldRulers', 'pendingAcademyYearSeasons', 'lifeStreetDay', 'friendshipSeason',
+ ];
+ 
+ export function createSyncServerRootsSuite(): TestSuite {
