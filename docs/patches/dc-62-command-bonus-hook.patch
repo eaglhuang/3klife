@@ -1,0 +1,266 @@
+diff --git a/assets/scripts/core/systems/CommandRatingSource.ts b/assets/scripts/core/systems/CommandRatingSource.ts
+index b17dfff2e1..973b8cb50f 100644
+--- a/assets/scripts/core/systems/CommandRatingSource.ts
++++ b/assets/scripts/core/systems/CommandRatingSource.ts
+@@ -18,6 +18,7 @@ import {
+ } from './BattlePowerRating';
+ import { battleView } from './StatLayers';
+ import { resolveTallyDeployMod, toTallyCommander } from './TallyDeployAffinity';
++import { calculateTroopCommandMultiplier, type TroopCommandConfig, type TroopCommandInput } from './TroopCommandBonus';
+ 
+ export const COMMAND_GRADES = ['UR', 'SSS', 'SS', 'S', 'A', 'B', 'C', 'D', 'E', 'F'] as const;
+ export type CommandGrade = typeof COMMAND_GRADES[number];
+@@ -30,7 +31,7 @@ export type CommandReasonKey =
+     | 'str_high' | 'str_low' | 'int_high' | 'int_low' | 'lea_high' | 'lea_low'
+     | 'age_peak' | 'age_young' | 'age_old'
+     | 'tally' | 'tally_resonance' | 'tally_fit' | 'tally_unfit'
+-    | 'strategist' | 'terrain_good' | 'terrain_bad' | 'weather_good' | 'weather_bad' | 'reincarnation';
++    | 'troop_command' | 'strategist' | 'terrain_good' | 'terrain_bad' | 'weather_good' | 'weather_bad' | 'reincarnation';
+ 
+ export interface CommandReason { key: CommandReasonKey; sign: 1 | -1 }
+ export interface CommandRating { grade: CommandGrade; reasons: CommandReason[] }
+@@ -48,6 +49,10 @@ export interface CommandContext {
+     strategist?: { int: number; pol: number } | null;
+     terrain?: string | null;
+     weather?: string | null;
++    /** 統軍加成的權重表；沒給就不算（等同加成 0） */
++    troopCommand?: TroopCommandConfig | null;
++    /** 呼叫端知道、武將資料上沒有的來源（學府評級、裝備、戰功稱號…） */
++    troopInput?: TroopCommandInput;
+ }
+ 
+ /** 公式用的兵種代號（槍兵在公式裡叫 PIKE） */
+@@ -93,9 +98,25 @@ function partsOf(source: GeneralConfig, troop: CommandTroop, ctx: CommandContext
+     };
+ }
+ 
++/**
++ * 統軍加成乘數。公式裡已經算過的（六圍、適性、虎符）不再餵，免得重複加。
++ * 係數全 0 時恰為 1，分數逐位元不變。
++ */
++function commandMultiplier(source: GeneralConfig, ctx: CommandContext): number {
++    if (!ctx.troopCommand) return 1;
++    return calculateTroopCommandMultiplier({
++        tacticCount: source.tacticSlots?.length,
++        ultimateCount: source.inheritedUltimates?.length,
++        fame: source.generalFame,
++        rank: source.generalRank,
++        ...ctx.troopInput,
++        stats: null, aptitude: null, tally: null,
++    }, ctx.troopCommand).multiplier;
++}
++
+ /** 分數（只供分級與分布檢查，畫面不顯示） */
+ export function commandScore(source: GeneralConfig, troop: CommandTroop, ctx: CommandContext = {}): number {
+-    return power(partsOf(source, troop, ctx));
++    return power(partsOf(source, troop, ctx)) * commandMultiplier(source, ctx);
+ }
+ 
+ export function commandGradeOf(score: number): CommandGrade {
+@@ -139,10 +160,14 @@ export function rateCommand(source: GeneralConfig, troop: CommandTroop, ctx: Com
+     if (env.weatherAtkDefSum !== 0) weigh(env.weatherAtkDefSum > 0 ? 'weather_good' : 'weather_bad', { env: { ...env, weatherAtkDefSum: 0 } });
+     if (general.reincarnation > 0) weigh('reincarnation', { general: { ...general, reincarnation: 0 } });
+ 
++    // 加成真的大於 0 才列；係數全 0 的來源不會出現
++    const multiplier = commandMultiplier(source, ctx);
++    if (multiplier > 1) found.push({ key: 'troop_command', delta: total * (multiplier - 1) });
++
+     found.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+     const side = (sign: 1 | -1): CommandReason[] => found
+         .filter((f) => Math.sign(f.delta) === sign)
+         .slice(0, MAX_REASONS_PER_SIGN)
+         .map((f) => ({ key: f.key, sign }));
+-    return { grade: commandGradeOf(total), reasons: [...side(1), ...side(-1)] };
++    return { grade: commandGradeOf(total * multiplier), reasons: [...side(1), ...side(-1)] };
+ }
+diff --git a/assets/scripts/ui/components/CommandRatingPanel.ts b/assets/scripts/ui/components/CommandRatingPanel.ts
+index b3d99b886c..404e341fdd 100644
+--- a/assets/scripts/ui/components/CommandRatingPanel.ts
++++ b/assets/scripts/ui/components/CommandRatingPanel.ts
+@@ -41,6 +41,7 @@ export const COMMAND_REASON_ZH: Readonly<Record<CommandReasonKey, string>> = {
+     aptitude_top: '{0}適性極佳', aptitude_good: '{0}適性佳', aptitude_poor: '{0}適性不佳',
+     str_high: '武力出眾', str_low: '武力偏弱', int_high: '智力出眾', int_low: '智力偏弱', lea_high: '統率出眾', lea_low: '統率偏弱',
+     age_peak: '正值盛年', age_young: '年紀尚輕', age_old: '年事已高',
++    troop_command: '統軍歷練加成',
+     tally: '虎符助陣', tally_resonance: '虎符相合', tally_fit: '虎符搭配得宜', tally_unfit: '虎符不合地形',
+     strategist: '參謀官相助', terrain_good: '熟悉這裡的地形', terrain_bad: '不熟這裡的地形',
+     weather_good: '擅長這種天氣', weather_bad: '不擅長這種天氣', reincarnation: '轉生歷練',
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
+index c6b3a1110e..4dae0c42e2 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
+@@ -41,9 +41,11 @@ import type { DeckSelectController } from '../../core/DeckSelectController';
+ import type { LeadSelectController } from '../../core/LeadSelectController';
+ import type { ScreenButtonBinding } from './LobbyConstants';
+ import { explainTactic, explainUltimate } from '../../../battle/shared/SkillExplainBuilder';
++import { PREVIEW } from 'cc/env';
+ import { buildBattleHandLoadout } from '../../../battle/views/BattleSceneLoader';
+ import { commandDeckOf, commandEnemyUnknownText, commandRatingEnabled, commandRows, commandShownTroop, createCommandRatingView, type CommandRatingViewHandle } from '../../components/CommandRatingPanel';
+ import type { CommandTroop } from '../../../core/systems/CommandRatingSource';
++import { TROOP_COMMAND_CONFIG, troopCommandEnabled } from '../../../core/systems/TroopCommandBonus';
+ import { openTallyOverview } from '../../components/TigerTallyComposite';
+ import type { TallyOverviewPortraitView } from '../../components/TallyOverviewPortraitView';
+ 
+@@ -437,7 +439,7 @@ let commandView: CommandRatingViewHandle | null = null;
+ let commandPicked: CommandTroop | null = null;
+ let commandDeckKey = '';
+ 
+-function refreshCommandRating(ctx: LobbySortieSetupContext): void {
++export function refreshCommandRating(ctx: LobbySortieSetupContext): void {
+     const binder = ctx.sortieHost?.binder;
+     const sortie = ctx.sortie;
+     const stats = binder?.getNode('sortieLeadStats');
+@@ -462,6 +464,8 @@ function refreshCommandRating(ctx: LobbySortieSetupContext): void {
+         strategist: strategist ? { int: strategist.int ?? strategist.stats?.int ?? 0, pol: strategist.pol ?? strategist.stats?.pol ?? 0 } : null,
+         terrain: mainTerrainOf(encounter?.terrain),
+         weather: encounter ? ctx.encounterWeather(encounter) : null,
++        // 統軍加成開關（?troopCommand=1）開著才套權重表
++        troopCommand: troopCommandEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search) ? TROOP_COMMAND_CONFIG : null,
+     });
+     commandView.show(stats, { name: general.name, rows, current: commandShownTroop(rows, commandPicked, deck) });
+ }
+diff --git a/i18n-requests/dc-61-command-rating.json b/i18n-requests/dc-61-command-rating.json
+index 437abbfdaf..8993a0fb92 100644
+--- a/i18n-requests/dc-61-command-rating.json
++++ b/i18n-requests/dc-61-command-rating.json
+@@ -141,6 +141,13 @@
+       "maxWidth": 14,
+       "note": "加分或扣分原因"
+     },
++    {
++      "key": "ui.command_rating.reason.troop_command",
++      "zhTW": "統軍歷練加成",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "加分原因（?troopCommand=1 且權重大於 0 才出現）"
++    },
+     {
+       "key": "ui.command_rating.reason.tally",
+       "zhTW": "虎符助陣",
+diff --git a/i18n-requests/dc-61-command-rating.translations.json b/i18n-requests/dc-61-command-rating.translations.json
+index 8cbad40265..a79e537ae4 100644
+--- a/i18n-requests/dc-61-command-rating.translations.json
++++ b/i18n-requests/dc-61-command-rating.translations.json
+@@ -23,6 +23,7 @@
+       "ui.command_rating.reason.age_peak": "正值盛年",
+       "ui.command_rating.reason.age_young": "年纪尚轻",
+       "ui.command_rating.reason.age_old": "年事已高",
++      "ui.command_rating.reason.troop_command": "统军历练加成",
+       "ui.command_rating.reason.tally": "虎符助阵",
+       "ui.command_rating.reason.tally_resonance": "虎符相合",
+       "ui.command_rating.reason.tally_fit": "虎符搭配得当",
+@@ -55,6 +56,7 @@
+       "ui.command_rating.reason.age_peak": "In their prime",
+       "ui.command_rating.reason.age_young": "Still young",
+       "ui.command_rating.reason.age_old": "Advanced in years",
++      "ui.command_rating.reason.troop_command": "Command training bonus",
+       "ui.command_rating.reason.tally": "Tiger tally backing",
+       "ui.command_rating.reason.tally_resonance": "Tally resonance",
+       "ui.command_rating.reason.tally_fit": "Tally suits well",
+@@ -87,6 +89,7 @@
+       "ui.command_rating.reason.age_peak": "壮年の盛り",
+       "ui.command_rating.reason.age_young": "まだ若い",
+       "ui.command_rating.reason.age_old": "高齢",
++      "ui.command_rating.reason.troop_command": "統率の鍛錬ボーナス",
+       "ui.command_rating.reason.tally": "虎符の加勢",
+       "ui.command_rating.reason.tally_resonance": "虎符と共鳴",
+       "ui.command_rating.reason.tally_fit": "虎符との相性が良い",
+diff --git a/tests/CommandRating.test.ts b/tests/CommandRating.test.ts
+index fb5b267f7b..ebbf8f0561 100644
+--- a/tests/CommandRating.test.ts
++++ b/tests/CommandRating.test.ts
+@@ -5,7 +5,7 @@ import { Label, Node, UITransform } from 'cc';
+ import { assert, TestSuite } from './TestRunner';
+ import { withNodes } from './UiKit.test';
+ import {
+-    COMMAND_GRADES, commandGradeOf, commandScore, rateCommand, type CommandTally,
++    COMMAND_GRADES, COMMAND_TROOPS, commandGradeOf, commandScore, rateCommand, type CommandTally,
+ } from '../assets/scripts/core/systems/CommandRatingSource';
+ import {
+     COMMAND_REASON_ZH, commandChipSplit, commandChipText, commandDeckOf, commandRatingEnabled, commandReasonLine,
+@@ -15,6 +15,7 @@ import { bindHeldTallyInstances, buildTallyCardCatalog } from '../assets/scripts
+ import { screenCssScale } from '../assets/scripts/shared/ReadableFontSize';
+ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+ import { Weather } from '../assets/scripts/shared/CommonEnums';
++import { TROOP_COMMAND_CONFIG, TROOP_COMMAND_SOURCE_IDS, type TroopCommandConfig } from '../assets/scripts/core/systems/TroopCommandBonus';
+ import generals from '../assets/resources/data/generals.json';
+ import landscape from '../assets/resources/ui-spec/layouts/sortie-setup-main.json';
+ import portrait from '../assets/resources/ui-spec/layouts/sortie-setup-main.portrait.json';
+@@ -204,5 +205,77 @@ export function createCommandRatingSuite(): TestSuite {
+         }));
+     }
+ 
++    const weighted = (coef: number): TroopCommandConfig => ({
++        status: 'test', totalCap: 0.3,
++        sources: Object.fromEntries(TROOP_COMMAND_SOURCE_IDS.map((id) => [id, { coef, cap: 0.3 }])) as TroopCommandConfig['sources'],
++    });
++    const sample = (): GeneralConfig => ({ ...(generals as unknown as GeneralConfig[])[0], generalFame: 1500, generalRank: 5 });
++
++    suite.test('統軍加成：正式權重全 0 時分數與原因逐位元不變', () => {
++        const g = sample();
++        for (const troop of COMMAND_TROOPS) {
++            assert.isTrue(Object.is(commandScore(g, troop), commandScore(g, troop, { troopCommand: TROOP_COMMAND_CONFIG })), troop);
++            assert.equals(JSON.stringify(rateCommand(g, troop)), JSON.stringify(rateCommand(g, troop, { troopCommand: TROOP_COMMAND_CONFIG })));
++        }
++    });
++
++    suite.test('統軍加成：權重調大後分數與等級往上、原因列得出；公式已算的來源不重複加', () => {
++        const g = sample();
++        const ctx = { troopCommand: weighted(1), troopInput: { academyGrade: 'S' } };
++        assert.isTrue(commandScore(g, 'infantry', ctx) > commandScore(g, 'infantry') * 1.29, '沒乘到總上限 0.3');
++        const before = rateCommand(g, 'infantry');
++        const after = rateCommand(g, 'infantry', ctx);
++        assert.isTrue(COMMAND_GRADES.indexOf(after.grade) < COMMAND_GRADES.indexOf(before.grade), `等級沒變 ${before.grade}→${after.grade}`);
++        assert.isTrue(after.reasons.some((r) => r.key === 'troop_command' && r.sign === 1));
++        const repeated = { troopCommand: weighted(1), troopInput: { stats: { str: 100 }, aptitude: 'S', tally: { quality: 'UR', star: 5 } } };
++        const bare = { ...g, generalFame: 0, generalRank: 0, tacticSlots: [], inheritedUltimates: [] };
++        assert.equals(commandScore(bare, 'infantry'), commandScore(bare, 'infantry', repeated));
++    });
++
++    suite.test('大廳接線：開關開著時出征編制掛上小牌、敵將顯示問號；沒有主將就收掉', () => withNodes(() => {
++        // eslint-disable-next-line @typescript-eslint/no-require-imports
++        const Module = require('module') as { _load: (request: string, ...rest: unknown[]) => unknown };
++        const load = Module._load;
++        const g = globalThis as { location?: { search?: string } };
++        const oldLocation = g.location;
++        const paths = [
++            require.resolve('../assets/scripts/ui/scenes/lobby/LobbySortieSetup'),
++            require.resolve('../assets/scripts/ui/components/CommandRatingPanel'),
++        ];
++        const cached = paths.map((p) => require.cache[p]);
++        try {
++            // 這兩個檔重新載入成預覽版（PREVIEW=true），其他模組不動
++            Module._load = function (this: unknown, request: string, ...rest: unknown[]) {
++                return request === 'cc/env' ? { DEV: false, EDITOR: false, PREVIEW: true } : load.call(this, request, ...rest);
++            };
++            paths.forEach((p) => { delete require.cache[p]; });
++            g.location = { search: '?commandRating=1&troopCommand=1' };
++            // eslint-disable-next-line @typescript-eslint/no-require-imports
++            const lobby = require(paths[0]) as { refreshCommandRating: (ctx: unknown) => void };
++            const host = new Node('Canvas'); host.addComponent(UITransform).setContentSize(1280, 720);
++            const stats = new Node('stats'); stats.parent = host; stats.addComponent(UITransform).setContentSize(810, 96); stats.setPosition(0, 200, 0);
++            const sub = new Node('sub').addComponent(Label); sub.string = '敵軍';
++            let commander: GeneralConfig | null = sample();
++            const ctx = {
++                sortieHost: { binder: { getNode: (n: string) => (n === 'sortieLeadStats' ? stats : null), getLabel: () => sub } },
++                sortie: { commander: () => commander, deckSlotCells: () => [] },
++                currentEncounter: () => ({ enemyGeneralId: 'x', terrain: undefined }),
++                encounterWeather: () => 'clear',
++            };
++            lobby.refreshCommandRating(ctx);
++            const chips = (node: Node): Node[] => node.children.reduce<Node[]>(
++                (out, c) => out.concat(c.name.startsWith('UiButton:') && c.active ? [c] : [], chips(c)), []);
++            assert.equals(1, chips(host).length, '小牌沒掛上');
++            assert.isTrue(sub.string.includes('？'), '敵將沒有顯示問號');
++            commander = null;
++            lobby.refreshCommandRating(ctx);
++            assert.equals(0, chips(host).length, '沒有主將時小牌沒收');
++        } finally {
++            Module._load = load;
++            g.location = oldLocation;
++            paths.forEach((p, i) => { if (cached[i]) require.cache[p] = cached[i]; else delete require.cache[p]; });
++        }
++    }));
++
+     return suite;
+ }
