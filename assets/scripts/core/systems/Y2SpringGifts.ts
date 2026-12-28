@@ -138,11 +138,14 @@ export function springGiftSeasonTaken(flagSet: (key: string) => boolean): boolea
     return Y2_SPRING_GIFTS.some((d) => flagSet(d.flagKey));
 }
 
-/** 街坊交情對象：在場者中好感最低的一位（同分取列表前者）；沒人在場回 null */
+/** 仇敵＝好感 ≤ -20，不列入交情對象（不新增欄位，以好感判定） */
+export const SPRING_GIFT_ENEMY_AFFINITY = -20;
+
+/** 街坊交情對象：在場、在城、非仇敵者中好感最低的一位（同分取列表前者）；沒有回 null */
 export function pickNeighborTarget(ctx: SpringGiftContext): string | null {
-    const present = (ctx.presentGeneralIds ?? []).filter((id) => ctx.generalInCity(id));
-    if (present.length === 0) return null;
     const aff = ctx.affinityOf ?? (() => 0);
+    const present = (ctx.presentGeneralIds ?? []).filter((id) => ctx.generalInCity(id) && aff(id) > SPRING_GIFT_ENEMY_AFFINITY);
+    if (present.length === 0) return null;
     let best = present[0];
     for (const id of present) if (aff(id) < aff(best)) best = id;
     return best;
@@ -161,7 +164,12 @@ function settleTargetEffect(effect: SpringGiftEffect, hasTarget: boolean): Sprin
             delete out.friendship;
             converted = true;
         }
-        delete out.stamina;
+        // 體力花費沒有對象可扣：改補銀兩 20（SP-03 規定），並說明給誰、為什麼
+        if (out.stamina !== undefined) {
+            if (!converted) out.silver = (out.silver ?? 0) + SPRING_GIFT_NO_TARGET_SILVER;
+            delete out.stamina;
+            converted = true;
+        }
     }
     const rewarded = converted || (out.silver ?? 0) > 0 || (out.grain ?? 0) > 0 || (out.friendship ?? 0) > 0 || (out.childBond ?? 0) > 0;
     if (!rewarded) out.silver = (out.silver ?? 0) + SPRING_GIFT_NO_TARGET_SILVER;

@@ -3,7 +3,8 @@
  *
  * 把 Y2SpringGifts 解析出的 offer 轉成「單一事件」的 StreetEventData＋StreetEventState，
  * 給 LifeStreetEventPanel 的 forced 參數用：同一彈窗、同一按鈕，不新做畫面。
- * 台詞鍵：life.street_event.spring.{sp01|sp02|sp03}.{line|a|b|c}.{label|reply}（新字寫 i18n-requests）。
+ * 台詞鍵：life.street_event.spring.{sp01|sp02|sp03}.{line|a|b|c}.{label|reply|reply_none}（新字寫 i18n-requests）。
+ * reply_none 只在沒有交情對象時用（台詞不帶 {name}）。
  * 狀態的 generalId：交情對象（沒人在場為空字串，模型允許）；day＝今天，resolved＝false。
  */
 import type { SpringGiftOffer } from '../../core/systems/Y2SpringGifts';
@@ -26,7 +27,9 @@ export function springStreetEventPack(offer: SpringGiftOffer, dayKey: string): S
     const base = `life.street_event.spring.${KEY_OF[offer.eventId]}`;
     const choices: StreetEventChoice[] = offer.options.map((o) => {
         const id = o.id.toLowerCase();
-        return { id, labelKey: `${base}.${id}.label`, replyKey: `${base}.${id}.reply`, effect: o.effect };
+        // 沒有交情對象（沒人在場）時用 reply_none：台詞講清楚改給銀兩 20 的原因
+        const reply = offer.targetId ? 'reply' : 'reply_none';
+        return { id, labelKey: `${base}.${id}.label`, replyKey: `${base}.${id}.${reply}`, effect: o.effect };
     });
     const event: StreetEvent = {
         id: offer.eventId,

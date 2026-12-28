@@ -50,7 +50,13 @@ import type { GreetMood } from '../../../core/life/LifeGreetLine';
 import { PROTAGONIST_PRACTICE_ID } from '../../../core/life/LifeSkills';
 import { applyStreetEventOutcome } from '../LifeStreetEventApply';
 import type { StreetEventApplyDeps, StreetEventApplyResult } from '../LifeStreetEventApply';
-import { resolveSpringGift, springGiftEffectForSettle } from '../../../core/systems/Y2SpringGifts';
+import { resolveSpringGift, springGiftSeasonTaken, Y2_SPRING_GIFTS } from '../../../core/systems/Y2SpringGifts';
+import type { SpringGiftContext, SpringGiftOffer } from '../../../core/systems/Y2SpringGifts';
+import { mainTroopTypeOf } from '../../../core/systems/TigerTally';
+import { springStreetEventPack } from '../LifeSpringStreetEvent';
+import { dayKeyOf, hashSeed } from '../LifeStreetEventModel';
+import type { StreetEventData, StreetEventState } from '../LifeStreetEventModel';
+
 import { LifeThrowLedger, resolveThrow, throwsRemaining } from '../../../core/life/throw/LifeThrow';
 import type { ThrowContext, ThrowDrop, ThrowInput, ThrowSubject } from '../../../core/life/throw/LifeThrow';
 import { buildThrowRelation, summarizeThrow, type ThrowDuelInvite, type ThrowOutcome } from '../../../core/life/throw/LifeThrowOutcome';
@@ -344,6 +350,9 @@ import lifeBankExchangeJson from '../../../../resources/data/life-bank-exchange.
 
 /** 錢莊兌換規則（life-bank-exchange.json）；開關關著回 null */
 /** 表情符號節點池上限（同時冒出的表情數；超過就收掉最早的一個再借） */
+/** 武系主兵種（第 2 年春季小事 SP-01 替補用；其餘主兵種算文系或非武） */
+const SPRING_MARTIAL_TROOPS: readonly string[] = ['cavalry', 'infantry', 'shield', 'archer', 'pikeman'];
+
 const GESTURE_POOL_MAX = 16;
 
 function bankExchangeRuleOf(venueId: string): Record<string, never> | null {
@@ -1157,13 +1166,17 @@ export class LifeProtoScene extends Component {
         this.firstGuide.layout(this.w, this.h);
         // 每天第一次進生活圈：市井大街小事（三選一；同一天不重抽）
         if (!this.opts.visit) {
+            // 第 2 年春季小事（Y2-SP-01～03）：今天改出一件，同一彈窗
+            const spring = this.springStreetToday();
             LifeStreetEventPanel.openToday(this.node, {
                 t: this.t,
                 store: this.streetEventStore(),
+                forced: spring ? { data: spring.data, state: spring.state } : undefined,
+                staminaOf: async () => (spring?.offer.targetId ? this.vitalityOf(spring.offer.targetId) : Infinity),
                 silverBalance: () => this.encounterSilverPort().silverBalance(),
                 grainBalance: async () => services().session.military.food,
                 nameOf: (id) => services().session.roster.find((g) => g.id === realGeneralKeyOf(id))?.name ?? id,
-                onOutcome: (o) => this.applyStreetEvent(o),
+                onOutcome: (o) => (spring && o.eventId === spring.offer.eventId ? this.applySpringStreet(spring.offer, o) : this.applyStreetEvent(o)),
             });
         }
         (globalThis as Record<string, unknown>)['__lifeProto'] = {
@@ -6521,18 +6534,56 @@ export class LifeProtoScene extends Component {
     }
 
     /**
-     * 第 2 年春季小事結算（Y2-SP-01～03）：解析→寫旗標→走街頭小事同一條結算；結算沒生效就撤回旗標。
-     * 旗標已寫入或出場人不在城 → 不結算（applied=false）。目前尚未掛到任何畫面（台詞未給，見回報）。
+     * 第 2 年春季小事（Y2-SP-01～03）改走大街小事彈窗：今天還沒處理、本季還沒給過才出；
+     * 交情對象＝在場好感最低者（沒人在場則交情改銀兩 20），SP-01 替補武系優先、再武力高者。
      */
-    public async applySpringGift(eventId: string, optionId: 'A' | 'B' | 'C', fallbackGeneralIds?: readonly string[]): Promise<StreetEventApplyResult> {
+    private springStreetToday(): { offer: SpringGiftOffer; data: StreetEventData; state: StreetEventState } | null {
+        const session = services().session;
+        if (session.gameTime.currentSeason !== 1) return null;
+        const today = dayKeyOf(new Date());
+        const st = session.streetEventState;
+        if (st.day === today && st.resolved) return null;
+        const ctx = this.springGiftCtx();
+        const eligible = Y2_SPRING_GIFTS.map((d) => resolveSpringGift(d.id, ctx)).filter((o): o is SpringGiftOffer => o !== null);
+        if (eligible.length === 0) return null;
+        const offer = eligible[hashSeed(today) % eligible.length];
+        return { offer, ...springStreetEventPack(offer, today) };
+    }
+
+    /** 春季小事的判定資料：在城武將、在場名單、好感（FriendshipService） */
+    private springGiftCtx(): SpringGiftContext {
+        const session = services().session;
+        const base = session.springGiftContext(this.springFallbackIds());
+        const present = session.roster.filter((g) => base.generalInCity(g.id)).map((g) => g.id);
+        return { ...base, presentGeneralIds: present, affinityOf: (id) => FriendshipService.getInstance().get(id) };
+    }
+
+    /** SP-01 替補順序：武系（主兵種）優先，同類依武力由高到低 */
+    private springFallbackIds(): string[] {
+        const martial = (g: { troopAptitude?: Record<string, string> }) => SPRING_MARTIAL_TROOPS.includes(mainTroopTypeOf(g.troopAptitude) ?? '');
+        return services().session.roster
+            .slice()
+            .sort((a, b) => (Number(martial(b)) - Number(martial(a))) || ((b.stats?.str ?? 0) - (a.stats?.str ?? 0)))
+            .map((g) => g.id);
+    }
+
+    /** 交情對象的現有體力（花費體力的選項用） */
+    private vitalityOf(generalId: string): number {
+        const g = services().session.roster.find((x) => x.id === generalId);
+        return g?.vitality ?? g?.maxVitality ?? 0;
+    }
+
+    /**
+     * 春季小事結算：旗標寫入後走街頭小事同一條結算；結算沒生效就撤回旗標。
+     * 本季已給過任一件、或旗標已寫入 → 不結算（applied=false）。
+     */
+    private async applySpringStreet(offer: SpringGiftOffer, o: StreetEventOutcome): Promise<StreetEventApplyResult> {
         const none: StreetEventApplyResult = { applied: false, friendshipApplied: false, skillApplied: false };
         const session = services().session;
-        const offer = resolveSpringGift(eventId, session.springGiftContext(fallbackGeneralIds));
-        const option = offer?.options.find((o) => o.id === optionId);
-        if (!offer || !option) return none;
+        const flagSet = (key: string) => session.springGiftContext().flagSet(key);
+        if (flagSet(offer.flagKey) || springGiftSeasonTaken(flagSet)) return none;
         session.setStoryFlag(offer.flagKey, true);
-        const outcome: StreetEventOutcome = { eventId: offer.eventId, generalId: offer.generalId ?? '', replyKey: '', effect: springGiftEffectForSettle(option.effect) };
-        const result = await applyStreetEventOutcome(outcome, this.streetEventDeps(offer.childId));
+        const result = await applyStreetEventOutcome(o, this.streetEventDeps(offer.childId));
         if (!result.applied) session.setStoryFlag(offer.flagKey, false);
         return result;
     }

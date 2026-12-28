@@ -56,6 +56,10 @@ export interface StreetEventOpenOpts {
     onOutcome: (outcome: StreetEventOutcome) => Promise<StreetEventApplyResult>;
     /** 預設用本地日期；測試或特殊情境可注入 */
     dayKey?: string;
+    /** 今天改出這一件（春季小事）：事件資料與狀態由呼叫端給；省略＝照常抽今天的大街小事 */
+    forced?: { data: StreetEventData; state: StreetEventState };
+    /** 交情對象（體力花費的武將）現有體力；省略＝不檢查體力；沒有對象回 Infinity */
+    staminaOf?: () => Promise<number>;
 }
 
 const { ccclass } = _decorator;
@@ -71,6 +75,7 @@ export class LifeStreetEventPanel extends Component {
     private store: StreetEventStore | null = null;
     private silverBalanceOf: () => Promise<number> = async () => 0;
     private grainBalanceOf: () => Promise<number> = async () => Infinity;
+    private staminaOf: () => Promise<number> = async () => Infinity;
     /** 各選項目前是否可選（銀兩夠）；尚未查到餘額前一律不可選 */
     private affordable: boolean[] = [false, false, false];
     private model: LifeStreetEventModel = new LifeStreetEventModel(STREET_EVENT_DATA);
@@ -164,7 +169,10 @@ export class LifeStreetEventPanel extends Component {
         this.store = opts.store;
         this.silverBalanceOf = opts.silverBalance;
         this.grainBalanceOf = opts.grainBalance ?? (async () => Infinity);
-        this.model = new LifeStreetEventModel(STREET_EVENT_DATA, this.loadState());
+        this.staminaOf = opts.staminaOf ?? (async () => Infinity);
+        this.model = opts.forced
+            ? new LifeStreetEventModel(opts.forced.data, opts.forced.state)
+            : new LifeStreetEventModel(STREET_EVENT_DATA, this.loadState());
 
         const scrim = makeBox(root, 'Scrim', C_SCRIM);
         scrim.on(Node.EventType.TOUCH_END, () => undefined);
@@ -229,14 +237,19 @@ export class LifeStreetEventPanel extends Component {
         if (!view) return;
         const balance = await this.silverBalanceOf();
         const grain = await this.grainBalanceOf();
+        const vitality = await this.staminaOf();
         if (this.view !== view) return;
         const effects = view.choices.map((c) => this.model.effectOf(c.id));
         let short = false;
         let shortText = '';
+        let staminaShort = false;
         effects.forEach((effect, i) => {
-            const ok = !!effect && canAffordStreetEffect(effect, balance, grain);
+            // 體力花費：交情對象體力不夠就灰掉（體力照扣，不夠不給選）
+            const staminaOk = !effect || (effect.stamina ?? 0) >= 0 || vitality + (effect.stamina ?? 0) >= 0;
+            const ok = !!effect && canAffordStreetEffect(effect, balance, grain) && staminaOk;
             this.affordable[i] = ok;
             if (!ok) short = true;
+            if (!ok && effect && !staminaOk && canAffordStreetEffect(effect, balance, grain)) staminaShort = true;
             if (!ok && effect && !shortText) {
                 const d = streetEffectShortfall(effect, { silver: balance, grain });
                 if (d.silver > 0) shortText = `${this.t('ui.resource.silver')} ${d.silver}`;
@@ -246,6 +259,7 @@ export class LifeStreetEventPanel extends Component {
         });
         // 舊事件（沒有 detail）維持原來的銀兩不足字樣；新事件寫明差多少
         this.hintLb.string = !short ? ''
+            : staminaShort && !shortText ? this.t('life.spring_gift.stamina_short')
             : this.model.detailed && shortText ? this.t('life.street_event.short_by', shortText)
                 : this.t('life.street_event.silver_short');
     }
