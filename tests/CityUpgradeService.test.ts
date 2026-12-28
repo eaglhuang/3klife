@@ -2,7 +2,7 @@
  * CityUpgradeService.test.ts — 城市升級介面層（getCityScale／checkUpgrade／performUpgrade）的測試。
  * 本輪只寫不跑（派工單規定）。
  */
-import { Label, Node, UITransform, director, find, view } from 'cc';
+import { Label, Node, UITransform, view } from 'cc';
 import { assert, TestSuite } from './TestRunner';
 import { setCityPagesOnForTest } from '../assets/scripts/core/economy/CityPagesFlag';
 import { CityStatusPanel } from '../assets/scripts/ui/components/CityStatusPanel';
@@ -200,7 +200,7 @@ export function createCityUpgradeServiceSuite(): TestSuite {
             ov.emit(Node.EventType.TOUCH_END);
             await flush();
             assert.isTrue(run.isDone(), 'skip 後 Promise 應 resolve');
-            assert.isFalse(ov.isValid, 'overlay 應已銷毀');
+            assert.isFalse(isAlive(ov), 'overlay 應已銷毀');
             assert.equals(0, liveOverlays().length, '不應殘留 overlay');
         } finally {
             teardownAll();
@@ -209,8 +209,19 @@ export function createCityUpgradeServiceSuite(): TestSuite {
 
     suite.test('(e) 直→橫→直連轉 5 次：每次重建、不引用已銷毀節點，尺寸跟著變', async () => {
         setupReady(readyMid());
-        const v = view as unknown as { getVisibleSize: () => { width: number; height: number } };
+        const v = view as unknown as ViewStub;
         const origSize = v.getVisibleSize.bind(view);
+        const origOn = v.on;
+        const origOff = v.off;
+        const origEmit = v.emit;
+        // mock 的 view 沒有事件匯流排：這裡換成最小替身，讓 canvas-resize 能送到升級頁
+        const listeners: Array<{ cb: () => void; target: unknown }> = [];
+        v.on = (_e, cb, target) => { listeners.push({ cb, target }); };
+        v.off = (_e, cb) => {
+            const i = listeners.findIndex((l) => l.cb === cb);
+            if (i >= 0) listeners.splice(i, 1);
+        };
+        v.emit = () => { for (const l of [...listeners]) l.cb.call(l.target); };
         const portrait = { width: 750, height: 1334 };
         const landscape = { width: 1334, height: 750 };
         let sizeNow = portrait;
@@ -220,10 +231,10 @@ export function createCityUpgradeServiceSuite(): TestSuite {
             let prev = liveOverlays()[0];
             for (let i = 1; i <= 5; i++) {
                 sizeNow = i % 2 === 1 ? landscape : portrait; // 第 1 次轉橫，第 2 次轉直，依此類推
-                view.emit('canvas-resize');
+                v.emit('canvas-resize');
                 const live = liveOverlays();
                 assert.equals(1, live.length, `第 ${i} 次後應只剩一個 overlay`);
-                assert.isFalse(prev.isValid, `第 ${i} 次：舊 overlay 應已銷毀`);
+                assert.isFalse(isAlive(prev), `第 ${i} 次：舊 overlay 應已銷毀`);
                 assert.isTrue(live[0] !== prev, `第 ${i} 次：應為新節點`);
                 const ui = live[0].getComponent(UITransform)!;
                 assert.equals(sizeNow.width, ui.width, `第 ${i} 次：寬應跟隨可視尺寸`);
@@ -233,6 +244,9 @@ export function createCityUpgradeServiceSuite(): TestSuite {
             assert.isFalse(run.isDone(), 'resize 不應結束升級頁');
         } finally {
             v.getVisibleSize = origSize;
+            v.on = origOn;
+            v.off = origOff;
+            v.emit = origEmit;
             teardownAll();
         }
     });
@@ -245,7 +259,7 @@ export function createCityUpgradeServiceSuite(): TestSuite {
             disposeUpgradeAnimation();
             await flush();
             assert.isTrue(run.isDone(), '離開後 Promise 應 resolve');
-            assert.isFalse(ov.isValid, '離開後 overlay 應已銷毀');
+            assert.isFalse(isAlive(ov), '離開後 overlay 應已銷毀');
             disposeUpgradeAnimation();
             assert.equals(0, liveOverlays().length, '重複離開不應殘留');
         } finally {
@@ -261,7 +275,7 @@ export function createCityUpgradeServiceSuite(): TestSuite {
             const ov = liveOverlays()[0];
             await sleep(3200);
             assert.isTrue(run.isDone(), '播完後 Promise 應 resolve');
-            assert.isFalse(ov.isValid, '播完後 overlay 應已銷毀');
+            assert.isFalse(isAlive(ov), '播完後 overlay 應已銷毀');
         } finally {
             teardownAll();
         }
@@ -277,16 +291,37 @@ export function createCityUpgradeServiceSuite(): TestSuite {
 const flush = (): Promise<void> => new Promise<void>((r) => setTimeout(r, 0));
 const sleep = (ms: number): Promise<void> => new Promise<void>((r) => setTimeout(r, ms));
 
-/** 升級頁宿主：與 playUpgradeAnimation 相同的查找順序 */
+/** view 替身的型別（mock 的 view 沒有 on／off／emit，測試需要時自行補上） */
+type ViewStub = {
+    getVisibleSize: () => { width: number; height: number };
+    on: (event: string, cb: () => void, target?: unknown) => void;
+    off: (event: string, cb: () => void, target?: unknown) => void;
+    emit: (event: string) => void;
+};
+
+/** 測試用宿主節點：由測試自建、不依賴 cc.director／cc.find */
+let testHost: Node | null = null;
 function hostNode(): Node {
-    const h = find('Canvas') ?? director.getScene();
-    if (!h) throw new Error('無 Canvas 或場景：請在 DevMode 場景中執行本測試');
-    return h;
+    if (!testHost) testHost = new Node('CityUpgradeTestHost');
+    return testHost;
 }
 
-/** 目前有效（未銷毀）的升級頁 overlay */
+/** 節點是否仍存活（未銷毀且仍掛在樹上） */
+function isAlive(n: Node): boolean {
+    return n.isValid && n.parent !== null;
+}
+
+/** 目前有效（未銷毀）的升級頁 overlay（面板會把 overlay 掛在面板父節點下，所以整棵子樹都找） */
 function liveOverlays(): Node[] {
-    return hostNode().children.filter((n) => n.name === 'CityUpgradeOverlay' && n.isValid);
+    const out: Node[] = [];
+    const visit = (n: Node): void => {
+        for (const c of n.children) {
+            if (c.name === 'CityUpgradeOverlay' && isAlive(c)) out.push(c);
+            visit(c);
+        }
+    };
+    visit(hostNode());
+    return out;
 }
 
 function newParent(): Node {
@@ -316,6 +351,6 @@ function startAnim(): { isDone: () => boolean } {
     const p = performUpgrade('xiangyang');
     if (!p.ok) throw new Error(`測試前提失敗：performUpgrade 應 ok，實得 ${p.reason}`);
     let done = false;
-    void playUpgradeAnimation(p.before, p.after, p.gained).then(() => { done = true; });
+    void playUpgradeAnimation(p.before, p.after, p.gained, hostNode()).then(() => { done = true; });
     return { isDone: () => done };
 }
