@@ -1,9 +1,9 @@
 diff --git a/assets/scripts/core/storage/TransferCode.ts b/assets/scripts/core/storage/TransferCode.ts
 new file mode 100644
-index 0000000000..d5545b724e
+index 0000000000..7aa61d7068
 --- /dev/null
 +++ b/assets/scripts/core/storage/TransferCode.ts
-@@ -0,0 +1,124 @@
+@@ -0,0 +1,148 @@
 +/**
 + * TransferCode — 引繼碼規則（純函式，不接呼叫端；20261228-1618）。
 + * 預定由伺服器執行；亂數與雜湊由呼叫端注入，這裡不放任何金鑰或鹽值。
@@ -15,6 +15,8 @@ index 0000000000..d5545b724e
 +export const TRANSFER_CODE_LENGTH = 12;
 +export const TRANSFER_MAX_FAILS = 5;
 +export const TRANSFER_LOCK_MS = 60 * 60 * 1000;
++/** 同一組碼的回覆延遲上限；碼本身只放慢、不鎖死 */
++export const TRANSFER_MAX_DELAY_MS = 30 * 1000;
 +/** 新機兌換後、確認載入前的暫占時間 */
 +export const TRANSFER_PENDING_MS = 15 * 60 * 1000;
 +
@@ -32,9 +34,20 @@ index 0000000000..d5545b724e
 +    salt: string;
 +    /** 目前持有這個帳號的裝置 */
 +    deviceId: string;
++    /** 密碼連續輸錯次數，只用來算回覆延遲 */
++    fails: number;
++    pending: { deviceId: string; until: number } | null;
++}
++
++/** 來源（連線端）的失敗紀錄；鎖定只鎖來源 */
++export interface TransferSource {
 +    fails: number;
 +    lockedUntil: number;
-+    pending: { deviceId: string; until: number } | null;
++}
++
++function failSource(source: TransferSource, now: number): TransferSource {
++    const fails = source.fails + 1;
++    return fails >= TRANSFER_MAX_FAILS ? { fails: 0, lockedUntil: now + TRANSFER_LOCK_MS } : { ...source, fails };
 +}
 +
 +export function generateTransferCode(deps: TransferDeps): string {
@@ -65,28 +78,39 @@ index 0000000000..d5545b724e
 +        code,
 +        record: {
 +            accountId, salt, deviceId, codeHash: hashCode(code, deps), passwordHash: hashPassword(password, salt, deps),
-+            fails: 0, lockedUntil: 0, pending: null,
++            fails: 0, pending: null,
 +        },
 +    };
 +}
 +
 +export type RedeemStatus = 'pending' | 'wrong' | 'locked' | 'in-use';
 +
++export interface RedeemResult {
++    status: RedeemStatus;
++    record: TransferRecord;
++    source: TransferSource;
++    /** 伺服器回覆前要等多久；延遲後照常驗密碼，不拒收 */
++    delayMs: number;
++}
++
 +/** 兌換只暫占，不作廢舊碼；碼不對與密碼不對回同一種結果 */
-+export function redeemTransferCode(record: TransferRecord, input: { code: string; password: string; deviceId: string },
-+    now: number, deps: TransferDeps): { status: RedeemStatus; record: TransferRecord } {
-+    // 碼不對就不是這筆紀錄的嘗試（來源端的頻率限制另外做）
-+    if (normalizeTransferCode(input.code) === null || hashCode(input.code, deps) !== record.codeHash) return { status: 'wrong', record };
-+    if (now < record.lockedUntil) return { status: 'locked', record };
-+    if (hashPassword(input.password, record.salt, deps) !== record.passwordHash) {
-+        const fails = record.fails + 1;
-+        const next = fails >= TRANSFER_MAX_FAILS
-+            ? { ...record, fails: 0, lockedUntil: now + TRANSFER_LOCK_MS }
-+            : { ...record, fails };
-+        return { status: 'wrong', record: next };
++export function redeemTransferCode(record: TransferRecord, source: TransferSource,
++    input: { code: string; password: string; deviceId: string }, now: number, deps: TransferDeps): RedeemResult {
++    if (now < source.lockedUntil) return { status: 'locked', record, source, delayMs: 0 };
++    // 碼不對就不是這筆紀錄的嘗試，只算來源
++    if (normalizeTransferCode(input.code) === null || hashCode(input.code, deps) !== record.codeHash) {
++        return { status: 'wrong', record, source: failSource(source, now), delayMs: 0 };
 +    }
-+    if (record.pending && record.pending.deviceId !== input.deviceId && now < record.pending.until) return { status: 'in-use', record };
-+    return { status: 'pending', record: { ...record, fails: 0, pending: { deviceId: input.deviceId, until: now + TRANSFER_PENDING_MS } } };
++    const delayMs = record.fails === 0 ? 0 : Math.min(1000 * 2 ** (record.fails - 1), TRANSFER_MAX_DELAY_MS);
++    if (hashPassword(input.password, record.salt, deps) !== record.passwordHash) {
++        return { status: 'wrong', record: { ...record, fails: record.fails + 1 }, source: failSource(source, now), delayMs };
++    }
++    const clean = { fails: 0, lockedUntil: 0 };
++    if (record.pending && record.pending.deviceId !== input.deviceId && now < record.pending.until) {
++        return { status: 'in-use', record, source: clean, delayMs };
++    }
++    const pending = { deviceId: input.deviceId, until: now + TRANSFER_PENDING_MS };
++    return { status: 'pending', record: { ...record, fails: 0, pending }, source: clean, delayMs };
 +}
 +
 +/** 新機回報已載入：舊碼作廢、發新碼（密碼沿用）；不是暫占中的裝置回 null */
@@ -94,7 +118,7 @@ index 0000000000..d5545b724e
 +    deps: TransferDeps): { code: string; record: TransferRecord } | null {
 +    if (record.pending?.deviceId !== deviceId) return null;
 +    const code = generateTransferCode(deps);
-+    return { code, record: { ...record, deviceId, codeHash: hashCode(code, deps), pending: null, fails: 0, lockedUntil: 0 } };
++    return { code, record: { ...record, deviceId, codeHash: hashCode(code, deps), pending: null, fails: 0 } };
 +}
 +
 +export type HandoverStep = 'wait-upload' | 'switch' | 'confirm-last-received' | 'abort-no-save';
@@ -130,23 +154,24 @@ index 0000000000..d5545b724e
 +}
 diff --git a/tests/TransferCode.test.ts b/tests/TransferCode.test.ts
 new file mode 100644
-index 0000000000..fa2fc17289
+index 0000000000..9aa31c79cb
 --- /dev/null
 +++ b/tests/TransferCode.test.ts
-@@ -0,0 +1,96 @@
+@@ -0,0 +1,119 @@
 +/** TransferCode — 引繼碼（20261228-1618）；亂數與雜湊一律注入，測試用假的 */
 +import { assert, TestSuite } from './TestRunner';
 +import {
-+    TRANSFER_ALPHABET, TRANSFER_LOCK_MS, TRANSFER_MAX_FAILS, TRANSFER_PENDING_MS,
++    TRANSFER_ALPHABET, TRANSFER_LOCK_MS, TRANSFER_MAX_DELAY_MS, TRANSFER_MAX_FAILS, TRANSFER_PENDING_MS,
 +    claimSetupReward, confirmTransfer, generateTransferCode, issueTransferCode, judgeDeviceUpload, normalizeTransferCode,
-+    planHandover, planLocalBeforeLoad, redeemTransferCode, shouldRemindSetup, type TransferDeps, type TransferRecord,
++    planHandover, planLocalBeforeLoad, redeemTransferCode, shouldRemindSetup, type TransferDeps, type TransferRecord, type TransferSource,
 +} from '../assets/scripts/core/storage/TransferCode';
 +
 +let n = 0;
 +const deps: TransferDeps = { randomInt: (max) => n++ % max, hash: (t) => `#${t.split('').reverse().join('')}` };
 +const make = (password = 'pw-test') => issueTransferCode('acc', password, 'salt-test', 'old-phone', deps);
-+const redeem = (record: TransferRecord, code: string, password = 'pw-test', device = 'new-phone', now = 1000) =>
-+    redeemTransferCode(record, { code, password, deviceId: device }, now, deps);
++const clean: TransferSource = { fails: 0, lockedUntil: 0 };
++const redeem = (record: TransferRecord, code: string, password = 'pw-test', device = 'new-phone', now = 1000, source = clean) =>
++    redeemTransferCode(record, source, { code, password, deviceId: device }, now, deps);
 +
 +export function createTransferCodeSuite(): TestSuite {
 +    const suite = new TestSuite('TransferCode (引繼碼)');
@@ -166,18 +191,40 @@ index 0000000000..fa2fc17289
 +        const text = JSON.stringify(record);
 +        assert.equals(false, text.includes(code) || text.includes(code.replace(/-/g, '')) || text.includes('pw-test'));
 +    });
-+    suite.test('輸錯達上限鎖住，時間到解鎖；鎖住時正確密碼也不收', () => {
++    suite.test('輸錯達上限只鎖那個來源，時間到解鎖', () => {
 +        const { code, record } = make();
 +        let r = record;
-+        for (let i = 0; i < TRANSFER_MAX_FAILS; i++) r = redeem(r, code, 'bad').record;
-+        assert.equals('locked', redeem(r, code).status);
-+        assert.equals('pending', redeem(r, code, 'pw-test', 'new-phone', 1000 + TRANSFER_LOCK_MS).status);
++        let bad = clean;
++        for (let i = 0; i < TRANSFER_MAX_FAILS; i++) ({ record: r, source: bad } = redeem(r, code, 'bad', 'x', 1000, bad));
++        assert.equals('locked', redeem(r, code, 'pw-test', 'x', 1000, bad).status);
++        assert.equals('pending', redeem(r, code, 'pw-test', 'x', 1000 + TRANSFER_LOCK_MS, bad).status);
 +    });
-+    suite.test('碼不對不累計在這筆', () => {
++    suite.test('舊機遺失、別人一直故意輸錯：本人仍換得了，只是慢一點', () => {
++        const { code, record } = make();
++        let r = record;
++        for (let i = 0; i < 200; i++) r = redeem(r, code, 'bad', `x${i}`).record;
++        const owner = redeem(r, code);
++        assert.equals('pending', owner.status);
++        assert.equals(TRANSFER_MAX_DELAY_MS, owner.delayMs);
++    });
++    suite.test('延遲逐次加長有上限，對錯密碼延遲相同', () => {
++        const { code, record } = make();
++        let r = record;
++        const delays: number[] = [];
++        for (let i = 0; i < 8; i++) {
++            assert.equals(redeem(r, code, 'bad').delayMs, redeem(r, code).delayMs);
++            const x = redeem(r, code, 'bad');
++            delays.push(x.delayMs);
++            r = x.record;
++        }
++        assert.equals('0,1000,2000,4000,8000,16000,30000,30000', delays.join(','));
++    });
++    suite.test('碼不對只算來源，不累計在這筆', () => {
 +        const { record } = make();
 +        const x = redeem(record, 'ZZZZ-ZZZZ-ZZZZ');
 +        assert.equals('wrong', x.status);
 +        assert.equals(0, x.record.fails);
++        assert.equals(1, x.source.fails);
 +    });
 +    suite.test('回覆遺失：同裝置可重試；另一台要等暫占過期', () => {
 +        const { code, record } = make();
