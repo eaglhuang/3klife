@@ -1803,6 +1803,8 @@ export class LobbyScene extends Component {
         this._domestic?.detach();
         // 離開大廳（例如進戰場）要停掉站位輪換計時器，否則回大廳時舊場景的計時器仍在跑，讀到已銷毀的欄位（PROG-2-9103）
         this._lobbyHall?.stopStageTicking();
+        // v66 頂欄資源點擊監聽（PROG-2-12786）：離開大廳即取消，避免事件重複累積
+        this._lobbyHall?.releaseV66ResTap();
         this._lobbyHall = null;
         this._offSkyWatch?.();
         this._offSkyWatch = null;

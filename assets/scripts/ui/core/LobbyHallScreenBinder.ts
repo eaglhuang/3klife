@@ -184,7 +184,7 @@ export class LobbyHallScreenBinder {
     /** 天下大地圖疊層（左側「圖」鈕打開；PROG-2-12206） */
     private readonly _worldMap = new WorldMapEntry(this._screenRoot);
     /** v66 頂欄資源點擊事件的取消監聽 */
-    private _v66ResTapOff: Array<() => void> = [];
+    private _v66ResTapOff: Array<() => void> | null = null;
     private readonly _tickStage = (): void => {
         if (this._stage && this._deps.stage) this._stage.tick(this._deps.stage.nowSec());
     };
@@ -613,6 +613,14 @@ export class LobbyHallScreenBinder {
             clearTimeout(this._bubbleTimer);
             this._bubbleTimer = null;
         }
+    }
+
+    /** 離開大廳時呼叫：取消 v66 頂欄點擊監聽（PROG-2-12786；不取消會每進一次大廳多掛一組） */
+    releaseV66ResTap(): void {
+        const offs = this._v66ResTapOff;
+        this._v66ResTapOff = null;
+        if (!offs) return;
+        for (const off of offs) off();
     }
 
     /** 離開大廳時呼叫：停止輪換並清掉人群 */
