@@ -1,0 +1,40 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 10b13187e5..1c33377205 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -6383,7 +6383,7 @@ export class GameSession implements AcademyRecordPort {
+                 this._femaleSources = { ...this._femaleSources, [pending.target.id]: { ...createFemaleSource('CAPTIVE', captiveSource.Quality_Grade, captiveSource.Acquired_Season), Gift_Affinity: giftAffinity } };
+             }
+             // addGenerals 廣播 RosterChanged；監獄狀態另外存檔
+-            await this.addGenerals([{ ...pending.target }]);
++            await this.addGenerals([{ ...pending.target, faction: Faction.Player }]);
+         }
+         // 放走敵將頓悟（LVL-13，PROG-2-1996）：軍資 = 呼叫端傳入的黃金；實際花費併入 goldSpent 讓呼叫端照扣
+         const offer = options.askEpiphany && resolution.released && this.releaseEpiphanyAvailable(options.gold ?? 0) ? { cost: RELEASE_EPIPHANY_SUPPLY_COST } : null;
+diff --git a/tests/CaptiveJoinFaction.test.ts b/tests/CaptiveJoinFaction.test.ts
+new file mode 100644
+index 0000000000..7e8d0cfe3f
+--- /dev/null
++++ b/tests/CaptiveJoinFaction.test.ts
+@@ -0,0 +1,21 @@
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { Faction } from '../assets/scripts/shared/CommonEnums';
++import { assert, TestSuite } from './TestRunner';
++
++export function createCaptiveJoinFactionSuite(): TestSuite {
++    const suite = new TestSuite('CaptiveJoinFaction');
++
++    suite.test('當場招降入隊的俘虜改屬我方（和大牢招降一致）', async () => {
++        const session = new GameSession(3);
++        session.setAutoSave(false);
++        session.setRosterStore(new InMemoryRosterStore([]));
++        session.setRandomSource(() => 0);
++        const captured = await session.capturePrisoner({ id: 'foe', name: '敵將', faction: 'wei', age: 30, str: 60, int: 60, lea: 60, pol: 60, cha: 60, luk: 60 } as unknown as GeneralConfig);
++        assert.isTrue(!!captured);
++        await session.resolvePrisoner('foe', 'persuade', { gold: 1_000_000 });
++        assert.equals(Faction.Player, session.roster.find((g) => g.id === 'foe')?.faction);
++    });
++
++    return suite;
++}
