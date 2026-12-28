@@ -22,6 +22,7 @@
  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
  */
+import { canBecomeLiveTutor, type LiveTutorSubject } from '../systems/LiveTutor';
 import { cityCanFall, lostCitiesTo, seasonsUntilFall, siegeLossRule } from '../systems/PlayerSiegeLoss';
 import type { CityLost, PlayerSiege } from '../systems/SiegeText';
 import { hegemonNews, NO_HEGEMON_NEWS, type HegemonNewsData } from '../systems/HegemonNews';
@@ -2920,7 +2921,7 @@ export class GameSession implements AcademyRecordPort {
             adults: () => {
                 const nurturing = this._nurturingIds();
                 return this._rosterRead()
-                    .filter((g) => (g.age ?? minAge) >= minAge && checkDeployable(g, { nurturingIds: nurturing }).eligible)
+                    .filter((g) => (g.age ?? minAge) >= minAge && !this.isLivingInstructor(g.id) && checkDeployable(g, { nurturingIds: nurturing }).eligible)
                     .map((g) => {
                         const raw = percentView(g) as unknown as Record<string, unknown>;
                         const stats: Record<string, number> = {};
@@ -4569,6 +4570,7 @@ export class GameSession implements AcademyRecordPort {
 
     /** 這場才戰死的人當場進英靈歸檔；歸檔失敗不能卡住戰後結算 */
     private async _archiveBattleDeaths(before: readonly GeneralConfig[], after: GeneralConfig[]): Promise<void> {
+        this._pruneLivingInstructors();
         const ids = after.filter((g) => isGeneralDead(g) && !before.some((b) => b.id === g.id && isGeneralDead(b))).map((g) => g.id);
         if (ids.length === 0 || !this._lifecycle?.archiveFallen) return;
         const { currentSeason, currentYear } = this._clock.state;
@@ -8377,6 +8379,64 @@ export class GameSession implements AcademyRecordPort {
         return this._saveExtra.cityExtra?.[cityId]?.scouts ?? 0;
     }
 
+    // ── 活教官（?powFour=1）：名單在 _saveExtra.livingInstructors，人留在名冊 ──
+
+    /** 是否為活教官；開關關閉、名冊沒這人、已陣亡一律否 */
+    public isLivingInstructor(id: string): boolean {
+        return this._livingInstructorIds().includes(id);
+    }
+
+    private _livingInstructorIds(): string[] {
+        const listed = powFourFlagged() ? this._saveExtra.livingInstructors : undefined;
+        if (!listed) return [];
+        const alive = this._roster.getAll();
+        return listed.filter((id) => alive.some((g) => g.id === id && !isGeneralDead(g)));
+    }
+
+    /** 能不能改當教官：開關開、在名冊、成年（年齡不明不行）、活著、不在牢裡、還不是教官、不是帶隊主將 */
+    public canBecomeLivingInstructor(id: string): boolean {
+        const general = this._roster.getAll().find((g) => g.id === id);
+        return powFourFlagged() && !!general && id !== this._leadGeneralId && !this.isLivingInstructor(id)
+            && canBecomeLiveTutor(general as LiveTutorSubject, this.actualAgeOf(id));
+    }
+
+    public async makeLivingInstructor(id: string): Promise<boolean> {
+        if (!this.canBecomeLivingInstructor(id)) return false;
+        this._saveExtra = { ...this._saveExtra, livingInstructors: [...(this._saveExtra.livingInstructors ?? []), id] };
+        if (this._autoSave && this._save) await this.save();
+        return this.isLivingInstructor(id);
+    }
+
+    /** 學府教官來源用：活教官臨時組成教官卡，不寫進教官卡庫 */
+    public livingInstructorCards(): MentorCard[] {
+        const { currentYear, totalSeasonsElapsed } = this._clock.state;
+        return this._livingInstructorIds().map((id) => {
+            const general = this._roster.getAll().find((g) => g.id === id)!;
+            return {
+                uid: `tutor-${id}`,
+                sourceGeneralId: id,
+                name: general.name ?? id,
+                faction: String(general.faction),
+                retiredAge: Math.floor(this.actualAgeOf(id) ?? 0),
+                retiredSeason: totalSeasonsElapsed,
+                retiredYear: currentYear,
+                ep_snapshot: general.ep ?? 0,
+                gene_refs: (general.genes ?? []).map((g) => g.id).filter((x): x is string => !!x),
+                parentUids: [(general as { fatherId?: string }).fatherId ?? '', (general as { motherId?: string }).motherId ?? ''],
+                generalSnapshot: { ...general, isMentorCard: true } as GeneralConfig,
+                source: 'Capture',
+            };
+        });
+    }
+
+    /** 死亡、離隊、名冊已沒有的人移出名單 */
+    private _pruneLivingInstructors(): void {
+        const listed = this._saveExtra.livingInstructors;
+        if (!powFourFlagged() || !listed) return;
+        const kept = this._livingInstructorIds();
+        if (kept.length !== listed.length) this._saveExtra = { ...this._saveExtra, livingInstructors: kept.length > 0 ? kept : undefined };
+    }
+
     /** 城資料寫入的唯一入口：同時更新記憶體狀態與要寫回存檔的字串 */
     private commitCityDev(state: CityDevState, counters: CityDevCounters, raw: string | null | undefined): void {
         this._cityDev = state;
@@ -8640,7 +8700,7 @@ export class GameSession implements AcademyRecordPort {
 
     /** 已陣亡或退役（導師卡）的武將不可派遣（PROG-2-0686） */
     private _isDispatchable(general: { id?: string; status?: string }): boolean {
-        return general.status !== 'dead' && !(general.id && this.hallBusyGeneralIds().includes(general.id)) && !(general.id && this._assignBlocked(general.id, 'hallDispatch')) && !(general as { isMentorCard?: boolean }).isMentorCard && !(general as { captivity?: unknown }).captivity;
+        return general.status !== 'dead' && !(general.id && this.isLivingInstructor(general.id)) && !(general.id && this.hallBusyGeneralIds().includes(general.id)) && !(general.id && this._assignBlocked(general.id, 'hallDispatch')) && !(general as { isMentorCard?: boolean }).isMentorCard && !(general as { captivity?: unknown }).captivity;
     }
 
     /** 目前可派遣（不忙碌也不在冷卻）的武將，名冊順序（PROG-2-1186 選將列用） */
@@ -8665,7 +8725,7 @@ export class GameSession implements AcademyRecordPort {
         }
         if (generalId) {
             const chosen = this._roster.getAll().find((g) => g.id === generalId);
-            if (!chosen) return { ok: false, reason: 'no-general', jobName: job.name };
+            if (!chosen || this.isLivingInstructor(chosen.id)) return { ok: false, reason: 'no-general', jobName: job.name };
             if (this.hallBusyGeneralIds().includes(chosen.id)) {
                 const back = this._missionBackSeason(chosen.id);
                 return { ok: false, reason: 'on-mission', jobName: job.name, generalName: chosen.name, ...(back !== null ? { backInSeasons: back - this._clock.state.totalSeasonsElapsed } : {}) };
@@ -9416,6 +9476,7 @@ export class GameSession implements AcademyRecordPort {
             if (!occupied.allowed) block.push(occupied.blockedBy?.kind === 'nursing' ? 'nursing' : occupied.blockedBy?.kind === 'mentorAssign' ? 'mentor' : 'occupied');
             if (this._sortieSupport.strategistUid === g.id || this._sortieSupport.deputyUid === g.id) block.push('on-sortie');
             if (this._travel?.targetId === g.id) block.push('traveling');
+            if (this.isLivingInstructor(g.id) && !block.includes('mentor')) block.push('mentor');
             // 派遣板打工中的不能再接任務（先接的算）；已同時進行的舊存檔兩邊照常做完
             const job = this._dispatch.active.find((a) => a.generalId === g.id && a.dueAtMs > Date.now());
             if (job) block.push('working');
@@ -11879,8 +11940,8 @@ export class GameSession implements AcademyRecordPort {
                 return { ok: false, reason: 'busy', city: held.cityId, post: heldPost?.id ?? held.postId };
             }
             const city = this.officerPostCities().find((c) => c.cityId === cityId);
-            // 活教官資料尚未存在：預設沒有任何教官（行為不變）
-            const check = officerChangeCheck(city, postId, generalId, this.officerPostGenerals(), live, CITY_TRIBUTE_TUNING, () => false);
+            // 活教官只能任文學掾
+            const check = officerChangeCheck(city, postId, generalId, this.officerPostGenerals(), live, CITY_TRIBUTE_TUNING, (id) => this.isLivingInstructor(id));
             if (!check.ok) return check;
         }
         this._officerAppointments = generalId === null ? removeOfficer(live, cityId, postId) : appointOfficer(live, cityId, postId, generalId);
@@ -12068,6 +12129,7 @@ export class GameSession implements AcademyRecordPort {
         const departedNames = result.departed.map((id) => nameOf.get(id) ?? id);
         if (gone.size > 0) {
             this._roster.replaceAll(roster.filter((g) => !gone.has(g.id)));
+            this._pruneLivingInstructors();
             for (const id of result.departed) this._tallyHoldings = confiscateFrom(this._tallyHoldings, id).state;
             this._syncInventoryRecords();
             this._releaseGearOfInactiveGenerals();
@@ -12674,7 +12736,8 @@ export class GameSession implements AcademyRecordPort {
     private _deployOptions(): DeployOptions {
         const occupiedIds = this._roster.getAll().filter((g) => this._assignBlocked(g.id, 'sortie')).map((g) => g.id);
         const abducted = this.openingAbductedId();
-        return { nurturingIds: this._nurturingIds(), busyIds: this.hallBusyGeneralIds(), occupiedIds, ...(abducted ? { abductedIds: [abducted] } : {}) };
+        const instructors = this._livingInstructorIds();
+        return { nurturingIds: this._nurturingIds(), busyIds: this.hallBusyGeneralIds(), occupiedIds, ...(abducted ? { abductedIds: [abducted] } : {}), ...(instructors.length ? { instructorIds: instructors } : {}) };
     }
 
     /** 開場故事（?openingStory=1）：還沒救回的那位；只在讀取時判定，名冊資料不動 */
@@ -14208,6 +14271,7 @@ export class GameSession implements AcademyRecordPort {
             this._streetEnergyRuntime = {};
             await this.applySnapshot(snapshot);
             this._settleStarUpStock();
+            this._pruneLivingInstructors();
             this._hasDocument = true;
             this._applying = 1;
             resumeBackgroundSave();

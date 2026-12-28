@@ -51,6 +51,8 @@ export interface PrisonerDisposalView {
 }
 
 export interface PrisonerDisposalDeps {
+    /** 勸降成功後問要當武將還是教官；回 true＝改當了教官 */
+    askInstructor?(targetUid: string, name: string): Promise<boolean>;
     session: {
         readonly prison: PrisonState;
         readonly military: MilitaryReserve;
@@ -97,6 +99,9 @@ export class PrisonerDisposalController {
     /** 頓悟詢問還沒回答：先不處置下一位，免得前一個詢問被蓋掉 */
     private _asking = false;
     private _epiphany: Promise<void> = Promise.resolve();
+
+    /** 剛改當教官的那位（結果頁說明用） */
+    private _tutorUid: string | null = null;
 
     constructor(private readonly _deps: PrisonerDisposalDeps) {}
 
@@ -204,6 +209,7 @@ export class PrisonerDisposalController {
             return done;
         });
         if (!resolution) return null;
+        this._tutorUid = resolution.joined && await this._deps.askInstructor?.(resolution.record.targetUid, resolution.record.targetName) ? resolution.record.targetUid : null;
         const line = powResultLine(resolution);
         if (resolution.ok) {
             this._phase = 'result';
@@ -455,6 +461,7 @@ export class PrisonerDisposalController {
     }
 
     private _resultText(res: PowResolution): string {
+        if (res.joined && this._tutorUid === res.record.targetUid) return this._t('prisonerDisposal.res.tutor_sub', '改當教官，到學府教書，不上陣。');
         if (res.joined) return this._t('prisonerDisposal.res.joined_sub', '已經放進武將名冊，可以出征。');
         if (res.imprisoned) return this._t('prisonerDisposal.res.imprisoned_sub', '每季會帶來情報和資源。');
         if (res.executed) return [this._t('prisonerDisposal.res.beheaded_sub', '他的親友從此恨你。'), ...((res as { gearLines?: string[] }).gearLines ?? [])].join('\n');

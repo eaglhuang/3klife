@@ -3487,7 +3487,8 @@ export class LobbyScene extends Component {
      * 舊存檔的教官卡（退役、舊轉蛋）＋教官池抽到、存在物品庫存的學府支援卡（SUP_*）。庫存是唯一真相，每次重讀重算、不寫回存檔。
      */
     private async _loadAllMentorCards(): Promise<MentorCard[]> {
-        const legacy = attachSupportToCards((await services().legacy?.getMentorCards()) ?? [], await this._loadSupportCatalog());
+        const legacy = attachSupportToCards((await services().legacy?.getMentorCards()) ?? [], await this._loadSupportCatalog())
+            .concat(services().session.livingInstructorCards());
         try {
             const res = await services().api.query<ItemListResult>('item.list', {});
             if (isApiFail(res)) return legacy;
@@ -9089,6 +9090,23 @@ export class LobbyScene extends Component {
         return this._prisonMenuView().visible ? undefined : new Set<LobbyActionId>(['prison']);
     }
 
+    /** 勸降成功：當武將或當教官（?powFour=1；不符資格就不問、照舊當武將） */
+    private _askInstructor(uid: string, name: string): Promise<boolean> {
+        const { session, i18n } = services();
+        if (!session.canBecomeLivingInstructor(uid)) return Promise.resolve(false);
+        return new Promise((resolve) => {
+            showConfirmModal(this.node, {
+                key: 'prisoner.instructor',
+                title: i18n.tr('ui.tutor.ask_title', '{0}願意歸順', name),
+                body: i18n.tr('ui.tutor.ask_body', '當武將能出征；當教官只能教書、任文學掾。選了就不能改。'),
+                buttons: [
+                    { label: i18n.tr('ui.tutor.as_general', '當武將'), primary: true, onClick: () => resolve(false) },
+                    { label: i18n.tr('ui.tutor.as_tutor', '當教官'), onClick: () => { void session.makeLivingInstructor(uid).then(resolve, () => resolve(false)); } },
+                ],
+            });
+        });
+    }
+
     private _getPrisonCellPanel(): PrisonCellPanel<UIScreenPreviewHost> {
         if (!this._prisonCell) {
             this._prisonCell = new PrisonCellPanel<UIScreenPreviewHost>({
@@ -9104,6 +9122,7 @@ export class LobbyScene extends Component {
                 decorate: (binder) => { dressPortraitPopup(binder, ['btnClosePrison', 'btnPrisonPrev', 'btnPrisonNext', ...Array.from({ length: PRISON_PAGE_SIZE }, (_, i) => `btnPrisonVisit${i}`)]); },
                 bringToFront: (node) => this._bringNodeToFront(node),
                 confirmDanger: (view) => this._confirmBehead(view),
+                askInstructor: (uid, name) => this._askInstructor(uid, name),
             });
         }
         return this._prisonCell;
@@ -9167,6 +9186,7 @@ export class LobbyScene extends Component {
             onEpiphanyNothing: () => this._showToast(services().i18n.t('ui.epiphany.none') === 'ui.epiphany.none' ? '這次沒有新領悟，沒有扣錢' : services().i18n.t('ui.epiphany.none')),
             // 放走後的頓悟先問再扣：小卡按「學」才扣 500 黃金（PROG-2-12450）
             askEpiphany: (offer) => this._askEpiphanyCard(offer),
+            askInstructor: (uid, name) => this._askInstructor(uid, name),
         });
         this._prisoner = prisoner;
 

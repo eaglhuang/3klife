@@ -68,6 +68,8 @@ export interface PrisonCellDeps {
     readonly session: PrisonCellSession;
     /** 贖金入帳（由畫面層接到錢包） */
     readonly grantGold: (amount: number) => void;
+    /** 勸降成功後問要當武將還是教官 */
+    readonly askInstructor?: (targetUid: string, name: string) => Promise<boolean>;
     /** 預設看網址 ?powFour=1 */
     readonly powFour?: () => boolean;
 }
@@ -158,7 +160,10 @@ export class PrisonCellController {
         else if (res.reason === 'NEEDS_VISIT') this._notice = this._text('needVisit');
         else if (res.reason === 'NO_SNAPSHOT') this._notice = fill(this._text('noSnapshot'), { name });
         else if (res.reason === 'JOIN_FAILED') this._notice = fill(this._text('joinFailed'), { name });
-        else this._notice = res.line;
+        else {
+            this._notice = res.line;
+            if (res.ok) await this._deps.askInstructor?.(targetUid, name);
+        }
         return this._notice;
     }
 
