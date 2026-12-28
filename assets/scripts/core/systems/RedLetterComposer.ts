@@ -148,7 +148,7 @@ export interface RedLetterComposeInput {
     habit?: RedLetterHabit | null;
     /** 待提的重大事件（pendingMajorEvent 算出；沒有為 null） */
     major?: RedLetterPendingMajor | null;
-    /** 近兩季有互動（hasRecentInteraction）：有就至少提到一段 */
+    /** 近四季有互動（hasRecentInteraction）：有就至少提到一段 */
     hasRecentInteraction?: boolean;
 }
 
@@ -187,7 +187,7 @@ export interface RedLetterComposeResult {
     majorKey: string | null;
     /** 玩家常做的事：本封提到的種類；沒提為 null */
     habitKind: RedLetterInteractionKind | null;
-    /** 本封是否提到任一件往事／重大事件／習慣（近兩季有互動時必須為 true） */
+    /** 本封是否提到任一件往事／重大事件／習慣（近四季有互動時必須為 true） */
     mentioned: boolean;
 }
 
@@ -480,7 +480,7 @@ function composeMainLine(input: RedLetterComposeInput): RedLetterComposeResult {
     }
     mainLines.push({ slot: 'body', segId: `main.${situation.personId}.${situation.seq}`, text: body, reason });
     segIds.push(`main.${situation.personId}.${situation.seq}`);
-    // 近兩季有互動但主線原文沒提到：從已勾的事件補一段往事（同一人的往事段池）
+    // 近四季有互動但主線原文沒提到：從已勾的事件補一段往事（同一人的往事段池）
     const supEvents = situation.events.filter((k) => memoryCountOf(history, k) < MEMORY_MAX_LETTERS && !forbidMain.has(`ev:${k}`)
         && people?.memory.some((s) => s.needs === 'event' && s.event === k && isLive(s)));
     if (plan && level !== 'cold' && supEvents.length > 0 && usedEvents.length === 0 && people) {
@@ -568,7 +568,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
     const pendingUnmentioned = situation.events.some((k) => memoryCountOf(history, k) === 0);
     const mustReply = !!prevLine && attLevel !== 'cold';
 
-    // 往事：舊行為有勾才以 60% 機率提；態度第二版有勾就必提（近兩季有互動要提到）
+    // 往事：舊行為有勾才以 60% 機率提；態度第二版有勾就必提（近四季有互動要提到）
     // 往事：同一件最多提 MEMORY_MAX_LETTERS 封；冷淡只挑有冷淡往事段的
     const coldMemoryOk = (k: RedLetterEventKind): boolean =>
         people.memory.some((s) => s.attitude === 'cold' && s.event === k && isLive(s));
@@ -617,7 +617,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             const fresh = cands.filter((s) => !recentIds.has(s.id));
             if (fresh.length > 0) {
                 const seg = pick(fresh, rng);
-                picks.push({ slot: 'major', seg, reason: `重大事件=${major!.kind}（發生於第 ${major!.day} 日，未提過；兩季內優先）` });
+                picks.push({ slot: 'major', seg, reason: `重大事件=${major!.kind}（發生於第 ${major!.day} 日，未提過；四季內優先）` });
                 majorPicked = major;
             }
             continue;

@@ -5,7 +5,7 @@
  * 1. 態度四級：cold（冷淡）／normal（普通）／friendly（友好）／close（親近），由交情、信任、最近互動、心情算出。
  * 2. 態度決定話題比例與長短（topicPlan）：冷淡 1～2 段、不提問、可能不回；普通多講自己；友好約一半講你；親近以你為主。
  * 3. 「玩家常做的事」：近 30 天同一種互動 ≥ 3 次才算習慣（沒有習慣就不寫）。
- * 4. 「重大事件」：發生後兩季（180 天）內優先；提過（key 進 mentioned）就不再重提。
+ * 4. 「重大事件」：發生後四季（360 天）內優先；提過（key 進 mentioned）就不再重提。
  *
  * 規則：
  * - 所有數值與時間以「遊戲日」計（整數 day）；rng 由呼叫端注入。
@@ -17,8 +17,8 @@ import type { RedLetterInteraction, RedLetterInteractionKind } from './RedLetter
 
 /** 一季的遊戲日數（沿用季節制） */
 export const ATTITUDE_DAYS_PER_SEASON = 90;
-/** 兩季：重大事件優先期、近期互動判定期 */
-export const ATTITUDE_RECENT_DAYS = ATTITUDE_DAYS_PER_SEASON * 2;
+/** 四季（360 天）：重大事件優先期、近期互動判定期 */
+export const ATTITUDE_RECENT_DAYS = ATTITUDE_DAYS_PER_SEASON * 4;
 /** 近況加分：最近互動幾天內給滿分／半分 */
 export const ATTITUDE_RECENT_FULL_DAYS = 7;
 export const ATTITUDE_RECENT_HALF_DAYS = 30;
@@ -215,7 +215,7 @@ export function majorEventKey(ev: RedLetterMajorEvent): string {
 }
 
 /**
- * 挑出待提的重大事件：發生在 [today-180, today] 內、未提過；多件時取最近者（發生後兩季內優先）。
+ * 挑出待提的重大事件：發生在 [today-360, today] 內、未提過；多件時取最近者（發生後四季內優先）。
  * mentioned 為已提過的鍵清單（majorEventKey）。
  */
 export function pendingMajorEvent(
@@ -234,7 +234,7 @@ export function pendingMajorEvent(
     return best ? { kind: best.kind, day: best.day, key: majorEventKey(best) } : null;
 }
 
-/** 近兩季內是否有互動（「近兩季有互動就至少提到一段」的判定用） */
+/** 近四季內是否有互動（「近四季有互動就至少提到一段」的判定用） */
 export function hasRecentInteraction(
     interactions: readonly RedLetterInteraction[],
     today: number,

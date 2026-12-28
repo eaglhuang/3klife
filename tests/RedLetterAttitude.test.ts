@@ -1,7 +1,7 @@
 /**
  * RedLetterAttitude — 紅顏書信態度第二版測試
- * 涵蓋：態度四級分界、冷淡不提問、冷淡主線順延、重大事件兩季內優先與不重提、
- * 沒發生的事不出現、玩家常做的事門檻、近兩季有互動時至少提到一段。
+ * 涵蓋：態度四級分界、冷淡不提問、冷淡主線順延、重大事件四季內優先與不重提、
+ * 沒發生的事不出現、玩家常做的事門檻、近四季有互動時至少提到一段。
  * 單檔執行：npx ts-node --transpile-only --project tsconfig.test.json tests/RedLetterAttitude.test.ts
  */
 import { assert, TestSuite } from './TestRunner';
@@ -136,7 +136,7 @@ export function createRedLetterAttitudeSuite(): TestSuite {
         assert.equals('attitude-close', r.lines[r.lines.length - 1].slot, '有態度結尾');
     });
 
-    suite.test('重大事件：兩季內優先、取最近者、提過就不再重提', () => {
+    suite.test('重大事件：四季內優先、取最近者、提過就不再重提', () => {
         const events = [
             { kind: 'battle-win' as const, day: 80 },
             { kind: 'promotion' as const, day: 95 },
@@ -148,10 +148,10 @@ export function createRedLetterAttitudeSuite(): TestSuite {
         assert.isTrue(pendingMajorEvent(events, 100, events.map(majorEventKey)) === null, '全部提過則無');
     });
 
-    suite.test('重大事件超過兩季（180 天）不提；未來事件不提', () => {
-        assert.isTrue(pendingMajorEvent([{ kind: 'wedding', day: 1 }], 200, []) === null, '超過 180 天');
-        assert.isTrue(pendingMajorEvent([{ kind: 'wedding', day: 180 }], 100, []) === null, '未來事件');
-        assert.isTrue(pendingMajorEvent([{ kind: 'wedding', day: 20 }], 200, []) !== null, '180 天內');
+    suite.test('重大事件超過四季（360 天）不提；未來事件不提', () => {
+        assert.isTrue(pendingMajorEvent([{ kind: 'wedding', day: 1 }], 400, []) === null, '超過 360 天');
+        assert.isTrue(pendingMajorEvent([{ kind: 'wedding', day: 200 }], 100, []) === null, '未來事件');
+        assert.isTrue(pendingMajorEvent([{ kind: 'wedding', day: 20 }], 200, []) !== null, '180 天內（仍在 360 天內）');
     });
 
     suite.test('沒發生的重大事件不會出現在信裡', () => {
@@ -205,8 +205,8 @@ export function createRedLetterAttitudeSuite(): TestSuite {
         }
     });
 
-    suite.test('近兩季有互動：態度版每封至少提到一段（多種子）', () => {
-        assert.isTrue(hasRecentInteraction([{ personId: 'x', kind: 'gift', day: 50 }], 100), '兩季內有互動');
+    suite.test('近四季有互動：態度版每封至少提到一段（多種子）', () => {
+        assert.isTrue(hasRecentInteraction([{ personId: 'x', kind: 'gift', day: 50 }], 100), '四季內有互動');
         for (let seed = 1; seed <= 30; seed++) {
             for (const pid of ['huang_yueying', 'sun_shangxiang']) {
                 const r = composeWith(pid, 9, ['battle'], {

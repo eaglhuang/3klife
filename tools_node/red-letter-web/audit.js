@@ -14,7 +14,7 @@
  * 檢查項目（態度第二版，withAtt 時啟用；三條硬檢查＋附加）：
  *   attMissing       每封都要有態度與原因（res.attitude 為 null 即失敗）
  *   personaMismatch  每封的段落都屬於該人（個性由該人段落池承接）
- *   mentionMiss      近兩季有互動（hasRecentInteraction）時，至少一段要提到
+ *   mentionMiss      近四季有互動（hasRecentInteraction）時，至少一段要提到
  *   majorMissed      有待提重大事件卻沒提
  *   ghostMajor／ghostHabit 沒發生的重大事件／習慣出現在信裡
  *   coldViolation    冷淡信超過 2 段、或出現提問段／回法段
