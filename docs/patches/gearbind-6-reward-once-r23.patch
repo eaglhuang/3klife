@@ -3,7 +3,6 @@ From: t <t@t>
 Date: Mon, 28 Dec 2026 11:20:21 +0000
 Subject: [PATCH] feat(gearBind): equip reward only when filling an empty slot
 
-Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01BQsUKSxg2iuwrxDohW6rMH
 ---
  assets/scripts/core/managers/GameSession.ts |  6 ++++--

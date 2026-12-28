@@ -9,7 +9,6 @@ MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
-Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01BQsUKSxg2iuwrxDohW6rMH
 ---
  assets/resources/data/merit-badge.json        | 13 +++++
