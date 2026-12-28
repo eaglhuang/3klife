@@ -1,7 +1,7 @@
 /**
  * OfficerPostSuggest — 各城 16 個官職（開放、自動任命、收入乘數）的 headless 測試
  *
- * 鎖住：官職數依都市等階（1 級 4、2～3 級 7、4 級 10、5 級 16）；每職兩項能力與兩項產業；
+ * 鎖住：官職數依都市等階（1 級 4、2 級 7、3～4 級 10、5 級 16）；每職兩項能力與兩項產業；
  * 適合度公式；自動任命全境一人一職、確定性、不留白（沒人就當地官吏）；
  * 每座城在其等階時，全部適合武將 vs 全部當地官吏的年度金、糧差距落在 30%～50%（取整例外見下）。
  */
@@ -82,10 +82,10 @@ export function createOfficerPostSuggestSuite(): TestSuite {
         }
     });
 
-    suite.test('官職數依都市等階：1 級 4、2～3 級 7、4 級 10、5 級 16；開放的是規定的那幾個', () => {
+    suite.test('官職數依都市等階：1 級 4、2 級 7、3～4 級 10、5 級 16；開放的是規定的那幾個', () => {
         assert.equals(4, officialPostsOpenAt(1).length);
         assert.equals(7, officialPostsOpenAt(2).length);
-        assert.equals(7, officialPostsOpenAt(3).length);
+        assert.equals(10, officialPostsOpenAt(3).length);
         assert.equals(10, officialPostsOpenAt(4).length);
         assert.equals(16, officialPostsOpenAt(5).length);
         const grade1 = officialPostsOpenAt(1).map((p) => p.name).sort().join(',');

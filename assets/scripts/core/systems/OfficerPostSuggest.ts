@@ -232,7 +232,7 @@ export function withOfficialIncomeMul(city: CityTributeCity, mul: OfficialIncome
 
 /** 暫定規則的一行說明（給報告與除錯用） */
 export const OFFICER_POST_RULES_PROVISIONAL: readonly string[] = [
-    '官職數依都市等階：1 級 4、2～3 級 7、4 級 10、5 級 16（city-officials.provisional.json 的 openAt）',
+    '官職數依都市等階：小城（1 級）4、中城（2 級）7、大城（3～4 級）10、都城（5 級）16（city-officials.provisional.json 的 openAt）',
     '每職看兩項能力：文官為政治、智力、魅力兩兩配對；武官以統率（lea）、武力（str）為主',
     '適合度 = clamp((兩項平均 − 40) ÷ 40, 0, 1)；當地官吏適合度 0',
     '金職、糧職各自取開放職位的適合度平均；城乘數 = 1 + 0.45 × 平均；沒有該類職位時為 1',

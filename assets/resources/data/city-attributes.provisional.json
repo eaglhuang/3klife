@@ -21,7 +21,7 @@
     "jiangling": {"security": 62, "commerce": 70, "construction": 62, "education": 55, "population": 56, "soil": 85, "tool": 45, "fishing": 75, "catering": 55, "herding": 25, "reason": "南郡治所，雲夢澤畔魚米之鄉", "basis": "南郡約75萬口（140年，憑記憶未查核），2城分攤；士人南下"},
     "wan": {"security": 52, "commerce": 80, "construction": 58, "education": 50, "population": 82, "soil": 80, "tool": 75, "fishing": 25, "catering": 55, "herding": 25, "reason": "南陽為光武帝鄉，戶口天下第一、冶鐵發達", "basis": "南陽郡約244萬口（140年，憑記憶未查核）；黃巾之戰與袁術徵斂"},
     "changsha": {"security": 58, "commerce": 45, "construction": 40, "education": 40, "population": 65, "soil": 68, "tool": 45, "fishing": 60, "catering": 45, "herding": 35, "reason": "荊南大郡，湘水沿岸", "basis": "長沙郡約106萬口（140年，憑記憶未查核）"},
-    "chaisang": {"security": 60, "commerce": 45, "construction": 40, "education": 30, "population": 32, "soil": 60, "tool": 35, "fishing": 75, "catering": 40, "herding": 40, "reason": "彭蠡澤口水軍要地", "basis": "豫章郡約167萬口（140年，憑記憶未查核），8城分攤；郡大而此縣僅一水口"},
+    "chaisang": {"security": 60, "commerce": 45, "construction": 40, "education": 30, "population": 32, "soil": 60, "tool": 35, "fishing": 75, "catering": 40, "herding": 40, "reason": "彭蠡澤口的渡口小城", "basis": "豫章郡約167萬口（140年，憑記憶未查核），8城分攤；郡大而此縣僅一水口"},
     "jianye": {"security": 65, "commerce": 40, "construction": 32, "education": 35, "population": 32, "soil": 75, "tool": 45, "fishing": 70, "catering": 55, "herding": 25, "reason": "時稱秣陵，仍是小縣，有長江之險與漁利", "basis": "丹陽郡約63萬口（140年，憑記憶未查核），3城分攤；時稱秣陵"},
     "shouchun": {"security": 52, "commerce": 65, "construction": 52, "education": 45, "population": 46, "soil": 78, "tool": 45, "fishing": 50, "catering": 60, "herding": 30, "reason": "淮南重鎮，芍陂灌溉", "basis": "九江郡約43萬口（140年，憑記憶未查核）"},
     "shanyin": {"security": 64, "commerce": 55, "construction": 45, "education": 65, "population": 48, "soil": 68, "tool": 40, "fishing": 55, "catering": 50, "herding": 30, "reason": "會稽郡治，越布與人文", "basis": "會稽郡約48萬口（140年，憑記憶未查核）"},
@@ -63,6 +63,6 @@
     "henei": {"security": 58, "commerce": 55, "construction": 45, "education": 45, "population": 50, "soil": 82, "tool": 45, "fishing": 30, "catering": 40, "herding": 25, "reason": "河內沃野，京畿糧倉", "basis": "河內郡約80萬口（140年，憑記憶未查核）；董卓軍劫掠"},
     "runan": {"security": 48, "commerce": 55, "construction": 42, "education": 60, "population": 61, "soil": 80, "tool": 35, "fishing": 30, "catering": 45, "herding": 30, "reason": "汝南戶口繁盛、名士多，但黃巾餘部出沒", "basis": "汝南郡約210萬口（140年，憑記憶未查核），2城分攤；黃巾餘部"},
     "chen": {"security": 57, "commerce": 40, "construction": 38, "education": 45, "population": 62, "soil": 78, "tool": 40, "fishing": 20, "catering": 55, "herding": 20, "reason": "陳國積穀多弩，亂世中少受兵災", "basis": "陳國約155萬口（140年，憑記憶未查核），2城分攤；陳王擁兵自守"},
-    "qiao": {"security": 56, "commerce": 42, "construction": 36, "education": 40, "population": 35, "soil": 76, "tool": 45, "fishing": 20, "catering": 65, "herding": 25, "reason": "沛國譙縣，曹氏故里，九醞酒法", "basis": "沛國約25萬口（140年，憑記憶未查核）"}
+    "qiao": {"security": 56, "commerce": 42, "construction": 36, "education": 40, "population": 35, "soil": 76, "tool": 45, "fishing": 20, "catering": 65, "herding": 25, "reason": "沛國譙縣，曹氏故里，釀酒有名", "basis": "沛國約25萬口（140年，憑記憶未查核）"}
   }
 }
