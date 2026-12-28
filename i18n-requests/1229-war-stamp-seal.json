@@ -1,0 +1,10 @@
+{
+  "task": "天下戰事印章與圍城標記（五鍵四語）",
+  "requests": [
+    { "key": "world.war.stamp.captured", "zhTW": "攻下", "screen": "天下大地圖戰事演出", "maxWidth": 80, "note": "攻下城池印章" },
+    { "key": "world.war.stamp.held", "zhTW": "守住", "screen": "天下大地圖戰事演出", "maxWidth": 80, "note": "守城成功印章" },
+    { "key": "world.war.stamp.win", "zhTW": "勝利", "screen": "天下大地圖戰事演出", "maxWidth": 120, "note": "攻下城池蓋章" },
+    { "key": "world.war.stamp.lose", "zhTW": "敗北", "screen": "天下大地圖戰事演出", "maxWidth": 120, "note": "沒攻下蓋章" },
+    { "key": "world.war.mark.siege", "zhTW": "圍城", "screen": "天下大地圖戰事演出", "maxWidth": 80, "note": "城上標記" }
+  ]
+}
