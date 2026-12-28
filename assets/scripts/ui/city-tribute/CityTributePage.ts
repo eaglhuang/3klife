@@ -12,7 +12,7 @@ import { mountUiPopup, type UiPopupHandle } from '../kit/UiPopup';
 import { mountUiButton } from '../kit/UiButton';
 import type { UiButtonView } from '../kit/UiKitTypes';
 import type { UiBox } from '../kit/UiKitLogic';
-import { cityTributeBandWidth, cityTributeDiffText, cityTributeReasonText, cityTributeRowSlots, cityTributeTableLayout, cityTributeTableModel, cityTributeToggleRow, cityUpgradeHint, cityUpgradePickOf, cityUpgradePress, type CityTributeBox, type CityTributeRowSlot, type CityTributeTableLayout, type CityTributeTableModel, type CityTributeTableRow, type CityTributeTr, type CityUpgradeBlock } from './CityTributeTableModel';
+import { cityTributeBandWidth, cityTributeDiffText, cityTributeReasonText, cityTributeRowSlots, cityTributeTableLayout, cityTributeTableModel, cityTributeToggleRow, cityUpgradeConfirmPress, cityUpgradeConfirmText, cityUpgradeHint, cityUpgradePickOf, type CityTributeBox, type CityTributeRowSlot, type CityTributeTableLayout, type CityTributeTableModel, type CityTributeTableRow, type CityTributeTr, type CityUpgradeBlock } from './CityTributeTableModel';
 import type { CityExpView, CityLargeType, CityUpgradeResult } from '../../core/systems/CityContract';
 import { scaleNameOf } from '../../core/systems/CityDevelopment';
 
@@ -80,12 +80,52 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
         const view = viewOf(cityId);
         return view ? cityUpgradeHint(view, chosenOf(cityId), cityTributeBandWidth(L), L.font.sub, tr) : null;
     };
-    /** 升級鈕：壓存檔 → 升級 → 成功才存一次 → 放行；成功吐司「城 升為 規模」，失敗吐司原因 */
+    /** 升級前的確認框（kit 彈窗＋確認／取消）：確認才回 true；取消或關掉都是 false，不呼叫 apply */
+    const askConfirm = (view: CityExpView, largeType?: CityLargeType): Promise<boolean> => new Promise<boolean>((resolve) => {
+        let settled = false;
+        let confirmPopup: UiPopupHandle | null = null;
+        const message = cityUpgradeConfirmText(view, largeType, tr);
+        let textHost: Node | null = null;
+        const drawConfirmText = (cw: number, ch: number): void => {
+            if (!textHost) return;
+            textHost.destroyAllChildren();
+            label(textHost, 'UpgradeConfirmText', message, centered(cw, ch, { left: 0, top: 0, w: cw, h: ch }), cityTributeTableLayout(cw, ch).font.sub, false, true);
+        };
+        const settle = (ok: boolean): void => {
+            if (settled) return;
+            settled = true;
+            resolve(ok);
+            confirmPopup?.destroy();
+        };
+        confirmPopup = mountUiPopup(parent, {
+            key: 'cityTribute.upgradeConfirm', size: 'small', title: { key: 'ui.city_upgrade.confirm_title', zhTW: '確認升級' },
+            buttons: [
+                { id: 'city_tribute.upgrade_confirm', role: 'primary', text: { key: 'ui.confirm', zhTW: '確認' } },
+                { id: 'city_tribute.upgrade_cancel', role: 'secondary', text: { key: 'ui.cancel', zhTW: '取消' } },
+            ],
+            close: { corner: false, mask: false }, back: false,
+        }, (event) => {
+            if (event.type === 'press') settle(event.id === 'city_tribute.upgrade_confirm');
+            else if (event.type === 'close') settle(false);
+            else if (event.type === 'relayout') drawConfirmText(event.width, event.height);
+        });
+        textHost = uiNode(confirmPopup.content, 'UpgradeConfirmBody');
+        const size = confirmPopup.contentSize();
+        drawConfirmText(size.width, size.height);
+    });
+    /** 升級鈕：先確認 → 壓存檔 → 升級 → 成功才存一次 → 放行；成功吐司「城 升為 規模」，失敗吐司原因 */
     const press = (cityId: string, largeType?: CityLargeType): void => {
         const upgrade = actions?.upgrade;
         if (!actions || !upgrade) return;
-        void cityUpgradePress({ hold: () => actions.hold(), apply: (id, t) => upgrade.apply(id, t), save: () => upgrade.save() }, cityId, largeType).then((r) => {
-            if (!open) return;
+        const view = upgrade.view(cityId);
+        if (!view) return;
+        void cityUpgradeConfirmPress({
+            hold: () => actions.hold(),
+            apply: (id, t) => upgrade.apply(id, t),
+            save: () => upgrade.save(),
+            confirm: () => askConfirm(view, largeType),
+        }, cityId, largeType).then((r) => {
+            if (!open || r === null) return;
             if (r.ok) {
                 draw();
                 actions.toast(tr('ui.city_upgrade.done', '{0}升為{1}', cityTributeNameOf(tr)(cityId), scaleNameOf(r.scale)));
@@ -135,8 +175,12 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
                 tap.place(c.x, c.y, c.w, c.h);
                 return;
             }
-            const btn = mountUiButton(host, { id: 'city_tribute.upgrade', role: 'primary', text: { key: 'ui.governor.ux.yes', zhTW: '升級' } }, (event) => {
-                if (event.type !== 'press') return;
+            // 沒選定類型時灰掉、寫「先選類型」；按下的確認在 press 裡
+            const upgradeView: UiButtonView = b.enabled
+                ? { id: 'city_tribute.upgrade', role: 'primary', text: { key: 'ui.governor.ux.yes', zhTW: '升級' } }
+                : { id: 'city_tribute.upgrade', role: 'primary', state: { kind: 'disabled' }, text: { literal: b.label } };
+            const btn = mountUiButton(host, upgradeView, (event) => {
+                if (event.type !== 'press' || !b.enabled) return;
                 press(cityId, pick ?? undefined);
             });
             const c = at(bb);

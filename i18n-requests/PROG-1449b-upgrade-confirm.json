@@ -1,0 +1,47 @@
+{
+  "task": "PROG-1449b-upgrade-confirm",
+  "requests": [
+    {
+      "key": "ui.city_upgrade.pick_first",
+      "zhTW": "先選類型",
+      "screen": "city-tribute-table",
+      "maxWidth": 8,
+      "note": "展開列：中城升大城還沒選類型時，升級鈕灰掉顯示這個字。"
+    },
+    {
+      "key": "ui.city_upgrade.gap_steps",
+      "zhTW": "離下一級：{0}",
+      "screen": "city-tribute-table",
+      "maxWidth": 40,
+      "note": "展開列：大城升都城的差距一行；{0} 是「城市經驗 差 N、各條件 差 N」用、連接，每個條件都列。"
+    },
+    {
+      "key": "ui.city_upgrade.gap_item",
+      "zhTW": "{0} 差 {1}",
+      "screen": "city-tribute-table",
+      "maxWidth": 12,
+      "note": "差距一行的一項；{0} 項目名（城市經驗或條件名）；{1} 差額整數。"
+    },
+    {
+      "key": "ui.city_upgrade.confirm_title",
+      "zhTW": "確認升級",
+      "screen": "city-tribute-table",
+      "maxWidth": 8,
+      "note": "升級前確認框的標題。"
+    },
+    {
+      "key": "ui.city_upgrade.confirm_type",
+      "zhTW": "升為{0}，類型選「{1}」之後不能再改，確定升級？",
+      "screen": "city-tribute-table",
+      "maxWidth": 30,
+      "note": "升級前確認框（選大城類型的步驟）；{0} 升後規模名；{1} 所選大城類型名。說明之後不能改。"
+    },
+    {
+      "key": "ui.city_upgrade.confirm_plain",
+      "zhTW": "升為{0}，確定升級？",
+      "screen": "city-tribute-table",
+      "maxWidth": 14,
+      "note": "升級前確認框（不選類型的步驟）；{0} 升後規模名。"
+    }
+  ]
+}

@@ -6,7 +6,7 @@
       "zhTW": "離下一級：經驗差 {0}、產業差 {1}",
       "screen": "city-tribute-table",
       "maxWidth": 24,
-      "note": "各城收益總表展開列（?cityTribute=1）：差距一行；{0} 還缺的城市經驗；{1} 大城步驟的主產業差，不是大城步驟為「—」。"
+      "note": "各城收益總表展開列（?cityTribute=1）：選類型的步驟（中城升大城）差距一行；{0} 還缺的城市經驗；{1} 主產業差（取整數）。大城升都城改用 ui.city_upgrade.gap_steps。"
     },
     {
       "key": "ui.city_upgrade.gap_max",
