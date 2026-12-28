@@ -17,6 +17,7 @@ import {
 } from '../assets/scripts/core/systems/RedLetterComposer';
 import {
     checkRecentBinding,
+    recentVariantsOf,
     type RedLetterComposedLine,
     type RedLetterInteractionRef,
 } from '../assets/scripts/core/systems/RedLetterComposer';
@@ -116,14 +117,17 @@ export function createRedLetterBindingReverseSuite(): TestSuite {
 
     // 正向：四種互動各綁正確紀錄 → 句子輸出、綁定通過
     for (const kind of ['gift', 'battle', 'work', 'festival'] as const) {
-        suite.test(`最近互動綁定正確（${kind}，30 天內）：輸出固定句並通過稽核`, () => {
+        suite.test(`最近互動綁定正確（${kind}，30 天內）：輸出句池內的句子並通過稽核`, () => {
             const ints: RedLetterInteraction[] = [{ personId: 'sun_shangxiang', kind, day: 95, id: 'r1' }];
             const res = composeRecent(kind, 5, true, ints);
             const line = recentLineOf(res);
             assert.isTrue(!!line, `${kind} 應輸出最近互動句`);
-            assert.isTrue(!!line && line.text.indexOf(RECENT_LINES[kind]) >= 0, `${kind} 句子應為固定句`);
+            // 句池：該人物 × 本封態度 × 該種類的任一句（句池來自 red-letter-segments.json 的 recentLines）
+            const pool = recentVariantsOf(content, 'sun_shangxiang', res.attitude!, kind).map((v) => v.text);
+            assert.isTrue(pool.length > 0, `${kind} 態度 ${res.attitude} 應有句池`);
+            assert.isTrue(!!line && pool.indexOf(line.text) >= 0, `${kind} 句子應出自該態度句池：${line?.text}`);
             assert.equals(JSON.stringify({ id: 'r1', kind, day: 95 }), JSON.stringify(line?.interactionRef), `${kind} 綁定欄位`);
-            assert.equals(null, checkRecentBinding(line!, ints, TODAY), `${kind} 綁定應通過`);
+            assert.equals(null, checkRecentBinding(line!, ints, TODAY, pool), `${kind} 綁定應通過`);
         });
     }
 
