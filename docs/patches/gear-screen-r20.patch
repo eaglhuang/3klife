@@ -1,0 +1,536 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 93342a1b4..69f9c1ebc 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -3982,6 +3982,7 @@ export class GameSession implements AcademyRecordPort {
+             this.applyFriendshipAction(slotId === 'TREASURE' ? 'reward_grant_treasure' : 'reward_grant_equipment', generalUid);
+             noteEventCues(() => [{ kind: 'praised', speakers: [generalUid] }]);
+             this._noteLordBond(generalUid, { kind: 'equip', target: gearDefId });
++            this._saveGearChange();
+         }
+         return result;
+     }
+@@ -3993,6 +3994,7 @@ export class GameSession implements AcademyRecordPort {
+             this._inventoryRecords = result.records;
+             // 剝奪：卸下武將身上的裝備／寶物（PROG-2-9954）
+             this.applyFriendshipAction(slotId === 'TREASURE' ? 'equipment_strip_treasure' : 'equipment_strip_gear', generalUid);
++            this._saveGearChange();
+         }
+         return result;
+     }
+@@ -4000,7 +4002,10 @@ export class GameSession implements AcademyRecordPort {
+     /** 鎖定或解鎖一件物件庫列（BAG-07）；鎖定列不可分解，不影響穿戴 */
+     public setInventoryLocked(inventoryId: string, locked: boolean): boolean {
+         const result = setRecordLocked(this._inventoryRecords, inventoryId, locked);
+-        if (result.ok) this._inventoryRecords = result.records;
++        if (result.ok) {
++            this._inventoryRecords = result.records;
++            this._saveGearChange();
++        }
+         return result.ok;
+     }
+ 
+@@ -4013,9 +4018,15 @@ export class GameSession implements AcademyRecordPort {
+         this._setInventory(result.inventory);
+         this._recordGain(before, 'DECOMPOSE');
+         this._emit(GAME_SESSION_EVENTS.InventoryChanged, this.inventory);
++        this._saveGearChange();
+         return result;
+     }
+ 
++    /** 穿脫、鎖定、分解完當下存檔：沒有別的存檔點會替它寫，關掉遊戲就回到原樣 */
++    private _saveGearChange(): void {
++        if (this._autoSave && this._save) this._saveQuietly();
++    }
++
+     /** 卸下命槽英靈卡回倉庫（PROG-2-1280）；戰鬥鎖定由呼叫端傳入 */
+     public unequipSpiritCard(generalUid: string, battleLocked: boolean): SpiritSlotFlowResult {
+         const result = unequipSpiritCard(this._inventoryRecords, generalUid, battleLocked);
+diff --git a/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts b/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts
+index 4f2fd3a0d..2feb85b39 100644
+--- a/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts
++++ b/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts
+@@ -19,6 +19,8 @@ import { SKIN } from '../../general-detail/GeneralDetailSkin';
+ import { ds3Icon, ds3Label, ds3Reflow, ds3SetActive } from './Ds3NodeLookup';
+ import { GearSlotPickController, type GearSlotPickFlowView } from '../../core/GearSlotPickController';
+ import { GearPickPanelView, type GearPickClick } from './GearPickPanelView';
++import { GEAR_SCREEN_TEXT, GearPickPopupView } from './GearPickPopupView';
++import { gearDropOn } from '../../coreux/GearDropChoice';
+ 
+ 
+ /** 道具列只有第一格接資料；評價區目前沒有資料來源，都先不顯示 */
+@@ -29,7 +31,11 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
+     private static readonly ROOT_PATH = 'ContentSlot';
+     private _gearPick: GearSlotPickController | null = null;
+     private _gearPickChanged: (() => void) | null = null;
+-    private _gearPickView: GearPickPanelView | null = null;
++    private _gearPickView: GearPickPanelView | GearPickPopupView | null = null;
++    /** 目前資料裡未解鎖的格 */
++    private _lockedSlots = new Set<EquipSlot>();
++    /** 舊面板掛在哪個節點上；內容重建後要重掛 */
++    private _gearPickHost: Node | null = null;
+     /** 每格固定一個點擊處理，重進分頁時先拆再掛 */
+     private _slotTaps: Map<EquipSlot, () => void> | null = null;
+     /** 已經跟著大小變化重擺圖示的名字節點 */
+@@ -63,15 +69,25 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
+ 
+     private _openGearPick(slot: EquipSlot): void {
+         if (!this._gearPick) return;
++        // 打仗掉落開著（?gearDrop=1）裝備就算開放
++        const open = gearDropOn();
++        if (open && this._lockedSlots.has(slot)) {
++            this._toast('ui.gear_screen.locked_slot', GEAR_SCREEN_TEXT['ui.gear_screen.locked_slot']);
++            return;
++        }
+         // 一般裝備還沒有取得來源：沒東西可選就只提示，不開選取面板
+-        if (!this._gearPick.hasGearFor(slot)) {
+-            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.mount.notOpen', '此功能尚未開放'), duration: 2 });
++        if (!open && !this._gearPick.hasGearFor(slot)) {
++            this._toast('ui.lobby.mount.notOpen', '此功能尚未開放');
+             return;
+         }
+-        this._gearPick.open(slot);
++        this._gearPick.open(slot, open ? services().i18n.tr('ui.gear_screen.no_gear', GEAR_SCREEN_TEXT['ui.gear_screen.no_gear']) : '');
+         this._renderGearPick();
+     }
+ 
++    private _toast(key: string, zhTW: string): void {
++        services().event.emit('SHOW_TOAST', { message: services().i18n.tr(key, zhTW), duration: 2 });
++    }
++
+     private _onGearPickClick(kind: GearPickClick, index: number): void {
+         const controller = this._gearPick;
+         if (!controller) return;
+@@ -88,8 +104,13 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
+ 
+     private _renderGearPick(): void {
+         if (!this._gearPick) return;
+-        if (!this._gearPickView) {
+-            this._gearPickView = new GearPickPanelView(this.hostNode, (kind, index) => this._onGearPickClick(kind, index));
++        // 換武將後內容節點重建，舊面板跟著被拆掉：掛不在原處就重做
++        const lost = this._gearPickHost !== null && (this._gearPickHost !== this.hostNode || this.hostNode.getChildByName('gearPickPanel') === null);
++        if (!this._gearPickView || (this._gearPickView instanceof GearPickPanelView && lost)) {
++            const click = (kind: GearPickClick, index: number): void => this._onGearPickClick(kind, index);
++            const popup = gearDropOn();
++            this._gearPickView = popup ? new GearPickPopupView(this.hostNode, click) : new GearPickPanelView(this.hostNode, click);
++            this._gearPickHost = popup ? null : this.hostNode;
+         }
+         const view: GearSlotPickFlowView = this._gearPick.getFlowView();
+         this._gearPickView.render(view);
+@@ -108,12 +129,13 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
+ 
+     private _applyEquipCards(slots: readonly GearSlotView[]): void {
+         const cards = buildDs3EquipCards(slots);
++        this._lockedSlots = new Set(slots.filter((s) => s.state === 'LOCKED').map((s) => s.slot));
+         EQUIP_SLOTS.forEach((slot, i) => {
+             const card = cards[i];
+             this._setLabelText(`EquipTitle_${slot}`, GEAR_SLOT_NAMES[slot] ?? '');
+             this._setLabelText(`EquipGlyph_${slot}`, card?.glyph ?? '');
+             this._setEquipIcon(`EquipGlyph_${slot}`, equipCellIconOf(card ?? { name: '', icon: null }, SKIN.equipCell.icon), `${EQUIP_GEAR_NODE_PREFIX}${slot}`);
+-            const soon = slots[i]?.state === 'EMPTY' && this._gearPick !== null && !this._gearPick.hasGearFor(slot);
++            const soon = !gearDropOn() && slots[i]?.state === 'EMPTY' && this._gearPick !== null && !this._gearPick.hasGearFor(slot);
+             this._setLabelText(`${EQUIP_GEAR_NODE_PREFIX}${slot}`, soon ? services().i18n.tr('ui.academy.ux.deck_locked_slot', '尚未開放') : card?.name ?? '');
+             // 沒有稀有度與強化值資料；這兩欄是定位用的，清空文字不改版面
+             this._setLabelText(`EquipRarity_${slot}`, '');
+@@ -164,5 +186,7 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
+         return null;
+     }
+ 
+-    public override onUnmount(): void { /* no-op */ }
++    public override onUnmount(): void {
++        if (this._gearPickView instanceof GearPickPopupView) this._gearPickView.destroy();
++    }
+ }
+diff --git a/assets/scripts/ui/components/character-ds3/GearPickPopupView.ts b/assets/scripts/ui/components/character-ds3/GearPickPopupView.ts
+new file mode 100644
+index 000000000..88ed4ed04
+--- /dev/null
++++ b/assets/scripts/ui/components/character-ds3/GearPickPopupView.ts
+@@ -0,0 +1,139 @@
++// @spec-source → 武將人物介面規格書 §寶頁 2x3 格位；武將裝備道具系統 §「寶 / GEAR」一般裝備六槽
++/**
++ * GearPickPopupView — 裝備選取彈窗（預覽版加 ?gearDrop=1 才用；沒開仍用 GearPickPanelView）。
++ *
++ * 舊面板掛在裝備分頁的內容節點裡：沒有底板、字疊在格子上，嵌進新版詳情頁還會被遮罩裁掉。
++ * 這裡改用 ui/kit 的彈窗與按鈕，蓋在整個畫面上；吃的是同一份 FlowView。
++ * Unity 對照：同一個 Presenter 換一個 Modal View。
++ */
++import { Node, UITransform, type Label } from 'cc';
++import { mountUiButton, type UiButtonHandle } from '../../kit/UiButton';
++import { mountUiPopup, type UiPopupHandle } from '../../kit/UiPopup';
++import { uiInk, uiLabel, uiMaterial, uiPx, uiWrite } from '../../kit/UiKitNodes';
++import type { UiText } from '../../kit/UiKitTypes';
++import type { GearSlotPickFlowView } from '../../core/GearSlotPickController';
++import type { GearPickClick } from './GearPickPanelView';
++
++export const GEAR_SCREEN_TEXT = Object.freeze({
++    'ui.gear_screen.title': '裝備',
++    'ui.gear_screen.no_gear': '倉庫裡沒有這一格能用的裝備。穿在別人身上的，要先到那位武將卸下。',
++    'ui.gear_screen.locked_slot': '這一格尚未解鎖',
++    'ui.gear_screen.item': '{0}',
++    'ui.gear_screen.unequip': '卸下',
++    'ui.gear_screen.manage_on': '管理：開',
++    'ui.gear_screen.manage_off': '管理：關',
++    'ui.gear_screen.lock': '鎖定',
++    'ui.gear_screen.unlock': '解鎖',
++    'ui.gear_screen.decompose': '分解',
++    'ui.gear_screen.more': '看其他裝備',
++    'ui.gear_screen.close': '關閉',
++} as const);
++
++export function gearScreenText(key: keyof typeof GEAR_SCREEN_TEXT, ...args: string[]): UiText {
++    return { key, zhTW: GEAR_SCREEN_TEXT[key], args };
++}
++
++/** 往上找到畫布（父節點沒有 UITransform 就是場景根了） */
++function screenRootOf(node: Node): Node {
++    let root = node;
++    while (root.parent?.getComponent(UITransform)) root = root.parent;
++    return root;
++}
++
++export class GearPickPopupView {
++    private _popup: UiPopupHandle | null = null;
++    private _view: GearSlotPickFlowView | null = null;
++    private _buttons: UiButtonHandle[] = [];
++    private readonly _lines: Label[] = [];
++    private _page = 0;
++
++    constructor(
++        private readonly _host: Node,
++        private readonly _onClick: (kind: GearPickClick, index: number) => void,
++    ) {}
++
++    public render(view: GearSlotPickFlowView): void {
++        this._view = view;
++        if (!view.actives.gearPickPanel) { this.destroy(); return; }
++        if (!this._popup || !this._popup.node.isValid) {
++            this._page = 0;
++            this._buttons = [];
++            this._lines.length = 0;
++            this._popup = mountUiPopup(screenRootOf(this._host), {
++                key: 'general.gearPick', size: 'medium', title: gearScreenText('ui.gear_screen.title'), close: { corner: true, mask: false },
++            }, (event) => {
++                if (event.type === 'close') this._onClick('close', -1);
++                else if (event.type === 'relayout') this._draw();
++            });
++        }
++        this._draw();
++    }
++
++    public destroy(): void {
++        const popup = this._popup;
++        this._popup = null;
++        this._buttons = [];
++        this._lines.length = 0;
++        popup?.destroy();
++    }
++
++    private _draw(): void {
++        const popup = this._popup;
++        const view = this._view;
++        if (!popup || !view || !popup.node.isValid) return;
++        for (const button of this._buttons) button.destroy();
++        this._buttons = [];
++        const { width, height } = popup.contentSize();
++        const line = uiPx(20);
++        const row = uiPx(44);
++        const gap = uiPx(6);
++        const top = height / 2;
++        const bottom = -height / 2;
++
++        const heading = [view.texts.gearPickTitle ?? '', view.texts.gearPickMessage ?? ''];
++        heading.forEach((value, i) => {
++            const label = this._lines[i] ?? (this._lines[i] = uiLabel(popup.content, `GearPickLine${i}`));
++            const h = i === 0 ? line : line * 2;
++            const y = i === 0 ? top - line / 2 : top - line * 2;
++            uiWrite(label, value, { x: 0, y, w: width, h }, 14, i === 1);
++            uiInk(label, uiMaterial(popup.node), false);
++        });
++
++        const add = (id: `gearPick.${string}`, text: UiText, x: number, y: number, w: number, press: () => void): void => {
++            const button = mountUiButton(popup.content, { id, role: 'secondary', text }, (event) => { if (event.type === 'press') press(); });
++            button.place(x, y, w, row);
++            this._buttons.push(button);
++        };
++        const on = (key: string): boolean => view.actives[key] === true;
++        const footer: Array<[`gearPick.${string}`, UiText, GearPickClick]> = [];
++        if (on('btnGearUnequip')) footer.push(['gearPick.unequip', gearScreenText('ui.gear_screen.unequip'), 'unequip']);
++        const manageKey = view.texts.gearManageLabel === '管理：開' ? 'ui.gear_screen.manage_on' : 'ui.gear_screen.manage_off';
++        if (on('btnGearPick0')) footer.push(['gearPick.manage', gearScreenText(manageKey), 'manage']);
++        if (on('btnGearLock')) footer.push(['gearPick.lock', gearScreenText(view.texts.gearLockLabel === '解鎖' ? 'ui.gear_screen.unlock' : 'ui.gear_screen.lock'), 'lock']);
++        if (on('btnGearDecompose')) footer.push(['gearPick.decompose', gearScreenText('ui.gear_screen.decompose'), 'decompose']);
++        footer.push(['gearPick.close', gearScreenText('ui.gear_screen.close'), 'close']);
++
++        const column = (width - gap) / 2;
++        const footerRows = Math.ceil(footer.length / 2);
++        footer.forEach(([id, text, click], i) => {
++            const y = bottom + row / 2 + (footerRows - 1 - Math.floor(i / 2)) * (row + gap);
++            add(id, text, (i % 2 === 0 ? -1 : 1) * (column + gap) / 2, y, column, () => this._onClick(click, -1));
++        });
++
++        const items: number[] = [];
++        for (let i = 0; view.actives[`btnGearPick${i}`]; i++) items.push(i);
++        const listTop = top - line * 3 - gap;
++        const room = listTop - (bottom + footerRows * (row + gap));
++        let perPage = Math.max(1, Math.floor((room + gap) / (row + gap)));
++        const paged = items.length > perPage;
++        if (paged) perPage = Math.max(1, perPage - 1);
++        const pages = Math.max(1, Math.ceil(items.length / perPage));
++        this._page %= pages;
++        const shown = items.slice(this._page * perPage, (this._page + 1) * perPage);
++        shown.forEach((index, i) => {
++            const name = view.texts[`gearPickLabel${index}`] ?? '';
++            add(`gearPick.row${index}`, gearScreenText('ui.gear_screen.item', name), 0, listTop - row / 2 - i * (row + gap), width, () => this._onClick('pick', index));
++        });
++        if (paged) add('gearPick.more', gearScreenText('ui.gear_screen.more'), 0, listTop - row / 2 - shown.length * (row + gap), width, () => { this._page++; this._draw(); });
++    }
++}
+diff --git a/assets/scripts/ui/core/GearSlotPickController.ts b/assets/scripts/ui/core/GearSlotPickController.ts
+index 636d6d12c..417f8c3f4 100644
+--- a/assets/scripts/ui/core/GearSlotPickController.ts
++++ b/assets/scripts/ui/core/GearSlotPickController.ts
+@@ -82,11 +82,12 @@ export class GearSlotPickController {
+         return hasEquippedInSlot(records, uid, slot) || buildGearPickerRows(records, uid, slot).length > 0;
+     }
+ 
+-    public open(slot: EquipSlot): void {
++    public open(slot: EquipSlot, emptyMessage = ''): void {
+         this._slot = slot;
+         this._message = '';
+         this._selectedGearUid = null;
+         this._refreshRows();
++        if (this._rows.length === 0) this._message = emptyMessage;
+     }
+ 
+     public close(): void {
+@@ -156,6 +157,12 @@ export class GearSlotPickController {
+             this._message = '';
+             return null;
+         }
++        // 點身上這一件等於不換：直接收面板，不重穿（重穿會再給一次賞賜好感）
++        const held = this._deps.records().find((record) => record.Inventory_ID === row.gearUid);
++        if (held?.equippedBy === this._deps.generalUid() && held.slotId === this._slot) {
++            this.close();
++            return null;
++        }
+         const result = this._deps.equip(row.gearUid, this._deps.generalUid(), this._slot);
+         const generalName = this._deps.generalName?.();
+         this._finish(result, this._slot === 'MOUNT' && generalName ? equipHorseLine(row.name, generalName) : `已穿上 ${row.name}`);
+diff --git a/i18n-requests/gear-screen-r20.json b/i18n-requests/gear-screen-r20.json
+new file mode 100644
+index 000000000..527464b8f
+--- /dev/null
++++ b/i18n-requests/gear-screen-r20.json
+@@ -0,0 +1,89 @@
++{
++  "task": "裝備畫面走通（?gearDrop=1，預覽版）",
++  "requests": [
++    {
++      "key": "ui.gear_screen.title",
++      "zhTW": "裝備",
++      "screen": "武將詳情裝備分頁的裝備選取彈窗",
++      "maxWidth": 8,
++      "note": "裝備畫面（?gearDrop=1）"
++    },
++    {
++      "key": "ui.gear_screen.no_gear",
++      "zhTW": "倉庫裡沒有這一格能用的裝備。穿在別人身上的，要先到那位武將卸下。",
++      "screen": "武將詳情裝備分頁的裝備選取彈窗",
++      "maxWidth": 32,
++      "note": "裝備畫面（?gearDrop=1）"
++    },
++    {
++      "key": "ui.gear_screen.locked_slot",
++      "zhTW": "這一格尚未解鎖",
++      "screen": "武將詳情裝備分頁的裝備選取彈窗",
++      "maxWidth": 8,
++      "note": "裝備畫面（?gearDrop=1）"
++    },
++    {
++      "key": "ui.gear_screen.item",
++      "zhTW": "{0}",
++      "screen": "武將詳情裝備分頁的裝備選取彈窗",
++      "maxWidth": 8,
++      "note": "裝備畫面（?gearDrop=1）；{0} 是品質與裝備名"
++    },
++    {
++      "key": "ui.gear_screen.unequip",
++      "zhTW": "卸下",
++      "screen": "武將詳情裝備分頁的裝備選取彈窗",
++      "maxWidth": 8,
++      "note": "裝備畫面（?gearDrop=1）"
++    },
++    {
++      "key": "ui.gear_screen.manage_on",
++      "zhTW": "管理：開",
++      "screen": "武將詳情裝備分頁的裝備選取彈窗",
++      "maxWidth": 8,
++      "note": "裝備畫面（?gearDrop=1）"
++    },
++    {
++      "key": "ui.gear_screen.manage_off",
++      "zhTW": "管理：關",
++      "screen": "武將詳情裝備分頁的裝備選取彈窗",
++      "maxWidth": 8,
++      "note": "裝備畫面（?gearDrop=1）"
++    },
++    {
++      "key": "ui.gear_screen.lock",
++      "zhTW": "鎖定",
++      "screen": "武將詳情裝備分頁的裝備選取彈窗",
++      "maxWidth": 8,
++      "note": "裝備畫面（?gearDrop=1）"
++    },
++    {
++      "key": "ui.gear_screen.unlock",
++      "zhTW": "解鎖",
++      "screen": "武將詳情裝備分頁的裝備選取彈窗",
++      "maxWidth": 8,
++      "note": "裝備畫面（?gearDrop=1）"
++    },
++    {
++      "key": "ui.gear_screen.decompose",
++      "zhTW": "分解",
++      "screen": "武將詳情裝備分頁的裝備選取彈窗",
++      "maxWidth": 8,
++      "note": "裝備畫面（?gearDrop=1）"
++    },
++    {
++      "key": "ui.gear_screen.more",
++      "zhTW": "看其他裝備",
++      "screen": "武將詳情裝備分頁的裝備選取彈窗",
++      "maxWidth": 8,
++      "note": "裝備畫面（?gearDrop=1）"
++    },
++    {
++      "key": "ui.gear_screen.close",
++      "zhTW": "關閉",
++      "screen": "武將詳情裝備分頁的裝備選取彈窗",
++      "maxWidth": 8,
++      "note": "裝備畫面（?gearDrop=1）"
++    }
++  ]
++}
+diff --git a/tests/GearScreen.test.ts b/tests/GearScreen.test.ts
+new file mode 100644
+index 000000000..8070e6564
+--- /dev/null
++++ b/tests/GearScreen.test.ts
+@@ -0,0 +1,116 @@
++// @spec-source → 武將背包（倉庫）系統.md §「裝備品質與來源」
++/**
++ * GearScreen.test.ts — 掉到的裝備在畫面上走得通（?gearDrop=1）
++ *
++ * 鎖住：開著時空格寫「空」、點得開；未解鎖格講清楚；點身上那件不重穿；穿脫後當下存檔、重開讀得回來；
++ * 翻譯申請檔和繁中後備一致。開關關著的舊行為由 GearSoon.test.ts 鎖住。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { GEAR_DEFINITIONS } from '../assets/scripts/core/systems/GearDefinitions';
++import { EQUIP_SLOTS } from '../assets/scripts/core/systems/GeneralBackpack';
++import { GearSlotPickController } from '../assets/scripts/ui/core/GearSlotPickController';
++
++const ARMOR = GEAR_DEFINITIONS.find((d) => d.slot === 'ARMOR' && d.rarity === 'N')!;
++
++const held = (over: Record<string, unknown> = {}): any => ({
++    Inventory_ID: 'gear:t:1', Item_Type: 'OTHER', Slot_Type: 'GEAR', Bound_General_UID: null, Quantity: 1, Quality: 'N',
++    Source_Type: 'TASK', Display_Bucket: 'GENERAL_BAG', Is_Displayed: true, Attributes: {}, Gear_ID: ARMOR.id, equippedBy: null, ...over,
++});
++
++const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 20));
++
++/** 開關開著，跑寶分頁子面板的套格子與點格子 */
++function child(records: any[], cards: Array<{ slot: string; state: string; equippedName?: string }>, tap: string) {
++    const drop = require('../assets/scripts/ui/coreux/GearDropChoice');
++    const svc = require('../assets/scripts/core/managers/ServiceLoader').services();
++    const { CharacterDs3EquipChild } = require('../assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild');
++    const wasOn = drop.gearDropOn;
++    const keep = ['event', 'i18n'].map((k) => [k, Object.getOwnPropertyDescriptor(svc, k)] as const);
++    const toasts: string[] = [];
++    const labels = new Map<string, string>();
++    let rendered = 0;
++    const pick = new GearSlotPickController({ records: () => records, generalUid: () => 'g1' } as any);
++    try {
++        drop.gearDropOn = () => true;
++        Object.defineProperty(svc, 'event', { configurable: true, value: { emit: (_n: string, p: { message: string }) => toasts.push(p.message) } });
++        Object.defineProperty(svc, 'i18n', { configurable: true, value: { tr: (_k: string, zh: string) => zh } });
++        const view = Object.create(CharacterDs3EquipChild.prototype) as any;
++        Object.assign(view, {
++            _gearPick: pick, _lockedSlots: new Set(), _renderGearPick: () => { rendered++; },
++            _setLabelText: (name: string, text: string) => labels.set(name, text), _setEquipIcon: () => undefined,
++        });
++        // 六格固定順序，沒指定的格當未解鎖
++        view._applyEquipCards(EQUIP_SLOTS.map((slot) => ({ slot, row: 0, col: 0, state: 'LOCKED', ...cards.find((c) => c.slot === slot) })));
++        view._openGearPick(tap);
++    } finally {
++        drop.gearDropOn = wasOn;
++        for (const [k, d] of keep) { if (d) Object.defineProperty(svc, k, d); else delete (svc as any)[k]; }
++    }
++    return { toasts, rendered, pick, labels };
++}
++
++export function createGearScreenSuite(): TestSuite {
++    const suite = new TestSuite('裝備畫面走通');
++
++    suite.test('開著：空格寫空不寫尚未開放；沒東西可選也打得開、講原因', () => {
++        const r = child([held({ equippedBy: 'other', slotId: 'ARMOR' })], [{ slot: 'ARMOR', state: 'EMPTY' }], 'ARMOR');
++        assert.equals('空', r.labels.get('EquipSlot_ARMOR'));
++        assert.equals(1, r.rendered);
++        assert.equals(0, r.toasts.length);
++        assert.equals(0, r.pick.rows().length);
++        assert.isTrue(r.pick.getFlowView().texts.gearPickMessage.includes('要先到那位武將卸下'));
++    });
++
++    suite.test('開著：未解鎖格只說尚未解鎖、不開面板', () => {
++        const r = child([], [{ slot: 'MOUNT', state: 'LOCKED' }], 'MOUNT');
++        assert.equals('這一格尚未解鎖', r.toasts.join());
++        assert.equals(0, r.rendered);
++    });
++
++    suite.test('點身上那一件：收面板，不再呼叫穿戴', () => {
++        let equipped = 0;
++        const pick = new GearSlotPickController({
++            records: () => [held({ equippedBy: 'g1', slotId: 'ARMOR' })], generalUid: () => 'g1',
++            equip: () => { equipped++; return { ok: true, records: [] }; },
++        } as any);
++        pick.open('ARMOR');
++        assert.equals(null, pick.choose(0));
++        assert.equals(0, equipped);
++        assert.equals(null, pick.slot());
++    });
++
++    suite.test('穿上、卸下當下就存檔；新的 GameSession 讀回來還在', async () => {
++        const save = new PlayerSaveService(new MemoryStorageAdapter());
++        const session = new GameSession();
++        session.setSaveService(save);
++        (session as any)._inventoryRecords = [held()];
++        const reload = async (): Promise<any> => {
++            await settle();
++            const next = new GameSession();
++            next.setSaveService(save);
++            assert.isTrue(await next.load());
++            return next.inventoryRecords.find((r) => r.Inventory_ID === 'gear:t:1');
++        };
++        assert.isTrue(session.equipGear('gear:t:1', 'g1', 'ARMOR').ok);
++        await settle();
++        const saved = await save.load();
++        assert.equals('g1', saved!.inventoryRecords![0].equippedBy);
++        assert.isTrue(session.unequipGear('g1', 'ARMOR').ok);
++        const back = await reload();
++        assert.equals(ARMOR.id, back.Gear_ID);
++        assert.isTrue(!back.equippedBy);
++    });
++
++    suite.test('翻譯申請檔和繁中後備一致', () => {
++        const { GEAR_SCREEN_TEXT } = require('../assets/scripts/ui/components/character-ds3/GearPickPopupView');
++        const file = JSON.parse(fs.readFileSync(path.join(__dirname, '../i18n-requests/gear-screen-r20.json'), 'utf8'));
++        assert.equals(JSON.stringify(Object.entries(GEAR_SCREEN_TEXT)), JSON.stringify(file.requests.map((r: any) => [r.key, r.zhTW])));
++    });
++
++    return suite;
++}
