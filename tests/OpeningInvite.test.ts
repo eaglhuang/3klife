@@ -2,6 +2,8 @@
  * OpeningInvite.test.ts — 開場版豆腐（TofuPlay openingVersion）（PROG-2-12792）
  * 驗收：預設版壓過頭仍失敗；開場版壓過頭不失敗且出台詞；開場版時間到為成功；結果形狀與預設相同（獎勵直通）。
  */
+import * as fs from 'fs';
+import * as path from 'path';
 import { TestSuite, assert } from './TestRunner';
 import { makeRng } from '../assets/scripts/core/life/LifeSeedRng';
 import { TofuInstance, TOFU_GREEN, TOFU_OPENING_LINE_KEY } from '../assets/scripts/core/life/skillplay/games/TofuPlay';
@@ -352,6 +354,14 @@ export function createOpeningInviteSuite(): TestSuite {
     // 修正 2：還沒結束就不記
     suite.test('修正2 (c) 還沒結束 → 不記', () => {
         assert.isFalse(inviteDoneAfterTofu({ finished: false, leftEarly: false }), '未結束 → 不記');
+    });
+
+    // 修正 3：暗幕擋點擊（cc 元件無法純測，檢查原始碼：匯入 BlockInputEvents，卡片與豆腐層兩處暗幕都掛上）
+    suite.test('修正3 結構：卡片與豆腐層暗幕都掛 BlockInputEvents', () => {
+        const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/life/cocos/OpeningInviteCard.ts'), 'utf8');
+        assert.isTrue(/import \{[^}]*BlockInputEvents[^}]*\} from 'cc'/.test(src), '從 cc 匯入 BlockInputEvents');
+        const n = (src.match(/scrim\.addComponent\(BlockInputEvents\)/g) ?? []).length;
+        assert.isTrue(n >= 2, `兩處暗幕都掛 BlockInputEvents（實得 ${n}）`);
     });
 
     return suite;

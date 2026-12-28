@@ -7,7 +7,7 @@
  *  - 兩條路都進得去才把卡收掉（完成）；進不去卡留著。路線都不通 → 根本不顯示卡。
  *  - 「關閉」：卡收起，不算完成；正事清單的「前往」仍可用。
  */
-import { Color, director, Graphics, Label, Node, UITransform } from 'cc';
+import { BlockInputEvents, Color, director, Graphics, Label, Node, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { canEnterShopForInvite, dismissInvite, inviteDoneAfterTofu, freshInviteVisit, goInvite, INVITE_VENUE_ID, openingLetterFlagged, openingLineVars, openingLineZh, planInviteEntry } from '../../../core/systems/OpeningStory';
 import type { InviteEntry, InviteModel, InviteVisitMemory } from '../../../core/systems/OpeningStory';
@@ -106,7 +106,10 @@ function startOpeningTofu(canvas: Node, onFinish?: () => void): void {
     const overlay = newUiNode('OpeningTofuPlay', canvas);
     overlay.getComponent(UITransform)!.setContentSize(cui.width, cui.height);
     overlay.setPosition(-cui.width * cui.anchorX, -cui.height * cui.anchorY, 0);
-    placeBox(makeBox(overlay, 'Scrim', new Color(0, 0, 0, 160)), 0, 0, cui.width, cui.height);
+    // 修正 3：暗幕擋住點擊，不穿到後面的大廳
+    const scrim = makeBox(overlay, 'Scrim', new Color(0, 0, 0, 160));
+    scrim.addComponent(BlockInputEvents);
+    placeBox(scrim, 0, 0, cui.width, cui.height);
     const s = services();
     const t = withPlayFallback((k, ...a) => s.i18n.t(k, ...a));
     const finish = (): void => {
@@ -176,7 +179,10 @@ export function openOpeningInviteCard(canvas: Node, model: InviteModel, onGone: 
     const root = newUiNode('OpeningInviteCard', canvas);
     root.getComponent(UITransform)!.setContentSize(W, H);
     root.setPosition(-W * cui.anchorX, -H * cui.anchorY, 0);
-    placeBox(makeBox(root, 'Scrim', new Color(0, 0, 0, 110)), 0, 0, W, H);
+    // 修正 3：卡片暗幕擋住點擊
+    const scrim = makeBox(root, 'Scrim', new Color(0, 0, 0, 110));
+    scrim.addComponent(BlockInputEvents);
+    placeBox(scrim, 0, 0, W, H);
 
     const px = (W - CARD_W) / 2;
     const py = (H - CARD_H) / 2;
