@@ -14,7 +14,7 @@ import { homeCityId } from '../assets/scripts/core/world/CityStartOwners';
 import generals from '../assets/resources/data/generals.json';
 import { DEFAULT_LIFE_SKILLS, findLifeSkillDef } from '../assets/scripts/core/life/LifeSkills';
 
-async function withFlag(on: boolean, body: (session: GameSession) => Promise<void>, extra = ''): Promise<void> {
+async function withFlag(on: boolean, body: (session: GameSession, store: MemoryStorageAdapter) => Promise<void>, extra = ''): Promise<void> {
     const host = globalThis as { location?: { search?: string } };
     const old = host.location;
     host.location = { search: on ? `?openingStory=1&firstYear=1${extra}` : '' };
@@ -23,9 +23,10 @@ async function withFlag(on: boolean, body: (session: GameSession) => Promise<voi
     try {
         const session = new GameSession();
         session.setRosterStore(new InMemoryRosterStore([]));
-        session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
+        const store = new MemoryStorageAdapter();
+        session.setSaveService(new PlayerSaveService(store));
         await session.startNewGameWithStarters(20261105, generals as unknown as GeneralConfig[]);
-        await body(session);
+        await body(session, store);
     } finally {
         setPreviewUrlSwitches(false);
         setFirstYearPreview(false);
@@ -140,6 +141,42 @@ export function createOpeningStorySuite(): TestSuite {
         assert.equals('升級,知道了', seasonStoryCardModel(card, (_k, zh) => zh)!.options.map((o) => o.title).join());
         assert.isTrue(session.applyCityUpgrade(card.goUpgradeCityId!).ok);
         assert.equals('upgrade', session.nextOpeningStoryEvent()!.step);
+    }, '&cityTribute=1'));
+
+    suite.test('開場獎勵：做完邀約活動就能按升級；只給一次，讀檔不重給', () => withFlag(true, async (session, store) => {
+        await session.setRivals(createRivalWorld());
+        for (const id of ['OPENING_rescue', 'OPENING_invite']) await session.markOpeningStorySeen(id);
+        const home = homeCityId(session.playerHallMapSeat);
+        const skill = session.pendingSeasonStories().length === 0 ? openingActivitiesOf(openingHeroineOf((session as unknown as { _npcPlayerId: string })._npcPlayerId))[0] : '';
+        assert.isTrue(session.applyLifeSkillPractice('protagonist', skill, { game: 'timing', outcome: 'success', bonusRatio: 0, exp: 10 } as never).ok);
+        const view = session.cityExpView(home)!;
+        assert.isTrue(view.canUpgrade && view.exp.have === view.exp.need, JSON.stringify(view.exp));
+        await session.markOpeningStorySeen('OPENING_together');
+        assert.equals('ready', session.nextOpeningStoryEvent()!.step);
+        await session.save();
+
+        const again = new GameSession();
+        again.setRosterStore(new InMemoryRosterStore([]));
+        again.setSaveService(new PlayerSaveService(store));
+        await again.load();
+        await again.setRivals(createRivalWorld());
+        const have = again.cityExpView(home)!.exp.have;
+        assert.equals(view.exp.need, have, '讀檔後經驗要留著');
+        (again as unknown as { _noteOpeningAction(id: string): void })._noteOpeningAction(skill);
+        (again as unknown as { _grantOpeningTownExp(): void })._grantOpeningTownExp();
+        assert.equals(have, again.cityExpView(home)!.exp.have);
+        assert.isTrue(again.applyCityUpgrade(home).ok);
+        assert.equals(0, again.cityExpView(home)!.exp.have, '升完不能再補');
+        (again as unknown as { _grantOpeningTownExp(): void })._grantOpeningTownExp();
+        assert.equals(0, again.cityExpView(home)!.exp.have);
+    }, '&cityTribute=1'));
+
+    suite.test('已經是小城就不給', () => withFlag(true, async (session) => {
+        await session.setRivals(createRivalWorld());
+        const home = homeCityId(session.playerHallMapSeat);
+        (session as unknown as { _cityDev: object })._cityDev = { [home]: { scale: 'small', exp: 0, largeType: null } };
+        (session as unknown as { _grantOpeningTownExp(): void })._grantOpeningTownExp();
+        assert.equals(0, session.cityExpView(home)!.exp.have);
     }, '&cityTribute=1'));
 
     suite.test('台詞表：六人都有、不含酒字', () => {

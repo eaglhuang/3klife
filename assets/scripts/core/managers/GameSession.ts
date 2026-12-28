@@ -65,7 +65,7 @@ import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRel
 import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifeProfileBattle';
 import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
 import { autoDuplicateRoutes } from '../systems/FirstYearDuplicateRoutes';
-import { OPENING_STORY_STAGE_ID, nextOpeningEvent, openingActivitiesOf, openingHeroineOf, openingSeenId, openingStoryFlagged, openingLineVars, openingLineZh, type OpeningEvent } from '../systems/OpeningStory';
+import { OPENING_STORY_STAGE_ID, nextOpeningEvent, openingActivitiesOf, openingHeroineOf, openingSeenId, openingStoryFlagged, openingFillsTownExp, openingLineVars, openingLineZh, type OpeningEvent } from '../systems/OpeningStory';
 import type { NurtureRiteResult } from '../systems/EnrollmentRites';
 import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
 import { formatNationFallen } from '../systems/RivalRulerLines';
@@ -12642,6 +12642,17 @@ export class GameSession implements AcademyRecordPort {
         return { townUpgraded: !!view && view.currentTier.id !== 'ruined', townReady: !!view && view.currentTier.id === 'ruined' && view.canUpgrade };
     }
 
+    /** 開場獎勵：根據地還是殘破小鎮才補「升小城所需－目前經驗」；不改 C 線的一般數值 */
+    private _grantOpeningTownExp(): void {
+        if (!openingFillsTownExp() || !cityTributeFlagged() || this._storyMeta.seen[openingSeenId('bonus')]) return;
+        const home = homeCityId(this.playerHallMapSeat);
+        const view = this.cityExpView(home);
+        if (!view || view.currentTier.id !== 'ruined') return;
+        const entry = cityDevEntryOf(this._cityDev, home, this.cityDevFallbackOf(home));
+        this.commitCityDev({ ...this._cityDev, [home]: { ...entry, exp: Math.max(entry.exp, view.exp.need) } }, this._cityDevCounters, undefined);
+        this._setStorySeen(openingSeenId('bonus'));
+    }
+
     /** 做了一件事（生活練習或換季）：記活動完成，或升級之後的下一個行動日 */
     private _noteOpeningAction(skillId: string | null): void {
         if (!openingStoryFlagged() || !this.isReworkSave() || !this._npcPlayerId) return;
@@ -12649,6 +12660,7 @@ export class GameSession implements AcademyRecordPort {
         if (seen(openingSeenId('upgrade'))) this._setStorySeen(openingSeenId('nextday'));
         else if (skillId && seen(openingSeenId('invite')) && openingActivitiesOf(openingHeroineOf(this._npcPlayerId)).includes(skillId)) {
             this._setStorySeen(openingSeenId('activity'), skillId);
+            this._grantOpeningTownExp();
         }
     }
 

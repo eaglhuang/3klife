@@ -7756,7 +7756,7 @@ export class LobbyScene extends Component {
     /** 邀約卡的「前往」：直接開那項生活技能練習；關掉後接著出下一張劇情卡 */
     private _openStoryPractice(skillId: string): void {
         const panel = LifeSkillPracticePanel.open(this.node, (key, ...args) => services().i18n.t(key, ...args), () => {
-            if (this.node?.isValid) this._eventModals.story(services().session.pendingSeasonStories());
+            if (this.node?.isValid) this._eventModals.story(services().session.pendingSeasonStories().filter((card) => card.id.startsWith('OPENING_')));
         }, { generalId: PROTAGONIST_PRACTICE_ID, game: findSkillPlay(skillId)?.def.expGame ?? 'timing', skillId, storage: null });
         this._bringNodeToFront(panel.node);
     }

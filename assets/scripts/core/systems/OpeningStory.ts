@@ -72,11 +72,14 @@ export function openingLineVars(activitySkillId: string): Record<string, string>
     };
 }
 
+/** 完成邀約活動時把根據地經驗補到可升小城（總PM 裁定的開場獎勵；一局一次） */
+export const openingFillsTownExp = (): boolean => data.activityBonus.enabled && data.activityBonus.fillToSmallTown;
+
 export function openingActivitiesOf(heroineId: string): readonly string[] {
     return data.heroines.find((x) => x.id === heroineId)?.activities ?? [];
 }
 
-export const openingSeenId = (step: OpeningStep | 'rescue' | 'activity' | 'nextday' | 'ready'): string => `OPENING_${step}`;
+export const openingSeenId = (step: OpeningStep | 'rescue' | 'activity' | 'nextday' | 'ready' | 'bonus'): string => `OPENING_${step}`;
 
 const keys = (heroineId: string, part: string, count: number): string[] =>
     Array.from({ length: count }, (_, i) => `story.opening.${heroineId}.${part}.${i + 1}`);

@@ -132,7 +132,13 @@ export class LobbyEventModals {
     private async _recordStorySeen(card: SeasonStoryCard): Promise<void> {
         try {
             // 開場故事不在劇本表裡，直接記看過
-            if (card.id.startsWith('OPENING_')) { await services().session.markOpeningStorySeen(card.id); return; }
+            if (card.id.startsWith('OPENING_')) {
+                const { session } = services();
+                await session.markOpeningStorySeen(card.id);
+                // 故事接著走（例如一起做完事就提醒升城）；同一張不重出
+                this.story(session.pendingSeasonStories().filter((next) => next.id.startsWith('OPENING_') && next.id !== card.id));
+                return;
+            }
             await services().loadBloodlineRuleTables(); // 劇本表是延遲載入
             const { api, session } = services();
             const done = await api.cmd('story.trigger', { storyId: seasonStoryId(card.id), refId: String(session.gameTime.totalSeasonsElapsed) });
