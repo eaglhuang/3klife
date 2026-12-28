@@ -19,6 +19,6 @@
 - 工具執行注意：從 bash 工具啟動的背景程序在工具呼叫結束後會被殺，需用 `setsid nohup`。`ten-year-regression.ts` 需 `TS_NODE_PROJECT=tsconfig.test.json`。
 
 **做法**
-- worktree：`/tmp/claude-0/s/975033254750/scratchpad/why2a`（v65＝fe7aeec738）、`why2b`（套 r9 patch，git apply 無 reject）、`why2c`（v65 只改 CityEconomy.ts `foodEnough` 1→3）。皆 detached，未 commit、未 push，遊戲原始碼未改動。
-- 結果檔：`/tmp/claude-0/s/975033254750/scratchpad/nz/v65-s11-13.json`（同版對照）、`/tmp/claude-0/s/975033254750/scratchpad/mo/v65m-s1-3.json`（morale-only）。既有：`/tmp/claude-0/s/975033254750/scratchpad/r65/out.json`（v65 1～10）、`/tmp/claude-0/s/975033254750/scratchpad/r66/out.json`（r6 1～10）。
+- worktree：`why2a`（v65＝fe7aeec738）、`why2b`（套 r9 patch，git apply 無 reject）、`why2c`（v65 只改 CityEconomy.ts `foodEnough` 1→3）。皆 detached，未 commit、未 push，遊戲原始碼未改動。
+- 結果檔：`nz/v65-s11-13.json`（同版對照）、`mo/v65m-s1-3.json`（morale-only）。既有：`r65/out.json`（v65 1～10）、`r66/out.json`（r6 1～10）。
 - 未跑 why2b（r9）的十年回歸；r9 與 r6 的 morale 項相同，其餘差異未在此量測。
