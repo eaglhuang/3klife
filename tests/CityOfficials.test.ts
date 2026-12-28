@@ -2,7 +2,7 @@
  * CityOfficials.test.ts — 城況頁官員分頁與五階規模（v66）的純邏輯測試
  */
 import { assert, TestSuite } from './TestRunner';
-import { setWorldTableOnForTest, worldTableOn } from '../assets/scripts/core/world/CityStartOwners';
+import { setCityPagesOnForTest, cityPagesOn } from '../assets/scripts/core/economy/CityPagesFlag';
 import { stageOf, stageRule, TIER_NAME_ZH, type CityTier } from '../assets/scripts/core/economy/CityStatusFake';
 import { addedAt, OFFICES, officesOpenAt, officialsView } from '../assets/scripts/core/economy/CityOfficialsFake';
 import { openCityStatus } from '../assets/scripts/ui/components/CityStatusPanel';
@@ -111,14 +111,14 @@ export function createCityOfficialsSuite(): TestSuite {
         assert.isTrue(true);
     });
 
-    suite.test('開關關閉：worldTableOn 為 false，openCityStatus 回 null', () => {
-        const prev = worldTableOn();
-        setWorldTableOnForTest(false);
+    suite.test('開關關閉：cityPagesOn 為 false，openCityStatus 回 null', () => {
+        const prev = cityPagesOn();
+        setCityPagesOnForTest(false);
         try {
             // 關閉時不會碰到 parent，故傳 null 即可
             assert.equals(null, openCityStatus(null as never));
         } finally {
-            setWorldTableOnForTest(prev);
+            setCityPagesOnForTest(prev);
         }
     });
 

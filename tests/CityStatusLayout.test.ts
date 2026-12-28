@@ -2,7 +2,7 @@
  * CityStatusLayout.test.ts — 城況頁與城市經驗升級卡（v66）的純邏輯測試
  */
 import { assert, TestSuite } from './TestRunner';
-import { setWorldTableOnForTest, worldTableOn } from '../assets/scripts/core/world/CityStartOwners';
+import { setCityPagesOnForTest, cityPagesOn } from '../assets/scripts/core/economy/CityPagesFlag';
 import {
     buildFakeCityStatus,
     seasonGainSummary,
@@ -111,12 +111,12 @@ export function createCityStatusLayoutSuite(): TestSuite {
         assert.equals('諸葛瑾', top[0].name);
     });
 
-    suite.test('開關關閉：worldTableOn 為 false，城況頁入口應回 null', () => {
-        setWorldTableOnForTest(false);
+    suite.test('開關關閉：cityPagesOn 為 false，城況頁入口應回 null', () => {
+        setCityPagesOnForTest(false);
         try {
-            assert.isFalse(worldTableOn(), '開關關閉');
+            assert.isFalse(cityPagesOn(), '開關關閉');
         } finally {
-            setWorldTableOnForTest(null);
+            setCityPagesOnForTest(null);
         }
     });
 

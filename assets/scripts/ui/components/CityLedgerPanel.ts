@@ -1,5 +1,5 @@
 /**
- * CityLedgerPanel — 各城總表版面（v66，假資料，開關 worldTableOn 預設關）。
+ * CityLedgerPanel — 各城總表版面（v66，假資料，開關 cityPagesOn 預設關）。
  *
  * 直式 390×844：
  *   上方：固定總計列（金、糧、兵、人口；箭頭為比上季；小字為下季預估）
@@ -11,7 +11,7 @@
  * 數字與箭頭只示意；資料來源是 core/economy/CityLedgerFake.ts。
  */
 import { Color, Label, Mask, Node, ScrollView, UITransform } from 'cc';
-import { worldTableOn } from '../../core/world/CityStartOwners';
+import { cityPagesOn } from '../../core/economy/CityPagesFlag';
 import {
     arrowOf,
     buildFakeLedger,
@@ -269,9 +269,9 @@ export class CityLedgerPanel {
 }
 
 /**
- * 開啟總表（本輪只提供函式，入口未掛）。開關關著（worldTableOn 為假）時回傳 null，不建任何節點。
+ * 開啟總表（本輪只提供函式，入口未掛）。開關關著（cityPagesOn 為假）時回傳 null，不建任何節點。
  */
 export function openCityLedger(parent: Node, snapshot: CityLedgerSnapshot = buildFakeLedger(), handlers: { onBack?: () => void } = {}): CityLedgerPanel | null {
-    if (!worldTableOn()) return null;
+    if (!cityPagesOn()) return null;
     return new CityLedgerPanel(parent, snapshot, handlers);
 }

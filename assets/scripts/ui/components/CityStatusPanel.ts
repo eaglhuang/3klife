@@ -1,5 +1,5 @@
 /**
- * CityStatusPanel — 城況頁（v66，假資料，開關 worldTableOn 預設關）。
+ * CityStatusPanel — 城況頁（v66，假資料，開關 cityPagesOn 預設關）。
  *
  * 直式 390×844，由上而下：
  *   頂部城景框（寬 100%、高 240，色塊示意）→ 城名／都市等階／人口 → 分頁「城況」「官員」
@@ -11,7 +11,7 @@
  * 文字走 tr()，中文備援寫在這裡；其他語系不新增。本輪不掛入口：只提供 openCityStatus()。
  */
 import { Color, Graphics, Label, Mask, Node, ScrollView, UITransform } from 'cc';
-import { worldTableOn } from '../../core/world/CityStartOwners';
+import { cityPagesOn } from '../../core/economy/CityPagesFlag';
 import {
     buildFakeCityStatus,
     seasonGainSummary,
@@ -404,6 +404,6 @@ export class CityStatusPanel {
 
 /** 開關關閉時回 null，不改既有畫面 */
 export function openCityStatus(parent: Node, city: CityStatusFake = buildFakeCityStatus(), handlers: CityStatusHandlers = {}): CityStatusPanel | null {
-    if (!worldTableOn()) return null;
+    if (!cityPagesOn()) return null;
     return new CityStatusPanel(parent, city, handlers);
 }
