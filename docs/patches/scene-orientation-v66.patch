@@ -1,0 +1,15 @@
+diff --git a/tests/scene-smoke/run.ts b/tests/scene-smoke/run.ts
+index 46e7a994f..003535df3 100644
+--- a/tests/scene-smoke/run.ts
++++ b/tests/scene-smoke/run.ts
+@@ -119,6 +119,10 @@ process.on('unhandledRejection', (e: any) => errs.push('unhandled ' + e?.name +
+             const C = require('../../assets/scripts/' + path)[name];
+             const scene = new cc.Node('Scene'); const node = new cc.Node('Canvas'); node.parent = scene; node.scene = scene; scene.getComponentInChildren = () => null;
+             if (name === 'BattleScene') { scene.name = 'BattleScene'; cc.director.getScene = () => scene; }
++            // 直向／橫向：SCENE_PORTRAIT=1 跑直拿
++            const [W, H] = process.env.SCENE_PORTRAIT === '1' ? [1080, 2340] : [2340, 1080];
++            cc.view.getVisibleSize = () => ({ width: W, height: H }); cc.view.getCanvasSize = () => ({ width: W, height: H }); cc.view.getDesignResolutionSize = () => ({ width: W, height: H }); cc.screen.windowSize = { width: W, height: H };
++            { const t = node.addComponent(cc.UITransform); t.width = W; t.height = H; }
+             const c = node.addComponent(C);
+             if (name === 'BattleScene') for (const child of new Set([...require('fs').readFileSync('assets/scripts/battle/views/BattleUIInitializer.ts', 'utf8').matchAll(/canvas\??\.getChildByName\(["'](\w+)["']\)/g)].map((m: any) => m[1]))) { const n = new cc.Node(child); n.parent = node; n.addComponent(cc.UITransform); }
+             // 場景檔裡擺好的具名子節點
