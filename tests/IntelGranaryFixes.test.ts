@@ -73,5 +73,16 @@ export function createIntelGranaryFixesSuite(): TestSuite {
         assert.equals(1, paid.length);
     });
 
+    suite.test('第2條：開新局糧倉本季額度歸零', () => {
+        const session = new GameSession();
+        session.setRosterStore(new InMemoryRosterStore([]));
+        session.startNewGame(1);
+        // 模擬上一局本季已買滿、賣滿
+        (session as unknown as { _granaryQuota: { season: number; bought: number; sold: number } })._granaryQuota = { season: 0, bought: 120, sold: 120 };
+        session.startNewGame(2);
+        assert.equals(120, session.granaryQuotaLeft('bought'), 'bought-not-reset');
+        assert.equals(120, session.granaryQuotaLeft('sold'), 'sold-not-reset');
+    });
+
     return suite;
 }
