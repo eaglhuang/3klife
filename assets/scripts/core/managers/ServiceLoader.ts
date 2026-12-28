@@ -41,6 +41,7 @@ import type { RosterStore, HallMissionWallet } from "./GameSession";
 import { loadMissionDataBundle } from "../mission/MissionLoader";
 import type { IMissionService } from "../mission/service/IMissionService";
 import { startPerfHud } from '../dev/PerfHud';
+import { startDrawCallProbe } from '../dev/DrawCallProbe';
 import { PlayerSaveService } from "../services/PlayerSaveService";
 import type { PlayerSaveSnapshot } from "../services/PlayerSaveService";
 import { ApiSaveGateway } from "../api/localserver/ApiSaveGateway";
@@ -296,6 +297,7 @@ export class ServiceLoader {
         }
 
         startPerfHud(); // 效能觀察 HUD（左下角，?perf=0 關）；只在首次初始化接一次
+        startDrawCallProbe(); // 繪製次數量測（預設關，?qaDrawProbe=1 開）
         this.battle.setEventSystem(this.event);
         this.game.setEventSystem(this.event);
         // 戰場招式名走 i18n（battle.skill_name.<id>）；語系切換後 t() 即時反映
