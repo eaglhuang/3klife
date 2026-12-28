@@ -1,10 +1,13 @@
 import { TestSuite, assert } from './TestRunner';
 import * as fs from 'fs';
 import * as path from 'path';
+import { battlePhoneLayout } from '../assets/scripts/core/systems/BattlePhoneLayout';
 import {
   BIGHEAD_VIEW_PREF_KEY,
   BIGHEAD_VIEW_BUTTON,
   BIGHEAD_VIEW_SWITCH,
+  bigHeadViewRect,
+  type BigHeadRect,
   bigHeadViewEnabled,
   isQaBattleSearch,
   initialBattleViewMode,
@@ -114,11 +117,34 @@ export function createBigHeadViewModeSuite(): TestSuite {
     assert.isTrue(/_onBigHeadViewToggle[\s\S]*?this\._phoneBoard\?\.resetZoom\(\)/.test(scene), '切換視角時應呼叫 resetZoom');
   });
 
-  suite.test('視角鈕：程式建立、尺寸 ≥ 44、位置在右下且不壓回我方鈕', () => {
+  suite.test('視角鈕：程式建立、尺寸 ≥ 44、位置在右上選單鈕正下方，不與選單、速、自、回到我方、結束回合、兵牌重疊', () => {
     assert.isTrue(BIGHEAD_VIEW_BUTTON.width >= 44 && BIGHEAD_VIEW_BUTTON.height >= 44);
-    assert.isTrue(BIGHEAD_VIEW_BUTTON.rightInset > 0 && BIGHEAD_VIEW_BUTTON.bottomInset > 0);
-    // 「回到我方」鈕中心 455、高 56，上緣 = 483（PortraitBattlePan.ts）；視角鈕下緣要在它上方
-    assert.isTrue(BIGHEAD_VIEW_BUTTON.bottomInset - BIGHEAD_VIEW_BUTTON.height / 2 >= 483);
+    const hit = (a: BigHeadRect, b: BigHeadRect): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    // 三組手機尺寸與安全區（設計座標；與 BattleHudVeil 測試同一套 layout）
+    const cases: Array<[number, number, { left: number; right: number; top: number; bottom: number }]> = [
+      [390, 844, { left: 0, right: 0, top: 47, bottom: 34 }],
+      [430, 932, { left: 0, right: 0, top: 59, bottom: 34 }],
+      [360, 780, { left: 0, right: 0, top: 24, bottom: 34 }],
+    ];
+    for (const [w, h, inset] of cases) {
+      const l = battlePhoneLayout(w, h, inset)!;
+      const vb = bigHeadViewRect(l.buttons.menu!);
+      assert.isTrue(vb.y >= l.buttons.menu!.y + l.buttons.menu!.h, `${w}x${h} 視角鈕應在選單鈕下方`);
+      assert.isTrue(vb.x + vb.w <= w && vb.x >= 0, `${w}x${h} 視角鈕應在畫面寬內`);
+      const others: Array<[string, BigHeadRect | undefined]> = [
+        ['選單', l.buttons.menu], ['速', l.buttons.speed], ['自', l.buttons.auto],
+        ['回到我方', l.buttons.home], ['結束回合', l.buttons.endTurn],
+        ['兵牌0', l.buttons.tally0], ['兵牌1', l.buttons.tally1], ['兵牌2', l.buttons.tally2], ['兵牌3', l.buttons.tally3],
+        ['計謀', l.buttons.tactics], ['出陣', l.buttons.duel], ['奧義', l.buttons.ultimate], ['部將', l.buttons.officer],
+      ];
+      for (const [name, r] of others) {
+        if (!r) continue;
+        assert.isFalse(hit(vb, r), `${w}x${h} 視角鈕不應與${name}鈕重疊`);
+      }
+      // 直拿「回到我方」舊浮鈕（PortraitBattlePan 的 buildRecenterButton，中心 (W/2−130, 455 由下算)、170×56）換算成左上原點
+      const legacyRecenter = { x: w / 2 - 130 - 85, y: h - 455 - 28, w: 170, h: 56 };
+      assert.isFalse(hit(vb, legacyRecenter), `${w}x${h} 視角鈕不應與舊回到我方浮鈕重疊`);
+    }
     const scene = read('assets/scripts/battle/views/BattleScene.ts');
     assert.isTrue(scene.includes('if (this._bigHeadViewGateOn()) this._attachBigHeadView();'), '開關或 QA 條件成立時才接');
     assert.isTrue(scene.includes('enabled: this._bigHeadViewOn,'), '切換判斷要用實際接上的旗標（QA 啟用時也要能切）');

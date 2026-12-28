@@ -11,8 +11,21 @@ export type BattleViewMode = 'angled' | 'front';
 /** 視角偏好的裝置儲存鍵（localStorage；不是遊戲存檔欄位） */
 export const BIGHEAD_VIEW_PREF_KEY = '3klife.bigheadViewMode';
 
-/** 視角鈕的位置與尺寸（設計座標）：右邊距、下邊距（皆從可視區邊緣量到按鈕中心）；寬高皆 ≥ 44。 */
-export const BIGHEAD_VIEW_BUTTON = { rightInset: 130, bottomInset: 515, width: 170, height: 56 } as const;
+/** 視角鈕的尺寸與間距（設計座標）：右上、選單鈕正下方（PM 裁決）；寬高皆 ≥ 44；gap 為與選單鈕下緣的距離。 */
+export const BIGHEAD_VIEW_BUTTON = { width: 170, height: 56, gap: 8 } as const;
+
+/** 矩形（設計座標，左上為原點，同 BattlePhoneLayout）。 */
+export interface BigHeadRect { x: number; y: number; w: number; h: number }
+
+/** 由選單鈕矩形算視角鈕矩形：右緣對齊選單右緣，上緣 = 選單下緣 + gap。 */
+export function bigHeadViewRect(menu: BigHeadRect): BigHeadRect {
+  return {
+    x: menu.x + menu.w - BIGHEAD_VIEW_BUTTON.width,
+    y: menu.y + menu.h + BIGHEAD_VIEW_BUTTON.gap,
+    w: BIGHEAD_VIEW_BUTTON.width,
+    h: BIGHEAD_VIEW_BUTTON.height,
+  };
+}
 
 /** 切換視角後的縮放值（PM 裁決 f-3：按視角時縮放重設為 1） */
 export const BIGHEAD_VIEW_SWITCH_ZOOM = 1;
