@@ -11,7 +11,7 @@
 import { knowsTactic } from '../InspiredTacticMap';
 import type { GeneralConfig } from '../../models/GeneralUnit';
 import type { CareerMarkRecord } from './AcademyInheritAndMarks';
-import { ACADEMY_GROWTH_RULES } from './AcademyGrowthRules';
+import { academyRatingThresholds, ACADEMY_GROWTH_RULES } from './AcademyGrowthRules';
 import { AcademyRng } from './AcademyDeterministicRng';
 import { rollGraduationFactors, type AcademyFactorRecord } from './AcademyGraduationFactors';
 import { readTalentAwakenState, talentLevelOf } from './AcademyTalentAwaken';
@@ -96,8 +96,16 @@ function containsAllFactors(
     return true;
 }
 
-/** 學府結業評級門檻（現行 S641／A609／B574，出處 academy-growth-rules.json:514 rating.thresholds；RatingScore 尺度見 academyRatingScore） */
-export const ACADEMY_GRADE_SCORE_MIN: Readonly<Record<Exclude<AcademyGrade, 'C'>, number>> = ACADEMY_GROWTH_RULES.rating.thresholds;
+/**
+ * 學府結業評級門檻（隨 v66 開關：開啟 S683／A647／B607，關閉現行 S641／A609／B574；
+ * 出處 academy-growth-rules.json rating.thresholds 與 v66.ratingThresholds；RatingScore 尺度見 academyRatingScore）。
+ * 用 getter 讀取，畫面與測試既有的 ACADEMY_GRADE_SCORE_MIN.S／.A／.B 寫法不必改。
+ */
+export const ACADEMY_GRADE_SCORE_MIN: Readonly<Record<Exclude<AcademyGrade, 'C'>, number>> = {
+    get S() { return academyRatingThresholds().S; },
+    get A() { return academyRatingThresholds().A; },
+    get B() { return academyRatingThresholds().B; },
+};
 
 /**
  * 學府評級分數（唯一公式，評級／成績單／修業畫面目標條共用，不要各自重算）。
@@ -126,7 +134,7 @@ export function midtermPenaltyNoteOf(penalty: number): { readonly key: 'ui.acade
     return penalty > 0 ? { key: 'ui.academy.rating.midterm_penalty', args: [String(penalty)] } : null;
 }
 
-/** 結業評級：依學府五維的 academyRatingScore 與 ACADEMY_GRADE_SCORE_MIN（不沿用培育路徑的 RATING_THRESHOLDS） */
+/** 結業評級：依學府五維的 academyRatingScore 與 academyGradeScoreMin（不沿用培育路徑的 RATING_THRESHOLDS） */
 export function academyGradeOf(stats: Readonly<Record<AcademyStatKey, number>>, deduction = 0): AcademyGrade {
     const score = academyRatingScore(stats, deduction);
     if (score >= ACADEMY_GRADE_SCORE_MIN.S) return 'S';

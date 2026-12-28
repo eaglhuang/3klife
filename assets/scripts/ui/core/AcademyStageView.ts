@@ -9,7 +9,7 @@
  * Unity 對照：像 Presenter 產出的 ViewModel，MonoBehaviour 只負責畫。
  */
 import { ACADEMY_STAT_KEYS, ACADEMY_TOTAL_TURNS, chronicleKindOf, type AcademyStateSnapshot, type AcademyStatKey, type AcademyStats } from '../../core/systems/nurture/AcademyTypes';
-import { ACADEMY_GROWTH_RULES, clampMood, midtermGoalMet, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
+import { ACADEMY_GROWTH_RULES, academyMidtermGoalTotal, clampMood, midtermGoalMet, moodTierOf } from '../../core/systems/nurture/AcademyGrowthRules';
 import { ACADEMY_GRADE_SCORE_MIN, academyRatingScore, midtermMissRatingDeduction } from '../../core/systems/nurture/AcademyGraduation';
 import { isSummerCampComplete, readSummerCampState, summerCampRules } from '../../core/systems/nurture/AcademySummerCamp';
 import type { IAcademyCourseCard, IAcademyTrainFx } from '../../core/systems/nurture/AcademyCoursePlacement';
@@ -189,7 +189,7 @@ export function stageGoalOf(snapshot: Readonly<AcademyStateSnapshot>, lookup: Ac
     const left = (target: number): string => (target - turn > 0 ? t(`${K}goal.left`, target - turn) : '');
 
     if (beforeMidterm) {
-        const need = midterm.fiveStatTotalAtLeast;
+        const need = academyMidtermGoalTotal();
         const met = midtermGoalMet(snapshot.stats);
         return {
             title: t(`${K}goal.midterm`, midterm.turn), left: left(midterm.turn),

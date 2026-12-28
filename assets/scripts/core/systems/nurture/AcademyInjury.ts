@@ -13,6 +13,7 @@
 import injuryJson from '../../../../resources/data/academy-injury.json';
 import { ACADEMY_STAT_KEYS, type AcademyInjuryState, type AcademyStatKey } from './AcademyTypes';
 import { ACADEMY_MOOD_STAGES, moodInjuryChanceMul } from './AcademyMood';
+import { ACADEMY_V66 } from './AcademyGrowthRules';
 
 export interface AcademyInjuryRules {
     schemaVersion: number;
@@ -54,10 +55,18 @@ function readInjuryEnergyUrl(): boolean {
 }
 
 /**
- * 受傷依練習前精力開關（總PM 12/29 裁定）：預設關。關閉時受傷機率完全沿用 sprain.triggerPct（8%）；
- * 開啟時以練習前精力查 energyTiers 取基礎機率，心情倍率照舊再乘。
+ * 受傷依練習前精力的舊獨立開關（總PM 12/29 裁定）：預設關。保留舊網址 ?academyInjuryEnergy=1 相容用。
+ * 實際判定看 injuryEnergyOn()：v66 總開關（?academyV66=1）開啟時一併開啟，兩者為「或」的關係。
  */
 export const ACADEMY_INJURY_ENERGY: { enabled: boolean } = { enabled: readInjuryEnergyUrl() };
+
+/**
+ * 受傷依精力是否生效：v66 總開關開啟，或舊開關開啟即為真。
+ * 關閉時受傷機率完全沿用 sprain.triggerPct（8%）；開啟時以練習前精力查 energyTiers 取基礎機率，心情倍率照舊再乘。
+ */
+export function injuryEnergyOn(): boolean {
+    return ACADEMY_V66.enabled || ACADEMY_INJURY_ENERGY.enabled;
+}
 
 /** 受傷風險標籤等級（練習鈕旁顯示用） */
 export type AcademyInjuryRiskLevel = 'low' | 'mid' | 'high';
@@ -124,7 +133,7 @@ export function rollSprain(state: AcademyInjuryState, roll: number, triggerPct: 
  * 精力非有限數時視為 0（最低檔，機率最高）。
  */
 export function injuryBaseTriggerPctOf(energy: number): number {
-    if (!ACADEMY_INJURY_ENERGY.enabled) return ACADEMY_INJURY_RULES.sprain.triggerPct;
+    if (!injuryEnergyOn()) return ACADEMY_INJURY_RULES.sprain.triggerPct;
     const { minEnergy, triggerPct } = ACADEMY_INJURY_RULES.energyTiers;
     const e = Number.isFinite(energy) ? energy : 0;
     let idx = 0;

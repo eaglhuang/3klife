@@ -7,7 +7,7 @@
  */
 import { stationAcademyCourses } from './AcademyCourseStation';
 import { previewAcademyTrain } from './AcademyTrainingEngine';
-import { ACADEMY_INJURY_ENERGY, injuryRiskLevelOf, injuryTriggerChancePct, type AcademyInjuryRiskLevel } from './AcademyInjury';
+import { injuryEnergyOn, injuryRiskLevelOf, injuryTriggerChancePct, type AcademyInjuryRiskLevel } from './AcademyInjury';
 import { ACADEMY_STAT_KEYS, type AcademyStateSnapshot, type AcademyStatKey } from './AcademyTypes';
 
 export type AcademyStat = AcademyStatKey;
@@ -82,7 +82,7 @@ export interface IAcademyTrainFx {
 export function getAcademyCourseCards(state: Readonly<AcademyStateSnapshot>): IAcademyCourseCard[] {
     const stations = stationAcademyCourses(state);
     // 受傷風險：與引擎擲骰同一個函式（練習前精力＝目前精力）；開關關閉時不帶欄位
-    const injuryRisk = ACADEMY_INJURY_ENERGY.enabled ? injuryRiskLevelOf(injuryTriggerChancePct(state.energy, state.mood)) : undefined;
+    const injuryRisk = injuryEnergyOn() ?injuryRiskLevelOf(injuryTriggerChancePct(state.energy, state.mood)) : undefined;
     return ACADEMY_STAT_KEYS.map((stat) => {
         const station = stations[stat];
         const preview = previewAcademyTrain(state, stat, station.bonusPct);

@@ -8,7 +8,7 @@
  *   - rating.midtermMissDeduction
  * 本檔只做計算與狀態判定，不改引擎與期中結算。文字以 ui.academy.midterm.* 鍵回傳，由畫面端套 i18n。
  */
-import { ACADEMY_GROWTH_RULES, type AcademyGrowthRules } from './AcademyGrowthRules';
+import { ACADEMY_GROWTH_RULES, academyMidtermGoalTotal, type AcademyGrowthRules } from './AcademyGrowthRules';
 import { ACADEMY_STAT_KEYS, type AcademyStats } from './AcademyTypes';
 
 /** 趨勢推估用的最近回合數（近 3 回合的增量平均） */
@@ -140,7 +140,8 @@ export function buildAcademyMidtermGoalView(
     rules: AcademyMidtermGoalRules = ACADEMY_GROWTH_RULES,
 ): AcademyMidtermGoalView {
     const goalTurn = rules.midtermGoal.turn;
-    const goalTotal = rules.midtermGoal.fiveStatTotalAtLeast;
+    // 預設規則跟 v66 開關（680／600）；測試注入的規則用它自己的門檻
+    const goalTotal = rules === ACADEMY_GROWTH_RULES ? academyMidtermGoalTotal() : rules.midtermGoal.fiveStatTotalAtLeast;
     const currentTotal = sumStats(input.stats);
     const met = currentTotal >= goalTotal;
     const gap = met ? 0 : goalTotal - currentTotal;
