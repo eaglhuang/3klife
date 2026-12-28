@@ -259,6 +259,29 @@ function bleedRgb(buf, W, H) {
     }
 }
 
+/**
+ * 既有正式格（非占位）保留像素：重跑產生器時不蓋回占位（如 res_grain/res_gold/res_silver，
+ * 來源 Codex 待審圖，PROG-2-12786）。尺寸不變，故裝箱版面與其他格不動。
+ */
+function existingRealPieces(outDir) {
+    const kept = new Map();
+    const manifestPath = path.join(outDir, `${PREFIX}.json`);
+    const sheetPath = path.join(outDir, `${PREFIX}_1.png`);
+    if (!fs.existsSync(manifestPath) || !fs.existsSync(sheetPath)) return kept;
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    const sheet = PNG.sync.read(fs.readFileSync(sheetPath));
+    for (const [name, f] of Object.entries(manifest.frames || {})) {
+        if (f.placeholder || f.sheet !== `${PREFIX}_1.png`) continue;
+        const buf = Buffer.alloc(f.w * f.h * 4);
+        for (let y = 0; y < f.h; y++) {
+            const s = ((f.y + y) * sheet.width + f.x) * 4;
+            sheet.data.copy(buf, y * f.w * 4, s, s + f.w * 4);
+        }
+        kept.set(name, { W: f.w, H: f.h, buf });
+    }
+    return kept;
+}
+
 /** 渲染一件：design×K 後加 BLEED 外擴邊，回傳寬高與像素。 */
 function renderPiece(p) {
     const W0 = p.w * K, H0 = p.h * K;
@@ -334,7 +357,12 @@ function run(argv) {
     const oi = argv.indexOf('--out');
     const outDir = path.resolve(ROOT, oi >= 0 && argv[oi + 1] ? argv[oi + 1] : DEFAULT_OUT);
 
-    const rendered = PIECES.map((p) => ({ p, ...renderPiece(p) }));
+    // 既有正式格不被占位覆寫（見 existingRealPieces）
+    const real = existingRealPieces(outDir);
+    const rendered = PIECES.map((p) => {
+        const k = real.get(p.name);
+        return k ? { p, kept: true, ...k } : { p, kept: false, ...renderPiece(p) };
+    });
     const items = rendered.map((r) => ({ rel: r.p.name, w: r.W, h: r.H }));
     const packed = packSingle(items, SHEET_W, SHEET_H);
     if (packed.failed.length) {
@@ -353,7 +381,7 @@ function run(argv) {
         const f = { sheet: `${PREFIX}_1.png`, x: pl.x, y: pl.y, w: r.W, h: r.H };
         const ins = insetsOf(r.p);
         if (ins) f.insets = ins;
-        if (r.p.placeholder) f.placeholder = true;
+        if (r.p.placeholder && !r.kept) f.placeholder = true;
         frames[r.p.name] = f;
     }
 
