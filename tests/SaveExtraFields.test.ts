@@ -206,6 +206,48 @@ export function createSaveExtraFieldsSuite(): TestSuite {
         assert.isTrue(rows.length === 4);
     });
 
+    suite.test('預設城不寫：空 o、全 0 成長的城整座不寫；只有 s=0 的城保留（有鍵＝打探過）', () => {
+        const zeros = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        assert.equals('{}', json(saveExtraWriteFields({ cityExtra: { a: { growth: zeros }, b: { appointments: {} } } })));
+        assert.equals('{"cityExtra":{"c":{"s":0}}}', json(saveExtraWriteFields({ cityExtra: { a: { growth: zeros }, c: { scouts: 0 } } })));
+        assert.equals('{}', json(cityExtraWrite({ a: { growth: zeros } }) ?? {}));
+    });
+
+    suite.test('城數上限只數寫得出的城：空城不佔 64 格（寫出與讀回都先濾掉空城再截斷）', () => {
+        const zeros = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        const extra: CityExtra = {};
+        for (let i = 0; i < 64; i++) extra[`a${String(i).padStart(2, '0')}`] = { growth: zeros };
+        extra.zz = { scouts: 1 };
+        assert.equals('zz', Object.keys(cityExtraWrite(extra) ?? {}).join());
+        const raw: Record<string, unknown> = {};
+        for (let i = 0; i < 64; i++) raw[`a${String(i).padStart(2, '0')}`] = { g: '00'.repeat(10) };
+        raw.zz = { s: 1 };
+        assert.equals('zz', Object.keys(cityExtraOf(raw) ?? {}).join());
+    });
+
+    suite.test('存→讀→存兩次完全一致（含預設城、s=0、p=[0,0]）', () => {
+        const zeros = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        const f: SaveExtraFields = {
+            cityExtra: {
+                a: { growth: zeros },
+                b: { scouts: 0 },
+                c: { stock: [0, 0] },
+                d: { appointments: { taishou: 'gen-d' }, growth: [5, 0, 0, 0, 0, 0, 0, 0, 0, 0], scouts: 2 },
+            },
+        };
+        const w1 = saveExtraWriteFields(f);
+        const w2 = saveExtraWriteFields(saveExtraFieldsOf(JSON.parse(json(w1))));
+        assert.equals(json(w1), json(w2));
+        assert.equals('{"cityExtra":{"b":{"s":0},"c":{"p":[0,0]},"d":{"o":{"0":"gen-d"},"g":"05' + '00'.repeat(9) + '","s":2}}}', json(w1));
+    });
+
+    suite.test('舊檔讀入：空 o、全 0 g 的城讀回為預設（不出現）；s=0 讀回為打探過（scouts 0）', () => {
+        const got = saveExtraFieldsOf({ cityExtra: { a: { o: {}, g: '00'.repeat(10) }, b: { s: 0 } } });
+        assert.equals('b', Object.keys(got.cityExtra ?? {}).join());
+        assert.equals(0, got.cityExtra?.b.scouts ?? -1);
+        assert.isTrue(saveExtraFieldsOf({ cityExtra: { a: { o: {}, g: '00'.repeat(10) } } }).cityExtra === undefined);
+    });
+
     suite.test('版號不動：SAVE_VERSION_LATEST 仍為 1.3.0', () => {
         assert.isTrue(source('core/storage/SaveVersion.ts').includes("'1.3.0'"));
     });

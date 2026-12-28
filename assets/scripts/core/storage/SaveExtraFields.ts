@@ -169,8 +169,10 @@ export function cityExtraOf(raw: unknown): CityExtra | undefined {
     const out: CityExtra = {};
     const seen = new Set<string>();
     let entries = 0;
-    const cities = Object.keys(raw).filter(isCityId).sort().slice(0, SAVE_EXTRA_LIMITS.cityMax);
+    // 上限只數「有資料」的城：空城先濾掉再截斷，免得空城佔掉名額把有資料的城擠出去
+    const cities = Object.keys(raw).filter(isCityId).sort();
     for (const city of cities) {
+        if (Object.keys(out).length >= SAVE_EXTRA_LIMITS.cityMax) break;
         const row = raw[city];
         if (!isObj(row)) continue;
         const rec: CityRecord = {};
@@ -202,8 +204,10 @@ export function cityExtraWrite(extra: CityExtra): CityExtraDisk | undefined {
     const out: CityExtraDisk = {};
     const seen = new Set<string>();
     let entries = 0;
-    const cities = Object.keys(extra).filter(isCityId).sort().slice(0, SAVE_EXTRA_LIMITS.cityMax);
+    // 上限只數「有寫出」的城（預設城不寫，不佔名額）
+    const cities = Object.keys(extra).filter(isCityId).sort();
     for (const city of cities) {
+        if (Object.keys(out).length >= SAVE_EXTRA_LIMITS.cityMax) break;
         const rec = extra[city];
         const d: CityRecordDisk = {};
         if (rec.appointments) {
