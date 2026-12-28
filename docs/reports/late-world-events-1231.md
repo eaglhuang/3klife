@@ -15,7 +15,7 @@
 - 疊層後 PlayerStats 支援 gold、food、troops、fame、morale（LordFixRules.ts PLAYER_STATS）；名望對應目錄的 prestige。
 
 ## 3. 後續與存檔記憶
-- 存檔不記得「發生過哪件、選了哪個」：WorldStageSave（WorldStageTypes.ts:138–146）只有 lastSeason、kindLast、entryLast、deadGenerals。來訪佇列在記憶體（ui/core/LordVisitStore.ts:12），不進存檔。
+- 存檔不記得「哪件、選了哪個」：WorldStageSave（WorldStageTypes.ts:138–146）只有 lastSeason、kindLast、entryLast、deadGenerals。entryLast 只記出現的季（WorldStageDirector.ts:391，正規化見 :211–220），沒有選項欄位；選擇在 UI 結算（LordInteractionFlow）不回寫存檔。來訪佇列在記憶體（ui/core/LordVisitStore.ts:12）。要做「選了才出現」，缺一個「事件 id → 所選選項 id」的存檔欄位，本次未加、未改 SAVE_VERSION。
 - 因此後續只能機率出現、不記得選擇：4 件後續以關係區間當觸發（trigger.relation，判定見 WorldStageDirector.ts:330）。例如 late_followup_grudge_petition 只在關係 −100～−25 時可抽。不是「選了 A 必定續 B」，未加存檔欄位。
 - 驗證：directWorldStage 層級抽樣（16 件、季 24～39、種子 0～29），關係 −50 與 +50 兩組各有約 16% 的季×種子組合抽到後續。局中尚未觀察到後續觸發。
 
