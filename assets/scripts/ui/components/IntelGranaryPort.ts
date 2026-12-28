@@ -23,6 +23,7 @@ export interface IntelGranarySession {
     readonly intelMemo: Map<string, IntelMemo>;
     granaryQuotaLeft(kind: GranaryQuotaKind): number;
     exchangeTreasuryGoldFood(direction: BankExchangeDirection, amount: number, grainPerGold: number): BankExchangeResult;
+    save(): Promise<unknown>;
 }
 
 export interface IntelGranaryViewInput {
@@ -56,6 +57,7 @@ export function createIntelGranaryPort(session: IntelGranarySession, view: Intel
         names: view.names,
         nationId: view.nationId,
         header: view.header,
+        save: () => { void session.save().catch(() => undefined); },
         granary: {
             gold: () => session.treasuryGold ?? 0,
             food: () => session.military.food,

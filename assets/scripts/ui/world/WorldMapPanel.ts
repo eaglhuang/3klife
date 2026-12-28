@@ -65,7 +65,7 @@ import type { WarSource } from '../../core/world/WorldWarShow';
 import { borrowGeneralBust, borrowGeneralPortrait } from '../core/GeneralAvatarLoader';
 import type { SeasonShowStartOptions } from './SeasonShowLayer';
 import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry';
-import { currentWorldTable, worldTableOn } from '../../core/world/CityStartOwners';
+import { currentWorldTable, granaryOn, intelOn, worldTableOn } from '../../core/world/CityStartOwners';
 import { PLAYER_OWNER_ID } from '../../core/systems/HallMapOwnership';
 import { isSeasonAutoShowOn, setSeasonAutoShowOn } from './SeasonAutoShowPref';
 import { WORLD_REPORT_ENABLED, worldSeasonReportOn } from '../../core/world/WorldReportFlags';
@@ -116,7 +116,7 @@ const PAGE_BG = 'linear-gradient(to bottom, #f4f2ec 50%, #d4c9ae 50%)';
 const WHEEL_STEP = 1.15;
 const CARD_W = 300;
 const CARD_H = 104;
-/** 城卡最下方的按鈕列（v66：worldTableOn 開著才有）；按鈕 88 設計像素，點範圍不小於 88×88 */
+/** 城卡最下方的按鈕列（v66：打探 intelOn、買賣糧 granaryOn 任一開著才有）；按鈕 88 設計像素，點範圍不小於 88×88 */
 const CARD_BTN_ROW = 96;
 const CARD_BTN_SIZE = 88;
 /** 資訊卡離畫面邊的距離（設計單位，橫式原值；直式乘 upp） */
@@ -352,12 +352,14 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._cardHist = this._labelChild(this._card, 'history', CARD_HIST_FONT, 0, 0);
         this._cardHist.lineHeight = CARD_HIST_LINE_H;
         this._cardHist.color = new Color(236, 214, 170, 255);
-        if (worldTableOn()) {
+        if (intelOn()) {
             this._cardIntelBtn = mountUiButton(this._card, { id: 'worldMap.card.intel', role: 'tertiary', text: { key: 'intel.btn.scout', zhTW: '打探' } },
                 (event) => { if (event.type === 'press') this._openIntelFromCard('intel'); });
+            this._cardIntelBtn.node.active = false;
+        }
+        if (granaryOn()) {
             this._cardGranaryBtn = mountUiButton(this._card, { id: 'worldMap.card.granary', role: 'tertiary', text: { key: 'granary.btn.trade', zhTW: '買賣糧' } },
                 (event) => { if (event.type === 'press') this._openIntelFromCard('granary'); });
-            this._cardIntelBtn.node.active = false;
             this._cardGranaryBtn.node.active = false;
         }
         this._layoutCard(0);
@@ -1515,7 +1517,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const k = cardScale(W, H, upp, CARD_W, CARD_HIST_FONT, edge);
         const cw = CARD_W * k;
         // 按鈕列高度（開關關著為 0，版面與原來一致）
-        const row = worldTableOn() ? CARD_BTN_ROW : 0;
+        const row = (intelOn() || granaryOn()) ? CARD_BTN_ROW : 0;
         const h = (histLines > 0 ? CARD_H + histLines * CARD_HIST_LINE_H + 8 : CARD_H) * k + row;
         const ui = this._card.getComponent(UITransform);
         if (ui) ui.setContentSize(cw, h);

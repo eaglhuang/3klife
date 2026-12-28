@@ -82,20 +82,20 @@ export function createV66FlagOffRegressionSuite(): TestSuite {
         } finally { setWorldTableOnForTest(null); }
     });
 
-    suite.test('城卡按鈕（靜態）：打探／買賣糧按鈕只在 worldTableOn 區塊內建立', () => {
+    suite.test('城卡按鈕（靜態）：打探按鈕只在 intelOn 區塊內建立，買賣糧只在 granaryOn 區塊內建立', () => {
         const src = readSource('assets/scripts/ui/world/WorldMapPanel.ts');
-        assert.isTrue(/if \(worldTableOn\(\)\) \{\s*this\._cardIntelBtn = mountUiButton/.test(src), '打探按鈕未包在開關內');
-        assert.isTrue(/this\._cardGranaryBtn = mountUiButton/.test(src), '買賣糧按鈕不存在');
+        assert.isTrue(/if \(intelOn\(\)\) \{\s*this\._cardIntelBtn = mountUiButton/.test(src), '打探按鈕未包在 intelOn 內');
+        assert.isTrue(/if \(granaryOn\(\)\) \{\s*this\._cardGranaryBtn = mountUiButton/.test(src), '買賣糧按鈕未包在 granaryOn 內');
         const beforeIntel = src.slice(0, src.indexOf('this._cardIntelBtn = mountUiButton'));
         assert.isFalse(/_cardIntelBtn\s*=/.test(beforeIntel), '打探按鈕在開關外被建立');
-        assert.isTrue(/const row = worldTableOn\(\) \? CARD_BTN_ROW : 0;/.test(src), '按鈕列高度未受開關控制');
+        assert.isTrue(/const row = \(intelOn\(\) \|\| granaryOn\(\)\) \? CARD_BTN_ROW : 0;/.test(src), '按鈕列高度未受開關控制');
     });
 
-    suite.test('城卡回呼（靜態）：WorldMapEntry 只在 worldTableOn 下掛 setIntelOpener', () => {
+    suite.test('城卡回呼（靜態）：WorldMapEntry 只在 intelOn 或 granaryOn 下掛 setIntelOpener', () => {
         const src = readSource('assets/scripts/ui/world/WorldMapEntry.ts');
         const lines = src.split('\n').filter((l) => l.includes('setIntelOpener('));
         assert.equals(1, lines.length);
-        assert.isTrue(lines[0].includes('worldTableOn()'), 'setIntelOpener 不在開關內');
+        assert.isTrue(lines[0].includes('intelOn()') && lines[0].includes('granaryOn()'), 'setIntelOpener 不在開關內');
     });
 
     suite.test('新入口（靜態）：openGranaryFromTopbar 只在接收端的開關閘門內被呼叫', () => {
