@@ -11277,6 +11277,7 @@ export class GameSession implements AcademyRecordPort {
         if (this._autoGovernance) this._fillAutoGovernance();
         // 舊存檔任命的未滿歲數者也在這裡卸任
         if (this._magistrateUid && !roster.some((general) => general.id === this._magistrateUid && general.status !== 'dead' && !isUnderOfficeAge(general.age))) this._magistrateUid = null;
+        this._vacateGonePosts();
         this._recordSoulFragmentsFor(beforeRoster, agingEvents);
         const clanTierUp = await this._refreshClanTier();
         const beforeTokens = this._inventory;
@@ -12544,6 +12545,23 @@ export class GameSession implements AcademyRecordPort {
         return !lead || !!lead.isMentorCard || isGeneralDead(lead) || isCaptive(lead);
     }
 
+    /** 離開的人（名冊沒有、陣亡、被俘、轉教官卡）不再掛主事、縣令、出征支援與官職 */
+    private _vacateGonePosts(): void {
+        const keep = (id: string | null): string | null => (id && !this._isLeadGone(id) ? id : null);
+        this._governance = this._governance.filter((a) => keep(a.generalUid) !== null);
+        this._magistrateUid = keep(this._magistrateUid);
+        this._sortieSupport = { strategistUid: keep(this._sortieSupport.strategistUid), deputyUid: keep(this._sortieSupport.deputyUid) };
+        this._dropAppointments((generalId) => keep(generalId) === null);
+    }
+
+    private _dropAppointments(drop: (generalId: string, postId: string) => boolean): void {
+        for (const [cityId, posts] of Object.entries(this._officerAppointments)) {
+            for (const [postId, generalId] of Object.entries(posts)) {
+                if (drop(generalId, postId)) this._officerAppointments = removeOfficer(this._officerAppointments, cityId, postId);
+            }
+        }
+    }
+
     private _vacantLeadChecked = false;
 
     /**
@@ -13563,6 +13581,7 @@ export class GameSession implements AcademyRecordPort {
         const record: BattleRecordResult = { ...settlement, roster, discovery, awakenings, captureNotices: captured.notices, aftermath, aftermathLines: aftermath ? formatAftermathLines(aftermath) : [], ...(lordDefense ? { lordDefense } : {}), ...(personalSortie ? { personalSortie } : {}), ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(duelPlan.fame.length > 0 ? { duelFame } : {}), ...(sortieCost ? { military: this.military } : {}), ...(sortieLossApplied ? { sortieLossApplied } : {}) };
         this._roster.replaceAll(roster);
         this._clearLeadIfGone();
+        this._vacateGonePosts();
         this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed, lifeKillersOfBattle(options.duelOutcomes ?? [], captured.outcomes));
         this._noteLifeEnemyDeaths(roster, lifeEnemyDeathsOfBattle(options.duelOutcomes ?? []));
         // 裝備卸不下來：戰場上死掉的人，裝備當場回倉庫（關著時照舊等換季才回）
@@ -14564,6 +14583,7 @@ export class GameSession implements AcademyRecordPort {
             await this.applySnapshot(snapshot);
             this._settleStarUpStock();
             this._pruneLivingInstructors();
+            if (this._roster.getAll().length > 0) this._vacateGonePosts();
             this._recallAsked.clear();
             this._hasDocument = true;
             this._applying = 1;

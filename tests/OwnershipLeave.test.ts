@@ -1,0 +1,62 @@
+// @spec-source → 武將離開（陣亡、離隊、退役、改當教官）後不再佔主事、縣令、出征支援、官職
+import { TestSuite, assert } from './TestRunner';
+import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+import { LegacyService } from '../assets/scripts/core/services/LegacyService';
+import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
+import { Faction } from '../assets/scripts/core/config/Constants';
+import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+
+function gen(id: string, age: number): GeneralConfig {
+    return {
+        id, name: id, faction: 'player', gender: '男', age, hp: 900, str: 80, int: 60, lea: 70, pol: 50, cha: 50, luk: 40, ep: 70,
+        maxLifespan: 90, vitality: 100, maxVitality: 100, fatherId: 'father', templateId: `${id}-1`,
+    } as unknown as GeneralConfig;
+}
+
+/** 名冊兩人：zhao 是主將，cao 掛著太守、縣令、出征支援、官職 */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function build(age = 30, store = new MemoryStorageAdapter()): any {
+    const s = new GameSession(5);
+    s.setRosterStore(new InMemoryRosterStore([gen('zhao', 28), gen('cao', age)]));
+    s.setLifecycle(new LegacyService(new MemoryStorageAdapter()));
+    s.setSaveService(new PlayerSaveService(store));
+    s.startNewGame(3);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const raw = s as any;
+    raw._leadGeneralId = 'zhao';
+    assert.isTrue(s.assignGovernor('farming', 'cao').ok);
+    assert.isTrue(s.setMagistrate('cao'));
+    raw._sortieSupport = { strategistUid: 'cao', deputyUid: null };
+    raw._officerAppointments = { city: { taishou: 'cao', wenxueyuan: 'zhao' } };
+    return raw;
+}
+
+function assertVacated(s: ReturnType<typeof build>): void {
+    assert.equals(0, s.governanceAssignments.length, '太守／主事已卸');
+    assert.equals(null, s.magistrateUid, '縣令已卸');
+    assert.equals(null, s.sortieSupport.strategistUid, '出征支援已清');
+    assert.equals(undefined, s._officerAppointments.city.taishou, '官職已卸');
+    assert.equals('zhao', s._officerAppointments.city.wenxueyuan, '別人的官職不動');
+}
+
+export function createOwnershipLeaveSuite(): TestSuite {
+    const suite = new TestSuite('OwnershipLeave (離開的武將不佔位置)');
+
+    suite.test('戰場陣亡：當場卸任，重開後也沒有', async () => {
+        const store = new MemoryStorageAdapter();
+        const s = build(30, store);
+        await s.recordBattle(['cao'], 'enemy-win', { battleClaimId: 'b1', duelOutcomes: [{ loser: Faction.Player, loserGeneralId: 'cao', winnerGeneralId: 'x', killed: true }] });
+        assertVacated(s);
+        await s.save();
+        const again = new GameSession(5);
+        again.setRosterStore(new InMemoryRosterStore([]));
+        again.setSaveService(new PlayerSaveService(store));
+        await again.load();
+        assert.equals(0, again.governanceAssignments.length);
+        assert.equals(null, again.magistrateUid);
+    });
+
+    return suite;
+}
