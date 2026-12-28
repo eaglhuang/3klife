@@ -1,4 +1,4 @@
-import { GameSession } from '../assets/scripts/core/managers/GameSession';
+import { GameSession, GAME_SESSION_EVENTS } from '../assets/scripts/core/managers/GameSession';
 import { applyEraShiftByCities, strongestLordCityRatio } from '../assets/scripts/core/systems/EraShiftByCities';
 import { applyEraShift, createRivalWorld, type RivalWorld } from '../assets/scripts/core/systems/RivalNations';
 import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
@@ -63,14 +63,20 @@ export function createEraShiftByCitiesSuite(): TestSuite {
             const cities = table('player', 5, 'wu');
             const mine = Object.keys(cities).filter((id) => cities[id].ownerId === 'player');
             inner._worldSave = { ...inner._worldSave, worldCities: cities, worldWars: [], worldPacts: [{ a: 'shu', b: 'wu', relation: 5, alliedUntil: 99, truceUntil: 99, grudgeA: 0, grudgeB: 0 }] };
+            let told = 0;
+            const emit = (session as unknown as { _emit(n: string, p: unknown): void })._emit.bind(session);
+            (session as unknown as { _emit(n: string, p: unknown): void })._emit = (n, p) => { if (n === GAME_SESSION_EVENTS.EraReshuffled) told++; emit(n, p); };
             await session.advanceSeason();
+            assert.equals(1, told, '真的重排才提示');
             const after = inner._worldSave;
             for (const id of mine) assert.equals('player', after.worldCities[id].ownerId, id);
             assert.equals(0, (after.worldWars ?? []).length + (after.worldPacts ?? []).length);
             assert.isTrue(strongestLordCityRatio(after.worldCities) < 0.9);
             assert.isTrue(session.pendingLordDefense() === null);
             assert.isTrue(session.rivals.nations.every((n) => !n.allied && !n.atWar));
-            await session.advanceSeason();
+            // 之後沒重排：跨過第 20 季（五年週期事件照發）也不再提示
+            for (let q = 0; q < 17; q++) await session.advanceSeason();
+            assert.equals(1, told);
         } finally { setWorldTableOnForTest(null); }
     });
 

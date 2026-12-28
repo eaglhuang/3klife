@@ -709,6 +709,8 @@ export const GAME_SESSION_EVENTS = {
     EraReset: 'game-session-era-reset',
     /** 打下最後一城（天下歸一） */
     Unified: 'game-session-unified',
+    /** 天下大亂真的重排了版圖（大廳提示聽這個；EraReset 是每五年的週期事件） */
+    EraReshuffled: 'game-session-era-reshuffled',
     /** payload: { nationId: string }（他國新成為霸主，G-1 稱霸提示，PROG-2-1710） */
     RivalHegemonRose: 'game-session-rival-hegemon-rose',
     /** payload: RivalSeasonEventsPayload（本季他國來犯與迎戰結果；大廳勢力圖據此逐州聚焦，UI-2-0130） */
@@ -6804,7 +6806,10 @@ export class GameSession implements AcademyRecordPort {
         const shift = applyEraShiftByCities(world, this._clock.state.totalSeasonsElapsed, this._territories.length,
             worldTableOn() ? this._worldSave.worldCities : undefined, this.playerHallMapSeat);
         this._rivals = shift.world;
-        if (shift.reshuffled) this._applyEraReshuffle(shift.cities);
+        if (shift.reshuffled) {
+            this._applyEraReshuffle(shift.cities);
+            this._emit(GAME_SESSION_EVENTS.EraReshuffled, {});
+        }
         const events = resolveRivalPlayerEvents(this._rivals, this._clock.state.totalSeasonsElapsed, { troops: this._military.cityTroops, food: this._military.food }, this._random, loadWorldStageData().personalities);
         this._rivals = events.world;
         this._releaseStaleHomeWars();

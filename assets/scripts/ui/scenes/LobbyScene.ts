@@ -3880,7 +3880,7 @@ export class LobbyScene extends Component {
             event.on(GAME_SESSION_EVENTS.Unified, () => { this._maybeShowUnification(); }),
             event.on(GAME_SESSION_EVENTS.SeasonAdvanced, () => { this._maybeShowUnification(); }),
             // G-1 天下大亂文案（doc_spec_0020，PROG-2-1708）
-            event.on(GAME_SESSION_EVENTS.EraReset, () => {
+            event.on(GAME_SESSION_EVENTS.EraReshuffled, () => {
                 services().event.emit('SHOW_TOAST', { message: ERA_SHIFT_TEXT, duration: 4, level: 'important', lobby: true });
                 services().event.emit('SHOW_TOAST', { message: OFFICER_ERA_KEPT_LINE, duration: 3, lobby: true });
             }),
