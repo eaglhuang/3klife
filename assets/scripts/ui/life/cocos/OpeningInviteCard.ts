@@ -9,7 +9,7 @@
  */
 import { Color, director, Graphics, Label, Node, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
-import { canEnterShopForInvite, dismissInvite, freshInviteVisit, goInvite, INVITE_VENUE_ID, openingLetterFlagged, openingLineVars, openingLineZh, planInviteEntry } from '../../../core/systems/OpeningStory';
+import { canEnterShopForInvite, dismissInvite, inviteDoneAfterTofu, freshInviteVisit, goInvite, INVITE_VENUE_ID, openingLetterFlagged, openingLineVars, openingLineZh, planInviteEntry } from '../../../core/systems/OpeningStory';
 import type { InviteEntry, InviteModel, InviteVisitMemory } from '../../../core/systems/OpeningStory';
 import { slotOfSeq } from '../../../core/life/LifeClock';
 import { TofuInstance, TOFU_DEF } from '../../../core/life/skillplay/games/TofuPlay';
@@ -143,7 +143,10 @@ function goFromCard(canvas: Node, card: Node, model: InviteModel, onGone: () => 
     openStreetEntry(canvas);
     whenStreetReady(canvas, (scene) => {
         if (entry.kind === 'shop') scene.openVenueForOpening(entry.venueId);
-        else startOpeningTofu(canvas, deferDone ? () => { void services().session.markOpeningInviteDone(); } : undefined);
+        // 修正 2：豆腐玩完一定記邀約完成（寫既有 seen 鍵，重複寫不影響）；中途離開不記
+        else startOpeningTofu(canvas, () => {
+            if (inviteDoneAfterTofu({ finished: true, leftEarly: false })) void services().session.markOpeningInviteDone();
+        });
         settle(card, model, onGone, false);
     });
 }

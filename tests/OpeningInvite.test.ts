@@ -9,7 +9,7 @@ import type { PartState, PlayResult, SkillPlayInstance } from '../assets/scripts
 import { withPlayFallback } from '../assets/scripts/core/life/skillplay/SkillPlayZhFallback';
 import {
     INVITE_DONE_SEEN_ID, INVITE_VENUE_ID, OPENING_STORY_STAGE_ID, canGoFromTaskList, goInvite, inviteDoneFromSeen, inviteDoneSeenRecord,
-    inviteModelOf, inviteModelOfHeroine, inviteOutcomeOf, inviteRetryAllowed, inviteVisibleFromStory, invitePopupOpen, nextInviteEvent, openingHeroineOf, openingLineZh, openingSeenId, planInviteEntry, canEnterShopForInvite,
+    inviteModelOf, inviteModelOfHeroine, inviteOutcomeOf, inviteRetryAllowed, inviteVisibleFromStory, invitePopupOpen, nextInviteEvent, openingHeroineOf, openingLineZh, openingSeenId, planInviteEntry, canEnterShopForInvite, inviteDoneAfterTofu,
     dismissInvite, freshInviteVisit, shouldClearInviteVisitAfterAdvance,
     type InviteInput, type OpeningFacts,
 } from '../assets/scripts/core/systems/OpeningStory';
@@ -336,6 +336,22 @@ export function createOpeningInviteSuite(): TestSuite {
     // 修正 1：店開且資料存在 → 進
     suite.test('修正1 (c) 店開且資料存在 → 進', () => {
         assert.isTrue(canEnterShopForInvite({ shopOpen: true, entryExists: true }), '都成立 → 進');
+    });
+
+    // 修正 2：豆腐玩完 → 記邀約完成
+    suite.test('修正2 (a) 開場豆腐玩完 → inviteDone 記下', () => {
+        assert.isTrue(inviteDoneAfterTofu({ finished: true, leftEarly: false }), '玩完 → 記');
+    });
+
+    // 修正 2：中途離開（跳過）→ 沿用既有跳過規則，不記
+    suite.test('修正2 (b) 開場豆腐中途離開（跳過）→ 不記（沿用跳過規則）', () => {
+        assert.isFalse(inviteDoneAfterTofu({ finished: false, leftEarly: true }), '跳過 → 不記');
+        assert.isFalse(inviteDoneAfterTofu({ finished: true, leftEarly: true }), '離開後即使結束也不記');
+    });
+
+    // 修正 2：還沒結束就不記
+    suite.test('修正2 (c) 還沒結束 → 不記', () => {
+        assert.isFalse(inviteDoneAfterTofu({ finished: false, leftEarly: false }), '未結束 → 不記');
     });
 
     return suite;

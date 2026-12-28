@@ -291,6 +291,11 @@ export function canEnterShopForInvite(input: { readonly shopOpen: boolean; reado
     return input.shopOpen && input.entryExists;
 }
 
+/** 開場豆腐結束後是否記邀約完成（修正 2）：玩完才記；中途離開（跳過）不記，沿用既有跳過規則 */
+export function inviteDoneAfterTofu(input: { readonly finished: boolean; readonly leftEarly: boolean }): boolean {
+    return input.finished && !input.leftEarly;
+}
+
 const INVITE_PATHS: readonly string[] = ['shop', 'street_tofu', 'skip'];
 
 /**
