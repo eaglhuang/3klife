@@ -1,0 +1,154 @@
+diff --git a/assets/scripts/ui/core/AcademyFlowController.ts b/assets/scripts/ui/core/AcademyFlowController.ts
+index 428e02f631..0484735f27 100644
+--- a/assets/scripts/ui/core/AcademyFlowController.ts
++++ b/assets/scripts/ui/core/AcademyFlowController.ts
+@@ -719,8 +719,14 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+         }
+         // 讀完就收掉「讀取中」，不讓它停在畫面上
+         this._deps.hideToast?.();
+-        if (this._deps.isActive()) await this.openSession();
+-        else await this.openEnroll();
++        try {
++            if (this._deps.isActive()) await this.openSession();
++            else await this.openEnroll();
++        } catch (err) {
++            // 教官卡讀不到、畫面開到一半出錯：一樣要說一聲
++            console.warn('[AcademyFlow] 開學府畫面失敗', err);
++            this._deps.toast(this._t('sess.err.generic'));
++        }
+     }
+ 
+     public closeAll(): void {
+@@ -962,7 +968,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+         const blockNotice = governing ? this._t('enroll.err.governor')
+             : blockReason === 'too_young' ? this._t('enroll.err.too_young', elig.yearsShort)
+             : blockReason === 'no_token' ? this._t('enroll.need_token_next_season')
+-            : blockReason === 'no_mentor' ? this._t('enroll.err.no_mentor') : '';
++            : blockReason === 'no_mentor' ? this._t('enroll.err.no_mentor')
++            : child && elig.blocked ? this._t('enroll.err.failed', this._blockReasonText(child)) : '';
+         const mentors = Array.from({ length: slots }, (_, i) => {
+             const card = chosen[i];
+             return { name: card ? card.name : null, isAncestor: card ? isAncestorMentor(card, this._ancestors as Set<string>) : false };
+diff --git a/assets/scripts/ui/coreux/AcademyEnrollWideLayout.ts b/assets/scripts/ui/coreux/AcademyEnrollWideLayout.ts
+index 108d54c0d7..faba75b451 100644
+--- a/assets/scripts/ui/coreux/AcademyEnrollWideLayout.ts
++++ b/assets/scripts/ui/coreux/AcademyEnrollWideLayout.ts
+@@ -159,8 +159,8 @@ export function academyEnrollWideScreen(width: number, height: number, data: Aca
+     // ── 控制模式／課程偏向 ──
+     const modeY = mentorY + MENTOR_H + GAP;
+     const bias = !!actives.btnAcEnrollBias;
+-    /** 缺入學令：說明鈕挪到模式列，底列讓給放大的原因，緊貼入學鈕 */
+-    const tokenNote = data.vm.needToken ? t.acEnrollNotice ?? '' : '';
++    /** 缺入學令或入學鈕按不下去：說明鈕挪到模式列，底列讓給放大的原因，緊貼入學鈕 */
++    const tokenNote = data.vm.needToken || !enabled.btnAcEnrollConfirm ? t.acEnrollNotice ?? '' : '';
+     const helpW = 56;
+     const modeX = tokenNote ? rx + helpW + GAP : rx;
+     const rowW = rx + rw - modeX;
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index b8f9d758a0..68d2ab86b2 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -3242,7 +3242,8 @@ export class LobbyScene extends Component {
+         const minEnrollAge = academyEnrollRules().minEnrollAge;
+         const guard = buildAcademyEmptyGuardViewState({ candidateAges, minEnrollAge });
+ 
+-        if (!guard.canOpenEnrollView) {
++        // 修業中一定回得去：候選名單沒收到這位學員時，不能改導去找子嗣
++        if (!guard.canOpenEnrollView && !session.isAcademyActive) {
+             this._enqueueAcademyEmptyGuide(guard);
+             return;
+         }
+diff --git a/tests/AcademyDeadButtons.test.ts b/tests/AcademyDeadButtons.test.ts
+new file mode 100644
+index 0000000000..9ca8f85451
+--- /dev/null
++++ b/tests/AcademyDeadButtons.test.ts
+@@ -0,0 +1,88 @@
++/* eslint-disable @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any */
++/**
++ * AcademyDeadButtons.test.ts — 學府外圍「按了沒反應／沒提示／去錯地方」清查（dc-60）
++ * 修業中一定回得去；開畫面出錯要說一聲；入學鈕按不下去要看得到原因。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { academyEnrollWideScreen } from '../assets/scripts/ui/coreux/AcademyEnrollWideLayout';
++
++const load = (path: string): any => require(path);
++const flowProto = (): any => load('../assets/scripts/ui/core/AcademyFlowController').AcademyFlowController.prototype;
++
++/** 換掉 services() 的幾個欄位，跑完還原 */
++function withServices(fakes: Record<string, unknown>, body: () => void): void {
++    const loader = services() as any;
++    const old = Object.keys(fakes).map((key) => [key, Object.getOwnPropertyDescriptor(loader, key)] as const);
++    for (const [key, value] of Object.entries(fakes)) Object.defineProperty(loader, key, { configurable: true, get: () => value });
++    try { body(); }
++    finally {
++        for (const [key, descriptor] of old) {
++            if (descriptor) Object.defineProperty(loader, key, descriptor); else Reflect.deleteProperty(loader, key);
++        }
++    }
++}
++
++export function createAcademyDeadButtonsSuite(): TestSuite {
++    const suite = new TestSuite('AcademyDeadButtons 學府外圍按鈕都有回應');
++
++    suite.test('修業中、候選名單沒有子嗣：學府入口照樣回修業畫面', () => {
++        const LobbyScene = load('../assets/scripts/ui/scenes/LobbyScene').LobbyScene;
++        let opened = 0;
++        let guided = 0;
++        const session = {
++            roster: [], familyHost: { service: { members: () => [] } }, breedingBirthRecords: () => [],
++            currentYear: 2, isReworkSave: () => false, isAcademyActive: true,
++        };
++        withServices({ session }, () => {
++            const scene = Object.assign(Object.create(LobbyScene.prototype), {
++                _academyFlow: { enrollHost: {}, openFromMenu: () => { opened++; return new Promise(() => undefined); } },
++                _enqueueAcademyEmptyGuide: () => { guided++; },
++            });
++            scene._openAcademyFlow();
++        });
++        assert.equals(1, opened);
++        assert.equals(0, guided);
++    });
++
++    suite.test('開入學畫面出錯：給一句提示，不無聲卡住', async () => {
++        const toasts: string[] = [];
++        const flow = Object.assign(Object.create(flowProto()), {
++            _deps: { toast: (m: string) => toasts.push(m), isActive: () => false },
++            _t: (key: string) => key,
++            _hydrate: async () => undefined,
++            openEnroll: async () => { throw new Error('boom'); },
++        });
++        await flow.openFromMenu();
++        assert.equals('enroll.loading,sess.err.generic', toasts.join(','));
++    });
++
++    suite.test('培育中的子嗣：入學鈕按不下去時帶原因', () => {
++        const flow = Object.assign(Object.create(flowProto()), {
++            _deps: {
++                tokensLeft: () => 1, isActive: () => false,
++                nurtureBlockReasons: () => ['already-nurturing'],
++            },
++            _t: (key: string, ...args: unknown[]) => [key, ...args].join('|'),
++            _childIndex: 0, _notice: '',
++            enrollChildren: () => [{ id: 'c1', name: '甲', age: 16 }],
++            _chosenMentors: () => [{ name: '師', uid: 'u' }], _mentorSlots: () => 1, _ancestors: new Set(),
++            courseBiasAvailable: () => false,
++        });
++        const vm = flow._enrollModel();
++        assert.isFalse(vm.canEnroll);
++        assert.equals('enroll.err.failed|培育進行中', vm.notice);
++    });
++
++    suite.test('橫版入學畫面：入學鈕停用時看得到原因', () => {
++        const NOTE = '這位子嗣正任主事，卸下後才能入學';
++        const data = {
++            view: { texts: { acEnrollNotice: NOTE, acEnrollConfirmLabel: '入學' }, actives: {}, enabled: { btnAcEnrollConfirm: false } },
++            student: { artId: 'x' }, mentorArt: [], vm: { needToken: false, child: { stats: { str: 1, lea: 2, int: 3, pol: 4, cha: 5 } }, childCount: 1, mentors: [] },
++        } as never;
++        const screen = academyEnrollWideScreen(844, 390, data, (k) => k);
++        assert.equals(1, screen.items.filter((i) => i.k === 'text' && i.text === NOTE).length);
++    });
++
++    return suite;
++}
