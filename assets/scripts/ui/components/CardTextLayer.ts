@@ -19,6 +19,10 @@ interface TextRecord {
     rel: Vec3;
     /** 文字相對卡的縮放比 */
     relScale: Vec3;
+    /** 文字節點原本的本地位置／縮放（相對原父節點）；attach 前記下，detach 時還原。
+     *  搬移時 setParent 不改本地值，sync 寫的是本地值（相對文字層），不還原的話文字會跑掉 */
+    pos: Vec3;
+    scale: Vec3;
     /** 文字自己（不含卡）的透明度鏈 */
     ownAlpha: number;
     /** 文字節點原本是否有 UIOpacity；沒有的話 detach 時移除我們加的 */
@@ -85,6 +89,9 @@ export class CardTextLayer {
         // 先把所有相對量算好，再搬移（搬移後世界座標就不準了）
         const recs: TextRecord[] = [];
         for (const node of collectLabelNodes(card)) {
+            // 在 updateAlignment 之前記下原本的本地值（Widget 對齊會改 position）
+            const pos = new Vec3(node.position.x, node.position.y, node.position.z);
+            const scale = new Vec3(node.scale.x, node.scale.y, node.scale.z);
             const widget = node.getComponent(Widget);
             let widgetWasEnabled = false;
             if (widget) {
@@ -101,6 +108,8 @@ export class CardTextLayer {
                 parent: node.parent!,
                 siblingIndex: node.getSiblingIndex(),
                 active: node.active,
+                pos,
+                scale,
                 rel: new Vec3((wp.x - cw.x) / nz(cs.x), (wp.y - cw.y) / nz(cs.y), (wp.z - cw.z) / nz(cs.z)),
                 relScale: new Vec3(ws.x / nz(cs.x), ws.y / nz(cs.y), ws.z / nz(cs.z)),
                 ownAlpha: chainOpacity(node, card),
@@ -162,6 +171,9 @@ export class CardTextLayer {
             if (!node.isValid) continue;
             node.setParent(r.parent);
             node.setSiblingIndex(r.siblingIndex);
+            // 搬移期間 sync 寫的是相對文字層的本地值，這裡還原成原本相對父節點的位置與縮放
+            node.position = new Vec3(r.pos.x, r.pos.y, r.pos.z);
+            node.scale = new Vec3(r.scale.x, r.scale.y, r.scale.z);
             node.active = r.active;
             if (r.widget && r.widget.isValid) r.widget.enabled = r.widgetWasEnabled;
             // 沒有 UIOpacity 的文字：加的那個留著，透明度設回 255（視覺上等同沒有）

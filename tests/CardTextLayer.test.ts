@@ -8,13 +8,20 @@ import { Label, Sprite, UIOpacity, Vec3, Widget } from 'cc';
 import type { Node } from 'cc';
 import { CardTextLayer } from '../assets/scripts/ui/components/CardTextLayer';
 
+const nz = (v: number): number => (v === 0 ? 1 : v);
+
+/**
+ * 仿引擎行為：本地變換（position／scale，Cocos 的本地值）相對父節點；
+ * setParent 預設不改本地值（同 Cocos keepWorldTransform=false），所以搬家後世界座標會跟著本地值變。
+ * 旋轉與錨點這裡不建模（CardTextLayer 不寫它們）。
+ */
 class FakeNode {
     children: FakeNode[] = [];
     active = true;
     activeInHierarchy = true;
     isValid = true;
-    worldPosition = new Vec3(0, 0, 0);
-    worldScale = new Vec3(1, 1, 1);
+    position = new Vec3(0, 0, 0);
+    scale = new Vec3(1, 1, 1);
     private _parent: FakeNode | null = null;
     private readonly _components = new Map<unknown, any>();
 
@@ -25,6 +32,36 @@ class FakeNode {
         if (this._parent) this._parent.children = this._parent.children.filter((c) => c !== this);
         this._parent = v;
         if (v) v.children.push(this);
+    }
+
+    get worldPosition(): Vec3 {
+        const p = this._parent;
+        const lp = this.position;
+        if (!p) return new Vec3(lp.x, lp.y, lp.z);
+        const pw = p.worldPosition;
+        const ps = p.worldScale;
+        return new Vec3(pw.x + ps.x * lp.x, pw.y + ps.y * lp.y, pw.z + ps.z * lp.z);
+    }
+    set worldPosition(v: Vec3) {
+        const p = this._parent;
+        if (!p) { this.position = new Vec3(v.x, v.y, v.z); return; }
+        const pw = p.worldPosition;
+        const ps = p.worldScale;
+        this.position = new Vec3((v.x - pw.x) / nz(ps.x), (v.y - pw.y) / nz(ps.y), (v.z - pw.z) / nz(ps.z));
+    }
+
+    get worldScale(): Vec3 {
+        const p = this._parent;
+        const ls = this.scale;
+        if (!p) return new Vec3(ls.x, ls.y, ls.z);
+        const ps = p.worldScale;
+        return new Vec3(ps.x * ls.x, ps.y * ls.y, ps.z * ls.z);
+    }
+    set worldScale(v: Vec3) {
+        const p = this._parent;
+        if (!p) { this.scale = new Vec3(v.x, v.y, v.z); return; }
+        const ps = p.worldScale;
+        this.scale = new Vec3(v.x / nz(ps.x), v.y / nz(ps.y), v.z / nz(ps.z));
     }
 
     setParent(v: FakeNode): void { this.parent = v; }
@@ -48,11 +85,18 @@ class FakeNode {
     destroy(): void { this.parent = null; this.isValid = false; }
 }
 
+/** 本地變換快照（位置＋縮放），用來比對搬移前後是否完全一致 */
+const localSnap = (n: FakeNode): string =>
+    JSON.stringify([n.position.x, n.position.y, n.position.z, n.scale.x, n.scale.y, n.scale.z]);
+const worldSnap = (n: FakeNode): string =>
+    JSON.stringify([n.worldPosition.x, n.worldPosition.y, n.worldPosition.z, n.worldScale.x, n.worldScale.y, n.worldScale.z]);
+
 const asNode = (n: FakeNode): Node => n as unknown as Node;
 
-function makeLabel(name: string, x: number, y: number, withWidget = false): FakeNode {
+/** lx／ly 為相對父節點（卡）的本地偏移 */
+function makeLabel(name: string, lx: number, ly: number, withWidget = false): FakeNode {
     const n = new FakeNode(name);
-    n.worldPosition = new Vec3(x, y, 0);
+    n.position = new Vec3(lx, ly, 0);
     n.addComponent(Label);
     if (withWidget) {
         const w = n.addComponent(Widget);
@@ -69,13 +113,13 @@ function makeCard(host: FakeNode, name: string, x: number, y: number): { card: F
     card.worldPosition = new Vec3(x, y, 0);
     card.parent = host;
     new FakeNode(`${name}-bg`).parent = card;
-    const l1 = makeLabel(`${name}-l1`, x + 10, y + 5, true);
+    const l1 = makeLabel(`${name}-l1`, 10, 5, true);
     l1.parent = card;
     const icon = new FakeNode(`${name}-icon`);
     icon.parent = card;
-    const l2 = makeLabel(`${name}-l2`, x + 20, y + 8);
+    const l2 = makeLabel(`${name}-l2`, 20, 8);
     l2.parent = card;
-    const deep = makeLabel(`${name}-l3`, x + 30, y + 9);
+    const deep = makeLabel(`${name}-l3`, 30, 9);
     deep.parent = icon;
     return { card, labels: [l1, l2, deep] };
 }
@@ -213,6 +257,70 @@ export function createCardTextLayerSuite(): TestSuite {
         text.sync();
         text.detach();
         assert.equals(255, under.getComponent(UIOpacity).opacity, 'detach 後還原原值');
+    });
+
+    suite.test('同一張卡搬出搬回 20 次，本地座標與縮放完全不變（世界座標也不變）', () => {
+        const host = new FakeNode('host');
+        const a = makeCard(host, 'A', 100, 200);
+        a.card.worldScale = new Vec3(2, 2, 1);
+        const layer = new FakeNode('layer');
+        layer.parent = host;
+        const localBefore = a.labels.map(localSnap);
+        const worldBefore = a.labels.map(worldSnap);
+        const text = new CardTextLayer();
+        for (let i = 0; i < 20; i++) {
+            text.attach(asNode(a.card), asNode(layer));
+            text.sync();
+            text.detach();
+            assert.equals(localBefore.join('|'), a.labels.map(localSnap).join('|'), `第 ${i + 1} 次搬回後本地座標／縮放要與原本相同`);
+            assert.equals(worldBefore.join('|'), a.labels.map(worldSnap).join('|'), `第 ${i + 1} 次搬回後世界座標要與原本相同`);
+        }
+        assert.isTrue(a.labels.every((l) => l.parent && l.parent.name !== 'layer'), '搬回後文字不應留在文字層');
+    });
+
+    suite.test('卡中途移動、縮放後 detach：文字本地值回到原值，並仍貼在卡上', () => {
+        const host = new FakeNode('host');
+        const a = makeCard(host, 'A', 0, 0);
+        const layer = new FakeNode('layer');
+        layer.parent = host;
+        const localBefore = localSnap(a.labels[0]);
+        const text = new CardTextLayer();
+        text.attach(asNode(a.card), asNode(layer));
+        a.card.worldPosition = new Vec3(300, -50, 0);
+        a.card.worldScale = new Vec3(3, 3, 1);
+        text.sync();
+        text.detach();
+        assert.equals(localBefore, localSnap(a.labels[0]), '卡移動後 detach，文字本地座標要回到原值');
+        assert.equals(330, a.labels[0].worldPosition.x, '文字世界座標要跟著卡（x）');
+        assert.equals(-35, a.labels[0].worldPosition.y, '文字世界座標要跟著卡（y）');
+        assert.equals(3, a.labels[0].worldScale.x, '文字世界縮放要跟著卡');
+    });
+
+    suite.test('卡中途重排或銷毀後 detach 不出錯，文字本地值仍還原', () => {
+        const host = new FakeNode('host');
+        const a = makeCard(host, 'A', 100, 200);
+        const layer = new FakeNode('layer');
+        layer.parent = host;
+        const localBefore = localSnap(a.labels[0]);
+        const text = new CardTextLayer();
+        text.attach(asNode(a.card), asNode(layer));
+        // 搬出期間重排：把底圖移到最後，並讓卡在 host 裡移到最前
+        const bg = a.card.children.find((c) => c.name === 'A-bg')!;
+        bg.setSiblingIndex(a.card.children.length - 1);
+        a.card.setSiblingIndex(0);
+        text.sync();
+        text.detach();
+        assert.equals(localBefore, localSnap(a.labels[0]), '重排後 detach，文字本地值要還原');
+        assert.isTrue(a.labels[0].parent === a.card, '文字要回到卡下');
+
+        const b = makeCard(host, 'B', 0, -100);
+        const text2 = new CardTextLayer();
+        text2.attach(asNode(b.card), asNode(layer));
+        b.card.worldScale = new Vec3(2, 2, 1);
+        text2.sync();
+        b.card.isValid = false;
+        text2.detach();
+        assert.isTrue(b.labels.every((l) => l.parent === null), '卡銷毀後 detach，文字應銷毀不殘留');
     });
 
     return suite;
