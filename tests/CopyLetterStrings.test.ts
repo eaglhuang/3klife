@@ -34,13 +34,13 @@ export function createCopyLetterStringsSuite(): TestSuite {
     suite.test('繁中開場信件為規格 §2.1 推薦版，五段', () => {
         const paragraphs = loadLocale('zh-TW')[LETTER_KEY].split('\n\n');
         assert.equals(5, paragraphs.length);
-        assert.equals('朋友，剛才看到你又在玩《三國志2》……還是劉備？', paragraphs[0]);
-        assert.equals('準備好了，就按下：啟動宿命轉蛋。', paragraphs[4]);
+        assert.equals('頭好痛……這是哪裡？我是誰？', paragraphs[0]);
+        assert.equals('先出去看看吧。反正餅也吃完了。', paragraphs[4]);
     });
 
     suite.test('開場信件標題定稿，四語系不再是暫定（裁決修正令 COPY-01）', () => {
         const expected: Record<string, string> = {
-            'zh-TW': '致你的一封信', 'zh-CN': '致你的一封信', en: 'A letter for you', ja: 'あなたへの一通の手紙',
+            'zh-TW': '醒來', 'zh-CN': '醒来', en: 'Waking Up', ja: '目覚め',
         };
         for (const locale of LOCALES) {
             assert.equals(expected[locale], loadLocale(locale)['copy.letter.opening.title'], locale);

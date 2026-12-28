@@ -1,4 +1,5 @@
 // @spec-source → 首年目標清單規格；PROG-2-10062
+import { HOUSEHOLD_BREED_KEY } from '../../core/systems/AdultGate';
 /**
  * Year1GoalsController — 首年目標的領獎結算與大廳進度條文字（純邏輯，不依賴 cc）
  *
@@ -28,6 +29,8 @@ export interface Year1GoalsSessionPort {
     readonly currentYear: number;
     /** 有沒有培育畫面列得出來的子嗣；省略視為有 */
     readonly hasNurtureChild?: boolean;
+    /** 當家是否成年；省略視為成年（沿用原文案） */
+    isAdultHousehold?(): boolean;
     markYear1GoalClaimed(goalId: string): Promise<void>;
     /** 目標獎勵不算「本年家族入帳」，不能墊高榜單分數 */
     excludeFromYearSilverIncome(amount: number): void;
@@ -91,7 +94,7 @@ export class Year1GoalsController {
             return text === key ? args.reduce((out, arg, i) => out.replace(`{${i}}`, arg), zh) : text;
         };
         let actionText: string | null = null;
-        if (needChild) actionText = pending('year1.goal.first_talk.no_child', '先結親生個孩子，再回來陪孩子');
+        if (needChild) actionText = session.isAdultHousehold?.() === false ? t(HOUSEHOLD_BREED_KEY) : pending('year1.goal.first_talk.no_child', '先結親生個孩子，再回來陪孩子');
         else if (view.next) actionText = t(view.next.actionKey);
         // 第 6 步要到歲末才判定：講清楚怎麼走到那裡（玩笑括號拿掉，這句才不會被直式版截掉）
         // 第一年新流程的句子本身已講「看這一年的結算」，不再接尾句

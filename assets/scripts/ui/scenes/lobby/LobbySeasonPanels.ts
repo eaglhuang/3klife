@@ -227,6 +227,7 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
         get currentYear() { return services().session.gameTime.currentYear; },
         // 與 NurtureFlowController.candidates() 同條件：在世且已開獎（有 fate）、尚未畢業
         get hasNurtureChild() { return services().session.roster.some((g) => !!g.fate && g.status !== 'dead' && !(g as { graduationRating?: string }).graduationRating); },
+        isAdultHousehold: () => services().session.isAdultHousehold(),
         markYear1GoalClaimed: (goalId) => services().session.markYear1GoalClaimed(goalId),
         excludeFromYearSilverIncome: (amount) => services().session.excludeFromYearSilverIncome(amount),
     };

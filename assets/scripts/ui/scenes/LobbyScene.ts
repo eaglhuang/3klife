@@ -3171,7 +3171,7 @@ export class LobbyScene extends Component {
         const i18n = services().i18n;
         const params = guard.messageParams ?? {};
         const speech = guard.messageKey === 'ui.academy.empty_guard.too_young_home_desc'
-            ? i18n.tr(guard.messageKey, '少主目前約 {0} 歲，入學需滿 {1} 歲。每 4 季長 1 歲，大約還要 {2} 季才能報名。別急，先回府陪陪孩子吧！', String(params.currentAge ?? 0), String(params.minAge ?? 0), String(params.seasonsRemaining ?? 1))
+            ? i18n.tr(guard.messageKey, '當家目前約 {0} 歲，入學需滿 {1} 歲。每 4 季長 1 歲，大約還要 {2} 季才能報名。別急，先回府陪陪孩子吧！', String(params.currentAge ?? 0), String(params.minAge ?? 0), String(params.seasonsRemaining ?? 1))
             : i18n.t(guard.messageKey ?? 'ui.academy.empty_guard.no_child_desc', String(params.minAge ?? 0));
         const route = guard.actionRedirectRoute;
         this._guideQueue.enqueue({
@@ -3672,7 +3672,7 @@ export class LobbyScene extends Component {
                 const unveiled = payload as UnveilingEvent | undefined;
                 const unveiledGeneral = services().session.roster.find((g) => g.id === unveiled?.generalId);
                 const name = unveiledGeneral ? formatGeneralDisplayName(unveiledGeneral.name, unveiledGeneral.title) : '子嗣';
-                services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.nurture.unveil_toast', '{0} 滿 5 歲開獎！請到「開獎・培育」選宿命（滿 15 歲可培育）', name), duration: 3, level: 'important', lobby: true });
+                services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.nurture.unveil_toast', '{0} 滿 5 歲，天賦揭曉！請到「開獎・培育」選宿命（滿 15 歲可培育）', name), duration: 3, level: 'important', lobby: true });
                 this._refreshNurtureFlow();
             }),
             event.on(GAME_SESSION_EVENTS.SeasonAdvanced, () => { this._refreshNurtureFlow(); }),
@@ -9380,7 +9380,7 @@ export class LobbyScene extends Component {
                 ? services().i18n.tr('ui.season_story.fast_forward_reason', FAST_FORWARD_REASON_TEXT.story)
                 : FAST_FORWARD_REASON_TEXT[result.reason];
             services().event.emit('SHOW_TOAST', {
-                message: `快進 ${result.seasons} 季，來到${where}：${reason}`,
+                message: `快轉 ${result.seasons} 季，來到${where}：${reason}`,
                 duration: 3,
             });
             // 快轉沒有季度結算窗：大廳任務的成敗與入帳總額用提示補上（PROG-2-9130）

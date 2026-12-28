@@ -192,7 +192,7 @@ export function createFirstYearFinalTextSuite(): TestSuite {
         assert.equals('甲\n\n' + ending, firstYearOpeningLetterBody('甲\n\n準備好了，就按下：啟動宿命轉蛋。', ending));
         assert.isTrue(read('assets/scripts/ui/scenes/LobbyScene.ts').includes(ending));
         const first = introPanelsFor(true, (_key, zh) => zh);
-        assert.isTrue(first[1].text.endsWith('六位少年正在等你。'));
+        assert.isTrue(first[1].text.endsWith('醒來卻忘了。'));
         assert.isFalse(first[3].text.includes('轉蛋'));
         assert.equals('推開大門', first[3].button);
         const old = introPanelsFor(false, (_key, zh) => zh);

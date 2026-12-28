@@ -38,7 +38,7 @@
   "ui.warehouse.confirm.no": "先不要",
   "ui.warehouse.confirm.yes": "擴大倉庫",
   "ui.warehouse.res.expanded": "倉庫變大了，現在放得下 {0} 件。",
-  "ui.warehouse.res.lackGems": "靈玉不夠，要 {0}，現在有 {1}。",
+  "ui.warehouse.res.lackGems": "靈玉不足，要 {0}，現在有 {1}。",
   "ui.warehouse.res.locked": "鎖住了。",
   "ui.warehouse.res.unlocked": "解鎖了。",
   "ui.warehouse.res.error": "沒成功，晚點再試一次。"

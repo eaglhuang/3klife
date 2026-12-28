@@ -30,7 +30,7 @@ export const FUN_LINES: readonly FunLine[] = [
     { id: 'fun.zhang-he.01', speakerId: 'zhang-he', text: '在這渾沌的亂世中，唯有主公的選擇，才配得上我這華麗的謝幕。', scenes: ['first-appearance'] },
     { id: 'fun.letter.01', speakerId: null, text: '老朋友，好久不見。', scenes: ['opening-letter'] },
     { id: 'fun.letter.02', speakerId: null, text: '我們在這裡準備了一個『夢境觀測位』。', scenes: ['opening-letter'] },
-    { id: 'fun.letter.03', speakerId: null, text: '只要你戴上這副全息頭盔，我就能帶你親自走一趟那片滾滾長江。', scenes: ['opening-letter'] },
+    { id: 'fun.letter.03', speakerId: null, text: '反正餅也吃完了。', scenes: ['opening-letter'] },
     { id: 'fun.letter.04', speakerId: null, text: '去選一個吧。', scenes: ['opening-letter'] },
     { id: 'fun.letter.05', speakerId: null, text: '你準備好……改寫那段青山依舊的歷史了嗎？', scenes: ['opening-letter'] },
     { id: 'fun.redface.01', speakerId: null, text: '主公，妾身若搭馬車需三天，若有 0.99 盤纏，即刻便到。', scenes: [] },

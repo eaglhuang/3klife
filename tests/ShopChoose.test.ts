@@ -60,12 +60,12 @@ export function createShopChooseSuite(): TestSuite {
         assert.isTrue(!c.getView().actives.shopConfirm);
     });
 
-    suite.test('靈玉不夠：金鈕灰、寫還差多少、按買沒反應', async () => {
+    suite.test('靈玉不足：金鈕灰、寫還差多少、按買沒反應', async () => {
         const { c, st } = rig(60);
         c.select(5);
         const v = c.getView();
         assert.isTrue(!v.enabled.btnShopBuy);
-        assert.equals('靈玉不夠', v.texts.shopBuyLabel);
+        assert.equals('靈玉不足', v.texts.shopBuyLabel);
         assert.equals('還差靈玉 40', v.texts.shopShortage);
         assert.isTrue(!c.askBuy());
         assert.equals(60, st.gems);

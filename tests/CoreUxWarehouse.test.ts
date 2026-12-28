@@ -103,7 +103,7 @@ export function createCoreUxWarehouseSuite(): TestSuite {
         assert.equals('type', h.flow.sort);
     });
 
-    suite.test('擴大倉庫：多放 20 件先問，價格 50、100、200、200；先不要不扣；靈玉不夠不擴', () => {
+    suite.test('擴大倉庫：多放 20 件先問，價格 50、100、200、200；先不要不扣；靈玉不足不擴', () => {
         const h = rig(5, { gems: 1000 });
         const costs: number[] = [];
         for (let i = 0; i < 4; i++) {
@@ -120,7 +120,7 @@ export function createCoreUxWarehouseSuite(): TestSuite {
         const poor = rig(5, { gems: 10 });
         poor.flow.act('expand'); poor.flow.act('yes');
         assert.equals(0, poor.s.spent);
-        assert.isTrue(poor.texts().includes('靈玉不夠，要 50，現在有 10。'));
+        assert.isTrue(poor.texts().includes('靈玉不足，要 50，現在有 10。'));
     });
 
     suite.test('放滿了一進來就跳出擴大倉庫；放到最大時「多放 20 件」變灰', () => {

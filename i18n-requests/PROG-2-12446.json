@@ -276,7 +276,7 @@
     },
     {
       "key": "ui.warehouse.res.lackGems",
-      "zhTW": "靈玉不夠，要 {0}，現在有 {1}。",
+      "zhTW": "靈玉不足，要 {0}，現在有 {1}。",
       "screen": "warehouse",
       "maxWidth": 27,
       "note": "倉庫畫面的說明或按鈕，白話短句；{0}{1} 為數字，不帶他／她。"

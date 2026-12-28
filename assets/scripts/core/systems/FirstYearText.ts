@@ -36,7 +36,7 @@ export function isReworkSaveActive(): boolean { return reworkSaveSource?.() === 
 
 /** 第一年典禮改用的鍵與定稿字（使用者核准句） */
 export const FIRST_YEAR_CEREMONY_TEXT = {
-    roast: ['ui.ceremony.roast.first_year', '評審團擦了擦眼鏡：「今年先坐台下鼓掌。別急，台階我已經幫你擦好了，明年上來踩！」'],
+    roast: ['ui.ceremony.roast.first_year', '評審團揉了揉眼睛：「今年先坐台下鼓掌。別急，台階我已經幫你擦好了，明年上來踩！」'],
     hintOut: ['ui.ceremony.act3.hint.out_first_year', '第 {0} 年冠軍賞將提升到 {1} 銀兩＋{2} 靈玉，多交朋友、多練本事，明年再來衝榜！'],
     crowdWin3: ['ui.ceremony.crowd.win.3_first_year', '{0}先預約明年的慶功宴，烤雞誰請客？'],
 } as const;

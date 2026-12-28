@@ -41,6 +41,6 @@
   {"id": "npc_37", "name": "韓鹽販", "role": "遠行商旅", "scene": "mkt_guild", "slots": [1, 2, 3, 4, 5], "irregular": true},
   {"id": "npc_38", "name": "蘇阿婆", "role": "看廟與掃街阿婆", "scene": "mkt_street", "slots": [1, 3, 5]},
   {"id": "npc_39", "name": "游醫方先生", "role": "行腳採藥人", "scene": "mkt_clinic", "slots": [2, 3, 4], "irregular": true},
-  {"id": "npc_40", "name": "怪茶販老翁", "role": "神祕在野方士（左慈伏筆）", "scene": "mkt_teahouse", "slots": [5], "irregular": true}
+  {"id": "npc_40", "name": "怪茶販老翁", "role": "神祕方士", "scene": "mkt_teahouse", "slots": [5], "irregular": true}
  ]
 }

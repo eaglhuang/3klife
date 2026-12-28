@@ -1,13 +1,13 @@
 {
   "shopChoose.bought": "買了{0}，手上有 {1} 個",
-  "shopChoose.short": "靈玉不夠，沒有買成",
+  "shopChoose.short": "靈玉不足，沒有買成",
   "shopChoose.error": "買{0}時出了問題，請看背包和靈玉",
   "shopChoose.buy": "買 1 個",
   "shopChoose.no": "不買了",
   "shopChoose.yes": "買下來",
   "shopChoose.price": "靈玉 {0}",
   "shopChoose.owned": "手上有 {0} 個",
-  "shopChoose.cant": "靈玉不夠",
+  "shopChoose.cant": "靈玉不足",
   "shopChoose.lack": "還差靈玉 {0}",
   "shopChoose.ask": "買 1 個{0}？",
   "shopChoose.after": "花掉靈玉 {0}，買完剩 {1}。"

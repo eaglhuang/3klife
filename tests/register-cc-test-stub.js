@@ -221,7 +221,7 @@ const baseCcStub = {
     clear() { this._pool.length = 0; }
     size() { return this._pool.length; }
   },
-  assetManager: { releaseAsset() {}, loadAny(_req, cb) { cb?.(null, null); } },
+  assetManager: { releaseAsset() {}, loadAny(...args) { args.reverse().find((a) => typeof a === 'function')?.(null, null); } },
   AssetManager: class {},
   Asset: class {},
   resources: {

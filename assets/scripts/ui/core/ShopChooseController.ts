@@ -4,7 +4,7 @@
  *
  * 一頁看完全部商品（最多 6 格）；點一格只是選中，右邊看說明，按「買 1 個」跳一次確認，
  * 確認「買下來」才扣錢發貨（取代舊畫面「同一列按兩次」）。
- * 錢不夠：金鈕灰掉寫「靈玉不夠」，並說還差多少。價格、功能、扣款發貨沿用 ItemShopPricing，這裡不改。
+ * 錢不夠：金鈕灰掉寫「靈玉不足」，並說還差多少。價格、功能、扣款發貨沿用 ItemShopPricing，這裡不改。
  * 貨幣（gems）一律叫「靈玉」；舊鍵的譯文是舊名稱，所以含貨幣名的句子改用 shopChoose.jade.* 鍵。
  *
  * texts / actives / enabled 的 key 等於 shop-choose-main(.portrait).json 節點 id（測試逐一比對）。
@@ -129,7 +129,7 @@ export class ShopChooseController {
             const bought = await purchaseShopOffer(offer, 1, wallet, async (id, q) => { await this._deps.grant(id, q); });
             this._notice = bought
                 ? this._t('shopChoose.bought', '買了{0}，手上有 {1} 個', name, this._deps.owned(offer.itemId))
-                : this._t('shopChoose.jade.short', '靈玉不夠，沒有買成');
+                : this._t('shopChoose.jade.short', '靈玉不足，沒有買成');
             return bought;
         } catch {
             this._notice = this._t('shopChoose.jade.error', '買{0}時出了問題，請看背包和靈玉', name);
@@ -189,7 +189,7 @@ export class ShopChooseController {
             texts.shopBuyPrice = this._t('shopChoose.jade.price', '靈玉 {0}', offer.price);
             enabled.btnShopBuy = affordable && !this._confirming && !this._busy;
             if (!affordable) {
-                texts.shopBuyLabel = this._t('shopChoose.jade.cant', '靈玉不夠');
+                texts.shopBuyLabel = this._t('shopChoose.jade.cant', '靈玉不足');
                 texts.shopShortage = this._t('shopChoose.jade.lack', '還差靈玉 {0}', offer.price - gems);
                 actives.shopShortage = true;
             }

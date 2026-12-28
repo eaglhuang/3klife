@@ -31,8 +31,8 @@ export interface IntroPanel {
 /** 第一幕四個分鏡：黑場古文 → Win95 信件 → 像素回憶 → 時空漩渦 */
 export const INTRO_PANELS: readonly IntroPanel[] = Object.freeze([
     { id: 'ancient', text: '天下大勢，分久必合，合久必分。\n祖紋命篆在黑暗中浮現，一個名字接著一個名字。', button: '繼續' },
-    { id: 'letter', text: '你是不是又在回味那段三國舊作？\n遺憾，是可以被改寫的。\n我們為你備好了夢境觀測位與全息頭盔，幾位脾氣很硬、卻願意跟隨你的宿命之將，正在等你。', button: '繼續' },
-    { id: 'pixel', text: '熟悉的像素地圖、六大諸侯的頭像……\n六色因子的光痕正侵入舊日的記憶。', button: '繼續' },
+    { id: 'letter', text: '不知道睡了多久，好像做了一個很長的夢。\n夢裡有人一直喊你的名字，醒來卻忘了。', button: '繼續' },
+    { id: 'pixel', text: '眼前閃過一張地圖、幾張沒見過的臉……\n怎麼覺得，好像在哪裡見過？', button: '繼續' },
     { id: 'vortex', text: '白點擴散成漩渦，舊日的靈魂被吸進命盤裂口，\n轉蛋盤自遠而近飛來。', button: '開始宿命轉蛋', buttonKey: 'ui.opening.intro.p4_button' },
 ]);
 
@@ -62,7 +62,7 @@ export function shouldMountOpeningFirst(isNewPlayer: boolean, openingPhase: stri
  */
 export function introPanelsFor(firstYear: boolean, tr: (key: string, zhTW: string) => string): IntroPanel[] {
     const overrides: Record<number, readonly [string, string]> = firstYear ? {
-        1: ['ui.opening.intro.p2_first_year', '你是不是又在回味那段三國舊作？\n遺憾，是可以被改寫的。\n我們為你備好了夢境觀測位與全息頭盔，六位少年正在等你。'],
+        1: ['ui.opening.intro.p2_first_year', '不知道睡了多久，好像做了一個很長的夢。\n夢裡有人一直喊你的名字，醒來卻忘了。'],
         3: ['ui.opening.intro.p4_first_year', '白點擴散成漩渦，舊日的靈魂被吸進命盤裂口。'],
     } : {};
     return INTRO_PANELS.map((panel, i) => {
