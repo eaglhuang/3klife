@@ -333,3 +333,56 @@ export function statusDiscScreenPx(screenScale: number, near: boolean): number {
 export function statusGlyphFontSize(): number {
   return STATUS_DISC_DESIGN_PX;
 }
+
+/**
+ * 頭頂圖示列幾何（名牌座標，PROG-2-12792）。
+ * 相鄰圖示間距：字級 48 與盤同寬，間距太小三個字會黏成一串，故拉到 20。
+ */
+export const STATUS_ICON_GAP = 20;
+/** 角標（回合數／層數）框寬高；框放在盤外（上下緣角落），不與字的框重疊 */
+export const STATUS_BADGE_W = 28;
+export const STATUS_BADGE_H = 26;
+
+export interface StatusLocalRect {
+  /** 左下角 x（相對於圖示中心） */
+  x: number;
+  /** 左下角 y（相對於圖示中心） */
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** 第 index 格圖示中心的 x（名牌座標；startX 為圖示列起點） */
+export function statusSlotCenterX(index: number, startX = 0): number {
+  return startX + STATUS_DISC_DESIGN_PX / 2 + index * (STATUS_DISC_DESIGN_PX + STATUS_ICON_GAP);
+}
+
+/** 字（圖示盤）的框，相對於圖示中心 */
+export function statusGlyphLocalRect(): StatusLocalRect {
+  const h = STATUS_DISC_DESIGN_PX / 2;
+  return { x: -h, y: -h, w: STATUS_DISC_DESIGN_PX, h: STATUS_DISC_DESIGN_PX };
+}
+
+/**
+ * 角標框，相對於圖示中心。回合數在盤下緣右角（盤下方），層數在盤上緣右角（盤上方）；
+ * 右緣貼盤右緣，上下各離盤 1px，與字的框不重疊。
+ */
+export function statusBadgeLocalRect(which: 'turns' | 'stack'): StatusLocalRect {
+  const half = STATUS_DISC_DESIGN_PX / 2;
+  const x = half - STATUS_BADGE_W;
+  const y = which === 'turns' ? -half - 1 - STATUS_BADGE_H : half + 1;
+  return { x, y, w: STATUS_BADGE_W, h: STATUS_BADGE_H };
+}
+
+/** 兩個矩形是否重疊（邊緣相接不算重疊） */
+export function statusRectsOverlap(a: StatusLocalRect, b: StatusLocalRect): boolean {
+  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+}
+
+/**
+ * 圓盤退路（PROG-2-12792）：圖集 disc 還沒載到時用 Graphics 畫底盤；載到後只留圖集那層。
+ * 回傳兩層各自是否顯示，保證恰好一層可見。
+ */
+export function statusDiscLayers(atlasReady: boolean): { atlas: boolean; fallback: boolean } {
+  return { atlas: atlasReady, fallback: !atlasReady };
+}
