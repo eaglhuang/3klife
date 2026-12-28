@@ -27,6 +27,7 @@ import {
     type AcademyReplacementStorageLike,
 } from '../../core/systems/nurture/AcademyReplacementStore';
 import type { ReplacementCandidateInput } from '../../core/systems/nurture/AcademyReplacementTeacher';
+import type { ReplacementGeneralFact } from '../../core/systems/nurture/AcademyReplacementCandidateSource';
 import type { AcademyReplacementNoticeView, NoticeButton } from './AcademyReplacementNoticeModel';
 
 /** 開關的本機儲存 key（與延期表分開；值 '1' 為開，其餘（含缺值）為關） */
@@ -38,12 +39,17 @@ export interface AcademyReplacementNoticeDeps {
     storage: AcademyReplacementStorageLike | null;
     /** 武將名冊查詢：查無回 null（不在名冊）；有回狀態（dead 視為不在名冊） */
     generalStatusOf(id: string): { status?: unknown } | null;
-    /** 人選來源（轉蛋教官卡、退役武將教官）；沒接＝空清單，告示只給「先請代課」 */
-    candidates?(): readonly ReplacementCandidateInput[];
+    /** 人選來源的名冊事實（陣亡、出征、被囚等），以來源武將 id 為鍵；沒接＝不擋來源武將（只看教官卡本身） */
+    candidateGeneralFacts?(): ReadonlyMap<string, ReplacementGeneralFact>;
     /** 顯示告示；沒接＝不跳（延期表仍照常推進） */
     show?(view: AcademyReplacementNoticeView, press: (button: NoticeButton) => void): void;
     /** 收起告示 */
     hide?(): void;
+}
+
+/** 開關是否開著（給呼叫端直接用本機儲存判斷，不必自己組 store） */
+export function readAcademyReplacementNoticeEnabledIn(storage: AcademyReplacementStorageLike | null): boolean {
+    return readAcademyReplacementNoticeEnabled(storage ? createKeyValueStoreFromStorage(storage) : null);
 }
 
 export function readAcademyReplacementNoticeEnabled(store: AcademyReplacementKeyValueStore | null): boolean {

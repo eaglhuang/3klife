@@ -39,6 +39,7 @@ import { isQaSortieRequested } from '../../core/systems/QaBattleHooks';
 import { houseLearningLevel, readHouseLearningState } from '../../core/systems/nurture/AcademyHouseLearning';
 import { buildAcademyRunRecapText } from '../../core/systems/nurture/AcademyRunRecapWire';
 import { getAcademyRival } from '../../core/systems/nurture/AcademyRival';
+import { replacementFactOfBlocks, type ReplacementGeneralFact } from '../../core/systems/nurture/AcademyReplacementCandidateSource';
 import { academyRunCountersOf, settleAcademyAchievements } from '../../core/systems/nurture/AcademyAchievementSettle';
 import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
 import { academyTraitDisplayName } from '../core/AcademyChronicleText';
@@ -2829,6 +2830,12 @@ export class LobbyScene extends Component {
                 generalStatusOf: (id) => {
                     const general = session.roster.find((g) => g.id === id);
                     return general ? { status: general.status } : null;
+                },
+                // 人選來源的名冊事實（陣亡、出征、趕路、任務中等）：一次彙整，不逐個重算
+                candidateGeneralFacts: () => {
+                    const facts = new Map<string, ReplacementGeneralFact>();
+                    for (const f of session.missionGeneralFacts()) facts.set(f.id, replacementFactOfBlocks(f.block));
+                    return facts;
                 },
             },
             lockedMentorIds: (childId) => services().nurture.lockedMentorIdsForRetake(childId),

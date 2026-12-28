@@ -151,9 +151,12 @@ import {
     academyReplacementBadgeOf,
     commitAcademyReplacementDeferrals,
     isGeneralInRosterForVacancy,
+    readAcademyReplacementNoticeEnabledIn,
     runAcademyReplacementRound,
     type AcademyReplacementNoticeDeps,
 } from './AcademyReplacementRound';
+import { buildAcademyReplacementCandidates, type ReplacementGeneralFact } from '../../core/systems/nurture/AcademyReplacementCandidateSource';
+import type { ReplacementCandidateInput } from '../../core/systems/nurture/AcademyReplacementTeacher';
 import { summerCampStartTurn, type AcademySummerCampPolicy } from '../../core/systems/nurture/AcademySummerCamp';
 import { ACADEMY_SUMMER_CAMP_SELECT_SLOTS, pickAcademySummerCampSelectItem } from './AcademySummerCampSelectView';
 import { dispatchKnowledgeShopTap, type KnowledgeShopBuyPayload, type KnowledgeShopTab } from './AcademyKnowledgeShopView';
@@ -732,7 +735,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         }
         // 讀完就收掉「讀取中」，不讓它停在畫面上
         this._deps.hideToast?.();
-        // 先生空位告示：開關關閉時 _refreshReplacement 直接返回，不推算、不跳
+        // 先生空位告示：開關關閉時不讀教官卡、_refreshReplacement 直接返回，不推算、不跳
+        await this._loadReplacementCards();
         this._refreshReplacement();
         if (this._deps.isActive()) await this.openSession();
         else await this.openEnroll();
@@ -749,12 +753,43 @@ export class AcademyFlowController<H extends AcademyHostLike> {
             turn: snap.currentTurn,
             mentors: (snap.gimmickStatePayload as { mentors?: unknown }).mentors,
             isGeneralInRoster: (id) => isGeneralInRosterForVacancy(dep.generalStatusOf(id)),
-            candidates: dep.candidates?.() ?? [],
+            candidates: this._replacementCandidates(snap),
             prev: this._replacement,
         });
         if (!res.ran) return;
         this._replacement = res.state;
         this._deps.onChanged?.();
+    }
+
+    /** 告示開著時才讀一次教官卡（人選來源）；失敗就沿用舊的快取，不擋進學府 */
+    private async _loadReplacementCards(): Promise<void> {
+        const dep = this._deps.replacementNotice;
+        if (!dep || !readAcademyReplacementNoticeEnabledIn(dep.storage)) return;
+        try {
+            this._mentorArchive = await this._deps.loadMentorCards();
+        } catch (err) {
+            console.warn('[AcademyFlow] 讀取教官卡失敗（先生空位人選）', err);
+        }
+    }
+
+    /** 人選來源：轉蛋教官卡與退役教官，排除已任教、借調中、陣亡與不可請來的武將（規則見 AcademyReplacementCandidateSource） */
+    private _replacementCandidates(snap: Readonly<AcademyStateSnapshot>): ReplacementCandidateInput[] {
+        const dep = this._deps.replacementNotice;
+        if (!dep) return [];
+        const child = this._currentChild();
+        const facts: ReadonlyMap<string, ReplacementGeneralFact> = dep.candidateGeneralFacts?.() ?? new Map<string, ReplacementGeneralFact>();
+        return buildAcademyReplacementCandidates({
+            cards: this._mentorArchive.map((c) => ({
+                uid: c.uid,
+                sourceGeneralId: c.sourceGeneralId,
+                source: c.source,
+                retiredAge: c.retiredAge,
+                specialty: c.generalSnapshot ? topTwoLegacyStats(c.generalSnapshot)[0] : '',
+            })),
+            seats: (snap.gimmickStatePayload as { mentors?: unknown }).mentors,
+            lockedUids: this._deps.lockedMentorIds(child?.id),
+            generalFactOf: (id) => facts.get(id),
+        });
     }
 
     /** 進學府頁時跳告示一張；戰鬥、打斷、劇情中不跳（只在修業閒置時跳） */
