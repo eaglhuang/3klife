@@ -7,7 +7,7 @@
  *   toneConflict     相鄰段 tone 不相容
  *   duplicateInLetter 同一封信內同一段落 id 出現兩次
  *   repeatWithinWindow 近 2 封內重複用過的段落（放寬不重複時才會發生；應為 0）
- *   emptySegment     空段（段落文字為空或段數不是 6）
+ *   emptySegment     空段（段落文字為空或段數不是 6）。日常信：開頭（或大事段）、近況或最近互動、結尾俱全（總PM 12/29 裁定②）
  *   leftoverPlaceholder 留有未替換的佔位符（emoji 代號除外）
  *   recentRelaxed／toneFallback 放寬次數（應為 0）
  *
@@ -292,7 +292,8 @@ function run(total, seqFor, label, withAtt) {
             const slotsHave = (k) => res.lines.some((l) => l.slot === k);
             if (withAtt && res.attitude === 'cold') {
                 if (res.lines.length < 1 || res.lines.length > 2 || !slotsHave('open')) c.emptySegment++;
-            } else if (res.lines.length < 3 || res.lines.length > 5 || !slotsHave('open') || !slotsHave('status') || !slotsHave('close')) {
+            } else if (res.lines.length < 3 || res.lines.length > 5 || !(slotsHave('open') || slotsHave('major')) || !(slotsHave('status') || slotsHave('recent')) || !slotsHave('close')) {
+                // 總PM 12/29 裁定：大事段可當開頭（①）；近況段或最近互動段至少一個（②）。此為規格變更，非放寬。
                 c.emptySegment++;
             }
             let prevTone = null;

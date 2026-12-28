@@ -891,7 +891,8 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         steps = ['open', major ? 'major' : (memoryEvent ? 'memory' : 'status')];
     } else if (plan) {
         // 往事段排在最近互動句之前：段數上限只擋可選段，先排往事才不會被最近互動句擠掉（送禮、打仗、過節要進信）
-        steps = ['open', ...(major ? (['major'] as const) : []), 'status',
+        // 大事有就當開頭（major 排最前，open 略過）；沒有大事才用一般開場
+        steps = [...(major ? (['major'] as const) : []), 'open', 'status',
             'memory', ...(recentLine ? (['recent'] as const) : []), 'reply', 'question', 'close'];
     } else {
         steps = [...SLOT_ORDER];
@@ -901,6 +902,8 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
 
     // 喪事、敗仗：大事段放最前面；之後的句子只能是安靜、陪伴的句子；不接最近互動句（多半是玩樂的往事）
     const quietLetter = plan !== null && major !== null && MAJOR_NO_JOKE.has(major.kind);
+    // 近況段可省：有最近互動句就不必另有近況（總PM 12/29 裁定②：近況或最近互動至少一個）
+    const statusOptional = recentLine !== null && !quietLetter;
     if (quietLetter && steps.indexOf('major') > 0) steps = ['major', ...steps.filter((x) => x !== 'major')];
 
     const picks: Pick[] = [];
@@ -954,8 +957,10 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         }
 
         const slot = step;
+        // 大事已當開頭：略過開場段（總PM 12/29 裁定①）
+        if (slot === 'open' && majorPicked !== null) continue;
         const pool = (people[slot] ?? []).filter(isLive);
-        const optional = OPTIONAL_SLOTS.indexOf(slot) >= 0;
+        const optional = OPTIONAL_SLOTS.indexOf(slot) >= 0 || (slot === 'status' && statusOptional);
         // 舊行為：提問段在前四段已有時省略（網頁舊版）
         if (!plan && slot === 'question' && picks.length >= 4) continue;
         // 態度第二版：提問依態度機率；段數上限（保留一格給結尾）
@@ -966,7 +971,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         // 段數上限（非冷淡、非喪事日常信）：可選段要留得下後面必有的段（開頭已在、近況、結尾、大事、最近互動），否則不放，避免事後拿掉段讓語氣鏈對不上
         if (plan && attLevel !== 'cold' && !quietLetter && optional && !(slot === 'reply' && mustReply)) {
             const idx = steps.indexOf(step);
-            const laterFixed = steps.slice(idx + 1).filter((x) => x === 'status' || x === 'close' || x === 'major' || x === 'recent').length;
+            const laterFixed = steps.slice(idx + 1).filter((x) => (x === 'status' && !statusOptional) || x === 'close' || x === 'major' || x === 'recent').length;
             if (picks.length + 1 + laterFixed > DAILY_MAX_LINES) continue;
         }
 
@@ -1040,7 +1045,8 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             cands = pool.filter(baseOk);
         }
         if (cands.length === 0) {
-            if (optional && !(slot === 'reply' && mustReply)) continue; // 條件不成立或池子不夠：這段省略，不留空段
+            // 條件不成立或池子不夠：這段省略，不留空段；回法池不合（含語氣不接）時省略，由下方「接上一封的回法」補中性回法，不丟回應（總PM 12/29 裁定③）
+            if (optional) continue;
             // 必有段（開頭、近況、結尾）池子不夠：不硬拼
             throw new Error(`red-letter: empty slot ${situation.personId}/${slot}`);
         }
@@ -1064,6 +1070,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         prevTone = seg.tone;
     }
 
+    if (plan && attLevel !== 'cold' && !quietLetter && !picks.some((p) => p.slot === 'status' || p.slot === 'recent')) throw new Error(`red-letter: empty slot ${situation.personId}/status`);
     // 問題段若自帶回法（網頁日常段落），回法以它為準；否則用人物的通用回法
     // 沒提問：回法對應她的近況（statusChoices），不用通用的提問回法
     const questionPick = picks.find((p) => p.slot === 'question');
@@ -1079,10 +1086,10 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
 
     // 接上一封的回法：一定放在信首；池子用完就只放回法句本身
     if (mustReply && !picks.some((p) => p.slot === 'reply')) {
-        const oAt0 = picks.findIndex((p) => p.slot === 'open');
-        picks.splice(oAt0 + 1, 0, { slot: 'reply', seg: { id: `reply.bare.${situation.personId}.${situation.seq}`, tone: 'calm', text: '{prevReplyLine}' }, reason: '接上一封的回法（回應句池用完，只放回法）' });
+        const oAt0 = picks.findIndex((p) => p.slot === 'open' || p.slot === 'major');
+        picks.splice(oAt0 + 1, 0, { slot: 'reply', seg: { id: `reply.bare.${situation.personId === 'huang_yueying' ? 'hyy' : 'ssx'}.${situation.seq}`, tone: 'calm', text: '{prevReplyLine}' }, reason: '接上一封的回法（回應句池用完，只放回法）' });
     }
-    const oAt = picks.findIndex((p) => p.slot === 'open');
+    const oAt = picks.findIndex((p) => p.slot === 'open' || p.slot === 'major');
     const replyAt = picks.findIndex((p) => p.slot === 'reply');
     if (mustReply && replyAt > oAt + 1) picks.splice(oAt + 1, 0, ...picks.splice(replyAt, 1));
     const topicText = choiceTextFor(content, situation.personId, prev);
