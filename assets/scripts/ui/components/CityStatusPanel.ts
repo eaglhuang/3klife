@@ -28,6 +28,7 @@ import {
     type StatKey,
     type UpgradeChecklist,
 } from '../../core/economy/CityStatusFake';
+import { officialsView, type OfficialCell } from '../../core/economy/CityOfficialsFake';
 import { tr } from '../world/anim/WorldMapI18n';
 
 const W = 390;
@@ -45,6 +46,16 @@ const FONT_TITLE = 14;
 const FONT_COND = 13;
 const FONT_STAT = 12;
 const INNER_W = W - PAD * 2;
+const FONT_OFFICE = 16;
+const FONT_OFFICIAL_NAME = 14;
+const FONT_ATTR = 13;
+const COLS = 4;
+const CELL_W = 84;
+const CELL_GAP = 8;
+const CELL_H = 150;
+const SECTION_H = 26;
+const SECTION_GAP = 8;
+const AVATAR_R = 22;
 
 const COLOR_TEXT = new Color(40, 34, 28, 255);
 const COLOR_SUB = new Color(120, 110, 96, 255);
@@ -62,7 +73,13 @@ export interface CityStatusHandlers {
     onGo?: (stat: StatKey) => void;
     /** 玩家按「升為大城」等大鈕 */
     onUpgrade?: () => void;
+    /** 官員頁：按一格已開放的官位，傳入官職 id（本輪只回傳選取事件，不做武將清單 UI） */
+    onPickSlot?: (officeId: string) => void;
+    /** 官員頁：按「全部自動任命」（本輪只回傳事件） */
+    onAutoAppoint?: () => void;
 }
+
+type Tab = 'overview' | 'officials';
 
 function makeNode(parent: Node, name: string, cx: number, cy: number, w: number, h: number): Node {
     const n = new Node(name);
@@ -113,6 +130,7 @@ export class CityStatusPanel {
     private readonly city: CityStatusFake;
     private readonly handlers: CityStatusHandlers;
     private contributorsOpen = false;
+    private tab: Tab = 'overview';
 
     constructor(parent: Node, city: CityStatusFake = buildFakeCityStatus(), handlers: CityStatusHandlers = {}) {
         this.city = city;
@@ -124,11 +142,27 @@ export class CityStatusPanel {
     /** 點「看做事的人」展開／收合：只重建本面板 */
     toggleContributors(): void {
         this.contributorsOpen = !this.contributorsOpen;
+        this.rebuild();
+    }
+
+    /** 切換分頁：城況／官員，只重建本面板 */
+    setTab(tab: Tab): void {
+        this.tab = tab;
+        this.rebuild();
+    }
+
+    private rebuild(): void {
         this.root.removeAllChildren();
         this.build();
     }
 
     private build(): void {
+        if (this.tab === 'officials') {
+            const afterTabs = this.buildNameAndTabs(H / 2);
+            this.buildOfficials(afterTabs, -H / 2 + THUMB_H);
+            this.buildOfficialsThumb();
+            return;
+        }
         const top = this.buildScene(H / 2);
         const afterTabs = this.buildNameAndTabs(top);
         const cl = upgradeChecklist(this.city);
@@ -155,9 +189,11 @@ export class CityStatusPanel {
         makeLabel(this.root, c.name, -W / 2 + PAD, nameY + 9, 'l', FONT_NAME, COLOR_TEXT, INNER_W);
         makeLabel(this.root, `${tierName}　${popText}`, -W / 2 + PAD, nameY - 11, 'l', FONT_COND, COLOR_SUB, INNER_W);
         const tabY = top - NAME_H - TAB_H / 2;
-        makeButton(this.root, tr('city.status.tab.overview', '城況'), -W / 4, tabY, W / 2 - PAD, TAB_H, COLOR_BTN_SMALL, () => undefined);
-        // 官員分頁本輪只留按鈕，不接內容
-        makeButton(this.root, tr('city.status.tab.officials', '官員'), W / 4, tabY, W / 2 - PAD, TAB_H, COLOR_BAR_BG, () => undefined);
+        const onOverview = this.tab === 'overview';
+        makeButton(this.root, tr('city.status.tab.overview', '城況'), -W / 4, tabY, W / 2 - PAD, TAB_H,
+            onOverview ? COLOR_BTN_SMALL : COLOR_BAR_BG, () => this.setTab('overview'));
+        makeButton(this.root, tr('city.status.tab.officials', '官員'), W / 4, tabY, W / 2 - PAD, TAB_H,
+            onOverview ? COLOR_BAR_BG : COLOR_BTN_SMALL, () => this.setTab('officials'));
         return top - NAME_H - TAB_H;
     }
 
@@ -274,6 +310,81 @@ export class CityStatusPanel {
         } else if (state === 'paused') {
             this.text(cy, tr('city.status.paused', '暫停成長'), FONT_TITLE, COLOR_WARN, INNER_W, 'c');
         }
+    }
+
+    /**
+     * 官員頁：文官、武官兩區，各排 4 欄格子；可捲動。
+     * 內容高度依格數計算，設定在 content 的 contentSize 上。
+     */
+    private buildOfficials(top: number, bottom: number): void {
+        const h = top - bottom;
+        const area = makeNode(this.root, 'OfficialsArea', 0, (top + bottom) / 2, W, h);
+        area.addComponent(Mask);
+        const scroll = area.addComponent(ScrollView);
+        const content = makeNode(area, 'OfficialsContent', 0, h / 2, W, h);
+        content.getComponent(UITransform)!.setAnchorPoint(0.5, 1);
+        scroll.content = content;
+        scroll.vertical = true;
+        scroll.horizontal = false;
+
+        const view = officialsView(this.city.tier);
+        let y = 0;
+        const sections: Array<[string, string, OfficialCell[]]> = [
+            ['civil', '文官', view.civil],
+            ['military', '武官', view.military],
+        ];
+        for (const [key, fallback, cells] of sections) {
+            if (cells.length === 0) continue;
+            makeLabel(content, tr(`city.officials.branch.${key}`, fallback), -W / 2 + PAD, -y - SECTION_H / 2, 'l', FONT_COND, COLOR_SUB, INNER_W);
+            y += SECTION_H;
+            cells.forEach((cell, i) => {
+                const cx = -W / 2 + PAD + CELL_W / 2 + (i % COLS) * (CELL_W + CELL_GAP);
+                const cy = -y - Math.floor(i / COLS) * CELL_H - CELL_H / 2;
+                this.officeCell(content, cx, cy, cell);
+            });
+            y += Math.ceil(cells.length / COLS) * CELL_H + SECTION_GAP;
+        }
+        if (view.summary) {
+            makeLabel(content, view.summary, -W / 2 + PAD, -y - 14, 'l', FONT_COND, COLOR_SUB, INNER_W);
+            y += 28;
+        }
+        content.getComponent(UITransform)!.setContentSize(W, Math.max(y + PAD, h));
+    }
+
+    /** 一格官位：頭像（圓，示意）、官名、姓名或「當地官吏」、管的兩項；鎖定格顯示「升為 X／後開放」 */
+    private officeCell(parent: Node, cx: number, cy: number, cell: OfficialCell): void {
+        const open = cell.state === 'open';
+        const box = makeNode(parent, `Office_${cell.id}`, cx, cy, CELL_W, CELL_H);
+        const top = CELL_H / 2;
+
+        const av = makeNode(box, 'Avatar', 0, top - AVATAR_R - 4, AVATAR_R * 2, AVATAR_R * 2);
+        const g = av.addComponent(Graphics);
+        g.fillColor = open ? COLOR_BAR : COLOR_BAR_BG;
+        g.circle(0, 0, AVATAR_R);
+        g.fill();
+        makeLabel(av, cell.title.charAt(0), 0, 0, 'c', FONT_OFFICE, open ? COLOR_WHITE : COLOR_SUB, AVATAR_R * 2);
+
+        makeLabel(box, cell.title, 0, top - 60, 'c', FONT_OFFICE, open ? COLOR_TEXT : COLOR_SUB, CELL_W);
+        if (open) {
+            const who = cell.name ?? tr('city.officials.local', '當地官吏');
+            makeLabel(box, who, 0, top - 84, 'c', FONT_OFFICIAL_NAME, COLOR_TEXT, CELL_W);
+            makeLabel(box, cell.attrs, 0, top - 108, 'c', FONT_ATTR, COLOR_SUB, CELL_W);
+            box.on(Node.EventType.TOUCH_END, () => this.handlers.onPickSlot?.(cell.id), box);
+        } else {
+            const line1 = `${tr('city.officials.after', '升為')}${cell.lockedBy ?? ''}`;
+            makeLabel(box, line1, 0, top - 84, 'c', FONT_OFFICIAL_NAME, COLOR_SUB, CELL_W);
+            makeLabel(box, tr('city.officials.open_later', '後開放'), 0, top - 104, 'c', FONT_OFFICIAL_NAME, COLOR_SUB, CELL_W);
+            makeLabel(box, cell.attrs, 0, top - 128, 'c', FONT_ATTR, COLOR_SUB, CELL_W);
+        }
+    }
+
+    /** 官員頁拇指區：「全部自動任命」大鈕與「返回」 */
+    private buildOfficialsThumb(): void {
+        const cy = -H / 2 + THUMB_H / 2;
+        makeButton(this.root, tr('city.officials.auto', '全部自動任命'), -68, cy, 230, BTN_H, COLOR_BTN,
+            () => this.handlers.onAutoAppoint?.());
+        makeButton(this.root, tr('city.officials.back', '返回'), 135, cy, 110, BTN_H, COLOR_BTN_SMALL,
+            () => this.setTab('overview'));
     }
 
     /** 左側單行文字（預設）；side 可改為置中 */
