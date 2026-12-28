@@ -120,6 +120,8 @@
       var e = { seq: l.seq, choice: l.choice, mode: l.result.mode, usedEvents: l.result.usedEvents.slice() };
       // 上一封實際選的回法，其反應句會接在下一封開頭（只出現一次）
       if (l.choice !== undefined) e.react = l.react !== undefined ? l.react : l.result.choices[l.choice].reactZh;
+      // 上一封實際選的回法原文（回應句引號用；與 choice 同一筆，不存檔）
+      if (l.choice !== undefined) e.choiceZh = l.result.choices[l.choice].choiceZh;
       return e;
     });
   }

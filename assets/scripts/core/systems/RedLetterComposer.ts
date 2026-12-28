@@ -354,6 +354,10 @@ function firstSentence(text: string): string {
 /** 上一封實選的回法原文（網頁／主線皆可）；沒有則 null */
 function choiceTextFor(content: RedLetterContent, personId: string, prev: RedLetterEntry | null): string | null {
     if (!prev || prev.choice === undefined) return null;
+    // 上一封實選的回法原文若已存在紀錄（網頁 history.choiceZh）就以它為準：拼信的選項來自該題自己的 choices，
+    // 不可用 id 去查 genericChoices（會引用到別的選項原文，總PM 12/29 ④(b)：引號內必為玩家實選的那句）
+    const savedChoice = (prev as RedLetterEntry & { choiceZh?: string }).choiceZh;
+    if (typeof savedChoice === 'string' && savedChoice) return savedChoice;
     const id = CHOICE_IDS[prev.choice];
     if (!id) return null;
     const prevExt = prev as RedLetterEntry & { mode?: 'main' | 'composed' };
@@ -714,10 +718,14 @@ function composeMainLine(input: RedLetterComposeInput): RedLetterComposeResult {
     const quietMain = majorKey !== null && !!input.major && MAJOR_NO_JOKE.has(input.major.kind);
     const supSeg = (s: RedLetterSegmentEntry, k: RedLetterEventKind): boolean =>
         s.needs === 'event' && s.event === k && isLive(s) && (!quietMain || quietOkForNoJoke(s));
+    // 大事與同類往事不同信（同拼信 isSameClassAsMajor，總PM 第 4 點）
     const supEvents = situation.events.filter((k) => memoryCountOf(history, k) < MEMORY_MAX_LETTERS && !forbidMain.has(`ev:${k}`)
+        && !(majorKey !== null && input.major && isSameClassAsMajor(input.major.kind, k))
         && people?.memory.some((s) => supSeg(s, k)));
     if (plan && level !== 'cold' && supEvents.length > 0 && usedEvents.length === 0 && people) {
-        const ev = pick(supEvents, input.rng);
+        // 還沒提過的往事優先（總PM：未提過的往事必須提到）；都提過才從其餘挑
+        const freshSup = supEvents.filter((k) => memoryCountOf(history, k) === 0);
+        const ev = pick(freshSup.length > 0 ? freshSup : supEvents, input.rng);
         const cands = people.memory.filter((s) => supSeg(s, ev));
         if (cands.length > 0) {
             const seg = pick(cands, input.rng);
@@ -923,7 +931,9 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
     if (plan && attLevel === 'cold') {
         // 冷淡：只講自己的事、不提問、不回法；至少兩句（一句疏遠的開頭、一句自己有興趣的事）
         // 有往事（吵架、冷落）時，第二句就是往事段，讓冷淡信提到造成冷淡的那件事；沒有才講自己的近況
-        steps = ['open', major ? 'major' : (memoryEvent ? 'memory' : 'status')];
+        // 總PM 12/29 ②：冷落或吵架的往事那句不可省；有大事時大事當開頭（不另寫開場），先省的是日常與問句
+        if (major && (memoryEvent === 'neglect' || memoryEvent === 'quarrel')) steps = ['major', 'memory'];
+        else steps = ['open', major ? 'major' : (memoryEvent ? 'memory' : 'status')];
     } else if (plan) {
         // 往事段排在最近互動句之前：段數上限只擋可選段，先排往事才不會被最近互動句擠掉（送禮、打仗、過節要進信）
         // 大事有就當開頭（major 排最前，open 略過）；沒有大事才用一般開場
