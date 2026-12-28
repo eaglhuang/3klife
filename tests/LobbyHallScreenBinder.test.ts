@@ -29,6 +29,18 @@ function makeLabelNode(name: string, parent: Node, ucufId?: string): { node: Nod
     return { node, label };
 }
 
+/**
+ * 建 Binder 會把季末演出掛到共用的 SeasonCycleMount 模組狀態（live）與 services().session 的換季掛鉤，
+ * 不還原就污染後面的 SeasonInterrupt（它會拿到這裡的假根節點，WorldMapEntry 的 panel 壞掉）。
+ * 收尾：用一份無關的假存檔換掉 live，建 Binder 時的非同步掛鉤因此不再生效。
+ */
+function restoreSeasonShow(): void {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { mountSeasonAutoShow } = require('../assets/scripts/ui/world/SeasonCycleMount');
+    const decoy = { clanUuid: 'binder-restore', playerHallMapSeat: 'yan', seasonsElapsed: 0, setSeasonWorldSink(): void { /* 不掛回主 session */ }, swornState: () => ({ pacts: [] }), rivals: { nations: [] } };
+    mountSeasonAutoShow(decoy as never, { isSeasonShowRunning: false } as never);
+}
+
 export function createLobbyHallScreenBinderSuite(): TestSuite {
     const suite = new TestSuite('LobbyHallScreenBinder (大廳頂列與 CHAR 快取防護)');
 
@@ -47,6 +59,7 @@ export function createLobbyHallScreenBinderSuite(): TestSuite {
             onAdvanceSeason: () => undefined,
             onDock: () => undefined,
         });
+        restoreSeasonShow();
 
         binder.setTopbar({
             gold: 127450,
@@ -144,6 +157,7 @@ export function createLobbyHallScreenBinderSuite(): TestSuite {
             onAdvanceSeason: () => undefined,
             onDock: () => undefined,
         });
+        restoreSeasonShow();
         // 編譯期檢查：真的 Binder 必須滿足互聊用的人群介面
         const pairCrowd: HallPairCrowd = binder;
         assert.equals(0, pairCrowd.nearbyPoints().length);
@@ -159,6 +173,7 @@ export function createLobbyHallScreenBinderSuite(): TestSuite {
             onAdvanceSeason: () => undefined,
             onDock: () => undefined,
         });
+        restoreSeasonShow();
         const points = [{ id: 'zhao_yun', x: 10, y: 20 }, { id: 'guan_yu', x: 30, y: 40 }];
         (binder as unknown as { _crowd: unknown })._crowd = { nearbyPoints: () => points };
         assert.equals(2, binder.nearbyPoints().length);
