@@ -22,7 +22,7 @@ export interface GranaryPort {
     food: () => number;
     foodCap: () => number;
     grainPerGold: () => number;
-    quotaLeft: () => number;
+    quotaLeft: (direction: BankExchangeDirection) => number;
     exchange: (direction: BankExchangeDirection, amount: number) => BankExchangeResult;
 }
 
@@ -233,7 +233,7 @@ export class IntelGranaryPanel {
         this._setButton(this._dirB, t('granary.dir.grainToGold'), true, () => this._setDir('foodToGold'), !toFood);
         this._amount.label.string = t('granary.amount', String(sel), String(p.gained));
         this._after.label.string = this._notice && this._amountSel === 0 ? this._notice : t('granary.after', String(p.afterGold), String(p.afterFood));
-        this._quota.label.string = t('granary.quota', String(GRANARY_QUARTER_CAP), String(GRANARY_QUARTER_CAP - g.quotaLeft()));
+        this._quota.label.string = t('granary.quota', String(GRANARY_QUARTER_CAP), String(GRANARY_QUARTER_CAP - g.quotaLeft(this._direction)));
         const max = this._maxAmount();
         this._setButton(this._minus, '－', sel > 0, () => this._step(-STEP));
         this._setButton(this._plus, '＋', sel < max, () => this._step(STEP));
@@ -244,7 +244,7 @@ export class IntelGranaryPanel {
     private _maxAmount(): number {
         const g = this._port.granary;
         const rate = Math.max(1, g.grainPerGold());
-        const left = g.quotaLeft();
+        const left = g.quotaLeft(this._direction);
         if (this._direction === 'goldToFood') {
             const room = Math.max(0, Math.floor((g.foodCap() - g.food()) / rate));
             return Math.max(0, Math.min(g.gold(), room, left));
