@@ -1,0 +1,187 @@
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 5e094020eb..31deeabd89 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -1297,16 +1297,21 @@ export class LifeProtoScene extends Component {
+             actions: data.actions,
+             leaveLabel: this.tr('life.shop_roster.leave', '離開'),
+         };
+-        const page = new UxPage(this.node, 'ShopEntry', ({ width, height, insets }) => shopEntryScreen(width, height, view, insets), (action) => {
+-            if (action === 'leave') {
+-                page.hide();
+-                page.node.destroy();
+-            }
+-        });
++        const page = new UxPage(this.node, 'ShopEntry', ({ width, height, insets }) => shopEntryScreen(width, height, view, insets), (action) => this.onShopEntryAction(action, page));
+         page.show();
+         page.render();
+     }
+ 
++    /** 店舖進入頁的按鈕：離開就關頁；其他行動玩法還沒做，給一句提示 */
++    private onShopEntryAction(action: string, page: Pick<UxPage, 'hide' | 'node'>): void {
++        if (action === 'leave') {
++            page.hide();
++            page.node.destroy();
++            return;
++        }
++        services().event.emit('SHOW_TOAST', { message: this.tr('life.street_shop.closed', '尚未開張'), duration: 2 });
++    }
++
+     private openShopRoster(venueId: string): void {
+         if (this.node.getChildByName('ShopRoster')) return;
+         const rows = shopRoster(this.actors.map((a) => ({
+@@ -2300,7 +2305,8 @@ export class LifeProtoScene extends Component {
+ 
+     /** 給大廳入口用（LifeStreetEntry）：場景建好且沒有進行中的流程才開找人頁 */
+     public openFindPerson(): boolean {
+-        if (!this.built || !this.opts.visit || this.findBlocked()) return false;
++        if (!this.built || !this.opts.visit) return false;
++        if (this.findBlocked()) { this.tellFindBusy(); return false; }
+         this.closeFindStack();
+         this.openFind();
+         return true;
+@@ -2308,12 +2314,18 @@ export class LifeProtoScene extends Component {
+ 
+     /** 給別組呼叫（大廳走 openStreetLifeProfile）：正式武將 id（如 zhang-fei）開人生檔案 */
+     public openLifeProfile(generalId: string): boolean {
+-        if (!this.built || this.findBlocked()) return false;
++        if (!this.built) return false;
++        if (this.findBlocked()) { this.tellFindBusy(); return false; }
+         this.closeFindStack();
+         this.openProfile(this.lifeIdOf(generalId));
+         return true;
+     }
+ 
++    /** 大廳要找人／看人生檔案，但街上手邊的事還沒做完：說一聲，免得人到了大街卻什麼都沒開 */
++    private tellFindBusy(): void {
++        services().event.emit('SHOW_TOAST', { message: this.tr('life.find.busy', '手邊的事做完，才能找人'), duration: 2.5 });
++    }
++
+     private openProfile(lifeId: string): void {
+         if (this.node.getChildByName(LIFE_PROFILE_PAGE)) return;
+         const realId = this.realIdOfActor(lifeId);
+@@ -4019,8 +4031,9 @@ export class LifeProtoScene extends Component {
+             const reason = (r as { reason?: string }).reason;
+             const msg = reason === 'poor'
+                 ? this.tr('life.shop.consume.poor', '錢不夠。')
+-                : reason === 'limit' ? this.tr('life.shop.consume.limit', '這季來太多次了，先歇歇。') : null;
+-            if (msg) services().event.emit('SHOW_TOAST', { message: `${this.nameOf(a.id)}：${msg}`, duration: 2.5 });
++                : reason === 'limit' ? this.tr('life.shop.consume.limit', '這季來太多次了，先歇歇。')
++                : this.tr('life.shop.consume.failed', '這次沒付成，再試一次。');
++            services().event.emit('SHOW_TOAST', { message: `${this.nameOf(a.id)}：${msg}`, duration: 2.5 });
+             return;
+         }
+         if (st) st.mood = r.newMood;
+diff --git a/assets/scripts/ui/life/cocos/LifeStreetEntry.ts b/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
+index 174861b506..fa873376d9 100644
+--- a/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
++++ b/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
+@@ -422,6 +422,9 @@ export class LifeStreetEntryButton extends Component {
+             void playStreetYouthMeet(layer);
+         } catch (err) {
+             this.opened = false;
++            // 半成品的大街要拆掉：留著會擋住大廳，入口鈕也會因為「已經開著」而按了沒反應
++            this.canvas.getChildByName(LAYER_NODE)?.destroy();
++            s.event.emit('SHOW_TOAST', { message: s.i18n.tr('life.street_entry.failed', '大街一時進不去，請再試一次'), duration: 3 });
+             console.warn('[LifeStreetEntry] 進入大街失敗', err);
+         }
+     }
+diff --git a/i18n-requests/dc-58-street-buttons.json b/i18n-requests/dc-58-street-buttons.json
+new file mode 100644
+index 0000000000..e8b4da61fd
+--- /dev/null
++++ b/i18n-requests/dc-58-street-buttons.json
+@@ -0,0 +1,8 @@
++{
++  "task": "dc-58-street-buttons",
++  "requests": [
++    { "key": "life.find.busy", "zhTW": "手邊的事做完，才能找人", "screen": "life_street", "maxWidth": 16, "note": "大廳找人／人生檔案進大街時，街上流程進行中的提示" },
++    { "key": "life.shop.consume.failed", "zhTW": "這次沒付成，再試一次。", "screen": "life_street", "maxWidth": 16, "note": "店內消費扣款失敗" },
++    { "key": "life.street_entry.failed", "zhTW": "大街一時進不去，請再試一次", "screen": "lobby", "maxWidth": 18, "note": "進大街建場景失敗" }
++  ]
++}
+diff --git a/tests/StreetDeadButtons.test.ts b/tests/StreetDeadButtons.test.ts
+new file mode 100644
+index 0000000000..4eb20d3415
+--- /dev/null
++++ b/tests/StreetDeadButtons.test.ts
+@@ -0,0 +1,79 @@
++/**
++ * StreetDeadButtons.test.ts — 大街「按了沒反應」清查（dc-58）
++ * 店舖進入頁的行動鈕要有回應；大廳找人／人生檔案被街上流程擋住要說一聲；進大街失敗要拆掉半成品並提示。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++
++/* eslint-disable @typescript-eslint/no-explicit-any */
++// 用 require：直接 import 會把整棵大街畫面拉進 tsconfig.test 的型別檢查（cc 型別殼不齊）
++const { LifeProtoScene } = require('../assets/scripts/ui/life/cocos/LifeProtoScene');
++const { LifeStreetEntryButton } = require('../assets/scripts/ui/life/cocos/LifeStreetEntry');
++const sceneProto = LifeProtoScene.prototype as any;
++
++async function toastsDuring(run: () => unknown): Promise<string[]> {
++    const event = services().event as any;
++    const own = Object.prototype.hasOwnProperty.call(event, 'emit');
++    const orig = event.emit;
++    const out: string[] = [];
++    event.emit = (name: string, payload: { message?: string }) => { if (name === 'SHOW_TOAST') out.push(String(payload?.message)); };
++    try { await run(); } finally { if (own) event.emit = orig; else delete event.emit; }
++    return out;
++}
++
++/** 只帶方法會用到的欄位；其餘走原型 */
++function fakeScene(extra: Record<string, unknown>): any {
++    return Object.assign(Object.create(sceneProto), { t: (k: string) => k }, extra);
++}
++
++export function createStreetDeadButtonsSuite(): TestSuite {
++    const suite = new TestSuite('StreetDeadButtons 大街按鈕都有回應');
++
++    suite.test('店舖進入頁：行動鈕（打造兵器、買傷藥…）給提示且頁面留著；離開才關', async () => {
++        let closed = 0;
++        const page = { hide: () => { closed++; }, node: { destroy: () => { closed++; } } };
++        const scene = fakeScene({});
++        const toasts = await toastsDuring(() => scene.onShopEntryAction('action:0', page));
++        assert.equals(1, toasts.length);
++        assert.equals('尚未開張', toasts[0]);
++        assert.equals(0, closed);
++        assert.equals(0, (await toastsDuring(() => scene.onShopEntryAction('leave', page))).length);
++        assert.equals(2, closed);
++    });
++
++    suite.test('大廳找人：街上流程進行中開不了，要說原因', async () => {
++        const scene = fakeScene({ built: true, opts: { visit: {} }, findBlocked: () => true });
++        let ok = true;
++        const toasts = await toastsDuring(() => { ok = scene.openFindPerson(); });
++        assert.isFalse(ok);
++        assert.equals(1, toasts.length);
++    });
++
++    suite.test('大廳開人生檔案：被擋住也要說原因', async () => {
++        const scene = fakeScene({ built: true, findBlocked: () => true });
++        let ok = true;
++        const toasts = await toastsDuring(() => { ok = scene.openLifeProfile('zhang-fei'); });
++        assert.isFalse(ok);
++        assert.equals(1, toasts.length);
++    });
++
++    suite.test('進大街失敗：半成品拆掉、入口可再按、有提示', async () => {
++        let destroyed = 0;
++        let asked = 0;
++        const canvas = {
++            // 第一次是「是否已經開著」，之後回傳半成品
++            getChildByName: () => (asked++ === 0 ? null : { destroy: () => { destroyed++; } }),
++            get isValid(): boolean { throw new Error('boom'); },
++        };
++        const button = Object.assign(Object.create(LifeStreetEntryButton.prototype as any), { opened: false, canvas, node: { active: true } });
++        const warn = console.warn;
++        console.warn = () => undefined;
++        let toasts: string[] = [];
++        try { toasts = await toastsDuring(() => button.openStreet()); } finally { console.warn = warn; }
++        assert.equals(1, destroyed);
++        assert.isFalse(button.opened);
++        assert.equals(1, toasts.length);
++    });
++
++    return suite;
++}
