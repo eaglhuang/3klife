@@ -1,0 +1,56 @@
+diff --git a/assets/scripts/ui/core/GachaApiTexts.ts b/assets/scripts/ui/core/GachaApiTexts.ts
+index 563b28d9a0..67375fc77b 100644
+--- a/assets/scripts/ui/core/GachaApiTexts.ts
++++ b/assets/scripts/ui/core/GachaApiTexts.ts
+@@ -150,7 +150,7 @@ export function gachaApiView(
+         [pool.guarantee]: limited
+             ? destinyProgressLine(dto.pity.destinyCurrent, dto.pity.destinyMax)
+             : pityProgressLine({ current: dto.pity.current, max: dto.pity.max, targetKey: gachaPityTargetKey(dto.pity.label) })
+-                + (dto.summonPity ? `\n${tr('ui.gacha.summon.line', '金／券保底 {0} / {1}', String(dto.summonPity.sinceSsr), String(dto.summonPity.hardAt))}` : ''),
++                + (dto.summonPity ? `\n${tr('ui.gacha.summon.line', '金券 {0}/{1}', String(dto.summonPity.sinceSsr), String(dto.summonPity.hardAt))}` : ''),
+     };
+     if (heroName) texts[pool.heroName] = spacedName(heroName);
+     if (limited) texts[pool.heroTitle] = tr('ui.gacha.hero.limited', '本期限定 · 限定 SSR');
+diff --git a/i18n-requests/summon-pity-1228.json b/i18n-requests/summon-pity-1228.json
+index 322cd54a5d..7a41cc409e 100644
+--- a/i18n-requests/summon-pity-1228.json
++++ b/i18n-requests/summon-pity-1228.json
+@@ -32,7 +32,7 @@
+     },
+     {
+       "key": "ui.gacha.summon.line",
+-      "zhTW": "金／券保底 {0} / {1}",
++      "zhTW": "金券 {0}/{1}",
+       "screen": "gacha",
+       "maxWidth": 16,
+       "note": "保底進度第二行"
+diff --git a/i18n-requests/summon-pity-1228.translations.json b/i18n-requests/summon-pity-1228.translations.json
+index 947d3762fb..e27ca043e1 100644
+--- a/i18n-requests/summon-pity-1228.translations.json
++++ b/i18n-requests/summon-pity-1228.translations.json
+@@ -7,21 +7,21 @@
+       "ui.gacha.summon.pity": "第 {0} 抽必出 SSR，两种共用、与上面的保底分开算；目前 {1} / {0}，再抽 {2} 次必出",
+       "ui.gacha.summon.rate_title": "黄金召唤／召唤券概率",
+       "ui.gacha.summon.rate": "SSR {0}%（含保底约 {1}%）　SR {2}%　其余 R；累计每 {3} 抽至少 SR，距上一张 SSR 第 {4} 抽必出 SSR",
+-      "ui.gacha.summon.line": "金／券保底 {0} / {1}"
++      "ui.gacha.summon.line": "金券 {0}/{1}"
+     },
+     "en": {
+       "ui.gacha.summon.title": "Gold / Ticket",
+       "ui.gacha.summon.pity": "SSR guaranteed on pull {0}; shared by both, separate from the pity above. Now {1} / {0}, {2} to go",
+       "ui.gacha.summon.rate_title": "Gold / Ticket rates",
+       "ui.gacha.summon.rate": "SSR {0}% (about {1}% with pity), SR {2}%, rest R; SR or better every {3} pulls, SSR on pull {4} after the last SSR",
+-      "ui.gacha.summon.line": "Gold pity {0} / {1}"
++      "ui.gacha.summon.line": "G/T {0}/{1}"
+     },
+     "ja": {
+       "ui.gacha.summon.title": "黄金／召喚券",
+       "ui.gacha.summon.pity": "{0}回目でSSR確定。両方で共有し、上の天井とは別です。現在 {1} / {0}、あと{2}回",
+       "ui.gacha.summon.rate_title": "黄金／召喚券の確率",
+       "ui.gacha.summon.rate": "SSR {0}%（天井込み約{1}%）　SR {2}%　残りはR。{3}回ごとにSR以上、直前のSSRから{4}回目はSSR確定",
+-      "ui.gacha.summon.line": "金券天井 {0} / {1}"
++      "ui.gacha.summon.line": "金券 {0}/{1}"
+     }
+   }
+ }
+\ No newline at end of file

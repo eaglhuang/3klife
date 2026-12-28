@@ -1,0 +1,28 @@
+diff --git a/assets/scripts/core/systems/OpeningLetter.ts b/assets/scripts/core/systems/OpeningLetter.ts
+index e26aad23a4..f71dac5829 100644
+--- a/assets/scripts/core/systems/OpeningLetter.ts
++++ b/assets/scripts/core/systems/OpeningLetter.ts
+@@ -70,8 +70,9 @@ export function openingLetterTextHeight(paragraphs: readonly string[], widthCss:
+     return (lines + Math.max(0, paragraphs.length - 1) + 1) * OPENING_LETTER_PAGE.line;
+ }
+ 
+-/** 第一年：信的最後一段換成定稿結尾（不接趣味台詞，結尾就停在「推開大門」） */
++/** 第一年：信的最後兩段（少年吵架、出去看看）換成定稿結尾；只有兩段時只換末段（不接趣味台詞，結尾就停在「推開大門」） */
+ export function firstYearOpeningLetterBody(body: string, ending: string): string {
+     const paragraphs = splitLetterParagraphs(body);
+-    return [...paragraphs.slice(0, -1), ending].join('\n\n');
++    const replaced = Math.max(1, Math.min(2, paragraphs.length - 1));
++    return [...paragraphs.slice(0, -replaced), ending].join('\n\n');
+ }
+diff --git a/tests/FirstYearFinalText.test.ts b/tests/FirstYearFinalText.test.ts
+index 18f411790a..3b33850302 100644
+--- a/tests/FirstYearFinalText.test.ts
++++ b/tests/FirstYearFinalText.test.ts
+@@ -190,6 +190,7 @@ export function createFirstYearFinalTextSuite(): TestSuite {
+     suite.test('2 開場信與長卷第一年照定稿；舊流程照舊', () => {
+         const ending = '六位少年已經在門口吵著誰先報到。準備好了，就按下：推開大門。';
+         assert.equals('甲\n\n' + ending, firstYearOpeningLetterBody('甲\n\n準備好了，就按下：啟動宿命轉蛋。', ending));
++        assert.equals('甲\n\n' + ending, firstYearOpeningLetterBody('甲\n\n門外有六個少年在吵架。\n\n先出去看看吧。', ending));
+         assert.isTrue(read('assets/scripts/ui/scenes/LobbyScene.ts').includes(ending));
+         const first = introPanelsFor(true, (_key, zh) => zh);
+         assert.isTrue(first[1].text.endsWith('醒來卻忘了。'));
