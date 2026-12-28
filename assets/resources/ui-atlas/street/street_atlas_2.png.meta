@@ -35,6 +35,11 @@
   },
   "userData": {
     "type": "sprite",
-    "packable": false
+    "packable": false,
+    "compressSettings": {
+      "useCompressTexture": true,
+      "presetId": "astc6x6-alpha"
+    },
+    "fixAlphaTransparencyArtifacts": true
   }
 }

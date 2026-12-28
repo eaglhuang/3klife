@@ -387,6 +387,7 @@ import { shopEntryScreen, type ShopEntryView } from '../../coreux/ShopEntryLayou
 import { DAILY_LOBBY_DIR, GeneralLineService, generalLineAddress, generalLinePath } from '../../../core/dialogue/GeneralLineService';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
 import { releaseStreetAtlas } from '../StreetAtlasIndex';
+import { loadStreetSpriteFrame } from '../UiAtlasImage';
 /** 抓放台詞資料夾（中台 #4871）：data/grabdrop/<武將 id> */
 const GRAB_LINES_DIR = 'data/grabdrop';
 import streetPasserbyJson from '../../../../resources/data/street-passerby-backfill.provisional.json';
@@ -1493,7 +1494,7 @@ export class LifeProtoScene extends Component {
             const node = makeBox(this.node, 'LifePractice_' + spot.id, new Color(120, 82, 46, 240));
             if (PRACTICE_SPOT_ICON) {
                 const art = this.streetArt();
-                applyPracticeSpotIcon(node, spot.skillId, (path, cb) => resources.load(path, SpriteFrame, (err, frame) => {
+                applyPracticeSpotIcon(node, spot.skillId, (path, cb) => loadStreetSpriteFrame(path, (err, frame) => {
                     if (!err && frame) art.hold(frame);
                     cb(err, frame);
                 }));
@@ -7518,7 +7519,7 @@ export class LifeProtoScene extends Component {
         const path = sceneId === STREET_SCENE_ID && this.isStreetPortrait() ? PORTRAIT_STREET_ART : sceneArtPath(sceneId);
         if (!path) { this.clearSceneArt(); return; }
         if (path === this.artPath) { this.setArtVisible(true); return; }
-        resources.load(path, SpriteFrame, (err, frame) => {
+        loadStreetSpriteFrame(path, (err, frame) => {
             if (!this.isValid || token !== this.artToken) {
                 // 沒被採用：只在沒人持有時才釋放（別的畫面，例如城市地圖，可能還拿著同一張）
                 if (!err && frame) { frame.addRef(); frame.decRef(); }
