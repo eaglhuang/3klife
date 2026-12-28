@@ -1,0 +1,652 @@
+diff --git a/assets/scripts/core/world/WorldReportFlags.ts b/assets/scripts/core/world/WorldReportFlags.ts
+index ffcfea6ed7..8942506aeb 100644
+--- a/assets/scripts/core/world/WorldReportFlags.ts
++++ b/assets/scripts/core/world/WorldReportFlags.ts
+@@ -5,9 +5,16 @@
+  * - WORLD_REPORT_DEMO_ALLOWED：允許取用假資料的開發建置開關。預設 false，正式路徑永不為 true。
+  * 假資料只在「兩個開關都開」且網址有 worldReportDemo=1 時才會被取用。
+  */
++import { previewSearch } from '../systems/PreviewUrl';
++
+ export const WORLD_REPORT_ENABLED = false;
+ export const WORLD_REPORT_DEMO_ALLOWED = false;
+ 
++/** 天下季報入口：預設關，網址 ?worldSeasonReport=1 開（只有預覽模式有效） */
++export function worldSeasonReportOn(): boolean {
++    return /[?&]worldSeasonReport=1(&|$)/.test(previewSearch());
++}
++
+ export function demoRequestedFromSearch(search: string): boolean {
+     return /[?&]worldReportDemo=1(&|$)/.test(search);
+ }
+diff --git a/assets/scripts/core/world/WorldReportSeason.ts b/assets/scripts/core/world/WorldReportSeason.ts
+new file mode 100644
+index 0000000000..7a7922fc19
+--- /dev/null
++++ b/assets/scripts/core/world/WorldReportSeason.ts
+@@ -0,0 +1,116 @@
++/**
++ * 本季戰報挑選（純邏輯，不依賴 cc、不接畫面、不接存檔；戰報不存檔）。
++ *
++ * - 只算 season 指定的那一季；上季與其他季的事件一律排除。
++ * - 同一 warId 算一場。沒有 warId 的事件不成場（例如 lordFell、succession）。
++ * - 0 場：show = false，不跳戰報。
++ * - 有戰事：挑最重要的一場當 headline，其餘每場各一筆進 rest（rest 也照重要度排）。
++ * - 重要度：有城易主 > 主君倒 > 兩方折損合計較大者 > 事件原順序。
++ * - 名字或城名查不到的那場整場不顯示（不補、不猜）。
++ *
++ * kind 名稱以雲端 shared/lords/WorldRules.ts 為準：warDeclared、battle、warEnded、cityCaptured、lordFell。
++ * 分支 WorldEventContract.ts 的 WorldEventKind 與雲端不同（分支有 allianceBroken、雲端有 deserted）；
++ * 本檔只用上面五種，兩邊相同，不受影響。
++ */
++import type { LordWorldEvent as RulesWorldEvent } from '../../shared/lords/WorldRules';
++import type { LordWorldEvent, WorldWar, WorldWarOutcome } from './WorldEventContract';
++import type { WorldReportNames } from './WorldReportModel';
++
++/** 會成場的事件種類（沒有 warId 的 lordFell 等不在這裡成場） */
++const WAR_KINDS: ReadonlySet<string> = new Set(['warDeclared', 'battle', 'warEnded', 'cityCaptured', 'lordFell']);
++
++export interface WorldReportSeasonItem {
++    readonly warId: string;
++    readonly season: number;
++    readonly attackerName: string;
++    readonly defenderName: string;
++    readonly cityName: string;
++    readonly outcome?: WorldWarOutcome;
++    /** 本季有城易主 */
++    readonly captured: boolean;
++    /** 本季主君倒（lordFell 事件，或戰事結果為 lordFell） */
++    readonly lordFell: boolean;
++    /** 本季回合折損；沒有本季回合紀錄就是 null，畫面不寫折損 */
++    readonly losses: { readonly attacker: number; readonly defender: number } | null;
++}
++
++export interface WorldReportSeasonPick {
++    readonly show: boolean;
++    readonly headline: WorldReportSeasonItem | null;
++    readonly rest: readonly WorldReportSeasonItem[];
++}
++
++const NONE: WorldReportSeasonPick = { show: false, headline: null, rest: [] };
++
++const nameOf = (get: (id: string) => string | undefined, id: string | undefined): string | undefined => {
++    if (id === undefined) return undefined;
++    const n = get(id);
++    return n !== undefined && n.trim() !== '' ? n : undefined;
++};
++
++/** 畫面層給的是雲端型別（多一個 deserted），兩邊都收 */
++type SeasonEvent = LordWorldEvent | RulesWorldEvent;
++
++interface Group { readonly index: number; readonly evs: SeasonEvent[] }
++
++/**
++ * 挑本季戰報。不改輸入。
++ * wars 可省略；有給時折損只取 season 那一季的回合。
++ */
++export function pickSeasonReport(
++    events: readonly SeasonEvent[],
++    season: number,
++    names: WorldReportNames,
++    wars: readonly Pick<WorldWar, 'warId' | 'rounds'>[] = [],
++): WorldReportSeasonPick {
++    const groups = new Map<string, Group>();
++    events.forEach((e, index) => {
++        if (e.season !== season || e.warId === undefined || !WAR_KINDS.has(e.kind)) return;
++        const g = groups.get(e.warId);
++        if (g) g.evs.push(e);
++        else groups.set(e.warId, { index, evs: [e] });
++    });
++
++    const warById = new Map(wars.map((w) => [w.warId, w] as const));
++    const items: { item: WorldReportSeasonItem; total: number; index: number }[] = [];
++
++    for (const [warId, g] of groups) {
++        const end = g.evs.find((e) => e.kind === 'warEnded');
++        const first = g.evs[0];
++        const attackerId = end?.lordId ?? first.lordId;
++        const defenderId = end?.targetLordId ?? first.targetLordId;
++        const cityId = end?.cityId ?? g.evs.find((e) => e.cityId !== undefined)?.cityId;
++        const attackerName = nameOf((x) => names.lordName(x), attackerId);
++        const defenderName = nameOf((x) => names.lordName(x), defenderId);
++        const cityName = nameOf((x) => names.cityName(x), cityId);
++        if (attackerName === undefined || defenderName === undefined || cityName === undefined) continue;
++
++        const rounds = (warById.get(warId)?.rounds ?? []).filter((r) => r.season === season);
++        const losses = rounds.length > 0
++            ? { attacker: rounds.reduce((n, r) => n + r.attackerLoss, 0), defender: rounds.reduce((n, r) => n + r.defenderLoss, 0) }
++            : null;
++        const item: WorldReportSeasonItem = {
++            warId,
++            season,
++            attackerName,
++            defenderName,
++            cityName,
++            outcome: end?.outcome,
++            captured: g.evs.some((e) => e.kind === 'cityCaptured'),
++            lordFell: g.evs.some((e) => e.kind === 'lordFell') || end?.outcome === 'lordFell',
++            losses,
++        };
++        items.push({ item, total: losses ? losses.attacker + losses.defender : 0, index: g.index });
++    }
++
++    if (items.length === 0) return NONE;
++
++    items.sort((a, b) =>
++        (Number(b.item.captured) - Number(a.item.captured))
++        || (Number(b.item.lordFell) - Number(a.item.lordFell))
++        || (b.total - a.total)
++        || (a.index - b.index));
++
++    const sorted = items.map((x) => x.item);
++    return { show: true, headline: sorted[0], rest: sorted.slice(1) };
++}
+diff --git a/assets/scripts/core/world/WorldReportSeason.ts.meta b/assets/scripts/core/world/WorldReportSeason.ts.meta
+new file mode 100644
+index 0000000000..06e07858c6
+--- /dev/null
++++ b/assets/scripts/core/world/WorldReportSeason.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "e3f69231-43f0-4f3b-bf32-01651ea14ec4",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/world/WorldMapPanel.ts b/assets/scripts/ui/world/WorldMapPanel.ts
+index 059dddd524..d9c979f931 100644
+--- a/assets/scripts/ui/world/WorldMapPanel.ts
++++ b/assets/scripts/ui/world/WorldMapPanel.ts
+@@ -67,9 +67,11 @@ import type { SeasonShowStartOptions } from './SeasonShowLayer';
+ import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry';
+ import { currentWorldTable, worldTableOn } from '../../core/world/CityStartOwners';
+ import { isSeasonAutoShowOn, setSeasonAutoShowOn } from './SeasonAutoShowPref';
+-import { WORLD_REPORT_ENABLED } from '../../core/world/WorldReportFlags';
++import { WORLD_REPORT_ENABLED, worldSeasonReportOn } from '../../core/world/WorldReportFlags';
+ import { transferCardLine, type WorldReportView } from '../../core/world/WorldReportModel';
+ import { WorldReportOverlay, reportTextOf } from './WorldReportOverlay';
++import { openWorldSeasonReport } from './WorldSeasonReportPopup';
++import type { ReadingPageHandle } from '../reading/ReadingPage';
+ import { WorldMapEntry } from './WorldMapEntry';
+ import { buildShowScript, type ShowScriptInput } from '../../core/world/SeasonShowStage';
+ import { openCityCardPage } from '../coreux/CityCardEntry';
+@@ -207,6 +209,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+     private _reportView: WorldReportView | null = null;
+     private _reportOverlay: WorldReportOverlay | null = null;
+     private _pReport: Node | null = null;
++    /** 天下季報（?worldSeasonReport=1）：開著的彈窗 */
++    private _seasonReport: ReadingPageHandle | null = null;
+     /** 結算端可換成真實季末資料；沒設就用範例資料演一輪（PROG-2-12261）。 */
+     public onSeasonShowRequest: (() => void) | null = null;
+     /** 戰報入口鈕被按下時呼叫（接戰報畫面用；尚未接線前為 null） */
+@@ -405,10 +409,12 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+         });
+ 
+         // 「戰報」入口鈕：開關關著時不建立，頂列版面與現在完全相同
+-        if (WORLD_REPORT_ENABLED) {
++        const seasonOn = worldSeasonReportOn();
++        if (WORLD_REPORT_ENABLED || seasonOn) {
+             // 走共用按鈕（ui/kit），點擊由 press 事件進來
+             this._reportHandle = mountUiButton(root, {
+-                id: 'worldMap.report', role: 'tertiary', text: { key: 'world.map.report.btn', zhTW: '戰報' },
++                id: 'worldMap.report', role: 'tertiary',
++                text: seasonOn ? { key: 'world.season_report.title', zhTW: '天下季報' } : { key: 'world.map.report.btn', zhTW: '戰報' },
+             }, (event) => { if (event.type === 'press') this._openReport(); });
+             this._reportBtn = this._reportHandle.node;
+         }
+@@ -475,6 +481,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+     /** 關閉面板；動畫整批停止並還回池。 */
+     public hide(): void {
+         // 「關閉」任何時候都要能關：前面哪一步出錯，面板都一定會被收起來
++        this._seasonReport?.destroy();
++        this._seasonReport = null;
+         this._endWarShow();
+         this._pointers.clear();
+         this._closeAfterShow = false;
+@@ -609,7 +617,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+             if (closeAfter) this.hide();
+             else this._rebuildOverlay();
+         });
+-        this._warHidden = [this._closeBtn, this._showBtn, this._autoBtn, this._pBack, this._pShow, this._pHome]
++        this._warHidden = [this._closeBtn, this._showBtn, this._autoBtn, this._reportBtn, this._pBack, this._pShow, this._pHome]
+             .filter((n): n is Node => !!n && n.active);
+         this._warHidden.forEach((n) => { n.active = false; });
+     }
+@@ -1066,6 +1074,11 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+             this._pReport.active = !this._showing;
+         }
+         for (const n of [this._closeBtn, this._showBtn, this._autoBtn, this._reportBtn]) if (n) n.active = false;
++        // 天下季報的共用按鈕直橫共用同一顆
++        if (this._reportBtn && worldSeasonReportOn()) {
++            this._reportHandle?.place(c.report.x, c.report.y, c.report.w, c.report.h);
++            this._reportBtn.active = !this._showing;
++        }
+         if (this._pBack) this._pBack.active = true;
+         if (this._pShow) this._pShow.active = !this._showing && !worldTableOn();
+         if (this._title) this._title.node.active = !this._showing;
+@@ -1102,12 +1115,16 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+         });
+         this._pHome.active = false;
+         // 戰報入口（直式）：沿用同一瓷白按鈕元件；開關關著不建立
+-        if (WORLD_REPORT_ENABLED) this._pReport = make('worldReportPortrait', tr('world.map.report.btn', '戰報'), 'sub', () => this._openReport());
++        if (WORLD_REPORT_ENABLED && !worldSeasonReportOn()) this._pReport = make('worldReportPortrait', tr('world.map.report.btn', '戰報'), 'sub', () => this._openReport());
+     }
+ 
+     /** 戰報：有外接的 onWorldReportRequest 就交給它；否則開本面板內的戰報畫面（沒資料顯示「目前沒有戰報」）。 */
+     private _openReport(): void {
+         if (this.onWorldReportRequest) { this.onWorldReportRequest(); return; }
++        if (worldSeasonReportOn()) {
++            this._seasonReport ??= openWorldSeasonReport(this.node, () => { this._seasonReport = null; });
++            return;
++        }
+         if (!WORLD_REPORT_ENABLED) return;
+         if (!this._reportOverlay) this._reportOverlay = new WorldReportOverlay(this.node, () => { /* 關閉後無需動作 */ });
+         const ui = this.node.getComponent(UITransform);
+diff --git a/assets/scripts/ui/world/WorldSeasonReportPopup.ts b/assets/scripts/ui/world/WorldSeasonReportPopup.ts
+new file mode 100644
+index 0000000000..d8ca4c8ebb
+--- /dev/null
++++ b/assets/scripts/ui/world/WorldSeasonReportPopup.ts
+@@ -0,0 +1,32 @@
++/**
++ * WorldSeasonReportPopup — 天下季報彈窗（開關 ?worldSeasonReport=1，只有預覽模式有效）。
++ * 資料現讀現挑、不存檔；版面與按鈕全走共用閱讀頁（ui/kit 彈窗與按鈕）。
++ */
++import type { Node } from 'cc';
++import { services } from '../../core/managers/ServiceLoader';
++import { pickSeasonReport } from '../../core/world/WorldReportSeason';
++import { mountReadingPage, type ReadingPageHandle } from '../reading/ReadingPage';
++import { seasonReportReading } from './WorldSeasonReportReading';
++import { cityZhFallback, CITY_ZH } from './anim/WorldMapCityNames';
++import { nationName } from './anim/WorldMapNationNames';
++import { tr } from './anim/WorldMapI18n';
++
++export function openWorldSeasonReport(parent: Node, onClose: () => void): ReadingPageHandle {
++    const session = services().session;
++    const pick = pickSeasonReport(session.peekLordWorldEvents(), session.seasonsElapsed, {
++        lordName: (id) => nationName(id),
++        // 表裡沒有的城回 undefined：那一場整場不顯示
++        cityName: (id) => (id in CITY_ZH ? tr(`world.city.${id}`, cityZhFallback(id)) : undefined),
++    }, session.peekLordWorldWars());
++    const page: ReadingPageHandle = mountReadingPage(parent, {
++        key: 'worldSeasonReport',
++        title: () => tr('world.season_report.title', '天下季報'),
++        data: () => seasonReportReading(pick, tr, tr('ui.kit.back', '返回')),
++        onAction: (action) => {
++            if (action !== 'back') return;
++            page.destroy();
++            onClose();
++        },
++    });
++    return page;
++}
+diff --git a/assets/scripts/ui/world/WorldSeasonReportReading.ts b/assets/scripts/ui/world/WorldSeasonReportReading.ts
+new file mode 100644
+index 0000000000..f904555b22
+--- /dev/null
++++ b/assets/scripts/ui/world/WorldSeasonReportReading.ts
+@@ -0,0 +1,41 @@
++/** 天下季報的閱讀頁資料（純 TS，不依賴 cc）：把 pickSeasonReport 挑的結果整理成文字列。 */
++import type { WorldReportSeasonItem, WorldReportSeasonPick } from '../../core/world/WorldReportSeason';
++import type { ReadingData, ReadingRow } from '../reading/ReadingPageModel';
++
++/** 翻譯函式：查不到鍵就用繁中後備字 */
++export type SeasonReportTr = (key: string, zhTW: string) => string;
++
++const fill = (s: string, ...args: (string | number)[]): string =>
++    args.reduce<string>((out, a, i) => out.split(`{${i}}`).join(String(a)), s);
++
++/** 一場戰事的敘述：結果一句，主君倒與折損有紀錄才接在後面 */
++export function seasonReportLine(item: WorldReportSeasonItem, tr: SeasonReportTr): string {
++    let head: string;
++    if (item.captured || item.outcome === 'captured') head = tr('world.season_report.captured', '{0}攻下了{1}的{2}');
++    else if (item.outcome === 'repelled') head = tr('world.season_report.repelled', '{0}攻打{1}的{2}，被擋了回去');
++    else if (item.outcome === 'withdrawn') head = tr('world.season_report.withdrawn', '{0}攻打{1}的{2}，撤兵了');
++    else if (item.outcome === 'peace') head = tr('world.season_report.peace', '{0}攻打{1}的{2}，議和收兵');
++    else head = tr('world.season_report.ongoing', '{0}攻打{1}的{2}');
++    const parts = [fill(head, item.attackerName, item.defenderName, item.cityName)];
++    if (item.lordFell) parts.push(tr('world.season_report.lord_fell', '此戰有主君倒下'));
++    if (item.losses) parts.push(fill(tr('world.report.losses', '折損：攻方 {0}、守方 {1}'), item.losses.attacker, item.losses.defender));
++    return parts.join('\n');
++}
++
++export function seasonReportReading(pick: WorldReportSeasonPick, tr: SeasonReportTr, backLabel: string): ReadingData {
++    const row = (item: WorldReportSeasonItem): ReadingRow => ({ id: item.warId, text: seasonReportLine(item, tr) });
++    const rows: ReadingRow[] = [];
++    if (pick.show && pick.headline) {
++        rows.push({ id: 'headline.title', kind: 'heading', text: tr('world.season_report.headline', '本季大事') }, row(pick.headline));
++        if (pick.rest.length > 0) {
++            rows.push({ id: 'rest.title', kind: 'heading', text: tr('world.season_report.rest', '其他戰事') }, ...pick.rest.map(row));
++        }
++    }
++    return {
++        sub: '',
++        columns: rows.length > 0 ? [{ id: 'season', label: tr('world.season_report.title', '天下季報'), rows }] : [],
++        back: { node: 'BtnSeasonReportBack', id: 'worldSeasonReport.back', action: 'back', label: backLabel },
++        buttons: [],
++        empty: tr('world.season_report.empty', '本季沒有戰事'),
++    };
++}
+diff --git a/i18n-requests/world-season-report-r6.json b/i18n-requests/world-season-report-r6.json
+new file mode 100644
+index 0000000000..75e13ab419
+--- /dev/null
++++ b/i18n-requests/world-season-report-r6.json
+@@ -0,0 +1,75 @@
++{
++  "task": "world-season-report-r6",
++  "requests": [
++    {
++      "key": "world.season_report.title",
++      "zhTW": "天下季報",
++      "screen": "天下大地圖／天下季報",
++      "maxWidth": 200,
++      "note": "入口鈕與彈窗標題"
++    },
++    {
++      "key": "world.season_report.headline",
++      "zhTW": "本季大事",
++      "screen": "天下大地圖／天下季報",
++      "maxWidth": 300,
++      "note": "段落標題"
++    },
++    {
++      "key": "world.season_report.rest",
++      "zhTW": "其他戰事",
++      "screen": "天下大地圖／天下季報",
++      "maxWidth": 300,
++      "note": "段落標題"
++    },
++    {
++      "key": "world.season_report.captured",
++      "zhTW": "{0}攻下了{1}的{2}",
++      "screen": "天下大地圖／天下季報",
++      "maxWidth": 320,
++      "note": "{0}攻方 {1}守方 {2}城"
++    },
++    {
++      "key": "world.season_report.repelled",
++      "zhTW": "{0}攻打{1}的{2}，被擋了回去",
++      "screen": "天下大地圖／天下季報",
++      "maxWidth": 320,
++      "note": "同上"
++    },
++    {
++      "key": "world.season_report.withdrawn",
++      "zhTW": "{0}攻打{1}的{2}，撤兵了",
++      "screen": "天下大地圖／天下季報",
++      "maxWidth": 320,
++      "note": "同上"
++    },
++    {
++      "key": "world.season_report.peace",
++      "zhTW": "{0}攻打{1}的{2}，議和收兵",
++      "screen": "天下大地圖／天下季報",
++      "maxWidth": 320,
++      "note": "同上"
++    },
++    {
++      "key": "world.season_report.ongoing",
++      "zhTW": "{0}攻打{1}的{2}",
++      "screen": "天下大地圖／天下季報",
++      "maxWidth": 320,
++      "note": "戰事未結束"
++    },
++    {
++      "key": "world.season_report.lord_fell",
++      "zhTW": "此戰有主君倒下",
++      "screen": "天下大地圖／天下季報",
++      "maxWidth": 320,
++      "note": "附註"
++    },
++    {
++      "key": "world.season_report.empty",
++      "zhTW": "本季沒有戰事",
++      "screen": "天下大地圖／天下季報",
++      "maxWidth": 300,
++      "note": "整頁空白時"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/i18n-requests/world-season-report-r6.translations.json b/i18n-requests/world-season-report-r6.translations.json
+new file mode 100644
+index 0000000000..df7e717305
+--- /dev/null
++++ b/i18n-requests/world-season-report-r6.translations.json
+@@ -0,0 +1,42 @@
++{
++  "task": "world-season-report-r6",
++  "note": "天下季報入口與彈窗",
++  "translations": {
++    "zh-CN": {
++      "world.season_report.title": "天下季报",
++      "world.season_report.headline": "本季大事",
++      "world.season_report.rest": "其他战事",
++      "world.season_report.captured": "{0}攻下了{1}的{2}",
++      "world.season_report.repelled": "{0}攻打{1}的{2}，被挡了回去",
++      "world.season_report.withdrawn": "{0}攻打{1}的{2}，撤兵了",
++      "world.season_report.peace": "{0}攻打{1}的{2}，议和收兵",
++      "world.season_report.ongoing": "{0}攻打{1}的{2}",
++      "world.season_report.lord_fell": "此战有主君倒下",
++      "world.season_report.empty": "本季没有战事"
++    },
++    "en": {
++      "world.season_report.title": "Realm Report",
++      "world.season_report.headline": "This Season",
++      "world.season_report.rest": "Other Wars",
++      "world.season_report.captured": "{0} took {2} from {1}",
++      "world.season_report.repelled": "{0} attacked {1} at {2} and was driven back",
++      "world.season_report.withdrawn": "{0} attacked {1} at {2}, then withdrew",
++      "world.season_report.peace": "{0} attacked {1} at {2}; peace was made",
++      "world.season_report.ongoing": "{0} is attacking {1} at {2}",
++      "world.season_report.lord_fell": "A lord fell in this war",
++      "world.season_report.empty": "No wars this season"
++    },
++    "ja": {
++      "world.season_report.title": "天下季報",
++      "world.season_report.headline": "今季の大事",
++      "world.season_report.rest": "その他の戦",
++      "world.season_report.captured": "{0}が{1}の{2}を攻め落とした",
++      "world.season_report.repelled": "{0}は{1}の{2}を攻めたが退けられた",
++      "world.season_report.withdrawn": "{0}は{1}の{2}を攻めたが兵を退いた",
++      "world.season_report.peace": "{0}は{1}の{2}を攻め、和議で兵を収めた",
++      "world.season_report.ongoing": "{0}が{1}の{2}を攻めている",
++      "world.season_report.lord_fell": "この戦で君主が倒れた",
++      "world.season_report.empty": "今季は戦がありません"
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/tests/world/WorldReportSeason.test.ts b/tests/world/WorldReportSeason.test.ts
+new file mode 100644
+index 0000000000..4353bb3694
+--- /dev/null
++++ b/tests/world/WorldReportSeason.test.ts
+@@ -0,0 +1,128 @@
++/**
++ * 本季戰報挑選測試：0 場不跳、1 場、5 場以上（headline＋rest）、同 warId 合併、上季事件排除。
++ * 假資料只放在這支測試裡，正式碼不得引用。
++ */
++import { assert, TestSuite } from '../TestRunner';
++import type { LordWorldEvent, WorldWar } from '../../assets/scripts/core/world/WorldEventContract';
++import { pickSeasonReport } from '../../assets/scripts/core/world/WorldReportSeason';
++
++const lords: Record<string, string> = { a: '甲家', b: '乙家', c: '丙家', d: '丁家', e: '戊家', f: '己家', player: '我方' };
++const cities: Record<string, string> = { c1: '城一', c2: '城二', c3: '城三', c4: '城四', c5: '城五', c6: '城六' };
++const names = {
++    lordName: (id: string): string | undefined => lords[id],
++    cityName: (id: string): string | undefined => cities[id],
++};
++
++const ev = (e: Partial<LordWorldEvent> & Pick<LordWorldEvent, 'season' | 'kind' | 'lordId'>): LordWorldEvent => ({ ...e });
++
++/** 一場完整戰事：宣戰、戰鬥、結束（同 warId） */
++function war(warId: string, season: number, att: string, def: string, city: string, outcome: LordWorldEvent['outcome']): LordWorldEvent[] {
++    return [
++        ev({ season, kind: 'warDeclared', lordId: att, targetLordId: def, cityId: city, warId }),
++        ev({ season, kind: 'battle', lordId: att, targetLordId: def, cityId: city, warId }),
++        ev({ season, kind: 'warEnded', lordId: att, targetLordId: def, cityId: city, warId, outcome }),
++    ];
++}
++
++export function createWorldReportSeasonSuite(): TestSuite {
++    const suite = new TestSuite('WorldReportSeason');
++
++    suite.test('0 場：不跳，回 show=false、headline=null、rest 空', () => {
++        const evs = [ev({ season: 3, kind: 'gift', lordId: 'a', targetLordId: 'b' }), ev({ season: 3, kind: 'lordFell', lordId: 'c' })];
++        const r = pickSeasonReport(evs, 3, names);
++        assert.equals(false, r.show);
++        assert.equals(null, r.headline);
++        assert.equals(0, r.rest.length);
++    });
++
++    suite.test('0 場：空清單也不跳', () => {
++        const r = pickSeasonReport([], 1, names);
++        assert.equals(false, r.show);
++    });
++
++    suite.test('1 場：headline 有值，rest 空', () => {
++        const r = pickSeasonReport(war('w1', 2, 'a', 'b', 'c1', 'repelled'), 2, names);
++        assert.equals(true, r.show);
++        assert.equals('w1', r.headline!.warId);
++        assert.equals('甲家', r.headline!.attackerName);
++        assert.equals('乙家', r.headline!.defenderName);
++        assert.equals('城一', r.headline!.cityName);
++        assert.equals(0, r.rest.length);
++    });
++
++    suite.test('5 場以上：挑有城易主者當 headline，其餘每場一筆進 rest', () => {
++        const evs: LordWorldEvent[] = [
++            ...war('w1', 4, 'a', 'b', 'c1', 'withdrawn'),
++            ...war('w2', 4, 'b', 'c', 'c2', 'repelled'),
++            ...war('w3', 4, 'c', 'd', 'c3', 'peace'),
++            ...war('w4', 4, 'd', 'e', 'c4', 'withdrawn'),
++            // w5：有城易主，原順序在後，仍應排第一
++            ...war('w5', 4, 'e', 'f', 'c5', 'captured'),
++            ev({ season: 4, kind: 'cityCaptured', lordId: 'e', targetLordId: 'f', cityId: 'c5', warId: 'w5' }),
++            ...war('w6', 4, 'f', 'a', 'c6', 'repelled'),
++        ];
++        const wars: WorldWar[] = [
++            { warId: 'w2', attackerId: 'b', defenderId: 'c', cityId: 'c2', startSeason: 4, attackerTroops: 0, officerIds: [], allies: [], rounds: [{ season: 4, attackerLoss: 10, defenderLoss: 3 }] } as unknown as WorldWar,
++        ];
++        const r = pickSeasonReport(evs, 4, names, wars);
++        assert.equals(true, r.show);
++        assert.equals('w5', r.headline!.warId);
++        assert.equals(true, r.headline!.captured);
++        assert.equals(5, r.rest.length);
++        // 無城易主的場次：折損合計大者在前（w2 有折損 13，其餘沒有），其餘照原順序
++        assert.equals('w2', r.rest[0].warId);
++        assert.equals(13, r.rest[0].losses!.attacker + r.rest[0].losses!.defender);
++        assert.equals('w1,w3,w4,w6', r.rest.slice(1).map((x) => x.warId).join(','));
++    });
++
++    suite.test('同 warId 合併成一場，captured 與 lordFell 由整組判斷', () => {
++        const evs: LordWorldEvent[] = [
++            ...war('w1', 5, 'a', 'b', 'c1', 'captured'),
++            ev({ season: 5, kind: 'cityCaptured', lordId: 'a', targetLordId: 'b', cityId: 'c1', warId: 'w1' }),
++            ev({ season: 5, kind: 'lordFell', lordId: 'b', warId: 'w1' }),
++        ];
++        const r = pickSeasonReport(evs, 5, names);
++        assert.equals(true, r.show);
++        assert.equals(0, r.rest.length);
++        assert.equals(true, r.headline!.captured);
++        assert.equals(true, r.headline!.lordFell);
++    });
++
++    suite.test('上季與其他季事件排除', () => {
++        const evs: LordWorldEvent[] = [
++            ...war('old', 2, 'a', 'b', 'c1', 'captured'),
++            ev({ season: 2, kind: 'cityCaptured', lordId: 'a', targetLordId: 'b', cityId: 'c1', warId: 'old' }),
++            ...war('next', 4, 'c', 'd', 'c2', 'peace'),
++        ];
++        const r = pickSeasonReport(evs, 3, names);
++        assert.equals(false, r.show);
++        const r4 = pickSeasonReport(evs, 4, names);
++        assert.equals(0, r4.rest.length);
++        assert.equals('next', r4.headline!.warId);
++    });
++
++    suite.test('名字或城名查不到的那場整場不顯示', () => {
++        const evs: LordWorldEvent[] = [
++            ...war('ok', 1, 'a', 'b', 'c1', 'repelled'),
++            ...war('bad', 1, 'a', 'zz', 'c2', 'repelled'),
++        ];
++        const r = pickSeasonReport(evs, 1, names);
++        assert.equals(true, r.show);
++        assert.equals('ok', r.headline!.warId);
++        assert.equals(0, r.rest.length);
++    });
++
++    suite.test('沒有 warId 的事件不成場；只有這種事件時不跳', () => {
++        const r = pickSeasonReport([ev({ season: 1, kind: 'lordFell', lordId: 'a' })], 1, names);
++        assert.equals(false, r.show);
++    });
++
++    suite.test('不改輸入', () => {
++        const evs = war('w1', 1, 'a', 'b', 'c1', 'repelled');
++        const snap = JSON.stringify(evs);
++        pickSeasonReport(evs, 1, names);
++        assert.equals(snap, JSON.stringify(evs));
++    });
++
++    return suite;
++}
+diff --git a/tests/world/WorldSeasonReportEntry.test.ts b/tests/world/WorldSeasonReportEntry.test.ts
+new file mode 100644
+index 0000000000..71e0521ee0
+--- /dev/null
++++ b/tests/world/WorldSeasonReportEntry.test.ts
+@@ -0,0 +1,49 @@
++/** 天下季報入口：旗標預設關、挑選結果轉成閱讀頁列。 */
++import { assert, TestSuite } from '../TestRunner';
++import { pickSeasonReport } from '../../assets/scripts/core/world/WorldReportSeason';
++import { worldSeasonReportOn } from '../../assets/scripts/core/world/WorldReportFlags';
++import { setPreviewUrlSwitches } from '../../assets/scripts/core/systems/PreviewUrl';
++import { seasonReportReading } from '../../assets/scripts/ui/world/WorldSeasonReportReading';
++import type { LordWorldEvent } from '../../assets/scripts/shared/lords/WorldRules';
++
++const names = { lordName: (id: string): string => id, cityName: (id: string): string => id };
++const zh = (_key: string, fallback: string): string => fallback;
++
++export function createWorldSeasonReportEntrySuite(): TestSuite {
++    const suite = new TestSuite('WorldSeasonReportEntry');
++
++    suite.test('旗標：預設關；只有預覽模式的 ?worldSeasonReport=1 才開', () => {
++        const g = globalThis as unknown as { location?: { search: string } };
++        const before = g.location;
++        try {
++            g.location = { search: '?worldSeasonReport=1' };
++            setPreviewUrlSwitches(false);
++            assert.isFalse(worldSeasonReportOn());
++            setPreviewUrlSwitches(true);
++            assert.isTrue(worldSeasonReportOn());
++            g.location = { search: '' };
++            assert.isFalse(worldSeasonReportOn());
++        } finally {
++            setPreviewUrlSwitches(false);
++            g.location = before;
++        }
++    });
++
++    suite.test('挑中的頭條排在「本季大事」，其餘排在「其他戰事」', () => {
++        const events: LordWorldEvent[] = [
++            { season: 3, kind: 'warEnded', lordId: '甲', targetLordId: '乙', cityId: '城一', warId: 'w1', outcome: 'repelled' },
++            { season: 3, kind: 'cityCaptured', lordId: '丙', targetLordId: '丁', cityId: '城二', warId: 'w2' },
++        ];
++        const data = seasonReportReading(pickSeasonReport(events, 3, names), zh, '返回');
++        assert.equals('本季大事|丙攻下了丁的城二|其他戰事|甲攻打乙的城一，被擋了回去', data.columns[0].rows.map((r) => r.text).join('|'));
++        assert.equals(0, data.buttons.length);
++    });
++
++    suite.test('本季沒有戰事：不放欄，只寫空白句', () => {
++        const data = seasonReportReading(pickSeasonReport([], 3, names), zh, '返回');
++        assert.equals(0, data.columns.length);
++        assert.equals('本季沒有戰事', data.empty);
++    });
++
++    return suite;
++}
