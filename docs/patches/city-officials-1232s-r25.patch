@@ -1,0 +1,1451 @@
+diff --git a/assets/resources/data/city-attributes.provisional.json b/assets/resources/data/city-attributes.provisional.json
+index 71103393b5..8ce926a9d7 100644
+--- a/assets/resources/data/city-attributes.provisional.json
++++ b/assets/resources/data/city-attributes.provisional.json
+@@ -1,67 +1,68 @@
+ {
+   "provisional": true,
+-  "note": "各城十項起始值（0～100，暫定，待使用者看過；不進存檔）。理由依一般史實印象撰寫，未逐條查原文。都市等階由人口、建設、商業算出，不存。",
++  "note": "各城十項起始值（0～100，暫定，待使用者看過；不進存檔）。人口依 basis 欄：郡國志郡口憑記憶、未查原文，再按開局年戰亂調整；理由依一般史實印象。都市等階由人口、建設、商業算出，不存。",
++  "basisYear": "約初平二年（191）：依開局城主（董卓據司隸、孫堅在世）推定，遊戲本身沒寫年份",
+   "cities": {
+-    "luoyang": {"security": 60, "commerce": 92, "construction": 85, "education": 90, "population": 70, "soil": 68, "tool": 75, "fishing": 20, "catering": 80, "herding": 20, "reason": "東漢都城，太學所在、百工商旅匯聚；遭董卓遷都焚掠前仍是天下之首"},
+-    "xuchang": {"security": 58, "commerce": 72, "construction": 70, "education": 75, "population": 75, "soil": 82, "tool": 60, "fishing": 20, "catering": 60, "herding": 20, "reason": "潁川士族之鄉，曹操迎獻帝都許並大興屯田"},
+-    "ye": {"security": 62, "commerce": 82, "construction": 75, "education": 70, "population": 80, "soil": 85, "tool": 70, "fishing": 25, "catering": 65, "herding": 25, "reason": "冀州治所，漳水灌溉的富庶大城"},
+-    "nanpi": {"security": 56, "commerce": 45, "construction": 40, "education": 35, "population": 55, "soil": 70, "tool": 40, "fishing": 45, "catering": 40, "herding": 25, "reason": "勃海郡治，濱海平原、有魚鹽之利"},
+-    "zhongshan": {"security": 58, "commerce": 48, "construction": 40, "education": 45, "population": 55, "soil": 70, "tool": 55, "fishing": 15, "catering": 60, "herding": 40, "reason": "中山國以好酒與冶鐵聞名"},
+-    "julu": {"security": 45, "commerce": 35, "construction": 32, "education": 30, "population": 50, "soil": 72, "tool": 30, "fishing": 25, "catering": 30, "herding": 30, "reason": "鉅鹿為黃巾起事之地，亂後治安不佳"},
+-    "chenliu": {"security": 58, "commerce": 65, "construction": 50, "education": 55, "population": 68, "soil": 80, "tool": 45, "fishing": 25, "catering": 50, "herding": 20, "reason": "中原要衝、人口稠密的大郡"},
+-    "puyang": {"security": 50, "commerce": 40, "construction": 38, "education": 35, "population": 50, "soil": 75, "tool": 50, "fishing": 35, "catering": 35, "herding": 20, "reason": "黃河渡口，兗州兵家必爭"},
+-    "dongping": {"security": 55, "commerce": 35, "construction": 35, "education": 35, "population": 48, "soil": 74, "tool": 45, "fishing": 40, "catering": 35, "herding": 25, "reason": "濟水、大野澤一帶農漁兼營"},
+-    "rencheng": {"security": 56, "commerce": 30, "construction": 32, "education": 35, "population": 35, "soil": 72, "tool": 35, "fishing": 30, "catering": 30, "herding": 25, "reason": "兗州小國，地狹人少"},
+-    "xiapi": {"security": 52, "commerce": 65, "construction": 52, "education": 45, "population": 60, "soil": 78, "tool": 55, "fishing": 40, "catering": 50, "herding": 20, "reason": "徐州治所，泗水漕運之地"},
+-    "pengcheng": {"security": 54, "commerce": 60, "construction": 48, "education": 50, "population": 55, "soil": 76, "tool": 60, "fishing": 30, "catering": 50, "herding": 20, "reason": "古都彭城，鐵官所在、四戰之地"},
+-    "tan": {"security": 55, "commerce": 40, "construction": 38, "education": 55, "population": 45, "soil": 72, "tool": 35, "fishing": 30, "catering": 35, "herding": 30, "reason": "東海郡治，經學傳家之風"},
+-    "guangling": {"security": 56, "commerce": 55, "construction": 40, "education": 40, "population": 50, "soil": 72, "tool": 35, "fishing": 75, "catering": 55, "herding": 20, "reason": "江淮海口，漁鹽興盛"},
+-    "xiangyang": {"security": 68, "commerce": 70, "construction": 62, "education": 80, "population": 62, "soil": 78, "tool": 50, "fishing": 55, "catering": 55, "herding": 30, "reason": "劉表治荊州時士人南來避亂，學風鼎盛"},
+-    "jiangling": {"security": 62, "commerce": 70, "construction": 62, "education": 55, "population": 68, "soil": 85, "tool": 45, "fishing": 75, "catering": 55, "herding": 25, "reason": "南郡治所，雲夢澤畔魚米之鄉"},
+-    "wan": {"security": 52, "commerce": 80, "construction": 58, "education": 50, "population": 90, "soil": 80, "tool": 75, "fishing": 25, "catering": 55, "herding": 25, "reason": "南陽為光武帝鄉，戶口天下第一、冶鐵發達"},
+-    "changsha": {"security": 58, "commerce": 45, "construction": 40, "education": 40, "population": 62, "soil": 68, "tool": 45, "fishing": 60, "catering": 45, "herding": 35, "reason": "荊南大郡，湘水沿岸"},
+-    "chaisang": {"security": 60, "commerce": 45, "construction": 40, "education": 30, "population": 30, "soil": 60, "tool": 35, "fishing": 75, "catering": 40, "herding": 40, "reason": "彭蠡澤口水軍要地"},
+-    "jianye": {"security": 65, "commerce": 68, "construction": 60, "education": 55, "population": 50, "soil": 75, "tool": 45, "fishing": 70, "catering": 55, "herding": 25, "reason": "長江天險，孫氏經營後興起"},
+-    "shouchun": {"security": 52, "commerce": 65, "construction": 52, "education": 45, "population": 55, "soil": 78, "tool": 45, "fishing": 50, "catering": 60, "herding": 30, "reason": "淮南重鎮，芍陂灌溉"},
+-    "shanyin": {"security": 64, "commerce": 55, "construction": 45, "education": 65, "population": 45, "soil": 68, "tool": 40, "fishing": 55, "catering": 50, "herding": 30, "reason": "會稽郡治，越布與人文"},
+-    "lujiang": {"security": 56, "commerce": 38, "construction": 35, "education": 40, "population": 40, "soil": 70, "tool": 30, "fishing": 65, "catering": 35, "herding": 35, "reason": "江淮之間，林漁兼有"},
+-    "shanyuezhai": {"security": 40, "commerce": 15, "construction": 15, "education": 10, "population": 25, "soil": 42, "tool": 25, "fishing": 25, "catering": 20, "herding": 80, "reason": "山越聚居的山寨，以獵以林為生"},
+-    "linzi": {"security": 62, "commerce": 75, "construction": 55, "education": 60, "population": 62, "soil": 76, "tool": 70, "fishing": 45, "catering": 60, "herding": 20, "reason": "故齊都城，織作冶鐵聞名"},
+-    "beihai": {"security": 58, "commerce": 45, "construction": 40, "education": 65, "population": 50, "soil": 68, "tool": 35, "fishing": 60, "catering": 40, "herding": 25, "reason": "鄭玄、孔融所在，儒風盛"},
+-    "donglai": {"security": 56, "commerce": 38, "construction": 32, "education": 35, "population": 40, "soil": 55, "tool": 35, "fishing": 85, "catering": 45, "herding": 30, "reason": "膠東半島三面環海"},
+-    "jicheng": {"security": 54, "commerce": 55, "construction": 48, "education": 40, "population": 45, "soil": 55, "tool": 45, "fishing": 20, "catering": 45, "herding": 65, "reason": "幽州治所，通胡市的北方都會"},
+-    "zhuo": {"security": 58, "commerce": 42, "construction": 35, "education": 40, "population": 48, "soil": 65, "tool": 40, "fishing": 15, "catering": 40, "herding": 40, "reason": "涿郡桑麻之地"},
+-    "yangle": {"security": 48, "commerce": 25, "construction": 30, "education": 15, "population": 20, "soil": 40, "tool": 30, "fishing": 30, "catering": 20, "herding": 80, "reason": "遼西邊郡，胡漢雜處"},
+-    "xiangping": {"security": 54, "commerce": 35, "construction": 38, "education": 30, "population": 28, "soil": 45, "tool": 35, "fishing": 40, "catering": 30, "herding": 75, "reason": "遼東郡治，公孫氏據以自立"},
+-    "liucheng": {"security": 44, "commerce": 20, "construction": 22, "education": 8, "population": 15, "soil": 30, "tool": 25, "fishing": 15, "catering": 20, "herding": 90, "reason": "烏桓王庭所在，逐水草"},
+-    "jinyang": {"security": 56, "commerce": 50, "construction": 55, "education": 40, "population": 40, "soil": 58, "tool": 70, "fishing": 15, "catering": 40, "herding": 60, "reason": "并州治所，表裡山河、多鐵"},
+-    "pingyang": {"security": 52, "commerce": 30, "construction": 30, "education": 35, "population": 30, "soil": 68, "tool": 45, "fishing": 20, "catering": 30, "herding": 40, "reason": "汾水河谷舊都"},
+-    "changzi": {"security": 55, "commerce": 25, "construction": 28, "education": 25, "population": 30, "soil": 62, "tool": 35, "fishing": 15, "catering": 25, "herding": 45, "reason": "上黨高地，山多田少"},
+-    "yanmen": {"security": 45, "commerce": 28, "construction": 50, "education": 10, "population": 18, "soil": 32, "tool": 35, "fishing": 5, "catering": 20, "herding": 90, "reason": "雁門關下，以養馬戍邊"},
+-    "meixi": {"security": 45, "commerce": 20, "construction": 20, "education": 8, "population": 18, "soil": 30, "tool": 20, "fishing": 5, "catering": 15, "herding": 92, "reason": "南匈奴單于庭"},
+-    "xianbeizhai": {"security": 40, "commerce": 10, "construction": 12, "education": 5, "population": 15, "soil": 25, "tool": 15, "fishing": 5, "catering": 10, "herding": 95, "reason": "鮮卑部落，畜牧射獵"},
+-    "wuwei": {"security": 52, "commerce": 55, "construction": 40, "education": 30, "population": 25, "soil": 40, "tool": 40, "fishing": 5, "catering": 35, "herding": 85, "reason": "河西走廊商道與涼州馬"},
+-    "tianshui": {"security": 52, "commerce": 32, "construction": 32, "education": 30, "population": 30, "soil": 45, "tool": 35, "fishing": 10, "catering": 30, "herding": 75, "reason": "隴右民習弓馬"},
+-    "jincheng": {"security": 45, "commerce": 30, "construction": 30, "education": 15, "population": 18, "soil": 35, "tool": 35, "fishing": 15, "catering": 20, "herding": 85, "reason": "羌胡雜居的西陲"},
+-    "anding": {"security": 48, "commerce": 22, "construction": 28, "education": 20, "population": 15, "soil": 38, "tool": 25, "fishing": 5, "catering": 20, "herding": 80, "reason": "邊郡戶口大減"},
+-    "qiangying": {"security": 38, "commerce": 10, "construction": 12, "education": 5, "population": 15, "soil": 28, "tool": 20, "fishing": 5, "catering": 10, "herding": 90, "reason": "羌人營地"},
+-    "chengdu": {"security": 72, "commerce": 80, "construction": 72, "education": 70, "population": 85, "soil": 95, "tool": 65, "fishing": 40, "catering": 85, "herding": 30, "reason": "天府之國，都江堰灌溉、蜀錦與文翁興學"},
+-    "hanzhong": {"security": 66, "commerce": 45, "construction": 50, "education": 35, "population": 40, "soil": 75, "tool": 35, "fishing": 25, "catering": 40, "herding": 45, "reason": "秦嶺以南盆地，張魯治下百姓安居"},
+-    "jiangzhou": {"security": 58, "commerce": 45, "construction": 45, "education": 25, "population": 55, "soil": 72, "tool": 35, "fishing": 60, "catering": 50, "herding": 35, "reason": "巴郡治所，兩江交會"},
+-    "jianning": {"security": 48, "commerce": 15, "construction": 18, "education": 10, "population": 30, "soil": 55, "tool": 20, "fishing": 20, "catering": 20, "herding": 70, "reason": "南中郡縣，山林瘴癘"},
+-    "jianguan": {"security": 66, "commerce": 18, "construction": 60, "education": 15, "population": 15, "soil": 42, "tool": 30, "fishing": 10, "catering": 20, "herding": 55, "reason": "天險關隘，田少民寡"},
+-    "nanzhai": {"security": 40, "commerce": 8, "construction": 10, "education": 3, "population": 25, "soil": 45, "tool": 15, "fishing": 30, "catering": 15, "herding": 80, "reason": "南中部落山寨"},
+-    "panyu": {"security": 58, "commerce": 70, "construction": 45, "education": 30, "population": 42, "soil": 68, "tool": 40, "fishing": 80, "catering": 70, "herding": 30, "reason": "嶺南海貿大港，珠璣犀象"},
+-    "longbian": {"security": 68, "commerce": 50, "construction": 38, "education": 55, "population": 40, "soil": 82, "tool": 25, "fishing": 55, "catering": 40, "herding": 40, "reason": "士燮治交州，中原士人避亂南下"},
+-    "hepu": {"security": 56, "commerce": 45, "construction": 28, "education": 15, "population": 22, "soil": 40, "tool": 25, "fishing": 90, "catering": 35, "herding": 30, "reason": "合浦珠池，以採珠捕撈為業"},
+-    "cangwu": {"security": 58, "commerce": 30, "construction": 28, "education": 40, "population": 25, "soil": 55, "tool": 25, "fishing": 40, "catering": 30, "herding": 55, "reason": "嶺南內陸，交通桂江"},
+-    "changan": {"security": 45, "commerce": 68, "construction": 72, "education": 55, "population": 45, "soil": 68, "tool": 55, "fishing": 20, "catering": 55, "herding": 30, "reason": "西漢舊都，董卓之亂後殘破"},
+-    "hongnong": {"security": 55, "commerce": 35, "construction": 38, "education": 45, "population": 30, "soil": 58, "tool": 30, "fishing": 15, "catering": 30, "herding": 35, "reason": "崤函道上的郡治，楊氏世居"},
+-    "tongguan": {"security": 62, "commerce": 22, "construction": 65, "education": 10, "population": 10, "soil": 35, "tool": 40, "fishing": 15, "catering": 15, "herding": 40, "reason": "關隘，駐軍多於民戶"},
+-    "hulao": {"security": 62, "commerce": 22, "construction": 65, "education": 10, "population": 10, "soil": 40, "tool": 40, "fishing": 10, "catering": 15, "herding": 35, "reason": "洛陽東面門戶，關城"},
+-    "henei": {"security": 58, "commerce": 55, "construction": 45, "education": 45, "population": 65, "soil": 82, "tool": 45, "fishing": 30, "catering": 40, "herding": 25, "reason": "河內沃野，京畿糧倉"},
+-    "runan": {"security": 48, "commerce": 55, "construction": 42, "education": 60, "population": 85, "soil": 80, "tool": 35, "fishing": 30, "catering": 45, "herding": 30, "reason": "汝南戶口繁盛、名士多，但黃巾餘部出沒"},
+-    "chen": {"security": 57, "commerce": 40, "construction": 38, "education": 45, "population": 55, "soil": 78, "tool": 40, "fishing": 20, "catering": 55, "herding": 20, "reason": "陳國積穀多弩，亂世中少受兵災"},
+-    "qiao": {"security": 56, "commerce": 42, "construction": 36, "education": 40, "population": 50, "soil": 76, "tool": 45, "fishing": 20, "catering": 65, "herding": 25, "reason": "沛國譙縣，曹氏故里，九醞酒法"}
++    "luoyang": {"security": 35, "commerce": 50, "construction": 45, "education": 55, "population": 21, "soil": 68, "tool": 55, "fishing": 20, "catering": 50, "herding": 20, "reason": "190年遭董卓焚掠遷都，宮室與市肆殘破", "basis": "河南尹約101萬口（140年，憑記憶未查核）；190年董卓焚城、徙民長安"},
++    "xuchang": {"security": 58, "commerce": 65, "construction": 58, "education": 70, "population": 71, "soil": 82, "tool": 60, "fishing": 20, "catering": 60, "herding": 20, "reason": "潁川士族之鄉、平原良田（此時尚未建為許都）", "basis": "潁川郡約144萬口（140年，憑記憶未查核）；董卓亂兵劫掠"},
++    "ye": {"security": 62, "commerce": 82, "construction": 75, "education": 70, "population": 70, "soil": 85, "tool": 70, "fishing": 25, "catering": 65, "herding": 25, "reason": "冀州治所，漳水灌溉的富庶大城", "basis": "魏郡約70萬口（140年，憑記憶未查核）；冀州治所，流民歸附"},
++    "nanpi": {"security": 56, "commerce": 45, "construction": 40, "education": 35, "population": 47, "soil": 70, "tool": 40, "fishing": 45, "catering": 40, "herding": 25, "reason": "勃海郡治，濱海平原、有魚鹽之利", "basis": "勃海郡約111萬口（140年，憑記憶未查核），2城分攤；黃巾餘部"},
++    "zhongshan": {"security": 58, "commerce": 48, "construction": 40, "education": 45, "population": 48, "soil": 70, "tool": 55, "fishing": 15, "catering": 60, "herding": 40, "reason": "中山國以好酒與冶鐵聞名", "basis": "中山國約66萬口（140年，憑記憶未查核）；黃巾後"},
++    "julu": {"security": 45, "commerce": 35, "construction": 32, "education": 30, "population": 38, "soil": 72, "tool": 30, "fishing": 25, "catering": 30, "herding": 30, "reason": "鉅鹿為黃巾起事之地，亂後治安不佳", "basis": "鉅鹿郡約60萬口（140年，憑記憶未查核）；黃巾起事之地"},
++    "chenliu": {"security": 58, "commerce": 65, "construction": 50, "education": 55, "population": 65, "soil": 80, "tool": 45, "fishing": 25, "catering": 50, "herding": 20, "reason": "中原要衝、人口稠密的大郡", "basis": "陳留郡約87萬口（140年，憑記憶未查核）"},
++    "puyang": {"security": 50, "commerce": 40, "construction": 38, "education": 35, "population": 46, "soil": 75, "tool": 50, "fishing": 35, "catering": 35, "herding": 20, "reason": "黃河渡口，兗州兵家必爭", "basis": "東郡約60萬口（140年，憑記憶未查核）；黑山軍擾掠"},
++    "dongping": {"security": 55, "commerce": 35, "construction": 35, "education": 35, "population": 42, "soil": 74, "tool": 45, "fishing": 40, "catering": 35, "herding": 25, "reason": "濟水、大野澤一帶農漁兼營", "basis": "東平國約45萬口（140年，憑記憶未查核）；黃巾"},
++    "rencheng": {"security": 56, "commerce": 30, "construction": 32, "education": 35, "population": 27, "soil": 72, "tool": 35, "fishing": 30, "catering": 30, "herding": 25, "reason": "兗州小國，地狹人少", "basis": "任城國約19萬口（140年，憑記憶未查核）；黃巾"},
++    "xiapi": {"security": 52, "commerce": 65, "construction": 52, "education": 45, "population": 60, "soil": 78, "tool": 55, "fishing": 40, "catering": 50, "herding": 20, "reason": "泗水漕運之地，徐州大城", "basis": "下邳國約61萬口（140年，憑記憶未查核）；流民南避"},
++    "pengcheng": {"security": 54, "commerce": 60, "construction": 48, "education": 50, "population": 49, "soil": 76, "tool": 60, "fishing": 30, "catering": 50, "herding": 20, "reason": "古都彭城，鐵官所在、四戰之地", "basis": "彭城國約49萬口（140年，憑記憶未查核）"},
++    "tan": {"security": 55, "commerce": 40, "construction": 38, "education": 55, "population": 53, "soil": 72, "tool": 35, "fishing": 30, "catering": 35, "herding": 30, "reason": "陶謙時徐州治所，經學傳家之風", "basis": "東海郡約71萬口（140年，憑記憶未查核）"},
++    "guangling": {"security": 56, "commerce": 55, "construction": 40, "education": 40, "population": 45, "soil": 72, "tool": 35, "fishing": 75, "catering": 55, "herding": 20, "reason": "江淮海口，漁鹽興盛", "basis": "廣陵郡約41萬口（140年，憑記憶未查核）"},
++    "xiangyang": {"security": 68, "commerce": 70, "construction": 62, "education": 80, "population": 56, "soil": 78, "tool": 50, "fishing": 55, "catering": 55, "herding": 30, "reason": "劉表治荊州時士人南來避亂，學風鼎盛", "basis": "南郡約75萬口（140年，憑記憶未查核），2城分攤；士人南下依劉表"},
++    "jiangling": {"security": 62, "commerce": 70, "construction": 62, "education": 55, "population": 56, "soil": 85, "tool": 45, "fishing": 75, "catering": 55, "herding": 25, "reason": "南郡治所，雲夢澤畔魚米之鄉", "basis": "南郡約75萬口（140年，憑記憶未查核），2城分攤；士人南下"},
++    "wan": {"security": 52, "commerce": 80, "construction": 58, "education": 50, "population": 82, "soil": 80, "tool": 75, "fishing": 25, "catering": 55, "herding": 25, "reason": "南陽為光武帝鄉，戶口天下第一、冶鐵發達", "basis": "南陽郡約244萬口（140年，憑記憶未查核）；黃巾之戰與袁術徵斂"},
++    "changsha": {"security": 58, "commerce": 45, "construction": 40, "education": 40, "population": 65, "soil": 68, "tool": 45, "fishing": 60, "catering": 45, "herding": 35, "reason": "荊南大郡，湘水沿岸", "basis": "長沙郡約106萬口（140年，憑記憶未查核）"},
++    "chaisang": {"security": 60, "commerce": 45, "construction": 40, "education": 30, "population": 32, "soil": 60, "tool": 35, "fishing": 75, "catering": 40, "herding": 40, "reason": "彭蠡澤口的渡口小城", "basis": "豫章郡約167萬口（140年，憑記憶未查核），8城分攤；郡大而此縣僅一水口"},
++    "jianye": {"security": 65, "commerce": 40, "construction": 32, "education": 35, "population": 32, "soil": 75, "tool": 45, "fishing": 70, "catering": 55, "herding": 25, "reason": "時稱秣陵，仍是小縣，有長江之險與漁利", "basis": "丹陽郡約63萬口（140年，憑記憶未查核），3城分攤；時稱秣陵"},
++    "shouchun": {"security": 52, "commerce": 65, "construction": 52, "education": 45, "population": 46, "soil": 78, "tool": 45, "fishing": 50, "catering": 60, "herding": 30, "reason": "淮南重鎮，芍陂灌溉", "basis": "九江郡約43萬口（140年，憑記憶未查核）"},
++    "shanyin": {"security": 64, "commerce": 55, "construction": 45, "education": 65, "population": 48, "soil": 68, "tool": 40, "fishing": 55, "catering": 50, "herding": 30, "reason": "會稽郡治，越布與人文", "basis": "會稽郡約48萬口（140年，憑記憶未查核）"},
++    "lujiang": {"security": 56, "commerce": 38, "construction": 35, "education": 40, "population": 32, "soil": 70, "tool": 30, "fishing": 65, "catering": 35, "herding": 35, "reason": "江淮之間，林漁兼有", "basis": "廬江郡約42萬口（140年，憑記憶未查核），2城分攤"},
++    "shanyuezhai": {"security": 40, "commerce": 15, "construction": 15, "education": 10, "population": 15, "soil": 42, "tool": 25, "fishing": 25, "catering": 20, "herding": 80, "reason": "山越聚居的山寨，以獵以林為生", "basis": "山越聚落，無郡口資料，設定值"},
++    "linzi": {"security": 62, "commerce": 75, "construction": 55, "education": 60, "population": 44, "soil": 76, "tool": 70, "fishing": 45, "catering": 60, "herding": 20, "reason": "故齊都城，織作冶鐵聞名", "basis": "齊國約49萬口（140年，憑記憶未查核）；黃巾"},
++    "beihai": {"security": 58, "commerce": 45, "construction": 40, "education": 65, "population": 39, "soil": 68, "tool": 35, "fishing": 60, "catering": 40, "herding": 25, "reason": "鄭玄、孔融所在，儒風盛", "basis": "北海國約85萬口（140年，憑記憶未查核）；黃巾圍城"},
++    "donglai": {"security": 56, "commerce": 38, "construction": 32, "education": 35, "population": 31, "soil": 55, "tool": 35, "fishing": 85, "catering": 45, "herding": 30, "reason": "膠東半島三面環海", "basis": "東萊郡約48萬口（140年，憑記憶未查核），2城分攤"},
++    "jicheng": {"security": 54, "commerce": 55, "construction": 48, "education": 40, "population": 41, "soil": 55, "tool": 45, "fishing": 20, "catering": 45, "herding": 65, "reason": "幽州治所，通胡市的北方都會", "basis": "廣陽郡約28萬口（140年，憑記憶未查核）；流民北避劉虞"},
++    "zhuo": {"security": 58, "commerce": 42, "construction": 35, "education": 40, "population": 47, "soil": 65, "tool": 40, "fishing": 15, "catering": 40, "herding": 40, "reason": "涿郡桑麻之地", "basis": "涿郡約63萬口（140年，憑記憶未查核）"},
++    "yangle": {"security": 48, "commerce": 25, "construction": 30, "education": 15, "population": 20, "soil": 40, "tool": 30, "fishing": 30, "catering": 20, "herding": 80, "reason": "遼西邊郡，胡漢雜處", "basis": "遼西郡約8萬口（140年，憑記憶未查核）"},
++    "xiangping": {"security": 54, "commerce": 35, "construction": 38, "education": 30, "population": 26, "soil": 45, "tool": 35, "fishing": 40, "catering": 30, "herding": 75, "reason": "遼東郡治，公孫氏據以自立", "basis": "遼東郡約8萬口（140年，憑記憶未查核）；避亂者往依公孫度"},
++    "liucheng": {"security": 44, "commerce": 20, "construction": 22, "education": 8, "population": 14, "soil": 30, "tool": 25, "fishing": 15, "catering": 20, "herding": 90, "reason": "烏桓王庭所在，逐水草", "basis": "烏桓王庭，無郡口資料，設定值"},
++    "jinyang": {"security": 56, "commerce": 50, "construction": 55, "education": 40, "population": 31, "soil": 58, "tool": 70, "fishing": 15, "catering": 40, "herding": 60, "reason": "并州治所，表裡山河、多鐵", "basis": "太原郡約20萬口（140年，憑記憶未查核）"},
++    "pingyang": {"security": 52, "commerce": 30, "construction": 30, "education": 35, "population": 24, "soil": 68, "tool": 45, "fishing": 20, "catering": 30, "herding": 40, "reason": "汾水河谷舊都", "basis": "河東郡約57萬口（140年，憑記憶未查核），3城分攤；白波軍"},
++    "changzi": {"security": 55, "commerce": 25, "construction": 28, "education": 25, "population": 25, "soil": 62, "tool": 35, "fishing": 15, "catering": 25, "herding": 45, "reason": "上黨高地，山多田少", "basis": "上黨郡約13萬口（140年，憑記憶未查核）"},
++    "yanmen": {"security": 45, "commerce": 28, "construction": 50, "education": 10, "population": 16, "soil": 32, "tool": 35, "fishing": 5, "catering": 20, "herding": 90, "reason": "雁門關下，以養馬戍邊", "basis": "雁門郡約25萬口（140年，憑記憶未查核），3城分攤；邊患"},
++    "meixi": {"security": 45, "commerce": 20, "construction": 20, "education": 8, "population": 16, "soil": 30, "tool": 20, "fishing": 5, "catering": 15, "herding": 92, "reason": "南匈奴單于庭", "basis": "南匈奴單于庭，無郡口資料，設定值"},
++    "xianbeizhai": {"security": 40, "commerce": 10, "construction": 12, "education": 5, "population": 12, "soil": 25, "tool": 15, "fishing": 5, "catering": 10, "herding": 95, "reason": "鮮卑部落，畜牧射獵", "basis": "鮮卑部落，無郡口資料，設定值"},
++    "wuwei": {"security": 52, "commerce": 55, "construction": 40, "education": 30, "population": 36, "soil": 40, "tool": 40, "fishing": 5, "catering": 35, "herding": 85, "reason": "河西走廊商道與涼州馬", "basis": "武威郡約3萬口（140年，憑記憶未查核）；河西要衝，聚商胡"},
++    "tianshui": {"security": 52, "commerce": 32, "construction": 32, "education": 30, "population": 23, "soil": 45, "tool": 35, "fishing": 10, "catering": 30, "herding": 75, "reason": "隴右民習弓馬", "basis": "漢陽郡約13萬口（140年，憑記憶未查核）；涼州亂事"},
++    "jincheng": {"security": 45, "commerce": 30, "construction": 30, "education": 15, "population": 15, "soil": 35, "tool": 35, "fishing": 15, "catering": 20, "herding": 85, "reason": "羌胡雜居的西陲", "basis": "金城郡約2萬口（140年，憑記憶未查核）；涼州亂事"},
++    "anding": {"security": 48, "commerce": 22, "construction": 28, "education": 20, "population": 15, "soil": 38, "tool": 25, "fishing": 5, "catering": 20, "herding": 80, "reason": "邊郡戶口大減", "basis": "安定郡約3萬口（140年，憑記憶未查核）；邊郡內徙"},
++    "qiangying": {"security": 38, "commerce": 10, "construction": 12, "education": 5, "population": 12, "soil": 28, "tool": 20, "fishing": 5, "catering": 10, "herding": 90, "reason": "羌人營地", "basis": "羌人營地，無郡口資料，設定值"},
++    "chengdu": {"security": 72, "commerce": 80, "construction": 72, "education": 70, "population": 89, "soil": 95, "tool": 65, "fishing": 40, "catering": 85, "herding": 30, "reason": "天府之國，都江堰灌溉、蜀錦與文翁興學", "basis": "蜀郡約135萬口（140年，憑記憶未查核）；益州少受兵災"},
++    "hanzhong": {"security": 66, "commerce": 45, "construction": 50, "education": 35, "population": 40, "soil": 75, "tool": 35, "fishing": 25, "catering": 40, "herding": 45, "reason": "秦嶺以南盆地，張魯治下百姓安居", "basis": "漢中郡約27萬口（140年，憑記憶未查核）；張魯入漢中"},
++    "jiangzhou": {"security": 58, "commerce": 45, "construction": 45, "education": 25, "population": 52, "soil": 72, "tool": 35, "fishing": 60, "catering": 50, "herding": 35, "reason": "巴郡治所，兩江交會", "basis": "巴郡約109萬口（140年，憑記憶未查核），2城分攤"},
++    "jianning": {"security": 48, "commerce": 15, "construction": 18, "education": 10, "population": 23, "soil": 55, "tool": 20, "fishing": 20, "catering": 20, "herding": 70, "reason": "南中郡縣，山林瘴癘", "basis": "益州郡約11萬口（140年，憑記憶未查核）"},
++    "jianguan": {"security": 66, "commerce": 18, "construction": 60, "education": 15, "population": 10, "soil": 42, "tool": 30, "fishing": 10, "catering": 20, "herding": 55, "reason": "天險關隘，田少民寡", "basis": "劍閣關城，設定值"},
++    "nanzhai": {"security": 40, "commerce": 8, "construction": 10, "education": 3, "population": 20, "soil": 45, "tool": 15, "fishing": 30, "catering": 15, "herding": 80, "reason": "南中部落山寨", "basis": "南中部落，無郡口資料，設定值"},
++    "panyu": {"security": 58, "commerce": 70, "construction": 45, "education": 30, "population": 35, "soil": 68, "tool": 40, "fishing": 80, "catering": 70, "herding": 30, "reason": "嶺南海貿大港，珠璣犀象", "basis": "南海郡約25萬口（140年，憑記憶未查核）"},
++    "longbian": {"security": 68, "commerce": 50, "construction": 38, "education": 55, "population": 52, "soil": 82, "tool": 25, "fishing": 55, "catering": 40, "herding": 40, "reason": "士燮治交州，中原士人避亂南下", "basis": "交趾郡（郡國志未載口數），士燮治下流民來歸，設定值"},
++    "hepu": {"security": 56, "commerce": 45, "construction": 28, "education": 15, "population": 21, "soil": 40, "tool": 25, "fishing": 90, "catering": 35, "herding": 30, "reason": "合浦珠池，以採珠捕撈為業", "basis": "合浦郡約9萬口（140年，憑記憶未查核）"},
++    "cangwu": {"security": 58, "commerce": 30, "construction": 28, "education": 40, "population": 28, "soil": 55, "tool": 25, "fishing": 40, "catering": 30, "herding": 55, "reason": "嶺南內陸，交通桂江", "basis": "蒼梧郡約47萬口（140年，憑記憶未查核），3城分攤"},
++    "changan": {"security": 45, "commerce": 70, "construction": 72, "education": 60, "population": 68, "soil": 68, "tool": 55, "fishing": 20, "catering": 55, "herding": 30, "reason": "190年起為都，朝廷與百姓西遷，董卓軍橫行", "basis": "京兆尹約29萬口（140年，憑記憶未查核）；190年起為都，洛陽居民西徙"},
++    "hongnong": {"security": 55, "commerce": 35, "construction": 38, "education": 45, "population": 28, "soil": 58, "tool": 30, "fishing": 15, "catering": 30, "herding": 35, "reason": "崤函道上的郡治，楊氏世居", "basis": "弘農郡約20萬口（140年，憑記憶未查核）；董卓軍過境"},
++    "tongguan": {"security": 62, "commerce": 22, "construction": 65, "education": 10, "population": 10, "soil": 35, "tool": 40, "fishing": 15, "catering": 15, "herding": 40, "reason": "關隘，駐軍多於民戶", "basis": "關隘，駐軍多於民戶，設定值"},
++    "hulao": {"security": 62, "commerce": 22, "construction": 65, "education": 10, "population": 10, "soil": 40, "tool": 40, "fishing": 10, "catering": 15, "herding": 35, "reason": "洛陽東面門戶，關城", "basis": "關隘，設定值"},
++    "henei": {"security": 58, "commerce": 55, "construction": 45, "education": 45, "population": 50, "soil": 82, "tool": 45, "fishing": 30, "catering": 40, "herding": 25, "reason": "河內沃野，京畿糧倉", "basis": "河內郡約80萬口（140年，憑記憶未查核）；董卓軍劫掠"},
++    "runan": {"security": 48, "commerce": 55, "construction": 42, "education": 60, "population": 61, "soil": 80, "tool": 35, "fishing": 30, "catering": 45, "herding": 30, "reason": "汝南戶口繁盛、名士多，但黃巾餘部出沒", "basis": "汝南郡約210萬口（140年，憑記憶未查核），2城分攤；黃巾餘部"},
++    "chen": {"security": 57, "commerce": 40, "construction": 38, "education": 45, "population": 62, "soil": 78, "tool": 40, "fishing": 20, "catering": 55, "herding": 20, "reason": "陳國積穀多弩，亂世中少受兵災", "basis": "陳國約155萬口（140年，憑記憶未查核），2城分攤；陳王擁兵自守"},
++    "qiao": {"security": 56, "commerce": 42, "construction": 36, "education": 40, "population": 35, "soil": 76, "tool": 45, "fishing": 20, "catering": 65, "herding": 25, "reason": "沛國譙縣，曹氏故里，釀酒有名", "basis": "沛國約25萬口（140年，憑記憶未查核）"}
+   }
+ }
+diff --git a/assets/resources/data/city-officials.provisional.json b/assets/resources/data/city-officials.provisional.json
+new file mode 100644
+index 0000000000..32791ac7cc
+--- /dev/null
++++ b/assets/resources/data/city-officials.provisional.json
+@@ -0,0 +1,34 @@
++{
++  "schema": "city-officials.v1",
++  "provisional": true,
++  "note": "暫定資料（企劃定案前可逐條調整）。每城 16 個官職，依都市等階（cityTributeTierOf，1～5）開放：小城（1 級）4 個、中城（2 級）7 個、大城（3～4 級）10 個、都城（5 級）16 個。每職看兩項能力，能力值取 generals.json 的欄位（str 武力、lea 統率、int 智力、pol 政治、cha 魅力）。gameSetting 為 true 的職位（田曹、市掾、文學掾、都尉）是遊戲設定，未查到直接原文，描述不得當成史實。",
++  "numbers": {
++    "fitFloor": 40,
++    "fitSpan": 40,
++    "incomeWeight": 0.45,
++    "localClerkFit": 0,
++    "_fitNote": "適合度 = clamp((兩項能力平均 − fitFloor) ÷ fitSpan, 0, 1)；當地官吏適合度 0。城的金／糧乘數 = 1 + incomeWeight × 該城開放的金（糧）職位適合度平均。"
++  },
++  "itemGrowth": {
++    "status": "尚未實裝",
++    "formula": "每季每項產業成長 = 本城該項產業的任職者適合度 × 0.5 × （100 − 目前數值）÷ 100，四捨五入後加到該城數值上限 100（僅為公式文字，未接入季結算）"
++  },
++  "posts": [
++    { "id": "taishou", "name": "太守", "branch": "civil", "items": ["population", "construction"], "abilities": ["pol", "cha"], "openAt": 1, "gameSetting": false, "desc": "一郡之長，綜理政務。" },
++    { "id": "junchen", "name": "郡丞", "branch": "civil", "items": ["construction", "commerce"], "abilities": ["int", "cha"], "openAt": 3, "gameSetting": false, "desc": "太守之副，協助處理郡務。" },
++    { "id": "gongcao", "name": "功曹", "branch": "civil", "items": ["education", "security"], "abilities": ["pol", "int"], "openAt": 2, "gameSetting": false, "desc": "郡府掌選用與考核的屬官。" },
++    { "id": "hucao", "name": "戶曹", "branch": "civil", "items": ["population", "soil"], "abilities": ["pol", "cha"], "openAt": 1, "gameSetting": false, "desc": "掌戶口與賦役。" },
++    { "id": "cangcao", "name": "倉曹", "branch": "civil", "items": ["soil", "catering"], "abilities": ["int", "cha"], "openAt": 2, "gameSetting": false, "desc": "掌倉廩糧儲。" },
++    { "id": "jincao", "name": "金曹", "branch": "civil", "items": ["commerce", "tool"], "abilities": ["pol", "cha"], "openAt": 1, "gameSetting": false, "desc": "掌錢貨與財務。" },
++    { "id": "tieguan", "name": "鐵官", "branch": "civil", "items": ["tool", "construction"], "abilities": ["pol", "int"], "openAt": 5, "gameSetting": false, "desc": "掌鐵器等官營工坊。" },
++    { "id": "shuiguan", "name": "水官", "branch": "civil", "items": ["fishing", "soil"], "abilities": ["int", "cha"], "openAt": 5, "gameSetting": false, "desc": "掌水利與水產。" },
++    { "id": "tiancao", "name": "田曹", "branch": "civil", "items": ["soil", "herding"], "abilities": ["pol", "cha"], "openAt": 3, "gameSetting": true, "desc": "遊戲設定：掌田畝與農務。未查到直接原文此職，非史實。" },
++    { "id": "shiyuan", "name": "市掾", "branch": "civil", "items": ["catering", "fishing"], "abilities": ["int", "cha"], "openAt": 3, "gameSetting": true, "desc": "遊戲設定：掌市集與商販。未查到直接原文此職，非史實。" },
++    { "id": "wenxueyuan", "name": "文學掾", "branch": "civil", "items": ["education", "population"], "abilities": ["pol", "int"], "openAt": 5, "gameSetting": true, "desc": "遊戲設定：掌教化與學務。未查到直接原文此職，非史實。" },
++    { "id": "dushu", "name": "都尉", "branch": "military", "items": ["security", "herding"], "abilities": ["str", "lea"], "openAt": 1, "gameSetting": true, "desc": "遊戲設定：內郡都尉，統領本郡兵馬。未查到直接原文內郡都尉之設，非史實。" },
++    { "id": "bingcao", "name": "兵曹", "branch": "military", "items": ["security", "population"], "abilities": ["lea", "str"], "openAt": 5, "gameSetting": false, "desc": "掌兵員與兵役。" },
++    { "id": "zeicao", "name": "賊曹", "branch": "military", "items": ["security", "commerce"], "abilities": ["str", "int"], "openAt": 5, "gameSetting": false, "desc": "掌緝捕盜賊。" },
++    { "id": "duyou", "name": "督郵", "branch": "military", "items": ["security", "construction"], "abilities": ["lea", "cha"], "openAt": 2, "gameSetting": false, "desc": "巡察屬縣、督察官吏。" },
++    { "id": "weicao", "name": "尉曹", "branch": "military", "items": ["construction", "herding"], "abilities": ["lea", "pol"], "openAt": 5, "gameSetting": false, "desc": "掌營舍與軍需。" }
++  ]
++}
+diff --git a/assets/scripts/core/systems/CityTribute.ts b/assets/scripts/core/systems/CityTribute.ts
+index 4547297752..65537d2753 100644
+--- a/assets/scripts/core/systems/CityTribute.ts
++++ b/assets/scripts/core/systems/CityTribute.ts
+@@ -100,6 +100,9 @@ export interface CityTributeCity {
+     /** commerce 裡由本季商業任務加的部分；上季比較與下季預估扣掉 */
+     readonly commerceBoost?: number;
+     readonly hasGovernor?: boolean;
++    /** 官職收入乘數（金、糧）；缺省 1。由 OfficerPostSuggest.officialIncomeMulOf 算出，未接入 GameSession */
++    readonly goldOfficerMul?: number;
++    readonly grainOfficerMul?: number;
+ }
+ 
+ /** 治所吃得到的太守府現有狀態（都是既有存檔欄位） */
+@@ -243,8 +246,9 @@ export function cityTributeRowOf(city: CityTributeCity, wars: readonly WorldWar[
+     const harvestTax = name === 'spring' || name === 'autumn';
+     const trade = city.commerce + tuning.sideGoldWeight * (city.catering + city.tool);
+     const land = city.fertility + tuning.sideGrainWeight * (city.fishing + city.herding);
+-    const gold = harvestTax ? wan * (trade / 100) * built * (tuning.seasonGold[name] ?? 0) : trade * tuning.commerceTaxPerPoint;
+-    const grain = wan * (land / 100) * built * (tuning.seasonGrain[name] ?? 0);
++    const goldRaw = harvestTax ? wan * (trade / 100) * built * (tuning.seasonGold[name] ?? 0) : trade * tuning.commerceTaxPerPoint;
++    const gold = goldRaw * (city.goldOfficerMul ?? 1);
++    const grain = wan * (land / 100) * built * (tuning.seasonGrain[name] ?? 0) * (city.grainOfficerMul ?? 1);
+     const smithing = city.specialties.indexOf('good_smithing') >= 0;
+     const soldiers = wan * tuning.soldiersPerWan * (smithing ? tuning.smithingSoldierMul : 1);
+     const whole = (v: number): number => Math.max(1, Math.floor(v * shared + 1e-9));
+diff --git a/assets/scripts/core/systems/OfficerPostSuggest.ts b/assets/scripts/core/systems/OfficerPostSuggest.ts
+index 2c8d5caf55..dc9417d865 100644
+--- a/assets/scripts/core/systems/OfficerPostSuggest.ts
++++ b/assets/scripts/core/systems/OfficerPostSuggest.ts
+@@ -1,195 +1,241 @@
+ /**
+- * OfficerPostSuggest — 各城太守／郡丞／都尉的建議人選（純函式；不依賴 cc，不讀不寫存檔、不接 UI）。
++ * OfficerPostSuggest — 各城 16 個官職的開放、自動任命與收入乘數（純函式；不依賴 cc，不讀不寫存檔、不接 UI）。
+  *
+- * 能力一律套用遊戲既有的內政產出公式（DomesticTasks.domesticOutputFor，DomesticTasks.ts:43-47），
+- * 不另外發明屬性權重。權重與排序規則是暫定假設（見檔尾 OFFICER_POST_RULES_PROVISIONAL）。
+- *
+- * 規則：
+- * - 可派條件：generals.json 的 status 必須是 Active（GeneralSchema.ts:18）；宿主另外傳入 unavailable
+- *   （重傷、被俘、陣亡、出使等，對應 WorldTruth.ts:74 的 WorldOfficer.status）與 governorBlocked
+- *   （OccupancyService 對「太守」活動的指派檢查，occupancy-matrix.json）。
+- * - 一人最多一職：整體只派一個職位。
+- * - 城的順序：首都優先，其次依城級（city-garrison-grain.provisional.json 的 tier），最後依 cityId。
+- * - 每城依 太守 → 郡丞 → 都尉 的順序，從尚未派出的可派武將中挑分數最高者；同分取 id 較小者。
+- * - 人手不足的職位留空，reason 說明原因，不硬塞人。
++ * 資料：assets/resources/data/city-officials.provisional.json（全部暫定）。
++ * - 開放：依都市等階 cityTributeTierOf（CityTribute.ts）；1 級 4 個、2～3 級 7 個、4 級 10 個、5 級 16 個。
++ * - 每職看兩項能力（generals.json 欄位）：文官多用 政治(pol)／智力(int)／魅力(cha) 兩兩配對，武官多用 統率(lea)／武力(str)。
++ *   統率在 generals.json 是 "lea"（GeneralUnit.ts:87，註解「統率」）；武力是 "str"（GeneralUnit.ts:83-84）。
++ * - 適合度 fit = clamp((兩項平均 − 40) ÷ 40, 0, 1)；當地官吏（沒有派人）適合度 0。
++ * - 收入乘數：金職＝職位項目含 商業／工具／餐飲／人口／建設；糧職＝含 土地／漁業／畜牧／人口／建設（人口與建設兩者都算）。
++ *   城的金（糧）乘數 = 1 + 0.45 × 該城開放的金（糧）職位適合度平均；沒有金（糧）職位時為 1。
++ *   乘數經 CityTributeCity.goldOfficerMul／grainOfficerMul 進入 cityTributeRowOf（缺省 1，既有行為不變）。
++ * - 不接 GameSession、不加存檔欄位；任命是呼叫端的執行期資料。
+  */
+-import { domesticOutputFor, type DomesticStats } from './DomesticTasks';
++import officials from '../../../resources/data/city-officials.provisional.json';
++import { cityTributeTierOf, CITY_TRIBUTE_TUNING, type CityTributeCity, type CityTributeTuning } from './CityTribute';
+ import { zhOnly, type ZhTr } from '../../shared/ZhTr';
+-import type { CityTributeCity } from './CityTribute';
+-
+-export type OfficerPostId = 'governor' | 'assistant' | 'commander';
+-
+-/** 填派順序（同一城內）：太守先，再郡丞，最後都尉 */
+-export const OFFICER_POST_ORDER: readonly OfficerPostId[] = ['governor', 'assistant', 'commander'];
+ 
+-/** 城級重要度（暫定）：依 city-garrison-grain 的兵糧倍率排序（大城 ×3、中城 ×2、過關／港口 ×1.5、小城 ×1） */
+-export const OFFICER_POST_CITY_TIER_RANK: Readonly<Record<string, number>> = { famous: 5, mid: 4, pass: 3, port: 3, small: 1 };
++export type OfficialStat = 'str' | 'int' | 'lea' | 'pol' | 'cha';
++export type OfficialItem = 'commerce' | 'tool' | 'catering' | 'population' | 'construction' | 'soil' | 'fishing' | 'herding' | 'education' | 'security';
++export type OfficialBranch = 'civil' | 'military';
+ 
+-/** 推薦用的武將欄位（generals.json 的一筆，只取需要的） */
+-export interface OfficerPostGeneralRecord {
++export interface OfficialPostDef {
+     readonly id: string;
++    /** 繁中官名（後備字；畫面用 tr(`ui.officer_post.name.${id}`)） */
+     readonly name: string;
+-    readonly status: string;
+-    readonly str: number;
+-    readonly int: number;
+-    readonly pol: number;
+-    readonly cha: number;
++    readonly branch: OfficialBranch;
++    readonly items: readonly [OfficialItem, OfficialItem];
++    readonly abilities: readonly [OfficialStat, OfficialStat];
++    /** 開放的最低都市等階 */
++    readonly openAt: number;
++    /** 遊戲設定（史料未見）；描述不得當成史實 */
++    readonly gameSetting: boolean;
++    readonly desc: string;
++}
++
++export interface OfficialNumbers {
++    readonly fitFloor: number;
++    readonly fitSpan: number;
++    readonly incomeWeight: number;
++    readonly localClerkFit: number;
++}
++
++interface OfficialsFile {
++    readonly posts: readonly OfficialPostDef[];
++    readonly numbers: OfficialNumbers;
+ }
+ 
+-/** 進入推薦前的武將：宿主負責把「現在能不能派」的執行期狀態填進來 */
++const DATA = officials as unknown as OfficialsFile;
++
++/** 全部官職（16 個），順序即填派與編碼順序 */
++export const OFFICIAL_POSTS: readonly OfficialPostDef[] = DATA.posts;
++export const OFFICIAL_NUMBERS: OfficialNumbers = DATA.numbers;
++
++/** 金職與糧職判定的項目 */
++export const OFFICIAL_GOLD_ITEMS: readonly OfficialItem[] = ['commerce', 'tool', 'catering', 'population', 'construction'];
++export const OFFICIAL_GRAIN_ITEMS: readonly OfficialItem[] = ['soil', 'fishing', 'herding', 'population', 'construction'];
++
++/** 武將能力欄位（generals.json 的一筆，只取需要的） */
+ export interface OfficerPostGeneral {
+     readonly id: string;
+     readonly name: string;
+-    /** generals.json 的 status：Active／Training／Retired／Dead */
++    /** generals.json 的 status：Active 才可任職 */
+     readonly status: string;
+-    readonly stats: DomesticStats;
+-    /** 執行期無法任職的原因（例 wounded、captive、dead、marching、envoy）；null 或省略＝可派 */
++    readonly stats: Readonly<Record<OfficialStat, number>>;
++    /** 執行期無法任職的原因（重傷、被俘、出使…）；null 或省略＝可派 */
+     readonly unavailable?: string | null;
+-    /** OccupancyService.checkAssign(gov) 被擋（例：正在學院、導師指派） */
+-    readonly governorBlocked?: boolean;
+ }
+ 
+-/** 城：沿用太守府稅收用的城資料，另可帶顯示名 */
+-export interface OfficerPostCity extends Pick<CityTributeCity, 'cityId' | 'tier' | 'capital' | 'specialties' | 'terrainSkin'> {
++/** 城：CityTributeCity 加上顯示名（可省） */
++export interface OfficerPostCity extends CityTributeCity {
+     readonly name?: string;
+ }
+ 
+-export interface OfficerPostSlot {
++/** 一座城的一個官職：派了人或由當地官吏代管 */
++export interface OfficerSlot {
+     readonly cityId: string;
+-    readonly post: OfficerPostId;
+-    /** 派出的武將 id；人手不足為 null */
++    readonly postId: string;
+     readonly generalId: string | null;
+-    /** 該職位的能力分數（內政產出合計）；空缺為 0 */
+-    readonly score: number;
+-    /** 一句繁中說明（空缺時說明缺的原因） */
++    /** 適合度 0～1；當地官吏為 0 */
++    readonly fit: number;
++    /** 一句繁中說明（代管時說明原因） */
+     readonly reason: string;
+ }
+ 
+-export interface OfficerPostExcluded {
+-    readonly generalId: string;
+-    readonly why: string;
+-}
++/** 城 id → 官職 id → 武將 id（只含有派人的職位） */
++export type OfficerAppointments = Readonly<Record<string, Readonly<Record<string, string>>>>;
+ 
+ export interface OfficerPostSuggestion {
+-    /** 依城的優先順序，每城依 太守、郡丞、都尉 排列 */
+-    readonly slots: readonly OfficerPostSlot[];
++    /** 每城 × 每個開放官職一格（沒有人就是 generalId null，絕不留白） */
++    readonly slots: readonly OfficerSlot[];
+     /** 不能任職的武將（依 id 排序） */
+-    readonly excluded: readonly OfficerPostExcluded[];
+-}
+-
+-/** 職位能力分數：各職位用的內政產出，直接呼叫遊戲的公式 */
+-export function officerPostScoreOf(post: OfficerPostId, stats: Readonly<DomesticStats>): number {
+-    switch (post) {
+-        // 太守：農耕（政治）＋商務（魅力）
+-        case 'governor': return domesticOutputFor('farming', stats).amount + domesticOutputFor('commerce', stats).amount;
+-        // 郡丞：外交（智力＋魅力平均）＋偵查（智力）
+-        case 'assistant': return domesticOutputFor('diplomacy', stats).amount + domesticOutputFor('scouting', stats).amount;
+-        // 都尉：軍備（膂力）
+-        case 'commander': return domesticOutputFor('arms', stats).amount;
+-    }
++    readonly excluded: readonly { readonly generalId: string; readonly why: string }[];
++    readonly appointments: OfficerAppointments;
+ }
+ 
+-/** 不能任職的原因；null＝可派（此處只看武將本身，職位專屬的擋法在 governorBlocked） */
+-export function officerPostBlockReason(post: OfficerPostId, general: Readonly<OfficerPostGeneral>): string | null {
+-    if (general.status !== 'Active') return general.status;
+-    if (general.unavailable) return general.unavailable;
+-    if (post === 'governor' && general.governorBlocked) return 'occupied';
+-    return null;
++/** 等階 n 開放的官職（依定義順序） */
++export function officialPostsOpenAt(grade: number): OfficialPostDef[] {
++    return OFFICIAL_POSTS.filter((p) => p.openAt <= grade);
+ }
+ 
+-/** 由 generals.json 的一筆建立推薦用武將（執行期狀態由呼叫端另外填） */
+-export function officerPostGeneralOf(record: OfficerPostGeneralRecord, unavailable: string | null = null, governorBlocked = false): OfficerPostGeneral {
+-    return {
+-        id: record.id,
+-        name: record.name,
+-        status: record.status,
+-        stats: { str: record.str, int: record.int, pol: record.pol, cha: record.cha },
+-        unavailable,
+-        governorBlocked,
+-    };
++/** 城的開放官職（等階由 cityTributeTierOf 算） */
++export function officialPostsOfCity(city: CityTributeCity, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING): OfficialPostDef[] {
++    return officialPostsOpenAt(cityTributeTierOf(city, tuning));
++}
++
++export function officialPostIsGold(post: OfficialPostDef): boolean {
++    return post.items.some((i) => OFFICIAL_GOLD_ITEMS.indexOf(i) >= 0);
+ }
+ 
+-function tierRankOf(tier: string): number {
+-    return OFFICER_POST_CITY_TIER_RANK[tier] ?? 0;
++export function officialPostIsGrain(post: OfficialPostDef): boolean {
++    return post.items.some((i) => OFFICIAL_GRAIN_ITEMS.indexOf(i) >= 0);
++}
++
++/** 適合度：兩項能力平均，(平均 − 40) ÷ 40，夾在 0～1 */
++export function officialFitOf(post: OfficialPostDef, stats: Readonly<Record<OfficialStat, number>>): number {
++    const avg = (stats[post.abilities[0]] + stats[post.abilities[1]]) / 2;
++    const raw = (avg - OFFICIAL_NUMBERS.fitFloor) / OFFICIAL_NUMBERS.fitSpan;
++    return Math.max(0, Math.min(1, raw));
++}
++
++/** 不能任職的原因；null＝可派 */
++export function officerPostBlockReason(general: Readonly<OfficerPostGeneral>): string | null {
++    if (general.status !== 'Active') return general.status;
++    if (general.unavailable) return general.unavailable;
++    return null;
+ }
+ 
+ function idOrder(a: string, b: string): number {
+     return a < b ? -1 : a > b ? 1 : 0;
+ }
+ 
+-/** 城的填派順序：首都優先，其次城級高者，最後 cityId（穩定、無隨機） */
+-export function officerPostCityOrder(cities: readonly OfficerPostCity[]): OfficerPostCity[] {
++/** 城的填派順序：首都優先，其次等階高者，最後 cityId（穩定、無隨機） */
++export function officerPostCityOrder(cities: readonly OfficerPostCity[], tuning: CityTributeTuning = CITY_TRIBUTE_TUNING): OfficerPostCity[] {
++    const grade = new Map<string, number>(cities.map((c) => [c.cityId, cityTributeTierOf(c, tuning)]));
+     return cities.slice().sort((a, b) => {
+         const cap = Number(b.capital) - Number(a.capital);
+         if (cap !== 0) return cap;
+-        const tier = tierRankOf(b.tier) - tierRankOf(a.tier);
++        const tier = (grade.get(b.cityId) ?? 0) - (grade.get(a.cityId) ?? 0);
+         if (tier !== 0) return tier;
+         return idOrder(a.cityId, b.cityId);
+     });
+ }
+ 
+-const POST_NAME_FALLBACK: Readonly<Record<OfficerPostId, string>> = { governor: '太守', assistant: '郡丞', commander: '都尉' };
++const STAT_ZH: Readonly<Record<OfficialStat, string>> = { str: '武力', int: '智力', lea: '統率', pol: '政治', cha: '魅力' };
+ 
+-function reasonOf(post: OfficerPostId, general: OfficerPostGeneral, cityName: string, tr: ZhTr): string {
+-    switch (post) {
+-        case 'governor':
+-            return tr('ui.officer_post.reason.governor', '{0}的內政產出（農耕、商務）在可派武將中最高，適合擔任{1}太守。', general.name, cityName);
+-        case 'assistant':
+-            return tr('ui.officer_post.reason.assistant', '{0}的外交與偵查產出在可派武將中最高，適合擔任{1}郡丞，協助政務。', general.name, cityName);
+-        case 'commander':
+-            return tr('ui.officer_post.reason.commander', '{0}的軍備產出在可派武將中最高，適合擔任{1}都尉，統領兵馬。', general.name, cityName);
+-    }
++function postNameOf(post: OfficialPostDef, tr: ZhTr): string {
++    return tr(`ui.officer_post.name.${post.id}`, post.name);
++}
++
++function statNameOf(stat: OfficialStat, tr: ZhTr): string {
++    return tr(`ui.officer_post.stat.${stat}`, STAT_ZH[stat]);
+ }
+ 
+-function emptyReasonOf(post: OfficerPostId, cityName: string, tr: ZhTr): string {
+-    const postName = tr(`ui.officer_post.name.${post}`, POST_NAME_FALLBACK[post]);
+-    return tr('ui.officer_post.empty.none', '{0}{1}暫缺：沒有可派且尚未任職的武將。', cityName, postName);
++function reasonOf(post: OfficialPostDef, general: OfficerPostGeneral | null, cityName: string, fit: number, tr: ZhTr): string {
++    const postName = postNameOf(post, tr);
++    if (general === null) {
++        return tr('ui.officer_post.empty.none', '{0}{1}由當地官吏代管：沒有尚未任職的可派武將。', cityName, postName);
++    }
++    const pct = String(Math.round(fit * 100));
++    return tr('ui.officer_post.reason.assigned', '{0}的{1}與{2}合計適合度 {3}%，適合擔任{4}{5}。', general.name, statNameOf(post.abilities[0], tr), statNameOf(post.abilities[1], tr), pct, cityName, postName);
+ }
+ 
+ /**
+- * 建議各城的太守、郡丞、都尉（純函式）。
+- * 同一輸入永遠得到同一結果：城依 officerPostCityOrder，武將依分數高到低、同分依 id。
++ * 自動任命（純函式、確定性）：全境一人一職。
++ * 城依 officerPostCityOrder；城內依官職定義順序（同一官職的開放順序即定義順序）；
++ * 每格從尚未任職的可派武將中挑適合度最高者，同分取 id 較小者；沒人可派就由當地官吏代管。
+  */
+-export function suggestOfficerPosts(cities: readonly OfficerPostCity[], generals: readonly OfficerPostGeneral[], tr: ZhTr = zhOnly): OfficerPostSuggestion {
++export function autoAppointOfficers(cities: readonly OfficerPostCity[], generals: readonly OfficerPostGeneral[], tr: ZhTr = zhOnly, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING): OfficerPostSuggestion {
+     const pool = generals.slice().sort((a, b) => idOrder(a.id, b.id));
+-    const excluded: OfficerPostExcluded[] = [];
++    const excluded: { generalId: string; why: string }[] = [];
++    const free: OfficerPostGeneral[] = [];
+     for (const g of pool) {
+-        const why = g.status !== 'Active' ? g.status : g.unavailable ? g.unavailable : null;
++        const why = officerPostBlockReason(g);
+         if (why) excluded.push({ generalId: g.id, why });
++        else free.push(g);
+     }
+     const taken: Record<string, true> = {};
+-    const slots: OfficerPostSlot[] = [];
+-    for (const city of officerPostCityOrder(cities)) {
++    const slots: OfficerSlot[] = [];
++    const appointments: Record<string, Record<string, string>> = {};
++    for (const city of officerPostCityOrder(cities, tuning)) {
+         const cityName = city.name ?? city.cityId;
+-        for (const post of OFFICER_POST_ORDER) {
+-            let best: { general: OfficerPostGeneral; score: number } | null = null;
+-            for (const g of pool) {
+-                if (taken[g.id] || officerPostBlockReason(post, g) !== null) continue;
+-                const score = officerPostScoreOf(post, g.stats);
+-                if (!best || score > best.score) best = { general: g, score };
++        for (const post of officialPostsOfCity(city, tuning)) {
++            let best: { general: OfficerPostGeneral; fit: number } | null = null;
++            for (const g of free) {
++                if (taken[g.id]) continue;
++                const fit = officialFitOf(post, g.stats);
++                if (!best || fit > best.fit) best = { general: g, fit };
+             }
+             if (best) {
+                 taken[best.general.id] = true;
+-                slots.push({ cityId: city.cityId, post, generalId: best.general.id, score: best.score, reason: reasonOf(post, best.general, cityName, tr) });
++                if (!appointments[city.cityId]) appointments[city.cityId] = {};
++                appointments[city.cityId][post.id] = best.general.id;
++                slots.push({ cityId: city.cityId, postId: post.id, generalId: best.general.id, fit: best.fit, reason: reasonOf(post, best.general, cityName, best.fit, tr) });
+             } else {
+-                slots.push({ cityId: city.cityId, post, generalId: null, score: 0, reason: emptyReasonOf(post, cityName, tr) });
++                slots.push({ cityId: city.cityId, postId: post.id, generalId: null, fit: OFFICIAL_NUMBERS.localClerkFit, reason: reasonOf(post, null, cityName, 0, tr) });
+             }
+         }
+     }
+-    return { slots, excluded };
++    return { slots, excluded, appointments };
++}
++
++/** 一城的金、糧乘數（沒有任命＝當地官吏＝適合度 0＝乘數 1） */
++export interface OfficialIncomeMul {
++    readonly goldOfficerMul: number;
++    readonly grainOfficerMul: number;
+ }
+ 
+ /**
+- * 暫定假設（provisional，企劃未定，可逐條調整）：
+- * - 太守／郡丞／都尉的能力直接用內政產出公式（DomesticTasks.ts:43-47），不另設屬性權重。
+- * - 太守 ＝ 農耕產出＋商務產出；郡丞 ＝ 外交產出＋偵查產出；都尉 ＝ 軍備產出（只看膂力）。
+- * - 城級重要度排序見 OFFICER_POST_CITY_TIER_RANK；首都永遠最先。
+- * - 不設分數門檻：只要可派就能任職；人手不足才留空。
+- * - 不看地形與特產配對（generals.json 的 preferredTerrain 與城的 terrainSkin 詞彙不同，無對照表）。
++ * 一城的收入乘數：依開放的金職、糧職各自的適合度平均。
++ * appointed：官職 id → 武將 id；未列入者為當地官吏。
+  */
++export function officialIncomeMulOf(city: CityTributeCity, appointed: Readonly<Record<string, string>>, generals: ReadonlyMap<string, OfficerPostGeneral>, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING): OfficialIncomeMul {
++    const open = officialPostsOfCity(city, tuning);
++    const fitOf = (post: OfficialPostDef): number => {
++        const gid = appointed[post.id];
++        const g = gid === undefined ? undefined : generals.get(gid);
++        return g && officerPostBlockReason(g) === null ? officialFitOf(post, g.stats) : OFFICIAL_NUMBERS.localClerkFit;
++    };
++    const avgOf = (list: readonly OfficialPostDef[]): number => (list.length === 0 ? 0 : list.reduce((s, p) => s + fitOf(p), 0) / list.length);
++    const gold = open.filter(officialPostIsGold);
++    const grain = open.filter(officialPostIsGrain);
++    return {
++        goldOfficerMul: 1 + OFFICIAL_NUMBERS.incomeWeight * avgOf(gold),
++        grainOfficerMul: 1 + OFFICIAL_NUMBERS.incomeWeight * avgOf(grain),
++    };
++}
++
++/** 把乘數放進城（只改收入，不改其他欄位） */
++export function withOfficialIncomeMul(city: CityTributeCity, mul: OfficialIncomeMul): CityTributeCity {
++    return { ...city, goldOfficerMul: mul.goldOfficerMul, grainOfficerMul: mul.grainOfficerMul };
++}
++
++/** 暫定規則的一行說明（給報告與除錯用） */
+ export const OFFICER_POST_RULES_PROVISIONAL: readonly string[] = [
+-    '能力＝內政產出公式（DomesticTasks.ts:43-47）：太守＝農耕＋商務，郡丞＝外交＋偵查，都尉＝軍備',
+-    '可派＝generals.json status Active，且宿主未標 unavailable；太守另需 governorBlocked 為假',
+-    '一人一職；城依首都、城級（city-garrison-grain tier）、cityId 排序；每城依太守、郡丞、都尉填派',
+-    '同分取 id 較小者；人手不足留空並給原因',
++    '官職數依都市等階：小城（1 級）4、中城（2 級）7、大城（3～4 級）10、都城（5 級）16（city-officials.provisional.json 的 openAt）',
++    '每職看兩項能力：文官為政治、智力、魅力兩兩配對；武官以統率（lea）、武力（str）為主',
++    '適合度 = clamp((兩項平均 − 40) ÷ 40, 0, 1)；當地官吏適合度 0',
++    '金職、糧職各自取開放職位的適合度平均；城乘數 = 1 + 0.45 × 平均；沒有該類職位時為 1',
++    '自動任命：全境一人一職，城依首都、等階、cityId；職位依定義順序；同分取 id 較小者；沒人則由當地官吏代管',
++    '產業成長每季增減尚未實裝（city-officials.provisional.json 的 itemGrowth）',
+ ];
+diff --git a/assets/scripts/ui/city-tribute/CityTributePage.ts b/assets/scripts/ui/city-tribute/CityTributePage.ts
+index fecb1dd577..e198676d67 100644
+--- a/assets/scripts/ui/city-tribute/CityTributePage.ts
++++ b/assets/scripts/ui/city-tribute/CityTributePage.ts
+@@ -9,8 +9,9 @@ import { cityZhFallback } from '../../core/world/CityZhNames';
+ import worldGeo from '../../../resources/data/world-geo.v1.json';
+ import { uiInk, uiLabel, uiMaterial, uiNode, uiPlace, uiScroll, uiScrollSize, uiWrite } from '../kit/UiKitNodes';
+ import { mountUiPopup, type UiPopupHandle } from '../kit/UiPopup';
++import { mountUiButton } from '../kit/UiButton';
+ import type { UiBox } from '../kit/UiKitLogic';
+-import { cityTributeDiffText, cityTributeFitText, cityTributeTableLayout, cityTributeTableModel, type CityTributeBox, type CityTributeTableLayout, type CityTributeTableModel, type CityTributeTableRow, type CityTributeTr } from './CityTributeTableModel';
++import { cityTributeDiffText, cityTributeReasonText, cityTributeRowSlots, cityTributeTableLayout, cityTributeTableModel, cityTributeToggleRow, type CityTributeBox, type CityTributeRowSlot, type CityTributeTableLayout, type CityTributeTableModel, type CityTributeTableRow, type CityTributeTr } from './CityTributeTableModel';
+ 
+ const NAME_KEYS = new Map<string, string>((worldGeo.cities as Array<{ id: string; nameKey: string }>).map((c) => [c.id, c.nameKey] as const));
+ 
+@@ -45,9 +46,11 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
+     let body: Node | null = null;
+     let w = 0;
+     let h = 0;
++    /** 目前展開的那一列（同一時間只一列）；重畫、轉向都保留 */
++    let expandedId: string | null = null;
+ 
+-    const drawRow = (host: Node, row: CityTributeTableRow, L: CityTributeTableLayout, rw: number, rh: number): void => {
+-        const at = (b: CityTributeBox): UiBox => centered(rw, rh, b);
++    const drawRow = (host: Node, row: CityTributeTableRow, slot: CityTributeRowSlot, L: CityTributeTableLayout, rw: number): void => {
++        const at = (b: CityTributeBox): UiBox => centered(rw, slot.h, b);
+         const C = L.cells;
+         label(host, 'Name', row.name, at(C.name), L.font.name, true);
+         label(host, 'Gold', String(row.gold), at(C.gold.number), L.font.num, true);
+@@ -55,11 +58,9 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
+         label(host, 'Soldiers', String(row.soldiers), at(C.soldiers), L.font.num, false);
+         label(host, 'GoldDiff', cityTributeDiffText(row.goldArrow, row.goldDiff, flat), at(C.gold.diff), L.font.sub, false);
+         label(host, 'GrainDiff', cityTributeDiffText(row.grainArrow, row.grainDiff, flat), at(C.grain.diff), L.font.sub, false);
+-        if (row.reasons.length > 0) {
+-            const reason = row.reasons.join('；');
+-            if (L.inline) label(host, 'Reason', cityTributeFitText(reason, C.reason.w, L.font.sub), at(C.reason), L.font.sub, false);
+-            else label(host, 'Reason', reason, at(C.reason), L.font.sub, false, true);
+-        }
++        // 展開：全文接在列的下半（整列寬，換行）；折疊：原因欄，截了就可點開
++        if (slot.expanded && slot.band) label(host, 'ReasonFull', cityTributeReasonText(row), at(slot.band), L.font.sub, false, true);
++        else if (slot.collapsedText) label(host, 'Reason', slot.collapsedText, at(C.reason), L.font.sub, false, !L.inline);
+     };
+ 
+     const draw = (): void => {
+@@ -76,14 +77,26 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
+         label(head, 'HeadSoldiers', words.soldiers, inner(L.cols.soldiers.left, 0, L.cols.soldiers.w, L.columnHead.h), L.font.head, false, true);
+ 
+         const list = uiScroll(body, 'Rows');
+-        // 列數多時內容比可視區高：列從內容頂端往下排（內容中心在原點）
+-        const contentH = Math.max(L.list.h, model.rows.length * L.rowHeight);
+-        uiScrollSize(list, centered(w, h, L.list), model.rows.length * L.rowHeight);
++        // 列高可能不同（展開的那列變高）：內容高 = 各列加總，列從內容頂端往下排（內容中心在原點）
++        const { slots, contentH: rowsH } = cityTributeRowSlots(model.rows, L, expandedId);
++        const contentH = Math.max(L.list.h, rowsH);
++        uiScrollSize(list, centered(w, h, L.list), rowsH);
+         if (model.rows.length === 0) label(list.content, 'Empty', words.empty, centered(rw, L.list.h, { left: 0, top: 0, w: rw, h: 24 }), L.font.name, false);
+         model.rows.forEach((row, i) => {
++            const slot = slots[i];
+             const node = uiNode(list.content, `Row_${row.cityId}`);
+-            uiPlace(node, { x: 0, y: contentH / 2 - i * L.rowHeight - L.rowHeight / 2, w: rw, h: L.rowHeight });
+-            drawRow(node, row, L, rw, L.rowHeight);
++            uiPlace(node, { x: 0, y: contentH / 2 - slot.top - slot.h / 2, w: rw, h: slot.h });
++            if (slot.expandable) {
++                // 整列是一顆按鈕（先掛，文字疊在上面）；點一下展開，再點收回
++                const tap = mountUiButton(node, { id: 'city_tribute.row', role: 'tertiary', selected: slot.expanded, text: { literal: '' } }, (event) => {
++                    if (event.type !== 'press') return;
++                    expandedId = cityTributeToggleRow(expandedId, row.cityId, model.rows, L);
++                    draw();
++                });
++                tap.node.name = 'RowTap';
++                tap.place(0, 0, rw, slot.h);
++            }
++            drawRow(node, row, slot, L, rw);
+         });
+ 
+         const total = uiNode(body, 'Total');
+diff --git a/assets/scripts/ui/city-tribute/CityTributeTableModel.ts b/assets/scripts/ui/city-tribute/CityTributeTableModel.ts
+index b014074b52..1ddf0bb9e5 100644
+--- a/assets/scripts/ui/city-tribute/CityTributeTableModel.ts
++++ b/assets/scripts/ui/city-tribute/CityTributeTableModel.ts
+@@ -96,7 +96,9 @@ export function cityTributeDiffText(arrow: TributeArrow, diff: number, flatText:
+ /* ───────── 版面（css px，原點在內容區左上）─────────
+  * 直版：每列 70 px，數字在上、差額在數字下、減免原因在最下一行（與舊版相同）。
+  * 橫版（高 < 寬）：每列 40 px 一行，名字後面接減免原因，數字右邊接 ▲/▼ 差額；
+- * 原因在名欄內放不下就截成 …（kit 沒有展開全文的元件，橫版看不到全文）。
++ * 原因在名欄內放不下就截成 …：這種列可點（kit 按鈕鋪滿整列），點了展開成全文（接在列下半、換行），再點收回。
++ * 同一時間只展開一列；展開的那列變高，其後各列往下移，內容總高跟著變。
++ * 直版原因放不下兩行時同樣可點展開（直版排得下的列不變）。
+  * 欄位標題、合計列、下季預估的位置兩版相同。字級最小 12 css px。這裡只算數字，沒有在真機上看過。 */
+ 
+ export interface CityTributeBox { readonly left: number; readonly top: number; readonly w: number; readonly h: number }
+@@ -149,6 +151,111 @@ export function cityTributeFitText(text: string, width: number, fontCss: number)
+     return chars.slice(0, end).join('') + '…';
+ }
+ 
++/** 原因文字的行高（css px）：字級 12 × 1.3，與 kit 的 uiWrite 相同 */
++export const CITY_TRIBUTE_REASON_LINE = 16;
++const EXPAND_PAD = 4;
++const BAND_INSET = 8;
++/** 估寬要留餘裕：實際字寬可能比 estimateTextWidth 大，換行時用九成寬度排 */
++const WRAP_SAFETY = 0.92;
++
++/** 原因全文（與舊版相同：以「；」相接） */
++export function cityTributeReasonText(row: CityTributeTableRow): string {
++    return row.reasons.join('；');
++}
++
++/** 依 kit 的估寬把文字貪婪地切成多行（不含 …） */
++function greedyLines(text: string, width: number, fontCss: number): string[] {
++    const limit = Math.max(1, width) * WRAP_SAFETY;
++    const lines: string[] = [];
++    let cur = '';
++    for (const ch of Array.from(text)) {
++        const next = cur + ch;
++        if (cur !== '' && estimateTextWidth(next, fontCss) > limit) {
++            lines.push(cur);
++            cur = ch;
++        } else {
++            cur = next;
++        }
++    }
++    if (cur !== '' || lines.length === 0) lines.push(cur);
++    return lines;
++}
++
++/** 文字排進寬 width、最多 maxLines 行所需的行數（估） */
++export function cityTributeWrapLines(text: string, width: number, fontCss: number): number {
++    return greedyLines(text, width, fontCss).length;
++}
++
++/** 超過 maxLines 行就截到 maxLines 行並在尾端加 …；放得下就原樣回傳 */
++export function cityTributeClampLines(text: string, width: number, fontCss: number, maxLines: number): string {
++    const lines = greedyLines(text, width, fontCss);
++    if (lines.length <= maxLines) return text;
++    const limit = Math.max(1, width) * WRAP_SAFETY;
++    const kept = lines.slice(0, maxLines);
++    const chars = Array.from(kept[maxLines - 1]);
++    let end = chars.length;
++    while (end > 0 && estimateTextWidth(chars.slice(0, end).join('') + '…', fontCss) > limit) end--;
++    return kept.slice(0, -1).join('') + chars.slice(0, end).join('') + '…';
++}
++
++/** 折疊時原因欄能放的行數：橫版一行；直版沿用舊版的兩行 */
++export function cityTributeCollapsedLines(layout: CityTributeTableLayout): number {
++    return layout.inline ? 1 : 2;
++}
++
++/** 這一列的原因在折疊時是否被截掉（截掉才可以點開看全文） */
++export function cityTributeRowExpandable(row: CityTributeTableRow, layout: CityTributeTableLayout): boolean {
++    const text = cityTributeReasonText(row);
++    if (!text) return false;
++    return cityTributeClampLines(text, layout.cells.reason.w, layout.font.sub, cityTributeCollapsedLines(layout)) !== text;
++}
++
++/** 點一列：可展開的列切換展開；同一時間只展開一列（點別列就換成那列） */
++export function cityTributeToggleRow(expandedId: string | null, cityId: string, rows: readonly CityTributeTableRow[], layout: CityTributeTableLayout): string | null {
++    const row = rows.find((r) => r.cityId === cityId);
++    if (!row || !cityTributeRowExpandable(row, layout)) return expandedId;
++    return expandedId === cityId ? null : cityId;
++}
++
++export interface CityTributeRowSlot {
++    readonly cityId: string;
++    /** 列頂端（相對列表內容的頂端） */
++    readonly top: number;
++    readonly h: number;
++    readonly expanded: boolean;
++    readonly expandable: boolean;
++    /** 折疊時在原因欄顯示的文字（可能已截 …） */
++    readonly collapsedText: string;
++    /** 展開時全文的區塊（相對列頂端）；沒展開為 null */
++    readonly band: CityTributeBox | null;
++}
++
++/** 每列的位置與高度：只有展開的那一列變高，其後各列往下移；回傳內容總高（給捲動用） */
++export function cityTributeRowSlots(rows: readonly CityTributeTableRow[], layout: CityTributeTableLayout, expandedId: string | null): { slots: CityTributeRowSlot[]; contentH: number } {
++    const bandW = Math.max(0, layout.list.w - BAND_INSET * 2);
++    // 展開時，上半（名字、數字、差額）保留原高；全文接在下面
++    const bandTop = layout.portrait ? layout.cells.reason.top : layout.rowHeight;
++    let top = 0;
++    const slots = rows.map((row): CityTributeRowSlot => {
++        const text = cityTributeReasonText(row);
++        const expandable = cityTributeRowExpandable(row, layout);
++        const expanded = expandable && expandedId === row.cityId;
++        const collapsedText = text && expandable ? cityTributeClampLines(text, layout.cells.reason.w, layout.font.sub, cityTributeCollapsedLines(layout)) : text;
++        let h = layout.rowHeight;
++        let band: CityTributeBox | null = null;
++        if (expanded) {
++            const lines = cityTributeWrapLines(text, bandW, layout.font.sub);
++            const bandH = lines * CITY_TRIBUTE_REASON_LINE;
++            band = { left: BAND_INSET, top: bandTop + EXPAND_PAD, w: bandW, h: bandH };
++            h = bandTop + EXPAND_PAD + bandH + EXPAND_PAD;
++        }
++        const slot: CityTributeRowSlot = { cityId: row.cityId, top, h, expanded, expandable, collapsedText, band };
++        top += h;
++        return slot;
++    });
++    return { slots, contentH: top };
++}
++
+ export function cityTributeTableLayout(width: number, height: number): CityTributeTableLayout {
+     const w = Math.max(0, width);
+     const h = Math.max(0, height);
+diff --git a/i18n-requests/1228-c-officer-posts.json b/i18n-requests/1228-c-officer-posts.json
+index 7c91c3ee94..328588d252 100644
+--- a/i18n-requests/1228-c-officer-posts.json
++++ b/i18n-requests/1228-c-officer-posts.json
+@@ -2,53 +2,165 @@
+   "task": "1228-c-officer-posts",
+   "requests": [
+     {
+-      "key": "ui.officer_post.name.governor",
++      "key": "ui.officer_post.name.taishou",
+       "zhTW": "太守",
+       "screen": "officer_post_suggest",
+       "maxWidth": 4,
+-      "note": "城池主官（太守）的職位名稱，與階位名「郡守」「州牧」不同。"
++      "note": "城的官職名稱（16 個之一）。"
+     },
+     {
+-      "key": "ui.officer_post.name.assistant",
++      "key": "ui.officer_post.name.junchen",
+       "zhTW": "郡丞",
+       "screen": "officer_post_suggest",
+       "maxWidth": 4,
+-      "note": "太守的副手（郡丞）職位名稱。"
++      "note": "城的官職名稱（16 個之一）。"
+     },
+     {
+-      "key": "ui.officer_post.name.commander",
++      "key": "ui.officer_post.name.gongcao",
++      "zhTW": "功曹",
++      "screen": "officer_post_suggest",
++      "maxWidth": 4,
++      "note": "城的官職名稱（16 個之一）。"
++    },
++    {
++      "key": "ui.officer_post.name.hucao",
++      "zhTW": "戶曹",
++      "screen": "officer_post_suggest",
++      "maxWidth": 4,
++      "note": "城的官職名稱（16 個之一）。"
++    },
++    {
++      "key": "ui.officer_post.name.cangcao",
++      "zhTW": "倉曹",
++      "screen": "officer_post_suggest",
++      "maxWidth": 4,
++      "note": "城的官職名稱（16 個之一）。"
++    },
++    {
++      "key": "ui.officer_post.name.jincao",
++      "zhTW": "金曹",
++      "screen": "officer_post_suggest",
++      "maxWidth": 4,
++      "note": "城的官職名稱（16 個之一）。"
++    },
++    {
++      "key": "ui.officer_post.name.tieguan",
++      "zhTW": "鐵官",
++      "screen": "officer_post_suggest",
++      "maxWidth": 4,
++      "note": "城的官職名稱（16 個之一）。"
++    },
++    {
++      "key": "ui.officer_post.name.shuiguan",
++      "zhTW": "水官",
++      "screen": "officer_post_suggest",
++      "maxWidth": 4,
++      "note": "城的官職名稱（16 個之一）。"
++    },
++    {
++      "key": "ui.officer_post.name.tiancao",
++      "zhTW": "田曹",
++      "screen": "officer_post_suggest",
++      "maxWidth": 4,
++      "note": "城的官職名稱（16 個之一）。遊戲設定，史料未見此職，名稱只作玩法用。"
++    },
++    {
++      "key": "ui.officer_post.name.shiyuan",
++      "zhTW": "市掾",
++      "screen": "officer_post_suggest",
++      "maxWidth": 4,
++      "note": "城的官職名稱（16 個之一）。遊戲設定，史料未見此職，名稱只作玩法用。"
++    },
++    {
++      "key": "ui.officer_post.name.wenxueyuan",
++      "zhTW": "文學掾",
++      "screen": "officer_post_suggest",
++      "maxWidth": 4,
++      "note": "城的官職名稱（16 個之一）。遊戲設定，史料未見此職，名稱只作玩法用。"
++    },
++    {
++      "key": "ui.officer_post.name.dushu",
+       "zhTW": "都尉",
+       "screen": "officer_post_suggest",
+       "maxWidth": 4,
+-      "note": "城池軍務主官（都尉）職位名稱。"
++      "note": "城的官職名稱（16 個之一）。遊戲設定，史料未見此職，名稱只作玩法用。"
+     },
+     {
+-      "key": "ui.officer_post.reason.governor",
+-      "zhTW": "{0}的內政產出（農耕、商務）在可派武將中最高，適合擔任{1}太守。",
++      "key": "ui.officer_post.name.bingcao",
++      "zhTW": "兵曹",
+       "screen": "officer_post_suggest",
+-      "maxWidth": 40,
+-      "note": "建議太守人選的一句說明；{0} 為武將名，{1} 為城名。語氣平實，說明依據。"
++      "maxWidth": 4,
++      "note": "城的官職名稱（16 個之一）。"
+     },
+     {
+-      "key": "ui.officer_post.reason.assistant",
+-      "zhTW": "{0}的外交與偵查產出在可派武將中最高，適合擔任{1}郡丞，協助政務。",
++      "key": "ui.officer_post.name.zeicao",
++      "zhTW": "賊曹",
+       "screen": "officer_post_suggest",
+-      "maxWidth": 40,
+-      "note": "建議郡丞人選的一句說明；{0} 為武將名，{1} 為城名。"
++      "maxWidth": 4,
++      "note": "城的官職名稱（16 個之一）。"
++    },
++    {
++      "key": "ui.officer_post.name.duyou",
++      "zhTW": "督郵",
++      "screen": "officer_post_suggest",
++      "maxWidth": 4,
++      "note": "城的官職名稱（16 個之一）。"
++    },
++    {
++      "key": "ui.officer_post.name.weicao",
++      "zhTW": "尉曹",
++      "screen": "officer_post_suggest",
++      "maxWidth": 4,
++      "note": "城的官職名稱（16 個之一）。"
++    },
++    {
++      "key": "ui.officer_post.stat.str",
++      "zhTW": "武力",
++      "screen": "officer_post_suggest",
++      "maxWidth": 4,
++      "note": "武將能力名（官職看的兩項之一）。"
+     },
+     {
+-      "key": "ui.officer_post.reason.commander",
+-      "zhTW": "{0}的軍備產出在可派武將中最高，適合擔任{1}都尉，統領兵馬。",
++      "key": "ui.officer_post.stat.int",
++      "zhTW": "智力",
++      "screen": "officer_post_suggest",
++      "maxWidth": 4,
++      "note": "武將能力名（官職看的兩項之一）。"
++    },
++    {
++      "key": "ui.officer_post.stat.lea",
++      "zhTW": "統率",
++      "screen": "officer_post_suggest",
++      "maxWidth": 4,
++      "note": "武將能力名（官職看的兩項之一）。"
++    },
++    {
++      "key": "ui.officer_post.stat.pol",
++      "zhTW": "政治",
++      "screen": "officer_post_suggest",
++      "maxWidth": 4,
++      "note": "武將能力名（官職看的兩項之一）。"
++    },
++    {
++      "key": "ui.officer_post.stat.cha",
++      "zhTW": "魅力",
++      "screen": "officer_post_suggest",
++      "maxWidth": 4,
++      "note": "武將能力名（官職看的兩項之一）。"
++    },
++    {
++      "key": "ui.officer_post.reason.assigned",
++      "zhTW": "{0}的{1}與{2}合計適合度 {3}%，適合擔任{4}{5}。",
+       "screen": "officer_post_suggest",
+       "maxWidth": 40,
+-      "note": "建議都尉人選的一句說明；{0} 為武將名，{1} 為城名。"
++      "note": "建議人選的一句說明；{0} 武將名，{1}、{2} 能力名，{3} 適合度百分比，{4} 城名，{5} 官職名。"
+     },
+     {
+       "key": "ui.officer_post.empty.none",
+-      "zhTW": "{0}{1}暫缺：沒有可派且尚未任職的武將。",
++      "zhTW": "{0}{1}由當地官吏代管：沒有尚未任職的可派武將。",
+       "screen": "officer_post_suggest",
+-      "maxWidth": 30,
+-      "note": "職位留空時的說明；{0} 為城名，{1} 為職位名（太守／郡丞／都尉）。"
++      "maxWidth": 40,
++      "note": "官職沒有派人時的說明（當地官吏代管，適合度 0）；{0} 城名，{1} 官職名。"
+     }
+   ]
+ }
+diff --git a/tests/CityTribute.test.ts b/tests/CityTribute.test.ts
+index 5d39432f06..c5fb8ca593 100644
+--- a/tests/CityTribute.test.ts
++++ b/tests/CityTribute.test.ts
+@@ -254,7 +254,7 @@ export function createCityTributeSuite(): TestSuite {
+         const rows = attributes.cities as unknown as Record<string, Record<string, number | string>>;
+         assert.equals(Array.from(cityTributeCatalog().keys()).sort().join(), Object.keys(rows).sort().join());
+         for (const id of Object.keys(rows)) {
+-            const values = Object.keys(rows[id]).filter((k) => k !== 'reason').map((k) => rows[id][k] as number);
++            const values = Object.keys(rows[id]).filter((k) => k !== 'reason' && k !== 'basis').map((k) => rows[id][k] as number);
+             assert.isTrue(values.length === 10 && values.every((v) => v >= 0 && v <= 100) && String(rows[id].reason).length > 0, id);
+             const tier = cityTributeTierOf(cityTributeCityOf(id));
+             assert.isTrue(tier >= 1 && tier <= 5, `${id} ${tier}`);
+diff --git a/tests/CityTributeTable.test.ts b/tests/CityTributeTable.test.ts
+index ee6d20d6b5..2cdccb2188 100644
+--- a/tests/CityTributeTable.test.ts
++++ b/tests/CityTributeTable.test.ts
+@@ -4,7 +4,7 @@ import { cityTributeCatalog, cityTributeCityOf, cityTributeReportLines, type Cit
+ import type { SeasonPayrollConfig } from '../assets/scripts/core/economy/SeasonPayrollRule';
+ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
+ import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
+-import { cityTributeTableLayout, cityTributeTableModel, cityTributeDiffText, cityTributeFitText, CITY_TRIBUTE_TABLE_FONT_MIN, type CityTributeBox } from '../assets/scripts/ui/city-tribute/CityTributeTableModel';
++import { cityTributeTableLayout, cityTributeTableModel, cityTributeDiffText, cityTributeFitText, cityTributeClampLines, cityTributeRowSlots, cityTributeRowExpandable, cityTributeToggleRow, cityTributeWrapLines, CITY_TRIBUTE_REASON_LINE, CITY_TRIBUTE_TABLE_FONT_MIN, type CityTributeBox, type CityTributeTableRow } from '../assets/scripts/ui/city-tribute/CityTributeTableModel';
+ import { estimateTextWidth } from '../assets/scripts/ui/core/PremiumKitLogic';
+ import { seasonReportReading, CITY_TRIBUTE_ACTION } from '../assets/scripts/ui/reading/SeasonReportReading';
+ import payroll from '../assets/resources/data/season-payroll.provisional.json';
+@@ -192,5 +192,99 @@ export function createCityTributeTableSuite(): TestSuite {
+         assert.equals('', reading.columns[0].rows.map((r) => r.action ?? '').join(''));
+     }));
+ 
++
++    const LONG = '被圍，本季不上繳；兩季內易主，只收一半；由當地官吏代管，收成普通；離治所遠，運送耗去大半';
++    const tableRow = (cityId: string, reasons: string[]): CityTributeTableRow => ({
++        cityId, name: `城${cityId}`, gold: 10, goldDiff: 0, goldArrow: 'flat', grain: 5, grainDiff: 0, grainArrow: 'flat', soldiers: 1, besieged: false, reasons,
++    });
++    // 直版兩行約容 50 字，LONGER 才會放不下兩行（橫版一行）
++    const LONGER = `${LONG}；${LONG}`;
++    const sample = (): CityTributeTableRow[] => [tableRow('a', [LONGER]), tableRow('b', []), tableRow('c', ['短']), tableRow('d', [LONG, LONG])];
++
++    suite.test('展開：橫版長原因可點，短原因與無原因不可點', () => {
++        const L = cityTributeTableLayout(844, 390);
++        const rows = sample();
++        assert.isTrue(cityTributeRowExpandable(rows[0], L));
++        assert.isFalse(cityTributeRowExpandable(rows[1], L));
++        assert.isFalse(cityTributeRowExpandable(rows[2], L));
++        assert.isTrue(cityTributeRowExpandable(rows[3], L));
++    });
++
++    suite.test('展開：折疊時截掉的原因一定以 … 結尾且不超過原因欄寬；未截的原樣', () => {
++        const L = cityTributeTableLayout(844, 390);
++        const collapsed = cityTributeRowSlots(sample(), L, null).slots;
++        assert.isTrue(collapsed[0].collapsedText.endsWith('…'));
++        assert.isTrue(estimateTextWidth(collapsed[0].collapsedText, L.font.sub) <= L.cells.reason.w);
++        assert.equals('短', collapsed[2].collapsedText);
++        assert.equals(LONG, cityTributeClampLines(LONG, 10000, L.font.sub, 1));
++    });
++
++    suite.test('展開：展開的列高足以放全文（估寬，每行 16）', () => {
++        for (const [w, h] of [[844, 390], [390, 844]]) {
++            const L = cityTributeTableLayout(w, h);
++            const { slots } = cityTributeRowSlots(sample(), L, 'a');
++            const band = slots[0].band!;
++            assert.isTrue(slots[0].expanded && band !== null);
++            const need = Math.ceil(estimateTextWidth(LONGER, L.font.sub) / (L.list.w - 16)) * CITY_TRIBUTE_REASON_LINE;
++            assert.isTrue(band.h >= need, `${w}x${h} 展開區 ${band.h} 放不下估計的 ${need}`);
++            assert.isTrue(band.h >= cityTributeWrapLines(LONGER, band.w, L.font.sub) * CITY_TRIBUTE_REASON_LINE);
++            assert.isTrue(slots[0].h >= band.top + band.h, `${w}x${h} 展開列高不足`);
++            assert.isTrue(band.left >= 0 && band.left + band.w <= L.list.w, `${w}x${h} 展開區超出列寬`);
++        }
++    });
++
++    suite.test('展開：其他列往下移，列與列之間不重疊、首尾相接；只有展開的那列變高', () => {
++        const L = cityTributeTableLayout(844, 390);
++        const before = cityTributeRowSlots(sample(), L, null);
++        const after = cityTributeRowSlots(sample(), L, 'a');
++        const grow = after.slots[0].h - before.slots[0].h;
++        assert.isTrue(grow > 0);
++        assert.equals(before.slots[0].top, after.slots[0].top);
++        for (let i = 1; i < after.slots.length; i++) {
++            assert.equals(after.slots[i - 1].top + after.slots[i - 1].h, after.slots[i].top, `第 ${i} 列接不上前一列`);
++            assert.equals(before.slots[i].top + grow, after.slots[i].top, `第 ${i} 列沒有往下移 ${grow}`);
++            assert.equals(before.slots[i].h, after.slots[i].h);
++        }
++        assert.equals(before.contentH + grow, after.contentH);
++        assert.equals(after.slots.reduce((s, x) => s + x.h, 0), after.contentH);
++    });
++
++    suite.test('展開：同一時間只一列；點別列換過去；點同一列收回；不可點的列點了不變', () => {
++        const L = cityTributeTableLayout(844, 390);
++        const rows = sample();
++        let id = cityTributeToggleRow(null, 'a', rows, L);
++        assert.equals('a', id!);
++        id = cityTributeToggleRow(id, 'd', rows, L);
++        assert.equals('d', id!);
++        const shown = cityTributeRowSlots(rows, L, id).slots.filter((x) => x.expanded).map((x) => x.cityId);
++        assert.equals('d', shown.join());
++        assert.equals(null, cityTributeToggleRow(id, 'd', rows, L));
++        assert.equals('d', cityTributeToggleRow('d', 'c', rows, L)!);
++        assert.equals('d', cityTributeToggleRow('d', 'b', rows, L)!);
++    });
++
++    suite.test('收回：收回後版面與沒展開時完全相同（高度、位置、文字）', () => {
++        const L = cityTributeTableLayout(844, 390);
++        const rows = sample();
++        const base = JSON.stringify(cityTributeRowSlots(rows, L, null));
++        const opened = cityTributeRowSlots(rows, L, 'a');
++        assert.isTrue(JSON.stringify(opened) !== base);
++        const collapsed = cityTributeRowSlots(rows, L, cityTributeToggleRow('a', 'a', rows, L));
++        assert.equals(base, JSON.stringify(collapsed));
++    });
++
++    suite.test('直版：排得下的原因不變（列高 70、不可點）；兩行放不下的可點展開', () => {
++        const P = cityTributeTableLayout(390, 844);
++        const short = cityTributeRowSlots([tableRow('a', ['短']), tableRow('b', [LONGER])], P, null);
++        assert.equals(70, short.slots[0].h);
++        assert.isFalse(short.slots[0].expandable);
++        assert.isTrue(short.slots[1].expandable);
++        assert.isTrue(short.slots[1].collapsedText.endsWith('…'));
++        const open = cityTributeRowSlots([tableRow('a', ['短']), tableRow('b', [LONGER])], P, 'b');
++        assert.isTrue(open.slots[1].h > 70);
++        assert.equals(open.slots[1].h, open.slots[1].band!.top + open.slots[1].band!.h + 4);
++        assert.equals(open.slots[1].top + open.slots[1].h, open.contentH);
++    });
++
+     return suite;
+ }
+diff --git a/tests/OfficerPostSuggest.test.ts b/tests/OfficerPostSuggest.test.ts
+index 338a8f9ab7..eb36a831a7 100644
+--- a/tests/OfficerPostSuggest.test.ts
++++ b/tests/OfficerPostSuggest.test.ts
+@@ -1,157 +1,250 @@
+ /**
+- * OfficerPostSuggest — 各城太守／郡丞／都尉建議人選（純函式）的 headless 測試
++ * OfficerPostSuggest — 各城 16 個官職（開放、自動任命、收入乘數）的 headless 測試
+  *
+- * 鎖住：能力用內政產出公式、只派可任職者、一人一職、首都與城級優先、同分取 id、人手不足留空並給原因、
+- * 結果與輸入順序無關（確定性）、zhTW 後備字。
++ * 鎖住：官職數依都市等階（1 級 4、2 級 7、3～4 級 10、5 級 16）；每職兩項能力與兩項產業；
++ * 適合度公式；自動任命全境一人一職、確定性、不留白（沒人就當地官吏）；
++ * 每座城在其等階時，全部適合武將 vs 全部當地官吏的年度金、糧差距落在 30%～50%（取整例外見下）。
+  */
+ import { assert, TestSuite } from './TestRunner';
++import { cityTributeCatalog, cityTributeRowOf, cityTributeTierOf, CITY_TRIBUTE_TUNING, type CityTributeCity } from '../assets/scripts/core/systems/CityTribute';
+ import {
++    OFFICIAL_POSTS,
++    autoAppointOfficers,
++    officialFitOf,
++    officialIncomeMulOf,
++    officialPostIsGold,
++    officialPostIsGrain,
++    officialPostsOfCity,
++    officialPostsOpenAt,
+     officerPostBlockReason,
+     officerPostCityOrder,
+-    officerPostGeneralOf,
+-    officerPostScoreOf,
+-    suggestOfficerPosts,
+     type OfficerPostCity,
+     type OfficerPostGeneral,
+ } from '../assets/scripts/core/systems/OfficerPostSuggest';
+ import type { ZhTr } from '../assets/scripts/shared/ZhTr';
+ 
+-const stats = (str: number, int: number, pol: number, cha: number) => ({ str, int, pol, cha });
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const roster = require('../assets/resources/data/generals.json') as Array<Record<string, unknown>>;
+ 
+-const general = (id: string, s: { str: number; int: number; pol: number; cha: number }, extra: Partial<OfficerPostGeneral> = {}): OfficerPostGeneral => ({
++const all = (v: number) => ({ str: v, int: v, lea: v, pol: v, cha: v });
++
++const general = (id: string, stats: Partial<OfficerPostGeneral['stats']> = {}, extra: Partial<OfficerPostGeneral> = {}): OfficerPostGeneral => ({
+     id,
+     name: `武將${id}`,
+     status: 'Active',
+-    stats: s,
++    stats: { ...all(50), ...stats },
+     unavailable: null,
+-    governorBlocked: false,
+     ...extra,
+ });
+ 
+-const city = (cityId: string, tier: string, capital = false, name?: string): OfficerPostCity => ({
+-    cityId,
+-    tier,
+-    capital,
+-    specialties: [],
+-    terrainSkin: 'loess_north',
+-    name,
+-});
++/** 足夠多、平均 80（適合度 1）的武將 */
++const suitablePool = (n: number): OfficerPostGeneral[] => Array.from({ length: n }, (_, i) => general(`ideal${String(i).padStart(3, '0')}`, all(80)));
++
++/** 同一城一年（四季）的金、糧；乘數缺省 1 */
++function yearly(c: CityTributeCity, goldMul?: number, grainMul?: number): { gold: number; grain: number } {
++    const city: CityTributeCity = { ...c, goldOfficerMul: goldMul, grainOfficerMul: grainMul };
++    let gold = 0;
++    let grain = 0;
++    for (let k = 1; k <= 4; k++) {
++        const row = cityTributeRowOf(city, [], k - 1, CITY_TRIBUTE_TUNING, k);
++        gold += row.gold;
++        grain += row.grain;
++    }
++    return { gold, grain };
++}
++
++/** 取整例外：任一年度基數低於此值時，每季 floor（最少 1）的誤差會明顯大於 1.45 倍，改測「未取整的乘數」 */
++const ROUNDING_FLOOR_YEARLY = 40;
++
++const tr: ZhTr = (_key, zhTW, ...args) => args.reduce((out, arg, i) => out.split(`{${i}}`).join(arg), zhTW);
+ 
+ export function createOfficerPostSuggestSuite(): TestSuite {
+-    const suite = new TestSuite('OfficerPostSuggest (太守／郡丞／都尉建議 純函式)');
+-
+-    suite.test('能力分數照內政產出公式：太守＝農耕(pol×2)＋商務(cha×3)，郡丞＝外交＋偵查，都尉＝軍備(str×2)', () => {
+-        const s = stats(10, 20, 30, 40);
+-        // 農耕 100+2*30=160，商務 50+3*40=170
+-        assert.equals(330, officerPostScoreOf('governor', s));
+-        // 外交 base 20 + int×1 + cha×1 = 80；偵查 base 30 + int×2 = 70
+-        assert.equals(150, officerPostScoreOf('assistant', s));
+-        // 軍備 80+2*10 = 100
+-        assert.equals(100, officerPostScoreOf('commander', s));
++    const suite = new TestSuite('OfficerPostSuggest (各城 16 官職：開放、適合度、自動任命、收入乘數)');
++    const catalog = cityTributeCatalog();
++    const cities = Array.from(catalog.values());
++
++    suite.test('官職資料：16 個，文官只用政治／智力／魅力，武官至少含統率或武力，每職兩項產業', () => {
++        assert.equals(16, OFFICIAL_POSTS.length);
++        const civil = OFFICIAL_POSTS.filter((p) => p.branch === 'civil');
++        const military = OFFICIAL_POSTS.filter((p) => p.branch === 'military');
++        assert.equals(11, civil.length);
++        assert.equals(5, military.length);
++        for (const p of civil) {
++            assert.isTrue(p.abilities.every((a) => a === 'pol' || a === 'int' || a === 'cha'), `${p.name} 文官能力`);
++        }
++        for (const p of military) {
++            assert.isTrue(p.abilities.some((a) => a === 'lea' || a === 'str'), `${p.name} 武官主能力`);
++        }
++        for (const p of OFFICIAL_POSTS) {
++            assert.equals(2, p.items.length);
++            assert.equals(2, p.abilities.length);
++            assert.isTrue(p.abilities[0] !== p.abilities[1], `${p.name} 兩項能力不同`);
++        }
+     });
+ 
+-    suite.test('不能任職：status 非 Active（Training／Retired／Dead）或宿主標 unavailable 都排除', () => {
+-        assert.equals('Retired', officerPostBlockReason('governor', general('a', stats(1, 1, 1, 1), { status: 'Retired' })) ?? '');
+-        assert.equals('wounded', officerPostBlockReason('commander', general('b', stats(1, 1, 1, 1), { unavailable: 'wounded' })) ?? '');
+-        assert.isTrue(officerPostBlockReason('assistant', general('c', stats(1, 1, 1, 1))) === null);
++    suite.test('官職數依都市等階：1 級 4、2 級 7、3～4 級 10、5 級 16；開放的是規定的那幾個', () => {
++        assert.equals(4, officialPostsOpenAt(1).length);
++        assert.equals(7, officialPostsOpenAt(2).length);
++        assert.equals(10, officialPostsOpenAt(3).length);
++        assert.equals(10, officialPostsOpenAt(4).length);
++        assert.equals(16, officialPostsOpenAt(5).length);
++        const grade1 = officialPostsOpenAt(1).map((p) => p.name).sort().join(',');
++        assert.equals(['太守', '戶曹', '金曹', '都尉'].sort().join(','), grade1);
++        const grade2 = officialPostsOpenAt(2).map((p) => p.name);
++        for (const n of ['倉曹', '功曹', '督郵']) assert.isTrue(grade2.indexOf(n) >= 0, n);
+     });
+ 
+-    suite.test('governorBlocked 只擋太守，不擋郡丞與都尉', () => {
+-        const blocked = general('x', stats(1, 1, 1, 1), { governorBlocked: true });
+-        assert.equals('occupied', officerPostBlockReason('governor', blocked) ?? '');
+-        assert.isTrue(officerPostBlockReason('assistant', blocked) === null);
+-        assert.isTrue(officerPostBlockReason('commander', blocked) === null);
++    suite.test('每座城的官職數由 cityTributeTierOf 算出，且與等階對應', () => {
++        for (const c of cities) {
++            const grade = cityTributeTierOf(c);
++            assert.equals(officialPostsOpenAt(grade).length, officialPostsOfCity(c).length, c.cityId);
++        }
++        const chengdu = catalog.get('chengdu') as CityTributeCity;
++        assert.equals(16, officialPostsOfCity(chengdu).length);
+     });
+ 
+-    suite.test('首都先填：首都排在城級較高的非首都城之前，同級依 cityId', () => {
+-        const order = officerPostCityOrder([city('ye', 'famous'), city('bb', 'small'), city('aa', 'small'), city('zz', 'small', true)]);
+-        assert.equals('zz', order[0].cityId);
+-        assert.equals('ye', order[1].cityId);
+-        assert.equals('aa', order[2].cityId);
+-        assert.equals('bb', order[3].cityId);
++    suite.test('適合度：兩項平均 (平均−40)÷40，夾在 0～1；兩項取不同組合會不同', () => {
++        const fightingPost = OFFICIAL_POSTS.find((p) => p.id === 'taishou');
++        const dushu = OFFICIAL_POSTS.find((p) => p.id === 'dushu');
++        assert.isTrue(fightingPost !== undefined && dushu !== undefined);
++        assert.equals(1, officialFitOf(fightingPost!, all(80)));
++        assert.equals(1, officialFitOf(fightingPost!, all(100)));
++        assert.equals(0, officialFitOf(fightingPost!, all(40)));
++        assert.equals(0, officialFitOf(fightingPost!, all(10)));
++        assert.equals(0.5, officialFitOf(fightingPost!, all(60)));
++        // 太守看政治＋魅力；功曹看政治＋智力：同一位高政治、高魅力的人，太守適合、功曹不適合
++        const gongcao = OFFICIAL_POSTS.find((p) => p.id === 'gongcao')!;
++        const strong = { str: 10, int: 20, lea: 10, pol: 90, cha: 90 };
++        assert.equals(1, officialFitOf(fightingPost!, strong));
++        assert.isTrue(officialFitOf(gongcao, strong) < 1);
++        // 都尉看武力＋統率
++        assert.equals(1, officialFitOf(dushu!, { str: 90, int: 10, lea: 90, pol: 10, cha: 10 }));
+     });
+ 
+-    suite.test('一人一職：同一武將不會出現在兩個職位或兩座城', () => {
+-        const cities = [city('c1', 'famous', true), city('c2', 'mid')];
+-        const pool = [
+-            general('g1', stats(90, 90, 90, 90)),
+-            general('g2', stats(80, 80, 80, 80)),
+-            general('g3', stats(70, 70, 70, 70)),
+-            general('g4', stats(60, 60, 60, 60)),
+-            general('g5', stats(50, 50, 50, 50)),
+-            general('g6', stats(40, 40, 40, 40)),
+-        ];
+-        const result = suggestOfficerPosts(cities, pool);
+-        const ids = result.slots.map((s) => s.generalId).filter((id): id is string => id !== null);
+-        assert.equals(6, ids.length);
+-        assert.equals(6, ids.filter((id, i) => ids.indexOf(id) === i).length);
++    suite.test('金職、糧職判定：金職含商業／工具／餐飲／人口／建設；糧職含土地／漁業／畜牧／人口／建設', () => {
++        const byId = (id: string) => OFFICIAL_POSTS.find((p) => p.id === id)!;
++        assert.isTrue(officialPostIsGold(byId('jincao')));
++        assert.isFalse(officialPostIsGrain(byId('jincao')));
++        assert.isTrue(officialPostIsGrain(byId('hucao')) && officialPostIsGold(byId('hucao')));
++        assert.isTrue(officialPostIsGrain(byId('dushu')) && !officialPostIsGold(byId('dushu')));
++        for (const c of cities) {
++            const open = officialPostsOfCity(c);
++            assert.isTrue(open.some(officialPostIsGold), `${c.cityId} 有金職`);
++            assert.isTrue(open.some(officialPostIsGrain), `${c.cityId} 有糧職`);
++        }
+     });
+ 
+-    suite.test('分數最高者任太守；同分取 id 較小者（與輸入順序無關）', () => {
+-        const same = stats(50, 50, 50, 50);
+-        const pool = [general('b', same), general('a', same), general('c', stats(1, 1, 1, 1))];
+-        const forward = suggestOfficerPosts([city('c1', 'famous', true)], pool);
+-        const backward = suggestOfficerPosts([city('c1', 'famous', true)], pool.slice().reverse());
+-        assert.equals('a', forward.slots[0].generalId ?? '');
+-        assert.equals(JSON.stringify(forward), JSON.stringify(backward));
++    suite.test('停權武將（非 Active、重傷等）不能任職；當地官吏適合度 0', () => {
++        assert.equals('Retired', officerPostBlockReason(general('a', {}, { status: 'Retired' })) ?? '');
++        assert.equals('wounded', officerPostBlockReason(general('b', {}, { unavailable: 'wounded' })) ?? '');
++        assert.isTrue(officerPostBlockReason(general('c')) === null);
++        const one = cityTributeCityOf('luoyang');
++        const none = officialIncomeMulOf(one, {}, new Map());
++        assert.equals(1, none.goldOfficerMul);
++        assert.equals(1, none.grainOfficerMul);
+     });
+ 
+-    suite.test('人手不足：留空的職位 generalId 為 null，reason 說明缺的是哪座城哪個職位', () => {
+-        const result = suggestOfficerPosts([city('c1', 'famous', true, '洛陽')], [general('only', stats(50, 50, 50, 50))]);
+-        assert.equals(3, result.slots.length);
+-        assert.equals('only', result.slots[0].generalId ?? '');
+-        assert.isTrue(result.slots[1].generalId === null);
+-        assert.isTrue(result.slots[2].generalId === null);
+-        assert.isTrue(result.slots[2].reason.indexOf('洛陽') >= 0 && result.slots[2].reason.indexOf('都尉') >= 0);
++    suite.test('自動任命：確定性（輸入順序無關）、全境一人一職、格數＝開放官職總數、沒人的格由當地官吏代管', () => {
++        const pool = roster.map((g) => general(String(g.id), { str: Number(g.str), int: Number(g.int), lea: Number(g.lea), pol: Number(g.pol), cha: Number(g.cha) }, { name: String(g.name), status: String(g.status) }));
++        const list: OfficerPostCity[] = cities;
++        const forward = autoAppointOfficers(list, pool, tr);
++        const backward = autoAppointOfficers(list.slice().reverse(), pool.slice().reverse(), tr);
++        assert.equals(JSON.stringify(forward.appointments), JSON.stringify(backward.appointments));
++        const total = cities.reduce((s, c) => s + officialPostsOfCity(c).length, 0);
++        assert.equals(total, forward.slots.length);
++        const ids: string[] = [];
++        for (const city of Object.keys(forward.appointments)) for (const gid of Object.values(forward.appointments[city])) ids.push(gid);
++        assert.equals(ids.length, new Set(ids).size);
++        assert.equals(Math.min(total, pool.length), ids.length);
++        const clerks = forward.slots.filter((s) => s.generalId === null);
++        assert.equals(total - ids.length, clerks.length);
++        for (const s of clerks) {
++            assert.equals(0, s.fit);
++            assert.isTrue(s.reason.indexOf('當地官吏代管') >= 0, s.reason);
++        }
+     });
+ 
+-    suite.test('不可派的武將列入 excluded，且不會被派出', () => {
+-        const pool = [
+-            general('ok', stats(10, 10, 10, 10)),
+-            general('dead', stats(99, 99, 99, 99), { status: 'Dead' }),
+-            general('hurt', stats(98, 98, 98, 98), { unavailable: 'captive' }),
+-        ];
+-        const result = suggestOfficerPosts([city('c1', 'famous', true)], pool);
+-        assert.equals('ok', result.slots[0].generalId ?? '');
+-        assert.equals(2, result.excluded.length);
+-        assert.equals('dead', result.excluded[0].generalId);
+-        assert.equals('Dead', result.excluded[0].why);
+-        assert.equals('captive', result.excluded[1].why);
++    suite.test('自動任命：全境只有一位武將時，只有一格派人，其餘全是當地官吏', () => {
++        const result = autoAppointOfficers([cityOf('luoyang'), cityOf('ye')], [general('solo', all(90))], tr);
++        const filled = result.slots.filter((s) => s.generalId !== null);
++        assert.equals(1, filled.length);
++        assert.equals('solo', filled[0].generalId ?? '');
++        assert.equals(officialPostsOfCity(cityOf('luoyang')).length + officialPostsOfCity(cityOf('ye')).length, result.slots.length);
++        assert.equals(0, result.excluded.length);
+     });
+ 
+-    suite.test('太守被擋時，同一人仍可任郡丞或都尉', () => {
+-        const pool = [general('blocked', stats(90, 90, 90, 90), { governorBlocked: true }), general('free', stats(10, 10, 10, 10))];
+-        const result = suggestOfficerPosts([city('c1', 'famous', true)], pool);
+-        assert.equals('free', result.slots[0].generalId ?? '');
+-        assert.equals('blocked', result.slots[1].generalId ?? '');
++    suite.test('自動任命：高分者先取；首都與等階高的城先填；同分取 id 較小', () => {
++        const order = officerPostCityOrder([cityOf('nanpi'), cityOf('luoyang'), cityOf('ye')]);
++        // 鄴與洛陽同為首都，鄴等階高所以先填；南皮最後
++        assert.equals('ye,luoyang,nanpi', order.map((c) => c.cityId).join());
++        const tie = autoAppointOfficers([cityOf('nanpi')], [general('b', all(70)), general('a', all(70))], tr);
++        const first = tie.slots.find((s) => s.postId === 'taishou');
++        assert.equals('a', first?.generalId ?? '');
+     });
+ 
+-    suite.test('zhTW 後備字：有 tr 時走鍵並帶參數；無翻譯時退回繁中原文', () => {
+-        const seen: string[] = [];
+-        const tr: ZhTr = (key, zhTW, ...args) => {
+-            seen.push(key);
+-            return zhTW.split('{0}').join(args[0] ?? '').split('{1}').join(args[1] ?? '');
+-        };
+-        const result = suggestOfficerPosts([city('c1', 'famous', true, '洛陽')], [general('g', stats(1, 1, 1, 1), { name: '甲' })], tr);
+-        assert.isTrue(seen.indexOf('ui.officer_post.reason.governor') >= 0);
+-        assert.equals('甲的內政產出（農耕、商務）在可派武將中最高，適合擔任洛陽太守。', result.slots[0].reason);
+-        const plain = suggestOfficerPosts([city('c1', 'famous', true, '洛陽')], []);
+-        assert.equals('洛陽太守暫缺：沒有可派且尚未任職的武將。', plain.slots[0].reason);
++    suite.test('收入乘數：金、糧各自取開放職位的適合度平均，乘數＝1 + 0.45 × 平均', () => {
++        const c = cityOf('chengdu');
++        const open = officialPostsOfCity(c);
++        const gold = open.filter(officialPostIsGold);
++        const pool = suitablePool(16);
++        const appointed: Record<string, string> = {};
++        open.forEach((p, i) => { appointed[p.id] = pool[i].id; });
++        const mul = officialIncomeMulOf(c, appointed, new Map(pool.map((g) => [g.id, g])));
++        assert.equals(1.45, mul.goldOfficerMul);
++        assert.equals(1.45, mul.grainOfficerMul);
++        // 只派一個金職（適合度 1），其餘當地官吏：金乘數 = 1 + 0.45 × 1 ÷ 金職數
++        const onlyOne = officialIncomeMulOf(c, { [gold[0].id]: pool[0].id }, new Map(pool.map((g) => [g.id, g])));
++        assert.isTrue(Math.abs(onlyOne.goldOfficerMul - (1 + 0.45 / gold.length)) < 1e-9);
+     });
+ 
+-    suite.test('城級：famous 先於 small（非首都）；不認得的城級排最後', () => {
+-        const order = officerPostCityOrder([city('s', 'small'), city('f', 'famous'), city('u', 'unknown-tier')]);
+-        assert.equals('f', order[0].cityId);
+-        assert.equals('s', order[1].cityId);
+-        assert.equals('u', order[2].cityId);
++    suite.test('每座城在其等階：全部適合武將 vs 全部當地官吏，年度金、糧差距 30%～50%（取整例外見下）', () => {
++        const failures: string[] = [];
++        for (const c of cities) {
++            const open = officialPostsOfCity(c);
++            const pool = suitablePool(open.length);
++            const appointed: Record<string, string> = {};
++            open.forEach((p, i) => { appointed[p.id] = pool[i].id; });
++            const mul = officialIncomeMulOf(c, appointed, new Map(pool.map((g) => [g.id, g])));
++            const clerk = yearly(c);
++            const suit = yearly(c, mul.goldOfficerMul, mul.grainOfficerMul);
++            assert.isTrue(suit.gold >= clerk.gold && suit.grain >= clerk.grain, `${c.cityId} 不應變少`);
++            if (Math.min(clerk.gold, clerk.grain) < ROUNDING_FLOOR_YEARLY) {
++                // 取整例外：小城每季 floor（最少 1），年度差距會偏離 45%；這裡只確認未取整的乘數確實是 1.45
++                assert.equals(1.45, mul.goldOfficerMul, `${c.cityId} 金乘數`);
++                assert.equals(1.45, mul.grainOfficerMul, `${c.cityId} 糧乘數`);
++                continue;
++            }
++            const gp = (suit.gold / clerk.gold - 1) * 100;
++            const gr = (suit.grain / clerk.grain - 1) * 100;
++            if (gp < 30 || gp > 50 || gr < 30 || gr > 50) failures.push(`${c.cityId} 金${gp.toFixed(1)}% 糧${gr.toFixed(1)}%`);
++        }
++        assert.equals('', failures.join('; '));
+     });
+ 
+-    suite.test('武將由 generals.json 紀錄建立時，屬性欄位對應 str/int/pol/cha', () => {
+-        const g = officerPostGeneralOf({ id: 'cao-cao', name: '曹操', status: 'Active', str: 82, int: 96, pol: 98, cha: 95 });
+-        assert.equals(98, g.stats.pol);
+-        assert.equals(95, g.stats.cha);
+-        assert.isTrue(g.unavailable === null);
++    suite.test('不同武將適合不同職位：政治魅力高者太守適合度高，政治智力高者功曹適合度高', () => {
++        const pc = { str: 20, int: 20, lea: 20, pol: 95, cha: 95 };
++        const pi = { str: 20, int: 95, lea: 20, pol: 95, cha: 20 };
++        const taishou = OFFICIAL_POSTS.find((p) => p.id === 'taishou')!;
++        const gongcao = OFFICIAL_POSTS.find((p) => p.id === 'gongcao')!;
++        assert.isTrue(officialFitOf(taishou, pc) > officialFitOf(taishou, pi));
++        assert.isTrue(officialFitOf(gongcao, pi) > officialFitOf(gongcao, pc));
++    });
++
++    suite.test('zhTW 後備字：說明句帶武將名、能力名、城名與職位名', () => {
++        const result = autoAppointOfficers([cityOf('nanpi')], [general('x', all(80), { name: '甲' })], tr);
++        const s = result.slots.find((slot) => slot.generalId === 'x');
++        assert.isTrue(!!s && s.reason.indexOf('甲') >= 0 && s.reason.indexOf('100%') >= 0, s?.reason);
+     });
+ 
+     return suite;
+ }
++
++function cityOf(id: string): OfficerPostCity {
++    const c = cityTributeCatalog().get(id);
++    if (!c) throw new Error(`no city ${id}`);
++    return c;
++}
++
++function cityTributeCityOf(id: string): CityTributeCity {
++    return cityOf(id);
++}
