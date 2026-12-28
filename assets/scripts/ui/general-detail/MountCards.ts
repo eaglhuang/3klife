@@ -5,6 +5,7 @@ import { isApiFail } from '../../shared/api/ApiProtocol';
 import { GAME_SESSION_EVENTS, type MountNotice } from '../../core/managers/GameSession';
 import { services } from '../../core/managers/ServiceLoader';
 import { mountDefOf, mountOn } from '../../core/systems/mount/MountData';
+import { withSavesHeld } from '../../core/systems/SavesHeld';
 import { uiString } from '../kit/UiKitNodes';
 import type { UiConfirmView, UiText } from '../kit/UiKitTypes';
 import { uiConfirm } from '../kit/UiPopup';
@@ -41,18 +42,21 @@ function toast(text: UiText): void {
     services().event.emit('SHOW_TOAST', { message: uiString(text), duration: 3 });
 }
 
-async function accept(notice: MountNotice, onPaid?: () => void): Promise<void> {
+export async function acceptMountCard(notice: MountNotice, onPaid?: () => void): Promise<void> {
     if (notice.kind !== 'offer') return;
     const price = notice.offer.price ?? 0;
     const api = services().api;
-    if (price > 0 && isApiFail(await api.cmd('wallet.spend', { currency: 'gold', amount: price, reason: 'mount-caravan' }))) {
-        toast(MOUNT_CARD_UI.goldLow);
-        return;
-    }
-    const result = await services().session.takeMountOffer(notice);
-    if (result !== 'ok' && price > 0) await api.cmd('wallet.earn', { currency: 'gold', amount: price, reason: 'mount-caravan-refund' });
-    if (result === 'food_low') toast(MOUNT_CARD_UI.foodLow);
-    if (price > 0) onPaid?.();
+    // 扣黃金和牽馬寫在同一筆
+    await withSavesHeld(services().session, async () => {
+        if (price > 0 && isApiFail(await api.cmd('wallet.spend', { currency: 'gold', amount: price, reason: 'mount-caravan' }))) {
+            toast(MOUNT_CARD_UI.goldLow);
+            return;
+        }
+        const result = await services().session.takeMountOffer(notice);
+        if (result !== 'ok' && price > 0) await api.cmd('wallet.earn', { currency: 'gold', amount: price, reason: 'mount-caravan-refund' });
+        if (result === 'food_low') toast(MOUNT_CARD_UI.foodLow);
+        if (price > 0) onPaid?.();
+    });
 }
 
 /** 目前掛著的場景；只讓最後掛上的那個跳卡，避免彈到被蓋住的大廳 */
@@ -74,7 +78,7 @@ export function attachMountCards(host: Node, onPaid?: () => void): () => void {
                 // 畫面被關掉、沒有選：留著下次再問
                 if (answer === 'dismissed') break;
                 services().session.dropMountNotice(notice);
-                if (answer === 'confirm') await accept(notice, onPaid);
+                if (answer === 'confirm') await acceptMountCard(notice, onPaid);
             }
         } finally {
             busy = false;
