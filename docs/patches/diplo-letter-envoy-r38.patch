@@ -1,0 +1,178 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index fa123e5e19..8ba0be09d9 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -75,7 +75,7 @@ import type { NurtureRiteResult } from '../systems/EnrollmentRites';
+ import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
+ import { formatNationFallen } from '../systems/RivalRulerLines';
+ import { archiveYearEndHonorRecord, migrateHonorWallSaveSlice, type HonorWallSaveSlice, type HonorWallYearRecord } from '../systems/HonorWallModel';
+-import { respondToRivalProposal, type ProposalResponse, diploLetterEnabled, DIPLO_LETTER_BUNDLE_ID, envoyBringsLetter, envoyLetterKey, envoyLetterSeason, yearEndLetterKey } from '../systems/RivalProposals';
++import { respondToRivalProposal, type ProposalResponse, diploLetterEnabled, DIPLO_LETTER_BUNDLE_ID, envoyBringsLetter, envoyLetterKey, envoyLetterSeason, hasNewEnvoy, yearEndLetterKey } from '../systems/RivalProposals';
+ import { resolveTallyName, troopNameOf } from '../systems/TallySlotView';
+ import { tallyProducedSpec, tallyStarUpSpec } from '../systems/TallyScripts';
+ import { TALLY_RETIRE_RECLAIM_KEY, formatTallyLine, type TallyLine, type TallyTranslate } from '../systems/TallyLineSpec';
+@@ -11450,6 +11450,7 @@ export class GameSession implements AcademyRecordPort {
+         this.applyPendingTerritoryUpgrade();
+         const quarterlyReports = buildQuarterlyBattleReportRows(this._roster.getAll());
+         this.recordSeasonJournal(advance.previous, quarterlyReports);
++        const rivalsBeforeTick = this._rivals;
+         const rivalBattles = this._tickRivals();
+         // MVP 定案：一季＝傭兵一日（PROG-2-1154，使用者裁定）
+         const mercenaryDay = this._tickMercenaryDay();
+@@ -11515,7 +11516,7 @@ export class GameSession implements AcademyRecordPort {
+         }
+         const seasonReportSections = this._buildSeasonReportSections(governanceSeason, economyBase, hallMissionReport, idleSettled.map((r) => r.text), autoDomestic, advisorIntel);
+         // 與換季同一筆存檔：讀檔重來會連同換季一起重做，不會多領也不會漏領
+-        const diploLetterLines = diploLetterEnabled() ? await this._grantDiploLetters(advance.yearEnded, advance.current.currentYear, advance.current.currentSeason) : [];
++        const diploLetterLines = diploLetterEnabled() ? await this._grantDiploLetters(advance.yearEnded, advance.current.currentYear, advance.current.currentSeason, rivalsBeforeTick) : [];
+         this._seasonActivity = emptySeasonActivity();
+         this._seasonEconomyBase = { ...this._cityEconomy };
+         // 新一季閒置武將舉手（種子＝季＋武將 id；已有帳本不重抽）
+@@ -11561,8 +11562,8 @@ export class GameSession implements AcademyRecordPort {
+         return payload;
+     }
+ 
+-    /** 外交拜帖錦囊來源（?diploLetter=1）：年終固定送；本年抽中時使者在固定種子決定的那一季送。經 reward.claim 入帳，換季存檔一起寫 */
+-    private async _grantDiploLetters(yearEnded: boolean, year: number, season: number): Promise<string[]> {
++    /** 外交拜帖錦囊來源（?diploLetter=1）：年終固定送；本年抽中時只在固定種子決定的那一季、且本季有使者新上門才送（不順延）。經 reward.claim 入帳，換季存檔一起寫 */
++    private async _grantDiploLetters(yearEnded: boolean, year: number, season: number, rivalsBeforeTick: RivalWorld): Promise<string[]> {
+         const lines: string[] = [];
+         const claim = async (grantKey: string, line: () => string): Promise<void> => {
+             if (!this._rewardApi) return;
+@@ -11575,7 +11576,7 @@ export class GameSession implements AcademyRecordPort {
+             }
+         };
+         if (yearEnded) await claim(yearEndLetterKey(year - 1), () => services().i18n.tr('ui.diplo_letter.year_end', '年終獎勵：外交拜帖錦囊 ×{0}', '1'));
+-        if (season === envoyLetterSeason(this.clanUuid, year) && envoyBringsLetter(this.clanUuid, year)) {
++        if (season === envoyLetterSeason(this.clanUuid, year) && envoyBringsLetter(this.clanUuid, year) && hasNewEnvoy(rivalsBeforeTick, this._rivals)) {
+             await claim(envoyLetterKey(year), () => services().i18n.tr('ui.diplo_letter.envoy', '使者隨行帶來一份外交拜帖錦囊。'));
+         }
+         return lines;
+diff --git a/assets/scripts/core/systems/RivalProposals.ts b/assets/scripts/core/systems/RivalProposals.ts
+index 0b66846017..56928bc5d6 100644
+--- a/assets/scripts/core/systems/RivalProposals.ts
++++ b/assets/scripts/core/systems/RivalProposals.ts
+@@ -64,6 +64,7 @@ export function envoyBringsLetter(clanId: string, year: number, chance: number =
+ 
+ /**
+  * 這一年使者在哪一季（1～4）送：只看本局固定值與年份，一年只有一季，所以上限不靠發放紀錄。
++ * 那一季沒有使者上門就不送、也不順延：「今年送過沒」只有發放紀錄（僅留 200 筆）知道，順延可能多送。
+  * 第一年開局就在第 1 季、沒有「進到第 1 季」的時點，只在 2～4 季裡挑。
+  */
+ export function envoyLetterSeason(clanId: string, year: number): number {
+@@ -76,6 +77,11 @@ export function envoyLetterKey(year: number): string {
+     return `diploLetter:envoy:${year}`;
+ }
+ 
++/** 本季有沒有新上門的使者（求盟或商隊；上季沒有提議、這季有了） */
++export function hasNewEnvoy(before: RivalWorld, after: RivalWorld): boolean {
++    return after.nations.some((n) => n.proposal && !before.nations.find((b) => b.id === n.id)?.proposal);
++}
++
+ /** 第一個等待回覆的提議（依勢力順序）；外交畫面一次處理一件 */
+ export function pendingRivalProposal(world: RivalWorld): PendingProposal | null {
+     for (const nation of world.nations) {
+diff --git a/tests/DiploLetterSource.test.ts b/tests/DiploLetterSource.test.ts
+index c86a958e88..215f4ee990 100644
+--- a/tests/DiploLetterSource.test.ts
++++ b/tests/DiploLetterSource.test.ts
+@@ -1,5 +1,5 @@
+ /**
+- * DiploLetterSource.test.ts — 外交拜帖錦囊來源（?diploLetter=1）：年終固定送、使者那份每年在固定種子決定的那一季送
++ * DiploLetterSource.test.ts — 外交拜帖錦囊來源（?diploLetter=1）：年終固定送、使者那份只在固定種子決定的那一季、有使者上門時送
+  * 真類別：GameSession、PlayerSaveService、MemoryStorageAdapter。
+  */
+ import { readFileSync } from 'fs';
+@@ -12,7 +12,7 @@ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStora
+ import { configureFirstYearFlow } from '../assets/scripts/core/systems/FirstYearFlow';
+ import { ITEM_DIPLOMACY_LETTER } from '../assets/scripts/core/systems/ItemDef';
+ import { GIFT_GOLD_COST } from '../assets/scripts/core/systems/RivalNations';
+-import { envoyBringsLetter, envoyLetterKey, envoyLetterSeason, setDiploLetterOverride, yearEndLetterKey } from '../assets/scripts/core/systems/RivalProposals';
++import { envoyBringsLetter, envoyLetterKey, envoyLetterSeason, hasNewEnvoy, setDiploLetterOverride, yearEndLetterKey } from '../assets/scripts/core/systems/RivalProposals';
+ 
+ const readJson = (name: string): any => JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/data', `${name}.json`), 'utf8'));
+ 
+@@ -40,6 +40,20 @@ async function open(storage = new MemoryStorageAdapter(), fresh = true): Promise
+     return session;
+ }
+ 
++/** 之後每次他國結算固定有（或沒有）使者新上門 */
++function forceEnvoys(session: GameSession, comes: () => boolean): void {
++    const s = session as any;
++    s._tickRivals = () => {
++        s._rivals = { nations: s._rivals.nations.map((n: any, i: number) => ({ ...n, proposal: i === 0 && comes() ? { kind: 'ALLIANCE' } : undefined })) };
++        return [];
++    };
++}
++const clearEnvoys = (session: GameSession): void => {
++    const s = session as any;
++    s._rivals = { nations: s._rivals.nations.map((n: any) => ({ ...n, proposal: undefined })) };
++};
++const pick = (hit: boolean): string => Array.from({ length: 200 }, (_, i) => `clan-${i}`).find((id) => envoyBringsLetter(id, 1) === hit)!;
++
+ /** 走到指定季（第一年），劇情關卡擋路就打贏 */
+ async function walkTo(session: GameSession, stop: (s: GameSession) => boolean): Promise<void> {
+     for (let i = 0; i < 8 && !stop(session); i++) {
+@@ -104,20 +118,18 @@ export function createDiploLetterSourceSuite(): TestSuite {
+         assert.equals(kept, letters(loaded));
+     }));
+ 
+-    suite.test('使者：一年只在種子決定的那一季送；讀檔不重骰、同季不重領、紀錄被擠掉也不多送', () => withFlags(true, false, async () => {
+-        const hit = Array.from({ length: 200 }, (_, i) => `clan-${i}`).find((id) => envoyBringsLetter(id, 1))!;
+-        const miss = Array.from({ length: 200 }, (_, i) => `clan-${i}`).find((id) => !envoyBringsLetter(id, 1))!;
+-        for (const [clan, expected] of [[hit, 1], [miss, 0]] as const) {
+-            const storage = new MemoryStorageAdapter();
+-            const session = await open(storage);
++    suite.test('使者：只在中籤季有使者上門時送一次；沒中籤的年不送；讀檔不重骰', () => withFlags(true, false, async () => {
++        for (const [clan, expected] of [[pick(true), 1], [pick(false), 0]] as const) {
++            const session = await open();
+             (session as any)._npcPlayerId = clan;
++            forceEnvoys(session, () => true);
+             const slot = envoyLetterSeason(clan, 1);
+             while (session.gameTime.currentSeason < 4) {
++                clearEnvoys(session);
+                 const before = session.createSnapshot();
+                 await session.advanceSeason();
+-                const season = session.gameTime.currentSeason;
+-                const want = season >= slot ? expected : 0;
+-                assert.equals(want, letters(session), `${clan} 第 ${season} 季`);
++                const want = session.gameTime.currentSeason >= slot ? expected : 0;
++                assert.equals(want, letters(session), `${clan} 第 ${session.gameTime.currentSeason} 季`);
+                 await session.applySnapshot(before);
+                 await session.advanceSeason();
+                 assert.equals(want, letters(session), '重來結果相同');
+@@ -128,6 +140,26 @@ export function createDiploLetterSourceSuite(): TestSuite {
+         }
+     }));
+ 
++    suite.test('中籤季沒有使者上門：不送，之後有使者也不順延', () => withFlags(true, false, async () => {
++        const clan = pick(true);
++        const session = await open();
++        (session as any)._npcPlayerId = clan;
++        const slot = envoyLetterSeason(clan, 1);
++        forceEnvoys(session, () => session.gameTime.currentSeason !== slot);
++        while (session.gameTime.currentSeason < 4) {
++            clearEnvoys(session);
++            await session.advanceSeason();
++            assert.equals(0, letters(session), `第 ${session.gameTime.currentSeason} 季`);
++        }
++    }));
++
++    suite.test('上季留下未回覆的使者不算新上門', () => {
++        const world = (proposal?: { kind: 'ALLIANCE' }): any => ({ nations: [{ id: 'a', proposal }] });
++        assert.isTrue(hasNewEnvoy(world(), world({ kind: 'ALLIANCE' })));
++        assert.isFalse(hasNewEnvoy(world({ kind: 'ALLIANCE' }), world({ kind: 'ALLIANCE' })));
++        assert.isFalse(hasNewEnvoy(world(), world()));
++    });
++
+     suite.test('種子決定的季節：同輸入同結果，第一年落在 2～4，其他年四季都有', () => {
+         const ids = Array.from({ length: 200 }, (_, i) => `clan-${i}`);
+         const of = (year: number): string => [...new Set(ids.map((id) => envoyLetterSeason(id, year)))].sort().join('');
+@@ -140,6 +172,7 @@ export function createDiploLetterSourceSuite(): TestSuite {
+ 
+     suite.test('開關關：走完第一年不給道具、不寫發放紀錄', () => withFlags(false, true, async () => {
+         const session = await open();
++        forceEnvoys(session, () => true);
+         await walkTo(session, year2);
+         assert.equals(0, letters(session));
+         assert.equals(0, envoyKeys(session).length);
