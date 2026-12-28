@@ -1,0 +1,137 @@
+{
+  "schema": "equipment-batch1.v1",
+  "version": "1.0.0",
+  "weaponsCount": 20,
+  "uniqueWeaponArtCount": 15,
+  "mountsCount": 6,
+  "weapons": [
+    { "id": "wpn_01", "name": "青龍偃月刀", "category": "長柄", "quality": "傳說", "appearance": "寬背彎刃雕蟠龍，青冷刀鋒配紅纓長柄。", "suitableFor": ["關羽", "猛將"], "sourceType": "演義", "origin": "關羽招牌重刀，重八十二斤，隨其過關斬將名震天下。", "artMode": "new", "artId": "wpn_pole_guandao" },
+    { "id": "wpn_02", "name": "方天畫戟", "category": "長柄", "quality": "傳說", "appearance": "雙側月牙配尖槍頭，戟桿彩繪鎏金垂長穗。", "suitableFor": ["呂布", "無雙騎將"], "sourceType": "演義", "origin": "呂布虎牢關獨戰三英所用神兵，威勢無雙。", "artMode": "new", "artId": "wpn_pole_halberd" },
+    { "id": "wpn_03", "name": "丈八蛇矛", "category": "長柄", "quality": "傳說", "appearance": "矛尖如蛇吐信波浪曲折，烏黑長桿煞氣十足。", "suitableFor": ["張飛", "衝鋒猛將"], "sourceType": "演義", "origin": "張飛當陽長坂喝退曹軍時所持奇形長矛。", "artMode": "new", "artId": "wpn_pole_snakespear" },
+    { "id": "wpn_04", "name": "龍膽亮銀槍", "category": "長柄", "quality": "傳說", "appearance": "通體銀白槍刃如雪，槍頸繫白纓寒光逼人。", "suitableFor": ["趙雲", "馬超", "輕騎將"], "sourceType": "演義", "origin": "趙雲長坂坡七進七出所使銀槍，疾如閃電。", "artMode": "new", "artId": "wpn_pole_spear" },
+    { "id": "wpn_05", "name": "虎頭湛金槍", "category": "長柄", "quality": "名品", "appearance": "金飾虎頭銜長刃，槍桿赤紅配金穗氣勢張揚。", "suitableFor": ["馬超", "張遼", "先鋒騎將"], "sourceType": "演義", "origin": "西涼名將馬超愛用長槍，馳騁沙場所向披靡。", "artMode": "shared", "artId": "wpn_pole_spear" },
+    { "id": "wpn_06", "name": "制式鐵長槍", "category": "長柄", "quality": "普通", "appearance": "樸素精鐵柳葉槍頭，配桐油白蠟木長桿。", "suitableFor": ["通用槍騎兵將領"], "sourceType": "史", "origin": "東漢軍中步騎最普及的長兵，便於結陣突刺。", "artMode": "shared", "artId": "wpn_pole_spear" },
+    { "id": "wpn_07", "name": "漢軍環首刀", "category": "刀劍", "quality": "普通", "appearance": "直背單刃狹長厚實，刀柄末端鑄圓形鐵環。", "suitableFor": ["通用武將", "校尉"], "sourceType": "史", "origin": "兩漢軍隊標準主力戰刀，鋼口堅韌劈砍極利。", "artMode": "new", "artId": "wpn_blade_huanshou" },
+    { "id": "wpn_08", "name": "古錠刀", "category": "刀劍", "quality": "名品", "appearance": "寬厚古銅紋大刀，刀身沉重帶鋸齒護手。", "suitableFor": ["孫堅", "甘寧", "江東猛將"], "sourceType": "演義", "origin": "江東猛虎孫堅橫掃黃巾與董卓軍的佩刀。", "artMode": "new", "artId": "wpn_blade_guding" },
+    { "id": "wpn_09", "name": "倚天劍", "category": "刀劍", "quality": "傳說", "appearance": "修長漢劍鑲金吞口，劍身泛冷青玄光。", "suitableFor": ["曹操", "君主型武將"], "sourceType": "演義", "origin": "曹操隨身佩劍，號稱「鎮威」削鐵如泥。", "artMode": "new", "artId": "wpn_blade_hanjian" },
+    { "id": "wpn_10", "name": "青釭劍", "category": "刀劍", "quality": "傳說", "appearance": "劍脊微泛碧藍寒芒，素雅黑鞘配銀飾。", "suitableFor": ["趙雲", "夏侯恩", "劍術將"], "sourceType": "演義", "origin": "原為曹操雙寶劍之一，長坂坡為趙雲奪得。", "artMode": "shared", "artId": "wpn_blade_hanjian" },
+    { "id": "wpn_11", "name": "雌雄雙股劍", "category": "刀劍", "quality": "傳說", "appearance": "一對長短相襯的精緻漢劍，同入雙格黑金鞘。", "suitableFor": ["劉備", "仁德統帥"], "sourceType": "演義", "origin": "劉備桃園結義時所鑄佩劍，雙劍合璧。", "artMode": "new", "artId": "wpn_blade_twin" },
+    { "id": "wpn_12", "name": "七星寶刀", "category": "刀劍", "quality": "名品", "appearance": "短小華麗嵌七顆寶石，刃口細薄吹毛斷髮。", "suitableFor": ["王允", "曹操", "刺客策士"], "sourceType": "演義", "origin": "王允家傳寶刀，曹操曾借此入府刺殺董卓。", "artMode": "shared", "artId": "wpn_blade_huanshou" },
+    { "id": "wpn_13", "name": "大雙鐵戟", "category": "雙手武器", "quality": "傳說", "appearance": "一對烏黑沉重的短柄大鐵戟，戟刃粗厚無花飾。", "suitableFor": ["典韋", "許褚", "護衛猛將"], "sourceType": "史", "origin": "《三國志》載典韋好持大雙戟，重八十斤威震軍中。", "artMode": "new", "artId": "wpn_2h_twinji" },
+    { "id": "wpn_14", "name": "開山大斧", "category": "雙手武器", "quality": "名品", "appearance": "寬闊半月形巨斧刃，黑鐵長柄沉穩厚重。", "suitableFor": ["徐晃", "潘鳳", "破甲猛將"], "sourceType": "演義", "origin": "徐晃慣使大斧，臨陣劈砍連破敵軍重陣。", "artMode": "new", "artId": "wpn_2h_greataxe" },
+    { "id": "wpn_15", "name": "鐵蒺藜骨朵", "category": "雙手武器", "quality": "精良", "appearance": "粗鐵桿頂端鑄滿尖刺鐵球，砸擊聲勢驚人。", "suitableFor": ["沙摩柯", "孟獲", "蠻族將"], "sourceType": "演義", "origin": "五溪蠻王沙摩柯所持重錘，揮動勢大力沉。", "artMode": "new", "artId": "wpn_2h_mace" },
+    { "id": "wpn_16", "name": "漢軍反曲角弓", "category": "弓", "quality": "普通", "appearance": "筋角木複合反曲弓身，弓背纏漆線堅韌耐用。", "suitableFor": ["通用弓將", "太史慈"], "sourceType": "史", "origin": "漢代軍中精良複合弓，射程遠且穿透力強。", "artMode": "new", "artId": "wpn_bow_horn" },
+    { "id": "wpn_17", "name": "寶雕神弓", "category": "弓", "quality": "傳說", "appearance": "弓臂雕金龍紋飾，拉滿如滿月隱現赤金流光。", "suitableFor": ["黃忠", "孫尚香", "呂布"], "sourceType": "演義", "origin": "老將黃忠百步穿楊所用名弓，力貫千斤。", "artMode": "shared", "artId": "wpn_bow_horn" },
+    { "id": "wpn_18", "name": "白羽扇", "category": "扇杖", "quality": "傳說", "appearance": "潔白鶴羽編就大扇，烏木扇柄輕搖自生雅韻。", "suitableFor": ["諸葛亮", "周瑜", "軍師"], "sourceType": "演義", "origin": "諸葛亮臨陣指揮常搖白羽扇，從容定計。", "artMode": "new", "artId": "wpn_fan_feather" },
+    { "id": "wpn_19", "name": "九節仙杖", "category": "扇杖", "quality": "名品", "appearance": "古銅色九節竹形長杖，杖首掛小銅鈴與符帶。", "suitableFor": ["張角", "左慈", "方士策士"], "sourceType": "演義", "origin": "漢末方士遊走天下所持法杖，頗具神秘氣息。", "artMode": "new", "artId": "wpn_staff_nine" },
+    { "id": "wpn_20", "name": "玉柄麈尾", "category": "扇杖", "quality": "精良", "appearance": "溫潤白玉柄配細軟獸毛拂面，雅士清談必備。", "suitableFor": ["郭嘉", "司馬懿", "名士"], "sourceType": "史", "origin": "漢末魏晉名士清談常用之器，象徵風度與才辯。", "artMode": "new", "artId": "wpn_fan_zhuwei" }
+  ],
+  "mounts": [
+    {
+      "id": "mnt_01",
+      "name": "普通棕馬",
+      "quality": "普通",
+      "sourceType": "史",
+      "origin": "漢末軍中最常見的關中與幽并騮馬，耐力佳且易於照料。",
+      "temperament": "性情溫順踏實，不挑草料也不易受驚。",
+      "suitableFor": ["通用武將", "新手開局代步"],
+      "giftReactions": {
+        "default": [
+          "這匹棕馬毛色油亮、筋骨結實，日常巡城出征都很趁手！",
+          "多謝相贈，我會好好刷毛餵料，絕不委屈了牠。"
+        ]
+      }
+    },
+    {
+      "id": "mnt_02",
+      "name": "白馬",
+      "quality": "精良",
+      "sourceType": "史",
+      "origin": "公孫瓚「白馬義從」精選純白戰馬，馳騁塞外令胡騎聞風喪膽。",
+      "temperament": "愛乾淨、步伐輕快，跑起來昂首挺胸頗有架勢。",
+      "suitableFor": ["趙雲", "公孫瓚", "輕騎武將"],
+      "giftReactions": {
+        "default": [
+          "好一匹雪白駿馬！迎風奔馳時定然格外醒目提氣！",
+          "這份厚禮我收下了，改日騎牠與你並肩巡營！"
+        ]
+      }
+    },
+    {
+      "id": "mnt_03",
+      "name": "黑馬",
+      "quality": "精良",
+      "sourceType": "史",
+      "origin": "漢末北方邊軍愛用的純黑烏騅戰馬，夜行隱蔽耐力出眾。",
+      "temperament": "沉穩冷靜、膽大不驚，見刀槍火光仍步履如常。",
+      "suitableFor": ["張飛", "張遼", "夜襲突擊型武將"],
+      "giftReactions": {
+        "default": [
+          "通體烏黑不雜半根雜毛，夜裡出陣最合我心意！",
+          "哈哈，有這匹黑馬當腳力，往後衝陣更痛快了！"
+        ]
+      }
+    },
+    {
+      "id": "mnt_04",
+      "name": "赤兔",
+      "quality": "傳說",
+      "sourceType": "史+演義",
+      "origin": "【史】《三國志》載呂布有良馬曰赤兔，日行千里；【演義】後歸關羽，人馬合一。",
+      "temperament": "烈性驕傲、奔如赤焰，只肯讓真正強者跨上馬背。",
+      "suitableFor": ["呂布", "關羽", "頂級猛將"],
+      "giftReactions": {
+        "lu-bu": [
+          "赤兔！居然真是赤兔！哈哈哈，有牠在手，天下誰能擋我方天畫戟！",
+          "你這份眼光夠毒！這匹神駒從今往後只隨我馳騁四方！"
+        ],
+        "guan-yu": [
+          "渾身如炭火、四蹄生風，果然是萬中無一的絕世神駒！某平生所願莫過於此！",
+          "如此厚恩，關某銘記於心，日後必乘此馬為君破陣立功！"
+        ],
+        "default": [
+          "這便是傳說中的赤兔馬？光是牽著韁繩就覺得熱血沸騰！",
+          "承蒙如此看重，我定不負這匹千里神駒！"
+        ]
+      }
+    },
+    {
+      "id": "mnt_05",
+      "name": "的盧",
+      "quality": "傳說",
+      "sourceType": "史",
+      "origin": "《三國志》裴注載劉備遭追殺，乘的盧一躍三丈飛渡檀溪脫險。",
+      "temperament": "平時安靜敏銳，遇險境反而爆發驚人彈跳與靈性。",
+      "suitableFor": ["劉備", "馬超", "機動突圍型武將"],
+      "giftReactions": {
+        "ma-chao": [
+          "看這額前白星與後腿肌理，正是能飛躍深澗的絕世駿馬！太對我西涼兒郎胃口了！",
+          "好馬配好將，這匹的盧我愛不釋手，今日定要帶牠去校場跑個痛快！"
+        ],
+        "default": [
+          "額有白斑卻神采非凡，聽說牠危急時能護主脫險，真是靈馬！",
+          "多謝相贈，我會待牠如戰友一般照料！"
+        ]
+      }
+    },
+    {
+      "id": "mnt_06",
+      "name": "絕影",
+      "quality": "傳說",
+      "sourceType": "史",
+      "origin": "《三國志》裴注引《魏書》載曹操宛城遇險，乘絕影中流矢仍疾馳護主。",
+      "temperament": "疾走無聲、忠勇沉毅，連影子都彷彿追不上牠的速度。",
+      "suitableFor": ["曹操", "夏侯淵", "馬超", "高速奔襲將領"],
+      "giftReactions": {
+        "ma-chao": [
+          "四蹄踏地幾乎無聲，疾馳起來連風都追不上！這絕影簡直是為千里奔襲而生的神駒！",
+          "你竟捨得把這等寶馬送我？太爽快了，往後衝鋒陷陣算我一份！"
+        ],
+        "default": [
+          "名喚絕影，果然步履如風，騎上牠宛如御風而行！",
+          "如此良駒難求，多謝厚愛，我必善加愛惜！"
+        ]
+      }
+    }
+  ]
+}
