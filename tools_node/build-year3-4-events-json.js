@@ -20,16 +20,15 @@ const catMap = { '武將來訪': 'general_visit', '大街小事件': 'street_eve
 function parseEffect(text) {
   const effect = {};
   const patterns = [
-    ['silver', /銀兩\\s*?([+-]\\d+)?/g],
-    ['grain', /軍糧\\s*?([+-]\\d+)?/g],
-    ['stamina', /體力\\s*?([+-]\\d+)?/g],
-    ['energy', /精力\\s*?([+-]\\d+)?/g],
-    ['mood', /心情\\s*?([+-]\\d+)?/g],
-    ['friendship', /交情(?:\([^)]*\))?\\s*?([+-]\\d+)?/g],
-    ['parentChild', /親子\\s*?([+-]\\d+)?/g],
+    ['silver', /銀兩\s*([+-]\d+)/g],
+    ['grain', /軍糧\s*([+-]\d+)/g],
+    ['stamina', /體力\s*([+-]\d+)/g],
+    ['energy', /精力\s*([+-]\d+)/g],
+    ['mood', /心情\s*([+-]\d+)/g],
+    ['friendship', /交情(?:\([^)]*\))?\s*([+-]\d+)/g],
+    ['parentChild', /親子\s*([+-]\d+)/g],
   ];
-  // 去掉反引號與括號內的「無子改...」避免混入主效果
-  const mainText = text.replace(/`/g, '').replace(/（無子[^）]*）/g, '');
+  const mainText = text.replace(/`/g, '').replace(/（無子[^）]*）/g, '').replace(/（淨[^）]*）/g, '');
   for (const [key, re] of patterns) {
     let sum = 0;
     let found = false;
@@ -99,7 +98,6 @@ for (const item of files) {
   }
 }
 
-// 驗證上限
 const yearlyMaxSilver = {};
 for (const ev of events) {
   let maxSilver = 0;

@@ -1,0 +1,3025 @@
+{
+  "schema": "life-seasonal-events.v1",
+  "alignedWith": "life-street-events.v1",
+  "limits": {
+    "maxYearlyNetSilver": 300,
+    "maxFriendshipPerEvent": 8,
+    "maxParentChildPerEvent": 3
+  },
+  "yearlyMaxSilverCheck": {
+    "5": 240,
+    "6": 260,
+    "7": 250,
+    "8": 245,
+    "9": 215,
+    "10": 210
+  },
+  "count": 72,
+  "events": [
+    {
+      "id": "Y5-SP-01",
+      "year": 5,
+      "season": "spring",
+      "size": "major",
+      "category": "general_visit",
+      "summaryZh": "馬超（須已認識且在城內；否則換城內已認識騎／武系武將，無人則不出現）在城外馬市挑新鞍，邀你一同試騎。",
+      "lineKey": "life.seasonal.y5-sp-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y5-sp-01.a.label",
+          "replyKey": "life.seasonal.y5-sp-01.a.reply",
+          "summaryZh": "一起在草場小跑兩圈",
+          "effect": {
+            "stamina": -15,
+            "mood": 10,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 體力 -15；交情 +8、心情 +10"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y5-sp-01.b.label",
+          "replyKey": "life.seasonal.y5-sp-01.b.reply",
+          "summaryZh": "帶孩子在旁學認良馬（無子改自己向馬販討教）",
+          "effect": {
+            "silver": -45,
+            "friendship": 6,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 銀兩 -45；親子 +3（無子改精力 +8）、交情 +6"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y5-sp-01.c.label",
+          "replyKey": "life.seasonal.y5-sp-01.c.reply",
+          "summaryZh": "幫他與馬販議價省下馬錢",
+          "effect": {
+            "silver": 60,
+            "energy": -10,
+            "friendship": 6
+          },
+          "rawEffectNote": "C. 精力 -10；銀兩 +60、交情 +6"
+        }
+      ],
+      "memoryNote": "馬市老闆從此見你就多抓一把嫩草給你的坐騎。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y5-SP-02",
+      "year": 5,
+      "season": "spring",
+      "size": "minor",
+      "category": "street_event",
+      "summaryZh": "春茶新上市，茶館掌櫃想找人試評三批新茶好壞。",
+      "lineKey": "life.seasonal.y5-sp-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y5-sp-02.a.label",
+          "replyKey": "life.seasonal.y5-sp-02.a.reply",
+          "summaryZh": "細品三壺寫下評語賺酬金",
+          "effect": {
+            "silver": 40,
+            "energy": -10,
+            "mood": 5
+          },
+          "rawEffectNote": "A. 精力 -10；銀兩 +40、心情 +5"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y5-sp-02.b.label",
+          "replyKey": "life.seasonal.y5-sp-02.b.reply",
+          "summaryZh": "直接買一罐最清香的帶回家",
+          "effect": {
+            "silver": -40,
+            "energy": 10,
+            "mood": 8
+          },
+          "rawEffectNote": "B. 銀兩 -40；精力 +10、心情 +8"
+        }
+      ],
+      "memoryNote": "茶館櫃檯上貼著你題的那句品茶評語。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y5-SP-03",
+      "year": 5,
+      "season": "spring",
+      "size": "minor",
+      "category": "child_daily",
+      "summaryZh": "【孩子 ≥9 歲出現；無孩子改為「你整理書架翻出自己少年時的舊木簡」】把舊算盤翻出來，想試著幫家裡算一次月帳。",
+      "lineKey": "life.seasonal.y5-sp-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y5-sp-03.a.label",
+          "replyKey": "life.seasonal.y5-sp-03.a.reply",
+          "summaryZh": "坐旁邊手把手教珠算口訣",
+          "effect": {
+            "energy": -8,
+            "mood": 6,
+            "parentChild": 3
+          },
+          "rawEffectNote": "A. 精力 -8；親子 +3（無子改精力 +8）、心情 +6"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y5-sp-03.b.label",
+          "replyKey": "life.seasonal.y5-sp-03.b.reply",
+          "summaryZh": "給他一百文預算去街上實戰採買",
+          "effect": {
+            "silver": -25,
+            "mood": 8,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 銀兩 -25；親子 +3（無子改心情 +6）、心情 +8"
+        }
+      ],
+      "memoryNote": "算盤珠子從此被撥得油亮，擺在書桌最順手處。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y5-SU-01",
+      "year": 5,
+      "season": "summer",
+      "size": "major",
+      "category": "street_event",
+      "summaryZh": "【開工前先查重複】夏至城南開辦「清涼瓜果夜集」（無酒攤，全為瓜果茶點）。",
+      "lineKey": "life.seasonal.y5-su-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y5-su-01.a.label",
+          "replyKey": "life.seasonal.y5-su-01.a.reply",
+          "summaryZh": "批發一批耐放乾果入倉",
+          "effect": {
+            "silver": -95,
+            "grain": 130,
+            "mood": 5
+          },
+          "rawEffectNote": "A. 銀兩 -95；軍糧 +130、心情 +5"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y5-su-01.b.label",
+          "replyKey": "life.seasonal.y5-su-01.b.reply",
+          "summaryZh": "帶孩子逛夜集吃冰鎮梅子湯（無子改獨自逛）",
+          "effect": {
+            "silver": -50,
+            "stamina": 10,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 銀兩 -50；親子 +3（無子改心情 +10）、體力 +10"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y5-su-01.c.label",
+          "replyKey": "life.seasonal.y5-su-01.c.reply",
+          "summaryZh": "贊助街坊搭涼棚遮陽",
+          "effect": {
+            "silver": -85,
+            "mood": 10,
+            "friendship": 8
+          },
+          "rawEffectNote": "C. 銀兩 -85；交情(街坊) +8、心情 +10"
+        }
+      ],
+      "memoryNote": "涼棚竹架上刻著本坊幾家贊助人的姓氏。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y5-SU-02",
+      "year": 5,
+      "season": "summer",
+      "size": "minor",
+      "category": "general_visit",
+      "summaryZh": "呂蒙（須已認識且在城內；否則換城內已認識文武雙修武將，無人則不出現）在書鋪借讀史書，邊看邊做筆記。",
+      "lineKey": "life.seasonal.y5-su-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y5-su-02.a.label",
+          "replyKey": "life.seasonal.y5-su-02.a.reply",
+          "summaryZh": "幫他整理抄錄幾頁軍制表",
+          "effect": {
+            "silver": 35,
+            "energy": -8,
+            "friendship": 7
+          },
+          "rawEffectNote": "A. 精力 -8；銀兩 +35、交情 +7"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y5-su-02.b.label",
+          "replyKey": "life.seasonal.y5-su-02.b.reply",
+          "summaryZh": "送他兩支好毛筆與一刀竹紙",
+          "effect": {
+            "silver": -45,
+            "mood": 5,
+            "friendship": 8
+          },
+          "rawEffectNote": "B. 銀兩 -45；交情 +8、心情 +5"
+        }
+      ],
+      "memoryNote": "下季再見時他會笑著說那幾頁筆記幫了大忙。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y5-SU-03",
+      "year": 5,
+      "season": "summer",
+      "size": "minor",
+      "category": "child_daily",
+      "summaryZh": "【孩子 ≥9 歲出現；無孩子改為「街坊少年邀你指點夏夜認星辨方向」】問起行軍時夜晚怎麼看北斗辨方向。",
+      "lineKey": "life.seasonal.y5-su-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y5-su-03.a.label",
+          "replyKey": "life.seasonal.y5-su-03.a.reply",
+          "summaryZh": "帶到院裡畫星圖講解",
+          "effect": {
+            "energy": -6,
+            "mood": 6,
+            "parentChild": 3
+          },
+          "rawEffectNote": "A. 精力 -6；親子 +3（無子改交情(街坊) +5）、心情 +6"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y5-su-03.b.label",
+          "replyKey": "life.seasonal.y5-su-03.b.reply",
+          "summaryZh": "去雜貨攤買個簡易指南魚示範",
+          "effect": {
+            "silver": -35,
+            "energy": 5,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 銀兩 -35；親子 +3（無子改心情 +8）、精力 +5"
+        }
+      ],
+      "memoryNote": "水碗裡那條小指南魚一直擺在窗台邊。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y5-AU-01",
+      "year": 5,
+      "season": "autumn",
+      "size": "major",
+      "category": "street_event",
+      "summaryZh": "【開工前先查重複】秋收官倉外糧商雲集，展開三日「新糧驗秤會」。",
+      "lineKey": "life.seasonal.y5-au-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y5-au-01.a.label",
+          "replyKey": "life.seasonal.y5-au-01.a.reply",
+          "summaryZh": "趁低價買進一批新收粟米",
+          "effect": {
+            "silver": -110,
+            "grain": 165,
+            "mood": 5
+          },
+          "rawEffectNote": "A. 銀兩 -110；軍糧 +165、心情 +5"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y5-au-01.b.label",
+          "replyKey": "life.seasonal.y5-au-01.b.reply",
+          "summaryZh": "幫忙核對糧單帳目賺取佣金",
+          "effect": {
+            "silver": 60,
+            "energy": -12,
+            "mood": 6
+          },
+          "rawEffectNote": "B. 精力 -12；銀兩 +60、心情 +6"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y5-au-01.c.label",
+          "replyKey": "life.seasonal.y5-au-01.c.reply",
+          "summaryZh": "買幾袋好米分送城東老兵家",
+          "effect": {
+            "silver": -70,
+            "mood": 10,
+            "friendship": 8
+          },
+          "rawEffectNote": "C. 銀兩 -70；交情(街坊) +8、心情 +10"
+        }
+      ],
+      "memoryNote": "城東老兵冬天回送一雙手編草鞋。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y5-AU-02",
+      "year": 5,
+      "season": "autumn",
+      "size": "minor",
+      "category": "general_visit",
+      "summaryZh": "龐統（須已認識且在城內；否則換城內已認識謀士，無人則不出現）在茶館角落自弈殘局，見你經過邀拆一著。",
+      "lineKey": "life.seasonal.y5-au-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y5-au-02.a.label",
+          "replyKey": "life.seasonal.y5-au-02.a.reply",
+          "summaryZh": "靜心拆解半個時辰",
+          "effect": {
+            "energy": -10,
+            "mood": 6,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 精力 -10；交情 +8、心情 +6"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y5-au-02.b.label",
+          "replyKey": "life.seasonal.y5-au-02.b.reply",
+          "summaryZh": "點一壺熱茶聽他講兩句奇策",
+          "effect": {
+            "silver": -35,
+            "energy": 8,
+            "friendship": 6
+          },
+          "rawEffectNote": "B. 銀兩 -35；交情 +6、精力 +8"
+        }
+      ],
+      "memoryNote": "茶館小二記住你們那盤棋，秋天常拿來考客人。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y5-AU-03",
+      "year": 5,
+      "season": "autumn",
+      "size": "minor",
+      "category": "child_daily",
+      "summaryZh": "【孩子 ≥10 歲出現；無孩子改為「你秋日整理舊衣捐給善堂」】發現去年冬衣袖口短了一截，感嘆自己長高了。",
+      "lineKey": "life.seasonal.y5-au-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y5-au-03.a.label",
+          "replyKey": "life.seasonal.y5-au-03.a.reply",
+          "summaryZh": "帶去布莊量身訂做新秋衣",
+          "effect": {
+            "silver": -45,
+            "mood": 8,
+            "parentChild": 3
+          },
+          "rawEffectNote": "A. 銀兩 -45；親子 +3（無子改心情 +8）、心情 +8"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y5-au-03.b.label",
+          "replyKey": "life.seasonal.y5-au-03.b.reply",
+          "summaryZh": "一起把舊衣洗淨整理捐給城北",
+          "effect": {
+            "stamina": -6,
+            "mood": 8,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 體力 -6；親子 +3（無子改交情(街坊) +6）、心情 +8"
+        }
+      ],
+      "memoryNote": "門框上又多刻了一道比去年高半寸的身高記號。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y5-WI-01",
+      "year": 5,
+      "season": "winter",
+      "size": "major",
+      "category": "child_daily",
+      "summaryZh": "【孩子 ≥10 歲出現；無孩子改為「臘月府邸大掃除與修繕窗紙」】主動提議在除夕前一起重新糊窗紙、整理院子。",
+      "lineKey": "life.seasonal.y5-wi-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y5-wi-01.a.label",
+          "replyKey": "life.seasonal.y5-wi-01.a.reply",
+          "summaryZh": "分工合作貼新窗紙與掃雪",
+          "effect": {
+            "stamina": -12,
+            "mood": 10,
+            "parentChild": 3
+          },
+          "rawEffectNote": "A. 體力 -12；親子 +3（無子改體力 +8）、心情 +10"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y5-wi-01.b.label",
+          "replyKey": "life.seasonal.y5-wi-01.b.reply",
+          "summaryZh": "去街上買紅紙剪窗花貼滿廊下",
+          "effect": {
+            "silver": -55,
+            "energy": 6,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 銀兩 -55；親子 +3（無子改心情 +10）、精力 +6"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y5-wi-01.c.label",
+          "replyKey": "life.seasonal.y5-wi-01.c.reply",
+          "summaryZh": "忙完後去客棧吃熱湯水餃慶祝",
+          "effect": {
+            "silver": -75,
+            "stamina": 16,
+            "mood": 8,
+            "parentChild": 3
+          },
+          "rawEffectNote": "C. 銀兩 -75；體力 +16、親子 +3（無子改心情 +10）、心情 +8"
+        }
+      ],
+      "memoryNote": "陽光透過新糊的窗紙照進屋裡，整個冬天都特別亮堂。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y5-WI-02",
+      "year": 5,
+      "season": "winter",
+      "size": "minor",
+      "category": "general_visit",
+      "summaryZh": "魏延（須已認識且在城內；否則換城內已認識先鋒武將，無人則不出現）雪天在鐵匠鋪打磨長刀，嫌炭火不夠旺。",
+      "lineKey": "life.seasonal.y5-wi-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y5-wi-02.a.label",
+          "replyKey": "life.seasonal.y5-wi-02.a.reply",
+          "summaryZh": "幫忙拉半個時辰風箱",
+          "effect": {
+            "stamina": -12,
+            "mood": 5,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 體力 -12；交情 +8、心情 +5"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y5-wi-02.b.label",
+          "replyKey": "life.seasonal.y5-wi-02.b.reply",
+          "summaryZh": "順路買兩份熱燒餅分他充飢",
+          "effect": {
+            "silver": -35,
+            "stamina": 6,
+            "friendship": 7
+          },
+          "rawEffectNote": "B. 銀兩 -35；交情 +7、體力 +6"
+        }
+      ],
+      "memoryNote": "鐵匠鋪學徒說那天爐火旺得差點把房頂雪都融了。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y5-WI-03",
+      "year": 5,
+      "season": "winter",
+      "size": "minor",
+      "category": "street_event",
+      "summaryZh": "寒流將至，城外炭窯急需人手協調進城車隊順序。",
+      "lineKey": "life.seasonal.y5-wi-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y5-wi-03.a.label",
+          "replyKey": "life.seasonal.y5-wi-03.a.reply",
+          "summaryZh": "協助排班疏通賺取跑腿費",
+          "effect": {
+            "silver": 45,
+            "energy": -10,
+            "mood": 5
+          },
+          "rawEffectNote": "A. 精力 -10；銀兩 +45、心情 +5"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y5-wi-03.b.label",
+          "replyKey": "life.seasonal.y5-wi-03.b.reply",
+          "summaryZh": "順便以產地價多買兩筐炭",
+          "effect": {
+            "silver": -50,
+            "stamina": 12,
+            "mood": 6
+          },
+          "rawEffectNote": "B. 銀兩 -50；體力 +12、心情 +6"
+        }
+      ],
+      "memoryNote": "炭窯老伯往後每年冬天都先留兩筐好炭給你。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y6-SP-01",
+      "year": 6,
+      "season": "spring",
+      "size": "major",
+      "category": "street_event",
+      "summaryZh": "【接在既有春季踏青／花燈後不重疊】城外杏林盛開，街坊相約踏青野餐（無酒，全為茶點春捲）。",
+      "lineKey": "life.seasonal.y6-sp-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y6-sp-01.a.label",
+          "replyKey": "life.seasonal.y6-sp-01.a.reply",
+          "summaryZh": "準備茶點籃邀街坊同樂",
+          "effect": {
+            "silver": -65,
+            "mood": 10,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 銀兩 -65；交情(街坊) +8、心情 +10"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y6-sp-01.b.label",
+          "replyKey": "life.seasonal.y6-sp-01.b.reply",
+          "summaryZh": "帶孩子在杏林寫生認草藥（無子改獨自散心）",
+          "effect": {
+            "stamina": -8,
+            "mood": 10,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 體力 -8；親子 +3（無子改精力 +12）、心情 +10"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y6-sp-01.c.label",
+          "replyKey": "life.seasonal.y6-sp-01.c.reply",
+          "summaryZh": "順道向林邊農戶預購秋糧",
+          "effect": {
+            "silver": -95,
+            "grain": 145
+          },
+          "rawEffectNote": "C. 銀兩 -95；軍糧 +145"
+        }
+      ],
+      "memoryNote": "回家時衣袖沾著淡淡杏花香，夾在書頁裡當書籤。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y6-SP-02",
+      "year": 6,
+      "season": "spring",
+      "size": "minor",
+      "category": "general_visit",
+      "summaryZh": "法正（須已認識且在城內；否則換城內已認識謀士，無人則不出現）在茶館翻看各郡驛路圖。",
+      "lineKey": "life.seasonal.y6-sp-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y6-sp-02.a.label",
+          "replyKey": "life.seasonal.y6-sp-02.a.reply",
+          "summaryZh": "幫忙核對幾處本城近道",
+          "effect": {
+            "energy": -8,
+            "mood": 5,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 精力 -8；交情 +8、心情 +5"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y6-sp-02.b.label",
+          "replyKey": "life.seasonal.y6-sp-02.b.reply",
+          "summaryZh": "請他喝一壺陳年好茶聊時局",
+          "effect": {
+            "silver": -40,
+            "energy": 6,
+            "friendship": 7
+          },
+          "rawEffectNote": "B. 銀兩 -40；交情 +7、精力 +6"
+        }
+      ],
+      "memoryNote": "他臨走把標過記號的舊驛路圖送給你留念。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y6-SP-03",
+      "year": 6,
+      "season": "spring",
+      "size": "minor",
+      "category": "street_event",
+      "summaryZh": "城南蠶農新抽一批春絲，布莊急著找人代驗成色。",
+      "lineKey": "life.seasonal.y6-sp-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y6-sp-03.a.label",
+          "replyKey": "life.seasonal.y6-sp-03.a.reply",
+          "summaryZh": "幫忙逐捆驗絲賺取酬勞",
+          "effect": {
+            "silver": 45,
+            "energy": -10,
+            "mood": 5
+          },
+          "rawEffectNote": "A. 精力 -10；銀兩 +45、心情 +5"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y6-sp-03.b.label",
+          "replyKey": "life.seasonal.y6-sp-03.b.reply",
+          "summaryZh": "買一小匹素色春布回家",
+          "effect": {
+            "silver": -45,
+            "mood": 8,
+            "parentChild": 2
+          },
+          "rawEffectNote": "B. 銀兩 -45；心情 +8、親子 +2（無子改精力 +6）"
+        }
+      ],
+      "memoryNote": "布莊掌櫃稱讚你眼光準，之後買布常給小優惠。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y6-SU-01",
+      "year": 6,
+      "season": "summer",
+      "size": "major",
+      "category": "street_event",
+      "summaryZh": "【開工前先查重複】夏初運河水位高，外地商船靠岸開辦「水運碼頭市」。",
+      "lineKey": "life.seasonal.y6-su-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y6-su-01.a.label",
+          "replyKey": "life.seasonal.y6-su-01.a.reply",
+          "summaryZh": "趁船貨充足買進便宜軍糧",
+          "effect": {
+            "silver": -105,
+            "grain": 160,
+            "mood": 5
+          },
+          "rawEffectNote": "A. 銀兩 -105；軍糧 +160、心情 +5"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y6-su-01.b.label",
+          "replyKey": "life.seasonal.y6-su-01.b.reply",
+          "summaryZh": "買些江南竹蓆與摺扇送鄰居",
+          "effect": {
+            "silver": -70,
+            "stamina": 10,
+            "friendship": 8
+          },
+          "rawEffectNote": "B. 銀兩 -70；交情(街坊) +8、體力 +10"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y6-su-01.c.label",
+          "replyKey": "life.seasonal.y6-su-01.c.reply",
+          "summaryZh": "幫碼頭貨棧清點貨單抽成",
+          "effect": {
+            "silver": 70,
+            "energy": -12,
+            "mood": 6
+          },
+          "rawEffectNote": "C. 精力 -12；銀兩 +70、心情 +6"
+        }
+      ],
+      "memoryNote": "客廳鋪上那張清涼竹蓆，整個盛夏午睡特別香。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y6-SU-02",
+      "year": 6,
+      "season": "summer",
+      "size": "minor",
+      "category": "general_visit",
+      "summaryZh": "姜維（若已登場且已認識在城內；否則換城內已認識年輕武將，無人則不出現）在校場頂著烈日獨自加練槍法。",
+      "lineKey": "life.seasonal.y6-su-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y6-su-02.a.label",
+          "replyKey": "life.seasonal.y6-su-02.a.reply",
+          "summaryZh": "拎一桶涼茶去場邊給他解暑",
+          "effect": {
+            "silver": -30,
+            "mood": 6,
+            "friendship": 7
+          },
+          "rawEffectNote": "A. 銀兩 -30；交情 +7、心情 +6"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y6-su-02.b.label",
+          "replyKey": "life.seasonal.y6-su-02.b.reply",
+          "summaryZh": "上場陪他拆解十招槍路",
+          "effect": {
+            "stamina": -14,
+            "mood": 8,
+            "friendship": 8
+          },
+          "rawEffectNote": "B. 體力 -14；交情 +8、心情 +8"
+        }
+      ],
+      "memoryNote": "他練完後把槍桿擦得雪亮，約定秋天再切磋。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y6-SU-03",
+      "year": 6,
+      "season": "summer",
+      "size": "minor",
+      "category": "child_daily",
+      "summaryZh": "【孩子 ≥10 歲出現；無孩子改為「你夏夜在院裡聽蟲鳴整理雜記」】抓了一隻螢火蟲裝在紗囊裡，問能不能留在床頭看書。",
+      "lineKey": "life.seasonal.y6-su-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y6-su-03.a.label",
+          "replyKey": "life.seasonal.y6-su-03.a.reply",
+          "summaryZh": "陪他賞完一會兒一起放回草叢",
+          "effect": {
+            "mood": 8,
+            "parentChild": 3
+          },
+          "rawEffectNote": "A. 親子 +3（無子改心情 +8）、心情 +8"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y6-su-03.b.label",
+          "replyKey": "life.seasonal.y6-su-03.b.reply",
+          "summaryZh": "點一盞亮堂油燈陪他多讀半卷書",
+          "effect": {
+            "silver": -20,
+            "energy": -6,
+            "mood": 6,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 銀兩 -20、精力 -6；親子 +3（無子改精力 +8）、心情 +6"
+        }
+      ],
+      "memoryNote": "夏夜院角草叢裡常閃著幾點螢火。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y6-AU-01",
+      "year": 6,
+      "season": "autumn",
+      "size": "major",
+      "category": "general_visit",
+      "summaryZh": "荀彧（須已認識且在城內；否則換城內已認識內政名臣，無人則不出現）巡視地方倉廩後在客棧小憩。",
+      "lineKey": "life.seasonal.y6-au-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y6-au-01.a.label",
+          "replyKey": "life.seasonal.y6-au-01.a.reply",
+          "summaryZh": "備上清茶點心請教治家理財之道",
+          "effect": {
+            "silver": -65,
+            "energy": 10,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 銀兩 -65；交情 +8、精力 +10"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y6-au-01.b.label",
+          "replyKey": "life.seasonal.y6-au-01.b.reply",
+          "summaryZh": "協助整理本城戶口糧帳賺公費",
+          "effect": {
+            "silver": 55,
+            "energy": -12,
+            "friendship": 6
+          },
+          "rawEffectNote": "B. 精力 -12；銀兩 +55、交情 +6"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y6-au-01.c.label",
+          "replyKey": "life.seasonal.y6-au-01.c.reply",
+          "summaryZh": "帶孩子上前行禮學儀態（無子改獨自請益）",
+          "effect": {
+            "energy": -8,
+            "friendship": 7,
+            "parentChild": 3
+          },
+          "rawEffectNote": "C. 精力 -8；親子 +3（無子改心情 +10）、交情 +7"
+        }
+      ],
+      "memoryNote": "荀彧留下一句端莊批語，被你壓在書桌鎮紙下。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y6-AU-02",
+      "year": 6,
+      "season": "autumn",
+      "size": "minor",
+      "category": "street_event",
+      "summaryZh": "秋雨連綿，城西土堤有一處小滲水，里正徵集壯丁加固。",
+      "lineKey": "life.seasonal.y6-au-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y6-au-02.a.label",
+          "replyKey": "life.seasonal.y6-au-02.a.reply",
+          "summaryZh": "扛沙袋幫忙半天領津貼",
+          "effect": {
+            "silver": 45,
+            "stamina": -15,
+            "friendship": 5
+          },
+          "rawEffectNote": "A. 體力 -15；銀兩 +45、交情(街坊) +5"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y6-au-02.b.label",
+          "replyKey": "life.seasonal.y6-au-02.b.reply",
+          "summaryZh": "捐出十袋米糧犒勞修堤民夫",
+          "effect": {
+            "grain": -45,
+            "mood": 8,
+            "friendship": 8
+          },
+          "rawEffectNote": "B. 軍糧 -45；交情(街坊) +8、心情 +8"
+        }
+      ],
+      "memoryNote": "雨停後里正在堤邊石碑記下熱心坊鄰的名字。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y6-AU-03",
+      "year": 6,
+      "season": "autumn",
+      "size": "minor",
+      "category": "child_daily",
+      "summaryZh": "【孩子 ≥11 歲出現；無孩子改為「你自己學做一頓秋日桂花糕」】想學做桂花糕，把廚房弄得滿桌米粉。",
+      "lineKey": "life.seasonal.y6-au-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y6-au-03.a.label",
+          "replyKey": "life.seasonal.y6-au-03.a.reply",
+          "summaryZh": "笑著一起揉麵蒸出一籠桂花糕",
+          "effect": {
+            "stamina": -8,
+            "mood": 10,
+            "parentChild": 3
+          },
+          "rawEffectNote": "A. 體力 -8；親子 +3（無子改體力 +8）、心情 +10"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y6-au-03.b.label",
+          "replyKey": "life.seasonal.y6-au-03.b.reply",
+          "summaryZh": "教他先收拾灶台再試第二次",
+          "effect": {
+            "energy": -6,
+            "mood": 6,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 精力 -6；親子 +3（無子改心情 +6）、心情 +6"
+        }
+      ],
+      "memoryNote": "桂花糕雖有點歪，卻是家裡最香的一頓點心。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y6-WI-01",
+      "year": 6,
+      "season": "winter",
+      "size": "major",
+      "category": "child_daily",
+      "summaryZh": "【孩子 ≥11 歲出現；無孩子改為「冬至你請街坊老少來院裡一起包餃子」】冬至前夜提議包一鍋大餃子，自己桿麵皮。",
+      "lineKey": "life.seasonal.y6-wi-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y6-wi-01.a.label",
+          "replyKey": "life.seasonal.y6-wi-01.a.reply",
+          "summaryZh": "一起和麵擀皮包滿三大盤",
+          "effect": {
+            "stamina": 2,
+            "parentChild": 3
+          },
+          "rawEffectNote": "A. 體力 -10；親子 +3（無子改心情 +10）、體力 +12"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y6-wi-01.b.label",
+          "replyKey": "life.seasonal.y6-wi-01.b.reply",
+          "summaryZh": "多包兩盤趁熱送給隔壁獨居阿婆",
+          "effect": {
+            "stamina": -8,
+            "mood": 10,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 體力 -8；親子 +3（無子改交情(街坊) +8）、心情 +10"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y6-wi-01.c.label",
+          "replyKey": "life.seasonal.y6-wi-01.c.reply",
+          "summaryZh": "去市場買好羊肉餡把餃子包得特別飽滿",
+          "effect": {
+            "silver": -65,
+            "stamina": 18,
+            "parentChild": 3
+          },
+          "rawEffectNote": "C. 銀兩 -65；體力 +18、親子 +3（無子改心情 +10）"
+        }
+      ],
+      "memoryNote": "那把沾過麵粉的小擀麵杖從此專歸孩子使用。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y6-WI-02",
+      "year": 6,
+      "season": "winter",
+      "size": "minor",
+      "category": "general_visit",
+      "summaryZh": "陸遜（須已認識且在城內；否則換城內已認識儒將，無人則不出現）在書鋪避雪，翻看江防地理志。",
+      "lineKey": "life.seasonal.y6-wi-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y6-wi-02.a.label",
+          "replyKey": "life.seasonal.y6-wi-02.a.reply",
+          "summaryZh": "遞上一杯熱薑茶聊江南風土",
+          "effect": {
+            "silver": -30,
+            "mood": 6,
+            "friendship": 7
+          },
+          "rawEffectNote": "A. 銀兩 -30；交情 +7、心情 +6"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y6-wi-02.b.label",
+          "replyKey": "life.seasonal.y6-wi-02.b.reply",
+          "summaryZh": "借他一本家藏山川筆記抄錄",
+          "effect": {
+            "energy": -6,
+            "mood": 5,
+            "friendship": 8
+          },
+          "rawEffectNote": "B. 精力 -6；交情 +8、心情 +5"
+        }
+      ],
+      "memoryNote": "他還書時在扉頁夾了一片乾燥的楓葉書籤。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y6-WI-03",
+      "year": 6,
+      "season": "winter",
+      "size": "minor",
+      "category": "street_event",
+      "summaryZh": "年關各商鋪忙著結年帳，雜貨行掌櫃算盤打不過來求援。",
+      "lineKey": "life.seasonal.y6-wi-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y6-wi-03.a.label",
+          "replyKey": "life.seasonal.y6-wi-03.a.reply",
+          "summaryZh": "幫忙核對年帳賺取酬金",
+          "effect": {
+            "silver": 45,
+            "energy": -12,
+            "mood": 5
+          },
+          "rawEffectNote": "A. 精力 -12；銀兩 +45、心情 +5"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y6-wi-03.b.label",
+          "replyKey": "life.seasonal.y6-wi-03.b.reply",
+          "summaryZh": "趁結帳清倉低價買些日用米油",
+          "effect": {
+            "silver": -55,
+            "grain": 85,
+            "mood": 5
+          },
+          "rawEffectNote": "B. 銀兩 -55；軍糧 +85、心情 +5"
+        }
+      ],
+      "memoryNote": "掌櫃開春送來一罐自家壓榨的新菜籽油。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y7-SP-01",
+      "year": 7,
+      "season": "spring",
+      "size": "major",
+      "category": "general_visit",
+      "summaryZh": "典韋或許褚（須已認識且在城內；否則換城內已認識力士型武將，無人則不出現）在鐵匠鋪訂製重兵，順道在院裡試舉石鎖。",
+      "lineKey": "life.seasonal.y7-sp-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y7-sp-01.a.label",
+          "replyKey": "life.seasonal.y7-sp-01.a.reply",
+          "summaryZh": "上場比試舉石鎖拼力氣",
+          "effect": {
+            "stamina": -16,
+            "mood": 10,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 體力 -16；交情 +8、心情 +10"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y7-sp-01.b.label",
+          "replyKey": "life.seasonal.y7-sp-01.b.reply",
+          "summaryZh": "幫鐵匠鋪協調精鐵貨源賺仲介費",
+          "effect": {
+            "silver": 50,
+            "energy": -10,
+            "friendship": 5
+          },
+          "rawEffectNote": "B. 精力 -10；銀兩 +50、交情 +5"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y7-sp-01.c.label",
+          "replyKey": "life.seasonal.y7-sp-01.c.reply",
+          "summaryZh": "準備兩大盤醬牛肉與熱茶款待",
+          "effect": {
+            "silver": -75,
+            "stamina": 10,
+            "friendship": 8
+          },
+          "rawEffectNote": "C. 銀兩 -75；交情 +8、體力 +10"
+        }
+      ],
+      "memoryNote": "院角那塊大青石鎖從此成了練力氣的固定道具。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y7-SP-02",
+      "year": 7,
+      "season": "spring",
+      "size": "minor",
+      "category": "street_event",
+      "summaryZh": "春採藥農背著新鮮草藥進城，藥鋪一時現金周轉不靈。",
+      "lineKey": "life.seasonal.y7-sp-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y7-sp-02.a.label",
+          "replyKey": "life.seasonal.y7-sp-02.a.reply",
+          "summaryZh": "先墊款幫收並轉手小賺差價",
+          "effect": {
+            "silver": 45,
+            "energy": -10,
+            "mood": 5
+          },
+          "rawEffectNote": "A. 精力 -10；銀兩 +45、心情 +5"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y7-sp-02.b.label",
+          "replyKey": "life.seasonal.y7-sp-02.b.reply",
+          "summaryZh": "直接買幾帖補氣茶包回家備用",
+          "effect": {
+            "silver": -40,
+            "stamina": 12,
+            "energy": 8
+          },
+          "rawEffectNote": "B. 銀兩 -40；體力 +12、精力 +8"
+        }
+      ],
+      "memoryNote": "藥農夏天進城時多送你一把驅蚊艾草。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y7-SP-03",
+      "year": 7,
+      "season": "spring",
+      "size": "minor",
+      "category": "child_daily",
+      "summaryZh": "【孩子 ≥11 歲出現；無孩子改為「你春日在院裡修剪梅枝」】問起能不能在院角空地種一棵自己的小果樹。",
+      "lineKey": "life.seasonal.y7-sp-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y7-sp-03.a.label",
+          "replyKey": "life.seasonal.y7-sp-03.a.reply",
+          "summaryZh": "一起挖坑栽下小桃樹苗",
+          "effect": {
+            "stamina": -10,
+            "mood": 8,
+            "parentChild": 3
+          },
+          "rawEffectNote": "A. 體力 -10；親子 +3（無子改心情 +8）、心情 +8"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y7-sp-03.b.label",
+          "replyKey": "life.seasonal.y7-sp-03.b.reply",
+          "summaryZh": "去街上挑肥料與護樹竹籬",
+          "effect": {
+            "silver": -35,
+            "mood": 6,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 銀兩 -35；親子 +3（無子改精力 +6）、心情 +6"
+        }
+      ],
+      "memoryNote": "這棵小桃樹在第 9～10 年開出第一茬粉花。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y7-SU-01",
+      "year": 7,
+      "season": "summer",
+      "size": "major",
+      "category": "child_daily",
+      "summaryZh": "【孩子 ≥12 歲出現；無孩子改為「盛夏你帶街坊學徒去城外認識地形」】主動提出想走一趟城外山路，鍛鍊膽量與腳力。",
+      "lineKey": "life.seasonal.y7-su-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y7-su-01.a.label",
+          "replyKey": "life.seasonal.y7-su-01.a.reply",
+          "summaryZh": "帶足水囊乾糧陪走半日山道",
+          "effect": {
+            "stamina": -15,
+            "mood": 10,
+            "parentChild": 3
+          },
+          "rawEffectNote": "A. 體力 -15；親子 +3（無子改體力 +10）、心情 +10"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y7-su-01.b.label",
+          "replyKey": "life.seasonal.y7-su-01.b.reply",
+          "summaryZh": "教他辨認沿途水源與避暑樹蔭",
+          "effect": {
+            "energy": -10,
+            "mood": 8,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 精力 -10；親子 +3（無子改精力 +10）、心情 +8"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y7-su-01.c.label",
+          "replyKey": "life.seasonal.y7-su-01.c.reply",
+          "summaryZh": "走到半山涼亭歇腳野餐看風景",
+          "effect": {
+            "silver": -55,
+            "stamina": 12,
+            "parentChild": 3
+          },
+          "rawEffectNote": "C. 銀兩 -55；體力 +12、親子 +3（無子改心情 +10）"
+        }
+      ],
+      "memoryNote": "孩子在山路撿回一塊光滑鵝卵石擺在書案上。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y7-SU-02",
+      "year": 7,
+      "season": "summer",
+      "size": "minor",
+      "category": "general_visit",
+      "summaryZh": "郭嘉（須已認識且在城內；否則換城內已認識謀士，無人則不出現）夏日午後在涼亭下煮茶避暑（全程清茶無酒）。",
+      "lineKey": "life.seasonal.y7-su-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y7-su-02.a.label",
+          "replyKey": "life.seasonal.y7-su-02.a.reply",
+          "summaryZh": "坐下對聊半個時辰時局見聞",
+          "effect": {
+            "energy": -6,
+            "mood": 8,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 精力 -6；交情 +8、心情 +8"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y7-su-02.b.label",
+          "replyKey": "life.seasonal.y7-su-02.b.reply",
+          "summaryZh": "順路買一盤清涼蓮藕糕配茶",
+          "effect": {
+            "silver": -35,
+            "energy": 8,
+            "friendship": 7
+          },
+          "rawEffectNote": "B. 銀兩 -35；交情 +7、精力 +8"
+        }
+      ],
+      "memoryNote": "涼亭石桌上留著他隨手畫的幾筆山水草圖。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y7-SU-03",
+      "year": 7,
+      "season": "summer",
+      "size": "minor",
+      "category": "street_event",
+      "summaryZh": "河水退潮後漁戶大豐收，碼頭旁現撈河魚堆積如山。",
+      "lineKey": "life.seasonal.y7-su-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y7-su-03.a.label",
+          "replyKey": "life.seasonal.y7-su-03.a.reply",
+          "summaryZh": "幫忙吆喝分裝換取工錢與鮮魚",
+          "effect": {
+            "silver": 40,
+            "stamina": -6
+          },
+          "rawEffectNote": "A. 體力 -12；銀兩 +40、體力 +6"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y7-su-03.b.label",
+          "replyKey": "life.seasonal.y7-su-03.b.reply",
+          "summaryZh": "低價買一批曬成魚乾存進糧倉",
+          "effect": {
+            "silver": -50,
+            "grain": 90
+          },
+          "rawEffectNote": "B. 銀兩 -50；軍糧 +90"
+        }
+      ],
+      "memoryNote": "院裡竹竿上曬了一排銀亮小魚乾，香飄半條巷。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y7-AU-01",
+      "year": 7,
+      "season": "autumn",
+      "size": "major",
+      "category": "street_event",
+      "summaryZh": "【開工前先查重複】秋季書院外舉辦「鄉里文會」，展出各地手抄典籍與筆墨。",
+      "lineKey": "life.seasonal.y7-au-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y7-au-01.a.label",
+          "replyKey": "life.seasonal.y7-au-01.a.reply",
+          "summaryZh": "捐一批紙墨給寒門學子",
+          "effect": {
+            "silver": -80,
+            "mood": 10,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 銀兩 -80；交情(街坊) +8、心情 +10"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y7-au-01.b.label",
+          "replyKey": "life.seasonal.y7-au-01.b.reply",
+          "summaryZh": "帶孩子逛書攤挑一本心儀典籍（無子改自己挑）",
+          "effect": {
+            "silver": -50,
+            "mood": 8,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 銀兩 -50；親子 +3（無子改精力 +12）、心情 +8"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y7-au-01.c.label",
+          "replyKey": "life.seasonal.y7-au-01.c.reply",
+          "summaryZh": "幫書商整理古籍目錄賺取潤筆",
+          "effect": {
+            "silver": 60,
+            "energy": -12,
+            "mood": 6
+          },
+          "rawEffectNote": "C. 精力 -12；銀兩 +60、心情 +6"
+        }
+      ],
+      "memoryNote": "書院門房從此認得你，往後經過都會笑著點頭。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y7-AU-02",
+      "year": 7,
+      "season": "autumn",
+      "size": "minor",
+      "category": "general_visit",
+      "summaryZh": "黃蓋（須已認識且在城內；否則換城內已認識老將，無人則不出現）在碼頭檢查船板桐油，順口聊起水戰保養。",
+      "lineKey": "life.seasonal.y7-au-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y7-au-02.a.label",
+          "replyKey": "life.seasonal.y7-au-02.a.reply",
+          "summaryZh": "幫忙搬運兩桶桐油",
+          "effect": {
+            "stamina": -12,
+            "mood": 5,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 體力 -12；交情 +8、心情 +5"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y7-au-02.b.label",
+          "replyKey": "life.seasonal.y7-au-02.b.reply",
+          "summaryZh": "請他喝一碗熱茶聽老將講舊事",
+          "effect": {
+            "silver": -30,
+            "mood": 8,
+            "friendship": 7
+          },
+          "rawEffectNote": "B. 銀兩 -30；交情 +7、心情 +8"
+        }
+      ],
+      "memoryNote": "他誇你幹活俐落，臨走送你一截結實麻繩。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y7-AU-03",
+      "year": 7,
+      "season": "autumn",
+      "size": "minor",
+      "category": "child_daily",
+      "summaryZh": "【孩子 ≥12 歲出現；無孩子改為「你秋夜整理舊兵器拭去浮塵」】看著門後那把舊木劍，說自己手勁變大、木劍變輕了。",
+      "lineKey": "life.seasonal.y7-au-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y7-au-03.a.label",
+          "replyKey": "life.seasonal.y7-au-03.a.reply",
+          "summaryZh": "陪他在院裡認真演練一套基礎步法",
+          "effect": {
+            "stamina": -10,
+            "mood": 8,
+            "parentChild": 3
+          },
+          "rawEffectNote": "A. 體力 -10；親子 +3（無子改體力 +8）、心情 +8"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y7-au-03.b.label",
+          "replyKey": "life.seasonal.y7-au-03.b.reply",
+          "summaryZh": "答應等再長兩歲就帶去挑趁手好兵器",
+          "effect": {
+            "mood": 8,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 親子 +3（無子改心情 +8）、心情 +8"
+        }
+      ],
+      "memoryNote": "舊木劍被擦拭乾淨，端端正正掛上木架。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y7-WI-01",
+      "year": 7,
+      "season": "winter",
+      "size": "major",
+      "category": "street_event",
+      "summaryZh": "【開工前先查重複】臘八節大街各店合辦「熱粥暖冬市」，免費施粥兼賣年貨。",
+      "lineKey": "life.seasonal.y7-wi-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y7-wi-01.a.label",
+          "replyKey": "life.seasonal.y7-wi-01.a.reply",
+          "summaryZh": "捐出一批雜糧豆子一起熬臘八粥",
+          "effect": {
+            "grain": -65,
+            "mood": 12,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 軍糧 -65；交情(街坊) +8、心情 +12"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y7-wi-01.b.label",
+          "replyKey": "life.seasonal.y7-wi-01.b.reply",
+          "summaryZh": "幫市集管事維持秩序領取補貼",
+          "effect": {
+            "silver": 55,
+            "stamina": -12,
+            "mood": 6
+          },
+          "rawEffectNote": "B. 體力 -12；銀兩 +55、心情 +6"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y7-wi-01.c.label",
+          "replyKey": "life.seasonal.y7-wi-01.c.reply",
+          "summaryZh": "買齊年節點心與熱粥帶回家分享",
+          "effect": {
+            "silver": -65,
+            "stamina": 15,
+            "parentChild": 3
+          },
+          "rawEffectNote": "C. 銀兩 -65；體力 +15、親子 +3（無子改心情 +10）"
+        }
+      ],
+      "memoryNote": "臘八粥的甜香味成了往後每年冬天的固定記憶。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y7-WI-02",
+      "year": 7,
+      "season": "winter",
+      "size": "minor",
+      "category": "general_visit",
+      "summaryZh": "賈詡（須已認識且在城內；否則換城內已認識沉穩謀士，無人則不出現）雪天在茶館二樓靜坐看街景。",
+      "lineKey": "life.seasonal.y7-wi-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y7-wi-02.a.label",
+          "replyKey": "life.seasonal.y7-wi-02.a.reply",
+          "summaryZh": "坐對面靜靜共飲一壺熱茶",
+          "effect": {
+            "silver": -35,
+            "energy": 8,
+            "friendship": 7
+          },
+          "rawEffectNote": "A. 銀兩 -35；交情 +7、精力 +8"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y7-wi-02.b.label",
+          "replyKey": "life.seasonal.y7-wi-02.b.reply",
+          "summaryZh": "請教如何在亂世中守住家業底氣",
+          "effect": {
+            "energy": -8,
+            "mood": 6,
+            "friendship": 8
+          },
+          "rawEffectNote": "B. 精力 -8；交情 +8、心情 +6"
+        }
+      ],
+      "memoryNote": "他臨走只留一句「凡事留三分餘地」，讓人回味許久。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y7-WI-03",
+      "year": 7,
+      "season": "winter",
+      "size": "minor",
+      "category": "child_daily",
+      "summaryZh": "【孩子 ≥12 歲出現；無孩子改為「你歲末寫下一封給來年的家書備忘」】除夕前夜主動問起未來入學府的事，眼神充滿期待。",
+      "lineKey": "life.seasonal.y7-wi-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y7-wi-03.a.label",
+          "replyKey": "life.seasonal.y7-wi-03.a.reply",
+          "summaryZh": "認真陪他規劃未來兩年的作息與目標",
+          "effect": {
+            "energy": -8,
+            "mood": 10,
+            "parentChild": 3
+          },
+          "rawEffectNote": "A. 精力 -8；親子 +3（無子改精力 +10）、心情 +10"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y7-wi-03.b.label",
+          "replyKey": "life.seasonal.y7-wi-03.b.reply",
+          "summaryZh": "笑著拍肩鼓勵，煮一壺熱甜茶暖身",
+          "effect": {
+            "silver": -25,
+            "stamina": 10,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 銀兩 -25；體力 +10、親子 +3（無子改心情 +8）"
+        }
+      ],
+      "memoryNote": "桌角留著一張寫滿小目標的紙條，一路收著到入學前。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y8-SP-01",
+      "year": 8,
+      "season": "spring",
+      "size": "major",
+      "category": "general_visit",
+      "summaryZh": "張郃（須已認識且在城內；否則換城內已認識統兵武將，無人則不出現）在城外演練陣型變換，順道邀你觀摩。",
+      "lineKey": "life.seasonal.y8-sp-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y8-sp-01.a.label",
+          "replyKey": "life.seasonal.y8-sp-01.a.reply",
+          "summaryZh": "專心記下陣勢變化並請教細節",
+          "effect": {
+            "energy": -12,
+            "mood": 8,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 精力 -12；交情 +8、心情 +8"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y8-sp-01.b.label",
+          "replyKey": "life.seasonal.y8-sp-01.b.reply",
+          "summaryZh": "協助清點演練器械領取津貼",
+          "effect": {
+            "silver": 55,
+            "stamina": -10,
+            "friendship": 5
+          },
+          "rawEffectNote": "B. 體力 -10；銀兩 +55、交情 +5"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y8-sp-01.c.label",
+          "replyKey": "life.seasonal.y8-sp-01.c.reply",
+          "summaryZh": "帶孩子場邊見識軍容（無子改自己品茶旁觀）",
+          "effect": {
+            "silver": -45,
+            "friendship": 6,
+            "parentChild": 3
+          },
+          "rawEffectNote": "C. 銀兩 -45；親子 +3（無子改心情 +10）、交情 +6"
+        }
+      ],
+      "memoryNote": "演練場邊留著他用樹枝畫的半幅八卦陣圖。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y8-SP-02",
+      "year": 8,
+      "season": "spring",
+      "size": "minor",
+      "category": "street_event",
+      "summaryZh": "春茶拍賣會前夕，外地茶商請你代為翻譯幾張方言貨單。",
+      "lineKey": "life.seasonal.y8-sp-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y8-sp-02.a.label",
+          "replyKey": "life.seasonal.y8-sp-02.a.reply",
+          "summaryZh": "幫忙整理貨單賺潤筆費",
+          "effect": {
+            "silver": 40,
+            "energy": -10,
+            "mood": 5
+          },
+          "rawEffectNote": "A. 精力 -10；銀兩 +40、心情 +5"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y8-sp-02.b.label",
+          "replyKey": "life.seasonal.y8-sp-02.b.reply",
+          "summaryZh": "換取兩包上等春茶回家",
+          "effect": {
+            "energy": 6,
+            "mood": 6
+          },
+          "rawEffectNote": "B. 精力 -6；精力 +12、心情 +6"
+        }
+      ],
+      "memoryNote": "茶商隔年春天還記得你的字跡，寄來新茶樣品。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y8-SP-03",
+      "year": 8,
+      "season": "spring",
+      "size": "minor",
+      "category": "child_daily",
+      "summaryZh": "【孩子 ≥13 歲出現；無孩子改為「你春日在院裡整理舊兵書」】翻出當年種下的小桃樹已抽新枝，想自己修剪枝椏。",
+      "lineKey": "life.seasonal.y8-sp-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y8-sp-03.a.label",
+          "replyKey": "life.seasonal.y8-sp-03.a.reply",
+          "summaryZh": "陪他一起拿剪刀修剪整齊",
+          "effect": {
+            "stamina": -8,
+            "mood": 8,
+            "parentChild": 3
+          },
+          "rawEffectNote": "A. 體力 -8；親子 +3（無子改心情 +8）、心情 +8"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y8-sp-03.b.label",
+          "replyKey": "life.seasonal.y8-sp-03.b.reply",
+          "summaryZh": "教他怎麼辨別花芽與徒長枝",
+          "effect": {
+            "energy": -6,
+            "mood": 6,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 精力 -6；親子 +3（無子改精力 +8）、心情 +6"
+        }
+      ],
+      "memoryNote": "剪下的嫩桃枝插在屋裡瓷瓶中，開了半個月。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y8-SU-01",
+      "year": 8,
+      "season": "summer",
+      "size": "major",
+      "category": "street_event",
+      "summaryZh": "【開工前先查重複】盛夏城牆北段例行修繕，里正徵集各坊出力或出糧。",
+      "lineKey": "life.seasonal.y8-su-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y8-su-01.a.label",
+          "replyKey": "life.seasonal.y8-su-01.a.reply",
+          "summaryZh": "捐一批軍糧支援修城民夫",
+          "effect": {
+            "grain": -70,
+            "mood": 10,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 軍糧 -70；交情(街坊) +8、心情 +10"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y8-su-01.b.label",
+          "replyKey": "life.seasonal.y8-su-01.b.reply",
+          "summaryZh": "幫忙監工點卯領公差津貼",
+          "effect": {
+            "silver": 60,
+            "energy": -12,
+            "mood": 6
+          },
+          "rawEffectNote": "B. 精力 -12；銀兩 +60、心情 +6"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y8-su-01.c.label",
+          "replyKey": "life.seasonal.y8-su-01.c.reply",
+          "summaryZh": "送去兩大桶冰鎮綠豆湯慰勞",
+          "effect": {
+            "silver": -55,
+            "stamina": 8,
+            "friendship": 8
+          },
+          "rawEffectNote": "C. 銀兩 -55；交情(街坊) +8、體力 +8"
+        }
+      ],
+      "memoryNote": "修好的城磚邊刻著這年夏天的年份記號。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y8-SU-02",
+      "year": 8,
+      "season": "summer",
+      "size": "minor",
+      "category": "general_visit",
+      "summaryZh": "程普（須已認識且在城內；否則換城內已認識老將，無人則不出現）在茶館聽說書，感嘆後生可畏。",
+      "lineKey": "life.seasonal.y8-su-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y8-su-02.a.label",
+          "replyKey": "life.seasonal.y8-su-02.a.reply",
+          "summaryZh": "請老將喝一壺好茶聽他講舊戰例",
+          "effect": {
+            "silver": -35,
+            "mood": 6,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 銀兩 -35；交情 +8、心情 +6"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y8-su-02.b.label",
+          "replyKey": "life.seasonal.y8-su-02.b.reply",
+          "summaryZh": "陪他步出茶館逛半條大街",
+          "effect": {
+            "stamina": -6,
+            "mood": 8,
+            "friendship": 7
+          },
+          "rawEffectNote": "B. 體力 -6；交情 +7、心情 +8"
+        }
+      ],
+      "memoryNote": "他笑說跟你聊天比聽說書還舒心。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y8-SU-03",
+      "year": 8,
+      "season": "summer",
+      "size": "minor",
+      "category": "child_daily",
+      "summaryZh": "【孩子 ≥13 歲出現；無孩子改為「你夏夜在院裡擦拭舊佩劍」】說自己晚上開始自己安排溫書與練武時辰。",
+      "lineKey": "life.seasonal.y8-su-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y8-su-03.a.label",
+          "replyKey": "life.seasonal.y8-su-03.a.reply",
+          "summaryZh": "幫他看一遍作息表微調休息時間",
+          "effect": {
+            "energy": -6,
+            "mood": 8,
+            "parentChild": 3
+          },
+          "rawEffectNote": "A. 精力 -6；親子 +3（無子改精力 +8）、心情 +8"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y8-su-03.b.label",
+          "replyKey": "life.seasonal.y8-su-03.b.reply",
+          "summaryZh": "買一盞更亮的新燈籠放他書桌",
+          "effect": {
+            "silver": -35,
+            "energy": 6,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 銀兩 -35；親子 +3（無子改心情 +8）、精力 +6"
+        }
+      ],
+      "memoryNote": "書桌邊那盞新燈籠一直陪到入學前。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y8-AU-01",
+      "year": 8,
+      "season": "autumn",
+      "size": "major",
+      "category": "general_visit",
+      "summaryZh": "曹仁（須已認識且在城內；否則換城內已認識守城名將，無人則不出現）巡視城防箭樓，邀你一起檢視備糧與水源。",
+      "lineKey": "life.seasonal.y8-au-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y8-au-01.a.label",
+          "replyKey": "life.seasonal.y8-au-01.a.reply",
+          "summaryZh": "陪同巡視半日並提出民防建議",
+          "effect": {
+            "stamina": -14,
+            "mood": 8,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 體力 -14；交情 +8、心情 +8"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y8-au-01.b.label",
+          "replyKey": "life.seasonal.y8-au-01.b.reply",
+          "summaryZh": "自費買一批麻布繃帶捐給城防醫官",
+          "effect": {
+            "silver": -75,
+            "grain": 60,
+            "friendship": 8
+          },
+          "rawEffectNote": "B. 銀兩 -75；交情 +8、軍糧 +60"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y8-au-01.c.label",
+          "replyKey": "life.seasonal.y8-au-01.c.reply",
+          "summaryZh": "備妥熱茶點心款待守城將士",
+          "effect": {
+            "silver": -60,
+            "mood": 10,
+            "friendship": 7
+          },
+          "rawEffectNote": "C. 銀兩 -60；交情 +7、心情 +10"
+        }
+      ],
+      "memoryNote": "守城衛兵往後見你進出城門都會特別敬禮。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y8-AU-02",
+      "year": 8,
+      "season": "autumn",
+      "size": "minor",
+      "category": "street_event",
+      "summaryZh": "秋風起，布莊新到一批厚棉布，老闆急著盤點分色。",
+      "lineKey": "life.seasonal.y8-au-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y8-au-02.a.label",
+          "replyKey": "life.seasonal.y8-au-02.a.reply",
+          "summaryZh": "幫忙盤點歸類賺工錢",
+          "effect": {
+            "silver": 45,
+            "stamina": -10,
+            "mood": 5
+          },
+          "rawEffectNote": "A. 體力 -10；銀兩 +45、心情 +5"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y8-au-02.b.label",
+          "replyKey": "life.seasonal.y8-au-02.b.reply",
+          "summaryZh": "趁剛開箱挑一匹好布備冬衣",
+          "effect": {
+            "silver": -45,
+            "stamina": 10,
+            "mood": 6
+          },
+          "rawEffectNote": "B. 銀兩 -45；體力 +10、心情 +6"
+        }
+      ],
+      "memoryNote": "冬天穿上的新棉袍特別暖和輕便。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y8-AU-03",
+      "year": 8,
+      "season": "autumn",
+      "size": "minor",
+      "category": "child_daily",
+      "summaryZh": "【孩子 ≥13 歲出現；無孩子改為「你秋日獨自登高望遠」】問起祖茂叔（若重逢則改「去看望退休的祖茂叔」）與當年的紅頭巾。",
+      "lineKey": "life.seasonal.y8-au-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y8-au-03.a.label",
+          "replyKey": "life.seasonal.y8-au-03.a.reply",
+          "summaryZh": "帶他去城外高坡吹風，講述承擔與守諾",
+          "effect": {
+            "stamina": -8,
+            "mood": 8,
+            "parentChild": 3
+          },
+          "rawEffectNote": "A. 體力 -8；親子 +3（無子改心情 +10）、心情 +8"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y8-au-03.b.label",
+          "replyKey": "life.seasonal.y8-au-03.b.reply",
+          "summaryZh": "回家煮一壺桂花茶，把當年舊事再溫一遍",
+          "effect": {
+            "silver": -25,
+            "energy": 8,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 銀兩 -25；親子 +3（無子改精力 +8）、精力 +8"
+        }
+      ],
+      "memoryNote": "紅頭巾被仔細收進木匣，準備日後帶進學府。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y8-WI-01",
+      "year": 8,
+      "season": "winter",
+      "size": "major",
+      "category": "child_daily",
+      "summaryZh": "【孩子 ≥14 歲出現；無孩子改為「歲末你替家裡盤點八年來存下的舊物」】歲末整理入學前的書箱與輕甲，神情比去年沉穩許多。",
+      "lineKey": "life.seasonal.y8-wi-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y8-wi-01.a.label",
+          "replyKey": "life.seasonal.y8-wi-01.a.reply",
+          "summaryZh": "一起逐件清點書卷與筆墨",
+          "effect": {
+            "energy": -10,
+            "mood": 8,
+            "parentChild": 3
+          },
+          "rawEffectNote": "A. 精力 -10；親子 +3（無子改精力 +10）、心情 +8"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y8-wi-01.b.label",
+          "replyKey": "life.seasonal.y8-wi-01.b.reply",
+          "summaryZh": "帶去大街鐵匠鋪訂製一副合身護腕",
+          "effect": {
+            "silver": -80,
+            "mood": 10,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 銀兩 -80；親子 +3（無子改體力 +10）、心情 +10"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y8-wi-01.c.label",
+          "replyKey": "life.seasonal.y8-wi-01.c.reply",
+          "summaryZh": "晚上在家煮一大鍋熱湯麵慶祝長大",
+          "effect": {
+            "silver": -50,
+            "stamina": 16,
+            "parentChild": 3
+          },
+          "rawEffectNote": "C. 銀兩 -50；體力 +16、親子 +3（無子改心情 +10）"
+        }
+      ],
+      "memoryNote": "書箱角貼著你親手寫的姓名小籤。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y8-WI-02",
+      "year": 8,
+      "season": "winter",
+      "size": "minor",
+      "category": "general_visit",
+      "summaryZh": "龐德（須已認識且在城內；否則換城內已認識剛毅武將，無人則不出現）冒雪在城外餵馬，見你路過點頭致意。",
+      "lineKey": "life.seasonal.y8-wi-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y8-wi-02.a.label",
+          "replyKey": "life.seasonal.y8-wi-02.a.reply",
+          "summaryZh": "送去一壺熱薑茶與兩塊乾餅",
+          "effect": {
+            "silver": -30,
+            "mood": 5,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 銀兩 -30；交情 +8、心情 +5"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y8-wi-02.b.label",
+          "replyKey": "life.seasonal.y8-wi-02.b.reply",
+          "summaryZh": "幫忙遞草料順便聊北方馬政",
+          "effect": {
+            "stamina": -8,
+            "mood": 6,
+            "friendship": 7
+          },
+          "rawEffectNote": "B. 體力 -8；交情 +7、心情 +6"
+        }
+      ],
+      "memoryNote": "他話不多，但隔季託人送來一根結實新馬鞭。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y8-WI-03",
+      "year": 8,
+      "season": "winter",
+      "size": "minor",
+      "category": "street_event",
+      "summaryZh": "暴雪封路前，城外柴農趕著進城賣最後一車乾柴。",
+      "lineKey": "life.seasonal.y8-wi-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y8-wi-03.a.label",
+          "replyKey": "life.seasonal.y8-wi-03.a.reply",
+          "summaryZh": "幫忙卸貨分賣賺佣金",
+          "effect": {
+            "silver": 45,
+            "stamina": -12,
+            "mood": 5
+          },
+          "rawEffectNote": "A. 體力 -12；銀兩 +45、心情 +5"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y8-wi-03.b.label",
+          "replyKey": "life.seasonal.y8-wi-03.b.reply",
+          "summaryZh": "直接包下半車乾柴囤進後院",
+          "effect": {
+            "silver": -50,
+            "stamina": 12,
+            "mood": 6
+          },
+          "rawEffectNote": "B. 銀兩 -50；體力 +12、心情 +6"
+        }
+      ],
+      "memoryNote": "後院柴堆整齊靠牆，整個寒冬不愁取暖。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y9-SP-01",
+      "year": 9,
+      "season": "spring",
+      "size": "major",
+      "category": "child_daily",
+      "summaryZh": "【改為「孩子滿 15 歲入學府那一年春季」觸發，不綁年份；若無孩子則本季改觸發「學府春季開課日，你受邀旁聽名師講學」】送孩子踏進學府大門前，在青石前院最後叮囑幾句。",
+      "lineKey": "life.seasonal.y9-sp-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y9-sp-01.a.label",
+          "replyKey": "life.seasonal.y9-sp-01.a.reply",
+          "summaryZh": "替他整好衣領，只說一句「平安盡力」",
+          "effect": {
+            "mood": 12,
+            "parentChild": 3
+          },
+          "rawEffectNote": "A. 親子 +3（無子改精力 +10）、心情 +12"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y9-sp-01.b.label",
+          "replyKey": "life.seasonal.y9-sp-01.b.reply",
+          "summaryZh": "塞進一包家常點心與備用零錢",
+          "effect": {
+            "silver": -60,
+            "stamina": 8,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 銀兩 -60；親子 +3（無子改心情 +10）、體力 +8"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y9-sp-01.c.label",
+          "replyKey": "life.seasonal.y9-sp-01.c.reply",
+          "summaryZh": "陪他在學府前院梅樹下多走一圈",
+          "effect": {
+            "energy": -6,
+            "mood": 10,
+            "parentChild": 3
+          },
+          "rawEffectNote": "C. 精力 -6；親子 +3（無子改心情 +8）、心情 +10"
+        }
+      ],
+      "memoryNote": "學府前院那棵開滿花的梅樹，成了往後每次來探望的地標。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y9-SP-02",
+      "year": 9,
+      "season": "spring",
+      "size": "minor",
+      "category": "street_event",
+      "summaryZh": "學府開學季，書鋪筆墨銷量暴增，老闆忙不過來。",
+      "lineKey": "life.seasonal.y9-sp-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y9-sp-02.a.label",
+          "replyKey": "life.seasonal.y9-sp-02.a.reply",
+          "summaryZh": "抽空幫忙包紙裝盒賺工錢",
+          "effect": {
+            "silver": 40,
+            "energy": -10,
+            "mood": 5
+          },
+          "rawEffectNote": "A. 精力 -10；銀兩 +40、心情 +5"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y9-sp-02.b.label",
+          "replyKey": "life.seasonal.y9-sp-02.b.reply",
+          "summaryZh": "順手多買幾刀宣紙備著",
+          "effect": {
+            "silver": -35,
+            "energy": 10,
+            "mood": 6
+          },
+          "rawEffectNote": "B. 銀兩 -35；精力 +10、心情 +6"
+        }
+      ],
+      "memoryNote": "書鋪老闆笑道「每年開學都靠你救場」。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y9-SP-03",
+      "year": 9,
+      "season": "spring",
+      "size": "minor",
+      "category": "general_visit",
+      "summaryZh": "姜維或陸遜（須已認識且在城內；否則換城內已認識儒將，無人則不出現）在學府外偶遇，談起年輕時求學趣事。",
+      "lineKey": "life.seasonal.y9-sp-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y9-sp-03.a.label",
+          "replyKey": "life.seasonal.y9-sp-03.a.reply",
+          "summaryZh": "邀去茶館喝茶續聊",
+          "effect": {
+            "silver": -35,
+            "mood": 8,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 銀兩 -35；交情 +8、心情 +8"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y9-sp-03.b.label",
+          "replyKey": "life.seasonal.y9-sp-03.b.reply",
+          "summaryZh": "請教幾本適合少年讀的兵書",
+          "effect": {
+            "energy": 2,
+            "friendship": 7
+          },
+          "rawEffectNote": "B. 精力 -6；交情 +7、精力 +8"
+        }
+      ],
+      "memoryNote": "他開出的三本書單被你夾在書架第一格。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y9-SU-01",
+      "year": 9,
+      "season": "summer",
+      "size": "major",
+      "category": "street_event",
+      "summaryZh": "【開工前先查重複】盛夏江岸商旅雲集，舉辦「江岸納涼市集」（無酒，全為茶飲與手工藝）。",
+      "lineKey": "life.seasonal.y9-su-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y9-su-01.a.label",
+          "replyKey": "life.seasonal.y9-su-01.a.reply",
+          "summaryZh": "趁貨源足買進一批耐放軍糧",
+          "effect": {
+            "silver": -100,
+            "grain": 155,
+            "mood": 5
+          },
+          "rawEffectNote": "A. 銀兩 -100；軍糧 +155、心情 +5"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y9-su-01.b.label",
+          "replyKey": "life.seasonal.y9-su-01.b.reply",
+          "summaryZh": "幫忙市集管事核對攤位費領津貼",
+          "effect": {
+            "silver": 65,
+            "energy": -12,
+            "mood": 6
+          },
+          "rawEffectNote": "B. 精力 -12；銀兩 +65、心情 +6"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y9-su-01.c.label",
+          "replyKey": "life.seasonal.y9-su-01.c.reply",
+          "summaryZh": "挑幾件清涼竹器與瓜果帶回家",
+          "effect": {
+            "silver": -55,
+            "stamina": 12,
+            "mood": 10
+          },
+          "rawEffectNote": "C. 銀兩 -55；體力 +12、心情 +10"
+        }
+      ],
+      "memoryNote": "桌上多了一把編工精細的小竹扇。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y9-SU-02",
+      "year": 9,
+      "season": "summer",
+      "size": "minor",
+      "category": "general_visit",
+      "summaryZh": "孫策或周泰（須已認識且在城內；否則換城內已認識江東／武系武將，無人則不出現）夏日在河岸試新船槳。",
+      "lineKey": "life.seasonal.y9-su-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y9-su-02.a.label",
+          "replyKey": "life.seasonal.y9-su-02.a.reply",
+          "summaryZh": "上前試划一小段練練臂力",
+          "effect": {
+            "stamina": -12,
+            "mood": 8,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 體力 -12；交情 +8、心情 +8"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y9-su-02.b.label",
+          "replyKey": "life.seasonal.y9-su-02.b.reply",
+          "summaryZh": "買兩壺涼茶分船工解暑",
+          "effect": {
+            "silver": -35,
+            "friendship": 8
+          },
+          "rawEffectNote": "B. 銀兩 -35；交情 +5、交情(街坊) +3"
+        }
+      ],
+      "memoryNote": "船工們夏天見你經過河岸都會遠遠揮手。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y9-SU-03",
+      "year": 9,
+      "season": "summer",
+      "size": "minor",
+      "category": "child_daily",
+      "summaryZh": "【孩子已入學府時出現；無孩子改為「你夏日整理府裡書信」】孩子從學府寄回第一封報平安家書，字跡工整許多。",
+      "lineKey": "life.seasonal.y9-su-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y9-su-03.a.label",
+          "replyKey": "life.seasonal.y9-su-03.a.reply",
+          "summaryZh": "立刻提筆回一封長信勉勵",
+          "effect": {
+            "energy": -8,
+            "mood": 10,
+            "parentChild": 3
+          },
+          "rawEffectNote": "A. 精力 -8；親子 +3（無子改精力 +8）、心情 +10"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y9-su-03.b.label",
+          "replyKey": "life.seasonal.y9-su-03.b.reply",
+          "summaryZh": "備一盒家常點心託人捎去學府",
+          "effect": {
+            "silver": -35,
+            "mood": 8,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 銀兩 -35；親子 +3（無子改心情 +8）、心情 +8"
+        }
+      ],
+      "memoryNote": "那封第一號家書被妥善收在書案抽屜裡。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y9-AU-01",
+      "year": 9,
+      "season": "autumn",
+      "size": "major",
+      "category": "general_visit",
+      "summaryZh": "司馬懿或陳群（須已認識且在城內；否則換城內已認識內政重臣，無人則不出現）路過本城考察秋稅與農桑。",
+      "lineKey": "life.seasonal.y9-au-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y9-au-01.a.label",
+          "replyKey": "life.seasonal.y9-au-01.a.reply",
+          "summaryZh": "陪同走訪糧行介紹本城民情",
+          "effect": {
+            "energy": -10,
+            "mood": 8,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 精力 -10；交情 +8、心情 +8"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y9-au-01.b.label",
+          "replyKey": "life.seasonal.y9-au-01.b.reply",
+          "summaryZh": "備清茶細談地方儲糧與救荒",
+          "effect": {
+            "silver": -55,
+            "energy": 8,
+            "friendship": 8
+          },
+          "rawEffectNote": "B. 銀兩 -55；交情 +8、精力 +8"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y9-au-01.c.label",
+          "replyKey": "life.seasonal.y9-au-01.c.reply",
+          "summaryZh": "協助抄錄本季物價表賺公費",
+          "effect": {
+            "silver": 60,
+            "energy": -12,
+            "friendship": 6
+          },
+          "rawEffectNote": "C. 精力 -12；銀兩 +60、交情 +6"
+        }
+      ],
+      "memoryNote": "他讚許本城帳目清楚，臨走拱手致謝。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y9-AU-02",
+      "year": 9,
+      "season": "autumn",
+      "size": "minor",
+      "category": "street_event",
+      "summaryZh": "秋高氣爽，藥鋪曬藥場缺人手翻曬當歸與黃耆。",
+      "lineKey": "life.seasonal.y9-au-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y9-au-02.a.label",
+          "replyKey": "life.seasonal.y9-au-02.a.reply",
+          "summaryZh": "幫忙翻曬半天換兩帖補身藥材",
+          "effect": {
+            "stamina": 6,
+            "mood": 6
+          },
+          "rawEffectNote": "A. 體力 -10；體力 +16、心情 +6"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y9-au-02.b.label",
+          "replyKey": "life.seasonal.y9-au-02.b.reply",
+          "summaryZh": "買一批菊花茶帶回家潤秋燥",
+          "effect": {
+            "silver": -30,
+            "energy": 10,
+            "mood": 6
+          },
+          "rawEffectNote": "B. 銀兩 -30；精力 +10、心情 +6"
+        }
+      ],
+      "memoryNote": "滿屋子淡淡的菊花與草藥清香。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y9-AU-03",
+      "year": 9,
+      "season": "autumn",
+      "size": "minor",
+      "category": "child_daily",
+      "summaryZh": "【孩子已入學府時出現；無孩子改為「秋日你去學府外看秋葉散步」】孩子秋假返家一天，主動下廚煮了一碗清湯麵給你。",
+      "lineKey": "life.seasonal.y9-au-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y9-au-03.a.label",
+          "replyKey": "life.seasonal.y9-au-03.a.reply",
+          "summaryZh": "邊吃邊誇手藝進步，細問學府近況",
+          "effect": {
+            "stamina": 12,
+            "mood": 10,
+            "parentChild": 3
+          },
+          "rawEffectNote": "A. 體力 +12、親子 +3（無子改心情 +8）、心情 +10"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y9-au-03.b.label",
+          "replyKey": "life.seasonal.y9-au-03.b.reply",
+          "summaryZh": "飯後陪他把院裡落葉一起掃乾淨",
+          "effect": {
+            "stamina": -6,
+            "mood": 8,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 體力 -6；親子 +3（無子改體力 +8）、心情 +8"
+        }
+      ],
+      "memoryNote": "雖然湯頭淡了一點，卻是你今年吃過最暖的一碗麵。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y9-WI-01",
+      "year": 9,
+      "season": "winter",
+      "size": "major",
+      "category": "general_visit",
+      "summaryZh": "諸葛亮或周瑜（須已認識且在城內；否則換城內已認識頂尖謀士，無人則不出現）冬夜訪府，圍爐煮茶共論天下大勢（無酒）。",
+      "lineKey": "life.seasonal.y9-wi-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y9-wi-01.a.label",
+          "replyKey": "life.seasonal.y9-wi-01.a.reply",
+          "summaryZh": "備上珍藏好茶徹夜長談",
+          "effect": {
+            "silver": -65,
+            "energy": 10,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 銀兩 -65；交情 +8、精力 +10"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y9-wi-01.b.label",
+          "replyKey": "life.seasonal.y9-wi-01.b.reply",
+          "summaryZh": "請教來年軍糧與城防佈局",
+          "effect": {
+            "grain": 100,
+            "energy": -10,
+            "friendship": 7
+          },
+          "rawEffectNote": "B. 精力 -10；軍糧 +100、交情 +7"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y9-wi-01.c.label",
+          "replyKey": "life.seasonal.y9-wi-01.c.reply",
+          "summaryZh": "若孩子在家則喚來旁聽長見識（無子改獨自記筆記）",
+          "effect": {
+            "energy": -8,
+            "friendship": 8,
+            "parentChild": 3
+          },
+          "rawEffectNote": "C. 精力 -8；親子 +3（無子改精力 +12）、交情 +8"
+        }
+      ],
+      "memoryNote": "炭火旁留著幾張畫滿山川箭頭的草紙。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y9-WI-02",
+      "year": 9,
+      "season": "winter",
+      "size": "minor",
+      "category": "street_event",
+      "summaryZh": "歲末外地客商來不及採辦年貨，託你代跑三家老店。",
+      "lineKey": "life.seasonal.y9-wi-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y9-wi-02.a.label",
+          "replyKey": "life.seasonal.y9-wi-02.a.reply",
+          "summaryZh": "熟門熟路代辦齊全賺跑腿費",
+          "effect": {
+            "silver": 50,
+            "stamina": -10,
+            "mood": 5
+          },
+          "rawEffectNote": "A. 體力 -10；銀兩 +50、心情 +5"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y9-wi-02.b.label",
+          "replyKey": "life.seasonal.y9-wi-02.b.reply",
+          "summaryZh": "順便幫自己家也多買份年糕",
+          "effect": {
+            "silver": -35,
+            "stamina": 10,
+            "mood": 8
+          },
+          "rawEffectNote": "B. 銀兩 -35；體力 +10、心情 +8"
+        }
+      ],
+      "memoryNote": "老店掌櫃們見你像見自家親戚一樣熟稔。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y9-WI-03",
+      "year": 9,
+      "season": "winter",
+      "size": "minor",
+      "category": "child_daily",
+      "summaryZh": "【孩子 ≥15 歲出現；無孩子改為「你歲末重讀往年舊日記」】除夕圍爐時，孩子說明年就要結業，想替家裡分擔更多事。",
+      "lineKey": "life.seasonal.y9-wi-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y9-wi-03.a.label",
+          "replyKey": "life.seasonal.y9-wi-03.a.reply",
+          "summaryZh": "微笑點頭，把家裡庫房鑰匙交給他熟悉",
+          "effect": {
+            "mood": 10,
+            "parentChild": 3
+          },
+          "rawEffectNote": "A. 親子 +3（無子改精力 +8）、心情 +10"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y9-wi-03.b.label",
+          "replyKey": "life.seasonal.y9-wi-03.b.reply",
+          "summaryZh": "告訴他先顧好自己身體，家裡永遠是後盾",
+          "effect": {
+            "stamina": 8,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 親子 +3（無子改心情 +10）、體力 +8"
+        }
+      ],
+      "memoryNote": "那串溫熱的銅鑰匙在燈火下泛著光。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y10-SP-01",
+      "year": 10,
+      "season": "spring",
+      "size": "major",
+      "category": "child_daily",
+      "summaryZh": "【改為「孩子滿 16 歲學府結業那一年春季」觸發，不綁年份；若無孩子則本季改觸發「十年老友齊聚茶館，回顧一路風雨」】學府結業典禮前夕，孩子把紅頭巾工整繫在腰間（或護腕旁），準備迎向首次領兵。",
+      "lineKey": "life.seasonal.y10-sp-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y10-sp-01.a.label",
+          "replyKey": "life.seasonal.y10-sp-01.a.reply",
+          "summaryZh": "親手替他繫緊紅頭巾，道一聲保重",
+          "effect": {
+            "mood": 12,
+            "parentChild": 3
+          },
+          "rawEffectNote": "A. 親子 +3（無子改心情 +12）、心情 +12"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y10-sp-01.b.label",
+          "replyKey": "life.seasonal.y10-sp-01.b.reply",
+          "summaryZh": "帶他走一遍大街向一路照應的掌櫃辭行",
+          "effect": {
+            "energy": -8,
+            "friendship": 6,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 精力 -8；親子 +3（無子改交情(街坊) +8）、交情(街坊) +6"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y10-sp-01.c.label",
+          "replyKey": "life.seasonal.y10-sp-01.c.reply",
+          "summaryZh": "備妥一桌家常好菜替他餞行（無酒，以茶代酒）",
+          "effect": {
+            "silver": -70,
+            "stamina": 16,
+            "parentChild": 3
+          },
+          "rawEffectNote": "C. 銀兩 -70；體力 +16、親子 +3（無子改心情 +10）"
+        }
+      ],
+      "memoryNote": "當年院裡那棵小桃樹，今年春天正好第一次盛開。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y10-SP-02",
+      "year": 10,
+      "season": "spring",
+      "size": "minor",
+      "category": "street_event",
+      "summaryZh": "春季軍需採買開始，大街各店合力趕製乾糧與布靴。",
+      "lineKey": "life.seasonal.y10-sp-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y10-sp-02.a.label",
+          "replyKey": "life.seasonal.y10-sp-02.a.reply",
+          "summaryZh": "幫忙統籌各店交貨領津貼",
+          "effect": {
+            "silver": 45,
+            "energy": -10,
+            "mood": 6
+          },
+          "rawEffectNote": "A. 精力 -10；銀兩 +45、心情 +6"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y10-sp-02.b.label",
+          "replyKey": "life.seasonal.y10-sp-02.b.reply",
+          "summaryZh": "自費多買一批布靴捐給新兵",
+          "effect": {
+            "silver": -55,
+            "grain": 75,
+            "mood": 8
+          },
+          "rawEffectNote": "B. 銀兩 -55；軍糧 +75、心情 +8"
+        }
+      ],
+      "memoryNote": "新兵隊列走過大街時整齊有力。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y10-SP-03",
+      "year": 10,
+      "season": "spring",
+      "size": "minor",
+      "category": "general_visit",
+      "summaryZh": "趙雲或張遼（須已認識且在城內；否則換城內已認識名將，無人則不出現）來府道賀，回想起多年來在城裡的幾次交情。",
+      "lineKey": "life.seasonal.y10-sp-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y10-sp-03.a.label",
+          "replyKey": "life.seasonal.y10-sp-03.a.reply",
+          "summaryZh": "在庭院茶桌共飲清茶敘舊",
+          "effect": {
+            "silver": -35,
+            "mood": 10,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 銀兩 -35；交情 +8、心情 +10"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y10-sp-03.b.label",
+          "replyKey": "life.seasonal.y10-sp-03.b.reply",
+          "summaryZh": "請教初次領兵最該留心的三件事",
+          "effect": {
+            "energy": 2,
+            "friendship": 8
+          },
+          "rawEffectNote": "B. 精力 -6；交情 +8、精力 +8"
+        }
+      ],
+      "memoryNote": "庭院柱腳當年那道淺槍印，如今摸起來都圓潤了。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y10-SU-01",
+      "year": 10,
+      "season": "summer",
+      "size": "major",
+      "category": "street_event",
+      "summaryZh": "【開工前先查重複】盛夏城外舉辦「十年安民校場大演武」，全城百姓圍觀喝采。",
+      "lineKey": "life.seasonal.y10-su-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y10-su-01.a.label",
+          "replyKey": "life.seasonal.y10-su-01.a.reply",
+          "summaryZh": "贊助茶水站與遮陽棚讓百姓安心看演武",
+          "effect": {
+            "silver": -85,
+            "mood": 12,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 銀兩 -85；交情(街坊) +8、心情 +12"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y10-su-01.b.label",
+          "replyKey": "life.seasonal.y10-su-01.b.reply",
+          "summaryZh": "協助校場清點器械帳目領公費",
+          "effect": {
+            "silver": 60,
+            "energy": -12,
+            "mood": 6
+          },
+          "rawEffectNote": "B. 精力 -12；銀兩 +60、心情 +6"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y10-su-01.c.label",
+          "replyKey": "life.seasonal.y10-su-01.c.reply",
+          "summaryZh": "帶家人朋友一起到看台鼓掌助威",
+          "effect": {
+            "stamina": -8,
+            "mood": 10,
+            "parentChild": 3
+          },
+          "rawEffectNote": "C. 體力 -8；親子 +3（無子改心情 +12）、心情 +10"
+        }
+      ],
+      "memoryNote": "滿場喝采聲在夏日晴空下迴盪許久。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y10-SU-02",
+      "year": 10,
+      "season": "summer",
+      "size": "minor",
+      "category": "general_visit",
+      "summaryZh": "關羽或黃忠（須已認識且在城內；否則換城內已認識老將，無人則不出現）演武後在樹蔭下歇腳，稱讚本城風氣紮實。",
+      "lineKey": "life.seasonal.y10-su-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y10-su-02.a.label",
+          "replyKey": "life.seasonal.y10-su-02.a.reply",
+          "summaryZh": "遞上冰鎮酸梅湯寒暄",
+          "effect": {
+            "silver": -30,
+            "mood": 6,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 銀兩 -30；交情 +8、心情 +6"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y10-su-02.b.label",
+          "replyKey": "life.seasonal.y10-su-02.b.reply",
+          "summaryZh": "虛心請教軍心維繫之道",
+          "effect": {
+            "energy": 2,
+            "friendship": 7
+          },
+          "rawEffectNote": "B. 精力 -6；交情 +7、精力 +8"
+        }
+      ],
+      "memoryNote": "老將撫鬚一笑，說這座城這些年真沒白經營。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y10-SU-03",
+      "year": 10,
+      "season": "summer",
+      "size": "minor",
+      "category": "child_daily",
+      "summaryZh": "【孩子已結業時出現；無孩子改為「盛夏你收到遠方老友寄來的平安信」】孩子首次外出巡防歸來，曬黑了一圈卻神采奕奕。",
+      "lineKey": "life.seasonal.y10-su-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y10-su-03.a.label",
+          "replyKey": "life.seasonal.y10-su-03.a.reply",
+          "summaryZh": "端出提前冰好的甜瓜解暑聽他講見聞",
+          "effect": {
+            "silver": -25,
+            "stamina": 10,
+            "parentChild": 3
+          },
+          "rawEffectNote": "A. 銀兩 -25；體力 +10、親子 +3（無子改心情 +10）"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y10-su-03.b.label",
+          "replyKey": "life.seasonal.y10-su-03.b.reply",
+          "summaryZh": "幫他檢查輕甲與行囊有無磨損",
+          "effect": {
+            "stamina": -6,
+            "mood": 8,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 體力 -6；親子 +3（無子改精力 +8）、心情 +8"
+        }
+      ],
+      "memoryNote": "他把巡防路上畫的一張小地形圖遞給你收藏。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y10-AU-01",
+      "year": 10,
+      "season": "autumn",
+      "size": "major",
+      "category": "general_visit",
+      "summaryZh": "華佗或魯肅（須已認識且在城內；否則換城內已認識文臣／名醫，無人則不出現）秋日回訪本城，感嘆十年間市井越發興旺。",
+      "lineKey": "life.seasonal.y10-au-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y10-au-01.a.label",
+          "replyKey": "life.seasonal.y10-au-01.a.reply",
+          "summaryZh": "陪他重走一遍當年結識的大街老店",
+          "effect": {
+            "stamina": -8,
+            "mood": 10,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 體力 -8；交情 +8、心情 +10"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y10-au-01.b.label",
+          "replyKey": "life.seasonal.y10-au-01.b.reply",
+          "summaryZh": "捐出一批新收秋糧充實義倉",
+          "effect": {
+            "grain": -75,
+            "friendship": 8
+          },
+          "rawEffectNote": "B. 軍糧 -75；交情 +5、交情(街坊) +3"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y10-au-01.c.label",
+          "replyKey": "life.seasonal.y10-au-01.c.reply",
+          "summaryZh": "在茶館二樓靠窗位細品秋茶聊十年變化",
+          "effect": {
+            "silver": -50,
+            "energy": 10,
+            "friendship": 8
+          },
+          "rawEffectNote": "C. 銀兩 -50；交情 +8、精力 +10"
+        }
+      ],
+      "memoryNote": "老店掌櫃們一路出來打招呼，滿街都是熟面孔。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y10-AU-02",
+      "year": 10,
+      "season": "autumn",
+      "size": "minor",
+      "category": "street_event",
+      "summaryZh": "第十年秋收大豐，糧行邀你幫忙主持新糧分倉結算。",
+      "lineKey": "life.seasonal.y10-au-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y10-au-02.a.label",
+          "replyKey": "life.seasonal.y10-au-02.a.reply",
+          "summaryZh": "協助結算賺取酬金",
+          "effect": {
+            "silver": 50,
+            "energy": -10,
+            "mood": 6
+          },
+          "rawEffectNote": "A. 精力 -10；銀兩 +50、心情 +6"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y10-au-02.b.label",
+          "replyKey": "life.seasonal.y10-au-02.b.reply",
+          "summaryZh": "把酬金直接折成上等新米運回府倉",
+          "effect": {
+            "grain": 95,
+            "energy": -10,
+            "mood": 6
+          },
+          "rawEffectNote": "B. 精力 -10；軍糧 +95、心情 +6"
+        }
+      ],
+      "memoryNote": "倉門貼上滿滿的大紅封條，今年特別踏實。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y10-AU-03",
+      "year": 10,
+      "season": "autumn",
+      "size": "minor",
+      "category": "child_daily",
+      "summaryZh": "【孩子 ≥16 歲出現；無孩子改為「你秋夜在院裡賞月整理十年帳冊」】秋夜孩子主動泡了一壺熱茶端給你，感謝這些年的養育。",
+      "lineKey": "life.seasonal.y10-au-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y10-au-03.a.label",
+          "replyKey": "life.seasonal.y10-au-03.a.reply",
+          "summaryZh": "接過熱茶細細品嚐，笑說往後換你多照看家裡",
+          "effect": {
+            "energy": 10,
+            "parentChild": 3
+          },
+          "rawEffectNote": "A. 親子 +3（無子改心情 +10）、精力 +10"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y10-au-03.b.label",
+          "replyKey": "life.seasonal.y10-au-03.b.reply",
+          "summaryZh": "翻出小時候留下的那張工整字帖一起笑談往事",
+          "effect": {
+            "mood": 12,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 親子 +3（無子改心情 +12）、心情 +12"
+        }
+      ],
+      "memoryNote": "那張貼在門後的舊字帖邊角已微微捲起，卻依然清晰。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y10-WI-01",
+      "year": 10,
+      "season": "winter",
+      "size": "major",
+      "category": "street_event",
+      "summaryZh": "【接在既有歲末／春聯氛圍上不重疊】第十年歲末，大街街坊自發合辦「十年安居燈火茶會」（全程熱茶點心無酒）。",
+      "lineKey": "life.seasonal.y10-wi-01.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y10-wi-01.a.label",
+          "replyKey": "life.seasonal.y10-wi-01.a.reply",
+          "summaryZh": "出資添購百盞紅燈籠點亮整條大街",
+          "effect": {
+            "silver": -85,
+            "mood": 14,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 銀兩 -85；交情(街坊) +8、心情 +14"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y10-wi-01.b.label",
+          "replyKey": "life.seasonal.y10-wi-01.b.reply",
+          "summaryZh": "帶孩子逐攤向老掌櫃道謝話家常（無子改獨自道謝）",
+          "effect": {
+            "stamina": -6,
+            "mood": 12,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 體力 -6；親子 +3（無子改交情(街坊) +8）、心情 +12"
+        },
+        {
+          "id": "c",
+          "labelKey": "life.seasonal.y10-wi-01.c.label",
+          "replyKey": "life.seasonal.y10-wi-01.c.reply",
+          "summaryZh": "協助統籌茶會收支領取街坊謝禮",
+          "effect": {
+            "silver": 55,
+            "energy": -10,
+            "mood": 8
+          },
+          "rawEffectNote": "C. 精力 -10；銀兩 +55、心情 +8"
+        }
+      ],
+      "memoryNote": "整條大街燈火通明，每一家店門前都掛著暖紅燈籠。",
+      "durationNote": "3 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y10-WI-02",
+      "year": 10,
+      "season": "winter",
+      "size": "minor",
+      "category": "general_visit",
+      "summaryZh": "城內交情最高的一位已認識武將（無人則改由街坊老掌櫃）雪夜登門送來歲末賀禮。",
+      "lineKey": "life.seasonal.y10-wi-02.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y10-wi-02.a.label",
+          "replyKey": "life.seasonal.y10-wi-02.a.reply",
+          "summaryZh": "留對方在暖閣喝壺熱茶互道珍重",
+          "effect": {
+            "mood": 10,
+            "friendship": 8
+          },
+          "rawEffectNote": "A. 交情 +8、心情 +10"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y10-wi-02.b.label",
+          "replyKey": "life.seasonal.y10-wi-02.b.reply",
+          "summaryZh": "回贈一包自家備好的年節茶點",
+          "effect": {
+            "silver": -35,
+            "stamina": 8,
+            "friendship": 8
+          },
+          "rawEffectNote": "B. 銀兩 -35；交情 +8、體力 +8"
+        }
+      ],
+      "memoryNote": "一句「明年也請多指教」，替十年生活圈畫下溫暖句點。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    },
+    {
+      "id": "Y10-WI-03",
+      "year": 10,
+      "season": "winter",
+      "size": "minor",
+      "category": "child_daily",
+      "summaryZh": "【孩子 ≥16 歲出現；無孩子改為「第十年除夕你在庭院看雪迎新年」】第十年除夕守歲，窗外落雪，屋內炭火正暖。",
+      "lineKey": "life.seasonal.y10-wi-03.line",
+      "choices": [
+        {
+          "id": "a",
+          "labelKey": "life.seasonal.y10-wi-03.a.label",
+          "replyKey": "life.seasonal.y10-wi-03.a.reply",
+          "summaryZh": "一家人靜靜守歲，許下下一個十年的願望",
+          "effect": {
+            "stamina": 10,
+            "energy": 10,
+            "parentChild": 3
+          },
+          "rawEffectNote": "A. 親子 +3（無子改心情 +12）、體力 +10、精力 +10"
+        },
+        {
+          "id": "b",
+          "labelKey": "life.seasonal.y10-wi-03.b.label",
+          "replyKey": "life.seasonal.y10-wi-03.b.reply",
+          "summaryZh": "把這十年的小物件（紅頭巾、字帖、鵝卵石）一起放進紀念木匣",
+          "effect": {
+            "mood": 12,
+            "parentChild": 3
+          },
+          "rawEffectNote": "B. 親子 +3（無子改精力 +12）、心情 +12"
+        }
+      ],
+      "memoryNote": "木匣合上時，十年四季的每個小畫面都在心裡閃過一遍。",
+      "durationNote": "1 分鐘",
+      "firstVersionArt": "existing_event_dialog_and_scene"
+    }
+  ]
+}
