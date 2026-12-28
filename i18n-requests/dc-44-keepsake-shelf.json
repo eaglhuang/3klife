@@ -1,0 +1,145 @@
+{
+  "task": "dc-44-keepsake-shelf",
+  "requests": [
+    {
+      "key": "ui.keepsake.title",
+      "zhTW": "信物收藏（{0}／{1}）",
+      "screen": "lobby",
+      "maxWidth": 17,
+      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
+    },
+    {
+      "key": "ui.keepsake.note",
+      "zhTW": "試看版：照目前的紀錄顯示，還不會保存。",
+      "screen": "lobby",
+      "maxWidth": 23,
+      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
+    },
+    {
+      "key": "ui.keepsake.ok",
+      "zhTW": "收好了",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
+    },
+    {
+      "key": "ui.keepsake.entry",
+      "zhTW": "收藏 {0}/{1}",
+      "screen": "lobby",
+      "maxWidth": 14,
+      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
+    },
+    {
+      "key": "ui.keepsake.owned",
+      "zhTW": "已得 ◆ {0}",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
+    },
+    {
+      "key": "ui.keepsake.locked",
+      "zhTW": "未得 ◇ {0}：{1}",
+      "screen": "lobby",
+      "maxWidth": 16,
+      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
+    },
+    {
+      "key": "ui.keepsake.sworn_book.name",
+      "zhTW": "金蘭譜",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
+    },
+    {
+      "key": "ui.keepsake.sworn_book.how",
+      "zhTW": "有人結義",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
+    },
+    {
+      "key": "ui.keepsake.first_win.name",
+      "zhTW": "首捷戰旗",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
+    },
+    {
+      "key": "ui.keepsake.first_win.how",
+      "zhTW": "打一場勝仗",
+      "screen": "lobby",
+      "maxWidth": 9,
+      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
+    },
+    {
+      "key": "ui.keepsake.graduate_cap.name",
+      "zhTW": "結業冠帶",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
+    },
+    {
+      "key": "ui.keepsake.graduate_cap.how",
+      "zhTW": "第一次結業",
+      "screen": "lobby",
+      "maxWidth": 9,
+      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
+    },
+    {
+      "key": "ui.keepsake.top_list.name",
+      "zhTW": "甲等榜文",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
+    },
+    {
+      "key": "ui.keepsake.top_list.how",
+      "zhTW": "結業拿甲以上",
+      "screen": "lobby",
+      "maxWidth": 10,
+      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
+    },
+    {
+      "key": "ui.keepsake.village_tag.name",
+      "zhTW": "里正木牌",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
+    },
+    {
+      "key": "ui.keepsake.village_tag.how",
+      "zhTW": "第一次出巡",
+      "screen": "lobby",
+      "maxWidth": 9,
+      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
+    },
+    {
+      "key": "ui.keepsake.apron.name",
+      "zhTW": "粗布圍裙",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
+    },
+    {
+      "key": "ui.keepsake.apron.how",
+      "zhTW": "第一次打工",
+      "screen": "lobby",
+      "maxWidth": 9,
+      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
+    },
+    {
+      "key": "ui.keepsake.first_coin.name",
+      "zhTW": "第一枚市錢",
+      "screen": "lobby",
+      "maxWidth": 9,
+      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
+    },
+    {
+      "key": "ui.keepsake.first_coin.how",
+      "zhTW": "第一次市集買賣",
+      "screen": "lobby",
+      "maxWidth": 11,
+      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
+    }
+  ]
+}

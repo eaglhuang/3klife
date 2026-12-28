@@ -121,6 +121,8 @@ import { percentStatOf } from '../../core/systems/StatLayers';
 import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
 import { watchSkyDay } from '../life/SkyDayWatch';
 import { idleHintEnabled, lastCampaignSeason, offerIdleHint, otherHintActive } from '../coreux/IdleHint';
+import { keepsakeShelfEnabled, mountKeepsakeEntry } from '../coreux/KeepsakeShelf';
+import { PLAYER_SELLER_ID } from '../../core/economy/PlayerMarketListing';
 import { PROPOSAL_REPLY_HINT } from '../../core/systems/RivalPlayerEvents';
 import { pendingRivalProposal } from '../../core/systems/RivalProposals';
 import { rivalProposalCard } from '../core/RivalProposalCardModel';
@@ -4614,6 +4616,23 @@ export class LobbyScene extends Component {
         }, (key, ...args) => services().i18n.t(key, ...args));
     }
 
+    /** ?keepsake=1（僅預覽版）：大廳的信物收藏入口（只讀） */
+    private _mountKeepsakeEntry(hall: Node): void {
+        if (!keepsakeShelfEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search)) return;
+        mountKeepsakeEntry(hall, this.node, () => {
+            const session = services().session;
+            return {
+                anyWin: session.roster.some((g) => ((g as { battleRecord?: { wins?: number } }).battleRecord?.wins ?? 0) > 0),
+                sworn: session.swornState().pacts.length > 0,
+                grade: session.lastAcademyGraduate?.grade ?? null,
+                outing: session.hasOutingRecord,
+                worked: Object.keys(session.lifeWorkQuota.counts).length > 0,
+                traded: session.groceryMarket.log.length > 0
+                    || session.marketListings.some((l) => l.buyerId === PLAYER_SELLER_ID || (l.sellerId === PLAYER_SELLER_ID && l.settledAt !== null)),
+            };
+        }, (key, ...args) => services().i18n.t(key, ...args));
+    }
+
     /** 開場商品：有別的窗開著就排隊 */
     private _openOpeningOffer(): void {
         const popup = this._wishOffer?.openingOfferPopup;
@@ -7089,6 +7108,7 @@ export class LobbyScene extends Component {
         const host = await this._mountPreviewScreenHost('LobbyHallHost', 'lobby-hall-screen');
         this._lobbyHallHost = host;
         mountWorldDigestEntry(host.node, this.node, () => services().session);
+        this._mountKeepsakeEntry(host.node);
         // 大廳底欄與城池底欄同一套分類：點了展開城池子選單（轉蛋等入口都在裡面），不再各自直達單一功能
         const dockCategory: Record<LobbyHallDockId, LobbyCategoryId> = {
             sortie: 'sortie', generals: 'generals', domestic: 'domestic', training: 'nurture', shop: 'shop',

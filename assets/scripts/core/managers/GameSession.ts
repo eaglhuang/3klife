@@ -7308,6 +7308,8 @@ export class GameSession implements AcademyRecordPort {
         this._cityEconomy = { ...this._cityEconomy, morale: clampMorale(before + Math.trunc(delta)) };
         return this._cityEconomy.morale - before;
     }
+    /** 是否出過巡（出巡民心入帳過，只讀） */
+    public get hasOutingRecord(): boolean { return this._cityEconomy.outingSeason !== undefined; }
 
     /** 出巡結果寫回民心（PROG-2-12586）；每季 ±10 上限的累計存在 cityEconomy.outingSeason（同一次存檔），回傳實際增減量 */
     public applyOutingMorale(delta: number, totalSeasons: number): number {
