@@ -162,6 +162,20 @@ test('戰場：BattleScene 的視角鈕只在 _bigHeadViewGateOn() 為真時接�
     assert.ok(gateBody.includes('bigHeadViewEnabled('), '閘門未呼叫 bigHeadViewEnabled');
 });
 
+test('大廳：全關時掛載數為 0；binder 的糧草監聽掛上包在 V66_TOP_RES_TAP 閘門內，釋放仍無條件', () => {
+    assert.strictEqual(v66Tap.V66_TOP_RES_TAP, false);
+    const src = headSource('assets/scripts/ui/core/LobbyHallScreenBinder.ts');
+    const mountSite = 'if (V66_TOP_RES_TAP) {\n            this._v66ResTapOff = bindV66ResTapReceiver(services().event';
+    assert.ok(src.includes(mountSite), '掛上呼叫沒有被 V66_TOP_RES_TAP 閘門包住');
+    assert.ok(src.includes("import { V66_TOP_RES_TAP } from './V66TopResTap';"), 'binder 未 import 開關');
+    assert.ok(/releaseV66ResTap\(\): void \{[\s\S]*?for \(const off of offs\) off\(\);/.test(src), 'releaseV66ResTap 應維持無條件取消');
+    // 全關時閘門不進入，mock 事件匯流排 on 計數為 0
+    const b = countingBus();
+    if (v66Tap.V66_TOP_RES_TAP) bindV66ResTapReceiver(b.bus, { openGranary: () => {} });
+    assert.strictEqual(b.stats.on, 0, '全關時 on 計數應為 0');
+    assert.strictEqual(b.activeCount(), 0);
+});
+
 // ---- 缺口（無法靜態或現況不成立，誠實標示，不算通過）----
 
 test.todo('缺口 1：worldTableOn 資料檔預設為 true（pkg/1230-a 亦然），城卡「打探／買賣糧」與糧倉入口實際預設會出現，與 pkg 行為不同；需決定是否另開獨立糧倉開關');

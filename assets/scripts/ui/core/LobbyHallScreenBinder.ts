@@ -60,6 +60,7 @@ import { LobbyAttackNotice } from './LobbyAttackNotice';
 import { WorldMapEntry } from '../world/WorldMapEntry';
 import { mountSeasonAutoShow } from '../world/SeasonCycleMount';
 import { bindV66ResTapReceiver } from './V66ResTapReceiver';
+import { V66_TOP_RES_TAP } from './V66TopResTap';
 import { GAME_SESSION_EVENTS } from '../../core/managers/GameSession';
 import { peekOrientation } from './OrientationManager';
 import { ensurePortraitAvatarSprite, fitLandscapeAvatar, mountPortraitHudIcons, placePortraitHallTime, setDockBadge, setPortraitAvatarFrame, type PortraitHudIconDeps } from './LobbyPortraitHud';
@@ -212,7 +213,10 @@ export class LobbyHallScreenBinder {
         if (WorldMapEntry.qaOpenFlagged()) setTimeout(() => this._worldMap.open(), 1500);
         this._bindBubbleChoices();
         // v66 頂欄糧草點擊（只加接收；開關 worldTableOn 關著時收到事件也不動作）
-        this._v66ResTapOff = bindV66ResTapReceiver(services().event, { openGranary: () => this._worldMap.openGranaryFromTopbar() });
+        // 掛上包在 V66_TOP_RES_TAP 內：全關時不掛監聽；釋放 releaseV66ResTap 仍無條件呼叫
+        if (V66_TOP_RES_TAP) {
+            this._v66ResTapOff = bindV66ResTapReceiver(services().event, { openGranary: () => this._worldMap.openGranaryFromTopbar() });
+        }
         if (_deps.stage) this._createStage(_deps.stage);
         if (_deps.fxConfig) this._fx = this._createFxLayer(_deps.fxConfig);
     }
