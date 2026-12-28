@@ -1,0 +1,511 @@
+diff --git a/assets/resources/data/city-exp.provisional.json b/assets/resources/data/city-exp.provisional.json
+index 00473e2d05..65a93e2bb4 100644
+--- a/assets/resources/data/city-exp.provisional.json
++++ b/assets/resources/data/city-exp.provisional.json
+@@ -1,7 +1,7 @@
+ {
+   "schema": "city-exp.v1",
+   "provisional": true,
+-  "note": "城市經驗與規模升級（全部暫定，待使用者與企劃裁決）。只在 ?cityTribute=1 下生效。經驗數值為目標節奏用的起點，不是既有數值的回寫。",
++  "note": "城市經驗與規模升級（除殘破小鎮官職數 1 已定案外，全部暫定，待使用者與企劃裁決）。只在 ?cityTribute=1 下生效。經驗數值為目標節奏用的起點，不是既有數值的回寫。開店（shop_open）、上課（academy_class）、學堂（academy）的 exp／playerExp／cap 皆為暫定數字；學堂已於學府結業接線，開店與上課尚無紀錄點（見各活動 recordNote）。",
+   "scaleNames": {
+     "ruined": "殘破小鎮",
+     "small": "小城",
+@@ -24,7 +24,7 @@
+     "capitalAt": 220000
+   },
+   "postCountByScale": {
+-    "_note": "各規模開放的官職數（暫定）；本檔只提供給升級顯示，不改 officialPostsOfCity",
++    "_note": "各規模開放的官職數：殘破小鎮 1（只有太守）已定案；小城以上為暫定；本檔只提供給升級顯示，不改 officialPostsOfCity",
+     "ruined": 1,
+     "small": 4,
+     "middle": 7,
+@@ -479,6 +479,7 @@
+       "label": "開店",
+       "source": "inventory: shop_open（無紀錄點）",
+       "recordPoint": null,
++      "recordNote": "目前沒有紀錄：程式裡沒有『開店』完成事件（LifeShopNameModel.ts:61 註明尚無開店狀態；店面只有『尚未開張』提示）。數值 3/6/12 暫定，待有開店流程再接線",
+       "exp": 3,
+       "playerExp": 6,
+       "cap": 12,
+@@ -494,7 +495,8 @@
+       "actor": "general",
+       "label": "上課（學府）",
+       "source": "inventory: academy_class（無紀錄點）",
+-      "recordPoint": null,
++      "recordPoint": "AcademyHostCommands.ts:lessonCompletedOf（academy.step 落盤後，TRAIN 且回合前進）→ GameSession.recordAcademyLesson（子嗣|回合去重，記憶體）",
++      "recordNote": "一堂課（TRAIN）落盤後記一次；自動上課與玩家主將上課都計；去重鍵只在記憶體，不進存檔。數值 3/6/12 暫定",
+       "exp": 3,
+       "playerExp": 6,
+       "cap": 12,
+@@ -509,8 +511,8 @@
+       "code": 28,
+       "actor": "general",
+       "label": "學堂",
+-      "source": "inventory: academy（無紀錄點）",
+-      "recordPoint": null,
++      "source": "inventory: academy（學府結業）",
++      "recordPoint": "GameSession.ts:2378 _graduateFromAcademy（ownsRecord：修業真的結業才記，只記一次）",
+       "exp": 2,
+       "playerExp": 4,
+       "cap": 12,
+diff --git a/assets/scripts/core/api/localserver/AcademyHostCommands.ts b/assets/scripts/core/api/localserver/AcademyHostCommands.ts
+index 8f70c4542c..04f7b73629 100644
+--- a/assets/scripts/core/api/localserver/AcademyHostCommands.ts
++++ b/assets/scripts/core/api/localserver/AcademyHostCommands.ts
+@@ -15,7 +15,7 @@ import type {
+ import { ApiError } from '../../../shared/api/ApiErrors';
+ import { GameAcademySaveStore, type AcademyRecordPort, type PersistedAcademyRecord } from '../../services/GameAcademySaveStore';
+ import type { AcademySaveRecord } from '../../systems/nurture/AcademyAntiSLManager';
+-import type { AcademyStateSnapshot } from '../../systems/nurture/AcademyTypes';
++import type { AcademyActionPayload, AcademyStateSnapshot } from '../../systems/nurture/AcademyTypes';
+ import type { AcademyGraduationWireResult } from '../../systems/nurture/AcademyGraduationWire';
+ import { AcademyStepRejected, applyAcademyStep, assertAcademyStepArgs, type AcademyStepArgs } from '../../systems/nurture/AcademyStepRule';
+ import type { SessionSaveService } from './ApiSaveGateway';
+@@ -36,6 +36,20 @@ export interface AcademyHost {
+      * io＝處理器專用出口（戰法授予、連線券直呼處理器，落盤走 save.full 直呼），理由同 persist 的 via。
+      */
+     graduate?(generalId: string, snapshot: Readonly<AcademyStateSnapshot>, io: AcademyGraduateIo): Promise<AcademyGraduationWireResult | null>;
++    /** 一堂課（TRAIN 且回合前進）已落盤：宿主記城市經驗（?cityTribute=1）；沒接就不記 */
++    lessonCompleted?(lesson: AcademyLessonCompleted): void;
++}
++
++/** 一堂課完成的紀錄：子嗣與剛完成的回合（同一堂課的識別，宿主據此去重） */
++export interface AcademyLessonCompleted {
++    childId: string;
++    completedTurn: number;
++}
++
++/** 這一步是不是完成一堂課：只有 TRAIN（上課）且回合真的前進才算；其他動作、沒前進都回 null */
++export function lessonCompletedOf(before: Readonly<AcademyStateSnapshot>, after: Readonly<AcademyStateSnapshot>, action: AcademyActionPayload): AcademyLessonCompleted | null {
++    if (action.actionType !== 'TRAIN' || after.currentTurn <= before.currentTurn) return null;
++    return { childId: before.childId, completedTurn: before.currentTurn };
+ }
+ 
+ /** 結業處理器給宿主的出口：invoke 直呼本機處理器（失敗拋 ApiError），save 走 save.full 直呼 */
+@@ -117,6 +131,9 @@ export function registerAcademyHostCommands(adapter: LocalApiAdapter, getHost: (
+             store.restore(previous);
+             throw new ApiError('SAVE_FAILED', error instanceof Error ? error.message : String(error));
+         }
++        // 城市經驗：一堂課真的完成（已落盤）才通知宿主一次；同一堂的去重在宿主（GameSession）
++        const lesson = lessonCompletedOf(previous.committed, next.committed, stepArgs.action);
++        if (lesson) host.lessonCompleted?.(lesson);
+         const result: AcademyStepCmdResult = { record: store.read() };
+         return { result, events: [{ evt: 'save.rev' }] };
+     });
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 39905a8cee..c21b160d36 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -1320,6 +1320,8 @@ export class GameSession implements AcademyRecordPort {
+     private _customFactors: FactorDefinition[] = [];
+     private _deck: string[] = [];
+     private _leadGeneralId: string | null = null;
++    /** 城市經驗「上課」已記的堂數（只在記憶體、不進存檔）；鍵＝子嗣|已完成回合；修業紀錄清空（結業／放棄）時清掉 */
++    private readonly _academyLessonsCounted = new Set<string>();
+     /** 目前要打的關卡（只在記憶體）；新流程劇情關時六少年特許出戰 */
+     private _storyStage: { firstYearStory?: boolean; storyMustFight?: boolean; storyLeadId?: string } | null = null;
+     /** 出征支援（參謀官 / 後勤官）；暫定只存在本次遊玩，不寫存檔 */
+@@ -2374,6 +2376,8 @@ export class GameSession implements AcademyRecordPort {
+         this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === generalId ? stamped : g)));
+         // 屆次傳承：留下這一屆的評級、師恩等級與最高羈絆教官，下一屆入學時換成起跑加成（旗標預設關）
+         this._lastAcademyGraduate = academyLastGraduateOf(generalId, plan);
++        // 城市經驗（?cityTribute=1）：學府修業真的結業（本屆紀錄存在且已結業）才記一次；沒有進行中的修業不記
++        if (ownsRecord) this.recordCityActivity(null, 'general', 'academy', generalId, generalId === this._leadGeneralId);
+         if (ownsRecord) this._setAcademyRecord(null);
+         if (this._autoSave && this._save) {
+             await this.save(io?.save);
+@@ -3590,6 +3594,7 @@ export class GameSession implements AcademyRecordPort {
+      */
+     private _setAcademyRecord(record: PersistedAcademyRecord | null): void {
+         this._academyRecord = record;
++        if (!record) this._academyLessonsCounted.clear();
+         const childId = isAcademyRecordActive(record) ? record!.committed.childId : null;
+         // 連線券來源（SUP-11）：過了學期評核（第 12、24 回合）各領一份；冪等鍵含回合，重複寫紀錄不會重領
+         if (childId && record) void this._claimSupportTickets(termTicketClaims(childId, record.committed.currentTurn));
+@@ -3621,6 +3626,7 @@ export class GameSession implements AcademyRecordPort {
+             persist: async (via) => { if (this.hasSaveService) await this.save(via); },
+             clanUuid: () => this.clanUuid,
+             graduate: (generalId, snapshot, io) => this.graduateFromAcademyVia(generalId, snapshot, io),
++            lessonCompleted: (lesson) => this.recordAcademyLesson(lesson.childId, lesson.completedTurn),
+         };
+     }
+ 
+@@ -11727,6 +11733,18 @@ export class GameSession implements AcademyRecordPort {
+         this.commitCityDev(r.state, r.counters, undefined);
+     }
+ 
++    /**
++     * 學府一堂課（TRAIN）真的完成（academy.step 已落盤）才記一次：同一堂（子嗣＋回合）重複通知不再記（去重只在這裡，記憶體）。
++     * 自動上課與玩家主將上課都走這裡；byPlayer＝子嗣就是玩家的主將。旗標關閉不記、不留鍵。
++     */
++    public recordAcademyLesson(childId: string, completedTurn: number): void {
++        if (!cityTributeFlagged()) return;
++        const key = `${childId}|${completedTurn}`;
++        if (this._academyLessonsCounted.has(key)) return;
++        this._academyLessonsCounted.add(key);
++        this.recordCityActivity(null, 'general', 'academy_class', childId, childId === this._leadGeneralId);
++    }
++
+     /** 季末（settleSeasonPayroll 內，只入一次）：沒有玩家的城當地累積經驗，經驗夠的敵方城自動升一階 */
+     private cityDevSeasonEnd(season: number): void {
+         if (!cityTributeFlagged()) return;
+@@ -11817,7 +11835,8 @@ export class GameSession implements AcademyRecordPort {
+                 return { ok: false, reason: 'busy', city: held.cityId, post: heldPost?.id ?? held.postId };
+             }
+             const city = this.officerPostCities().find((c) => c.cityId === cityId);
+-            const check = officerChangeCheck(city, postId, generalId, this.officerPostGenerals(), live);
++            // 活教官資料尚未存在：預設沒有任何教官（行為不變）
++            const check = officerChangeCheck(city, postId, generalId, this.officerPostGenerals(), live, CITY_TRIBUTE_TUNING, () => false);
+             if (!check.ok) return check;
+         }
+         this._officerAppointments = generalId === null ? removeOfficer(live, cityId, postId) : appointOfficer(live, cityId, postId, generalId);
+diff --git a/assets/scripts/core/systems/CityContract.ts b/assets/scripts/core/systems/CityContract.ts
+index b6dae1885b..859bacc81c 100644
+--- a/assets/scripts/core/systems/CityContract.ts
++++ b/assets/scripts/core/systems/CityContract.ts
+@@ -114,8 +114,13 @@ export interface CityExpView {
+     readonly lastSeason: readonly CityExpSource[];
+     readonly items: readonly CityUpgradeItem[];
+     readonly gains: readonly CityUpgradeGain[];
+-    /** 中城升大城且由玩家選類型時非空；由數值決定時為空 */
+-    readonly largeTypeOptions: readonly { readonly id: CityLargeType; readonly label: string; readonly met: boolean }[];
++    /** 中城升大城時列出全部大城類型（由玩家選）；每項 conditions 附現值與目標，全部達標才 selectable；不是大城升級步驟時為空 */
++    readonly largeTypeOptions: readonly {
++        readonly id: CityLargeType;
++        readonly label: string;
++        readonly selectable: boolean;
++        readonly conditions: readonly { readonly item: 'exp' | CityItemId; readonly label: string; readonly have: number; readonly need: number; readonly met: boolean }[];
++    }[];
+     readonly canUpgrade: boolean;
+ }
+ 
+diff --git a/assets/scripts/core/systems/CityDevelopment.ts b/assets/scripts/core/systems/CityDevelopment.ts
+index 6164579a81..58c42ca11b 100644
+--- a/assets/scripts/core/systems/CityDevelopment.ts
++++ b/assets/scripts/core/systems/CityDevelopment.ts
+@@ -258,8 +258,10 @@ export function checkCityUpgrade(entry: CityDevEntry, items: CityItemValuesIn, l
+     if (entry.exp < step.exp) return { ok: false, reason: CITY_DEV_REASON.exp };
+     if (step.largeType) {
+         if (!largeType) return { ok: false, reason: CITY_DEV_REASON.largeType };
++        // 非可選類型（條件未達）一律擋下，附原因
+         const def = largeTypeDefOf(largeType);
+-        if (!def || itemOf(items, def.primary) < def.middleMin) return { ok: false, reason: CITY_DEV_REASON.item };
++        if (!def) return { ok: false, reason: CITY_DEV_REASON.largeType };
++        if (itemOf(items, def.primary) < def.middleMin) return { ok: false, reason: CITY_DEV_REASON.item };
+         return { ok: true, scale: next, largeType, spent: step.exp };
+     }
+     if (step.primaryMin > 0 || step.secondaryMin > 0) {
+@@ -323,7 +325,7 @@ export function scaleNameOf(scale: CityScale): string {
+     return CITY_DEV_TUNING.scaleNames[scale];
+ }
+ 
+-/** 各規模開放的官職數（暫定）；不改 officialPostsOfCity */
++/** 各規模開放的官職數（殘破小鎮 1＝太守 已定案；其餘規模暫定）；不改 officialPostsOfCity */
+ export function postCountOfScale(scale: CityScale): number {
+     return CITY_DEV_TUNING.postCountByScale[scale];
+ }
+@@ -343,7 +345,7 @@ export function buildCityExpView(
+     const needExp = step ? step.exp : 0;
+     const expItem: CityUpgradeItem = { id: 'exp', label: '城市經驗', need: needExp, have, met: have >= needExp };
+     const itemRows: CityUpgradeItem[] = [expItem];
+-    const largeOptions: { id: CityLargeType; label: string; met: boolean }[] = [];
++    const largeOptions: { id: CityLargeType; label: string; selectable: boolean; conditions: { item: 'exp' | CityItemId; label: string; have: number; need: number; met: boolean }[] }[] = [];
+     const gains: CityUpgradeGain[] = [];
+     if (step && next) {
+         const from = String(postCountOfScale(entry.scale));
+@@ -351,11 +353,16 @@ export function buildCityExpView(
+         gains.push({ id: 'officers', label: '官職數', from, to });
+     }
+     if (step && step.largeType) {
++        // 大城類型由玩家選；列出全部六類，每項條件附現值與目標，達標才可選（selectable）
+         for (const id of LARGE_TYPE_ORDER) {
+             const def = largeTypeDefOf(id);
+             if (!def) continue;
+             const v = itemOf(items, def.primary);
+-            largeOptions.push({ id, label: def.label, met: v >= def.middleMin });
++            const conditions: { item: 'exp' | CityItemId; label: string; have: number; need: number; met: boolean }[] = [
++                { item: 'exp', label: '城市經驗', have, need: needExp, met: have >= needExp },
++                { item: def.primary, label: ITEM_LABEL[def.primary], have: v, need: def.middleMin, met: v >= def.middleMin },
++            ];
++            largeOptions.push({ id, label: def.label, selectable: conditions.every((c) => c.met), conditions });
+         }
+         const def = pickedType ? largeTypeDefOf(pickedType) : null;
+         if (def) {
+@@ -371,7 +378,7 @@ export function buildCityExpView(
+             gains.push({ id: 'specialty', label: '特產', from: def.label, to: `${def.label}（更高）` });
+         }
+     }
+-    const check = checkCityUpgrade(entry, items, pickedType ?? (largeOptions.find((o) => o.met)?.id));
++    const check = checkCityUpgrade(entry, items, pickedType);
+     return {
+         cityId,
+         cityName,
+diff --git a/assets/scripts/core/systems/OfficerAppointModel.ts b/assets/scripts/core/systems/OfficerAppointModel.ts
+index 22ce3216ba..881a4d1d0b 100644
+--- a/assets/scripts/core/systems/OfficerAppointModel.ts
++++ b/assets/scripts/core/systems/OfficerAppointModel.ts
+@@ -237,11 +237,19 @@ export type OfficerChangeResult = { readonly ok: true } | { readonly ok: false;
+ /** 此人已任他職（move 為 false）：附他現在的城與官職 */
+ export type OfficerBusyResult = { readonly ok: false; readonly reason: 'busy'; readonly city: string; readonly post: string };
+ 
+-/** 能不能把 generalId 任到這一格；城或官職不存在、武將不能任職或已任他職都擋下 */
+-export function officerChangeCheck(city: OfficerPostCity | undefined, postId: string, generalId: string, generals: ReadonlyMap<string, OfficerPostGeneral>, appointments: OfficerAppointments, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING): OfficerChangeResult {
++/** 活教官只能任的官職（文學掾） */
++export const TEACHER_POST_ID = 'wenxueyuan';
++export const TEACHER_POST_REASON = '活教官只能任文學掾';
++
++/**
++ * 能不能把 generalId 任到這一格；城或官職不存在、武將不能任職或已任他職都擋下。
++ * isTeacher：是否為活教官（預設沒有任何人是；目前沒有教官資料）。活教官只能任文學掾。
++ */
++export function officerChangeCheck(city: OfficerPostCity | undefined, postId: string, generalId: string, generals: ReadonlyMap<string, OfficerPostGeneral>, appointments: OfficerAppointments, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING, isTeacher: (generalId: string) => boolean = () => false): OfficerChangeResult {
+     if (!city) return { ok: false, reason: '這座城不在你手上' };
+     const post = officialPostsOfCity(city, tuning).find((p) => p.id === postId);
+     if (!post) return { ok: false, reason: '這座城還沒開放這個官職' };
++    if (isTeacher(generalId) && postId !== TEACHER_POST_ID) return { ok: false, reason: TEACHER_POST_REASON };
+     const row = officerPickerRows(city, post, Array.from(generals.values()), appointments, tuning).find((r) => r.generalId === generalId);
+     if (!row) return { ok: false, reason: '找不到這位武將' };
+     return row.disabled ? { ok: false, reason: row.reason ?? OFFICER_UNAVAILABLE.other } : { ok: true };
+diff --git a/assets/scripts/core/systems/OfficerPostSuggest.ts b/assets/scripts/core/systems/OfficerPostSuggest.ts
+index 481aba1ddf..bf4731bf91 100644
+--- a/assets/scripts/core/systems/OfficerPostSuggest.ts
++++ b/assets/scripts/core/systems/OfficerPostSuggest.ts
+@@ -109,7 +109,7 @@ export function officialPostsOfCity(city: CityTributeCity & { readonly devScale?
+ }
+ 
+ /**
+- * ?cityTribute=1 的玩家城：開放數依城市規模（CityDevelopment postCountByScale，暫定）。
++ * ?cityTribute=1 的玩家城：開放數依城市規模（CityDevelopment postCountByScale；殘破 1 已定案，其餘暫定）。
+  * 取法：依 openAt 由小到大、同級依列表順序取前 N 個；列表順序保留。殘破 1＝太守、小 4、中 7、大 10、都 16。
+  */
+ export function officialPostsOfScale(scale: CityScale): OfficialPostDef[] {
+diff --git a/tests/CityAcademyLesson.test.ts b/tests/CityAcademyLesson.test.ts
+new file mode 100644
+index 0000000000..b87540d186
+--- /dev/null
++++ b/tests/CityAcademyLesson.test.ts
+@@ -0,0 +1,94 @@
++/**
++ * CityAcademyLesson — 城市經驗「上課」（academy_class）的紀錄點（?cityTribute=1）。
++ * 一堂課（TRAIN 且回合前進）落盤後記一次；同一堂（子嗣＋回合）重複通知只記一次（去重在 GameSession，記憶體）。
++ * 旗標關閉不記、快照不含 cityDev。
++ */
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import type { CityDevCounters } from '../assets/scripts/core/systems/CityDevelopment';
++import { lessonCompletedOf } from '../assets/scripts/core/api/localserver/AcademyHostCommands';
++import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
++import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
++import { assert, TestSuite } from './TestRunner';
++
++async function withFlag<T>(on: boolean, run: () => Promise<T> | T): Promise<T> {
++    const g = globalThis as { location?: unknown };
++    const was = g.location;
++    g.location = { search: on ? '?cityTribute=1' : '' };
++    setPreviewUrlSwitches(true);
++    try { return await run(); } finally { g.location = was; setPreviewUrlSwitches(false); }
++}
++
++function gen(id: string): GeneralConfig {
++    return { id, name: id, faction: 'shu', gender: '男', age: 30, hp: 1000, vitality: 100, maxVitality: 100, str: 70, int: 70, lea: 70, pol: 70, cha: 70, luk: 40, generalRank: 3, battleRecord: { wins: 0, losses: 0, draws: 0, merit: 0, k: 0 } } as unknown as GeneralConfig;
++}
++
++async function wiredSessionWith(ids: string[]): Promise<GameSession> {
++    FriendshipService.resetInstance();
++    const session = new GameSession(3);
++    session.setRosterStore(new InMemoryRosterStore(ids.map((id) => gen(id))));
++    const store = new PlayerSaveService(new MemoryStorageAdapter());
++    const bundle = createLocalApi(store, { now: () => 1_000 });
++    bundle.setItemAuthority(session.itemAuthority());
++    session.setItemApi(bundle.api);
++    await session.setLeadGeneral(ids[0]);
++    return session;
++}
++
++/** 上課的紀錄數：cityDev 計次鍵 `${cityId}|general|${personId}|academy_class`，每記一次 +1 */
++function lessonRecords(s: GameSession, personId: string): number {
++    const used = (s as unknown as { _cityDevCounters: CityDevCounters })._cityDevCounters.used;
++    return Object.keys(used).filter((k) => k.endsWith(`|general|${personId}|academy_class`)).reduce((n, k) => n + used[k], 0);
++}
++
++/** 只有 committed 的 currentTurn／childId 有用到；其餘欄位以型別斷言略過 */
++function snapOf(childId: string, currentTurn: number) {
++    return { childId, currentTurn, graduated: false } as never;
++}
++
++export function createCityAcademyLessonSuite(): TestSuite {
++    const suite = new TestSuite('CityAcademyLesson (城市經驗：上課)');
++
++    suite.test('一堂課完成（自動上課的子嗣、非玩家主將）→ 記 +1 筆', async () => {
++        await withFlag(true, async () => {
++            const s = await wiredSessionWith(['lead', 'b']);
++            assert.equals(0, lessonRecords(s, 'b'), '開始為 0');
++            s.academyHost.lessonCompleted?.({ childId: 'b', completedTurn: 3 });
++            assert.equals(1, lessonRecords(s, 'b'), '一堂課 +1 筆');
++        });
++    });
++
++    suite.test('同一堂課重複通知 → 仍只 +1（去重在 GameSession 記憶體；玩家主將上課也走同一條）', async () => {
++        await withFlag(true, async () => {
++            const s = await wiredSessionWith(['lead', 'b']);
++            s.academyHost.lessonCompleted?.({ childId: 'lead', completedTurn: 5 });
++            s.academyHost.lessonCompleted?.({ childId: 'lead', completedTurn: 5 });
++            assert.equals(1, lessonRecords(s, 'lead'), '同回合重複通知只記一次');
++            s.academyHost.lessonCompleted?.({ childId: 'lead', completedTurn: 6 });
++            assert.equals(2, lessonRecords(s, 'lead'), '下一回合是另一堂，照記');
++        });
++    });
++
++    suite.test('旗標關閉 → 不記（0 筆），快照沒有 cityDev 欄位', async () => {
++        await withFlag(false, async () => {
++            const s = await wiredSessionWith(['lead', 'b']);
++            s.academyHost.lessonCompleted?.({ childId: 'lead', completedTurn: 1 });
++            s.academyHost.lessonCompleted?.({ childId: 'b', completedTurn: 1 });
++            assert.equals(0, lessonRecords(s, 'lead') + lessonRecords(s, 'b'), '旗標關：0 筆');
++            assert.equals(false, Object.prototype.hasOwnProperty.call(s.createSnapshot(new Date(0)), 'cityDev'), '沒有 cityDev 欄位');
++        });
++    });
++
++    suite.test('沒有完成 → 0：非上課動作（REST）、上課但回合沒前進，都不算', () => {
++        const before = snapOf('lead', 4);
++        assert.equals(null, lessonCompletedOf(before, snapOf('lead', 5), { actionType: 'REST' }), '休息不是上課');
++        assert.equals(null, lessonCompletedOf(before, snapOf('lead', 4), { actionType: 'TRAIN', targetStat: 'str' }), '回合沒前進不算');
++        const done = lessonCompletedOf(before, snapOf('lead', 5), { actionType: 'TRAIN', targetStat: 'str' });
++        assert.isTrue(done !== null && done.childId === 'lead' && done.completedTurn === 4, '上課且回合前進：子嗣＋剛完成的回合');
++    });
++
++    return suite;
++}
+diff --git a/tests/CityDevelopment.test.ts b/tests/CityDevelopment.test.ts
+index 18aea0a383..4dbd2cd7dc 100644
+--- a/tests/CityDevelopment.test.ts
++++ b/tests/CityDevelopment.test.ts
+@@ -253,7 +253,9 @@ export function createCityDevelopmentSuite(): TestSuite {
+         assert.equals(false, applyCityUpgrade(small, 'c', FALLBACK_RUINED, ITEMS_GOOD).result.ok);
+         const mid: CityDevState = { c: { scale: 'middle', exp: 700, largeType: null } };
+         assert.equals(CITY_DEV_REASON.largeType, (applyCityUpgrade(mid, 'c', FALLBACK_RUINED, ITEMS_GOOD).result as { reason: string }).reason);
+-        assert.equals(CITY_DEV_REASON.item, (applyCityUpgrade(mid, 'c', FALLBACK_RUINED, ITEMS_WEAK, 'farm').result as { reason: string }).reason);
++        assert.equals(CITY_DEV_REASON.item, (applyCityUpgrade(mid, 'c', FALLBACK_RUINED, ITEMS_WEAK, 'farm').result as { reason: string }).reason, '不可選的類型被拒絕並附原因');
++        const notMet = applyCityUpgrade({ c: { scale: 'middle', exp: 100, largeType: null } }, 'c', FALLBACK_RUINED, ITEMS_GOOD, 'commerce');
++        assert.equals(CITY_DEV_REASON.exp, (notMet.result as { reason: string }).reason, '經驗不足先擋');
+         const ok = applyCityUpgrade(mid, 'c', FALLBACK_RUINED, ITEMS_GOOD, 'commerce');
+         assert.isTrue(ok.result.ok);
+         assert.equals('large', (ok.state.c).scale);
+@@ -294,15 +296,24 @@ export function createCityDevelopmentSuite(): TestSuite {
+         assert.equals(0, again.gained, '同季再跑：各項已用一次（遞減為 0）');
+     });
+ 
+-    suite.test('CityExpView：中城列出六類型可選，缺經驗或產業時 canUpgrade 為 false；都城沒有下一階', () => {
++    suite.test('CityExpView：中城列出六類型（由玩家選）；每類附條件現值與目標；未選或條件未達時 canUpgrade 為 false；都城沒有下一階', () => {
+         const mid = buildCityExpView('c', '測試城', { scale: 'middle', exp: 700, largeType: null }, ITEMS_GOOD, []);
+         assert.equals('middle', mid.currentTier.id);
+         assert.equals('large', mid.nextTier?.id ?? '');
+         assert.equals(6, mid.largeTypeOptions.length);
+-        assert.isTrue(mid.canUpgrade);
+-        assert.equals(true, mid.largeTypeOptions.every((o) => o.met));
++        assert.equals(false, mid.canUpgrade, '沒選類型不能升');
++        assert.equals(true, mid.largeTypeOptions.every((o) => o.selectable));
++        assert.equals(2, mid.largeTypeOptions[0].conditions.length);
++        assert.equals('exp', mid.largeTypeOptions[0].conditions[0].item);
++        assert.equals(700, mid.largeTypeOptions[0].conditions[0].have);
+         const weak = buildCityExpView('c', '測試城', { scale: 'middle', exp: 700, largeType: null }, ITEMS_WEAK, []);
+         assert.equals(false, weak.canUpgrade);
++        assert.equals(true, weak.largeTypeOptions.every((o) => !o.selectable), '產業不足的類型不可選');
++        const farmWeak = weak.largeTypeOptions.find((o) => o.id === 'farm');
++        assert.equals(false, farmWeak?.conditions.find((c) => c.item === 'soil')?.met);
++        assert.equals(true, weak.largeTypeOptions.every((o) => o.conditions.every((c) => typeof c.have === 'number' && typeof c.need === 'number')));
++        const pickedWeak = buildCityExpView('c', '測試城', { scale: 'middle', exp: 700, largeType: null }, ITEMS_WEAK, [], 'farm');
++        assert.equals(false, pickedWeak.canUpgrade, '選了不可選的類型也不能升');
+         const low = buildCityExpView('c', '測試城', { scale: 'small', exp: 10, largeType: null }, ITEMS_GOOD, []);
+         assert.equals(false, low.canUpgrade);
+         assert.equals(270, low.exp.need);
+@@ -310,6 +321,7 @@ export function createCityDevelopmentSuite(): TestSuite {
+         assert.equals(null, capital.nextTier);
+         assert.equals(false, capital.canUpgrade);
+         const picked = buildCityExpView('c', '測試城', { scale: 'middle', exp: 700, largeType: null }, ITEMS_GOOD, [], 'farm');
++        assert.isTrue(picked.canUpgrade);
+         assert.isTrue(picked.gains.some((g) => g.id === 'specialty' && g.to.indexOf('時蔬糧包') >= 0));
+     });
+ 
+@@ -653,15 +665,43 @@ export function createCityDevelopmentSuite(): TestSuite {
+             const a = find(id);
+             assert.isTrue(a !== undefined && a.recordPoint !== null && a.exp > 0 && a.playerExp > 0, `${id} 可得經驗`);
+         }
+-        for (const id of ['shop_open', 'academy_class', 'academy', 'mishap_duel']) {
++        for (const id of ['shop_open', 'mishap_duel']) {
+             assert.isTrue(find(id) !== undefined && find(id)?.recordPoint === null, `${id} 在資料中且沒有紀錄點（不接線）`);
+         }
++        assert.isTrue(find('academy') !== undefined && find('academy')?.recordPoint !== null && find('academy')?.recordPoint !== undefined, 'academy 學府結業已接線');
+         assert.equals('smithing', lifeCityActivityOf('smithing').activityId);
+         assert.equals('life_skill', lifeCityActivityOf('no_such_skill').activityId, '不認得的技能落到 life_skill');
+         assert.equals('cooking_brew', lifeCityActivityOf('cooking', 'cooking_brew').activityId, '明講的活動優先');
+         assert.equals('merchant', lifeCityActivityOf('x', 'trading').actor);
+     });
+ 
++    suite.test('學堂結業記一次（旗標開，修業真的結業）；沒有進行中的修業不記；旗標關閉不記、快照沒有 cityDev', async () => {
++        FriendshipService.resetInstance();
++        const counted = (s: GameSession) => Object.keys((s as unknown as { _cityDevCounters: CityDevCounters })._cityDevCounters.used).filter((k) => k.endsWith('|academy') && k.split('|').length === 2).length;
++        const graduatedRecord = () => ({
++            committed: { graduated: true, childId: 'lead', stats: { str: 210, lea: 180, int: 150, pol: 120, cha: 140 }, learnedTactics: [], learnedTraits: [] },
++            before: null, action: null, frozenGameTime: { totalSeasonsElapsed: 12 }, onboardingDone: [], borrowLedger: {},
++        });
++        await withFlag(true, async () => {
++            const s = await wiredSessionWith(['lead', 'b']);
++            assert.isTrue((await s.graduateFromAcademy('lead', graduatedRecord().committed as never)) !== null, '沒有修業紀錄也能結業（名冊照寫）');
++            assert.equals(0, counted(s), '沒有進行中的修業：不記（沒有完成）');
++            (s as unknown as { _academyRecord: unknown })._academyRecord = graduatedRecord();
++            assert.isTrue((await s.graduateFromAcademy('lead', graduatedRecord().committed as never)) !== null, '完成結業');
++            assert.equals(1, counted(s), '結業的學堂記一次');
++            assert.equals(false, (s as unknown as { isAcademyActive: boolean }).isAcademyActive, '結業後紀錄已清');
++            await s.graduateFromAcademy('lead', graduatedRecord().committed as never);
++            assert.equals(1, counted(s), '紀錄已清，再結業不記');
++        });
++        await withFlag(false, async () => {
++            const s = await wiredSessionWith(['lead', 'b']);
++            (s as unknown as { _academyRecord: unknown })._academyRecord = graduatedRecord();
++            assert.isTrue((await s.graduateFromAcademy('lead', graduatedRecord().committed as never)) !== null, '旗標關閉：結業照常');
++            assert.equals(0, counted(s), '旗標關閉不記');
++            assert.equals(false, Object.prototype.hasOwnProperty.call(s.createSnapshot(new Date(0)), 'cityDev'), '旗標關：快照沒有 cityDev 欄位');
++        });
++    });
++
+     suite.test('首城殘破、首年典型行動四季內達到小城（玩家按下升級）；官職開放數依規模，旗標關閉不變', async () => {
+         await withFlag(true, async () => {
+             const s = makeSession(new MemoryStorageAdapter());
+diff --git a/tests/OfficerAppointModel.test.ts b/tests/OfficerAppointModel.test.ts
+index 681e1b49bc..c2e79dfe9c 100644
+--- a/tests/OfficerAppointModel.test.ts
++++ b/tests/OfficerAppointModel.test.ts
+@@ -21,6 +21,7 @@ import {
+     officerCityIncomeOf,
+     officerPickerRows,
+     officerPostGeneralOf,
++    officerChangeCheck,
+     officerUnavailableOf,
+     removeOfficer,
+     type OfficerRosterInput,
+@@ -184,6 +185,20 @@ export function createOfficerAppointModelSuite(): TestSuite {
+         assert.isTrue(boosted.gold >= plain.gold, '任命不會讓黃金減少');
+     });
+ 
++    suite.test('活教官只能任文學掾：注入的教官判定擋下其他官職（附原因）；文學掾可任；預設沒有教官', () => {
++        const c = { ...city('A'), devScale: 'capital' } as OfficerPostCity;
++        const pool = new Map<string, OfficerPostGeneral>([['g1', strong('g1')]]);
++        const teacher = (id: string) => id === 'g1';
++        const other = officerChangeCheck(c, 'taishou', 'g1', pool, {}, CITY_TRIBUTE_TUNING, teacher);
++        assert.equals(false, other.ok);
++        assert.equals('活教官只能任文學掾', (other as { reason: string }).reason);
++        const edu = officerChangeCheck(c, 'wenxueyuan', 'g1', pool, {}, CITY_TRIBUTE_TUNING, teacher);
++        assert.isTrue(edu.ok, '教官任文學掾可以');
++        const notTeacher = officerChangeCheck(c, 'taishou', 'g1', pool, {}, CITY_TRIBUTE_TUNING, () => false);
++        assert.isTrue(notTeacher.ok, '注入的判定不是教官：行為不變');
++        const dflt = officerChangeCheck(c, 'taishou', 'g1', pool, {});
++        assert.isTrue(dflt.ok, '預設沒有教官：行為不變');
++    });
+ 
+     return suite;
+ }
