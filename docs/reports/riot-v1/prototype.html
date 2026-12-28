@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>民心事件／民變原型</title>
+<style>
+body{font-family:sans-serif;max-width:640px;margin:0 auto;padding:12px;background:#f4efe4;color:#2b2118;line-height:1.5}
+fieldset{border:1px solid #b9a98a;border-radius:8px;margin:10px 0;background:#fffaf0}
+label{display:flex;justify-content:space-between;gap:8px;margin:4px 0;align-items:center}
+input[type=number]{width:90px}input[type=range]{flex:1}
+button{font-size:16px;padding:8px 12px;margin:4px 0;border-radius:6px;border:1px solid #8a7654;background:#efe2c2}
+button:disabled{opacity:.45}
+#event{border:2px solid #a3402c;border-radius:10px;padding:10px;background:#fff;display:none}
+#event button{display:block;width:100%;text-align:left}
+.ph{color:#a3402c;font-size:13px}
+#log{font-size:14px;white-space:pre-line}
+</style>
+</head>
+<body>
+<h2>民心事件／民變（可點原型）</h2>
+<p class="ph">開關預設關。紅字欄位全是「佔位」數值，不是裁決值，只供試玩。規格沒有民心的民變門檻。</p>
+<fieldset><legend>開關與目前狀態</legend>
+<label><span><input type="checkbox" id="enabled"> 啟用民變（預設關）</span></label>
+<label>民心 <input type="range" id="morale" min="0" max="100" value="60"><b id="moraleOut"></b></label>
+<label>糧草 <input type="number" id="food" value="300" min="0"></label>
+<label>黃金 <input type="number" id="gold" value="1000" min="0"></label>
+<label>城市兵源 <input type="number" id="troops" value="9000" min="0"></label>
+</fieldset>
+<fieldset class="ph"><legend>佔位參數</legend>
+<label>民心低於此值觸發 <input type="number" id="below" value="40" min="0" max="100"></label>
+<label>冷卻季數 <input type="number" id="cool" value="2" min="0"></label>
+<label>保留糧草（不得低於 50）<input type="number" id="rfood" value="50" min="50"></label>
+<label>保留黃金 <input type="number" id="rgold" value="100" min="0"></label>
+<label>保留兵源 <input type="number" id="rtroops" value="8000" min="0"></label>
+<label>開倉放糧：糧草花費／民心 <span><input type="number" id="c_relief" value="100" min="0"><input type="number" id="m_relief" value="10"></span></label>
+<label>撥款撫卹：黃金花費／民心 <span><input type="number" id="c_appease" value="200" min="0"><input type="number" id="m_appease" value="8"></span></label>
+<label>派兵彈壓：兵源花費／民心 <span><input type="number" id="c_suppress" value="500" min="0"><input type="number" id="m_suppress" value="5"></span></label>
+<label>靜觀其變：花費固定 0／民心 <span><input type="number" id="m_wait" value="-2"></span></label>
+</fieldset>
+<button id="season">結束本季（套季末民心規則）</button>
+<label><span><input type="checkbox" id="short"> 本季糧荒（民心 −5，否則 +1）</span></label>
+<label><span><input type="checkbox" id="diplo"> 上季做過外交任務（民心 +2）</span></label>
+<button id="check">只做觸發判定（不推進）</button>
+<p id="status"></p>
+<div id="event"><h3>民變</h3><p>民心低落，城中百姓聚眾鼓譟。</p><div id="opts"></div></div>
+<p id="log"></p>
+<script>
+// 規則與 PeopleUnrest.ts 相同
+const $=id=>document.getElementById(id);
+const OPTS=[['relief','開倉放糧','food','糧草','糧食發下去了，百姓漸漸散去。'],['appease','撥款撫卹','gold','黃金','撫卹銀錢到位，街市恢復往來。'],['suppress','派兵彈壓','troops','城市兵源','兵士列陣街口，人群暫時退去。'],['wait','靜觀其變',null,'','你按兵不動，怨聲仍未平息。']];
+let season=0,last=null,pending=false;
+const num=id=>{const v=$(id).value.trim();return v===''?NaN:Number(v)};
+const int0=v=>Number.isInteger(v)&&v>=0;
+function config(){
+  const c={below:num('below'),cool:num('cool'),reserve:{food:num('rfood'),gold:num('rgold'),troops:num('rtroops')},o:{}};
+  for(const [id,,res] of OPTS)c.o[id]={cost:res?num('c_'+id):0,delta:num('m_'+id)};
+  c.ok=c.below>=0&&c.below<=100&&int0(c.cool)&&int0(c.reserve.food)&&c.reserve.food>=50&&int0(c.reserve.gold)&&int0(c.reserve.troops)&&Object.values(c.o).every(o=>int0(o.cost)&&Number.isInteger(o.delta));
+  return c;
+}
+const state=()=>({morale:num('morale'),food:num('food'),gold:num('gold'),troops:num('troops')});
+const clamp=v=>Math.max(0,Math.min(100,Math.floor(v)));
+function render(){
+  $('moraleOut').textContent=$('morale').value;
+  const c=config(),on=$('enabled').checked&&c.ok;
+  if(!on)pending=false;
+  $('event').style.display=pending?'block':'none';
+  const box=$('opts');box.textContent='';
+  if(!pending)return;
+  for(const [id,name,res,rn,text] of OPTS){
+    const o=c.o[id],s=state(),b=document.createElement('button');
+    const can=!res||o.cost===0||s[res]-o.cost>=c.reserve[res];
+    b.disabled=!can;
+    b.textContent=name+'（'+(res?rn+' −'+o.cost+'，':'')+'民心 '+(o.delta>=0?'+':'')+o.delta+'）'+(can?'':' 存量不足');
+    b.onclick=()=>{
+      if(res)$(res).value=s[res]-o.cost;
+      const m=clamp(s.morale+o.delta);$('morale').value=m;pending=false;
+      add('第 '+season+' 季 '+name+'：'+text+' 民心 '+s.morale+' → '+m);render();
+    };
+    box.appendChild(b);
+  }
+}
+const add=t=>{$('log').textContent=t+'\n'+$('log').textContent};
+function judge(){
+  const c=config(),m=num('morale');
+  let why;
+  if(!$('enabled').checked)why='開關關著，不觸發。';
+  else if(!c.ok)why='有參數空白或不合法，視為關閉。';
+  else if(m>=c.below)why='民心 '+m+' 未低於門檻 '+c.below+'。';
+  else if(last!==null&&last<=season&&season-last<Math.max(1,c.cool))why='冷卻中（上次第 '+last+' 季）。';
+  else{why='觸發民變。';last=season;pending=true}
+  $('status').textContent='第 '+season+' 季：'+why;render();
+}
+$('season').onclick=()=>{
+  if(pending){$('status').textContent='請先處理眼前的事件。';return}
+  season++;
+  $('morale').value=clamp(num('morale')+($('short').checked?-5:1)+($('diplo').checked?2:0));
+  judge();
+};
+$('check').onclick=()=>{if(!pending)judge()};
+document.addEventListener('input',render);
+render();
+</script>
+</body>
+</html>
