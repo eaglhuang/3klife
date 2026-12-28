@@ -1,0 +1,296 @@
+/**
+ * r9 花錢／給獎動作掃描：糧倉、市集、泡茶、打聽情報。
+ * 每個命令前後插一次「別處 session.save()」，記下每一筆寫檔，檢查扣款／扣物與效果同進同出。
+ * 接線照 ServiceLoader；畫面層的 ports 照 LifeProtoScene／LobbyRivalModel 抄。
+ */
+import { TestSuite, assert } from './TestRunner';
+import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+import { ApiSaveGateway } from '../assets/scripts/core/api/localserver/ApiSaveGateway';
+import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
+import { SilverRoutedWallet } from '../assets/scripts/core/api/localserver/SilverWalletPort';
+import { normalizeRewardConfig } from '../assets/scripts/shared/reward/RewardConfig';
+import { normalizeItemConfig } from '../assets/scripts/shared/item/ItemConfig';
+import { holdSavesOnRewardCommands } from '../assets/scripts/core/systems/SavesHeld';
+import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
+import { exchangeGranaryFood, loadGranaryRows } from '../assets/scripts/ui/life/LifeGranaryModel';
+import { purchaseIntel } from '../assets/scripts/ui/coreux/IntelPurchaseModel';
+import { GroceryShopController } from '../assets/scripts/core/economy/GroceryShopController';
+import { parseGroceryShopConfig } from '../assets/scripts/core/economy/GroceryShopModel';
+import { grocerySeasonOf } from '../assets/scripts/core/economy/GroceryStock';
+import { parseSeasonalPriceConfig } from '../assets/scripts/core/economy/SeasonalPriceDrift';
+import { sellMarketItem } from '../assets/scripts/ui/life/LifeMarketSellController';
+import { settleShopPlay, claimShopReward } from '../assets/scripts/ui/life/LifeShopGameSettle';
+import { recordTeaBrew } from '../assets/scripts/ui/life/TeaBrewWiring';
+
+const fs = require('fs') as typeof import('fs');
+const read = (p: string): any => JSON.parse(fs.readFileSync(p, 'utf8'));
+const settle = async () => { for (let i = 0; i < 40; i++) await new Promise((r) => setTimeout(r, 0)); };
+const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
+const FISH = 'ITEM_GOOD_FISHING';
+const SMITH = 'ITEM_GOOD_SMITHING';
+
+async function rig() {
+    FriendshipService.resetInstance();
+    const storage = new MemoryStorageAdapter();
+    const store = new PlayerSaveService(storage);
+    const written: any[] = [];
+    const save = store.save.bind(store);
+    store.save = async (snapshot, rev) => { written.push(clone(snapshot)); return save(snapshot, rev); };
+    const bundle = createLocalApi(store, { now: () => 1_000 });
+    const session = new GameSession();
+    session.setRosterStore(new InMemoryRosterStore([]));
+    session.setSaveService(new ApiSaveGateway(bundle.api, store));
+    session.setAutoSave(false);
+    session.configureFamily(read('assets/resources/data/family-config.json'));
+    const wallet = new SilverRoutedWallet(null, session.silverLedger);
+    bundle.setWallet(wallet);
+    bundle.setRewardAuthority(session.rewardAuthority());
+    bundle.setRewardConfig(normalizeRewardConfig(read('assets/resources/data/reward-config.json')));
+    holdSavesOnRewardCommands(bundle.api, () => session);
+    bundle.setItemConfig(normalizeItemConfig(read('assets/resources/data/item-config.json')));
+    bundle.setItemAuthority(session.itemAuthority());
+    bundle.setGrainHost({ creditMilitaryFood: (amount) => session.creditMilitaryFood(amount) });
+    bundle.setMarketHost(session.marketHost);
+    session.setItemApi(bundle.api);
+    session.setAutoSave(true);
+
+    // 插話：每個命令前後各一次「別處存檔」
+    const noise = { on: false };
+    const raw = bundle.api.cmd.bind(bundle.api);
+    (bundle.api as any).cmd = async (name: string, args: unknown, opts?: any) => {
+        const poke = noise.on && !name.startsWith('save.');
+        if (poke) await session.save();
+        const res = await (raw as any)(name, args, opts);
+        if (poke) await session.save();
+        return res;
+    };
+    const silver = () => session.silverLedger.silverBalance();
+    const begin = async () => { await session.save(); await settle(); written.length = 0; noise.on = true; };
+    const end = async () => { await settle(); noise.on = false; };
+    return { session, api: bundle.api, wallet, written, silver, begin, end };
+}
+
+// familyState 沒寫＝銀兩沒動過（起始值）
+const silverOf = (s: any): number => s.familyState?.silver ?? read('assets/resources/data/family-config.json').startingSilver;
+const inv = (s: any, id: string): number => s.inventory?.[id] ?? 0;
+
+export function createR9SpendAtomicScanSuite(): TestSuite {
+    const suite = new TestSuite('R9SpendAtomicScan');
+
+    suite.test('糧倉：成品與糧草同進同出（照面板：讀列→換→session.save）', async () => {
+        const r = await rig();
+        await r.api.cmd('item.grant', { itemId: FISH, qty: 3, source: 'DROP' });
+        (r.session as any)._military = { ...r.session.military, food: 0 };
+        await r.begin();
+        const st = () => ({ food: r.session.military.food, cap: r.session.military.foodCap, season: r.session.gameTime.currentSeason });
+        const row = (await loadGranaryRows(r.api as any, st())).find((x) => x.itemId === FISH)!;
+        const out = await exchangeGranaryFood(r.api as any, st(), row, 2, r.session);
+        await r.session.save();
+        await r.end();
+        assert.isTrue(out.ok, JSON.stringify(out));
+        assert.isTrue(r.written.length > 0);
+        for (const s of r.written) assert.equals((3 - inv(s, FISH)) * row.rate, s.military.food, `成品 ${inv(s, FISH)} 糧 ${s.military.food}`);
+    });
+
+    suite.test('打聽情報：扣銀兩有落檔；沒有購買紀錄（同季再買會再扣）', async () => {
+        const r = await rig();
+        const before = r.silver();
+        // 照 LobbyRivalModel.intelPortOf
+        const port = {
+            silver: async () => r.silver(),
+            pay: async (amount: number) => (await r.api.cmd('wallet.spend', { currency: 'silver', amount, reason: 'INTEL' })).ok,
+            save: () => r.session.worldStageSave,
+            nextSeason: () => r.session.nextSeasonIndex,
+            locale: () => 'zh-TW',
+        };
+        const nations = r.session.rivals.nations;
+        const tier = require('../assets/scripts/core/systems/IntelService').listIntelTiers()[0];
+        await r.begin();
+        const a = await purchaseIntel(port, nations, {}, 'wei', tier.id);
+        await r.end();
+        assert.isTrue(a.ok, JSON.stringify(a));
+        assert.equals(before - tier.cost, silverOf(r.written[r.written.length - 1]));
+        const b = await purchaseIntel(port, nations, {}, 'wei', tier.id);
+        await settle();
+        assert.isTrue(b.ok);
+        assert.equals(before - 2 * tier.cost, r.silver());
+        console.log(`[intel] cost=${tier.cost} 同季兩次內容相同=${JSON.stringify((a as any).lines) === JSON.stringify((b as any).lines)}`);
+    });
+
+    suite.test('市集買（逛街買東西／雜貨鋪）：銀兩、貨、行情紀錄同進同出', async () => {
+        const r = await rig();
+        const before = r.silver();
+        const controller = new GroceryShopController({
+            holdActionSaves: () => r.session.holdActionSaves(),
+            cfg: parseGroceryShopConfig(read('assets/resources/data/grocery-shop.json')),
+            seasonCfg: parseSeasonalPriceConfig(read('assets/resources/data/seasonal-price-drift.provisional.json')),
+            wallet: { balance: (c) => r.wallet.balance(c), spend: (c, a) => r.wallet.spend(c, a), credit: (c, a) => r.wallet.credit!(c, a) },
+            season: () => grocerySeasonOf(r.session.gameTime),
+            getSave: () => r.session.groceryMarket,
+            setSave: (save) => r.session.setGroceryMarket(save),
+            grantItem: async (itemId, count) => (await r.api.cmd('item.grant', { itemId, qty: count, source: 'SHOP' })).ok,
+            removeWork: () => false,
+            works: () => [],
+        });
+        const item = controller.buyRows().find((x: any) => x.price <= before)!;
+        const itemId = (item as any).itemId;
+        await r.begin();
+        const out = await controller.buy(itemId, 1);
+        await r.end();
+        assert.isTrue(out.ok, JSON.stringify(out));
+        assert.isTrue(r.written.length > 0);
+        for (const s of r.written) {
+            const paid = before - silverOf(s);
+            assert.equals(paid > 0 ? 1 : 0, inv(s, itemId), `扣 ${paid} 貨 ${inv(s, itemId)}`);
+        }
+        assert.isTrue(silverOf(r.written[r.written.length - 1]) < before);
+    });
+
+    suite.test('市集賣（shop.sell）：扣貨與入銀同進同出', async () => {
+        const r = await rig();
+        const rows = (await r.api.cmd<any>('shop.sell.prices', {}));
+        const ITEM = rows.result.prices[0].itemId;
+        await r.api.cmd('item.grant', { itemId: ITEM, qty: 3, source: 'SHOP' });
+        const before = r.silver();
+        await r.begin();
+        const out = await sellMarketItem(r.api as any, ITEM, 2);
+        await r.end();
+        assert.isTrue(out.ok, JSON.stringify(out) + JSON.stringify(rows).slice(0, 200));
+        assert.isTrue(r.written.length > 0);
+        for (const s of r.written) assert.equals(inv(s, ITEM) === 3, silverOf(s) === before, `貨 ${inv(s, ITEM)} 銀 ${silverOf(s) - before}`);
+        assert.equals(1, inv(r.written[r.written.length - 1], ITEM));
+    });
+
+    suite.test('市集掛單買進：銀兩、貨、掛單成交同進同出', async () => {
+        const r = await rig();
+        (r.session as any)._economy = { treasury: { gold: 0, grain: 0 }, personalGold: {} };
+        (r.session as any)._marketListings = [{ id: 'npc:1', sellerId: 'gen_x', itemId: FISH, count: 2, unitPriceGold: 30, buyerId: null, createdSeason: 0, settledAt: null }];
+        const before = r.silver();
+        await r.begin();
+        const out = await r.session.buyMarketListing('npc:1');
+        await r.end();
+        assert.isTrue(out.ok, JSON.stringify(out));
+        for (const s of r.written) {
+            const sold = (s.marketListings ?? []).some((l: any) => l.id === 'npc:1' && l.settledAt !== null);
+            assert.equals(sold, silverOf(s) < before, `成交 ${sold} 銀 ${silverOf(s) - before}`);
+            assert.equals(sold ? 2 : 0, inv(s, FISH), `成交 ${sold} 貨 ${inv(s, FISH)}`);
+        }
+    });
+
+    suite.test('市集上架：扣貨與掛單同進同出', async () => {
+        const r = await rig();
+        await r.api.cmd('item.grant', { itemId: SMITH, qty: 3, source: 'DROP' });
+        await r.begin();
+        const out = await r.session.listPlayerGoods('good_smithing', 2, 40);
+        await r.end();
+        assert.isTrue(out.ok, JSON.stringify(out));
+        for (const s of r.written) {
+            const listed = (s.marketListings ?? []).reduce((n: number, l: any) => n + l.count, 0);
+            assert.equals(3, inv(s, SMITH) + listed, `第 ${r.written.indexOf(s) + 1}/${r.written.length} 筆：庫 ${inv(s, SMITH)} 掛 ${listed}；末筆 庫 ${inv(r.written[r.written.length - 1], SMITH)}`);
+        }
+    });
+
+    suite.test('市集下架：掛單與退貨同進同出', async () => {
+        const r = await rig();
+        await r.api.cmd('item.grant', { itemId: SMITH, qty: 3, source: 'DROP' });
+        const listed0 = await r.session.listPlayerGoods('good_smithing', 2, 40);
+        assert.isTrue(listed0.ok);
+        await r.begin();
+        const out = await r.session.delistPlayerGoods((listed0 as any).listingId);
+        await r.end();
+        assert.isTrue(out.ok, JSON.stringify(out));
+        for (const s of r.written) {
+            const listed = (s.marketListings ?? []).reduce((n: number, l: any) => n + l.count, 0);
+            assert.equals(3, inv(s, SMITH) + listed, `第 ${r.written.indexOf(s) + 1}/${r.written.length} 筆：庫 ${inv(s, SMITH)} 掛 ${listed}；末筆 庫 ${inv(r.written[r.written.length - 1], SMITH)}`);
+        }
+    });
+
+    for (const venue of ['mkt_grocery', 'mkt_smithy']) {
+        suite.test(`店面小玩法 ${venue}：銀兩／道具、次數、熟練度同進同出`, async () => {
+            const r = await rig();
+            const def = read('assets/resources/data/life-shop-games.json').shops[venue];
+            const before = r.silver();
+            const invBefore = JSON.stringify(r.session.createSnapshot().inventory ?? {});
+            // 照 LifeProtoScene.settleShopGame
+            const ports = {
+                practice: async (gid: string, skillId: string, exp: number) => r.session.applyLifeSkillPractice(gid, skillId, { game: skillId as any, outcome: 'success' as const, bonusRatio: 1, exp }),
+                claim: async (bundleId: string, grantKey: string, ref: string) => {
+                    const res = await claimShopReward(r.api as any, bundleId, grantKey, ref);
+                    if (res.ok) await r.session.save();
+                    return res;
+                },
+                lordDeed: () => r.session.recordLordDeed('trade'),
+                quota: (gid: string) => r.session.consumeShopPlayQuota(gid),
+                holdActionSaves: () => r.session.holdActionSaves(),
+            };
+            await r.begin();
+            const out = await settleShopPlay(ports, { sceneId: venue, skill: def.skill ?? null, gain: def.gain }, 'great' in def.gain ? 'great' as any : Object.keys(def.gain)[0] as any, 'zhang-fei', 'p1');
+            await r.end();
+            assert.isTrue(!out.refused && !!out.reward?.ok, JSON.stringify(out));
+            assert.isTrue(r.written.length > 0);
+            const full = r.written[r.written.length - 1];
+            const mark = (s: any) => JSON.stringify([s.familyState?.silver, s.inventory ?? {}, s.lifeSkills ?? {}]);
+            assert.isTrue(silverOf(full) > before || JSON.stringify(full.inventory ?? {}) !== invBefore, '沒給獎');
+            for (const s of r.written) assert.equals(mark(full), mark(s), '寫檔有半套');
+        });
+    }
+
+    suite.test('泡茶：次數有落檔', async () => {
+        const r = await rig();
+        const cfg = read('assets/resources/data/life/tea-brewing.json');
+        await r.begin();
+        recordTeaBrew({
+            season: () => 0,
+            lifeStreetDay: (s) => r.session.lifeStreetDay(s),
+            recordLifeStreetVisit: (s, id, v, c) => r.session.recordLifeStreetVisit(s, id, v, c),
+        }, cfg, cfg.rewards.ok);
+        await r.end();
+        assert.equals(1, r.written[r.written.length - 1].lifeStreetDay.visits.__tea_brew[cfg.shopId]);
+    });
+
+    suite.test('泡茶請喝茶：好感加了就該落檔（畫面已顯示好感，之後關掉不該消失）', async () => {
+        const r = await rig();
+        await r.begin();
+        // 照 LifeProtoScene.inviteTea 的 addFriendship
+        FriendshipService.getInstance().add('zhang-fei', 3, 'tea_invite');
+        await r.end();
+        const last = r.written[r.written.length - 1];
+        assert.equals(3, last?.friendships?.['zhang-fei'] ?? 0, `寫檔 ${r.written.length} 筆，好感沒寫進去`);
+    });
+
+    suite.test('讀回：成功後的末筆再做一次（掛單買進、同一 playId 領獎）不多給', async () => {
+        const r = await rig();
+        (r.session as any)._economy = { treasury: { gold: 0, grain: 0 }, personalGold: {} };
+        (r.session as any)._marketListings = [{ id: 'npc:1', sellerId: 'gen_x', itemId: FISH, count: 2, unitPriceGold: 30, buyerId: null, createdSeason: 0, settledAt: null }];
+        assert.isTrue((await r.session.buyMarketListing('npc:1')).ok);
+        assert.isTrue((await claimShopReward(r.api as any, (Object.values(read('assets/resources/data/life-shop-games.json').shops.mkt_smithy.gain) as any[]).pop().bundleId, 'life_shop:mkt_smithy:p1', 'mkt_smithy')).ok);
+        await r.session.save(); await settle();
+        const snap = clone(r.written[r.written.length - 1]);
+        const r2 = await rig();
+        await r2.session.applySnapshot(snap);
+        const before = r2.silver();
+        assert.isFalse((await r2.session.buyMarketListing('npc:1')).ok, '掛單可再買');
+        const again = await claimShopReward(r2.api as any, (Object.values(read('assets/resources/data/life-shop-games.json').shops.mkt_smithy.gain) as any[]).pop().bundleId, 'life_shop:mkt_smithy:p1', 'mkt_smithy');
+        console.log('[replay]', JSON.stringify(again), r2.silver() - before);
+        assert.equals(before, r2.silver());
+    });
+
+    suite.test('讀回上架半套存檔：貨不該消失', async () => {
+        const r = await rig();
+        await r.api.cmd('item.grant', { itemId: SMITH, qty: 3, source: 'DROP' });
+        await r.begin();
+        await r.session.listPlayerGoods('good_smithing', 2, 40);
+        await r.end();
+        const half = r.written.find((s) => inv(s, SMITH) === 1 && !(s.marketListings ?? []).length);
+        if (!half) return;
+        const r2 = await rig();
+        await r2.session.applySnapshot(clone(half));
+        const have = (await r2.api.cmd<any>('item.count', { itemId: SMITH }) as any).result.count;
+        const listed = r2.session.marketListings.reduce((n, l) => n + l.count, 0);
+        assert.equals(3, have + listed, `讀回後庫 ${have} 掛 ${listed}`);
+    });
+
+    return suite;
+}
