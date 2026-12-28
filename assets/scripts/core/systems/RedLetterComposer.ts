@@ -130,6 +130,8 @@ export interface RedLetterContent {
         /** 冷淡信的回法：道歉／解釋／裝沒事（冷淡時取代 statusChoices） */
         coldChoices?: Record<string, RedLetterChoiceText[]>;
         people: Record<string, Record<RedLetterSlot, RedLetterSegmentEntry[]>>;
+        /** 最近互動句池（依人物×態度×互動種類；可缺，缺則走固定句 RECENT_INTERACTION_LINES） */
+        recentLines?: Record<string, Partial<Record<RedLetterAttitudeLevel, Partial<Record<RedLetterInteractionKind, string[]>>>>>;
         /** 態度第二版（可缺；缺則走舊行為） */
         extras?: Record<string, RedLetterExtrasPool>;
         mainAttitude?: Record<string, Partial<Record<RedLetterAttitudeLevel, RedLetterMainAttitudeLines>>>;
@@ -267,7 +269,14 @@ export const GENERIC_MAJOR_LINES: Record<RedLetterMajorKind, string> = {
 };
 
 /** 過世、敗仗那封：不可出現玩笑、貼圖或邀約 */
-const MAJOR_NO_JOKE: ReadonlySet<RedLetterMajorKind> = new Set<RedLetterMajorKind>(['funeral', 'battle-loss']);
+const MAJOR_NO_JOKE: ReadonlySet<RedLetterMajorKind> = new Set<RedLetterMajorKind>(['funeral', 'battle-loss', 'city-lost']);
+/** 不可有玩笑、熱絡、邀約、貼圖、輕快語氣的字（喪事、敗仗的信用；不含在句內會被扣的「想起」等語） */
+const NO_JOKE_BAD_RE = /哈|呵|超|帶勁|痛快|糕|點心|吃|玩|熱鬧|過癮|逗|斗笠|炫耀|雜耍|！|!|想起|忽然|好幾天|沒收到|\{(smile|wink|sweat|think|sparkle|tea)\}/;
+function quietOkForNoJoke(s: { text: string; tone: RedLetterTone }): boolean {
+    // 只收calm／tender／gentle（warm 與熱絡語氣一律不進喪事、敗仗的信）
+    const quietTone = s.tone === 'calm' || s.tone === 'tender' || (s.tone as string) === 'gentle';
+    return quietTone && !NO_JOKE_BAD_RE.test(s.text) && !INVITE_RE.test(s.text);
+}
 const INVITE_RE = /邀|來玩|一起|改天|下次|來坐|吃飯|喝茶|去看/;
 
 /**
@@ -303,6 +312,12 @@ export function closeTierFirst<T extends RedLetterSegmentEntry>(cands: readonly 
     const warm = cands.filter((s) => !s.attitude || s.attitude === 'any');
     if (warm.length > 0) return warm;
     return cands.filter((s) => s.attitude === 'friendly');
+}
+
+/** 親近話（等你回信、想起你、惦記、記掛）：普通與冷淡不寫，只給友好與親近 */
+const INTIMATE_RE = /等你回信|想起你|惦記|記掛/;
+function isIntimateLine(text: string, level: RedLetterAttitudeLevel | null): boolean {
+    return INTIMATE_RE.test(text) && level !== 'friendly' && level !== 'close';
 }
 
 /** 過世、敗仗：拿掉表情代號（不附貼圖），並去掉邀約句 */
@@ -761,6 +776,19 @@ const RECENT_LINE_TONE: RedLetterTone = 'warm';
 /** 「前些日子」的界線（天） */
 const RECENT_NEAR_DAYS = 30;
 
+/** 最近互動句池：人物×態度×種類；沒有資料回空陣列。句子不含時間詞，「前些日子」「之前」不影響句意 */
+export function recentVariantsOf(
+    content: RedLetterContent,
+    personId: string,
+    level: RedLetterAttitudeLevel,
+    kind: RedLetterInteractionKind,
+): Array<{ id: string; text: string }> {
+    const list = content.segments.recentLines?.[personId]?.[level]?.[kind] ?? [];
+    // id 前綴用人物簡碼（hyy／ssx，與 seg.* 同規則，稽核 personaMismatch 會查）
+    const short = personId === 'huang_yueying' ? 'hyy' : personId === 'sun_shangxiang' ? 'ssx' : personId;
+    return list.map((text, i) => ({ id: `recent.${short}.${level}.${kind}.${i + 1}`, text }));
+}
+
 /** 最近互動固定句：冷淡不用；超過四季不用；沒有紀錄不用；沒有綁定（id／day）不用 */
 export function recentInteractionLine(
     last: RedLetterLastInteraction | null | undefined,
@@ -787,6 +815,7 @@ export function checkRecentBinding(
     line: { slot: string; text: string; interactionRef?: RedLetterInteractionRef | null },
     interactions: readonly RedLetterInteraction[],
     today: number,
+    variantTexts?: readonly string[],
 ): string | null {
     if (line.slot !== 'recent') return null;
     const ref = line.interactionRef;
@@ -799,6 +828,10 @@ export function checkRecentBinding(
     const expected = recentInteractionLine({ kind: ref.kind, ago, id: ref.id, day: ref.day });
     if (!expected) return `超過四季或日期無效（距今 ${ago} 天）`;
     if (!expected.near && line.text.indexOf('前些日子') >= 0) return `超過 30 天（${ago} 天）卻說「前些日子」`;
+    if (variantTexts !== undefined) {
+        if (variantTexts.indexOf(line.text) < 0) return `句子不在該人物×態度×種類的句池內（種類 ${ref.kind}）`;
+        return null;
+    }
     if (line.text.indexOf(expected.text) < 0) return `句子與日期不符（應為「${expected.text}」）`;
     return null;
 }
@@ -852,15 +885,21 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
     let steps: ComposeStep[];
     if (plan && attLevel === 'cold') {
         // 冷淡：只講自己的事、不提問、不回法；至少兩句（一句疏遠的開頭、一句自己有興趣的事）
-        steps = ['open', major ? 'major' : 'status', ...(!major && memoryEvent ? (['memory'] as const) : [])];
+        // 有往事（吵架、冷落）時，第二句就是往事段，讓冷淡信提到造成冷淡的那件事；沒有才講自己的近況
+        steps = ['open', major ? 'major' : (memoryEvent ? 'memory' : 'status')];
     } else if (plan) {
-        steps = ['open', ...(major ? (['major'] as const) : []), 'status', ...(recentLine ? (['recent'] as const) : []),
-            'memory', 'reply', 'question', 'close'];
+        // 往事段排在最近互動句之前：段數上限只擋可選段，先排往事才不會被最近互動句擠掉（送禮、打仗、過節要進信）
+        steps = ['open', ...(major ? (['major'] as const) : []), 'status',
+            'memory', ...(recentLine ? (['recent'] as const) : []), 'reply', 'question', 'close'];
     } else {
         steps = [...SLOT_ORDER];
     }
     // 回法放信首（輸出順序），語氣鏈也照輸出順序算：先挑回法，之後各段才接得上（audit toneConflict）
     if (mustReply && steps.indexOf('reply') >= 0) steps = placeReplyAfterOpen(steps);
+
+    // 喪事、敗仗：大事段放最前面；之後的句子只能是安靜、陪伴的句子；不接最近互動句（多半是玩樂的往事）
+    const quietLetter = plan !== null && major !== null && MAJOR_NO_JOKE.has(major.kind);
+    if (quietLetter && steps.indexOf('major') > 0) steps = ['major', ...steps.filter((x) => x !== 'major')];
 
     const picks: Pick[] = [];
     let memoryDropped = false;
@@ -886,13 +925,28 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             continue;
         }
         if (step === 'recent') {
-            // 固定句不進語氣鏈的挑選（句子與語氣已定）；近 RECENT_WINDOW 封內用過就不重放
-            const id = `recent.${input.lastInteraction!.kind}.${recentLine!.near ? 'near' : 'far'}`;
-            if (!recentIds.has(id)) {
-                const seg: RedLetterSegmentEntry = { id, tone: RECENT_LINE_TONE, text: recentLine!.text };
-                picks.push({ slot: 'recent', seg, ref: recentLine!.ref, reason: `最近互動=${input.lastInteraction!.kind}（${recentLine!.near ? '30 天內' : '30 天以上、四季內'}）` });
-                recentPicked = true;
-                prevTone = RECENT_LINE_TONE;
+            // 最近互動句不進語氣鏈（audit 也不計）；近 RECENT_WINDOW 封內用過就不重放；喪事、敗仗那封不寫
+            if (quietLetter) continue;
+            const kind = input.lastInteraction!.kind;
+            // 往事段已講過同一種互動（同一件事）就不再用最近互動句，避免一封信講兩次同一件事
+            if (memoryEvent === kind && picks.some((p) => p.slot === 'memory')) continue;
+            const variants = recentVariantsOf(content, situation.personId, attLevel!, kind);
+            const reasonText = `最近互動=${kind}（${recentLine!.near ? '30 天內' : '30 天以上、四季內'}）`;
+            if (variants.length > 0) {
+                const fresh = variants.filter((v) => !recentIds.has(v.id));
+                if (fresh.length > 0) {
+                    const v = pick(fresh, rng);
+                    const seg: RedLetterSegmentEntry = { id: v.id, tone: RECENT_LINE_TONE, text: v.text };
+                    picks.push({ slot: 'recent', seg, ref: recentLine!.ref, reason: reasonText });
+                    recentPicked = true;
+                }
+            } else {
+                const id = `recent.${kind}.${recentLine!.near ? 'near' : 'far'}`;
+                if (!recentIds.has(id)) {
+                    const seg: RedLetterSegmentEntry = { id, tone: RECENT_LINE_TONE, text: recentLine!.text };
+                    picks.push({ slot: 'recent', seg, ref: recentLine!.ref, reason: reasonText });
+                    recentPicked = true;
+                }
             }
             continue;
         }
@@ -903,7 +957,8 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         // 舊行為：提問段在前四段已有時省略（網頁舊版）
         if (!plan && slot === 'question' && picks.length >= 4) continue;
         // 態度第二版：提問依態度機率；段數上限（保留一格給結尾）
-        if (plan && slot === 'question' && (!plan.allowQuestion || rng() >= plan.questionChance)) continue;
+        // 喪事、敗仗那封不提問（只講陪伴，不追問近況）
+        if (plan && slot === 'question' && (quietLetter || !plan.allowQuestion || rng() >= plan.questionChance)) continue;
         if (plan && optional && !(slot === 'reply' && mustReply) && picks.length >= cap - (hasClose ? 1 : 0)) continue;
 
         const needsOk = (s: RedLetterSegmentEntry): boolean => {
@@ -934,6 +989,8 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             if (!needsOk(s) || !seasonOk(s) || !trustOk(s)) return false;
             if (s.noWhenMajor && seasonalMajor) return false;
             if (isRomanceLine(s.text) && !ROMANCE_LINES_ENABLED) return false;
+            if (isIntimateLine(s.text, attLevel)) return false;
+            if (quietLetter && !quietOkForNoJoke(s)) return false;
             if (moodConflict(s.text, situation.mood)) return false;
             if (!moodNeutralOk(s, situation.mood)) return false;
             if (recentIds.has(s.id)) return false;
@@ -949,7 +1006,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         // 回法在信首：信首之後的開頭段要接得上回法的語氣，否則這句回法不放（避免整封拼不出開頭）
         // 與開頭段的 baseOk 同條件（態度、季節、信任、近用、話題、語氣），只差語氣鏈接的是回法語氣
         const openAfter = (tone: RedLetterTone): boolean => people.open.some((o) => isLive(o) && attOk(o) && seasonOk(o) && trustOk(o)
-            && !(o.noWhenMajor && seasonalMajor) && !(isRomanceLine(o.text) && !ROMANCE_LINES_ENABLED) && !moodConflict(o.text, situation.mood) && !recentIds.has(o.id) && !topicBlocked(o.text) && !(o.tone === 'tender' && trust < tenderMin)
+            && !(o.noWhenMajor && seasonalMajor) && !(isRomanceLine(o.text) && !ROMANCE_LINES_ENABLED) && !isIntimateLine(o.text, attLevel) && !(quietLetter && !quietOkForNoJoke(o)) && !moodConflict(o.text, situation.mood) && !recentIds.has(o.id) && !topicBlocked(o.text) && !(o.tone === 'tender' && trust < tenderMin)
             && !hasWrongSeasonWord(o.text, situation.season, content.segments.seasonWords)
             && !(situation.mood === 'low' && o.tone === 'lively')
             && moodNeutralOk(o, situation.mood)

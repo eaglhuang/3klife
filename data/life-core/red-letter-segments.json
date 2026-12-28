@@ -1425,7 +1425,7 @@
         {
           "id": "seg.hyy.mem.festival.02",
           "tone": "lively",
-          "text": "{lastFestival}那晚的熱鬧，我到現在還記得。",
+          "text": "{lastFestival}的熱鬧，我到現在還記得。",
           "needs": "event",
           "event": "festival",
           "canFollowTones": [
@@ -3145,6 +3145,102 @@
             "calm"
           ],
           "attitude": "close"
+        },
+        {
+          "id": "seg.hyy.cls.quiet.normal.1",
+          "tone": "calm",
+          "text": "這陣子家裡事多，記得照顧好自己，有需要再來信。",
+          "attitude": "normal",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.cls.quiet.normal.2",
+          "tone": "calm",
+          "text": "天涼了，記得按時吃飯，身子要緊。",
+          "attitude": "normal",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.cls.quiet.friendly.3",
+          "tone": "calm",
+          "text": "你辛苦了，有事寫信來，我願意聽你說說。",
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.cls.quiet.friendly.4",
+          "tone": "calm",
+          "text": "先安心歇著，我這邊一切都好，你別掛心。",
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.cls.quiet.close.5",
+          "tone": "calm",
+          "text": "你別一個人硬撐，有事就來找我，我陪你。",
+          "attitude": "close",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.cls.quiet.close.6",
+          "tone": "calm",
+          "text": "夜裡涼，早些歇著，明日再說也來得及。",
+          "attitude": "close",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "tender"
+          ]
         }
       ]
     },
@@ -6227,6 +6323,102 @@
             "calm"
           ],
           "attitude": "close"
+        },
+        {
+          "id": "seg.ssx.cls.quiet.normal.1",
+          "tone": "calm",
+          "text": "這陣子辛苦了，有事再寫信來，我聽著。",
+          "attitude": "normal",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.cls.quiet.normal.2",
+          "tone": "calm",
+          "text": "天冷，記得添件衣裳，身子要緊。",
+          "attitude": "normal",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.cls.quiet.friendly.3",
+          "tone": "calm",
+          "text": "辛苦你了，有什麼需要就跟我說，能幫的我一定幫。",
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.cls.quiet.friendly.4",
+          "tone": "calm",
+          "text": "先歇一歇，身子要緊，有事隨時來找我。",
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.cls.quiet.close.5",
+          "tone": "calm",
+          "text": "你這段日子辛苦了，有事別一個人扛，我陪你。",
+          "attitude": "close",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.cls.quiet.close.6",
+          "tone": "calm",
+          "text": "天冷風大，記得多添件衣，有空就來找我坐坐。",
+          "attitude": "close",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "tender"
+          ]
         }
       ]
     }
@@ -9158,5 +9350,143 @@
         "text": "你若真心，就別再只說不做，陪我跑一趟。"
       }
     ]
+  },
+  "recentLines": {
+    "huang_yueying": {
+      "normal": {
+        "work": [
+          "城西那趟差事，你肯抽空去跑，我替你記了一筆。",
+          "城西的差事那次，你做事有條理，我看在眼裡。",
+          "城西那趟差事辦得仔細，我聽了覺得安心。"
+        ],
+        "gift": [
+          "你送的那份小禮，我收下了，謝謝你費心。",
+          "那份小禮我已經收好，多謝你記得。",
+          "你送的那份小禮我放在案上了，看著很順眼。"
+        ],
+        "battle": [
+          "城外那一仗，你打得穩，我在城裡也聽說了。",
+          "城外那一仗的事，我聽人提起過，記得清清楚楚。",
+          "城外那一仗辛苦你了，能平安回來就好。"
+        ],
+        "festival": [
+          "過節那晚的熱鬧，我一直記得。",
+          "過節那晚街上人多，我還記得你也在場。",
+          "過節那晚你在場，我記在心裡了。"
+        ]
+      },
+      "friendly": {
+        "work": [
+          "城西那趟差事，多虧你跑得勤快，我很記你的好。",
+          "城西的差事那次，你幫了大忙，我心裡有數。",
+          "城西那趟差事你辦得漂亮，我還說要好好謝你。"
+        ],
+        "gift": [
+          "你送的那份小禮，我一直擺在案邊，看著就高興。",
+          "那份小禮我很喜歡，用得順手，還想跟你道聲謝。",
+          "你送的那份小禮，我拿給木匠鋪的師傅看，他也說你挑得好。"
+        ],
+        "battle": [
+          "城外那一仗的事，聽說你打得很勇，我替你捏了把汗。",
+          "城外那一仗，你能全身而退，我心裡可踏實了。",
+          "城外那一仗過後，你還特地來跟我說一聲，我很感激。"
+        ],
+        "festival": [
+          "過節那晚的熱鬧，我到現在想起來還覺得開心。",
+          "過節那晚你也在，我那天特別高興。",
+          "過節那晚咱們都玩得盡興，我還留著那盞燈。"
+        ]
+      },
+      "close": {
+        "work": [
+          "城西那趟差事，要不是你一早去跑，我還真不知道要拖到幾時。",
+          "城西的差事那次，你替我操了心，這份情我一直記著。",
+          "城西那趟差事，你跑前跑後，我心裡最是感激。"
+        ],
+        "gift": [
+          "你送的那份小禮，我天天都用得上，你最懂我要什麼。",
+          "那份小禮我捨不得收起來，時常拿出來看看。",
+          "你送的那份小禮，我心裡記了好久，謝謝你這份心意。"
+        ],
+        "battle": [
+          "城外那一仗，你平安回來，我一整天提著的心才放下。",
+          "城外那一仗的事，我一直記得你那天有多拚命。",
+          "城外那一仗過後，我最惦記的就是你的平安。"
+        ],
+        "festival": [
+          "過節那晚你在身邊，我玩得最開心。",
+          "過節那晚的熱鬧，有你在更顯得好玩。",
+          "過節那晚的煙火，有你一起看，我到現在還忘不了。"
+        ]
+      }
+    },
+    "sun_shangxiang": {
+      "normal": {
+        "work": [
+          "城西那趟差事你辦得漂亮，我聽了替你高興。",
+          "城西的差事那次，你跑得快，我都看在眼裡。",
+          "城西那趟差事你做得利落，我佩服。"
+        ],
+        "gift": [
+          "你送的那份小禮，我收下了，謝啦！",
+          "那份小禮我收著，有空再拿來跟你炫耀。",
+          "你送的那份小禮，我拿去給護衛看過，大家都說好。"
+        ],
+        "battle": [
+          "城外那一仗，你打得痛快，我聽了直拍大腿。",
+          "城外那一仗的事，我在校場上還跟人提起過。",
+          "城外那一仗你有出力，我都記在心上。"
+        ],
+        "festival": [
+          "過節那晚街上可真熱鬧，我還記得你也在。",
+          "過節那晚人擠人，好玩得很。",
+          "過節那晚的熱鬧，我到現在還回味。"
+        ]
+      },
+      "friendly": {
+        "work": [
+          "城西那趟差事，多虧你跑得勤，我可服你！",
+          "城西的差事那次，你幫了我大忙，這份人情我記著。",
+          "城西那趟差事你辦得漂亮，下次換我幫你跑一趟！"
+        ],
+        "gift": [
+          "你送的那份小禮，我天天帶在身上，好用得很！",
+          "那份小禮我拿去跟護衛炫耀了一圈，大家都羨慕。",
+          "你送的那份小禮，我一直沒好好謝你，這回補上一句，謝啦！"
+        ],
+        "battle": [
+          "城外那一仗，你能平安回來，我可放心了。",
+          "城外那一仗你站得穩，我在校場上聽人說起，還替你驕傲。",
+          "城外那一仗的事，我記得你打得很拚，佩服！"
+        ],
+        "festival": [
+          "過節那晚的熱鬧，我還想再來一次！",
+          "過節那晚你也在，我玩得特別痛快。",
+          "過節那晚的煙火，我看得眼睛都不眨，還記得你在旁邊。"
+        ]
+      },
+      "close": {
+        "work": [
+          "城西那趟差事，要不是你一早去跑，我可不知道要拖多久。",
+          "城西的差事那次，你替我操了心，我一直記在心裡。",
+          "城西那趟差事，你肯陪我跑前跑後，我真的很感激。"
+        ],
+        "gift": [
+          "你送的那份小禮，我天天都用得上，你最懂我喜歡什麼！",
+          "那份小禮我捨不得收起來，常拿出來看看。",
+          "你送的那份小禮，我心裡記了好久，這份心意我收到了。"
+        ],
+        "battle": [
+          "城外那一仗，你平安回來，我一整天的心才放下。",
+          "城外那一仗的事，我一直記得你那天有多拚。",
+          "城外那一仗過後，我最惦記的就是你的平安。"
+        ],
+        "festival": [
+          "過節那晚你在身邊，我玩得最開心。",
+          "過節那晚的熱鬧，有你在更好玩。",
+          "過節那晚的煙火，有你一起看，我到現在還忘不了。"
+        ]
+      }
+    }
   }
 }

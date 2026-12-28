@@ -212,7 +212,9 @@ function run(total, seqFor, label, withAtt) {
         const boundReact = boundReactOf(history.find((h) => h.seq === seq - 1 && h.choice !== undefined) || null);
         for (const ln of res.lines) {
             // 最近互動句：必須綁定到存在的互動紀錄（種類、日期、前些日子／之前都要對得上）；沒綁定不得輸出
-            if (ln.slot === 'recent') { const why = core.checkRecentBinding(ln, curInts, 100); if (why) { c.claimUnbound++; if (process.env.AUDIT_DEBUG) process.stderr.write(`RECENT ${label} ${ln.segId} ${why}\n`); } }
+            if (ln.slot === 'recent') { const kindR = ln.interactionRef ? ln.interactionRef.kind : null;
+            const vt = kindR ? Object.values(content.segments.recentLines?.[pid] || {}).reduce((acc, lv) => acc.concat(lv[kindR] || []), []) : [];
+            const why = core.checkRecentBinding(ln, curInts, 100, vt); if (why) { c.claimUnbound++; if (process.env.AUDIT_DEBUG) process.stderr.write(`RECENT ${label} ${ln.segId} ${why}\n`); } }
             if (ln.text.indexOf(PLACEHOLDER) >= 0 && ln.segId.indexOf('att.major.') !== 0 && ln.segId.indexOf('att.habit.') !== 0) c.placeholderShown++;
             const boundToEvent = res.usedEvents.some((k) => ln.text.indexOf(content.segments.events[k].fill) >= 0);
             // 綁定回法：句子若是上一封實選回法的反應句，該段內的「你說的」等字樣才算有綁定；其餘字句仍照舊判定
