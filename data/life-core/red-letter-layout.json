@@ -1,11 +1,15 @@
 {
   "schema": "red-letter-layout.v1",
   "draftNote": "草稿：數值待美術與 PM 定稿；網頁與 Cocos 畫面都讀這份。",
-  "design": { "widthPx": 414, "heightPx": 896, "orientation": "portrait" },
+  "design": {
+    "widthPx": 414,
+    "heightPx": 896,
+    "orientation": "portrait"
+  },
   "colors": {
     "pageBg": "#FBF4F6",
-    "handkerchiefBg": "#F8EEF1",
-    "paperHer": "#F6D7E0",
+    "handkerchiefBg": "#FCF7F9",
+    "paperHer": "#FBF1F4",
     "paperMine": "#F5F0E1",
     "ink": "#4A3B40",
     "inkMuted": "#9C8A90",
@@ -29,21 +33,44 @@
     "fontFamily": "\"KaiTi\", \"STKaiti\", \"楷體\", \"DFKai-SB\", serif"
   },
   "paperStretch": {
-    "mode": "SLICED",
-    "sliceInsetPx": { "top": 350, "right": 110, "bottom": 200, "left": 60 },
-    "borderCssPx": { "top": 130, "right": 41, "bottom": 75, "left": 22 },
-    "note": "信箋底圖一律可拉伸（9-slice），長短信不變形。sliceInsetPx 為圖上像素（Cocos SLICED 用）；borderCssPx 為網頁 border-image 的邊框 px（約為圖的 0.37 倍）。上段、下段固定，中段拉長。乙_梅枝落瓣 圖 1024x1536。"
+    "mode": "STACK3",
+    "note": "乙 梅枝落瓣為三段圖：上段、中段（縱向可拉長，repeat-y）、下段，寬度同信箋寬。字放在中段內。"
   },
-  "envelope": { "widthRatio": 0.86, "heightPx": 120, "radiusPx": 8 },
-  "button": { "minHeightPx": 44, "radiusPx": 22 },
-  "emoji": { "sizePx": 18, "fallback": "hand-drawn-circle", "source": "替代：自製 SVG 小圓臉（Codex 補畫中，補畫後換圖）" },
-  "statusPanel": { "collapsedHeightPx": 48 },
+  "envelope": {
+    "widthRatio": 0.86,
+    "heightPx": 120,
+    "radiusPx": 8
+  },
+  "button": {
+    "minHeightPx": 44,
+    "radiusPx": 22
+  },
+  "emoji": {
+    "sizePx": 34,
+    "fallback": "hand-drawn-circle",
+    "source": "小表情 96px 原圖（art-review/codex 乙款小表情），顯示 34px；缺圖時退回自製 SVG"
+  },
+  "statusPanel": {
+    "collapsedHeightPx": 48
+  },
   "envelopeDeckPx": 0,
   "letterArt": {
     "note": "依人物套用信箋與貼圖。本輪只開黃月英；孫尚香仍用舊樣式。",
     "stickerEvery": 3,
+    "mainLineSeqs": [
+      1,
+      4
+    ],
+    "envelopeFile": "envelope-ribbon-v1.png",
     "people": {
-      "huang_yueying": { "paperName": "乙 梅枝落瓣", "paper": "assets/paper-b-meizhi-v1.png", "stickers": true }
+      "huang_yueying": {
+        "paperName": "乙 梅枝落瓣",
+        "top": "art-乙_上段_640_v1.png",
+        "middle": "art-乙_中段_576_可縱向拉長_v1.png",
+        "bottom": "art-乙_下段_320_v1.png",
+        "mine": "art-回信_米白淡青素箋_v2.png",
+        "stickers": true
+      }
     },
     "codeToSticker": {
       "smile": "笑",
@@ -67,6 +94,19 @@
       "得意": "表情_得意_v1.png",
       "生氣鼓臉": "表情_生氣鼓臉_v1.png"
     },
-    "heartEyes": { "key": "愛心眼", "minAge": 20, "fallback": "小花", "note": "只給滿 20 歲（ROMANCE_MIN_AGE）；30 為不明佔位，不給。" }
+    "heartEyes": {
+      "key": "愛心眼",
+      "minAge": 20,
+      "fallback": "小花",
+      "note": "只給滿 20 歲（ROMANCE_MIN_AGE）；30 為不明佔位，不給。"
+    },
+    "emojiFiles": {
+      "smile": "art-小表情_smile_v1.png",
+      "wink": "art-小表情_wink_v1.png",
+      "sweat": "art-小表情_sweat_v1.png",
+      "think": "art-小表情_think_v1.png",
+      "sparkle": "art-小表情_sparkle_v1.png",
+      "tea": "art-小表情_tea_v1.png"
+    }
   }
 }

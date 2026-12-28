@@ -130,13 +130,11 @@ function buildHtml() {
         `--emo-px:${L.emoji.sizePx}px`,
         `--design-w:${L.design.widthPx}px`,
     ];
-    // 信箋 border-image（乙 梅枝落瓣）：slice 為圖上像素，border 為網頁實際 px；中段 fill、拉伸
-    const inset = L.paperStretch.sliceInsetPx;
-    const bw = L.paperStretch.borderCssPx;
+    // 信箋三段圖（乙 梅枝落瓣）：中段 repeat-y 縱向拉長；圖放在 assets/ 下（artifacts，不 commit）
     const art = L.letterArt.people.huang_yueying;
-    cssVars.push(`--bi-slice:${inset.top} ${inset.right} ${inset.bottom} ${inset.left} fill`);
-    cssVars.push(`--bi-w:${bw.top}px ${bw.right}px ${bw.bottom}px ${bw.left}px`);
-    cssVars.push(`--bi-src:url("${art.paper}")`);
+    cssVars.push(`--art-mid:url("assets/${art.middle}")`);
+    cssVars.push(`--art-mine:url("assets/${art.mine}")`);
+    cssVars.push(`--env-img:url("assets/${L.letterArt.envelopeFile}")`);
 
     return [
         '<!doctype html>',

@@ -51,6 +51,15 @@ export interface RedLetterSegmentEntry {
     text: string;
     /** memory 槽：none／event；reply 槽：prev／none；其餘槽不用 */
     needs?: 'none' | 'event' | 'prev';
+    /** 以下為網頁日常段落才有的欄位（舊資料沒有就不限） */
+    season?: RedLetterSeason | 'any';
+    trustRange?: [number, number];
+    /** 可接在哪些語氣之後（取代 toneCompat 的逐段判斷） */
+    canFollowTones?: string[];
+    /** memory 槽：此段對應的往事（沒有則任一往事皆可） */
+    event?: RedLetterEventKind;
+    /** question 槽：此段自帶的回法（沒有則用人物通用回法） */
+    choices?: RedLetterChoiceText[];
 }
 
 export interface RedLetterChoiceText {
@@ -89,6 +98,8 @@ export interface RedLetterComposeInput {
     history: readonly RedLetterEntry[];
     recent: readonly (readonly string[])[];
     rng: () => number;
+    /** 網頁試玩用：強制走主線或拼信（遊戲不傳，維持依第幾封決定） */
+    mode?: 'main' | 'composed';
 }
 
 export interface RedLetterComposedLine {
@@ -188,7 +199,13 @@ function reactLineFor(content: RedLetterContent, personId: string, prev: RedLett
     if (!prev || prev.choice === undefined) return null;
     const id = CHOICE_IDS[prev.choice];
     if (!id) return null;
-    if (prev.seq <= RED_LETTER_COMPOSE_MAIN_LINE_MAX) {
+    // 上一封若是拼信（網頁主線與日常交錯），回法對應的是 genericChoices，不是主線原文的選項
+    const prevExt = prev as RedLetterEntry & { mode?: 'main' | 'composed'; react?: string };
+    // 網頁試玩會把上一封實際選的回法反應存進 history.react，優先用它
+    if (typeof prevExt.react === 'string') return prevExt.react;
+    const prevMode = prevExt.mode;
+    const fromMain = prevMode !== undefined ? prevMode === 'main' : prev.seq <= RED_LETTER_COMPOSE_MAIN_LINE_MAX;
+    if (fromMain) {
         const ch = findCharacter(content, personId);
         const letter = ch?.letters.find((l) => l.letterNo === prev.seq);
         const choice = letter?.choices.find((c) => c.id === id);
@@ -278,6 +295,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
     const recentIds = new Set<string>();
     for (const group of recent.slice(-RECENT_WINDOW)) for (const id of group) recentIds.add(id);
     const eventTone = (k: RedLetterEventKind): RedLetterTone => content.segments.events[k].tone;
+    const tenderMin = content.segments.trust.tenderMin;
 
     // 往事：有勾才有機會挑；挑到哪一件就只用那一件
     let memoryEvent: RedLetterEventKind | null = null;
@@ -294,17 +312,26 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
     for (const slot of SLOT_ORDER) {
         const pool = people[slot] ?? [];
         const needsOk = (s: RedLetterSegmentEntry): boolean => {
-            if (slot === 'memory') return memoryEvent ? s.needs === 'event' : s.needs === 'none';
-            if (slot === 'reply') return prevLine !== null ? s.needs === 'prev' : s.needs === 'none';
+            if (slot === 'memory') {
+                return memoryEvent ? s.needs === 'event' && (!s.event || s.event === memoryEvent) : s.needs === 'none';
+            }
+            if (slot === 'reply') return prevLine !== null ? s.needs === 'prev' : s.needs !== 'prev';
             return true;
         };
+        // 季節與信任區間（網頁日常段落才有；舊資料沒有這兩欄就不限）
+        const seasonOk = (s: RedLetterSegmentEntry): boolean => !s.season || s.season === 'any' || s.season === situation.season;
+        const trustOk = (s: RedLetterSegmentEntry): boolean => !s.trustRange || (trust >= s.trustRange[0] && trust <= s.trustRange[1]);
+        const toneOkHere = (s: RedLetterSegmentEntry): boolean => {
+            if (prevTone === null) return true;
+            return s.canFollowTones ? s.canFollowTones.includes(prevTone) : toneOk(content, prevTone, s.tone);
+        };
         const baseOk = (s: RedLetterSegmentEntry, useRecent: boolean): boolean => {
-            if (!needsOk(s)) return false;
-            if (s.tone === 'tender' && trust < content.segments.trust.tenderMin) return false;
+            if (!needsOk(s) || !seasonOk(s) || !trustOk(s)) return false;
+            if (s.tone === 'tender' && trust < tenderMin) return false;
             if (situation.mood === 'low' && s.tone === 'lively') return false;
             if (useRecent && recentIds.has(s.id)) return false;
-            if (slot === 'memory' && memoryEvent && !toneOk(content, s.tone, eventTone(memoryEvent))) return false;
-            if (prevTone !== null && !toneOk(content, prevTone, s.tone)) return false;
+            if (slot === 'memory' && memoryEvent && !s.canFollowTones && !toneOk(content, s.tone, eventTone(memoryEvent))) return false;
+            if (!toneOkHere(s)) return false;
             return true;
         };
 
@@ -320,13 +347,21 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             cands = pool.filter((s) => baseOk(s, false));
         }
         if (cands.length === 0) {
-            // tone 無解時放寬 tone（計數，理應為 0；發生即要審）
+            // tone 無解時放寬 tone（計數，理應為 0；發生即要審）；季節與信任仍守住
             toneFallback++;
-            cands = pool.filter((s) => needsOk(s) && (s.tone !== 'tender' || trust >= content.segments.trust.tenderMin));
+            cands = pool.filter((s) => needsOk(s) && seasonOk(s) && trustOk(s) && (s.tone !== 'tender' || trust >= tenderMin));
         }
-        if (cands.length === 0) throw new Error(`red-letter: empty slot ${situation.personId}/${slot}`);
+        let seg: RedLetterSegmentEntry | null = null;
+        if (cands.length > 0) seg = pick(cands, rng);
+        else if (slot === 'memory') {
+            // 這封沒有可用的往事段：整段留空（不硬塞往事），信文略過空段
+            seg = { id: `nomemory.${situation.personId}`, tone: prevTone ?? 'calm', text: '', needs: 'none' };
+        } else if (slot === 'reply') {
+            // 上一封沒回、池裡又沒有「不提回法」的接法：用沒回的口氣當這一段
+            seg = { id: `noprev.${situation.personId}`, tone: prevTone ?? 'calm', text: '{prevReplyLine}', needs: 'none' };
+        }
+        if (seg === null) throw new Error(`red-letter: empty slot ${situation.personId}/${slot}`);
 
-        const seg = pick(cands, rng);
         let reason: string;
         if (slot === 'memory') {
             reason = memoryEvent
@@ -343,24 +378,37 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         prevTone = seg.tone;
     }
 
+    // 問題段若自帶回法（網頁日常段落），回法以它為準；否則用人物的通用回法
+    const questionPick = picks[SLOT_ORDER.indexOf('question')];
+    const choices = questionPick?.seg.choices ?? content.segments.genericChoices[situation.personId] ?? [];
+
     const usedEvents: RedLetterEventKind[] = memoryEvent ? [memoryEvent] : [];
     const lines: RedLetterComposedLine[] = picks.map((p, i) => {
         let text = p.seg.text;
         if (text.includes('{seasonWord}')) text = text.split('{seasonWord}').join(content.segments.seasonWords[situation.season]);
-        if (text.includes('{memoryLabel}') && memoryEvent) text = text.split('{memoryLabel}').join(content.segments.events[memoryEvent].label);
+        if (memoryEvent) {
+            const fill = content.segments.events[memoryEvent].fill;
+            for (const ph of ['{lastWork}', '{lastGift}', '{lastBattle}', '{lastFestival}']) text = text.split(ph).join(fill);
+            if (text.includes('{memoryLabel}')) text = text.split('{memoryLabel}').join(content.segments.events[memoryEvent].label);
+        }
+        // 上一封的反應：有佔位就填；沒有佔位（網頁日常段落）就接在本段最前面，只出現這一次
+        if (SLOT_ORDER[i] === 'reply' && prevLine !== null && !p.seg.text.includes('{prevReplyLine}')) {
+            text = `${prevLine} ${text}`;
+        }
         text = fillPrev(text, prevLine ?? noPrev);
         return { slot: SLOT_ORDER[i], segId: p.seg.id, text, reason: p.reason };
     });
+    const bodyLines = lines.filter((l) => l.text.length > 0);
 
     return {
         personId: situation.personId,
         seq: situation.seq,
         mode: 'composed',
         lines,
-        text: lines.map((l) => l.text).join('\n'),
+        text: bodyLines.map((l) => l.text).join('\n'),
         usedEvents,
         segIds: picks.map((p) => p.seg.id),
-        choices: content.segments.genericChoices[situation.personId] ?? [],
+        choices,
         trust,
         kinds: allowedRedLetterKinds(situation.playerAge, situation.personAge),
         recentRelaxed,
@@ -372,7 +420,8 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
 
 /** 拼一封信：第 1～6 封主線，7 起六段拼湊 */
 export function composeRedLetter(input: RedLetterComposeInput): RedLetterComposeResult {
-    if (input.situation.seq <= RED_LETTER_COMPOSE_MAIN_LINE_MAX) return composeMainLine(input);
+    const mode = input.mode ?? (input.situation.seq <= RED_LETTER_COMPOSE_MAIN_LINE_MAX ? 'main' : 'composed');
+    if (mode === 'main') return composeMainLine(input);
     return composeSixSegments(input);
 }
 

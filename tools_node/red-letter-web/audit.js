@@ -16,6 +16,7 @@
 'use strict';
 
 const build = require('./build.js');
+const seasonCheck = require('./season-check.js');
 
 const SLOTS = ['open', 'status', 'memory', 'reply', 'question', 'close'];
 const EVENTS = ['work', 'gift', 'battle', 'festival', 'neglect', 'quarrel'];
@@ -40,12 +41,12 @@ function run(total, seqFor, label) {
     const toneOf = {};
     for (const pid of PERSONS) {
         for (const slot of SLOTS) {
-            for (const s of segs.people[pid][slot]) toneOf[s.id] = s.tone;
+            for (const s of segs.people[pid][slot]) toneOf[s.id] = s;
         }
     }
     const c = {
         letters: 0, ghostMemory: 0, toneConflict: 0, duplicateInLetter: 0, repeatWithinWindow: 0,
-        emptySegment: 0, leftoverPlaceholder: 0, recentRelaxed: 0, toneFallback: 0,
+        emptySegment: 0, leftoverPlaceholder: 0, recentRelaxed: 0, toneFallback: 0, seasonMismatch: 0,
         mainLineLetters: 0, altOpeningUsed: 0, memoryUsed: 0, memoryNone: 0,
     };
     const state = {};
@@ -81,6 +82,8 @@ function run(total, seqFor, label) {
             if (res.text.indexOf(segs.events[k].label) >= 0) c.ghostMemory++;
         }
         if (LEFTOVER.test(res.text)) c.leftoverPlaceholder++;
+        // 季節詞與本封季節設定不符就算錯（主線原文也要通過）
+        if (seasonCheck.seasonPhrasesIn(res.text).some((f) => f.season !== situation.season)) c.seasonMismatch++;
         c.recentRelaxed += res.recentRelaxed;
         c.toneFallback += res.toneFallback;
 
@@ -99,8 +102,11 @@ function run(total, seqFor, label) {
                 for (const prevSeg of st.recent.slice(-2)) {
                     if (prevSeg.indexOf(line.segId) >= 0) { c.repeatWithinWindow++; if (process.env.AUDIT_DEBUG) process.stderr.write(`repeat ${line.segId} ${pid} seq=${seq} prev=${JSON.stringify(st.recent.slice(-2))} sit=${JSON.stringify(events)}\n`); }
                 }
-                const tone = toneOf[line.segId];
-                if (prevTone && tone && segs.toneCompat[prevTone].indexOf(tone) < 0) c.toneConflict++;
+                const segX = toneOf[line.segId];
+                const tone = segX ? segX.tone : undefined;
+                // 網頁日常段落自帶 canFollowTones；舊資料用 toneCompat
+                const okTone = !prevTone || !tone || (segX.canFollowTones ? segX.canFollowTones.indexOf(prevTone) >= 0 : segs.toneCompat[prevTone].indexOf(tone) >= 0);
+                if (!okTone) c.toneConflict++;
                 prevTone = tone || prevTone;
             }
             if (res.usedEvents.length > 0) c.memoryUsed++;
@@ -118,9 +124,11 @@ function main() {
     const composed = run(500, (r, n) => 7 + n, 'composed');
     const main = run(500, (r) => 1 + Math.floor(r() * 6), 'main');
     const out = { composed500: composed, mainLine500: main };
+    const seasonStatic = seasonCheck.checkSeasonWords(build.readContent()).errors.length;
+    out.seasonStaticErrors = seasonStatic;
     process.stdout.write(JSON.stringify(out, null, 2) + '\n');
-    const bad = [composed, main].some((x) => x.ghostMemory || x.toneConflict || x.duplicateInLetter
-        || x.repeatWithinWindow || x.emptySegment || x.leftoverPlaceholder);
+    const bad = seasonStatic > 0 || [composed, main].some((x) => x.ghostMemory || x.toneConflict || x.duplicateInLetter
+        || x.repeatWithinWindow || x.emptySegment || x.leftoverPlaceholder || x.seasonMismatch);
     process.exit(bad ? 1 : 0);
 }
 
