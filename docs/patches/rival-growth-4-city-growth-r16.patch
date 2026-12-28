@@ -1,0 +1,360 @@
+diff --git a/assets/resources/data/rival-growth.provisional.json b/assets/resources/data/rival-growth.provisional.json
+index 227c8d3186..aba436f93a 100644
+--- a/assets/resources/data/rival-growth.provisional.json
++++ b/assets/resources/data/rival-growth.provisional.json
+@@ -1,15 +1,19 @@
+ {
+   "schema": "rival-growth.v1",
+   "provisional": true,
+-  "_comment": "諸侯坐大（?rivalGrowth=1）：從 startSeason 起由一家當霸主，加成到占城達 capRatio 為止。candidates 依家族代號固定挑一家。數值暫定。",
+-  "startSeason": 8,
+-  "candidates": ["wei", "yuan", "dongzhuo"],
+-  "troopsPerCity": 600,
+-  "troopsFlat": 3000,
+-  "maxTroops": 200000,
+-  "warsPerSeason": 2,
+-  "maxWars": 8,
+-  "capRatio": 0.65,
++  "_comment": "諸侯坐大（?rivalGrowth=1）。growth＝各家每季兵糧隨城數成長；tendency＝霸主傾向，candidates 空白＝不指定任何人（要不要指定、指定誰由使用者定）。數值暫定。",
++  "growth": { "troopsPerCity": 400, "troopsPerCitySquared": 0, "foodPerCity": 300, "maxTroops": 200000, "capRatio": 0.65 },
++  "tendency": {
++    "candidates": [],
++    "pick": "seed",
++    "startSeason": 8,
++    "troopsPerCity": 600,
++    "troopsFlat": 3000,
++    "maxTroops": 200000,
++    "warsPerSeason": 2,
++    "maxWars": 8,
++    "capRatio": 0.65
++  },
+   "keepLastCity": true,
+   "keepHomeCity": true
+ }
+diff --git a/assets/scripts/core/systems/RivalGrowth.ts b/assets/scripts/core/systems/RivalGrowth.ts
+index c7951839a1..0b11665abb 100644
+--- a/assets/scripts/core/systems/RivalGrowth.ts
++++ b/assets/scripts/core/systems/RivalGrowth.ts
+@@ -1,16 +1,30 @@
+ /**
+  * RivalGrowth — 諸侯坐大（只有預覽版網址帶 ?rivalGrowth=1 才生效）。
+- * 從某一季起固定一家當霸主：多徵兵、不必師出有名、一季可多路開戰；占城到上限就停。
+- * 霸主由家族代號推得，不另存。
++ * 一、各家每季兵糧隨城數成長（地盤大的養得起更多兵）。
++ * 二、霸主傾向（資料預設空白）：指定的那一家更積極——多徵兵、不必師出有名、一季可多路開戰。
++ * 占城到上限就停；誰是霸主由資料與家族代號推得，不另存。
+  */
+ import data from '../../../resources/data/rival-growth.provisional.json';
+ import { lordHash } from '../../shared/lords/LordStamp';
+ import { type LordRules, type WorldState } from '../../shared/lords/WorldState';
++import { nationDef } from './RivalNations';
+ import { previewSearch } from './PreviewUrl';
+ 
+-export interface RivalGrowthTuning {
+-    readonly startSeason: number;
++export interface CityGrowthTuning {
++    readonly troopsPerCity: number;
++    /** 城數平方項：大者成長得更快；0＝只算線性 */
++    readonly troopsPerCitySquared: number;
++    readonly foodPerCity: number;
++    readonly maxTroops: number;
++    readonly capRatio: number;
++}
++
++export interface TendencyTuning {
++    /** 空白＝不指定；一家＝固定他；多家＝照 pick 挑 */
+     readonly candidates: readonly string[];
++    /** seed：依家族代號挑；troops：開局兵力最多的 */
++    readonly pick: string;
++    readonly startSeason: number;
+     readonly troopsPerCity: number;
+     readonly troopsFlat: number;
+     readonly maxTroops: number;
+@@ -19,6 +33,8 @@ export interface RivalGrowthTuning {
+     readonly capRatio: number;
+ }
+ 
++export interface RivalGrowthTuning { readonly growth: CityGrowthTuning; readonly tendency: TendencyTuning }
++
+ export const RIVAL_GROWTH_TUNING: RivalGrowthTuning = data;
+ 
+ export function rivalGrowthFlagged(search: string = previewSearch()): boolean {
+@@ -27,13 +43,23 @@ export function rivalGrowthFlagged(search: string = previewSearch()): boolean {
+ 
+ export interface RivalSurge {
+     readonly state: WorldState;
+-    /** 這一季的霸主；還沒到時間、候選都滅了或已到上限時沒有 */
++    /** 這一季的霸主；沒指定、還沒到時間、候選都滅了或已到上限時沒有 */
+     readonly hegemonId?: string;
+     readonly warsPerSeason: number;
+ }
+ 
+-/** 霸主下令看的規則：打輸不用休養、可同時打更多場 */
+-export function hegemonRules(rules: LordRules, tuning = RIVAL_GROWTH_TUNING): LordRules {
++/** 照資料挑一家；他滅了就換名單上的下一家。名單空白回 undefined */
++export function hegemonCandidate(state: WorldState, saveKey: string, tuning: TendencyTuning = RIVAL_GROWTH_TUNING.tendency): string | undefined {
++    const n = tuning.candidates.length;
++    if (n === 0) return undefined;
++    const opening = (id: string): number => nationDef(id)?.troops ?? 0;
++    const order = tuning.pick === 'troops'
++        ? [...tuning.candidates].sort((a, b) => opening(b) - opening(a) || (a < b ? -1 : 1))
++        : tuning.candidates.map((_c, i) => tuning.candidates[(lordHash(saveKey) + i) % n]);
++    return order.find((id) => state.lords[id] && !state.lords[id].fallen);
++}
++
++export function hegemonRules(rules: LordRules, tuning: TendencyTuning = RIVAL_GROWTH_TUNING.tendency): LordRules {
+     return {
+         ...rules,
+         war: { ...rules.war, loserRestSeasons: 0, maxFatigue: 100, maxSimultaneousWars: Math.max(rules.war.maxSimultaneousWars, tuning.maxWars) },
+@@ -42,32 +68,33 @@ export function hegemonRules(rules: LordRules, tuning = RIVAL_GROWTH_TUNING): Lo
+     };
+ }
+ 
+-/** 依家族代號固定挑一家；他滅了就換名單上的下一家 */
+-export function hegemonCandidate(state: WorldState, saveKey: string, tuning = RIVAL_GROWTH_TUNING): string | undefined {
+-    const start = lordHash(saveKey) % tuning.candidates.length;
+-    for (let i = 0; i < tuning.candidates.length; i++) {
+-        const id = tuning.candidates[(start + i) % tuning.candidates.length];
+-        if (state.lords[id] && !state.lords[id].fallen) return id;
++export function applyRivalSurge(state: WorldState, saveKey: string, tuning: RivalGrowthTuning = RIVAL_GROWTH_TUNING): RivalSurge {
++    const count = new Map<string, number>();
++    let owned = 0;
++    for (const c of Object.values(state.worldCities)) {
++        if (!c.ownerId) continue;
++        owned += 1;
++        count.set(c.ownerId, (count.get(c.ownerId) ?? 0) + 1);
+     }
+-    return undefined;
+-}
+-
+-export function applyRivalSurge(state: WorldState, saveKey: string, tuning = RIVAL_GROWTH_TUNING): RivalSurge {
+-    const none: RivalSurge = { state, warsPerSeason: 1 };
+-    if (state.season < tuning.startSeason) return none;
+-    const id = hegemonCandidate(state, saveKey, tuning);
+-    if (!id) return none;
+-    const owned = Object.values(state.worldCities).filter((c) => c.ownerId && c.ownerId !== '');
+-    const mine = owned.filter((c) => c.ownerId === id).length;
+-    if (mine === 0 || owned.length === 0 || mine / owned.length >= tuning.capRatio) return none;
+-    const lord = state.lords[id];
+-    const troops = Math.max(lord.troops, Math.min(tuning.maxTroops, lord.troops + tuning.troopsFlat + mine * tuning.troopsPerCity));
+-    // 兵多要吃糧：補到養得起（糧上限另有存檔裁切，每季補一次）
+-    const food = Math.max(lord.food, 10000);
+-    return {
+-        state: { ...state, lords: { ...state.lords, [id]: { ...lord, troops, food, warAnyway: true } } },
+-        hegemonId: id,
+-        warsPerSeason: tuning.warsPerSeason,
++    const under = (id: string, cap: number): number => {
++        const mine = count.get(id) ?? 0;
++        return owned > 0 && mine / owned < cap ? mine : 0;
+     };
++    const lords = { ...state.lords };
++    const g = tuning.growth;
++    for (const lord of Object.values(state.lords)) {
++        const n = lord.fallen ? 0 : under(lord.id, g.capRatio);
++        if (n === 0) continue;
++        const more = n * g.troopsPerCity + n * n * g.troopsPerCitySquared;
++        lords[lord.id] = { ...lord, troops: Math.max(lord.troops, Math.min(g.maxTroops, lord.troops + more)), food: lord.food + n * g.foodPerCity };
++    }
++    const t = tuning.tendency;
++    const id = state.season >= t.startSeason ? hegemonCandidate(state, saveKey, t) : undefined;
++    const mine = id ? under(id, t.capRatio) : 0;
++    if (!id || mine === 0) return { state: { ...state, lords }, warsPerSeason: 1 };
++    const lord = lords[id];
++    const troops = Math.max(lord.troops, Math.min(t.maxTroops, lord.troops + t.troopsFlat + mine * t.troopsPerCity));
++    // 兵多要吃糧：補到養得起（糧上限另有存檔裁切，每季補一次）
++    lords[id] = { ...lord, troops, food: Math.max(lord.food, 10000), warAnyway: true };
++    return { state: { ...state, lords }, hegemonId: id, warsPerSeason: t.warsPerSeason };
+ }
+-
+diff --git a/assets/scripts/core/systems/SiegeText.ts b/assets/scripts/core/systems/SiegeText.ts
+index dc3f2efc4a..375207d1ee 100644
+--- a/assets/scripts/core/systems/SiegeText.ts
++++ b/assets/scripts/core/systems/SiegeText.ts
+@@ -34,3 +34,21 @@ export function siegeMapTitle(sieges: readonly PlayerSiege[], tr: SiegeTr): stri
+     const cities = new Set(sieges.map((s) => s.cityId)).size;
+     return tr('ui.siege.map_title', '{0}城被圍・剩{1}季', String(cities), String(Math.min(...sieges.map((s) => s.seasonsLeft))));
+ }
++
++/** 大地圖要顯示的文字與狀態（畫面接線由大地圖那邊做；這裡不碰 cc） */
++export interface SiegeMapView {
++    /** besieged：有城被圍；lost：只有剛丟的城；quiet：什麼都不用顯示 */
++    readonly state: 'besieged' | 'lost' | 'quiet';
++    /** 取代大地圖標題；空字串＝用原標題 */
++    readonly title: string;
++    /** 城 id → 城卡最上面要加的行 */
++    readonly cardLines: Readonly<Record<string, readonly string[]>>;
++}
++
++export function siegeMapView(sieges: readonly PlayerSiege[], lost: readonly CityLost[], tr: SiegeTr): SiegeMapView {
++    return {
++        state: sieges.length > 0 ? 'besieged' : lost.length > 0 ? 'lost' : 'quiet',
++        title: siegeMapTitle(sieges, tr),
++        cardLines: siegeCardLines(sieges, lost, tr),
++    };
++}
+diff --git a/assets/scripts/ui/world/WorldMapEntry.ts b/assets/scripts/ui/world/WorldMapEntry.ts
+index 640172fd74..d40d36cb73 100644
+--- a/assets/scripts/ui/world/WorldMapEntry.ts
++++ b/assets/scripts/ui/world/WorldMapEntry.ts
+@@ -5,7 +5,6 @@
+  * - setMarks()：大廳勢力圖的州色標記（HallMapOwnerMark）同步給大地圖：州色疊層與城旗色。
+  * - 開發旗標：網址參數 worldMapDemo=1 → 自動開啟並同時試播 army、duel、flag 各一組。
+  */
+-import { siegeCardLines, siegeMapTitle } from '../../core/systems/SiegeText';
+ import { PREVIEW } from 'cc/env';
+ import { previewOnlySearch } from '../../core/systems/PreviewUrl';
+ import { JsonAsset, Node, find, resources } from 'cc';
+@@ -146,7 +145,6 @@ export class WorldMapEntry {
+         this._applyMarks();
+         this._pushFreshCaptures();
+         this._pushRecentEvents();
+-        this._pushSiege();
+         return panel;
+     }
+ 
+@@ -214,20 +212,6 @@ export class WorldMapEntry {
+         this._applyMarks();
+     }
+ 
+-    /** 圍城倒數與失守（?rivalGrowth=1；沒開就是空的） */
+-    private _pushSiege(): void {
+-        try {
+-            const session = services().session;
+-            const say = (key: string, zhTW: string, ...args: string[]): string => services().i18n.tr(key, zhTW, ...args);
+-            const sieges = session.peekPlayerSieges?.() ?? [];
+-            const lost = session.peekCitiesLost?.() ?? [];
+-            if (sieges.length + lost.length > 0) this._panel?.setSiege(siegeCardLines(sieges, lost, say), siegeMapTitle(sieges, say));
+-            else this._panel?.setSiege({}, '');
+-        } catch {
+-            this._panel?.setSiege({}, '');
+-        }
+-    }
+-
+     /** 本季剛換手的城（金邊）：依真實戰事紀錄與本季事件，不另存檔。 */
+     private _pushFreshCaptures(): void {
+         try {
+diff --git a/assets/scripts/ui/world/WorldMapPanel.ts b/assets/scripts/ui/world/WorldMapPanel.ts
+index f95d3a2a64..d9c979f931 100644
+--- a/assets/scripts/ui/world/WorldMapPanel.ts
++++ b/assets/scripts/ui/world/WorldMapPanel.ts
+@@ -200,8 +200,6 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+     private _recentEv = new Map<string, readonly string[]>();
+     private _exiled: readonly ExiledLord[] = [];
+     private _title: Label | null = null;
+-    private _siege = new Map<string, readonly string[]>();
+-    private _siegeTitle = '';
+     private _closeBtn: Node | null = null;
+     private _showBtn: Node | null = null;
+     private _autoBtn: Node | null = null;
+@@ -1416,7 +1414,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+                 hasOwner: !!owner,
+                 province: prov ? tr(`world.province.${prov.id}`, prov.name) : city.province,
+                 exiledLord: lord ? (nationName(lord) ?? lord) : null,
+-                lines: [...(this._siege.get(city.id) ?? []), ...frontierLines, ...hist, ...(this._recentEv.get(city.id) ?? [])],
++                lines: [...frontierLines, ...hist, ...(this._recentEv.get(city.id) ?? [])],
+                 stats: { population: null, ...garrisonCardStats(garrisonIndex(garrisonJson).get(city.id), tr('world.map.card.provisional', '暫定'), tr) },
+             },
+             labels: this._cardLabels(),
+@@ -1446,7 +1444,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+         const noteLines = this._isExileOrigin(city.id) ? [tr('world.map.exile.origin', '原城：{0}').replace('{0}', cityName(city))] : [];
+         // 城主轉移：開關開且該城有紀錄、名字都查得到時才顯示「舊主 → 新主」
+         const transferLines = transferCardLine(WORLD_REPORT_ENABLED, this._reportView, city.id, tr('world.report.transfer.line', '{0} → {1}'));
+-        const lines = [...(this._siege.get(city.id) ?? []), ...(lord ? [tr('world.map.card.exiledLine', '流亡君主駐此：{0}').replace('{0}', nationName(lord) ?? lord)] : []), ...noteLines, ...(transferLines ? [transferLines] : []), ...frontierLines, ...hist, ...recentEv];
++        const lines = [...(lord ? [tr('world.map.card.exiledLine', '流亡君主駐此：{0}').replace('{0}', nationName(lord) ?? lord)] : []), ...noteLines, ...(transferLines ? [transferLines] : []), ...frontierLines, ...hist, ...recentEv];
+         if (this._cardHist) this._cardHist.string = lines.join('\n');
+         this._layoutCard(lines.length);
+         this._card.active = true;
+@@ -1466,7 +1464,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+ 
+     /** 語系切換：標題、按鈕、州名、城名、卡片重畫（不重建節點）。 */
+     private _onLocaleChanged(): void {
+-        this._writeTitle();
++        if (this._title) this._title.string = tr('world.map.title', '天下大地圖');
+         if (this._showLabel) this._showLabel.string = tr('world.map.seasonShow.btn', '季末演出');
+         if (this._backLabel) this._backLabel.string = tr('ui.back', '返回');
+         this._refreshAutoText?.();
+@@ -1573,18 +1571,6 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+         if (this._selected && this._card?.active) this._showCard(this._selected);
+     }
+ 
+-    /** 圍城倒數與失守：城卡加行、標題改寫；都空就照舊 */
+-    public setSiege(lines: Readonly<Record<string, readonly string[]>>, title: string): void {
+-        this._siege = new Map(Object.entries(lines));
+-        this._siegeTitle = title;
+-        this._writeTitle();
+-        if (this._selected && this._card?.active) this._showCard(this._selected);
+-    }
+-
+-    private _writeTitle(): void {
+-        if (this._title) this._title.string = this._siegeTitle || tr('world.map.title', '天下大地圖');
+-    }
+-
+     /** 資訊卡的近三季大事（城 id → 文字行）；沒給或空陣列的城不顯示該段。卡片正開著時立即更新。 */
+     public setCityRecentEvents(lines: Readonly<Record<string, readonly string[]>>): void {
+         this._recentEv = new Map(Object.entries(lines));
+diff --git a/tests/RivalGrowth.test.ts b/tests/RivalGrowth.test.ts
+index 1349843f64..4091f42fa9 100644
+--- a/tests/RivalGrowth.test.ts
++++ b/tests/RivalGrowth.test.ts
+@@ -49,25 +49,47 @@ export function createRivalGrowthSuite(): TestSuite {
+         assert.isFalse(rivalGrowthFlagged());
+     }));
+ 
+-    suite.test('開著：8 年內有諸侯占過半，仍低於大亂線，玩家的城沒被年底清掉', () => withSearch('?rivalGrowth=1', async () => {
+-        const on = await play(32);
++    suite.test('開著並指定霸主：8 年內占過半，仍低於大亂線，玩家的城沒被年底清掉', () => withSearch('?rivalGrowth=1', async () => {
++        const tendency = RIVAL_GROWTH_TUNING.tendency as { candidates: string[] };
++        const was = tendency.candidates;
++        tendency.candidates = ['wei'];
++        let on: Awaited<ReturnType<typeof play>>;
++        try { on = await play(32); } finally { tendency.candidates = was; }
+         assert.isTrue(on.top >= 0.5, String(on.top));
+         assert.isTrue(on.top < ERA_SHIFT_DOMAIN_RATIO);
+         assert.isTrue(on.mine >= 1);
+     }));
+ 
+-    suite.test('起始季以前、到上限後都不加成；霸主固定、滅了換下一家', () => {
+-        const lord = (id: string, fallen = false) => ({ id, fallen, troops: 100, food: 0, warAnyway: false });
+-        const state = (season: number, mine: number, fallen: string[] = []) => ({
+-            season,
+-            lords: Object.fromEntries(RIVAL_GROWTH_TUNING.candidates.map((id) => [id, lord(id, fallen.includes(id))])),
+-            worldCities: Object.fromEntries(Array.from({ length: 10 }, (_v, i) => [`c${i}`, { ownerId: i < mine ? id0 : 'other', garrison: 0 }])),
+-        }) as never;
+-        const id0 = hegemonCandidate({ lords: Object.fromEntries(RIVAL_GROWTH_TUNING.candidates.map((id) => [id, lord(id)])) } as never, 'key')!;
+-        assert.isTrue(applyRivalSurge(state(RIVAL_GROWTH_TUNING.startSeason - 1, 2), 'key').hegemonId === undefined);
+-        assert.equals(id0, applyRivalSurge(state(RIVAL_GROWTH_TUNING.startSeason, 2), 'key').hegemonId);
+-        assert.isTrue(applyRivalSurge(state(RIVAL_GROWTH_TUNING.startSeason, 8), 'key').hegemonId === undefined);
+-        assert.isTrue(hegemonCandidate(state(20, 2, [id0]), 'key') !== id0);
++    const lord = (id: string, fallen = false) => ({ id, fallen, troops: 100, food: 0, warAnyway: false });
++    const stateOf = (season: number, owners: Record<string, number>, fallen: string[] = []) => {
++        const cities: Record<string, { ownerId: string; garrison: number }> = {};
++        let n = 0;
++        for (const [ownerId, count] of Object.entries(owners)) for (let i = 0; i < count; i++) cities[`c${n++}`] = { ownerId, garrison: 0 };
++        return { season, worldCities: cities, lords: Object.fromEntries(['wei', 'yuan', 'dongzhuo'].map((id) => [id, lord(id, fallen.includes(id))])) } as never;
++    };
++    const fixed = { ...RIVAL_GROWTH_TUNING, tendency: { ...RIVAL_GROWTH_TUNING.tendency, candidates: ['yuan', 'wei', 'dongzhuo'] } };
++
++    suite.test('城越多長越快；到上限就停', () => {
++        const out = applyRivalSurge(stateOf(0, { wei: 4, yuan: 2, other: 14 }), 'key').state.lords;
++        const per = RIVAL_GROWTH_TUNING.growth.troopsPerCity;
++        assert.equals(`${100 + 4 * per},${100 + 2 * per},100`, ['wei', 'yuan', 'dongzhuo'].map((id) => out[id].troops).join());
++        assert.equals(100, applyRivalSurge(stateOf(0, { wei: 14, other: 6 }), 'key').state.lords.wei.troops);
++    });
++
++    suite.test('霸主傾向預設空白：誰都不指定', () => {
++        assert.equals(0, RIVAL_GROWTH_TUNING.tendency.candidates.length);
++        const out = applyRivalSurge(stateOf(30, { wei: 4, yuan: 2, other: 14 }), 'key');
++        assert.isTrue(out.hegemonId === undefined && out.warsPerSeason === 1);
++    });
++
++    suite.test('指定後：起始季以前不加成；固定挑、滅了換下一家；可改看開局兵力', () => {
++        const owners = { wei: 2, yuan: 2, dongzhuo: 2, other: 14 };
++        const start = fixed.tendency.startSeason;
++        assert.isTrue(applyRivalSurge(stateOf(start - 1, owners), 'key', fixed).hegemonId === undefined);
++        const id = applyRivalSurge(stateOf(start, owners), 'key', fixed).hegemonId!;
++        assert.equals(id, applyRivalSurge(stateOf(start + 9, owners), 'key', fixed).hegemonId);
++        assert.isTrue(applyRivalSurge(stateOf(start, owners, [id]), 'key', fixed).hegemonId !== id);
++        assert.equals('wei', hegemonCandidate(stateOf(start, owners), 'key', { ...fixed.tendency, pick: 'troops' }));
+     });
+ 
+     const war = (cityId: string, over = {}) => ({ warId: `w-${cityId}`, attackerId: 'wei', defenderId: 'player', cityId, startSeason: 10, attackerTroops: 500, officerIds: [], allies: [], rounds: [] as never[], ...over });
