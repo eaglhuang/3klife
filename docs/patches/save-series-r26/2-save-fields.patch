@@ -1,0 +1,1388 @@
+From 2446a5c5f3527fc8fcce0121182b1db6c6c05a0e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 11:03:33 +0000
+Subject: [PATCH] feat: optional save fields (progressSeq, pristine, heirCards)
+ with per-game card tags
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ .../core/services/PlayerSaveService.ts        | 154 +++++++-
+ .../scripts/core/services/SaveCarryFields.ts  | 255 ++++++++++++
+ .../scripts/core/storage/SaveAutoResolve.ts   | 117 ++++++
+ .../ui/components/SaveResumedNotice.ts        |  13 +
+ i18n-requests/save-resumed-1228.json          |  40 ++
+ .../save-resumed-1228.translations.json       |  27 ++
+ tests/OpeningLetterLobby.test.ts              |   2 +
+ tests/SaveAutoResolve.test.ts                 | 109 ++++++
+ tests/SaveCarryFields.test.ts                 | 365 ++++++++++++++++++
+ tests/SaveCompatTotal.test.ts                 |  11 +-
+ tests/SyncServerRoots.test.ts                 |   1 +
+ 11 files changed, 1080 insertions(+), 14 deletions(-)
+ create mode 100644 assets/scripts/core/services/SaveCarryFields.ts
+ create mode 100644 assets/scripts/core/storage/SaveAutoResolve.ts
+ create mode 100644 assets/scripts/ui/components/SaveResumedNotice.ts
+ create mode 100644 i18n-requests/save-resumed-1228.json
+ create mode 100644 i18n-requests/save-resumed-1228.translations.json
+ create mode 100644 tests/SaveAutoResolve.test.ts
+ create mode 100644 tests/SaveCarryFields.test.ts
+
+diff --git a/assets/scripts/core/services/PlayerSaveService.ts b/assets/scripts/core/services/PlayerSaveService.ts
+index 1961947904..0cdacb1b6d 100644
+--- a/assets/scripts/core/services/PlayerSaveService.ts
++++ b/assets/scripts/core/services/PlayerSaveService.ts
+@@ -183,6 +183,7 @@ import { normalizeStreetEventState, type StreetEventState } from '../../ui/life/
+ import { normalizePayrollGiftLog, type PayrollGiftLog } from '../economy/PayrollGiftRule';
+ import { normalizeLordDeedState } from '../../shared/LordDeedsStore';
+ import { normalizeLifeProfileSave, type LifeProfileSave } from '../../shared/LifeProfileStore';
++import { claimCards, readSaveCarryFields, restoreHeirCards, secureHeirCards, stampSaveFields, stripHeirCards, type SaveHeirCards, type SaveProgressSeq } from './SaveCarryFields';
+ 
+ export const PLAYER_SAVE_KEY = 'player.save';
+ /** 備份槽的 key 後綴（DS-14）：主檔為 `<key>`，上一份有效存檔為 `<key>.bak` */
+@@ -606,6 +607,12 @@ export interface PlayerSaveSnapshot {
+     friendshipActionLog?: Record<string, { season: number; count: number; last: number }>;
+     /** 欠薪送禮紀錄：武將 id → 最後收禮的季（PROG-2-10998）；舊檔沒有時讀回空物件 */
+     payrollGiftLog?: PayrollGiftLog;
++    /** 進度流水號：每次存檔遞增（選填，舊檔沒有） */
++    progressSeq?: SaveProgressSeq;
++    /** 剛開的新局；判斷一律用 isPristineSave */
++    pristine?: boolean;
++    /** 教官卡與英靈卡的副本（本機那份仍照舊使用、不刪） */
++    heirCards?: SaveHeirCards;
+ }
+ 
+ /** 讀回編制預設：非物件丟棄；格式正確的條目一律補成版本 2（舊檔缺 deck／slotLeaders／savedAtSeason 補預設，版本 2 欄位原樣保留） */
+@@ -865,6 +872,7 @@ function lineageSaveField(raw: unknown): LineageSaveSlice | undefined {
+ 
+ /** 本版認得的頂層欄位。型別要求和 PlayerSaveSnapshot 一一對應，新增欄位忘了列會編譯失敗 */
+ const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
++    progressSeq: true, pristine: true, heirCards: true,
+     schemaVersion: true, saveVersion: true, randomState: true, savedAt: true, gameTime: true, roster: true, nurture: true, deck: true, leadGeneralId: true,
+     discoveryLevel: true, discoveryExp: true, inventory: true, oracleCount: true, military: true, economy: true, marketListings: true,
+     generalProductStock: true, generalSeasonProductSeason: true, prison: true, clearedStageIds: true, favoriteGeneralIds: true, hallAssignments: true,
+@@ -963,6 +971,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
+     }
+     return {
+         ...unknownSaveFields(snapshot),
++        ...readSaveCarryFields(snapshot),
+         schemaVersion: snapshot.schemaVersion,
+         saveVersion: saveVersionOf(snapshot),
+         ...(snapshot.randomState !== undefined ? { randomState: validateRandomState(snapshot.randomState) } : {}),
+@@ -1246,6 +1255,19 @@ interface RestartEnvelope {
+ }
+ 
+ /** 內容比對用：物件鍵排序後轉字串（各儲存後端讀回的鍵順序可能不同），不存在一律當 null */
++/** 寫檔時比「內容有沒有變」：存檔時間與附加三欄之外全部相同才算沒變 */
++function sameContent(previous: unknown, next: unknown): boolean {
++    const content = (value: unknown): string => {
++        const { savedAt: _at, progressSeq: _seq, pristine: _fresh, heirCards: _cards, ...rest } = validatePlayerSaveSnapshot(value);
++        return comparable(rest);
++    };
++    try {
++        return content(previous) === content(next);
++    } catch {
++        return false;
++    }
++}
++
+ function comparable(value: unknown): string {
+     return JSON.stringify(value ?? null, (_key, v: unknown) => (v && typeof v === 'object' && !Array.isArray(v)
+         ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+@@ -1390,23 +1412,49 @@ export class PlayerSaveService {
+         if (this._sessionLoadFailed || this._abandoned) throw new Error('[PlayerSaveService] 讀檔失敗，已停止存檔');
+         await this._ensureReady();
+         // 同一分頁的寫入排隊，免得兩筆拿同一個版本戳去比對、被自己擋下
+-        const job = this._writing.then(() => this._saveNow(snapshot, saveRev));
++        const job = this._writing.then(() => this._saveStamped(snapshot, saveRev));
+         this._writing = job.catch(() => undefined);
+         return job;
+     }
+ 
++    /** 補上流水號、新局旗標與卡片副本再寫 */
++    private async _saveStamped(snapshot: PlayerSaveSnapshot, saveRev?: number): Promise<void> {
++        // 落後的分頁連卡片標記都不可動
++        if (this._seenRev !== null && revOf(await this._adapter.get<unknown>(this._revKey)) !== this._seenRev) this._staleTab = true;
++        let stamped = snapshot;
++        try {
++            if (this._staleTab) throw new Error('stale');
++            const previous = (await this._adapter.get<unknown>(this._key)) ?? (await this._adapter.get<unknown>(this._backupKey));
++            stamped = await stampSaveFields(this._adapter, snapshot, previous, saveRev, sameContent(previous, snapshot));
++        } catch (error) {
++            console.warn('[PlayerSaveService] 附加欄位沒補上，照原樣存檔', error);
++        }
++        await this._saveNow(stamped, saveRev);
++        if (stamped.heirCards) await this._claimCards(stamped.npcPlayerId);
++    }
++
+     private async _saveNow(snapshot: PlayerSaveSnapshot, saveRev?: number): Promise<void> {
++        let released = false;
+         for (;;) {
+             if (this._staleTab) throw new Error('[PlayerSaveService] 另一個分頁有較新的進度，已停止存檔');
+             try {
+                 await this._writeMain(snapshot, saveRev, this._seenRev);
+                 break;
+             } catch (error) {
++                if (!isQuotaError(error)) throw error;
++                // 卡片副本最低優先：先全部丟掉再試
++                if (!released) {
++                    released = true;
++                    await this._releaseHeirCopies(true);
++                    // 這次要寫的卡若沒有別的去處，照樣帶著
++                    if (await secureHeirCards(this._adapter, snapshot)) snapshot = stripHeirCards(snapshot);
++                    continue;
++                }
+                 // 雙份只是多一層保險：空間不夠時先讓出來
+                 // 開過再關留下的槽也要讓，否則會先刪到玩家的另存副本
+-                if (isQuotaError(error) && await this._freeSlots()) continue;
++                if (await this._freeSlots()) continue;
+                 // 另存副本佔的空間不可讓正常存檔寫不進去
+-                if (!isQuotaError(error) || !(await this._dropOldestCopy())) throw error;
++                if (!(await this._dropOldestCopy())) throw error;
+             }
+         }
+         if (this._guard) await this._writeSlot(snapshot, saveRev ?? this._seenRev);
+@@ -1428,7 +1476,7 @@ export class PlayerSaveService {
+             const rev = written ?? revOf(await this._adapter.get<unknown>(this._revKey));
+             // over＝此刻備份的指紋：讀檔時備份沒變過，就知道這槽比它新（匯入舊檔時 savedAt 不可靠）
+             const over = await this._backupMark();
+-            const payload = JSON.stringify({ rev, over, save: validatePlayerSaveSnapshot(snapshot) });
++            const payload = JSON.stringify({ rev, over, save: stripHeirCards(validatePlayerSaveSnapshot(snapshot)) });
+             const plan = planSlotWrite(await this._readSlots(), payload);
+             const key = this._slotKeys[plan.slot === 'a' ? 0 : 1];
+             await this._adapter.setIfMatches(this._revKey, (current) => revOf(current) === rev, [[key, plan.record]]);
+@@ -1510,6 +1558,53 @@ export class PlayerSaveService {
+         return null;
+     }
+ 
++    /**
++     * 丟掉儲存裡的卡片副本（主檔與備份；all 再含另存副本），讓空間不因本欄位比沒有它時少。
++     * 只丟「卡片另有去處」的那幾份；停放區是唯一副本，永遠不刪。
++     */
++    private async _releaseHeirCopies(all: boolean): Promise<void> {
++        const saveKeys = [this._key, this._backupKey];
++        for (const key of saveKeys) {
++            try {
++                const raw = await this._adapter.get<{ heirCards?: unknown }>(key);
++                if (!raw?.heirCards || !(await secureHeirCards(this._adapter, raw))) continue;
++                await this._adapter.set(key, stripHeirCards(raw));
++            } catch { /* 這一鍵維持原樣 */ }
++        }
++        if (!all) return;
++        for (const suffix of [PLAYER_SAVE_LOADFAIL_SUFFIX, PLAYER_SAVE_LOADFAIL_PREV_SUFFIX, PLAYER_SAVE_LOADFAIL_BEST_SUFFIX, PLAYER_SAVE_PRERESTORE_SUFFIX]) {
++            try {
++                const copy = await this._adapter.get<RawCopy>(`${this._key}${suffix}`);
++                if (!copy?.entries) continue;
++                const entries = { ...copy.entries };
++                let changed = false;
++                for (const key of saveKeys) {
++                    if (!(entries[key] as { heirCards?: unknown } | null)?.heirCards || !(await secureHeirCards(this._adapter, entries[key]))) continue;
++                    entries[key] = stripHeirCards(entries[key]);
++                    changed = true;
++                }
++                if (changed) await this._adapter.set(`${this._key}${suffix}`, { ...copy, entries });
++            } catch { /* 這一份維持原樣 */ }
++        }
++    }
++
++    /** release 之後主檔或備份還帶著卡片＝那是唯一副本 */
++    private async _holdsOnlyCopy(): Promise<boolean> {
++        for (const key of [this._key, this._backupKey]) {
++            if ((await this._adapter.get<{ heirCards?: unknown }>(key))?.heirCards) return true;
++        }
++        return false;
++    }
++
++    /** 另存副本裡還有卡片的唯一副本嗎（next＝要蓋上去的內容） */
++    private async _copyCardsSafe(copy: unknown, next: Record<string, unknown> = {}): Promise<boolean> {
++        const entries = (copy as RawCopy | null | undefined)?.entries;
++        for (const key of [this._key, this._backupKey]) {
++            if (!(await secureHeirCards(this._adapter, entries?.[key], next[this._key]))) return false;
++        }
++        return true;
++    }
++
+     /** 清掉一份另存副本：進度最少的先清，同進度清最舊；沒有可清的回 false。只在正常存檔時用（讀檔失敗中不會走到這裡） */
+     private async _dropOldestCopy(): Promise<boolean> {
+         const found: { key: string; copy: RawCopy }[] = [];
+@@ -1526,6 +1621,7 @@ export class PlayerSaveService {
+                 return true;
+             } catch {
+                 // 歸檔寫不進去：這份只丟掉傳承以外的內容；已經只剩傳承資料的換下一份
++                if (!(await this._copyCardsSafe(copy))) continue;
+                 const lineage = lineageOf(copy);
+                 if (Object.keys(copy.entries ?? {}).every((k) => k in lineage || (copy.entries ?? {})[k] === null)) continue;
+                 await this._adapter.set(key, { v: 1, savedAt: copy.savedAt, entries: lineage });
+@@ -1543,7 +1639,9 @@ export class PlayerSaveService {
+ 
+     /** 覆蓋或刪除一份整局備份／另存副本之前：裡面的傳承資料若現行鍵與新內容都沒有，先歸檔 */
+     private async _archiveBeforeOverwrite(key: string, next: Record<string, unknown>): Promise<void> {
+-        const old = lineageOf(await this._adapter.get<unknown>(key));
++        const raw = await this._adapter.get<unknown>(key);
++        if (!(await this._copyCardsSafe(raw, next))) throw new Error('[PlayerSaveService] 副本裡的卡沒有別的去處，不覆蓋');
++        const old = lineageOf(raw);
+         if (Object.keys(old).length > 0) await this._archiveLineage(old, [await this._liveLineage(), next]);
+     }
+ 
+@@ -1579,8 +1677,11 @@ export class PlayerSaveService {
+         const validated = validatePlayerSaveSnapshot(snapshot);
+         this._lastSixTableErrors = mapSnapshotToSixTables(validated).errors;
+         const previous = await this._adapter.get<unknown>(this._key);
++        if (!(await secureHeirCards(this._adapter, previous, validated))) {
++            throw Object.assign(new Error('[PlayerSaveService] 舊主檔的卡補不回本機，不覆蓋'), { name: 'QuotaExceededError' });
++        }
+         const entries: [string, unknown][] = [];
+-        if (previous !== null && this._isValid(previous)) entries.push([this._backupKey, previous]);
++        if (previous !== null && this._isValid(previous)) entries.push([this._backupKey, stripHeirCards(previous)]);
+         entries.push([this._key, validated]);
+         // 存檔版本戳（PROG-2-9201）：另存一個旁路鍵，不進快照；舊檔沒有此鍵讀回 0，快照格式與頂層欄位白名單都不變
+         if (saveRev !== undefined) entries.push([this._revKey, saveRev]);
+@@ -1610,7 +1711,11 @@ export class PlayerSaveService {
+         const rev = await this._compareRev();
+         const snapshot = await this._readMain();
+         // 傅肜併傅彤：快照外的儲存跟著併（別的分頁寫過、本分頁停存時不動）
+-        if (snapshot && await this.writable()) await migrateFuMergeStores(this._adapter, snapshot.gameTime?.currentYear ?? 0);
++        if (snapshot && await this.writable()) {
++            await migrateFuMergeStores(this._adapter, snapshot.gameTime?.currentYear ?? 0);
++            // 補卡失敗不擋讀檔：存檔裡那份還在，下次讀檔再補
++            await restoreHeirCards(this._adapter, snapshot).catch((error) => console.warn('[PlayerSaveService] 卡片沒補回本機', error));
++        }
+         this._readRev = rev;
+         if (this._seenRev === null) this._seenRev = rev;
+         return snapshot;
+@@ -1672,6 +1777,8 @@ export class PlayerSaveService {
+                 }
+                 try { await this._dropSwap(); } catch { /* 歸檔寫不進去就留著中繼鍵 */ }
+                 await this.clear();
++                // 讀不出編號的壞檔：留下的本機卡標成來源不明，不讓新局帶走
++                await this._claimCards('unknown');
+             } catch {
+                 await this._restoreRaw(before);
+                 this._halfCleared = !(await this._matchesRaw(before));
+@@ -1714,6 +1821,10 @@ export class PlayerSaveService {
+             for (const key of [this._revKey, this._restartKey, this._swapKey, ...PLAYER_SAVE_COMPANION_KEYS]) {
+                 try { entries[key] = (await this._adapter.get<unknown>(key)) ?? null; } catch { /* 附屬鍵讀不到就略過 */ }
+             }
++            // 另存副本不帶卡片副本（卡先確認在本機或停放區；補不進去就原樣抄）
++            for (const key of [this._key, this._backupKey]) {
++                if (await secureHeirCards(this._adapter, entries[key])) entries[key] = stripHeirCards(entries[key]);
++            }
+             const copyKey = `${this._key}${suffix}`;
+             // 搬不動舊副本就丟錯走下面的 false，不可直接蓋掉
+             if (suffix === PLAYER_SAVE_LOADFAIL_SUFFIX) await this._shiftLoadfail(entries);
+@@ -1753,12 +1864,26 @@ export class PlayerSaveService {
+ 
+     public async clear(): Promise<void> {
+         await this._ensureReady();
++        let stored: { npcPlayerId?: unknown } | null = null;
++        try {
++            stored = (await this._adapter.get<{ npcPlayerId?: unknown }>(this._key)) ?? (await this._adapter.get<{ npcPlayerId?: unknown }>(this._backupKey));
++        } catch { /* 讀不到就不標，清檔照做 */ }
+         // 先進版本戳再刪：就算刪到一半失敗，其他分頁也已經對不上
+         await this._bumpRev();
+         await this._dropSlots();
+         // 先刪備份再刪主檔：主檔不見會讀備份，反過來刪到一半舊備份會復活
+         await this._adapter.delete(this._backupKey);
+         await this._adapter.delete(this._key);
++        // 清掉的這局留下的本機卡標上來源，免得下一局帶走（清完才寫，空間已空出）
++        if (stored) await this._claimCards(stored.npcPlayerId);
++    }
++
++    private async _claimCards(gameId: unknown): Promise<void> {
++        try {
++            if (typeof gameId === 'string') await claimCards(this._adapter, gameId);
++        } catch (error) {
++            console.warn('[PlayerSaveService] 卡片沒標上來源', error);
++        }
+     }
+ 
+     /** 版本戳只增不減：清檔前先進一號，其他分頁才不會把舊局寫回去。本分頁原本就落後的不跟進 */
+@@ -1798,7 +1923,7 @@ export class PlayerSaveService {
+     private async _captureEnvelope(snapshot: PlayerSaveSnapshot, now: number, roster: string | null): Promise<RestartEnvelope> {
+         const companions: Record<string, unknown> = {};
+         for (const key of PLAYER_SAVE_COMPANION_KEYS) companions[key] = (await this._adapter.get<unknown>(key)) ?? null;
+-        return { v: 1, savedAt: now, snapshot: validatePlayerSaveSnapshot(snapshot), companions, roster };
++        return { v: 1, savedAt: now, snapshot: stripHeirCards(validatePlayerSaveSnapshot(snapshot)), companions, roster };
+     }
+ 
+     /** 寫入後讀回，主快照、每個附屬鍵、名冊快取逐一比對；任何一步失敗都回 false（例如空間不足） */
+@@ -1848,6 +1973,9 @@ export class PlayerSaveService {
+             return { ok: false, reason: 'BACKUP_FAILED' };
+         }
+         if (!snapshot) return { ok: false, reason: 'NO_SAVE' };
++        // 整局備份可用空間要和沒有卡片副本時一樣
++        await this._releaseHeirCopies(false);
++        if (await this._holdsOnlyCopy()) return { ok: false, reason: 'BACKUP_FAILED' };
+         let env: RestartEnvelope;
+         try {
+             env = await this._captureEnvelope(snapshot, now, roster);
+@@ -1884,6 +2012,10 @@ export class PlayerSaveService {
+         const backup = await this._readEnvelope(this._restartKey);
+         if (backup === null) return { ok: false, reason: 'NO_BACKUP' };
+         if (backup === 'BAD') return { ok: false, reason: 'BACKUP_INVALID' };
++        await this._releaseHeirCopies(false);
++        if (await this._holdsOnlyCopy()) return { ok: false, reason: 'RESTORE_FAILED' };
++        const replaced = await this._adapter.get<{ npcPlayerId?: unknown }>(this._key);
++        if (replaced) await this._claimCards(replaced.npcPlayerId);
+         // 覆蓋前先把現在這份照抄一份；抄不成就不動
+         if (!(await this._preserveRaw(PLAYER_SAVE_PRERESTORE_SUFFIX))) return { ok: false, reason: 'RESTORE_FAILED' };
+         let current: PlayerSaveSnapshot | null = null;
+@@ -2009,9 +2141,9 @@ export class PlayerSaveService {
+                 await this._reattach(swap);
+                 return;
+             }
+-            const holdsSwap = comparable(main) === comparable(swap.snapshot);
++            const holdsSwap = comparable(stripHeirCards(main)) === comparable(swap.snapshot);
+             // 主檔已完整換成上一局、只差備份槽沒換：把原本那局補進備份槽，否則清掉中繼鍵就沒了
+-            const slotPending = backup === null || (backup.savedAt < swap.savedAt && comparable(main) === comparable(backup.snapshot));
++            const slotPending = backup === null || (backup.savedAt < swap.savedAt && comparable(stripHeirCards(main)) === comparable(backup.snapshot));
+             if (!holdsSwap && slotPending && !(await this._writeVerified(this._restartKey, swap))) return;
+             await this._dropSwap();
+             return;
+@@ -2030,7 +2162,7 @@ export class PlayerSaveService {
+     /** 主檔停在還原的其中一邊，卻有附屬資料還是另一邊的；兩邊都不像的是之後玩出來的新資料，不算 */
+     private async _isHalfSwapped(main: PlayerSaveSnapshot, swap: RestartEnvelope, backup: RestartEnvelope | null): Promise<boolean> {
+         if (!backup) return false;
+-        const text = comparable(main);
++        const text = comparable(stripHeirCards(main));
+         const pair = text === comparable(swap.snapshot) ? [swap, backup] : text === comparable(backup.snapshot) ? [backup, swap] : null;
+         if (!pair) return false;
+         const [own, other] = pair;
+diff --git a/assets/scripts/core/services/SaveCarryFields.ts b/assets/scripts/core/services/SaveCarryFields.ts
+new file mode 100644
+index 0000000000..83856304b6
+--- /dev/null
++++ b/assets/scripts/core/services/SaveCarryFields.ts
+@@ -0,0 +1,255 @@
++/**
++ * SaveCarryFields — player.save 的三個選填欄位（不升 SAVE_VERSION）：進度流水號、剛開的新局、教官卡與英靈卡副本。
++ * 卡片本機那份（mentor_cards／spirit_cards）仍是遊戲實際使用的來源：這裡只標來源、只補，永遠不刪。
++ * 每張卡以 sourceGameId（＝npcPlayerId）標來源局，只併同一局的卡；heirCards 是最低優先的副本，配額不足時先丟。
++ */
++import type { MentorCard } from '../models/MentorCard';
++import type { SpiritCard } from '../models/SpiritCard';
++import type { DataStorageAdapter } from '../storage/DataStorageAdapter';
++import { migrateFuMerge } from '../storage/FuMergeMigration';
++import { STARTER_INVENTORY } from '../systems/PlayerInventory';
++
++/** at＝寫入當下的 savedAt；對不上代表之後被不認得本欄位的舊版程式改過 */
++export interface SaveProgressSeq { n: number; at: string }
++export interface SaveHeirCards { mentor: MentorCard[]; spirit: SpiritCard[] }
++
++export interface SaveCarryFields {
++    progressSeq?: SaveProgressSeq;
++    pristine?: boolean;
++    heirCards?: SaveHeirCards;
++}
++
++const MENTOR_KEY = 'mentor_cards';
++const SPIRIT_KEY = 'spirit_cards';
++const COMPACT_KEY = 'compact_ancestors';
++/** 匯入別局時不併進本機清單的卡，依來源局停放（畫面不讀） */
++export const HEIR_PARKED_KEY = 'heir_cards_parked';
++const OWNER = 'sourceGameId';
++/** 只會往上長的數值：兩份同一張卡時取高者 */
++const GROWTH = ['stars', 'bloodlineLevel', 'spiritPower', 'linkedTallyLevel'];
++
++type Card = { uid: string } & Record<string, unknown>;
++type Raw = Record<string, unknown>;
++
++const isObject = (value: unknown): value is Raw => !!value && typeof value === 'object' && !Array.isArray(value);
++const cardsOf = (value: unknown): Card[] => (Array.isArray(value) ? value.filter((c): c is Card => isObject(c) && typeof c.uid === 'string') : []);
++
++/** 讀檔驗證用：型別對的原樣保留（卡片內容與較新版本加的子欄位都不動） */
++export function readSaveCarryFields(raw: object): SaveCarryFields {
++    const { progressSeq, pristine, heirCards } = raw as Raw;
++    return {
++        ...(isObject(progressSeq) && typeof progressSeq.n === 'number' && typeof progressSeq.at === 'string' ? { progressSeq: progressSeq as unknown as SaveProgressSeq } : {}),
++        ...(typeof pristine === 'boolean' ? { pristine } : {}),
++        ...(isObject(heirCards) ? { heirCards: heirCards as unknown as SaveHeirCards } : {}),
++    };
++}
++
++/** 判斷「剛開的新局」一律走這裡：舊版程式改過的檔，欄位還在但不可信 */
++export function isPristineSave(save: SaveCarryFields & { savedAt: string }): boolean {
++    return save.pristine === true && save.progressSeq?.at === save.savedAt;
++}
++
++/** 依 uid 聯集；第一份為主，成長數值取高者 */
++export function mergeCards<T>(...sources: unknown[]): T[] {
++    const byUid = new Map<string, Card>();
++    for (const source of sources) {
++        for (const card of cardsOf(source)) {
++            const held = byUid.get(card.uid);
++            if (!held) { byUid.set(card.uid, card); continue; }
++            const grown: Raw = {};
++            for (const key of GROWTH) {
++                const other = card[key];
++                if (typeof other === 'number' && !(typeof held[key] === 'number' && (held[key] as number) >= other)) grown[key] = other;
++            }
++            if (Object.keys(grown).length > 0) byUid.set(card.uid, { ...held, ...grown });
++        }
++    }
++    return Array.from(byUid.values()) as unknown as T[];
++}
++
++/** 本機已壓縮封存的遠祖不可由舊副本復活 */
++async function compactedUids(adapter: DataStorageAdapter): Promise<Set<unknown>> {
++    const records = await adapter.get<unknown>(COMPACT_KEY);
++    return new Set(Array.isArray(records) ? records.map((r) => (r as Raw | null)?.uid) : []);
++}
++
++const heirOf = (save: unknown): Raw | undefined => (isObject(save) && isObject(save.heirCards) ? save.heirCards : undefined);
++const gameIdOf = (save: unknown): string => (isObject(save) && typeof save.npcPlayerId === 'string' ? save.npcPlayerId : '');
++const tagged = (card: Card, gameId: string): Card => (card[OWNER] || !gameId ? card : { ...card, [OWNER]: gameId });
++const ownedBy = (cards: unknown, gameId: string): Card[] => cardsOf(cards).filter((c) => (c[OWNER] ?? gameId) === gameId);
++
++/** 併將舊代號只看卡片本身：整份存檔併不了時，舊代號的卡也不重長 */
++function renamed(cards: { mentor: unknown; spirit: unknown }): { mentor: Card[]; spirit: Card[] } {
++    let next: Raw = cards;
++    try { next = (migrateFuMerge({ heirCards: cards }) as { heirCards: Raw }).heirCards; } catch { /* 卡片本身併不了就照原樣 */ }
++    return { mentor: mergeCards<Card>(next.mentor), spirit: mergeCards<Card>(next.spirit) };
++}
++
++/** 存檔帶的卡（沒標來源的視為該檔那一局） */
++function carriedOf(save: unknown): { mentor: Card[]; spirit: Card[] } {
++    const held = heirOf(save);
++    const tag = (list: unknown) => cardsOf(list).map((c) => tagged(c, gameIdOf(save)));
++    return renamed({ mentor: tag(held?.mentor), spirit: tag(held?.spirit) });
++}
++
++/** 拿掉卡片副本（備份、整局備份、配額不足時用） */
++export function stripHeirCards<T>(save: T): T {
++    if (!isObject(save) || !('heirCards' in save)) return save;
++    const { heirCards: _copy, ...rest } = save;
++    return rest as T;
++}
++
++/** 把本機還沒標來源的卡標給 gameId（換局前呼叫）；只加標記 */
++export async function claimCards(adapter: DataStorageAdapter, gameId: string): Promise<void> {
++    if (!gameId) return;
++    for (const key of [MENTOR_KEY, SPIRIT_KEY]) {
++        const local = await adapter.get<unknown>(key);
++        if (!Array.isArray(local) || !local.some((c) => isObject(c) && !c[OWNER])) continue;
++        await adapter.set(key, local.map((c) => (isObject(c) && !c[OWNER] ? { ...c, [OWNER]: gameId } : c)));
++    }
++}
++
++const sameInventory = (inventory: Raw): boolean => Object.keys({ ...STARTER_INVENTORY, ...inventory })
++    .every((key) => (inventory[key] ?? 0) === ((STARTER_INVENTORY as Raw)[key] ?? 0));
++
++/** 目前進度是否看起來還沒玩過（保守：任一項有東西就不算） */
++function looksFresh(save: Raw, cards: SaveHeirCards): boolean {
++    const time = save.gameTime as Raw | undefined;
++    const resources = save.resources as Raw | undefined;
++    const pity = save.gachaPity;
++    return time?.totalSeasonsElapsed === 0
++        && !(save.clearedStageIds as unknown[] | undefined)?.length
++        && resources?.firstBattleCleared !== true
++        && !(isObject(pity) && Object.keys(pity).length > 0)
++        && !save.monthlyCard
++        && !['roster', 'deck', 'favoriteGeneralIds', 'hallAssignments', 'soulFragments'].some((key) => Object.keys((save[key] as object | undefined) ?? {}).length > 0)
++        && !save.oracleCount
++        && !save.bondPoints
++        && !resources?.fame && !resources?.scorePoints
++        && (save.inventory === undefined || sameInventory(save.inventory as Raw))
++        && cards.mentor.length === 0 && cards.spirit.length === 0;
++}
++
++/**
++ * 寫檔前補上三個欄位。previous＝儲存裡目前的主檔（沒有就給備份或 null）；
++ * unchanged＝這次內容與 previous 完全相同（存檔時間與本模組三欄除外）。
++ * pristine 只會由 true 變 false：內容有任何變動就不是新局（寧可判否）。舊檔（沒有欄位）一律不是新局。
++ */
++export async function stampSaveFields<T extends object>(adapter: DataStorageAdapter, snapshot: T, previous: unknown, saveRev: number | undefined, unchanged: boolean): Promise<T> {
++    let prev: Raw | null = isObject(previous) ? previous : null;
++    // 併將前寫的舊副本先併過，免得同一張卡用舊代號再長出來
++    if (prev) { try { prev = migrateFuMerge(prev) as Raw; } catch { /* 併不了就照原樣 */ } }
++    const source = snapshot as unknown as Raw;
++    const gameId = gameIdOf(source);
++    const otherGame = !!gameIdOf(prev) && !!gameId && gameIdOf(prev) !== gameId;
++    // 卡片任何一步失敗（多半是空間不足）都不擋存檔
++    let cards: SaveHeirCards = { mentor: [], spirit: [] };
++    try {
++        if (otherGame) {
++            await claimCards(adapter, gameIdOf(prev));
++            // 被換掉那局的存檔裡若有本機沒有的卡，先停放
++            await restoreHeirCards(adapter, prev).catch(() => undefined);
++        }
++        const local = await collectLocal(adapter, gameId);
++        const gone = await compactedUids(adapter);
++        const mine = renamed(local);
++        const carried = [carriedOf(prev), carriedOf(source)];
++        cards = {
++            mentor: mergeCards<MentorCard>(mine.mentor, ...carried.map((c) => ownedBy(c.mentor, gameId))),
++            spirit: mergeCards<SpiritCard>(mine.spirit, ...carried.map((c) => ownedBy(c.spirit, gameId))).filter((c) => !gone.has(c.uid)),
++        };
++    } catch (error) {
++        console.warn('[SaveCarryFields] 卡片副本這次沒帶', error);
++    }
++    const before = prev?.progressSeq as Partial<SaveProgressSeq> | undefined;
++    const carriedN = (source.progressSeq as Partial<SaveProgressSeq> | undefined)?.n;
++    // 匯入到空儲存時沿用檔內的號碼（內容沒變），其餘一律比前一份大
++    const n = Math.max((Number(before?.n) || 0) + 1, Number(carriedN) || 0, saveRev ?? 0);
++    const stillNew = previous === null || previous === undefined || (!!prev && unchanged && isPristineSave(prev as unknown as SaveCarryFields & { savedAt: string }));
++    return {
++        ...stripHeirCards(snapshot),
++        progressSeq: { n, at: String(source.savedAt) },
++        pristine: stillNew && looksFresh(source, cards),
++        ...(cards.mentor.length > 0 || cards.spirit.length > 0 ? { heirCards: cards } : {}),
++    };
++}
++
++/**
++ * save 帶的卡是不是每一張都另有去處（本機清單、停放區、next 帶著、或已壓縮封存）；不是就先補回／停放再查。
++ * 回 false 代表那份存檔裡還有唯一副本：不可剝掉、覆蓋或刪除。讀寫任何一步失敗都回 false。
++ */
++export async function secureHeirCards(adapter: DataStorageAdapter, save: unknown, next?: unknown): Promise<boolean> {
++    if (!heirOf(save)) return true;
++    try {
++        if (await heirCardsHeld(adapter, save, next)) return true;
++        await restoreHeirCards(adapter, save);
++        return await heirCardsHeld(adapter, save, next);
++    } catch {
++        return false;
++    }
++}
++
++async function heirCardsHeld(adapter: DataStorageAdapter, save: unknown, next: unknown): Promise<boolean> {
++    const carried = carriedOf(save);
++    const after = carriedOf(next);
++    const gone = await compactedUids(adapter);
++    const parked = (await adapter.get<Raw>(HEIR_PARKED_KEY)) ?? {};
++    for (const [key, name] of [[MENTOR_KEY, 'mentor'], [SPIRIT_KEY, 'spirit']] as const) {
++        const local = cardsOf(await adapter.get(key));
++        for (const card of carried[name]) {
++            const same = (c: Card) => c.uid === card.uid && (c[OWNER] ?? card[OWNER]) === card[OWNER];
++            const held = local.some(same) || after[name].some(same)
++                || cardsOf((parked[String(card[OWNER] ?? '')] as Raw | undefined)?.[name]).some((c) => c.uid === card.uid)
++                || (name === 'spirit' && gone.has(card.uid));
++            if (!held) return false;
++        }
++    }
++    return true;
++}
++
++/** 本機屬於這一局的卡（含停放區） */
++async function collectLocal(adapter: DataStorageAdapter, gameId: string): Promise<{ mentor: Card[]; spirit: Card[] }> {
++    const parked = ((await adapter.get<Raw>(HEIR_PARKED_KEY))?.[gameId] ?? {}) as Raw;
++    return {
++        mentor: [...ownedBy(await adapter.get(MENTOR_KEY), gameId), ...cardsOf(parked.mentor)],
++        spirit: [...ownedBy(await adapter.get(SPIRIT_KEY), gameId), ...cardsOf(parked.spirit)],
++    };
++}
++
++/**
++ * 把存檔裡、本機沒有的卡補回本機（換裝置或匯入）；只增不減，本機讀不到就整個不動。
++ * 本機已有別局的卡時一張都不併進清單，改停放在 heir_cards_parked。
++ */
++export async function restoreHeirCards(adapter: DataStorageAdapter, save: unknown): Promise<void> {
++    if (!heirOf(save)) return;
++    const gameId = gameIdOf(save);
++    const carried = carriedOf(save);
++    const gone = await compactedUids(adapter);
++    const lists = [[MENTOR_KEY, 'mentor', ownedBy(carried.mentor, gameId)], [SPIRIT_KEY, 'spirit', ownedBy(carried.spirit, gameId).filter((c) => !gone.has(c.uid))]] as const;
++    const local = [await adapter.get<unknown>(MENTOR_KEY), await adapter.get<unknown>(SPIRIT_KEY)];
++    const foreign = local.some((list) => cardsOf(list).some((c) => !!c[OWNER] && c[OWNER] !== gameId));
++    if (foreign) {
++        const all = (await adapter.get<Raw>(HEIR_PARKED_KEY)) ?? {};
++        const held = (all[gameId] ?? {}) as Raw;
++        const next: Raw = {};
++        for (const [index, [, name, cards]] of lists.entries()) {
++            const here = new Set(ownedBy(local[index], gameId).filter((c) => c[OWNER] === gameId).map((c) => c.uid));
++            next[name] = mergeCards(held[name], cards.filter((c) => !here.has(c.uid)));
++        }
++        if ((next.mentor as unknown[]).length + (next.spirit as unknown[]).length > 0 && JSON.stringify(next) !== JSON.stringify(held)) {
++            await adapter.set(HEIR_PARKED_KEY, { ...all, [gameId]: next });
++        }
++        return;
++    }
++    for (const [index, [key, , cards]] of lists.entries()) {
++        const before = local[index];
++        if (before !== null && !Array.isArray(before)) continue;
++        const held = (before ?? []) as unknown[];
++        // 本機那張還是舊代號時（併將改名沒寫成），不另外補一張新代號的
++        const known = new Set(renamed({ mentor: held, spirit: [] }).mentor.map((c) => c.uid));
++        const rawUids = new Set(cardsOf(held).map((c) => c.uid));
++        // 壓縮清單只影響補卡，本機既有的卡一張都不拿掉
++        const value = mergeCards(held, cards.filter((c) => rawUids.has(c.uid) || !known.has(c.uid)));
++        if (value.length >= held.length && JSON.stringify(value) !== JSON.stringify(held)) await adapter.set(key, value);
++    }
++}
+diff --git a/assets/scripts/core/storage/SaveAutoResolve.ts b/assets/scripts/core/storage/SaveAutoResolve.ts
+new file mode 100644
+index 0000000000..fde43489e7
+--- /dev/null
++++ b/assets/scripts/core/storage/SaveAutoResolve.ts
+@@ -0,0 +1,117 @@
++/**
++ * SaveAutoResolve — 手機存檔與雲端存檔誰蓋誰（純函式，只供設計與測試，不接呼叫端；總PM 20261228-1558）。
++ * 手機為主、不跳二選一、不看手機時鐘。遊戲編號沿用 npcPlayerId（每開一條新遊戲重抽）。
++ * 「重新開始換掉的舊編號」不是存檔欄位：由呼叫端另記（手機本機紀錄／伺服器帳號紀錄）。
++ * 「還原上一局」會撤銷該判斷：呼叫端用 noteRestore 更新紀錄；雲端紀錄要等上傳驗證通過後才改，期間以手機的 revivedGameIds 為準。
++ */
++import { isPristineSave, type SaveCarryFields } from '../services/SaveCarryFields';
++
++export interface SaveSummary {
++    accountId: string | null;
++    gameId: string | null;
++    /** 舊檔或被舊版改寫過（號碼不可信）為 null */
++    seq: number | null;
++    year: number;
++    season: number;
++    /** 讀得完整且有武將名冊 */
++    complete: boolean;
++    pristine: boolean;
++    /** 這一側知道「已被重新開始換掉」的遊戲編號 */
++    retiredGameIds: readonly string[];
++    /** 「還原上一局」拿回來的編號：另一側若還記為已換掉，不採信 */
++    revivedGameIds: readonly string[];
++}
++
++/** 一支手機對編號的紀錄 */
++export interface RetiredRecord { retired: readonly string[]; revived: readonly string[] }
++
++const without = (list: readonly string[], id: string): string[] => list.filter((x) => x !== id);
++
++/** 重新開始：oldId 被換掉 */
++export function noteRestart(record: RetiredRecord, oldId: string): RetiredRecord {
++    return { retired: [...without(record.retired, oldId), oldId], revived: without(record.revived, oldId) };
++}
++
++/** 還原上一局：restoredId 撤銷換掉，目前這局 replacedId 改記為換掉 */
++export function noteRestore(record: RetiredRecord, restoredId: string, replacedId: string | null): RetiredRecord {
++    const next = { retired: without(record.retired, restoredId), revived: [...without(record.revived, restoredId), restoredId] };
++    return replacedId && replacedId !== restoredId ? noteRestart(next, replacedId) : next;
++}
++
++export interface SummarizableSave extends SaveCarryFields {
++    savedAt: string;
++    npcPlayerId?: string;
++    roster?: unknown;
++    gameTime?: { currentYear?: number; currentSeason?: number };
++}
++
++export function summarizeSave(save: SummarizableSave, accountId: string | null, retiredGameIds: readonly string[] = [],
++    revivedGameIds: readonly string[] = []): SaveSummary {
++    const year = save.gameTime?.currentYear;
++    const season = save.gameTime?.currentSeason;
++    return {
++        accountId,
++        gameId: save.npcPlayerId || null,
++        seq: save.progressSeq?.at === save.savedAt ? save.progressSeq.n : null,
++        year: year ?? 0,
++        season: season ?? 0,
++        complete: Array.isArray(save.roster) && save.roster.length > 0 && typeof year === 'number' && typeof season === 'number',
++        pristine: isPristineSave(save),
++        retiredGameIds,
++        revivedGameIds,
++    };
++}
++
++export interface SaveDecision {
++    /** use-local＝手機照玩並送驗證；keep-both＝兩份都不動（不詢問） */
++    action: 'use-local' | 'adopt-cloud' | 'keep-both';
++    reason: 'not-comparable' | 'no-cloud' | 'restarted' | 'fresh-device' | 'local-ahead' | 'cloud-ahead' | 'incomplete' | 'nothing';
++    /** 覆蓋前要先備份的那一份；備份寫不成就不可覆蓋 */
++    backup: 'local' | 'cloud' | null;
++    /** 「已接回第 X 年 X 季的進度」 */
++    notice: { year: number; season: number } | null;
++}
++
++const decide = (action: SaveDecision['action'], reason: SaveDecision['reason'], backup: SaveDecision['backup'] = null,
++    notice: SaveDecision['notice'] = null): SaveDecision => ({ action, reason, backup, notice });
++
++function useLocal(local: SaveSummary, reason: SaveDecision['reason'], backup: SaveDecision['backup']): SaveDecision {
++    return local.complete ? decide('use-local', reason, backup) : decide('keep-both', 'incomplete');
++}
++
++function adopt(cloud: SaveSummary, reason: SaveDecision['reason'], hasLocal: boolean): SaveDecision {
++    return cloud.complete
++        ? decide('adopt-cloud', reason, hasLocal ? 'local' : null, { year: cloud.year, season: cloud.season })
++        : decide('keep-both', 'incomplete');
++}
++
++export function resolveSaves(local: SaveSummary | null, cloud: SaveSummary | null): SaveDecision {
++    // 沒登入或不同帳號不比對
++    if ([local, cloud].some((s) => s !== null && !s.accountId) || (local && cloud && local.accountId !== cloud.accountId)) {
++        return decide('keep-both', 'not-comparable');
++    }
++    if (!cloud) return local ? useLocal(local, 'no-cloud', null) : decide('keep-both', 'nothing');
++    if (!local) return adopt(cloud, 'fresh-device', false);
++    const sameGame = !!local.gameId && local.gameId === cloud.gameId;
++    if (!sameGame) {
++        // 重新開始過：被換掉的那條永遠不蓋回來
++        if (cloud.gameId && local.retiredGameIds.includes(cloud.gameId)) return useLocal(local, 'restarted', 'cloud');
++        if (local.gameId && cloud.retiredGameIds.includes(local.gameId) && !local.revivedGameIds.includes(local.gameId)) {
++            return adopt(cloud, 'restarted', true);
++        }
++        // 重灌後自動開的新局
++        if (local.pristine) return adopt(cloud, 'fresh-device', true);
++    }
++    // 缺名冊或讀不完整：不覆蓋任何一份
++    if (!local.complete || !cloud.complete) return decide('keep-both', 'incomplete');
++    const bySeq = sameGame && local.seq !== null && cloud.seq !== null ? Math.sign(local.seq - cloud.seq) : 0;
++    const ahead = bySeq || Math.sign(local.year - cloud.year) || Math.sign(local.season - cloud.season);
++    if (ahead < 0) return adopt(cloud, 'cloud-ahead', true);
++    return useLocal(local, 'local-ahead', sameGame ? null : 'cloud');
++}
++
++/** 送驗證的結果：手機一律照玩不倒退；通過雲端才更新，沒過記原因 */
++export function afterVerify(result: { ok: boolean; reason?: string } | null): { keepPending: boolean; cloudUpdated: boolean; failureReason: string | null } {
++    if (!result) return { keepPending: true, cloudUpdated: false, failureReason: null };
++    return { keepPending: false, cloudUpdated: result.ok, failureReason: result.ok ? null : result.reason ?? 'unknown' };
++}
+diff --git a/assets/scripts/ui/components/SaveResumedNotice.ts b/assets/scripts/ui/components/SaveResumedNotice.ts
+new file mode 100644
+index 0000000000..13a4c32017
+--- /dev/null
++++ b/assets/scripts/ui/components/SaveResumedNotice.ts
+@@ -0,0 +1,13 @@
++/** 接回雲端進度時的一行提示（SaveAutoResolve 的 notice）；尚未接呼叫端 */
++import { services } from '../../core/managers/ServiceLoader';
++
++const SEASONS = ['春', '夏', '秋', '冬'];
++
++export function showSaveResumed(notice: { year: number; season: number } | null): void {
++    if (!notice) return;
++    const season = services().i18n.tr(`ui.save_resumed.season_${notice.season}`, SEASONS[notice.season - 1] ?? '');
++    services().event.emit('SHOW_TOAST', {
++        message: services().i18n.tr('ui.save_resumed.toast', '已接回第 {0} 年{1}季的進度', String(notice.year), season),
++        duration: 3,
++    });
++}
+diff --git a/i18n-requests/save-resumed-1228.json b/i18n-requests/save-resumed-1228.json
+new file mode 100644
+index 0000000000..08c817358c
+--- /dev/null
++++ b/i18n-requests/save-resumed-1228.json
+@@ -0,0 +1,40 @@
++{
++  "task": "save-resumed-1228",
++  "requests": [
++    {
++      "key": "ui.save_resumed.toast",
++      "zhTW": "已接回第 {0} 年{1}季的進度",
++      "screen": "大廳提示",
++      "maxWidth": 20,
++      "note": "接回雲端進度時；{0}＝年、{1}＝季"
++    },
++    {
++      "key": "ui.save_resumed.season_1",
++      "zhTW": "春",
++      "screen": "大廳提示",
++      "maxWidth": 20,
++      "note": "接回雲端進度時；{0}＝年、{1}＝季"
++    },
++    {
++      "key": "ui.save_resumed.season_2",
++      "zhTW": "夏",
++      "screen": "大廳提示",
++      "maxWidth": 20,
++      "note": "接回雲端進度時；{0}＝年、{1}＝季"
++    },
++    {
++      "key": "ui.save_resumed.season_3",
++      "zhTW": "秋",
++      "screen": "大廳提示",
++      "maxWidth": 20,
++      "note": "接回雲端進度時；{0}＝年、{1}＝季"
++    },
++    {
++      "key": "ui.save_resumed.season_4",
++      "zhTW": "冬",
++      "screen": "大廳提示",
++      "maxWidth": 20,
++      "note": "接回雲端進度時；{0}＝年、{1}＝季"
++    }
++  ]
++}
+diff --git a/i18n-requests/save-resumed-1228.translations.json b/i18n-requests/save-resumed-1228.translations.json
+new file mode 100644
+index 0000000000..8886ce1a70
+--- /dev/null
++++ b/i18n-requests/save-resumed-1228.translations.json
+@@ -0,0 +1,27 @@
++{
++  "task": "save-resumed-1228",
++  "note": "接回進度提示",
++  "translations": {
++    "zh-CN": {
++      "ui.save_resumed.toast": "已接回第 {0} 年{1}季的进度",
++      "ui.save_resumed.season_1": "春",
++      "ui.save_resumed.season_2": "夏",
++      "ui.save_resumed.season_3": "秋",
++      "ui.save_resumed.season_4": "冬"
++    },
++    "en": {
++      "ui.save_resumed.toast": "Restored your progress: year {0}, {1}",
++      "ui.save_resumed.season_1": "spring",
++      "ui.save_resumed.season_2": "summer",
++      "ui.save_resumed.season_3": "autumn",
++      "ui.save_resumed.season_4": "winter"
++    },
++    "ja": {
++      "ui.save_resumed.toast": "{0}年目・{1}の進行状況を復元しました",
++      "ui.save_resumed.season_1": "春",
++      "ui.save_resumed.season_2": "夏",
++      "ui.save_resumed.season_3": "秋",
++      "ui.save_resumed.season_4": "冬"
++    }
++  }
++}
+diff --git a/tests/OpeningLetterLobby.test.ts b/tests/OpeningLetterLobby.test.ts
+index 44b9bda1a2..21354993e6 100644
+--- a/tests/OpeningLetterLobby.test.ts
++++ b/tests/OpeningLetterLobby.test.ts
+@@ -82,6 +82,8 @@ export function createOpeningLetterLobbySuite(): TestSuite {
+         await panels.closeOpeningLetter();
+         assert.isFalse(host.node.active);
+         assert.isTrue(session.openingLetter.seen);
++        // 關閉時不等存檔寫完；讓背景存檔跑完再用另一個服務讀
++        await new Promise((resolve) => setTimeout(resolve, 0));
+ 
+         const restored = await makeSession(adapter);
+         assert.isTrue(await restored.load());
+diff --git a/tests/SaveAutoResolve.test.ts b/tests/SaveAutoResolve.test.ts
+new file mode 100644
+index 0000000000..75a564c688
+--- /dev/null
++++ b/tests/SaveAutoResolve.test.ts
+@@ -0,0 +1,109 @@
++/** SaveAutoResolve — 總PM 20261228-1558 的 5 種情境（用真的存檔服務產生檔案；伺服器以變數代替） */
++import { assert, TestSuite } from './TestRunner';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService, type PlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
++import { afterVerify, noteRestart, noteRestore, resolveSaves, summarizeSave, type SaveDecision } from '../assets/scripts/core/storage/SaveAutoResolve';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++
++/** 一支手機：season＝第幾季（0 起算） */
++function phone(gameId: string) {
++    const service = new PlayerSaveService(new MemoryStorageAdapter());
++    const template = new GameSession(1).createSnapshot();
++    const play = async (season: number, game = gameId, recruited = true): Promise<PlayerSaveSnapshot> => {
++        await service.save({
++            ...template, npcPlayerId: game, savedAt: '2026-01-01T00:00:00.000Z',
++            roster: (recruited ? [{ id: 'a', name: 'a' }] : []) as unknown as PlayerSaveSnapshot['roster'],
++            gameTime: { ...template.gameTime, totalSeasonsElapsed: season, currentYear: 1 + Math.floor(season / 4), currentSeason: (1 + (season % 4)) as PlayerSaveSnapshot['gameTime']['currentSeason'] },
++        });
++        return (await service.load()) as PlayerSaveSnapshot;
++    };
++    /** 接回雲端＝把雲端那份整份寫進本機（流水號跟著接上） */
++    const take = async (cloud: PlayerSaveSnapshot): Promise<PlayerSaveSnapshot> => {
++        await service.save(cloud);
++        return (await service.load()) as PlayerSaveSnapshot;
++    };
++    return { service, play, take };
++}
++const run = (local: PlayerSaveSnapshot | null, cloud: PlayerSaveSnapshot | null, retired: { local?: string[]; cloud?: string[] } = {}): SaveDecision =>
++    resolveSaves(local && summarizeSave(local, 'acc', retired.local), cloud && summarizeSave(cloud, 'acc', retired.cloud));
++const show = (d: SaveDecision) => `${d.action}/${d.reason}/${d.backup}`;
++
++export function createSaveAutoResolveSuite(): TestSuite {
++    const suite = new TestSuite('SaveAutoResolve (手機為主)');
++
++    suite.test('離線玩三季後上線：用手機，不提示', async () => {
++        const a = phone('g1');
++        const cloud = await a.play(1);
++        const local = await a.play(4);
++        const d = run(local, cloud);
++        assert.equals('use-local/local-ahead/null', show(d));
++        assert.equals(null, d.notice);
++        assert.equals('use-local/local-ahead/null', show(run(local, local)), '相等也用手機');
++    });
++    suite.test('重灌後登入：新局或沒有檔都接回，提示年季', async () => {
++        const cloud = await phone('g1').play(6);
++        const fresh = await phone('g2').play(0, 'g2', false);
++        const d = run(fresh, cloud);
++        assert.equals('adopt-cloud/fresh-device/local', show(d));
++        assert.equals('2/3', `${d.notice?.year}/${d.notice?.season}`);
++        assert.equals('adopt-cloud/fresh-device/null', show(run(null, cloud)));
++    });
++    suite.test('兩台輪流玩：落後的接回，接回後再玩會超前', async () => {
++        const a = phone('g1');
++        const b = phone('g2');
++        let cloud = await a.play(1);
++        cloud = await a.play(2);
++        let onB = await b.take(cloud);
++        onB = await b.play(3, 'g1');
++        assert.equals('use-local/local-ahead/null', show(run(onB, cloud)));
++        cloud = onB;
++        assert.equals('adopt-cloud/cloud-ahead/local', show(run(await a.play(2), await b.play(5, 'g1'))));
++        const back = await a.take(cloud);
++        assert.equals('use-local/local-ahead/null', show(run(await a.play(4), back)));
++    });
++    suite.test('重新開始後同步：新編號不被雲端舊進度蓋回；另一台跟著換', async () => {
++        const a = phone('g1');
++        const old = await a.play(9);
++        await a.service.restartWithBackup();
++        const fresh = await a.play(0, 'g2');
++        assert.equals('use-local/restarted/cloud', show(run(fresh, old, { local: ['g1'] })));
++        assert.equals('use-local/restarted/cloud', show(run(await a.play(1, 'g2'), old, { local: ['g1'] })));
++        assert.equals('adopt-cloud/restarted/local', show(run(old, fresh, { cloud: ['g1'] })));
++    });
++    suite.test('驗證沒通過：手機照玩不倒退，雲端不更新、記原因；沒回覆留著重送', async () => {
++        const a = phone('g1');
++        const cloud = await a.play(1);
++        const local = await a.play(2);
++        const out = afterVerify({ ok: false, reason: 'E703' });
++        assert.equals('false/false/E703', `${out.keepPending}/${out.cloudUpdated}/${out.failureReason}`);
++        assert.equals('use-local/local-ahead/null', show(run(local, cloud)));
++        assert.equals(true, afterVerify(null).keepPending);
++        assert.equals(true, afterVerify({ ok: true }).cloudUpdated);
++    });
++    suite.test('缺名冊不覆蓋；沒登入或不同帳號不比對；先比流水號再比年季、不看時鐘', async () => {
++        const a = phone('g1');
++        const one = await a.play(8);
++        const two = await a.play(1);
++        assert.equals('use-local/local-ahead/null', show(run(two, one)), '流水號大者勝');
++        assert.equals('adopt-cloud/cloud-ahead/local', show(run({ ...one, savedAt: '2030-01-01T00:00:00.000Z', progressSeq: undefined }, two && { ...two, gameTime: one.gameTime && { ...one.gameTime, currentYear: 9 } })));
++        assert.equals('keep-both/incomplete/null', show(run({ ...two, roster: [] }, one)));
++        assert.equals('keep-both/incomplete/null', show(run(one, { ...two, roster: [] })));
++        assert.equals('keep-both/not-comparable/null', show(resolveSaves(summarizeSave(one, null), summarizeSave(two, 'acc'))));
++        assert.equals('keep-both/not-comparable/null', show(resolveSaves(summarizeSave(one, 'x'), summarizeSave(two, 'acc'))));
++    });
++    suite.test('還原上一局撤銷「編號已換掉」：剛還原的局不被雲端蓋掉', async () => {
++        const old = await phone('old').play(4);
++        const fresh = await phone('new').play(1);
++        let record = noteRestart({ retired: [], revived: [] }, 'old');
++        record = noteRestore(record, 'old', 'new');
++        assert.equals('new/old', `${record.retired.join()}/${record.revived.join()}`);
++        const local = summarizeSave(old, 'acc', record.retired, record.revived);
++        for (const cloud of [fresh, await phone('third').play(2)]) {
++            const d = resolveSaves(local, summarizeSave(cloud, 'acc', ['old']));
++            assert.equals('use-local', d.action, d.reason);
++            assert.equals('cloud', d.backup);
++        }
++    });
++
++    return suite;
++}
+diff --git a/tests/SaveCarryFields.test.ts b/tests/SaveCarryFields.test.ts
+new file mode 100644
+index 0000000000..6a963cd5ed
+--- /dev/null
++++ b/tests/SaveCarryFields.test.ts
+@@ -0,0 +1,365 @@
++/** SaveCarryFields — player.save 三個選填欄位：新讀舊、舊版改過的新檔、卡片搬入與補回 */
++import { assert, TestSuite } from './TestRunner';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService, unknownSaveFields, validatePlayerSaveSnapshot, type PlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
++import { isPristineSave, stampSaveFields } from '../assets/scripts/core/services/SaveCarryFields';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { unknownServerRoots } from '../assets/scripts/core/systems/SyncServerRoots';
++
++const K = 'player.save';
++const mentor = (uid: string, stars = 0) => ({ uid, name: uid, stars });
++const spirit = (uid: string, bloodlineLevel = 0) => ({ uid, name: uid, bloodlineLevel, extra: { kept: true } });
++const base = (): PlayerSaveSnapshot => new GameSession(1).createSnapshot();
++const at = (snap: PlayerSaveSnapshot, n: number): PlayerSaveSnapshot => ({ ...snap, savedAt: `2026-01-0${n}T00:00:00.000Z` });
++const open = () => {
++    const store = new MemoryStorageAdapter();
++    return { store, service: new PlayerSaveService(store) };
++};
++const uids = (list: unknown): string => (list as { uid: string }[] | null ?? []).map((c) => c.uid).join();
++
++/** 有總容量上限的儲存（字元數） */
++class Capped extends MemoryStorageAdapter {
++    limit = Infinity;
++    private readonly sizes = new Map<string, number>();
++    used(): number { return [...this.sizes.values()].reduce((a, b) => a + b, 0); }
++    private fit(entries: readonly (readonly [string, unknown])[]): void {
++        const next = new Map(this.sizes);
++        for (const [key, value] of entries) next.set(key, JSON.stringify(value).length);
++        if ([...next.values()].reduce((a, b) => a + b, 0) > this.limit) throw Object.assign(new Error('full'), { name: 'QuotaExceededError' });
++        for (const [key, value] of entries) this.sizes.set(key, JSON.stringify(value).length);
++    }
++    public override async set<T>(key: string, value: T): Promise<void> { this.fit([[key, value]]); await super.set(key, value); }
++    public override async delete(key: string): Promise<void> { this.sizes.delete(key); await super.delete(key); }
++    public override async setIfMatches(key: string, match: (current: unknown) => boolean, entries: readonly (readonly [string, unknown])[]): Promise<boolean> {
++        if (!match(await this.get(key))) return false;
++        this.fit(entries);
++        for (const [name, value] of entries) await super.set(name, value);
++        return true;
++    }
++}
++/** 指定鍵寫入時丟配額錯誤 */
++class Failing extends MemoryStorageAdapter {
++    fail: (key: string) => boolean = () => false;
++    failOnce(target: string, also: (key: string) => boolean = () => false): void {
++        let left = 1;
++        this.fail = (key) => also(key) || (key === target && left-- > 0);
++    }
++    private check(key: string): void { if (this.fail(key)) throw Object.assign(new Error('full'), { name: 'QuotaExceededError' }); }
++    public override async set<T>(key: string, value: T): Promise<void> { this.check(key); await super.set(key, value); }
++    public override async setIfMatches(key: string, match: (current: unknown) => boolean, entries: readonly (readonly [string, unknown])[]): Promise<boolean> {
++        entries.forEach(([name]) => this.check(name));
++        return super.setIfMatches(key, match, entries);
++    }
++}
++/** 匯入的別局檔：帶著自己的卡 */
++const foreign = (n: number): PlayerSaveSnapshot => ({ ...at(new GameSession(2).createSnapshot(), n), heirCards: { mentor: [mentor('B1')], spirit: [] } }) as unknown as PlayerSaveSnapshot;
++async function tight(count: number) {
++    const store = new Capped();
++    const service = new PlayerSaveService(store);
++    const snap = base();
++    await store.set('mentor_cards', Array.from({ length: count }, (_, i) => ({ ...mentor(`m${i}`), pad: 'x'.repeat(4000) })));
++    await service.save(at(snap, 1));
++    await service.save(at(snap, 2));
++    return { store, service, snap };
++}
++
++export function createSaveCarryFieldsSuite(): TestSuite {
++    const suite = new TestSuite('SaveCarryFields (存檔三欄位)');
++
++    suite.test('新讀舊：舊檔沒有欄位照讀；下次存檔補上，舊局不算新局', async () => {
++        const { store, service } = open();
++        await store.set(K, at(base(), 1));
++        const old = await service.load();
++        assert.equals(undefined, old?.progressSeq);
++        assert.equals(undefined, old?.heirCards);
++        await service.save(at(base(), 2), 7);
++        const next = (await service.load()) as PlayerSaveSnapshot;
++        assert.equals(7, next.progressSeq?.n);
++        assert.equals(false, isPristineSave(next));
++    });
++
++    suite.test('新局：true；推進過就變 false 且不回頭；流水號遞增', async () => {
++        const { service } = open();
++        const snap = base();
++        await service.save(at(snap, 1));
++        await service.save(at(snap, 2));
++        let got = (await service.load()) as PlayerSaveSnapshot;
++        assert.equals(true, isPristineSave(got));
++        assert.equals(2, got.progressSeq?.n);
++        await service.save({ ...at(snap, 3), clearedStageIds: ['s1'] });
++        await service.save(at(snap, 4));
++        got = (await service.load()) as PlayerSaveSnapshot;
++        assert.equals(false, isPristineSave(got));
++        assert.equals(4, got.progressSeq?.n);
++    });
++
++    suite.test('舊版改寫過（欄位原樣帶回、savedAt 換新）：新局旗標不再採信', async () => {
++        const { store, service } = open();
++        await service.save(at(base(), 1));
++        const written = await store.get<PlayerSaveSnapshot>(K) as PlayerSaveSnapshot;
++        const touched = { ...written, savedAt: at(written, 5).savedAt };
++        assert.equals(false, isPristineSave(touched));
++        await store.set(K, touched);
++        await service.save(at(base(), 6));
++        assert.equals(false, isPristineSave((await service.load()) as PlayerSaveSnapshot));
++    });
++
++    suite.test('舊玩家的卡搬進欄位；本機原樣不動、重新開始不清', async () => {
++        const { store, service } = open();
++        await store.set('mentor_cards', [mentor('m1', 2)]);
++        await store.set('spirit_cards', [spirit('s1')]);
++        await service.save(base());
++        const got = (await service.load()) as PlayerSaveSnapshot;
++        assert.equals('m1', uids(got.heirCards?.mentor));
++        assert.equals('s1', uids(got.heirCards?.spirit));
++        assert.equals(false, isPristineSave(got), '有卡不算新局');
++        await service.restartWithBackup();
++        assert.equals('', uids(await store.get('mentor_cards')), '跟著舊局進整局備份');
++        await new PlayerSaveService(store).restoreFromRestartBackup();
++        assert.equals('m1', uids(await store.get('mentor_cards')));
++    });
++
++    suite.test('換裝置：讀檔把卡補回本機；本機有的保留、成長值取高', async () => {
++        const from = open();
++        await from.store.set('mentor_cards', [mentor('m1', 3)]);
++        await from.store.set('spirit_cards', [spirit('s1', 2)]);
++        await from.service.save(base());
++        const to = open();
++        await to.store.set(K, await from.store.get(K));
++        await to.store.set('mentor_cards', [mentor('m2'), mentor('m1', 1)]);
++        await to.service.load();
++        const local = await to.store.get<{ uid: string; stars: number }[]>('mentor_cards') as { uid: string; stars: number }[];
++        assert.equals('m2,m1', uids(local));
++        assert.equals(3, local[1].stars);
++        const cards = await to.store.get<{ extra: { kept: boolean } }[]>('spirit_cards') as { extra: { kept: boolean } }[];
++        assert.equals(true, cards[0].extra.kept);
++    });
++
++    suite.test('本機清單不見時，下次存檔不把存檔裡的卡洗掉；已壓縮的遠祖不復活', async () => {
++        const { store, service } = open();
++        await store.set('mentor_cards', [mentor('m1')]);
++        await store.set('spirit_cards', [spirit('s1'), spirit('s2')]);
++        await service.save(base());
++        await store.delete('mentor_cards');
++        await store.set('spirit_cards', [spirit('s2')]);
++        await store.set('compact_ancestors', [{ uid: 's1' }]);
++        await service.save(base());
++        const got = (await service.load()) as PlayerSaveSnapshot;
++        assert.equals('m1', uids(got.heirCards?.mentor));
++        assert.equals('s2', uids(got.heirCards?.spirit));
++        assert.equals('s2', uids(await store.get('spirit_cards')));
++    });
++
++    suite.test('空間不足：拿掉卡片副本照樣存檔，本機卡不動', async () => {
++        class Tight extends MemoryStorageAdapter {
++            public override async set<T>(key: string, value: T): Promise<void> {
++                if (key === K && (value as { heirCards?: unknown }).heirCards) throw Object.assign(new Error('full'), { name: 'QuotaExceededError' });
++                await super.set(key, value);
++            }
++        }
++        const store = new Tight();
++        await store.set('mentor_cards', [mentor('m1')]);
++        const service = new PlayerSaveService(store);
++        await service.save(at(base(), 3));
++        assert.equals(at(base(), 3).savedAt, (await service.load())?.savedAt);
++        assert.equals('m1', uids(await store.get('mentor_cards')));
++    });
++
++    suite.test('配額不足：先丟卡片副本，另存副本一份都不刪', async () => {
++        const { store, service, snap } = await tight(0);
++        await store.set('mentor_cards', Array.from({ length: 20 }, (_, i) => ({ ...mentor(`m${i}`), pad: 'x'.repeat(4000) })));
++        const copy = { savedAt: 1, entries: { [K]: at(snap, 1) } };
++        await store.set(`${K}.loadfail`, copy);
++        await store.set(`${K}.prerestore`, copy);
++        store.limit = store.used() + 3000;
++        await service.save(at(snap, 3));
++        assert.equals(at(snap, 3).savedAt, (await service.load())?.savedAt);
++        assert.equals(true, !!(await store.get(`${K}.loadfail`)) && !!(await store.get(`${K}.prerestore`)));
++        assert.equals(20, (await store.get<unknown[]>('mentor_cards'))?.length);
++    });
++
++    suite.test('配額不足：重新開始備份照樣成功，可還原、卡片回得來', async () => {
++        const { store, service, snap } = await tight(20);
++        await service.save(at(snap, 4));
++        // 整局備份本來就要收一份本機卡（傳承鍵跟著舊局走），只多給這份與 3000 字元
++        store.limit = store.used() + JSON.stringify(snap).length + JSON.stringify(await store.get('mentor_cards')).length + 3000;
++        assert.equals(true, (await service.restartWithBackup(1)).ok);
++        store.limit = Infinity;
++        const after = new PlayerSaveService(store);
++        assert.equals(true, (await after.restoreFromRestartBackup(2)).ok);
++        const again = new PlayerSaveService(store);
++        await again.save((await again.load()) as PlayerSaveSnapshot);
++        assert.equals(20, (await again.load())?.heirCards?.mentor.length);
++    });
++
++    suite.test('備份槽與整局備份不帶卡片副本', async () => {
++        const { store, service } = await tight(2);
++        const bak = await store.get<PlayerSaveSnapshot>(`${K}.bak`);
++        assert.equals(undefined, bak?.heirCards);
++        await service.restartWithBackup(1);
++        assert.equals(false, JSON.stringify(await store.get(`${K}.restart`)).includes('heirCards'));
++    });
++
++    suite.test('重新開始後第一次存檔：新局卡片為 0；還原上一局卡片回來', async () => {
++        const { store, service } = open();
++        await store.set('mentor_cards', [mentor('old')]);
++        const old = base();
++        await service.save(at(old, 1));
++        await service.restartWithBackup(1);
++        const next = new PlayerSaveService(store);
++        await next.save(at(new GameSession(2).createSnapshot(), 2));
++        const got = (await next.load()) as PlayerSaveSnapshot;
++        assert.equals(undefined, got.heirCards);
++        assert.equals(true, got.pristine);
++        assert.equals('', uids(await store.get('mentor_cards')));
++        assert.equals(true, (await next.restoreFromRestartBackup(3)).ok);
++        const back = new PlayerSaveService(store);
++        await back.save((await back.load()) as PlayerSaveSnapshot);
++        assert.equals('old', uids((await back.load())?.heirCards?.mentor));
++    });
++
++    suite.test('主檔空、備份還在（備份帶著舊局卡）：新局不從備份帶回', async () => {
++        const { store, service } = open();
++        await store.set(`${K}.bak`, { ...at(base(), 1), heirCards: { mentor: [mentor('old')], spirit: [spirit('os')] } });
++        await service.save(at(new GameSession(2).createSnapshot(), 2));
++        assert.equals(undefined, (await service.load())?.heirCards);
++    });
++
++    suite.test('匯入別局：本機卡一張都不變；那局帶著自己的卡，回到自己局沒有外來卡', async () => {
++        const { store, service } = open();
++        const own = base();
++        await store.set('mentor_cards', [mentor('mine')]);
++        await service.save(at(own, 1));
++        const other = { ...at(new GameSession(3).createSnapshot(), 2), heirCards: { mentor: [mentor('foreign'), mentor('mine', 9)], spirit: [] } } as unknown as PlayerSaveSnapshot;
++        await service.save(other);
++        const imported = (await service.load()) as PlayerSaveSnapshot;
++        assert.equals('mine', uids(await store.get('mentor_cards')));
++        assert.equals(0, (await store.get<{ stars: number }[]>('mentor_cards'))![0].stars);
++        assert.equals('foreign,mine', uids(imported.heirCards?.mentor));
++        await service.save(at(own, 3));
++        const back = (await service.load()) as PlayerSaveSnapshot;
++        assert.equals('mine', uids(back.heirCards?.mentor));
++        assert.equals(0, (back.heirCards!.mentor[0] as { stars?: number }).stars);
++        await service.save({ ...at(other, 4), heirCards: undefined });
++        assert.equals('foreign,mine', uids((await service.load())?.heirCards?.mentor), '停放的卡不遺失');
++    });
++
++    suite.test('第 0 季加武將或用過神諭：不是新局', async () => {
++        const snap = base();
++        const changes: Partial<PlayerSaveSnapshot>[] = [
++            { oracleCount: 1 }, { roster: [{ id: 'NEW1' }] as unknown as PlayerSaveSnapshot['roster'] }, { inventory: { ITEM_ORACLE: 2, ITEM_TRIAL_TICKET: 2 } },
++        ];
++        for (const change of changes) {
++            const fresh = open();
++            await fresh.service.save({ ...at(snap, 1), ...change });
++            assert.equals(false, (await fresh.service.load())?.pristine, JSON.stringify(change));
++            const later = open();
++            await later.service.save(at(snap, 1));
++            await later.service.save({ ...at(snap, 2), ...change });
++            await later.service.save(at(snap, 3));
++            assert.equals(false, (await later.service.load())?.pristine, JSON.stringify(change));
++        }
++    });
++
++    suite.test('併將整份遷移失敗走 catch：舊代號的卡不重長', async () => {
++        const store = new MemoryStorageAdapter();
++        await store.set('mentor_cards', [mentor('mentor-fu-tong', 1)]);
++        const previous = { ...at(base(), 1), heirCards: { mentor: [mentor('mentor-fu-shou', 2)], spirit: [] } } as unknown as Record<string, unknown>;
++        Object.defineProperty(previous, 'lordDict', { enumerable: true, get: () => { throw new Error('bad'); } });
++        const got = await stampSaveFields(store, { ...at(base(), 2), npcPlayerId: previous.npcPlayerId as string }, previous, undefined, false);
++        assert.equals('mentor-fu-tong', uids((got as PlayerSaveSnapshot).heirCards?.mentor));
++    });
++
++    suite.test('雙份槽開啟：槽不帶卡片副本；重新開始後不從任何槽或備份帶回新局', async () => {
++        const store = new Capped();
++        await store.set('mentor_cards', [mentor('old')]);
++        const service = new PlayerSaveService(store, K, true);
++        for (const n of [1, 2, 3]) await service.save(at(base(), n));
++        for (const key of [`${K}.bak`, `${K}.slot.a`, `${K}.slot.b`]) {
++            assert.equals(true, !!(await store.get(key)), key);
++            assert.equals(false, JSON.stringify(await store.get(key)).includes('heirCards'), key);
++        }
++        await service.restartWithBackup(1);
++        const next = new PlayerSaveService(store, K, true);
++        assert.equals(null, await next.load());
++        await next.save(at(new GameSession(2).createSnapshot(), 4));
++        assert.equals(undefined, (await next.load())?.heirCards);
++        await store.delete(K);
++        const recovered = new PlayerSaveService(store, K, true);
++        assert.equals(undefined, (await recovered.load())?.heirCards);
++    });
++
++    suite.test('配額不足：停放區是唯一副本，不刪', async () => {
++        const store = new Failing();
++        const service = new PlayerSaveService(store);
++        await store.set('mentor_cards', [mentor('A1')]);
++        await service.save(at(base(), 1));
++        await service.save(foreign(2));
++        await service.load();
++        assert.equals(true, JSON.stringify(await store.get('heir_cards_parked')).includes('B1'));
++        store.failOnce(K);
++        await service.save(at((await service.load()) as PlayerSaveSnapshot, 3));
++        assert.equals(true, JSON.stringify(await store.get('heir_cards_parked')).includes('B1'));
++    });
++
++    suite.test('卡補不回本機：主檔裡那份是唯一副本，配額不足、重開、換局都不剝掉', async () => {
++        const store = new Failing();
++        const service = new PlayerSaveService(store);
++        const has = async () => JSON.stringify(await store.get(K)).includes('B1');
++        store.fail = (key) => key === 'mentor_cards';
++        const file = foreign(1);
++        await service.save(file);
++        await service.load();
++        store.failOnce(K, (key) => key === 'mentor_cards');
++        await service.save(at((await service.load()) as PlayerSaveSnapshot, 2));
++        assert.equals(true, await has(), '配額一次');
++        assert.equals(false, (await service.restartWithBackup(1)).ok);
++        assert.equals(true, await has(), '重開');
++        await service.save(at(base(), 3)).catch(() => undefined);
++        assert.equals(true, await has(), '換局存檔');
++        store.fail = () => false;
++        await service.load();
++        assert.equals('B1', uids(await store.get('mentor_cards')));
++    });
++
++    suite.test('落後的分頁存檔被擋時，不把新局的卡標成舊局', async () => {
++        const store = new MemoryStorageAdapter();
++        const stale = new PlayerSaveService(store);
++        const old = base();
++        await stale.save(at(old, 1), 1);
++        await stale.load();
++        await new PlayerSaveService(store).restartWithBackup(1);
++        await store.set('mentor_cards', [mentor('NEW')]);
++        let blocked = false;
++        await stale.save(at(old, 2), 2).catch(() => { blocked = true; });
++        assert.equals(true, blocked);
++        const next = new PlayerSaveService(store);
++        await next.save(at(new GameSession(2).createSnapshot(), 3));
++        assert.equals('NEW', uids((await next.load())?.heirCards?.mentor));
++    });
++
++    suite.test('舊檔缺 npcPlayerId、補號存檔失敗、下次換號：卡仍算這一局', async () => {
++        const store = new Failing();
++        const old = at(base(), 1) as unknown as Record<string, unknown>;
++        delete old.npcPlayerId;
++        await store.set(K, old);
++        await store.set('mentor_cards', [mentor('m1')]);
++        const service = new PlayerSaveService(store);
++        await service.load();
++        store.fail = (key) => key === K;
++        await service.save({ ...at(base(), 2), npcPlayerId: 'npc-first' }).catch(() => undefined);
++        store.fail = () => false;
++        await service.save({ ...at(base(), 3), npcPlayerId: 'npc-second' });
++        assert.equals('m1', uids((await service.load())?.heirCards?.mentor));
++    });
++
++    suite.test('伺服器未改：三欄位不送 v64；型別錯的忽略、不讓讀檔失敗', () => {
++        assert.equals('progressSeq,pristine,heirCards', unknownServerRoots({ progressSeq: 1, pristine: 1, heirCards: 1 }).join());
++        const got = validatePlayerSaveSnapshot({ ...base(), progressSeq: 'x', pristine: 'y', heirCards: [] });
++        assert.equals(undefined, got.progressSeq);
++        assert.equals(undefined, got.pristine);
++        assert.equals(undefined, got.heirCards);
++        assert.equals('', Object.keys(unknownSaveFields({ progressSeq: 1, pristine: true, heirCards: {} })).join());
++    });
++    return suite;
++}
+diff --git a/tests/SaveCompatTotal.test.ts b/tests/SaveCompatTotal.test.ts
+index a2501fd5b8..721c9f0afc 100644
+--- a/tests/SaveCompatTotal.test.ts
++++ b/tests/SaveCompatTotal.test.ts
+@@ -29,6 +29,9 @@ import { FIRST_YEAR_SAVE_HELD_BACK_ROOTS } from '../assets/scripts/core/systems/
+ 
+ type RawSave = Record<string, any>;
+ 
++/** 寫檔時才補的流水號與新局旗標，不算往返內容 */
++const withoutWriteMarks = ({ progressSeq: _seq, pristine: _pristine, ...rest }: RawSave): RawSave => rest;
++
+ const PLAYER_SAVE_SERVICE_PATH = path.resolve(__dirname, '../assets/scripts/core/services/PlayerSaveService.ts');
+ 
+ /** 最舊格式（1.0.0）：只有早期欄位，血緣欄位是舊名（fatherId／clanId／originalSurname）。 */
+@@ -165,7 +168,7 @@ export function createSaveCompatTotalSuite(): TestSuite {
+         const persisted = (await adapter.get<RawSave>(PLAYER_SAVE_KEY))!;
+         assert.equals(undefined, (persisted.roster[0] as RawSave).clanName, '存檔後不留舊血緣欄位');
+         const second = (await service.load()) as RawSave;
+-        assert.isTrue(sameJson(snap, second), '第二次載入與第一次內容完全一致（冪等）');
++        assert.isTrue(sameJson(withoutWriteMarks(snap), withoutWriteMarks(second)), '第二次載入與第一次內容完全一致（冪等）');
+         assert.equals(before.gold, goldTotal(second));
+         assert.equals(before.silver, silverTotal(second));
+         assert.isFalse(service.lastLoadRecoveredFromBackup());
+@@ -197,7 +200,7 @@ export function createSaveCompatTotalSuite(): TestSuite {
+         await service.save(first as any);
+         const second = (await service.load()) as RawSave;
+         expectFields(second, '存檔後讀回');
+-        assert.isTrue(sameJson(first, second), '往返前後整份快照一致');
++        assert.isTrue(sameJson(withoutWriteMarks(first), withoutWriteMarks(second)), '往返前後整份快照一致');
+     });
+ 
+     suite.test('損壞欄位：型別錯、負數、NaN 不崩潰，回退預設', async () => {
+@@ -272,7 +275,9 @@ export function createSaveCompatTotalSuite(): TestSuite {
+         // worldCityOwners 是天下六欄的一員，延後上傳（SyncDeltaDefer.SAVE_ROOT_GROUPS），白名單還沒收
+         const iface = [...new Set(snapshotInterfaceKeys())].filter((k) => !FIRST_YEAR_SAVE_HELD_BACK_ROOTS.includes(k) && k !== 'worldCityOwners'
+             // 打聽情報兩欄只留本機（IntelSaveHeldBack），伺服器未收
+-            && k !== 'intelBought' && k !== 'falseIntel').sort();
++            && k !== 'intelBought' && k !== 'falseIntel'
++            // 存檔三欄位：伺服器未收（加白名單前只留本機）
++            && k !== 'progressSeq' && k !== 'pristine' && k !== 'heirCards').sort();
+         const whitelist = [...SYNC_PATCH_ROOT_KEYS].sort();
+         const onlyIface = iface.filter((k) => !whitelist.includes(k));
+         const onlyWhitelist = whitelist.filter((k) => !iface.includes(k));
+diff --git a/tests/SyncServerRoots.test.ts b/tests/SyncServerRoots.test.ts
+index 52fefc1193..ab2f5b7b2d 100644
+--- a/tests/SyncServerRoots.test.ts
++++ b/tests/SyncServerRoots.test.ts
+@@ -23,6 +23,7 @@ const NOT_SENT_TO_V64 = [
+     'lastBattleClaimId', 'firstYearRework', 'worldCities', 'worldCityOwners', 'worldWars', 'worldPacts',
+     'worldLordPlans', 'worldOfficers', 'worldRulers', 'pendingAcademyYearSeasons', 'lifeStreetDay', 'friendshipSeason',
+     'intelBought', 'falseIntel',
++    'progressSeq', 'pristine', 'heirCards',
+ ];
+ 
+ export function createSyncServerRootsSuite(): TestSuite {
+-- 
+2.43.0
+

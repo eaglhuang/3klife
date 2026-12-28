@@ -1,6 +1,6 @@
-# 存檔整套（底 origin/cloud/v66-r23 801f1e7a65，已含 save-guard；未推送、未部署、伺服器未改）
-series/ 依序 git apply（fields2.patch＝五支合併；取代舊 fields.patch）。整套：tsc 0、全套 25194 過 0 紅 5 略（含守門）。restart-confirm 未併。
-1-heir-keys-keep：傳承鍵跟舊局走、只搬不刪（原 fix2-r18，解 save-guard 衝突）。只依賴 r23。
+# 存檔整套（底改為 origin/cloud/v66-r26 875f02919f；未推送、未部署、伺服器未改）
+series/ 依序 git apply（fields2.patch＝五支合併；取代舊 fields.patch）。整套：tsc 0、全套 25242 過 0 紅 5 略（含守門）。restart-confirm 未併。
+1-heir-keys-keep：傳承鍵跟舊局走、只搬不刪（原 fix2-r18，解 save-guard 衝突）。只依賴底版。
 2-save-fields：progressSeq／pristine／heirCards、卡片標來源局、SaveAutoResolve（未接線）。依賴 1（測試按「重開後本機卡進整局備份」寫）。
 3-retired-games：依賴 2。手機記換掉的編號（player.save.retired），還原撤銷；雲端是作廢局就不接回、不在其上套差異。
 4-unification-seen：依賴 2、3（同檔上下文）。新欄 unificationSeen；不改畫面檔。
@@ -13,3 +13,6 @@ series/ 依序 git apply（fields2.patch＝五支合併；取代舊 fields.patch
 seq＋pristine 70B；教官卡約 4.2KB、英靈約 0.7KB／張。
 限制：匯入別局且本機有他局卡時，外來卡停放、畫面看不到；卡片標記約 25 字元／張；升級前的舊卡歸目前這局；未跑實機／瀏覽器。
 指定子集跑法下 SaveGuard「連續切背景」會紅（基底 r23 同樣），全套與單跑皆綠。
+第二輪反證（新測 5 條修前紅、現綠；refute2-after.txt）：停放區永不刪；卡沒有別的去處就不剝、不蓋、不刪（存檔／重開／還原改回失敗）；落後分頁先驗版本；缺編號的卡主檔寫成才標。
+P3 選「回失敗」：作廢紀錄先寫才動資料（寫不進先讓雙份槽再試）；目前手機這一局永遠不算作廢。不用開機補寫。
+代價：卡一直寫不回本機時，重開、還原、換局存檔會失敗直到騰出空間。新增三支 assets/*.ts 依規矩沒附 .meta。

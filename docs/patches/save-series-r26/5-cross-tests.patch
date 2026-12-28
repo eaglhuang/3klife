@@ -1,0 +1,70 @@
+From 0f9b422922cc81f8743ea4362efc017c7a38c0fc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 11:14:03 +0000
+Subject: [PATCH] test: restart, save, reopen and restore together keep cards,
+ slots, backups and unificationSeen right
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ tests/SaveCarryFields.test.ts | 44 +++++++++++++++++++++++++++++++++++
+ 1 file changed, 44 insertions(+)
+
+diff --git a/tests/SaveCarryFields.test.ts b/tests/SaveCarryFields.test.ts
+index 6a963cd5ed..96e9ecb340 100644
+--- a/tests/SaveCarryFields.test.ts
++++ b/tests/SaveCarryFields.test.ts
+@@ -353,6 +353,50 @@ export function createSaveCarryFieldsSuite(): TestSuite {
+         assert.equals('m1', uids((await service.load())?.heirCards?.mentor));
+     });
+ 
++    suite.test('三件合併：重新開始→存檔→關掉→開啟→還原上一局，每一步卡片、兩個槽、備份、unificationSeen 都對', async () => {
++        const store = new MemoryStorageAdapter();
++        const open = () => new PlayerSaveService(store, K, true);
++        const snapA = { ...base(), npcPlayerId: 'g1', unificationSeen: true };
++        const snapB = { ...new GameSession(2).createSnapshot(), npcPlayerId: 'g2' };
++        await store.set('mentor_cards', [mentor('m1')]);
++        await store.set('spirit_cards', [spirit('s1')]);
++        /** 主檔那一局、主檔卡、看過結局、本機卡；備份與兩槽一律不帶卡片副本 */
++        const state = async (step: string) => {
++            const main = await store.get<PlayerSaveSnapshot>(K);
++            for (const key of [`${K}.bak`, `${K}.slot.a`, `${K}.slot.b`, `${K}.restart`]) {
++                assert.equals(false, JSON.stringify(await store.get(key)).includes('heirCards'), `${step} ${key}`);
++            }
++            const slots = [await store.get<{ payload: string }>(`${K}.slot.a`), await store.get<{ payload: string }>(`${K}.slot.b`)]
++                .map((slot) => (slot ? (JSON.parse(slot.payload) as { save: PlayerSaveSnapshot }).save.npcPlayerId : '-')).join();
++            return [main?.npcPlayerId ?? '-', uids(main?.heirCards?.mentor) + uids(main?.heirCards?.spirit), !!main?.unificationSeen,
++                uids(await store.get('mentor_cards')) + uids(await store.get('spirit_cards')),
++                (await store.get<PlayerSaveSnapshot>(`${K}.bak`))?.npcPlayerId ?? '-', slots].join('|');
++        };
++        const first = open();
++        await first.save(at(snapA, 1));
++        await first.save(at(snapA, 2));
++        assert.equals('g1|m1s1|true|m1s1|g1|g1,g1', await state('重開前'));
++        assert.equals(true, (await first.restartWithBackup(Date.parse('2026-01-03T00:00:00Z'))).ok);
++        assert.equals('-||false||-|-,-', await state('重開'));
++        const kept = await store.get<{ snapshot: PlayerSaveSnapshot; companions: Record<string, unknown> }>(`${K}.restart`);
++        assert.equals('g1|true|m1|s1', `${kept!.snapshot.npcPlayerId}|${kept!.snapshot.unificationSeen}|${uids(kept!.companions.mentor_cards)}|${uids(kept!.companions.spirit_cards)}`);
++        assert.equals(true, await first.isRetiredGame('g1'));
++        const second = open();
++        assert.equals(null, await second.load());
++        await second.save(at(snapB, 4));
++        assert.equals('g2||false||-|g2,-', await state('新局存檔'));
++        const third = open();
++        assert.equals('g2', (await third.load())?.npcPlayerId);
++        assert.equals('g2||false||-|g2,-', await state('關掉再開'));
++        assert.equals(true, (await third.restoreFromRestartBackup(Date.parse('2026-01-05T00:00:00Z'))).ok);
++        assert.equals('g1||true|m1s1|g2|-,-', await state('還原'));
++        assert.equals('g2|g1', `${(await third.retiredRecord()).retired.join()}|${(await third.retiredRecord()).revived.join()}`);
++        const fourth = open();
++        const restored = (await fourth.load()) as PlayerSaveSnapshot;
++        await fourth.save(at(restored, 6));
++        assert.equals('g1|m1s1|true|m1s1|g1|g1,-', await state('還原後存檔'));
++    });
++
+     suite.test('伺服器未改：三欄位不送 v64；型別錯的忽略、不讓讀檔失敗', () => {
+         assert.equals('progressSeq,pristine,heirCards', unknownServerRoots({ progressSeq: 1, pristine: 1, heirCards: 1 }).join());
+         const got = validatePlayerSaveSnapshot({ ...base(), progressSeq: 'x', pristine: 'y', heirCards: [] });
+-- 
+2.43.0
+
