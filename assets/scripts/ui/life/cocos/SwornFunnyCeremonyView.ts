@@ -40,6 +40,31 @@ const SIT_DROP = 0.3;
 /** rite_done 回正所需秒數 */
 const RECOVER_SEC = 0.5;
 
+/**
+ * 噗變小人：女將變成通用小人約 1 秒再變回來。起點對齊 wind_start（風起）。
+ * 前 POOF_SHRINK_SEC 秒：煙霧縮到 POOF_SCALE 倍；其後：小人由 POOF_SCALE 倍放大回原樣。
+ * TODO 待確認：起點時刻與姿勢切換點（風起／低頭按裙）為暫定。
+ */
+const POOF_AT = SWORN_TIMELINE[0].t;
+const POOF_SEC = 1.0;
+const POOF_SHRINK_SEC = 0.3;
+const POOF_SCALE = 0.2;
+/** 通用小人圖（Codex 白點版，待 Codex 清邊後換正式圖） */
+const FUNNY_DIR = 'sprites/sworn/funny-generic/';
+const POOF_FRAME_PATHS: readonly (readonly [string, string])[] = [
+    ['poof1', `${FUNNY_DIR}煙霧_1`],
+    ['poof2', `${FUNNY_DIR}煙霧_2`],
+    ['chibiWind', `${FUNNY_DIR}漫畫小人_風起`],
+    ['chibiBow', `${FUNNY_DIR}漫畫小人_低頭按裙`],
+];
+/**
+ * 女將名單（噗變小人用）。女女段＝兩人皆在名單內才噗變。
+ * TODO 待確認：改用武將性別資料，取代寫死的名單。
+ */
+const SWORN_FEMALE_IDS: readonly string[] = [
+    'zhen_ji', 'da_qiao', 'cai_yan', 'tang_ji', 'dong_bai', 'cao_hua', 'sun_shang_xiang', 'huang_yue_ying',
+];
+
 /** 本次開遊戲內已播過的人物組合（排序後以 | 連接） */
 const playedPairs = new Set<string>();
 
@@ -56,6 +81,22 @@ interface Figure {
     h: number;
     /** 已借來的圖（離場時還掉） */
     loaded: { path: string; frame: SpriteFrame } | null;
+    /** 噗變小人節點組；非女女段為 null */
+    readonly poof: PoofSet | null;
+}
+
+interface PoofNode {
+    readonly node: Node;
+    readonly sprite: Sprite;
+}
+
+interface PoofSet {
+    readonly poof: PoofNode;
+    readonly chibi: PoofNode;
+    /** 已借來的圖（離場時還掉） */
+    readonly held: { path: string; frame: SpriteFrame }[];
+    /** key 見 POOF_FRAME_PATHS */
+    readonly frames: Map<string, SpriteFrame>;
 }
 
 interface Pose {
@@ -79,6 +120,11 @@ function spanOf(id: string): [number, number] {
 
 function clamp01(v: number): number {
     return Math.min(1, Math.max(0, v));
+}
+
+/** 只在圖不同時才換，避免每幀重設。 */
+function setFrame(sprite: Sprite, frame: SpriteFrame | undefined): void {
+    if (frame && sprite.spriteFrame !== frame) sprite.spriteFrame = frame;
 }
 
 function easeOut(p: number): number {
@@ -178,13 +224,19 @@ export class SwornFunnyCeremonyView extends Component {
         placeBox(makeBox(root, 'Back', C_BACK), 0, 0, w, h);
         placeBox(makeBox(root, 'Floor', C_FLOOR), 0, 0, w, this.groundY);
         // TODO(姿勢圖欄位)：花版／裙版各自的姿勢圖（坐、倒、笑）待美術給圖後，依 variant 換 SpriteFrame；
+        // TODO(女將表情)：臉紅、低頭、壓裙的動作待姿勢圖，目前只用通用小人的 風起／低頭按裙 兩張。
+        // TODO(飄揚裙子)：裙_寬襬襦裙_1～4 為獨立疊件，尚未接上（風起圖已含裙）；待確認哪張為飄揚版。
         // TODO(膚色)：face.skin 目前未使用，待確定是否需要上色。
-        this.figures = pairIds.map((id, i) => this.makeFigure(root, id, i));
-        this.figures.forEach((f) => this.loadFigure(f));
+        const poofOn = pairIds.every((id) => SWORN_FEMALE_IDS.includes(id));
+        this.figures = pairIds.map((id, i) => this.makeFigure(root, id, i, poofOn));
+        this.figures.forEach((f) => {
+            this.loadFigure(f);
+            this.loadPoofFrames(f);
+        });
         this.applyStep('intro', 0);
     }
 
-    private makeFigure(root: Node, id: string, i: number): Figure {
+    private makeFigure(root: Node, id: string, i: number, poofOn: boolean): Figure {
         const face = getFaceEntry(id);
         const node = newUiNode(`Figure${i}`, root);
         const ui = node.getComponent(UITransform)!;
@@ -195,7 +247,26 @@ export class SwornFunnyCeremonyView extends Component {
         ui.setContentSize(w, h);
         const sprite = node.addComponent(Sprite);
         sprite.sizeMode = Sprite.SizeMode.CUSTOM;
-        return { node, sprite, face, id, sign: i === 0 ? 1 : -1, cx: FIGURE_X[i], w, h, loaded: null };
+        const poof = poofOn && SWORN_FEMALE_IDS.includes(id) ? this.makePoofSet(node, face, w, h) : null;
+        return { node, sprite, face, id, sign: i === 0 ? 1 : -1, cx: FIGURE_X[i], w, h, loaded: null, poof };
+    }
+
+    /** 噗變小人節點組掛在女將節點下，與女將同錨點、同旋轉；預設隱藏。 */
+    private makePoofSet(figure: Node, face: SwornFaceEntry, w: number, h: number): PoofSet {
+        const make = (name: string): PoofNode => {
+            const node = newUiNode(name, figure);
+            const ui = node.getComponent(UITransform)!;
+            ui.setAnchorPoint(face.faceCenter.x, 1 - face.faceCenter.y);
+            ui.setContentSize(w, h);
+            node.active = false;
+            const sprite = node.addComponent(Sprite);
+            sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+            return { node, sprite };
+        };
+        const chibi = make('Chibi');
+        // 染色：整張小人依衣色乘色。TODO 髮色：需用頭髮灰階分層才能單獨染髮，待分層圖。
+        chibi.sprite.color = new Color().fromHEX(face.clothColor);
+        return { poof: make('Poof'), chibi, held: [], frames: new Map<string, SpriteFrame>() };
     }
 
     private loadFigure(f: Figure): void {
@@ -211,14 +282,66 @@ export class SwornFunnyCeremonyView extends Component {
             const rect = art.frame.rect;
             f.w = f.h * (rect && rect.height > 0 ? rect.width / rect.height : 0.5);
             f.node.getComponent(UITransform)!.setContentSize(f.w, f.h);
+            if (f.poof) f.poof.poof.node.getComponent(UITransform)!.setContentSize(f.w, f.h);
             this.applyStep(timelineAt(this.elapsed), this.elapsed);
         }).catch((): void => {});
+    }
+
+    /** 借噗變小人要用的四張圖；借到時若已離場就立刻還。 */
+    private loadPoofFrames(f: Figure): void {
+        const set = f.poof;
+        if (!set) return;
+        const res = services().resource;
+        for (const [key, path] of POOF_FRAME_PATHS) {
+            void res.loadSpriteFrame(path, { preferTextureFallback: true }).then((frame) => {
+                if (!this.playing || !f.node.isValid) { res.releaseSpriteFrame(path, frame); return; }
+                set.held.push({ path, frame });
+                set.frames.set(key, frame);
+                if (key.startsWith('chibi')) {
+                    const rect = frame.rect;
+                    const cw = f.h * (rect && rect.height > 0 ? rect.width / rect.height : 0.5);
+                    set.chibi.node.getComponent(UITransform)!.setContentSize(cw, f.h);
+                }
+                this.applyStep(timelineAt(this.elapsed), this.elapsed);
+            }).catch((): void => {});
+        }
     }
 
     private applyStep(stepId: string, sec: number): void {
         if (stepId === 'end') return;
         const pose = poseAt(stepId, sec);
-        this.figures.forEach((f) => this.placeFigure(f, pose));
+        this.figures.forEach((f) => {
+            this.placeFigure(f, pose);
+            this.applyPoof(f, sec);
+        });
+    }
+
+    /**
+     * 噗變小人：POOF_AT 起 POOF_SEC 秒內，隱藏女將本體（只關 Sprite，子節點不受影響）。
+     * 前段煙霧縮到 POOF_SCALE；後段小人由 POOF_SCALE 放大回原樣，並依衣色染色。
+     */
+    private applyPoof(f: Figure, sec: number): void {
+        const set = f.poof;
+        if (!set) return;
+        const t = sec - POOF_AT;
+        const on = t >= 0 && t < POOF_SEC;
+        f.sprite.enabled = !on;
+        const toPoof = on && t < POOF_SHRINK_SEC;
+        const toChibi = on && !toPoof;
+        set.poof.node.active = toPoof;
+        set.chibi.node.active = toChibi;
+        if (toPoof) {
+            const k = clamp01(t / POOF_SHRINK_SEC);
+            const s = 1 - (1 - POOF_SCALE) * k;
+            set.poof.node.setScale(s, s, 1);
+            setFrame(set.poof.sprite, set.frames.get(t < POOF_SHRINK_SEC / 2 ? 'poof1' : 'poof2'));
+        } else if (toChibi) {
+            const k = clamp01((t - POOF_SHRINK_SEC) / (POOF_SEC - POOF_SHRINK_SEC));
+            const s = POOF_SCALE + (1 - POOF_SCALE) * k;
+            set.chibi.node.setScale(s, s, 1);
+            // TODO 待確認：風起／低頭按裙的切換時點（暫定中點）
+            setFrame(set.chibi.sprite, set.frames.get(k < 0.5 ? 'chibiWind' : 'chibiBow'));
+        }
     }
 
     /**
@@ -247,6 +370,11 @@ export class SwornFunnyCeremonyView extends Component {
     private releaseFigures(): void {
         const res = services().resource;
         for (const f of this.figures) {
+            if (f.poof) {
+                for (const h of f.poof.held) res.releaseSpriteFrame(h.path, h.frame);
+                f.poof.held.length = 0;
+                f.poof.frames.clear();
+            }
             if (!f.loaded) continue;
             f.sprite.spriteFrame = null;
             res.releaseSpriteFrame(f.loaded.path, f.loaded.frame);
