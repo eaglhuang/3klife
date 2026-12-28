@@ -1,0 +1,268 @@
+diff --git a/assets/scripts/core/systems/TenYearTrialSaveDraft.ts b/assets/scripts/core/systems/TenYearTrialSaveDraft.ts
+new file mode 100644
+index 0000000000..2985eaa420
+--- /dev/null
++++ b/assets/scripts/core/systems/TenYearTrialSaveDraft.ts
+@@ -0,0 +1,105 @@
++// @spec-source → 子嗣十歲歷練四路大富翁與職業屬性規格書 §4.3–4.4、§5.3、§11.2（存檔欄位）
++/**
++ * TenYearTrialSaveDraft — 十歲歷練存檔欄位【草稿，欄位尚未核准】。純讀寫：不接線、沒有呼叫端、不動 SAVE_VERSION。
++ *
++ * 依規格 §11.2：歷練結果放孩子的 roster 項目，進行中紀錄放快照根層 `trial`。
++ * 現行版本重存會原樣帶回不認得的根層欄位；但雲端同步白名單沒有 `trial`，接線前不會上傳。
++ * 讀：缺欄位或壞資料一律回 undefined，不丟例外。寫：回傳新物件，不改原物件；值為 undefined 表示不更動。
++ */
++import { isValidSeedHex } from '../../shared/foundation/DeterministicRng';
++import { TRIAL_CELL_TYPES, TRIAL_ROUTE_IDS, TRIAL_STATS, TrialRouteId } from './TenYearTrialConfig';
++import type { TrialState } from './TenYearTrialEngine';
++
++export interface TrialResultSave {
++    route: TrialRouteId;
++    grade: string;
++    title: string | null;
++    flags: string[];
++    /** 假設：世界絕對季數 */
++    completedSeason: number;
++    graspMatched: boolean;
++}
++
++/** 進行中紀錄；state 內含 seedHex／stepIndex、回合、位置、岔路、累計結果、待處理事件 */
++export interface TrialRecordSave {
++    childId: string;
++    status: 'running' | 'settling' | 'done';
++    abnormalExitCount: number;
++    /** 進入時的 GameTimeState，原樣保存 */
++    worldClockAtStart: Record<string, unknown>;
++    state: TrialState;
++}
++
++export interface TrialChildSave {
++    careerAttr?: Record<TrialRouteId, number>;
++    trialResult?: TrialResultSave;
++    trialFlags?: string[];
++}
++
++type Obj = Record<string, unknown>;
++const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
++const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
++const isStrings = (v: unknown): v is string[] => Array.isArray(v) && v.every((s) => typeof s === 'string');
++const isRoute = (v: unknown): v is TrialRouteId => TRIAL_ROUTE_IDS.indexOf(v as TrialRouteId) >= 0;
++const isNumberMap = (v: unknown): v is Record<string, number> => isObj(v) && Object.keys(v).every((k) => isCount(v[k]));
++const isAttr = (v: unknown): v is Record<TrialRouteId, number> =>
++    isObj(v) && TRIAL_ROUTE_IDS.every((r) => isCount(v[r]) && (v[r] as number) <= 100);
++const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
++
++function isState(v: unknown): v is TrialState {
++    if (!isObj(v) || v.version !== 1 || !isRoute(v.path)) return false;
++    const rng = v.rng;
++    if (!isObj(rng) || !isValidSeedHex(rng.seedHex) || !isCount(rng.stepIndex)) return false;
++    const track = v.track;
++    if (!Array.isArray(track) || !track.every((c) => isObj(c) && TRIAL_CELL_TYPES.indexOf(c.type as never) >= 0)) return false;
++    const move = v.lastMove;
++    const stats = v.childStats;
++    return isCount(v.turn) && isCount(v.pos) && v.pos < track.length
++        && ['roll', 'fork', 'event', 'ending', 'done'].indexOf(v.phase as string) >= 0
++        && (v.pendingEventId === null || typeof v.pendingEventId === 'string')
++        && (v.phase !== 'event' || typeof v.pendingEventId === 'string')
++        && typeof v.pendingRisky === 'boolean' && typeof v.bonusRoll === 'boolean'
++        && (move === null || (isObj(move) && isCount(move.from) && isCount(move.to) && typeof move.counted === 'boolean'))
++        && isAttr(v.attr) && isNumberMap(v.specialties) && isStrings(v.treasures) && isStrings(v.flags)
++        && isNumberMap(v.controlStock) && isCount(v.controlUsed) && isCount(v.refundTokens) && isCount(v.refundGranted)
++        && Array.isArray(v.forkChoices) && v.forkChoices.every((b) => b === 'risky' || b === 'safe')
++        && isObj(stats) && TRIAL_STATS.every((s) => isCount(stats[s]))
++        && (v.birthGiftRoute === null || isRoute(v.birthGiftRoute))
++        && (v.grade === null || typeof v.grade === 'string')
++        && (v.routeTitle === null || typeof v.routeTitle === 'string');
++}
++
++function isResult(v: unknown): v is TrialResultSave {
++    return isObj(v) && isRoute(v.route) && typeof v.grade === 'string' && (v.title === null || typeof v.title === 'string')
++        && isStrings(v.flags) && isCount(v.completedSeason) && typeof v.graspMatched === 'boolean';
++}
++
++function isRecord(v: unknown): v is TrialRecordSave {
++    return isObj(v) && typeof v.childId === 'string' && v.childId !== '' && ['running', 'settling', 'done'].indexOf(v.status as string) >= 0
++        && isCount(v.abnormalExitCount) && isObj(v.worldClockAtStart) && isState(v.state);
++}
++
++export function readTrialChild(general: unknown): TrialChildSave {
++    const out: TrialChildSave = {};
++    if (!isObj(general)) return out;
++    if (isAttr(general.careerAttr)) out.careerAttr = copy(general.careerAttr);
++    if (isResult(general.trialResult)) out.trialResult = copy(general.trialResult);
++    if (isStrings(general.trialFlags)) out.trialFlags = general.trialFlags.slice();
++    return out;
++}
++
++export function writeTrialChild<T extends object>(general: T, data: TrialChildSave): T & TrialChildSave {
++    const out = { ...general } as T & Obj;
++    for (const key of ['careerAttr', 'trialResult', 'trialFlags'] as const) {
++        if (data[key] !== undefined) (out as Obj)[key] = copy(data[key]);
++    }
++    return out as T & TrialChildSave;
++}
++
++export function readTrialRecord(snapshot: unknown): TrialRecordSave | undefined {
++    return isObj(snapshot) && isRecord(snapshot.trial) ? copy(snapshot.trial) : undefined;
++}
++
++export function writeTrialRecord<T extends object>(snapshot: T, record: TrialRecordSave | undefined): T & { trial?: TrialRecordSave } {
++    return (record === undefined ? { ...snapshot } : { ...snapshot, trial: copy(record) }) as T & { trial?: TrialRecordSave };
++}
+diff --git a/assets/scripts/core/systems/TenYearTrialSaveDraft.ts.meta b/assets/scripts/core/systems/TenYearTrialSaveDraft.ts.meta
+new file mode 100644
+index 0000000000..ed85159220
+--- /dev/null
++++ b/assets/scripts/core/systems/TenYearTrialSaveDraft.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "1946fbaf-2d54-4cfb-9bf2-8096d29384c2",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/tests/TenYearTrialSaveDraft.test.ts b/tests/TenYearTrialSaveDraft.test.ts
+new file mode 100644
+index 0000000000..ac0505d52c
+--- /dev/null
++++ b/tests/TenYearTrialSaveDraft.test.ts
+@@ -0,0 +1,136 @@
++/**
++ * TenYearTrialSaveDraft.test.ts — 歷練存檔欄位草稿：來回、壞資料、新舊互讀（現行未接線的 GameSession＝舊版）、大小
++ */
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService, PLAYER_SAVE_KEY } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { loadTrialConfig } from '../assets/scripts/core/systems/TenYearTrialConfig';
++import { createTrial, takeTurn, chooseFork, resolveEvent, TrialState } from '../assets/scripts/core/systems/TenYearTrialEngine';
++import { readTrialChild, writeTrialChild, readTrialRecord, writeTrialRecord, TrialChildSave, TrialRecordSave } from '../assets/scripts/core/systems/TenYearTrialSaveDraft';
++import { validateSyncFullSaveKeys } from '../server/schema/sync06-patch-whitelist';
++import rawConfig from '../assets/resources/data/ten-year-trial.json';
++import { TestSuite, assert } from './TestRunner';
++
++const loaded = loadTrialConfig(rawConfig);
++if (!loaded.ok) throw new Error('ten-year-trial.json 驗證失敗');
++const config = (loaded as Extract<typeof loaded, { ok: true }>).config;
++
++/** 走到指定步數（或終點前），回傳各步 state */
++function walk(seedChar: string): TrialState[] {
++    const r = createTrial(config, { path: 'martial', seedHex: seedChar.repeat(64), childStats: { str: 40, int: 30, lea: 35, cha: 30, pol: 20 } });
++    if (!r.ok) throw new Error('createTrial');
++    const states = [(r as { state: TrialState }).state];
++    for (let i = 0; i < 40; i++) {
++        const s = states[states.length - 1];
++        if (s.phase === 'ending') break;
++        const next = s.phase === 'fork' ? chooseFork(config, s, 'safe') : s.phase === 'event' ? resolveEvent(config, s, 'gamble') : takeTurn(config, s);
++        assert.isTrue(next.ok);
++        states.push(next.state);
++    }
++    return states;
++}
++
++const record = (state: TrialState): TrialRecordSave =>
++    ({ childId: 'child_draft', status: 'running', abnormalExitCount: 2, worldClockAtStart: { currentYear: 10, currentSeason: 1 }, state });
++
++function full(state: TrialState): TrialChildSave {
++    return {
++        careerAttr: { martial: 100, leader: 10, civil: 10, mentor: 10 },
++        trialResult: { route: 'martial', grade: 'S', title: '沙場之才', flags: state.flags.slice(), completedSeason: 40, graspMatched: true },
++        trialFlags: state.flags.slice(),
++    };
++}
++
++const bytes = (v: unknown): number => Buffer.byteLength(JSON.stringify(v), 'utf8');
++const snapshotOf = async (a: MemoryStorageAdapter): Promise<any> => a.get<unknown>(PLAYER_SAVE_KEY);
++
++async function newSave(): Promise<MemoryStorageAdapter> {
++    const adapter = new MemoryStorageAdapter();
++    const s = new GameSession(71);
++    s.setSaveService(new PlayerSaveService(adapter));
++    s.startNewGame(71);
++    await s.addGenerals([{ id: 'child_draft', name: '測試子嗣' } as unknown as Parameters<GameSession['addGenerals']>[0][number]]);
++    await s.save();
++    return adapter;
++}
++
++async function oldLoadAndSave(adapter: MemoryStorageAdapter): Promise<void> {
++    const s = new GameSession(72);
++    s.setSaveService(new PlayerSaveService(adapter));
++    assert.isTrue(await s.load());
++    await s.save();
++}
++
++export function createTenYearTrialSaveDraftSuite(): TestSuite {
++    const suite = new TestSuite('TenYearTrialSaveDraft');
++
++    suite.test('每一步 state 寫讀一致，原物件不改', () => {
++        for (const c of ['1', 'a', 'f']) {
++            for (const state of walk(c)) {
++                const g = { id: 'x' };
++                const data = full(state);
++                const out = writeTrialChild(g, data);
++                assert.equals(JSON.stringify(data), JSON.stringify(readTrialChild(JSON.parse(JSON.stringify(out)))));
++                assert.equals('{"id":"x"}', JSON.stringify(g));
++                const snap = writeTrialRecord(g, record(state));
++                assert.equals(JSON.stringify(record(state)), JSON.stringify(readTrialRecord(JSON.parse(JSON.stringify(snap)))));
++                assert.equals('{"id":"x"}', JSON.stringify(g));
++            }
++        }
++    });
++
++    suite.test('舊檔沒欄位、壞資料：回空且不丟例外', () => {
++        for (const bad of [undefined, null, 3, {}, { careerAttr: { martial: 101 }, trialResult: [], trialFlags: [1], trial: { status: 'running' } }]) {
++            assert.equals('{}', JSON.stringify(readTrialChild(bad)));
++            assert.equals(undefined, readTrialRecord(bad));
++        }
++        const state = walk('1')[0];
++        assert.equals(undefined, readTrialRecord({ trial: record({ ...state, pos: 999 }) }));
++    });
++
++    suite.test('舊版讀含欄位的檔：讀得到、重存兩次不丟、其他不變', async () => {
++        const adapter = await newSave();
++        const snap = await snapshotOf(adapter);
++        const state = walk('a')[5];
++        const data = full(state);
++        const rootsBefore = Object.keys(snap);
++        const roster = snap.roster.map((g: { id: string }) => (g.id === 'child_draft' ? writeTrialChild(g, data) : g));
++        await adapter.set(PLAYER_SAVE_KEY, writeTrialRecord({ ...snap, roster }, record(state)));
++        await oldLoadAndSave(adapter);
++        await oldLoadAndSave(adapter);
++        const after = await snapshotOf(adapter);
++        assert.equals(snap.roster.length, after.roster.length);
++        assert.equals(JSON.stringify(data), JSON.stringify(readTrialChild(after.roster.find((g: { id: string }) => g.id === 'child_draft'))));
++        assert.equals(JSON.stringify(record(state)), JSON.stringify(readTrialRecord(after)));
++        assert.isTrue(rootsBefore.every((k) => k in after));
++        // 雲端：伺服器白名單目前不收 trial（本機保留、不上傳）
++        assert.equals('saveData field "trial" is outside the save whitelist.', validateSyncFullSaveKeys({ trial: after.trial }));
++        const s = new GameSession(73);
++        s.setSaveService(new PlayerSaveService(adapter));
++        assert.isTrue(await s.load());
++        assert.isTrue(s.unknownSaveRoots().indexOf('trial') >= 0);
++    });
++
++    suite.test('新版讀舊檔：沒有欄位', async () => {
++        const snap = await snapshotOf(await newSave());
++        assert.equals(undefined, readTrialRecord(snap));
++        for (const g of snap.roster) assert.equals('{}', JSON.stringify(readTrialChild(g)));
++    });
++
++    suite.test('大小（UTF-8 bytes）', () => {
++        let start = 0;
++        let max = 0;
++        let child = 0;
++        const added = (v: object): number => bytes(v) - bytes({ id: 'x' });
++        for (const c of '0123456789abcdef') {
++            const states = walk(c);
++            start = Math.max(start, added(writeTrialRecord({ id: 'x' }, record(states[0]))));
++            for (const state of states) max = Math.max(max, added(writeTrialRecord({ id: 'x' }, record(state))));
++            child = Math.max(child, added(writeTrialChild({ id: 'x' }, full(states[states.length - 1]))));
++        }
++        console.log(`[trial-draft bytes] recordStart=${start} recordMax=${max} childResultMax=${child}`);
++        assert.isTrue(max < 4096);
++    });
++
++    return suite;
++}
