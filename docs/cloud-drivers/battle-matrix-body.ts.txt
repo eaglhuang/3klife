@@ -210,7 +210,7 @@
     out('結算窗文字', detail.join('／').slice(0, 900));
     out('單挑紀錄', (bs.battleUIBridge.duelOutcomes ?? []).map((d: any) => [d.winner, d.loser, d.killed]));
     if (process.env.REPLAY === '1') {
-        const again = buttons().find(([n]) => /Replay|Again|再來|再戰/i.test(n.name + label(n)));
+        const again = buttons().find(([n]) => /Replay|Again|再來|再戰|重打/i.test(n.name + label(n)));
         if (!again) out('STUCK 沒有再來一場鈕'); else {
             const mid = snapshot(session); ended = null; const t0 = state();
             again[0].emit(again[1], { target: again[0], currentTarget: again[0], propagationStopped: false, getID: () => 0, getUILocation: () => ({ x: 0, y: 0 }) });
