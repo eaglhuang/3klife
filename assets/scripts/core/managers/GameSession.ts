@@ -33,8 +33,10 @@ import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSur
 import { isUnified, unificationSummary, type UnificationSummary } from '../systems/Unification';
 import type { WorldState } from '../../shared/lords/WorldState';
 import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, cityDevEntryOf, cityItemsOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState } from '../systems/CityDevelopment';
-import { resetSaveExtraForNewWorld, saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields } from '../storage/SaveExtraFields';
 import { appointmentsOfCityExtra, cityExtraForSave, cityExtraSaveGate, clearLostCityAppointments, clearScouts, countScout, grownCity, lastSeasonFromStock, putSeasonStock, settleCityGrowthSeason } from '../systems/CityExtraSave';
+import { resetSaveExtraForNewWorld, saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields, SAVE_EXTRA_LIMITS, type MountRecord } from '../storage/SaveExtraFields';
+import { mountOn, mountPersonId } from '../systems/mount/MountData';
+import { acceptMount, assignMount, currentMountState, mountRecordsOf, mountStateOfRecords, setMountState, stableMountsOf, STABLE_HOLDER, unassignMount, type MountAssignResult, type MountOffer, type MountState } from '../systems/mount/MountStable';
 import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
 import { buildCityStatusView, buildOfficerPostsView, officerCandidateViews } from '../systems/CityScreenViews';
 import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome, type CityTributeCity } from '../systems/CityTribute';
@@ -6210,9 +6212,13 @@ export class GameSession implements AcademyRecordPort {
         return this._releaseFameOnce(record);
     }
 
-    /** ?personalSortie=1：放走的名聲同一人只給一次（放走名單裡已經有他就歸零） */
+    /** ?personalSortie=1：放走的名聲同一人只給一次（放走名單或已領清單裡有他就歸零） */
     private _releaseFameOnce(record: PowRecord): PowRecord {
-        if (!personalSortieFlagged() || !this._prison.released.some((p) => p.targetUid === record.targetUid)) return record;
+        if (!personalSortieFlagged()) return record;
+        // 放走名單會在他回來投靠時移除，所以另看已領清單
+        const claimed = this._saveExtra.prisonerFameClaimed?.includes(record.targetUid)
+            || this._prison.released.some((p) => p.targetUid === record.targetUid);
+        if (!claimed) return record;
         return { ...record, options: { ...record.options, releaseFame: 0 } };
     }
 
@@ -6585,6 +6591,9 @@ export class GameSession implements AcademyRecordPort {
                 }]
                 : this._prison.released,
         };
+        if (resolution.released && personalSortieFlagged() && !this._saveExtra.prisonerFameClaimed?.includes(targetUid)) {
+            this._saveExtra = { ...this._saveExtra, prisonerFameClaimed: [...(this._saveExtra.prisonerFameClaimed ?? []), targetUid] };
+        }
         if (resolution.cityTroopsSpent > 0) {
             this._military = { ...this._military, cityTroops: Math.max(0, this._military.cityTroops - resolution.cityTroopsSpent) };
         }
@@ -8435,6 +8444,93 @@ export class GameSession implements AcademyRecordPort {
         if (!powFourFlagged() || !listed) return;
         const kept = this._livingInstructorIds();
         if (kept.length !== listed.length) this._saveExtra = { ...this._saveExtra, livingInstructors: kept.length > 0 ? kept : undefined };
+    }
+
+    /** ?mount=1：上次看到時是自家（在名冊、活著、沒被俘）的騎乘者 */
+    private _mountOwnRiders = new Set<string>();
+    /** ?mount=1：存檔裡認不得的坐騎紀錄，原樣寫回 */
+    private _mountUnknown: MountRecord[] = [];
+
+    /** 寫存檔前清理用的「已死亡」判斷（名冊裡這個人是戰死／亡故狀態） */
+    public isSaveExtraPersonDead(personId: string): boolean {
+        return this._rosterPersonsOf(mountPersonId(personId)).some(isGeneralDead);
+    }
+
+    private _rosterPersonsOf(who: string): GeneralConfig[] {
+        return this._roster.getAll().filter((g) => mountPersonId(g.id) === who || (!!g.templateId && mountPersonId(g.templateId) === who));
+    }
+
+    /** ?mount=1：自家騎乘者死亡／離隊／被俘，馬回馬廄；結果寫進存檔欄位。開關關著什麼都不動 */
+    private _syncMounts(): void {
+        const state = currentMountState();
+        if (!state) return;
+        const gone = new Set<string>();
+        const own = new Set<string>();
+        for (const row of state.list) {
+            const who = mountPersonId(row.h);
+            if (who === STABLE_HOLDER) continue;
+            const found = this._rosterPersonsOf(who);
+            const usable = found.some((g) => !isGeneralDead(g) && !isCaptive(g));
+            if (usable) own.add(who);
+            // 斬首的敵將也會以亡故狀態進名冊，所以死亡要看原本是不是自家人
+            else if (this._mountOwnRiders.has(who) || found.some((g) => isCaptive(g) || g.faction === Faction.Player)) gone.add(who);
+        }
+        this._mountOwnRiders = own;
+        const next = stableMountsOf(state, gone);
+        setMountState(next);
+        const records = [...mountRecordsOf(next), ...this._mountUnknown];
+        if (records.length > 0) this._saveExtra = { ...this._saveExtra, mounts: records };
+    }
+
+    /** ?mount=1：讀檔後用存檔的坐騎；沒有這欄就回開局 */
+    private _loadMounts(): void {
+        if (!mountOn()) return;
+        const loaded = this._saveExtra.mounts ? mountStateOfRecords(this._saveExtra.mounts) : null;
+        this._mountUnknown = loaded?.rest ?? [];
+        this._mountOwnRiders = new Set();
+        setMountState(loaded?.state ?? null);
+        this._syncMounts();
+    }
+
+    /** ?mount=1：目前的馬廄；開關關著回 null */
+    public get mountState(): MountState | null {
+        this._syncMounts();
+        return currentMountState();
+    }
+
+    /** ?mount=1：收下取得的馬（付款由呼叫端處理）；收不了回 false */
+    public async acceptMountOffer(offer: Readonly<MountOffer>): Promise<boolean> {
+        const state = this.mountState;
+        if (!state || state.list.length >= SAVE_EXTRA_LIMITS.mountMax) return false;
+        const next = acceptMount(state, offer);
+        if (next === state) return false;
+        await this._commitMounts(next);
+        return true;
+    }
+
+    /** ?mount=1：配馬／換馬（舊馬回馬廄）；開關關著回 null */
+    public async assignMountTo(rowId: string, generalId: string, confirmed = false): Promise<MountAssignResult | null> {
+        const state = this.mountState;
+        if (!state) return null;
+        const roster = this._roster.getAll()
+            .filter((g) => !isGeneralDead(g) && !isCaptive(g))
+            .flatMap((g) => (g.templateId ? [g.id, g.templateId] : [g.id]));
+        const result = assignMount(state, rowId, generalId, roster, confirmed);
+        if (result.ok) await this._commitMounts(result.state);
+        return result;
+    }
+
+    /** ?mount=1：換下，馬回馬廄；只能換自家人的 */
+    public async unassignMountOf(generalId: string): Promise<void> {
+        const state = this.mountState;
+        if (!state || !this._mountOwnRiders.has(mountPersonId(generalId))) return;
+        await this._commitMounts(unassignMount(state, generalId));
+    }
+
+    private async _commitMounts(state: MountState): Promise<void> {
+        setMountState(state);
+        this._syncMounts();
+        if (this._autoSave && this._save) await this.save();
     }
 
     /** 城資料寫入的唯一入口：同時更新記憶體狀態與要寫回存檔的字串 */
@@ -13938,6 +14034,7 @@ export class GameSession implements AcademyRecordPort {
         const friendships = friendshipService.exportSnapshot();
         const friendshipPairs = friendshipService.exportPairs();
         const friendshipActionLog = this._friendshipActions.snapshot();
+        this._syncMounts();
         return {
             ...withInventory,
             ...(Object.keys(friendships).length > 0 ? { friendships } : {}),
@@ -14496,6 +14593,7 @@ export class GameSession implements AcademyRecordPort {
         // 上一份存檔發布的城主表不可留到這一份（大地圖讀 currentWorldTable 會先拿到它）
         publishWorldTable(null);
         this._mercenaries = normalizeMercenaryBundle(snapshot.mercenaries);
+        this._loadMounts();
         if (this._postLoadHook) {
             try {
                 await this._postLoadHook();

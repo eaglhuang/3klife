@@ -1,7 +1,7 @@
 /**
  * MountStable — 坐騎的持有、配／換／卸、取得與舊裝備轉換（全是純函式，不改輸入）。
  *
- * 本輪只放記憶體：不寫存檔、不加存檔欄位。存檔欄位接上後，由呼叫端把 MountState 存起來。
+ * 存檔用既有的 mounts 欄位（id、y、h），由 GameSession 讀寫；這裡只負責兩種格式互換。
  * 不扣錢、不判斷「城是否第一次打下」，那些由呼叫端負責。
  *
  * Unity 對照：一個唯讀狀態 struct 加一組回傳新狀態的 static 方法。
@@ -11,6 +11,7 @@ import {
     type MountDef, type MountSource,
 } from './MountData';
 import type { InventoryRecord } from '../InventoryProjection';
+import { SAVE_EXTRA_LIMITS, type MountRecord } from '../../storage/SaveExtraFields';
 
 export const STABLE_HOLDER = 'stable';
 
@@ -27,6 +28,60 @@ export interface MountRow {
 
 export interface MountState {
     list: readonly MountRow[];
+}
+
+/* 存檔 id＝「馬種~季內第幾季＋來源鍵（去掉 h:）」；年放在 y，所以取得季序 s＝y×4＋季。 */
+const KEY_MAX = SAVE_EXTRA_LIMITS.idMaxLen - 2
+    - Math.max(...[...FAMOUS_MOUNTS, ...COMMON_MOUNTS].map((d) => d.k.length));
+
+/** 來源鍵在存檔裡的寫法；太長（超過欄位上限）改用固定雜湊，讀回後仍認得出是同一次機會 */
+function saveKeyOf(rowId: string): string {
+    const key = rowId.replace(/^h:/, '');
+    if (key.length <= KEY_MAX) return key;
+    let h = 2166136261;
+    for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+    return `#${(h >>> 0).toString(36)}`;
+}
+
+/** 記憶體 → 存檔：同一匹（名馬同馬種）只寫一筆、同一人只掛一匹（多的回馬廄）；在馬廄的不寫 h */
+export function mountRecordsOf(state: MountState): MountRecord[] {
+    const out: MountRecord[] = [];
+    const seen = new Set<string>();
+    const riders = new Set<string>();
+    for (const row of state.list) {
+        const key = saveKeyOf(row.id);
+        const same = isFamousMount(row.k) ? row.k : key;
+        if (out.length >= SAVE_EXTRA_LIMITS.mountMax || seen.has(same)) continue;
+        seen.add(same);
+        const rec: MountRecord = { id: `${row.k}~${row.s % 4}${key}`, y: Math.floor(row.s / 4) };
+        const who = mountPersonId(row.h);
+        if (who !== STABLE_HOLDER && !riders.has(who)) {
+            rec.h = row.h;
+            riders.add(who);
+        }
+        out.push(rec);
+    }
+    return out;
+}
+
+/** 存檔 → 記憶體。認不得的紀錄（例如之後版本的馬種）原樣放在 rest，存檔時帶回去 */
+export function mountStateOfRecords(records: readonly MountRecord[]): { state: MountState; rest: MountRecord[] } {
+    const list: MountRow[] = [];
+    const rest: MountRecord[] = [];
+    for (const rec of records) {
+        const m = /^([^~]+)~([0-3])(.+)$/.exec(rec.id);
+        if (!m || !mountDefOf(m[1])) rest.push({ ...rec });
+        else if (!(isFamousMount(m[1]) && list.some((r) => r.k === m[1]))) {
+            list.push({ id: `h:${m[3]}`, k: m[1], h: rec.h ?? STABLE_HOLDER, s: rec.y * 4 + Number(m[2]) });
+        }
+    }
+    return { state: { list }, rest };
+}
+
+/** 這些人（mountPersonId 寫法）手上的馬回馬廄 */
+export function stableMountsOf(state: MountState, gone: ReadonlySet<string>): MountState {
+    if (!state.list.some((r) => gone.has(mountPersonId(r.h)))) return state;
+    return { list: state.list.map((r) => (gone.has(mountPersonId(r.h)) ? { ...r, h: STABLE_HOLDER } : r)) };
 }
 
 /** 開局：名馬在歷史主人手上；無主的還沒問世 */
@@ -106,7 +161,8 @@ export interface MountOffer {
  */
 export function rollMountOffer(state: MountState, c: Readonly<MountChance>): MountOffer | null {
     const rowId = `h:${c.source}:${c.key}`;
-    if (state.list.some((r) => r.id === rowId)) return null;
+    const key = saveKeyOf(rowId);
+    if (state.list.some((r) => saveKeyOf(r.id) === key)) return null;
     const free = c.source !== 'caravan';
     if (free) {
         const got = state.list.filter((r) => r.s === c.season && /^h:(city|merit|encounter):/.test(r.id)).length;
