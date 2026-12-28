@@ -41,7 +41,7 @@ export interface BankExchangeInput {
 
 export type BankExchangeResult =
     | { ok: true; gold: number; food: number; goldDelta: number; foodDelta: number }
-    | { ok: false; reason: 'invalid-amount' | 'insufficient-gold' | 'insufficient-food' | 'granary-full' | 'no-treasury' };
+    | { ok: false; reason: 'invalid-amount' | 'insufficient-gold' | 'insufficient-food' | 'granary-full' | 'no-treasury' | 'quota-full' };
 
 /** 兌換用的整數匯率：平時區間中間值向下取整（8～15 → 11） */
 export function bankExchangeRateOf(range: GrainPerGoldRange): number {
@@ -66,4 +66,33 @@ export function planBankExchange(i: BankExchangeInput): BankExchangeResult {
     if (gain <= 0) return { ok: false, reason: 'invalid-amount' };
     const spent = gain * i.grainPerGold;
     return { ok: true, gold: i.gold + gain, food: i.food - spent, goldDelta: gain, foodDelta: -spent };
+}
+
+/** 糧倉兌換每季共用上限（金⇄糧合計，計「付出的數量」）；每季重置 */
+export const GRANARY_QUARTER_CAP = 120;
+
+export interface GranaryQuota {
+    /** 計數所屬的季（totalSeasonsElapsed）；不是本季就視為 0 */
+    readonly season: number;
+    readonly used: number;
+}
+
+/** 讀檔正規化：舊檔缺值或格式不對一律視為沒用過 */
+export function normalizeGranaryQuota(raw: unknown): GranaryQuota {
+    const o = raw as Partial<GranaryQuota> | null | undefined;
+    const season = Number.isInteger(o?.season) ? (o!.season as number) : -1;
+    const used = Number.isInteger(o?.used) && (o!.used as number) > 0 ? (o!.used as number) : 0;
+    return { season, used };
+}
+
+/** 本季還能付出多少（金或糧的數量） */
+export function granaryQuotaLeft(q: GranaryQuota, season: number): number {
+    const used = q.season === season ? q.used : 0;
+    return Math.max(0, GRANARY_QUARTER_CAP - used);
+}
+
+/** 兌換成功後累計本季用量；換季自動從 0 起算 */
+export function addGranaryQuota(q: GranaryQuota, season: number, amount: number): GranaryQuota {
+    const used = q.season === season ? q.used : 0;
+    return { season, used: used + Math.max(0, Math.trunc(amount)) };
 }
