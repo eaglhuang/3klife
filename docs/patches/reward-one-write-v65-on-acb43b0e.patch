@@ -1,0 +1,484 @@
+diff --git a/assets/scripts/core/life/work/LifeWorkDesk.ts b/assets/scripts/core/life/work/LifeWorkDesk.ts
+index b9e3c4d1f1..be4dce6c27 100644
+--- a/assets/scripts/core/life/work/LifeWorkDesk.ts
++++ b/assets/scripts/core/life/work/LifeWorkDesk.ts
+@@ -26,6 +26,8 @@ export interface LifeWorkDeskPort {
+     readonly commit: (generalId: string, skillId: string, exp: number, quota: PracticeQuotaState) => void;
+     /** 行會雜差（第一年）：silver 回 null＝不開放；pay 付家族銀兩 */
+     readonly errand?: { readonly silver: () => number | null; readonly pay: (silver: number) => boolean };
++    /** 壓住存檔到回傳的函式被呼叫：工錢和次數要落在同一筆 */
++    readonly hold?: () => () => Promise<void>;
+ }
+ 
+ export interface LifeWorkRequest {
+@@ -108,13 +110,19 @@ export class LifeWorkDesk {
+         const id = req.worker.generalId;
+         if (!result) return { ok: false, reason: 'no_job' };
+         const silver = req.venueId === GUILD_VENUE_ID ? this.errandSilver() : null;
+-        const paid = silver === null ? this.port.purse.earn(id, result.gold) : this.port.errand!.pay(silver);
+-        if (!paid) return { ok: false, reason: 'closed' };
+-        let quota = consumePracticeQuota(this.port.quota(), req.seasonKey, id, this.limitsOf(req.venueId)).state;
+-        // 雜差整隊每季一次：另記一筆店的次數
+-        if (silver !== null) quota = consumePracticeQuota(quota, req.seasonKey, GUILD_VENUE_ID, this.limitsOf(req.venueId)).state;
+-        this.port.commit(id, result.skillId, result.exp, quota);
+-        return { ok: true, result: silver === null ? result : { ...result, gold: silver }, left: this.left(id, req.seasonKey, req.venueId) };
++        // 工錢和次數寫同一筆：分開落盤時中途關掉，雜差銀兩可以再領
++        const release = this.port.hold?.();
++        try {
++            const paid = silver === null ? this.port.purse.earn(id, result.gold) : this.port.errand!.pay(silver);
++            if (!paid) return { ok: false, reason: 'closed' };
++            let quota = consumePracticeQuota(this.port.quota(), req.seasonKey, id, this.limitsOf(req.venueId)).state;
++            // 雜差整隊每季一次：另記一筆店的次數
++            if (silver !== null) quota = consumePracticeQuota(quota, req.seasonKey, GUILD_VENUE_ID, this.limitsOf(req.venueId)).state;
++            this.port.commit(id, result.skillId, result.exp, quota);
++            return { ok: true, result: silver === null ? result : { ...result, gold: silver }, left: this.left(id, req.seasonKey, req.venueId) };
++        } finally {
++            void release?.();
++        }
+     }
+ }
+ 
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 5afcf4d55c..1f2aa32897 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -10731,6 +10731,13 @@ export class GameSession implements AcademyRecordPort {
+         return () => this._releaseSaves(false, hold);
+     }
+ 
++    /** 單一動作用的壓住存檔：已經有人壓著（換季等）就不接手，免得提早放行別人的 */
++    public holdActionSaves(): () => Promise<void> {
++        if (this._savesHeld) return async () => undefined;
++        const release = this.holdSeasonSaves();
++        return () => release().catch((error) => console.warn('[GameSession] 存檔失敗', error));
++    }
++
+     /** 本季的季末步驟（掛單、採購、發薪、下架）沒跑完：換季存檔後被關掉就會這樣 */
+     public seasonEndUnsettled(): boolean {
+         const total = this._clock.state.totalSeasonsElapsed;
+diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
+index 602af2b65b..4a211f0b77 100644
+--- a/assets/scripts/core/managers/ServiceLoader.ts
++++ b/assets/scripts/core/managers/ServiceLoader.ts
+@@ -45,6 +45,7 @@ import { PlayerSaveService } from "../services/PlayerSaveService";
+ import type { PlayerSaveSnapshot } from "../services/PlayerSaveService";
+ import { ApiSaveGateway } from "../api/localserver/ApiSaveGateway";
+ import { createLocalApi, type LocalApiBundle } from "../api/localserver/createLocalApi";
++import { holdSavesOnRewardCommands } from "../systems/SavesHeld";
+ import { CommandOutbox } from "../api/outbox/CommandOutbox";
+ import { OutboxSaveStore } from "../api/outbox/OutboxSaveStore";
+ import { readGameApiEnv, resolveGameApiBaseUrl } from "../api/remote/GameApiEndpoint";
+@@ -580,6 +581,8 @@ export class ServiceLoader {
+             tierContext: rewardTierContext(() => this.effectiveReward),
+             ...(this.serverLink ? { seedPool: this.serverLink.seedPool } : {}),
+         });
++        // 領獎：入帳和「已領」紀錄同一筆存檔
++        holdSavesOnRewardCommands(this.localApi.api, () => this.session);
+         // 重新開始／還原上一局（PROG-2-12361）：畫面走 save.restart* 命令，備份與清除由同一個存檔服務執行
+         this.localApi.setSaveRestartHost(saveService);
+         this.localApi.setWallet(this.routedWallet());
+diff --git a/assets/scripts/core/systems/FirstYearMeet.ts b/assets/scripts/core/systems/FirstYearMeet.ts
+index 4cb210ca59..48bd2b5742 100644
+--- a/assets/scripts/core/systems/FirstYearMeet.ts
++++ b/assets/scripts/core/systems/FirstYearMeet.ts
+@@ -6,6 +6,7 @@
+  * - 不加存檔欄位：在已初見名單 firstMeetGeneralIds 記 `street:<id>`。
+  */
+ import { firstYearFlowConfig } from './FirstYearFlow';
++import { withSavesHeld } from './SavesHeld';
+ 
+ export const STREET_MEET_PREFIX = 'street:';
+ export const STREET_MEET_FRIENDSHIP = 10;
+@@ -36,9 +37,12 @@ export async function claimYouthMeet(
+     session: YouthMeetSession, addFriendship: (generalId: string, delta: number) => void, generalId: string,
+ ): Promise<boolean> {
+     if (pendingStreetYouths(session).indexOf(generalId) < 0) return false;
+-    addFriendship(generalId, STREET_MEET_FRIENDSHIP);
+-    // 一般初見也記下：第二年起不會再對他講一次初見台詞
+-    await session.markGeneralFirstMet(generalId);
+-    await session.markGeneralFirstMet(STREET_MEET_PREFIX + generalId);
++    // 好感和兩個記號寫同一筆：分開落盤時中途關掉，會留下「加了好感、沒記 street:」而再領一次
++    await withSavesHeld(session, async () => {
++        addFriendship(generalId, STREET_MEET_FRIENDSHIP);
++        // 一般初見也記下：第二年起不會再對他講一次初見台詞
++        await session.markGeneralFirstMet(generalId);
++        await session.markGeneralFirstMet(STREET_MEET_PREFIX + generalId);
++    });
+     return true;
+ }
+diff --git a/assets/scripts/core/systems/SavesHeld.ts b/assets/scripts/core/systems/SavesHeld.ts
+new file mode 100644
+index 0000000000..ec84aa3fb4
+--- /dev/null
++++ b/assets/scripts/core/systems/SavesHeld.ts
+@@ -0,0 +1,37 @@
++/** 扣款和效果中間有等待或中途存檔時，整段壓住存檔，做完只寫一次（中途關掉就整段沒發生）。 */
++export interface SaveHoldHost { holdActionSaves?(): () => Promise<void> }
++
++export async function withSavesHeld<T>(host: object, run: () => T | Promise<T>): Promise<T> {
++    const release = (host as SaveHoldHost).holdActionSaves?.();
++    try {
++        return await run();
++    } finally {
++        await release?.();
++    }
++}
++
++/**
++ * 領獎命令（reward.claim／reward.roll）執行期間壓住存檔：銀兩道具入帳和「已領」紀錄落在同一筆。
++ * 在呼叫端包（不改 localserver 規則檔）。同時有多筆時，最後一筆做完才放行。
++ */
++export function holdSavesOnRewardCommands(
++    api: { cmd<T = unknown>(name: string, args: unknown, opts?: any): Promise<T | any> },
++    host: () => SaveHoldHost,
++): void {
++    const cmd = api.cmd.bind(api);
++    let running = 0;
++    let release: (() => Promise<void>) | undefined;
++    api.cmd = (async (name: string, args: unknown, opts?: any) => {
++        if (name !== 'reward.claim' && name !== 'reward.roll') return cmd(name, args, opts);
++        if (running++ === 0) release = host().holdActionSaves?.();
++        try {
++            return await cmd(name, args, opts);
++        } finally {
++            if (--running === 0) {
++                const done = release;
++                release = undefined;
++                await done?.();
++            }
++        }
++    }) as typeof api.cmd;
++}
+diff --git a/assets/scripts/ui/core/FirstYearMoments.ts b/assets/scripts/ui/core/FirstYearMoments.ts
+index 551080231a..d2314a06b0 100644
+--- a/assets/scripts/ui/core/FirstYearMoments.ts
++++ b/assets/scripts/ui/core/FirstYearMoments.ts
+@@ -68,6 +68,8 @@ export interface FirstYearMomentPorts {
+     creditFame(amount: number): number;
+     excludeFromYearSilverIncome(amount: number): void;
+     save(): Promise<void>;
++    /** 壓住存檔到回傳的函式被呼叫：發獎和「不計年收入」要落在同一筆 */
++    holdActionSaves?(): () => Promise<void>;
+ }
+ 
+ /** 領這一刻的獎勵；回 true＝第一次領到，要演出。已領過或失敗回 false（失敗下次再試） */
+@@ -76,6 +78,7 @@ export async function claimFirstYearMoment(ports: FirstYearMomentPorts, id: Firs
+     // 名聲先入帳：獎勵指令存發放紀錄時一起落盤，不會有「紀錄存了、名聲沒存」；沒領成就退回
+     const fame = moment.fame > 0 ? ports.creditFame(moment.fame) : 0;
+     let first = false;
++    const release = ports.holdActionSaves?.();
+     try {
+         const res = await ports.api.cmd<RewardGrantResult>('reward.claim', {
+             bundleId: moment.bundleId,
+@@ -83,12 +86,14 @@ export async function claimFirstYearMoment(ports: FirstYearMomentPorts, id: Firs
+             source: { kind: 'firstYearMoment', ref: id },
+         });
+         first = !isApiFail(res) && !res.result.replayed;
++        if (first) ports.excludeFromYearSilverIncome(moment.silver);
+     } catch { /* 下次再試 */ }
+     if (!first) {
+         if (fame > 0) ports.creditFame(-fame);
++        await release?.();
+         return false;
+     }
+-    ports.excludeFromYearSilverIncome(moment.silver);
++    await release?.();
+     // 錢已入帳：存檔失敗也照演，之後的自動存檔會再寫
+     try { await ports.save(); } catch { /* 略 */ }
+     return true;
+diff --git a/assets/scripts/ui/core/Year1GoalsController.ts b/assets/scripts/ui/core/Year1GoalsController.ts
+index 5381cf85af..cc9b9f9975 100644
+--- a/assets/scripts/ui/core/Year1GoalsController.ts
++++ b/assets/scripts/ui/core/Year1GoalsController.ts
+@@ -34,6 +34,8 @@ export interface Year1GoalsSessionPort {
+     markYear1GoalClaimed(goalId: string): Promise<void>;
+     /** 目標獎勵不算「本年家族入帳」，不能墊高榜單分數 */
+     excludeFromYearSilverIncome(amount: number): void;
++    /** 壓住存檔到回傳的函式被呼叫：發獎、記已領、不計年收入要落在同一筆 */
++    holdActionSaves?(): () => Promise<void>;
+ }
+ 
+ export interface Year1GoalsPorts {
+@@ -176,10 +178,16 @@ export class Year1GoalsController {
+ 
+     private async _claimOne(goal: Year1GoalDef, kind: Year1RewardKind): Promise<number> {
+         const { session, claim, toast } = this._ports;
+-        const outcome = await claim(goal, kind);
+-        if (!outcome.ok) return 0;
+-        await session.markYear1GoalClaimed(goal.id);
+-        if (outcome.silver > 0) session.excludeFromYearSilverIncome(outcome.silver);
++        const release = session.holdActionSaves?.();
++        let outcome: Year1ClaimOutcome;
++        try {
++            outcome = await claim(goal, kind);
++            if (!outcome.ok) return 0;
++            if (outcome.silver > 0) session.excludeFromYearSilverIncome(outcome.silver);
++            await session.markYear1GoalClaimed(goal.id);
++        } finally {
++            await release?.();
++        }
+         if (!outcome.replayed) toast(this._toastText(goal, kind, outcome.silver));
+         return outcome.silver;
+     }
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 1261505e7f..5aaf5d76d7 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -5653,6 +5653,7 @@ export class LifeProtoScene extends Component {
+             isBusy: (realId) => this.workAwayOf(realId),
+             quota: () => services().session.lifeWorkQuota,
+             commit: (g, sk, exp, q) => services().session.commitLifeWork(g, sk, exp, q),
++            hold: () => services().session.holdActionSaves(),
+             errand: { silver: () => this.errandSilver(), pay: (silver) => { services().wallet.credit('silver', silver); this.refreshWalletHud(); return true; } },
+         });
+         return this.workDeskCache;
+diff --git a/assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow.ts b/assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow.ts
+index 2858d719d9..1e5699f6bf 100644
+--- a/assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow.ts
++++ b/assets/scripts/ui/scenes/lobby/FirstYearMomentsFlow.ts
+@@ -29,6 +29,7 @@ async function play(parent: Node, id: FirstYearMomentId): Promise<void> {
+         creditFame: (amount) => session.creditFame(amount),
+         excludeFromYearSilverIncome: (amount) => session.excludeFromYearSilverIncome(amount),
+         save: async () => { if (session.hasSaveService) await session.save(); },
++        holdActionSaves: () => session.holdActionSaves(),
+     }, id);
+     if (!first || !parent.isValid) return;
+     lobbyPopupBudget.force(id);
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+index ad128b7fe4..ce20da1eb4 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPanels.ts
+@@ -230,6 +230,7 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
+         isAdultHousehold: () => services().session.isAdultHousehold(),
+         markYear1GoalClaimed: (goalId) => services().session.markYear1GoalClaimed(goalId),
+         excludeFromYearSilverIncome: (amount) => services().session.excludeFromYearSilverIncome(amount),
++        holdActionSaves: () => services().session.holdActionSaves(),
+     };
+     ctx.year1Goals = new Year1GoalsController({
+         session: sessionPort,
+diff --git a/tests/FirstYearMeet.test.ts b/tests/FirstYearMeet.test.ts
+index c030d51c5f..1b385e33f8 100644
+--- a/tests/FirstYearMeet.test.ts
++++ b/tests/FirstYearMeet.test.ts
+@@ -2,6 +2,11 @@ import { TestSuite, assert } from './TestRunner';
+ import { STREET_MEET_PREFIX, YouthMeetSession, claimYouthMeet, pendingStreetYouths, youthsDueBeforeSummer } from '../assets/scripts/core/systems/FirstYearMeet';
+ import { firstYearFlowConfig } from '../assets/scripts/core/systems/FirstYearFlow';
+ 
++import { newGame, withFlag } from './FirstYearSpringStreet.test';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
++
+ const fs = require('fs') as typeof import('fs');
+ const path = require('path') as typeof import('path');
+ const read = (p: string): string => fs.readFileSync(path.join(__dirname, '../assets', p), 'utf8');
+@@ -38,6 +43,30 @@ export function createFirstYearMeetSuite(): TestSuite {
+         assert.isTrue(youths.every((id) => f.met.indexOf(id) >= 0 && f.met.indexOf(STREET_MEET_PREFIX + id) >= 0));
+     });
+ 
++    suite.test('落盤的每一筆：好感與 street:<id> 同進同出（中途關掉不會再領一次）', async () => {
++        await withFlag(true, async () => {
++            const friendship = FriendshipService.getInstance();
++            const before = friendship.exportSnapshot();
++            try {
++                friendship.loadSnapshot(undefined);
++                const session = await newGame();
++                const saved: any[] = [];
++                const service = new PlayerSaveService(new MemoryStorageAdapter());
++                const write = service.save.bind(service);
++                service.save = async (snapshot) => { saved.push(JSON.parse(JSON.stringify(snapshot))); return write(snapshot); };
++                session.setSaveService(service);
++                session.setAutoSave(true);
++                const id = pendingStreetYouths(session)[0];
++                assert.isTrue(!!id, '沒有待認識的少年');
++                assert.isTrue(await claimYouthMeet(session, (who, delta) => { friendship.add(who, delta, 'test'); }, id));
++                assert.isTrue(saved.length > 0, '沒有落盤');
++                for (const s of saved) {
++                    assert.equals((s.friendships?.[id] ?? 0) === 10, (s.firstMeetGeneralIds ?? []).indexOf(STREET_MEET_PREFIX + id) >= 0);
++                }
++            } finally { friendship.loadSnapshot(before); }
++        });
++    });
++
+     suite.test('只記過一般初見不算街上認識', () => {
+         const f = fake();
+         f.met.push(youths[0]);
+diff --git a/tests/FirstYearMoments.test.ts b/tests/FirstYearMoments.test.ts
+index c60b445581..1b7ef1677e 100644
+--- a/tests/FirstYearMoments.test.ts
++++ b/tests/FirstYearMoments.test.ts
+@@ -50,6 +50,20 @@ export function createFirstYearMomentsSuite(): TestSuite {
+         assert.isTrue(!isFirstYearYearEndCardDue(facts(4, [], false)));
+     });
+ 
++    suite.test('關遊戲也不半套：任何一筆寫檔都不會有「賞賜已領、年收入還沒扣回」', async () => {
++        const writes: string[] = [];
++        let granted = false, income = 100, held = 0, dirty = false;
++        const persist = (): void => { if (held) { dirty = true; return; } writes.push(`${granted}:${income}`); };
++        await claimFirstYearMoment({
++            api: { cmd: (async () => { granted = true; income += FIRST_YEAR_MOMENTS.yearEnd.silver; persist(); return { ok: true, result: { replayed: false, plan: [] } }; }) as never },
++            creditFame: (n) => n,
++            excludeFromYearSilverIncome: (n) => { income -= n; },
++            save: async () => persist(),
++            holdActionSaves: () => { held += 1; return async () => { held -= 1; if (dirty) { dirty = false; persist(); } }; },
++        }, 'yearEnd');
++        assert.isTrue(writes.length > 0 && writes.every((w) => w === 'true:100'), writes.join());
++    });
++
+     suite.test('只領一次：名聲、不計年收入、存檔都只做一次；失敗下次再試', async () => {
+         const log: string[] = [];
+         const p = ports(log);
+diff --git a/tests/RewardSaveAtomic.test.ts b/tests/RewardSaveAtomic.test.ts
+new file mode 100644
+index 0000000000..3e6ddd1ba2
+--- /dev/null
++++ b/tests/RewardSaveAtomic.test.ts
+@@ -0,0 +1,117 @@
++/** 「先存銀兩、後記已領」類半套：任何一筆寫檔，銀兩和已領記號都要同進同出。 */
++import { TestSuite, assert } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { ApiSaveGateway } from '../assets/scripts/core/api/localserver/ApiSaveGateway';
++import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
++import { SilverRoutedWallet } from '../assets/scripts/core/api/localserver/SilverWalletPort';
++import { normalizeRewardConfig } from '../assets/scripts/shared/reward/RewardConfig';
++import { LifeWorkDesk } from '../assets/scripts/core/life/work/LifeWorkDesk';
++import { LifePurse } from '../assets/scripts/core/life/work/LifePurse';
++import { holdSavesOnRewardCommands } from '../assets/scripts/core/systems/SavesHeld';
++
++const fs = require('fs') as typeof import('fs');
++const read = (p: string): any => JSON.parse(fs.readFileSync(p, 'utf8'));
++const settle = async () => { for (let i = 0; i < 30; i++) await new Promise((r) => setTimeout(r, 0)); };
++
++async function rig() {
++    const storage = new MemoryStorageAdapter();
++    const store = new PlayerSaveService(storage);
++    const written: any[] = [];
++    const disk = { broken: false };
++    const save = store.save.bind(store);
++    store.save = async (snapshot, rev) => {
++        if (disk.broken) throw new Error('disk full');
++        written.push(JSON.parse(JSON.stringify(snapshot)));
++        return save(snapshot, rev);
++    };
++    const bundle = createLocalApi(store, { now: () => 1_000 });
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore([]));
++    session.setSaveService(new ApiSaveGateway(bundle.api, store));
++    session.setAutoSave(false);
++    session.configureFamily(read('assets/resources/data/family-config.json'));
++    bundle.setWallet(new SilverRoutedWallet(null, session.silverLedger));
++    bundle.setRewardAuthority(session.rewardAuthority());
++    const raw = read('assets/resources/data/reward-config.json');
++    raw.bundles.push({
++        id: 'test_silver', kind: 'reward', sources: [], presentation: { type: 'instant', args: {}, skippable: true },
++        effects: [{ kind: 'currency', id: 'silver', amount: 50 }],
++    });
++    bundle.setRewardConfig(normalizeRewardConfig(raw));
++    holdSavesOnRewardCommands(bundle.api, () => session);
++    session.setAutoSave(true);
++    await session.save();
++    written.length = 0;
++    const silver = () => session.silverLedger.silverBalance();
++    const claim = (key: string) => bundle.api.cmd<any>('reward.claim', { bundleId: 'test_silver', grantKey: key, source: { kind: 'test' } });
++    return { session, written, disk, silver, claim };
++}
++
++const granted = (s: any, key: string): boolean => JSON.stringify(s.rewardMeta ?? {}).includes(`"${key}"`);
++
++export function createRewardSaveAtomicSuite(): TestSuite {
++    const suite = new TestSuite('RewardSaveAtomic');
++
++    suite.test('reward.claim：每一筆寫檔的銀兩和發放紀錄同進同出', async () => {
++        const r = await rig();
++        const before = r.silver();
++        for (const res of await Promise.all([r.claim('k1'), r.claim('k2')])) assert.isTrue(res.ok, JSON.stringify(res));
++        await settle();
++        assert.isTrue(r.silver() === before + 100, '沒入帳');
++        assert.isTrue(r.written.length > 0, '沒寫檔');
++        for (const s of r.written) {
++            const n = ['k1', 'k2'].filter((k) => granted(s, k)).length;
++            assert.equals(before + 50 * n, s.familyState.silver);
++        }
++        assert.equals(before + 100, r.written[r.written.length - 1].familyState.silver);
++    });
++
++    suite.test('寫檔失敗：不留「有紀錄沒給錢」，之後存成功兩者一起在', async () => {
++        const r = await rig();
++        const before = r.silver();
++        r.disk.broken = true;
++        await r.claim('k1');
++        await settle();
++        assert.equals(0, r.written.length);
++        r.disk.broken = false;
++        await r.session.save();
++        const last = r.written[r.written.length - 1];
++        assert.isTrue(granted(last, 'k1'));
++        assert.equals(before + 50, last.familyState.silver);
++    });
++
++    suite.test('行會雜差：工錢和季次數同一筆寫檔；寫檔失敗也不半套', async () => {
++        for (const broken of [false, true]) {
++            const r = await rig();
++            const before = r.silver();
++            const desk = new LifeWorkDesk({
++                purse: new LifePurse({ read: () => r.session.economySlice, commit: (next) => r.session.commitEconomySlice(next) }),
++                rng: () => 0.5,
++                isBusy: () => false,
++                quota: () => r.session.lifeWorkQuota,
++                commit: (g, sk, exp, q) => r.session.commitLifeWork(g, sk, exp, q),
++                errand: { silver: () => 15, pay: (n) => { r.session.silverLedger.creditSilver(n); return true; } },
++                hold: () => r.session.holdActionSaves(),
++            });
++            r.disk.broken = broken;
++            const out = desk.work({ venueId: 'mkt_guild', worker: { generalId: 'zhang-fei', levelOf: () => 1 }, seasonKey: '1-1', energy: 'fine' } as never);
++            assert.isTrue(out.ok, JSON.stringify(out));
++            await settle();
++            if (broken) { r.disk.broken = false; await r.session.save(); }
++            assert.isTrue(r.written.length > 0, '沒寫檔');
++            for (const s of r.written) {
++                assert.equals(before + 15, s.familyState.silver);
++                assert.isTrue(JSON.stringify(s.lifeSkills ?? {}).includes('__workQuota'), '銀兩落盤了、次數沒有');
++            }
++        }
++    });
++
++    suite.test('接線：遊戲的 api 與打工台都有包', () => {
++        assert.isTrue(fs.readFileSync('assets/scripts/core/managers/ServiceLoader.ts', 'utf8').includes('holdSavesOnRewardCommands(this.localApi.api, () => this.session);'));
++        assert.isTrue(fs.readFileSync('assets/scripts/ui/life/cocos/LifeProtoScene.ts', 'utf8').includes('hold: () => services().session.holdActionSaves(),'));
++    });
++
++    return suite;
++}
+diff --git a/tests/Year1Goals.test.ts b/tests/Year1Goals.test.ts
+index 174690b4c9..8220e38a5d 100644
+--- a/tests/Year1Goals.test.ts
++++ b/tests/Year1Goals.test.ts
+@@ -541,6 +541,26 @@ export function createYear1GoalsSuite(): TestSuite {
+         assert.equals('y1_first_talk:5', at([...three, 'y1_first_spouse']));
+     });
+ 
++    suite.test('領目標獎勵時關遊戲：任何一筆寫檔都不會有「已入帳、年收入沒扣回」', async () => {
++        const writes: string[] = [];
++        let paid = false, income = 100, held = 0, dirty = false;
++        const persist = (): void => { if (held) { dirty = true; return; } writes.push(`${paid}:${income}`); };
++        const controller = new Year1GoalsController({
++            session: {
++                year1Goals: normalizeYear1GoalsState({ completed: ['y1_first_battle'] }),
++                currentYear: 1,
++                markYear1GoalClaimed: async () => persist(),
++                excludeFromYearSilverIncome: (n) => { income -= n; },
++                holdActionSaves: () => { held += 1; return async () => { held -= 1; if (dirty) { dirty = false; persist(); } }; },
++            },
++            claim: async () => { paid = true; income += 25; persist(); return { ok: true, silver: 25, replayed: true } as never; },
++            t: (key) => key,
++            toast: () => undefined,
++        });
++        await (controller as any)._claimOne({ id: 'y1_first_battle' }, 'goal');
++        assert.isTrue(writes.length > 0 && writes.every((w) => w === 'true:100'), writes.join());
++    });
++
+     suite.test('沒有子嗣時親子互動的前往改帶去結親，有子嗣才開培育', () => {
+         const nextOf = (hasNurtureChild: boolean) => new Year1GoalsController({
+             session: {
