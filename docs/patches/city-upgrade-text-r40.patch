@@ -1,0 +1,278 @@
+From de5df20eed878dfa113414546d3b998b319cfc95 Mon Sep 17 00:00:00 2001
+From: dev <dev@localhost>
+Date: Mon, 28 Dec 2026 23:04:38 +0000
+Subject: [PATCH] =?UTF-8?q?=E5=9F=8E=E5=B8=82=E5=8D=87=E7=B4=9A=E7=95=AB?=
+ =?UTF-8?q?=E9=9D=A2=E5=AF=AB=E6=98=8E=E5=BE=97=E5=88=B0=E4=BB=80=E9=BA=BC?=
+ =?UTF-8?q?=EF=BC=9A=E5=AE=98=E8=81=B7=E6=A0=BC=E8=88=87=E7=A8=B1=E8=99=9F?=
+ =?UTF-8?q?=EF=BC=8C=E4=BA=BA=E5=8F=A3=E9=87=91=E7=B3=A7=E4=B8=8D=E6=9C=83?=
+ =?UTF-8?q?=E9=A6=AC=E4=B8=8A=E8=AE=8A=E5=A4=9A?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ assets/scripts/core/managers/GameSession.ts   |  5 ++-
+ assets/scripts/core/systems/CityContract.ts   |  4 +-
+ .../scripts/core/systems/CityDevelopment.ts   |  7 ++--
+ assets/scripts/core/systems/OpeningStory.ts   |  4 +-
+ .../ui/city-tribute/CityTributePage.ts        |  5 ++-
+ .../ui/city-tribute/CityTributeTableModel.ts  | 19 ++++++++-
+ i18n-requests/PROG-city-upgrade-gains.json    | 40 +++++++++++++++++++
+ tests/CityDevelopment.test.ts                 |  2 +-
+ tests/CityUpgradeInterface.test.ts            | 16 ++++++++
+ 9 files changed, 88 insertions(+), 14 deletions(-)
+ create mode 100644 i18n-requests/PROG-city-upgrade-gains.json
+
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 4e055b7dbd..7524eca113 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -12319,10 +12319,11 @@ export class GameSession implements AcademyRecordPort {
+         if (!next) return { ok: false, code: 'max_tier', currentTier, nextTier: null, conditions: [] };
+         const nextTier = { id: next, name: scaleNameOf(next) };
+         const conditions = cityUpgradeConditionsOf(entry, items, largeType);
+-        if (stepOf(entry.scale)?.largeType && !largeType) return { ok: false, code: 'large_type_not_chosen', currentTier, nextTier, conditions };
++        const gains: CityUpgradeAdded[] = buildCityExpView(cityId, cityZhFallback(cityId), entry, items, []).gains.map((g) => ({ code: g.id, before: g.from, after: g.to }));
++        if (stepOf(entry.scale)?.largeType && !largeType) return { ok: false, code: 'large_type_not_chosen', currentTier, nextTier, conditions, gains };
+         const check = checkCityUpgrade(entry, items, largeType);
+         const code: CityUpgradeCheckCode = 'reason' in check ? cityUpgradeCodeOf(check.reason) : 'ok';
+-        return { ok: check.ok, code, currentTier, nextTier, conditions };
++        return { ok: check.ok, code, currentTier, nextTier, conditions, gains };
+     }
+ 
+     /** 玩家按下才升一階（CityScreenApi.applyCityUpgrade）；不是玩家的城或旗標關閉都拒絕。前後數字各算一次；費用目前不收費 */
+diff --git a/assets/scripts/core/systems/CityContract.ts b/assets/scripts/core/systems/CityContract.ts
+index e9c561237d..a3a55e0aae 100644
+--- a/assets/scripts/core/systems/CityContract.ts
++++ b/assets/scripts/core/systems/CityContract.ts
+@@ -100,7 +100,7 @@ export interface CityUpgradeItem {
+ }
+ 
+ export interface CityUpgradeGain {
+-    /** 'officers' | 'yield' | 'populationCap' | 'specialty' | 'unlock' */
++    /** 'officers'（官職格數）| 'title'（規模稱號）。只列現行真的會變的 */
+     readonly id: string;
+     readonly label: string;
+     readonly from: string;
+@@ -171,6 +171,8 @@ export interface CityUpgradeCheckView {
+     readonly currentTier: { readonly id: CityScale; readonly name: string } | null;
+     readonly nextTier: { readonly id: CityScale; readonly name: string } | null;
+     readonly conditions: readonly CityUpgradeConditionView[];
++    /** 升到下一階會得到什麼（代碼同 CityUpgradeGain.id）；沒有下一階或查不到城時不帶 */
++    readonly gains?: readonly CityUpgradeAdded[];
+ }
+ 
+ /** 畫面唯一的入口（由 GameSession.cityScreen 提供）。cityId 不存在時 View 回 null */
+diff --git a/assets/scripts/core/systems/CityDevelopment.ts b/assets/scripts/core/systems/CityDevelopment.ts
+index cb0497dc61..54addbf63a 100644
+--- a/assets/scripts/core/systems/CityDevelopment.ts
++++ b/assets/scripts/core/systems/CityDevelopment.ts
+@@ -444,7 +444,9 @@ export function buildCityExpView(
+     if (step && next) {
+         const from = String(postCountOfScale(entry.scale));
+         const to = String(postCountOfScale(next));
+-        gains.push({ id: 'officers', label: '官職數', from, to });
++        gains.push({ id: 'officers', label: '官職格', from, to });
++        // 只列現行真的會變的：官職格與稱號。人口、金糧、兵力上限、特產、類型效果都不因升級改變，不列
++        gains.push({ id: 'title', label: '稱號', from: scaleNameOf(entry.scale), to: scaleNameOf(next) });
+     }
+     if (step && step.largeType) {
+         // 大城類型由玩家選；列出全部六類，每項條件附現值與目標，達標才可選（selectable）
+@@ -461,15 +463,12 @@ export function buildCityExpView(
+         const def = pickedType ? largeTypeDefOf(pickedType) : null;
+         if (def) {
+             itemRows.push({ id: def.primary, label: ITEM_LABEL[def.primary], need: def.middleMin, have: itemOf(items, def.primary), met: itemOf(items, def.primary) >= def.middleMin });
+-            gains.push({ id: 'specialty', label: '特產', from: '—', to: def.products.map((p) => p.name).join('、') });
+-            gains.push({ id: 'unlock', label: '類型效果', from: '—', to: def.effects.map((e) => e.text).join('；') });
+         }
+     } else if (step && (step.primaryMin > 0 || step.secondaryMin > 0)) {
+         const def = entry.largeType ? largeTypeDefOf(entry.largeType) : null;
+         if (def) {
+             itemRows.push({ id: def.primary, label: ITEM_LABEL[def.primary], need: step.primaryMin, have: itemOf(items, def.primary), met: itemOf(items, def.primary) >= step.primaryMin });
+             itemRows.push({ id: def.secondary, label: ITEM_LABEL[def.secondary], need: step.secondaryMin, have: itemOf(items, def.secondary), met: itemOf(items, def.secondary) >= step.secondaryMin });
+-            gains.push({ id: 'specialty', label: '特產', from: def.label, to: `${def.label}（更高）` });
+         }
+     }
+     const check = checkCityUpgrade(entry, items, pickedType);
+diff --git a/assets/scripts/core/systems/OpeningStory.ts b/assets/scripts/core/systems/OpeningStory.ts
+index b568d81663..9c51e69b90 100644
+--- a/assets/scripts/core/systems/OpeningStory.ts
++++ b/assets/scripts/core/systems/OpeningStory.ts
+@@ -65,7 +65,7 @@ export function openingHeroineOf(playerId: string): string {
+ const LINES = script.lines as Readonly<Record<string, string>>;
+ 
+ /** 介面字（不是台詞） */
+-const UI_TEXT: Readonly<Record<string, string>> = { 'ui.opening.town_ready': '城市經驗滿了，可以升成小城' };
++const UI_TEXT: Readonly<Record<string, string>> = { 'ui.opening.town_ready': '城市經驗滿了，可以升成小城', 'ui.opening.town_ready_gain': '升級後官職格變多；人口、金糧不會馬上變多' };
+ 
+ /** 台詞原文；還沒給的顯示佔位字 */
+ export const openingLineZh = (key: string): string => LINES[key] ?? UI_TEXT[key] ?? `【待台詞 ${key.replace('story.opening.', '')}】`;
+@@ -114,7 +114,7 @@ export function nextOpeningEvent(playerId: string, facts: OpeningFacts): Opening
+         return event('together', openingSeenId('together'), [`${p}.together.1`, `${p}.together.2`, `${p}.together.3.${g}`]);
+     }
+     // 經驗夠了才提醒按升級；不記看過，沒按下次進大廳再出
+-    if (!facts.townUpgraded) return facts.townReady ? event('ready', openingSeenId('ready'), ['ui.opening.town_ready']) : null;
++    if (!facts.townUpgraded) return facts.townReady ? event('ready', openingSeenId('ready'), ['ui.opening.town_ready', 'ui.opening.town_ready_gain']) : null;
+     if (!facts.seen(openingSeenId('upgrade'))) {
+         const cheers = companionIds.map((id) => `story.opening.upgrade.${id}.cheer`);
+         const teases = companionIds.map((id) => `story.opening.upgrade.${id}.tease`);
+diff --git a/assets/scripts/ui/city-tribute/CityTributePage.ts b/assets/scripts/ui/city-tribute/CityTributePage.ts
+index 9be7b40777..aefc309873 100644
+--- a/assets/scripts/ui/city-tribute/CityTributePage.ts
++++ b/assets/scripts/ui/city-tribute/CityTributePage.ts
+@@ -98,7 +98,7 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
+             confirmPopup?.destroy();
+         };
+         confirmPopup = mountUiPopup(parent, {
+-            key: 'cityTribute.upgradeConfirm', size: 'small', title: { key: 'ui.city_upgrade.confirm_title', zhTW: '確認升級' },
++            key: 'cityTribute.upgradeConfirm', size: 'medium', title: { key: 'ui.city_upgrade.confirm_title', zhTW: '確認升級' },
+             buttons: [
+                 { id: 'city_tribute.upgrade_confirm', role: 'primary', text: { key: 'ui.confirm', zhTW: '確認' } },
+                 { id: 'city_tribute.upgrade_cancel', role: 'secondary', text: { key: 'ui.cancel', zhTW: '取消' } },
+@@ -128,7 +128,8 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
+             if (!open || r === null) return;
+             if (r.ok) {
+                 draw();
+-                actions.toast(tr('ui.city_upgrade.done', '{0}升為{1}', cityTributeNameOf(tr)(cityId), scaleNameOf(r.scale)));
++                const posts = view.gains.find((g) => g.id === 'officers')?.to ?? '';
++                actions.toast(tr('ui.city_upgrade.done_posts', '{0}升為{1}，官職格開到 {2} 格', cityTributeNameOf(tr)(cityId), scaleNameOf(r.scale), posts));
+             } else if ('reason' in r) {
+                 actions.toast(r.reason);
+             }
+diff --git a/assets/scripts/ui/city-tribute/CityTributeTableModel.ts b/assets/scripts/ui/city-tribute/CityTributeTableModel.ts
+index af567459bb..eea0a13242 100644
+--- a/assets/scripts/ui/city-tribute/CityTributeTableModel.ts
++++ b/assets/scripts/ui/city-tribute/CityTributeTableModel.ts
+@@ -448,12 +448,26 @@ export function cityUpgradeConditionLines(option: LargeTypeOption, tr: CityTribu
+     });
+ }
+ 
++/** 升級得到什麼（逐行）：官職格、稱號，並明講人口與金糧不會立刻增加；沒有下一級為空 */
++export function cityUpgradeGainLines(view: CityExpView, tr: CityTributeTr): string[] {
++    const posts = view.gains.find((g) => g.id === 'officers');
++    const title = view.gains.find((g) => g.id === 'title');
++    if (!posts || !title) return [];
++    return [
++        tr('ui.city_upgrade.gain_posts', '升級得到：官職格 {0}→{1}', posts.from, posts.to),
++        tr('ui.city_upgrade.gain_title', '稱號：{0}→{1}', title.from, title.to),
++        tr('ui.city_upgrade.gain_note', '人口、金糧不會馬上變多'),
++    ];
++}
++
+ /** 按升級鈕之前的確認框文字：選了大城類型的步驟要說類型之後不能再改 */
+ export function cityUpgradeConfirmText(view: CityExpView, largeType: CityLargeType | undefined, tr: CityTributeTr): string {
+     const next = view.nextTier ? view.nextTier.name : '';
+     const option = largeType === undefined ? undefined : view.largeTypeOptions.find((o) => o.id === largeType);
+-    if (cityUpgradeNeedsType(view) && option) return tr('ui.city_upgrade.confirm_type', '升為{0}，類型選「{1}」之後不能再改，確定升級？', next, option.label);
+-    return tr('ui.city_upgrade.confirm_plain', '升為{0}，確定升級？', next);
++    const ask = cityUpgradeNeedsType(view) && option
++        ? tr('ui.city_upgrade.confirm_type', '升為{0}，類型選「{1}」之後不能再改，確定升級？', next, option.label)
++        : tr('ui.city_upgrade.confirm_plain', '升為{0}，確定升級？', next);
++    return [...cityUpgradeGainLines(view, tr), ask].join('\n');
+ }
+ 
+ export type CityUpgradeBlock =
+@@ -479,6 +493,7 @@ export function cityUpgradeHint(view: CityExpView, chosen: CityLargeType | null,
+         y += h + BLOCK_GAP;
+     };
+     text(cityUpgradeGapLine(view, pick, tr), false);
++    for (const line of cityUpgradeGainLines(view, tr)) text(line, false);
+     if (cityUpgradeNeedsType(view)) {
+         text(tr('ui.city_upgrade.pick_type', '選擇大城類型'), false);
+         for (const o of view.largeTypeOptions) {
+diff --git a/i18n-requests/PROG-city-upgrade-gains.json b/i18n-requests/PROG-city-upgrade-gains.json
+new file mode 100644
+index 0000000000..7f6784826e
+--- /dev/null
++++ b/i18n-requests/PROG-city-upgrade-gains.json
+@@ -0,0 +1,40 @@
++{
++  "task": "PROG-city-upgrade-gains",
++  "requests": [
++    {
++      "key": "ui.city_upgrade.gain_posts",
++      "zhTW": "升級得到：官職格 {0}→{1}",
++      "screen": "city-tribute-table",
++      "maxWidth": 16,
++      "note": "升級提示與確認框；{0} 升級前官職格數；{1} 升級後官職格數。"
++    },
++    {
++      "key": "ui.city_upgrade.gain_title",
++      "zhTW": "稱號：{0}→{1}",
++      "screen": "city-tribute-table",
++      "maxWidth": 14,
++      "note": "升級提示與確認框；{0} 升級前規模名；{1} 升級後規模名。"
++    },
++    {
++      "key": "ui.city_upgrade.gain_note",
++      "zhTW": "人口、金糧不會馬上變多",
++      "screen": "city-tribute-table",
++      "maxWidth": 14,
++      "note": "升級提示與確認框：明講升級本身不增加人口與金糧收入，不要寫成獎勵。"
++    },
++    {
++      "key": "ui.city_upgrade.done_posts",
++      "zhTW": "{0}升為{1}，官職格開到 {2} 格",
++      "screen": "city-tribute-table",
++      "maxWidth": 18,
++      "note": "升級成功吐司；{0} 城名；{1} 規模名；{2} 官職格數。"
++    },
++    {
++      "key": "ui.opening.town_ready_gain",
++      "zhTW": "升級後官職格變多；人口、金糧不會馬上變多",
++      "screen": "opening-story",
++      "maxWidth": 22,
++      "note": "開場故事「可以升級」小卡第二行，接在 ui.opening.town_ready 之後。"
++    }
++  ]
++}
+diff --git a/tests/CityDevelopment.test.ts b/tests/CityDevelopment.test.ts
+index a17f869270..f4b6efd2f9 100644
+--- a/tests/CityDevelopment.test.ts
++++ b/tests/CityDevelopment.test.ts
+@@ -388,7 +388,7 @@ export function createCityDevelopmentSuite(): TestSuite {
+         assert.equals(false, capital.canUpgrade);
+         const picked = buildCityExpView('c', '測試城', { scale: 'middle', exp: 700, largeType: null }, ITEMS_GOOD, [], 'farm');
+         assert.isTrue(picked.canUpgrade);
+-        assert.isTrue(picked.gains.some((g) => g.id === 'specialty' && g.to.indexOf('時蔬糧包') >= 0));
++        assert.equals('officers,title', picked.gains.map((g) => g.id).join(), '只列現行真的會變的：官職格、稱號');
+     });
+ 
+     suite.test('存讀檔：旗標開時寫 cityDev、讀回一致；舊檔沒有欄位依人口推定；壞字串當預設；旗標關時快照沒有 cityDev', async () => {
+diff --git a/tests/CityUpgradeInterface.test.ts b/tests/CityUpgradeInterface.test.ts
+index 7045cdaadf..3758ec967d 100644
+--- a/tests/CityUpgradeInterface.test.ts
++++ b/tests/CityUpgradeInterface.test.ts
+@@ -15,6 +15,7 @@ import { OFFICIAL_NUMBERS, officialFitOf, officialPostsOfScale } from '../assets
+ import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
+ import seasonPayroll from '../assets/resources/data/season-payroll.provisional.json';
+ import type { SeasonPayrollConfig } from '../assets/scripts/core/economy/SeasonPayrollRule';
++import { cityUpgradeConfirmText, cityUpgradeGainLines } from '../assets/scripts/ui/city-tribute/CityTributeTableModel';
+ import { cityZhFallback } from '../assets/scripts/core/world/CityZhNames';
+ import { assert, TestSuite } from './TestRunner';
+ import { newGame, nextSeason, withFlag as withFirstYear } from './FirstYearSpringStreet.test';
+@@ -126,6 +127,21 @@ export function createCityUpgradeInterfaceSuite(): TestSuite {
+         assert.equals(false, checkCityUpgrade({ ...entry, exp: 19 }, ITEMS_NONE).ok, '經驗 19 不可升');
+     });
+ 
++    suite.test('升級得到什麼：只回官職格與稱號；確認框寫明人口、金糧不會馬上變多', async () => {
++        await withFlag(true, () => {
++            const s = makeSession(new MemoryStorageAdapter());
++            s.startNewGame(5);
++            const home = s.officerPostCities()[0]?.cityId ?? '';
++            setCityDev(s, home, { scale: 'ruined', exp: 20, largeType: null });
++            const check = s.cityScreen.cityUpgradeCheck(home);
++            assert.equals('officers:1>4,title:殘破小鎮>小城', (check.gains ?? []).map((g) => `${g.code}:${g.before}>${g.after}`).join());
++            const tr = (_k: string, zh: string, ...a: (string | number)[]) => zh.replace(/\{(\d)\}/g, (_m, i) => String(a[Number(i)]));
++            const view = s.cityScreen.cityExpView(home)!;
++            assert.equals('升級得到：官職格 1→4|稱號：殘破小鎮→小城|人口、金糧不會馬上變多', cityUpgradeGainLines(view, tr).join('|'));
++            assert.isTrue(cityUpgradeConfirmText(view, undefined, tr).includes('人口、金糧不會馬上變多'));
++        });
++    });
++
+     suite.test('非玩家的城：代碼 not_player_city；升級也拒絕', async () => {
+         await withFlag(true, () => {
+             const s = makeSession(new MemoryStorageAdapter());
+-- 
+2.43.0
+
