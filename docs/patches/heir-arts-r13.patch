@@ -1,0 +1,509 @@
+diff --git a/assets/resources/data/heir-arts-rules.json b/assets/resources/data/heir-arts-rules.json
+new file mode 100644
+index 0000000000..71eacd414e
+--- /dev/null
++++ b/assets/resources/data/heir-arts-rules.json
+@@ -0,0 +1,6 @@
++{
++  "provisional": true,
++  "_note": "暫定，待總PM裁決。只在 ?heirArts=1 生效。academyAwaken：學府結業時，父母奧義的傳承因子與子嗣綠色因子對得上的每一招各擲一次，機率＝min(cap, baseRate + 綠色等級 × perGreenLevel)。graduationGift：畢業評級達 minGrade 的親生子嗣，必得父母的一招奧義。",
++  "academyAwaken": { "baseRate": 0.25, "perGreenLevel": 0.1, "cap": 0.8 },
++  "graduationGift": { "minGrade": "A" }
++}
+diff --git a/assets/scripts/core/config/HeirArtsSwitch.ts b/assets/scripts/core/config/HeirArtsSwitch.ts
+new file mode 100644
+index 0000000000..4916e9c60e
+--- /dev/null
++++ b/assets/scripts/core/config/HeirArtsSwitch.ts
+@@ -0,0 +1,18 @@
++/** 子嗣傳承奧義（家學進戰場、學府覺醒、學府畢業贈送家傳奧義）預覽開關。預設關；預覽模式用網址參數 ?heirArts=1 開。 */
++import { previewSearch } from '../systems/PreviewUrl';
++
++let override: boolean | null = null;
++
++/** 測試用；null＝照網址參數 */
++export function setHeirArtsOverride(value: boolean | null): void {
++    override = value;
++}
++
++export function heirArtsEnabled(): boolean {
++    if (override !== null) return override;
++    try {
++        return new URLSearchParams(previewSearch()).get('heirArts') === '1';
++    } catch {
++        return false;
++    }
++}
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index c7ee764aff..6936d9742a 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -123,6 +123,8 @@ import type { AcademyKnowledgeLedger } from '../systems/nurture/AcademyKnowledge
+ import { type AcademyGraduationWireResult } from '../systems/nurture/AcademyGraduationWire';
+ import { academyGraduationWireResultOf, academyLastGraduateOf, prepareAcademyGraduation, stampAcademyGraduate } from '../systems/nurture/AcademyGraduationRule';
+ import { recordNewbornFamilyArts } from '../systems/LineageBirthArtWiring';
++import { heirArtsEnabled } from '../config/HeirArtsSwitch';
++import { academyHeirArts, withFamilyArt } from '../systems/HeirArts';
+ import type { AcademyStateSnapshot } from '../systems/nurture/AcademyTypes';
+ import { calculatePrestigeGain, clanPrestigeTierOf } from '../systems/GenerationalLegacy';
+ import { clanPrestigeBenefitOf } from '../systems/MvpLoopController';
+@@ -2306,8 +2308,13 @@ export class GameSession implements AcademyRecordPort {
+         // 血量等照結業後能力重算（童年值不帶上戰場）
+         const settled = settleAcademyVitals(stampAcademyGraduate(plan, granted, this._clock.state.totalSeasonsElapsed), this.adultTemplateOf(generalId));
+         // 第一年改造：六少年念完學府轉成年版
+-        const stamped = this.isReworkSave() ? this._promoteGraduatedYouth(general, settled) : settled;
+-        const result = academyGraduationWireResultOf(plan, stamped);
++        let stamped = this.isReworkSave() ? this._promoteGraduatedYouth(general, settled) : settled;
++        // ?heirArts=1：結業擲覺醒＋贈送家傳奧義（先培育、先學府兩種順序都走這裡）
++        const heir = heirArtsEnabled() ? academyHeirArts(stamped, this._roster.getAll(), applied.grade) : null;
++        if (heir && heir.inheritedUltimates.length > 0) stamped = { ...stamped, inheritedUltimates: heir.inheritedUltimates };
++        const result: AcademyGraduationWireResult & { heirArts?: { awakened: Array<{ ultimateId: string; fromFather: boolean }>; giftUltimateId: string | null } } =
++            academyGraduationWireResultOf(plan, stamped);
++        if (heir) result.heirArts = { awakened: heir.awakened, giftUltimateId: heir.giftUltimateId };
+         // 連線券來源（SUP-11）：結業一次（冪等鍵含學員），S 評級領較多；入帳走 reward.claim
+         await this._claimSupportTickets([graduationTicketClaim(generalId, applied.grade)], io);
+         this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === generalId ? stamped : g)));
+@@ -9511,7 +9518,12 @@ export class GameSession implements AcademyRecordPort {
+         if (!general || !this.checkSortieDeployable(generalId).eligible) {
+             return null;
+         }
+-        return buildBattleConfig(general, faction);
++        return buildBattleConfig(this.withHeirArt(general), faction);
++    }
++
++    /** ?heirArts=1：已啟用的家學奧義併進 inheritedUltimates（只供讀取；戰場、出征提示、武將頁同一份） */
++    public withHeirArt<T extends GeneralConfig>(general: T): T {
++        return heirArtsEnabled() ? withFamilyArt(general, this._lineage.familyArt?.[general.id]) : general;
+     }
+ 
+     /** 直接指定等級（除錯 / 劇情獎勵）；等級內經驗歸零 */
+diff --git a/assets/scripts/core/systems/HeirArts.ts b/assets/scripts/core/systems/HeirArts.ts
+new file mode 100644
+index 0000000000..09a7930492
+--- /dev/null
++++ b/assets/scripts/core/systems/HeirArts.ts
+@@ -0,0 +1,92 @@
++/**
++ * HeirArts — 子嗣傳承奧義的純規則（不依賴 cc；開關由呼叫端判斷）。
++ *
++ * - 家學奧義：已啟用的紀錄在讀取時併進 inheritedUltimates，不寫回存檔。
++ * - 學府結業：先擲覺醒（與培育同一套父母奧義＋綠色因子候選），再依評級贈送一招家傳奧義。
++ * - 亂數由孩子與奧義 id 派生，不動 session 的亂數序。係數在 data/heir-arts-rules.json（暫定）。
++ */
++import type { FamilyArtRecord } from '../shared-base/SharedBaseTypes';
++import { createSeededRng } from '../economy/GeneralTradeDecision';
++import { childUltimateCandidates, unlockInheritedUltimate, type InheritedUltimate } from './ChildUltimateAwaken';
++import rulesRaw from '../../../resources/data/heir-arts-rules.json';
++import ultimatesRaw from '../../../resources/data/master/ultimate-definitions.json';
++
++export const HEIR_ARTS_RULES = rulesRaw;
++
++const DEFINITIONS = (ultimatesRaw.data as Array<{ id: string; inheritanceGeneId?: string }>)
++    .map((d) => ({ ultimateId: d.id, inheritanceGeneId: d.inheritanceGeneId ?? '' }));
++
++const GRADE_ORDER = ['D', 'C', 'B', 'A', 'S'];
++
++export interface HeirArtsGeneral {
++    id: string;
++    fatherId?: string | null;
++    motherId?: string | null;
++    genes?: ReadonlyArray<{ id?: string; type?: string; level?: number }>;
++    ultimateSlots?: ReadonlyArray<{ slot: number; ultimateId: string }>;
++    inheritedUltimates?: readonly InheritedUltimate[];
++}
++
++/** 已啟用的家學奧義併進 inheritedUltimates；沒有、未啟用或已持有時原物件回傳 */
++export function withFamilyArt<T extends object>(general: T, record: FamilyArtRecord | undefined): T {
++    if (!record?.activated) return general;
++    const owned = (general as HeirArtsGeneral).inheritedUltimates ?? [];
++    const { list, added } = unlockInheritedUltimate(owned, record.artId, record.fromParentIds[0] ?? '');
++    return added ? { ...general, inheritedUltimates: list } : general;
++}
++
++export function academyAwakenProbability(greenGeneLevel: number): number {
++    const t = HEIR_ARTS_RULES.academyAwaken;
++    const level = Number.isFinite(greenGeneLevel) && greenGeneLevel > 0 ? greenGeneLevel : 0;
++    return Math.min(t.cap, t.baseRate + level * t.perGreenLevel);
++}
++
++export interface AcademyHeirArtsResult {
++    inheritedUltimates: InheritedUltimate[];
++    /** 覺醒到的奧義 */
++    awakened: Array<{ ultimateId: string; fromFather: boolean }>;
++    /** 畢業贈送的家傳奧義；沒送為 null */
++    giftUltimateId: string | null;
++}
++
++/**
++ * 學府結業的覺醒與贈送。父母只看本身的奧義欄位（與培育覺醒同一來源）。
++ * 贈送順序：父母欄位由前到後（同欄位父先）；已持有的跳過。
++ */
++export function academyHeirArts(
++    child: Readonly<HeirArtsGeneral>,
++    roster: ReadonlyArray<Readonly<HeirArtsGeneral>>,
++    grade: string,
++): AcademyHeirArtsResult {
++    const parents = [child.fatherId, child.motherId]
++        .map((pid) => (pid ? roster.find((g) => g.id === pid) : undefined))
++        .filter((p): p is Readonly<HeirArtsGeneral> => p !== undefined)
++        .map((p) => ({
++            parentUid: p.id,
++            ultimateIds: [...(p.ultimateSlots ?? [])].sort((a, b) => a.slot - b.slot).map((s) => s.ultimateId)
++                .filter((id) => DEFINITIONS.some((d) => d.ultimateId === id)),
++        }));
++    const genes = (child.genes ?? []).map((g) => ({ id: g.id ?? '', type: g.type ?? '', level: g.level ?? 0 }));
++    const candidates = childUltimateCandidates({ genes }, parents, DEFINITIONS);
++    let owned = [...(child.inheritedUltimates ?? [])];
++    const awakened: AcademyHeirArtsResult['awakened'] = [];
++    for (const c of candidates) {
++        if (owned.some((u) => u.ultimateId === c.ultimateId)) continue;
++        if (!(createSeededRng(`heir-academy|${child.id}|${c.ultimateId}`)() < academyAwakenProbability(c.greenGeneLevel))) continue;
++        owned = unlockInheritedUltimate(owned, c.ultimateId, c.sourceParentUid).list;
++        awakened.push({ ultimateId: c.ultimateId, fromFather: c.sourceParentUid === child.fatherId });
++    }
++    let giftUltimateId: string | null = null;
++    if (GRADE_ORDER.indexOf(grade) >= GRADE_ORDER.indexOf(HEIR_ARTS_RULES.graduationGift.minGrade)) {
++        // 保守取招：欄位最低的先（同欄位父先於母），不因因子對得上就跳送高階招
++        const pool = parents
++            .flatMap((p) => p.ultimateIds.map((id, order) => ({ id, from: p.parentUid, order })))
++            .sort((a, b) => a.order - b.order);
++        const gift = pool.find((x) => !owned.some((u) => u.ultimateId === x.id));
++        if (gift) {
++            owned = unlockInheritedUltimate(owned, gift.id, gift.from).list;
++            giftUltimateId = gift.id;
++        }
++    }
++    return { inheritedUltimates: owned, awakened, giftUltimateId };
++}
+diff --git a/assets/scripts/ui/core/HeirArtsNotice.ts b/assets/scripts/ui/core/HeirArtsNotice.ts
+new file mode 100644
+index 0000000000..ea1bcd5b84
+--- /dev/null
++++ b/assets/scripts/ui/core/HeirArtsNotice.ts
+@@ -0,0 +1,24 @@
++/** ?heirArts=1：學府結業覺醒或獲贈家傳奧義時的提示（結果沒帶 heirArts 就什麼都不做）。 */
++import { childUltimateAwakenLine } from '../../core/systems/UltimateScriptLines';
++import ultimatesRaw from '../../../resources/data/master/ultimate-definitions.json';
++
++export interface HeirArtsGraduation {
++    general?: { name: string };
++    heirArts?: { awakened: ReadonlyArray<{ ultimateId: string; fromFather: boolean }>; giftUltimateId: string | null };
++}
++
++export function heirUltimateName(id: string): string {
++    return (ultimatesRaw.data as Array<{ id: string; name: string }>).find((d) => d.id === id)?.name ?? id;
++}
++
++export function heirArtsNotice(result: object, toast: (message: string) => void, lookup: (key: string) => string): void {
++    const { general, heirArts } = result as HeirArtsGraduation;
++    if (!general || !heirArts) return;
++    const names = heirArts.awakened.map((a) => heirUltimateName(a.ultimateId));
++    if (heirArts.giftUltimateId) names.push(heirUltimateName(heirArts.giftUltimateId));
++    if (names.length === 0) return;
++    const head = heirArts.awakened.length > 0 ? `${childUltimateAwakenLine(general.name, heirArts.awakened[0].fromFather)}　` : '';
++    const key = 'ui.heirarts.graduation';
++    const text = lookup(key);
++    toast(head + (text && text !== key ? text : '家傳奧義：{0}').replace('{0}', names.join('、')));
++}
+diff --git a/assets/scripts/ui/core/SortieSetupController.ts b/assets/scripts/ui/core/SortieSetupController.ts
+index 422db6fc78..9a25b3f1a2 100644
+--- a/assets/scripts/ui/core/SortieSetupController.ts
++++ b/assets/scripts/ui/core/SortieSetupController.ts
+@@ -114,6 +114,8 @@ export interface SortieSetupDeps {
+     /** 本場開打時會用的天氣（與戰場同一個來源）；null＝沒有關卡 */
+     weather?: () => Weather | null;
+     session: {
++        /** 併入已啟用的家學奧義（?heirArts=1） */
++        withHeirArt?(general: GeneralConfig): GeneralConfig;
+         readonly leadGeneralId: string | null;
+         readonly sortieSupport: SortieSupport;
+         readonly military: MilitaryReserve;
+@@ -564,7 +566,7 @@ export class SortieSetupController {
+     deputyCastText(general: GeneralConfig | null | undefined, commander: GeneralConfig): string {
+         const src = general ? this._deps.deputyCast?.(commander) : null;
+         if (!general || !src) return '';
+-        return deputyCastLineOf(deputyCastNamesOf(general, src), (key) => this._deps.lookup?.(key));
++        return deputyCastLineOf(deputyCastNamesOf(this._deps.session.withHeirArt?.(general) ?? general, src), (key) => this._deps.lookup?.(key));
+     }
+ 
+     /** 羈絆士氣提示（開關關閉、無加成時 visible=false）；名單與 BattleSceneLoader.configureBondMorale 相同 */
+@@ -807,7 +809,9 @@ export class SortieSetupController {
+     }
+ 
+     private _rosterGenerals(): readonly GeneralConfig[] {
+-        return this._deps.session.roster ?? this._deployable();
++        const list = this._deps.session.roster ?? this._deployable();
++        const merge = this._deps.session.withHeirArt?.bind(this._deps.session);
++        return merge ? list.map((g) => merge(g)) : list;
+     }
+ 
+     private _sortieRecords(): SortieRosterRecord[] {
+diff --git a/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts b/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts
+index a00b7071d3..1720fb9192 100644
+--- a/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts
++++ b/assets/scripts/ui/general-detail/GeneralDetailPortraitWire.ts
+@@ -129,7 +129,7 @@ function contextOf(): GeneralDetailContext | null {
+     const roster = ownedLivingGenerals(session.roster);
+     const at = roster.findIndex((g) => g.id === general.id);
+     return {
+-        general,
++        general: session.withHeirArt?.(general) ?? general,
+         // 不在名冊（看別人）時沒有第幾位，也不能換人
+         index: Math.max(0, at),
+         total: at >= 0 ? roster.length : 0,
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 99f59bde3e..722ce510b9 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -42,6 +42,7 @@ import { academyRunCountersOf, settleAcademyAchievements } from '../../core/syst
+ import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
+ import { academyTraitDisplayName } from '../core/AcademyChronicleText';
+ import { applyFinalAllocToGeneral, applyOugiFallback, finalAllocStateFor, generalStatsOf, resolveOugiFor, shouldOpenFinalAlloc, finalAllocSkillName } from '../../core/systems/nurture/AcademyFinalAllocApply';
++import { heirArtsNotice, heirUltimateName, type HeirArtsGraduation } from '../core/HeirArtsNotice';
+ import { openAcademyFinalAllocOverlay } from '../core/AcademyFinalAllocOverlay';
+ import { studentHeroOf, studentShadowOf } from '../coreux/AcademyMobileArt';
+ import type { AcademyFinalAllocState } from '../../core/systems/nurture/AcademyFinalAllocation';
+@@ -2624,7 +2625,11 @@ export class LobbyScene extends Component {
+             },
+             mountHost: (bindings) => this._mountPreviewScreenHost('AcademyGraduationHost', 'academy-graduation-result-screen', bindings),
+             // 結業改送 academy.graduate（PROG-2-12701）：快照取自權威端修業紀錄，畫面端只帶學員
+-            graduate: (generalId) => new AcademyApiClient(services().api).graduate(generalId),
++            graduate: async (generalId) => {
++                const result = await new AcademyApiClient(services().api).graduate(generalId);
++                heirArtsNotice(result, (message) => services().event.emit('SHOW_TOAST', { message, duration: 3 }), (key) => services().i18n.t(key));
++                return result;
++            },
+             view: () => ({
+                 lookup: (key: string): string => services().i18n.t(key),
+                 tacticName: (id) => skillNameOf(id) ?? this._academyTacticNames?.get(id) ?? inspiredTacticName(id),
+@@ -2643,7 +2648,12 @@ export class LobbyScene extends Component {
+             finalAlloc: async (result) => {
+                 const general = result.general;
+                 const state = finalAllocStateFor(general);
+-                const ougi = resolveOugiFor(general, result.grade);
++                // ?heirArts=1：這次贈送了家傳奧義就改顯示它（親生子沒有固有技能與專屬欄）
++                const heirGift = (result as HeirArtsGraduation).heirArts?.giftUltimateId ?? null;
++                const baseOugi = resolveOugiFor(general, result.grade);
++                const ougi = heirGift && baseOugi.kind !== 'innate_upgrade'
++                    ? { unlocked: true, kind: 'exclusive_skill' as const, skillId: heirGift, reason: null }
++                    : baseOugi;
+                 if (!shouldOpenFinalAlloc(state, ougi)) return null;
+                 // 加點視窗開著時提示條先收著排隊，視窗關掉後依序補播，內容不丟
+                 this._holdBanners('academyFinalAlloc', true);
+@@ -2653,7 +2663,7 @@ export class LobbyScene extends Component {
+                         stats: generalStatsOf(general), state, ougi,
+                         studentPaths: studentHeroOf(general.id, general), studentShadow: studentShadowOf(general),
+                         lookup: (key: string): string => services().i18n.t(key),
+-                        skillName: (id) => finalAllocSkillName(id, skillNameOf, (key) => services().i18n.t(key)),
++                        skillName: (id) => finalAllocSkillName(id, (x) => (x === heirGift ? heirUltimateName(x) : skillNameOf(x)), (key) => services().i18n.t(key)),
+                     });
+                 } finally {
+                     this._holdBanners('academyFinalAlloc', false);
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
+index ba76263d42..080a522b43 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
+@@ -604,7 +604,8 @@ function explainedGeneralId(ctx: LobbySortieSetupContext): string | null {
+ }
+ 
+ function generalById(ctx: LobbySortieSetupContext, id: string): GeneralConfig | undefined {
+-    return (services().session.roster ?? []).find((g) => g.id === id) ?? ctx.generals.find((g) => g.id === id);
++    const found = (services().session.roster ?? []).find((g) => g.id === id) ?? ctx.generals.find((g) => g.id === id);
++    return found ? services().session.withHeirArt?.(found) ?? found : undefined;
+ }
+ 
+ async function refreshExplainCard(ctx: LobbySortieSetupContext): Promise<void> {
+diff --git a/i18n-requests/1228-heir-arts.json b/i18n-requests/1228-heir-arts.json
+new file mode 100644
+index 0000000000..4f39b7accb
+--- /dev/null
++++ b/i18n-requests/1228-heir-arts.json
+@@ -0,0 +1,12 @@
++{
++  "task": "子嗣傳承奧義（?heirArts=1，預設關）",
++  "requests": [
++    {
++      "key": "ui.heirarts.graduation",
++      "zhTW": "家傳奧義：{0}",
++      "screen": "學府結業時的提示條（預覽版開關）",
++      "maxWidth": 24,
++      "note": "{0}＝一到數招奧義名，以頓號分隔"
++    }
++  ]
++}
+diff --git a/tests/HeirArts.test.ts b/tests/HeirArts.test.ts
+new file mode 100644
+index 0000000000..8164ecabb8
+--- /dev/null
++++ b/tests/HeirArts.test.ts
+@@ -0,0 +1,170 @@
++/**
++ * HeirArts — 子嗣傳承奧義三項（預覽開關 ?heirArts=1）：
++ * ③啟用後的家學奧義進戰場、出征提示、武將頁；④學府結業擲覺醒；⑤結業贈送家傳奧義。開關關閉時與原行為相同。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { sessionAcademyRig } from './AcademyApiRig';
++import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import type { PersistedAcademyRecord } from '../assets/scripts/core/services/GameAcademySaveStore';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { heirArtsEnabled, setHeirArtsOverride } from '../assets/scripts/core/config/HeirArtsSwitch';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { academyAwakenProbability, academyHeirArts, HEIR_ARTS_RULES } from '../assets/scripts/core/systems/HeirArts';
++import { recordNewbornFamilyArts } from '../assets/scripts/core/systems/LineageBirthArtWiring';
++import { activateFamilyArt } from '../assets/scripts/core/systems/LineageFamilyArtRecord';
++import { SHARED_BASE_SAVE_KEYS } from '../assets/scripts/core/shared-base/SharedBaseTypes';
++import { GeneralUnit, type GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { Faction } from '../assets/scripts/shared/CommonEnums';
++import { sortieSkillHintOf } from '../assets/scripts/ui/core/SortieSkillHint';
++import { buildSkills } from '../assets/scripts/ui/general-detail/GeneralDetailModel';
++import { heirArtsNotice } from '../assets/scripts/ui/core/HeirArtsNotice';
++import { createAcademySnapshot } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
++import { AcademyId } from '../assets/scripts/core/systems/nurture/AcademyTypes';
++import { YINGCHUAN_GIMMICK } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
++
++const DAD = {
++    id: 'dad', name: '父', age: 45, str: 80, lea: 70, int: 40, pol: 30, cha: 40,
++    ultimateSlots: [1, 2].map((slot) => ({ slot, ultimateId: `ult-zhang-fei-${slot}`, unlockReincarnation: slot, isExclusive: true })),
++} as unknown as GeneralConfig;
++const KID = {
++    id: 'child-a', name: '少主', age: 16, fatherId: 'dad', motherId: 'mom', str: 30, lea: 30, int: 30, pol: 30, cha: 30, hp: 500,
++    genes: [{ id: 'gene_shout', type: 'green', level: 5 }],
++} as unknown as GeneralConfig;
++
++function snapshot(str: number) {
++    const s = createAcademySnapshot({
++        worldSeed: 'w', clanUuid: 'clan', childId: 'child-a', academyId: AcademyId.YINGCHUAN, admissionTurn: 0,
++        initialStats: { str: 30, lea: 30, int: 30, pol: 30, cha: 30 },
++    }, YINGCHUAN_GIMMICK);
++    return { ...s, graduated: true, stats: { str, lea: str, int: str, pol: str, cha: str }, learnedTactics: [] };
++}
++
++async function graduate(flag: boolean, str = 600, roster: GeneralConfig[] = [DAD, KID]) {
++    let draws = 0;
++    const session = new GameSession(1);
++    session.setRosterStore(new InMemoryRosterStore(roster.map((g) => ({ ...g }))));
++    session.setRandomSource(() => { draws += 1; return 0.4; });
++    setHeirArtsOverride(flag);
++    try {
++        const result = await session.graduateFromAcademy('child-a', snapshot(str));
++        return { session, result: result!, draws, kid: session.roster.find((g) => g.id === 'child-a')! };
++    } finally {
++        setHeirArtsOverride(null);
++    }
++}
++
++function withArt(activated: boolean): GameSession {
++    const session = new GameSession(1);
++    const kid = { ...KID, age: 20, genes: [], pol: 90, graduationRating: 'B', graduatedSeason: 0 } as unknown as GeneralConfig;
++    session.setRosterStore(new InMemoryRosterStore([DAD, kid]));
++    let slice = recordNewbornFamilyArts(undefined, [DAD, { ...kid, age: 0 }], ['mom'], 1);
++    if (activated) slice = activateFamilyArt(slice, 'child-a');
++    session.lineageSlicePort.write(SHARED_BASE_SAVE_KEYS.lineage, slice);
++    return session;
++}
++
++const ids = (list: readonly { ultimateId: string }[] | undefined): string => (list ?? []).map((u) => u.ultimateId).join(',');
++
++export function createHeirArtsSuite(): TestSuite {
++    const suite = new TestSuite('HeirArts (子嗣傳承奧義 ?heirArts=1)');
++
++    suite.test('預設關；只有預覽版帶 heirArts=1 才開', () => {
++        const g = globalThis as { location?: unknown };
++        const before = g.location;
++        try {
++            g.location = { search: '?heirArts=1' };
++            setPreviewUrlSwitches(false);
++            assert.isFalse(heirArtsEnabled());
++            setPreviewUrlSwitches(true);
++            assert.isTrue(heirArtsEnabled());
++            g.location = { search: '' };
++            assert.isFalse(heirArtsEnabled());
++        } finally {
++            setPreviewUrlSwitches(false);
++            g.location = before;
++        }
++    });
++
++    suite.test('③ 啟用的家學奧義進戰場、出征提示、武將頁；不寫回名冊', () => {
++        const session = withArt(true);
++        const kid = session.roster.find((g) => g.id === 'child-a')!;
++        setHeirArtsOverride(true);
++        try {
++            const config = session.getBattleConfig('child-a', Faction.Player)!;
++            assert.equals('ult-zhang-fei-1', ids(config.inheritedUltimates));
++            assert.equals('ult-zhang-fei-1', new GeneralUnit(config).ultimateSlots.map((s) => s.ultimateId).join(','));
++            const merged = session.withHeirArt(kid);
++            assert.equals('ult-zhang-fei-1', sortieSkillHintOf(merged).ultimateIds.join(','));
++            const view = buildSkills({ general: merged, ultimates: new Map(), tactics: new Map(), lookup: (k: string) => k } as never);
++            assert.lengthEquals(1, view.ultimates);
++            assert.isTrue(kid.inheritedUltimates === undefined);
++        } finally {
++            setHeirArtsOverride(null);
++        }
++    });
++
++    suite.test('③ 未啟用或開關關閉時戰場設定不帶', () => {
++        setHeirArtsOverride(true);
++        try {
++            assert.isTrue(withArt(false).getBattleConfig('child-a', Faction.Player)!.inheritedUltimates === undefined);
++        } finally {
++            setHeirArtsOverride(null);
++        }
++        assert.isTrue(withArt(true).getBattleConfig('child-a', Faction.Player)!.inheritedUltimates === undefined);
++    });
++
++    suite.test('④⑤ 沒培育過直接進學府：A 級以上必得父母一招，覺醒依因子擲', async () => {
++        const { kid, result } = await graduate(true);
++        assert.isTrue(result.grade === 'S' || result.grade === 'A', result.grade);
++        const heir = (result as unknown as { heirArts: { giftUltimateId: string; awakened: unknown[] } }).heirArts;
++        assert.isTrue(!!heir.giftUltimateId);
++        assert.equals(ids(kid.inheritedUltimates), ids(result.general.inheritedUltimates));
++        assert.isTrue(ids(kid.inheritedUltimates).includes(heir.giftUltimateId));
++        const toasts: string[] = [];
++        heirArtsNotice(result, (m) => toasts.push(m), (k) => k);
++        assert.isTrue(toasts[0].includes('家傳奧義：'));
++    });
++
++    suite.test('⑤ 畫面走的 academy.graduate 命令出口帶回 heirArts', async () => {
++        const session = new GameSession(1);
++        session.setRosterStore(new InMemoryRosterStore([{ ...DAD }, { ...KID }]));
++        session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++        const rig = sessionAcademyRig(session, createLocalApi(new PlayerSaveService(new MemoryStorageAdapter()), { now: () => 1_000 }));
++        session.setAcademyRecord({ committed: snapshot(600), before: null, action: null, acknowledged: true } as unknown as PersistedAcademyRecord);
++        setHeirArtsOverride(true);
++        try {
++            const out = await rig.api.graduate('child-a') as unknown as { heirArts?: { giftUltimateId: string | null } };
++            assert.equals('ult-zhang-fei-2', out.heirArts?.giftUltimateId ?? '');
++        } finally {
++            setHeirArtsOverride(null);
++        }
++    });
++
++    suite.test('④ 覺醒機率讀資料檔；低評級只擲覺醒不贈送；沒有父母奧義什麼都不給', () => {
++        const t = HEIR_ARTS_RULES.academyAwaken;
++        assert.equals(Math.min(t.cap, t.baseRate + 5 * t.perGreenLevel), academyAwakenProbability(5));
++        let hit = 0;
++        for (let i = 0; i < 2000; i++) {
++            const out = academyHeirArts({ ...KID, id: `k${i}` }, [DAD], 'C');
++            assert.isTrue(out.giftUltimateId === null);
++            hit += out.awakened.length;
++        }
++        const rate = hit / 2000;
++        assert.isTrue(Math.abs(rate - academyAwakenProbability(5)) < 0.04, `實測 ${rate}`);
++        assert.equals(0, academyHeirArts(KID, [], 'S').inheritedUltimates.length);
++    });
++
++    suite.test('開關關閉：結業名冊與亂數抽取次數不受影響', async () => {
++        const off = await graduate(false);
++        const on = await graduate(true);
++        assert.isTrue(off.kid.inheritedUltimates === undefined);
++        assert.isFalse('heirArts' in off.result);
++        assert.equals(on.draws, off.draws);
++        const strip = (g: GeneralConfig) => JSON.stringify({ ...g, inheritedUltimates: undefined }).replace(/"at":\d+/g, '"at":0');
++        assert.equals(strip(off.kid), strip(on.kid));
++    });
++
++    return suite;
++}
