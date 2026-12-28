@@ -1,11 +1,13 @@
 // 城市成長模擬（純函式，只跑經驗與升級；不含銀兩、糧花費，不含產業成長）。
-// 活動來源與每季次數讀 city-growth.activities.json（與本檔同目錄，可用 ACTIVITIES 覆寫）。
+// 活動定義（id／actor／exp／cap／repeatMul）直接讀 CITY_ROOT 內的 city-exp.provisional.json（r32 正式表，32 項）。
+// 玩法清單與每季次數仍在 city-growth.activities.json（ACTIVITIES 可覆寫）；其 id 必須存在於 r32 表，否則啟動即報錯。
 // 城碼目錄預設為本檔上層的兄弟 worktree（../../../city），可用 CITY_ROOT 覆寫。
 //
-// 執行（需先在 CITY_ROOT 內套好補丁，且 3klife 的 node_modules 內有 ts-node）：
-//   TS_NODE_TRANSPILE_ONLY=1 TS_NODE_PROJECT=tools_node/cloud-sim/tsconfig.city-growth.json \
+// 執行（r32 已含全部城市功能，不需套補丁；3klife 的 node_modules 內有 ts-node）：
+//   CITY_ROOT=../city32 TS_NODE_TRANSPILE_ONLY=1 TS_NODE_PROJECT=tools_node/cloud-sim/tsconfig.city-growth.json \
 //     node -r ts-node/register tools_node/cloud-sim/city-growth.ts
-// 環境變數：SEED（預設 1）、RUNS（每種玩法局數，預設 20）、SEASONS（預設 40）、STRATEGY（strong|mid|weak|all，預設 all）
+// 環境變數：SEED（預設 1）、RUNS（每種玩法局數，預設 20）、SEASONS（預設 40）、STRATEGY（strong|mid|weak|all，預設 all）、
+//           ITEMS_LEVEL（若設，十項產業全部設為此值；用於大城→都城閘門的敏感度測試，預設用活動檔 items）
 
 import * as fs from 'fs';
 import * as path from 'path';
@@ -27,7 +29,9 @@ for (const a of expTable.activities) ACTOR_OF[a.id] = a.actor;
 const SCALES: string[] = ['ruined', 'small', 'middle', 'large', 'capital'];
 const PLAYER = 'P';
 const NPCS = ['N1', 'N2', 'N3'];
-const ITEMS = plan.items;
+const ITEMS: Record<string, number> = process.env.ITEMS_LEVEL
+    ? Object.fromEntries(Object.keys(plan.items).map((k) => [k, Number(process.env.ITEMS_LEVEL)]))
+    : plan.items;
 const SPY: number = plan.seasonsPerYear;
 const OFFICERS: number = plan.officerCount;
 const UPG: number = plan.upgradesPerSeason;
@@ -71,6 +75,8 @@ interface RunResult {
     playerFirst: Record<string, number | null>;   // 玩家城：各階首次達成季（null=未達）
     npcFirst: Record<string, number | null>[];    // 其他城：各城各階首次達成季
     actionsAtFirstStep: number | null;            // 殘破→小城前已做的玩家活動數
+    gainByActor: Record<string, number>;          // 玩家城累計經驗依 actor 分（含 locals／citizen）
+    gainTotal: number;
 }
 
 function runOne(strategy: string, seed: number): RunResult {
@@ -84,6 +90,8 @@ function runOne(strategy: string, seed: number): RunResult {
     let actions = 0;
     let actionsAtFirstStep: number | null = null;
     const npcIdx = NPCS.map((id) => id);
+    const gainByActor: Record<string, number> = {};
+    let gainTotal = 0;
 
     for (let season = 1; season <= SEASONS; season++) {
         // 玩家活動（byPlayer，全部計入；換季由 recordActivity 自動清計數）
@@ -92,12 +100,18 @@ function runOne(strategy: string, seed: number): RunResult {
             state = r.state;
             counters = r.counters;
             actions++;
+            gainByActor[a.actor] = (gainByActor[a.actor] ?? 0) + r.gained;
+            gainTotal += r.gained;
         }
         // 當地累積（玩家城與其他城都跑一次 localsSeasonGrowth）
         for (const id of [PLAYER, ...npcIdx]) {
             const r = dev.localsSeasonGrowth(state, counters, id, season, fbFirst);
             state = r.state;
             counters = r.counters;
+            if (id === PLAYER) {
+                gainByActor.locals = (gainByActor.locals ?? 0) + r.gained;
+                gainTotal += r.gained;
+            }
         }
         // 玩家城：每季最多 UPG 次，符合條件才升
         for (let u = 0; u < UPG; u++) {
@@ -118,7 +132,7 @@ function runOne(strategy: string, seed: number): RunResult {
             }
         });
     }
-    return { playerFirst, npcFirst, actionsAtFirstStep };
+    return { playerFirst, npcFirst, actionsAtFirstStep, gainByActor, gainTotal };
 }
 
 function quantile(xs: number[], q: number): number | null {
@@ -153,7 +167,12 @@ function main(): void {
             console.log(summarize(`玩家城→${sc}`, results.map((x) => x.playerFirst[sc])));
         }
         const firstActs = results.map((x) => x.actionsAtFirstStep).filter((x): x is number => x != null);
-        console.log(`  殘破→小城前玩家活動數 中位=${quantile(firstActs, 0.5) ?? 'n/a'}`);
+        console.log(`  殘破→小城前玩家活動數 中位=${quantile(firstActs, 0.5) ?? 'n/a'}  (p10/p90)=${quantile(firstActs, 0.1) ?? 'n/a'}/${quantile(firstActs, 0.9) ?? 'n/a'}`);
+        const shares = results.map((x) => ((x.gainByActor.merchant ?? 0) / Math.max(1, x.gainTotal)) * 100);
+        const merchantTotalShare = results.reduce((s, x) => s + (x.gainByActor.merchant ?? 0), 0) / Math.max(1, results.reduce((s, x) => s + x.gainTotal, 0)) * 100;
+        console.log(`  買賣(merchant: trading+shop_open)占總經驗 中位=${(quantile(shares, 0.5) ?? 0).toFixed(1)}%  合計占比=${merchantTotalShare.toFixed(1)}%  平均總經驗=${(results.reduce((s, x) => s + x.gainTotal, 0) / results.length).toFixed(0)}`);
+        const byActorKeys = [...new Set(results.flatMap((x) => Object.keys(x.gainByActor)))];
+        console.log(`  各 actor 占總經驗(合計): ${byActorKeys.map((k) => `${k}=${((results.reduce((s, x) => s + (x.gainByActor[k] ?? 0), 0) / Math.max(1, results.reduce((s, x) => s + x.gainTotal, 0))) * 100).toFixed(1)}%`).join(' ')}`);
         for (const sc of SCALES.slice(1)) {
             const all: Array<number | null> = [];
             for (const x of results) for (const n of x.npcFirst) all.push(n[sc]);

@@ -1,14 +1,14 @@
 {
-  "_note": "占位示例，非建議值。活動清單與每季次數將被換掉（等 C 線新清單）。每季次數未查證遊戲行動點上限（待查），此處僅為讓腳本可跑。",
-  "placeholder": true,
+  "_note": "玩法清單（r32 版）。活動 id 全部取自 r32 的 city-exp.provisional.json（32 項，腳本啟動時驗證）。每季次數為本檔暫定，未查證遊戲行動點上限。",
+  "placeholder": false,
   "seasonsPerYear": 4,
-  "_seasonsPerYearNote": "假設值，未查證；若遊戲每年季數不同請改這裡",
+  "_seasonsPerYearNote": "與 r32 的 PlayerWarPace.ts、LifeProfileStore.ts 的 SEASONS_PER_YEAR = 4 一致",
   "officerCount": 4,
   "_officerCountNote": "假設：玩家可用武將數，general 類活動輪流分配給 g0..g3",
   "upgradesPerSeason": 1,
-  "_upgradesNote": "假設：玩家每季最多升一階",
+  "_upgradesNote": "假設：玩家每季最多升一階（未查證）",
   "items": {
-    "_note": "產業佔位值（未接 CityItemGrowth 成長）。大城→都城的產業閘門用這些值判定",
+    "_note": "產業固定值（未接 r32 的 CityItemGrowth，該檔標示『未接季結算、等欄位核准』）。大城→都城閘門 primaryMin=80，60 時不可能達成；以 ITEMS_LEVEL 做敏感度測試。",
     "commerce": 60, "tool": 60, "catering": 60, "population": 60, "construction": 60,
     "soil": 60, "fishing": 60, "herding": 60, "education": 60, "security": 60
   },
@@ -19,28 +19,28 @@
       { "activityId": "dom_diplomacy", "count": 3 },
       { "activityId": "dom_arms", "count": 3 },
       { "activityId": "dom_scouting", "count": 2 },
-      { "activityId": "outing_general", "count": 3 },
-      { "activityId": "season_product", "count": 2 },
-      { "activityId": "outing_morale", "count": 2 },
+      { "activityId": "outing", "count": 3 },
+      { "activityId": "work", "count": 2 },
+      { "activityId": "banquet", "count": 2 },
       { "activityId": "pop_growth", "count": 2 },
-      { "activityId": "market_sale", "count": 3 },
-      { "activityId": "caravan_trade", "count": 2 },
-      { "activityId": "life_market", "count": 1 }
+      { "activityId": "trading", "count": 3 },
+      { "activityId": "shop_open", "count": 2 },
+      { "activityId": "street_stall", "count": 1 }
     ],
     "mid": [
       { "activityId": "dom_farming", "count": 2 },
       { "activityId": "dom_commerce", "count": 2 },
       { "activityId": "dom_diplomacy", "count": 1 },
-      { "activityId": "outing_general", "count": 2 },
-      { "activityId": "season_product", "count": 1 },
-      { "activityId": "outing_morale", "count": 1 },
-      { "activityId": "market_sale", "count": 2 },
-      { "activityId": "caravan_trade", "count": 1 }
+      { "activityId": "outing", "count": 2 },
+      { "activityId": "work", "count": 1 },
+      { "activityId": "banquet", "count": 1 },
+      { "activityId": "trading", "count": 2 },
+      { "activityId": "shop_open", "count": 1 }
     ],
     "weak": [
       { "activityId": "dom_farming", "count": 1 },
-      { "activityId": "outing_general", "count": 1 },
-      { "activityId": "market_sale", "count": 1 }
+      { "activityId": "outing", "count": 1 },
+      { "activityId": "trading", "count": 1 }
     ]
   }
 }
