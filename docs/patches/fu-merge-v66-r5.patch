@@ -1,0 +1,853 @@
+diff --git a/assets/scripts/core/services/PlayerSaveService.ts b/assets/scripts/core/services/PlayerSaveService.ts
+index 23e2bd795..eddabbb3a 100644
+--- a/assets/scripts/core/services/PlayerSaveService.ts
++++ b/assets/scripts/core/services/PlayerSaveService.ts
+@@ -101,2 +101,3 @@ import { SAVE_VERSION_LATEST, saveVersionOf } from '../storage/SaveVersion';
+ import { migratePlayerSaveRaw } from '../storage/PlayerSaveMigrations';
++import { migrateFuMergeStores } from '../storage/FuMergeMigration';
+ import { normalizeLastCeremonyScore, normalizeYearSilverIncome } from '../systems/YearEndCeremonyRuntime';
+@@ -1415,2 +1416,4 @@ export class PlayerSaveService {
+         const snapshot = await this._readMain();
++        // 傅肜併傅彤：快照外的儲存跟著併（別的分頁寫過、本分頁停存時不動）
++        if (snapshot && await this.writable()) await migrateFuMergeStores(this._adapter, snapshot.gameTime?.currentYear ?? 0);
+         this._readRev = rev;
+diff --git a/assets/scripts/core/storage/FuMergeMigration.ts b/assets/scripts/core/storage/FuMergeMigration.ts
+index 4d85bc8eb..0575cb6cb 100644
+--- a/assets/scripts/core/storage/FuMergeMigration.ts
++++ b/assets/scripts/core/storage/FuMergeMigration.ts
+@@ -3,9 +3,12 @@
+  *
+- * 總開關預設關。開啟前還有沒處理的儲存（見 FU_MERGE_BLOCKERS），清空之前不可開。
+- * 不升版號、不加欄位、重跑結果不變。
+- * 原則：只改「這是哪位武將」的欄位（整個字串等於舊 id，或 | # __ 分隔的一段等於舊 id）；
+- * tally-death-…、mentor-…、child-… 這類複合代號是物件自己的編號，不改。
++ * 不升版號、不加欄位、重跑結果不變。整份存檔（含索引編碼欄位）與快照外的儲存都改；
++ * 只有待上傳命令原文（commandOutbox、sync.action-log）原樣保留。
+  */
+ 
+-export let FU_MERGE_ENABLED = false;
++import { decodeLordDeeds, decodeLordDict, encodeLordDeeds, encodeLordDict, LORD_DEEDS_PER_GENERAL } from '../../shared/LordDeedsCodec';
++import { mergeLordSummaries } from '../../shared/LordDeedsStore';
++import { lifeDictStamp } from '../../shared/LifeProfileStore';
++import { decodeLifeProfile, encodeLifeProfile, type LifeProfile } from '../../shared/LifeProfileCodec';
++
++export let FU_MERGE_ENABLED = true;
+ 
+@@ -14,9 +17,2 @@ export function setFuMergeForTest(on: boolean): void { FU_MERGE_ENABLED = on; }
+ 
+-/** 開啟前必須處理完的儲存 */
+-export const FU_MERGE_BLOCKERS: readonly string[] = [
+-    '索引編碼的欄位（主公事蹟與其字典、人物小傳）：要解碼重編',
+-    '快照外：mentor_cards（教官卡）、spirit_cards、generals_archive_l5、compact_ancestors、pending_delete_queue',
+-    '快照外：generals_active、generals_active_ids',
+-];
+-
+ const FROM = 'fu-shou';
+@@ -28,12 +24,12 @@ const VALUE_MAP: Readonly<Record<string, string>> = {
+ };
+-/** 只改清單上的根欄位；沒列的（含有自己編碼的欄位、待上傳命令原文）原樣保留 */
+-const ID_ROOTS = new Set(`leadGeneralId favoriteGeneralIds legendaryMentoringUsedIds firstMeetGeneralIds hallAssignments magistrateUid governanceAssignments
+-economy marketListings groceryMarket generalProductStock prison dynamicRelations relationEventKeys friendships friendshipPairs friendshipActionLog friendshipSeason
+-payrollGiftLog salaryLedger swornPacts marriageProposal familySynergy pedigreeProbes hiddenLineageProbes statProbes generalMind lifeSkills
+-idleProposals lifeWishClaimed findInquiries lifeBonds lifeChildren lifeStory lifeGossip streetEvent tallyLoyalty tallyHoldings tallyCards
+-inventoryRecords infusionRecords soulFragments familyState breedingBirthRecords bloodlineChildLedger bloodlineGrowthEvents funState lineage
+-lineageQueue factorFeedbackShownIds pendingLifespanDeaths yearAgingEvents academy lastAcademyGraduate friendBorrowLedger occupancy questState
+-hallAssignLog hallMissions missionSave generalDispatch allyAid tournament offlineInteractionLog sortiePresets nurture gachaMentorJournal
+-rewardMeta itemMeta collectionState storyMeta journalEntries farewellLetters mercenaries femaleSystem femaleSources annualRanking honorWall
+-worldStage worldOfficers worldRulers rivals npcMemory lifeEncounter lifePractice streetEncounter lifeStreetDay`.split(/\s+/));
++/** 待上傳命令原文：原樣保留 */
++const RAW_ROOTS = new Set(['commandOutbox']);
++/** 快照外、跟著存檔走的儲存 */
++export const FU_MERGE_STORE_KEYS: readonly string[] = [
++    'generals_active', 'generals_active_ids', 'mentor_cards', 'spirit_cards', 'generals_archive_l5', 'compact_ancestors', 'pending_delete_queue',
++    'branch_summaries', 'compaction_log', 'rollup_history', 'breeding_quota_records', 'battle_logs_recent', 'battle_logs_quarterly',
++];
++const LORD_ROOTS = ['lordDict', 'lordDeeds', 'lordSum', 'lifeProfile'];
++/** 兩人都在字典裡時，傅肜原本那格改放這個記號：其他編號不用動 */
++const TOMB = '~fu-merged';
+ /** 兩邊都有時相加；其餘數字取較高 */
+@@ -52,6 +48,34 @@ const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.i
+ 
++/** 改名後會撞到另一個既有物件代號的複合字串（例如兩張 tally-death-…-4），加尾碼分開 */
++let collisions: ReadonlyMap<string, string> = new Map();
++
++function plainRename(text: string): string {
++    return text.split(FROM).join(TO).split('FU_SHOU').join('FU_TONG').split('傅肜').join('傅彤');
++}
++
++const hasOld = (text: string): boolean => text.includes(FROM) || text.includes('FU_SHOU') || text.includes('傅肜');
++
+ function renameText(text: string): string {
+     if (Object.prototype.hasOwnProperty.call(VALUE_MAP, text)) return VALUE_MAP[text];
+-    if (!text.includes(FROM)) return text;
+-    return text.split(/(\||#|__)/).map((part) => (part === FROM ? TO : part)).join('');
++    if (!hasOld(text)) return text;
++    return collisions.get(text) ?? plainRename(text);
++}
++
++function findCollisions(value: unknown): Map<string, string> {
++    const all = new Set<string>();
++    const walk = (v: unknown): void => {
++        if (typeof v === 'string') all.add(v);
++        else if (Array.isArray(v)) v.forEach(walk);
++        else if (isObj(v)) for (const [k, x] of Object.entries(v)) { all.add(k); walk(x); }
++    };
++    walk(value);
++    const out = new Map<string, string>();
++    for (const text of all) {
++        if (!hasOld(text) || Object.prototype.hasOwnProperty.call(VALUE_MAP, text)) continue;
++        // 整段就是舊 id 的（指向這位武將）本來就該併；只有物件自己的編號要避開
++        if (text.split(/(\||#|__|:)/).includes(FROM)) continue;
++        const next = plainRename(text);
++        if (next !== text && all.has(next)) out.set(text, `${next}~m`);
++    }
++    return out;
+ }
+@@ -99,10 +123,3 @@ function rewrite(value: unknown, sum: boolean): unknown {
+ function asTong(entry: Obj): Obj {
+-    const out = rewrite(entry, false) as Obj;
+-    const retext = (v: unknown): unknown => {
+-        if (typeof v === 'string') return v.split('傅肜').join('傅彤');
+-        if (Array.isArray(v)) return v.map(retext);
+-        if (!isObj(v)) return v;
+-        return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, retext(x)]));
+-    };
+-    const named = retext(out) as Obj;
++    const named = rewrite(entry, false) as Obj;
+     const shift = (target: Obj): void => {
+@@ -136,4 +153,6 @@ function mergeRoster(roster: unknown[]): unknown[] {
+     const tong = rest[at] as Obj;
+-    let merged = tong;
+-    for (const other of shou) {
++    // 一位已逝、一位在世：以在世的那筆為底，免得合併後人沒了
++    const aliveShou = tong.status === 'dead' ? shou.findIndex((g) => g.status !== 'dead') : -1;
++    let merged = aliveShou >= 0 ? shou[aliveShou] : tong;
++    for (const other of aliveShou >= 0 ? [tong, ...shou.filter((_, i) => i !== aliveShou)] : shou) {
+         const slots = merged.tacticSlots;
+@@ -161,10 +180,175 @@ function unequipClashes(records: unknown[]): unknown[] {
+ 
++/** 主公事蹟／人物小傳：解碼、改指向傅彤、重新編碼 */
++function mergeLordFields(raw: Obj): Obj {
++    const state = Object.fromEntries(LORD_ROOTS.filter((k) => raw[k] !== undefined).map((k) => [k, raw[k]])) as Obj;
++    const dict = decodeLordDict(state.lordDict);
++    const ids = dict.readable ? dict.ids : [];
++    const from = ids.indexOf(FROM);
++    const to = ids.indexOf(TO);
++    const newIds = ids.map((id, i) => (i === from && to >= 0 ? TOMB : renameText(id)));
++    const out: Obj = {};
++    if (state.lordDict !== undefined) out.lordDict = dict.readable && ids.some(hasOld) ? encodeLordDict(newIds) : state.lordDict;
++    const moveKeys = (map: unknown, each: (value: string, id: string) => string, join: (a: string, b: string) => string | null): Obj => {
++        const next: Obj = {};
++        const entries = Object.entries(isObj(map) ? map : {}).sort((a, b) => Number(hasOld(a[0])) - Number(hasOld(b[0])));
++        for (const [id, value] of entries) {
++            let key = renameText(id);
++            const item = each(value as string, id);
++            if (next[key] !== undefined) {
++                const joined = key.includes('~kept') ? null : join(next[key] as string, item);
++                if (joined !== null) { next[key] = joined; continue; }
++                const base = key.split('~kept')[0];
++                let n = 1;
++                while (next[`${base}~kept${n}`] !== undefined) n++;
++                key = `${base}~kept${n}`;
++            }
++            next[key] = item;
++        }
++        return next;
++    };
++    if (state.lordDeeds !== undefined) {
++        out.lordDeeds = moveKeys(state.lordDeeds, (value, id) => {
++            if (id.includes('~kept') || !dict.readable) return value;
++            const d = decodeLordDeeds(value, ids);
++            if (!d.readable || !d.records.some((r) => hasOld(r.target))) return value;
++            return encodeLordDeeds(d.firstSeq, d.records.map((r) => ({ ...r, target: r.target === FROM ? TO : renameText(r.target) })), newIds);
++        }, (a, b) => {
++            const x = decodeLordDeeds(a, newIds);
++            const y = decodeLordDeeds(b, newIds);
++            if (!x.readable || !y.readable) return null;
++            const records = x.records.concat(y.records).sort((p, q) => p.season - q.season || p.minute - q.minute).slice(-LORD_DEEDS_PER_GENERAL);
++            const end = Math.max(x.firstSeq + x.records.length, y.firstSeq + y.records.length);
++            return encodeLordDeeds(Math.max(0, end - records.length), records, newIds);
++        });
++    }
++    if (state.lordSum !== undefined) out.lordSum = moveKeys(state.lordSum, (value) => value, mergeLordSummaries);
++    if (isObj(state.lifeProfile)) out.lifeProfile = mergeLife(state.lifeProfile, ids, newIds, from, to);
++    return out;
++}
++
++function mergeLife(save: Obj, ids: readonly string[], newIds: readonly string[], from: number, to: number): Obj {
++    const out: Obj = { ...save };
++    const stamp = typeof save.d === 'string' ? save.d : '';
++    const len = parseInt(stamp.split('.')[0], 36);
++    const fresh = Number.isInteger(len) && len >= 0 && len <= ids.length && lifeDictStamp(ids.slice(0, len)) === stamp;
++    if (fresh) out.d = lifeDictStamp(newIds.slice(0, len));
++    const index = (code: string): string => (to >= 0 && from >= 0 && parseInt(code, 36) === from ? to.toString(36) : code);
++    const remap = (text: unknown, fields: number): unknown => (typeof text !== 'string' || !fresh ? text
++        : text.split(',').map((item) => item.split('.').map((f, i) => (i < fields ? index(f) : f)).join('.')).join(','));
++    if (save.e !== undefined) out.e = remap(save.e, 2);
++    if (save.n !== undefined) out.n = remap(save.n, 1);
++    if (isObj(save.p)) {
++        const next: Obj = {};
++        const entries = Object.entries(save.p).sort((a, b) => Number(hasOld(a[0])) - Number(hasOld(b[0])));
++        for (const [id, value] of entries) {
++            const key = renameText(id);
++            const decoded = fresh && !id.includes('~kept') ? decodeLifeProfile(value, ids) : null;
++            let item = value as string;
++            if (decoded) {
++                const target = (t: string): string => (t === '' ? t : t === FROM ? TO : renameText(t));
++                decoded.relations = decoded.relations.map((r) => ({ ...r, target: target(r.target) })).filter((r) => r.target !== key);
++                decoded.events = decoded.events.map((e) => ({ ...e, target: target(e.target ?? '') }));
++                const prior = next[key] === undefined ? null : decodeLifeProfile(next[key], newIds);
++                item = encodeLifeProfile(prior ? joinProfiles(prior, decoded) : decoded, newIds);
++            } else if (next[key] !== undefined) continue;
++            next[key] = item;
++        }
++        out.p = next;
++    }
++    return out;
++}
++
++function joinProfiles(a: LifeProfile, b: LifeProfile): LifeProfile {
++    const rank = { fine: 2, mid: 1, coarse: 0 };
++    const places = new Map(a.places.map((p) => [p.id, p.count]));
++    for (const p of b.places) places.set(p.id, (places.get(p.id) ?? 0) + p.count);
++    const traits = { ...a.traits };
++    for (const key of Object.keys(traits) as (keyof typeof traits)[]) if (Math.abs(b.traits[key] ?? 0) > Math.abs(traits[key] ?? 0)) traits[key] = b.traits[key];
++    const have = new Set(a.relations.map((r) => `${r.target}|${r.kind}`));
++    const unknown = union(a.unknownEvents ?? [], b.unknownEvents ?? []) as NonNullable<LifeProfile['unknownEvents']>;
++    return {
++        ...a,
++        tier: rank[b.tier] > rank[a.tier] ? b.tier : a.tier,
++        job: a.job || b.job,
++        traits,
++        places: Array.from(places).map(([id, count]) => ({ id, count })),
++        skills: union(a.skills, b.skills) as string[],
++        relations: a.relations.concat(b.relations.filter((r) => !have.has(`${r.target}|${r.kind}`))),
++        events: union(a.events, b.events) as LifeProfile['events'],
++        ...(unknown.length ? { unknownEvents: unknown } : {}),
++    };
++}
++
++/** 兩邊都有傅肜傅彤時，敵方勢力名冊不可出現重複或和我方重複的人 */
++function dropDoubleOfficers(rivals: unknown, mine: boolean): unknown {
++    if (!isObj(rivals) || !Array.isArray(rivals.nations)) return rivals;
++    let seen = mine;
++    return {
++        ...rivals,
++        nations: rivals.nations.map((n) => {
++            if (!isObj(n) || !isObj(n.officerRoster) || !Array.isArray(n.officerRoster.officers)) return n;
++            const officers = n.officerRoster.officers.filter((o) => {
++                if (!isObj(o) || o.generalId !== TO) return true;
++                const keep = !seen;
++                seen = true;
++                return keep;
++            });
++            return { ...n, officerRoster: { ...n.officerRoster, officers } };
++        }),
++    };
++}
++
++/** 兩人各占一格時只留一格：同一人合併後不能出現兩次（退費規則不存在的系統不動，另送裁） */
++function releaseDoubles(raw: Obj): Obj {
++    const out: Obj = { ...raw };
++    const list = (v: unknown): Obj[] => (Array.isArray(v) ? (v as Obj[]) : []);
++    // 兩人都有時，拿掉「開始得晚」的那一位的全部格子；同時開始留傅彤
++    const keepFirst = (rows: Obj[], who: string, since: string): Obj[] => {
++        const start = (id: string): number => Math.min(...rows.filter((r) => r[who] === id).map((r) => Number(r[since]) || 0));
++        if (!rows.some((r) => r[who] === FROM) || !rows.some((r) => r[who] === TO)) return rows;
++        const drop = start(FROM) < start(TO) ? TO : FROM;
++        return rows.filter((r) => r[who] !== drop);
++    };
++    if (Array.isArray(raw.occupancy)) out.occupancy = keepFirst(list(raw.occupancy), 'personId', 'since');
++    if (isObj(raw.generalDispatch) && Array.isArray(raw.generalDispatch.active)) {
++        out.generalDispatch = { ...raw.generalDispatch, active: keepFirst(list(raw.generalDispatch.active), 'generalId', 'startedAtMs') };
++    }
++    if (Array.isArray(raw.governanceAssignments)) {
++        const rows = list(raw.governanceAssignments);
++        out.governanceAssignments = rows.some((r) => r.generalUid === TO) ? rows.filter((r) => r.generalUid !== FROM) : rows;
++    }
++    // 俘虜：我方已有其中一位→俘虜那筆移除（碎片另外相加，不給別的）；兩位都是俘虜→留一筆
++    if (isObj(raw.prison)) {
++        const mine = list(raw.roster).some((g) => g.id === FROM || g.id === TO);
++        let held = mine;
++        const keep = (id: unknown): boolean => {
++            if (id !== FROM && id !== TO) return true;
++            const first = !held;
++            held = true;
++            return first;
++        };
++        const prison: Obj = { ...raw.prison };
++        if (Array.isArray(prison.prisoners)) prison.prisoners = list(prison.prisoners).filter((r) => keep(r.targetUid));
++        if (Array.isArray(prison.pending)) prison.pending = list(prison.pending).filter((r) => keep(isObj(r.record) ? r.record.targetUid : undefined));
++        out.prison = prison;
++    }
++    return out;
++}
++
++const mentions = (value: unknown): boolean => hasOld(JSON.stringify(value) ?? '');
++
+ export function migrateFuMerge(raw: Record<string, unknown>): Record<string, unknown> {
+     if (!FU_MERGE_ENABLED) return raw;
+-    const text = JSON.stringify(raw);
+-    if (!text.includes(FROM) && !text.includes('FU_SHOU')) return raw;
++    const scan = Object.fromEntries(Object.entries(raw).filter(([k]) => !RAW_ROOTS.has(k)));
++    const lord = decodeLordDict(raw.lordDict);
++    if (!mentions(scan) && !lord.ids.some(hasOld)) return raw;
++    collisions = findCollisions(scan);
++    const hadBoth = (Array.isArray(raw.roster) ? raw.roster : []).some((g) => isObj(g) && (g.id === FROM || g.id === TO));
++    const fields = mergeLordFields(raw);
++    const single = releaseDoubles(raw);
+     const out: Record<string, unknown> = {};
+-    for (const [root, value] of Object.entries(raw)) {
+-        if (root === 'roster' && Array.isArray(value)) out[root] = mergeRoster(value);
+-        else if (!ID_ROOTS.has(root)) out[root] = value;
++    for (const [root, value] of Object.entries(single)) {
++        if (RAW_ROOTS.has(root)) out[root] = value;
++        else if (LORD_ROOTS.includes(root)) out[root] = fields[root] ?? value;
++        else if (root === 'roster' && Array.isArray(value)) out[root] = mergeRoster(value);
+         else if (root === 'inventoryRecords' && Array.isArray(value)) out[root] = rewrite(unequipClashes(value), false);
+@@ -172,3 +356,24 @@ export function migrateFuMerge(raw: Record<string, unknown>): Record<string, unk
+     }
++    if (out.rivals !== undefined && mentions(raw.rivals)) out.rivals = dropDoubleOfficers(out.rivals, hadBoth);
++    collisions = new Map();
+     return out;
+ }
++
++/** 快照外的儲存：讀檔時併一次；沒有舊 id 的不寫回 */
++export async function migrateFuMergeStores(store: {
++    get<T>(key: string): Promise<T | null>;
++    set<T>(key: string, value: T): Promise<void>;
++}, year = 0): Promise<void> {
++    if (!FU_MERGE_ENABLED) return;
++    // 冷封存依年、季分鍵
++    const cold: string[] = [];
++    for (let y = 1; y <= year; y++) for (let q = 1; q <= 4; q++) cold.push(`cold_archive_season_${y}_Q${q}`);
++    for (const key of FU_MERGE_STORE_KEYS.concat(cold)) {
++        const value = await store.get<unknown>(key);
++        if (value === null || value === undefined || !mentions(value)) continue;
++        collisions = findCollisions(value);
++        const next = key === 'generals_active' && Array.isArray(value) ? mergeRoster(value) : rewrite(value, false);
++        collisions = new Map();
++        await store.set(key, next);
++    }
++}
+diff --git a/assets/scripts/shared/LifeProfileStore.ts b/assets/scripts/shared/LifeProfileStore.ts
+index 0df8d4233..6fc6d0558 100644
+--- a/assets/scripts/shared/LifeProfileStore.ts
++++ b/assets/scripts/shared/LifeProfileStore.ts
+@@ -78,2 +78,7 @@ const stampOf = (ids: readonly string[]): string => `${ids.length.toString(36)}.
+ /** 目前字典是否仍是寫入檔案時的那一本（只增不改） */
++/** 字典戳記（改字典內容的轉換要跟著重蓋） */
++export function lifeDictStamp(ids: readonly string[]): string {
++    return stampOf(ids);
++}
++
+ function stampMatches(stamp: string | undefined, ids: readonly string[]): boolean {
+diff --git a/assets/scripts/shared/LordDeedsStore.ts b/assets/scripts/shared/LordDeedsStore.ts
+index 0fa6b91f0..791b163c6 100644
+--- a/assets/scripts/shared/LordDeedsStore.ts
++++ b/assets/scripts/shared/LordDeedsStore.ts
+@@ -181,2 +181,20 @@ function encodeSummary(s: Omit<ParsedSummary, 'readable'>): string {
+  */
++/** 兩筆總結併成一筆（傅肜併傅彤用）；讀不懂回 null */
++export function mergeLordSummaries(a: string, b: string): string | null {
++    const x = parseSummary(a);
++    const y = parseSummary(b);
++    if (!x.readable || !y.readable) return null;
++    const actions = new Map(x.actions);
++    for (const [kind, v] of y.actions) {
++        const u = actions.get(kind);
++        if (!u) { actions.set(kind, v); continue; }
++        const first = u.firstSeason - v.firstSeason || u.firstMinute - v.firstMinute;
++        const last = u.lastSeason - v.lastSeason || u.lastMinute - v.lastMinute;
++        const f = first <= 0 ? u : v;
++        const l = last >= 0 ? u : v;
++        actions.set(kind, { kind, count: u.count + v.count, firstSeason: f.firstSeason, firstMinute: f.firstMinute, lastSeason: l.lastSeason, lastMinute: l.lastMinute });
++    }
++    return encodeSummary({ stay: x.stay + y.stay, lastDay: Math.max(x.lastDay, y.lastDay), cur: Math.max(x.cur, y.cur), max: Math.max(x.max, y.max), actions });
++}
++
+ export function resolveLordBondId(raw: string, rosterIds: ReadonlySet<string>, mercenaryGenerals: ReadonlyMap<string, string>): string | null {
+diff --git a/assets/scripts/ui/coreux/AcademyMobileArt.ts b/assets/scripts/ui/coreux/AcademyMobileArt.ts
+index de9f4dbb5..a0fe1eec2 100644
+--- a/assets/scripts/ui/coreux/AcademyMobileArt.ts
++++ b/assets/scripts/ui/coreux/AcademyMobileArt.ts
+@@ -94,3 +94,3 @@ export const MODEST_STUDENT_PORTRAIT_IDS: readonly string[] = [
+     'ding-feng', 'dong-tu-na', 'dong-yun', 'dong-zhao', 'dong-zhuo', 'du-qiong', 'e-huan', 'fa-zheng',
+-    'fei-guan', 'fei-shi', 'fei-yi', 'fu-shou', 'fu-tong', 'gan-ning', 'gao-gan', 'gao-lan',
++    'fei-guan', 'fei-shi', 'fei-yi', 'fu-tong', 'gan-ning', 'gao-gan', 'gao-lan',
+     'gongsun-yuan', 'gongsun-zan', 'gou-fu', 'gu-yong', 'guan-ning', 'guan-suo', 'guan-xing', 'guan-yin-ping',
+diff --git a/tests/DialogueFestiveGift.test.ts b/tests/DialogueFestiveGift.test.ts
+index 57e9e216a..98e28cac2 100644
+--- a/tests/DialogueFestiveGift.test.ts
++++ b/tests/DialogueFestiveGift.test.ts
+@@ -252,3 +252,3 @@ export function createFestiveGiftLineSuite(): TestSuite {
+         const files = fs.readdirSync(dir).filter((n) => n.endsWith('.json'));
+-        assert.isTrue(files.length >= 235, `檔數 ${files.length}`);
++        assert.isTrue(files.length >= 234, `檔數 ${files.length}`);
+         for (const name of files) {
+diff --git a/tests/FirstYearLineSkip.test.ts b/tests/FirstYearLineSkip.test.ts
+index 43ea77561..56abae3e1 100644
+--- a/tests/FirstYearLineSkip.test.ts
++++ b/tests/FirstYearLineSkip.test.ts
+@@ -73,3 +73,3 @@ export function createFirstYearLineSkipSuite(): TestSuite {
+             // 這幾位的初見句全在名單上（叫主角或當失憶旅人），走通用招呼
+-            assert.equals('ahui-nan,fei-shi,fu-shou,guan-xing,liu-yan,lu-ling-qi,luo-xian,ma-liang,peng-yang,xu-shu,xun-yu,yu-fan,zhang-bao-enemy,zhang-xian', Array.from(new Set(silent.map((x) => x.split(':')[2]))).sort().join(','));
++            assert.equals('ahui-nan,fei-shi,guan-xing,liu-yan,lu-ling-qi,luo-xian,ma-liang,peng-yang,xu-shu,xun-yu,yu-fan,zhang-bao-enemy,zhang-xian', Array.from(new Set(silent.map((x) => x.split(':')[2]))).sort().join(','));
+             assert.isTrue(silent.every((x) => x.split(':')[1] === 'first_meet_protagonist'), silent.join());
+diff --git a/tests/FuMergeMigration.test.ts b/tests/FuMergeMigration.test.ts
+index 371c80621..2e0f8e4cd 100644
+--- a/tests/FuMergeMigration.test.ts
++++ b/tests/FuMergeMigration.test.ts
+@@ -5,5 +5,15 @@ import * as fs from 'fs';
+ import { assert, TestSuite } from './TestRunner';
+-import { FU_MERGE_BLOCKERS, FU_MERGE_ENABLED, migrateFuMerge, setFuMergeForTest } from '../assets/scripts/core/storage/FuMergeMigration';
++import { FU_MERGE_ENABLED, migrateFuMerge, setFuMergeForTest } from '../assets/scripts/core/storage/FuMergeMigration';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { record, recent } from '../assets/scripts/shared/LordDeedsStore';
++import { putRelation, readLifeProfile, updateLifeProfile } from '../assets/scripts/shared/LifeProfileStore';
++import { battleResumeSaveKey } from '../assets/scripts/core/systems/BattleResume';
+ 
+-const gen = (id: string, extra: Record<string, unknown> = {}) => {
++const gen = (id: string, extra: Record<string, unknown> = {}): any => {
++    // 傅肜已從資料移除：用傅彤的模板換回舊數值當舊存檔裡的那筆
++    if (id === 'fu-shou') {
++        return { ...gen('fu-tong'), id: 'fu-shou', name: '傅肜', str: 72, int: 48, lea: 62, pol: 40, cha: 63, luk: 45, hp: 1352, ep: 59, tacticSlots: [{ tacticId: 'tactic-tpl-tally-hundred-steps' }, { tacticId: 'tactic-tpl-you-qi-counter' }], ...extra };
++    }
+     const all = JSON.parse(fs.readFileSync('assets/resources/data/generals.json', 'utf8'));
+@@ -28,3 +38,2 @@ function both(): Record<string, any> {
+         friendshipPairs: { 'fu-shou|guan-yu': 3 },
+-        lordDict: 'x|y|fu-shou',
+     };
+@@ -34,3 +43,58 @@ const on = <T>(fn: () => T): T => {
+     setFuMergeForTest(true);
+-    try { return fn(); } finally { setFuMergeForTest(false); }
++    try { return fn(); } finally { setFuMergeForTest(true); }
++};
++
++
++const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
++const residual = (save: Record<string, unknown>): string[] => Object.entries(save)
++    .filter(([k, v]) => k !== 'commandOutbox' && /fu-shou|傅肜|FU_SHOU/.test(JSON.stringify(v) ?? '')).map(([k]) => k);
++
++let base: Promise<any> | null = null;
++/** 推 120 季（30 年）的真存檔 */
++function longSave(): Promise<any> {
++    base ??= (async () => {
++        const all = JSON.parse(fs.readFileSync('assets/resources/data/generals.json', 'utf8'));
++        const list = Array.isArray(all) ? all : all.generals ?? all.data;
++        const session = new GameSession();
++        session.setRosterStore(new InMemoryRosterStore([]));
++        session.setAutoSave(false);
++        session.setRandomSource(() => 0.5);
++        session.setGeneralTemplates(list);
++        await session.startNewGameWithStarters(5, list, {});
++        for (let i = 0; i < 120; i++) await session.advanceSeason();
++        return clone(session.createSnapshot(new Date(0)));
++    })();
++    return base.then(clone);
++}
++
++/** 把存檔裡的某人整個換成舊 id；索引編碼欄位之後用正式入口重寫 */
++function become(save: any, who: string, id: string, name: string): any {
++    const oldName = save.roster.find((g: any) => g.id === who).name;
++    for (const k of ['lordDict', 'lordDeeds', 'lordSum', 'lifeProfile']) delete save[k];
++    const text = JSON.stringify(save).replace(new RegExp(`(?<=["|#_:])${who}(?=["|#_:])`, 'g'), id);
++    const out = JSON.parse(text);
++    const g = out.roster.find((x: any) => x.id === id);
++    if (g.name === oldName) g.name = name;
++    return out;
++}
++
++function addHistory(save: any, ids: string[], other: string): void {
++    for (const id of ids) {
++        record(save, id, { kind: 'gift', target: other, result: 'success', season: 3, atSec: 100 });
++        record(save, other, { kind: 'visit', target: id, season: 4, atSec: 200 });
++        updateLifeProfile(save, id, 'fine', (p) => putRelation(p, { target: other, kind: 'sworn', strength: 70, cause: 'N', season: 2 }));
++        updateLifeProfile(save, other, 'fine', (p) => putRelation(p, { target: id, kind: 'companion', strength: 40, cause: 'N', season: 2 }));
++    }
++}
++
++/** 傅肜可能出現的各種身分（欄位照存檔根名放） */
++const SITUATIONS: Record<string, (s: any) => void> = {
++    出征: (s) => { s.generalDispatch = { ...(s.generalDispatch ?? {}), probe: { generalId: 'fu-shou' } }; },
++    學府: (s) => { s.academy = { ...(s.academy ?? {}), probe: ['fu-shou'] }; },
++    出巡: (s) => { s.missionSave = { ...(s.missionSave ?? {}), probe: { generalIds: ['fu-shou'] } }; },
++    被俘: (s) => { s.prison = { ...(s.prison ?? {}), probe: [{ generalId: 'fu-shou', name: '傅肜' }] }; },
++    結親: (s) => { s.familyState = { ...(s.familyState ?? {}), probe: { 'fu-shou': { spouseId: 'fu-shou' } } }; },
++    主將: (s) => { s.leadGeneralId = 'fu-shou'; },
++    縣令: (s) => { s.magistrateUid = 'fu-shou'; s.governanceAssignments = { ...(s.governanceAssignments ?? {}), probe: 'fu-shou' }; },
++    命令原文: (s) => { s.commandOutbox = [{ args: { generalId: 'fu-shou' } }]; },
+ };
+@@ -40,7 +104,8 @@ export function createFuMergeMigrationSuite(): TestSuite {
+ 
+-    suite.test('開關預設關：原物件原樣回傳；還有未處理的儲存', () => {
+-        assert.isFalse(FU_MERGE_ENABLED);
++    suite.test('開關預設開；關掉時原物件原樣回傳', () => {
++        assert.isTrue(FU_MERGE_ENABLED);
++        setFuMergeForTest(false);
+         const save = both();
+         assert.isTrue(migrateFuMerge(save) === save);
+-        assert.isTrue(FU_MERGE_BLOCKERS.length > 0);
++        setFuMergeForTest(true);
+     });
+@@ -62,6 +127,6 @@ export function createFuMergeMigrationSuite(): TestSuite {
+         assert.equals(70, out.tallyLoyalty['fu-tong'].loyalty);
+-        const tally = out.tallyCards['tally-death-fu-shou-4'];
++        const tally = out.tallyCards['tally-death-fu-tong-4'];
+         assert.equals('fu-tong', tally.sourceGeneralUid);
+         assert.equals('GEN_SHU_FU_TONG', tally.templateId);
+-        assert.equals('tally-death-fu-shou-4', tally.uid);
++        assert.equals('tally-death-fu-tong-4', tally.uid);
+         assert.equals(3, out.inventoryRecords.length);
+@@ -74,3 +139,3 @@ export function createFuMergeMigrationSuite(): TestSuite {
+         assert.equals('fu-tong', out.leadGeneralId);
+-        assert.equals('x|y|fu-shou', out.lordDict, '編碼欄位不亂改');
++        assert.isFalse(JSON.stringify(out).includes('fu-shou'), '整份 0 殘留');
+     }));
+@@ -80,3 +145,3 @@ export function createFuMergeMigrationSuite(): TestSuite {
+         const out = migrateFuMerge({ roster: [shou, { id: 'child-fu-shou-x-1', fatherId: 'fu-shou' }] }) as any;
+-        assert.equals('fu-tong', out.roster.find((g: any) => g.templateId)?.id);
++        assert.equals('fu-tong', out.roster.find((g: any) => g.id === 'fu-tong')?.id);
+         const g = out.roster.find((x: any) => x.id === 'fu-tong');
+@@ -85,3 +150,3 @@ export function createFuMergeMigrationSuite(): TestSuite {
+         assert.equals(1368, g.hp);
+-        const child = out.roster.find((x: any) => x.id === 'child-fu-shou-x-1');
++        const child = out.roster.find((x: any) => x.id === 'child-fu-tong-x-1');
+         assert.equals('fu-tong', child.fatherId);
+@@ -90,2 +155,120 @@ export function createFuMergeMigrationSuite(): TestSuite {
+ 
++    const check = async (save: any, before: number, label: string): Promise<any> => {
++        const out = migrateFuMerge(save) as any;
++        assert.equals('', residual(out).join(','), `${label}：殘留`);
++        assert.equals(before, out.roster.length, `${label}：人數`);
++        assert.equals(1, out.roster.filter((g: any) => g.id === 'fu-tong').length, `${label}：只有一位傅彤`);
++        assert.equals(JSON.stringify(out), JSON.stringify(migrateFuMerge(out)), `${label}：重複讀檔不變`);
++        const session = new GameSession();
++        session.setRosterStore(new InMemoryRosterStore([]));
++        session.setAutoSave(false);
++        await session.applySnapshot(clone(out));
++        assert.isTrue(session.roster.some((g) => g.id === 'fu-tong'), `${label}：讀得回來`);
++        await session.advanceSeason();
++        assert.equals('', residual(session.createSnapshot(new Date(0)) as any).join(','), `${label}：讀後換季`);
++        return out;
++    };
++
++    suite.test('30 年存檔：只有傅肜／兩個都有／只有傅彤', async () => {
++        const save = await longSave();
++        assert.isTrue(save.gameTime.totalSeasonsElapsed >= 120, '前提：推滿 30 年');
++        const [a, b, c] = save.roster.slice(1, 4).map((g: any) => g.id);
++        const only = become(clone(save), a, 'fu-shou', '傅肜');
++        addHistory(only, ['fu-shou'], c);
++        const o = await check(only, save.roster.length, '只有傅肜');
++        assert.equals('fu-tong', recent(o, c, 9).map((r) => r.target).join(','));
++        assert.equals(1, recent(o, 'fu-tong', 9).length);
++        assert.equals(c, readLifeProfile(o, 'fu-tong')?.relations[0]?.target);
++        assert.equals('fu-tong', readLifeProfile(o, c)?.relations[0]?.target);
++
++        const two = become(become(clone(save), b, 'fu-tong', '傅彤'), a, 'fu-shou', '傅肜');
++        addHistory(two, ['fu-tong', 'fu-shou'], c);
++        const t = await check(two, save.roster.length - 1, '兩個都有');
++        assert.equals(2, recent(t, 'fu-tong', 9).length, '兩人的事蹟都在');
++        assert.isTrue(recent(t, c, 9).every((r) => r.target === 'fu-tong'));
++        assert.equals('fu-tong', readLifeProfile(t, c)?.relations[0]?.target);
++        assert.equals(c, readLifeProfile(t, 'fu-tong')?.relations[0]?.target);
++
++        const tong = become(clone(save), b, 'fu-tong', '傅彤');
++        assert.isTrue(migrateFuMerge(tong) === tong, '只有傅彤：原物件原樣');
++    });
++
++    suite.test('各種身分下都改到傅彤、0 殘留；命令原文不動', async () => {
++        const save = await longSave();
++        const only = become(save, save.roster[1].id, 'fu-shou', '傅肜');
++        for (const set of Object.values(SITUATIONS)) set(only);
++        const out = migrateFuMerge(only) as any;
++        assert.equals('', residual(out).join(','));
++        assert.equals('fu-tong', out.leadGeneralId);
++        assert.equals('fu-tong', out.magistrateUid);
++        assert.equals('fu-tong', out.generalDispatch.probe.generalId);
++        assert.equals('fu-tong', out.prison.probe[0].generalId);
++        assert.equals('fu-tong', out.familyState.probe['fu-tong'].spouseId);
++        assert.equals('fu-shou', out.commandOutbox[0].args.generalId);
++    });
++
++    suite.test('已逝世：只有傅肜照樣改名；一死一活時留下在世的那位', () => on(() => {
++        const dead = migrateFuMerge({ roster: [gen('fu-shou', { status: 'dead' })] }) as any;
++        assert.equals('dead', dead.roster[0].status);
++        assert.equals('fu-tong', dead.roster[0].id);
++        for (const [tong, shou] of [['dead', 'active'], ['active', 'dead']]) {
++            const out = migrateFuMerge({ roster: [gen('fu-tong', { status: tong }), gen('fu-shou', { status: shou, level: 7 })] }) as any;
++            assert.equals(1, out.roster.length);
++            assert.equals('active', out.roster[0].status);
++            assert.equals(7, out.roster[0].level);
++        }
++    }));
++
++    suite.test('讀檔時快照外的儲存一起併，沒有舊 id 的不寫回', async () => {
++        const adapter = new MemoryStorageAdapter();
++        const service = new PlayerSaveService(adapter);
++        await adapter.set('player.save', await longSave());
++        await adapter.set('generals_active', [gen('fu-tong'), gen('fu-shou', { level: 9 })]);
++        await adapter.set('generals_active_ids', ['fu-shou', 'fu-tong']);
++        for (const key of ['mentor_cards', 'spirit_cards', 'generals_archive_l5', 'compact_ancestors', 'pending_delete_queue', 'cold_archive_season_2_Q1']) {
++            await adapter.set(key, [{ generalId: 'fu-shou', name: '傅肜' }]);
++        }
++        await service.load();
++        assert.equals(1, (await adapter.get<any[]>('generals_active'))!.length);
++        assert.equals('["fu-tong"]', JSON.stringify(await adapter.get('generals_active_ids')));
++        for (const key of ['mentor_cards', 'spirit_cards', 'generals_archive_l5', 'compact_ancestors', 'pending_delete_queue', 'cold_archive_season_2_Q1']) {
++            assert.equals('[{"generalId":"fu-tong","name":"傅彤"}]', JSON.stringify(await adapter.get(key)), key);
++        }
++    });
++
++    suite.test('兩人各占一格：只留先開始的；俘虜重複移除、碎片併入', () => on(() => {
++        const occ = (personId: string, since: number) => ({ personId, kind: 'academy', refId: personId, since, until: null });
++        const job = (generalId: string, startedAtMs: number) => ({ jobId: generalId, generalId, startedAtMs });
++        const captive = (targetUid: string) => ({ targetUid, targetName: 'x' });
++        const count = (v: unknown): number => JSON.stringify(v).split('"fu-tong"').length - 1;
++        const out = migrateFuMerge({
++            roster: [gen('fu-tong')],
++            occupancy: [occ('fu-tong', 9), occ('fu-shou', 3), occ('guan-yu', 1)],
++            generalDispatch: { active: [job('fu-tong', 5), job('fu-shou', 8)], completed: [], cooldowns: {} },
++            governanceAssignments: [{ task: 'a', generalUid: 'fu-shou' }, { task: 'b', generalUid: 'fu-tong' }],
++            prison: { prisoners: [captive('fu-shou'), captive('guan-yu')], pending: [{ record: captive('fu-shou'), target: { id: 'fu-shou' } }] },
++            soulFragments: { 'fu-shou': 4, 'fu-tong': 3 },
++            sortiePresets: { a: { generalIds: ['fu-shou', 'guan-yu', 'fu-tong'] } },
++        }) as any;
++        assert.equals('fu-tong:3,guan-yu:1', out.occupancy.map((r: any) => `${r.personId}:${r.since}`).join(','));
++        assert.equals(1, out.generalDispatch.active.length);
++        assert.equals(5, out.generalDispatch.active[0].startedAtMs);
++        assert.equals('b', out.governanceAssignments.map((r: any) => r.task).join(','));
++        assert.equals('guan-yu', out.prison.prisoners.map((r: any) => r.targetUid).join(','));
++        assert.equals(0, out.prison.pending.length);
++        assert.equals(7, out.soulFragments['fu-tong']);
++        assert.equals(1, count(out.sortiePresets), '同一隊只出現一次');
++        assert.equals('', residual(out).join(','));
++        assert.equals(JSON.stringify(out), JSON.stringify(migrateFuMerge(out)), '重複讀檔不再加碎片');
++        // 沒有我方、兩位都被俘：留一筆
++        const both2 = migrateFuMerge({ roster: [], prison: { prisoners: [captive('fu-shou'), captive('fu-tong')] } }) as any;
++        assert.equals(1, both2.prison.prisoners.length);
++    }));
++
++    suite.test('戰鬥暫存：隊伍裡有傅肜的舊暫存對不上（指紋不同），其餘不受影響', () => {
++        const key = (team: string): string => battleResumeSaveKey({ saveId: 'x', season: 1, leadId: 'a', leadProgress: '[]', rosterIds: [], cityTroops: 0, team });
++        assert.isTrue(key('fu-shou') !== key('fu-tong'));
++        assert.equals(key('guan-yu'), key('guan-yu'));
++    });
++
+     return suite;
+diff --git a/tests/HistoricalFlag.test.ts b/tests/HistoricalFlag.test.ts
+index 0848af830..8d71f328a 100644
+--- a/tests/HistoricalFlag.test.ts
++++ b/tests/HistoricalFlag.test.ts
+@@ -51,4 +51,4 @@ export function createHistoricalFlagSuite(): TestSuite {
+         assert.equals(0, result.errors.length);
+-        assert.equals(274, result.total);
+-        assert.equals(274, result.trueCount);
++        assert.equals(273, result.total);
++        assert.equals(273, result.trueCount);
+         assert.equals(0, result.falseCount);
+diff --git a/tests/LifeProfileStore.test.ts b/tests/LifeProfileStore.test.ts
+index 31f843322..b918864f4 100644
+--- a/tests/LifeProfileStore.test.ts
++++ b/tests/LifeProfileStore.test.ts
+@@ -271,3 +271,3 @@ export function createLifeProfileStoreSuite(): TestSuite {
+         // SyncServerRoots：只是伺服器欄位名單（'lifeProfile' 一筆），不讀寫資料
+-        const allowed = /(shared[\\/](LifeProfile\w+|LifeSchedule|HeroRelationSeeds|LordDeedsStore|LifeBiographyView)|GameSession|PlayerSaveService|SyncDeltaDefer|LifeProfileBattle|ServiceLoader|SyncServerRoots)\.ts$/;
++        const allowed = /(shared[\\/](LifeProfile\w+|LifeSchedule|HeroRelationSeeds|LordDeedsStore|LifeBiographyView)|GameSession|PlayerSaveService|SyncDeltaDefer|LifeProfileBattle|ServiceLoader|SyncServerRoots|FuMergeMigration)\.ts$/;
+         const users = files.filter((f) => /LifeProfile(Store|Codec)|\blifeProfile\b|lifeProfileOf/.test(fs.readFileSync(f, 'utf8'))).filter((f) => !allowed.test(f));
+diff --git a/tests/LifeSkills.test.ts b/tests/LifeSkills.test.ts
+index 7cb10eeaa..834826303 100644
+--- a/tests/LifeSkills.test.ts
++++ b/tests/LifeSkills.test.ts
+@@ -165,3 +165,3 @@ export function createLifeSkillsSuite(): TestSuite {
+ 
+-    suite.test('TC-LIFE-07 資料 fail-fast、場景 id、235 位名將、屬性推導', () => {
++    suite.test('TC-LIFE-07 資料 fail-fast、場景 id、234 位名將、屬性推導', () => {
+         const bad = JSON.parse(JSON.stringify(CFG)) as LifeSkillsConfig;
+@@ -194,3 +194,3 @@ export function createLifeSkillsSuite(): TestSuite {
+         for (const p of CFG.plannedScenes) assert.isFalse(scenes.has(p), `${p} 已入檔，請移出 plannedScenes`);
+-        // 235 位名將存在於 generals.json，技能 id 合法，等級 ≤ 3
++        // 234 位名將存在於 generals.json，技能 id 合法，等級 ≤ 3
+         const ids = new Set<string>([...CFG.skills.map(s => s.id), ...(readJson(path.join(DATA, "life-skill-catalog.json")).skills as Array<{ id: string }>).map(s => s.id)]);
+@@ -198,3 +198,3 @@ export function createLifeSkillsSuite(): TestSuite {
+         const keys = Object.keys(PROF.generals);
+-        assert.equals(235, keys.length);
++        assert.equals(234, keys.length);
+         for (const k of keys) {
+diff --git a/tests/LobbyLineService.test.ts b/tests/LobbyLineService.test.ts
+index 13af1c548..4ad929c71 100644
+--- a/tests/LobbyLineService.test.ts
++++ b/tests/LobbyLineService.test.ts
+@@ -49,3 +49,3 @@ export function createLobbyLineServiceSuite(): TestSuite {
+             const ids = Object.keys(file);
+-            assert.greaterOrEqual(235, ids.length);
++            assert.greaterOrEqual(234, ids.length);
+             for (const gid of ids) {
+diff --git a/tests/RecruitLineService.test.ts b/tests/RecruitLineService.test.ts
+index e52503730..7d05118f9 100644
+--- a/tests/RecruitLineService.test.ts
++++ b/tests/RecruitLineService.test.ts
+@@ -51,3 +51,3 @@ export function createRecruitLineServiceSuite(): TestSuite {
+ 
+-    suite.test('資料：235 位武將，每個情境句數正確（招募 3、升星 2、初見 2、外派 2）', () => {
++    suite.test('資料：234 位武將，每個情境句數正確（招募 3、升星 2、初見 2、外派 2）', () => {
+         for (const sit of RECRUIT_LINE_SITUATIONS) {
+@@ -55,3 +55,3 @@ export function createRecruitLineServiceSuite(): TestSuite {
+             const ids = Object.keys(file);
+-            assert.equals(235, ids.length, `${sit} 武將數`);
++            assert.equals(234, ids.length, `${sit} 武將數`);
+             for (const gid of ids) {
+diff --git a/tools_node/add-generals-batch2.js b/tools_node/add-generals-batch2.js
+index cfa8002ce..a4ba01dfb 100644
+--- a/tools_node/add-generals-batch2.js
++++ b/tools_node/add-generals-batch2.js
+@@ -23,3 +23,2 @@ const EXTRA_GENERALS = [
+   { id: "zhang-nan", name: "張南", faction: "shu", str: 70, int: 55, lea: 65, pol: 45, cha: 52, luk: 48, ep: 57, gender: "男", role: "Combat" },
+-  { id: "fu-shou", name: "傅肜", faction: "shu", str: 72, int: 48, lea: 62, pol: 40, cha: 55, luk: 45, ep: 55, gender: "男", role: "Combat" },
+ 
+diff --git a/tools_node/api-bypass-baseline.json b/tools_node/api-bypass-baseline.json
+index 0112139d1..3f5df6142 100644
+--- a/tools_node/api-bypass-baseline.json
++++ b/tools_node/api-bypass-baseline.json
+@@ -17,3 +17,3 @@
+       ],
+-      "reason": "讀檔時搬舊存檔的戰法（傅肜併傅彤，總開關預設關；總 PM 12/28 核准）"
++      "reason": "讀檔時搬舊存檔的戰法（傅肜併傅彤，總 PM 12/28 核准）"
+     },
+diff --git a/tools_node/remove-fu-shou.py b/tools_node/remove-fu-shou.py
+new file mode 100644
+index 000000000..e244c08ce
+--- /dev/null
++++ b/tools_node/remove-fu-shou.py
+@@ -0,0 +1,129 @@
++#!/usr/bin/env python3
++"""把傅肜（fu-shou）從資料檔移除（併入傅彤）。倉庫根目錄執行，可重跑。
++不動四個主翻譯檔（assets/resources/i18n），不刪任何圖檔。"""
++import glob
++import json
++import os
++import re
++
++OLD = 'fu-shou'
++ROOT = 'assets/resources/data'
++
++
++def is_old(v):
++    if not isinstance(v, str):
++        return False
++    return v == OLD or v.startswith('VIRT_FU_SHOU')
++
++
++def prune(v):
++    """拿掉鍵是傅肜的項目，和指向傅肜的清單列。"""
++    if isinstance(v, dict):
++        return {k: prune(x) for k, x in v.items() if k not in (OLD, 'fu_shou', 'smoke-' + OLD) and not k.startswith(OLD + '__')}
++    if isinstance(v, list):
++        out = []
++        for x in v:
++            if is_old(x):
++                continue
++            if isinstance(x, dict) and any(is_old(x.get(k)) for k in ('id', 'uid', 'generalId', 'child_uid', 'parent_uid')):
++                continue
++            out.append(prune(x))
++        return out
++    return v
++
++
++STYLES = ((2, (',', ': ')), (None, (',', ':')), (4, (',', ': ')), (None, (', ', ': ')), (1, (',', ': ')))
++
++
++def strings(v, out):
++    if isinstance(v, str):
++        out.add(v.strip())
++    elif isinstance(v, dict):
++        for x in v.values():
++            strings(x, out)
++    elif isinstance(v, list):
++        for x in v:
++            strings(x, out)
++
++
++def prune_line_tables():
++    """移除前先收集只屬於傅肜的句子，再從逐句清單拿掉（別人也用的句子保留）。"""
++    tables = ('minor-line-marks.json', 'first-year-skip-lines.json')
++    mine, others = set(), set()
++    for path in glob.glob(ROOT + '/**/*.json', recursive=True) + glob.glob('assets/resources/i18n/*.json'):
++        if os.path.basename(path) in tables:
++            continue
++        with open(path, encoding='utf-8') as f:
++            data = json.load(f)
++        if os.path.basename(path) == OLD + '.json':
++            strings(data, mine)
++            continue
++
++        def split(v):
++            if isinstance(v, dict):
++                for k, x in v.items():
++                    if k == OLD or k.startswith(OLD + '__'):
++                        strings(x, mine)
++                    else:
++                        split(x)
++            elif isinstance(v, list):
++                for x in v:
++                    split(x)
++            elif isinstance(v, str):
++                others.add(v.strip())
++        split(data)
++    gone = mine - others
++    for name in tables:
++        path = ROOT + '/' + name
++        with open(path, encoding='utf-8', newline='') as f:
++            text = f.read()
++        out = text
++        for line in gone:
++            quoted = re.escape(json.dumps(line, ensure_ascii=False))
++            out = re.sub(r'\n[ \t]*%s,(?=\r?\n)' % quoted, '', out)
++            out = re.sub(r',\r?\n[ \t]*%s(?=\r?\n)' % quoted, '', out)
++            out = re.sub(r'%s, ?' % quoted, '', out)
++            out = re.sub(r', ?%s' % quoted, '', out)
++        json.loads(out)
++        if out != text:
++            with open(path, 'w', encoding='utf-8', newline='') as f:
++                f.write(out)
++
++
++def main():
++    for path in glob.glob(ROOT + '/**/' + OLD + '.json', recursive=True):
++        os.remove(path)
++        if os.path.exists(path + '.meta'):
++            os.remove(path + '.meta')
++    # 兩張逐句清單：傅肜的原句從資料移除後，清單裡也要拿掉
++    prune_line_tables()
++    files = glob.glob(ROOT + '/**/*.json', recursive=True)
++    files.append('assets/resources/ui-spec/content/general-detail-overview-states-v1.json')
++    for path in files:
++        with open(path, encoding='utf-8', newline='') as f:
++            text = f.read()
++        if OLD not in text and '傅肜' not in text and '"fu_shou": {' not in text:
++            continue
++        data = json.loads(text)
++        if isinstance(data, dict) and data.get('generalId') == OLD:
++            os.remove(path)
++            if os.path.exists(path + '.meta'):
++                os.remove(path + '.meta')
++            continue
++        crlf = '\r\n' if '\r\n' in text else '\n'
++        body = text.replace('\r\n', '\n')
++        for indent, sep in STYLES:
++            if json.dumps(data, ensure_ascii=False, indent=indent, separators=sep) == body.rstrip('\n'):
++                out = json.dumps(prune(data), ensure_ascii=False, indent=indent, separators=sep)
++                out += '\n' * (len(body) - len(body.rstrip('\n')))
++                break
++        else:  # 一行一筆的手排檔：只拿掉那一行
++            out = re.sub(r'(?m)^[ \t]*"%s": .*\n' % OLD, '', body)
++            out = re.sub(r'(?ms)^    "smoke-%s": \{\n.*?^    \},?\n' % OLD, '', out)
++        if out != body:
++            with open(path, 'w', encoding='utf-8', newline='') as f:
++                f.write(out.replace('\n', crlf))
++
++
++if __name__ == '__main__':
++    main()
