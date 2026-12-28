@@ -1,0 +1,653 @@
+diff --git a/assets/resources/data/sandtable-territories.json b/assets/resources/data/sandtable-territories.json
+index 541747c92..d187a05f8 100644
+--- a/assets/resources/data/sandtable-territories.json
++++ b/assets/resources/data/sandtable-territories.json
+@@ -2,19 +2,21 @@
+   "version": 1,
+   "provisional": true,
+   "note": "PM 2026-10-21 暫定：東漢十三州作為領地（州節點）。世界沙盤（TIME-10）接入後可替換。名稱見 zh-TW／en／ja 的 territory.<id>.name。",
++  "effectCaps": { "grain_per_season": 100, "recruit_pct": 15, "fame_per_season": 30, "tournament_power_pct": 6 },
++  "unlockYearIndex": 2,
+   "territories": [
+-    { "id": "sili", "nameKey": "territory.sili.name" },
+-    { "id": "yu", "nameKey": "territory.yu.name" },
+-    { "id": "yan", "nameKey": "territory.yan.name" },
+-    { "id": "xu", "nameKey": "territory.xu.name" },
+-    { "id": "qing", "nameKey": "territory.qing.name" },
+-    { "id": "ji", "nameKey": "territory.ji.name" },
+-    { "id": "you", "nameKey": "territory.you.name" },
+-    { "id": "bing", "nameKey": "territory.bing.name" },
+-    { "id": "liang", "nameKey": "territory.liang.name" },
+-    { "id": "yi", "nameKey": "territory.yi.name" },
+-    { "id": "jing", "nameKey": "territory.jing.name" },
+-    { "id": "yang", "nameKey": "territory.yang.name" },
+-    { "id": "jiao", "nameKey": "territory.jiao.name" }
++    { "id": "sili", "nameKey": "territory.sili.name", "effect": { "type": "fame_per_season", "value": 3 } },
++    { "id": "yu", "nameKey": "territory.yu.name", "effect": { "type": "grain_per_season", "value": 20 } },
++    { "id": "yan", "nameKey": "territory.yan.name", "effect": { "type": "grain_per_season", "value": 20 }, "cupBonus": { "cups": ["官渡盃"], "value": 3 } },
++    { "id": "xu", "nameKey": "territory.xu.name", "effect": { "type": "grain_per_season", "value": 20 } },
++    { "id": "qing", "nameKey": "territory.qing.name", "effect": { "type": "recruit_pct", "value": 3 } },
++    { "id": "ji", "nameKey": "territory.ji.name", "effect": { "type": "recruit_pct", "value": 3 }, "cupBonus": { "cups": ["官渡盃"], "value": 3 } },
++    { "id": "you", "nameKey": "territory.you.name", "effect": { "type": "recruit_pct", "value": 4 } },
++    { "id": "bing", "nameKey": "territory.bing.name", "effect": { "type": "recruit_pct", "value": 3 } },
++    { "id": "liang", "nameKey": "territory.liang.name", "effect": { "type": "recruit_pct", "value": 4 } },
++    { "id": "yi", "nameKey": "territory.yi.name", "effect": { "type": "grain_per_season", "value": 25 }, "cupBonus": { "cups": ["夷陵盃"], "value": 3 } },
++    { "id": "jing", "nameKey": "territory.jing.name", "effect": { "type": "grain_per_season", "value": 20 }, "cupBonus": { "cups": ["赤壁盃", "長坂盃"], "value": 3 } },
++    { "id": "yang", "nameKey": "territory.yang.name", "effect": { "type": "fame_per_season", "value": 3 }, "cupBonus": { "cups": ["赤壁盃"], "value": 3 } },
++    { "id": "jiao", "nameKey": "territory.jiao.name", "effect": { "type": "fame_per_season", "value": 2 } }
+   ]
+ }
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 646a099a0..51d265cbc 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -69,6 +69,7 @@ import { appendAcquisitions, diffAcquisitions, normalizeAcquisitionLog, queryAcq
+ import { EMPTY_AI_ADAPTIVE_STREAK, nextAiAdaptiveStreak, normalizeAiAdaptiveStreak, type AiAdaptiveStreak } from '../systems/AiAdaptiveDifficulty';
+ import { effectiveSandtableStage, normalizeUnlockHistory, recordSandtableUnlock, sandtableShortCodeOf, sandtableStageIdOf, type SandtableStageId } from '../systems/SandtableProgress';
+ import { isSandtableTerritory } from '../systems/SandtableTerritories';
++import { sandtableBonus, sandtableEffectTable } from '../systems/SandtableEffects';
+ import { hallMissionToOfficerTask, type HallMissionOutcome } from '../systems/HallMissionSettlement';
+ import { battleFameGain, gainGeneralFame, hallMissionFameGain, loseGeneralFame, nextGeneralRankFame } from '../systems/GeneralRankProgress';
+ import { resolveHallDispatch, type HallDispatchResult } from '../systems/HallMissionDispatch';
+@@ -184,7 +185,7 @@ import {
+     appendOfflineBattleSnapshot, nextOfflineBattleSnapshotId, normalizeOfflineBattleSnapshots, offlineRaidJournal, CAMPAIGN_BATTLE_JOURNAL, type OfflineBattleInput, type OfflineBattleJournal, type OfflineBattleSnapshot,
+ } from '../systems/OfflineBattleSnapshot';
+ import {
+-    claimTournamentRewards, createTournamentState, normalizeTournamentState, pendingTournamentRewards, playTournamentSeries, registerTournamentTeam,
++    claimTournamentRewards, createTournamentState, normalizeTournamentState, pendingTournamentRewards, playTournamentSeries, registerTournamentTeam, tournamentVenueOf,
+     rolloverTournament, tournamentStatus, type TournamentEntrant, type TournamentSeasonReward, type TournamentEntryReason, type TournamentRegisterReason, type TournamentSeasonHistory, type TournamentSeriesResult,
+     type TournamentState, type TournamentStatus,
+ } from '../systems/TournamentLocal';
+@@ -6803,9 +6804,18 @@ export class GameSession implements AcademyRecordPort {
+         return claimed.rewards;
+     }
+ 
++    /** 插旗州與本季杯賽有交情時，陣容戰力加成（PROG-2-10095） */
++    private _sandtableCupEntrants(nowMs: number): ReturnType<GameSession['_tournamentEntrants']> {
++        const entrants = this._tournamentEntrants();
++        if (!sandtableEffectTable()) return entrants;
++        const cup = tournamentVenueOf(this._tournamentAt(nowMs).seasonIndex).cupName;
++        const pct = sandtableBonus(this._sandtableMarkerTerritories, undefined, cup).tournament_power_pct;
++        return pct ? entrants.map((e) => ({ ...e, power: e.power * (1 + pct / 100) })) : entrants;
++    }
++
+     /** 報名／重登錄：凍結目前陣容為鏡像快照（培育期每日 1 次、競賽期整季可替換 1 次）；不自動存檔 */
+     public registerTournament(nowMs: number): { ok: boolean; reason?: TournamentRegisterReason } {
+-        const result = registerTournamentTeam(this._tournamentAt(nowMs), this._tournamentEntrants(), nowMs);
++        const result = registerTournamentTeam(this._tournamentAt(nowMs), this._sandtableCupEntrants(nowMs), nowMs);
+         if ('reason' in result) return { ok: false, reason: result.reason };
+         this._tournament = result.state;
+         return { ok: true };
+@@ -8415,6 +8425,21 @@ export class GameSession implements AcademyRecordPort {
+         return plan;
+     }
+ 
++    /**
++     * 沙盤插旗的每季好處（PROG-2-10095，預覽版）：沒安裝效果表時什麼都不做。
++     * 兵源上限每次由太守府等級重算，不會越疊越高。
++     */
++    private _settleSandtableFlags(): void {
++        if (!sandtableEffectTable()) return;
++        const bonus = sandtableBonus(this._sandtableMarkerTerritories);
++        this._military = {
++            ...this._military,
++            food: Math.max(this._military.food, Math.min(this._military.foodCap, this._military.food + bonus.grain_per_season)),
++            cityTroopsCap: Math.floor(troopCapOfLevel(this._territoryLevel) * (1 + bonus.recruit_pct / 100)),
++        };
++        this._fame = Math.max(this._fame, Math.min(BASE_RESOURCE_CAPS.fame, this._fame + bonus.fame_per_season));
++    }
++
+     /** 季結時套用待生效的升級（GOV-08）。 */
+     private applyPendingTerritoryUpgrade(): void {
+         if (this._pendingTerritoryLevel === null) return;
+@@ -10299,6 +10324,7 @@ export class GameSession implements AcademyRecordPort {
+         );
+         if (advisorIntel > 0) this._prison = { ...this._prison, intel: this._prison.intel + advisorIntel };
+         this._military = { ...this._military, food: Math.min(this._military.foodCap, this._military.food + prisonYield.resource) };
++        this._settleSandtableFlags();
+         const governanceReport = this._buildGovernanceReport(reserveBeforeSettle, advance.previous.totalSeasonsElapsed);
+         const domesticOutcomeCues = buildDomesticSeasonCues({ food: Math.max(0, this._military.food - reserveBeforeSettle.food), cityTroops: Math.max(0, this._military.cityTroops - reserveBeforeSettle.cityTroops), gold: goldBonus });
+         // Without a bound wallet the gold bonus was not credited, so it must not be announced
+diff --git a/assets/scripts/core/systems/SandtableEffects.ts b/assets/scripts/core/systems/SandtableEffects.ts
+new file mode 100644
+index 000000000..b612facf4
+--- /dev/null
++++ b/assets/scripts/core/systems/SandtableEffects.ts
+@@ -0,0 +1,65 @@
++// @spec-source → doc_spec_1333 §6.3、doc_spec_1335 §6.6～6.7（PROG-2-10095，預覽版 ?sandtableV2=1）
++/**
++ * SandtableEffects — 沙盤插旗的每季好處（純邏輯）。
++ * 數值全在 data/sandtable-territories.json（暫定）；沒安裝資料時一律沒有效果。
++ */
++export type SandtableEffectType = 'grain_per_season' | 'recruit_pct' | 'fame_per_season';
++export type SandtableCapType = SandtableEffectType | 'tournament_power_pct';
++
++export interface SandtableTerritoryEffect {
++    readonly type: SandtableEffectType;
++    readonly value: number;
++    readonly cups: readonly string[];
++    readonly cupValue: number;
++}
++
++export interface SandtableEffectTable {
++    readonly unlockYearIndex: number;
++    readonly caps: Readonly<Record<SandtableCapType, number>>;
++    readonly effects: Readonly<Record<string, SandtableTerritoryEffect>>;
++}
++
++const TYPES: readonly SandtableEffectType[] = ['grain_per_season', 'recruit_pct', 'fame_per_season'];
++const positive = (value: unknown): number => (typeof value === 'number' && value > 0 ? value : 0);
++
++export function parseSandtableEffects(raw: unknown): SandtableEffectTable {
++    const data = (raw ?? {}) as { unlockYearIndex?: unknown; effectCaps?: Record<string, unknown>; territories?: unknown };
++    const caps = {} as Record<SandtableCapType, number>;
++    for (const type of [...TYPES, 'tournament_power_pct'] as SandtableCapType[]) caps[type] = positive(data.effectCaps?.[type]);
++    const effects: Record<string, SandtableTerritoryEffect> = {};
++    for (const row of Array.isArray(data.territories) ? data.territories : []) {
++        const item = row as { id?: string; effect?: { type?: SandtableEffectType; value?: unknown }; cupBonus?: { cups?: unknown; value?: unknown } };
++        if (!item?.id || !item.effect || !TYPES.includes(item.effect.type as SandtableEffectType) || !positive(item.effect.value)) continue;
++        effects[item.id] = {
++            type: item.effect.type as SandtableEffectType,
++            value: positive(item.effect.value),
++            cups: Array.isArray(item.cupBonus?.cups) ? (item.cupBonus!.cups as string[]) : [],
++            cupValue: positive(item.cupBonus?.value),
++        };
++    }
++    return { unlockYearIndex: positive(data.unlockYearIndex) || 1, caps, effects };
++}
++
++let installed: SandtableEffectTable | null = null;
++/** 預覽開關打開時由大廳安裝；傳 null 關掉 */
++export function installSandtableEffects(table: SandtableEffectTable | null): void { installed = table; }
++export function sandtableEffectTable(): SandtableEffectTable | null { return installed; }
++
++/** 所有已插旗州的合計（套上限）；cupName 有給才算杯賽加成 */
++export function sandtableBonus(markers: readonly string[], table: SandtableEffectTable | null = installed, cupName = ''): Record<SandtableCapType, number> {
++    const total: Record<SandtableCapType, number> = { grain_per_season: 0, recruit_pct: 0, fame_per_season: 0, tournament_power_pct: 0 };
++    if (!table) return total;
++    for (const id of markers) {
++        const effect = table.effects[id];
++        if (!effect) continue;
++        total[effect.type] += effect.value;
++        if (effect.cups.includes(cupName)) total.tournament_power_pct += effect.cupValue;
++    }
++    for (const type of Object.keys(total) as SandtableCapType[]) total[type] = Math.min(total[type], table.caps[type]);
++    return total;
++}
++
++/** 第幾個遊戲年（從 1 起）沙盤才出現 */
++export function sandtableYearLocked(totalSeasonsElapsed: number, table: SandtableEffectTable | null = installed): boolean {
++    return !!table && Math.floor(totalSeasonsElapsed / 4) + 1 < table.unlockYearIndex;
++}
+diff --git a/assets/scripts/ui/coreux/SandtableFlagPage.ts b/assets/scripts/ui/coreux/SandtableFlagPage.ts
+new file mode 100644
+index 000000000..309e459af
+--- /dev/null
++++ b/assets/scripts/ui/coreux/SandtableFlagPage.ts
+@@ -0,0 +1,153 @@
++/**
++ * SandtableFlagPage — 沙盤插旗頁與教學（預覽版 ?sandtableV2=1，預設關；PROG-2-10095）。
++ * 每州兩行：州名＋插旗鈕、插旗後的好處。插不插、插哪州由玩家決定。
++ */
++import { Node, Vec2 } from 'cc';
++import { SANDTABLE_MARKER_LIMIT } from '../../core/systems/SandtableMarkers';
++import type { SandtableEffectTable } from '../../core/systems/SandtableEffects';
++import type { SandtableTerritory } from '../../core/systems/SandtableTerritories';
++import type { OfficerUnlocks } from '../../core/systems/OfficerSnapshot';
++import { mountUiButton } from '../kit/UiButton';
++import { uiInk, uiLabel, uiMaterial, uiNode, uiPx, uiScroll, uiScrollSize, uiWrite } from '../kit/UiKitNodes';
++import { mountUiPopup } from '../kit/UiPopup';
++import { uxText, type UxLookup } from './UxText';
++
++export function sandtableV2Enabled(preview: boolean, search = ''): boolean {
++    return preview && /[?&]sandtableV2=1(&|$)/.test(search);
++}
++
++export const SANDFLAG_ZH: Readonly<Record<string, string>> = {
++    'ui.sandflag.title': '天下沙盤・插旗佔地',
++    'ui.sandflag.left': '可插旗 {0} 面（共 {1} 面）；一州最多插一面，插了不能拔',
++    'ui.sandflag.upgrade': '官位再升一級可多插旗',
++    'ui.sandflag.plant': '插旗',
++    'ui.sandflag.planted': '已插旗',
++    'ui.sandflag.full': '旗子用完了',
++    'ui.sandflag.close': '收起沙盤',
++    'ui.sandflag.after': '插旗後：{0}',
++    'ui.sandflag.active': '已生效：{0}',
++    'ui.sandflag.none': '（暫無好處，先放著）',
++    'ui.sandflag.grain_per_season': '每季多收 {0} 軍糧',
++    'ui.sandflag.recruit_pct': '本城兵源上限提高百分之 {0}',
++    'ui.sandflag.fame_per_season': '每季多 {0} 點名聲',
++    'ui.sandflag.cup': '{0}陣容戰力提高百分之 {1}',
++    'ui.sandflag.done': '{0}插旗成功，下一季起開始收好處',
++    'ui.academy.opportunity.confirm': '知道了',
++    'sandtable.guide.title': '天下沙盤怎麼玩',
++    'sandtable.guide.p1': '恭喜主公撐過第一年！這是「天下沙盤」，就是你桌上那堆小旗子，終於有人教你怎麼玩了。',
++    'sandtable.guide.p2': '規則簡單：挑一個州，插一面旗，那個州每季就會上繳點好處。不用開會、不用簽名、不用寫週報。',
++    'sandtable.guide.p3': '旗子數量有限，因為軍師說竹簡不夠削旗桿。請看準了再插。',
++    'sandtable.guide.p4': '每個州底下那行小字，就是插旗後的好處。看完再插，不吃虧。順便提醒：荊州那面旗，跟赤壁盃有點交情。',
++};
++
++export interface SandtableFlagView {
++    readonly territories: readonly SandtableTerritory[];
++    readonly table: SandtableEffectTable;
++    readonly stage: OfficerUnlocks['sandtableStage'];
++    markers(): readonly string[];
++    nameOf(territoryId: string): string;
++    /** 插旗；false 表示被拒絕 */
++    onPlace(territoryId: string): boolean;
++    onToast(message: string): void;
++}
++
++export function sandtableEffectText(id: string, table: SandtableEffectTable, lookup?: UxLookup): string {
++    const t = uxText(SANDFLAG_ZH, lookup);
++    const effect = table.effects[id];
++    if (!effect) return t('ui.sandflag.none');
++    const parts = [t(`ui.sandflag.${effect.type}`, String(effect.value))];
++    if (effect.cups.length && effect.cupValue) parts.push(t('ui.sandflag.cup', effect.cups.join('、'), String(effect.cupValue)));
++    return parts.join('；');
++}
++
++export function openSandtableFlagPage(host: Node, view: SandtableFlagView, lookup?: UxLookup): void {
++    const t = uxText(SANDFLAG_ZH, lookup);
++    let body: Node | null = null;
++    let width = 0;
++    let height = 0;
++    let scrolled = 0;
++    const popup = mountUiPopup(host, {
++        key: 'sandtable_flags', size: 'full', title: { literal: t('ui.sandflag.title') },
++        buttons: [{ id: 'sandflag.close', role: 'primary', text: { literal: t('ui.sandflag.close') } }],
++        close: { corner: true, mask: false },
++    }, (event) => {
++        if (event.type === 'relayout') { width = event.width; height = event.height; draw(); }
++        else if (event.type === 'close' || (event.type === 'press' && event.id === 'sandflag.close')) popup.destroy();
++    });
++    if (popup.content.getChildByName('Body')) return;
++
++    function draw(): void {
++        if (width <= 0) return;
++        body?.destroy();
++        body = uiNode(popup.content, 'Body');
++        const gap = uiPx(8);
++        const headH = uiPx(48);
++        const markers = view.markers();
++        const limit = view.stage ? SANDTABLE_MARKER_LIMIT[view.stage] : 0;
++        const left = Math.max(0, limit - markers.length);
++        const head = uiLabel(body, 'Left');
++        const upgrade = left === 0 && view.stage !== 'S3' ? `\n${t('ui.sandflag.upgrade')}` : '';
++        uiWrite(head, t('ui.sandflag.left', String(left), String(limit)) + upgrade, { x: 0, y: height / 2 - headH / 2, w: width, h: headH }, 14, true);
++        uiInk(head, uiMaterial(popup.node), true);
++
++        const list = uiScroll(body, 'List');
++        const rows = uiNode(list.content, 'Rows');
++        let used = 0;
++        for (const territory of view.territories) {
++            const id = territory.id;
++            const planted = markers.includes(id);
++            const nameH = uiPx(44);
++            const name = uiLabel(rows, 'Name');
++            uiWrite(name, view.nameOf(id), { x: -width / 4, y: -used - nameH / 2, w: width / 2, h: nameH }, 17, false);
++            uiInk(name, uiMaterial(popup.node), true);
++            const state = planted ? 'planted' : left > 0 ? 'plant' : 'full';
++            const button = mountUiButton(rows, {
++                id: `sandflag.row.${id}`, role: state === 'plant' ? 'primary' : 'secondary', text: { literal: t(`ui.sandflag.${state}`) },
++            }, (event) => {
++                if (event.type !== 'press' || state !== 'plant') return;
++                if (!view.onPlace(id)) return;
++                view.onToast(t('ui.sandflag.done', view.nameOf(id)));
++                scrolled = list.scroll.getScrollOffset?.().y ?? scrolled;
++                draw();
++            });
++            button.place(width / 4, -used - nameH / 2, width / 2 - gap, nameH);
++            used += nameH;
++            const text = t(planted ? 'ui.sandflag.active' : 'ui.sandflag.after', sandtableEffectText(id, view.table, lookup));
++            const perLine = Math.max(1, Math.floor(width / uiPx(13)));
++            const lineH = uiPx(19) * Math.max(1, Math.ceil(Array.from(text).length / perLine));
++            const effect = uiLabel(rows, 'Effect');
++            uiWrite(effect, text, { x: 0, y: -used - lineH / 2, w: width, h: lineH }, 13, true);
++            uiInk(effect, uiMaterial(popup.node), false);
++            used += lineH + gap;
++        }
++        const box = { x: 0, y: -headH / 2 - gap / 2, w: width, h: Math.max(uiPx(44), height - headH - gap) };
++        uiScrollSize(list, box, used);
++        const offset = Math.min(scrolled, Math.max(0, used - box.h));
++        if (offset > 0) list.scroll.scrollToOffset?.(new Vec2(0, offset), 0);
++    }
++    ({ width, height } = popup.contentSize());
++    draw();
++}
++
++export function openSandtableGuide(host: Node, onDone: () => void, lookup?: UxLookup): void {
++    const t = uxText(SANDFLAG_ZH, lookup);
++    let body: Node | null = null;
++    const popup = mountUiPopup(host, {
++        key: 'sandtable_guide', size: 'full', title: { literal: t('sandtable.guide.title') },
++        buttons: [{ id: 'sandflag.guide.ok', role: 'primary', text: { literal: t('ui.academy.opportunity.confirm') } }],
++        close: { corner: true, mask: false },
++    }, (event) => {
++        if (event.type === 'relayout') draw(event.width, event.height);
++        else if (event.type === 'close' || (event.type === 'press' && event.id === 'sandflag.guide.ok')) { popup.destroy(); onDone(); }
++    });
++    function draw(width: number, height: number): void {
++        body?.destroy();
++        body = uiNode(popup.content, 'Body');
++        const label = uiLabel(body, 'Text');
++        uiWrite(label, ['p1', 'p2', 'p3', 'p4'].map((p) => t(`sandtable.guide.${p}`)).join('\n\n'), { x: 0, y: 0, w: width, h: height }, 16, true);
++        uiInk(label, uiMaterial(popup.node), false);
++    }
++    if (popup.content.getChildByName('Body')) return;
++    const size = popup.contentSize();
++    draw(size.width, size.height);
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index c57e607da..54ff41a1b 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -394,7 +394,9 @@ import { MatchmakerDialogPresenter } from '../family/MatchmakerDialogPresenter';
+ import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT } from '../../core/systems/AdultGate';
+ import type { MatchmakerOfferNotice } from '../../core/managers/GameSession';
+ import { installSageProgressTable } from '../../core/systems/SageFavor';
+-import { installSandtableTerritories } from '../../core/systems/SandtableTerritories';
++import { installSandtableTerritories, sandtableTerritories } from '../../core/systems/SandtableTerritories';
++import { installSandtableEffects, parseSandtableEffects, sandtableEffectTable, sandtableYearLocked, type SandtableEffectTable } from '../../core/systems/SandtableEffects';
++import { openSandtableFlagPage, openSandtableGuide, sandtableV2Enabled } from '../coreux/SandtableFlagPage';
+ import { OFFICER_PROMOTION_FREEZE_TIMING, officerPromotionFreezeTitles, officerPromotionNoticeOf, officerPromotionRewardTotal } from '../../core/systems/HallMissionSettlement';
+ import { playTitleFreeze } from '../core/TitleFreezeOverlay';
+ import type { LobbyHub } from '../../core/systems/LobbyHubSchema';
+@@ -6723,6 +6725,7 @@ export class LobbyScene extends Component {
+                     return;
+                 }
+                 const result = installSandtableTerritories(asset.json);
++                installSandtableEffects(this._sandtableV2On() ? parseSandtableEffects(asset.json) : null);
+                 if (!result.ok) {
+                     UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 沙盤領地資料驗證失敗，沿用內建清單', (result as { ok: false; issues: string[] }).issues);
+                 }
+@@ -6785,6 +6788,35 @@ export class LobbyScene extends Component {
+         if (!this._missionScreens.openBoard(board)) this._showNotOpenYet();
+     }
+ 
++    private _sandtableV2On(): boolean {
++        return sandtableV2Enabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search);
++    }
++
++    /** 本次開遊戲教過沒有（不加存檔欄位；插過旗就不再教） */
++    private _sandtableGuideShown = false;
++
++    /** 預覽版插旗頁：第 1 年不開；沒插過旗時先教一次 */
++    private _openSandtableV2(table: SandtableEffectTable): void {
++        const session = services().session;
++        const toast = (message: string): void => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); };
++        const t = (key: string, ...args: string[]): string => services().i18n.t(key, ...args);
++        if (sandtableYearLocked(session.gameTime.totalSeasonsElapsed, table)) {
++            toast(services().i18n.tr('ui.sandflag.year_locked', '天下沙盤第二年才開張，今年先把家裡顧好'));
++            return;
++        }
++        const host = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
++        const open = (): void => openSandtableFlagPage(host, {
++            territories: sandtableTerritories(), table, stage: session.sandtableStage,
++            markers: () => session.sandtableMarkerTerritories,
++            nameOf: (id) => services().i18n.t(`territory.${id}.name`),
++            onPlace: (id) => this._placeSandtableMarker(id),
++            onToast: toast,
++        }, t);
++        if (this._sandtableGuideShown || session.sandtableMarkerTerritories.length > 0) { open(); return; }
++        this._sandtableGuideShown = true;
++        openSandtableGuide(host, open, t);
++    }
++
+     /** 天下沙盤入口：官職未達沙盤階段（S1 起於階位 3）時只提示，不開牆 */
+     private _onClickOpenSandtable(): void {
+         const session = services().session;
+@@ -6792,6 +6824,8 @@ export class LobbyScene extends Component {
+             services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.sandtable_locked', '官職尚未達沙盤階段，暫時無法進入天下沙盤'), duration: 2.5 });
+             return;
+         }
++        const table = sandtableEffectTable();
++        if (table) { this._openSandtableV2(table); return; }
+         const payload: SandtableTerritoryOpenPayload = {
+             stage: session.sandtableStage,
+             markerTerritories: session.sandtableMarkerTerritories,
+diff --git a/i18n-requests/dc-46-sandtable.json b/i18n-requests/dc-46-sandtable.json
+new file mode 100644
+index 000000000..f5c827631
+--- /dev/null
++++ b/i18n-requests/dc-46-sandtable.json
+@@ -0,0 +1,152 @@
++{
++  "task": "dc-46-sandtable",
++  "requests": [
++    {
++      "key": "ui.sandflag.title",
++      "zhTW": "天下沙盤・插旗佔地",
++      "screen": "lobby",
++      "maxWidth": 9,
++      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
++    },
++    {
++      "key": "ui.sandflag.left",
++      "zhTW": "可插旗 {0} 面（共 {1} 面）；一州最多插一面，插了不能拔",
++      "screen": "lobby",
++      "maxWidth": 32,
++      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
++    },
++    {
++      "key": "ui.sandflag.upgrade",
++      "zhTW": "官位再升一級可多插旗",
++      "screen": "lobby",
++      "maxWidth": 10,
++      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
++    },
++    {
++      "key": "ui.sandflag.plant",
++      "zhTW": "插旗",
++      "screen": "lobby",
++      "maxWidth": 6,
++      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
++    },
++    {
++      "key": "ui.sandflag.planted",
++      "zhTW": "已插旗",
++      "screen": "lobby",
++      "maxWidth": 6,
++      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
++    },
++    {
++      "key": "ui.sandflag.full",
++      "zhTW": "旗子用完了",
++      "screen": "lobby",
++      "maxWidth": 6,
++      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
++    },
++    {
++      "key": "ui.sandflag.close",
++      "zhTW": "收起沙盤",
++      "screen": "lobby",
++      "maxWidth": 6,
++      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
++    },
++    {
++      "key": "ui.sandflag.after",
++      "zhTW": "插旗後：{0}",
++      "screen": "lobby",
++      "maxWidth": 7,
++      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
++    },
++    {
++      "key": "ui.sandflag.active",
++      "zhTW": "已生效：{0}",
++      "screen": "lobby",
++      "maxWidth": 7,
++      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
++    },
++    {
++      "key": "ui.sandflag.none",
++      "zhTW": "（暫無好處，先放著）",
++      "screen": "lobby",
++      "maxWidth": 10,
++      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
++    },
++    {
++      "key": "ui.sandflag.grain_per_season",
++      "zhTW": "每季多收 {0} 軍糧",
++      "screen": "lobby",
++      "maxWidth": 11,
++      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
++    },
++    {
++      "key": "ui.sandflag.recruit_pct",
++      "zhTW": "本城兵源上限提高百分之 {0}",
++      "screen": "lobby",
++      "maxWidth": 15,
++      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
++    },
++    {
++      "key": "ui.sandflag.fame_per_season",
++      "zhTW": "每季多 {0} 點名聲",
++      "screen": "lobby",
++      "maxWidth": 11,
++      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
++    },
++    {
++      "key": "ui.sandflag.cup",
++      "zhTW": "{0}陣容戰力提高百分之 {1}",
++      "screen": "lobby",
++      "maxWidth": 16,
++      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
++    },
++    {
++      "key": "ui.sandflag.done",
++      "zhTW": "{0}插旗成功，下一季起開始收好處",
++      "screen": "lobby",
++      "maxWidth": 17,
++      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
++    },
++    {
++      "key": "sandtable.guide.title",
++      "zhTW": "天下沙盤怎麼玩",
++      "screen": "lobby",
++      "maxWidth": 7,
++      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
++    },
++    {
++      "key": "sandtable.guide.p1",
++      "zhTW": "恭喜主公撐過第一年！這是「天下沙盤」，就是你桌上那堆小旗子，終於有人教你怎麼玩了。",
++      "screen": "lobby",
++      "maxWidth": 41,
++      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
++    },
++    {
++      "key": "sandtable.guide.p2",
++      "zhTW": "規則簡單：挑一個州，插一面旗，那個州每季就會上繳點好處。不用開會、不用簽名、不用寫週報。",
++      "screen": "lobby",
++      "maxWidth": 44,
++      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
++    },
++    {
++      "key": "sandtable.guide.p3",
++      "zhTW": "旗子數量有限，因為軍師說竹簡不夠削旗桿。請看準了再插。",
++      "screen": "lobby",
++      "maxWidth": 27,
++      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
++    },
++    {
++      "key": "sandtable.guide.p4",
++      "zhTW": "每個州底下那行小字，就是插旗後的好處。看完再插，不吃虧。順便提醒：荊州那面旗，跟赤壁盃有點交情。",
++      "screen": "lobby",
++      "maxWidth": 48,
++      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
++    },
++    {
++      "key": "ui.sandflag.year_locked",
++      "zhTW": "天下沙盤第二年才開張，今年先把家裡顧好",
++      "screen": "lobby",
++      "maxWidth": 22,
++      "note": "第一年點天下沙盤的提示"
++    }
++  ]
++}
+diff --git a/tests/SandtableFlag.test.ts b/tests/SandtableFlag.test.ts
+new file mode 100644
+index 000000000..b503f4b22
+--- /dev/null
++++ b/tests/SandtableFlag.test.ts
+@@ -0,0 +1,81 @@
++/** SandtableFlag.test.ts — 沙盤插旗效果、插旗頁與教學（PROG-2-10095，?sandtableV2=1）。 */
++import * as fs from 'fs';
++import * as path from 'path';
++import { Node, UITransform } from 'cc';
++import { assert, TestSuite } from './TestRunner';
++import { withNodes } from './UiKit.test';
++import { installSandtableEffects, parseSandtableEffects, sandtableBonus, sandtableEffectTable, sandtableYearLocked } from '../assets/scripts/core/systems/SandtableEffects';
++import { sandtableTerritories } from '../assets/scripts/core/systems/SandtableTerritories';
++import { openSandtableFlagPage, openSandtableGuide, sandtableEffectText, sandtableV2Enabled } from '../assets/scripts/ui/coreux/SandtableFlagPage';
++
++const table = parseSandtableEffects(JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/data/sandtable-territories.json'), 'utf8')));
++const find = (root: Node, name: string): Node | null => {
++    if (root.name === name) return root;
++    for (const c of root.children) { const hit = find(c, name); if (hit) return hit; }
++    return null;
++};
++const tap = (root: Node, id: string): void => {
++    const button = find(root, `UiButton:${id}`);
++    assert.isTrue(button !== null, `找不到 ${id}`);
++    button!.emit(Node.EventType.TOUCH_START);
++    button!.emit(Node.EventType.TOUCH_END);
++};
++
++export function createSandtableFlagSuite(): TestSuite {
++    const suite = new TestSuite('SandtableFlag (沙盤插旗好處 PROG-2-10095)');
++
++    suite.test('開關只在預覽版；13 州都有好處；第 2 年才開', () => {
++        assert.isTrue(sandtableV2Enabled(true, '?sandtableV2=1'));
++        assert.isFalse(sandtableV2Enabled(false, '?sandtableV2=1'));
++        assert.equals(13, sandtableTerritories().filter((x) => table.effects[x.id]).length);
++        assert.isTrue(sandtableYearLocked(3, table));
++        assert.isFalse(sandtableYearLocked(4, table));
++        assert.isFalse(sandtableYearLocked(0, null));
++    });
++
++    suite.test('好處相加、套上限、杯賽只在命中時算；沒安裝就沒效果', () => {
++        const all = sandtableTerritories().map((x) => x.id);
++        const full = sandtableBonus(all, table, '赤壁盃');
++        assert.equals(100, full.grain_per_season);
++        assert.equals(15, full.recruit_pct);
++        assert.equals(8, full.fame_per_season);
++        assert.equals(6, full.tournament_power_pct);
++        assert.equals(0, sandtableBonus(['jing'], table, '官渡盃').tournament_power_pct);
++        assert.equals(3, sandtableBonus(['jing'], table, '長坂盃').tournament_power_pct);
++        installSandtableEffects(null);
++        assert.equals(0, sandtableBonus(all).grain_per_season);
++        assert.isTrue(sandtableEffectTable() === null);
++        assert.isTrue(sandtableEffectText('jing', table).includes('每季多收 20 軍糧'));
++    });
++
++    suite.test('插旗頁：插一面就改成已生效，旗子用完其餘不能按', () => withNodes(() => {
++        for (const [w, h] of [[390, 844], [844, 390]]) {
++            const host = new Node('Host');
++            host.addComponent(UITransform).setContentSize(w, h);
++            const markers: string[] = ['yu', 'yan'];
++            const toasts: string[] = [];
++            openSandtableFlagPage(host, {
++                territories: sandtableTerritories(), table, stage: 'S1', markers: () => markers,
++                nameOf: (id) => id, onPlace: (id) => { markers.push(id); return true; }, onToast: (m) => toasts.push(m),
++            });
++            const popup = host.children[0];
++            tap(popup, 'sandflag.row.jing');
++            assert.equals('yu,yan,jing', markers.join());
++            assert.equals(1, toasts.length);
++            tap(popup, 'sandflag.row.yi');
++            assert.equals(3, markers.length);
++            popup.destroy();
++        }
++    }));
++
++    suite.test('教學按「知道了」後接著開插旗頁', () => withNodes(() => {
++        const host = new Node('Host');
++        host.addComponent(UITransform).setContentSize(390, 844);
++        let done = 0;
++        openSandtableGuide(host, () => { done++; });
++        tap(host.children[0], 'sandflag.guide.ok');
++        assert.equals(1, done);
++    }));
++
++    return suite;
++}
