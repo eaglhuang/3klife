@@ -1,0 +1,354 @@
+diff --git a/assets/scripts/core/systems/diplomacy/AllyDilemmaFlow.ts b/assets/scripts/core/systems/diplomacy/AllyDilemmaFlow.ts
+new file mode 100644
+index 0000000000..388c1887df
+--- /dev/null
++++ b/assets/scripts/core/systems/diplomacy/AllyDilemmaFlow.ts
+@@ -0,0 +1,72 @@
++// @spec-source → doc_spec_1596 §5.2 兩難事件（接線層；規則在 AllyDilemma）
++/**
++ * AllyDilemmaFlow — 把兩難事件插在「送出求援」與「答應擲骰」之間（純邏輯，不依賴 cc、不寫存檔）。
++ * 開關關著時，結果與 sendAllyAidRequest 完全相同。
++ */
++import {
++    applyDilemmaRelations,
++    resolveAllyDilemma,
++    type AllyDilemmaResult,
++    type DilemmaAxes,
++} from '../AllyDilemma';
++import { sendAllyAidRequest, type AllyAidSendOutcome, type AllyAidSendParams } from './AllyAidRequestPanel';
++
++export const ALLY_DILEMMA_FEATURE = { enabled: false };
++
++/** 這位盟友和本場敵方也有盟約時，呼叫端要提供的資料；邦交兩值取自 AidNationInput */
++export interface AllyDilemmaCase {
++    readonly enemyNationId: string;
++    readonly axes?: DilemmaAxes;
++    readonly playerWasDeclaredOn: boolean;
++    readonly enemyGiftedAlly: boolean;
++    readonly playerStronger: boolean;
++}
++
++export interface AllyDilemmaOutcome {
++    readonly nationId: string;
++    readonly result: AllyDilemmaResult;
++    /** 套用增減後的邦交（只是算出來，沒有寫回任何地方） */
++    readonly relationToPlayer: number;
++    readonly relationToEnemy: number;
++}
++
++export interface AllyDilemmaSendOutcome extends AllyAidSendOutcome {
++    readonly dilemmas: readonly AllyDilemmaOutcome[];
++}
++
++export function sendAllyAidRequestWithDilemma(
++    params: AllyAidSendParams,
++    caseOf: (nationId: string) => AllyDilemmaCase | undefined,
++): AllyDilemmaSendOutcome {
++    if (!ALLY_DILEMMA_FEATURE.enabled) return { ...sendAllyAidRequest(params), dilemmas: [] };
++
++    const dilemmas: AllyDilemmaOutcome[] = [];
++    const bonus = new Map<string, number>();
++    const asked = params.allies.filter((ally) => {
++        const c = caseOf(ally.nationId);
++        if (!c) return true;
++        const relationToPlayer = ally.nation.relation;
++        const relationToEnemy = ally.nation.relationToEnemy ?? 0;
++        const result = resolveAllyDilemma({
++            ...c,
++            battleId: params.battleId,
++            allyNationId: ally.nationId,
++            axes: c.axes ?? ally.nation.personality,
++            relationToPlayer,
++            relationToEnemy,
++        });
++        dilemmas.push({ nationId: ally.nationId, result, ...applyDilemmaRelations(relationToPlayer, relationToEnemy, result) });
++        if (result.proceedToAidRoll) bonus.set(ally.nationId, result.aidAcceptBonus);
++        return result.proceedToAidRoll;
++    });
++
++    const bonusesOf = (nationId: string) => {
++        const base = params.ctx.bonusesOf?.(nationId);
++        const extra = bonus.get(nationId);
++        return extra === undefined ? base : { ...base, extraAcceptBonus: (base?.extraAcceptBonus ?? 0) + extra };
++    };
++    const sent = sendAllyAidRequest({ ...params, allies: asked, ctx: { ...params.ctx, bonusesOf } });
++    const stayed = dilemmas.filter((d) => !d.result.proceedToAidRoll)
++        .map((d) => ({ nationId: d.nationId, state: 'refused' as const, delaySec: 0 }));
++    return { ...sent, invites: [...sent.invites, ...stayed], dilemmas };
++}
+diff --git a/assets/scripts/ui/coreux/AllyDilemmaPage.ts b/assets/scripts/ui/coreux/AllyDilemmaPage.ts
+new file mode 100644
+index 0000000000..6bd2636424
+--- /dev/null
++++ b/assets/scripts/ui/coreux/AllyDilemmaPage.ts
+@@ -0,0 +1,52 @@
++/**
++ * AllyDilemmaPage — 兩難事件可點示範：請援 → 表態 → 邦交增減 → 結果，四步都走共用 uiConfirm。
++ * 開關（ALLY_DILEMMA_FEATURE）沒開就什麼都不做。示範用固定邦交值，不讀寫存檔：
++ * 存檔目前只有各勢力對玩家的邦交，沒有勢力之間的邦交，真實觸發條件還缺資料。
++ */
++import type { Node } from 'cc';
++import { ALLY_DILEMMA_FEATURE } from '../../core/systems/diplomacy/AllyDilemmaFlow';
++import { applyDilemmaRelations, resolveAllyDilemma } from '../../core/systems/AllyDilemma';
++import strings from '../../../resources/data/world-stage/ally-dilemma-strings.json';
++import { uiConfirm } from '../kit/UiPopup';
++import { uiString } from '../kit/UiKitNodes';
++import type { UiConfirmView, UiText } from '../kit/UiKitTypes';
++
++const DEMO_RELATION = { toPlayer: 60, toEnemy: 40 };
++const FALLBACK = (strings as unknown as Record<string, Record<string, string>>)['zh-TW'];
++const text = (key: string, zhTW: string): UiText => ({ key, zhTW });
++const line = (key: string) => uiString(text(key, FALLBACK[key] ?? ''));
++const change = (from: number, to: number) => `${from} → ${to}（${to >= from ? '+' : ''}${to - from}）`;
++
++export function allyDilemmaDemoSteps(battleId: string): UiConfirmView[] {
++    const result = resolveAllyDilemma({
++        battleId, allyNationId: 'demo-ally', enemyNationId: 'demo-enemy', axes: { honor: 80 },
++        relationToPlayer: DEMO_RELATION.toPlayer, relationToEnemy: DEMO_RELATION.toEnemy,
++        playerWasDeclaredOn: true, enemyGiftedAlly: false, playerStronger: true,
++    });
++    const after = applyDilemmaRelations(DEMO_RELATION.toPlayer, DEMO_RELATION.toEnemy, result);
++    const ally = uiString(text('allyaid.dilemmademo.ally', '盟友'));
++    const enemy = uiString(text('allyaid.dilemmademo.enemy', '敵方'));
++    const player = uiString(text('allyaid.dilemmademo.player', '我方'));
++    const title = text('allyaid.dilemmademo.title', '盟友為難（示範）');
++    const next = text('common.next', '下一步');
++    const said = [result.lines.tornKey, result.lines.stanceKey, result.lines.peaceKey].filter((k): k is string => !!k).map(line);
++    const body: UiText[] = [
++        text('allyaid.dilemmademo.ask', '向盟友請求援軍？對方和敵軍也有交情。'),
++        { literal: `${ally}\n${said.join('\n')}` },
++        { literal: `${player} ${change(DEMO_RELATION.toPlayer, after.relationToPlayer)}\n${enemy} ${change(DEMO_RELATION.toEnemy, after.relationToEnemy)}` },
++        { literal: uiString(text(result.proceedToAidRoll ? 'allyaid.dilemmademo.helps' : 'allyaid.dilemmademo.stays', result.proceedToAidRoll ? '盟友願意考慮出兵。' : '盟友這次不出兵。')) },
++    ];
++    const confirms = [text('worldstage.allyaid.panel.send', '送出求援'), next, next, text('common.close', '關閉')];
++    return body.map((b, i) => ({ key: `allyDilemmaDemo.${i}`, title, body: b, confirm: confirms[i], cancel: i === 0 ? text('common.close', '關閉') : undefined }));
++}
++
++/** 回 false＝開關沒開，呼叫端照原流程 */
++export function openAllyDilemmaDemo(parent: Node, battleId: string, confirm: typeof uiConfirm = uiConfirm): boolean {
++    if (!ALLY_DILEMMA_FEATURE.enabled) return false;
++    void (async () => {
++        for (const view of allyDilemmaDemoSteps(battleId)) {
++            if (await confirm(parent, view) !== 'confirm') return;
++        }
++    })();
++    return true;
++}
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
+index bdd26ab928..ecc95fe764 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
+@@ -3,6 +3,7 @@
+  * roster strip tap, combo roster, pre-battle weights). Moved from LobbyScene.ts; behavior-neutral. State fields stay on
+  * LobbyScene and are reached through LobbySortieSetupContext (replaces `this`). LobbyScene keeps one-line delegating stubs.
+  */
++import { openAllyDilemmaDemo } from '../../coreux/AllyDilemmaPage';
+ import { firstYearSortieFood } from '../../../core/systems/FirstYearFlow';
+ import { Canvas, type Node, UITransform, Widget, view } from 'cc';
+ import { services } from '../../../core/managers/ServiceLoader';
+@@ -471,7 +472,8 @@ function openMoreMenu(ctx: LobbySortieSetupContext): void {
+         savePreset: () => { sortie.savePreset(); refreshSortieSetup(ctx); },
+         applyPreset: () => { sortie.applyPreset(); refreshSortieSetup(ctx); },
+         // 邀請援軍（PROG-2-11964、PROG-2-12182）：對盟友發邀請，結果走 sortieNotice
+-        invite: () => { sortie.invite(); refreshSortieSetup(ctx); },
++        // 兩難示範開關開著時，邀請後另開示範窗（預設關，不動原流程）
++        invite: () => { sortie.invite(); refreshSortieSetup(ctx); openAllyDilemmaDemo(card.scene?.getChildByName('Canvas') ?? card, `demo-${Date.now()}`); },
+         tally: () => { openSortieTallyOverview(ctx); },
+         combo: () => { ctx.comboRoster?.open(); },
+         sceneGambit: () => { void sortie.toggleSceneGambit().then(() => { refreshSortieSetup(ctx); }); },
+diff --git a/i18n-requests/1228-c-ally-dilemma.json b/i18n-requests/1228-c-ally-dilemma.json
+new file mode 100644
+index 0000000000..3542edbbcf
+--- /dev/null
++++ b/i18n-requests/1228-c-ally-dilemma.json
+@@ -0,0 +1,124 @@
++{
++  "task": "盟友兩難示範",
++  "requests": [
++    {
++      "key": "worldstage.allyaid.dilemma.torn.1",
++      "zhTW": "兩邊都是朋友，這下難辦了。",
++      "screen": "allyaid",
++      "maxWidth": 17,
++      "note": "盟友兩難台詞，白話口語"
++    },
++    {
++      "key": "worldstage.allyaid.dilemma.torn.2",
++      "zhTW": "一邊是老交情，一邊也是盟約，我得好好想想。",
++      "screen": "allyaid",
++      "maxWidth": 25,
++      "note": "盟友兩難台詞，白話口語"
++    },
++    {
++      "key": "worldstage.allyaid.dilemma.help_player.1",
++      "zhTW": "罷了，這回我站你這邊。",
++      "screen": "allyaid",
++      "maxWidth": 15,
++      "note": "盟友兩難台詞，白話口語"
++    },
++    {
++      "key": "worldstage.allyaid.dilemma.help_player.2",
++      "zhTW": "你的面子我給了，人我會派，但別讓我白跑。",
++      "screen": "allyaid",
++      "maxWidth": 24,
++      "note": "盟友兩難台詞，白話口語"
++    },
++    {
++      "key": "worldstage.allyaid.dilemma.help_enemy.1",
++      "zhTW": "對不住，那邊的交情更久，這次幫不了你。",
++      "screen": "allyaid",
++      "maxWidth": 23,
++      "note": "盟友兩難台詞，白話口語"
++    },
++    {
++      "key": "worldstage.allyaid.dilemma.help_enemy.2",
++      "zhTW": "話我說在前頭，這次我得先顧那邊。",
++      "screen": "allyaid",
++      "maxWidth": 20,
++      "note": "盟友兩難台詞，白話口語"
++    },
++    {
++      "key": "worldstage.allyaid.dilemma.neutral.1",
++      "zhTW": "你們自己談，我誰也不幫。",
++      "screen": "allyaid",
++      "maxWidth": 16,
++      "note": "盟友兩難台詞，白話口語"
++    },
++    {
++      "key": "worldstage.allyaid.dilemma.neutral.2",
++      "zhTW": "兩邊我都不得罪，這趟我就不摻和了。",
++      "screen": "allyaid",
++      "maxWidth": 21,
++      "note": "盟友兩難台詞，白話口語"
++    },
++    {
++      "key": "worldstage.allyaid.dilemma.peace_letter.1",
++      "zhTW": "我寫信給那邊，勸他們先歇歇手。",
++      "screen": "allyaid",
++      "maxWidth": 19,
++      "note": "盟友兩難台詞，白話口語"
++    },
++    {
++      "key": "worldstage.allyaid.dilemma.peace_letter.2",
++      "zhTW": "信已經送出去了，能不能和，看他們自己。",
++      "screen": "allyaid",
++      "maxWidth": 23,
++      "note": "盟友兩難台詞，白話口語"
++    },
++    {
++      "key": "allyaid.dilemmademo.title",
++      "zhTW": "盟友為難（示範）",
++      "screen": "allyaid",
++      "maxWidth": 12,
++      "note": "彈窗標題"
++    },
++    {
++      "key": "allyaid.dilemmademo.ask",
++      "zhTW": "向盟友請求援軍？對方和敵軍也有交情。",
++      "screen": "allyaid",
++      "maxWidth": 22,
++      "note": "內文"
++    },
++    {
++      "key": "allyaid.dilemmademo.ally",
++      "zhTW": "盟友",
++      "screen": "allyaid",
++      "maxWidth": 6,
++      "note": "稱呼"
++    },
++    {
++      "key": "allyaid.dilemmademo.enemy",
++      "zhTW": "敵方",
++      "screen": "allyaid",
++      "maxWidth": 6,
++      "note": "稱呼"
++    },
++    {
++      "key": "allyaid.dilemmademo.player",
++      "zhTW": "我方",
++      "screen": "allyaid",
++      "maxWidth": 6,
++      "note": "稱呼"
++    },
++    {
++      "key": "allyaid.dilemmademo.helps",
++      "zhTW": "盟友願意考慮出兵。",
++      "screen": "allyaid",
++      "maxWidth": 13,
++      "note": "結果"
++    },
++    {
++      "key": "allyaid.dilemmademo.stays",
++      "zhTW": "盟友這次不出兵。",
++      "screen": "allyaid",
++      "maxWidth": 12,
++      "note": "結果"
++    }
++  ]
++}
+diff --git a/tests/AllyDilemmaFlow.test.ts b/tests/AllyDilemmaFlow.test.ts
+new file mode 100644
+index 0000000000..29c9469105
+--- /dev/null
++++ b/tests/AllyDilemmaFlow.test.ts
+@@ -0,0 +1,60 @@
++import { TestSuite, assert } from './TestRunner';
++import { ALLY_DILEMMA_FEATURE, sendAllyAidRequestWithDilemma, type AllyDilemmaCase } from '../assets/scripts/core/systems/diplomacy/AllyDilemmaFlow';
++import { sendAllyAidRequest, type AllyAidSendParams } from '../assets/scripts/core/systems/diplomacy/AllyAidRequestPanel';
++import { allyDilemmaDemoSteps, openAllyDilemmaDemo } from '../assets/scripts/ui/coreux/AllyDilemmaPage';
++import aidTuning from '../assets/resources/data/world-stage/ally-aid-tuning.json';
++
++const CASE: AllyDilemmaCase = { enemyNationId: 'foe', playerWasDeclaredOn: true, enemyGiftedAlly: false, playerStronger: true };
++
++function params(battleId: string): AllyAidSendParams {
++    const nation = {
++        nationId: 'pal', relation: 60, relationToEnemy: 40, personality: { aggression: 50, honor: 80, caution: 50 }, troops: 100000,
++        busyAtWar: false, recentLoss: false, pestersThisSeason: 0, officers: [],
++    };
++    return {
++        battleId,
++        allies: [{ nationId: 'pal', name: '甲', nation: nation as any }],
++        ctx: { season: 1, cooldowns: {}, aidTuning: aidTuning as any, flowTuning: { busyAcceptCoefficient: 1 } as any },
++    };
++}
++
++export function createAllyDilemmaFlowSuite(): TestSuite {
++    const suite = new TestSuite('AllyDilemmaFlow');
++    const withFlag = (fn: () => void) => { ALLY_DILEMMA_FEATURE.enabled = true; try { fn(); } finally { ALLY_DILEMMA_FEATURE.enabled = false; } };
++
++    suite.test('開關預設關：結果和原本的送出求援相同', () => {
++        assert.isFalse(ALLY_DILEMMA_FEATURE.enabled);
++        const out = sendAllyAidRequestWithDilemma(params('b1'), () => CASE);
++        const plain = sendAllyAidRequest(params('b1'));
++        assert.equals(JSON.stringify(out.invites), JSON.stringify(plain.invites));
++        assert.equals(out.dilemmas.length, 0);
++    });
++
++    suite.test('開啟後三種表態都走得到；不幫就回拒絕；邦交在上下限內', () => withFlag(() => {
++        const seen = new Set<string>();
++        for (let i = 0; i < 200 && seen.size < 3; i++) {
++            const out = sendAllyAidRequestWithDilemma(params(`b${i}`), () => CASE);
++            const d = out.dilemmas[0];
++            seen.add(d.result.stance);
++            assert.equals(out.invites.length, 1);
++            if (!d.result.proceedToAidRoll) assert.equals(out.invites[0].state, 'refused');
++            assert.isTrue(Math.abs(d.relationToPlayer) <= 100 && Math.abs(d.relationToEnemy) <= 100);
++        }
++        assert.equals(seen.size, 3);
++    }));
++
++    suite.test('沒有兩難情境的盟友照原流程', () => withFlag(() => {
++        const out = sendAllyAidRequestWithDilemma(params('b1'), () => undefined);
++        assert.equals(JSON.stringify(out.invites), JSON.stringify(sendAllyAidRequest(params('b1')).invites));
++    }));
++
++    suite.test('示範四步；開關沒開不接手邀請鈕', () => {
++        assert.isFalse(openAllyDilemmaDemo({} as any, 'b1', (() => { throw new Error('不該開窗'); }) as any));
++        const steps = allyDilemmaDemoSteps('b1');
++        assert.equals(steps.length, 4);
++        assert.equals(new Set(steps.map((v) => v.key)).size, 4);
++        withFlag(() => assert.isTrue(openAllyDilemmaDemo({} as any, 'b1', (() => Promise.resolve('cancel')) as any)));
++    });
++
++    return suite;
++}
