@@ -1,0 +1,164 @@
+diff --git a/assets/scripts/ui/core/SortieFormationActions.ts b/assets/scripts/ui/core/SortieFormationActions.ts
+new file mode 100644
+index 0000000000..db32ee56c2
+--- /dev/null
++++ b/assets/scripts/ui/core/SortieFormationActions.ts
+@@ -0,0 +1,61 @@
++/**
++ * SortieFormationActions — 出征編制新頁的三個按鈕，直接呼叫舊編制頁同一批控制器方法（不另寫邏輯）。
++ * 槽位對應：1＝參謀官、2＝副官（0 為主將，不可改）。純 TS，不依賴 cc；大廳綁定由 a0ad 統一插入。
++ */
++
++export const SORTIE_FORMATION_SLOT = { strategist: 1, deputy: 2 } as const;
++
++/** 只取舊控制器需要的方法，方便測試用假物件替換 */
++export interface SortieFormationController {
++    options(role: 'strategist' | 'deputy'): ReadonlyArray<{ id: string; name?: string } | null>;
++    nameOf(id: string): string;
++    choose(role: 'strategist' | 'deputy', uid: string | null): void;
++    cycle(role: 'strategist' | 'deputy', step?: number): void;
++    clear(role: 'strategist' | 'deputy'): void;
++    applyBestLineup(): Promise<boolean>;
++    undoBestLineup(): Promise<boolean>;
++}
++
++export interface SortieCandidate { id: string | null; name: string }
++
++export interface SortieFormationActions {
++    /** 候選清單（第一格是「不派」）；主將槽或不存在的槽位回傳空陣列 */
++    candidatesOf(slot: number): SortieCandidate[];
++    /** 點候選清單直接選定（id 為 null 即不派） */
++    onChoose(slot: number, id: string | null): void;
++    /** 點槽位：先循環下一位（step=1）；若是長按或清除動作則走 onClear */
++    onPick(slot: number, step?: number): void;
++    onClear(slot: number): void;
++    onBest(): Promise<boolean>;
++    onUndoBest(): Promise<boolean>;
++}
++
++function roleOf(slot: number): 'strategist' | 'deputy' | null {
++    if (slot === SORTIE_FORMATION_SLOT.strategist) return 'strategist';
++    if (slot === SORTIE_FORMATION_SLOT.deputy) return 'deputy';
++    return null; // 主將與不存在的槽位不可改
++}
++
++export function sortieFormationActionsOf(ctrl: SortieFormationController): SortieFormationActions {
++    return {
++        candidatesOf(slot) {
++            const role = roleOf(slot);
++            if (!role) return [];
++            return ctrl.options(role).map((g) => (g ? { id: g.id, name: g.name ?? ctrl.nameOf(g.id) } : { id: null, name: '' }));
++        },
++        onChoose(slot, id) {
++            const role = roleOf(slot);
++            if (role) ctrl.choose(role, id);
++        },
++        onPick(slot, step = 1) {
++            const role = roleOf(slot);
++            if (role) ctrl.cycle(role, step);
++        },
++        onClear(slot) {
++            const role = roleOf(slot);
++            if (role) ctrl.clear(role);
++        },
++        onBest: () => ctrl.applyBestLineup(),
++        onUndoBest: () => ctrl.undoBestLineup(),
++    };
++}
+diff --git a/assets/scripts/ui/core/SortieSetupController.ts b/assets/scripts/ui/core/SortieSetupController.ts
+index 6132166830..3cb9a91c3e 100644
+--- a/assets/scripts/ui/core/SortieSetupController.ts
++++ b/assets/scripts/ui/core/SortieSetupController.ts
+@@ -342,6 +342,12 @@ export class SortieSetupController {
+         }
+     }
+ 
++    /** 點名選定某位參謀官或副官（候選清單直接點）；不合規時 session 不改編制，寫通知。uid 為 null 即「不派」 */
++    choose(role: SortieRole, uid: string | null): void {
++        const check = this._assign(role, uid);
++        this._notice = check.ok ? '' : check.issues.map((i) => this._t(SORTIE_LOADOUT_ISSUE_KEY[i])).join('、');
++    }
++
+     clear(role: SortieRole): void {
+         this._assign(role, null);
+         this._notice = '';
+diff --git a/tests/SortieFormationActions.test.ts b/tests/SortieFormationActions.test.ts
+new file mode 100644
+index 0000000000..0cdb577a08
+--- /dev/null
++++ b/tests/SortieFormationActions.test.ts
+@@ -0,0 +1,74 @@
++/**
++ * SortieFormationActions.test.ts — 出征編制新頁按鈕只轉呼叫舊控制器方法（槽位 1 參謀官、2 副官，主將不可改）。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { sortieFormationActionsOf, type SortieFormationController } from '../assets/scripts/ui/core/SortieFormationActions';
++
++function fakeCtrl(): { ctrl: SortieFormationController; calls: string[] } {
++    const calls: string[] = [];
++    const ctrl: SortieFormationController = {
++        options: (role) => (role === 'strategist' ? [null, { id: 'guo-jia', name: '郭嘉' }, { id: 'xun-yu' }] : [null]),
++        nameOf: (id) => (id === 'xun-yu' ? '荀彧' : id),
++        choose: (role, uid) => calls.push(`choose:${role}:${uid ?? 'none'}`),
++        cycle: (role, step) => calls.push(`cycle:${role}:${step ?? 1}`),
++        clear: (role) => calls.push(`clear:${role}`),
++        applyBestLineup: async () => { calls.push('best'); return true; },
++        undoBestLineup: async () => { calls.push('undo'); return true; },
++    };
++    return { ctrl, calls };
++}
++
++export function createSortieFormationActionsSuite(): TestSuite {
++    const suite = new TestSuite('SortieFormationActions (出征編制新頁按鈕)');
++
++    suite.test('槽位 1 是參謀官、2 是副官，點與清除都走舊控制器', () => {
++        const { ctrl, calls } = fakeCtrl();
++        const a = sortieFormationActionsOf(ctrl);
++        a.onPick(1);
++        a.onPick(2, -1);
++        a.onClear(1);
++        a.onClear(2);
++        assert.equals('cycle:strategist:1|cycle:deputy:-1|clear:strategist|clear:deputy', calls.join('|'));
++    });
++
++    suite.test('主將槽位（0）與不存在的槽位不動控制器', () => {
++        const { ctrl, calls } = fakeCtrl();
++        const a = sortieFormationActionsOf(ctrl);
++        a.onPick(0);
++        a.onClear(0);
++        a.onPick(9);
++        a.onClear(-1);
++        assert.equals(0, calls.length);
++    });
++
++    suite.test('一鍵最佳與復原轉呼叫控制器並回傳其結果', async () => {
++        const { ctrl, calls } = fakeCtrl();
++        const a = sortieFormationActionsOf(ctrl);
++        assert.equals(true, await a.onBest());
++        assert.equals(true, await a.onUndoBest());
++        assert.equals('best|undo', calls.join('|'));
++    });
++
++    suite.test('候選清單第一格是不派；有名字照名字、沒名字就由 nameOf 補；主將槽沒有清單', () => {
++        const { ctrl } = fakeCtrl();
++        const a = sortieFormationActionsOf(ctrl);
++        const list = a.candidatesOf(1);
++        assert.equals(3, list.length);
++        assert.equals(null, list[0].id);
++        assert.equals('郭嘉', list[1].name);
++        assert.equals('荀彧', list[2].name);
++        assert.equals(0, a.candidatesOf(0).length);
++        assert.equals(0, a.candidatesOf(9).length);
++    });
++
++    suite.test('點候選直接選定，不走循環；主將槽不可選', () => {
++        const { ctrl, calls } = fakeCtrl();
++        const a = sortieFormationActionsOf(ctrl);
++        a.onChoose(1, 'guo-jia');
++        a.onChoose(2, null);
++        a.onChoose(0, 'zhao-yun');
++        assert.equals('choose:strategist:guo-jia|choose:deputy:none', calls.join('|'));
++    });
++
++    return suite;
++}
