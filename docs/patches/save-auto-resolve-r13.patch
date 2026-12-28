@@ -1,0 +1,176 @@
+diff --git a/assets/scripts/core/storage/SaveAutoResolve.ts b/assets/scripts/core/storage/SaveAutoResolve.ts
+new file mode 100644
+index 0000000000..7a32893e68
+--- /dev/null
++++ b/assets/scripts/core/storage/SaveAutoResolve.ts
+@@ -0,0 +1,94 @@
++/**
++ * SaveAutoResolve — 手機存檔與雲端存檔誰蓋誰的判斷（純函式，不接呼叫端）。
++ * 規則：同帳號手機進度≥雲端用手機；雲端較大自動接回並備份手機；不二選一。
++ * 進度：同一條遊戲先比流水號，再比年、季；不看手機時鐘（摘要裡沒有時間欄位）。
++ * 規則沒講清楚的情況一律回 hold（兩份都不覆蓋）。
++ */
++
++/** 本機備份上限 */
++export const SAVE_BACKUP_LIMIT = 3;
++
++export interface SaveSummary {
++    /** 沒登入為 null */
++    accountId: string | null;
++    /** 遊戲編號；重新開始換新號 */
++    gameId: string | null;
++    /** 存檔流水號；舊檔沒有為 null */
++    seq: number | null;
++    year: number;
++    season: number;
++    /** 讀得完整且有武將名冊 */
++    complete: boolean;
++    /** 玩家按「重新開始」放棄過的遊戲編號 */
++    replacedGameIds?: readonly string[];
++    /** 裝置自動開出、玩家還沒玩過的新局（只對手機那份有意義） */
++    pristine?: boolean;
++}
++
++export type SaveSide = 'local' | 'cloud';
++
++export type SaveDecisionReason =
++    | 'no-account' | 'other-account' | 'nothing' | 'no-cloud' | 'fresh-device' | 'restarted-here' | 'restarted-elsewhere'
++    | 'unrelated-games' | 'unknown-game' | 'incomplete' | 'local-ahead' | 'cloud-ahead' | 'seq-season-conflict';
++
++export interface SaveDecision {
++    action: 'use-local' | 'adopt-cloud' | 'skip-compare' | 'hold';
++    reason: SaveDecisionReason;
++    /** 覆蓋前要先備份的那一份；備份寫不成就不可覆蓋 */
++    backup: SaveSide | null;
++    /** 接回雲端時的一行提示 */
++    notice: { year: number; season: number } | null;
++}
++
++function decision(action: SaveDecision['action'], reason: SaveDecisionReason, backup: SaveSide | null = null,
++    notice: SaveDecision['notice'] = null): SaveDecision {
++    return { action, reason, backup, notice };
++}
++
++function adopt(cloud: SaveSummary, reason: SaveDecisionReason, hasLocal: boolean): SaveDecision {
++    if (!cloud.complete) return decision('hold', 'incomplete');
++    return decision('adopt-cloud', reason, hasLocal ? 'local' : null, { year: cloud.year, season: cloud.season });
++}
++
++function upload(local: SaveSummary, reason: SaveDecisionReason, backup: SaveSide | null): SaveDecision {
++    if (!local.complete) return decision('hold', 'incomplete');
++    return decision('use-local', reason, backup);
++}
++
++/**
++ * @param cloudChangedSinceSync 上次同步後雲端是否被寫過（同步錨點比對）；不知道給 null，當作寫過
++ */
++export function resolveSaves(local: SaveSummary | null, cloud: SaveSummary | null, signedInAccountId: string | null,
++    cloudChangedSinceSync: boolean | null = null): SaveDecision {
++    if (!signedInAccountId) return decision('skip-compare', 'no-account');
++    if ([local, cloud].some((s) => s !== null && s.accountId !== signedInAccountId)) return decision('skip-compare', 'other-account');
++    if (!cloud) return local ? upload(local, 'no-cloud', null) : decision('hold', 'nothing');
++    if (!local) return adopt(cloud, 'fresh-device', false);
++    if (local.pristine) return adopt(cloud, 'fresh-device', true);
++    if (!local.gameId || !cloud.gameId) return decision('hold', 'unknown-game');
++    if (local.gameId !== cloud.gameId) {
++        if (local.replacedGameIds?.includes(cloud.gameId)) return upload(local, 'restarted-here', 'cloud');
++        // 手機上是別台已放棄的舊局：不可上傳；要不要自動換成新局，規則沒講
++        if (cloud.replacedGameIds?.includes(local.gameId)) return decision('hold', 'restarted-elsewhere');
++        return decision('hold', 'unrelated-games');
++    }
++    const bySeason = Math.sign(local.year - cloud.year) || Math.sign(local.season - cloud.season);
++    const bySeq = local.seq !== null && cloud.seq !== null ? Math.sign(local.seq - cloud.seq) : 0;
++    // 流水號與年季指向相反（例如空轉很多次存檔、另一台多玩幾年）：照哪個都可能讓玩家倒退，待裁前不覆蓋
++    if (bySeq * bySeason < 0) return decision('hold', 'seq-season-conflict');
++    if ((bySeq || bySeason) < 0) return adopt(cloud, 'cloud-ahead', true);
++    return upload(local, 'local-ahead', cloudChangedSinceSync === false ? null : 'cloud');
++}
++
++export interface UploadOutcome {
++    cloudUpdated: boolean;
++    /** 手機一律照玩、不倒退 */
++    keepLocal: true;
++    /** 沒通過時要記下的原因 */
++    failureReason: string | null;
++}
++
++/** 送伺服器驗證之後；沒有回覆也算沒通過 */
++export function afterServerVerify(passed: boolean, reason = 'unknown'): UploadOutcome {
++    return { cloudUpdated: passed, keepLocal: true, failureReason: passed ? null : reason };
++}
+diff --git a/tests/SaveAutoResolve.test.ts b/tests/SaveAutoResolve.test.ts
+new file mode 100644
+index 0000000000..4788ac40c2
+--- /dev/null
++++ b/tests/SaveAutoResolve.test.ts
+@@ -0,0 +1,70 @@
++/** SaveAutoResolve — 手機／雲端存檔自動判斷 */
++import { assert, TestSuite } from './TestRunner';
++import { afterServerVerify, resolveSaves, type SaveSummary } from '../assets/scripts/core/storage/SaveAutoResolve';
++
++const base: SaveSummary = { accountId: 'a', gameId: 'g1', seq: 100, year: 2, season: 1, complete: true };
++const s = (o: Partial<SaveSummary> = {}): SaveSummary => ({ ...base, ...o });
++const run = (l: SaveSummary | null, c: SaveSummary | null, changed: boolean | null = null, acc: string | null = 'a') => {
++    const d = resolveSaves(l, c, acc, changed);
++    return `${d.action}/${d.reason}/${d.backup}`;
++};
++
++export function createSaveAutoResolveSuite(): TestSuite {
++    const suite = new TestSuite('SaveAutoResolve (存檔自動判斷)');
++
++    suite.test('離線玩三季後上線：用手機，雲端沒人動過就不必備份', () => {
++        assert.equals('use-local/local-ahead/null', run(s({ seq: 160, season: 4 }), s(), false));
++    });
++    suite.test('重灌後登入：沒有本機檔或只有沒玩過的新局（空名冊）都接回', () => {
++        const fresh = s({ gameId: 'g9', seq: 1, year: 1, complete: false, pristine: true });
++        assert.equals('adopt-cloud/fresh-device/local', run(fresh, s()));
++        assert.equals('adopt-cloud/fresh-device/null', run(null, s()));
++        assert.equals(2, resolveSaves(fresh, s(), 'a').notice?.year);
++    });
++    suite.test('兩台輪流：落後的那台接回；離線分岔時丟的那份要備份', () => {
++        assert.equals('adopt-cloud/cloud-ahead/local', run(s(), s({ seq: 150, season: 3 }), true));
++        assert.equals('use-local/local-ahead/cloud', run(s({ seq: 170, season: 3 }), s({ seq: 150, season: 3 }), true));
++        assert.equals('use-local/local-ahead/cloud', run(s(), s(), null));
++    });
++    suite.test('重新開始後同步：新局蓋雲端舊局並備份；另一台舊局不可蓋回', () => {
++        const restarted = s({ gameId: 'g2', seq: 2, year: 1, replacedGameIds: ['g1'] });
++        assert.equals('use-local/restarted-here/cloud', run(restarted, s({ year: 9 })));
++        assert.equals('hold/restarted-elsewhere/null', run(s({ year: 9 }), restarted));
++        assert.equals('hold/unrelated-games/null', run(s({ gameId: 'g3' }), s()));
++    });
++    suite.test('驗證沒過：手機照留、雲端不更新、記原因', () => {
++        const r = afterServerVerify(false, 'HTTP 400');
++        assert.equals(false, r.cloudUpdated);
++        assert.equals(true, r.keepLocal);
++        assert.equals('HTTP 400', r.failureReason);
++        assert.equals(null, afterServerVerify(true).failureReason);
++    });
++    suite.test('差 5 秒與調時鐘不影響結果', () => {
++        const at = (o: Partial<SaveSummary>, savedAt: number) => ({ ...s(o), savedAt }) as SaveSummary;
++        for (const t of [0, 5_000, -5_000, 86_400_000_000]) {
++            assert.equals('adopt-cloud/cloud-ahead/local', run(at({}, 1_000_000 + t), at({ seq: 101 }, 1_000_000), true));
++        }
++    });
++    suite.test('沒登入或不同帳號不比對', () => {
++        assert.equals('skip-compare/no-account/null', run(s(), s(), null, null));
++        assert.equals('skip-compare/other-account/null', run(s(), s({ accountId: 'b', year: 9 })));
++        assert.equals('skip-compare/other-account/null', run(s({ accountId: 'b' }), null));
++    });
++    suite.test('空名冊／讀不完整不可覆蓋任何一份', () => {
++        const bad = { complete: false };
++        assert.equals('hold/incomplete/null', run(s({ ...bad, seq: 999 }), s()));
++        assert.equals('hold/incomplete/null', run(s(), s({ ...bad, seq: 999 })));
++        assert.equals('hold/incomplete/null', run(s(bad), null));
++        assert.equals('hold/incomplete/null', run(null, s(bad)));
++    });
++    suite.test('舊檔沒流水號比年季；缺遊戲編號不覆蓋', () => {
++        assert.equals('adopt-cloud/cloud-ahead/local', run(s({ seq: null }), s({ season: 2 })));
++        assert.equals('use-local/local-ahead/cloud', run(s({ seq: null }), s({ seq: null })));
++        assert.equals('hold/unknown-game/null', run(s({ gameId: null }), s()));
++    });
++    suite.test('流水號與年季相反：兩份都不覆蓋（待裁）', () => {
++        assert.equals('hold/seq-season-conflict/null', run(s({ seq: 500 }), s({ seq: 200, year: 5 }), false));
++        assert.equals('hold/seq-season-conflict/null', run(s({ seq: 200, year: 5 }), s({ seq: 500 }), true));
++    });
++    return suite;
++}
