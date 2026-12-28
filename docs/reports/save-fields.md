@@ -1,5 +1,5 @@
-# 存檔整套（底改為 origin/cloud/v66-r26 875f02919f；未推送、未部署、伺服器未改）
-series/ 依序 git apply（fields2.patch＝五支合併；取代舊 fields.patch）。整套：tsc 0、全套 25242 過 0 紅 5 略（含守門）。restart-confirm 未併。
+# 存檔整套（底改為 origin/cloud/v66-r29 2572e98dde；未推送、未部署、伺服器未改）
+series/ 依序 git apply（fields2.patch＝五支合併；取代舊 fields.patch）。整套：tsc 0、全套 25304 過 0 紅 5 略（含守門）。restart-confirm 未併。
 1-heir-keys-keep：傳承鍵跟舊局走、只搬不刪（原 fix2-r18，解 save-guard 衝突）。只依賴底版。
 2-save-fields：progressSeq／pristine／heirCards、卡片標來源局、SaveAutoResolve（未接線）。依賴 1（測試按「重開後本機卡進整局備份」寫）。
 3-retired-games：依賴 2。手機記換掉的編號（player.save.retired），還原撤銷；雲端是作廢局就不接回、不在其上套差異。
@@ -16,3 +16,8 @@ seq＋pristine 70B；教官卡約 4.2KB、英靈約 0.7KB／張。
 第二輪反證（新測 5 條修前紅、現綠；refute2-after.txt）：停放區永不刪；卡沒有別的去處就不剝、不蓋、不刪（存檔／重開／還原改回失敗）；落後分頁先驗版本；缺編號的卡主檔寫成才標。
 P3 選「回失敗」：作廢紀錄先寫才動資料（寫不進先讓雙份槽再試）；目前手機這一局永遠不算作廢。不用開機補寫。
 代價：卡一直寫不回本機時，重開、還原、換局存檔會失敗直到騰出空間。新增三支 assets/*.ts 依規矩沒附 .meta。
+第三輪 D：重開／還原／放棄中途失敗會撤銷作廢紀錄（紅→綠）；retiredRecord() 一律不列目前這局。
+失敗訊息：重開 SaveRestartText.ts:19（zh-TW.json:11047）叫玩家清空間或匯出，但沒說怎麼清；還原 :34（:11058）完全沒提空間。未改。
+【未實作】舊版不覆蓋的卡片鍵：新鍵 player.save.heir-vault，按 uid＋來源局聯集，只增不刪，卡有變動才寫；舊版不認得就不會動它。
+　升回新版時只補缺的卡到該局；舊版回滾期間仍看不到卡。玩家清網站資料一樣會沒。
+　大小：30＋30 張約 15 萬字元／局，保兩局約 30 萬（5MB 約 6%）；重開所需剩餘空間會再多約同量。

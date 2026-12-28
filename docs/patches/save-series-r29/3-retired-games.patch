@@ -1,0 +1,416 @@
+From 571b1c855d2e50f6af5bd10f828781fa35f0c5df Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 11:12:53 +0000
+Subject: [PATCH] feat: record restarted game ids on the phone and keep a
+ restarted cloud save from overwriting
+
+Server account record is design and tests only.
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/core/managers/CloudSaveSync.ts |   1 +
+ assets/scripts/core/managers/ServiceLoader.ts |   1 +
+ .../core/services/PlayerSaveService.ts        |  95 ++++++++++++++-
+ .../scripts/core/storage/SaveAutoResolve.ts   |   9 ++
+ assets/scripts/core/systems/SyncManager.ts    |  12 ++
+ tests/SaveAutoResolve.test.ts                 | 114 +++++++++++++++++-
+ 6 files changed, 225 insertions(+), 7 deletions(-)
+
+diff --git a/assets/scripts/core/managers/CloudSaveSync.ts b/assets/scripts/core/managers/CloudSaveSync.ts
+index 3fb4811671..0a44ca81b1 100644
+--- a/assets/scripts/core/managers/CloudSaveSync.ts
++++ b/assets/scripts/core/managers/CloudSaveSync.ts
+@@ -29,6 +29,7 @@ export const EVENT_SAVE_APPLY_FAILED = 'SAVE_APPLY_FAILED';
+ const WORLD_OWNED_ROOTS: ReadonlySet<string> = new Set([
+     'worldCities', 'worldWars', 'worldPacts', 'worldLordPlans', 'worldOfficers', 'worldRulers', 'pendingAcademyYearSeasons', 'worldCityOwners',
+     'intelBought', 'falseIntel',
++    'progressSeq', 'pristine', 'heirCards',
+ ]);
+ 
+ const SUCCESS_STATUSES =new Set<SaveSyncOutcome['status']>(['synced', 'merged', 'server-wins']);
+diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
+index 9ed7240db7..d3129b7528 100644
+--- a/assets/scripts/core/managers/ServiceLoader.ts
++++ b/assets/scripts/core/managers/ServiceLoader.ts
+@@ -620,6 +620,7 @@ export class ServiceLoader {
+         const outbox = new CommandOutbox();
+         this.commandOutbox = outbox;
+         const saveService = new PlayerSaveService(storageAdapter, undefined, this.saveGuard);
++        this.sync.setRetiredGameCheck((gameId) => saveService.isRetiredGame(gameId));
+         this.saveService = saveService;
+         // 封鎖中的分頁（讀檔失敗、另一分頁較新）：名冊快取、同步紀錄、附屬鍵一起停寫
+         PlayerRosterService.setWriteBlock(() => saveService.rosterBlocked);
+diff --git a/assets/scripts/core/services/PlayerSaveService.ts b/assets/scripts/core/services/PlayerSaveService.ts
+index 0cdacb1b6d..ac590272e2 100644
+--- a/assets/scripts/core/services/PlayerSaveService.ts
++++ b/assets/scripts/core/services/PlayerSaveService.ts
+@@ -183,6 +183,7 @@ import { normalizeStreetEventState, type StreetEventState } from '../../ui/life/
+ import { normalizePayrollGiftLog, type PayrollGiftLog } from '../economy/PayrollGiftRule';
+ import { normalizeLordDeedState } from '../../shared/LordDeedsStore';
+ import { normalizeLifeProfileSave, type LifeProfileSave } from '../../shared/LifeProfileStore';
++import { noteRestart, noteRestore, type RetiredRecord } from '../storage/SaveAutoResolve';
+ import { claimCards, readSaveCarryFields, restoreHeirCards, secureHeirCards, stampSaveFields, stripHeirCards, type SaveHeirCards, type SaveProgressSeq } from './SaveCarryFields';
+ 
+ export const PLAYER_SAVE_KEY = 'player.save';
+@@ -233,6 +234,8 @@ function lineageItems(value: unknown): unknown[] {
+     return Array.isArray(value) ? value : [value];
+ }
+ 
++/** 重新開始換掉的遊戲編號紀錄（鍵名 player.save.retired）：本機自己的紀錄，不進快照 */
++export const PLAYER_SAVE_RETIRED_SUFFIX = '.retired';
+ /** deck 為後加的選填欄位（讀舊檔補 []），所以版本維持 1，不讓既有存檔失效 */
+ export const PLAYER_SAVE_SCHEMA_VERSION = 1;
+ 
+@@ -1766,6 +1769,9 @@ export class PlayerSaveService {
+             await this._ensureReady();
+             if (!(await this._preserveRaw())) return false;
+             const before = await this._captureRaw();
++            const abandoned = (before.get(this._key) as { npcPlayerId?: unknown } | null)?.npcPlayerId;
++            const undo = typeof abandoned === 'string' && abandoned ? await this._retireBeforeLeaving(abandoned) : async () => undefined;
++            if (!undo) return false;
+             this._abandoned = true;
+             try {
+                 // 主檔與備份最後清：前面任何一步失敗，舊局都還讀得到
+@@ -1783,6 +1789,7 @@ export class PlayerSaveService {
+                 await this._restoreRaw(before);
+                 this._halfCleared = !(await this._matchesRaw(before));
+                 this._abandoned = this._halfCleared;
++                await undo();
+                 return false;
+             }
+             this._halfCleared = false;
+@@ -1878,6 +1885,64 @@ export class PlayerSaveService {
+         if (stored) await this._claimCards(stored.npcPlayerId);
+     }
+ 
++    private get _retiredKey(): string {
++        return `${this._key}${PLAYER_SAVE_RETIRED_SUFFIX}`;
++    }
++
++    /**
++     * 本機記的「已換掉／還原回來」遊戲編號；重新開始與清檔都不清這一鍵。
++     * 目前手機上這一局永遠不列在 retired（要送伺服器的清單也用這裡）。
++     */
++    public async retiredRecord(): Promise<RetiredRecord> {
++        await this._ensureReady();
++        const raw = await this._adapter.get<Partial<RetiredRecord>>(this._retiredKey);
++        const held = await this._storedGameId();
++        const retired = Array.isArray(raw?.retired) ? raw.retired.filter((id) => id !== held) : [];
++        return { retired, revived: Array.isArray(raw?.revived) ? raw.revived : [] };
++    }
++
++    /** 這個編號的雲端檔是不是已被重新開始換掉（不可拿來蓋手機） */
++    public async isRetiredGame(gameId: string): Promise<boolean> {
++        return (await this.retiredRecord()).retired.includes(gameId);
++    }
++
++    private async _storedGameId(): Promise<unknown> {
++        const held = (await this._adapter.get<{ npcPlayerId?: unknown }>(this._key)) ?? (await this._adapter.get<{ npcPlayerId?: unknown }>(this._backupKey));
++        return held?.npcPlayerId;
++    }
++
++    /**
++     * 換掉 gameId 之前先記作廢。記不下回 null；回傳的撤銷函式給後續步驟失敗時用：
++     * 手機上仍是這一局才寫回原紀錄，寫回失敗也無妨（目前這局本來就不算作廢）。
++     */
++    private async _retireBeforeLeaving(gameId: string): Promise<(() => Promise<void>) | null> {
++        const before = await this._adapter.get<unknown>(this._retiredKey);
++        if (!(await this._noteRetired((record) => noteRestart(record, gameId)))) return null;
++        return async () => {
++            try {
++                if ((await this._storedGameId()) !== gameId) return;
++                if (before === null || before === undefined) await this._adapter.delete(this._retiredKey);
++                else await this._adapter.set(this._retiredKey, before);
++            } catch (error) {
++                console.warn('[PlayerSaveService] 作廢紀錄沒撤銷', error);
++            }
++        };
++    }
++
++    /** 寫不進去先讓出雙份槽再試；仍失敗回 false，呼叫端在動任何資料前就要停手 */
++    private async _noteRetired(change: (record: RetiredRecord) => RetiredRecord): Promise<boolean> {
++        for (;;) {
++            try {
++                await this._adapter.set(this._retiredKey, change(await this.retiredRecord()));
++                return true;
++            } catch (error) {
++                if (isQuotaError(error) && await this._freeSlots()) continue;
++                console.warn('[PlayerSaveService] 換掉的遊戲編號沒記下', error);
++                return false;
++            }
++        }
++    }
++
+     private async _claimCards(gameId: unknown): Promise<void> {
+         try {
+             if (typeof gameId === 'string') await claimCards(this._adapter, gameId);
+@@ -1976,19 +2041,27 @@ export class PlayerSaveService {
+         // 整局備份可用空間要和沒有卡片副本時一樣
+         await this._releaseHeirCopies(false);
+         if (await this._holdsOnlyCopy()) return { ok: false, reason: 'BACKUP_FAILED' };
++        const retired = snapshot.npcPlayerId;
++        const undo = retired ? await this._retireBeforeLeaving(retired) : async () => undefined;
++        if (!undo) return { ok: false, reason: 'BACKUP_FAILED' };
+         let env: RestartEnvelope;
+         try {
+             env = await this._captureEnvelope(snapshot, now, roster);
+         } catch {
++            await undo();
++            return { ok: false, reason: 'BACKUP_FAILED' };
++        }
++        if (!(await this._writeVerified(this._restartKey, env))) {
++            await undo();
+             return { ok: false, reason: 'BACKUP_FAILED' };
+         }
+-        if (!(await this._writeVerified(this._restartKey, env))) return { ok: false, reason: 'BACKUP_FAILED' };
+         try {
+             await this.clear();
+             // 傳承鍵可直接刪：剛剛寫入並讀回驗過的備份裡有同一份
+             for (const key of PLAYER_SAVE_COMPANION_KEYS) await this._adapter.delete(key);
+             try { await this._dropSwap(); } catch { /* 歸檔寫不進去就留著中繼鍵 */ }
+         } catch {
++            await undo();
+             return { ok: false, reason: 'CLEAR_FAILED' };
+         }
+         this._replaced = true;
+@@ -2024,20 +2097,27 @@ export class PlayerSaveService {
+         } catch {
+             current = null;
+         }
++        const left = current?.npcPlayerId ?? (typeof replaced?.npcPlayerId === 'string' ? replaced.npcPlayerId : null);
++        const undo = left && left !== backup.snapshot.npcPlayerId ? await this._retireBeforeLeaving(left) : async () => undefined;
++        if (!undo) return { ok: false, reason: 'RESTORE_FAILED' };
++        const failed = async (): Promise<SaveRestartResult> => {
++            await undo();
++            return { ok: false, reason: 'RESTORE_FAILED' };
++        };
+         let swapEnv: RestartEnvelope | null = null;
+         let before: Map<string, unknown> | null = null;
+         if (current) {
+             try {
+                 swapEnv = await this._captureEnvelope(current, now, currentRoster);
+             } catch {
+-                return { ok: false, reason: 'RESTORE_FAILED' };
++                return failed();
+             }
+-            if (!(await this._writeVerified(this._swapKey, swapEnv))) return { ok: false, reason: 'RESTORE_FAILED' };
++            if (!(await this._writeVerified(this._swapKey, swapEnv))) return failed();
+         } else {
+             try {
+                 before = await this._captureRaw();
+             } catch {
+-                return { ok: false, reason: 'RESTORE_FAILED' };
++                return failed();
+             }
+         }
+         try {
+@@ -2045,18 +2125,21 @@ export class PlayerSaveService {
+         } catch {
+             if (before) await this._restoreRaw(before);
+             else await this._rollbackRestore(swapEnv, backup);
+-            return { ok: false, reason: 'RESTORE_FAILED' };
++            return failed();
+         }
+         if (swapEnv) {
+             // 備份槽要換成原本這局才算完成；寫不進去就換回原本這局，不能只把它留在沒人讀的中繼鍵
+             if (!(await this._writeVerified(this._restartKey, swapEnv))) {
+                 await this._rollbackRestore(swapEnv, backup);
+-                return { ok: false, reason: 'RESTORE_FAILED' };
++                return failed();
+             }
+             try { await this._dropSwap(); } catch { /* 中繼鍵殘留無害，下次重新開始會清掉 */ }
+         }
+         // 槽裡還是還原前那局，留著之後可能被誤認成目前進度
+         try { await this._dropSlots(); } catch { /* 版本戳已不同，平常不會採用 */ }
++        const restored = backup.snapshot.npcPlayerId;
++        // 這筆寫不進也無妨：目前手機上這一局永遠不算作廢
++        if (restored) await this._noteRetired((record) => noteRestore(record, restored, left));
+         this._replaced = true;
+         return { ok: true };
+     }
+diff --git a/assets/scripts/core/storage/SaveAutoResolve.ts b/assets/scripts/core/storage/SaveAutoResolve.ts
+index fde43489e7..fbc8f48d8b 100644
+--- a/assets/scripts/core/storage/SaveAutoResolve.ts
++++ b/assets/scripts/core/storage/SaveAutoResolve.ts
+@@ -38,6 +38,15 @@ export function noteRestore(record: RetiredRecord, restoredId: string, replacedI
+     return replacedId && replacedId !== restoredId ? noteRestart(next, replacedId) : next;
+ }
+ 
++/**
++ * 伺服器帳號紀錄（只有設計與測試，未部署）：手機上傳時附上自己的紀錄，上傳驗證通過才合併。
++ * 之後伺服器對 retired 內編號的推送應拒收、拉取時回報 retired，讓另一台裝置不把舊局推回。
++ */
++export function mergeAccountRetired(account: readonly string[], phone: RetiredRecord, verified: boolean): string[] {
++    if (!verified) return [...account];
++    return Array.from(new Set(account.concat(phone.retired))).filter((id) => !phone.revived.includes(id));
++}
++
+ export interface SummarizableSave extends SaveCarryFields {
+     savedAt: string;
+     npcPlayerId?: string;
+diff --git a/assets/scripts/core/systems/SyncManager.ts b/assets/scripts/core/systems/SyncManager.ts
+index 5ecceb3589..a9b461f98c 100644
+--- a/assets/scripts/core/systems/SyncManager.ts
++++ b/assets/scripts/core/systems/SyncManager.ts
+@@ -720,6 +720,13 @@ export class SyncManager {
+     }
+ 
+     /** empty＝伺服器答了但沒有這份存檔（snapshot 為 null 或 404）；failed＝連不上、其他錯誤、回應格式不對 */
++    private isRetiredGame: (gameId: string) => Promise<boolean> = async () => false;
++
++    /** 手機記下「重新開始換掉的遊戲編號」後，雲端還是那一局時不接回、也不在它上面套本機差異 */
++    public setRetiredGameCheck(check: (gameId: string) => Promise<boolean>): void {
++        this.isRetiredGame = check;
++    }
++
+     private async pullForSync(): Promise<PulledSave | 'empty' | 'failed'> {
+         if (!this.isServerConfigured()) return 'failed';
+         try {
+@@ -746,6 +753,11 @@ export class SyncManager {
+                 UCUFLogger.warn(LogCategory.DATA, '[SyncManager] pull latest returned an invalid payload');
+                 return 'failed';
+             }
++            const gameId = (snapshot as { npcPlayerId?: unknown }).npcPlayerId;
++            if (typeof gameId === 'string' && await this.isRetiredGame(gameId)) {
++                UCUFLogger.warn(LogCategory.DATA, '[SyncManager] cloud save is a restarted game, kept local');
++                return 'failed';
++            }
+             return { snapshot: snapshot as object, anchorHash: body.anchorHash };
+         } catch (e) {
+             UCUFLogger.warn(LogCategory.DATA, '[SyncManager] pull latest error:', e);
+diff --git a/tests/SaveAutoResolve.test.ts b/tests/SaveAutoResolve.test.ts
+index 75a564c688..bf5a29ad24 100644
+--- a/tests/SaveAutoResolve.test.ts
++++ b/tests/SaveAutoResolve.test.ts
+@@ -2,8 +2,9 @@
+ import { assert, TestSuite } from './TestRunner';
+ import { GameSession } from '../assets/scripts/core/managers/GameSession';
+ import { PlayerSaveService, type PlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
+-import { afterVerify, noteRestart, noteRestore, resolveSaves, summarizeSave, type SaveDecision } from '../assets/scripts/core/storage/SaveAutoResolve';
++import { afterVerify, mergeAccountRetired, noteRestart, noteRestore, resolveSaves, summarizeSave, type SaveDecision } from '../assets/scripts/core/storage/SaveAutoResolve';
+ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { SyncManager } from '../assets/scripts/core/systems/SyncManager';
+ 
+ /** 一支手機：season＝第幾季（0 起算） */
+ function phone(gameId: string) {
+@@ -105,5 +106,116 @@ export function createSaveAutoResolveSuite(): TestSuite {
+         }
+     });
+ 
++    suite.test('重新開始／還原：手機記下換掉的編號；雲端是那一局就不接回', async () => {
++        const store = new MemoryStorageAdapter();
++        const service = new PlayerSaveService(store);
++        const template = new GameSession(1).createSnapshot();
++        const save = (id: string, s = service) => s.save({ ...template, npcPlayerId: id });
++        await save('old');
++        assert.isTrue((await service.restartWithBackup()).ok);
++        const next = new PlayerSaveService(store);
++        assert.isTrue(await next.isRetiredGame('old'));
++        await save('new', next);
++        const sync = new SyncManager();
++        sync.setServerUrl('http://sync.test');
++        sync.setRetiredGameCheck((id) => next.isRetiredGame(id));
++        const original = globalThis.fetch;
++        let cloudId = 'old';
++        globalThis.fetch = (async () => new Response(JSON.stringify({ success: true, anchorHash: 'h', snapshot: { npcPlayerId: cloudId } }))) as typeof fetch;
++        try {
++            assert.equals(null, await sync.pullLatest());
++            cloudId = 'elsewhere';
++            assert.isTrue((await sync.pullLatest()) !== null, '沒標作廢的照比年季');
++            assert.isTrue((await next.restoreFromRestartBackup()).ok);
++            cloudId = 'old';
++            assert.isTrue((await sync.pullLatest()) !== null, '還原後撤銷');
++            assert.equals('new/old', `${(await next.retiredRecord()).retired.join()}/${(await next.retiredRecord()).revived.join()}`);
++        } finally { globalThis.fetch = original; }
++    });
++
++    suite.test('作廢紀錄寫不進去：重新開始／還原回失敗、什麼都不動；目前這局不算作廢', async () => {
++        const store = new MemoryStorageAdapter();
++        const set = store.set.bind(store);
++        let broken = false;
++        store.set = async <T>(key: string, value: T): Promise<void> => {
++            if (broken && key === 'player.save.retired') throw Object.assign(new Error('full'), { name: 'QuotaExceededError' });
++            await set(key, value);
++        };
++        const template = new GameSession(1).createSnapshot();
++        const open = () => new PlayerSaveService(store);
++        const save = (id: string) => open().save({ ...template, npcPlayerId: id });
++        await save('g1');
++        broken = true;
++        assert.equals(false, (await open().restartWithBackup()).ok);
++        assert.equals('g1', (await open().load())?.npcPlayerId);
++        broken = false;
++        assert.equals(true, (await open().restartWithBackup()).ok);
++        await save('g2');
++        broken = true;
++        assert.equals(false, (await open().restoreFromRestartBackup()).ok);
++        assert.equals('g2', (await open().load())?.npcPlayerId);
++        assert.equals(false, await open().isRetiredGame('g2'));
++        broken = false;
++        // 只有最後那筆撤銷寫不進去：還原回的局仍拉得到雲端
++        let writes = 0;
++        store.set = async <T>(key: string, value: T): Promise<void> => {
++            if (key === 'player.save.retired' && ++writes > 1) throw new Error('full');
++            await set(key, value);
++        };
++        assert.equals(true, (await open().restoreFromRestartBackup()).ok);
++        assert.equals(false, await open().isRetiredGame('g1'));
++        assert.equals(true, await open().isRetiredGame('g2'));
++    });
++
++    suite.test('重新開始／還原／放棄寫到一半失敗：撤銷作廢紀錄；撤銷寫不進也不列目前這局', async () => {
++        const store = new MemoryStorageAdapter();
++        const set = store.set.bind(store);
++        const remove = store.delete.bind(store);
++        let badSet = (_key: string): boolean => false;
++        let badDelete = (_key: string): boolean => false;
++        store.set = async <T>(key: string, value: T): Promise<void> => { if (badSet(key)) throw new Error('full'); await set(key, value); };
++        store.delete = async (key: string): Promise<void> => { if (badDelete(key)) throw new Error('io'); await remove(key); };
++        const template = new GameSession(1).createSnapshot();
++        const open = () => new PlayerSaveService(store);
++        const save = (id: string) => open().save({ ...template, npcPlayerId: id });
++        const stored = async () => ((await store.get<{ retired: string[] }>('player.save.retired'))?.retired ?? []).join();
++        await save('g1');
++        badSet = (key) => key === 'player.save.restart';
++        assert.equals(false, (await open().restartWithBackup()).ok);
++        assert.equals('', await stored(), '寫備份失敗');
++        badSet = () => false;
++        badDelete = (key) => key === 'player.save.bak';
++        assert.equals(false, (await open().restartWithBackup()).ok);
++        assert.equals('', await stored(), '清除失敗');
++        assert.equals(false, await open().abandonUnreadableSave());
++        assert.equals('', await stored(), '放棄失敗');
++        badDelete = () => false;
++        assert.equals(true, (await open().restartWithBackup()).ok);
++        await save('g2');
++        badSet = (key) => key === 'player.save.swap';
++        assert.equals(false, (await open().restoreFromRestartBackup()).ok);
++        assert.equals('g1', await stored(), '還原失敗');
++        // 連撤銷都寫不進去：紀錄殘留 g2，但送出的清單與判斷都不含目前這局
++        let writes = 0;
++        badSet = (key) => key === 'player.save.swap' || (key === 'player.save.retired' && ++writes > 1);
++        assert.equals(false, (await open().restoreFromRestartBackup()).ok);
++        assert.equals('g1,g2', await stored());
++        assert.equals('g1', (await open().retiredRecord()).retired.join());
++        assert.equals(false, await open().isRetiredGame('g2'));
++    });
++
++    suite.test('伺服器帳號紀錄（設計）：驗證通過才併手機紀錄；還原的編號移出', () => {
++        const phoneRecord = { retired: ['new'], revived: ['old'] };
++        assert.equals('old', mergeAccountRetired(['old'], phoneRecord, false).join());
++        assert.equals('new', mergeAccountRetired(['old'], phoneRecord, true).join());
++    });
++
++    suite.test('不同編號且沒標作廢：第幾年第幾季新的為準', async () => {
++        const early = await phone('g1').play(2);
++        const late = await phone('g2').play(9);
++        assert.equals('adopt-cloud/cloud-ahead/local', show(run(early, late)));
++        assert.equals('use-local/local-ahead/cloud', show(run(late, early)));
++    });
++
+     return suite;
+ }
+-- 
+2.43.0
+

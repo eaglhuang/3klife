@@ -1,0 +1,208 @@
+From 705cf69a480470e1564d9d295b9902449b89a41c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 11:12:53 +0000
+Subject: [PATCH] feat: remember that the unification ending was seen (optional
+ unificationSeen field)
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ assets/scripts/core/managers/CloudSaveSync.ts |  2 +-
+ assets/scripts/core/managers/GameSession.ts   | 15 +++++++--
+ .../core/services/PlayerSaveService.ts        |  3 +-
+ .../scripts/core/services/SaveCarryFields.ts  |  5 ++-
+ tests/SaveCompatTotal.test.ts                 |  2 +-
+ tests/SyncServerRoots.test.ts                 |  2 +-
+ tests/Unification.test.ts                     | 33 +++++++++++++++++++
+ 7 files changed, 54 insertions(+), 8 deletions(-)
+
+diff --git a/assets/scripts/core/managers/CloudSaveSync.ts b/assets/scripts/core/managers/CloudSaveSync.ts
+index 0a44ca81b1..8885de2f54 100644
+--- a/assets/scripts/core/managers/CloudSaveSync.ts
++++ b/assets/scripts/core/managers/CloudSaveSync.ts
+@@ -29,7 +29,7 @@ export const EVENT_SAVE_APPLY_FAILED = 'SAVE_APPLY_FAILED';
+ const WORLD_OWNED_ROOTS: ReadonlySet<string> = new Set([
+     'worldCities', 'worldWars', 'worldPacts', 'worldLordPlans', 'worldOfficers', 'worldRulers', 'pendingAcademyYearSeasons', 'worldCityOwners',
+     'intelBought', 'falseIntel',
+-    'progressSeq', 'pristine', 'heirCards',
++    'progressSeq', 'pristine', 'heirCards', 'unificationSeen',
+ ]);
+ 
+ const SUCCESS_STATUSES =new Set<SaveSyncOutcome['status']>(['synced', 'merged', 'server-wins']);
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 6d918d3c4a..b2c95ab8e6 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -7157,12 +7157,14 @@ export class GameSession implements AcademyRecordPort {
+         return worldTableOn() ? this._lordWorldEvents : [];
+     }
+ 
+-    /** 看過結局沒（不存檔：重開遊戲後天下仍歸一就再看得到一次） */
++    /** 看過結局沒（存在 player.save.unificationSeen） */
+     private _unificationSeen = false;
+ 
+     /** 天下歸一且這次還沒看過結局時回要列的內容，否則 null */
+     public pendingUnification(): UnificationSummary | null {
+-        if (!worldTableOn() || !isUnified(this._worldSave.worldCities)) {
++        // 天下表關著時判不出來，不改旗標（不然下次存檔就把「看過」洗掉）
++        if (!worldTableOn()) return null;
++        if (!isUnified(this._worldSave.worldCities)) {
+             this._unificationSeen = false;
+             return null;
+         }
+@@ -7173,7 +7175,12 @@ export class GameSession implements AcademyRecordPort {
+         });
+     }
+ 
+-    public markUnificationSeen(): void { this._unificationSeen = true; }
++    /** 玩家關掉結局頁後呼叫：記下並自動存檔 */
++    public async markUnificationSeen(): Promise<void> {
++        if (this._unificationSeen) return;
++        this._unificationSeen = true;
++        if (this._autoSave && this._save) await this.save();
++    }
+ 
+     /** 全部戰事紀錄（天下圖查本季換手的城）；只讀 */
+     public peekLordWorldWars(): readonly WorldWar[] {
+@@ -13486,6 +13493,7 @@ export class GameSession implements AcademyRecordPort {
+             year1Goals: copyYear1GoalsState(this._year1Goals),
+             todayThree: copyTodayThreeState(this._todayThree),
+             openingLetter: { ...this._openingLetter },
++            ...(this._unificationSeen ? { unificationSeen: true } : {}),
+             bondPoints: this._bondPoints,
+             friendBorrowLedger: { records: [...this._borrowLedger.records] },
+             soulFragments: { ...this._soulFragments },
+@@ -13935,6 +13943,7 @@ export class GameSession implements AcademyRecordPort {
+         this._storyStage = null;
+         this._sortieSupport = { strategistUid: null, deputyUid: null };
+         this._sortiePresets = normalizeSortiePresets(snapshot.sortiePresets);
++        this._unificationSeen = snapshot.unificationSeen === true;
+         this._breedingBirthRecords = normalizeBreedingBirthRecords(snapshot.breedingBirthRecords);
+         this._childLedger = normalizeChildLedger(snapshot.bloodlineChildLedger);
+         this._findInquiries = { season: snapshot.findInquiries?.season ?? -1, ids: [...(snapshot.findInquiries?.ids ?? [])] };
+diff --git a/assets/scripts/core/services/PlayerSaveService.ts b/assets/scripts/core/services/PlayerSaveService.ts
+index ac590272e2..d1520660b7 100644
+--- a/assets/scripts/core/services/PlayerSaveService.ts
++++ b/assets/scripts/core/services/PlayerSaveService.ts
+@@ -616,6 +616,7 @@ export interface PlayerSaveSnapshot {
+     pristine?: boolean;
+     /** 教官卡與英靈卡的副本（本機那份仍照舊使用、不刪） */
+     heirCards?: SaveHeirCards;
++    unificationSeen?: boolean;
+ }
+ 
+ /** 讀回編制預設：非物件丟棄；格式正確的條目一律補成版本 2（舊檔缺 deck／slotLeaders／savedAtSeason 補預設，版本 2 欄位原樣保留） */
+@@ -899,7 +900,7 @@ const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
+     hallMapOwners: true, mercenaries: true, femaleSystem: true, onboarding: true, lastAcademyGraduate: true, dojoVisits: true, dojoVisitsSeason: true,
+     year1Goals: true, todayThree: true, openingLetter: true, bondPoints: true, friendBorrowLedger: true, soulFragments: true, clanTier: true,
+     milestoneStage: true, expertView: true, marriageProposal: true, seasonDigest: true, familySynergy: true, pedigreeProbes: true, hiddenLineageProbes: true,
+-    statProbes: true, clanTradition: true, clanHall: true, customFactors: true, travelCountdown: true, countdown: true, sortiePresets: true,
++    statProbes: true, clanTradition: true, clanHall: true, customFactors: true, travelCountdown: true, countdown: true, sortiePresets: true, unificationSeen: true,
+     breedingBirthRecords: true, bloodlineChildLedger: true, findInquiries: true, funState: true, swornPacts: true, commandOutbox: true,
+     bloodlineGrowthEvents: true, annualRanking: true, honorWall: true, friendships: true, friendshipPairs: true, friendshipActionLog: true,
+     payrollGiftLog: true,
+diff --git a/assets/scripts/core/services/SaveCarryFields.ts b/assets/scripts/core/services/SaveCarryFields.ts
+index 83856304b6..fb00253f8c 100644
+--- a/assets/scripts/core/services/SaveCarryFields.ts
++++ b/assets/scripts/core/services/SaveCarryFields.ts
+@@ -17,6 +17,8 @@ export interface SaveCarryFields {
+     progressSeq?: SaveProgressSeq;
+     pristine?: boolean;
+     heirCards?: SaveHeirCards;
++    /** 統一結局看過了（只寫 true）；重新開始是新局，沒有此欄 */
++    unificationSeen?: boolean;
+ }
+ 
+ const MENTOR_KEY = 'mentor_cards';
+@@ -36,10 +38,11 @@ const cardsOf = (value: unknown): Card[] => (Array.isArray(value) ? value.filter
+ 
+ /** 讀檔驗證用：型別對的原樣保留（卡片內容與較新版本加的子欄位都不動） */
+ export function readSaveCarryFields(raw: object): SaveCarryFields {
+-    const { progressSeq, pristine, heirCards } = raw as Raw;
++    const { progressSeq, pristine, heirCards, unificationSeen } = raw as Raw;
+     return {
+         ...(isObject(progressSeq) && typeof progressSeq.n === 'number' && typeof progressSeq.at === 'string' ? { progressSeq: progressSeq as unknown as SaveProgressSeq } : {}),
+         ...(typeof pristine === 'boolean' ? { pristine } : {}),
++        ...(unificationSeen === true ? { unificationSeen } : {}),
+         ...(isObject(heirCards) ? { heirCards: heirCards as unknown as SaveHeirCards } : {}),
+     };
+ }
+diff --git a/tests/SaveCompatTotal.test.ts b/tests/SaveCompatTotal.test.ts
+index 721c9f0afc..bf5928a1db 100644
+--- a/tests/SaveCompatTotal.test.ts
++++ b/tests/SaveCompatTotal.test.ts
+@@ -277,7 +277,7 @@ export function createSaveCompatTotalSuite(): TestSuite {
+             // 打聽情報兩欄只留本機（IntelSaveHeldBack），伺服器未收
+             && k !== 'intelBought' && k !== 'falseIntel'
+             // 存檔三欄位：伺服器未收（加白名單前只留本機）
+-            && k !== 'progressSeq' && k !== 'pristine' && k !== 'heirCards').sort();
++            && k !== 'progressSeq' && k !== 'pristine' && k !== 'heirCards' && k !== 'unificationSeen').sort();
+         const whitelist = [...SYNC_PATCH_ROOT_KEYS].sort();
+         const onlyIface = iface.filter((k) => !whitelist.includes(k));
+         const onlyWhitelist = whitelist.filter((k) => !iface.includes(k));
+diff --git a/tests/SyncServerRoots.test.ts b/tests/SyncServerRoots.test.ts
+index ab2f5b7b2d..784d9ef6f9 100644
+--- a/tests/SyncServerRoots.test.ts
++++ b/tests/SyncServerRoots.test.ts
+@@ -23,7 +23,7 @@ const NOT_SENT_TO_V64 = [
+     'lastBattleClaimId', 'firstYearRework', 'worldCities', 'worldCityOwners', 'worldWars', 'worldPacts',
+     'worldLordPlans', 'worldOfficers', 'worldRulers', 'pendingAcademyYearSeasons', 'lifeStreetDay', 'friendshipSeason',
+     'intelBought', 'falseIntel',
+-    'progressSeq', 'pristine', 'heirCards',
++    'progressSeq', 'pristine', 'heirCards', 'unificationSeen',
+ ];
+ 
+ export function createSyncServerRootsSuite(): TestSuite {
+diff --git a/tests/Unification.test.ts b/tests/Unification.test.ts
+index c8aeeacbe5..77fa7f3c2a 100644
+--- a/tests/Unification.test.ts
++++ b/tests/Unification.test.ts
+@@ -4,6 +4,8 @@ import { isUnified, unificationLines, unificationSummary } from '../assets/scrip
+ import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
+ import { backfillWorldCities } from '../assets/scripts/core/world/WorldLordSeason';
+ import type { WorldCity, WorldWar } from '../assets/scripts/shared/lords/WorldTruth';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+ import { assert, TestSuite } from './TestRunner';
+ 
+ const tr = (_k: string, zh: string, ...a: string[]) => a.reduce((s, v, i) => s.replace(`{${i}}`, v), zh);
+@@ -54,5 +56,36 @@ export function createUnificationSuite(): TestSuite {
+         } finally { setWorldTableOnForTest(null); }
+     });
+ 
++    suite.test('看過結局存進存檔：讀回不再跳；重新開始後可以再跳', async () => {
++        setWorldTableOnForTest(true);
++        try {
++            const store = new MemoryStorageAdapter();
++            const open = async (load: boolean) => {
++                const session = new GameSession();
++                session.setSaveService(new PlayerSaveService(store));
++                if (load) assert.isTrue(await session.load());
++                else { session.startNewGame(); await session.setRivals(createRivalWorld()); }
++                return session;
++            };
++            const unify = (session: GameSession) => {
++                const inner = session as unknown as { _worldSave: { worldCities: Record<string, WorldCity> } };
++                const ids = Object.keys(backfillWorldCities('sili', createRivalWorld().nations));
++                inner._worldSave = { ...inner._worldSave, worldCities: Object.fromEntries(ids.map((id) => [id, { ownerId: 'player', garrison: 0 }])) };
++            };
++            const first = await open(false);
++            unify(first);
++            assert.isTrue(first.pendingUnification() !== null);
++            await first.markUnificationSeen();
++            assert.equals(true, (await new PlayerSaveService(store).load())?.unificationSeen);
++            const again = await open(true);
++            assert.isTrue(again.pendingUnification() === null, '讀回不再跳');
++            assert.isTrue((await new PlayerSaveService(store).restartWithBackup()).ok);
++            const fresh = await open(false);
++            unify(fresh);
++            assert.equals(undefined, fresh.createSnapshot().unificationSeen);
++            assert.isTrue(fresh.pendingUnification() !== null, '重開後可再跳');
++        } finally { setWorldTableOnForTest(null); }
++    });
++
+     return suite;
+ }
+-- 
+2.43.0
+
