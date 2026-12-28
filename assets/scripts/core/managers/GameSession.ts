@@ -407,6 +407,8 @@ import { lordDefenseFoodLoss, lordDefenseLines, pendingPlayerDefense, withQaLord
 import { newLordAttackLogInputs } from '../world/LordAttackNotice';
 import { isYearEndDefenseDue } from '../systems/YearEndDefense';
 import { advancePopulation, applyOutingMoraleToEconomy, applyPopulationRout, clampMorale, commerceGoldBase, INITIAL_MORALE, INITIAL_POPULATION, MORALE_DELTA, normalizeCityEconomy, populationBonusAmount, populationCapOf, RELIEF_MISSION_TEMPLATE_ID, type CityEconomyState } from '../systems/CityEconomy';
+import { applyEraShiftByCities } from '../systems/EraShiftByCities';
+import type { WorldCity } from '../../shared/lords/WorldTruth';
 import { buildEraResetEvent } from '../systems/EraReset';
 import { buildQuarterlyBattleReportRows, type QuarterlyBattleReportRow } from '../systems/RetireReviewCopy';
 import { buildDomesticSeasonCues, RESOURCE_LABEL, TASK_LABEL, type DomesticSeasonCue } from '../systems/DomesticPresenter';
@@ -566,7 +568,7 @@ import type { RivalPowerContext } from '../systems/RivalOfficerSeason';
 import { allocateHallMapOwnership, normalizeHallMapOwnership, PLAYER_OWNER_ID, type HallMapGeometry, type HallMapOwnership } from '../systems/HallMapOwnership';
 import { effectivePlayerSeat } from '../systems/OriginRegionPick';
 import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBonus';
-import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
+import { advanceRivalSeason, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
 import { homeCityId, publishWorldTable, setSavedWorldCities, worldTableOn } from '../world/CityStartOwners';
 import { captureOwnerOnly, decodeCityOwners, materializeCityOwners, resolveCityOwnersOnLoad, startCityOwners, worldCityOwnersField, type CityOwnerMap } from '../world/WorldCityOwnerCode';
 import { previewSearch } from '../systems/PreviewUrl';
@@ -6428,8 +6430,10 @@ export class GameSession implements AcademyRecordPort {
             this._emit(GAME_SESSION_EVENTS.RivalSeasonEvents, payload);
         }
         // RAI-12：年度天下大亂評估；玩家領土數取守城領地清單長度
-        this._rivals = applyEraShift(world, this._clock.state.totalSeasonsElapsed, this._territories.length);
-        if (this._rivals !== world) this._resetWorldTruth(); // 天下大亂重排勢力：舊的城主、戰事、盟約全部作廢
+        const shift = applyEraShiftByCities(world, this._clock.state.totalSeasonsElapsed, this._territories.length,
+            worldTableOn() ? this._worldSave.worldCities : undefined, this.playerHallMapSeat);
+        this._rivals = shift.world;
+        if (shift.reshuffled) this._applyEraReshuffle(shift.cities);
         const events = resolveRivalPlayerEvents(this._rivals, this._clock.state.totalSeasonsElapsed, { troops: this._military.cityTroops, food: this._military.food }, this._random, loadWorldStageData().personalities);
         this._rivals = events.world;
         this._releaseStaleHomeWars();
@@ -6474,6 +6478,16 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 清空天下六欄（學府剩餘季數不屬於天下，保留） */
+    /** 天下大亂重排勢力：舊的城主、戰事、盟約、情報全部作廢；玩家手上的城（新城表裡）留著 */
+    private _applyEraReshuffle(cities: Record<string, WorldCity> | undefined): void {
+        this._resetWorldTruth();
+        this._pendingAlly = null;
+        if (!cities) return;
+        this._worldSave = { ...this._worldSave, worldCities: cities };
+        setSavedWorldCities(cities);
+        this._rivals = syncWorldTerritories(this._withRivalOfficers(this._rivals), this._worldSave, this.playerHallMapSeat);
+    }
+
     private _resetWorldTruth(): void {
         this._worldSave = clearedWorldSave(this._worldSave);
         this._cityOwnerCode = null;
