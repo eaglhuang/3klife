@@ -39,6 +39,16 @@ export function createEraShiftByCitiesSuite(): TestSuite {
         assert.isTrue(strongestLordCityRatio(out.cities!) < 0.9);
     });
 
+    suite.test('門檻參數：占比與連續季數', () => {
+        const cities = table('player', 4, 'wu');
+        const two = { domainRatio: 0.9, consecutiveSeasons: 2 };
+        const first = applyEraShiftByCities(nations({}), SEASON - 1, 1, cities, 'sili', 0, two);
+        assert.isTrue(!first.reshuffled && first.streak === 1);
+        assert.isTrue(!applyEraShiftByCities(nations({}), SEASON, 1, cities, 'sili', 0, two).reshuffled);
+        assert.isTrue(applyEraShiftByCities(nations({}), SEASON, 1, cities, 'sili', first.streak, two).reshuffled);
+        assert.isTrue(!applyEraShiftByCities(nations({}), SEASON, 1, cities, 'sili', 0, { domainRatio: 0.99, consecutiveSeasons: 1 }).reshuffled);
+    });
+
     suite.test('沒有城表：照舊規則', () => {
         for (const lands of [{}, { wu: 11 }, { wu: 56 }] as Record<string, number>[]) {
             const world = nations(lands);

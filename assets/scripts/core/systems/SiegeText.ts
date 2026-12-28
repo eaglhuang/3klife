@@ -28,6 +28,15 @@ export function siegeCardLines(sieges: readonly PlayerSiege[], lost: readonly Ci
     return out;
 }
 
+/** 守城窗內文（?rivalGrowth=1）：這筆仗到期會丟城才寫期限；主城與最後一城不在 sieges 裡，照實寫不會丟 */
+export function siegeDefenseBody(war: { readonly cityId: string; readonly nationId: string }, sieges: readonly PlayerSiege[], tr: SiegeTr): string {
+    const city = siegeCityName(war.cityId, tr);
+    const siege = sieges.find((s) => s.cityId === war.cityId && s.nationId === war.nationId);
+    return siege
+        ? tr('battle.lordwar.body_siege', '打贏敵軍就退；打輸不丟城，只被掠走一些軍糧，敵軍收兵。{0}限 {1} 季內應戰，到期沒守會丟這座城。', city, String(siege.seasonsLeft))
+        : tr('battle.lordwar.body_siege_safe', '打贏敵軍就退；打輸不丟城，只被掠走一些軍糧，敵軍收兵。{0}是主城或最後一座城，不應戰也不會丟，到期敵軍自己收兵。', city);
+}
+
 /** 大地圖標題；沒有圍城回空字串 */
 export function siegeMapTitle(sieges: readonly PlayerSiege[], tr: SiegeTr): string {
     if (sieges.length === 0) return '';

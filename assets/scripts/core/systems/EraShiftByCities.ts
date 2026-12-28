@@ -1,20 +1,32 @@
 /**
- * EraShiftByCities — 天下大亂看真正的城數：只有諸侯占九成才重排，玩家占再多都不觸發；
+ * EraShiftByCities — 天下大亂看真正的城數：只有諸侯占到門檻（預設九成、1 季）才重排，玩家占再多都不觸發；
  * 重排時玩家手上的城原封不動，只有諸侯的城重發。沒有城表（大地圖沒開、舊存檔）照舊規則。
  */
 import { backfillWorldCities } from '../world/WorldLordSeason';
 import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
 import type { WorldCity } from '../../shared/lords/WorldTruth';
 import { applyEraShift, createRivalWorld, type RivalWorld } from './RivalNations';
-import { ERA_SHIFT_DOMAIN_RATIO, shouldEvaluateStanding } from './RivalRiseFall';
+import { shouldEvaluateStanding } from './RivalRiseFall';
+import data from '../../../resources/data/rival-growth.provisional.json';
 
 type Cities = Readonly<Record<string, WorldCity>>;
+
+export interface EraShiftTuning {
+    /** 最強諸侯占城比例門檻 */
+    readonly domainRatio: number;
+    /** 要連續幾季達標（每季算一次，年度季才重排） */
+    readonly consecutiveSeasons: number;
+}
+
+export const ERA_SHIFT_TUNING: EraShiftTuning = data.eraShift;
 
 export interface EraShiftResult {
     readonly world: RivalWorld;
     readonly reshuffled: boolean;
     /** 重排後的城表；照舊規則時沒有 */
     readonly cities?: Record<string, WorldCity>;
+    /** 到這一季為止連續達標幾季（重排後歸零）；呼叫端只放記憶體 */
+    readonly streak: number;
 }
 
 /** 占城最多的諸侯占「所有有主城」的比例；沒有有主城回 0 */
@@ -48,12 +60,14 @@ function reshuffle(old: Cities, seat: string, world: RivalWorld): Record<string,
     return out;
 }
 
-export function applyEraShiftByCities(world: RivalWorld, season: number, playerTerritories: number, cities: Cities | undefined, seat: string): EraShiftResult {
+export function applyEraShiftByCities(world: RivalWorld, season: number, playerTerritories: number, cities: Cities | undefined, seat: string,
+    priorStreak = 0, tuning: EraShiftTuning = ERA_SHIFT_TUNING): EraShiftResult {
     if (!cities || Object.keys(cities).length === 0) {
         const next = applyEraShift(world, season, playerTerritories);
-        return { world: next, reshuffled: next !== world };
+        return { world: next, reshuffled: next !== world, streak: 0 };
     }
-    if (!shouldEvaluateStanding(season) || strongestLordCityRatio(cities) < ERA_SHIFT_DOMAIN_RATIO) return { world, reshuffled: false };
+    const streak = strongestLordCityRatio(cities) >= tuning.domainRatio ? priorStreak + 1 : 0;
+    if (!shouldEvaluateStanding(season) || streak < Math.max(1, tuning.consecutiveSeasons)) return { world, reshuffled: false, streak };
     const next = createRivalWorld();
-    return { world: next, reshuffled: true, cities: reshuffle(cities, seat, next) };
+    return { world: next, reshuffled: true, cities: reshuffle(cities, seat, next), streak: 0 };
 }

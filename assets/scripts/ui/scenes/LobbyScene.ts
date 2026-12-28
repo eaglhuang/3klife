@@ -3,7 +3,8 @@ import { isAbducted, openingStoryFlagged } from '../../core/systems/OpeningStory
 import { openHegemonBorder } from '../coreux/HegemonBorderPopup';
 import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
 import { openUnification } from '../coreux/UnificationPage';
-import { siegeReportLines } from '../../core/systems/SiegeText';
+import { siegeDefenseBody, siegeReportLines } from '../../core/systems/SiegeText';
+import { rivalGrowthFlagged } from '../../core/systems/RivalGrowth';
 import { openSiegeLost } from '../coreux/SiegeLostPopup';
 import { cityTributeFlagged, cityTributeReportLines } from '../../core/systems/CityTribute';
 import { rumorOutcomeLine } from '../../core/systems/RumorOutcome';
@@ -10289,10 +10290,13 @@ export class LobbyScene extends Component {
         const war = services().session.pendingLordDefense(this._lordWarSkipped);
         if (!war || this._defenseEncounters.length === 0) return false;
         const i18n = services().i18n;
+        const tr = (key: string, zhTW: string, ...args: string[]): string => i18n.tr(key, zhTW, ...args);
         this._lordDefenseModal = showConfirmModal(this.node, {
             key: 'lordwar.defense',
             title: i18n.tr('battle.lordwar.title', '{0}圍城', war.nationName),
-            body: i18n.tr('battle.lordwar.body', '打贏敵軍就退。輸了城不會丟，只會被掠走一些軍糧。不理會，敵軍久了也會自己收兵。'),
+            body: rivalGrowthFlagged()
+                ? siegeDefenseBody(war, services().session.peekPlayerSieges(), tr)
+                : i18n.tr('battle.lordwar.body', '打贏敵軍就退。輸了城不會丟，只會被掠走一些軍糧。不理會，敵軍久了也會自己收兵。'),
             buttons: [
                 { label: i18n.tr('battle.lordwar.fight', '迎戰'), primary: true, onClick: () => { void tapGuard.runExclusive(() => this._startLordDefense(war)); } },
                 { label: i18n.tr('battle.lordwar.later', '先不理'), onClick: () => { this._lordWarSkipped.add(war.warId); if (onLater) onLater(); else this._chooseSortieMode(); } },

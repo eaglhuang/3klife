@@ -5680,6 +5680,7 @@ export class GameSession implements AcademyRecordPort {
         this._preLifespanRoster = null;
         this._unknownSaveFields = {};
         this._worldSave = {};
+        this._eraStreak = 0;
         this._cityOwnerCode = null;
         this._lordWorldEvents = [];
         setSavedWorldCities(null);
@@ -7031,7 +7032,8 @@ export class GameSession implements AcademyRecordPort {
         }
         // RAI-12：年度天下大亂評估；玩家領土數取守城領地清單長度
         const shift = applyEraShiftByCities(world, this._clock.state.totalSeasonsElapsed, this._territories.length,
-            worldTableOn() ? this._worldSave.worldCities : undefined, this.playerHallMapSeat);
+            worldTableOn() ? this._worldSave.worldCities : undefined, this.playerHallMapSeat, this._eraStreak);
+        this._eraStreak = shift.streak;
         this._rivals = shift.world;
         if (shift.reshuffled) {
             this._applyEraReshuffle(shift.cities);
@@ -7160,6 +7162,9 @@ export class GameSession implements AcademyRecordPort {
         setSavedWorldCities(cities);
         this._rivals = syncWorldTerritories(this._withRivalOfficers(this._rivals), this._worldSave, this.playerHallMapSeat);
     }
+
+    /** 天下大亂門檻已連續達標幾季（不存檔，讀檔與新局歸零） */
+    private _eraStreak = 0;
 
     private _resetWorldTruth(): void {
         this._worldSave = clearedWorldSave(this._worldSave);
@@ -14362,6 +14367,7 @@ export class GameSession implements AcademyRecordPort {
         this._rivals = this._withRivalOfficers(normalizeRivalWorld(snapshot.rivals));
         this._hallMapSavedOwners = normalizeHallMapOwnership(snapshot.hallMapOwners);
         this._worldSave = normalizeWorldSaveFields(snapshot);
+        this._eraStreak = 0;
         this._lordWorldEvents = [];
         // 上一份存檔的季事件佇列與諸侯答應暫存不可留到這一份
         this._worldEvents = createWorldEventQueue();

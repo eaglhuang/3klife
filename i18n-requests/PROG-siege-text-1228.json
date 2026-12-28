@@ -1,0 +1,19 @@
+{
+  "task": "PROG-siege-text-1228",
+  "requests": [
+    {
+      "key": "battle.lordwar.body_siege",
+      "zhTW": "打贏敵軍就退；打輸不丟城，只被掠走一些軍糧，敵軍收兵。{0}限 {1} 季內應戰，到期沒守會丟這座城。",
+      "screen": "守城戰詢問窗內文（會丟城）",
+      "maxWidth": 150,
+      "note": "只在 ?rivalGrowth=1；{0}＝城名、{1}＝剩餘季數"
+    },
+    {
+      "key": "battle.lordwar.body_siege_safe",
+      "zhTW": "打贏敵軍就退；打輸不丟城，只被掠走一些軍糧，敵軍收兵。{0}是主城或最後一座城，不應戰也不會丟，到期敵軍自己收兵。",
+      "screen": "守城戰詢問窗內文（主城／最後一城）",
+      "maxWidth": 150,
+      "note": "只在 ?rivalGrowth=1；{0}＝城名"
+    }
+  ]
+}
