@@ -40,6 +40,11 @@ export const STATUS_ICON_SIZE = 48;
 const ICON_SIZE = STATUS_ICON_SIZE;
 /** 相鄰圖示間距（PROG-2-12792：由 3 拉到 20，字不再黏成一串；定義在 shared/UnitStatusIcons.ts） */
 const ICON_GAP = STATUS_ICON_GAP;
+/**
+ * 狀態圓盤圖集戰前預熱開關（預設關）。開：戰前預載 TroopTypeBadge 圖集，圓盤第一格就走圖集、不先畫 Graphics 退路。
+ * 關：行為與改前完全相同。由 UnitRenderer.prewarmTroopSpines 讀取。
+ */
+export const STATUS_DISC_PREWARM = false;
 /** 「+N」溢位字的估計寬度（名牌座標），只用於部隊框避讓（PROG-2-9701） */
 const OVERFLOW_TEXT_EST_WIDTH = 40;
 const GLYPH_OUTLINE = new Color(20, 10, 20, 255);

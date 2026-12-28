@@ -10,7 +10,7 @@ import { perfBegin, perfEnd, perfFrame } from "./BattlePerfProbe";
 import { BadgeBatchLayers } from "./BadgeBatchLayers";
 import { OwnerComponentCache } from "./OwnerComponentCache";
 import { setCacheModeDeferred } from "../../ui/core/LabelLayoutDeferral";
-import { TroopTypeBadge } from "../../ui/shared/TroopTypeBadge";
+import { TroopTypeBadge, loadBadgeAtlasFrames } from "../../ui/shared/TroopTypeBadge";
 import { BATTLE_DISC_FRAME, BATTLE_PLATE_FRAME, BATTLE_PLATE_RING_FRAME, BATTLE_RING_FRAME, paintBoxSprite, peekBattleBoxFrame } from "../../ui/components/BattleBoxSprite";
 import { UnitHpBarSprites } from "./UnitHpBarSprites";
 import { UNIT_HP_BAR_H, UNIT_HUD_FONT, UNIT_HUD_ICON_D, UNIT_HUD_ICON_X, UNIT_HUD_NUM_W, UNIT_HUD_NUM_X, UNIT_HUD_ROW_H, UNIT_HUD_W, UNIT_TERRAIN_TAG_FONT, UNIT_TERRAIN_TAG_H, UNIT_TERRAIN_TAG_W, hudScaleFor, terrainTagBoostFor, terrainTagCenterX } from "../shared/UnitHudLayout";
@@ -127,7 +127,7 @@ import {
 import { hpChipOnChange, stepHpChip, unitHpBarState, type HpChipState, type UnitHpBarState } from "../shared/UnitHpBar";
 import { GENERAL_HP_FLASH_SEC, generalHpDropped } from "../shared/GeneralHpFlash";
 import { unitValueFloatType } from "../shared/DamageFloatType";
-import { UnitStatusIconBar, StatusHaloPool, STATUS_ICON_SIZE } from "./UnitStatusIconBar";
+import { UnitStatusIconBar, StatusHaloPool, STATUS_ICON_SIZE, STATUS_DISC_PREWARM } from "./UnitStatusIconBar";
 import { UnitFeedbackGlowPool } from "./UnitFeedbackGlow";
 import { groundShadowAlphaByte, groundShadowPose } from "./UnitGroundShadowModel";
 import { unitDisplayMagnifyFor } from "../shared/UnitDisplayMagnify";
@@ -628,10 +628,13 @@ export class UnitRenderer extends Component {
    */
   public prewarmTroopSpines(troops: ReadonlyArray<{ troop: string; isEnemy: boolean; tallyTemplateId?: string | null }>): Promise<void> {
     this.ensureRoots();
-    return Promise.all([
+    const warm: Promise<unknown>[] = [
       this.placeholders.preload(),
       this.spineUnits.preload(troops.map(t => troopSpineConfig(t.troop, t.isEnemy, t.tallyTemplateId))),
-    ]).then(() => undefined);
+    ];
+    // STATUS_DISC_PREWARM：狀態圓盤圖集一併預熱（開關關時不載，行為同改前）
+    if (STATUS_DISC_PREWARM) warm.push(loadBadgeAtlasFrames());
+    return Promise.all(warm).then(() => undefined);
   }
 
   public renderState(state: BattleState): void {
