@@ -5,10 +5,15 @@
  *   - 正式環境：呼叫端把 localStorage 傳入 createKeyValueStoreFromStorage()
  *   - 測試：用 createMemoryKeyValueStore()
  *
+ * 內容是延期小表 AcademyDeferrals（位子編號 → 延期到的回合），JSON 物件字串。上限 ACADEMY_DEFERRAL_MAX 筆。
  * 預設 key：ACADEMY_REPLACEMENT_DEFERRED_KEY（與開蒙資料分開的 key，互不共用）。
- * 讀到壞 JSON、非物件、缺欄位或型別不符 → 當沒有延期（回 null），不丟例外。
+ * 讀到壞 JSON、非物件、任一筆值不是整數回合、或鍵為空字串 → 整張表當沒有延期（回 {}），不丟例外。
+ * 舊版單筆格式（teacherId／deferredUntilRound…）讀起來因值型別不符，同樣當沒有延期。
  */
-import type { ReplacementDeferral } from './AcademyReplacementFlow';
+import {
+    capAcademyDeferrals,
+    type AcademyDeferrals,
+} from './AcademyReplacementFlow';
 
 /** 學府補位延期的本機儲存 key（與開蒙的任何 key 分開） */
 export const ACADEMY_REPLACEMENT_DEFERRED_KEY = 'academy_replacement_deferred_v1' as const;
@@ -47,61 +52,53 @@ export function createMemoryKeyValueStore(): AcademyReplacementKeyValueStore & {
     };
 }
 
-/** 解析延期紀錄；任何不合格的輸入都回 null（視為沒有延期）。 */
-export function parseAcademyDeferral(raw: unknown): ReplacementDeferral | null {
-    if (typeof raw !== 'string') return null;
+/** 解析延期小表；任何不合格的輸入都回 {}（視為沒有延期）。 */
+export function parseAcademyDeferrals(raw: unknown): AcademyDeferrals {
+    if (typeof raw !== 'string') return {};
     let obj: unknown;
     try {
         obj = JSON.parse(raw);
     } catch {
-        return null;
+        return {};
     }
-    if (typeof obj !== 'object' || obj === null || Array.isArray(obj)) return null;
-    const o = obj as Record<string, unknown>;
-    const teacherId = o.teacherId;
-    const deferredUntilRound = o.deferredUntilRound;
-    const reminded = o.reminded;
-    const pendingBadge = o.pendingBadge;
-    if (typeof teacherId !== 'string' || teacherId === '') return null;
-    if (typeof deferredUntilRound !== 'number' || !Number.isInteger(deferredUntilRound)) return null;
-    if (typeof reminded !== 'boolean') return null;
-    if (typeof pendingBadge !== 'boolean') return null;
-    return { teacherId, deferredUntilRound, reminded, pendingBadge };
+    if (typeof obj !== 'object' || obj === null || Array.isArray(obj)) return {};
+    const out: Record<string, number> = {};
+    for (const [key, value] of Object.entries(obj as Record<string, unknown>)) {
+        if (key === '') return {};
+        if (typeof value !== 'number' || !Number.isInteger(value)) return {};
+        out[key] = value;
+    }
+    return capAcademyDeferrals(out);
 }
 
-/** 讀學府延期；儲存層丟例外或資料不合格都回 null。 */
-export function readAcademyDeferral(
+/** 讀學府延期小表；儲存層丟例外或資料不合格都回 {}。 */
+export function readAcademyDeferrals(
     store: AcademyReplacementKeyValueStore,
     key: string = ACADEMY_REPLACEMENT_DEFERRED_KEY,
-): ReplacementDeferral | null {
+): AcademyDeferrals {
     let raw: string | null;
     try {
         raw = store.get(key);
     } catch {
-        return null;
+        return {};
     }
-    return parseAcademyDeferral(raw);
+    return parseAcademyDeferrals(raw);
 }
 
 /**
- * 寫學府延期；傳 null 則移除該 key。
+ * 寫學府延期小表；空表則移除該 key。
  * 回傳是否成功（儲存層丟例外時回 false，不往外拋）。
  */
-export function writeAcademyDeferral(
+export function writeAcademyDeferrals(
     store: AcademyReplacementKeyValueStore,
-    deferral: ReplacementDeferral | null,
+    deferrals: AcademyDeferrals,
     key: string = ACADEMY_REPLACEMENT_DEFERRED_KEY,
 ): boolean {
     try {
-        if (deferral === null) {
+        if (Object.keys(deferrals).length === 0) {
             store.remove(key);
         } else {
-            store.set(key, JSON.stringify({
-                teacherId: deferral.teacherId,
-                deferredUntilRound: deferral.deferredUntilRound,
-                reminded: deferral.reminded,
-                pendingBadge: deferral.pendingBadge,
-            }));
+            store.set(key, JSON.stringify(capAcademyDeferrals(deferrals)));
         }
         return true;
     } catch {
