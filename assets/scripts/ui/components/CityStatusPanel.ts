@@ -12,6 +12,7 @@
  */
 import { Color, Graphics, Label, Mask, Node, ScrollView, UITransform } from 'cc';
 import { cityPagesOn } from '../../core/economy/CityPagesFlag';
+import { performUpgrade, reasonZh } from '../../core/economy/CityUpgradeService';
 import {
     buildFakeCityStatus,
     seasonGainSummary,
@@ -379,11 +380,31 @@ export class CityStatusPanel {
         }
     }
 
-    /** 升級鈕：先呼叫升級動畫接口（本輪 stub，立即完成），完成後才回報玩家的升級 */
+    /**
+     * 升級鈕。旗標關：維持原行為（不播動畫，立即回報）。
+     * 旗標開：按下當刻由 performUpgrade 重驗；ok 才播全螢幕頁，失敗顯示 reasons（不改狀態、不播）。
+     */
     private onUpgradeTap(): void {
-        const rule = stageRule(this.city.tier);
-        if (!rule || !rule.target) return;
-        void playUpgradeAnimation(this.city.tier, rule.target).then(() => this.handlers.onUpgrade?.());
+        if (!cityPagesOn()) {
+            const rule = stageRule(this.city.tier);
+            if (!rule || !rule.target) return;
+            void Promise.resolve().then(() => this.handlers.onUpgrade?.());
+            return;
+        }
+        const res = performUpgrade(this.city.id);
+        if (!res.ok) {
+            this.showUpgradeReasons(res.reasons);
+            return;
+        }
+        void playUpgradeAnimation(res.before, res.after, res.gained).then(() => this.handlers.onUpgrade?.());
+    }
+
+    /** 失敗原因：i18n 鍵 city.upgrade.reason.<代碼>，中文備援來自 reasonZh；舊的提示先清掉 */
+    private showUpgradeReasons(reasons: readonly string[]): void {
+        this.root.getChildByName('UpgradeReason')?.destroy();
+        const text = reasons.map((r) => tr(`city.upgrade.reason.${r}`, reasonZh(r))).join('、');
+        const lbl = makeLabel(this.root, text, 0, -H / 2 + THUMB_H + 18, 'c', FONT_COND, COLOR_WARN, INNER_W);
+        lbl.node.name = 'UpgradeReason';
     }
 
     /** 官員頁拇指區：「全部自動任命」大鈕與「返回」 */
