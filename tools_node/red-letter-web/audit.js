@@ -47,6 +47,8 @@ const PLACEHOLDER = '待 Antigravity 補';
 /** 佔位字樣（玩家可見即失敗）：待補／TODO／待 Antigravity／【待 ／未替換變數（emoji 代號除外） */
 const PH_OUT = /待補|TODO|待 ?Antigravity|【待|\{(?!(smile|wink|sweat|think|sparkle|tea)\})\w+\}/;
 const RECENT_N = 8;
+/** 大事：發生後 4 季內算數（總PM 裁定 2）；過期不算 missed */
+const MAJOR_WINDOW_DAYS = 90 * 4;
 /** 熱絡句（同 RedLetterComposer.ts HOT_RE） */
 const HOT_RE = /默契|可喜歡|超喜歡|聊得來|心坎裡|離不開|想你|好想/;
 /** 黃月英不可用的詞（孫尚香專用） */
@@ -93,13 +95,25 @@ function run(total, seqFor, label, withAtt) {
         claimUnbound: 0, reactRepeat: 0, memoryOver2: 0, negDropMiss: 0, placeholderShown: 0, mainAttPending: 0,
         replyWithoutPrev: 0, toneTableMiss: 0, placeholderOut: 0,
         sameEventRetold12: 0, heatMisplaced: 0, banWord: 0, spaceAfterPeriod: 0, unboundReply: 0,
-        sameEventRetold: 0, gapNoSentence: 0,
+        sameEventRetold: 0, gapNoSentence: 0, gapMajorNoSentence: 0,
     };
     const state = {};
     for (const pid of PERSONS) state[pid] = { history: [], recent: [] };
+    // 分人項目：每回合前後差額歸給該回合的人物（輸出用，不影響檢查）
+    const byPid = {};
+    for (const pid of PERSONS) byPid[pid] = {};
+    let lastPid = null;
+    let snap = null;
+    const flush = () => {
+        if (lastPid === null) return;
+        for (const k of Object.keys(c)) byPid[lastPid][k] = (byPid[lastPid][k] || 0) + (c[k] - snap[k]);
+    };
 
     for (let i = 0; i < total; i++) {
+        flush();
         const pid = PERSONS[i % 2];
+        lastPid = pid;
+        snap = { ...c };
         const st = state[pid];
         const seq = seqFor(r, st.history.length);
         const events = EVENTS.filter(() => r() < 0.4);
@@ -134,7 +148,7 @@ function run(total, seqFor, label, withAtt) {
             });
             habit = att.playerHabit(ints, today);
             const majors = r() < 0.25 ? [{ kind: MAJORS[Math.floor(r() * MAJORS.length)], day: 100 - Math.floor(r() * 200) }] : [];
-            major = att.pendingMajorEvent(majors, today, []);
+            major = att.pendingMajorEvent(majors, today, [], MAJOR_WINDOW_DAYS);
             hasRecent = events.some((e) => INTERACTION_KINDS.indexOf(e) >= 0);
             const negative = events.indexOf('neglect') >= 0 || events.indexOf('quarrel') >= 0;
             const attNeg = att.computeAttitude({
@@ -228,7 +242,12 @@ function run(total, seqFor, label, withAtt) {
             if (res.segIds.some((id) => id.indexOf('att.major.') === 0) && !res.majorKey) c.ghostMajor++;
             if (res.habitKind && (!habit || res.habitKind !== habit.kind)) c.ghostHabit++;
             if (res.segIds.some((id) => id.indexOf('att.habit.') === 0) && !res.habitKind) c.ghostHabit++;
-            if (major && !res.majorKey && !res.postponed) c.majorMissed++;
+            if (major && !res.majorKey && !res.postponed) {
+                // 裁定 3：有大事但池裡沒有可用句（佔位句不進信）→ 缺句清單，不算規則錯誤
+                const majorHasSentence = content.segments.extras[pid].major.some((s) => s.major === major.kind && s.text.indexOf(PLACEHOLDER) < 0);
+                if (majorHasSentence) c.majorMissed++;
+                else { c.gapMajorNoSentence++; if (process.env.AUDIT_DEBUG) process.stderr.write(`GAPMAJOR ${label} ${pid} ${major.kind}\n`); }
+            }
             // 提及：還沒提滿 2 次的事件必須提；冷淡只需提到造成冷淡的那件事（提滿就不算漏）
             const histCount = (k) => history.filter((h) => h.usedEvents && h.usedEvents.indexOf(k) >= 0).length;
             const negs = events.filter((k) => k === 'neglect' || k === 'quarrel');
@@ -308,6 +327,8 @@ function run(total, seqFor, label, withAtt) {
         st.recent.push(res.segIds);
         if (st.recent.length > RECENT_N) st.recent.shift();
     }
+    flush();
+    c.perPerson = byPid;
     return c;
 }
 
