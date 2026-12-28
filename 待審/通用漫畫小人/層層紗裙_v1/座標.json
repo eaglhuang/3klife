@@ -1,0 +1,69 @@
+{
+  "canvas": [
+    512,
+    512
+  ],
+  "atlas": [
+    2048,
+    2048
+  ],
+  "origin": "top-left",
+  "sprites": [
+    {
+      "file": "裙_層層紗裙_1.png",
+      "rect": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "waistCenter": [
+        256,
+        192
+      ],
+      "footBaselineY": 496
+    },
+    {
+      "file": "裙_層層紗裙_2.png",
+      "rect": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "waistCenter": [
+        256,
+        192
+      ],
+      "footBaselineY": 496
+    },
+    {
+      "file": "裙_層層紗裙_3.png",
+      "rect": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "waistCenter": [
+        256,
+        192
+      ],
+      "footBaselineY": 496
+    },
+    {
+      "file": "裙_層層紗裙_4.png",
+      "rect": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "waistCenter": [
+        256,
+        192
+      ],
+      "footBaselineY": 496
+    }
+  ]
+}
