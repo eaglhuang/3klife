@@ -1,0 +1,39 @@
+{
+  "task": "unification-r18",
+  "note": "translations",
+  "translations": {
+    "zh-CN": {
+      "ui.unify.title": "统一天下",
+      "ui.unify.years": "历经 {0} 年，天下归一。",
+      "ui.unify.heroes": "【功臣】",
+      "ui.unify.hero": "{0}：功勋 {1}・胜 {2} 场・斩获 {3}",
+      "ui.unify.battles": "【大战回顾】",
+      "ui.unify.held": "第 {0} 年 {1}：挡下{2}，双方折损 {3}",
+      "ui.unify.lost": "第 {0} 年 {1}：被{2}攻下，双方折损 {3}",
+      "ui.unify.attacked": "第 {0} 年 {1}：征讨{2}，双方折损 {3}",
+      "ui.unify.continue": "继续守天下"
+    },
+    "en": {
+      "ui.unify.title": "The realm is one",
+      "ui.unify.years": "After {0} years, the realm is united.",
+      "ui.unify.heroes": "[Heroes]",
+      "ui.unify.hero": "{0}: merit {1}, {2} wins, {3} kills",
+      "ui.unify.battles": "[Great battles]",
+      "ui.unify.held": "Year {0}, {1}: held off {2}; losses {3}",
+      "ui.unify.lost": "Year {0}, {1}: taken by {2}; losses {3}",
+      "ui.unify.attacked": "Year {0}, {1}: campaign against {2}; losses {3}",
+      "ui.unify.continue": "Keep the realm"
+    },
+    "ja": {
+      "ui.unify.title": "天下統一",
+      "ui.unify.years": "{0}年を経て、天下は一つに。",
+      "ui.unify.heroes": "【功臣】",
+      "ui.unify.hero": "{0}：功績{1}・{2}勝・撃破{3}",
+      "ui.unify.battles": "【大戦回顧】",
+      "ui.unify.held": "{0}年目 {1}：{2}を撃退、両軍の損害{3}",
+      "ui.unify.lost": "{0}年目 {1}：{2}に奪われる、両軍の損害{3}",
+      "ui.unify.attacked": "{0}年目 {1}：{2}を討伐、両軍の損害{3}",
+      "ui.unify.continue": "天下を守り続ける"
+    }
+  }
+}

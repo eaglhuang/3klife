@@ -1,6 +1,7 @@
 import { hegemonNewsLines } from '../../core/systems/HegemonNews';
 import { openHegemonBorder } from '../coreux/HegemonBorderPopup';
 import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
+import { openUnification } from '../coreux/UnificationPage';
 import { siegeReportLines } from '../../core/systems/SiegeText';
 import { openSiegeLost } from '../coreux/SiegeLostPopup';
 import { cityTributeReportLines } from '../../core/systems/CityTribute';
@@ -1693,6 +1694,7 @@ export class LobbyScene extends Component {
         if (ownsProgress()) SceneLoadProgress.complete();
         this._keepOpeningOnTop();
         this._reopenUnwatchedCeremony();
+        this._maybeShowUnification();
         // 年終守城打完回到大廳（PROG-2-9426）：季報窗等背景面板掛好了才自動換年
         void this._resumeYearEndRollover();
     }
@@ -3875,6 +3877,8 @@ export class LobbyScene extends Component {
                 this._refreshNurtureFlow();
             }),
             event.on(GAME_SESSION_EVENTS.SeasonAdvanced, () => { this._refreshNurtureFlow(); }),
+            event.on(GAME_SESSION_EVENTS.Unified, () => { this._maybeShowUnification(); }),
+            event.on(GAME_SESSION_EVENTS.SeasonAdvanced, () => { this._maybeShowUnification(); }),
             // G-1 天下大亂文案（doc_spec_0020，PROG-2-1708）
             event.on(GAME_SESSION_EVENTS.EraReset, () => {
                 services().event.emit('SHOW_TOAST', { message: ERA_SHIFT_TEXT, duration: 4, level: 'important', lobby: true });
@@ -7716,6 +7720,21 @@ export class LobbyScene extends Component {
      * 現在開著的窗。有任何一個開著，事件彈窗佇列（領獎、內政成果、季事件）與自動開的窗都先排隊。
      * 這些窗的按鈕不等佇列裡的畫面，所以窗內操作發的獎勵關窗後就出，不會互卡。
      */
+    /** 天下歸一的結局：打下最後一城時跳；沒看到就下次進大廳補看 */
+    private _maybeShowUnification(): void {
+        const session = services().session;
+        const summary = session.pendingUnification();
+        if (!summary || this._unificationOpen) return;
+        if (this._windows.hold('unification', () => this._maybeShowUnification())) return;
+        this._unificationOpen = true;
+        openUnification(this.node, summary, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args), () => {
+            this._unificationOpen = false;
+            session.markUnificationSeen();
+        });
+    }
+
+    private _unificationOpen = false;
+
     private _openWindowIds(): string[] {
         if (!this.node?.isValid) return [];
         const hosts: ReadonlyArray<readonly [string, { node: Node } | null | undefined]> = [
@@ -7725,6 +7744,7 @@ export class LobbyScene extends Component {
         ];
         const ids = hosts.filter(([, host]) => host?.node?.isValid === true && host.node.active).map(([id]) => id);
         if (this._battleResumePending) ids.push('battleResume');
+        if (this._unificationOpen) ids.push('unification');
         const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node;
         for (const [id, name] of [['yearReport', 'YearReportHost'], ['yearReport', 'UiPopup:year_wrap_book'], ['factor', 'FactorFeedbackHost'], ['chronicle', 'SeasonChronicleHost']]) {
             if (canvas?.getChildByName(name)?.active === true) ids.push(id);

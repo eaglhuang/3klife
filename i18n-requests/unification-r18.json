@@ -1,0 +1,69 @@
+{
+  "task": "unification-r18",
+  "note": "統一天下結局",
+  "requests": [
+    {
+      "key": "ui.unify.title",
+      "zhTW": "統一天下",
+      "screen": "lobby",
+      "maxWidth": 16,
+      "note": "結局頁"
+    },
+    {
+      "key": "ui.unify.years",
+      "zhTW": "歷經 {0} 年，天下歸一。",
+      "screen": "lobby",
+      "maxWidth": 32,
+      "note": "結局頁"
+    },
+    {
+      "key": "ui.unify.heroes",
+      "zhTW": "【功臣】",
+      "screen": "lobby",
+      "maxWidth": 12,
+      "note": "結局頁"
+    },
+    {
+      "key": "ui.unify.hero",
+      "zhTW": "{0}：功勳 {1}・勝 {2} 場・斬獲 {3}",
+      "screen": "lobby",
+      "maxWidth": 48,
+      "note": "結局頁"
+    },
+    {
+      "key": "ui.unify.battles",
+      "zhTW": "【大戰回顧】",
+      "screen": "lobby",
+      "maxWidth": 16,
+      "note": "結局頁"
+    },
+    {
+      "key": "ui.unify.held",
+      "zhTW": "第 {0} 年 {1}：擋下{2}，雙方折損 {3}",
+      "screen": "lobby",
+      "maxWidth": 48,
+      "note": "結局頁"
+    },
+    {
+      "key": "ui.unify.lost",
+      "zhTW": "第 {0} 年 {1}：被{2}攻下，雙方折損 {3}",
+      "screen": "lobby",
+      "maxWidth": 48,
+      "note": "結局頁"
+    },
+    {
+      "key": "ui.unify.attacked",
+      "zhTW": "第 {0} 年 {1}：征討{2}，雙方折損 {3}",
+      "screen": "lobby",
+      "maxWidth": 48,
+      "note": "結局頁"
+    },
+    {
+      "key": "ui.unify.continue",
+      "zhTW": "繼續守天下",
+      "screen": "lobby",
+      "maxWidth": 14,
+      "note": "結局頁"
+    }
+  ]
+}

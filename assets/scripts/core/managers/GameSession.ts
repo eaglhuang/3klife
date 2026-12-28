@@ -29,6 +29,7 @@ import geo from '../../../resources/data/world-geo.v1.json';
 import lordBrainRules from '../../../resources/data/lord-brain.v1.json';
 import { applyEraShiftByCities } from '../systems/EraShiftByCities';
 import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSurge } from '../systems/RivalGrowth';
+import { isUnified, unificationSummary, type UnificationSummary } from '../systems/Unification';
 import type { WorldState } from '../../shared/lords/WorldState';
 import { cityTributeFlagged, cityTributeOf, preemptedLords, type CityTributeLine } from '../systems/CityTribute';
 import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
@@ -705,6 +706,8 @@ export const GAME_SESSION_EVENTS = {
     GeneralPassedPeak: 'game-session-general-passed-peak',
     /** payload: EraResetEvent（每 60 月一次；目前只發訊號，領土/外交/AI 重置待世界沙盤接入，TIME-10） */
     EraReset: 'game-session-era-reset',
+    /** 打下最後一城（天下歸一） */
+    Unified: 'game-session-unified',
     /** payload: { nationId: string }（他國新成為霸主，G-1 稱霸提示，PROG-2-1710） */
     RivalHegemonRose: 'game-session-rival-hegemon-rose',
     /** payload: RivalSeasonEventsPayload（本季他國來犯與迎戰結果；大廳勢力圖據此逐州聚焦，UI-2-0130） */
@@ -5603,6 +5606,7 @@ export class GameSession implements AcademyRecordPort {
 
         /** 開新局：時鐘與卡組歸零，名冊不動（由開場流程決定初始武將） */
     public startNewGame(seed: number = Math.floor(Math.random() * 4294967296)): void {
+        this._unificationSeen = false;
         this._seeded = new SeededRandom(seed);
         this._preLifespanRoster = null;
         this._unknownSaveFields = {};
@@ -6933,6 +6937,24 @@ export class GameSession implements AcademyRecordPort {
         return worldTableOn() ? this._lordWorldEvents : [];
     }
 
+    /** 看過結局沒（不存檔：重開遊戲後天下仍歸一就再看得到一次） */
+    private _unificationSeen = false;
+
+    /** 天下歸一且這次還沒看過結局時回要列的內容，否則 null */
+    public pendingUnification(): UnificationSummary | null {
+        if (!worldTableOn() || !isUnified(this._worldSave.worldCities)) {
+            this._unificationSeen = false;
+            return null;
+        }
+        if (this._unificationSeen) return null;
+        return unificationSummary({
+            seasonsElapsed: this._clock.state.totalSeasonsElapsed, roster: this._roster.getAll(),
+            wars: this._worldSave.worldWars ?? [], journal: this._journal.entries,
+        });
+    }
+
+    public markUnificationSeen(): void { this._unificationSeen = true; }
+
     /** 全部戰事紀錄（天下圖查本季換手的城）；只讀 */
     public peekLordWorldWars(): readonly WorldWar[] {
         return worldTableOn() ? this._worldSave.worldWars ?? [] : [];
@@ -7199,6 +7221,7 @@ export class GameSession implements AcademyRecordPort {
         // 出征結算在呼叫端 setRivals 之前呼叫，這裡的 _rivals 仍是出征前狀態，攻城判定取目標國出征前領地（PROG-2-10480）
         const targetTerritories = this.rivals.nations.find((n) => n.id === nationId)?.territories ?? 0;
         const cityId = this._captureCity(nationId, battle);
+        if (battle.territoryGained && this.pendingUnification()) this._emit(GAME_SESSION_EVENTS.Unified, {});
         this._pushWorldEvents(battleWorldEvents({ season: clock.totalSeasonsElapsed, source: 'player', nationId, nationName: nationDef(nationId)?.name ?? nationId, battle, targetTerritories }));
         const rule = battle.win ? CAMPAIGN_BATTLE_JOURNAL.win : CAMPAIGN_BATTLE_JOURNAL.lose;
         return this.recordAutoResolveBattle({
