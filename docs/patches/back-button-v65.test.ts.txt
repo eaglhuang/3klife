@@ -1,0 +1,31 @@
+/** v65 檢查：整頁畫面的返回鍵要在右上角（版面 json 的 widget／座標模型檢查，不含實機畫面） */
+import * as fs from 'fs';
+import * as path from 'path';
+import { TestSuite, assert } from './TestRunner';
+import { portraitChrome } from '../assets/scripts/ui/world/WorldMapPortrait';
+
+interface Spec { id?: string; widget?: { top?: number; left?: number; right?: number; bottom?: number }; children?: Spec[] }
+function find(n: Spec, id: string): Spec | null {
+    if (n.id === id) return n;
+    for (const c of n.children ?? []) { const hit = find(c, id); if (hit) return hit; }
+    return null;
+}
+
+export function createBackButtonTopRightSuite(): TestSuite {
+    const suite = new TestSuite('BackButtonTopRightV65');
+    for (const [file, id] of [
+        ['sortie-setup-main', 'btnCloseSortie'], ['sortie-setup-main.portrait', 'btnCloseSortie'],
+        ['prisoner-disposal-main', 'btnDispBack'], ['prisoner-disposal-main.portrait', 'btnDispBack'],
+    ]) {
+        suite.test(`${file} 返回鍵在右上角`, () => {
+            const json = JSON.parse(fs.readFileSync(path.resolve(__dirname, `../assets/resources/ui-spec/layouts/${file}.json`), 'utf-8'));
+            const w = find(json.root ?? json, id)!.widget!;
+            assert.isTrue(w.right !== undefined && w.left === undefined, `${id} widget=${JSON.stringify(w)}`);
+        });
+    }
+    suite.test('直式大地圖返回鍵在右上角', () => {
+        const c = portraitChrome({ W: 1080, H: 2340, unitsPerPt: 2.77, safeTop: 0, safeBottom: 0 });
+        assert.isTrue(c.back.x > 0 && c.back.y > 0, `back=(${c.back.x.toFixed(0)},${c.back.y.toFixed(0)})`);
+    });
+    return suite;
+}

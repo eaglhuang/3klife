@@ -1,0 +1,296 @@
+diff --git a/assets/scripts/core/systems/life/TeaBrewFlag.ts b/assets/scripts/core/systems/life/TeaBrewFlag.ts
+new file mode 100644
+index 000000000..eb86a26ec
+--- /dev/null
++++ b/assets/scripts/core/systems/life/TeaBrewFlag.ts
+@@ -0,0 +1,4 @@
++/** 茶館泡茶小玩法開關：預設關；只有預覽模式可用網址 ?teaBrew=1 打開，公開版一律忽略 */
++export function teaBrewEnabled(isPreview: boolean, search: string | null | undefined): boolean {
++    return isPreview === true && /(?:^|[?&])teaBrew=1(?:&|$)/.test(search ?? '');
++}
+diff --git a/assets/scripts/core/systems/life/TeaBrewSession.ts b/assets/scripts/core/systems/life/TeaBrewSession.ts
+new file mode 100644
+index 000000000..3d171bf82
+--- /dev/null
++++ b/assets/scripts/core/systems/life/TeaBrewSession.ts
+@@ -0,0 +1,64 @@
++/**
++ * TeaBrewSession — 茶館泡茶一局的流程（純邏輯）。判定與獎勵全走 TeaBrewing.ts＋data/life/tea-brewing.json，這裡不放數值。
++ * 流程：選茶葉 → 水溫來回升降、按下停住 → 注水後按出茶 → 結算。
++ */
++import { dealCustomerWant, settleTeaBrew, waterTempAt, type Rnd, type TeaBrewConfig, type TeaBrewOutcome, type TeaLeaf } from './TeaBrewing';
++
++export type TeaBrewPhase = 'leaf' | 'water' | 'steep' | 'done';
++
++/** 目前只有茶館販售的茶能選；送禮／事件／採收取得的茶沒有庫存紀錄，先鎖著 */
++export function teaLeafUnlocked(leaf: TeaLeaf & { acquire?: string }): boolean {
++    return leaf.acquire === undefined || leaf.acquire === 'shop';
++}
++
++export class TeaBrewSession {
++    public readonly want: string;
++    private _phase: TeaBrewPhase = 'leaf';
++    private _leafId = '';
++    private _temp = 0;
++    private _since = 0;
++    private _outcome: TeaBrewOutcome | null = null;
++
++    public constructor(private readonly _cfg: TeaBrewConfig, rnd: Rnd, private readonly _isFirstBrew: boolean) {
++        this.want = dealCustomerWant(_cfg.tastes, rnd);
++    }
++
++    public get phase(): TeaBrewPhase { return this._phase; }
++    public get leafId(): string { return this._leafId; }
++    public get outcome(): TeaBrewOutcome | null { return this._outcome; }
++
++    public pickLeaf(leafId: string, nowMs: number): boolean {
++        const leaf = this._cfg.leaves.find((l) => l.id === leafId);
++        if (this._phase !== 'leaf' || !leaf || !teaLeafUnlocked(leaf)) return false;
++        this._leafId = leafId;
++        this._since = nowMs;
++        this._phase = 'water';
++        return true;
++    }
++
++    /** 畫面用：調水溫時是來回升降的現值，之後是停住的值 */
++    public temperature(nowMs: number): number {
++        return this._phase === 'water' ? waterTempAt(nowMs - this._since, this._cfg.water) : this._temp;
++    }
++
++    /** 畫面用：注水後經過的毫秒 */
++    public steepElapsed(nowMs: number): number {
++        return this._phase === 'steep' ? Math.max(0, nowMs - this._since) : 0;
++    }
++
++    public stopWater(nowMs: number): boolean {
++        if (this._phase !== 'water') return false;
++        this._temp = this.temperature(nowMs);
++        this._since = nowMs;
++        this._phase = 'steep';
++        return true;
++    }
++
++    /** 出茶並結算；重複按回 null */
++    public pour(nowMs: number): TeaBrewOutcome | null {
++        if (this._phase !== 'steep') return null;
++        this._outcome = settleTeaBrew(this._cfg, { leafId: this._leafId, wantTaste: this.want, waterTemp: this._temp, steepMs: this.steepElapsed(nowMs), isFirstBrew: this._isFirstBrew });
++        this._phase = 'done';
++        return this._outcome;
++    }
++}
+diff --git a/assets/scripts/ui/life/TeaBrewWiring.ts b/assets/scripts/ui/life/TeaBrewWiring.ts
+new file mode 100644
+index 000000000..35b6a2e45
+--- /dev/null
++++ b/assets/scripts/ui/life/TeaBrewWiring.ts
+@@ -0,0 +1,29 @@
++/**
++ * TeaBrewWiring — 泡茶和遊戲之間的接線。不加存檔欄位：次數記在現有 lifeStreetDay（當季）。
++ * 獎勵（skillExp／shopAffinity）照資料檔帶出去；遊戲裡還沒有 tea_brew 技能與茶館好感欄位，呼叫端不給就只顯示。
++ */
++import type { LifeStreetDaySave } from '../../core/life/LifeStreetDay';
++import type { TeaBrewConfig, TeaReward } from '../../core/systems/life/TeaBrewing';
++
++/** lifeStreetDay.visits 的鍵（不是街景人物） */
++export const TEA_BREW_VISITOR = '__tea_brew';
++
++export interface TeaBrewSessionPort {
++    season(): number;
++    lifeStreetDay(season: number): LifeStreetDaySave;
++    recordLifeStreetVisit(season: number, id: string, venue: string, count: number): void;
++}
++
++export function teaBrewCount(port: TeaBrewSessionPort, cfg: TeaBrewConfig): number {
++    return port.lifeStreetDay(port.season()).visits[TEA_BREW_VISITOR]?.[cfg.shopId] ?? 0;
++}
++
++/** 新手保底：只有開場那一季（第 0 季）的第一杯算第一次（沒有欄位可記「這輩子泡過沒」） */
++export function teaBrewIsFirst(port: TeaBrewSessionPort, cfg: TeaBrewConfig): boolean {
++    return port.season() === 0 && teaBrewCount(port, cfg) === 0;
++}
++
++export function recordTeaBrew(port: TeaBrewSessionPort, cfg: TeaBrewConfig, reward: TeaReward, grant?: (reward: TeaReward) => void): void {
++    port.recordLifeStreetVisit(port.season(), TEA_BREW_VISITOR, cfg.shopId, teaBrewCount(port, cfg) + 1);
++    grant?.(reward);
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeTeaBrewPanel.ts b/assets/scripts/ui/life/cocos/LifeTeaBrewPanel.ts
+new file mode 100644
+index 000000000..561fd2bd9
+--- /dev/null
++++ b/assets/scripts/ui/life/cocos/LifeTeaBrewPanel.ts
+@@ -0,0 +1,87 @@
++/**
++ * LifeTeaBrewPanel — 茶館泡茶畫面（直橫向共用一套置中版面）。規則在 TeaBrewSession；這裡只畫和收點擊。
++ * 沒有引擎實跑過；版面以可點原型 docs/prototypes/cloud/e12-tea.html 為準。
++ */
++import { Node, Tween, tween, UITransform } from 'cc';
++import { services } from '../../../core/managers/ServiceLoader';
++import { TeaBrewSession, teaLeafUnlocked } from '../../../core/systems/life/TeaBrewSession';
++import type { TeaBrewConfig, TeaReward } from '../../../core/systems/life/TeaBrewing';
++import teaJson from '../../../../resources/data/life/tea-brewing.json';
++import { MaterialPlate } from '../../components/MaterialPlate';
++import { mountUiButton, type UiButtonHandle } from '../../kit/UiButton';
++import { uiLabel, uiNode, uiPlace, uiPress, uiPx, uiWrite } from '../../kit/UiKitNodes';
++import { recordTeaBrew, teaBrewIsFirst, type TeaBrewSessionPort } from '../TeaBrewWiring';
++
++export interface LifeTeaBrewOptions {
++    parent: Node;
++    w: number;
++    h: number;
++    port: TeaBrewSessionPort;
++    grant?: (reward: TeaReward) => void;
++    onClose?: () => void;
++}
++
++export function openLifeTeaBrewPanel(o: LifeTeaBrewOptions): { readonly node: Node; close(): void } {
++    const cfg = teaJson as unknown as TeaBrewConfig;
++    const tr = (key: string, zh: string, ...args: string[]): string => services().i18n.tr(key, zh, ...args);
++    const root = uiNode(o.parent, 'LifeTeaBrew');
++    const panel = uiNode(root, 'Panel');
++    const width = Math.min(o.w - uiPx(24), uiPx(360));
++    const height = Math.min(o.h - uiPx(24), uiPx(360));
++    panel.getComponent(UITransform)!.setContentSize(width, height);
++    uiPress(panel, { tap: () => undefined, longPress: () => undefined, wantsLongPress: () => false, stopPropagation: true });
++    MaterialPlate.attach(panel, { material: 'porcelain', kind: 'panel' });
++    const title = uiLabel(root, 'Title');
++    const hint = uiLabel(root, 'Hint');
++    const value = uiLabel(root, 'Value');
++    let buttons: UiButtonHandle[] = [];
++    let session = new TeaBrewSession(cfg, Math.random, teaBrewIsFirst(o.port, cfg));
++    const line = (label: typeof title, text: string, y: number, font: number): void => uiWrite(label, text, { x: 0, y, w: width - uiPx(24), h: uiPx(28) }, font, true);
++    const button = (id: string, text: string, x: number, y: number, w: number, tap: () => void): void => {
++        const b = mountUiButton(root, { id: `life.tea.${id}`, role: 'secondary', text: { literal: text } }, tap);
++        b.place(x, y, w, uiPx(44));
++        buttons.push(b);
++    };
++    const close = (): void => {
++        Tween.stopAllByTarget(root);
++        if (!root.isValid) return;
++        root.destroy();
++        o.onClose?.();
++    };
++    const live = (): void => {
++        if (session.phase === 'water') line(value, `${Math.round(session.temperature(Date.now()))}°C`, height / 2 - uiPx(120), 28);
++        if (session.phase === 'steep') line(value, `${(session.steepElapsed(Date.now()) / 1000).toFixed(1)}s`, height / 2 - uiPx(120), 28);
++    };
++    const draw = (): void => {
++        for (const b of buttons) b.destroy();
++        buttons = [];
++        const step = session.phase === 'done' ? null : session.phase;
++        line(title, step ? tr(`TEABREW.step.${step}.title`, { leaf: '選茶葉', water: '調水溫', steep: '掌握浸泡時間' }[step]) : tr('TEABREW.title', '泡茶'), height / 2 - uiPx(32), 20);
++        line(hint, step ? tr(`TEABREW.step.${step}.hint`, { leaf: '點選一種茶葉', water: '在亮區停下，水溫要對上茶葉', steep: '在時間區間內按下，太短太長都不好喝' }[step]) : '', height / 2 - uiPx(64), 14);
++        value.string = '';
++        if (step === 'leaf') {
++            line(value, tr('ui.tea.want', '客人想喝：{0}', tr(`ui.tea.taste.${session.want}`, { light: '清淡', warm: '溫潤', rich: '濃郁' }[session.want] ?? session.want)), height / 2 - uiPx(96), 16);
++            cfg.leaves.filter(teaLeafUnlocked).forEach((leaf, i) => button(leaf.id, tr(leaf.nameKey, leaf.id), ((i % 2) - 0.5) * (width / 2), height / 2 - uiPx(150) - Math.floor(i / 2) * uiPx(52), width / 2 - uiPx(16), () => { if (session.pickLeaf(leaf.id, Date.now())) draw(); }));
++        } else if (step === 'water') {
++            button('stop', tr('ui.tea.stop', '停在這裡'), 0, -uiPx(40), width / 2, () => { if (session.stopWater(Date.now())) draw(); });
++        } else if (step === 'steep') {
++            button('pour', tr('ui.tea.pour', '出茶'), 0, -uiPx(40), width / 2, () => {
++                const out = session.pour(Date.now());
++                if (!out) return;
++                recordTeaBrew(o.port, cfg, out.reward, o.grant);
++                draw();
++            });
++        } else {
++            const out = session.outcome!;
++            line(value, tr(out.reward.msgKey, out.rating), height / 2 - uiPx(110), 18);
++            button('again', tr('ui.tea.again', '再泡一杯'), 0, -uiPx(40), width / 2, () => { session = new TeaBrewSession(cfg, Math.random, teaBrewIsFirst(o.port, cfg)); draw(); });
++        }
++        // 返回鍵固定右上角
++        button('close', tr('ui.back', '返回'), width / 2 - uiPx(40), height / 2 - uiPx(28), uiPx(64), close);
++        live();
++    };
++    uiPlace(panel, { x: 0, y: 0, w: width, h: height });
++    draw();
++    tween(root).delay(0.05).call(live).union().repeatForever().start();
++    return { node: root, close };
++}
+diff --git a/i18n-requests/tea-brewing-ui.json b/i18n-requests/tea-brewing-ui.json
+new file mode 100644
+index 000000000..c5dfe6b8c
+--- /dev/null
++++ b/i18n-requests/tea-brewing-ui.json
+@@ -0,0 +1,12 @@
++{
++  "task": "tea-brewing-ui",
++  "requests": [
++    { "key": "ui.tea.want", "zhTW": "客人想喝：{0}", "screen": "tea_brew", "maxWidth": 12, "note": "選茶葉時的客人線索" },
++    { "key": "ui.tea.taste.light", "zhTW": "清淡", "screen": "tea_brew", "maxWidth": 4, "note": "口味" },
++    { "key": "ui.tea.taste.warm", "zhTW": "溫潤", "screen": "tea_brew", "maxWidth": 4, "note": "口味" },
++    { "key": "ui.tea.taste.rich", "zhTW": "濃郁", "screen": "tea_brew", "maxWidth": 4, "note": "口味" },
++    { "key": "ui.tea.stop", "zhTW": "停在這裡", "screen": "tea_brew", "maxWidth": 6, "note": "停住水溫" },
++    { "key": "ui.tea.pour", "zhTW": "出茶", "screen": "tea_brew", "maxWidth": 6, "note": "結束浸泡" },
++    { "key": "ui.tea.again", "zhTW": "再泡一杯", "screen": "tea_brew", "maxWidth": 6, "note": "再玩一次" }
++  ]
++}
+diff --git a/tests/TeaBrewSession.test.ts b/tests/TeaBrewSession.test.ts
+new file mode 100644
+index 000000000..068b84196
+--- /dev/null
++++ b/tests/TeaBrewSession.test.ts
+@@ -0,0 +1,64 @@
++import { TestSuite, assert } from './TestRunner';
++import { TeaBrewSession } from '../assets/scripts/core/systems/life/TeaBrewSession';
++import { teaBrewEnabled } from '../assets/scripts/core/systems/life/TeaBrewFlag';
++import type { TeaBrewConfig } from '../assets/scripts/core/systems/life/TeaBrewing';
++import { recordTeaBrew, teaBrewCount, teaBrewIsFirst, type TeaBrewSessionPort } from '../assets/scripts/ui/life/TeaBrewWiring';
++import { emptyLifeStreetDay, lifeStreetDayOf, withStreetVisit } from '../assets/scripts/core/life/LifeStreetDay';
++import teaJson from '../assets/resources/data/life/tea-brewing.json';
++
++const cfg = teaJson as unknown as TeaBrewConfig;
++
++export function createTeaBrewSessionSuite(): TestSuite {
++    const suite = new TestSuite('TeaBrewSession 茶館泡茶流程與接線');
++
++    suite.test('選茶→停水溫→出茶：全對為好；重複按不重複結算；鎖住的茶選不了', () => {
++        const s = new TeaBrewSession(cfg, () => 0, false);
++        assert.equals('light', s.want);
++        assert.equals(false, s.pickLeaf('white', 0));
++        assert.equals(null, s.pour(0));
++        assert.isTrue(s.pickLeaf('green', 0));
++        // 三角波 60→100、週期 2000ms：77.5 度在 437.5ms
++        assert.isTrue(s.stopWater(437.5));
++        const out = s.pour(437.5 + 2500)!;
++        assert.equals('good', out.rating);
++        assert.equals(null, s.pour(9999));
++    });
++
++    suite.test('全錯：失手；第一次保底為普通', () => {
++        const run = (first: boolean) => {
++            const s = new TeaBrewSession(cfg, () => 0.99, first);
++            s.pickLeaf('green', 0);
++            s.stopWater(0);
++            return s.pour(10)!;
++        };
++        assert.equals('bad', run(false).rating);
++        assert.equals('ok', run(true).rating);
++    });
++
++    suite.test('次數記在 lifeStreetDay：換季歸零；保底只在第 0 季第一杯；獎勵照資料檔帶出', () => {
++        let save = emptyLifeStreetDay();
++        let season = 0;
++        const port: TeaBrewSessionPort = {
++            season: () => season,
++            lifeStreetDay: (at) => lifeStreetDayOf(save, at),
++            recordLifeStreetVisit: (at, id, venue, count) => { save = withStreetVisit(save, at, id, venue, count); },
++        };
++        assert.isTrue(teaBrewIsFirst(port, cfg));
++        const granted: number[] = [];
++        recordTeaBrew(port, cfg, cfg.rewards.good, (r) => granted.push(r.skillExp));
++        assert.equals(1, teaBrewCount(port, cfg));
++        assert.equals(false, teaBrewIsFirst(port, cfg));
++        assert.equals(cfg.rewards.good.skillExp, granted[0]);
++        season = 1;
++        assert.equals(0, teaBrewCount(port, cfg));
++        assert.equals(false, teaBrewIsFirst(port, cfg));
++    });
++
++    suite.test('開關預設關；公開版忽略網址', () => {
++        assert.equals(false, teaBrewEnabled(true, ''));
++        assert.equals(true, teaBrewEnabled(true, '?teaBrew=1'));
++        assert.equals(false, teaBrewEnabled(false, '?teaBrew=1'));
++    });
++
++    return suite;
++}
