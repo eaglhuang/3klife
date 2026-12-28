@@ -1,0 +1,232 @@
+diff --git a/assets/scripts/core/storage/TransferCode.ts b/assets/scripts/core/storage/TransferCode.ts
+new file mode 100644
+index 0000000000..d5545b724e
+--- /dev/null
++++ b/assets/scripts/core/storage/TransferCode.ts
+@@ -0,0 +1,124 @@
++/**
++ * TransferCode — 引繼碼規則（純函式，不接呼叫端；20261228-1618）。
++ * 預定由伺服器執行；亂數與雜湊由呼叫端注入，這裡不放任何金鑰或鹽值。
++ * 長度、次數、時間是暫定值，待裁。
++ */
++
++/** 數字與大寫英文，去掉 0/O、1/I/L */
++export const TRANSFER_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
++export const TRANSFER_CODE_LENGTH = 12;
++export const TRANSFER_MAX_FAILS = 5;
++export const TRANSFER_LOCK_MS = 60 * 60 * 1000;
++/** 新機兌換後、確認載入前的暫占時間 */
++export const TRANSFER_PENDING_MS = 15 * 60 * 1000;
++
++export interface TransferDeps {
++    /** 回傳 [0, max) 的均勻整數；正式環境須用密碼學亂數 */
++    randomInt(max: number): number;
++    /** 單向雜湊；正式環境須用適合密碼的慢雜湊 */
++    hash(text: string): string;
++}
++
++export interface TransferRecord {
++    accountId: string;
++    codeHash: string;
++    passwordHash: string;
++    salt: string;
++    /** 目前持有這個帳號的裝置 */
++    deviceId: string;
++    fails: number;
++    lockedUntil: number;
++    pending: { deviceId: string; until: number } | null;
++}
++
++export function generateTransferCode(deps: TransferDeps): string {
++    let code = '';
++    for (let i = 0; i < TRANSFER_CODE_LENGTH; i++) {
++        if (i > 0 && i % 4 === 0) code += '-';
++        code += TRANSFER_ALPHABET[deps.randomInt(TRANSFER_ALPHABET.length)];
++    }
++    return code;
++}
++
++/** 整理玩家輸入；長度或字元不對回 null */
++export function normalizeTransferCode(input: string): string | null {
++    const text = input.normalize('NFKC').replace(/[\s-]/g, '').toUpperCase();
++    if (text.length !== TRANSFER_CODE_LENGTH) return null;
++    for (let i = 0; i < text.length; i++) if (TRANSFER_ALPHABET.indexOf(text[i]) < 0) return null;
++    return text;
++}
++
++const hashCode = (code: string, deps: TransferDeps): string => deps.hash(normalizeTransferCode(code) ?? '');
++const hashPassword = (password: string, salt: string, deps: TransferDeps): string => deps.hash(`${salt}:${password}`);
++
++/** 明碼只在回傳值出現一次，紀錄只存雜湊 */
++export function issueTransferCode(accountId: string, password: string, salt: string, deviceId: string,
++    deps: TransferDeps): { code: string; record: TransferRecord } {
++    const code = generateTransferCode(deps);
++    return {
++        code,
++        record: {
++            accountId, salt, deviceId, codeHash: hashCode(code, deps), passwordHash: hashPassword(password, salt, deps),
++            fails: 0, lockedUntil: 0, pending: null,
++        },
++    };
++}
++
++export type RedeemStatus = 'pending' | 'wrong' | 'locked' | 'in-use';
++
++/** 兌換只暫占，不作廢舊碼；碼不對與密碼不對回同一種結果 */
++export function redeemTransferCode(record: TransferRecord, input: { code: string; password: string; deviceId: string },
++    now: number, deps: TransferDeps): { status: RedeemStatus; record: TransferRecord } {
++    // 碼不對就不是這筆紀錄的嘗試（來源端的頻率限制另外做）
++    if (normalizeTransferCode(input.code) === null || hashCode(input.code, deps) !== record.codeHash) return { status: 'wrong', record };
++    if (now < record.lockedUntil) return { status: 'locked', record };
++    if (hashPassword(input.password, record.salt, deps) !== record.passwordHash) {
++        const fails = record.fails + 1;
++        const next = fails >= TRANSFER_MAX_FAILS
++            ? { ...record, fails: 0, lockedUntil: now + TRANSFER_LOCK_MS }
++            : { ...record, fails };
++        return { status: 'wrong', record: next };
++    }
++    if (record.pending && record.pending.deviceId !== input.deviceId && now < record.pending.until) return { status: 'in-use', record };
++    return { status: 'pending', record: { ...record, fails: 0, pending: { deviceId: input.deviceId, until: now + TRANSFER_PENDING_MS } } };
++}
++
++/** 新機回報已載入：舊碼作廢、發新碼（密碼沿用）；不是暫占中的裝置回 null */
++export function confirmTransfer(record: TransferRecord, deviceId: string,
++    deps: TransferDeps): { code: string; record: TransferRecord } | null {
++    if (record.pending?.deviceId !== deviceId) return null;
++    const code = generateTransferCode(deps);
++    return { code, record: { ...record, deviceId, codeHash: hashCode(code, deps), pending: null, fails: 0, lockedUntil: 0 } };
++}
++
++export type HandoverStep = 'wait-upload' | 'switch' | 'confirm-last-received' | 'abort-no-save';
++
++/** 舊機「先上傳再登出」；舊機不在時改由玩家確認雲端最後收到的那份 */
++export function planHandover(s: { hasCloudSave: boolean; oldUploaded: boolean; oldReachable: boolean }): HandoverStep {
++    if (s.oldUploaded) return 'switch';
++    if (s.oldReachable) return 'wait-upload';
++    return s.hasCloudSave ? 'confirm-last-received' : 'abort-no-save';
++}
++
++/** 換機後舊機的上傳另外保存，不蓋現行進度 */
++export function judgeDeviceUpload(fromDeviceId: string, currentDeviceId: string): 'accept' | 'keep-aside' {
++    return fromDeviceId === currentDeviceId ? 'accept' : 'keep-aside';
++}
++
++/** @param backupVerified 備份讀回結果；還沒備份給 null */
++export function planLocalBeforeLoad(hasLocalProgress: boolean, backupVerified: boolean | null): 'load' | 'backup-first' | 'abort' {
++    if (!hasLocalProgress || backupVerified === true) return 'load';
++    return backupVerified === null ? 'backup-first' : 'abort';
++}
++
++/** Apple 與 Google 合算一種 */
++export type SetupRewardKind = 'transfer-code' | 'platform-link';
++
++export function claimSetupReward(claimed: readonly SetupRewardKind[], kind: SetupRewardKind): { grant: boolean; claimed: SetupRewardKind[] } {
++    const grant = claimed.indexOf(kind) < 0;
++    return { grant, claimed: grant ? claimed.concat(kind) : claimed.slice() };
++}
++
++export function shouldRemindSetup(s: { yearsCompleted: number; reminded: boolean; hasCode: boolean; hasLink: boolean; online: boolean }): boolean {
++    return s.yearsCompleted >= 1 && s.online && !s.reminded && !s.hasCode && !s.hasLink;
++}
+diff --git a/tests/TransferCode.test.ts b/tests/TransferCode.test.ts
+new file mode 100644
+index 0000000000..fa2fc17289
+--- /dev/null
++++ b/tests/TransferCode.test.ts
+@@ -0,0 +1,96 @@
++/** TransferCode — 引繼碼（20261228-1618）；亂數與雜湊一律注入，測試用假的 */
++import { assert, TestSuite } from './TestRunner';
++import {
++    TRANSFER_ALPHABET, TRANSFER_LOCK_MS, TRANSFER_MAX_FAILS, TRANSFER_PENDING_MS,
++    claimSetupReward, confirmTransfer, generateTransferCode, issueTransferCode, judgeDeviceUpload, normalizeTransferCode,
++    planHandover, planLocalBeforeLoad, redeemTransferCode, shouldRemindSetup, type TransferDeps, type TransferRecord,
++} from '../assets/scripts/core/storage/TransferCode';
++
++let n = 0;
++const deps: TransferDeps = { randomInt: (max) => n++ % max, hash: (t) => `#${t.split('').reverse().join('')}` };
++const make = (password = 'pw-test') => issueTransferCode('acc', password, 'salt-test', 'old-phone', deps);
++const redeem = (record: TransferRecord, code: string, password = 'pw-test', device = 'new-phone', now = 1000) =>
++    redeemTransferCode(record, { code, password, deviceId: device }, now, deps);
++
++export function createTransferCodeSuite(): TestSuite {
++    const suite = new TestSuite('TransferCode (引繼碼)');
++
++    suite.test('字集去掉 0/O/1/I/L；碼只用字集內的字', () => {
++        assert.equals(31, TRANSFER_ALPHABET.length);
++        assert.equals(false, /[0O1IL]/.test(TRANSFER_ALPHABET));
++        for (let i = 0; i < 20; i++) assert.equals(true, /^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/.test(generateTransferCode(deps)));
++    });
++    suite.test('輸入容許小寫、空白、全形；不猜易混字', () => {
++        assert.equals('ABCD2345WXYZ', normalizeTransferCode(' abcd-２３４５ wxyz '));
++        assert.equals(null, normalizeTransferCode('ABCD-2345-WXY0'));
++        assert.equals(null, normalizeTransferCode('ABCD'));
++    });
++    suite.test('紀錄裡沒有明碼與明文密碼', () => {
++        const { code, record } = make();
++        const text = JSON.stringify(record);
++        assert.equals(false, text.includes(code) || text.includes(code.replace(/-/g, '')) || text.includes('pw-test'));
++    });
++    suite.test('輸錯達上限鎖住，時間到解鎖；鎖住時正確密碼也不收', () => {
++        const { code, record } = make();
++        let r = record;
++        for (let i = 0; i < TRANSFER_MAX_FAILS; i++) r = redeem(r, code, 'bad').record;
++        assert.equals('locked', redeem(r, code).status);
++        assert.equals('pending', redeem(r, code, 'pw-test', 'new-phone', 1000 + TRANSFER_LOCK_MS).status);
++    });
++    suite.test('碼不對不累計在這筆', () => {
++        const { record } = make();
++        const x = redeem(record, 'ZZZZ-ZZZZ-ZZZZ');
++        assert.equals('wrong', x.status);
++        assert.equals(0, x.record.fails);
++    });
++    suite.test('回覆遺失：同裝置可重試；另一台要等暫占過期', () => {
++        const { code, record } = make();
++        const p = redeem(record, code).record;
++        assert.equals('pending', redeem(p, code).status);
++        assert.equals('in-use', redeem(p, code, 'pw-test', 'third').status);
++        assert.equals('pending', redeem(p, code, 'pw-test', 'third', 1000 + TRANSFER_PENDING_MS).status);
++    });
++    suite.test('新機確認載入後舊碼作廢、發新碼；沒確認前舊碼仍有效', () => {
++        const { code, record } = make();
++        const p = redeem(record, code).record;
++        assert.equals(null, confirmTransfer(p, 'third', deps));
++        const done = confirmTransfer(p, 'new-phone', deps);
++        assert.equals(true, done !== null && done.code !== code);
++        assert.equals('new-phone', done!.record.deviceId);
++        assert.equals('wrong', redeem(done!.record, code).status);
++        assert.equals('pending', redeem(done!.record, done!.code, 'pw-test', 'third').status);
++    });
++    suite.test('舊機先上傳；舊機遺失改用最後收到的那份並讓玩家確認；雲端沒檔不換', () => {
++        const at = (o: Partial<Parameters<typeof planHandover>[0]>) => planHandover({ hasCloudSave: true, oldUploaded: false, oldReachable: true, ...o });
++        assert.equals('wait-upload', at({}));
++        assert.equals('switch', at({ oldUploaded: true }));
++        assert.equals('confirm-last-received', at({ oldReachable: false }));
++        assert.equals('abort-no-save', at({ hasCloudSave: false, oldReachable: false }));
++        assert.equals('wait-upload', at({ hasCloudSave: false }));
++    });
++    suite.test('舊機事後上線的上傳另存、不蓋', () => {
++        assert.equals('accept', judgeDeviceUpload('new-phone', 'new-phone'));
++        assert.equals('keep-aside', judgeDeviceUpload('old-phone', 'new-phone'));
++    });
++    suite.test('新機本機已有進度：先備份並讀回成功才載入', () => {
++        assert.equals('load', planLocalBeforeLoad(false, null));
++        assert.equals('backup-first', planLocalBeforeLoad(true, null));
++        assert.equals('load', planLocalBeforeLoad(true, true));
++        assert.equals('abort', planLocalBeforeLoad(true, false));
++    });
++    suite.test('獎勵每帳號每種一次；解綁再綁、換新碼不重發', () => {
++        const a = claimSetupReward([], 'transfer-code');
++        const b = claimSetupReward(a.claimed, 'platform-link');
++        assert.equals(true, a.grant && b.grant);
++        assert.equals(false, claimSetupReward(b.claimed, 'transfer-code').grant);
++        assert.equals(false, claimSetupReward(b.claimed, 'platform-link').grant);
++    });
++    suite.test('玩完第一年提醒一次；離線不算提醒過', () => {
++        const base = { yearsCompleted: 1, reminded: false, hasCode: false, hasLink: false, online: true };
++        assert.equals(true, shouldRemindSetup(base));
++        for (const o of [{ yearsCompleted: 0 }, { reminded: true }, { hasCode: true }, { hasLink: true }, { online: false }]) {
++            assert.equals(false, shouldRemindSetup({ ...base, ...o }), JSON.stringify(o));
++        }
++    });
++    return suite;
++}
