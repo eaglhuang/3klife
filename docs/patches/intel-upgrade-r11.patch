@@ -1,0 +1,501 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index fea94dd0c6..9009034b63 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -22,6 +22,7 @@
+  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
+  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
+  */
++import type { IntelMemo } from '../systems/IntelService';
+ import {
+     SEASON_CAP_EXEMPT_REASONS, allowedSeasonDelta, emptySeasonFriendshipNet, isEmptySeasonFriendshipNet, normalizeSeasonFriendshipNet,
+     recordSeasonDelta, seasonGainRoom, seasonNetOf, type SeasonFriendshipLedger, type SeasonFriendshipNet,
+@@ -6373,7 +6374,7 @@ export class GameSession implements AcademyRecordPort {
+     public get nextSeasonIndex(): number { return this._clock.state.totalSeasonsElapsed + 1; }
+ 
+     /** 本季打聽過的情報（鍵「季|勢力」），不入檔；同季同勢力再看不扣款 */
+-    public readonly intelMemo = new Map<string, readonly string[]>();
++    public readonly intelMemo = new Map<string, IntelMemo>();
+ 
+     /** 放出去、下一季生效的假消息（鍵勢力 id），不入檔 */
+     public readonly falseIntel = new Map<string, FalseIntelResult>();
+diff --git a/assets/scripts/core/systems/IntelService.ts b/assets/scripts/core/systems/IntelService.ts
+index 0aa9147e6d..05f19fede0 100644
+--- a/assets/scripts/core/systems/IntelService.ts
++++ b/assets/scripts/core/systems/IntelService.ts
+@@ -26,6 +26,8 @@ export interface IntelTier {
+     readonly cost: number;
+     /** 0～1；低於 1 的檔位會有固定的「說不準」結果 */
+     readonly accuracy: number;
++    /** 「有沒有動靜」的可信度；有給的檔位才走分欄判定（accuracy 只管方向） */
++    readonly presenceAccuracy?: number;
+     readonly detail: IntelDetail;
+     readonly nameKey: string;
+ }
+@@ -35,6 +37,13 @@ export interface IntelPurchaseData {
+     readonly tiers: readonly IntelTier[];
+ }
+ 
++/** 本季已打聽的內容：own＝這一檔自己的句子，lines＝畫面全文（含先前聽到的） */
++export interface IntelMemo {
++    readonly tierId: string;
++    readonly own: readonly string[];
++    readonly lines: readonly string[];
++}
++
+ export interface IntelAction {
+     readonly kind: WorldActionKind;
+     readonly targetNationId?: string;
+@@ -88,7 +97,7 @@ export function normalizeIntelPurchase(raw: unknown): IntelPurchaseData {
+     if (typeof obj?.currency !== 'string' || !Array.isArray(obj.tiers) || obj.tiers.length === 0) {
+         throw new Error('intel-purchase: 缺 currency 或 tiers');
+     }
+-    const details: readonly string[] = ['direction', 'kinds', 'targets'];
++    const details: readonly string[] = ['presence', 'direction', 'kinds', 'targets'];
+     const tiers: IntelTier[] = obj.tiers.map((t: Record<string, unknown>) => {
+         const tier: IntelTier = {
+             id: String(t.id ?? ''),
+@@ -96,14 +105,17 @@ export function normalizeIntelPurchase(raw: unknown): IntelPurchaseData {
+             accuracy: Number(t.accuracy),
+             detail: t.detail as IntelDetail,
+             nameKey: String(t.nameKey ?? ''),
++            ...(t.presenceAccuracy !== undefined ? { presenceAccuracy: Number(t.presenceAccuracy) } : {}),
+         };
+         if (!tier.id || !Number.isInteger(tier.cost) || tier.cost <= 0) throw new Error(`intel-purchase: 檔位 ${tier.id} 價格不合法`);
+         if (!(tier.accuracy >= 0 && tier.accuracy <= 1)) throw new Error(`intel-purchase: 檔位 ${tier.id} 準確度不合法`);
++        if (tier.presenceAccuracy !== undefined && !(tier.presenceAccuracy >= 0 && tier.presenceAccuracy <= 1)) throw new Error(`intel-purchase: 檔位 ${tier.id} 有無動靜可信度不合法`);
+         if (!details.includes(tier.detail)) throw new Error(`intel-purchase: 檔位 ${tier.id} detail 不合法`);
+         return tier;
+     });
+     for (let i = 1; i < tiers.length; i++) {
+-        if (tiers[i].cost < tiers[i - 1].cost || tiers[i].accuracy < tiers[i - 1].accuracy) {
++        if (tiers[i].cost < tiers[i - 1].cost || tiers[i].accuracy < tiers[i - 1].accuracy
++            || (tiers[i].presenceAccuracy ?? 1) < (tiers[i - 1].presenceAccuracy ?? 0)) {
+             throw new Error('intel-purchase: 檔位需依價格與準確度遞增');
+         }
+     }
+@@ -145,6 +157,22 @@ export function isIntelMisread(season: number, nationId: string, tier: IntelTier
+     return bucket >= Math.round(tier.accuracy * 10000);
+ }
+ 
++/** 分欄檔位共用同一顆骰（不含檔位）：可信度高的檔位一定涵蓋低的，高級不會輸低級 */
++function sharedRoll(season: number, nationId: string, field: 'presence' | 'direction', accuracy: number): boolean {
++    return fnv1a(`${season}|${nationId}|${field}`) % 10000 < Math.round(accuracy * 10000);
++}
++
++function buildSplitReport(actions: readonly IntelAction[], nationId: string, season: number, tier: IntelTier): IntelReport {
++    const base = { nationId, season, tierId: tier.id };
++    if (!sharedRoll(season, nationId, 'presence', tier.presenceAccuracy ?? 1)) return { ...base, reliable: false, direction: 'unknown' };
++    if (actions.length === 0) return { ...base, reliable: true, direction: 'quiet', ...(tier.detail === 'targets' ? { kinds: [], actions: [] } : {}) };
++    if (tier.detail === 'presence' || !sharedRoll(season, nationId, 'direction', tier.accuracy)) return { ...base, reliable: true, direction: 'moving' };
++    const direction = directionOf(actions);
++    if (tier.detail !== 'targets') return { ...base, reliable: true, direction };
++    const kinds = Array.from(new Set(actions.filter((a) => a.targetNationId === INTEL_PLAYER_ID).map((a) => a.kind)));
++    return { ...base, reliable: true, direction, kinds, actions };
++}
++
+ function directionOf(actions: readonly IntelAction[]): IntelDirection {
+     if (actions.length === 0) return 'quiet';
+     const toPlayer = actions.filter((a) => a.targetNationId === INTEL_PLAYER_ID);
+@@ -157,10 +185,10 @@ function directionOf(actions: readonly IntelAction[]): IntelDirection {
+ export function buildIntelReport(events: readonly WorldEventInput[], nationId: string, season: number, tier: IntelTier): IntelReport {
+     const own = events.filter((e) => e.nationId === nationId);
+     const actions: IntelAction[] = own.map((e) => ({ kind: e.kind as WorldActionKind, ...(e.targetNationId ? { targetNationId: e.targetNationId } : {}) }));
++    if (tier.presenceAccuracy !== undefined) return buildSplitReport(actions, nationId, season, tier);
+     if (isIntelMisread(season, nationId, tier)) {
+         return { nationId, season, tierId: tier.id, reliable: false, direction: 'unknown' };
+     }
+-    if (tier.detail === 'presence') return { nationId, season, tierId: tier.id, reliable: true, direction: actions.length ? 'moving' : 'quiet' };
+     const direction = directionOf(actions);
+     if (tier.detail === 'direction') return { nationId, season, tierId: tier.id, reliable: true, direction };
+     const kinds = Array.from(new Set(actions.filter((a) => a.targetNationId === INTEL_PLAYER_ID).map((a) => a.kind)));
+@@ -184,9 +212,9 @@ export function buyIntel(input: IntelPreviewInput & { readonly nationId: string;
+ export const INTEL_PURCHASE_CANDIDATE: IntelPurchaseData = {
+     currency: 'silver',
+     tiers: [
+-        { id: 'rumor', cost: 25, accuracy: 1, detail: 'presence', nameKey: 'intel.tier.rumor' },
+-        { id: 'scout', cost: 60, accuracy: 0.85, detail: 'direction', nameKey: 'intel.tier.scout' },
+-        { id: 'spy', cost: 120, accuracy: 1, detail: 'targets', nameKey: 'intel.tier.spy' },
++        { id: 'rumor', cost: 25, accuracy: 0, presenceAccuracy: 0.95, detail: 'presence', nameKey: 'intel.tier.rumor' },
++        { id: 'scout', cost: 60, accuracy: 0.85, presenceAccuracy: 0.95, detail: 'direction', nameKey: 'intel.tier.scout' },
++        { id: 'spy', cost: 120, accuracy: 1, presenceAccuracy: 1, detail: 'targets', nameKey: 'intel.tier.spy' },
+     ],
+ };
+ 
+diff --git a/assets/scripts/ui/coreux/IntelPurchaseModel.ts b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+index 040359bf1c..9d00280efc 100644
+--- a/assets/scripts/ui/coreux/IntelPurchaseModel.ts
++++ b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+@@ -2,7 +2,7 @@
+ /** IntelPurchaseModel — 打聽消息的流程（純 TS）。預設關；價格只用 intel-purchase.json（暫定值，待數值企劃確認）。 */
+ import { PREVIEW } from 'cc/env';
+ import { plantFalseIntel, type FalseIntelResult } from '../../core/systems/FalseIntelService';
+-import { buyIntel, intelText, listIntelTiers, type IntelPurchaseData, type IntelReport, type IntelTier } from '../../core/systems/IntelService';
++import { buyIntel, intelText, listIntelTiers, type IntelMemo, type IntelPurchaseData, type IntelReport, type IntelTier } from '../../core/systems/IntelService';
+ import type { NationState } from '../../core/systems/RivalNations';
+ import type { WorldStageSave } from '../../core/systems/WorldStageTypes';
+ 
+@@ -43,7 +43,7 @@ export interface IntelShopPort {
+     /** 翻譯（鍵＋繁中後備） */
+     tr: (key: string, zhTW: string, ...args: string[]) => string;
+     /** 本季打聽過的內容（鍵「季|勢力」） */
+-    bought: Map<string, readonly string[]>;
++    bought: Map<string, IntelMemo>;
+     /** 沒給就沒有假消息 */
+     falseIntel?: FalseIntelPort;
+     /** 目前銀兩 */
+@@ -58,17 +58,37 @@ export interface IntelShopPort {
+ 
+ export type IntelPurchase =
+     | { readonly ok: true; readonly lines: readonly string[] }
+-    | { readonly ok: false; readonly reason: 'unavailable' | 'no_silver' };
++    | { readonly ok: false; readonly reason: 'unavailable' | 'no_silver' | 'nothing_new' };
+ 
+ /** 這位諸侯打聽得到嗎（滅亡或不存在的打聽不到） */
+ export function canAskAbout(nations: readonly NationState[], nationId: string): boolean {
+     return nations.some((n) => n.id === nationId && !n.fallen);
+ }
+ 
++const memoKey = (port: IntelShopPort, nationId: string): string => `${port.nextSeason()}|${nationId}`;
++
+ export function boughtLines(port: IntelShopPort, nationId: string): readonly string[] | undefined {
+-    return port.bought.get(`${port.nextSeason()}|${nationId}`);
++    return port.bought.get(memoKey(port, nationId))?.lines;
++}
++
++export interface IntelOffer {
++    readonly tier: IntelTier;
++    /** 要付的銀兩；0＝已經買過的那一檔，直接看 */
++    readonly due: number;
+ }
+ 
++/** 沒買過：三檔原價；買過：那一檔免費重看，更高的檔位只補差額，低的不列 */
++export function intelOffers(port: IntelShopPort, nationId: string): IntelOffer[] {
++    const tiers = listIntelTiers(port.purchase);
++    const memo = port.bought.get(memoKey(port, nationId));
++    const owned = memo ? tiers.findIndex((t) => t.id === memo.tierId) : -1;
++    if (owned < 0) return tiers.map((tier) => ({ tier, due: tier.cost }));
++    return tiers.slice(owned).map((tier) => ({ tier, due: tier.cost - tiers[owned].cost }));
++}
++
++/** 同一本帳、同一季同一家正在扣款中就不收第二次 */
++const paying = new WeakMap<object, Set<string>>();
++
+ function plant(port: IntelShopPort, nations: readonly NationState[], nationId: string, rng: () => number): FalseIntelResult | null {
+     const f = port.falseIntel;
+     if (!f || f.planted.has(nationId)) return null;
+@@ -114,17 +134,33 @@ export function resultActions(shortcuts: IntelShortcuts | undefined, plantable:
+ export async function purchaseIntel(
+     port: IntelShopPort, nations: readonly NationState[], names: Readonly<Record<string, string>>, nationId: string, tierId: string,
+ ): Promise<IntelPurchase> {
+-    const seen = boughtLines(port, nationId);
+-    if (seen) return { ok: true, lines: seen };
+-    const tier = listIntelTiers(port.purchase).find((x) => x.id === tierId);
++    const key = memoKey(port, nationId);
++    const memo = port.bought.get(key);
++    const offer = intelOffers(port, nationId).find((o) => o.tier.id === tierId);
++    // 買過更高或同一檔：免費重看
++    if (memo && (!offer || offer.due <= 0)) return { ok: true, lines: memo.lines };
+     const result = buyIntel({
+         nationId, tierId, wallet: { spend: () => true }, nextSeason: port.nextSeason(), nations, nationNames: names, save: port.save(), purchase: port.purchase,
+     });
+-    if (!tier || !result.ok) return { ok: false, reason: 'unavailable' };
+-    if (!(await port.pay(tier.cost))) return { ok: false, reason: 'no_silver' };
+-    const lines = reportLines(port, result.report, tier, names);
+-    port.bought.set(`${port.nextSeason()}|${nationId}`, lines);
+-    return { ok: true, lines };
++    if (!offer || !result.ok) return { ok: false, reason: 'unavailable' };
++    // 補差額卻什麼都沒打聽到就不收錢
++    if (memo && !result.report.reliable) return { ok: false, reason: 'nothing_new' };
++    const busy = paying.get(port.bought) ?? new Set<string>();
++    paying.set(port.bought, busy);
++    if (busy.has(key)) return { ok: false, reason: 'unavailable' };
++    busy.add(key);
++    try {
++        if (!(await port.pay(offer.due))) return { ok: false, reason: 'no_silver' };
++        const own = reportLines(port, result.report, offer.tier, names);
++        const lines = memo ? [
++            port.tr('ui.intel.upgraded', '探子回報更詳細的消息'), ...own,
++            port.tr('ui.intel.earlier', '先前聽到的：'), ...memo.own.slice(1),
++        ] : own;
++        port.bought.set(key, { tierId, own, lines });
++        return { ok: true, lines };
++    } finally {
++        busy.delete(key);
++    }
+ }
+ 
+ /** 資料檔檔位用 intelLines；候選檔位多「有動靜」與件數兩句 */
+diff --git a/assets/scripts/ui/coreux/IntelShopPopups.ts b/assets/scripts/ui/coreux/IntelShopPopups.ts
+index ad72f2264c..ed16ab3663 100644
+--- a/assets/scripts/ui/coreux/IntelShopPopups.ts
++++ b/assets/scripts/ui/coreux/IntelShopPopups.ts
+@@ -1,13 +1,13 @@
+ // @spec-source → 情報購買（PROG-2-11359）；外交頁入口
+ /** IntelShopPopups — 選檔位 → 確認花費 → 看下一季動向。彈窗與按鈕全用 ui/kit。 */
+ import type { Label, Node } from 'cc';
+-import { intelText, listIntelTiers, type IntelTier } from '../../core/systems/IntelService';
++import { intelText } from '../../core/systems/IntelService';
+ import type { NationState } from '../../core/systems/RivalNations';
+ import { uiConfirm, mountUiPopup } from '../kit/UiPopup';
+ import { uiInk, uiLabel, uiMaterial, uiString, uiWrite } from '../kit/UiKitNodes';
+ import type { UiText } from '../kit/UiKitTypes';
+ import { UI_KIT } from '../kit/UiKitLogic';
+-import { boughtLines, canPlant, resultActions, FALSE_INTEL_TUNING, plantRumor, purchaseIntel, type IntelResultAction, type IntelShopPort, type IntelShortcuts } from './IntelPurchaseModel';
++import { boughtLines, canPlant, intelOffers, resultActions, FALSE_INTEL_TUNING, plantRumor, purchaseIntel, type IntelOffer, type IntelResultAction, type IntelShopPort, type IntelShortcuts } from './IntelPurchaseModel';
+ 
+ export interface IntelShopTarget {
+     readonly nationId: string;
+@@ -17,19 +17,22 @@ export interface IntelShopTarget {
+ }
+ 
+ /** 開選檔位的彈窗；玩家選一檔就回該檔，關掉回 null */
+-function pickTier(parent: Node, port: IntelShopPort, target: IntelShopTarget, silver: number): Promise<IntelTier | null> {
++function pickTier(parent: Node, port: IntelShopPort, target: IntelShopTarget, silver: number, offers: readonly IntelOffer[]): Promise<IntelOffer | null> {
+     return new Promise((resolve) => {
+-        const tiers = listIntelTiers(port.purchase);
+-        let picked: IntelTier | null = null;
++        const owned = offers.some((o) => o.due <= 0);
++        let picked: IntelOffer | null = null;
+         const popup = mountUiPopup(parent, {
+             key: `intel:${target.nationId}`, size: 'small', close: { corner: true, mask: true },
+             title: { key: 'ui.intel.title', zhTW: '打聽{0}（持有銀兩 {1}）', args: [target.leaderName, String(silver)] },
+-            buttons: tiers.map((tier, i) => ({
+-                id: `intel.${tier.id}`, role: i === 0 ? 'primary' : 'secondary',
+-                text: { key: 'ui.intel.tier_price', zhTW: '{0} {1}', args: [intelText(tier.nameKey, port.locale()), String(tier.cost)] },
+-            })),
++            buttons: offers.map((o, i) => {
++                const name = intelText(o.tier.nameKey, port.locale());
++                const text: UiText = o.due <= 0 ? { key: 'ui.intel.tier_known', zhTW: '{0}（已知）', args: [name] }
++                    : owned ? { key: 'ui.intel.tier_upgrade', zhTW: '{0} 補 {1}', args: [name, String(o.due)] }
++                        : { key: 'ui.intel.tier_price', zhTW: '{0} {1}', args: [name, String(o.due)] };
++                return { id: `intel.${o.tier.id}`, role: i === 0 ? 'primary' : 'secondary', text };
++            }),
+         }, (event) => {
+-            if (event.type === 'press') picked = tiers.find((tier) => `intel.${tier.id}` === event.id) ?? null;
++            if (event.type === 'press') picked = offers.find((o) => `intel.${o.tier.id}` === event.id) ?? null;
+             else if (event.type !== 'close') return;
+             popup.destroy();
+             resolve(picked);
+@@ -39,19 +42,24 @@ function pickTier(parent: Node, port: IntelShopPort, target: IntelShopTarget, si
+ 
+ export async function openIntelShop(parent: Node, port: IntelShopPort, target: IntelShopTarget, shortcuts?: IntelShortcuts): Promise<void> {
+     const seen = boughtLines(port, target.nationId);
+-    if (seen) return showResult(parent, port, target, { literal: seen.join('\n') }, shortcuts);
+-    const tier = await pickTier(parent, port, target, await port.silver());
+-    if (!tier) return;
++    const offers = intelOffers(port, target.nationId);
++    const known = (): Promise<void> => showResult(parent, port, target, { literal: (seen ?? []).join('\n') }, shortcuts);
++    // 已經買到頂：直接看
++    if (seen && offers.every((o) => o.due <= 0)) return known();
++    const offer = await pickTier(parent, port, target, await port.silver(), offers);
++    if (!offer) return;
++    if (offer.due <= 0) return known();
+     const answer = await uiConfirm(parent, {
+-        key: 'intel.pay', title: { literal: intelText(tier.nameKey, port.locale()) },
+-        body: { key: 'ui.intel.confirm_body', zhTW: '花 {0} 銀兩打聽{1}下一季的動向？', args: [String(tier.cost), target.leaderName] },
++        key: 'intel.pay', title: { literal: intelText(offer.tier.nameKey, port.locale()) },
++        body: { key: 'ui.intel.confirm_body', zhTW: '花 {0} 銀兩打聽{1}下一季的動向？', args: [String(offer.due), target.leaderName] },
+         confirm: { key: 'ui.intel.confirm_yes', zhTW: '打聽' }, cancel: { key: 'ui.kit.back', zhTW: '返回' },
+     });
+     if (answer !== 'confirm') return;
+-    const bought = await purchaseIntel(port, target.nations, target.names, target.nationId, tier.id);
++    const bought = await purchaseIntel(port, target.nations, target.names, target.nationId, offer.tier.id);
+     if (bought.ok) return showResult(parent, port, target, { literal: bought.lines.join('\n') }, shortcuts);
+     await notice(parent, port, target, bought.reason === 'no_silver' ? NO_SILVER
+-        : { key: 'ui.intel.unavailable', zhTW: '這個門路現在打聽不了。' });
++        : bought.reason === 'nothing_new' ? { key: 'ui.intel.nothing_new', zhTW: '探子沒打聽到更多，這次不收錢。' }
++            : { key: 'ui.intel.unavailable', zhTW: '這個門路現在打聽不了。' });
+ }
+ 
+ const NO_SILVER: UiText = { key: 'ui.intel.no_silver', zhTW: '銀兩不足，打聽不到消息。' };
+diff --git a/i18n-requests/intel-shop-1228.json b/i18n-requests/intel-shop-1228.json
+index 998ddaea16..421cb21490 100644
+--- a/i18n-requests/intel-shop-1228.json
++++ b/i18n-requests/intel-shop-1228.json
+@@ -127,6 +127,41 @@
+       "screen": "diplomacy",
+       "maxWidth": 22,
+       "note": "打聽結果"
++    },
++    {
++      "key": "ui.intel.tier_known",
++      "zhTW": "{0}（已知）",
++      "screen": "diplomacy",
++      "maxWidth": 12,
++      "note": "已買過的檔位鈕"
++    },
++    {
++      "key": "ui.intel.tier_upgrade",
++      "zhTW": "{0} 補 {1}",
++      "screen": "diplomacy",
++      "maxWidth": 12,
++      "note": "補差額鈕"
++    },
++    {
++      "key": "ui.intel.upgraded",
++      "zhTW": "探子回報更詳細的消息",
++      "screen": "diplomacy",
++      "maxWidth": 22,
++      "note": "升級結果第一行"
++    },
++    {
++      "key": "ui.intel.earlier",
++      "zhTW": "先前聽到的：",
++      "screen": "diplomacy",
++      "maxWidth": 14,
++      "note": "升級結果"
++    },
++    {
++      "key": "ui.intel.nothing_new",
++      "zhTW": "探子沒打聽到更多，這次不收錢。",
++      "screen": "diplomacy",
++      "maxWidth": 30,
++      "note": "補差額沒結果"
+     }
+   ]
+ }
+\ No newline at end of file
+diff --git a/i18n-requests/intel-shop-1228.translations.json b/i18n-requests/intel-shop-1228.translations.json
+index 9591d1b64c..7b4856e62f 100644
+--- a/i18n-requests/intel-shop-1228.translations.json
++++ b/i18n-requests/intel-shop-1228.translations.json
+@@ -20,7 +20,12 @@
+       "ui.intel.go_defend": "准备防守",
+       "ui.intel.go_diplomacy": "去外交",
+       "ui.intel.dir_moving": "下一季会有动静",
+-      "ui.intel.scale": "这一季共 {0} 件动作"
++      "ui.intel.scale": "这一季共 {0} 件动作",
++      "ui.intel.tier_known": "{0}（已知）",
++      "ui.intel.tier_upgrade": "{0} 补 {1}",
++      "ui.intel.upgraded": "探子回报更详细的消息",
++      "ui.intel.earlier": "先前听到的：",
++      "ui.intel.nothing_new": "探子没打听到更多，这次不收钱。"
+     },
+     "en": {
+       "ui.rival.ux.intel": "Ask around",
+@@ -40,7 +45,12 @@
+       "ui.intel.go_defend": "Defend",
+       "ui.intel.go_diplomacy": "Diplomacy",
+       "ui.intel.dir_moving": "Something is coming.",
+-      "ui.intel.scale": "{0} moves this season"
++      "ui.intel.scale": "{0} moves this season",
++      "ui.intel.tier_known": "{0} (known)",
++      "ui.intel.tier_upgrade": "{0} +{1}",
++      "ui.intel.upgraded": "A fuller report arrives.",
++      "ui.intel.earlier": "Heard earlier:",
++      "ui.intel.nothing_new": "Nothing more found. No charge."
+     },
+     "ja": {
+       "ui.rival.ux.intel": "聞き込み",
+@@ -60,7 +70,12 @@
+       "ui.intel.go_defend": "守りを固める",
+       "ui.intel.go_diplomacy": "外交へ",
+       "ui.intel.dir_moving": "次の季節は動きがある",
+-      "ui.intel.scale": "今季の動きは{0}件"
++      "ui.intel.scale": "今季の動きは{0}件",
++      "ui.intel.tier_known": "{0}（既知）",
++      "ui.intel.tier_upgrade": "{0} 追加{1}",
++      "ui.intel.upgraded": "より詳しい報せが届いた",
++      "ui.intel.earlier": "前に聞いた話：",
++      "ui.intel.nothing_new": "新しい話はなし。代金は不要。"
+     }
+   }
+ }
+\ No newline at end of file
+diff --git a/tests/IntelShop.test.ts b/tests/IntelShop.test.ts
+index 8a52e464fc..b665896f4e 100644
+--- a/tests/IntelShop.test.ts
++++ b/tests/IntelShop.test.ts
+@@ -3,9 +3,9 @@
+  */
+ import { assert, TestSuite } from './TestRunner';
+ import { createRivalWorld, NATION_DEFS } from '../assets/scripts/core/systems/RivalNations';
+-import { listIntelTiers, buildIntelReport, INTEL_PURCHASE_CANDIDATE } from '../assets/scripts/core/systems/IntelService';
++import { listIntelTiers, buildIntelReport, INTEL_PURCHASE_CANDIDATE, normalizeIntelPurchase } from '../assets/scripts/core/systems/IntelService';
+ import { normalizeWorldStageSave } from '../assets/scripts/core/systems/WorldStageDirector';
+-import { intelForecastFlagged, purchaseIntel, falseIntelFlagged, candidatePriceFlagged, plantRumor, resultActions, FALSE_INTEL_TUNING, type IntelShopPort } from '../assets/scripts/ui/coreux/IntelPurchaseModel';
++import { intelForecastFlagged, purchaseIntel, falseIntelFlagged, candidatePriceFlagged, intelOffers, plantRumor, resultActions, FALSE_INTEL_TUNING, type IntelShopPort } from '../assets/scripts/ui/coreux/IntelPurchaseModel';
+ import { diplomacyBoard } from '../assets/scripts/ui/coreux/DiplomacyLayout';
+ import { rivalText } from '../assets/scripts/ui/coreux/RivalText';
+ import { GameSession } from '../assets/scripts/core/managers/GameSession';
+@@ -27,6 +27,11 @@ function port(silver: number) {
+     return { value, paid };
+ }
+ 
++/** 找一家這一季低檔說得準的勢力 */
++function reliableNation(season: number, accuracy: number, all: Readonly<Record<string, string>>): string {
++    return Object.keys(all).find((id) => buildIntelReport([], id, season, { ...INTEL_PURCHASE_CANDIDATE.tiers[0], presenceAccuracy: accuracy }).reliable)!;
++}
++
+ export function createIntelShopSuite(): TestSuite {
+     const suite = new TestSuite('IntelShop（打聽消息）');
+ 
+@@ -55,12 +60,12 @@ export function createIntelShopSuite(): TestSuite {
+         }
+     });
+ 
+-    suite.test('同季同勢力再看不扣款（換檔位也不扣）；換季才再收', async () => {
++    suite.test('同季同檔再看不扣款；換季才再收', async () => {
+         const p = port(2000);
+         let season = 5;
+         p.value.nextSeason = () => season;
+         const first = await purchaseIntel(p.value, nations, names, 'wu', 'rumor');
+-        const again = await purchaseIntel(p.value, nations, names, 'wu', 'spy');
++        const again = await purchaseIntel(p.value, nations, names, 'wu', 'rumor');
+         assert.equals('50', p.paid.join());
+         assert.equals(first.ok ? first.lines.join() : 'x', again.ok ? again.lines.join() : 'y');
+         season = 6;
+@@ -106,6 +111,52 @@ export function createIntelShopSuite(): TestSuite {
+         assert.equals('120', p.paid.join());
+     });
+ 
++    suite.test('補差額升級：25→60 付 35、60→120 付 60；舊內容保留；低檔免費重看', async () => {
++        const p = port(1000);
++        p.value.purchase = INTEL_PURCHASE_CANDIDATE;
++        p.value.nextSeason = () => 7;
++        const id = reliableNation(7, 0.95, names);
++        const first = await purchaseIntel(p.value, nations, names, id, 'rumor');
++        assert.equals('0,35,95', intelOffers(p.value, id).map((o) => o.due).join());
++        await purchaseIntel(p.value, nations, names, id, 'scout');
++        assert.equals('0,60', intelOffers(p.value, id).map((o) => o.due).join());
++        const top = await purchaseIntel(p.value, nations, names, id, 'spy');
++        await purchaseIntel(p.value, nations, names, id, 'rumor');
++        assert.equals('25,35,60', p.paid.join());
++        assert.isTrue(top.ok && first.ok && top.lines.includes('探子回報更詳細的消息') && top.lines.includes('先前聽到的：'));
++    });
++
++    suite.test('連點只扣一次；餘額不足不扣、舊內容不變', async () => {
++        const p = port(30);
++        p.value.purchase = INTEL_PURCHASE_CANDIDATE;
++        const id = reliableNation(5, 0.95, names);
++        let release = () => {};
++        const pay = p.value.pay;
++        p.value.pay = (n) => new Promise<void>((r) => { release = r; }).then(() => pay(n));
++        const a = purchaseIntel(p.value, nations, names, id, 'rumor');
++        const b = await purchaseIntel(p.value, nations, names, id, 'rumor');
++        release();
++        await a;
++        assert.equals('25', p.paid.join());
++        assert.isFalse(b.ok);
++        p.value.pay = pay;
++        const short = await purchaseIntel(p.value, nations, names, id, 'scout');
++        assert.equals('no_silver', short.ok ? '' : short.reason);
++        assert.equals('25', p.paid.join());
++        assert.equals('rumor', p.value.bought.get(`5|${id}`)!.tierId);
++    });
++
++    suite.test('高級不輸低級：同季同國，低檔說得準的高檔一定也準；候選檔位通過遞增檢查', () => {
++        normalizeIntelPurchase(INTEL_PURCHASE_CANDIDATE);
++        const events = nations.map((n) => ({ nationId: n.id, kind: 'war', targetNationId: 'player', season: 1 })) as never;
++        for (let season = 1; season <= 200; season++) for (const n of nations) {
++            const [low, mid, high] = INTEL_PURCHASE_CANDIDATE.tiers.map((t) => buildIntelReport(events, n.id, season, t));
++            if (low.reliable) assert.isTrue(mid.reliable && mid.direction !== 'quiet');
++            if (mid.reliable) assert.isTrue(high.reliable);
++            if (mid.direction === 'hostile') assert.equals('hostile', high.direction);
++        }
++    });
++
+     suite.test('下一季序號＝目前 +1（換季先推進時間才抽事件）', () => {
+         const get = Object.getOwnPropertyDescriptor(GameSession.prototype, 'nextSeasonIndex')!.get!;
+         assert.equals(8, get.call({ _clock: { state: { totalSeasonsElapsed: 7 } } }));
