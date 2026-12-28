@@ -1,0 +1,72 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 43a853ae4b..bb214962ff 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -8549,10 +8549,10 @@ export class GameSession implements AcademyRecordPort {
+             const who = mountPersonId(row.h);
+             if (who === STABLE_HOLDER) continue;
+             const found = this._rosterPersonsOf(who);
+-            const usable = found.some((g) => !isGeneralDead(g) && !isCaptive(g));
++            const usable = found.some((g) => !isGeneralDead(g) && !isCaptive(g) && !(g as { isMentorCard?: boolean }).isMentorCard);
+             if (usable) own.add(who);
+             // 斬首的敵將也會以亡故狀態進名冊，所以死亡要看原本是不是自家人
+-            else if (this._mountOwnRiders.has(who) || found.some((g) => isCaptive(g) || g.faction === Faction.Player)) gone.add(who);
++            else if (this._mountOwnRiders.has(who) || found.some((g) => isCaptive(g) || (g as { isMentorCard?: boolean }).isMentorCard || g.faction === Faction.Player)) gone.add(who);
+         }
+         this._mountOwnRiders = own;
+         const next = stableMountsOf(state, gone);
+@@ -8583,7 +8583,7 @@ export class GameSession implements AcademyRecordPort {
+             const who = mountPersonId(row.h);
+             const opening = mountDefOf(row.k)?.openingHolder;
+             if (who === STABLE_HOLDER || (opening && mountPersonId(opening) === who)) continue;
+-            if (!this._rosterPersonsOf(who).some((g) => !isGeneralDead(g) && !isCaptive(g))) gone.add(who);
++            if (!this._rosterPersonsOf(who).some((g) => !isGeneralDead(g) && !isCaptive(g) && !(g as { isMentorCard?: boolean }).isMentorCard)) gone.add(who);
+         }
+         return stableMountsOf(state, gone);
+     }
+@@ -8699,7 +8699,7 @@ export class GameSession implements AcademyRecordPort {
+         const state = this.mountState;
+         if (!state) return null;
+         const roster = this._roster.getAll()
+-            .filter((g) => !isGeneralDead(g) && !isCaptive(g))
++            .filter((g) => !isGeneralDead(g) && !isCaptive(g) && !(g as { isMentorCard?: boolean }).isMentorCard)
+             .flatMap((g) => (g.templateId ? [g.id, g.templateId] : [g.id]));
+         const result = assignMount(state, rowId, generalId, roster, confirmed);
+         if (result.ok) await this._commitMounts(result.state);
+diff --git a/tests/OwnershipLeave.test.ts b/tests/OwnershipLeave.test.ts
+index cd0aa5a75d..564c0c15a3 100644
+--- a/tests/OwnershipLeave.test.ts
++++ b/tests/OwnershipLeave.test.ts
+@@ -6,6 +6,7 @@ import { LegacyService } from '../assets/scripts/core/services/LegacyService';
+ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { setMountState } from '../assets/scripts/core/systems/mount/MountStable';
+ import { Faction } from '../assets/scripts/core/config/Constants';
+ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+ 
+@@ -128,5 +129,24 @@ export function createOwnershipLeaveSuite(): TestSuite {
+         } finally { setPreviewUrlSwitches(false); host.location = old; }
+     });
+ 
++    suite.test('退役：坐騎回馬廄，不能再配給他', async () => {
++        const host = globalThis as { location?: { search?: string } };
++        const old = host.location;
++        host.location = { search: '?mount=1' };
++        setPreviewUrlSwitches(true);
++        try {
++            const s = build(66);
++            s.setAutoSave(false);
++            const horse = s.mountState.list[0];
++            setMountState({ list: [{ ...horse, h: 'cao' }] });
++            assert.equals('cao', s.mountState.list[0].h, '先配給 cao');
++            await s.retireGeneral('cao');
++            const after = s.mountState.list.find((r: { id: string }) => r.id === horse.id);
++            assert.isFalse(after.h === 'cao', '馬回馬廄');
++            const again = await s.assignMountTo(horse.id, 'cao', true);
++            assert.isFalse(!!again && again.ok);
++        } finally { setPreviewUrlSwitches(false); host.location = old; }
++    });
++
+     return suite;
+ }
