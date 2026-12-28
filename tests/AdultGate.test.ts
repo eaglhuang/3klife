@@ -28,8 +28,8 @@ const json = (name: string): Record<string, unknown> => JSON.parse(read(`assets/
 
 /** 17 擋、18 過、不明擋 */
 const AGES: ReadonlyArray<readonly [number | undefined, boolean]> = [[17, false], [18, true], [undefined, false]];
-/** 提親（浪漫類）雙方滿 20：19 擋、20 過、不明擋（總PM 12/28 11:41，PROG-2-12717） */
-const ROMANCE_AGES: ReadonlyArray<readonly [number | undefined, boolean]> = [[19, false], [20, true], [undefined, false]];
+/** 提親與所有婚配雙方滿 18：17 擋、18 過、不明擋（使用者 12/28 21:04，PROG-2-12717） */
+const ROMANCE_AGES: ReadonlyArray<readonly [number | undefined, boolean]> = [[17, false], [18, true], [undefined, false]];
 
 const GIRL = 'diao-chan';
 
@@ -66,7 +66,7 @@ export function createAdultGateSuite(): TestSuite {
         assert.equals(false, isAdultAge('30'));
     });
 
-    suite.test('提親門檻、結緣納配偶、本機命令（滿 20）', async () => {
+    suite.test('提親門檻、結緣納配偶、本機命令（滿 18）', async () => {
         for (const [age, ok] of ROMANCE_AGES) {
             const session = await newSession(age);
             assert.equals(ok, session.bondMarriageThreshold(GIRL) !== null, `門檻 ${age}`);
@@ -79,7 +79,7 @@ export function createAdultGateSuite(): TestSuite {
         }
     });
 
-    suite.test('生成型／求親配偶的寫入點 enrollSpouse（滿 20，總PM 12/28 17:44）', async () => {
+    suite.test('生成型／求親配偶的寫入點 enrollSpouse（滿 18，使用者 12/28 21:04）', async () => {
         for (const [age, ok] of ROMANCE_AGES) {
             const session = await newSession(30);
             const spouse = { ...(generals.find((g) => g.id === GIRL) as GeneralConfig), id: `spouse-${age}`, age } as GeneralConfig;

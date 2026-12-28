@@ -2232,7 +2232,7 @@ export class GameSession implements AcademyRecordPort {
     public enrollSpouse(general: GeneralConfig, options: { hallLevel?: number } = {}): { ok: boolean; reason?: 'no-config' | 'duplicate' | 'cap-reached' | 'not-eligible' } {
         const config = this._familyConfig;
         if (!config) return { ok: false, reason: 'no-config' };
-        // 首子系統配偶、媒人、高門求親都算談婚事：雙方滿 20（總PM 12/28 17:44）
+        // 首子系統配偶、媒人、高門求親都算談婚事：雙方滿 18（使用者 12/28 21:04）
         if (!isRomanceAge(general.age)) return { ok: false, reason: 'not-eligible' };
         if (this._family.get(general.id) || this._rosterRead().some((g) => g.id === general.id)) return { ok: false, reason: 'duplicate' };
         if (!this._family.canAddSpouse(config, options.hallLevel ?? 1)) return { ok: false, reason: 'cap-reached' };
@@ -2290,7 +2290,7 @@ export class GameSession implements AcademyRecordPort {
         return isAdultAge(this.actualAgeOf(generalId));
     }
 
-    /** 能不能提親（浪漫類）：雙方都要滿 20，年齡不明不放行（總PM 12/28 11:41） */
+    /** 能不能提親（浪漫類）：雙方都要滿 18，年齡不明不放行（使用者 12/28 21:04） */
     public isRomanceAgeGeneral(generalId: string): boolean {
         return isRomanceAge(this.actualAgeOf(generalId));
     }
@@ -2339,7 +2339,7 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /**
-     * 提親另一方（總PM 12/28 選 A）：當家以外的我方武將，滿 20、未婚、和對象不是親屬、不是同一人。
+     * 提親另一方（總PM 12/28 選 A）：當家以外的我方武將，滿 18、未婚、和對象不是親屬、不是同一人。
      * 伺服器用同一份 isKin／isRomanceAge 再驗一次。
      */
     private _bondPartnerOk(target: GeneralConfig, partnerId: string): boolean {

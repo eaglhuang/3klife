@@ -23,17 +23,17 @@ const enroll = (seq: number, args: Record<string, unknown>): CommandRecord => ({
     seq, name: 'family.enrollSpouse', args, idemKey: `k${seq}`, configVer: 'cfg-1', ruleVer: RULE_VER, clientTime: 0,
 });
 const people: Record<string, SpouseFacts> = {
-    kid: { age: 16 }, nineteen: { age: 19 }, adult: { age: 20 },
+    kid: { age: 16 }, nineteen: { age: 17 }, adult: { age: 18 },
     guan: { age: 24, parentIds: ['papa'] }, sis: { age: 22, parentIds: ['papa'] }, papa: { age: 50 },
     wed: { age: 30, married: true }, zhao: { age: 26 },
 };
 const ageOf = (id: string): SpouseFacts | undefined => people[id];
 
 describe('提親年齡（共用規則與伺服器）', () => {
-    it('喝酒單挑滿 18；提親滿 20；年齡不明都不算', () => {
-        expect(ROMANCE_AGE).toBe(20);
-        expect(isRomanceAge(19)).toBe(false);
-        expect(isRomanceAge(20)).toBe(true);
+    it('喝酒、單挑、提親都滿 18（使用者 12/28 21:04）；年齡不明都不算', () => {
+        expect(ROMANCE_AGE).toBe(18);
+        expect(isRomanceAge(17)).toBe(false);
+        expect(isRomanceAge(18)).toBe(true);
         expect(isRomanceAge(undefined)).toBe(false);
         expect(ADULT_ONLY_AGE).toBe(18);
         expect(isAdultAge(17)).toBe(false);
@@ -42,7 +42,7 @@ describe('提親年齡（共用規則與伺服器）', () => {
         expect(isAdultAge(Number.NaN)).toBe(false);
     });
 
-    it('結緣納未滿 20 的對象回 E364；滿 20 或年齡不明不擋；其他命令不管', () => {
+    it('結緣納未滿 18 的對象回 E364；滿 18 或年齡不明不擋；其他命令不管', () => {
         expect(spouseAgeRejectCode(enroll(1, { source: 'bond', generalId: 'kid' }), ageOf)).toBe('E364');
         expect(spouseAgeRejectCode(enroll(1, { source: 'bond', generalId: 'nineteen' }), ageOf)).toBe('E364');
         expect(spouseAgeRejectCode(enroll(1, { source: 'bond', generalId: 'adult' }), ageOf)).toBeUndefined();
@@ -51,7 +51,7 @@ describe('提親年齡（共用規則與伺服器）', () => {
         expect(spouseAgeRejectCode({ ...enroll(1, {}), name: 'wallet.earn' }, ageOf)).toBeUndefined();
     });
 
-    it('另一方（partnerId）：滿 20、雙方未婚、不是親屬、不是同一人才過', () => {
+    it('另一方（partnerId）：滿 18、雙方未婚、不是親屬、不是同一人才過', () => {
         const bond = (generalId: string, partnerId: unknown) => spouseAgeRejectCode(enroll(1, { source: 'bond', generalId, partnerId }), ageOf);
         expect(bond('adult', 'zhao')).toBeUndefined();
         expect(bond('adult', 'nineteen')).toBe('E364');
@@ -76,7 +76,7 @@ describe('提親年齡（共用規則與伺服器）', () => {
         expect(out.ackSeq).toBe(2);
     });
 
-    it('伺服器端到端：19 歲的對象被拒、20 歲照收；另一方是對象的兄長或已婚也被拒', async () => {
+    it('伺服器端到端：17 歲的對象被拒、18 歲照收；另一方是對象的兄長或已婚也被拒', async () => {
         const clock = new FakeClock();
         const res = await route(post('/api/v1/auth/guest', { v: 1, deviceId: uniq('dev'), platform: 'android', clientVersion: '1' }, { 'cf-connecting-ip': uniq('ip') }), env, deps(clock));
         const pair = ((await res.json()) as { result: TokenPair }).result;
@@ -84,7 +84,7 @@ describe('提親年齡（共用規則與伺服器）', () => {
         await runInDurableObject(stub, async (inst: PlayerAuthority, state) => {
             inst.clock = clock;
             new SqlBStateStore(state.storage.sql).apply({
-                roster: [{ id: 'kid', age: 19 }, { id: 'grown', age: 20, fatherId: 'papa' }, { id: 'bro', age: 25, fatherId: 'papa' }, { id: 'zhao', age: 26 }, { id: 'wed', age: 30 }],
+                roster: [{ id: 'kid', age: 17 }, { id: 'grown', age: 18, fatherId: 'papa' }, { id: 'bro', age: 25, fatherId: 'papa' }, { id: 'zhao', age: 26 }, { id: 'wed', age: 30 }],
                 familyState: { v: 1, members: [{ personId: 'wed', kind: 'spouse', parentIds: [], branchId: null, joinedAt: 0 }], branches: [] },
             }, 0, RULE_VER, 0);
         });
