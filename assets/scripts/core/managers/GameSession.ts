@@ -6547,7 +6547,7 @@ export class GameSession implements AcademyRecordPort {
                 this._femaleSources = { ...this._femaleSources, [pending.target.id]: { ...createFemaleSource('CAPTIVE', captiveSource.Quality_Grade, captiveSource.Acquired_Season), Gift_Affinity: giftAffinity } };
             }
             // addGenerals 廣播 RosterChanged；監獄狀態另外存檔
-            await this.addGenerals([{ ...pending.target }]);
+            await this.addGenerals([{ ...pending.target, faction: Faction.Player }]);
         }
         // 放走敵將頓悟（LVL-13，PROG-2-1996）：軍資 = 呼叫端傳入的黃金；實際花費併入 goldSpent 讓呼叫端照扣
         const offer = options.askEpiphany && resolution.released && this.releaseEpiphanyAvailable(options.gold ?? 0) ? { cost: RELEASE_EPIPHANY_SUPPLY_COST } : null;
