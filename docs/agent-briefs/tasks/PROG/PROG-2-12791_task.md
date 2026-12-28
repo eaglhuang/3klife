@@ -38,11 +38,14 @@ notes: "2026-12-28 | 狀態: in-progress | 驗證: BigHeadUnitRenderer 5/5 通�
 - 武將大頭圖由 `assets/resources/ui/battle-atlas/battle_bighead_*.png`（含 .meta）搬到 `assets/resources/ui/bighead/`，檔名不變；新資料夾的 .meta 待 Cocos 產生。
 - 不播動畫、不用 Spine、不算任何戰鬥數值。
 - 測試：`tests/BigHeadUnitRenderer.test.ts`。
+- 新增 `assets/scripts/battle/shared/BigHeadMotion.ts`（與 .meta）與 `tests/BigHeadMotion.test.ts`，測試 14/14 通過（前一子代理實跑）。尚未接線。
+- BattleScene.ts、UnitRenderer.ts 已接線 BigHeadUnitRenderer（前一子代理完成，見 HEAD 03bbf35d3c）。
 
 ## 範圍
 - assets/scripts/battle/views/BigHeadUnitRenderer.ts（與 .meta）
-- assets/scripts/battle/views/BattleScene.ts、UnitRenderer.ts（由另一子代理使用，本卡不改）
+- assets/scripts/battle/views/BattleScene.ts、UnitRenderer.ts（本卡有改：接線 BigHeadUnitRenderer）
 - tests/BigHeadUnitRenderer.test.ts
+- assets/scripts/battle/shared/BigHeadMotion.ts（與 .meta）、tests/BigHeadMotion.test.ts（尚未接線）
 - assets/resources/ui/bighead/
 - assets/resources/ui/battle-atlas/battle_bighead_*.png 與 .meta（搬出）
 
