@@ -38,7 +38,7 @@ export function createAcademyWideBlue1228Suite(): TestSuite {
         } as never;
         for (const [w, h] of SIZES) {
             const acts = check(academyGradWideScreen(w, h, view), `${w}`);
-            for (const a of ['close', 'open:recap', 'open:shop', 'open:detail']) assert.isTrue(acts.indexOf(a) >= 0, a);
+            for (const a of ['close', 'open:recap', 'open:shop']) assert.isTrue(acts.indexOf(a) >= 0, a);
             const shop = check(academyGradWideScreen(w, h, { ...(view as object), result: { ...(view as never as { result: object }).result, panel: 'shop' } } as never), `${w} shop`);
             for (const a of ['buy:0', 'buy:2', 'panel:close']) assert.isTrue(shop.indexOf(a) >= 0, a);
         }

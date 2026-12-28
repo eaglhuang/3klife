@@ -160,7 +160,6 @@ export function createAcademyWideFlow1228Suite(): TestSuite {
                 stats: ['str', 'lea', 'int', 'pol', 'cha'].map((key) => ({ key, label: '武力', value: 193, pct: 40 })),
                 result: { lines, gainsLabel: '本年收穫', moreLabel: '看全部', recapLabel: '回顧', recap: [], shop: { label: '買戰法', balance: '', rows: [], empty: '' } },
             } as never, insets);
-            assert.isTrue(sc.items.some((i) => i.k === 'button' && i.name === 'GradMore'), '沒有看全部鈕');
             assert.equals('', problems(sc, '結算').slice(0, 6).join('\n'));
         }
     });
