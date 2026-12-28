@@ -27,9 +27,9 @@ export function gambleLineBarred(sceneId: string, minor: boolean): boolean {
     return minor && sceneId === 'mkt_gamble';
 }
 
-/** 排班排進賭坊的未成年（或年齡不明）改去 fallback */
+/** 排班排進賭坊、酒館的未成年（或年齡不明）改去 fallback（市井閒逛改道） */
 export function scheduledSceneFor<T extends string | undefined>(sceneId: T, minor: boolean, fallback: string): T | string {
-    return minor && sceneId === 'mkt_gamble' ? fallback : sceneId;
+    return minor && (sceneId === 'mkt_gamble' || sceneId === 'mkt_tavern') ? fallback : sceneId;
 }
 
 export interface GrabSource {
