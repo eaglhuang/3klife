@@ -18,6 +18,17 @@ export function createAllySiegeSuite(): TestSuite {
         assert.isTrue(endWarsWithAllies(out, nations, 6) === out);
     });
 
+    suite.test('幾國聯手圍城：結盟的是助攻那國時，只有它撤兵，其他國照打', () => {
+        const nations = createRivalWorld().nations.map((n) => ({ ...n, allied: n.id === 'wei' }));
+        const joint: WorldWar = { ...war('wu', 'player'), allies: [{ lordId: 'wei', side: 'attacker', troops: 30 }, { lordId: 'shu', side: 'attacker', troops: 20 }] };
+        const out = endWarsWithAllies({ worldWars: [joint] }, nations, 5);
+        const left = out.worldWars![0];
+        assert.isTrue(left.outcome === undefined);
+        assert.equals(100, left.attackerTroops);
+        assert.equals('shu', left.allies.map((x) => x.lordId).join());
+        assert.isTrue(endWarsWithAllies(out, nations, 6) === out);
+    });
+
     suite.test('外交結盟寫回時就撤圍，守城提示不再指向盟友', async () => {
         setWorldTableOnForTest(true);
         try {

@@ -7068,7 +7068,8 @@ export class GameSession implements AcademyRecordPort {
         const warsBefore = this._worldSave.worldWars ?? [];
         const citiesBefore = this._worldSave.worldCities;
         const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, this.clanUuid, holdBack, this._rivalSurge(), this._siegeLoss());
-        this._worldSave = out.saved;
+        // 盟友被別國找去助攻玩家的，也撤掉
+        this._worldSave = endWarsWithAllies(out.saved, out.world.nations, this._clock.state.totalSeasonsElapsed);
         setSavedWorldCities(out.saved.worldCities ?? null);
         // 日誌一行：本季新來攻玩家城的諸侯
         this._pushWorldEvents(newLordAttackLogInputs(this._clock.state.totalSeasonsElapsed, warsBefore, out.saved.worldWars ?? [], (id) => nationDef(id)?.name ?? id));
