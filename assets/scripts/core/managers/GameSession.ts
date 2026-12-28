@@ -22,6 +22,12 @@
  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
  */
+import { cityCanFall, lostCitiesTo, seasonsUntilFall, siegeLossRule } from '../systems/PlayerSiegeLoss';
+import type { CityLost, PlayerSiege } from '../systems/SiegeText';
+import lordBrainRules from '../../../resources/data/lord-brain.v1.json';
+import { applyEraShiftByCities } from '../systems/EraShiftByCities';
+import { applyRivalSurge, rivalGrowthFlagged, type RivalSurge } from '../systems/RivalGrowth';
+import type { WorldState } from '../../shared/lords/WorldState';
 import { cityTributeFlagged, cityTributeOf, preemptedLords, type CityTributeLine } from '../systems/CityTribute';
 import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
 import { rumorEnemyFactorOf } from '../systems/IntelService';
@@ -591,7 +597,7 @@ import type { RivalPowerContext } from '../systems/RivalOfficerSeason';
 import { allocateHallMapOwnership, normalizeHallMapOwnership, PLAYER_OWNER_ID, type HallMapGeometry, type HallMapOwnership } from '../systems/HallMapOwnership';
 import { effectivePlayerSeat } from '../systems/OriginRegionPick';
 import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBonus';
-import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
+import { advanceRivalSeason, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
 import { homeCityId, publishWorldTable, setSavedWorldCities, worldTableOn, playerCityIds } from '../world/CityStartOwners';
 import { captureOwnerOnly, decodeCityOwners, materializeCityOwners, resolveCityOwnersOnLoad, startCityOwners, worldCityOwnersField, type CityOwnerMap } from '../world/WorldCityOwnerCode';
 import { previewSearch } from '../systems/PreviewUrl';
@@ -1204,6 +1210,8 @@ export interface DuplicateReservation {
     rebirthCountOf(id: string): number | undefined;
     revert(): void;
 }
+
+const MAX_WAR_SEASONS = lordBrainRules.exec.maxWarSeasons;
 
 /** 合法成品品項 id 集合（讀檔修復用，PROG-2-10949）。 */
 const KNOWN_PRODUCT_ITEM_IDS: ReadonlySet<string> = knownProductItemIds(DEFAULT_LIFE_GOODS);
@@ -6507,7 +6515,7 @@ export class GameSession implements AcademyRecordPort {
         // 亂數給 1：只跳過舊式擲骰來犯（大地圖開著時本來就不出戰），勢力成長不靠亂數
         const grown = advanceRivalSeason(dropOwnedRivalOfficers(now, this._permanentlyOwnedGeneralIds()), () => 1, player, this._rivalOfficers?.context).world;
         const preempted = cityTributeFlagged() ? preemptedLords(this._worldSave.worldWars ?? [], this._clock.state.totalSeasonsElapsed) : [];
-        const out = runWorldLordSeason(markFallenByCities(grown, this._worldSave), this._worldSave, this.playerHallMapSeat, this.nextSeasonIndex, this.clanUuid, preempted.length > 0 ? { lords: new Set(preempted), held: new Set() } : undefined);
+        const out = runWorldLordSeason(markFallenByCities(grown, this._worldSave), this._worldSave, this.playerHallMapSeat, this.nextSeasonIndex, this.clanUuid, preempted.length > 0 ? { lords: new Set(preempted), held: new Set() } : undefined, this._rivalSurge(), this._siegeLoss());
         return new Set(out.events.flatMap((e) => (e.kind === 'warDeclared' && e.targetLordId === PLAYER_LORD_ID ? [e.lordId] : [])));
     }
 
@@ -6768,7 +6776,11 @@ export class GameSession implements AcademyRecordPort {
             world = this._tickWorldLords(world, { lords, held: foiledAttacks });
         }
         // RAI-12：年度天下大亂評估；玩家領土數取守城領地清單長度
-        this._rivals = applyEraShift(world, this._clock.state.totalSeasonsElapsed, this._territories.length);
+        // 諸侯坐大開著：大亂改看城數、只看諸侯；玩家手上還有城就不重排（不清掉玩家的城）
+        const cities = this._worldSave.worldCities ?? {};
+        this._rivals = rivalGrowthFlagged() && Object.values(cities).some((c) => c.ownerId === PLAYER_LORD_ID)
+            ? world
+            : applyEraShiftByCities(world, this._clock.state.totalSeasonsElapsed, this._territories.length, cities, rivalGrowthFlagged());
         if (this._rivals !== world) this._resetWorldTruth(); // 天下大亂重排勢力：舊的城主、戰事、盟約全部作廢
         const events = resolveRivalPlayerEvents(this._rivals, this._clock.state.totalSeasonsElapsed, { troops: this._military.cityTroops, food: this._military.food }, this._random, loadWorldStageData().personalities);
         this._rivals = events.world;
@@ -6815,7 +6827,8 @@ export class GameSession implements AcademyRecordPort {
             this._cityOwnerCode = owned.owners;
             return owned.cityId;
         }
-        const out = captureForPlayer(this._rivals, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, nationId);
+        const lost = rivalGrowthFlagged() ? lostCitiesTo(this._worldSave.worldWars ?? [], this._worldSave.worldCities ?? {}, nationId) : [];
+        const out = captureForPlayer(this._rivals, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, nationId, [], lost);
         this._worldSave = out.saved;
         setSavedWorldCities(out.saved.worldCities ?? null);
         return out.cityId;
@@ -6898,15 +6911,45 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 諸侯彼此的一季（大地圖總開關打開才跑）；結果和季序寫進同一份快照 */
+    /** 諸侯坐大的掛勾；沒開就不給 */
+    private _rivalSurge(): ((state: WorldState) => RivalSurge) | undefined {
+        return rivalGrowthFlagged() ? (state) => applyRivalSurge(state, this.clanUuid) : undefined;
+    }
+
+    /** 放著不應戰會丟城；沒開就不給 */
+    private _siegeLoss(): ((war: WorldWar, state: WorldState) => boolean) | undefined {
+        return rivalGrowthFlagged() ? siegeLossRule(homeCityId(this.playerHallMapSeat)) : undefined;
+    }
+
+    /** 正在圍玩家城、沒人守就會丟的仗（?rivalGrowth=1；只讀） */
+    public peekPlayerSieges(): PlayerSiege[] {
+        if (!rivalGrowthFlagged() || !worldTableOn()) return [];
+        const cities = this._worldSave.worldCities ?? {};
+        const home = homeCityId(this.playerHallMapSeat);
+        const elapsed = this._clock.state.totalSeasonsElapsed;
+        return (this._worldSave.worldWars ?? []).filter((w) => cityCanFall(w, cities, home))
+            .map((w) => ({ cityId: w.cityId, nationId: w.attackerId, seasonsLeft: seasonsUntilFall(w, elapsed, MAX_WAR_SEASONS) }));
+    }
+
+    /** 最近一次換季丟掉、現在還沒奪回的城（不存檔） */
+    public peekCitiesLost(): CityLost[] {
+        if (!rivalGrowthFlagged()) return [];
+        return this.peekLordWorldEvents()
+            .filter((e) => e.kind === 'cityCaptured' && e.targetLordId === PLAYER_LORD_ID && !!e.cityId && this._worldSave.worldCities?.[e.cityId!]?.ownerId === e.lordId)
+            .map((e) => ({ cityId: e.cityId!, nationId: e.lordId }));
+    }
+
     private _tickWorldLords(world: RivalWorld, holdBack?: { lords: ReadonlySet<string>; held: Set<string> }): RivalWorld {
         const warsBefore = this._worldSave.worldWars ?? [];
-        const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, this.clanUuid, holdBack);
+        const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, this.clanUuid, holdBack, this._rivalSurge(), this._siegeLoss());
         this._worldSave = out.saved;
         setSavedWorldCities(out.saved.worldCities ?? null);
         // 日誌一行：本季新來攻玩家城的諸侯
         this._pushWorldEvents(newLordAttackLogInputs(this._clock.state.totalSeasonsElapsed, warsBefore, out.saved.worldWars ?? [], (id) => nationDef(id)?.name ?? id));
         this._announceLordFalls(world, out.world);
         this._lordWorldEvents = out.events;
+        // 丟了城：大廳快取的城主表作廢，城旗、城數、收益立刻照新主人算
+        if (out.events.some((e) => e.kind === 'cityCaptured' && e.targetLordId === PLAYER_LORD_ID)) publishWorldTable(null);
         // 母國牽掛（Q-SP2）：諸侯向玩家宣戰當下處置配偶；戰事結束由 _releaseStaleHomeWars 解除
         for (const e of out.events) if (e.kind === 'warDeclared' && e.targetLordId === PLAYER_LORD_ID) this.beginHomeWar(e.lordId);
         return out.world;

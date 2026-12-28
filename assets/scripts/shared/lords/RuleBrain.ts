@@ -67,10 +67,13 @@ function policyOf(s: LordSituation, orders: readonly LordOrder[]): LordPolicy {
     return (s.strength.fatigue.level ?? 1) >= 3 ? 'rest' : 'prepare';
 }
 
-export function decideLordOrders(s: LordSituation, rules: LordRules): LordOrderSheet {
+/** warsPerSeason：一季可下幾道宣戰（一般諸侯 1；坐大中的霸主較多） */
+export function decideLordOrders(s: LordSituation, rules: LordRules, warsPerSeason = 1): LordOrderSheet {
     const ranked = s.options
         .map((option) => ({ option, pick: weigh(s, option, rules) }))
-        .filter((x): x is { option: LordOption; pick: Pick } => x.pick !== null && x.pick.score > 0)
+        .filter((x): x is { option: LordOption; pick: Pick } => x.pick !== null && (x.pick.score > 0 || (warsPerSeason > 1 && x.option.kind === 'declareWar')))
+        // 坐大中的霸主：出兵優先於固守
+        .map((x) => (warsPerSeason > 1 && x.option.kind === 'declareWar' ? { ...x, pick: { ...x.pick, score: x.pick.score + 100, amount: Math.max(rules.exec.minWarTroops, Math.floor((x.pick.amount ?? 0) / warsPerSeason)) } } : x))
         .sort((a, b) => b.pick.score - a.pick.score || (a.option.optionId < b.option.optionId ? -1 : 1));
     const orders: LordOrder[] = [];
     const officers = new Set<string>();
@@ -81,14 +84,15 @@ export function decideLordOrders(s: LordSituation, rules: LordRules): LordOrderS
     // 同一場仗：退兵、議和不跟別的命令並下；增援和圍城只挑一個
     const touched = new Map<string, LordOrderKind[]>();
     for (const { option, pick } of ranked) {
-        if (orders.length >= rules.maxOrders) break;
+        if (orders.length >= rules.maxOrders + warsPerSeason - 1) break;
         const onWar = option.warId === undefined ? [] : touched.get(option.warId) ?? [];
         if (clashes(option.kind as LordOrderKind, onWar)) continue;
         // 同一家不能一邊示好一邊宣戰
         const friendly = FRIENDLY.includes(option.kind as LordOrderKind);
         if (orders.some((o) => o.targetLordId === option.targetLordId && (friendly ? o.kind === 'declareWar' : option.kind === 'declareWar' && FRIENDLY.includes(o.kind)))) continue;
         const group = GROUP[option.kind as LordOrderKind] ?? option.kind;
-        if (kinds.has(group)) continue;
+        const extraWar = warsPerSeason > 1 && option.kind === 'declareWar' && orders.filter((o) => o.kind === 'declareWar').length < warsPerSeason && orders.some((o) => o.kind === 'declareWar');
+        if (kinds.has(group) && !extraWar) continue;
         const officerId = option.officerIds.find((o) => !officers.has(o));
         if (option.officerIds.length > 0 && officerId === undefined) continue;
         let amount = pick.amount;

@@ -5,6 +5,7 @@
  * 諸侯打玩家：交情與結盟取自勢力表，節奏規則見 PlayerWarPace。還沒接：事件演出。
  * Unity 對照：一個無狀態的 SeasonSystem。
  */
+import { hegemonRules, type RivalSurge } from '../systems/RivalGrowth';
 import rulesJson from '../../../resources/data/lord-brain.v1.json';
 import personalityJson from '../../../resources/data/world-stage/lord-personality.json';
 import rostersJson from '../../../resources/data/rival-rosters.json';
@@ -101,18 +102,22 @@ export interface WorldLordSeasonResult {
 }
 
 /** 玩家打下一塊領地時改哪一座城：和玩家的城相鄰者優先，其次照城 id；那家沒有城回 undefined */
-export function captureTargetCity(cities: Readonly<Record<string, WorldCity>>, nationId: string): string | undefined {
+export function captureTargetCity(cities: Readonly<Record<string, WorldCity>>, nationId: string, prefer: readonly string[] = []): string | undefined {
     const mine = (id: string): boolean => cities[id]?.ownerId === PLAYER_LORD_ID;
     const theirs = Object.keys(cities).filter((id) => cities[id].ownerId === nationId).sort();
+    const wanted = prefer.find((id) => cities[id]?.ownerId === nationId);
+    if (wanted !== undefined) return wanted;
     return theirs.find((id) => MAP.roads.some((r) => (r.from === id && mine(r.to)) || (r.to === id && mine(r.from)))) ?? theirs[0];
 }
 
 /** 玩家得勝拿下領地：改一座城的主人，並記一筆結局是攻下的戰事（存檔裡查得到 cityId） */
 export function captureForPlayer(
     world: RivalWorld, saved: WorldSaveFields, seat: string, season: number, nationId: string, officerIds: readonly string[] = [],
+    /** 先打這些城（被拿走的城要奪回） */
+    prefer: readonly string[] = [],
 ): { saved: WorldSaveFields; cityId?: string } {
     const before = stateOf(world.nations, saved, seat, season);
-    const cityId = captureTargetCity(before.worldCities, nationId);
+    const cityId = captureTargetCity(before.worldCities, nationId, prefer);
     if (cityId === undefined) return { saved };
     const { state } = resolvePlayerAttack(before, cityId, true, 0, RULES);
     const war: WorldWar = {
@@ -165,18 +170,26 @@ function withLords(world: RivalWorld, state: WorldState): RivalWorld {
 
 export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, seat: string, season: number, saveKey = '',
     /** 這一季不會向玩家宣戰的諸侯（上了假消息當）；真的壓下一道宣戰才記進 held */
-    holdBack?: { lords: ReadonlySet<string>; held: Set<string> }): WorldLordSeasonResult {
-    const before = stateOf(world.nations, saved, seat, season);
+    holdBack?: { lords: ReadonlySet<string>; held: Set<string> },
+    /** 諸侯坐大（?rivalGrowth=1）；不給＝照舊 */
+    surge?: (state: WorldState) => RivalSurge,
+    /** 放著不應戰會丟城（?rivalGrowth=1）；不給＝滿期收兵 */
+    playerLoses?: (war: WorldWar, state: WorldState) => boolean): WorldLordSeasonResult {
+    const raw = stateOf(world.nations, saved, seat, season);
+    const boost = surge?.(raw);
+    const before = boost?.state ?? raw;
     const seed = worldSeed(saveKey, season);
+    const rulesFor = (id: string): LordRules => (id === boost?.hegemonId ? hegemonRules(RULES) : RULES);
     const sheets = planLordSeason(before, (now, id) => {
-        const sheet = decideLordOrders(buildLordSituation(now, id, MAP, RULES), RULES);
+        const rules = rulesFor(id);
+        const sheet = decideLordOrders(buildLordSituation(now, id, MAP, rules), rules, id === boost?.hegemonId ? boost.warsPerSeason : 1);
         if (!holdBack?.lords.has(id)) return sheet;
         const orders = sheet.orders.filter((o) => !(o.kind === 'declareWar' && o.targetLordId === PLAYER_LORD_ID));
         if (orders.length === sheet.orders.length) return sheet;
         holdBack.held.add(id);
         return { ...sheet, orders };
-    }, MAP, RULES, seed);
-    const { state, events } = runLordSeason(before, sheets, MAP, RULES, seed);
+    }, MAP, RULES, seed, rulesFor);
+    const { state, events } = runLordSeason(before, sheets, MAP, RULES, seed, rulesFor, playerLoses);
     return {
         world: withLords(world, state),
         // 過一次整理：空的欄位不寫、超過上限的截掉，記憶體和讀回來的一致

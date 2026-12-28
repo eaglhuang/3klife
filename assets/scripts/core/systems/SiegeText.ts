@@ -1,0 +1,36 @@
+/**
+ * SiegeText — 圍城倒數與丟城的畫面文字（城卡、季報、大地圖、失守彈窗共用；?rivalGrowth=1）。
+ */
+import { nationDef } from './RivalNations';
+import { cityZhFallback } from '../world/CityZhNames';
+
+export interface PlayerSiege { readonly cityId: string; readonly nationId: string; readonly seasonsLeft: number }
+export interface CityLost { readonly cityId: string; readonly nationId: string }
+
+export type SiegeTr = (key: string, zhTW: string, ...args: string[]) => string;
+
+export const siegeCityName = (cityId: string, tr: SiegeTr): string => tr(`world.city.${cityId}`, cityZhFallback(cityId));
+export const siegeLordName = (nationId: string): string => nationDef(nationId)?.name ?? nationId;
+
+export function siegeReportLines(sieges: readonly PlayerSiege[], lost: readonly CityLost[], tr: SiegeTr): string[] {
+    return [
+        ...lost.map((c) => tr('ui.siege.lost_report', '{0}被{1}拿下；可到征伐奪回', siegeCityName(c.cityId, tr), siegeLordName(c.nationId))),
+        ...sieges.map((s) => tr('ui.siege.report', '{0}被{1}圍攻：還剩 {2} 季，不應戰會丟城', siegeCityName(s.cityId, tr), siegeLordName(s.nationId), String(s.seasonsLeft))),
+    ];
+}
+
+/** 城 id → 城卡要加的行 */
+export function siegeCardLines(sieges: readonly PlayerSiege[], lost: readonly CityLost[], tr: SiegeTr): Record<string, string[]> {
+    const out: Record<string, string[]> = {};
+    const add = (id: string, line: string): void => { (out[id] ??= []).push(line); };
+    for (const c of lost) add(c.cityId, tr('ui.siege.lost_card', '本季被{0}拿下；可到征伐奪回', siegeLordName(c.nationId)));
+    for (const s of sieges) add(s.cityId, tr('ui.siege.card', '圍城中（{0}）：還剩 {1} 季，不應戰會丟城', siegeLordName(s.nationId), String(s.seasonsLeft)));
+    return out;
+}
+
+/** 大地圖標題；沒有圍城回空字串 */
+export function siegeMapTitle(sieges: readonly PlayerSiege[], tr: SiegeTr): string {
+    if (sieges.length === 0) return '';
+    const cities = new Set(sieges.map((s) => s.cityId)).size;
+    return tr('ui.siege.map_title', '{0}城被圍・剩{1}季', String(cities), String(Math.min(...sieges.map((s) => s.seasonsLeft))));
+}
