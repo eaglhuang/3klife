@@ -1,0 +1,141 @@
+diff --git a/assets/scripts/core/systems/nurture/AcademyAgeGate.ts b/assets/scripts/core/systems/nurture/AcademyAgeGate.ts
+new file mode 100644
+index 000000000..24f3e42e7
+--- /dev/null
++++ b/assets/scripts/core/systems/nurture/AcademyAgeGate.ts
+@@ -0,0 +1,16 @@
++// @spec-source → 學府培育機制拆解_賽馬娘對照.md（12/20 使用者定案第 4 點，PROG-2-12567）
++/**
++ * AcademyAgeGate — 學府相關活動的年齡閘門（純邏輯）。
++ * 選拔、大會、結親限 18 歲以上；課程與培育全齡開放。年齡不明一律當未成年。
++ */
++import { isAdultAge } from '../../../shared/rules/AgeGate';
++
++export type AcademyActivity = 'course' | 'lotusSelection' | 'talentShow' | 'beautyShow' | 'marriage';
++
++export const ACADEMY_ADULT_ACTIVITIES: ReadonlySet<AcademyActivity> = new Set(['lotusSelection', 'talentShow', 'beautyShow', 'marriage']);
++
++export type AcademyGateResult = { readonly ok: true } | { readonly ok: false; readonly reason: 'underage' };
++
++export function academyAgeGate(activity: AcademyActivity, age: unknown): AcademyGateResult {
++    return !ACADEMY_ADULT_ACTIVITIES.has(activity) || isAdultAge(age) ? { ok: true } : { ok: false, reason: 'underage' };
++}
+diff --git a/assets/scripts/core/systems/nurture/AcademySeedVotes.ts b/assets/scripts/core/systems/nurture/AcademySeedVotes.ts
+new file mode 100644
+index 000000000..653fff8cf
+--- /dev/null
++++ b/assets/scripts/core/systems/nurture/AcademySeedVotes.ts
+@@ -0,0 +1,41 @@
++// @spec-source → 學府培育機制拆解_賽馬娘對照.md（12/20 使用者定案第 3 點，PROG-2-12566）
++/**
++ * AcademySeedVotes — 桃李種子票與美女大會連動（純邏輯）。尚未接入大會計分與畫面。
++ */
++import { academyAgeGate } from './AcademyAgeGate';
++
++export const SEED_VOTE_CAP = 120;
++export const SEED_VOTES_PER_POINT = 12;
++export const SEED_BONUS_CAP = 10;
++export const SEED_SEATS = 3;
++
++export function clampSeedVotes(votes: number): number {
++    return Number.isFinite(votes) && votes > 0 ? Math.min(SEED_VOTE_CAP, Math.floor(votes)) : 0;
++}
++
++export function seedVoteBonus(votes: number): number {
++    return Math.min(SEED_BONUS_CAP, Math.floor(clampSeedVotes(votes) / SEED_VOTES_PER_POINT));
++}
++
++/**
++ * 大會實得人氣加分。「不重複疊加」解讀為：種子票、荷池才藝會、才女大會的加分只取最高的一項。
++ */
++export function academyPopularityBonus(votes: number, otherBonuses: readonly number[] = []): number {
++    return Math.max(seedVoteBonus(votes), ...otherBonuses.filter((n) => Number.isFinite(n)), 0);
++}
++
++export interface SeedVoteEntry {
++    readonly generalId: string;
++    readonly age: number | null | undefined;
++    readonly votes: number;
++}
++
++/** 種子席位：滿 18 歲且有票的前 3 名；同票照傳入順序 */
++export function seedSeats(entries: readonly SeedVoteEntry[]): string[] {
++    return entries
++        .map((entry, order) => ({ id: entry.generalId, votes: clampSeedVotes(entry.votes), order, ok: academyAgeGate('beautyShow', entry.age).ok }))
++        .filter((e) => e.ok && e.votes > 0)
++        .sort((a, b) => b.votes - a.votes || a.order - b.order)
++        .slice(0, SEED_SEATS)
++        .map((e) => e.id);
++}
+diff --git a/tests/AcademyAgeGate.test.ts b/tests/AcademyAgeGate.test.ts
+new file mode 100644
+index 000000000..0db6bce64
+--- /dev/null
++++ b/tests/AcademyAgeGate.test.ts
+@@ -0,0 +1,26 @@
++/** AcademyAgeGate.test.ts — 學府 18+ 閘門（PROG-2-12567）。 */
++import { assert, TestSuite } from './TestRunner';
++import { academyAgeGate, ACADEMY_ADULT_ACTIVITIES } from '../assets/scripts/core/systems/nurture/AcademyAgeGate';
++
++export function createAcademyAgeGateSuite(): TestSuite {
++    const suite = new TestSuite('AcademyAgeGate (學府 18+ PROG-2-12567)');
++
++    suite.test('選拔、大會、結親：未滿 18 或年齡不明不放行並回原因', () => {
++        for (const activity of Array.from(ACADEMY_ADULT_ACTIVITIES)) {
++            assert.isTrue(academyAgeGate(activity, 18).ok);
++            for (const age of [17, 17.9, 0, NaN, Infinity, undefined, null, '20']) {
++                const result = academyAgeGate(activity, age);
++                assert.isFalse(result.ok, `${activity} ${String(age)}`);
++                assert.equals('underage', (result as { reason: string }).reason);
++            }
++        }
++        assert.equals(4, ACADEMY_ADULT_ACTIVITIES.size);
++    });
++
++    suite.test('課程培育全齡開放', () => {
++        assert.isTrue(academyAgeGate('course', 6).ok);
++        assert.isTrue(academyAgeGate('course', undefined).ok);
++    });
++
++    return suite;
++}
+diff --git a/tests/AcademySeedVotes.test.ts b/tests/AcademySeedVotes.test.ts
+new file mode 100644
+index 000000000..93b4833cb
+--- /dev/null
++++ b/tests/AcademySeedVotes.test.ts
+@@ -0,0 +1,34 @@
++/** AcademySeedVotes.test.ts — 桃李種子票（PROG-2-12566）。 */
++import { assert, TestSuite } from './TestRunner';
++import { academyPopularityBonus, clampSeedVotes, seedSeats, seedVoteBonus } from '../assets/scripts/core/systems/nurture/AcademySeedVotes';
++
++export function createAcademySeedVotesSuite(): TestSuite {
++    const suite = new TestSuite('AcademySeedVotes (種子票 PROG-2-12566)');
++
++    suite.test('上限 120；÷12 換分封頂 10', () => {
++        assert.equals(120, clampSeedVotes(999));
++        assert.equals(0, clampSeedVotes(-5));
++        assert.equals(0, clampSeedVotes(NaN));
++        assert.equals(0, seedVoteBonus(11));
++        assert.equals(1, seedVoteBonus(12));
++        assert.equals(10, seedVoteBonus(120));
++        assert.equals(10, seedVoteBonus(500));
++    });
++
++    suite.test('和其他大會加分只取最高，不相加', () => {
++        assert.equals(5, academyPopularityBonus(60, [3]));
++        assert.equals(8, academyPopularityBonus(60, [8, 2]));
++        assert.equals(0, academyPopularityBonus(0));
++    });
++
++    suite.test('種子席位：成年且有票的前 3 名', () => {
++        const entries = [
++            { generalId: 'child', age: 17, votes: 120 }, { generalId: 'a', age: 18, votes: 30 }, { generalId: 'none', age: 30, votes: 0 },
++            { generalId: 'b', age: 25, votes: 90 }, { generalId: 'c', age: 20, votes: 30 }, { generalId: 'd', age: 20, votes: 20 },
++            { generalId: 'unknown', age: undefined, votes: 100 },
++        ];
++        assert.equals('b,a,c', seedSeats(entries).join());
++    });
++
++    return suite;
++}
