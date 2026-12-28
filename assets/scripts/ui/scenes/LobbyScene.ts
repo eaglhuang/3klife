@@ -558,6 +558,8 @@ import { MaterialPlate } from '../components/MaterialPlate';
 import { byName, LOBBY_MATERIAL } from '../core/LobbyMaterialSkin';
 import { showLobbyGuideSpeech, cancelLobbyGuideSpeech } from '../core/LobbyGuideSpeech';
 import { installCssTouchTarget } from '../core/TouchTargetHitArea';
+import { V66_TOP_RES_TAP, v66TopResTexts } from '../core/V66TopResTap';
+import { mountV66TopRes } from '../core/V66TopResTapView';
 import { applyUIPreviewBinderState } from '../core/UIPreviewStateApplicator';
 import { hideEmptyMirrorPlaceholders } from '../core/UIBloodlineMirrorPlaceholders';
 import { buildSpiritFamilyOverviewDisplayModel, type SpiritFamilyOverviewOpenPayload, type SpiritFamilyOverviewStoryCell } from '../core/SpiritFamilyOverviewRoute';
@@ -3627,6 +3629,15 @@ export class LobbyScene extends Component {
             officerTier: session.officerState.currentTier,
         });
         binder.setTexts(view.texts);
+        // v66 頂欄三格（開關關閉時不動）：過萬用「萬」格式、掛圖示與點擊範圍
+        if (V66_TOP_RES_TAP) {
+            const tr = (key: string, fallback: string): string => this._academyText(key, fallback);
+            binder.setTexts(v66TopResTexts(true,
+                { grain: tr('ui.lobby.res.food', '糧草'), gold: tr('ui.lobby.res.gold', '金'), silver: tr('ui.lobby.res.silver', '銀兩') },
+                { grain: session.military.food, gold: wallet.gold, silver: session.silverLedger.silverBalance() },
+            ));
+            mountV66TopRes(binder);
+        }
         binder.setActives(view.actives);
         const subMenuNode = binder.getNode('subMenu');
         const subMenuUi = subMenuNode?.getComponent(UITransform);

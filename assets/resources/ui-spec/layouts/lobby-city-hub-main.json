@@ -92,6 +92,7 @@
           {
             "type": "panel",
             "name": "ResGoldChip",
+            "id": "v66ResGoldChip",
             "widget": {
               "top": 0,
               "left": 0
@@ -119,6 +120,7 @@
           {
             "type": "panel",
             "name": "ResSilverChip",
+            "id": "v66ResSilverChip",
             "widget": {
               "top": 0,
               "left": 160
@@ -173,6 +175,7 @@
           {
             "type": "panel",
             "name": "ResFoodChip",
+            "id": "v66ResGrainChip",
             "widget": {
               "top": 0,
               "left": 480
