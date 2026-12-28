@@ -170,6 +170,17 @@ export function createRedLetterGameSourceSuite(): TestSuite {
         }
     });
 
+    suite.test('聊天不接：別人聊天（life_grab_talk 計數存在）→ 互動為空、不接最近互動句、不出現聊天固定句', () => {
+        // 總PM 裁定②：聊天對象問題未定，本次不讀 counterOf、不寫聊天句
+        const session = fakeSession({ ...FULL_P, total: 10, season: 3, chat: { season: 3, count: 2, last: 10 } });
+        assert.equals(0, redLetterGameSourceOf(session).interactions('sun_shangxiang').length, '聊天計數不產生互動');
+        for (const seed of [1, 2, 3, 4, 5, 6]) {
+            const out = composeRedLetterFromSession(session, CONTENT, 'sun_shangxiang', 8, [], [], makeRedLetterRng(seed), true);
+            assert.isTrue(out === null || !/這一季常跟你聊|上一季常跟你聊/.test(out.text), `seed ${seed} 信裡不提program聊天固定句`);
+            assert.isTrue(out === null || out.lines.every((l) => l.slot !== 'recent'), `seed ${seed} 不接最近互動句`);
+        }
+    });
+
     suite.test('真 GameSession：停留計時（lordBondVisit）不產生探望；送禮與陪練紀錄會被讀到', () => {
         const session = new GameSession();
         session.setRosterStore(new InMemoryRosterStore([{ id: 'sima-yi', name: '司馬懿', generalRank: 0, age: 30 } as unknown as GeneralConfig]));
