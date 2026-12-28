@@ -33,7 +33,7 @@ export interface RedLetterGameSource {
     mood(personId: string): RedLetterMood;
     /** 互動紀錄（work／gift／battle／festival）；neglect／quarrel 尚無來源 */
     interactions(personId: string): readonly RedLetterInteraction[];
-    /** 年齡；佔位 30 或未知回 null（由 resolveAgeForRomance 處理） */
+    /** 年齡；沒有年齡資料回 null（由 resolveAgeForRomance 處理，30 不特別對待） */
     age(personId: string): number | null;
     playerAge(): number | null;
 }

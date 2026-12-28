@@ -8,7 +8,7 @@
  * 規則：
  * 1. 無 Cocos、無 UI、無中文台詞字串；台詞由 Antigravity 寫，以穩定編號 letter.{personId}.{序號}.{行} 供翻譯。
  * 2. 好感只用既有 FriendshipService 那一本帳；季上限不在此計數，由注入的 port 接 friendshipSeason。
- * 3. 年齡來源目前為佔位（女性武將資料全為 30），30 或未知一律視為「不明」。
+ * 3. 年齡：有年齡資料才判斷（未給或非有限數為「不明」）；30 是正常年齡，不做特殊處理。
  * 4. 存檔欄位 redLetters 只記互動過的人；每人最多 20 封；選項只存「信件編號＋選項編號」。
  */
 
@@ -17,8 +17,8 @@
 /** 浪漫類信件（愛慕來信、愛慕送禮、提親）的最低年齡（雙方都要達到） */
 export const ROMANCE_MIN_AGE = 20;
 
-/** 資料中的佔位年齡（女性武將 74 人全為 30）；視為「不明」 */
-export const UNKNOWN_AGE_PLACEHOLDER = 30;
+/** 互動判定窗：只算最近 4 季（90 遊戲日／季，同 RedLetterAttitude.ts ATTITUDE_DAYS_PER_SEASON） */
+export const RED_LETTER_WINDOW_DAYS = 90 * 4;
 
 /** 每位武將最多保留的信件數 */
 export const RED_LETTER_CAP_PER_PERSON = 20;
@@ -88,6 +88,8 @@ export type RedLetterKind = 'greeting' | 'romance-letter' | 'romance-gift' | 'pr
 export interface RedLetterEntry {
     seq: number;
     choice?: number;
+    /** 大事信（重大事件相關）：超過上限時最後才丟 */
+    major?: boolean;
 }
 
 /** 單人信箱：count 為歷來寄出總數（不受上限影響），letters 最多 20 封 */
@@ -121,11 +123,23 @@ export interface RedLetterMemory {
 export interface RedLetterDraft {
     personId: string;
     seq: number;
+    /** 信件種類：愛慕類須雙方滿 20 歲（見 allowedRedLetterKinds） */
+    kind: RedLetterKind;
     lines: readonly RedLetterTemplateLine[];
     memory: RedLetterMemory | null | undefined;
+    playerAge: unknown;
+    personAge: unknown;
+    /** 互動紀錄（用來驗 lastWork 真的發生過） */
+    interactions: readonly RedLetterInteraction[];
+    today: number;
 }
 
-export type RedLetterSendableReason = 'no-lines' | 'no-memory' | 'unknown-placeholder';
+export type RedLetterSendableReason =
+    | 'no-lines'
+    | 'no-memory'
+    | 'no-real-record'
+    | 'kind-age-blocked'
+    | 'unknown-placeholder';
 
 export interface RedLetterSendableResult {
     ok: boolean;
@@ -140,22 +154,32 @@ export type RedLetterToken =
 
 // ───────── 寄信條件 ─────────
 
-/** 是否有任一筆互動紀錄屬於此人（沒互動過的人不寄） */
-export function hasInteractedWith(personId: string, interactions: readonly RedLetterInteraction[]): boolean {
-    return interactions.some((it) => it.personId === personId);
+/**
+ * 是否有互動紀錄屬於此人，且發生在最近 RED_LETTER_WINDOW_DAYS（4 季）內（未來日不算）。
+ * 太舊的互動不算，與大事窗口規則一致。
+ */
+export function hasInteractedWith(
+    personId: string,
+    interactions: readonly RedLetterInteraction[],
+    today: number,
+): boolean {
+    return interactions.some(
+        (it) => it.personId === personId && it.day <= today && today - it.day <= RED_LETTER_WINDOW_DAYS,
+    );
 }
 
 /**
- * 是否本次擲到來信。沒互動過一律 false；互動過才擲骰。
+ * 是否本次擲到來信。窗口內沒互動過一律 false；有才擲骰。
  * rng 注入（回傳 [0,1)），便於測試。
  */
 export function rollRedLetter(
     personId: string,
     interactions: readonly RedLetterInteraction[],
+    today: number,
     rng: () => number,
     chance: number = RED_LETTER_SEND_CHANCE,
 ): boolean {
-    if (!hasInteractedWith(personId, interactions)) return false;
+    if (!hasInteractedWith(personId, interactions, today)) return false;
     return rng() < chance;
 }
 
@@ -191,11 +215,11 @@ export function decideRedLetterReply(input: RedLetterReplyInput): RedLetterReply
 // ───────── 年齡 ─────────
 
 /**
- * 解析年齡來源值：undefined、非有限數、或佔位 30 → null（不明）；其餘回傳整數年齡。
+ * 解析年齡來源值：沒有年齡資料（undefined、null、非有限數）→ null（不明）；有資料就回傳整數年齡。
+ * 不用任何特定數字（如 30）當作不明。
  */
 export function resolveAgeForRomance(raw: unknown): number | null {
     if (typeof raw !== 'number' || !Number.isFinite(raw)) return null;
-    if (raw === UNKNOWN_AGE_PLACEHOLDER) return null;
     return Math.floor(raw);
 }
 
@@ -227,17 +251,41 @@ export function smileCountOf(seq: number): number {
 
 // ───────── 信箱（每人 20 封） ─────────
 
+/**
+ * 超過上限時的丟棄順序（同層由舊到新）：
+ * 1. 已讀的小事信；2. 未讀的小事信；3. 大事信；4. 開場第一封（seq 1）最後才丟。
+ */
 function trimToCap(letters: RedLetterEntry[]): RedLetterEntry[] {
-    return letters.length > RED_LETTER_CAP_PER_PERSON
-        ? letters.slice(letters.length - RED_LETTER_CAP_PER_PERSON)
-        : letters;
+    let excess = letters.length - RED_LETTER_CAP_PER_PERSON;
+    if (excess <= 0) return letters;
+    const drop = new Set<number>();
+    const isFirst = (l: RedLetterEntry) => l.seq === 1;
+    const tiers: Array<(l: RedLetterEntry) => boolean> = [
+        (l) => !isFirst(l) && !l.major && l.choice !== undefined,
+        (l) => !isFirst(l) && !l.major && l.choice === undefined,
+        (l) => !isFirst(l) && !!l.major,
+        (l) => isFirst(l),
+    ];
+    for (const pick of tiers) {
+        for (let i = 0; i < letters.length && excess > 0; i++) {
+            if (!drop.has(i) && pick(letters[i])) {
+                drop.add(i);
+                excess--;
+            }
+        }
+    }
+    return letters.filter((_, i) => !drop.has(i));
 }
 
-/** 新增一封來信：序號 = 歷來總數 + 1；超過 20 封丟最舊的 */
-export function appendRedLetter(state: RedLettersState, personId: string): { state: RedLettersState; seq: number } {
+/** 新增一封來信：序號 = 歷來總數 + 1；超過 20 封依 trimToCap 順序丟棄 */
+export function appendRedLetter(
+    state: RedLettersState,
+    personId: string,
+    major: boolean = false,
+): { state: RedLettersState; seq: number } {
     const prev = state[personId] ?? { count: 0, letters: [] };
     const seq = prev.count + 1;
-    const letters = trimToCap([...prev.letters, { seq }]);
+    const letters = trimToCap([...prev.letters, major ? { seq, major: true } : { seq }]);
     return {
         state: { ...state, [personId]: { count: seq, letters } },
         seq,
@@ -319,11 +367,20 @@ export function parseRedLetterLine(text: string): { tokens: RedLetterToken[]; un
 }
 
 /**
- * 寄出前檢查：缺往事紀錄的信不可寄（回傳 false 與原因）。
- * 規則：無台詞 → no-lines；無 memory 或台詞用到 {lastWork} 但 memory 無 lastWork → no-memory；含未知佔位 → unknown-placeholder。
+ * 寄出前檢查（回傳 false 與原因）。
+ * 規則（依序）：
+ * 1. 無台詞 → no-lines；
+ * 2. 種類與年齡不符（愛慕類需雙方滿 20 歲）→ kind-age-blocked；
+ * 3. 含未知佔位 → unknown-placeholder；
+ * 4. 台詞用到 {lastWork} 但 memory 無 lastWork，或無 memory → no-memory；
+ * 5. memory.lastWork 有值但窗口內沒有真實 work 互動紀錄 → no-real-record。
  */
 export function checkRedLetterSendable(draft: RedLetterDraft): RedLetterSendableResult {
     if (draft.lines.length === 0) return { ok: false, reason: 'no-lines' };
+
+    if (!allowedRedLetterKinds(draft.playerAge, draft.personAge).includes(draft.kind)) {
+        return { ok: false, reason: 'kind-age-blocked', detail: draft.kind };
+    }
 
     for (const line of draft.lines) {
         const parsed = parseRedLetterLine(line.text);
@@ -336,6 +393,16 @@ export function checkRedLetterSendable(draft: RedLetterDraft): RedLetterSendable
         }
     }
     if (!draft.memory) return { ok: false, reason: 'no-memory' };
+    if (draft.memory.lastWork) {
+        const hasRealWork = draft.interactions.some(
+            (it) =>
+                it.personId === draft.personId &&
+                it.kind === 'work' &&
+                it.day <= draft.today &&
+                draft.today - it.day <= RED_LETTER_WINDOW_DAYS,
+        );
+        if (!hasRealWork) return { ok: false, reason: 'no-real-record', detail: draft.memory.lastWork };
+    }
     return { ok: true };
 }
 
@@ -362,12 +429,13 @@ export function applyRedLetterGain(
 
 function normalizeEntry(raw: unknown): RedLetterEntry | null {
     if (typeof raw !== 'object' || raw === null) return null;
-    const r = raw as { seq?: unknown; choice?: unknown };
+    const r = raw as { seq?: unknown; choice?: unknown; major?: unknown };
     if (typeof r.seq !== 'number' || !Number.isInteger(r.seq) || r.seq < 1) return null;
     const entry: RedLetterEntry = { seq: r.seq };
     if (typeof r.choice === 'number' && Number.isInteger(r.choice) && r.choice >= 0) {
         entry.choice = r.choice;
     }
+    if (r.major === true) entry.major = true;
     return entry;
 }
 

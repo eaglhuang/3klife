@@ -59,14 +59,23 @@ export function createRedLetterLogicSuite(): TestSuite {
 
     // ── 寄信條件 ──
     suite.test('沒互動過的人不寄（即使擲到機會）', () => {
-        assert.isFalse(hasInteractedWith('gen-b', [WORK]), '無互動');
-        assert.isFalse(rollRedLetter('gen-b', [WORK], () => 0), '無互動就 false');
+        assert.isFalse(hasInteractedWith('gen-b', [WORK], 20), '無互動');
+        assert.isFalse(rollRedLetter('gen-b', [WORK], 20, () => 0), '無互動就 false');
     });
 
     suite.test('互動過的人才有機會：擲骰小於機率才寄', () => {
-        assert.isTrue(hasInteractedWith('gen-a', [WORK]), '打工算互動');
-        assert.isTrue(rollRedLetter('gen-a', [WORK], () => 0.01), '骰低於機率寄');
-        assert.isFalse(rollRedLetter('gen-a', [WORK], () => 0.99), '骰高於機率不寄');
+        assert.isTrue(hasInteractedWith('gen-a', [WORK], 20), '打工算互動');
+        assert.isTrue(rollRedLetter('gen-a', [WORK], 20, () => 0.01), '骰低於機率寄');
+        assert.isFalse(rollRedLetter('gen-a', [WORK], 20, () => 0.99), '骰高於機率不寄');
+    });
+
+    suite.test('太舊的互動不算（只算最近 4 季＝360 天）', () => {
+        const old: RedLetterInteraction[] = [{ personId: 'gen-a', kind: 'work', day: 10 }];
+        assert.isTrue(hasInteractedWith('gen-a', old, 10 + 360), '剛好 360 天內算');
+        assert.isFalse(hasInteractedWith('gen-a', old, 10 + 361), '超過 4 季不算');
+        assert.isFalse(rollRedLetter('gen-a', old, 10 + 361, () => 0), '太舊就不擲來信');
+        const future: RedLetterInteraction[] = [{ personId: 'gen-a', kind: 'work', day: 50 }];
+        assert.isFalse(hasInteractedWith('gen-a', future, 10), '未來日不算');
     });
 
     suite.test('互動來源涵蓋打工、送禮、戰役、節日', () => {
@@ -77,7 +86,7 @@ export function createRedLetterLogicSuite(): TestSuite {
             { personId: 'p4', kind: 'festival', day: 1 },
         ];
         for (const it of kinds) {
-            assert.isTrue(hasInteractedWith(it.personId, kinds), `${it.kind} 可觸發`);
+            assert.isTrue(hasInteractedWith(it.personId, kinds, 1), `${it.kind} 可觸發`);
         }
     });
 
@@ -153,12 +162,21 @@ export function createRedLetterLogicSuite(): TestSuite {
         assert.equals('greeting', allowedRedLetterKinds(25, undefined)[0], '未知只給問候');
     });
 
-    suite.test('年齡：30 視為不明（資料佔位），resolve 回 null', () => {
-        assert.isTrue(resolveAgeForRomance(30) === null, '30 不明');
+    suite.test('年齡：有年齡資料就判斷，30 是正常年齡（不因數字是 30 而視為不明）', () => {
+        assert.equals(30, resolveAgeForRomance(30) ?? -1, '30 是年齡');
+        assert.isTrue(canRomance(30), '30 歲可寫浪漫');
         assert.isTrue(resolveAgeForRomance(undefined) === null, 'undefined 不明');
         assert.isTrue(resolveAgeForRomance(NaN) === null, 'NaN 不明');
-        assert.isFalse(canRomance(30), '30 不給浪漫');
+        assert.isTrue(resolveAgeForRomance(null) === null, 'null 不明');
         assert.equals(22, resolveAgeForRomance(22) ?? -1, '正常年齡保留');
+    });
+
+    suite.test('年齡：愛慕類需雙方滿 20；18～19 與未成年只給友情；友情不限年齡', () => {
+        assert.equals(3, allowedRedLetterKinds(20, 20).length, '雙方滿 20 歲：愛慕來信、愛慕送禮、提親都可寫');
+        assert.equals(1, allowedRedLetterKinds(19, 25).length, '玩家 19 歲只給友情');
+        assert.equals(1, allowedRedLetterKinds(25, 18).length, '對方 18 歲只給友情');
+        assert.equals(1, allowedRedLetterKinds(12, 25).length, '未成年只給友情');
+        assert.equals('greeting', allowedRedLetterKinds(0, 0)[0], '友情信不限年齡');
     });
 
     // ── 信件序號與表情 ──
@@ -287,31 +305,79 @@ export function createRedLetterLogicSuite(): TestSuite {
         assert.equals('letter.gen-a.3.2', redLetterLineId('gen-a', 3, 2), '編號格式');
     });
 
+    /** 寄信檢查用的基底草稿：友情信、雙方 25 歲、窗口內有一次打工 */
+    function draftOf(over: Partial<RedLetterDraft>): RedLetterDraft {
+        return {
+            personId: 'gen-a', seq: 3, kind: 'greeting',
+            lines: [{ id: redLetterLineId('gen-a', 3, 1), text: '{lastWork}之後，{smile}' }],
+            memory: { lastWork: 'work' }, playerAge: 25, personAge: 25,
+            interactions: [WORK], today: 20,
+            ...over,
+        };
+    }
+
     suite.test('缺往事紀錄的信不可寄出（回傳 false 與原因）', () => {
-        const lines = [{ id: redLetterLineId('gen-a', 3, 1), text: '{lastWork}之後，{smile}' }];
-        const noMemory = checkRedLetterSendable({ personId: 'gen-a', seq: 3, lines, memory: null });
+        const noMemory = checkRedLetterSendable(draftOf({ memory: null }));
         assert.isFalse(noMemory.ok, '無往事不可寄');
         assert.equals('no-memory', noMemory.reason ?? '', '原因 no-memory');
 
-        const withMemory = checkRedLetterSendable({
-            personId: 'gen-a', seq: 3, lines, memory: { lastWork: 'work.tavern' },
-        });
-        assert.isTrue(withMemory.ok, '有往事可寄');
+        assert.isTrue(checkRedLetterSendable(draftOf({})).ok, '有真實往事可寄');
 
-        const bad = { personId: 'gen-a', seq: 3, lines: [{ id: 'x', text: '{bogus}' }], memory: { lastWork: 'a' } } as unknown as RedLetterDraft;
+        const bad = draftOf({ lines: [{ id: 'x', text: '{bogus}' }] });
         assert.equals('unknown-placeholder', checkRedLetterSendable(bad).reason ?? '', '未知佔位擋下');
     });
 
     suite.test('缺往事紀錄的信不寄：memory 無 lastWork 且台詞用到 {lastWork} 時擋下', () => {
         const lines = [{ id: redLetterLineId('gen-a', 4, 1), text: '{lastWork}那日多謝。' }];
-        const r = checkRedLetterSendable({ personId: 'gen-a', seq: 4, lines, memory: {} });
+        const r = checkRedLetterSendable(draftOf({ seq: 4, lines, memory: {} }));
         assert.isFalse(r.ok, '無 lastWork 不可寄');
         assert.equals('no-memory', r.reason ?? '', '原因 no-memory');
         assert.equals('letter.gen-a.4.1', r.detail ?? '', '回報出問題的台詞行');
 
-        const noLines = checkRedLetterSendable({ personId: 'gen-a', seq: 4, lines: [], memory: { lastWork: 'x' } });
+        const noLines = checkRedLetterSendable(draftOf({ seq: 4, lines: [] }));
         assert.isFalse(noLines.ok, '無台詞不可寄');
         assert.equals('no-lines', noLines.reason ?? '', '原因 no-lines');
+    });
+
+    suite.test('lastWork 沒有真實紀錄就不可用（no-real-record）；太舊的打工也不算', () => {
+        const fake = checkRedLetterSendable(draftOf({ interactions: [] }));
+        assert.isFalse(fake.ok, '無互動紀錄不可寄');
+        assert.equals('no-real-record', fake.reason ?? '', '原因 no-real-record');
+
+        const giftOnly = checkRedLetterSendable(draftOf({ interactions: [{ personId: 'gen-a', kind: 'gift', day: 10 }] }));
+        assert.equals('no-real-record', giftOnly.reason ?? '', '只送禮不能當打工往事');
+
+        const stale = checkRedLetterSendable(draftOf({ today: 10 + 361 }));
+        assert.equals('no-real-record', stale.reason ?? '', '超過 4 季的打工不算');
+    });
+
+    suite.test('種類與年齡一起看：愛慕類信在年齡不足時擋下（kind-age-blocked）', () => {
+        const romance = checkRedLetterSendable(draftOf({ kind: 'romance-letter', playerAge: 19, personAge: 25 }));
+        assert.equals('kind-age-blocked', romance.reason ?? '', '19 歲不可寫愛慕');
+        const ok = checkRedLetterSendable(draftOf({ kind: 'romance-letter', playerAge: 20, personAge: 20 }));
+        assert.isTrue(ok.ok, '雙方 20 歲可寫愛慕');
+        const friend = checkRedLetterSendable(draftOf({ kind: 'greeting', playerAge: 12, personAge: undefined }));
+        assert.isTrue(friend.ok, '友情信不限年齡');
+    });
+
+    suite.test('信箱超過 20 封：先丟已讀小事信；第一封與大事信保留到最後', () => {
+        let s: RedLettersState = {};
+        s = appendRedLetter(s, 'gen-a').state;
+        s = appendRedLetter(s, 'gen-a', true).state;
+        for (let i = 0; i < 18; i++) s = appendRedLetter(s, 'gen-a').state;
+        // 目前 20 封：seq 1（首封）、seq 2（大事）、其餘小事；把 seq 3 標為已讀
+        s = answerRedLetter(s, 'gen-a', 3, 0, 2).state;
+        const after = appendRedLetter(s, 'gen-a').state['gen-a'].letters.map((l) => l.seq);
+        assert.equals(20, after.length, '仍是 20 封');
+        assert.isFalse(after.includes(3), '已讀小事信先丟');
+        assert.isTrue(after.includes(1), '第一封保留');
+        assert.isTrue(after.includes(2), '大事信保留');
+    });
+
+    suite.test('回信選項上限 3：4 個選項不可回答', () => {
+        const s = appendRedLetter({}, 'gen-a').state;
+        assert.isFalse(answerRedLetter(s, 'gen-a', 1, 3, 4).ok, '4 選項不合法');
+        assert.isTrue(answerRedLetter(s, 'gen-a', 1, 2, 3).ok, '3 選項可回');
     });
 
     return suite;
