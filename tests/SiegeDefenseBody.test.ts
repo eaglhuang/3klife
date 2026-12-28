@@ -9,6 +9,7 @@ export function createSiegeDefenseBodySuite(): TestSuite {
         const war = { cityId: 'jiangling', nationId: 'wei' };
         assert.isTrue(siegeDefenseBody(war, [{ ...war, seasonsLeft: 2 }], tr).startsWith('battle.lordwar.body_siege|'));
         assert.isTrue(siegeDefenseBody(war, [{ ...war, seasonsLeft: 2 }], tr).endsWith('|2'));
+        assert.isTrue(siegeDefenseBody(war, [{ ...war, seasonsLeft: 2 }], (_k, zh) => zh).includes('{0}須在 {1} 季內應戰'));
         assert.isTrue(siegeDefenseBody(war, [], tr).startsWith('battle.lordwar.body_siege_safe|'));
     });
     return suite;
