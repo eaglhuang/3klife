@@ -1,0 +1,111 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 0039e40bae..9507a253cc 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -6698,8 +6698,10 @@ export class GameSession implements AcademyRecordPort {
+         const due = worldTableOn() ? tick.events.filter((e) => e.kind !== 'attack') : tick.events;
+         const rivalEvents = due.filter((e) => !(e.kind === 'attack' && fooled(e.nationId)));
+         const foiledAttacks = new Set(due.filter((e) => e.kind === 'attack' && fooled(e.nationId)).map((e) => e.nationId));
++        // 上一季對方信了、您整季沒出征：交代一句，這筆錢有下文
++        const lapsed = Array.from(this._rumorAftermath.values()).filter((p) => p.believed);
+         this._rumorAftermath.clear();
+-        this._rumorOutcomes = [];
++        this._rumorOutcomes = lapsed.map((p): RumorOutcome => ({ nationId: p.nationId, believed: true, foiled: [], followup: 'lapsed' }));
+         for (const event of rivalEvents) {
+             // 母國牽掛（Q-SP2）：來犯的是配偶母國時，配偶照常可出戰，但心情與忠誠下降
+             this.beginHomeWar(event.nationId);
+diff --git a/assets/scripts/core/systems/RumorOutcome.ts b/assets/scripts/core/systems/RumorOutcome.ts
+index fcb901ad7d..90214af234 100644
+--- a/assets/scripts/core/systems/RumorOutcome.ts
++++ b/assets/scripts/core/systems/RumorOutcome.ts
+@@ -9,7 +9,7 @@ export interface RumorOutcome {
+     /** 信了之後撲空的行動：attack＝來犯，其餘為天下大勢事件種類 */
+     readonly foiled: readonly string[];
+     /** 有值＝這句講的是「打聽到他要打你」之後的實情，不是假消息：came 來了／preempted 被搶先／stayed 沒動 */
+-    readonly followup?: 'came' | 'preempted' | 'stayed';
++    readonly followup?: 'came' | 'preempted' | 'stayed' | 'lapsed';
+ }
+ 
+ /** 上一季打聽到要對玩家動手的諸侯，換季後實際如何。war＝明確聽到開戰；hostile＝只聽到有敵意（沒出兵就不提） */
+@@ -22,6 +22,7 @@ export function intelFollowup(heard: 'war' | 'hostile', attacked: boolean, sorti
+ export type RumorTr = (key: string, zhTW: string, ...args: string[]) => string;
+ 
+ export function rumorOutcomeLine(outcome: RumorOutcome, name: string, tr: RumorTr, locale: string): string {
++    if (outcome.followup === 'lapsed') return tr('ui.intel.rumor_lapsed', '時機過了，{0}重新戒備。', name);
+     if (outcome.followup === 'came') return tr('ui.intel.came', '果然，{0}出兵打來了。', name);
+     if (outcome.followup === 'preempted') return tr('ui.intel.preempted', '{0}原本要打過來，被你搶先一擊，沒能出兵。', name);
+     if (outcome.followup === 'stayed') return tr('ui.intel.stayed', '{0}原本有意出兵，這一季按兵不動。', name);
+diff --git a/i18n-requests/rumor-lapsed-r16.json b/i18n-requests/rumor-lapsed-r16.json
+new file mode 100644
+index 0000000000..a7447ccd21
+--- /dev/null
++++ b/i18n-requests/rumor-lapsed-r16.json
+@@ -0,0 +1,13 @@
++{
++  "task": "rumor-lapsed-r16",
++  "note": "假消息沒用上的後話（預設關）",
++  "requests": [
++    {
++      "key": "ui.intel.rumor_lapsed",
++      "zhTW": "時機過了，{0}重新戒備。",
++      "screen": "lobby",
++      "maxWidth": 26,
++      "note": "換季提示與季報"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/i18n-requests/rumor-lapsed-r16.translations.json b/i18n-requests/rumor-lapsed-r16.translations.json
+new file mode 100644
+index 0000000000..e5556e976f
+--- /dev/null
++++ b/i18n-requests/rumor-lapsed-r16.translations.json
+@@ -0,0 +1,15 @@
++{
++  "task": "rumor-lapsed-r16",
++  "note": "translations",
++  "translations": {
++    "zh-CN": {
++      "ui.intel.rumor_lapsed": "时机过了，{0}重新戒备。"
++    },
++    "en": {
++      "ui.intel.rumor_lapsed": "The moment passed; {0} is on guard again."
++    },
++    "ja": {
++      "ui.intel.rumor_lapsed": "好機は去り、{0}は再び警戒を固めました。"
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/tests/IntelLoop.test.ts b/tests/IntelLoop.test.ts
+index 40c4c34ef1..a89e8213ca 100644
+--- a/tests/IntelLoop.test.ts
++++ b/tests/IntelLoop.test.ts
+@@ -186,6 +186,27 @@ function pinSili(session: GameSession): void {
+         assert.isTrue(intelFollowup('hostile', false, true) === undefined);
+     });
+ 
++    suite.test('信了假消息但整季沒出征：下一季交代過期；出征用掉就不提', async () => {
++        setWorldTableOnForTest(true);
++        try {
++            for (const sortied of [false, true]) {
++                const session = new GameSession();
++                session.setAutoSave(false);
++                await session.setRivals(createRivalWorld());
++                session.setRandomSource(() => 0.5);
++                session.falseIntel.set('wei', { nationId: 'wei', season: session.nextSeasonIndex, believed: true });
++                await session.advanceSeason();
++                assert.isTrue(session.rumorAftermathOf('wei') === true, '前提：信了');
++                session.consumeRumorOutcomes();
++                if (sortied) session.recordRivalCampaign([], 'wei', { win: false, world: session.rivals, playerStrength: 0, enemyStrength: 1, enemyLosses: 0, goldReward: 0, territoryGained: false, lines: [] });
++                await session.advanceSeason();
++                const lapsed = session.consumeRumorOutcomes().filter((o) => o.followup === 'lapsed');
++                assert.equals(sortied ? 0 : 1, lapsed.length);
++                if (!sortied) assert.equals('時機過了，曹操重新戒備。', rumorOutcomeLine(lapsed[0], '曹操', tr, 'zh-TW'));
++            }
++        } finally { setWorldTableOnForTest(null); }
++    });
++
+     suite.test('征伐畫面寫得出情報與假消息下場，各尺寸不出界', () => {
+         const lines = campaignBriefing({ nextSeasonIndex: 5, rumorAftermathOf: () => true, intelMemo: new Map([['5|wei', { tierId: 'scout', own: ['第5季', '怕是要找你的麻煩'], lines: [], report: { nationId: 'wei', season: 5, tierId: 'scout', reliable: true, direction: 'hostile' as const } }]]) }, 'wei', tr);
+         assert.equals('他們信了假消息，防備鬆了。|探子：怕是要找你的麻煩', lines.join('|'));
