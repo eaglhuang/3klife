@@ -82,11 +82,12 @@ export class GearSlotPickController {
         return hasEquippedInSlot(records, uid, slot) || buildGearPickerRows(records, uid, slot).length > 0;
     }
 
-    public open(slot: EquipSlot): void {
+    public open(slot: EquipSlot, emptyMessage = ''): void {
         this._slot = slot;
         this._message = '';
         this._selectedGearUid = null;
         this._refreshRows();
+        if (this._rows.length === 0) this._message = emptyMessage;
     }
 
     public close(): void {
@@ -154,6 +155,12 @@ export class GearSlotPickController {
         if (this._manage) {
             this._selectedGearUid = row.gearUid;
             this._message = '';
+            return null;
+        }
+        // 點身上這一件等於不換：直接收面板，不重穿（重穿會再給一次賞賜好感）
+        const held = this._deps.records().find((record) => record.Inventory_ID === row.gearUid);
+        if (held?.equippedBy === this._deps.generalUid() && held.slotId === this._slot) {
+            this.close();
             return null;
         }
         const result = this._deps.equip(row.gearUid, this._deps.generalUid(), this._slot);

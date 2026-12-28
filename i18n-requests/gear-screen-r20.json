@@ -1,0 +1,89 @@
+{
+  "task": "裝備畫面走通（?gearDrop=1，預覽版）",
+  "requests": [
+    {
+      "key": "ui.gear_screen.title",
+      "zhTW": "裝備",
+      "screen": "武將詳情裝備分頁的裝備選取彈窗",
+      "maxWidth": 8,
+      "note": "裝備畫面（?gearDrop=1）"
+    },
+    {
+      "key": "ui.gear_screen.no_gear",
+      "zhTW": "倉庫裡沒有這一格能用的裝備。穿在別人身上的，要先到那位武將卸下。",
+      "screen": "武將詳情裝備分頁的裝備選取彈窗",
+      "maxWidth": 32,
+      "note": "裝備畫面（?gearDrop=1）"
+    },
+    {
+      "key": "ui.gear_screen.locked_slot",
+      "zhTW": "這一格尚未解鎖",
+      "screen": "武將詳情裝備分頁的裝備選取彈窗",
+      "maxWidth": 8,
+      "note": "裝備畫面（?gearDrop=1）"
+    },
+    {
+      "key": "ui.gear_screen.item",
+      "zhTW": "{0}",
+      "screen": "武將詳情裝備分頁的裝備選取彈窗",
+      "maxWidth": 8,
+      "note": "裝備畫面（?gearDrop=1）；{0} 是品質與裝備名"
+    },
+    {
+      "key": "ui.gear_screen.unequip",
+      "zhTW": "卸下",
+      "screen": "武將詳情裝備分頁的裝備選取彈窗",
+      "maxWidth": 8,
+      "note": "裝備畫面（?gearDrop=1）"
+    },
+    {
+      "key": "ui.gear_screen.manage_on",
+      "zhTW": "管理：開",
+      "screen": "武將詳情裝備分頁的裝備選取彈窗",
+      "maxWidth": 8,
+      "note": "裝備畫面（?gearDrop=1）"
+    },
+    {
+      "key": "ui.gear_screen.manage_off",
+      "zhTW": "管理：關",
+      "screen": "武將詳情裝備分頁的裝備選取彈窗",
+      "maxWidth": 8,
+      "note": "裝備畫面（?gearDrop=1）"
+    },
+    {
+      "key": "ui.gear_screen.lock",
+      "zhTW": "鎖定",
+      "screen": "武將詳情裝備分頁的裝備選取彈窗",
+      "maxWidth": 8,
+      "note": "裝備畫面（?gearDrop=1）"
+    },
+    {
+      "key": "ui.gear_screen.unlock",
+      "zhTW": "解鎖",
+      "screen": "武將詳情裝備分頁的裝備選取彈窗",
+      "maxWidth": 8,
+      "note": "裝備畫面（?gearDrop=1）"
+    },
+    {
+      "key": "ui.gear_screen.decompose",
+      "zhTW": "分解",
+      "screen": "武將詳情裝備分頁的裝備選取彈窗",
+      "maxWidth": 8,
+      "note": "裝備畫面（?gearDrop=1）"
+    },
+    {
+      "key": "ui.gear_screen.more",
+      "zhTW": "看其他裝備",
+      "screen": "武將詳情裝備分頁的裝備選取彈窗",
+      "maxWidth": 8,
+      "note": "裝備畫面（?gearDrop=1）"
+    },
+    {
+      "key": "ui.gear_screen.close",
+      "zhTW": "關閉",
+      "screen": "武將詳情裝備分頁的裝備選取彈窗",
+      "maxWidth": 8,
+      "note": "裝備畫面（?gearDrop=1）"
+    }
+  ]
+}

@@ -3986,6 +3986,7 @@ export class GameSession implements AcademyRecordPort {
             this.applyFriendshipAction(slotId === 'TREASURE' ? 'reward_grant_treasure' : 'reward_grant_equipment', generalUid);
             noteEventCues(() => [{ kind: 'praised', speakers: [generalUid] }]);
             this._noteLordBond(generalUid, { kind: 'equip', target: gearDefId });
+            this._saveGearChange();
         }
         return result;
     }
@@ -3997,6 +3998,7 @@ export class GameSession implements AcademyRecordPort {
             this._inventoryRecords = result.records;
             // 剝奪：卸下武將身上的裝備／寶物（PROG-2-9954）
             this.applyFriendshipAction(slotId === 'TREASURE' ? 'equipment_strip_treasure' : 'equipment_strip_gear', generalUid);
+            this._saveGearChange();
         }
         return result;
     }
@@ -4004,7 +4006,10 @@ export class GameSession implements AcademyRecordPort {
     /** 鎖定或解鎖一件物件庫列（BAG-07）；鎖定列不可分解，不影響穿戴 */
     public setInventoryLocked(inventoryId: string, locked: boolean): boolean {
         const result = setRecordLocked(this._inventoryRecords, inventoryId, locked);
-        if (result.ok) this._inventoryRecords = result.records;
+        if (result.ok) {
+            this._inventoryRecords = result.records;
+            this._saveGearChange();
+        }
         return result.ok;
     }
 
@@ -4017,7 +4022,13 @@ export class GameSession implements AcademyRecordPort {
         this._setInventory(result.inventory);
         this._recordGain(before, 'DECOMPOSE');
         this._emit(GAME_SESSION_EVENTS.InventoryChanged, this.inventory);
+        this._saveGearChange();
         return result;
+    }
+
+    /** 穿脫、鎖定、分解完當下存檔：沒有別的存檔點會替它寫，關掉遊戲就回到原樣 */
+    private _saveGearChange(): void {
+        if (this._autoSave && this._save) this._saveQuietly();
     }
 
     /** 卸下命槽英靈卡回倉庫（PROG-2-1280）；戰鬥鎖定由呼叫端傳入 */
