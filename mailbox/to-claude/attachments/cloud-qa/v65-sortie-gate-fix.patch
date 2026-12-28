@@ -1,0 +1,46 @@
+diff --git a/assets/scripts/ui/core/SortieSetupController.ts b/assets/scripts/ui/core/SortieSetupController.ts
+index ff2d2372d3a64156854301f7e89abc355390689d..7ad9c163e8a14a744ccb75ed72aacfa882293ce3 100644
+--- a/assets/scripts/ui/core/SortieSetupController.ts
++++ b/assets/scripts/ui/core/SortieSetupController.ts
+@@ -448,9 +448,9 @@ export class SortieSetupController {
+         return this._reasonLines.length > 0 ? this._reasonLines.join('\n') : null;
+     }
+ 
+-    /** 出戰閘門：按鈕可按與按下後的檢查共用這一個判斷（有主將且 deck 非空） */
++    /** 出戰閘門：按鈕可按與按下後的檢查共用這一個判斷（有主將，且畫面上至少有一張虎符；沒選過時就是預設那幾張，和進戰場發的手牌相同） */
+     canConfirmSortie(): boolean {
+-        return this.commander() !== null && this._deps.session.deck.length > 0;
++        return this.commander() !== null && this.deckSlotCards().some((card) => card !== null);
+     }
+ 
+     getView(): SortieSetupView {
+diff --git a/tests/SortieConfirmNoDeck.test.ts b/tests/SortieConfirmNoDeck.test.ts
+index 7458083142364eb1dca9bc9ae1dc9aed49def3cf..a995380c3e254fac0f31d4f47948ae02b23a06c7 100644
+--- a/tests/SortieConfirmNoDeck.test.ts
++++ b/tests/SortieConfirmNoDeck.test.ts
+@@ -10,6 +10,8 @@ import { SortieSetupController } from '../assets/scripts/ui/core/SortieSetupCont
+ import { SortieLoadoutGate } from '../assets/scripts/shared/BattleEntryParams';
+ import { confirmSortieSetup, type LobbySortieSetupContext } from '../assets/scripts/ui/scenes/lobby/LobbySortieSetup';
+ import { zhTwLookup } from './SortieZhTwLookup';
++import { buildTallyCardCatalog } from '../assets/scripts/core/config/TallyCardCatalog';
++import { buildTallyCards } from '../assets/scripts/battle/views/BattleSceneLoader';
+ 
+ const ROOT = path.resolve(__dirname, '..');
+ const TALLY_HINT = '還沒有虎符，先去培育院抽幾張吧';
+@@ -66,5 +68,16 @@ export function createSortieConfirmNoDeckSuite(): TestSuite {
+         assert.equals(TALLY_HINT, ctrl.getView().texts.sortieNotice);
+     });
+ 
++    suite.test('沒選過虎符：畫面顯示預設四張、出戰鈕可按，且和進戰場發的手牌相同', async () => {
++        const session = await sessionWithLead();
++        const cards = Array.from(buildTallyCardCatalog().entries()).map(([cardId, card]) => ({ cardId, name: card.unitName, unitType: card.unitType, rarity: card.rarity }));
++        const prebattle = { weights: null, encounters: () => [], currentEncounterId: () => null, cards: () => cards };
++        const ctrl = new SortieSetupController({ session, lookup: zhTwLookup(), prebattle } as unknown as ConstructorParameters<typeof SortieSetupController>[0]);
++        const shown = ctrl.deckSlotCards().map((c) => c?.name).join('/');
++        assert.equals(buildTallyCards(session.deck).map((c) => c.unitName).join('/'), shown, '畫面與進戰場的手牌應相同');
++        assert.isTrue(ctrl.getView().enabled.btnConfirmSortie === true, '看得到四張虎符就要能出戰');
++        assert.equals('', ctrl.getView().texts.sortieNotice);
++    });
++
+     return suite;
+ }
