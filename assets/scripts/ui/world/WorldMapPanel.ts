@@ -1234,7 +1234,21 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
             this._show.onBlankTap();
             return;
         }
+        // 資訊卡與標題列沒有自己接觸控，蓋住的城不能被點到
+        if (this._coveredAt(loc.x, loc.y)) return;
         this._pickAt(loc.x, loc.y);
+    }
+
+    /** 這一點是不是落在標題列或開著的資訊卡上。 */
+    private _coveredAt(uiX: number, uiY: number): boolean {
+        const ui = this.node.getComponent(UITransform);
+        if (!ui) return false;
+        const p = ui.convertToNodeSpaceAR(new Vec3(uiX, uiY, 0));
+        if (p.y >= ui.height / 2 - this._barH) return true;
+        const card = this._card?.active ? this._card.getComponent(UITransform) : null;
+        if (!card) return false;
+        const at = this._card!.position;
+        return Math.abs(p.x - at.x) <= card.width / 2 && Math.abs(p.y - at.y) <= card.height / 2;
     }
 
     private _onWheel(e: EventMouse): void {

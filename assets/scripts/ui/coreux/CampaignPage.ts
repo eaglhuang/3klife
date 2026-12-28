@@ -6,6 +6,7 @@
  */
 import type { Node } from 'cc';
 import { LogCategory, UCUFLogger } from '../core/UCUFLogger';
+import { uiString } from '../kit/UiKitNodes';
 import { campaignBoard, campaignResultScreen } from './CampaignLayout';
 import { activeCampaign, goToWar, sortie, sortieBlock, warBlock, type CampaignDeps, type CampaignPick, type CampaignResult } from './CampaignModel';
 import { rivalNation } from './DiplomacyModel';
@@ -136,6 +137,7 @@ export class CampaignPage {
             await step();
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[CampaignPage] 征伐沒做成', error);
+            this._note = uiString({ key: 'ui.save.retry_failed', zhTW: '存檔沒有成功，之後自動存檔時會再試一次' });
         } finally {
             this._busy = false;
             if (this.isOpen) this._page.render();
