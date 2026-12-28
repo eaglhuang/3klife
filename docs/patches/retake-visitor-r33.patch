@@ -1,0 +1,179 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index b93d734fc0..78f137ee93 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -7085,5 +7085,5 @@ export class GameSession implements AcademyRecordPort {
+             return owned.cityId;
+         }
+-        const lost = aimed !== undefined ? [aimed] : this._citiesToRetake(nationId);
++        const lost = aimed !== undefined ? [aimed] : this.citiesToRetake(nationId);
+         const out = captureForPlayer(this._rivals, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, nationId, [], lost);
+         this._worldSave = out.saved;
+@@ -7093,5 +7093,5 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 被那一家拿走、出征時優先奪回的城（?rivalGrowth=1） */
+-    private _citiesToRetake(nationId: string): readonly string[] {
++    public citiesToRetake(nationId: string): readonly string[] {
+         return rivalGrowthFlagged() ? lostCitiesTo(this._worldSave.worldWars ?? [], this._worldSave.worldCities ?? {}, nationId) : [];
+     }
+@@ -7115,5 +7115,5 @@ export class GameSession implements AcademyRecordPort {
+         if (!leadId) return null;
+         const cities = this._sortieCities();
+-        const cityId = captureTargetCity(cities, nationId, worldTableOn() ? this._citiesToRetake(nationId) : []);
++        const cityId = captureTargetCity(cities, nationId, worldTableOn() ? this.citiesToRetake(nationId) : []);
+         if (cityId === undefined) return null;
+         const roster = officerIdsOf(nation);
+diff --git a/assets/scripts/ui/core/LordInteractionFlow.ts b/assets/scripts/ui/core/LordInteractionFlow.ts
+index fdc437b374..5a16a68231 100644
+--- a/assets/scripts/ui/core/LordInteractionFlow.ts
++++ b/assets/scripts/ui/core/LordInteractionFlow.ts
+@@ -107,4 +107,6 @@ export class LordInteractionFlow {
+     private readonly controller: LordInteractionController;
+     private active = false;
++    /** 剛選完、台詞與飄字還在播：按鈕還在畫面上，再按不能算到下一件頭上 */
++    private holding = false;
+ 
+     constructor(private readonly deps: LordInteractionFlowDeps) {
+@@ -149,4 +151,5 @@ export class LordInteractionFlow {
+     /** 玩家點了某個選項。 */
+     public choose(choiceId: string): boolean {
++        if (this.holding) return false;
+         const chosen = this.controller.current;
+         const result = this.controller.choose(choiceId);
+@@ -155,7 +158,9 @@ export class LordInteractionFlow {
+         for (const e of result.nationDelta) this.deps.applyNationDelta(e.factionId, e.stat, e.delta);
+         if (chosen) this.deps.onChosen?.(chosen.id);
++        this.holding = true;
+         this.deps.view.showReaction(result.reaction);
+         this.deps.view.showFloatLines(result.lines);
+         this.deps.schedule(() => {
++            this.holding = false;
+             if (result.next) this.showCurrent();
+             else this.finish();
+diff --git a/assets/scripts/ui/coreux/CampaignLayout.ts b/assets/scripts/ui/coreux/CampaignLayout.ts
+index 11651c7aa7..3789ad0526 100644
+--- a/assets/scripts/ui/coreux/CampaignLayout.ts
++++ b/assets/scripts/ui/coreux/CampaignLayout.ts
+@@ -111,5 +111,5 @@ export function campaignResultScreen(width: number, height: number, v: CampaignR
+     y += headH + gap;
+     const head = v.win ? (v.land ? 'ui.rival.ux.won_repel' : 'ui.rival.ux.won_gold') : 'ui.rival.ux.lost_head';
+-    out.push({ k: 'text', text: t(head), size: p ? 24 : 52, color: 'hi', bold: true, align: 'center', x, y, w: inner, h: titleH });
++    out.push({ k: 'text', text: v.retaken ? t('ui.rival.ux.won_retake', v.retaken) : t(head), size: p ? 24 : 52, color: 'hi', bold: true, align: 'center', x, y, w: inner, h: titleH });
+     y += titleH + gap / 2;
+     rows.forEach((row) => {
+diff --git a/assets/scripts/ui/coreux/CampaignModel.ts b/assets/scripts/ui/coreux/CampaignModel.ts
+index c6a65a9687..b24e2b6fd1 100644
+--- a/assets/scripts/ui/coreux/CampaignModel.ts
++++ b/assets/scripts/ui/coreux/CampaignModel.ts
+@@ -32,4 +32,6 @@ export interface CampaignDeps {
+     /** 出征前想提醒的事（打聽到的情報、假消息下場）；沒給＝不多寫 */
+     briefing?: (nationId: string) => readonly string[];
++    /** 被這一家拿走、還沒奪回的城（名稱已翻好）；沒給＝結果頁不寫奪回 */
++    lostCities?: (nationId: string) => readonly { id: string; name: string }[];
+ }
+ 
+@@ -41,4 +43,6 @@ export interface CampaignResult {
+     /** 錢包實際多了多少 */
+     gold: number;
++    /** 這一仗奪回的城名 */
++    retaken?: string;
+     troops: CampaignChange; territories: CampaignChange; relation: CampaignChange;
+ }
+@@ -75,4 +79,5 @@ export async function sortie(d: CampaignDeps, nationId: string): Promise<Campaig
+     // 開戰才算一次：走到這裡就是出征；取消、被擋、宣戰都不會進來
+     const season = d.season?.();
++    const lost = d.lostCities?.(nationId) ?? [];
+     const battle = season === undefined ? first : { ...first, world: recordCampaignSortie(first.world, nationId, season) };
+     const purse = d.gold();
+@@ -80,8 +85,11 @@ export async function sortie(d: CampaignDeps, nationId: string): Promise<Campaig
+     const gold = d.gold() - purse;
+     d.recordBattle(fighters, nationId, battle);
++    // recordBattle 已經改好城主：原本丟的城不在清單裡了，就是這一仗奪回的
++    const still = new Set((d.lostCities?.(nationId) ?? []).map((c) => c.id));
++    const retaken = lost.find((c) => !still.has(c.id))?.name;
+     await d.setWorld(battle.world);
+     const after = rivalNation(battle.world, nationId)!;
+     return {
+-        nationId, win: battle.win, land: battle.territoryGained, squad, gold,
++        nationId, win: battle.win, land: battle.territoryGained, squad, gold, ...(retaken ? { retaken } : {}),
+         troops: { before: before.troops, after: after.troops },
+         territories: { before: before.territories, after: after.territories },
+diff --git a/assets/scripts/ui/coreux/RivalText.ts b/assets/scripts/ui/coreux/RivalText.ts
+index e633095285..42133d8c10 100644
+--- a/assets/scripts/ui/coreux/RivalText.ts
++++ b/assets/scripts/ui/coreux/RivalText.ts
+@@ -13,4 +13,5 @@ const RIVAL_PENDING_TEXT = {
+     'ui.rival.ux.sortie_command_lose': '親自打輸：主將可能被擒。撤退也算一次。',
+     'ui.rival.ux.sortie_command_none': '現在不能親自指揮，請交給部下。',
++    'ui.rival.ux.won_retake': '奪回了{0}',
+ };
+ 
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+index 7d437b2ec6..1011958ffc 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+@@ -19,4 +19,5 @@ import { campaignSortiesLeft } from '../../../core/systems/RivalCampaignQuota';
+ import { nationDef } from '../../../core/systems/RivalNations';
+ import { personalSortieFlagged } from '../../../core/systems/PersonalSortie';
++import { siegeCityName } from '../../../core/systems/SiegeText';
+ import { nationPowerScore } from '../../../core/systems/RivalRiseFall';
+ import { territoryUpgradeOf } from './LobbyRivalUpgrade';
+@@ -167,4 +168,5 @@ export function campaignHostOf(ctx: LobbyRivalContext, openDiplomacy: (nationId:
+         season: () => seasonOf(s()),
+         sortiesLeft: () => campaignSortiesLeft(s().rivals, seasonOf(s())),
++        lostCities: (nationId) => s().citiesToRetake(nationId).map((id) => ({ id, name: siegeCityName(id, (key, zh) => { const found = ctx.lookup?.(key); return found && found !== key ? found : zh; }) })),
+         recordBattle: (squad, nationId, battle) => { s().recordRivalCampaign(squad, nationId, battle); },
+         // 宣戰：配偶母國牽掛（心情、忠誠下降並擋出征）與季事件，與舊外交畫面同一組動作
+diff --git a/i18n-requests/PROG-retake-city-1228.json b/i18n-requests/PROG-retake-city-1228.json
+new file mode 100644
+index 0000000000..2a6072f392
+--- /dev/null
++++ b/i18n-requests/PROG-retake-city-1228.json
+@@ -0,0 +1,6 @@
++{
++  "task": "retake-city",
++  "requests": [
++    { "key": "ui.rival.ux.won_retake", "zhTW": "奪回了{0}", "screen": "征伐結果頁大標（打贏且拿回失城）", "maxWidth": 24, "note": "{0}＝城名" }
++  ]
++}
+diff --git a/tests/CoreUxCampaign.test.ts b/tests/CoreUxCampaign.test.ts
+index a194e8665f..f85306db95 100644
+--- a/tests/CoreUxCampaign.test.ts
++++ b/tests/CoreUxCampaign.test.ts
+@@ -68,4 +68,15 @@ export function createCoreUxCampaignSuite(): TestSuite {
+     });
+ 
++    suite.test('奪回失城：結果頁寫拿回哪座城；沒奪回照舊', async () => {
++        const run = async (takes: boolean) => {
++            let lost = [{ id: 'jiangling', name: '江陵' }];
++            const d = deps(world(), { lostCities: () => lost, recordBattle: () => { if (takes) lost = []; } });
++            return words(campaignResultScreen(1920, 1080, (await sortie(d, 'wei'))!, leader('wei'), t).items);
++        };
++        const back = await run(true);
++        assert.isTrue(back.includes('奪回了江陵') && !back.includes('擊退敵軍'), back);
++        assert.isFalse((await run(false)).includes('奪回了'));
++    });
++
+     suite.test('出征：黃金入帳、先寫戰報再存檔，結果與實際存檔一致', async () => {
+         const d = deps(world('wei', { relation: -30 }));
+diff --git a/tests/LordInteractionFlow.test.ts b/tests/LordInteractionFlow.test.ts
+index c57635783c..7a0c54435f 100644
+--- a/tests/LordInteractionFlow.test.ts
++++ b/tests/LordInteractionFlow.test.ts
+@@ -180,4 +180,16 @@ export function createLordInteractionFlowSuite(): TestSuite {
+     });
+ 
++    suite.test('停留期間連按不算數：下一件沒看到不能先被回掉', () => {
++        const h = harness();
++        h.flow.onSeasonReport({ season: 1, events: [tradeEvent(), tradeEvent()] });
++        h.choose('decline');
++        h.choose('buy');
++        assert.equals(1, h.deltas.length);
++        assert.equals(1, h.flow.remaining);
++        h.runScheduled();
++        h.choose('decline');
++        assert.equals(2, h.deltas.length);
++    });
++
+     suite.test('每選一件回報一次該事件 id；選錯的選項 id 不回報', () => {
+         const h = harness();
