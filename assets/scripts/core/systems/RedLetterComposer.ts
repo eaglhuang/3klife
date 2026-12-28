@@ -272,12 +272,13 @@ const INVITE_RE = /邀|來玩|一起|改天|下次|來坐|吃飯|喝茶|去看/;
 
 /**
  * 重大事件候選：本人專屬（已live）；沒有就用通用事實句。
- * 態度分流（態度句池擴充）：冷淡只用 attitude==="cold"；友好只用 attitude==="friendly"（缺則通用句）；
- * 其餘態度沿用無標籤的既有句（warm）。冷淡的人絕不拿到 warm 句。
+ * 態度分流（四池各取自己的句池）：冷淡只用 attitude==="cold"；友好只用 "friendly"；普通只用 "normal"；
+ * 缺則通用句。無標籤句（warm 池）只給親近（close）；冷淡、友好、普通一律不退到 warm 句。
+ * level 為 null（舊行為）沿用無標籤句。
  */
 export function majorCandidates(pool: readonly RedLetterSegmentEntry[], kind: RedLetterMajorKind, level: RedLetterAttitudeLevel | null = null): RedLetterSegmentEntry[] {
     const attOk = (s: RedLetterSegmentEntry): boolean => {
-        if (level === 'cold' || level === 'friendly') return s.attitude === level;
+        if (level === 'cold' || level === 'friendly' || level === 'normal') return s.attitude === level;
         return !s.attitude || s.attitude === 'any';
     };
     const own = pool.filter((s) => s.major === kind && isLive(s) && attOk(s));

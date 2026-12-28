@@ -14,6 +14,7 @@ import {
     majorEventKey,
     pendingMajorEvent,
     playerHabit,
+    type RedLetterMajorKind,
     standardTonesOf,
     STANDARD_TONES,
     topicPlanFor,
@@ -530,7 +531,6 @@ export function createRedLetterAttitudeSuite(): TestSuite {
     });
 
     suite.test('重大事件句池：有專屬句先用專屬句；沒有專屬句的人物／事件用通用句備援', () => {
-        const own = '聽說你進學府了，裡頭典籍和器具不少，正好能學點真本事。';
         const pendingOwn = pendingMajorEvent([{ kind: 'school-enter', day: 90 }], 100, []);
         const pendingGen = pendingMajorEvent([{ kind: 'wedding', day: 90 }], 100, []);
         for (let seed = 1; seed <= 20; seed++) {
@@ -540,10 +540,11 @@ export function createRedLetterAttitudeSuite(): TestSuite {
                 history: [],
                 recent: [],
                 rng: makeRedLetterRng(seed),
-                attitude: computeAttitude(attInput({ friendship: 90, trust: 80, lastInteractionDay: 99 })),
+                attitude: computeAttitude(attInput({ friendship: 50, trust: 50, lastInteractionDay: null })),
                 major: pendingOwn,
             });
-            assert.isTrue(rOwn.text.indexOf(own) >= 0, `seed ${seed}: 專屬句優先`);
+            const ownPool = (CONTENT.segments.extras?.huang_yueying?.major ?? []).filter((x) => x.major === 'school-enter' && x.attitude === 'normal').map((x) => x.text);
+            assert.isTrue(ownPool.length === 2 && ownPool.some((t) => rOwn.text.indexOf(t) >= 0), `seed ${seed}: 專屬句優先（普通句池內任一句）`);
             assert.isTrue(rOwn.text.indexOf(GENERIC_MAJOR_LINES['school-enter']) < 0, `seed ${seed}: 有專屬句時不用通用句`);
             assert.isTrue(rOwn.text.indexOf('待 Antigravity') < 0, `seed ${seed}: 不外露佔位`);
             const rGen = composeRedLetter({
@@ -572,13 +573,15 @@ export function createRedLetterAttitudeSuite(): TestSuite {
         assert.equals('c', withCold[0].id, '冷淡只拿 cold');
     });
 
-    suite.test('態度句池：友好只拿 friendly 句，缺則通用句；普通沿用無標籤句', () => {
+    suite.test('態度句池：友好只拿 friendly 句，缺則通用句；普通只拿 normal 句，不退到無標籤（warm）句', () => {
         const warm = { id: 'w', tone: 'warm', text: 'WARM句', major: 'promotion' } as RedLetterSegmentEntry;
         const fr = { id: 'f', tone: 'warm', text: 'FR句', major: 'promotion', attitude: 'friendly' } as RedLetterSegmentEntry;
         const cold = { id: 'c', tone: 'calm', text: 'COLD句', major: 'promotion', attitude: 'cold' } as RedLetterSegmentEntry;
         assert.equals('major.generic.promotion', majorCandidates([warm], 'promotion', 'friendly')[0].id, '友好缺句用通用句');
         assert.equals('f', majorCandidates([warm, fr, cold], 'promotion', 'friendly')[0].id, '友好只拿 friendly');
-        assert.equals('w', majorCandidates([warm, fr, cold], 'promotion', 'normal')[0].id, '普通只拿無標籤句');
+        const nm = { id: 'n', tone: 'calm', text: 'NORMAL句', major: 'promotion', attitude: 'normal' } as RedLetterSegmentEntry;
+        assert.equals('n', majorCandidates([warm, fr, cold, nm], 'promotion', 'normal')[0].id, '普通只拿 normal');
+        assert.equals('major.generic.promotion', majorCandidates([warm, fr, cold], 'promotion', 'normal')[0].id, '普通缺句用通用句（不退到 warm）');
     });
 
     suite.test('態度句池（真實資料）：冷淡與友好在每個人物每種大事都不拿到無標籤句', () => {
@@ -586,7 +589,7 @@ export function createRedLetterAttitudeSuite(): TestSuite {
         for (const pid of ['huang_yueying', 'sun_shangxiang'] as const) {
             const pool = CONTENT.segments.extras?.[pid]?.major ?? [];
             for (const kind of kinds) {
-                for (const lv of ['cold', 'friendly'] as const) {
+                for (const lv of ['cold', 'friendly', 'normal'] as const) {
                     const got = majorCandidates(pool, kind, lv);
                     assert.isTrue(got.length > 0, `${pid} ${kind} ${lv} 應有句（專屬或通用）`);
                     for (const s of got) {
@@ -595,6 +598,45 @@ export function createRedLetterAttitudeSuite(): TestSuite {
                 }
             }
         }
+    });
+
+    suite.test('普通、冷淡 600 種子：warm（無標籤）句出現 0 次；普通信的重大事件句都來自普通句池或通用句', () => {
+        const kinds: RedLetterMajorKind[] = ['school-enter', 'school-grad', 'battle-win', 'wedding', 'city-lost', 'promotion', 'funeral'];
+        const normalAtt = computeAttitude(attInput({ friendship: 50, trust: 50, lastInteractionDay: null }));
+        const coldAtt = computeAttitude(attInput({ friendship: 0, trust: 0, lastInteractionDay: null }));
+        assert.equals('normal', normalAtt.level, '測試輸入應為普通');
+        assert.equals('cold', coldAtt.level, '測試輸入應為冷淡');
+        const warmSet = new Set<string>();
+        for (const pid of ['huang_yueying', 'sun_shangxiang'] as const) {
+            for (const s of CONTENT.segments.extras?.[pid]?.major ?? []) {
+                if (!s.attitude && s.text.indexOf('待 Antigravity') < 0) warmSet.add(s.text);
+            }
+        }
+        let warmHits = 0;
+        let normalPoolHits = 0;
+        for (let seed = 1; seed <= 600; seed++) {
+            const kind = kinds[seed % kinds.length];
+            for (const pid of ['huang_yueying', 'sun_shangxiang'] as const) {
+                for (const att of [normalAtt, coldAtt]) {
+                    const pending = pendingMajorEvent([{ kind, day: 90 }], 100, []);
+                    const r = composeRedLetter({
+                        content: CONTENT,
+                        situation: situationOf(pid, 9, []),
+                        history: [],
+                        recent: [],
+                        rng: makeRedLetterRng(seed),
+                        attitude: att,
+                        major: pending,
+                    });
+                    for (const l of r.lines) {
+                        if (warmSet.has(l.text)) warmHits++;
+                    }
+                    if (att.level === 'normal' && r.lines.some((l) => l.slot === 'major' && l.segId.indexOf('major.generic.') !== 0)) normalPoolHits++;
+                }
+            }
+        }
+        assert.equals(0, warmHits, '普通、冷淡信不得出現 warm（無標籤）句');
+        assert.isTrue(normalPoolHits > 0, '普通信應實際用到普通句池');
     });
 
     suite.test('大事句綁定：匯入的態度句都有大事編號（1～14）與大事種類，且不含大括號', () => {

@@ -6236,7 +6236,7 @@
       "major": [
         {
           "id": "att.major.hyy.battle-win.1",
-          "tone": "warm",
+          "tone": "calm",
           "text": "聽聞你打了勝仗，軍心穩住之後，城裡的工坊也能安心開工了。",
           "major": "battle-win",
           "season": "any",
@@ -6250,11 +6250,13 @@
             "lively",
             "dry",
             "tender"
-          ]
+          ],
+          "attitude": "normal",
+          "majorRank": 2
         },
         {
           "id": "att.major.hyy.battle-win.2",
-          "tone": "warm",
+          "tone": "calm",
           "text": "凱旋歸來是件好事，記得把軍械損耗點清楚，方便下次補給。",
           "major": "battle-win",
           "season": "any",
@@ -6268,7 +6270,9 @@
             "lively",
             "dry",
             "tender"
-          ]
+          ],
+          "attitude": "normal",
+          "majorRank": 2
         },
         {
           "id": "att.major.hyy.city-lost.1",
@@ -6416,7 +6420,7 @@
         },
         {
           "id": "att.major.hyy.school-enter.1",
-          "tone": "warm",
+          "tone": "calm",
           "text": "聽說你進學府了，裡頭典籍和器具不少，正好能學點真本事。",
           "major": "school-enter",
           "season": "any",
@@ -6430,7 +6434,9 @@
             "lively",
             "dry",
             "tender"
-          ]
+          ],
+          "attitude": "normal",
+          "majorRank": 1
         },
         {
           "id": "att.major.hyy.school-enter.2",
@@ -6567,6 +6573,26 @@
           ]
         },
         {
+          "id": "att.major.hyy.school-enter.normal.2",
+          "tone": "calm",
+          "text": "入學是件好事，把底子打牢，往後做事自然省力許多。",
+          "major": "school-enter",
+          "majorRank": 1,
+          "attitude": "normal",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
           "id": "att.major.hyy.battle-win.friendly.1",
           "tone": "warm",
           "text": "打勝仗了？太好了，你這趟平安回來，我正好有新畫的機關圖想給你看。",
@@ -6687,6 +6713,46 @@
           ]
         },
         {
+          "id": "att.major.hyy.wedding.normal.1",
+          "tone": "calm",
+          "text": "聽聞你成婚了，恭喜大喜，願府上往後和順安康。",
+          "major": "wedding",
+          "majorRank": 3,
+          "attitude": "normal",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.wedding.normal.2",
+          "tone": "calm",
+          "text": "成家是人生大事，祝你往後裡外都有照應，日子越過越順。",
+          "major": "wedding",
+          "majorRank": 3,
+          "attitude": "normal",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
           "id": "att.major.hyy.city-lost.friendly.1",
           "tone": "warm",
           "text": "聽說城池失守了，你人沒事就好，城牆和器械都能重造，別硬扛著。",
@@ -6747,6 +6813,46 @@
           ]
         },
         {
+          "id": "att.major.hyy.city-lost.normal.1",
+          "tone": "calm",
+          "text": "聽聞失城的消息，這陣子必定焦頭爛額，先穩住腳步再圖後計。",
+          "major": "city-lost",
+          "majorRank": 5,
+          "attitude": "normal",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.city-lost.normal.2",
+          "tone": "calm",
+          "text": "城池一時得失難免，先把人手和物資收攏好才最要緊。",
+          "major": "city-lost",
+          "majorRank": 5,
+          "attitude": "normal",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
           "id": "att.major.hyy.funeral.cold.1",
           "tone": "calm",
           "text": "聽說府上有喪事，請節哀。我先回去整理工坊器具，不打擾你了。",
@@ -6773,6 +6879,46 @@
           "major": "funeral",
           "majorRank": 9,
           "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.funeral.normal.1",
+          "tone": "calm",
+          "text": "聽聞府上遭逢喪事，請節哀順變，務必保重身體。",
+          "major": "funeral",
+          "majorRank": 9,
+          "attitude": "normal",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.funeral.normal.2",
+          "tone": "calm",
+          "text": "得知噩耗深感遺憾，願逝者安息，你這幾天也別太勞累。",
+          "major": "funeral",
+          "majorRank": 9,
+          "attitude": "normal",
           "season": "any",
           "trustRange": [
             0,
@@ -6867,6 +7013,46 @@
           ]
         },
         {
+          "id": "att.major.hyy.promotion.normal.1",
+          "tone": "calm",
+          "text": "恭喜你升任新職，一路實幹過來，這份晉升很紮實。",
+          "major": "promotion",
+          "majorRank": 10,
+          "attitude": "normal",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.promotion.normal.2",
+          "tone": "calm",
+          "text": "聽聞高升，祝你往後政務順手，事半功倍。",
+          "major": "promotion",
+          "majorRank": 10,
+          "attitude": "normal",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
           "id": "att.major.hyy.school-grad.friendly.1",
           "tone": "warm",
           "text": "恭喜學府結業！你這段日子學到的本事，正好可以拿來跟我一起試新機關。",
@@ -6933,6 +7119,46 @@
           "major": "school-grad",
           "majorRank": 12,
           "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.school-grad.normal.1",
+          "tone": "calm",
+          "text": "聽說你順利畢業了，恭喜，這一路的苦功沒有白費。",
+          "major": "school-grad",
+          "majorRank": 12,
+          "attitude": "normal",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.school-grad.normal.2",
+          "tone": "calm",
+          "text": "學府結業是新起點，祝你往後把所學都派上用場。",
+          "major": "school-grad",
+          "majorRank": 12,
+          "attitude": "normal",
           "season": "any",
           "trustRange": [
             0,
@@ -7134,7 +7360,7 @@
         },
         {
           "id": "att.major.ssx.city-lost.1",
-          "tone": "warm",
+          "tone": "calm",
           "text": "聽聞失城的消息，這陣子辛苦了，先把兵馬和士氣穩住要緊。",
           "major": "city-lost",
           "season": "any",
@@ -7148,7 +7374,9 @@
             "lively",
             "dry",
             "tender"
-          ]
+          ],
+          "attitude": "normal",
+          "majorRank": 7
         },
         {
           "id": "att.major.ssx.city-lost.2",
@@ -7278,7 +7506,7 @@
         },
         {
           "id": "att.major.ssx.school-enter.1",
-          "tone": "warm",
+          "tone": "calm",
           "text": "聽說你進學府讀書了，多學點兵法武藝，往後肯定用得上。",
           "major": "school-enter",
           "season": "any",
@@ -7292,11 +7520,13 @@
             "lively",
             "dry",
             "tender"
-          ]
+          ],
+          "attitude": "normal",
+          "majorRank": 8
         },
         {
           "id": "att.major.ssx.school-enter.2",
-          "tone": "warm",
+          "tone": "calm",
           "text": "入學是件好事，把文武底子都練紮實，以後出門更神氣。",
           "major": "school-enter",
           "season": "any",
@@ -7310,7 +7540,9 @@
             "lively",
             "dry",
             "tender"
-          ]
+          ],
+          "attitude": "normal",
+          "majorRank": 8
         },
         {
           "id": "att.major.ssx.school-grad.1",
@@ -7409,6 +7641,46 @@
           ]
         },
         {
+          "id": "att.major.ssx.wedding.normal.1",
+          "tone": "calm",
+          "text": "聽說你有喜事了，恭喜大喜，祝你成家後日子過得紅紅火火。",
+          "major": "wedding",
+          "majorRank": 4,
+          "attitude": "normal",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.wedding.normal.2",
+          "tone": "calm",
+          "text": "恭喜成婚！家裡安頓好了，往後出門辦事也更無後顧之憂。",
+          "major": "wedding",
+          "majorRank": 4,
+          "attitude": "normal",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
           "id": "att.major.ssx.promotion.friendly.1",
           "tone": "warm",
           "text": "哈哈，恭喜升官！我就知道你本事大，快說說新差事有沒有騎馬出巡的機會？",
@@ -7455,6 +7727,46 @@
           "major": "promotion",
           "majorRank": 6,
           "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.promotion.normal.1",
+          "tone": "calm",
+          "text": "恭喜升官！往後擔子更重了，行事肯定也更施展得開。",
+          "major": "promotion",
+          "majorRank": 6,
+          "attitude": "normal",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.promotion.normal.2",
+          "tone": "calm",
+          "text": "聽聞你升了官職，實至名歸，祝你新任上順心順手。",
+          "major": "promotion",
+          "majorRank": 6,
+          "attitude": "normal",
           "season": "any",
           "trustRange": [
             0,
@@ -7535,6 +7847,26 @@
           "major": "city-lost",
           "majorRank": 7,
           "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.city-lost.normal.2",
+          "tone": "calm",
+          "text": "一時失利別太自責，留得青山在，日後總有機會討回來。",
+          "major": "city-lost",
+          "majorRank": 7,
+          "attitude": "normal",
           "season": "any",
           "trustRange": [
             0,
@@ -7689,6 +8021,46 @@
           ]
         },
         {
+          "id": "att.major.ssx.funeral.normal.1",
+          "tone": "calm",
+          "text": "聽聞府上喪事，請節哀順變，務必照顧好自己。",
+          "major": "funeral",
+          "majorRank": 11,
+          "attitude": "normal",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.funeral.normal.2",
+          "tone": "calm",
+          "text": "得知消息很遺憾，願你保重身體，慢慢緩過來。",
+          "major": "funeral",
+          "majorRank": 11,
+          "attitude": "normal",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
           "id": "att.major.ssx.battle-win.friendly.1",
           "tone": "warm",
           "text": "哈哈，聽說你打勝仗了！太痛快了，快回城跟我說說陣前過不過癮！",
@@ -7749,6 +8121,46 @@
           ]
         },
         {
+          "id": "att.major.ssx.battle-win.normal.1",
+          "tone": "calm",
+          "text": "聽聞你打了勝仗，士氣大振，真是痛快的好消息。",
+          "major": "battle-win",
+          "majorRank": 13,
+          "attitude": "normal",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.battle-win.normal.2",
+          "tone": "calm",
+          "text": "凱旋歸來辛苦了，這場勝仗打得很有氣勢。",
+          "major": "battle-win",
+          "majorRank": 13,
+          "attitude": "normal",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
           "id": "att.major.ssx.school-grad.friendly.1",
           "tone": "warm",
           "text": "恭喜畢業啦！終於不用天天悶在學堂裡，快出來跟我騎馬射箭透透氣！",
@@ -7795,6 +8207,46 @@
           "major": "school-grad",
           "majorRank": 14,
           "attitude": "cold",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.school-grad.normal.1",
+          "tone": "calm",
+          "text": "恭喜學府畢業！學有所成，往後定能大展身手。",
+          "major": "school-grad",
+          "majorRank": 14,
+          "attitude": "normal",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.ssx.school-grad.normal.2",
+          "tone": "calm",
+          "text": "聽聞你順利結業，恭喜，前程一定越來越開闊。",
+          "major": "school-grad",
+          "majorRank": 14,
+          "attitude": "normal",
           "season": "any",
           "trustRange": [
             0,
