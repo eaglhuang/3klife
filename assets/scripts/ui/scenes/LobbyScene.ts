@@ -4447,6 +4447,7 @@ export class LobbyScene extends Component {
             },
             playMonthly: (nowMs) => services().session.playMonthlyScenario(nowMs),
             monthlyHistory: () => services().session.monthlyScenarioHistory,
+            tr: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
         });
         this._tournament = tournament;
         const afterAction = (ok: boolean): void => {
@@ -4457,6 +4458,7 @@ export class LobbyScene extends Component {
             { buttonId: 'btnClose', handler: () => { this._closeJournalHubChild(this._tournamentHost); } },
             { buttonId: 'btnRegister', handler: () => { afterAction(tournament.register()); } },
             { buttonId: 'btnPlay', handler: () => { afterAction(tournament.play()); } },
+            { buttonId: 'btnPrepare', handler: () => { this._tournamentGoPrepare(); } },
             { buttonId: 'btnClaim', handler: () => { afterAction(tournament.claim()); } },
             { buttonId: 'btnMonthly', handler: () => { afterAction(tournament.playMonthly()); } },
         ]);
@@ -4730,6 +4732,12 @@ export class LobbyScene extends Component {
         host.node.active = true;
         this._bringNodeToFront(host.node);
         this._refreshTournament();
+    }
+
+    /** 名將挑戰賽卡培育期「去培育」：關掉彈窗，直接開培育院（培育分類沒有子選單，點了就是這頁）（PROG-2-10096） */
+    private _tournamentGoPrepare(): void {
+        if (this._tournamentHost) this._tournamentHost.node.active = false;
+        this._runCityHubAction('nurture');
     }
 
     private _refreshTournament(): void {
@@ -6852,7 +6860,7 @@ export class LobbyScene extends Component {
             markerTerritories: session.sandtableMarkerTerritories,
             nameOf: (territoryId: string) => services().i18n.t(`territory.${territoryId}.name`),
             onPlace: (territoryId: string) => this._placeSandtableMarker(territoryId),
-            seasonCard: tournamentSeasonCardLines(session.tournamentStatus(Date.now()), (id) => this._generals.find((g) => g.id === id)?.name),
+            seasonCard: tournamentSeasonCardLines(session.tournamentStatus(Date.now()), (id) => this._generals.find((g) => g.id === id)?.name, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)),
         };
         void services().ui.open(UIID.SandtableTerritory, payload);
     }

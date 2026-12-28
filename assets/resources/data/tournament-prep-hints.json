@@ -1,0 +1,38 @@
+{
+  "_note": "名將挑戰賽培育期推薦數值（PM 暫定，規格 doc_spec_1336 L.4 / doc_spec_1337 L.5）。改這裡即改卡片推薦結果。",
+  "version": 1,
+  "maxTroops": 2,
+  "maxGeneralTypes": 1,
+  "troopCodes": ["CAVALRY", "INFANTRY", "SHIELD", "PIKE", "ARCHER", "SIEGE", "NAVY"],
+  "terrain": {
+    "plain": { "CAVALRY": 2, "INFANTRY": 1 },
+    "river": { "NAVY": 3, "ARCHER": 2 },
+    "mountain": { "PIKE": 2, "INFANTRY": 1, "ARCHER": 1 },
+    "fortress": { "SHIELD": 2, "SIEGE": 1, "ARCHER": 1 },
+    "desert": { "CAVALRY": 1, "ARCHER": 1 },
+    "forest": { "INFANTRY": 2, "ARCHER": 1 }
+  },
+  "weather": {
+    "RAINY": { "SHIELD": 1 },
+    "FOG": { "INFANTRY": 1 },
+    "WINDY": { "ARCHER": 1 },
+    "NIGHT": { "INFANTRY": 1 },
+    "THUNDER": { "SHIELD": 1 }
+  },
+  "bossTag": {
+    "RANGED": { "ARCHER": 1 },
+    "FIRE": { "type:fire_strategist": 2 },
+    "SLOW": { "type:control_speed": 2 },
+    "ANTI_CONTROL": { "type:anti_control": 2 },
+    "ANTI_CAVALRY": { "PIKE": 2, "type:cavalry_hunter": 1 }
+  },
+  "ruleBonus": { "minMultiplier": 1.5, "bonus": 2, "penaltyBelow": 1, "penalty": -2 },
+  "ruleTagTarget": { "FIRE": "type:fire_strategist", "CAVALRY": "CAVALRY", "RANGED": "ARCHER" },
+  "generalTypes": {
+    "fire_strategist": { "labelKey": "tournament.prep.type.fire_strategist", "label": "火攻謀士", "skillTags": ["FIRE"] },
+    "control_speed": { "labelKey": "tournament.prep.type.control_speed", "label": "控速型", "skillTags": ["SLOW"] },
+    "anti_control": { "labelKey": "tournament.prep.type.anti_control", "label": "抗控型", "skillTags": ["ANTI_CONTROL"] },
+    "cavalry_hunter": { "labelKey": "tournament.prep.type.cavalry_hunter", "label": "剋騎型", "skillTags": ["ANTI_CAVALRY"] },
+    "archer_general": { "labelKey": "tournament.prep.type.archer_general", "label": "弓將", "troopAptitude": ["ARCHER"] }
+  }
+}

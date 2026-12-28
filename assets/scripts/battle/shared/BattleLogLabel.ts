@@ -52,6 +52,12 @@ export const TALLY_UNIT_NAME_KEYS: Readonly<Record<string, string>> = {
   '虎豹騎': 'battle.tally_unit.hu_bao_qi',
 };
 
+/** 虎符卡／部署卡上的部隊名（如「虎豹騎」）：有譯名鍵走譯文，沒有就原樣回傳 */
+export function tallyUnitDisplayName(name: string, tr: BattleLabelTranslate = identityTranslate): string {
+  const key = TALLY_UNIT_NAME_KEYS[name];
+  return key ? tr(key, name) : name;
+}
+
 /** 戰報單位名：兵種原名、空白或虎符部隊名都走譯文；其餘（武將名）原樣回傳 */
 export function battleUnitLabel(type: TroopType, rawName: string | undefined, tr: BattleLabelTranslate = identityTranslate): string {
   const name = (rawName ?? '').trim();

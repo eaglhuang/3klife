@@ -1,0 +1,250 @@
+{
+  "task": "PROG-2-10096 名將挑戰賽卡片培育期推薦",
+  "requests": [
+    {
+      "key": "tournament.card.prepSubtitle",
+      "zhTW": "快開打了！還有 {0} 天進入競賽期",
+      "screen": "賽季卡（挑戰賽彈窗／天下沙盤側卡）",
+      "maxWidth": 24,
+      "note": "賽季卡培育期副標，{0}＝天數"
+    },
+    {
+      "key": "tournament.card.compSubtitle",
+      "zhTW": "開打啦！還剩 {0} 天",
+      "screen": "賽季卡（挑戰賽彈窗／天下沙盤側卡）",
+      "maxWidth": 16,
+      "note": "賽季卡競賽期副標，{0}＝剩餘天數"
+    },
+    {
+      "key": "tournament.card.recommend",
+      "zhTW": "先練這些：",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 8,
+      "note": "培育期推薦區小標"
+    },
+    {
+      "key": "tournament.card.recommendShort",
+      "zhTW": "這屆主打：{0}",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 20,
+      "note": "競賽期收合成一行，{0}＝兵種名"
+    },
+    {
+      "key": "tournament.card.btnPrepare",
+      "zhTW": "去培育",
+      "screen": "賽季卡按鈕",
+      "maxWidth": 6,
+      "note": "培育期主按鈕，點了開培育院"
+    },
+    {
+      "key": "tournament.prep.troop.cavalry",
+      "zhTW": "騎兵",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 6,
+      "note": "推薦兵種名（沿用 AptitudeView 兵種名）"
+    },
+    {
+      "key": "tournament.prep.troop.infantry",
+      "zhTW": "步兵",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 6,
+      "note": "推薦兵種名（沿用 AptitudeView 兵種名）"
+    },
+    {
+      "key": "tournament.prep.troop.shield",
+      "zhTW": "盾兵",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 6,
+      "note": "推薦兵種名（沿用 AptitudeView 兵種名）"
+    },
+    {
+      "key": "tournament.prep.troop.pike",
+      "zhTW": "長槍兵",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 6,
+      "note": "推薦兵種名（沿用 AptitudeView 兵種名）"
+    },
+    {
+      "key": "tournament.prep.troop.archer",
+      "zhTW": "弓兵",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 6,
+      "note": "推薦兵種名（沿用 AptitudeView 兵種名）"
+    },
+    {
+      "key": "tournament.prep.troop.siege",
+      "zhTW": "攻城",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 6,
+      "note": "推薦兵種名（沿用 AptitudeView 兵種名）"
+    },
+    {
+      "key": "tournament.prep.troop.navy",
+      "zhTW": "水軍",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 6,
+      "note": "推薦兵種名（沿用 AptitudeView 兵種名）"
+    },
+    {
+      "key": "tournament.prep.type.fire_strategist",
+      "zhTW": "火攻謀士",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 8,
+      "note": "推薦武將類型名"
+    },
+    {
+      "key": "tournament.prep.type.control_speed",
+      "zhTW": "控速型",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 8,
+      "note": "推薦武將類型名"
+    },
+    {
+      "key": "tournament.prep.type.anti_control",
+      "zhTW": "抗控型",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 8,
+      "note": "推薦武將類型名"
+    },
+    {
+      "key": "tournament.prep.type.cavalry_hunter",
+      "zhTW": "剋騎型",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 8,
+      "note": "推薦武將類型名"
+    },
+    {
+      "key": "tournament.prep.type.archer_general",
+      "zhTW": "弓將",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 8,
+      "note": "推薦武將類型名"
+    },
+    {
+      "key": "tournament.prep.because.terrain.plain",
+      "zhTW": "平原地形",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 12,
+      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
+    },
+    {
+      "key": "tournament.prep.because.terrain.river",
+      "zhTW": "水域地形",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 12,
+      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
+    },
+    {
+      "key": "tournament.prep.because.terrain.mountain",
+      "zhTW": "山地地形",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 12,
+      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
+    },
+    {
+      "key": "tournament.prep.because.terrain.fortress",
+      "zhTW": "關隘地形",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 12,
+      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
+    },
+    {
+      "key": "tournament.prep.because.terrain.desert",
+      "zhTW": "沙漠地形",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 12,
+      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
+    },
+    {
+      "key": "tournament.prep.because.terrain.forest",
+      "zhTW": "林地地形",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 12,
+      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
+    },
+    {
+      "key": "tournament.prep.because.weather.rainy",
+      "zhTW": "雨天",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 12,
+      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
+    },
+    {
+      "key": "tournament.prep.because.weather.fog",
+      "zhTW": "大霧",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 12,
+      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
+    },
+    {
+      "key": "tournament.prep.because.weather.windy",
+      "zhTW": "大風",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 12,
+      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
+    },
+    {
+      "key": "tournament.prep.because.weather.night",
+      "zhTW": "夜戰",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 12,
+      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
+    },
+    {
+      "key": "tournament.prep.because.weather.thunder",
+      "zhTW": "雷暴",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 12,
+      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
+    },
+    {
+      "key": "tournament.prep.because.boss.fire",
+      "zhTW": "BOSS 弱點火攻",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 12,
+      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
+    },
+    {
+      "key": "tournament.prep.because.boss.slow",
+      "zhTW": "BOSS 弱點緩速",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 12,
+      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
+    },
+    {
+      "key": "tournament.prep.because.boss.anti_control",
+      "zhTW": "BOSS 弱點抗控",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 12,
+      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
+    },
+    {
+      "key": "tournament.prep.because.boss.anti_cavalry",
+      "zhTW": "BOSS 弱點剋騎",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 12,
+      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
+    },
+    {
+      "key": "tournament.prep.because.boss.ranged",
+      "zhTW": "BOSS 弱點遠射",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 12,
+      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
+    },
+    {
+      "key": "tournament.prep.because.rule.fire",
+      "zhTW": "本屆特殊規則加成",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 12,
+      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
+    },
+    {
+      "key": "tournament.prep.because.rule.cavalry",
+      "zhTW": "本屆特殊規則加成",
+      "screen": "賽季卡推薦區",
+      "maxWidth": 12,
+      "note": "推薦理由小字（接在兵種或類型名後的括號內）"
+    }
+  ]
+}
