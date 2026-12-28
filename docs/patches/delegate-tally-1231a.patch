@@ -1,0 +1,163 @@
+diff --git a/assets/scripts/battle/controllers/BattleController.ts b/assets/scripts/battle/controllers/BattleController.ts
+index 5f41e6fe8d..91b5974f6a 100644
+--- a/assets/scripts/battle/controllers/BattleController.ts
++++ b/assets/scripts/battle/controllers/BattleController.ts
+@@ -125,6 +125,7 @@ import {
+   applyFreeDeploy,
+ } from '../../core/systems/SortieDeploy';
+ import { tallyTierOfQuality } from '../../core/systems/TallyCardStyle';
++import { delegateTallyRelease } from '../../core/systems/DelegateTallyRelease';
+ import {
+   delegateAiIqOf,
+   delegatePickDeploy,
+@@ -252,6 +253,10 @@ export class BattleController {
+   private defenseGuardGranted = false;
+   /** 委任 AI 品質（PROG-2-0908）；null 為未開委任 */
+   private delegateQuality: DelegateQuality | null = null;
++  /** 委任代打放虎符開關（PROG-2-1982）：預設關；開時依 DelegateTallyRelease 規則決定是否放虎符，關時行為與原本相同 */
++  public delegateTallyEnabled = false;
++  /** 委任可用的虎符手牌（兵種＋卡片 ref＋名稱）；由場景開戰時注入，放出後移除 */
++  public delegateTallyHand: Array<{ troopType: TroopType; ref: TallyDeployRef; name: string }> = [];
+ 
+   // ─── 武將單挑系統狀態 ──────────────────────────────────────────────────
+   private readonly combatResolver = new BattleCombatResolver({
+@@ -851,9 +856,36 @@ export class BattleController {
+     if (troopType === null) return null;
+     const lane = this.pickDelegateLane();
+     if (lane < 0) return null;
++    const tally = this.pickDelegateTallyRelease(troopType as TroopType);
++    if (tally) {
++      const tallied = this.tryDeployTroop(troopType as TroopType, lane, tally.name, { tally: tally.ref });
++      if (tallied.ok) {
++        this.delegateTallyHand = this.delegateTallyHand.filter(card => card.ref.cardUid !== tally.ref.cardUid);
++        return tallied;
++      }
++    }
+     return this.tryDeployTroop(troopType as TroopType, lane);
+   }
+ 
++  /** 委任代打是否放虎符（PROG-2-1982）：開關關、沒有同兵種手牌、扣不起、或規則說存，都回 null（改出普通部隊） */
++  private pickDelegateTallyRelease(troopType: TroopType): { ref: TallyDeployRef; name: string } | null {
++    if (!this.delegateTallyEnabled || !this.delegateQuality || !this.sortie) return null;
++    const card = this.delegateTallyHand.find(entry => entry.troopType === troopType);
++    if (!card) return null;
++    const check = checkDeploy(this.sortie, { troopType, militia: undefined, tallyTier: tallyTierOfQuality(card.ref.quality) ?? 'R' });
++    if (!check.ok) return null;
++    const decision = delegateTallyRelease({
++      int: this.state.getGeneral(Faction.Player)?.int ?? 0,
++      food: this.sortie.food,
++      // 暫定：戰場沒有「一季糧草用量」，以糧草上限的四分之一估算（待使用者裁決）
++      seasonFoodUse: this.sortie.maxFood / 4,
++      tallyFoodCost: check.cost.foodCost,
++      // 暫定：敵方名將現身＝敵方主將已進入戰場（enemyGeneralUnitId 有值）
++      enemyFamousVisible: this.enemyGeneralUnitId !== null,
++    });
++    return decision.release ? card : null;
++  }
++
+   // ── 底排武將主動技（規格 §8.1／§8.2，PROG-2-10495）──────────────────────────
+   /** 冷卻表：冷卻的唯一來源，UI 只讀；進度由戰場回合數驅動 */
+   private readonly supportCooldowns = new SupportCooldownTracker();
+diff --git a/tests/DelegateTallyWiring.test.ts b/tests/DelegateTallyWiring.test.ts
+new file mode 100644
+index 0000000000..3b9f061781
+--- /dev/null
++++ b/tests/DelegateTallyWiring.test.ts
+@@ -0,0 +1,97 @@
++/**
++ * DelegateTallyWiring.test.ts — 委任代打放虎符接線（PROG-2-1982）
++ * 開關關：與原本逐步相同（不放虎符）；開關開：有同兵種虎符且規則說放，就以虎符部隊出陣並從手牌移除。
++ */
++import { Faction, TroopType } from '../assets/scripts/core/config/Constants';
++import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
++import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { DEPLOY_SUGGESTION_CANDIDATES } from '../assets/scripts/core/systems/SortieDeploy';
++import { TestSuite, assert } from './TestRunner';
++
++function general(id: string, faction: Faction, int: number): GeneralUnit {
++    return new GeneralUnit({
++        id, name: id, faction, hp: 1000, maxSp: 100, initialSp: 100, str: 100, int, lea: 90,
++        skillId: 'cao-cao-tactics', battlePrimarySkillId: 'cao-cao-tactics',
++    });
++}
++
++function battle(int: number, food = 1000): BattleController {
++    services().initialize();
++    services().session.setRandomSource(() => 0);
++    const ctrl = new BattleController();
++    ctrl.initBattle(general('caster', Faction.Player, int), general('foe', Faction.Enemy, 90));
++    ctrl.placeGeneralOnBoard(2, 2);
++    ctrl.configureSortie({ commandCapacity: 9000, cityTroops: 9000, stageSortieCap: 9000, food });
++    ctrl.enableDelegateFromGeneral();
++    return ctrl;
++}
++
++/** 每個可委任兵種各配一張虎符，不依賴委任實際挑哪個兵種 */
++function handWithEveryType(): Array<{ troopType: TroopType; ref: { cardUid: string; templateId: string; quality: string }; name: string }> {
++    return DEPLOY_SUGGESTION_CANDIDATES.map((troopType, i) => ({
++        troopType: troopType as TroopType,
++        ref: { cardUid: `card-${i}`, templateId: `tpl-${i}`, quality: 'R' },
++        name: `虎符${i}`,
++    }));
++}
++
++export function createDelegateTallyWiringSuite(): TestSuite {
++    const suite = new TestSuite('DelegateTallyWiring (委任代打放虎符 PROG-2-1982)');
++
++    suite.test('開關預設關：有虎符手牌也不放，行為與原本相同（普通部隊、手牌不動）', () => {
++        const ctrl = battle(90);
++        assert.isFalse(ctrl.delegateTallyEnabled, '預設關');
++        ctrl.delegateTallyHand = handWithEveryType();
++        ctrl.enemyGeneralUnitId = 'foe';
++        const outcome = ctrl.tryDelegateDeployAuto();
++        assert.isTrue(!!outcome && outcome.ok, '應照常部署普通部隊');
++        assert.isFalse(!!outcome!.unit!.tallyId, '不應帶虎符');
++        assert.equals(0, ctrl.deployedTallyIds.length);
++        assert.equals(DEPLOY_SUGGESTION_CANDIDATES.length, ctrl.delegateTallyHand.length, '手牌不應被移除');
++    });
++
++    suite.test('開關開＋智力 90＋名將現身＋糧夠：放出同兵種虎符，並從手牌移除', () => {
++        const ctrl = battle(90);
++        ctrl.delegateTallyEnabled = true;
++        ctrl.delegateTallyHand = handWithEveryType();
++        ctrl.enemyGeneralUnitId = 'foe';
++        const outcome = ctrl.tryDelegateDeployAuto();
++        assert.isTrue(!!outcome && outcome.ok, '應部署成功');
++        assert.isTrue(!!outcome!.unit!.tallyId, '應帶虎符');
++        assert.equals(1, ctrl.deployedTallyIds.length, '虎符計次應為 1');
++        assert.equals(DEPLOY_SUGGESTION_CANDIDATES.length - 1, ctrl.delegateTallyHand.length, '放出的虎符要從手牌移除');
++    });
++
++    suite.test('開關開＋智力 90＋名將未現身：規則說存，改出普通部隊', () => {
++        const ctrl = battle(90);
++        ctrl.delegateTallyEnabled = true;
++        ctrl.delegateTallyHand = handWithEveryType();
++        const outcome = ctrl.tryDelegateDeployAuto();
++        assert.isTrue(!!outcome && outcome.ok, '應部署成功');
++        assert.isFalse(!!outcome!.unit!.tallyId, '不應帶虎符');
++        assert.equals(0, ctrl.deployedTallyIds.length);
++        assert.equals(DEPLOY_SUGGESTION_CANDIDATES.length, ctrl.delegateTallyHand.length);
++    });
++
++    suite.test('開關開＋智力 60（不存）＋糧夠：不論名將是否現身都放出虎符', () => {
++        const ctrl = battle(60);
++        ctrl.delegateTallyEnabled = true;
++        ctrl.delegateTallyHand = handWithEveryType();
++        const outcome = ctrl.tryDelegateDeployAuto();
++        assert.isTrue(!!outcome && outcome.ok, '應部署成功');
++        assert.isTrue(!!outcome!.unit!.tallyId, '應帶虎符');
++        assert.equals(1, ctrl.deployedTallyIds.length);
++    });
++
++    suite.test('開關開但手牌為空：與關閉相同，不帶虎符', () => {
++        const ctrl = battle(60);
++        ctrl.delegateTallyEnabled = true;
++        const outcome = ctrl.tryDelegateDeployAuto();
++        assert.isTrue(!!outcome && outcome.ok, '應部署成功');
++        assert.isFalse(!!outcome!.unit!.tallyId, '沒有手牌不應帶虎符');
++        assert.equals(0, ctrl.deployedTallyIds.length);
++    });
++
++    return suite;
++}
