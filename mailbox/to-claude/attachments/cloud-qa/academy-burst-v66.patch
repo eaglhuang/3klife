@@ -1,0 +1,61 @@
+diff --git a/assets/scripts/ui/coreux/AcademyBurstScene.ts b/assets/scripts/ui/coreux/AcademyBurstScene.ts
+index fd91a3f56..355f105dd 100644
+--- a/assets/scripts/ui/coreux/AcademyBurstScene.ts
++++ b/assets/scripts/ui/coreux/AcademyBurstScene.ts
+@@ -437,8 +437,6 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
+         speedLabel.string = speedText();
+         skipLabel.string = input.tr('ui.academy.mobile.skip', '跳過');
+     }
+-    relabel();
+-    try { offLocale = services().i18n.onLocaleChanged(() => relabel()); } catch { offLocale = null; }
+ 
+     // ── 教官帶來幾點：有自己的底，蓋在所有東西上面，從教官飛向學生 ──
+     const mentorGain = input.mentorGain ?? 0;
+@@ -454,6 +452,9 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
+         mentorText.root.active = true;
+         mentorTag.active = false;
+     }
++    // 改字會讀到上面的教官字牌，要等它宣告完才能叫
++    relabel();
++    try { offLocale = services().i18n.onLocaleChanged(() => relabel()); } catch { offLocale = null; }
+ 
+     // ── 一幀 ──
+     /** 橫拿：大頭飛到之後，學生移到中間接數字 */
+diff --git a/tests/AcademyBurstOpen.test.ts b/tests/AcademyBurstOpen.test.ts
+new file mode 100644
+index 000000000..52cf39811
+--- /dev/null
++++ b/tests/AcademyBurstOpen.test.ts
+@@ -0,0 +1,32 @@
++/** 大爆發演出要開得起來：開場改字讀到「宣告在後面」的變數會直接拋錯，上課演出整段被跳過 */
++import { Label, Node } from 'cc';
++import * as engine from 'cc';
++import { assert, TestSuite } from './TestRunner';
++import { openAcademyBurst } from '../assets/scripts/ui/coreux/AcademyBurstScene';
++
++export function createAcademyBurstOpenSuite(): TestSuite {
++    const suite = new TestSuite('AcademyBurstOpen（大爆發開場）');
++    suite.test('有教官加成時開得起來，不拋錯', () => {
++        // 共用假件沒有掛子節點等方法：只在這個測試裡補，做完還原
++        const proto: any = (Node as any).prototype;
++        const added: string[] = [];
++        const fill: Record<string, unknown> = { addChild(this: any, c: any) { c.parent = this; this.children.push(c); }, setPosition() {}, setScale() {}, setSiblingIndex() {}, destroy() {}, setRotationFromEuler() {} };
++        for (const k of Object.keys(fill)) if (!proto[k]) { proto[k] = fill[k]; added.push(k); }
++        const cc: any = engine;
++        const mask = cc.Mask?.Type;
++        if (cc.Mask && !cc.Mask.Type) cc.Mask.Type = { GRAPHICS_ELLIPSE: 1, GRAPHICS_RECT: 0 };
++        const parent = new (Node as any)('parent');
++        const ui = {
++            blockingRoot: (p: any, name: string) => { const n: any = new (Node as any)(name); p.children.push(n); n.parent = p; return n; },
++            pillButton: () => ({ string: '' }) as unknown as Label,
++        };
++        const input: any = { before: 10, after: 30, failed: false, stat: 'int', mentorGain: 5, extraGains: [], split: { mentors: [{ id: 'a', name: '甲', amount: 5 }] }, tr: (_k: string, f: string) => f };
++        let error = '';
++        try { openAcademyBurst(parent, input, { mentors: [{ id: 'a', name: '甲' }], gain: 20 }, ui as never, () => undefined).dispose(); }
++        catch (e: any) { error = `${e.name}: ${e.message}`; }
++        finally { for (const k of added) delete proto[k]; if (cc.Mask) cc.Mask.Type = mask; }
++        assert.equals('', error.startsWith('ReferenceError') ? error : '', '開場拋出 ReferenceError');
++        assert.equals('', error, '開場拋錯');
++    });
++    return suite;
++}
