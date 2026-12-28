@@ -96,6 +96,16 @@ interface CityDevFile {
     readonly steps: readonly StepDef[];
     readonly activities: readonly ActivityDef[];
     readonly largeTypes: readonly LargeTypeDef[];
+    /** NPC 城當地累積縮放的總開關（預設 false；關閉時 localsSeasonGrowth 與未接線前完全相同） */
+    readonly npcLocalsScaleEnabled?: boolean;
+    readonly npcLocalsScale?: NpcLocalsScale;
+}
+
+/** NPC 城當地累積縮放：每季 locals 經驗 = base × byTier × byIndustry（cap 同乘） */
+export interface NpcLocalsScale {
+    readonly base: number;
+    readonly byTier: Readonly<Record<string, number>>;
+    readonly byIndustry: Readonly<Record<string, number>>;
 }
 
 export const CITY_DEV_TUNING = data as unknown as CityDevFile;
@@ -215,7 +225,7 @@ function withEntry(state: CityDevState, cityId: string, entry: CityDevEntry): Ci
  * 記一次活動：回傳新城資料、新計數器與本次獲得經驗。不改輸入。
  * 活動 id 不存在或 actor 對不上時不加經驗。換季時計數器先清空。
  */
-export function recordActivity(state: CityDevState, counters: CityDevCounters, input: CityDevActivityInput, fallback: CityDevEntry): CityDevRecord {
+export function recordActivity(state: CityDevState, counters: CityDevCounters, input: CityDevActivityInput, fallback: CityDevEntry, scale: number = 1): CityDevRecord {
     const act = CITY_DEV_TUNING.activities.find((a) => a.id === input.activityId);
     const base = cityDevEntryOf(state, input.cityId, fallback);
     const fresh = counters.season === input.season ? counters : emptyCityDevCounters(input.season);
@@ -224,8 +234,8 @@ export function recordActivity(state: CityDevState, counters: CityDevCounters, i
     const capKey = `${input.cityId}|${act.id}`;
     const times = fresh.used[personKey] ?? 0;
     const mul = times < act.repeatMul.length ? act.repeatMul[times] : 0;
-    const raw = Math.floor((input.byPlayer ? act.playerExp : act.exp) * mul + 1e-9);
-    const capLeft = Math.max(0, seasonCapOfActivity(act) - (fresh.used[capKey] ?? 0));
+    const raw = Math.floor((input.byPlayer ? act.playerExp : act.exp) * mul * scale + 1e-9);
+    const capLeft = Math.max(0, Math.floor(seasonCapOfActivity(act) * scale + 1e-9) - (fresh.used[capKey] ?? 0));
     const gained = Math.max(0, Math.min(raw, capLeft));
     const used: Record<string, number> = {};
     for (const k of Object.keys(fresh.used)) used[k] = fresh.used[k];
@@ -237,12 +247,33 @@ export function recordActivity(state: CityDevState, counters: CityDevCounters, i
     return { state: withEntry(state, input.cityId, { ...base, exp }), counters: counted, gained };
 }
 
-/** 沒有玩家的城：當季由當地累積（locals 三項活動，各自計上限） */
-export function localsSeasonGrowth(state: CityDevState, counters: CityDevCounters, cityId: string, season: number, fallback: CityDevEntry): CityDevRecord {
+/**
+ * NPC 城縮放倍率（只給沒有玩家的城）。開關關閉恆為 1。
+ * 等階：城的 garrison tier 對 byTier（small／mid／famous／pass／port）；無對應者用 mid。
+ * 產業：soil／commerce／tool／fishing／education／security 中數值最高者（同值取列出順序最前）對 byIndustry；無對應者乘 1。
+ */
+export function npcLocalsMultiplierOf(tier: string, items: CityItemValuesIn, on: boolean = CITY_DEV_TUNING.npcLocalsScaleEnabled === true, tuning: CityDevFile = CITY_DEV_TUNING): number {
+    const sc = tuning.npcLocalsScale;
+    if (!on || !sc) return 1;
+    const tierMul = sc.byTier[tier] ?? sc.byTier.mid ?? 1;
+    let topItem: CityItemId | null = null;
+    let topValue = -Infinity;
+    for (const id of NPC_LOCALS_INDUSTRY_ORDER) {
+        const v = itemOf(items, id);
+        if (v > topValue) { topItem = id; topValue = v; }
+    }
+    const industryMul = topItem !== null ? (sc.byIndustry[topItem] ?? 1) : 1;
+    return tierMul * industryMul;
+}
+
+const NPC_LOCALS_INDUSTRY_ORDER: readonly CityItemId[] = ['soil', 'commerce', 'tool', 'fishing', 'education', 'security'];
+
+/** 沒有玩家的城：當季由當地累積（locals 三項活動，各自計上限）。mul 由 npcLocalsMultiplierOf 給；預設 1＝原本行為 */
+export function localsSeasonGrowth(state: CityDevState, counters: CityDevCounters, cityId: string, season: number, fallback: CityDevEntry, mul: number = 1): CityDevRecord {
     let cur: CityDevRecord = { state, counters, gained: 0 };
     for (const a of CITY_DEV_TUNING.activities) {
         if (a.actor !== 'locals') continue;
-        const r = recordActivity(cur.state, cur.counters, { cityId, actor: 'locals', activityId: a.id, personId: 'locals', byPlayer: false, season }, fallback);
+        const r = recordActivity(cur.state, cur.counters, { cityId, actor: 'locals', activityId: a.id, personId: 'locals', byPlayer: false, season }, fallback, mul);
         cur = { state: r.state, counters: r.counters, gained: cur.gained + r.gained };
     }
     return cur;

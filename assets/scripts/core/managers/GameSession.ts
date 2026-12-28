@@ -32,7 +32,7 @@ import { applyEraShiftByCities } from '../systems/EraShiftByCities';
 import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSurge } from '../systems/RivalGrowth';
 import { isUnified, unificationSummary, type UnificationSummary } from '../systems/Unification';
 import type { WorldState } from '../../shared/lords/WorldState';
-import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, cityDevEntryOf, cityItemsOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState } from '../systems/CityDevelopment';
+import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, cityDevEntryOf, cityItemsOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, npcLocalsMultiplierOf, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState } from '../systems/CityDevelopment';
 import { appointmentsOfCityExtra, cityExtraForSave, clearLostCityAppointments, clearScouts, countScout, grownCity, lastSeasonFromStock, putSeasonStock, settleCityGrowthSeason } from '../systems/CityExtraSave';
 import { normalizeFameClaimed, resetSaveExtraForNewWorld, saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields, SAVE_EXTRA_LIMITS, type MountRecord } from '../storage/SaveExtraFields';
 import { mountDefOf, mountOn, mountPersonId } from '../systems/mount/MountData';
@@ -11970,7 +11970,8 @@ export class GameSession implements AcademyRecordPort {
         for (const [cityId, city] of catalog) {
             if (mine.has(cityId)) continue;
             const fallback = this.cityDevFallbackOf(cityId);
-            const grown = localsSeasonGrowth(state, counters, cityId, season, fallback);
+            const mul = npcLocalsMultiplierOf(city.tier, cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint));
+            const grown = localsSeasonGrowth(state, counters, cityId, season, fallback, mul);
             state = grown.state;
             counters = grown.counters;
             state = enemyAutoUpgrade(state, cityId, fallback, cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint)).state;

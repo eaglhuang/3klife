@@ -12,7 +12,7 @@ import { cityTributeFlagged } from '../assets/scripts/core/systems/CityTribute';
 import {
     applyCityUpgrade, buildCityExpView, checkCityUpgrade, CITY_DEV_MAX_CHARS, decodeCityDev, decodeCityDevFull, defaultCityDevEntry, emptyCityDevCounters, encodeCityDev, encodeCityDevFull,
     enemyAutoUpgrade, legacyCityDevEntry, legacyScaleOfPopulation, localsSeasonGrowth, recordActivity, scaleOfTier, seasonCapOfActivity, CITY_DEV_REASON, CITY_DEV_TUNING, lifeCityActivityOf,
-    type CityDevCounters, type CityDevEntry, type CityDevState, type CityItemValuesIn,
+    type CityDevCounters, type CityDevEntry, type CityDevState, type CityItemValuesIn, npcLocalsMultiplierOf,
 } from '../assets/scripts/core/systems/CityDevelopment';
 import { officialPostsOfScale } from '../assets/scripts/core/systems/OfficerPostSuggest';
 import { runSparFlow, SparFlowRunner, type SparFlowDeps, type SparFlowView } from '../assets/scripts/core/life/duel/DuelSparFlow';
@@ -34,6 +34,7 @@ function withFlagSync(on: boolean, run: () => void): void {
 const ITEMS_GOOD: CityItemValuesIn = { commerce: 70, tool: 70, soil: 85, fishing: 70, education: 70, security: 70, construction: 70, catering: 70, population: 50, herding: 20 };
 const ITEMS_WEAK: CityItemValuesIn = { commerce: 20, tool: 20, soil: 20, fishing: 20, education: 20, security: 20, construction: 20, catering: 20, population: 20, herding: 20 };
 const FALLBACK_RUINED: CityDevEntry = { scale: 'ruined', exp: 0, largeType: null };
+const emptyState = (): CityDevState => ({});
 
 const ACT = (cityId: string, activityId: string, season: number, byPlayer = true, personId = 'player', actor: 'general' | 'citizen' | 'merchant' | 'locals' = 'general') =>
     ({ cityId, actor, activityId, personId, byPlayer, season });
@@ -294,6 +295,52 @@ export function createCityDevelopmentSuite(): TestSuite {
         assert.equals(4 + 4 + 4, total, '每季 locals_tax2+locals_pop2 ×3 季');
         const again = localsSeasonGrowth(state, counters, 'far', 2, fallback);
         assert.equals(0, again.gained, '同季再跑：各項已用一次（遞減為 0）');
+    });
+
+    suite.test('NPC 城當地累積縮放：開關關閉＝原本行為（每季 4、與未傳倍率完全相同）', () => {
+        const fallback: CityDevEntry = { scale: 'small', exp: 0, largeType: null };
+        const items: CityItemValuesIn = { soil: 80, commerce: 20 };
+        const off = npcLocalsMultiplierOf('famous', items, false);
+        assert.equals(1, off, '開關關閉倍率恆為 1');
+        const plain = localsSeasonGrowth(emptyState(), emptyCityDevCounters(), 'far', 0, fallback);
+        const withOff = localsSeasonGrowth(emptyState(), emptyCityDevCounters(), 'far', 0, fallback, off);
+        assert.equals(4, plain.gained, '每季 locals_tax2+locals_pop2 = 4');
+        assert.equals(plain.gained, withOff.gained, '關閉時 gained 相同');
+        assert.equals(JSON.stringify(plain), JSON.stringify(withOff), '關閉時 state／counters 位元組相同');
+        assert.equals(false, cityExpData.npcLocalsScaleEnabled, '資料預設關閉');
+    });
+
+    suite.test('NPC 城當地累積縮放：開啟時名城（famous）每季多於小城（small）；同城 3 季累積', () => {
+        const fallback: CityDevEntry = { scale: 'small', exp: 0, largeType: null };
+        const items: CityItemValuesIn = { soil: 10, commerce: 50 };
+        const famous = npcLocalsMultiplierOf('famous', items, true);
+        const small = npcLocalsMultiplierOf('small', items, true);
+        assert.equals(12, famous, 'famous 12（商業最高，產業乘 1）');
+        assert.equals(3, small, 'small 3');
+        const gainOf = (mul: number): number => {
+            let state: CityDevState = {};
+            let counters = emptyCityDevCounters();
+            let total = 0;
+            for (let s = 0; s < 3; s++) {
+                const r = localsSeasonGrowth(state, counters, 'far', s, fallback, mul);
+                total += r.gained; state = r.state; counters = r.counters;
+            }
+            return total;
+        };
+        assert.equals(48 * 3, gainOf(famous), 'famous：4×12＝48／季');
+        assert.equals(12 * 3, gainOf(small), 'small：4×3＝12／季');
+        assert.isTrue(gainOf(famous) > gainOf(small), '名城每季多於小城');
+    });
+
+    suite.test('NPC 城當地累積縮放：產業倍率套在土地（soil）最高的城；未知等階用 mid；開啟但數值全 0 不變', () => {
+        const soilTop: CityItemValuesIn = { soil: 80, commerce: 20 };
+        const commerceTop: CityItemValuesIn = { soil: 20, commerce: 80 };
+        const mid = npcLocalsMultiplierOf('mid', commerceTop, true);
+        assert.equals(5, mid, 'mid 5、商業最高不乘產業');
+        assert.equals(5 * 1.2, npcLocalsMultiplierOf('mid', soilTop, true), 'soil 最高乘 1.2');
+        assert.equals(5, npcLocalsMultiplierOf('zzz', commerceTop, true), '未知等階用 mid');
+        assert.equals(5 * 1.2, npcLocalsMultiplierOf('unknown', soilTop, true), '未知等階 + soil 最高');
+        assert.equals(5 * 1.2, npcLocalsMultiplierOf('pass', {}, true), '全部同值（0）時取列出順序最前的 soil');
     });
 
     suite.test('CityExpView：中城列出六類型（由玩家選）；每類附條件現值與目標；未選或條件未達時 canUpgrade 為 false；都城沒有下一階', () => {
