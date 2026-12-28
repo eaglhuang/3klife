@@ -1,0 +1,99 @@
+diff --git a/assets/scripts/ui/core/LordInteractionFlow.ts b/assets/scripts/ui/core/LordInteractionFlow.ts
+index 5a16a68231..a03ee823d3 100644
+--- a/assets/scripts/ui/core/LordInteractionFlow.ts
++++ b/assets/scripts/ui/core/LordInteractionFlow.ts
+@@ -154,20 +154,29 @@ export class LordInteractionFlow {
+         const chosen = this.controller.current;
+         const result = this.controller.choose(choiceId);
+         if (!result) return false;
+-        this.deps.applyPlayerDelta(result.playerDelta);
+-        for (const e of result.nationDelta) this.deps.applyNationDelta(e.factionId, e.stat, e.delta);
+-        if (chosen) this.deps.onChosen?.(chosen.id);
++        // controller 已前進到下一件：以下任一步丟例外只記警告、不重套，流程照走
++        this.guard('套用玩家資源', () => this.deps.applyPlayerDelta(result.playerDelta));
++        for (const e of result.nationDelta) this.guard('寫回諸侯效果', () => this.deps.applyNationDelta(e.factionId, e.stat, e.delta));
++        if (chosen) this.guard('回報已選事件', () => this.deps.onChosen?.(chosen.id));
+         this.holding = true;
+-        this.deps.view.showReaction(result.reaction);
+-        this.deps.view.showFloatLines(result.lines);
+         this.deps.schedule(() => {
+             this.holding = false;
+             if (result.next) this.showCurrent();
+             else this.finish();
+         }, REACTION_HOLD_SECONDS);
++        this.guard('播放台詞', () => this.deps.view.showReaction(result.reaction));
++        this.guard('播放飄字', () => this.deps.view.showFloatLines(result.lines));
+         return true;
+     }
+ 
++    private guard(step: string, run: () => void): void {
++        try {
++            run();
++        } catch (error) {
++            console.warn(`[LordInteractionFlow] ${step}失敗，流程照走`, error);
++        }
++    }
++
+     private showCurrent(): void {
+         const current = this.controller.current;
+         if (!current) {
+diff --git a/tests/LordInteractionFlow.test.ts b/tests/LordInteractionFlow.test.ts
+index 7a0c54435f..2ad757f675 100644
+--- a/tests/LordInteractionFlow.test.ts
++++ b/tests/LordInteractionFlow.test.ts
+@@ -67,7 +67,7 @@ const giftEvent = (): WorldStageEvent => ({
+     playerChoices: [{ id: 'accept', labelKey: 'worldStage.choice.accept', effects: [] }],
+ } as unknown as WorldStageEvent);
+ 
+-function harness() {
++function harness(fail: { effect?: boolean; play?: boolean } = {}) {
+     const views: InteractionView[] = [];
+     const reactions: (string | null)[] = [];
+     const floats: number[] = [];
+@@ -79,7 +79,7 @@ function harness() {
+     let onChoose: ((id: string) => void) | null = null;
+     const port: LordInteractionViewPort = {
+         show: (view, handler) => { views.push(view); onChoose = handler; },
+-        showReaction: (text) => { reactions.push(text); },
++        showReaction: (text) => { reactions.push(text); if (fail.play) throw new Error('play'); },
+         showFloatLines: (lines) => { floats.push(lines.length); },
+         hide: () => { hidden++; },
+     };
+@@ -89,7 +89,7 @@ function harness() {
+         profileOf: () => wei,
+         t: (key) => key,
+         pickLine: (lordId, kind, phase) => `${lordId}:${kind}:${phase}`,
+-        applyPlayerDelta: (delta) => { deltas.push(delta); },
++        applyPlayerDelta: (delta) => { deltas.push(delta); if (fail.effect) throw new Error('effect'); },
+         applyNationDelta: (factionId, stat, delta) => { nationCalls.push({ factionId, stat, delta }); },
+         view: port,
+         schedule: (fn) => { scheduled.push(fn); },
+@@ -191,6 +191,28 @@ export function createLordInteractionFlowSuite(): TestSuite {
+         assert.equals(2, h.deltas.length);
+     });
+ 
++    for (const [name, fail] of [['效果', { effect: true }], ['播放', { play: true }]] as const) {
++        suite.test(`${name}丟例外：記警告、效果不重套，仍走到下一件`, () => {
++            const h = harness(fail);
++            h.flow.onSeasonReport({ season: 1, events: [tradeEvent(), giftEvent()] });
++            const warn = console.warn;
++            let warned = 0;
++            console.warn = () => { warned++; };
++            try {
++                h.choose('buy');
++            } finally {
++                console.warn = warn;
++            }
++            h.runScheduled();
++            assert.equals(1, warned);
++            assert.equals(1, h.deltas.length);
++            assert.equals(1, h.nationCalls.length);
++            assert.equals('ws-1-0-trade', h.chosen.join());
++            assert.equals(1, h.floats.length);
++            assert.equals(2, h.views.length);
++        });
++    }
++
+     suite.test('每選一件回報一次該事件 id；選錯的選項 id 不回報', () => {
+         const h = harness();
+         h.flow.onSeasonReport({ season: 1, events: [tradeEvent(), giftEvent()] });
