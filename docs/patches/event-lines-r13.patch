@@ -1,0 +1,518 @@
+diff --git a/assets/scripts/core/dialogue/GeneralLineService.ts b/assets/scripts/core/dialogue/GeneralLineService.ts
+index 2431012d5..4a4edf1a1 100644
+--- a/assets/scripts/core/dialogue/GeneralLineService.ts
++++ b/assets/scripts/core/dialogue/GeneralLineService.ts
+@@ -6,7 +6,7 @@
+  * 純邏輯，不依賴 Cocos；讀檔由場景負責（resources.load），讀完呼叫 setFile。
+  */
+ 
+-import { isLineBlockedFor } from '../systems/AdultGate';
++import { isAdultId, isLineBlockedFor } from '../systems/AdultGate';
+ 
+ export interface GeneralLineServiceDeps {
+     locale: () => string;
+@@ -50,11 +50,11 @@ export class GeneralLineService {
+     }
+ 
+     /** 隨機取一句；非繁中、沒檔、缺鍵都回 null */
+-    public line(dir: string, generalId: string, keys: readonly string[]): string | null {
++    public line(dir: string, generalId: string, keys: readonly string[], accept?: (text: string) => boolean): string | null {
+         if (this._deps.locale() !== 'zh-TW') return null;
+         const file = this._files.get(generalLinePath(dir, generalId));
+         if (file === undefined || file === null) return null;
+-        const pool = pickNested(file, keys)?.filter((text) => !isLineBlockedFor(generalId, text));
++        const pool = pickNested(file, keys)?.filter((text) => !isLineBlockedFor(generalId, text) && (!accept || accept(text)));
+         if (!pool || pool.length === 0) return null;
+         return pool[Math.min(pool.length - 1, Math.max(0, Math.floor(this._random() * pool.length)))];
+     }
+@@ -68,7 +68,7 @@ export class GeneralLineService {
+ /** 12/17 中台的類別對照（PM 裁決：不轉格式，直接讀）；店主回應還沒有中台檔，暫不列 */
+ // 放在 data/dialogue 之外，避開禁字掃描（比照 data/grabdrop）
+ export const DAILY_LOBBY_DIR = 'data/daily-lobby-1217';
+-export const EVENTS_DIR = 'data/events-1217';
++export const EVENTS_DIR = 'data/events-1217-6';
+ 
+ export type GeneralLineCategory = 'daily' | 'lobby' | 'events';
+ 
+@@ -80,3 +80,149 @@ export function generalLineAddress(category: GeneralLineCategory, kind: string):
+     if (category === 'lobby') return { dir: DAILY_LOBBY_DIR, keys: ['lobby', kind] };
+     return { dir: EVENTS_DIR, keys: ['events', kind] };
+ }
++
++// ── 人生情境台詞（events-1217-6）接進遊戲：開關 ?eventLines=1，預設關 ─────────────
++// 只在記憶體排隊、只影響顯示；不改數值、不寫存檔。
++
++export type EventLineKind =
++    | 'married' | 'child' | 'apprentice' | 'injured' | 'victory' | 'defeat' | 'praised' | 'blamed';
++
++/** 排序＝一次只能講兩句時的先後 */
++const EVENT_LINE_PRIORITY: readonly EventLineKind[] = ['married', 'child', 'apprentice', 'injured', 'victory', 'defeat', 'praised', 'blamed'];
++/** 一次最多幾個人開口 */
++export const EVENT_LINES_PER_FLUSH = 2;
++const EVENT_CUE_LIMIT = 16;
++/** 當事人是爸媽時，略過旁人道賀口吻的句子 */
++const ONLOOKER_WORDS = /恭喜|恭賀|道喜|聽說|喜酒/;
++/** 成親由旁人說：略過新娘自己對丈夫講的句子 */
++const BRIDE_WORDS = /夫君/;
++
++/** speakers＝這件事可以開口的人（依先後挑第一個有句子的） */
++export interface EventCue { kind: EventLineKind; speakers: readonly string[] }
++
++export function eventLinesEnabled(search: string = typeof location !== 'undefined' ? location.search : ''): boolean {
++    return new URLSearchParams(search).get('eventLines') === '1';
++}
++
++let pendingCues: EventCue[] = [];
++let cueListener: (() => void) | null = null;
++
++/** 事情發生時排一則；開關沒開時連 build 都不呼叫。任何錯誤都吞掉，不影響呼叫端的結算 */
++export function noteEventCues(build: () => readonly EventCue[]): void {
++    try {
++        if (!eventLinesEnabled()) return;
++        for (const cue of build()) {
++            const speakers = cue.speakers.filter((id) => !!id);
++            if (speakers.length === 0) continue;
++            if (pendingCues.some((c) => c.kind === cue.kind && c.speakers[0] === speakers[0])) continue;
++            pendingCues.push({ kind: cue.kind, speakers });
++        }
++        pendingCues = pendingCues.slice(-EVENT_CUE_LIMIT);
++        cueListener?.();
++    } catch {
++        // 台詞只是演出
++    }
++}
++
++export function takeEventCues(): EventCue[] {
++    const out = pendingCues;
++    pendingCues = [];
++    return out.sort((a, b) => EVENT_LINE_PRIORITY.indexOf(a.kind) - EVENT_LINE_PRIORITY.indexOf(b.kind));
++}
++
++/**
++ * 一場戰鬥誰講什麼。speakers 第一位是主將；injured＝重傷的人。
++ * 有傷的說 injured，再讓另一位（沒有就不加）說勝敗；沒人受傷就前兩位說勝敗。平手只講受傷。
++ */
++export function battleEventCues(result: string, speakers: readonly string[], injured: ReadonlySet<string>): EventCue[] {
++    const ids = speakers.filter((id, i) => !!id && speakers.indexOf(id) === i);
++    const cues: EventCue[] = [];
++    const hurt = ids.find((id) => injured.has(id));
++    if (hurt) cues.push({ kind: 'injured', speakers: [hurt] });
++    const kind: EventLineKind | null = result === 'player-win' ? 'victory' : result === 'enemy-win' ? 'defeat' : null;
++    if (kind) {
++        for (const id of ids) {
++            if (cues.length >= EVENT_LINES_PER_FLUSH) break;
++            if (!injured.has(id)) cues.push({ kind, speakers: [id] });
++        }
++    }
++    return cues;
++}
++
++export interface EventLinePlayerDeps {
++    locale: () => string;
++    random?: () => number;
++    /** 名冊上的顯示名；不在名冊（已離開、陣亡、別人家的）回 null，不開口 */
++    nameOf: (generalId: string) => string | null;
++    /** 讀一位武將的台詞檔；沒有檔回 null（不噴錯） */
++    load: (dir: string, generalId: string) => Promise<unknown | null>;
++    say: (name: string, line: string) => void;
++}
++
++/** 把排著的事講出來：只讀要開口的那幾位，一次最多兩人、同一人只講一句 */
++export class EventLinePlayer {
++    private readonly _lines: GeneralLineService;
++    private _disposed = false;
++    private _chain: Promise<void> = Promise.resolve();
++
++    constructor(private readonly _deps: EventLinePlayerDeps) {
++        this._lines = new GeneralLineService({ locale: _deps.locale, random: _deps.random });
++    }
++
++    public flush(): Promise<void> {
++        this._chain = this._chain.then(() => this._speak()).catch(() => undefined);
++        return this._chain;
++    }
++
++    /** 場景離開：不再開口、清掉讀過的檔 */
++    public dispose(): void {
++        this._disposed = true;
++        this._lines.clear();
++    }
++
++    private async _speak(): Promise<void> {
++        if (this._disposed) return;
++        const cues = takeEventCues();
++        // 外語介面沒有譯文：不讀檔、不出中文
++        if (this._deps.locale() !== 'zh-TW') return;
++        const spoke = new Set<string>();
++        for (const cue of cues) {
++            if (spoke.size >= EVENT_LINES_PER_FLUSH) return;
++            const { dir, keys } = generalLineAddress('events', cue.kind);
++            const adultOnly = cue.kind === 'married' || cue.kind === 'child';
++            for (const id of cue.speakers) {
++                if (spoke.has(id) || (adultOnly && !isAdultId(id))) continue;
++                const name = this._deps.nameOf(id);
++                if (!name) continue;
++                if (!this._lines.hasFile(dir, id)) this._lines.setFile(dir, id, await this._deps.load(dir, id));
++                if (this._disposed) return;
++                const skip = cue.kind === 'child' ? ONLOOKER_WORDS : cue.kind === 'married' ? BRIDE_WORDS : null;
++                const line = this._lines.line(dir, id, keys, skip ? (t) => !skip.test(t) : undefined);
++                if (!line) continue;
++                spoke.add(id);
++                this._deps.say(name, line);
++                break;
++            }
++        }
++    }
++}
++
++/** 掛上播放器（大廳場景用）；開關沒開回 null。回傳的函式在離開場景時呼叫 */
++export function attachEventLines(deps: EventLinePlayerDeps, delayMs = 400): (() => void) | null {
++    if (!eventLinesEnabled()) return null;
++    const player = new EventLinePlayer(deps);
++    let timer: ReturnType<typeof setTimeout> | null = null;
++    // 稍等一下再講：同一波的多件事一起挑兩句
++    const schedule = (): void => {
++        if (timer !== null) return;
++        timer = setTimeout(() => { timer = null; void player.flush(); }, delayMs);
++    };
++    cueListener = schedule;
++    if (pendingCues.length > 0) schedule();
++    return () => {
++        if (timer !== null) clearTimeout(timer);
++        timer = null;
++        if (cueListener === schedule) cueListener = null;
++        player.dispose();
++    };
++}
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index c7ee764af..67d638a96 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -95,7 +95,7 @@ import { normalizeCountdownState, createCountdown, OPENING_TRAVEL_DURATION_MS, O
+ import { createTravelCountdown, normalizeTravelCountdown, tickTravelCountdown, type TravelCountdown } from '../systems/TravelCountdown';
+ import { AGE_PER_SEASON, ageGeneralsOneSeason, AgingEvent, GENERAL_STATUS_DEAD, isGeneralDead, RandomSource, RETIREMENT_AGE } from '../systems/GeneralAging';
+ import { isYuedanCandidate } from '../systems/YuedanReview';
+-import { applyWarInjury } from '../systems/WarInjury';
++import { applyWarInjury, isSevereWarInjury } from '../systems/WarInjury';
+ import { settleStageSalvage } from '../systems/StageSalvageSettlement';
+ import type { SalvageTotals } from '../systems/StrategistHud';
+ import { applyActiveLifespanToRoster, ActiveLifespanResult, preLifespanBaseline } from '../systems/LifespanWiring';
+@@ -413,6 +413,7 @@ import { type CampaignStageDef, enabledCampaignStages, getCampaignStage, isCampa
+ import { phaseFactorColors, phaseForLevel, type UnlockPhase } from '../systems/UnlockPhase';
+ import { protectedAfterLoss, CELLAR_PROTECTION } from '../systems/CellarProtection';
+ import { applyNoviceLossProtection, splitLostTroops, troopLossRules } from '../systems/CommandSortieLoss';
++import { battleEventCues, noteEventCues } from '../dialogue/GeneralLineService';
+ import { applySortieResult, FOOD_PER_SEASON, MilitaryReserve, normalizeMilitaryReserve, regenMilitaryOneSeason, STARTER_MILITARY } from '../systems/MilitaryReserve';
+ import { buildGovernorSnapshot, type GovernorSnapshot } from '../systems/GovernorHallView';
+ import { defenseOutcomeOf } from '../systems/DefenseBattle';
+@@ -2543,6 +2544,7 @@ export class GameSession implements AcademyRecordPort {
+         try { this.enrollGenerals([general]); } finally { this._enrollingSpouse = false; }
+         this._family.addSpouse(general.id, this._clock.state.totalSeasonsElapsed, config, options.hallLevel ?? 1);
+         this._noteLifeEvent([general.id], 'married');
++        this._noteWeddingLines([general.id, this._leadGeneralId ?? '']);
+         this.reportYear1Goal({ type: 'spouse-count', count: this._family.spouseCount() });
+         return { ok: true };
+     }
+@@ -2650,6 +2652,7 @@ export class GameSession implements AcademyRecordPort {
+         }
+         this._family.addSpouse(generalId, this._clock.state.totalSeasonsElapsed, config, hallLevel);
+         this._noteLifeEvent([generalId], 'married');
++        this._noteWeddingLines([generalId, this._leadGeneralId ?? '']);
+         this.reportYear1Goal({ type: 'spouse-count', count: this._family.spouseCount() });
+         return { ok: true, generalId };
+     }
+@@ -3264,7 +3267,10 @@ export class GameSession implements AcademyRecordPort {
+     /** 知己結親 */
+     public marryLifeConfidants(aId: string, bId: string): { ok: boolean; reason?: LifeBondReason | 'notInRoster' } {
+         const out = this._applyLifeBond(aId, bId, marryConfidants, true);
+-        if (out.ok) this._noteLifeOath([aId, bId], 'married');
++        if (out.ok) {
++            this._noteLifeOath([aId, bId], 'married');
++            if (this._roster.getAll().some((g) => g.id === aId || g.id === bId)) this._noteWeddingLines([aId, bId]);
++        }
+         return out;
+     }
+ 
+@@ -3895,6 +3901,7 @@ export class GameSession implements AcademyRecordPort {
+             this._inventoryRecords = result.records;
+             // 賞賜：替武將穿上裝備／寶物（PROG-2-9954）
+             this.applyFriendshipAction(slotId === 'TREASURE' ? 'reward_grant_treasure' : 'reward_grant_equipment', generalUid);
++            noteEventCues(() => [{ kind: 'praised', speakers: [generalUid] }]);
+             this._noteLordBond(generalUid, { kind: 'equip', target: gearDefId });
+         }
+         return result;
+@@ -4294,6 +4301,16 @@ export class GameSession implements AcademyRecordPort {
+     public noteLifeAward(generalIds: readonly string[]): void {
+         const own = generalIds.filter((id) => this._roster.getAll().some((g) => g.id === id));
+         this._noteLifeEvent(own, 'rewarded');
++        noteEventCues(() => own.map((id) => ({ kind: 'praised' as const, speakers: [id] })));
++    }
++
++    /** 成親道賀由旁人說：主將優先，再來是名冊上其他人；新人自己不說 */
++    private _noteWeddingLines(couple: readonly string[]): void {
++        noteEventCues(() => {
++            const lead = this._leadGeneralId ?? '';
++            const others = this._roster.getAll().map((g) => g.id).filter((id) => id !== lead);
++            return [{ kind: 'married', speakers: [lead, ...others].filter((id) => couple.indexOf(id) < 0) }];
++        });
+     }
+ 
+     /** 美女大會頒獎：有名望獎的名次才記；只收自家名冊的武將，同季重複呼叫不重記 */
+@@ -4332,6 +4349,7 @@ export class GameSession implements AcademyRecordPort {
+                 // 記錄失敗不影響玩法
+             }
+             this._noteLifeNewborn(birth.childId, [birth.parentA, birth.parentB]);
++            noteEventCues(() => [{ kind: 'child', speakers: [birth.parentA, birth.parentB] }]);
+         }
+     }
+ 
+@@ -4488,6 +4506,7 @@ export class GameSession implements AcademyRecordPort {
+         );
+         this._familySystemUnlockedFlag = true;
+         this._noteLifeNewborn(record.child.UID, [record.session.Father_UID, record.session.Mother_UID]);
++        noteEventCues(() => [{ kind: 'child', speakers: [record.session.Father_UID, record.session.Mother_UID] }]);
+         this.recordPlayerLog('GENERAL_BORN');
+         this._recordEventJournal('GENERAL_BORN', this._journalSubjects([record.session.Father_UID, record.session.Mother_UID]));
+     }
+@@ -8568,6 +8587,7 @@ export class GameSession implements AcademyRecordPort {
+         if (sceneGambit) this._pendingSceneGambit = sceneGambit;
+         this._awardGeneralFame(generalId, hallMissionFameGain(result.outcome));
+         this._recordEventJournal(result.outcome.success ? 'DISPATCH_SUCCESS' : 'DISPATCH_FAIL', this._journalSubjects([generalId]));
++        noteEventCues(() => [{ kind: result.outcome.success ? 'praised' : 'blamed', speakers: [generalId] }]);
+         this._recordMindTask({ taskId: `hall-task:${task.Task_ID}`, generalIds: [generalId], success: result.outcome.success, label: `${MIND_BOARD_LABEL[board]}差事`, tags: [board], difficulty: task.Difficulty });
+         // 任務結束：同一任務若有未結算的委任紀錄，一併結清（PROG-2-1008）
+         await this.settleHallAssign(task.Task_ID, result.outcome.success ? 'success' : 'failure', new Date().toISOString());
+@@ -8930,6 +8950,7 @@ export class GameSession implements AcademyRecordPort {
+         }
+         this._missionSettleFriendship.set(info.missionId, friendGain);
+         this._recordEventJournal(success ? 'DISPATCH_SUCCESS' : 'DISPATCH_FAIL', this._journalSubjects([info.generalId]));
++        noteEventCues(() => [{ kind: success ? 'praised' : 'blamed', speakers: [info.generalId] }]);
+         const index = (HALL_MISSION_DIFFICULTIES as readonly string[]).indexOf(info.difficulty);
+         this._mindWrite().onTaskSettled({
+             taskId: info.missionId,
+@@ -11509,6 +11530,7 @@ export class GameSession implements AcademyRecordPort {
+         this._hallAssignLog = settled.log;
+         for (const entry of settled.settled) {
+             this._recordEventJournal(entry.success ? 'DISPATCH_SUCCESS' : 'DISPATCH_FAIL', this._journalSubjects([entry.generalId]));
++            noteEventCues(() => [{ kind: entry.success ? 'praised' : 'blamed', speakers: [entry.generalId] }]);
+             this._recordMindTask({ taskId: `hall-assign:${entry.board ?? "any"}:${entry.difficulty ?? "x"}`, generalIds: [entry.generalId], success: entry.success, label: `${entry.board ? MIND_BOARD_LABEL[entry.board] : '委任'}差事`, tags: [entry.board ?? 'assign'], difficulty: entry.difficulty, delegated: true });
+             this._incrementCareerStat(entry.generalId, entry.board === 'Expedition' ? 'diplomacyCount' : 'governanceSeasons', 1);
+             if (entry.difficulty === undefined || entry.board === undefined) continue;
+@@ -11912,6 +11934,17 @@ export class GameSession implements AcademyRecordPort {
+         const spareRaid = freeRetry || (options.stageId === FIRST_YEAR_WINTER_RAID_ID && this.isReworkSave())
+             // 天下戰事守城戰：輸了只扣軍糧，不扣民心、自家人不被擒不陣亡
+             || !!options.lordWar;
++        // 戰後回大廳的台詞（?eventLines=1）：出戰的人依勝敗開口；被擒、單挑陣亡的不說
++        noteEventCues(() => {
++            const gone = new Set([
++                ...(options.generalCaptures ?? []).filter((c) => c.capturedFaction === Faction.Player).map((c) => c.capturedGeneralId),
++                ...(options.duelOutcomes ?? []).filter((e) => !spareRaid && e.killed && e.loser === Faction.Player).map((e) => e.loserGeneralId),
++            ]);
++            const support = options.sortie ? [this._sortieSupport.deputyUid, this._sortieSupport.strategistUid] : [];
++            const speakers = [...deployedIds, ...support.filter((id): id is string => !!id)].filter((id) => !gone.has(id));
++            const injured = new Set(spareRaid ? [] : speakers.filter((id) => isSevereWarInjury(options.hpRatioAfterBattle?.[id] ?? 1)));
++            return battleEventCues(result, speakers, injured);
++        });
+         // 勝利才記通關；同一關重複通關不會重複記入
+         const clearedBefore = this._clearedStageIds.length;
+         const beforeRoster = this._roster.getAll();
+diff --git a/assets/scripts/ui/core/KaimengFlowController.ts b/assets/scripts/ui/core/KaimengFlowController.ts
+index 27e9220ac..3ce6f3a04 100644
+--- a/assets/scripts/ui/core/KaimengFlowController.ts
++++ b/assets/scripts/ui/core/KaimengFlowController.ts
+@@ -28,6 +28,7 @@ import {
+     type KaimengPreview,
+ } from '../../core/services/KaimengRiteService';
+ import { performKaimengWithFamilyArt } from '../../core/services/KaimengRiteWithArt';
++import { noteEventCues } from '../../core/dialogue/GeneralLineService';
+ import {
+     ACADEMY_OBSERVER_ID_PREFIX,
+     KAIMENG_OBSERVER_ENABLED,
+@@ -453,6 +454,8 @@ export class KaimengPopupController<H extends MentorHoldingsHostLike> {
+             }
+             await this._deps.persist();
+             this._deps.toast(fill(this._deps.t('ui.kaimeng.toast_done'), [child.displayName]));
++            // 收徒：孩子拜入的那位師父開口（?eventLines=1）
++            noteEventCues(() => [{ kind: 'apprentice', speakers: [(chosenSide === 'A' ? input.mentorA : input.mentorB).id] }]);
+             this._deps.onPerformed?.(child.childId);
+             this.close();
+         } finally {
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 8ba52f04a..311e325cb 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -579,6 +579,8 @@ import { buildDestinyOpeningResults } from '../core/DestinyOpeningResult';
+ import type { DestinyPoolView, StarterYouthOption } from '../core/DestinyOpeningController';
+ import { bindGachaActions, GACHA_ACTION_NODES } from '../core/GachaActionBindings';
+ import { formatGeneralDisplayName } from '../../core/models/GeneralTitle';
++import { attachEventLines, generalLinePath } from '../../core/dialogue/GeneralLineService';
++import type { ResourceScope } from '../../core/systems/ResourceScope';
+ import { buildMissionGeneralOptions } from '../../core/systems/MissionGeneralOptions';
+ import { clanPerkVisible, treeGenerationVisible } from '../../core/systems/FamilyMilestone';
+ import { isDevToolEnabled } from '../../core/dev/DevToolGate';
+@@ -1598,6 +1600,7 @@ export class LobbyScene extends Component {
+         // 載入遮罩完整關閉後再視條件開啟日報，避免日報浮在 loading progress 畫面上（Issue #2159）
+         if (entryAction === 'openNow') this._openDailyReportIfPending();
+         else if (entryAction === 'mailbox') this._quietDailyReport(); // 戰後靜默閘：日報收進信箱
++        this._attachEventLines();
+         if (this._battleResumePending) void this._askBattleResume();
+         // 1226-f：進大廳與切回分頁時比對版本；大廳忙就晚點再跳
+         this._offBuildUpdate = installBuildUpdatePrompt(this.node, {
+@@ -1765,9 +1768,32 @@ export class LobbyScene extends Component {
+         installLeftoverCheck();
+     }
+ 
++    /** 武將人生情境台詞（?eventLines=1，預設關）：大廳亮出後開始講，離開大廳清掉 */
++    private _detachEventLines: (() => void) | null = null;
++
++    private _attachEventLines(): void {
++        this._detachEventLines?.();
++        // 台詞檔借在自己的範圍裡，離開大廳一次還清；開關沒開就不會開範圍、不讀檔
++        let res: ResourceScope | null = null;
++        const detach = attachEventLines({
++            locale: () => services().i18n.currentLocale,
++            nameOf: (id) => services().session.roster.find((g) => g.id === id)?.name ?? null,
++            load: async (dir, id) => {
++                const path = generalLinePath(dir, id);
++                res ??= services().resource.scope('LobbyEventLines');
++                if (!res.has(path, 'json')) return null;
++                return (await res.load<unknown>(path, 'json').catch(() => null))?.asset ?? null;
++            },
++            say: (name, line) => { services().event.emit('SHOW_TOAST', { message: `${name}：${line}`, duration: 3, lobby: true }); },
++        });
++        this._detachEventLines = detach && (() => { detach(); res?.dispose(); });
++    }
++
+     protected onDestroy(): void {
+         this._seasonWrap.dispose();
+         this._cancelMountScheduler();
++        this._detachEventLines?.();
++        this._detachEventLines = null;
+         // 傳令播到一半就換場景：橫幅暫停要放掉
+         if (this._guideSpeaking) { this._guideSpeaking = false; this._holdBanners('sortieHint', false); }
+         sendHallBleed(null);
+diff --git a/tests/GeneralDialogueAddress.test.ts b/tests/GeneralDialogueAddress.test.ts
+index 785b78e9e..9f84dbca5 100644
+--- a/tests/GeneralDialogueAddress.test.ts
++++ b/tests/GeneralDialogueAddress.test.ts
+@@ -2,7 +2,14 @@
+  * GeneralDialogueAddress.test.ts — 日常、大廳、人生情境的讀取位址（PM 派工 12/17 1500）
+  */
+ import { assert, TestSuite } from './TestRunner';
+-import { GeneralLineService, generalLineAddress } from '../assets/scripts/core/dialogue/GeneralLineService';
++import * as fs from 'fs';
++import * as path from 'path';
++import {
++    EVENTS_DIR, EventLinePlayer, GeneralLineService, attachEventLines, battleEventCues, eventLinesEnabled, generalLineAddress, noteEventCues, takeEventCues,
++} from '../assets/scripts/core/dialogue/GeneralLineService';
++import { setActualAgeSource } from '../assets/scripts/core/systems/AdultGate';
++
++const KINDS = ['injured', 'victory', 'defeat', 'praised', 'blamed', 'married', 'child', 'apprentice'];
+ 
+ export function createGeneralDialogueAddressSuite(): TestSuite {
+     const suite = new TestSuite('GeneralDialogueAddress（日常／大廳／人生情境讀取位址）');
+@@ -11,13 +18,13 @@ export function createGeneralDialogueAddressSuite(): TestSuite {
+         assert.equals(generalLineAddress('lobby', 'recruit').dir, 'data/daily-lobby-1217', 'lobby 夾');
+         assert.equals(generalLineAddress('daily', 'greet').keys.join('.'), 'daily.greet', 'daily 鍵');
+         assert.equals(generalLineAddress('lobby', 'gift_like').keys.join('.'), 'lobby.gift_like', 'lobby 鍵');
+-        assert.equals(generalLineAddress('events', 'injured').dir, 'data/events-1217', 'events 夾');
++        assert.equals(generalLineAddress('events', 'injured').dir, 'data/events-1217-6', 'events 夾');
+         assert.equals(generalLineAddress('events', 'injured').keys.join('.'), 'events.injured', 'events 鍵');
+     });
+     suite.test('依位址讀到句子（三類各一）', () => {
+         const svc = new GeneralLineService({ locale: () => 'zh-TW', random: () => 0 });
+         svc.setFile('data/daily-lobby-1217', 'g1', { generalId: 'g1', daily: { greet: ['早'] }, lobby: { recruit: ['來吧'] } });
+-        svc.setFile('data/events-1217', 'g1', { generalId: 'g1', events: { injured: ['痛'] } });
++        svc.setFile('data/events-1217-6', 'g1', { generalId: 'g1', events: { injured: ['痛'] } });
+         const pick = (c: 'daily' | 'lobby' | 'events', k: string) => { const a = generalLineAddress(c, k); return svc.line(a.dir, 'g1', a.keys); };
+         assert.equals(pick('daily', 'greet') ?? '', '早', 'daily');
+         assert.equals(pick('lobby', 'recruit') ?? '', '來吧', 'lobby');
+@@ -30,5 +37,88 @@ export function createGeneralDialogueAddressSuite(): TestSuite {
+             assert.isTrue(!dir.startsWith('data/dialogue/'), `${c} 夾不可在 data/dialogue 底下：${dir}`);
+         }
+     });
++
++    suite.test('人生情境資料夾真的存在，八類每一類都取得到句子', () => {
++        const dir = path.join(__dirname, '../assets/resources', EVENTS_DIR);
++        const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json'));
++        assert.isTrue(files.length >= 270, '台詞檔數量');
++        setActualAgeSource(() => 30);
++        try {
++            const svc = new GeneralLineService({ locale: () => 'zh-TW', random: () => 0 });
++            const got: Record<string, number> = {};
++            for (const file of files) {
++                const id = file.slice(0, -'.json'.length);
++                svc.setFile(EVENTS_DIR, id, JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')));
++                for (const kind of KINDS) {
++                    const a = generalLineAddress('events', kind);
++                    if (svc.line(a.dir, id, a.keys)) got[kind] = (got[kind] ?? 0) + 1;
++                }
++            }
++            // 少數武將某一類刻意留空（安靜跳過），其餘都要拿得到
++            for (const kind of KINDS) assert.isTrue((got[kind] ?? 0) >= files.length - 5, `${kind} 只有 ${got[kind] ?? 0}/${files.length}`);
++        } finally { setActualAgeSource(null); }
++    });
++    suite.test('戰果對應、受傷優先、最多兩人、同一人只一句', () => {
++        const show = (r: string, ids: string[], hurt: string[] = []) => battleEventCues(r, ids, new Set(hurt)).map((c) => `${c.speakers[0]}:${c.kind}`).join(',');
++        assert.equals(show('player-win', ['a', 'b', 'c']), 'a:victory,b:victory', '勝');
++        assert.equals(show('enemy-win', ['a']), 'a:defeat', '敗');
++        assert.equals(show('player-win', ['a', 'a', 'b'], ['a']), 'a:injured,b:victory', '傷者說 injured，另一人說勝');
++        assert.equals(show('enemy-win', ['a'], ['a']), 'a:injured', '只有傷者一人');
++        assert.equals(show('draw', ['a', 'b']), '', '平手沒傷不講');
++    });
++    suite.test('開關：只有 eventLines=1 算開；關閉時不排隊、不讀檔、不掛播放器', () => {
++        assert.isTrue(eventLinesEnabled('?eventLines=1'), '開');
++        assert.isTrue(!eventLinesEnabled('') && !eventLinesEnabled('?eventLines=0'), '關');
++        takeEventCues();
++        let touched = 0;
++        noteEventCues(() => { touched += 1; return [{ kind: 'victory', speakers: ['a'] }]; });
++        assert.equals(touched, 0, '關閉時連組資料都不做');
++        assert.equals(takeEventCues().length, 0, '沒排隊');
++        assert.isTrue(attachEventLines({ locale: () => 'zh-TW', nameOf: (id) => id, load: async () => { touched += 1; return null; }, say: () => undefined }) === null, '不掛');
++        assert.equals(touched, 0, '沒讀檔');
++    });
++    suite.test('播放器：未成年不出成親得子、外語不讀檔、缺檔跳過、一次兩句', async () => {
++        const g = globalThis as { location?: unknown };
++        const before = g.location;
++        g.location = { search: '?eventLines=1' };
++        setActualAgeSource((id) => (id === 'kid' ? 15 : 30));
++        try {
++            const file = { events: { married: ['恭喜'], child: ['聽說生了', '我的孩子'], victory: ['贏'], praised: ['謝'] } };
++            const said: string[] = [];
++            const loaded: string[] = [];
++            let locale = 'zh-TW';
++            const player = new EventLinePlayer({
++                locale: () => locale, random: () => 0, nameOf: (id) => (id === 'gone' ? null : id),
++                load: async (_dir, id) => { loaded.push(id); return id === 'nofile' ? null : file; },
++                say: (name, line) => { said.push(`${name}:${line}`); },
++            });
++            takeEventCues();
++            noteEventCues(() => [
++                { kind: 'victory', speakers: ['gone', 'nofile', 'a'] }, { kind: 'married', speakers: ['kid', 'a'] },
++                { kind: 'child', speakers: ['kid', 'b'] }, { kind: 'praised', speakers: ['c'] },
++            ]);
++            await player.flush();
++            assert.equals(said.join(','), 'a:恭喜,b:我的孩子', '成親得子先講、只兩句');
++            assert.isTrue(loaded.indexOf('kid') < 0 && loaded.indexOf('c') < 0 && loaded.indexOf('gone') < 0, '只讀要開口的人');
++            said.length = 0;
++            noteEventCues(() => [{ kind: 'married', speakers: ['kid'] }, { kind: 'child', speakers: ['kid'] }]);
++            await player.flush();
++            assert.equals(said.length, 0, '未成年不出');
++            locale = 'en';
++            loaded.length = 0;
++            noteEventCues(() => [{ kind: 'victory', speakers: ['z'] }]);
++            await player.flush();
++            assert.equals(said.length + loaded.length, 0, '外語不讀不講');
++            locale = 'zh-TW';
++            player.dispose();
++            noteEventCues(() => [{ kind: 'victory', speakers: ['z'] }]);
++            await player.flush();
++            assert.equals(said.length, 0, '離開場景後不講');
++            takeEventCues();
++        } finally {
++            g.location = before;
++            setActualAgeSource(null);
++        }
++    });
+     return suite;
+ }
