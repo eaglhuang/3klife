@@ -1,0 +1,282 @@
+diff --git a/assets/resources/data/occupancy-matrix.json b/assets/resources/data/occupancy-matrix.json
+index f857632da..b03182d18 100644
+--- a/assets/resources/data/occupancy-matrix.json
++++ b/assets/resources/data/occupancy-matrix.json
+@@ -32,4 +32,4 @@
+     "homeWar": {
+-      "blocks": ["sortie"],
+-      "allows": ["gov", "hallMission", "hallDispatch", "adventure", "mercenary", "trade", "estate", "estateLowRisk", "defend", "academy", "mentorAssign", "nursing", "pregnancy"]
++      "blocks": [],
++      "allows": ["sortie", "gov", "hallMission", "hallDispatch", "adventure", "mercenary", "trade", "estate", "estateLowRisk", "defend", "academy", "mentorAssign", "nursing", "pregnancy"]
+     },
+@@ -40,3 +40,3 @@
+   },
+-  "_note": "doc_spec_1241 第 3.5 節與 TC-FAM-02／03；規則放這裡不寫死在程式。每種占用 blocks＝擋哪些活動、allows＝放行哪些活動，沒列到的活動一律視為擋（與 MVP 全互斥一致）。kindActivity＝該占用種類代表哪個活動。academy 規則＝學府修業全擋（維持 PROG-2-9207 原行為）。medical（待產轉接器，pregnancy）只依 TC-FAM-02『待產可任商店、不可任傭兵團』與 3.1『待產不可出征』暫列；PM 11/21 裁決補：待產可當太守與內政（gov 放行）；待產（medical）放行不離城的大廳任務（hallMission），仍擋 hallDispatch。PM 11/22 改裁：哺乳期擋大廳任務（hallMission）與遠派（hallDispatch），其餘放行（PROG-2-9611）。homeWar＝配偶母國牽掛（Q-SP2，PROG-2-9592）：與配偶母國開戰期間只擋 sortie，其餘活動放行。哺乳互斥規則只在此檔，family-config.json 不重複放。"
++  "_note": "doc_spec_1241 第 3.5 節與 TC-FAM-02／03；規則放這裡不寫死在程式。每種占用 blocks＝擋哪些活動、allows＝放行哪些活動，沒列到的活動一律視為擋（與 MVP 全互斥一致）。kindActivity＝該占用種類代表哪個活動。academy 規則＝學府修業全擋（維持 PROG-2-9207 原行為）。medical（待產轉接器，pregnancy）只依 TC-FAM-02『待產可任商店、不可任傭兵團』與 3.1『待產不可出征』暫列；PM 11/21 裁決補：待產可當太守與內政（gov 放行）；待產（medical）放行不離城的大廳任務（hallMission），仍擋 hallDispatch。PM 11/22 改裁：哺乳期擋大廳任務（hallMission）與遠派（hallDispatch），其餘放行（PROG-2-9611）。homeWar＝配偶母國牽掛（Q-SP2，PROG-2-9592）：使用者裁定可以出戰（心情與忠誠下降由程式扣），這筆占用什麼都不擋。哺乳互斥規則只在此檔，family-config.json 不重複放。"
+ }
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index c74b076a5..b0349aeaf 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -934,9 +934,2 @@ export interface BattleRecordResult extends BattleSettlement {
+ /** 占用矩陣在指派入口實際套用的占用種類：登記表三種＋待產；其餘舊系統各自管忙碌（PROG-2-9482） */
+-/**
+- * 天下戰事（諸侯向玩家宣戰）期間配偶的出征限制；心情與忠誠照扣一次，不受此值影響。大地圖關著的舊路不看。
+- * season＝只擋宣戰當季與守城戰當場（預設）、war＝整場戰事都擋、none＝不擋。
+- */
+-export type HomeWarSortieBlock = 'season' | 'war' | 'none';
+-export const HOME_WAR_SORTIE_BLOCK: HomeWarSortieBlock = 'season';
+-
+ const MATRIX_GATED_KINDS: readonly OccupancyKind[] = ['academy', 'mentorAssign', 'nursing', 'medical', 'homeWar'];
+@@ -2578,3 +2571,3 @@ export class GameSession implements AcademyRecordPort {
+      * 與配偶母國開戰（裁決 Q-SP2）：該國籍的配偶心情 homeWarMoodDelta、忠誠 homeWarLoyaltyDelta，
+-     * 並以 OCC 占用 homeWar 擋出征（該場戰役結束 endHomeWar 解除；天下戰事擋多久另看 HOME_WAR_SORTIE_BLOCK）。同一場戰役重複呼叫冪等：不重複扣、不重複占。
++     * 照常可以出征；OCC 占用 homeWar 只用來記「這場扣過了」（戰役結束 endHomeWar 解除）。同一場戰役重複呼叫冪等：不重複扣、不重複占。
+      * 忠誠只調有忠誠狀態且未鎖定者（鎖定＝不受影響）。回傳受影響的配偶 id。
+@@ -2606,34 +2599,3 @@ export class GameSession implements AcademyRecordPort {
+ 
+-    /** 正在編制或進行中的天下戰事守城戰；只在記憶體，回大廳就清掉 */
+-    private _lordDefenseSortie: string | null = null;
+-    /** 換季來襲迎戰中的勢力；只在 _tickRivals 內有值 */
+-    private _raidingNationId: string | null = null;
+-    /** 出征限制開關；不存檔，測試可改 */
+-    public homeWarSortieBlock: HomeWarSortieBlock = HOME_WAR_SORTIE_BLOCK;
+-
+-    /** 守城戰編制開始時帶戰事代號，取消或回大廳帶 null */
+-    public setLordDefenseSortie(warId: string | null): void {
+-        this._lordDefenseSortie = warId;
+-    }
+-
+-    /**
+-     * 天下戰事造成的母國占用，此刻是否放行出征（占用紀錄保留，避免重扣）。
+-     * 宣戰季取自戰事的 startSeason（本來就存檔）；和天下戰事無關的舊路占用一律不放行。
+-     */
+-    private _homeWarSortieAllowed(personId: string): boolean {
+-        const mode = this.homeWarSortieBlock;
+-        if (mode === 'war') return false;
+-        const record = this._occupancy.query(personId).find((r) => r.kind === 'homeWar' && r.refId.startsWith('war:'));
+-        if (!record) return false;
+-        const nationId = record.refId.slice(4);
+-        const wars = this.peekLordWorldWars().filter((w) => w.attackerId === nationId && w.defenderId === PLAYER_LORD_ID);
+-        // 打完的戰事只認「這筆占用就是那次宣戰開的」：之後仍 atWar 而留下的占用也照樣恢復出征
+-        if (!wars.some((w) => w.outcome === undefined || w.startSeason === record.since)) return false;
+-        if (mode === 'none') return true;
+-        if (this._raidingNationId === nationId) return false;
+-        const season = this._clock.state.totalSeasonsElapsed;
+-        return !wars.some((w) => w.outcome === undefined && (w.startSeason === season || w.warId === this._lordDefenseSortie));
+-    }
+-
+-    /** 母國戰事結束：解除該國配偶的出征占用（心情與忠誠的下降不回復） */
++    /** 母國戰事結束：解除該國配偶的占用紀錄（心情與忠誠的下降不回復） */
+     public endHomeWar(nationId: string): void {
+@@ -2750,6 +2712,3 @@ export class GameSession implements AcademyRecordPort {
+     private _assignBlocked(personId: string, activity: string): boolean {
+-        const kinds = activity === 'sortie' && this._homeWarSortieAllowed(personId)
+-            ? MATRIX_GATED_KINDS.filter((k) => k !== 'homeWar')
+-            : MATRIX_GATED_KINDS;
+-        return !this._occupancy.checkAssign(personId, activity, kinds).allowed;
++        return !this._occupancy.checkAssign(personId, activity, MATRIX_GATED_KINDS).allowed;
+     }
+@@ -6501,7 +6460,5 @@ export class GameSession implements AcademyRecordPort {
+         for (const event of rivalEvents) {
+-            // 母國牽掛（Q-SP2）：來犯的是配偶母國時，先處置配偶（不出戰、心情與忠誠下降），迎戰後即解除
++            // 母國牽掛（Q-SP2）：來犯的是配偶母國時，配偶照常可出戰，但心情與忠誠下降
+             this.beginHomeWar(event.nationId);
+-            this._raidingNationId = event.nationId;
+             const squad = this.rivalBattleSquad();
+-            this._raidingNationId = null;
+             const battle = autoResolveBattle(world, event.nationId, squad, this._random);
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index b235e0d54..7df64f002 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -1217,3 +1217,2 @@ export class LobbyScene extends Component {
+         setLobbyFrame(true); // 在任何版面計算之前
+-        services().session.setLordDefenseSortie(null); // 戰場回來或中途離開：守城戰的出征限制到此為止
+         installAdaptiveResolution();
+@@ -9785,3 +9784,2 @@ export class LobbyScene extends Component {
+         this._lordWarPrep = null;
+-        session.setLordDefenseSortie(null);
+         // 先停在編制頁：看得到對手、能換人換兵；取消就回大廳補兵，下次推進再打（年份進度不動）
+@@ -9846,3 +9844,2 @@ export class LobbyScene extends Component {
+         this._lordWarPrep = war.warId;
+-        services().session.setLordDefenseSortie(war.warId);
+         this._sortieFromBattleEntry = true;
+@@ -11888,3 +11885,2 @@ export class LobbyScene extends Component {
+                 this._lordWarPrep = null;
+-                services().session.setLordDefenseSortie(null);
+                 const deckSelectHost = this._deckSelect?.host;
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
+index bdd26ab92..11c44c9cd 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
+@@ -238,3 +238,2 @@ export function openSortieSetupFromLobby(ctx: LobbySortieSetupContext): void {
+     ctx.onSortieCancelled();
+-    services().session.setLordDefenseSortie?.(null);
+     ctx.sortieFromBattleEntry = false;
+@@ -332,3 +331,2 @@ export function cancelSortieSetup(ctx: LobbySortieSetupContext): void {
+     ctx.onSortieCancelled();
+-    services().session.setLordDefenseSortie?.(null);
+ }
+diff --git a/tests/SpouseWar.test.ts b/tests/SpouseWar.test.ts
+index 8e8fee59f..290a23184 100644
+--- a/tests/SpouseWar.test.ts
++++ b/tests/SpouseWar.test.ts
+@@ -11,3 +11,3 @@ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+ import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
+-import { GameSession, HOME_WAR_SORTIE_BLOCK, InMemoryRosterStore, type HomeWarSortieBlock } from '../assets/scripts/core/managers/GameSession';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+@@ -55,3 +55,3 @@ async function withLordWar(run: (ctx: {
+     loyalty: () => number | undefined; blocked: () => boolean; tick: () => void;
+-}) => Promise<void>, mode?: HomeWarSortieBlock): Promise<void> {
++}) => Promise<void>): Promise<void> {
+     const flag = startOwners as unknown as { worldTableOn: boolean };
+@@ -72,3 +72,2 @@ async function withLordWar(run: (ctx: {
+         session.configureFamily({ ...readJson('family-config'), spouseCapByHallLevel: { '1': cap, '2': cap, '3': cap, '4': cap, '5': cap } });
+-        if (mode) session.homeWarSortieBlock = mode;
+         // 每家各配一位聯姻配偶：不管決策層是誰先打過來都驗得到
+@@ -141,3 +140,3 @@ export function createSpouseWarSuite(): TestSuite {
+ 
+-    suite.test('SP2：與母國開戰→心情下降、忠誠 −20、該場不可出征；其他國不受影響；冪等；戰後解除', async () => {
++    suite.test('SP2：與母國開戰→心情下降、忠誠 −20、照常可出征；其他國不受影響；冪等；戰後解除', async () => {
+         const { session, cmd, setRelation } = await newBundle();
+@@ -156,3 +155,5 @@ export function createSpouseWarSuite(): TestSuite {
+         assert.equals(60, session.roster.find((g) => g.id === id)?.loyaltyState?.value, '忠誠 80 − 20');
+-        assert.isFalse(session.getDeployableGenerals().some((g) => g.id === id), '對母國這場不可出征');
++        assert.isTrue(session.getDeployableGenerals().some((g) => g.id === id), '對母國照常可出征');
++        assert.isTrue(session.getSortieGenerals().some((g) => g.id === id), '出征名單選得到');
++        assert.isTrue(session.checkSortieDeployable(id).eligible, '可派上場');
+         assert.isFalse(session.rivalBattleSquad().length === 0, '其他武將仍可迎戰');
+@@ -161,3 +162,3 @@ export function createSpouseWarSuite(): TestSuite {
+         session.endHomeWar('shu');
+-        assert.isTrue(session.getDeployableGenerals().some((g) => g.id === id), '戰後解除，可再出征');
++        assert.isTrue(session.getDeployableGenerals().some((g) => g.id === id), '戰後仍可出征');
+         assert.equals(60, session.roster.find((g) => g.id === id)?.loyaltyState?.value, '忠誠不回復');
+@@ -165,3 +166,3 @@ export function createSpouseWarSuite(): TestSuite {
+ 
+-    suite.test('SP2：忠誠鎖定者不扣忠誠，但仍受心情與出征限制', async () => {
++    suite.test('SP2：忠誠鎖定者不扣忠誠，仍可出征', async () => {
+         const { session, cmd, setRelation } = await newBundle();
+@@ -174,6 +175,6 @@ export function createSpouseWarSuite(): TestSuite {
+         assert.equals(100, session.roster.find((g) => g.id === id)?.loyaltyState?.value);
+-        assert.isFalse(session.getDeployableGenerals().some((g) => g.id === id));
++        assert.isTrue(session.getDeployableGenerals().some((g) => g.id === id));
+     });
+ 
+-    suite.test('SP2 漏洞：宣戰後沒出征就議和（atWar 解除）或該國覆滅，配偶的 homeWar 占用自動解除', async () => {
++    suite.test('SP2：議和或覆滅解除紀錄，下一場戰事重新扣一次', async () => {
+         const { session, cmd, holder, setRelation } = await newBundle();
+@@ -185,65 +186,40 @@ export function createSpouseWarSuite(): TestSuite {
+         };
+-        const deployable = (): boolean => session.getDeployableGenerals().some((g) => g.id === id);
+-        session.beginHomeWar('shu');
++        const fresh = (): boolean => session.beginHomeWar('shu').includes(id);
++        assert.isTrue(fresh());
+         await setWar(true);
+-        assert.isFalse(deployable(), '交戰中仍被母國占用擋住');
++        assert.isFalse(fresh(), '交戰中不重扣');
+         await setWar(false);
+-        assert.isTrue(deployable(), '議和後占用解除，可再出征');
+-        session.beginHomeWar('shu');
+-        assert.isFalse(deployable(), '重新開戰可再占（冪等鍵已釋放）');
++        assert.isTrue(fresh(), '議和後再開戰算新的一場');
+         await setWar(false, true);
+-        assert.isTrue(deployable(), '該國覆滅也解除');
++        assert.isTrue(fresh(), '覆滅也解除紀錄');
+     });
+ 
+-    for (const mode of [undefined, 'war', 'none'] as const) {
+-        const label = mode ?? 'season（預設常數）';
+-        suite.test(`天下戰事 ${label}：扣一次；宣戰季、之後各季、守城戰當場的出征限制；重開與收兵`, async () => {
+-            await withLordWar(async ({ session, storage, spouse, nationId, warId, loyalty, blocked, tick }) => {
+-                const atDeclare = mode !== 'none';
+-                const later = mode === 'war';
+-                const inDefense = mode !== 'none';
+-                assert.equals(atDeclare, blocked(), '宣戰當季');
+-                assert.equals(60, loyalty());
+-                assert.equals('LOW', session.mind.moodOf(spouse, { season: session.gameTime.totalSeasonsElapsed }));
+-                assert.equals(0, session.beginHomeWar(nationId).length, '同一戰事不重扣');
+-                session.endHomeWar(nationId);
+-                await session.setRivals(session.rivals);
+-                assert.equals(atDeclare, blocked(), '舊路徑收尾與外交改寫不影響');
+-                const reload = async (): Promise<boolean> => {
+-                    await session.save();
+-                    const { session: again } = await newBundle();
+-                    if (mode) again.homeWarSortieBlock = mode;
+-                    again.setSaveService(new PlayerSaveService(storage));
+-                    await again.load();
+-                    assert.equals(60, again.roster.find((g) => g.id === spouse)?.loyaltyState?.value, '重開不重扣');
+-                    return !again.getSortieGenerals().some((g) => g.id === spouse);
+-                };
+-                assert.equals(atDeclare, await reload(), '宣戰當季重開');
+-                tick();
+-                assert.isTrue(session.peekLordWorldWar(warId)?.outcome === undefined, '前提：戰事延續到下一季');
+-                assert.equals(later, blocked(), '下一季');
+-                assert.equals(later, await reload(), '下一季重開');
+-                session.setLordDefenseSortie(warId);
+-                assert.equals(inDefense, blocked(), '守城戰當場');
+-                session.setLordDefenseSortie(null);
+-                assert.equals(later, blocked(), '取消編制後');
+-                // 之後因別的事仍 atWar：占用留著也照開關放行，不重扣
+-                await session.setRivals({ nations: session.rivals.nations.map((n) => (n.id === nationId ? { ...n, atWar: true } : n)) });
+-                for (let i = 0; i < 8 && session.peekLordWorldWar(warId)?.outcome === undefined; i++) tick();
+-                assert.equals('withdrawn', session.peekLordWorldWar(warId)?.outcome);
+-                const another = session.peekLordWorldWars().some((w) => w.outcome === undefined && w.defenderId === 'player' && w.attackerId === nationId);
+-                if (!another) assert.equals(later, blocked(), '收兵後（仍 atWar）');
+-                await session.setRivals({ nations: session.rivals.nations.map((n) => (n.id === nationId ? { ...n, atWar: false } : n)) });
+-                if (!another) assert.isFalse(blocked(), '收兵且議和後解除');
+-                assert.equals(60, loyalty(), '跨季不重扣');
+-            }, mode);
++    suite.test('天下戰事：宣戰、重開、守城、收兵全程可出征，只扣一次', async () => {
++        await withLordWar(async ({ session, storage, spouse, nationId, warId, loyalty, blocked, tick }) => {
++            assert.isFalse(blocked(), '宣戰當季');
++            assert.equals(60, loyalty());
++            assert.equals('LOW', session.mind.moodOf(spouse, { season: session.gameTime.totalSeasonsElapsed }));
++            assert.equals(0, session.beginHomeWar(nationId).length, '同一戰事不重扣');
++            session.endHomeWar(nationId);
++            await session.setRivals(session.rivals);
++            assert.equals(0, session.beginHomeWar(nationId).length, '戰事未完，別條收尾不解除紀錄');
++            await session.save();
++            const { session: again } = await newBundle();
++            again.setSaveService(new PlayerSaveService(storage));
++            await again.load();
++            assert.equals(60, again.roster.find((g) => g.id === spouse)?.loyaltyState?.value, '重開不重扣');
++            assert.equals(0, again.beginHomeWar(nationId).length, '重開後再呼叫不重扣');
++            assert.isTrue(again.getSortieGenerals().some((g) => g.id === spouse), '重開後可出征');
++            tick();
++            assert.isTrue(session.peekLordWorldWar(warId)?.outcome === undefined, '前提：戰事延續到下一季');
++            assert.isFalse(blocked(), '下一季');
++            assert.equals(60, loyalty(), '跨季不重扣');
+         });
+-    }
++    });
+ 
+-    suite.test('天下戰事：守城戰結算後解除、重複結算不再扣', async () => {
++    suite.test('天下戰事：守城戰結算可出征、重複結算不再扣', async () => {
+         await withLordWar(async ({ session, warId, loyalty, blocked }) => {
+-            session.setLordDefenseSortie(warId);
+-            assert.isTrue(blocked());
++            assert.isFalse(blocked());
+             session.recordLordWorldDefense(warId, true, 0, 0, true);
+-            assert.isFalse(blocked(), '戰事解決後解除');
++            assert.isFalse(blocked());
+             assert.equals(0, session.recordLordWorldDefense(warId, false, 0, 0, true).length);
+@@ -253,17 +229,2 @@ export function createSpouseWarSuite(): TestSuite {
+ 
+-    suite.test('開關：預設 season；舊路（沒有天下戰事）三個值都照舊擋到戰後', async () => {
+-        assert.equals('season', HOME_WAR_SORTIE_BLOCK);
+-        for (const mode of ['season', 'war', 'none'] as const) {
+-            const { session, cmd, setRelation } = await newBundle();
+-            session.homeWarSortieBlock = mode;
+-            setRelation('shu', 50);
+-            const ok = await cmd<{ generalId: string }>({ source: 'diplomatic', nationId: 'shu' });
+-            const id = (ok as { result: { generalId: string } }).result.generalId;
+-            session.beginHomeWar('shu');
+-            assert.isFalse(session.getDeployableGenerals().some((g) => g.id === id), mode);
+-            session.endHomeWar('shu');
+-            assert.isTrue(session.getDeployableGenerals().some((g) => g.id === id), mode);
+-        }
+-    });
+-
+     return suite;
