@@ -1,8 +1,9 @@
 /**
  * CityUpgradeAnimation — 城市升級全螢幕頁（v66，取代原空殼 stub）。
  *
- * playUpgradeAnimation(from, to, gained)：全螢幕 overlay，城牆由小變大，顯示階名與「多了什麼」，
+ * playUpgradeAnimation(from, to, gained, parent)：全螢幕 overlay，城牆由小變大，顯示階名與「多了什麼」，
  * 點一下跳到結束；結束 resolve 並銷毀 overlay。
+ * parent 由呼叫端注入（例如 Canvas 或面板節點）；parent 為 null 時直接 resolve，不建立節點、不碰 cc.director。
  *
  * 規則：
  * - 不自己算數值：階名與獲得項目全部來自 performUpgrade 回傳（from／to／gained）。
@@ -12,7 +13,7 @@
  *   之後接美術貼圖時，在 UpgradeOverlaySession.releaseAssets() 內對每張貼圖 decRef。
  * - 呼叫端只在 performUpgrade ok 之後才呼叫本函式。
  */
-import { Color, Graphics, Label, Node, Tween, UIOpacity, UITransform, Vec3, director, find, tween, view } from 'cc';
+import { Color, Graphics, Label, Node, Tween, UIOpacity, UITransform, Vec3, tween, view } from 'cc';
 import type { CityScaleInfo } from '../../core/economy/CityUpgradeService';
 import { tr } from '../world/anim/WorldMapI18n';
 
@@ -36,12 +37,18 @@ const COLOR_GOLD = new Color(255, 214, 120, 255);
 let activeSession: UpgradeOverlaySession | null = null;
 
 /** 全螢幕升級頁：外部只呼叫本函式。同時只會有一頁。 */
-export function playUpgradeAnimation(from: CityScaleInfo, to: CityScaleInfo, gained: readonly string[] = []): Promise<void> {
+export function playUpgradeAnimation(
+    from: CityScaleInfo,
+    to: CityScaleInfo,
+    gained: readonly string[] = [],
+    parent: Node | null = null,
+): Promise<void> {
     const prev = activeSession;
     activeSession = null;
     if (prev) prev.finish();
+    if (!parent) return Promise.resolve();
     return new Promise<void>((resolve) => {
-        const s: UpgradeOverlaySession = new UpgradeOverlaySession(from, to, gained, () => {
+        const s: UpgradeOverlaySession = new UpgradeOverlaySession(from, to, gained, parent, () => {
             if (activeSession === s) activeSession = null;
             resolve();
         });
@@ -77,15 +84,12 @@ class UpgradeOverlaySession {
         private readonly from: CityScaleInfo,
         private readonly to: CityScaleInfo,
         private readonly gained: readonly string[],
+        private readonly host: Node,
         private readonly onDone: () => void,
     ) {}
 
     start(): void {
-        const parent = find('Canvas') ?? director.getScene();
-        if (!parent) {
-            this.finish();
-            return;
-        }
+        const parent = this.host;
         this.parent = parent;
         view.on('canvas-resize', this.onResize, this);
         this.build(parent);
