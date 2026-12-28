@@ -1,9 +1,9 @@
 diff --git a/tests/GrowthLoopWiring.test.ts b/tests/GrowthLoopWiring.test.ts
 new file mode 100644
-index 0000000000..434a6629a7
+index 0000000000..cb78cbd50b
 --- /dev/null
 +++ b/tests/GrowthLoopWiring.test.ts
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,89 @@
 +/**
 + * GrowthLoopWiring.test.ts — 成長循環接線（育成 → 畢業寫回名冊）
 + *
@@ -15,6 +15,10 @@ index 0000000000..434a6629a7
 +import { InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 +import { chooseFate, unveilGeneral, UnveilingGeneral } from '../assets/scripts/core/systems/Unveiling';
 +import { NURTURE_TOTAL_ROUNDS } from '../assets/scripts/core/systems/NurtureSystem';
++import { LegacyService } from '../assets/scripts/core/services/LegacyService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import type { GameTimeState } from '../assets/scripts/core/systems/GameClock';
 +
 +/** 可重現的偽隨機（mulberry32） */
 +function seeded(seed: number): () => number {
@@ -73,6 +77,19 @@ index 0000000000..434a6629a7
 +
 +        assert.isTrue(svc.getSession('kid') === null, '畢業後會話已移除');
 +        assert.throws(() => svc.graduate('kid'), '會話已移除，不能再次畢業');
++    });
++
++    suite.test('退役→傳承：retireGeneral 產出的教官卡寫入儲存，另一個 LegacyService 實例讀得到（LobbyScene 讀取路徑同源）', async () => {
++        const adapter = new MemoryStorageAdapter();
++        const roster = [makeChild('elder', { age: 66, status: 'Active' } as Partial<UnveilingGeneral>) as unknown as GeneralConfig];
++        const writer = new LegacyService(adapter);
++        const time = { currentYear: 1, currentSeason: 1, totalSeasonsElapsed: 4 } as unknown as GameTimeState;
++        const { card } = await writer.retireGeneral(roster, 'elder', time);
++
++        const reader = new LegacyService(adapter);
++        const cards = await reader.getMentorCards();
++        assert.isTrue(cards.some((c) => c.uid === card.uid), '新實例讀得到退役產生的教官卡');
++        assert.equals('elder', cards.find((c) => c.uid === card.uid)!.sourceGeneralId, '卡片回指原武將');
 +    });
 +    return suite;
 +}
