@@ -276,7 +276,7 @@ import {
 } from '../life/LifeStorySave';
 import type { LifeHappening } from '../life/LifeHappening';
 import { OccupancyService } from '../../shared/occupancy/OccupancyService';
-import { DEFAULT_LIFE_SKILLS, LifeSkillBook, deriveStartSkills, findLifeSkillDef } from '../life/LifeSkills';
+import { DEFAULT_LIFE_SKILLS, LifeSkillBook, deriveStartSkills, findLifeSkillDef, PROTAGONIST_PRACTICE_ID } from '../life/LifeSkills';
 import { LIFE_WISHES_CONFIG, deriveWish, isLifeWishClaimed, isWishDone, lifeWishRewardOf, normalizeLifeWishClaimed, withLifeWishClaimed } from '../life/LifeWishes';
 import { LifeWorksLedger, type LifeWork, mergeLifeSkillsSave, splitLifeSkillsSave } from '../life/LifeWorks';
 import { seasonWorkLineOf, type SeasonWorkLine } from '../life/work/GeneralShift';
@@ -3045,7 +3045,7 @@ export class GameSession implements AcademyRecordPort {
         this._practiceQuota = quota.state;
         // 城市經驗（只在 ?cityTribute=1）：玩家的根據地；cityActivity 由呼叫端明講（烹飪、說書、擺攤），否則依 skill id
         const life = lifeCityActivityOf(skillId, cityActivity);
-        this.recordCityActivity(null, life.actor, life.activityId, generalId, generalId === this._leadGeneralId);
+        this.recordCityActivity(null, life.actor, life.activityId, generalId, generalId === this._leadGeneralId || generalId === PROTAGONIST_PRACTICE_ID);
         this.reportYear1Goal({ type: 'learn-skill' });
         if (result.outcome !== 'fail') this._reportFirstYearCraft();
         this._noteOpeningAction(result.outcome === 'fail' ? null : skillId);

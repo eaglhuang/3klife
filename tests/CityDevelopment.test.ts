@@ -985,5 +985,19 @@ export function createCityDevelopmentSuite(): TestSuite {
         });
     });
 
+    suite.test('接線：主角親自練習（PROTAGONIST_PRACTICE_ID）按親自做計城市經驗，幫手仍按幫手', async () => {
+        const gain = async (id: string) => {
+            const s = makeSession(new MemoryStorageAdapter());
+            s.startNewGame(9);
+            assert.isTrue(s.applyLifeSkillPractice(id, 'smithing', { game: 'smithing', outcome: 'success', bonusRatio: 1, exp: 5 }).ok, '練習成功');
+            return Object.values((s as unknown as { _cityDev: CityDevState })._cityDev)[0].exp;
+        };
+        const act = CITY_DEV_TUNING.activities.find((a) => a.id === 'smithing')!;
+        await withFlag(true, async () => {
+            assert.equals(act.playerExp, await gain('protagonist'), '主角親自');
+            assert.equals(act.exp, await gain('gen_life_x'), '幫手');
+        });
+    });
+
     return suite;
 }
