@@ -1,0 +1,348 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 504956715b..5f4a9f3e97 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -588,7 +588,9 @@ import type { WorldWar } from '../../shared/lords/WorldTruth';
+ import { backfillWorldCities, captureForPlayer, defendForPlayer, markFallenByCities, runWorldLordSeason, syncWorldTerritories } from '../world/WorldLordSeason';
+ import { clearedWorldSave, emptyWorldSave, normalizeWorldSaveFields, type WorldSaveFields } from '../world/WorldTruthSave';
+ import { finishWorldStageSeason, loadWorldStageData, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
+-import { applyFalseIntel, type FalseIntelResult } from '../systems/FalseIntelService';
++import { applyFalseIntel } from '../systems/FalseIntelService';
++import type { IntelReport } from '../systems/IntelService';
++import { intelKey, normalizeFalseIntel, normalizeIntelBought, type PlantedIntel } from '../systems/IntelSave';
+ import { drawBeautyShow, loadBeautyShowData, pickBeautyEntrant, type BeautyCandidate, type BeautyRivalEntry } from '../systems/BeautyShowContest';
+ import { EMPTY_WORLD_STAGE_SAVE, EVENT_WORLD_SEASON_REPORT, type WorldStageSave } from '../systems/WorldStageTypes';
+ import { storeSeasonWorldNews } from '../systems/DailyWorldNews';
+@@ -6369,11 +6371,16 @@ export class GameSession implements AcademyRecordPort {
+     /** 下一季抽天下事件時用的季序號：換季先推進時間才抽，所以是目前 +1 */
+     public get nextSeasonIndex(): number { return this._clock.state.totalSeasonsElapsed + 1; }
+ 
+-    /** 本季打聽過的情報（鍵「季|勢力」），不入檔；同季同勢力再看不扣款 */
+-    public readonly intelMemo = new Map<string, readonly string[]>();
++    /** 本季打聽過的情報（鍵「季|勢力」），入檔 intelBought；同季同勢力再看不扣款 */
++    public readonly intelMemo = new Map<string, IntelReport>();
+ 
+-    /** 放出去、下一季生效的假消息（鍵勢力 id），不入檔 */
+-    public readonly falseIntel = new Map<string, FalseIntelResult>();
++    /** 放出去、下一季生效的假消息（鍵勢力 id），入檔 falseIntel */
++    public readonly falseIntel = new Map<string, PlantedIntel>();
++
++    /** 打聽或放消息扣款後立刻存檔 */
++    public async saveIntel(): Promise<void> {
++        if (this._save) await this.save();
++    }
+ 
+     /** 他國 AI 勢力（邦交、兵力、領地）；外交畫面讀這份（PROG-2-1088） */
+     public get rivals(): RivalWorld {
+@@ -12663,6 +12670,8 @@ export class GameSession implements AcademyRecordPort {
+             ...(this._seasonPersonality.season >= 0 ? { seasonPersonality: { ...this._seasonPersonality, pending: this._seasonPersonality.pending.map((e) => ({ ...e })) } } : {}),
+             rivals: this._rivals,
+             ...(this._worldStage.lastSeason >= 0 ? { worldStage: this._worldStage } : {}),
++            ...(this.intelMemo.size > 0 ? { intelBought: Array.from(this.intelMemo.values()) } : {}),
++            ...(this.falseIntel.size > 0 ? { falseIntel: Array.from(this.falseIntel.values()) } : {}),
+             ...(this._playerOriginId ? { playerOriginId: this._playerOriginId } : {}),
+             ...(this._playerSeatId ? { playerSeatId: this._playerSeatId } : {}),
+             ...(Object.keys(this.hallMapOwners).length > 0 ? { hallMapOwners: { ...this.hallMapOwners } } : {}),
+@@ -13211,8 +13220,7 @@ export class GameSession implements AcademyRecordPort {
+         this._factorFeedbackShownIds = normalizeFactorFeedbackShownIds(snapshot.factorFeedbackShownIds);
+         this._lineage = normalizeLineageSlice(snapshot.lineage);
+         this._worldStage = normalizeWorldStageSave(snapshot.worldStage);
+-        this.intelMemo.clear();
+-        this.falseIntel.clear();
++        this._restoreIntel(snapshot);
+         this._playerOriginId = typeof snapshot.playerOriginId === 'string' && snapshot.playerOriginId ? snapshot.playerOriginId : null;
+         this._playerSeatId = typeof snapshot.playerSeatId === 'string' && snapshot.playerSeatId ? snapshot.playerSeatId : null;
+         this._rivals = this._withRivalOfficers(normalizeRivalWorld(snapshot.rivals));
+@@ -13298,12 +13306,22 @@ export class GameSession implements AcademyRecordPort {
+         return { rivals, ...(player ? { player } : {}) };
+     }
+ 
++    /** 舊檔缺欄位＝空；時鐘要先還原，過季的資料丟掉 */
++    private _restoreIntel(snapshot: Pick<PlayerSaveSnapshot, 'intelBought' | 'falseIntel'>): void {
++        const next = this.nextSeasonIndex;
++        this.intelMemo.clear();
++        this.falseIntel.clear();
++        for (const report of normalizeIntelBought(snapshot.intelBought, next)) this.intelMemo.set(intelKey(next, report.nationId), report);
++        for (const planted of normalizeFalseIntel(snapshot.falseIntel, next)) this.falseIntel.set(planted.nationId, planted);
++    }
++
+     /** 天下大勢季度演出（邏輯在 WorldStageDirector）：他國結算後抽事件、套效果、入佇列、發季度報告 */
+     private _runWorldStage(): void {
+         const season = this._clock.state.totalSeasonsElapsed;
+         const beauty = this._beautyContestInput(); // 抽完事件會改勢力，名次要用同一份名冊重抽
+         const staged = runWorldStageSeason({ season, nations: this._rivals.nations, nationNames: Object.fromEntries(this._rivals.nations.map((n) => [n.id, nationDef(n.id)?.name ?? n.id])), mapOwners: this.hallMapOwners, save: this._worldStage, beauty, ...(this.falseIntel.size ? { revise: (events) => Array.from(this.falseIntel.values()).reduce(applyFalseIntel, events) } : {}) });
+         this.falseIntel.clear();
++        this.intelMemo.clear();
+         // 諸侯聯姻提親不上門給未成年當家（提親事件本身沒有效果，拿掉不影響勢力結算）
+         const out = this.isAdultHousehold() ? staged : { ...staged, inputs: staged.inputs.filter((e) => e.kind !== 'marriage') };
+         this._rivals = { nations: out.nations };
+diff --git a/assets/scripts/core/services/PlayerSaveService.ts b/assets/scripts/core/services/PlayerSaveService.ts
+index eddabbb3a5..b4882d20d6 100644
+--- a/assets/scripts/core/services/PlayerSaveService.ts
++++ b/assets/scripts/core/services/PlayerSaveService.ts
+@@ -1,4 +1,6 @@
+ import { readLastGraduate, type AcademyLastGraduate } from '../systems/nurture/AcademyCohortCarryover';
++import type { IntelReport } from '../systems/IntelService';
++import type { PlantedIntel } from '../systems/IntelSave';
+ import { isEmptySeasonFriendshipNet, normalizeSeasonFriendshipNet, type SeasonFriendshipNet } from '../systems/SeasonFriendshipCap';
+ import { isEmptyLifeStreetDay, normalizeLifeStreetDay, type LifeStreetDaySave } from '../life/LifeStreetDay';
+ import { normalizePresetV2, type SortieLoadoutPresetV2, type SortiePresetEntry } from '../systems/SortieLoadoutPreset';
+@@ -478,6 +480,10 @@ export interface PlayerSaveSnapshot {
+     pendingAcademyYearSeasons?: number;
+     /** 天下大勢季度演出的冷卻與最近一季報告；後加的選填欄位，舊檔讀回為空（PROG-2-11266） */
+     worldStage?: WorldStageSave;
++    /** 本季打聽過的情報（選填） */
++    intelBought?: IntelReport[];
++    /** 放出去、下一季生效的假消息（選填） */
++    falseIntel?: PlantedIntel[];
+     /** 玩家開局自選的出身 id（勢力圖根據地依此決定）；後加的選填欄位，舊檔讀回為未選（預設荊州） */
+     playerOriginId?: string;
+     /** 玩家自選的根據地州 id（與出身分開存）；後加的選填欄位，舊檔讀回為未存，根據地改依出身推 */
+@@ -844,7 +850,7 @@ const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
+     hallIntel: true, hallWaitSeasons: true, hallMissions: true, missionSave: true, tallyLoyalty: true, tallyHoldings: true, tallyCards: true,
+     inventoryRecords: true, femaleSources: true, pendingLifespanDeaths: true, yearAgingEvents: true, gachaPity: true, gachaWallet: true, resources: true,
+     domestic: true, governanceEvent: true, governanceBoosts: true, seasonPersonality: true, seasonChronicle: true, seasonChronicleArchive: true,
+-    lineageQueue: true, factorFeedbackShownIds: true, lineage: true, rivals: true, worldStage: true, worldCities: true, worldCityOwners: true, worldWars: true, worldPacts: true, worldLordPlans: true, worldOfficers: true, worldRulers: true, pendingAcademyYearSeasons: true, playerOriginId: true, playerSeatId: true,
++    lineageQueue: true, factorFeedbackShownIds: true, lineage: true, rivals: true, worldStage: true, intelBought: true, falseIntel: true, worldCities: true, worldCityOwners: true, worldWars: true, worldPacts: true, worldLordPlans: true, worldOfficers: true, worldRulers: true, pendingAcademyYearSeasons: true, playerOriginId: true, playerSeatId: true,
+     hallMapOwners: true, mercenaries: true, femaleSystem: true, onboarding: true, lastAcademyGraduate: true, dojoVisits: true, dojoVisitsSeason: true,
+     year1Goals: true, todayThree: true, openingLetter: true, bondPoints: true, friendBorrowLedger: true, soulFragments: true, clanTier: true,
+     milestoneStage: true, expertView: true, marriageProposal: true, seasonDigest: true, familySynergy: true, pedigreeProbes: true, hiddenLineageProbes: true,
+@@ -978,6 +984,8 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
+         }),
+         ...(typeof snapshot.worldCityOwners === 'string' ? { worldCityOwners: snapshot.worldCityOwners } : {}),
+         ...(snapshot.worldStage ? { worldStage: normalizeWorldStageSave(snapshot.worldStage) } : {}),
++        ...(Array.isArray(snapshot.intelBought) ? { intelBought: snapshot.intelBought } : {}),
++        ...(Array.isArray(snapshot.falseIntel) ? { falseIntel: snapshot.falseIntel } : {}),
+         ...(typeof snapshot.playerOriginId === 'string' && snapshot.playerOriginId ? { playerOriginId: snapshot.playerOriginId } : {}),
+         ...(typeof snapshot.playerSeatId === 'string' && snapshot.playerSeatId ? { playerSeatId: snapshot.playerSeatId } : {}),
+         ...(snapshot.hallMapOwners !== undefined ? { hallMapOwners: normalizeHallMapOwnership(snapshot.hallMapOwners) } : {}),
+diff --git a/assets/scripts/core/systems/IntelSave.ts b/assets/scripts/core/systems/IntelSave.ts
+new file mode 100644
+index 0000000000..6caa385b7c
+--- /dev/null
++++ b/assets/scripts/core/systems/IntelSave.ts
+@@ -0,0 +1,27 @@
++/**
++ * IntelSave — 打聽情報與假消息的選填存檔欄位（草案，待裁）。
++ * 缺欄位＝空；只留「下一季」的資料，舊季一律丟掉；壞資料逐筆丟掉。不改存檔版號。
++ */
++import type { FalseIntelResult } from './FalseIntelService';
++import type { IntelReport } from './IntelService';
++
++export type PlantedIntel = Extract<FalseIntelResult, { ok: true }>;
++
++export function intelKey(season: number, nationId: string): string { return `${season}|${nationId}`; }
++
++export function normalizeIntelBought(raw: unknown, nextSeason: number): IntelReport[] {
++    if (!Array.isArray(raw)) return [];
++    return (raw as IntelReport[]).filter((r) => !!r && typeof r.nationId === 'string' && r.season === nextSeason
++        && typeof r.tierId === 'string' && typeof r.reliable === 'boolean' && typeof r.direction === 'string')
++        .map((r) => ({
++            ...r,
++            ...(Array.isArray(r.kinds) ? { kinds: r.kinds.slice() } : {}),
++            ...(Array.isArray(r.actions) ? { actions: r.actions.map((a) => ({ ...a })) } : {}),
++        }));
++}
++
++export function normalizeFalseIntel(raw: unknown, nextSeason: number): PlantedIntel[] {
++    if (!Array.isArray(raw)) return [];
++    return (raw as PlantedIntel[]).filter((r) => !!r && typeof r.nationId === 'string' && r.season === nextSeason && typeof r.believed === 'boolean')
++        .map((r) => ({ ok: true, nationId: r.nationId, season: r.season, believed: r.believed }));
++}
+diff --git a/assets/scripts/ui/coreux/IntelPurchaseModel.ts b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+index 9e05fbb52b..92c4055e77 100644
+--- a/assets/scripts/ui/coreux/IntelPurchaseModel.ts
++++ b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+@@ -1,7 +1,8 @@
+ // @spec-source → 情報購買（PROG-2-11359）；外交頁入口
+ /** IntelPurchaseModel — 打聽消息的流程（純 TS）。預設關；價格只用 intel-purchase.json（暫定值，待數值企劃確認）。 */
+ import { PREVIEW } from 'cc/env';
+-import { plantFalseIntel, type FalseIntelResult } from '../../core/systems/FalseIntelService';
++import { plantFalseIntel } from '../../core/systems/FalseIntelService';
++import { intelKey, type PlantedIntel } from '../../core/systems/IntelSave';
+ import { buyIntel, intelText, listIntelTiers, type IntelReport, type IntelTier } from '../../core/systems/IntelService';
+ import type { NationState } from '../../core/systems/RivalNations';
+ import type { WorldStageSave } from '../../core/systems/WorldStageTypes';
+@@ -26,13 +27,15 @@ export function falseIntelFlagged(preview: boolean = PREVIEW, search?: string):
+ export interface FalseIntelPort {
+     /** 任務解鎖清單（要有暗線才放得出去） */
+     unlocks: () => readonly string[];
+-    planted: Map<string, FalseIntelResult>;
++    planted: Map<string, PlantedIntel>;
+     random: () => number;
+ }
+ 
+ export interface IntelShopPort {
+     /** 本季打聽過的內容（鍵「季|勢力」） */
+-    bought: Map<string, readonly string[]>;
++    bought: Map<string, IntelReport>;
++    /** 扣款後存檔 */
++    persist: () => Promise<void>;
+     /** 沒給就沒有假消息 */
+     falseIntel?: FalseIntelPort;
+     /** 目前銀兩 */
+@@ -54,11 +57,12 @@ export function canAskAbout(nations: readonly NationState[], nationId: string):
+     return nations.some((n) => n.id === nationId && !n.fallen);
+ }
+ 
+-export function boughtLines(port: IntelShopPort, nationId: string): readonly string[] | undefined {
+-    return port.bought.get(`${port.nextSeason()}|${nationId}`);
++export function boughtLines(port: IntelShopPort, nationId: string, names: Readonly<Record<string, string>>): readonly string[] | undefined {
++    const report = port.bought.get(intelKey(port.nextSeason(), nationId));
++    return report ? intelLines(report, names, port.locale()) : undefined;
+ }
+ 
+-function plant(port: IntelShopPort, nations: readonly NationState[], nationId: string, rng: () => number): FalseIntelResult | null {
++function plant(port: IntelShopPort, nations: readonly NationState[], nationId: string, rng: () => number): PlantedIntel | null {
+     const f = port.falseIntel;
+     if (!f || f.planted.has(nationId)) return null;
+     const result = plantFalseIntel({
+@@ -78,6 +82,7 @@ export async function plantRumor(port: IntelShopPort, nations: readonly NationSt
+     if (!(await port.pay(FALSE_INTEL_TUNING.cost))) return 'no_silver';
+     const result = plant(port, nations, nationId, port.falseIntel!.random);
+     if (result) port.falseIntel!.planted.set(nationId, result);
++    await port.persist();
+     return 'ok';
+ }
+ 
+@@ -85,7 +90,7 @@ export async function plantRumor(port: IntelShopPort, nations: readonly NationSt
+ export async function purchaseIntel(
+     port: IntelShopPort, nations: readonly NationState[], names: Readonly<Record<string, string>>, nationId: string, tierId: string,
+ ): Promise<IntelPurchase> {
+-    const seen = boughtLines(port, nationId);
++    const seen = boughtLines(port, nationId, names);
+     if (seen) return { ok: true, lines: seen };
+     const tier = listIntelTiers().find((x) => x.id === tierId);
+     const result = buyIntel({
+@@ -93,12 +98,13 @@ export async function purchaseIntel(
+     });
+     if (!tier || !result.ok) return { ok: false, reason: 'unavailable' };
+     if (!(await port.pay(tier.cost))) return { ok: false, reason: 'no_silver' };
+-    const lines = intelLines(result.report, tier, names, port.locale());
+-    port.bought.set(`${port.nextSeason()}|${nationId}`, lines);
++    const lines = intelLines(result.report, names, port.locale());
++    port.bought.set(intelKey(port.nextSeason(), nationId), result.report);
++    await port.persist();
+     return { ok: true, lines };
+ }
+ 
+-export function intelLines(report: IntelReport, tier: IntelTier, names: Readonly<Record<string, string>>, locale: string): string[] {
++export function intelLines(report: IntelReport, names: Readonly<Record<string, string>>, locale: string): string[] {
+     const t = (key: string): string => intelText(key, locale);
+     const lines = [t('intel.season').replace('{season}', String(report.season))];
+     if (!report.reliable) return [...lines, t('intel.dir.unknown')];
+diff --git a/assets/scripts/ui/coreux/IntelShopPopups.ts b/assets/scripts/ui/coreux/IntelShopPopups.ts
+index 5634cd5176..50b5f11dfe 100644
+--- a/assets/scripts/ui/coreux/IntelShopPopups.ts
++++ b/assets/scripts/ui/coreux/IntelShopPopups.ts
+@@ -36,7 +36,7 @@ function pickTier(parent: Node, port: IntelShopPort, target: IntelShopTarget, si
+ }
+ 
+ export async function openIntelShop(parent: Node, port: IntelShopPort, target: IntelShopTarget): Promise<void> {
+-    const seen = boughtLines(port, target.nationId);
++    const seen = boughtLines(port, target.nationId, target.names);
+     if (seen) return showResult(parent, port, target, { literal: seen.join('\n') });
+     const tier = await pickTier(parent, port, target, await port.silver());
+     if (!tier) return;
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+index 8e93edd5c5..1c14a2d08e 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+@@ -111,6 +111,7 @@ export function diplomacyHostOf(ctx: LobbyRivalContext, openCampaign: (nationId:
+ function intelPortOf(s: () => GameSession): IntelShopPort {
+     return {
+         bought: s().intelMemo,
++        persist: () => s().saveIntel(),
+         ...(falseIntelFlagged() ? { falseIntel: { unlocks: () => s().missionService?.getSnapshot().unlocks ?? [], planted: s().falseIntel, random: Math.random } } : {}),
+         silver: async () => {
+             const r = await services().api.query<Record<string, number>>('wallet.balance', { currency: 'silver' });
+diff --git a/tests/IntelSave.test.ts b/tests/IntelSave.test.ts
+new file mode 100644
+index 0000000000..935ef94a75
+--- /dev/null
++++ b/tests/IntelSave.test.ts
+@@ -0,0 +1,45 @@
++/**
++ * 打聽情報存檔欄位（草案）：舊檔讀回為空；往返保留；過季與壞資料丟掉；不改版號。
++ */
++import { TestSuite, assert } from './TestRunner';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { normalizeFalseIntel, normalizeIntelBought } from '../assets/scripts/core/systems/IntelSave';
++import { createPlayerSaveSnapshot, validatePlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
++import { createInitialGameTimeState } from '../assets/scripts/core/systems/GameClock';
++
++const report = { nationId: 'wu', season: 5, tierId: 'spy', reliable: true, direction: 'hostile' as const, kinds: ['war' as const] };
++const planted = { ok: true as const, nationId: 'wu', season: 5, believed: true };
++const roundTrip = (v: unknown) => validatePlayerSaveSnapshot(JSON.parse(JSON.stringify(v)));
++
++export function createIntelSaveSuite(): TestSuite {
++    const suite = new TestSuite('IntelSave（打聽情報存檔欄位草案）');
++
++    suite.test('舊檔沒有兩個欄位：讀回不多出欄位、當空、版號不變', () => {
++        const snapshot = createPlayerSaveSnapshot(createInitialGameTimeState(), [], new Date(0));
++        const old = roundTrip(snapshot);
++        assert.isTrue(old.intelBought === undefined && old.falseIntel === undefined);
++        assert.equals(snapshot.schemaVersion, old.schemaVersion);
++        assert.equals(0, normalizeIntelBought(old.intelBought, 5).length + normalizeFalseIntel(old.falseIntel, 5).length);
++    });
++
++    suite.test('往返保留；換季後丟掉；壞資料略過', () => {
++        const snapshot = createPlayerSaveSnapshot(createInitialGameTimeState(), [], new Date(0));
++        const back = roundTrip({ ...snapshot, intelBought: [report], falseIntel: [planted] });
++        assert.equals('wu', normalizeIntelBought(back.intelBought, 5)[0].nationId);
++        assert.isTrue(normalizeFalseIntel(back.falseIntel, 5)[0].believed);
++        assert.equals(0, normalizeIntelBought(back.intelBought, 6).length + normalizeFalseIntel(back.falseIntel, 6).length);
++        assert.equals(0, normalizeIntelBought([null, 3, {}], 5).length + normalizeFalseIntel('x', 5).length);
++    });
++
++    suite.test('GameSession 讀檔：先清掉上一局，只放回下一季的資料', () => {
++        const restore = (GameSession.prototype as unknown as { _restoreIntel(s: object): void })._restoreIntel;
++        const host = { nextSeasonIndex: 5, intelMemo: new Map([['5|shu', report]]), falseIntel: new Map([['shu', planted]]) };
++        restore.call(host, {});
++        assert.equals(0, host.intelMemo.size + host.falseIntel.size);
++        restore.call(host, { intelBought: [report], falseIntel: [planted] });
++        assert.equals('5|wu', Array.from(host.intelMemo.keys()).join());
++        assert.equals('wu', Array.from(host.falseIntel.keys()).join());
++    });
++
++    return suite;
++}
+diff --git a/tests/IntelShop.test.ts b/tests/IntelShop.test.ts
+index 3452e2138e..a53557c426 100644
+--- a/tests/IntelShop.test.ts
++++ b/tests/IntelShop.test.ts
+@@ -19,6 +19,7 @@ function port(silver: number) {
+     let money = silver;
+     const value: IntelShopPort = {
+         bought: new Map(),
++        persist: async () => {},
+         silver: async () => money,
+         pay: async (amount) => { if (money < amount) return false; money -= amount; paid.push(amount); return true; },
+         save: () => normalizeWorldStageSave(undefined), nextSeason: () => 5, locale: () => 'zh-TW',
+diff --git a/tests/SaveCompatTotal.test.ts b/tests/SaveCompatTotal.test.ts
+index 95ca86d7cc..1ca7ba7c15 100644
+--- a/tests/SaveCompatTotal.test.ts
++++ b/tests/SaveCompatTotal.test.ts
+@@ -270,7 +270,9 @@ export function createSaveCompatTotalSuite(): TestSuite {
+     suite.test('交叉檢查：sync06 白名單 = PlayerSaveSnapshot 頂層欄位；讀回端有處理的欄位都在白名單內', () => {
+         // 暫緩上傳的欄位還沒進伺服器白名單
+         // worldCityOwners 是天下六欄的一員，延後上傳（SyncDeltaDefer.SAVE_ROOT_GROUPS），白名單還沒收
+-        const iface = [...new Set(snapshotInterfaceKeys())].filter((k) => !FIRST_YEAR_SAVE_HELD_BACK_ROOTS.includes(k) && k !== 'worldCityOwners').sort();
++        const iface = [...new Set(snapshotInterfaceKeys())].filter((k) => !FIRST_YEAR_SAVE_HELD_BACK_ROOTS.includes(k) && k !== 'worldCityOwners'
++            // 打聽情報兩欄（草案）：伺服器未收，客戶端送出前濾掉（SyncServerRoots）
++            && k !== 'intelBought' && k !== 'falseIntel').sort();
+         const whitelist = [...SYNC_PATCH_ROOT_KEYS].sort();
+         const onlyIface = iface.filter((k) => !whitelist.includes(k));
+         const onlyWhitelist = whitelist.filter((k) => !iface.includes(k));
+diff --git a/tests/SyncServerRoots.test.ts b/tests/SyncServerRoots.test.ts
+index 69025624e7..52fefc1193 100644
+--- a/tests/SyncServerRoots.test.ts
++++ b/tests/SyncServerRoots.test.ts
+@@ -22,6 +22,7 @@ function snapshotRoots(): string[] {
+ const NOT_SENT_TO_V64 = [
+     'lastBattleClaimId', 'firstYearRework', 'worldCities', 'worldCityOwners', 'worldWars', 'worldPacts',
+     'worldLordPlans', 'worldOfficers', 'worldRulers', 'pendingAcademyYearSeasons', 'lifeStreetDay', 'friendshipSeason',
++    'intelBought', 'falseIntel',
+ ];
+ 
+ export function createSyncServerRootsSuite(): TestSuite {
