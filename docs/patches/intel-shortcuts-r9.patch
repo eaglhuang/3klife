@@ -1,0 +1,258 @@
+diff --git a/assets/scripts/ui/coreux/DiplomacyPage.ts b/assets/scripts/ui/coreux/DiplomacyPage.ts
+index f1d6a80e64..0861569a5b 100644
+--- a/assets/scripts/ui/coreux/DiplomacyPage.ts
++++ b/assets/scripts/ui/coreux/DiplomacyPage.ts
+@@ -33,6 +33,8 @@ export interface DiplomacyHost extends DiplomacyDeps {
+     onClosed?: () => void;
+     /** 打聽消息；沒給就沒有按鈕 */
+     intel?: IntelShopPort;
++    /** 情報結果的「準備防守」 */
++    prepareDefense?: () => void;
+ }
+ 
+ export class DiplomacyPage {
+@@ -153,6 +155,9 @@ export class DiplomacyPage {
+         await openIntelShop(this.node, port, {
+             nationId: this._selected, leaderName: this._host.leader(this._selected).name, nations,
+             names: Object.fromEntries(nations.map((n) => [n.id, nationDef(n.id)?.name ?? n.id])),
++        }, {
++            ...(this._host.prepareDefense ? { defend: () => { this.close(); this._host.prepareDefense?.(); } } : {}),
++            diplomacy: () => { this._wanted = 'gift'; this._note = ''; },
+         });
+     }
+ 
+diff --git a/assets/scripts/ui/coreux/IntelPurchaseModel.ts b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+index 9e05fbb52b..33672ef89b 100644
+--- a/assets/scripts/ui/coreux/IntelPurchaseModel.ts
++++ b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+@@ -81,6 +81,24 @@ export async function plantRumor(port: IntelShopPort, nations: readonly NationSt
+     return 'ok';
+ }
+ 
++export interface IntelShortcuts {
++    /** 去內政畫面備戰；沒給就沒有這顆鈕 */
++    defend?: () => void;
++    /** 回外交畫面預選送禮 */
++    diplomacy: () => void;
++}
++
++export type IntelResultAction = 'intel.defend' | 'intel.diplomacy' | 'intel.rumor_false';
++
++/** 情報結果彈窗下面的按鈕，最多三顆（關閉走右上角） */
++export function resultActions(shortcuts: IntelShortcuts | undefined, plantable: boolean): IntelResultAction[] {
++    return [
++        ...(shortcuts?.defend ? ['intel.defend' as const] : []),
++        ...(shortcuts ? ['intel.diplomacy' as const] : []),
++        ...(plantable ? ['intel.rumor_false' as const] : []),
++    ];
++}
++
+ /** 先確認打聽得到、算出預測，最後才扣銀兩；扣不到就什麼都不給 */
+ export async function purchaseIntel(
+     port: IntelShopPort, nations: readonly NationState[], names: Readonly<Record<string, string>>, nationId: string, tierId: string,
+diff --git a/assets/scripts/ui/coreux/IntelShopPopups.ts b/assets/scripts/ui/coreux/IntelShopPopups.ts
+index 5634cd5176..832ef9bfbc 100644
+--- a/assets/scripts/ui/coreux/IntelShopPopups.ts
++++ b/assets/scripts/ui/coreux/IntelShopPopups.ts
+@@ -1,11 +1,13 @@
+ // @spec-source → 情報購買（PROG-2-11359）；外交頁入口
+ /** IntelShopPopups — 選檔位 → 確認花費 → 看下一季動向。彈窗與按鈕全用 ui/kit。 */
+-import type { Node } from 'cc';
++import type { Label, Node } from 'cc';
+ import { intelText, listIntelTiers, type IntelTier } from '../../core/systems/IntelService';
+ import type { NationState } from '../../core/systems/RivalNations';
+ import { uiConfirm, mountUiPopup } from '../kit/UiPopup';
++import { uiInk, uiLabel, uiMaterial, uiString, uiWrite } from '../kit/UiKitNodes';
+ import type { UiText } from '../kit/UiKitTypes';
+-import { boughtLines, canPlant, FALSE_INTEL_TUNING, plantRumor, purchaseIntel, type IntelShopPort } from './IntelPurchaseModel';
++import { UI_KIT } from '../kit/UiKitLogic';
++import { boughtLines, canPlant, resultActions, FALSE_INTEL_TUNING, plantRumor, purchaseIntel, type IntelResultAction, type IntelShopPort, type IntelShortcuts } from './IntelPurchaseModel';
+ 
+ export interface IntelShopTarget {
+     readonly nationId: string;
+@@ -35,9 +37,9 @@ function pickTier(parent: Node, port: IntelShopPort, target: IntelShopTarget, si
+     });
+ }
+ 
+-export async function openIntelShop(parent: Node, port: IntelShopPort, target: IntelShopTarget): Promise<void> {
++export async function openIntelShop(parent: Node, port: IntelShopPort, target: IntelShopTarget, shortcuts?: IntelShortcuts): Promise<void> {
+     const seen = boughtLines(port, target.nationId);
+-    if (seen) return showResult(parent, port, target, { literal: seen.join('\n') });
++    if (seen) return showResult(parent, port, target, { literal: seen.join('\n') }, shortcuts);
+     const tier = await pickTier(parent, port, target, await port.silver());
+     if (!tier) return;
+     const answer = await uiConfirm(parent, {
+@@ -47,7 +49,7 @@ export async function openIntelShop(parent: Node, port: IntelShopPort, target: I
+     });
+     if (answer !== 'confirm') return;
+     const bought = await purchaseIntel(port, target.nations, target.names, target.nationId, tier.id);
+-    if (bought.ok) return showResult(parent, port, target, { literal: bought.lines.join('\n') });
++    if (bought.ok) return showResult(parent, port, target, { literal: bought.lines.join('\n') }, shortcuts);
+     await notice(parent, port, target, bought.reason === 'no_silver' ? NO_SILVER
+         : { key: 'ui.intel.unavailable', zhTW: '這個門路現在打聽不了。' });
+ }
+@@ -64,14 +66,44 @@ function titleOf(port: IntelShopPort, target: IntelShopTarget): UiText {
+     return { literal: intelText('intel.title', port.locale()).replace('{nation}', target.leaderName) };
+ }
+ 
+-/** 情報內容；放得出假消息時多一顆按鈕 */
+-async function showResult(parent: Node, port: IntelShopPort, target: IntelShopTarget, body: UiText): Promise<void> {
+-    const plantable = canPlant(port, target.nations, target.nationId);
+-    const answer = await uiConfirm(parent, {
+-        key: 'intel.result', title: titleOf(port, target), body, confirm: DONE,
+-        ...(plantable ? { cancel: { key: 'ui.intel.false_open', zhTW: '放假消息' } } : {}),
++const ACTION_TEXT: Record<IntelResultAction, UiText> = {
++    'intel.defend': { key: 'ui.intel.go_defend', zhTW: '準備防守' },
++    'intel.diplomacy': { key: 'ui.intel.go_diplomacy', zhTW: '去外交' },
++    'intel.rumor_false': { key: 'ui.intel.false_open', zhTW: '放假消息' },
++};
++
++/** 情報內容＋下一步按鈕；回玩家按的那顆，直接關掉回 null */
++function pickNext(parent: Node, title: UiText, body: UiText, actions: readonly IntelResultAction[]): Promise<IntelResultAction | null> {
++    return new Promise((resolve) => {
++        let label: Label | null = null;
++        let picked: IntelResultAction | null = null;
++        const write = (width: number, height: number): void => {
++            if (!label) return;
++            uiWrite(label, uiString(body), { x: 0, y: 0, w: width, h: height }, UI_KIT.bodyFont, true);
++            uiInk(label, uiMaterial(label.node), false);
++        };
++        const popup = mountUiPopup(parent, {
++            key: 'intel.result', size: 'medium', title, close: { corner: true, mask: true },
++            buttons: actions.map((id, i) => ({ id, role: i === 0 ? 'primary' : 'secondary', text: ACTION_TEXT[id] })),
++        }, (event) => {
++            if (event.type === 'relayout') { write(event.width, event.height); return; }
++            if (event.type === 'press') picked = actions.find((id) => id === event.id) ?? null;
++            else if (event.type !== 'close') return;
++            popup.destroy();
++            resolve(picked);
++        });
++        label = uiLabel(popup.content, 'Body');
++        write(popup.contentSize().width, popup.contentSize().height);
+     });
+-    if (answer !== 'cancel') return;
++}
++
++/** 情報內容；可以直接去備戰、外交，或放假消息 */
++async function showResult(parent: Node, port: IntelShopPort, target: IntelShopTarget, body: UiText, shortcuts?: IntelShortcuts): Promise<void> {
++    const actions = resultActions(shortcuts, canPlant(port, target.nations, target.nationId));
++    const next = await pickNext(parent, titleOf(port, target), body, actions);
++    if (next === 'intel.defend') shortcuts?.defend?.();
++    if (next === 'intel.diplomacy') shortcuts?.diplomacy();
++    if (next !== 'intel.rumor_false') return;
+     const sure = await uiConfirm(parent, {
+         key: 'intel.false', title: { key: 'ui.intel.false_open', zhTW: '放假消息' },
+         body: { key: 'ui.intel.false_body', zhTW: '花 {0} 銀兩放消息給{1}。信了，下一季衝著你的壞事就落空。', args: [String(FALSE_INTEL_TUNING.cost), target.leaderName] },
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+index 8e93edd5c5..db2e3926ba 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+@@ -40,6 +40,8 @@ export interface LobbyRivalContext {
+ /** 以下三個 host 的形狀與各 Page 的 Host 相同；這裡不直接引 Page，免得純邏輯測試被拉進 cc 畫面碼 */
+ export interface DiplomacyHost extends DiplomacyDeps {
+     intel?: IntelShopPort;
++    /** 情報結果的「準備防守」：開內政畫面 */
++    prepareDefense?: () => void;
+     leader: (nationId: string) => RivalLeader;
+     openCampaign: (nationId: string) => void;
+     lookup?: UxLookup;
+@@ -104,7 +106,7 @@ export function diplomacyHostOf(ctx: LobbyRivalContext, openCampaign: (nationId:
+         lookup: ctx.lookup,
+         bringToFront: (node) => ctx.bringToFront(node),
+         onClosed: () => ctx.refresh(),
+-        ...(intelForecastFlagged() ? { intel: intelPortOf(s) } : {}),
++        ...(intelForecastFlagged() ? { intel: intelPortOf(s), prepareDefense: () => ctx.openDomestic() } : {}),
+     };
+ }
+ 
+diff --git a/i18n-requests/intel-shop-1228.json b/i18n-requests/intel-shop-1228.json
+index 47efcd8c59..5a707b184c 100644
+--- a/i18n-requests/intel-shop-1228.json
++++ b/i18n-requests/intel-shop-1228.json
+@@ -99,6 +99,20 @@
+       "screen": "diplomacy",
+       "maxWidth": 18,
+       "note": "結果"
++    },
++    {
++      "key": "ui.intel.go_defend",
++      "zhTW": "準備防守",
++      "screen": "diplomacy",
++      "maxWidth": 10,
++      "note": "結果彈窗捷徑鈕"
++    },
++    {
++      "key": "ui.intel.go_diplomacy",
++      "zhTW": "去外交",
++      "screen": "diplomacy",
++      "maxWidth": 10,
++      "note": "結果彈窗捷徑鈕"
+     }
+   ]
+ }
+\ No newline at end of file
+diff --git a/i18n-requests/intel-shop-1228.translations.json b/i18n-requests/intel-shop-1228.translations.json
+index e0bceffdcc..7884062e00 100644
+--- a/i18n-requests/intel-shop-1228.translations.json
++++ b/i18n-requests/intel-shop-1228.translations.json
+@@ -16,7 +16,9 @@
+       "ui.intel.false_yes": "放出去",
+       "ui.intel.false_done": "消息放出去了，信不信下一季见。",
+       "ui.intel.false_poor": "银两不足，消息放不出去。",
+-      "ui.intel.false_unavailable": "现在放不了假消息。"
++      "ui.intel.false_unavailable": "现在放不了假消息。",
++      "ui.intel.go_defend": "准备防守",
++      "ui.intel.go_diplomacy": "去外交"
+     },
+     "en": {
+       "ui.rival.ux.intel": "Ask around",
+@@ -32,7 +34,9 @@
+       "ui.intel.false_yes": "Send it",
+       "ui.intel.false_done": "The lie is out. We will see.",
+       "ui.intel.false_poor": "Not enough silver.",
+-      "ui.intel.false_unavailable": "Not possible now."
++      "ui.intel.false_unavailable": "Not possible now.",
++      "ui.intel.go_defend": "Defend",
++      "ui.intel.go_diplomacy": "Diplomacy"
+     },
+     "ja": {
+       "ui.rival.ux.intel": "聞き込み",
+@@ -48,7 +52,9 @@
+       "ui.intel.false_yes": "流す",
+       "ui.intel.false_done": "噂は流した。次の季節に分かる。",
+       "ui.intel.false_poor": "銀が足りない。",
+-      "ui.intel.false_unavailable": "今は流せない。"
++      "ui.intel.false_unavailable": "今は流せない。",
++      "ui.intel.go_defend": "守りを固める",
++      "ui.intel.go_diplomacy": "外交へ"
+     }
+   }
+ }
+\ No newline at end of file
+diff --git a/tests/IntelShop.test.ts b/tests/IntelShop.test.ts
+index 3452e2138e..42f4d77504 100644
+--- a/tests/IntelShop.test.ts
++++ b/tests/IntelShop.test.ts
+@@ -5,7 +5,7 @@ import { assert, TestSuite } from './TestRunner';
+ import { createRivalWorld, NATION_DEFS } from '../assets/scripts/core/systems/RivalNations';
+ import { listIntelTiers } from '../assets/scripts/core/systems/IntelService';
+ import { normalizeWorldStageSave } from '../assets/scripts/core/systems/WorldStageDirector';
+-import { intelForecastFlagged, purchaseIntel, falseIntelFlagged, plantRumor, FALSE_INTEL_TUNING, type IntelShopPort } from '../assets/scripts/ui/coreux/IntelPurchaseModel';
++import { intelForecastFlagged, purchaseIntel, falseIntelFlagged, plantRumor, resultActions, FALSE_INTEL_TUNING, type IntelShopPort } from '../assets/scripts/ui/coreux/IntelPurchaseModel';
+ import { diplomacyBoard } from '../assets/scripts/ui/coreux/DiplomacyLayout';
+ import { rivalText } from '../assets/scripts/ui/coreux/RivalText';
+ import { GameSession } from '../assets/scripts/core/managers/GameSession';
+@@ -83,6 +83,13 @@ export function createIntelShopSuite(): TestSuite {
+         assert.equals(String(FALSE_INTEL_TUNING.cost), p.paid.join());
+     });
+ 
++    suite.test('結果彈窗的下一步按鈕：最多三顆，沒有防守畫面就不放那顆', () => {
++        const go = () => {};
++        assert.equals('intel.defend,intel.diplomacy,intel.rumor_false', resultActions({ defend: go, diplomacy: go }, true).join());
++        assert.equals('intel.diplomacy', resultActions({ diplomacy: go }, false).join());
++        assert.equals('', resultActions(undefined, false).join());
++    });
++
+     suite.test('下一季序號＝目前 +1（換季先推進時間才抽事件）', () => {
+         const get = Object.getOwnPropertyDescriptor(GameSession.prototype, 'nextSeasonIndex')!.get!;
+         assert.equals(8, get.call({ _clock: { state: { totalSeasonsElapsed: 7 } } }));

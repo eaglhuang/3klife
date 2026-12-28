@@ -1,0 +1,65 @@
+/** 打聽情報命中率量測（一次性，不併入）：真的 GameSession 換季，比對換季前預告與實際入列事件 */
+import * as fs from 'fs';
+import { TestSuite } from './TestRunner';
+import { GAME_SESSION_EVENTS, GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { buildIntelReport, buyIntel, listIntelTiers, type IntelReport } from '../assets/scripts/core/systems/IntelService';
+import { nationDef } from '../assets/scripts/core/systems/RivalNations';
+
+const rngOf = (seed: number) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const acts = (r: IntelReport) => (r.actions ?? []).map((a) => `${a.kind}>${a.targetNationId ?? ''}`).sort().join();
+const set = (x?: readonly string[]) => (x ?? []).slice().sort().join();
+
+export function createZzIntelAccSuite(): TestSuite {
+    const suite = new TestSuite('ZzIntelAcc');
+    suite.test('measure', async () => {
+        const tiers = listIntelTiers();
+        const spy = tiers[tiers.length - 1];
+        type Row = { n: number; dir: number; unknown: number; kinds: number; acts: number; busyN: number; busyDir: number; busyKinds: number; busyActs: number; hostileN: number; hostileHit: number };
+        const stat: Record<string, Row> = {};
+        const missed: Record<string, number> = {}; const extra: Record<string, number> = {};
+        let seeds = 0; const perSeed: Record<string, number[]> = {};
+        for (let seed = 1; seed <= 60; seed++) {
+            const session = new GameSession();
+            session.setRosterStore(new InMemoryRosterStore([{ id: 'a', name: 'a', faction: 'player', age: 20 } as never]));
+            session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
+            session.setRandomSource(rngOf(seed * 7919));
+            for (let i = 0; i < seed % 10; i++) await session.advanceSeason();
+            const nations = session.rivals.nations;
+            const names = Object.fromEntries(nations.map((n) => [n.id, nationDef(n.id)?.name ?? n.id]));
+            const next = session.nextSeasonIndex;
+            const alive = nations.filter((n) => !n.fallen);
+            const predicted = alive.map((n) => ({ id: n.id, reports: tiers.map((t) => {
+                const r = buyIntel({ nationId: n.id, tierId: t.id, wallet: { spend: () => true }, nextSeason: next, nations, nationNames: names, save: session.worldStageSave });
+                if (!r.ok) throw new Error(r.reason);
+                return r.report;
+            }) }));
+            const got: { nationId: string; season: number; kind: string }[] = [];
+            session.setEventEmitter({ emit: (name: string, p?: unknown) => { if (name === GAME_SESSION_EVENTS.WorldEventsQueued) got.push(...(p as { events: typeof got }).events); } });
+            await session.advanceSeason();
+            const actual = got.filter((e) => e.season === next);
+            if (got.length && !actual.length) throw new Error(`season mismatch ${got[0].season} vs ${next}`);
+            seeds++;
+            for (const p of predicted) {
+                const truth = buildIntelReport(actual as never, p.id, next, spy);
+                const busy = (truth.actions ?? []).length > 0;
+                p.reports.forEach((r, i) => {
+                    const id = tiers[i].id;
+                    const s = stat[id] ??= { n: 0, dir: 0, unknown: 0, kinds: 0, acts: 0, busyN: 0, busyDir: 0, busyKinds: 0, busyActs: 0, hostileN: 0, hostileHit: 0 };
+                    const dir = r.reliable && r.direction === truth.direction;
+                    const kinds = r.reliable && set(r.kinds) === set(truth.kinds);
+                    const act = r.reliable && acts(r) === acts(truth);
+                    s.n++; if (dir) s.dir++; if (!r.reliable) s.unknown++; if (kinds) s.kinds++; if (act) s.acts++;
+                    if (busy) { s.busyN++; if (dir) s.busyDir++; if (kinds) s.busyKinds++; if (act) s.busyActs++; }
+                    if (truth.direction === 'hostile') { s.hostileN++; if (dir) s.hostileHit++; }
+                });
+                const full = p.reports[tiers.length - 1];
+                for (const k of truth.kinds ?? []) if (!(full.kinds ?? []).includes(k)) missed[k] = (missed[k] ?? 0) + 1;
+                for (const k of full.kinds ?? []) if (!(truth.kinds ?? []).includes(k)) extra[k] = (extra[k] ?? 0) + 1;
+            }
+        }
+        fs.writeFileSync('zz.json', JSON.stringify({ seeds, tiers: tiers.map((t) => [t.id, t.cost, t.accuracy]), stat, missed, extra }));
+    });
+    return suite;
+}
