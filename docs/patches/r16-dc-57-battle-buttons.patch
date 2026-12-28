@@ -1,0 +1,370 @@
+diff --git a/assets/scripts/battle/views/BattleScene.ts b/assets/scripts/battle/views/BattleScene.ts
+index 0f6294c5a1..2afe6b15e1 100644
+--- a/assets/scripts/battle/views/BattleScene.ts
++++ b/assets/scripts/battle/views/BattleScene.ts
+@@ -1182,9 +1182,10 @@ export class BattleScene extends Component {
+     services().scene.switchScene(this._battleParams?.entrySource === 'qa' ? SceneName.Login : SceneName.Lobby);
+   }
+ 
+-  private onReplay(): void {
+-    if (!battleResumeEnabled()) { this.sceneFlow?.onReplay(); return; }
+-    void this.restartBattle();
++  /** 回傳開戰結果：失敗由橋接層接手提示 */
++  private onReplay(): Promise<boolean> | undefined {
++    if (!battleResumeEnabled()) return this.sceneFlow?.restartBattle();
++    return this.restartBattle();
+   }
+ 
+   private presentSceneGambitFeedback(): void {
+diff --git a/assets/scripts/battle/views/BattleSceneFlow.ts b/assets/scripts/battle/views/BattleSceneFlow.ts
+index cc6e882611..8e2a828af9 100644
+--- a/assets/scripts/battle/views/BattleSceneFlow.ts
++++ b/assets/scripts/battle/views/BattleSceneFlow.ts
+@@ -61,10 +61,6 @@ export interface BattleSceneFlowContext {
+ export class BattleSceneFlow {
+   constructor(private readonly ctx: BattleSceneFlowContext) {}
+ 
+-  public onReplay(): void {
+-    void this.restartBattle();
+-  }
+-
+   /** 重新開戰；回傳是否真的開戰（沒有戰場控制器時回 false，阿米免費重打靠它決定用不用券） */
+   public async restartBattle(): Promise<boolean> {
+     const ctrl = this.ctx.getCtrl();
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index ff9c956749..bb4792001c 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -691,7 +691,7 @@ export class BattleUIBridge {
+     onTactics:      () => void;
+     onGeneralDuelRequest: () => void;
+     onBoardPlacement?: (screenX: number, screenY: number) => void;
+-    onReplay:       () => void;
++    onReplay:       () => void | Promise<unknown>;
+     /** 可等待的重新開戰（阿米免費重打用：載入成功才算開始，失敗會 reject） */
+     onReplayAsync?: () => Promise<boolean>;
+     onBack?:        () => void;
+@@ -831,7 +831,11 @@ export class BattleUIBridge {
+       const advice = this._defeatAdvice;
+       this._defeatAdvice = null;
+       if (advice && advice.advice !== 'prepare') queueBattleTip(advice.tip);
+-      externalHandlers.onReplay();
++      // 結算窗已經收掉：新的一場開不起來時要講原因並給出口，不能停在打完的戰場上
++      void Promise.resolve(externalHandlers.onReplay()).catch((error) => {
++        UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 再打一場失敗', error);
++        this._showRestartFailed(hlTranslate('ui.result.back_to_lobby', '返回首頁'), externalHandlers.onBack);
++      });
+     });
+     // 再戰要等上一場寫完存檔（戰鬥接續開著時）：結算窗按鈕按下先問這裡
+     if (c.resultPopup) (c.resultPopup as { replayGate?: () => Promise<boolean> | null }).replayGate = () => this.replayGate();
+@@ -853,6 +857,8 @@ export class BattleUIBridge {
+     bindNodeEvent(c.resultPopup?.node, 'amiRetry', (done?: (started: boolean) => void) => {
+       void amiRunner.run().then((outcome) => {
+         if (outcome !== 'started') UCUFLogger.warn(LogCategory.BATTLE, `[BattleUIBridge] 阿米免費重打未開始：${outcome}`);
++        // 結算窗留著，但按了要有回應；busy 是上一下還在載入，不重複講
++        if (outcome !== 'started' && outcome !== 'busy') this._showRestartFailed(hlTranslate('ui.close', '關閉'));
+         done?.(outcome === 'started');
+       });
+     });
+@@ -2186,7 +2192,12 @@ export class BattleUIBridge {
+   private _onAutoBattleSkip(): void {
+     const c = this.ctx;
+     const state = c.ctrl?.state;
+-    if (!state || state.battleEndAnnounced || !this.autoPlay.active) return;
++    if (!state || state.battleEndAnnounced) return;
++    // 沒開代打時這顆是灰的：按下去要說明為什麼沒作用
++    if (!this.autoPlay.active) {
++      c.deployRuntime?.showToast(hlTranslate('battle.autoplay.skip_need_auto', '開著代打才能跳過演出'));
++      return;
++    }
+     // QA 略過戰鬥（?qa=skipbattle，預設關）：直接以勝結束，不計次、不檢查可用條件
+     const qaSkip = isQaSkipBattleRequested((globalThis as any)?.window?.location?.search);
+     const gate = this._quickResolveGate();
+@@ -2949,6 +2960,19 @@ export class BattleUIBridge {
+     return () => { host.getChildByName(confirmModalNodeName(key))?.destroy(); };
+   }
+   private _replayNotices = 0;
++
++  private _showRestartFailed(button: string, onClick?: () => void): void {
++    const node = this.ctx.resultPopup?.node;
++    const host = node?.parent ?? node;
++    if (!host?.isValid) { onClick?.(); return; }
++    showConfirmModal(host, {
++      touch: true,
++      key: `battle.restart-failed.${++this._replayNotices}`,
++      title: hlTranslate('battle.restart.failed_title', '重新開戰失敗'),
++      body: hlTranslate('ui.battle_resume.failed', '剛才沒有成功，請再試一次。'),
++      buttons: [{ label: button, primary: true, onClick }],
++    });
++  }
+   public stuckNoticeMs = BATTLE_STUCK_MS;
+ 
+   /**
+@@ -3201,7 +3225,11 @@ export class BattleUIBridge {
+ 
+   private _onUltimateSkillSelected(data: { skillId?: string | null; ultimateId?: string | null }): void {
+     this._hideTileBuffInfo();
+-    if (!this.ctx.ctrl || this.ctx.isAdvancingTurn) return;
++    if (!this.ctx.ctrl) return;
++    if (this.ctx.isAdvancingTurn) {
++      this.ctx.deployRuntime?.showToast(services().i18n.t('ui.battle.skill.flow_locked', services().i18n.t('ui.ultimate.label')), 1.8);
++      return;
++    }
+     const skillId = data.skillId ?? null;
+     if (!skillId) {
+       this.ctx.deployRuntime?.showToast(services().i18n.t('ui.ultimate.unassigned_toast'), 1.5);
+diff --git a/assets/scripts/ui/components/BattleLogComposite.ts b/assets/scripts/ui/components/BattleLogComposite.ts
+index b2470bb4c8..0b436fb390 100644
+--- a/assets/scripts/ui/components/BattleLogComposite.ts
++++ b/assets/scripts/ui/components/BattleLogComposite.ts
+@@ -359,7 +359,9 @@ export class BattleLogComposite extends CompositePanel {
+     }
+ 
+     private _onSettingClick(): void {
+-        void this._ensureSettings().show();
++        void this._ensureSettings().show().catch(() => {
++            services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.t('battle.hud.settings_load_failed') });
++        });
+         services().event.emit(EVENT_NAMES.ShowSettingsRequested);
+         UCUFLogger.info(LogCategory.UI, '[BattleLogComposite] ShowSettings requested');
+     }
+diff --git a/assets/scripts/ui/components/GeneralQuickViewComposite.ts b/assets/scripts/ui/components/GeneralQuickViewComposite.ts
+index 7809c0f674..4f9327f6e8 100644
+--- a/assets/scripts/ui/components/GeneralQuickViewComposite.ts
++++ b/assets/scripts/ui/components/GeneralQuickViewComposite.ts
+@@ -14,6 +14,7 @@ import { CompositePanel } from '../core/CompositePanel';
+ import type { UITemplateBinder } from '../core/UITemplateBinder';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { EVENT_NAMES } from '../../core/config/Constants';
++import { LogCategory, UCUFLogger } from '../../core/utils/UCUFLogger';
+ import type { GeneralQuickViewData } from './GeneralQuickViewTexts';
+ import { generalQuickViewTexts } from './GeneralQuickViewTexts';
+ import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
+@@ -31,6 +32,7 @@ export class GeneralQuickViewComposite extends CompositePanel {
+     private _templateBinder: UITemplateBinder | null = null;
+     private _data: GeneralQuickViewData | null = null;
+     private _mounting = false;
++    private _loadFailed = false;
+     private _portraitSeq = 0;
+     private readonly _unsubs: Array<() => void> = [];
+ 
+@@ -38,12 +40,28 @@ export class GeneralQuickViewComposite extends CompositePanel {
+         if (this._mounting) return;
+         this._mounting = true;
+         this._unsubs.push(services().event.on(EVENT_NAMES.ShowGeneralQuickView, (data) => this.show(data as GeneralQuickViewData)));
+-        await this.mount(SCREEN_ID);
++        await this._mountView();
++    }
++
++    private async _mountView(): Promise<void> {
++        this._loadFailed = false;
++        try {
++            await this.mount(SCREEN_ID);
++        } catch (error) {
++            this._loadFailed = true;
++            UCUFLogger.warn(LogCategory.UI, '[GeneralQuickViewComposite] 快覽小窗載入失敗', error);
++        }
+     }
+ 
+     /** 填入資料並顯示；畫面還沒建好時先記著，建好後補上 */
+     public show(data: GeneralQuickViewData): void {
+         this._data = data;
++        // 上次沒載起來：講一聲並重載，載好會自己顯示
++        if (this._loadFailed) {
++            services().event.emit(EVENT_NAMES.ShowToast, { text: services().i18n.tr('battle.quickview.load_failed', '武將資料載入失敗，重新載入中') });
++            void this._mountView();
++            return;
++        }
+         this._apply();
+         void this._loadPortrait(data.generalId);
+     }
+diff --git a/i18n-requests/dc-57-battle-buttons.json b/i18n-requests/dc-57-battle-buttons.json
+new file mode 100644
+index 0000000000..4df79dd4a1
+--- /dev/null
++++ b/i18n-requests/dc-57-battle-buttons.json
+@@ -0,0 +1,8 @@
++{
++  "task": "dc-57-battle-buttons",
++  "requests": [
++    { "key": "battle.restart.failed_title", "zhTW": "重新開戰失敗", "screen": "battle", "maxWidth": 320, "note": "結算頁按再打一場／免費重打，新的一場開不起來時的視窗標題" },
++    { "key": "battle.autoplay.skip_need_auto", "zhTW": "開著代打才能跳過演出", "screen": "battle", "maxWidth": 400, "note": "沒開代打時按灰色的「跳過演出」鈕" },
++    { "key": "battle.quickview.load_failed", "zhTW": "武將資料載入失敗，重新載入中", "screen": "battle", "maxWidth": 400, "note": "點頭像時快覽小窗沒載起來" }
++  ]
++}
+diff --git a/i18n-requests/dc-57-battle-buttons.translations.json b/i18n-requests/dc-57-battle-buttons.translations.json
+new file mode 100644
+index 0000000000..78e97060be
+--- /dev/null
++++ b/i18n-requests/dc-57-battle-buttons.translations.json
+@@ -0,0 +1,21 @@
++{
++  "task": "dc-57-battle-buttons",
++  "note": "Translator-ready texts for dc-57-battle-buttons.json. Keys must match requests; zhTW stays in the request file.",
++  "translations": {
++    "en": {
++      "battle.restart.failed_title": "Couldn't Restart Battle",
++      "battle.autoplay.skip_need_auto": "Turn on auto-play to skip animations",
++      "battle.quickview.load_failed": "Couldn't load the officer info. Reloading."
++    },
++    "zh-CN": {
++      "battle.restart.failed_title": "重新开战失败",
++      "battle.autoplay.skip_need_auto": "开着代打才能跳过演出",
++      "battle.quickview.load_failed": "武将资料载入失败，重新载入中"
++    },
++    "ja": {
++      "battle.restart.failed_title": "再戦を開始できません",
++      "battle.autoplay.skip_need_auto": "演出を飛ばすには代打ちをオンにしてください",
++      "battle.quickview.load_failed": "武将データを読み込めません。再読み込み中です"
++    }
++  }
++}
+diff --git a/tests/BattleDeadButtons.test.ts b/tests/BattleDeadButtons.test.ts
+new file mode 100644
+index 0000000000..a2242ce5d2
+--- /dev/null
++++ b/tests/BattleDeadButtons.test.ts
+@@ -0,0 +1,143 @@
++/**
++ * BattleDeadButtons.test.ts — 戰場按鈕按了要有回應（DC-57）
++ * Unity 對照：Button.onClick 的每個分支都要有畫面結果，不可靜默 return。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { EVENT_NAMES } from '../assets/scripts/core/config/Constants';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const Module = require('module');
++const originalLoad = Module._load;
++Module._load = function (request: string, parent: unknown, isMain: boolean) {
++    if (request === 'cc/env') return { EDITOR: false, PREVIEW: false };
++    return originalLoad.call(this, request, parent, isMain);
++};
++/* eslint-disable @typescript-eslint/no-require-imports */
++const { Node, Button } = require('cc');
++Button.EventType ??= { CLICK: 'click' };
++const { BattleUIBridge, createBattleSceneContext } = require('../assets/scripts/battle/views/BattleUIBridge');
++const { BattleLogComposite } = require('../assets/scripts/ui/components/BattleLogComposite');
++const { GeneralQuickViewComposite } = require('../assets/scripts/ui/components/GeneralQuickViewComposite');
++const confirmModule = require('../assets/scripts/ui/components/ConfirmModal');
++/* eslint-enable @typescript-eslint/no-require-imports */
++type ModalOptions = { buttons: Array<{ label: string; onClick?: () => void }> };
++
++const noop = () => undefined;
++const flush = async () => { for (let i = 0; i < 10; i += 1) await Promise.resolve(); await new Promise((r) => setTimeout(r, 0)); };
++
++function toastProbe() {
++    const toasts: string[] = [];
++    const off = services().event.on(EVENT_NAMES.ShowToast, (data: { text: string }) => { toasts.push(data.text); });
++    return { toasts, off };
++}
++
++/** 結算窗掛在 Canvas 下；視窗只記參數（共用測試替身沒有完整節點樹） */
++function rig(handlers: Record<string, unknown> = {}) {
++    services().initialize();
++    const ctx = createBattleSceneContext();
++    const popupNode = new Node('Popup');
++    popupNode.parent = Object.assign(new Node('Canvas'), { isValid: true });
++    ctx.resultPopup = { node: popupNode, showResult: noop };
++    const toasts: string[] = [];
++    ctx.deployRuntime = { node: new Node('Deploy'), showToast: (text: string) => { toasts.push(text); } };
++    const bridge = new BattleUIBridge(ctx, {});
++    let backs = 0;
++    const modals: ModalOptions[] = [];
++    const original = confirmModule.showConfirmModal;
++    confirmModule.showConfirmModal = (_host: unknown, options: ModalOptions) => { modals.push(options); return new Node('Modal'); };
++    bridge.subscribeEvents({
++        onEndTurn: noop, onPlayerDeployed: noop, onTactics: noop, onGeneralDuelRequest: noop,
++        onReplay: noop, onBack: () => { backs += 1; }, ...handlers,
++    });
++    const done = () => { bridge.unsubscribeEvents(); confirmModule.showConfirmModal = original; };
++    return { ctx, popupNode, toasts, modals, done, backs: () => backs };
++}
++
++export function createBattleDeadButtonsSuite(): TestSuite {
++    const suite = new TestSuite('BattleDeadButtons');
++
++    suite.test('再打一場開不起來：跳視窗並能回首頁', async () => {
++        const failed = Promise.reject(new Error('load'));
++        failed.catch(noop); // 舊碼沒接住時只讓這條紅，不要整包中斷
++        const r = rig({ onReplay: () => failed });
++        try {
++            r.popupNode.emit('replay');
++            await flush();
++            assert.equals(1, r.modals.length);
++            r.modals[0].buttons[0].onClick!();
++            assert.equals(1, r.backs());
++        } finally { r.done(); }
++    });
++
++    suite.test('再打一場正常開戰：不跳視窗', async () => {
++        const r = rig({ onReplay: () => Promise.resolve(true) });
++        try {
++            r.popupNode.emit('replay');
++            await flush();
++            assert.equals(0, r.modals.length);
++        } finally { r.done(); }
++    });
++
++    suite.test('免費重打沒開始：結算窗保留並跳提示', async () => {
++        const r = rig();
++        try {
++            let started: boolean | null = null;
++            r.popupNode.emit('amiRetry', (ok: boolean) => { started = ok; });
++            await flush();
++            assert.equals(false, started);
++            assert.equals(1, r.modals.length);
++        } finally { r.done(); }
++    });
++
++    suite.test('沒開代打按跳過演出：說明原因', () => {
++        const r = rig();
++        try {
++            r.ctx.ctrl = { state: { battleEndAnnounced: false } };
++            services().event.emit(EVENT_NAMES.AutoBattleSkipRequested, undefined);
++            assert.equals(1, r.toasts.length);
++        } finally { r.done(); }
++    });
++
++    suite.test('敵方行動中按奧義：說明原因', () => {
++        const r = rig();
++        try {
++            r.ctx.ctrl = { state: {} };
++            r.ctx.isAdvancingTurn = true;
++            services().event.emit(EVENT_NAMES.UltimateSkillSelected, { skillId: 'x' });
++            assert.equals(1, r.toasts.length);
++        } finally { r.done(); }
++    });
++
++    suite.test('頂欄設定鈕載入失敗：有提示', async () => {
++        services().initialize();
++        const probe = toastProbe();
++        try {
++            const log = Object.create(BattleLogComposite.prototype);
++            const failed = Promise.reject(new Error('load'));
++            failed.catch(noop);
++            log._ensureSettings = () => ({ show: () => failed });
++            log._onSettingClick();
++            await flush();
++            assert.equals(1, probe.toasts.length);
++        } finally { probe.off(); }
++    });
++
++    suite.test('主將快覽沒載起來：點頭像有提示並重載', async () => {
++        services().initialize();
++        const probe = toastProbe();
++        try {
++            const view = new GeneralQuickViewComposite();
++            let mounts = 0;
++            view.mount = () => { mounts += 1; return Promise.reject(new Error('load')); };
++            await view.ensureMounted();
++            view.show({ generalId: 'p' });
++            await flush();
++            assert.equals(1, probe.toasts.length);
++            assert.equals(2, mounts);
++            view._unsubs.forEach((off: () => void) => off());
++        } finally { probe.off(); }
++    });
++
++    return suite;
++}
