@@ -322,8 +322,8 @@ import { AcademyFestivalReward } from '../coreux/AcademyFestivalReward';
 import { AcademyResonanceReward } from '../coreux/AcademyResonanceReward';
 import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGraduationPurchase';
 import { AcademyFlowController } from '../core/AcademyFlowController';
-import { AcademyReplacementNoticeView } from '../core/AcademyReplacementNoticeView';
-import type { AcademyReplacementNoticeView as AcademyReplacementNoticeData, NoticeButton } from '../core/AcademyReplacementNoticeModel';
+import { AcademyReplacementNoticeHost, ACADEMY_REPLACEMENT_NOTICE_HOST_NAME } from '../core/AcademyReplacementNoticeHost';
+import { mountAcademyReplacementNoticeSurface } from '../core/AcademyReplacementNoticeMount';
 import { academyReplacementStorageOf, isAcademyMentorNoticeUrlOn } from '../core/AcademyReplacementRound';
 import { OutingFlow } from '../outing/OutingFlow';
 import { resultToDelta, type StatDelta } from '../../core/outing/OutingWriteback';
@@ -2697,16 +2697,22 @@ export class LobbyScene extends Component {
         return text === key ? fallback : text;
     }
 
-    /** 學府先生告示的宿主：場景下名為 AcademyReplacementNoticeHost 的節點（預製體尚未製作，找不到就不跳） */
-    private _academyReplacementNoticeHost(): AcademyReplacementNoticeView | null {
-        const host = this.node.getChildByName('AcademyReplacementNoticeHost')?.getComponent(AcademyReplacementNoticeView) ?? null;
-        if (host) host.setTranslator((key, fallback, params) => this._academyText(key, fallback).replace(/\{(\w+)\}/g, (whole, name: string) => (params && params[name] !== undefined ? String(params[name]) : whole)));
-        return host;
-    }
-
-    /** 跳學府先生告示一張；沒有宿主時什麼都不做（延期表不推進，下次進學府再試） */
-    private _showAcademyReplacementNotice(view: AcademyReplacementNoticeData, press: (button: NoticeButton) => void): void {
-        this._academyReplacementNoticeHost()?.render(view, press);
+    /** 學府先生告示宿主控制：程式建宿主（不用預製體），告示排進大廳彈窗佇列；建立失敗不跳、不佔名額 */
+    private _academyNoticeCtl: AcademyReplacementNoticeHost | null = null;
+    private _academyNotice(): AcademyReplacementNoticeHost {
+        if (!this._academyNoticeCtl) {
+            this._academyNoticeCtl = new AcademyReplacementNoticeHost({
+                mount: () => {
+                    const surface = mountAcademyReplacementNoticeSurface(this.node, (key, fallback, params) => this._academyText(key, fallback).replace(/\{(\w+)\}/g, (whole, name: string) => (params && params[name] !== undefined ? String(params[name]) : whole)));
+                    const hostNode = this.node.getChildByName(ACADEMY_REPLACEMENT_NOTICE_HOST_NAME);
+                    if (hostNode) this._bringNodeToFront(hostNode);
+                    return surface;
+                },
+                enqueue: (job) => this._eventModals.academyNotice(job),
+                onError: (error) => { console.warn('[LobbyScene] 學府先生告示失敗', error); },
+            });
+        }
+        return this._academyNoticeCtl;
     }
 
     /** 學府修業中外界時間凍結：擋下「下一季」與快進，跳置中確認視窗請玩家回學府（PROG-2-9189、PROG-2-12366） */
@@ -2842,8 +2848,8 @@ export class LobbyScene extends Component {
             // 學府先生空位告示：開關走網址參數 ?academyMentorNotice=1（預設關，關著時 storage 為 null，整條路徑不走）
             replacementNotice: {
                 storage: academyReplacementStorageOf(sys.localStorage, isAcademyMentorNoticeUrlOn(typeof location !== 'undefined' ? location.search : '')),
-                show: (view, press) => this._showAcademyReplacementNotice(view, press),
-                hide: () => this._academyReplacementNoticeHost()?.hide(),
+                show: (view, press) => this._academyNotice().show(view, press),
+                hide: () => this._academyNotice().hide(),
                 generalStatusOf: (id) => {
                     const general = session.roster.find((g) => g.id === id);
                     return general ? { status: general.status } : null;
