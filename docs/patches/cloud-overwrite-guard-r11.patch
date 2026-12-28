@@ -1,0 +1,120 @@
+diff --git a/assets/scripts/core/managers/CloudSaveSync.ts b/assets/scripts/core/managers/CloudSaveSync.ts
+index 2419986b49..fa292c3273 100644
+--- a/assets/scripts/core/managers/CloudSaveSync.ts
++++ b/assets/scripts/core/managers/CloudSaveSync.ts
+@@ -29,6 +29,31 @@ const WORLD_OWNED_ROOTS: ReadonlySet<string> = new Set([
+     'worldCities', 'worldWars', 'worldPacts', 'worldLordPlans', 'worldOfficers', 'worldRulers', 'pendingAcademyYearSeasons', 'worldCityOwners',
+ ]);
+ 
++type Loose = Record<string, unknown>;
++const filled = (v: unknown): boolean => !!v && typeof v === 'object' && Object.keys(v as object).length > 0;
++const seasonsOf = (save: Loose): number => {
++    const t = (save.gameTime ?? {}) as { totalSeasonsElapsed?: number; currentYear?: number; currentSeason?: number };
++    return t.totalSeasonsElapsed ?? ((t.currentYear ?? 1) - 1) * 4 + (t.currentSeason ?? 1);
++};
++
++/**
++ * 雲端快照可不可以蓋掉本機（local＝最近一次本機完整存檔）；不可以回原因。
++ * 只跟本機比「本機有、雲端卻沒了」的欄位：名冊很少的新手局、沒有城池欄位的舊版雲端檔照常套用。
++ */
++export function cloudOverwriteProblem(cloud: unknown, local: Loose | null): string | null {
++    if (!filled(cloud) || Array.isArray(cloud)) return 'empty';
++    if (!local) return null;
++    const c = cloud as Loose;
++    for (const key of ['schemaVersion', 'savedAt', 'gameTime', 'roster', 'deck']) {
++        if (local[key] !== undefined && (c[key] === undefined || c[key] === null)) return `missing ${key}`;
++    }
++    if (filled(local.roster) && !(Array.isArray(c.roster) && c.roster.length > 0)) return 'empty roster';
++    if (filled(local.cityEconomy) && c.cityEconomy !== undefined && !filled(c.cityEconomy)) return 'empty cityEconomy';
++    // 另一局（npcPlayerId 不同）而且進度比本機少：多半是雲端被清後開的新局
++    if (c.npcPlayerId && local.npcPlayerId && c.npcPlayerId !== local.npcPlayerId && seasonsOf(c) < seasonsOf(local)) return 'other game behind local';
++    return null;
++}
++
+ const SUCCESS_STATUSES =new Set<SaveSyncOutcome['status']>(['synced', 'merged', 'server-wins']);
+ 
+ function cloneSave<T extends object>(value: T): T {
+@@ -44,6 +69,9 @@ export class CloudSaveSync {
+     private _lastSyncedAt: number | null = null;
+     /** 套用失敗、等玩家重試的那份存檔 */
+     private _failed: PlayerSaveSnapshot | null = null;
++    private _blockedReason: string | null = null;
++    /** 最近一次被擋下的雲端快照原因（本機保留）；沒擋過為 null */
++    public get blockedReason(): string | null { return this._blockedReason; }
+ 
+     public get lastSyncedAt(): number | null { return this._lastSyncedAt; }
+ 
+@@ -81,6 +109,9 @@ export class CloudSaveSync {
+     /** 同步衝突已解決：伺服器（或合併後）存檔取代記憶體存檔，並告知玩家 */
+     public async onConflictResolved(outcome: SaveSyncOutcome): Promise<void> {
+         if (outcome.status !== 'merged' && outcome.status !== 'server-wins') return;
++        // 空的、殘缺的雲端快照不可蓋掉本機：記憶體與磁碟都不動，只回報衝突
++        this._blockedReason = cloudOverwriteProblem(outcome.snapshot, this.lastLocal);
++        if (this._blockedReason !== null) { this.notifyApplyFailed(); return; }
+         const snapshot = { ...(outcome.snapshot as PlayerSaveSnapshot) } as PlayerSaveSnapshot & Record<string, unknown>;
+         // 旗標關閉的欄位從不上傳，伺服器版本必然沒有；把本機既有的值補回，不被衝突處理清掉
+         for (const root of this.heldBackRoots()) {
+@@ -96,6 +127,8 @@ export class CloudSaveSync {
+             if (WORLD_OWNED_ROOTS.has(root) && !sameSave) continue;
+             if (snapshot[root] === undefined && this.lastLocal?.[root] !== undefined) snapshot[root] = cloneSave(this.lastLocal[root] as object);
+         }
++        // 舊版雲端檔沒有城池欄位：同一局就沿用本機的
++        if (sameSave && snapshot.cityEconomy === undefined && this.lastLocal?.cityEconomy !== undefined) snapshot.cityEconomy = cloneSave(this.lastLocal.cityEconomy as object) as never;
+         // 雲端蓋下來的檔不走讀檔驗證，這裡補併（開關關著時原樣）
+         await this._apply(migrateFuMerge(snapshot) as typeof snapshot);
+     }
+diff --git a/tests/CloudOverwriteGuard.test.ts b/tests/CloudOverwriteGuard.test.ts
+new file mode 100644
+index 0000000000..a2db4c5105
+--- /dev/null
++++ b/tests/CloudOverwriteGuard.test.ts
+@@ -0,0 +1,49 @@
++/** 空的／殘缺的雲端快照不可蓋掉本機 */
++import { assert, TestSuite } from './TestRunner';
++import { CloudSaveSync } from '../assets/scripts/core/managers/CloudSaveSync';
++
++const LOCAL = {
++    schemaVersion: 1, savedAt: 'x', npcPlayerId: 'me', gameTime: { currentYear: 3, currentSeason: 1, totalSeasonsElapsed: 8 },
++    roster: [{ id: 'a' }, { id: 'b' }], deck: ['a'], cityEconomy: { c1: { gold: 1 } },
++};
++const without = (key: string): Record<string, unknown> => { const s: Record<string, unknown> = { ...LOCAL }; delete s[key]; return s; };
++
++async function deliver(cloudSnapshot: unknown) {
++    const applied: any[] = [];
++    let reported = 0;
++    const cloud = new CloudSaveSync({ isServerConfigured: () => true, syncDelta: async () => ({ status: 'synced' }) },
++        { applySnapshot: async (s: any) => { applied.push(s); } }, () => undefined, () => [], () => { reported++; });
++    cloud.onLoaded(LOCAL as any);
++    await cloud.onConflictResolved({ status: 'server-wins', snapshot: cloudSnapshot } as any);
++    return { applied, reported };
++}
++
++export function createCloudOverwriteGuardSuite(): TestSuite {
++    const suite = new TestSuite('CloudOverwriteGuard');
++    const bad: Array<[string, unknown]> = [
++        ['空物件', {}], ['缺名冊', without('roster')], ['空名冊', { ...LOCAL, roster: [] }], ['缺牌組', without('deck')], ['缺時間', without('gameTime')],
++        ['城池空', { ...LOCAL, cityEconomy: {} }], ['另一局且進度少', { ...LOCAL, npcPlayerId: 'other', gameTime: { currentYear: 1, currentSeason: 1, totalSeasonsElapsed: 0 } }],
++    ];
++    for (const [name, snapshot] of bad) {
++        suite.test(`擋：${name}`, async () => {
++            const r = await deliver(snapshot);
++            assert.equals(0, r.applied.length);
++            assert.equals(1, r.reported);
++        });
++    }
++    const good: Array<[string, unknown]> = [
++        ['同局名冊很少', { ...LOCAL, roster: [{ id: 'a' }] }], ['舊版沒有城池欄位', without('cityEconomy')],
++        ['另一局但進度較多', { ...LOCAL, npcPlayerId: 'other', gameTime: { currentYear: 5, currentSeason: 1, totalSeasonsElapsed: 16 } }],
++    ];
++    for (const [name, snapshot] of good) {
++        suite.test(`不誤擋：${name}`, async () => {
++            const r = await deliver(snapshot);
++            assert.equals(1, r.applied.length);
++            assert.equals(0, r.reported);
++        });
++    }
++    suite.test('舊版雲端檔缺城池欄位：沿用本機', async () => {
++        assert.equals(1, Object.keys((await deliver(without('cityEconomy'))).applied[0].cityEconomy ?? {}).length);
++    });
++    return suite;
++}
