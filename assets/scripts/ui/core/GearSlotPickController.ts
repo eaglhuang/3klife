@@ -47,6 +47,8 @@ export interface GearSlotPickDeps {
     refundOf?: (gearUid: string) => GearBindRefund;
     /** 退還的銀兩入帳（wallet.earn） */
     paySilver?: (amount: number) => void;
+    /** 壓住存檔並回傳放行函式（GameSession.holdActionSaves）：分解和付銀兩要寫在同一筆 */
+    holdSaves?: () => () => Promise<void>;
 }
 
 /** 換裝前要玩家確認的事；choose 帶著它回來才會真的換 */
@@ -156,9 +158,8 @@ export class GearSlotPickController {
             return null;
         }
         const refund = this._bound() ? this._deps.refundOf?.(row.gearUid) : undefined;
-        const result = this._deps.decompose(row.gearUid);
+        const result = this._withSilver(refund?.silver ?? 0, () => this._deps.decompose(row.gearUid));
         if (result.ok === true) {
-            if (refund && refund.silver > 0) this._deps.paySilver?.(refund.silver);
             this._selectedGearUid = null;
             this._message = refund && refund.silver > 0
                 ? this._textArgs('ui.gear_bind.swapped', row.name, gearRefundText(refund, this._textArgs))
@@ -170,6 +171,25 @@ export class GearSlotPickController {
                 : result.reason === 'EQUIPPED' && this._bound() ? this._text('ui.gear_bind.equipped_no_decompose') : zh;
         }
         return result;
+    }
+
+    private _paying = 0;
+    private _releaseSaves: (() => Promise<void>) | undefined;
+
+    /** 有銀兩要退時：分解成功才付，銀兩入帳前不落盤，中途關掉就整段沒發生 */
+    private _withSilver<T extends { ok: boolean }>(silver: number, run: () => T): T {
+        if (silver <= 0) return run();
+        if (this._paying++ === 0) this._releaseSaves = this._deps.holdSaves?.();
+        let paid: unknown;
+        try {
+            const result = run();
+            if (result.ok === true) paid = this._deps.paySilver?.(silver);
+            return result;
+        } finally {
+            void Promise.resolve(paid).catch(() => undefined).then(() => {
+                if (--this._paying === 0) void this._releaseSaves?.();
+            });
+        }
     }
 
     /** 目前列表（未開啟時為空）。 */
@@ -216,8 +236,8 @@ export class GearSlotPickController {
         }
         const plan = this.swapPlan(index);
         if (plan && (confirmed?.gearUid !== plan.gearUid || confirmed.oldUid !== plan.oldUid)) return null;
-        const result = this._deps.equip(row.gearUid, this._deps.generalUid(), this._slot);
-        if (plan && result.ok === true && plan.refund.silver > 0) this._deps.paySilver?.(plan.refund.silver);
+        const slot = this._slot;
+        const result = this._withSilver(plan?.refund.silver ?? 0, () => this._deps.equip(row.gearUid, this._deps.generalUid(), slot));
         const generalName = this._deps.generalName?.();
         this._finish(result, this._slot === 'MOUNT' && generalName ? equipHorseLine(row.name, generalName) : `已穿上 ${row.name}`);
         return result;

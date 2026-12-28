@@ -1,7 +1,10 @@
 /** 裝備穿上就卸不下來（?gearBind=1）：開關預設關、關著照舊 */
 import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
-import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { PLAYER_SAVE_KEY, PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { LocalApiAdapter } from '../assets/scripts/core/api/localserver/LocalApiAdapter';
+import { registerWalletCommands } from '../assets/scripts/core/api/localserver/WalletCommands';
+import { SilverRoutedWallet } from '../assets/scripts/core/api/localserver/SilverWalletPort';
 import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
@@ -14,6 +17,16 @@ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl
 import { GearSlotPickController } from '../assets/scripts/ui/core/GearSlotPickController';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import type { InventoryRecord } from '../assets/scripts/core/systems/InventoryProjection';
+
+/** 主存檔再寫 n 次之後就中斷（模擬關掉遊戲） */
+class CutStorage extends MemoryStorageAdapter {
+    private _left = Infinity;
+    public cutAfter(n: number): void { this._left = n; }
+    public async set<T>(key: string, value: T): Promise<void> {
+        if (key === PLAYER_SAVE_KEY && this._left-- <= 0) throw new Error('cut');
+        await super.set(key, value);
+    }
+}
 
 export const weaponOf = (rarity: string): string => GEAR_DEFINITIONS.find((d) => d.slot === 'WEAPON' && d.rarity === rarity)!.id;
 
@@ -142,6 +155,51 @@ export function createGearBindSuite(): TestSuite {
         pick.choose(0);
         pick.decomposeSelected();
         assert.equals('50,50', paid.join());
+    });
+
+    suite.test('分解退銀兩和分解同一筆存檔：第二次寫檔中斷後讀回不少銀兩；連點兩次只付一次', async () => {
+        const family = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/data/family-config.json'), 'utf8'));
+        const refund = gearBindRefundOf('SSR');
+        for (const way of ['swap', 'manual']) {
+            await withBind(async () => {
+                const storage = new CutStorage();
+                const open = (): GameSession => {
+                    const s = sessionWith([gear('old', 'SSR', way === 'swap' ? { equippedBy: 'g1', slotId: 'WEAPON' } : {}), gear('new', 'R')]);
+                    s.configureFamily(family);
+                    s.setSaveService(new PlayerSaveService(storage));
+                    return s;
+                };
+                const session = open();
+                await session.save();
+                const api = new LocalApiAdapter({ now: () => 1 });
+                registerWalletCommands(api, () => new SilverRoutedWallet(null, session.silverLedger));
+                const silver0 = session.silverLedger.silverBalance();
+                const bamboo0 = bamboo(session);
+                const pick = new GearSlotPickController({
+                    records: () => session.inventoryRecords, generalUid: () => 'g1', bound: () => true,
+                    equip: (gearUid: string, generalUid: string, slot: 'WEAPON') => session.equipGear(gearUid, generalUid, slot),
+                    decompose: (gearUid: string) => session.decomposeGear(gearUid),
+                    refundOf: (gearUid: string) => session.gearRefundOf(gearUid),
+                    paySilver: (amount: number) => api.cmd('wallet.earn', { currency: 'silver', amount, reason: 'GEAR_DECOMPOSE' }),
+                    holdSaves: () => session.holdActionSaves(),
+                } as never);
+                pick.open('WEAPON');
+                if (way === 'manual') { pick.toggleManage(); pick.choose(pick.rows().findIndex((r) => r.gearUid === 'old')); }
+                const index = pick.rows().findIndex((r) => r.gearUid === 'new');
+                const run = way === 'swap'
+                    ? (plan => () => pick.choose(index, plan))(pick.swapPlan(index)!)
+                    : () => pick.decomposeSelected();
+                storage.cutAfter(1);
+                run();
+                run();
+                await new Promise((r) => setTimeout(r, 20));
+                const back = open();
+                await back.load();
+                assert.isFalse(back.inventoryRecords.some((r) => r.Inventory_ID === 'old'), way);
+                assert.equals(bamboo0 + refund.material, bamboo(back), way);
+                assert.equals(silver0 + refund.silver, back.silverLedger.silverBalance(), way);
+            });
+        }
     });
 
     suite.test('舊的鎖定：不換、不分解、講原因', async () => {

@@ -442,7 +442,8 @@ export class GeneralDetailComposite extends CompositePanel {
             bound: () => gearBindOn(),
             text: (key, zhTW, ...args) => uiString({ key, zhTW, args }),
             refundOf: (gearUid) => services().session.gearRefundOf(gearUid),
-            paySilver: (amount) => { void services().api.cmd('wallet.earn', { currency: 'silver', amount, reason: 'GEAR_DECOMPOSE' }); },
+            paySilver: (amount) => services().api.cmd('wallet.earn', { currency: 'silver', amount, reason: 'GEAR_DECOMPOSE' }),
+            holdSaves: () => services().session.holdActionSaves(),
         });
     }
 
