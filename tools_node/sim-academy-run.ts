@@ -20,6 +20,8 @@ import { applyAcademyStep } from '../assets/scripts/core/systems/nurture/Academy
 import { ACADEMY_GROWTH_RULES, clampMood, midtermGoalMet } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
 import { academyMentorRarityOf, stationAcademyCourses } from '../assets/scripts/core/systems/nurture/AcademyCourseStation';
 import { applyOriginTalent } from '../assets/scripts/core/systems/nurture/AcademyOriginTalent';
+import { ACADEMY_MOOD_POINTS } from '../assets/scripts/core/systems/nurture/AcademyMood';
+import { isInjured, readAcademyInjury } from '../assets/scripts/core/systems/nurture/AcademyInjury';
 import { ACADEMY_SUMMER_CAMP_POLICIES, summerCampStartTurn, type AcademySummerCampPolicy } from '../assets/scripts/core/systems/nurture/AcademySummerCamp';
 import { pickAcademySummerEvent } from '../assets/scripts/core/systems/nurture/AcademySummerEventPicker';
 import { applyAcademySummerEvent } from '../assets/scripts/ui/core/AcademyFlowWiring';
@@ -41,7 +43,7 @@ import {
     type AcademyActionPayload, type AcademyStateSnapshot, type AcademyStatKey,
 } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 
-export const POLICIES = ['random', 'greedy', 'mood', 'rainbow'] as const;
+export const POLICIES = ['random', 'greedy', 'mood', 'rainbow', 'expert'] as const;
 export type Policy = typeof POLICIES[number];
 const ENABLE_NAMES = ['aptitude', 'hidden', 'secret', 'summer-grad', 'support-bond'] as const;
 type Stats = Record<AcademyStatKey, number>;
@@ -67,23 +69,26 @@ export interface SimOptions {
     lineage: boolean;
     alloc: 'lowest' | 'highest' | 'even' | 'none';
     enable: string[];
+    moodPoints: boolean;
+    /** 只改 sim 記憶體內的期中門檻（五項總和）；null＝用 academy-growth-rules.json */
+    midtermGoal: number | null;
 }
 
 export const DEFAULT_OPTIONS: SimOptions = {
     runs: 200, seed: 'base', student: 'random', policies: ['random', 'greedy', 'mood'],
     mentors: 'xun-yu,guo-jia,chen-qun', rarity: 'R', bond: 0, age: 15, origin: null,
-    restEnergy: ACADEMY_GROWTH_RULES.energy.trainCost.max + 5, restMood: 50, event: 'random',
+    restEnergy: ACADEMY_GROWTH_RULES.energy.trainCost.max + 5, restMood: 30, event: 'random',
     outing: 'season', recuperate: 0, camp: 'auto', festival: true, canteen: false, lineage: true,
-    alloc: 'lowest', enable: [],
+    alloc: 'lowest', enable: [], moodPoints: false, midtermGoal: null,
 };
 
 export interface SimRow {
     run: number; policy: Policy; seed: string; studentId: string;
     start: Stats; grad: Stats; final: Stats;
     total: number; ratingScore: number; grade: string; gradeAfterAlloc: string;
-    midtermMet: boolean; mood: number; moodAvg: number;
+    midtermMet: boolean; mood: number; moodAvg: number; injuries: number;
     events: number; seasonEvents: number; schoolEvents: number; gambleEvents: number; clubEvents: number; summerEvents: number; hiddenEvents: number; secretEvents: number;
-    debates: number; trains: number; failures: number; rainbows: number; rests: number; outings: number; recuperates: number;
+    debates: number; trains: number; failures: number; rainbows: number; rests: number; outings: number; recuperates: number; moodJumps: number; injuries: number;
     camp: string; festivalRank: number; rivalWins: number; allocPoints: number; allocUsed: number;
 }
 
@@ -174,9 +179,32 @@ const statsCopy = (s: Readonly<Stats>): Stats => ({ str: s.str, lea: s.lea, int:
 const sumStats = (s: Readonly<Stats>): number => ACADEMY_STAT_KEYS.reduce((a, k) => a + s[k], 0);
 const lowestStat = (s: Readonly<Stats>): AcademyStatKey => ACADEMY_STAT_KEYS.reduce((a, k) => (s[k] < s[a] ? k : a), ACADEMY_STAT_KEYS[0]);
 
-function chooseAction(s: AcademyStateSnapshot, policy: Policy, opt: SimOptions, rand: () => number): AcademyActionPayload {
+/**
+ * expert（高手）決策規則（只用既有合法行為：REST／TRAIN／OUTING）：
+ * 1. 精力低於 restEnergy 就休息（與所有策略相同）。
+ * 2. 最近 6 次訓練（休息後清空）中，失敗率 ≥ 50% 且至少 3 筆，才休息；心情低本身不觸發休息。
+ * 3. 訓練目標：期中前（回合 ≤ midtermGoal.turn）且五項總和未達門檻時，選「期望增益」最大的屬性
+ *    （彩圈數×1000＋加成％，同 rainbow 的評分）；其餘時候選最低屬性（補平衡，利於期末加點）。
+ * 外出（心情 < restMood 且本季未外出）由 runOne 處理，不在這裡。
+ */
+function expertTarget(s: AcademyStateSnapshot): AcademyStatKey {
+    const goal = ACADEMY_GROWTH_RULES.midtermGoal;
+    if (s.currentTurn <= goal.turn && sumStats(s.stats) < goal.fiveStatTotalAtLeast) {
+        const station = stationAcademyCourses(s);
+        const score = (k: AcademyStatKey): number => station[k].rainbowCount * 1000 + station[k].bonusPct;
+        return ACADEMY_STAT_KEYS.reduce((a, k) => (score(k) > score(a) ? k : a), ACADEMY_STAT_KEYS[0]);
+    }
+    return lowestStat(s.stats);
+}
+
+function chooseAction(s: AcademyStateSnapshot, policy: Policy, opt: SimOptions, rand: () => number, recent: readonly boolean[]): AcademyActionPayload {
     const rest: AcademyActionPayload = { actionType: 'REST' };
     if (s.energy < opt.restEnergy) return rest;
+    if (policy === 'expert') {
+        const fails = recent.filter((f) => f).length;
+        if (recent.length >= 3 && fails / recent.length >= 0.5) return rest;
+        return { actionType: 'TRAIN', targetStat: expertTarget(s) };
+    }
     if (policy === 'mood' && clampMood(s.mood) < opt.restMood) return rest;
     let target: AcademyStatKey;
     if (policy === 'random') target = ACADEMY_STAT_KEYS[Math.floor(rand() * ACADEMY_STAT_KEYS.length)];
@@ -227,25 +255,35 @@ export function runOne(opt: SimOptions, index: number, policy: Policy): SimRow {
         ? defs.map((d) => ({ cardId: d.generalId, bondKey: d.generalId })) : [];
     const start = statsCopy(s.stats);
 
-    const n = { seasonEvents: 0, schoolEvents: 0, gambleEvents: 0, clubEvents: 0, summerEvents: 0, debates: 0, trains: 0, failures: 0, rainbows: 0, rests: 0, outings: 0, recuperates: 0 };
+    const n = { seasonEvents: 0, schoolEvents: 0, gambleEvents: 0, clubEvents: 0, summerEvents: 0, debates: 0, trains: 0, failures: 0, rainbows: 0, rests: 0, outings: 0, recuperates: 0, moodJumps: 0, injuries: 0 };
+    /** 只統計：單次狀態變化心情跳動超過 20 點就計 1 次；由未受傷變成受傷就計 1 次受傷（不影響結果） */
+    const noteMood = (prev: AcademyStateSnapshot, next: AcademyStateSnapshot): void => {
+        if (Math.abs(clampMood(next.mood) - clampMood(prev.mood)) > 20) n.moodJumps++;
+        if (!isInjured(readAcademyInjury(prev.injury)) && isInjured(readAcademyInjury(next.injury))) n.injuries++;
+    };
     let camp = '';
     let festivalRank = 0;
     let midtermMet = false;
     let moodSum = 0;
     let moodCount = 0;
     const outedSeasons = new Set<number>();
+    /** expert 用：最近訓練是否失敗（休息後清空） */
+    const recent: boolean[] = [];
     const perSeason = ACADEMY_GROWTH_RULES.seasonEvent.turnsPerSeason;
 
     const step = (action: AcademyActionPayload): void => {
         const before = s;
         const out = applyAcademyStep({ committed: before, before, action: null, acknowledged: true }, { action, supportBondMentors: bondMentors });
         s = out.record.committed;
+        noteMood(before, s);
     };
 
     const playFestival = (): void => {
         const result = academyFestivalResultOf(s, academyFestivalCast(s.prngSeedHex, childId));
         festivalRank = result.rank;
+        const beforeFest = s;
         s = claimAcademyFestivalReward(s, result, defs.map((d) => d.generalId));
+        noteMood(beforeFest, s);
     };
 
     for (let guard = 0; !s.graduated; guard++) {
@@ -271,14 +309,16 @@ export function runOne(opt: SimOptions, index: number, policy: Policy): SimRow {
             catch { step({ actionType: 'GIMMICK_INTERACT', selectedOptionId: auto }); }
             continue;
         }
-        if (opt.canteen) { const meal = eatCanteenDish(s); if (meal) s = meal.snapshot; }
+        if (opt.canteen) { const meal = eatCanteenDish(s); if (meal) { noteMood(s, meal.snapshot); s = meal.snapshot; } }
         if (opt.camp !== 'off' && !camp && s.currentTurn >= summerCampStartTurn()) {
             const campPolicy: AcademySummerCampPolicy = opt.camp === 'auto'
                 ? ACADEMY_SUMMER_CAMP_POLICIES[Math.floor(eventRand() * ACADEMY_SUMMER_CAMP_POLICIES.length)] : opt.camp;
             try {
+                const beforeCamp = s;
                 const next = startAcademySummerCamp(s, campPolicy);
                 const rootKey = next.inheritSeedHex ?? `${next.clanUuid}|${next.childId}|${next.academyId}`;
                 s = applyAcademySummerEvent(next, pickAcademySummerEvent(rootKey, next.currentTurn, campPolicy, { mood: clampMood(next.mood), energy: next.energy }));
+                noteMood(beforeCamp, s);
                 camp = campPolicy;
                 n.summerEvents++;
             } catch (e) {
@@ -287,7 +327,9 @@ export function runOne(opt: SimOptions, index: number, policy: Policy): SimRow {
         }
         const turn = s.currentTurn;
         const season = Math.floor((turn - 1) / perSeason);
-        if (opt.outing === 'season' && !outedSeasons.has(season)) {
+        // expert：心情低於 restMood 才外出（一季最多一次）；其他策略沿用季初外出
+        const wantOuting = opt.outing === 'season' && (policy === 'expert' ? clampMood(s.mood) < opt.restMood : true);
+        if (wantOuting && !outedSeasons.has(season)) {
             outedSeasons.add(season);
             try { step({ actionType: 'OUTING' }); n.outings++; continue; }
             catch (e) { if (!(e instanceof AcademyActionError)) throw e; }
@@ -296,13 +338,15 @@ export function runOne(opt: SimOptions, index: number, policy: Policy): SimRow {
             try { step({ actionType: 'RECUPERATE' }); n.recuperates++; continue; }
             catch (e) { if (!(e instanceof AcademyActionError)) throw e; }
         }
-        const action = chooseAction(s, policy, opt, rand);
+        const action = chooseAction(s, policy, opt, rand, recent);
         step(action);
-        if (action.actionType === 'REST') n.rests++;
+        if (action.actionType === 'REST') { n.rests++; recent.length = 0; }
         else {
             n.trains++;
             if (s.lastTrainFx?.failed) n.failures++;
             if (s.lastTrainFx?.rainbow) n.rainbows++;
+            recent.push(!!s.lastTrainFx?.failed);
+            if (recent.length > 6) recent.shift();
         }
         moodSum += clampMood(s.mood);
         moodCount++;
@@ -350,8 +394,13 @@ export function summarize(rows: readonly SimRow[]): Record<string, unknown> {
         for (const r of rs) grades[r.grade]++;
         const metrics: Record<string, unknown> = {};
         for (const k of ACADEMY_STAT_KEYS) metrics[k] = distribution(rs.map((r) => r.final[k]));
-        for (const k of ['total', 'ratingScore', 'mood', 'moodAvg', 'events', 'failures', 'rainbows', 'allocPoints'] as const) metrics[k] = distribution(rs.map((r) => r[k]));
-        out[policy] = { runs: rs.length, grades, midtermMetRate: rs.filter((r) => r.midtermMet).length / rs.length, metrics };
+        for (const k of ['total', 'ratingScore', 'mood', 'moodAvg', 'events', 'failures', 'trains', 'rainbows', 'allocPoints', 'rests', 'moodJumps', 'injuries'] as const) metrics[k] = distribution(rs.map((r) => r[k]));
+        out[policy] = {
+            runs: rs.length, grades, midtermMetRate: rs.filter((r) => r.midtermMet).length / rs.length,
+            /** 至少受傷一次的局比例 */
+            injuredRunRate: rs.filter((r) => r.injuries > 0).length / rs.length,
+            metrics,
+        };
     }
     return out;
 }
@@ -406,6 +455,8 @@ export function parseArgs(argv: readonly string[]): { opt: SimOptions; out: stri
         else if (k === 'lineage') opt.lineage = onOff(k, v);
         else if (k === 'alloc') opt.alloc = pick(k, v, ['lowest', 'highest', 'even', 'none']);
         else if (k === 'enable') opt.enable = v.split(',');
+        else if (k === 'mood-points') opt.moodPoints = onOff(k, v);
+        else if (k === 'midterm-goal') opt.midtermGoal = num(k, v);
         else if (k === 'out') out = v;
         else throw new Error(`不認得的參數 --${k}`);
     }
@@ -417,6 +468,10 @@ export function parseArgs(argv: readonly string[]): { opt: SimOptions; out: stri
 function main(): void {
     const { opt, out } = parseArgs(process.argv.slice(2));
     enableFlags(opt.enable);
+    ACADEMY_MOOD_POINTS.enabled = opt.moodPoints;
+    // 門檻敏感度：只改記憶體內的判定值，不寫 json
+    if (opt.midtermGoal !== null) ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast = opt.midtermGoal;
+    console.error(`期中門檻（五項總和）：${ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast}`);
     const t0 = Date.now();
     const rows: SimRow[] = [];
     for (const policy of opt.policies) for (let i = 0; i < opt.runs; i++) rows.push(runOne(opt, i, policy));
