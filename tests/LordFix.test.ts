@@ -60,5 +60,13 @@ export function createLordFixSuite(): TestSuite {
         assert.equals('{}', JSON.stringify(hide.playerDelta));
         assert.equals('與孫權關係 −9,換季時已生效：與孫權關係 −1', hide.lines.map((l) => l.text).join());
     });
+    suite.test('清單預覽和按下後的飄字是同一組', () => {
+        for (const mode of [undefined, 'write', 'hide'] as const) {
+            const c = run(mode);
+            c.enqueue([event]);
+            const preview = c.linesFor(event, c.options[0]).map((l) => l.text).join();
+            assert.equals(preview, c.choose('fight')!.lines.map((l) => l.text).join());
+        }
+    });
     return suite;
 }

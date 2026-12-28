@@ -13,7 +13,6 @@ import {
 import {
     LordInteractionController,
     buildInteractionView,
-    describeEffects,
     normalizeChoices,
     type FactionStatTable,
     type FloatLine,
@@ -143,7 +142,7 @@ export class LordInteractionFlow {
     public upcoming(): UpcomingVisit[] {
         return this.controller.pendingEvents.map((event) => ({
             view: buildInteractionView(event, this.deps.profileOf(event.actorFactionId), this.deps.t),
-            effects: normalizeChoices(event).map((c) => describeEffects([...(event.effects ?? []), ...c.effects], this.deps.nameOf)),
+            effects: normalizeChoices(event).map((c) => this.controller.linesFor(event, c)),
         }));
     }
 

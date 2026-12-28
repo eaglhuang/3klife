@@ -282,6 +282,12 @@ export class LordInteractionController {
         return this.current ? normalizeChoices(this.current) : [];
     }
 
+    /** 某件事按某個選項時要顯示的效果行（清單預覽與按下後的飄字共用） */
+    linesFor(event: LordInteractionEvent, choice: InteractionChoice): FloatLine[] {
+        if (this.fix) return lordEffectLines(planLordEffects(this.fix.mode, event.effects ?? [], choice.effects), this.nameOf, this.fix.tr);
+        return describeEffects([...(event.effects ?? []), ...choice.effects], this.nameOf);
+    }
+
     choose(choiceId: string): ChoiceResult | null {
         const choice = this.options.find((c) => c.id === choiceId);
         const current = this.current;
@@ -295,7 +301,7 @@ export class LordInteractionController {
             table: this.table,
             playerDelta: playerDeltaOf(effects),
             nationDelta: effects.filter((e) => e.factionId !== 'player' && e.delta !== 0),
-            lines: plan && this.fix ? lordEffectLines(plan, this.nameOf, this.fix.tr) : describeEffects(effects, this.nameOf),
+            lines: this.linesFor(current, choice),
             reaction,
             next: this.queue.advance(),
         };
