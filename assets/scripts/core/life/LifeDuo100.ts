@@ -11,12 +11,12 @@
 import type { GeneralConfig } from '../models/GeneralUnit';
 import { isGeneralDead } from '../systems/GeneralAging';
 import { hashSeed } from './LifeSeedRng';
+import { ADULT_ONLY_AGE } from '../../shared/rules/AgeGate';
 
 export type Duo100Relation = 'stranger' | 'acquaintance' | 'friend' | 'rival' | 'spouse' | 'sworn' | 'family';
 /** 由呼叫端給的基礎關係（不含「認識」；認識由好感／互動紀錄推得） */
 export type Duo100BaseRelation = 'stranger' | 'friend' | 'rival' | 'spouse' | 'sworn' | 'family';
 
-export const DUO100_ROMANCE_MIN_AGE = 18;
 export const DUO100_PLAY_MIN_AGE = 16;
 
 export interface Duo100Choice { textKey: string; resultKey: string; affinity: number }
@@ -89,7 +89,7 @@ export function duo100AffinityGain(item: Duo100Item, choiceIndex: number): numbe
 }
 
 function minAgeOf(item: Duo100Item): number {
-    return item.romance ? DUO100_ROMANCE_MIN_AGE : DUO100_PLAY_MIN_AGE;
+    return item.romance ? ADULT_ONLY_AGE : DUO100_PLAY_MIN_AGE;
 }
 
 function eligiblePair(item: Duo100Item, a: Duo100Person, b: Duo100Person, relation: Duo100Relation): boolean {
