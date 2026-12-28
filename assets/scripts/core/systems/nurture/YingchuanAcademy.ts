@@ -361,6 +361,7 @@ export interface YingchuanSeatHireDeps {
 export type YingchuanSeatHireReason =
     | 'SEAT_OUT_OF_RANGE'
     | 'SEAT_NOT_VACANT'
+    | 'SEAT_GAP'
     | 'INVALID_CANDIDATE'
     | 'ALREADY_SEATED'
     | 'NOT_IN_ROSTER'
@@ -396,9 +397,12 @@ export function assignSingleMentorSeat(
 ): YingchuanSeatHireResult {
     const fail = (reason: YingchuanSeatHireReason): YingchuanSeatHireResult => ({ ok: false, reason });
     const mentors = (yingchuanStateOf(state).mentors ?? []) as readonly (YingchuanMentorSlot | null | undefined)[];
-    if (!Array.isArray(mentors) || !Number.isInteger(seat) || seat < 0 || seat >= mentors.length) return fail('SEAT_OUT_OF_RANGE');
+    const slots = state.mentorSlots ?? YINGCHUAN_MENTOR_SLOTS;
+    if (!Array.isArray(mentors) || !Number.isInteger(seat) || seat < 0 || seat >= slots) return fail('SEAT_OUT_OF_RANGE');
     if (!candidate || typeof candidate.generalId !== 'string' || candidate.generalId === '') return fail('INVALID_CANDIDATE');
-    if (computeMentorVacancies(mentors, deps.isInRoster).indexOf(seat) < 0) return fail('SEAT_NOT_VACANT');
+    // 陣列尾端未滿的空槽（陣列無該索引、索引 < 座位上限）視為空位；只能依序補，中間跳格會留下洞，擋下
+    if (seat > mentors.length) return fail('SEAT_GAP');
+    if (seat < mentors.length && computeMentorVacancies(mentors, deps.isInRoster).indexOf(seat) < 0) return fail('SEAT_NOT_VACANT');
     const id = candidate.generalId;
     const cardId = 'cardId' in candidate && typeof candidate.cardId === 'string' && candidate.cardId !== '' ? candidate.cardId : null;
     if (mentors.some((m) => !!m && (m.generalId === id || (cardId !== null && (m as { uid?: unknown }).uid === SUPPORT_CARD_MENTOR_UID_PREFIX + cardId)))) return fail('ALREADY_SEATED');

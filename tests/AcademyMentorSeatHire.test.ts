@@ -215,5 +215,23 @@ export function createAcademyMentorSeatHireSuite(): TestSuite {
         assert.equals('ALREADY_TEACHING', (teaching as { reason: YingchuanSeatHireReason }).reason);
     });
 
+    suite.test('T9 未滿的空槽（陣列無該索引、座位上限內）視為空位：尾端依序補成功；跳格擋下、不寫入', () => {
+        // 只指派一位（陣列長 1），座位上限預設 3：索引 1 是尾端空槽
+        const s = assignYingchuanMentors(createAcademySnapshot({ ...ADMISSION, childId: 'child-tail' }, YINGCHUAN_GIMMICK), [XUN]);
+        assert.equals(1, yingchuanStateOf(s).mentors.length);
+        const tail = assignSingleMentorSeat(s, 1, CHEN, deps());
+        assert.isTrue(tail.ok, '尾端空槽應成功');
+        if (tail.ok) {
+            assert.equals(2, yingchuanStateOf(tail.state).mentors.length);
+            assert.equals(CHEN.generalId, yingchuanStateOf(tail.state).mentors[1].generalId);
+        }
+        // 索引 2 會跨過空的索引 1 → 擋下，不留洞
+        const before = JSON.stringify(s);
+        const gap = assignSingleMentorSeat(s, 2, CHEN, deps());
+        assert.isFalse(gap.ok, '跳格應失敗');
+        assert.equals('SEAT_GAP', (gap as { reason: YingchuanSeatHireReason }).reason);
+        assert.equals(before, JSON.stringify(s), '跳格不寫入');
+    });
+
     return suite;
 }
