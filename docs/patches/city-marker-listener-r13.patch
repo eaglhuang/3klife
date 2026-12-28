@@ -1,0 +1,125 @@
+diff --git a/assets/scripts/ui/core/SeasonMarkerFeed.ts b/assets/scripts/ui/core/SeasonMarkerFeed.ts
+new file mode 100644
+index 0000000000..12577c7388
+--- /dev/null
++++ b/assets/scripts/ui/core/SeasonMarkerFeed.ts
+@@ -0,0 +1,26 @@
++/**
++ * SeasonMarkerFeed — 城旁標記的本季事件彙整。
++ * 兩個來源：他國來犯（RivalSeasonEvents，有來犯才發）與天下大勢季報（每季都發）。
++ * 同一季兩次取走的事件併在一起畫，順序誰先誰後都一樣；換季就從頭來。
++ */
++export interface SeasonMarkerFeedPort<E> {
++    season: () => number;
++    /** 取走事件總線（取過就空） */
++    drain: () => E[];
++    refresh: (events: readonly E[]) => void;
++}
++
++export function createSeasonMarkerFeed<E>(port: SeasonMarkerFeedPort<E>): (fallback?: readonly E[]) => void {
++    let season = -1;
++    let events: E[] = [];
++    let fromBus = false;
++    return (fallback) => {
++        const now = port.season();
++        if (now !== season) { season = now; events = []; fromBus = false; }
++        const drained = port.drain();
++        // 總線是超集：有就用總線的；整季都取不到才退回呼叫端帶來的內容
++        if (drained.length > 0) { events = fromBus ? events.concat(drained) : drained; fromBus = true; }
++        else if (!fromBus && fallback && fallback.length > 0) events = fallback.slice();
++        port.refresh(events);
++    };
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 99f59bde3e..f5fdd8331a 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -1,3 +1,4 @@
++import { createSeasonMarkerFeed } from '../core/SeasonMarkerFeed';
+ import { saveFailedHintText, showSeasonUnsaved } from '../components/SaveFailedNotice';
+ import { featureIntroLabel, featureIntroOpened } from '../shared/FeatureIntroUi';
+ import { intelEchoes } from '../../core/systems/IntelEcho';
+@@ -7141,14 +7142,20 @@ export class LobbyScene extends Component {
+             this._refreshHallMapOwners();
+             // PROG-2-12560：大廳關閉期間累積的季事件留在總線上，重開時唯讀補一次城旁標記（不取走，讓演出端照常消費）
+             this._lobbyHall?.refreshCityEvents(hallMapEventsOf(services().session.peekWorldEvents(), config));
+-            this._sessionEventUnsubscribers.push(
+-                services().event.on(GAME_SESSION_EVENTS.RivalSeasonEvents, (payload?: unknown) => {
+-                    // 季事件總線（PROG-2-10480）是超集：優先取走，取不到才退回 payload（季演出 PROG-11256）
+-                    const drained = services().session.drainWorldEvents();
+-                    const events = drained.length > 0 ? drained : ((payload as RivalSeasonEventsPayload | undefined)?.events ?? []);
++            // 有他國來犯才有 RivalSeasonEvents；沒來犯的季度靠天下大勢季報補畫
++            const feed = createSeasonMarkerFeed({
++                season: () => services().session.gameTime.totalSeasonsElapsed,
++                drain: () => services().session.drainWorldEvents(),
++                refresh: (events) => {
+                     this._refreshHallMapOwners?.();
+                     this._lobbyHall?.refreshCityEvents(hallMapEventsOf(events, config));
++                },
++            });
++            this._sessionEventUnsubscribers.push(
++                services().event.on(GAME_SESSION_EVENTS.RivalSeasonEvents, (payload?: unknown) => {
++                    feed((payload as RivalSeasonEventsPayload | undefined)?.events as Parameters<typeof feed>[0]);
+                 }),
++                services().event.on(GAME_SESSION_EVENTS.WorldSeasonReport, () => { feed(); }),
+             );
+         }
+         // 殿內是背景才掛上來的，晚於季報／日報等彈窗；掛好後把已開的彈窗抬回殿內之上（PROG-2-11137）
+diff --git a/tests/SeasonMarkerFeed.test.ts b/tests/SeasonMarkerFeed.test.ts
+new file mode 100644
+index 0000000000..4973f5b129
+--- /dev/null
++++ b/tests/SeasonMarkerFeed.test.ts
+@@ -0,0 +1,52 @@
++/**
++ * 城旁標記彙整：沒有來犯的季度也畫；兩個來源先後都併齊；換季清掉；沒接事件條件。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { createSeasonMarkerFeed } from '../assets/scripts/ui/core/SeasonMarkerFeed';
++import { GameSession, GAME_SESSION_EVENTS } from '../assets/scripts/core/managers/GameSession';
++
++function rig() {
++    let season = 1;
++    const bus: string[] = [];
++    let shown: readonly string[] = [];
++    const feed = createSeasonMarkerFeed<string>({ season: () => season, drain: () => bus.splice(0), refresh: (e) => { shown = e; } });
++    return { feed, bus, shown: () => shown.join(), next: () => { season++; } };
++}
++
++export function createSeasonMarkerFeedSuite(): TestSuite {
++    const suite = new TestSuite('SeasonMarkerFeed（城旁標記）');
++
++    suite.test('來犯先發、季報後發：兩批併在一起；換季從頭', () => {
++        const r = rig();
++        r.bus.push('attack'); r.feed(['fallback']);
++        r.bus.push('world'); r.feed();
++        assert.equals('attack,world', r.shown());
++        r.next(); r.bus.push('next'); r.feed();
++        assert.equals('next', r.shown());
++    });
++
++    suite.test('總線沒東西才用帶來的內容；上一季的不留到下一季', () => {
++        const r = rig();
++        r.feed(['fallback']);
++        assert.equals('fallback', r.shown());
++        r.next(); r.feed();
++        assert.equals('', r.shown());
++    });
++
++    suite.test('沒有他國來犯的季度：季報發出時總線拿得到本季大勢', async () => {
++        const session = new GameSession();
++        session.setAutoSave(false);
++        const got: string[] = [];
++        let shown = 0;
++        const feed = createSeasonMarkerFeed({ season: () => session.gameTime.totalSeasonsElapsed, drain: () => session.drainWorldEvents(), refresh: (e) => { shown = e.length; } });
++        session.setEventEmitter({ emit: (name: string) => {
++            got.push(name);
++            if (name === GAME_SESSION_EVENTS.WorldSeasonReport) feed();
++        } });
++        await session.advanceSeason();
++        assert.isFalse(got.includes(GAME_SESSION_EVENTS.RivalSeasonEvents), '前提：本季沒有來犯');
++        assert.isTrue(shown > 0, '標記有資料');
++    });
++
++    return suite;
++}
