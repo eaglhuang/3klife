@@ -1,0 +1,70 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 79ea338e22..95386bf9fe 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -667,6 +667,8 @@ export const GAME_SESSION_EVENTS = {
+     GeneralPassedPeak: 'game-session-general-passed-peak',
+     /** payload: EraResetEvent（每 60 月一次；目前只發訊號，領土/外交/AI 重置待世界沙盤接入，TIME-10） */
+     EraReset: 'game-session-era-reset',
++    /** 天下大亂真的重排了版圖（大廳提示聽這個；EraReset 是每五年的週期事件） */
++    EraReshuffled: 'game-session-era-reshuffled',
+     /** payload: { nationId: string }（他國新成為霸主，G-1 稱霸提示，PROG-2-1710） */
+     RivalHegemonRose: 'game-session-rival-hegemon-rose',
+     /** payload: RivalSeasonEventsPayload（本季他國來犯與迎戰結果；大廳勢力圖據此逐州聚焦，UI-2-0130） */
+@@ -6433,7 +6435,10 @@ export class GameSession implements AcademyRecordPort {
+         const shift = applyEraShiftByCities(world, this._clock.state.totalSeasonsElapsed, this._territories.length,
+             worldTableOn() ? this._worldSave.worldCities : undefined, this.playerHallMapSeat);
+         this._rivals = shift.world;
+-        if (shift.reshuffled) this._applyEraReshuffle(shift.cities);
++        if (shift.reshuffled) {
++            this._applyEraReshuffle(shift.cities);
++            this._emit(GAME_SESSION_EVENTS.EraReshuffled, {});
++        }
+         const events = resolveRivalPlayerEvents(this._rivals, this._clock.state.totalSeasonsElapsed, { troops: this._military.cityTroops, food: this._military.food }, this._random, loadWorldStageData().personalities);
+         this._rivals = events.world;
+         this._releaseStaleHomeWars();
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index cedbc2920e..7155867207 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -3676,7 +3676,7 @@ export class LobbyScene extends Component {
+             }),
+             event.on(GAME_SESSION_EVENTS.SeasonAdvanced, () => { this._refreshNurtureFlow(); }),
+             // G-1 天下大亂文案（doc_spec_0020，PROG-2-1708）
+-            event.on(GAME_SESSION_EVENTS.EraReset, () => {
++            event.on(GAME_SESSION_EVENTS.EraReshuffled, () => {
+                 services().event.emit('SHOW_TOAST', { message: ERA_SHIFT_TEXT, duration: 4, level: 'important', lobby: true });
+                 services().event.emit('SHOW_TOAST', { message: OFFICER_ERA_KEPT_LINE, duration: 3, lobby: true });
+             }),
+diff --git a/tests/EraShiftByCities.test.ts b/tests/EraShiftByCities.test.ts
+index 9329a9d06a..a2694f8ddf 100644
+--- a/tests/EraShiftByCities.test.ts
++++ b/tests/EraShiftByCities.test.ts
+@@ -1,4 +1,4 @@
+-import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { GameSession, GAME_SESSION_EVENTS } from '../assets/scripts/core/managers/GameSession';
+ import { applyEraShiftByCities, strongestLordCityRatio } from '../assets/scripts/core/systems/EraShiftByCities';
+ import { applyEraShift, createRivalWorld, type RivalWorld } from '../assets/scripts/core/systems/RivalNations';
+ import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
+@@ -63,14 +63,20 @@ export function createEraShiftByCitiesSuite(): TestSuite {
+             const cities = table('player', 5, 'wu');
+             const mine = Object.keys(cities).filter((id) => cities[id].ownerId === 'player');
+             inner._worldSave = { ...inner._worldSave, worldCities: cities, worldWars: [], worldPacts: [{ a: 'shu', b: 'wu', relation: 5, alliedUntil: 99, truceUntil: 99, grudgeA: 0, grudgeB: 0 }] };
++            let told = 0;
++            const emit = (session as unknown as { _emit(n: string, p: unknown): void })._emit.bind(session);
++            (session as unknown as { _emit(n: string, p: unknown): void })._emit = (n, p) => { if (n === GAME_SESSION_EVENTS.EraReshuffled) told++; emit(n, p); };
+             await session.advanceSeason();
++            assert.equals(1, told, '真的重排才提示');
+             const after = inner._worldSave;
+             for (const id of mine) assert.equals('player', after.worldCities[id].ownerId, id);
+             assert.equals(0, (after.worldWars ?? []).length + (after.worldPacts ?? []).length);
+             assert.isTrue(strongestLordCityRatio(after.worldCities) < 0.9);
+             assert.isTrue(session.pendingLordDefense() === null);
+             assert.isTrue(session.rivals.nations.every((n) => !n.allied && !n.atWar));
+-            await session.advanceSeason();
++            // 之後沒重排：跨過第 20 季（五年週期事件照發）也不再提示
++            for (let q = 0; q < 17; q++) await session.advanceSeason();
++            assert.equals(1, told);
+         } finally { setWorldTableOnForTest(false); }
+     });
+ 
