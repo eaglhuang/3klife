@@ -1,0 +1,245 @@
+diff --git a/assets/scripts/ui/coreux/UxPainter.ts b/assets/scripts/ui/coreux/UxPainter.ts
+index 2072aeeb43..c483dfb43c 100644
+--- a/assets/scripts/ui/coreux/UxPainter.ts
++++ b/assets/scripts/ui/coreux/UxPainter.ts
+@@ -16,6 +16,7 @@ import { MaterialPlate } from '../components/MaterialPlate';
+ import { currentScreenCssScale } from '../core/ReadableText';
+ import { paintBondRing } from '../core/AcademyStageNodes';
+ import { academyIconCandidates, loadAcademyIcon } from '../core/AcademyIconMap';
++import type { Lease, ResourceScope } from '../../core/systems/ResourceScope';
+ import { faceCropOf } from '../life/LifeActorHead';
+ import { generalGenderOf, generalHeadArtPaths, borrowAvatarTalkHead, borrowGeneralAvatar, borrowGeneralChibi, borrowGeneralPortrait } from '../core/GeneralAvatarLoader';
+ import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
+@@ -32,7 +33,7 @@ interface TextSlot extends Slot { label: Label }
+ /** bust＝說話的人大頭用半身像：bustView 是遮罩方框，bustImg 放整張半身像（裁頭肩靠位移與放大）；handle 由 BigImageCache 持有；gen 讓晚到的回呼作廢 */
+ interface HeadSlot extends Slot { g: Graphics; face: Sprite; ring: Graphics; bond: Graphics; hide: boolean; bondTier: BondRingTier; opacity: UIOpacity; id: string | null; size: number; square: boolean; bust: boolean; gen: number; bustView: Node; bustImg: Sprite; bustHandle: BigImageHandle<SpriteFrame> | null; shared: boolean; art: GeneralArtView | null }
+ interface ImageSlot extends Slot { view: Node; mask: Mask | null; bg: Sprite; hero: Sprite; edge: Graphics; rims: Sprite[]; path: string; want: string; heroId: string; handle: BigImageHandle<SpriteFrame> | null; rect: UxImage | null; failed: boolean; miss: { paper: Graphics; label: Label } | null; tapOn: boolean; tap: () => void; down: () => void; up: () => void }
+-interface IconSlot extends Slot { sprite: Sprite; opacity: UIOpacity; miss: Label; key: string; loaded: boolean }
++interface IconSlot extends Slot { sprite: Sprite; opacity: UIOpacity; miss: Label; key: string; loaded: boolean; lease: Lease<SpriteFrame> | null }
+ interface ButtonSlot extends Slot { g: Graphics; button: Button; label: Label; sub: Label; action: string; disabled: boolean; sink: string }
+ 
+ export class UxPainter {
+@@ -45,6 +46,8 @@ export class UxPainter {
+     private readonly _texts: TextSlot[] = [];
+     private readonly _heads: HeadSlot[] = [];
+     private readonly _icons: IconSlot[] = [];
++    /** 學府圖示的借用範圍；每個圖示槽自己持有 lease，換圖或 clear() 時歸還 */
++    private _iconRes: ResourceScope | null = null;
+     /** 滿版底圖與加框圖分開放，底圖不需要遮罩 */
+     private readonly _images: ImageSlot[] = [];
+     private readonly _framed: ImageSlot[] = [];
+@@ -97,6 +100,7 @@ export class UxPainter {
+         this._hide(this._heads, used.head);
+         this._heads.slice(used.head).forEach((slot) => this._dropHead(slot));
+         this._hide(this._icons, used.icon);
++        this._icons.slice(used.icon).forEach((slot) => this._dropIcon(slot));
+         this._hide(this._buttons, used.button);
+         this._hide(this._plates, used.plate);
+         for (const [pool, n] of [[this._images, used.image], [this._framed, used.framed], [this._round, used.round]] as const) {
+@@ -109,7 +113,7 @@ export class UxPainter {
+     public clear(): void {
+         for (const slot of [...this._images, ...this._framed, ...this._round]) this._releaseImage(slot);
+         for (const slot of this._heads) this._dropHead(slot);
+-        for (const slot of this._icons) { slot.key = ''; slot.loaded = false; slot.sprite.spriteFrame = null; }
++        for (const slot of this._icons) this._dropIcon(slot);
+     }
+ 
+     /** 按住（on）時整組下沉 3、影子藏起；放開還原 */
+@@ -490,7 +494,7 @@ export class UxPainter {
+             const sprite = this._child('Img', node).addComponent(Sprite);
+             sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+             const miss = this._newLabel(this._child('Miss', node));
+-            slot = this._icons[i] = { node, sprite, opacity: node.addComponent(UIOpacity), miss, key: '', loaded: false };
++            slot = this._icons[i] = { node, sprite, opacity: node.addComponent(UIOpacity), miss, key: '', loaded: false, lease: null };
+         }
+         slot.opacity.opacity = item.faded ? 110 : 255;
+         slot.sprite.node.getComponent(UITransform)!.setContentSize(item.w, item.h);
+@@ -503,19 +507,37 @@ export class UxPainter {
+         }
+         const key = `${item.group}:${item.key}`;
+         if (slot.key === key) return slot;
++        this._dropIcon(slot);
+         slot.key = key;
+-        slot.loaded = false;
+-        slot.sprite.spriteFrame = null;
+         slot.miss.node.active = !!text;
+-        void loadAcademyIcon(academyIconCandidates(item.group, item.key), (path) => services().resource.loadSpriteFrame(path).catch(() => null)).then((frame) => {
+-            if (!frame || !slot.node.isValid || slot.key !== key) return;
+-            slot.sprite.spriteFrame = frame;
++        const res = this._iconScope();
++        void loadAcademyIcon(academyIconCandidates(item.group, item.key), (path) => res.load<SpriteFrame>(path, 'sprite').catch(() => null)).then((lease) => {
++            // 晚到的圖：節點已銷毀、或已換成別的圖／已 clear()，就把這次借的還掉，不寫入
++            if (!lease) return;
++            if (slot.node.isValid === false || slot.key !== key) { lease.release(); return; }
++            slot.lease?.release();
++            slot.lease = lease;
++            slot.sprite.spriteFrame = lease.asset;
+             slot.loaded = true;
+             slot.miss.node.active = false;
+         }).catch(() => undefined);
+         return slot;
+     }
+ 
++    private _iconScope(): ResourceScope {
++        if (!this._iconRes || this._iconRes.disposed) this._iconRes = services().resource.scope('UxPainterIcon');
++        return this._iconRes;
++    }
++
++    /** 先拿掉畫面上的引用，再還借用；key 清空後晚到的載入會被作廢 */
++    private _dropIcon(slot: IconSlot): void {
++        slot.key = '';
++        slot.loaded = false;
++        slot.sprite.spriteFrame = null;
++        slot.lease?.release();
++        slot.lease = null;
++    }
++
+     private _drawDisc(g: Graphics, r: number, silhouette: boolean): void {
+         g.clear();
+         g.fillColor = hex(UX_HEAD.disc);
+diff --git a/tests/UxPainterIconLease.test.ts b/tests/UxPainterIconLease.test.ts
+new file mode 100644
+index 0000000000..7ed8290fab
+--- /dev/null
++++ b/tests/UxPainterIconLease.test.ts
+@@ -0,0 +1,140 @@
++/**
++ * UxPainterIconLease.test.ts — 學府圖示（UxPainter 的 icon 槽）借用與歸還的測試。
++ * 驗證：開關 10 次後借用筆數歸零；關閉後才到的圖不寫入、並歸還；同槽連續觸發兩次不漏還。
++ * 測試內只替換 ServiceLoader.instance 與 cc 節點方法，結束時全部還原。
++ */
++import { Graphics, Node } from 'cc';
++import { assert, TestSuite } from './TestRunner';
++import type { UxFrame, UxIcon } from '../assets/scripts/ui/coreux/UxDraw';
++
++interface FakeLease { asset: { path: string }; path: string; release(): void }
++interface PendingLoad { path: string; ok(): void; fail(): void }
++
++function fakeHub() {
++    const pending: PendingLoad[] = [];
++    const st = { outstanding: 0, loads: 0 };
++    const scope = (name: string) => {
++        const held = new Set<FakeLease>();
++        let disposed = false;
++        return {
++            name,
++            get disposed() { return disposed; },
++            load(path: string): Promise<FakeLease | null> {
++                st.loads++;
++                if (disposed) return Promise.resolve(null);
++                return new Promise<FakeLease | null>((resolve, reject) => pending.push({
++                    path,
++                    ok: () => {
++                        if (disposed) { resolve(null); return; }
++                        let done = false;
++                        const lease: FakeLease = { asset: { path }, path, release: () => {
++                            if (done) return;
++                            done = true; held.delete(lease); st.outstanding--;
++                        } };
++                        held.add(lease); st.outstanding++;
++                        resolve(lease);
++                    },
++                    fail: () => reject(new Error(`fail ${path}`)),
++                }));
++            },
++            dispose() {
++                if (disposed) return;
++                disposed = true;
++                for (const l of [...held]) l.release();
++            },
++        };
++    };
++    const flush = async (): Promise<void> => {
++        pending.splice(0).forEach((p) => p.ok());
++        for (let i = 0; i < 10; i++) await Promise.resolve();
++    };
++    return { resource: { scope }, pending, st, flush };
++}
++
++/** 測試用 cc 節點／繪圖方法補上（只補不存在的；回傳的函式把補過的拿掉） */
++function patchStubNodes(): () => void {
++    const added: Array<[Record<string, unknown>, string]> = [];
++    const nodeProto = Object.getPrototypeOf(new Node('probe')) as Record<string, unknown>;
++    const nodeDefs: Record<string, unknown> = {
++        addChild(this: { children: Node[] }, child: { parent: unknown }) { child.parent = this; this.children.push(child as unknown as Node); },
++        setPosition() { /* no-op */ },
++        setScale() { /* no-op */ },
++        setSiblingIndex() { /* no-op */ },
++    };
++    for (const [key, value] of Object.entries(nodeDefs)) if (!(key in nodeProto)) { nodeProto[key] = value; added.push([nodeProto, key]); }
++    const gProto = Object.getPrototypeOf(new Graphics()) as Record<string, unknown>;
++    for (const key of ['clear', 'stroke', 'roundRect', 'circle', 'ellipse', 'rect', 'fill']) {
++        if (!(key in gProto)) { gProto[key] = () => undefined; added.push([gProto, key]); }
++    }
++    return () => { for (const [proto, key] of added) delete proto[key]; };
++}
++
++const FRAME: UxFrame = { portrait: false, scale: 1, w: 800, h: 600, safe: { x: 0, y: 0, w: 800, h: 600 } };
++const icon = (key: string): UxIcon => ({ k: 'icon', x: 0, y: 0, w: 64, h: 64, group: 'stat', key });
++
++/** 取第 i 個圖示槽的 Sprite 上目前的 spriteFrame */
++function iconFrameOf(painter: { node: Node }, i: number): unknown {
++    const { Sprite } = require('cc') as { Sprite: new () => unknown };
++    const holder = painter.node.children.filter((c) => c.name === 'Icon')[i];
++    const img = holder?.getChildByName('Img');
++    return img ? (img.getComponent(Sprite as never) as unknown as { spriteFrame: unknown }).spriteFrame : undefined;
++}
++
++async function withFake<T>(run: (fake: ReturnType<typeof fakeHub>) => Promise<T>): Promise<T> {
++    const holder = require('../assets/scripts/core/managers/ServiceLoader').ServiceLoader as { instance: unknown };
++    const prev = holder.instance;
++    const fake = fakeHub();
++    holder.instance = { resource: fake.resource };
++    const restore = patchStubNodes();
++    try {
++        return await run(fake);
++    } finally {
++        restore();
++        holder.instance = prev;
++    }
++}
++
++export function createUxPainterIconLeaseSuite(): TestSuite {
++    const suite = new TestSuite('UxPainter 學府圖示借用歸還');
++    const { UxPainter } = require('../assets/scripts/ui/coreux/UxPainter') as typeof import('../assets/scripts/ui/coreux/UxPainter');
++
++    suite.test('開關 10 次後借用筆數回到起點（0）', async () => {
++        await withFake(async (fake) => {
++            const parent = new Node('Host');
++            const painter = new UxPainter(parent, () => undefined);
++            for (let i = 0; i < 10; i++) {
++                painter.render(FRAME, [icon('str')]);
++                await fake.flush();
++                assert.equals(1, fake.st.outstanding, `第 ${i + 1} 次開啟後應借 1 筆`);
++                painter.clear();
++                assert.equals(0, fake.st.outstanding, `第 ${i + 1} 次關閉後應歸零`);
++            }
++        });
++    });
++
++    suite.test('關閉後才到的圖不寫入畫面，並把這次借的還掉', async () => {
++        await withFake(async (fake) => {
++            const painter = new UxPainter(new Node('Host'), () => undefined);
++            painter.render(FRAME, [icon('str')]);
++            painter.clear();
++            await fake.flush();
++            assert.equals(0, fake.st.outstanding);
++            assert.equals(null, iconFrameOf(painter, 0) as null);
++        });
++    });
++
++    suite.test('同一槽連續觸發兩次（換圖）：舊的晚到就還掉，最後只留一筆', async () => {
++        await withFake(async (fake) => {
++            const painter = new UxPainter(new Node('Host'), () => undefined);
++            painter.render(FRAME, [icon('str')]);
++            painter.render(FRAME, [icon('int')]);
++            painter.render(FRAME, [icon('str')]);
++            await fake.flush();
++            assert.equals(1, fake.st.outstanding, '三次觸發只能剩一筆借用');
++            painter.clear();
++            assert.equals(0, fake.st.outstanding, 'clear 後不漏還');
++        });
++    });
++
++    return suite;
++}
