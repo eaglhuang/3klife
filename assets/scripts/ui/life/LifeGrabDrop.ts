@@ -20,7 +20,17 @@ export interface GrabDropConfig {
 }
 
 /** 未成年拖不進去的店 */
-export const ADULT_ONLY_VENUES: readonly string[] = ['mkt_tavern'];
+export const ADULT_ONLY_VENUES: readonly string[] = ['mkt_tavern', 'mkt_gamble'];
+
+/** 賭坊裡的台詞不給未成年（含年齡不明）講 */
+export function gambleLineBarred(sceneId: string, minor: boolean): boolean {
+    return minor && sceneId === 'mkt_gamble';
+}
+
+/** 排班排進賭坊的未成年（或年齡不明）改去 fallback */
+export function scheduledSceneFor<T extends string | undefined>(sceneId: T, minor: boolean, fallback: string): T | string {
+    return minor && sceneId === 'mkt_gamble' ? fallback : sceneId;
+}
 
 export interface GrabSource {
     id: string;

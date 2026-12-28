@@ -16,7 +16,7 @@ const PORTRAIT: readonly PanelRect[] = [
 ];
 
 const LANDSCAPE: readonly PanelRect[] = [
-    { name: 'MarbleEnemy', x: 324, y: 6, w: 1362, h: 126 },
+    { name: 'MarbleEnemy', x: 324, y: 6, w: 1224, h: 126 },
     { name: 'MarblePeople', x: 14, y: 140, w: 900, h: 726 },
     { name: 'MarbleDeck', x: 926, y: 140, w: 940, h: 346 },
     { name: 'MarbleSummary', x: 184, y: 876, w: 804, h: 154 },

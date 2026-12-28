@@ -55,7 +55,7 @@ export function activateMonthlyCard(state: MonthlyCardState | null, epochMs: num
 export function claimMonthlyCardDaily(state: MonthlyCardState | null, epochMs: number): MonthlyCardClaim {
     const daysLeft = monthlyCardDaysLeft(state, epochMs);
     const today = loginDayOf(epochMs);
-    if (!state || daysLeft <= 0 || state.lastClaimDay === today) return { state, speedCards: 0, daysLeft };
+    if (!state || daysLeft <= 0 || (state.lastClaimDay ?? '') >= today) return { state, speedCards: 0, daysLeft };
     return { state: { ...state, lastClaimDay: today }, speedCards: MONTHLY_CARD_DAILY_SPEED_CARDS, daysLeft };
 }
 

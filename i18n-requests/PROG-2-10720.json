@@ -1,0 +1,12 @@
+{
+  "task": "PROG-2-10720",
+  "requests": [
+    { "key": "scout.gapOwnerLine", "zhTW": "{0}：{1}", "screen": "scout-panel", "maxWidth": 40, "note": "戰前偵查推薦檢核的缺口列；{0} 是缺口標籤（破城等），{1} 是擁有者清單" },
+    { "key": "scout.gapOwnerEntry", "zhTW": "{0}（{1}・{2}）", "screen": "scout-panel", "maxWidth": 30, "note": "單一擁有者；{0} 武將名，{1} 戰法名，{2} 出征狀態" },
+    { "key": "scout.gapOwnerMore", "zhTW": "等 {0} 人", "screen": "scout-panel", "maxWidth": 8, "note": "擁有者超過 3 人時的省略語；{0} 是總人數" },
+    { "key": "scout.gapOwnerNone", "zhTW": "{0}：目前無人擁有", "screen": "scout-panel", "maxWidth": 24, "note": "缺口標籤沒有任何武將擁有對應戰法時顯示；{0} 是缺口標籤" },
+    { "key": "scout.gapOwnerStatusAvailable", "zhTW": "可出征", "screen": "scout-panel", "maxWidth": 6, "note": "擁有者狀態：現在可出征" },
+    { "key": "scout.gapOwnerStatusBusy", "zhTW": "忙碌中", "screen": "scout-panel", "maxWidth": 6, "note": "擁有者狀態：出大廳任務、被占用或培育中（暫時不方便）" },
+    { "key": "scout.gapOwnerStatusUnavailable", "zhTW": "暫不可出征", "screen": "scout-panel", "maxWidth": 8, "note": "擁有者狀態：死亡、被俘、退役、未畢業或體力不足等硬性原因" }
+  ]
+}

@@ -39,6 +39,24 @@ async function sessionWithHostileWei(): Promise<{ session: GameSession; payloads
 export function createHallMapSeasonWiringSuite(): TestSuite {
     const suite = new TestSuite('HallMapSeasonWiring');
 
+    suite.test('發出 RivalSeasonEvents 時，本季天下大勢已在事件總線（城旁標記不晚一季）', async () => {
+        setWorldTableOnForTest(false);
+        try {
+            const { session } = await sessionWithHostileWei();
+            let atEmit = -1;
+            session.setEventEmitter({
+                emit: (name: string) => {
+                    if (name === GAME_SESSION_EVENTS.RivalSeasonEvents) atEmit = session.peekWorldEvents().length;
+                },
+            });
+            await session.advanceSeason();
+            assert.isTrue(atEmit > 0, '沒有發出事件');
+            assert.equals(session.peekWorldEvents().length, atEmit);
+        } finally {
+            setWorldTableOnForTest(null);
+        }
+    });
+
     suite.test('他國來犯時，季度推進發出 RivalSeasonEvents（含迎戰結果）', async () => {
         setWorldTableOnForTest(false); // 關著才成立：大地圖開著時舊來攻不開打
         try {

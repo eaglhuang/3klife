@@ -156,5 +156,26 @@ export function createFriendshipActionEngineSuite(): TestSuite {
         FriendshipService.resetInstance();
     });
 
+    suite.test('第一年新流程：認識 +10、聊三次剛好到 20；第四次與第二年不多給，每人只補一次', () => {
+        const talkThrice = (civilian: boolean) => {
+            FriendshipService.resetInstance();
+            const session = new GameSession(4);
+            session.setRosterStore(new InMemoryRosterStore([{ id: 'zhao-yun', name: 'z', faction: 'shu', gender: '男', age: 15, hp: 1000 } as unknown as GeneralConfig]));
+            session.setFriendshipWeights(loadTable().raw);
+            (session as unknown as { isCivilianYear(): boolean }).isCivilianYear = () => civilian;
+            FriendshipService.getInstance().add('zhao-yun', 10, 'first-year-street');
+            const talk = () => session.applyFriendshipAction('dialogue_choice_warm', 'zhao-yun');
+            return { talk, results: [talk(), talk(), talk()] };
+        };
+        const first = talkThrice(true);
+        assert.equals(20, FriendshipService.getInstance().get('zhao-yun'));
+        assert.equals(4, first.results[2].delta);
+        first.talk();
+        assert.equals(20, FriendshipService.getInstance().get('zhao-yun'));
+        talkThrice(false);
+        assert.equals(19, FriendshipService.getInstance().get('zhao-yun'));
+        FriendshipService.resetInstance();
+    });
+
     return suite;
 }

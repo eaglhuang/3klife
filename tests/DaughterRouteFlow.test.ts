@@ -113,7 +113,7 @@ export function createDaughterRouteFlowSuite(): TestSuite {
         assert.isFalse(empty.actives.drPanel);
         assert.isTrue(empty.actives.drEmptyHint);
         assert.equals('關閉', empty.texts.closeDrLabel);
-        assert.equals('b名 擇定前路：後宮女官。', empty.texts.drNotice);
+        assert.equals('b名 擇定前路：府內女官。', empty.texts.drNotice);
         assert.isFalse(empty.enabled.btnFrontline);
     });
 

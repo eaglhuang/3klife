@@ -190,7 +190,7 @@ export function createAcademyRunRecapSuite(): TestSuite {
         assert.equals('trait.gambleAllWon', card.closingId);
         assert.equals(cfg.closing.find((c) => c.id === 'trait.gambleAllWon')!.text.ja, buildRunRecap(input({ grade: 'B', gambleAllWon: true }), 'ja').summary);
         const en = buildRunRecap(input({ grade: 'B', gambleAllWon: true }), 'en').summary;
-        assert.isTrue(en.includes('Gambled'), en);
+        assert.isTrue(en.includes('Took a bold shot'), en);
     });
 
     suite.test('優先序：有條件的評級句 > 特徵型句 > 無條件預設句', () => {

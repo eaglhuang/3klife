@@ -11,6 +11,7 @@
  * Unity 對照：依螢幕尺寸啟用的另一組 HUD Presenter，既有按鈕只改 RectTransform。
  */
 import { _decorator, BlockInputEvents, Button, Color, Component, Graphics, Label, Node, ScrollView, Sprite, UIOpacity, UITransform, Vec2, Vec3, view, Widget } from 'cc';
+import { setCacheModeDeferred } from '../core/LabelLayoutDeferral';
 import { services } from '../../core/managers/ServiceLoader';
 import { battleTr } from '../../core/managers/BattleTr';
 import { PHONE_MIN_GAP, PHONE_OFFICER_CELL, PHONE_OFFICER_CELL_GAP, PHONE_PORTRAIT_SWITCH, phoneLogFit, ultPlateRects, type PhoneRect } from '../../core/systems/BattlePhoneLayout';
@@ -116,6 +117,7 @@ export class BattlePhoneHud extends Component {
     private _limitTurn = 0;
     private _limitLeftSec = 0;
     private readonly _hiddenScales = new Map<Node, Vec3>();
+    private readonly _hiddenOpacity = new Map<Node, number>();
     private readonly _frames = new WeakMap<Node, AvatarFrame>();
     private _logBase: { node: Node; scale: Vec3 } | null = null;
     private _skill: { title: string; body: string } | null = null;
@@ -196,8 +198,7 @@ export class BattlePhoneHud extends Component {
             if (keep) { this._more = keep.more; this._openPanel('status'); }
             return;
         }
-        for (const [node, scale] of Array.from(this._hiddenScales.entries())) if (node.isValid) node.setScale(scale);
-        this._hiddenScales.clear();
+        this._unhide();
     }
 
     private _apply(frame: BattlePhoneFrame): void {
@@ -239,9 +240,24 @@ export class BattlePhoneHud extends Component {
     }
 
     private _hide(node: Node): void {
+        // 縮放 0 的節點仍會送出繪製，透明度 0 才不送；每拍都寫，演出收場把透明度放回也蓋得住
+        const op = node.getComponent(UIOpacity) ?? node.addComponent(UIOpacity);
+        if (!this._hiddenOpacity.has(node)) this._hiddenOpacity.set(node, op.opacity || 255); // 0＝剛好被演出藏著，原值是不透明
+        op.opacity = 0;
         if (node.scale.x === 0) return;
         this._hiddenScales.set(node, node.scale.clone());
         node.setScale(0, 0, 1);
+    }
+
+    /** 回桌機版：縮放與透明度放回去；透明度只收回自己寫的 0 */
+    private _unhide(): void {
+        for (const [node, scale] of Array.from(this._hiddenScales.entries())) if (node.isValid) node.setScale(scale);
+        this._hiddenScales.clear();
+        for (const [node, value] of Array.from(this._hiddenOpacity.entries())) {
+            const op = node.isValid ? node.getComponent(UIOpacity) : null;
+            if (op && op.opacity === 0) op.opacity = value;
+        }
+        this._hiddenOpacity.clear();
     }
 
     private _find<T extends Component>(type: new () => T): T | null {
@@ -1015,6 +1031,8 @@ export class BattlePhoneHud extends Component {
             label.enableOutline = true;
             label.outlineColor = new Color(0, 0, 0, 200);
             label.outlineWidth = 2;
+            // 進動態圖集才能和同層文字合批（外框模式已先設好）
+            setCacheModeDeferred(label, Label.CacheMode.BITMAP);
         }
         label.horizontalAlign = align === 'left' ? Label.HorizontalAlign.LEFT : align === 'right' ? Label.HorizontalAlign.RIGHT : Label.HorizontalAlign.CENTER;
         label.fontSize = Math.round(px * u);

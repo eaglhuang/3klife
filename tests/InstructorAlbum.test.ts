@@ -51,7 +51,8 @@ export function createInstructorAlbumSuite(): TestSuite {
 
     suite.test('測試資料模式：只由網址旗標開；有的彩色、沒有的變暗、有星等；畫面標明', () => {
         assert.equals(false, instructorAlbumDemoEnabled('?instructorAlbum=1'));
-        assert.equals(true, instructorAlbumDemoEnabled('?instructorAlbumDemo=1'));
+        assert.equals(true, instructorAlbumDemoEnabled('?instructorAlbumDemo=1', true));
+        assert.equals(false, instructorAlbumDemoEnabled('?instructorAlbumDemo=1'));
         const cards = buildAlbumCards(DATA, albumDemoSource(DATA.cards));
         assert.isTrue(cards.some((c) => c.owned && c.star >= 3) && cards.some((c) => !c.owned));
         const flow = new AlbumFlow({ data: DATA, source: albumDemoSource(DATA.cards), demo: true });

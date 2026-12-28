@@ -219,11 +219,6 @@
     "good": "Found the right points. The patient feels much better.",
     "fail_or_idle": "My hand shook a little, but I didn't hit the wrong spot."
   },
-  "fu-shou": {
-    "start": "Needles must land true. Find the point before you prick.",
-    "good": "Needle's in, and the patient's already easier.",
-    "fail_or_idle": "Point was off a little. Be more careful next time."
-  },
   "fu-tong": {
     "start": "Needle's fine. Keep your hand steady, don't fret, it's quick.",
     "good": "Hit the point right. His breath eased and he's smiling now.",

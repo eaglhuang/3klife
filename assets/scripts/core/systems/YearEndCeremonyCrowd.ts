@@ -1,3 +1,4 @@
+import { isAdultId, isLineBlockedFor, mentionsBrew } from './AdultGate';
 // @spec-source → PROG-2-10106 年末典禮觀禮武將（Antigravity ceremony-crowd 資料驅動化；純邏輯不依賴 cc）
 /**
  * YearEndCeremonyCrowd — 年末典禮「觀禮武將」名單與熱鬧台詞挑選（純邏輯）
@@ -129,6 +130,12 @@ export function resolveCrowdLine(t: (key: string, ...args: string[]) => string, 
  */
 export function resolveCrowdVoiceLine(t: (key: string, ...args: string[]) => string, key: string, member: CrowdMember, ...extra: string[]): string {
     return t(key, selfOf({ gender: member.gender === 'F' ? '女' : '男', type: member.type, age: member.age }, k => t(k)), ...extra);
+}
+
+/** 年齡閘擋下時改用的現有無酒句 */
+export function safeCrowdLine(line: string, lineKey: string, generalId: string, resolve: (key: string) => string): string {
+    if (!isLineBlockedFor(generalId, line) && !(mentionsBrew(line) && !isAdultId(generalId))) return line;
+    return resolve(lineKey.startsWith('ui.ceremony.crowd_oath_congrats.') ? 'ui.ceremony.crowd_oath_congrats.3' : 'ui.ceremony.crowd.win.2');
 }
 
 const DEFAULT_NEAR_PODIUM_RANKS: readonly number[] = [4, 5];

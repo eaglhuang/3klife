@@ -219,11 +219,6 @@
     "good": "Got one! Meat for dinner tonight.",
     "fail_or_idle": "Chased for hours, only saw a rabbit's shadow. Oh well."
   },
-  "fu-shou": {
-    "start": "Move quiet, don't startle the beasts in the woods.",
-    "good": "One arrow, true to the mark. Enough meat for the camp.",
-    "fail_or_idle": "Hare ran too fast. Going home empty-handed today."
-  },
   "fu-tong": {
     "start": "Bow's on my back. Let's go into the woods and see what's about.",
     "good": "Deer dropped with one arrow. We eat meat tonight.",

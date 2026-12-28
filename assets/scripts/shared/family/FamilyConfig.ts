@@ -47,7 +47,6 @@ export interface FamilyConfigV1 {
     marriagePerNation: number;
     /** 與配偶母國開戰：配偶心情／忠誠調整量（裁決 Q-SP2：−30／−20；心情換算成心智事件價值，見 GameSession.adjustMood） */
     homeWarMoodDelta: number;
-    homeWarLoyaltyDelta: number;
     adoptStoryMax: number;
     recruitAdoptPerYear: number;
     adopteeAgeRange: [number, number];
@@ -175,7 +174,6 @@ export function parseFamilyConfig(raw: unknown): FamilyConfigV1 {
         marriageRelation: num('marriageRelation'),
         marriagePerNation: int('marriagePerNation'),
         homeWarMoodDelta: num('homeWarMoodDelta', -100, 0),
-        homeWarLoyaltyDelta: num('homeWarLoyaltyDelta', -100, 0),
         adoptStoryMax: int('adoptStoryMax'),
         recruitAdoptPerYear: int('recruitAdoptPerYear'),
         adopteeAgeRange: pair('adopteeAgeRange'),

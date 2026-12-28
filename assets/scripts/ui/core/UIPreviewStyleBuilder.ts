@@ -43,8 +43,13 @@ export class UIPreviewStyleBuilder {
      * 回傳 true 代表套用成功；false 代表找不到資源（呼叫端可做 fallback）。
      * Unity 對照：Image.color + Image.sprite 的分支邏輯
      */
+    /** 由建版器指定：畫面沒顯示時把大圖留到顯示再套；回 true 表示已接手 */
+    deferArt: ((node: Node, skinSlot: string, apply: () => Promise<unknown>) => boolean) | null = null;
+
     async applyBackgroundSkin(node: Node, skinSlot: string): Promise<boolean> {
         const slot = this.skinResolver.getSlot(skinSlot);
+        if ((slot as { loadOnShow?: boolean } | null)?.loadOnShow
+            && this.deferArt?.(node, skinSlot, () => this.applyBackgroundSkin(node, skinSlot))) return true;
         const resolveOpacity = (rawOpacity: unknown): number | null => {
             if (typeof rawOpacity !== 'number' || Number.isNaN(rawOpacity)) {
                 return null;

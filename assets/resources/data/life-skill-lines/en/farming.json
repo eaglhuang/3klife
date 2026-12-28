@@ -219,11 +219,6 @@
     "good": "Sprouts are coming up even. Should be a fine harvest.",
     "fail_or_idle": "Weather's against us. The field's yield fell short."
   },
-  "fu-shou": {
-    "start": "Plow deep, and the seed will grow well.",
-    "good": "Wheat's come in decent this year. Everyone's got food.",
-    "fail_or_idle": "Drought's dried the fields. Nothing to do but wait for rain."
-  },
   "fu-tong": {
     "start": "Plow turns the soil. Spring rains came early, perfect for planting.",
     "good": "Wheat's coming up even. Harvest should be decent in autumn.",

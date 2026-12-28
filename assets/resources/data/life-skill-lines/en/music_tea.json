@@ -219,11 +219,6 @@
     "good": "The tune flows, the tea's fragrant. Feels really nice.",
     "fail_or_idle": "A string snapped. Guess it's tea time instead."
   },
-  "fu-shou": {
-    "start": "Strings are tuned. I'll play a piece for you.",
-    "good": "This tune's pleasant. Even the tea smells sweeter.",
-    "fail_or_idle": "Snapped a string. Guess I'll rest my hands a bit."
-  },
   "fu-tong": {
     "start": "Strings are tuned. I'll play you a bit, nothing fancy.",
     "good": "Tune flowed right. Even the wind stopped to listen.",

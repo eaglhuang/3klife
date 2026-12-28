@@ -9,6 +9,7 @@
  * Unity 對照：像 FormerlySerializedAs + 自訂 ISerializationCallbackReceiver，
  * 舊資料在反序列化前先整理成新結構。
  */
+import { migrateFuMerge } from './FuMergeMigration';
 import { runSemverMigrations, SAVE_VERSION_LATEST, SaveVersionString, SemverMigrationStep } from './SaveVersion';
 import { migrateTallyTemplateAliases } from './TallyIdAliasMigration';
 import { readTeacherGratitude } from '../systems/nurture/AcademyTeacherGratitude';
@@ -188,5 +189,5 @@ export function migratePlayerSaveRaw(
 ): Record<string, unknown> {
     const upgraded = runSemverMigrations(raw, steps, latest).data;
     // PROG-2-10864：虎符舊 id（tiger-tally-jiao-ji）同樣每次讀檔掃一次，不升版號（見 TallyIdAliasMigration）
-    return migrateAcademyTeacherGratitude(migrateTallyTemplateAliases(migrateLineageToShimen110(upgraded)));
+    return migrateFuMerge(migrateAcademyTeacherGratitude(migrateTallyTemplateAliases(migrateLineageToShimen110(upgraded))));
 }

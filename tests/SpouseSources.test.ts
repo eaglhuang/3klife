@@ -4,6 +4,7 @@
  * 涵蓋：好感門檻與一位只能納一次、邦交門檻與成婚 +20 與每國上限、媒人價格未定＝即將開放（E368）、
  * 價格開放後固定種子候選與每年上限（E369）、錯誤碼與冪等。
  */
+import { setAffection } from './AffectionRig';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
@@ -53,7 +54,7 @@ export function createSpouseSourcesSuite(): TestSuite {
         ensureOnRoster(session, 'diao-chan');
         const low = await cmd({ source: 'bond', generalId: 'diao-chan' });
         assert.isTrue(isApiFail(low) && low.errorCode === 'E365');
-        session.giftFemale('diao-chan', 100);
+        setAffection(session, 'diao-chan', 100);
         const ok = await cmd<{ generalId: string; created: boolean }>({ source: 'bond', generalId: 'diao-chan' });
         assert.isTrue(!isApiFail(ok) && ok.result.created && session.isSpouse('diao-chan'));
         const again = await cmd<{ generalId: string; created: boolean }>({ source: 'bond', generalId: 'diao-chan' });

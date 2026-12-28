@@ -1,0 +1,9 @@
+{
+  "_note": "孩子換樣子小劇情（11、15 歲，目前只有託付的祖念／祖晴）。enabled 是獨立總開關，預設 false（句子使用者還沒看過）；關著時不出、不寫任何紀錄。只給翻譯鍵，文字不寫在本檔；{0}＝孩子名字。看過沿用 story-config.json 的 SEASON_STORY_<id>，不加存檔欄位、不給獎勵。同季有別張沒看過的主線劇情卡就讓位、下一季再出；旁聽卡排在本卡之後。",
+  "schemaVersion": 1,
+  "enabled": false,
+  "events": [
+    { "id": "child_look_11", "titleKey": "ui.season_story.child_look.11.title", "bodyKey": "ui.season_story.child_look.11.body" },
+    { "id": "child_look_15", "titleKey": "ui.season_story.child_look.15.title", "bodyKey": "ui.season_story.child_look.15.body" }
+  ]
+}

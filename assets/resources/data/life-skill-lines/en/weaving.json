@@ -219,11 +219,6 @@
     "good": "Cloth came out smooth. Good for making clothes.",
     "fail_or_idle": "Thread's tangled again. I'll pick it apart slowly."
   },
-  "fu-shou": {
-    "start": "Straighten the warp first, then take it stitch by stitch.",
-    "good": "Cloth's even and tight. Wear it and it'll hold up.",
-    "fail_or_idle": "Thread knotted. Unpick it and weave on again."
-  },
   "fu-tong": {
     "start": "Shuttle's running. Weaving it thread by thread, slow and steady.",
     "good": "Cloth's even. Good enough for a new robe.",

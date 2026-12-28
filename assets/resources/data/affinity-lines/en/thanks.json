@@ -485,24 +485,6 @@
       "You always quietly help me out. I won't forget it."
     ]
   },
-  "fu-shou": {
-    "stranger": [
-      "Your help is noted.",
-      "Thanks. I won't forget this debt."
-    ],
-    "acquaint": [
-      "Thanks for the work. Much smoother with you.",
-      "You saved me there. Tea's on me next time."
-    ],
-    "friend": [
-      "Ha! Loyal as ever. This drink's on my tab.",
-      "You're reliable. I owe you one, Fu Rong's word on it."
-    ],
-    "close": [
-      "You're always dependable. Thanks, truly.",
-      "With you around, I sleep easier. Thank you."
-    ]
-  },
   "fu-tong": {
     "stranger": [
       "Thanks for the help. I won't forget it.",

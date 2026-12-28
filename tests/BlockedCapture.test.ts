@@ -22,6 +22,8 @@ export function createBlockedCaptureSuite(): TestSuite {
     suite.test('首次擊敗帶天生虎符的敵將給一張；再打不重給；開關開著時不走這條', async () => {
         const session = new GameSession();
         const zhao = { ...foe, id: 'zhao-yun', name: '趙雲' } as GeneralConfig;
+        // 舊地新戰不另發虎符
+        assert.equals(null, (await session.onBlockedCapture(zhao, false))?.tallyName);
         assert.isTrue(!!(await session.onBlockedCapture(zhao))?.tallyName);
         assert.equals(null, (await session.onBlockedCapture(zhao))?.tallyName);
         const cards = (session as unknown as { _tallyCards: Record<string, { templateId: string }> })._tallyCards;

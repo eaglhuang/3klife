@@ -62,7 +62,6 @@
     "fei-guan": { "skills": { "divination": 3, "chess_art": 2, "storytelling": 1 }, "hobby": ["divination"] },
     "fei-shi": { "skills": { "chess_art": 2, "divination": 1 }, "hobby": ["chess_art"] },
     "fei-yi": { "skills": { "chess_art": 2, "storytelling": 2, "music_tea": 1 }, "hobby": ["chess_art"] },
-    "fu-shou": { "skills": { "spear_drill": 3, "horse_care": 2, "hunting": 1 }, "hobby": ["hunting"] },
     "fu-tong": { "skills": { "archery": 3, "spear_drill": 2, "horse_care": 1 }, "hobby": ["archery"] },
     "gan-shi": { "skills": { "weaving": 2, "herbal": 2, "music_tea": 1 }, "hobby": ["weaving"] },
     "gao-gan": { "skills": { "spear_drill": 2, "horse_care": 2, "archery": 1 }, "hobby": ["horse_care"] },

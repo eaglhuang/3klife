@@ -154,7 +154,7 @@ const AUTO_BLOCK_TEXT: Record<string, string> = {
 /** GameSession.runAutoNurture 的結果形狀（結構型別，UI 不直接依賴 core/managers） */
 export type AutoNurtureResult = { ok: true; logs: unknown[]; rites?: readonly NurtureRiteResult[] } | { ok: false; blocked: string };
 
-const BLOCK_REASON_TEXT: Record<NurtureBlockReason, string> = {
+export const BLOCK_REASON_TEXT: Record<NurtureBlockReason, string> = {
     'child-not-found': '名冊找不到這位子嗣',
     'child-dead': '已經離世',
     'child-captive': '被敵國關押中',

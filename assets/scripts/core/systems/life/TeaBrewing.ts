@@ -55,6 +55,8 @@ export interface TeaBrewConfig {
     /** 第一次泡茶的評等下限（新手保底） */
     firstBrewFloor: TeaRating;
     rewards: Record<TeaRating, TeaReward>;
+    /** 每季第一杯的好感（不分好壞喝法；在場武將各加一次，走每季好感上限） */
+    seasonFriendship?: number;
 }
 
 export interface TeaBrewInput {

@@ -21,3 +21,11 @@ export function gachaRewardEnabled(search: string | null | undefined, stored?: s
     if (fromUrl !== null) return fromUrl;
     return parse(stored) ?? true;
 }
+
+/**
+ * 單機限定池第 50 抽必出 SSR（天井）旗標：使用者裁定打開（總PM 2026-12-28）。
+ * 網址 ?limitedPity=0 只給預覽模式對照舊行為；公開版一律忽略。core 不依賴 cc，PREVIEW 由呼叫端傳入
+ */
+export function limitedHardPityEnabled(isPreview: boolean, search: string | null | undefined): boolean {
+    return !(isPreview === true && /(?:^|[?&])limitedPity=0(?:&|$)/.test(search ?? ''));
+}

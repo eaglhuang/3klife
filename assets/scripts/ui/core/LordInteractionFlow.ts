@@ -1,5 +1,6 @@
 // 諸侯來訪流程（純邏輯，不依賴 cc）：收季報 → 排隊 → 顯示 → 選項套用 → 台詞與飄字 → 下一件。
 // 宿主（ui/components/LordInteractionHost.ts）負責把 view 介面接到面板、把 applyPlayerDelta 接到玩家資源。
+import type { LordFixMode, LordTr } from './LordFixRules';
 import type { SeasonWorldReport, WorldStageEvent } from '../../core/systems/WorldStageTypes';
 import { resolveWarChoices } from './LordWarChoices';
 import {
@@ -12,6 +13,8 @@ import {
 import {
     LordInteractionController,
     buildInteractionView,
+    describeEffects,
+    normalizeChoices,
     type FactionStatTable,
     type FloatLine,
     type InteractionView,
@@ -80,6 +83,8 @@ export interface LordInteractionFlowDeps {
     applyNationDelta: (factionId: string, stat: string, delta: number) => void;
     /** 諸侯七軸（預設讀 lord-personality.json）；效果強弱依此換算。 */
     axesOf?: (nationId: string) => AxisMap | null;
+    /** 寫回修正候選（預設不給＝現行行為） */
+    fix?: { mode: LordFixMode; tr: LordTr };
     /** 效果換算係數（預設讀 lord-interaction-tuning.json）。 */
     tuning?: EffectTuning;
     /** 宣戰的「請盟友」：與玩家關係最好、且不是宣戰方（excludeNationId）的國家 id；沒有回 null。 */
@@ -89,6 +94,12 @@ export interface LordInteractionFlowDeps {
     onChosen?: (eventId: string) => void;
     /** 延遲（秒）：選完後停留看台詞與飄字，再進下一件或收起。 */
     schedule: (fn: () => void, seconds: number) => void;
+}
+
+export interface UpcomingVisit {
+    readonly view: InteractionView;
+    /** 與 view.options 同序 */
+    readonly effects: readonly (readonly FloatLine[])[];
 }
 
 export const REACTION_HOLD_SECONDS = 1.2;
@@ -102,6 +113,7 @@ export class LordInteractionFlow {
             deps.table,
             deps.nameOf,
             (event, phase) => this.pick(event, phase),
+            deps.fix,
         );
     }
 
@@ -125,6 +137,14 @@ export class LordInteractionFlow {
 
     public get remaining(): number {
         return this.controller.remaining;
+    }
+
+    /** 還沒回覆的每一則（目前這件排第一）：畫面資料＋每個選項會套用的效果。不取台詞（取台詞用亂數） */
+    public upcoming(): UpcomingVisit[] {
+        return this.controller.pendingEvents.map((event) => ({
+            view: buildInteractionView(event, this.deps.profileOf(event.actorFactionId), this.deps.t),
+            effects: normalizeChoices(event).map((c) => describeEffects([...(event.effects ?? []), ...c.effects], this.deps.nameOf)),
+        }));
     }
 
     /** 玩家點了某個選項。 */

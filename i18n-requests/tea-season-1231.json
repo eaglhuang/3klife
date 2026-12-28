@@ -1,0 +1,26 @@
+{
+  "task": "tea-season-1231",
+  "requests": [
+    {
+      "key": "life.tea.season.granted",
+      "zhTW": "本季第一杯：在場的人好感 +{0}",
+      "screen": "tea_brew",
+      "maxWidth": 22,
+      "note": "泡茶結果頁：本季第一杯出茶後，在場武將各加 {0} 點好感（每季好感上限內）。語氣平實，不提酒。"
+    },
+    {
+      "key": "life.tea.season.noGuest",
+      "zhTW": "店裡沒有人，好感留到有人在再加",
+      "screen": "tea_brew",
+      "maxWidth": 30,
+      "note": "泡茶結果頁：本季第一杯出茶時店裡沒有可加好感的武將。說明為什麼沒加，不要寫成「未給獎勵」。"
+    },
+    {
+      "key": "life.tea.season.used",
+      "zhTW": "本季的泡茶好感已經給過了",
+      "screen": "tea_brew",
+      "maxWidth": 22,
+      "note": "泡茶結果頁：本季已領過泡茶好感（每季一次），本杯只計泡茶次數。"
+    }
+  ]
+}

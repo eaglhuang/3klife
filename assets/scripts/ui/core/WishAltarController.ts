@@ -87,7 +87,7 @@ export class WishAltarController {
         let bought = false;
         if (this._deps.speedCards() <= 0) {
             if (!this._deps.buyCard) { this._message = '沒有加速卡。'; return false; }
-            if (!this._deps.buyCard()) { this._message = `沒有加速卡，靈玉不足（每張 ${SPEED_CARD_PRICE} 靈玉）。`; return false; }
+            if (!this._deps.buyCard()) { this._message = `沒有加速卡，靈玉不夠（每張 ${SPEED_CARD_PRICE} 靈玉）。`; return false; }
             bought = true;
         }
         const used = this._deps.speedUp(wish.wishId, 1, nowMs);

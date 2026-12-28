@@ -36,7 +36,7 @@ import { SqlBStateStore } from './BStateStore';
 import { B_REPLAYERS, runBReplays, type BReplayer } from '../commands/BReplayRunner';
 import { decideConfigVer, loadConfigVersions } from '../commands/ConfigVersions';
 import { COMMAND_ARCHIVE_BATCH, DEFAULT_RETENTION, commandArchiveCutoff, commandArchiveKey, type RetentionPolicy } from '../retention/Retention';
-import { DEFAULT_COMMAND_POLICY, judgeBatch, refillCredit, type BatchAdjustment, type BatchAnomaly, type CommandPolicy } from '../commands/BatchJudge';
+import { DEFAULT_COMMAND_POLICY, judgeBatch, loggedEarnAmount, refillCredit, type BatchAdjustment, type BatchAnomaly, type CommandPolicy } from '../commands/BatchJudge';
 import { DEFAULT_REPLAY_POLICY, runReplays, selectForReplay, type ReplayContext, type ReplayItem, type ReplayPolicy, type ReplayVerdict } from '../commands/ReplayRunner';
 import { loadServerConfig } from '../config/ServerConfig';
 import { planLegacyPityImport, planServerRedeem, planServerRoll } from '../commands/ServerGacha';
@@ -390,7 +390,10 @@ export class PlayerAuthority extends DurableObject<Env> {
             if (c?.name === 'reward.roll' && !bundles.has(ver)) bundles.set(ver, await loadServerConfig(this.env, ver));
         }
         const tierContextOf = (r: CommandRecord) => rewardTierContext(() => bundles.get(r.configVer)?.reward ?? null);
-        const judged = judgeBatch({ commands: commands as CommandRecord[], ackedSeq, credit, policy, serverNow: now, configStatus: v => decideConfigVer(v, configRows), tierContextOf });
+        const loggedEarn = (r: CommandRecord) => loggedEarnAmount(r, sql
+            .exec<{ name: string; args_json: string }>('SELECT name, args_json FROM command_log WHERE seq BETWEEN ? AND ?', r.merged!.fromSeq, ackedSeq)
+            .toArray().map(row => ({ name: row.name, args: JSON.parse(row.args_json) as unknown })));
+        const judged = judgeBatch({ commands: commands as CommandRecord[], ackedSeq, credit, policy, serverNow: now, configStatus: v => decideConfigVer(v, configRows), tierContextOf, loggedEarn });
         if (judged.errorCode === API_ERRORS.INVALID_SCHEMA.code) return fail(API_ERRORS.INVALID_SCHEMA, '命令格式錯誤或序號不連續');
 
         const hour = Math.floor(now / 3_600_000) * 3_600_000;
@@ -471,7 +474,8 @@ export class PlayerAuthority extends DurableObject<Env> {
 
         const full = Number(this.getMeta('replay_full_until') ?? 0) > now;
         const picked = selectForReplay(rows as Parameters<typeof selectForReplay>[0], { policy: this.replayPolicy, full, random: this.random })
-            .filter(r => !badSeed.has(r.seq));
+            // 合併紀錄帶的是最後一筆的本機摘要，比對必定不一致，不抽樣重演
+            .filter(r => !badSeed.has(r.seq) && !r.record.merged);
         const items: ReplayItem[] = picked.map(r => ({ record: r.record, seed: seeds.get(r.seq) }));
         // 有狀態重演（保底）要照序號：前面還有排隊的重演，這批全部排到後面（PROG-2-12525）
         const queued = sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM command_log WHERE status = 'pending_replay'").one().n;

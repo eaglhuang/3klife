@@ -1,0 +1,14 @@
+{
+  "note": "盟友邀你出兵（預覽版示範）。pacts＝誰和誰有盟約的固定表（不進存檔）；增減值全部暫定，只在記憶體顯示。",
+  "provisional": true,
+  "pacts": [
+    { "ally": "shu", "enemy": "wu" },
+    { "ally": "wu", "enemy": "shu" },
+    { "ally": "liubiao", "enemy": "liuzhang" }
+  ],
+  "choices": {
+    "march": { "ally": 15, "enemy": -20 },
+    "refuse": { "ally": -10, "enemy": 5 },
+    "mediate": { "ally": -3, "enemy": -3 }
+  }
+}

@@ -219,11 +219,6 @@
     "good": "Turns came out clean, every form landed right.",
     "fail_or_idle": "Tripped on my footing. Catch my breath, then again."
   },
-  "fu-shou": {
-    "start": "Sword dance needs steady feet and a loose body.",
-    "good": "That move ended clean. Looks sharp.",
-    "fail_or_idle": "Blade went off line. Start the run over."
-  },
   "fu-tong": {
     "start": "Sword leaves the sheath, body follows. Just dance it out.",
     "good": "That sequence flowed like water. Even I'm pleased with it.",

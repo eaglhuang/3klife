@@ -1,0 +1,166 @@
+{
+  "task": "PROG-hardcoded-shrine-1230a",
+  "requests": [
+    {
+      "key": "ui.shrine.tier.1",
+      "zhTW": "鄉野寒門",
+      "screen": "clan_shrine",
+      "maxWidth": 13.0,
+      "note": "祠堂聲望第 1 階稱號。"
+    },
+    {
+      "key": "ui.shrine.tier.2",
+      "zhTW": "鄉梓郡望",
+      "screen": "clan_shrine",
+      "maxWidth": 13.0,
+      "note": "祠堂聲望第 2 階稱號。"
+    },
+    {
+      "key": "ui.shrine.tier.3",
+      "zhTW": "州郡望族",
+      "screen": "clan_shrine",
+      "maxWidth": 14.0,
+      "note": "祠堂聲望第 3 階稱號。"
+    },
+    {
+      "key": "ui.shrine.tier.4",
+      "zhTW": "名門世家",
+      "screen": "clan_shrine",
+      "maxWidth": 12.0,
+      "note": "祠堂聲望第 4 階稱號。"
+    },
+    {
+      "key": "ui.shrine.tier.5",
+      "zhTW": "百年門閥",
+      "screen": "clan_shrine",
+      "maxWidth": 12.0,
+      "note": "祠堂聲望第 5 階稱號。"
+    },
+    {
+      "key": "ui.shrine.claim.ready",
+      "zhTW": "領取供奉（補元散 ×{0}）",
+      "screen": "clan_shrine",
+      "maxWidth": 22.0,
+      "note": "供奉按鈕（今天可領）；{0}＝可領的補元散數量。"
+    },
+    {
+      "key": "ui.shrine.claim.done",
+      "zhTW": "今日供奉已領取",
+      "screen": "clan_shrine",
+      "maxWidth": 14.0,
+      "note": "供奉按鈕（今天已領）。"
+    },
+    {
+      "key": "ui.shrine.claim.locked",
+      "zhTW": "聲望達 Lv.5 解鎖每日供奉",
+      "screen": "clan_shrine",
+      "maxWidth": 25.0,
+      "note": "供奉按鈕（尚未達 Lv.5）。"
+    },
+    {
+      "key": "ui.shrine.prestige",
+      "zhTW": "家族聲望 {0}",
+      "screen": "clan_shrine",
+      "maxWidth": 11.0,
+      "note": "家族聲望數值；{0}＝聲望值。"
+    },
+    {
+      "key": "ui.shrine.tier_line",
+      "zhTW": "Lv.{0}　{1}",
+      "screen": "clan_shrine",
+      "maxWidth": 7.0,
+      "note": "目前階層行；{0}＝階數，{1}＝稱號（中間為全形空格）。"
+    },
+    {
+      "key": "ui.shrine.progress.max",
+      "zhTW": "已達最高階",
+      "screen": "clan_shrine",
+      "maxWidth": 12.0,
+      "note": "已達最高階時的進度字。"
+    },
+    {
+      "key": "ui.shrine.progress.next",
+      "zhTW": "距 Lv.{0}「{1}」還差 {2}",
+      "screen": "clan_shrine",
+      "maxWidth": 13.0,
+      "note": "距下一階還差多少聲望；{0}＝下一階數，{1}＝下一階稱號，{2}＝差額。"
+    },
+    {
+      "key": "ui.shrine.benefit.head",
+      "zhTW": "目前福祉",
+      "screen": "clan_shrine",
+      "maxWidth": 10.0,
+      "note": "福祉清單的標題。"
+    },
+    {
+      "key": "ui.shrine.benefit.stat_bonus",
+      "zhTW": "子嗣五維 +{0}%",
+      "screen": "clan_shrine",
+      "maxWidth": 10.0,
+      "note": "福祉：子嗣五維加成；{0}＝百分比。"
+    },
+    {
+      "key": "ui.shrine.benefit.start_rank",
+      "zhTW": "子嗣起始將階 {0}",
+      "screen": "clan_shrine",
+      "maxWidth": 13.0,
+      "note": "福祉：子嗣起始將階；{0}＝將階。"
+    },
+    {
+      "key": "ui.shrine.benefit.vitality_max",
+      "zhTW": "學府精力上限 {0}",
+      "screen": "clan_shrine",
+      "maxWidth": 14.0,
+      "note": "福祉：學府精力上限；{0}＝上限值。"
+    },
+    {
+      "key": "ui.shrine.benefit.purple_factor",
+      "zhTW": "子嗣保證紫因子",
+      "screen": "clan_shrine",
+      "maxWidth": 19.0,
+      "note": "福祉：子嗣保證紫因子。"
+    },
+    {
+      "key": "ui.shrine.benefit.mentor_slot",
+      "zhTW": "教官欄位 +1",
+      "screen": "clan_shrine",
+      "maxWidth": 11.0,
+      "note": "福祉：教官欄位加一。"
+    },
+    {
+      "key": "ui.shrine.benefit.daily_pill",
+      "zhTW": "每日祠堂供奉",
+      "screen": "clan_shrine",
+      "maxWidth": 13.0,
+      "note": "福祉：每日祠堂供奉。"
+    },
+    {
+      "key": "ui.shrine.benefit.none",
+      "zhTW": "尚無福祉",
+      "screen": "clan_shrine",
+      "maxWidth": 12.0,
+      "note": "該階沒有任何福祉時的一行。"
+    },
+    {
+      "key": "ui.shrine.toast.claimed",
+      "zhTW": "祠堂供奉：獲得補元散 ×{0}",
+      "screen": "clan_shrine",
+      "maxWidth": 26.0,
+      "note": "領取供奉後的提示；{0}＝實際獲得數量。"
+    },
+    {
+      "key": "ui.shrine.toast.none",
+      "zhTW": "今天沒有可領的祠堂供奉",
+      "screen": "clan_shrine",
+      "maxWidth": 20.0,
+      "note": "今天沒有供奉可領時的提示。"
+    },
+    {
+      "key": "ui.shrine.toast.tier_up",
+      "zhTW": "祠堂升階：Lv.{0}「{1}」",
+      "screen": "clan_shrine",
+      "maxWidth": 15.0,
+      "note": "聲望升階的提示；{0}＝新階數，{1}＝新稱號。"
+    }
+  ]
+}

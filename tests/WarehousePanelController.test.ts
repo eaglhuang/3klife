@@ -66,7 +66,7 @@ export function createWarehousePanelControllerSuite(): TestSuite {
     suite.test('擴容失敗時提示靈玉不足與價格，容量不因此改變', () => {
         const controller = new WarehousePanelController(makeDeps({ expand: () => false }));
         assert.isFalse(controller.expandSelected());
-        assert.equals('靈玉不足：擴容需要 50 靈玉', controller.getFlowView().texts.warehouseNotice);
+        assert.equals('靈玉不夠：擴容需要 50 靈玉', controller.getFlowView().texts.warehouseNotice);
     });
 
     suite.test('layout 節點 id 涵蓋所有 flow key，skin slot 都已定義', () => {

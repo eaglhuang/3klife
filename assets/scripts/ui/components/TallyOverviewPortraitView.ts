@@ -4,6 +4,7 @@
  * Tap a card for its detail page, hold it for the quick view, ✕ (top right) goes back one level.
  */
 import { BlockInputEvents, Color, Label, Node, UITransform } from 'cc';
+import { borrowFrameInto } from '../core/AvatarBorrows';
 import { services } from '../../core/managers/ServiceLoader';
 import { CARD_LONG_PRESS_SEC, TallyCardPressController, type CardPressAction } from '../../core/systems/TallyCardPress';
 import type { TallyPeekContent } from '../../core/systems/TallyCardPeek';
@@ -59,8 +60,9 @@ function text(parent: Node, value: string, y: number, width: number, height: num
 function art(host: Node, data: TallyCardData): void {
     const load = async (): Promise<void> => {
         const res = services().resource;
-        const own = data.artResource ? await res.loadSpriteFrame(data.artResource, { preferTextureFallback: true }).catch(() => null) : null;
-        const frame = own ?? await res.loadSpriteFrame(ART_FALLBACK).catch(() => null);
+        // 總覽關掉（節點銷毀）就歸還
+        const own = data.artResource ? await borrowFrameInto(host, res, data.artResource, { preferTextureFallback: true }).catch(() => null) : null;
+        const frame = own ?? await borrowFrameInto(host, res, ART_FALLBACK).catch(() => null);
         if (host.isValid) showContainedArt(host, frame);
     };
     void load();

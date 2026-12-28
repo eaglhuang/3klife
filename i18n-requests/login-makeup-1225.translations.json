@@ -4,7 +4,7 @@
   "translations": {
     "en": {
       "ui.reward.title.makeup": "Login Makeup",
-      "ui.reward.source.makeup": "Missed login rewards, now paid",
+      "ui.reward.source.makeup": "Missed login rewards",
       "ui.reward.source.merged_makeup": "Includes missed login rewards"
     },
     "zh-CN": {
@@ -14,7 +14,7 @@
     },
     "ja": {
       "ui.reward.title.makeup": "ログイン補填",
-      "ui.reward.source.makeup": "受け取り漏れのログイン報酬です",
+      "ui.reward.source.makeup": "未受取のログイン報酬",
       "ui.reward.source.merged_makeup": "受け取り漏れの報酬も含まれます"
     }
   }

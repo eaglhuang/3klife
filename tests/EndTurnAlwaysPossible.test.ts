@@ -8,6 +8,7 @@ import { TroopType } from '../assets/scripts/shared/CommonEnums';
 import { Faction } from '../assets/scripts/core/config/Constants';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { EngineLikeClock as FakeClock } from './helpers/engineLikeClock';
+import { setMatchDeployCost } from '../assets/scripts/core/systems/BasicTroopRules';
 const { TurnFlowManager } = require('../assets/scripts/battle/views/TurnFlowManager');
 
 interface Setup { food?: number; troops?: number; sortieRow?: 'enemy' | 'rock'; defense?: boolean; auto?: boolean; }
@@ -75,6 +76,24 @@ export function createEndTurnAlwaysPossibleSuite(): TestSuite {
         const t = setup({ auto: true });
         t.autoEndTurn();
     });
+
+    for (const [name, deployCost] of [['有鄉勇卡', true], ['沒有鄉勇卡', false]] as const) {
+        suite.test(`糧只夠鄉勇、${name}：派兵判斷與卡面一致`, () => {
+            services().initialize();
+            const ctrl = new BattleController();
+            const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
+            ctrl.initBattle(g('p', Faction.Player), g('e', Faction.Enemy));
+            ctrl.applyBasicTroopRules({ deployCost, leadStats: false });
+            // 鄉勇糧耗：新成本 1、舊成本 5；一般兵種最少 4、舊成本 10
+            ctrl.configureSortie({ commandCapacity: 9000, cityTroops: 9000, stageSortieCap: 9000, food: deployCost ? 2 : 6 });
+            try {
+                assert.equals(deployCost, ctrl.hasMilitiaCard);
+                assert.equals(deployCost, ctrl.canAnyPlayerDeployNow());
+                assert.equals(null, ctrl.deployTroop(TroopType.Infantry, 0), '一般兵種付不起');
+                if (deployCost) assert.isTrue(ctrl.tryDeployTroop(TroopType.Infantry, 1, undefined, { militia: true }).ok);
+            } finally { setMatchDeployCost(null); }
+        });
+    }
 
     suite.test('主將陣亡：戰鬥直接分出勝負，不會停在回合', () => {
         const t = setup();

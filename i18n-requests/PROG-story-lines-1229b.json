@@ -1,0 +1,447 @@
+{
+  "task": "PROG-story-lines-1229b",
+  "note": "總PM 核准的劇情句：第二年劇情信 25 句、六少年大街初見 12 句、14 位第一年初見 14 句、旁聽卡 6 組（12 鍵）。中文來源：docs/reports/story-drafts-1229a.md（旁聽卡用舊版第四節）。主翻譯檔不動；三個開關維持 false。",
+  "requests": [
+    {
+      "key": "ui.year2_letter.spring.title",
+      "zhTW": "陳伯烤焦了第一鍋春餅",
+      "screen": "學府第二年・春信（陳伯，回合 2）",
+      "maxWidth": 10,
+      "note": "第二年劇情信（spring）title；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
+    },
+    {
+      "key": "ui.year2_letter.spring.body",
+      "zhTW": "開春第一鍋餅，我顧著跟人閒聊，烤焦了。\n黑的我自己吃，白的那幾張給你包上了。\n學府的飯合不合胃口？吃不慣就寫信回來。\n阿米說她要親自送，攔都攔不住。\n別只顧著用功，天涼記得加件衣裳。",
+      "screen": "學府第二年・春信（陳伯，回合 2）",
+      "maxWidth": 89,
+      "note": "第二年劇情信（spring）body；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
+    },
+    {
+      "key": "ui.year2_letter.spring.reply_a",
+      "zhTW": "焦的也想吃，留兩張給我。",
+      "screen": "學府第二年・春信（陳伯，回合 2）",
+      "maxWidth": 12,
+      "note": "第二年劇情信（spring）reply_a；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
+    },
+    {
+      "key": "ui.year2_letter.spring.reply_b",
+      "zhTW": "學府都好，您顧火別顧聊天。",
+      "screen": "學府第二年・春信（陳伯，回合 2）",
+      "maxWidth": 13,
+      "note": "第二年劇情信（spring）reply_b；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
+    },
+    {
+      "key": "ui.year2_letter.spring.ami_a",
+      "zhTW": "我就知道！焦的我幫你收著。",
+      "screen": "學府第二年・春信（陳伯，回合 2）",
+      "maxWidth": 13,
+      "note": "第二年劇情信（spring）ami_a；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
+    },
+    {
+      "key": "ui.year2_letter.spring.ami_b",
+      "zhTW": "這話我一定原樣唸給他聽。",
+      "screen": "學府第二年・春信（陳伯，回合 2）",
+      "maxWidth": 12,
+      "note": "第二年劇情信（spring）ami_b；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
+    },
+    {
+      "key": "ui.year2_letter.summer.title",
+      "zhTW": "叮嚀包裹",
+      "screen": "學府第二年・夏信（林嫂等，回合 11）",
+      "maxWidth": 4,
+      "note": "第二年劇情信（summer）title；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
+    },
+    {
+      "key": "ui.year2_letter.summer.body",
+      "zhTW": "天熱了，包裹裡是消暑的藥草，煮水喝。\n林嫂說汗濕的衣裳要換，別穿著睡。\n羅藥師交代，藥草一次抓一小把就夠。\n許婆縫了個香袋，掛在床頭趕蚊子。\n練得再勤，日頭最毒時也要躲一躲。",
+      "screen": "學府第二年・夏信（林嫂等，回合 11）",
+      "maxWidth": 85,
+      "note": "第二年劇情信（summer）body；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
+    },
+    {
+      "key": "ui.year2_letter.summer.reply_a",
+      "zhTW": "藥草收到了，今晚就煮一壺分大家。",
+      "screen": "學府第二年・夏信（林嫂等，回合 11）",
+      "maxWidth": 16,
+      "note": "第二年劇情信（summer）reply_a；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
+    },
+    {
+      "key": "ui.year2_letter.summer.reply_b",
+      "zhTW": "請許婆放心，香袋已經掛好了。",
+      "screen": "學府第二年・夏信（林嫂等，回合 11）",
+      "maxWidth": 14,
+      "note": "第二年劇情信（summer）reply_b；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
+    },
+    {
+      "key": "ui.year2_letter.summer.ami_a",
+      "zhTW": "分給同窗呀？那我下回多帶一包。",
+      "screen": "學府第二年・夏信（林嫂等，回合 11）",
+      "maxWidth": 15,
+      "note": "第二年劇情信（summer）ami_a；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
+    },
+    {
+      "key": "ui.year2_letter.summer.ami_b",
+      "zhTW": "許婆聽了，準要笑得合不攏嘴。",
+      "screen": "學府第二年・夏信（林嫂等，回合 11）",
+      "maxWidth": 14,
+      "note": "第二年劇情信（summer）ami_b；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
+    },
+    {
+      "key": "ui.year2_letter.autumn.title",
+      "zhTW": "老城修好門閂",
+      "screen": "學府第二年・秋信（周鐵匠等，回合 20）",
+      "maxWidth": 6,
+      "note": "第二年劇情信（autumn）title；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
+    },
+    {
+      "key": "ui.year2_letter.autumn.body",
+      "zhTW": "老城門那根舊門閂，總算換新的了。\n周鐵匠打了鐵箍，敲得半條街都聽見。\n宋木匠挑的料，說能再撐二十年。\n鄭倉管把帳算了三遍，一文錢也沒多花。\n城裡都好，你只管安心讀書。",
+      "screen": "學府第二年・秋信（周鐵匠等，回合 20）",
+      "maxWidth": 81,
+      "note": "第二年劇情信（autumn）body；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
+    },
+    {
+      "key": "ui.year2_letter.autumn.reply_a",
+      "zhTW": "放假回去，我要親手推一推那扇門。",
+      "screen": "學府第二年・秋信（周鐵匠等，回合 20）",
+      "maxWidth": 16,
+      "note": "第二年劇情信（autumn）reply_a；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
+    },
+    {
+      "key": "ui.year2_letter.autumn.reply_b",
+      "zhTW": "辛苦三位了，等我回去請喝熱湯。",
+      "screen": "學府第二年・秋信（周鐵匠等，回合 20）",
+      "maxWidth": 15,
+      "note": "第二年劇情信（autumn）reply_b；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
+    },
+    {
+      "key": "ui.year2_letter.autumn.ami_a",
+      "zhTW": "推不動可別說是門的問題喔。",
+      "screen": "學府第二年・秋信（周鐵匠等，回合 20）",
+      "maxWidth": 13,
+      "note": "第二年劇情信（autumn）ami_a；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
+    },
+    {
+      "key": "ui.year2_letter.autumn.ami_b",
+      "zhTW": "熱湯是吧？我幫你記在牆上了。",
+      "screen": "學府第二年・秋信（周鐵匠等，回合 20）",
+      "maxWidth": 14,
+      "note": "第二年劇情信（autumn）ami_b；每行一句，{0}＝孩子名字（只有冬信孩子版用）"
+    },
+    {
+      "key": "ui.year2_letter.winter.title",
+      "zhTW": "全城的冬日包裹",
+      "screen": "學府第二年・冬信（街坊包裹，回合 29）",
+      "maxWidth": 7,
+      "note": "第二年劇情信（冬）標題"
+    },
+    {
+      "key": "ui.year2_letter.winter.body_child",
+      "zhTW": "天冷了，街坊湊了一包東西給你。\n有陳伯的乾餅、許婆的厚襪子。\n何管事塞了炭錢的收條，說房裡別省火。\n梁老伯只說一句：路滑，走慢些。\n{0}硬要塞一張畫，打開時叫上{0}一起看吧。",
+      "screen": "學府第二年・冬信（街坊包裹，回合 29）",
+      "maxWidth": 83,
+      "note": "第二年劇情信（冬）孩子版本文；{0}＝孩子名字，程式換入"
+    },
+    {
+      "key": "ui.year2_letter.winter.body",
+      "zhTW": "天冷了，街坊湊了一包東西給你。\n有陳伯的乾餅、許婆的厚襪子。\n何管事塞了炭錢的收條，說房裡別省火。\n梁老伯只說一句：路滑，走慢些。\n吃完了就捎個信，我們再給你寄。",
+      "screen": "學府第二年・冬信（街坊包裹，回合 29）",
+      "maxWidth": 79,
+      "note": "第二年劇情信（冬）沒有孩子時的本文"
+    },
+    {
+      "key": "ui.year2_letter.winter.reply_a",
+      "zhTW": "襪子穿上了，腳暖，心也暖。",
+      "screen": "學府第二年・冬信（街坊包裹，回合 29）",
+      "maxWidth": 13,
+      "note": "第二年劇情信（冬）reply_a"
+    },
+    {
+      "key": "ui.year2_letter.winter.reply_b",
+      "zhTW": "請大家保重，過年我一定回去。",
+      "screen": "學府第二年・冬信（街坊包裹，回合 29）",
+      "maxWidth": 14,
+      "note": "第二年劇情信（冬）reply_b"
+    },
+    {
+      "key": "ui.year2_letter.winter.ami_a",
+      "zhTW": "腳暖了就好，可別穿到破才換。",
+      "screen": "學府第二年・冬信（街坊包裹，回合 29）",
+      "maxWidth": 14,
+      "note": "第二年劇情信（冬）ami_a"
+    },
+    {
+      "key": "ui.year2_letter.winter.ami_b",
+      "zhTW": "說好了喔，我每天去路口等。",
+      "screen": "學府第二年・冬信（街坊包裹，回合 29）",
+      "maxWidth": 13,
+      "note": "第二年劇情信（冬）ami_b"
+    },
+    {
+      "key": "story.first_year_meet.line.zhao-yun.1",
+      "zhTW": "今天我走外側，你只管看熱鬧。",
+      "screen": "大街・六少年初見（第一年，已認識一起上街）",
+      "maxWidth": 14,
+      "note": "六少年初見句 趙雲 第1句；程式 youthMeetLineText 隨機擇一"
+    },
+    {
+      "key": "story.first_year_meet.line.zhao-yun.2",
+      "zhTW": "有重的東西就給我，順手的事。",
+      "screen": "大街・六少年初見（第一年，已認識一起上街）",
+      "maxWidth": 14,
+      "note": "六少年初見句 趙雲 第2句；程式 youthMeetLineText 隨機擇一"
+    },
+    {
+      "key": "story.first_year_meet.line.huang-yue-ying.1",
+      "zhTW": "那邊的水車會自己轉，陪我看一眼。",
+      "screen": "大街・六少年初見（第一年，已認識一起上街）",
+      "maxWidth": 16,
+      "note": "六少年初見句 黃月英 第1句；程式 youthMeetLineText 隨機擇一"
+    },
+    {
+      "key": "story.first_year_meet.line.huang-yue-ying.2",
+      "zhTW": "你走慢點，我還在數齒輪。",
+      "screen": "大街・六少年初見（第一年，已認識一起上街）",
+      "maxWidth": 12,
+      "note": "六少年初見句 黃月英 第2句；程式 youthMeetLineText 隨機擇一"
+    },
+    {
+      "key": "story.first_year_meet.line.guo-jia.1",
+      "zhTW": "我猜你會走這條街，果然沒猜錯。",
+      "screen": "大街・六少年初見（第一年，已認識一起上街）",
+      "maxWidth": 15,
+      "note": "六少年初見句 郭嘉 第1句；程式 youthMeetLineText 隨機擇一"
+    },
+    {
+      "key": "story.first_year_meet.line.guo-jia.2",
+      "zhTW": "別急著趕路，熱鬧要慢慢看。",
+      "screen": "大街・六少年初見（第一年，已認識一起上街）",
+      "maxWidth": 13,
+      "note": "六少年初見句 郭嘉 第2句；程式 youthMeetLineText 隨機擇一"
+    },
+    {
+      "key": "story.first_year_meet.line.cai-yan.1",
+      "zhTW": "街上的叫賣聲很好聽，像在唱曲。",
+      "screen": "大街・六少年初見（第一年，已認識一起上街）",
+      "maxWidth": 15,
+      "note": "六少年初見句 蔡琰 第1句；程式 youthMeetLineText 隨機擇一"
+    },
+    {
+      "key": "story.first_year_meet.line.cai-yan.2",
+      "zhTW": "走累了就說，我們找個地方喝茶。",
+      "screen": "大街・六少年初見（第一年，已認識一起上街）",
+      "maxWidth": 15,
+      "note": "六少年初見句 蔡琰 第2句；程式 youthMeetLineText 隨機擇一"
+    },
+    {
+      "key": "story.first_year_meet.line.lu-su.1",
+      "zhTW": "先說好，錢袋我管，免得亂花。",
+      "screen": "大街・六少年初見（第一年，已認識一起上街）",
+      "maxWidth": 14,
+      "note": "六少年初見句 魯肅 第1句；程式 youthMeetLineText 隨機擇一"
+    },
+    {
+      "key": "story.first_year_meet.line.lu-su.2",
+      "zhTW": "缺什麼跟我說，我知道哪家實在。",
+      "screen": "大街・六少年初見（第一年，已認識一起上街）",
+      "maxWidth": 15,
+      "note": "六少年初見句 魯肅 第2句；程式 youthMeetLineText 隨機擇一"
+    },
+    {
+      "key": "story.first_year_meet.line.sun-shang-xiang.1",
+      "zhTW": "走快點！前面有人在比射箭。",
+      "screen": "大街・六少年初見（第一年，已認識一起上街）",
+      "maxWidth": 13,
+      "note": "六少年初見句 孫尚香 第1句；程式 youthMeetLineText 隨機擇一"
+    },
+    {
+      "key": "story.first_year_meet.line.sun-shang-xiang.2",
+      "zhTW": "你幫我看著，這回我一定中紅心。",
+      "screen": "大街・六少年初見（第一年，已認識一起上街）",
+      "maxWidth": 15,
+      "note": "六少年初見句 孫尚香 第2句；程式 youthMeetLineText 隨機擇一"
+    },
+    {
+      "key": "story.first_year_meet.first_year.ahui-nan",
+      "zhTW": "客套話我不會，有硬仗叫我就是。",
+      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
+      "maxWidth": 15,
+      "note": "第一年專用初見句 阿會喃（ahui-nan）"
+    },
+    {
+      "key": "story.first_year_meet.first_year.fei-shi",
+      "zhTW": "我說話直，聽不慣的地方請包涵。",
+      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
+      "maxWidth": 15,
+      "note": "第一年專用初見句 費詩（fei-shi）"
+    },
+    {
+      "key": "story.first_year_meet.first_year.fu-tong",
+      "zhTW": "在下傅彤，要人斷後，算我一個。",
+      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
+      "maxWidth": 15,
+      "note": "第一年專用初見句 傅肜（fu-tong）"
+    },
+    {
+      "key": "story.first_year_meet.first_year.guan-xing",
+      "zhTW": "在下關興，手上功夫願請您指點。",
+      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
+      "maxWidth": 15,
+      "note": "第一年專用初見句 關興（guan-xing）"
+    },
+    {
+      "key": "story.first_year_meet.first_year.liu-yan",
+      "zhTW": "在下劉焉，請坐，談談地方上的事。",
+      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
+      "maxWidth": 16,
+      "note": "第一年專用初見句 劉焉（liu-yan）"
+    },
+    {
+      "key": "story.first_year_meet.first_year.lu-ling-qi",
+      "zhTW": "我叫呂玲綺，想看本事就來比一場。",
+      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
+      "maxWidth": 16,
+      "note": "第一年專用初見句 呂玲綺（lu-ling-qi）"
+    },
+    {
+      "key": "story.first_year_meet.first_year.luo-xian",
+      "zhTW": "在下羅憲，守城的活可以交給我。",
+      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
+      "maxWidth": 15,
+      "note": "第一年專用初見句 羅憲（luo-xian）"
+    },
+    {
+      "key": "story.first_year_meet.first_year.ma-liang",
+      "zhTW": "在下馬良，有話好商量，先喝口茶。",
+      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
+      "maxWidth": 16,
+      "note": "第一年專用初見句 馬良（ma-liang）"
+    },
+    {
+      "key": "story.first_year_meet.first_year.peng-yang",
+      "zhTW": "我彭羕的主意，可不是隨便給人的。",
+      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
+      "maxWidth": 16,
+      "note": "第一年專用初見句 彭羕（peng-yang）"
+    },
+    {
+      "key": "story.first_year_meet.first_year.xu-shu",
+      "zhTW": "在下徐庶，能幫上忙的地方請直說。",
+      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
+      "maxWidth": 16,
+      "note": "第一年專用初見句 徐庶（xu-shu）"
+    },
+    {
+      "key": "story.first_year_meet.first_year.xun-yu",
+      "zhTW": "在下荀彧，幸會。願聞您的打算。",
+      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
+      "maxWidth": 15,
+      "note": "第一年專用初見句 荀彧（xun-yu）"
+    },
+    {
+      "key": "story.first_year_meet.first_year.yu-fan",
+      "zhTW": "虞翻。有話直說，繞彎子我沒耐心。",
+      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
+      "maxWidth": 16,
+      "note": "第一年專用初見句 虞翻（yu-fan）"
+    },
+    {
+      "key": "story.first_year_meet.first_year.zhang-bao-enemy",
+      "zhTW": "我是張寶，跟我走的人，別半途退縮。",
+      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
+      "maxWidth": 17,
+      "note": "第一年專用初見句 張寶（zhang-bao-enemy）"
+    },
+    {
+      "key": "story.first_year_meet.first_year.zhang-xian",
+      "zhTW": "在下張羨，遠來是客，先歇歇腳。",
+      "screen": "大街/大廳・14 位武將初見（第一年，原句全被略過者）",
+      "maxWidth": 15,
+      "note": "第一年專用初見句 張羨（zhang-xian）"
+    },
+    {
+      "key": "ui.season_story.audit.1.title",
+      "zhTW": "旁聽回來",
+      "screen": "大廳季劇情卡・旁聽回來（第 7 年春，{0}＝孩子名字）",
+      "maxWidth": 4,
+      "note": "旁聽卡標題（各張共用；原企劃無單張標題，見報告）"
+    },
+    {
+      "key": "ui.season_story.audit.1.body",
+      "zhTW": "{0}搬了張小凳，坐在講堂最後面。\n當家的，我只聽，不吵人。",
+      "screen": "大廳季劇情卡・旁聽回來（第 7 年春，{0}＝孩子名字）",
+      "maxWidth": 28,
+      "note": "旁聽卡本文：第一段旁白、第二段孩子說（{0}＝孩子名字）"
+    },
+    {
+      "key": "ui.season_story.audit.2.title",
+      "zhTW": "旁聽回來",
+      "screen": "大廳季劇情卡・旁聽回來（第 7 年秋，{0}＝孩子名字）",
+      "maxWidth": 4,
+      "note": "旁聽卡標題（各張共用；原企劃無單張標題，見報告）"
+    },
+    {
+      "key": "ui.season_story.audit.2.body",
+      "zhTW": "下了課，{0}還在沙盤邊擺小旗子。\n這面旗插這裡，是不是會被圍住？",
+      "screen": "大廳季劇情卡・旁聽回來（第 7 年秋，{0}＝孩子名字）",
+      "maxWidth": 31,
+      "note": "旁聽卡本文：第一段旁白、第二段孩子說（{0}＝孩子名字）"
+    },
+    {
+      "key": "ui.season_story.audit.3.title",
+      "zhTW": "旁聽回來",
+      "screen": "大廳季劇情卡・旁聽回來（第 8 年春，{0}＝孩子名字）",
+      "maxWidth": 4,
+      "note": "旁聽卡標題（各張共用；原企劃無單張標題，見報告）"
+    },
+    {
+      "key": "ui.season_story.audit.3.body",
+      "zhTW": "{0}抄的筆記歪歪扭扭，倒是一頁沒漏。\n有三個字不會寫，我先畫圈了。",
+      "screen": "大廳季劇情卡・旁聽回來（第 8 年春，{0}＝孩子名字）",
+      "maxWidth": 32,
+      "note": "旁聽卡本文：第一段旁白、第二段孩子說（{0}＝孩子名字）"
+    },
+    {
+      "key": "ui.season_story.audit.4.title",
+      "zhTW": "旁聽回來",
+      "screen": "大廳季劇情卡・旁聽回來（第 8 年秋，{0}＝孩子名字）",
+      "maxWidth": 4,
+      "note": "旁聽卡標題（各張共用；原企劃無單張標題，見報告）"
+    },
+    {
+      "key": "ui.season_story.audit.4.body",
+      "zhTW": "教官點人回答，{0}在窗邊先舉了手。\n旁聽的也能答嗎？我想試試。",
+      "screen": "大廳季劇情卡・旁聽回來（第 8 年秋，{0}＝孩子名字）",
+      "maxWidth": 30,
+      "note": "旁聽卡本文：第一段旁白、第二段孩子說（{0}＝孩子名字）"
+    },
+    {
+      "key": "ui.season_story.audit.5.title",
+      "zhTW": "旁聽回來",
+      "screen": "大廳季劇情卡・旁聽回來（第 9 年春，{0}＝孩子名字）",
+      "maxWidth": 4,
+      "note": "旁聽卡標題（各張共用；原企劃無單張標題，見報告）"
+    },
+    {
+      "key": "ui.season_story.audit.5.body",
+      "zhTW": "{0}跟著晨練，跑完扶著牆直喘。\n入學那天，我要跑在最前面，您看著。",
+      "screen": "大廳季劇情卡・旁聽回來（第 9 年春，{0}＝孩子名字）",
+      "maxWidth": 32,
+      "note": "旁聽卡本文：第一段旁白、第二段孩子說（{0}＝孩子名字）"
+    },
+    {
+      "key": "ui.season_story.audit.6.title",
+      "zhTW": "旁聽回來",
+      "screen": "大廳季劇情卡・旁聽回來（第 9 年秋，{0}＝孩子名字）",
+      "maxWidth": 4,
+      "note": "旁聽卡標題（各張共用；原企劃無單張標題，見報告）"
+    },
+    {
+      "key": "ui.season_story.audit.6.body",
+      "zhTW": "入學名冊貼出來前，{0}來回看了好幾趟。\n當家的，這次的名冊會有我吧？",
+      "screen": "大廳季劇情卡・旁聽回來（第 9 年秋，{0}＝孩子名字）",
+      "maxWidth": 33,
+      "note": "旁聽卡本文：第一段旁白、第二段孩子說（{0}＝孩子名字）"
+    }
+  ]
+}

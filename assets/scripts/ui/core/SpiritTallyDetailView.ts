@@ -7,6 +7,7 @@
  *
  * Unity 對照：同一個 Prefab 由兩種資料來源填欄位，Presenter 只負責把資料轉成欄位文字。
  */
+import { tallyEffectMissingText } from '../shared/TallyPendingEffect';
 import type { TallyCardData } from '../../shared/TallyCardContract';
 import type { SpiritCard } from '../../core/models/SpiritCard';
 import { buildSpiritCardDetailView, type SpiritCardDetailLookup } from './SpiritCardDetailTexts';
@@ -61,6 +62,8 @@ export function tallyDeployLine(data: TallyCardData): string {
 /** 虎符摘要：描述、取得條件、出陣行，兩行以上換行。 */
 export function tallySummaryText(data: TallyCardData): string {
     const lines: string[] = [];
+    const missing = tallyEffectMissingText(data);
+    if (missing) lines.push(missing);
     if (data.desc) lines.push(data.desc);
     if (data.source?.obtainHint) lines.push(`取得：${data.source.obtainHint}`);
     const deploy = tallyDeployLine(data);

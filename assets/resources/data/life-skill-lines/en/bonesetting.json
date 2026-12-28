@@ -219,11 +219,6 @@
     "good": "Bone's back in place. Splint it and let him heal.",
     "fail_or_idle": "Set a bit crooked. Need another look, let him rest now."
   },
-  "fu-shou": {
-    "start": "Bones must line up right to knit. Keep your hands steady.",
-    "good": "Set well. He can walk around slowly now.",
-    "fail_or_idle": "Didn't line up. We'll have to go again."
-  },
   "fu-tong": {
     "start": "Press your hand on it, feel out where the bone sits.",
     "good": "Bone's set back in place. Should be moving in a few days.",

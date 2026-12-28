@@ -219,11 +219,6 @@
     "good": "Beat's steady. Sounds quite powerful.",
     "fail_or_idle": "Lost the rhythm by a beat. Stop and reset."
   },
-  "fu-shou": {
-    "start": "Keep the beat steady, strike each one firm.",
-    "good": "Rhythm locked in. The sound shook the air, good stuff.",
-    "fail_or_idle": "Beat went all over the place. Hold on, let me rest."
-  },
   "fu-tong": {
     "start": "Hold the drumstick firm. Few taps first to test the sound.",
     "good": "Beats landed together, loud enough to shake the ground.",

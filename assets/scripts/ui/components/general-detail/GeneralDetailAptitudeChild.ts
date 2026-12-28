@@ -12,7 +12,7 @@ import { ChildPanelBase } from '../../core/ChildPanelBase';
 import type { UISkinResolver } from '../../core/UISkinResolver';
 import type { UITemplateBinder } from '../../core/UITemplateBinder';
 import type { GeneralConfig } from '../../../core/models/GeneralUnit';
-import { formatAptitudeMap, TERRAIN_DISPLAY, mask } from './GeneralDetailFormatters';
+import { formatAptitudeMap, mask, terrainDisplayNameOf } from './GeneralDetailFormatters';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
 
 export class GeneralDetailAptitudeChild extends ChildPanelBase {
@@ -73,7 +73,7 @@ export class GeneralDetailAptitudeChild extends ChildPanelBase {
             })}`
         );
         this._set(this._lPrefTerr,
-            `${this.t('ui.general.aptitude.pref_terrain')}${cfg.preferredTerrain ? (TERRAIN_DISPLAY[cfg.preferredTerrain] ?? mask(cfg.preferredTerrain)) : this.t('ui.general.basics.unlocked')}`
+            `${this.t('ui.general.aptitude.pref_terrain')}${cfg.preferredTerrain ? (terrainDisplayNameOf(cfg.preferredTerrain) ?? mask(cfg.preferredTerrain)) : this.t('ui.general.basics.unlocked')}`
         );
         this._set(this._lBonus,
             `${this.t('ui.general.aptitude.terrain_defense')}+${Math.floor((cfg.terrainDefenseBonus ?? 0) * 100)}%`

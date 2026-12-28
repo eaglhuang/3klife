@@ -112,12 +112,28 @@ export class LifeEncounterPanel extends Component {
         const root = this.node.getChildByName('LifeEncounterPanelRoot');
         if (!root) return false;
         root.active = true;
+        // 上次開了沒選就關掉：把那一位的選項再擺出來，否則之後哪裡都遇不到人
+        if (blocked === 'pending') {
+            const resumed = this.pendingView();
+            if (resumed) return this.present(resumed);
+        }
         if (blocked !== null) {
             this.showBlocked(blocked);
             return false;
         }
-        this.view = this.model.encounter(sceneId, rng);
-        if (!this.view) return false;
+        const view = this.model.encounter(sceneId, rng);
+        return view ? this.present(view) : false;
+    }
+
+    private pendingView(): EncounterView | null {
+        const pending = this.model.serialize().pending;
+        const loc = pending ? ENCOUNTER_DATA.locations.find((l) => l.sceneId === pending.sceneId) : undefined;
+        if (!pending || !loc) return null;
+        return { sceneId: pending.sceneId, generalId: pending.generalId, line: loc.line, choices: loc.choices.map((c) => ({ id: c.id, label: c.label })) };
+    }
+
+    private present(view: EncounterView): boolean {
+        this.view = view;
         const name = this.nameOf(this.view.generalId);
         this.lineLb.string = fillEncounterName(this.view.line, name);
         this.replyLb.string = '';

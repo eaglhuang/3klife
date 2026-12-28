@@ -49,6 +49,8 @@ export const OATH_HALL_TEXTS = {
     insight_GREEN_PLUM: '煮酒間，你看穿了對方的心思。',
     noteNeedLead: '請先指定主將',
     noteNeedPartner: '請先選取同伴',
+    noteNeedAdult: '結義的人都要年滿 18 歲',
+    stateSwornMixed: '義結金蘭',
     notePactOk: '桃園結義成功：{0}',
     notePactCount: '結義需 2～3 人',
     notePactInPact: '{0} 已在其他盟約中',
@@ -100,6 +102,8 @@ export interface OathHallDeps {
     isAdult: (generalId: string) => boolean;
     /** 當家能不能喝酒（GameSession.isAdultHousehold）；未提供時看主將年齡 */
     householdAdult?: () => boolean;
+    /** 名單上的稱呼用：盟約裡有女將時不寫「義兄弟」 */
+    isFemale?: (generalId: string) => boolean;
     sever: (offenderId: string, victimId: string) => Promise<SeverResult>;
     banquet: (wineId: WineId, hostId: string, guestId: string) => Promise<BanquetResult>;
     /** 儀式演出（選填）：結義、斷義成功後由大廳播放；回傳後才繼續 */
@@ -191,11 +195,14 @@ export class OathHallController {
         if (!lead) { this.say(this.t('noteNeedLead')); return false; }
         if (this._selected.length === 0) { this.say(this.t('noteNeedPartner')); return false; }
         const members = [lead, ...this._selected];
+        // 結義本身就要全員成年（年齡不明不放行），不只是酒宴
+        if (!members.every((id) => this.deps.isAdult(id))) { this.say(this.t('noteNeedAdult')); return false; }
         const result = await this.deps.formPact(members);
         if (!result.ok) {
             const a = result.a ? this.deps.nameOf(result.a) : '';
             const b = result.b ? this.deps.nameOf(result.b) : '';
-            if (result.reason === 'member-count' || result.reason === 'duplicate-member') this.say(this.t('notePactCount'));
+            if (result.reason === 'underage') this.say(this.t('noteNeedAdult'));
+            else if (result.reason === 'member-count' || result.reason === 'duplicate-member') this.say(this.t('notePactCount'));
             else if (result.reason === 'already-in-pact') this.say(this.t('notePactInPact', a));
             else if (result.reason === 'severed-pair') this.say(this.t('notePactSevered', a, b));
             else this.say(this.t('notePactLow', a, b, this.deps.config().affinityThreshold));
@@ -204,7 +211,7 @@ export class OathHallController {
         const names = members.map((id) => this.deps.nameOf(id)).join('、');
         this.say(this.t('notePactOk', names));
         this._selected = [];
-        if (members.every((id) => this.deps.isAdult(id))) await this.deps.ritual?.('pact', [this.t('ritualPact1', names), this.t('ritualPact2')]);
+        await this.deps.ritual?.('pact', [this.t('ritualPact1', names), this.t('ritualPact2')]);
         return true;
     }
 
@@ -308,7 +315,7 @@ export class OathHallController {
             let state_ = '';
             if (lead) {
                 if (isSeveredPair(state, lead, row.id)) state_ = this.t('stateSevered');
-                else if (activePactOf(state, lead)?.swornBrotherIds.includes(row.id)) state_ = this.t('stateSworn');
+                else if (activePactOf(state, lead)?.swornBrotherIds.includes(row.id)) state_ = this.t([lead, row.id].some((id) => this.deps.isFemale?.(id)) ? 'stateSwornMixed' : 'stateSworn');
             }
             texts[`oathRow${i}Name`] = row.name;
             texts[`oathRow${i}Meta`] = this.t('rowMeta', lead ? this.deps.affinity(lead, row.id) : 0, state_);

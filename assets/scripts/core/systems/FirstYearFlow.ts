@@ -10,6 +10,8 @@ import { NEEDS_ACADEMY_FLAG } from './BattleRoster';
 
 export interface FirstYearFlowConfig {
     firstYearRework: boolean;
+    /** 第一年初見新句（core/dialogue/FirstYearMeetLines.ts）；缺欄位視同關 */
+    firstYearMeetLines?: boolean;
     /** 第一年跟著主公的六位少年（武將 id，順序即入冊順序） */
     youthIds: readonly string[];
     /** 預設帶隊（須在 youthIds 內） */

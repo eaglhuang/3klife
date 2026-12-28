@@ -236,6 +236,13 @@ export const GENERAL_OVERVIEW_TEXT_ZH_TW: Readonly<Record<string, string>> = {
     'ui.general.overview.bio.pending': '{0}以{1}之姿活躍於{2}戰局，人物傳記待補。',
     'ui.general.overview.name.unnamed': '無名武將',
     'ui.general.overview.name.fallback': '名將',
+    'ui.academy.ux.stat_short.str': '武',
+    'ui.academy.ux.stat_short.lea': '統',
+    'ui.academy.ux.stat_short.cha': '魅',
+    'ui.academy.ux.stat_short.int': '智',
+    'ui.academy.ux.stat_short.pol': '政',
+    'ui.general.overview.stat.luk': '運',
+    'ui.general.overview.crestGlyph.suffix': '{0}命紋',
 };
 
 let overviewTextLookup: ((key: string) => string | undefined) | undefined;
@@ -331,12 +338,12 @@ export function buildGeneralDetailOverview(config: GeneralConfig, femaleSource: 
         },
         cards: {
             coreStatsSummary: [
-                `武 ${powerStatDisplay(config, 'str', undefined, 'star') ?? formatStatValue(str)}`,
-                `統 ${powerStatDisplay(config, 'lea', undefined, 'star') ?? formatStatValue(lea)}`,
-                `魅 ${powerStatDisplay(config, 'cha', undefined, 'star') ?? formatStatValue(cha)}`,
-                `智 ${powerStatDisplay(config, 'int', undefined, 'star') ?? formatStatValue(int)}`,
-                `政 ${powerStatDisplay(config, 'pol', undefined, 'star') ?? formatStatValue(pol)}`,
-                `運 ${isLukVisible({ isVisible: config.lukVisible }) ? formatStatValue(luk) : '???'}`,
+                `${ovText('ui.academy.ux.stat_short.str')} ${powerStatDisplay(config, 'str', undefined, 'star') ?? formatStatValue(str)}`,
+                `${ovText('ui.academy.ux.stat_short.lea')} ${powerStatDisplay(config, 'lea', undefined, 'star') ?? formatStatValue(lea)}`,
+                `${ovText('ui.academy.ux.stat_short.cha')} ${powerStatDisplay(config, 'cha', undefined, 'star') ?? formatStatValue(cha)}`,
+                `${ovText('ui.academy.ux.stat_short.int')} ${powerStatDisplay(config, 'int', undefined, 'star') ?? formatStatValue(int)}`,
+                `${ovText('ui.academy.ux.stat_short.pol')} ${powerStatDisplay(config, 'pol', undefined, 'star') ?? formatStatValue(pol)}`,
+                `${ovText('ui.general.overview.stat.luk')} ${isLukVisible({ isVisible: config.lukVisible }) ? formatStatValue(luk) : '???'}`,
             ].join(' / ') + (anyStatCapped([config]) ? `\n${battleCapStarNote((k) => ovText(k))}` : ''),
             roleSummary: buildRoleSummary(str, int, lea),
             traitSummary: buildTraitSummary(config, currentSp, maxSp),
@@ -878,7 +885,7 @@ function buildCrestGlyphSecondary(config: GeneralConfig): string {
     if (tokens.length === 0) {
         return ovText('ui.general.overview.crestGlyph.secondaryEmpty');
     }
-    return `${tokens.join('')}命紋`;
+    return ovText('ui.general.overview.crestGlyph.suffix', tokens.join(''));
 }
 
 /** 血脈 id 的玩家可見名稱（內部 ID 不外露；查不到名稱用通用佔位） */

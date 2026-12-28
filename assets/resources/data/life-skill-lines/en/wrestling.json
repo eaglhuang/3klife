@@ -219,11 +219,6 @@
     "good": "Used the right force there, and down he went.",
     "fail_or_idle": "Lost my footing and didn't hold. I was one step short."
   },
-  "fu-shou": {
-    "start": "Come on, get your footing first, then go at it.",
-    "good": "Threw him flat. Nobody'll underestimate me now.",
-    "fail_or_idle": "Got knocked to the ground. Hey, go again."
-  },
   "fu-tong": {
     "start": "Come on, set your stance, show me what you've got.",
     "good": "That throw was clean. He can't even get back up.",

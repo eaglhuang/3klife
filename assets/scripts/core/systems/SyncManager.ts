@@ -1,4 +1,5 @@
 import { sys } from 'cc';
+import { migrateFuMerge } from '../storage/FuMergeMigration';
 import { EventSystem } from './EventSystem';
 import { NetworkService, EVENT_NETWORK_ONLINE } from './NetworkService';
 import type {
@@ -160,6 +161,7 @@ export class SyncManager {
     /** 切換同步伺服器位址（測試或不同環境用）；傳空字串＝回到離線模式。 */
     public setServerUrl(url: string): void {
         this.serverUrl = (url ?? '').trim().replace(/\/+$/, '');
+        this.resetFuCloudCheck();
     }
 
     /** 是否設定了同步伺服器；false 時所有同步入口靜默略過。 */
@@ -204,10 +206,10 @@ export class SyncManager {
     }
 
     private initDeviceId(): void {
-        this.deviceId = sys.localStorage.getItem(this.DEVICE_KEY) ?? '';
+        try { this.deviceId = sys.localStorage.getItem(this.DEVICE_KEY) ?? ''; } catch { this.deviceId = ''; }
         if (!this.deviceId) {
             this.deviceId = `DEV_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
-            sys.localStorage.setItem(this.DEVICE_KEY, this.deviceId);
+            try { sys.localStorage.setItem(this.DEVICE_KEY, this.deviceId); } catch { /* 存不了就只用這次的 */ }
         }
     }
 
@@ -271,7 +273,8 @@ export class SyncManager {
     }
 
     private loadLegacyActions(): ActionRecord[] {
-        const stored = sys.localStorage.getItem(this.LEGACY_STORAGE_KEY);
+        let stored: string | null = null;
+        try { stored = sys.localStorage.getItem(this.LEGACY_STORAGE_KEY); } catch { /* 讀不到當作沒有舊紀錄 */ }
         if (!stored) {
             return [];
         }
@@ -554,6 +557,9 @@ export class SyncManager {
 
     /** 舊伺服器不認得、先留在本機待補送的頂層存檔欄位（例如 stable）；伺服器支援後會在下一次 delta 補送 */
     private deferredRoots = new Set<string>();
+    /** 傅肜併傅彤：這一局已查過、不必再查（讀檔、換伺服器、衝突時重置） */
+    private fuCloudChecked = false;
+    public resetFuCloudCheck(): void { this.fuCloudChecked = false; }
 
     /** 測試與除錯用：目前待補送的頂層欄位 */
     public getDeferredRoots(): string[] { return Array.from(this.deferredRoots); }
@@ -617,6 +623,31 @@ export class SyncManager {
             let patches = withDeferredRoots(
                 DeltaPatchBuilder.build(baseSave, currentSave) as SyncJsonPatch[], activeDeferred, fullCurrent,
             );
+            // 傅肜併傅彤：雲端還是併前的檔時，只送本機差異會把兩人混在一起（下次讀檔重複相加）→ 雲端那份一起併
+            // 整份存檔只在還沒查過時看一次；本機沒有傅彤（含殘鍵）就不必查雲端，之後才招到的話雲端已是自己傳的
+            if (!this.fuCloudChecked && !/fu-tong|FU_TONG/.test(JSON.stringify(fullCurrent))) this.fuCloudChecked = true;
+            if (!this.fuCloudChecked) {
+                const pulled = await this.pullForSync();
+                if (pulled === 'failed') {
+                    this._enqueueDeltaPatch(baseSave, currentSave);
+                    return { status: 'failed' };
+                }
+                // 雲端沒有存檔：照常上傳，下次再確認
+                if (pulled !== 'empty') {
+                    const healed = migrateFuMerge(pulled.snapshot as Record<string, unknown>);
+                    if (healed === pulled.snapshot) this.fuCloudChecked = true;
+                    // 錨點不同（別的裝置寫過）：照常送出吃 409，由衝突處理併
+                    else if (pulled.anchorHash === this.anchorHash) {
+                        const { DeltaPatchBuilder: builder } = await import('../services/DeltaPatchBuilder');
+                        try {
+                            patches = builder.build(pulled.snapshot, builder.applyStrict(healed, patches)) as SyncJsonPatch[];
+                        } catch (e) {
+                            this.deltaPatchQueue = [];
+                            return this.announceConflictOutcome({ status: 'server-wins', snapshot: pulled.snapshot, reason: `reapply failed: ${String((e as Error)?.message ?? e)}` });
+                        }
+                    }
+                }
+            }
             const sentCount = this.actionRecords.length;
             let response = await this.postDelta(patches);
 
@@ -684,7 +715,13 @@ export class SyncManager {
      * 未設定伺服器、請求失敗、或回應格式不對時回傳 null 並記錄。
      */
     public async pullLatest(): Promise<PulledSave | null> {
-        if (!this.isServerConfigured()) return null;
+        const result = await this.pullForSync();
+        return typeof result === 'string' ? null : result;
+    }
+
+    /** empty＝伺服器答了但沒有這份存檔（snapshot 為 null 或 404）；failed＝連不上、其他錯誤、回應格式不對 */
+    private async pullForSync(): Promise<PulledSave | 'empty' | 'failed'> {
+        if (!this.isServerConfigured()) return 'failed';
         try {
             const request: PullSyncRequest = {
                 playerId: this.PLAYER_ID,
@@ -699,19 +736,20 @@ export class SyncManager {
             });
             if (!response.ok) {
                 UCUFLogger.warn(LogCategory.DATA, `[SyncManager] pull latest failed: HTTP ${response.status}`);
-                return null;
+                return response.status === 404 ? 'empty' : 'failed';
             }
             const body = await response.json() as PullSyncResponse;
             const snapshot = body?.snapshot;
+            if (body?.success && snapshot === null) return 'empty';
             if (!body?.success || typeof body.anchorHash !== 'string' || !body.anchorHash
                 || snapshot === null || typeof snapshot !== 'object' || Array.isArray(snapshot)) {
                 UCUFLogger.warn(LogCategory.DATA, '[SyncManager] pull latest returned an invalid payload');
-                return null;
+                return 'failed';
             }
             return { snapshot: snapshot as object, anchorHash: body.anchorHash };
         } catch (e) {
             UCUFLogger.warn(LogCategory.DATA, '[SyncManager] pull latest error:', e);
-            return null;
+            return 'failed';
         }
     }
 
@@ -734,6 +772,7 @@ export class SyncManager {
      * 拉取本身失敗則本機狀態不變（回 failed），等下次重試。
      */
     private async resolveDeltaConflict(patches: SyncJsonPatch[]): Promise<SaveSyncOutcome> {
+        this.resetFuCloudCheck(); // 別的地方寫過雲端
         const pulled = await this.pullLatest();
         if (!pulled) {
             UCUFLogger.warn(LogCategory.DATA, '[SyncManager] delta conflict (409) - pull latest save failed, will retry later');
@@ -750,7 +789,8 @@ export class SyncManager {
         const { DeltaPatchBuilder } = await import('../services/DeltaPatchBuilder');
         let merged: object;
         try {
-            merged = DeltaPatchBuilder.applyStrict(pulled.snapshot, patches);
+            // 雲端若是併傅肜前的檔，先併再套本機差異
+            merged = DeltaPatchBuilder.applyStrict(migrateFuMerge(pulled.snapshot as Record<string, unknown>), patches);
         } catch (e) {
             return serverWins(`reapply failed: ${String((e as Error)?.message ?? e)}`);
         }
@@ -797,6 +837,7 @@ export class SyncManager {
             });
 
             if (response.status === 409) {
+                this.resetFuCloudCheck();
                 const pulled = await this.pullLatest();
                 if (!pulled) {
                     UCUFLogger.warn(LogCategory.DATA, '[SyncManager] full sync conflict (409) - pull latest save failed, will retry later');

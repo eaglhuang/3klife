@@ -19,9 +19,11 @@ import { CharacterDs3TacticsChild } from './CharacterDs3TacticsChild';
 import { CharacterDs3EquipChild } from './CharacterDs3EquipChild';
 import { CharacterDs3AptitudeChild } from './CharacterDs3AptitudeChild';
 import { CharacterDs3OverviewChild } from './CharacterDs3OverviewChild';
-import { Button, Color, Label, Node, Sprite, UIOpacity, UITransform } from 'cc';
+import { Button, Color, Label, Node, Sprite, SpriteFrame, UIOpacity, UITransform } from 'cc';
 import type { GeneralConfig, GeneralDetailDefaultTab, GeneralDetailRarityTier } from '../../../core/models/GeneralUnit';
 import { services } from '../../../core/managers/ServiceLoader';
+import type { Lease, ResourceScope } from '../../../core/systems/ResourceScope';
+import { fmtTr } from '../general-detail/GeneralDetailFormatters';
 import { branchShortcutVisible } from '../../../core/systems/FamilyOverviewHotspot';
 import { loadFirstAvailableArtCandidate } from '../../../core/systems/GeneralArtPaths';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
@@ -76,10 +78,31 @@ export class GeneralDetailChromePresenter {
     private _currentBackgroundResource: string | null = null;
     private _currentPortraitRarityBadgeResource: string | null = null;
     private _portraitLoadSeq = 0;
+    private _backgroundLoadSeq = 0;
+    /** 目前掛在畫面上的背景／立繪借用；換圖或關閉時才還 */
+    private _backgroundLease: Lease<SpriteFrame> | null = null;
+    private _portraitLease: Lease<SpriteFrame> | null = null;
+    private _res: ResourceScope | null = null;
 
     constructor(private readonly host: ChromeHost) {}
 
+    private get res(): ResourceScope {
+        return this._res ??= services().resource.scope('GeneralDetailChrome');
+    }
+
     public resetBackground(): void { this._currentBackgroundResource = null; }
+
+    /** 關閉人物頁：還掉背景與立繪的借用，之後載入中的圖回來也不會再掛上 */
+    public dispose(): void {
+        this._backgroundLoadSeq++;
+        this._portraitLoadSeq++;
+        this._backgroundLease?.release();
+        this._portraitLease?.release();
+        this._backgroundLease = null;
+        this._portraitLease = null;
+        this._res?.dispose();
+        this._res = null;
+    }
 
     public async loadBackground(resourcePath: string): Promise<void> {
         const normalizedPath = resourcePath.trim();
@@ -95,14 +118,24 @@ export class GeneralDetailChromePresenter {
 
         const node = this.host.requireNode('BackgroundFull');
         const sprite = node.getComponent(Sprite) || node.addComponent(Sprite);
-        const frame = await services().resource.loadSpriteFrame(normalizedPath, { preferTextureFallback: true }).catch(() => null);
-        if (!frame) {
+        const seq = ++this._backgroundLoadSeq;
+        const scope = this.res;
+        const lease = await scope.load<SpriteFrame>(normalizedPath, 'sprite', { preferTexture: true }).catch(() => null);
+        if (!lease) {
+            if (scope.disposed) return;
             const message = `[GeneralDetailComposite] 載入 BackgroundFull spriteFrame 失敗: ${normalizedPath}`;
             UCUFLogger.error(LogCategory.DATA, message);
             throw new Error(message);
         }
+        if (seq !== this._backgroundLoadSeq || scope.disposed || sprite.isValid === false) {
+            lease.release();
+            return;
+        }
 
-        sprite.spriteFrame = frame;
+        const previous = this._backgroundLease;
+        this._backgroundLease = lease;
+        sprite.spriteFrame = lease.asset;
+        previous?.release();
         sprite.type = Sprite.Type.SIMPLE;
         sprite.sizeMode = Sprite.SizeMode.CUSTOM;
         sprite.color = Color.WHITE;
@@ -126,20 +159,31 @@ export class GeneralDetailChromePresenter {
             return;
         }
         sprite.spriteFrame = null;
+        this._releasePortraitLease();
+        const scope = this.res;
         const candidates = [normalizedPath, ...fallbackPaths.map((p) => p.trim())].filter((p, idx, arr) => p.length > 0 && arr.indexOf(p) === idx);
+        const leases: Lease<SpriteFrame>[] = [];
         const frame = await loadFirstAvailableArtCandidate(
             candidates,
-            (path) => services().resource.loadSpriteFrame(path, { preferTextureFallback: true }).catch(() => null),
+            (path) => scope.load<SpriteFrame>(path, 'sprite', { preferTexture: true }).then((lease) => {
+                if (!lease) return null;
+                leases.push(lease);
+                return lease.asset;
+            }).catch(() => null),
         );
-        if (seq !== this._portraitLoadSeq || !sprite.isValid) {
+        const lease = frame ? leases.find((item) => item.asset === frame) ?? null : null;
+        leases.forEach((item) => { if (item !== lease) item.release(); });
+        if (seq !== this._portraitLoadSeq || scope.disposed || !sprite.isValid) {
+            lease?.release();
             return;
         }
-        if (!frame) {
+        if (!frame || !lease) {
             UCUFLogger.error(LogCategory.DATA,
                 `[GeneralDetailComposite] 載入 PortraitImage spriteFrame 失敗: ${normalizedPath}`);
             return;
         }
 
+        this._portraitLease = lease;
         sprite.spriteFrame = frame;
         sprite.type = Sprite.Type.SIMPLE;
         sprite.color = Color.WHITE;
@@ -197,6 +241,12 @@ export class GeneralDetailChromePresenter {
             resourcePath,
             nodeActive: node.active,
         });
+    }
+
+    private _releasePortraitLease(): void {
+        const lease = this._portraitLease;
+        this._portraitLease = null;
+        lease?.release();
     }
 
     public async loadPortraitRarityBadge(tier: GeneralDetailRarityTier): Promise<void> {
@@ -437,8 +487,8 @@ export class GeneralDetailChromePresenter {
         }
 
         const hint = spiritFamilyState.activeBranchUid
-            ? `已形成世家分支，可前往英靈陳列室管理（${spiritFamilyState.activeBranchUid}）。`
-            : '已形成世家分支，可前往英靈陳列室管理。';
+            ? fmtTr('ui.general.family.branch_hint_uid', '已形成世家分支，可前往英靈陳列室管理（{0}）。', spiritFamilyState.activeBranchUid)
+            : fmtTr('ui.general.family.branch_hint', '已形成世家分支，可前往英靈陳列室管理。');
         this.setOptionalLabel(`${SPIRIT_FAMILY_SHORTCUT_ROOT_PATH}/SpiritFamilyHint`, hint);
         this.setOptionalLabel(
             `${SPIRIT_FAMILY_SHORTCUT_ROOT_PATH}/SpiritFamilyEntryButton/SpiritFamilyEntryLabel`,
@@ -479,7 +529,7 @@ export class GeneralDetailChromePresenter {
         return {
             hasFamilyBranch: rawState?.hasFamilyBranch ?? activeBranchUid.length > 0,
             activeBranchUid: activeBranchUid.length > 0 ? activeBranchUid : null,
-            entryLabel: rawState?.entryLabel?.trim() || '查看世家',
+            entryLabel: rawState?.entryLabel?.trim() || fmtTr('ui.general.family.entry', '查看世家'),
         };
     }
 

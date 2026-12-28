@@ -1,0 +1,12 @@
+{
+  "_note": "第二年學府四封劇情信。enabled=false 為獨立總開關：關著完全不觸發、不寫紀錄、不發獎；句子核准並進翻譯表前維持 false。turn 是學府回合。friendshipIds 是街坊代號（life-town-residents.json；npc_02 阿米）。兩個回信選項獎勵相同。文字鍵 ui.year2_letter.<id>.*，不寫在本檔。加一封時要在 story-config.json 加 YEAR2_LETTER_<id>_a／_b（測試會擋）。",
+  "schemaVersion": 1,
+  "enabled": false,
+  "messengerId": "npc_02",
+  "letters": [
+    { "id": "spring", "turn": 2, "friendshipIds": ["npc_02", "npc_01"], "friendship": 8, "energy": 0, "childFavor": 0 },
+    { "id": "summer", "turn": 11, "friendshipIds": ["npc_09", "npc_14"], "friendship": 8, "energy": 20, "childFavor": 0 },
+    { "id": "autumn", "turn": 20, "friendshipIds": ["npc_02", "npc_04", "npc_05", "npc_22"], "friendship": 8, "energy": 0, "childFavor": 0 },
+    { "id": "winter", "turn": 29, "friendshipIds": ["npc_01", "npc_09", "npc_10", "npc_16", "npc_02"], "friendship": 6, "energy": 20, "childFavor": 3, "childBody": true }
+  ]
+}

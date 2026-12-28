@@ -137,13 +137,13 @@
       "id": "ach.academy.gamble_first_win",
       "condition": { "type": "runCounter", "counter": "gambleBigWinCount", "min": 1 },
       "name": { "zh-TW": "賭贏一把", "zh-CN": "赌赢一把", "ja": "一か八かの勝ち", "en": "Lucky Roll" },
-      "desc": { "zh-TW": "賭一把居然大成功，那一刻你覺得自己是天命之子。", "zh-CN": "赌一把居然大成功，那一刻你觉得自己是天命之子。", "ja": "一か八かの賭けが大成功。その瞬間、自分は天に選ばれた気がした。", "en": "Rolled the dice on a gamble and it paid off big. For one moment you felt chosen by fate." }
+      "desc": { "zh-TW": "拚一把居然大成功，那一刻你覺得自己是天命之子。", "zh-CN": "拼一把居然大成功，那一刻你觉得自己是天命之子。", "ja": "一か八かの勝負が大成功。その瞬間、自分は天に選ばれた気がした。", "en": "Took a bold shot and it paid off big. For one moment you felt chosen by fate." }
     },
     {
       "id": "ach.academy.gamble_godlike",
       "condition": { "type": "runCounter", "counter": "gambleBigWinCount", "min": 4 },
       "name": { "zh-TW": "賭神附體", "zh-CN": "赌神附体", "ja": "賭博神の憑依", "en": "Possessed by the Gambling God" },
-      "desc": { "zh-TW": "賭一把大成功四次，隔壁的賭徒都想拜你為師。", "zh-CN": "赌一把大成功四次，隔壁的赌徒都想拜你为师。", "ja": "賭けで大成功を四回決めた。隣の賭博師たちが弟子入りを志願してきた。", "en": "Four big wins from gambles. The gamblers next door want you as their teacher." }
+      "desc": { "zh-TW": "拚四次都大成功，同窗都想拜你為師。", "zh-CN": "拼四次都大成功，同窗都想拜你为师。", "ja": "一か八かの勝負で大成功を四回決めた。隣の勝負師たちが弟子入りを志願してきた。", "en": "Four big wins from bold shots. Everyone in the next room wants you as their teacher." }
     },
     {
       "id": "ach.academy.motto_variety",

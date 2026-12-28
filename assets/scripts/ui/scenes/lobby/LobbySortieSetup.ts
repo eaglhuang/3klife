@@ -27,6 +27,8 @@ import { SkillExplainCard } from '../../components/SkillExplainCard';
 import type { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
 import { applyFlowView } from '../../core/NurtureFlowViewApplier';
 import { SortieMoreMenu, SortiePickSheet } from '../../components/SortieSheets';
+import { openSortieNamePick, sortieNamePickEnabled, type SortieNamePickHandle } from '../../components/SortieNamePickPanel';
+import { SORTIE_FORMATION_SLOT, sortieFormationActionsOf } from '../../core/SortieFormationActions';
 import { SortieDeckSheet } from '../../components/SortieDeckSheet';
 import { paintTallyCard } from '../../components/TallyCardPainter';
 import { SORTIE_PICK_SORTS, type SortiePickRole, type SortiePickSort } from '../../core/SortiePicker';
@@ -368,6 +370,7 @@ export function refreshSortieSetup(ctx: LobbySortieSetupContext): void {
     if (undo) undo.active = undoOffered && ctx.sortie.getView().enabled.btnUndoBestLineup === true;
     ctx.comboRoster?.refresh();
     refreshPickSheet(ctx);
+    namePick?.refresh();
     if (deckSheet?.isOpen) refreshDeckSheet(ctx);
     dressSortieLook(ctx);
     void refreshExplainCard(ctx);
@@ -400,6 +403,8 @@ let pickSheet: SortiePickSheet | null = null;
 let pickRole: SortiePickRole | null = null;
 let pickSortIndex = 0;
 let moreMenu: SortieMoreMenu | null = null;
+/** 點名直選面板（預覽版開關） */
+let namePick: SortieNamePickHandle | null = null;
 
 const PICK_SORT_TEXTS: Readonly<Record<SortiePickSort, readonly [string, string]>> = {
     recommend: ['sortie.pick.sort.recommend', '排序：推薦'],
@@ -414,6 +419,8 @@ const PICK_TEXTS: Readonly<Record<SortiePickRole, { title: [string, string]; hin
 
 function closeSheets(): void {
     pickRole = null;
+    namePick?.close();
+    namePick = null;
     pickSheet?.close();
     moreMenu?.close();
     deckSheet?.close();
@@ -424,6 +431,7 @@ function openPickSheet(ctx: LobbySortieSetupContext, role: SortiePickRole): void
     const card = ctx.sortieHost?.binder?.getNode('sortieCard');
     const sortie = ctx.sortie;
     if (!card || !sortie) return;
+    if (role !== 'commander' && sortieNamePickEnabled()) { openNamePick(ctx, sortie, role); return; }
     pickRole = role;
     pickSortIndex = 0;
     const apply = (id: string | null): void => {
@@ -439,6 +447,25 @@ function openPickSheet(ctx: LobbySortieSetupContext, role: SortiePickRole): void
         });
     }
     refreshPickSheet(ctx);
+}
+
+/** 掛在畫布上：編制頁轉向重建時面板不會跟著被拆掉 */
+function openNamePick(ctx: LobbySortieSetupContext, sortie: SortieSetupController, role: 'strategist' | 'deputy'): void {
+    const host = ctx.sortieHost?.node;
+    if (!host) return;
+    let canvas: Node | null = host;
+    while (canvas && !canvas.getComponent(Canvas)) canvas = canvas.parent;
+    closeSheets();
+    const [key, zh] = PICK_TEXTS[role].title;
+    namePick = openSortieNamePick(canvas ?? host, {
+        title: { key, zhTW: zh },
+        slot: SORTIE_FORMATION_SLOT[role],
+        actions: sortieFormationActionsOf(sortie),
+        currentId: () => sortie.pickCells(role).find((cell) => cell.selected)?.id ?? null,
+        notice: () => sortie.getView().texts.sortieNotice ?? '',
+        onChosen: () => { refreshSortieSetup(ctx); },
+        onClose: () => { namePick = null; },
+    });
 }
 
 function refreshPickSheet(ctx: LobbySortieSetupContext): void {

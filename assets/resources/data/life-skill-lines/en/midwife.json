@@ -219,11 +219,6 @@
     "good": "Mother and child are both safe. Everyone can breathe now.",
     "fail_or_idle": "Things got chaotic. I'll pause until it steadies."
   },
-  "fu-shou": {
-    "start": "Don't panic. I'm right here, we'll take it slow.",
-    "good": "Mother and child both fine. That's the best outcome.",
-    "fail_or_idle": "Couldn't look after everything this time. I'll be more careful."
-  },
   "fu-tong": {
     "start": "Hot water's ready. First calm the mother down.",
     "good": "Baby came out safe, crying loud and strong.",

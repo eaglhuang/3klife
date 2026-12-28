@@ -69,6 +69,8 @@ export interface GachaPoolDto {
     tenCostBy?: Partial<Record<GachaCurrencyId, number>>;
     rates: GachaRateDto[];
     pity: GachaPityDto;
+    /** 名將池：黃金召喚、召喚券另算的 SSR 天井（不受上面的 pity 影響） */
+    summonPity?: { hardAt: number; sinceSsr: number };
     /** 走共通 API 的池：各階保底（硬保底抽數）；十連鈕小字由此產生 */
     pities?: Array<{ tier: string; hardAt: number }>;
     /** 橫幅主角是獎池 UP 項目（常設池也有 UP 時，標籤要寫「本期 UP」而不是「常設」） */

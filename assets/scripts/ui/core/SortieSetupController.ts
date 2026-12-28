@@ -342,6 +342,14 @@ export class SortieSetupController {
         }
     }
 
+    /** 點名選定某位參謀官或副官（候選清單直接點）；不合規時 session 不改編制，寫通知。uid 為 null 即「不派」 */
+    choose(role: SortieRole, uid: string | null): void {
+        const check = this._assign(role, uid);
+        // 和頭像列選人一樣：改成功就清掉舊的推薦理由與一鍵最佳的復原快照
+        if (check.ok) this.clearRecommendation();
+        else this._notice = check.issues.map((i) => this._t(SORTIE_LOADOUT_ISSUE_KEY[i])).join('、');
+    }
+
     clear(role: SortieRole): void {
         this._assign(role, null);
         this._notice = '';

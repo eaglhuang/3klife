@@ -1,0 +1,10 @@
+{
+  "task": "world-digest-r12",
+  "requests": [
+    { "key": "ui.world_digest.button", "zhTW": "天下大勢", "screen": "大廳（預覽）", "maxWidth": 8, "note": "開啟本季天下大勢清單的鈕" },
+    { "key": "ui.world_digest.title", "zhTW": "本季天下大勢", "screen": "天下大勢清單", "maxWidth": 14, "note": "彈窗標題" },
+    { "key": "ui.world_digest.mine", "zhTW": "【與你有關】{0}", "screen": "天下大勢清單", "maxWidth": 40, "note": "{0}＝事件標題句" },
+    { "key": "ui.world_digest.row", "zhTW": "・{0}", "screen": "天下大勢清單", "maxWidth": 40, "note": "{0}＝事件標題句" },
+    { "key": "ui.world_digest.empty", "zhTW": "這一季還沒有天下消息", "screen": "天下大勢清單", "maxWidth": 24, "note": "本季沒有可列的事件" }
+  ]
+}

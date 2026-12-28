@@ -1,0 +1,55 @@
+{
+  "task": "lord-fix-r12",
+  "note": "諸侯來訪寫回修正候選（預設關 ?lordFix=）",
+  "requests": [
+    {
+      "key": "ui.lord.stat.relation",
+      "zhTW": "與{0}關係",
+      "screen": "lobby",
+      "maxWidth": 16,
+      "note": "飄字"
+    },
+    {
+      "key": "ui.lord.stat.gold",
+      "zhTW": "金錢",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "飄字"
+    },
+    {
+      "key": "ui.lord.stat.food",
+      "zhTW": "糧草",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "飄字"
+    },
+    {
+      "key": "ui.lord.stat.troops",
+      "zhTW": "兵力",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "飄字"
+    },
+    {
+      "key": "ui.lord.stat.fame",
+      "zhTW": "名望",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "飄字"
+    },
+    {
+      "key": "ui.lord.stat.morale",
+      "zhTW": "民心",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "飄字"
+    },
+    {
+      "key": "ui.lord.already",
+      "zhTW": "換季時已生效：{0}",
+      "screen": "lobby",
+      "maxWidth": 30,
+      "note": "飄字"
+    }
+  ]
+}

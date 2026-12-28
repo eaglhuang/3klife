@@ -14,6 +14,7 @@
  * Unity 對照：像登入時跑一次的 static 事件生成器，吃 Log 清單與亂數，回傳日報資料，不改輸入。
  */
 
+import { mentionsBrew } from './AdultGate';
 import { newsLineText } from './NewsEmotionFace';
 import type { RandomSource } from './GeneralAging';
 import { loginDayOf } from './LoginStreak';
@@ -67,6 +68,8 @@ export interface PlayerLogEntry {
 
 export interface DailyNewsGeneral {
     name: string;
+    /** 滿 18 才是 true；沒帶＝年齡不明，不選酒類句子 */
+    adult?: boolean;
 }
 
 export const NEWS_TRIGGER_TABLE: Readonly<Record<PlayerLogType, readonly DailyNewsType[]>> = {
@@ -181,6 +184,15 @@ function pick<T>(list: readonly T[], random: RandomSource): T {
     return list[Math.min(list.length - 1, Math.floor(random() * list.length))];
 }
 
+/** 這位能收到的採買物：未成年與年齡不明拿掉酒 */
+function shoppingItemsFor(general: DailyNewsGeneral): readonly string[] {
+    return general.adult === true ? SHOPPING_ITEMS : SHOPPING_ITEMS.filter((item) => !mentionsBrew(item));
+}
+
+function isBrewTemplate(t: NewsTemplate): boolean {
+    return mentionsBrew(newsTemplateText(t.id, 'ACTION') + newsTemplateText(t.id, 'RESULT'));
+}
+
 function intBetween(min: number, max: number, random: RandomSource): number {
     return min + Math.min(max - min, Math.floor(random() * (max - min + 1)));
 }
@@ -247,7 +259,7 @@ export function buildNarrative(
             return keyedNarrative(name, emotion, 'GOSSIP', [other], []);
         }
         case 'SHOPPING':
-            return { character: name, emotion, action: '去市場淘寶', result: `帶回了${pick(SHOPPING_ITEMS, random)}。` };
+            return { character: name, emotion, action: '去市場淘寶', result: `帶回了${pick(shoppingItemsFor(general), random)}。` };
         case 'COMFORT':
         default:
             return { character: name, emotion, action: '主動來營帳探望主公', result: '勝敗乃兵家常事，明日再戰。' };
@@ -286,7 +298,7 @@ function buildPoolNarrative(
             actionArgs = [others.length > 0 ? pick(others, random).name : '營中眾將'];
             break;
         case 'SHOPPING':
-            resultArgs = [pick(SHOPPING_ITEMS, random)];
+            resultArgs = [pick(shoppingItemsFor(general), random)];
             break;
         default:
             break;
@@ -337,10 +349,11 @@ export function generateDailyNews(
         const others = generals.filter((g) => g !== general);
         // 復仇的百分比在這裡擲一次，文字與取回共用（RET-05）；只有復仇條目會多消耗一次亂數，其他條目不變
         const pct = type === 'REVENGE' ? rollRevengePct(random) : undefined;
-        const template = templates && ctx ? pickNewsTemplate(templates, type, ctx, random, recentIds) : null;
+        const allowed = general.adult === true ? templates : templates?.filter((t) => !isBrewTemplate(t));
+        const template = allowed && ctx ? pickNewsTemplate(allowed, type, ctx, random, recentIds) : null;
         let item: DailyNewsItem;
         if (template) {
-            item = { type, ...buildPoolNarrative(template, type, general, others, lostResource, random, pct) };
+            item = { type, ...buildPoolNarrative(template, type, general, isBrewTemplate(template) ? others.filter((g) => g.adult === true) : others, lostResource, random, pct) };
             recentIds.push(template.id);
         } else {
             item = { type, ...buildNarrative(type, general, others, lostResource, random, pct) };

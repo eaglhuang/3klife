@@ -10,7 +10,7 @@
     },
     "en": {
       "battle.ougi.ambush": "Ambush!",
-      "battle.ougi.reinforce_blocked": "Reinforcements blocked",
+      "battle.ougi.reinforce_blocked": "Aid blocked",
       "battle.ougi.reinforce_limit_enemy": "Enemy reinforcements limited: 1 squad per turn for {0} turns",
       "battle.ougi.reinforce_limit_player": "Our deployment limited: 1 squad per turn for {0} turns"
     },

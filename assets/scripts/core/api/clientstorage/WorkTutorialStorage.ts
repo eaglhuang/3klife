@@ -9,10 +9,10 @@ import { sys } from 'cc';
 
 /** 讀一個本機鍵（沒有回 null） */
 export function workTutorialRead(key: string): string | null {
-    return sys.localStorage.getItem(key);
+    try { return sys.localStorage.getItem(key); } catch { return null; }
 }
 
 /** 寫一個本機鍵 */
 export function workTutorialWrite(key: string, value: string): void {
-    sys.localStorage.setItem(key, value);
+    try { sys.localStorage.setItem(key, value); } catch { /* 只是本機偏好 */ }
 }

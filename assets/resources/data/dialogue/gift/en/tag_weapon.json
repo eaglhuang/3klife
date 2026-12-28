@@ -701,24 +701,6 @@
       ]
     }
   },
-  "fu-shou": {
-    "relation": "loved",
-    "lines": {
-      "loved": [
-        "A fine blade! I needed a good one, thanks!",
-        "Good steel deserves a battle. I'll take it."
-      ],
-      "liked": [
-        "Solid weapon. I'll keep it handy, thanks."
-      ],
-      "neutral": [
-        "Got it. Thanks for the trouble."
-      ],
-      "disliked": [
-        "Weapons... I appreciate it, but I'd rather charge."
-      ]
-    }
-  },
   "fu-tong": {
     "relation": "loved",
     "lines": {

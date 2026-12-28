@@ -219,11 +219,6 @@
     "good": "Got it! It wasn't that hard, really. What do you think?",
     "fail_or_idle": "This riddle twists every which way. Can't crack it, need a rest."
   },
-  "fu-shou": {
-    "start": "Come on, let me take a guess at this riddle.",
-    "good": "Ha, got it right. My wits haven't rusted yet.",
-    "fail_or_idle": "Racked my brain and still no answer. I give up."
-  },
   "fu-tong": {
     "start": "Let's hear the riddle. Take your time thinking it over.",
     "good": "Got the answer, ha, wasn't so hard after all.",

@@ -1,0 +1,75 @@
+{
+  "task": "life-granary-1228",
+  "requests": [
+    {
+      "key": "life.granary.entry",
+      "zhTW": "糧倉",
+      "screen": "life-granary",
+      "maxWidth": 8,
+      "note": "店內選單按鈕"
+    },
+    {
+      "key": "life.granary.title",
+      "zhTW": "糧倉",
+      "screen": "life-granary",
+      "maxWidth": 8,
+      "note": "彈窗標題"
+    },
+    {
+      "key": "life.granary.food",
+      "zhTW": "府庫糧草 {0}／{1}",
+      "screen": "life-granary",
+      "maxWidth": 32,
+      "note": "{0} 現有糧草，{1} 上限"
+    },
+    {
+      "key": "life.granary.empty",
+      "zhTW": "庫房沒有可換糧草的食物成品。",
+      "screen": "life-granary",
+      "maxWidth": 40,
+      "note": "清單為空"
+    },
+    {
+      "key": "life.granary.row",
+      "zhTW": "持有 {0}，每件換 {1} 糧",
+      "screen": "life-granary",
+      "maxWidth": 32,
+      "note": "{0} 持有件數，{1} 每件糧數"
+    },
+    {
+      "key": "life.granary.one",
+      "zhTW": "換 1",
+      "screen": "life-granary",
+      "maxWidth": 8,
+      "note": "按鈕"
+    },
+    {
+      "key": "life.granary.all",
+      "zhTW": "全換",
+      "screen": "life-granary",
+      "maxWidth": 8,
+      "note": "按鈕"
+    },
+    {
+      "key": "life.granary.full",
+      "zhTW": "府庫糧草放不下了。",
+      "screen": "life-granary",
+      "maxWidth": 24,
+      "note": "按鈕停用原因"
+    },
+    {
+      "key": "life.granary.done",
+      "zhTW": "換了 {0} 件，得糧草 {1}。",
+      "screen": "life-granary",
+      "maxWidth": 32,
+      "note": "{0} 件數，{1} 糧數"
+    },
+    {
+      "key": "life.granary.failed",
+      "zhTW": "兌換沒成功。",
+      "screen": "life-granary",
+      "maxWidth": 24,
+      "note": "失敗提示"
+    }
+  ]
+}

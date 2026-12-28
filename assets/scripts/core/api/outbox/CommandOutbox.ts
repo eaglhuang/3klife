@@ -17,6 +17,8 @@ export interface CommandOutboxData {
     /** 伺服器確認過的最大序號；之後的序號從這裡 +1 */
     ackedSeq: number;
     records: CommandRecord[];
+    /** 曾送出、尚未確認的最大序號；只有上傳過才寫（單機存檔沒有這個欄位） */
+    sentSeq?: number;
 }
 
 /** 合併規則：只能合併同類、可交換順序的命令（例：同一幣別的連續免費收入） */
@@ -63,6 +65,7 @@ function isRecord(raw: unknown): raw is CommandRecord {
 export class CommandOutbox {
     private _records: CommandRecord[] = [];
     private _ackedSeq = 0;
+    private _sentSeq = 0;
     private readonly _threshold: number;
     private readonly _rules = new Map<string, CompactRule>();
     private readonly _listeners: Array<() => void> = [];
@@ -105,6 +108,11 @@ export class CommandOutbox {
         return this._records.slice(0, Math.max(0, Math.floor(limit))).map((r) => JSON.parse(JSON.stringify(r)) as CommandRecord);
     }
 
+    /** 上傳前呼叫：這個序號（含）以前的紀錄伺服器可能已入帳，之後不再合併（避免重送時重複入帳） */
+    public markSent(upToSeq: number): void {
+        if (Number.isInteger(upToSeq) && upToSeq > this._sentSeq) this._sentSeq = upToSeq;
+    }
+
     /** 伺服器確認到這個序號（含）為止；只往前，不倒退 */
     public ack(upToSeq: number): number {
         if (!Number.isInteger(upToSeq) || upToSeq <= this._ackedSeq) return 0;
@@ -125,7 +133,7 @@ export class CommandOutbox {
         for (const next of this._records) {
             const prev = out[out.length - 1];
             const rule = prev && prev.name === next.name ? this._rules.get(next.name) : undefined;
-            if (prev && rule && !prev.seedRef && !next.seedRef && prev.configVer === next.configVer
+            if (prev && rule && prev.seq > this._sentSeq && !prev.seedRef && !next.seedRef && prev.configVer === next.configVer
                 && prev.ruleVer === next.ruleVer && rule.canMerge(prev, next)) {
                 out[out.length - 1] = {
                     ...next,
@@ -146,7 +154,10 @@ export class CommandOutbox {
     }
 
     public serialize(): CommandOutboxData {
-        return { v: 1, ackedSeq: this._ackedSeq, records: this._records.map((r) => JSON.parse(JSON.stringify(r)) as CommandRecord) };
+        return {
+            v: 1, ackedSeq: this._ackedSeq, records: this._records.map((r) => JSON.parse(JSON.stringify(r)) as CommandRecord),
+            ...(this._sentSeq > this._ackedSeq ? { sentSeq: this._sentSeq } : {}),
+        };
     }
 
     /** 從存檔還原；格式不對的紀錄略過並回報筆數，不整份丟掉 */
@@ -156,6 +167,7 @@ export class CommandOutbox {
         const list = Array.isArray(data.records) ? data.records : [];
         const records = list.filter(isRecord).filter((r) => r.seq > acked).sort((a, b) => a.seq - b.seq);
         this._ackedSeq = acked;
+        this._sentSeq = Number.isInteger(data.sentSeq) ? (data.sentSeq as number) : 0;
         this._records = records.map((r) => JSON.parse(JSON.stringify(r)) as CommandRecord);
         return { restored: records.length, dropped: list.length - records.length };
     }

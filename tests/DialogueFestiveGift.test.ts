@@ -250,7 +250,7 @@ export function createFestiveGiftLineSuite(): TestSuite {
         const base = new Set<string>();
         for (const tag of GIFT_TAGS) for (const e of Object.values(readJson(`gift/zh-TW/${tag}.json`)) as Array<{ lines: Record<string, string[]> }>) for (const l of Object.values(e.lines)) l.forEach((t) => base.add(t));
         const files = fs.readdirSync(dir).filter((n) => n.endsWith('.json'));
-        assert.isTrue(files.length >= 235, `檔數 ${files.length}`);
+        assert.isTrue(files.length >= 234, `檔數 ${files.length}`);
         for (const name of files) {
             assert.isTrue(ids.has(name.slice(0, -5)), `${name} 不在武將名冊`);
             assert.isTrue(fs.existsSync(path.join(dir, `${name}.meta`)), `${name} 缺 meta`);

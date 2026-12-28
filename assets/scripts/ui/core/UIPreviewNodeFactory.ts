@@ -157,7 +157,7 @@ export class UIPreviewNodeFactory {
         const button = node.getComponent(Button) || node.addComponent(Button);
         button.target = node;
         await this._buildButtonVisuals(node, spec, button);
-        installMinTouchTarget(node);
+        installMinTouchTarget(node, undefined, spec.touchMin);
     }
 
     /**
@@ -387,6 +387,9 @@ export class UIPreviewNodeFactory {
             }
             return;
         }
+
+        if ((slot as any)?.loadOnShow
+            && this.styleBuilder.deferArt?.(node, spec.skinSlot, () => this.buildImage(node, spec))) return;
 
         const frame = await this.skinResolver.getSpriteFrame(spec.skinSlot);
 

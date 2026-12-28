@@ -30,6 +30,27 @@ export function parsePartName(name: string): { group: string; locale: string } |
 }
 
 /**
+ * 從分檔路徑清單挑出這次要載的檔：每群取目標語系，缺檔才取 zh-TW。
+ * 結果依各群在原清單首次出現的順序排列，併檔時重複鍵的勝負和全部載入一樣。
+ */
+export function pickPartPaths(paths: readonly string[], locale: string): string[] {
+    const byGroup = new Map<string, Map<string, string>>();
+    for (const path of paths) {
+        const parsed = parsePartName(path.slice(path.lastIndexOf('/') + 1));
+        if (!parsed) continue;
+        const group = byGroup.get(parsed.group) ?? new Map<string, string>();
+        group.set(parsed.locale, path);
+        byGroup.set(parsed.group, group);
+    }
+    const picked: string[] = [];
+    for (const byLocale of byGroup.values()) {
+        const path = byLocale.get(locale) ?? byLocale.get(PART_FALLBACK_LOCALE);
+        if (path) picked.push(path);
+    }
+    return picked;
+}
+
+/**
  * 把分檔併入主檔，回傳目標語系最終字串表與警告清單。
  * @param locale 目標語系
  * @param parts 所有已載入的分檔（可含其他語系、其他群）
@@ -84,7 +105,7 @@ export function mergeLocalePartStrings(
 }
 
 // ── 以下為 parts/index.json 清單式合併（PROG-2-11149，供 tools_node/i18n-parts-util 與測試檢查分檔清單用）；
-// ── 執行期載入走上面的 mergeLocalePartStrings（loadDir 全載入）。
+// ── 執行期只載 pickPartPaths 挑出的檔，再走上面的 mergeLocalePartStrings。
 
 /** i18n/parts/index.json 的格式：{ "parts": ["T03", "T04"] }，每個名稱對應 parts/<名稱>.<語系>.json */
 export interface I18nPartsIndex {

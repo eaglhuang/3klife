@@ -12,7 +12,7 @@
 import { canAffordOffer, ITEM_SHOP_OFFERS, purchaseShopOffer, type ShopOffer } from '../../core/systems/ItemShopPricing';
 import { ITEM_ADMISSION_TOKEN, ITEM_JOB_CHANGE_ORDER, ITEM_LONGEVITY_PILL, ITEM_ORACLE_TOKEN } from '../../core/systems/ItemDef';
 import { ITEM_DISPLAY_NAMES } from '../../core/systems/PlayerInventory';
-import { OFFER_EFFECT_TEXT, type ShopMainDeps } from './ShopMainController';
+import { offerEffectText, type ShopMainDeps } from './ShopMainController';
 
 export const SHOP_TILE_SLOTS = 6;
 
@@ -185,7 +185,7 @@ export class ShopChooseController {
             texts.shopDetailIconGlyph = itemGlyph(offer.itemId);
             texts.shopConfirmIconGlyph = itemGlyph(offer.itemId);
             texts.shopDetailOwned = this._t('shopChoose.owned', '手上有 {0} 個', this._deps.owned(offer.itemId));
-            texts.shopDetailEffect = OFFER_EFFECT_TEXT[offer.itemId] ?? '';
+            texts.shopDetailEffect = offerEffectText(offer.itemId, (k, f) => this._t(k, f));
             texts.shopBuyPrice = this._t('shopChoose.jade.price', '靈玉 {0}', offer.price);
             enabled.btnShopBuy = affordable && !this._confirming && !this._busy;
             if (!affordable) {

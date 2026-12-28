@@ -12,7 +12,8 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const KEY_RE = /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$/;
+// Hyphens are allowed inside segments: the main zh-TW file already has ids such as ui.opening.youth_pick.card.zhao-yun.
+const KEY_RE = /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_-]+)+$/;
 const FIELDS = ['key', 'zhTW', 'screen', 'maxWidth', 'note'];
 
 /** Width in full-width cells: ASCII (and half-width) = 0.5, everything else = 1. Placeholders like {0} count as 1 cell. */

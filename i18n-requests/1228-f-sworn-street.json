@@ -1,0 +1,159 @@
+{
+  "task": "1228-f-sworn-street",
+  "requests": [
+    {
+      "key": "life.ring.sworn",
+      "zhTW": "結拜",
+      "screen": "大街結拜",
+      "maxWidth": 420,
+      "note": "大街結拜（開關預設關）"
+    },
+    {
+      "key": "life.sworn.title",
+      "zhTW": "桃園結義",
+      "screen": "大街結拜",
+      "maxWidth": 420,
+      "note": "大街結拜（開關預設關）"
+    },
+    {
+      "key": "life.sworn.rite.1",
+      "zhTW": "焚香三炷，{0}與{1}並肩跪於天地之前",
+      "screen": "大街結拜",
+      "maxWidth": 420,
+      "note": "大街結拜（開關預設關）"
+    },
+    {
+      "key": "life.sworn.rite.2",
+      "zhTW": "「不求同年同月同日生，但願同年同月同日死」",
+      "screen": "大街結拜",
+      "maxWidth": 420,
+      "note": "大街結拜（開關預設關）"
+    },
+    {
+      "key": "life.sworn.rite.3",
+      "zhTW": "{0}、{1}義結金蘭，今日起患難與共",
+      "screen": "大街結拜",
+      "maxWidth": 420,
+      "note": "大街結拜（開關預設關）"
+    },
+    {
+      "key": "life.sworn.roster.title",
+      "zhTW": "結義名單",
+      "screen": "大街結拜",
+      "maxWidth": 420,
+      "note": "大街結拜（開關預設關）"
+    },
+    {
+      "key": "life.sworn.roster.row",
+      "zhTW": "{0}　結義",
+      "screen": "大街結拜",
+      "maxWidth": 420,
+      "note": "大街結拜（開關預設關）"
+    },
+    {
+      "key": "life.sworn.roster.empty",
+      "zhTW": "還沒有人結義",
+      "screen": "大街結拜",
+      "maxWidth": 420,
+      "note": "大街結拜（開關預設關）"
+    },
+    {
+      "key": "life.sworn.hint.no_lead",
+      "zhTW": "還沒有主將，無法結拜",
+      "screen": "大街結拜",
+      "maxWidth": 420,
+      "note": "大街結拜（開關預設關）"
+    },
+    {
+      "key": "life.sworn.hint.self",
+      "zhTW": "這位就是主將自己",
+      "screen": "大街結拜",
+      "maxWidth": 420,
+      "note": "大街結拜（開關預設關）"
+    },
+    {
+      "key": "life.sworn.hint.already",
+      "zhTW": "已經和{0}結義了",
+      "screen": "大街結拜",
+      "maxWidth": 420,
+      "note": "大街結拜（開關預設關）"
+    },
+    {
+      "key": "life.sworn.hint.in_pact",
+      "zhTW": "{0}已在其他盟約中",
+      "screen": "大街結拜",
+      "maxWidth": 420,
+      "note": "大街結拜（開關預設關）"
+    },
+    {
+      "key": "life.sworn.hint.severed",
+      "zhTW": "與{0}曾割袍斷義，無法再結拜",
+      "screen": "大街結拜",
+      "maxWidth": 420,
+      "note": "大街結拜（開關預設關）"
+    },
+    {
+      "key": "life.sworn.hint.affinity",
+      "zhTW": "好感要達 {0} 才能結拜（現在 {1}）",
+      "screen": "大街結拜",
+      "maxWidth": 420,
+      "note": "大街結拜（開關預設關）"
+    },
+    {
+      "key": "life.sworn.hint.generic",
+      "zhTW": "目前不能結拜",
+      "screen": "大街結拜",
+      "maxWidth": 420,
+      "note": "大街結拜（開關預設關）"
+    },
+    {
+      "key": "life.sworn.hint.personality",
+      "zhTW": "性格不合：一個{0}、一個{1}",
+      "screen": "大街結拜",
+      "maxWidth": 420,
+      "note": "大街結拜（開關預設關）"
+    },
+    {
+      "key": "life.sworn.trait.Loyal",
+      "zhTW": "重義",
+      "screen": "大街結拜",
+      "maxWidth": 420,
+      "note": "大街結拜（開關預設關）"
+    },
+    {
+      "key": "life.sworn.trait.Brave",
+      "zhTW": "勇猛",
+      "screen": "大街結拜",
+      "maxWidth": 420,
+      "note": "大街結拜（開關預設關）"
+    },
+    {
+      "key": "life.sworn.trait.Wise",
+      "zhTW": "有謀略",
+      "screen": "大街結拜",
+      "maxWidth": 420,
+      "note": "大街結拜（開關預設關）"
+    },
+    {
+      "key": "life.sworn.trait.Playful",
+      "zhTW": "好玩",
+      "screen": "大街結拜",
+      "maxWidth": 420,
+      "note": "大街結拜（開關預設關）"
+    },
+    {
+      "key": "life.actor_menu.close",
+      "zhTW": "關閉",
+      "screen": "大街結拜",
+      "maxWidth": 420,
+      "note": "大街結拜（開關預設關）"
+    },
+    {
+      "key": "life.sworn.ask",
+      "zhTW": "{0}要和{1}結拜嗎？",
+      "screen": "大街結拜",
+      "maxWidth": 420,
+      "note": "大街結拜（開關預設關）"
+    }
+  ]
+}

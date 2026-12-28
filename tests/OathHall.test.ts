@@ -236,6 +236,46 @@ export function createOathHallSuite(): TestSuite {
         assert.equals('結義堂', oathHallText(undefined, 'title'));
     });
 
+    suite.test('結義堂控制器：有成員未成年或年齡不明就不立盟約；有女將時不寫義兄弟', async () => {
+        const s = await sessionWith(['lead', 'b']);
+        FriendshipService.getInstance().addPair('lead', 'b', 60, 't');
+        let adult = false;
+        let formed = 0;
+        const hall = new OathHallController({
+            lead: () => s.leadGeneralId,
+            nameOf: (id) => id,
+            candidates: () => [{ id: 'b', name: 'b' }],
+            affinity: (a, b) => s.pairAffinity(a, b),
+            sworn: () => s.swornState(),
+            config: () => s.oathConfig,
+            itemCount: (id) => s.itemCount(id),
+            formPact: (ids) => { formed += 1; return s.formSwornPact(ids); },
+            sever: (a, b) => s.severSwornTies(a, b),
+            banquet: (w, a, b) => s.holdWineBanquet(w, a, b),
+            isAdult: (id) => id === 'lead' || adult,
+            isFemale: (id) => id === 'b',
+        });
+        hall.select(0);
+        assert.isFalse(await hall.formPact());
+        assert.equals(0, formed, '不得呼叫立盟');
+        assert.equals('結義的人都要年滿 18 歲', hall.lastNotice);
+        adult = true;
+        assert.isTrue(await hall.formPact());
+        assert.isTrue(hall.getView().texts.oathRow0Meta.includes('義結金蘭'));
+    });
+
+    suite.test('GameSession：未成年或年齡不明不能新結拜', async () => {
+        const s = await sessionWith(['lead', 'b']);
+        s.setRosterStore(new InMemoryRosterStore([general('lead'), { ...general('b'), age: 17 }, { ...general('c'), age: undefined } as unknown as GeneralConfig]));
+        for (const id of ['b', 'c']) {
+            FriendshipService.getInstance().addPair('lead', id, 60, 't');
+            const r = await s.formSwornPact(['lead', id]);
+            assert.isFalse(r.ok);
+            if (!r.ok) assert.equals('underage', r.reason);
+        }
+        assert.equals(0, s.swornState().pacts.length);
+    });
+
     suite.test('i18n：oathHall.* 四語系鍵齊全', () => {
         const dir = path.join(__dirname, '../assets/resources/i18n');
         const keys = (lang: string): string[] => Object.keys(JSON.parse(fs.readFileSync(path.join(dir, lang + '.json'), 'utf8'))).filter((k) => k.startsWith('oathHall.')).sort();

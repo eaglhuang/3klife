@@ -219,11 +219,6 @@
     "good": "Salt's just right. This jar will keep a good while.",
     "fail_or_idle": "Too much salt, it's sharp on the tongue. No matter."
   },
-  "fu-shou": {
-    "start": "Wash the veg clean, salt it well, then pickle.",
-    "good": "Crisp as can be. Perfect to take on the road.",
-    "fail_or_idle": "Pickled too long. Saltier than anyone can stand."
-  },
   "fu-tong": {
     "start": "Wash the greens clean, plenty of salt, then seal them up.",
     "good": "Pickles are crisp. Best with a bowl of rice.",

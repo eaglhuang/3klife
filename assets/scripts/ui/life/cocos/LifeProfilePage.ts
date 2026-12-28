@@ -6,6 +6,7 @@
  */
 import { Color, EventTouch, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, tween, Tween, UITransform, Vec3 } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
+import type { Lease, ResourceScope } from '../../../core/systems/ResourceScope';
 import { openLifeGiftWindow, type LifeGiftWindow } from './LifeGiftWindow';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { pickActorHeadPath } from '../LifeActorHead';
@@ -87,6 +88,8 @@ export class LifeProfilePage extends LifePageBase {
     private me = '';
     private allEvents = false;
     private eventTop = 0;
+    /** 整頁借的圖（全身、場景底圖）都掛在這個範圍，關頁時一起還 */
+    private readonly res: ResourceScope = services().resource.scope('LifeProfilePage');
 
     private constructor(parent: Node, w: number, h: number, private readonly host: LifeProfileHost) {
         super(parent, LIFE_PROFILE_PAGE, w, h, host.t);
@@ -107,6 +110,7 @@ export class LifeProfilePage extends LifePageBase {
         this.gift = null;
         this.stopBreath();
         this.destroyPage();
+        this.res.dispose();
         this.host.onClose();
     }
 
@@ -313,8 +317,10 @@ export class LifeProfilePage extends LifePageBase {
     /** 他的全身圖：等比放進框內、腳踩框底，輕微呼吸 */
     private fullBody(path: string, cx: number, y: number, maxW: number, maxH: number): void {
         const holder = newUiNode('FullBody', this.content);
-        resources.load(`${path}/texture`, Texture2D, (err, tex) => {
-            if (err || !tex || !holder.isValid) return;
+        void this.res.load<Texture2D>(path, 'texture').then((lease: Lease<Texture2D> | null) => {
+            if (!lease) return;
+            const tex = lease.asset;
+            if (!holder.isValid) { lease.release(); return; }
             const frame = new SpriteFrame();
             frame.texture = tex;
             const sprite = holder.addComponent(Sprite);
@@ -324,7 +330,7 @@ export class LifeProfilePage extends LifePageBase {
             placeBox(holder, cx - (tex.width * k) / 2, y, tex.width * k, tex.height * k);
             this.breathing.push(holder);
             tween(holder).to(1.2, { scale: new Vec3(1, 1.018, 1) }, { easing: 'sineInOut' }).to(1.2, { scale: new Vec3(1, 1, 1) }, { easing: 'sineInOut' }).union().repeatForever().start();
-        });
+        }, () => undefined);
     }
 
     /** 場景底圖：置中裁成卡片比例 */
@@ -333,8 +339,10 @@ export class LifeProfilePage extends LifePageBase {
         if (!path) return;
         const holder = newUiNode('SceneArt', this.content);
         placeBox(holder, x, y, w, h);
-        resources.load(path, SpriteFrame, (err, src) => {
-            if (err || !src || !holder.isValid) return;
+        void this.res.load<SpriteFrame>(path, 'sprite').then((lease: Lease<SpriteFrame> | null) => {
+            if (!lease) return;
+            const src = lease.asset;
+            if (!holder.isValid) { lease.release(); return; }
             const tex = src.texture as Texture2D;
             const r = src.rect;
             const k = Math.min(r.width / w, r.height / h);
@@ -350,7 +358,7 @@ export class LifeProfilePage extends LifePageBase {
             sprite.sizeMode = Sprite.SizeMode.CUSTOM;
             sprite.spriteFrame = frame;
             placeBox(holder, x, y, w, h);
-        });
+        }, () => undefined);
     }
 
     /** 今天：一排圓點時間軸；現在這格永遠看得到，其餘依熟悉度 */

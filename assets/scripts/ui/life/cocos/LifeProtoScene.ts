@@ -11,12 +11,16 @@
  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
  */
+import { featureIntroLabel, featureIntroOpened } from '../../shared/FeatureIntroUi';
+import { confirmSeasonGift } from './LifeGiftSeasonConfirm';
 import { isRingBlocked } from '../LifeRingGate';
 import { BREWLESS_SKILL_NAME, isAdultId, isBrewBarred, isLineBlockedFor } from '../../../core/systems/AdultGate';
 import { isFirstYearLineSkipActive } from '../../../core/systems/FirstYearLineSkip';
+import { firstYearOnlyMeetLineText, meetLookupFrom } from '../../../core/dialogue/FirstYearMeetLines';
 import { bindUiBackRequested } from '../../core/LobbyGlobalEventBridge';
 import { _decorator, Color, Component, EventTouch, Graphics, JsonAsset, Label, Mask, Node, resources, Sprite, SpriteFrame, sys, Texture2D, Tween, UIOpacity, UITransform, Vec3, view, Widget } from 'cc';
 import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
+import { LifeTeahouseOpeningView } from './LifeTeahouseOpeningView';
 import { LifeFirstGuideView } from './LifeFirstGuideView';
 import { streetFirstVisitBlocksGuide } from '../LifeFirstGuide';
 import { HOWTO_CARD_NODE } from './LifeHowToCard';
@@ -52,6 +56,8 @@ import { applyStreetEventOutcome } from '../LifeStreetEventApply';
 import type { StreetEventApplyResult } from '../LifeStreetEventApply';
 import { realGeneralKeyOf, workDisplayName } from '../../../core/life/LifeWorks';
 import streetJson from '../../../../resources/data/life-proto-street.json';
+import shopNamesJson from '../../../../resources/data/life-shop-names.json';
+import { parseShopNames, shopNameFor } from '../LifeShopNameModel';
 import { layoutLordChoice } from '../LifeLordStepIn';
 import buildingSignsJson from '../../../../resources/data/life-building-signs.json';
 import duoLinesJson from '../../../../resources/data/life-duo-lines.json';
@@ -181,6 +187,9 @@ import { openRingReply } from './LifeRingReply';
 import type { ResourceScope } from '../../../core/systems/ResourceScope';
 import { openLifeRingMenu, type LifeRingMenu, type RingFigure } from './LifeRingMenu';
 import { createLocalRingDialogue, RING_ZH, type RingDialogue } from './LifeRingData';
+import { swornEntryState, swornEntryVisible, swornRiteLines, swornRosterRows } from '../LifeSwornModel';
+import { uiConfirm, type UiPopupHandle } from '../../kit/UiPopup';
+import { SWORN_ZH } from './LifeSwornZh';
 import { RING_MAX, ringZoomedHeads, type RingActionId, ringFixedRects } from '../LifeRingMenuModel';
 import { LifeDailyActIcons } from './LifeDailyActIcons';
 import { LifeStreetActPlayer, type StreetActHost } from './LifeStreetActPlayer';
@@ -270,11 +279,23 @@ import type { LayerPerson } from '../LifeLayerModel';
 import { LifeShopGamePanel, shopGameOf } from './LifeShopGamePanel';
 import type { ShopGameDef } from './LifeShopGamePanel';
 import { LifeMarketSellPanel } from './LifeMarketSellPanel';
+import { openLifeGranary } from './LifeGranaryPanel';
+import { LIFE_GRANARY_ENABLED } from '../LifeGranaryModel';
+import { openLifeMarketBoard } from './LifeMarketBoardPanel';
+import { MARKET_BOARD_ENABLED } from '../LifeMarketBoardModel';
+import { MARKET_BOARD_ZH, fillMarketBoardArgs } from './LifeMarketBoardZh';
 import { LifeHorseEventPanel } from './LifeHorseEventPanel';
 import { LifeStablePanel } from './LifeStablePanel';
 import { parseFamousHorseData } from '../../../core/systems/riding/FamousHorseEvents';
 import { ownedFamousHorseIds } from '../../../core/systems/riding/HorseStable';
 import horseJson from '../../../../resources/data/riding/famous-horses.json';
+import { LifeTeaPanel } from './LifeTeaPanel';
+import teaJson from '../../../../resources/data/life/tea-brewing.json';
+import { applyTeaInvite, type TeaInviteConfig } from '../LifeTeaInviteModel';
+import { teaBrewEnabled } from '../../../core/systems/life/TeaBrewFlag';
+import { recordTeaBrew, teaBrewIsFirst, teaSeasonFriendship } from '../TeaBrewWiring';
+import type { TeaBrewConfig, TeaRating } from '../../../core/systems/life/TeaBrewing';
+import type { GiftTag } from '../../../core/dialogue/GiftReactionService';
 import { openListingBoardNode } from './LifeListingBoardPanel';
 import { LifeEncounterPanel } from './LifeEncounterPanel';
 import encounterDataJson from '../../../../resources/data/life-encounter-events.json';
@@ -286,6 +307,12 @@ import { venueListButtonRect, venueMenuSheet } from '../LifeVenueSpotLayout';
 import { LIFE_VENUE_HOTSPOT_ZH } from './LifeVenueHotspotZh';
 import { PRACTICE_GAME_IDS } from '../../../core/life/LifeSkillPracticeEngine';
 import { figureStoryPlan } from './LifeFigureStoryPlan';
+import { LifeFigureStoryPage } from './LifeFigureStoryPage';
+import type { FigureStoryAction } from '../LifeFigureStoryView';
+import { figureStoryPageEnabled } from '../LifeFigureStoryFlag';
+import type { FigureStoryPlan } from './LifeFigureStoryPlan';
+import { generalHeadArtPaths } from '../../core/GeneralAvatarLoader';
+import { PREVIEW } from 'cc/env';
 import { LifeTimeTint } from './LifeTimeTint';
 import type { PracticeGameId } from '../../../core/life/LifeSkillPracticeEngine';
 import type { Translate } from './LifePanelView';
@@ -320,6 +347,7 @@ import { SHOP_ROSTER_ENABLED, shopRoster } from '../LifeShopRoster';
 import {
     classifyGrabDrop, GRAB_IDLE, grabLineSituation, pairKey, stepGrabGesture,
     type GrabCandidate, type GrabDropConfig, type GrabGesture, type GrabOutcome,
+    gambleLineBarred, scheduledSceneFor,
 } from '../LifeGrabDrop';
 import lifeGrabDropJson from '../../../../resources/data/life-grab-drop.json';
 import lifeGrabTargetsJson from '../../../../resources/data/life-grab-targets.json';
@@ -587,6 +615,16 @@ function lifeProtoDevFlagOn(): boolean {
     }
 }
 
+/** 茶館開場開關（預設關）：網址帶 ?teahouseOpening 才演；與 lifeProtoDevFlagOn 同一寫法 */
+function teahouseOpeningFlagOn(): boolean {
+    try {
+        const search = typeof location !== 'undefined' ? location.search : '';
+        return new URLSearchParams(search).has('teahouseOpening');
+    } catch {
+        return false;
+    }
+}
+
 /** 練習熱區的資料列（life-practice-hotspots.json） */
 interface PracticeSpot {
     readonly id: string;
@@ -610,6 +648,8 @@ const TAP_SLOP = 30;
 @ccclass('LifeProtoScene')
 export class LifeProtoScene extends Component {
     private readonly cfg = streetJson as unknown as StreetConfig;
+    /** 店名候選（life-shop-names.json）；讀不到時沿用 life.scene.<id> 舊文字 */
+    private readonly shopNames = parseShopNames(shopNamesJson);
     private t: Translate = (k) => k;
     private onExit: () => void = () => undefined;
     private built = false;
@@ -718,8 +758,6 @@ export class LifeProtoScene extends Component {
     /** 長按抓起那一下的手指放開不算丟下 */
     private grabIgnoreEnd = false;
     private grabCooldowns = new Map<string, number>();
-    /** 店面消費次數（PM 12/18）：key＝武將|店|季；目前只存在記憶體，讀檔後歸零（待存檔欄位） */
-    private consumeCounts = new Map<string, number>();
     /** 中台的抓放台詞檔（每人一檔）：null＝讀不到，用備援 */
     /** 武將台詞共用讀取器（抓放、店舖進入…）；只讀繁中，讀不到用備援 */
     private readonly generalLines = new GeneralLineService({ locale: () => services().i18n.currentLocale });
@@ -729,6 +767,9 @@ export class LifeProtoScene extends Component {
     private btnBackLabel: Label | null = null;
     private btnWorks: Node | null = null;
     private btnWorksLabel: Label | null = null;
+    /** 市集行情入口（kit 按鈕）；預設關，MARKET_BOARD_ENABLED 才建 */
+    private btnMarketBoard: UiButtonHandle | null = null;
+    private marketBoard: UiPopupHandle | null = null;
     private btnCityMap: Node | null = null;
     private btnCityMapLabel: Label | null = null;
 
@@ -986,6 +1027,7 @@ export class LifeProtoScene extends Component {
             prefs: LIFE_GENERAL_PREFS,
         }, cfg.venues);
         this.states = defaultStatesFromRoster(this.lifeData);
+        this.restoreShopMood();
         this.quarter = cfg.clock.startQuarter;
         this.startQuarter = cfg.clock.startQuarter;
         this.slotSeq = cfg.clock.startSlotSeq + this.startDayOffset() * SLOTS_PER_DAY;
@@ -1082,7 +1124,7 @@ export class LifeProtoScene extends Component {
             onSwitched: (r) => this.onSwitched(r),
             onOpenChange: (open) => {
                 // 抽屜開著時底部按鈕會蓋住分頁與清單，先收起
-                for (const b of [this.btnBack, this.btnWorks, this.btnCityMap]) if (b) b.active = sceneLobbyBackVisible(open);
+                for (const b of [this.btnBack, this.btnWorks, this.btnCityMap, this.btnMarketBoard?.node]) if (b) b.active = sceneLobbyBackVisible(open);
                 this.refreshFindButton();
             },
         });
@@ -1125,15 +1167,25 @@ export class LifeProtoScene extends Component {
         this.buildSocialHost();
         this.buildStoryHost();
         this.buildWorksButton();
+        if (MARKET_BOARD_ENABLED) this.buildMarketBoardButton();
         this.buildCityMapButton();
         this.onSwitched(initialSwitch);
         this.built = true;
         this.startFirstVisit();
         // 首次進入生活圈的 4 步輕量提示（有街景首訪時讓位給 StreetFirstVisitHud）
         if (!this.opts.visit) {
-            this.firstHint = new LifeFirstVisitHintView(this.node, this.t, lifeHintStorage());
-            this.firstHint.layout(this.w, this.h);
-            this.firstHint.show();
+            // 新玩家先演茶館開場（阿米、店家、茶客）；播完會把首訪提示標為已看過，不會雙跳。預設關，見 teahouseOpeningFlagOn
+            let openingPlayed = false;
+            if (teahouseOpeningFlagOn()) {
+                const opening = new LifeTeahouseOpeningView(this.node, lifeHintStorage(), services().i18n.currentLocale);
+                opening.layout(this.w, this.h);
+                openingPlayed = opening.play();
+            }
+            if (!openingPlayed) {
+                this.firstHint = new LifeFirstVisitHintView(this.node, this.t, lifeHintStorage());
+                this.firstHint.layout(this.w, this.h);
+                this.firstHint.show();
+            }
         }
         // 三步引導：街景首訪也建立，但首訪帶路／尋找中由 tickFirstGuide 擋住，完成後才出現（已看過或略過則不再出現）
         this.firstGuide = new LifeFirstGuideView(this.node, (k, f) => this.tr(k, f), lifeHintStorage());
@@ -1190,6 +1242,11 @@ export class LifeProtoScene extends Component {
         return n;
     }
 
+    /** 店名：目前固定取第一個候選；讀不到資料退回 life.scene.<id> */
+    private shopNameOf(venueId: string): string {
+        return shopNameFor(this.shopNames, venueId, services().i18n.currentLocale) ?? this.tr(`life.scene.${venueId}`, venueId);
+    }
+
     private buildVenues(dotFrame: ReturnType<QSymbolView['frameOf']>): void {
         const cfg = this.cfg;
         const t = this.t;
@@ -1220,7 +1277,7 @@ export class LifeProtoScene extends Component {
             this.nameBgs.push(makeBox(this.nameLayer, `NameBg_${id}`, LABEL_BACKING_COLOR));
             const lb = makeLabel(this.nameLayer, `Name_${id}`, 26, new Color(255, 255, 255, 255));
             outlineLabel(lb);
-            lb.string = t(`life.scene.${id}`);
+            lb.string = this.shopNameOf(id);
             this.nameLabels.push(lb);
         }
         // 建築上方招牌（圖示＋兩字名）：點招牌同樣進店
@@ -1259,14 +1316,14 @@ export class LifeProtoScene extends Component {
             arrived: a.arrived,
             activity: a.activity ? this.tr(`life.activity.${a.activity}`, LIFE_SHOP_SCENE_ZH[`life.activity.${a.activity}`] ?? '') || null : null,
         })), venueId);
-        const shopName = this.tr(`life.scene.${venueId}`, venueId);
+        const shopName = this.shopNameOf(venueId);
         const view: ShopRosterView = {
             bg: `life/scenes/${venueId}`,
             shopName,
             sub: rows.length > 0 ? this.tr('life.shop_roster.count', '店裡有 {0} 位', String(rows.length)) : this.tr('life.shop_roster.empty', '店裡沒人'),
             rows: rows.map((r) => ({ id: r.id, name: r.name, activity: r.activity })),
             keeperLine: this.tr(`life.shop_roster.keeper_busy.${venueId}`, shopKeeperBusyFallback(venueId)),
-            keeperSurname: shopKeeperSurname(shopName),
+            keeperSurname: shopKeeperSurname(this.tr(`life.scene.${venueId}`, venueId)),
             more: (n) => this.tr('life.shop_roster.more', '還有 {0} 位', String(n)),
             idle: this.tr('life.shop_roster.idle', '在店裡閒坐'),
             enterLabel: this.tr('life.shop_roster.enter', '進去'),
@@ -1404,8 +1461,8 @@ export class LifeProtoScene extends Component {
     /** 有面板、對話、結親、劇情等疊層開著（開著時不把人趕回大街） */
     private anyOverlayOpen(): boolean {
         const panels = ['LifeCityPeople', 'LifeFindPage', 'LifeWorkSendPage', LIFE_PROFILE_PAGE, 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', LIFE_LETTERS_PAGE, 'ShopRoster', SHOP_PANEL, SHOP_GAME_PANEL,
-            'GroceryShopPanel', 'CookingShopPanel', 'FigureStory', LIFE_WEEK_PAGE, HORSE_PANEL, STABLE_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL];
-        return !!this.streetGift || !!this.workReward || !!this.marriagePage || !!this.weddingGuest || !!this.streetEncounter?.busy
+            'GroceryShopPanel', 'CookingShopPanel', 'FigureStory', LIFE_WEEK_PAGE, HORSE_PANEL, STABLE_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL, 'LifeTea'];
+        return !!this.marketBoard || !!this.streetGift || !!this.workReward || !!this.marriagePage || !!this.weddingGuest || !!this.streetEncounter?.busy
             || !!this.social?.isPanelOpen() || panels.some((n) => this.node.getChildByName(n)?.active === true);
     }
 
@@ -1679,8 +1736,9 @@ export class LifeProtoScene extends Component {
     /** 武將這時段要去的店：玩家指令 > 低需求走店 > 原本 snapshot 選擇（兩處讀取都走這裡） */
     private venueChoiceOf(id: string, snap: LifeSnapshot | null): string | undefined {
         if (this.goneHome.has(id) && venueCommands.venueOf(id) === null && !this.duty.on.has(id)) return PILOT_HOME_SCENE;
-        return venueCommands.venueOf(id) ?? this.pilotVenueOf(id, snap, true) ?? this.duty.on.get(id)?.sceneId ?? this.social?.venueOverrideOf(id) ?? this.pilotVenueOf(id, snap) ?? (this.streetFillSet.has(id) ? STREET_SCENE_ID : undefined)
+        const scene = venueCommands.venueOf(id) ?? this.pilotVenueOf(id, snap, true) ?? this.duty.on.get(id)?.sceneId ?? this.social?.venueOverrideOf(id) ?? this.pilotVenueOf(id, snap) ?? (this.streetFillSet.has(id) ? STREET_SCENE_ID : undefined)
             ?? offDutyScene(this.duty, id, this.scheduleProvider.sceneOf(snap, id), STREET_SCENE_ID);
+        return scheduledSceneFor(scene, !isAdultId(this.realIdOfActor(id)), STREET_SCENE_ID);
     }
 
     private duty: DutyBoard = EMPTY_DUTY;
@@ -2189,7 +2247,11 @@ export class LifeProtoScene extends Component {
         const workOn = this.workSlotOn() && !this.workInSpotList();
         const rels = [p ? 0.36 : 0.17, p ? 0.3 : 0.105];
         if (workOn) rels.push(workButtonRel(p));
+        // 市集行情鈕（預設關）排在同一列最左邊
+        const boardAt = this.btnMarketBoard ? rels.push(p ? 0.3 : 0.105) - 1 : -1;
         const row = layoutBottomRow(w, h, rels);
+        const boardRect = boardAt >= 0 ? row.others[boardAt] : undefined;
+        if (boardRect) this.btnMarketBoard?.place(boardRect.x, boardRect.y, boardRect.w, boardRect.h);
         this.findBtn?.relayout(w, h, this.findAvoid);
         if (workOn && this.workBtn && this.workLabel) {
             const wr = row.others[2];
@@ -2709,7 +2771,7 @@ export class LifeProtoScene extends Component {
             t: this.t,
             nameOf: (id) => services().session.roster.find((g) => g.id === id)?.name ?? this.nameOf(id),
             people: () => this.actors.map((a) => ({ id: this.realIdOfActor(a.id), name: this.nameOf(a.id) })),
-            gift: (id, uid) => services().session.giftLifeWork(id, uid),
+            gift: async (id, uid) => ((await confirmSeasonGift(this.node, id, uid)) ? services().session.giftLifeWork(id, uid) : null),
             refusal: wineGiftRefusalText,
             onSell: () => this.openMarketSell(),
             onClose: () => undefined,
@@ -2726,6 +2788,15 @@ export class LifeProtoScene extends Component {
         this.btnWorks = btn;
         this.btnWorksLabel = label;
         MaterialPlate.attach(btn, { material: 'porcelain', kind: 'sub' });
+        this.relayout();
+    }
+
+    /** 「市集行情」入口（只顯示）：預設關，由 MARKET_BOARD_ENABLED 決定是否建立 */
+    private buildMarketBoardButton(): void {
+        const entry = { key: 'life.market_board.entry', zhTW: MARKET_BOARD_ZH['life.market_board.entry'] };
+        this.btnMarketBoard = mountUiButton(this.node, { id: 'life.market_board', role: 'secondary', text: entry }, (ev) => {
+            if (ev.type === 'press') this.openMarketBoard();
+        });
         this.relayout();
     }
 
@@ -3105,6 +3176,7 @@ export class LifeProtoScene extends Component {
             id: a.id, bond: FriendshipService.getInstance().get(realId), family: services().session.isSpouse(realId),
         });
         if (this.courtship(realId).status === 'ready') actions.splice(Math.min(actions.length, RING_MAX - 1), 1, 'propose');
+        if (swornEntryVisible(services().session.leadGeneralId, realId, isAdultId)) actions.splice(Math.min(actions.length, RING_MAX - 2), 1, 'sworn');
         const unit = cssUnit(this.w, this.h);
         const moved: Record<string, { x: number; y: number }> = Object.create(null);
         const others = this.actors.filter((x) => x !== a && x.view.root.active);
@@ -3163,6 +3235,36 @@ export class LifeProtoScene extends Component {
         if (this.built) this.layoutSlotSkip();
     }
 
+    /** 結拜：規則全在 SwornPact（與結義堂同一套）；不能結時顯示原因與現有名單 */
+    private async swearBrotherhood(generalId: string): Promise<void> {
+        const session = services().session;
+        const lead = session.leadGeneralId;
+        if (!lead || !swornEntryVisible(lead, generalId, isAdultId)) return;
+        const t = (key: string, ...args: string[]): string => args.reduce((s, v, i) => s.split(`{${i}}`).join(v), this.tr(key, SWORN_ZH[key]));
+        const nameOf = (id: string): string => this.nameOf(id);
+        const hint = swornEntryState({
+            leadId: lead, targetId: generalId, state: session.swornState(), config: session.oathConfig,
+            pairAffinity: (a, b) => session.pairAffinity(a, b), nameOf,
+        }, t).hint;
+        const title = { literal: t('life.sworn.title') };
+        const close = { key: 'life.actor_menu.close', zhTW: SWORN_ZH['life.actor_menu.close'] };
+        const tell = (lines: readonly string[]) => uiConfirm(this.node, { key: 'life-sworn-note', title, body: { literal: lines.join('\n') }, confirm: close });
+        let reason = hint;
+        if (!reason) {
+            // 對方同意＝好感達門檻（SwornPact 檢查）；玩家同意＝這裡按確定
+            const answer = await uiConfirm(this.node, {
+                key: 'life-sworn-ask', title, body: { literal: t('life.sworn.ask', nameOf(lead), nameOf(generalId)) },
+                confirm: { key: 'life.ring.sworn', zhTW: '結拜' }, cancel: close,
+            });
+            if (answer !== 'confirm' || !this.isValid) return;
+            const result = await session.formSwornPact([lead, generalId]);
+            if (!this.isValid) return;
+            if (result.ok) { await tell(swornRiteLines(nameOf(lead), nameOf(generalId), t)); return; }
+            reason = t('life.sworn.hint.generic');
+        }
+        await tell([reason, ...swornRosterRows(session.swornState(), nameOf, t)]);
+    }
+
     private pickRing(lifeId: string, action: RingActionId): void {
         const a = this.actors.find((x) => x.id === lifeId);
         this.closeRing();
@@ -3171,6 +3273,7 @@ export class LifeProtoScene extends Component {
         const realId = this.realIdOfActor(lifeId);
         if (action === 'gift') { this.openStreetGift(a, realId); return; }
         if (action === 'propose') { this.openProposal(a, realId); return; }
+        if (action === 'sworn') { void this.swearBrotherhood(realId); return; }
         this.greeting[a.id] = { dir: 0, t: 0 };
         this.actHold = a.id;
         void this.ringDialogue().talk({ id: lifeId, bond: FriendshipService.getInstance().get(realId) }, action).then((reply) => {
@@ -3899,13 +4002,18 @@ export class LifeProtoScene extends Component {
         if (!rule) return;
         const port = this.groceryWalletPort();
         const st = this.states.find((s) => s.generalId === a.id);
-        const key = `${a.id}|${venueId}|${this.absSeason()}`;
+        const session = services().session;
+        const season = this.absSeason();
+        // 扣款、次數、心情寫在同一筆
+        const release = session.holdActionSaves();
         const r = consumeAtShop({
             rule,
             wallet: { balance: (c) => port.balance(c), spend: (c, amt) => port.spend(c, amt) },
-            countSoFar: this.consumeCounts.get(key) ?? 0,
+            countSoFar: session.lifeStreetDay(season).visits[a.id]?.[venueId] ?? 0,
             mood: st?.mood ?? 0,
         });
+        if (r.ok) session.recordLifeStreetVisit(season, a.id, venueId, r.count, r.newMood - (st?.mood ?? 0));
+        void release();
         UCUFLogger.info(LogCategory.UI, `[life-shop] consume ${JSON.stringify({ actor: a.id, venue: venueId, ok: r.ok, ...(r.ok ? { silverSpent: r.silverSpent, newMood: r.newMood, count: r.count } : { reason: (r as { reason?: string }).reason }) })}`);
         if (!r.ok) {
             const reason = (r as { reason?: string }).reason;
@@ -3915,7 +4023,6 @@ export class LifeProtoScene extends Component {
             if (msg) services().event.emit('SHOW_TOAST', { message: `${this.nameOf(a.id)}：${msg}`, duration: 2.5 });
             return;
         }
-        this.consumeCounts.set(key, r.count);
         if (st) st.mood = r.newMood;
         services().event.emit('SHOW_TOAST', { message: this.tr('life.shop.consume.done_silver', '花了 {0} 銀，心情 +{1}', String(r.silverSpent), String(r.moodDelta)), duration: 2.5 });
         this.refreshWalletHud();
@@ -5030,11 +5137,56 @@ export class LifeProtoScene extends Component {
         return null;
     }
 
+    /** 撿回的劇情模式畫面（dc-30）：預設關，只有預覽版 ?figureStory=1 */
+    private figurePage: LifeFigureStoryPage | null = null;
+
+    private openFigureStoryPage(a: Actor, venueId: string, line: string, plan: FigureStoryPlan, spot: PracticeSpot | null): void {
+        const inShop = this.actors.filter((x) => x.sceneId === venueId);
+        const people = inShop.indexOf(a) >= 0 ? inShop : [a, ...inShop];
+        const page = new LifeFigureStoryPage(this.node, this.tr('ui.back', '返回'));
+        this.figurePage = page;
+        const close = (): void => {
+            delete this.pageClosers['FigureStory'];
+            if (this.figurePage === page) this.figurePage = null;
+            page.destroy();
+        };
+        this.pageClosers['FigureStory'] = close;
+        const actions: FigureStoryAction[] = plan.labels.map((label, i) => ({ id: plan.kinds[i] === 'talk' ? 'talk' : 'do', label }));
+        actions.push({ id: 'leave', label: this.tr('life.shop_roster.leave', '離開') });
+        void Promise.all(people.map(async (x) => {
+            const found = (await generalHeadArtPaths(this.storyHeadId(x.id))).find((c) => !!resources.getInfoWithPath?.(`${c.path}/texture`, Texture2D));
+            return { id: x.id, name: this.nameOf(x.id), avatarPath: found?.path ?? '' };
+        })).then((cast) => {
+            if (this.figurePage !== page) return;
+            page.show({ bgPath: `life/scenes/${venueId}`, placeName: this.tr(`life.scene.${venueId}`, venueId), speakerId: a.id, speakerName: this.nameOf(a.id), line, cast, actions }, {
+                action: (id) => {
+                    close();
+                    if (id === 'leave') return;
+                    if (id === 'talk') this.venueCardHost().story(a.id);
+                    else if (spot) this.onPracticeSpot(spot);
+                    else this.openVenueChoice(a, venueId);
+                },
+                pick: (castId) => {
+                    if (castId === a.id) return;
+                    close();
+                    this.venueCardHost().story(castId);
+                },
+            }, { w: this.w, h: this.h });
+        });
+    }
+
     private openFigureStory(a: Actor, venueId: string, line: string): void {
+        this.figurePage?.destroy();
+        this.figurePage = null;
         this.node.getChildByName('FigureStory')?.destroy();
         const canDo = this.venueChoiceButtons(a, venueId).length > 0;
         const spot = canDo ? null : this.figureStorySpot(venueId);
         const plan = figureStoryPlan(canDo, spot ? this.t(spot.labelKey) : null, this.tr('life.figure.do', '做事'), this.tr('life.figure.talk', '搭話'));
+        if (figureStoryPageEnabled(PREVIEW, typeof location === 'undefined' ? '' : location.search)) {
+            this.openFigureStoryPage(a, venueId, line, plan, spot);
+            featureIntroOpened('figure_story');
+            return;
+        }
         const actions = plan.labels;
         const inShop = this.actors.filter((x) => x.sceneId === venueId);
         const view: FigureStoryView = {
@@ -5115,6 +5267,7 @@ export class LifeProtoScene extends Component {
     private relayout(first = false): void {
         const w = this.w;
         const h = this.h;
+        this.figurePage?.resize({ w, h });
         const portrait = this.isStreetPortrait();
         const ww = this.streetWorldW();
         const widened = ww !== this.worldW;
@@ -5216,6 +5369,12 @@ export class LifeProtoScene extends Component {
             const bh = Math.max(56, h * 0.07);
             placeBox(this.btnWorks, w / 2 - bw * 2 - w * 0.04, -h / 2 + h * 0.03, bw, bh);
             fitLabel(this.btnWorksLabel, bw, bh, 6);
+        }
+        if (!this.opts.visit && this.btnMarketBoard) {
+            // 城市地圖鈕左側（同一排）
+            const bw = Math.max(180, Math.min(w * 0.14, 260));
+            const bh = Math.max(56, h * 0.07);
+            this.btnMarketBoard.place(w / 2 - bw * 4 - w * 0.08, -h / 2 + h * 0.03, bw, bh);
         }
         if (!this.opts.visit && this.btnCityMap && this.btnCityMapLabel) {
             const bw = Math.max(180, Math.min(w * 0.14, 260));
@@ -5353,23 +5512,10 @@ export class LifeProtoScene extends Component {
     private openGroceryShop(tofuSpot: PracticeSpot, buyFilter?: GroceryBuyFilter): void {
         if (this.node.getChildByName('GroceryShopPanel')) return;
         const svc = services();
-        const port = this.groceryWalletPort();
         const close = (): void => { this.node.getChildByName('GroceryShopPanel')?.destroy(); };
         this.pageClosers['GroceryShopPanel'] = close;
         this.pageReopeners['GroceryShopPanel'] = () => this.openGroceryShop(tofuSpot, buyFilter);
-        const controller = new GroceryShopController({
-            cfg: parseGroceryShopConfig(groceryShopJson),
-            seasonCfg: parseSeasonalPriceConfig(seasonalPriceJson),
-            wallet: port,
-            season: () => grocerySeasonOf(svc.session.gameTime),
-            getSave: () => svc.session.groceryMarket,
-            setSave: (save) => svc.session.setGroceryMarket(save),
-            // 入庫失敗（回 fail 或拋錯）時控制器會退回銀兩
-            grantItem: async (itemId, count) => !isApiFail(await svc.api.cmd('item.grant', { itemId, qty: count, source: 'SHOP' })),
-            removeWork: (uid) => svc.lifeWorks.removeWork(uid),
-            works: () => svc.lifeWorks.allWorks().map((w) => ({ uid: w.uid, recipeId: w.recipeId, quality: w.quality, heirloom: w.heirloom })),
-            festival: () => festivalToday(new Date()),
-        });
+        const controller = this.makeGroceryController();
         GroceryShopPanel.open(this.node, {
             t: this.t,
             controller,
@@ -5482,9 +5628,12 @@ export class LifeProtoScene extends Component {
         if (items === null) return null;
         const f = shopEntryFlags(venueId);
         const buttons: ShopEntry[] = [];
+        // 茶館泡茶（預設關；只有預覽版 ?teaBrew=1）
+        if (venueId === 'mkt_teahouse' && teaBrewEnabled(PREVIEW, typeof location === 'undefined' ? '' : location.search)) buttons.push({ id: 'tea_brew', kind: 'extra', label: this.tOrZh('life.tea.brew', '泡茶'), onTap: () => this.openTeaPanel() });
         if (f.game) buttons.push({ id: 'play', kind: 'play', label: this.tOrZh(playButtonKey(venueId), '免費練習'), onTap: () => this.openShopGame(venueId) });
         // 雜貨鋪：「出售成品」入口（收購行情走 life-market-sell.json）
         if (f.sellHere) buttons.push({ id: 'market_sell', kind: 'extra', label: this.t('life.market_sell.title'), onTap: () => this.openMarketSell() });
+        if (f.sellHere && LIFE_GRANARY_ENABLED) buttons.push({ id: 'granary', kind: 'extra', label: featureIntroLabel('granary', this.tOrZh('life.granary.entry', '糧倉')), onTap: () => { featureIntroOpened('granary'); openLifeGranary(this.node); } });
         // 雜貨鋪：「看市集」唯讀掛單看板（market.list.query）
         if (f.sellHere) buttons.push({ id: 'listing_board', kind: 'extra', label: this.t('life.listing_board.title'), onTap: () => this.openListingBoard() });
         // 店內選單（與拖武將進店的小選單同一組按鈕）
@@ -5653,6 +5802,7 @@ export class LifeProtoScene extends Component {
             isBusy: (realId) => this.workAwayOf(realId),
             quota: () => services().session.lifeWorkQuota,
             commit: (g, sk, exp, q) => services().session.commitLifeWork(g, sk, exp, q),
+            hold: () => services().session.holdActionSaves(),
             errand: { silver: () => this.errandSilver(), pay: (silver) => { services().wallet.credit('silver', silver); this.refreshWalletHud(); return true; } },
         });
         return this.workDeskCache;
@@ -5972,10 +6122,19 @@ export class LifeProtoScene extends Component {
         services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.workshop.play_soon', '技能玩法尚未開放'), duration: 2 });
     }
 
-    /** 聽書：加說書說唱經驗（免費），每季次數有上限；計數與消費共用 consumeCounts（鍵帶 listen 前綴） */
+    /** 讀回本季在店裡加的心情 */
+    private restoreShopMood(): void {
+        const bonus = services().session.lifeStreetDay(this.absSeason()).mood;
+        for (const st of this.states) {
+            const add = bonus[st.generalId];
+            if (add) st.mood = clampMood((st.mood ?? 0) + add);
+        }
+    }
+
+    /** 聽書：加說書說唱經驗（免費），每季次數有上限；次數和消費同存 lifeStreetDay（店名帶 listen 前綴） */
     private listenStory(a: Actor, venueId: string, rule: StorytellerRule): void {
-        const key = `${a.id}|listen|${venueId}|${this.absSeason()}`;
-        const soFar = this.consumeCounts.get(key) ?? 0;
+        const season = this.absSeason();
+        const soFar = services().session.lifeStreetDay(season).visits[a.id]?.[`listen:${venueId}`] ?? 0;
         if (soFar >= rule.perSeasonLimit) {
             services().event.emit('SHOW_TOAST', { message: this.tOrZh('life.storyteller.limit', '這季聽書的次數已滿'), duration: 2 });
             return;
@@ -5984,7 +6143,8 @@ export class LifeProtoScene extends Component {
         const tr = (k: string, zh: string): string => this.tOrZh(k, zh);
         const out = services().session.applyLifeSkillPractice(this.realIdOfActor(a.id), rule.skillId, { game: 'storytelling', outcome: 'success', bonusRatio: 1, exp: rule.exp });
         const hint = practiceExpHint(out, tr);
-        this.consumeCounts.set(key, listenCountsAfter(soFar, hint));
+        const after = listenCountsAfter(soFar, hint);
+        if (after !== soFar) services().session.recordLifeStreetVisit(season, a.id, `listen:${venueId}`, after);
         services().event.emit('SHOW_TOAST', { message: listenToast(out.gained, hint, tr), duration: 2.5 });
     }
 
@@ -6033,6 +6193,51 @@ export class LifeProtoScene extends Component {
         });
     }
 
+    /** 茶館泡茶面板（feat/life-tea-panel-1212）。泡過幾次記在現有 lifeStreetDay，不加存檔欄位 */
+    private openTeaPanel(): void {
+        if (this.node.getChildByName('LifeTea')) return;
+        const root = newUiNode('LifeTea', this.node);
+        root.getComponent(UITransform)!.setContentSize(this.w, this.h);
+        const guests = this.actors.filter((a) => a.arrived && a.sceneId === 'mkt_teahouse').map((a) => ({ id: this.realIdOfActor(a.id), name: this.nameOf(a.id) }));
+        const session = services().session;
+        const cfg = teaJson as unknown as TeaBrewConfig;
+        const port = {
+            season: () => this.absSeason(),
+            lifeStreetDay: (season: number) => session.lifeStreetDay(season),
+            recordLifeStreetVisit: (season: number, id: string, venue: string, count: number) => session.recordLifeStreetVisit(season, id, venue, count),
+        };
+        root.addComponent(LifeTeaPanel).open({
+            t: this.t, onClose: () => { delete this.pageClosers['LifeTea']; },
+            isFirstBrew: teaBrewIsFirst(port, cfg),
+            guests,
+            onBrewed: (guestIds) => {
+                // 本季第一杯給在場武將好感（不分好壞），經 FriendshipService.add 走每季 20 上限；再記泡茶次數
+                const outcome = teaSeasonFriendship(port, cfg, guestIds, (id, delta, reason) => FriendshipService.getInstance().add(id, delta, reason));
+                recordTeaBrew(port, cfg, cfg.rewards.ok);
+                if (outcome === 'granted' && session.hasSaveService) void session.save().catch((error) => console.warn('[LifeTea] save failed', error));
+                return outcome;
+            },
+            onInvite: (guestId, rating) => this.inviteTea(guestId, rating),
+        });
+        this.pageClosers['LifeTea'] = () => { if (root.isValid) root.destroy(); delete this.pageClosers['LifeTea']; };
+    }
+
+    private async inviteTea(guestId: string, rating: TeaRating): Promise<string> {
+        const cfg = (teaJson as unknown as { invite: TeaInviteConfig }).invite;
+        const tag = cfg.tag as GiftTag;
+        const i18n = services().i18n;
+        const source = services().dialogue.giftReactionSource(() => i18n.currentLocale);
+        await source.ensureTag(tag);
+        const res = applyTeaInvite({
+            levelOf: (id) => source.levelOf(id, tag),
+            pickLine: (id, level) => source.pick(id, tag, level)?.text ?? null,
+            addFriendship: (id, delta, reason) => { FriendshipService.getInstance().add(id, delta, reason); },
+        }, guestId, rating, cfg);
+        const session = services().session;
+        if (res.delta && session.hasSaveService) await session.save().catch((error) => console.warn('[LifeTea] save failed', error));
+        return res.line ?? this.tr('life.tea.invite.thanks', '他喝完茶，好感 +{0}', String(res.delta));
+    }
+
     private openShopGame(venueId: string): void {
         if (this.node.getChildByName(SHOP_GAME_PANEL)) return;
         const def = shopGameOf(venueId);
@@ -6058,6 +6263,7 @@ export class LifeProtoScene extends Component {
             },
             lordDeed: () => session.recordLordDeed('trade'),
             quota: (gid) => session.consumeShopPlayQuota(gid),
+            holdActionSaves: () => session.holdActionSaves(),
         };
         return settleShopPlay(ports, { sceneId: venueId, skill: def.skill ?? null, gain: def.gain }, tier, generalId, playId);
     }
@@ -6106,6 +6312,39 @@ export class LifeProtoScene extends Component {
         const stable = root.addComponent(LifeStablePanel);
         stable.open({ t: this.t, onClose: () => { if (root.isValid) root.destroy(); }, stable: services().session.stable });
         this.pageClosers[STABLE_PANEL] = () => stable.close();
+    }
+
+    /** 市集行情面板（只顯示）：買價與收購價用雜貨鋪同一個控制器與權威端函式算；彈窗走 kit */
+    private openMarketBoard(): void {
+        if (this.marketBoard) return;
+        const t = (key: string, ...args: string[]): string => fillMarketBoardArgs(this.tr(key, MARKET_BOARD_ZH[key] ?? key), args);
+        const controller = this.makeGroceryController();
+        this.marketBoard = openLifeMarketBoard(this.node, {
+            t,
+            buyRows: () => controller.buyRows(),
+            onClose: () => { this.marketBoard = null; delete this.pageClosers['LifeMarketBoard']; },
+        });
+        this.pageClosers['LifeMarketBoard'] = () => { this.marketBoard?.destroy(); this.marketBoard = null; };
+    }
+
+    /** 雜貨鋪與市集行情共用的買賣控制器（同一份設定與存檔掛鉤） */
+    private makeGroceryController(): GroceryShopController {
+        const svc = services();
+        const port = this.groceryWalletPort();
+        return new GroceryShopController({
+            holdActionSaves: () => svc.session.holdActionSaves(),
+            cfg: parseGroceryShopConfig(groceryShopJson),
+            seasonCfg: parseSeasonalPriceConfig(seasonalPriceJson),
+            wallet: port,
+            season: () => grocerySeasonOf(svc.session.gameTime),
+            getSave: () => svc.session.groceryMarket,
+            setSave: (save) => svc.session.setGroceryMarket(save),
+            // 入庫失敗（回 fail 或拋錯）時控制器會退回銀兩
+            grantItem: async (itemId, count) => !isApiFail(await svc.api.cmd('item.grant', { itemId, qty: count, source: 'SHOP' })),
+            removeWork: (uid) => svc.lifeWorks.removeWork(uid),
+            works: () => svc.lifeWorks.allWorks().map((w) => ({ uid: w.uid, recipeId: w.recipeId, quality: w.quality, heirloom: w.heirloom })),
+            festival: () => festivalToday(new Date()),
+        });
     }
 
     /** 雜貨鋪收購面板：節點現建，行情與銀兩由面板讀權威端 */
@@ -6258,7 +6497,9 @@ export class LifeProtoScene extends Component {
         void loadRecruitLine(services().dialogue.recruitLineSource(() => services().i18n.currentLocale), generalId, 'first_meet_protagonist')
             .then((pick) => {
                 // 第一年略過後本人沒有別句：改用通用招呼
-                const text = pick?.text ?? (isFirstYearLineSkipActive() ? services().i18n.t('story.first_year_meet.fallback') : '');
+                const skipActive = isFirstYearLineSkipActive();
+                const lookup = meetLookupFrom((k) => services().i18n.t(k));
+                const text = firstYearOnlyMeetLineText(generalId, pick !== null, skipActive, lookup) ?? pick?.text ?? (skipActive ? services().i18n.t('story.first_year_meet.fallback') : '');
                 if (text && this.isValid) services().event.emit('SHOW_TOAST', { message: text, duration: 3 });
             });
     }
@@ -6944,6 +7185,7 @@ export class LifeProtoScene extends Component {
         // 載入中就離店：載完立刻放掉
         void svc.ensure().then(() => { if (this.pairTalk?.svc !== svc) svc.releaseAll(); });
         const people = (this.venueFigures?.shownIds() ?? []).map((id) => ({ actorId: id, realId: this.realIdOfActor(id) }));
+        if (people.some((p) => gambleLineBarred(this.practiceSceneId, !isAdultId(p.realId)))) return null;
         const got = pickPairLines(people, svc, Math.random, this.pairLastId);
         if (got) this.pairLastId = got.lineId;
         return got?.lines ?? null;
@@ -6962,6 +7204,7 @@ export class LifeProtoScene extends Component {
             speakerOf: (generalId) => this.actors.find((a) => a.arrived && a.sceneId === this.practiceSceneId && this.realIdOfActor(a.id) === generalId
                 && (this.figureShown.has(a.id) || (this.actorLayer.active && a.view.root.active)))?.id ?? null,
             lineOf: (actorId, generalId) => {
+                if (gambleLineBarred(this.practiceSceneId, !isAdultId(generalId))) return null;
                 const text = sceneLineText({
                     sceneId: this.practiceSceneId,
                     personality: personalityFrom(this.rosterPersonalityOf(actorId)),

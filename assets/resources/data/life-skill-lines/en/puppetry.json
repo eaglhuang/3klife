@@ -219,11 +219,6 @@
     "good": "Puppet moves smooth. The crowd should enjoy it.",
     "fail_or_idle": "Strings tangled, puppet's stuck. Untangle it first."
   },
-  "fu-shou": {
-    "start": "Strings are set. Make the puppet move natural.",
-    "good": "Puppet looks alive on stage. The crowd laughed.",
-    "fail_or_idle": "Strings tangled. Puppet's stuck on the stage."
-  },
   "fu-tong": {
     "start": "Slip the puppet on your hand, get it standing steady first.",
     "good": "Puppet moves lively as can be. The kids love watching.",

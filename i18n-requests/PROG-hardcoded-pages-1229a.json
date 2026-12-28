@@ -1,0 +1,257 @@
+{
+  "task": "PROG-hardcoded-pages-1229a",
+  "requests": [
+    {
+      "key": "ui.recruit.hall.intro",
+      "zhTW": "每位 {0} 黃金，招募後直接進名冊，可出征、結緣、上陣。",
+      "screen": "recruit_hall",
+      "maxWidth": 45.5,
+      "note": "招賢館底部提示；{0}＝招募所需黃金（3000）。語氣平實，說明招募後立即可用。"
+    },
+    {
+      "key": "ui.recruit.hall.stat_line",
+      "zhTW": "武{0} 智{1} 統{2} 政{3} 魅{4}",
+      "screen": "recruit_hall",
+      "maxWidth": 19.0,
+      "note": "名將詳情列的五維數值；武＝武力、智＝智謀、統＝統率、政＝政務、魅＝魅力，各字為縮寫標籤，{0}–{4} 為數值。"
+    },
+    {
+      "key": "ui.recruit.hall.owned",
+      "zhTW": "已在名冊",
+      "screen": "recruit_hall",
+      "maxWidth": 8,
+      "note": "名將已在名冊中的狀態字，用於格子副標、按鈕與提示。"
+    },
+    {
+      "key": "ui.recruit.hall.cost_short",
+      "zhTW": "{0} 金",
+      "screen": "recruit_hall",
+      "maxWidth": 5.5,
+      "note": "名將格子副標，只顯示招募所需黃金；{0}＝金額（3000）。"
+    },
+    {
+      "key": "ui.recruit.hall.notice_held",
+      "zhTW": "{0} 正被關押，不能招募",
+      "screen": "recruit_hall",
+      "maxWidth": 24.0,
+      "note": "招募被擋時的提示；{0}＝武將名。武將被關押中，不能招募。"
+    },
+    {
+      "key": "ui.recruit.hall.notice_owned",
+      "zhTW": "{0} 已在名冊",
+      "screen": "recruit_hall",
+      "maxWidth": 15.5,
+      "note": "招募被擋時的提示（已在名冊）；{0}＝武將名。"
+    },
+    {
+      "key": "ui.recruit.hall.notice_no_gold",
+      "zhTW": "黃金不足，招募 {0} 需要 {1}",
+      "screen": "recruit_hall",
+      "maxWidth": 23.5,
+      "note": "黃金不夠時的提示；{0}＝武將名，{1}＝所需黃金（3000）。"
+    },
+    {
+      "key": "ui.recruit.hall.notice_joined",
+      "zhTW": "{0} 加入麾下！",
+      "screen": "recruit_hall",
+      "maxWidth": 12.5,
+      "note": "招募成功的提示；{0}＝武將名。語氣鼓舞。"
+    },
+    {
+      "key": "ui.recruit.hall.gold_label",
+      "zhTW": "黃金 {0}　名將 {1} 位（已招 {2}）",
+      "screen": "recruit_hall",
+      "maxWidth": 20.0,
+      "note": "招賢館上方計數列；{0}＝持有黃金，{1}＝可招名將總數，{2}＝已招募數。"
+    },
+    {
+      "key": "ui.recruit.hall.btn_recruit",
+      "zhTW": "招募（{0} 金）",
+      "screen": "recruit_hall",
+      "maxWidth": 10.5,
+      "note": "招募按鈕文字；{0}＝所需黃金（3000）。按鈕要短。"
+    },
+    {
+      "key": "ui.rival.intro",
+      "zhTW": "選一個勢力，送禮拉近邦交、結盟，或直接出征。",
+      "screen": "rival_diplomacy",
+      "maxWidth": 46.0,
+      "note": "外交畫面一開始的提示，請平實說明可做的四件事（送禮、結盟、出征；宣戰另有按鈕）。"
+    },
+    {
+      "key": "ui.rival.gift.no_gold",
+      "zhTW": "黃金不足（需要 {0}）",
+      "screen": "rival_diplomacy",
+      "maxWidth": 15.5,
+      "note": "送禮失敗提示；{0}＝送禮所需黃金。"
+    },
+    {
+      "key": "ui.rival.alliance.refused",
+      "zhTW": "{0} 婉拒結盟，{1} 季內不再提議",
+      "screen": "rival_diplomacy",
+      "maxWidth": 35.0,
+      "note": "對方拒絕結盟後的提示；{0}＝勢力名，{1}＝冷卻季數。"
+    },
+    {
+      "key": "ui.rival.alliance.unknown_nation",
+      "zhTW": "找不到勢力 {0}",
+      "screen": "rival_diplomacy",
+      "maxWidth": 14.0,
+      "note": "結盟失敗：查無此勢力；{0}＝勢力名。"
+    },
+    {
+      "key": "ui.rival.alliance.already_allied",
+      "zhTW": "已與 {0} 結盟",
+      "screen": "rival_diplomacy",
+      "maxWidth": 15.5,
+      "note": "結盟失敗：已是盟友；{0}＝勢力名。"
+    },
+    {
+      "key": "ui.rival.alliance.refuses",
+      "zhTW": "{0} 不與任何人結盟",
+      "screen": "rival_diplomacy",
+      "maxWidth": 16.5,
+      "note": "結盟失敗：該勢力不結盟；{0}＝勢力名。"
+    },
+    {
+      "key": "ui.rival.alliance.fallen",
+      "zhTW": "{0} 已滅亡，無法結盟",
+      "screen": "rival_diplomacy",
+      "maxWidth": 18.5,
+      "note": "結盟失敗：勢力已滅亡；{0}＝勢力名。"
+    },
+    {
+      "key": "ui.rival.alliance.at_war",
+      "zhTW": "正與 {0} 交戰，無法結盟",
+      "screen": "rival_diplomacy",
+      "maxWidth": 17.5,
+      "note": "結盟失敗：交戰中；{0}＝勢力名。"
+    },
+    {
+      "key": "ui.rival.alliance.relation_low",
+      "zhTW": "邦交需達 {0} 才能結盟（目前 {1}）",
+      "screen": "rival_diplomacy",
+      "maxWidth": 21.5,
+      "note": "結盟失敗：邦交不足；{0}＝需要的邦交值，{1}＝目前邦交值。"
+    },
+    {
+      "key": "ui.rival.alliance.full",
+      "zhTW": "盟友已滿 {0} 個，無法再結盟",
+      "screen": "rival_diplomacy",
+      "maxWidth": 25.0,
+      "note": "結盟失敗：盟友數已達上限；{0}＝上限個數。"
+    },
+    {
+      "key": "ui.rival.alliance.proposal_blocked",
+      "zhTW": "{0} 近期不願再議結盟",
+      "screen": "rival_diplomacy",
+      "maxWidth": 25.5,
+      "note": "結盟失敗：近期拒絕過，冷卻中；{0}＝勢力名。"
+    },
+    {
+      "key": "ui.rival.alliance.rejoin_blocked",
+      "zhTW": "{0} 曾遭毀約，暫不願重新結盟",
+      "screen": "rival_diplomacy",
+      "maxWidth": 29.0,
+      "note": "結盟失敗：曾被毀約，暫不願再結盟；{0}＝勢力名。"
+    },
+    {
+      "key": "ui.rival.alliance.not_allied",
+      "zhTW": "{0} 並未結盟",
+      "screen": "rival_diplomacy",
+      "maxWidth": 14.5,
+      "note": "解除或查詢時該勢力並非盟友；{0}＝勢力名。"
+    },
+    {
+      "key": "ui.rival.campaign.header",
+      "zhTW": "【出征結算】",
+      "screen": "rival_diplomacy",
+      "maxWidth": 10.5,
+      "note": "出征結算區塊的標題，置於戰果列表之前。"
+    },
+    {
+      "key": "ui.rival.nation_btn",
+      "zhTW": "{0}{1}（{2}）",
+      "screen": "rival_diplomacy",
+      "maxWidth": 7,
+      "note": "左側勢力按鈕；{0}＝選取標記（▶ 或空白），{1}＝勢力名，{2}＝邦交階級。"
+    },
+    {
+      "key": "ui.rival.detail.leader",
+      "zhTW": "{0}　君主：{1}",
+      "screen": "rival_diplomacy",
+      "maxWidth": 9.0,
+      "note": "勢力詳情第一行；{0}＝勢力名，{1}＝君主名。"
+    },
+    {
+      "key": "ui.rival.detail.relation",
+      "zhTW": "邦交 {0}（{1}）{2}{3}",
+      "screen": "rival_diplomacy",
+      "maxWidth": 12.0,
+      "note": "勢力詳情第二行；{0}＝邦交數值，{1}＝邦交階級，{2}＝交戰中標示（可為空），{3}＝同盟標示（可為空）。"
+    },
+    {
+      "key": "ui.rival.detail.at_war",
+      "zhTW": "　交戰中",
+      "screen": "rival_diplomacy",
+      "maxWidth": 6.5,
+      "note": "勢力詳情的交戰中標示，接在邦交後面；開頭全形空白為版面間距。"
+    },
+    {
+      "key": "ui.rival.detail.allied",
+      "zhTW": "　同盟",
+      "screen": "rival_diplomacy",
+      "maxWidth": 6.5,
+      "note": "勢力詳情的同盟標示，接在邦交後面；開頭全形空白為版面間距。"
+    },
+    {
+      "key": "ui.rival.detail.troops_territory",
+      "zhTW": "兵力 {0}　領地 {1}",
+      "screen": "rival_diplomacy",
+      "maxWidth": 15.0,
+      "note": "勢力詳情第三行；{0}＝兵力，{1}＝領地數。"
+    },
+    {
+      "key": "ui.rival.gold_squad",
+      "zhTW": "黃金 {0}　出征陣容：{1}",
+      "screen": "rival_diplomacy",
+      "maxWidth": 16.0,
+      "note": "外交畫面的資源列；{0}＝持有黃金，{1}＝出征武將名單（以頓號相接）。"
+    },
+    {
+      "key": "ui.rival.squad_none",
+      "zhTW": "無",
+      "screen": "rival_diplomacy",
+      "maxWidth": 4.0,
+      "note": "出征陣容沒有人時的文字，接在「出征陣容：」之後。"
+    },
+    {
+      "key": "ui.general.basics.lifespan_over",
+      "zhTW": "壽命 · 已超過天年",
+      "screen": "general_detail",
+      "maxWidth": 16.0,
+      "note": "武將詳情基本資料：壽命欄位標題，武將已超過天年時顯示。"
+    },
+    {
+      "key": "ui.general.basics.lifespan_title",
+      "zhTW": "壽命",
+      "screen": "general_detail",
+      "maxWidth": 6,
+      "note": "武將詳情基本資料：壽命欄位的標題（與「天命值：」數值列不同，勿混用）。"
+    },
+    {
+      "key": "ui.general.basics.vitality_title",
+      "zhTW": "精力",
+      "screen": "general_detail",
+      "maxWidth": 6,
+      "note": "武將詳情基本資料：精力欄位的標題（無精力數值時的標題）。"
+    },
+    {
+      "key": "ui.general.overview.stat.luk",
+      "zhTW": "運",
+      "screen": "general_detail",
+      "maxWidth": 3.5,
+      "note": "武將詳情總覽的核心五維標籤，單字縮寫：運＝運勢。"
+    }
+  ]
+}

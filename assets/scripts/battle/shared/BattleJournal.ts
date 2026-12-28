@@ -53,6 +53,8 @@ export function battleStateDigest(ctrl: BattleController, random: BattleRandomPo
     return sha256Hex(stableStringify(JSON.parse(JSON.stringify({
         units, p: general(ctrl.state.playerGeneral), e: general(ctrl.state.enemyGeneral),
         fortress: [ctrl.state.playerFortressHp, ctrl.state.enemyFortressHp], turn: snap.turn, food: snap.playerFood,
+        // 關卡回合上限換版：開戰準備就判對不上，不能重播到一半才超限結算
+        limit: services().battle.getTurnLimit(),
         weather: ctrl.state.weather, sortie: ctrl.getSortieState(), rng: random.read(),
         deploy: ctrl.getPlayerDeployProgress(), delegate: ctrl.isDelegateEnabled(), duel: ctrl.pendingDuelChoice()?.id ?? null,
         tactic: [ctrl.getPlayerTacticPointState().current ?? null, ctrl.getEnemyTacticPoints()],

@@ -2672,7 +2672,7 @@
     {
       "id": "stl.discount",
       "zone": "stl",
-      "nameKey": "life.throw.stl.discount.name",
+      "nameKey": "life.throw.stl.shock.name",
       "tags": [
         "shop"
       ],
@@ -2683,7 +2683,7 @@
       "lines": [
         {
           "who": "N",
-          "key": "life.throw.stl.discount.l1"
+          "key": "life.throw.stl.shock.l1"
         }
       ],
       "effects": [

@@ -219,11 +219,6 @@
     "good": "Star positions line up. My reckoning for tonight holds.",
     "fail_or_idle": "Clouds covered everything. No stars, so it'll have to wait."
   },
-  "fu-shou": {
-    "start": "Lots of stars tonight. Good time to check our bearings.",
-    "good": "Big Dipper's right there. Can't get lost now.",
-    "fail_or_idle": "Clouds rolled in. Can't see a thing."
-  },
   "fu-tong": {
     "start": "Look up at the sky. Find the brightest few first.",
     "good": "Star positions line up. Tonight's sky reads clear.",

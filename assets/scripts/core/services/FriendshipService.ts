@@ -27,6 +27,12 @@ export interface IFriendshipService {
     onFriendshipChanged(listener: FriendshipChangeListener): () => void;
 }
 
+/** add() 的把關：allow 回傳實際可套用的量，record 記實際變動量 */
+export interface FriendshipSeasonGate {
+    allow(generalId: string, delta: number, reason: string): number;
+    record(generalId: string, actual: number, reason: string): void;
+}
+
 export class FriendshipService implements IFriendshipService {
     private static _instance: FriendshipService | null = null;
 
@@ -65,6 +71,12 @@ export class FriendshipService implements IFriendshipService {
         return this._friendships.get(generalId) ?? 0;
     }
 
+    private _seasonGate: FriendshipSeasonGate | null = null;
+
+    public setSeasonGate(gate: FriendshipSeasonGate | null): void {
+        this._seasonGate = gate;
+    }
+
     /**
      * 增加或減少武將友誼值（自動夾制於 [-100, 100]）
      */
@@ -73,12 +85,20 @@ export class FriendshipService implements IFriendshipService {
             return this.get(generalId);
         }
 
+        // 每季淨增加上限（SeasonFriendshipCap）：由遊戲 session 掛上
+        const gate = this._seasonGate;
+        if (gate) {
+            delta = gate.allow(generalId, delta, reason);
+            if (delta === 0) return this.get(generalId);
+        }
+
         const oldValue = this.get(generalId);
         const rawNewValue = oldValue + delta;
         const newValue = Math.max(this._minCap, Math.min(this._maxCap, rawNewValue));
 
         if (oldValue !== newValue) {
             this._friendships.set(generalId, newValue);
+            gate?.record(generalId, newValue - oldValue, reason);
             this._notifyChanged({
                 generalId,
                 oldValue,

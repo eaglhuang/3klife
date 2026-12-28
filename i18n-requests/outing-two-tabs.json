@@ -1,0 +1,12 @@
+{
+  "task": "outing-two-tabs",
+  "requests": [
+    {
+      "key": "ui.save_paused.other_tab_outing",
+      "zhTW": "另一個分頁正在出巡，請回那一頁走完，再重新整理",
+      "screen": "save_paused",
+      "maxWidth": 26,
+      "note": "出巡中開第二個分頁時的全畫面提示"
+    }
+  ]
+}

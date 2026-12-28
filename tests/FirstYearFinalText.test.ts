@@ -89,13 +89,13 @@ export function createFirstYearFinalTextSuite(): TestSuite {
         const zh = withFirstYearZh((key) => key);
         const goals = firstYearGoalTable(getYear1GoalTable(), 4).goals;
         const keys = goals.flatMap((g) => [g.nameKey, g.actionKey, g.toastKey]);
-        assert.equals('到店裡做一件手藝，點少年選「送禮」，再推進季節', zh('year1.first.winter_gift_v2'));
-        assert.equals('送禮，再推進季節', zh('year1.first.winter_gift_short_v2'));
+        assert.equals('到店裡做一件手藝，點少年選「送禮」，再推進一季', zh('year1.first.winter_gift_v2'));
+        assert.equals('送禮，再推進一季', zh('year1.first.winter_gift_short_v2'));
     });
 
     suite.test('12 雜差做過的版本不提打工', () => {
         const src = read('assets/scripts/ui/core/Year1GoalsController.ts');
-        for (const text of ['這一季的正事做完了。還可以練手藝，或推進季節', '可練手藝，或推進季節']) { assert.isTrue(src.includes(text)); assert.isFalse(text.includes('打工')); }
+        for (const text of ['這一季的正事做完了。還可以練手藝，或推進一季', '可練手藝，或推進一季']) { assert.isTrue(src.includes(text)); assert.isFalse(text.includes('打工')); }
         assert.isTrue(src.includes('this._ports.errandDone?.() === true'));
     });
 

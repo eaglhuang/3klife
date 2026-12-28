@@ -701,24 +701,6 @@
       ]
     }
   },
-  "fu-shou": {
-    "relation": "disliked",
-    "lines": {
-      "loved": [
-        "Instruments? I can't play, but I'll take it!",
-        "Drums or a lute, I'm no musician, but thanks!"
-      ],
-      "liked": [
-        "Got the instrument. I'll try it sometime."
-      ],
-      "neutral": [
-        "Received. Thanks."
-      ],
-      "disliked": [
-        "Instruments... I'm no fan of that sound. Thanks anyway."
-      ]
-    }
-  },
   "fu-tong": {
     "relation": "disliked",
     "lines": {

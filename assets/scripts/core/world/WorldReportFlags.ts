@@ -5,8 +5,15 @@
  * - WORLD_REPORT_DEMO_ALLOWED：允許取用假資料的開發建置開關。預設 false，正式路徑永不為 true。
  * 假資料只在「兩個開關都開」且網址有 worldReportDemo=1 時才會被取用。
  */
+import { previewSearch } from '../systems/PreviewUrl';
+
 export const WORLD_REPORT_ENABLED = false;
 export const WORLD_REPORT_DEMO_ALLOWED = false;
+
+/** 天下季報入口：預設關，網址 ?worldSeasonReport=1 開（只有預覽模式有效） */
+export function worldSeasonReportOn(): boolean {
+    return /[?&]worldSeasonReport=1(&|$)/.test(previewSearch());
+}
 
 export function demoRequestedFromSearch(search: string): boolean {
     return /[?&]worldReportDemo=1(&|$)/.test(search);

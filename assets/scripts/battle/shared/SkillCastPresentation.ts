@@ -11,6 +11,7 @@
  *
  * Unity 對照：Timeline 上「Charge → Release」兩段 Clip，橫幅是一條 UI Track，連續觸發時合併成同一條。
  */
+import type { LineTranslate } from '../../core/systems/LineTranslate';
 
 export const SKILL_CAST_TIMING = {
   /** 蓄力停頓（使用者裁決 0.4 秒） */
@@ -55,15 +56,20 @@ export interface SkillBannerItem {
 }
 
 /** 橫幅文字：「孫策　疾風突進」；合併時「孫策　疾風突進・火攻」；超過上限寫「等 N 招」。名稱帶「戰法・」這類標記時，連著同標記的只標第一個。 */
-export function skillBannerText(item: SkillBannerItem, maxNames: number = SKILL_CAST_TIMING.maxNamesShown): string {
+/** 不傳翻譯器時輸出繁中原文（與原本的字串相同） */
+const identityBannerLine: LineTranslate = (_key, zh, ...args) => zh.replace(/\{(\d+)\}/g, (_m, i: string) => String(args[Number(i)] ?? ''));
+
+export function skillBannerText(item: SkillBannerItem, maxNames: number = SKILL_CAST_TIMING.maxNamesShown, tr: LineTranslate = identityBannerLine): string {
   const tagOf = (n: string): string => n.slice(0, n.indexOf('・') + 1);
   const given = item.names.filter(n => n.length > 0);
   const names = given.map((n, i) => {
     const tag = tagOf(n);
     return i > 0 && tag && tag === tagOf(given[i - 1]) ? n.slice(tag.length) : n;
   });
-  const shown = names.length > maxNames ? `${names.slice(0, maxNames - 1).join('・')} 等 ${names.length} 招` : names.join('・');
-  return item.caster ? `${item.caster}　${shown}` : shown;
+  const shown = names.length > maxNames
+    ? tr('battle.skill_banner.more', '{0} 等 {1} 招', names.slice(0, maxNames - 1).join('・'), names.length)
+    : names.join('・');
+  return item.caster ? tr('ui.dispatch.brief', '{0}　{1}', item.caster, shown) : shown;
 }
 
 export type SkillBannerPushResult = 'show' | 'merged' | 'queued';

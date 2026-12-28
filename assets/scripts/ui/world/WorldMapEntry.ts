@@ -5,6 +5,8 @@
  * - setMarks()：大廳勢力圖的州色標記（HallMapOwnerMark）同步給大地圖：州色疊層與城旗色。
  * - 開發旗標：網址參數 worldMapDemo=1 → 自動開啟並同時試播 army、duel、flag 各一組。
  */
+import { PREVIEW } from 'cc/env';
+import { previewOnlySearch } from '../../core/systems/PreviewUrl';
 import { JsonAsset, Node, find, resources } from 'cc';
 import { createWorldGeo } from '../../core/world/WorldGeo';
 import type { HallMapOwnerMark } from '../../core/systems/HallMapOwnership';
@@ -266,7 +268,7 @@ export class WorldMapEntry {
     static demoFlagged(): boolean {
         try {
             const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
-            return /[?&]worldMapDemo=1(&|$)/.test(search);
+            return /[?&]worldMapDemo=1(&|$)/.test(previewOnlySearch(PREVIEW, search));
         } catch {
             return false;
         }

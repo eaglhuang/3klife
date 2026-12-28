@@ -12,7 +12,8 @@ import type { ThrowContext, ThrowSubject } from '../assets/scripts/core/life/thr
 
 const ROOT = path.join(__dirname, '..');
 const scenes: string[] = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/resources/data/life-scenes.json'), 'utf8')).scenes.map((s: { id: string }) => s.id);
-const req = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n-requests/PROG-2-12217.json'), 'utf8')).requests as { key: string; zhTW: string }[];
+const req = ['PROG-2-12217.json', '1228-c-no-discount.json'].flatMap(f =>
+    JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n-requests', f), 'utf8')).requests as { key: string; zhTW: string }[]);
 const reqKeys = new Set(req.map(r => r.key));
 
 const man = (id: string, over: Partial<ThrowSubject> = {}): ThrowSubject => ({ id, gender: 'm', age: 30, role: 'general', ...over });

@@ -5,6 +5,7 @@
  * 單機（本機 adapter，沒有伺服器位址）整段略過，不送任何網路請求。
  * 不碰存檔格式，只負責「送哪一份、衝突時套哪一份」。純邏輯，不依賴 cc。
  */
+import { migrateFuMerge } from '../storage/FuMergeMigration';
 import type { PlayerSaveSnapshot } from '../services/PlayerSaveService';
 import type { SaveSyncOutcome } from '../systems/SyncManager';
 import { unknownServerRoots } from '../systems/SyncServerRoots';
@@ -12,6 +13,7 @@ import { unknownServerRoots } from '../systems/SyncServerRoots';
 export interface CloudSaveSyncPort {
     isServerConfigured(): boolean;
     syncDelta(baseSave: object, currentSave: object): Promise<SaveSyncOutcome>;
+    resetFuCloudCheck?(): void;
 }
 
 export interface CloudSaveSyncSessionPort {
@@ -61,6 +63,7 @@ export class CloudSaveSync {
     /** 讀檔完成：以讀到的存檔作為之後 delta 的基準（只在有伺服器時才需要保存） */
     public onLoaded(snapshot: PlayerSaveSnapshot): void {
         this._failed = null; // 記憶體已完整換成一份存檔，舊的重試作廢
+        this.sync.resetFuCloudCheck?.(); // 換了一局（含換帳號、還原）：雲端要重新確認
         if (!this.sync.isServerConfigured()) return;
         this.baseSave = cloneSave(snapshot);
         this.lastLocal = cloneSave(snapshot) as unknown as Record<string, unknown>;
@@ -95,7 +98,8 @@ export class CloudSaveSync {
             if (WORLD_OWNED_ROOTS.has(root) && !sameSave) continue;
             if (snapshot[root] === undefined && this.lastLocal?.[root] !== undefined) snapshot[root] = cloneSave(this.lastLocal[root] as object);
         }
-        await this._apply(snapshot);
+        // 雲端蓋下來的檔不走讀檔驗證，這裡補併（開關關著時原樣）
+        await this._apply(migrateFuMerge(snapshot) as typeof snapshot);
     }
 
     /** 玩家按重試：再套一次失敗的那份；沒有待重試的回 true */

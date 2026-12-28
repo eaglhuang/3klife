@@ -213,8 +213,8 @@ export class LifeStreetEncounter {
         if (!game) return;
         this.accepted = true;
         this.closePage();
-        let won = false;
-        const panel = LifeSkillPracticePanel.open(this.host.parent, this.host.t, () => { if (won) void this.finish(def); else this.openAsk(def); }, {
+        let granted: ReturnType<LifeStreetEncounter['grant']> | null = null;
+        const panel = LifeSkillPracticePanel.open(this.host.parent, this.host.t, () => { if (granted) void this.finish(def, granted); else this.openAsk(def); }, {
             generalId: PROTAGONIST_PRACTICE_ID,
             game,
             skillId,
@@ -223,21 +223,34 @@ export class LifeStreetEncounter {
         // 練習面板沒有對外回報成敗；在這個實例上接一層（面板檔案不動，tests 鎖住方法名）
         const settle = panel.settleWith.bind(panel);
         panel.settleWith = (result) => {
-            won = won || result.outcome === 'success';
-            settle(result);
+            if (granted || result.outcome !== 'success') { settle(result); return; }
+            // 做成的當下就給謝禮，和扣練習次數寫同一筆；面板關不關得掉都不影響
+            const release = services().session.holdActionSaves();
+            try {
+                settle(result);
+                granted = this.grant(def);
+            } finally {
+                void (granted ?? Promise.resolve()).then(release, release);
+            }
         };
     }
 
-    /** 做成了：人物先收掉、銀兩入帳，再開謝禮頁 */
-    private async finish(def: StreetEncounterDef): Promise<void> {
+    /** 人物收掉、銀兩入帳並存檔 */
+    private async grant(def: StreetEncounterDef) {
         const session = services().session;
         const state = session.streetEncounterState;
         dismissMinor(state, def.id);
         session.setStreetEncounterState(state);
+        const earned = await earnEncounterSilver(services().api, Number(def.reward.silver) || 0);
+        await session.save();
+        return earned;
+    }
+
+    /** 做成了：人物先收掉、銀兩入帳，再開謝禮頁 */
+    private async finish(def: StreetEncounterDef, granted = this.grant(def)): Promise<void> {
         this.close();
         const silver = Number(def.reward.silver) || 0;
-        const earned = await earnEncounterSilver(services().api, silver);
-        await session.save();
+        const earned = await granted;
         if (!this.host.parent.isValid || !this.onStreet) return;
         this.openPage(def, this.host.tr('life.encounter_street.done', '幫上忙了'), earned === 'failed'
             ? `${this.line(def, 'thanks')}\n\n${this.host.tr('life.encounter_street.earn_failed', '銀兩入帳失敗，這次的謝禮沒收到')}`

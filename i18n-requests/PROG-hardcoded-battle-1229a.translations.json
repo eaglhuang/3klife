@@ -1,0 +1,24 @@
+{
+  "task": "PROG-hardcoded-battle-1229a",
+  "note": "Translator-ready en/ja/zh-CN texts for the requests in PROG-hardcoded-battle-1229a.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "en": {
+      "battle.awakening.reveal_line": "🔓 Seal broken! [Awakened] {0}",
+      "battle.awakening.freeze_title": "🔓 {0} Awakens!",
+      "battle.strategist.wisdom_meter": "Wisdom {0}/{1}",
+      "battle.skill_banner.more": "{0} and {1} more"
+    },
+    "zh-CN": {
+      "battle.awakening.reveal_line": "🔓 锁头碎裂！【觉醒】{0}",
+      "battle.awakening.freeze_title": "🔓 {0} 觉醒！",
+      "battle.strategist.wisdom_meter": "智谋 {0}/{1}",
+      "battle.skill_banner.more": "{0} 等 {1} 招"
+    },
+    "ja": {
+      "battle.awakening.reveal_line": "🔓 封印が砕けた！【覚醒】{0}",
+      "battle.awakening.freeze_title": "🔓 {0} 覚醒！",
+      "battle.strategist.wisdom_meter": "智謀 {0}/{1}",
+      "battle.skill_banner.more": "{0} ほか{1}招"
+    }
+  }
+}

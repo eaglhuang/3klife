@@ -38,15 +38,19 @@ const C_BUY_OFF = new Color(80, 84, 96, 255);
 const C_DELIST = new Color(150, 100, 50, 255);
 
 /** 買進結果的白話文（i18n 鍵未補前用 fallback；新鍵交翻譯管理員）。 */
-const BUY_REASON_ZH: Record<string, string> = {
-    'not-found': '找不到這筆掛單',
-    'already-settled': '這筆已經成交',
-    'self-listing': '不能買自己的掛單',
-    'no-treasury': '府庫還沒蓋，先到內政蓋一間',
-    'insufficient-silver': '銀兩不足',
-    'grant-failed': '買進失敗，請再試一次',
-    'no-api': '目前無法交易',
+/** 買進失敗原因 → [i18n 鍵, 中文後備] */
+const BUY_REASON_ZH: Record<string, [string, string]> = {
+    'not-found': ['life.listing_board.reason.not_found', '找不到這筆掛單'],
+    'already-settled': ['life.listing_board.reason.already_settled', '這筆已經成交'],
+    'self-listing': ['life.listing_board.reason.self_listing', '不能買自己的掛單'],
+    'no-treasury': ['ui.treasury.not_built', '府庫還沒蓋，先到內政蓋一間'],
+    'insufficient-silver': ['life.listing_board.reason.insufficient_silver', '銀兩不足'],
+    'grant-failed': ['life.listing_board.reason.grant_failed', '買進失敗，請再試一次'],
+    'no-api': ['life.listing_board.reason.no_api', '目前無法交易'],
 };
+
+/** 下架與買進同義、可沿用同一句的原因（grant-failed 那句講「買進」，不沿用） */
+const DELIST_REASONS = ['not-found', 'already-settled', 'no-api'];
 
 /** 點擊按鈕：TOUCH_START 先吃掉，避免點擊穿到遮罩而關閉面板；TOUCH_END 才執行。 */
 export function tapButton(node: Node, onTap: () => void): void {
@@ -218,7 +222,7 @@ export class LifeListingBoardPanel extends Component {
         const res = await services().session.buyMarketListing(listingId);
         if (res.ok === false && res.reason === 'busy') return;
         if (res.ok === true) this.statusMsg = this.text('life.listing_board.bought_silver', `已買進，付出 ${res.price} 銀兩`, String(res.price));
-        else this.statusMsg = BUY_REASON_ZH[(res as { reason: string }).reason] ?? '買進失敗';
+        else { const [k, zh] = BUY_REASON_ZH[(res as { reason: string }).reason] ?? ['life.listing_board.buy_fail', '買進失敗']; this.statusMsg = services().i18n.tr(k, zh); }
         await this.refresh();
     }
 
@@ -236,7 +240,9 @@ export class LifeListingBoardPanel extends Component {
             const res = await services().session.delistPlayerGoods(listingId);
             this.statusMsg = res.ok === true
                 ? this.text('life.listing_board.delisted', `已下架，退回 ${res.count} 件`, String(res.count))
-                : this.text('life.listing_board.delist_fail', '下架失敗');
+                : DELIST_REASONS.indexOf((res as { reason: string }).reason) >= 0
+                    ? services().i18n.tr(...BUY_REASON_ZH[(res as { reason: string }).reason])
+                    : this.text('life.listing_board.delist_fail', '下架失敗');
         }
         await this.refresh();
     }

@@ -212,6 +212,8 @@ export interface UILayoutNodeSpec {
     // ── 定位 ──
     /** Widget 自適應（保留在 JSON，UIPreviewBuilder 提供預設值） */
     widget?: WidgetDef;
+    /** 按鈕專用：直式點擊判定下限（設計單位），預設 88；只擴判定不改外觀。 */
+    touchMin?: number;
     /** 佈局（作為容器時） */
     layout?: LayoutDef;
 

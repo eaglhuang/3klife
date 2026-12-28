@@ -28,6 +28,10 @@ export interface YearReport {
     readonly battlesWon?: number;
     /** 第二年起：今年學府結業的人與評級（同樣不寫進存檔） */
     readonly graduates?: readonly { readonly generalId: string; readonly grade: string }[];
+    /** 第二年起：明年滿 15 歲、可送學府的孩子（不寫進存檔） */
+    readonly turningFifteen?: readonly string[];
+    /** 第二年起：今年添丁的父母（由戰事日誌現算） */
+    readonly births?: readonly (readonly string[])[];
 }
 
 export interface YearReportPerson {
@@ -176,9 +180,9 @@ export interface YearReportRow {
 export function yearHighlights(
     year: number,
     yearLastSeason: number,
-    journal: readonly { readonly entryId: string; readonly timestamp: string }[],
-    people: readonly { readonly id: string; readonly graduationRating?: string; readonly graduatedSeason?: number; readonly hiddenFlags?: readonly string[]; readonly academyGradSettled?: boolean }[],
-): Pick<YearReport, 'battlesWon' | 'graduates'> {
+    journal: readonly { readonly entryId: string; readonly timestamp: string; readonly relatedGeneralUids?: readonly string[] }[],
+    people: readonly { readonly id: string; readonly graduationRating?: string; readonly graduatedSeason?: number; readonly hiddenFlags?: readonly string[]; readonly academyGradSettled?: boolean; readonly age?: number; readonly status?: string }[],
+): Pick<YearReport, 'battlesWon' | 'graduates' | 'turningFifteen' | 'births'> {
     if (year < 2) return {};
     const prefix = `${String(year).padStart(4, '0')}-`;
     const battlesWon = journal.filter((entry) => entry.entryId.startsWith('BATTLE_WIN-') && entry.timestamp.startsWith(prefix)).length;
@@ -190,7 +194,11 @@ export function yearHighlights(
         if (season <= yearLastSeason - SEASONS_PER_YEAR || season > yearLastSeason) return [];
         return [{ generalId: person.id, grade: person.graduationRating }];
     });
-    return { battlesWon, graduates };
+    const turningFifteen = people.filter((p) => (p.age ?? 0) >= 14 && (p.age ?? 0) < 15
+        && !p.graduationRating && (p.status ?? '').toLowerCase() !== 'dead').map((p) => p.id);
+    const births = journal.filter((entry) => entry.entryId.startsWith('GENERAL_BORN-') && entry.timestamp.startsWith(prefix))
+        .map((entry) => entry.relatedGeneralUids ?? []).filter((parents) => parents.length > 0);
+    return { battlesWon, graduates, turningFifteen, births };
 }
 
 /** 值為 0 的項目整列不出現；回空陣列代表這一年風平浪靜 */
@@ -199,6 +207,13 @@ export function buildYearReportRows(report: YearReport, nameOf: (generalId: stri
     if (report.battlesWon) rows.push({ icon: 'shield', key: 'ui.year_report.row_wins', zhTW: '今年親自出戰打贏 {0} 場', args: [String(report.battlesWon)] });
     for (const grad of report.graduates ?? []) {
         rows.push({ personId: grad.generalId, key: 'ui.year_report.row_graduate', zhTW: '{0} 學府結業，評級 {1}', args: [nameOf(grad.generalId), grad.grade] });
+    }
+    for (const id of report.turningFifteen ?? []) {
+        rows.push({ personId: id, key: 'ui.year_report.row_turning_fifteen', zhTW: '{0} 明年滿 15 歲，可以送去學府', args: [nameOf(id)] });
+    }
+    for (const parents of report.births ?? []) {
+        // 沿用季報現成的四語句子
+        rows.push({ personId: parents[0], key: 'ui.seasonNews.item.birth', zhTW: '{0}喜得子嗣，家裡多一張嘴吃飯，主公多一個要包紅包的人', args: [parents.map(nameOf).join('、')] });
     }
     const people = report.people ?? [];
     for (const person of people) {

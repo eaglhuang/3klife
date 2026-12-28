@@ -701,24 +701,6 @@
       ]
     }
   },
-  "fu-shou": {
-    "relation": "disliked",
-    "lines": {
-      "loved": [
-        "Books? I can barely read, but I'll give it a go!",
-        "A war book! I can't read it well, but thanks!"
-      ],
-      "liked": [
-        "Got the book. I'll flip through it sometime."
-      ],
-      "neutral": [
-        "Received. Thanks."
-      ],
-      "disliked": [
-        "Books... I just can't sit still with them. Thanks."
-      ]
-    }
-  },
   "fu-tong": {
     "relation": "neutral",
     "lines": {

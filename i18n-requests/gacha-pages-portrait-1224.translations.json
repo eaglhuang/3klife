@@ -4,7 +4,7 @@
   "translations": {
     "en": {
       "destiny.shop.blocked.noCredit": "Destiny value is below {0}; no exchange yet.",
-      "destiny.shop.blocked.notInPool": "This one is not in this pool and cannot be exchanged.",
+      "destiny.shop.blocked.notInPool": "Not in pool; cannot exchange.",
       "destiny.shop.blocked.notSsr": "The Destiny Shop can only exchange SSR.",
       "destiny.shop.tag": "▸ Destiny Shop",
       "destiny.shop.tag.ready": "▸ Destiny Shop (ready)",
@@ -21,13 +21,13 @@
       "destiny.shop.rule": "Every {0} pulls in this pool lets you exchange any one SSR from it. Exchanges do not count as pulls, and the eligibility never expires.",
       "destiny.shop.confirm": "Confirm",
       "destiny.shop.exchange": "Exchange",
-      "ui.tally.overview.title": "Tiger Tally Overview",
-      "ui.tally.overview.hint": "Tap a card for details · hold for quick view",
-      "ui.tally.overview.open": "Tally Overview"
+      "ui.tally.overview.title": "Tiger Tallies",
+      "ui.tally.overview.hint": "Tap: details · Hold: preview",
+      "ui.tally.overview.open": "All Tallies"
     },
     "ja": {
       "destiny.shop.blocked.noCredit": "天命値が{0}に満たず、まだ交換資格がありません。",
-      "destiny.shop.blocked.notInPool": "この人物はこのプールにいないため交換できません。",
+      "destiny.shop.blocked.notInPool": "このプール外のため交換できません。",
       "destiny.shop.blocked.notSsr": "天命ショップはSSRのみ交換できます。",
       "destiny.shop.tag": "▸ 天命ショップ",
       "destiny.shop.tag.ready": "▸ 天命ショップ（交換可能）",

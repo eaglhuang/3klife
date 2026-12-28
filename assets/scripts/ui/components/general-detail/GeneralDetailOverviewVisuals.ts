@@ -16,6 +16,7 @@ import type { UISkinResolver } from '../../core/UISkinResolver';
 import { applyUIRarityMarkToNodes } from '../../core/UIRarityMarkVisual';
 import { getSpriteFillColor, setSpriteFillColor } from '../SolidBackground';
 import { FATE_LORE_FLAGS } from '../../../core/config/FateLoreVisibility';
+import { fmtTr } from './GeneralDetailFormatters';
 
 type OverviewVisualPassPaths = {
     coreStatsCard: string;
@@ -69,11 +70,11 @@ type OverviewVisualPassOptions = {
     applyRarityMark?: boolean;
 };
 
-const CREST_VISUAL_STATE: Record<GeneralDetailCrestState, { label: string; glow: number; fill: number; crest: number }> = {
-    placeholder: { label: '命紋未定', glow: 4, fill: 14, crest: 12 },
-    rumored: { label: '傳聞浮現', glow: 16, fill: 36, crest: 56 },
-    revealed: { label: '命紋顯現', glow: 28, fill: 58, crest: 82 },
-    awakened: { label: '命紋覺醒', glow: 40, fill: 84, crest: 108 },
+const CREST_VISUAL_STATE: Record<GeneralDetailCrestState, { labelKey: string; label: string; glow: number; fill: number; crest: number }> = {
+    placeholder: { labelKey: 'ui.general.crest.state.placeholder', label: '命紋未定', glow: 4, fill: 14, crest: 12 },
+    rumored: { labelKey: 'ui.general.crest.state.rumored', label: '傳聞浮現', glow: 16, fill: 36, crest: 56 },
+    revealed: { labelKey: 'ui.general.overview.crest.revealed', label: '命紋顯現', glow: 28, fill: 58, crest: 82 },
+    awakened: { labelKey: 'ui.general.overview.crest.awakened', label: '命紋覺醒', glow: 40, fill: 84, crest: 108 },
 };
 
 // ── Ink palette ──
@@ -528,7 +529,7 @@ function _applyCrestStateToRoot(root: Node, state: GeneralDetailCrestState, path
     if (!FATE_LORE_FLAGS.visible) _hideCrestCard(root, paths);
 
     if (paths.crestStateLabel) {
-        _setLabelText(root, paths.crestStateLabel, visual.label);
+        _setLabelText(root, paths.crestStateLabel, fmtTr(visual.labelKey, visual.label));
     }
     if (paths.crestGlow) {
         _setNodeOpacity(root, paths.crestGlow, visual.glow);

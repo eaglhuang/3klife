@@ -53,6 +53,11 @@ export interface CommandRecord {
      * 冪等鍵範圍是 firstIdemKey～idemKey。只會合併沒有亂數、可交換順序的命令。
      */
     merged?: { fromSeq: number; firstIdemKey: string; count: number };
+    /**
+     * 只在上傳封包裡，不寫進存檔：客戶端佇列裡排在本筆前面那一筆的 seq（第一筆＝ackedSeq）。
+     * 伺服器用它分辨「序號本來就有缺」與「這批少送了一筆」。
+     */
+    prevSeq?: number;
 }
 
 /** POST /api/v1/commands 請求（每批最多 200 筆） */

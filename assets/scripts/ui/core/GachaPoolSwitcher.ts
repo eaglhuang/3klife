@@ -9,9 +9,12 @@
  * Unity 對照：TabController.Select(index)，內容區換 SubView prefab 後再交給 Presenter 填資料。
  */
 import { awaitWithTimeout } from '../../core/utils/AwaitGuard';
+import { zhOnly, type ZhTr } from '../../shared/ZhTr';
 import { GACHA_CONTENT_SLOT, GACHA_POOLS, GachaPoolDef, gachaPoolBannerTexts, gachaPullBarTexts } from './GachaScreenNodes';
 
 export interface GachaPoolHostPort {
+    /** 畫面文字的翻譯（缺省用繁中原文） */
+    translate?: ZhTr;
     setActives(actives: Record<string, boolean>): void;
     setTexts(texts: Record<string, string>): void;
     switchLazySlot(slotId: string, fragmentId: string): Promise<boolean>;
@@ -95,7 +98,8 @@ export class GachaPoolSwitcher {
             if (seq !== this._seq) return;
         }
         this._onContentMounted?.(pool);
-        this._port.setTexts({ ...gachaPullBarTexts(), ...gachaPoolBannerTexts(pool) });
+        const tr: ZhTr = this._port.translate ?? zhOnly;
+        this._port.setTexts({ ...gachaPullBarTexts(tr), ...gachaPoolBannerTexts(pool, tr) });
         this._onShown?.(pool, index);
     }
 }

@@ -1,0 +1,146 @@
+{
+  "_comment": "教官即時反應台詞（靈感閃光、賭一把）。每個語系每種情境的句數由 tests/InstructorReactionLines.test.ts 鎖定：靈感閃光 10 句、大成功 8 句、失敗 8 句。",
+  "lineCounts": {
+    "inspiration": 10,
+    "gambleBigSuccess": 8,
+    "gambleFail": 8
+  },
+  "lines": {
+    "zh-TW": {
+      "inspiration": [
+        "等等等等！我腦袋裡剛剛閃過一道光，別動，讓我先把它記下來！",
+        "哈！這招不就是我年輕時在河邊偷練的那招嗎？靈感來了，擋都擋不住！",
+        "喔喔喔，我的鬍子都豎起來了，這回想到的連我自己都嚇一跳！",
+        "靈光一閃！細節我先不說，你只要記住：照我的做就對了。",
+        "你看你看，我就說要多吃點蔥油餅，腦子才會這麼靈光吧！",
+        "有了有了！這個點子要是失敗，我請你喝茶；成功的話，換你請我。",
+        "唉呀，剛才還在打瞌睡，被你一吵，腦子就開竅了！",
+        "我的天，這想法太妙了，我得先坐下來緩一緩，不然要站不穩了。",
+        "嘿嘿，這招名字我都想好了，就叫『突如其來的好主意』，怎麼樣？",
+        "太好了！我得趕快說出口，不然等一下又忘了，那可就虧大了。"
+      ],
+      "gambleBigSuccess": [
+        "賭對了！這把押得漂亮，我都要替自己鼓掌了！",
+        "哈哈，運氣都站在我們這邊！這下可以跟人吹上三年。",
+        "中了中了！你看這火候，連我都沒想到會這麼好。",
+        "好！這把不只贏，還贏得很有面子，回去記得跟大家說。",
+        "命中注定嘛，我就說這注不能不押，果然沒讓我失望！",
+        "漂亮！這一把贏得我手心都出汗了，再來一次我還敢押。",
+        "哇，連骰子都對我眨眼睛了，這種好運不能浪費，趕緊用上！",
+        "賭神附體！看來今天我是不用再擔心下一注了。"
+      ],
+      "gambleFail": [
+        "哎呀，這把賭輸了，少學一樣本事，心疼死我了！",
+        "唉，押錯了，我的錢袋比臉還扁，下次再來，下次一定！",
+        "輸了輸了，我早說過賭博傷身，偏偏我還是忍不住要押。",
+        "嘖，這把風向不對，算了，就當交學費吧。",
+        "哎喲，骰子根本沒聽我的話，看來它跟我有仇。",
+        "輸得乾脆，我倒要看看你下一把還敢不敢跟著我押！",
+        "唉，這一跤摔得有點重，不過爬起來還是條好漢。",
+        "沒關係沒關係，輸一把也不會少塊肉，咱們繼續練！"
+      ]
+    },
+    "zh-CN": {
+      "inspiration": [
+        "等等等等！我脑子里刚刚闪过一道光，别动，让我先把它记下来！",
+        "哈！这招不就是我年轻时在河边偷练的那招吗？灵感来了，挡都挡不住！",
+        "哦哦哦，我的胡子都竖起来了，这回想到的连我自己都吓一跳！",
+        "灵光一闪！细节我先不说，你只要记住：照我的做就对了。",
+        "你看你看，我就说要多吃点葱油饼，脑子才会这么灵光吧！",
+        "有了有了！这个点子要是失败，我请你喝茶；成功的话，换你请我。",
+        "哎呀，刚才还在打瞌睡，被你一吵，脑子就开窍了！",
+        "我的天，这想法太妙了，我得先坐下来缓一缓，不然要站不稳了。",
+        "嘿嘿，这招名字我都想好了，就叫『突如其来的好主意』，怎么样？",
+        "太好了！我得赶快说出口，不然等一下又忘了，那可就亏大了。"
+      ],
+      "gambleBigSuccess": [
+        "赌对了！这把押得漂亮，我都要替自己鼓掌了！",
+        "哈哈，运气都站在我们这边！这下可以跟人吹上三年。",
+        "中了中了！你看这火候，连我都没想到会这么好。",
+        "好！这把不只赢，还赢得很有面子，回去记得跟大家说。",
+        "命中注定嘛，我就说这注不能不押，果然没让我失望！",
+        "漂亮！这一把赢得我手心都出汗了，再来一次我还敢押。",
+        "哇，连骰子都对我眨眼睛了，这种好运不能浪费，赶紧用上！",
+        "赌神附体！看来今天我是不用再担心下一注了。"
+      ],
+      "gambleFail": [
+        "哎呀，这把赌输了，少学一样本事，心疼死我了！",
+        "唉，押错了，我的钱袋比脸还扁，下次再来，下次一定！",
+        "输了输了，我早说过赌博伤身，偏偏我还是忍不住要押。",
+        "啧，这把风向不对，算了，就当交学费吧。",
+        "哎哟，骰子根本没听我的话，看来它跟我有仇。",
+        "输得干脆，我倒要看看你下一把还敢不敢跟着我押！",
+        "唉，这一跤摔得有点重，不过爬起来还是条好汉。",
+        "没关系没关系，输一把也不会少块肉，咱们继续练！"
+      ]
+    },
+    "en": {
+      "inspiration": [
+        "Wait, wait! A light just flashed in my head. Don't move, let me jot it down!",
+        "Ha! Isn't that the move I secretly practiced by the river when I was young? Inspiration has arrived, nothing can stop it!",
+        "Whoa, my beard is standing on end. This one even surprised me!",
+        "Eureka! I won't explain the details. Just remember: do what I do.",
+        "See? I told you eating more scallion pancakes would make your brain this sharp!",
+        "Got it! If this idea flops, I'll buy you tea. If it works, you buy me tea.",
+        "Ugh, I was dozing off a moment ago, and one shout from you and my brain just woke right up!",
+        "My goodness, this idea is brilliant. I need to sit down for a second or I'll fall over.",
+        "Heh, I've already picked a name for this move: 'The Sudden Good Idea.' How's that?",
+        "Excellent! I have to say it now before I forget, and that would be a real waste."
+      ],
+      "gambleBigSuccess": [
+        "I bet right! That was a beautiful wager, I could clap for myself!",
+        "Haha, luck is totally on our side! I can brag about this for three years.",
+        "Got it! Look at that timing, I didn't expect it to go this well.",
+        "Yes! That was not just a win, it was a classy one. Be sure to tell everyone.",
+        "It was meant to be! I said this bet was too good to skip, and it didn't let me down.",
+        "Wonderful! My palms are sweaty from that win. I'd bet again in a heartbeat.",
+        "Whoa, even the dice winked at me! Luck like this is too good to waste, use it now!",
+        "The gambling god has possessed me! Looks like I won't be worrying about the next bet today."
+      ],
+      "gambleFail": [
+        "Oh no, I lost that one. One less skill for me, and my heart is breaking!",
+        "Sigh, wrong pick. My purse is flatter than my pride. Next time, definitely next time!",
+        "I lost. I always said gambling is bad for you, and yet I still can't resist betting.",
+        "Tsk, the wind was blowing the wrong way. Fine, let's call it tuition.",
+        "Oof, the dice clearly didn't listen to me. I think they have a grudge against me.",
+        "Lost fair and square. Let's see if you dare to follow my bet next time!",
+        "Ouch, that fall was a hard one, but a true hero gets back up.",
+        "It's fine, losing one round won't cost me a limb. Let's keep training!"
+      ]
+    },
+    "ja": {
+      "inspiration": [
+        "ちょ、ちょっと待って！今、頭の中で何かがピカッとひらめいた。動かないで、今メモするから！",
+        "はは！それは若いころ川辺でこっそり練習していた技じゃないか？ひらめきが来たら止められん！",
+        "おお、ひげが逆立ってきたぞ。自分でもびっくりするような案が出てきた！",
+        "ひらめいた！細かいことは今は言わん。ひとつだけ覚えておけ、わしのとおりにやれば間違いない。",
+        "ほら見ろ、ネギ入りのお焼きをもっと食べておけと言ったろう。だから頭がこんなに冴えるのだ！",
+        "よし来た！この案がダメなら茶をおごろう。うまくいったら、今度はおまえがおごれ。",
+        "いやあ、ついさっきまでうとうとしていたのに、おまえの声で目が覚めたわい！",
+        "なんということだ、この思いつきは見事すぎる。座って少し落ち着かんと、ふらついてしまいそうだ。",
+        "へへ、この技の名前はもう決めてあるぞ。『突然ひらめいた名案』というのはどうだ？",
+        "よかった！忘れないうちにすぐ言わねば。忘れたら本当にもったいないからな。"
+      ],
+      "gambleBigSuccess": [
+        "当たりだ！見事な一手だったぞ、自分で自分に拍手したいくらいだ！",
+        "はっはっは、運がわしらの味方をしておる！これは三年は自慢できるな。",
+        "やった、やった！このタイミングを見たか。わしでも、ここまで上手くいくとは思わなかった。",
+        "よし！ただ勝っただけでなく、堂々と勝ちおった。帰ったら皆に話すのを忘れるなよ。",
+        "これはもう運命じゃな。この賭けは外せぬと言ったとおり、裏切られなかったわい！",
+        "お見事！手のひらに汗をかくほどの勝ちっぷりじゃ。もう一度やれと言われても乗るぞ。",
+        "おおっ、さいころまでわしにウインクしておるぞ！この幸運は無駄にできん、今すぐ使え！",
+        "賭けの神様が乗り移ったようじゃ。今日はもう次の勝負を心配せずに済みそうだな。"
+      ],
+      "gambleFail": [
+        "ああ、負けてしまった。一つ技を学びそこねたと思うと、胸が痛むわい！",
+        "うむ、読みが外れた。財布は顔よりもぺちゃんこじゃ。次こそ、次こそは！",
+        "負けじゃ負けじゃ。賭け事は身を滅ぼすと言っておるのに、どうしても手を出してしまう。",
+        "ちっ、風向きが悪かったな。まあ、授業料だと思っておこう。",
+        "おっと、さいころめ、わしの言うことを聞きもせん。どうやら恨みを買っておるらしい。",
+        "潔く負けたわい。次もわしの賭けについて来られるか、見せてもらおうか！",
+        "いてて、今のは派手に転んだな。だが起き上がれば、それこそ立派な男じゃ。",
+        "なに、一回負けたくらいで肉は落ちん。さあ、稽古を続けるぞ！"
+      ]
+    }
+  }
+}

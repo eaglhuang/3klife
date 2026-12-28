@@ -39,7 +39,7 @@
     },
     "detail.bg.fullscreen": {
       "kind": "sprite-frame",
-      "path": "sprites/ui_families/general_detail/detail_content_bg",
+      "path": "sprites/ui_families/general_detail/detail_content_bg", "loadOnShow": true,
       "spriteType": "sliced",
       "border": [96, 360, 96, 420],
       "allowAutoAtlas": false
@@ -420,7 +420,7 @@
     },
     "detail.content.bg": {
       "kind": "sprite-frame",
-      "path": "sprites/ui_families/general_detail/detail_content_bg",
+      "path": "sprites/ui_families/general_detail/detail_content_bg", "loadOnShow": true,
       "spriteType": "sliced",
       "border": [96, 96, 96, 96],
       "allowAutoAtlas": false

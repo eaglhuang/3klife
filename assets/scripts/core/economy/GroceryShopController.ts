@@ -7,6 +7,7 @@
  *  - 存檔：每筆成交後呼叫 setSave；本類別不寫檔。
  * 玩家賣作品的銀兩只進玩家錢包，不碰武將市場的「金＝府庫」。
  */
+import { withSavesHeld } from '../systems/SavesHeld';
 import {
     buyGrocery, GROCERY_CURRENCY, GroceryMarketSave, GroceryShopConfig, GroceryWalletPort, quoteSeasonal, sellWork,
     findGroceryItem, GroceryBuyFilter, matchesBuyFilter,
@@ -30,6 +31,8 @@ export interface GroceryShopDeps {
     readonly setSave: (save: GroceryMarketSave) => void;
     /** 物品入庫（呼叫端走 item.grant）；回 false 或拋錯表示放不下，買入會退回銀兩 */
     readonly grantItem: (itemId: string, count: number) => boolean | Promise<boolean>;
+    /** 買入期間壓住存檔：銀兩和貨寫在同一筆 */
+    readonly holdActionSaves?: () => () => Promise<void>;
     /** 從帳本移除作品；傳家寶或不存在回 false */
     readonly removeWork: (uid: string) => boolean;
     readonly works: () => readonly GroceryWorkView[];
@@ -85,6 +88,11 @@ export class GroceryShopController {
 
     /** 買入：先扣銀兩，等入庫確認成功才寫市場紀錄；入庫失敗或拋錯就把銀兩退回，不會扣了錢卻沒拿到東西 */
     public async buy(itemId: string, count: number): Promise<GroceryShopOutcome> {
+        // 扣銀兩和入庫中間有等待：整段壓住存檔
+        return withSavesHeld(this._d, () => this._buy(itemId, count));
+    }
+
+    private async _buy(itemId: string, count: number): Promise<GroceryShopOutcome> {
         if (!findGroceryItem(this._d.cfg, itemId)) return { ok: false, reason: 'unknown-item' };
         const shelf = this._shelf();
         const r = buyGrocery({

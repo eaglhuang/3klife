@@ -4,7 +4,7 @@
  */
 import { streetTopBarH, uiUnitH } from './LifePortraitLayout';
 
-export type RingActionId = 'talk' | 'gift' | 'greet' | 'smile' | 'handshake' | 'ask' | 'highfive' | 'hug' | 'pat' | 'apologize' | 'glare' | 'propose';
+export type RingActionId = 'talk' | 'gift' | 'greet' | 'smile' | 'handshake' | 'ask' | 'highfive' | 'hug' | 'pat' | 'apologize' | 'glare' | 'propose' | 'sworn';
 
 export interface RingBondFacts { bond: number; family?: boolean; ownChild?: boolean }
 

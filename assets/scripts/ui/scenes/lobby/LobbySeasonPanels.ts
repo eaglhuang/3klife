@@ -15,7 +15,7 @@ import { YearEndCeremonyPanel } from '../../components/YearEndCeremonyPanel';
 import { openYearEndPages } from '../../coreux/YearEndPages';
 import type { YearEndSource } from '../../coreux/YearEndModel';
 import { buildYearEndCeremonyResult } from '../../../core/systems/YearEndCeremonyRuntime';
-import { collectYearEndOutcome, retryYearEndCredit, settleYearEnd, yearEndSettlementOf, type YearEndSettlement } from '../../../core/systems/YearEndSettlement';
+import { collectYearEndOutcome, retryYearEndCredit, settleYearEnd, unfinishedCeremonyYear, yearEndSettlementOf, type YearEndCredit, type YearEndSettlement } from '../../../core/systems/YearEndSettlement';
 import { pickCeremonyCrowd, type CeremonyCrowdConfig } from '../../../core/systems/YearEndCeremonyCrowd';
 import { buildFameBoard, type CeremonyBoard } from '../../../core/systems/YearEndCeremonyPodium';
 import { claimYearEndRewards } from '../../../core/systems/YearEndCeremonyReward';
@@ -227,9 +227,10 @@ export async function mountYear1Goals(ctx: LobbySeasonPanelsContext): Promise<vo
         get currentYear() { return services().session.gameTime.currentYear; },
         // 與 NurtureFlowController.candidates() 同條件：在世且已開獎（有 fate）、尚未畢業
         get hasNurtureChild() { return services().session.roster.some((g) => !!g.fate && g.status !== 'dead' && !(g as { graduationRating?: string }).graduationRating); },
-        isAdultHousehold: () => services().session.isAdultHousehold(),
+        get isAdultHousehold() { return services().session.isAdultHousehold(); },
         markYear1GoalClaimed: (goalId) => services().session.markYear1GoalClaimed(goalId),
         excludeFromYearSilverIncome: (amount) => services().session.excludeFromYearSilverIncome(amount),
+        holdActionSaves: () => services().session.holdActionSaves(),
     };
     ctx.year1Goals = new Year1GoalsController({
         session: sessionPort,
@@ -302,16 +303,76 @@ export function ensureCeremonyClip(name: string): void {
     assetManager.loadBundle('audio', (err, bundle) => { if (!err && bundle) loadClip(bundle); });
 }
 
+/** 典禮要顯示的歸零前資料：只放記憶體，重開遊戲就沒有（典禮也不重播） */
+const ceremonyDisplays = new Map<string, { boards: CeremonyBoard[]; pages: YearEndSource }>();
+
+export function ceremonyDisplayOf(gameId: string, year: number): { boards: CeremonyBoard[]; pages: YearEndSource } | undefined {
+    return ceremonyDisplays.get(`${gameId}:${year}`);
+}
+
+/**
+ * 歲末結算：四件事（首年榜單目標、人生檔案、榮譽牆、年榜歸零）和賞賜壓在同一筆存檔，典禮只負責顯示。
+ * 榮譽牆已有該年紀錄代表前三件做過；歸零另以帳本年份守門，重複呼叫安全。
+ */
+function settleBooksAndReward(
+    ctx: LobbySeasonPanelsContext,
+    year: number,
+    build: () => YearEndRankingResult,
+    credit: YearEndCredit,
+    keepProgress = false,
+): YearEndSettlement {
+    const session = services().session;
+    const release = session.holdActionSaves();
+    const flush = (): Promise<void> => release().catch((error) => console.warn('[LobbySeasonPanels] 歲末存檔失敗', error));
+    try {
+        const settlement = settleYearEnd(session.clanUuid, year, () => {
+            const result = build();
+            if (!session.honorWallSlice().honorWallRecords.some((item) => item.year === year)) {
+                const boards = buildCeremonyFameBoards(ctx, year);
+                ceremonyDisplays.set(`${session.clanUuid}:${year}`, { boards, pages: yearEndPagesSource(year) });
+                session.recordYear1Sprint(year, result.playerRank);
+                session.noteLifeAward(fameChampionIds(boards));
+                void session.archiveYearEndHonor(buildYearEndHonorRecord(year, result.standings)).catch(() => undefined);
+            }
+            void session.settleAnnualRankingYear(year, keepProgress).catch(() => undefined);
+            return result;
+        }, credit);
+        settlement.claim = settlement.claim.finally(flush);
+        return settlement;
+    } catch (error) {
+        void flush();
+        throw error;
+    }
+}
+
 /** 歲末結算當下就算榜、入帳；之後開典禮拿同一份結果 */
 export function settleYearEndReward(ctx: LobbySeasonPanelsContext, year: number): YearEndSettlement {
     const session = services().session;
-    return settleYearEnd(session.clanUuid, year, () => {
+    return settleBooksAndReward(ctx, year, () => {
         const { scoreInput, context } = session.yearEndScoreInputs();
         const result = buildYearEndCeremonyResult(year, scoreInput, ctx.panelT('ui.ceremony.house'), context);
         const playerScore = result.standings.find((entry) => entry.isPlayer)?.score ?? 0;
         void session.recordYearEndCeremonyScore(year, playerScore).catch(() => undefined);
         return result;
     }, creditYearEndReward);
+}
+
+/**
+ * 典禮開著時被關掉：重開後用存檔裡的年份與分數重算名次，裝回「未看完」狀態並回傳年份（沒有回 0）。
+ * 入帳沿用同一 grantKey；發放紀錄已滿、無法確認有沒有發過時不再送。黑馬獎重啟後無從重算，不在補播內。
+ */
+export function restoreUnfinishedCeremony(ctx: LobbySeasonPanelsContext): number {
+    const session = services().session;
+    const record = session.lastCeremonyRecord;
+    const year = unfinishedCeremonyYear(record, session.gameTime.currentYear, session.honorWallSlice().honorWallRecords.map((item) => item.year));
+    if (!record || year <= 0 || yearEndSettlementOf(session.clanUuid)?.year === year) return 0;
+    const credit = session.canResendYearEndReward(year)
+        ? creditYearEndReward
+        : async () => ({ ok: true, alreadyClaimed: true, silver: 0, gems: 0, silverBalance: null });
+    // 舊版存檔停在「結算了、典禮沒走完」（榮譽牆沒有上一年）：這裡連四件事一起補做
+    settleBooksAndReward(ctx, year, () => YearEndRankingService.evaluateYearEndRanking(year,
+        [{ id: CEREMONY_PLAYER_ID, name: ctx.panelT('ui.ceremony.house'), score: record.score, isPlayer: true }]), credit, true);
+    return year;
 }
 
 /** 進大廳時：上一次歲末賞賜沒入帳成功就再送一次 */
@@ -324,11 +385,17 @@ export function retryYearEndReward(ctx: LobbySeasonPanelsContext): Promise<void>
 }
 
 async function creditYearEndReward(result: YearEndRankingResult) {
-    const outcome = await claimYearEndRewards(services().api, result, () => services().session.save());
-    services().session.excludeFromYearSilverIncome(outcome.silver);
-    // 扣回年收入後要再存一次，否則存檔裡仍含賞賜
-    if (outcome.silver > 0) await services().session.save().catch(() => undefined);
-    return outcome;
+    // 進大廳補送時沒有外層壓存檔：發獎和扣回年收入要落在同一筆
+    const release = services().session.holdActionSaves();
+    try {
+        const outcome = await claimYearEndRewards(services().api, result, () => services().session.save());
+        services().session.excludeFromYearSilverIncome(outcome.silver);
+        // 扣回年收入後要再存一次，否則存檔裡仍含賞賜
+        if (outcome.silver > 0) await services().session.save().catch(() => undefined);
+        return outcome;
+    } finally {
+        await release();
+    }
 }
 
 /** 有待播年份就開典禮；回傳是否真的開了。第 1 次看不給跳過，播完（或跳過）才記下「已看過」存檔 */
@@ -342,8 +409,7 @@ export function openYearEndCeremony(ctx: LobbySeasonPanelsContext): boolean {
     const held = yearEndSettlementOf(session.clanUuid);
     const settlement = held?.year === year ? held : settleYearEndReward(ctx, year);
     const result = settlement.result;
-    // 首年目標（PROG-2-10062）：先用本年名次結算「金榜題名」，再判新手滿貫；只多一行賀詞，不動榜單分數與名次
-    session.recordYear1Sprint(year, result.playerRank);
+    // 首年目標（PROG-2-10062）：「金榜題名」已在歲末結算記下，這裡判新手滿貫；只多一行賀詞，不動榜單分數與名次
     if (ctx.year1Goals?.isGrandSlam(year)) result.newbieGrandSlam = true;
     ctx.ceremonyResult = result;
     // 觀禮武將（PROG-2-10106）：名冊好感高者優先，不足用資料檔名將補滿
@@ -363,13 +429,11 @@ export function openYearEndCeremony(ctx: LobbySeasonPanelsContext): boolean {
                 : null;
         },
     );
-    const pages = yearEndPagesSource(year);
+    const shown = ceremonyDisplayOf(session.clanUuid, year);
+    const pages = shown?.pages ?? yearEndPagesSource(year);
     panel.setOnFinished(() => {
         settlement.watched = true;
-        // 風雲榜榜首是本府武將：記進人生檔案（要排在年榜歸零存檔之前）
-        session.noteLifeAward(fameChampionIds(fameBoards));
-        void session.archiveYearEndHonor(buildYearEndHonorRecord(year, result.standings)).catch(() => undefined);
-        void session.settleAnnualRankingYear(year).catch(() => undefined).then(() => session.markYearEndCeremonySeen()).catch(() => undefined);
+        void session.markYearEndCeremonySeen().catch(() => undefined);
         // 回顧與怪怪獎蓋在典禮上面，看完或跳過就露出「收下賞賜」（PROG-2-12406）
         openYearEndPages(ctx.node, { source: pages, roll: Math.random(), lookup: ctx.panelT, bringToFront: (node) => ctx.bringNodeToFront(node) });
     });
@@ -377,8 +441,7 @@ export function openYearEndCeremony(ctx: LobbySeasonPanelsContext): boolean {
         npc: Object.fromEntries(ceremonyRankingConfig.npcFillPool.map((npc) => [npc.id, npc.portraitId])),
         player: session.resolveLeadGeneralId(session.roster[0]?.id ?? ''),
     });
-    const fameBoards = buildCeremonyFameBoards(ctx, year);
-    panel.setFameBoards(fameBoards);
+    panel.setFameBoards(shown?.boards ?? buildCeremonyFameBoards(ctx, year));
     panel.bindRankingResult(result, session.yearEndCeremonySeen);
     // 典禮期間把提示（例如 SR 升星）先收著，典禮收掉後再播，免得蓋住頒獎畫面
     services().event.emit('TOAST_SUPPRESS', { on: true });
@@ -387,7 +450,7 @@ export function openYearEndCeremony(ctx: LobbySeasonPanelsContext): boolean {
     return true;
 }
 
-/** 典禮三頁要的資料：典禮一收尾帳本就歸零，所以開場時先把數字抄下來 */
+/** 典禮三頁要的資料：歲末結算就把帳本歸零，所以歸零前先把數字抄下來 */
 function yearEndPagesSource(year: number): YearEndSource {
     const session = services().session;
     const ledger = AnnualRankingManager.getInstance().ledger;

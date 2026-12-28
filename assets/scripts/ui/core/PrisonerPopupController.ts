@@ -13,6 +13,9 @@
  *
  * Unity 對照：MVP 的 Presenter。按鈕 onClick 只呼叫 Cycle / Decide，畫面層拿 GetView() 一次刷新。
  */
+import { PRISONER_GIFT_AFFECTION } from '../../core/systems/PrisonerGift';
+import { seasonFullGiftLine, seasonPartialGiftLine } from './SeasonGiftLines';
+import { withSavesHeld } from '../../core/systems/SavesHeld';
 import { settleEpiphanyOffer } from './PrisonerEpiphanyAsk';
 import { captiveFemaleLine } from '../../core/systems/FemaleSourcePresenter';
 import { prisonerGiftFailLine, prisonerGiftLine, PRISONER_GIFT_GOLD, type PrisonerGiftResult } from '../../core/systems/PrisonerGift';
@@ -43,6 +46,8 @@ export interface PrisonerPopupDeps {
         readonly territoryLevel?: number;
         resolvePrisoner(targetUid: string, decision: PowDecision, options?: { gold?: number; askEpiphany?: boolean }): Promise<(PowResolution & { epiphanyOffer?: { cost: number } }) | null>;
         giftPrisoner(targetUid: string, gold: number): Promise<PrisonerGiftResult | null>;
+        /** 本季還能加多少好感（每季上限） */
+        seasonFriendshipRoom?(targetUid: string): number;
         acceptReleaseEpiphany?(supplies: number): Promise<{ suppliesSpent: number } | null>;
     };
     wallet: {
@@ -58,6 +63,8 @@ export interface PrisonerPopupDeps {
 const RARITY_TEXT: Record<string, string> = { R: 'R', SR: 'SR', SSR: 'SSR' };
 
 export class PrisonerPopupController {
+    /** 已提示過「這次只會加 N」的對象 */
+    private _partialAsked: string | null = null;
     private _targetUid: string | null = null;
     private _notice = '';
 
@@ -91,9 +98,13 @@ export class PrisonerPopupController {
     async decide(decision: PowDecision): Promise<PowResolution | null> {
         const current = this._resolve();
         if (!current) return null;
-        const resolution = await this._deps.session.resolvePrisoner(current.record.targetUid, decision, { gold: this._deps.wallet.gold(), askEpiphany: !!this._deps.askEpiphany });
+        // 效果和扣款寫在同一筆
+        const resolution = await withSavesHeld(this._deps.session, async () => {
+            const done = await this._deps.session.resolvePrisoner(current.record.targetUid, decision, { gold: this._deps.wallet.gold(), askEpiphany: !!this._deps.askEpiphany });
+            if (done && done.goldSpent > 0) this._deps.wallet.spendGold(done.goldSpent);
+            return done;
+        });
         if (!resolution) return null;
-        if (resolution.goldSpent > 0) this._deps.wallet.spendGold(resolution.goldSpent);
         await settleEpiphanyOffer(this._deps, resolution.epiphanyOffer);
         this._notice = powResultLine(resolution);
         // 處置完的俘虜會從清單移除，指標交給 _resolve 落到下一位
@@ -104,13 +115,23 @@ export class PrisonerPopupController {
     async gift(): Promise<PrisonerGiftResult | null> {
         const current = this._resolve();
         if (!current) return null;
-        const result = await this._deps.session.giftPrisoner(current.record.targetUid, this._deps.wallet.gold());
+        const room = this._deps.session.seasonFriendshipRoom?.(current.record.targetUid) ?? PRISONER_GIFT_AFFECTION;
+        if (room > 0 && room < PRISONER_GIFT_AFFECTION && this._partialAsked !== current.record.targetUid) {
+            this._partialAsked = current.record.targetUid;
+            this._notice = seasonPartialGiftLine(room);
+            return null;
+        }
+        this._partialAsked = null;
+        const result = await withSavesHeld(this._deps.session, async () => {
+            const done = await this._deps.session.giftPrisoner(current.record.targetUid, this._deps.wallet.gold());
+            if (done?.ok) this._deps.wallet.spendGold(done.goldSpent);
+            return done;
+        });
         if (!result) return null;
         if (result.ok) {
-            this._deps.wallet.spendGold(result.goldSpent);
             this._notice = prisonerGiftLine(current.record.targetName, result.affectionGained);
         } else {
-            this._notice = result.reason === 'GOLD_SHORT' ? POW_FAIL_TEXT.GOLD_SHORT : prisonerGiftFailLine(current.record.targetName);
+            this._notice = result.reason === 'SEASON_FULL' ? seasonFullGiftLine() : result.reason === 'GOLD_SHORT' ? POW_FAIL_TEXT.GOLD_SHORT : prisonerGiftFailLine(current.record.targetName);
         }
         return result;
     }

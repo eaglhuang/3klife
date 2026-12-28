@@ -49,7 +49,7 @@
             "name": "BtnDispBack",
             "id": "btnDispBack",
             "widget": {
-              "left": 28,
+              "right": 28,
               "top": 4
             },
             "width": 200,
@@ -103,7 +103,7 @@
             "id": "dispTroops",
             "widget": {
               "top": 46,
-              "right": 84
+              "right": 244
             },
             "height": 44,
             "text": "",
@@ -116,7 +116,7 @@
             "id": "dispGold",
             "widget": {
               "top": 46,
-              "right": 356
+              "right": 516
             },
             "height": 44,
             "text": "",

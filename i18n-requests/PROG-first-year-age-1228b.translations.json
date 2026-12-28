@@ -13,7 +13,7 @@
       "life.work.errand.pay": "{0}が銀{1}を稼いで家に入れた",
       "life.work.errand.enter.left": "働いて稼ぐ\n銀{0}・残り{1}回",
       "life.work.errand.enter.nobody": "働いて稼ぐ 銀{0}\n家臣が店に必要",
-      "ui.mission.block.underage": "まだ受けられる年ではない",
+      "ui.mission.block.underage": "まだ受けられない年齢",
       "year1.first.learn.errand_guild": "組合で働くか、店で技を一度学ぶ",
       "year1.first.work.summer_guild": "夏に技を磨くか、組合で働く"
     },

@@ -8,7 +8,7 @@ import { buildGachaSyncRecord } from '../systems/GachaSyncRecord';
 import { featuredGeneralsOf, isLimitedPoolOpen, limitedPoolAcceptsCurrency, type LimitedPoolRates, type LimitedPoolWindow } from '../systems/LimitedPoolSchedule';
 import type { GachaCurrencyType } from '../systems/GachaCurrency';
 import { checkWalletBalance, formatInsufficientMessage, QA_STARTER_GACHA_WALLET, STARTER_GACHA_WALLET } from './GachaWalletRules';
-import { GACHA_MENTOR_RARITY_RATES, GACHA_RARITY_RATES, drawGeneralOnce, normalizeGachaPity, normalizeGachaPityBook, resolveGachaPityBook, type GachaPityBook, type GachaPityState, type GachaPool, type GachaRarity } from '../systems/GachaDraw';
+import { GACHA_MENTOR_RARITY_RATES, GACHA_RARITY_RATES, GACHA_SMALL_PITY_INTERVAL, drawGeneralOnce, normalizeGachaPity, normalizeGachaPityBook, resolveGachaPityBook, type GachaPityBook, type GachaPityState, type GachaPool, type GachaRarity } from '../systems/GachaDraw';
 import { destinyShopCredits, exchangeDestinyShop, pullsToNextDestinyCredit, type DestinyShopBlockReason } from '../systems/DestinyShop';
 import { formatDrawResultText, inferRarityTier } from '../gacha/GachaRarity';
 import { ActionLogStore, type GachaActionType, type GachaCurrencyKey, type GachaHistoryRecord } from './ActionLogStore';
@@ -157,6 +157,9 @@ export interface GachaSaveStore {
     batch?<T>(fn: () => T): T;
 }
 
+/** 黃金召喚、召喚券的抽卡紀錄與保底帳本 id */
+const SUMMON_PITY_POOL_ID = 'GENERAL_STANDARD_01';
+
 export class LocalGachaService {
     private readonly _actionLogStore = ActionLogStore.getInstance();
     private _singlePlayerModeEnabled = this._loadSinglePlayerModeEnabled();
@@ -212,7 +215,7 @@ export class LocalGachaService {
 
     /** 開發開關：餘額不足時自動補款。正式流程預設關閉。 */
     public isDevAutoTopUpEnabled(): boolean {
-        return sys.localStorage.getItem(DEV_AUTO_TOPUP_KEY) === 'true';
+        try { return sys.localStorage.getItem(DEV_AUTO_TOPUP_KEY) === 'true'; } catch { return false; }
     }
 
     /** 開發用自動補款開著時，餘額不夠 cost 就補到夠並回 true（共通 API 路徑的抽卡報價用，與舊路徑同一套補款規則） */
@@ -222,7 +225,7 @@ export class LocalGachaService {
     }
 
     public setDevAutoTopUpEnabled(enabled: boolean): void {
-        sys.localStorage.setItem(DEV_AUTO_TOPUP_KEY, enabled ? 'true' : 'false');
+        try { sys.localStorage.setItem(DEV_AUTO_TOPUP_KEY, enabled ? 'true' : 'false'); } catch { /* 本機偏好寫不進去不影響遊戲 */ }
     }
 
     public getWalletSnapshot(): LocalGachaWalletSnapshot {
@@ -288,7 +291,7 @@ export class LocalGachaService {
         const resolvedCount = normalizeCount(drawCount);
         return this._performGacha({
             actionType: 'LOCAL_GOLD_SUMMON',
-            poolId: 'GENERAL_STANDARD_01',
+            poolId: SUMMON_PITY_POOL_ID,
             drawCount: resolvedCount,
             cost: 500 * resolvedCount,
             currencyKey: 'gold',
@@ -305,7 +308,7 @@ export class LocalGachaService {
         const resolvedCount = normalizeCount(drawCount);
         return this._performGacha({
             actionType: 'LOCAL_TICKET_SUMMON',
-            poolId: 'GENERAL_STANDARD_01',
+            poolId: SUMMON_PITY_POOL_ID,
             drawCount: resolvedCount,
             cost: resolvedCount,
             currencyKey: 'tickets',
@@ -392,6 +395,38 @@ export class LocalGachaService {
     /** 此刻開放中的限定池時間窗（沒有時為 null） */
     public getOpenLimitedWindow(poolId: string, nowMs: number = Date.now()): LimitedPoolWindow | null {
         return this._limitedWindows.find((w) => w.poolId === poolId && isLimitedPoolOpen(w, nowMs)) ?? null;
+    }
+
+    private _limitedHardPity = false;
+
+    /** 單機限定池 SSR 天井開關（大廳依 limitedHardPityEnabled 設定，預設開） */
+    public setLimitedHardPity(on: boolean): void {
+        this._limitedHardPity = on;
+    }
+
+    /** 本池此刻生效的 SSR 天井抽數；沒開或不是限定池回 undefined */
+    public limitedSsrHardAtOf(poolId: string): number | undefined {
+        return this._limitedHardPity && this._limitedWindows.some((window) => window.poolId === poolId) ? GACHA_SMALL_PITY_INTERVAL : undefined;
+    }
+
+    /**
+     * 黃金召喚與召喚券（名將）的 SSR 天井：與限定池同一個開關、同一個抽數。
+     * 兩者共用 GENERAL_STANDARD_01 這本保底帳；開關沒開回 null。畫面三處的數字都讀這裡。
+     */
+    public summonPity(): { hardAt: number; sinceSsr: number; ssrRate: number; srRate: number; srEvery: number } | null {
+        if (!this._limitedHardPity) return null;
+        const state = this.getPoolPityState(SUMMON_PITY_POOL_ID);
+        const rates = this.ratesOf(SUMMON_PITY_POOL_ID);
+        return {
+            hardAt: GACHA_SMALL_PITY_INTERVAL,
+            sinceSsr: Math.min(GACHA_SMALL_PITY_INTERVAL - 1, Math.max(0, state.pullCount - state.lastSsrPull)),
+            ssrRate: rates.SSR, srRate: rates.SR, srEvery: GACHA_SMALL_PITY_INTERVAL,
+        };
+    }
+
+    private _ssrHardAtOfPull(poolId: string, actionType: GachaActionType): number | undefined {
+        const summon = poolId === SUMMON_PITY_POOL_ID && (actionType === 'LOCAL_GOLD_SUMMON' || actionType === 'LOCAL_TICKET_SUMMON');
+        return summon ? this.summonPity()?.hardAt : this.limitedSsrHardAtOf(poolId);
     }
 
     /** 舊保底表（遷移到 reward.pity 時讀；GCH-R5） */
@@ -538,7 +573,7 @@ export class LocalGachaService {
         const results: LocalGachaResultEntry[] = [];
         const pickedThisRun = new Set<GeneralConfig>();
         for (let index = 0; index < drawCount; index++) {
-            const drawn = drawGeneralOnce(pool, pity, rng, rates, pickedThisRun);
+            const drawn = drawGeneralOnce(pool, pity, rng, rates, pickedThisRun, this._ssrHardAtOfPull(request.poolId, request.actionType));
             pity = drawn.nextPity;
             const picked = drawn.item;
             pickedThisRun.add(picked);
@@ -613,7 +648,8 @@ export class LocalGachaService {
     }
 
     private _loadSinglePlayerModeEnabled(): boolean {
-        const stored = sys.localStorage.getItem(SINGLE_PLAYER_MODE_KEY);
+        let stored: string | null = null;
+        try { stored = sys.localStorage.getItem(SINGLE_PLAYER_MODE_KEY); } catch { /* 讀不到照預設 */ }
         if (stored === 'false') {
             return false;
         }
@@ -624,7 +660,7 @@ export class LocalGachaService {
     }
 
     private _persistSinglePlayerModeEnabled(): void {
-        sys.localStorage.setItem(SINGLE_PLAYER_MODE_KEY, this._singlePlayerModeEnabled ? 'true' : 'false');
+        try { sys.localStorage.setItem(SINGLE_PLAYER_MODE_KEY, this._singlePlayerModeEnabled ? 'true' : 'false'); } catch { /* 本機偏好寫不進去不影響遊戲 */ }
     }
 
     /** 限定池：時間窗外不能抽；貨幣不被限定池接受（例如銅錢符）時也不能抽。 */

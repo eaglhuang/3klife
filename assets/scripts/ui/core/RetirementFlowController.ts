@@ -1,4 +1,5 @@
 // @spec-source → 武將壽命系統.md (doc_spec_0018)；PROG-2-1429 依建檔紀錄補標出處；武將系統.md (doc_spec_0016) §G 職能分流對話與退役語錄（PROG-2-1738）；血統傳承G2 §G、§H 榮退太傅文案（PROG-2-1798）
+import { playerErrorText } from './PlayerErrorText';
 import { gearInheritLine, retireGearReturnLine } from '../../core/systems/BackpackScripts';
 import { ConfirmGate } from '../../core/systems/ConfirmGate';
 import { isFemale } from '../../core/systems/BreedingSystem';
@@ -153,7 +154,7 @@ export class RetirementFlowController {
             this._notice = `${target.name} 已退役，教官卡已保存。${retireFarewellLine(target.ep)}${gearLine}`;
             return 'retired';
         } catch (error) {
-            this._notice = error instanceof Error ? error.message : '退役失敗，請稍後重試';
+            this._notice = playerErrorText(error, '退役失敗，請稍後重試');
             return 'failed';
         } finally {
             this._busy = false;

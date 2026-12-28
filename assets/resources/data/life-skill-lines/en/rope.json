@@ -219,11 +219,6 @@
     "good": "Knots are tight. Pull on it, nothing slips.",
     "fail_or_idle": "Rope's knotted into a ball again. Let me rest a bit."
   },
-  "fu-shou": {
-    "start": "Braid tight. Loose rope won't hold anything.",
-    "good": "Strong stuff. Won't come apart even when pulled.",
-    "fail_or_idle": "Rope knotted up again. What a pain."
-  },
   "fu-tong": {
     "start": "Straighten the hemp, twist it strand by strand.",
     "good": "Rope's strong. Ten men pulling on it won't snap it.",

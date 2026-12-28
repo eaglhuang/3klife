@@ -1,0 +1,663 @@
+{
+  "task": "PROG-hardcoded-roster-1230a",
+  "requests": [
+    {
+      "key": "ui.general.fmt.unrevealed",
+      "zhTW": "🔒 未公開",
+      "screen": "general_detail",
+      "maxWidth": 7.0,
+      "note": "武將欄位未公開時的佔位字（陣營、狀態、數值共用）。"
+    },
+    {
+      "key": "ui.general.fmt.unclassified",
+      "zhTW": "🔒 未分流",
+      "screen": "general_detail",
+      "maxWidth": 9.0,
+      "note": "角色（戰鬥／支援／複合）尚未分流時的佔位字。"
+    },
+    {
+      "key": "ui.general.fmt.role_unjudged",
+      "zhTW": "🔒 尚未判定",
+      "screen": "general_detail",
+      "maxWidth": 12.0,
+      "note": "武力、智謀、統率都沒有數值時的定位字。"
+    },
+    {
+      "key": "ui.general.fmt.role_type.str",
+      "zhTW": "武力型",
+      "screen": "general_detail",
+      "maxWidth": 8.0,
+      "note": "依五維最高項給的定位名：武力最高。"
+    },
+    {
+      "key": "ui.general.fmt.role_type.int",
+      "zhTW": "謀略型",
+      "screen": "general_detail",
+      "maxWidth": 10.0,
+      "note": "定位名：智謀最高。"
+    },
+    {
+      "key": "ui.general.fmt.role_type.lea",
+      "zhTW": "統率型",
+      "screen": "general_detail",
+      "maxWidth": 9.0,
+      "note": "定位名：統率最高。"
+    },
+    {
+      "key": "ui.general.fmt.faction.player",
+      "zhTW": "玩家",
+      "screen": "general_detail",
+      "maxWidth": 7.0,
+      "note": "陣營代號 player 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.faction.enemy",
+      "zhTW": "敵方",
+      "screen": "general_detail",
+      "maxWidth": 5.0,
+      "note": "陣營代號 enemy 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.role.Combat",
+      "zhTW": "戰鬥武將",
+      "screen": "general_detail",
+      "maxWidth": 9.0,
+      "note": "角色代號 Combat 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.role.Support",
+      "zhTW": "支援武將",
+      "screen": "general_detail",
+      "maxWidth": 10.0,
+      "note": "角色代號 Support 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.role.Hybrid",
+      "zhTW": "複合武將",
+      "screen": "general_detail",
+      "maxWidth": 9.0,
+      "note": "角色代號 Hybrid 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.status.Active",
+      "zhTW": "壯年",
+      "screen": "general_detail",
+      "maxWidth": 5.0,
+      "note": "狀態代號 Active 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.status.Young",
+      "zhTW": "未成年",
+      "screen": "general_detail",
+      "maxWidth": 6.0,
+      "note": "狀態代號 Young 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.status.Retired",
+      "zhTW": "隱居",
+      "screen": "general_detail",
+      "maxWidth": 6.0,
+      "note": "狀態代號 Retired 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.status.Injured",
+      "zhTW": "重傷",
+      "screen": "general_detail",
+      "maxWidth": 9.0,
+      "note": "狀態代號 Injured 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.status.Mystery",
+      "zhTW": "幼年未開蒙",
+      "screen": "general_detail",
+      "maxWidth": 14.0,
+      "note": "狀態代號 Mystery 的顯示名（幼年、未開蒙）。"
+    },
+    {
+      "key": "ui.general.fmt.status.Unveiled",
+      "zhTW": "已開蒙",
+      "screen": "general_detail",
+      "maxWidth": 6.0,
+      "note": "狀態代號 Unveiled 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.terrain.plain",
+      "zhTW": "平原",
+      "screen": "general_detail",
+      "maxWidth": 5.0,
+      "note": "地形代號 plain 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.terrain.river",
+      "zhTW": "河流",
+      "screen": "general_detail",
+      "maxWidth": 5.0,
+      "note": "地形代號 river 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.terrain.mountain",
+      "zhTW": "山地",
+      "screen": "general_detail",
+      "maxWidth": 7.0,
+      "note": "地形代號 mountain 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.terrain.fortress",
+      "zhTW": "城池",
+      "screen": "general_detail",
+      "maxWidth": 6.0,
+      "note": "地形代號 fortress 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.terrain.desert",
+      "zhTW": "沙漠",
+      "screen": "general_detail",
+      "maxWidth": 5.0,
+      "note": "地形代號 desert 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.terrain.forest",
+      "zhTW": "林地",
+      "screen": "general_detail",
+      "maxWidth": 5.0,
+      "note": "地形代號 forest 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.terrain.water",
+      "zhTW": "水域",
+      "screen": "general_detail",
+      "maxWidth": 5.0,
+      "note": "地形代號 water 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.skill.zhang-fei-roar",
+      "zhTW": "震吼（全體暈眩 1 回合）",
+      "screen": "general_detail",
+      "maxWidth": 20.0,
+      "note": "張飛主動技能名與效果說明。"
+    },
+    {
+      "key": "ui.general.fmt.skill.guan-yu-slash",
+      "zhTW": "月牙刀斬（自動選最佳直線）",
+      "screen": "general_detail",
+      "maxWidth": 23.0,
+      "note": "關羽主動技能名與效果說明。"
+    },
+    {
+      "key": "ui.general.fmt.skill.lu-bu-rampage",
+      "zhTW": "天下無雙（自動選最佳扇形）",
+      "screen": "general_detail",
+      "maxWidth": 23.0,
+      "note": "呂布主動技能名與效果說明。"
+    },
+    {
+      "key": "ui.general.fmt.skill.cao-cao-tactics",
+      "zhTW": "兵不厭詐（自動鎖定前線）",
+      "screen": "general_detail",
+      "maxWidth": 22.0,
+      "note": "曹操主動技能名與效果說明。"
+    },
+    {
+      "key": "ui.general.fmt.skill.zhao-yun-pierce",
+      "zhTW": "龍膽·破軍（自動貫穿最佳列）",
+      "screen": "general_detail",
+      "maxWidth": 32.0,
+      "note": "趙雲主動技能名與效果說明。"
+    },
+    {
+      "key": "ui.general.fmt.skill.zhuge-liang-storm",
+      "zhTW": "諸葛風暴（自動選最大範圍）",
+      "screen": "general_detail",
+      "maxWidth": 23.0,
+      "note": "諸葛亮主動技能名與效果說明。"
+    },
+    {
+      "key": "ui.general.fmt.skill.zhou-yu-inferno",
+      "zhTW": "周瑜炎陣（自動點燃敵軍所在格）",
+      "screen": "general_detail",
+      "maxWidth": 25.0,
+      "note": "周瑜主動技能名與效果說明。"
+    },
+    {
+      "key": "ui.general.fmt.skill.sun-quan-tide",
+      "zhTW": "江潮列陣（自動掃蕩中心周邊）",
+      "screen": "general_detail",
+      "maxWidth": 26.0,
+      "note": "孫權主動技能名與效果說明。"
+    },
+    {
+      "key": "ui.general.fmt.skill.liu-bei-rally",
+      "zhTW": "仁德號召（固定全軍支援）",
+      "screen": "general_detail",
+      "maxWidth": 26.0,
+      "note": "劉備主動技能名與效果說明。"
+    },
+    {
+      "key": "ui.general.fmt.skill.diao-chan-charm",
+      "zhTW": "閉月傾城（固定全敵控制）",
+      "screen": "general_detail",
+      "maxWidth": 26.0,
+      "note": "貂蟬主動技能名與效果說明。"
+    },
+    {
+      "key": "ui.general.fmt.skill.cao-zhi-verse",
+      "zhTW": "七步成章（自動選最佳扇形）",
+      "screen": "general_detail",
+      "maxWidth": 23.0,
+      "note": "曹植主動技能名與效果說明。"
+    },
+    {
+      "key": "ui.general.fmt.skill.guo-jia-foresight",
+      "zhTW": "鬼謀先機（自動選最佳範圍）",
+      "screen": "general_detail",
+      "maxWidth": 24.0,
+      "note": "郭嘉主動技能名與效果說明。"
+    },
+    {
+      "key": "ui.general.fmt.skill.sima-yi-shadow",
+      "zhTW": "司馬影策（固定全敵壓制）",
+      "screen": "general_detail",
+      "maxWidth": 27.0,
+      "note": "司馬懿主動技能名與效果說明。"
+    },
+    {
+      "key": "ui.general.fmt.tactic_category.charge",
+      "zhTW": "突擊",
+      "screen": "general_detail",
+      "maxWidth": 5.0,
+      "note": "戰法類別 charge 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.tactic_category.formation",
+      "zhTW": "陣型",
+      "screen": "general_detail",
+      "maxWidth": 7.0,
+      "note": "戰法類別 formation 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.tactic_category.ranged",
+      "zhTW": "遠程",
+      "screen": "general_detail",
+      "maxWidth": 5.0,
+      "note": "戰法類別 ranged 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.tactic_category.scheme",
+      "zhTW": "計略",
+      "screen": "general_detail",
+      "maxWidth": 5.0,
+      "note": "戰法類別 scheme 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.tactic_category.support",
+      "zhTW": "支援",
+      "screen": "general_detail",
+      "maxWidth": 6.0,
+      "note": "戰法類別 support 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.tactic_category.ambush",
+      "zhTW": "伏擊",
+      "screen": "general_detail",
+      "maxWidth": 5.0,
+      "note": "戰法類別 ambush 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.tactic_category.control",
+      "zhTW": "控制",
+      "screen": "general_detail",
+      "maxWidth": 6.0,
+      "note": "戰法類別 control 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.tactic_category.duel",
+      "zhTW": "單挑",
+      "screen": "general_detail",
+      "maxWidth": 6.0,
+      "note": "戰法類別 duel 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.tactic_category.passive",
+      "zhTW": "被動",
+      "screen": "general_detail",
+      "maxWidth": 6.0,
+      "note": "戰法類別 passive 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.slot_source.inborn",
+      "zhTW": "天賦",
+      "screen": "general_detail",
+      "maxWidth": 5.0,
+      "note": "技能槽來源 inborn 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.slot_source.bloodline",
+      "zhTW": "血統",
+      "screen": "general_detail",
+      "maxWidth": 7.0,
+      "note": "技能槽來源 bloodline 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.slot_source.awakened",
+      "zhTW": "覺醒",
+      "screen": "general_detail",
+      "maxWidth": 6.0,
+      "note": "技能槽來源 awakened 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.slot_source.locked",
+      "zhTW": "鎖定",
+      "screen": "general_detail",
+      "maxWidth": 5.0,
+      "note": "技能槽來源 locked 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.slot_source.template",
+      "zhTW": "專屬",
+      "screen": "general_detail",
+      "maxWidth": 7.0,
+      "note": "技能槽來源 template 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.slot_source.talisman",
+      "zhTW": "虎符",
+      "screen": "general_detail",
+      "maxWidth": 8.0,
+      "note": "技能槽來源 talisman 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.slot_source.education",
+      "zhTW": "培育",
+      "screen": "general_detail",
+      "maxWidth": 6.0,
+      "note": "技能槽來源 education 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.slot_source.event",
+      "zhTW": "事件",
+      "screen": "general_detail",
+      "maxWidth": 6.0,
+      "note": "技能槽來源 event 的顯示名。"
+    },
+    {
+      "key": "ui.general.fmt.gene.unknown",
+      "zhTW": "因子槽 {0}：🔒 未知因子",
+      "screen": "general_detail",
+      "maxWidth": 17.0,
+      "note": "因子槽沒有資料時的一行；{0}＝槽號。"
+    },
+    {
+      "key": "ui.general.fmt.gene.slot",
+      "zhTW": "因子槽 {0}：{1}",
+      "screen": "general_detail",
+      "maxWidth": 12.0,
+      "note": "因子槽一行；{0}＝槽號，{1}＝因子名與星級等內容。"
+    },
+    {
+      "key": "ui.general.fmt.gene.locked",
+      "zhTW": "因子槽 {0}：🔒 {1}{2}",
+      "screen": "general_detail",
+      "maxWidth": 14.0,
+      "note": "因子未解鎖時的一行；{0}＝槽號，{1}＝因子名，{2}＝發現等級（可能為空）。"
+    },
+    {
+      "key": "ui.general.fmt.gene.discovery",
+      "zhTW": "（發現等級 {0}）",
+      "screen": "general_detail",
+      "maxWidth": 12.0,
+      "note": "接在未解鎖因子名後的發現等級；{0}＝等級。"
+    },
+    {
+      "key": "ui.general.fmt.source_none",
+      "zhTW": "未註記",
+      "screen": "general_detail",
+      "maxWidth": 8.0,
+      "note": "技能槽沒有來源紀錄時的字。"
+    },
+    {
+      "key": "ui.general.fmt.tactic_default",
+      "zhTW": "戰法",
+      "screen": "general_detail",
+      "maxWidth": 5.0,
+      "note": "戰法沒有類別時的預設字。"
+    },
+    {
+      "key": "ui.general.fmt.aptitude_unset",
+      "zhTW": "🔒 尚未建立適性資料",
+      "screen": "general_detail",
+      "maxWidth": 14.0,
+      "note": "適性資料還沒建立時的整段說明。"
+    },
+    {
+      "key": "ui.general.skills.primary_head",
+      "zhTW": "主戰技",
+      "screen": "general_detail",
+      "maxWidth": 9.0,
+      "note": "技能頁區塊標題：主戰技。"
+    },
+    {
+      "key": "ui.general.skills.tactic_head",
+      "zhTW": "天賦戰法",
+      "screen": "general_detail",
+      "maxWidth": 9.0,
+      "note": "技能頁區塊標題：天賦戰法。"
+    },
+    {
+      "key": "ui.general.skills.tactic_empty",
+      "zhTW": "• 尚未配置天賦戰法",
+      "screen": "general_detail",
+      "maxWidth": 14.0,
+      "note": "天賦戰法沒有任何配置時的一行。"
+    },
+    {
+      "key": "ui.general.skills.ult_head",
+      "zhTW": "已定義奧義",
+      "screen": "general_detail",
+      "maxWidth": 11.0,
+      "note": "技能頁區塊標題：已定義奧義。"
+    },
+    {
+      "key": "ui.general.skills.ult_empty",
+      "zhTW": "• 此武將目前無專屬奧義",
+      "screen": "general_detail",
+      "maxWidth": 22.0,
+      "note": "沒有專屬奧義時的一行。"
+    },
+    {
+      "key": "ui.general.skills.ult_lock_head",
+      "zhTW": "奧義解鎖條件",
+      "screen": "general_detail",
+      "maxWidth": 15.0,
+      "note": "技能頁區塊標題：奧義解鎖條件。"
+    },
+    {
+      "key": "ui.general.skills.ult_lock_empty",
+      "zhTW": "• 無待解鎖奧義槽",
+      "screen": "general_detail",
+      "maxWidth": 21.0,
+      "note": "沒有待解鎖奧義槽時的一行。"
+    },
+    {
+      "key": "ui.general.skills.primary_unbound",
+      "zhTW": "尚未綁定主戰技",
+      "screen": "general_detail",
+      "maxWidth": 13.0,
+      "note": "武將還沒綁定主戰技時的字。"
+    },
+    {
+      "key": "ui.general.skills.note_with_ult",
+      "zhTW": "{0} 目前已配置 {1} 個天賦戰法（槽位 {2}/{3}，依智力），{4} 個奧義定義，{5} 個轉生解鎖節點。奧義依 1~5 轉逐步開放。",
+      "screen": "general_detail",
+      "maxWidth": 80.0,
+      "note": "技能頁底部摘要（有奧義槽）。{0}＝武將名，{1}＝已配置戰法數，{2}＝槽位數，{3}＝槽位上限，{4}＝奧義定義數，{5}＝轉生解鎖節點數。"
+    },
+    {
+      "key": "ui.general.skills.note_no_ult",
+      "zhTW": "{0} 目前已配置 {1} 個天賦戰法（槽位 {2}/{3}，依智力），{4} 個奧義定義，{5} 個轉生解鎖節點。此武將目前仍走一般戰法成長線。",
+      "screen": "general_detail",
+      "maxWidth": 87.0,
+      "note": "技能頁底部摘要（沒有奧義槽）。參數同上。"
+    },
+    {
+      "key": "ui.general.skills.ult_unlock_turn",
+      "zhTW": "{0}：{1} 轉解鎖",
+      "screen": "general_detail",
+      "maxWidth": 15.0,
+      "note": "奧義槽上鎖定行：{0}＝奧義名，{1}＝解鎖的轉數。"
+    },
+    {
+      "key": "ui.general.stats.rank_text",
+      "zhTW": "良才美質",
+      "screen": "general_detail",
+      "maxWidth": 8.0,
+      "note": "能力頁總評級的稱號（評級有資料時顯示）。"
+    },
+    {
+      "key": "ui.general.bloodline.pick_insert",
+      "zhTW": "插入英靈卡",
+      "screen": "general_detail",
+      "maxWidth": 11.0,
+      "note": "血統頁選卡視窗的標題（插入）。"
+    },
+    {
+      "key": "ui.general.bloodline.pick_replace",
+      "zhTW": "替換英靈卡",
+      "screen": "general_detail",
+      "maxWidth": 12.0,
+      "note": "血統頁選卡視窗的標題（替換）。"
+    },
+    {
+      "key": "ui.general.crest.state.placeholder",
+      "zhTW": "命紋未定",
+      "screen": "general_detail",
+      "maxWidth": 11.0,
+      "note": "總覽頁命紋狀態字：尚未顯形。"
+    },
+    {
+      "key": "ui.general.crest.state.rumored",
+      "zhTW": "傳聞浮現",
+      "screen": "general_detail",
+      "maxWidth": 6.0,
+      "note": "總覽頁命紋狀態字：傳聞階段。"
+    },
+    {
+      "key": "ui.general.family.branch_hint_uid",
+      "zhTW": "已形成世家分支，可前往英靈陳列室管理（{0}）。",
+      "screen": "general_detail",
+      "maxWidth": 33.0,
+      "note": "英靈陳列室捷徑的提示（有分支代號）；{0}＝分支代號。"
+    },
+    {
+      "key": "ui.general.family.branch_hint",
+      "zhTW": "已形成世家分支，可前往英靈陳列室管理。",
+      "screen": "general_detail",
+      "maxWidth": 31.0,
+      "note": "英靈陳列室捷徑的提示（無分支代號）。"
+    },
+    {
+      "key": "ui.general.family.entry",
+      "zhTW": "查看世家",
+      "screen": "general_detail",
+      "maxWidth": 8.0,
+      "note": "英靈陳列室捷徑按鈕字：查看世家。"
+    },
+    {
+      "key": "ui.general.overview.crestGlyph.suffix",
+      "zhTW": "{0}命紋",
+      "screen": "general_detail",
+      "maxWidth": 6.0,
+      "note": "血脈命紋的副標；{0}＝命紋字。"
+    },
+    {
+      "key": "ui.roster.col.name",
+      "zhTW": "武將姓名",
+      "screen": "general_roster",
+      "maxWidth": 6.0,
+      "note": "名冊欄頭：武將姓名（排序鈕）。"
+    },
+    {
+      "key": "ui.roster.col.troop",
+      "zhTW": "最強兵種",
+      "screen": "general_roster",
+      "maxWidth": 7.0,
+      "note": "名冊欄頭：最強兵種（排序鈕）。"
+    },
+    {
+      "key": "ui.roster.troop.chariot",
+      "zhTW": "戰車",
+      "screen": "general_roster",
+      "maxWidth": 6.0,
+      "note": "兵種名：戰車（最強兵種欄）。"
+    },
+    {
+      "key": "ui.roster.retire.target",
+      "zhTW": "可退役：{0}（{1} 歲）",
+      "screen": "general_roster",
+      "maxWidth": 14.0,
+      "note": "退役列：目前選到的武將；{0}＝名字，{1}＝年齡。"
+    },
+    {
+      "key": "ui.roster.retire.none",
+      "zhTW": "自有名冊沒有可退役的武將（65 歲起）",
+      "screen": "general_roster",
+      "maxWidth": 27.0,
+      "note": "退役列：沒有可退役武將時的說明。"
+    },
+    {
+      "key": "ui.roster.retire.busy",
+      "zhTW": "退役中…",
+      "screen": "general_roster",
+      "maxWidth": 7.0,
+      "note": "退役確認鈕：處理中。"
+    },
+    {
+      "key": "ui.roster.retire.confirm",
+      "zhTW": "確認退役",
+      "screen": "general_roster",
+      "maxWidth": 11.0,
+      "note": "退役確認鈕：等待玩家確認。"
+    },
+    {
+      "key": "ui.roster.retire.start",
+      "zhTW": "退役轉教官",
+      "screen": "general_roster",
+      "maxWidth": 12.0,
+      "note": "退役按鈕：開始退役（轉為教官）。"
+    },
+    {
+      "key": "ui.roster.retire.catalyst",
+      "zhTW": "媒介：{0}",
+      "screen": "general_roster",
+      "maxWidth": 8.0,
+      "note": "退役流程的媒介武將；{0}＝名字。"
+    },
+    {
+      "key": "ui.roster.retire.catalyst_none",
+      "zhTW": "媒介：無",
+      "screen": "general_roster",
+      "maxWidth": 9.0,
+      "note": "退役流程沒有媒介武將。"
+    },
+    {
+      "key": "ui.roster.retire.heir",
+      "zhTW": "接收：{0}",
+      "screen": "general_roster",
+      "maxWidth": 7.0,
+      "note": "退役流程的接收武將；{0}＝名字。"
+    },
+    {
+      "key": "ui.roster.retire.heir_none",
+      "zhTW": "接收：無",
+      "screen": "general_roster",
+      "maxWidth": 8.0,
+      "note": "退役流程沒有接收武將。"
+    },
+    {
+      "key": "ui.roster.retire.next",
+      "zhTW": "下一位",
+      "screen": "general_roster",
+      "maxWidth": 5.0,
+      "note": "退役列的切換鈕：下一位武將。"
+    }
+  ]
+}

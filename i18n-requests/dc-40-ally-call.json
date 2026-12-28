@@ -1,0 +1,103 @@
+{
+  "task": "dc-40-ally-call",
+  "requests": [
+    {
+      "key": "ui.ally_call.title",
+      "zhTW": "盟友來書",
+      "screen": "diplomacy",
+      "maxWidth": 8,
+      "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
+    },
+    {
+      "key": "ui.ally_call.ask",
+      "zhTW": "{0}邀你出兵打{1}。你和兩邊都有往來。",
+      "screen": "diplomacy",
+      "maxWidth": 23,
+      "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
+    },
+    {
+      "key": "ui.ally_call.now",
+      "zhTW": "現在邦交：{0} {1}、{2} {3}",
+      "screen": "diplomacy",
+      "maxWidth": 22,
+      "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
+    },
+    {
+      "key": "ui.ally_call.march",
+      "zhTW": "出兵",
+      "screen": "diplomacy",
+      "maxWidth": 8,
+      "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
+    },
+    {
+      "key": "ui.ally_call.refuse",
+      "zhTW": "婉拒",
+      "screen": "diplomacy",
+      "maxWidth": 8,
+      "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
+    },
+    {
+      "key": "ui.ally_call.mediate",
+      "zhTW": "居中調停",
+      "screen": "diplomacy",
+      "maxWidth": 8,
+      "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
+    },
+    {
+      "key": "ui.ally_call.effect",
+      "zhTW": "選{0}：{1}邦交 {2}、{3}邦交 {4}",
+      "screen": "diplomacy",
+      "maxWidth": 26,
+      "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
+    },
+    {
+      "key": "ui.ally_call.note",
+      "zhTW": "試玩版：這裡的邦交變化不存檔。之後去征伐或送禮是真的，會花資源、會存檔。",
+      "screen": "diplomacy",
+      "maxWidth": 38,
+      "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
+    },
+    {
+      "key": "ui.ally_call.sample",
+      "zhTW": "（目前條件不符，這是示範）",
+      "screen": "diplomacy",
+      "maxWidth": 15,
+      "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
+    },
+    {
+      "key": "ui.ally_call.result",
+      "zhTW": "你選了{0}。{1} {2} → {3}；{4} {5} → {6}。",
+      "screen": "diplomacy",
+      "maxWidth": 37,
+      "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
+    },
+    {
+      "key": "ui.ally_call.ok",
+      "zhTW": "知道了",
+      "screen": "diplomacy",
+      "maxWidth": 8,
+      "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
+    },
+    {
+      "key": "ui.ally_call.later",
+      "zhTW": "先不去",
+      "screen": "diplomacy",
+      "maxWidth": 8,
+      "note": "盟友邀你出兵結果窗按鈕；大括號是勢力名"
+    },
+    {
+      "key": "ui.ally_call.go_campaign",
+      "zhTW": "去征伐準備",
+      "screen": "diplomacy",
+      "maxWidth": 8,
+      "note": "盟友邀你出兵結果窗按鈕；大括號是勢力名"
+    },
+    {
+      "key": "ui.ally_call.go_diplomacy",
+      "zhTW": "去{0}的外交頁",
+      "screen": "diplomacy",
+      "maxWidth": 10,
+      "note": "盟友邀你出兵結果窗按鈕；大括號是勢力名"
+    }
+  ]
+}

@@ -83,6 +83,11 @@ export function setHouseholdAdultSource(source: (() => boolean) | null): void {
     householdAdultSource = source;
 }
 
+/** 當家未滿 18 或年齡不明（沒掛來源時不判） */
+export function isHouseholdMinor(): boolean {
+    return householdAdultSource?.() === false;
+}
+
 /**
  * 這句台詞能不能讓這位角色講；年齡不明一律當未成年。
  * source：表裡 exemptSources 列的來源（收到酒的婉拒句）不擋。

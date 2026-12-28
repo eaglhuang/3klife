@@ -21,7 +21,7 @@ function snapshotRoots(): string[] {
 /** 客戶端有、但 v64 伺服器不認得的欄位（送出前要拿掉）。新增欄位時請在這裡登記或補進伺服器名單。 */
 const NOT_SENT_TO_V64 = [
     'lastBattleClaimId', 'firstYearRework', 'worldCities', 'worldCityOwners', 'worldWars', 'worldPacts',
-    'worldLordPlans', 'worldOfficers', 'worldRulers', 'pendingAcademyYearSeasons',
+    'worldLordPlans', 'worldOfficers', 'worldRulers', 'pendingAcademyYearSeasons', 'lifeStreetDay', 'friendshipSeason',
 ];
 
 export function createSyncServerRootsSuite(): TestSuite {

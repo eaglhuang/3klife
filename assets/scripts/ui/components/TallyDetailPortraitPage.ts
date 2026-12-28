@@ -5,6 +5,7 @@
  */
 import { BlockInputEvents, Color, Label, Node, SpriteFrame, UITransform } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
+import type { Lease, ResourceScope } from '../../core/systems/ResourceScope';
 import type { SpiritCard } from '../../core/models/SpiritCard';
 import type { TallyCardData } from '../../shared/TallyCardContract';
 import type { SpiritCardDetailLookup } from '../core/SpiritCardDetailTexts';
@@ -53,17 +54,6 @@ function text(parent: Node, value: string, cell: DetailBox, size: number, color:
     return label;
 }
 
-async function loadArt(host: Node, paths: readonly string[]): Promise<void> {
-    const res = services().resource;
-    let frame: SpriteFrame | null = null;
-    for (const path of paths) {
-        frame = await res.loadSpriteFrame(path, { preferTextureFallback: true }).catch(() => null);
-        if (frame) break;
-    }
-    frame ??= await res.loadSpriteFrame(ART_FALLBACK).catch(() => null);
-    if (host.isValid) showContainedArt(host, frame);
-}
-
 export function detailHeadings(): DetailHeadings {
     const t = (key: string, zhTW: string): string => services().i18n.tr(key, zhTW);
     return {
@@ -76,6 +66,10 @@ export function detailHeadings(): DetailHeadings {
 export class TallyDetailPortraitPage {
     private readonly _root: Node;
     private _lore: Node | null = null;
+    /** 整頁的借用範圍：立繪借用都掛在這裡，close() 一次還清 */
+    private readonly _res: ResourceScope = services().resource.scope('TallyDetailPortrait');
+    private _artHost: Node | null = null;
+    private _artLease: Lease<SpriteFrame> | null = null;
 
     constructor(parent: Node, size: { width: number; height: number }, content: TallyDetailContent,
         options: DetailPageOptions, private readonly _onClosed: () => void) {
@@ -94,7 +88,8 @@ export class TallyDetailPortraitPage {
 
         const artBox = detailBox(this._root, 'ArtBox', layout.art);
         paintPortraitBox(artBox);
-        void loadArt(detailBox(artBox, 'Art', { x: 0, y: 0, width: layout.art.width - 24, height: layout.art.height - 24 }), options.art);
+        this._artHost = detailBox(artBox, 'Art', { x: 0, y: 0, width: layout.art.width - 24, height: layout.art.height - 24 });
+        void this._loadArt(this._artHost, options.art);
         if (options.medal) {
             const medal = detailBox(artBox, 'Medal', { x: layout.art.width / 2 - 100, y: -layout.art.height / 2 + 90, width: 160, height: 120 });
             paintPortraitBox(medal);
@@ -141,9 +136,35 @@ export class TallyDetailPortraitPage {
     get isOpen(): boolean { return this._root.isValid; }
 
     close(): void {
+        this._releaseArt();
         if (!this._root.isValid) return;
         this._root.destroy();
         this._onClosed();
+    }
+
+    /** 先把立繪從畫面上拿掉，再還借用（範圍一關，之後才到的載入會自動歸還） */
+    private _releaseArt(): void {
+        if (this._artHost && this._artHost.isValid !== false) showContainedArt(this._artHost, null);
+        this._artLease?.release();
+        this._artLease = null;
+        this._res.dispose();
+    }
+
+    private async _loadArt(host: Node, paths: readonly string[]): Promise<void> {
+        let lease: Lease<SpriteFrame> | null = null;
+        for (const path of paths) {
+            lease = await this._res.load<SpriteFrame>(path, 'sprite', { preferTexture: true }).catch(() => null);
+            if (lease) break;
+        }
+        lease ??= await this._res.load<SpriteFrame>(ART_FALLBACK, 'sprite').catch(() => null);
+        // 晚到的圖：範圍已關或節點已銷毀，就把這次借的還掉，不寫入
+        if (this._res.disposed || host.isValid === false) {
+            lease?.release();
+            return;
+        }
+        this._artLease?.release();
+        this._artLease = lease;
+        showContainedArt(host, lease?.asset ?? null);
     }
 
     private _back(): void {

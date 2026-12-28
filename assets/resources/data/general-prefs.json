@@ -773,21 +773,6 @@
       ],
       "chronotype": "early"
     },
-    "fu_shou": {
-      "likes": [
-        "tag_weapon",
-        "tag_document",
-        "tag_music"
-      ],
-      "dislikes": [
-        "tag_material"
-      ],
-      "places": [
-        "mil_arena",
-        "mil_barracks"
-      ],
-      "chronotype": "normal"
-    },
     "fu_tong": {
       "likes": [
         "tag_weapon",

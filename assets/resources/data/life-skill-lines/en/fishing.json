@@ -219,11 +219,6 @@
     "good": "Ha, a big one! We'll eat well tonight.",
     "fail_or_idle": "They won't touch the bait. Fine, I'll wait it out."
   },
-  "fu-shou": {
-    "start": "Hold the rod steady, wait for a bite, that's all.",
-    "good": "Ha, this one's big. Fish supper tonight!",
-    "fail_or_idle": "Fish got away. Try a different bait next time."
-  },
   "fu-tong": {
     "start": "Cast the line in the river, then just sit and wait.",
     "good": "Ha, got one! Big fellow. Fish for supper tonight.",

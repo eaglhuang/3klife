@@ -140,7 +140,7 @@ export function createDailyNewsPoolSuite(): TestSuite {
     suite.test('句子白話、不出現「AI」「系統」字樣', () => {
         for (const lang of LANGS) {
             for (const [key, text] of Object.entries(loadPart(lang))) {
-                assert.isFalse(/AI|系統|System/i.test(text), `${lang} ${key} 不應出現 AI／系統字樣`);
+                assert.isFalse(/\bAI\b|系統|\bSystem\b/i.test(text), `${lang} ${key} 不應出現 AI／系統字樣`);
             }
         }
     });

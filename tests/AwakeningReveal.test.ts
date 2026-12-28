@@ -21,7 +21,7 @@ export function createAwakeningRevealSuite(): TestSuite {
 
     suite.test('戰場結算接到結算窗追加行', () => {
         const src = fs.readFileSync(path.join(__dirname, '../assets/scripts/battle/views/BattleUIBridge.ts'), 'utf8');
-        assert.isTrue(src.includes('formatAwakeningReveal(settlement.awakenings)'));
+        assert.isTrue(src.includes('formatAwakeningReveal(settlement.awakenings'));
         assert.isTrue(src.includes('appendDetails'));
     });
 

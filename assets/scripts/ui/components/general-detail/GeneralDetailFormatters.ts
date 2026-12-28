@@ -4,11 +4,25 @@
  *
  * 將 legacy GeneralDetail runtime 的私有格式化工具提取為共用函式，
  * 供各 ChildPanel 類別直接導入使用。
+ *
+ * 玩家看得到的文字一律走 services().i18n.tr(鍵, 繁中原文)；
+ * 查不到語系或服務尚未就緒時回傳下方對照表的繁中原文（與改前相同）。
  */
 import { factorLabelOf } from '../../../core/systems/FactorDisplayName';
 import type { GeneralConfig, GeneralGeneConfig } from '../../../core/models/GeneralUnit';
 import { factorMaskView } from '../../../core/systems/FactorMask';
 import { LAYERED_STAT_KEYS, percentStatOf, type LayeredStatKey } from '../../../core/systems/StatLayers';
+import { services } from '../../../core/managers/ServiceLoader';
+import { zhOnly } from '../../../shared/ZhTr';
+
+/** 取翻譯；服務未就緒或缺鍵時用繁中原文（插入 {0}{1} 參數）。 */
+export function fmtTr(key: string, zhTW: string, ...args: string[]): string {
+    try {
+        return services().i18n.tr(key, zhTW, ...args);
+    } catch {
+        return zhOnly(key, zhTW, ...args);
+    }
+}
 
 // ─── 顯示對照表 ───────────────────────────────────────────────────────────────
 
@@ -81,38 +95,57 @@ export const SKILL_SLOT_SOURCE_DISPLAY: Record<string, string> = {
     event: '事件',
 };
 
+/** 對照表查值：有收錄的代號走鍵；沒收錄的原樣回傳（內部代號不翻）。 */
+function labelOf(keyPrefix: string, table: Record<string, string>, id: string): string {
+    return Object.prototype.hasOwnProperty.call(table, id) ? fmtTr(`${keyPrefix}${id}`, table[id]) : id;
+}
+
+/** 技能顯示名（依技能代號）；沒收錄回 undefined，由呼叫端決定後備。 */
+export function skillDisplayNameOf(skillId: string): string | undefined {
+    if (!Object.prototype.hasOwnProperty.call(SKILL_DISPLAY_NAME, skillId)) return undefined;
+    return fmtTr(`ui.general.fmt.skill.${skillId}`, SKILL_DISPLAY_NAME[skillId]);
+}
+
+/** 地形顯示名（依地形代號）；沒收錄回 undefined。 */
+export function terrainDisplayNameOf(terrainId: string): string | undefined {
+    if (!Object.prototype.hasOwnProperty.call(TERRAIN_DISPLAY, terrainId)) return undefined;
+    return fmtTr(`ui.general.fmt.terrain.${terrainId}`, TERRAIN_DISPLAY[terrainId]);
+}
+
 // ─── Formatter 函式 ───────────────────────────────────────────────────────────
 
-export function mask(value: string | number | undefined, fallback = '🔒 未公開'): string {
+const UNREVEALED_ZH = '🔒 未公開';
+
+export function mask(value: string | number | undefined, fallback = fmtTr('ui.general.fmt.unrevealed', UNREVEALED_ZH)): string {
     return value !== undefined && value !== '' ? `${value}` : fallback;
 }
 
 export function formatFaction(faction: string | undefined): string {
-    if (!faction) return '🔒 未公開';
-    return FACTION_DISPLAY[faction] ?? faction;
+    if (!faction) return fmtTr('ui.general.fmt.unrevealed', UNREVEALED_ZH);
+    return labelOf('ui.general.fmt.faction.', FACTION_DISPLAY, faction);
 }
 
 export function formatRole(role: string | undefined): string {
-    if (!role) return '🔒 未分流';
-    return ROLE_DISPLAY[role] ?? role;
+    if (!role) return fmtTr('ui.general.fmt.unclassified', '🔒 未分流');
+    return labelOf('ui.general.fmt.role.', ROLE_DISPLAY, role);
 }
 
 export function formatStatus(status: string | undefined): string {
-    if (!status) return '🔒 未公開';
-    return STATUS_DISPLAY[status] ?? status;
+    if (!status) return fmtTr('ui.general.fmt.unrevealed', UNREVEALED_ZH);
+    return labelOf('ui.general.fmt.status.', STATUS_DISPLAY, status);
 }
 
 export function formatStatValue(value: number | undefined): string {
-    return value !== undefined ? `${value}` : '🔒 未公開';
+    return value !== undefined ? `${value}` : fmtTr('ui.general.fmt.unrevealed', UNREVEALED_ZH);
 }
 
 export function buildRoleSummary(str?: number, int?: number, lea?: number): string {
     const values = [
-        { key: '武力型', value: str ?? -1 },
-        { key: '謀略型', value: int ?? -1 },
-        { key: '統率型', value: lea ?? -1 },
+        { key: 'ui.general.fmt.role_type.str', zh: '武力型', value: str ?? -1 },
+        { key: 'ui.general.fmt.role_type.int', zh: '謀略型', value: int ?? -1 },
+        { key: 'ui.general.fmt.role_type.lea', zh: '統率型', value: lea ?? -1 },
     ].sort((l, r) => r.value - l.value);
-    return values[0].value >= 0 ? values[0].key : '🔒 尚未判定';
+    return values[0].value >= 0 ? fmtTr(values[0].key, values[0].zh) : fmtTr('ui.general.fmt.role_unjudged', '🔒 尚未判定');
 }
 
 /**
@@ -120,15 +153,15 @@ export function buildRoleSummary(str?: number, int?: number, lea?: number): stri
  * 未傳等級時維持舊行為（直接顯示名稱）。showStars：看得到的因子補上星數（總綱 M_stage 表 G2 起）。
  */
 export function formatGene(slotIndex: number, gene?: GeneralGeneConfig, playerLevel?: number, showStars = false): string {
-    if (!gene) return `因子槽 ${slotIndex}：🔒 未知因子`;
+    if (!gene) return fmtTr('ui.general.fmt.gene.unknown', '因子槽 {0}：🔒 未知因子', String(slotIndex));
     if (playerLevel !== undefined) {
         const view = factorMaskView(gene, playerLevel);
         const stars = showStars && view.revealed && gene.level !== undefined ? ` ★${gene.level}` : '';
-        return `因子槽 ${slotIndex}：${view.active ? '' : '🔒 '}${view.label}${stars}`;
+        return fmtTr('ui.general.fmt.gene.slot', '因子槽 {0}：{1}', String(slotIndex), `${view.active ? '' : '🔒 '}${view.label}${stars}`);
     }
     if (gene.isLocked) {
-        const dl = gene.discoveryLevel !== undefined ? `（發現等級 ${gene.discoveryLevel}）` : '';
-        return `因子槽 ${slotIndex}：🔒 ${factorLabelOf(gene)}${dl}`;
+        const dl = gene.discoveryLevel !== undefined ? fmtTr('ui.general.fmt.gene.discovery', '（發現等級 {0}）', String(gene.discoveryLevel)) : '';
+        return fmtTr('ui.general.fmt.gene.locked', '因子槽 {0}：🔒 {1}{2}', String(slotIndex), factorLabelOf(gene), dl);
     }
     const parts = [
         factorLabelOf(gene),
@@ -136,7 +169,7 @@ export function formatGene(slotIndex: number, gene?: GeneralGeneConfig, playerLe
         gene.level !== undefined ? `★${gene.level}` : '',
         gene.description ?? '',
     ].filter(Boolean);
-    return `因子槽 ${slotIndex}：${parts.join(' ')}`;
+    return fmtTr('ui.general.fmt.gene.slot', '因子槽 {0}：{1}', String(slotIndex), parts.join(' '));
 }
 
 export function formatList(values: string[] | undefined, fallback: string): string {
@@ -150,13 +183,13 @@ export function formatBulletList(values: string[], fallback: string): string {
 }
 
 export function formatSkillSource(source: string | undefined): string {
-    if (!source) return '未註記';
-    return SKILL_SLOT_SOURCE_DISPLAY[source] ?? source;
+    if (!source) return fmtTr('ui.general.fmt.source_none', '未註記');
+    return labelOf('ui.general.fmt.slot_source.', SKILL_SLOT_SOURCE_DISPLAY, source);
 }
 
 export function formatTacticCategory(category: string | undefined): string {
-    if (!category) return '戰法';
-    return TACTIC_CATEGORY_DISPLAY[category] ?? category;
+    if (!category) return fmtTr('ui.general.fmt.tactic_default', '戰法');
+    return labelOf('ui.general.fmt.tactic_category.', TACTIC_CATEGORY_DISPLAY, category);
 }
 
 export function formatAptitudeMap(
@@ -164,7 +197,7 @@ export function formatAptitudeMap(
     keys: string[],
     labels: Record<string, string>
 ): string {
-    if (!values) return '🔒 尚未建立適性資料';
+    if (!values) return fmtTr('ui.general.fmt.aptitude_unset', '🔒 尚未建立適性資料');
     return keys.map((k) => `${labels[k]}：${values[k] ?? '🔒'}`).join('\n');
 }
 

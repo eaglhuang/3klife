@@ -1,4 +1,5 @@
 /** 當家未成年（或年齡不明）：所有成親／提親／說親／聯姻入口不成立，扣款前就擋、狀態不變 */
+import { setAffection } from './AffectionRig';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
@@ -35,7 +36,7 @@ async function newSession(rework = false, gift = true): Promise<GameSession> {
     session.configureOccupancyMatrix(read('occupancy-matrix'));
     await session.startNewGameWithStarters(5, generals, {});
     session.enrollGenerals([generals.find((g) => g.id === GIRL) as GeneralConfig]);
-    if (gift) session.giftFemale(GIRL, 100);
+    if (gift) setAffection(session, GIRL, 100);
     const rivals = session as unknown as { _rivals: { nations: Array<{ id: string; relation: number }> } };
     rivals._rivals = { nations: rivals._rivals.nations.map((n) => (n.id === 'shu' ? { ...n, relation: 50 } : n)) };
     return session;

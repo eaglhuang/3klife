@@ -178,6 +178,7 @@ export function createGradientNativeRasterSuite(): TestSuite {
         assert.isTrue(err <= 2, `平均誤差 ${err.toFixed(3)} 需 ≤2`);
     });
 
+    // 直向＋圓角改走窄貼圖（_slimLayout），不經原生 canvas；這裡用斜向才測得到原生路徑
     suite.test('線性漸層（含透明度、圓角、邊框）：平均誤差 ≤2/255', () => {
         // 角度取 179.9（非嚴格直向）：嚴格直向的圓角邊框走窄版畫法（_rasterizeSlim，不經原生），這裡要驗的是原生底色加圓角與邊框
         const err = compareNativeVsLoop(g => g.setLinearGradient(179.9, [

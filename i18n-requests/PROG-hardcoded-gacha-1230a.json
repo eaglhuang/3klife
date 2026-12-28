@@ -1,0 +1,278 @@
+{
+  "task": "hardcoded-gacha-1230a",
+  "requests": [
+    {
+      "key": "ui.gacha.result.unsummoned",
+      "zhTW": "未召喚",
+      "screen": "gacha-result",
+      "maxWidth": 7,
+      "note": "十連結果：沒抽到的格子"
+    },
+    {
+      "key": "ui.gacha.result.enter_lobby",
+      "zhTW": "進入大廳",
+      "screen": "gacha-result",
+      "maxWidth": 8,
+      "note": "結果頁返回鈕（開場）"
+    },
+    {
+      "key": "ui.gacha.result.repull_once",
+      "zhTW": "再{0}一次",
+      "screen": "gacha-result",
+      "maxWidth": 8,
+      "note": "{0} 是池名（如 名將召喚）"
+    },
+    {
+      "key": "ui.gacha.result.summary",
+      "zhTW": "{0}結果 ({1}/{2})",
+      "screen": "gacha-result",
+      "maxWidth": 11,
+      "note": "{0} 池名 {1} 抽到 {2} 抽"
+    },
+    {
+      "key": "ui.gacha.result.summary_top",
+      "zhTW": "· 最高 {0} {1}",
+      "screen": "gacha-result",
+      "maxWidth": 10,
+      "note": "{0} 稀有度 {1} 武將名"
+    },
+    {
+      "key": "ui.gacha.result.hero_none",
+      "zhTW": "絕世名將",
+      "screen": "gacha-result",
+      "maxWidth": 8,
+      "note": "大圖沒有武將時的稱號"
+    },
+    {
+      "key": "ui.gacha.result.hero_desc_default",
+      "zhTW": "名揚四海 · 天下歸心",
+      "screen": "gacha-result",
+      "maxWidth": 14,
+      "note": "沒有結果時的通用台詞"
+    },
+    {
+      "key": "ui.gacha.result.hero_desc_fallback",
+      "zhTW": "義薄雲天 · 威震華夏 · 萬世流芳",
+      "screen": "gacha-result",
+      "maxWidth": 19,
+      "note": "武將沒有台詞時的通用句"
+    },
+    {
+      "key": "ui.gacha.result.ssr_debut",
+      "zhTW": "{0} · 絕世登場",
+      "screen": "gacha-result",
+      "maxWidth": 11,
+      "note": "{0} 稀有度（SSR）"
+    },
+    {
+      "key": "ui.gacha.err.history",
+      "zhTW": "讀取紀錄失敗",
+      "screen": "gacha-result",
+      "maxWidth": 10,
+      "note": "轉蛋紀錄錯誤提示"
+    },
+    {
+      "key": "ui.gacha.err.gold",
+      "zhTW": "黃金召喚失敗",
+      "screen": "gacha",
+      "maxWidth": 10,
+      "note": "黃金召喚錯誤提示"
+    },
+    {
+      "key": "ui.gacha.err.tickets",
+      "zhTW": "召喚券失敗",
+      "screen": "gacha",
+      "maxWidth": 9,
+      "note": "召喚券錯誤提示"
+    },
+    {
+      "key": "ui.gacha.err.heroine",
+      "zhTW": "紅顏池召喚失敗",
+      "screen": "gacha",
+      "maxWidth": 11,
+      "note": "紅顏池錯誤提示"
+    },
+    {
+      "key": "ui.gacha.err.mentor",
+      "zhTW": "支援卡召喚失敗",
+      "screen": "gacha",
+      "maxWidth": 11,
+      "note": "教官池錯誤提示"
+    },
+    {
+      "key": "ui.gacha.err.limited",
+      "zhTW": "限定池召喚失敗",
+      "screen": "gacha",
+      "maxWidth": 11,
+      "note": "限定池錯誤提示"
+    },
+    {
+      "key": "ui.gacha.err.hero",
+      "zhTW": "單機轉蛋失敗",
+      "screen": "gacha",
+      "maxWidth": 10,
+      "note": "名將池錯誤提示"
+    },
+    {
+      "key": "ui.gacha.currency.tickets",
+      "zhTW": "召喚券",
+      "screen": "gacha",
+      "maxWidth": 7,
+      "note": "貨幣名（召喚券）"
+    },
+    {
+      "key": "ui.gacha.currency.bronze",
+      "zhTW": "銅錢符",
+      "screen": "gacha",
+      "maxWidth": 7,
+      "note": "貨幣名（銅錢符）"
+    },
+    {
+      "key": "ui.gacha.remain.dh",
+      "zhTW": "剩 {0} 天 {1} 時",
+      "screen": "gacha",
+      "maxWidth": 11,
+      "note": "限定池倒數（有天數）"
+    },
+    {
+      "key": "ui.gacha.remain.h",
+      "zhTW": "剩 {0} 時",
+      "screen": "gacha",
+      "maxWidth": 8,
+      "note": "限定池倒數（只有時）"
+    },
+    {
+      "key": "ui.gacha.brief.tag",
+      "zhTW": "▸ {0}說明",
+      "screen": "gacha",
+      "maxWidth": 8,
+      "note": "說明框標題，{0} 是池名"
+    },
+    {
+      "key": "ui.gacha.brief.entry",
+      "zhTW": " ・ {0}",
+      "screen": "gacha",
+      "maxWidth": 7,
+      "note": "說明框標題後綴，{0} 是入口說明"
+    },
+    {
+      "key": "ui.gacha.brief.toSupport",
+      "zhTW": "點此兌換教官卡",
+      "screen": "gacha",
+      "maxWidth": 11,
+      "note": "教官池說明入口"
+    },
+    {
+      "key": "ui.gacha.brief.toDestiny",
+      "zhTW": "點此開天命商店",
+      "screen": "gacha",
+      "maxWidth": 11,
+      "note": "天命商店入口"
+    },
+    {
+      "key": "ui.gacha.brief.up",
+      "zhTW": "本期 UP：{0}　機率提升",
+      "screen": "gacha",
+      "maxWidth": 15,
+      "note": "限定池焦點武將，{0} 是武將名"
+    },
+    {
+      "key": "ui.gacha.tier.above",
+      "zhTW": "{0} 以上",
+      "screen": "gacha",
+      "maxWidth": 8,
+      "note": "稀有度以上，{0} 是階級"
+    },
+    {
+      "key": "ui.gacha.ten.pity",
+      "zhTW": "第 {0} 抽必出 {1}",
+      "screen": "gacha",
+      "maxWidth": 12,
+      "note": "十連下方保底小字：{0} 抽數 {1} 階級"
+    },
+    {
+      "key": "ui.gacha.wallet.owned",
+      "zhTW": "持有 {0}",
+      "screen": "gacha",
+      "maxWidth": 8,
+      "note": "召喚券持有數"
+    },
+    {
+      "key": "ui.gacha.pity.destiny",
+      "zhTW": "天命值",
+      "screen": "gacha",
+      "maxWidth": 7,
+      "note": "限定池保底條標題"
+    },
+    {
+      "key": "ui.gacha.chip.limited",
+      "zhTW": "★ 本期限定 · {0}",
+      "screen": "gacha",
+      "maxWidth": 12,
+      "note": "限定池標籤，{0} 是倒數"
+    },
+    {
+      "key": "ui.gacha.chip.period",
+      "zhTW": "期間限定",
+      "screen": "gacha",
+      "maxWidth": 8,
+      "note": "限定池沒有結束時間時"
+    },
+    {
+      "key": "ui.gacha.chip.up",
+      "zhTW": "本期 UP",
+      "screen": "gacha",
+      "maxWidth": 8,
+      "note": "池名常設字換成本期 UP"
+    },
+    {
+      "key": "ui.gacha.hero.limited",
+      "zhTW": "本期限定 · 限定 SSR",
+      "screen": "gacha",
+      "maxWidth": 14,
+      "note": "限定池大圖稱號"
+    },
+    {
+      "key": "ui.gacha.hero.support",
+      "zhTW": "培育後盾 · SSR 教官卡",
+      "screen": "gacha",
+      "maxWidth": 15,
+      "note": "教官池大圖稱號"
+    },
+    {
+      "key": "ui.gacha.loading",
+      "zhTW": "載入中…",
+      "screen": "gacha",
+      "maxWidth": 8,
+      "note": "資料回來前的佔位字"
+    },
+    {
+      "key": "ui.gacha.pull.single",
+      "zhTW": "單抽",
+      "screen": "gacha",
+      "maxWidth": 6,
+      "note": "抽卡列：單抽鈕"
+    },
+    {
+      "key": "ui.gacha.pull.ten",
+      "zhTW": "十連抽",
+      "screen": "gacha",
+      "maxWidth": 7,
+      "note": "抽卡列：十連鈕"
+    },
+    {
+      "key": "ui.gacha.banner.limited",
+      "zhTW": "★ 限定召喚 · 本期限定",
+      "screen": "gacha",
+      "maxWidth": 15,
+      "note": "池橫幅標籤（限定）"
+    },
+    {
+      "key": "ui.gacha.banner.redFace",
+      "zhTW": "★ 紅顏系列 · 常設",
+      "screen": "gacha",
+      "maxWidth": 13,
+      "note": "池橫幅標籤（紅顏）"
+    }
+  ]
+}

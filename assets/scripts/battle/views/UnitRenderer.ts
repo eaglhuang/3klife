@@ -503,6 +503,12 @@ export class UnitRenderer extends Component {
   private readonly lastHitAt = new Map<string, number>();
   /** 攻擊者閃光的基準與計數（PROG-2-12497 後續：連續出手不逐次放大）；與 attackCueTweens 配對使用。 */
   private readonly attackCueScaler = new AttackerCueScaler();
+  /** 出手提示線節點重用（PROG-2-12497）：每次命中不再 new Node＋Graphics，220ms 後歸還；onDestroy 清空 */
+  private readonly attackCuePool = new PageNodePool(() => {
+    const node = new Node('AttackCueLine');
+    node.addComponent(Graphics);
+    return node;
+  });
   private readonly attackCueTweens = new WeakMap<Node, Tween<Node>>();
   private badgeClock = 0;
   private unsubVitality: (() => void) | null = null;
@@ -659,6 +665,7 @@ export class UnitRenderer extends Component {
     this.stopDeathTweens(unitId);
     if (view.surgeGlow) this.stopAttackSurgeGlow(view.surgeGlow);
     this.releaseGroundShadow(unitId);
+    this.releaseUnitShell(view);
     view.worldNode.destroy();
     view.labelNode.destroy();
     this.spineUnits.remove(unitId);
@@ -1073,6 +1080,7 @@ export class UnitRenderer extends Component {
         if (!view.worldNode.isValid) return;
         if (view.surgeGlow) this.stopAttackSurgeGlow(view.surgeGlow);
         this.releaseGroundShadow(unitId);
+        this.releaseUnitShell(view);
         view.worldNode.destroy();
         view.labelNode.destroy();
         this.unitViews.delete(unitId);
@@ -1244,7 +1252,7 @@ export class UnitRenderer extends Component {
    */
   /**
    * PROG-2-12497：攻擊者閃光＋攻擊線，讓玩家看得出是誰打誰。
-   * 閃光只動攻擊者的 visualNode（不碰位移節點，移動中也不影響）；攻擊線是短暫的 Graphics，0.22 秒後自動移除。
+   * 閃光只動攻擊者的 visualNode（不碰位移節點，移動中也不影響）；攻擊線是短暫的 Graphics，0.22 秒後歸還 attackCuePool（重用，不每次新建）。
    */
   private playAttackerCue(attackerId: string | null, defenderId: string): void {
     if (!attackerId || attackerId === defenderId) return;
@@ -1270,17 +1278,21 @@ export class UnitRenderer extends Component {
     const from = aView.worldNode.worldPosition.clone();
     const to = dView.worldNode.worldPosition.clone();
     const s = parent.getWorldScale().x || 1;
-    const lineNode = new Node('AttackCueLine');
+    // 取出時 acquire 已重置縮放／角度；這裡重設會變的屬性並重畫（池內節點可能殘留上一次的線）
+    const lineNode = this.attackCuePool.acquire(parent);
     lineNode.layer = aView.worldNode.layer;
-    parent.addChild(lineNode);
     lineNode.setWorldPosition(from);
-    const g = lineNode.addComponent(Graphics);
+    const g = lineNode.getComponent(Graphics)!;
+    g.clear();
     g.lineWidth = 6;
     g.strokeColor = new Color(255, 233, 160, 230);
     g.moveTo(0, 0);
     g.lineTo((to.x - from.x) / s, (to.y - from.y) / s);
     g.stroke();
-    this.scheduler.schedule(220, () => { if (lineNode.isValid) lineNode.destroy(); });
+    this.scheduler.schedule(220, () => {
+      // 戰場已銷毀（池已 clear）時節點已不在池內，直接略過
+      if (lineNode.isValid && this.attackCuePool.owns(lineNode)) this.attackCuePool.release(lineNode);
+    });
   }
 
   public playHitAnimation(defenderId: string, _attackerId: string | null, opts?: { heavy?: boolean; lethal?: boolean; crit?: boolean; blocked?: boolean }): void {
@@ -2612,7 +2624,7 @@ export class UnitRenderer extends Component {
     this.spineUnits.abortDuel();
   }
 
-  onDestroy(): void { this.scheduler.clear(); this.spFloats.clear(); this.delays.cancelAll(); this.deployGate.cancelAll(); clearPendingTacticHit(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.releaseAllGroundShadows(); this.generalStandees.clear(); this.silhouettes.clear(); this.placeholders.destroy(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); this.arrowShots.dispose(); this.slashShots.dispose(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); this.releaseOwnedMaterials(); }
+  onDestroy(): void { this.scheduler.clear(); this.spFloats.clear(); this.attackCuePool.clear(); this.ringShells.clear(); this.raftShells.clear(); this.delays.cancelAll(); this.deployGate.cancelAll(); clearPendingTacticHit(); this.unsubVitality?.(); this.unsubVitality = null; this.spineUnits.clear(); this.releaseAllGroundShadows(); this.generalStandees.clear(); this.silhouettes.clear(); this.placeholders.destroy(); this.moveDust.destroy(); this.weatherFx.destroy(); this.attackVfx.destroy(); this.juiceFx.destroy(); this.castJuice.destroy(); this.tacticVfx.destroy(); this.arrowShots.dispose(); this.slashShots.dispose(); services().floatText?.setAvoidProvider(null); services().floatText?.setTimeScaleProvider(null); this.releaseOwnedMaterials(); }
 
   /** 戰場結束：釋放本類自建的共用材質（影子、陣營環、浮木、武將 toon）與網格。 */
   private releaseOwnedMaterials(): void {
@@ -2908,6 +2920,42 @@ export class UnitRenderer extends Component {
     this.projectToOverlay(worldPos, labelNode);
   }
 
+  /** 帶模型的兩個外殼節點走共用池；世界節點與 Visual 仍每次新建（特效與延遲回呼握著它們的引用） */
+  private readonly ringShells = new PageNodePool(() => this.newShellNode("FactionRing"), 24);
+  private readonly raftShells = new PageNodePool(() => this.newShellNode("Raft"), 24);
+
+  private newShellNode(name: string): Node {
+    const node = new Node(name);
+    node.layer = Layers.Enum.DEFAULT;
+    node.addComponent(MeshRenderer);
+    return node;
+  }
+
+  private mountUnitShell(worldNode: Node, faction: Faction): { ringNode: Node; raftNode: Node } {
+    // 陣營外發光環 Faction Ring
+    const ringNode = this.ringShells.acquire(worldNode);
+    // 稍微高於陰影避免 z-fighting，並壓扁
+    ringNode.setPosition(0, -(this.unitHeight * 0.5) + 0.02, 0);
+    ringNode.setScale(new Vec3(0.85, 0.2, 0.85)); // 縮小六邊形底盤
+    const ringMr = ringNode.getComponent(MeshRenderer)!;
+    ringMr.mesh = this.ringMesh ?? this.cubeMesh; // 若 mesh 初始化失敗仍有備案
+    ringMr.setSharedMaterial(this.getFactionRingMaterial(faction), 0);
+
+    const raftNode = this.raftShells.acquire(worldNode);
+    raftNode.setPosition(0, 0, 0);
+    const raftMr = raftNode.getComponent(MeshRenderer)!;
+    raftMr.mesh = this.cubeMesh ?? this.discMesh;
+    raftMr.setSharedMaterial(this.getFloodRaftMaterial(), 0);
+    raftNode.active = false;
+    return { ringNode, raftNode };
+  }
+
+  /** 要在 worldNode.destroy() 之前呼叫 */
+  private releaseUnitShell(view: { ringNode?: Node; raftNode?: Node }): void {
+    if (view.ringNode) this.ringShells?.release(view.ringNode);
+    if (view.raftNode) this.raftShells?.release(view.raftNode);
+  }
+
   private createUnitView(unit: TroopUnit): UnitView {
     this.heldPushes?.delete(unit.id); // 重開一場時沒播到的逼退不可留給新部隊
     this.ensureRoots();
@@ -2929,24 +2977,7 @@ export class UnitRenderer extends Component {
     // 陰影（blob shadow）：不再建立於整體 WorldNode，改為掛載在每個士兵腳下或將軍腳下，以避免位置偏差
     // -- 此段移除 --
 
-    // 陣營外發光環 Faction Ring
-    const ringNode = new Node("FactionRing");
-    ringNode.layer = Layers.Enum.DEFAULT;
-    worldNode.addChild(ringNode);
-    // 稍微高於陰影避免 z-fighting，並壓扁
-    ringNode.setPosition(0, -(this.unitHeight * 0.5) + 0.02, 0);
-    ringNode.setScale(new Vec3(0.85, 0.2, 0.85)); // 縮小六邊形底盤
-    const ringMr = ringNode.addComponent(MeshRenderer);
-    ringMr.mesh = this.ringMesh ?? this.cubeMesh; // 若 mesh 初始化失敗仍有備案
-    ringMr.setSharedMaterial(this.getFactionRingMaterial(unit.faction), 0);
-
-    const raftNode = new Node("Raft");
-    raftNode.layer = Layers.Enum.DEFAULT;
-    worldNode.addChild(raftNode);
-    const raftMr = raftNode.addComponent(MeshRenderer);
-    raftMr.mesh = this.cubeMesh ?? this.discMesh;
-    raftMr.setSharedMaterial(this.getFloodRaftMaterial(), 0);
-    raftNode.active = false;
+    const { ringNode, raftNode } = this.mountUnitShell(worldNode, unit.faction);
 
     // 合批圖層要排在徽章節點之前建立：武將名牌以「最上層部隊徽章節點」為基準往上排，才會蓋在圖層之上
     const badgeLayers = this.ensureBadgeLayers();
@@ -3056,6 +3087,11 @@ export class UnitRenderer extends Component {
   /** 佇列清空或治療要讓玩家看血條時：放掉所有淡出計數，名牌馬上開始淡回 */
   public releaseNameplateFade(): void { this.plateFadeAlive()?.releaseNow(); }
   /** 瞄準中的可選目標（單位 id 或 general:<faction>）；名牌規則見 nameplateShown */
+  /** 奧義前搖凍結名單：名單內單位的骨骼動畫暫停（空陣列即解除）。只影響演出。 */
+  public setUltFreezeIds(ids: readonly string[]): void {
+    this.spineUnits.setFrozenIds(ids);
+  }
+
   public setPlateFocus(ids: readonly string[]): void {
     this.plateFocus.clear();
     for (const id of ids) this.plateFocus.add(id);

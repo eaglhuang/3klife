@@ -49,7 +49,7 @@
             "name": "BtnDispBack",
             "id": "btnDispBack",
             "widget": {
-              "left": 28,
+              "right": 28,
               "top": 26
             },
             "width": 230,
@@ -77,7 +77,7 @@
             "id": "dispTitle",
             "widget": {
               "top": 34,
-              "left": 290
+              "left": 58
             },
             "height": 56,
             "text": "",
@@ -90,7 +90,7 @@
             "id": "dispPager",
             "widget": {
               "top": 94,
-              "left": 290
+              "left": 58
             },
             "height": 34,
             "text": "",
@@ -103,7 +103,7 @@
             "id": "dispGold",
             "widget": {
               "top": 34,
-              "right": 84
+              "right": 274
             },
             "height": 44,
             "text": "",
@@ -116,7 +116,7 @@
             "id": "dispTroops",
             "widget": {
               "top": 90,
-              "right": 84
+              "right": 274
             },
             "height": 44,
             "text": "",

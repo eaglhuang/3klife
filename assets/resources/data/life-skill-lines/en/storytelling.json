@@ -219,11 +219,6 @@
     "good": "They're all laughing. This part came out well.",
     "fail_or_idle": "Lost track of what comes next. Let me think."
   },
-  "fu-shou": {
-    "start": "Got an old tale today. Come sit closer and listen.",
-    "good": "Folks clapped at that part. Told it well.",
-    "fail_or_idle": "Forgot a line halfway. Let me sip water and go on."
-  },
   "fu-tong": {
     "start": "Sit down, everyone. I've got a good one for you today.",
     "good": "Got to the stirring part and the crowd clapped loud.",

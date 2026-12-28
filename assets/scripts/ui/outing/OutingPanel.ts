@@ -13,6 +13,7 @@ import { BlockInputEvents, Button, Color, Graphics, Label, Node, Rect, screen, S
 import { AvatarFrame } from '../components/AvatarFrame';
 import { applyAvatarKeepRatio } from '../components/AvatarContain';
 import { MISSION_ICON_SHEET_PATH, missionIconRect, type MissionIcon } from '../mission/MissionIconModel';
+import { borrowFrameInto } from '../core/AvatarBorrows';
 import { services } from '../../core/managers/ServiceLoader';
 import { computeSafeInsets } from '../../shared/cutin/cutinSupport';
 import {
@@ -340,8 +341,9 @@ export class OutingPanel {
         const u = this._u;
         const sprite = this._spriteOn(node, w * u, h * u);
         // 走統一資源層（與統一領獎同款）：會補 texture 路徑，單純 /spriteFrame 讀不到時不留空框
-        services().resource.loadSpriteFrame(path).then((frame) => {
-            if (!node.isValid) return;
+        // 面板收掉（節點銷毀）就歸還
+        borrowFrameInto(node, services().resource, path).then((frame) => {
+            if (!node.isValid || !frame) return;
             applyAvatarKeepRatio(sprite, frame, { w: w * u, h: h * u });
         }).catch(() => {
             if (node.isValid) node.active = false;

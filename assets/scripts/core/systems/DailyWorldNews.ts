@@ -75,7 +75,7 @@ export function storeSeasonWorldNews(report: SeasonWorldReport): WorldNewsState 
 /**
  * 標題的四語系版本：查不到譯文、或佔位值缺漏時，退回季報原文（zh-TW）。
  */
-function headlineOf(source: WorldNewsSource, locale: string): string {
+export function headlineOf(source: WorldNewsSource, locale: string): string {
     if (!source.headlineKey) return source.message;
     const template = worldEventText(source.headlineKey, locale);
     if (template === source.headlineKey) return source.message;

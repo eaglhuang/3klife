@@ -219,11 +219,6 @@
     "good": "Muscles loosened up. You should feel a lot better.",
     "fail_or_idle": "Pressed too hard, my hands need a rest."
   },
-  "fu-shou": {
-    "start": "Neck and shoulders are the stiffest. I'll press and loosen them.",
-    "good": "There, all loosened up? You look much better already.",
-    "fail_or_idle": "Pressed too hard. They're yelling about the pain."
-  },
   "fu-tong": {
     "start": "Rub your palms warm, then work out from the shoulders and neck.",
     "good": "Muscles loosened up. You should feel much better now.",

@@ -1,4 +1,4 @@
-import { _decorator, BlockInputEvents, Button, Label, Node, UIOpacity } from 'cc';
+import { _decorator, BlockInputEvents, Button, Label, Node, UIOpacity, UITransform } from 'cc';
 import { CompositePanel } from '../core/CompositePanel';
 import type { UITemplateBinder } from '../core/UITemplateBinder';
 import type { ChildPanelBase } from '../core/ChildPanelBase';
@@ -12,15 +12,28 @@ import {
 } from './GeneralDetailOverviewMapper';
 import { GeneralDetailChromePresenter, TAB_ORDER, OPTIONAL_TABS, DS3_TAB_BUTTON_NODE, type TabKey } from './character-ds3/GeneralDetailChromePresenter';
 import { CharacterDs3EquipChild } from './character-ds3/CharacterDs3EquipChild';
-import { syncGearPageSkin } from '../general-detail/GearPageDs3Skin';
+import { dropGearPageSkin, syncGearPageSkin } from '../general-detail/GearPageDs3Skin';
 import { GearSlotPickController } from '../core/GearSlotPickController';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { CocosCompositeRenderer } from '../platform/cocos/CocosCompositeRenderer';
 import { UIVariantRouter } from '../core/UIVariantRouter';
 import { closeGeneralDetailPortraitScreen, openGeneralDetailPortraitScreen } from '../general-detail/GeneralDetailPortraitWire';
 import { mountBackButton, type UiBackButtonHandle } from '../kit/UiBackButton';
+import { attachArrearsBadgeBesideName, currentArrearsBadgeViews } from '../core/ArrearsBadgeController';
 
 const { ccclass } = _decorator;
+
+/** 詳情頁的姓名節點：舊版為 HeaderRow/NameTitleColumn/NameTitleRow/NameLabel，DS3 為 OverviewName。 */
+function findNameLabelNode(root: Node): Node | null {
+    const stack: Node[] = [root];
+    while (stack.length > 0) {
+        const node = stack.pop()!;
+        if (node.name === 'OverviewName') return node;
+        if (node.name === 'NameLabel' && node.parent?.name === 'NameTitleRow') return node;
+        stack.push(...node.children);
+    }
+    return null;
+}
 
 type UnifiedOverviewContentState = GeneralDetailOverviewContentState;
 
@@ -163,6 +176,7 @@ export class GeneralDetailComposite extends CompositePanel {
             if (!this.isValid) return;
             this._applyDs3PortraitChrome(overview);
             (this.node as Node & { __generalDetailReadyTab?: string }).__generalDetailReadyTab = entryTab;
+            await this._refreshArrearsBadge(config.id);
             UCUFLogger.info(LogCategory.LIFECYCLE, '[GeneralDetailComposite] DS3 show complete', {
                 generalId: config.id,
                 nodeActive: this.node.active,
@@ -184,6 +198,7 @@ export class GeneralDetailComposite extends CompositePanel {
         });
         await this._switchToTab(entryTab);
         (this.node as Node & { __generalDetailReadyTab?: string }).__generalDetailReadyTab = entryTab;
+        await this._refreshArrearsBadge(config.id);
 
         // 確保 GeneralDetailRoot 的 UIOpacity 為完全不透明
         // playEnterTransition 在 Editor Preview 中 tween 可能不執行，導致 opacity 停在 0
@@ -208,7 +223,16 @@ export class GeneralDetailComposite extends CompositePanel {
 
     public hide(): void {
         closeGeneralDetailPortraitScreen();
+        dropGearPageSkin(this.node);
         this.node.active = false;
+    }
+
+    /** 姓名旁的欠薪／快離職徽章（PROG-2-10838）；找不到姓名節點就略過。 */
+    private async _refreshArrearsBadge(generalId: string): Promise<void> {
+        const nameLabel = findNameLabelNode(this.node);
+        if (!nameLabel) return;
+        const view = (await currentArrearsBadgeViews()).get(generalId);
+        attachArrearsBadgeBesideName(nameLabel, view, nameLabel.getComponent(UITransform)?.height ?? 40);
     }
 
     public requestClose(): void {
@@ -247,6 +271,8 @@ export class GeneralDetailComposite extends CompositePanel {
 
     protected onDestroy(): void {
         closeGeneralDetailPortraitScreen();
+        dropGearPageSkin(this.node);
+        this._chrome.dispose();
         this._backHandle?.destroy();
         this._backHandle = null;
         if ((this.node as Node & { isValid?: boolean }).isValid) {
@@ -341,7 +367,7 @@ export class GeneralDetailComposite extends CompositePanel {
         if (!this.isValid) return;
         this._syncDs3TabVisualState();
         // 橫拿「寶」頁整頁換材質；離開分頁或直拿會還原
-        syncGearPageSkin(this.node, tab);
+        if (this.node.active) syncGearPageSkin(this.node, tab); // 切頁途中關掉就不要再借圖
         this._syncLineageEntry();
         this.onDs3TabSwitched?.(tab);
     }

@@ -243,7 +243,7 @@ export const INSTRUCTOR_GACHA_TEXT: Record<string, string> = {
     'instructor.gacha.confirm.ok': '確定',
     'instructor.gacha.confirm.cancel': '取消',
     'instructor.gacha.pity.progress': '再 {0} 抽必出 SSR',
-    'instructor.gacha.short.title': '靈玉不足',
+    'instructor.gacha.short.title': '靈玉不夠',
     'instructor.gacha.short.by': '還差 {0} 靈玉',
     'instructor.gacha.short.close': '知道了',
     'instructor.gacha.result.new': '新',

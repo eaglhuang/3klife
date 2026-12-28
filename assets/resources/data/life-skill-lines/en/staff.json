@@ -219,11 +219,6 @@
     "good": "Staff spins round smooth. Strikes are crisp, nice.",
     "fail_or_idle": "Staff went wide and hit the pillar. Pause a moment."
   },
-  "fu-shou": {
-    "start": "Get a feel for the staff, then run through the moves.",
-    "good": "Staff whistles through the air. Hits clean.",
-    "fail_or_idle": "Staff flew out of my hands. Nearly hit my foot."
-  },
   "fu-tong": {
     "start": "Weigh the staff in hand. Feels right, let's practice.",
     "good": "That sweep landed clean with plenty of force.",

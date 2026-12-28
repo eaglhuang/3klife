@@ -44,7 +44,7 @@
     },
     "domestic.backdrop": {
       "kind": "sprite-frame",
-      "path": "sprites/ui_bg/domestic_bg",
+      "path": "sprites/ui_bg/domestic_bg", "loadOnShow": true,
       "expectedWidth": 1280,
       "expectedHeight": 720
     },

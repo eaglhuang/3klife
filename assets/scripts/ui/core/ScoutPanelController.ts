@@ -22,6 +22,7 @@ import { OUTMATCHED_RATIO } from '../../core/systems/DefeatDiagnosis';
 import { resolveEnemyReserve } from '../../core/systems/QuickResolveGate';
 import { createSortieState, type CreateSortieInput } from '../../core/systems/SortieDeploy';
 import { buildScoutPanelIntel, type ScoutEnemyLeader, type ScoutPanelIntel } from '../../core/systems/ScoutIntel';
+import { buildGapOwnerGroups, GAP_OWNER_SHOWN_LIMIT, type GapOwnerGroup, type GapOwnerSource } from '../../core/systems/ScoutGapOwners';
 
 export interface ScoutPanelView {
     texts: Record<string, string>;
@@ -37,7 +38,20 @@ export interface LobbyScout {
     weatherLine?: string;
     /** 推薦對策槽數與主將可裝槽數（關卡設計 §E，PROG-2-11212）；純提示，不影響能否出征 */
     slots?: LoadoutSlotGap;
+    /** 每個缺口標籤擁有該戰法的我方武將（未傳名冊時省略） */
+    gapOwners?: GapOwnerGroup[];
 }
+
+/** 文案的 zh-TW 預設；實際顯示走 i18n 的 scout.gapOwner* 鍵，查不到才用這裡 */
+const GAP_OWNER_TEXTS = {
+    gapOwnerLine: '{0}：{1}',
+    gapOwnerEntry: '{0}（{1}・{2}）',
+    gapOwnerMore: '等 {0} 人',
+    gapOwnerNone: '{0}：目前無人擁有',
+    gapOwnerStatusAvailable: '可出征',
+    gapOwnerStatusBusy: '忙碌中',
+    gapOwnerStatusUnavailable: '暫不可出征',
+} as const;
 
 /** 雙方兵力；敵軍明顯較多時出征鈕旁提醒一句，不擋出征 */
 export interface ScoutTroops { player: number; enemy: number }
@@ -150,6 +164,7 @@ export function buildLobbyScout(
     tagTable: TacticCounterTagTable,
     weatherLine?: string,
     leadIntelligence?: number,
+    owners?: { sources: readonly GapOwnerSource[]; nameOf: (tacticId: string) => string },
 ): LobbyScout {
     const required = encounter.requiredLoadout ?? [];
     const recommended = encounter.highlyRecommendedLoadout ?? [];
@@ -165,7 +180,8 @@ export function buildLobbyScout(
     const slots = hasSlotRule && leadIntelligence !== undefined
         ? loadoutSlotGapOf(leadIntelligence, recommendedSlotCountOf(encounter.recommendedSlotCount, required))
         : undefined;
-    return { intel, hasRecommendation: required.length + recommended.length > 0, ...(weatherLine ? { weatherLine } : {}), ...(slots ? { slots } : {}) };
+    const gapOwners = owners ? buildGapOwnerGroups(check.gaps, owners.sources, tagTable, owners.nameOf) : undefined;
+    return { intel, hasRecommendation: required.length + recommended.length > 0, ...(weatherLine ? { weatherLine } : {}), ...(slots ? { slots } : {}), ...(gapOwners ? { gapOwners } : {}) };
 }
 
 function enemyText(leader: ScoutEnemyLeader | null): string {
@@ -204,6 +220,38 @@ export class ScoutPanelController {
         const found = this._lookup ? this._lookup(`scout.${key}`, ...args) : '';
         const text = found && found !== `scout.${key}` ? found : SCOUT_PANEL_TEXTS[key];
         return args.reduce((line, value, index) => line.replace(`{${index}}`, value), text);
+    }
+
+    /** 推薦檢核說明：有缺口時接上每個缺口的擁有者（最多列 3 人，其餘「等 N 人」） */
+    private _loadoutHelpText(intel: ScoutPanelIntel | null, scout: LobbyScout | null): string {
+        if (!intel || intel.loadoutGaps.length === 0) return this._text('loadoutHelpDefault');
+        const base = this._text('loadoutHelp', intel.loadoutGaps.join('、'));
+        const owners = (scout?.gapOwners ?? []).map((group) => this._gapOwnerLine(group));
+        return [base, ...owners].join('\n');
+    }
+
+    private _gapOwnerLine(group: GapOwnerGroup): string {
+        const label = this._gapLabel(group.tag);
+        if (group.owners.length === 0) return this._format('gapOwnerNone', GAP_OWNER_TEXTS.gapOwnerNone, label);
+        const shown = group.owners.slice(0, GAP_OWNER_SHOWN_LIMIT).map((owner) => {
+            const status = this._format(
+                owner.status === 'available' ? 'gapOwnerStatusAvailable' : owner.status === 'busy' ? 'gapOwnerStatusBusy' : 'gapOwnerStatusUnavailable',
+                owner.status === 'available' ? GAP_OWNER_TEXTS.gapOwnerStatusAvailable : owner.status === 'busy' ? GAP_OWNER_TEXTS.gapOwnerStatusBusy : GAP_OWNER_TEXTS.gapOwnerStatusUnavailable,
+            );
+            return this._format('gapOwnerEntry', GAP_OWNER_TEXTS.gapOwnerEntry, owner.name, owner.tacticNames.join('、'), status);
+        });
+        const more = group.owners.length > GAP_OWNER_SHOWN_LIMIT
+            ? '、' + this._format('gapOwnerMore', GAP_OWNER_TEXTS.gapOwnerMore, String(group.owners.length))
+            : '';
+        return this._format('gapOwnerLine', GAP_OWNER_TEXTS.gapOwnerLine, label, shown.join('、') + more);
+    }
+
+    /** 以 i18n scout.<key> 取字串並代入 {0}{1}…；查不到就用 fallback 模板 */
+    private _format(key: keyof typeof GAP_OWNER_TEXTS, fallback: string, ...args: string[]): string {
+        const i18nKey = `scout.${key}`;
+        const found = this._lookup ? this._lookup(i18nKey, ...args) : i18nKey;
+        if (found && found !== i18nKey) return found;
+        return args.reduce((text, arg, index) => text.replace(`{${index}}`, arg), fallback);
     }
 
     /** 缺口標籤改白話：「破城（攻城門用）」；查不到白話就只顯示標籤本身 */
@@ -321,7 +369,7 @@ export class ScoutPanelController {
                 scoutRiskBody: intel && intel.riskTags.length > 0 ? intel.riskTags.map((tag) => `【${tag}】`).join(' ') : tx('noIntel'),
                 // 槽位提示接在標題後同一行（沿用既有欄位，不動版面）
                 scoutLoadoutHeading: slotLine ? `${tx('loadoutHeading')}　${slotLine}` : tx('loadoutHeading'),
-                scoutLoadoutHelp: intel?.loadoutGaps.length ? this._text('loadoutHelp', intel.loadoutGaps.join('、')) : tx('loadoutHelpDefault'),
+                scoutLoadoutHelp: this._loadoutHelpText(intel, scout),
                 scoutLoadoutReady: tx('loadoutReady'),
                 scoutLoadoutMissing: this._text('loadoutMissing', gaps),
                 scoutLoadoutRisk: this._text('loadoutRisk', gaps),

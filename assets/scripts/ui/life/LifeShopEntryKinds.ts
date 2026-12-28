@@ -8,6 +8,7 @@
  *  - 額外入口 ≤2 顆：原本的大按鈕版面；≥3 顆：分頁附圖大按鈕（一頁最多 4 顆，「更多」換頁）；
  *  - 沒有入口：有美術只剩「進去看看」，沒有美術才走舊對話框。
  */
+import { LIFE_GRANARY_ENABLED } from './LifeGranaryModel';
 import shopGamesJson from '../../../resources/data/life-shop-games.json';
 import lifeShopConsumeJson from '../../../resources/data/life-shop-consume.json';
 import lifeStorytellerJson from '../../../resources/data/life-storyteller-listen.json';
@@ -57,6 +58,8 @@ export interface ShopEntryInput {
     hasArt: boolean;
     /** 本店的練習點 id（skill id，已排除 tofu）；只有雜貨鋪的選單會列出 */
     practiceSpotIds: readonly string[];
+    /** 糧倉鈕是否掛出；不給就看 LIFE_GRANARY_ENABLED（預設關） */
+    granary?: boolean;
 }
 
 type GameRow = { game: string } | undefined;
@@ -107,6 +110,7 @@ export function shopEntryItems(input: ShopEntryInput): ShopEntryItem[] | null {
     if (f.game) out.push({ id: 'play', kind: 'play' });
     if (f.sellHere) {
         out.push({ id: 'market_sell', kind: 'extra' });
+        if (input.granary ?? LIFE_GRANARY_ENABLED) out.push({ id: 'granary', kind: 'extra' });
         out.push({ id: 'listing_board', kind: 'extra' });
     }
     if (f.sellHere || f.consume || f.story || f.work || f.trade || f.bank) {

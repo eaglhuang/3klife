@@ -1,0 +1,9 @@
+{
+  "task": "v66-save-failed",
+  "requests": [
+    { "key": "ui.save_failed.hint", "zhTW": "進度還沒存好，請清出儲存空間", "screen": "save", "maxWidth": 16, "note": "使用者未看過。Persistent one-line hint while saving fails." },
+    { "key": "ui.save_failed.season_body", "zhTW": "已經換季，但還沒存好。清出儲存空間後再存一次。", "screen": "save", "maxWidth": 40, "note": "使用者未看過。Modal body after a season advanced but could not be saved." },
+    { "key": "ui.save_failed.retry", "zhTW": "再存一次", "screen": "save", "maxWidth": 8, "note": "使用者未看過。Button." },
+    { "key": "ui.save_failed.saved", "zhTW": "已經存好了", "screen": "save", "maxWidth": 10, "note": "使用者未看過。Toast after retry succeeds." }
+  ]
+}

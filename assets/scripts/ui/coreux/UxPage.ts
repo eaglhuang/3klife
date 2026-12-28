@@ -27,6 +27,8 @@ export class UxPage {
         this.node.addComponent(BlockInputEvents);
         this._painter = new UxPainter(this.node, onAction);
         this.node.on(Node.EventType.SIZE_CHANGED, () => { if (this.node.active) this.render(); });
+        // 沒走 hide() 就被銷毀（換場景、父層收掉）時也要把借的圖還掉
+        this.node.on(Node.EventType.NODE_DESTROYED, () => this._painter.clear());
         this.node.active = false;
     }
 

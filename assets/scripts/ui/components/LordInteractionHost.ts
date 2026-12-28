@@ -1,4 +1,5 @@
 import { _decorator, Canvas, Component, UITransform } from 'cc';
+import type { LordFixMode, LordTr } from '../core/LordFixRules';
 import { services } from '../../core/managers/ServiceLoader';
 import { EVENT_WORLD_SEASON_REPORT, type SeasonWorldReport } from '../../core/systems/WorldStageTypes';
 import type { LordLineService } from '../../core/dialogue/LordLineService';
@@ -8,6 +9,8 @@ import { hasBlockingPopup, LordInteractionGate } from '../core/LordInteractionGa
 import { LordVisitPending } from '../core/LordVisitPending';
 import { dropChosenLordEvent, dropSupersededLordReports, toPendingLordReport, type PendingLordReport } from '../core/LordVisitStore';
 import { LordInteractionPanel, mountLordInteractionPanelRuntime } from './LordInteractionPanel';
+import { digestViewPort, visitDigestEnabled } from './LordVisitDigest';
+import { PREVIEW } from 'cc/env';
 
 const { ccclass, property } = _decorator;
 
@@ -24,6 +27,7 @@ export interface LordInteractionHostBinding {
     applyNationDelta: (factionId: string, stat: string, delta: number) => void;
     /** 宣戰「請盟友」用：與玩家關係最好、且不是宣戰方的國家 id。 */
     bestAllyOf?: (excludeNationId: string) => string | null;
+    fix?: { mode: LordFixMode; tr: LordTr };
     /** 是否有彈窗要先讓位（預設：看大廳 Canvas 底下季節事件／內政結果彈窗是否開著）。 */
     isBlocked?: () => boolean;
     /** 其他由 UIManager 管理的彈窗是否開著（例如 SeasonReport）；預設讓位判斷會一併參考（PROG-2-11844） */
@@ -86,6 +90,13 @@ export class LordInteractionHost extends Component {
                 this._visits?.settle();
             },
         };
+        const digest = visitDigestEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search);
+        const shownPort = !digest ? port : digestViewPort(port, {
+            panel: panelNode,
+            screen: this.node.parent ?? this.node,
+            upcoming: () => this._flow?.upcoming() ?? [],
+            open: (onChoose) => { this._onChoose = onChoose; this._gate?.request(true); },
+        });
         const own: PendingLordReport[] = [];
         const store = binding.pendingStore ?? (() => own);
         this._flow = new LordInteractionFlow({
@@ -97,8 +108,9 @@ export class LordInteractionHost extends Component {
             pickLine: (lordId, kind, phase) => binding.lines.pick(lordId, kind, phase),
             applyPlayerDelta: binding.applyPlayerDelta,
             applyNationDelta: binding.applyNationDelta,
+            fix: binding.fix,
             bestAllyOf: binding.bestAllyOf,
-            view: port,
+            view: shownPort,
             schedule: (fn, seconds) => { this.scheduleOnce(fn, seconds); },
         });
         this._visits = new LordVisitPending<PendingLordReport>({
@@ -108,7 +120,9 @@ export class LordInteractionHost extends Component {
             canPresent: () => this._flow !== null && this.panel !== null,
             present: (reports) => {
                 let added = 0;
-                for (const report of reports) added += this._flow?.onSeasonReport(report) ?? 0;
+                // 合一頁時積下的幾季要一次排進去，第一次顯示才看得到全部
+                const batches = digest && reports.length > 1 ? [{ season: reports[0].season, events: reports.flatMap((r) => r.events) }] : reports;
+                for (const report of batches) added += this._flow?.onSeasonReport(report) ?? 0;
                 return added;
             },
             schedule: (fn, seconds) => {

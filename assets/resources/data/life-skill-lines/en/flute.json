@@ -219,11 +219,6 @@
     "good": "Tone rings clear. That passage came out well enough.",
     "fail_or_idle": "Bad breath change, cracked a note. Embarrassing."
   },
-  "fu-shou": {
-    "start": "Keep the breath even on the flute. Start the note soft.",
-    "good": "That run came out smooth. Sounds pretty good.",
-    "fail_or_idle": "Note drifted off pitch. This flute is hard to handle."
-  },
   "fu-tong": {
     "start": "Flute to my lips, test a note first.",
     "good": "Tune played smooth. Sounds pleasant to the ear.",

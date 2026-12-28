@@ -222,6 +222,11 @@ export class AnnualGeneralLedger {
     }
   }
 
+  /** 只換年份、不清數據（舊檔補做上一年典禮時，本年已有進展） */
+  public carryToYear(year: number): void {
+    this._currentYear = year;
+  }
+
   /**
    * 取得指定年度歷史快照
    */

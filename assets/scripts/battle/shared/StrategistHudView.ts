@@ -21,7 +21,7 @@ export interface StrategistHudView {
 export function strategistHudViewOf(input: StrategistHudInput, wisdomMeter: number, tr?: HudLabelTranslate): StrategistHudView {
     return {
         summaryText: strategistHudBannerLine(input, tr),
-        wisdomText: wisdomMeterText(wisdomMeter),
+        wisdomText: wisdomMeterText(wisdomMeter, tr),
         wisdomValueText: wisdomMeterValueText(wisdomMeter),
         wisdomRatio: wisdomFillRatio(wisdomMeter),
     };

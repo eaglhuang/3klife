@@ -47,6 +47,7 @@
           {
             "type": "button",
             "name": "BtnShopBack",
+            "touchMin": 122,
             "id": "btnShopBack",
             "widget": {
               "right": 28,
@@ -982,6 +983,7 @@
               {
                 "type": "button",
                 "name": "BtnShopNo",
+                "touchMin": 122,
                 "id": "btnShopNo",
                 "widget": {
                   "bottom": 28,
@@ -1009,6 +1011,7 @@
               {
                 "type": "button",
                 "name": "BtnShopYes",
+                "touchMin": 122,
                 "id": "btnShopYes",
                 "widget": {
                   "bottom": 28,

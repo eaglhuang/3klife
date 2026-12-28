@@ -3406,24 +3406,6 @@
       "isHistorical": true
     },
     {
-      "uid": "fu-shou",
-      "name": "傅肜",
-      "faction": "shu",
-      "rarityTier": "rare",
-      "layerKey": "L2",
-      "role": "Combat",
-      "characterCategory": "general",
-      "str": 72,
-      "int": 48,
-      "lea": 62,
-      "pol": 40,
-      "cha": 63,
-      "luk": 45,
-      "ep": 59,
-      "gender": "男",
-      "isHistorical": true
-    },
-    {
       "uid": "sun-sheng",
       "name": "孫盛",
       "faction": "wu",

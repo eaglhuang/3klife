@@ -68,11 +68,11 @@ export function createFirstYearSummerWinterSuite(): TestSuite {
         for (const season of [1, 3]) assert.equals(null, card(season, doneThrough(season)).nextAction);
     });
 
-    suite.test('冬天夜襲打完：提送年禮，鈕仍是推進季節；夜襲前不換字', () => {
+    suite.test('冬天夜襲打完：提送年禮，鈕仍是推進一季；夜襲前不換字', () => {
         const before = card(4, doneThrough(3));
         assert.isFalse(year1PortraitLines(before).second.includes('年禮'));
         const after = card(4, doneThrough(4));
-        assert.equals('送禮，再推進季節', year1PortraitLines(after).second);
+        assert.equals('送禮，再推進一季', year1PortraitLines(after).second);
         assert.equals('season', after.nextAction);
         const fit = year1CardFit(null, 0.36);
         for (const view of [after, card(2, doneThrough(2))]) assert.isTrue(year1PortraitLines(view).second.length * fit.font <= fit.textWidth, year1PortraitLines(view).second);

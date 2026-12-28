@@ -1,0 +1,33 @@
+{
+  "task": "PROG-hardcoded-battle-1229a",
+  "requests": [
+    {
+      "key": "battle.awakening.reveal_line",
+      "zhTW": "🔓 鎖頭碎裂！【覺醒】{0}",
+      "screen": "battle",
+      "maxWidth": 20,
+      "note": "戰後結算窗的覺醒揭示追加行；{0} 是武將的覺醒名。保留 🔓、【】與 ！。語氣短促、有破鎖感。"
+    },
+    {
+      "key": "battle.awakening.freeze_title",
+      "zhTW": "🔓 {0} 覺醒！",
+      "screen": "battle",
+      "maxWidth": 16,
+      "note": "戰場覺醒定格演出的大字標題；{0} 是武將名。保留 🔓 與 ！。"
+    },
+    {
+      "key": "battle.strategist.wisdom_meter",
+      "zhTW": "智謀 {0}/{1}",
+      "screen": "battle",
+      "maxWidth": 10,
+      "note": "軍師 HUD 與戰報的智謀能量數值；{0} 是目前值，{1} 是滿格值（100）。「智謀」是能量名稱，譯成該語系的對應詞；保留斜線與順序。"
+    },
+    {
+      "key": "battle.skill_banner.more",
+      "zhTW": "{0} 等 {1} 招",
+      "screen": "battle",
+      "maxWidth": 18,
+      "note": "戰場中央招式名橫幅，招式超過上限時的省略寫法；{0} 是前面列出的招式名（用「・」相連），{1} 是招式總數。"
+    }
+  ]
+}

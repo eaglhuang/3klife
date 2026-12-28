@@ -127,11 +127,15 @@ function toast(t: { key: string; fallback: string }): void {
 
 /** 出戰前（大廳出戰、開機）與戰場接續都呼叫這裡；不扣任何出戰成本 */
 export async function gateUnfinishedBattle(enterBattle: (entry: unknown) => void, now: () => number = Date.now): Promise<UnfinishedGate> {
+    // 另一個分頁已有較新進度：不接手、不計次數、不清暫存（那一頁可能正在打）
+    if (services().saveStaleTab) return 'free';
     if (replayFailed) {
         replayFailed = false;
         toast({ key: 'ui.battle_resume.replay_failed', fallback: '上一場戰鬥重播對不上，已收掉' });
         return 'free';
     }
+    // 落後的分頁指紋一定不合，不可拿它丟別頁的暫存或開新戰；擋畫面彈窗會自己出現
+    if (battleResumeEnabled() && await services().checkStaleTab()) return 'held';
     let state = unfinishedBattle(now());
     if (state.kind === 'save-first') {
         await services().session.flushBattleClaim?.().catch(() => undefined);
@@ -149,7 +153,8 @@ export async function gateUnfinishedBattle(enterBattle: (entry: unknown) => void
 export function lobbyBattleResumeCore(enterBattle: (entry: unknown) => void, now: () => number = Date.now): BattleResumeCore {
     const load = (): BattleResumeSnapshot | { reason: BattleResumeRejectReason } | null => {
         const storage = firstSightStorage();
-        if (!battleResumeEnabled() || heldUnsaved()) return null;
+        // 落後的分頁不可動暫存：那是另一個分頁的
+        if (!battleResumeEnabled() || services().saveStaleTab || heldUnsaved()) return null;
         const read = readBattleResume(storage, now(), RULE_VER, storedSaveKey(), services().session.savedBattleClaimId);
         if (read.status === 'none') return null;
         if (read.status === 'ok') return read.snapshot;
@@ -167,6 +172,7 @@ export function lobbyBattleResumeCore(enterBattle: (entry: unknown) => void, now
     return {
         check: async () => {
             pending = null;
+            if (battleResumeEnabled()) await services().checkStaleTab();
             // 上一場結好沒寫成功：先補寫，寫成了暫存自然當已結清掉
             await services().session.flushBattleClaim?.().catch(() => undefined);
             if (replayFailed) { replayFailed = false; return { kind: 'rejected', reason: 'mismatch' }; }
@@ -216,6 +222,12 @@ export class BattleResumeRecorder {
         if (!rematch) pending = null;
         this.eligible = battleResumeEnabled() && !capture && entry.entrySource !== 'qa' && entry.entrySource !== 'preview' && entry.tutorial !== true;
         if (!this.eligible) return;
+        // 另一個分頁已有較新進度：不接手、不清暫存，回大廳看提示
+        if (services().saveStaleTab) {
+            this.refused = true;
+            this.eligible = false;
+            return;
+        }
         if (!this.resuming && !rematch) {
             const state = unfinishedBattle();
             if (state.kind === 'save-first') { this.refuse(SAVE_FIRST_TOAST); return; }

@@ -1,0 +1,54 @@
+{
+  "task": "season-friendship-cap",
+  "requests": [
+    {
+      "key": "ui.friendship.season_full",
+      "zhTW": "這一季你們已經很熟了，下季再聚",
+      "screen": "friendship_toast",
+      "maxWidth": 18,
+      "note": "本季好感淨增加已到上限時的提示"
+    },
+    {
+      "key": "ui.friendship.season_full_gift",
+      "zhTW": "這一季已經很熟了，禮物先留著",
+      "screen": "gift_window",
+      "maxWidth": 18,
+      "note": "上限已滿時送禮：擋下、不扣禮物"
+    },
+    {
+      "key": "ui.friendship.season_partial_gift",
+      "zhTW": "這一季快滿了，這次只會加 {0}",
+      "screen": "gift_window",
+      "maxWidth": 18,
+      "note": "送作品會超過上限時的確認"
+    },
+    {
+      "key": "ui.friendship.season_partial_prisoner",
+      "zhTW": "這次只會加 {0}，再按一次送出",
+      "screen": "prisoner",
+      "maxWidth": 18,
+      "note": "俘虜送禮會超過上限時的提示"
+    },
+    {
+      "key": "ui.friendship.gift_send",
+      "zhTW": "還是送",
+      "screen": "gift_window",
+      "maxWidth": 5,
+      "note": "確認送出"
+    },
+    {
+      "key": "ui.friendship.gift_hold",
+      "zhTW": "先留著",
+      "screen": "gift_window",
+      "maxWidth": 5,
+      "note": "取消送禮"
+    },
+    {
+      "key": "ui.friendship.season_full_badge",
+      "zhTW": "本季已滿",
+      "screen": "general_detail",
+      "maxWidth": 6,
+      "note": "好感數字旁的標示"
+    }
+  ]
+}

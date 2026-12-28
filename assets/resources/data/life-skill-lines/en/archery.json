@@ -219,11 +219,6 @@
     "good": "Arrow hit dead center. My hand's steady today.",
     "fail_or_idle": "Missed by an inch. Must be the wind."
   },
-  "fu-shou": {
-    "start": "Draw steady and keep your eye on the center.",
-    "good": "Dead center! That shot's a beauty!",
-    "fail_or_idle": "Missed again. Need more pull strength."
-  },
   "fu-tong": {
     "start": "Draw the bow, breathe in, aim at the target first.",
     "good": "Arrow hit dead center. The men are cheering.",

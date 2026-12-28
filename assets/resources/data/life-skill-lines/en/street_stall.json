@@ -219,11 +219,6 @@
     "good": "Business is good, sold out quick.",
     "fail_or_idle": "Few people today. I'll close up and wait a bit."
   },
-  "fu-shou": {
-    "start": "Stall's set up. Let's see if any customers come by.",
-    "good": "Sold everything. Good day's take.",
-    "fail_or_idle": "Nobody came by all day. Better pack up."
-  },
   "fu-tong": {
     "start": "Stall's set up, goods lined neatly. Let's open.",
     "good": "Good day for trade. Nearly sold out.",

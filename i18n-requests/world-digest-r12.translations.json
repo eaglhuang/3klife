@@ -1,0 +1,9 @@
+{
+  "task": "world-digest-r12",
+  "note": "大廳天下大勢清單（預覽）",
+  "translations": {
+    "zh-CN": { "ui.world_digest.button": "天下大势", "ui.world_digest.title": "本季天下大势", "ui.world_digest.mine": "【与你有关】{0}", "ui.world_digest.row": "・{0}", "ui.world_digest.empty": "这一季还没有天下消息" },
+    "en": { "ui.world_digest.button": "Realm News", "ui.world_digest.title": "This Season in the Realm", "ui.world_digest.mine": "[Involves you] {0}", "ui.world_digest.row": "- {0}", "ui.world_digest.empty": "No news from the realm this season" },
+    "ja": { "ui.world_digest.button": "天下情勢", "ui.world_digest.title": "今季の天下情勢", "ui.world_digest.mine": "【関係あり】{0}", "ui.world_digest.row": "・{0}", "ui.world_digest.empty": "今季はまだ天下の知らせがありません" }
+  }
+}

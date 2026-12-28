@@ -45,6 +45,7 @@ import { PlayerSaveService } from "../services/PlayerSaveService";
 import type { PlayerSaveSnapshot } from "../services/PlayerSaveService";
 import { ApiSaveGateway } from "../api/localserver/ApiSaveGateway";
 import { createLocalApi, type LocalApiBundle } from "../api/localserver/createLocalApi";
+import { holdSavesOnRewardCommands } from "../systems/SavesHeld";
 import { CommandOutbox } from "../api/outbox/CommandOutbox";
 import { OutboxSaveStore } from "../api/outbox/OutboxSaveStore";
 import { readGameApiEnv, resolveGameApiBaseUrl } from "../api/remote/GameApiEndpoint";
@@ -541,11 +542,21 @@ export class ServiceLoader {
     }
 
     /** 存檔是否暫停中（畫面端常駐提示用） */
+    private _volatileSave = false;
+    /** 這個環境存不了進度（不含 QA 暫時狀態，那是刻意的） */
+    public get saveNotPersistent(): boolean { return this._volatileSave && !this.ephemeralStorage; }
+
     public get saveBlocked(): boolean {
         return this.saveService?.saveBlocked ?? false;
     }
 
     /** 暫停原因是另一個分頁有較新的進度（提示字要請玩家重新整理） */
+    /** 現在比一次版本戳：另一個分頁是否已有較新的進度 */
+    public async checkStaleTab(): Promise<boolean> {
+        await this.saveService?.writable();
+        return this.saveStaleTab;
+    }
+
     public get saveStaleTab(): boolean {
         return this.saveService?.staleTab ?? false;
     }
@@ -580,6 +591,8 @@ export class ServiceLoader {
             tierContext: rewardTierContext(() => this.effectiveReward),
             ...(this.serverLink ? { seedPool: this.serverLink.seedPool } : {}),
         });
+        // 領獎：入帳和「已領」紀錄同一筆存檔
+        holdSavesOnRewardCommands(this.localApi.api, () => this.session);
         // 重新開始／還原上一局（PROG-2-12361）：畫面走 save.restart* 命令，備份與清除由同一個存檔服務執行
         this.localApi.setSaveRestartHost(saveService);
         this.localApi.setWallet(this.routedWallet());
@@ -643,12 +656,14 @@ export class ServiceLoader {
             const generalId = env.source?.ref ?? '';
             const amount = typeof effect.friendship === 'number' ? effect.friendship : 0;
             if (!generalId || amount <= 0) throw new Error('insight 效果缺少武將 id 或友誼量');
-            FriendshipService.getInstance().add(generalId, amount, 'insight');
+            // 頓悟首次是劇情一次性獎勵，不受每季好感上限
+            const reason = effect.tier === 'first' ? 'insight:first' : 'insight';
+            FriendshipService.getInstance().add(generalId, amount, reason);
             return {
                 applied: effect,
                 trace: [`FRIENDSHIP+${amount}`],
                 events: [{ evt: 'insight.granted', data: { generalId, tier: effect.tier ?? null, friendship: amount } }],
-                undo: async () => { FriendshipService.getInstance().add(generalId, -amount, 'insight:undo'); },
+                undo: async () => { FriendshipService.getInstance().add(generalId, -amount, `${reason}:undo`); },
             };
         });
         // 新手樂趣 FUN-01／FUN-03（PROG-2-10177）：親子好感與武將友誼都走獎勵框架，對象由 source.ref 帶入；已到上限時 applied 為 0（仍播放、不浮字）
@@ -745,6 +760,7 @@ export class ServiceLoader {
             const idb = new IndexedDbAdapter();
             return this.qaSavePrefix ? new PrefixedStorageAdapter(idb, this.qaSavePrefix) : idb;
         }
+        this._volatileSave = true;
         UCUFLogger.warn(LogCategory.DATA, "[ServiceLoader] 目前平台沒有可用的持久化存檔後端，改用記憶體暫存（重開後不會保留）");
         return new MemoryStorageAdapter();
     }

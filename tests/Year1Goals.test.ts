@@ -541,6 +541,26 @@ export function createYear1GoalsSuite(): TestSuite {
         assert.equals('y1_first_talk:5', at([...three, 'y1_first_spouse']));
     });
 
+    suite.test('領目標獎勵時關遊戲：任何一筆寫檔都不會有「已入帳、年收入沒扣回」', async () => {
+        const writes: string[] = [];
+        let paid = false, income = 100, held = 0, dirty = false;
+        const persist = (): void => { if (held) { dirty = true; return; } writes.push(`${paid}:${income}`); };
+        const controller = new Year1GoalsController({
+            session: {
+                year1Goals: normalizeYear1GoalsState({ completed: ['y1_first_battle'] }),
+                currentYear: 1,
+                markYear1GoalClaimed: async () => persist(),
+                excludeFromYearSilverIncome: (n) => { income -= n; },
+                holdActionSaves: () => { held += 1; return async () => { held -= 1; if (dirty) { dirty = false; persist(); } }; },
+            },
+            claim: async () => { paid = true; income += 25; persist(); return { ok: true, silver: 25, replayed: true } as never; },
+            t: (key) => key,
+            toast: () => undefined,
+        });
+        await (controller as any)._claimOne({ id: 'y1_first_battle' }, 'goal');
+        assert.isTrue(writes.length > 0 && writes.every((w) => w === 'true:100'), writes.join());
+    });
+
     suite.test('沒有子嗣時親子互動的前往改帶去結親，有子嗣才開培育', () => {
         const nextOf = (hasNurtureChild: boolean) => new Year1GoalsController({
             session: {

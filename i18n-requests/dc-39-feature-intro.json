@@ -1,0 +1,40 @@
+{
+  "task": "dc-39-feature-intro",
+  "requests": [
+    {
+      "key": "ui.feature_intro.mark",
+      "zhTW": "{0}・新",
+      "screen": "lobby",
+      "maxWidth": 8,
+      "note": "功能開放引導；{0}=入口名稱"
+    },
+    {
+      "key": "ui.feature_intro.granary",
+      "zhTW": "糧倉：把庫房的食物成品換成府庫糧草。",
+      "screen": "lobby",
+      "maxWidth": 20,
+      "note": "功能開放引導的一句說明"
+    },
+    {
+      "key": "ui.feature_intro.sworn",
+      "zhTW": "傭兵結義：和傭兵培養交情，夠深了可以結義。",
+      "screen": "lobby",
+      "maxWidth": 23,
+      "note": "功能開放引導的一句說明"
+    },
+    {
+      "key": "ui.feature_intro.intel",
+      "zhTW": "打聽消息：花銀兩探一探諸侯下一季的動向。",
+      "screen": "lobby",
+      "maxWidth": 22,
+      "note": "功能開放引導的一句說明"
+    },
+    {
+      "key": "ui.feature_intro.figure_story",
+      "zhTW": "劇情畫面：邊看店景邊和人說話，下面可以做事或離開。",
+      "screen": "lobby",
+      "maxWidth": 27,
+      "note": "功能開放引導的一句說明"
+    }
+  ]
+}

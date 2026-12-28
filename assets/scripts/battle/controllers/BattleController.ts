@@ -125,6 +125,7 @@ import {
   applyFreeDeploy,
 } from '../../core/systems/SortieDeploy';
 import { tallyTierOfQuality } from '../../core/systems/TallyCardStyle';
+import { delegateTallyRelease } from '../../core/systems/DelegateTallyRelease';
 import {
   delegateAiIqOf,
   delegatePickDeploy,
@@ -252,6 +253,10 @@ export class BattleController {
   private defenseGuardGranted = false;
   /** 委任 AI 品質（PROG-2-0908）；null 為未開委任 */
   private delegateQuality: DelegateQuality | null = null;
+  /** 委任代打放虎符開關（PROG-2-1982）：預設關；開時依 DelegateTallyRelease 規則決定是否放虎符，關時行為與原本相同 */
+  public delegateTallyEnabled = false;
+  /** 委任可用的虎符手牌（兵種＋卡片 ref＋名稱）；由場景開戰時注入，放出後移除 */
+  public delegateTallyHand: Array<{ troopType: TroopType; ref: TallyDeployRef; name: string }> = [];
 
   // ─── 武將單挑系統狀態 ──────────────────────────────────────────────────
   private readonly combatResolver = new BattleCombatResolver({
@@ -851,7 +856,34 @@ export class BattleController {
     if (troopType === null) return null;
     const lane = this.pickDelegateLane();
     if (lane < 0) return null;
+    const tally = this.pickDelegateTallyRelease(troopType as TroopType);
+    if (tally) {
+      const tallied = this.tryDeployTroop(troopType as TroopType, lane, tally.name, { tally: tally.ref });
+      if (tallied.ok) {
+        this.delegateTallyHand = this.delegateTallyHand.filter(card => card.ref.cardUid !== tally.ref.cardUid);
+        return tallied;
+      }
+    }
     return this.tryDeployTroop(troopType as TroopType, lane);
+  }
+
+  /** 委任代打是否放虎符（PROG-2-1982）：開關關、沒有同兵種手牌、扣不起、或規則說存，都回 null（改出普通部隊） */
+  private pickDelegateTallyRelease(troopType: TroopType): { ref: TallyDeployRef; name: string } | null {
+    if (!this.delegateTallyEnabled || !this.delegateQuality || !this.sortie) return null;
+    const card = this.delegateTallyHand.find(entry => entry.troopType === troopType);
+    if (!card) return null;
+    const check = checkDeploy(this.sortie, { troopType, militia: undefined, tallyTier: tallyTierOfQuality(card.ref.quality) ?? 'R' });
+    if (!check.ok) return null;
+    const decision = delegateTallyRelease({
+      int: this.state.getGeneral(Faction.Player)?.int ?? 0,
+      food: this.sortie.food,
+      // 暫定：戰場沒有「一季糧草用量」，以糧草上限的四分之一估算（待使用者裁決）
+      seasonFoodUse: this.sortie.maxFood / 4,
+      tallyFoodCost: check.cost.foodCost,
+      // 暫定：敵方名將現身＝敵方主將已進入戰場（enemyGeneralUnitId 有值）
+      enemyFamousVisible: this.enemyGeneralUnitId !== null,
+    });
+    return decision.release ? card : null;
   }
 
   // ── 底排武將主動技（規格 §8.1／§8.2，PROG-2-10495）──────────────────────────
@@ -2997,7 +3029,7 @@ export class BattleController {
   }
 
   /**
-   * 現在還派得出任何兵（不改狀態）：回合派兵額度內、有可放的出兵格、且有兵種付得起（或保底券可用）。
+   * 現在還派得出任何兵（不改狀態）：回合派兵額度內、有可放的出兵格、且有兵種或鄉勇卡付得起（或保底券可用）。
    * 結束回合的部署閘門用：沒兵又派不出兵時不應把玩家卡死。
    */
   public canAnyPlayerDeployNow(): boolean {
@@ -3012,6 +3044,8 @@ export class BattleController {
     if (!this.sortie) return true;
     this.syncSortieWithField();
     if (this.defenseGuardCharge > 0) return true;
+    // 鄉勇卡：和手牌同一條件（hasMilitiaCard），費用比一般兵種低
+    if (this.hasMilitiaCard && checkDeploy(this.sortie, { troopType: TroopType.Infantry, militia: true }).ok) return true;
     return DEPLOY_SUGGESTION_CANDIDATES.some((troopType) => checkDeploy(this.sortie!, { troopType }).ok);
   }
 

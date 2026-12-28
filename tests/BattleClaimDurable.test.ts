@@ -308,5 +308,13 @@ export function createBattleClaimDurableSuite(): TestSuite {
         }));
     }
 
+    suite.test('結算窗重開時「返回被拒」歸零（阿米免費重打不經返回鈕與再戰）', () => {
+        const { ResultPopupComposite } = require('../assets/scripts/ui/components/ResultPopupComposite');
+        const popup: any = Object.create(ResultPopupComposite.prototype);
+        popup._backRefused = true;
+        void popup.showResult('player-win').catch(() => undefined);
+        assert.isFalse(popup._backRefused);
+    });
+
     return suite;
 }

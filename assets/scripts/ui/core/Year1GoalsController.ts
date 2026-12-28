@@ -29,11 +29,13 @@ export interface Year1GoalsSessionPort {
     readonly currentYear: number;
     /** 有沒有培育畫面列得出來的子嗣；省略視為有 */
     readonly hasNurtureChild?: boolean;
-    /** 當家是否成年；省略視為成年（沿用原文案） */
-    isAdultHousehold?(): boolean;
+    /** 當家成年（GameSession.isAdultHousehold）；false 時不提示結親、生子 */
+    readonly isAdultHousehold?: boolean;
     markYear1GoalClaimed(goalId: string): Promise<void>;
     /** 目標獎勵不算「本年家族入帳」，不能墊高榜單分數 */
     excludeFromYearSilverIncome(amount: number): void;
+    /** 壓住存檔到回傳的函式被呼叫：發獎、記已領、不計年收入要落在同一筆 */
+    holdActionSaves?(): () => Promise<void>;
 }
 
 export interface Year1GoalsPorts {
@@ -80,7 +82,14 @@ export class Year1GoalsController {
         const season = this._ports.focusSeason?.() ?? null;
         const focus = season === null ? null : firstYearSeasonFocus(this._table, session.year1Goals, season, session.currentYear > this._table.year);
         // 本季沒事可做：照原本順序預告下一件
-        const view = focus ? { ...built, next: focus } : built;
+        const picked = focus ? { ...built, next: focus } : built;
+        // 當家未成年（或年齡不明）：結親、生子類的下一步跳過，改提示下一件
+        const marriage = (g: NonNullable<typeof picked.next>): boolean => session.isAdultHousehold === false
+            && (g.trigger.type === 'spouse' || (g.nextAction === 'nurture' && session.hasNurtureChild === false));
+        const view = picked.next && marriage(picked.next)
+            ? { ...picked, next: this._table.goals.find((g) => !session.year1Goals.completed.includes(g.id) && !marriage(g)
+                && !(g.trigger.type === 'year-end-rank' && session.year1Goals.sprintRank !== null)) ?? null }
+            : picked;
         const allDone = view.completedCount >= view.total;
         // 第一年本季的正事做完（也沒欠的）：不預告下季那件，現在做了不算
         const seasonDone = season !== null && !focus && !allDone && session.currentYear === this._table.year;
@@ -94,7 +103,7 @@ export class Year1GoalsController {
             return text === key ? args.reduce((out, arg, i) => out.replace(`{${i}}`, arg), zh) : text;
         };
         let actionText: string | null = null;
-        if (needChild) actionText = session.isAdultHousehold?.() === false ? t(HOUSEHOLD_BREED_KEY) : pending('year1.goal.first_talk.no_child', '先結親生個孩子，再回來陪孩子');
+        if (needChild) actionText = session.isAdultHousehold === false ? t(HOUSEHOLD_BREED_KEY) : pending('year1.goal.first_talk.no_child', '先結親生個孩子，再回來陪孩子');
         else if (view.next) actionText = t(view.next.actionKey);
         // 第 6 步要到歲末才判定：講清楚怎麼走到那裡（玩笑括號拿掉，這句才不會被直式版截掉）
         // 第一年新流程的句子本身已講「看這一年的結算」，不再接尾句
@@ -103,18 +112,18 @@ export class Year1GoalsController {
         }
         const worked = seasonDone && this._ports.errandDone?.() === true;
         if (seasonDone) actionText = worked
-            ? pending('year1.first.season_done_worked', '這一季的正事做完了。還可以練手藝，或推進季節')
-            : pending('year1.first.season_done', '這一季的正事做完了。還可以打工、練手藝，或推進季節');
+            ? pending('year1.first.season_done_worked', '這一季的正事做完了。還可以練手藝，或推進一季')
+            : pending('year1.first.season_done', '這一季的正事做完了。還可以打工、練手藝，或推進一季');
         // 夏天做完：指去茶館聽說書（不另算步數；這時本季目標都完成了）
         const summer = seasonDone && season === 2;
         if (summer) actionText = pending('year1.first.summer_story', '這一季的正事做完了。可帶一位少年到茶館聽說書');
-        // 冬天只剩歲末結算：提一句送年禮，鈕仍是推進季節
+        // 冬天只剩歲末結算：提一句送年禮，鈕仍是推進一季
         const winter = season === 4 && focus?.trigger.type === 'year-end-rank' && session.currentYear === this._table.year;
-        if (winter) actionText = pending('year1.first.winter_gift_v2', '到店裡做一件手藝，點少年選「送禮」，再推進季節');
+        if (winter) actionText = pending('year1.first.winter_gift_v2', '到店裡做一件手藝，點少年選「送禮」，再推進一季');
         const compact = summer ? pending('year1.first.summer_story_short', '可帶少年到茶館聽說書')
-            : winter ? pending('year1.first.winter_gift_short_v2', '送禮，再推進季節')
-            : worked ? pending('year1.first.season_done_worked_short', '可練手藝，或推進季節')
-            : seasonDone ? pending('year1.first.season_done_short', '可打工、練手藝，或推進季節') : undefined;
+            : winter ? pending('year1.first.winter_gift_short_v2', '送禮，再推進一季')
+            : worked ? pending('year1.first.season_done_worked_short', '可練手藝，或推進一季')
+            : seasonDone ? pending('year1.first.season_done_short', '可打工、練手藝，或推進一季') : undefined;
         const hintText = actionText !== null
             ? (seasonDone ? actionText : t('year1.panel.next', actionText))
             : t(allDone ? 'year1.panel.done' : 'year1.panel.wrapup');
@@ -176,10 +185,16 @@ export class Year1GoalsController {
 
     private async _claimOne(goal: Year1GoalDef, kind: Year1RewardKind): Promise<number> {
         const { session, claim, toast } = this._ports;
-        const outcome = await claim(goal, kind);
-        if (!outcome.ok) return 0;
-        await session.markYear1GoalClaimed(goal.id);
-        if (outcome.silver > 0) session.excludeFromYearSilverIncome(outcome.silver);
+        const release = session.holdActionSaves?.();
+        let outcome: Year1ClaimOutcome;
+        try {
+            outcome = await claim(goal, kind);
+            if (!outcome.ok) return 0;
+            if (outcome.silver > 0) session.excludeFromYearSilverIncome(outcome.silver);
+            await session.markYear1GoalClaimed(goal.id);
+        } finally {
+            await release?.();
+        }
         if (!outcome.replayed) toast(this._toastText(goal, kind, outcome.silver));
         return outcome.silver;
     }

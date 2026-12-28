@@ -701,24 +701,6 @@
       ]
     }
   },
-  "fu-shou": {
-    "relation": "loved",
-    "lines": {
-      "loved": [
-        "A fine horse! Now I can charge harder, thanks!",
-        "Tack too? You really know me. I won't forget this!"
-      ],
-      "liked": [
-        "Got the horse. It'll ride into battle with me."
-      ],
-      "neutral": [
-        "Received. Thanks."
-      ],
-      "disliked": [
-        "A horse... I already have my own mount. Thanks."
-      ]
-    }
-  },
   "fu-tong": {
     "relation": "loved",
     "lines": {

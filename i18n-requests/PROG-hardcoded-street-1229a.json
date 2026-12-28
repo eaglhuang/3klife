@@ -1,0 +1,145 @@
+{
+  "task": "PROG-hardcoded-street-1229a",
+  "requests": [
+    {
+      "key": "life.player_list.title",
+      "zhTW": "上架成品",
+      "screen": "大街・市集・玩家上架選品面板標題",
+      "maxWidth": 18,
+      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
+    },
+    {
+      "key": "life.player_list.empty",
+      "zhTW": "庫房裡沒有可上架的成品",
+      "screen": "玩家上架面板：庫房沒有成品時的空狀態字",
+      "maxWidth": 31,
+      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
+    },
+    {
+      "key": "life.player_list.row",
+      "zhTW": "{0}　單價 {1} 銀兩　庫房 {2}",
+      "screen": "玩家上架面板：每列品名、單價、庫房數量（{0}品名 {1}單價 {2}數量）",
+      "maxWidth": 32,
+      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
+    },
+    {
+      "key": "life.player_list.listed",
+      "zhTW": "已上架 {0} × {1}",
+      "screen": "玩家上架面板：上架成功提示（{0}品名 {1}數量）",
+      "maxWidth": 14,
+      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
+    },
+    {
+      "key": "life.player_list.list_btn",
+      "zhTW": "上架",
+      "screen": "玩家上架面板：每列的上架按鈕",
+      "maxWidth": 12,
+      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
+    },
+    {
+      "key": "life.player_list.fail",
+      "zhTW": "上架失敗",
+      "screen": "玩家上架面板：上架失敗的後備提示（原因未知時）",
+      "maxWidth": 17,
+      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
+    },
+    {
+      "key": "life.player_list.reason.no_stock",
+      "zhTW": "庫房數量不足",
+      "screen": "玩家上架面板：失敗原因 no-stock",
+      "maxWidth": 20,
+      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
+    },
+    {
+      "key": "life.player_list.reason.bad_count",
+      "zhTW": "數量不對",
+      "screen": "玩家上架面板：失敗原因 bad-count",
+      "maxWidth": 20,
+      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
+    },
+    {
+      "key": "life.player_list.reason.bad_price",
+      "zhTW": "單價不對",
+      "screen": "玩家上架面板：失敗原因 bad-price",
+      "maxWidth": 20,
+      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
+    },
+    {
+      "key": "life.player_list.reason.bad_good",
+      "zhTW": "找不到這個成品",
+      "screen": "玩家上架面板：失敗原因 bad-good",
+      "maxWidth": 26,
+      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
+    },
+    {
+      "key": "life.player_list.reason.bad_season",
+      "zhTW": "季數不對",
+      "screen": "玩家上架面板：失敗原因 bad-season",
+      "maxWidth": 25,
+      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
+    },
+    {
+      "key": "life.player_list.reason.missing_field",
+      "zhTW": "資料不完整",
+      "screen": "玩家上架面板：失敗原因 missing-field",
+      "maxWidth": 17,
+      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
+    },
+    {
+      "key": "life.player_list.reason.no_api",
+      "zhTW": "目前無法上架",
+      "screen": "玩家上架面板：失敗原因 no-api",
+      "maxWidth": 28,
+      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
+    },
+    {
+      "key": "life.listing_board.reason.not_found",
+      "zhTW": "找不到這筆掛單",
+      "screen": "市集掛單看板：買進失敗原因 not-found",
+      "maxWidth": 23,
+      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
+    },
+    {
+      "key": "life.listing_board.reason.already_settled",
+      "zhTW": "這筆已經成交",
+      "screen": "市集掛單看板：買進失敗原因 already-settled",
+      "maxWidth": 30,
+      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
+    },
+    {
+      "key": "life.listing_board.reason.self_listing",
+      "zhTW": "不能買自己的掛單",
+      "screen": "市集掛單看板：買進失敗原因 self-listing",
+      "maxWidth": 27,
+      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
+    },
+    {
+      "key": "life.listing_board.reason.insufficient_silver",
+      "zhTW": "銀兩不足",
+      "screen": "市集掛單看板：買進失敗原因 insufficient-silver",
+      "maxWidth": 16,
+      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
+    },
+    {
+      "key": "life.listing_board.reason.grant_failed",
+      "zhTW": "買進失敗，請再試一次",
+      "screen": "市集掛單看板：買進失敗原因 grant-failed",
+      "maxWidth": 36,
+      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
+    },
+    {
+      "key": "life.listing_board.reason.no_api",
+      "zhTW": "目前無法交易",
+      "screen": "市集掛單看板：買進失敗原因 no-api",
+      "maxWidth": 28,
+      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
+    },
+    {
+      "key": "life.listing_board.buy_fail",
+      "zhTW": "買進失敗",
+      "screen": "市集掛單看板：買進失敗的後備提示（原因未知時）",
+      "maxWidth": 17,
+      "note": "取代程式寫死中文（大街・生活畫面）；程式以 services().i18n.tr(鍵, 原中文) 呼叫，中文後備即此字串"
+    }
+  ]
+}

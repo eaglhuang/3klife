@@ -29,6 +29,7 @@ async function play(parent: Node, id: FirstYearMomentId): Promise<void> {
         creditFame: (amount) => session.creditFame(amount),
         excludeFromYearSilverIncome: (amount) => session.excludeFromYearSilverIncome(amount),
         save: async () => { if (session.hasSaveService) await session.save(); },
+        holdActionSaves: () => session.holdActionSaves(),
     }, id);
     if (!first || !parent.isValid) return;
     lobbyPopupBudget.force(id);

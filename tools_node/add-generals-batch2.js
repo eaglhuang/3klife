@@ -21,7 +21,6 @@ const EXTRA_GENERALS = [
   { id: "yi-ji", name: "伊籍", faction: "shu", str: 40, int: 78, lea: 45, pol: 75, cha: 70, luk: 55, ep: 61, gender: "男", role: "Support" },
   { id: "fei-shi", name: "費詩", faction: "shu", str: 35, int: 76, lea: 38, pol: 72, cha: 68, luk: 50, ep: 58, gender: "男", role: "Support" },
   { id: "zhang-nan", name: "張南", faction: "shu", str: 70, int: 55, lea: 65, pol: 45, cha: 52, luk: 48, ep: 57, gender: "男", role: "Combat" },
-  { id: "fu-shou", name: "傅肜", faction: "shu", str: 72, int: 48, lea: 62, pol: 40, cha: 55, luk: 45, ep: 55, gender: "男", role: "Combat" },
 
   // ── Wu 補充 ───────────────────────────────────────────────────────────────
   { id: "sun-sheng", name: "孫盛", faction: "wu", str: 45, int: 80, lea: 50, pol: 72, cha: 65, luk: 55, ep: 61, gender: "男", role: "Support" },

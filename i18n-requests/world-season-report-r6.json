@@ -1,0 +1,75 @@
+{
+  "task": "world-season-report-r6",
+  "requests": [
+    {
+      "key": "world.season_report.title",
+      "zhTW": "天下季報",
+      "screen": "天下大地圖／天下季報",
+      "maxWidth": 200,
+      "note": "入口鈕與彈窗標題"
+    },
+    {
+      "key": "world.season_report.headline",
+      "zhTW": "本季大事",
+      "screen": "天下大地圖／天下季報",
+      "maxWidth": 300,
+      "note": "段落標題"
+    },
+    {
+      "key": "world.season_report.rest",
+      "zhTW": "其他戰事",
+      "screen": "天下大地圖／天下季報",
+      "maxWidth": 300,
+      "note": "段落標題"
+    },
+    {
+      "key": "world.season_report.captured",
+      "zhTW": "{0}攻下了{1}的{2}",
+      "screen": "天下大地圖／天下季報",
+      "maxWidth": 320,
+      "note": "{0}攻方 {1}守方 {2}城"
+    },
+    {
+      "key": "world.season_report.repelled",
+      "zhTW": "{0}攻打{1}的{2}，被擋了回去",
+      "screen": "天下大地圖／天下季報",
+      "maxWidth": 320,
+      "note": "同上"
+    },
+    {
+      "key": "world.season_report.withdrawn",
+      "zhTW": "{0}攻打{1}的{2}，撤兵了",
+      "screen": "天下大地圖／天下季報",
+      "maxWidth": 320,
+      "note": "同上"
+    },
+    {
+      "key": "world.season_report.peace",
+      "zhTW": "{0}攻打{1}的{2}，議和收兵",
+      "screen": "天下大地圖／天下季報",
+      "maxWidth": 320,
+      "note": "同上"
+    },
+    {
+      "key": "world.season_report.ongoing",
+      "zhTW": "{0}攻打{1}的{2}",
+      "screen": "天下大地圖／天下季報",
+      "maxWidth": 320,
+      "note": "戰事未結束"
+    },
+    {
+      "key": "world.season_report.lord_fell",
+      "zhTW": "此戰有主君倒下",
+      "screen": "天下大地圖／天下季報",
+      "maxWidth": 320,
+      "note": "附註"
+    },
+    {
+      "key": "world.season_report.empty",
+      "zhTW": "本季沒有戰事",
+      "screen": "天下大地圖／天下季報",
+      "maxWidth": 300,
+      "note": "整頁空白時"
+    }
+  ]
+}

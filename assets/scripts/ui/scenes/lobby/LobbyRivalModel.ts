@@ -5,6 +5,14 @@
  * 征伐次數：sortiesLeft 回 campaignSortiesLeft(rivals, 季序)；走到結算才記一次（CampaignModel.sortie 內），
  * 取消、被擋、宣戰都不記；舊外交控制器不再掛在大廳，所以不會重複記。
  */
+import { services } from '../../../core/managers/ServiceLoader';
+import { INTEL_PURCHASE_CANDIDATE } from '../../../core/systems/IntelService';
+import { intelEchoes } from '../../../core/systems/IntelEcho';
+import { candidatePriceFlagged, intelEchoFlagged, falseIntelFlagged, intelForecastFlagged, type IntelShopPort } from '../../coreux/IntelPurchaseModel';
+import { PREVIEW } from 'cc/env';
+import { moraleUnrestViewOf, moraleWarnMode } from '../../../core/systems/MoraleUnrestWarning';
+import unrestRule from '../../../../resources/data/morale-unrest-warning.json';
+import { moraleWarnLine } from '../../coreux/MoraleWarning';
 import { worldTableCityCounts } from '../../../core/world/CityStartOwners';
 import type { Node } from 'cc';
 import type { GameSession } from '../../../core/managers/GameSession';
@@ -37,6 +45,10 @@ export interface LobbyRivalContext {
 
 /** 以下三個 host 的形狀與各 Page 的 Host 相同；這裡不直接引 Page，免得純邏輯測試被拉進 cc 畫面碼 */
 export interface DiplomacyHost extends DiplomacyDeps {
+    intel?: IntelShopPort;
+    /** 情報結果的「準備防守」：開內政畫面 */
+    prepareDefense?: () => void;
+    echoes?: () => Readonly<Record<string, 'hostile' | 'friendly'>>;
     leader: (nationId: string) => RivalLeader;
     openCampaign: (nationId: string) => void;
     lookup?: UxLookup;
@@ -101,6 +113,25 @@ export function diplomacyHostOf(ctx: LobbyRivalContext, openCampaign: (nationId:
         lookup: ctx.lookup,
         bringToFront: (node) => ctx.bringToFront(node),
         onClosed: () => ctx.refresh(),
+        ...(intelEchoFlagged() ? { echoes: () => intelEchoes(s().intelMemo, s().nextSeasonIndex) } : {}),
+        ...(intelForecastFlagged() ? { intel: intelPortOf(s), prepareDefense: () => ctx.openDomestic() } : {}),
+    };
+}
+
+function intelPortOf(s: () => GameSession): IntelShopPort {
+    return {
+        ...(candidatePriceFlagged() ? { purchase: INTEL_PURCHASE_CANDIDATE } : {}),
+        tr: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
+        bought: s().intelMemo,
+        ...(falseIntelFlagged() ? { falseIntel: { unlocks: () => s().missionService?.getSnapshot().unlocks ?? [], planted: s().falseIntel, random: Math.random } } : {}),
+        silver: async () => {
+            const r = await services().api.query<Record<string, number>>('wallet.balance', { currency: 'silver' });
+            return r.ok === true ? r.result.silver ?? 0 : 0;
+        },
+        pay: async (amount) => (await services().api.cmd('wallet.spend', { currency: 'silver', amount, reason: 'INTEL' })).ok,
+        save: () => s().worldStageSave,
+        nextSeason: () => s().nextSeasonIndex,
+        locale: () => services().i18n.locale,
     };
 }
 
@@ -127,10 +158,16 @@ export function campaignHostOf(ctx: LobbyRivalContext, openDiplomacy: (nationId:
     };
 }
 
-export function governorStateOf(session: GameSession, gold: number): GovernorHallState {
+export function governorStateOf(session: GameSession, gold: number, lookup?: UxLookup): GovernorHallState {
     const log = session.domesticLog;
+    const mode = moraleWarnMode(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search);
+    // 沒有存歷季民心，連續季數推不出來（history 傳 null）；demo 用假資料看第 2 季的樣子
+    const real = session.governorSnapshot();
+    const snapshot = mode === 'demo' ? { ...real, morale: 45 } : real;
+    const view = mode === 'off' ? null : moraleUnrestViewOf(snapshot.morale, mode === 'demo' ? [50, 45] : null, unrestRule, mode === 'demo');
     return {
-        snapshot: session.governorSnapshot(),
+        unrest: view ? { view, line: moraleWarnLine(view, lookup) } : null,
+        snapshot,
         level: session.territoryLevel,
         pendingLevel: session.pendingTerritoryLevel,
         gold,
@@ -141,7 +178,7 @@ export function governorStateOf(session: GameSession, gold: number): GovernorHal
 
 export function governorHostOf(ctx: LobbyRivalContext, openCampaign: () => void): GovernorHallHost {
     return {
-        state: () => governorStateOf(ctx.session(), ctx.gold()),
+        state: () => governorStateOf(ctx.session(), ctx.gold(), ctx.lookup),
         // 黃金由大廳錢包扣，糧草與待生效狀態由 GameSession 處理；成功才存檔
         upgrade: () => { territoryUpgradeOf(ctx.session(), (amount) => ctx.spendGold(amount)); },
         openDomestic: () => ctx.openDomestic(),

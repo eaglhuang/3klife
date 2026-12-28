@@ -21,10 +21,10 @@ export function createSortieWeatherLineSuite(): TestSuite {
         for (const name of ['sortie-setup-main', 'sortie-setup-main.portrait']) {
             const spec = JSON.parse(fs.readFileSync(path.join(root, `assets/resources/ui-spec/layouts/${name}.json`), 'utf8'));
             const boxes: Array<{ name: string; left: number; top: number; width: number; height: number; children?: unknown[] }> = [];
-            const walk = (node: { name?: string; widget?: { left?: number; top?: number }; width?: number; height?: number; children?: unknown[] }): void => {
+            const walk = (node: { name?: string; widget?: { left?: number; right?: number; top?: number }; width?: number; height?: number; children?: unknown[] }): void => {
                 if (node.name === 'SortieSetupCard' || node.name === 'SortiePanel') {
                     for (const child of (node.children ?? []) as Array<typeof node>) {
-                        if (child.name !== 'SortiePanel') boxes.push({ name: child.name ?? '', left: child.widget?.left ?? 0, top: child.widget?.top ?? 0, width: child.width ?? 0, height: child.height ?? 0 });
+                        if (child.name !== 'SortiePanel') boxes.push({ name: child.name ?? '', left: child.widget?.left ?? (child.widget?.right === undefined ? 0 : (node.width ?? 0) - child.widget.right - (child.width ?? 0)), top: child.widget?.top ?? 0, width: child.width ?? 0, height: child.height ?? 0 });
                     }
                 }
                 for (const child of (node.children ?? []) as Array<typeof node>) walk(child);

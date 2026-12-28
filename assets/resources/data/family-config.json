@@ -23,7 +23,6 @@
   "marriageRelation": 25,
   "marriagePerNation": 2,
   "homeWarMoodDelta": -30,
-  "homeWarLoyaltyDelta": -20,
   "adoptStoryMax": 3,
   "recruitAdoptPerYear": 1,
   "adopteeAgeRange": [8, 14],

@@ -1,0 +1,180 @@
+{
+  "task": "PROG-wording-1229b",
+  "requests": [
+    {
+      "key": "ui.ceremony.crowd_oath_congrats.1_v2",
+      "zhTW": "恭喜{1}！{0}是你的{2}，今天這碗湯一定要喝完！",
+      "screen": "歲末典禮：群眾恭喜句",
+      "maxWidth": 60,
+      "note": "典禮群眾賀喜，{0}＝孩子名、{1}＝玩家稱呼、{2}＝職稱，格式不變"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_AUTUMN_KITE.a_v2",
+      "zhTW": "拚一把放高風箏（六成衝天，四成斷線）",
+      "screen": "學府季事件選項（A）",
+      "maxWidth": 60,
+      "note": "SE_AUTUMN_KITE：去掉賭字，句型照原句"
+    },
+    {
+      "key": "ui.academy.season_event.SE_AUTUMN_KITE.opt_1_v2",
+      "zhTW": "拚一把放高風箏（六成衝天，四成斷線）",
+      "screen": "學府季事件選項（A）",
+      "maxWidth": 60,
+      "note": "SE_AUTUMN_KITE：去掉賭字，句型照原句"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_AUTUMN_HARVEST_DUTY.a_v2",
+      "zhTW": "拚一把扛下全部麻袋（七成變壯，三成閃到腰）",
+      "screen": "學府季事件選項（A）",
+      "maxWidth": 60,
+      "note": "SE_AUTUMN_HARVEST_DUTY：去掉賭字，句型照原句"
+    },
+    {
+      "key": "ui.academy.season_event.SE_AUTUMN_HARVEST_DUTY.opt_1_v2",
+      "zhTW": "拚一把扛下全部麻袋（七成變壯，三成閃到腰）",
+      "screen": "學府季事件選項（A）",
+      "maxWidth": 60,
+      "note": "SE_AUTUMN_HARVEST_DUTY：去掉賭字，句型照原句"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_AUTUMN_CRAB_FEAST.a_v2",
+      "zhTW": "拚一把搶最大隻螃蟹（五成到手，五成被夾）",
+      "screen": "學府季事件選項（A）",
+      "maxWidth": 60,
+      "note": "SE_AUTUMN_CRAB_FEAST：去掉賭字，句型照原句"
+    },
+    {
+      "key": "ui.academy.season_event.SE_AUTUMN_CRAB_FEAST.opt_1_v2",
+      "zhTW": "拚一把搶最大隻螃蟹（五成到手，五成被夾）",
+      "screen": "學府季事件選項（A）",
+      "maxWidth": 60,
+      "note": "SE_AUTUMN_CRAB_FEAST：去掉賭字，句型照原句"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_WINTER_SNOW_SHOVEL.a_v2",
+      "zhTW": "拚一把包下整條街的雪（六成大力士，四成累趴）",
+      "screen": "學府季事件選項（A）",
+      "maxWidth": 60,
+      "note": "SE_WINTER_SNOW_SHOVEL：去掉賭字，句型照原句"
+    },
+    {
+      "key": "ui.academy.season_event.SE_WINTER_SNOW_SHOVEL.opt_1_v2",
+      "zhTW": "拚一把包下整條街的雪（六成大力士，四成累趴）",
+      "screen": "學府季事件選項（A）",
+      "maxWidth": 60,
+      "note": "SE_WINTER_SNOW_SHOVEL：去掉賭字，句型照原句"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_WINTER_FROZEN_INK.a_v2",
+      "zhTW": "拚一把用冰碴磨墨寫大字（五成神來之筆，五成滿手墨）",
+      "screen": "學府季事件選項（A）",
+      "maxWidth": 60,
+      "note": "SE_WINTER_FROZEN_INK：去掉賭字，句型照原句"
+    },
+    {
+      "key": "ui.academy.season_event.SE_WINTER_FROZEN_INK.opt_1_v2",
+      "zhTW": "拚一把用冰碴磨墨寫大字（五成神來之筆，五成滿手墨）",
+      "screen": "學府季事件選項（A）",
+      "maxWidth": 60,
+      "note": "SE_WINTER_FROZEN_INK：去掉賭字，句型照原句"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_WINTER_ICE_SLIDE.a_v2",
+      "zhTW": "拚一把表演溜冰絕活（六成全場喝采，四成摔進冰窟）",
+      "screen": "學府季事件選項（A）",
+      "maxWidth": 60,
+      "note": "SE_WINTER_ICE_SLIDE：去掉賭字，句型照原句"
+    },
+    {
+      "key": "ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_1_v2",
+      "zhTW": "拚一把表演溜冰絕活（六成全場喝采，四成摔進冰窟）",
+      "screen": "學府季事件選項（A）",
+      "maxWidth": 60,
+      "note": "SE_WINTER_ICE_SLIDE：去掉賭字，句型照原句"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_GAMBLE_DICE_SUPPER.title_v2",
+      "zhTW": "同學約你比腕力，贏的有宵夜",
+      "screen": "學府季事件標題",
+      "maxWidth": 60,
+      "note": "擲骰改比腕力，不再押注"
+    },
+    {
+      "key": "ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.title_v2",
+      "zhTW": "同學約你比腕力，贏的有宵夜",
+      "screen": "學府季事件標題",
+      "maxWidth": 60,
+      "note": "擲骰改比腕力，不再押注"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_GAMBLE_DICE_SUPPER.a_v2",
+      "zhTW": "跟他比！（五成吃到撐，五成餓肚子）",
+      "screen": "學府季事件選項（A）",
+      "maxWidth": 60,
+      "note": "比腕力，不再賭"
+    },
+    {
+      "key": "ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.opt_1_v2",
+      "zhTW": "跟他比！（五成吃到撐，五成餓肚子）",
+      "screen": "學府季事件選項（A）",
+      "maxWidth": 60,
+      "note": "比腕力，不再賭"
+    },
+    {
+      "key": "ui.academy.event.desc.SE_GAMBLE_DICE_SUPPER_v2",
+      "zhTW": "同學捲起袖子，笑嘻嘻地說：比一場腕力，贏的人先吃宵夜。",
+      "screen": "學府事件說明文",
+      "maxWidth": 60,
+      "note": "比腕力，不再賭"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.title_v2",
+      "zhTW": "同學的蟋蟀要出賽，拉你助陣",
+      "screen": "學府季事件標題",
+      "maxWidth": 60,
+      "note": "蟋蟀改出賽助陣，不再押注"
+    },
+    {
+      "key": "ui.academy.season_event.SE_GAMBLE_CRICKET_BET.title_v2",
+      "zhTW": "同學的蟋蟀要出賽，拉你助陣",
+      "screen": "學府季事件標題",
+      "maxWidth": 60,
+      "note": "蟋蟀改出賽助陣，不再押注"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.a_v2",
+      "zhTW": "幫牠加油！（四成大獲全勝，六成白喊一場）",
+      "screen": "學府季事件選項（A）",
+      "maxWidth": 60,
+      "note": "蟋蟀改加油，不再押注"
+    },
+    {
+      "key": "ui.academy.season_event.SE_GAMBLE_CRICKET_BET.opt_1_v2",
+      "zhTW": "幫牠加油！（四成大獲全勝，六成白喊一場）",
+      "screen": "學府季事件選項（A）",
+      "maxWidth": 60,
+      "note": "蟋蟀改加油，不再押注"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.b_v2",
+      "zhTW": "當公正裁判，誰也不幫",
+      "screen": "學府季事件選項（B）",
+      "maxWidth": 60,
+      "note": "裁判不押注"
+    },
+    {
+      "key": "ui.academy.season_event.SE_GAMBLE_CRICKET_BET.opt_2_v2",
+      "zhTW": "當公正裁判，誰也不幫",
+      "screen": "學府季事件選項（B）",
+      "maxWidth": 60,
+      "note": "裁判不押注"
+    },
+    {
+      "key": "ui.academy.event.desc.SE_GAMBLE_CRICKET_BET_v2",
+      "zhTW": "同學捧著一只小竹籠，說他的蟋蟀昨晚贏了三場，今天要拉你一起助陣。",
+      "screen": "學府事件說明文",
+      "maxWidth": 60,
+      "note": "蟋蟀改出賽助陣，不再押注"
+    }
+  ]
+}
