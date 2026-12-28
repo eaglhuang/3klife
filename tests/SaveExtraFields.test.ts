@@ -31,7 +31,7 @@ const source = (rel: string): string => fs.readFileSync(path.join(__dirname, '..
 const json = (v: unknown): string => JSON.stringify(v);
 const bytes = (v: unknown): number => Buffer.byteLength(json(v), 'utf8');
 
-/** 造真實規模的資料：cities 城、people 人（一人一職，依序排進城與官職）、mounts 匹；前 own 城有金糧（玩家自有城）；withAllStock 時全城有金糧 */
+/** 造真實規模的資料：cities 城、people 人（一人一職，依序排進城與官職）、mounts 匹（前 min(mounts, people) 匹各配一位武將）；前 own 城有金糧（玩家自有城）；withAllStock 時全城有金糧；名聲已領＝全部人員 */
 function world(cities: number, people: number, mounts: number, own: number, withAllStock = false): SaveExtraFields {
     const ids = Array.from({ length: cities }, (_, i) => `town${String(i + 1).padStart(2, '0')}`);
     const extra: CityExtra = {};
@@ -45,8 +45,9 @@ function world(cities: number, people: number, mounts: number, own: number, with
         const post = OFFICER_POST_ORDER[Math.floor(k / cities) % OFFICER_POST_ORDER.length];
         rec.appointments = { ...(rec.appointments ?? {}), [post]: `gen${String(k).padStart(3, '0')}-ab` };
     }
-    const mo = Array.from({ length: mounts }, (_, i) => ({ id: `horse${String(i).padStart(2, '0')}x`, y: 180 + (i % 30) }));
-    return { cityExtra: extra, livingInstructors: ['zhuge', 'pangtong'], mounts: mo, prisonerFameClaimed: true };
+    const people_ids = Array.from({ length: people }, (_, k) => `gen${String(k).padStart(3, '0')}-ab`);
+    const mo = Array.from({ length: mounts }, (_, i) => ({ id: `horse${String(i).padStart(2, '0')}x`, y: 180 + (i % 30), ...(i < people ? { h: people_ids[i] } : {}) }));
+    return { cityExtra: extra, livingInstructors: ['zhuge', 'pangtong'], mounts: mo, prisonerFameClaimed: people_ids };
 }
 
 export function createSaveExtraFieldsSuite(): TestSuite {
@@ -59,6 +60,37 @@ export function createSaveExtraFieldsSuite(): TestSuite {
 
     suite.test('舊檔缺欄位：讀回空物件，不丟其他欄位', () => {
         assert.equals('{}', json(saveExtraFieldsOf({ gold: 5, cityDev: 'x' })));
+    });
+
+    suite.test('官職短碼順序釘死（16 個）：只能往後加，不可插入或改序', () => {
+        assert.equals('taishou,junchen,gongcao,hucao,cangcao,jincao,tieguan,shuiguan,tiancao,shiyuan,wenxueyuan,dushu,bingcao,zeicao,duyou,weicao', OFFICER_POST_ORDER.join());
+    });
+
+    suite.test('坐騎 h：騎乘武將寫在 h；沒配給人不寫 h；來回不變', () => {
+        const w = saveExtraWriteFields({ mounts: [{ id: 'red-hare', y: 190, h: 'lu-bu' }, { id: 'wild', y: 200 }] });
+        assert.equals('[{"id":"red-hare","y":190,"h":"lu-bu"},{"id":"wild","y":200}]', json(w.mounts));
+        assert.equals(json(w), json(saveExtraWriteFields(saveExtraFieldsOf(JSON.parse(json(w))))));
+    });
+
+    suite.test('坐騎去重：同一匹 id 只留第一筆；同一武將只騎一匹（後來者只丟 h，坐騎保留）；壞 h 只丟 h', () => {
+        const got = saveExtraFieldsOf({ mounts: [
+            { id: 'a', y: 1, h: 'g1' },
+            { id: 'a', y: 2, h: 'g2' },
+            { id: 'b', y: 3, h: 'g1' },
+            { id: 'c', y: 4, h: '' },
+            { id: 'd', y: 5, h: 'g4' },
+        ] });
+        assert.equals('a:1:g1,b:3,c:4,d:5:g4', (got.mounts ?? []).map((m) => `${m.id}:${m.y}${m.h ? `:${m.h}` : ''}`).join());
+    });
+
+    suite.test('名聲已領：武將 id 清單、去重、上限 200；舊值 true 不相容（丟掉）', () => {
+        const got = saveExtraFieldsOf({ prisonerFameClaimed: ['a', 'b', 'a', ''] });
+        assert.equals('a,b', (got.prisonerFameClaimed ?? []).join());
+        assert.isTrue(!('prisonerFameClaimed' in saveExtraFieldsOf({ prisonerFameClaimed: true })));
+        const many = Array.from({ length: 300 }, (_, i) => `g${i}`);
+        const w = saveExtraWriteFields({ prisonerFameClaimed: many });
+        assert.equals(SAVE_EXTRA_LIMITS.fameClaimedMax, (w.prisonerFameClaimed ?? []).length);
+        assert.equals('g0', (w.prisonerFameClaimed ?? [])[0]);
     });
 
     suite.test('城記錄合併：城 id 只寫一次；o 用官職短碼（位置 0 = taishou，15 = weicao 寫 f）；g 為 20 字；p、s 原樣', () => {
@@ -150,10 +182,10 @@ export function createSaveExtraFieldsSuite(): TestSuite {
         assert.equals(3, (kept.mounts ?? []).length);
         assert.equals(2, (kept.livingInstructors ?? []).length);
         assert.isTrue(!('prisonerFameClaimed' in kept));
-        assert.isTrue(resetSaveExtraForNewWorld(f, 5).prisonerFameClaimed === true);
+        assert.equals(json(f.prisonerFameClaimed), json(resetSaveExtraForNewWorld(f, 5).prisonerFameClaimed));
     });
 
-    suite.test('大小：61 城 100 人 40 匹（玩家自有 10 城有金糧）≤ 8192 位元組', () => {
+    suite.test('大小：61 城 100 人 40 匹（含 h、名聲已領 100 人；玩家自有 10 城有金糧）≤ 8192 位元組', () => {
         assert.inRange(bytes(saveExtraWriteFields(world(61, 100, 40, 10))), 1, 8192);
     });
 

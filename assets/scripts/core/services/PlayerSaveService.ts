@@ -356,10 +356,10 @@ export interface PlayerSaveSnapshot {
     cityExtra?: CityExtraDisk;
     /** v66 底座：活教官標記（人物 id 清單）；沒有時不寫；重開天下保留；版號不升 */
     livingInstructors?: string[];
-    /** v66 底座：坐騎（id＋取得年）；沒有時不寫；重開天下保留；版號不升 */
+    /** v66 底座：坐騎（id＋取得年，h 為騎乘武將 id）；沒有時不寫；重開天下保留；版號不升 */
     mounts?: MountRecord[];
-    /** v66 底座：放走俘虜名聲已領（只寫 true）；沒有時不寫；重開天下名聲歸零才清掉；版號不升 */
-    prisonerFameClaimed?: true;
+    /** v66 底座：放走俘虜名聲已領（武將 id 清單，去重、上限 200）；沒有時不寫；重開天下名聲歸零才清掉；版號不升 */
+    prisonerFameClaimed?: string[];
     /** 待生效的太守府升級目標等級（PROG-2-0983）；季結後生效，舊檔沒有時沒有待生效升級；版號不升 */
     territoryUpgradePending?: number;
     /** 傭兵告別信收件匣（PROG-2-0985）；舊檔沒有時讀回空陣列；版號不升 */

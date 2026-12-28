@@ -5,6 +5,8 @@
  * - 沒有資料的鍵一律不寫；舊檔缺欄位讀回空，不清任何既有進度。
  * - 讀入時壞掉的那一項（一格、一碼、一個字串中的一段）只丟該項，其餘保留；寫出前再正規化一次。
  * - 只存「真的有派武將」的任命；空缺與當地官吏不存（讀回時由規則補）。同一武將只能任一職（全世界唯一）。
+ * - 坐騎 h：騎乘或持有的武將 id（沒配給人就不寫）；同一匹只一筆、同一武將只騎一匹（重複保留第一筆）。
+ * - 放走俘虜名聲已領：武將 id 清單（去重、上限 200）。
  * - 城市資料合成一筆：{ 城id: { o, g, p, s } }，城 id 只寫一次。整座城都沒資料就不寫該城。
  * - 重開天下：清掉 cityExtra；坐騎、活教官照現行規則保留；放走俘虜名聲已領跟名聲同進退。
  *
@@ -38,6 +40,8 @@ export const SAVE_EXTRA_LIMITS = {
     growthMax: 300,
     /** 打探次數每城上限（同季） */
     scoutMax: 99,
+    /** 放走俘虜名聲已領：武將 id 筆數上限 */
+    fameClaimedMax: 200,
     /** 金、糧的上限 */
     stockMax: 1_000_000_000_000,
     /** 活教官名單上限 */
@@ -76,15 +80,15 @@ export interface CityRecordDisk {
 }
 export type CityExtraDisk = Record<string, CityRecordDisk>;
 
-/** 坐騎：id＋取得年 */
-export interface MountRecord { id: string; y: number }
+/** 坐騎：id＋取得年；h 為騎乘或持有的武將 id（選填） */
+export interface MountRecord { id: string; y: number; h?: string }
 
 /** 記憶體中的全部選填欄位 */
 export interface SaveExtraFields {
     cityExtra?: CityExtra;
     livingInstructors?: string[];
     mounts?: MountRecord[];
-    prisonerFameClaimed?: true;
+    prisonerFameClaimed?: string[];
 }
 
 /** 磁碟上的全部選填欄位（寫檔用） */
@@ -92,7 +96,7 @@ export interface SaveExtraDisk {
     cityExtra?: CityExtraDisk;
     livingInstructors?: string[];
     mounts?: MountRecord[];
-    prisonerFameClaimed?: true;
+    prisonerFameClaimed?: string[];
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -236,12 +240,33 @@ export function normalizeLivingInstructors(raw: unknown): string[] | undefined {
     return out.length > 0 ? out : undefined;
 }
 
+/** 坐騎：同一匹 id 只留第一筆；同一武將 h 只留第一次出現（後面的只丟 h，坐騎保留）；上限 40 */
 export function normalizeMounts(raw: unknown): MountRecord[] | undefined {
     if (!Array.isArray(raw)) return undefined;
     const out: MountRecord[] = [];
+    const mountIds = new Set<string>();
+    const riders = new Set<string>();
     for (const m of raw) {
         if (out.length >= SAVE_EXTRA_LIMITS.mountMax) break;
-        if (isObj(m) && isId(m.id) && isInt(m.y, 0, SAVE_EXTRA_LIMITS.yearMax)) out.push({ id: m.id, y: m.y });
+        if (!isObj(m) || !isId(m.id) || mountIds.has(m.id) || !isInt(m.y, 0, SAVE_EXTRA_LIMITS.yearMax)) continue;
+        mountIds.add(m.id);
+        const rec: MountRecord = { id: m.id, y: m.y };
+        if (isId(m.h) && !riders.has(m.h)) {
+            rec.h = m.h;
+            riders.add(m.h);
+        }
+        out.push(rec);
+    }
+    return out.length > 0 ? out : undefined;
+}
+
+/** 放走俘虜名聲已領：武將 id 清單，去重、上限 200；舊值 true 不相容（回 undefined） */
+export function normalizeFameClaimed(raw: unknown): string[] | undefined {
+    if (!Array.isArray(raw)) return undefined;
+    const out: string[] = [];
+    for (const id of raw) {
+        if (out.length >= SAVE_EXTRA_LIMITS.fameClaimedMax) break;
+        if (isId(id) && !out.includes(id)) out.push(id);
     }
     return out.length > 0 ? out : undefined;
 }
@@ -256,7 +281,8 @@ export function saveExtraFieldsOf(raw: object): SaveExtraFields {
     if (ce) out.cityExtra = ce;
     if (li) out.livingInstructors = li;
     if (mo) out.mounts = mo;
-    if (r.prisonerFameClaimed === true) out.prisonerFameClaimed = true;
+    const fc = normalizeFameClaimed(r.prisonerFameClaimed);
+    if (fc) out.prisonerFameClaimed = fc;
     return out;
 }
 
@@ -269,7 +295,8 @@ export function saveExtraWriteFields(fields: SaveExtraFields): SaveExtraDisk {
     if (ce) out.cityExtra = ce;
     if (li) out.livingInstructors = li;
     if (mo) out.mounts = mo;
-    if (fields.prisonerFameClaimed === true) out.prisonerFameClaimed = true;
+    const fc = normalizeFameClaimed(fields.prisonerFameClaimed);
+    if (fc) out.prisonerFameClaimed = fc;
     return out;
 }
 
