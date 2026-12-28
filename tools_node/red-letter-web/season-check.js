@@ -38,12 +38,21 @@ function weatherWrongIn(text, season) {
     return SEASON_SENSITIVE.filter((r) => r.re.test(text) && r.allowed.indexOf(season) < 0).map((r) => ({ season: r.label, phrase: r.label }));
 }
 
-/** 找出文字裡的季節詞：回傳 [{ season, phrase }] */
+/**
+ * 點心／飲品名（總PM 裁定 1）：桂花糕、桂花酥、菊花茶、梅子湯這類食物名四季都有，不算季節詞。
+ * 比對季節詞前先把這些名字從文字拿掉；只有講花開、花香（桂花開了、桂花香、賞桂）才仍標秋季。
+ * 清單依 red-letter-segments.json 實際出現的食物名列，另加總PM 點名的菊花茶、梅子湯。
+ */
+const FOOD_NAMES_EXEMPT = ['桂花糕', '桂花酥', '菊花茶', '梅子湯', '酸梅湯'];
+
+/** 找出文字裡的季節詞：先排除點心名（FOOD_NAMES_EXEMPT），回傳 [{ season, phrase }] */
 function seasonPhrasesIn(text) {
+    let scan = text;
+    for (const food of FOOD_NAMES_EXEMPT) scan = scan.split(food).join('');
     const found = [];
     for (const season of SEASONS) {
         for (const phrase of SEASON_PHRASES[season]) {
-            if (text.indexOf(phrase) >= 0) found.push({ season, phrase });
+            if (scan.indexOf(phrase) >= 0) found.push({ season, phrase });
         }
     }
     return found;
