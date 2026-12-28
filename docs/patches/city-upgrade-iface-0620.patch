@@ -1,0 +1,496 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 5183350e42..4d84f6b871 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -32,14 +32,15 @@ import { applyEraShiftByCities } from '../systems/EraShiftByCities';
+ import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSurge } from '../systems/RivalGrowth';
+ import { isUnified, unificationSummary, type UnificationSummary } from '../systems/Unification';
+ import type { WorldState } from '../../shared/lords/WorldState';
+-import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, cityDevEntryOf, cityItemsOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, npcLocalsMultiplierOf, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState, CITY_SCOUT_TUNING } from '../systems/CityDevelopment';
++import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, checkCityUpgrade, cityDevEntryOf, cityItemsOf, cityUpgradeCodeOf, cityUpgradeConditionsOf, nextScaleOf, postCountOfScale, scaleNameOf, stepOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, npcLocalsMultiplierOf, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState, CITY_SCOUT_TUNING } from '../systems/CityDevelopment';
+ import { appointmentsOfCityExtra, cityExtraForSave, clearLostCityAppointments, clearScouts, countScout, grownCity, isScouted, lastSeasonFromStock, putSeasonStock, settleCityGrowthSeason } from '../systems/CityExtraSave';
+ import { normalizeFameClaimed, resetSaveExtraForNewWorld, saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields, SAVE_EXTRA_LIMITS, type MountRecord } from '../storage/SaveExtraFields';
+ import { mountDefOf, mountOn, mountPersonId, MOUNT_RULES, type MountSource } from '../systems/mount/MountData';
+ import { acceptMount, assignMount, currentMountState, mountRecordsOf, mountStateOfRecords, rollMountOffer, setMountState, stableMountsOf, STABLE_HOLDER, unassignMount, type MountAssignResult, type MountOffer, type MountState } from '../systems/mount/MountStable';
+-import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScoutPriceResult, CityScoutResult, CityScoutText, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
++import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScoutPriceResult, CityScoutResult, CityScoutText, CityScreenApi, CityStatusView, CityUpgradeAdded, CityUpgradeCheckCode, CityUpgradeCheckView, CityUpgradeResult, CityUpgradeSnapshot, OfficerCandidateView, OfficerPostsView, CityScale } from '../systems/CityContract';
++import { cityZhFallback } from '../world/CityZhNames';
+ import { buildCityStatusView, buildOfficerPostsView, officerCandidateViews } from '../systems/CityScreenViews';
+-import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome, type CityTributeCity } from '../systems/CityTribute';
++import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeRowOf, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome, type CityTributeCity } from '../systems/CityTribute';
+ import { appointOfficer, appointmentOfGeneral, applyOfficerMulToCities, fillEmptyOfficerPosts, liveAppointments, officerCityIncomeOf, officerPickerRows, officerPostGeneralOf, removeOfficer, officerChangeCheck, appointmentChanges, type OfficerChangeResult, type OfficerBusyResult, type OfficerCityIncome, type OfficerRosterInput } from '../systems/OfficerAppointModel';
+ import { officialFitOf, officialPostsOfCity, type OfficerAppointments, type OfficerPostCity, type OfficerPostGeneral } from '../systems/OfficerPostSuggest';
+ import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
+@@ -12246,22 +12247,55 @@ export class GameSession implements AcademyRecordPort {
+         this.commitCityDev(state, counters, undefined);
+     }
+ 
+-    /** 城市經驗頁（CityScreenApi.cityExpView）：只有玩家的城；上一季來源表尚未記錄，回空陣列 */
++    /** 城市經驗頁（CityScreenApi.cityExpView）：只有玩家的城；cityName 來自 CityZhNames（同大地圖城名保底）；lastSeason 沒有上一季來源可接（counters 換季即丟），回空陣列 */
+     public cityExpView(cityId: string): CityExpView | null {
+         if (!cityTributeFlagged() || !this._playerCityList().includes(cityId)) return null;
+         const city = cityTributeCityOf(cityId, cityTributeCatalog(this.cityTributeHome()));
+         const items = cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint);
+-        return buildCityExpView(cityId, cityId, cityDevEntryOf(this._cityDev, cityId, this.cityDevFallbackOf(cityId)), items, []);
++        return buildCityExpView(cityId, cityZhFallback(cityId), cityDevEntryOf(this._cityDev, cityId, this.cityDevFallbackOf(cityId)), items, []);
+     }
+ 
+-    /** 玩家按下才升一階（CityScreenApi.applyCityUpgrade）；不是玩家的城或旗標關閉都拒絕 */
++    /** 一城的升級前後數字（既有計算：規模、官職數、人口、本季金糧）；只讀 */
++    private cityUpgradeSnapshotOf(cityId: string, scale: CityScale): CityUpgradeSnapshot {
++        const city = this.withDevScale(cityTributeCityOf(cityId, cityTributeCatalog(this.cityTributeHome())));
++        const row = cityTributeRowOf(city, this._worldSave.worldWars ?? [], this._clock.state.totalSeasonsElapsed);
++        return { tier: scale, population: city.population, postCount: postCountOfScale(scale), goldPerSeason: row.gold, grainPerSeason: row.grain };
++    }
++
++    /** 升級條件（CityScreenApi.cityUpgradeCheck，只讀）：旗標關／不是玩家的城／已是都城／大城沒選類型各有代碼；條件逐項列出，不扣費 */
++    public cityUpgradeCheck(cityId: string, largeType?: CityLargeType): CityUpgradeCheckView {
++        if (!cityTributeFlagged()) return { ok: false, code: 'flag_off', currentTier: null, nextTier: null, conditions: [] };
++        if (!this._playerCityList().includes(cityId)) return { ok: false, code: 'not_player_city', currentTier: null, nextTier: null, conditions: [] };
++        const city = cityTributeCityOf(cityId, cityTributeCatalog(this.cityTributeHome()));
++        const entry = cityDevEntryOf(this._cityDev, cityId, this.cityDevFallbackOf(cityId));
++        const items = cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint);
++        const currentTier = { id: entry.scale, name: scaleNameOf(entry.scale) };
++        const next = nextScaleOf(entry.scale);
++        if (!next) return { ok: false, code: 'max_tier', currentTier, nextTier: null, conditions: [] };
++        const nextTier = { id: next, name: scaleNameOf(next) };
++        const conditions = cityUpgradeConditionsOf(entry, items, largeType);
++        if (stepOf(entry.scale)?.largeType && !largeType) return { ok: false, code: 'large_type_not_chosen', currentTier, nextTier, conditions };
++        const check = checkCityUpgrade(entry, items, largeType);
++        const code: CityUpgradeCheckCode = check.ok ? 'ok' : cityUpgradeCodeOf(check.reason);
++        return { ok: check.ok, code, currentTier, nextTier, conditions };
++    }
++
++    /** 玩家按下才升一階（CityScreenApi.applyCityUpgrade）；不是玩家的城或旗標關閉都拒絕。前後數字各算一次；費用目前不收費 */
+     public applyCityUpgrade(cityId: string, largeType?: CityLargeType): CityUpgradeResult {
+-        if (!cityTributeFlagged()) return { ok: false, reason: '未開放' };
+-        if (!this._playerCityList().includes(cityId)) return { ok: false, reason: '不是玩家的城' };
++        if (!cityTributeFlagged()) return { ok: false, success: false, code: 'flag_off', reason: '未開放' };
++        if (!this._playerCityList().includes(cityId)) return { ok: false, success: false, code: 'not_player_city', reason: '不是玩家的城' };
+         const city = cityTributeCityOf(cityId, cityTributeCatalog(this.cityTributeHome()));
+-        const out = applyCityDevUpgrade(this._cityDev, cityId, this.cityDevFallbackOf(cityId), cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint), largeType);
++        const fallback = this.cityDevFallbackOf(cityId);
++        const items = cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint);
++        const entryBefore = cityDevEntryOf(this._cityDev, cityId, fallback);
++        const before = this.cityUpgradeSnapshotOf(cityId, entryBefore.scale);
++        const gains = buildCityExpView(cityId, cityZhFallback(cityId), entryBefore, items, [], largeType).gains;
++        const out = applyCityDevUpgrade(this._cityDev, cityId, fallback, items, largeType);
++        if (!out.result.ok) return { ok: false, success: false, code: cityUpgradeCodeOf(out.result.reason), reason: out.result.reason };
+         this.commitCityDev(out.state, this._cityDevCounters, undefined);
+-        return out.result;
++        const after = this.cityUpgradeSnapshotOf(cityId, out.result.scale);
++        const added: CityUpgradeAdded[] = gains.map((g) => ({ code: g.id, before: g.from, after: g.to }));
++        return { ok: true, success: true, scale: out.result.scale, largeType: out.result.largeType, before, after, added };
+     }
+ 
+     public cityTributeHome(): CityTributeHome {
+@@ -12402,6 +12436,7 @@ export class GameSession implements AcademyRecordPort {
+             autoAppointOfficersRealm: () => this.autoAppointOfficersRealm(),
+             cityExpView: (cityId) => this.cityExpView(cityId),
+             applyCityUpgrade: (cityId, largeType) => this.applyCityUpgrade(cityId, largeType),
++            cityUpgradeCheck: (cityId, largeType) => this.cityUpgradeCheck(cityId, largeType),
+             scoutRefusal: (cityId, level) => this.scoutRefusal(cityId, level),
+             cityScoutPrice: (cityId, level) => this.cityScoutPrice(cityId, level),
+             scoutCity: (cityId, level, text) => this.scoutCity(cityId, level, text),
+diff --git a/assets/scripts/core/systems/CityContract.ts b/assets/scripts/core/systems/CityContract.ts
+index 154fe25176..e9c561237d 100644
+--- a/assets/scripts/core/systems/CityContract.ts
++++ b/assets/scripts/core/systems/CityContract.ts
+@@ -127,9 +127,51 @@ export interface CityExpView {
+     readonly canUpgrade: boolean;
+ }
+ 
++/** 升級失敗代碼（畫面不靠中文判斷）：flag_off 旗標關／not_player_city 不是玩家的城／max_tier 已是都城／large_type_not_chosen 大城沒選類型／exp 經驗不足／item 產業不足 */
++export type CityUpgradeFailCode = 'flag_off' | 'not_player_city' | 'max_tier' | 'large_type_not_chosen' | 'exp' | 'item';
++
++/** 升級檢查代碼：ok ＝ 全部條件達標，其餘同 CityUpgradeFailCode */
++export type CityUpgradeCheckCode = 'ok' | CityUpgradeFailCode;
++
++/** 升級前後的一組數字（each 由既有計算函式算出；費用目前不收費，不在此） */
++export interface CityUpgradeSnapshot {
++    readonly tier: CityScale;
++    readonly population: number;
++    /** 該規模開放的官職數（postCountOfScale） */
++    readonly postCount: number;
++    /** 本季金、糧收入（cityTributeRowOf，不含官職乘數） */
++    readonly goldPerSeason: number;
++    readonly grainPerSeason: number;
++}
++
++/** 升級獲得的項目（code 同 CityUpgradeGain.id；before／after 為字串） */
++export interface CityUpgradeAdded {
++    readonly code: string;
++    readonly before: string;
++    readonly after: string;
++}
++
++/** 升級結果：ok／scale／largeType／reason 是舊欄位（既有呼叫端照用）；success／code／before／after／added 為新增，由 GameSession 填，舊的假物件可不帶 */
+ export type CityUpgradeResult =
+-    | { readonly ok: true; readonly scale: CityScale; readonly largeType: CityLargeType | null }
+-    | { readonly ok: false; readonly reason: string };
++    | { readonly ok: true; readonly success?: true; readonly scale: CityScale; readonly largeType: CityLargeType | null; readonly before?: CityUpgradeSnapshot; readonly after?: CityUpgradeSnapshot; readonly added?: readonly CityUpgradeAdded[] }
++    | { readonly ok: false; readonly success?: false; readonly code?: CityUpgradeFailCode; readonly reason: string };
++
++/** 單一條件（只讀）：current／required 為數字，met 為是否達標 */
++export interface CityUpgradeConditionView {
++    readonly code: string;
++    readonly current: number;
++    readonly required: number;
++    readonly met: boolean;
++}
++
++/** 升級檢查（只讀）：ok＝可以升；不能升時 code 說明第一個擋下的原因；conditions 逐項列出 */
++export interface CityUpgradeCheckView {
++    readonly ok: boolean;
++    readonly code: CityUpgradeCheckCode;
++    readonly currentTier: { readonly id: CityScale; readonly name: string } | null;
++    readonly nextTier: { readonly id: CityScale; readonly name: string } | null;
++    readonly conditions: readonly CityUpgradeConditionView[];
++}
+ 
+ /** 畫面唯一的入口（由 GameSession.cityScreen 提供）。cityId 不存在時 View 回 null */
+ export interface CityScreenApi {
+@@ -144,6 +186,8 @@ export interface CityScreenApi {
+     cityExpView(cityId: string): CityExpView | null;
+     /** 玩家按下才升；不自動、不降級 */
+     applyCityUpgrade(cityId: string, largeType?: CityLargeType): CityUpgradeResult;
++    /** 升級條件（只讀，不改狀態、不扣費）：代碼與逐項條件同 CityUpgradeCheckView */
++    cityUpgradeCheck(cityId: string, largeType?: CityLargeType): CityUpgradeCheckView;
+     /** 打探前的理由（沒有就是 null，不扣錢不記）；UI 先問，通過才扣檔位價再呼叫 scoutCity */
+     scoutRefusal(cityId: string, level?: number): string | null;
+     /** 打探實際要付的銀兩（唯一價格路徑：畫面顯示與扣款都用它）：max(最低檔價, 檔位價 − 同季同國已持有的情報檔價)；不能打探回 reasonKey（同 scoutRefusal） */
+diff --git a/assets/scripts/core/systems/CityDevelopment.ts b/assets/scripts/core/systems/CityDevelopment.ts
+index 9cd58c14b1..50ed40bb5d 100644
+--- a/assets/scripts/core/systems/CityDevelopment.ts
++++ b/assets/scripts/core/systems/CityDevelopment.ts
+@@ -11,7 +11,7 @@
+  */
+ import data from '../../../resources/data/city-exp.provisional.json';
+ import { cityTributeTierOf, type CityTributeCity } from './CityTribute';
+-import type { CityActorKind, CityExpSource, CityExpView, CityItemId, CityLargeType, CityScale, CityUpgradeGain, CityUpgradeItem, CityUpgradeResult } from './CityContract';
++import type { CityActorKind, CityExpSource, CityExpView, CityItemId, CityLargeType, CityScale, CityUpgradeGain, CityUpgradeItem, CityUpgradeFailCode } from './CityContract';
+ 
+ export interface CityDevEntry {
+     readonly scale: CityScale;
+@@ -309,11 +309,54 @@ export function checkCityUpgrade(entry: CityDevEntry, items: CityItemValuesIn, l
+     return { ok: true, scale: next, largeType: entry.largeType, spent: step.exp };
+ }
+ 
++/** 純規則層的升級結果（舊形狀，不含前後數字；GameSession 再包成 CityUpgradeResult） */
++export type CityUpgradeCore = { readonly ok: true; readonly scale: CityScale; readonly largeType: CityLargeType | null } | { readonly ok: false; readonly reason: string };
++
+ export interface CityUpgradeOutcome {
+-    readonly result: CityUpgradeResult;
++    readonly result: CityUpgradeCore;
+     readonly state: CityDevState;
+ }
+ 
++/** 單一條件（只讀）：code 為 exp／產業 id／large_type（大城還沒選類型，current 0、required 1） */
++export interface CityUpgradeCondition {
++    readonly code: string;
++    readonly current: number;
++    readonly required: number;
++    readonly met: boolean;
++}
++
++/** 升級條件逐項列出（只看、不改）：經驗；大城步驟的所選類型主產業；階段產業門檻。沒有下一階回空陣列 */
++export function cityUpgradeConditionsOf(entry: CityDevEntry, items: CityItemValuesIn, largeType?: CityLargeType): readonly CityUpgradeCondition[] {
++    const step = stepOf(entry.scale);
++    if (!nextScaleOf(entry.scale) || !step) return [];
++    const out: CityUpgradeCondition[] = [{ code: 'exp', current: entry.exp, required: step.exp, met: entry.exp >= step.exp }];
++    const itemRow = (id: CityItemId, required: number): void => {
++        const v = itemOf(items, id);
++        out.push({ code: id, current: v, required, met: v >= required });
++    };
++    if (step.largeType) {
++        const def = largeType ? largeTypeDefOf(largeType) : null;
++        if (!def) out.push({ code: 'large_type', current: 0, required: 1, met: false });
++        else itemRow(def.primary, def.middleMin);
++    } else if (step.primaryMin > 0 || step.secondaryMin > 0) {
++        const def = entry.largeType ? largeTypeDefOf(entry.largeType) : null;
++        if (!def) out.push({ code: 'large_type', current: 0, required: 1, met: false });
++        else {
++            if (step.primaryMin > 0) itemRow(def.primary, step.primaryMin);
++            if (step.secondaryMin > 0) itemRow(def.secondary, step.secondaryMin);
++        }
++    }
++    return out;
++}
++
++/** 規則的失敗原因（CITY_DEV_REASON 中文）→ 畫面代碼 */
++export function cityUpgradeCodeOf(reason: string): CityUpgradeFailCode {
++    if (reason === CITY_DEV_REASON.capital) return 'max_tier';
++    if (reason === CITY_DEV_REASON.exp) return 'exp';
++    if (reason === CITY_DEV_REASON.item) return 'item';
++    return 'large_type_not_chosen';
++}
++
+ /** 玩家按下才升一階；失敗時回傳原狀態。不降級 */
+ export function applyCityUpgrade(state: CityDevState, cityId: string, fallback: CityDevEntry, items: CityItemValuesIn, largeType?: CityLargeType): CityUpgradeOutcome {
+     const entry = cityDevEntryOf(state, cityId, fallback);
+diff --git a/docs/city-interface.md b/docs/city-interface.md
+index 9014b8e728..760ee39cfa 100644
+--- a/docs/city-interface.md
++++ b/docs/city-interface.md
+@@ -14,8 +14,9 @@
+ | `officerCandidates(cityId, postId)` | `OfficerCandidateView[]` | 任命候選人 |
+ | `setOfficerAppointment(cityId, postId, generalId, move?)` | `{ok}` 或 `{ok:false, reason}` | 任命／拿下 |
+ | `autoAppointOfficersRealm()` | `number` | 全境自動任命，回傳換格數 |
+-| `cityExpView(cityId)` | `CityExpView \| null` | 城市經驗（只有玩家的城） |
+-| `applyCityUpgrade(cityId, largeType?)` | `CityUpgradeResult` | 玩家按下才升 |
++| `cityExpView(cityId)` | `CityExpView \| null` | 城市經驗（只有玩家的城）；`cityName` 來自 `CityZhNames`（同大地圖城名保底）；`lastSeason` 目前回空陣列（見下） |
++| `cityUpgradeCheck(cityId, largeType?)` | `CityUpgradeCheckView` | 升級條件（只讀，不改狀態、不扣費）；見下 |
++| `applyCityUpgrade(cityId, largeType?)` | `CityUpgradeResult` | 玩家按下才升；成功回前後數字與新增項目，失敗回代碼；見下 |
+ | `scoutRefusal(cityId, level?)` | `string \| null` | 打探前的理由（沒有就是 null）；不扣錢不記 |
+ | `cityScoutPrice(cityId, level?)` | `CityScoutPriceResult` | 打探實際扣款額（唯一價格路徑，見下）；不能打探回 reasonKey；UI 先問這個 |
+ | `scoutCity(cityId, level?)` | `CityScoutResult` | 打探他家的城（見下）；只記次數、不扣錢；目前只開放 level 1，預設 1 |
+@@ -55,6 +56,29 @@ cityScoutPrice(cityId, level) = max(最低檔價, 檔位價(level) − 持有價
+ - 不加城市經驗、不改金糧。
+ - 城主勢力：大地圖城主表（`worldTableView` 的 `cityOwner`，與畫面一致）給的勢力 id；玩家自己的城不適用。情報直接用 `buyIntel`（國為單位），不需要城的額外對應。
+ 
++## 升級介面（cityUpgradeCheck／applyCityUpgrade）
++
++規則不變，只把現行 `CityDevelopment.checkCityUpgrade` 的結果攤開給畫面。第一次升級（殘破→小城）只看經驗（現行 `city-exp.provisional.json` 階段 0 的產業門檻為 0）；中城→大城要選大城類型並達該類型主產業門檻；大城→都城要主產業與次產業門檻。
++
++`cityUpgradeCheck` 回傳：
++
++- `ok`：可以升（等同 `code === 'ok'`）。
++- `code`：`ok`／`flag_off`（旗標關）／`not_player_city`／`max_tier`（已是都城）／`large_type_not_chosen`（大城步驟沒選類型）／`exp`（經驗不足）／`item`（產業不足）。
++- `currentTier`／`nextTier`：`{id, name}`；都城沒有 `nextTier`；旗標關、不是玩家的城時兩者皆 `null`。
++- `conditions`：逐項一筆 `{code, current, required, met}`。`code` 為 `exp`、產業 id（例如 `commerce`），或 `large_type`（大城還沒選類型時，`current` 0、`required` 1、`met` false）。已是都城時為空陣列。
++
++`applyCityUpgrade` 回傳（`CityUpgradeResult`）：
++
++- 成功：`ok`、`success: true`、`scale`、`largeType`，以及 `before`、`after` 兩組 `CityUpgradeSnapshot`（`tier`、`population`、`postCount`＝該規模官職數、`goldPerSeason`、`grainPerSeason`），與 `added`（`{code, before, after}` 陣列，來自既有 `buildCityExpView` 的 `gains`）。
++- 失敗：`ok: false`、`success: false`、`code`（同上 `CityUpgradeFailCode`）、`reason`（舊的中文字串，保留給既有呼叫端）。
++- 前後數字各由既有計算算一次：規模與官職數（`postCountOfScale`）、人口（`withDevScale` 後的城）、本季金糧（`cityTributeRowOf`，本季、不含官職乘數）。升級只改規模，所以人口與本季金糧前後相同（既有計算不讀規模）；這是實際結果，不是漏算。
++
++費用：目前不收費，結果沒有 `cost` 欄位，升級不扣銀兩與糧草。
++
++不做（之後另案）：升級費用、圍城與議和時暫停升級、假資料來源（fake-source）。
++
++`cityExpView.lastSeason`：上一季來源表沒有可接的既有資料（同季計數器換季即丟，不跨季保留），所以目前回空陣列。之後若要顯示上一季來源，需要先存一份上季快照，那會是新的存檔欄位，屬另案。
++
+ ## 存檔
+ 
+ 只用既有欄位 `cityExtra[城].s`（`SaveExtraFields.ts`，0～99）。讀寫都接受 0。換季 `clearScouts` 把次數歸 0、保留鍵。不新增存檔欄位、不改 SAVE_VERSION。
+diff --git a/tests/CityUpgradeInterface.test.ts b/tests/CityUpgradeInterface.test.ts
+new file mode 100644
+index 0000000000..b66bd0e120
+--- /dev/null
++++ b/tests/CityUpgradeInterface.test.ts
+@@ -0,0 +1,214 @@
++/**
++ * 城市升級介面（CityScreenApi）：cityUpgradeCheck 只讀條件、applyCityUpgrade 前後數字與失敗代碼、cityExpView 城名。
++ * 規則不改：第一次升級（殘破→小城）只看經驗；大城類型與產業門檻沿用 CityDevelopment 現行規則。
++ */
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { LegacyService } from '../assets/scripts/core/services/LegacyService';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import {
++    checkCityUpgrade, cityUpgradeCodeOf, cityUpgradeConditionsOf, type CityDevEntry, type CityDevState, type CityItemValuesIn,
++} from '../assets/scripts/core/systems/CityDevelopment';
++import { cityZhFallback } from '../assets/scripts/core/world/CityZhNames';
++import { assert, TestSuite } from './TestRunner';
++
++async function withFlag<T>(on: boolean, run: () => Promise<T> | T): Promise<T> {
++    const g = globalThis as { location?: unknown };
++    const was = g.location;
++    g.location = { search: on ? '?cityTribute=1' : '' };
++    setPreviewUrlSwitches(true);
++    try { return await run(); } finally { g.location = was; setPreviewUrlSwitches(false); }
++}
++
++function makeSession(adapter: MemoryStorageAdapter): GameSession {
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore([gen('a')]));
++    session.setSaveService(new PlayerSaveService(adapter));
++    session.setLifecycle(new LegacyService(adapter));
++    session.setAutoSave(false);
++    return session;
++}
++
++function gen(id: string): GeneralConfig {
++    return { id, name: id, faction: 'shu', gender: '男', age: 30, hp: 1000, vitality: 100, maxVitality: 100, str: 70, int: 70, lea: 70, pol: 70, cha: 70, luk: 40, generalRank: 3, battleRecord: { wins: 0, losses: 0, draws: 0, merit: 0, kills: 0 } } as unknown as GeneralConfig;
++}
++
++/** 直接設定玩家城的城資料（測試用；正式只會經由活動與季結算寫入） */
++function setCityDev(s: GameSession, cityId: string, entry: CityDevEntry): void {
++    (s as unknown as { _cityDev: CityDevState })._cityDev = { [cityId]: entry };
++}
++
++const ITEMS_NONE: CityItemValuesIn = {};
++
++export function createCityUpgradeInterfaceSuite(): TestSuite {
++    const suite = new TestSuite('CityUpgradeInterface (城市升級介面)');
++
++    suite.test('條件不足：經驗 29／30 逐項列出，代碼 exp，met=false；不改狀態', async () => {
++        await withFlag(true, () => {
++            const s = makeSession(new MemoryStorageAdapter());
++            s.startNewGame(5);
++            const api = s.cityScreen;
++            const home = s.officerPostCities()[0]?.cityId ?? '';
++            setCityDev(s, home, { scale: 'ruined', exp: 29, largeType: null });
++            const check = api.cityUpgradeCheck(home);
++            assert.equals(false, check.ok, '經驗不足不能升');
++            assert.equals('exp', check.code);
++            assert.equals(1, check.conditions.length, '第一次升級只列經驗一項');
++            assert.equals('exp', check.conditions[0].code);
++            assert.equals(29, check.conditions[0].current);
++            assert.equals(30, check.conditions[0].required);
++            assert.equals(false, check.conditions[0].met);
++            assert.equals('ruined', check.currentTier?.id ?? '');
++            assert.equals('small', check.nextTier?.id ?? '');
++            const r = api.applyCityUpgrade(home);
++            assert.equals(false, r.ok, '失敗不升');
++            assert.equals('exp', (r as { code?: string }).code ?? '', '失敗代碼 exp');
++            assert.equals(29, s.cityScreen.cityExpView(home)?.exp.have ?? -1, '失敗後經驗不變');
++        });
++    });
++
++    suite.test('剛好達標：經驗 30 → ok、代碼 ok、條件 met=true', async () => {
++        await withFlag(true, () => {
++            const s = makeSession(new MemoryStorageAdapter());
++            s.startNewGame(5);
++            const api = s.cityScreen;
++            const home = s.officerPostCities()[0]?.cityId ?? '';
++            setCityDev(s, home, { scale: 'ruined', exp: 30, largeType: null });
++            const check = api.cityUpgradeCheck(home);
++            assert.equals(true, check.ok, '剛好達標可以升');
++            assert.equals('ok', check.code);
++            assert.equals(true, check.conditions[0]?.met ?? false);
++            assert.equals(30, check.conditions[0]?.current ?? -1);
++        });
++    });
++
++    suite.test('已是都城：代碼 max_tier，沒有下一階、沒有條件', async () => {
++        await withFlag(true, () => {
++            const s = makeSession(new MemoryStorageAdapter());
++            s.startNewGame(5);
++            const api = s.cityScreen;
++            const home = s.officerPostCities()[0]?.cityId ?? '';
++            setCityDev(s, home, { scale: 'capital', exp: 0, largeType: 'garrison' });
++            const check = api.cityUpgradeCheck(home);
++            assert.equals(false, check.ok);
++            assert.equals('max_tier', check.code);
++            assert.equals(null, check.nextTier);
++            assert.equals(0, check.conditions.length);
++            assert.equals('capital', check.currentTier?.id ?? '');
++            assert.equals(false, api.applyCityUpgrade(home).ok, '都城不能再升');
++        });
++    });
++
++    suite.test('第一次升級（殘破→小城）只看經驗（對照現行規則：階段 0 的產業與大城門檻皆為 0）', () => {
++        const entry: CityDevEntry = { scale: 'ruined', exp: 30, largeType: null };
++        assert.equals(1, cityUpgradeConditionsOf(entry, ITEMS_NONE).length, '只有經驗一項');
++        assert.equals(true, checkCityUpgrade(entry, ITEMS_NONE).ok, '產業全為 0 仍可升（經驗足夠）');
++        assert.equals(false, checkCityUpgrade({ ...entry, exp: 29 }, ITEMS_NONE).ok, '經驗 29 不可升');
++    });
++
++    suite.test('非玩家的城：代碼 not_player_city；升級也拒絕', async () => {
++        await withFlag(true, () => {
++            const s = makeSession(new MemoryStorageAdapter());
++            s.startNewGame(5);
++            const api = s.cityScreen;
++            const check = api.cityUpgradeCheck('not_my_city');
++            assert.equals('not_player_city', check.code);
++            assert.equals(false, check.ok);
++            assert.equals(0, check.conditions.length);
++            const r = api.applyCityUpgrade('not_my_city');
++            assert.equals('not_player_city', (r as { code?: string }).code ?? '');
++        });
++    });
++
++    suite.test('旗標關：代碼 flag_off，查詢與升級都拒絕', async () => {
++        await withFlag(false, () => {
++            const s = makeSession(new MemoryStorageAdapter());
++            s.startNewGame(5);
++            const api = s.cityScreen;
++            const check = api.cityUpgradeCheck('x');
++            assert.equals('flag_off', check.code);
++            assert.equals(false, check.ok);
++            assert.equals(null, check.currentTier);
++            const r = api.applyCityUpgrade('x');
++            assert.equals('flag_off', (r as { code?: string }).code ?? '');
++        });
++    });
++
++    suite.test('中城升大城沒選類型：代碼 large_type_not_chosen；選了類型才列產業條件', async () => {
++        await withFlag(true, () => {
++            const s = makeSession(new MemoryStorageAdapter());
++            s.startNewGame(5);
++            const api = s.cityScreen;
++            const home = s.officerPostCities()[0]?.cityId ?? '';
++            setCityDev(s, home, { scale: 'middle', exp: 700, largeType: null });
++            const none = api.cityUpgradeCheck(home);
++            assert.equals('large_type_not_chosen', none.code);
++            assert.equals(false, none.ok);
++            assert.equals(true, none.conditions.some((c) => c.code === 'large_type' && c.met === false), '列出未選類型');
++            assert.equals(true, none.conditions.some((c) => c.code === 'exp' && c.met === true), '經驗條件仍逐項列出');
++            const picked = api.cityUpgradeCheck(home, 'commerce');
++            assert.equals(true, picked.conditions.some((c) => c.code === 'commerce'), '選了商業：列出商業產業');
++        });
++    });
++
++    suite.test('大城升都城：主產業與次產業各一項；不足的代碼經 cityUpgradeCodeOf 對到 item', () => {
++        const entry: CityDevEntry = { scale: 'large', exp: 1400, largeType: 'commerce' };
++        const items: CityItemValuesIn = { commerce: 80, catering: 59 };
++        const conds = cityUpgradeConditionsOf(entry, items);
++        assert.equals(3, conds.length, '經驗＋主產業＋次產業');
++        assert.equals('catering', conds[2].code);
++        assert.equals(false, conds[2].met, '次產業 59 < 60');
++        const r = checkCityUpgrade(entry, items);
++        assert.equals(false, r.ok);
++        assert.equals('item', cityUpgradeCodeOf(r.ok ? '' : r.reason));
++    });
++
++    suite.test('升級前後數字與查詢畫面一致；新增項目列出官職數；城名來自 CityZhNames', async () => {
++        await withFlag(true, () => {
++            const s = makeSession(new MemoryStorageAdapter());
++            s.startNewGame(5);
++            const api = s.cityScreen;
++            const home = s.officerPostCities()[0]?.cityId ?? '';
++            setCityDev(s, home, { scale: 'ruined', exp: 30, largeType: null });
++            const view = api.cityExpView(home);
++            assert.equals(cityZhFallback(home), view?.cityName ?? '', '城名走 CityZhNames');
++            assert.equals(0, view?.lastSeason.length ?? -1, 'lastSeason 尚無來源，回空陣列');
++            const r = api.applyCityUpgrade(home);
++            assert.equals(true, r.ok);
++            if (!r.ok || !r.success || !r.before || !r.after || !r.added) throw new Error('成功結果缺欄位');
++            assert.equals('ruined', r.before.tier);
++            assert.equals('small', r.after.tier);
++            assert.equals(view?.currentTier.id ?? '', r.before.tier, '升級前階段＝查詢畫面現階段');
++            assert.equals(api.cityExpView(home)?.currentTier.id ?? '', r.after.tier, '升級後階段＝查詢畫面新階段');
++            const from = view?.gains.find((g) => g.id === 'officers');
++            assert.equals(Number(from?.from ?? -1), r.before.postCount, '升級前官職數＝畫面 from');
++            assert.equals(Number(from?.to ?? -1), r.after.postCount, '升級後官職數＝畫面 to');
++            assert.equals(true, r.added.some((a) => a.code === 'officers' && a.before === from?.from && a.after === from?.to), '新增項目含官職數');
++            assert.equals(r.before.population, r.after.population, '升級不改人口（既有計算）');
++            assert.equals(r.before.goldPerSeason, r.after.goldPerSeason, '本季金不因升級改變（既有計算不讀 devScale）');
++            assert.equals(r.before.grainPerSeason, r.after.grainPerSeason, '本季糧不因升級改變（既有計算不讀 devScale）');
++            const snap = JSON.stringify((s as unknown as { _cityDev: CityDevState })._cityDev);
++            api.cityUpgradeCheck(home);
++            assert.equals(snap, JSON.stringify((s as unknown as { _cityDev: CityDevState })._cityDev), '查詢不改狀態');
++            assert.equals('small', api.cityUpgradeCheck(home).currentTier?.id ?? '', '升級後查詢看到新階段');
++        });
++    });
++
++    suite.test('費用：目前不收費，升級結果沒有費用欄位；失敗不改任何狀態', async () => {
++        await withFlag(true, () => {
++            const s = makeSession(new MemoryStorageAdapter());
++            s.startNewGame(5);
++            const home = s.officerPostCities()[0]?.cityId ?? '';
++            setCityDev(s, home, { scale: 'ruined', exp: 5, largeType: null });
++            const before = JSON.stringify((s as unknown as { _cityDev: CityDevState })._cityDev);
++            const r = s.cityScreen.applyCityUpgrade(home);
++            assert.equals(false, r.ok);
++            assert.equals(before, JSON.stringify((s as unknown as { _cityDev: CityDevState })._cityDev), '失敗不寫入');
++            assert.equals(false, Object.prototype.hasOwnProperty.call(r, 'cost'), '沒有 cost 欄位');
++        });
++    });
++
++    return suite;
++}
