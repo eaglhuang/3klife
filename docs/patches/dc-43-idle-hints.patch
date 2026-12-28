@@ -1,0 +1,279 @@
+diff --git a/assets/scripts/ui/coreux/IdleHint.ts b/assets/scripts/ui/coreux/IdleHint.ts
+new file mode 100644
+index 000000000..947f4f6a2
+--- /dev/null
++++ b/assets/scripts/ui/coreux/IdleHint.ts
+@@ -0,0 +1,106 @@
++/**
++ * IdleHint — 第一年過後，大廳提示一次「很久沒用的現成功能」（預覽版 ?idleHints=1，預設關）。
++ *
++ * 只看存檔裡本來就有的使用紀錄（不加欄位）：征伐＝各勢力的 campaignSeason；政務＝domesticLog.lastSeason。
++ * 「提示過」只記在記憶體：一季最多一則、同一個功能這次遊玩只提一次，重新整理會再提。
++ */
++import { Node } from 'cc';
++import moraleRule from '../../../resources/data/morale-unrest-warning.json';
++import { mountUiPopup } from '../kit/UiPopup';
++import { uiInk, uiLabel, uiMaterial, uiNode, uiWrite } from '../kit/UiKitNodes';
++import { uxText, type UxLookup } from './UxText';
++
++/** 連續幾季沒用才提（暫定） */
++export const IDLE_SEASONS = 4;
++/** 第一年是季序 0～3 */
++const FIRST_YEAR_SEASONS = 4;
++
++export type IdleFeature = 'campaign' | 'domestic';
++
++export interface IdleHintState {
++    readonly season: number;
++    readonly inFirstYear: boolean;
++    /** 各功能最後一次使用的季序；從沒用過是 null */
++    readonly lastUsed: Readonly<Record<IdleFeature, number | null>>;
++    readonly unlocked: (feature: IdleFeature) => boolean;
++    /** 民心預警開著而且目前偏低（dc-38），或功能引導開著（dc-39）：這時不出聲 */
++    readonly otherHint: boolean;
++}
++
++export const IDLE_HINT_ORDER: readonly IdleFeature[] = ['campaign', 'domestic'];
++
++export function idleHintEnabled(preview: boolean, search = ''): boolean {
++    return preview && /[?&]idleHints=1(&|$)/.test(search);
++}
++
++export function otherHintActive(search: string, morale: number | null): boolean {
++    if (/[?&](featureIntro|moraleWarnDemo)=1(&|$)/.test(search)) return true;
++    return /[?&]moraleWarn=1(&|$)/.test(search) && morale !== null && morale < moraleRule.threshold;
++}
++
++export function lastCampaignSeason(nations: readonly { readonly campaignSeason?: number }[]): number | null {
++    const used = nations.map((n) => n.campaignSeason).filter((s): s is number => typeof s === 'number');
++    return used.length ? Math.max(...used) : null;
++}
++
++export function pickIdleFeature(state: IdleHintState, done: ReadonlySet<IdleFeature>): IdleFeature | null {
++    if (state.inFirstYear || state.otherHint || state.season < FIRST_YEAR_SEASONS) return null;
++    return IDLE_HINT_ORDER.find((f) => {
++        const last = state.lastUsed[f];
++        const idle = last === null ? state.season : state.season - last;
++        return !done.has(f) && state.unlocked(f) && idle >= IDLE_SEASONS;
++    }) ?? null;
++}
++
++export const IDLE_HINT_ZH: Readonly<Record<string, string>> = {
++    'ui.idle_hint.title': '這一季可以做什麼',
++    'ui.idle_hint.campaign': '有一陣子沒出征了，這一季可以看看要打誰。',
++    'ui.idle_hint.domestic': '有一陣子沒派內政差事了，這一季可以安排一件。',
++    'ui.idle_hint.go': '帶我去',
++    'ui.idle_hint.later': '知道了',
++};
++
++export function openIdleHint(host: Node, feature: IdleFeature, go: () => void, lookup?: UxLookup): void {
++    const t = uxText(IDLE_HINT_ZH, lookup);
++    let body: Node | null = null;
++    const popup = mountUiPopup(host, {
++        key: 'idle_hint', size: 'small', title: { literal: t('ui.idle_hint.title') },
++        buttons: [
++            { id: 'idle_hint.go', role: 'primary', text: { literal: t('ui.idle_hint.go') } },
++            { id: 'idle_hint.later', role: 'secondary', text: { literal: t('ui.idle_hint.later') } },
++        ],
++        close: { corner: true, mask: false },
++    }, (event) => {
++        if (event.type === 'relayout') draw(event.width, event.height);
++        else if (event.type === 'close') popup.destroy();
++        else if (event.type === 'press') {
++            popup.destroy();
++            if (event.id === 'idle_hint.go') go();
++        }
++    });
++    function draw(width: number, height: number): void {
++        body?.destroy();
++        body = uiNode(popup.content, 'Body');
++        const label = uiLabel(body, 'Text');
++        uiWrite(label, t(`ui.idle_hint.${feature}`), { x: 0, y: 0, w: width, h: height }, 18, true);
++        uiInk(label, uiMaterial(popup.node), false);
++    }
++    const size = popup.contentSize();
++    draw(size.width, size.height);
++}
++
++/** 同一局（同一個 session 物件）提過什麼 */
++const shown = new WeakMap<object, { season: number; done: Set<IdleFeature> }>();
++
++/** 條件到了就開一則並記下；回傳開了哪一個 */
++export function offerIdleHint(game: object, host: Node, state: IdleHintState, go: (feature: IdleFeature) => void, lookup?: UxLookup): IdleFeature | null {
++    const memory = shown.get(game) ?? { season: -1, done: new Set<IdleFeature>() };
++    if (memory.season === state.season) return null;
++    const feature = pickIdleFeature(state, memory.done);
++    if (!feature) return null;
++    memory.season = state.season;
++    memory.done.add(feature);
++    shown.set(game, memory);
++    openIdleHint(host, feature, () => go(feature), lookup);
++    return feature;
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 9277a8d1f..dde5b3235 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -116,6 +116,7 @@ import { services } from '../../core/managers/ServiceLoader';
+ import { percentStatOf } from '../../core/systems/StatLayers';
+ import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
+ import { watchSkyDay } from '../life/SkyDayWatch';
++import { idleHintEnabled, lastCampaignSeason, offerIdleHint, otherHintActive } from '../coreux/IdleHint';
+ import { PROPOSAL_REPLY_HINT } from '../../core/systems/RivalPlayerEvents';
+ import { pendingRivalProposal } from '../../core/systems/RivalProposals';
+ import { rivalProposalCard } from '../core/RivalProposalCardModel';
+@@ -4583,6 +4584,25 @@ export class LobbyScene extends Component {
+         if (isHallIdle(this._activeCanvasHostNames())) void this._showLordVisit();
+     }
+ 
++    /** ?idleHints=1（僅預覽版）：大廳閒著時提示一次很久沒用的功能 */
++    private _offerIdleHint(): void {
++        const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
++        if (!idleHintEnabled(PREVIEW, search) || !this._isHallSafeToReload()) return;
++        if (this._advancingSeason || this._seasonFlowPending || this._seasonPopupQueue !== null || !this._eventModals.isIdle()) return;
++        const session = services().session;
++        if (session.pendingSeasonEvent || this._lordInteractionHost?.hasPending()) return;
++        offerIdleHint(session, this.node, {
++            season: session.seasonsElapsed,
++            inFirstYear: isLobbyFirstYearTutorial(session),
++            lastUsed: { campaign: lastCampaignSeason(session.rivals.nations), domestic: session.domesticLog.lastSeason },
++            unlocked: (f) => !lobbyActionLock(f === 'campaign' ? 'governorHall' : 'domestic', session.officerState.currentTier).locked,
++            otherHint: otherHintActive(search, session.cityMorale),
++        }, (f) => {
++            if (f === 'campaign') this._rivalUx().openCampaign();
++            else this._openDomestic();
++        }, (key, ...args) => services().i18n.t(key, ...args));
++    }
++
+     /** 開場商品：有別的窗開著就排隊 */
+     private _openOpeningOffer(): void {
+         const popup = this._wishOffer?.openingOfferPopup;
+@@ -7871,6 +7891,7 @@ export class LobbyScene extends Component {
+         this._windows.flush();
+         this._resumeRolloverAfterEpiphany();
+         this._retryLordVisit();
++        this._offerIdleHint();
+         const children = this._overlayChildren();
+         this._syncSubpage(children);
+         const panelOpen = isLobbyPanelOpen(children);
+diff --git a/i18n-requests/dc-43-idle-hints.json b/i18n-requests/dc-43-idle-hints.json
+new file mode 100644
+index 000000000..9e8ba074d
+--- /dev/null
++++ b/i18n-requests/dc-43-idle-hints.json
+@@ -0,0 +1,40 @@
++{
++  "task": "dc-43-idle-hints",
++  "requests": [
++    {
++      "key": "ui.idle_hint.title",
++      "zhTW": "這一季可以做什麼",
++      "screen": "lobby",
++      "maxWidth": 12,
++      "note": "大廳很久沒用功能的提示彈窗"
++    },
++    {
++      "key": "ui.idle_hint.campaign",
++      "zhTW": "有一陣子沒出征了，這一季可以看看要打誰。",
++      "screen": "lobby",
++      "maxWidth": 24,
++      "note": "大廳很久沒用功能的提示彈窗"
++    },
++    {
++      "key": "ui.idle_hint.domestic",
++      "zhTW": "有一陣子沒派內政差事了，這一季可以安排一件。",
++      "screen": "lobby",
++      "maxWidth": 26,
++      "note": "大廳很久沒用功能的提示彈窗"
++    },
++    {
++      "key": "ui.idle_hint.go",
++      "zhTW": "帶我去",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "大廳很久沒用功能的提示彈窗"
++    },
++    {
++      "key": "ui.idle_hint.later",
++      "zhTW": "知道了",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "大廳很久沒用功能的提示彈窗"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/IdleHint.test.ts b/tests/IdleHint.test.ts
+new file mode 100644
+index 000000000..fba2e65c5
+--- /dev/null
++++ b/tests/IdleHint.test.ts
+@@ -0,0 +1,68 @@
++/** IdleHint.test.ts — 大廳「很久沒用」提示（?idleHints=1）。 */
++import { Node, UITransform } from 'cc';
++import { assert, TestSuite } from './TestRunner';
++import { withNodes } from './UiKit.test';
++import { idleHintEnabled, lastCampaignSeason, offerIdleHint, otherHintActive, pickIdleFeature, type IdleFeature, type IdleHintState } from '../assets/scripts/ui/coreux/IdleHint';
++
++const state = (extra: Partial<IdleHintState> = {}): IdleHintState => ({
++    season: 8, inFirstYear: false, lastUsed: { campaign: null, domestic: null }, unlocked: () => true, otherHint: false, ...extra,
++});
++const find = (root: Node, name: string): Node | null => {
++    if (root.name === name) return root;
++    for (const c of root.children) { const hit = find(c, name); if (hit) return hit; }
++    return null;
++};
++const tap = (node: Node): void => { node.emit(Node.EventType.TOUCH_START); node.emit(Node.EventType.TOUCH_END); };
++
++export function createIdleHintSuite(): TestSuite {
++    const suite = new TestSuite('IdleHint (很久沒用的功能提示)');
++
++    suite.test('開關與別的提示：預覽版 idleHints=1；功能引導開著、民心偏低時不出聲', () => {
++        assert.isTrue(idleHintEnabled(true, '?idleHints=1'));
++        assert.isFalse(idleHintEnabled(false, '?idleHints=1'));
++        assert.isFalse(idleHintEnabled(true, '?idleHints=10'));
++        assert.isTrue(otherHintActive('?featureIntro=1', 90));
++        assert.isTrue(otherHintActive('?moraleWarn=1', 1));
++        assert.isFalse(otherHintActive('?moraleWarn=1', 90));
++        assert.isFalse(otherHintActive('', 1));
++    });
++
++    suite.test('滿 4 季沒用、已解鎖、第一年過後才挑', () => {
++        const none = new Set<IdleFeature>();
++        assert.equals('campaign', pickIdleFeature(state(), none));
++        assert.equals(null, pickIdleFeature(state({ inFirstYear: true }), none));
++        assert.equals(null, pickIdleFeature(state({ season: 3 }), none));
++        assert.equals(null, pickIdleFeature(state({ otherHint: true }), none));
++        assert.equals('domestic', pickIdleFeature(state({ lastUsed: { campaign: 5, domestic: 4 } }), none));
++        assert.equals(null, pickIdleFeature(state({ lastUsed: { campaign: 5, domestic: 5 } }), none));
++        assert.equals('domestic', pickIdleFeature(state({ unlocked: (f) => f === 'domestic' }), none));
++        assert.equals(null, pickIdleFeature(state(), new Set<IdleFeature>(['campaign', 'domestic'])));
++        assert.equals(7, lastCampaignSeason([{ campaignSeason: 2 }, {}, { campaignSeason: 7 }]));
++        assert.equals(null, lastCampaignSeason([{}]));
++    });
++
++    suite.test('一季一則、同功能只提一次；帶我去走到對的功能，知道了不走', () => withNodes(() => {
++        for (const [w, h] of [[390, 844], [844, 390]]) {
++            const game = {};
++            const went: IdleFeature[] = [];
++            const screen = (): Node => { const n = new Node('Host'); n.addComponent(UITransform).setContentSize(w, h); return n; };
++            const run = (season: number, host: Node) => offerIdleHint(game, host, state({ season }), (f) => went.push(f));
++            const first = screen();
++            assert.equals('campaign', run(8, first));
++            assert.equals(null, run(8, screen()));
++            const popup = first.children[first.children.length - 1];
++            const content = find(popup, 'Content')!.getComponent(UITransform)!;
++            const body = find(popup, 'Text')!.getComponent(UITransform)!;
++            assert.isTrue(body.width <= content.width && body.height <= content.height, `${w} 內文超框`);
++            tap(find(popup, 'UiButton:idle_hint.go')!);
++            assert.equals('campaign', went.join());
++            const second = screen();
++            assert.equals('domestic', run(9, second));
++            tap(find(second.children[second.children.length - 1], 'UiButton:idle_hint.later')!);
++            assert.equals('campaign', went.join());
++            assert.equals(null, run(10, screen()));
++        }
++    }));
++
++    return suite;
++}
