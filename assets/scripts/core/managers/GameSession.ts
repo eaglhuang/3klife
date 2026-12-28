@@ -22,7 +22,7 @@
  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
  */
-import { canBecomeLiveTutor, type LiveTutorSubject } from '../systems/LiveTutor';
+import { canBecomeLiveTutor, type LiveTutorSubject, LIVE_TUTOR_OFFICE_ID } from '../systems/LiveTutor';
 import { cityCanFall, lostCitiesTo, seasonsUntilFall, siegeLossRule } from '../systems/PlayerSiegeLoss';
 import type { CityLost, PlayerSiege } from '../systems/SiegeText';
 import { hegemonNews, NO_HEGEMON_NEWS, type HegemonNewsData } from '../systems/HegemonNews';
@@ -8459,6 +8459,7 @@ export class GameSession implements AcademyRecordPort {
     public async makeLivingInstructor(id: string): Promise<boolean> {
         if (!this.canBecomeLivingInstructor(id)) return false;
         this._saveExtra = { ...this._saveExtra, livingInstructors: [...(this._saveExtra.livingInstructors ?? []), id] };
+        this._dropTutorDuties(id);
         if (this._autoSave && this._save) await this.save();
         return this.isLivingInstructor(id);
     }
@@ -8468,6 +8469,14 @@ export class GameSession implements AcademyRecordPort {
         const loyalty = (target as { loyalty?: number | null }).loyalty;
         if (typeof loyalty !== 'number' || loyalty < POW_FOUR_TUNING.tutorOnlyLoyalty || !this.canBecomeLivingInstructor(target.id)) return;
         this._saveExtra = { ...this._saveExtra, livingInstructors: [...(this._saveExtra.livingInstructors ?? []), target.id] };
+        this._dropTutorDuties(target.id);
+    }
+
+    /** 改當教官：退出出征支援，文學掾以外的官職卸下 */
+    private _dropTutorDuties(id: string): void {
+        const keep = (uid: string | null): string | null => (uid === id ? null : uid);
+        this._sortieSupport = { strategistUid: keep(this._sortieSupport.strategistUid), deputyUid: keep(this._sortieSupport.deputyUid) };
+        this._dropTutorOffices();
     }
 
     /** 本季勸過上陣的活教官（只放記憶體；讀檔後可再試） */
@@ -12204,7 +12213,13 @@ export class GameSession implements AcademyRecordPort {
 
     /** 目前的任命表（已清理：城丟了、武將不能任職、重複的都不算；讀取不改存檔） */
     public get officerAppointments(): OfficerAppointments {
+        this._dropTutorOffices();
         return liveAppointments(this._officerAppointments, this.officerPostCities(), this.officerPostGenerals());
+    }
+
+    /** 活教官只能任文學掾 */
+    private _dropTutorOffices(): void {
+        this._dropAppointments((generalId, postId) => postId !== LIVE_TUTOR_OFFICE_ID && this.isLivingInstructor(generalId));
     }
 
     /**
@@ -12304,7 +12319,14 @@ export class GameSession implements AcademyRecordPort {
     /** 全境自動任命（一人一職） */
     public autoAppointOfficersRealm(): number {
         const before = this.officerAppointments;
-        this._officerAppointments = autoAppointRealm(this.officerPostCities(), Array.from(this.officerPostGenerals().values()));
+        const candidates = Array.from(this.officerPostGenerals().values()).filter((g) => !this.isLivingInstructor(g.id));
+        let next = autoAppointRealm(this.officerPostCities(), candidates);
+        // 原本在任的活教官文學掾保留
+        for (const [cityId, posts] of Object.entries(before)) {
+            const held = posts[LIVE_TUTOR_OFFICE_ID];
+            if (held && this.isLivingInstructor(held)) next = appointOfficer(next, cityId, LIVE_TUTOR_OFFICE_ID, held);
+        }
+        this._officerAppointments = next;
         return appointmentChanges(before, this._officerAppointments);
     }
 
@@ -12335,6 +12357,7 @@ export class GameSession implements AcademyRecordPort {
             // 官職任命：先清掉失效的任命（城丟了、武將不能任職），再把乘數放進各城；沒有任命時乘數皆 1
             this.syncCityOwnership();
             const generals = this.officerPostGenerals();
+            this._dropTutorOffices();
             this._officerAppointments = liveAppointments(this._officerAppointments, plainCities, generals);
             const cities = applyOfficerMulToCities(plainCities, this._officerAppointments, generals);
             // 季報的「上季」讀城記錄的 p（上季實收），不重算；沒有 p 的城照舊重算

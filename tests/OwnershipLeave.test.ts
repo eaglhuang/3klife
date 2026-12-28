@@ -83,5 +83,22 @@ export function createOwnershipLeaveSuite(): TestSuite {
         assert.isFalse(s.officerPostGenerals().has('cao'));
     });
 
+    suite.test('改當教官：退出出征支援，只保留文學掾', async () => {
+        const s = build();
+        const host = globalThis as { location?: { search?: string } };
+        const old = host.location;
+        host.location = { search: '?powFour=1' };
+        setPreviewUrlSwitches(true);
+        try {
+            s._officerAppointments = { city: { taishou: 'cao' }, other: { wenxueyuan: 'x' } };
+            assert.isTrue(await s.makeLivingInstructor('cao'));
+            assert.equals(null, s.sortieSupport.strategistUid);
+            assert.equals(undefined, s._officerAppointments.city);
+            s._officerAppointments = { city: { wenxueyuan: 'cao' } };
+            s._dropTutorOffices();
+            assert.equals('cao', s._officerAppointments.city.wenxueyuan);
+        } finally { setPreviewUrlSwitches(false); host.location = old; }
+    });
+
     return suite;
 }
