@@ -1,0 +1,146 @@
+diff --git a/assets/resources/data/city-officials.provisional.json b/assets/resources/data/city-officials.provisional.json
+index 85777e05e6..87e9a69de4 100644
+--- a/assets/resources/data/city-officials.provisional.json
++++ b/assets/resources/data/city-officials.provisional.json
+@@ -7,6 +7,8 @@
+     "fitSpan": 40,
+     "incomeWeight": 0.45,
+     "localClerkFit": 0,
++    "keepUpgradeIncome": false,
++    "_keepNote": "開關（待裁）：true＝升級新開的空官職格不拉低加成平均（金、糧各取起始規模到現在規模中最高的平均），同一批官員升級後收入不低於升級前；false＝照舊。",
+     "_fitNote": "適合度 = clamp((兩項能力平均 − fitFloor) ÷ fitSpan, 0, 1)；當地官吏適合度 0。城的金／糧乘數 = 1 + incomeWeight × 該城開放的金（糧）職位適合度平均。"
+   },
+   "itemGrowth": {
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 3f9474d876..f4e8e740bd 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -42,7 +42,7 @@ import { cityZhFallback } from '../world/CityZhNames';
+ import { buildCityStatusView, buildOfficerPostsView, officerCandidateViews } from '../systems/CityScreenViews';
+ import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeRowOf, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome, type CityTributeCity } from '../systems/CityTribute';
+ import { appointOfficer, appointmentOfGeneral, applyOfficerMulToCities, fillEmptyOfficerPosts, liveAppointments, officerCityIncomeOf, officerPickerRows, officerPostGeneralOf, removeOfficer, officerChangeCheck, appointmentChanges, type OfficerChangeResult, type OfficerBusyResult, type OfficerCityIncome, type OfficerRosterInput } from '../systems/OfficerAppointModel';
+-import { officialFitOf, officialPostsOfCity, type OfficerAppointments, type OfficerPostCity, type OfficerPostGeneral } from '../systems/OfficerPostSuggest';
++import { OFFICIAL_NUMBERS, officialFitOf, officialPostsOfCity, type OfficerAppointments, type OfficerPostCity, type OfficerPostGeneral } from '../systems/OfficerPostSuggest';
+ import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
+ import { buyIntel, intelText, listIntelTiers, rumorEnemyFactorOf } from '../systems/IntelService';
+ import type { IntelMemo } from '../systems/IntelService';
+@@ -12353,7 +12353,9 @@ export class GameSession implements AcademyRecordPort {
+     private withDevScale(city: CityTributeCity): OfficerPostCity {
+         if (!cityTributeFlagged()) return city;
+         const grown = grownCity(city, this._saveExtra.cityExtra?.[city.cityId]?.growth);
+-        return { ...grown, devScale: cityDevEntryOf(this._cityDev, city.cityId, this.cityDevFallbackOf(city.cityId)).scale };
++        const fallback = this.cityDevFallbackOf(city.cityId);
++        const scaled = { ...grown, devScale: cityDevEntryOf(this._cityDev, city.cityId, fallback).scale };
++        return OFFICIAL_NUMBERS.keepUpgradeIncome === true ? { ...scaled, devBaseScale: fallback.scale } : scaled;
+     }
+ 
+     /** 全部武將的任命資料（只讀）：不能任職的原因來自死亡、關押與世界紀錄（worldOfficers：出征、受傷、出使） */
+diff --git a/assets/scripts/core/systems/OfficerPostSuggest.ts b/assets/scripts/core/systems/OfficerPostSuggest.ts
+index bf4731bf91..a1bb626a73 100644
+--- a/assets/scripts/core/systems/OfficerPostSuggest.ts
++++ b/assets/scripts/core/systems/OfficerPostSuggest.ts
+@@ -12,7 +12,7 @@
+  * - 不接 GameSession、不加存檔欄位；任命是呼叫端的執行期資料。
+  */
+ import type { CityScale } from './CityContract';
+-import { postCountOfScale } from './CityDevelopment';
++import { nextScaleOf, postCountOfScale } from './CityDevelopment';
+ import officials from '../../../resources/data/city-officials.provisional.json';
+ import { cityTributeTierOf, CITY_TRIBUTE_TUNING, type CityTributeCity, type CityTributeTuning } from './CityTribute';
+ import { zhOnly, type ZhTr } from '../../shared/ZhTr';
+@@ -40,6 +40,8 @@ export interface OfficialNumbers {
+     readonly fitSpan: number;
+     readonly incomeWeight: number;
+     readonly localClerkFit: number;
++    /** 升級新開的空格不拉低加成平均；缺省 false */
++    readonly keepUpgradeIncome?: boolean;
+ }
+ 
+ interface OfficialsFile {
+@@ -73,6 +75,8 @@ export interface OfficerPostCity extends CityTributeCity {
+     readonly name?: string;
+     /** ?cityTribute=1 才有：城市規模（官職開放數依規模，見 officialPostsOfScale） */
+     readonly devScale?: CityScale;
++    /** keepUpgradeIncome 開啟時才有：本城起始規模（升級前的各規模都拿來比較） */
++    readonly devBaseScale?: CityScale;
+ }
+ 
+ /** 一座城的一個官職：派了人或由當地官吏代管 */
+@@ -232,11 +236,17 @@ export function officialIncomeMulOf(city: CityTributeCity, appointed: Readonly<R
+         return g && officerPostBlockReason(g) === null ? officialFitOf(post, g.stats) : OFFICIAL_NUMBERS.localClerkFit;
+     };
+     const avgOf = (list: readonly OfficialPostDef[]): number => (list.length === 0 ? 0 : list.reduce((s, p) => s + fitOf(p), 0) / list.length);
+-    const gold = open.filter(officialPostIsGold);
+-    const grain = open.filter(officialPostIsGrain);
++    // 開關開啟（城帶 devBaseScale）：起始規模到目前規模的各組官職都算一次，金、糧各取最高
++    const sets: (readonly OfficialPostDef[])[] = [open];
++    const { devScale, devBaseScale } = city as OfficerPostCity;
++    if (OFFICIAL_NUMBERS.keepUpgradeIncome === true && devScale !== undefined && devBaseScale !== undefined) {
++        for (let s: CityScale | null = devBaseScale; s !== null && s !== devScale; s = nextScaleOf(s)) sets.push(officialPostsOfScale(s));
++    }
++    const gold = Math.max(...sets.map((list) => avgOf(list.filter(officialPostIsGold))));
++    const grain = Math.max(...sets.map((list) => avgOf(list.filter(officialPostIsGrain))));
+     return {
+-        goldOfficerMul: 1 + OFFICIAL_NUMBERS.incomeWeight * avgOf(gold),
+-        grainOfficerMul: 1 + OFFICIAL_NUMBERS.incomeWeight * avgOf(grain),
++        goldOfficerMul: 1 + OFFICIAL_NUMBERS.incomeWeight * gold,
++        grainOfficerMul: 1 + OFFICIAL_NUMBERS.incomeWeight * grain,
+     };
+ }
+ 
+diff --git a/tests/CityUpgradeInterface.test.ts b/tests/CityUpgradeInterface.test.ts
+index 5259c476e4..f98d9aa801 100644
+--- a/tests/CityUpgradeInterface.test.ts
++++ b/tests/CityUpgradeInterface.test.ts
+@@ -11,6 +11,10 @@ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl
+ import {
+     checkCityUpgrade, cityUpgradeCodeOf, cityUpgradeConditionsOf, type CityDevEntry, type CityDevState, type CityItemValuesIn,
+ } from '../assets/scripts/core/systems/CityDevelopment';
++import { OFFICIAL_NUMBERS, officialFitOf, officialPostsOfScale } from '../assets/scripts/core/systems/OfficerPostSuggest';
++import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
++import seasonPayroll from '../assets/resources/data/season-payroll.provisional.json';
++import type { SeasonPayrollConfig } from '../assets/scripts/core/economy/SeasonPayrollRule';
+ import { cityZhFallback } from '../assets/scripts/core/world/CityZhNames';
+ import { assert, TestSuite } from './TestRunner';
+ 
+@@ -229,5 +233,40 @@ export function createCityUpgradeInterfaceSuite(): TestSuite {
+         });
+     });
+ 
++    suite.test('空的新官職格（開關）：同一太守升級前後對照；關閉時照舊下降，開啟時年收入與季末金都不低於升級前', async () => {
++        const numbers = OFFICIAL_NUMBERS as unknown as { keepUpgradeIncome: boolean };
++        assert.equals(false, numbers.keepUpgradeIncome, '資料預設關');
++        /** 同一太守（殘破小鎮唯一官職），upgrade 決定是否升小城；回傳年收入與季末上繳金 */
++        const run = async (upgrade: boolean) => {
++            const s = makeSession(new MemoryStorageAdapter());
++            s.startNewGame(5);
++            const home = s.officerPostCities()[0]?.cityId ?? '';
++            setCityDev(s, home, { scale: 'ruined', exp: 30, largeType: null });
++            const post = officialPostsOfScale('ruined')[0];
++            assert.isTrue(officialFitOf(post, gen('a') as unknown as Record<'str' | 'int' | 'lea' | 'pol' | 'cha', number>) > 0, '太守有加成');
++            assert.isTrue(s.setOfficerAppointment(home, post.id, 'a').ok, '任命太守');
++            if (upgrade) assert.isTrue(s.applyCityUpgrade(home).ok, '升小城');
++            const income = s.officerCityIncome(home)!.after;
++            const report = (await s.settleSeasonPayroll(seasonPayroll as unknown as SeasonPayrollConfig))!;
++            return { gold: income.gold, grain: income.grain, season: report.cityTribute?.gold ?? -1 };
++        };
++        setWorldTableOnForTest(true);
++        try {
++            await withFlag(true, async () => {
++                const offBefore = await run(false);
++                const offAfter = await run(true);
++                assert.isTrue(offBefore.season > 0, '有季末上繳');
++                assert.isTrue(offAfter.gold < offBefore.gold || offAfter.grain < offBefore.grain, '關閉：照舊（空格拉低平均）');
++                numbers.keepUpgradeIncome = true;
++                const onBefore = await run(false);
++                const onAfter = await run(true);
++                assert.equals(JSON.stringify(offBefore), JSON.stringify(onBefore), '沒升級的城開關前後相同');
++                assert.isTrue(onAfter.gold >= onBefore.gold && onAfter.grain >= onBefore.grain, `開啟：年收入不降 ${JSON.stringify([onBefore, onAfter])}`);
++                assert.isTrue(onAfter.season >= onBefore.season, `開啟：季末金不降 ${onBefore.season}→${onAfter.season}`);
++                console.log('[empty-slot]', JSON.stringify({ offBefore, offAfter, onBefore, onAfter }));
++            });
++        } finally { numbers.keepUpgradeIncome = false; setWorldTableOnForTest(null); }
++    });
++
+     return suite;
+ }

@@ -1,0 +1,126 @@
+diff --git a/assets/resources/data/city-exp.provisional.json b/assets/resources/data/city-exp.provisional.json
+index c40be6b474..97c7677b0a 100644
+--- a/assets/resources/data/city-exp.provisional.json
++++ b/assets/resources/data/city-exp.provisional.json
+@@ -33,6 +33,8 @@
+   },
+   "itemSeasonCapShare": 0.2,
+   "itemSeasonCapNote": "單一活動的每季經驗上限不得超過『全城每季上限總和（所有活動 cap 相加）』的此比例（暫定；所有活動一律同規則，不特別處理買賣）。目前各活動 cap 都遠低於此值，此上限尚未實際生效。",
++  "playerSeasonExp": 0,
++  "playerSeasonExpNote": "可調參數：玩家城每次過季固定得到的城市經驗（只在 ?cityTribute=1；正整數才生效）。預設 0＝不給、存檔不變。待裁。",
+   "npcLocalsScaleEnabled": false,
+   "npcLocalsScale": {
+     "_note": "暫定（待總PM裁）。NPC 城（無玩家）當地累積每季依城等階與產業縮放：每季 locals 經驗 = 基礎 4 × byTier × byIndustry；cap 同乘。等階 = 城的 garrison tier（small／mid／famous／pass／port；無對應者用 mid）。產業 = city-attributes 中 soil／commerce／tool／fishing／education／security 數值最高者（同值依此順序；無對應者乘 1）。總開關 npcLocalsScaleEnabled 預設 false，關閉時行為與未接線前相同。",
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 67a59798a8..3f9474d876 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -32,7 +32,7 @@ import { applyEraShiftByCities } from '../systems/EraShiftByCities';
+ import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSurge } from '../systems/RivalGrowth';
+ import { isUnified, unificationSummary, type UnificationSummary } from '../systems/Unification';
+ import type { WorldState } from '../../shared/lords/WorldState';
+-import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, checkCityUpgrade, cityDevEntryOf, cityItemsOf, cityUpgradeCodeOf, cityUpgradeConditionsOf, nextScaleOf, postCountOfScale, scaleNameOf, stepOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, npcLocalsMultiplierOf, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState, CITY_SCOUT_TUNING } from '../systems/CityDevelopment';
++import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, checkCityUpgrade, cityDevEntryOf, cityItemsOf, cityUpgradeCodeOf, cityUpgradeConditionsOf, nextScaleOf, postCountOfScale, scaleNameOf, stepOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, grantPlayerSeasonExp, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, npcLocalsMultiplierOf, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState, CITY_SCOUT_TUNING } from '../systems/CityDevelopment';
+ import { appointmentsOfCityExtra, cityExtraForSave, clearLostCityAppointments, clearScouts, countScout, grownCity, isScouted, lastSeasonFromStock, putSeasonStock, settleCityGrowthSeason } from '../systems/CityExtraSave';
+ import { normalizeFameClaimed, resetSaveExtraForNewWorld, saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields, SAVE_EXTRA_LIMITS, type MountRecord } from '../storage/SaveExtraFields';
+ import { mountDefOf, mountOn, mountPersonId, MOUNT_RULES, type MountSource } from '../systems/mount/MountData';
+@@ -12270,6 +12270,8 @@ export class GameSession implements AcademyRecordPort {
+             counters = grown.counters;
+             state = enemyAutoUpgrade(state, cityId, fallback, cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint)).state;
+         }
++        // 過季當下仍屬玩家的城才給（剛失去的不給）；只由季結算呼叫，lastSettledSeason 擋住重給
++        state = grantPlayerSeasonExp(state, Array.from(mine), (id) => this.cityDevFallbackOf(id));
+         this.commitCityDev(state, counters, undefined);
+     }
+ 
+diff --git a/assets/scripts/core/systems/CityDevelopment.ts b/assets/scripts/core/systems/CityDevelopment.ts
+index 50ed40bb5d..cb0497dc61 100644
+--- a/assets/scripts/core/systems/CityDevelopment.ts
++++ b/assets/scripts/core/systems/CityDevelopment.ts
+@@ -96,6 +96,8 @@ interface CityDevFile {
+     readonly steps: readonly StepDef[];
+     readonly activities: readonly ActivityDef[];
+     readonly largeTypes: readonly LargeTypeDef[];
++    /** 玩家城過季固定經驗；缺省或 0＝不給 */
++    readonly playerSeasonExp?: number;
+     /** NPC 城當地累積縮放的總開關（預設 false；關閉時 localsSeasonGrowth 與未接線前完全相同） */
+     readonly npcLocalsScaleEnabled?: boolean;
+     readonly npcLocalsScale?: NpcLocalsScale;
+@@ -287,6 +289,18 @@ export function localsSeasonGrowth(state: CityDevState, counters: CityDevCounter
+ 
+ export type CityUpgradeCheck = { readonly ok: true; readonly scale: CityScale; readonly largeType: CityLargeType | null; readonly spent: number } | { readonly ok: false; readonly reason: string };
+ 
++/** 玩家城過季固定經驗：amount 取整後 ≤0 原樣回傳（不寫入城資料） */
++export function grantPlayerSeasonExp(state: CityDevState, cityIds: readonly string[], fallbackOf: (cityId: string) => CityDevEntry, amount: number = CITY_DEV_TUNING.playerSeasonExp ?? 0): CityDevState {
++    const gain = Math.floor(amount);
++    if (!(gain > 0)) return state;
++    const out: Record<string, CityDevEntry> = { ...state };
++    for (const cityId of cityIds) {
++        const entry = cityDevEntryOf(state, cityId, fallbackOf(cityId));
++        out[cityId] = { ...entry, exp: Math.min(MAX_EXP, entry.exp + gain) };
++    }
++    return out;
++}
++
+ /** 能不能升：經驗、大城類型、產業值。只看、不改 */
+ export function checkCityUpgrade(entry: CityDevEntry, items: CityItemValuesIn, largeType?: CityLargeType): CityUpgradeCheck {
+     const next = nextScaleOf(entry.scale);
+diff --git a/tests/CityDevelopment.test.ts b/tests/CityDevelopment.test.ts
+index 0e9c02a20e..da24873423 100644
+--- a/tests/CityDevelopment.test.ts
++++ b/tests/CityDevelopment.test.ts
+@@ -16,6 +16,8 @@ import {
+     enemyAutoUpgrade, legacyCityDevEntry, legacyScaleOfPopulation, localsSeasonGrowth, recordActivity, scaleOfTier, seasonCapOfActivity, CITY_DEV_REASON, CITY_DEV_TUNING, lifeCityActivityOf,
+     type CityDevCounters, type CityDevEntry, type CityDevState, type CityItemValuesIn, npcLocalsMultiplierOf,
+ } from '../assets/scripts/core/systems/CityDevelopment';
++import seasonPayroll from '../assets/resources/data/season-payroll.provisional.json';
++import type { SeasonPayrollConfig } from '../assets/scripts/core/economy/SeasonPayrollRule';
+ import { officialPostsOfScale } from '../assets/scripts/core/systems/OfficerPostSuggest';
+ import { runSparFlow, SparFlowRunner, type SparFlowDeps, type SparFlowView } from '../assets/scripts/core/life/duel/DuelSparFlow';
+ import { resetSparSettlements } from '../assets/scripts/core/life/duel/DuelSpar';
+@@ -999,5 +1001,45 @@ export function createCityDevelopmentSuite(): TestSuite {
+         });
+     });
+ 
++    suite.test('玩家城過季固定經驗：預設 0 不寫入；設 10 換季只給一次、讀檔不重給、剛失去的城不給', async () => {
++        const tuning = CITY_DEV_TUNING as unknown as { playerSeasonExp: number };
++        assert.equals(0, tuning.playerSeasonExp, '資料預設 0');
++        const cd = (s: GameSession) => (s as unknown as { _cityDev: CityDevState })._cityDev;
++        const mineOf = (s: GameSession) => (s as unknown as { _playerCityList: () => string[] })._playerCityList();
++        const settle = (s: GameSession) => s.settleSeasonPayroll(seasonPayroll as unknown as SeasonPayrollConfig);
++        await withFlag(true, async () => {
++            const zero = makeSession(new MemoryStorageAdapter());
++            zero.startNewGame(3);
++            await settle(zero);
++            assert.equals(0, mineOf(zero).filter((id) => cd(zero)[id] !== undefined).length, '0：玩家城不寫入');
++            tuning.playerSeasonExp = 10;
++            try {
++                const adapter = new MemoryStorageAdapter();
++                const s = makeSession(adapter);
++                s.startNewGame(3);
++                const home = mineOf(s)[0];
++                assert.isTrue((await settle(s)) !== null, '有結算');
++                assert.equals(10, cd(s)[home].exp, '換季給 10');
++                assert.equals(null, await settle(s), '同季不再結算');
++                assert.equals(10, cd(s)[home].exp, '只給一次');
++                await s.save();
++                const loaded = makeSession(adapter);
++                assert.isTrue(await loaded.load(), '讀檔成功');
++                assert.equals(null, await settle(loaded), '讀檔後同季不重算');
++                assert.equals(10, cd(loaded)[home].exp, '讀檔不重給');
++                (s as unknown as { _playerCityList: () => string[] })._playerCityList = () => [];
++                (s as unknown as { cityDevSeasonEnd: (n: number) => void }).cityDevSeasonEnd(1);
++                const after = cd(s)[home].exp;
++                const other = makeSession(new MemoryStorageAdapter());
++                other.startNewGame(3);
++                (other as unknown as { _playerCityList: () => string[] })._playerCityList = () => [];
++                tuning.playerSeasonExp = 0;
++                (other as unknown as { _cityDev: CityDevState })._cityDev = { [home]: { scale: 'ruined', exp: 10, largeType: null } };
++                (other as unknown as { cityDevSeasonEnd: (n: number) => void }).cityDevSeasonEnd(1);
++                assert.equals(cd(other)[home].exp, after, '剛失去的城不給固定經驗（只剩原有的當地累積）');
++            } finally { tuning.playerSeasonExp = 0; }
++        });
++    });
++
+     return suite;
+ }
