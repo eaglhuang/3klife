@@ -411,7 +411,8 @@ export function settleBattle(roster: readonly GeneralConfig[], request: SettleBa
         const g = general as BattleRosterGeneral;
         const before = request.vitalityAfterBattle?.[g.id] ?? vitalityOf(g);
         const after = Math.max(0, before - BATTLE_VITALITY_COST);
-        const previous = g.battleRecord ?? { wins: 0, losses: 0, draws: 0, merit: 0 };
+        // 單挑數／委任差事可能先建了一筆沒有 draws、merit 的戰績，缺的欄位要補 0，否則功勳算成 NaN
+        const previous: BattleRecord = { wins: 0, losses: 0, draws: 0, merit: 0, ...g.battleRecord };
         const merit = BATTLE_MERIT[outcome];
         const performance = request.performance?.[g.id];
         const record: BattleRecord = {

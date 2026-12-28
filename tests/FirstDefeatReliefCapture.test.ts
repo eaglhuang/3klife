@@ -4,6 +4,7 @@ import { BattleController } from '../assets/scripts/battle/controllers/BattleCon
 import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
 import { Faction } from '../assets/scripts/core/config/Constants';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
+import { settleBattle } from '../assets/scripts/core/systems/BattleRoster';
 const { BattleUIBridge, createBattleSceneContext } = require('../assets/scripts/battle/views/BattleUIBridge');
 
 function settle(relieved: boolean): any {
@@ -40,6 +41,14 @@ export function createFirstDefeatReliefCaptureSuite(): TestSuite {
         const options = settle(false);
         assert.equals(2, options.generalCaptures.length);
         assert.equals(true, options.duelOutcomes[0].killed);
+    });
+
+    suite.test('戰績只有單挑數時，結算後功勳與和局仍是數字', () => {
+        const roster: any = [{ id: 'p', name: 'p', battleRecord: { wins: 0, losses: 0, duelsWon: 1 } }];
+        const record = settleBattle(roster, { deployedIds: ['p'], result: 'player-win' } as any).entries[0].record;
+        assert.equals(true, Number.isFinite(record.merit) && record.merit > 0);
+        assert.equals(0, record.draws);
+        assert.equals(1, (record as any).duelsWon);
     });
 
     return suite;
