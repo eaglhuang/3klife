@@ -1,0 +1,63 @@
+diff --git a/tests/RivalGrowth.test.ts b/tests/RivalGrowth.test.ts
+index 6dbf7254cf..8c857c6a17 100644
+--- a/tests/RivalGrowth.test.ts
++++ b/tests/RivalGrowth.test.ts
+@@ -20,12 +20,18 @@ async function withSearch<T>(search: string, run: () => Promise<T>): Promise<T>
+     try { return await run(); } finally { g.location = was; setPreviewUrlSwitches(false); setWorldTableOnForTest(null); }
+ }
+ 
+-async function play(seasons: number): Promise<{ top: number; mine: number; surge: unknown }> {
+-    const session = new GameSession();
++/** 固定種子開局：家族代號與 AI 走向每次一樣，不受前一支測試或 Math.random 影響 */
++async function newSession(): Promise<GameSession> {
++    const session = new GameSession(1);
+     session.setAutoSave(false);
+     await session.setRivals(createRivalWorld());
+-    Object.assign(session as unknown as { _playerSeatId: string; _npcPlayerId: string }, { _playerSeatId: 'sili', _npcPlayerId: 'npc-table-0' });
+     session.setRandomSource(() => 0.5);
++    return session;
++}
++
++async function play(seasons: number): Promise<{ top: number; mine: number; surge: unknown }> {
++    const session = await newSession();
++    Object.assign(session as unknown as { _playerSeatId: string; _npcPlayerId: string }, { _playerSeatId: 'sili', _npcPlayerId: 'npc-table-0' });
+     let top = 0;
+     for (let q = 0; q < seasons; q++) {
+         await session.advanceSeason();
+@@ -111,10 +117,7 @@ export function createRivalGrowthSuite(): TestSuite {
+         ['關著、放著不守：照舊收兵不丟城', '', false, false],
+     ] as const) {
+         suite.test(label, () => withSearch(search, async () => {
+-            const session = new GameSession();
+-            session.setAutoSave(false);
+-            await session.setRivals(createRivalWorld());
+-            session.setRandomSource(() => 0.5);
++            const session = await newSession();
+             await session.advanceSeason();
+             type Save = { worldCities: Record<string, { ownerId: string; garrison: number }>; worldWars?: unknown[] };
+             const inner = session as unknown as { _worldSave: Save; _siegeLoss(): unknown; _playerCityList(): string[] };
+@@ -145,10 +148,7 @@ export function createRivalGrowthSuite(): TestSuite {
+     suite.test('看得到：倒數逐季減、丟城後列出並可奪回；關著什麼都沒有', async () => {
+         for (const search of ['?rivalGrowth=1', '']) {
+             await withSearch(search, async () => {
+-                const session = new GameSession();
+-                session.setAutoSave(false);
+-                await session.setRivals(createRivalWorld());
+-                session.setRandomSource(() => 0.5);
++                const session = await newSession();
+                 await session.advanceSeason();
+                 type Save = { worldCities: Record<string, { ownerId: string; garrison: number }>; worldWars?: unknown[] };
+                 const inner = session as unknown as { _worldSave: Save; _playerCityList(): string[] };
+@@ -199,11 +199,8 @@ export function createRivalGrowthSuite(): TestSuite {
+         try {
+             for (const search of ['?rivalGrowth=1', '']) {
+                 await withSearch(search, async () => {
+-                    const session = new GameSession();
+-                    session.setAutoSave(false);
+-                    await session.setRivals(createRivalWorld());
++                    const session = await newSession();
+                     Object.assign(session as unknown as { _playerSeatId: string; _npcPlayerId: string }, { _playerSeatId: 'sili', _npcPlayerId: 'npc-table-0' });
+-                    session.setRandomSource(() => 0.5);
+                     let rises = 0;
+                     for (let q = 0; q < 32; q++) { await session.advanceSeason(); rises += session.peekHegemonNews().rises.length; }
+                     assert.isTrue(search ? rises > 0 : rises === 0, `${search} ${rises}`);
