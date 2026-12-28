@@ -71,6 +71,7 @@ import { appendAcquisitions, diffAcquisitions, normalizeAcquisitionLog, queryAcq
 import { EMPTY_AI_ADAPTIVE_STREAK, nextAiAdaptiveStreak, normalizeAiAdaptiveStreak, type AiAdaptiveStreak } from '../systems/AiAdaptiveDifficulty';
 import { effectiveSandtableStage, normalizeUnlockHistory, recordSandtableUnlock, sandtableShortCodeOf, sandtableStageIdOf, type SandtableStageId } from '../systems/SandtableProgress';
 import { isSandtableTerritory } from '../systems/SandtableTerritories';
+import { sandtableBonus, sandtableEffectTable } from '../systems/SandtableEffects';
 import { hallMissionToOfficerTask, type HallMissionOutcome } from '../systems/HallMissionSettlement';
 import { battleFameGain, gainGeneralFame, hallMissionFameGain, loseGeneralFame, nextGeneralRankFame } from '../systems/GeneralRankProgress';
 import { resolveHallDispatch, type HallDispatchResult } from '../systems/HallMissionDispatch';
@@ -186,7 +187,7 @@ import {
     appendOfflineBattleSnapshot, nextOfflineBattleSnapshotId, normalizeOfflineBattleSnapshots, offlineRaidJournal, CAMPAIGN_BATTLE_JOURNAL, type OfflineBattleInput, type OfflineBattleJournal, type OfflineBattleSnapshot,
 } from '../systems/OfflineBattleSnapshot';
 import {
-    claimTournamentRewards, createTournamentState, normalizeTournamentState, pendingTournamentRewards, playTournamentSeries, registerTournamentTeam,
+    claimTournamentRewards, createTournamentState, normalizeTournamentState, pendingTournamentRewards, playTournamentSeries, registerTournamentTeam, tournamentVenueOf,
     rolloverTournament, tournamentStatus, type TournamentEntrant, type TournamentSeasonReward, type TournamentEntryReason, type TournamentRegisterReason, type TournamentSeasonHistory, type TournamentSeriesResult,
     type TournamentState, type TournamentStatus,
 } from '../systems/TournamentLocal';
@@ -6867,9 +6868,18 @@ export class GameSession implements AcademyRecordPort {
         return claimed.rewards;
     }
 
+    /** 插旗州與本季杯賽有交情時，陣容戰力加成（PROG-2-10095） */
+    private _sandtableCupEntrants(nowMs: number): ReturnType<GameSession['_tournamentEntrants']> {
+        const entrants = this._tournamentEntrants();
+        if (!sandtableEffectTable()) return entrants;
+        const cup = tournamentVenueOf(this._tournamentAt(nowMs).seasonIndex).cupName;
+        const pct = sandtableBonus(this._sandtableMarkerTerritories, undefined, cup).tournament_power_pct;
+        return pct ? entrants.map((e) => ({ ...e, power: e.power * (1 + pct / 100) })) : entrants;
+    }
+
     /** 報名／重登錄：凍結目前陣容為鏡像快照（培育期每日 1 次、競賽期整季可替換 1 次）；不自動存檔 */
     public registerTournament(nowMs: number): { ok: boolean; reason?: TournamentRegisterReason } {
-        const result = registerTournamentTeam(this._tournamentAt(nowMs), this._tournamentEntrants(), nowMs);
+        const result = registerTournamentTeam(this._tournamentAt(nowMs), this._sandtableCupEntrants(nowMs), nowMs);
         if ('reason' in result) return { ok: false, reason: result.reason };
         this._tournament = result.state;
         return { ok: true };
@@ -8484,6 +8494,21 @@ export class GameSession implements AcademyRecordPort {
         this._military = { ...this._military, food: this._military.food - plan.cost.food };
         this._pendingTerritoryLevel = plan.targetLevel;
         return plan;
+    }
+
+    /**
+     * 沙盤插旗的每季好處（PROG-2-10095，預覽版）：沒安裝效果表時什麼都不做。
+     * 兵源上限每次由太守府等級重算，不會越疊越高。
+     */
+    private _settleSandtableFlags(): void {
+        if (!sandtableEffectTable()) return;
+        const bonus = sandtableBonus(this._sandtableMarkerTerritories);
+        this._military = {
+            ...this._military,
+            food: Math.max(this._military.food, Math.min(this._military.foodCap, this._military.food + bonus.grain_per_season)),
+            cityTroopsCap: Math.floor(troopCapOfLevel(this._territoryLevel) * (1 + bonus.recruit_pct / 100)),
+        };
+        this._fame = Math.max(this._fame, Math.min(BASE_RESOURCE_CAPS.fame, this._fame + bonus.fame_per_season));
     }
 
     /** 季結時套用待生效的升級（GOV-08）。 */
@@ -10370,6 +10395,7 @@ export class GameSession implements AcademyRecordPort {
         );
         if (advisorIntel > 0) this._prison = { ...this._prison, intel: this._prison.intel + advisorIntel };
         this._military = { ...this._military, food: Math.min(this._military.foodCap, this._military.food + prisonYield.resource) };
+        this._settleSandtableFlags();
         const governanceReport = this._buildGovernanceReport(reserveBeforeSettle, advance.previous.totalSeasonsElapsed);
         const domesticOutcomeCues = buildDomesticSeasonCues({ food: Math.max(0, this._military.food - reserveBeforeSettle.food), cityTroops: Math.max(0, this._military.cityTroops - reserveBeforeSettle.cityTroops), gold: goldBonus });
         // Without a bound wallet the gold bonus was not credited, so it must not be announced

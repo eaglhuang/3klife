@@ -1,0 +1,152 @@
+{
+  "task": "dc-46-sandtable",
+  "requests": [
+    {
+      "key": "ui.sandflag.title",
+      "zhTW": "天下沙盤・插旗佔地",
+      "screen": "lobby",
+      "maxWidth": 9,
+      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
+    },
+    {
+      "key": "ui.sandflag.left",
+      "zhTW": "可插旗 {0} 面（共 {1} 面）；一州最多插一面，插了不能拔",
+      "screen": "lobby",
+      "maxWidth": 32,
+      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
+    },
+    {
+      "key": "ui.sandflag.upgrade",
+      "zhTW": "官位再升一級可多插旗",
+      "screen": "lobby",
+      "maxWidth": 10,
+      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
+    },
+    {
+      "key": "ui.sandflag.plant",
+      "zhTW": "插旗",
+      "screen": "lobby",
+      "maxWidth": 6,
+      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
+    },
+    {
+      "key": "ui.sandflag.planted",
+      "zhTW": "已插旗",
+      "screen": "lobby",
+      "maxWidth": 6,
+      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
+    },
+    {
+      "key": "ui.sandflag.full",
+      "zhTW": "旗子用完了",
+      "screen": "lobby",
+      "maxWidth": 6,
+      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
+    },
+    {
+      "key": "ui.sandflag.close",
+      "zhTW": "收起沙盤",
+      "screen": "lobby",
+      "maxWidth": 6,
+      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
+    },
+    {
+      "key": "ui.sandflag.after",
+      "zhTW": "插旗後：{0}",
+      "screen": "lobby",
+      "maxWidth": 7,
+      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
+    },
+    {
+      "key": "ui.sandflag.active",
+      "zhTW": "已生效：{0}",
+      "screen": "lobby",
+      "maxWidth": 7,
+      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
+    },
+    {
+      "key": "ui.sandflag.none",
+      "zhTW": "（暫無好處，先放著）",
+      "screen": "lobby",
+      "maxWidth": 10,
+      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
+    },
+    {
+      "key": "ui.sandflag.grain_per_season",
+      "zhTW": "每季多收 {0} 軍糧",
+      "screen": "lobby",
+      "maxWidth": 11,
+      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
+    },
+    {
+      "key": "ui.sandflag.recruit_pct",
+      "zhTW": "本城兵源上限提高百分之 {0}",
+      "screen": "lobby",
+      "maxWidth": 15,
+      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
+    },
+    {
+      "key": "ui.sandflag.fame_per_season",
+      "zhTW": "每季多 {0} 點名聲",
+      "screen": "lobby",
+      "maxWidth": 11,
+      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
+    },
+    {
+      "key": "ui.sandflag.cup",
+      "zhTW": "{0}陣容戰力提高百分之 {1}",
+      "screen": "lobby",
+      "maxWidth": 16,
+      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
+    },
+    {
+      "key": "ui.sandflag.done",
+      "zhTW": "{0}插旗成功，下一季起開始收好處",
+      "screen": "lobby",
+      "maxWidth": 17,
+      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
+    },
+    {
+      "key": "sandtable.guide.title",
+      "zhTW": "天下沙盤怎麼玩",
+      "screen": "lobby",
+      "maxWidth": 7,
+      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
+    },
+    {
+      "key": "sandtable.guide.p1",
+      "zhTW": "恭喜主公撐過第一年！這是「天下沙盤」，就是你桌上那堆小旗子，終於有人教你怎麼玩了。",
+      "screen": "lobby",
+      "maxWidth": 41,
+      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
+    },
+    {
+      "key": "sandtable.guide.p2",
+      "zhTW": "規則簡單：挑一個州，插一面旗，那個州每季就會上繳點好處。不用開會、不用簽名、不用寫週報。",
+      "screen": "lobby",
+      "maxWidth": 44,
+      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
+    },
+    {
+      "key": "sandtable.guide.p3",
+      "zhTW": "旗子數量有限，因為軍師說竹簡不夠削旗桿。請看準了再插。",
+      "screen": "lobby",
+      "maxWidth": 27,
+      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
+    },
+    {
+      "key": "sandtable.guide.p4",
+      "zhTW": "每個州底下那行小字，就是插旗後的好處。看完再插，不吃虧。順便提醒：荊州那面旗，跟赤壁盃有點交情。",
+      "screen": "lobby",
+      "maxWidth": 48,
+      "note": "天下沙盤插旗頁與教學；大括號是面數、州名、杯名或數值"
+    },
+    {
+      "key": "ui.sandflag.year_locked",
+      "zhTW": "天下沙盤第二年才開張，今年先把家裡顧好",
+      "screen": "lobby",
+      "maxWidth": 22,
+      "note": "第一年點天下沙盤的提示"
+    }
+  ]
+}

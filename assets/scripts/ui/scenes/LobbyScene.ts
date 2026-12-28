@@ -397,7 +397,9 @@ import { MatchmakerDialogPresenter } from '../family/MatchmakerDialogPresenter';
 import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT } from '../../core/systems/AdultGate';
 import type { MatchmakerOfferNotice } from '../../core/managers/GameSession';
 import { installSageProgressTable } from '../../core/systems/SageFavor';
-import { installSandtableTerritories } from '../../core/systems/SandtableTerritories';
+import { installSandtableTerritories, sandtableTerritories } from '../../core/systems/SandtableTerritories';
+import { installSandtableEffects, parseSandtableEffects, sandtableEffectTable, sandtableYearLocked, type SandtableEffectTable } from '../../core/systems/SandtableEffects';
+import { openSandtableFlagPage, openSandtableGuide, sandtableV2Enabled } from '../coreux/SandtableFlagPage';
 import { OFFICER_PROMOTION_FREEZE_TIMING, officerPromotionFreezeTitles, officerPromotionNoticeOf, officerPromotionRewardTotal } from '../../core/systems/HallMissionSettlement';
 import { playTitleFreeze } from '../core/TitleFreezeOverlay';
 import type { LobbyHub } from '../../core/systems/LobbyHubSchema';
@@ -6744,6 +6746,7 @@ export class LobbyScene extends Component {
                     return;
                 }
                 const result = installSandtableTerritories(asset.json);
+                installSandtableEffects(this._sandtableV2On() ? parseSandtableEffects(asset.json) : null);
                 if (!result.ok) {
                     UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 沙盤領地資料驗證失敗，沿用內建清單', (result as { ok: false; issues: string[] }).issues);
                 }
@@ -6806,6 +6809,35 @@ export class LobbyScene extends Component {
         if (!this._missionScreens.openBoard(board)) this._showNotOpenYet();
     }
 
+    private _sandtableV2On(): boolean {
+        return sandtableV2Enabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search);
+    }
+
+    /** 本次開遊戲教過沒有（不加存檔欄位；插過旗就不再教） */
+    private _sandtableGuideShown = false;
+
+    /** 預覽版插旗頁：第 1 年不開；沒插過旗時先教一次 */
+    private _openSandtableV2(table: SandtableEffectTable): void {
+        const session = services().session;
+        const toast = (message: string): void => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); };
+        const t = (key: string, ...args: string[]): string => services().i18n.t(key, ...args);
+        if (sandtableYearLocked(session.gameTime.totalSeasonsElapsed, table)) {
+            toast(services().i18n.tr('ui.sandflag.year_locked', '天下沙盤第二年才開張，今年先把家裡顧好'));
+            return;
+        }
+        const host = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
+        const open = (): void => openSandtableFlagPage(host, {
+            territories: sandtableTerritories(), table, stage: session.sandtableStage,
+            markers: () => session.sandtableMarkerTerritories,
+            nameOf: (id) => services().i18n.t(`territory.${id}.name`),
+            onPlace: (id) => this._placeSandtableMarker(id),
+            onToast: toast,
+        }, t);
+        if (this._sandtableGuideShown || session.sandtableMarkerTerritories.length > 0) { open(); return; }
+        this._sandtableGuideShown = true;
+        openSandtableGuide(host, open, t);
+    }
+
     /** 天下沙盤入口：官職未達沙盤階段（S1 起於階位 3）時只提示，不開牆 */
     private _onClickOpenSandtable(): void {
         const session = services().session;
@@ -6813,6 +6845,8 @@ export class LobbyScene extends Component {
             services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.lobby.toast.sandtable_locked', '官職尚未達沙盤階段，暫時無法進入天下沙盤'), duration: 2.5 });
             return;
         }
+        const table = sandtableEffectTable();
+        if (table) { this._openSandtableV2(table); return; }
         const payload: SandtableTerritoryOpenPayload = {
             stage: session.sandtableStage,
             markerTerritories: session.sandtableMarkerTerritories,
