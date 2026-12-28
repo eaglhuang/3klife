@@ -37,13 +37,13 @@ import { appointmentsOfCityExtra, cityExtraForSave, clearLostCityAppointments, c
 import { normalizeFameClaimed, resetSaveExtraForNewWorld, saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields, SAVE_EXTRA_LIMITS, type MountRecord } from '../storage/SaveExtraFields';
 import { mountDefOf, mountOn, mountPersonId, MOUNT_RULES, type MountSource } from '../systems/mount/MountData';
 import { acceptMount, assignMount, currentMountState, mountRecordsOf, mountStateOfRecords, rollMountOffer, setMountState, stableMountsOf, STABLE_HOLDER, unassignMount, type MountAssignResult, type MountOffer, type MountState } from '../systems/mount/MountStable';
-import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScoutResult, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
+import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScoutPriceResult, CityScoutResult, CityScoutText, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
 import { buildCityStatusView, buildOfficerPostsView, officerCandidateViews } from '../systems/CityScreenViews';
 import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome, type CityTributeCity } from '../systems/CityTribute';
 import { appointOfficer, appointmentOfGeneral, applyOfficerMulToCities, fillEmptyOfficerPosts, liveAppointments, officerCityIncomeOf, officerPickerRows, officerPostGeneralOf, removeOfficer, officerChangeCheck, appointmentChanges, type OfficerChangeResult, type OfficerBusyResult, type OfficerCityIncome, type OfficerRosterInput } from '../systems/OfficerAppointModel';
 import { officialFitOf, officialPostsOfCity, type OfficerAppointments, type OfficerPostCity, type OfficerPostGeneral } from '../systems/OfficerPostSuggest';
 import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
-import { listIntelTiers, rumorEnemyFactorOf } from '../systems/IntelService';
+import { buyIntel, intelText, listIntelTiers, rumorEnemyFactorOf } from '../systems/IntelService';
 import type { IntelMemo } from '../systems/IntelService';
 import {
     SEASON_CAP_EXEMPT_REASONS, allowedSeasonDelta, emptySeasonFriendshipNet, isEmptySeasonFriendshipNet, normalizeSeasonFriendshipNet,
@@ -620,7 +620,7 @@ import { allocateHallMapOwnership, normalizeHallMapOwnership, PLAYER_OWNER_ID, t
 import { effectivePlayerSeat } from '../systems/OriginRegionPick';
 import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBonus';
 import { advanceRivalSeason, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
-import { homeCityId, publishWorldTable, setSavedWorldCities, worldTableOn, playerCityIds } from '../world/CityStartOwners';
+import { homeCityId, publishWorldTable, setSavedWorldCities, worldTableOn, worldTableView, playerCityIds } from '../world/CityStartOwners';
 import { captureOwnerOnly, decodeCityOwners, materializeCityOwners, resolveCityOwnersOnLoad, startCityOwners, worldCityOwnersField, type CityOwnerMap } from '../world/WorldCityOwnerCode';
 import { previewSearch } from '../systems/PreviewUrl';
 import type { LordWorldEvent } from '../../shared/lords/WorldRules';
@@ -8432,19 +8432,44 @@ export class GameSession implements AcademyRecordPort {
         this._cityOwnedSeen = owned;
     }
 
-    /** 打探不能做的理由（沒有就是 null）：旗標關、不是城、自己的城、本季次數已滿；不看黃金 */
+    /** 打探不能做的理由（沒有就是 null）：旗標關、檔位不是 1～3、不是城、自己的城、本季次數已滿、無主之城只能 1 檔；不看黃金 */
     private cityScoutRefusal(cityId: string, level: number = 1): string | null {
         if (!cityTributeFlagged()) return 'city.scout.off';
-        if (level !== 1) return 'city.scout.level';
+        if (!Number.isInteger(level) || !listIntelTiers()[level - 1]) return 'city.scout.level';
         if (!cityTributeCatalog(this.cityTributeHome()).has(cityId)) return 'city.scout.unknown';
         if (this._playerCityList().includes(cityId)) return 'city.scout.own';
         if (this.cityScoutCount(cityId) >= CITY_SCOUT_TUNING.perCitySeason) return 'city.scout.limit';
+        if (level !== 1 && this._scoutNationOf(cityId) === null) return 'city.scout.level';
         return null;
+    }
+
+    /** 這座城的城主勢力（大地圖城主表，與畫面看到的一致）；玩家自己、無主、滅亡或不在諸侯名冊的都回 null */
+    private _scoutNationOf(cityId: string): string | null {
+        const fallen = new Set(this._rivals.nations.filter((n) => n.fallen).map((n) => n.id));
+        const owner = worldTableView(this.playerHallMapSeat, fallen)?.cityOwner[cityId];
+        if (!owner || owner === PLAYER_LORD_ID || fallen.has(owner)) return null;
+        return this._rivals.nations.some((n) => n.id === owner) ? owner : null;
     }
 
     /** 打探前的理由（沒有就是 null，不扣錢不記）：UI 先問這個，通過才走錢包扣檔位價，最後才呼叫 scoutCity */
     public scoutRefusal(cityId: string, level: number = 1): string | null {
         return this.cityScoutRefusal(cityId, level);
+    }
+
+    /**
+     * 打探實際扣款額（唯一價格路徑，畫面顯示與 purchaseCityScout 扣款都用它）：
+     * max(最低檔價, 檔位價 − 同季同國已持有情報的檔價)；無主之城持有 0。最低檔價取情報檔位表第一檔（不另設常數）。
+     * 例：沒持有 25／60／120；持有 25 再買 60 → 35；持有 60 或 120 再買 60 或 25 → 25。
+     */
+    public cityScoutPrice(cityId: string, level: number = 1): CityScoutPriceResult {
+        const refusal = this.cityScoutRefusal(cityId, level);
+        if (refusal) return { ok: false, reasonKey: refusal };
+        const tiers = listIntelTiers();
+        const nation = this._scoutNationOf(cityId);
+        const key = nation === null ? null : intelKey(this.nextSeasonIndex, nation);
+        const held = key === null ? undefined : this.intelMemo.get(key);
+        const heldCost = held ? (tiers.find((t) => t.id === held.tierId)?.cost ?? 0) : 0;
+        return { ok: true, amount: Math.max(tiers[0].cost, tiers[level - 1].cost - heldCost) };
     }
 
     /** 記一次打探（不扣錢）：只在 scoutCity 通過檢查後用；回傳本季第幾次與檔位，同時記住「打探過」 */
@@ -8457,12 +8482,34 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /**
-     * 打探他家的城（CityScreenApi.scoutCity，?cityTribute=1）：只記次數，不扣錢。
-     * 目前只開放 level 1（25 銀）；level 2、3 的城內容未定義，暫不開放，回 city.scout.level 且不扣不記。
+     * 打探他家的城（CityScreenApi.scoutCity，?cityTribute=1）：不扣錢；一次寫好「次數」與「城主的情報」（intelBought，只存本機）。
+     * 檔位 1／2／3 ＝ rumor／scout／spy（25／60／120 銀）；情報用 buyIntel 同一套結果（同季同國同檔＝同一份）。
+     * 同季同國已有同檔或更高的情報：不重買、不改記錄（不降級）；價格仍是檔位價，但情報部分不另收。
+     * 無主之城（沒有城主勢力）只開放 1 檔，只看城、沒有城主情報。
      * 扣款由 UI port 走 wallet.spend（見 ui/city-tribute 的 purchaseCityScout），先於本方法；扣款失敗就不呼叫這裡。
      */
-    public scoutCity(cityId: string, level: number = 1): CityScoutResult {
-        return this.recordCityScout(cityId, level);
+    public scoutCity(cityId: string, level: number = 1, text?: CityScoutText): CityScoutResult {
+        const refusal = this.cityScoutRefusal(cityId, level);
+        if (refusal) return { ok: false, reasonKey: refusal };
+        const nation = this._scoutNationOf(cityId);
+        const tier = listIntelTiers()[level - 1];
+        const season = this.nextSeasonIndex;
+        const key = nation === null ? null : intelKey(season, nation);
+        const held = key === null ? undefined : this.intelMemo.get(key);
+        const heldIndex = held ? listIntelTiers().findIndex((t) => t.id === held.tierId) : -1;
+        let memo: IntelMemo | null = null;
+        if (nation !== null && heldIndex < level - 1) {
+            const bought = buyIntel({
+                nationId: nation, tierId: tier.id, wallet: { spend: () => true }, nextSeason: season, nations: this._rivals.nations, save: this._worldStage, raiders: this.previewLordRaiders(),
+            });
+            if (!bought.ok) return { ok: false, reasonKey: 'city.scout.unknown' };
+            const built = text ? text(bought.report, tier) : { own: [intelText('intel.season').replace('{season}', String(season))], lines: [intelText('intel.season').replace('{season}', String(season))] };
+            memo = { tierId: tier.id, own: built.own.slice(), lines: built.lines.slice(), report: bought.report };
+        }
+        const r = this.recordCityScout(cityId, level);
+        if (!r.ok) return r;
+        if (memo && key !== null) this.intelMemo.set(key, memo);
+        return r;
     }
 
     /** 本季這座城已打探幾次（換季後為 0） */
@@ -12356,7 +12403,8 @@ export class GameSession implements AcademyRecordPort {
             cityExpView: (cityId) => this.cityExpView(cityId),
             applyCityUpgrade: (cityId, largeType) => this.applyCityUpgrade(cityId, largeType),
             scoutRefusal: (cityId, level) => this.scoutRefusal(cityId, level),
-            scoutCity: (cityId, level) => this.scoutCity(cityId, level),
+            cityScoutPrice: (cityId, level) => this.cityScoutPrice(cityId, level),
+            scoutCity: (cityId, level, text) => this.scoutCity(cityId, level, text),
         };
     }
 

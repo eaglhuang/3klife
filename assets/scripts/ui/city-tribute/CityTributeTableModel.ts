@@ -4,8 +4,7 @@
  * 總表 = 各列加總；上季比較的合計含本季失守的城，所以合計的差額與各列差額加總可能不同（差的就是失守城數，另列一行說明）。
  */
 import { cityTributeDeltaOf, cityTributeForecastLine, cityTributeReasonLine, type CityTributeOutlook, type CityTributeRow, type TributeArrow } from '../../core/systems/CityTribute';
-import type { CityExpView, CityLargeType, CityScoutResult, CityScreenApi, CityUpgradeResult } from '../../core/systems/CityContract';
-import { listIntelTiers } from '../../core/systems/IntelService';
+import type { CityExpView, CityLargeType, CityScoutResult, CityScoutText, CityScreenApi, CityUpgradeResult } from '../../core/systems/CityContract';
 import { estimateTextWidth } from '../core/PremiumKitLogic';
 import { UI_KIT } from '../kit/UiKitLogic';
 
@@ -13,25 +12,29 @@ export type CityTributeTr = (key: string, zhTW: string, ...args: string[]) => st
 
 /** 打探的 UI port：扣款與情報購買同一條路（api.cmd('wallet.spend', { currency: 'silver', amount, reason })，回 false 即不足） */
 export interface CityScoutPort {
-    readonly screen: Pick<CityScreenApi, 'scoutRefusal' | 'scoutCity'>;
+    readonly screen: Pick<CityScreenApi, 'cityScoutPrice' | 'scoutCity'>;
     readonly pay: (amount: number) => Promise<boolean>;
+    /** 扣款到記次數之間壓住存檔，放行時一次寫入（扣款、次數、情報記錄同一次存）；沒給就不壓 */
+    readonly hold?: () => () => Promise<void>;
+    /** 情報文字（畫面語系）；沒給就用核心的預設文字 */
+    readonly text?: CityScoutText;
 }
 
 const scoutBusy = new Set<string>();
 
-/** 先問理由（不扣錢）→ 扣檔位價（level 1＝25 銀，取情報檔位表）→ 才記次數；扣款失敗不記；同一城同時只能一筆 */
+/** 先問價（cityScoutPrice：理由與實際扣款額，不扣錢）→ 扣這個價 → 才記次數與情報（同一次存檔）；扣款失敗不記；同一城同時只能一筆 */
 export async function purchaseCityScout(port: CityScoutPort, cityId: string, level: number = 1): Promise<CityScoutResult> {
-    const refusal = port.screen.scoutRefusal(cityId, level);
-    if (refusal) return { ok: false, reasonKey: refusal };
+    const price = port.screen.cityScoutPrice(cityId, level);
+    if (!price.ok) return { ok: false, reasonKey: price.reasonKey };
     if (scoutBusy.has(cityId)) return { ok: false, reasonKey: 'city.scout.limit' };
-    const tier = listIntelTiers()[level - 1];
-    if (!tier) return { ok: false, reasonKey: 'city.scout.level' };
     scoutBusy.add(cityId);
+    const release = port.hold?.();
     try {
-        if (!(await port.pay(tier.cost))) return { ok: false, reasonKey: 'no_silver' };
-        return port.screen.scoutCity(cityId, level);
+        if (!(await port.pay(price.amount))) return { ok: false, reasonKey: 'no_silver' };
+        return port.screen.scoutCity(cityId, level, port.text);
     } finally {
         scoutBusy.delete(cityId);
+        await release?.();
     }
 }
 

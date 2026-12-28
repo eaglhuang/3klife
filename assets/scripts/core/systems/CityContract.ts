@@ -3,6 +3,7 @@
  * 畫面由大地圖組實作，只讀這裡的 View、只呼叫 CityScreenApi；數值與公式之後再定。
  * 字串欄位一律是顯示用繁中（已過 i18n）；id 欄位給程式判斷。
  */
+import type { IntelReport, IntelTier } from './IntelService';
 
 /** 規模：殘破小鎮、小城、中城、大城、都城 */
 export type CityScale = 'ruined' | 'small' | 'middle' | 'large' | 'capital';
@@ -145,9 +146,17 @@ export interface CityScreenApi {
     applyCityUpgrade(cityId: string, largeType?: CityLargeType): CityUpgradeResult;
     /** 打探前的理由（沒有就是 null，不扣錢不記）；UI 先問，通過才扣檔位價再呼叫 scoutCity */
     scoutRefusal(cityId: string, level?: number): string | null;
-    /** 打探他家的城（不能打探自己的城）；只記次數、不扣錢；目前只開放 level 1（其他回 city.scout.level）。成功回本季第幾次與檔位。reasonKey：city.scout.off／unknown／own／limit／level／no_silver */
-    scoutCity(cityId: string, level?: number): CityScoutResult;
+    /** 打探實際要付的銀兩（唯一價格路徑：畫面顯示與扣款都用它）：max(最低檔價, 檔位價 − 同季同國已持有的情報檔價)；不能打探回 reasonKey（同 scoutRefusal） */
+    cityScoutPrice(cityId: string, level?: number): CityScoutPriceResult;
+    /** 打探他家的城（不能打探自己的城）；不扣錢（扣款在 UI port）。記次數，並記下城主勢力的同檔情報（intelBought）；檔位 1～3 ＝ 25／60／120 銀。text 是畫面組的情報文字（沒給用預設）。reasonKey：city.scout.off／unknown／own／limit／level／no_silver */
+    scoutCity(cityId: string, level?: number, text?: CityScoutText): CityScoutResult;
 }
+
+/** 打探價結果：ok 時 amount 為實際扣款額；否則 reasonKey 與 scoutRefusal 相同 */
+export type CityScoutPriceResult = { readonly ok: true; readonly amount: number } | { readonly ok: false; readonly reasonKey: string };
 
 /** 打探結果（暫定規則見 city-exp.provisional.json 的 scout 與 intel-purchase.json 的檔位） */
 export type CityScoutResult = { readonly ok: true; readonly count: number; readonly level: number } | { readonly ok: false; readonly reasonKey: string };
+
+/** 情報文字：同一份 IntelMemo 的 own／lines（語系由畫面決定，核心只記 report） */
+export type CityScoutText = (report: IntelReport, tier: IntelTier) => { readonly own: readonly string[]; readonly lines: readonly string[] };

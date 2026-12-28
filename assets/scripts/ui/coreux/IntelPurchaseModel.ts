@@ -5,6 +5,7 @@ import { plantFalseIntel, type FalseIntelResult } from '../../core/systems/False
 import { addsIntel, buyIntel, intelText, listIntelTiers, RUMOR_TUNING, type IntelMemo, type IntelReport, type IntelTier } from '../../core/systems/IntelService';
 import type { NationState } from '../../core/systems/RivalNations';
 import type { WorldStageSave } from '../../core/systems/WorldStageTypes';
+import type { CityScoutText } from '../../core/systems/CityContract';
 
 /** 只有預覽建置且網址帶 ?intelForecast=1 才開 */
 export function intelForecastFlagged(preview: boolean = PREVIEW, search?: string): boolean {
@@ -183,8 +184,16 @@ export async function purchaseIntel(
     }
 }
 
+/** 打探城（city-tribute）的情報文字：與情報購買同一套 reportLines，同一句話同一份記錄 */
+export function cityScoutTextOf(port: Pick<IntelShopPort, 'tr' | 'locale'>, names: Readonly<Record<string, string>>): CityScoutText {
+    return (report, tier) => {
+        const lines = reportLines(port, report, tier, names);
+        return { own: lines, lines };
+    };
+}
+
 /** intelLines 之外多「有動靜」與件數兩句 */
-function reportLines(port: IntelShopPort, report: IntelReport, tier: IntelTier, names: Readonly<Record<string, string>>): string[] {
+export function reportLines(port: Pick<IntelShopPort, 'tr' | 'locale'>, report: IntelReport, tier: IntelTier, names: Readonly<Record<string, string>>): string[] {
     if (report.direction === 'moving') {
         return [intelText('intel.season', port.locale()).replace('{season}', String(report.season)), port.tr('ui.intel.dir_moving', '下一季會有動靜')];
     }

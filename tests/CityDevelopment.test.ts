@@ -873,9 +873,9 @@ export function createCityDevelopmentSuite(): TestSuite {
         });
     });
 
-    suite.test('打探只開放 level 1：level 2、3（與 4）回 city.scout.level，不扣不記；level 1 扣 25 後城內容與打探前相同（只有 detail 由粗略變詳細）', async () => {
+    suite.test('檔位 4 以上回 city.scout.level，不扣不記（檔位 2、3 見 CityScoutTier.test）；level 1 扣 25 後城內容與打探前相同（只有 detail 由粗略變詳細）', async () => {
         await withFlag(true, async () => {
-            for (const level of [2, 3, 4]) {
+            for (const level of [4]) {
                 const s = makeSession(new MemoryStorageAdapter());
                 s.configureFamily(familyJson);
                 s.startNewGame(5);
