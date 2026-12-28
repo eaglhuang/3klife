@@ -302,7 +302,8 @@
           "id": "seg.hyy.add.open.01",
           "tone": "calm",
           "text": "近來天涼得快，我在屋裡燙了壺茶，就寫信給你。",
-          "needs": "none"
+          "needs": "none",
+          "season": "autumn"
         },
         {
           "id": "seg.hyy.add.open.02",
@@ -2996,7 +2997,7 @@
           "id": "seg.hyy.cls.n4",
           "tone": "tender",
           "text": "天涼注意添衣，下回有新圖紙再拿給你瞧瞧。",
-          "season": "any",
+          "season": "autumn",
           "trustRange": [
             20,
             50
@@ -3628,7 +3629,7 @@
           "id": "seg.ssx.open.cl4",
           "tone": "warm",
           "text": "街口點心攤飄來桂花香，害我立刻想拉你一起去搶第一鍋！{smile}",
-          "season": "any",
+          "season": "autumn",
           "trustRange": [
             80,
             100
@@ -4084,7 +4085,7 @@
           "id": "seg.ssx.rec.cl1",
           "tone": "warm",
           "text": "今天練完雙環順路買了桂花糕，特地留了一包等見面分你吃！{sparkle}",
-          "season": "any",
+          "season": "autumn",
           "trustRange": [
             80,
             100
