@@ -58,6 +58,8 @@ export type RedLetterMajorKind = (typeof MAJOR_EVENT_KINDS)[number];
 export interface RedLetterMajorEvent {
     kind: RedLetterMajorKind;
     day: number;
+    /** 事件的當事人（成婚的對象、過世的人）；沒有就不判防呆 */
+    subjectId?: string;
 }
 
 /** 態度計算輸入 */
@@ -111,6 +113,8 @@ export interface RedLetterPendingMajor {
     key: string;
     /** 距今天數（today - day）；「當季有大事」以 90 天為界，90～360 天只用「前陣子」「今年」說法 */
     ageDays?: number;
+    /** 當事人（同 RedLetterMajorEvent.subjectId） */
+    subjectId?: string;
 }
 
 // ───────── 態度等級 ─────────
@@ -276,7 +280,7 @@ export function pendingMajorEvent(
         if (best === null || MAJOR_PRIORITY[ev.kind] > MAJOR_PRIORITY[best.kind]
             || (MAJOR_PRIORITY[ev.kind] === MAJOR_PRIORITY[best.kind] && ev.day > best.day)) best = ev;
     }
-    return best ? { kind: best.kind, day: best.day, key: majorEventKey(best), ageDays: today - best.day } : null;
+    return best ? { kind: best.kind, day: best.day, key: majorEventKey(best), ageDays: today - best.day, ...(best.subjectId ? { subjectId: best.subjectId } : {}) } : null;
 }
 
 /** 近四季內是否有互動（「近四季有互動就至少提到一段」的判定用） */

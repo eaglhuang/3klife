@@ -273,6 +273,16 @@ export const GENERIC_MAJOR_LINES: Record<RedLetterMajorKind, string> = {
 
 /** 過世、敗仗那封：不可出現玩笑、貼圖或邀約 */
 const MAJOR_NO_JOKE: ReadonlySet<RedLetterMajorKind> = new Set<RedLetterMajorKind>(['funeral', 'battle-loss', 'city-lost']);
+/** 大事與往事同一類時，只留大事（總PM 第 4 點）：勝仗、敗仗、失城的大事已講了，同類的戰事往事不再提 */
+export const MAJOR_SAME_EVENT: Partial<Record<RedLetterMajorKind, readonly RedLetterEventKind[]>> = {
+    'battle-win': ['battle'],
+    'battle-loss': ['battle'],
+    'city-lost': ['battle'],
+};
+/** 大事是否與某往事同一類（同一類的往事不與大事同信提到） */
+export function isSameClassAsMajor(kind: RedLetterMajorKind, ev: RedLetterEventKind): boolean {
+    return (MAJOR_SAME_EVENT[kind] ?? []).indexOf(ev) >= 0;
+}
 /** 不可有玩笑、熱絡、邀約、貼圖、輕快語氣的字（喪事、敗仗的信用；不含在句內會被扣的「想起」等語） */
 const NO_JOKE_BAD_RE = /哈|呵|超|帶勁|痛快|糕|點心|吃|玩|熱鬧|過癮|逗|斗笠|炫耀|雜耍|！|!|想起|忽然|好幾天|沒收到|\{(smile|wink|sweat|think|sparkle|tea)\}/;
 export function isQuietMajorKind(kind: RedLetterMajorKind): boolean {
@@ -363,15 +373,12 @@ function choiceTextFor(content: RedLetterContent, personId: string, prev: RedLet
  * 沒有真實的上次回信（prevLine 為空）就不出現。
  */
 function replyOneLine(prevLine: string, topic: string | null): string {
-    if (!prevLine) return '';
+    // 沒有真實的上次回法原文，或沒有這個回法對應的反應句：整句不放（不用「你挑的那一條」這類通用句）
+    if (!prevLine || !topic) return '';
     const reaction = firstSentence(prevLine);
-    if (!topic) return reaction;
     const t = topic.replace(/[。！？]+$/, '');
-    // 引用的回法若含「你說的」等字樣，會被當成未綁定的說法；改用不含這些字的引子（仍指向上次實選）
-    const lead = /上封|上回|上次|你說的|你說得|你那樣說|你說過|你提|你勸|你誇|你居然|玩笑|點子|安慰|建議|你那句|你的回法|你選/.test(t)
-        ? '說到你挑的那一條，'
-        : `你之前回我「${t}」，`;
-    return `${lead}${reaction}`;
+    // 一定引用玩家實選的那句原文，再接該回法自己的反應句
+    return `你之前回我「${t}」，${reaction}`;
 }
 
 /** reply 槽放在 open 之後（信首第一句之後），沒有 open 則放最前 */
@@ -400,7 +407,8 @@ const TOPIC_RULES: ReadonlyArray<{ id: string; re: RegExp }> = [
     { id: 'bow', re: /射箭|射靶|箭數|三十箭|射完|拉弓/ },
     { id: 'waterwheel', re: /水車/ },
     { id: 'lamp', re: /竹骨|提燈/ },
-    { id: 'job', re: /城西的差事|差事/ },
+    { id: 'job', re: /那趟差事|差事/ },
+    { id: 'snack', re: /糖酥|芝麻糕|肉燒餅|點心攤/ },
     { id: 'kite', re: /風箏/ },
     { id: 'sketch', re: /草圖|曲尺|木料/ },
 ];
@@ -458,8 +466,21 @@ function tidy(text: string): string {
 }
 
 /** 文字（代入本季季節詞後）含有其他季的季節詞即為 true */
+/** 天氣字（冷、熱、雪、雨季、盛夏、風大）：只能在列出的季節說；同表見 season-check.js SEASON_SENSITIVE */
+const SEASON_SENSITIVE: ReadonlyArray<{ re: RegExp; allowed: readonly RedLetterSeason[] }> = [
+    { re: /天冷|好冷|冷風|天寒|寒意|添衣|添件衣|加件外衣|多加件|保暖/, allowed: ['spring', 'autumn', 'winter'] },
+    { re: /天熱|好熱|太熱|熱死|悶熱|乘涼|夏天天熱/, allowed: ['summer'] },
+    { re: /下雪|飄雪|積雪|雪地|雪花/, allowed: ['winter'] },
+    { re: /雨季|梅雨|雨水多/, allowed: ['spring', 'summer'] },
+    { re: /風大|風很大|風太大/, allowed: ['spring', 'autumn', 'winter'] },
+];
+export function seasonSensitiveWrong(text: string, season: RedLetterSeason): boolean {
+    return SEASON_SENSITIVE.some((r) => r.re.test(text) && r.allowed.indexOf(season) < 0);
+}
+
 function hasWrongSeasonWord(text: string, season: RedLetterSeason, seasonWords: Record<RedLetterSeason, string>): boolean {
     const rendered = text.split('{seasonWord}').join(seasonWords[season] ?? '');
+    if (seasonSensitiveWrong(rendered, season)) return true;
     for (const s of SEASON_KEYS) {
         if (s === season) continue;
         for (const p of SEASON_PHRASE_TABLE[s]) if (rendered.indexOf(p) >= 0) return true;
@@ -868,9 +889,10 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
     const tenderMin = content.segments.trust.tenderMin;
     const forbid = forbiddenTopics(input);
     const topicBlocked = (text: string): boolean => topicsOfText(text).some((t) => forbid.has(t));
-    // 有未提過的往事時，近況句不受話題窗擋（只擋主題段）
-    const pendingUnmentioned = situation.events.some((k) => memoryCountOf(history, k) === 0);
-    const mustReply = !!prevLine && attLevel !== 'cold';
+    // 喪事、敗仗、失城那封：只留大事→（不同類的）往事→安靜收尾；不接回應（不寫日常回法）
+    const major0 = plan ? (input.major ?? null) : null;
+    const quietLetter = plan !== null && major0 !== null && MAJOR_NO_JOKE.has(major0.kind);
+    const mustReply = !!prevLine && attLevel !== 'cold' && !quietLetter;
     // 7 天內有互動：不用久未聯絡句
     const withinSevenDays = input.lastInteraction != null && input.lastInteraction.ago <= 7;
 
@@ -880,6 +902,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         people.memory.some((s) => s.attitude === 'cold' && s.event === k && isLive(s));
     let memEvents = situation.events.filter((k) =>
         memoryCountOf(history, k) < MEMORY_MAX_LETTERS && !forbid.has(`ev:${k}`) && !topicsOfEvent(content, k).some((t) => forbid.has(t))
+        && !(major0 && isSameClassAsMajor(major0.kind, k))
         && (!(plan && attLevel === 'cold') || coldMemoryOk(k)));
     // 冷淡：造成冷淡的那件事（冷落／吵架）優先提
     if (plan && attLevel === 'cold' && memEvents.some((k) => k === 'neglect' || k === 'quarrel')) {
@@ -891,7 +914,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         if (roll) memoryEvent = pick(memEvents, rng);
     }
     // 重大事件（態度第二版；沒有 pendingMajor 就不提）與習慣（僅非冷淡）
-    const major = plan ? (input.major ?? null) : null;
+    const major = major0;
     // 「當季有大事」只看 90 天內（noWhenMajor 段據此判斷）
     const seasonalMajor = major && (major.ageDays ?? 0) <= MAJOR_THIS_SEASON_DAYS ? major : null;
     const recentLine = plan && attLevel !== 'cold' ? recentInteractionLine(input.lastInteraction) : null;
@@ -913,7 +936,8 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
     if (mustReply && steps.indexOf('reply') >= 0) steps = placeReplyAfterOpen(steps);
 
     // 喪事、敗仗：大事段放最前面；之後的句子只能是安靜、陪伴的句子；不接最近互動句（多半是玩樂的往事）
-    const quietLetter = plan !== null && major !== null && MAJOR_NO_JOKE.has(major.kind);
+    // 喪事、敗仗、失城：只留大事→相關往事（不同類，見 memEvents）→安靜收尾；日常段（開場、近況、回應、提問）一律不放
+    if (quietLetter) steps = ['major', 'memory', 'close'];
     // 近況段可省：有最近互動句就不必另有近況（總PM 12/29 裁定②：近況或最近互動至少一個）
     const statusOptional = recentLine !== null && !quietLetter;
     if (quietLetter && steps.indexOf('major') > 0) steps = ['major', ...steps.filter((x) => x !== 'major')];
@@ -928,6 +952,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
     const hasClose = steps.indexOf('close') >= 0;
 
     for (const step of steps) {
+        if (quietLetter && step === 'memory' && memoryEvent === null) continue;
         if (step === 'major') {
             // 佔位句不進信；近 RECENT_WINDOW 封內用過的不重挑（無新句就略過，不回頭重複）
             // 親近：近期用過的句先剔除再依 closeTierFirst 取層，避免自己的池全被擋時跳過 warm／friendly 而直接退通用句
@@ -1030,7 +1055,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             if (moodConflict(s.text, situation.mood)) return false;
             if (!moodNeutralOk(s, situation.mood)) return false;
             if (recentIds.has(s.id)) return false;
-            if (topicBlocked(s.text) && !(slot === 'status' && pendingUnmentioned)) return false;
+            if (topicBlocked(s.text)) return false;
             if (s.tone === 'tender' && trust < tenderMin) return false;
             if (hasWrongSeasonWord(s.text, situation.season, content.segments.seasonWords)) return false;
             if (situation.mood === 'low' && s.tone === 'lively') return false;
@@ -1298,18 +1323,38 @@ export function composeShortNote(input: RedLetterComposeInput): RedLetterCompose
  * 短箋只需態度（沒有態度就照常丟錯）。超過 5% 代表缺句，要補句，不是拿來分配。
  */
 export function composeLetterWithNoteFallback(input: RedLetterComposeInput): RedLetterComposeResult {
+    const safe = guardMajor(input);
     try {
-        return composeRedLetter(input);
+        return composeRedLetter(safe);
     } catch (e) {
-        if (!input.attitude) throw e;
-        return composeShortNote(input);
+        if (!safe.attitude) throw e;
+        return composeShortNote(safe);
     }
+}
+
+/**
+ * 防呆（總PM 第 7 點）：
+ * - 成婚的對象就是寫信人自己：不提「聽說你成親啦」，這件大事不寄進信（視為沒有大事）。
+ * - 過世的人不可寄信：寫信人＝喪事的當事人時，本封不寄（回 postponed，序號不推進）。
+ */
+export function guardMajor(input: RedLetterComposeInput): RedLetterComposeInput {
+    const m = input.major;
+    if (!m || m.subjectId === undefined || m.subjectId !== input.situation.personId) return input;
+    if (m.kind === 'wedding') return { ...input, major: null };
+    return input;
+}
+export function isSenderDeceased(input: RedLetterComposeInput): boolean {
+    const m = input.major;
+    return !!m && m.kind === 'funeral' && m.subjectId !== undefined && m.subjectId === input.situation.personId;
 }
 
 // ───────── 入口 ─────────
 
 /** 拼一封信：第 1～6 封主線，7 起六段拼湊 */
-export function composeRedLetter(input: RedLetterComposeInput): RedLetterComposeResult {
+export function composeRedLetter(input0: RedLetterComposeInput): RedLetterComposeResult {
+    // 過世的人不可寄信：不產生信文（postponed，序號不推進）
+    if (isSenderDeceased(input0)) return postponedMainLine(input0);
+    const input = guardMajor(input0);
     const mode = input.mode ?? (input.situation.seq <= RED_LETTER_COMPOSE_MAIN_LINE_MAX ? 'main' : 'composed');
     if (mode === 'main') return composeMainLine(input);
     return composeSixSegments(input);

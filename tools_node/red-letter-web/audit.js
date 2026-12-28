@@ -88,8 +88,20 @@ function lcg(seed) {
     };
 }
 
+/** 句子取第一句（同 RedLetterComposer.firstSentence）：回應句的反應句比對用 */
+function firstSentenceOf(text) {
+    const m = /^[^。！？]*[。！？]/.exec(String(text).trim());
+    return m ? m[0] : String(text).trim();
+}
+
 function run(total, seqFor, label, withAtt) {
     const content = build.readContent();
+    const segTextById = {};
+    for (const pid of PERSONS) {
+        for (const slot of Object.keys(content.segments.people[pid])) for (const x of content.segments.people[pid][slot]) segTextById[x.id] = x.text;
+        for (const x of (content.segments.extras?.[pid]?.major || [])) segTextById[x.id] = x.text;
+        for (const x of (content.segments.extras?.[pid]?.habit || [])) segTextById[x.id] = x.text;
+    }
     const bundle = build.evalCoreBundle(build.buildCoreBundle());
     const core = bundle.composer;
     const att = bundle.attitude;
@@ -119,6 +131,7 @@ function run(total, seqFor, label, withAtt) {
         sameEventRetold12: 0, heatMisplaced: 0, banWord: 0, spaceAfterPeriod: 0, unboundReply: 0,
         sameEventRetold: 0, gapNoSentence: 0, gapMajorNoSentence: 0,
         noteLetters: 0, noteSentence: 0, noteAtt: 0, noteOrder: 0, noteMajorMissed: 0, noteRepeat: 0,
+        quietDaily: 0, replyPairMiss: 0, genericReply: 0, topicRepeat4: 0, weddingSelfSent: 0, deceasedSent: 0,
     };
     const state = {};
     for (const pid of PERSONS) state[pid] = { history: [], recent: [] };
@@ -258,7 +271,22 @@ function run(total, seqFor, label, withAtt) {
         for (const ln of res.lines) { if (PH_OUT.test(ln.text) || ln.text.trim().length === 0) c.placeholderOut++; }
         for (const ch of res.choices) { if (ch.reactZh !== undefined && ch.reactZh !== null && PH_OUT.test(ch.reactZh)) c.placeholderOut++; }
         // 季節詞與本封季節設定不符就算錯（主線原文也要通過）
-        if (seasonCheck.seasonPhrasesIn(res.text).some((f) => f.season !== situation.season)) c.seasonMismatch++;
+        if (seasonCheck.seasonPhrasesIn(res.text).some((f) => f.season !== situation.season) || core.seasonSensitiveWrong(res.text, situation.season)) c.seasonMismatch++;
+        // 喪事、敗仗、失城那封：只留大事→往事→收尾；不得有日常段（開場、近況、回應、提問、最近互動）
+        if (res.majorKey && major && core.isQuietMajorKind(major.kind) && res.mode !== 'note'
+            && res.lines.some((l) => ['open', 'status', 'reply', 'question', 'recent'].indexOf(l.slot) >= 0)) c.quietDaily++;
+        // 回應句：必須引用上一封實選的回法原文，且接的是該回法自己的反應句；不得有通用句
+        for (const ln of res.lines) {
+            if (ln.text.indexOf('你挑的那一條') >= 0) c.genericReply++;
+            if (ln.slot !== 'reply') continue;
+            const prevR = history.find((h) => h.seq === seq - 1 && h.choice !== undefined);
+            const want = prevR && prevR.allReacts ? firstSentenceOf(prevR.allReacts[prevR.choice] || '') : '';
+            if (!prevR || !want || ln.text.indexOf('你之前回我「') !== 0 || ln.text.indexOf(want) < 0) c.replyPairMiss++;
+        }
+        // 往事避重（話題）：近 4 封已用過的話題，本封（除回應、最近互動、大事）不再提
+        const recentTopics = new Set();
+        for (const g of st.recent.slice(-4)) for (const id of g) { const t = segTextById[id]; if (t) for (const x of core.topicsOfText(t)) recentTopics.add(x); }
+        if (res.lines.some((l) => ['open', 'status', 'memory', 'close'].indexOf(l.slot) >= 0 && core.topicsOfText(l.text).some((x) => recentTopics.has(x)))) c.topicRepeat4++;
         c.recentRelaxed += res.recentRelaxed;
         c.toneFallback += res.toneFallback;
 
@@ -283,7 +311,8 @@ function run(total, seqFor, label, withAtt) {
             // 提及：還沒提滿 2 次的事件必須提；冷淡只需提到造成冷淡的那件事（提滿就不算漏）
             const histCount = (k) => history.filter((h) => h.usedEvents && h.usedEvents.indexOf(k) >= 0).length;
             const negs = events.filter((k) => k === 'neglect' || k === 'quarrel');
-            const pendingEv = res.attitude === 'cold' ? (negative ? negs : []) : events;
+            const pendingEv0 = res.attitude === 'cold' ? (negative ? negs : []) : events;
+            const pendingEv = res.majorKey && major ? pendingEv0.filter((k) => !core.isSameClassAsMajor(major.kind, k)) : pendingEv0;
             // 未提過的事件（histCount=0）；池裡沒有任何往事句的記為缺句，不算 mentionMiss
             const pendingAll = pendingEv.filter((k) => histCount(k) === 0);
             // 喪事、敗仗那封只收安靜句（composer quietOkForNoJoke，既有規則）：沒有安靜的往事句同樣記為缺句（gapNoSentence），不算 mentionMiss
@@ -408,10 +437,38 @@ function run(total, seqFor, label, withAtt) {
     return c;
 }
 
+/**
+ * 防呆（總PM 第 7 點）：成婚對象是寫信人自己 → 不寄「聽說你成親啦」；過世的人（喪事當事人＝寫信人）→ 不寄信。
+ * 直接呼叫 composer，對兩人 × 第 7～16 封 × 多個亂數種子各跑一次。
+ */
+function guardChecks() {
+    const content = build.readContent();
+    const bundle = build.evalCoreBundle(build.buildCoreBundle());
+    const core = bundle.composer;
+    const att = bundle.attitude;
+    const out = { weddingSelfSent: 0, deceasedSent: 0, cases: 0 };
+    const attRes = att.computeAttitude({ friendship: 80, trust: 50, mood: 'normal', lastInteractionDay: 95, today: 100 });
+    for (const pid of PERSONS) {
+        for (let seq = 7; seq <= 16; seq++) {
+            for (let seed = 1; seed <= 12; seed++) {
+                const base = { content, history: [], recent: [], rng: core.makeRedLetterRng(seed * 131 + seq), attitude: attRes, lastInteraction: null, hasRecentInteraction: false };
+                const sit = { personId: pid, seq, season: 'summer', friendship: 80, trust: 50, mood: 'normal', events: [], playerAge: 25, personAge: 30 };
+                const wed = core.composeLetterWithNoteFallback({ ...base, situation: sit, major: { kind: 'wedding', day: 80, key: 'wedding@80', ageDays: 20, subjectId: pid } });
+                out.cases++;
+                if (wed.majorKey !== null || wed.text.indexOf('成親') >= 0) out.weddingSelfSent++;
+                const fun = core.composeLetterWithNoteFallback({ ...base, situation: sit, major: { kind: 'funeral', day: 70, key: 'funeral@70', ageDays: 30, subjectId: pid } });
+                if (!fun.postponed || fun.text !== '') out.deceasedSent++;
+            }
+        }
+    }
+    return out;
+}
+
 function main() {
     const composed = run(500, (r, n) => 7 + n, 'composed', true);
     const mainLine = run(500, (r) => 1 + Math.floor(r() * 6), 'main', true);
-    const out = { composed500: composed, mainLine500: mainLine };
+    const guard = guardChecks();
+    const out = { composed500: composed, mainLine500: mainLine, guard };
     out.shortNoteRatio = { notes: composed.noteLetters, letters: composed.letters, ratio: +(composed.noteLetters / Math.max(1, composed.letters)).toFixed(4), limit: 0.05 };
     const seasonStatic = seasonCheck.checkSeasonWords(build.readContent()).errors.length;
     out.seasonStaticErrors = seasonStatic;
@@ -425,7 +482,9 @@ function main() {
         || [composed].some((x) => x.noteSentence > 0 || x.noteAtt > 0 || x.noteOrder > 0 || x.noteMajorMissed > 0 || x.noteRepeat > 0)
         || composed.noteLetters / Math.max(1, composed.letters) > 0.05
         || [composed, mainLine].some((x) => x.toneTableMiss > 0)
-        || [composed, mainLine].some((x) => ['sameEventRetold', 'sameEventRetold12', 'heatMisplaced', 'banWord', 'spaceAfterPeriod', 'unboundReply'].some((k) => x[k] > 0));
+        || [composed, mainLine].some((x) => ['sameEventRetold', 'sameEventRetold12', 'heatMisplaced', 'banWord', 'spaceAfterPeriod', 'unboundReply'].some((k) => x[k] > 0))
+        || [composed, mainLine].some((x) => ['quietDaily', 'replyPairMiss', 'genericReply', 'topicRepeat4'].some((k) => x[k] > 0))
+        || guard.weddingSelfSent > 0 || guard.deceasedSent > 0;
     process.exit(bad ? 1 : 0);
 }
 
