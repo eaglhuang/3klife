@@ -475,7 +475,7 @@ import { INITIAL_SHOWCASE_ENTRIES, youthShowcaseEntries, type InitialShowcaseEnt
 import { isFirstYearReworkOn } from '../../core/systems/FirstYearFlow';
 import { recruitLinePath } from '../../core/dialogue/RecruitLineService';
 import { isFirstYearPopupCapOn, lobbyPopupBudget } from '../../core/systems/LobbyAutoPopupBudget';
-import { INVITE_VENUE_ID, inviteCanShow, inviteModelOfHeroine, invitePopupOpen, OPENING_STORY_STAGE_ID, openingStoryFlagged } from '../../core/systems/OpeningStory';
+import { INVITE_VENUE_ID, inviteModelOfHeroine, inviteVisibleFromStory, invitePopupOpen, OPENING_STORY_STAGE_ID, openingStoryFlagged, shouldClearInviteVisitAfterAdvance } from '../../core/systems/OpeningStory';
 import { openingInviteVisit, openOpeningInviteCard, relayoutOpeningInviteCard, resetOpeningInviteVisit } from '../life/cocos/OpeningInviteCard';
 import { createNewPlayerOpeningFlow, INTRO_PANELS, OPENING_INTRO_DONE, SHOWCASE_DONE_EVENT, shouldMountOpeningFirst, introPanelsFor } from '../../core/systems/NewPlayerOpening';
 import { OPENING_BEAUTY_POOL_ID, openingBeautyCandidates } from '../../core/systems/OpeningBeauty';
@@ -7780,7 +7780,9 @@ export class LobbyScene extends Component {
         if (!openingStoryFlagged()) return;
         if (this._inviteNode?.isValid) { relayoutOpeningInviteCard(this._inviteNode); return; }
         const s = services().session;
-        if (!inviteCanShow(s.openingSeenDict(), openingInviteVisit())) return;
+        const visit = openingInviteVisit();
+        // 本次已收過（關或跳過）不再掛；掛不掛的規則只在 inviteVisibleFromStory 一處
+        if (visit.settled || !inviteVisibleFromStory(s.openingSeenDict(), visit.skipped)) return;
         const ev = s.nextOpeningStoryEvent();
         if (ev?.step !== 'invite') return;
         if (this._windows.hold('opening_invite', () => this._syncOpeningInvite())) return;
@@ -10648,6 +10650,8 @@ export class LobbyScene extends Component {
             // 小報要比對換季前後的官階與名冊（PROG-2-10150）
             const newsBefore = { tier: services().session.officerState.currentTier, roster: [...services().session.roster] };
             const { advance, agingEvents, quarterlyReports, hallMissionReport, seasonReportSections, seasonIncome, storyEvents } = await this._advanceSeasonWithSalaries();
+            // 換季成功才清邀約跳過記憶（不在按鈕按下時清）；推進丟錯到不了這行。payload 無 ok 欄，成功即傳 ok: true
+            if (shouldClearInviteVisitAfterAdvance({ ok: true })) resetOpeningInviteVisit();
             const died = agingEvents.filter((event) => event.type === 'died').length;
             const suffix = died > 0 ? services().i18n.tr('ui.lobby.toast.died_suffix', '（{0} 位武將離世）', String(died)) : '';
             services().event.emit('SHOW_TOAST', {

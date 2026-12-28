@@ -218,12 +218,17 @@ export function inviteDoneFromSeen(seen: Record<string, unknown> | undefined): b
 
 /**
  * 大廳能不能掛邀約小卡（呼叫端唯一入口）：吃 storyMeta.seen 與本次是否跳過。
- * 完成過 → 不掛；跳過且已過城市升級（seen 有 openingSeenId('upgrade')）→ 不掛；其餘 → 掛。
+ * 完成過 → 不掛；已過城市升級（seen 有 openingSeenId('upgrade')）→ 不掛，不論跳過與否；其餘 → 掛。
+ * 跳過旗標不影響結果（保留參數，呼叫端不變）；「本次已收過」由呼叫端看 InviteVisitMemory.settled。
  */
-export function inviteVisibleFromStory(seen: Record<string, unknown> | undefined, skipped: boolean): boolean {
+export function inviteVisibleFromStory(seen: Record<string, unknown> | undefined, _skipped: boolean): boolean {
     if (inviteDoneFromSeen(seen)) return false;
-    const pastCityUpgrade = seen?.[openingSeenId('upgrade')] !== undefined;
-    return inviteRetryAllowed({ skipped, pastCityUpgrade }) || !skipped;
+    return seen?.[openingSeenId('upgrade')] === undefined;
+}
+
+/** 換季推進成功才清本次邀約記憶（跳過旗標）；推進丟錯就不清，這次大廳不再掛 */
+export function shouldClearInviteVisitAfterAdvance(result: { ok: boolean }): boolean {
+    return result.ok === true;
 }
 
 /** 本次大廳訪問的邀約記憶（不存檔）：跳過過、卡已收掉。回大廳（戰後、季推進、重開）時回到 freshInviteVisit() */
@@ -239,14 +244,6 @@ export function freshInviteVisit(): InviteVisitMemory {
 /** 卡收掉（跳過或關閉）：卡狀態變 gone（不算完成、不寫存檔）；記憶記下已結束，跳過才記 skipped */
 export function dismissInvite(model: InviteModel, memory: InviteVisitMemory, skipped: boolean): { readonly model: InviteModel; readonly memory: InviteVisitMemory } {
     return { model: { ...model, state: 'gone' }, memory: { skipped: memory.skipped || skipped, settled: true } };
-}
-
-/**
- * 大廳這次能不能掛邀約小卡（呼叫端唯一入口）：本次已收過不掛；seen 有城市升級就不再掛（不論跳過與否）；其餘照 inviteVisibleFromStory。
- */
-export function inviteCanShow(seen: Record<string, unknown> | undefined, memory: InviteVisitMemory): boolean {
-    if (memory.settled || seen?.[openingSeenId('upgrade')] !== undefined) return false;
-    return inviteVisibleFromStory(seen, memory.skipped);
 }
 
 /** 邀約完成時寫入 seen 的紀錄（與 GameSession._setStorySeen 同形） */
