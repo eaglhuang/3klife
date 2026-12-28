@@ -1,0 +1,110 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 1fc552e91c..54d2bbe9b4 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -8599,6 +8599,8 @@ export class GameSession implements AcademyRecordPort {
+     private _missionData: MissionDataBundle | null = null;
+     private _missionService: OfflineMissionService | null = null;
+     private _missionWallet: HallMissionWallet | null = null;
++    /** 錢包還沒綁上時的戰勝黃金：只記在記憶體，綁上後補發一次；換檔／開新局作廢，關掉遊戲就沒了 */
++    private _unpaidBattleGold = 0;
+     /** 讀檔進來、等資料綁定後才能還原或遷移的存檔：v2 直接用；舊檔（hallMissions／hallIntel／hallWaitSeasons）綁定時遷移，進行中任務不遺失 */
+     private _missionPending: { save: unknown; legacy: { hallMissions: unknown; hallIntel: unknown; hallWaitSeasons: unknown } | null } | null = null;
+     /** 換季結算期間累積的實際入帳量（已截斷）與每筆任務的入帳；結算結束清空 */
+@@ -8638,6 +8640,9 @@ export class GameSession implements AcademyRecordPort {
+     public bindMissionData(bundle: MissionDataBundle, wallet: HallMissionWallet): boolean {
+         this._missionData = bundle;
+         this._missionWallet = wallet;
++        const owed = this._unpaidBattleGold;
++        this._unpaidBattleGold = 0;
++        if (owed > 0) wallet.grant(owed);
+         if (this._missionService) return false;
+         return this._installMissionService();
+     }
+@@ -11820,6 +11825,7 @@ export class GameSession implements AcademyRecordPort {
+     }
+ 
+     private _dropBattles(): void {
++        this._unpaidBattleGold = 0;
+         this._battleEpoch += 1;
+         this._battlesInFlight = 0;
+         this._openBattles.forEach((timer) => clearTimeout(timer));
+@@ -12114,11 +12120,12 @@ export class GameSession implements AcademyRecordPort {
+             foodCap: this._military.foodCap,
+             // 上限只套在府庫黃金（12/17 裁決）：不拿轉蛋錢包餘額算剩餘空間；府庫未建立時當 0
+             gold: this.treasuryGold ?? 0,
+-            goldCap: wallet ? goldCapOfLevel(this._territoryLevel) : 0,
++            goldCap: goldCapOfLevel(this._territoryLevel),
+             random: this._random,
+             victory: victoryGrant ?? undefined,
+         });
+-        if (!wallet) { ledger.gold = 0; ledger.goldTruncated = 0; }
++        // 錢包沒綁好：黃金先記著（不提示），綁上後補發
++        if (!wallet) { this._unpaidBattleGold += ledger.gold; ledger.gold = 0; ledger.goldTruncated = 0; }
+         ledger.lostTroops = lostTroops;
+         if (keepMorale && ledger.morale < 0) ledger.morale = 0;
+         if (sortieLoss && sortieLoss.reduced > 0) ledger.noviceProtectionReduced = sortieLoss.reduced;
+diff --git a/tests/UnboundBattleGold.test.ts b/tests/UnboundBattleGold.test.ts
+new file mode 100644
+index 0000000000..470c56990c
+--- /dev/null
++++ b/tests/UnboundBattleGold.test.ts
+@@ -0,0 +1,58 @@
++/**
++ * UnboundBattleGold — 任務錢包還沒綁上時的戰勝黃金：綁上後補發一次
++ */
++import { assert, TestSuite } from './TestRunner';
++import { GameSession, InMemoryRosterStore, type HallMissionWallet } from '../assets/scripts/core/managers/GameSession';
++import { BATTLE_AFTERMATH_TUNING } from '../assets/scripts/core/systems/BattleAftermath';
++import { realBundle } from './mission/missionTestKit';
++
++function wallet(): HallMissionWallet & { amount: () => number } {
++    let gold = 0;
++    return { gold: () => gold, spend: (n: number) => { gold -= n; return true; }, grant: (n: number) => { gold += n; }, amount: () => gold };
++}
++
++/** 直接走戰後獎懲（private），回傳這場該給的勝利黃金 */
++function win(session: GameSession): number {
++    (session as unknown as { _applyBattleAftermath(o: string, lost: number): unknown })._applyBattleAftermath('win', 0);
++    return BATTLE_AFTERMATH_TUNING.rewards.win.gold;
++}
++
++function newSession(): GameSession {
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore([]));
++    return session;
++}
++
++export function createUnboundBattleGoldSuite(): TestSuite {
++    const suite = new TestSuite('UnboundBattleGold');
++
++    suite.test('未綁錢包打贏：綁上後補發一次，再綁不重複', () => {
++        const session = newSession();
++        const gold = win(session) + win(session);
++        const w = wallet();
++        session.bindMissionData(realBundle(), w);
++        assert.equals(gold, w.amount());
++        session.bindMissionData(realBundle(), w);
++        assert.equals(gold, w.amount(), '重綁不再補');
++    });
++
++    suite.test('已綁錢包：當場入帳，之後重綁不補', () => {
++        const session = newSession();
++        const w = wallet();
++        session.bindMissionData(realBundle(), w);
++        const gold = win(session);
++        session.bindMissionData(realBundle(), w);
++        assert.equals(gold, w.amount());
++    });
++
++    suite.test('換檔／開新局作廢暫記的黃金', () => {
++        const session = newSession();
++        win(session);
++        (session as unknown as { _dropBattles(): void })._dropBattles();
++        const w = wallet();
++        session.bindMissionData(realBundle(), w);
++        assert.equals(0, w.amount());
++    });
++
++    return suite;
++}
