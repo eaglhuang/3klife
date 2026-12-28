@@ -1,5 +1,5 @@
 /**
- * LordFixRules — 諸侯來訪選項寫回的修正候選（待裁，預設關）。
+ * LordFixRules — 諸侯來訪選項寫回（總PM 1228-1540 裁：用 write）。
  * write：有寫入口的都真的寫入；hide：維持現行寫入範圍（金錢、糧草、邦交）。兩者都不重套換季時已生效的效果，
  * 寫不進去的也不顯示飄字。
  */
@@ -9,12 +9,11 @@ import type { PlayerResourcePort } from './LordInteractionResources';
 
 export type LordFixMode = 'write' | 'hide';
 
-/** 預覽建置且網址帶 ?lordFix=write 或 ?lordFix=hide */
-export function lordFixMode(preview: boolean = PREVIEW, search?: string): LordFixMode | undefined {
-    if (!preview) return undefined;
+/** 預設 write；只有預覽建置能用 ?lordFix=hide 對照 */
+export function lordFixMode(preview: boolean = PREVIEW, search?: string): LordFixMode {
+    if (!preview) return 'write';
     const query = search ?? (globalThis as { location?: { search?: string } }).location?.search ?? '';
-    const m = /[?&]lordFix=(write|hide)(&|$)/.exec(query);
-    return m ? (m[1] as LordFixMode) : undefined;
+    return /[?&]lordFix=hide(&|$)/.test(query) ? 'hide' : 'write';
 }
 
 interface LordExtraPort {
@@ -23,7 +22,7 @@ interface LordExtraPort {
     adjustCityMorale(delta: number): unknown;
 }
 
-/** 玩家兵力、名望、民心的寫入口：只有 write 模式才接上；預設與 hide 不給，維持現行不寫入 */
+/** 玩家兵力、名望、民心的寫入口：只有 write 模式才接上 */
 export function lordExtraWrites(mode: LordFixMode | undefined, session: LordExtraPort): Pick<PlayerResourcePort, 'adjustTroops' | 'adjustFame' | 'adjustMorale'> {
     if (mode !== 'write') return {};
     return {

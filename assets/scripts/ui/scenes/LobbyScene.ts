@@ -4559,7 +4559,7 @@ export class LobbyScene extends Component {
                 adjustFood: (delta) => { services().session.adjustFood(delta); },
                 ...lordExtraWrites(lordFixMode(), services().session),
             }, () => services().session.holdActionSaves()),
-            ...(lordFixMode() ? { fix: { mode: lordFixMode()!, tr: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args) } } : {}),
+            fix: { mode: lordFixMode(), tr: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args) },
             applyNationDelta: (factionId, stat, delta) => {
                 const session = services().session;
                 const write = lordFixMode() === 'write' ? applyNationEffectToWorld : applyNationDeltaToWorld;
