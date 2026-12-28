@@ -2823,6 +2823,14 @@ export class LobbyScene extends Component {
             roster: () => session.roster,
             nurtureBlockReasons: (childId) => services().nurture.checkStart(childId).reasons,
             loadMentorCards: async () => await this._loadAllMentorCards(),
+            // 學府先生空位告示（開關預設關，見 AcademyReplacementRound）：本機儲存與名冊狀態；人選來源與告示畫面尚未接，見回報
+            replacementNotice: {
+                storage: sys.localStorage,
+                generalStatusOf: (id) => {
+                    const general = session.roster.find((g) => g.id === id);
+                    return general ? { status: general.status } : null;
+                },
+            },
             lockedMentorIds: (childId) => services().nurture.lockedMentorIdsForRetake(childId),
             // 入學令改走物品庫存（PROG-2-9203）：家庭倉庫的 ITEM_ADMISSION_TOKEN；NurtureService.admission 只留給舊培育入口
             tokensLeft: () => session.itemCount(ADMISSION_TOKEN_ID),
@@ -3616,7 +3624,8 @@ export class LobbyScene extends Component {
                 sandtable: buildSandtableStatusLabel(session.sandtableStage, session.sandtableMarkersPlaced),
                 prison: prisonView.dot ? `${lobbyActionName('prison', lobbyNameTr)} ●` : lobbyActionName('prison', lobbyNameTr),
                 ...(mentorTenPullReady ? { gacha: `${this._academyText('ui.lobby.menu.gacha', '轉蛋')} ●` } : {}),
-                academy: session.isAcademyActive ? this._academyText('ui.academy.flow.lobby.menu_resume', '學府修業中') : this._academyText('ui.academy.flow.lobby.menu', '學府'),
+                // 學府先生空位紅點：只有延期中的空位才亮（開關關閉恆不亮）
+                academy: (session.isAcademyActive ? this._academyText('ui.academy.flow.lobby.menu_resume', '學府修業中') : this._academyText('ui.academy.flow.lobby.menu', '學府')) + (this._academyFlow?.replacementBadge ? ' ●' : ''),
             },
             categoryBadges: {
                 ...(session.isAcademyActive ? { nurture: ' ●' } : {}),
