@@ -32,14 +32,15 @@ import { applyEraShiftByCities } from '../systems/EraShiftByCities';
 import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSurge } from '../systems/RivalGrowth';
 import { isUnified, unificationSummary, type UnificationSummary } from '../systems/Unification';
 import type { WorldState } from '../../shared/lords/WorldState';
-import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, cityDevEntryOf, cityItemsOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, npcLocalsMultiplierOf, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState, CITY_SCOUT_TUNING } from '../systems/CityDevelopment';
+import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, checkCityUpgrade, cityDevEntryOf, cityItemsOf, cityUpgradeCodeOf, cityUpgradeConditionsOf, nextScaleOf, postCountOfScale, scaleNameOf, stepOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, npcLocalsMultiplierOf, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState, CITY_SCOUT_TUNING } from '../systems/CityDevelopment';
 import { appointmentsOfCityExtra, cityExtraForSave, clearLostCityAppointments, clearScouts, countScout, grownCity, isScouted, lastSeasonFromStock, putSeasonStock, settleCityGrowthSeason } from '../systems/CityExtraSave';
 import { normalizeFameClaimed, resetSaveExtraForNewWorld, saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields, SAVE_EXTRA_LIMITS, type MountRecord } from '../storage/SaveExtraFields';
 import { mountDefOf, mountOn, mountPersonId, MOUNT_RULES, type MountSource } from '../systems/mount/MountData';
 import { acceptMount, assignMount, currentMountState, mountRecordsOf, mountStateOfRecords, rollMountOffer, setMountState, stableMountsOf, STABLE_HOLDER, unassignMount, type MountAssignResult, type MountOffer, type MountState } from '../systems/mount/MountStable';
-import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScoutPriceResult, CityScoutResult, CityScoutText, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
+import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScoutPriceResult, CityScoutResult, CityScoutText, CityScreenApi, CityStatusView, CityUpgradeAdded, CityUpgradeCheckCode, CityUpgradeCheckView, CityUpgradeResult, CityUpgradeSnapshot, OfficerCandidateView, OfficerPostsView, CityScale } from '../systems/CityContract';
+import { cityZhFallback } from '../world/CityZhNames';
 import { buildCityStatusView, buildOfficerPostsView, officerCandidateViews } from '../systems/CityScreenViews';
-import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome, type CityTributeCity } from '../systems/CityTribute';
+import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeRowOf, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome, type CityTributeCity } from '../systems/CityTribute';
 import { appointOfficer, appointmentOfGeneral, applyOfficerMulToCities, fillEmptyOfficerPosts, liveAppointments, officerCityIncomeOf, officerPickerRows, officerPostGeneralOf, removeOfficer, officerChangeCheck, appointmentChanges, type OfficerChangeResult, type OfficerBusyResult, type OfficerCityIncome, type OfficerRosterInput } from '../systems/OfficerAppointModel';
 import { officialFitOf, officialPostsOfCity, type OfficerAppointments, type OfficerPostCity, type OfficerPostGeneral } from '../systems/OfficerPostSuggest';
 import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
@@ -12272,22 +12273,55 @@ export class GameSession implements AcademyRecordPort {
         this.commitCityDev(state, counters, undefined);
     }
 
-    /** 城市經驗頁（CityScreenApi.cityExpView）：只有玩家的城；上一季來源表尚未記錄，回空陣列 */
+    /** 城市經驗頁（CityScreenApi.cityExpView）：只有玩家的城；cityName 來自 CityZhNames（同大地圖城名保底）；lastSeason 沒有上一季來源可接（counters 換季即丟），回空陣列 */
     public cityExpView(cityId: string): CityExpView | null {
         if (!cityTributeFlagged() || !this._playerCityList().includes(cityId)) return null;
         const city = cityTributeCityOf(cityId, cityTributeCatalog(this.cityTributeHome()));
         const items = cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint);
-        return buildCityExpView(cityId, cityId, cityDevEntryOf(this._cityDev, cityId, this.cityDevFallbackOf(cityId)), items, []);
+        return buildCityExpView(cityId, cityZhFallback(cityId), cityDevEntryOf(this._cityDev, cityId, this.cityDevFallbackOf(cityId)), items, []);
     }
 
-    /** 玩家按下才升一階（CityScreenApi.applyCityUpgrade）；不是玩家的城或旗標關閉都拒絕 */
-    public applyCityUpgrade(cityId: string, largeType?: CityLargeType): CityUpgradeResult {
-        if (!cityTributeFlagged()) return { ok: false, reason: '未開放' };
-        if (!this._playerCityList().includes(cityId)) return { ok: false, reason: '不是玩家的城' };
+    /** 一城的升級前後數字（既有計算：規模、官職數、人口、本季金糧）；只讀 */
+    private cityUpgradeSnapshotOf(cityId: string, scale: CityScale): CityUpgradeSnapshot {
+        const city = this.withDevScale(cityTributeCityOf(cityId, cityTributeCatalog(this.cityTributeHome())));
+        const row = cityTributeRowOf(city, this._worldSave.worldWars ?? [], this._clock.state.totalSeasonsElapsed);
+        return { tier: scale, population: city.population, postCount: postCountOfScale(scale), goldPerSeason: row.gold, grainPerSeason: row.grain };
+    }
+
+    /** 升級條件（CityScreenApi.cityUpgradeCheck，只讀）：旗標關／不是玩家的城／已是都城／大城沒選類型各有代碼；條件逐項列出，不扣費 */
+    public cityUpgradeCheck(cityId: string, largeType?: CityLargeType): CityUpgradeCheckView {
+        if (!cityTributeFlagged()) return { ok: false, code: 'flag_off', currentTier: null, nextTier: null, conditions: [] };
+        if (!this._playerCityList().includes(cityId)) return { ok: false, code: 'not_player_city', currentTier: null, nextTier: null, conditions: [] };
         const city = cityTributeCityOf(cityId, cityTributeCatalog(this.cityTributeHome()));
-        const out = applyCityDevUpgrade(this._cityDev, cityId, this.cityDevFallbackOf(cityId), cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint), largeType);
+        const entry = cityDevEntryOf(this._cityDev, cityId, this.cityDevFallbackOf(cityId));
+        const items = cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint);
+        const currentTier = { id: entry.scale, name: scaleNameOf(entry.scale) };
+        const next = nextScaleOf(entry.scale);
+        if (!next) return { ok: false, code: 'max_tier', currentTier, nextTier: null, conditions: [] };
+        const nextTier = { id: next, name: scaleNameOf(next) };
+        const conditions = cityUpgradeConditionsOf(entry, items, largeType);
+        if (stepOf(entry.scale)?.largeType && !largeType) return { ok: false, code: 'large_type_not_chosen', currentTier, nextTier, conditions };
+        const check = checkCityUpgrade(entry, items, largeType);
+        const code: CityUpgradeCheckCode = check.ok ? 'ok' : cityUpgradeCodeOf(check.reason);
+        return { ok: check.ok, code, currentTier, nextTier, conditions };
+    }
+
+    /** 玩家按下才升一階（CityScreenApi.applyCityUpgrade）；不是玩家的城或旗標關閉都拒絕。前後數字各算一次；費用目前不收費 */
+    public applyCityUpgrade(cityId: string, largeType?: CityLargeType): CityUpgradeResult {
+        if (!cityTributeFlagged()) return { ok: false, success: false, code: 'flag_off', reason: '未開放' };
+        if (!this._playerCityList().includes(cityId)) return { ok: false, success: false, code: 'not_player_city', reason: '不是玩家的城' };
+        const city = cityTributeCityOf(cityId, cityTributeCatalog(this.cityTributeHome()));
+        const fallback = this.cityDevFallbackOf(cityId);
+        const items = cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint);
+        const entryBefore = cityDevEntryOf(this._cityDev, cityId, fallback);
+        const before = this.cityUpgradeSnapshotOf(cityId, entryBefore.scale);
+        const gains = buildCityExpView(cityId, cityZhFallback(cityId), entryBefore, items, [], largeType).gains;
+        const out = applyCityDevUpgrade(this._cityDev, cityId, fallback, items, largeType);
+        if (!out.result.ok) return { ok: false, success: false, code: cityUpgradeCodeOf(out.result.reason), reason: out.result.reason };
         this.commitCityDev(out.state, this._cityDevCounters, undefined);
-        return out.result;
+        const after = this.cityUpgradeSnapshotOf(cityId, out.result.scale);
+        const added: CityUpgradeAdded[] = gains.map((g) => ({ code: g.id, before: g.from, after: g.to }));
+        return { ok: true, success: true, scale: out.result.scale, largeType: out.result.largeType, before, after, added };
     }
 
     public cityTributeHome(): CityTributeHome {
@@ -12428,6 +12462,7 @@ export class GameSession implements AcademyRecordPort {
             autoAppointOfficersRealm: () => this.autoAppointOfficersRealm(),
             cityExpView: (cityId) => this.cityExpView(cityId),
             applyCityUpgrade: (cityId, largeType) => this.applyCityUpgrade(cityId, largeType),
+            cityUpgradeCheck: (cityId, largeType) => this.cityUpgradeCheck(cityId, largeType),
             scoutRefusal: (cityId, level) => this.scoutRefusal(cityId, level),
             cityScoutPrice: (cityId, level) => this.cityScoutPrice(cityId, level),
             scoutCity: (cityId, level, text) => this.scoutCity(cityId, level, text),

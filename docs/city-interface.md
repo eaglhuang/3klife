@@ -14,8 +14,9 @@
 | `officerCandidates(cityId, postId)` | `OfficerCandidateView[]` | 任命候選人 |
 | `setOfficerAppointment(cityId, postId, generalId, move?)` | `{ok}` 或 `{ok:false, reason}` | 任命／拿下 |
 | `autoAppointOfficersRealm()` | `number` | 全境自動任命，回傳換格數 |
-| `cityExpView(cityId)` | `CityExpView \| null` | 城市經驗（只有玩家的城） |
-| `applyCityUpgrade(cityId, largeType?)` | `CityUpgradeResult` | 玩家按下才升 |
+| `cityExpView(cityId)` | `CityExpView \| null` | 城市經驗（只有玩家的城）；`cityName` 來自 `CityZhNames`（同大地圖城名保底）；`lastSeason` 目前回空陣列（見下） |
+| `cityUpgradeCheck(cityId, largeType?)` | `CityUpgradeCheckView` | 升級條件（只讀，不改狀態、不扣費）；見下 |
+| `applyCityUpgrade(cityId, largeType?)` | `CityUpgradeResult` | 玩家按下才升；成功回前後數字與新增項目，失敗回代碼；見下 |
 | `scoutRefusal(cityId, level?)` | `string \| null` | 打探前的理由（沒有就是 null）；不扣錢不記 |
 | `cityScoutPrice(cityId, level?)` | `CityScoutPriceResult` | 打探實際扣款額（唯一價格路徑，見下）；不能打探回 reasonKey；UI 先問這個 |
 | `scoutCity(cityId, level?)` | `CityScoutResult` | 打探他家的城（見下）；只記次數、不扣錢；目前只開放 level 1，預設 1 |
@@ -54,6 +55,29 @@ cityScoutPrice(cityId, level) = max(最低檔價, 檔位價(level) − 持有價
 - 扣款走 UI port（`ui/city-tribute/CityTributeTableModel.ts` 的 `purchaseCityScout`）：先 `cityScoutPrice` 查理由與價（不扣錢），再由 port 的 `pay`（傳入同一個 `amount`）呼叫 `api.cmd('wallet.spend', { currency: 'silver', amount, reason })`（與情報購買 `LobbyRivalModel` 的 pay 同一條命令），最後才 `scoutCity` 一次記下次數與城主情報（同一次存檔，`hold` 壓住到放行）；扣款失敗回 `no_silver` 且不記次數、不記情報。`GameSession.scoutCity` 本身不扣錢。
 - 不加城市經驗、不改金糧。
 - 城主勢力：大地圖城主表（`worldTableView` 的 `cityOwner`，與畫面一致）給的勢力 id；玩家自己的城不適用。情報直接用 `buyIntel`（國為單位），不需要城的額外對應。
+
+## 升級介面（cityUpgradeCheck／applyCityUpgrade）
+
+規則不變，只把現行 `CityDevelopment.checkCityUpgrade` 的結果攤開給畫面。第一次升級（殘破→小城）只看經驗（現行 `city-exp.provisional.json` 階段 0 的產業門檻為 0）；中城→大城要選大城類型並達該類型主產業門檻；大城→都城要主產業與次產業門檻。
+
+`cityUpgradeCheck` 回傳：
+
+- `ok`：可以升（等同 `code === 'ok'`）。
+- `code`：`ok`／`flag_off`（旗標關）／`not_player_city`／`max_tier`（已是都城）／`large_type_not_chosen`（大城步驟沒選類型）／`exp`（經驗不足）／`item`（產業不足）。
+- `currentTier`／`nextTier`：`{id, name}`；都城沒有 `nextTier`；旗標關、不是玩家的城時兩者皆 `null`。
+- `conditions`：逐項一筆 `{code, current, required, met}`。`code` 為 `exp`、產業 id（例如 `commerce`），或 `large_type`（大城還沒選類型時，`current` 0、`required` 1、`met` false）。已是都城時為空陣列。
+
+`applyCityUpgrade` 回傳（`CityUpgradeResult`）：
+
+- 成功：`ok`、`success: true`、`scale`、`largeType`，以及 `before`、`after` 兩組 `CityUpgradeSnapshot`（`tier`、`population`、`postCount`＝該規模官職數、`goldPerSeason`、`grainPerSeason`），與 `added`（`{code, before, after}` 陣列，來自既有 `buildCityExpView` 的 `gains`）。
+- 失敗：`ok: false`、`success: false`、`code`（同上 `CityUpgradeFailCode`）、`reason`（舊的中文字串，保留給既有呼叫端）。
+- 前後數字各由既有計算算一次：規模與官職數（`postCountOfScale`）、人口（`withDevScale` 後的城）、本季金糧（`cityTributeRowOf`，本季、不含官職乘數）。升級只改規模，所以人口與本季金糧前後相同（既有計算不讀規模）；這是實際結果，不是漏算。
+
+費用：目前不收費，結果沒有 `cost` 欄位，升級不扣銀兩與糧草。
+
+不做（之後另案）：升級費用、圍城與議和時暫停升級、假資料來源（fake-source）。
+
+`cityExpView.lastSeason`：上一季來源表沒有可接的既有資料（同季計數器換季即丟，不跨季保留），所以目前回空陣列。之後若要顯示上一季來源，需要先存一份上季快照，那會是新的存檔欄位，屬另案。
 
 ## 存檔
 

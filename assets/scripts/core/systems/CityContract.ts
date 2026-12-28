@@ -127,9 +127,51 @@ export interface CityExpView {
     readonly canUpgrade: boolean;
 }
 
+/** 升級失敗代碼（畫面不靠中文判斷）：flag_off 旗標關／not_player_city 不是玩家的城／max_tier 已是都城／large_type_not_chosen 大城沒選類型／exp 經驗不足／item 產業不足 */
+export type CityUpgradeFailCode = 'flag_off' | 'not_player_city' | 'max_tier' | 'large_type_not_chosen' | 'exp' | 'item';
+
+/** 升級檢查代碼：ok ＝ 全部條件達標，其餘同 CityUpgradeFailCode */
+export type CityUpgradeCheckCode = 'ok' | CityUpgradeFailCode;
+
+/** 升級前後的一組數字（each 由既有計算函式算出；費用目前不收費，不在此） */
+export interface CityUpgradeSnapshot {
+    readonly tier: CityScale;
+    readonly population: number;
+    /** 該規模開放的官職數（postCountOfScale） */
+    readonly postCount: number;
+    /** 本季金、糧收入（cityTributeRowOf，不含官職乘數） */
+    readonly goldPerSeason: number;
+    readonly grainPerSeason: number;
+}
+
+/** 升級獲得的項目（code 同 CityUpgradeGain.id；before／after 為字串） */
+export interface CityUpgradeAdded {
+    readonly code: string;
+    readonly before: string;
+    readonly after: string;
+}
+
+/** 升級結果：ok／scale／largeType／reason 是舊欄位（既有呼叫端照用）；success／code／before／after／added 為新增，由 GameSession 填，舊的假物件可不帶 */
 export type CityUpgradeResult =
-    | { readonly ok: true; readonly scale: CityScale; readonly largeType: CityLargeType | null }
-    | { readonly ok: false; readonly reason: string };
+    | { readonly ok: true; readonly success?: true; readonly scale: CityScale; readonly largeType: CityLargeType | null; readonly before?: CityUpgradeSnapshot; readonly after?: CityUpgradeSnapshot; readonly added?: readonly CityUpgradeAdded[] }
+    | { readonly ok: false; readonly success?: false; readonly code?: CityUpgradeFailCode; readonly reason: string };
+
+/** 單一條件（只讀）：current／required 為數字，met 為是否達標 */
+export interface CityUpgradeConditionView {
+    readonly code: string;
+    readonly current: number;
+    readonly required: number;
+    readonly met: boolean;
+}
+
+/** 升級檢查（只讀）：ok＝可以升；不能升時 code 說明第一個擋下的原因；conditions 逐項列出 */
+export interface CityUpgradeCheckView {
+    readonly ok: boolean;
+    readonly code: CityUpgradeCheckCode;
+    readonly currentTier: { readonly id: CityScale; readonly name: string } | null;
+    readonly nextTier: { readonly id: CityScale; readonly name: string } | null;
+    readonly conditions: readonly CityUpgradeConditionView[];
+}
 
 /** 畫面唯一的入口（由 GameSession.cityScreen 提供）。cityId 不存在時 View 回 null */
 export interface CityScreenApi {
@@ -144,6 +186,8 @@ export interface CityScreenApi {
     cityExpView(cityId: string): CityExpView | null;
     /** 玩家按下才升；不自動、不降級 */
     applyCityUpgrade(cityId: string, largeType?: CityLargeType): CityUpgradeResult;
+    /** 升級條件（只讀，不改狀態、不扣費）：代碼與逐項條件同 CityUpgradeCheckView */
+    cityUpgradeCheck(cityId: string, largeType?: CityLargeType): CityUpgradeCheckView;
     /** 打探前的理由（沒有就是 null，不扣錢不記）；UI 先問，通過才扣檔位價再呼叫 scoutCity */
     scoutRefusal(cityId: string, level?: number): string | null;
     /** 打探實際要付的銀兩（唯一價格路徑：畫面顯示與扣款都用它）：max(最低檔價, 檔位價 − 同季同國已持有的情報檔價)；不能打探回 reasonKey（同 scoutRefusal） */

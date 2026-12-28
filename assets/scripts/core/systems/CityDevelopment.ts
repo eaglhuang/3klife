@@ -11,7 +11,7 @@
  */
 import data from '../../../resources/data/city-exp.provisional.json';
 import { cityTributeTierOf, type CityTributeCity } from './CityTribute';
-import type { CityActorKind, CityExpSource, CityExpView, CityItemId, CityLargeType, CityScale, CityUpgradeGain, CityUpgradeItem, CityUpgradeResult } from './CityContract';
+import type { CityActorKind, CityExpSource, CityExpView, CityItemId, CityLargeType, CityScale, CityUpgradeGain, CityUpgradeItem, CityUpgradeFailCode } from './CityContract';
 
 export interface CityDevEntry {
     readonly scale: CityScale;
@@ -309,9 +309,52 @@ export function checkCityUpgrade(entry: CityDevEntry, items: CityItemValuesIn, l
     return { ok: true, scale: next, largeType: entry.largeType, spent: step.exp };
 }
 
+/** 純規則層的升級結果（舊形狀，不含前後數字；GameSession 再包成 CityUpgradeResult） */
+export type CityUpgradeCore = { readonly ok: true; readonly scale: CityScale; readonly largeType: CityLargeType | null } | { readonly ok: false; readonly reason: string };
+
 export interface CityUpgradeOutcome {
-    readonly result: CityUpgradeResult;
+    readonly result: CityUpgradeCore;
     readonly state: CityDevState;
+}
+
+/** 單一條件（只讀）：code 為 exp／產業 id／large_type（大城還沒選類型，current 0、required 1） */
+export interface CityUpgradeCondition {
+    readonly code: string;
+    readonly current: number;
+    readonly required: number;
+    readonly met: boolean;
+}
+
+/** 升級條件逐項列出（只看、不改）：經驗；大城步驟的所選類型主產業；階段產業門檻。沒有下一階回空陣列 */
+export function cityUpgradeConditionsOf(entry: CityDevEntry, items: CityItemValuesIn, largeType?: CityLargeType): readonly CityUpgradeCondition[] {
+    const step = stepOf(entry.scale);
+    if (!nextScaleOf(entry.scale) || !step) return [];
+    const out: CityUpgradeCondition[] = [{ code: 'exp', current: entry.exp, required: step.exp, met: entry.exp >= step.exp }];
+    const itemRow = (id: CityItemId, required: number): void => {
+        const v = itemOf(items, id);
+        out.push({ code: id, current: v, required, met: v >= required });
+    };
+    if (step.largeType) {
+        const def = largeType ? largeTypeDefOf(largeType) : null;
+        if (!def) out.push({ code: 'large_type', current: 0, required: 1, met: false });
+        else itemRow(def.primary, def.middleMin);
+    } else if (step.primaryMin > 0 || step.secondaryMin > 0) {
+        const def = entry.largeType ? largeTypeDefOf(entry.largeType) : null;
+        if (!def) out.push({ code: 'large_type', current: 0, required: 1, met: false });
+        else {
+            if (step.primaryMin > 0) itemRow(def.primary, step.primaryMin);
+            if (step.secondaryMin > 0) itemRow(def.secondary, step.secondaryMin);
+        }
+    }
+    return out;
+}
+
+/** 規則的失敗原因（CITY_DEV_REASON 中文）→ 畫面代碼 */
+export function cityUpgradeCodeOf(reason: string): CityUpgradeFailCode {
+    if (reason === CITY_DEV_REASON.capital) return 'max_tier';
+    if (reason === CITY_DEV_REASON.exp) return 'exp';
+    if (reason === CITY_DEV_REASON.item) return 'item';
+    return 'large_type_not_chosen';
 }
 
 /** 玩家按下才升一階；失敗時回傳原狀態。不降級 */
