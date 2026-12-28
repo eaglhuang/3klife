@@ -20,13 +20,13 @@ const catMap = { '武將來訪': 'general_visit', '大街小事件': 'street_eve
 function parseEffect(text) {
   const effect = {};
   const patterns = [
-    ['silver', /銀兩\s*([+-]\d+)/g],
-    ['grain', /軍糧\s*([+-]\d+)/g],
-    ['stamina', /體力\s*([+-]\d+)/g],
-    ['energy', /精力\s*([+-]\d+)/g],
-    ['mood', /心情\s*([+-]\d+)/g],
-    ['friendship', /交情(?:\([^)]*\))?\s*([+-]\d+)/g],
-    ['parentChild', /親子\s*([+-]\d+)/g],
+    ['silver', /銀兩\\s*?([+-]\\d+)?/g],
+    ['grain', /軍糧\\s*?([+-]\\d+)?/g],
+    ['stamina', /體力\\s*?([+-]\\d+)?/g],
+    ['energy', /精力\\s*?([+-]\\d+)?/g],
+    ['mood', /心情\\s*?([+-]\\d+)?/g],
+    ['friendship', /交情(?:\([^)]*\))?\\s*?([+-]\\d+)?/g],
+    ['parentChild', /親子\\s*?([+-]\\d+)?/g],
   ];
   // 去掉括號內的「無子改...」避免混入主效果
   const mainText = text.replace(/（無子[^）]*）/g, '');

@@ -47,24 +47,24 @@ for (const fname of targetFiles) {
     }
 
     // 4. 親子不超過 3
-    for (const m of raw.matchAll(/親子\s*\+(\d+)/g)) {
+    for (const m of raw.matchAll(/親子\\s*?\\+(\\d+)?/g)) {
       if (Number(m[1]) > 3) {
         violations.push({ file: fname, line: lineNo, rule: 'PARENT_CHILD_CAP_3', detail: `${m[0]} in ${raw.trim().slice(0, 60)}` });
       }
     }
 
     // 5. 交情不超過 8
-    for (const m of raw.matchAll(/交情(?:\([^)]*\))?\s*\+(\d+)/g)) {
+    for (const m of raw.matchAll(/交情(?:\([^)]*\))?\\s*?\\+(\\d+)?/g)) {
       if (Number(m[1]) > 8) {
         violations.push({ file: fname, line: lineNo, rule: 'RELATIONSHIP_CAP_8', detail: `${m[0]} in ${raw.trim().slice(0, 60)}` });
       }
     }
 
     // 6. 扣銀兩要有看得見的回饋（逐段以 <br> 拆開檢查每個選項）
-    if (/銀兩\s*-\d+/.test(raw)) {
+    if (/銀兩\\s*?-\\d+?/.test(raw)) {
       const segments = raw.split('<br>');
       for (const seg of segments) {
-        if (/銀兩\s*-\d+/.test(seg) && !/\+\d+/.test(seg)) {
+        if (/銀兩\\s*?-\\d+?/.test(seg) && !/\+\d+/.test(seg)) {
           violations.push({ file: fname, line: lineNo, rule: 'SILVER_COST_NEEDS_REWARD', detail: seg.trim().slice(0, 80) });
         }
       }
