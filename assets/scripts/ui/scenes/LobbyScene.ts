@@ -353,6 +353,12 @@ import { buildAcademyEmptyGuardViewState, sessionAcademyCandidateAges, type Acad
 import { academyEnrollRules } from '../../core/systems/nurture/AcademyEnrollRules';
 import { ClanShrineController } from '../core/ClanShrineController';
 import { ChildGrowthPopupController, growthParentId, type ChildGrowthResolveOutcome } from '../core/ChildGrowthPopupController';
+import { isTenYearTrialPreviewOn, isTrialAge, TrialRewardLedger } from '../../core/systems/TenYearTrialFlow';
+import { readTrialStatsFrom } from '../../core/systems/TenYearTrialFeedback';
+import { previewSearch } from '../../core/systems/PreviewUrl';
+import { loadTrialConfig, deriveTrialSeed } from '../../core/systems/TenYearTrialConfig';
+import trialConfigJson from '../../../resources/data/ten-year-trial.json';
+import { mountTenYearTrialPage, type TenYearTrialPageHandle } from '../core/TenYearTrialPage';
 import { paintChildGrowthArt } from '../core/ChildGrowthPopupArt';
 import { BloodlineGraph } from '../../core/services/BloodlineGraph';
 import type { FamilyChildLedgerResult, FamilyInfantCareResult, FamilyPatInfantResult, FamilyPrenatalBlessingResult, FamilyPrenatalStatusResult, FamilyGrowthEventsResult, FamilyResolveGrowthEventResult, FamilyTalkToChildResult } from '../../shared/api/ApiCommands';
@@ -806,6 +812,9 @@ export class LobbyScene extends Component {
     private _seasonChroniclePopup: SeasonChroniclePopupController<UIScreenPreviewHost> | null = null;
     /** 換年待決的孩子成長小事彈窗（PROG-2-10070） */
     private _childGrowthPopup: ChildGrowthPopupController<UIScreenPreviewHost> | null = null;
+    /** 十歲歷練（?trialPath=1 預覽）：一趟記憶體帳本與目前開著的頁 */
+    private readonly _trialLedger = new TrialRewardLedger();
+    private _trialPage: TenYearTrialPageHandle | null = null;
     private _lineagePopup: LineageMilestonePopupController<UIScreenPreviewHost> | null = null;
     private _quickSortiePopup: QuickSortiePopupController<UIScreenPreviewHost> | null = null;
     private _seasonPassPanel: SeasonPassController<UIScreenPreviewHost> | null = null;
@@ -1416,6 +1425,7 @@ export class LobbyScene extends Component {
             { id: 'BondingProposal', run: () => this._mountBondingProposal() },
             { id: 'JealousyPopup', run: () => this._mountJealousyPopup() },
             { id: 'ChildGrowthPopup', run: () => this._mountChildGrowthPopup() },
+            { id: 'TenYearTrialPreview', run: () => this._mountTenYearTrialPreview() },
             { id: 'YearEndCeremony', run: () => this._mountYearEndCeremony() },
             { id: 'JobChange', run: () => this._mountJobChange() },
             { id: 'Domestic', run: () => this._mountDomestic() },
@@ -5534,6 +5544,32 @@ export class LobbyScene extends Component {
         this._jealousyHost = host;
         this._jealousyPanel = panel;
         host.node.active = false;
+    }
+
+    /** 十歲歷練預覽：只有預覽開關（previewSearch，公開版為空字串）且 ?trialPath=1 才會做事；找第一名 10 歲且本場還沒歷練的孩子開頁 */
+    private async _mountTenYearTrialPreview(): Promise<void> {
+        if (!isTenYearTrialPreviewOn(previewSearch())) return;
+        if (this._trialPage) return;
+        const loaded = loadTrialConfig(trialConfigJson);
+        if (!loaded.ok) return;
+        const res = await services().api.query<FamilyChildLedgerResult>('family.childLedger', {});
+        if (isApiFail(res) || !this.isValid) return;
+        const child = res.result.children.find((c) => isTrialAge(c.age) && !this._trialLedger.isClaimed(c.id));
+        if (!child) return;
+        // 五維只讀自名冊上的子嗣（幼苗產生時寫入的 stats）；讀不到時頁面會說明且不開始
+        const session = services().session;
+        const stats = readTrialStatsFrom(session.roster.find((g) => g.id === child.id)?.stats);
+        // 世界種子：session 目前沒有獨立的世界種子出口，先以 clanUuid 當 HMAC 金鑰，並以 clanUuid＋子嗣 id 推導
+        const clan = session.clanUuid;
+        this._trialPage = mountTenYearTrialPage(this.node, {
+            config: loaded.config,
+            ledger: this._trialLedger,
+            child: { id: child.id, name: child.name, age: child.age },
+            seedHex: deriveTrialSeed(clan, clan, child.id, 0),
+            childStats: stats,
+            t: (key, zh) => lobbyNameTr(key, zh),
+            onClosed: () => { this._trialPage = null; },
+        });
     }
 
     /** 孩子成長小事可不可以彈：開場、教學、信件結束，季報、典禮、吃醋與季度推進都沒在進行，且沒有開著其他整頁或彈窗（例如出征編制） */
