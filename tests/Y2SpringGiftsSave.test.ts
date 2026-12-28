@@ -12,10 +12,11 @@ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/manager
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
-import { resolveSpringGift, type SpringGiftOffer } from '../assets/scripts/core/systems/Y2SpringGifts';
+import { resolveSpringGift, type SpringGiftContext, type SpringGiftOffer } from '../assets/scripts/core/systems/Y2SpringGifts';
 import { applyStreetEventOutcome, type StreetEventApplyDeps } from '../assets/scripts/ui/life/LifeStreetEventApply';
 import { LifeStreetEventModel } from '../assets/scripts/ui/life/LifeStreetEventModel';
-import { springStreetEventPack } from '../assets/scripts/ui/life/LifeSpringStreetEvent';
+import { springStreetEventPack, applySpringStreetOutcome } from '../assets/scripts/ui/life/LifeSpringStreetEvent';
+import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
 
 const DAY = '2027-03-05';
 const HOST_ID = 'zhao-yun';
@@ -45,15 +46,16 @@ function familyConfig(): unknown {
     return JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/data/family-config.json'), 'utf8'));
 }
 
-/** 結算埠：銀兩走 silverLedger，其餘走 GameSession 真入帳方法（與 LifeProtoScene.streetEventDeps 同一組） */
+/** 結算埠：交情走 GameSession.settleLifeEncounter（→ FriendshipService.add 真入帳），銀兩走 silverLedger；其餘走 GameSession 真入帳方法（與 LifeProtoScene.streetEventDeps 同一組） */
 function settleDeps(session: GameSession): StreetEventApplyDeps {
+    const silverPort = {
+        silverBalance: async () => session.silverLedger.silverBalance(),
+        payOutSilver: async (amount: number) => session.silverLedger.spendSilver(amount),
+        payInSilver: async (amount: number) => { session.silverLedger.creditSilver(amount); },
+    };
     return {
         hasGeneral: (id) => session.roster.some((g) => g.id === id),
-        settle: async ({ silver }) => {
-            if (silver < 0) return { ok: session.silverLedger.spendSilver(-silver) };
-            if (silver > 0) session.silverLedger.creditSilver(silver);
-            return { ok: true };
-        },
+        settle: ({ generalId, friendship, silver }) => session.settleLifeEncounter({ sceneId: 'street', generalId, reply: '', effect: { friendship, silver } }, silverPort),
         practice: () => undefined,
         save: async () => { await session.save(); },
         roll: () => 0,
@@ -79,7 +81,8 @@ async function chooseSpringOption(session: GameSession, offer: SpringGiftOffer, 
     assert.isTrue(model.drawForDay(DAY) !== null);
     const outcome = model.choose(choiceId);
     assert.isTrue(outcome !== null);
-    const result = await applyStreetEventOutcome(outcome!, settleDeps(session));
+    // 與 LifeProtoScene.applySpringStreet 同一條（交情先夾本季上限，生效後記帳）
+    const result = await applySpringStreetOutcome(offer, outcome!, settleDeps(session), session.springFriendshipLedger());
     return result.applied;
 }
 
@@ -144,6 +147,80 @@ export function createY2SpringGiftsSaveSuite(): TestSuite {
         assert.isTrue(resolveSpringGift('Y2-SP-02', s2.springGiftContext([HOST_ID])) === null, '本季其他件不出');
     });
 
+    suite.test('SP-01 選 A 交情 +6（FriendshipService 真入帳）：存→讀→再讀數值一致', async () => {
+        FriendshipService.resetInstance();
+        const adapter = new MemoryStorageAdapter();
+        const s1 = makeSession(adapter);
+        const offer = sp01Offer(s1);
+        s1.setStoryFlag(offer.flagKey, true);
+        assert.isTrue(await chooseSpringOption(s1, offer, 'a'));
+        assert.equals(6, FriendshipService.getInstance().get(HOST_ID), '做完交情 +6');
+
+        FriendshipService.resetInstance();
+        const s2 = makeSession(adapter);
+        assert.isTrue(await s2.load());
+        assert.equals(6, FriendshipService.getInstance().get(HOST_ID), '交情讀回');
+        await s2.save();
+
+        FriendshipService.resetInstance();
+        const s3 = makeSession(adapter);
+        assert.isTrue(await s3.load());
+        assert.equals(6, FriendshipService.getInstance().get(HOST_ID), '再讀一次交情不變');
+    });
+
+    suite.test('春季交情同一武將同一季上限 20：已累計 16 → 只再加 4；存讀後數值一致；換季重新計', async () => {
+        FriendshipService.resetInstance();
+        const adapter = new MemoryStorageAdapter();
+        const s1 = makeSession(adapter);
+        // 測試 stub：季別固定為 1（正式季別來源是 GameClock；friendshipSeason 定案前上限帳只在記憶體）
+        s1.springFriendshipLedger().setSeasonSource(() => 1);
+        s1.springFriendshipLedger().record(HOST_ID, 16);
+        const offer = sp01Offer(s1);
+        s1.setStoryFlag(offer.flagKey, true);
+        assert.isTrue(await chooseSpringOption(s1, offer, 'a'));
+        assert.equals(4, FriendshipService.getInstance().get(HOST_ID), '16 + 6 夾到 20，實加 4');
+        assert.equals(20, s1.springFriendshipLedger().gainedThisSeason(HOST_ID));
+
+        // 換季（stub 改為 2）：本季帳歸零，可再給滿額 6
+        s1.springFriendshipLedger().setSeasonSource(() => 2);
+        assert.equals(6, s1.springFriendshipLedger().allowedGain(HOST_ID, 6));
+
+        FriendshipService.resetInstance();
+        const s2 = makeSession(adapter);
+        assert.isTrue(await s2.load());
+        assert.equals(4, FriendshipService.getInstance().get(HOST_ID), '交情讀回');
+        await s2.save();
+        FriendshipService.resetInstance();
+        const s3 = makeSession(adapter);
+        assert.isTrue(await s3.load());
+        assert.equals(4, FriendshipService.getInstance().get(HOST_ID), '再讀一次交情不變');
+    });
+
+    suite.test('sp03 A：交情對象未成年拿 reply_young（不爬樹）、成年拿一般 reply', () => {
+        const GEN = 'spring-neighbor';
+        const sp03Reply = (age: number) => {
+            const ctx: SpringGiftContext = {
+                generalInCity: () => true,
+                children: [{ id: 'kid', age: 7 }],
+                flagSet: () => false,
+                presentGeneralIds: [GEN],
+                ageOf: () => age,
+            };
+            const offer = resolveSpringGift('Y2-SP-03', ctx);
+            assert.isTrue(offer !== null, 'SP-03 應該能出');
+            const pack = springStreetEventPack(offer!, DAY);
+            const choice = pack.data.events[0].choices.find((c) => c.id === 'a');
+            assert.isTrue(choice !== undefined);
+            return { minor: offer!.targetMinor, key: choice!.replyKey };
+        };
+        const young = sp03Reply(15);
+        assert.isTrue(young.minor, '15 歲＝未成年');
+        assert.equals('life.street_event.spring.sp03.a.reply_young', young.key, '未成年走 young 版');
+        const adult = sp03Reply(30);
+        assert.isFalse(adult.minor, '30 歲＝成年');
+        assert.equals('life.street_event.spring.sp03.a.reply', adult.key, '成年走一般版');
+    });
+
     suite.test('沒做過的春季件存讀後仍可出（旗標只在做完時寫入）', async () => {
         const adapter = new MemoryStorageAdapter();
         const s1 = makeSession(adapter);
@@ -153,6 +230,10 @@ export function createY2SpringGiftsSaveSuite(): TestSuite {
         assert.isFalse(s2.springGiftContext([HOST_ID]).flagSet('flag_y2_sp_spear_mark'));
         assert.isTrue(resolveSpringGift('Y2-SP-01', s2.springGiftContext([HOST_ID])) !== null);
     });
+
+    // TODO(friendshipSeason)：待雲端接 friendshipSeason 存檔欄位後打開（目前 harness 無 skip API，故先以註解保留）。
+    // 預期：做完春季交情 → 存 → 讀，同一武將同一季額度不歸零（springFriendshipLedger().gainedThisSeason 讀回仍為已累計值）。
+    // suite.test('[skip] 讀檔後本季交情額度不歸零（待 friendshipSeason）', async () => { /* 待實作 */ });
 
     return suite;
 }
