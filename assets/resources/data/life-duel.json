@@ -12,6 +12,8 @@
   "dodgeCap": 0.15,
   "dodgeDiffFull": 60,
   "perGeneralQuarterCap": 3,
+  "sparFriendlyInjuryChance": 0,
+  "sparFriendlyInjuryNote": "待裁示：派工稿寫友好輸方 10% 輕傷，但 QLIFE-01 6.4.1／QACT-01 4.2 寫點到為止不受傷。係數預設 0（不傷，照規格）。",
   "acceptRateLightInjuredDelta": -0.2,
   "acceptRateArenaDelta": 0.2,
   "injury": {

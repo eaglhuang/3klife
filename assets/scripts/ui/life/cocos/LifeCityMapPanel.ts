@@ -38,6 +38,12 @@ import { qheadCast } from './LifeCityQHeadLayer';
 import { showLifeHeadBubble } from './LifeHeadBubble';
 import { lifeColor, personCard, plateText, qHeadPath, roundHead, roundPlate } from './LifeLayerUi';
 import { LifeRadialMenuHost, RADIAL_ZH } from './LifeRadialMenuHost';
+import { DuelSparPanel } from './DuelSparPanel';
+import { PREVIEW } from 'cc/env';
+import { DUEL_SPAR_ZH } from './DuelSparTextZh';
+import { qDuelEnabled, runSparFlow, sparCandidateOf, type SparSourceGeneral } from '../../../core/life/duel/DuelSparFlow';
+import { deriveGeneralStage } from '../../../core/systems/GeneralStage';
+import { services } from '../../../core/managers/ServiceLoader';
 import { MaterialPlate } from '../../components/MaterialPlate';
 import { fitButtonLabel, fitLabel, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import { theaterBadge } from './LifeTheaterBadge';
@@ -135,6 +141,7 @@ export class LifeCityMapPanel extends Component {
     private camZone = '';
     private market: LifeMarketMapView | null = null;
     private radial: LifeRadialMenuHost | null = null;
+    private sparPanel: DuelSparPanel | null = null;
     private card: Node | null = null;
     private peopleSig = '';
     private peopleClock = 0;
@@ -159,6 +166,7 @@ export class LifeCityMapPanel extends Component {
     }
 
     protected onDestroy(): void {
+        this.disposeSpar();
         this.radial?.close();
         this.releaseArt();
         this.artRefs.releaseAll();
@@ -189,6 +197,7 @@ export class LifeCityMapPanel extends Component {
 
     /** 關閉（與右上「關閉」鈕同一段邏輯：拆節點並通知外面） */
     public close(): void {
+        this.disposeSpar();
         this.onClose();
     }
 
@@ -550,11 +559,50 @@ export class LifeCityMapPanel extends Component {
             onChat: (id) => { if (!layer.chat(id)) this.market?.pokePerson(id); },
             onFile: layer.openFile ? (id) => layer.openFile?.(id) : undefined,
             perform: (id) => { this.market?.pokePerson(id); },
+            onDuelSpar: qDuelEnabled(PREVIEW, typeof location === 'undefined' ? '' : location.search) ? (id) => this.startSpar(layer, id) : undefined,
             say: (id, text) => {
                 const head = this.market?.personRoot(id);
                 if (head && !isLineBlockedFor(layer.realIdOf(id), text)) showLifeHeadBubble(head.root, id, text, head.tall + 4);
             },
         });
+    }
+
+    /** ?qduel=1：圓形選單「切磋」→單挑流程。回傳 false＝無法開（對手不在名冊或沒有可派武將），由選單退回原本的切磋。 */
+    private startSpar(layer: CityLayerHost, lifeId: string): boolean {
+        const s = services().session;
+        const oppReal = layer.realIdOf(lifeId);
+        const oppSrc = s.roster.find((g) => g.id === oppReal) as SparSourceGeneral | undefined;
+        if (!oppSrc) return false;
+        const own = s.getDeployableGenerals()
+            .filter((g) => g.id !== oppReal)
+            .map((g) => sparCandidateOf(g as SparSourceGeneral, deriveGeneralStage));
+        if (own.length === 0) return false;
+        const t = (key: string, ...args: string[]): string => {
+            const v = services().i18n.t(key, ...args);
+            if (v && v !== key) return v;
+            return (DUEL_SPAR_ZH[key] ?? key).replace(/\{(\d+)\}/g, (_m, i: string) => args[Number(i)] ?? '');
+        };
+        if (!this.sparPanel) this.sparPanel = new DuelSparPanel(this.node, t);
+        const panel = this.sparPanel;
+        void runSparFlow({
+            view: panel.view(),
+            runner: panel.runner,
+            own,
+            opp: sparCandidateOf(oppSrc, deriveGeneralStage),
+            quota: { consume: () => s.consumeDuelInteraction() },
+            quarter: s.currentSeasonIndex,
+            atArena: false,
+            affinityOf: (ownId) => s.pairAffinity(ownId, oppReal),
+            seedFor: () => (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0,
+            t,
+        }).catch(() => undefined);
+        return true;
+    }
+
+    /** 離開大街或銷毀：放掉切磋的彈窗與演出，流程以 null 結束。 */
+    private disposeSpar(): void {
+        this.sparPanel?.destroy();
+        this.sparPanel = null;
     }
 
     /** 浮在畫面上的標籤：左上地名與時辰、右上圓形返回鈕；有錢數就排在第二列 */

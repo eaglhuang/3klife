@@ -1,0 +1,173 @@
+{
+  "task": "PROG-2-10231",
+  "requests": [
+    {
+      "key": "life.qduel.mode.title",
+      "zhTW": "切磋模式",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.mode.body",
+      "zhTW": "點到為止：先把對方打到收手線者勝。認真切磋：打到分出勝負。這場不影響傷勢與好感。",
+      "screen": "life",
+      "maxWidth": 46,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.mode.serious",
+      "zhTW": "認真切磋",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.mode.friendly",
+      "zhTW": "點到為止",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.pick.title",
+      "zhTW": "派誰上場",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.stage.vs",
+      "zhTW": "{0}　對　{1}",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.pick.prev",
+      "zhTW": "上一頁",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.pick.next",
+      "zhTW": "下一頁",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.result.title",
+      "zhTW": "切磋結果",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.result.ok",
+      "zhTW": "知道了",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.result.win",
+      "zhTW": "{0} 勝出（{1} 回合）。",
+      "screen": "life",
+      "maxWidth": 17,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.result.draw",
+      "zhTW": "平手（{0} 回合）。",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.result.note",
+      "zhTW": "本次只看勝負，傷勢與好感未寫回。",
+      "screen": "life",
+      "maxWidth": 22,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.block.declined",
+      "zhTW": "對方婉拒了切磋，本次不扣次數。",
+      "screen": "life",
+      "maxWidth": 21,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.block.modeDisabled",
+      "zhTW": "死鬥尚未開放。",
+      "screen": "life",
+      "maxWidth": 13,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.block.alreadySettled",
+      "zhTW": "這場切磋已經結算過了。",
+      "screen": "life",
+      "maxWidth": 17,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.block.ownUnavailable",
+      "zhTW": "這位武將現在不能應戰。",
+      "screen": "life",
+      "maxWidth": 17,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.block.ownSevereInjured",
+      "zhTW": "重傷者無法應戰。",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.block.unavailable",
+      "zhTW": "對方現在不能應戰。",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.block.severeInjured",
+      "zhTW": "對方重傷，無法應戰。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.block.notRival",
+      "zhTW": "只有宿敵之間才能死鬥。",
+      "screen": "life",
+      "maxWidth": 17,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.block.quarterCap",
+      "zhTW": "這季已切磋過太多次。",
+      "screen": "life",
+      "maxWidth": 16,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.block.needPurchase",
+      "zhTW": "本季互動次數用完，需花銀兩追加。",
+      "screen": "life",
+      "maxWidth": 22,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.block.capReached",
+      "zhTW": "本季互動次數已經用完。",
+      "screen": "life",
+      "maxWidth": 17,
+      "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    }
+  ]
+}

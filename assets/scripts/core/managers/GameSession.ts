@@ -2835,6 +2835,14 @@ export class GameSession implements AcademyRecordPort {
         this._interactionQuota.onSeasonChange(this._clock.state.totalSeasonsElapsed);
         return this._interactionQuota;
     }
+    /** 切磋（QLIFE-01 6.4）扣一次每季互動：與閒置互動共用同一份額度；有免費或額外次數回 true。 */
+    public consumeDuelInteraction(): 'free' | 'extra' | 'needPurchase' | 'capReached' {
+        return this._idleQuota().consume();
+    }
+    /** 目前季序（totalSeasonsElapsed），切磋結算鍵用。 */
+    public get currentSeasonIndex(): number {
+        return this._clock.state.totalSeasonsElapsed;
+    }
 
     private _idleBusy(personId: string): boolean {
         return !this._occupancy.checkAssign(personId, 'hallMission').allowed
