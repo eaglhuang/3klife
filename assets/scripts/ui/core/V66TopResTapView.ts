@@ -25,7 +25,10 @@ const ICON_PX = 40;
 const ICON_LEFT = 8;
 const TEXT_LEFT = ICON_LEFT + ICON_PX + 6;
 const KINDS: readonly V66ResKind[] = ['grain', 'gold', 'silver'];
-const mounted = new WeakSet<Node>();
+// 掛載記錄：記下掛載時的 epoch；離開大廳（releaseV66TopResAtlas）時 epoch 遞增，回大廳就會重掛
+// （保留節點沿用時圖示的圖集已還掉，不重掛會空白）
+const mountedEpoch = new WeakMap<Node, number>();
+let mountEpoch = 0;
 
 interface NodeBinder {
     getNode(id: string): Node | null | undefined;
@@ -34,6 +37,7 @@ interface NodeBinder {
 function mountIcon(chip: Node, kind: V66ResKind): void {
     const frame = v66FlowFrameOf(V66_RES_ICON_FRAME[kind]);
     const chipW = chip.getComponent(UITransform)?.width ?? 150;
+    chip.getChildByName(ICON_NODE)?.destroy(); // 沿用的節點：先拆舊圖示，避免疊兩個
     const node = new Node(ICON_NODE);
     node.layer = chip.layer;
     chip.addChild(node);
@@ -57,15 +61,16 @@ function mountIcon(chip: Node, kind: V66ResKind): void {
 
 /** 離開大廳時還掉 mountIcon 借的 v66-flow 圖集（只 releaseByTag，不 destroy 共用圖）（PROG-2-12786）。 */
 export function releaseV66TopResAtlas(): void {
+    mountEpoch++; // 圖集已還：下次進大廳（即使節點沿用）要重掛圖示
     try { services().resource.releaseByTag(V66_FLOW_ATLAS_TAG); } catch { /* 服務已拆除就略過 */ }
 }
 
-/** 掛上三格的圖示、點擊範圍與點擊事件；同一節點只掛一次。 */
+/** 掛上三格的圖示、點擊範圍與點擊事件；同一節點同一次進大廳只掛一次。 */
 export function mountV66TopRes(binder: NodeBinder): void {
     for (const kind of KINDS) {
         const chip = binder.getNode(V66_RES_CHIP_ID[kind]);
-        if (!chip || mounted.has(chip)) continue;
-        mounted.add(chip);
+        if (!chip || mountedEpoch.get(chip) === mountEpoch) continue;
+        mountedEpoch.set(chip, mountEpoch);
         mountIcon(chip, kind);
         const label = binder.getNode(V66_RES_TEXT_ID[kind]);
         const widget = label?.getComponent(Widget);
