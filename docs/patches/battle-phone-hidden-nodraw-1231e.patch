@@ -1,0 +1,95 @@
+diff --git a/assets/scripts/ui/components/BattlePhoneHud.ts b/assets/scripts/ui/components/BattlePhoneHud.ts
+index bd4dc87eed..c956e059c2 100644
+--- a/assets/scripts/ui/components/BattlePhoneHud.ts
++++ b/assets/scripts/ui/components/BattlePhoneHud.ts
+@@ -117,6 +117,7 @@ export class BattlePhoneHud extends Component {
+     private _limitTurn = 0;
+     private _limitLeftSec = 0;
+     private readonly _hiddenScales = new Map<Node, Vec3>();
++    private readonly _hiddenOpacity = new Map<Node, number>();
+     private readonly _frames = new WeakMap<Node, AvatarFrame>();
+     private _logBase: { node: Node; scale: Vec3 } | null = null;
+     private _skill: { title: string; body: string } | null = null;
+@@ -197,8 +198,7 @@ export class BattlePhoneHud extends Component {
+             if (keep) { this._more = keep.more; this._openPanel('status'); }
+             return;
+         }
+-        for (const [node, scale] of Array.from(this._hiddenScales.entries())) if (node.isValid) node.setScale(scale);
+-        this._hiddenScales.clear();
++        this._unhide();
+     }
+ 
+     private _apply(frame: BattlePhoneFrame): void {
+@@ -240,11 +240,26 @@ export class BattlePhoneHud extends Component {
+     }
+ 
+     private _hide(node: Node): void {
++        // 縮放 0 的節點仍會送出繪製，透明度 0 才不送；每拍都寫，演出收場把透明度放回也蓋得住
++        const op = node.getComponent(UIOpacity) ?? node.addComponent(UIOpacity);
++        if (!this._hiddenOpacity.has(node)) this._hiddenOpacity.set(node, op.opacity || 255); // 0＝剛好被演出藏著，原值是不透明
++        op.opacity = 0;
+         if (node.scale.x === 0) return;
+         this._hiddenScales.set(node, node.scale.clone());
+         node.setScale(0, 0, 1);
+     }
+ 
++    /** 回桌機版：縮放與透明度放回去；透明度只收回自己寫的 0 */
++    private _unhide(): void {
++        for (const [node, scale] of Array.from(this._hiddenScales.entries())) if (node.isValid) node.setScale(scale);
++        this._hiddenScales.clear();
++        for (const [node, value] of Array.from(this._hiddenOpacity.entries())) {
++            const op = node.isValid ? node.getComponent(UIOpacity) : null;
++            if (op && op.opacity === 0) op.opacity = value;
++        }
++        this._hiddenOpacity.clear();
++    }
++
+     private _find<T extends Component>(type: new () => T): T | null {
+         return this._canvas.getComponentInChildren(type);
+     }
+diff --git a/tests/BattlePhoneHudHiddenDraw.test.ts b/tests/BattlePhoneHudHiddenDraw.test.ts
+new file mode 100644
+index 0000000000..13402ebe5d
+--- /dev/null
++++ b/tests/BattlePhoneHudHiddenDraw.test.ts
+@@ -0,0 +1,40 @@
++import { TestSuite, assert } from './TestRunner';
++
++/** 直屏版藏起來的舊元件要停畫（假節點；繪製次數是另外在公開版模擬量的） */
++export function createBattlePhoneHudHiddenDrawSuite(): TestSuite {
++    const suite = new TestSuite('BattlePhoneHudHiddenDraw');
++
++    function setup(opacity: number) {
++        const { BattlePhoneHud } = require('../assets/scripts/ui/components/BattlePhoneHud');
++        const op = { opacity };
++        const node: any = {
++            isValid: true, scale: { x: 1, clone: () => ({ x: 1 }) },
++            setScale: (x: any) => { node.scale.x = typeof x === 'number' ? x : x.x; },
++            getComponent: () => op,
++        };
++        const self = Object.assign(Object.create(BattlePhoneHud.prototype), { _hiddenScales: new Map(), _hiddenOpacity: new Map() });
++        return { self, node, op };
++    }
++
++    suite.test('藏起來透明度 0；別人放回 255 下一拍再蓋掉；還原回原值', () => {
++        const { self, node, op } = setup(200);
++        self._hide(node);
++        assert.equals(op.opacity, 0);
++        assert.equals(node.scale.x, 0);
++        op.opacity = 255;
++        self._hide(node);
++        assert.equals(op.opacity, 0);
++        self._unhide();
++        assert.equals(op.opacity, 200);
++        assert.equals(node.scale.x, 1);
++    });
++
++    suite.test('演出中（已是 0）才藏：回桌機版不會一直看不見', () => {
++        const { self, node, op } = setup(0);
++        self._hide(node);
++        self._unhide();
++        assert.equals(op.opacity, 255);
++    });
++
++    return suite;
++}
