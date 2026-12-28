@@ -201,6 +201,7 @@ export function createRivalGrowthSuite(): TestSuite {
                     const session = new GameSession();
                     session.setAutoSave(false);
                     await session.setRivals(createRivalWorld());
+                    Object.assign(session as unknown as { _playerSeatId: string; _npcPlayerId: string }, { _playerSeatId: 'sili', _npcPlayerId: 'npc-table-0' });
                     session.setRandomSource(() => 0.5);
                     let rises = 0;
                     for (let q = 0; q < 32; q++) { await session.advanceSeason(); rises += session.peekHegemonNews().rises.length; }

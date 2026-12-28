@@ -1,0 +1,68 @@
+{
+  "task": "打仗掉落裝備二選一（?gearDrop=1，預覽版）",
+  "requests": [
+    {
+      "key": "ui.gear_drop.title",
+      "zhTW": "撿到裝備（二選一）",
+      "screen": "戰鬥勝利後的撿到裝備彈窗",
+      "maxWidth": 14,
+      "note": "打仗掉落裝備"
+    },
+    {
+      "key": "ui.gear_drop.hint",
+      "zhTW": "沒選就離開，會留下第一件。",
+      "screen": "戰鬥勝利後的撿到裝備彈窗",
+      "maxWidth": 18,
+      "note": "打仗掉落裝備"
+    },
+    {
+      "key": "ui.gear_drop.full",
+      "zhTW": "倉庫已經滿了，這件照樣收下。",
+      "screen": "戰鬥勝利後的撿到裝備彈窗",
+      "maxWidth": 18,
+      "note": "打仗掉落裝備"
+    },
+    {
+      "key": "ui.gear_drop.name",
+      "zhTW": "{0}",
+      "screen": "戰鬥勝利後的撿到裝備彈窗",
+      "maxWidth": 8,
+      "note": "{0} 是裝備名／部位／品質代號"
+    },
+    {
+      "key": "ui.gear_drop.slot",
+      "zhTW": "部位：{0}",
+      "screen": "戰鬥勝利後的撿到裝備彈窗",
+      "maxWidth": 8,
+      "note": "{0} 是裝備名／部位／品質代號"
+    },
+    {
+      "key": "ui.gear_drop.quality",
+      "zhTW": "品質：{0}",
+      "screen": "戰鬥勝利後的撿到裝備彈窗",
+      "maxWidth": 8,
+      "note": "{0} 是裝備名／部位／品質代號"
+    },
+    {
+      "key": "ui.gear_drop.take",
+      "zhTW": "拿這件",
+      "screen": "戰鬥勝利後的撿到裝備彈窗",
+      "maxWidth": 4,
+      "note": "打仗掉落裝備"
+    },
+    {
+      "key": "ui.gear_drop.got",
+      "zhTW": "收進倉庫：{0}",
+      "screen": "戰鬥勝利後的撿到裝備彈窗",
+      "maxWidth": 16,
+      "note": "{0} 是裝備名／部位／品質代號"
+    },
+    {
+      "key": "ui.gear_drop.kept",
+      "zhTW": "換不了，倉庫裡保留第一件。",
+      "screen": "戰鬥勝利後的撿到裝備彈窗",
+      "maxWidth": 18,
+      "note": "打仗掉落裝備"
+    }
+  ]
+}

@@ -10,6 +10,7 @@
  *             + UIEventHandler (純事件轉接，無業務邏輯)
  */
 
+import { gearDropOn, openGearDropChoice } from '../../ui/coreux/GearDropChoice';
 import { parseRematchId } from '../../core/systems/StageRematch';
 import { confirmModalNodeName } from '../../ui/components/ConfirmModalLogic';
 import { showConfirmModal } from '../../ui/components/ConfirmModal';
@@ -2852,6 +2853,7 @@ export class BattleUIBridge {
     const generalId = c.pg?.id;
     const showPopup = () => {
       void Promise.resolve(popup?.showResult(data.result as any, details.length > 0 ? details.join('\n') : undefined, generalId, data.retreated === true, data.cause))
+        .then(() => { this._resultShown = true; this._presentGearOffer(); })
         .catch((error) => UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 結果彈窗顯示失敗', error));
     };
     // 勝敗那一拍（PROG-2-9427）：先打全畫面勝敗橫幅停一拍再開結算窗，停頓期間預載主將頭像；玩家主動撤退照舊立即開
@@ -2916,6 +2918,19 @@ export class BattleUIBridge {
    * 戰後結算寫回名冊（精力、戰績、功勳、城市兵源與糧草）並擲覺醒；名冊裡沒有的內建武將會被略過。
    * 回傳給結果彈窗的結算摘要行（出征軍勢六項 + 本場戰績）；內建 demo 戰鬥只有本場戰績（擊殺、回合，PROG-2-1871）。
    */
+  /** 撿到裝備的二選一：結算窗開好、入帳也回來了才彈（?gearDrop=1） */
+  private _gearOffer: BattleRecordResult['gearOffer'] | null = null;
+  private _resultShown = false;
+
+  private _presentGearOffer(): void {
+    const offer = this._gearOffer;
+    const node = this.ctx.resultPopup?.node;
+    const host = node?.parent ?? node;
+    if (!offer || !this._resultShown || !host?.isValid) return;
+    this._gearOffer = null;
+    openGearDropChoice(host, offer, () => services().session.claimBattleGearSecond());
+  }
+
   /** 上一場入帳還沒寫完的那一筆；null＝沒有要等的 */
   private _landing: Promise<void> | null = null;
   /** 再戰最多等這麼久（毫秒）；要比 GameSession.battleSaveHoldMs 長 */
@@ -2996,6 +3011,8 @@ export class BattleUIBridge {
   private _writeBackBattle(result: BattleResult, cause: string | undefined, onRecording: () => void, relieved: boolean): string[] {
     this._victoryRewards = null;
     this._careerEpBefore = null;
+    this._gearOffer = null;
+    this._resultShown = false;
     const actions = this.specialActions.finish(result);
     this.specialActions.reset();
     const performance = this.performance.snapshot();
@@ -3046,7 +3063,7 @@ export class BattleUIBridge {
       : null;
     const victoryRewards = this._computeVictoryRewards(result, cause, fieldSortie);
     this._victoryRewards = victoryRewards;
-    const battleOptions = { victoryGrant: victoryRewards ? victoryGrantOf(victoryRewards) : null, battleClaimId: `battle-${this._battleRewardSeed}`, specialActions, sortie, performance: { [pgId]: performance }, stageId, deployedTallyIds, vitalityAfterBattle, hpRatioAfterBattle, stageSalvage: this.ctx.ctrl?.state.stageSalvage, teachingSpirit: this.ctx.teachingSpirit, duelOutcomes: this.duelOutcomes, generalCaptures: this.generalCaptures, encounterEnemyGeneralId: this.ctx.eg?.id ?? null, inBattleFame, defense, lordWar,
+    const battleOptions = { victoryGrant: victoryRewards ? victoryGrantOf(victoryRewards) : null, battleClaimId: `battle-${this._battleRewardSeed}`, specialActions, sortie, performance: { [pgId]: performance }, stageId, deployedTallyIds, vitalityAfterBattle, hpRatioAfterBattle, stageSalvage: this.ctx.ctrl?.state.stageSalvage, teachingSpirit: this.ctx.teachingSpirit, duelOutcomes: this.duelOutcomes, generalCaptures: this.generalCaptures, encounterEnemyGeneralId: this.ctx.eg?.id ?? null, inBattleFame, defense, lordWar, ...(gearDropOn() ? { gearDrop: true } : {}),
       ...(this.ctx.personalSortie ? { personalSortie: { ...this.ctx.personalSortie, withdrawn: this._lastEndedPayload?.retreated === true } } : {}) };
     // 首敗援兵改判勝利（doc_spec_1544 §1）：我方主將只是撤下休整，戰中記下的被擒、單挑陣亡不入帳
     if (relieved) {
@@ -3090,6 +3107,8 @@ export class BattleUIBridge {
       // 結算已寫進存檔（含場次編號）才清暫存：中途關頁還接得回來，不會重複入帳
       if (!services().session.battleClaimUnsaved) settled?.();
       this._refreshVictoryView(victoryRewards, settlement);
+      this._gearOffer = settlement.gearOffer ?? null;
+      this._presentGearOffer();
       // 主將被擒的君主處置結果（PROG-2-9140）：寫進戰報並加進結算細項
       const captureLines = (settlement.captureNotices ?? []).map((line) => formatTallyLine(line, this._tallyTranslate));
       for (const line of captureLines) this.appendLog(line);

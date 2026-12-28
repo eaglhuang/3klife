@@ -328,6 +328,7 @@ import { estimateSortiePower } from '../systems/SortiePrediction';
 import { withCareerEp } from '../systems/CareerEp';
 import { BASE_RESOURCE_CAPS, clampResource, goldCapOfLevel, troopCapOfLevel } from '../systems/ResourceCap';
 import { battleSeedOf } from '../systems/BattleResume';
+import { grantBattleGear, swapBattleGear, type BattleGearOffer, type PendingBattleGear } from '../systems/BattleGearDrop';
 import { aftermathOutcomeOf, formatAftermathLines, planBattleAftermath, quickSortieCost, type BattleAftermathLedger } from '../systems/BattleAftermath';
 import type { VictoryGrant } from '../systems/VictoryRewardGrant';
 import { applyDuelAftermath, duelFallenSpec, planDuelAftermath, type DuelOutcomeRecord } from '../systems/DuelAftermath';
@@ -440,6 +441,7 @@ import { lordDefenseFoodLoss, lordDefenseLines, pendingPlayerDefense, withQaLord
 import { newLordAttackLogInputs } from '../world/LordAttackNotice';
 import { isYearEndDefenseDue } from '../systems/YearEndDefense';
 import { advancePopulation, applyOutingMoraleToEconomy, applyPopulationRout, clampMorale, commerceGoldBase, INITIAL_MORALE, INITIAL_POPULATION, MORALE_DELTA, normalizeCityEconomy, populationBonusAmount, populationCapOf, RELIEF_MISSION_TEMPLATE_ID, type CityEconomyState } from '../systems/CityEconomy';
+import type { WorldCity } from '../../shared/lords/WorldTruth';
 import { buildEraResetEvent } from '../systems/EraReset';
 import { buildQuarterlyBattleReportRows, type QuarterlyBattleReportRow } from '../systems/RetireReviewCopy';
 import { buildDomesticSeasonCues, RESOURCE_LABEL, TASK_LABEL, type DomesticSeasonCue } from '../systems/DomesticPresenter';
@@ -962,6 +964,8 @@ export interface BattleRecordResult extends BattleSettlement {
     firstBattleTickets?: number;
     /** 這場戰鬥實際入帳的軍令狀張數（季首勝、Boss 首勝、守城勝）；沒有新發就省略 */
     quickResolveWrits?: number;
+    /** 這場掉了裝備（第一件已進倉庫，可用 claimBattleGearSecond 改拿第二件） */
+    gearOffer?: BattleGearOffer;
     /** 這場單挑獲勝入帳的名聲（武將 id → 名聲）；沒有就省略 */
     duelFame?: Readonly<Record<string, number>>;
 }
@@ -1020,6 +1024,8 @@ export interface RecordBattleOptions {
     lordWar?: LordWarBattle;
     /** 大地圖出征「親自指揮」：勝敗套用到天下，不記通關 */
     personalSortie?: PersonalSortieBattle;
+    /** 勝仗掉裝備（?gearDrop=1，畫面層判斷後帶入）；沒帶就完全不擲 */
+    gearDrop?: boolean;
 }
 
 export interface GeneralRankPromotedPayload {
@@ -6787,12 +6793,10 @@ export class GameSession implements AcademyRecordPort {
             world = this._tickWorldLords(world, { lords, held: foiledAttacks });
         }
         // RAI-12：年度天下大亂評估；玩家領土數取守城領地清單長度
-        // 諸侯坐大開著：大亂改看城數、只看諸侯；玩家手上還有城就不重排（不清掉玩家的城）
-        const cities = this._worldSave.worldCities ?? {};
-        this._rivals = rivalGrowthFlagged() && Object.values(cities).some((c) => c.ownerId === PLAYER_LORD_ID)
-            ? world
-            : applyEraShiftByCities(world, this._clock.state.totalSeasonsElapsed, this._territories.length, cities, rivalGrowthFlagged());
-        if (this._rivals !== world) this._resetWorldTruth(); // 天下大亂重排勢力：舊的城主、戰事、盟約全部作廢
+        const shift = applyEraShiftByCities(world, this._clock.state.totalSeasonsElapsed, this._territories.length,
+            worldTableOn() ? this._worldSave.worldCities : undefined, this.playerHallMapSeat);
+        this._rivals = shift.world;
+        if (shift.reshuffled) this._applyEraReshuffle(shift.cities);
         const events = resolveRivalPlayerEvents(this._rivals, this._clock.state.totalSeasonsElapsed, { troops: this._military.cityTroops, food: this._military.food }, this._random, loadWorldStageData().personalities);
         this._rivals = events.world;
         this._releaseStaleHomeWars();
@@ -6903,6 +6907,19 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 清空天下六欄（學府剩餘季數不屬於天下，保留） */
+    /** 天下大亂重排勢力：舊的城主、戰事、盟約、情報全部作廢；玩家手上的城（新城表裡）留著 */
+    private _applyEraReshuffle(cities: Record<string, WorldCity> | undefined): void {
+        this._resetWorldTruth();
+        this.intelMemo.clear();
+        this.falseIntel.clear();
+        this._rumorAftermath.clear();
+        this._pendingAlly = null;
+        if (!cities) return;
+        this._worldSave = { ...this._worldSave, worldCities: cities };
+        setSavedWorldCities(cities);
+        this._rivals = syncWorldTerritories(this._withRivalOfficers(this._rivals), this._worldSave, this.playerHallMapSeat);
+    }
+
     private _resetWorldTruth(): void {
         this._worldSave = clearedWorldSave(this._worldSave);
         this._cityOwnerCode = null;
@@ -12108,6 +12125,32 @@ export class GameSession implements AcademyRecordPort {
         return changed;
     }
 
+    /** 最近一場掉的裝備，玩家還可以改拿第二件；不存檔 */
+    private _pendingBattleGear: PendingBattleGear | null = null;
+
+    private _grantBattleGear(result: BattleResult, options: RecordBattleOptions): BattleGearOffer | undefined {
+        if (!options.gearDrop || result !== 'player-win' || !options.battleClaimId || options.offBoard || options.teachingSpirit) return undefined;
+        const granted = grantBattleGear(this._inventoryRecords, {
+            claimId: options.battleClaimId, saveId: this.clanUuid,
+            expansions: this.warehouseExpansions, season: this._clock.state.totalSeasonsElapsed,
+        });
+        if (!granted) return undefined;
+        this._inventoryRecords = granted.records;
+        this._pendingBattleGear = granted.pending;
+        return { candidates: granted.pending.candidates, overflow: granted.pending.overflow };
+    }
+
+    /** 二選一改拿第二件：只能換一次；第一件已被動過就不換 */
+    public claimBattleGearSecond(): boolean {
+        const pending = this._pendingBattleGear;
+        this._pendingBattleGear = null;
+        const records = pending ? swapBattleGear(this._inventoryRecords, pending) : null;
+        if (!records) return false;
+        this._inventoryRecords = records;
+        if (this._autoSave && this._save) void this.save().catch((error) => console.warn('[GameSession] 改拿裝備後存檔失敗', error));
+        return true;
+    }
+
     /**
      * 戰後結算：出戰武將扣精力、記戰績與功勳，給玩家覺醒經驗，再為每位出戰武將擲一次戰場覺醒；
      * 寫回名冊並存檔。名冊裡找不到的 id（例如內建 demo 武將）略過；ongoing 不結算。
@@ -12195,6 +12238,7 @@ export class GameSession implements AcademyRecordPort {
     }
 
     private _dropBattles(): void {
+        this._pendingBattleGear = null;
         this._unpaidBattleGold = 0;
         this._battleEpoch += 1;
         this._battlesInFlight = 0;
@@ -12346,9 +12390,10 @@ export class GameSession implements AcademyRecordPort {
             const earlyLordDefense = this._settleLordDefense(options.lordWar, result, early.lostTroopsApplied);
             const earlySortie = this._settlePersonalSortie(options.personalSortie, result);
             const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, spareRaid) : undefined;
+            const earlyGearOffer = this._grantBattleGear(result, options);
             // 全部入帳完才存一次：已結算編號不能比戰損與獎懲先落盤
             await this._closeBattle(!!((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged || earlySortie || earlyAftermath || early.sortieCost || options.battleClaimId) && this._autoSave && this._save), hold);
-            return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(earlyLordDefense ? { lordDefense: earlyLordDefense } : {}), ...(earlySortie ? { personalSortie: earlySortie } : {}), ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}) };
+            return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(earlyLordDefense ? { lordDefense: earlyLordDefense } : {}), ...(earlySortie ? { personalSortie: earlySortie } : {}), ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}), ...(earlyGearOffer ? { gearOffer: earlyGearOffer } : {}) };
         }
         // 戰損一律回扣城市兵源（領地治理系統 2026-04-26 裁定第 2 點）：戰場有出征帳本用帳本，極速決戰用常數表推估
         const { outcomeKind, sortieCost, lostTroopsApplied, sortieLoss, sortieLossApplied } = this._applySortieCost(result, options, freeRetry);
@@ -12451,6 +12496,8 @@ export class GameSession implements AcademyRecordPort {
         this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed, lifeKillersOfBattle(options.duelOutcomes ?? [], captured.outcomes));
         this._noteLifeEnemyDeaths(roster, lifeEnemyDeathsOfBattle(options.duelOutcomes ?? []));
         await this._archiveBattleDeaths(beforeRoster, roster);
+        const gearOffer = this._grantBattleGear(result, options);
+        if (gearOffer) record.gearOffer = gearOffer;
         await this._closeBattle(!!(this._autoSave && this._save), hold);
         this._emit(GAME_SESSION_EVENTS.BattleSettled, record);
         if (firstClear) this._emit(GAME_SESSION_EVENTS.FirstBattleCleared, undefined);
