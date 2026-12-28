@@ -249,7 +249,7 @@ index 0000000000..98b9816e15
 +++ b/i18n-requests/_v65-text-main-keys-1228.json
 @@ -0,0 +1,200 @@
 +{
-+  "note": "v65 文字修正：主翻譯檔既有鍵的四語系新句。檔名以 _ 開頭，檢查腳本略過；請翻譯組套進 assets/resources/i18n。unveil 相關 5 鍵要和 v65-text-B-unveil.patch 同時套。",
++  "note": "v65 文字修正：主翻譯檔既有鍵的四語系新句。檔名以 _ 開頭，檢查腳本略過；請翻譯組改 i18n-src 對應分片，再重產 assets/resources/i18n 大檔（只改大檔會被 I18nShards 測試擋）。unveil 相關 5 鍵要和 v65-text-B-unveil.patch 同時套。",
 +  "changes": [
 +    {
 +      "key": "ui.ceremony.roast.1",

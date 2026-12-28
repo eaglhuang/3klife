@@ -1,0 +1,568 @@
+diff --git a/assets/resources/data/life-town-residents.json b/assets/resources/data/life-town-residents.json
+index 9afec1ac68..0e3c46485c 100644
+--- a/assets/resources/data/life-town-residents.json
++++ b/assets/resources/data/life-town-residents.json
+@@ -41,6 +41,6 @@
+   {"id": "npc_37", "name": "韓鹽販", "role": "遠行商旅", "scene": "mkt_guild", "slots": [1, 2, 3, 4, 5], "irregular": true},
+   {"id": "npc_38", "name": "蘇阿婆", "role": "看廟與掃街阿婆", "scene": "mkt_street", "slots": [1, 3, 5]},
+   {"id": "npc_39", "name": "游醫方先生", "role": "行腳採藥人", "scene": "mkt_clinic", "slots": [2, 3, 4], "irregular": true},
+-  {"id": "npc_40", "name": "怪茶販老翁", "role": "神祕在野方士（左慈伏筆）", "scene": "mkt_teahouse", "slots": [5], "irregular": true}
++  {"id": "npc_40", "name": "怪茶販老翁", "role": "神祕在野方士", "scene": "mkt_teahouse", "slots": [5], "irregular": true}
+  ]
+ }
+diff --git a/assets/resources/data/minor-tea-lines.json b/assets/resources/data/minor-tea-lines.json
+index 2b4adf84e3..e15a799877 100644
+--- a/assets/resources/data/minor-tea-lines.json
++++ b/assets/resources/data/minor-tea-lines.json
+@@ -10,7 +10,7 @@
+     "有空回來喝兩碗，我請客！": "有空回來喝兩碗茶，我請客！",
+     "下回路過，記得進來喝一碗！": "下回路過，記得進來喝碗茶！",
+     "保重啊，平平安安回來再喝一碗！": "保重啊，平平安安回來再喝碗茶！",
+-    "路過就是緣分，進來嘗嘗咱家的酒！": "路過就是緣分，進來嘗嘗咱家的茶！",
++    "路過就是緣分，進來嘗嘗咱家的酒！": "路過就是緣分，進來嚐嚐咱家的茶！",
+     "大哥早啊，來幫我挑一段，請您喝酒！": "大哥早啊，來幫我挑一段，請您喝茶！",
+     "等我考上了，請你喝一大碗！": "等我考上了，請你喝一大碗茶！",
+     "保重啊，等我考中了請你喝酒！": "保重啊，等我考中了請你喝茶！",
+@@ -38,7 +38,7 @@
+     "這位來得巧，剛燙好一壺黃酒，趁熱喝才不浪費我的柴火。": "這位來得巧，剛沏好一壺熱茶，趁熱喝才不浪費我的柴火。",
+     "這位請坐，我正愁著酒甕裡的酒會不會餿掉，你先嚐一口幫我看看。": "這位請坐，我正愁著茶罐裡的茶會不會走味，你先嚐一口幫我看看。",
+     "啊，客官來了，要、要不要坐下喝一杯？": "啊，客官來了，要、要不要坐下喝杯茶？",
+-    "你來啦，一壺酒三十文，下酒菜另算。": "你來啦，一壺茶三十文，茶點另算。",
++    "你來啦，一壺酒三十文，下酒菜另算。": "你來啦，茶剛沏好，茶點另算。",
+     "小哥好，外頭風大，進來喝碗熱的暖暖身。": "小哥好，外頭風大，進來喝碗熱茶暖暖身。",
+     "改日再來，我給您留壺好酒。": "改日再來，我給您留壺好茶。",
+     "哈哈，下回來，我請你多喝一碗！": "哈哈，下回來，我請你多喝一碗茶！",
+@@ -49,7 +49,7 @@
+     "下回來，我再給你留壇好酒。": "下回來，我再給你留罐好茶。",
+     "這位客官面善，坐下喝一杯？": "這位客官面善，坐下喝杯茶？",
+     "酒錢好說，您嚐過再算。": "茶錢好說，您嚐過再算。",
+-    "今日的酒剛開封，您要不要嘗一口？": "今日的茶剛開封，您要不要嘗一口？",
++    "今日的酒剛開封，您要不要嘗一口？": "今日的茶剛開封，您要不要嚐一口？",
+     "哎呀，客官！進來喝一碗吧！": "哎呀，客官！進來喝碗茶吧！",
+     "今天酒香得很，快來嚐嚐！": "今天茶香得很，快來嚐嚐！",
+     "喲，這位客官，進來喝一碗吧！": "喲，這位客官，進來喝碗茶吧！",
+@@ -58,10 +58,10 @@
+     "酒還溫著，你先嚐一口。": "茶還溫著，你先嚐一口。",
+     "來得巧，剛開的新酒，你嘴刁，嚐嚐？": "來得巧，剛開的新茶，你嘴刁，嚐嚐？",
+     "喲，這位爺腳步這麼快，進來喝一碗再趕路！": "喲，這位爺腳步這麼快，進來喝碗茶再趕路！",
+-    "小店雖破，酒可不摻水，不信您嘗嘗。": "小店雖破，茶可不摻假，不信您嘗嘗。",
++    "小店雖破，酒可不摻水，不信您嘗嘗。": "小店雖破，茶可不摻假，不信您嚐嚐。",
+     "您、您要不要先嚐一小杯？": "您、您要不要先嚐一小杯茶？",
+     "今天天氣真好，來喝一杯吧。": "今天天氣真好，來喝杯茶吧。",
+-    "欸，剛出爐的酒，要不要先嘗一口？": "欸，剛沏好的茶，要不要先嘗一口？",
++    "欸，剛出爐的酒，要不要先嘗一口？": "欸，剛沏好的茶，要不要先嚐一口？",
+     "你瞧，這酒是新釀的，嚐一杯？": "你瞧，這茶是新沏的，嚐一杯？",
+     "客官慢走，改日再來喝一杯。": "客官慢走，改日再來喝杯茶。",
+     "來來來，進門坐，先喝一碗再說！": "來來來，進門坐，先喝碗茶再說！",
+@@ -97,7 +97,7 @@
+     "啊，客官来了，要、要不要坐下喝一杯？": "啊，客官来了，要、要不要坐下喝杯茶？",
+     "客官慢走，下次，下次再来喝新酒。": "客官慢走，下次，下次再来喝新茶。",
+     "客官，路上有风，我、我替你把酒壶灌满了。": "客官，路上有风，我、我替你把茶壶灌满了。",
+-    "你来啦，一壶酒三十文，下酒菜另算。": "你来啦，一壶茶三十文，茶点另算。",
++    "你来啦，一壶酒三十文，下酒菜另算。": "你来啦，茶刚沏好，茶点另算。",
+     "你慢慢走，今天聊得开心，明儿个再来喝两杯。": "你慢慢走，今天聊得开心，明儿个再来喝两杯茶。",
+     "小哥好，外头风大，进来喝碗热的暖暖身。": "小哥好，外头风大，进来喝碗热茶暖暖身。",
+     "慢走啊，下回来我精神好些，再陪你喝两杯。": "慢走啊，下回来我精神好些，再陪你喝两杯茶。",
+diff --git a/assets/scripts/core/gacha/InstructorGachaScreen.ts b/assets/scripts/core/gacha/InstructorGachaScreen.ts
+index c40afdc49d..8517919c5e 100644
+--- a/assets/scripts/core/gacha/InstructorGachaScreen.ts
++++ b/assets/scripts/core/gacha/InstructorGachaScreen.ts
+@@ -243,7 +243,7 @@ export const INSTRUCTOR_GACHA_TEXT: Record<string, string> = {
+     'instructor.gacha.confirm.ok': '確定',
+     'instructor.gacha.confirm.cancel': '取消',
+     'instructor.gacha.pity.progress': '再 {0} 抽必出 SSR',
+-    'instructor.gacha.short.title': '靈玉不足',
++    'instructor.gacha.short.title': '靈玉不夠',
+     'instructor.gacha.short.by': '還差 {0} 靈玉',
+     'instructor.gacha.short.close': '知道了',
+     'instructor.gacha.result.new': '新',
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index c74b076a52..2f70a90744 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -6360,7 +6360,7 @@ export class GameSession implements AcademyRecordPort {
+             return result;
+         }
+         const quota = consumePaidFeatureUse(this._paidFeatureQuota, QUOTA_FEATURE_OFC_REFRESH, epochMs, wallet.gems);
+-        if (!quota.ok) return { ok: false, world: this._rivals, message: '靈玉不足，無法刷新通商' };
++        if (!quota.ok) return { ok: false, world: this._rivals, message: '靈玉不夠，無法刷新通商' };
+         if (quota.gemsSpent > 0) wallet.spend(quota.gemsSpent);
+         this._paidFeatureQuota = quota.state;
+         this._rivals = result.world;
+diff --git a/assets/scripts/core/systems/FirstYearText.ts b/assets/scripts/core/systems/FirstYearText.ts
+index d06f867a2d..9e1968c2a1 100644
+--- a/assets/scripts/core/systems/FirstYearText.ts
++++ b/assets/scripts/core/systems/FirstYearText.ts
+@@ -36,7 +36,7 @@ export function isReworkSaveActive(): boolean { return reworkSaveSource?.() ===
+ 
+ /** 第一年典禮改用的鍵與定稿字（使用者核准句） */
+ export const FIRST_YEAR_CEREMONY_TEXT = {
+-    roast: ['ui.ceremony.roast.first_year', '評審團擦了擦眼鏡：「今年先坐台下鼓掌。別急，台階我已經幫你擦好了，明年上來踩！」'],
++    roast: ['ui.ceremony.roast.first_year', '評審團捋了捋鬍子：「今年先坐台下鼓掌。別急，台階我已經幫你擦好了，明年上來踩！」'],
+     hintOut: ['ui.ceremony.act3.hint.out_first_year', '第 {0} 年冠軍賞將提升到 {1} 銀兩＋{2} 靈玉，多交朋友、多練本事，明年再來衝榜！'],
+     crowdWin3: ['ui.ceremony.crowd.win.3_first_year', '{0}先預約明年的慶功宴，烤雞誰請客？'],
+ } as const;
+diff --git a/assets/scripts/core/systems/GachaLocalRules.ts b/assets/scripts/core/systems/GachaLocalRules.ts
+index 36f50062cd..8e8fc00cec 100644
+--- a/assets/scripts/core/systems/GachaLocalRules.ts
++++ b/assets/scripts/core/systems/GachaLocalRules.ts
+@@ -38,7 +38,7 @@ export function beautyPoolRule(service: LocalGachaService): GachaPoolRule {
+                 const rest = req.drawCount - tickets;
+                 const gemsNeed = req.drawCount === 10 ? quoteTenPullRest(rest) : quoteGachaCost(rest, 'SPIRIT_JADE');
+                 const gemsShort = gemsNeed - service.getCurrencyAmount('gems');
+-                throw new Error(`靈玉不足：本次 ${req.drawCount} 抽有 ${tickets} 張券，剩下抽數需靈玉 ${gemsNeed}，還差 ${gemsShort}`);
++                throw new Error(`靈玉不夠：本次 ${req.drawCount} 抽有 ${tickets} 張券，剩下抽數需靈玉 ${gemsNeed}，還差 ${gemsShort}`);
+             }
+             if (payment.gems === 0) return service.performPoolTicketSummon(req.poolId, req.drawCount, req.generals);
+             if (payment.tickets === 0) return service.performLocalGacha(req.poolId, req.drawCount, payment.gems, req.generals, {}, 'gems');
+diff --git a/assets/scripts/ui/core/JobChangeController.ts b/assets/scripts/ui/core/JobChangeController.ts
+index 5bf364e3aa..043d15cade 100644
+--- a/assets/scripts/ui/core/JobChangeController.ts
++++ b/assets/scripts/ui/core/JobChangeController.ts
+@@ -189,7 +189,7 @@ export class JobChangeController {
+     /** 購買一張轉職令；靈玉不足或沒有購買入口時不呼叫扣款，回傳 false 並寫入提示。 */
+     public async buyOrder(): Promise<boolean> {
+         if (!this.canBuyOrder()) {
+-            this._notice = '靈玉不足，無法購買轉職令';
++            this._notice = '靈玉不夠，無法購買轉職令';
+             return false;
+         }
+         const ok = await this._deps.buyOrder!();
+diff --git a/assets/scripts/ui/core/ShopMainController.ts b/assets/scripts/ui/core/ShopMainController.ts
+index 7ef6e052cb..989f49dbfe 100644
+--- a/assets/scripts/ui/core/ShopMainController.ts
++++ b/assets/scripts/ui/core/ShopMainController.ts
+@@ -84,7 +84,7 @@ export class ShopMainController {
+         const gems = this._deps.gems();
+         if (!canAffordOffer(offer, gems)) {
+             this._gate.cancel();
+-            this._notice = this._t('shopMain.notice.short', '靈玉不足：{0}要 {1}，目前有 {2}', name, offer.price, gems);
++            this._notice = this._t('shopMain.notice.short', '靈玉不夠：{0}要 {1}，目前有 {2}', name, offer.price, gems);
+             return false;
+         }
+         const press = this._gate.press(String(index));
+@@ -101,7 +101,7 @@ export class ShopMainController {
+             });
+             this._notice = bought
+                 ? this._t('shopMain.notice.bought', '購得{0}，現有 {1}', name, this._deps.owned(offer.itemId))
+-                : this._t('shopMain.notice.short', '靈玉不足：{0}要 {1}，目前有 {2}', name, offer.price, this._deps.gems());
++                : this._t('shopMain.notice.short', '靈玉不夠：{0}要 {1}，目前有 {2}', name, offer.price, this._deps.gems());
+             return bought;
+         } catch {
+             this._notice = this._t('shopMain.notice.error', '購買{0}時發生錯誤，請檢查背包與靈玉', name);
+diff --git a/assets/scripts/ui/core/WarehousePanelController.ts b/assets/scripts/ui/core/WarehousePanelController.ts
+index 165be3f7d8..9985d7ab29 100644
+--- a/assets/scripts/ui/core/WarehousePanelController.ts
++++ b/assets/scripts/ui/core/WarehousePanelController.ts
+@@ -84,7 +84,7 @@ export class WarehousePanelController {
+             return false;
+         }
+         const ok = this._deps.expand();
+-        this._notice = ok ? null : `靈玉不足：擴容需要 ${warehouseExpandGemCost(this._deps.expansions())} 靈玉`;
++        this._notice = ok ? null : `靈玉不夠：擴容需要 ${warehouseExpandGemCost(this._deps.expansions())} 靈玉`;
+         return ok;
+     }
+ 
+diff --git a/assets/scripts/ui/core/WishAltarController.ts b/assets/scripts/ui/core/WishAltarController.ts
+index a8ed1757a7..107853f7af 100644
+--- a/assets/scripts/ui/core/WishAltarController.ts
++++ b/assets/scripts/ui/core/WishAltarController.ts
+@@ -87,7 +87,7 @@ export class WishAltarController {
+         let bought = false;
+         if (this._deps.speedCards() <= 0) {
+             if (!this._deps.buyCard) { this._message = '沒有加速卡。'; return false; }
+-            if (!this._deps.buyCard()) { this._message = `沒有加速卡，靈玉不足（每張 ${SPEED_CARD_PRICE} 靈玉）。`; return false; }
++            if (!this._deps.buyCard()) { this._message = `沒有加速卡，靈玉不夠（每張 ${SPEED_CARD_PRICE} 靈玉）。`; return false; }
+             bought = true;
+         }
+         const used = this._deps.speedUp(wish.wishId, 1, nowMs);
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index b235e0d544..45f8875a6a 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -3213,7 +3213,7 @@ export class LobbyScene extends Component {
+         const i18n = services().i18n;
+         const params = guard.messageParams ?? {};
+         const speech = guard.messageKey === 'ui.academy.empty_guard.too_young_home_desc'
+-            ? i18n.tr(guard.messageKey, '少主目前約 {0} 歲，入學需滿 {1} 歲。每 4 季長 1 歲，大約還要 {2} 季才能報名。別急，先回府陪陪孩子吧！', String(params.currentAge ?? 0), String(params.minAge ?? 0), String(params.seasonsRemaining ?? 1))
++            ? i18n.tr(guard.messageKey, '孩子目前約 {0} 歲，入學需滿 {1} 歲。每 4 季長 1 歲，大約還要 {2} 季才能報名。別急，先回府陪陪孩子吧！', String(params.currentAge ?? 0), String(params.minAge ?? 0), String(params.seasonsRemaining ?? 1))
+             : i18n.t(guard.messageKey ?? 'ui.academy.empty_guard.no_child_desc', String(params.minAge ?? 0));
+         const route = guard.actionRedirectRoute;
+         this._guideQueue.enqueue({
+@@ -9475,7 +9475,7 @@ export class LobbyScene extends Component {
+                 ? services().i18n.tr('ui.season_story.fast_forward_reason', FAST_FORWARD_REASON_TEXT.story)
+                 : FAST_FORWARD_REASON_TEXT[result.reason];
+             services().event.emit('SHOW_TOAST', {
+-                message: services().i18n.tr('ui.lobby.toast.fast_forward', '快進 {0} 季，來到{1}：{2}', String(result.seasons), where, reason),
++                message: services().i18n.tr('ui.lobby.toast.fast_forward', '快轉 {0} 季，來到{1}：{2}', String(result.seasons), where, reason),
+                 duration: 3,
+             });
+             // 快轉沒有季度結算窗：大廳任務的成敗與入帳總額用提示補上（PROG-2-9130）
+diff --git a/i18n-requests/PROG-first-year-final-text-1229a.json b/i18n-requests/PROG-first-year-final-text-1229a.json
+index cc0225c69b..35a2976b0c 100644
+--- a/i18n-requests/PROG-first-year-final-text-1229a.json
++++ b/i18n-requests/PROG-first-year-final-text-1229a.json
+@@ -248,7 +248,7 @@
+     },
+     {
+       "key": "ui.ceremony.roast.first_year",
+-      "zhTW": "評審團擦了擦眼鏡：「今年先坐台下鼓掌。別急，台階我已經幫你擦好了，明年上來踩！」",
++      "zhTW": "評審團捋了捋鬍子：「今年先坐台下鼓掌。別急，台階我已經幫你擦好了，明年上來踩！」",
+       "screen": "ceremony",
+       "maxWidth": 44,
+       "note": "使用者定稿（引號內）"
+diff --git a/i18n-requests/PROG-first-year-final-text-1229a.translations.json b/i18n-requests/PROG-first-year-final-text-1229a.translations.json
+index e226499262..bec8c842fd 100644
+--- a/i18n-requests/PROG-first-year-final-text-1229a.translations.json
++++ b/i18n-requests/PROG-first-year-final-text-1229a.translations.json
+@@ -38,7 +38,7 @@
+       "story.first_year_meet.title_v2": "Out we go",
+       "story.first_year_meet.ok_v2": "Let's stroll",
+       "story.first_year_meet.group_ok_v2": "Let's stroll",
+-      "ui.ceremony.roast.first_year": "Judge: \"Clap from the seats this year. Steps are wiped. Climb them next year!\"",
++      "ui.ceremony.roast.first_year": "Judge strokes beard: \"Clap from the seats this year. Steps are wiped. Climb them next year!\"",
+       "ui.ceremony.act3.hint.out_first_year": "Year {0} top prize: {1} silver + {2} jade. Make friends, hone skills, aim high next year!",
+       "ui.ceremony.crowd.win.3_first_year": "{0} book next feast. Who buys chicken?",
+       "copy.letter.opening.ending_first_year": "Six youths squabble at the door. Ready? Open the Gate.",
+@@ -85,7 +85,7 @@
+       "story.first_year_meet.title_v2": "一起上街去",
+       "story.first_year_meet.ok_v2": "走，一起逛逛",
+       "story.first_year_meet.group_ok_v2": "走，一起逛逛",
+-      "ui.ceremony.roast.first_year": "评审团擦了擦眼镜：“今年先坐台下鼓掌。别急，台阶我已经帮你擦好了，明年上来踩！”",
++      "ui.ceremony.roast.first_year": "评审团捋了捋胡子：“今年先坐台下鼓掌。别急，台阶我已经帮你擦好了，明年上来踩！”",
+       "ui.ceremony.act3.hint.out_first_year": "第 {0} 年冠军赏将提升到 {1} 银两＋{2} 灵玉，多交朋友、多练本事，明年再来冲榜！",
+       "ui.ceremony.crowd.win.3_first_year": "{0}先预约明年的庆功宴，烤鸡谁请客？",
+       "copy.letter.opening.ending_first_year": "六位少年已经在门口吵着谁先报到。准备好了，就按下：推开大门。",
+@@ -132,7 +132,7 @@
+       "story.first_year_meet.title_v2": "一緒に街へ",
+       "story.first_year_meet.ok_v2": "さあ、行こう",
+       "story.first_year_meet.group_ok_v2": "さあ、行こう",
+-      "ui.ceremony.roast.first_year": "審査員「今年は客席で拍手だ。焦るな、段はもう拭いておいた。来年は上って踏みに来い！」",
++      "ui.ceremony.roast.first_year": "審査員は髭をなでた。「今年は客席で拍手だ。焦るな、段はもう拭いておいた。来年は上って踏みに来い！」",
+       "ui.ceremony.act3.hint.out_first_year": "{0}年目の優勝賞は銀{1}＋霊玉{2}。友を増やし腕を磨き、来年また挑もう！",
+       "ui.ceremony.crowd.win.3_first_year": "{0}、来年の祝宴を予約！焼鳥は誰持ち？",
+       "copy.letter.opening.ending_first_year": "6少年が戸口で一番乗りを争い中。準備できたら「大門を開く」。",
+diff --git a/i18n-requests/PROG-hardcoded-lobby-1229a.json b/i18n-requests/PROG-hardcoded-lobby-1229a.json
+index 034e563eb1..ec4527c181 100644
+--- a/i18n-requests/PROG-hardcoded-lobby-1229a.json
++++ b/i18n-requests/PROG-hardcoded-lobby-1229a.json
+@@ -395,7 +395,7 @@
+     },
+     {
+       "key": "ui.lobby.toast.fast_forward",
+-      "zhTW": "快進 {0} 季，來到{1}：{2}",
++      "zhTW": "快轉 {0} 季，來到{1}：{2}",
+       "screen": "大廳提示訊息（LobbyScene）",
+       "maxWidth": 20,
+       "note": "寫死中文改走鍵（PROG-hardcoded-lobby-1229a）；中文未改，後備即原文"
+diff --git a/i18n-requests/PROG-hardcoded-lobby-1229a.translations.json b/i18n-requests/PROG-hardcoded-lobby-1229a.translations.json
+index 038572eae3..4419c4ffc4 100644
+--- a/i18n-requests/PROG-hardcoded-lobby-1229a.translations.json
++++ b/i18n-requests/PROG-hardcoded-lobby-1229a.translations.json
+@@ -311,7 +311,7 @@
+       "ui.lobby.err.gift": "送礼失败",
+       "ui.lobby.err.fortune": "名士占卜失败",
+       "ui.lobby.err.prophecy": "预言子嗣失败",
+-      "ui.lobby.toast.fast_forward": "快进 {0} 季，来到{1}：{2}",
++      "ui.lobby.toast.fast_forward": "快转 {0} 季，来到{1}：{2}",
+       "ui.lobby.toast.general_exp": "武将经验 +{0}",
+       "ui.lobby.toast.hall_report": "大厅任务回报 {0} 件：成功 {1}、失败 {2}{3}",
+       "ui.lobby.toast.hall_report_gain": "\n入账 {0}",
+diff --git a/i18n-requests/PROG-hardcoded-shop-1230a.json b/i18n-requests/PROG-hardcoded-shop-1230a.json
+index a458c2c374..29ccad66ae 100644
+--- a/i18n-requests/PROG-hardcoded-shop-1230a.json
++++ b/i18n-requests/PROG-hardcoded-shop-1230a.json
+@@ -45,7 +45,7 @@
+     },
+     {
+       "key": "shopMain.notice.short",
+-      "zhTW": "靈玉不足：{0}要 {1}，目前有 {2}",
++      "zhTW": "靈玉不夠：{0}要 {1}，目前有 {2}",
+       "screen": "shop-main",
+       "maxWidth": 18,
+       "note": "百寶閣提示：靈玉不夠（買前與買失敗時共用）"
+diff --git a/i18n-requests/PROG-hardcoded-shop-1230a.translations.json b/i18n-requests/PROG-hardcoded-shop-1230a.translations.json
+index e10909332d..c24e8b94a9 100644
+--- a/i18n-requests/PROG-hardcoded-shop-1230a.translations.json
++++ b/i18n-requests/PROG-hardcoded-shop-1230a.translations.json
+@@ -9,7 +9,7 @@
+       "shopMain.effect.admission": "培育名额 ×1",
+       "shopMain.effect.jobChange": "20 岁转职 ×1",
+       "shopMain.effect.longevity": "寿命 +3 岁",
+-      "shopMain.notice.short": "灵玉不足：{0}要 {1}，目前有 {2}",
++      "shopMain.notice.short": "灵玉不够：{0}要 {1}，目前有 {2}",
+       "shopMain.notice.armed": "再按一次，以灵玉 {0} 购买{1}",
+       "shopMain.notice.bought": "购得{0}，现有 {1}",
+       "shopMain.notice.error": "购买{0}时发生错误，请检查背包与灵玉",
+diff --git a/i18n-requests/_v65-text-main-keys-1228.json b/i18n-requests/_v65-text-main-keys-1228.json
+new file mode 100644
+index 0000000000..98b9816e15
+--- /dev/null
++++ b/i18n-requests/_v65-text-main-keys-1228.json
+@@ -0,0 +1,200 @@
++{
++  "note": "v65 文字修正：主翻譯檔既有鍵的四語系新句。檔名以 _ 開頭，檢查腳本略過；請翻譯組改 i18n-src 對應分片，再重產 assets/resources/i18n 大檔（只改大檔會被 I18nShards 測試擋）。unveil 相關 5 鍵要和 v65-text-B-unveil.patch 同時套。",
++  "changes": [
++    {
++      "key": "ui.ceremony.roast.1",
++      "old": {
++        "zh-TW": "評審團擦了擦眼鏡：「差一點點就上台領靈玉了，明年記得多帶幾個娃來撐場面！」",
++        "zh-CN": "评审团擦了擦眼镜：「差一点点就上台领灵玉了，明年记得多带几个娃来撑场面！」",
++        "en": "Judges wiped their glasses: So close! Bring more heirs next year!",
++        "ja": "審査員も惜しがった！来年はもっと子息を連れてこよう！"
++      },
++      "new": {
++        "zh-TW": "評審團捋了捋鬍子：「差一點點就上台領靈玉了，明年記得多帶幾個娃來撐場面！」",
++        "zh-CN": "评审团捋了捋胡子：「差一点点就上台领灵玉了，明年记得多带几个娃来撑场面！」",
++        "en": "Judges stroked their beards: So close! Bring more heirs next year!",
++        "ja": "審査員も惜しがった！来年はもっと子息を連れてこよう！"
++      }
++    },
++    {
++      "key": "child.talk.line1",
++      "old": {
++        "zh-TW": "你問孩子最崇拜誰。孩子說：「諸葛亮！他草船借箭，我也想借爹的錢買糖。」",
++        "zh-CN": "你问孩子最崇拜谁。孩子说：“诸葛亮！他草船借箭，我也想借爹的钱买糖。”",
++        "en": "You ask who your child admires most. \"Zhuge Liang! He borrowed arrows with straw boats, so I'm borrowing your coins for candy.\"",
++        "ja": "一番尊敬する人を聞くと「諸葛亮！藁船で矢を借りたから、ぼくもパパのお金を借りてお菓子を買う」と言う。"
++      },
++      "new": {
++        "zh-TW": "你問孩子最崇拜誰。孩子說：「糖鋪掌櫃！他每天都有糖吃，我也想借爹的錢開一間。」",
++        "zh-CN": "你问孩子最崇拜谁。孩子说：“糖铺掌柜！他每天都有糖吃，我也想借爹的钱开一间。”",
++        "en": "You ask who your child admires most. \"The candy shop owner! They have candy every day, so I want to borrow your coins and open one.\"",
++        "ja": "一番尊敬する人を聞くと「飴屋の店主！毎日飴があるから、ぼくもパパのお金を借りてお店を開く」と言う。"
++      }
++    },
++    {
++      "key": "child.talk.line2",
++      "old": {
++        "zh-TW": "孩子說：「老師說曹沖稱象很聰明，那我來稱稱爹的零食有多重。」你默默把糖罐抱緊。",
++        "zh-CN": "孩子说：“老师说曹冲称象很聪明，那我来称称爹的零食有多重。”你默默把糖罐抱紧。",
++        "en": "\"My teacher says Cao Chong was a genius for weighing an elephant, so let me weigh your snack stash.\" You hug the candy jar tighter.",
++        "ja": "「曹沖は象の重さを量って天才だって。じゃあぼくはパパのおやつを量る」あなたは黙ってお菓子の壺を抱え込んだ。"
++      },
++      "new": {
++        "zh-TW": "孩子說：「老師今天教用秤，那我來稱稱爹的點心有多重。」你默默把糖罐抱緊。",
++        "zh-CN": "孩子说：“老师今天教用秤，那我来称称爹的点心有多重。”你默默把糖罐抱紧。",
++        "en": "\"We learned to use a scale today, so let me weigh your snacks.\" You hug the candy jar tighter.",
++        "ja": "「今日は先生に秤の使い方を習ったから、パパのおやつを量る」あなたは黙ってお菓子の壺を抱え込んだ。"
++      }
++    },
++    {
++      "key": "child.talk.line3",
++      "old": {
++        "zh-TW": "孩子認真地問：「劉備三顧茅廬才請到人，爹要不要也三顧我的房間，請我出來吃飯？」",
++        "zh-CN": "孩子认真地问：“刘备三顾茅庐才请到人，爹要不要也三顾我的房间，请我出来吃饭？”",
++        "en": "Your child asks, dead serious: \"Liu Bei visited the thatched hut three times. Will you knock on my door three times to invite me to dinner?\"",
++        "ja": "子どもが真顔で聞く。「劉備は三度も訪ねて軍師を迎えたよ。パパもぼくの部屋に三度来て、ごはんに誘ってくれる？」"
++      },
++      "new": {
++        "zh-TW": "孩子認真地問：「請貴客要請三次才有誠意，爹要不要也來我房門口請三次，請我出去吃飯？」",
++        "zh-CN": "孩子认真地问：“请贵客要请三次才有诚意，爹要不要也来我房门口请三次，请我出去吃饭？”",
++        "en": "Your child asks, dead serious: \"A guest of honor gets invited three times. Will you come to my door three times to ask me to dinner?\"",
++        "ja": "子どもが真顔で聞く。「大事なお客は三度お招きするのが礼儀。パパもぼくの部屋の前で三度、ごはんに誘ってくれる？」"
++      }
++    },
++    {
++      "key": "ui.academy.empty_guard.too_young_home_desc",
++      "old": {
++        "zh-TW": "少主目前約 {0} 歲，入學需滿 {1} 歲。每 4 季長 1 歲，大約還要 {2} 季才能報名。別急，先回府陪陪孩子吧！",
++        "zh-CN": "少主目前约 {0} 岁，入学需满 {1} 岁。每 4 季长 1 岁，大约还要 {2} 季才能报名。别急，先回府陪陪孩子吧！",
++        "en": "Your heir is about {0}; entry age is {1}. 4 seasons = 1 year, so about {2} seasons to go. Go spend time at home!",
++        "ja": "若君は今およそ{0}歳、入学は{1}歳から。4季で1歳、あと約{2}季で出願できます。まずは屋敷でお子と過ごしましょう！"
++      },
++      "new": {
++        "zh-TW": "孩子目前約 {0} 歲，入學需滿 {1} 歲。每 4 季長 1 歲，大約還要 {2} 季才能報名。別急，先回府陪陪孩子吧！",
++        "zh-CN": "孩子目前约 {0} 岁，入学需满 {1} 岁。每 4 季长 1 岁，大约还要 {2} 季才能报名。别急，先回府陪陪孩子吧！",
++        "en": "Your child is about {0}; entry age is {1}. 4 seasons = 1 year, so about {2} seasons to go. Go spend time at home!",
++        "ja": "お子は今およそ{0}歳、入学は{1}歳から。4季で1歳、あと約{2}季で出願できます。まずは屋敷でお子と過ごしましょう！"
++      }
++    },
++    {
++      "key": "ui.academy.empty_guard.too_young_seasons_desc",
++      "old": {
++        "zh-TW": "少主目前約 {0} 歲，入學需滿 {1} 歲。每 4 季長 1 歲，大約還要 {2} 季才能報名。別急，先回府悉心培育吧！",
++        "zh-CN": "少主目前约 {0} 岁，入学需满 {1} 岁。每 4 季长 1 岁，大约还要 {2} 季才能报名。别急，先回府悉心培育吧！",
++        "en": "The young heir is about {0} now, and enrollment needs age {1}. One year takes 4 seasons, so roughly {2} more season(s) to go. No rush, let's nurture them at home first!",
++        "ja": "若君は現在およそ{0}歳。入学には{1}歳になる必要があります。1歳は4季なので、あと約{2}季です。焦らず屋敷で育みましょう！"
++      },
++      "new": {
++        "zh-TW": "孩子目前約 {0} 歲，入學需滿 {1} 歲。每 4 季長 1 歲，大約還要 {2} 季才能報名。別急，先回府悉心培育吧！",
++        "zh-CN": "孩子目前约 {0} 岁，入学需满 {1} 岁。每 4 季长 1 岁，大约还要 {2} 季才能报名。别急，先回府悉心培育吧！",
++        "en": "Your child is about {0} now, and enrollment needs age {1}. One year takes 4 seasons, so roughly {2} more season(s) to go. No rush, let's nurture them at home first!",
++        "ja": "お子は現在およそ{0}歳。入学には{1}歳になる必要があります。1歳は4季なので、あと約{2}季です。焦らず屋敷で育みましょう！"
++      }
++    },
++    {
++      "key": "instructor.gacha.short.title",
++      "old": {
++        "zh-TW": "靈玉不足",
++        "zh-CN": "灵玉不足",
++        "en": "Low on Gems",
++        "ja": "霊玉が不足"
++      },
++      "new": {
++        "zh-TW": "靈玉不夠",
++        "zh-CN": "灵玉不够",
++        "en": "Low on Gems",
++        "ja": "霊玉が不足"
++      }
++    },
++    {
++      "key": "ui.nurture.unveil_toast",
++      "old": {
++        "zh-TW": "{0} 滿 5 歲開獎！請到「開獎・培育」選宿命（滿 15 歲可培育）",
++        "zh-CN": "{0} 满 5 岁开奖！请到“开奖・培育”选宿命（满 15 岁可培育）",
++        "en": "{0} is 5! Pick a fate in Reveal & Nurture (train at 15)",
++        "ja": "{0}が5歳に！「開示・育成」で宿命を選ぼう（育成は15歳）"
++      },
++      "new": {
++        "zh-TW": "{0} 滿 5 歲了！請到「宿命・培育」選宿命（滿 15 歲可培育）",
++        "zh-CN": "{0} 满 5 岁了！请到“宿命・培育”选宿命（满 15 岁可培育）",
++        "en": "{0} is 5! Pick a fate in Fate & Raise (train at 15)",
++        "ja": "{0}が5歳に！「宿命・育成」で宿命を選ぼう（育成は15歳）"
++      }
++    },
++    {
++      "key": "ui.nurture.flow_empty_hint",
++      "old": {
++        "zh-TW": "目前沒有需要處理的子嗣。子嗣滿 5 歲開獎選宿命，滿 15 歲才能培育。",
++        "zh-CN": "目前没有需要处理的子嗣。子嗣满 5 岁开奖选宿命，满 15 岁才能培育。",
++        "en": "No heirs to tend. Fate is chosen at 5; training starts at 15.",
++        "ja": "今は対象の子がいません。5歳で宿命を選び、15歳から育成できます。"
++      },
++      "new": {
++        "zh-TW": "目前沒有需要處理的子嗣。子嗣滿 5 歲選宿命，滿 15 歲才能培育。",
++        "zh-CN": "目前没有需要处理的子嗣。子嗣满 5 岁选宿命，满 15 岁才能培育。",
++        "en": "No heirs to tend. Fate is chosen at 5; training starts at 15.",
++        "ja": "今は対象の子がいません。5歳で宿命を選び、15歳から育成できます。"
++      }
++    },
++    {
++      "key": "ui.hub.nurture.unveil",
++      "old": {
++        "zh-TW": "開獎・培育",
++        "zh-CN": "开奖・培育",
++        "en": "Reveal & Raise",
++        "ja": "開示・育成"
++      },
++      "new": {
++        "zh-TW": "宿命・培育",
++        "zh-CN": "宿命・培育",
++        "en": "Fate & Raise",
++        "ja": "宿命・育成"
++      }
++    },
++    {
++      "key": "ui.hub.nurture.unveil_ready",
++      "old": {
++        "zh-TW": "可開獎 {0} 次",
++        "zh-CN": "可开奖 {0} 次",
++        "en": "{0} reveals ready",
++        "ja": "開示あと{0}回"
++      },
++      "new": {
++        "zh-TW": "可選宿命 {0} 次",
++        "zh-CN": "可选宿命 {0} 次",
++        "en": "{0} fates to pick",
++        "ja": "宿命選択あと{0}回"
++      }
++    },
++    {
++      "key": "ui.hub.nurture.coming_status",
++      "old": {
++        "zh-TW": "雲霧施工中",
++        "zh-CN": "云雾施工中",
++        "en": "In the works",
++        "ja": "雲間で工事中"
++      },
++      "new": {
++        "zh-TW": "尚在營造",
++        "zh-CN": "尚在营造",
++        "en": "Under construction",
++        "ja": "建設中"
++      }
++    },
++    {
++      "key": "ui.hub.nurture.coming_line",
++      "old": {
++        "zh-TW": "還在蓋，別催～",
++        "zh-CN": "还在盖，别催～",
++        "en": "Building, no rush~",
++        "ja": "建設中、急かすな～"
++      },
++      "new": {
++        "zh-TW": "屋子還沒蓋好。",
++        "zh-CN": "屋子还没盖好。",
++        "en": "The house is not finished yet.",
++        "ja": "建物はまだ完成していません。"
++      }
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/BattleAftermath.test.ts b/tests/BattleAftermath.test.ts
+index 1e2b2f6288..ef0a69e2f0 100644
+--- a/tests/BattleAftermath.test.ts
++++ b/tests/BattleAftermath.test.ts
+@@ -296,7 +296,7 @@ export function createBattleAftermathSuite(): TestSuite {
+         assert.isFalse(panel.getFlowView().enabled.waSlot0);
+         assert.isFalse(panel.tapSlot(0));
+         assert.equals(2, gems.n);
+-        assert.contains(panel.message, '靈玉不足');
++        assert.contains(panel.message, '靈玉不夠');
+     });
+ 
+     return suite;
+diff --git a/tests/JobChangeOrderPurchase.test.ts b/tests/JobChangeOrderPurchase.test.ts
+index 80dcc77a70..43d875f171 100644
+--- a/tests/JobChangeOrderPurchase.test.ts
++++ b/tests/JobChangeOrderPurchase.test.ts
+@@ -47,7 +47,7 @@ export function createJobChangeOrderPurchaseSuite(): TestSuite {
+         const ok = await controller.buyOrder();
+         assert.isFalse(ok);
+         assert.equals(0, called);
+-        assert.equals('靈玉不足，無法購買轉職令', controller.getView().notice);
++        assert.equals('靈玉不夠，無法購買轉職令', controller.getView().notice);
+     });
+ 
+     suite.test('靈玉足夠且扣款成功：呼叫一次 buyOrder，提示顯示已購入', async () => {
+diff --git a/tests/SeasonStoryEvents.test.ts b/tests/SeasonStoryEvents.test.ts
+index 852ba946b5..309c8ebf37 100644
+--- a/tests/SeasonStoryEvents.test.ts
++++ b/tests/SeasonStoryEvents.test.ts
+@@ -317,7 +317,7 @@ export function createSeasonStoryEventsSuite(): TestSuite {
+ 
+     suite.test('大廳翻譯鍵帶參數、無譯文時：中文後備照樣代入參數，不露鍵名', () => {
+         const i18n = new I18nSystem();
+-        assert.equals('快進 3 季，來到第六年：有新的見聞', i18n.tr('ui.lobby.toast.fast_forward', '快進 {0} 季，來到{1}：{2}', '3', '第六年', '有新的見聞'));
++        assert.equals('快轉 3 季，來到第六年：有新的見聞', i18n.tr('ui.lobby.toast.fast_forward', '快轉 {0} 季，來到{1}：{2}', '3', '第六年', '有新的見聞'));
+         assert.equals('張飛 突破 ★3 → ★4', i18n.tr('ui.lobby.toast.breakthrough', '{0} 突破 ★{1} → ★{2}', '張飛', '3', '4'));
+     });
+ 
+diff --git a/tests/ShopMainController.test.ts b/tests/ShopMainController.test.ts
+index 120988ad54..72bdc1c984 100644
+--- a/tests/ShopMainController.test.ts
++++ b/tests/ShopMainController.test.ts
+@@ -101,7 +101,7 @@ export function createShopMainControllerSuite(): TestSuite {
+         assert.isFalse(await controller.tapOffer(0));
+         assert.equals(0, state.spent);
+         assert.equals(0, state.grants);
+-        assert.isTrue(controller.getView().texts.shopNotice.includes('靈玉不足'));
++        assert.isTrue(controller.getView().texts.shopNotice.includes('靈玉不夠'));
+         assert.equals(`靈玉 ${first.price}`, controller.getView().texts.shopRow0Price);
+     });
+ 
+diff --git a/tests/WarehousePanelController.test.ts b/tests/WarehousePanelController.test.ts
+index 20d024fab9..7c2da8280f 100644
+--- a/tests/WarehousePanelController.test.ts
++++ b/tests/WarehousePanelController.test.ts
+@@ -66,7 +66,7 @@ export function createWarehousePanelControllerSuite(): TestSuite {
+     suite.test('擴容失敗時提示靈玉不足與價格，容量不因此改變', () => {
+         const controller = new WarehousePanelController(makeDeps({ expand: () => false }));
+         assert.isFalse(controller.expandSelected());
+-        assert.equals('靈玉不足：擴容需要 50 靈玉', controller.getFlowView().texts.warehouseNotice);
++        assert.equals('靈玉不夠：擴容需要 50 靈玉', controller.getFlowView().texts.warehouseNotice);
+     });
+ 
+     suite.test('layout 節點 id 涵蓋所有 flow key，skin slot 都已定義', () => {
