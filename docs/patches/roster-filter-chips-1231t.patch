@@ -1,0 +1,712 @@
+diff --git a/assets/scripts/ui/components/GeneralListComposite.ts b/assets/scripts/ui/components/GeneralListComposite.ts
+index b26694aeb0..e9091ab825 100644
+--- a/assets/scripts/ui/components/GeneralListComposite.ts
++++ b/assets/scripts/ui/components/GeneralListComposite.ts
+@@ -49,6 +49,11 @@ import { bindAvatarTalk } from '../core/AvatarTalkBubble';
+ import { RETIRE_REVIEW_OPEN_EVENT, type RetireReviewOpenPayload } from '../core/RetireReviewController';
+ import { BATTLE_CAP_DISPLAY, anyStatCapped, powerStatDisplay } from '../../core/systems/StatLayers';
+ import { mountBackButton, type UiBackButtonHandle } from '../kit/UiBackButton';
++import {
++    ROSTER_CHIP_FILTER_DEFAULT_ON, ROSTER_CHIP_ROW_HEIGHT, filterRosterByChip, rosterChipCounts, rosterFactsOf,
++    type RosterChipFacts, type RosterChipId, type RosterPayrollRules,
++} from '../core/GeneralRosterFilter';
++import { loadRosterPayrollRules, mountRosterChipRow, type RosterChipRowHandle } from './GeneralRosterChipRow';
+ 
+ /** 將階列文字：「將階 N・封號」走 ui.rank.level（{0} 將階、{1} 封號）；缺鍵回中文備援 */
+ function rankLevelLabel(rank: number, t: (key: string) => string): string {
+@@ -217,6 +222,14 @@ export class GeneralListComposite extends CompositePanel {
+         hasEquippedGear: (id) => services().session.inventoryRecords.some((record) => record.Item_Type === 'OTHER' && record.equippedBy === id),
+     });
+     private _filterMode: GeneralFilterMode = 'all';
++    /** 篩選鈕列旗標；關閉時不建篩選列、不改版面，行為與原本相同 */
++    public chipFilterEnabled = ROSTER_CHIP_FILTER_DEFAULT_ON;
++    private _rosterChip: RosterChipId = 'all';
++    private _rosterChipRow: RosterChipRowHandle | null = null;
++    private _rosterPayroll: RosterPayrollRules | null = null;
++    /** 篩選鈕點擊串成一條佇列：快速連點時 _repopulate 不會並行，避免列重複或被誤銷毀 */
++    private _rosterChipQueue: Promise<void> = Promise.resolve();
++    private _rosterChipQueued = false;
+     private _sortKey: SortKey | null = null;
+     private _sortAsc     = false;
+     private _headerBaseLabels: Partial<Record<SortKey, string>> = {};
+@@ -291,6 +304,11 @@ export class GeneralListComposite extends CompositePanel {
+             nodeActive: this.node.active,
+         });
+ 
++        if (this.chipFilterEnabled) {
++            this._rosterPayroll = await loadRosterPayrollRules();
++            if (!this.isValid) return;
++        }
++
+         if (!this._isMounted || this._portrait !== (peekOrientation() === 'portrait')) {
+             await this._mountScreen();
+             UCUFLogger.info(LogCategory.LIFECYCLE, '[GeneralListComposite] mount completed', {
+@@ -318,6 +336,8 @@ export class GeneralListComposite extends CompositePanel {
+         this._glossaryPopup = null;
+         this._npcDialogueMenuNode = null;
+         this._headerBaseLabels = {};
++        // 篩選列節點跟著舊畫面一起銷毀，這裡只丟掉參照
++        this._rosterChipRow = null;
+         this._portrait = peekOrientation() === 'portrait';
+         setMaterialScope(this.node, ROSTER_MATERIAL);
+         // 點到空隙不可按到後面的大廳
+@@ -560,6 +580,7 @@ export class GeneralListComposite extends CompositePanel {
+         };
+         await this._syncRosterRows(sorted, bindRow);
+         if (!this.isValid) return;
++        this._syncRosterChipRow(sorted.length);
+         this._syncContentWidth();
+         if (!this._portrait) this._arrangeCards();
+         this._syncBattleCapNote();
+@@ -933,18 +954,65 @@ export class GeneralListComposite extends CompositePanel {
+             this._npcDialogueMenuNode = null;
+             this._npcDialogueContextOptions = [];
+             this._npcDialogueSelectedContext = null;
+-            const tops = generalListTops(this._portrait, false);
++            const tops = this._chipShiftedTops(generalListTops(this._portrait, false));
+             this._setWidgetTop(HEADER_ROW_REL_PATH, tops.header);
+             this._setWidgetTop(LIST_REL_PATH, tops.list);
+             return;
+         }
+ 
+         this._ensureNpcDialogueDevToolbar(listPanel);
+-        const devTops = generalListTops(this._portrait, true);
++        const devTops = this._chipShiftedTops(generalListTops(this._portrait, true));
+         this._setWidgetTop(HEADER_ROW_REL_PATH, devTops.header);
+         this._setWidgetTop(LIST_REL_PATH, devTops.list);
+     }
+ 
++    /** 篩選列開啟時，欄頭列與名冊往下讓出一段；關閉時原樣回傳 */
++    private _chipShiftedTops<T extends { header: number; list: number }>(tops: T): T {
++        if (!this.chipFilterEnabled) return tops;
++        return { ...tops, header: tops.header + ROSTER_CHIP_ROW_HEIGHT, list: tops.list + ROSTER_CHIP_ROW_HEIGHT };
++    }
++
++    /** 篩選鈕列：旗標關閉時不建立；開啟時建一次，之後只刷新計數與選取 */
++    private _syncRosterChipRow(shownCount: number): void {
++        if (!this.chipFilterEnabled) {
++            this._rosterChipRow?.destroy();
++            this._rosterChipRow = null;
++            return;
++        }
++        const listPanel = this.node.getChildByPath(this._mainPath(LIST_PANEL_REL_PATH));
++        if (!listPanel) return;
++        if (!this._rosterChipRow) this._rosterChipRow = mountRosterChipRow(listPanel, (chip) => this._selectRosterChip(chip));
++        const base = this._factionFiltered();
++        const tops = generalListTops(this._portrait, this._npcDialogueDevControls);
++        this._rosterChipRow.update({
++            selected: this._rosterChip,
++            counts: rosterChipCounts(base, this._rosterChipFacts()),
++            showEmpty: this._rosterChip !== 'all' && shownCount === 0,
++            top: tops.header,
++            listTop: this._chipShiftedTops(tops).list,
++            width: listPanel.getComponent(UITransform)?.width ?? 0,
++        });
++    }
++
++    /** 每位武將的篩選事實；filter／count 傳進來的是武將物件，這裡取 id 再查 */
++    private _rosterChipFacts(): (general: GeneralConfig) => RosterChipFacts {
++        const factsById = rosterFactsOf(services().session, this._rosterPayroll);
++        return (general) => factsById(general.id);
++    }
++
++    /** 點篩選鈕：只記下代號並排進佇列，連點多次只會排一次重繪 */
++    private _selectRosterChip(chip: RosterChipId): void {
++        if (chip === this._rosterChip) return;
++        this._rosterChip = chip;
++        if (this._rosterChipQueued) return;
++        this._rosterChipQueued = true;
++        this._rosterChipQueue = this._rosterChipQueue.then(async () => {
++            this._rosterChipQueued = false;
++            if (!this.isValid) return;
++            await this._repopulate();
++        });
++    }
++
+     private _ensureNpcDialogueDevToolbar(listPanel: Node): void {
+         let toolbar = listPanel.getChildByName(NPC_DIALOGUE_TOOLBAR_NAME);
+         if (!toolbar) {
+@@ -1613,8 +1681,9 @@ export class GeneralListComposite extends CompositePanel {
+ 
+     // ── 排序 ─────────────────────────────────────────────────
+ 
+-    private _sortedList(): GeneralConfig[] {
+-        const list = this._allGenerals.filter((general) => {
++    /** 陣營篩選（原本的 filterMode）；篩選鈕計數也以這一批為基準 */
++    private _factionFiltered(): GeneralConfig[] {
++        return this._allGenerals.filter((general) => {
+             switch (this._filterMode) {
+                 case 'player':
+                     return general.faction === 'player';
+@@ -1625,6 +1694,12 @@ export class GeneralListComposite extends CompositePanel {
+                     return true;
+             }
+         });
++    }
++
++    private _sortedList(): GeneralConfig[] {
++        // 篩選鈕只隱藏列：先篩、再排序，所以切換篩選鈕後排序不變
++        const faction = this._factionFiltered();
++        const list = this.chipFilterEnabled ? filterRosterByChip(faction, this._rosterChip, this._rosterChipFacts()) : faction;
+         if (!this._sortKey) return list;
+         // 缺值一律排最後，避免數字與字串混比造成排序錯亂（PROG-2-1882）
+         return sortGenerals(list, this._sortKey, this._sortAsc);
+diff --git a/assets/scripts/ui/components/GeneralRosterChipRow.ts b/assets/scripts/ui/components/GeneralRosterChipRow.ts
+new file mode 100644
+index 0000000000..d7ca5c0065
+--- /dev/null
++++ b/assets/scripts/ui/components/GeneralRosterChipRow.ts
+@@ -0,0 +1,126 @@
++/**
++ * GeneralRosterChipRow — 名冊上方的篩選鈕列（掛載輔助）。
++ *
++ * - 鈕只用 kit 的 mountUiButton；點擊只回報篩選代號，不在這裡掛任何 click handler。
++ * - 文字全走 i18n（key 與繁中備援見 i18n-requests/1228-c-roster-filter.json）。
++ * - 篩選判定與計數不在這裡：見 ui/core/GeneralRosterFilter.ts。
++ */
++import { Label, Node, UITransform, Widget } from 'cc';
++import { services } from '../../core/managers/ServiceLoader';
++import { parseSeasonPayrollConfig } from '../../core/economy/SeasonPayrollRule';
++import { parsePayrollStatusUiParams } from '../../core/economy/PayrollStatusView';
++import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
++import { uiLabel, uiWrite } from '../kit/UiKitNodes';
++import { UI_KIT } from '../kit/UiKitLogic';
++import type { UiButtonView, UiText } from '../kit/UiKitTypes';
++import {
++    ROSTER_CHIP_GAP, ROSTER_CHIP_IDS, ROSTER_CHIP_ROW_HEIGHT, rosterChipSlots,
++    type RosterChipId, type RosterPayrollRules,
++} from '../core/GeneralRosterFilter';
++
++const ROW_NAME = 'RosterChipRow';
++const EMPTY_NAME = 'RosterFilterEmpty';
++const LABEL_KEYS: Record<RosterChipId, { key: string; zhTW: string }> = {
++    all: { key: 'ui.general.roster_filter.all', zhTW: '全部' },
++    sortie: { key: 'ui.general.roster_filter.sortie', zhTW: '可出戰' },
++    academyOrMission: { key: 'ui.general.roster_filter.academy_or_mission', zhTW: '學府中或有任務' },
++    arrearsOrLeaving: { key: 'ui.general.roster_filter.arrears_or_leaving', zhTW: '欠薪或快離職' },
++    emptyTally: { key: 'ui.general.roster_filter.empty_tally', zhTW: '有空格沒裝虎符' },
++};
++const EMPTY_TEXT = { key: 'ui.general.roster_filter.empty', zhTW: '沒有符合這個篩選的武將，點「全部」看整份名冊。' };
++
++export interface RosterChipRowView {
++    readonly selected: RosterChipId;
++    readonly counts: Record<RosterChipId, number>;
++    /** 目前篩選沒有任何武將時顯示的一句話 */
++    readonly showEmpty: boolean;
++    /** 篩選列的頂端與名冊列表的頂端（設計單位，相對 listPanel） */
++    readonly top: number;
++    readonly listTop: number;
++    readonly width: number;
++}
++
++export interface RosterChipRowHandle {
++    update(view: RosterChipRowView): void;
++    destroy(): void;
++}
++
++/** 掛在 listPanel 下；onSelect 只會收到篩選代號 */
++export function mountRosterChipRow(listPanel: Node, onSelect: (chip: RosterChipId) => void): RosterChipRowHandle {
++    const row = new Node(ROW_NAME);
++    row.layer = listPanel.layer;
++    listPanel.addChild(row);
++    row.addComponent(UITransform);
++    const widget = row.addComponent(Widget);
++    widget.isAlignLeft = true;
++    widget.isAlignRight = true;
++    widget.isAlignTop = true;
++
++    const empty = new Node(EMPTY_NAME);
++    empty.layer = listPanel.layer;
++    listPanel.addChild(empty);
++    empty.addComponent(UITransform);
++    const emptyWidget = empty.addComponent(Widget);
++    emptyWidget.isAlignTop = true;
++    emptyWidget.isAlignLeft = true;
++    emptyWidget.isAlignRight = true;
++    const emptyLabel: Label = uiLabel(empty, 'Text');
++
++    const buttons = new Map<RosterChipId, UiButtonHandle>();
++    let view: RosterChipRowView | null = null;
++    let alive = true;
++
++    const labelOf = (chip: RosterChipId): string => services().i18n.tr(LABEL_KEYS[chip].key, LABEL_KEYS[chip].zhTW);
++    const buttonView = (chip: RosterChipId, v: RosterChipRowView): UiButtonView => {
++        const text: UiText = { key: 'ui.general.roster_filter.chip', zhTW: '{0} {1}', args: [labelOf(chip), String(v.counts[chip])] };
++        return { id: `general.roster_filter.${chip}`, role: 'secondary', text, selected: v.selected === chip };
++    };
++
++    const draw = (): void => {
++        if (!alive || !view) return;
++        const v = view;
++        widget.top = v.top;
++        widget.updateAlignment();
++        row.getComponent(UITransform)?.setContentSize(v.width, ROSTER_CHIP_ROW_HEIGHT);
++        const slots = rosterChipSlots(v.width, ROSTER_CHIP_IDS.length, ROSTER_CHIP_GAP);
++        ROSTER_CHIP_IDS.forEach((chip, i) => {
++            const handle = buttons.get(chip);
++            if (!handle) return;
++            handle.place(slots[i].x, 0, slots[i].width, ROSTER_CHIP_ROW_HEIGHT);
++            handle.update(buttonView(chip, v));
++        });
++        emptyWidget.top = v.listTop + 24;
++        emptyWidget.updateAlignment();
++        empty.active = v.showEmpty;
++        empty.getComponent(UITransform)?.setContentSize(v.width, UI_KIT.bodyFont * 3);
++        uiWrite(emptyLabel, services().i18n.tr(EMPTY_TEXT.key, EMPTY_TEXT.zhTW), { x: 0, y: 0, w: v.width, h: UI_KIT.bodyFont * 3 }, UI_KIT.bodyFont, true);
++    };
++
++    ROSTER_CHIP_IDS.forEach((chip) => {
++        const handle = mountUiButton(row, buttonView(chip, {
++            selected: 'all', counts: { all: 0, sortie: 0, academyOrMission: 0, arrearsOrLeaving: 0, emptyTally: 0 }, showEmpty: false, top: 0, listTop: 0, width: 0,
++        }), (event) => {
++            if (alive && event.type === 'press') onSelect(chip);
++        });
++        buttons.set(chip, handle);
++    });
++
++    return {
++        update: (next) => { view = next; draw(); },
++        destroy: () => {
++            alive = false;
++            buttons.forEach((handle) => handle.destroy());
++            buttons.clear();
++            row.destroy();
++            empty.destroy();
++        },
++    };
++}
++
++/** 讀取欠薪判定用的兩份設定；缺檔或格式不對回 null（欠薪鈕不命中，不影響其他鈕） */
++export async function loadRosterPayrollRules(): Promise<RosterPayrollRules | null> {
++    const resource = services().resource;
++    const config = parseSeasonPayrollConfig(await resource.loadJson<unknown>('data/season-payroll.provisional'));
++    const params = parsePayrollStatusUiParams(await resource.loadJson<unknown>('data/payroll-status-ui.provisional'));
++    return config && params ? { config, params } : null;
++}
+diff --git a/assets/scripts/ui/core/GeneralRosterFilter.ts b/assets/scripts/ui/core/GeneralRosterFilter.ts
+new file mode 100644
+index 0000000000..eec868e292
+--- /dev/null
++++ b/assets/scripts/ui/core/GeneralRosterFilter.ts
+@@ -0,0 +1,113 @@
++/**
++ * GeneralRosterFilter — 名冊篩選鈕（全部／可出戰／學府中或有任務／欠薪或快離職／有空格沒裝虎符）的純邏輯（不依賴 cc）。
++ *
++ * 每一鈕的判定都借用既有函式，這裡不另寫規則：
++ * - 可出戰：GameSession.checkSortieDeployable（GameSession.ts:11474）
++ * - 學府中或有任務：GameSession.isAcademyStudent（:3403）、occupiedGeneralIds（:3410）、hallBusyGeneralIds（:8610）
++ * - 欠薪或快離職：arrearsBadgeView（core/economy/PayrollStatusView.ts:94），沿用個人欠薪徽章的 visible
++ * - 有空格沒裝虎符：equippedTalismanSlot（core/systems/TalismanSlotView.ts:18）回 EMPTY
++ *
++ * 旗標 ROSTER_CHIP_FILTER_DEFAULT_ON 預設 false：關閉時名冊不建篩選列、排序與篩選行為與原本完全相同。
++ */
++import type { SeasonPayrollConfig } from '../../core/economy/SeasonPayrollRule';
++import { arrearsBadgeView, type PayrollStatusUiParams } from '../../core/economy/PayrollStatusView';
++import type { InventoryViews } from '../../core/systems/InventoryProjection';
++import { equippedTalismanSlot } from '../../core/systems/TalismanSlotView';
++
++/** 篩選列預設旗標；false 時名冊完全不走這條路徑 */
++export const ROSTER_CHIP_FILTER_DEFAULT_ON = false;
++
++/** 篩選列高度（設計單位）；開啟時欄頭列與名冊各往下讓出這一段 */
++export const ROSTER_CHIP_ROW_HEIGHT = 96;
++export const ROSTER_CHIP_GAP = 8;
++
++export type RosterChipId = 'all' | 'sortie' | 'academyOrMission' | 'arrearsOrLeaving' | 'emptyTally';
++
++export const ROSTER_CHIP_IDS: readonly RosterChipId[] = ['all', 'sortie', 'academyOrMission', 'arrearsOrLeaving', 'emptyTally'];
++
++/** 單一武將在各篩選鈕下的判定結果 */
++export interface RosterChipFacts {
++    readonly sortieEligible: boolean;
++    readonly academyOrMission: boolean;
++    readonly payrollBadge: boolean;
++    readonly tallySlotEmpty: boolean;
++}
++
++/** 名冊篩選需要的既有狀態來源（GameSession 以結構型別對應，測試用雙胞胎只需實作這些成員） */
++export interface RosterFactsSource {
++    checkSortieDeployable(generalId: string): { eligible: boolean };
++    isAcademyStudent(generalId: string): boolean;
++    occupiedGeneralIds(): ReadonlySet<string>;
++    hallBusyGeneralIds(): readonly string[];
++    readonly payrollPayees: readonly { id: string; arrears: number; warned: boolean; loyalty: number }[];
++    readonly inventoryViews: InventoryViews;
++}
++
++/** 欠薪判定所需的設定（season-payroll 與 payroll-status-ui 兩份 JSON） */
++export interface RosterPayrollRules {
++    readonly config: SeasonPayrollConfig;
++    readonly params: PayrollStatusUiParams;
++}
++
++export function rosterChipMatches(chip: RosterChipId, facts: RosterChipFacts): boolean {
++    switch (chip) {
++        case 'sortie': return facts.sortieEligible;
++        case 'academyOrMission': return facts.academyOrMission;
++        case 'arrearsOrLeaving': return facts.payrollBadge;
++        case 'emptyTally': return facts.tallySlotEmpty;
++        case 'all':
++        default: return true;
++    }
++}
++
++/** 只篩選、不改順序：回傳的陣列保留輸入的原順序，排序由呼叫端在篩選後套用 */
++export function filterRosterByChip<T extends { id: string }>(
++    list: readonly T[],
++    chip: RosterChipId,
++    factsOf: (general: T) => RosterChipFacts,
++): T[] {
++    if (chip === 'all') return list.slice();
++    return list.filter((general) => rosterChipMatches(chip, factsOf(general)));
++}
++
++/** 每顆篩選鈕的人數（以同一批輸入計） */
++export function rosterChipCounts<T extends { id: string }>(
++    list: readonly T[],
++    factsOf: (general: T) => RosterChipFacts,
++): Record<RosterChipId, number> {
++    const counts: Record<RosterChipId, number> = { all: list.length, sortie: 0, academyOrMission: 0, arrearsOrLeaving: 0, emptyTally: 0 };
++    for (const general of list) {
++        const facts = factsOf(general);
++        for (const chip of ROSTER_CHIP_IDS) {
++            if (chip !== 'all' && rosterChipMatches(chip, facts)) counts[chip] += 1;
++        }
++    }
++    return counts;
++}
++
++/**
++ * 建立武將事實查詢。欠薪規則缺設定（rules 為 null）時欠薪鈕一律不命中，其餘照常。
++ * 查詢表在建立時一次算好，同一輪排序與計數不重複掃描存檔。
++ */
++export function rosterFactsOf(source: RosterFactsSource, rules: RosterPayrollRules | null): (generalId: string) => RosterChipFacts {
++    const academyBusy = source.occupiedGeneralIds();
++    const missionBusy = new Set(source.hallBusyGeneralIds());
++    const payees = new Map(source.payrollPayees.map((p) => [p.id, p] as const));
++    return (generalId: string): RosterChipFacts => {
++        const payee = payees.get(generalId);
++        return {
++            sortieEligible: source.checkSortieDeployable(generalId).eligible,
++            academyOrMission: source.isAcademyStudent(generalId) || academyBusy.has(generalId) || missionBusy.has(generalId),
++            payrollBadge: !!payee && !!rules && arrearsBadgeView(payee, rules.config, rules.params).visible,
++            tallySlotEmpty: equippedTalismanSlot(source.inventoryViews, generalId).state === 'EMPTY',
++        };
++    };
++}
++
++/** 篩選列的水平切分：每顆鈕的中心 x 與寬度（以列中心為原點） */
++export function rosterChipSlots(rowWidth: number, count: number, gap = ROSTER_CHIP_GAP): { x: number; width: number }[] {
++    if (count <= 0) return [];
++    const width = Math.max(0, (rowWidth - gap * (count - 1)) / count);
++    const left = -rowWidth / 2 + width / 2;
++    return Array.from({ length: count }, (_, i) => ({ x: left + i * (width + gap), width }));
++}
+diff --git a/i18n-requests/1228-c-roster-filter.json b/i18n-requests/1228-c-roster-filter.json
+new file mode 100644
+index 0000000000..f85dc945f8
+--- /dev/null
++++ b/i18n-requests/1228-c-roster-filter.json
+@@ -0,0 +1,54 @@
++{
++  "task": "1228-c 名冊篩選鈕列",
++  "requests": [
++    {
++      "key": "ui.general.roster_filter.all",
++      "zhTW": "全部",
++      "screen": "武將名冊（上方篩選鈕）",
++      "note": "篩選鈕：全部武將",
++      "maxWidth": 4
++    },
++    {
++      "key": "ui.general.roster_filter.sortie",
++      "zhTW": "可出戰",
++      "screen": "武將名冊（上方篩選鈕）",
++      "note": "篩選鈕：現在可以上戰場的武將",
++      "maxWidth": 4
++    },
++    {
++      "key": "ui.general.roster_filter.academy_or_mission",
++      "zhTW": "學府中或有任務",
++      "screen": "武將名冊（上方篩選鈕）",
++      "note": "篩選鈕：正在學府修業或在大廳任務中的武將",
++      "maxWidth": 8
++    },
++    {
++      "key": "ui.general.roster_filter.arrears_or_leaving",
++      "zhTW": "欠薪或快離職",
++      "screen": "武將名冊（上方篩選鈕）",
++      "note": "篩選鈕：欠薪中，或已快要離開的武將（與欠薪徽章同一判定）",
++      "maxWidth": 7
++    },
++    {
++      "key": "ui.general.roster_filter.empty_tally",
++      "zhTW": "有空格沒裝虎符",
++      "screen": "武將名冊（上方篩選鈕）",
++      "note": "篩選鈕：虎符槽是空的武將",
++      "maxWidth": 8
++    },
++    {
++      "key": "ui.general.roster_filter.chip",
++      "zhTW": "{0} {1}",
++      "screen": "武將名冊（上方篩選鈕）",
++      "note": "篩選鈕文字：{0}＝篩選名稱，{1}＝人數；可調整順序或加單位，但保留兩個參數",
++      "maxWidth": 12
++    },
++    {
++      "key": "ui.general.roster_filter.empty",
++      "zhTW": "沒有符合這個篩選的武將，點「全部」看整份名冊。",
++      "screen": "武將名冊（上方篩選鈕）",
++      "note": "篩選後一個武將都沒有時顯示的一句話",
++      "maxWidth": 40
++    }
++  ]
++}
+diff --git a/tests/GeneralRosterChipFilter.test.ts b/tests/GeneralRosterChipFilter.test.ts
+new file mode 100644
+index 0000000000..7b48c68754
+--- /dev/null
++++ b/tests/GeneralRosterChipFilter.test.ts
+@@ -0,0 +1,242 @@
++/**
++ * GeneralRosterChipFilter — 名冊篩選鈕列（旗標預設關）
++ *
++ * - 純邏輯：計數與篩選只挑列、不改順序；判定借用既有狀態（GeneralRosterFilter.ts）。
++ * - 真的 GeneralListComposite：快速連點篩選鈕不產生重複列；切換篩選後排序不變；旗標關閉時不建篩選列。
++ * services().session 只在本檔內換成 Object.create(原 session) 加覆寫，測完還原。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import {
++    filterRosterByChip, rosterChipCounts, rosterChipSlots, rosterFactsOf, ROSTER_CHIP_FILTER_DEFAULT_ON,
++    type RosterChipFacts, type RosterChipId, type RosterFactsSource,
++} from '../assets/scripts/ui/core/GeneralRosterFilter';
++import { TestSuite, assert } from './TestRunner';
++
++/* eslint-disable @typescript-eslint/no-var-requires, @typescript-eslint/no-explicit-any */
++const root = path.join(__dirname, '..');
++const resources = path.join(root, 'assets/resources');
++
++function ccForRoster(): any {
++    const cc = require('./cc.mock') as any;
++    const deco = (a: unknown) => (typeof a === 'function' ? a : (t: unknown) => t);
++    class Widget extends cc.Widget { static AlignMode = { ONCE: 0, ALWAYS: 1, ON_WINDOW_RESIZE: 2 }; updateAlignment(): void {} }
++    class Sprite extends cc.Sprite { static SizeMode = { CUSTOM: 0, TRIMMED: 1, RAW: 2 }; static Type = { SIMPLE: 0, SLICED: 1, TILED: 2, FILLED: 3 }; }
++    class Layout extends cc.Layout {
++        static HorizontalDirection = { LEFT_TO_RIGHT: 0, RIGHT_TO_LEFT: 1 };
++        static Constraint = { NONE: 0, FIXED_ROW: 1, FIXED_COL: 2 };
++        static AxisDirection = { HORIZONTAL: 0, VERTICAL: 1 };
++        updateLayout(): void {}
++    }
++    class ScrollView { static EventType = { SCROLLING: 'scrolling' }; content: unknown = null; getScrollOffset() { return { x: 0, y: 0 }; } scrollToOffset(): void {} scrollToTop(): void {} stopAutoScroll(): void {} }
++    class ScrollBar { static Direction = { HORIZONTAL: 0, VERTICAL: 1 }; setScrollView(): void {} show(): void {} hide(): void {} }
++    class Mask { static Type = { RECT: 0, GRAPHICS_RECT: 0, ELLIPSE: 1, GRAPHICS_ELLIPSE: 1, GRAPHICS_STENCIL: 0 }; }
++    return Object.assign(
++        { View: { EventType: {} }, view: { on: () => undefined, off: () => undefined, getVisibleSize: () => ({ width: 2400, height: 1080 }), getDesignResolutionSize: () => ({ width: 1920, height: 1080 }) } },
++        cc,
++        { _decorator: { ccclass: deco, property: () => () => undefined, requireComponent: () => (t: unknown) => t, executeInEditMode: deco } },
++        { Widget, Sprite, Layout, ScrollView, ScrollBar, Mask: cc.Mask ?? Mask },
++        { resources: { load: (...args: any[]) => { args[args.length - 1](new Error('測試環境不載資源')); }, get: () => null } },
++    );
++}
++
++function loadRoster(): { cc: any; services: () => any; orientation: any; GeneralListComposite: any } {
++    const Module = require('module');
++    const cc = ccForRoster();
++    const load = Module._load;
++    const ours = (k: string) => /[\\/]assets[\\/]scripts[\\/]/.test(k);
++    const cached: Record<string, unknown> = {};
++    for (const k of Object.keys(require.cache)) if (ours(k)) { cached[k] = require.cache[k]; delete require.cache[k]; }
++    Module._load = function (this: unknown, request: string, ...rest: unknown[]) {
++        return request === 'cc' ? cc : load.apply(this, [request, ...rest]);
++    };
++    try {
++        return {
++            cc,
++            services: require('../assets/scripts/core/managers/ServiceLoader').services,
++            orientation: require('../assets/scripts/ui/core/OrientationManager'),
++            GeneralListComposite: require('../assets/scripts/ui/components/GeneralListComposite').GeneralListComposite,
++        };
++    } finally {
++        Module._load = load;
++        for (const k of Object.keys(require.cache)) if (ours(k)) delete require.cache[k];
++        Object.assign(require.cache, cached);
++    }
++}
++
++/** 把 mock Node 的排序與 active 換成真的（只在這個測試期間） */
++function patchNodeOrdering(NodeCls: any): () => void {
++    const proto = NodeCls.prototype;
++    const savedActive = Object.getOwnPropertyDescriptor(proto, 'active');
++    const savedSibling = Object.getOwnPropertyDescriptor(proto, 'setSiblingIndex');
++    Object.defineProperty(proto, 'active', {
++        configurable: true,
++        get(this: any) { return this.__active !== false; },
++        set(this: any, v: boolean) { this.__active = v; },
++    });
++    proto.setSiblingIndex = function (this: any, index: number) {
++        const list: any[] = this.parent?.children;
++        if (!list) return;
++        const from = list.indexOf(this);
++        list.splice(from, 1);
++        list.splice(Math.min(index, list.length), 0, this);
++    };
++    return () => {
++        if (savedActive) Object.defineProperty(proto, 'active', savedActive); else delete proto.active;
++        if (savedSibling) Object.defineProperty(proto, 'setSiblingIndex', savedSibling); else delete proto.setSiblingIndex;
++    };
++}
++
++/** 測試用的既有狀態：每位武將的判定由 id 決定，型別對應 RosterFactsSource */
++function fakeSource(table: Record<string, Partial<RosterChipFacts>>): RosterFactsSource {
++    const facts = (id: string): RosterChipFacts => ({ sortieEligible: false, academyOrMission: false, payrollBadge: false, tallySlotEmpty: false, ...table[id] });
++    return {
++        checkSortieDeployable: (id) => ({ eligible: facts(id).sortieEligible }),
++        isAcademyStudent: (id) => facts(id).academyOrMission,
++        occupiedGeneralIds: () => new Set<string>(),
++        hallBusyGeneralIds: () => [],
++        payrollPayees: Object.keys(table).filter((id) => facts(id).payrollBadge).map((id) => ({ id, arrears: 2, warned: false, loyalty: 50 })),
++        inventoryViews: { talismans: {} } as unknown as RosterFactsSource['inventoryViews'],
++    };
++}
++
++async function run(body: (ctx: { panel: any; generals: any[]; session: any }) => Promise<void>): Promise<void> {
++    const env = loadRoster();
++    const restore = patchNodeOrdering(env.cc.Node);
++    const s = env.services();
++    const savedLoad = s.resource.loadJson;
++    const savedSession = s.session;
++    try {
++        s.resource.loadJson = async (p: string) => JSON.parse(fs.readFileSync(path.join(resources, `${p}.json`), 'utf8'));
++        s.resource.loadSpriteFrame = async () => null;
++        env.orientation.peekOrientation = () => 'landscape';
++
++        const parent = new env.cc.Node('Canvas');
++        parent.addComponent(env.cc.UITransform).setContentSize(2400, 1080);
++        const node = new env.cc.Node('GeneralList');
++        parent.addChild(node);
++        const panel = node.addComponent(env.GeneralListComposite);
++        panel.chipFilterEnabled = true;
++
++        const raw = JSON.parse(fs.readFileSync(path.join(resources, 'data/generals.json'), 'utf8')).slice(0, 6);
++        const ages = [30, 10, 50, 20, 40, 60];
++        const generals = raw.map((g: any, i: number) => ({ ...g, age: ages[i], faction: 'player' }));
++        const table: Record<string, Partial<RosterChipFacts>> = {
++            [generals[0].id]: { sortieEligible: true },
++            [generals[1].id]: { sortieEligible: true, academyOrMission: true },
++            [generals[2].id]: { payrollBadge: true },
++            [generals[3].id]: { tallySlotEmpty: true, sortieEligible: true },
++            [generals[4].id]: { academyOrMission: true },
++        };
++        // 篩選判定換成測試表；其他 session 成員沿用原本的物件
++        const double = Object.create(savedSession);
++        for (const [key, value] of Object.entries(fakeSource(table))) {
++            Object.defineProperty(double, key, { value, configurable: true, writable: true, enumerable: true });
++        }
++        s.session = double;
++
++        await body({ panel, generals, session: s.session });
++    } finally {
++        s.session = savedSession;
++        s.resource.loadJson = savedLoad;
++        restore();
++    }
++}
++
++const idsOf = (list: readonly { id: string }[]) => list.map((g) => g.id).join(',');
++const visibleIds = (panel: any) => panel._avatarRows.map((e: any) => e.generalId).join(',');
++
++export function createGeneralRosterChipFilterSuite(): TestSuite {
++    const suite = new TestSuite('GeneralRosterChipFilter（名冊篩選鈕列）');
++
++    suite.test('旗標預設關閉', () => {
++        assert.isFalse(ROSTER_CHIP_FILTER_DEFAULT_ON, '篩選鈕列預設應關閉');
++    });
++
++    suite.test('計數：每顆鈕只算符合的人，「全部」等於整批人數', () => {
++        const list = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
++        const facts: Record<string, RosterChipFacts> = {
++            a: { sortieEligible: true, academyOrMission: false, payrollBadge: true, tallySlotEmpty: false },
++            b: { sortieEligible: true, academyOrMission: true, payrollBadge: false, tallySlotEmpty: true },
++            c: { sortieEligible: false, academyOrMission: false, payrollBadge: false, tallySlotEmpty: false },
++        };
++        const counts = rosterChipCounts(list, (g) => facts[g.id]);
++        assert.equals(3, counts.all, '全部');
++        assert.equals(2, counts.sortie, '可出戰');
++        assert.equals(1, counts.academyOrMission, '學府中或有任務');
++        assert.equals(1, counts.arrearsOrLeaving, '欠薪或快離職');
++        assert.equals(1, counts.emptyTally, '有空格沒裝虎符');
++    });
++
++    suite.test('篩選只挑列、保留輸入順序（不在這裡重排）', () => {
++        const list = [{ id: 'x' }, { id: 'y' }, { id: 'z' }];
++        const picked = filterRosterByChip(list, 'sortie', (g) => ({
++            sortieEligible: g.id !== 'y', academyOrMission: false, payrollBadge: false, tallySlotEmpty: false,
++        }));
++        assert.equals('x,z', idsOf(picked), '保留原順序');
++        assert.equals('x,y,z', idsOf(filterRosterByChip(list, 'all', () => ({ sortieEligible: false, academyOrMission: false, payrollBadge: false, tallySlotEmpty: false }))));
++    });
++
++    suite.test('既有狀態借用：欠薪鈕以 payee 判定；缺設定時不命中', () => {
++        const source = fakeSource({ p: { payrollBadge: true } });
++        const noRules = rosterFactsOf(source, null);
++        assert.isFalse(noRules('p').payrollBadge, '缺設定時欠薪鈕不命中');
++        const sortie = rosterFactsOf(source, null)('p');
++        assert.isFalse(sortie.sortieEligible, '可出戰沿用 checkSortieDeployable');
++        assert.isTrue(rosterFactsOf(fakeSource({ q: { tallySlotEmpty: true } }), null)('q').tallySlotEmpty, '虎符空格沿用 equippedTalismanSlot');
++    });
++
++    suite.test('篩選列切分：寬度平均、中心對稱', () => {
++        const slots = rosterChipSlots(500, 5, 0);
++        assert.equals(5, slots.length, '5 顆');
++        assert.equals(100, slots[0].width, '每顆寬度');
++        assert.equals(-200, slots[0].x, '第一顆中心');
++        assert.equals(200, slots[4].x, '最後一顆中心');
++    });
++
++    suite.test('快速連點篩選鈕：沒有重複列，列數等於可見人數', () => run(async ({ panel, generals }) => {
++        await panel.show(generals);
++        const chips: RosterChipId[] = ['sortie', 'academyOrMission', 'all', 'emptyTally', 'sortie', 'arrearsOrLeaving', 'sortie'];
++        for (let round = 0; round < 3; round++) {
++            for (const chip of chips) panel._selectRosterChip(chip);
++            await panel._rosterChipQueue;
++        }
++        await panel._rosterChipQueue;
++        const content = panel.node.getChildByPath(panel._mainPath('MainContainer/ListPanel/DataList/view/Content'));
++        const nodes: unknown[] = content.children;
++        assert.equals(new Set(nodes).size, nodes.length, '內容節點不應有重複節點');
++        assert.equals(generals.length, panel._renderedRowsByGeneralId.size, '每位武將只對應一列');
++        assert.isTrue(panel._avatarRows.every((e: any) => new Set(panel._avatarRows.map((x: any) => x.generalId)).has(e.generalId)), '可見列不重複');
++        const expected = [generals[0], generals[1], generals[3]].map((g: any) => g.id).sort().join(',');
++        assert.equals(expected, visibleIds(panel).split(',').sort().join(','), '最後選「可出戰」時只顯示可出戰的人');
++    }));
++
++    suite.test('切換篩選後排序不變：依年齡升冪，篩選前後同一順序', () => run(async ({ panel, generals }) => {
++        await panel.show(generals);
++        panel._sortKey = 'age';
++        panel._sortAsc = true;
++        await panel._repopulate();
++        const sortedAll = generals.slice().sort((a: any, b: any) => a.age - b.age).map((g: any) => g.id);
++        assert.equals(sortedAll.join(','), visibleIds(panel), '全部時依年齡升冪');
++
++        panel._selectRosterChip('sortie');
++        await panel._rosterChipQueue;
++        const sortieIds = [generals[0].id, generals[1].id, generals[3].id];
++        const sortieExpected = sortedAll.filter((id: string) => sortieIds.includes(id));
++        assert.equals(sortieExpected.join(','), visibleIds(panel), `可出戰時仍依年齡升冪 got=${visibleIds(panel)} want=${sortieExpected.join(',')} ages=${generals.map((g: any) => g.age).join(',')}`);
++
++        panel._selectRosterChip('all');
++        await panel._rosterChipQueue;
++        assert.equals(sortedAll.join(','), visibleIds(panel), '切回全部後順序與原先相同');
++    }));
++
++    suite.test('旗標關閉：不建篩選列，名冊與原本一樣全部顯示', () => run(async ({ panel, generals }) => {
++        panel.chipFilterEnabled = false;
++        await panel.show(generals);
++        assert.isTrue(panel._rosterChipRow === null, '關閉時不建篩選列');
++        assert.equals(generals.length, panel._avatarRows.length, '全部列都可見');
++    }));
++
++    return suite;
++}
