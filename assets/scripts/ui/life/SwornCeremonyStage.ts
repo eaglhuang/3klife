@@ -19,9 +19,9 @@ export interface SwornFaceEntry {
     readonly skin: 'deep' | 'light';
     readonly faceCenter: SwornNormPoint;
     readonly headTop: SwornNormPoint;
-    /** 髮色（十六進位，如 #RRGGBB）；TODO 待量測，暫為 #808080 */
-    readonly hairColor: string;
-    /** 衣色（十六進位）；TODO 待量測，暫為 #808080 */
+    /** 髮色；null = 不染髮（hair color waits for Codex layered art，不憑空填色） */
+    readonly hairColor: string | null;
+    /** 衣色（十六進位，取自 chibi 圖身體區採樣）；無圖者暫為 #808080 */
     readonly clothColor: string;
 }
 
@@ -36,8 +36,8 @@ export const SWORN_FACE_DEFAULT: SwornFaceEntry = {
     skin: 'light',
     faceCenter: FACE_CENTER_DEFAULT,
     headTop: HEAD_TOP_DEFAULT,
-    hairColor: '#808080', // TODO 待量測
-    clothColor: '#808080', // TODO 待量測
+    hairColor: null, // hair color waits for Codex layered art
+    clothColor: '#808080', // TODO 無對應 chibi 圖，待量測
 };
 
 /**
@@ -50,33 +50,33 @@ export const SWORN_FACE_DEFAULT: SwornFaceEntry = {
  */
 export const SWORN_FACE_TABLE: Readonly<Record<string, SwornFaceEntry>> = Object.freeze({
     // 已實測座標；膚色 deep（依派工單）
-    zhang_fei: { generalId: 'zhang_fei', name: '張飛', skin: 'deep', faceCenter: { x: 0.50, y: 0.22 }, headTop: { x: 0.50, y: 0.08 }, hairColor: '#808080', clothColor: '#808080' }, // TODO 待量測：髮色、衣色
+    zhang_fei: { generalId: 'zhang_fei', name: '張飛', skin: 'deep', faceCenter: { x: 0.50, y: 0.22 }, headTop: { x: 0.50, y: 0.08 }, hairColor: null, clothColor: '#543f3c' }, // 衣色：chibi 圖採樣；hair color waits for Codex layered art
     // 已實測座標；膚色 light（依派工單）
-    ma_chao: { generalId: 'ma_chao', name: '馬超', skin: 'light', faceCenter: { x: 0.50, y: 0.22 }, headTop: { x: 0.50, y: 0.08 }, hairColor: '#808080', clothColor: '#808080' }, // TODO 待量測：髮色、衣色
+    ma_chao: { generalId: 'ma_chao', name: '馬超', skin: 'light', faceCenter: { x: 0.50, y: 0.22 }, headTop: { x: 0.50, y: 0.08 }, hairColor: null, clothColor: '#956a5a' }, // 衣色：chibi 圖採樣；hair color waits for Codex layered art
     // 已實測座標；膚色 light（依派工單）
-    huang_zhong: { generalId: 'huang_zhong', name: '黃忠', skin: 'light', faceCenter: { x: 0.50, y: 0.22 }, headTop: { x: 0.50, y: 0.08 }, hairColor: '#808080', clothColor: '#808080' }, // TODO 待量測：髮色、衣色
+    huang_zhong: { generalId: 'huang_zhong', name: '黃忠', skin: 'light', faceCenter: { x: 0.50, y: 0.22 }, headTop: { x: 0.50, y: 0.08 }, hairColor: null, clothColor: '#a47755' }, // 衣色：chibi 圖採樣；hair color waits for Codex layered art
     // 已實測座標；膚色待量測（暫填 light）
-    liu_bei: { generalId: 'liu_bei', name: '劉備', skin: 'light', faceCenter: { x: 0.50, y: 0.22 }, headTop: { x: 0.50, y: 0.06 }, hairColor: '#808080', clothColor: '#808080' }, // TODO 待量測：髮色、衣色
+    liu_bei: { generalId: 'liu_bei', name: '劉備', skin: 'light', faceCenter: { x: 0.50, y: 0.22 }, headTop: { x: 0.50, y: 0.06 }, hairColor: null, clothColor: '#827a50' }, // 衣色：chibi 圖採樣；hair color waits for Codex layered art
     // 已實測座標；膚色待量測（暫填 light）
-    guan_yu: { generalId: 'guan_yu', name: '關羽', skin: 'light', faceCenter: { x: 0.66, y: 0.30 }, headTop: { x: 0.66, y: 0.15 }, hairColor: '#808080', clothColor: '#808080' }, // TODO 待量測：髮色、衣色
+    guan_yu: { generalId: 'guan_yu', name: '關羽', skin: 'light', faceCenter: { x: 0.66, y: 0.30 }, headTop: { x: 0.66, y: 0.15 }, hairColor: null, clothColor: '#5c4e3b' }, // 衣色：chibi 圖採樣；hair color waits for Codex layered art
     // 已實測座標；膚色待量測（暫填 light）
-    zhao_yun: { generalId: 'zhao_yun', name: '趙雲', skin: 'light', faceCenter: { x: 0.56, y: 0.25 }, headTop: { x: 0.56, y: 0.11 }, hairColor: '#808080', clothColor: '#808080' }, // TODO 待量測：髮色、衣色
+    zhao_yun: { generalId: 'zhao_yun', name: '趙雲', skin: 'light', faceCenter: { x: 0.56, y: 0.25 }, headTop: { x: 0.56, y: 0.11 }, hairColor: null, clothColor: '#776165' }, // 衣色：chibi 圖採樣；hair color waits for Codex layered art
     // 已實測座標；膚色待量測（暫填 light）
-    cai_yan: { generalId: 'cai_yan', name: '蔡琰', skin: 'light', faceCenter: { x: 0.52, y: 0.22 }, headTop: { x: 0.52, y: 0.07 }, hairColor: '#808080', clothColor: '#808080' }, // TODO 待量測：髮色、衣色
+    cai_yan: { generalId: 'cai_yan', name: '蔡琰', skin: 'light', faceCenter: { x: 0.52, y: 0.22 }, headTop: { x: 0.52, y: 0.07 }, hairColor: null, clothColor: '#b48c7f' }, // 衣色：chibi 圖採樣；hair color waits for Codex layered art
     // 已實測座標；膚色待量測（暫填 light）
-    zhen_ji: { generalId: 'zhen_ji', name: '甄姬', skin: 'light', faceCenter: { x: 0.50, y: 0.22 }, headTop: { x: 0.50, y: 0.06 }, hairColor: '#808080', clothColor: '#808080' }, // TODO 待量測：髮色、衣色
+    zhen_ji: { generalId: 'zhen_ji', name: '甄姬', skin: 'light', faceCenter: { x: 0.50, y: 0.22 }, headTop: { x: 0.50, y: 0.06 }, hairColor: null, clothColor: '#bea1a8' }, // 衣色：chibi 圖採樣；hair color waits for Codex layered art
     // 已實測座標；膚色待量測（暫填 light）
-    da_qiao: { generalId: 'da_qiao', name: '大喬', skin: 'light', faceCenter: { x: 0.52, y: 0.24 }, headTop: { x: 0.52, y: 0.10 }, hairColor: '#808080', clothColor: '#808080' }, // TODO 待量測：髮色、衣色
+    da_qiao: { generalId: 'da_qiao', name: '大喬', skin: 'light', faceCenter: { x: 0.52, y: 0.24 }, headTop: { x: 0.52, y: 0.10 }, hairColor: null, clothColor: '#b6847d' }, // 衣色：chibi 圖採樣；hair color waits for Codex layered art
     // 待量測：座標與膚色（暫填 light）
-    tang_ji: { generalId: 'tang_ji', name: '唐姬', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT, hairColor: '#808080', clothColor: '#808080' }, // TODO 待量測：髮色、衣色
+    tang_ji: { generalId: 'tang_ji', name: '唐姬', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT, hairColor: null, clothColor: '#986767' }, // 衣色：chibi 圖採樣；hair color waits for Codex layered art
     // 待量測：座標與膚色（暫填 light）
-    dong_bai: { generalId: 'dong_bai', name: '董白', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT, hairColor: '#808080', clothColor: '#808080' }, // TODO 待量測：髮色、衣色
+    dong_bai: { generalId: 'dong_bai', name: '董白', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT, hairColor: null, clothColor: '#59414a' }, // 衣色：chibi 圖採樣；hair color waits for Codex layered art
     // 待量測：座標與膚色（暫填 light）
-    cao_hua: { generalId: 'cao_hua', name: '曹華', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT, hairColor: '#808080', clothColor: '#808080' }, // TODO 待量測：髮色、衣色
+    cao_hua: { generalId: 'cao_hua', name: '曹華', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT, hairColor: null, clothColor: '#7d757b' }, // 衣色：chibi 圖採樣；hair color waits for Codex layered art
     // 待量測：座標與膚色（暫填 light）
-    sun_shang_xiang: { generalId: 'sun_shang_xiang', name: '孫尚香', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT, hairColor: '#808080', clothColor: '#808080' }, // TODO 待量測：髮色、衣色
+    sun_shang_xiang: { generalId: 'sun_shang_xiang', name: '孫尚香', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT, hairColor: null, clothColor: '#808080' }, // TODO 無 chibi 圖，衣色待量測；hair color waits for Codex layered art
     // 待量測：座標與膚色（暫填 light）
-    huang_yue_ying: { generalId: 'huang_yue_ying', name: '黃月英', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT, hairColor: '#808080', clothColor: '#808080' }, // TODO 待量測：髮色、衣色
+    huang_yue_ying: { generalId: 'huang_yue_ying', name: '黃月英', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT, hairColor: null, clothColor: '#808080' }, // TODO 無 chibi 圖，衣色待量測；hair color waits for Codex layered art
 });
 
 /** 找不到的武將回傳 SWORN_FACE_DEFAULT。 */
