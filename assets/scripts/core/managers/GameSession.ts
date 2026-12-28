@@ -40,7 +40,7 @@ import { acceptMount, assignMount, currentMountState, mountRecordsOf, mountState
 import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScoutResult, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
 import { buildCityStatusView, buildOfficerPostsView, officerCandidateViews } from '../systems/CityScreenViews';
 import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome, type CityTributeCity } from '../systems/CityTribute';
-import { appointOfficer, appointmentOfGeneral, applyOfficerMulToCities, autoAppointRealm, liveAppointments, officerCityIncomeOf, officerPickerRows, officerPostGeneralOf, removeOfficer, officerChangeCheck, appointmentChanges, type OfficerChangeResult, type OfficerBusyResult, type OfficerCityIncome, type OfficerRosterInput } from '../systems/OfficerAppointModel';
+import { appointOfficer, appointmentOfGeneral, applyOfficerMulToCities, fillEmptyOfficerPosts, liveAppointments, officerCityIncomeOf, officerPickerRows, officerPostGeneralOf, removeOfficer, officerChangeCheck, appointmentChanges, type OfficerChangeResult, type OfficerBusyResult, type OfficerCityIncome, type OfficerRosterInput } from '../systems/OfficerAppointModel';
 import { officialFitOf, officialPostsOfCity, type OfficerAppointments, type OfficerPostCity, type OfficerPostGeneral } from '../systems/OfficerPostSuggest';
 import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
 import { listIntelTiers, rumorEnemyFactorOf } from '../systems/IntelService';
@@ -12316,17 +12316,12 @@ export class GameSession implements AcademyRecordPort {
         };
     }
 
-    /** 全境自動任命（一人一職） */
+    /** 全部自動任命（?cityTribute=1）：只填空位，手動任命保留；回傳這次新任命的格數（旗標關閉為 0） */
     public autoAppointOfficersRealm(): number {
+        if (!cityTributeFlagged()) return 0;
         const before = this.officerAppointments;
-        const candidates = Array.from(this.officerPostGenerals().values()).filter((g) => !this.isLivingInstructor(g.id));
-        let next = autoAppointRealm(this.officerPostCities(), candidates);
-        // 原本在任的活教官文學掾保留
-        for (const [cityId, posts] of Object.entries(before)) {
-            const held = posts[LIVE_TUTOR_OFFICE_ID];
-            if (held && this.isLivingInstructor(held)) next = appointOfficer(next, cityId, LIVE_TUTOR_OFFICE_ID, held);
-        }
-        this._officerAppointments = next;
+        const r = fillEmptyOfficerPosts(this.officerPostCities(), Array.from(this.officerPostGenerals().values()), before, CITY_TRIBUTE_TUNING, (id) => this.isLivingInstructor(id));
+        this._officerAppointments = r.appointments;
         return appointmentChanges(before, this._officerAppointments);
     }
 

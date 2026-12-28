@@ -16,6 +16,7 @@ import {
     officialIncomeMulOf,
     officialPostsOfCity,
     officerPostBlockReason,
+    officerPostCityOrder,
     withOfficialIncomeMul,
     type OfficerAppointments,
     type OfficerPostCity,
@@ -217,6 +218,35 @@ export function applyOfficerMulToCities(cities: readonly CityTributeCity[], appo
 export function autoAppointRealm(cities: readonly OfficerPostCity[], generals: readonly OfficerPostGeneral[], tuning: CityTributeTuning = CITY_TRIBUTE_TUNING): OfficerAppointments {
     const suggestion = autoAppointOfficers(cities, generals, undefined, tuning);
     return suggestion.appointments;
+}
+
+/**
+ * 全部自動任命（只填空位）：現有任命（玩家手動的）原樣保留，只在沒人的開放官職上，從尚未任職、可派的武將挑適合度最高者（同分取 id 較小）。
+ * 活教官（isTeacher）只能任文學掾；沒人可派的格子維持當地官吏。filled 為這次新任命的格數。
+ */
+export function fillEmptyOfficerPosts(cities: readonly OfficerPostCity[], generals: readonly OfficerPostGeneral[], existing: OfficerAppointments, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING, isTeacher: (generalId: string) => boolean = () => false): { appointments: OfficerAppointments; filled: number } {
+    let next: OfficerAppointments = existing;
+    let filled = 0;
+    const pool = generals.slice().sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    for (const city of officerPostCityOrder(cities, tuning)) {
+        for (const post of officialPostsOfCity(city, tuning)) {
+            if (next[city.cityId]?.[post.id] !== undefined) continue;
+            let best: OfficerPostGeneral | null = null;
+            let bestFit = -1;
+            for (const g of pool) {
+                if (officerPostBlockReason(g) !== null) continue;
+                if (appointmentOfGeneral(next, g.id) !== null) continue;
+                if (isTeacher(g.id) && post.id !== TEACHER_POST_ID) continue;
+                const fit = officialFitOf(post, g.stats);
+                if (fit > bestFit) { best = g; bestFit = fit; }
+            }
+            if (best !== null) {
+                next = appointOfficer(next, city.cityId, post.id, best.id);
+                filled++;
+            }
+        }
+    }
+    return { appointments: next, filled };
 }
 
 /** 任命表裡的人數（畫面標題用） */

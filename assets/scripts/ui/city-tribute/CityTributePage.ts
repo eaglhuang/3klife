@@ -31,8 +31,21 @@ function label(host: Node, name: string, value: string, box: UiBox, font: number
     uiInk(l, uiMaterial(host), bold);
 }
 
+/**
+ * 總表底部的「全部自動任命」（?cityTribute=1 才給）：hold 壓住存檔、autoAppoint 回傳新任命格數、toast 顯示結果。
+ * 按下後：壓住存檔 → 自動任命 → 放行存檔 → 重畫 → 吐司。
+ */
+export interface CityTributeTableActions {
+    hold(): () => Promise<void>;
+    autoAppoint(): number;
+    toast(message: string): void;
+}
+
+const AUTO_APPOINT_W = 132;
+const AUTO_APPOINT_H = 44;
+
 /** 開總表；同鍵已開著時 kit 回傳原本那個。關閉時 destroy，列與捲動一起釋放 */
-export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot, tr: CityTributeTr): UiPopupHandle {
+export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot, tr: CityTributeTr, actions?: CityTributeTableActions): UiPopupHandle {
     const model: CityTributeTableModel = cityTributeTableModel(snapshot.outlook, cityTributeNameOf(tr), tr);
     const flat = tr('ui.city_tribute_table.flat', '持平');
     const words = {
@@ -48,6 +61,7 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
     let h = 0;
     /** 目前展開的那一列（同一時間只一列）；重畫、轉向都保留 */
     let expandedId: string | null = null;
+    let open = true;
 
     const drawRow = (host: Node, row: CityTributeTableRow, slot: CityTributeRowSlot, L: CityTributeTableLayout, rw: number): void => {
         const at = (b: CityTributeBox): UiBox => centered(rw, slot.h, b);
@@ -110,16 +124,34 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
         label(total, 'TotalGrainDiff', cityTributeDiffText(t.grainArrow, t.grainDiff, flat), inner(L.cols.grain.left, top + 20, L.cols.grain.w, 16), L.font.sub, false);
 
         const footer = uiNode(body, 'Footer');
-        const fb = (top: number, fh: number): UiBox => centered(w, h, { left: L.margin, top, w: L.footer.w, h: fh });
+        // 有按鈕時，文字欄讓出右邊的按鈕位
+        const textW = actions ? L.footer.w - AUTO_APPOINT_W - 8 : L.footer.w;
+        const fb = (top: number, fh: number): UiBox => centered(w, h, { left: L.margin, top, w: textW, h: fh });
         label(footer, 'Forecast', model.forecastLine, fb(L.footer.top, 30), L.font.sub, false, true);
         if (model.lostLine) label(footer, 'Lost', model.lostLine, fb(L.footer.top + 32, 16), L.font.sub, false, true);
+        if (actions) {
+            const bb = centered(w, h, { left: L.margin + L.footer.w - AUTO_APPOINT_W, top: L.footer.top + (L.footer.h - AUTO_APPOINT_H) / 2, w: AUTO_APPOINT_W, h: AUTO_APPOINT_H });
+            const btn = mountUiButton(footer, { id: 'city_tribute.auto_appoint', role: 'secondary', text: { key: 'ui.city_tribute_table.auto_appoint', zhTW: '全部自動任命' } }, (event) => {
+                if (event.type !== 'press') return;
+                const release = actions.hold();
+                const n = actions.autoAppoint();
+                void release().then(() => {
+                    if (!open) return;
+                    draw();
+                    actions.toast(n > 0
+                        ? tr('ui.city_tribute_table.auto_appoint.done', '全部自動任命完成：新任命 {0} 個官職', String(n))
+                        : tr('ui.city_tribute_table.auto_appoint.none', '沒有可以任命的空缺官職'));
+                });
+            });
+            btn.place(bb.x, bb.y, bb.w, bb.h);
+        }
     };
 
     const popup = mountUiPopup(parent, {
         key: 'cityTributeTable', size: 'full', title: { key: 'ui.city_tribute_table.title', zhTW: '各城收益總表' },
         close: { corner: true, mask: false }, back: false,
     }, (event) => {
-        if (event.type === 'close') { popup.destroy(); return; }
+        if (event.type === 'close') { open = false; popup.destroy(); return; }
         if (event.type === 'relayout') { w = event.width; h = event.height; draw(); }
     });
     body = uiNode(popup.content, 'CityTributeBody');

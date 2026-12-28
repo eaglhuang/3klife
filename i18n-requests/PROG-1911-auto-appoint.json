@@ -1,0 +1,26 @@
+{
+  "task": "PROG-1911-auto-appoint",
+  "requests": [
+    {
+      "key": "ui.city_tribute_table.auto_appoint",
+      "zhTW": "全部自動任命",
+      "screen": "city-tribute-table",
+      "maxWidth": 6,
+      "note": "各城收益總表底部按鈕（?cityTribute=1）：只填空缺官職，手動任命保留。"
+    },
+    {
+      "key": "ui.city_tribute_table.auto_appoint.done",
+      "zhTW": "全部自動任命完成：新任命 {0} 個官職",
+      "screen": "city-tribute-table",
+      "maxWidth": 30,
+      "note": "吐司；{0} 為這次新任命的格數。"
+    },
+    {
+      "key": "ui.city_tribute_table.auto_appoint.none",
+      "zhTW": "沒有可以任命的空缺官職",
+      "screen": "city-tribute-table",
+      "maxWidth": 30,
+      "note": "吐司；沒有空缺或沒有可派武將時。"
+    }
+  ]
+}

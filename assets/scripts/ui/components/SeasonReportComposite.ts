@@ -10,6 +10,7 @@ import { _decorator, Component, UITransform, Widget } from 'cc';
 import { bindPopupEscape } from '../core/PopupEscape';
 import { ensureTopmostPopupGuard } from './TopmostPopupGuard';
 import { services } from '../../core/managers/ServiceLoader';
+import { cityTributeFlagged } from '../../core/systems/CityTribute';
 import { mountReadingPage, type ReadingPageHandle } from '../reading/ReadingPage';
 import { CITY_TRIBUTE_ACTION, seasonReportReading } from '../reading/SeasonReportReading';
 import { openCityTributeTable } from '../city-tribute/CityTributePage';
@@ -95,7 +96,14 @@ export class SeasonReportComposite extends Component {
         const host = this.node.parent;
         if (!snapshot || !host) return;
         const i18n = services().i18n;
-        openCityTributeTable(host, snapshot, (key, zhTW, ...args) => i18n.tr(key, zhTW, ...args));
+        const session = services().session;
+        // 全部自動任命只在 ?cityTribute=1 出現；存檔走季報同一個壓存檔入口
+        const actions = cityTributeFlagged() ? {
+            hold: () => session.holdActionSaves(),
+            autoAppoint: () => session.autoAppointOfficersRealm(),
+            toast: (message: string) => services().event.emit('SHOW_TOAST', { message, duration: 3 }),
+        } : undefined;
+        openCityTributeTable(host, snapshot, (key, zhTW, ...args) => i18n.tr(key, zhTW, ...args), actions);
     }
 
     private _close(): void {
