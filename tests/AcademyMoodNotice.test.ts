@@ -2,7 +2,7 @@
  * AcademyMoodNotice.test.ts — 學府心情低落提示單元測試：分段邊界、缺值、建議歇息門檻。
  */
 import { assert, TestSuite } from './TestRunner';
-import { MOOD_NOTICE_LOW_TIER_ID, moodNotice } from '../assets/scripts/core/systems/nurture/AcademyMoodNotice';
+import { isMoodLowTier, MOOD_NOTICE_LOW_TIER_ID, moodNotice } from '../assets/scripts/core/systems/nurture/AcademyMoodNotice';
 import { ACADEMY_FATIGUE_RULES } from '../assets/scripts/core/systems/nurture/AcademyFatigue';
 import { moodStageGainPct } from '../assets/scripts/core/systems/nurture/AcademyMood';
 
@@ -27,6 +27,13 @@ export function createAcademyMoodNoticeSuite(): TestSuite {
         assert.isTrue(moodNotice(50, warn).suggestRest, '達門檻建議歇息');
         assert.isFalse(moodNotice(50, warn - 1).suggestRest, '未達不建議');
         assert.equals(0, moodNotice(50, -3).consecutiveTraining, '負數連練視為 0');
+    });
+
+    suite.test('待機台詞：心情落在低落分段（LOW，大寫 id）時回 true；普通以上與缺值回 false', () => {
+        assert.isTrue(isMoodLowTier(10), '低落分段下界 10 取低落台詞');
+        assert.isTrue(isMoodLowTier(29), '低落分段上界 29 取低落台詞');
+        assert.isFalse(isMoodLowTier(30), '30 為普通分段，不取低落台詞');
+        assert.isFalse(isMoodLowTier(undefined), '缺值視為初始值 60，不取低落台詞');
     });
 
     suite.test('低落時收益倍率讀取分段值', () => {
