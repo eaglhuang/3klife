@@ -34,7 +34,7 @@
 - tsc -p tsconfig.test.json --noEmit：0 錯（最終版）。
 - 聚焦測試（LateWorldEvents、WorldEventCatalog、WorldStageNewcomerBuffer、UiSelfDrawGuard）：22 項全過（最終版）。
 - 全套 npm run test:unit：依協調者指示由他人執行，本次未跑。
-- 十年走得完與第二選項：本次未重跑；先前走得完結果（16 件版本，第一選項）見本報告前版，不代表 18 件版。
+- 十年走得完（18 件版、r13、第二選項、gentry 種子 1，1 局）：40 季、卡死 0、例外 0、負糧 0、破產 0；存檔往返差異為既有 roster 欄位（與旗標關閉時相同）。
 
 ## 7. 沒驗到
 - 沒實看畫面（LordInteractionPanel 顯示與標題換行）。
