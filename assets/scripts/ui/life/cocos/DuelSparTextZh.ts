@@ -3,7 +3,7 @@
  */
 export const DUEL_SPAR_ZH: Readonly<Record<string, string>> = {
     'life.qduel.mode.title': '切磋模式',
-    'life.qduel.mode.body': '點到為止：先把對方打到收手線者勝。認真切磋：打到分出勝負。這場不影響傷勢與好感。',
+    'life.qduel.mode.body': '點到為止：先把對方打到收手線者勝，輸方有 10% 機率輕傷（休養一季）。認真切磋：打到分出勝負，輸方可能受傷。子女與未成年不受傷。',
     'life.qduel.mode.serious': '認真切磋',
     'life.qduel.mode.friendly': '點到為止',
     'life.qduel.pick.title': '派誰上場',
@@ -14,7 +14,7 @@ export const DUEL_SPAR_ZH: Readonly<Record<string, string>> = {
     'life.qduel.result.ok': '知道了',
     'life.qduel.result.win': '{0} 勝出（{1} 回合）。',
     'life.qduel.result.draw': '平手（{0} 回合）。',
-    'life.qduel.result.note': '本次只看勝負，傷勢與好感未寫回。',
+    'life.qduel.result.note': '好感已結算；受傷者休養期間不能派出。',
     'life.qduel.block.declined': '對方婉拒了切磋，本次不扣次數。',
     'life.qduel.block.modeDisabled': '死鬥尚未開放。',
     'life.qduel.block.alreadySettled': '這場切磋已經結算過了。',

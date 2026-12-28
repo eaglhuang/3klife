@@ -83,6 +83,8 @@ export interface DuelStageOptions {
     speed?: number;
     /** 每側的頭像（有給就用真頭像；沒給用彩色方塊） */
     avatars?: Partial<Record<DuelSide, SpriteFrame>>;
+    /** 沒有頭像的一側改畫圓形徽章＋這個字（姓氏），不畫方塊 */
+    badges?: Partial<Record<DuelSide, string>>;
 }
 
 export class DuelStageView {
@@ -125,9 +127,16 @@ export class DuelStageView {
             }
             view.seed = side === 'a' ? 11 : 29;
             view.focusDistance = 0;
-            view.setup(color, opts.headH);
             const avatar = opts.avatars?.[side];
-            if (avatar) view.setAvatar(avatar, opts.headH, 0, color, { scale: 1, dy: 0 });
+            const badge = opts.badges?.[side];
+            if (avatar) {
+                view.setup(color, opts.headH);
+                view.setAvatar(avatar, opts.headH, 0, color, { scale: 1, dy: 0 });
+            } else if (badge) {
+                view.setBadge(color, opts.headH, badge);
+            } else {
+                view.setup(color, opts.headH);
+            }
             view.root.active = true;
             view.root.setPosition(-dir * half, 0, 0);
             addChildInherit(this.root, view.root);

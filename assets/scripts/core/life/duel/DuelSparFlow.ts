@@ -109,6 +109,18 @@ export function qDuelEnabled(isPreview: boolean, search: string | null | undefin
     return isPreview === true && new URLSearchParams(search ?? '').get('qduel') === '1';
 }
 
+/** 寫回決定（純函式）：已結算的一場才寫；輕傷寫進任務服務的受傷期（休養 1 季，重傷 2 季）；主角、未成年、子嗣不寫傷。 */
+export interface SparWriteBack {
+    injure: { generalId: string; seasons: number } | null;
+    friendship: boolean;
+}
+
+export function sparWriteBack(o: SparSettleOutcome | null): SparWriteBack {
+    if (!o || !o.started || !o.result) return { injure: null, friendship: false };
+    if (!o.injury || o.exempted) return { injure: null, friendship: true };
+    return { injure: { generalId: o.injury.targetId, seasons: o.injury.level === 'severe' ? 2 : 1 }, friendship: true };
+}
+
 export function sparBlockKey(reason: string | undefined): string {
     return `life.qduel.block.${reason ?? 'capReached'}`;
 }

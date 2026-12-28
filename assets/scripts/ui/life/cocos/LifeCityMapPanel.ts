@@ -41,7 +41,7 @@ import { LifeRadialMenuHost, RADIAL_ZH } from './LifeRadialMenuHost';
 import { DuelSparPanel } from './DuelSparPanel';
 import { PREVIEW } from 'cc/env';
 import { DUEL_SPAR_ZH } from './DuelSparTextZh';
-import { qDuelEnabled, runSparFlow, sparCandidateOf, type SparSourceGeneral } from '../../../core/life/duel/DuelSparFlow';
+import { qDuelEnabled, runSparFlow, sparCandidateOf, sparWriteBack, type SparCandidate, type SparSourceGeneral } from '../../../core/life/duel/DuelSparFlow';
 import { deriveGeneralStage } from '../../../core/systems/GeneralStage';
 import { services } from '../../../core/managers/ServiceLoader';
 import { MaterialPlate } from '../../components/MaterialPlate';
@@ -573,10 +573,21 @@ export class LifeCityMapPanel extends Component {
         const oppReal = layer.realIdOf(lifeId);
         const oppSrc = s.roster.find((g) => g.id === oppReal) as SparSourceGeneral | undefined;
         if (!oppSrc) return false;
+        // 受傷中（任務服務 generalStates.injuredUntil）＝輕傷：接受率 −20%
+        const snap = s.missionService?.getSnapshot();
+        const injuredNow = (id: string): boolean => {
+            const until = snap?.generalStates?.[id]?.injuredUntil;
+            return until !== undefined && s.currentSeasonIndex < until;
+        };
+        const mark = (c: SparCandidate): SparCandidate => {
+            if (injuredNow(c.general.id)) c.general.injury = 'light';
+            return c;
+        };
         const own = s.getDeployableGenerals()
             .filter((g) => g.id !== oppReal)
-            .map((g) => sparCandidateOf(g as SparSourceGeneral, deriveGeneralStage));
+            .map((g) => mark(sparCandidateOf(g as SparSourceGeneral, deriveGeneralStage)));
         if (own.length === 0) return false;
+        const opp = mark(sparCandidateOf(oppSrc, deriveGeneralStage));
         const t = (key: string, ...args: string[]): string => {
             const v = services().i18n.t(key, ...args);
             if (v && v !== key) return v;
@@ -584,17 +595,27 @@ export class LifeCityMapPanel extends Component {
         };
         if (!this.sparPanel) this.sparPanel = new DuelSparPanel(this.node, t);
         const panel = this.sparPanel;
+        let seed = 0;
         void runSparFlow({
             view: panel.view(),
             runner: panel.runner,
             own,
-            opp: sparCandidateOf(oppSrc, deriveGeneralStage),
+            opp,
             quota: { consume: () => s.consumeDuelInteraction() },
             quarter: s.currentSeasonIndex,
             atArena: false,
             affinityOf: (ownId) => s.pairAffinity(ownId, oppReal),
-            seedFor: () => (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0,
+            seedFor: () => (seed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0),
             t,
+        }).then(async (o) => {
+            // 寫回：好感走既有 applyFriendshipAction（含每季上限）；輕傷走任務服務的受傷期（同 requestId 冪等）
+            const wb = sparWriteBack(o);
+            if (!wb.friendship && !wb.injure) return;
+            if (wb.friendship) s.applyFriendshipAction('life_auto_greet', oppReal);
+            if (wb.injure) {
+                await s.missionService?.injureGeneral({ requestId: `duel:${seed}:${s.currentSeasonIndex}`, generalId: wb.injure.generalId, seasons: wb.injure.seasons });
+            }
+            if (s.hasSaveService) await s.save();
         }).catch(() => undefined);
         return true;
     }

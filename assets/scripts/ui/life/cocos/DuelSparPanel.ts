@@ -213,11 +213,15 @@ export class DuelSparPanel {
             const avatars: Partial<Record<DuelSide, SpriteFrame>> = {};
             if (fa) avatars.a = fa;
             if (fb) avatars.b = fb;
+            const badges: Partial<Record<DuelSide, string>> = {};
+            if (!fa) badges.a = pair.ownName.charAt(0);
+            if (!fb) badges.b = pair.oppName.charAt(0);
             const ok = stage.start(o.result!, {
                 headH: 80,
                 colors: [new Color(110, 170, 230, 255), new Color(232, 120, 90, 255)],
                 speed: 1,
                 avatars,
+                badges,
             }, finish);
             if (!ok) finish();
         });
