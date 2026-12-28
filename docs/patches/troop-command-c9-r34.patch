@@ -1,0 +1,269 @@
+diff --git a/assets/resources/data/troop-command.provisional.json b/assets/resources/data/troop-command.provisional.json
+index f9ed550041..1990e0a841 100644
+--- a/assets/resources/data/troop-command.provisional.json
++++ b/assets/resources/data/troop-command.provisional.json
+@@ -1,8 +1,9 @@
+ {
+     "status": "provisional-c9",
+-    "note": "統軍加成（provisional，c9 方向）。乘數 = 1 + min(totalCap, (Σ min(cap_i, coef_i × x_i)) × r)，r = (str＋int＋lea)／abilityBase（養成加成乘在武將自己的能力上）。學府、名聲、官階、裝備、奧義、戰功 coef 1，其餘 0（精力係數 0）；單項 cap 0.5，totalCap 3.0；abilityBase 204＝273 位史實武將中位數。全部為暫定值，見 docs/reports/troop-command-c9-1231.md。norm 為數值來源的正規化除數（x = raw / norm，夾在 0～1）。",
++    "note": "統軍加成（provisional，c9 方向）。乘數 = 1 + min(totalCap, (Σ min(cap_i, coef_i × x_i)) × r)，r = (str＋int＋lea)／abilityBase（養成加成乘在武將自己的能力上）。學府、名聲、官階、裝備、奧義、戰功 coef 1，其餘 0（精力係數 0）；單項 cap 0.5，totalCap 3.0；abilityBase 204＝273 位史實武將中位數。luckScale 0.5＝運氣縮一半（控制器與命中暴擊亂數向 0.5 收縮），只在統軍預覽開時生效（暫定）。全部為暫定值，見 docs/reports/troop-command-c9-1231.md。norm 為數值來源的正規化除數（x = raw / norm，夾在 0～1）。",
+     "totalCap": 3.0,
+     "abilityBase": 204,
++    "luckScale": 0.5,
+     "tables": {
+         "grade": { "S": 1, "A": 0.75, "B": 0.5, "C": 0.25, "D": 0 },
+         "quality": { "UR": 1, "SSR": 0.75, "SR": 0.5, "R": 0.25 }
+diff --git a/assets/scripts/battle/controllers/BattleController.ts b/assets/scripts/battle/controllers/BattleController.ts
+index 1d3c217013..04c2effc61 100644
+--- a/assets/scripts/battle/controllers/BattleController.ts
++++ b/assets/scripts/battle/controllers/BattleController.ts
+@@ -54,7 +54,7 @@ import { desertVitalityDrain } from '../../core/systems/DesertVitality';
+ import { type HistoricalPairTable } from '../../core/systems/HistoricalPairs';
+ import { siegeMoralePenalty } from '../shared/SiegeMorale';
+ import { hasSwornBrotherInLineup, kinAuraUnitIds, kinLevelBetween, SWORN_DEPLOY_MORALE, type KinLevel, type KinPairLike } from '../../core/systems/KinBattleEffects';
+-import { calculateTroopCommandMultiplier } from '../../core/systems/TroopCommandBonus';
++import { calculateTroopCommandMultiplier, scaleLuck } from '../../core/systems/TroopCommandBonus';
+ import { troopCommandConfig, troopCommandOn } from '../../core/config/TroopCommandSwitch';
+ import { troopCommandInputOfGeneral } from '../shared/TroopCommandInputs';
+ import { applyMoraleFloor } from '../shared/Morale';
+@@ -200,7 +200,7 @@ export class BattleController {
+   private readonly turnManager = new BattleTurnManager();
+   /** 主將忠誠（TRP-09）；null 表示沒有紀錄，不拒令 */
+   private orderLoyalty: number | null = null;
+-  private orderRand: () => number = () => services().session.randomSource();
++  private orderRand: () => number = () => this.battleLuck();
+   /** 本回合是否拒絕部署命令（每回合擲一次） */
+   private orderRefusedThisTurn = false;
+   private readonly flowStateMachine = new BattleFlowStateMachine();
+@@ -269,6 +269,7 @@ export class BattleController {
+     kinLevelBetween: (unitIdA, unitIdB) => this.kinLevelBetweenUnits(unitIdA, unitIdB),
+     refreshKinAura: () => this.refreshKinAura(),
+     getUltimateSpecialRule: (ultimateId) => findUltimateSpecialRule(ultimateId),
++    hitRandom: () => this.battleLuck(),
+     isTroopCounterTacticsEnabled: () => GAME_CONFIG.troopCounterTacticsEnabled && !this.protectedRules,
+     onTroopDefeated: (defeated) => this.awardTroopDefeatFame(defeated.unitId, defeated.faction),
+     getPlayerGeneralUnitId: () => this.playerGeneralUnitId,
+@@ -507,6 +508,15 @@ export class BattleController {
+    * 手動部署、代打、自動代打都經 tryDeployTroop → spawnUnit，所以共用這一個乘數。
+    * 勢力戰接口：目前沒有勢力戰的主將來源，之後由 getGeneral 的對應來源提供。
+    */
++  /**
++   * 控制器亂數（r34，暫定）：仍只取一次戰場種子亂數源；統軍預覽開時把結果向 0.5 收縮（運氣縮一半），
++   * 關閉時原樣回傳，與舊版逐位元相同。敵方 AI 的亂數不經這裡。
++   */
++  private battleLuck(): number {
++    const v = services().session.randomSource();
++    return troopCommandOn() ? scaleLuck(v, troopCommandConfig()) : v;
++  }
++
+   public troopCommandMultiplierOf(faction: Faction): number {
+     if (!troopCommandOn()) return 1;
+     const general = this.state.getGeneral(faction);
+@@ -1372,7 +1382,7 @@ export class BattleController {
+   public attemptRetreat(
+     unitId: string,
+     band: VitalityBand = 'high',
+-    roll: number = services().session.randomSource(),
++    roll: number = this.battleLuck(),
+   ): RetreatResolution | null {
+     const unit = this.state.units.get(unitId);
+     if (!unit) return null;
+@@ -1399,7 +1409,7 @@ export class BattleController {
+    */
+   public configureOrderLoyalty(loyalty: number | null, rand?: () => number): void {
+     this.orderLoyalty = loyalty;
+-    this.orderRand = rand ?? (() => services().session.randomSource());
++    this.orderRand = rand ?? (() => this.battleLuck());
+     this.orderRefusedThisTurn = this.rollOrderRefusal();
+   }
+ 
+@@ -1643,7 +1653,7 @@ export class BattleController {
+       this.state.aiTacticIq,
+       fillTacticNumbers(pickable, metrics),
+       situation,
+-      () => services().session.randomSource(),
++      () => this.battleLuck(),
+     );
+     if (!tacticId) { this.enemyTacticDeclinedFlag = true; return null; }
+     const battleSkillId = this.tacticDefinitionMap.get(tacticId)?.battleSkillId;
+@@ -1745,7 +1755,7 @@ export class BattleController {
+ 
+   public shouldEnemyHoldTactic(): boolean {
+     if (!this.state.aiCanUseTactics) return true;
+-    return aiHoldsTactic(this.state.aiTacticIq, () => services().session.randomSource());
++    return aiHoldsTactic(this.state.aiTacticIq, () => this.battleLuck());
+   }
+ 
+   /** 敵將單次攻擊對指定我方單位的預估傷害（倍率 1、平原；敵方選技與奧義擊殺估算共用） */
+@@ -2299,7 +2309,7 @@ export class BattleController {
+           protection: this.stageProtection,
+           leakHintedLanes: this.leakHintedLanes,
+           defenseEngineerReinforce: this.state.siegeDefender === Faction.Player ? defenseReinforceAllowance(this.defenseBattleConfig, this.state.defenseEngineersReinforced) : 0,
+-          random: () => services().session.randomSource(),
++          random: () => this.battleLuck(),
+           spawnEnemyUnit: (type, lane, depth, unitName) => {
+             const native = unitName === undefined ? this.takeEnemyNativeTally(type) : null;
+             const unit = this.unitSpawner.spawnUnit(type, Faction.Enemy, lane, depth, native?.unitName ?? unitName, { commanded: true });
+@@ -2704,7 +2714,7 @@ export class BattleController {
+   private applyStartOfBattleSceneGambit(): void {
+     resolveBattleTacticBehavior(this.state.battleTactic).applyStartOfBattle(this.state, {
+       // 施放者是場景的施放陣營（state.sceneCaster，預設敵方）；天命取其主將基因，沒有主將時為 0；亂數走戰場種子亂數源
+-      random: () => services().session.randomSource(),
++      random: () => this.battleLuck(),
+       casterGenes: this.state.getGeneral(this.state.sceneCaster)?.genes ?? [],
+     });
+   }
+@@ -2833,7 +2843,7 @@ export class BattleController {
+     }
+     const lanes = tuning.lanePick === 'laneScore'
+       ? this.pickAllyLanesByScore(open, playerCount, tuning.squadSize, cfg.persona ?? {}, tuning.laneWeights)
+-      : pickAllyArrivalLanes(open, playerCount, tuning.squadSize, () => services().session.randomSource());
++      : pickAllyArrivalLanes(open, playerCount, tuning.squadSize, () => this.battleLuck());
+     for (const lane of lanes) {
+       const unit = this.unitSpawner.spawnUnit(cfg.troop, Faction.Player, lane, 0, cfg.generalName, { militia: tuning.militia });
+       this.turnManager.markUnitDeployed(unit.id);
+@@ -3027,7 +3037,7 @@ export class BattleController {
+   private randomInt(min: number, max: number): number {
+     if (max <= min) return min;
+     // 地塊增益的位置／種類走存檔種子亂數源（Q25），測試才能固定
+-    return Math.floor(services().session.randomSource() * (max - min + 1)) + min;
++    return Math.floor(this.battleLuck() * (max - min + 1)) + min;
+   }
+ 
+   // ─── 武將單挑系統 ─────────────────────────────────────────────────────────
+diff --git a/assets/scripts/battle/runtime/BattleCombatResolver.ts b/assets/scripts/battle/runtime/BattleCombatResolver.ts
+index 878d7cc306..dc535772dd 100644
+--- a/assets/scripts/battle/runtime/BattleCombatResolver.ts
++++ b/assets/scripts/battle/runtime/BattleCombatResolver.ts
+@@ -72,6 +72,8 @@ export interface BattleCombatAction {
+ export interface BattleCombatResolverContext {
+   readonly state: BattleState;
+   readonly turnManager?: BattleTurnManager;
++  /** 命中與暴擊亂數（r34）：缺值時用戰場種子亂數源；統軍預覽的運氣縮放由呼叫端包進來 */
++  readonly hitRandom?: () => number;
+   getPlayerGeneralUnitId(): string | null;
+   getEnemyGeneralUnitId(): string | null;
+   setPlayerGeneralUnitId(unitId: string | null): void;
+@@ -110,7 +112,9 @@ export class BattleCombatResolver {
+ 
+   private readonly counterAnnouncer = new TroopCounterAnnouncer();
+ 
+-  constructor(private readonly context: BattleCombatResolverContext) {}
++  constructor(private readonly context: BattleCombatResolverContext) {
++    if (context.hitRandom) this.hitRandom = context.hitRandom;
++  }
+ 
+   /** 部隊所在格的適性修正：取同陣營主將的兵種 / 地形 / 天氣適性（PROG-2-0071） */
+   /** 虎符部隊的攻擊乘數：星級 × 同陣營在場 Set 的攻擊加成（PROG-2-0574）× 被動地形加成（PROG-2-1433）；非虎符單位恆為 1 */
+diff --git a/assets/scripts/core/systems/TroopCommandBonus.ts b/assets/scripts/core/systems/TroopCommandBonus.ts
+index c9d1e5e21a..4ff6014487 100644
+--- a/assets/scripts/core/systems/TroopCommandBonus.ts
++++ b/assets/scripts/core/systems/TroopCommandBonus.ts
+@@ -69,6 +69,8 @@ export interface TroopCommandConfig {
+     totalCap: number;
+     /** 能力比基準（c9，暫定）：r＝(str＋int＋lea)／abilityBase；缺值或 0 時 r＝1 */
+     abilityBase?: number;
++    /** 運氣縮放係數（暫定，r34）：亂數 v 收成 0.5＋(v−0.5)×luckScale；缺值或 ≥1 時不縮。只在統軍預覽開時由戰場呼叫。 */
++    luckScale?: number;
+     /** 列舉表：學府等第、虎符品質 → 強度 0～1 */
+     tables: {
+         grade: Record<string, number>;
+@@ -269,6 +271,17 @@ export function calculateTroopCommandMultiplier(
+     return { multiplier: 1 + total, sum, total, totalCapped: sum > totalCap, items };
+ }
+ 
++/**
++ * 運氣縮放（r34，暫定）：把一個 0～1 亂數向 0.5 收縮，v → 0.5＋(v−0.5)×k。
++ * k 缺值、非有限、為負或 ≥1 時原樣回傳（不縮）。結果仍落在 [0, 1)。
++ * 只被戰場的亂數來源呼叫，且只在 troopCommandOn() 為真時呼叫；不多取亂數，不改變取數順序。
++ */
++export function scaleLuck(v: number, config: TroopCommandConfig = TROOP_COMMAND_CONFIG): number {
++    const k = config.luckScale;
++    if (typeof k !== 'number' || !Number.isFinite(k) || k < 0 || k >= 1) return v;
++    return 0.5 + (v - 0.5) * k;
++}
++
+ /** 裝備來源的輸入：把已穿戴的裝備（applyEquipBonuses 規則）合入後，取各屬性的增量總和。 */
+ export function equipmentGainOf(items: readonly Readonly<EquipModifierItem>[]): number {
+     const merged = applyEquipBonuses({}, items);
+diff --git a/tests/TroopCommandBattle.test.ts b/tests/TroopCommandBattle.test.ts
+index b6adbd5ef1..338b064ed7 100644
+--- a/tests/TroopCommandBattle.test.ts
++++ b/tests/TroopCommandBattle.test.ts
+@@ -45,7 +45,8 @@ function onlyCoef(id: TroopCommandSourceId | null, coef = 1): TroopCommandConfig
+     const sources = { ...TROOP_COMMAND_CONFIG.sources };
+     for (const key of TROOP_COMMAND_SOURCE_IDS) sources[key] = { ...sources[key], coef: 0, cap: 1 };
+     if (id) sources[id] = { ...sources[id], coef, cap: 1 };
+-    return { ...TROOP_COMMAND_CONFIG, totalCap: 1, abilityBase: 0, sources };
++    // luckScale 1＝不縮運氣：這裡的係數測試只看算式，運氣縮放另有專測（r34）
++    return { ...TROOP_COMMAND_CONFIG, totalCap: 1, abilityBase: 0, luckScale: 1, sources };
+ }
+ 
+ /** 指定來源開啟（coef、cap 1），其餘 0；總上限 1。 */
+@@ -53,7 +54,8 @@ function coefOn(ids: TroopCommandSourceId[], coef: number): TroopCommandConfig {
+     const sources = { ...TROOP_COMMAND_CONFIG.sources };
+     for (const key of TROOP_COMMAND_SOURCE_IDS) sources[key] = { ...sources[key], coef: 0, cap: 1 };
+     for (const id of ids) sources[id] = { ...sources[id], coef, cap: 1 };
+-    return { ...TROOP_COMMAND_CONFIG, totalCap: 1, abilityBase: 0, sources };
++    // luckScale 1＝不縮運氣：這裡的係數測試只看算式，運氣縮放另有專測（r34）
++    return { ...TROOP_COMMAND_CONFIG, totalCap: 1, abilityBase: 0, luckScale: 1, sources };
+ }
+ 
+ /** 固定種子（線性同餘），供整場戰鬥比對用。 */
+@@ -234,6 +236,14 @@ export function createTroopCommandBattleSuite(): TestSuite {
+         }
+     });
+ 
++    suite.test('運氣縮放（r34）：係數全 0 但開關開、運氣縮一半時，戰場紀錄與關閉時不同；開關關閉時不進戰場', () => {
++        const zeroCoefCfg = (): TroopCommandConfig => ({ ...TROOP_COMMAND_CONFIG, sources: Object.fromEntries(TROOP_COMMAND_SOURCE_IDS.map((id) => [id, { ...TROOP_COMMAND_CONFIG.sources[id], coef: 0 }])) as TroopCommandConfig['sources'] });
++        const off = runBattle(1, false);
++        const on = runBattleWith(1, true, zeroCoefCfg(), {});
++        assert.isTrue(off !== on, '運氣縮一半（預設 0.5）應改變擲骰結果');
++        assert.equals(off, runBattleWith(1, false, zeroCoefCfg(), {}), '開關關閉時運氣縮放不進戰場');
++    });
++
+     suite.test('大廳輸入：學府評級取最近一屆；沒有結業紀錄（舊存檔）時不設，不猜', () => {
+         const rec = (grade: string, cohort: number) => ({ cohort, academyId: 'yingchuan', grade, titleId: null, factors: [], mentorBonds: {} });
+         assert.equals('S', academyGradeOfHistory([rec('B', 1), rec('S', 2)]), '取最後一屆');
+diff --git a/tests/TroopCommandBonus.test.ts b/tests/TroopCommandBonus.test.ts
+index 3367f72537..7cc67f081a 100644
+--- a/tests/TroopCommandBonus.test.ts
++++ b/tests/TroopCommandBonus.test.ts
+@@ -8,6 +8,7 @@ import {
+     calculateTroopCommandMultiplier,
+     equipmentGainOf,
+     normalizeSource,
++    scaleLuck,
+     troopCommandEnabled,
+     TROOP_COMMAND_CONFIG,
+     TROOP_COMMAND_SOURCE_IDS,
+@@ -220,5 +221,29 @@ export function createTroopCommandBonusSuite(): TestSuite {
+         assert.equals(false, troopCommandEnabled(true, null), '無網址關');
+     });
+ 
++    suite.test('運氣縮放（r34）：k=0.5 時 0→0.25、0.5 不動、1→0.75；結果恆在 [0,1)', () => {
++        const cfg = (k: unknown): TroopCommandConfig => ({ ...TROOP_COMMAND_CONFIG, luckScale: k as number });
++        assert.isTrue(near(scaleLuck(0, cfg(0.5)), 0.25), '0 → 0.25');
++        assert.isTrue(near(scaleLuck(0.5, cfg(0.5)), 0.5), '0.5 不動');
++        assert.isTrue(near(scaleLuck(1, cfg(0.5)), 0.75), '1 → 0.75');
++        for (let i = 0; i < 1000; i += 1) {
++            const v = i / 1000;
++            const s = scaleLuck(v, cfg(0.5));
++            assert.isTrue(s >= 0 && s < 1, `範圍 ${v}`);
++        }
++    });
++
++    suite.test('運氣縮放：缺值、非有限、負數、≥1 時原樣回傳（不縮）', () => {
++        for (const k of [undefined, null, NaN, Infinity, -0.5, 1, 2]) {
++            const cfg = { ...TROOP_COMMAND_CONFIG, luckScale: k as unknown as number };
++            for (const v of [0, 0.3, 0.9999]) assert.isTrue(scaleLuck(v, cfg) === v, `k=${String(k)} v=${v}`);
++        }
++    });
++
++    suite.test('運氣縮放：正式資料檔 luckScale 為暫定值 0.5', () => {
++        assert.isTrue(TROOP_COMMAND_CONFIG.luckScale === 0.5, '資料檔 luckScale');
++        assert.isTrue(scaleLuck(0.2) === 0.5 + (0.2 - 0.5) * 0.5, '預設設定走資料檔');
++    });
++
+     return suite;
+ }
