@@ -169,6 +169,24 @@ export function createRedLetterLogicSuite(): TestSuite {
         assert.isTrue(smileCountOf(6) > smileCountOf(3), '之後次數漸增');
     });
 
+    suite.test('信件順序與表情：第 1、2 封無表情；第 3、6、9、12 封次數 1、2、3、4 漸增', () => {
+        assert.equals(0, smileCountOf(1), '第 1 封無表情');
+        assert.equals(0, smileCountOf(2), '第 2 封無表情');
+        assert.equals(1, smileCountOf(3), '第 3 封 1 次');
+        assert.equals(2, smileCountOf(6), '第 6 封 2 次');
+        assert.equals(3, smileCountOf(9), '第 9 封 3 次');
+        assert.equals(4, smileCountOf(12), '第 12 封 4 次');
+        // 實際寄信流程：appendRedLetter 給的序號也要對得上表情
+        let s: RedLettersState = {};
+        const counts: number[] = [];
+        for (let i = 0; i < 4; i++) {
+            const r = appendRedLetter(s, 'gen-a');
+            s = r.state;
+            counts.push(smileCountOf(r.seq));
+        }
+        assert.equals('0,0,1,1', counts.join(','), '寄出 1～4 封的表情數');
+    });
+
     // ── 選項與存讀 ──
     suite.test('選項紀錄：回答後分支與「提起的往事」代碼正確', () => {
         let s = sendMany({}, 'gen-a', 3);
@@ -195,10 +213,32 @@ export function createRedLetterLogicSuite(): TestSuite {
         assert.equals(JSON.stringify(s), JSON.stringify(loaded), '來回一致');
     });
 
+    suite.test('選項記憶：存檔再讀回後，選項仍在並影響下一封分支與往事', () => {
+        let s = sendMany({}, 'gen-a', 3);
+        s = answerRedLetter(s, 'gen-a', 3, 2, 3).state;
+        const loaded = fromSave(JSON.parse(JSON.stringify(toSave(s))));
+        assert.equals(2, loaded['gen-a'].letters[2].choice ?? -1, '讀回仍記得選項 2');
+        assert.equals(2, nextLetterBranch(loaded, 'gen-a') ?? -1, '讀回後下一封沿用選項 2');
+        assert.equals('recall.gen-a.3.2', recallCodeFor(loaded, 'gen-a') ?? '', '讀回後提起第 3 封選項 2 的往事');
+        // 再寄一封，新信不帶選項，分支仍沿用最近回答的選項
+        const next = appendRedLetter(loaded, 'gen-a');
+        assert.isTrue(next.state['gen-a'].letters[3].choice === undefined, '新信未回答不帶選項');
+        assert.equals(2, nextLetterBranch(next.state, 'gen-a') ?? -1, '分支仍為 2');
+    });
+
     suite.test('舊檔缺 redLetters 欄位：fromSave(undefined) 給空預設值，不出錯', () => {
         assert.equals(0, Object.keys(fromSave(undefined)).length, 'undefined 空');
         assert.equals(0, Object.keys(fromSave(null)).length, 'null 空');
         assert.equals(0, Object.keys(fromSave('壞資料')).length, '壞型別空');
+    });
+
+    suite.test('舊檔缺欄位：讀出空預設後寫回（toSave）不出錯，新信可正常寄', () => {
+        const empty = fromSave(undefined);
+        const saved = toSave(empty);
+        assert.equals(0, Object.keys(saved).length, '寫回為空物件');
+        const sent = appendRedLetter(fromSave(undefined), 'gen-a');
+        assert.equals(1, sent.seq, '第一封序號為 1');
+        assert.equals(1, toSave(sent.state)['gen-a'].count, '寫回後 count 正確');
     });
 
     suite.test('讀檔容錯：壞條目略過，超過 20 封仍裁成最新 20', () => {
@@ -260,6 +300,18 @@ export function createRedLetterLogicSuite(): TestSuite {
 
         const bad = { personId: 'gen-a', seq: 3, lines: [{ id: 'x', text: '{bogus}' }], memory: { lastWork: 'a' } } as unknown as RedLetterDraft;
         assert.equals('unknown-placeholder', checkRedLetterSendable(bad).reason ?? '', '未知佔位擋下');
+    });
+
+    suite.test('缺往事紀錄的信不寄：memory 無 lastWork 且台詞用到 {lastWork} 時擋下', () => {
+        const lines = [{ id: redLetterLineId('gen-a', 4, 1), text: '{lastWork}那日多謝。' }];
+        const r = checkRedLetterSendable({ personId: 'gen-a', seq: 4, lines, memory: {} });
+        assert.isFalse(r.ok, '無 lastWork 不可寄');
+        assert.equals('no-memory', r.reason ?? '', '原因 no-memory');
+        assert.equals('letter.gen-a.4.1', r.detail ?? '', '回報出問題的台詞行');
+
+        const noLines = checkRedLetterSendable({ personId: 'gen-a', seq: 4, lines: [], memory: { lastWork: 'x' } });
+        assert.isFalse(noLines.ok, '無台詞不可寄');
+        assert.equals('no-lines', noLines.reason ?? '', '原因 no-lines');
     });
 
     return suite;
