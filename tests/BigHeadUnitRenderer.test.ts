@@ -161,5 +161,103 @@ export function createBigHeadUnitRendererSuite(): TestSuite {
         });
     });
 
+    suite.test('兵種圖：非武將單位有試作兵種圖用圖，沒有就字牌', async () => {
+        await withFakes(async ({ root, res, frames }) => {
+            frames['ui/battle-atlas/battle_bighead_troop_cavalry_blue'] = { tag: 'cav' };
+            const r = new BigHeadUnitRenderer(root);
+            r.sync([unit('c', { troopType: 'cavalry' }), unit('z', { troopType: 'wagon', label: '輜重' })]);
+            await flush();
+            assert.equals('ui/battle-atlas/battle_bighead_troop_cavalry_blue', res.loads[0]);
+            assert.equals(1, res.loads.length, '不認得的兵種不載圖');
+            assert.isTrue(nodeOf(r, 'c').getChildByName('Face')!.active);
+            assert.isTrue(nodeOf(r, 'z').getChildByName('Text')!.active);
+            assert.equals('輜重', nodeOf(r, 'z').getChildByName('Text')!.getComponent(cc.Label).string);
+            r.destroy();
+        });
+    });
+
+    suite.test('前進撞擊退回：攻擊者位移、受擊者閃動，結束歸位（真實 struck）', async () => {
+        await withFakes(async ({ root }) => {
+            const r = new BigHeadUnitRenderer(root);
+            r.sync([unit('a', { worldPos: pos(0, 0) }), unit('b', { worldPos: pos(100, 0), isEnemy: true })]);
+            const q: Array<() => void> = [];
+            r.setScheduler((cb) => { q.push(cb); });
+            r.strike('a', 'b', true);
+            const a = nodeOf(r, 'a');
+            const b = nodeOf(r, 'b');
+            let maxX = 0; let maxFlash = 0;
+            while (q.length > 0) {
+                const cb = q.shift()!;
+                cb();
+                maxX = Math.max(maxX, a.worldPos.x);
+                maxFlash = Math.max(maxFlash, (b.getChildByName('Face')!.getComponent(cc.Sprite).color as any).g < 255 ? 1 : 0);
+            }
+            assert.isTrue(maxX > 0, '攻擊者要往目標前進');
+            assert.isTrue(maxX < 100 + 60 * 0.5, '撞擊點最多越過目標半格（hold 回推）');
+            assert.equals(1, maxFlash, '撞擊時受擊者要閃動');
+            assert.equals(0, a.worldPos.x, '結束要歸位');
+            assert.equals(0, a.worldPos.y);
+            assert.equals(255, (b.getChildByName('Face')!.getComponent(cc.Sprite).color as any).g, '閃動結束要還原');
+            r.destroy();
+        });
+    });
+
+    suite.test('閃避（struck=false）：位置照走，受擊者不閃動', async () => {
+        await withFakes(async ({ root }) => {
+            const r = new BigHeadUnitRenderer(root);
+            r.sync([unit('a', { worldPos: pos(0, 0) }), unit('b', { worldPos: pos(100, 0), isEnemy: true })]);
+            const q: Array<() => void> = [];
+            r.setScheduler((cb) => { q.push(cb); });
+            r.strike('a', 'b', false);
+            let moved = false; let flashed = false;
+            while (q.length > 0) {
+                q.shift()!();
+                if (nodeOf(r, 'a').worldPos.x > 0) moved = true;
+                if ((nodeOf(r, 'b').getChildByName('Face')!.getComponent(cc.Sprite).color as any).g < 255) flashed = true;
+            }
+            assert.isTrue(moved, '位置照走');
+            assert.isFalse(flashed, '未受擊不閃動');
+            r.destroy();
+        });
+    });
+
+    suite.test('演出安全：隱藏中不播；跳過立即歸位並作廢排程；離場後舊排程不作用', async () => {
+        await withFakes(async ({ root }) => {
+            const r = new BigHeadUnitRenderer(root);
+            r.sync([unit('a', { worldPos: pos(0, 0) }), unit('b', { worldPos: pos(100, 0), isEnemy: true })]);
+            const q: Array<() => void> = [];
+            r.setScheduler((cb) => { q.push(cb); });
+            r.setActive(false);
+            r.strike('a', 'b', true);
+            assert.equals(0, q.length, '隱藏時不排程');
+            r.setActive(true);
+            r.strike('a', 'b', true);
+            q.shift()!(); q.shift()!();
+            assert.isTrue(nodeOf(r, 'a').worldPos.x !== 0, '演出中有位移');
+            r.settleStrikes();
+            assert.equals(0, nodeOf(r, 'a').worldPos.x, '跳過歸位');
+            const pending = q.length;
+            while (q.length > 0) q.shift()!();
+            assert.equals(0, nodeOf(r, 'a').worldPos.x, '作廢後的排程不再移動');
+            assert.isTrue(pending >= 1);
+            r.strike('a', 'b', true);
+            r.sync([unit('b', { worldPos: pos(100, 0), isEnemy: true })]);
+            while (q.length > 0) q.shift()!();
+            assert.isTrue(q.length === 0, '離場後不再排程');
+            r.destroy();
+        });
+    });
+
+    suite.test('沒注入排程或 destroy 後 strike 不作用', async () => {
+        await withFakes(async ({ root }) => {
+            const r = new BigHeadUnitRenderer(root);
+            r.sync([unit('a', { worldPos: pos(0, 0) }), unit('b', { worldPos: pos(100, 0) })]);
+            r.strike('a', 'b', true);
+            assert.equals(0, nodeOf(r, 'a').worldPos.x);
+            r.destroy();
+            r.strike('a', 'b', true);
+        });
+    });
+
     return suite;
 }

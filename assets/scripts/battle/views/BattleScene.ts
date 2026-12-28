@@ -980,6 +980,8 @@ export class BattleScene extends Component {
     const parent = this.unitRenderer.getBigHeadParent();
     if (!parent) return;
     this._bigHeadRenderer = new BigHeadUnitRenderer(parent);
+    this._bigHeadRenderer.setScheduler((cb, sec) => this.scheduleOnce(cb, sec));
+    this.sceneContext.bigHeadStrike = (a, t, struck) => this._bigHeadRenderer?.strike(a, t, struck);
     this._applyBigHeadMode();
     this._syncBigHead();
   }
@@ -1002,6 +1004,7 @@ export class BattleScene extends Component {
       units.push({
         key: u.id,
         generalId: this.unitRenderer?.getBigHeadGeneralId(u),
+        troopType: String(u.type),
         label: u.name,
         isEnemy: u.faction === Faction.Enemy,
         worldPos,
@@ -1013,6 +1016,7 @@ export class BattleScene extends Component {
   onDestroy(): void {
     coverDeadline.done();
     setMatchDeployCost(null); // 離開戰場：畫面成本回到出貨旗標
+    this.sceneContext.bigHeadStrike = null;
     this._bigHeadRenderer?.destroy();
     this._bigHeadRenderer = null;
     this._phoneBoard?.dispose();

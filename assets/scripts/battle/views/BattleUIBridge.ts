@@ -249,6 +249,8 @@ export interface BattleSceneContext {
   combatVisualQueue: CombatVisualTask[];
   isDrainingCombatVisual: boolean;
   combatVisualTaskId: number;
+  /** 直屏大頭版（正面）：攻擊者前進撞擊目標；沒接線（斜角／未啟用）時為空 */
+  bigHeadStrike?: ((attackerId: string, targetId: string, struck: boolean) => void) | null;
   skillTargetingFlow?: {
     isPending: boolean;
     beginPlayerSkillFlow(skillId: string, sourceType: SkillSourceType, sourceLabel: string, ultimateId?: string): void;
@@ -1406,6 +1408,8 @@ export class BattleUIBridge {
         // PROG-2-9412：受擊閃白、傷害跳字、受擊音效與暴擊聲等攻擊方「打中」的那一刻才出現（依兵種命中秒數），
         // 揮刀聲維持在出手當下。沒有攻擊動作（河流邊界扣血等）就立刻播。
         const attackPlayed = !!data.attackerId && data.defenderLane !== null && data.defenderDepth !== null && !isRiverBoundaryDamage;
+        // 直屏大頭版（正面）：同一筆真實傷害結算驅動大頭前進撞擊；受擊閃動只在真的扣到血時出現（護盾全擋不閃）
+        if (attackPlayed && data.attackerId) c.bigHeadStrike?.(data.attackerId, data.unitId, shieldFb.hpLoss > 0);
         const impactSec = attackPlayed && attackerUnit ? (attackPlan?.impactSec ?? ATTACK_IMPACT_SEC[attackStyleFor(attackerUnit.type)]) : 0;
         // PROG-2-9729：出手音改在揮動中段響（距命中不超過 maxGapToImpactSec），只動音效排程、不動畫
         ensureAudioLayersConfig();

@@ -13,7 +13,7 @@ started_at: 2026-12-28T00:00:00+08:00
 started_by_agent: ClaudeCode_sonnet-5.6
 type: implementation
 depends: []
-notes: "2026-12-28 | 狀態: in-progress | 驗證: BigHeadUnitRenderer 5/5 通過、BigHeadViewMode 14/14 通過（單支、單執行緒） | 變更: 新增 BigHeadUnitRenderer.ts；程式與測試先單獨提交，武將大頭圖移圖不進此 commit | 移圖待 v65 公開後開 Cocos 匯入再提交，patch: C:/Users/User/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/side-session-notes/local_8bc3c992-b413-4577-892e-d200a7c5a80d/bighead-move-1228.patch | 阻塞: 新資料夾 ui/bighead 的 .meta 待 Cocos 產生（pre-commit 擋）"
+notes: "2026-12-28 | 狀態: in-progress | 驗證: BigHeadUnitRenderer 10/10、BigHeadMotion 14/14、BigHeadViewMode 14/14、BigHeadTroopArt 6/6、BigHeadZoomSwitch 14/14、BattleEarlySettle 5/5（單支、單執行緒；未跑 tsc／Cocos） | 變更: BigHeadUnitRenderer 新增 strike 前進撞擊退回與受擊閃動、setScheduler、settleStrikes；兵種大頭走 bigHeadTroopArtPath；BattleUIBridge 新增 bigHeadStrike 可選 ctx 欄位，於單位受傷視覺任務呼叫（struck＝扣血＞0）；BattleScene 注入排程與 ctx；新增 BigHeadTroopArt／BigHeadZoomSwitch 及其 .meta | 未驗證: Cocos 實機演出、兵種圖資源是否齊全、斜角模式不變需實機確認 | 阻塞: 無"
 ---
 # [PROG-2-12791] 直屏大頭版：戰場靜態單位大頭渲染器（BigHeadUnitRenderer）
 
