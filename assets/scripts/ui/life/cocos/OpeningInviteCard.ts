@@ -3,28 +3,22 @@
  * OpeningInviteCard — 開場邀約小卡（大廳疊層；判斷全在 OpeningStory，這裡只畫與接線）
  *
  *  - 樣式沿用路人泡泡（PasserbyTalkLayer）：米白底、棕邊、棕字；女主角未成年，只放名字，不放立繪。
- *  - 「前往」：planInviteEntry 決定路線。店開 → 開大街並進雜貨舖；店沒開、小遊戲載得進 → 開大街直接叫做豆腐（開場版）。
- *  - 兩條路都進得去才把卡收掉（完成）；進不去卡留著。路線都不通 → 根本不顯示卡。
+ *  - 「前往」一律開大街直接叫做豆腐（開場版），不經店面、與店開不開無關。豆腐載得進 → 開；玩完才記完成。
+ *  - 豆腐載不進 → 跳過（收卡、不記完成）；路線不通 → 根本不顯示卡。
  *  - 「關閉」：卡收起，不算完成；正事清單的「前往」仍可用。
  */
 import { BlockInputEvents, Color, director, Graphics, Label, Node, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
-import { canEnterShopForInvite, canOpenTofuLayer, dismissInvite, inviteDoneAfterTofu, freshInviteVisit, goInvite, INVITE_VENUE_ID, openingLetterFlagged, openingLineVars, openingLineZh, planInviteEntry } from '../../../core/systems/OpeningStory';
+import { canOpenTofuLayer, dismissInvite, inviteDoneAfterTofu, freshInviteVisit, goInvite, openingLetterFlagged, openingLineVars, openingLineZh, planInviteEntry } from '../../../core/systems/OpeningStory';
 import type { InviteEntry, InviteModel, InviteVisitMemory } from '../../../core/systems/OpeningStory';
-import { slotOfSeq } from '../../../core/life/LifeClock';
 import { TofuInstance, TOFU_DEF } from '../../../core/life/skillplay/games/TofuPlay';
 import type { SkillPlayEntry } from '../../../core/life/skillplay/SkillPlayTypes';
 import { withPlayFallback } from '../../../core/life/skillplay/SkillPlayZhFallback';
-import { isShopOpenAt } from '../LifeVenueFill';
-import { skyStateOfSession } from '../LifeSkyWeather';
 import generalsJson from '../../../../resources/data/generals.json';
-import scenesJson from '../../../../resources/data/life-scenes.json';
 import { LifeSkillPlayView } from './LifeSkillPlayView';
 import { LifeProtoScene } from './LifeProtoScene';
 import { LAYER_NODE, openStreetEntry } from './LifeStreetEntry';
 import { hexToColor, makeBox, makeButtonLabel, makeLabel, newUiNode, onTapButton, placeBox } from './LifeUiKit';
-import shopEntryJson from '../../../../resources/data/life-shop-entry.json';
-import { shopEntryOf, type ShopEntryFile } from '../LifeShopEntry';
 
 const CARD_W = 640;
 const CARD_H = 420;
@@ -56,11 +50,6 @@ function settle(card: Node, model: InviteModel, onGone: () => void, skipped: boo
     onGone();
 }
 
-/** 現在的時段：大街進場的起始時段（與大廳天氣同一算法） */
-function currentSlot(): number {
-    return slotOfSeq(skyStateOfSession(services().session).slotSeq);
-}
-
 /** 小遊戲載得進來：能建出開場版的豆腐實例就算 */
 function tofuLoadable(): boolean {
     try {
@@ -70,15 +59,9 @@ function tofuLoadable(): boolean {
     }
 }
 
-/** 進店資料（life-shop-entry.json）查得到該店 id */
-function shopEntryExists(venueId: string): boolean {
-    return shopEntryOf(shopEntryJson as ShopEntryFile, venueId) !== null;
-}
-
-/** 按「前往」當下的路線（店開與否只看 openSlots，不看存檔） */
+/** 按「前往」當下的路線：只看豆腐載不載得進（不看店開與否、不經店面） */
 function planNow(): InviteEntry {
-    const shopOpen = isShopOpenAt({ scenes: scenesJson } as unknown as Parameters<typeof isShopOpenAt>[0], INVITE_VENUE_ID, currentSlot());
-    return planInviteEntry({ shopOpen, tofuLoadable: tofuLoadable() });
+    return planInviteEntry({ tofuLoadable: tofuLoadable() });
 }
 
 /** 台詞裡的 {變數} 換掉（稱呼目前固定「主公」） */
@@ -137,7 +120,7 @@ function startOpeningTofu(canvas: Node, onFinish?: () => void): void {
     onTapButton(leaveBtn, () => stop());
 }
 
-/** 按「前往」：路線由 planInviteEntry 決定；走到跳過就收卡（跳過、本次不再掛）；進得去才收卡（完成） */
+/** 按「前往」：一律開大街叫豆腐（不經店面）；豆腐載不進就跳過收卡；豆腐開得起來才收卡（完成，玩完才記） */
 function goFromCard(canvas: Node, card: Node, model: InviteModel, onGone: () => void): void {
     const { venueId } = goInvite(model);
     if (venueId === null) return;
@@ -145,23 +128,15 @@ function goFromCard(canvas: Node, card: Node, model: InviteModel, onGone: () => 
     if (!canOpenTofuLayer({ pending: tofuPending })) return;
     const entry = planNow();
     if (entry.kind === 'skip') { settle(card, model, onGone, true); return; }
-    // 進店資料查不到（或店沒開）：不收卡、不記完成，給一句提示
-    if (entry.kind === 'shop' && !canEnterShopForInvite({ shopOpen: true, entryExists: shopEntryExists(entry.venueId) })) {
-        const s = services();
-        s.event.emit('SHOW_TOAST', { message: s.i18n.t('life.street_shop.closed'), duration: 2 });
-        return;
-    }
-    // 進得去才記完成（進不去卡留著，不寫存檔）。第一封信旗標開：進店與街道豆腐都改到豆腐玩完才記（GameSession 掛鉤寫入；中途離開→邀約還在）
+    // 第一封信旗標開：豆腐玩完才記完成（GameSession 掛鉤寫入；中途離開→邀約還在）
     const flagOn = openingLetterFlagged();
-    const deferDone = flagOn && (entry.kind === 'shop' || entry.kind === 'street_tofu');
     if (flagOn) services().session.setOpeningInviteRoute(entry.kind);
-    if (!deferDone) void services().session.markOpeningInviteDone();
+    if (!flagOn) void services().session.markOpeningInviteDone();
     tofuPending = true;
     openStreetEntry(canvas);
-    whenStreetReady(canvas, (scene) => {
-        if (entry.kind === 'shop') { scene.openVenueForOpening(entry.venueId); tofuPending = false; }
+    whenStreetReady(canvas, () => {
         // 修正 2：豆腐玩完一定記邀約完成（寫既有 seen 鍵，重複寫不影響）；中途離開不記
-        else startOpeningTofu(canvas, () => {
+        startOpeningTofu(canvas, () => {
             if (inviteDoneAfterTofu({ finished: true, leftEarly: false })) void services().session.markOpeningInviteDone();
         });
         settle(card, model, onGone, false);

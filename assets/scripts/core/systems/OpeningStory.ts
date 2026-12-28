@@ -268,27 +268,20 @@ export function invitePopupOpen(state: InviteCardState, nodeValid: boolean, acti
 // ── 開場流程（PROG-2-12792）：進店／開大街叫小遊戲／跳過；純邏輯，旗標由呼叫端把關 ──
 
 export type InviteEntry =
-    | { readonly kind: 'shop'; readonly venueId: string }
     | { readonly kind: 'street_tofu' }
     | { readonly kind: 'skip' };
 
 export interface InviteEntryInput {
-    /** 呼叫端傳 isShopOpenAt 的結果（時段開著才算；preparing 不是開） */
-    readonly shopOpen: boolean;
+    /** 店開與否不影響路線（總PM決議：前往一律開豆腐，不經店面）；保留欄位只為舊呼叫點相容，函式不讀它 */
+    readonly shopOpen?: boolean;
     /** 豆腐小遊戲載得進來 */
     readonly tofuLoadable: boolean;
 }
 
-/** 按「前往」之後走哪條路：店開 → 進店；店沒開且小遊戲能載 → 開大街直接叫小遊戲；都不行 → 跳過 */
+/** 按「前往」之後走哪條路：小遊戲載得進 → 開大街直接叫豆腐（不論店開不開）；載不進 → 跳過 */
 export function planInviteEntry(input: InviteEntryInput): InviteEntry {
-    if (input.shopOpen) return { kind: 'shop', venueId: INVITE_VENUE_ID };
     if (input.tofuLoadable) return { kind: 'street_tofu' };
     return { kind: 'skip' };
-}
-
-/** 進店前把關（修正 1）：店要開著、且進店資料查得到才進；任一不成立 → 不進、不收卡 */
-export function canEnterShopForInvite(input: { readonly shopOpen: boolean; readonly entryExists: boolean }): boolean {
-    return input.shopOpen && input.entryExists;
 }
 
 /** 能不能再開一層豆腐（修正 5）：已有一次「前往」在進行中（等大街或豆腐層還開著）就不再開 */
@@ -301,7 +294,7 @@ export function inviteDoneAfterTofu(input: { readonly finished: boolean; readonl
     return input.finished && !input.leftEarly;
 }
 
-const INVITE_PATHS: readonly string[] = ['shop', 'street_tofu', 'skip'];
+const INVITE_PATHS: readonly string[] = ['street_tofu', 'skip'];
 
 /**
  * 邀約之後的下一步。命名為 nextInviteEvent 是因為 nextOpeningEvent 已被既有流程占用。

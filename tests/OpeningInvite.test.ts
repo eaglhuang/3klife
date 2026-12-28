@@ -11,7 +11,7 @@ import type { PartState, PlayResult, SkillPlayInstance } from '../assets/scripts
 import { withPlayFallback } from '../assets/scripts/core/life/skillplay/SkillPlayZhFallback';
 import {
     INVITE_DONE_SEEN_ID, INVITE_VENUE_ID, OPENING_STORY_STAGE_ID, canGoFromTaskList, goInvite, inviteDoneFromSeen, inviteDoneSeenRecord,
-    inviteModelOf, inviteModelOfHeroine, inviteOutcomeOf, inviteRetryAllowed, inviteVisibleFromStory, invitePopupOpen, nextInviteEvent, openingHeroineOf, openingLineZh, openingSeenId, planInviteEntry, canEnterShopForInvite, inviteDoneAfterTofu, canOpenTofuLayer,
+    inviteModelOf, inviteModelOfHeroine, inviteOutcomeOf, inviteRetryAllowed, inviteVisibleFromStory, invitePopupOpen, nextInviteEvent, openingHeroineOf, openingLineZh, openingSeenId, planInviteEntry, inviteDoneAfterTofu, canOpenTofuLayer,
     dismissInvite, freshInviteVisit, shouldClearInviteVisitAfterAdvance,
     type InviteInput, type OpeningFacts,
 } from '../assets/scripts/core/systems/OpeningStory';
@@ -176,22 +176,21 @@ export function createOpeningInviteSuite(): TestSuite {
         assert.isFalse(canGoFromTaskList(m), '旗標關不能前往');
     });
 
-    suite.test('開場流程 (a) 前往成功：店開 → shop，場所為單一來源，之後 city_upgrade', () => {
+    suite.test('開場流程 (a) 店開 + 豆腐載得進 → street_tofu（前往直接開豆腐，不經店面），之後 city_upgrade', () => {
         const e = planInviteEntry({ shopOpen: true, tofuLoadable: true });
-        assert.equals('shop', e.kind, '店開 → 進店');
-        assert.equals<string | null>(INVITE_VENUE_ID, e.kind === 'shop' ? e.venueId : null, '進店場所等於 INVITE_VENUE_ID');
-        assert.equals('city_upgrade', nextInviteEvent('shop'), '進店後接城市升級');
+        assert.equals('street_tofu', e.kind, '店開 → 仍開豆腐');
+        assert.equals('city_upgrade', nextInviteEvent('street_tofu'), '豆腐後接城市升級');
     });
 
-    suite.test('開場流程 (b) 店沒開：開大街直接叫小遊戲 street_tofu，之後 city_upgrade', () => {
+    suite.test('開場流程 (b) 店沒開 + 豆腐載得進 → street_tofu（店開與否不影響路線）', () => {
         const e = planInviteEntry({ shopOpen: false, tofuLoadable: true });
-        assert.equals('street_tofu', e.kind, '店沒開 → 大街叫小遊戲');
-        assert.equals('city_upgrade', nextInviteEvent('street_tofu'), '小遊戲後接城市升級');
+        assert.equals('street_tofu', e.kind, '店沒開 → 仍開豆腐');
+        assert.equals('invalid', nextInviteEvent('shop'), '店面路徑已刪，shop 不再是合法路徑');
     });
 
-    suite.test('開場流程 (c) 載入失敗：店沒開且小遊戲載不進 → skip，之後 city_upgrade', () => {
-        const e = planInviteEntry({ shopOpen: false, tofuLoadable: false });
-        assert.equals('skip', e.kind, '都不行 → 跳過');
+    suite.test('開場流程 (c) 豆腐載不進 → skip（不論店開與否），之後 city_upgrade', () => {
+        assert.equals('skip', planInviteEntry({ shopOpen: true, tofuLoadable: false }).kind, '店開但豆腐載不進 → 跳過');
+        assert.equals('skip', planInviteEntry({ shopOpen: false, tofuLoadable: false }).kind, '都不行 → 跳過');
         assert.equals('city_upgrade', nextInviteEvent('skip'), '跳過後接城市升級');
     });
 
@@ -325,19 +324,13 @@ export function createOpeningInviteSuite(): TestSuite {
     });
 
 
-    // 修正 1：店開著但進店資料查不到 → 不進、不收卡
-    suite.test('修正1 (a) 店開、進店資料不存在 → 不進（卡留著）', () => {
-        assert.isFalse(canEnterShopForInvite({ shopOpen: true, entryExists: false }), '資料缺 → 不進');
-    });
-
-    // 修正 1：店沒開 → 不進
-    suite.test('修正1 (b) 店沒開、資料存在 → 不進', () => {
-        assert.isFalse(canEnterShopForInvite({ shopOpen: false, entryExists: true }), '店沒開 → 不進');
-    });
-
-    // 修正 1：店開且資料存在 → 進
-    suite.test('修正1 (c) 店開且資料存在 → 進', () => {
-        assert.isTrue(canEnterShopForInvite({ shopOpen: true, entryExists: true }), '都成立 → 進');
+    // 「尚未開張」提示與店面入口已刪：卡片原始碼不再含舊提示鍵、不再呼叫店面或進店資料
+    suite.test('修正1 結構：卡片不再有「尚未開張」提示與店面入口', () => {
+        const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/life/cocos/OpeningInviteCard.ts'), 'utf8');
+        assert.isFalse(src.includes('尚未開張'), '無「尚未開張」字樣');
+        assert.isFalse(src.includes('life.street_shop.closed'), '不再使用 life.street_shop.closed 提示鍵');
+        assert.isFalse(src.includes('openVenueForOpening'), '不再呼叫店面開啟');
+        assert.isFalse(src.includes('life-shop-entry'), '不再讀進店資料');
     });
 
     // 修正 2：豆腐玩完 → 記邀約完成
