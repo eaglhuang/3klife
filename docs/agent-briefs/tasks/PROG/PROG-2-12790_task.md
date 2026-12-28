@@ -48,16 +48,12 @@ v66 小修（battle-card-safety）：戰場按鈕的說明字被搬進 Body 後�
 3. 測試：上述兩支測試檔。
 
 ## 測試數字
-- 本次收工未重跑建置與測試（依派工單）。
-- 以下結果為前一位子代理在提交 `33f9aadf9f`（測試暫停之前）實跑回報，本次寫卡時未重跑：
-  - `BattleButtonOriginRestore`：2/2 通過。
-  - `TigerTallySpriteRetry`：4/4 通過。
-  - 0 失敗。
-  - `tsc -p tsconfig.test.json`：0 錯誤。
-  - `check-undeclared-identifiers`：0 項。
-  - `rule-ver-fingerprint`：一致。
-- 相關舊套件未重跑（照實寫）。
-- 提交內容：8 個檔，292 行新增、2 行刪除。
+- 本次於提交 `2c725f0290` 上實跑（單執行緒，逐套件序列）：
+  - `BattleButtonOriginRestore`：2/2 通過。指令：`bash rt.sh BattleButtonOriginRestore`（ts-node --transpile-only，自家 runner `tests/TestRunner.ts`）。
+  - `TigerTallySpriteRetry`：4/4 通過。指令：`bash rt.sh TigerTallySpriteRetry`。
+  - 合計 6/6，0 失敗。
+  - 未跑 `tsc`（依派工單，使用者實測打包版中）。
+  - 直接 import `BattleButtonStyle` / `TigerTallyComposite` 的既有測試：無（僅字串引用 18 檔，未跑）。
 
 ## 備註
 - 工作樹 `C:/Users/User/3KLife-wt-battlefix`，分支 `fix/v66-battle-card-safety`。
