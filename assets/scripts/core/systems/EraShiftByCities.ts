@@ -30,8 +30,13 @@ export function setEraChaos(on: boolean | null): void {
     chaosOverride = on;
 }
 
+/** 天下大亂的開關現在開著嗎 */
+export function eraChaosOn(): boolean {
+    return chaosOverride ?? data.eraShift.chaos.enabled;
+}
+
 /** 目前生效的門檻：開關關著就是原本那組 */
-export function activeEraShiftTuning(chaos: boolean = chaosOverride ?? data.eraShift.chaos.enabled): EraShiftTuning {
+export function activeEraShiftTuning(chaos: boolean = eraChaosOn()): EraShiftTuning {
     if (!chaos) return ERA_SHIFT_TUNING;
     const { domainRatio, seasonOfYear } = data.eraShift.chaos;
     return { domainRatio, consecutiveSeasons: 1, seasonOfYear };

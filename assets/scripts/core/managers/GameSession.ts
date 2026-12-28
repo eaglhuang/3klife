@@ -28,7 +28,8 @@ import type { CityLost, PlayerSiege } from '../systems/SiegeText';
 import { hegemonNews, NO_HEGEMON_NEWS, type HegemonNewsData } from '../systems/HegemonNews';
 import geo from '../../../resources/data/world-geo.v1.json';
 import lordBrainRules from '../../../resources/data/lord-brain.v1.json';
-import { applyEraShiftByCities } from '../systems/EraShiftByCities';
+import { applyEraShiftByCities, eraChaosOn, type EraShiftResult } from '../systems/EraShiftByCities';
+import { v66On } from '../systems/V66Switches';
 import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSurge } from '../systems/RivalGrowth';
 import { isUnified, unificationSummary, type UnificationSummary } from '../systems/Unification';
 import type { WorldState } from '../../shared/lords/WorldState';
@@ -620,7 +621,7 @@ import type { RivalPowerContext } from '../systems/RivalOfficerSeason';
 import { allocateHallMapOwnership, normalizeHallMapOwnership, PLAYER_OWNER_ID, type HallMapGeometry, type HallMapOwnership } from '../systems/HallMapOwnership';
 import { effectivePlayerSeat } from '../systems/OriginRegionPick';
 import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBonus';
-import { advanceRivalSeason, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
+import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
 import { homeCityId, publishWorldTable, setSavedWorldCities, worldTableOn, worldTableView, playerCityIds } from '../world/CityStartOwners';
 import { captureOwnerOnly, decodeCityOwners, materializeCityOwners, resolveCityOwnersOnLoad, startCityOwners, worldCityOwnersField, type CityOwnerMap } from '../world/WorldCityOwnerCode';
 import { previewSearch } from '../systems/PreviewUrl';
@@ -4167,8 +4168,9 @@ export class GameSession implements AcademyRecordPort {
         if (changed) this._inventoryRecords = next;
     }
 
-    /** 退役武將身上的虎符收回倉庫（改由君主持有，不降忠誠），每張發一句提示；回傳是否有收回。不存檔 */
-    private _reclaimRetiredTallies(): boolean {
+    /** 退役武將身上的虎符收回倉庫（改由君主持有，不降忠誠），每張發一句提示。不存檔；tallyReclaim 關著時不做 */
+    private _reclaimRetiredTallies(): void {
+        if (!v66On('tallyReclaim')) return;
         let reclaimed = false;
         for (const general of this._roster.getAll()) {
             if (!(general as { isMentorCard?: boolean }).isMentorCard) continue;
@@ -4179,7 +4181,6 @@ export class GameSession implements AcademyRecordPort {
             reclaimed = true;
         }
         if (reclaimed) this._syncInventoryRecords();
-        return reclaimed;
     }
 
     /** 只取走「虎符收回」提示（進大廳時顯示讀檔收回的那幾句），其他提示留在佇列 */
@@ -7073,7 +7074,8 @@ export class GameSession implements AcademyRecordPort {
         const season = this._clock.state.totalSeasonsElapsed;
         // 大地圖開著：舊來攻（RivalNations 擲骰）不出戰，只走新路（playerWarOpen 守次數）；關著維持舊行為
         // 上了假消息當的勢力，這一季的來犯撲空
-        const fooled = (id: string): boolean => this.falseIntel.get(id)?.believed === true && this.falseIntel.get(id)?.season === season;
+        const holdOn = v66On('rumorHold');
+        const fooled = (id: string): boolean => holdOn && this.falseIntel.get(id)?.believed === true && this.falseIntel.get(id)?.season === season;
         const due = worldTableOn() ? tick.events.filter((e) => e.kind !== 'attack') : tick.events;
         const rivalEvents = due.filter((e) => !(e.kind === 'attack' && fooled(e.nationId)));
         const foiledAttacks = new Set(due.filter((e) => e.kind === 'attack' && fooled(e.nationId)).map((e) => e.nationId));
@@ -7102,14 +7104,7 @@ export class GameSession implements AcademyRecordPort {
             world = this._tickWorldLords(world, { lords, held: foiledAttacks });
         }
         // RAI-12：年度天下大亂評估；玩家領土數取守城領地清單長度
-        const shift = applyEraShiftByCities(world, this._clock.state.totalSeasonsElapsed, this._territories.length,
-            worldTableOn() ? this._worldSave.worldCities : undefined, this.playerHallMapSeat, this._eraStreak);
-        this._eraStreak = shift.streak;
-        this._rivals = shift.world;
-        if (shift.reshuffled) {
-            this._applyEraReshuffle(shift.cities);
-            this._emit(GAME_SESSION_EVENTS.EraReshuffled, {});
-        }
+        this._tickEraShift(world);
         const events = resolveRivalPlayerEvents(this._rivals, this._clock.state.totalSeasonsElapsed, { troops: this._military.cityTroops, food: this._military.food }, this._random, loadWorldStageData().personalities);
         this._rivals = events.world;
         this._releaseStaleHomeWars();
@@ -7235,6 +7230,23 @@ export class GameSession implements AcademyRecordPort {
         this._worldSave = { ...this._worldSave, worldCities: cities };
         setSavedWorldCities(cities);
         this._rivals = syncWorldTerritories(this._withRivalOfficers(this._rivals), this._worldSave, this.playerHallMapSeat);
+    }
+
+    /** 年度天下大亂：eraCities（或諸侯成長、大亂開關）開著看真正的城數；都關著時和 v65 相同 */
+    private _tickEraShift(world: RivalWorld): void {
+        const season = this._clock.state.totalSeasonsElapsed;
+        if (!v66On('eraCities') && !rivalGrowthFlagged() && !eraChaosOn()) {
+            this._rivals = applyEraShift(world, season, this._territories.length);
+            if (this._rivals !== world) this._resetWorldTruth();
+            return;
+        }
+        const shift: EraShiftResult = applyEraShiftByCities(world, season, this._territories.length,
+            worldTableOn() ? this._worldSave.worldCities : undefined, this.playerHallMapSeat, this._eraStreak);
+        this._eraStreak = shift.streak;
+        this._rivals = shift.world;
+        if (!shift.reshuffled) return;
+        this._applyEraReshuffle(shift.cities);
+        this._emit(GAME_SESSION_EVENTS.EraReshuffled, {});
     }
 
     /** 天下大亂門檻已連續達標幾季（不存檔，讀檔與新局歸零） */
@@ -12723,8 +12735,17 @@ export class GameSession implements AcademyRecordPort {
         return !lead || !!lead.isMentorCard || isGeneralDead(lead) || isCaptive(lead);
     }
 
-    /** 離開的人（名冊沒有、陣亡、被俘、轉教官卡）不再掛主事、縣令、出征支援與官職 */
+    /**
+     * 離開的人（名冊沒有、陣亡、被俘、轉教官卡）不再掛主事、縣令、出征支援與官職。
+     * vacatePosts 關著時不動舊欄位；城池新玩法（cityTribute）開著仍清新官職，但被俘的人保留，等使用者決定。
+     */
     private _vacateGonePosts(): void {
+        if (!v66On('vacatePosts')) {
+            if (!cityTributeFlagged()) return;
+            const captive = new Set(this._roster.getAll().filter((g) => isCaptive(g) && !isGeneralDead(g)).map((g) => g.id));
+            this._dropAppointments((generalId) => !captive.has(generalId) && this._isLeadGone(generalId));
+            return;
+        }
         const keep = (id: string | null): string | null => (id && !this._isLeadGone(id) ? id : null);
         this._governance = this._governance.filter((a) => keep(a.generalUid) !== null);
         this._magistrateUid = keep(this._magistrateUid);
@@ -12827,8 +12848,9 @@ export class GameSession implements AcademyRecordPort {
         this._roster.replaceAll(roster);
         this._clearLeadIfGone();
         this._pruneLivingInstructors();
-        // 退隱當下卸任太守、縣令、官職與出征支援，存檔前就清掉
+        // 退隱當下卸任太守（v65 就有），其餘職務由 _vacateGonePosts 處理，存檔前就清掉
         const vacated = this._governance.filter((a) => a.generalUid === generalId);
+        this._governance = this._governance.filter((a) => a.generalUid !== generalId);
         this._vacateGonePosts();
         if (heirId !== undefined) this._inventoryRecords = transferGearToHeir(this._inventoryRecords, generalId, heirId);
         this._releaseGearOfInactiveGenerals();
@@ -14997,9 +15019,9 @@ export class GameSession implements AcademyRecordPort {
                 UCUFLogger.warn(LogCategory.DATA, '[GameSession] 讀檔後處理失敗，略過:', error);
             }
         }
-        // 舊存檔裡已退役仍持虎符：收回後立刻存檔，下次讀檔就不會再提示
-        const tallyReclaimed = this._reclaimRetiredTallies();
-        if (npcIdBackfilled || (tallyReclaimed && this._autoSave && this._save)) {
+        // 舊存檔裡已退役仍持虎符：只在記憶體收回，等玩家下一次正常存檔才寫回
+        this._reclaimRetiredTallies();
+        if (npcIdBackfilled) {
             await this.save();
         }
         this._applying -= 1;

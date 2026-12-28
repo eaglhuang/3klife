@@ -1,6 +1,7 @@
 /**
  * 情報循環：假消息換季見分曉（看得到、撲空得到、影響一場出征、存讀仍在）；沒放消息時什麼都不發生。
  */
+import { setV66Switch } from '../assets/scripts/core/systems/V66Switches';
 import { assert, TestSuite } from './TestRunner';
 import { GameSession, GAME_SESSION_EVENTS, type RivalSeasonEventsPayload } from '../assets/scripts/core/managers/GameSession';
 import { createRivalWorld, autoResolveBattle } from '../assets/scripts/core/systems/RivalNations';
@@ -75,19 +76,26 @@ function pinSili(session: GameSession): void {
     });
 
     suite.test('信了：來犯撲空、玩家看得到、出征時敵方鬆懈；存讀仍在；下一季失效', async () => {
-        const session = await hostile(true);
-        assert.isFalse((await season(session)).includes('wei'));
-        const [outcome] = session.consumeRumorOutcomes();
-        assert.isTrue(outcome.believed && outcome.foiled.includes('attack'));
-        assert.isTrue(rumorOutcomeLine(outcome, '曹操', tr, 'zh-TW').startsWith('曹操信了假消息，原本衝著你的來犯'));
-        assert.equals(RUMOR_TUNING.believedEnemyFactor, session.rumorEnemyFactor('wei'));
-        const again = new GameSession();
-        again.setAutoSave(false);
-        await again.applySnapshot(validatePlayerSaveSnapshot(JSON.parse(JSON.stringify(session.createSnapshot(new Date(0))))));
-        assert.equals(true, again.rumorAftermathOf('wei'));
-        assert.equals(0, again.falseIntel.size);
-        await again.advanceSeason();
-        assert.equals(1, again.rumorEnemyFactor('wei'));
+        setV66Switch('rumorHold', true);
+        try {
+            const session = await hostile(true);
+            assert.isFalse((await season(session)).includes('wei'));
+            const [outcome] = session.consumeRumorOutcomes();
+            assert.isTrue(outcome.believed && outcome.foiled.includes('attack'));
+            assert.isTrue(rumorOutcomeLine(outcome, '曹操', tr, 'zh-TW').startsWith('曹操信了假消息，原本衝著你的來犯'));
+            assert.equals(RUMOR_TUNING.believedEnemyFactor, session.rumorEnemyFactor('wei'));
+            const again = new GameSession();
+            again.setAutoSave(false);
+            await again.applySnapshot(validatePlayerSaveSnapshot(JSON.parse(JSON.stringify(session.createSnapshot(new Date(0))))));
+            assert.equals(true, again.rumorAftermathOf('wei'));
+            assert.equals(0, again.falseIntel.size);
+            await again.advanceSeason();
+            assert.equals(1, again.rumorEnemyFactor('wei'));
+        } finally { setV66Switch('rumorHold', null); }
+    });
+
+    suite.test('rumorHold 關著（預設）：上當的諸侯照樣來犯，和 v65 相同', async () => {
+        assert.isTrue((await season(await hostile(true))).includes('wei'));
     });
 
     suite.test('識破：照樣來犯，出征時敵方戒備；打過一場就失效', async () => {

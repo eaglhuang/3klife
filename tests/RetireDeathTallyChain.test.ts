@@ -4,6 +4,7 @@
  * 缺口：各段單元測試分開驗戰績累計、退役、陣亡產卡；這裡確認戰績真的流進陣亡虎符的品質與兵種，
  * 退役不產卡，死亡只產一張，存檔往返不遺失。
  */
+import { setV66Switch } from '../assets/scripts/core/systems/V66Switches';
 import { assert, TestSuite } from './TestRunner';
 import { GAME_SESSION_EVENTS, GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { LegacyService } from '../assets/scripts/core/services/LegacyService';
@@ -36,31 +37,39 @@ export function createRetireDeathTallyChainSuite(): TestSuite {
     const suite = new TestSuite('RetireDeathTallyChain (出征→退役→死亡→虎符 一條龍)');
 
     suite.test('退役收回身上虎符並提示一句；舊存檔已退役仍持符者讀檔收回、只提示一次', async () => {
-        const adapter = new MemoryStorageAdapter();
-        const a = createSession(adapter, [general('vet', 70, { isHistorical: true, maxLifespan: 90 }), general('old', 70, { isHistorical: true, maxLifespan: 90 })]);
-        const card = (uid: string) => ({ uid, templateId: uid, quality: 'R', stars: 1, troopType: 'cavalry', source: 'reward', sourceGeneralUid: 'x' }) as never;
-        await a.registerTallyCards([card('t1'), card('t2')]);
-        await a.equipTally('t1', 'vet');
+        setV66Switch('tallyReclaim', true);
+        try {
+            const adapter = new MemoryStorageAdapter();
+            const a = createSession(adapter, [general('vet', 70, { isHistorical: true, maxLifespan: 90 }), general('old', 70, { isHistorical: true, maxLifespan: 90 })]);
+            const card = (uid: string) => ({ uid, templateId: uid, quality: 'R', stars: 1, troopType: 'cavalry', source: 'reward', sourceGeneralUid: 'x' }) as never;
+            await a.registerTallyCards([card('t1'), card('t2')]);
+            await a.equipTally('t1', 'vet');
 
-        await a.retireGeneral('vet');
-        assert.equals(null, a.tallyOf('vet'), '退役後虎符不留在身上');
-        assert.equals(null, a.tallyHoldings['t1'], '回到倉庫');
-        assert.equals('vet退役，虎符已收回倉庫。', a.consumeTallyNotices().join('|'));
+            await a.retireGeneral('vet');
+            assert.equals(null, a.tallyOf('vet'), '退役後虎符不留在身上');
+            assert.equals(null, a.tallyHoldings['t1'], '回到倉庫');
+            assert.equals('vet退役，虎符已收回倉庫。', a.consumeTallyNotices().join('|'));
 
-        // 舊存檔：已退役的人名下還掛著虎符
-        await a.retireGeneral('old');
-        a.consumeTallyNotices();
-        // 現在裝不上了，直接擺出舊資料再存檔
-        (a as unknown as { _tallyHoldings: { holders: Record<string, string | null> } })._tallyHoldings = { holders: { ...a.tallyHoldings, t2: 'old' } };
-        await a.save();
-        const b = createSession(adapter, []);
-        assert.isTrue(await b.load());
-        assert.equals(null, b.tallyOf('old'));
-        assert.equals('old退役，虎符已收回倉庫。', b.takeTallyReclaimNotices().join('|'));
-        const c = createSession(adapter, []);
-        assert.isTrue(await c.load());
-        assert.equals(null, c.tallyHoldings['t2']);
-        assert.equals(0, c.takeTallyReclaimNotices().length, '第二次讀檔不再提示');
+            // 舊存檔：已退役的人名下還掛著虎符
+            await a.retireGeneral('old');
+            a.consumeTallyNotices();
+            // 現在裝不上了，直接擺出舊資料再存檔
+            (a as unknown as { _tallyHoldings: { holders: Record<string, string | null> } })._tallyHoldings = { holders: { ...a.tallyHoldings, t2: 'old' } };
+            await a.save();
+            const b = createSession(adapter, []);
+            assert.isTrue(await b.load());
+            assert.equals(null, b.tallyOf('old'));
+            assert.equals('old退役，虎符已收回倉庫。', b.takeTallyReclaimNotices().join('|'));
+            // 讀檔當下不自動存檔：玩家下一次正常存檔才寫回，之後不再提示
+            const early = createSession(adapter, []);
+            assert.isTrue(await early.load());
+            assert.equals(1, early.takeTallyReclaimNotices().length, '還沒存檔，檔案沒被改動');
+            await b.save();
+            const c = createSession(adapter, []);
+            assert.isTrue(await c.load());
+            assert.equals(null, c.tallyHoldings['t2']);
+            assert.equals(0, c.takeTallyReclaimNotices().length, '第二次讀檔不再提示');
+        } finally { setV66Switch('tallyReclaim', null); }
     });
 
     suite.test('戰績累計進陣亡虎符的品質與兵種；武職退役產一張退役虎符；死亡只產一張陣亡虎符；存檔往返不遺失', async () => {

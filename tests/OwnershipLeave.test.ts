@@ -1,4 +1,5 @@
 // @spec-source → 武將離開（陣亡、離隊、退役、改當教官）後不再佔主事、縣令、出征支援、官職
+import { setV66Switch } from '../assets/scripts/core/systems/V66Switches';
 import { TestSuite, assert } from './TestRunner';
 import payrollConfig from '../assets/resources/data/season-payroll.provisional.json';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
@@ -47,41 +48,50 @@ export function createOwnershipLeaveSuite(): TestSuite {
     const suite = new TestSuite('OwnershipLeave (離開的武將不佔位置)');
 
     suite.test('戰場陣亡：當場卸任，重開後也沒有', async () => {
-        const store = new MemoryStorageAdapter();
-        const s = build(30, store);
-        await s.recordBattle(['cao'], 'enemy-win', { battleClaimId: 'b1', duelOutcomes: [{ loser: Faction.Player, loserGeneralId: 'cao', winnerGeneralId: 'x', killed: true }] });
-        assertVacated(s);
-        await s.save();
-        const again = new GameSession(5);
-        again.setRosterStore(new InMemoryRosterStore([]));
-        again.setSaveService(new PlayerSaveService(store));
-        await again.load();
-        assert.equals(0, again.governanceAssignments.length);
-        assert.equals(null, again.magistrateUid);
+        setV66Switch('vacatePosts', true);
+        try {
+            const store = new MemoryStorageAdapter();
+            const s = build(30, store);
+            await s.recordBattle(['cao'], 'enemy-win', { battleClaimId: 'b1', duelOutcomes: [{ loser: Faction.Player, loserGeneralId: 'cao', winnerGeneralId: 'x', killed: true }] });
+            assertVacated(s);
+            await s.save();
+            const again = new GameSession(5);
+            again.setRosterStore(new InMemoryRosterStore([]));
+            again.setSaveService(new PlayerSaveService(store));
+            await again.load();
+            assert.equals(0, again.governanceAssignments.length);
+            assert.equals(null, again.magistrateUid);
+        } finally { setV66Switch('vacatePosts', null); }
     });
 
     suite.test('欠薪離隊：卸任', async () => {
-        const s = build();
-        s.setAutoSave(false);
-        s._roster.replaceAll(s.roster.map((g: GeneralConfig) => ({ ...g, generalRank: 5 })));
-        // 下野判定依季序固定擲骰：府庫空著逐季發薪，直到 cao 離隊
-        for (let i = 0; i < 40 && s.roster.some((g: GeneralConfig) => g.id === 'cao'); i++) {
-            s._economy = { treasury: { gold: 0, grain: 0 }, personalGold: {} };
-            s._military = { ...s._military, food: 0 };
-            await s.settleSeasonPayroll(payrollConfig as never);
-            s._clock.advanceSeason();
-        }
-        assert.isFalse(s.roster.some((g: GeneralConfig) => g.id === 'cao'), '已離隊');
-        assertVacated(s);
+        setV66Switch('vacatePosts', true);
+        try {
+            const s = build();
+            s.setAutoSave(false);
+            s._roster.replaceAll(s.roster.map((g: GeneralConfig) => ({ ...g, generalRank: 5 })));
+            // 下野判定依季序固定擲骰：府庫空著逐季發薪，直到 cao 離隊
+            for (let i = 0; i < 40 && s.roster.some((g: GeneralConfig) => g.id === 'cao'); i++) {
+                s._economy = { treasury: { gold: 0, grain: 0 }, personalGold: {} };
+                s._military = { ...s._military, food: 0 };
+                await s.settleSeasonPayroll(payrollConfig as never);
+                s._clock.advanceSeason();
+            }
+            assert.isFalse(s.roster.some((g: GeneralConfig) => g.id === 'cao'), '已離隊');
+            assertVacated(s);
+        } finally { setV66Switch('vacatePosts', null); }
     });
 
     suite.test('退役：卸任，且不能再任縣令、不在官職人選', async () => {
-        const s = build(66);
-        s.setAutoSave(false);
-        await s.retireGeneral('cao');
-        assertVacated(s);
-        assert.isFalse(s.setMagistrate('cao'));
-        assert.isFalse(s.officerPostGenerals().has('cao'));
+        setV66Switch('vacatePosts', true);
+        try {
+            const s = build(66);
+            s.setAutoSave(false);
+            await s.retireGeneral('cao');
+            assertVacated(s);
+            assert.isFalse(s.setMagistrate('cao'));
+            assert.isFalse(s.officerPostGenerals().has('cao'));
+        } finally { setV66Switch('vacatePosts', null); }
     });
 
     suite.test('改當教官：退出出征支援，只保留文學掾', async () => {
