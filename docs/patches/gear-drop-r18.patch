@@ -1,0 +1,867 @@
+diff --git a/assets/resources/data/gear-acquisition.json b/assets/resources/data/gear-acquisition.json
+new file mode 100644
+index 000000000..4626d6c92
+--- /dev/null
++++ b/assets/resources/data/gear-acquisition.json
+@@ -0,0 +1,10 @@
++{
++  "provisional": true,
++  "note": "一般裝備取得規則。打仗掉落已接線（預覽版 ?gearDrop=1，固定二選一＋倉庫滿超收，不看 modes）；其他來源尚未接。chancePercent 與 rarityWeights 皆為暫定；品質範圍依 武將背包（倉庫）系統.md「裝備品質與來源」。",
++  "modes": { "provisional": true, "pickOneOfTwo": false, "overflowWhenFull": false },
++  "sources": {
++    "battle": { "sourceType": "WarConquest", "chancePercent": 25, "rarityWeights": { "N": 80, "R": 20 } },
++    "advancedTask": { "sourceType": "TASK", "chancePercent": 100, "rarityWeights": { "SR": 100 } },
++    "prisoner": { "sourceType": "Prisoner", "chancePercent": 5, "rarityWeights": { "SR": 100 } }
++  }
++}
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index ff9c95674..1c1b8f663 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -10,6 +10,7 @@
+  *             + UIEventHandler (純事件轉接，無業務邏輯)
+  */
+ 
++import { gearDropOn, openGearDropChoice } from '../../ui/coreux/GearDropChoice';
+ import { parseRematchId } from '../../core/systems/StageRematch';
+ import { confirmModalNodeName } from '../../ui/components/ConfirmModalLogic';
+ import { showConfirmModal } from '../../ui/components/ConfirmModal';
+@@ -2837,6 +2838,7 @@ export class BattleUIBridge {
+     const generalId = c.pg?.id;
+     const showPopup = () => {
+       void Promise.resolve(popup?.showResult(data.result as any, details.length > 0 ? details.join('\n') : undefined, generalId, data.retreated === true, data.cause))
++        .then(() => { this._resultShown = true; this._presentGearOffer(); })
+         .catch((error) => UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 結果彈窗顯示失敗', error));
+     };
+     // 勝敗那一拍（PROG-2-9427）：先打全畫面勝敗橫幅停一拍再開結算窗，停頓期間預載主將頭像；玩家主動撤退照舊立即開
+@@ -2901,6 +2903,19 @@ export class BattleUIBridge {
+    * 戰後結算寫回名冊（精力、戰績、功勳、城市兵源與糧草）並擲覺醒；名冊裡沒有的內建武將會被略過。
+    * 回傳給結果彈窗的結算摘要行（出征軍勢六項 + 本場戰績）；內建 demo 戰鬥只有本場戰績（擊殺、回合，PROG-2-1871）。
+    */
++  /** 撿到裝備的二選一：結算窗開好、入帳也回來了才彈（?gearDrop=1） */
++  private _gearOffer: BattleRecordResult['gearOffer'] | null = null;
++  private _resultShown = false;
++
++  private _presentGearOffer(): void {
++    const offer = this._gearOffer;
++    const node = this.ctx.resultPopup?.node;
++    const host = node?.parent ?? node;
++    if (!offer || !this._resultShown || !host?.isValid) return;
++    this._gearOffer = null;
++    openGearDropChoice(host, offer, () => services().session.claimBattleGearSecond());
++  }
++
+   /** 上一場入帳還沒寫完的那一筆；null＝沒有要等的 */
+   private _landing: Promise<void> | null = null;
+   /** 再戰最多等這麼久（毫秒）；要比 GameSession.battleSaveHoldMs 長 */
+@@ -2968,6 +2983,8 @@ export class BattleUIBridge {
+   private _writeBackBattle(result: BattleResult, cause: string | undefined, onRecording: () => void, relieved: boolean): string[] {
+     this._victoryRewards = null;
+     this._careerEpBefore = null;
++    this._gearOffer = null;
++    this._resultShown = false;
+     const actions = this.specialActions.finish(result);
+     this.specialActions.reset();
+     const performance = this.performance.snapshot();
+@@ -3018,7 +3035,7 @@ export class BattleUIBridge {
+       : null;
+     const victoryRewards = this._computeVictoryRewards(result, cause, fieldSortie);
+     this._victoryRewards = victoryRewards;
+-    const battleOptions = { victoryGrant: victoryRewards ? victoryGrantOf(victoryRewards) : null, battleClaimId: `battle-${this._battleRewardSeed}`, specialActions, sortie, performance: { [pgId]: performance }, stageId, deployedTallyIds, vitalityAfterBattle, hpRatioAfterBattle, stageSalvage: this.ctx.ctrl?.state.stageSalvage, teachingSpirit: this.ctx.teachingSpirit, duelOutcomes: this.duelOutcomes, generalCaptures: this.generalCaptures, encounterEnemyGeneralId: this.ctx.eg?.id ?? null, inBattleFame, defense, lordWar };
++    const battleOptions = { victoryGrant: victoryRewards ? victoryGrantOf(victoryRewards) : null, battleClaimId: `battle-${this._battleRewardSeed}`, specialActions, sortie, performance: { [pgId]: performance }, stageId, deployedTallyIds, vitalityAfterBattle, hpRatioAfterBattle, stageSalvage: this.ctx.ctrl?.state.stageSalvage, teachingSpirit: this.ctx.teachingSpirit, duelOutcomes: this.duelOutcomes, generalCaptures: this.generalCaptures, encounterEnemyGeneralId: this.ctx.eg?.id ?? null, inBattleFame, defense, lordWar, ...(gearDropOn() ? { gearDrop: true } : {}) };
+     // 首敗援兵改判勝利（doc_spec_1544 §1）：我方主將只是撤下休整，戰中記下的被擒、單挑陣亡不入帳
+     if (relieved) {
+       battleOptions.generalCaptures = this.generalCaptures.filter((c) => c.capturedFaction !== Faction.Player);
+@@ -3059,6 +3076,8 @@ export class BattleUIBridge {
+       // 結算已寫進存檔（含場次編號）才清暫存：中途關頁還接得回來，不會重複入帳
+       if (!services().session.battleClaimUnsaved) settled?.();
+       this._refreshVictoryView(victoryRewards, settlement);
++      this._gearOffer = settlement.gearOffer ?? null;
++      this._presentGearOffer();
+       // 主將被擒的君主處置結果（PROG-2-9140）：寫進戰報並加進結算細項
+       const captureLines = (settlement.captureNotices ?? []).map((line) => formatTallyLine(line, this._tallyTranslate));
+       for (const line of captureLines) this.appendLog(line);
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 41d432c77..6772e7976 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -326,6 +326,7 @@ import { estimateSortiePower } from '../systems/SortiePrediction';
+ import { withCareerEp } from '../systems/CareerEp';
+ import { BASE_RESOURCE_CAPS, clampResource, goldCapOfLevel, troopCapOfLevel } from '../systems/ResourceCap';
+ import { battleSeedOf } from '../systems/BattleResume';
++import { grantBattleGear, swapBattleGear, type BattleGearOffer, type PendingBattleGear } from '../systems/BattleGearDrop';
+ import { aftermathOutcomeOf, formatAftermathLines, planBattleAftermath, quickSortieCost, type BattleAftermathLedger } from '../systems/BattleAftermath';
+ import type { VictoryGrant } from '../systems/VictoryRewardGrant';
+ import { applyDuelAftermath, duelFallenSpec, planDuelAftermath, type DuelOutcomeRecord } from '../systems/DuelAftermath';
+@@ -954,6 +955,8 @@ export interface BattleRecordResult extends BattleSettlement {
+     firstBattleTickets?: number;
+     /** 這場戰鬥實際入帳的軍令狀張數（季首勝、Boss 首勝、守城勝）；沒有新發就省略 */
+     quickResolveWrits?: number;
++    /** 這場掉了裝備（第一件已進倉庫，可用 claimBattleGearSecond 改拿第二件） */
++    gearOffer?: BattleGearOffer;
+     /** 這場單挑獲勝入帳的名聲（武將 id → 名聲）；沒有就省略 */
+     duelFame?: Readonly<Record<string, number>>;
+ }
+@@ -1010,6 +1013,8 @@ export interface RecordBattleOptions {
+     battleClaimId?: string;
+     /** 天下戰事守城戰（不是年終守城：不帶 defense、不記年終守城） */
+     lordWar?: LordWarBattle;
++    /** 勝仗掉裝備（?gearDrop=1，畫面層判斷後帶入）；沒帶就完全不擲 */
++    gearDrop?: boolean;
+ }
+ 
+ export interface GeneralRankPromotedPayload {
+@@ -12031,6 +12036,32 @@ export class GameSession implements AcademyRecordPort {
+         return changed;
+     }
+ 
++    /** 最近一場掉的裝備，玩家還可以改拿第二件；不存檔 */
++    private _pendingBattleGear: PendingBattleGear | null = null;
++
++    private _grantBattleGear(result: BattleResult, options: RecordBattleOptions): BattleGearOffer | undefined {
++        if (!options.gearDrop || result !== 'player-win' || !options.battleClaimId || options.offBoard || options.teachingSpirit) return undefined;
++        const granted = grantBattleGear(this._inventoryRecords, {
++            claimId: options.battleClaimId, saveId: this.clanUuid,
++            expansions: this.warehouseExpansions, season: this._clock.state.totalSeasonsElapsed,
++        });
++        if (!granted) return undefined;
++        this._inventoryRecords = granted.records;
++        this._pendingBattleGear = granted.pending;
++        return { candidates: granted.pending.candidates, overflow: granted.pending.overflow };
++    }
++
++    /** 二選一改拿第二件：只能換一次；第一件已被動過就不換 */
++    public claimBattleGearSecond(): boolean {
++        const pending = this._pendingBattleGear;
++        this._pendingBattleGear = null;
++        const records = pending ? swapBattleGear(this._inventoryRecords, pending) : null;
++        if (!records) return false;
++        this._inventoryRecords = records;
++        if (this._autoSave && this._save) void this.save().catch((error) => console.warn('[GameSession] 改拿裝備後存檔失敗', error));
++        return true;
++    }
++
+     /**
+      * 戰後結算：出戰武將扣精力、記戰績與功勳，給玩家覺醒經驗，再為每位出戰武將擲一次戰場覺醒；
+      * 寫回名冊並存檔。名冊裡找不到的 id（例如內建 demo 武將）略過；ongoing 不結算。
+@@ -12118,6 +12149,7 @@ export class GameSession implements AcademyRecordPort {
+     }
+ 
+     private _dropBattles(): void {
++        this._pendingBattleGear = null;
+         this._unpaidBattleGold = 0;
+         this._battleEpoch += 1;
+         this._battlesInFlight = 0;
+@@ -12266,9 +12298,10 @@ export class GameSession implements AcademyRecordPort {
+             const early = this._applySortieCost(result, options, freeRetry);
+             const earlyLordDefense = this._settleLordDefense(options.lordWar, result, early.lostTroopsApplied);
+             const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, spareRaid) : undefined;
++            const earlyGearOffer = this._grantBattleGear(result, options);
+             // 全部入帳完才存一次：已結算編號不能比戰損與獎懲先落盤
+             await this._closeBattle(!!((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged || earlyAftermath || early.sortieCost || options.battleClaimId) && this._autoSave && this._save), hold);
+-            return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(earlyLordDefense ? { lordDefense: earlyLordDefense } : {}), ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}) };
++            return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(earlyLordDefense ? { lordDefense: earlyLordDefense } : {}), ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}), ...(earlyGearOffer ? { gearOffer: earlyGearOffer } : {}) };
+         }
+         // 戰損一律回扣城市兵源（領地治理系統 2026-04-26 裁定第 2 點）：戰場有出征帳本用帳本，極速決戰用常數表推估
+         const { outcomeKind, sortieCost, lostTroopsApplied, sortieLoss, sortieLossApplied } = this._applySortieCost(result, options, freeRetry);
+@@ -12370,6 +12403,8 @@ export class GameSession implements AcademyRecordPort {
+         this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed, lifeKillersOfBattle(options.duelOutcomes ?? [], captured.outcomes));
+         this._noteLifeEnemyDeaths(roster, lifeEnemyDeathsOfBattle(options.duelOutcomes ?? []));
+         await this._archiveBattleDeaths(beforeRoster, roster);
++        const gearOffer = this._grantBattleGear(result, options);
++        if (gearOffer) record.gearOffer = gearOffer;
+         await this._closeBattle(!!(this._autoSave && this._save), hold);
+         this._emit(GAME_SESSION_EVENTS.BattleSettled, record);
+         if (firstClear) this._emit(GAME_SESSION_EVENTS.FirstBattleCleared, undefined);
+diff --git a/assets/scripts/core/systems/BattleGearDrop.ts b/assets/scripts/core/systems/BattleGearDrop.ts
+new file mode 100644
+index 000000000..119adc0c8
+--- /dev/null
++++ b/assets/scripts/core/systems/BattleGearDrop.ts
+@@ -0,0 +1,61 @@
++// @spec-source → 武將背包（倉庫）系統.md §「裝備品質與來源」
++/**
++ * BattleGearDrop — 打仗掉落裝備的接線規則（純邏輯，不依賴 cc）。預覽版加 ?gearDrop=1 才開。
++ *
++ * 二選一的作法：結算入帳時先把第一件收進倉庫（和場次編號同一次存檔），玩家改選第二件才換掉。
++ * 所以沒選就離開、重整、關頁都是「留下第一件」，永遠不會兩件都拿，也不用新的存檔欄位。
++ * 倉庫滿照樣收（超收）。
++ */
++import { battleSeedOf } from './BattleResume';
++import {
++    claimGearChoice, GEAR_SOURCE_RULES, proposeGearChoices, type GearGrantInput, type GearModes,
++} from './GearAcquisition';
++import type { InventoryRecord } from './InventoryProjection';
++
++const BATTLE_GEAR_MODES: Readonly<GearModes> = { pickOneOfTwo: true, overflowWhenFull: true };
++
++export function gearDropEnabled(preview: boolean, search: string | null | undefined): boolean {
++    return preview === true && new URLSearchParams(search ?? '').get('gearDrop') === '1';
++}
++
++export interface BattleGearOffer {
++    /** 第一件已經在倉庫；第二件要改選才會換進來 */
++    candidates: [InventoryRecord, InventoryRecord];
++    /** 倉庫本來就滿了，這件是超收的 */
++    overflow: boolean;
++}
++
++export interface PendingBattleGear extends BattleGearOffer {
++    input: Omit<GearGrantInput, 'records'>;
++}
++
++/** 一場勝仗擲一次；沒掉、或這個場次已發過回 null。呼叫端要先過「這一場只結算一次」的判斷。 */
++export function grantBattleGear(
++    records: readonly InventoryRecord[], battle: { claimId: string; saveId: string; expansions: number; season: number },
++    rules = GEAR_SOURCE_RULES,
++): { records: InventoryRecord[]; pending: PendingBattleGear } | null {
++    const input = {
++        source: 'battle' as const, grantKey: battle.claimId, seed: battleSeedOf(0, battle.saveId, battle.claimId),
++        expansions: battle.expansions, season: battle.season,
++    };
++    const choices = proposeGearChoices({ ...input, records }, rules, BATTLE_GEAR_MODES);
++    if (!choices.ok) return null;
++    const first = claimGearChoice({ ...input, records }, choices.candidates[0].Gear_ID!, rules, BATTLE_GEAR_MODES);
++    if (!first.ok) return null;
++    return { records: first.records, pending: { input, candidates: choices.candidates, overflow: first.overflow } };
++}
++
++/**
++ * 改拿第二件。第一件必須原封不動還在倉庫（沒穿上、沒分解、沒鎖），否則回 null 不換。
++ * 回傳換好的新陣列。
++ */
++export function swapBattleGear(
++    records: readonly InventoryRecord[], pending: PendingBattleGear, rules = GEAR_SOURCE_RULES,
++): InventoryRecord[] | null {
++    const [first, second] = pending.candidates;
++    const held = records.find((r) => r.Inventory_ID === first.Inventory_ID);
++    if (!held || JSON.stringify(held) !== JSON.stringify(first)) return null;
++    const rest = records.filter((r) => r !== held);
++    const claimed = claimGearChoice({ ...pending.input, records: rest }, second.Gear_ID!, rules, BATTLE_GEAR_MODES);
++    return claimed.ok ? claimed.records : null;
++}
+diff --git a/assets/scripts/core/systems/GearAcquisition.ts b/assets/scripts/core/systems/GearAcquisition.ts
+new file mode 100644
+index 000000000..166506e9a
+--- /dev/null
++++ b/assets/scripts/core/systems/GearAcquisition.ts
+@@ -0,0 +1,152 @@
++// @spec-source → 武將背包（倉庫）系統.md §「裝備品質與來源」；物件分類與來源追蹤欄位規格書.md §3 Source_Type
++/**
++ * GearAcquisition — 一般裝備的取得（純邏輯，不依賴 cc）。打仗掉落由 BattleGearDrop 接線（?gearDrop=1），其他來源尚未接。
++ *
++ * - 給定來源、場次鍵與種子，結果固定；機率與品質權重在 gear-acquisition.json（暫定）。
++ * - 唯一編號由來源與場次鍵組成（gear:<來源>:<場次鍵>），倉庫裡已有同號就不再發。
++ *   該列被分解後就認不得了，接線端要在「這一場只結算一次」的判斷之內呼叫（例如 recordBattle 的 battleClaimId 檢查之後）。
++ * - 倉庫滿（規格未定，待裁）：預設不發、不動任何東西，回傳 WAREHOUSE_FULL。
++ * - 兩個暫定模式寫在 gear-acquisition.json 的 modes，預設都關：
++ *   pickOneOfTwo：先用 proposeGearChoices 產生兩件不同候選，再用 claimGearChoice 領其中一件；
++ *     兩件候選共用同一個編號，所以同一場最多進倉庫一件。候選不存檔，靠同樣的來源、場次鍵、種子重算。
++ *   overflowWhenFull：倉庫滿仍收下，回傳 overflow: true。
++ *
++ * Unity 對照：像 Loot Table（ScriptableObject）加一個 Roll(seed)，回傳要加進 Inventory 的那一列。
++ */
++import tuningJson from '../../../resources/data/gear-acquisition.json';
++import { countGeneralBagSlots } from './BagDomain';
++import { battleSeedOf } from './BattleResume';
++import type { EquipQuality } from './EquipmentBonus';
++import { GEAR_DEFINITIONS } from './GearDefinitions';
++import type { InventoryRecord } from './InventoryProjection';
++import { SeededRandom } from './SeededRandom';
++import { storeIntoWarehouse } from './WarehouseCapacity';
++
++export type GearSource = 'battle' | 'advancedTask' | 'prisoner';
++
++export interface GearSourceRule {
++    sourceType: string;
++    chancePercent: number;
++    rarityWeights: Partial<Record<EquipQuality, number>>;
++}
++
++export const GEAR_SOURCE_RULES: Readonly<Record<GearSource, GearSourceRule>> = tuningJson.sources;
++
++export interface GearGrantInput {
++    source: GearSource;
++    /** 這一次事件的唯一鍵（戰鬥用 battleClaimId）；同一鍵只發一次 */
++    grantKey: string;
++    seed: number;
++    records: readonly InventoryRecord[];
++    /** 倉庫擴容次數 */
++    expansions: number;
++    /** 取得季（累計季數），供倉庫「取得時間」排序 */
++    season: number;
++}
++
++export interface GearModes {
++    pickOneOfTwo: boolean;
++    overflowWhenFull: boolean;
++}
++
++export const GEAR_MODES: Readonly<GearModes> = tuningJson.modes;
++
++type GearRules = Readonly<Record<GearSource, GearSourceRule>>;
++type GearRollReason = 'INVALID_KEY' | 'ALREADY_GRANTED' | 'NO_DROP';
++
++export type GearGrantResult =
++    /** overflow：這件是在倉庫已滿時超收的 */
++    | { ok: true; record: InventoryRecord; records: InventoryRecord[]; overflow: boolean }
++    | { ok: false; reason: GearRollReason | 'WAREHOUSE_FULL' | 'CHOICE_REQUIRED' };
++
++export type GearChoicesResult =
++    | { ok: true; candidates: [InventoryRecord, InventoryRecord] }
++    | { ok: false; reason: GearRollReason | 'MODE_OFF' };
++
++export type GearClaimResult =
++    | GearGrantResult
++    | { ok: false; reason: 'MODE_OFF' | 'NOT_A_CANDIDATE' };
++
++export function gearInventoryId(source: GearSource, grantKey: string): string {
++    return `gear:${source}:${grantKey}`;
++}
++
++/** 依權重抽一個品質；權重 0 或缺的品質不會抽到。 */
++function pickRarity(weights: Partial<Record<EquipQuality, number>>, roll: number): EquipQuality | null {
++    const entries = (Object.entries(weights) as [EquipQuality, number][]).filter(([, w]) => w > 0);
++    let left = roll * entries.reduce((sum, [, w]) => sum + w, 0);
++    for (const [rarity, weight] of entries) {
++        left -= weight;
++        if (left < 0) return rarity;
++    }
++    return null;
++}
++
++/** 依來源規則擲出前 count 件互不相同的裝備列；不看倉庫容量。第一件與一般掉落相同。 */
++function rollRecords(input: Readonly<GearGrantInput>, rules: GearRules, count: number):
++    { ok: true; rolled: InventoryRecord[] } | { ok: false; reason: GearRollReason } {
++    const { source, grantKey, seed, records, season } = input;
++    if (!grantKey) return { ok: false, reason: 'INVALID_KEY' };
++    const id = gearInventoryId(source, grantKey);
++    if (records.some((record) => record.Inventory_ID === id)) return { ok: false, reason: 'ALREADY_GRANTED' };
++
++    const rule = rules[source];
++    const random = new SeededRandom(battleSeedOf(seed, source, grantKey));
++    if (random.next() * 100 >= rule.chancePercent) return { ok: false, reason: 'NO_DROP' };
++    const rolled: InventoryRecord[] = [];
++    while (rolled.length < count) {
++        const rarity = pickRarity(rule.rarityWeights, random.next());
++        const pool = GEAR_DEFINITIONS.filter((def) => def.rarity === rarity && !rolled.some((r) => r.Gear_ID === def.id));
++        if (pool.length === 0) return { ok: false, reason: 'NO_DROP' };
++        const def = pool[Math.floor(random.next() * pool.length)];
++        rolled.push({
++            Inventory_ID: id,
++            Item_Type: 'OTHER',
++            Slot_Type: 'GEAR',
++            Bound_General_UID: null,
++            Quantity: 1,
++            Quality: def.rarity,
++            Source_Type: rule.sourceType,
++            Display_Bucket: 'GENERAL_BAG',
++            Is_Displayed: true,
++            Attributes: { Acquired_Season: season },
++            Gear_ID: def.id,
++            equippedBy: null,
++            slotId: null,
++        });
++    }
++    return { ok: true, rolled };
++}
++
++/** 把一列放進倉庫：滿了依模式拒收或超收。 */
++function storeGear(input: Readonly<GearGrantInput>, record: InventoryRecord, modes: Readonly<GearModes>): GearGrantResult {
++    const used = countGeneralBagSlots(input.records.filter((r) => !r.equippedBy));
++    const overflow = !storeIntoWarehouse(used, input.expansions, 1).ok;
++    if (overflow && !modes.overflowWhenFull) return { ok: false, reason: 'WAREHOUSE_FULL' };
++    return { ok: true, record, records: [...input.records, record], overflow };
++}
++
++/** 擲一次裝備取得。不改輸入；成功時回傳新列與加了它的新陣列。二選一模式開著時改走候選兩步。 */
++export function rollGearGrant(input: Readonly<GearGrantInput>, rules: GearRules = GEAR_SOURCE_RULES,
++    modes: Readonly<GearModes> = GEAR_MODES): GearGrantResult {
++    if (modes.pickOneOfTwo) return { ok: false, reason: 'CHOICE_REQUIRED' };
++    const roll = rollRecords(input, rules, 1);
++    return roll.ok ? storeGear(input, roll.rolled[0], modes) : roll;
++}
++
++/** 二選一第一步：產生兩件不同候選。不寫入任何東西，倉庫滿也照給（玩家可先清空位再領）。 */
++export function proposeGearChoices(input: Readonly<GearGrantInput>, rules: GearRules = GEAR_SOURCE_RULES,
++    modes: Readonly<GearModes> = GEAR_MODES): GearChoicesResult {
++    if (!modes.pickOneOfTwo) return { ok: false, reason: 'MODE_OFF' };
++    const roll = rollRecords(input, rules, 2);
++    return roll.ok ? { ok: true, candidates: [roll.rolled[0], roll.rolled[1]] } : roll;
++}
++
++/** 二選一第二步：用同樣的輸入重算候選，只收其中一件。 */
++export function claimGearChoice(input: Readonly<GearGrantInput>, gearId: string, rules: GearRules = GEAR_SOURCE_RULES,
++    modes: Readonly<GearModes> = GEAR_MODES): GearClaimResult {
++    const choices = proposeGearChoices(input, rules, modes);
++    if (!choices.ok) return choices;
++    const record = choices.candidates.find((c) => c.Gear_ID === gearId);
++    return record ? storeGear(input, record, modes) : { ok: false, reason: 'NOT_A_CANDIDATE' };
++}
+diff --git a/assets/scripts/ui/coreux/GearDropChoice.ts b/assets/scripts/ui/coreux/GearDropChoice.ts
+new file mode 100644
+index 000000000..64b9b3814
+--- /dev/null
++++ b/assets/scripts/ui/coreux/GearDropChoice.ts
+@@ -0,0 +1,94 @@
++// @spec-source → 武將背包（倉庫）系統.md §「裝備品質與來源」
++/**
++ * GearDropChoice — 勝仗撿到裝備的二選一彈窗（預覽版加 ?gearDrop=1 才開）。
++ * 外框、按鈕用 ui/kit 共用元件；收進倉庫與改選由 GameSession 做。
++ */
++import type { Label, Node } from 'cc';
++import { PREVIEW } from 'cc/env';
++import { gearDropEnabled, type BattleGearOffer } from '../../core/systems/BattleGearDrop';
++import { gearDefinitionOf } from '../../core/systems/GearDefinitions';
++import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
++import { mountUiPopup } from '../kit/UiPopup';
++import { showUiToast } from '../kit/UiStatus';
++import { uiInk, uiLabel, uiMaterial, uiPx, uiString, uiWrite } from '../kit/UiKitNodes';
++import type { UiText } from '../kit/UiKitTypes';
++import { WAREHOUSE_TEXT } from './WarehouseText';
++
++export function gearDropOn(): boolean {
++    return gearDropEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search);
++}
++
++export const GEAR_DROP_TEXT = Object.freeze({
++    'ui.gear_drop.title': '撿到裝備（二選一）',
++    'ui.gear_drop.hint': '沒選就離開，會留下第一件。',
++    'ui.gear_drop.full': '倉庫已經滿了，這件照樣收下。',
++    'ui.gear_drop.name': '{0}',
++    'ui.gear_drop.slot': '部位：{0}',
++    'ui.gear_drop.quality': '品質：{0}',
++    'ui.gear_drop.take': '拿這件',
++    'ui.gear_drop.got': '收進倉庫：{0}',
++    'ui.gear_drop.kept': '換不了，倉庫裡保留第一件。',
++} as const);
++
++function text(key: keyof typeof GEAR_DROP_TEXT, ...args: string[]): UiText {
++    return { key, zhTW: GEAR_DROP_TEXT[key], args };
++}
++
++/** onPick(1) 要回傳有沒有換成；選第一件不用動倉庫 */
++export function openGearDropChoice(parent: Node, offer: BattleGearOffer, onPick: (index: 0 | 1) => boolean): void {
++    const names = offer.candidates.map((c) => gearDefinitionOf(c.Gear_ID)?.name ?? c.Gear_ID ?? '');
++    const labels: Label[] = [];
++    let buttons: UiButtonHandle[] = [];
++    let alive = true;
++
++    const popup = mountUiPopup(parent, {
++        key: 'battle.gearDrop', size: 'medium', title: text('ui.gear_drop.title'), close: { corner: false, mask: false },
++    }, (event) => { if (event.type === 'relayout') render(); });
++
++    function pick(index: 0 | 1): void {
++        if (!alive) return;
++        alive = false;
++        const done = index === 0 || onPick(index);
++        popup.destroy();
++        showUiToast({
++            text: done ? text('ui.gear_drop.got', names[index]) : text('ui.gear_drop.kept'),
++            tone: done ? 'success' : 'warning', keepIfCovered: true,
++        });
++    }
++
++    function write(i: number, value: UiText, x: number, y: number, w: number, h: number): void {
++        const label = labels[i] ?? (labels[i] = uiLabel(popup.content, `Line${i}`));
++        uiWrite(label, uiString(value), { x, y, w, h }, 14);
++        uiInk(label, uiMaterial(popup.node), false);
++    }
++
++    function render(): void {
++        if (!alive || !popup.node.isValid) return;
++        for (const button of buttons) button.destroy();
++        buttons = [];
++        const { width, height } = popup.contentSize();
++        const line = uiPx(22);
++        const gap = uiPx(8);
++        const column = (width - gap) / 2;
++        const top = height / 2 - line / 2;
++        write(0, text(offer.overflow ? 'ui.gear_drop.full' : 'ui.gear_drop.hint'), 0, top, width, line);
++        if (offer.overflow) write(1, text('ui.gear_drop.hint'), 0, top - line, width, line);
++        const cardTop = top - line * (offer.overflow ? 2 : 1) - gap;
++        offer.candidates.forEach((candidate, i) => {
++            const def = gearDefinitionOf(candidate.Gear_ID);
++            const x = (i === 0 ? -1 : 1) * (column + gap) / 2;
++            const slotKey = `ui.warehouse.slot.${def?.slot}` as keyof typeof WAREHOUSE_TEXT;
++            const slot = uiString({ key: slotKey, zhTW: WAREHOUSE_TEXT[slotKey] });
++            write(2 + i * 3, text('ui.gear_drop.name', names[i]), x, cardTop, column, line);
++            write(3 + i * 3, text('ui.gear_drop.slot', slot), x, cardTop - line, column, line);
++            write(4 + i * 3, text('ui.gear_drop.quality', String(candidate.Quality)), x, cardTop - line * 2, column, line);
++            const button = mountUiButton(popup.content, {
++                id: `battle.gearDrop${i}`, role: 'secondary', text: text('ui.gear_drop.take'),
++            }, (event) => { if (event.type === 'press') pick(i as 0 | 1); });
++            button.place(x, cardTop - line * 3 - gap - uiPx(22), column, uiPx(44));
++            buttons.push(button);
++        });
++    }
++
++    render();
++}
+diff --git a/i18n-requests/gear-drop-r18.json b/i18n-requests/gear-drop-r18.json
+new file mode 100644
+index 000000000..f9ebdc35d
+--- /dev/null
++++ b/i18n-requests/gear-drop-r18.json
+@@ -0,0 +1,68 @@
++{
++  "task": "打仗掉落裝備二選一（?gearDrop=1，預覽版）",
++  "requests": [
++    {
++      "key": "ui.gear_drop.title",
++      "zhTW": "撿到裝備（二選一）",
++      "screen": "戰鬥勝利後的撿到裝備彈窗",
++      "maxWidth": 14,
++      "note": "打仗掉落裝備"
++    },
++    {
++      "key": "ui.gear_drop.hint",
++      "zhTW": "沒選就離開，會留下第一件。",
++      "screen": "戰鬥勝利後的撿到裝備彈窗",
++      "maxWidth": 18,
++      "note": "打仗掉落裝備"
++    },
++    {
++      "key": "ui.gear_drop.full",
++      "zhTW": "倉庫已經滿了，這件照樣收下。",
++      "screen": "戰鬥勝利後的撿到裝備彈窗",
++      "maxWidth": 18,
++      "note": "打仗掉落裝備"
++    },
++    {
++      "key": "ui.gear_drop.name",
++      "zhTW": "{0}",
++      "screen": "戰鬥勝利後的撿到裝備彈窗",
++      "maxWidth": 8,
++      "note": "{0} 是裝備名／部位／品質代號"
++    },
++    {
++      "key": "ui.gear_drop.slot",
++      "zhTW": "部位：{0}",
++      "screen": "戰鬥勝利後的撿到裝備彈窗",
++      "maxWidth": 8,
++      "note": "{0} 是裝備名／部位／品質代號"
++    },
++    {
++      "key": "ui.gear_drop.quality",
++      "zhTW": "品質：{0}",
++      "screen": "戰鬥勝利後的撿到裝備彈窗",
++      "maxWidth": 8,
++      "note": "{0} 是裝備名／部位／品質代號"
++    },
++    {
++      "key": "ui.gear_drop.take",
++      "zhTW": "拿這件",
++      "screen": "戰鬥勝利後的撿到裝備彈窗",
++      "maxWidth": 4,
++      "note": "打仗掉落裝備"
++    },
++    {
++      "key": "ui.gear_drop.got",
++      "zhTW": "收進倉庫：{0}",
++      "screen": "戰鬥勝利後的撿到裝備彈窗",
++      "maxWidth": 16,
++      "note": "{0} 是裝備名／部位／品質代號"
++    },
++    {
++      "key": "ui.gear_drop.kept",
++      "zhTW": "換不了，倉庫裡保留第一件。",
++      "screen": "戰鬥勝利後的撿到裝備彈窗",
++      "maxWidth": 18,
++      "note": "打仗掉落裝備"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/BattleGearDrop.test.ts b/tests/BattleGearDrop.test.ts
+new file mode 100644
+index 000000000..b89b3257b
+--- /dev/null
++++ b/tests/BattleGearDrop.test.ts
+@@ -0,0 +1,109 @@
++/**
++ * BattleGearDrop.test.ts — 打仗掉落裝備的接線（?gearDrop=1）
++ *
++ * 鎖住：開關預設關、關著時 recordBattle 不多任何東西、同一場只給一次、敗仗／教學戰／沒場次號不給、
++ * 二選一只能留一件、第一件被動過就不換、倉庫滿照收。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { gearDropEnabled, grantBattleGear, swapBattleGear } from '../assets/scripts/core/systems/BattleGearDrop';
++import { GEAR_SOURCE_RULES } from '../assets/scripts/core/systems/GearAcquisition';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import type { InventoryRecord } from '../assets/scripts/core/systems/InventoryProjection';
++
++const ALWAYS = { ...GEAR_SOURCE_RULES, battle: { ...GEAR_SOURCE_RULES.battle, chancePercent: 100 } };
++const BATTLE = { claimId: 'battle-1', saveId: 'save', expansions: 0, season: 1 };
++
++function filler(count: number): InventoryRecord[] {
++    return Array.from({ length: count }, (_, i): InventoryRecord => ({
++        Inventory_ID: `f${i}`, Item_Type: 'OTHER', Slot_Type: 'GEAR', Bound_General_UID: null, Quantity: 1,
++        Quality: 'N', Source_Type: 'TASK', Display_Bucket: 'GENERAL_BAG', Is_Displayed: true, Attributes: {}, equippedBy: null,
++    }));
++}
++
++const gears = (session: GameSession): InventoryRecord[] =>
++    session.inventoryRecords.filter((r) => r.Inventory_ID.startsWith('gear:'));
++
++/** 暫定掉落率 25%：找一個這個存檔會掉的場次號 */
++async function winUntilDrop(session: GameSession, gearDrop: boolean): Promise<string> {
++    for (let i = 1; i < 100; i++) {
++        const id = `battle-${i}`;
++        const record = await session.recordBattle([], 'player-win', { battleClaimId: id, gearDrop });
++        if (record.gearOffer) return id;
++    }
++    return '';
++}
++
++export function createBattleGearDropSuite(): TestSuite {
++    const suite = new TestSuite('打仗掉落裝備');
++
++    suite.test('開關：只有預覽版加 gearDrop=1 才開', () => {
++        assert.isTrue(gearDropEnabled(true, '?a=1&gearDrop=1'));
++        for (const [preview, search] of [[false, '?gearDrop=1'], [true, ''], [true, '?gearDrop=0'], [true, undefined]] as const) {
++            assert.isFalse(gearDropEnabled(preview, search));
++        }
++    });
++
++    suite.test('沒帶 gearDrop：打再多場都沒有裝備、也沒有候選', async () => {
++        const session = new GameSession();
++        assert.equals(await winUntilDrop(session, false), '');
++        assert.equals(gears(session).length, 0);
++        assert.isFalse(session.claimBattleGearSecond());
++    });
++
++    suite.test('同一場重複結算只給一次', async () => {
++        const session = new GameSession();
++        const id = await winUntilDrop(session, true);
++        assert.isTrue(!!id);
++        const before = JSON.stringify(gears(session));
++        const again = await session.recordBattle([], 'player-win', { battleClaimId: id, gearDrop: true });
++        assert.isTrue(again.gearOffer === undefined);
++        assert.equals(JSON.stringify(gears(session)), before);
++        assert.equals(gears(session).length, 1);
++    });
++
++    suite.test('敗仗、平手、教學戰、沒場次號、場外結算都不給', async () => {
++        const session = new GameSession();
++        for (let i = 1; i < 60; i++) {
++            await session.recordBattle([], 'enemy-win', { battleClaimId: `lose-${i}`, gearDrop: true });
++            await session.recordBattle([], 'draw', { battleClaimId: `draw-${i}`, gearDrop: true });
++            await session.recordBattle([], 'player-win', { battleClaimId: `teach-${i}`, gearDrop: true, teachingSpirit: {} as never }).catch(() => undefined);
++            await session.recordBattle([], 'player-win', { gearDrop: true });
++            await session.recordBattle([], 'player-win', { battleClaimId: `off-${i}`, gearDrop: true, offBoard: true });
++        }
++        assert.equals(gears(session).length, 0);
++    });
++
++    suite.test('二選一：改拿第二件後仍只有一件，且只能換一次', async () => {
++        const session = new GameSession();
++        const id = await winUntilDrop(session, true);
++        const first = gears(session)[0];
++        assert.isTrue(session.claimBattleGearSecond());
++        assert.equals(gears(session).length, 1);
++        assert.isTrue(gears(session)[0].Gear_ID !== first.Gear_ID);
++        assert.equals(gears(session)[0].Inventory_ID, `gear:battle:${id}`);
++        assert.isFalse(session.claimBattleGearSecond());
++        assert.equals(gears(session).length, 1);
++    });
++
++    suite.test('第一件已經穿上、鎖住或不在倉庫就不換', () => {
++        const granted = grantBattleGear([], BATTLE, ALWAYS)!;
++        const [held] = granted.records;
++        assert.isTrue(swapBattleGear([], granted.pending, ALWAYS) === null);
++        assert.isTrue(swapBattleGear([{ ...held, equippedBy: 'g1' }], granted.pending, ALWAYS) === null);
++        assert.isTrue(swapBattleGear([{ ...held, Attributes: { ...held.Attributes, locked: true } }], granted.pending, ALWAYS) === null);
++        assert.equals(swapBattleGear([held], granted.pending, ALWAYS)!.length, 1);
++    });
++
++    suite.test('倉庫滿照收，換第二件也不多一件', () => {
++        const full = filler(50);
++        const granted = grantBattleGear(full, BATTLE, ALWAYS)!;
++        assert.isTrue(granted.pending.overflow);
++        assert.equals(granted.records.length, 51);
++        const swapped = swapBattleGear(granted.records, granted.pending, ALWAYS)!;
++        assert.equals(swapped.length, 51);
++        assert.equals(swapped[50].Gear_ID, granted.pending.candidates[1].Gear_ID);
++        assert.isTrue(grantBattleGear(swapped, BATTLE, ALWAYS) === null);
++    });
++
++    return suite;
++}
+diff --git a/tests/GearAcquisition.test.ts b/tests/GearAcquisition.test.ts
+new file mode 100644
+index 000000000..86e95f9d4
+--- /dev/null
++++ b/tests/GearAcquisition.test.ts
+@@ -0,0 +1,171 @@
++/**
++ * GearAcquisition.test.ts — 一般裝備取得的純邏輯（尚未接線）
++ *
++ * 鎖住：同種子同結果、同一場只發一次、倉庫滿不發不動、品質不超出規格來源表、產出的列存讀檔與穿戴都認得。
++ */
++import { assert, TestSuite } from './TestRunner';
++import {
++    claimGearChoice, GEAR_MODES, GEAR_SOURCE_RULES, proposeGearChoices, rollGearGrant,
++    type GearGrantInput, type GearSource,
++} from '../assets/scripts/core/systems/GearAcquisition';
++import { gearDefinitionOf } from '../assets/scripts/core/systems/GearDefinitions';
++import { equipGear } from '../assets/scripts/core/systems/GearEquipFlow';
++import { normalizeInventoryRecords } from '../assets/scripts/core/systems/InventoryRecordBridge';
++import type { InventoryRecord } from '../assets/scripts/core/systems/InventoryProjection';
++
++const SOURCES: readonly GearSource[] = ['battle', 'advancedTask', 'prisoner'];
++/** 規格「裝備品質與來源」：戰場掉落 R／N；高級任務 SR；俘虜傳家寶 SR 以上但 SSR 限虎符專屬與限時活動 */
++const ALLOWED: Record<GearSource, readonly string[]> = { battle: ['N', 'R'], advancedTask: ['SR'], prisoner: ['SR'] };
++
++function input(overrides: Partial<GearGrantInput> = {}): GearGrantInput {
++    return { source: 'advancedTask', grantKey: 'battle-1', seed: 7, records: [], expansions: 0, season: 3, ...overrides };
++}
++
++function filler(count: number, equippedBy: string | null = null): InventoryRecord[] {
++    return Array.from({ length: count }, (_, i): InventoryRecord => ({
++        Inventory_ID: `f${equippedBy ?? ''}${i}`, Item_Type: 'OTHER', Slot_Type: 'GEAR', Bound_General_UID: null, Quantity: 1,
++        Quality: 'N', Source_Type: 'TASK', Display_Bucket: 'GENERAL_BAG', Is_Displayed: true, Attributes: {}, equippedBy,
++    }));
++}
++
++export function createGearAcquisitionSuite(): TestSuite {
++    const suite = new TestSuite('一般裝備取得');
++
++    suite.test('同樣的輸入得到同一件，且不改原陣列', () => {
++        const records = filler(2);
++        const a = rollGearGrant(input({ records }));
++        const b = rollGearGrant(input({ records }));
++        assert.isTrue(a.ok && b.ok);
++        assert.equals(JSON.stringify(a), JSON.stringify(b));
++        assert.equals(records.length, 2);
++    });
++
++    suite.test('產出的列存讀檔保留、定義查得到、穿得上', () => {
++        const result = rollGearGrant(input());
++        if (!result.ok) throw new Error(result.reason);
++        const def = gearDefinitionOf(result.record.Gear_ID);
++        assert.isTrue(!!def);
++        assert.equals(result.record.Quality, def!.rarity);
++        assert.equals(JSON.stringify(normalizeInventoryRecords(result.records)), JSON.stringify(result.records));
++        // 進階欄要有裝備才解鎖，只驗基礎三欄
++        if (['WEAPON', 'ARMOR', 'ACCESSORY'].includes(def!.slot)) {
++            assert.isTrue(equipGear(result.records, result.record.Inventory_ID, 'g1', def!.slot, () => true).ok);
++        }
++    });
++
++    suite.test('同一場只發一次；不同場編號不同', () => {
++        const first = rollGearGrant(input());
++        if (!first.ok) throw new Error(first.reason);
++        const again = rollGearGrant(input({ records: first.records, seed: 999 }));
++        assert.equals(again.ok ? 'OK' : again.reason, 'ALREADY_GRANTED');
++        const next = rollGearGrant(input({ records: first.records, grantKey: 'battle-2' }));
++        assert.isTrue(next.ok && next.record.Inventory_ID !== first.record.Inventory_ID);
++    });
++
++    suite.test('倉庫滿不發；清出空位後同一場擲出同一件', () => {
++        const full = filler(50);
++        const rejected = rollGearGrant(input({ records: full }));
++        assert.equals(rejected.ok ? 'OK' : rejected.reason, 'WAREHOUSE_FULL');
++        assert.equals(full.length, 50);
++        const retry = rollGearGrant(input({ records: full.slice(1) }));
++        const fresh = rollGearGrant(input());
++        assert.isTrue(retry.ok && fresh.ok && retry.record.Gear_ID === fresh.record.Gear_ID);
++        assert.isTrue(rollGearGrant(input({ records: full, expansions: 1 })).ok);
++    });
++
++    suite.test('穿在身上的裝備不占倉庫格', () => {
++        assert.isTrue(rollGearGrant(input({ records: [...filler(49), ...filler(10, 'g1')] })).ok);
++    });
++
++    suite.test('沒有場次鍵不發', () => {
++        const result = rollGearGrant(input({ grantKey: '' }));
++        assert.equals(result.ok ? 'OK' : result.reason, 'INVALID_KEY');
++    });
++
++    suite.test('資料表的品質不超出規格來源表，抽樣結果也是', () => {
++        for (const source of SOURCES) {
++            const rule = GEAR_SOURCE_RULES[source];
++            assert.isTrue(rule.chancePercent > 0 && rule.chancePercent <= 100);
++            assert.isTrue(Object.keys(rule.rarityWeights).every((r) => ALLOWED[source].includes(r)));
++            let drops = 0;
++            for (let i = 0; i < 2000; i++) {
++                const result = rollGearGrant(input({ source, grantKey: `k${i}` }));
++                if (!result.ok) { assert.equals(result.reason, 'NO_DROP'); continue; }
++                drops++;
++                assert.isTrue(ALLOWED[source].includes(result.record.Quality));
++            }
++            assert.isTrue(Math.abs(drops / 20 - rule.chancePercent) < 4);
++        }
++    });
++
++    const PICK = { pickOneOfTwo: true, overflowWhenFull: false };
++    const OVER = { pickOneOfTwo: false, overflowWhenFull: true };
++
++    suite.test('兩個模式預設都關，關著時沒有候選可領', () => {
++        assert.equals(GEAR_MODES.pickOneOfTwo, false);
++        assert.equals(GEAR_MODES.overflowWhenFull, false);
++        const proposed = proposeGearChoices(input());
++        assert.equals(proposed.ok ? 'OK' : proposed.reason, 'MODE_OFF');
++        const claimed = claimGearChoice(input(), 'x');
++        assert.equals(claimed.ok ? 'OK' : claimed.reason, 'MODE_OFF');
++    });
++
++    suite.test('二選一：兩件不同、重抽固定、不寫入；開著時不能直接掉落', () => {
++        for (let i = 0; i < 200; i++) {
++            const args = input({ grantKey: `p${i}` });
++            const a = proposeGearChoices(args, GEAR_SOURCE_RULES, PICK);
++            if (!a.ok) throw new Error(a.reason);
++            assert.isTrue(a.candidates[0].Gear_ID !== a.candidates[1].Gear_ID);
++            assert.equals(JSON.stringify(a), JSON.stringify(proposeGearChoices(args, GEAR_SOURCE_RULES, PICK)));
++            assert.equals(args.records.length, 0);
++            const single = rollGearGrant(args);
++            assert.isTrue(single.ok && single.record.Gear_ID === a.candidates[0].Gear_ID);
++        }
++        const direct = rollGearGrant(input(), GEAR_SOURCE_RULES, PICK);
++        assert.equals(direct.ok ? 'OK' : direct.reason, 'CHOICE_REQUIRED');
++    });
++
++    suite.test('二選一：只能領一件，另一件與非候選都領不到', () => {
++        const proposed = proposeGearChoices(input(), GEAR_SOURCE_RULES, PICK);
++        if (!proposed.ok) throw new Error(proposed.reason);
++        const [first, second] = proposed.candidates;
++        const wrong = claimGearChoice(input(), 'GEAR_WEAPON_GREEN_DRAGON_GLAIVE', GEAR_SOURCE_RULES, PICK);
++        assert.equals(wrong.ok ? 'OK' : wrong.reason, 'NOT_A_CANDIDATE');
++        const claimed = claimGearChoice(input(), second.Gear_ID!, GEAR_SOURCE_RULES, PICK);
++        if (!claimed.ok) throw new Error(claimed.reason);
++        assert.equals(claimed.records.length, 1);
++        assert.equals(claimed.record.Gear_ID, second.Gear_ID);
++        for (const id of [first.Gear_ID!, second.Gear_ID!]) {
++            const again = claimGearChoice(input({ records: claimed.records }), id, GEAR_SOURCE_RULES, PICK);
++            assert.equals(again.ok ? 'OK' : again.reason, 'ALREADY_GRANTED');
++        }
++    });
++
++    suite.test('二選一遇倉庫滿：候選照給、領取被拒、清出空位可領', () => {
++        const full = filler(50);
++        const proposed = proposeGearChoices(input({ records: full }), GEAR_SOURCE_RULES, PICK);
++        if (!proposed.ok) throw new Error(proposed.reason);
++        const gearId = proposed.candidates[1].Gear_ID!;
++        const rejected = claimGearChoice(input({ records: full }), gearId, GEAR_SOURCE_RULES, PICK);
++        assert.equals(rejected.ok ? 'OK' : rejected.reason, 'WAREHOUSE_FULL');
++        assert.isTrue(claimGearChoice(input({ records: full.slice(1) }), gearId, GEAR_SOURCE_RULES, PICK).ok);
++    });
++
++    suite.test('超收：滿了照收並標記，沒滿不標記，同一場仍只一次', () => {
++        const over = rollGearGrant(input({ records: filler(50) }), GEAR_SOURCE_RULES, OVER);
++        if (!over.ok) throw new Error(over.reason);
++        assert.isTrue(over.overflow);
++        assert.equals(over.records.length, 51);
++        const room = rollGearGrant(input({ records: filler(49) }), GEAR_SOURCE_RULES, OVER);
++        assert.isTrue(room.ok && !room.overflow);
++        const again = rollGearGrant(input({ records: over.records }), GEAR_SOURCE_RULES, OVER);
++        assert.equals(again.ok ? 'OK' : again.reason, 'ALREADY_GRANTED');
++        const both = { pickOneOfTwo: true, overflowWhenFull: true };
++        const proposed = proposeGearChoices(input({ records: filler(50) }), GEAR_SOURCE_RULES, both);
++        if (!proposed.ok) throw new Error(proposed.reason);
++        const claimed = claimGearChoice(input({ records: filler(50) }), proposed.candidates[0].Gear_ID!, GEAR_SOURCE_RULES, both);
++        assert.isTrue(claimed.ok && claimed.overflow);
++    });
++
++    return suite;
++}
