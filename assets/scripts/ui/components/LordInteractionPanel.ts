@@ -1,5 +1,5 @@
 // @spec-source → 天下大勢諸侯來訪；外觀 docs/ui-ux/ui-kit-interface.md (doc_other_4292)
-import { _decorator, BlockInputEvents, Color, Component, Graphics, Node, Tween, tween, Vec3 } from 'cc';
+import { _decorator, BlockInputEvents, Color, Component, Graphics, Label, Node, Tween, tween, UITransform, Vec3 } from 'cc';
 import { generalIdFromKey } from '../../core/systems/GeneralArtPaths';
 import type { FloatLine, InteractionView } from '../core/LordInteractionController';
 import { LORD_PANEL_CSS, lordFloats, lordPanelLayout, type LordFloats } from '../core/LordInteractionLayout';
@@ -8,6 +8,7 @@ import { currentScreenCssScale } from '../core/ReadableText';
 import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
 import { UI_KIT } from '../kit/UiKitLogic';
 import { uiHostInsets, uiHostSize, uiInk, uiLabel, uiLifetime, uiMaterial, uiNode, uiPlace, uiWrite } from '../kit/UiKitNodes';
+import { PageNodePool } from '../core/PageNodePool';
 import { AvatarFrame } from './AvatarFrame';
 import { MaterialPlate } from './MaterialPlate';
 
@@ -40,6 +41,8 @@ export class LordInteractionPanel extends Component {
     private _draw: () => void = () => undefined;
     private _buttons: UiButtonHandle[] = [];
     private _floats: ((count: number) => LordFloats) | null = null;
+    /** 數值飄字走共用節點池：飄完歸還重用，面板收掉時整池銷毀 */
+    private readonly _tags = new PageNodePool(() => this._makeTag());
 
     public build(screen: Node): void {
         const root = this.node;
@@ -98,7 +101,7 @@ export class LordInteractionPanel extends Component {
             }
             this._buttons.forEach((button, i) => button.place(box.buttons[i].x, box.buttons[i].y, box.buttons[i].w, box.buttons[i].h));
         };
-        uiLifetime(screen, root, this._draw, () => { for (const button of this._buttons) button.destroy(); });
+        uiLifetime(screen, root, this._draw, () => { for (const button of this._buttons) button.destroy(); this._tags.clear(); });
     }
 
     public bindChoose(handler: (choiceId: string) => void): void {
@@ -130,19 +133,30 @@ export class LordInteractionPanel extends Component {
         if (spots.row) for (const button of this._buttons) button.node.active = false;
         const px = (value: number): number => value / Math.max(0.01, currentScreenCssScale());
         lines.forEach((line, index) => {
-            const tag = uiNode(this.node, `float_${index}`);
+            const tag = this._tags.acquire(this.node);
+            tag.name = `float_${index}`;
             const box = spots.tags[index];
             uiPlace(tag, box);
-            const plate = tag.addComponent(Graphics);
+            const plate = tag.getComponent(Graphics)!;
+            plate.clear();
             plate.fillColor = new Color().fromHEX(line.positive ? FLOAT_GOOD : FLOAT_BAD);
             plate.roundRect(-box.w / 2, -box.h / 2, box.w, box.h, box.h / 2);
             plate.fill();
-            const label = uiLabel(tag, 'Text');
+            const label = tag.getChildByName('Text')!.getComponent(Label)!;
             uiWrite(label, line.text, { x: 0, y: 0, w: box.w - px(20), h: box.h }, UI_KIT.bodyFont);
             label.color = Color.WHITE;
             label.isBold = true;
-            tween(tag).by(FLOAT_SECONDS, { position: new Vec3(0, spots.row ? 0 : px(40), 0) }).call(() => { if (tag.isValid) tag.destroy(); }).start();
-            tag.once(Node.EventType.NODE_DESTROYED, () => Tween.stopAllByTarget(tag));
+            tween(tag).by(FLOAT_SECONDS, { position: new Vec3(0, spots.row ? 0 : px(40), 0) }).call(() => this._tags.release(tag)).start();
         });
+    }
+
+    private _makeTag(): Node {
+        const tag = new Node('float');
+        tag.layer = this.node.layer;
+        tag.addComponent(UITransform);
+        tag.addComponent(Graphics);
+        uiLabel(tag, 'Text');
+        tag.once(Node.EventType.NODE_DESTROYED, () => Tween.stopAllByTarget(tag));
+        return tag;
     }
 }

@@ -123,6 +123,8 @@ const MAIN_CONTAINER_REL_PATH = 'MainContainer';
 const LIST_PANEL_REL_PATH = 'MainContainer/ListPanel';
 const LIST_REL_PATH = `${LIST_PANEL_REL_PATH}/DataList`;
 const HEADER_ROW_REL_PATH = `${LIST_PANEL_REL_PATH}/ColumnHeaderRow`;
+const TITLE_REL_PATH = `${LIST_PANEL_REL_PATH}/Title`;
+const SORT_BACKS_REL_PATH = `${LIST_PANEL_REL_PATH}/SortButtonBacks`;
 const CONTENT_REL_PATH = `${LIST_REL_PATH}/view/Content`;
 const NPC_DIALOGUE_TOOLBAR_NAME = 'NpcDialogueDevToolbar';
 const NPC_DIALOGUE_MENU_NAME = 'NpcDialogueKeywordMenu';
@@ -974,6 +976,7 @@ export class GeneralListComposite extends CompositePanel {
             const tops = this._chipShiftedTops(generalListTops(this._portrait, false));
             this._setWidgetTop(HEADER_ROW_REL_PATH, tops.header);
             this._setWidgetTop(LIST_REL_PATH, tops.list);
+            this._setChipShiftedHeaderParts(tops.header);
             return;
         }
 
@@ -981,6 +984,14 @@ export class GeneralListComposite extends CompositePanel {
         const devTops = this._chipShiftedTops(generalListTops(this._portrait, true));
         this._setWidgetTop(HEADER_ROW_REL_PATH, devTops.header);
         this._setWidgetTop(LIST_REL_PATH, devTops.list);
+        this._setChipShiftedHeaderParts(devTops.header);
+    }
+
+    /** 篩選列開啟時，標題（橫屏在名冊列內）與排序底板跟著欄頭列（已讓出後的 top）往下；關閉時不動 */
+    private _setChipShiftedHeaderParts(shiftedHeader: number): void {
+        if (!this.chipFilterEnabled) return;
+        this._setWidgetTop(TITLE_REL_PATH, shiftedHeader);
+        this._setWidgetTop(SORT_BACKS_REL_PATH, shiftedHeader);
     }
 
     /** 篩選列開啟時，欄頭列與名冊往下讓出一段；關閉時原樣回傳 */
