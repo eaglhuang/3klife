@@ -1,0 +1,386 @@
+diff --git a/assets/resources/data/season-grain-harvest.provisional.json b/assets/resources/data/season-grain-harvest.provisional.json
+index d7340c3a7e..f24d1f9686 100644
+--- a/assets/resources/data/season-grain-harvest.provisional.json
++++ b/assets/resources/data/season-grain-harvest.provisional.json
+@@ -4,5 +4,6 @@
+   "spring": 25,
+   "summer": 35,
+   "autumn": 80,
+-  "winter": 10
++  "winter": 10,
++  "cityTribute": { "note": "各城每季上繳（?cityTribute=1 才生效）；暫定", "grainPerCity": 1, "grainCap": 30, "goldPerCity": 4, "goldCap": 60 }
+ }
+diff --git a/assets/scripts/core/economy/SeasonPayrollRule.ts b/assets/scripts/core/economy/SeasonPayrollRule.ts
+index e6af3037e0..a9dc18f8f3 100644
+--- a/assets/scripts/core/economy/SeasonPayrollRule.ts
++++ b/assets/scripts/core/economy/SeasonPayrollRule.ts
+@@ -485,6 +485,8 @@ export interface SeasonPayrollReport {
+     taxGold: number;
+     paidGold: number;
+     paidGrain: number;
++    /** 各城上繳（?cityTribute=1；只在當下顯示，不存檔） */
++    cityTribute?: { cities: number; besieged: number; food: number; gold: number };
+     /** 發薪後府庫黃金餘額。 */
+     treasuryGold: number;
+     /** 發薪後軍糧（府庫糧草）餘額。 */
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 1bd9b67648..0039e40bae 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -22,6 +22,7 @@
+  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
+  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
+  */
++import { cityTributeFlagged, cityTributeOf, preemptedLords, type CityTributeLine } from '../systems/CityTribute';
+ import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
+ import { RUMOR_TUNING } from '../systems/IntelService';
+ import type { IntelMemo } from '../systems/IntelService';
+@@ -588,7 +589,7 @@ import { allocateHallMapOwnership, normalizeHallMapOwnership, PLAYER_OWNER_ID, t
+ import { effectivePlayerSeat } from '../systems/OriginRegionPick';
+ import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBonus';
+ import { advanceRivalSeason, applyEraShift, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
+-import { homeCityId, publishWorldTable, setSavedWorldCities, worldTableOn } from '../world/CityStartOwners';
++import { homeCityId, publishWorldTable, setSavedWorldCities, worldTableOn, playerCityIds } from '../world/CityStartOwners';
+ import { captureOwnerOnly, decodeCityOwners, materializeCityOwners, resolveCityOwnersOnLoad, startCityOwners, worldCityOwnersField, type CityOwnerMap } from '../world/WorldCityOwnerCode';
+ import { previewSearch } from '../systems/PreviewUrl';
+ import type { LordWorldEvent } from '../../shared/lords/WorldRules';
+@@ -6441,13 +6442,27 @@ export class GameSession implements AcademyRecordPort {
+      * 照現在的局勢，下一季哪些諸侯會向玩家宣戰：和換季走同一條路（勢力成長 → 城破 → 諸侯出手，同一顆種子），
+      * 只讀不寫、不用本局亂數。買完情報後玩家自己改了局勢（外交、出征），結果可能不同。大地圖關著時回空。
+      */
++    /** 各城上繳開著時：玩家的城（大地圖城表，只讀） */
++    private _playerCityList(): string[] {
++        const cities = this._worldSave.worldCities;
++        return cities && Object.keys(cities).length > 0
++            ? Object.keys(cities).filter((id) => cities[id].ownerId === PLAYER_LORD_ID)
++            : playerCityIds(this.playerHallMapSeat);
++    }
++
++    /** 國力、霸權與反制聯盟看的「玩家領地數」：?cityTribute=1 時看城數，否則照舊看根據地清單 */
++    public get playerDomainCount(): number {
++        return cityTributeFlagged() && worldTableOn() ? this._playerCityList().length : this._territories.length;
++    }
++
+     public previewLordRaiders(): ReadonlySet<string> {
+         if (!worldTableOn()) return new Set();
+         const now = syncWorldTerritories(this._rivals, this._worldSave, this.playerHallMapSeat); // 同 rivals 讀取器，但不回寫
+-        const player = { troops: this._military.cityTroops, food: this._military.food, gold: 0, territories: this._territories.length };
++        const player = { troops: this._military.cityTroops, food: this._military.food, gold: 0, territories: this.playerDomainCount };
+         // 亂數給 1：只跳過舊式擲骰來犯（大地圖開著時本來就不出戰），勢力成長不靠亂數
+         const grown = advanceRivalSeason(dropOwnedRivalOfficers(now, this._permanentlyOwnedGeneralIds()), () => 1, player, this._rivalOfficers?.context).world;
+-        const out = runWorldLordSeason(markFallenByCities(grown, this._worldSave), this._worldSave, this.playerHallMapSeat, this.nextSeasonIndex, this.clanUuid);
++        const preempted = cityTributeFlagged() ? preemptedLords(this._worldSave.worldWars ?? [], this._clock.state.totalSeasonsElapsed) : [];
++        const out = runWorldLordSeason(markFallenByCities(grown, this._worldSave), this._worldSave, this.playerHallMapSeat, this.nextSeasonIndex, this.clanUuid, preempted.length > 0 ? { lords: new Set(preempted), held: new Set() } : undefined);
+         return new Set(out.events.flatMap((e) => (e.kind === 'warDeclared' && e.targetLordId === PLAYER_LORD_ID ? [e.lordId] : [])));
+     }
+ 
+@@ -6670,9 +6685,9 @@ export class GameSession implements AcademyRecordPort {
+         const heardBefore = Array.from(this.intelMemo.values());
+         this._rivals = dropOwnedRivalOfficers(this.rivals, this._permanentlyOwnedGeneralIds());
+         // 玩家黃金不在 GameSession 內（錢包由呼叫端持有），RAI-05 暫傳 0（暫定）
+-        const holdersOf = (w: typeof this._rivals) => [...w.nations.map((n) => ({ id: n.id, territories: n.territories })), { id: 'player', territories: this._territories.length }];
++        const holdersOf = (w: typeof this._rivals) => [...w.nations.map((n) => ({ id: n.id, territories: n.territories })), { id: 'player', territories: this.playerDomainCount }];
+         const beforeHolders = holdersOf(this._rivals);
+-        const tick = advanceRivalSeason(this._rivals, this._random, { troops: this._military.cityTroops, food: this._military.food, gold: 0, territories: this._territories.length }, this._rivalOfficers?.context);
++        const tick = advanceRivalSeason(this._rivals, this._random, { troops: this._military.cityTroops, food: this._military.food, gold: 0, territories: this.playerDomainCount }, this._rivalOfficers?.context);
+         let world = tick.world;
+         const battles: AutoBattleResult[] = [];
+         const worldInputs: WorldEventInput[] = [];
+@@ -6701,6 +6716,8 @@ export class GameSession implements AcademyRecordPort {
+         world = this._applyCityFalls(world);
+         if (worldTableOn()) {
+             const lords = new Set(Array.from(this.falseIntel.keys()).filter(fooled));
++            // 搶先打下他的城：這一季他不向您宣戰（?cityTribute=1）
++            if (cityTributeFlagged()) for (const id of preemptedLords(this._worldSave.worldWars ?? [], this._clock.state.totalSeasonsElapsed - 1)) lords.add(id);
+             world = this._tickWorldLords(world, { lords, held: foiledAttacks });
+         }
+         // RAI-12：年度天下大亂評估；玩家領土數取守城領地清單長度
+@@ -11224,6 +11241,14 @@ export class GameSession implements AcademyRecordPort {
+         } else {
+             console.warn('[GameSession] season-grain-harvest 參數缺欄位，本季不入收成');
+         }
++        // 季末第 ①c 步：各城上繳（?cityTribute=1）。和收成一樣跟著 lastSettledSeason 只入一次
++        let tribute: CityTributeLine | undefined;
++        if (cityTributeFlagged() && worldTableOn()) {
++            const due = cityTributeOf(this._playerCityList(), this._worldSave.worldWars ?? []);
++            const added = Math.max(0, Math.min(this._military.foodCap, this._military.food + due.food) - this._military.food);
++            this._military = { ...this._military, food: this._military.food + added };
++            tribute = { ...due, food: added };
++        }
+         const mercenaryIds = new Set<string>();
+         for (const merc of this._mercenaries.mercenaries) {
+             mercenaryIds.add(merc.uid);
+@@ -11246,10 +11271,12 @@ export class GameSession implements AcademyRecordPort {
+         }));
+         // 下野判定另開序列，不消耗主亂數，既有結算的結果不受影響
+         const rollOf = (id: string): number => remarkRandomOf(`salary|${season}|${id}`)();
+-        const economyBefore: EconomySaveSlice = this._economy ?? {
++        const stored: EconomySaveSlice = this._economy ?? {
+             treasury: { gold: startingTreasuryGold(people, config), grain: 0 },
+             personalGold: {},
+         };
++        // 各城上繳的金進府庫（和存檔同一份），先入庫再發薪
++        const economyBefore: EconomySaveSlice = tribute ? { ...stored, treasury: { ...stored.treasury, gold: stored.treasury.gold + tribute.gold } } : stored;
+         const result = settleSeasonPayroll({
+             eventId: `payroll:${season}`,
+             season,
+@@ -11306,6 +11333,7 @@ export class GameSession implements AcademyRecordPort {
+             warnedNames: result.warned.map((id) => nameOf.get(id) ?? id),
+             departedNames,
+             ...(seatIncomeNote(this.playerHallMapSeat) ? { seatBonusNote: seatIncomeNote(this.playerHallMapSeat)! } : {}),
++            ...(tribute ? { cityTribute: tribute } : {}),
+         };
+     }
+ 
+diff --git a/assets/scripts/core/systems/CityTribute.ts b/assets/scripts/core/systems/CityTribute.ts
+new file mode 100644
+index 0000000000..364bcffc75
+--- /dev/null
++++ b/assets/scripts/core/systems/CityTribute.ts
+@@ -0,0 +1,47 @@
++/**
++ * CityTribute — 各城每季上繳（純函式）。只有預覽版網址帶 ?cityTribute=1 才生效；數值在 season-grain-harvest.provisional.json（暫定）。
++ * 被圍的城那一季不上繳。
++ */
++import data from '../../../resources/data/season-grain-harvest.provisional.json';
++import type { WorldWar } from '../../shared/lords/WorldTruth';
++import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
++import { previewSearch } from './PreviewUrl';
++
++export const CITY_TRIBUTE_TUNING = data.cityTribute;
++
++export function cityTributeFlagged(search: string = previewSearch()): boolean {
++    return /[?&]cityTribute=1(&|$)/.test(search);
++}
++
++export interface CityTributeLine {
++    /** 有上繳的城數 */
++    readonly cities: number;
++    /** 被圍沒上繳的城數 */
++    readonly besieged: number;
++    readonly food: number;
++    readonly gold: number;
++}
++
++export function cityTributeOf(playerCityIds: readonly string[], wars: readonly WorldWar[], tuning = CITY_TRIBUTE_TUNING): CityTributeLine {
++    const under = new Set(wars.filter((w) => w.outcome === undefined && w.defenderId === PLAYER_LORD_ID).map((w) => w.cityId));
++    const cities = playerCityIds.filter((id) => !under.has(id)).length;
++    return {
++        cities, besieged: playerCityIds.length - cities,
++        food: Math.min(tuning.grainCap, cities * tuning.grainPerCity),
++        gold: Math.min(tuning.goldCap, cities * tuning.goldPerCity),
++    };
++}
++
++/** 這一季玩家出征打下城的那幾家（搶先得手：他們本季不向玩家宣戰） */
++export function preemptedLords(wars: readonly WorldWar[], season: number): string[] {
++    return wars.filter((w) => w.attackerId === PLAYER_LORD_ID && w.outcome === 'captured' && w.startSeason === season).map((w) => w.defenderId);
++}
++
++/** 季報「本季行動」的上繳行；沒開或沒有城回空 */
++export function cityTributeReportLines(tribute: CityTributeLine | undefined, tr: (key: string, zhTW: string, ...args: string[]) => string): string[] {
++    if (!tribute || (tribute.cities === 0 && tribute.besieged === 0)) return [];
++    return [
++        tr('ui.payroll.city_tribute', '各城上繳（{0} 城）：軍糧 {1}、府庫黃金 {2}', String(tribute.cities), String(tribute.food), String(tribute.gold)),
++        ...(tribute.besieged > 0 ? [tr('ui.payroll.city_besieged', '{0} 座城被圍，本季沒有上繳', String(tribute.besieged))] : []),
++    ];
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 3d9bae3bb5..13754ca18b 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -1,3 +1,4 @@
++import { cityTributeReportLines } from '../../core/systems/CityTribute';
+ import { rumorOutcomeLine } from '../../core/systems/RumorOutcome';
+ import { createSeasonMarkerFeed } from '../core/SeasonMarkerFeed';
+ import { saveFailedHintText, showSeasonUnsaved } from '../components/SaveFailedNotice';
+@@ -9966,7 +9967,7 @@ export class LobbyScene extends Component {
+             ? formatSeasonArrearsNotices(report, config.unpaidLoyaltyPenalty, (key, ...args) => services().i18n.t(key, ...args))
+             : []);
+         this._seasonArrears = this._seasonArrearsAgain();
+-        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...warLines, ...npcBuyLines, ...payrollLines, ...workLines, ...listingLines, ...delistLines]) };
++        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...warLines, ...cityTributeReportLines(report?.cityTribute, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)), ...npcBuyLines, ...payrollLines, ...workLines, ...listingLines, ...delistLines]) };
+     }
+ 
+     /** 今年的年終守城還沒打、而且守城遭遇資料有讀到（讀不到時不擋換季，PROG-2-9426） */
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+index 73c7a589ac..f0bf911ee1 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+@@ -82,11 +82,11 @@ export function rivalLeaderOf(session: LeaderSession, nameOf: (id: string) => st
+ }
+ 
+ /** 玩家國力：與勢力興衰同一條公式，不算已故武將 */
+-export function playerPowerOf(session: Pick<GameSession, 'military' | 'roster' | 'territories'>): number {
++export function playerPowerOf(session: Pick<GameSession, 'military' | 'roster' | 'territories'> & { readonly playerDomainCount?: number }): number {
+     return nationPowerScore({
+         troops: session.military.cityTroops,
+         generalCount: session.roster.filter((g) => g.status !== 'dead').length,
+-        territories: session.territories.length,
++        territories: session.playerDomainCount ?? session.territories.length,
+         fame: 0,
+     });
+ }
+diff --git a/i18n-requests/city-tribute-r16.json b/i18n-requests/city-tribute-r16.json
+new file mode 100644
+index 0000000000..340cee1feb
+--- /dev/null
++++ b/i18n-requests/city-tribute-r16.json
+@@ -0,0 +1,20 @@
++{
++  "task": "city-tribute-r16",
++  "note": "各城上繳（預設關）",
++  "requests": [
++    {
++      "key": "ui.payroll.city_tribute",
++      "zhTW": "各城上繳（{0} 城）：軍糧 {1}、府庫黃金 {2}",
++      "screen": "lobby",
++      "maxWidth": 60,
++      "note": "季報"
++    },
++    {
++      "key": "ui.payroll.city_besieged",
++      "zhTW": "{0} 座城被圍，本季沒有上繳",
++      "screen": "lobby",
++      "maxWidth": 34,
++      "note": "季報"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/i18n-requests/city-tribute-r16.translations.json b/i18n-requests/city-tribute-r16.translations.json
+new file mode 100644
+index 0000000000..e5d69d2de7
+--- /dev/null
++++ b/i18n-requests/city-tribute-r16.translations.json
+@@ -0,0 +1,18 @@
++{
++  "task": "city-tribute-r16",
++  "note": "translations",
++  "translations": {
++    "zh-CN": {
++      "ui.payroll.city_tribute": "各城上缴（{0} 城）：军粮 {1}、府库黄金 {2}",
++      "ui.payroll.city_besieged": "{0} 座城被围，本季没有上缴"
++    },
++    "en": {
++      "ui.payroll.city_tribute": "City tribute ({0} cities): {1} grain, {2} treasury gold",
++      "ui.payroll.city_besieged": "{0} besieged cities paid nothing this season"
++    },
++    "ja": {
++      "ui.payroll.city_tribute": "各城の上納（{0}城）：兵糧{1}、府庫の金{2}",
++      "ui.payroll.city_besieged": "包囲中の{0}城は今季の上納なし"
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/tests/CityTribute.test.ts b/tests/CityTribute.test.ts
+new file mode 100644
+index 0000000000..088339c3dc
+--- /dev/null
++++ b/tests/CityTribute.test.ts
+@@ -0,0 +1,105 @@
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { CITY_TRIBUTE_TUNING, cityTributeFlagged, cityTributeReportLines, cityTributeOf, preemptedLords } from '../assets/scripts/core/systems/CityTribute';
++import type { SeasonPayrollConfig } from '../assets/scripts/core/economy/SeasonPayrollRule';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
++import { playerPowerOf } from '../assets/scripts/ui/scenes/lobby/LobbyRivalModel';
++import payroll from '../assets/resources/data/season-payroll.provisional.json';
++import type { WorldWar } from '../assets/scripts/shared/lords/WorldTruth';
++import { assert, TestSuite } from './TestRunner';
++
++const tr = (_k: string, zh: string, ...a: string[]) => a.reduce((s, v, i) => s.replace(`{${i}}`, v), zh);
++const config = payroll as unknown as SeasonPayrollConfig;
++const war = (over: Partial<WorldWar>): WorldWar => ({ warId: 'w', attackerId: 'wei', defenderId: 'player', cityId: 'henei', startSeason: 1, attackerTroops: 1, officerIds: [], allies: [], rounds: [], ...over });
++
++async function withFlag<T>(on: boolean, run: () => Promise<T> | T): Promise<T> {
++    const g = globalThis as { location?: unknown };
++    const was = g.location;
++    g.location = { search: on ? '?cityTribute=1' : '' };
++    setPreviewUrlSwitches(true);
++    setWorldTableOnForTest(true);
++    try { return await run(); } finally { g.location = was; setPreviewUrlSwitches(false); setWorldTableOnForTest(null); }
++}
++
++/** 給玩家 n 座城（直接寫城表；只為了測上繳） */
++async function sessionWithCities(n: number): Promise<GameSession> {
++    const session = new GameSession();
++    session.setAutoSave(false);
++    await session.setRivals(createRivalWorld());
++    session.setRandomSource(() => 0.5);
++    await session.advanceSeason();
++    const save = (session as unknown as { _worldSave: { worldCities: Record<string, { ownerId: string; garrison: number }>; worldWars?: unknown } })._worldSave;
++    const ids = Object.keys(save.worldCities);
++    const cities = Object.fromEntries(ids.map((id, i) => [id, { ...save.worldCities[id], ownerId: i < n ? 'player' : 'wei' }]));
++    (session as unknown as { _worldSave: unknown })._worldSave = { ...save, worldCities: cities, worldWars: [] };
++    return session;
++}
++
++export function createCityTributeSuite(): TestSuite {
++    const suite = new TestSuite('CityTribute');
++
++    suite.test('每城固定量、有上限；被圍的城不算', () => {
++        const ids = Array.from({ length: 34 }, (_v, i) => `c${i}`);
++        const t = CITY_TRIBUTE_TUNING;
++        assert.equals(`${t.grainCap}|${t.goldCap}`, `${cityTributeOf(ids, []).food}|${cityTributeOf(ids, []).gold}`);
++        const three = cityTributeOf(['a', 'henei', 'c'], [war({})]);
++        assert.equals(`2|1|${2 * t.grainPerCity}|${2 * t.goldPerCity}`, `${three.cities}|${three.besieged}|${three.food}|${three.gold}`);
++        assert.equals(3, cityTributeOf(['a', 'henei', 'c'], [war({ outcome: 'withdrawn' })]).cities);
++        assert.isTrue(t.grainCap < 120, '低於食物換糧的每季上限');
++    });
++
++    suite.test('開關關著：不上繳、領地數照舊、季報沒有那一行', () => withFlag(false, async () => {
++        assert.isTrue(!cityTributeFlagged());
++        const session = await sessionWithCities(10);
++        assert.equals(session.territories.length, session.playerDomainCount);
++        const report = (await session.settleSeasonPayroll(config))!;
++        assert.isTrue(report.cityTribute === undefined);
++        assert.equals(0, cityTributeReportLines(report.cityTribute, tr).length);
++    }));
++
++    suite.test('開著：季末入糧與府庫金各一次，重跑不重複', () => withFlag(true, async () => {
++        const session = await sessionWithCities(10);
++        const food = session.military.food;
++        const report = (await session.settleSeasonPayroll(config))!;
++        assert.equals(`10|${10 * CITY_TRIBUTE_TUNING.goldPerCity}`, `${report.cityTribute!.cities}|${report.cityTribute!.gold}`);
++        assert.isTrue(session.military.food >= food + report.cityTribute!.food - report.paidGrain);
++        const after = JSON.stringify([session.military.food, report.treasuryGold]);
++        assert.equals(null, await session.settleSeasonPayroll(config));
++        assert.equals(after, JSON.stringify([session.military.food, report.treasuryGold]));
++        assert.isTrue(cityTributeReportLines(report.cityTribute, tr)[0].startsWith('各城上繳（10 城）'));
++    }));
++
++    suite.test('開著：國力與霸權看城數', () => withFlag(true, async () => {
++        const session = await sessionWithCities(10);
++        assert.equals(10, session.playerDomainCount);
++        const few = await sessionWithCities(1);
++        assert.isTrue(playerPowerOf(session) > playerPowerOf(few));
++    }));
++
++    suite.test('搶先打下他的城：本季名單有他；別季、沒打下不算', () => {
++        const won = war({ attackerId: 'player', defenderId: 'wei', outcome: 'captured', startSeason: 4 });
++        assert.equals('wei', preemptedLords([won], 4).join());
++        assert.equals('', preemptedLords([won], 5).join());
++        assert.equals('', preemptedLords([war({ attackerId: 'player', defenderId: 'wei', outcome: 'withdrawn', startSeason: 4 })], 4).join());
++    });
++
++    suite.test('搶先打下他的城：預演和換季都不再向您宣戰', () => withFlag(true, async () => {
++        const session = new GameSession();
++        session.setAutoSave(false);
++        await session.setRivals(createRivalWorld());
++        Object.assign(session as unknown as { _playerSeatId: string; _npcPlayerId: string }, { _playerSeatId: 'sili', _npcPlayerId: 'npc-intel-a' });
++        session.setRandomSource(() => 0.5);
++        let raider: string | undefined;
++        for (let n = 0; n < 120 && !raider; n++) { [raider] = Array.from(session.previewLordRaiders()); if (!raider) await session.advanceSeason(); }
++        assert.isTrue(!!raider, '前提：有人要宣戰');
++        const inner = session as unknown as { _worldSave: { worldWars?: WorldWar[] } };
++        const elapsed = session.gameTime.totalSeasonsElapsed;
++        inner._worldSave = { ...inner._worldSave, worldWars: [...(inner._worldSave.worldWars ?? []), war({ warId: `p${elapsed}-x`, attackerId: 'player', defenderId: raider!, cityId: 'xuchang', startSeason: elapsed, endSeason: elapsed, outcome: 'captured' })] };
++        assert.isTrue(!session.previewLordRaiders().has(raider!), '預演');
++        await session.advanceSeason();
++        assert.isTrue(!session.peekLordWorldEvents().some((e) => e.kind === 'warDeclared' && e.lordId === raider && e.targetLordId === 'player'), '換季');
++    }));
++
++    return suite;
++}
