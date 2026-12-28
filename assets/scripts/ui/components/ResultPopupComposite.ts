@@ -378,17 +378,24 @@ export class ResultPopupComposite extends CompositePanel {
         battleOverlayArbiter().release('result');
     }
 
-    public async show(result: BattleResult): Promise<void> {
-        this._restoreBattle();
-        battleOverlayArbiter().claimOpen('result');
-        // BattleScene.scene 的 Canvas/Popup 預設為 active=false 且尺寸為 100x100；
-        // 必須在 mount 前先開啟節點、撐滿全螢幕尺寸並對齊，否則子層百分比佈局會以 100x100 建構（Issue #2159）。
+    /**
+     * BattleScene.scene 的 Canvas/Popup 預設為 active=false 且尺寸為 100x100；
+     * 必須在掛內容前先開啟節點、撐滿全螢幕尺寸並對齊，否則子層百分比佈局會以 100x100 建構（Issue #2159）。
+     * 橫屏舊結算卡與直屏新戰果頁都掛在這個節點下，兩條路都要先走這裡。
+     */
+    private _openHost(): void {
         this.node.active = true;
         const parentSize = this.node.parent?.getComponent(UITransform)?.contentSize;
         const tf = this.node.getComponent(UITransform) ?? this.node.addComponent(UITransform);
         tf.setContentSize(parentSize ? parentSize.width : 1920, parentSize ? parentSize.height : 1080);
         bringNodeToFront(this.node);
         stretchWidgetToParent(this.node.getComponent(Widget) ?? this.node.addComponent(Widget));
+    }
+
+    public async show(result: BattleResult): Promise<void> {
+        this._restoreBattle();
+        battleOverlayArbiter().claimOpen('result');
+        this._openHost();
 
         if (!this._isMounted) {
             if (!this._mounting) {
@@ -656,7 +663,15 @@ export class ResultPopupComposite extends CompositePanel {
                 onRetry: () => this._onClickReplay(),
                 onLobby: () => this._onClickBack(),
             }, lookup);
+            // 宿主沒打開整頁看不到；記成開著，hide() 才會把宿主收掉、轉向時才會重排
+            this._restoreBattle();
+            battleOverlayArbiter().claimOpen('result');
+            this._openHost();
+            if (this._isMounted) this._setClassicVisible(false);
             this._newPage.open(input);
+            this._visible = true;
+            const hostOpacity = this.node.getComponent(UIOpacity);
+            if (hostOpacity) hostOpacity.opacity = 255;
             return;
         }
         this.preloadAvatar(generalId);

@@ -1,0 +1,14 @@
+{
+  "task": "dc-64-sweep",
+  "translations": {
+    "zh-CN": {
+      "ui.yearbook.title_year": "第 {0} 年岁末册"
+    },
+    "en": {
+      "ui.yearbook.title_year": "Year {0} Annals"
+    },
+    "ja": {
+      "ui.yearbook.title_year": "{0}年目の歳末帳"
+    }
+  }
+}

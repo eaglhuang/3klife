@@ -23,7 +23,7 @@ export const YEAR_RESOLUTIONS: readonly { readonly id: string; readonly done: (r
 ];
 
 export const YEARBOOK_ZH: Readonly<Record<string, string>> = {
-    'ui.yearbook.title': '第 {0} 年歲末冊（{1}／{2}）',
+    'ui.yearbook.title_year': '第 {0} 年歲末冊',
     'ui.yearbook.battle': '這一年的戰事',
     'ui.yearbook.school': '學府裡的孩子',
     'ui.yearbook.family': '府裡的人',
@@ -118,7 +118,8 @@ export function openYearWrapBook(host: Node, view: YearWrapBookView, lookup?: Ux
     let height = 0;
     let body: Node | null = null;
     const popup = mountUiPopup(host, {
-        key: 'year_wrap_book', size: 'full', title: { literal: t('ui.yearbook.title', String(view.report.year), '1', String(pages.length)) },
+        key: 'year_wrap_book', size: 'full', // 頁碼只寫在內頁小標：彈窗標題掛上後不會跟著翻頁
+        title: { literal: t('ui.yearbook.title_year', String(view.report.year)) },
         close: { corner: false, mask: false }, back: false,
     }, (event) => {
         if (event.type === 'relayout') { width = event.width; height = event.height; draw(); }

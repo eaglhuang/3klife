@@ -243,6 +243,7 @@ export interface NurtureFlowDeps {
 /** 入學至少帶的教官數（使用者裁定 2026-10-26；上限為自有 5＋好友借用 1） */
 export const MIN_ENROLL_MENTORS = 1;
 const NO_MENTOR_HINT = '至少需帶 1 位教官才能入學，請先在下方編成教官';
+const NO_LEGENDARY_CARD_HINT = '目前沒有可選的英靈卡（取得教官卡後才能傳道）';
 
 /** 學戰法失敗的提示 */
 const TACTIC_LEARN_BLOCK_TEXT: Record<TacticLearnBlock, string> = {
@@ -467,6 +468,8 @@ export class NurtureFlowController {
     /** 英靈卡選擇列：循環 無 → 第 1 張 → … → 無（暫定：卡片清單先用教官卡來源） */
     async cycleLegendaryCard(): Promise<void> {
         this._legendaryCards = await this._deps.loadMentorCards();
+        // 沒有卡可選時按了畫面不會變，至少講原因
+        if (this._legendaryCards.length === 0) this._notice = NO_LEGENDARY_CARD_HINT;
         const index = this._legendaryCards.findIndex((c) => c.uid === this._legendaryCardUid);
         this._legendaryCardUid = index + 1 < this._legendaryCards.length ? this._legendaryCards[index + 1].uid : null;
     }
