@@ -65,15 +65,28 @@ export function createSparInjurySuite(): TestSuite {
         for (let s = 1; s <= 120; s++) {
             resetSparSettlements();
             const o = settleSpar(settleInput({ seed: s, opp: { id: 'g1', force: 40, intellect: 40, stage: 'unveiling' } }), quotaCounter());
-            assert.isTrue(sparWriteBack(o).injure === null, `seed ${s} 未成年不寫傷`);
+            assert.isTrue(sparWriteBack(o, true).injure === null, `seed ${s} 未成年不寫傷`);
         }
+    });
+
+    suite.test('預設關：認真切磋輸了也不寫傷，好感照寫', () => {
+        let lost = 0;
+        for (let s = 1; s <= 80; s++) {
+            resetSparSettlements();
+            const o = settleSpar(settleInput({ seed: s }), quotaCounter());
+            if (o.injury) lost++;
+            const wb = sparWriteBack(o);
+            assert.isTrue(wb.injure === null, `seed ${s} 不寫傷`);
+            if (o.started && o.result) assert.isTrue(wb.friendship, `seed ${s} 好感照寫`);
+        }
+        assert.isTrue(lost > 0, '這批裡要真的有會受傷的場次');
     });
 
     suite.test('成年輸方可寫輕傷（休養 1 季）或重傷（2 季）', () => {
         let injured = 0;
         for (let s = 1; s <= 80; s++) {
             resetSparSettlements();
-            const wb = sparWriteBack(settleSpar(settleInput({ seed: s }), quotaCounter()));
+            const wb = sparWriteBack(settleSpar(settleInput({ seed: s }), quotaCounter()), true);
             if (wb.injure) {
                 injured++;
                 assert.isTrue(wb.injure.seasons === 1 || wb.injure.seasons === 2, '季數只會是 1 或 2');

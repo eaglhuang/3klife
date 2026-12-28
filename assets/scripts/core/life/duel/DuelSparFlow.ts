@@ -120,9 +120,12 @@ export interface SparWriteBack {
     friendship: boolean;
 }
 
-export function sparWriteBack(o: SparSettleOutcome | null): SparWriteBack {
+/** 切磋受傷要不要寫進存檔：使用者還沒同意，先關（關著時輸贏與好感照舊，只是不受傷） */
+export const SPAR_INJURY_WRITE_ON: boolean = false;
+
+export function sparWriteBack(o: SparSettleOutcome | null, injuryOn: boolean = SPAR_INJURY_WRITE_ON): SparWriteBack {
     if (!o || !o.started || !o.result) return { injure: null, friendship: false };
-    if (!o.injury || o.exempted) return { injure: null, friendship: true };
+    if (!injuryOn || !o.injury || o.exempted) return { injure: null, friendship: true };
     return { injure: { generalId: o.injury.targetId, seasons: o.injury.level === 'severe' ? 2 : 1 }, friendship: true };
 }
 
