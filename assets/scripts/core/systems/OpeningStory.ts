@@ -291,6 +291,11 @@ export function canEnterShopForInvite(input: { readonly shopOpen: boolean; reado
     return input.shopOpen && input.entryExists;
 }
 
+/** 能不能再開一層豆腐（修正 5）：已有一次「前往」在進行中（等大街或豆腐層還開著）就不再開 */
+export function canOpenTofuLayer(input: { readonly pending: boolean }): boolean {
+    return !input.pending;
+}
+
 /** 開場豆腐結束後是否記邀約完成（修正 2）：玩完才記；中途離開（跳過）不記，沿用既有跳過規則 */
 export function inviteDoneAfterTofu(input: { readonly finished: boolean; readonly leftEarly: boolean }): boolean {
     return input.finished && !input.leftEarly;

@@ -11,7 +11,7 @@ import type { PartState, PlayResult, SkillPlayInstance } from '../assets/scripts
 import { withPlayFallback } from '../assets/scripts/core/life/skillplay/SkillPlayZhFallback';
 import {
     INVITE_DONE_SEEN_ID, INVITE_VENUE_ID, OPENING_STORY_STAGE_ID, canGoFromTaskList, goInvite, inviteDoneFromSeen, inviteDoneSeenRecord,
-    inviteModelOf, inviteModelOfHeroine, inviteOutcomeOf, inviteRetryAllowed, inviteVisibleFromStory, invitePopupOpen, nextInviteEvent, openingHeroineOf, openingLineZh, openingSeenId, planInviteEntry, canEnterShopForInvite, inviteDoneAfterTofu,
+    inviteModelOf, inviteModelOfHeroine, inviteOutcomeOf, inviteRetryAllowed, inviteVisibleFromStory, invitePopupOpen, nextInviteEvent, openingHeroineOf, openingLineZh, openingSeenId, planInviteEntry, canEnterShopForInvite, inviteDoneAfterTofu, canOpenTofuLayer,
     dismissInvite, freshInviteVisit, shouldClearInviteVisitAfterAdvance,
     type InviteInput, type OpeningFacts,
 } from '../assets/scripts/core/systems/OpeningStory';
@@ -370,6 +370,16 @@ export function createOpeningInviteSuite(): TestSuite {
         assert.isTrue(src.includes("makeBox(overlay, 'LeaveButton'"), '豆腐層建離開鈕');
         assert.isTrue(src.includes("s.i18n.t('life.shop_roster.leave')"), '沿用既有「離開」鍵');
         assert.isTrue(/onTapButton\(leaveBtn, \(\) => stop\(\)\)/.test(src), '點離開 → 拆層（不呼叫 onFinish）');
+    });
+
+    // 修正 5：進行中再按「前往」→ 不再開第二層
+    suite.test('修正5 (a) 已在進行中（pending）→ 不再開層', () => {
+        assert.isFalse(canOpenTofuLayer({ pending: true }), '進行中 → 不開');
+    });
+
+    // 修正 5：沒有進行中 → 可開；拆層或等不到大街時會清回 false
+    suite.test('修正5 (b) 沒有進行中 → 可開一層', () => {
+        assert.isTrue(canOpenTofuLayer({ pending: false }), '閒置 → 可開');
     });
 
     return suite;

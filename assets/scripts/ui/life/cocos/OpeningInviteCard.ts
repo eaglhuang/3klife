@@ -9,7 +9,7 @@
  */
 import { BlockInputEvents, Color, director, Graphics, Label, Node, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
-import { canEnterShopForInvite, dismissInvite, inviteDoneAfterTofu, freshInviteVisit, goInvite, INVITE_VENUE_ID, openingLetterFlagged, openingLineVars, openingLineZh, planInviteEntry } from '../../../core/systems/OpeningStory';
+import { canEnterShopForInvite, canOpenTofuLayer, dismissInvite, inviteDoneAfterTofu, freshInviteVisit, goInvite, INVITE_VENUE_ID, openingLetterFlagged, openingLineVars, openingLineZh, planInviteEntry } from '../../../core/systems/OpeningStory';
 import type { InviteEntry, InviteModel, InviteVisitMemory } from '../../../core/systems/OpeningStory';
 import { slotOfSeq } from '../../../core/life/LifeClock';
 import { TofuInstance, TOFU_DEF } from '../../../core/life/skillplay/games/TofuPlay';
@@ -44,6 +44,8 @@ const TOFU_OPENING_ENTRY: SkillPlayEntry = { def: TOFU_DEF, create: (rng) => new
 
 /** 本次大廳訪問的邀約記憶（不存檔）；回大廳時由 resetOpeningInviteVisit 一次清回空白 */
 let inviteVisit: InviteVisitMemory = freshInviteVisit();
+/** 修正 5：「前往」進行中（等大街、或豆腐層還開著）→ 不再開第二層；豆腐拆層、或等不到大街時清掉 */
+let tofuPending = false;
 export function openingInviteVisit(): InviteVisitMemory { return inviteVisit; }
 export function resetOpeningInviteVisit(): void { inviteVisit = freshInviteVisit(); }
 
@@ -91,12 +93,12 @@ function heroineNameOf(heroineId: string): string {
 }
 
 /** 大街層掛上來後才能叫店；等不到就回 null */
-function whenStreetReady(canvas: Node, done: (scene: LifeProtoScene) => void, tries = WAIT_TRIES): void {
-    if (!canvas.isValid) return;
+function whenStreetReady(canvas: Node, done: (scene: LifeProtoScene) => void, tries = WAIT_TRIES, giveUp?: () => void): void {
+    if (!canvas.isValid) { giveUp?.(); return; }
     const scene = canvas.getChildByName(LAYER_NODE)?.getComponent(LifeProtoScene);
     if (scene) { done(scene); return; }
-    if (tries <= 0) return;
-    setTimeout(() => whenStreetReady(canvas, done, tries - 1), WAIT_SEC * 1000);
+    if (tries <= 0) { giveUp?.(); return; }
+    setTimeout(() => whenStreetReady(canvas, done, tries - 1, giveUp), WAIT_SEC * 1000);
 }
 
 /** 開場版豆腐：蓋一層暗幕，玩法區照 LifeSkillPlayView 的版面，每幀 tick，結束即拆 */
@@ -115,6 +117,7 @@ function startOpeningTofu(canvas: Node, onFinish?: () => void): void {
     const stop = (): void => {
         director.getScheduler().unschedule(tick, overlay);
         if (overlay.isValid) overlay.destroy();
+        tofuPending = false;
     };
     const finish = (): void => {
         stop();
@@ -138,6 +141,8 @@ function startOpeningTofu(canvas: Node, onFinish?: () => void): void {
 function goFromCard(canvas: Node, card: Node, model: InviteModel, onGone: () => void): void {
     const { venueId } = goInvite(model);
     if (venueId === null) return;
+    // 修正 5：已有一次「前往」在跑（等大街或豆腐層開著）→ 忽略連按，不疊第二層
+    if (!canOpenTofuLayer({ pending: tofuPending })) return;
     const entry = planNow();
     if (entry.kind === 'skip') { settle(card, model, onGone, true); return; }
     // 進店資料查不到（或店沒開）：不收卡、不記完成，給一句提示
@@ -151,15 +156,16 @@ function goFromCard(canvas: Node, card: Node, model: InviteModel, onGone: () => 
     const deferDone = flagOn && (entry.kind === 'shop' || entry.kind === 'street_tofu');
     if (flagOn) services().session.setOpeningInviteRoute(entry.kind);
     if (!deferDone) void services().session.markOpeningInviteDone();
+    tofuPending = true;
     openStreetEntry(canvas);
     whenStreetReady(canvas, (scene) => {
-        if (entry.kind === 'shop') scene.openVenueForOpening(entry.venueId);
+        if (entry.kind === 'shop') { scene.openVenueForOpening(entry.venueId); tofuPending = false; }
         // 修正 2：豆腐玩完一定記邀約完成（寫既有 seen 鍵，重複寫不影響）；中途離開不記
         else startOpeningTofu(canvas, () => {
             if (inviteDoneAfterTofu({ finished: true, leftEarly: false })) void services().session.markOpeningInviteDone();
         });
         settle(card, model, onGone, false);
-    });
+    }, WAIT_TRIES, () => { tofuPending = false; });
 }
 
 /** 大廳重排（直橫屏切換）：只改尺寸與位置，不重建節點 */
