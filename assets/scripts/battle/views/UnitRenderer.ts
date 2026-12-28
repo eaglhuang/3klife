@@ -631,6 +631,43 @@ export class UnitRenderer extends Component {
     ]).then(() => undefined);
   }
 
+  /** 直屏大頭版（正面）：隱藏單位造型（worldNode、替身、Spine、將軍立繪）；名牌與血量在 labelNode，不受影響。 */
+  private frontViewHidden = false;
+
+  /** 大頭版切換：hidden=true 隱藏造型；false 還原 worldNode.active（只碰 worldNode 本身，不銷毀節點）。 */
+  public setFrontViewUnitsHidden(hidden: boolean): void {
+    if (this.frontViewHidden === hidden) return;
+    this.frontViewHidden = hidden;
+    this.unitViews.forEach(view => { view.worldNode.active = !hidden; });
+    if (hidden) this.hideFrontViewVisuals();
+  }
+
+  private hideFrontViewVisuals(): void {
+    this.unitViews.forEach((view, unitId) => {
+      view.worldNode.active = false;
+      this.placeholders.hide(unitId);
+      this.spineUnits.remove(unitId);
+      this.generalStandees.remove(unitId);
+    });
+  }
+
+  /** 大頭版用：單位格的世界座標（與單位造型同一座標系，掛在 getBigHeadParent 底下）。 */
+  public getBigHeadWorldPos(lane: number, depth: number): Vec3 | null {
+    return this.getUnitWorldPosition(lane, depth);
+  }
+
+  /** 大頭版用：單位世界根（與 UnitWorldRoot 同層，跟攝影機 pan/zoom 一起動）。 */
+  public getBigHeadParent(): Node | null {
+    this.ensureRoots();
+    return this.worldRoot ?? null;
+  }
+
+  /** 大頭版用：主將的武將 id（非主將回 undefined，用字牌）。 */
+  public getBigHeadGeneralId(unit: TroopUnit): string | undefined {
+    if (!this.isGeneralAvatarUnit(unit)) return undefined;
+    return this.latestState?.getGeneral(unit.faction)?.id;
+  }
+
   public renderState(state: BattleState): void {
     this.ensureRoots();
     this.latestState = state;
@@ -659,6 +696,7 @@ export class UnitRenderer extends Component {
 
     this.updateGeneralViews(state);
     this.syncTileBuffViews(state);
+    if (this.frontViewHidden) this.hideFrontViewVisuals();
   }
 
   private removeUnitView(unitId: string, view: NonNullable<ReturnType<typeof this.unitViews.get>>): void {
@@ -2963,6 +3001,7 @@ export class UnitRenderer extends Component {
     const worldNode = new Node(`Unit_${unit.id}`);
     worldNode.layer = Layers.Enum.DEFAULT;
     this.worldRoot!.addChild(worldNode);
+    worldNode.active = !this.frontViewHidden; // 大頭版正面：新單位也先隱藏造型
     // 第一個 playDeploy 可能要等模型下載；不能讓名牌先停在世界原點。
     const initialPosition = this.getUnitWorldPosition(unit.lane, unit.depth);
     if (initialPosition) worldNode.setWorldPosition(initialPosition);

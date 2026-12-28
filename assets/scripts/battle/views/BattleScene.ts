@@ -47,6 +47,7 @@ import { setBattleFixedHeightPolicy } from '../../ui/core/AdaptiveResolution';
 import { PortraitBattlePan, buildRecenterButton, isPointOnUi } from './PortraitBattlePan';
 import { bigHeadViewEnabled, initialBattleViewMode, isQaBattleSearch, loadBigHeadViewPref, saveBigHeadViewPref, toggleBattleViewMode, type BattleViewMode } from '../shared/BigHeadViewMode';
 import { buildBigHeadViewButton, setBigHeadViewButtonText } from './BigHeadViewButton';
+import { BigHeadUnitRenderer, type BigHeadUnitInput } from './BigHeadUnitRenderer';
 import { battleTr } from '../../core/managers/BattleTr';
 import { lifespanCommandForBattleKind } from '../../core/systems/LifespanWiring';
 import { peekOrientationManager } from '../../ui/core/OrientationManager';
@@ -614,6 +615,7 @@ export class BattleScene extends Component {
       this.unitRenderer =(ensureUnitRenderer(this.unitRenderer, this.node.scene, this.boardRenderer, this.getMainCamera(), canvas) ?? this.unitRenderer) as UnitRenderer;
       this.sceneContext.unitRenderer = this.unitRenderer;
       this.sceneContext.boardCamera = this.getMainCamera();
+      this._ensureBigHeadRenderer();
       UCUFLogger.info(LogCategory.BATTLE, `[BattleScene] unitRenderer 已連結: ${!!this.unitRenderer}`);
       // 開場布陣的敵兵補播出兵演出：先在第一排落下，之後才會走（PROG-2-10674）
       for (const unit of this.pendingInitialDeployUnits) void this.unitRenderer?.playDeploy(unit);
@@ -965,11 +967,54 @@ export class BattleScene extends Component {
     saveBigHeadViewPref(next);
     this._phoneBoard?.resetZoom();
     setBigHeadViewButtonText(this._bigHeadViewBtn, this._bigHeadViewLabel());
+    this._applyBigHeadMode();
+    if (this.ctrl && this.unitRenderer) this.unitRenderer.renderState(this.ctrl.state);
+    this._syncBigHead();
+  }
+
+  /** 大頭版正面渲染器：閘控不成立就不建；掛在單位世界根下，跟攝影機 pan/zoom 一起動 */
+  private _bigHeadRenderer: BigHeadUnitRenderer | null = null;
+
+  private _ensureBigHeadRenderer(): void {
+    if (!this._bigHeadViewOn || this._bigHeadRenderer || !this.unitRenderer) return;
+    const parent = this.unitRenderer.getBigHeadParent();
+    if (!parent) return;
+    this._bigHeadRenderer = new BigHeadUnitRenderer(parent);
+    this._applyBigHeadMode();
+    this._syncBigHead();
+  }
+
+  /** 依目前視角設定造型隱藏與大頭顯示（切回斜角：造型 active 還原，大頭隱藏） */
+  private _applyBigHeadMode(): void {
+    const front = this._bigHeadViewMode === 'front';
+    this.unitRenderer?.setFrontViewUnitsHidden(front);
+    this._bigHeadRenderer?.setActive(front);
+  }
+
+  private _syncBigHead(): void {
+    const r = this._bigHeadRenderer;
+    if (!r || !this.ctrl || !this.unitRenderer) return;
+    const units: BigHeadUnitInput[] = [];
+    this.ctrl.state.units.forEach((u) => {
+      if (u.currentHp <= 0) return;
+      const worldPos = this.unitRenderer?.getBigHeadWorldPos(u.lane, u.depth);
+      if (!worldPos) return;
+      units.push({
+        key: u.id,
+        generalId: this.unitRenderer?.getBigHeadGeneralId(u),
+        label: u.name,
+        isEnemy: u.faction === Faction.Enemy,
+        worldPos,
+      });
+    });
+    r.sync(units);
   }
 
   onDestroy(): void {
     coverDeadline.done();
     setMatchDeployCost(null); // 離開戰場：畫面成本回到出貨旗標
+    this._bigHeadRenderer?.destroy();
+    this._bigHeadRenderer = null;
     this._phoneBoard?.dispose();
     this._phoneBoard = null;
     this._portraitPan?.detach();
@@ -1436,7 +1481,8 @@ export class BattleScene extends Component {
     this.updateGridDebug();
     this.boardRenderer?.renderState(this.ctrl.state);
     this.unitRenderer?.renderState(this.ctrl.state);
-    
+    this._syncBigHead();
+
     // 更新 DeployPanel 的技能可發動狀態
     const pg = this.ctrl.state.playerGeneral;
     if (pg && this._deployPanelRuntime) {

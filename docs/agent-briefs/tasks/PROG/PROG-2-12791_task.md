@@ -1,0 +1,57 @@
+---
+doc_id: doc_task_7556
+id: PROG-2-12791
+task_id: PROG-2-12791
+title: "直屏大頭版：戰場靜態單位大頭渲染器（BigHeadUnitRenderer）"
+priority: P1
+phase: M0
+created: 2026-12-28
+created_by_agent: ClaudeCode_sonnet-5.6
+owner: ClaudeCode_sonnet-5.6
+status: in-progress
+started_at: 2026-12-28T00:00:00+08:00
+started_by_agent: ClaudeCode_sonnet-5.6
+type: implementation
+depends: []
+notes: "2026-12-28 | 狀態: in-progress | 驗證: BigHeadUnitRenderer 5/5 通過、BigHeadViewMode 14/14 通過（單支、單執行緒） | 變更: 新增 BigHeadUnitRenderer.ts；程式與測試先單獨提交，武將大頭圖移圖不進此 commit | 移圖待 v65 公開後開 Cocos 匯入再提交，patch: C:/Users/User/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/side-session-notes/local_8bc3c992-b413-4577-892e-d200a7c5a80d/bighead-move-1228.patch | 阻塞: 新資料夾 ui/bighead 的 .meta 待 Cocos 產生（pre-commit 擋）"
+---
+# [PROG-2-12791] 直屏大頭版：戰場靜態單位大頭渲染器（BigHeadUnitRenderer）
+
+## 基本資訊
+| 欄位 | 值 |
+|---|---|
+| 卡號 | PROG-2-12791 |
+| 優先級 | P1 |
+| 開單時間 | 2026-12-28 |
+| 負責 Agent | ClaudeCode_sonnet-5.6 |
+| 狀態 | in-progress |
+| 完成度 | 進行中 |
+| 完成時間 | — |
+| 關聯卡號 | — |
+
+## 開單原因
+直屏大頭版需要一個靜態單位顯示元件：有大頭圖顯示大頭，沒有就顯示字牌。戰場接線由另一張卡（BattleScene／UnitRenderer）負責。
+
+## 完整描述
+- 新增 `assets/scripts/battle/views/BigHeadUnitRenderer.ts`：`constructor(parent)`、`sync(units)`、`setActive(on)`、`destroy()`。
+- 節點重用（物件池）；sync 沒出現的單位隱藏並釋放圖；destroy 釋放全部已載的圖。
+- 武將大頭圖由 `assets/resources/ui/battle-atlas/battle_bighead_*.png`（含 .meta）搬到 `assets/resources/ui/bighead/`，檔名不變；新資料夾的 .meta 待 Cocos 產生。
+- 不播動畫、不用 Spine、不算任何戰鬥數值。
+- 測試：`tests/BigHeadUnitRenderer.test.ts`。
+
+## 範圍
+- assets/scripts/battle/views/BigHeadUnitRenderer.ts（與 .meta）
+- assets/scripts/battle/views/BattleScene.ts、UnitRenderer.ts（由另一子代理使用，本卡不改）
+- tests/BigHeadUnitRenderer.test.ts
+- assets/resources/ui/bighead/
+- assets/resources/ui/battle-atlas/battle_bighead_*.png 與 .meta（搬出）
+
+## 如何驗證
+1. `tests/BigHeadUnitRenderer.test.ts` 單支通過（有圖走大頭、缺圖走字牌、重用不增節點、關閉全隱藏、離場後釋放）。
+2. 實機打包由使用者驗收，本卡不開瀏覽器、不跑建置。
+
+## 建議作法
+- 以 `BattlePhoneHudRotate.test.ts` 的假節點做法寫測試。
+
+## 相關聯任務卡
+- 無
