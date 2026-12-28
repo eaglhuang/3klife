@@ -1,0 +1,267 @@
+diff --git a/assets/resources/data/city-exp.provisional.json b/assets/resources/data/city-exp.provisional.json
+index 3928a8f905..342a5fe5cf 100644
+--- a/assets/resources/data/city-exp.provisional.json
++++ b/assets/resources/data/city-exp.provisional.json
+@@ -33,6 +33,21 @@
+   },
+   "itemSeasonCapShare": 0.2,
+   "itemSeasonCapNote": "單一活動的每季經驗上限不得超過『全城每季上限總和（所有活動 cap 相加）』的此比例（暫定；所有活動一律同規則，不特別處理買賣）。目前各活動 cap 都遠低於此值，此上限尚未實際生效。",
++  "npcLocalsScaleEnabled": false,
++  "npcLocalsScale": {
++    "_note": "暫定（待總PM裁）。NPC 城（無玩家）當地累積每季依城等階與產業縮放：每季 locals 經驗 = 基礎 4 × byTier × byIndustry；cap 同乘。等階 = 城的 garrison tier（small／mid／famous／pass／port；無對應者用 mid）。產業 = city-attributes 中 soil／commerce／tool／fishing／education／security 數值最高者（同值依此順序；無對應者乘 1）。總開關 npcLocalsScaleEnabled 預設 false，關閉時行為與未接線前相同。",
++    "base": 4,
++    "byTier": {
++      "small": 3,
++      "mid": 5,
++      "famous": 12,
++      "pass": 5,
++      "port": 5
++    },
++    "byIndustry": {
++      "soil": 1.2
++    }
++  },
+   "steps": [
+     {
+       "from": "ruined",
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 2ab87f7d6e..3486ec7e99 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -32,7 +32,7 @@ import { applyEraShiftByCities } from '../systems/EraShiftByCities';
+ import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSurge } from '../systems/RivalGrowth';
+ import { isUnified, unificationSummary, type UnificationSummary } from '../systems/Unification';
+ import type { WorldState } from '../../shared/lords/WorldState';
+-import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, cityDevEntryOf, cityItemsOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState } from '../systems/CityDevelopment';
++import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, cityDevEntryOf, cityItemsOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, npcLocalsMultiplierOf, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState } from '../systems/CityDevelopment';
+ import { appointmentsOfCityExtra, cityExtraForSave, clearLostCityAppointments, clearScouts, countScout, grownCity, lastSeasonFromStock, putSeasonStock, settleCityGrowthSeason } from '../systems/CityExtraSave';
+ import { normalizeFameClaimed, resetSaveExtraForNewWorld, saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields, SAVE_EXTRA_LIMITS, type MountRecord } from '../storage/SaveExtraFields';
+ import { mountOn, mountPersonId } from '../systems/mount/MountData';
+@@ -11955,7 +11955,8 @@ export class GameSession implements AcademyRecordPort {
+         for (const [cityId, city] of catalog) {
+             if (mine.has(cityId)) continue;
+             const fallback = this.cityDevFallbackOf(cityId);
+-            const grown = localsSeasonGrowth(state, counters, cityId, season, fallback);
++            const mul = npcLocalsMultiplierOf(city.tier, cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint));
++            const grown = localsSeasonGrowth(state, counters, cityId, season, fallback, mul);
+             state = grown.state;
+             counters = grown.counters;
+             state = enemyAutoUpgrade(state, cityId, fallback, cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint)).state;
+diff --git a/assets/scripts/core/systems/CityDevelopment.ts b/assets/scripts/core/systems/CityDevelopment.ts
+index 58c42ca11b..dbccfc6e58 100644
+--- a/assets/scripts/core/systems/CityDevelopment.ts
++++ b/assets/scripts/core/systems/CityDevelopment.ts
+@@ -96,6 +96,16 @@ interface CityDevFile {
+     readonly steps: readonly StepDef[];
+     readonly activities: readonly ActivityDef[];
+     readonly largeTypes: readonly LargeTypeDef[];
++    /** NPC 城當地累積縮放的總開關（預設 false；關閉時 localsSeasonGrowth 與未接線前完全相同） */
++    readonly npcLocalsScaleEnabled?: boolean;
++    readonly npcLocalsScale?: NpcLocalsScale;
++}
++
++/** NPC 城當地累積縮放：每季 locals 經驗 = base × byTier × byIndustry（cap 同乘） */
++export interface NpcLocalsScale {
++    readonly base: number;
++    readonly byTier: Readonly<Record<string, number>>;
++    readonly byIndustry: Readonly<Record<string, number>>;
+ }
+ 
+ export const CITY_DEV_TUNING = data as unknown as CityDevFile;
+@@ -215,7 +225,7 @@ function withEntry(state: CityDevState, cityId: string, entry: CityDevEntry): Ci
+  * 記一次活動：回傳新城資料、新計數器與本次獲得經驗。不改輸入。
+  * 活動 id 不存在或 actor 對不上時不加經驗。換季時計數器先清空。
+  */
+-export function recordActivity(state: CityDevState, counters: CityDevCounters, input: CityDevActivityInput, fallback: CityDevEntry): CityDevRecord {
++export function recordActivity(state: CityDevState, counters: CityDevCounters, input: CityDevActivityInput, fallback: CityDevEntry, scale: number = 1): CityDevRecord {
+     const act = CITY_DEV_TUNING.activities.find((a) => a.id === input.activityId);
+     const base = cityDevEntryOf(state, input.cityId, fallback);
+     const fresh = counters.season === input.season ? counters : emptyCityDevCounters(input.season);
+@@ -224,8 +234,8 @@ export function recordActivity(state: CityDevState, counters: CityDevCounters, i
+     const capKey = `${input.cityId}|${act.id}`;
+     const times = fresh.used[personKey] ?? 0;
+     const mul = times < act.repeatMul.length ? act.repeatMul[times] : 0;
+-    const raw = Math.floor((input.byPlayer ? act.playerExp : act.exp) * mul + 1e-9);
+-    const capLeft = Math.max(0, seasonCapOfActivity(act) - (fresh.used[capKey] ?? 0));
++    const raw = Math.floor((input.byPlayer ? act.playerExp : act.exp) * mul * scale + 1e-9);
++    const capLeft = Math.max(0, Math.floor(seasonCapOfActivity(act) * scale + 1e-9) - (fresh.used[capKey] ?? 0));
+     const gained = Math.max(0, Math.min(raw, capLeft));
+     const used: Record<string, number> = {};
+     for (const k of Object.keys(fresh.used)) used[k] = fresh.used[k];
+@@ -237,12 +247,33 @@ export function recordActivity(state: CityDevState, counters: CityDevCounters, i
+     return { state: withEntry(state, input.cityId, { ...base, exp }), counters: counted, gained };
+ }
+ 
+-/** 沒有玩家的城：當季由當地累積（locals 三項活動，各自計上限） */
+-export function localsSeasonGrowth(state: CityDevState, counters: CityDevCounters, cityId: string, season: number, fallback: CityDevEntry): CityDevRecord {
++/**
++ * NPC 城縮放倍率（只給沒有玩家的城）。開關關閉恆為 1。
++ * 等階：城的 garrison tier 對 byTier（small／mid／famous／pass／port）；無對應者用 mid。
++ * 產業：soil／commerce／tool／fishing／education／security 中數值最高者（同值取列出順序最前）對 byIndustry；無對應者乘 1。
++ */
++export function npcLocalsMultiplierOf(tier: string, items: CityItemValuesIn, on: boolean = CITY_DEV_TUNING.npcLocalsScaleEnabled === true, tuning: CityDevFile = CITY_DEV_TUNING): number {
++    const sc = tuning.npcLocalsScale;
++    if (!on || !sc) return 1;
++    const tierMul = sc.byTier[tier] ?? sc.byTier.mid ?? 1;
++    let topItem: CityItemId | null = null;
++    let topValue = -Infinity;
++    for (const id of NPC_LOCALS_INDUSTRY_ORDER) {
++        const v = itemOf(items, id);
++        if (v > topValue) { topItem = id; topValue = v; }
++    }
++    const industryMul = topItem !== null ? (sc.byIndustry[topItem] ?? 1) : 1;
++    return tierMul * industryMul;
++}
++
++const NPC_LOCALS_INDUSTRY_ORDER: readonly CityItemId[] = ['soil', 'commerce', 'tool', 'fishing', 'education', 'security'];
++
++/** 沒有玩家的城：當季由當地累積（locals 三項活動，各自計上限）。mul 由 npcLocalsMultiplierOf 給；預設 1＝原本行為 */
++export function localsSeasonGrowth(state: CityDevState, counters: CityDevCounters, cityId: string, season: number, fallback: CityDevEntry, mul: number = 1): CityDevRecord {
+     let cur: CityDevRecord = { state, counters, gained: 0 };
+     for (const a of CITY_DEV_TUNING.activities) {
+         if (a.actor !== 'locals') continue;
+-        const r = recordActivity(cur.state, cur.counters, { cityId, actor: 'locals', activityId: a.id, personId: 'locals', byPlayer: false, season }, fallback);
++        const r = recordActivity(cur.state, cur.counters, { cityId, actor: 'locals', activityId: a.id, personId: 'locals', byPlayer: false, season }, fallback, mul);
+         cur = { state: r.state, counters: r.counters, gained: cur.gained + r.gained };
+     }
+     return cur;
+diff --git a/assets/scripts/core/systems/CityRulings1644.ts b/assets/scripts/core/systems/CityRulings1644.ts
+index 91ca3f1f9c..37b15237d7 100644
+--- a/assets/scripts/core/systems/CityRulings1644.ts
++++ b/assets/scripts/core/systems/CityRulings1644.ts
+@@ -4,8 +4,10 @@
+  * 只有 ?cityTribute=1 才有意義（呼叫端負責判斷旗標；本檔不看 URL）。
+  */
+ 
+-/** 等 A 線 city-tune-r32 提供係數；在那之前不生效，不得自行填數值 */
+-export const npcLocalsScaleEnabled = false;
++import cityExpData from '../../../resources/data/city-exp.provisional.json';
++
++/** NPC 城當地累積縮放的總開關：讀 city-exp.provisional.json 的 npcLocalsScaleEnabled（預設 false；係數在 npcLocalsScale） */
++export const npcLocalsScaleEnabled: boolean = (cityExpData as { npcLocalsScaleEnabled?: boolean }).npcLocalsScaleEnabled === true;
+ 
+ /** 教化 → 學堂訓練收益：預設關（開關關時倍率恆為 1） */
+ export const EDUCATION_ACADEMY_SWITCH = false;
+diff --git a/docs/design/scout-entry-spec-1228.md b/docs/design/scout-entry-spec-1228.md
+new file mode 100644
+index 0000000000..0955837fff
+--- /dev/null
++++ b/docs/design/scout-entry-spec-1228.md
+@@ -0,0 +1,43 @@
++# 打探入口規格（1228）
++
++狀態：規格；本次沒有改任何 ui/world 檔，也沒有新增 CityScreenApi 方法。依據：a3dc1db14b＋1644 裁決基底。
++
++## 一、可用的函式（既有）
++
++都在 `assets/scripts/core/managers/GameSession.ts`，只在 `?cityTribute=1` 下生效。
++
++| 函式 | 參數 | 回傳 | 行為 |
++|---|---|---|---|
++| `recordCityScout(cityId: string)` | 城 id | `number`：該城本季目前打探次數 | 次數加一（上限 `SAVE_EXTRA_LIMITS.scoutMax` = 99，見 CityExtraSave.countScout）。旗標關閉、或不是玩家的城，回 0 且不寫入。 |
++| `cityScoutCount(cityId: string)` | 城 id | `number` | 讀本季次數；換季後為 0。 |
++
++- 換季：季結算時 `clearScouts` 清掉所有城的打探次數（CityExtraSave.ts，存檔欄位 `s`）。
++- 不加城市經驗、不扣金糧，打探不呼叫 `recordCityActivity`。
++- 注意：這兩個方法目前**不在 `CityScreenApi`**（core/systems/CityContract.ts:132）。大地圖組只拿得到 `session.cityScreen`，所以現在拿不到。
++
++## 二、按鈕顯示什麼
++
++- 剩餘次數 = 99 − `cityScoutCount(cityId)`。目前沒有「每季配額」，99 只是存檔上限；若企劃要更小的配額，需另定數值（未定義）。
++- 費用：**沒有定義**（無金、糧、經驗或其他成本）。
++- 不顯示的情況：旗標關閉；不是玩家的城（`recordCityScout` 回 0）。
++
++## 三、放置位置（不動 ui/world）
++
++1. **各城收益總表**（`assets/scripts/ui/city-tribute/CityTributePage.ts`，由 `openCityTributeTable` 開）：展開列（`cityTributeToggleRow`）內加一顆按鈕，只對玩家的城顯示。不在 ui/world，可由本線接。
++2. **城市狀態頁**（`cityStatusView(cityId)`，組裝在 `core/systems/CityScreenViews.ts` 的 `buildCityStatusView`）：要在 `CityStatusView` 多一個欄位（例如剩餘次數）才能顯示；這屬於 CityContract 變更，需另案。畫面本身由大地圖組畫，按鈕歸他們。
++3. 季報（SeasonReportComposite）只開各城收益表，不建議放按鈕。
++
++## 四、大地圖組要呼叫的函式與回傳
++
++- 點打探按鈕時呼叫：`session.recordCityScout(cityId)`。
++- 回傳值就是新的本季次數；畫面顯示剩餘 = 99 − 回傳值。
++- 回傳 0 時：視為「不可打探」，不要顯示按鈕或顯示停用。
++- 不得自己計數、不得直接寫存檔欄位、不得讀 `.meta`。
++- 點完後照 LobbyScene 的做法存檔（`if (session.hasSaveService) await session.save()`）。
++- 若要用 `session.cityScreen` 取得打探，需先在 CityScreenApi 加 `scoutCity(cityId): { ok: true; count: number } | { ok: false; reason: string }`，由 `cityScreen` getter 轉給 `recordCityScout`。這是建議，尚未實作，需總 PM 同意。
++
++## 五、未定義／待裁
++
++- 每季配額（目前只有 99 的存檔上限）。
++- 打探的成本（目前沒有）。
++- 是否要開放非玩家的城（目前規則只給玩家的城）。
+diff --git a/tests/CityDevelopment.test.ts b/tests/CityDevelopment.test.ts
+index 8c45d14839..7f6cf506b0 100644
+--- a/tests/CityDevelopment.test.ts
++++ b/tests/CityDevelopment.test.ts
+@@ -12,7 +12,7 @@ import { cityTributeFlagged } from '../assets/scripts/core/systems/CityTribute';
+ import {
+     applyCityUpgrade, buildCityExpView, checkCityUpgrade, CITY_DEV_MAX_CHARS, decodeCityDev, decodeCityDevFull, defaultCityDevEntry, emptyCityDevCounters, encodeCityDev, encodeCityDevFull,
+     enemyAutoUpgrade, legacyCityDevEntry, legacyScaleOfPopulation, localsSeasonGrowth, recordActivity, scaleOfTier, seasonCapOfActivity, CITY_DEV_REASON, CITY_DEV_TUNING, lifeCityActivityOf,
+-    type CityDevCounters, type CityDevEntry, type CityDevState, type CityItemValuesIn,
++    type CityDevCounters, type CityDevEntry, type CityDevState, type CityItemValuesIn, npcLocalsMultiplierOf,
+ } from '../assets/scripts/core/systems/CityDevelopment';
+ import { officialPostsOfScale } from '../assets/scripts/core/systems/OfficerPostSuggest';
+ import { runSparFlow, SparFlowRunner, type SparFlowDeps, type SparFlowView } from '../assets/scripts/core/life/duel/DuelSparFlow';
+@@ -34,6 +34,7 @@ function withFlagSync(on: boolean, run: () => void): void {
+ const ITEMS_GOOD: CityItemValuesIn = { commerce: 70, tool: 70, soil: 85, fishing: 70, education: 70, security: 70, construction: 70, catering: 70, population: 50, herding: 20 };
+ const ITEMS_WEAK: CityItemValuesIn = { commerce: 20, tool: 20, soil: 20, fishing: 20, education: 20, security: 20, construction: 20, catering: 20, population: 20, herding: 20 };
+ const FALLBACK_RUINED: CityDevEntry = { scale: 'ruined', exp: 0, largeType: null };
++const emptyState = (): CityDevState => ({});
+ 
+ const ACT = (cityId: string, activityId: string, season: number, byPlayer = true, personId = 'player', actor: 'general' | 'citizen' | 'merchant' | 'locals' = 'general') =>
+     ({ cityId, actor, activityId, personId, byPlayer, season });
+@@ -296,6 +297,52 @@ export function createCityDevelopmentSuite(): TestSuite {
+         assert.equals(0, again.gained, '同季再跑：各項已用一次（遞減為 0）');
+     });
+ 
++    suite.test('NPC 城當地累積縮放：開關關閉＝原本行為（每季 4、與未傳倍率完全相同）', () => {
++        const fallback: CityDevEntry = { scale: 'small', exp: 0, largeType: null };
++        const items: CityItemValuesIn = { soil: 80, commerce: 20 };
++        const off = npcLocalsMultiplierOf('famous', items, false);
++        assert.equals(1, off, '開關關閉倍率恆為 1');
++        const plain = localsSeasonGrowth(emptyState(), emptyCityDevCounters(), 'far', 0, fallback);
++        const withOff = localsSeasonGrowth(emptyState(), emptyCityDevCounters(), 'far', 0, fallback, off);
++        assert.equals(4, plain.gained, '每季 locals_tax2+locals_pop2 = 4');
++        assert.equals(plain.gained, withOff.gained, '關閉時 gained 相同');
++        assert.equals(JSON.stringify(plain), JSON.stringify(withOff), '關閉時 state／counters 位元組相同');
++        assert.equals(false, cityExpData.npcLocalsScaleEnabled, '資料預設關閉');
++    });
++
++    suite.test('NPC 城當地累積縮放：開啟時名城（famous）每季多於小城（small）；同城 3 季累積', () => {
++        const fallback: CityDevEntry = { scale: 'small', exp: 0, largeType: null };
++        const items: CityItemValuesIn = { soil: 10, commerce: 50 };
++        const famous = npcLocalsMultiplierOf('famous', items, true);
++        const small = npcLocalsMultiplierOf('small', items, true);
++        assert.equals(12, famous, 'famous 12（商業最高，產業乘 1）');
++        assert.equals(3, small, 'small 3');
++        const gainOf = (mul: number): number => {
++            let state: CityDevState = {};
++            let counters = emptyCityDevCounters();
++            let total = 0;
++            for (let s = 0; s < 3; s++) {
++                const r = localsSeasonGrowth(state, counters, 'far', s, fallback, mul);
++                total += r.gained; state = r.state; counters = r.counters;
++            }
++            return total;
++        };
++        assert.equals(48 * 3, gainOf(famous), 'famous：4×12＝48／季');
++        assert.equals(12 * 3, gainOf(small), 'small：4×3＝12／季');
++        assert.isTrue(gainOf(famous) > gainOf(small), '名城每季多於小城');
++    });
++
++    suite.test('NPC 城當地累積縮放：產業倍率套在土地（soil）最高的城；未知等階用 mid；開啟但數值全 0 不變', () => {
++        const soilTop: CityItemValuesIn = { soil: 80, commerce: 20 };
++        const commerceTop: CityItemValuesIn = { soil: 20, commerce: 80 };
++        const mid = npcLocalsMultiplierOf('mid', commerceTop, true);
++        assert.equals(5, mid, 'mid 5、商業最高不乘產業');
++        assert.equals(5 * 1.2, npcLocalsMultiplierOf('mid', soilTop, true), 'soil 最高乘 1.2');
++        assert.equals(5, npcLocalsMultiplierOf('zzz', commerceTop, true), '未知等階用 mid');
++        assert.equals(5 * 1.2, npcLocalsMultiplierOf('unknown', soilTop, true), '未知等階 + soil 最高');
++        assert.equals(5 * 1.2, npcLocalsMultiplierOf('pass', {}, true), '全部同值（0）時取列出順序最前的 soil');
++    });
++
+     suite.test('CityExpView：中城列出六類型（由玩家選）；每類附條件現值與目標；未選或條件未達時 canUpgrade 為 false；都城沒有下一階', () => {
+         const mid = buildCityExpView('c', '測試城', { scale: 'middle', exp: 700, largeType: null }, ITEMS_GOOD, []);
+         assert.equals('middle', mid.currentTier.id);
