@@ -1,3 +1,5 @@
+> 註：heir-loop-fix-r13.patch 的「重新開始清傳承資料」部分有掉卡路徑（讀檔失敗放棄、連兩次重開），請勿使用；修正版待推。
+
 # 武將傳承走查（fbad04cdd9＋r13）
 
 驅動：GameSession 公開方法／畫面背後的 model，戰鬥 AI 代打，新檔跑 60 年 ×2 種子（run.log、run7.log）。「實測」＝跑到；「推論」＝只讀碼。行號以 r13 為準（assets/scripts/ 下）。
