@@ -13254,7 +13254,7 @@ export class GameSession implements AcademyRecordPort {
         this._factorFeedbackShownIds = normalizeFactorFeedbackShownIds(snapshot.factorFeedbackShownIds);
         this._lineage = normalizeLineageSlice(snapshot.lineage);
         this._worldStage = normalizeWorldStageSave(snapshot.worldStage);
-        this.intelMemo.clear();
+        // 打聽記憶已在上方還原（restoreLifespanState），這裡不可再清掉
         this.falseIntel.clear();
         this._playerOriginId = typeof snapshot.playerOriginId === 'string' && snapshot.playerOriginId ? snapshot.playerOriginId : null;
         this._playerSeatId = typeof snapshot.playerSeatId === 'string' && snapshot.playerSeatId ? snapshot.playerSeatId : null;
