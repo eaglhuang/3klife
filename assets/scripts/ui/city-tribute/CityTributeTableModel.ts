@@ -25,7 +25,7 @@ const scoutBusy = new Set<string>();
 /** 先問價（cityScoutPrice：理由與實際扣款額，不扣錢）→ 扣這個價 → 才記次數與情報（同一次存檔）；扣款失敗不記；同一城同時只能一筆 */
 export async function purchaseCityScout(port: CityScoutPort, cityId: string, level: number = 1): Promise<CityScoutResult> {
     const price = port.screen.cityScoutPrice(cityId, level);
-    if (!price.ok) return { ok: false, reasonKey: price.reasonKey };
+    if ('reasonKey' in price) return { ok: false, reasonKey: price.reasonKey };
     if (scoutBusy.has(cityId)) return { ok: false, reasonKey: 'city.scout.limit' };
     scoutBusy.add(cityId);
     const release = port.hold?.();
