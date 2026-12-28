@@ -1,4 +1,4 @@
-# dc-71：開場故事（?openingStory=1，預設關），底 cloud/v66-r26
+# dc-71：開場故事（?openingStory=1，預設關），底 cloud/v66-r29（2572e98dde）
 
 補丁：`docs/patches/dc-71-opening-story.patch`。沒加存檔欄位。沒跑整套、沒上真機。
 

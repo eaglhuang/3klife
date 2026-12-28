@@ -14,10 +14,10 @@ index 0000000000..deaa2354f4
 +  "companions": ["zhao-yun", "guo-jia", "lu-su"]
 +}
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
-index 65303736f1..a0bc2d72c7 100644
+index 6d918d3c4a..aa0dbeb42a 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
-@@ -60,6 +60,7 @@ import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRel
+@@ -62,6 +62,7 @@ import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRel
  import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifeProfileBattle';
  import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
  import { autoDuplicateRoutes } from '../systems/FirstYearDuplicateRoutes';
@@ -25,7 +25,7 @@ index 65303736f1..a0bc2d72c7 100644
  import type { NurtureRiteResult } from '../systems/EnrollmentRites';
  import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
  import { formatNationFallen } from '../systems/RivalRulerLines';
-@@ -1466,7 +1467,7 @@ export class GameSession implements AcademyRecordPort {
+@@ -1471,7 +1472,7 @@ export class GameSession implements AcademyRecordPort {
              const audit = pickChildAuditStory(this._childAuditStoryTable, currentYear, currentSeason, this._roster.getAll(), this._academyRecord?.committed.childId ?? null);
              if (audit && !this._storyMeta.seen[seasonStoryId(audit.id)]) pending.push(audit);
          }
@@ -34,7 +34,7 @@ index 65303736f1..a0bc2d72c7 100644
      }
  
      /**
-@@ -3014,6 +3015,7 @@ export class GameSession implements AcademyRecordPort {
+@@ -3019,6 +3020,7 @@ export class GameSession implements AcademyRecordPort {
          this._practiceQuota = quota.state;
          this.reportYear1Goal({ type: 'learn-skill' });
          if (result.outcome !== 'fail') this._reportFirstYearCraft();
@@ -42,7 +42,7 @@ index 65303736f1..a0bc2d72c7 100644
          this._noteLordBond(generalId, { kind: 'practice', target: skillId, result:result.outcome === 'success' ? 'success' : result.outcome === 'fail' ? 'fail' : 'even' });
          // 練習成品入庫意圖（每技能一種成品，依 outcome 查產出表；不合法或產出為 0 則為 null）。
          // 庫存寫入不在這裡做：呼叫端經 services().api.cmd('item.grant') 寫入（共用 API 唯一寫入口）。
-@@ -10576,6 +10578,7 @@ export class GameSession implements AcademyRecordPort {
+@@ -10771,6 +10773,7 @@ export class GameSession implements AcademyRecordPort {
  
      /** epochMs 用來判斷月卡是否有效（月卡期間精力回復 ×1.2，VIT-08）；預設現在時間 */
      public async advanceSeason(epochMs: number = Date.now()): Promise<SeasonAdvancedPayload> {
@@ -50,7 +50,7 @@ index 65303736f1..a0bc2d72c7 100644
          // 上一季還沒寫進檔：先補存，仍存不了就不往下走（丟錯，季不推進）
          if (this._saveFailing && this._autoSave && this._save) await this.save();
          let hold = 0;
-@@ -12180,7 +12183,70 @@ export class GameSession implements AcademyRecordPort {
+@@ -12422,7 +12425,70 @@ export class GameSession implements AcademyRecordPort {
      /** 出征資格的宿主端條件：培育中、大廳任務忙碌、占用矩陣擋出征（PROG-2-9482） */
      private _deployOptions(): DeployOptions {
          const occupiedIds = this._roster.getAll().filter((g) => this._assignBlocked(g.id, 'sortie')).map((g) => g.id);
