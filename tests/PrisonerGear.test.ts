@@ -7,10 +7,13 @@ import { assert, TestSuite } from './TestRunner';
 import { grantPrisonerGear, prisonerGearEnabled } from '../assets/scripts/core/systems/PrisonerGear';
 import { GEAR_SOURCE_RULES } from '../assets/scripts/core/systems/GearAcquisition';
 import { GameSession } from '../assets/scripts/core/managers/GameSession';
+import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { Faction } from '../assets/scripts/core/config/Constants';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import type { GeneralCaptureRecord } from '../assets/scripts/core/systems/GeneralCaptivity';
 import type { InventoryRecord } from '../assets/scripts/core/systems/InventoryProjection';
+
+const { BattleUIBridge, createBattleSceneContext } = require('../assets/scripts/battle/views/BattleUIBridge');
 
 const ALWAYS = { ...GEAR_SOURCE_RULES, prisoner: { ...GEAR_SOURCE_RULES.prisoner, chancePercent: 100 } };
 const CAPTURE = { personId: 'foe', saveId: 'save', expansions: 0, season: 1, releasedIds: [] as string[] };
@@ -86,6 +89,29 @@ export function createPrisonerGearSuite(): TestSuite {
         await session.recordBattle([], 'player-win', { battleClaimId: 'b2', prisonerGear: true, ...captures });
         assert.equals(gears(session).length, 1);
         assert.equals(session.consumePrisonerGearNotices().length, 1);
+    });
+
+    suite.test('戰場上繳獲的話同時寫進戰報與結算窗；沒有通知就什麼都不加', () => {
+        const session = services().session as unknown as { consumePrisonerGearNotices: () => unknown[] };
+        const real = session.consumePrisonerGearNotices;
+        const ctx = createBattleSceneContext();
+        const details: string[] = [];
+        ctx.resultPopup = { appendDetails: (lines: string[]) => details.push(...lines) };
+        const bridge = new BattleUIBridge(ctx, {});
+        // 測試替身的 Color 沒有 fromHEX，提示條上色要用
+        const color = require('cc').Color.prototype as { fromHEX?: () => unknown };
+        const realHex = color.fromHEX;
+        color.fromHEX = function (this: unknown) { return this; };
+        const log: string[] = [];
+        bridge['appendLog'] = (line: string) => log.push(line);
+        try {
+            session.consumePrisonerGearNotices = () => [{ gearId: 'no-such-gear', overflow: false }];
+            bridge['_tellPrisonerGear']();
+            session.consumePrisonerGearNotices = () => [];
+            bridge['_tellPrisonerGear']();
+        } finally { session.consumePrisonerGearNotices = real; color.fromHEX = realHex; }
+        assert.equals(1, log.length);
+        assert.equals(log.join(), details.join());
     });
 
     return suite;
