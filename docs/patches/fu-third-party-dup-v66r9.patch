@@ -1,0 +1,250 @@
+diff --git a/assets/scripts/core/storage/FuMergeMigration.ts b/assets/scripts/core/storage/FuMergeMigration.ts
+index a5bee57194..5a4f669c6f 100644
+--- a/assets/scripts/core/storage/FuMergeMigration.ts
++++ b/assets/scripts/core/storage/FuMergeMigration.ts
+@@ -8,7 +8,7 @@
+ import { decodeLordDeeds, decodeLordDict, encodeLordDeeds, encodeLordDict, LORD_DEEDS_PER_GENERAL } from '../../shared/LordDeedsCodec';
+ import { mergeLordSummaries } from '../../shared/LordDeedsStore';
+ import { lifeDictStamp } from '../../shared/LifeProfileStore';
+-import { decodeLifeProfile, encodeLifeProfile, type LifeProfile } from '../../shared/LifeProfileCodec';
++import { decodeLifeProfile, encodeLifeProfile, type LifeProfile, type LifeRelation } from '../../shared/LifeProfileCodec';
+ 
+ export let FU_MERGE_ENABLED = true;
+ 
+@@ -210,6 +210,123 @@ function dropSelfPairs(raw: Obj): Obj {
+     return out;
+ }
+ 
++const asTo = (v: unknown): unknown => (v === FROM ? TO : v);
++const unordered = (ids: readonly unknown[]): string => ids.map(asTo).map(String).sort().join('|');
++
++/**
++ * 原本指傅肜的一筆，併進原本就指傅彤的同一對象那筆（key 為改名後的鍵）。
++ * 只併合併造成的重複：本來就有的多筆不互併，對不到的原樣留著。
++ */
++function mergeRows<T>(rows: readonly T[], key: (r: T) => string, shou: (r: T) => boolean, join: (base: T, extra: T) => T): T[] {
++    const out = rows.slice();
++    const gone = new Set<number>();
++    rows.forEach((row, i) => {
++        if (!shou(row)) return;
++        const at = rows.findIndex((r) => !shou(r) && key(r) === key(row));
++        if (at < 0) return;
++        out[at] = join(out[at], row);
++        gone.add(i);
++    });
++    return out.filter((_, i) => !gone.has(i));
++}
++
++const num = (v: unknown): number => Number(v) || 0;
++
++/** 結義盟約：成員相同的兩筆併一筆；割袍是旗標聯集（有就失效），時間取早 */
++function joinPact(a: Obj, b: Obj): Obj {
++    const cuts = [a.severedBy, b.severedBy].filter(isObj).sort((x, y) => num(x.season) - num(y.season));
++    return {
++        ...a,
++        createdSeason: Math.min(num(a.createdSeason), num(b.createdSeason)),
++        isPactActive: !cuts.length && (a.isPactActive !== false || b.isPactActive !== false),
++        ...(cuts.length ? { severedBy: cuts[0] } : {}),
++    };
++}
++
++const BOND_RANK: Readonly<Record<string, number>> = { confidant: 0, married: 1, widowed: 2 };
++/** 一人一季一個提案：留進度較後面的那筆 */
++const PROPOSAL_RANK: Readonly<Record<string, number>> = { pending: 0, declined: 1, failed: 2, accepted: 3, settled: 4 };
++
++/** 兩邊流水照季序接起來，一筆不併 */
++const bySeason = (a: unknown[], b: unknown[]): unknown[] => a.concat(b).sort((x, y) => num(isObj(x) && x.season) - num(isObj(y) && y.season));
++
++function concatKeys(map: unknown, rename: (key: string) => string): unknown {
++    if (!isObj(map)) return map;
++    const out: Obj = { ...map };
++    for (const key of Object.keys(map)) {
++        const next = rename(key);
++        if (next === key || !Array.isArray(out[next]) || !Array.isArray(out[key])) continue;
++        out[next] = bySeason(out[next] as unknown[], out[key] as unknown[]);
++        delete out[key];
++    }
++    return out;
++}
++
++/** 合併後同一對象的重複筆（在改名前處理，才分得出哪一筆原本指傅肜） */
++function mergeDoubles(raw: Obj): Obj {
++    const out: Obj = { ...raw };
++    const fix = (root: string, each: (v: unknown) => unknown): void => { if (out[root] !== undefined) out[root] = each(out[root]); };
++    const patch = (v: unknown, key: string, each: (x: unknown) => unknown): unknown => (isObj(v) && v[key] !== undefined ? { ...v, [key]: each(v[key]) } : v);
++    const rows = (v: unknown, key: (r: Obj) => string, shou: (r: Obj) => boolean, join: (a: Obj, b: Obj) => Obj): unknown =>
++        (Array.isArray(v) && v.every(isObj) ? mergeRows(v as Obj[], key, shou, join) : v);
++    const texts = (v: unknown, key: (t: string) => string): unknown =>
++        (Array.isArray(v) && v.every((t) => typeof t === 'string') ? mergeRows(v as string[], key, (t) => t.includes(FROM), (a) => a) : v);
++    const pairText = (text: string): string => unordered(text.split('|'));
++
++    fix('dynamicRelations', (v) => rows(v,
++        (r) => `${String(r.type)}#${r.type === 'PARENT_CHILD' ? `${String(asTo(r.uidA))}>${String(asTo(r.uidB))}` : unordered([r.uidA, r.uidB])}`,
++        (r) => r.uidA === FROM || r.uidB === FROM,
++        (a, b) => ({
++            ...a,
++            intimacy: Math.max(num(a.intimacy), num(b.intimacy)),
++            decayRate: Math.max(num(a.decayRate), num(b.decayRate)),
++            createdSeason: Math.min(num(a.createdSeason), num(b.createdSeason)),
++        })));
++    fix('lifeBonds', (v) => rows(v, (r) => unordered([r.a, r.b]), (r) => r.a === FROM || r.b === FROM, (a, b) => {
++        const diff = BOND_RANK[String(b.kind)] - BOND_RANK[String(a.kind)];
++        if (diff > 0) return { ...a, kind: b.kind, seasonIndex: b.seasonIndex };
++        return diff < 0 ? a : { ...a, seasonIndex: Math.min(num(a.seasonIndex), num(b.seasonIndex)) };
++    }));
++    fix('swornPacts', (v) => {
++        const members = (p: Obj): unknown[] => (Array.isArray(p.swornBrotherIds) ? p.swornBrotherIds : []);
++        const state = patch(v, 'pacts', (p) => rows(p, (r) => unordered(members(r)), (r) => members(r).includes(FROM), joinPact));
++        return patch(state, 'severedPairs', (p) => texts(p, pairText));
++    });
++    // 事件鍵「場次#事件#甲|乙」：同一場同一事件同一對只留一個已播記號
++    fix('relationEventKeys', (v) => texts(v, (t) => {
++        const at = t.lastIndexOf('#') + 1;
++        return t.slice(0, at).split(FROM).join(TO) + pairText(t.slice(at));
++    }));
++    fix('pedigreeProbes', (v) => texts(v, (t) => t.split('__').map(asTo).join('__')));
++    fix('idleProposals', (v) => patch(v, 'ledger', (l) => patch(l, 'entries', (e) => rows(e,
++        (r) => String(asTo(r.generalId)), (r) => r.generalId === FROM,
++        (a, b) => (PROPOSAL_RANK[String(b.status)] > PROPOSAL_RANK[String(a.status)] ? b : a)))));
++    fix('lifeStory', (v) => patch(v, 'pairs', (p) => concatKeys(p, (k) => (k.includes(FROM) ? pairText(k) : k))));
++    fix('generalMind', (v) => patch(v, 'events', (m) => concatKeys(m, (k) => String(asTo(k)))));
++    return out;
++}
++
++/** 同一對象同一種類的生活圈關係併一筆：強度取絕對值大者（仇恨是負數），時間取早，老仇旗標保留 */
++function joinRelations(a: LifeRelation[], b: LifeRelation[]): LifeRelation[] {
++    const out = a.slice();
++    for (const r of b) {
++        const at = out.findIndex((x) => x.kind === r.kind && asTo(x.target) === asTo(r.target));
++        if (at < 0) { out.push(r); continue; }
++        const x = out[at];
++        const strong = Math.abs(r.strength) > Math.abs(x.strength) ? r : x;
++        const seasons = [x.season, r.season].filter((n) => n > 0);
++        out[at] = {
++            target: x.target,
++            kind: x.kind,
++            strength: strong.strength,
++            cause: x.cause === 'H' || r.cause === 'H' ? 'H' : strong.cause,
++            season: seasons.length ? Math.min(...seasons) : 0,
++            ...(x.brief && r.brief ? { brief: true } : {}),
++        };
++    }
++    return out;
++}
++
+ /** 傅肜那筆改成傅彤：數值保留成長量、天生戰法換成傅彤的、原本的戰法收進已學 */
+ function asTong(entry: Obj): Obj {
+     const named = rewrite(entry, false) as Obj;
+@@ -344,7 +461,8 @@ function mergeLife(save: Obj, ids: readonly string[], newIds: readonly string[],
+             let item = value as string;
+             if (decoded) {
+                 const target = (t: string): string => (t === '' ? t : t === FROM ? TO : renameText(t));
+-                decoded.relations = decoded.relations.map((r) => ({ ...r, target: target(r.target) })).filter((r) => r.target !== key);
++                decoded.relations = joinRelations(decoded.relations.filter((r) => r.target !== FROM), decoded.relations.filter((r) => r.target === FROM))
++                    .map((r) => ({ ...r, target: target(r.target) })).filter((r) => r.target !== key);
+                 decoded.events = decoded.events.filter((e) => !selfPair(id, e.target)).map((e) => ({ ...e, target: target(e.target ?? '') }));
+                 const prior = next[key] === undefined ? null : decodeLifeProfile(next[key], newIds);
+                 item = encodeLifeProfile(prior ? joinProfiles(prior, decoded) : decoded, newIds);
+@@ -362,7 +480,6 @@ function joinProfiles(a: LifeProfile, b: LifeProfile): LifeProfile {
+     for (const p of b.places) places.set(p.id, (places.get(p.id) ?? 0) + p.count);
+     const traits = { ...a.traits };
+     for (const key of Object.keys(traits) as (keyof typeof traits)[]) if (Math.abs(b.traits[key] ?? 0) > Math.abs(traits[key] ?? 0)) traits[key] = b.traits[key];
+-    const have = new Set(a.relations.map((r) => `${r.target}|${r.kind}`));
+     const unknown = union(a.unknownEvents ?? [], b.unknownEvents ?? []) as NonNullable<LifeProfile['unknownEvents']>;
+     return {
+         ...a,
+@@ -371,8 +488,8 @@ function joinProfiles(a: LifeProfile, b: LifeProfile): LifeProfile {
+         traits,
+         places: Array.from(places).map(([id, count]) => ({ id, count })),
+         skills: union(a.skills, b.skills) as string[],
+-        relations: a.relations.concat(b.relations.filter((r) => !have.has(`${r.target}|${r.kind}`))),
+-        events: union(a.events, b.events) as LifeProfile['events'],
++        relations: joinRelations(a.relations, b.relations),
++        events: a.events.concat(b.events),
+         ...(unknown.length ? { unknownEvents: unknown } : {}),
+     };
+ }
+@@ -443,7 +560,7 @@ export function migrateFuMerge(raw: Record<string, unknown>): Record<string, unk
+     collisions = findCollisions(scan);
+     const hadBoth = (Array.isArray(raw.roster) ? raw.roster : []).some((g) => isObj(g) && (g.id === FROM || g.id === TO));
+     const fields = mergeLordFields(raw);
+-    const single = releaseDoubles(dropSelfPairs(raw));
++    const single = releaseDoubles(mergeDoubles(dropSelfPairs(raw)));
+     const out: Record<string, unknown> = {};
+     for (const [root, value] of Object.entries(single)) {
+         if (RAW_ROOTS.has(root)) out[root] = value;
+diff --git a/tests/FuMergeMigration.test.ts b/tests/FuMergeMigration.test.ts
+index 226701c1c8..0bca8bc381 100644
+--- a/tests/FuMergeMigration.test.ts
++++ b/tests/FuMergeMigration.test.ts
+@@ -358,6 +358,70 @@ export function createFuMergeMigrationSuite(): TestSuite {
+         }
+     }));
+ 
++    suite.test('兩人各對第三人：同一對同一種類併一筆，取高取早不相加；與傅無關的多筆照舊', () => on(() => {
++        const dyn = (uidA: string, intimacy: number, createdSeason: number, type = 'COMRADE') => ({ uidA, uidB: 'guan-yu', type, intimacy, createdSeason, decayRate: 1 });
++        const other = { uidA: 'guan-yu', uidB: 'zhang-fei', type: 'COMRADE', intimacy: 9, createdSeason: 1, decayRate: 1 };
++        const save: any = {
++            dynamicRelations: [dyn('fu-tong', 30, 8), dyn('fu-shou', 50, 3), dyn('fu-shou', 20, 1, 'DYNAMIC_SWORN'), other, other],
++            lifeBonds: [{ a: 'fu-shou', b: 'guan-yu', kind: 'married', seasonIndex: 9 }, { a: 'fu-tong', b: 'guan-yu', kind: 'confidant', seasonIndex: 2 }],
++            swornPacts: {
++                pacts: [
++                    { pactId: 'PACT-5-fu-tong+guan-yu', swornBrotherIds: ['fu-tong', 'guan-yu'], isPactActive: true, createdSeason: 5 },
++                    { pactId: 'PACT-2-fu-shou+guan-yu', swornBrotherIds: ['fu-shou', 'guan-yu'], isPactActive: false, createdSeason: 2, severedBy: { offenderId: 'guan-yu', victimId: 'fu-shou', season: 4 } },
++                ],
++                severedPairs: ['fu-shou|guan-yu', 'fu-tong|guan-yu'],
++            },
++            relationEventKeys: ['s1#e#fu-shou|guan-yu', 's1#e#fu-tong|guan-yu', 's2#e#fu-shou|guan-yu'],
++            pedigreeProbes: ['fu-shou__guan-yinping', 'fu-tong__guan-yinping'],
++            idleProposals: { ledger: { season: 1, entries: [{ generalId: 'fu-tong', status: 'pending', lineIdx: 0 }, { generalId: 'fu-shou', status: 'accepted', lineIdx: 1 }, { generalId: 'guan-yu', status: 'pending' }] }, energy: {} },
++            lifeStory: { pairs: { 'fu-shou|guan-yu': [{ season: 2 }, { season: 4 }], 'fu-tong|guan-yu': [{ season: 3 }, { season: 4 }] }, big: [] },
++            generalMind: {
++                events: { 'fu-tong': [{ id: 'm1', season: 3 }], 'fu-shou': [{ id: 'm1', season: 3 }] },
++                ledger: { 'guan-yu': { partners: { 'fu-tong': { together: 2, wins: 1, lastSeason: 3 }, 'fu-shou': { together: 5, wins: 0, lastSeason: 2 } }, grudges: ['fu-tong', 'fu-shou'] } },
++            },
++        };
++        const out = migrateFuMerge(save) as any;
++        assert.equals('fu-tong:COMRADE:50:3,fu-tong:DYNAMIC_SWORN:20:1,guan-yu:COMRADE:9:1,guan-yu:COMRADE:9:1',
++            out.dynamicRelations.map((r: any) => `${r.uidA}:${r.type}:${r.intimacy}:${r.createdSeason}`).join(','));
++        assert.equals('married:9', out.lifeBonds.map((r: any) => `${r.kind}:${r.seasonIndex}`).join(','));
++        const pact = out.swornPacts.pacts[0];
++        assert.equals(1, out.swornPacts.pacts.length);
++        assert.equals(2, pact.createdSeason);
++        assert.isFalse(pact.isPactActive);
++        assert.equals(4, pact.severedBy.season);
++        assert.equals(1, out.swornPacts.severedPairs.length);
++        assert.equals(2, out.relationEventKeys.length);
++        assert.equals(1, out.pedigreeProbes.length);
++        assert.equals('fu-tong:accepted,guan-yu:pending', out.idleProposals.ledger.entries.map((e: any) => `${e.generalId}:${e.status}`).join(','));
++        assert.equals('2,3,4,4', out.lifeStory.pairs['fu-tong|guan-yu'].map((e: any) => e.season).join(','), '流水不併');
++        assert.equals(2, out.generalMind.events['fu-tong'].length, '流水不併');
++        const partner = out.generalMind.ledger['guan-yu'].partners['fu-tong'];
++        assert.equals('5:1:3', `${partner.together}:${partner.wins}:${partner.lastSeason}`);
++        assert.equals(1, out.generalMind.ledger['guan-yu'].grudges.length);
++        assert.equals(JSON.stringify(out), JSON.stringify(migrateFuMerge(out)));
++    }));
++
++    suite.test('生活圈關係對兩人各一筆：同種類併一筆，不同種類與大事流水照留', () => on(() => {
++        const save: any = {};
++        updateLifeProfile(save, 'guan-yu', 'fine', (p) => {
++            putRelation(p, { target: 'fu-tong', kind: 'grudge', strength: -30, cause: 'N', season: 5 });
++            putRelation(p, { target: 'fu-shou', kind: 'grudge', strength: -80, cause: 'N', season: 2 });
++            p.events.push({ type: 'defeat', target: 'fu-tong', season: 2 } as any, { type: 'defeat', target: 'fu-shou', season: 2 } as any);
++        });
++        for (const [id, strength, season] of [['fu-tong', 40, 6], ['fu-shou', 70, 3]] as const) {
++            updateLifeProfile(save, id, 'fine', (p) => {
++                putRelation(p, { target: 'guan-yu', kind: 'sworn', strength, cause: 'N', season });
++                p.events.push({ type: 'sworn', target: 'guan-yu', season: 1 } as any);
++            });
++        }
++        const out = migrateFuMerge(save) as any;
++        const list = (id: string): string => readLifeProfile(out, id)!.relations.map((r) => `${r.target}:${r.strength}:${r.season}`).join(',');
++        assert.equals('fu-tong:-80:2', list('guan-yu'));
++        assert.equals('guan-yu:70:3', list('fu-tong'));
++        assert.equals(2, readLifeProfile(out, 'guan-yu')!.events.length, '大事不併');
++        assert.equals(2, readLifeProfile(out, 'fu-tong')!.events.length, '大事不併');
++    }));
++
+     suite.test('戰鬥暫存：隊伍裡有傅肜的舊暫存對不上（指紋不同），其餘不受影響', () => {
+         const key = (team: string): string => battleResumeSaveKey({ saveId: 'x', season: 1, leadId: 'a', leadProgress: '[]', rosterIds: [], cityTroops: 0, team });
+         assert.isTrue(key('fu-shou') !== key('fu-tong'));
