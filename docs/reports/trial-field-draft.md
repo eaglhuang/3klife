@@ -7,4 +7,4 @@
 缺口：雲端同步白名單無 `trial`／（roster 內欄位不受根層白名單限制），接線時要加，否則只留本機。
 舊版互讀：以現行未接線版當舊版，重存兩次不丟（靠 `unknownSaveFields`，PlayerSaveService.ts:865）；更早、無此機制的版本未測，根層 `trial` 可能被丟。
 大小（UTF-8 bytes，martial 路、16 組種子抽樣，非上限）：`trial` 開局 1828、最大 2352；孩子結果欄位最大 231。
-驗證：新測試 5/5；相關存檔與歷練測試 203 過、1 略過；tsc -p tsconfig.test.json 0 錯；全套沒跑。`.meta` 為手寫（未開 Cocos）。
+驗證：新測試 5/5；相關存檔與歷練測試 203 過、1 略過；tsc -p tsconfig.test.json 0 錯；全套沒跑。新檔不附 `.meta`（依規矩，已自補丁移除）。

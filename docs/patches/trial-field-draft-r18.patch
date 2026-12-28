@@ -109,21 +109,6 @@ index 0000000000..2985eaa420
 +export function writeTrialRecord<T extends object>(snapshot: T, record: TrialRecordSave | undefined): T & { trial?: TrialRecordSave } {
 +    return (record === undefined ? { ...snapshot } : { ...snapshot, trial: copy(record) }) as T & { trial?: TrialRecordSave };
 +}
-diff --git a/assets/scripts/core/systems/TenYearTrialSaveDraft.ts.meta b/assets/scripts/core/systems/TenYearTrialSaveDraft.ts.meta
-new file mode 100644
-index 0000000000..ed85159220
---- /dev/null
-+++ b/assets/scripts/core/systems/TenYearTrialSaveDraft.ts.meta
-@@ -0,0 +1,9 @@
-+{
-+  "ver": "4.0.24",
-+  "importer": "typescript",
-+  "imported": true,
-+  "uuid": "1946fbaf-2d54-4cfb-9bf2-8096d29384c2",
-+  "files": [],
-+  "subMetas": {},
-+  "userData": {}
-+}
 diff --git a/tests/TenYearTrialSaveDraft.test.ts b/tests/TenYearTrialSaveDraft.test.ts
 new file mode 100644
 index 0000000000..ac0505d52c
