@@ -71,11 +71,11 @@ export function createIntelShopSuite(): TestSuite {
         p.value.nextSeason = () => season;
         const first = await purchaseIntel(p.value, nations, names, 'wu', 'rumor');
         const again = await purchaseIntel(p.value, nations, names, 'wu', 'rumor');
-        assert.equals('50', p.paid.join());
+        assert.equals('25', p.paid.join());
         assert.equals(first.ok ? first.lines.join() : 'x', again.ok ? again.lines.join() : 'y');
         season = 6;
         await purchaseIntel(p.value, nations, names, 'wu', 'rumor');
-        assert.equals('50,50', p.paid.join());
+        assert.equals('25,25', p.paid.join());
     });
 
     suite.test('假消息：預設關、要暗線、每季每勢力一次、不足不放', async () => {
