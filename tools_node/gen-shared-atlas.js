@@ -32,9 +32,12 @@ const DEFAULT_OUT = 'assets/resources/ui-atlas/shared';
 const CANDIDATES = [1024, 2048];
 const PAD = 2;
 
-/** 共用圖：pages 至少 2 頁。 */
+/**
+ * 共用圖：pages 至少 2 頁，或屬於大廳頁（大廳圖集已併入共用，PROG-2-12785）。
+ * 大廳獨用的 3 張按鈕（btn_primary_*）因此進共用圖集。
+ */
 function sharedItems(plan) {
-    return plan.included.filter((x) => x.pages.length >= 2 && /\.png$/i.test(x.rel));
+    return plan.included.filter((x) => (x.pages.length >= 2 || x.pages.includes('lobby')) && /\.png$/i.test(x.rel));
 }
 
 function run(argv) {
@@ -93,14 +96,14 @@ function run(argv) {
     const manifest = { sheetSize: size, pad: PAD, group: GROUP, sheets: sheetsOut, frames };
     fs.writeFileSync(path.join(outDir, `${PREFIX}.json`), JSON.stringify(manifest, null, 2) + '\n');
 
-    // json 與目錄的 meta：沿用大廳圖集的格式，只換 uuid
-    const jsonMeta = JSON.parse(fs.readFileSync(path.resolve(ROOT, 'assets/resources/ui-atlas/lobby/lobby_atlas.json.meta'), 'utf8'));
+    // json 的 meta：沿用既有 shared_atlas.json.meta 的格式，只換 uuid（大廳圖集已取消，不再讀 lobby 範本）
+    const tplJson = path.join(outDir, `${PREFIX}.json.meta`);
+    if (!fs.existsSync(tplJson)) throw new Error(`缺少格式範本 ${tplJson}`);
+    const jsonMeta = JSON.parse(fs.readFileSync(tplJson, 'utf8'));
     jsonMeta.uuid = crypto.randomUUID();
-    fs.writeFileSync(path.join(outDir, `${PREFIX}.json.meta`), JSON.stringify(jsonMeta, null, 2) + '\n');
-    const dirMeta = JSON.parse(fs.readFileSync(path.resolve(ROOT, 'assets/resources/ui-atlas/lobby.meta'), 'utf8'));
-    dirMeta.uuid = crypto.randomUUID();
+    fs.writeFileSync(tplJson, JSON.stringify(jsonMeta, null, 2) + '\n');
     const dirMetaPath = path.join(path.dirname(outDir), 'shared.meta');
-    if (!fs.existsSync(dirMetaPath)) fs.writeFileSync(dirMetaPath, JSON.stringify(dirMeta, null, 2) + '\n');
+    if (!fs.existsSync(dirMetaPath)) console.warn(`缺少目錄 meta：${path.relative(ROOT, dirMetaPath)}`);
     console.log(`已寫入 ${path.relative(ROOT, outDir)}`);
     return 0;
 }

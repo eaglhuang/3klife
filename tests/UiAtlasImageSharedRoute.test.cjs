@@ -26,36 +26,41 @@ test('共用圖集的圖：依 resPath 命中 shared，tag 為 ui-atlas:shared',
     assert.strictEqual(hit.sheet, sharedManifest.frames[origKey].sheet);
 });
 
-test('頁面專屬圖（大廳）：不在 shared，命中大廳圖集', () => {
-    const lobby = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'resources', 'ui-atlas', 'lobby', 'lobby_atlas.json'), 'utf8'));
-    const origKey = Object.keys(lobby.frames)[0];
+test('大廳獨用按鈕（btn_primary_*）已併入共用圖集，命中 shared', () => {
+    const key = 'assets/resources/sprites/ui_families/common/commerce/btn_primary_normal.png';
+    const hit = findUiAtlasRoute(key.replace(/^assets\/resources\//, '').replace(/\.png$/, ''));
+    assert.ok(hit);
+    assert.strictEqual(hit.source, 'shared');
+});
+
+test('頁面專屬圖（大街）：不在 shared，命中大街圖集', () => {
+    const street = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'resources', 'ui-atlas', 'street', 'street_atlas.json'), 'utf8'));
+    const origKey = Object.keys(street.frames).find((k) => !sharedManifest.frames[k]);
+    assert.ok(origKey, '大街圖集應有不在共用圖集的圖');
     const hit = findUiAtlasRoute(origKey.replace(/^assets\/resources\//, '').replace(/\.png$/, ''));
     assert.ok(hit);
-    assert.strictEqual(hit.source, 'lobby');
+    assert.strictEqual(hit.source, 'street');
 });
 
 test('未命中（頭像類不進圖集，或不存在的圖）：回傳 null', () => {
     assert.strictEqual(findUiAtlasRoute('no/such/path/spriteFrame'), null);
 });
 
-test('同一張圖不得同時出現在共用圖集與頁面圖集', () => {
+test('同一張圖不得同時出現在共用圖集與頁面圖集（大街、武將詳情）', () => {
     const keys = new Set(Object.keys(sharedManifest.frames));
-    const pageFiles = [
-        ['lobby', 'lobby/lobby_atlas.json'],
-        ['general-detail', 'general-detail/general_detail_atlas.json'],
-        ['street', 'street/street_atlas.json'],
-    ];
+    const pageFiles = ['street/street_atlas.json', 'general-detail/general_detail_atlas.json'];
     const dup = [];
-    for (const [, rel] of pageFiles) {
+    for (const rel of pageFiles) {
         const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'resources', 'ui-atlas', rel), 'utf8'));
         for (const k of Object.keys(m.frames)) if (keys.has(k)) dup.push(k);
     }
     assert.deepStrictEqual(dup, []);
 });
 
-test('UiAtlasImage 總開關預設為 false（大街、武將詳情、大廳）', () => {
+test('UiAtlasImage 總開關預設為 false（大街、武將詳情）；大廳開關已移除', () => {
     const src = fs.readFileSync(UI_ATLAS_FILE, 'utf8');
-    for (const name of ['UI_ATLAS_STREET_ENABLED', 'UI_ATLAS_GENERAL_DETAIL_ENABLED', 'UI_ATLAS_LOBBY_ENABLED']) {
+    for (const name of ['UI_ATLAS_STREET_ENABLED', 'UI_ATLAS_GENERAL_DETAIL_ENABLED']) {
         assert.match(src, new RegExp(`export const ${name} = false;`));
     }
+    assert.ok(!/UI_ATLAS_LOBBY_ENABLED|LOBBY_ATLAS/.test(src), '大廳圖集相關常數應已移除');
 });

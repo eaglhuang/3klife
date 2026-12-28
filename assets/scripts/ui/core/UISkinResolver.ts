@@ -15,7 +15,7 @@ import { _decorator, SpriteFrame, Color, resources } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { loadLiteArt } from '../../core/systems/GeneralArtPaths';
 import type { UISkinManifest, SkinSlot, SkinLabelSlot, SkinButtonSlot } from './UISpecTypes';
-import { loadSkinFrameViaAtlas, UI_ATLAS_SKIN_RESOLVER_ENABLED } from './SkinAtlasLookup';
+import { loadSkinFrameViaAtlas, loadPreferLiteSkinFrame, UI_ATLAS_SKIN_RESOLVER_ENABLED } from './SkinAtlasLookup';
 import { lookupUiAtlasSpriteFrame } from '../life/UiAtlasImage';
 
 export { UI_ATLAS_SKIN_RESOLVER_ENABLED };
@@ -125,16 +125,13 @@ export class UISkinResolver {
         const path = slot.kind === 'sprite-frame' ? slot.path : (slot as SkinButtonSlot).normal;
         if (!path) return null;
 
-        if (slot.kind === 'sprite-frame' && slot.preferLite) {
-            const lite = await loadLiteFrame(path);
-            if (lite) {
-                this._spriteCache.set(slotId, lite);
-                return lite;
-            }
-        }
+        // preferLite: lite first; atlas only if a lite-size sheet exists (none yet), else direct
+        const preferLite = slot.kind === 'sprite-frame' && !!slot.preferLite;
 
         try {
-            const frame = await loadSkinSpriteFrame(path);
+            const frame = preferLite
+                ? await loadPreferLiteSkinFrame<SpriteFrame>(path, loadLiteFrame, (p) => services().resource.loadSpriteFrame(p), lookupUiAtlasSpriteFrame)
+                : await loadSkinSpriteFrame(path);
             // 防禦：瀏覽器模式下 SpriteFrame 可能載入成功但內部 texture 為 null，
             // 直接賦給 Sprite 會導致 _applySpriteSize 存取 texture.width 崩潰
             if (!frame || !frame.texture) {

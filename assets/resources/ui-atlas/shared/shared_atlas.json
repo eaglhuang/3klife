@@ -6,8 +6,14 @@
     {
       "file": "shared_atlas_1.png",
       "size": 1024,
-      "images": 7,
-      "usedPct": 36.9
+      "images": 8,
+      "usedPct": 44.8
+    },
+    {
+      "file": "shared_atlas_2.png",
+      "size": 1024,
+      "images": 2,
+      "usedPct": 15.6
     }
   ],
   "frames": {
@@ -25,24 +31,45 @@
       "w": 256,
       "h": 256
     },
-    "assets/resources/sprites/ui_families/common/paper_utility/btn_primary_disabled.png": {
+    "assets/resources/sprites/ui_families/common/commerce/btn_primary_disabled.png": {
       "sheet": "shared_atlas_1.png",
       "x": 0,
       "y": 258,
       "w": 512,
       "h": 160
     },
-    "assets/resources/sprites/ui_families/common/paper_utility/btn_primary_normal.png": {
+    "assets/resources/sprites/ui_families/common/commerce/btn_primary_normal.png": {
       "sheet": "shared_atlas_1.png",
       "x": 0,
       "y": 420,
       "w": 512,
       "h": 160
     },
-    "assets/resources/sprites/ui_families/common/paper_utility/btn_primary_pressed.png": {
+    "assets/resources/sprites/ui_families/common/commerce/btn_primary_pressed.png": {
       "sheet": "shared_atlas_1.png",
       "x": 0,
       "y": 582,
+      "w": 512,
+      "h": 160
+    },
+    "assets/resources/sprites/ui_families/common/paper_utility/btn_primary_disabled.png": {
+      "sheet": "shared_atlas_1.png",
+      "x": 0,
+      "y": 744,
+      "w": 512,
+      "h": 160
+    },
+    "assets/resources/sprites/ui_families/common/paper_utility/btn_primary_normal.png": {
+      "sheet": "shared_atlas_2.png",
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 160
+    },
+    "assets/resources/sprites/ui_families/common/paper_utility/btn_primary_pressed.png": {
+      "sheet": "shared_atlas_2.png",
+      "x": 0,
+      "y": 162,
       "w": 512,
       "h": 160
     },

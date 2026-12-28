@@ -59,3 +59,9 @@ test('開關開啟、圖集丟錯：退回原路，不拋出', async () => {
     assert.strictEqual(out, 'DIRECT');
     assert.deepStrictEqual(direct.calls, ['sprites/z.png']);
 });
+
+test('preferLite 分流函式與 lite 旗標由 SkinAtlasLookup 匯出', () => {
+    const lookup = require('../assets/scripts/ui/core/SkinAtlasLookup.ts');
+    assert.strictEqual(typeof lookup.loadPreferLiteSkinFrame, 'function');
+    assert.strictEqual(lookup.UI_ATLAS_HAS_LITE_SIZE, false);
+});
