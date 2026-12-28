@@ -202,7 +202,36 @@ export const PLAYER_SAVE_PRERESTORE_SUFFIX = '.prerestore';
 /** saveGuard 開關的雙份輪流寫槽位後綴 */
 export const PLAYER_SAVE_SLOT_SUFFIXES: readonly string[] = ['.slot.a', '.slot.b'];
 /** 跟著主檔一起備份、重新開始時一起清掉的相關資料鍵（只含本遊戲的存檔資料，不含音量語言等設定） */
-export const PLAYER_SAVE_COMPANION_KEYS: readonly string[] = ['generals_active', 'generals_active_ids', 'rollup_history', 'sync.action-log', 'sync.meta'];
+/** 傳承相關儲存（教官卡、英靈卡、歸檔、季結紀錄）；較早的整局備份沒收這幾鍵，缺鍵代表「沒備到」，不是「當時是空的」 */
+const LINEAGE_COMPANION_KEYS: readonly string[] = [
+    'mentor_cards', 'spirit_cards', 'generals_archive_l5', 'compact_ancestors', 'pending_delete_queue',
+    'branch_summaries', 'compaction_log', 'breeding_quota_records', 'battle_logs_recent', 'battle_logs_quarterly',
+];
+export const PLAYER_SAVE_COMPANION_KEYS: readonly string[] = ['generals_active', 'generals_active_ids', 'rollup_history', 'sync.action-log', 'sync.meta', ...LINEAGE_COMPANION_KEYS];
+
+/** 這份整局資料有沒有收這一鍵；只有傳承鍵允許沒收（舊備份） */
+function holdsCompanion(env: { companions: Record<string, unknown> }, key: string): boolean {
+    return key in env.companions || !LINEAGE_COMPANION_KEYS.includes(key);
+}
+/**
+ * 本機傳承歸檔鍵（player.save.lineage-archive）：傳承資料只搬不刪。要被覆蓋或刪掉、別處又沒有的教官卡／英靈卡／歸檔併到這裡。
+ * 不進 player.save、不上傳；目前沒有讀回畫面。
+ */
+export const PLAYER_SAVE_LINEAGE_ARCHIVE_SUFFIX = '.lineage-archive';
+
+/** 整局備份（companions）或另存副本（entries）裡的傳承資料；不驗證，壞掉的整局備份也照收 */
+function lineageOf(raw: unknown): Record<string, unknown> {
+    const box = raw as { companions?: unknown; entries?: unknown } | null | undefined;
+    const source = (box?.companions ?? box?.entries ?? {}) as Record<string, unknown>;
+    return Object.fromEntries(LINEAGE_COMPANION_KEYS.filter((key) => source[key] !== null && source[key] !== undefined).map((key) => [key, source[key]]));
+}
+
+/** 陣列逐筆算，其他整個算一筆 */
+function lineageItems(value: unknown): unknown[] {
+    if (value === null || value === undefined) return [];
+    return Array.isArray(value) ? value : [value];
+}
+
 /** deck 為後加的選填欄位（讀舊檔補 []），所以版本維持 1，不讓既有存檔失效 */
 export const PLAYER_SAVE_SCHEMA_VERSION = 1;
 
@@ -1225,7 +1254,7 @@ function comparable(value: unknown): string {
 
 /** 兩份整局資料不同的地方（snapshot／roster／附屬鍵名）；附屬鍵逐一比，漏鍵與內容不同都算 */
 function envelopeDiff(a: RestartEnvelope, b: RestartEnvelope): string[] {
-    const diff = PLAYER_SAVE_COMPANION_KEYS.filter((key) => comparable(a.companions[key]) !== comparable(b.companions[key]));
+    const diff = PLAYER_SAVE_COMPANION_KEYS.filter((key) => holdsCompanion(b, key) && comparable(a.companions[key]) !== comparable(b.companions[key]));
     if (comparable(a.snapshot) !== comparable(b.snapshot)) diff.push('snapshot');
     if (comparable(a.roster) !== comparable(b.roster)) diff.push('roster');
     return diff;
@@ -1489,10 +1518,60 @@ export class PlayerSaveService {
             const copy = await this._adapter.get<RawCopy>(key);
             if (copy !== null && copy !== undefined) found.push({ key, copy });
         }
-        if (found.length === 0) return false;
         found.sort((a, b) => compareProgress(a.copy, b.copy) || (a.copy.savedAt ?? 0) - (b.copy.savedAt ?? 0));
-        await this._adapter.delete(found[0].key);
-        return true;
+        for (const { key, copy } of found) {
+            try {
+                await this._archiveBeforeOverwrite(key, {});
+                await this._adapter.delete(key);
+                return true;
+            } catch {
+                // 歸檔寫不進去：這份只丟掉傳承以外的內容；已經只剩傳承資料的換下一份
+                const lineage = lineageOf(copy);
+                if (Object.keys(copy.entries ?? {}).every((k) => k in lineage || (copy.entries ?? {})[k] === null)) continue;
+                await this._adapter.set(key, { v: 1, savedAt: copy.savedAt, entries: lineage });
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private async _liveLineage(): Promise<Record<string, unknown>> {
+        const live: Record<string, unknown> = {};
+        for (const key of LINEAGE_COMPANION_KEYS) live[key] = await this._adapter.get<unknown>(key);
+        return live;
+    }
+
+    /** 覆蓋或刪除一份整局備份／另存副本之前：裡面的傳承資料若現行鍵與新內容都沒有，先歸檔 */
+    private async _archiveBeforeOverwrite(key: string, next: Record<string, unknown>): Promise<void> {
+        const old = lineageOf(await this._adapter.get<unknown>(key));
+        if (Object.keys(old).length > 0) await this._archiveLineage(old, [await this._liveLineage(), next]);
+    }
+
+    /** 清中繼鍵：裡面的傳承資料若現行鍵與備份槽都沒有，先歸檔；歸檔失敗丟錯、中繼鍵留著 */
+    private async _dropSwap(): Promise<void> {
+        await this._archiveBeforeOverwrite(this._swapKey, lineageOf(await this._adapter.get<unknown>(this._restartKey)));
+        await this._adapter.delete(this._swapKey);
+    }
+
+    /** 把 source 裡 held 沒有、歸檔也沒有的傳承資料併進歸檔鍵；寫入後讀回驗過，失敗丟錯（呼叫端就不可清掉來源） */
+    private async _archiveLineage(source: Record<string, unknown>, held: ReadonlyArray<Record<string, unknown>> = []): Promise<void> {
+        const archiveKey = `${this._key}${PLAYER_SAVE_LINEAGE_ARCHIVE_SUFFIX}`;
+        const raw = await this._adapter.get<{ entries?: Record<string, unknown[]> }>(archiveKey);
+        // 歸檔本身讀起來不對也不丟，整份收進 _unreadable
+        const entries: Record<string, unknown[]> = raw === null || raw === undefined ? {}
+            : raw.entries && typeof raw.entries === 'object' ? { ...raw.entries } : { _unreadable: [raw] };
+        let added = false;
+        for (const key of LINEAGE_COMPANION_KEYS) {
+            const have = new Set([entries[key], ...held.map((h) => h[key])].flatMap(lineageItems).map(comparable));
+            const fresh = lineageItems(source[key]).filter((item) => !have.has(comparable(item)));
+            if (fresh.length === 0) continue;
+            entries[key] = [...(entries[key] ?? []), ...fresh];
+            added = true;
+        }
+        if (!added) return;
+        const next = { v: 1, entries };
+        await this._adapter.set(archiveKey, next);
+        if (comparable(await this._adapter.get<unknown>(archiveKey)) !== comparable(next)) throw new Error('[PlayerSaveService] 傳承歸檔寫入失敗');
     }
 
     /** expected 不是 null 時，只有儲存裡的版本戳仍等於它才寫（比對與寫入同一個交易） */
@@ -1585,8 +1664,13 @@ export class PlayerSaveService {
             this._abandoned = true;
             try {
                 // 主檔與備份最後清：前面任何一步失敗，舊局都還讀得到
-                for (const key of PLAYER_SAVE_COMPANION_KEYS) await this._adapter.delete(key);
-                await this._adapter.delete(this._swapKey);
+                // 傳承資料先歸檔才清；歸檔失敗就留在現行鍵（寧可新局看得到舊卡）
+                let archived = true;
+                try { await this._archiveLineage(await this._liveLineage()); } catch { archived = false; }
+                for (const key of PLAYER_SAVE_COMPANION_KEYS) {
+                    if (archived || !LINEAGE_COMPANION_KEYS.includes(key)) await this._adapter.delete(key);
+                }
+                try { await this._dropSwap(); } catch { /* 歸檔寫不進去就留著中繼鍵 */ }
                 await this.clear();
             } catch {
                 await this._restoreRaw(before);
@@ -1633,6 +1717,7 @@ export class PlayerSaveService {
             const copyKey = `${this._key}${suffix}`;
             // 搬不動舊副本就丟錯走下面的 false，不可直接蓋掉
             if (suffix === PLAYER_SAVE_LOADFAIL_SUFFIX) await this._shiftLoadfail(entries);
+            await this._archiveBeforeOverwrite(copyKey, entries);
             const copy = { v: 1, savedAt: Date.now(), entries };
             try {
                 await this._adapter.set(copyKey, copy);
@@ -1657,8 +1742,12 @@ export class PlayerSaveService {
         const prev = await this._adapter.get<RawCopy>(prevKey);
         if (prev) {
             const best = await this._adapter.get<RawCopy>(bestKey);
-            if (!best || compareProgress(prev, best) > 0) await this._adapter.set(bestKey, prev);
+            if (!best || compareProgress(prev, best) > 0) {
+                await this._archiveBeforeOverwrite(bestKey, lineageOf(prev));
+                await this._adapter.set(bestKey, prev);
+            }
         }
+        await this._archiveBeforeOverwrite(prevKey, lineageOf(latest));
         await this._adapter.set(prevKey, latest);
     }
 
@@ -1720,6 +1809,7 @@ export class PlayerSaveService {
 
     private async _writeAndCheck(key: string, env: RestartEnvelope): Promise<boolean> {
         try {
+            await this._archiveBeforeOverwrite(key, env.companions);
             await this._adapter.set(key, env);
             const back = await this._readEnvelope(key);
             return back !== null && back !== 'BAD' && back.savedAt === env.savedAt && envelopeDiff(back, env).length === 0;
@@ -1767,8 +1857,9 @@ export class PlayerSaveService {
         if (!(await this._writeVerified(this._restartKey, env))) return { ok: false, reason: 'BACKUP_FAILED' };
         try {
             await this.clear();
+            // 傳承鍵可直接刪：剛剛寫入並讀回驗過的備份裡有同一份
             for (const key of PLAYER_SAVE_COMPANION_KEYS) await this._adapter.delete(key);
-            await this._adapter.delete(this._swapKey);
+            try { await this._dropSwap(); } catch { /* 歸檔寫不進去就留著中繼鍵 */ }
         } catch {
             return { ok: false, reason: 'CLEAR_FAILED' };
         }
@@ -1818,7 +1909,7 @@ export class PlayerSaveService {
             }
         }
         try {
-            await this._applyEnvelope(backup);
+            await this._applyEnvelope(backup, swapEnv);
         } catch {
             if (before) await this._restoreRaw(before);
             else await this._rollbackRestore(swapEnv, backup);
@@ -1830,7 +1921,7 @@ export class PlayerSaveService {
                 await this._rollbackRestore(swapEnv, backup);
                 return { ok: false, reason: 'RESTORE_FAILED' };
             }
-            try { await this._adapter.delete(this._swapKey); } catch { /* 中繼鍵殘留無害，下次重新開始會清掉 */ }
+            try { await this._dropSwap(); } catch { /* 中繼鍵殘留無害，下次重新開始會清掉 */ }
         }
         // 槽裡還是還原前那局，留著之後可能被誤認成目前進度
         try { await this._dropSlots(); } catch { /* 版本戳已不同，平常不會採用 */ }
@@ -1856,7 +1947,11 @@ export class PlayerSaveService {
     }
 
     /** 把一份整局資料寫成目前這局（主檔＋附屬資料），再把主快照與每個附屬鍵讀回逐一比對，對不上就丟錯 */
-    private async _applyEnvelope(env: RestartEnvelope): Promise<void> {
+    private async _applyEnvelope(env: RestartEnvelope, held: RestartEnvelope | null = null): Promise<void> {
+        // 現行傳承資料會被蓋掉或刪掉；別處沒有的先歸檔，寫不進去就丟錯、什麼都不動
+        const live = await this._liveLineage();
+        for (const key of Object.keys(live)) if (!holdsCompanion(env, key)) delete live[key];
+        await this._archiveLineage(live, [env.companions, held?.companions ?? {}]);
         // 換局是玩家指定的覆寫，不比對；版本戳跟主檔同一個交易進一號。本分頁原本就落後的不跟進
         const rev = revOf(await this._adapter.get<unknown>(this._revKey));
         const seen = this._seenRev;
@@ -1864,14 +1959,15 @@ export class PlayerSaveService {
         this._seenRev = seen === rev ? rev + 1 : seen;
         this._readRev = null;
         for (const key of PLAYER_SAVE_COMPANION_KEYS) {
+            if (!holdsCompanion(env, key)) continue;
             const value = env.companions[key];
             if (value === null || value === undefined) await this._adapter.delete(key);
             else await this._adapter.set(key, value);
         }
         const check = await this._readMain();
         if (this._lastLoadRecoveredFromBackup || !check) throw new Error('verify');
-        const live = await this._captureEnvelope(check, env.savedAt, env.roster ?? null);
-        const diff = envelopeDiff(live, env);
+        const applied = await this._captureEnvelope(check, env.savedAt, env.roster ?? null);
+        const diff = envelopeDiff(applied, env);
         if (diff.length > 0) throw new Error(`verify: ${diff.join(',')}`);
     }
 
@@ -1882,11 +1978,11 @@ export class PlayerSaveService {
     private async _rollbackRestore(current: RestartEnvelope | null, backup: RestartEnvelope): Promise<void> {
         if (!current) return;
         try {
-            await this._applyEnvelope(current);
+            await this._applyEnvelope(current, backup);
             const kept = await this._readEnvelope(this._restartKey);
             const intact = kept !== null && kept !== 'BAD' && kept.savedAt === backup.savedAt && envelopeDiff(kept, backup).length === 0;
             if (!intact && !(await this._writeVerified(this._restartKey, backup))) return;
-            await this._adapter.delete(this._swapKey);
+            await this._dropSwap();
         } catch {
             /* 換回失敗：中繼鍵留著，不可刪 */
         }
@@ -1903,7 +1999,7 @@ export class PlayerSaveService {
         const rawMain = await this._adapter.get<unknown>(this._key);
         const main = rawMain !== null && this._isValid(rawMain) ? validatePlayerSaveSnapshot(rawMain) : null;
         if (swap === 'BAD') {
-            if (main) await this._adapter.delete(this._swapKey);
+            if (main) await this._dropSwap();
             return;
         }
         const slot = await this._readEnvelope(this._restartKey);
@@ -1917,12 +2013,12 @@ export class PlayerSaveService {
             // 主檔已完整換成上一局、只差備份槽沒換：把原本那局補進備份槽，否則清掉中繼鍵就沒了
             const slotPending = backup === null || (backup.savedAt < swap.savedAt && comparable(main) === comparable(backup.snapshot));
             if (!holdsSwap && slotPending && !(await this._writeVerified(this._restartKey, swap))) return;
-            await this._adapter.delete(this._swapKey);
+            await this._dropSwap();
             return;
         }
         if (backup && backup.savedAt > swap.savedAt) {
             // 中繼鍵之後玩家又按過「重新開始」：沒有主檔是正常的，中繼鍵已過期
-            if (rawMain === null) await this._adapter.delete(this._swapKey);
+            if (rawMain === null) await this._dropSwap();
             return;
         }
         const previous = await this._adapter.get<unknown>(this._backupKey);
@@ -1939,6 +2035,7 @@ export class PlayerSaveService {
         if (!pair) return false;
         const [own, other] = pair;
         for (const key of PLAYER_SAVE_COMPANION_KEYS) {
+            if (!holdsCompanion(own, key) || !holdsCompanion(other, key)) continue;
             const live = comparable(await this._adapter.get<unknown>(key));
             if (live !== comparable(own.companions[key]) && live === comparable(other.companions[key])) return true;
         }
@@ -1946,9 +2043,10 @@ export class PlayerSaveService {
     }
 
     private async _reattach(swap: RestartEnvelope): Promise<void> {
-        await this._applyEnvelope(swap);
+        const slot = await this._readEnvelope(this._restartKey);
+        await this._applyEnvelope(swap, slot === 'BAD' ? null : slot);
         this._reattached = true;
-        await this._adapter.delete(this._swapKey);
+        await this._dropSwap();
     }
 
     private get _revKey(): string {

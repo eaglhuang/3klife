@@ -72,6 +72,145 @@ async function companionsFrom(adapter: MemoryStorageAdapter): Promise<string> {
 export function createSaveRestartBackupSuite(): TestSuite {
     const suite = new TestSuite('SaveRestartBackup (重新開始／還原上一局 PROG-2-12361)');
 
+    /** 傳承相關儲存（教官卡、英靈卡、歸檔）寫在快照外；重新開始不清掉的話，新局會讀到上一局的人 */
+    const LINEAGE_KEYS = ['mentor_cards', 'spirit_cards', 'generals_archive_l5', 'compact_ancestors', 'pending_delete_queue',
+        'branch_summaries', 'compaction_log', 'breeding_quota_records', 'battle_logs_recent', 'battle_logs_quarterly'];
+
+    suite.test('重新開始清掉教官卡／英靈卡等傳承資料；還原上一局拿得回來', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const service = new PlayerSaveService(adapter);
+        await service.save(snapshotWith('s1', ['a']), 1);
+        for (const key of LINEAGE_KEYS) await adapter.set(key, [{ from: 'old', key }]);
+        assert.isTrue((await service.restartWithBackup()).ok);
+        for (const key of LINEAGE_KEYS) assert.equals(null, await adapter.get(key));
+        const next = new PlayerSaveService(adapter);
+        await next.save(snapshotWith('n1', ['b']), 1);
+        assert.isTrue((await next.restoreFromRestartBackup()).ok);
+        for (const key of LINEAGE_KEYS) assert.equals('old', (await adapter.get<{ from: string }[]>(key))?.[0].from);
+    });
+
+    const archived = async (adapter: MemoryStorageAdapter): Promise<string> =>
+        JSON.stringify((await adapter.get<unknown>(`${PLAYER_SAVE_KEY}.lineage-archive`)) ?? null);
+    /** 任何地方（現行鍵、歸檔、備份槽、另存副本）還找得到這張卡 */
+    const somewhere = async (adapter: MemoryStorageAdapter, card: string): Promise<boolean> => {
+        const keys = ['mentor_cards', ...['.lineage-archive', '.restart', '.restart.swap', '.loadfail', '.loadfail.prev', '.loadfail.best', '.prerestore'].map((s) => PLAYER_SAVE_KEY + s)];
+        for (const key of keys) if (JSON.stringify((await adapter.get<unknown>(key)) ?? null).includes(`"${card}"`)) return true;
+        return false;
+    };
+    const game = async (adapter: MemoryStorageAdapter, stage: string, card: string): Promise<PlayerSaveService> => {
+        const service = new PlayerSaveService(adapter);
+        await service.save(snapshotWith(stage, [stage]), 1);
+        await adapter.set('mentor_cards', [card]);
+        return service;
+    };
+    /** 歸檔鍵寫不進去 */
+    class NoArchive extends MemoryStorageAdapter {
+        public full = false;
+        override async set<T>(key: string, value: T): Promise<void> {
+            if (this.full && key.endsWith('.lineage-archive')) throw new Error('QuotaExceededError');
+            await super.set(key, value);
+        }
+    }
+
+    suite.test('連續重開兩次：第一局的卡進歸檔，新局看不到', async () => {
+        const adapter = new MemoryStorageAdapter();
+        assert.isTrue((await (await game(adapter, 'g1', 'c1')).restartWithBackup()).ok);
+        assert.isTrue((await (await game(adapter, 'g2', 'c2')).restartWithBackup()).ok);
+        assert.equals(null, await adapter.get('mentor_cards'));
+        assert.isTrue((await archived(adapter)).includes('"c1"'));
+    });
+
+    suite.test('讀檔失敗按放棄：卡移出現行鍵、進歸檔', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const service = await game(adapter, 'g1', 'c1');
+        await adapter.set(PLAYER_SAVE_KEY, { bad: 1 });
+        assert.isTrue(await service.abandonUnreadableSave());
+        assert.equals(null, await adapter.get('mentor_cards'));
+        assert.isTrue((await archived(adapter)).includes('"c1"'));
+    });
+
+    suite.test('放棄時歸檔寫不進去：卡留在現行鍵', async () => {
+        const adapter = new NoArchive();
+        const service = await game(adapter, 'g1', 'c1');
+        await adapter.set(PLAYER_SAVE_KEY, { bad: 1 });
+        adapter.full = true;
+        assert.isTrue(await service.abandonUnreadableSave());
+        assert.equals('c1', (await adapter.get<string[]>('mentor_cards'))?.[0]);
+    });
+
+    suite.test('第二次重開時歸檔寫不進去：回 BACKUP_FAILED，兩局的卡都在', async () => {
+        const adapter = new NoArchive();
+        await (await game(adapter, 'g1', 'c1')).restartWithBackup();
+        const second = await game(adapter, 'g2', 'c2');
+        adapter.full = true;
+        assert.isFalse((await second.restartWithBackup()).ok);
+        assert.equals('c2', (await adapter.get<string[]>('mentor_cards'))?.[0]);
+        assert.isTrue(await somewhere(adapter, 'c1'));
+    });
+
+    suite.test('寫備份失敗：卡原地不動', async () => {
+        const adapter = new FlakyAdapter();
+        const service = await game(adapter, 'g1', 'c1');
+        adapter.failSetOn = RESTART_KEY;
+        assert.isFalse((await service.restartWithBackup()).ok);
+        assert.equals('c1', (await adapter.get<string[]>('mentor_cards'))?.[0]);
+    });
+
+    suite.test('還原上一局來回兩次，再重開：卡都找得到', async () => {
+        const adapter = new MemoryStorageAdapter();
+        await (await game(adapter, 'g1', 'c1')).restartWithBackup();
+        let service = await game(adapter, 'g2', 'c2');
+        for (const expect of ['c1', 'c2', 'c1']) {
+            assert.isTrue((await service.restoreFromRestartBackup()).ok);
+            assert.equals(expect, (await adapter.get<string[]>('mentor_cards'))?.[0]);
+            service = new PlayerSaveService(adapter);
+        }
+        assert.isTrue((await service.restartWithBackup()).ok);
+        for (const card of ['c1', 'c2']) assert.isTrue(await somewhere(adapter, card));
+    });
+
+    suite.test('主檔讀不出時還原上一局：現行的卡不被蓋掉就消失', async () => {
+        const adapter = new MemoryStorageAdapter();
+        await (await game(adapter, 'g1', 'c1')).restartWithBackup();
+        const service = await game(adapter, 'g2', 'c2');
+        await adapter.set(PLAYER_SAVE_KEY, { bad: 1 });
+        await adapter.delete(PLAYER_SAVE_KEY + PLAYER_SAVE_BACKUP_SUFFIX);
+        assert.isTrue((await service.restoreFromRestartBackup()).ok);
+        assert.isTrue((await archived(adapter)).includes('"c2"'));
+    });
+
+    suite.test('空間不足清另存副本：副本裡的卡先歸檔；歸檔寫不進去就保留卡', async () => {
+        for (const full of [false, true]) {
+            const adapter = new NoArchive();
+            const service = await game(adapter, 'g1', 'live');
+            await adapter.set(PLAYER_SAVE_KEY + '.prerestore', { v: 1, savedAt: 1, entries: { 'player.save': { big: 'x' }, mentor_cards: ['c9'] } });
+            adapter.full = full;
+            const write = adapter.setIfMatches.bind(adapter);
+            let failed = false;
+            adapter.setIfMatches = async (guard, matches, entries) => {
+                if (!failed) { failed = true; throw Object.assign(new Error('full'), { name: 'QuotaExceededError' }); }
+                return write(guard, matches, entries);
+            };
+            await service.save(snapshotWith('g1b'), 2);
+            assert.isTrue(await somewhere(adapter, 'c9'));
+        }
+    });
+
+    suite.test('舊版整局備份沒收傳承資料：還原成功且不刪掉現有的教官卡／英靈卡', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const service = new PlayerSaveService(adapter);
+        await service.save(snapshotWith('s1', ['a']), 1);
+        assert.isTrue((await service.restartWithBackup()).ok);
+        const env = (await adapter.get<{ companions: Record<string, unknown> }>(RESTART_KEY))!;
+        for (const key of LINEAGE_KEYS) delete env.companions[key];
+        await adapter.set(RESTART_KEY, env);
+        const next = new PlayerSaveService(adapter);
+        await next.save(snapshotWith('n1', ['b']), 1);
+        for (const key of LINEAGE_KEYS) await adapter.set(key, [{ from: 'kept', key }]);
+        assert.isTrue((await next.restoreFromRestartBackup()).ok);
+        for (const key of LINEAGE_KEYS) assert.equals('kept', (await adapter.get<{ from: string }[]>(key))?.[0].from);
+    });
+
     suite.test('重新開始：備份驗過後清掉主檔（版本戳進號）、相關資料；設定鍵保留；沒有存檔回 NO_SAVE', async () => {
         const adapter = new MemoryStorageAdapter();
         const service = new PlayerSaveService(adapter);
