@@ -69,7 +69,7 @@ export function campaignBoard(width: number, height: number, s: CampaignBoardSta
     const heads = uxConfirm(f, items, {
         title: t('ui.rival.ux.sortie_ask', name, String(s.squad.length)),
         lines: [...estimate, t(land ? 'ui.rival.ux.sortie_win_repel' : 'ui.rival.ux.sortie_win_gold'), t(nation.atWar ? 'ui.rival.ux.sortie_cost_war' : 'ui.rival.ux.sortie_cost', signed(relationAfterSortie(nation))), ...ally,
-            ...(s.command ? [t('ui.rival.ux.sortie_command_win'), t('ui.rival.ux.sortie_command_lose')] : [])],
+            ...(s.command ? [t('ui.rival.ux.sortie_command_win_chance'), t('ui.rival.ux.sortie_command_lose')] : [])],
         no: t('ui.rival.ux.think'), yes: t(s.command ? 'ui.rival.ux.sortie_delegate' : 'ui.rival.ux.sortie_yes'),
         ...(s.command ? { alt: t('ui.rival.ux.sortie_command') } : {}),
     }, f.portrait ? 116 : 200, mainButton);

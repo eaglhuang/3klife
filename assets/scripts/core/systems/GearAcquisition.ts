@@ -44,6 +44,8 @@ export interface GearGrantInput {
     expansions: number;
     /** 取得季（累計季數），供倉庫「取得時間」排序 */
     season: number;
+    /** 加在編號尾巴的記號（重打舊關用），不影響擲骰結果 */
+    idSuffix?: string;
 }
 
 export interface GearModes {
@@ -52,6 +54,7 @@ export interface GearModes {
 }
 
 export const GEAR_MODES: Readonly<GearModes> = tuningJson.modes;
+export const GEAR_REPLAY_DROPS_PER_SEASON: number = tuningJson.replayDropsPerSeason;
 
 type GearRules = Readonly<Record<GearSource, GearSourceRule>>;
 type GearRollReason = 'INVALID_KEY' | 'ALREADY_GRANTED' | 'NO_DROP';
@@ -89,7 +92,7 @@ function rollRecords(input: Readonly<GearGrantInput>, rules: GearRules, count: n
     { ok: true; rolled: InventoryRecord[] } | { ok: false; reason: GearRollReason } {
     const { source, grantKey, seed, records, season } = input;
     if (!grantKey) return { ok: false, reason: 'INVALID_KEY' };
-    const id = gearInventoryId(source, grantKey);
+    const id = gearInventoryId(source, grantKey) + (input.idSuffix ?? '');
     if (records.some((record) => record.Inventory_ID === id)) return { ok: false, reason: 'ALREADY_GRANTED' };
 
     const rule = rules[source];

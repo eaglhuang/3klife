@@ -1,0 +1,12 @@
+{
+  "task": "pm1050-sortie-gold",
+  "requests": [
+    {
+      "key": "settle.personal_sortie.gold",
+      "zhTW": "出征黃金 +{0}",
+      "screen": "戰鬥結算",
+      "note": "親自指揮打贏另給的黃金",
+      "maxWidth": 14
+    }
+  ]
+}

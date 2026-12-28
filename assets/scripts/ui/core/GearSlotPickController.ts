@@ -35,6 +35,8 @@ export interface GearSlotPickDeps {
     setLocked: (gearUid: string, locked: boolean) => boolean;
     /** 分解一件一般裝備（BAG-07，GameSession.decomposeGear） */
     decompose: (gearUid: string) => GearDecomposeResult;
+    /** 查翻譯；沒給就用繁中 */
+    translate?: (key: string, zh: string) => string;
 }
 
 export interface GearSlotPickFlowView {
@@ -49,6 +51,7 @@ const DECOMPOSE_REJECT_TEXT: Record<Extract<GearDecomposeResult, { ok: false }>[
     NOT_GEAR: '這不是一般裝備',
     LOCKED: '已鎖定，請先解鎖再分解',
     EQUIPPED: '裝備中，請先卸下再分解',
+    SEASON_KEEP: '重打舊關撿到的裝備，下一季才能分解',
 };
 
 const REJECT_TEXT: Record<GearEquipRejectReason, string> = {
@@ -137,7 +140,8 @@ export class GearSlotPickController {
             this._message = `已分解 ${row.name}，獲得 ${result.material.amount} 件竹簡`;
             this._refreshRows();
         } else {
-            this._message = DECOMPOSE_REJECT_TEXT[result.reason];
+            const zh = DECOMPOSE_REJECT_TEXT[result.reason];
+            this._message = result.reason === 'SEASON_KEEP' ? this._deps.translate?.('ui.gear_pick.season_keep', zh) ?? zh : zh;
         }
         return result;
     }

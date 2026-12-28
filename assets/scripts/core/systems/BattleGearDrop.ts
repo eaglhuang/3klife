@@ -5,10 +5,13 @@
  * 二選一的作法：結算入帳時先把第一件收進倉庫（和場次編號同一次存檔），玩家改選第二件才換掉。
  * 所以沒選就離開、重整、關頁都是「留下第一件」，永遠不會兩件都拿，也不用新的存檔欄位。
  * 倉庫滿照樣收（超收）。
+ *
+ * 重打舊關每季最多掉 replayDropsPerSeason 件：掉的那一列編號尾巴加 :replay，數本季倉庫裡有幾列。
+ * 這些列在取得的那一季不能分解，否則分解掉就能再掉。
  */
 import { battleSeedOf } from './BattleResume';
 import {
-    claimGearChoice, GEAR_SOURCE_RULES, proposeGearChoices, type GearGrantInput, type GearModes,
+    claimGearChoice, GEAR_REPLAY_DROPS_PER_SEASON, GEAR_SOURCE_RULES, proposeGearChoices, type GearGrantInput, type GearModes,
 } from './GearAcquisition';
 import type { InventoryRecord } from './InventoryProjection';
 
@@ -29,12 +32,22 @@ export interface PendingBattleGear extends BattleGearOffer {
     input: Omit<GearGrantInput, 'records'>;
 }
 
-/** 一場勝仗擲一次；沒掉、或這個場次已發過回 null。呼叫端要先過「這一場只結算一次」的判斷。 */
+const REPLAY_ID_SUFFIX = ':replay';
+
+/** 這一季重打舊關掉的裝備列 */
+export function isSeasonReplayGear(record: InventoryRecord, season: number): boolean {
+    return record.Inventory_ID.startsWith('gear:battle:') && record.Inventory_ID.endsWith(REPLAY_ID_SUFFIX)
+        && record.Attributes?.Acquired_Season === season;
+}
+
+/** 一場勝仗擲一次；沒掉、本季重打額度用完、或這個場次已發過回 null。呼叫端要先過「這一場只結算一次」的判斷。 */
 export function grantBattleGear(
-    records: readonly InventoryRecord[], battle: { claimId: string; saveId: string; expansions: number; season: number },
+    records: readonly InventoryRecord[], battle: { claimId: string; saveId: string; expansions: number; season: number; replay?: boolean },
     rules = GEAR_SOURCE_RULES,
 ): { records: InventoryRecord[]; pending: PendingBattleGear } | null {
+    if (battle.replay && records.filter((r) => isSeasonReplayGear(r, battle.season)).length >= GEAR_REPLAY_DROPS_PER_SEASON) return null;
     const input = {
+        ...(battle.replay ? { idSuffix: REPLAY_ID_SUFFIX } : {}),
         source: 'battle' as const, grantKey: battle.claimId, seed: battleSeedOf(0, battle.saveId, battle.claimId),
         expansions: battle.expansions, season: battle.season,
     };

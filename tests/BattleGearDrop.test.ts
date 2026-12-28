@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /**
  * BattleGearDrop.test.ts — 打仗掉落裝備的接線（?gearDrop=1）
  *
@@ -5,9 +6,11 @@
  * 二選一只能留一件、第一件被動過就不換、倉庫滿照收。
  */
 import { assert, TestSuite } from './TestRunner';
-import { gearDropEnabled, grantBattleGear, swapBattleGear } from '../assets/scripts/core/systems/BattleGearDrop';
+import { gearDropEnabled, grantBattleGear, isSeasonReplayGear, swapBattleGear } from '../assets/scripts/core/systems/BattleGearDrop';
 import { GEAR_SOURCE_RULES } from '../assets/scripts/core/systems/GearAcquisition';
 import { GameSession } from '../assets/scripts/core/managers/GameSession';
+import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import type { InventoryRecord } from '../assets/scripts/core/systems/InventoryProjection';
 
 const ALWAYS = { ...GEAR_SOURCE_RULES, battle: { ...GEAR_SOURCE_RULES.battle, chancePercent: 100 } };
@@ -103,6 +106,53 @@ export function createBattleGearDropSuite(): TestSuite {
         assert.equals(swapped.length, 51);
         assert.equals(swapped[50].Gear_ID, granted.pending.candidates[1].Gear_ID);
         assert.isTrue(grantBattleGear(swapped, BATTLE, ALWAYS) === null);
+    });
+
+    suite.test('重打舊關：每季最多 3 件；首次過關與沒有關卡的出征照掉；換季重算；重開後額度不變', async () => {
+        const storage = new MemoryStorageAdapter();
+        const session = new GameSession();
+        session.setSaveService(new PlayerSaveService(storage));
+        const season = session.gameTime.totalSeasonsElapsed;
+        let n = 0;
+        const win = async (s: GameSession, stageId?: string) => (await s.recordBattle([], 'player-win', { battleClaimId: `battle-${++n}`, gearDrop: true, stageId })).gearOffer;
+        const winTimes = async (s: GameSession, stageId: string | undefined, times: number) => { for (let i = 0; i < times; i++) await win(s, stageId); };
+        // 首次過關：每個新關卡都不受限
+        for (let i = 0; i < 80; i++) await win(session, `stage-${i}`);
+        const firstClears = gears(session).length;
+        assert.isTrue(firstClears > 3, String(firstClears));
+        assert.equals(0, gears(session).filter((r) => isSeasonReplayGear(r, season)).length);
+        await winTimes(session, 'stage-1', 80);
+        const replays = () => gears(session).filter((r) => isSeasonReplayGear(r, season));
+        assert.equals(3, replays().length);
+        // 分解不了，額度不會被洗回來
+        const kept = replays()[0];
+        const refused = session.decomposeGear(kept.Inventory_ID);
+        assert.isTrue(refused.ok === false && refused.reason === 'SEASON_KEEP');
+        assert.isTrue(session.decomposeGear(gears(session).find((r) => !isSeasonReplayGear(r, season))!.Inventory_ID).ok);
+        // 沒有關卡編號（親自指揮）照掉
+        const before = gears(session).length;
+        await winTimes(session, undefined, 40);
+        assert.isTrue(gears(session).length > before);
+        assert.equals(3, replays().length);
+        await session.save();
+        const back = new GameSession();
+        back.setSaveService(new PlayerSaveService(storage));
+        await back.load();
+        const held = gears(back).length;
+        await winTimes(back, 'stage-2', 40);
+        assert.equals(held, gears(back).length);
+        // 下一季：可分解、額度重算
+        (back as any)._clock.advanceSeason();
+        assert.isTrue(back.decomposeGear(kept.Inventory_ID).ok);
+        await winTimes(back, 'stage-2', 80);
+        assert.equals(3, gears(back).filter((r) => isSeasonReplayGear(r, season + 1)).length);
+    });
+
+    suite.test('重打的那一件改選第二件，仍算在本季額度裡', () => {
+        const granted = grantBattleGear([], { ...BATTLE, replay: true }, ALWAYS)!;
+        const swapped = swapBattleGear(granted.records, granted.pending, ALWAYS)!;
+        assert.isTrue(isSeasonReplayGear(swapped[0], BATTLE.season));
+        assert.equals(granted.pending.candidates[0].Gear_ID, grantBattleGear([], BATTLE, ALWAYS)!.pending.candidates[0].Gear_ID, '記號不影響掉什麼');
     });
 
     return suite;

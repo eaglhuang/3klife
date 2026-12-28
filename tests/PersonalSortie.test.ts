@@ -8,7 +8,7 @@ import { ServiceLoader, services } from '../assets/scripts/core/managers/Service
 import { GeneralUnit, type GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
-import { captiveCandidateIds } from '../assets/scripts/core/systems/EncounterCaptive';
+import { captiveCandidateIds, parseCaptureChance, rollCapture } from '../assets/scripts/core/systems/EncounterCaptive';
 import { buildPersonalSortieEncounter, personalSortieFlagged } from '../assets/scripts/core/systems/PersonalSortie';
 import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
 import { campaignSortiesUsed, recordCampaignSortie } from '../assets/scripts/core/systems/RivalCampaignQuota';
@@ -19,6 +19,7 @@ import { campaignBoard } from '../assets/scripts/ui/coreux/CampaignLayout';
 import { sortie } from '../assets/scripts/ui/coreux/CampaignModel';
 import { rivalText } from '../assets/scripts/ui/coreux/RivalText';
 import { campaignHostOf, type LobbyRivalContext } from '../assets/scripts/ui/scenes/lobby/LobbyRivalModel';
+import captureRulesJson from '../assets/resources/data/capture-rules.json';
 import generalsJson from '../assets/resources/data/generals.json';
 import rosters from '../assets/resources/data/rival-rosters.json';
 import { checkUxScreen, UX_TEST_SIZES } from './coreux/uxScreenCheck';
@@ -71,7 +72,7 @@ async function withFlag<T>(search: string, run: () => T | Promise<T>): Promise<T
 }
 
 /** 真的戰場控制器＋真的結算橋接；俘虜走 _captureEnemyGeneral 原流程 */
-async function bridgeSettle(s: GameSession, e: EncounterConfig, results: readonly string[], retreated = false): Promise<void> {
+async function bridgeSettle(s: GameSession, e: EncounterConfig, results: readonly string[], retreated = false, chance = 100, fieldCaptured = false): Promise<void> {
     services().initialize();
     const ctrl = new BattleController();
     const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
@@ -82,12 +83,13 @@ async function bridgeSettle(s: GameSession, e: EncounterConfig, results: readonl
     const bridge = new BattleUIBridge(ctx, {});
     bridge.battleRewardSeed = 77;
     bridge._lastEndedPayload = { result: results[0], retreated };
+    if (fieldCaptured) bridge.generalCaptures.push({ capturedFaction: Faction.Enemy, capturedGeneralId: e.enemyGeneralId, cause: 'duel-slain', tutorial: false, turn: 1 });
     setRuntimeEncounter(e);
     const loader = ServiceLoader.getInstance();
     const original = ServiceLoader.getInstance;
     const fake = Object.create(loader, {
         session: { value: s },
-        resource: { value: { loadJson: async (path: string) => (path === 'data/generals' ? GENERALS : path === 'data/capture-rules' ? {} : { encounters: [] }) } },
+        resource: { value: { loadJson: async (path: string) => (path === 'data/generals' ? GENERALS : path === 'data/capture-rules' ? { captureChancePercent: chance } : { encounters: [] }) } },
     });
     ServiceLoader.getInstance = (() => fake) as never;
     try {
@@ -257,6 +259,97 @@ export function createPersonalSortieSuite(): TestSuite {
         assert.equals(0, s.prison.pending.length);
         assert.equals(troops, nation(s).troops);
         assert.equals(1, used(s));
+    });
+
+    suite.test('勝：另給自動結算那一筆出征黃金，重複回報與重開都不多給；敗與撤退沒有', async () => bothMaps(async () => {
+        for (const [result, withdrawn] of [['player-win', false], ['enemy-win', false], ['enemy-win', true], ['draw', false]] as const) {
+            const { s, storage } = await newSession();
+            let purse = 0;
+            const wallet = { gold: () => purse, spend: () => true, grant: (n: number) => { purse += n; } };
+            (s as any)._missionWallet = wallet;
+            const want = result === 'player-win' ? autoResolveBattle(s.rivals, 'wei', [{ name: 'x', str: 9999, int: 9999, lea: 9999 }], () => 0.5).goldReward : 0;
+            const r = await fight(s, plan(s), result, 'battle-1', withdrawn);
+            assert.equals(want, r.personalSortie!.gold ?? 0);
+            assert.equals(want + (r.aftermath?.gold ?? 0), purse, result);
+            const after = purse;
+            await fight(s, plan(s) ?? ({ id: 'x', personalSortie: { nationId: 'wei', cityId: 'xuchang', season: 0 } } as never), result, 'battle-1', withdrawn);
+            assert.equals(after, purse, '同一場重複結算');
+            const back = new GameSession(3);
+            back.setRosterStore(new InMemoryRosterStore([{ ...lead }]));
+            back.setSaveService(new PlayerSaveService(storage));
+            await back.load();
+            (back as any)._missionWallet = wallet;
+            await back.recordBattle(['zhang-fei'], result, { battleClaimId: 'battle-1', personalSortie: { nationId: 'wei', cityId: 'xuchang', season: 0, withdrawn } });
+            assert.equals(after, purse, '重開後同一場');
+        }
+    }));
+
+    suite.test('親自指揮用不到假消息：不消耗，下一次自動出征才用掉', async () => bothMaps(async () => {
+        for (const believed of [true, false]) {
+            const { s, storage } = await newSession();
+            const season = s.gameTime.totalSeasonsElapsed;
+            (s as any)._rumorAftermath.set('wei', { nationId: 'wei', season, believed });
+            const factor = s.rumorEnemyFactor('wei');
+            await fight(s, plan(s), 'enemy-win');
+            assert.equals(believed, s.rumorAftermathOf('wei'));
+            assert.equals(factor, s.rumorEnemyFactor('wei'));
+            const back = new GameSession(3);
+            back.setRosterStore(new InMemoryRosterStore([{ ...lead }]));
+            back.setSaveService(new PlayerSaveService(storage));
+            await back.load();
+            assert.equals(believed, back.rumorAftermathOf('wei'), '重開後還在');
+            const host = campaignHostOf(context(s), () => undefined);
+            await sortie(host, 'wei');
+            assert.equals(undefined, s.rumorAftermathOf('wei'), '自動結算照舊用掉');
+        }
+    }));
+
+    suite.test('抓人機率 40%：同一份存檔同一場固定，不動主亂數', async () => {
+        assert.equals(40, parseCaptureChance(captureRulesJson));
+        assert.equals(40, parseCaptureChance(null));
+        const rolls = Array.from({ length: 2000 }, (_, i) => rollCapture('save-a', `battle-${i}`, 40));
+        assert.equals(rolls.join(), rolls.map((_, i) => rollCapture('save-a', `battle-${i}`, 40)).join());
+        const rate = rolls.filter(Boolean).length / rolls.length;
+        assert.isTrue(rate > 0.36 && rate < 0.44, String(rate));
+        await withFlag('?personalSortie=1', async () => {
+            const taken: number[] = [];
+            for (let i = 0; i < 2; i++) {
+                const { s } = await newSession();
+                await bridgeSettle(s, plan(s), ['player-win'], false, 40);
+                taken.push(s.prison.pending.length);
+                assert.equals(rollCapture(s.clanUuid, 'battle-77', 40) ? 1 : 0, s.prison.pending.length);
+            }
+            const { s: none } = await newSession();
+            await bridgeSettle(none, plan(none), ['player-win'], false, 0);
+            assert.equals(0, none.prison.pending.length, '沒擲中不抓、也不遞補下一位');
+            const { s: field } = await newSession();
+            const e = plan(field);
+            await bridgeSettle(field, e, ['player-win'], false, 0, true);
+            assert.equals(e.enemyGeneralId, field.prison.pending[0]?.record.targetUid, '戰場上生擒的照抓');
+        });
+    });
+
+    suite.test('放走的名聲同一人只給一次（開關關著照舊）；重開後仍記得', async () => {
+        const target = GENERALS.find((g) => g.id === 'cao-ren') ?? GENERALS.find((g) => g.id !== 'zhang-fei')!;
+        for (const on of [true, false]) {
+            const run = async () => {
+                const { s, storage } = await newSession();
+                const first = await s.capturePrisoner(target);
+                const fame = first!.options.releaseFame;
+                assert.isTrue(fame > 0);
+                assert.equals(fame, (await s.resolvePrisoner(target.id, 'release'))!.fameGained);
+                await s.save();
+                const back = new GameSession(3);
+                back.setRosterStore(new InMemoryRosterStore([{ ...lead }]));
+                back.setSaveService(new PlayerSaveService(storage));
+                await back.load();
+                const again = await back.capturePrisoner(target);
+                assert.equals(on ? 0 : fame, again!.options.releaseFame);
+                assert.equals(on ? 0 : fame, (await back.resolvePrisoner(target.id, 'release'))!.fameGained);
+                assert.equals(on ? fame : fame * 2, back.prison.fame);
+            };
+            if (on) await withFlag('?personalSortie=1', run); else await run();
+        }
     });
 
     return suite;

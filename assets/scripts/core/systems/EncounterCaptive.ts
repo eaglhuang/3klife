@@ -1,4 +1,6 @@
 // @spec-source → 俘虜處理系統（POW_Record）；PROG-2-12381 虎牢關俘虜改指定名單
+import { battleSeedOf } from './BattleResume';
+import { SeededRandom } from './SeededRandom';
 /**
  * EncounterCaptive — 本關俘虜名單（純邏輯，不依賴 cc）
  *
@@ -31,6 +33,19 @@ export function parseCaptureRules(raw: unknown): CaptureRules {
         if (typeof value === 'boolean') out[kind] = value;
     }
     return out;
+}
+
+/** 親自指揮打贏後抓到人的機率（百分比）；資料讀不到時的值與 data/capture-rules.json 相同 */
+export const DEFAULT_CAPTURE_CHANCE_PERCENT = 40;
+
+export function parseCaptureChance(raw: unknown): number {
+    const value = (raw as { captureChancePercent?: unknown } | null | undefined)?.captureChancePercent;
+    return typeof value === 'number' && value >= 0 && value <= 100 ? value : DEFAULT_CAPTURE_CHANCE_PERCENT;
+}
+
+/** 只看存檔編號和這一場的場次號（開戰準備時就定了）：重開、重結算同一場結果不變，不動主亂數 */
+export function rollCapture(saveId: string, claimId: string, percent: number): boolean {
+    return new SeededRandom(battleSeedOf(0, saveId, `capture|${claimId}`)).next() * 100 < percent;
 }
 
 /** 現有入口的戰鬥（大地圖戰役還沒有入口，不算）全部抓不到時為 true */

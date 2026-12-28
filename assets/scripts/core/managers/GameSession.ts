@@ -332,7 +332,7 @@ import { estimateSortiePower } from '../systems/SortiePrediction';
 import { withCareerEp } from '../systems/CareerEp';
 import { BASE_RESOURCE_CAPS, clampResource, goldCapOfLevel, troopCapOfLevel } from '../systems/ResourceCap';
 import { battleSeedOf } from '../systems/BattleResume';
-import { grantBattleGear, swapBattleGear, type BattleGearOffer, type PendingBattleGear } from '../systems/BattleGearDrop';
+import { grantBattleGear, swapBattleGear, type BattleGearOffer, type PendingBattleGear, isSeasonReplayGear } from '../systems/BattleGearDrop';
 import { grantPrisonerGear, type PrisonerGearNotice } from '../systems/PrisonerGear';
 import { aftermathOutcomeOf, formatAftermathLines, planBattleAftermath, quickSortieCost, type BattleAftermathLedger } from '../systems/BattleAftermath';
 import type { VictoryGrant } from '../systems/VictoryRewardGrant';
@@ -614,7 +614,7 @@ import { captureOwnerOnly, decodeCityOwners, materializeCityOwners, resolveCityO
 import { previewSearch } from '../systems/PreviewUrl';
 import type { LordWorldEvent } from '../../shared/lords/WorldRules';
 import type { WorldWar } from '../../shared/lords/WorldTruth';
-import { applyPersonalSortie, buildPersonalSortieEncounter, personalSortieOutcomeOf, type PersonalSortieBattle, type PersonalSortieResult } from '../systems/PersonalSortie';
+import { applyPersonalSortie, buildPersonalSortieEncounter, personalSortieFlagged, personalSortieOutcomeOf, type PersonalSortieBattle, type PersonalSortieResult } from '../systems/PersonalSortie';
 import { campaignSortiesLeft } from '../systems/RivalCampaignQuota';
 import type { EncounterConfig } from '../../shared/BattleEntryParams';
 import { backfillWorldCities, captureForPlayer, captureTargetCity, citiesOrBackfill, officerIdsOf, sortieGroundOf, defendForPlayer, endWarsWithAllies, markFallenByCities, runWorldLordSeason, syncWorldTerritories } from '../world/WorldLordSeason';
@@ -4019,7 +4019,8 @@ export class GameSession implements AcademyRecordPort {
     /** 分解一件未鎖定、未裝備的一般裝備（BAG-07）：移除該列並給 1 件竹簡（取得來源記 DECOMPOSE） */
     public decomposeGear(inventoryId: string): GearDecomposeResult {
         const before = this._inventory;
-        const result = decomposeGearRecord(this._inventoryRecords, this._inventory, inventoryId);
+        const season = this._clock.state.totalSeasonsElapsed;
+        const result = decomposeGearRecord(this._inventoryRecords, this._inventory, inventoryId, (r) => isSeasonReplayGear(r, season));
         if (!result.ok) return result;
         this._inventoryRecords = result.records;
         this._setInventory(result.inventory);
@@ -6144,13 +6145,19 @@ export class GameSession implements AcademyRecordPort {
             capturedSeason: this._clock.state.totalSeasonsElapsed,
             factionId: typeof target.faction === 'string' ? target.faction : undefined,
         });
-        this._prison = { ...this._prison, everCaptured: true, pending: [...this._prison.pending, { record, target: { ...target }, ...(tallyId ? { tallyId } : {}), ...(nativeTacticId ? { nativeTacticId } : {}), ...captureMeta }] };
+        this._prison = { ...this._prison, everCaptured: true, pending: [...this._prison.pending, { record: this._releaseFameOnce(record), target: { ...target }, ...(tallyId ? { tallyId } : {}), ...(nativeTacticId ? { nativeTacticId } : {}), ...captureMeta }] };
         this._applyCaptureFriendship(target);
         if (prisonerGear) this._grantPrisonerGear(target.id);
         if (this._autoSave && this._save) {
             await this.save();
         }
-        return record;
+        return this._releaseFameOnce(record);
+    }
+
+    /** ?personalSortie=1：放走的名聲同一人只給一次（放走名單裡已經有他就歸零） */
+    private _releaseFameOnce(record: PowRecord): PowRecord {
+        if (!personalSortieFlagged() || !this._prison.released.some((p) => p.targetUid === record.targetUid)) return record;
+        return { ...record, options: { ...record.options, releaseFame: 0 } };
     }
 
     /**
@@ -6486,7 +6493,7 @@ export class GameSession implements AcademyRecordPort {
     public async resolvePrisoner(targetUid: string, decision: PowDecision, options: { gold?: number; askEpiphany?: boolean } = {}): Promise<(PowResolution & { epiphany?: ReleaseEpiphanyTacticResult; epiphanyOffer?: { cost: number }; gearLines?: string[] }) | null> {
         const pending = this._prison.pending.find((p) => p.record.targetUid === targetUid);
         if (!pending) return null;
-        const resolution = resolvePowDecision(pending.record, decision, {
+        const resolution = resolvePowDecision(this._releaseFameOnce(pending.record), decision, {
             random: this._random,
             gold: options.gold ?? 0,
             cityTroops: this._military.cityTroops,
@@ -7081,13 +7088,14 @@ export class GameSession implements AcademyRecordPort {
         const season = this._clock.state.totalSeasonsElapsed;
         const done = applyPersonalSortie(world, sortie, outcome, season);
         this.endHomeWar(nationId);
-        this._rumorAftermath.delete(nationId); // 假消息只影響一場
+        // 假消息只改自動結算的敵方兵力，親自指揮吃不到：不在這裡用掉，留給本季的自動出征
         const captured = this._captureCity(nationId, done, cityId);
-        const battle: AutoBattleResult = { win: outcome === 'win', world: done.world, playerStrength: 0, enemyStrength: nation.troops, enemyLosses: done.enemyLosses, goldReward: 0, territoryGained: done.territoryGained, lines: [] };
+        const battle: AutoBattleResult = { win: outcome === 'win', world: done.world, playerStrength: 0, enemyStrength: nation.troops, enemyLosses: done.enemyLosses, goldReward: done.goldReward, territoryGained: done.territoryGained, lines: [] };
         this._pushWorldEvents(battleWorldEvents({ season, source: 'player', nationId, nationName: nationDef(nationId)?.name ?? nationId, battle, targetTerritories: nation.territories }));
         this._rivals = this._applyCityFalls(normalizeRivalWorld(done.world));
         this._releaseStaleHomeWars();
-        return { outcome, ...(captured !== undefined ? { cityId: captured } : {}) };
+        // 出征黃金併在這一場的戰後黃金一起發（_applyBattleAftermath），和場次編號同一次落盤
+        return { outcome, ...(captured !== undefined ? { cityId: captured } : {}), ...(done.goldReward > 0 ? { gold: done.goldReward } : {}) };
     }
 
     /** 清空天下六欄（學府剩餘季數不屬於天下，保留） */
@@ -12404,11 +12412,11 @@ export class GameSession implements AcademyRecordPort {
     /** 最近一場掉的裝備，玩家還可以改拿第二件；不存檔 */
     private _pendingBattleGear: PendingBattleGear | null = null;
 
-    private _grantBattleGear(result: BattleResult, options: RecordBattleOptions): BattleGearOffer | undefined {
+    private _grantBattleGear(result: BattleResult, options: RecordBattleOptions, replay: boolean): BattleGearOffer | undefined {
         if (!options.gearDrop || result !== 'player-win' || !options.battleClaimId || options.offBoard || options.teachingSpirit) return undefined;
         const granted = grantBattleGear(this._inventoryRecords, {
             claimId: options.battleClaimId, saveId: this.clanUuid,
-            expansions: this.warehouseExpansions, season: this._clock.state.totalSeasonsElapsed,
+            expansions: this.warehouseExpansions, season: this._clock.state.totalSeasonsElapsed, replay,
         });
         if (!granted) return undefined;
         this._inventoryRecords = granted.records;
@@ -12618,6 +12626,9 @@ export class GameSession implements AcademyRecordPort {
             const injured = new Set(spareRaid ? [] : speakers.filter((id) => isSevereWarInjury(options.hpRatioAfterBattle?.[id] ?? 1)));
             return battleEventCues(result, speakers, injured);
         });
+        // 重打已過的關（年終守城、天下戰事不算）：裝備掉落每季有上限
+        const stageReplay = !!options.stageId && !options.defense && !options.lordWar
+            && [...this._clearedStageIds, ...this._quickResolve.bossCleared].includes(options.stageId);
         // 勝利才記通關；同一關重複通關不會重複記入
         const clearedBefore = this._clearedStageIds.length;
         const beforeRoster = this._roster.getAll();
@@ -12697,8 +12708,8 @@ export class GameSession implements AcademyRecordPort {
             const early = this._applySortieCost(result, options, freeRetry);
             const earlyLordDefense = this._settleLordDefense(options.lordWar, result, early.lostTroopsApplied);
             const earlySortie = this._settlePersonalSortie(options.personalSortie, result);
-            const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, spareRaid) : undefined;
-            const earlyGearOffer = this._grantBattleGear(result, options);
+            const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, spareRaid, earlySortie?.gold ?? 0) : undefined;
+            const earlyGearOffer = this._grantBattleGear(result, options, stageReplay);
             this._grantCapturedEnemyGear(result, options);
             // 全部入帳完才存一次：已結算編號不能比戰損與獎懲先落盤
             await this._closeBattle(!!((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged || earlySortie || earlyAftermath || early.sortieCost || options.battleClaimId) && this._autoSave && this._save), hold);
@@ -12721,7 +12732,7 @@ export class GameSession implements AcademyRecordPort {
         }
 
         // 戰後獎懲（PROG-2-9149）：糧草、黃金、戰利品入帳，失敗扣民心；教學戰不結算
-        const aftermath = outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(outcomeKind, lostTroopsApplied, options.defense, sortieLoss, options.victoryGrant, spareRaid) : undefined;
+        const aftermath = outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(outcomeKind, lostTroopsApplied, options.defense, sortieLoss, options.victoryGrant, spareRaid, personalSortie?.gold ?? 0) : undefined;
 
         const source = battleExpSource(result);
         const discovery = source ? this._applyDiscoveryExp(source) : undefined;
@@ -12805,7 +12816,7 @@ export class GameSession implements AcademyRecordPort {
         this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed, lifeKillersOfBattle(options.duelOutcomes ?? [], captured.outcomes));
         this._noteLifeEnemyDeaths(roster, lifeEnemyDeathsOfBattle(options.duelOutcomes ?? []));
         await this._archiveBattleDeaths(beforeRoster, roster);
-        const gearOffer = this._grantBattleGear(result, options);
+        const gearOffer = this._grantBattleGear(result, options, stageReplay);
         if (gearOffer) record.gearOffer = gearOffer;
         this._grantCapturedEnemyGear(result, options);
         await this._closeBattle(!!(this._autoSave && this._save), hold);
@@ -12856,7 +12867,7 @@ export class GameSession implements AcademyRecordPort {
      * 戰後獎懲入帳（PROG-2-9149）：糧草（不超過軍備上限）、黃金（走錢包、不超過太守府等級上限）、
      * 戰利品進背包、失敗扣民心；回傳帳本給結算畫面。錢包尚未綁定（沒進過大廳）時黃金不入帳也不提示。
      */
-    private _applyBattleAftermath(outcome: 'win' | 'draw' | 'loss', lostTroops: number, defense?: RecordBattleOptions['defense'], sortieLoss?: { reduced: number; woundedSent: number } | null, victoryGrant?: VictoryGrant | null, keepMorale = false): BattleAftermathLedger {
+    private _applyBattleAftermath(outcome: 'win' | 'draw' | 'loss', lostTroops: number, defense?: RecordBattleOptions['defense'], sortieLoss?: { reduced: number; woundedSent: number } | null, victoryGrant?: VictoryGrant | null, keepMorale = false, sortieGold = 0): BattleAftermathLedger {
         const wallet = this._missionWallet;
         const ledger = planBattleAftermath(outcome, {
             food: this._military.food,
@@ -12868,7 +12879,7 @@ export class GameSession implements AcademyRecordPort {
             victory: victoryGrant ?? undefined,
         });
         // 錢包沒綁好：黃金先記著（不提示），綁上後補發
-        if (!wallet) { this._unpaidBattleGold += ledger.gold; ledger.gold = 0; ledger.goldTruncated = 0; }
+        if (!wallet) { this._unpaidBattleGold += ledger.gold + sortieGold; ledger.gold = 0; ledger.goldTruncated = 0; }
         ledger.lostTroops = lostTroops;
         if (keepMorale && ledger.morale < 0) ledger.morale = 0;
         if (sortieLoss && sortieLoss.reduced > 0) ledger.noviceProtectionReduced = sortieLoss.reduced;
@@ -12877,7 +12888,7 @@ export class GameSession implements AcademyRecordPort {
             ledger.woundedRecoveryPercent = Math.round(troopLossRules().recoveryRatio * 100);
         }
         if (ledger.food > 0) this._military = { ...this._military, food: this._military.food + ledger.food };
-        if (ledger.gold > 0) wallet?.grant(ledger.gold);
+        if (ledger.gold > 0 || (wallet && sortieGold > 0)) wallet?.grant(ledger.gold + sortieGold);
         // 守城戰（PROG-2-9425）：失敗改走守城戰敗（民心 −3，全滅再扣人口），不疊一般戰敗民心；勝利另加民心
         const defenseOutcome = defense ? defenseOutcomeOf(outcome === 'win' ? 'player-win' : outcome === 'loss' ? 'enemy-win' : 'draw', defense.playerGeneralsDown) : null;
         if (defenseOutcome === 'defeat' || defenseOutcome === 'rout') {

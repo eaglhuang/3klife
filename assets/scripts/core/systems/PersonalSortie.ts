@@ -90,6 +90,8 @@ export interface PersonalSortieResult {
     readonly cityId?: string;
     /** 開戰後那座城已不歸那一家（或那一家沒了）：天下不變、次數不扣 */
     readonly stale?: true;
+    /** 打贏另給的出征黃金，和自動結算同一筆數字 */
+    readonly gold?: number;
 }
 
 export function personalSortieOutcomeOf(result: string, withdrawn = false): PersonalSortieOutcome {
@@ -98,7 +100,7 @@ export function personalSortieOutcomeOf(result: string, withdrawn = false): Pers
 }
 
 /** 和自動結算共用 applySortieOutcome；次數只記在開戰那一季，換季後不佔新一季的次數 */
-export function applyPersonalSortie(world: RivalWorld, ref: PersonalSortieRef, outcome: PersonalSortieOutcome, nowSeason: number): { world: RivalWorld; enemyLosses: number; territoryGained: boolean } {
+export function applyPersonalSortie(world: RivalWorld, ref: PersonalSortieRef, outcome: PersonalSortieOutcome, nowSeason: number): { world: RivalWorld; enemyLosses: number; goldReward: number; territoryGained: boolean } {
     const before = world.nations.find((n) => n.id === ref.nationId);
     const done = applySortieOutcome(world, ref.nationId, outcome === 'win');
     const kept = outcome !== 'withdraw' ? done.world
@@ -106,6 +108,7 @@ export function applyPersonalSortie(world: RivalWorld, ref: PersonalSortieRef, o
     return {
         world: ref.season === nowSeason ? recordCampaignSortie(kept, ref.nationId, ref.season) : kept,
         enemyLosses: outcome === 'withdraw' ? 0 : done.enemyLosses,
+        goldReward: done.goldReward,
         territoryGained: done.territoryGained,
     };
 }
@@ -114,6 +117,7 @@ export function applyPersonalSortie(world: RivalWorld, ref: PersonalSortieRef, o
 export function personalSortieLines(r: PersonalSortieResult | undefined, t: (key: string, zh: string, ...args: (string | number)[]) => string): string[] {
     if (!r) return [];
     if (r.stale) return [t('settle.personal_sortie.stale', '天下已經變了，這一仗不影響城池，也不算出征次數')];
-    if (r.cityId) return [t('settle.personal_sortie.captured', '攻下{0}', t(`world.city.${r.cityId}`, cityZhFallback(r.cityId)))];
-    return [t('settle.personal_sortie.failed', '這次沒有攻下城池')];
+    const gold = r.gold ? [t('settle.personal_sortie.gold', '出征黃金 +{0}', r.gold)] : [];
+    if (r.cityId) return [t('settle.personal_sortie.captured', '攻下{0}', t(`world.city.${r.cityId}`, cityZhFallback(r.cityId))), ...gold];
+    return [t('settle.personal_sortie.failed', '這次沒有攻下城池'), ...gold];
 }

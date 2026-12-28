@@ -436,6 +436,7 @@ export class GeneralDetailComposite extends CompositePanel {
             unequip: (generalUid, slotId) => services().session.unequipGear(generalUid, slotId),
             setLocked: (gearUid, locked) => services().session.setInventoryLocked(gearUid, locked),
             decompose: (gearUid) => services().session.decomposeGear(gearUid),
+            translate: (key, zh) => services().i18n.tr(key, zh),
         });
     }
 

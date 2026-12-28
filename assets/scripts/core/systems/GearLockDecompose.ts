@@ -15,7 +15,7 @@ import type { InventoryRecord } from './InventoryProjection';
 export const DECOMPOSE_MATERIAL_ID = ITEM_BAMBOO_SLIP;
 export const DECOMPOSE_MATERIAL_AMOUNT = 1;
 
-export type GearLockRejectReason = 'NOT_FOUND' | 'NOT_GEAR' | 'LOCKED' | 'EQUIPPED';
+export type GearLockRejectReason = 'NOT_FOUND' | 'NOT_GEAR' | 'LOCKED' | 'EQUIPPED' | 'SEASON_KEEP';
 
 export type GearLockResult =
     | { ok: true; records: InventoryRecord[] }
@@ -39,12 +39,15 @@ export function decomposeGearRecord(
     records: readonly InventoryRecord[],
     inventory: PlayerInventory,
     inventoryId: string,
+    /** 這一列暫時要留著（本季重打舊關掉的裝備） */
+    keep?: (record: InventoryRecord) => boolean,
 ): GearDecomposeResult {
     const target = records.find((record) => record.Inventory_ID === inventoryId);
     if (!target) return { ok: false, reason: 'NOT_FOUND' };
     if (target.Item_Type !== 'OTHER') return { ok: false, reason: 'NOT_GEAR' };
     if (target.isLocked === true) return { ok: false, reason: 'LOCKED' };
     if (target.equippedBy) return { ok: false, reason: 'EQUIPPED' };
+    if (keep?.(target)) return { ok: false, reason: 'SEASON_KEEP' };
     return {
         ok: true,
         records: records.filter((record) => record.Inventory_ID !== inventoryId),

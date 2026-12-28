@@ -109,7 +109,7 @@ import { cellarProtectionText } from '../../ui/core/DailySubsidyNotice';
 import { generalNameMapOf, relationEventLogLine } from '../../ui/core/RelationEventLogText';
 import type { RelationEventHit } from '../../core/systems/RelationEvents';
 import { buildTacticSummary, findUltimateDamageDef, loadEncounter, loadGeneralConfig, loadLoadoutCheck } from './BattleSceneLoader';
-import { captiveCandidateIds, captureBattleKindOf, captureFirstAvailable, DEFAULT_CAPTURE_RULES, parseCaptureRules } from '../../core/systems/EncounterCaptive';
+import { captiveCandidateIds, captureBattleKindOf, captureFirstAvailable, DEFAULT_CAPTURE_CHANCE_PERCENT, DEFAULT_CAPTURE_RULES, parseCaptureChance, parseCaptureRules, rollCapture } from '../../core/systems/EncounterCaptive';
 import { isExtremeStage } from '../../core/systems/ExtremeTaskBoard';
 import { counterTagLabel, loadoutCheckLogLine } from '../../core/systems/LoadoutCheck';
 import { buildTacticAvailability } from '../../ui/core/TacticAvailabilityPresenter';
@@ -3180,12 +3180,23 @@ export class BattleUIBridge {
     // 關卡資料有指定俘虜名單就照名單遞補（敵方主將撤走不被俘），沒指定維持俘虜敵方主將（PROG-2-12381）
     // 哪種戰鬥抓得到敵將由 data/capture-rules 決定；讀不到用同值的預設
     const rules = services().resource.loadJson<unknown>('data/capture-rules', { tags: ['battle'] })
-      .then(parseCaptureRules, () => DEFAULT_CAPTURE_RULES);
+      .then((raw) => ({ kinds: parseCaptureRules(raw), chance: parseCaptureChance(raw) }), () => ({ kinds: DEFAULT_CAPTURE_RULES, chance: DEFAULT_CAPTURE_CHANCE_PERCENT }));
+    // 親自指揮：打贏不一定抓得到；戰場上已經生擒的敵主將照抓（畫面講過他被擒了）
+    const claimId = this.ctx.personalSortie ? `battle-${this._battleRewardSeed}` : null;
+    const takenOnField = claimId !== null && this.generalCaptures.some((c) => c.capturedFaction !== Faction.Player && !c.tutorial);
     void Promise.all([encounterId ? loadEncounter(encounterId) : Promise.resolve(null), rules])
       .then(([encounter, captureRules]) => {
-        if (!captureRules[captureBattleKindOf(encounter, !!encounterId && isExtremeStage(encounterId))]) {
+        if (!captureRules.kinds[captureBattleKindOf(encounter, !!encounterId && isExtremeStage(encounterId))]) {
           // 抓不到的戰鬥：原本會抓到人的話，改給替代獎勵（虎符、回大廳問頓悟）
           this._settleBlockedCapture(captiveCandidateIds(encounter, egId ?? null));
+          return null;
+        }
+        if (claimId !== null && !takenOnField && !rollCapture(services().session.clanUuid, claimId, captureRules.chance)) {
+          if (captiveCandidateIds(encounter, egId ?? null).length > 0) {
+            const line = hlTranslate('battle.pow.escaped', '敵將脫身走了，這一仗沒抓到人');
+            this.appendLog(line);
+            this.ctx.resultPopup?.appendDetails?.([line]);
+          }
           return null;
         }
         return captureFirstAvailable(captiveCandidateIds(encounter, egId ?? null), async (id) => {

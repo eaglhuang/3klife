@@ -16,8 +16,8 @@
       "maxWidth": 6
     },
     {
-      "key": "ui.rival.ux.sortie_command_win",
-      "zhTW": "親自打贏：占城，也抓得到俘虜。",
+      "key": "ui.rival.ux.sortie_command_win_chance",
+      "zhTW": "親自打贏：占城，也有機會抓到敵將。",
       "screen": "征伐出發確認窗",
       "note": "一行說明",
       "maxWidth": 22
