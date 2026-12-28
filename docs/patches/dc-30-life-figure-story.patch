@@ -1,0 +1,466 @@
+diff --git a/assets/scripts/ui/life/LifeFigureStoryView.ts b/assets/scripts/ui/life/LifeFigureStoryView.ts
+new file mode 100644
+index 000000000..4982851b4
+--- /dev/null
++++ b/assets/scripts/ui/life/LifeFigureStoryView.ts
+@@ -0,0 +1,139 @@
++/**
++ * LifeFigureStoryView — 生活圈「劇情模式」的資料與排版（純函式，不依賴 cc）
++ *
++ * 店景變暗當底；方形大頭照欄（名字在照片下方，說話的人放大）；對話框有名牌、一句話、三顆大按鈕。
++ * 橫式：照片欄在左、對話框在右下、按鈕橫排。直式：對話框占下半、照片排在對話框上方、按鈕直排。
++ * 座標與 LifeProtoScene 相同：畫面中心為原點、y 向上；矩形以左下角定位。
++ */
++export interface FigureStoryCast { readonly id: string; readonly name: string; readonly avatarPath: string }
++export interface FigureStoryAction { readonly id: 'do' | 'talk' | 'leave'; readonly label: string }
++
++export interface FigureStoryModel {
++    readonly bgPath: string;
++    readonly placeName: string;
++    readonly speakerId: string;
++    readonly speakerName: string;
++    readonly line: string;
++    readonly cast: readonly FigureStoryCast[];
++    readonly actions: readonly FigureStoryAction[];
++}
++
++export interface StoryRect { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
++export interface StoryCastSlot { readonly index: number; readonly speaker: boolean; readonly face: StoryRect; readonly name: StoryRect }
++
++export interface FigureStoryLayout {
++    readonly title: StoryRect;
++    readonly cast: readonly StoryCastSlot[];
++    /** 人太多時的翻看箭頭；放得下為 null */
++    readonly prev: StoryRect | null;
++    readonly next: StoryRect | null;
++    readonly dialog: StoryRect;
++    readonly nameTag: StoryRect;
++    readonly line: StoryRect;
++    readonly buttons: readonly StoryRect[];
++    /** 對話字級 */
++    readonly lineFont: number;
++}
++
++/** 同時看得到的人數；超過就用箭頭翻，箭頭要占位所以少一位 */
++export const STORY_CAST_MAX = 4;
++
++export function storyCastVisible(count: number): number {
++    return count > STORY_CAST_MAX ? STORY_CAST_MAX - 1 : count;
++}
++
++/** 開場要從第幾位開始顯示，說話的人才一定看得到 */
++export function storyCastStart(count: number, speakerIndex: number): number {
++    const last = Math.max(0, count - storyCastVisible(count));
++    return Math.min(last, Math.max(0, speakerIndex));
++}
++
++/** 大頭照的 resources 路徑；沒有圖、或圖是問號剪影時回 null，畫面改用名字第一個字的占位 */
++export function storyAvatarPath(raw: string | null | undefined): string | null {
++    const path = (raw ?? '').replace(/\/(texture|spriteFrame)$/, '');
++    return !path || /(^|\/)unknown_avatar/.test(path) ? null : path;
++}
++
++export function figureStoryLayout(m: Pick<FigureStoryModel, 'cast' | 'speakerId' | 'actions'>, w: number, h: number, start = 0): FigureStoryLayout {
++    return h > w ? portraitLayout(m, w, h, start) : landscapeLayout(m, w, h, start);
++}
++
++type LayoutInput = Pick<FigureStoryModel, 'cast' | 'speakerId' | 'actions'>;
++
++function shownCast(m: LayoutInput, start: number): { index: number; speaker: boolean }[] {
++    const visible = storyCastVisible(m.cast.length);
++    const from = Math.max(0, Math.min(m.cast.length - visible, start));
++    return m.cast.slice(from, from + visible).map((c, i) => ({ index: from + i, speaker: c.id === m.speakerId }));
++}
++
++function landscapeLayout(m: LayoutInput, w: number, h: number, start: number): FigureStoryLayout {
++    const left = -w / 2 + w * 0.02;
++    const titleH = h * 0.09;
++    const big = h * 0.2, small = h * 0.145, nameH = h * 0.04, gap = h * 0.012, arrow = h * 0.055;
++    const overflow = m.cast.length > STORY_CAST_MAX;
++    let y = h / 2 - titleH - gap;
++    const prev = overflow ? { x: left, y: y - arrow, w: big, h: arrow } : null;
++    if (prev) y = prev.y - gap;
++    const cast = shownCast(m, start).map((c): StoryCastSlot => {
++        const size = c.speaker ? big : small;
++        const x = left + (big - size) / 2;
++        const face = { x, y: y - size, w: size, h: size };
++        const name = { x: left, y: face.y - nameH, w: big, h: nameH };
++        y = name.y - gap;
++        return { ...c, face, name };
++    });
++    const next = overflow ? { x: left, y: y - arrow, w: big, h: arrow } : null;
++
++    const dx = left + big + w * 0.015;
++    const dialog = { x: dx, y: -h / 2 + h * 0.03, w: w / 2 - w * 0.02 - dx, h: h * 0.38 };
++    const pad = h * 0.03;
++    const btnH = h * 0.125;
++    const n = Math.max(1, m.actions.length);
++    const btnW = (dialog.w - pad * 2 - pad * (n - 1)) / n;
++    const buttons = m.actions.map((_, i) => ({ x: dialog.x + pad + i * (btnW + pad), y: dialog.y + pad, w: btnW, h: btnH }));
++    const tagH = h * 0.07;
++    const lineY = dialog.y + pad * 1.6 + btnH;
++    return {
++        title: { x: -w / 2, y: h / 2 - titleH, w, h: titleH }, cast, prev, next, dialog,
++        nameTag: { x: dialog.x + pad, y: dialog.y + dialog.h - tagH / 2, w: Math.min(dialog.w * 0.4, h * 0.32), h: tagH },
++        line: { x: dialog.x + pad * 1.5, y: lineY, w: dialog.w - pad * 3, h: dialog.y + dialog.h - tagH / 2 - pad * 0.4 - lineY },
++        buttons, lineFont: h * 0.045,
++    };
++}
++
++function portraitLayout(m: LayoutInput, w: number, h: number, start: number): FigureStoryLayout {
++    const side = w * 0.03;
++    const pad = w * 0.04;
++    const titleH = w * 0.13;
++    const dialog = { x: -w / 2 + side, y: -h / 2 + side, w: w - side * 2, h: h * 0.5 - side };
++    // 接近方形的螢幕（平板直拿）高度不夠，按鈕跟著收矮
++    const btnH = Math.min(w * 0.145, h * 0.078), btnGap = w * 0.028;
++    const n = m.actions.length;
++    // 第一顆在最上面
++    const buttons = m.actions.map((_, i) => ({ x: dialog.x + pad, y: dialog.y + pad + (n - 1 - i) * (btnH + btnGap), w: dialog.w - pad * 2, h: btnH }));
++    const tagH = w * 0.09;
++    const lineY = dialog.y + pad * 1.4 + n * btnH + Math.max(0, n - 1) * btnGap;
++
++    const big = w * 0.26, small = w * 0.19, nameH = w * 0.055, gap = w * 0.018, arrow = w * 0.085;
++    const overflow = m.cast.length > STORY_CAST_MAX;
++    const shown = shownCast(m, start);
++    const total = shown.reduce((s, c) => s + (c.speaker ? big : small), 0) + gap * Math.max(0, shown.length - 1) + (overflow ? (arrow + gap) * 2 : 0);
++    const nameY = dialog.y + dialog.h + tagH / 2 + gap;
++    const faceY = nameY + nameH;
++    let x = -total / 2;
++    const prev = overflow ? { x, y: faceY, w: arrow, h: small } : null;
++    if (prev) x += arrow + gap;
++    const cast = shown.map((c): StoryCastSlot => {
++        const size = c.speaker ? big : small;
++        const slot = { ...c, face: { x, y: faceY, w: size, h: size }, name: { x, y: nameY, w: size, h: nameH } };
++        x += size + gap;
++        return slot;
++    });
++    const next = overflow ? { x, y: faceY, w: arrow, h: small } : null;
++    return {
++        title: { x: -w / 2, y: h / 2 - titleH, w, h: titleH }, cast, prev, next, dialog,
++        nameTag: { x: dialog.x + pad, y: dialog.y + dialog.h - tagH / 2, w: w * 0.4, h: tagH },
++        line: { x: dialog.x + pad * 1.2, y: lineY, w: dialog.w - pad * 2.4, h: dialog.y + dialog.h - tagH / 2 - pad * 0.4 - lineY },
++        buttons, lineFont: w * 0.052,
++    };
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeFigureStoryPage.ts b/assets/scripts/ui/life/cocos/LifeFigureStoryPage.ts
+new file mode 100644
+index 000000000..3f8371a8f
+--- /dev/null
++++ b/assets/scripts/ui/life/cocos/LifeFigureStoryPage.ts
+@@ -0,0 +1,241 @@
++/**
++ * LifeFigureStoryPage — 生活圈「劇情模式」畫面（資料與排版見 LifeFigureStoryView）
++ *
++ *  - 店景鋪滿變暗；照片取方形、不拉長；沒有大頭照的人顯示名字第一個字，不出現問號。
++ *  - show 可重複呼叫（換人、換話、轉直橫），貼圖自己借（addRef）自己還（decRef），不再用到的才還。
++ *  - 整頁吃掉點擊，不會點到底下的店景。
++ * Unity 對照：一個 code-first 的全螢幕 Panel，資料一變就重建內容節點。
++ */
++import { Color, Graphics, Label, Node, Rect, resources, Sprite, SpriteFrame, Texture2D, UITransform, view } from 'cc';
++import { figureStoryLayout, storyAvatarPath, storyCastStart, type FigureStoryModel, type StoryRect } from '../LifeFigureStoryView';
++import { makeBox, makeLabel, newUiNode, onTapButton, placeBox } from './LifeUiKit';
++
++const BACK = new Color(24, 17, 13, 255);
++const DIM = new Color(12, 8, 6, 150);
++const BAR = new Color(58, 36, 24, 240);
++const GOLD = new Color(212, 170, 92, 255);
++const SPEAKER = new Color(255, 222, 130, 255);
++const DIALOG = new Color(36, 23, 16, 245);
++const TAG = new Color(112, 58, 30, 255);
++const BTN = new Color(152, 88, 38, 255);
++const BTN_LEAVE = new Color(88, 60, 42, 255);
++const FACE_BG = new Color(226, 200, 132, 255);
++const INITIAL = new Color(90, 56, 26, 255);
++const NAME_BG = new Color(24, 15, 10, 235);
++const TEXT = new Color(255, 244, 214, 255);
++const TITLE = new Color(255, 222, 150, 255);
++const WHITE = new Color(255, 255, 255, 255);
++
++export interface FigureStoryHandlers { action(id: string): void; pick(castId: string): void }
++export interface FigureStorySize { readonly w: number; readonly h: number }
++
++export class LifeFigureStoryPage {
++    private readonly root: Node;
++    private readonly back: Node;
++    private readonly bg: Node;
++    private readonly dim: Node;
++    private readonly content: Node;
++    private readonly textures = new Map<string, Texture2D>();
++    private readonly loading = new Set<string>();
++    private readonly painters = new Map<string, ((tex: Texture2D) => void)[]>();
++    private frames: SpriteFrame[] = [];
++    private model: FigureStoryModel | null = null;
++    private on: FigureStoryHandlers | null = null;
++    private size: FigureStorySize = { w: 1920, h: 1080 };
++    private start = 0;
++    private dead = false;
++
++    public constructor(private readonly parent: Node) {
++        this.root = newUiNode('LifeFigureStoryPage', parent);
++        this.back = makeBox(this.root, 'Back', BACK);
++        for (const type of [Node.EventType.TOUCH_START, Node.EventType.TOUCH_END]) this.back.on(type, () => undefined);
++        this.bg = makeBox(this.root, 'Scene', WHITE);
++        this.dim = makeBox(this.root, 'Dim', DIM);
++        this.content = newUiNode('Content', this.root);
++        this.root.active = false;
++    }
++
++    /** size 不給時用父節點大小，父節點沒有大小就用畫面可視範圍 */
++    public show(m: FigureStoryModel, on: FigureStoryHandlers, size?: FigureStorySize): void {
++        if (this.dead) return;
++        const speakerChanged = this.model?.speakerId !== m.speakerId || this.model?.cast.length !== m.cast.length;
++        this.model = m;
++        this.on = on;
++        this.size = size ?? this.sizeOfParent();
++        if (speakerChanged) this.start = storyCastStart(m.cast.length, m.cast.findIndex((c) => c.id === m.speakerId));
++        this.root.active = true;
++        this.root.setSiblingIndex(this.parent.children.length - 1);
++        this.render();
++    }
++
++    public hide(): void {
++        this.root.active = false;
++        this.model = null;
++        this.on = null;
++        this.clearContent();
++        this.releaseExcept(new Set());
++    }
++
++    public destroy(): void {
++        if (this.dead) return;
++        this.hide();
++        this.dead = true;
++        if (this.root.isValid) this.root.destroy();
++    }
++
++    private sizeOfParent(): FigureStorySize {
++        const own = this.parent.getComponent(UITransform)?.contentSize;
++        if (own && own.width > 200 && own.height > 200) return { w: own.width, h: own.height };
++        const vis = view.getVisibleSize();
++        return { w: vis.width, h: vis.height };
++    }
++
++    private render(): void {
++        const m = this.model;
++        if (!m) return;
++        const { w, h } = this.size;
++        const lay = figureStoryLayout(m, w, h, this.start);
++        this.clearContent();
++        for (const n of [this.back, this.dim]) placeBox(n, -w / 2, -h / 2, w, h);
++
++        const wanted = new Set<string>();
++        const bgPath = m.bgPath.replace(/\/(texture|spriteFrame)$/, '');
++        this.bg.active = false;
++        this.want(wanted, bgPath, (tex) => {
++            const k = Math.max(w / tex.width, h / tex.height);
++            this.bg.getComponent(Sprite)!.spriteFrame = this.frameOf(tex);
++            placeBox(this.bg, -tex.width * k / 2, -tex.height * k / 2, tex.width * k, tex.height * k);
++            this.bg.active = true;
++        });
++
++        placeBox(makeBox(this.content, 'TitleBar', BAR), lay.title.x, lay.title.y, lay.title.w, lay.title.h);
++        this.text('Title', m.placeName, lay.title, lay.title.h * 0.5, TITLE);
++
++        for (const slot of lay.cast) {
++            const who = m.cast[slot.index];
++            const edge = slot.face.w * (slot.speaker ? 0.035 : 0.02);
++            const cell = this.round(`Cast_${who.id}`, slot.face, slot.speaker ? SPEAKER : GOLD);
++            const inner = slot.face.w - edge * 2;
++            placeBox(makeBox(cell, 'FaceBg', FACE_BG), edge, edge, inner, inner);
++            const initial = makeLabel(cell, 'Initial', Math.round(inner * 0.5), INITIAL);
++            initial.string = who.name.slice(0, 1);
++            placeBox(initial.node, edge, edge, inner, inner);
++            const path = storyAvatarPath(who.avatarPath);
++            if (path) this.want(wanted, path, (tex) => {
++                const face = makeBox(cell, 'Face', WHITE, this.frameOf(tex, true));
++                placeBox(face, edge, edge, inner, inner);
++                initial.node.active = false;
++            });
++            placeBox(makeBox(this.content, 'NameBg', NAME_BG), slot.name.x, slot.name.y, slot.name.w, slot.name.h);
++            this.text('Name', who.name, slot.name, slot.name.h * 0.78, slot.speaker ? SPEAKER : TEXT);
++            onTapButton(cell, () => this.on?.pick(who.id));
++        }
++        if (lay.prev) this.arrow('Prev', lay.prev, -1);
++        if (lay.next) this.arrow('Next', lay.next, 1);
++
++        this.framed('Dialog', lay.dialog, DIALOG);
++        this.framed('NameTag', lay.nameTag, TAG);
++        this.text('SpeakerName', m.speakerName, lay.nameTag, lay.nameTag.h * 0.58, TEXT);
++        const line = this.text('Line', m.line, lay.line, lay.lineFont, TEXT);
++        line.enableWrapText = true;
++
++        lay.buttons.forEach((r, i) => {
++            const act = m.actions[i];
++            const node = this.framed(`Action_${act.id}`, r, act.id === 'leave' ? BTN_LEAVE : BTN);
++            this.text('ActionLabel', act.label, { x: r.x + r.h * 0.15, y: r.y, w: r.w - r.h * 0.3, h: r.h }, r.h * 0.36, TEXT);
++            onTapButton(node, () => this.on?.action(act.id));
++        });
++
++        this.releaseExcept(wanted);
++        for (const path of wanted) this.load(path);
++    }
++
++    private arrow(name: string, r: StoryRect, dir: -1 | 1): void {
++        const count = this.model!.cast.length;
++        const target = storyCastStart(count, this.start + dir);
++        const can = target !== this.start;
++        const node = this.round(name, r, new Color(48, 34, 24, can ? 235 : 90));
++        const portrait = this.size.h > this.size.w;
++        this.text(`${name}Text`, portrait ? (dir < 0 ? '◀' : '▶') : (dir < 0 ? '▲' : '▼'), r, Math.min(r.w, r.h) * 0.6, TEXT);
++        onTapButton(node, () => { if (can) { this.start = target; this.render(); } });
++    }
++
++    /** 金邊圓角方塊；回傳外框節點（可掛點擊） */
++    private framed(name: string, r: StoryRect, fill: Color): Node {
++        const node = this.round(name, r, GOLD);
++        const t = Math.max(2, Math.min(this.size.w, this.size.h) * 0.003);
++        this.round(`${name}Fill`, { x: r.x + t, y: r.y + t, w: r.w - t * 2, h: r.h - t * 2 }, fill);
++        return node;
++    }
++
++    private round(name: string, r: StoryRect, fill: Color): Node {
++        const n = newUiNode(name, this.content);
++        placeBox(n, r.x, r.y, r.w, r.h);
++        const g = n.addComponent(Graphics);
++        g.fillColor = fill;
++        g.roundRect(0, 0, r.w, r.h, Math.min(r.w, r.h, Math.min(this.size.w, this.size.h) * 0.08) * 0.2);
++        g.fill();
++        return n;
++    }
++
++    private text(name: string, value: string, r: StoryRect, size: number, color: Color): Label {
++        const lb = makeLabel(this.content, name, Math.round(size), color);
++        lb.string = value;
++        placeBox(lb.node, r.x, r.y, r.w, r.h);
++        return lb;
++    }
++
++    /** square：取方形（直長的圖取上半，臉才不會被切掉） */
++    private frameOf(tex: Texture2D, square = false): SpriteFrame {
++        const frame = new SpriteFrame();
++        frame.texture = tex;
++        if (square && tex.width !== tex.height) {
++            const s = Math.min(tex.width, tex.height);
++            frame.rect = new Rect((tex.width - s) / 2, 0, s, s);
++        }
++        this.frames.push(frame);
++        return frame;
++    }
++
++    private want(wanted: Set<string>, path: string, paint: (tex: Texture2D) => void): void {
++        if (!path) return;
++        wanted.add(path);
++        this.painters.set(path, [...(this.painters.get(path) ?? []), paint]);
++    }
++
++    private load(path: string): void {
++        const have = this.textures.get(path);
++        if (have) { this.paint(path, have); return; }
++        if (this.loading.has(path)) return;
++        this.loading.add(path);
++        resources.load(`${path}/texture`, Texture2D, (err, tex) => {
++            this.loading.delete(path);
++            // 載完時已換人、收起或銷毀：不借；載不到就留著占位
++            if (err || !tex || this.dead || !this.painters.has(path)) return;
++            tex.addRef();
++            this.textures.set(path, tex);
++            this.paint(path, tex);
++        });
++    }
++
++    private paint(path: string, tex: Texture2D): void {
++        for (const paint of this.painters.get(path) ?? []) paint(tex);
++    }
++
++    /** 先拿掉節點上的圖再放掉 frame，避免畫到已釋放的貼圖 */
++    private clearContent(): void {
++        this.painters.clear();
++        this.bg.getComponent(Sprite)!.spriteFrame = null;
++        for (const child of [...this.content.children]) { child.removeFromParent(); child.destroy(); }
++        for (const frame of this.frames) frame.destroy();
++        this.frames = [];
++    }
++
++    private releaseExcept(keep: ReadonlySet<string>): void {
++        for (const [path, tex] of [...this.textures.entries()]) {
++            if (keep.has(path)) continue;
++            this.textures.delete(path);
++            tex.decRef();
++        }
++    }
++}
+diff --git a/tests/LifeFigureStoryView.test.ts b/tests/LifeFigureStoryView.test.ts
+new file mode 100644
+index 000000000..402edc076
+--- /dev/null
++++ b/tests/LifeFigureStoryView.test.ts
+@@ -0,0 +1,68 @@
++/**
++ * LifeFigureStoryView — 生活圈劇情模式的排版
++ * 由 run-cli.ts 自動蒐集 create*Suite()。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { figureStoryLayout, storyAvatarPath, storyCastStart, storyCastVisible, type FigureStoryAction, type StoryRect } from '../assets/scripts/ui/life/LifeFigureStoryView';
++
++const SIZES = [[1920, 1080], [2337, 1080], [1440, 1080], [1080, 1920], [1080, 2337], [1080, 1440]] as const;
++const ACTIONS: FigureStoryAction[] = [{ id: 'do', label: '做事' }, { id: 'talk', label: '搭話' }, { id: 'leave', label: '離開' }];
++const castOf = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `g${i}`, name: `人${i}`, avatarPath: '' }));
++const apart = (a: StoryRect, b: StoryRect): boolean =>
++    a.x + a.w <= b.x + 0.01 || b.x + b.w <= a.x + 0.01 || a.y + a.h <= b.y + 0.01 || b.y + b.h <= a.y + 0.01;
++const inside = (a: StoryRect, b: StoryRect): boolean =>
++    a.x >= b.x - 0.01 && a.y >= b.y - 0.01 && a.x + a.w <= b.x + b.w + 0.01 && a.y + a.h <= b.y + b.h + 0.01;
++
++export function createLifeFigureStoryViewSuite(): TestSuite {
++    const suite = new TestSuite('LifeFigureStoryView (生活圈劇情模式)');
++
++    suite.test('橫式直式、1～8 人、任何人說話：不出畫面、不重疊，對話與按鈕在框內', () => {
++        for (const [w, h] of SIZES) for (let n = 1; n <= 8; n++) for (let s = 0; s < n; s++) {
++            const lay = figureStoryLayout({ cast: castOf(n), speakerId: `g${s}`, actions: ACTIONS }, w, h, storyCastStart(n, s));
++            const tag = `${w}x${h} ${n} 人第 ${s} 位說話`;
++            const outer = [lay.title, lay.dialog, lay.prev, lay.next, ...lay.cast.flatMap((c) => [c.face, c.name])].filter((r): r is StoryRect => r !== null);
++            for (const r of outer) assert.isTrue(inside(r, { x: -w / 2, y: -h / 2, w, h }), `${tag} 出畫面`);
++            outer.forEach((a, i) => outer.slice(i + 1).forEach((b) => assert.isTrue(apart(a, b), `${tag} 重疊`)));
++            for (const c of lay.cast) assert.isTrue(apart(c.face, lay.nameTag) && apart(c.name, lay.nameTag), `${tag} 名牌蓋到人`);
++            const body = [lay.line, ...lay.buttons];
++            for (const r of body) assert.isTrue(inside(r, lay.dialog), `${tag} 超出對話框`);
++            body.forEach((a, i) => body.slice(i + 1).forEach((b) => assert.isTrue(apart(a, b), `${tag} 對話框內重疊`)));
++            assert.isTrue(apart(lay.line, lay.nameTag), `${tag} 名牌蓋到字`);
++            assert.isTrue(lay.line.h >= lay.lineFont * 1.2 * 2, `${tag} 至少放得下兩行`);
++            assert.equals(1, lay.cast.filter((c) => c.speaker).length, `${tag} 說話的人要看得到`);
++        }
++    });
++
++    suite.test('說話的人比較大；照片都是方形；人多才有箭頭', () => {
++        for (const [w, h] of SIZES) {
++            const lay = figureStoryLayout({ cast: castOf(4), speakerId: 'g2', actions: ACTIONS }, w, h);
++            assert.equals(4, lay.cast.length);
++            for (const c of lay.cast) {
++                assert.equals(c.face.w, c.face.h);
++                assert.equals(c.speaker, c.face.w > lay.cast[0].face.w);
++            }
++            assert.equals(null, lay.prev);
++            assert.isTrue(figureStoryLayout({ cast: castOf(5), speakerId: 'g0', actions: ACTIONS }, w, h).next !== null);
++        }
++        assert.equals(3, storyCastVisible(9));
++        assert.equals(6, storyCastStart(9, 8));
++    });
++
++    suite.test('手機上按鈕與照片都至少 44 css px；直式對話框占下半', () => {
++        for (const [w, h] of [[2337, 1080], [1080, 2337]]) {
++            const lay = figureStoryLayout({ cast: castOf(4), speakerId: 'g0', actions: ACTIONS }, w, h);
++            const css = 390 / 1080;
++            for (const r of [...lay.buttons, ...lay.cast.map((c) => c.face)]) assert.isTrue(Math.min(r.w, r.h) * css >= 44, `${w}x${h}`);
++            if (h > w) assert.isTrue(Math.abs(lay.dialog.y + lay.dialog.h) < 1);
++        }
++    });
++
++    suite.test('沒有大頭照或只有問號剪影：不用圖，改用占位', () => {
++        assert.equals(null, storyAvatarPath(''));
++        assert.equals(null, storyAvatarPath(undefined));
++        assert.equals(null, storyAvatarPath('sprites/ui_avatars/unknown_avatar_f/texture'));
++        assert.equals('sprites/ui_avatars/zhang_fei', storyAvatarPath('sprites/ui_avatars/zhang_fei/texture'));
++    });
++
++    return suite;
++}
