@@ -205,7 +205,7 @@ export class MountSlotPanel {
         this._busy = true;
         try {
             let result = await services().session.assignMountTo(choice.rowId, slot.personId);
-            if (result && !result.ok && result.reason === 'needs_confirm') {
+            if (result && 'reason' in result && result.reason === 'needs_confirm') {
                 const answer = await uiConfirm(this._options.overlay, {
                     key: 'mountSlot.swap', title: MOUNT_SLOT_UI.confirmTitle,
                     body: MOUNT_SLOT_UI.confirmBody(choice.riderName ?? '', uiString(mountName(choice.def))),
