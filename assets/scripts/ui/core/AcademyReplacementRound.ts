@@ -47,6 +47,31 @@ export interface AcademyReplacementNoticeDeps {
     hide?(): void;
 }
 
+/** 網址參數開關：?academyMentorNotice=1 才開（預設關；其餘值、缺值一律關） */
+export const ACADEMY_MENTOR_NOTICE_URL_PARAM = 'academyMentorNotice' as const;
+
+export function isAcademyMentorNoticeUrlOn(search: string | null | undefined): boolean {
+    if (typeof search !== 'string' || search === '') return false;
+    try {
+        return new URLSearchParams(search).get(ACADEMY_MENTOR_NOTICE_URL_PARAM) === '1';
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * 依網址參數決定功能用的儲存：開著時，開關鍵固定回 '1'，延期表照常走底層儲存；
+ * 關著時回 null，整條路徑不走（不推算、不跳、不亮紅點，與現在相同）。
+ */
+export function academyReplacementStorageOf(base: AcademyReplacementStorageLike | null, on: boolean): AcademyReplacementStorageLike | null {
+    if (!on || !base) return null;
+    return {
+        getItem: (key: string) => (key === ACADEMY_REPLACEMENT_NOTICE_ENABLED_KEY ? '1' : base.getItem(key)),
+        setItem: (key: string, value: string) => base.setItem(key, value),
+        removeItem: (key: string) => base.removeItem(key),
+    };
+}
+
 /** 開關是否開著（給呼叫端直接用本機儲存判斷，不必自己組 store） */
 export function readAcademyReplacementNoticeEnabledIn(storage: AcademyReplacementStorageLike | null): boolean {
     return readAcademyReplacementNoticeEnabled(storage ? createKeyValueStoreFromStorage(storage) : null);

@@ -748,6 +748,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
         const dep = this._deps.replacementNotice;
         const snap = this._snapshot();
         if (!dep || !snap || snap.graduated) return;
+        // 開關關著：不組人選、不推算（與現在完全相同）
+        if (!readAcademyReplacementNoticeEnabledIn(dep.storage)) return;
         const res = runAcademyReplacementRound({
             storage: dep.storage,
             turn: snap.currentTurn,

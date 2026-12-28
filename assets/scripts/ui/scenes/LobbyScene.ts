@@ -322,6 +322,9 @@ import { AcademyFestivalReward } from '../coreux/AcademyFestivalReward';
 import { AcademyResonanceReward } from '../coreux/AcademyResonanceReward';
 import { ACADEMY_TACTIC_TIER_TABLE } from '../../core/systems/nurture/AcademyGraduationPurchase';
 import { AcademyFlowController } from '../core/AcademyFlowController';
+import { AcademyReplacementNoticeView } from '../core/AcademyReplacementNoticeView';
+import type { AcademyReplacementNoticeView as AcademyReplacementNoticeData, NoticeButton } from '../core/AcademyReplacementNoticeModel';
+import { academyReplacementStorageOf, isAcademyMentorNoticeUrlOn } from '../core/AcademyReplacementRound';
 import { OutingFlow } from '../outing/OutingFlow';
 import { resultToDelta, type StatDelta } from '../../core/outing/OutingWriteback';
 import { retreatDelta, retreatEventMorale, voluntaryRetreatDelta } from '../../core/outing/OutingRetreat';
@@ -2694,6 +2697,18 @@ export class LobbyScene extends Component {
         return text === key ? fallback : text;
     }
 
+    /** 學府先生告示的宿主：場景下名為 AcademyReplacementNoticeHost 的節點（預製體尚未製作，找不到就不跳） */
+    private _academyReplacementNoticeHost(): AcademyReplacementNoticeView | null {
+        const host = this.node.getChildByName('AcademyReplacementNoticeHost')?.getComponent(AcademyReplacementNoticeView) ?? null;
+        if (host) host.setTranslator((key, fallback, params) => this._academyText(key, fallback).replace(/\{(\w+)\}/g, (whole, name: string) => (params && params[name] !== undefined ? String(params[name]) : whole)));
+        return host;
+    }
+
+    /** 跳學府先生告示一張；沒有宿主時什麼都不做（延期表不推進，下次進學府再試） */
+    private _showAcademyReplacementNotice(view: AcademyReplacementNoticeData, press: (button: NoticeButton) => void): void {
+        this._academyReplacementNoticeHost()?.render(view, press);
+    }
+
     /** 學府修業中外界時間凍結：擋下「下一季」與快進，跳置中確認視窗請玩家回學府（PROG-2-9189、PROG-2-12366） */
     private _blockedByAcademy(): boolean {
         if (!services().session.isAcademyActive) return false;
@@ -2824,9 +2839,11 @@ export class LobbyScene extends Component {
             roster: () => session.roster,
             nurtureBlockReasons: (childId) => services().nurture.checkStart(childId).reasons,
             loadMentorCards: async () => await this._loadAllMentorCards(),
-            // 學府先生空位告示（開關預設關，見 AcademyReplacementRound）：本機儲存與名冊狀態；人選來源與告示畫面尚未接，見回報
+            // 學府先生空位告示：開關走網址參數 ?academyMentorNotice=1（預設關，關著時 storage 為 null，整條路徑不走）
             replacementNotice: {
-                storage: sys.localStorage,
+                storage: academyReplacementStorageOf(sys.localStorage, isAcademyMentorNoticeUrlOn(typeof location !== 'undefined' ? location.search : '')),
+                show: (view, press) => this._showAcademyReplacementNotice(view, press),
+                hide: () => this._academyReplacementNoticeHost()?.hide(),
                 generalStatusOf: (id) => {
                     const general = session.roster.find((g) => g.id === id);
                     return general ? { status: general.status } : null;
