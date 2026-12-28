@@ -1,0 +1,1019 @@
+diff --git a/assets/scripts/core/systems/SpouseSources.ts b/assets/scripts/core/systems/SpouseSources.ts
+index c2c467decc..af7d5ae216 100644
+--- a/assets/scripts/core/systems/SpouseSources.ts
++++ b/assets/scripts/core/systems/SpouseSources.ts
+@@ -77,6 +77,7 @@ export interface MatchmakerCandidate {
+     name: string;
+     ep: number;
+     hint: string;
++    age?: number;
+ }
+ 
+ /** 某年的三位候選（固定種子：同一年同一位序永遠同一人，重開遊戲、重新整理都不會變） */
+@@ -85,7 +86,7 @@ export function matchmakerCandidates(year: number, config: FamilyConfigV1): Matc
+     for (let i = 0; i < MATCHMAKER_CANDIDATES; i++) {
+         const g: GeneralConfig = buildGeneratedSpouse({ slot: matchmakerSlot(year, i), epRange: config.generatedSpouseEp });
+         const ep = g.ep ?? 0;
+-        out.push({ index: i, generalId: g.id, name: g.name, ep, hint: FAMILY_HINTS[(ep + i) % FAMILY_HINTS.length] });
++        out.push({ index: i, generalId: g.id, name: g.name, age: g.age, ep, hint: FAMILY_HINTS[(ep + i) % FAMILY_HINTS.length] });
+     }
+     return out;
+ }
+diff --git a/assets/scripts/core/systems/TreasureCodex.ts b/assets/scripts/core/systems/TreasureCodex.ts
+index 83b1912f03..81fad83496 100644
+--- a/assets/scripts/core/systems/TreasureCodex.ts
++++ b/assets/scripts/core/systems/TreasureCodex.ts
+@@ -31,6 +31,11 @@ export interface TreasureCodexView {
+     summaryLine: string;
+ }
+ 
++/** 預覽開關：?treasureCodex=1，預設關。 */
++export function treasureCodexEnabled(preview: boolean, search = ''): boolean {
++    return preview && /[?&]treasureCodex=1(&|$)/.test(search);
++}
++
+ function isTreasureDef(def: ItemDef): boolean {
+     return def.category === '寶物';
+ }
+diff --git a/assets/scripts/ui/coreux/BagFlow.ts b/assets/scripts/ui/coreux/BagFlow.ts
+index 39d631b5f2..2803d12f01 100644
+--- a/assets/scripts/ui/coreux/BagFlow.ts
++++ b/assets/scripts/ui/coreux/BagFlow.ts
+@@ -8,6 +8,8 @@ import { buildItemBagRows, type ItemBagRow } from '../../core/systems/ItemBagVie
+ import type { ItemUseResult } from '../../core/systems/ItemUseFlow';
+ import { LONGEVITY_PILL_YEARS } from '../../core/systems/LongevityPill';
+ import { itemCount, type PlayerInventory } from '../../core/systems/PlayerInventory';
++import type { TreasureCodexView } from '../../core/systems/TreasureCodex';
++import { treasureCodexEntryLabel } from './TreasureCodexText';
+ import { bagScreen, BAG_PICK_PER_PAGE, bagPerPage, type UxScreen } from './BagLayout';
+ import { BAG_TABS, BAG_USABLE_ITEMS, bagDetail, bagTab, bagTabLabels, bagTile, type BagGeneral, type BagView } from './BagModel';
+ import { bagText, type BagT } from './BagText';
+@@ -25,6 +27,8 @@ export interface BagFlowHost {
+     wishReady?: () => number;
+     openWish: () => void;
+     openShop: () => void;
++    /** 寶物圖鑑（預覽開關開著才給）；沒給就沒有入口 */
++    treasureCodex?: () => TreasureCodexView;
+     /** 第一年學府還沒開：入學令說明多一句 */
+     academyNextYear?: () => boolean;
+     lookup?: UxLookup;
+@@ -86,6 +90,8 @@ export class BagFlow {
+             tiles: rows.slice(page * perPage, page * perPage + perPage).map((r) => bagTile(r, r.itemId === this._selected)),
+             page, pages, empty, detail, pick: null, confirm: null,
+         };
++        const codex = BAG_TABS[this._tab] === '寶物' ? this._host.treasureCodex?.() : undefined;
++        if (codex) view.codex = treasureCodexEntryLabel(codex, this._host.lookup);
+         if (row && this._picking) {
+             const all = this._host.generals?.() ?? [];
+             const pages2 = Math.max(1, Math.ceil(all.length / BAG_PICK_PER_PAGE));
+diff --git a/assets/scripts/ui/coreux/BagLayout.ts b/assets/scripts/ui/coreux/BagLayout.ts
+index 4cbf18497f..3939d21331 100644
+--- a/assets/scripts/ui/coreux/BagLayout.ts
++++ b/assets/scripts/ui/coreux/BagLayout.ts
+@@ -9,7 +9,8 @@ import { uxConfirm } from './UxConfirm';
+ import type { BagDetail, BagPickView, BagTile, BagView } from './BagModel';
+ import type { BagT } from './BagText';
+ 
+-export interface UxScreen { frame: UxFrame; items: UxItem[] }
++/** codex：寶物圖鑑入口鈕留的位置（按鈕本身由 BagPage 用共用元件掛） */
++export interface UxScreen { frame: UxFrame; items: UxItem[]; codex?: UxRect & { label: string } }
+ 
+ export const BAG_PICK_PER_PAGE = 4;
+ /** 背景用書房，不要藥鋪 */
+@@ -166,7 +167,12 @@ export function bagScreen(width: number, height: number, view: BagView, t: BagT,
+     // 橫屏：左邊頁籤＋格子，右邊說明；直屏：上面頁籤＋格子，下面說明
+     const gridW = p ? width2 : Math.round((width2 - gap) * 0.6);
+     tabs(f, out, view, { x: left, y: top, w: gridW, h: tap });
+-    const gridTop = top + tap + gap;
++    let gridTop = top + tap + gap;
++    let codex: UxScreen['codex'];
++    if (view.codex) {
++        codex = { label: view.codex, x: left, y: gridTop, w: view.empty ? width2 : gridW, h: tap };
++        gridTop += tap + gap;
++    }
+     if (view.empty) {
+         empty(f, out, view.empty, { x: left, y: gridTop, w: width2, h: bottom - gridTop });
+     } else {
+@@ -187,5 +193,5 @@ export function bagScreen(width: number, height: number, view: BagView, t: BagT,
+     }
+     if (view.pick) pick(f, out, view.pick, t);
+     if (view.confirm) uxConfirm(f, out, view.confirm);
+-    return { frame: f, items: out };
++    return { frame: f, items: out, codex };
+ }
+diff --git a/assets/scripts/ui/coreux/BagModel.ts b/assets/scripts/ui/coreux/BagModel.ts
+index 1c6faca965..25cc65908c 100644
+--- a/assets/scripts/ui/coreux/BagModel.ts
++++ b/assets/scripts/ui/coreux/BagModel.ts
+@@ -52,6 +52,8 @@ export interface BagView {
+     detail: BagDetail | null;
+     pick: BagPickView | null;
+     confirm: BagConfirmView | null;
++    /** 寶物頁籤上的圖鑑入口文字；沒有就不留位置 */
++    codex?: string;
+ }
+ 
+ export function bagTab(rows: readonly ItemBagRow[], tab: number): ItemBagRow[] {
+diff --git a/assets/scripts/ui/coreux/BagPage.ts b/assets/scripts/ui/coreux/BagPage.ts
+index 33f0c2a537..b4cb498144 100644
+--- a/assets/scripts/ui/coreux/BagPage.ts
++++ b/assets/scripts/ui/coreux/BagPage.ts
+@@ -4,7 +4,12 @@
+  * Unity 對照：一個全螢幕 Panel（View），Presenter 是 BagFlow。
+  */
+ import type { Node } from 'cc';
++import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
++import type { UiPopupHandle } from '../kit/UiPopup';
+ import { BagFlow, type BagFlowHost } from './BagFlow';
++import type { UxScreen } from './BagLayout';
++import { openTreasureCodex } from './TreasureCodexPopup';
++import type { UxFrame } from './UxDraw';
+ import { UxPage } from './UxPage';
+ 
+ export interface BagPageHost extends BagFlowHost {
+@@ -19,10 +24,18 @@ export class BagPage {
+     public readonly node: Node;
+     private readonly _page: UxPage;
+     private _flow: BagFlow;
++    private _codexSlot: UxScreen['codex'];
++    private _codexButton: UiButtonHandle | null = null;
++    private _codexPopup: UiPopupHandle | null = null;
+ 
+     constructor(parent: Node, private readonly _host: BagPageHost, name = 'BagPage') {
+         this._flow = new BagFlow(_host);
+-        this._page = new UxPage(parent, name, ({ width, height, insets }) => this._flow.draw(width, height, insets), (action) => { void this.act(action); });
++        this._page = new UxPage(parent, name, ({ width, height, insets }) => {
++            const screen = this._flow.draw(width, height, insets);
++            this._codexSlot = screen.codex;
++            return screen;
++        }, (action) => { void this.act(action); });
++        this._page.afterRender = (_painter, frame) => this._placeCodex(frame);
+         this.node = this._page.node;
+     }
+ 
+@@ -37,10 +50,30 @@ export class BagPage {
+ 
+     public close(): void {
+         if (!this.isOpen) return;
++        this._codexPopup?.destroy();
++        this._codexPopup = null;
+         this._page.hide();
+         this._host.onClosed?.();
+     }
+ 
++    /** 寶物圖鑑入口（預覽開關）：畫面有留位置才掛共用按鈕；離開寶物頁籤或開著小視窗時藏起來 */
++    private _placeCodex(frame: UxFrame): void {
++        const slot = this._flow.modal ? undefined : this._codexSlot;
++        if (!slot) {
++            if (this._codexButton) this._codexButton.node.active = false;
++            return;
++        }
++        const view = { id: 'bag.treasure_codex', role: 'secondary', text: { literal: slot.label } } as const;
++        if (this._codexButton?.node.isValid) this._codexButton.update(view);
++        else this._codexButton = mountUiButton(this.node, view, (event) => {
++            const codex = event.type === 'press' ? this._host.treasureCodex?.() : undefined;
++            if (codex) this._codexPopup = openTreasureCodex(this.node, codex, this._host.lookup);
++        });
++        this._codexButton.node.active = true;
++        const s = frame.scale;
++        this._codexButton.place((slot.x + slot.w / 2 - frame.w / 2) * s, (frame.h / 2 - slot.y - slot.h / 2) * s, slot.w * s, slot.h * s);
++    }
++
+     public async act(action: string): Promise<void> {
+         const flow = this._flow;
+         try {
+diff --git a/assets/scripts/ui/coreux/GiftHint.ts b/assets/scripts/ui/coreux/GiftHint.ts
+new file mode 100644
+index 0000000000..e91dfa19c1
+--- /dev/null
++++ b/assets/scripts/ui/coreux/GiftHint.ts
+@@ -0,0 +1,42 @@
++// @spec-source → PROG-2-11378（送禮喜好提示；邏輯在 core/systems/GiftPreferenceHint.ts，預覽版 ?giftHint=1 才接上畫面）
++/**
++ * GiftHint — 送禮窗上的「好像喜歡○○」。好感越高揭露越多；酒與賭具一律不提示。
++ */
++import { giftPreferenceView, parseGiftPreferenceHintConfig } from '../../core/systems/GiftPreferenceHint';
++import { giftTasteOf } from '../../core/systems/GiftWorkAffection';
++import configJson from '../../../resources/data/gift-preference-hint.json';
++import { uxText, type UxLookup } from './UxText';
++
++export function giftHintEnabled(preview: boolean, search = ''): boolean {
++    return preview && /[?&]giftHint=1(&|$)/.test(search);
++}
++
++export const GIFTHINT_ZH: Readonly<Record<string, string>> = {
++    'life.gift.hint.like': '好像喜歡{0}',
++    'life.gift.hint.likes_all': '喜歡：{0}',
++    'life.gift.hint.dislikes_all': '不喜歡：{0}',
++    'life.gift.tag.weapon': '兵器', 'life.gift.tag.document': '文書', 'life.gift.tag.meat': '肉食', 'life.gift.tag.tea': '茶品',
++    'life.gift.tag.book': '典籍', 'life.gift.tag.music': '音律', 'life.gift.tag.horse': '名駒', 'life.gift.tag.food': '糧食點心',
++    'life.gift.tag.cloth': '布料飾物', 'life.gift.tag.craft': '器物工藝', 'life.gift.tag.toy': '玩偶小物', 'life.gift.tag.material': '原料木材',
++    'life.gift.tag.boat': '舟船', 'life.gift.tag.feather_fan': '羽扇', 'life.gift.tag.poetry': '詩詞',
++};
++
++const nameKey = (tag: string): string => `life.gift.tag.${tag.replace(/^tag_/, '')}`;
++
++/** 這位武將目前看得出來的喜好；好感不到或沒有可說的回 null */
++export function giftHintText(
++    generalId: string, affection: number, lookup?: UxLookup,
++    taste: { likes: readonly string[]; dislikes: readonly string[] } = giftTasteOf(generalId, []),
++): string | null {
++    const t = uxText(GIFTHINT_ZH, lookup);
++    // 沒有名稱的標籤（含酒、賭具）不顯示
++    const named = (tag: string): boolean => Object.prototype.hasOwnProperty.call(GIFTHINT_ZH, nameKey(tag));
++    const view = giftPreferenceView(taste, affection, parseGiftPreferenceHintConfig(configJson), named);
++    if (view.level === 1) return view.hintLike ? t('life.gift.hint.like', t(nameKey(view.hintLike))).replace('{tag}', t(nameKey(view.hintLike))) : null;
++    if (view.level !== 2) return null;
++    const list = (tags: readonly string[]): string => tags.filter(named).map((tag) => t(nameKey(tag))).join('、');
++    const parts: string[] = [];
++    if (list(view.likes)) parts.push(t('life.gift.hint.likes_all', list(view.likes)));
++    if (list(view.dislikes)) parts.push(t('life.gift.hint.dislikes_all', list(view.dislikes)));
++    return parts.length ? parts.join('　') : null;
++}
+diff --git a/assets/scripts/ui/coreux/StreetTalkLayout.ts b/assets/scripts/ui/coreux/StreetTalkLayout.ts
+index a76124acec..c6f6c45b74 100644
+--- a/assets/scripts/ui/coreux/StreetTalkLayout.ts
++++ b/assets/scripts/ui/coreux/StreetTalkLayout.ts
+@@ -46,6 +46,8 @@ export interface StreetGiftView {
+     page: number;
+     /** 按停用的送出後顯示的原因；沒有就不寫 */
+     reason?: string;
++    /** 看得出來的喜好；沒有就不寫 */
++    hint?: string;
+     listLabel: string;
+     emptyLabel: string;
+     makeLabel: string;
+@@ -70,8 +72,11 @@ export function streetGiftScreen(width: number, height: number, view: StreetGift
+         { k: 'head', id: view.headId, square: true, x: colX, y: sheet.y + 8, w: headH, h: headH },
+         { k: 'text', text: `${view.toLabel} ${view.name}`, size: p ? 20 : 40, bold: true, color: 'ink', x: colX + headH + 12, y: sheet.y + 8, w: colW - headH - 12, h: headH },
+     ];
+-    const top = sheet.y + headH + 16;
+     const reasonH = p ? 30 : 56;
++    // 喜好提示佔名字下方一段（直式留兩行）
++    const hintH = view.hint ? reasonH * (p ? 2 : 1) : 0;
++    if (view.hint) items.push({ k: 'text', text: view.hint, size, color: 'ink', align: 'center', x: colX, y: sheet.y + headH + 12, w: colW, h: hintH });
++    const top = sheet.y + headH + 16 + hintH;
+     const bottom = row.back.y - 8 - reasonH;
+     if (!view.works.length) {
+         items.push({ k: 'text', text: view.emptyLabel, size, color: 'ink', align: 'center', x: colX, y: top + 20, w: colW, h: s.bottom });
+diff --git a/assets/scripts/ui/coreux/TreasureCodexPopup.ts b/assets/scripts/ui/coreux/TreasureCodexPopup.ts
+new file mode 100644
+index 0000000000..7826e6856c
+--- /dev/null
++++ b/assets/scripts/ui/coreux/TreasureCodexPopup.ts
+@@ -0,0 +1,34 @@
++// @spec-source → 武將背包（倉庫）系統.md §E 第 10 項「寶物圖鑑」（BAG-08）
++/** TreasureCodexPopup — 寶物圖鑑彈窗（ui/kit）；內容在 TreasureCodexText。 */
++import type { Node } from 'cc';
++import type { TreasureCodexView } from '../../core/systems/TreasureCodex';
++import { mountUiPopup, type UiPopupHandle } from '../kit/UiPopup';
++import { uiInk, uiLabel, uiMaterial, uiNode, uiWrite } from '../kit/UiKitNodes';
++import { TREASURE_CODEX_ZH, treasureCodexText } from './TreasureCodexText';
++import { uxText, type UxLookup } from './UxText';
++
++export function openTreasureCodex(host: Node, codex: TreasureCodexView, lookup?: UxLookup): UiPopupHandle {
++    const t = uxText(TREASURE_CODEX_ZH, lookup);
++    const text = treasureCodexText(codex, lookup);
++    let body: Node | null = null;
++    const popup = mountUiPopup(host, {
++        key: 'treasure_codex', size: 'full', title: { literal: text.title },
++        buttons: [{ id: 'treasure_codex.close', role: 'primary', text: { literal: t('common.close') } }],
++        close: { corner: true, mask: false },
++    }, (event) => {
++        if (event.type === 'relayout') draw(event.width, event.height);
++        else if (event.type === 'close' || (event.type === 'press' && event.id === 'treasure_codex.close')) popup.destroy();
++    });
++    function draw(width: number, height: number): void {
++        body?.destroy();
++        body = uiNode(popup.content, 'Body');
++        const label = uiLabel(body, 'Text');
++        uiWrite(label, text.body, { x: 0, y: 0, w: width, h: height }, 17, true);
++        uiInk(label, uiMaterial(popup.node), false);
++    }
++    // 同鍵已開著時拿到原本那個，內容不重掛
++    if (popup.content.getChildByName('Body')) return popup;
++    const size = popup.contentSize();
++    draw(size.width, size.height);
++    return popup;
++}
+diff --git a/assets/scripts/ui/coreux/TreasureCodexText.ts b/assets/scripts/ui/coreux/TreasureCodexText.ts
+new file mode 100644
+index 0000000000..e8fa046c8c
+--- /dev/null
++++ b/assets/scripts/ui/coreux/TreasureCodexText.ts
+@@ -0,0 +1,44 @@
++// @spec-source → 武將背包（倉庫）系統.md §E 第 10 項「寶物圖鑑」（BAG-08）
++/** TreasureCodexText — 寶物圖鑑的文字（純 TS）；翻譯申請檔 i18n-requests/dc-51-treasure-codex.json 與備援表同值。 */
++import { ITEM_TREASURE } from '../../core/systems/ItemDef';
++import type { TreasureCodexEntry, TreasureCodexView } from '../../core/systems/TreasureCodex';
++import { uxText, type UxLookup } from './UxText';
++
++export const TREASURE_CODEX_ZH = {
++    'ui.treasureCodex.entry': '寶物圖鑑 {0}/{1}',
++    'ui.treasureCodex.title': '寶物圖鑑（{0}／{1}）',
++    'ui.treasureCodex.got': '◆ {0}：手上有 {1} 個',
++    'ui.treasureCodex.times': '紀錄內取得過 {0} 個',
++    'ui.treasureCodex.no_record': '曾取得，但沒有留下取得次數',
++    'ui.treasureCodex.locked': '◇ {0}：還沒拿到過',
++    'ui.treasureCodex.how.ITEM_TREASURE': '打勝仗有機會拿到，無期徒刑的俘虜也可能交出。',
++    'common.close': '關閉',
++} as const;
++
++/** 有查得到取得管道的寶物才寫；新寶物沒列就不寫 */
++const HOW: Readonly<Record<string, keyof typeof TREASURE_CODEX_ZH>> = {
++    [ITEM_TREASURE]: 'ui.treasureCodex.how.ITEM_TREASURE',
++};
++
++export function treasureCodexEntryLabel(view: TreasureCodexView, lookup?: UxLookup): string {
++    return uxText(TREASURE_CODEX_ZH, lookup)('ui.treasureCodex.entry', String(view.obtainedCount), String(view.totalCount));
++}
++
++function entryLines(entry: TreasureCodexEntry, lookup?: UxLookup): string[] {
++    const t = uxText(TREASURE_CODEX_ZH, lookup);
++    const key = `item.name.${entry.itemId}`;
++    const found = lookup?.(key);
++    const name = found && found !== key ? found : entry.name;
++    const head = entry.obtained ? t('ui.treasureCodex.got', name, String(entry.owned)) : t('ui.treasureCodex.locked', name);
++    const times = !entry.obtained ? [] : [entry.totalAcquired > 0 ? t('ui.treasureCodex.times', String(entry.totalAcquired)) : t('ui.treasureCodex.no_record')];
++    const how = HOW[entry.itemId];
++    return [head, ...times, ...(how ? [t(how)] : [])];
++}
++
++export function treasureCodexText(view: TreasureCodexView, lookup?: UxLookup): { title: string; body: string } {
++    const t = uxText(TREASURE_CODEX_ZH, lookup);
++    return {
++        title: t('ui.treasureCodex.title', String(view.obtainedCount), String(view.totalCount)),
++        body: view.entries.map((entry) => entryLines(entry, lookup).join('\n')).join('\n\n'),
++    };
++}
+diff --git a/assets/scripts/ui/family/MatchmakerDialog.ts b/assets/scripts/ui/family/MatchmakerDialog.ts
+new file mode 100644
+index 0000000000..32d129b3fd
+--- /dev/null
++++ b/assets/scripts/ui/family/MatchmakerDialog.ts
+@@ -0,0 +1,102 @@
++// @spec-source → 家族子嗣與血統總規格書 (doc_spec_1241) 3.1、3.2；PROG-2-9613
++/**
++ * MatchmakerDialog — 按「立即相看」後的說親彈窗。流程與扣款全走 MatchmakerDialogPresenter，這裡只畫。
++ */
++import { Node } from 'cc';
++import { isAdultAge } from '../../shared/rules/AgeGate';
++import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
++import { mountUiPopup, type UiPopupHandle } from '../kit/UiPopup';
++import { uiInk, uiLabel, uiMaterial, uiNode, uiPx, uiWrite } from '../kit/UiKitNodes';
++import type { UiButtonView } from '../kit/UiKitTypes';
++import { uxText, type UxLookup } from '../coreux/UxText';
++import type { MatchmakerDialogPresenter } from './MatchmakerDialogPresenter';
++
++export const MATCHMAKER_ZH: Readonly<Record<string, string>> = {
++    MATCHMAKER_FIRST_VISIT_TITLE: '紅娘叩門・喜結良緣',
++    MATCHMAKER_SPRING_VISIT_TITLE: '新春說親・良緣締結',
++    'ui.matchmaker.info': '聘禮 {0} 銀兩　現有 {1}　今年還能說 {2} 次',
++    MATCHMAKER_SILVER_LOW_WARNING: '家族銀兩不足，媒婆說她不賒帳',
++    'ui.matchmaker.used': '今年的說親名額已用完，明年請早',
++    'ui.matchmaker.full': '家中眷屬已滿，這回沒能成親',
++    'ui.matchmaker.confirm': '迎娶這位',
++    MATCHMAKER_ACTION_DECLINE: '稍後再議',
++    MATCHMAKER_GOTO_COMMERCE: '前往籌措銀兩',
++};
++
++/** 沒有符合年齡的人選時不開窗，回 null */
++export function openMatchmakerDialog(host: Node, presenter: MatchmakerDialogPresenter, lookup?: UxLookup): UiPopupHandle | null {
++    const t = uxText(MATCHMAKER_ZH, lookup);
++    // 年齡不明一律不列
++    const rows = presenter.candidates.map((c, index) => ({ c, index })).filter((r) => isAdultAge(r.c.age));
++    if (!rows.length) return null;
++    presenter.selectCandidate(rows[0].index);
++
++    const titleKey = presenter.promptType === 'first-visit' ? 'MATCHMAKER_FIRST_VISIT_TITLE' : 'MATCHMAKER_SPRING_VISIT_TITLE';
++    let body: Node | null = null;
++    let picks: UiButtonHandle[] = [];
++    let size = { width: 0, height: 0 };
++    let busy = false;
++
++    const footer = (): UiButtonView[] => {
++        const blocked = !presenter.canAfford ? 'MATCHMAKER_SILVER_LOW_WARNING' : presenter.remainingOffers <= 0 ? 'ui.matchmaker.used' : null;
++        const state: UiButtonView['state'] = busy ? { kind: 'busy' } : blocked ? { kind: 'disabled', reason: { literal: t(blocked) } } : { kind: 'normal' };
++        const list: UiButtonView[] = [
++            { id: 'matchmaker.confirm', role: 'primary', text: { literal: t('ui.matchmaker.confirm') }, state },
++            { id: 'matchmaker.later', role: 'secondary', text: { literal: t('MATCHMAKER_ACTION_DECLINE') } },
++        ];
++        if (!presenter.canAfford) list.push({ id: 'matchmaker.commerce', role: 'tertiary', text: { literal: t('MATCHMAKER_GOTO_COMMERCE') } });
++        return list;
++    };
++    const view = () => ({
++        key: 'matchmaker_offer', size: 'full' as const, title: { literal: t(titleKey) },
++        buttons: footer(), close: { corner: true, mask: false },
++    });
++
++    const close = (): void => {
++        for (const p of picks) p.destroy();
++        picks = [];
++        popup.destroy();
++        presenter.close();
++    };
++    const popup: UiPopupHandle = mountUiPopup(host, view(), (event) => {
++        if (event.type === 'relayout') { size = { width: event.width, height: event.height }; draw(); return; }
++        if (event.type === 'close') { close(); return; }
++        if (event.type !== 'press') return;
++        if (event.id === 'matchmaker.later') close();
++        else if (event.id === 'matchmaker.commerce') { close(); presenter.gotoCommerceTask(); }
++        else if (event.id === 'matchmaker.confirm' && !busy) {
++            busy = true;
++            popup.update(view());
++            // 成不成都關窗：結果由呼叫端提示，避免同一扇窗扣第二次
++            void presenter.confirmEnroll().then(close, close);
++        }
++    });
++
++    function draw(): void {
++        body?.destroy();
++        for (const p of picks) p.destroy();
++        body = uiNode(popup.content, 'Body');
++        const { width, height } = size;
++        const rowH = Math.min(uiPx(56), height / (rows.length + 2));
++        const gap = uiPx(8);
++        const info = uiLabel(body, 'Text');
++        const notice = !presenter.canAfford ? t('MATCHMAKER_SILVER_LOW_WARNING') : presenter.remainingOffers <= 0 ? t('ui.matchmaker.used') : '';
++        const line = t('ui.matchmaker.info', String(presenter.price), String(presenter.silverBalance), String(presenter.remainingOffers));
++        uiWrite(info, notice ? `${line}\n${notice}` : line, { x: 0, y: height / 2 - rowH, w: width, h: rowH * 2 }, 16, true);
++        uiInk(info, uiMaterial(popup.node), false);
++        picks = rows.map(({ c, index }, i) => {
++            const button = mountUiButton(body!, {
++                id: `matchmaker.pick${index}`, role: 'secondary', selected: presenter.selectedPick === index,
++                text: { literal: `${c.name}　${c.hint}` },
++            }, (event) => {
++                if (event.type !== 'press' || busy) return;
++                presenter.selectCandidate(index);
++                draw();
++            });
++            button.place(0, height / 2 - rowH * 2 - gap - rowH / 2 - i * (rowH + gap), width, rowH);
++            return button;
++        });
++    }
++    if (!popup.content.getChildByName('Body')) { size = popup.contentSize(); draw(); }
++    return popup;
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeGiftWindow.ts b/assets/scripts/ui/life/cocos/LifeGiftWindow.ts
+index 1081cc4b2a..5af6c4cb8c 100644
+--- a/assets/scripts/ui/life/cocos/LifeGiftWindow.ts
++++ b/assets/scripts/ui/life/cocos/LifeGiftWindow.ts
+@@ -6,6 +6,8 @@
+  */
+ import { confirmSeasonGift } from './LifeGiftSeasonConfirm';
+ import { Node } from 'cc';
++import { PREVIEW } from 'cc/env';
++import { giftHintEnabled, giftHintText } from '../../coreux/GiftHint';
+ import { services } from '../../../core/managers/ServiceLoader';
+ import { workDisplayName } from '../../../core/life/LifeWorks';
+ import { streetGiftScreen, type StreetGiftView } from '../../coreux/StreetTalkLayout';
+@@ -68,6 +70,7 @@ export function openLifeGiftWindow(parent: Node, o: LifeGiftWindowOptions): Life
+         works: services().session.lifeWorks.allWorks().filter((w) => !w.heirloom).map((w) => ({ uid: w.uid, label: workDisplayName(w) })),
+         selected,
+         page: index,
++        hint: hint(),
+         reason: needShown ? tr('life.talk.gift_need', '先選一件作品') : undefined,
+         listLabel: tr('life.talk.gift_list', '手上的作品'),
+         emptyLabel: tr('life.talk.gift_none_hint', '手上還沒有作品，先去做一件再來送。'),
+@@ -76,6 +79,12 @@ export function openLifeGiftWindow(parent: Node, o: LifeGiftWindowOptions): Life
+         backLabel: tr('life.talk.back', '返回'),
+     });
+ 
++    /** 預覽版 ?giftHint=1：依目前好感揭露喜好 */
++    function hint(): string | undefined {
++        if (!giftHintEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search)) return undefined;
++        return giftHintText(o.generalId, services().session.femaleSystemState.giftAffection[o.generalId] ?? 0, t) ?? undefined;
++    }
++
+     /** 名字：先看存檔的武將，沒有就用武將總表（同生活頁的取名） */
+     function generalName(id: string): string {
+         const hit = services().session.roster.find((g) => g.id === id)?.name;
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 3d9bae3bb5..f34a62dc7d 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -395,6 +395,7 @@ import type { RecruitLineSituation } from '../../core/dialogue/RecruitLineServic
+ import { LobbyGuideQueue, type LobbyGuideItem } from '../core/LobbyGuideQueue';
+ import { MATCHMAKER_FIRST_VISIT_SPEECH, MATCHMAKER_SPRING_VISIT_SPEECH } from '../../core/systems/MatchmakerGuideManager';
+ import { MatchmakerDialogPresenter } from '../family/MatchmakerDialogPresenter';
++import { openMatchmakerDialog } from '../family/MatchmakerDialog';
+ import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT } from '../../core/systems/AdultGate';
+ import type { MatchmakerOfferNotice } from '../../core/managers/GameSession';
+ import { installSageProgressTable } from '../../core/systems/SageFavor';
+@@ -909,7 +910,6 @@ export class LobbyScene extends Component {
+     /** 大廳通用導流隊列（PROG-2-9613）：晉升、媒人、年終典禮通用引導隊列 */
+     private readonly _guideQueue: LobbyGuideQueue = new LobbyGuideQueue();
+     private _youthVisitorId: string | null = null;
+-    private _activeMatchmakerPresenter: MatchmakerDialogPresenter | null = null;
+     /** 晉升解鎖大廳導流（PROG-2-9610）：晉升完成後若有新機能解鎖，由大廳武將頂金色驚嘆號引導並提供捷徑 */
+     private _pendingPromotionGuide: PromotionHallGuide | null = null;
+     /** 晉升導流「！」掛在哪位武將頭上；只有點這位才出導流泡泡，標記與泡泡必須同一人 */
+@@ -8425,30 +8425,30 @@ export class LobbyScene extends Component {
+ 
+     private _openMatchmakerDialog(notice: MatchmakerOfferNotice): void {
+         const session = services().session;
+-        const config = session.familyConfig;
+-        const price = config?.matchmakerPrice ?? 100;
+-        const silver = session.silverLedger.silverBalance();
++        // 用當下的狀態開窗：通知排隊期間名額、家主都可能變了
++        const offer = session.matchmakerOffer();
++        if (!offer.open) {
++            this._showToast(session.isAdultHousehold() ? offer.notice : this._householdNoticeText());
++            return;
++        }
++        const price = session.familyConfig?.matchmakerPrice ?? 100;
+         const presenter = new MatchmakerDialogPresenter({
+             promptType: notice.promptType,
+-            candidates: notice.candidates,
++            candidates: offer.candidates,
+             price,
+-            silverBalance: silver,
+-            remainingOffers: notice.remaining,
++            silverBalance: session.silverLedger.silverBalance(),
++            remainingOffers: offer.remaining,
+             onEnroll: async (pickIndex) => {
+-                const res = session.enrollMatchmakerSpouse(pickIndex);
++                const res = await session.spouseHost.enrollMatchmaker(pickIndex);
+                 if (res.ok) {
+-                    services().event.emit('SHOW_TOAST', {
+-                        message: services().i18n.tr('ui.lobby.toast.bond_formed', '良緣締結！{0}已成為主公家眷。', res.generalId ? (session.roster.find((g) => g.id === res.generalId)?.name ?? '') : ''),
+-                        duration: 3,
+-                    });
++                    this._showToast(services().i18n.tr('ui.lobby.toast.bond_formed', '良緣締結！{0}已成為主公家眷。', res.generalId ? (session.roster.find((g) => g.id === res.generalId)?.name ?? '') : ''));
+                     this._refreshWalletPreviewState();
+                 } else if (!session.isAdultHousehold()) {
+                     this._showToast(this._householdNoticeText());
+                 } else if (res.reason === 'silver-low') {
+-                    services().event.emit('SHOW_TOAST', {
+-                        message: services().i18n.tr('ui.lobby.toast.dowry_insufficient', '家族銀兩不足，媒婆說她不賒帳'),
+-                        duration: 3,
+-                    });
++                    this._showToast(services().i18n.tr('ui.lobby.toast.dowry_insufficient', '家族銀兩不足，媒婆說她不賒帳'));
++                } else if (res.reason === 'cap-reached') {
++                    this._showToast(services().i18n.tr('ui.matchmaker.full', '家中眷屬已滿，這回沒能成親'));
+                 }
+                 return res;
+             },
+@@ -8456,7 +8456,7 @@ export class LobbyScene extends Component {
+                 this._runCityHubAction('hallBoard');
+             },
+         });
+-        this._activeMatchmakerPresenter = presenter;
++        openMatchmakerDialog(this.node, presenter, (key, ...args) => services().i18n.t(key, ...args));
+     }
+ 
+     /** 預覽入口（外交畫面 QA 截圖）：直接開啟外交新畫面 */
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyStorageModel.ts b/assets/scripts/ui/scenes/lobby/LobbyStorageModel.ts
+index 72a63a1405..ad804cd972 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyStorageModel.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyStorageModel.ts
+@@ -5,9 +5,11 @@
+  * 擴容扣的是大廳錢包的靈玉（與大廳上方數字同一個），成功才發擴容道具。
+  */
+ import type { Node } from 'cc';
++import { PREVIEW } from 'cc/env';
+ import { WAREHOUSE_EXPANSION_ITEM, type GameSession } from '../../../core/managers/GameSession';
+ import { ITEM_LONGEVITY_PILL } from '../../../core/systems/ItemDef';
+ import { warehouseExpandGemCost } from '../../../core/systems/WarehouseCapacity';
++import { buildTreasureCodex, treasureCodexEnabled } from '../../../core/systems/TreasureCodex';
+ import { isWishReady } from '../../../core/systems/WishPool';
+ import { isAcademyClosedThisYear } from '../../core/FirstYearAcademyGate';
+ import { ownedLivingGenerals } from '../../core/OwnedRosterSource';
+@@ -64,6 +66,9 @@ export function bagHostOf(ctx: LobbyStorageContext): LobbyBagHost {
+         wishReady: () => wishReadyCount(ctx.session(), ctx.now()),
+         openWish: () => ctx.openWish(),
+         openShop: () => ctx.openShop(),
++        ...(treasureCodexEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search)
++            ? { treasureCodex: () => buildTreasureCodex(ctx.session().itemAcquisitionLog, ctx.session().inventory) }
++            : {}),
+         academyNextYear: () => isAcademyClosedThisYear(ctx.session()),
+         lookup: ctx.lookup,
+         bringToFront: (node) => ctx.bringToFront(node),
+diff --git a/i18n-requests/dc-48-gift-hint.json b/i18n-requests/dc-48-gift-hint.json
+new file mode 100644
+index 0000000000..2ed1c347e5
+--- /dev/null
++++ b/i18n-requests/dc-48-gift-hint.json
+@@ -0,0 +1,19 @@
++{
++  "task": "dc-48-gift-hint",
++  "requests": [
++    {
++      "key": "life.gift.hint.likes_all",
++      "zhTW": "喜歡：{0}",
++      "screen": "lobby",
++      "maxWidth": 6,
++      "note": "送禮窗的喜好提示"
++    },
++    {
++      "key": "life.gift.hint.dislikes_all",
++      "zhTW": "不喜歡：{0}",
++      "screen": "lobby",
++      "maxWidth": 7,
++      "note": "送禮窗的喜好提示"
++    }
++  ]
++}
+diff --git a/i18n-requests/dc-49-matchmaker-dialog.json b/i18n-requests/dc-49-matchmaker-dialog.json
+new file mode 100644
+index 0000000000..a58c85dfcc
+--- /dev/null
++++ b/i18n-requests/dc-49-matchmaker-dialog.json
+@@ -0,0 +1,33 @@
++{
++  "task": "dc-49-matchmaker-dialog",
++  "requests": [
++    {
++      "key": "ui.matchmaker.info",
++      "zhTW": "聘禮 {0} 銀兩　現有 {1}　今年還能說 {2} 次",
++      "screen": "lobby",
++      "maxWidth": 28,
++      "note": "媒人說親彈窗"
++    },
++    {
++      "key": "ui.matchmaker.used",
++      "zhTW": "今年的說親名額已用完，明年請早",
++      "screen": "lobby",
++      "maxWidth": 15,
++      "note": "媒人說親彈窗"
++    },
++    {
++      "key": "ui.matchmaker.full",
++      "zhTW": "家中眷屬已滿，這回沒能成親",
++      "screen": "lobby",
++      "maxWidth": 13,
++      "note": "媒人說親彈窗"
++    },
++    {
++      "key": "ui.matchmaker.confirm",
++      "zhTW": "迎娶這位",
++      "screen": "lobby",
++      "maxWidth": 6,
++      "note": "媒人說親彈窗"
++    }
++  ]
++}
+diff --git a/i18n-requests/dc-51-treasure-codex.json b/i18n-requests/dc-51-treasure-codex.json
+new file mode 100644
+index 0000000000..8fa1415fd1
+--- /dev/null
++++ b/i18n-requests/dc-51-treasure-codex.json
+@@ -0,0 +1,54 @@
++{
++  "task": "dc-51 背包寶物圖鑑（預覽版開關 ?treasureCodex=1，預設關）",
++  "requests": [
++    {
++      "key": "ui.treasureCodex.entry",
++      "zhTW": "寶物圖鑑 {0}/{1}",
++      "screen": "背包寶物圖鑑（預覽版開關）",
++      "maxWidth": 12,
++      "note": "背包寶物頁籤上的圖鑑入口鈕；{0}＝曾取得種數、{1}＝總種數"
++    },
++    {
++      "key": "ui.treasureCodex.title",
++      "zhTW": "寶物圖鑑（{0}／{1}）",
++      "screen": "背包寶物圖鑑（預覽版開關）",
++      "maxWidth": 14,
++      "note": "圖鑑彈窗標題"
++    },
++    {
++      "key": "ui.treasureCodex.got",
++      "zhTW": "◆ {0}：手上有 {1} 個",
++      "screen": "背包寶物圖鑑（預覽版開關）",
++      "maxWidth": 20,
++      "note": "曾取得；{0}＝寶物名、{1}＝目前持有數"
++    },
++    {
++      "key": "ui.treasureCodex.times",
++      "zhTW": "紀錄內取得過 {0} 個",
++      "screen": "背包寶物圖鑑（預覽版開關）",
++      "maxWidth": 16,
++      "note": "取得紀錄只留最近 200 筆，數字是紀錄內的累計"
++    },
++    {
++      "key": "ui.treasureCodex.no_record",
++      "zhTW": "曾取得，但沒有留下取得次數",
++      "screen": "背包寶物圖鑑（預覽版開關）",
++      "maxWidth": 16,
++      "note": "手上有但紀錄裡沒有（舊存檔）"
++    },
++    {
++      "key": "ui.treasureCodex.locked",
++      "zhTW": "◇ {0}：還沒拿到過",
++      "screen": "背包寶物圖鑑（預覽版開關）",
++      "maxWidth": 18,
++      "note": "{0}＝寶物名"
++    },
++    {
++      "key": "ui.treasureCodex.how.ITEM_TREASURE",
++      "zhTW": "打勝仗有機會拿到，無期徒刑的俘虜也可能交出。",
++      "screen": "背包寶物圖鑑（預覽版開關）",
++      "maxWidth": 24,
++      "note": "傳家寶物的取得管道"
++    }
++  ]
++}
+diff --git a/tests/GiftHint.test.ts b/tests/GiftHint.test.ts
+new file mode 100644
+index 0000000000..7c9b175c23
+--- /dev/null
++++ b/tests/GiftHint.test.ts
+@@ -0,0 +1,40 @@
++/** GiftHint.test.ts — 送禮窗喜好提示（?giftHint=1）。 */
++import { assert, TestSuite } from './TestRunner';
++import { giftHintEnabled, giftHintText } from '../assets/scripts/ui/coreux/GiftHint';
++import { streetGiftScreen, type StreetGiftView } from '../assets/scripts/ui/coreux/StreetTalkLayout';
++import prefsJson from '../assets/resources/data/life-profile.json';
++
++const taste = { likes: ['tag_wine', 'tag_book', 'tag_tea'], dislikes: ['tag_gambling', 'tag_meat'] };
++
++export function createGiftHintSuite(): TestSuite {
++    const suite = new TestSuite('GiftHint (送禮喜好提示)');
++
++    suite.test('開關只在預覽版；好感 30 露一項、60 露全部；酒與賭具不提', () => {
++        assert.isTrue(giftHintEnabled(true, '?giftHint=1'));
++        assert.isFalse(giftHintEnabled(false, '?giftHint=1'));
++        assert.isTrue(giftHintText('x', 29, undefined, taste) === null);
++        assert.equals('好像喜歡典籍', giftHintText('x', 30, undefined, taste));
++        assert.equals('喜歡：典籍、茶品　不喜歡：肉食', giftHintText('x', 60, undefined, taste));
++        assert.isTrue(giftHintText('x', 90, undefined, { likes: ['tag_wine'], dislikes: [] }) === null);
++    });
++
++    suite.test('現有武將資料讀得到喜好', () => {
++        const id = Object.keys((prefsJson as unknown as { generals: Record<string, unknown> }).generals)[0];
++        assert.isTrue((giftHintText(id.replace(/_/g, '-'), 100) ?? '').startsWith('喜歡：'), id);
++    });
++
++    suite.test('直橫向：提示在名字下方，不壓到清單', () => {
++        const view: StreetGiftView = {
++            toLabel: '送禮給', name: '甲', headId: 'x', works: [{ uid: 'w', label: '作品' }], selected: null, page: 0, hint: '喜歡：書冊',
++            listLabel: '手上的作品', emptyLabel: '-', makeLabel: '-', sendLabel: '送出', backLabel: '返回',
++        };
++        for (const [w, h] of [[390, 844], [844, 390]]) {
++            const items = streetGiftScreen(w, h, view).items as unknown as { k: string; text?: string; y: number; h: number }[];
++            const hint = items.find((i) => i.text === '喜歡：書冊')!;
++            const list = items.find((i) => i.text === '手上的作品')!;
++            assert.isTrue(hint.y + hint.h <= list.y, `${w} 重疊`);
++        }
++    });
++
++    return suite;
++}
+diff --git a/tests/MatchmakerDialog.test.ts b/tests/MatchmakerDialog.test.ts
+new file mode 100644
+index 0000000000..e81c1fe1c7
+--- /dev/null
++++ b/tests/MatchmakerDialog.test.ts
+@@ -0,0 +1,113 @@
++/** MatchmakerDialog.test.ts — 按「立即相看」真的開窗、選人、只扣一次。 */
++import { Node, UITransform } from 'cc';
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { withNodes } from './UiKit.test';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { openMatchmakerDialog } from '../assets/scripts/ui/family/MatchmakerDialog';
++import { MatchmakerDialogPresenter } from '../assets/scripts/ui/family/MatchmakerDialogPresenter';
++
++const ROOT = join(__dirname, '..');
++const readJson = (name: string): unknown => JSON.parse(readFileSync(join(ROOT, `assets/resources/data/${name}.json`), 'utf8'));
++const generals = readJson('generals') as GeneralConfig[];
++
++const find = (node: Node, name: string): Node | null => {
++    if (node.name === name) return node;
++    for (const child of node.children) {
++        const hit = find(child, name);
++        if (hit) return hit;
++    }
++    return null;
++};
++const tap = (root: Node, id: string): void => {
++    const button = find(root, `UiButton:${id}`);
++    assert.isTrue(!!button, `找不到 ${id}`);
++    button!.emit(Node.EventType.TOUCH_START);
++    button!.emit(Node.EventType.TOUCH_END);
++};
++const flush = async (): Promise<void> => { for (let i = 0; i < 20; i++) await Promise.resolve(); };
++
++/** 用真的大廳方法：排入引導 → 按「立即相看」 */
++async function acceptGuide(run: (ctx: { root: Node; session: GameSession; toasts: string[] }) => Promise<void>): Promise<void> {
++    const session = new GameSession(5);
++    session.setRosterStore(new InMemoryRosterStore());
++    session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++    session.setAutoSave(false);
++    session.setRandomSource(() => 0.5);
++    session.setGeneralTemplates(generals);
++    session.configureFamily(readJson('family-config'));
++    session.configureOccupancyMatrix(readJson('occupancy-matrix'));
++    await session.startNewGameWithStarters(5, generals, {});
++    const payload = await session.advanceSeason();
++    const notice = payload.matchmakerOfferNotice!;
++    assert.isTrue(!!notice, '要有媒人通知');
++
++    const loader = services() as unknown as Record<string, unknown>;
++    const old = Object.getOwnPropertyDescriptor(loader, 'session');
++    Object.defineProperty(loader, 'session', { configurable: true, get: () => session });
++    try {
++        await withNodes(async () => {
++            const root = new Node('Lobby');
++            root.addComponent(UITransform).setContentSize(390, 844);
++            const toasts: string[] = [];
++            const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++            const lobby = Object.create(LobbyScene.prototype) as Record<string, unknown>;
++            Object.defineProperty(lobby, 'node', { value: root });
++            let accept: (() => void) | null = null;
++            lobby._guideQueue = { enqueue: (item: { onAccept: () => void }) => { accept = item.onAccept; }, dequeue: () => undefined };
++            lobby._lobbyHall = null;
++            lobby._showToast = (message: string) => { toasts.push(message); };
++            lobby._refreshWalletPreviewState = () => undefined;
++            (lobby._enqueueMatchmakerGuide as (n: unknown) => void).call(lobby, notice);
++            accept!();
++            try { await run({ root, session, toasts }); }
++            finally { for (const child of [...root.children]) child.destroy(); }
++        });
++    } finally {
++        if (old) Object.defineProperty(loader, 'session', old); else Reflect.deleteProperty(loader, 'session');
++    }
++}
++
++export function createMatchmakerDialogSuite(): TestSuite {
++    const suite = new TestSuite('MatchmakerDialog (立即相看)');
++
++    suite.test('按立即相看出現彈窗；選第二位、連按只扣一次', () => acceptGuide(async ({ root, session, toasts }) => {
++        assert.isTrue(!!find(root, 'UiPopup:matchmaker_offer'), '沒有開窗');
++        const offer = session.matchmakerOffer();
++        const before = session.silverLedger.silverBalance();
++        const price = session.familyConfig!.matchmakerPrice!;
++        tap(root, 'matchmaker.pick1');
++        const confirm = find(root, 'UiButton:matchmaker.confirm')!;
++        for (let i = 0; i < 3; i++) { confirm.emit(Node.EventType.TOUCH_START); confirm.emit(Node.EventType.TOUCH_END); }
++        await flush();
++        assert.equals(before - price, session.silverLedger.silverBalance(), toasts.join('|'));
++        assert.equals(offer.remaining - 1, session.matchmakerOffer().remaining);
++        assert.isTrue(session.roster.some((g) => g.id === offer.candidates[1].generalId), '選的是第二位');
++    }));
++
++    suite.test('稍後再議不扣銀兩與次數', () => acceptGuide(async ({ root, session }) => {
++        const before = [session.silverLedger.silverBalance(), session.matchmakerOffer().remaining];
++        tap(root, 'matchmaker.later');
++        await flush();
++        assert.equals(before.join(), [session.silverLedger.silverBalance(), session.matchmakerOffer().remaining].join());
++    }));
++
++    suite.test('年齡不明或未成年的人選不列；全沒有就不開窗', () => withNodes(() => {
++        const host = new Node('Host');
++        host.addComponent(UITransform).setContentSize(844, 390);
++        const presenter = new MatchmakerDialogPresenter({
++            promptType: 'spring-visit', price: 100, silverBalance: 500, remainingOffers: 1,
++            candidates: [{ index: 0, generalId: 'a', name: '甲', ep: 1, hint: '-' }, { index: 1, generalId: 'b', name: '乙', ep: 1, hint: '-', age: 17 }],
++            onEnroll: async () => ({ ok: true }),
++        });
++        assert.isTrue(openMatchmakerDialog(host, presenter) === null);
++        assert.equals(0, host.children.length);
++    }));
++
++    return suite;
++}
+diff --git a/tests/TreasureCodex.test.ts b/tests/TreasureCodex.test.ts
+index d45d267a5c..ea3394f07b 100644
+--- a/tests/TreasureCodex.test.ts
++++ b/tests/TreasureCodex.test.ts
+@@ -6,7 +6,18 @@
+  * Unity 對照：像成就圖鑑，從取得 Log 與背包判斷亮燈，圖鑑頁本身不存任何狀態。
+  */
+ import { assert, TestSuite } from './TestRunner';
+-import { buildTreasureCodex } from '../assets/scripts/core/systems/TreasureCodex';
++import * as fs from 'fs';
++import * as path from 'path';
++import { buildTreasureCodex, treasureCodexEnabled } from '../assets/scripts/core/systems/TreasureCodex';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { BagFlow, type BagFlowHost } from '../assets/scripts/ui/coreux/BagFlow';
++import { TREASURE_CODEX_ZH, treasureCodexText } from '../assets/scripts/ui/coreux/TreasureCodexText';
++import { bagHostOf, type LobbyStorageContext } from '../assets/scripts/ui/scenes/lobby/LobbyStorageModel';
++import { Node, UITransform, Widget } from 'cc';
++import { BagPage } from '../assets/scripts/ui/coreux/BagPage';
++import { UxPainter } from '../assets/scripts/ui/coreux/UxPainter';
++import { checkUxScreen, UX_TEST_SIZES } from './coreux/uxScreenCheck';
++import { withNodes } from './UiKit.test';
+ import { ITEM_TREASURE, ITEM_REFRESH, PlayerInventory } from '../assets/scripts/core/systems/PlayerInventory';
+ import type { ItemAcquisitionRecord } from '../assets/scripts/core/systems/ItemAcquisitionLog';
+ import { ItemBagController } from '../assets/scripts/ui/core/ItemBagController';
+@@ -17,6 +28,14 @@ const LOG: ItemAcquisitionRecord[] = [
+     { itemId: ITEM_REFRESH, amount: 5, source: 'SHOP' },
+ ];
+ 
++function flowHost(inventory: PlayerInventory, codex = false): BagFlowHost {
++    return {
++        inventory: () => inventory, useItem: () => ({ ok: true, inventory }), now: () => 0,
++        openWish: () => undefined, openShop: () => undefined,
++        ...(codex ? { treasureCodex: () => buildTreasureCodex([], inventory) } : {}),
++    };
++}
++
+ export function createTreasureCodexSuite(): TestSuite {
+     const suite = new TestSuite('TreasureCodex (寶物圖鑑 BAG-08)');
+ 
+@@ -64,5 +83,99 @@ export function createTreasureCodexSuite(): TestSuite {
+         assert.equals('', controller.getFlowView().texts.bagMessage);
+     });
+ 
++    suite.test('預覽開關：預覽版且 ?treasureCodex=1 才開', () => {
++        assert.isTrue(treasureCodexEnabled(true, '?a=1&treasureCodex=1'));
++        assert.isFalse(treasureCodexEnabled(false, '?treasureCodex=1'));
++        assert.isFalse(treasureCodexEnabled(true, '?treasureCodex=10'));
++        assert.isFalse(treasureCodexEnabled(true, ''));
++    });
++
++    suite.test('沒開旗標時大廳不給圖鑑，背包寶物頁沒有入口也不留位置', async () => {
++        const session = new GameSession(1);
++        const host = bagHostOf({ session: () => session, lookup: (key: string) => key } as unknown as LobbyStorageContext);
++        assert.isTrue(host.treasureCodex === undefined);
++        const flow = new BagFlow(flowHost({ [ITEM_TREASURE]: 1 }));
++        await flow.act('tab:5');
++        const screen = flow.draw(1920, 1080);
++        assert.isTrue(screen.codex === undefined);
++        assert.isTrue(flow.view(8).codex === undefined);
++    });
++
++    suite.test('開著時只有寶物頁籤有入口，空背包也有', async () => {
++        const flow = new BagFlow(flowHost({}, true));
++        assert.isTrue(flow.draw(1920, 1080).codex === undefined);
++        await flow.act('tab:5');
++        assert.equals('寶物圖鑑 0/1', flow.draw(1920, 1080).codex?.label);
++        await flow.act('tab:1');
++        assert.isTrue(flow.draw(1920, 1080).codex === undefined);
++    });
++
++    suite.test('各種螢幕：入口位置不出界、不蓋到格子與字', async () => {
++        const errors: string[] = [];
++        for (const items of [{}, { [ITEM_TREASURE]: 12 }] as PlayerInventory[]) {
++            const flow = new BagFlow(flowHost(items, true));
++            await flow.act('tab:5');
++            for (const size of UX_TEST_SIZES) {
++                const screen = flow.draw(size.w, size.h, size.insets);
++                const slot = screen.codex!;
++                errors.push(...checkUxScreen(size, screen.frame, [...screen.items, { k: 'button', name: 'CodexSlot', action: 'codex', style: 'dark', label: slot.label, size: 14, x: slot.x, y: slot.y, w: slot.w, h: slot.h }]));
++            }
++        }
++        assert.equals('', errors.slice(0, 12).join('\n'));
++    });
++
++    suite.test('入庫紀錄接得上圖鑑文字：取得過、舊檔持有、沒拿過', async () => {
++        const session = new GameSession(1);
++        const read = () => treasureCodexText(buildTreasureCodex(session.itemAcquisitionLog, session.inventory));
++        assert.isTrue(read().body.includes('◇ 傳家寶物：還沒拿到過'));
++        await session.addItem(ITEM_TREASURE, 2, 'DROP');
++        assert.equals('寶物圖鑑（1／1）', read().title);
++        assert.isTrue(read().body.includes('手上有 2 個\n紀錄內取得過 2 個'));
++        const old = treasureCodexText(buildTreasureCodex([], { [ITEM_TREASURE]: 1 }));
++        assert.isTrue(old.body.includes('沒有留下取得次數'));
++    });
++
++    suite.test('背包頁：寶物頁籤掛出共用按鈕，按下開圖鑑彈窗；換頁籤藏起、關背包一起收掉', () => withNodes(async () => {
++        // 共用替身畫不出 UxPainter，這裡只看頁面上多掛的節點
++        const paint = UxPainter.prototype as unknown as { render: unknown; clear: unknown };
++        const widget = Widget.prototype as unknown as { updateAlignment?: unknown };
++        const old = { render: paint.render, clear: paint.clear, align: widget.updateAlignment };
++        paint.render = () => undefined;
++        paint.clear = () => undefined;
++        widget.updateAlignment = () => undefined;
++        try {
++            const parent = new Node('root');
++            parent.addComponent(UITransform).setContentSize(1920, 1080);
++            const page = new BagPage(parent, flowHost({ [ITEM_TREASURE]: 1 }, true));
++            const shown = (prefix: string) => page.node.children.filter((c) => c.name.startsWith(prefix) && c.isValid && c.active);
++            page.open();
++            assert.equals(0, shown('UiButton:').length);
++            await page.act('tab:5');
++            const [entry] = shown('UiButton:');
++            assert.isTrue(!!entry, '寶物頁籤要有圖鑑鈕');
++            entry.emit(Node.EventType.TOUCH_START);
++            entry.emit(Node.EventType.TOUCH_END);
++            assert.equals(1, shown('UiPopup:treasure_codex').length);
++            page.close();
++            assert.equals(0, shown('UiPopup:').length);
++            page.open();
++            await page.act('tab:5');
++            await page.act('tab:0');
++            assert.equals(0, shown('UiButton:').length);
++            page.close();
++        } finally {
++            paint.render = old.render;
++            paint.clear = old.clear;
++            widget.updateAlignment = old.align;
++        }
++    }));
++
++    suite.test('翻譯申請檔與備援表同值', () => {
++        const json = (rel: string) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', rel), 'utf8'));
++        const asked = new Map<string, string>(json('i18n-requests/dc-51-treasure-codex.json').requests.map((r: { key: string; zhTW: string }): [string, string] => [r.key, r.zhTW]));
++        const zh = json('assets/resources/i18n/zh-TW.json');
++        for (const [key, text] of Object.entries(TREASURE_CODEX_ZH)) assert.equals(text, asked.get(key) ?? zh[key], key);
++    });
++
+     return suite;
+ }

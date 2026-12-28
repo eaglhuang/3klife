@@ -28,3 +28,9 @@ patch：../patch/dc-55-codex-tabs.patch
 - 有回應：選中的分頁鈕亮起、標題換成該頁已得／總數、頁碼更新；首末頁翻頁鈕停用。
 - 接得上：練到成品、市集買到、結義或首勝後，下次打開就亮。裝備頁缺取得管道，這段接不上。
 - 可調：產地列幾城（CITY_LIMIT）、字級與兩欄門檻（CodexTabsLayout）、名產清單跟著城市資料、信物跟著 SHELF。
+
+## 2026-12-28 改版（以 r16 為底）
+- 套法：r16（r13→r14→r15→r16）→ `docs/patches/r16-dc-48-49-51.patch` → `docs/patches/r16-dc-55-codex-tabs.patch`。取代先前的 dc-55 補丁。
+- 裝備分頁依指示不顯示（`SHOW_GEAR_TAB = false`），資料與程式保留。
+- 信物頁合併收藏庫已寫進存檔的件（拿過不收回）。是直接讀 liveKeepsakeStore 寫的同一份 collectionState，只讀不寫；收錄動作本身仍只在 ?keepsake=1 開著時發生。
+- 聚焦測試、四守門、api／resource bypass、i18n 申請、tsc 0、全檔型別 356。
