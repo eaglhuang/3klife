@@ -3,7 +3,7 @@
  * (a) 不被判成新首年流程；(b) 可出戰名單；(c) 主將可出戰；
  * (d) 空 deck 出戰要有可顯示的原因（目前若靜默，此測試失敗，不放寬斷言）；
  * (e) 一鍵最佳陣容補上 deck 後出戰能進戰場。
- * 存檔來源：環境變數 V64_SAVE_DIR，預設為 scratchpad\saves（不在 repo 內）。
+ * 存檔來源：tests/fixtures/v64-saves/（公開倉庫，只放已確認無個資的存檔）。
  */
 import * as fs from 'fs';
 import * as path from 'path';
@@ -15,7 +15,6 @@ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { configureFirstYearFlow, isFirstYearReworkOn } from '../assets/scripts/core/systems/FirstYearFlow';
 import { SortieSetupController } from '../assets/scripts/ui/core/SortieSetupController';
 import { SortieLoadoutGate } from '../assets/scripts/shared/BattleEntryParams';
-import { confirmSortieSetup, type LobbySortieSetupContext } from '../assets/scripts/ui/scenes/lobby/LobbySortieSetup';
 import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import { TROOP_COUNTER_MAP } from '../assets/scripts/core/config/Constants';
 import { buildTallyCardCatalog } from '../assets/scripts/core/config/TallyCardCatalog';
@@ -24,7 +23,7 @@ import { parsePreBattleWeights } from '../assets/scripts/core/systems/PreBattleR
 import { zhTwLookup } from './SortieZhTwLookup';
 
 const ROOT = path.join(__dirname, '..');
-const SAVE_DIR = process.env.V64_SAVE_DIR ?? 'C:/Users/User/AppData/Local/Temp/claude/24b210bbfa013a93/5cac8c74-9409-4f46-88fd-83a78d8475ba/scratchpad/saves';
+const SAVE_DIR = path.join(__dirname, 'fixtures', 'v64-saves');
 const SAVES = ['world-v64-y1-summer.json', 'world-v64-y3-spring.json'] as const;
 const EXPECTED_SORTIE = ['gan-ning', 'sun-ce', 'wei-yan', 'xiahou-dun', 'zhang-fei', 'zhang-he', 'zhao-yun'];
 const COMMANDER = 'zhang-fei';
@@ -70,7 +69,14 @@ function controllerFor(session: GameSession): SortieSetupController {
 }
 
 /** 出戰按鈕（btnConfirmSortie）接的是 confirmSortieSetup；這裡只替換戰場入口的兩個呼叫點 */
-function confirmCtx(session: GameSession, ctrl: SortieSetupController): { ctx: LobbySortieSetupContext; enters: () => number } {
+/** 出征畫面檔改用 require 載入（頂層 import 會把整串畫面檔拉進型別檢查） */
+function confirmSortieSetup(ctx: unknown): void {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const mod = require('../assets/scripts/ui/scenes/lobby/LobbySortieSetup') as { confirmSortieSetup: (c: unknown) => void };
+    mod.confirmSortieSetup(ctx);
+}
+
+function confirmCtx(session: GameSession, ctrl: SortieSetupController): { ctx: unknown; enters: () => number } {
     let enters = 0;
     const ctx = {
         generals: session.roster,
@@ -91,7 +97,7 @@ function confirmCtx(session: GameSession, ctrl: SortieSetupController): { ctx: L
         sortieHost: null,
         sortie: ctrl,
         comboRoster: null,
-    } as unknown as LobbySortieSetupContext;
+    };
     return { ctx, enters: () => enters };
 }
 
