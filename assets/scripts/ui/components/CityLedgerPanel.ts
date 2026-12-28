@@ -136,9 +136,9 @@ export class CityLedgerPanel {
         makeLabel(top, tr('city_ledger.season_label', '本季：{0}').replace('{0}', seasonName), W / 2 - PAD, TOP_H / 2 - 18, 'r', FONT, COLOR_SUB);
         const t = ledgerTotals(this.snapshot.rows);
         const cols = [
-            { label: tr('city_ledger.col.gold', '金'), now: t.now.gold, delta: t.vsLastSeason.gold, next: t.nextEstimate.gold },
-            { label: tr('city_ledger.col.grain', '糧'), now: t.now.grain, delta: t.vsLastSeason.grain, next: t.nextEstimate.grain },
-            { label: tr('city_ledger.col.troops', '兵'), now: t.now.troops, delta: t.vsLastSeason.troops, next: t.nextEstimate.troops },
+            { label: tr('ui.resource.gold', '金'), now: t.now.gold, delta: t.vsLastSeason.gold, next: t.nextEstimate.gold },
+            { label: tr('battle.glyph.food', '糧'), now: t.now.grain, delta: t.vsLastSeason.grain, next: t.nextEstimate.grain },
+            { label: tr('battle.glyph.troops', '兵'), now: t.now.troops, delta: t.vsLastSeason.troops, next: t.nextEstimate.troops },
             { label: tr('city_ledger.col.pop', '人口'), now: t.now.pop, delta: t.vsLastSeason.pop, next: t.nextEstimate.pop },
         ];
         const colW = (W - PAD * 2) / cols.length;
