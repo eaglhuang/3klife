@@ -274,7 +274,10 @@ export const GENERIC_MAJOR_LINES: Record<RedLetterMajorKind, string> = {
 const MAJOR_NO_JOKE: ReadonlySet<RedLetterMajorKind> = new Set<RedLetterMajorKind>(['funeral', 'battle-loss', 'city-lost']);
 /** 不可有玩笑、熱絡、邀約、貼圖、輕快語氣的字（喪事、敗仗的信用；不含在句內會被扣的「想起」等語） */
 const NO_JOKE_BAD_RE = /哈|呵|超|帶勁|痛快|糕|點心|吃|玩|熱鬧|過癮|逗|斗笠|炫耀|雜耍|！|!|想起|忽然|好幾天|沒收到|\{(smile|wink|sweat|think|sparkle|tea)\}/;
-function quietOkForNoJoke(s: { text: string; tone: RedLetterTone }): boolean {
+export function isQuietMajorKind(kind: RedLetterMajorKind): boolean {
+    return MAJOR_NO_JOKE.has(kind);
+}
+export function quietOkForNoJoke(s: { text: string; tone: RedLetterTone }): boolean {
     // 只收calm／tender／gentle（warm 與熱絡語氣一律不進喪事、敗仗的信）
     const quietTone = s.tone === 'calm' || s.tone === 'tender' || (s.tone as string) === 'gentle';
     return quietTone && !NO_JOKE_BAD_RE.test(s.text) && !INVITE_RE.test(s.text);
@@ -683,11 +686,15 @@ function composeMainLine(input: RedLetterComposeInput): RedLetterComposeResult {
     mainLines.push({ slot: 'body', segId: `main.${situation.personId}.${situation.seq}`, text: body, reason });
     segIds.push(`main.${situation.personId}.${situation.seq}`);
     // 近四季有互動但主線原文沒提到：從已勾的事件補一段往事（同一人的往事段池）
+    // 喪事、敗仗那封補的往事段也只收安靜句（與拼信同一條 quietOkForNoJoke 規則）
+    const quietMain = majorKey !== null && !!input.major && MAJOR_NO_JOKE.has(input.major.kind);
+    const supSeg = (s: RedLetterSegmentEntry, k: RedLetterEventKind): boolean =>
+        s.needs === 'event' && s.event === k && isLive(s) && (!quietMain || quietOkForNoJoke(s));
     const supEvents = situation.events.filter((k) => memoryCountOf(history, k) < MEMORY_MAX_LETTERS && !forbidMain.has(`ev:${k}`)
-        && people?.memory.some((s) => s.needs === 'event' && s.event === k && isLive(s)));
+        && people?.memory.some((s) => supSeg(s, k)));
     if (plan && level !== 'cold' && supEvents.length > 0 && usedEvents.length === 0 && people) {
         const ev = pick(supEvents, input.rng);
-        const cands = people.memory.filter((s) => s.needs === 'event' && s.event === ev && isLive(s));
+        const cands = people.memory.filter((s) => supSeg(s, ev));
         if (cands.length > 0) {
             const seg = pick(cands, input.rng);
             let mtext = seg.text;
@@ -922,6 +929,11 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             const majorPool = attLevel === 'close' ? extras.major.filter((s) => !recentIds.has(s.id)) : extras.major;
             const cands = majorCandidates(majorPool, major!.kind, attLevel);
             const fresh = cands.filter((s) => s.id.startsWith('major.generic.') || !recentIds.has(s.id));
+            // 專屬句近期都用過：改用通用事實句（第 8 點），大事不漏提
+            if (fresh.length === 0) {
+                const generic = majorCandidates([], major!.kind, attLevel);
+                fresh.push(...generic.filter((s) => !recentIds.has(s.id)));
+            }
             if (fresh.length > 0) {
                 const seg = pick(fresh, rng);
                 picks.push({ slot: 'major', seg, reason: `重大事件=${major!.kind}（發生於第 ${major!.day} 日，未提過；四季內優先）` });
@@ -969,17 +981,21 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         const plainCount = picks.filter((p) => p.slot !== 'major' && p.slot !== 'recent').length;
         if (plan && optional && !(slot === 'reply' && mustReply) && plainCount >= cap - (hasClose ? 1 : 0)) continue;
         // 段數上限（非冷淡、非喪事日常信）：可選段要留得下後面必有的段（開頭已在、近況、結尾、大事、最近互動），否則不放，避免事後拿掉段讓語氣鏈對不上
-        if (plan && attLevel !== 'cold' && !quietLetter && optional && !(slot === 'reply' && mustReply)) {
+        // 總PM 12/29 裁定「最多 5 段」：回法一定要有（裁定③），回法池沒挑到時稍後會補中性回法，這裡先替它留一格
+        if (attLevel !== 'cold' && !quietLetter && optional && !(slot === 'reply' && mustReply)) {
             const idx = steps.indexOf(step);
             const laterFixed = steps.slice(idx + 1).filter((x) => (x === 'status' && !statusOptional) || x === 'close' || x === 'major' || x === 'recent').length;
-            if (picks.length + 1 + laterFixed > DAILY_MAX_LINES) continue;
+            const replyAt0 = steps.indexOf('reply');
+            const bareReply = mustReply && replyAt0 >= 0 && replyAt0 < idx && !picks.some((p) => p.slot === 'reply') ? 1 : 0;
+            if (picks.length + 1 + laterFixed + bareReply > DAILY_MAX_LINES) continue;
         }
 
         const needsOk = (s: RedLetterSegmentEntry): boolean => {
             if (slot === 'memory') {
                 return memoryEvent ? s.needs === 'event' && (!s.event || s.event === memoryEvent) : s.needs === 'none';
             }
-            if (slot === 'reply') return prevLine !== null ? s.needs === 'prev' : false;
+            // 回法反應句用完（prevLine 為空字串）時回應句不會輸出，也不可佔語氣鏈（否則下一段接的是看不見的語氣）
+            if (slot === 'reply') return prevLine ? s.needs === 'prev' : false;
             return true;
         };
         // 態度段：冷淡只用 cold 段；其餘態度可用無標籤段與同態度段；舊行為不用任何態度段
