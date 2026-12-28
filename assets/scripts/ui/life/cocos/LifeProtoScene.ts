@@ -53,7 +53,7 @@ import type { StreetEventApplyDeps, StreetEventApplyResult } from '../LifeStreet
 import { resolveSpringGift, springGiftSeasonTaken, Y2_SPRING_GIFTS } from '../../../core/systems/Y2SpringGifts';
 import type { SpringGiftContext, SpringGiftOffer } from '../../../core/systems/Y2SpringGifts';
 import { mainTroopTypeOf } from '../../../core/systems/TigerTally';
-import { springStreetEventPack } from '../LifeSpringStreetEvent';
+import { springStreetEventPack, applySpringStreetOutcome } from '../LifeSpringStreetEvent';
 import { dayKeyOf, hashSeed } from '../LifeStreetEventModel';
 import type { StreetEventData, StreetEventState } from '../LifeStreetEventModel';
 
@@ -6583,7 +6583,7 @@ export class LifeProtoScene extends Component {
         const flagSet = (key: string) => session.springGiftContext().flagSet(key);
         if (flagSet(offer.flagKey) || springGiftSeasonTaken(flagSet)) return none;
         session.setStoryFlag(offer.flagKey, true);
-        const result = await applyStreetEventOutcome(o, this.streetEventDeps(offer.childId));
+        const result = await applySpringStreetOutcome(offer, o, this.streetEventDeps(offer.childId), session.springFriendshipLedger());
         if (!result.applied) session.setStoryFlag(offer.flagKey, false);
         return result;
     }

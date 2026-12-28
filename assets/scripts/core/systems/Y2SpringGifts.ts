@@ -54,6 +54,8 @@ export const SPRING_GIFT_FRIENDSHIP_CAP = 8;
 export const SPRING_GIFT_CHILD_BOND_CAP = 3;
 /** 沒有交情對象（沒人在場）時，交情改給的銀兩 */
 export const SPRING_GIFT_NO_TARGET_SILVER = 20;
+/** 同一武將同一季交情上限（春季件累計；1229 裁定） */
+export const SPRING_GIFT_SEASON_FRIENDSHIP_CAP = 20;
 
 export const Y2_SPRING_GIFTS: readonly SpringGiftDef[] = [
     {
@@ -211,4 +213,43 @@ export function springGiftEffectForSettle(effect: SpringGiftEffect): SpringGiftE
 /** 體力夠不夠付這個選項（交情對象體力現值＋體力效果 ≥ 0）；沒有體力花費的選項一律夠 */
 export function springGiftStaminaOk(effect: SpringGiftEffect, vitality: number): boolean {
     return (effect.stamina ?? 0) >= 0 || vitality + (effect.stamina ?? 0) >= 0;
+}
+
+/**
+ * 春季交情季上限帳：同一武將同一季的春季件交情累計，不超過 SPRING_GIFT_SEASON_FRIENDSHIP_CAP。
+ * seasonOf 為可注入的季別取得函式（正式＝GameClock 的 totalSeasonsElapsed）。
+ * TODO(friendshipSeason)：目前只在記憶體內，存檔欄位 friendshipSeason（選填）尚未加入；
+ * 欄位定案後，存讀要帶這本帳，讀檔時季別不同就視為歸零。本帳不寫 SAVE_VERSION。
+ */
+export class SpringFriendshipSeasonLedger {
+    private _seasonOf: () => number;
+    private _gains: Map<string, { season: number; total: number }> = new Map();
+
+    constructor(seasonOf: () => number = () => 0) {
+        this._seasonOf = seasonOf;
+    }
+
+    /** 換掉季別來源（測試 stub 或之後接存檔用） */
+    public setSeasonSource(seasonOf: () => number): void {
+        this._seasonOf = seasonOf;
+    }
+
+    /** 本季已累計的春季交情 */
+    public gainedThisSeason(generalId: string): number {
+        const rec = this._gains.get(generalId);
+        return rec && rec.season === this._seasonOf() ? rec.total : 0;
+    }
+
+    /** 這次最多還能給的交情（只夾正值；負值原樣回傳） */
+    public allowedGain(generalId: string, delta: number): number {
+        if (delta <= 0) return delta;
+        return Math.max(0, Math.min(delta, SPRING_GIFT_SEASON_FRIENDSHIP_CAP - this.gainedThisSeason(generalId)));
+    }
+
+    /** 入帳後記帳（只記正值） */
+    public record(generalId: string, delta: number): void {
+        if (!generalId || delta <= 0) return;
+        const season = this._seasonOf();
+        this._gains.set(generalId, { season, total: this.gainedThisSeason(generalId) + delta });
+    }
 }

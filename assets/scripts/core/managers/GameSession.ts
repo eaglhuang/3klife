@@ -185,6 +185,7 @@ import { registerBloodlineNames } from '../utils/PlayerFacingText';
 import seasonStoryData from '../../../resources/data/season-story-events.json';
 import { pickSeasonStoryEvents, seasonStoryId, type SeasonStoryCard, type SeasonStoryFriend, type SeasonStoryTable } from '../systems/SeasonStoryEvents';
 import type { SpringGiftContext } from '../systems/Y2SpringGifts';
+import { SpringFriendshipSeasonLedger } from '../systems/Y2SpringGifts';
 import { buildMercenaryPoolRows, filterPoolGeneralIds, type MercenaryPoolRow } from '../systems/MercenaryPoolPresenter';
 import { fallenOfficerOrigins } from '../systems/FallenOfficerMarket';
 import { acknowledgeOnboardingSegment, completeSortieHint, FRESH_ONBOARDING, normalizeOnboardingState, OnboardingResult, OnboardingState } from '../systems/OnboardingTutorial';
@@ -1180,6 +1181,8 @@ export class GameSession implements AcademyRecordPort {
     private readonly _firstYearSaveHook = setFirstYearSaveSource(() => this.isReworkSave());
 
     private _clock = new GameClock();
+    /** 春季件交情本季上限帳（同一武將同一季 ≤ 20）；季別來源＝GameClock，可用 springFriendshipLedger().setSeasonSource 注入。TODO(friendshipSeason)：尚未存檔 */
+    private _springFriendshipLedger = new SpringFriendshipSeasonLedger(() => this._clock.state.totalSeasonsElapsed);
     /** 單場戰報快照（PROG-2-0951）：只保留最近一場，記憶體內，不寫入存檔 */
     private _battleSerial = 0;
     /** 最近結算過的戰鬥識別碼：擋同一場重複入帳；跟結算一起進存檔，讓中途暫存不能把打完的場再接回來 */
@@ -7040,6 +7043,11 @@ export class GameSession implements AcademyRecordPort {
             flagSet: (key) => this._storyMeta.flags[key] === true,
             fallbackGeneralIds,
         };
+    }
+
+    /** 春季件交情本季上限帳（見 SpringFriendshipSeasonLedger） */
+    public springFriendshipLedger(): SpringFriendshipSeasonLedger {
+        return this._springFriendshipLedger;
     }
 
     /** 寫入劇情旗標（storyMeta.flags）；不存檔，由呼叫端存檔。value=false 用來撤銷剛寫入的旗標 */

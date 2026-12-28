@@ -7,9 +7,11 @@
  * reply_none 只在沒有交情對象時用（台詞不帶 {name}）。
  * 狀態的 generalId：交情對象（沒人在場為空字串，模型允許）；day＝今天，resolved＝false。
  */
-import type { SpringGiftOffer } from '../../core/systems/Y2SpringGifts';
+import type { SpringGiftOffer, SpringFriendshipSeasonLedger } from '../../core/systems/Y2SpringGifts';
 import { STREET_EVENT_SCHEMA } from './LifeStreetEventModel';
-import type { StreetEvent, StreetEventChoice, StreetEventData, StreetEventState } from './LifeStreetEventModel';
+import type { StreetEvent, StreetEventChoice, StreetEventData, StreetEventState, StreetEventOutcome } from './LifeStreetEventModel';
+import { applyStreetEventOutcome } from './LifeStreetEventApply';
+import type { StreetEventApplyDeps, StreetEventApplyResult } from './LifeStreetEventApply';
 
 const KEY_OF: Readonly<Record<SpringGiftOffer['eventId'], string>> = {
     'Y2-SP-01': 'sp01',
@@ -46,4 +48,22 @@ export function springStreetEventPack(offer: SpringGiftOffer, dayKey: string): S
     };
     const state: StreetEventState = { day: dayKey, eventId: offer.eventId, generalId: offer.targetId ?? '', resolved: false };
     return { data, state };
+}
+
+/**
+ * 春季小事結算（街頭小事同一條路）：交情先夾住同一武將同一季上限 20，再走 applyStreetEventOutcome；
+ * 生效後才記帳。沒有交情對象（沒人在場）時交情已改銀兩，不計入上限。
+ */
+export async function applySpringStreetOutcome(
+    offer: SpringGiftOffer,
+    o: StreetEventOutcome,
+    deps: StreetEventApplyDeps,
+    ledger: SpringFriendshipSeasonLedger,
+): Promise<StreetEventApplyResult> {
+    const raw = o.effect.friendship ?? 0;
+    const allowed = offer.targetId && raw > 0 ? ledger.allowedGain(offer.targetId, raw) : raw;
+    const capped: StreetEventOutcome = raw > 0 && allowed !== raw ? { ...o, effect: { ...o.effect, friendship: allowed } } : o;
+    const result = await applyStreetEventOutcome(capped, deps);
+    if (result.applied && offer.targetId && allowed > 0) ledger.record(offer.targetId, allowed);
+    return result;
 }
