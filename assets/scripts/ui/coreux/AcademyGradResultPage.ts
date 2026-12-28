@@ -21,7 +21,7 @@ export class AcademyGradResultPage {
     /** 上次 sync 是否要求顯示（轉向時據此決定要不要重畫） */
     private _open = false;
     private _press: (action: string) => void = () => undefined;
-    private _panel: 'recap' | 'shop' | 'detail' | undefined;
+    private _panel: 'recap' | 'shop' | 'detail' | 'rules' | undefined;
     private _pageNo = 0;
 
     constructor(private readonly _enabled: boolean = ACADEMY_MOBILE_UI_ON, private readonly _factory: AcademyGradResultPageFactory = uxPage) {}
@@ -55,8 +55,8 @@ export class AcademyGradResultPage {
     }
 
     public onAction(action: string): void {
-        const open = /^open:(recap|shop|detail)$/.exec(action);
-        if (open) { this._panel = open[1] as 'recap' | 'shop' | 'detail'; this._pageNo = 0; }
+        const open = /^open:(recap|shop|detail|rules)$/.exec(action);
+        if (open) { this._panel = open[1] as 'recap' | 'shop' | 'detail' | 'rules'; this._pageNo = 0; }
         else if (action === 'panel:close') this._panel = undefined;
         // 按鈕到首末頁會停用，版面端另外夾回範圍
         else if (action === 'panel:prev') this._pageNo = Math.max(0, this._pageNo - 1);

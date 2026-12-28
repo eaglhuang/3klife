@@ -16,18 +16,38 @@ import { ACADEMY_MOBILE_UI_ON } from './AcademyMobileTypes';
 
 export const ACADEMY_GRAD_BG = 'life/scenes/edu_academy';
 
-export interface AcademyGradStat { label: string; value: number; pct: number; /** str／lea／int／pol／cha；手機版用來上色，沒給＝依順序 */ key?: string }
+export interface AcademyGradStat {
+    label: string; value: number; pct: number;
+    /** str／lea／int／pol／cha；手機版用來上色，沒給＝依順序 */
+    key?: string;
+    /** 五維中數值最低的一項（同分取先出現的）；標出來給玩家知道該補哪一項 */
+    weakest?: boolean;
+}
+
+/**
+ * 評級進度（從「本級起點」算，不從 0 算）。
+ * bar：ratio 0～1，caption 例「B 級，再 35 分升 A」，from＝本級起點分數字、to＝下一級門檻分數字；max＝已達最高（S），不畫進度條。
+ */
+export type AcademyGradProgress =
+    | { kind: 'bar'; ratio: number; caption: string; from: string; to: string }
+    | { kind: 'max'; caption: string };
 
 export interface AcademyGradView {
     title: string;
-    /** 「學府・結業（第 36 回合）」 */
+    /** 「學府・結業（結業前）」；畫面上的副標由呼叫端組，這裡只排版 */
     subtitle: string;
     heroName: string;
     heroId: string;
     /** 評級大字，例：「B」，直屏用紅色印章樣式 */
     grade: string;
-    /** 「結業評級分 596（B）」 */
+    /** 「評級分 596」（評級分，不是五維原始總和）；沒給＝名牌不畫分數 */
     scoreLabel: string;
+    /** 評級進度；沒給或 null＝不畫進度列 */
+    progress?: AcademyGradProgress | null;
+    /** 五維最低項的建議一行，例：「可以多練武力」；沒給＝不畫 */
+    practiceHint?: string;
+    /** 「回去練習」鈕字；沒給＝不畫這顆鈕 */
+    practiceLabel?: string;
     stats: AcademyGradStat[];
     /** 戰法：每格一個文字，沒有則填「空位」 */
     tactics: string[];
@@ -51,13 +71,15 @@ export interface AcademyGradResult {
     recap: string[];
     /** null＝這次沒有戰法可買區 */
     shop: { label: string; balance: string; rows: string[]; empty: string } | null;
-    /** 目前打開的子頁（detail＝本年收穫全文） */
-    panel?: 'recap' | 'shop' | 'detail';
+    /** 目前打開的子頁（detail＝本年收穫全文；rules＝「？」評級說明） */
+    panel?: 'recap' | 'shop' | 'detail' | 'rules';
     /** 子頁目前第幾頁（0 起算，超出會夾回範圍） */
     page?: number;
     /** 手機版收穫卡的標題與「看全部」鈕字（沒給用中文備援） */
     gainsLabel?: string;
     moreLabel?: string;
+    /** 「？」評級說明：沒給＝不畫「？」鈕；lines 一段一筆 */
+    rules?: { title: string; lines: string[] } | null;
 }
 
 export interface AcademySupportSlot {

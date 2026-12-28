@@ -118,7 +118,7 @@ export function createAcademyGradResultEntrySuite(): TestSuite {
                 assert.isTrue(gold.x + gold.w >= s.frame.safe.x + s.frame.safe.w - 12 && gold.y + gold.h >= s.frame.safe.y + s.frame.safe.h - 12);
             }
         }
-        assert.equals('GradClose,GradRecap,GradShop', buttonsOf(v, 1080, 1920).map((b) => b.name).filter((n) => n !== 'GradBack').sort().join(','));
+        assert.equals('GradClose,GradPractice,GradRecap,GradShop', buttonsOf(v, 1080, 1920).map((b) => b.name).filter((n) => n !== 'GradBack').sort().join(','));
     });
 
     suite.test('生活模擬風：文字很長時給「看全部」與翻頁，按鈕 ≥ 60px、字 ≥ 14px，不出界', async () => {
@@ -145,7 +145,7 @@ export function createAcademyGradResultEntrySuite(): TestSuite {
     suite.test('橫屏版面也帶結算資料：回顧、買戰法、收下', async () => {
         const v = (await openController()).page()!;
         const names = buttonsOf(v, 1600, 816).map((b) => b.name);
-        assert.equals('GradBack,GradRecap,GradShop,GradClose', names.join(','));
+        assert.equals('GradBack,GradRecap,GradShop,GradPractice,GradClose', names.join(','));
     });
 
     return suite;
