@@ -222,6 +222,24 @@ export function createRedLetterWebParitySuite(): TestSuite {
         assert.equals(null, stickers.stickerForLetter({ ...base, personId: 'sun_shangxiang', personAge: 25 }), '孫尚香本輪不套貼圖');
     });
 
+    suite.test('貼圖名單：名單內的表情代號可畫成貼圖；名單外的大括號視為失敗', () => {
+        const stickers = require('../tools_node/red-letter-web/stickers.js') as {
+            stickerFor: (code: string, art: unknown, opts: { heartEyesOk: boolean }) => { key: string; file: string } | null;
+        };
+        const art = (content as unknown as { layout: { letterArt: unknown } }).layout.letterArt;
+        const LIST = ['smile', 'wink', 'sweat', 'think', 'sparkle', 'tea'];
+        // 與 audit.js PH_OUT 同一條規則：名單外的 {xxx} 才算失敗（表情代號放行）
+        const outRe = /\{(?!(smile|wink|sweat|think|sparkle|tea)\})\w+\}/;
+        for (const code of LIST) {
+            assert.isTrue(stickers.stickerFor(code, art, { heartEyesOk: false }) !== null, `名單內 ${code} 應有貼圖`);
+            assert.isFalse(outRe.test(`信文 {${code}} 尾`), `名單內 {${code}} 應通過`);
+        }
+        for (const bad of ['{foo}', '{lastWork}', '{prevReplyLine}']) {
+            assert.isTrue(outRe.test(`信文 ${bad} 尾`), `名單外 ${bad} 應失敗`);
+        }
+        assert.equals(null, stickers.stickerFor('foo', art, { heartEyesOk: false }), '名單外代號不畫貼圖');
+    });
+
     return suite;
 }
 
