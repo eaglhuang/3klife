@@ -1,0 +1,96 @@
+{
+ "task": "mount-source",
+ "requests": [
+  {
+   "key": "ui.mount.got_title",
+   "zhTW": "得到坐騎",
+   "screen": "lobby",
+   "maxWidth": 8,
+   "note": "坐騎取得卡（?mount=1）"
+  },
+  {
+   "key": "ui.mount.got_city",
+   "zhTW": "攻下城池，得到{0}。已牽入馬廄，可到武將詳情配馬。",
+   "screen": "lobby",
+   "maxWidth": 52,
+   "note": "坐騎取得卡（?mount=1）"
+  },
+  {
+   "key": "ui.mount.got_merit",
+   "zhTW": "武將立功升階，獲賜{0}。已牽入馬廄，可到武將詳情配馬。",
+   "screen": "lobby",
+   "maxWidth": 56,
+   "note": "坐騎取得卡（?mount=1）"
+  },
+  {
+   "key": "ui.mount.got_ok",
+   "zhTW": "知道了",
+   "screen": "lobby",
+   "maxWidth": 6,
+   "note": "坐騎取得卡（?mount=1）"
+  },
+  {
+   "key": "ui.mount.caravan_title",
+   "zhTW": "西域商隊",
+   "screen": "lobby",
+   "maxWidth": 8,
+   "note": "坐騎取得卡（?mount=1）"
+  },
+  {
+   "key": "ui.mount.caravan_body",
+   "zhTW": "商隊牽來{0}，開價黃金 {1}。要買嗎？",
+   "screen": "lobby",
+   "maxWidth": 42,
+   "note": "坐騎取得卡（?mount=1）"
+  },
+  {
+   "key": "ui.mount.caravan_buy",
+   "zhTW": "買下",
+   "screen": "lobby",
+   "maxWidth": 4,
+   "note": "坐騎取得卡（?mount=1）"
+  },
+  {
+   "key": "ui.mount.encounter_title",
+   "zhTW": "路遇良馬",
+   "screen": "lobby",
+   "maxWidth": 8,
+   "note": "坐騎取得卡（?mount=1）"
+  },
+  {
+   "key": "ui.mount.encounter_body",
+   "zhTW": "路邊有一匹無主的{0}。花軍糧 {1} 餵養，便能收下。",
+   "screen": "lobby",
+   "maxWidth": 56,
+   "note": "坐騎取得卡（?mount=1）"
+  },
+  {
+   "key": "ui.mount.encounter_feed",
+   "zhTW": "餵養收下",
+   "screen": "lobby",
+   "maxWidth": 8,
+   "note": "坐騎取得卡（?mount=1）"
+  },
+  {
+   "key": "ui.mount.pass",
+   "zhTW": "不理",
+   "screen": "lobby",
+   "maxWidth": 4,
+   "note": "坐騎取得卡（?mount=1）"
+  },
+  {
+   "key": "ui.mount.gold_low",
+   "zhTW": "黃金不足，商隊牽著馬走了。",
+   "screen": "lobby",
+   "maxWidth": 26,
+   "note": "坐騎取得卡（?mount=1）"
+  },
+  {
+   "key": "ui.mount.food_low",
+   "zhTW": "軍糧不足，沒能收下這匹馬。",
+   "screen": "lobby",
+   "maxWidth": 26,
+   "note": "坐騎取得卡（?mount=1）"
+  }
+ ]
+}

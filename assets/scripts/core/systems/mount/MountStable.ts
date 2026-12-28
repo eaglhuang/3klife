@@ -40,7 +40,9 @@ function saveKeyOf(rowId: string): string {
     if (key.length <= KEY_MAX) return key;
     let h = 2166136261;
     for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
-    return `#${(h >>> 0).toString(36)}`;
+    // 保留來源字首，「本季免費名額」才數得到
+    const source = /^(city|merit|caravan|encounter):/.exec(key)?.[0] ?? '';
+    return `${source}#${(h >>> 0).toString(36)}`;
 }
 
 /** 記憶體 → 存檔：同一匹（名馬同馬種）只寫一筆、同一人只掛一匹（多的回馬廄）；在馬廄的不寫 h */
@@ -147,6 +149,8 @@ export interface MountChance {
     key: string;
     seed: number;
     season: number;
+    /** 哪些馬進池；預設只收有道具圖的 */
+    eligible?: (def: MountDef) => boolean;
 }
 
 export interface MountOffer {
@@ -169,7 +173,9 @@ export function rollMountOffer(state: MountState, c: Readonly<MountChance>): Mou
         if (got >= MOUNT_RULES.freeMountsPerSeason) return null;
     }
     const rule = MOUNT_RULES.sources[c.source];
-    const left = FAMOUS_MOUNTS.filter((d) => !state.list.some((r) => r.k === d.k));
+    const eligible = c.eligible ?? ((d: MountDef): boolean => !!d.artKey);
+    const commons = COMMON_MOUNTS.map((def, i) => ({ def, weight: MOUNT_RULES.commonWeights[i] ?? 0 })).filter((x) => eligible(x.def));
+    const left = FAMOUS_MOUNTS.filter((d) => eligible(d) && !state.list.some((r) => r.k === d.k));
     const lastFamous = state.list.reduce((last, r) => (isFamousMount(r.k) ? Math.max(last, r.s) : last), 0);
     const pity = c.source === 'city' && MOUNT_RULES.famousPitySeasons > 0 && left.length > 0
         && c.season - lastFamous >= MOUNT_RULES.famousPitySeasons;
@@ -178,13 +184,15 @@ export function rollMountOffer(state: MountState, c: Readonly<MountChance>): Mou
     let def: MountDef;
     if (famous && left.length > 0) {
         def = left[Math.floor(roll(c.seed, `${rowId}:pick`) * left.length)];
-    } else if (famous) {
-        def = COMMON_MOUNTS[COMMON_MOUNTS.length - 1];
     } else {
-        const weights = MOUNT_RULES.commonWeights;
-        let at = roll(c.seed, `${rowId}:pick`) * weights.reduce((a, b) => a + b, 0);
-        const i = weights.findIndex((w) => (at -= w) < 0);
-        def = COMMON_MOUNTS[Math.max(0, i)];
+        if (commons.length === 0) return null;
+        if (famous) {
+            // 名馬抽完（或都沒圖）：給池裡最高級的凡馬
+            def = commons[commons.length - 1].def;
+        } else {
+            let at = roll(c.seed, `${rowId}:pick`) * commons.reduce((sum, x) => sum + x.weight, 0);
+            def = (commons.find((x) => (at -= x.weight) < 0) ?? commons[0]).def;
+        }
     }
     const offer: MountOffer = { row: { id: rowId, k: def.k, h: STABLE_HOLDER, s: c.season } };
     if (c.source === 'caravan') offer.price = def.caravanPrice ?? MOUNT_RULES.sources.caravan.famousPrice;

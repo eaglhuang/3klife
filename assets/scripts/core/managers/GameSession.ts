@@ -35,8 +35,8 @@ import type { WorldState } from '../../shared/lords/WorldState';
 import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, cityDevEntryOf, cityItemsOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, npcLocalsMultiplierOf, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState } from '../systems/CityDevelopment';
 import { appointmentsOfCityExtra, cityExtraForSave, clearLostCityAppointments, clearScouts, countScout, grownCity, lastSeasonFromStock, putSeasonStock, settleCityGrowthSeason } from '../systems/CityExtraSave';
 import { normalizeFameClaimed, resetSaveExtraForNewWorld, saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields, SAVE_EXTRA_LIMITS, type MountRecord } from '../storage/SaveExtraFields';
-import { mountDefOf, mountOn, mountPersonId } from '../systems/mount/MountData';
-import { acceptMount, assignMount, currentMountState, mountRecordsOf, mountStateOfRecords, setMountState, stableMountsOf, STABLE_HOLDER, unassignMount, type MountAssignResult, type MountOffer, type MountState } from '../systems/mount/MountStable';
+import { mountDefOf, mountOn, mountPersonId, MOUNT_RULES, type MountSource } from '../systems/mount/MountData';
+import { acceptMount, assignMount, currentMountState, mountRecordsOf, mountStateOfRecords, rollMountOffer, setMountState, stableMountsOf, STABLE_HOLDER, unassignMount, type MountAssignResult, type MountOffer, type MountState } from '../systems/mount/MountStable';
 import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
 import { buildCityStatusView, buildOfficerPostsView, officerCandidateViews } from '../systems/CityScreenViews';
 import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome, type CityTributeCity } from '../systems/CityTribute';
@@ -706,6 +706,8 @@ export const GAME_SESSION_EVENTS = {
     OfficerStateChanged: 'game-session-officer-state-changed',
     /** payload: GeneralRankPromotedPayload（武將名聲達門檻升將階，PROG-2-1898） */
     GeneralRankPromoted: 'game-session-general-rank-promoted',
+    /** 無 payload（?mount=1：有得馬卡或買／收的選擇在等；畫面用 peekMountNotice 取） */
+    MountNotice: 'game-session-mount-notice',
     /** payload: YearReport（第 4 季結束時發出；養成線 FEM-06 等年度掛點接在這裡） */
     YearEnded: 'game-session-year-ended',
     /** payload: DaughterAwaitingRoute[]（年末剛滿 14 歲、還活著的女兒，PROG-2-1787） */
@@ -892,6 +894,11 @@ export interface MatchmakerOfferNotice {
     titleKey: string;
     candidates: MatchmakerCandidate[];
 }
+
+/** ?mount=1：一張得馬卡，或一個買／收的選擇 */
+export type MountNotice =
+    | { kind: 'got'; source: 'city' | 'merit'; k: string }
+    | { kind: 'offer'; source: 'caravan' | 'encounter'; k: string; offer: MountOffer; food?: number };
 
 export interface SeasonAdvancedPayload {
     /** 上一季已准的閒置提案結算回報（QLIFE-04）；沒有時省略 */
@@ -7096,12 +7103,14 @@ export class GameSession implements AcademyRecordPort {
             // 開關關著：只記城主（字串），不啟動其他天下功能
             const owned = captureOwnerOnly(this._cityOwnerCode ?? startCityOwners(this.playerHallMapSeat), nationId, aimed);
             this._cityOwnerCode = owned.owners;
+            if (owned.cityId) this._grantMount('city', owned.cityId);
             return owned.cityId;
         }
         const lost = aimed !== undefined ? [aimed] : this.citiesToRetake(nationId);
         const out = captureForPlayer(this._rivals, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, nationId, [], lost);
         this._worldSave = out.saved;
         setSavedWorldCities(out.saved.worldCities ?? null);
+        if (out.cityId) this._grantMount('city', out.cityId);
         return out.cityId;
     }
 
@@ -8484,6 +8493,7 @@ export class GameSession implements AcademyRecordPort {
 
     /** ?mount=1：讀檔後用存檔的坐騎；沒有這欄就回開局 */
     private _loadMounts(): void {
+        this._mountNotices = [];
         if (!mountOn()) return;
         const loaded = this._saveExtra.mounts ? mountStateOfRecords(this._saveExtra.mounts) : null;
         this._mountUnknown = loaded?.rest ?? [];
@@ -8512,6 +8522,75 @@ export class GameSession implements AcademyRecordPort {
     public get mountState(): MountState | null {
         this._syncMounts();
         return currentMountState();
+    }
+
+    /** ?mount=1：等畫面顯示的得馬卡與選擇；只放記憶體，重開後同一機會的結果不變 */
+    private _mountNotices: MountNotice[] = [];
+
+    /** 這次機會的結果只由存檔擁有者 id 與來源鍵決定；沒得給回 null */
+    private _rollMount(source: MountSource, key: string): MountOffer | null {
+        const state = this.mountState;
+        if (!state || state.list.length >= SAVE_EXTRA_LIMITS.mountMax) return null;
+        let seed = 2166136261;
+        for (const ch of this.clanUuid) seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619);
+        return rollMountOffer(state, { source, key, seed, season: this._clock.state.totalSeasonsElapsed });
+    }
+
+    /** 打城、戰功：直接進馬廄。不在這裡存檔，跟著呼叫端的存檔一起寫 */
+    private _grantMount(source: 'city' | 'merit', key: string): void {
+        if (!mountOn()) return;
+        const offer = this._rollMount(source, key);
+        const state = offer ? this.mountState : null;
+        if (!offer || !state) return;
+        setMountState(acceptMount(state, offer));
+        this._syncMounts();
+        this._pushMountNotice({ kind: 'got', source, k: offer.row.k });
+    }
+
+    /** 戰功：自家武將每升一階一次機會 */
+    private _grantMeritMount(generalId: string, rank: number): void {
+        if (!mountOn()) return;
+        const general = this._roster.getAll().find((g) => g.id === generalId);
+        if (!general || general.faction === Faction.Enemy || isCaptive(general) || isGeneralDead(general)) return;
+        this._grantMount('merit', `${mountPersonId(generalId)}:${rank}`);
+    }
+
+    /** 商隊、偶遇：每季一次機會，先問玩家 */
+    private _offerMount(source: 'caravan' | 'encounter'): void {
+        if (!mountOn()) return;
+        const season = this._clock.state.totalSeasonsElapsed;
+        const offer = this._rollMount(source, String(season));
+        if (!offer || this._mountNotices.some((n) => n.kind === 'offer' && n.offer.row.id === offer.row.id)) return;
+        this._pushMountNotice({ kind: 'offer', source, k: offer.row.k, offer, ...(source === 'encounter' ? { food: MOUNT_RULES.sources.encounter.feedFood } : {}) });
+    }
+
+    private _pushMountNotice(notice: MountNotice): void {
+        this._mountNotices.push(notice);
+        this._emit(GAME_SESSION_EVENTS.MountNotice, undefined);
+    }
+
+    /** ?mount=1：下一張要顯示的卡；沒有錢包的畫面不接商隊。過季或已失效的選擇順手丟掉 */
+    public peekMountNotice(canPay: boolean): MountNotice | undefined {
+        if (!mountOn()) return undefined;
+        this._mountNotices = this._mountNotices.filter((n) => n.kind === 'got' || n.offer.row.s === this._clock.state.totalSeasonsElapsed);
+        return this._mountNotices.find((n) => canPay || n.source !== 'caravan');
+    }
+
+    public dropMountNotice(notice: MountNotice): void {
+        this._mountNotices = this._mountNotices.filter((n) => n !== notice);
+    }
+
+    /** ?mount=1：玩家答應買下／餵養收下。偶遇扣軍糧在這裡；商隊黃金由呼叫端扣 */
+    public async takeMountOffer(notice: MountNotice): Promise<'ok' | 'food_low' | 'gone'> {
+        if (notice.kind !== 'offer') return 'gone';
+        const now = this._rollMount(notice.source, String(notice.offer.row.s));
+        if (!now || now.row.k !== notice.k || notice.offer.row.s !== this._clock.state.totalSeasonsElapsed) return 'gone';
+        const food = notice.food ?? 0;
+        if (this._military.food < food) return 'food_low';
+        this._military = { ...this._military, food: this._military.food - food };
+        if (await this.acceptMountOffer(now)) return 'ok';
+        this._military = { ...this._military, food: this._military.food + food };
+        return 'gone';
     }
 
     /** ?mount=1：收下取得的馬（付款由呼叫端處理）；收不了回 false */
@@ -11020,6 +11099,7 @@ export class GameSession implements AcademyRecordPort {
             ...silver,
         });
         if (result.ok && result.friendship !== 0 && this._autoSave && this._save) this._saveQuietly();
+        if (result.ok) this._offerMount('encounter');
         return result;
     }
 
@@ -11250,6 +11330,7 @@ export class GameSession implements AcademyRecordPort {
         this._seasonEconomyBase = { ...this._cityEconomy };
         // 新一季閒置武將舉手（種子＝季＋武將 id；已有帳本不重抽）
         this._idleProposalHost().ensureSeason();
+        this._offerMount('caravan');
         const payload: SeasonAdvancedPayload = { seasonReportSections, ...(idleSettled.length > 0 ? { idleProposalLines: idleSettled.map((r) => r.text) } : {}), ...(matchmakerOfferNotice ? { matchmakerOfferNotice } : {}), ...(nursingLines.length > 0 ? { nursingLines } : {}), ...(clanStipendLine ? { clanStipendLine } : {}), ...(forcedRetirements.length > 0 ? { forcedRetirements, forcedRetirementNames: forcedRetirements.map((id) => rosterBeforeLifecycle.find((general) => general.id === id)?.name ?? id) } : {}), ...(yuedanLines.length > 0 ? { yuedanLines } : {}), ...(omenLines.length > 0 ? { omenLines } : {}), ...(storyEvents.length > 0 ? { storyEvents } : {}), ...(growthEventsQueued.length > 0 ? { growthEventsQueued } : {}), ...(this._tallyFoodDiscountArmed ? { foodLowLine: FOOD_LOW_LINE } : {}), ...(treasures.length > 0 ? { prisonTreasureLines: treasures.map((entry) => prisonTreasureLine(entry.targetName, ITEM_DISPLAY_NAMES[ITEM_TREASURE])) } : {}), ...(governanceReport ? { governanceReport } : {}), ...(autoDomestic ? { autoDomestic } : {}), ...(domesticOutcomeCues.length > 0 ? { domesticOutcomeCues } : {}), ...(seasonIncome.gold > 0 || seasonIncome.food > 0 || seasonIncome.troops > 0 ? { seasonIncome } : {}),...(eventNotice ? { governanceEventLine: eventNotice } : {}), advance, agingEvents, unveilings: unveil.events, lifecycle, oracleTokensGranted: tokens.granted, yearReport, quarterlyReports, ...(hallMissionReport ? { hallMissionReport } : {}), ...(rivalBattles.length > 0 ? { rivalBattles } : {}), ...(departedUids.length > 0 ? { mercenaryDepartures: departedUids } : {}), ...(mercenaryDay.dayThreeUids.length > 0 ? { mercenaryDayThree: mercenaryDay.dayThreeUids } : {}), ...(mercenaryDay.trustUids.length > 0 ? { mercenaryTrust: mercenaryDay.trustUids } : {}) };
         this._dropSaveHold();
         this._saveWanted = false;
@@ -13400,6 +13481,7 @@ export class GameSession implements AcademyRecordPort {
         const gearOffer = this._grantBattleGear(result, options, stageReplay);
         if (gearOffer) record.gearOffer = gearOffer;
         this._grantCapturedEnemyGear(result, options);
+        for (const { generalId, rank } of rankPromotions) this._grantMeritMount(generalId, rank);
         await this._closeBattle(!!(this._autoSave && this._save), hold);
         this._emit(GAME_SESSION_EVENTS.BattleSettled, record);
         if (firstClear) this._emit(GAME_SESSION_EVENTS.FirstBattleCleared, undefined);
@@ -13615,6 +13697,7 @@ export class GameSession implements AcademyRecordPort {
         const gained = gainGeneralFame(general, gain);
         this._roster.replaceAll(all.map((g) => (g.id === generalId ? gained.general : g)));
         for (const rank of gained.promotedRanks) {
+            this._grantMeritMount(generalId, rank);
             this._emit(GAME_SESSION_EVENTS.GeneralRankPromoted, { generalId, rank });
         }
         return (gained.general.generalFame ?? 0) - Math.max(0, Math.floor(general.generalFame ?? 0));

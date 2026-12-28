@@ -22,11 +22,12 @@
   ],
   "acquisition": {
     "provisional": true,
+    "$note": "取得機率、商隊價格、餵養軍糧、保底季數皆暫定；沒有道具圖（artKey）的馬不進任何取得池。",
     "sources": {
       "city": { "chance": 0.30, "famousShare": 0.25 },
       "merit": { "chance": 0.15, "famousShare": 0.10 },
       "caravan": { "chance": 0.20, "famousShare": 0.15, "famousPrice": 3000 },
-      "encounter": { "chance": 0.06, "famousShare": 0.30 }
+      "encounter": { "chance": 0.06, "famousShare": 0.30, "feedFood": 100 }
     },
     "commonWeights": [60, 30, 10],
     "freeMountsPerSeason": 1,

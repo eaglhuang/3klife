@@ -1,4 +1,5 @@
 import { hegemonNewsLines } from '../../core/systems/HegemonNews';
+import { attachMountCards } from '../general-detail/MountCards';
 import { isAbducted, openingStoryFlagged } from '../../core/systems/OpeningStory';
 import { openHegemonBorder } from '../coreux/HegemonBorderPopup';
 import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
@@ -2227,6 +2228,7 @@ export class LobbyScene extends Component {
         await this._officerPanels.mount();
         rebuildOnRotate(this._officerPanels.pageHost, () => { this._officerPanels?.refresh(); });
         const refresh = (): void => { this._refreshOfficerHud(); };
+        this._sessionEventUnsubscribers.push(attachMountCards(this.node, () => this._refreshLobbyHallTopbar()));
         this._sessionEventUnsubscribers.push(
             services().event.on(GAME_SESSION_EVENTS.Loaded, refresh),
             services().event.on(GAME_SESSION_EVENTS.OfficerPromoted, (payload: { tiers: number[] }) => {

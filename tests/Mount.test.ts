@@ -67,7 +67,7 @@ export function createMountSuite(): TestSuite {
         let s = base;
         let got = 0;
         for (let i = 0; i < 400; i++) {
-            const c = { source: 'city' as const, key: `c${i}`, seed: 3, season: i + 1 };
+            const c = { source: 'city' as const, key: `c${i}`, seed: 3, season: i + 1, eligible: () => true };
             const offer = rollMountOffer(s, c);
             assert.equals(JSON.stringify(offer), JSON.stringify(rollMountOffer(s, c)));
             if (!offer) continue;
@@ -79,7 +79,7 @@ export function createMountSuite(): TestSuite {
         assert.isTrue(got > 50);
         const famous = s.list.filter((r) => FAMOUS_MOUNTS.some((d) => d.k === r.k)).map((r) => r.k);
         assert.equals(famous.length, new Set(famous).size);
-        const pity = rollMountOffer(base, { source: 'city', key: 'p', seed: 1, season: MOUNT_RULES.famousPitySeasons });
+        const pity = rollMountOffer(base, { source: 'city', key: 'p', seed: 1, season: MOUNT_RULES.famousPitySeasons, eligible: () => true });
         assert.isTrue(!!pity && FAMOUS_MOUNTS.some((d) => d.k === pity.row.k));
     });
 

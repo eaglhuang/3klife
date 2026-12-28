@@ -11,6 +11,7 @@
  * 底圖全是純色方塊（Codex 大圖還沒交）。節點全部重用：Q 頭走物件池、符號走子精靈池、列表列走列池。
  * 除錯：左上兩顆按鈕切時段、切季節；右上下方一行統計（Q 頭數、符號數）。
  */
+import { attachMountCards } from '../../general-detail/MountCards';
 import { featureIntroLabel, featureIntroOpened } from '../../shared/FeatureIntroUi';
 import { confirmSeasonGift } from './LifeGiftSeasonConfirm';
 import { isRingBlocked } from '../LifeRingGate';
@@ -1000,7 +1001,12 @@ export class LifeProtoScene extends Component {
 
     // ───────────────────────────── 建構 ─────────────────────────────
 
+    private offMountCards: (() => void) | null = null;
+
     private buildAll(): void {
+        // ?mount=1：偶遇收馬的卡要蓋在生活圈上（商隊留給大廳）
+        this.offMountCards?.();
+        this.offMountCards = attachMountCards(this.node);
         const cfg = this.cfg;
         const root = this.node;
         // The street re-lays itself out from the new size (update tick -> relayout), so the lobby may apply a rotation while it is open
@@ -7869,6 +7875,7 @@ export class LifeProtoScene extends Component {
         const step = (name: string, fn: () => void): void => {
             try { fn(); } catch (e) { console.error(`[LifeProtoScene.onDestroy] ${name} 失敗`, e); }
         };
+        step('mountCards.off', () => { this.offMountCards?.(); this.offMountCards = null; });
         step('streetBleed', () => this.releaseStreetBleed());
         step('bubbleView.clear', () => setBubbleView(null));
         step('gesture.clear', () => this.clearGestures());
