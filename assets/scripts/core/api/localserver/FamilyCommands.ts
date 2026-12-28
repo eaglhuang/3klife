@@ -22,7 +22,8 @@ export interface FamilyHost {
     /** 可回 Promise：單機的家族設定是延遲載入的，宿主要先等設定載好再納入 */
     enrollGeneratedSpouse(slot: string): EnrollOutcome | Promise<EnrollOutcome>;
     /** 結緣好感、聯姻、媒人三來源（PROG-2-9583）與高門求親（PROG-2-9193）：判定都在宿主，命令層只轉意圖與翻錯誤碼 */
-    enrollBond(generalId: string): EnrollOutcome | Promise<EnrollOutcome>;
+    /** partnerId：另一方（當家以外的我方武將；總PM 12/28 選 A）；沒帶＝照舊 */
+    enrollBond(generalId: string, partnerId?: string): EnrollOutcome | Promise<EnrollOutcome>;
     enrollDiplomatic(nationId: string): EnrollOutcome | Promise<EnrollOutcome>;
     matchmakerOffer(): MatchmakerOfferView | Promise<MatchmakerOfferView>;
     enrollMatchmaker(pick: number): EnrollOutcome | Promise<EnrollOutcome>;
@@ -54,14 +55,16 @@ export function registerFamilyCommands(adapter: LocalApiAdapter, getHost: () => 
             throw new ApiError('FAMILY_SOURCE_UNKNOWN', `未知的配偶來源 ${String(source)}`);
         }
         const field = ENROLL_FIELDS[source as FamilySpouseSource];
-        const extra = Object.keys(args).find((k) => k !== 'source' && k !== field);
+        const extra = Object.keys(args).find((k) => k !== 'source' && k !== field && !(source === 'bond' && k === 'partnerId'));
         if (extra) throw new ApiError('FORBIDDEN_FIELD', `命令不得帶欄位 ${extra}`);
         let out: EnrollOutcome;
         if (source === 'first-child') {
             out = await host.enrollGeneratedSpouse(SPOUSE_SOURCE_SLOT['first-child']);
         } else if (source === 'bond') {
             if (typeof args.generalId !== 'string' || !args.generalId) throw new ApiError('FAMILY_SOURCE_UNKNOWN', 'bond 需要 generalId');
-            out = await host.enrollBond(args.generalId);
+            const partnerId = args.partnerId;
+            if (partnerId !== undefined && typeof partnerId !== 'string') throw new ApiError('FAMILY_SOURCE_UNKNOWN', 'bond 的 partnerId 要是字串');
+            out = await host.enrollBond(args.generalId, partnerId);
         } else if (source === 'diplomatic') {
             if (typeof args.nationId !== 'string' || !args.nationId) throw new ApiError('FAMILY_SOURCE_UNKNOWN', 'diplomatic 需要 nationId');
             out = await host.enrollDiplomatic(args.nationId);

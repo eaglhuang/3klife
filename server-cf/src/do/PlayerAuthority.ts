@@ -15,7 +15,7 @@
  * Unity 對照：像每位玩家一個常駐的 ServerAuthority MonoBehaviour，自帶一顆 SQLite 存檔。
  */
 import { DurableObject } from 'cloudflare:workers';
-import { spouseAgeRejectCode } from '../../../assets/scripts/shared/AdultAge';
+import { spouseAgeRejectCode, type SpouseFacts } from '../../../assets/scripts/shared/AdultAge';
 import type { Env } from '../env';
 import { systemClock, cryptoRandom, type Clock, type RandomSource } from '../clock';
 import { DEFAULT_RATE_LIMITS, PERSISTED_COOLDOWN_CLASSES, type RateClass, type RateLimitedDetail } from '../ratelimit/policies';
@@ -393,18 +393,35 @@ export class PlayerAuthority extends DurableObject<Env> {
             if (c?.name === 'reward.roll' && !bundles.has(ver)) bundles.set(ver, await loadServerConfig(this.env, ver));
         }
         const tierContextOf = (r: CommandRecord) => rewardTierContext(() => bundles.get(r.configVer)?.reward ?? null);
-        // 共用規則的命令檢查（PROG-2-12717）：結緣提親的對象，伺服器名冊分片裡年齡已知且未滿 18 就拒收
-        const rosterAgeOf = (generalId: string): number | undefined => {
-            const row = sql.exec<{ body: string }>('SELECT body FROM b_state WHERE slice = ?', `roster:${generalId}`).toArray()[0];
+        // 共用規則的命令檢查（PROG-2-12717）：結緣提親的雙方，伺服器名冊分片裡年齡已知且未滿 20、已婚或是親屬就拒收
+        const sliceBody = (slice: string): Record<string, unknown> | undefined => {
+            const row = sql.exec<{ body: string }>('SELECT body FROM b_state WHERE slice = ?', slice).toArray()[0];
             if (!row) return undefined;
             try {
-                const age = (JSON.parse(row.body) as { age?: unknown })?.age;
-                return typeof age === 'number' && Number.isFinite(age) ? age : undefined;
+                const body = JSON.parse(row.body) as unknown;
+                return body && typeof body === 'object' ? body as Record<string, unknown> : undefined;
             } catch {
                 return undefined;
             }
         };
-        const ruleCheckOf = (r: CommandRecord) => spouseAgeRejectCode(r, rosterAgeOf);
+        type FamilyMemberRow = { personId?: unknown; kind?: unknown; parentIds?: unknown };
+        let familyMembers: FamilyMemberRow[] | null = null;
+        const familyOf = (): FamilyMemberRow[] => {
+            if (familyMembers === null) {
+                const members = (sliceBody('family')?.familyState as { members?: unknown } | undefined)?.members;
+                familyMembers = Array.isArray(members) ? members as FamilyMemberRow[] : [];
+            }
+            return familyMembers;
+        };
+        const rosterFactsOf = (generalId: string): SpouseFacts | undefined => {
+            const g = sliceBody(`roster:${generalId}`);
+            const member = familyOf().find((m) => m?.personId === generalId);
+            if (!g && !member) return undefined;
+            const parents = [g?.fatherId, g?.motherId, ...(Array.isArray(member?.parentIds) ? member.parentIds : [])].filter((p): p is string => typeof p === 'string' && p.length > 0);
+            const age = typeof g?.age === 'number' && Number.isFinite(g.age) ? g.age : undefined;
+            return { ...(age === undefined ? {} : { age }), parentIds: parents, married: member?.kind === 'spouse' };
+        };
+        const ruleCheckOf = (r: CommandRecord) => spouseAgeRejectCode(r, rosterFactsOf);
         const judged = judgeBatch({ commands: commands as CommandRecord[], ackedSeq, credit, policy, serverNow: now, configStatus: v => decideConfigVer(v, configRows), tierContextOf, ruleCheckOf });
         if (judged.errorCode === API_ERRORS.INVALID_SCHEMA.code) return fail(API_ERRORS.INVALID_SCHEMA, '命令格式錯誤或序號不連續');
 
