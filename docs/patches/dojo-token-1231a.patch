@@ -1,0 +1,499 @@
+diff --git a/assets/resources/data/item-config.json b/assets/resources/data/item-config.json
+index c25fea3d1f..794167399a 100644
+--- a/assets/resources/data/item-config.json
++++ b/assets/resources/data/item-config.json
+@@ -15,6 +15,13 @@
+       "bind": "none",
+       "overflow": null
+     },
++    {
++      "id": "ITEM_DOJO_TOKEN",
++      "kind": "token",
++      "stack": { "mode": "stackable", "max": null },
++      "bind": "household",
++      "overflow": null
++    },
+     {
+       "id": "item-weather-wind",
+       "kind": "consumable",
+diff --git a/assets/scripts/core/systems/DojoSparModel.ts b/assets/scripts/core/systems/DojoSparModel.ts
+index 96153ed083..615c1843d2 100644
+--- a/assets/scripts/core/systems/DojoSparModel.ts
++++ b/assets/scripts/core/systems/DojoSparModel.ts
+@@ -117,3 +117,61 @@ export function exchangeTokensForHouseScore(params: {
+         remainingTokens: params.ownedTokens - actualSpend,
+     };
+ }
++
++/** 切磋時玩家的押注選擇：不押（不動信物）或押 wagerToken 枚（輸贏都有保底，彩頭全數退回）。 */
++export type DojoWagerChoice = 'none' | 'token';
++
++export interface DojoWagerOption {
++    choice: DojoWagerChoice;
++    wager: number;
++}
++
++/** 押注選項（兩個以上、彼此不同）：不押 0 枚、押 wagerToken 枚。 */
++export function dojoWagerOptions(): ReadonlyArray<DojoWagerOption> {
++    return [
++        { choice: 'none', wager: 0 },
++        { choice: 'token', wager: DOJO_SPAR_CONFIG.wagerToken },
++    ];
++}
++
++export interface DojoSparPlayInput {
++    choice: DojoWagerChoice;
++    ownedTokens: number;
++    mintedThisSeason: number;
++    /** 玩家（挑戰方）的勝負；rival 為對手（應戰方） */
++    winner: 'player' | 'rival' | 'draw';
++}
++
++export type DojoSparPlayResult =
++    | { ok: true; tokensBefore: number; tokensAfter: number; delta: number; minted: number }
++    | { ok: false; reason: 'INSUFFICIENT_TOKEN' };
++
++/**
++ * 玩家視角的切磋結算。不押：信物不動、不加發。押：先扣押金，結算時退回並依勝負加發（受每季上限）。
++ * 對手側以同樣彩頭計算但不回傳，只用玩家側結果。
++ */
++export function settleDojoSparPlay(input: Readonly<DojoSparPlayInput>): DojoSparPlayResult {
++    const before = input.ownedTokens;
++    if (input.choice === 'none') {
++        return { ok: true, tokensBefore: before, tokensAfter: before, delta: 0, minted: 0 };
++    }
++    const wager = DOJO_SPAR_CONFIG.wagerToken;
++    if (before < wager) {
++        return { ok: false, reason: 'INSUFFICIENT_TOKEN' };
++    }
++    const settled = settleDojoSpar({
++        challengerTokens: before,
++        defenderTokens: wager,
++        challengerMintedThisSeason: input.mintedThisSeason,
++        defenderMintedThisSeason: 0,
++        winner: input.winner === 'player' ? 'challenger' : input.winner === 'rival' ? 'defender' : 'draw',
++    });
++    if (!settled.ok) return { ok: false, reason: 'INSUFFICIENT_TOKEN' };
++    return {
++        ok: true,
++        tokensBefore: before,
++        tokensAfter: settled.challengerTokensAfter,
++        delta: settled.challengerTokensAfter - before,
++        minted: settled.challengerMintedAdded,
++    };
++}
+diff --git a/assets/scripts/shared/item/ItemConfig.ts b/assets/scripts/shared/item/ItemConfig.ts
+index d2be2d0163..4d2dac4165 100644
+--- a/assets/scripts/shared/item/ItemConfig.ts
++++ b/assets/scripts/shared/item/ItemConfig.ts
+@@ -123,6 +123,8 @@ export const ADMISSION_TOKEN_ID = 'ITEM_ADMISSION_TOKEN';
+ export const ADMISSION_SEASON_RULE_ID = 'academy_admission_season';
+ /** 軍令狀（極速決戰每日免費次數用完後每次耗 1 張，PROG-2-9709）；無持有上限，第一版只從任務／獎勵取得 */
+ export const QUICK_RESOLVE_WRIT_ID = 'ITEM_QUICK_RESOLVE_WRIT';
++/** 道場信物（切磋彩頭，不可購買；綁定家庭）。數值見 dojo-spar-config.json。 */
++export const DOJO_TOKEN_ID = 'ITEM_DOJO_TOKEN';
+ 
+ /** 設定檔未出現的物品（舊存檔裡的其他道具）視為無上限的消耗品，行為與改造前一致 */
+ export function legacyItemDef(id: string): ItemDefV1 {
+@@ -134,6 +136,7 @@ export const DEFAULT_ITEM_CONFIG: ItemConfigV1 = Object.freeze({
+     items: [
+         { id: ADMISSION_TOKEN_ID, kind: 'token', stack: { mode: 'stackable', max: 3 }, bind: 'none', overflow: { toCurrency: 'gold', amount: 100 } },
+         { id: QUICK_RESOLVE_WRIT_ID, kind: 'token', stack: { mode: 'stackable', max: null }, bind: 'none', overflow: null },
++        { id: DOJO_TOKEN_ID, kind: 'token', stack: { mode: 'stackable', max: null }, bind: 'household', overflow: null },
+         { id: 'item-weather-wind', kind: 'consumable', stack: { mode: 'stackable', max: null }, bind: 'none', overflow: null },
+         { id: 'item-weather-rain', kind: 'consumable', stack: { mode: 'stackable', max: null }, bind: 'none', overflow: null },
+         { id: 'ITEM_SHOP_STEEL_BLADE', kind: 'material', stack: { mode: 'stackable', max: null }, bind: 'none', overflow: null },
+diff --git a/assets/scripts/ui/components/lineage/LineagePagesView.ts b/assets/scripts/ui/components/lineage/LineagePagesView.ts
+index b4883e93c7..77a87a8028 100644
+--- a/assets/scripts/ui/components/lineage/LineagePagesView.ts
++++ b/assets/scripts/ui/components/lineage/LineagePagesView.ts
+@@ -31,6 +31,7 @@ import { dojoCandidateLines, dojoCandidateRowsFromSession, paintDojoCandidates }
+ import { LifeFindButton, type LifeFindButtonHandle } from '../../life/cocos/LifeFindButton';
+ import { findButtonSize, unitOf } from '../../life/LifeFindButtonLayout';
+ import { isLineageDojoPageShown } from '../general-detail/DetailFindButtonRule';
++import { dojoTokenFlagged, runDojoSparPreview } from '../../coreux/DojoTokenPreview';
+ import {
+     addLineageNode, dressLineageTitan, drawLineageFrame, formatLineageText, LINEAGE_TITAN_TEXT, lineageLabel, paintLineageCard, paintLineageTreePage,
+     type LineageTextTranslator,
+@@ -39,6 +40,12 @@ import {
+ export const LINEAGE_PAGES_NODE_NAME = 'LineagePages';
+ export type LineagePageTab = 'tree' | 'house';
+ 
++/** 切磋鈕文字（預覽）：譯文缺鍵時用繁中後備字 */
++function sparLabel(translate: LineageTextTranslator): string {
++    const text = translate('lineage.dojo.spar');
++    return text && text !== 'lineage.dojo.spar' ? text : '切磋';
++}
++
+ /** 道場頁本人卡的師恩行顏色（比結業稱號淡一階，仍是傳承頁的暖金系） */
+ const GRATITUDE_COLOR = lifeColor('lifeTealDeep');
+ 
+@@ -554,6 +561,10 @@ function render(root: Node): void {
+         render(root);
+     });
+     const backButton = ensureButton(root, 'PageBack', () => STATES.get(root)?.content.onBack?.());
++    // 預覽限定（?dojoToken=1）：道場頁「切磋」鈕，位置在頁尾按鈕上方（暫定，未在引擎實機確認）
++    const sparButton = ensureButton(root, 'DojoSpar', () => { void runDojoSparPreview(root); });
++    const showSpar = dojoTokenFlagged() && !state.browse;
++    sparButton.active = showSpar;
+     const showBrowse = DOJO_BROWSE_ENABLED && !!state.content.dojoPort && !state.browse;
+     const drawEntry = lineageCardDrawEntry(state.content.onDrawLineageCard, translate);
+     const drawNode = ensureButton(root, 'DrawLineageCard', () => state.content.onDrawLineageCard?.());
+@@ -573,6 +584,7 @@ function render(root: Node): void {
+     const backX = portrait ? -third - 16 : -width / 2 + 24 + backW / 2;
+     if (backButton.active) paintButton(backButton, translate('common.back'), backX, footerY, backW, metrics.footerButtonH, false);
+     if (showBrowse) paintButton(browseButton, translate('lineage.dojo.browse'), browseX, footerY, buttonW, metrics.footerButtonH, false);
++    if (showSpar) paintButton(sparButton, sparLabel(translate), 0, footerY + metrics.footerButtonH + 12, buttonW, metrics.footerButtonH, false);
+     // 抽傳承卡在「看其他道場」左邊，避免重疊
+     if (drawEntry.visible) paintButton(drawNode, drawEntry.label, drawX, footerY, buttonW, metrics.footerButtonH, false);
+ 
+diff --git a/assets/scripts/ui/coreux/DojoTokenPreview.ts b/assets/scripts/ui/coreux/DojoTokenPreview.ts
+new file mode 100644
+index 0000000000..ea121f7ab4
+--- /dev/null
++++ b/assets/scripts/ui/coreux/DojoTokenPreview.ts
+@@ -0,0 +1,122 @@
++// @spec-source → 師門切磋與拜帖規格書.md §4 彩頭（師門信物）；數值見 dojo-spar-config.json（暫定）
++/**
++ * DojoTokenPreview — 道場切磋押彩頭的選擇與結果彈窗（預覽版限定，預設關）。
++ * 只有預覽建置且網址帶 ?dojoToken=1 才會跳出；否則直接回「不押」，不改任何數值或戰鬥流程。
++ * 目前沒有切磋入口接這個彈窗（見交付報告），呼叫端尚未存在。
++ */
++import { PREVIEW } from 'cc/env';
++import type { Node } from 'cc';
++import { DOJO_SPAR_CONFIG, settleDojoSparPlay, type DojoSparPlayResult, type DojoWagerChoice } from '../../core/systems/DojoSparModel';
++import { DOJO_TOKEN_ID } from '../../shared/item/ItemConfig';
++import { services } from '../../core/managers/ServiceLoader';
++import { uiConfirm } from '../kit/UiPopup';
++import type { UiText } from '../kit/UiKitTypes';
++
++/** 只有預覽建置且網址帶 ?dojoToken=1 才開 */
++export function dojoTokenFlagged(preview: boolean = PREVIEW, search?: string): boolean {
++    if (!preview) return false;
++    const query = search ?? (globalThis as { location?: { search?: string } }).location?.search ?? '';
++    return /[?&]dojoToken=1(&|$)/.test(query);
++}
++
++const TITLE: UiText = { key: 'ui.dojo_token.title', zhTW: '道場切磋彩頭' };
++const BET: UiText = { key: 'ui.dojo_token.bet', zhTW: '押 {0} 枚' };
++const NO_BET: UiText = { key: 'ui.dojo_token.no_bet', zhTW: '不押' };
++const DONE: UiText = { key: 'ui.dojo_token.done', zhTW: '知道了' };
++const NO_TOKEN_BODY: UiText = { key: 'ui.dojo_token.no_token', zhTW: '道場信物不足，這次只能不押。信物可從切磋的彩頭與首次成立道場取得。' };
++
++/**
++ * 切磋前問玩家要不要押彩頭。未開預覽旗標或信物不足時不跳窗，直接回 'none'。
++ * 押注的輸贏與信物變化由 settleDojoSparPlay 計算，這裡只負責問。
++ */
++export async function askDojoWager(parent: Node, owned: number, enabled: boolean = dojoTokenFlagged()): Promise<DojoWagerChoice> {
++    if (!enabled) return 'none';
++    const wager = DOJO_SPAR_CONFIG.wagerToken;
++    if (owned < wager) {
++        await uiConfirm(parent, { key: 'dojo_token.no_token', title: TITLE, body: NO_TOKEN_BODY, confirm: DONE });
++        return 'none';
++    }
++    const answer = await uiConfirm(parent, {
++        key: 'dojo_token.wager',
++        title: TITLE,
++        body: { key: 'ui.dojo_token.wager_body', zhTW: '押 {0} 枚道場信物作彩頭（目前持有 {1} 枚）？輸贏都有保底，彩頭全數退回，不賠錢。（數值暫定）', args: [String(wager), String(owned)] },
++        confirm: { key: 'ui.dojo_token.bet', zhTW: '押 {0} 枚', args: [String(wager)] },
++        cancel: NO_BET,
++    });
++    return answer === 'confirm' ? 'token' : 'none';
++}
++
++/** 結果文字所需的參數（純資料，好測）。 */
++export interface DojoSparResultText {
++    outcome: 'win' | 'lose' | 'draw' | 'none';
++    before: number;
++    after: number;
++    minted: number;
++}
++
++export function dojoSparResultText(res: DojoSparPlayResult, winner: 'player' | 'rival' | 'draw', choice: DojoWagerChoice): DojoSparResultText {
++    if (!res.ok || choice === 'none') {
++        const before = res.ok ? res.tokensBefore : 0;
++        return { outcome: 'none', before, after: before, minted: 0 };
++    }
++    const outcome = winner === 'player' ? 'win' : winner === 'rival' ? 'lose' : 'draw';
++    return { outcome, before: res.tokensBefore, after: res.tokensAfter, minted: res.minted };
++}
++
++/** 結果詞（繁中後備字；翻譯鍵見 i18n-requests/dojo-token-1231.json） */
++const OUTCOME_WORD: Readonly<Record<DojoSparResultText['outcome'], string>> = {
++    win: '勝',
++    lose: '敗',
++    draw: '平手',
++    none: '未押彩頭',
++};
++
++/** 切磋結束時顯示輸贏與信物變化（一次彈窗，按鈕只有「知道了」）。 */
++export async function showDojoSparResult(parent: Node, res: DojoSparPlayResult, winner: 'player' | 'rival' | 'draw', choice: DojoWagerChoice): Promise<void> {
++    const r = dojoSparResultText(res, winner, choice);
++    const body: UiText = {
++        key: 'ui.dojo_token.result',
++        zhTW: '切磋{0}。信物 {1} → {2}（本場加發 {3}）',
++        args: [OUTCOME_WORD[r.outcome], String(r.before), String(r.after), String(r.minted)],
++    };
++    await uiConfirm(parent, { key: 'dojo_token.result', title: TITLE, body, confirm: DONE });
++}
++
++/** 切磋流程用到的外部依賴（注入，方便測試；正式版由 runDojoSparPreview 接到 session）。 */
++export interface DojoSparFlowDeps {
++    owned(): number;
++    askWager(owned: number): Promise<DojoWagerChoice>;
++    /** 勝負來源。目前為占位 50/50（見交付報告「勝負判定缺口」），之後換成武將數值判定 */
++    rollWinner(): 'player' | 'rival' | 'draw';
++    /** 系統加發信物：寫入既有道具欄位（家庭 main 容器） */
++    grant(amount: number): Promise<void>;
++    show(res: DojoSparPlayResult, winner: 'player' | 'rival' | 'draw', choice: DojoWagerChoice): Promise<void>;
++}
++
++/**
++ * 切磋流程：問押法 → 判勝負 → 結算 → 加發寫入道具 → 顯示輸贏與信物增減。
++ * 未開預覽旗標回 null，不做任何事。
++ */
++export async function runDojoSparFlow(deps: DojoSparFlowDeps, enabled: boolean): Promise<DojoSparPlayResult | null> {
++    if (!enabled) return null;
++    const owned = deps.owned();
++    const choice = await deps.askWager(owned);
++    const winner = deps.rollWinner();
++    // 每季上限需要的計數欄位尚未存在（見報告），這裡先以 0 計
++    const res = settleDojoSparPlay({ choice, ownedTokens: owned, mintedThisSeason: 0, winner });
++    if (res.ok && res.minted > 0) await deps.grant(res.minted);
++    await deps.show(res, winner, choice);
++    return res;
++}
++
++/** 正式入口：接到 session 的道具數量與加發寫入，並在目前節點上彈窗。 */
++export async function runDojoSparPreview(parent: Node): Promise<void> {
++    const session = services().session;
++    await runDojoSparFlow({
++        owned: () => session.itemCount(DOJO_TOKEN_ID),
++        askWager: (owned) => askDojoWager(parent, owned, true),
++        rollWinner: () => (Math.random() < 0.5 ? 'player' : 'rival'),
++        grant: async (amount) => { await session.addItem(DOJO_TOKEN_ID, amount, 'EVENT'); },
++        show: (res, winner, choice) => showDojoSparResult(parent, res, winner, choice),
++    }, dojoTokenFlagged());
++}
+diff --git a/i18n-requests/dojo-token-1231.json b/i18n-requests/dojo-token-1231.json
+new file mode 100644
+index 0000000000..a8fa8a49c0
+--- /dev/null
++++ b/i18n-requests/dojo-token-1231.json
+@@ -0,0 +1,89 @@
++{
++  "task": "dojo-token-1231",
++  "requests": [
++    {
++      "key": "ui.dojo_token.title",
++      "zhTW": "道場切磋彩頭",
++      "screen": "dojo_spar",
++      "maxWidth": 8,
++      "note": "道場切磋押彩頭彈窗標題（預覽版）"
++    },
++    {
++      "key": "ui.dojo_token.bet",
++      "zhTW": "押 {0} 枚",
++      "screen": "dojo_spar",
++      "maxWidth": 8,
++      "note": "押注按鈕"
++    },
++    {
++      "key": "ui.dojo_token.no_bet",
++      "zhTW": "不押",
++      "screen": "dojo_spar",
++      "maxWidth": 4,
++      "note": "不押按鈕"
++    },
++    {
++      "key": "ui.dojo_token.done",
++      "zhTW": "知道了",
++      "screen": "dojo_spar",
++      "maxWidth": 6,
++      "note": "結果彈窗按鈕"
++    },
++    {
++      "key": "ui.dojo_token.no_token",
++      "zhTW": "道場信物不足，這次只能不押。信物可從切磋的彩頭與首次成立道場取得。",
++      "screen": "dojo_spar",
++      "maxWidth": 60,
++      "note": "信物不足提示（暫定文案）"
++    },
++    {
++      "key": "ui.dojo_token.wager_body",
++      "zhTW": "押 {0} 枚道場信物作彩頭（目前持有 {1} 枚）？輸贏都有保底，彩頭全數退回，不賠錢。（數值暫定）",
++      "screen": "dojo_spar",
++      "maxWidth": 80,
++      "note": "押注詢問（暫定數值）"
++    },
++    {
++      "key": "ui.dojo_token.win",
++      "zhTW": "勝",
++      "screen": "dojo_spar",
++      "maxWidth": 2,
++      "note": "結果詞：勝"
++    },
++    {
++      "key": "ui.dojo_token.lose",
++      "zhTW": "敗",
++      "screen": "dojo_spar",
++      "maxWidth": 2,
++      "note": "結果詞：敗"
++    },
++    {
++      "key": "ui.dojo_token.draw",
++      "zhTW": "平手",
++      "screen": "dojo_spar",
++      "maxWidth": 4,
++      "note": "結果詞：平手"
++    },
++    {
++      "key": "ui.dojo_token.none",
++      "zhTW": "未押彩頭",
++      "screen": "dojo_spar",
++      "maxWidth": 6,
++      "note": "結果詞：未押"
++    },
++    {
++      "key": "ui.dojo_token.result",
++      "zhTW": "切磋{0}。信物 {1} → {2}（本場加發 {3}）",
++      "screen": "dojo_spar",
++      "maxWidth": 40,
++      "note": "切磋結果一行"
++    },
++    {
++      "key": "lineage.dojo.spar",
++      "zhTW": "切磋",
++      "screen": "dojo_page",
++      "maxWidth": 4,
++      "note": "道場頁切磋鈕（預覽版，?dojoToken=1）"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/DojoSparModel.test.ts b/tests/DojoSparModel.test.ts
+index 6b8d344017..2089233949 100644
+--- a/tests/DojoSparModel.test.ts
++++ b/tests/DojoSparModel.test.ts
+@@ -4,6 +4,10 @@ import {
+     grantStarterTokens,
+     settleDojoSpar,
+ } from '../assets/scripts/core/systems/DojoSparModel';
++import { dojoWagerOptions, settleDojoSparPlay } from '../assets/scripts/core/systems/DojoSparModel';
++import { dojoSparResultText, dojoTokenFlagged, runDojoSparFlow } from '../assets/scripts/ui/coreux/DojoTokenPreview';
++import * as fs from 'fs';
++import * as path from 'path';
+ import { TestSuite, assert } from './TestRunner';
+ 
+ export function createDojoSparModelSuite(): TestSuite {
+@@ -94,6 +98,110 @@ export function createDojoSparModelSuite(): TestSuite {
+         assert.equals(DOJO_SPAR_CONFIG.tokenHouseScoreCapPerSeason, 300);
+     });
+ 
++
++    suite.test('押注選項至少兩個且彼此不同：不押 0 枚、押 1 枚', () => {
++        const opts = dojoWagerOptions();
++        assert.isTrue(opts.length >= 2);
++        assert.equals(new Set(opts.map((o) => o.choice)).size, opts.length);
++        assert.equals(opts.find((o) => o.choice === 'none')!.wager, 0);
++        assert.equals(opts.find((o) => o.choice === 'token')!.wager, DOJO_SPAR_CONFIG.wagerToken);
++    });
++
++    suite.test('不押：信物與加發都不動', () => {
++        const r = settleDojoSparPlay({ choice: 'none', ownedTokens: 3, mintedThisSeason: 0, winner: 'player' });
++        assert.isTrue(r.ok);
++        if (r.ok) { assert.equals(r.delta, 0); assert.equals(r.minted, 0); }
++    });
++
++    suite.test('押注：勝得加發 winMintTokens，彩頭全數退回', () => {
++        const r = settleDojoSparPlay({ choice: 'token', ownedTokens: 3, mintedThisSeason: 0, winner: 'player' });
++        assert.isTrue(r.ok);
++        if (r.ok) { assert.equals(r.tokensAfter, 3 + DOJO_SPAR_CONFIG.winMintTokens); assert.equals(r.minted, DOJO_SPAR_CONFIG.winMintTokens); }
++    });
++
++    suite.test('押注：敗方仍有保底，不賠信物', () => {
++        const r = settleDojoSparPlay({ choice: 'token', ownedTokens: 1, mintedThisSeason: 0, winner: 'rival' });
++        assert.isTrue(r.ok);
++        if (r.ok) { assert.isTrue(r.delta >= 0); assert.equals(r.minted, DOJO_SPAR_CONFIG.loseMintTokens); }
++    });
++
++    suite.test('押注但信物不足 1 枚：拒絕', () => {
++        const r = settleDojoSparPlay({ choice: 'token', ownedTokens: 0, mintedThisSeason: 0, winner: 'player' });
++        assert.isFalse(r.ok);
++    });
++
++    suite.test('達每季加發上限：押金照退、加發為 0', () => {
++        const r = settleDojoSparPlay({ choice: 'token', ownedTokens: 2, mintedThisSeason: DOJO_SPAR_CONFIG.tokenMintCapPerSeason, winner: 'player' });
++        assert.isTrue(r.ok);
++        if (r.ok) { assert.equals(r.minted, 0); assert.equals(r.tokensAfter, 2); }
++    });
++
++    suite.test('預覽旗標：非預覽或沒帶參數一律關', () => {
++        assert.isFalse(dojoTokenFlagged(false, '?dojoToken=1'));
++        assert.isFalse(dojoTokenFlagged(true, ''));
++        assert.isFalse(dojoTokenFlagged(true, '?dojoToken=0'));
++        assert.isTrue(dojoTokenFlagged(true, '?x=1&dojoToken=1'));
++    });
++
++    suite.test('結果文字：未押顯示不變，勝敗帶出前後信物與加發', () => {
++        const none = dojoSparResultText({ ok: true, tokensBefore: 2, tokensAfter: 2, delta: 0, minted: 0 }, 'player', 'none');
++        assert.equals(none.outcome, 'none');
++        const win = dojoSparResultText({ ok: true, tokensBefore: 2, tokensAfter: 4, delta: 2, minted: 2 }, 'player', 'token');
++        assert.equals(win.outcome, 'win');
++        assert.equals(win.after, 4);
++        assert.equals(win.minted, 2);
++    });
++
++    suite.test('道場信物已登錄為綁定家庭、不可交易的 token 物品', () => {
++        const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'item-config.json'), 'utf8')) as { items: Array<{ id: string; kind: string; bind: string }> };
++        const row = cfg.items.find((i) => i.id === 'ITEM_DOJO_TOKEN');
++        assert.isTrue(!!row);
++        if (row) { assert.equals(row.kind, 'token'); assert.equals(row.bind, 'household'); }
++    });
++
++
++    /** 假的道具庫存：與正式 session.itemCount／addItem 同介面，用來驗證數量變化。 */
++    const fakeInventory = (start: number) => {
++        let count = start;
++        const shown: string[] = [];
++        return {
++            get count() { return count; },
++            shown,
++            deps(choice: 'none' | 'token', winner: 'player' | 'rival' | 'draw') {
++                return {
++                    owned: () => count,
++                    askWager: async () => choice,
++                    rollWinner: () => winner,
++                    grant: async (n: number) => { count += n; },
++                    show: async (res: { ok: boolean; tokensBefore?: number; tokensAfter?: number; minted?: number }) => { shown.push(res.ok ? `${res.tokensBefore}->${res.tokensAfter}` : 'fail'); },
++                };
++            },
++        };
++    };
++
++    suite.test('入口操作到道具數量改變：押彩頭勝，信物 3 → 5 且結果有顯示', async () => {
++        const inv = fakeInventory(3);
++        const res = await runDojoSparFlow(inv.deps('token', 'player'), true);
++        assert.isTrue(!!res && res.ok);
++        assert.equals(inv.count, 3 + DOJO_SPAR_CONFIG.winMintTokens);
++        assert.equals(inv.shown[0], `3->${3 + DOJO_SPAR_CONFIG.winMintTokens}`);
++    });
++
++    suite.test('入口操作：不押不動數量，但仍顯示結果', async () => {
++        const inv = fakeInventory(3);
++        await runDojoSparFlow(inv.deps('none', 'rival'), true);
++        assert.equals(inv.count, 3);
++        assert.equals(inv.shown[0], '3->3');
++    });
++
++    suite.test('旗標關閉：入口不做任何事', async () => {
++        const inv = fakeInventory(3);
++        const res = await runDojoSparFlow(inv.deps('token', 'player'), false);
++        assert.isTrue(res === null);
++        assert.equals(inv.count, 3);
++        assert.equals(inv.shown.length, 0);
++    });
++
+     suite.run();
+     return suite;
+ }
