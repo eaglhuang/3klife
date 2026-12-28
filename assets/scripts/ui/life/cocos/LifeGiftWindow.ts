@@ -6,6 +6,8 @@
  */
 import { confirmSeasonGift } from './LifeGiftSeasonConfirm';
 import { Node } from 'cc';
+import { PREVIEW } from 'cc/env';
+import { giftHintEnabled, giftHintText } from '../../coreux/GiftHint';
 import { services } from '../../../core/managers/ServiceLoader';
 import { workDisplayName } from '../../../core/life/LifeWorks';
 import { streetGiftScreen, type StreetGiftView } from '../../coreux/StreetTalkLayout';
@@ -68,6 +70,7 @@ export function openLifeGiftWindow(parent: Node, o: LifeGiftWindowOptions): Life
         works: services().session.lifeWorks.allWorks().filter((w) => !w.heirloom).map((w) => ({ uid: w.uid, label: workDisplayName(w) })),
         selected,
         page: index,
+        hint: hint(),
         reason: needShown ? tr('life.talk.gift_need', '先選一件作品') : undefined,
         listLabel: tr('life.talk.gift_list', '手上的作品'),
         emptyLabel: tr('life.talk.gift_none_hint', '手上還沒有作品，先去做一件再來送。'),
@@ -75,6 +78,12 @@ export function openLifeGiftWindow(parent: Node, o: LifeGiftWindowOptions): Life
         sendLabel: tr('life.talk.gift_send', '送出'),
         backLabel: tr('life.talk.back', '返回'),
     });
+
+    /** 預覽版 ?giftHint=1：依目前好感揭露喜好 */
+    function hint(): string | undefined {
+        if (!giftHintEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search)) return undefined;
+        return giftHintText(o.generalId, services().session.femaleSystemState.giftAffection[o.generalId] ?? 0, t) ?? undefined;
+    }
 
     /** 名字：先看存檔的武將，沒有就用武將總表（同生活頁的取名） */
     function generalName(id: string): string {

@@ -1,0 +1,19 @@
+{
+  "task": "dc-48-gift-hint",
+  "requests": [
+    {
+      "key": "life.gift.hint.likes_all",
+      "zhTW": "喜歡：{0}",
+      "screen": "lobby",
+      "maxWidth": 6,
+      "note": "送禮窗的喜好提示"
+    },
+    {
+      "key": "life.gift.hint.dislikes_all",
+      "zhTW": "不喜歡：{0}",
+      "screen": "lobby",
+      "maxWidth": 7,
+      "note": "送禮窗的喜好提示"
+    }
+  ]
+}

@@ -4,7 +4,12 @@
  * Unity 對照：一個全螢幕 Panel（View），Presenter 是 BagFlow。
  */
 import type { Node } from 'cc';
+import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
+import type { UiPopupHandle } from '../kit/UiPopup';
 import { BagFlow, type BagFlowHost } from './BagFlow';
+import type { UxScreen } from './BagLayout';
+import { openTreasureCodex } from './TreasureCodexPopup';
+import type { UxFrame } from './UxDraw';
 import { UxPage } from './UxPage';
 
 export interface BagPageHost extends BagFlowHost {
@@ -19,10 +24,18 @@ export class BagPage {
     public readonly node: Node;
     private readonly _page: UxPage;
     private _flow: BagFlow;
+    private _codexSlot: UxScreen['codex'];
+    private _codexButton: UiButtonHandle | null = null;
+    private _codexPopup: UiPopupHandle | null = null;
 
     constructor(parent: Node, private readonly _host: BagPageHost, name = 'BagPage') {
         this._flow = new BagFlow(_host);
-        this._page = new UxPage(parent, name, ({ width, height, insets }) => this._flow.draw(width, height, insets), (action) => { void this.act(action); });
+        this._page = new UxPage(parent, name, ({ width, height, insets }) => {
+            const screen = this._flow.draw(width, height, insets);
+            this._codexSlot = screen.codex;
+            return screen;
+        }, (action) => { void this.act(action); });
+        this._page.afterRender = (_painter, frame) => this._placeCodex(frame);
         this.node = this._page.node;
     }
 
@@ -37,8 +50,28 @@ export class BagPage {
 
     public close(): void {
         if (!this.isOpen) return;
+        this._codexPopup?.destroy();
+        this._codexPopup = null;
         this._page.hide();
         this._host.onClosed?.();
+    }
+
+    /** 寶物圖鑑入口（預覽開關）：畫面有留位置才掛共用按鈕；離開寶物頁籤或開著小視窗時藏起來 */
+    private _placeCodex(frame: UxFrame): void {
+        const slot = this._flow.modal ? undefined : this._codexSlot;
+        if (!slot) {
+            if (this._codexButton) this._codexButton.node.active = false;
+            return;
+        }
+        const view = { id: 'bag.treasure_codex', role: 'secondary', text: { literal: slot.label } } as const;
+        if (this._codexButton?.node.isValid) this._codexButton.update(view);
+        else this._codexButton = mountUiButton(this.node, view, (event) => {
+            const codex = event.type === 'press' ? this._host.treasureCodex?.() : undefined;
+            if (codex) this._codexPopup = openTreasureCodex(this.node, codex, this._host.lookup);
+        });
+        this._codexButton.node.active = true;
+        const s = frame.scale;
+        this._codexButton.place((slot.x + slot.w / 2 - frame.w / 2) * s, (frame.h / 2 - slot.y - slot.h / 2) * s, slot.w * s, slot.h * s);
     }
 
     public async act(action: string): Promise<void> {

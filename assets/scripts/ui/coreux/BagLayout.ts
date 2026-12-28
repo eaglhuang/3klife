@@ -9,7 +9,8 @@ import { uxConfirm } from './UxConfirm';
 import type { BagDetail, BagPickView, BagTile, BagView } from './BagModel';
 import type { BagT } from './BagText';
 
-export interface UxScreen { frame: UxFrame; items: UxItem[] }
+/** codex：寶物圖鑑入口鈕留的位置（按鈕本身由 BagPage 用共用元件掛） */
+export interface UxScreen { frame: UxFrame; items: UxItem[]; codex?: UxRect & { label: string } }
 
 export const BAG_PICK_PER_PAGE = 4;
 /** 背景用書房，不要藥鋪 */
@@ -166,7 +167,12 @@ export function bagScreen(width: number, height: number, view: BagView, t: BagT,
     // 橫屏：左邊頁籤＋格子，右邊說明；直屏：上面頁籤＋格子，下面說明
     const gridW = p ? width2 : Math.round((width2 - gap) * 0.6);
     tabs(f, out, view, { x: left, y: top, w: gridW, h: tap });
-    const gridTop = top + tap + gap;
+    let gridTop = top + tap + gap;
+    let codex: UxScreen['codex'];
+    if (view.codex) {
+        codex = { label: view.codex, x: left, y: gridTop, w: view.empty ? width2 : gridW, h: tap };
+        gridTop += tap + gap;
+    }
     if (view.empty) {
         empty(f, out, view.empty, { x: left, y: gridTop, w: width2, h: bottom - gridTop });
     } else {
@@ -187,5 +193,5 @@ export function bagScreen(width: number, height: number, view: BagView, t: BagT,
     }
     if (view.pick) pick(f, out, view.pick, t);
     if (view.confirm) uxConfirm(f, out, view.confirm);
-    return { frame: f, items: out };
+    return { frame: f, items: out, codex };
 }

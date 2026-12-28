@@ -395,6 +395,7 @@ import type { RecruitLineSituation } from '../../core/dialogue/RecruitLineServic
 import { LobbyGuideQueue, type LobbyGuideItem } from '../core/LobbyGuideQueue';
 import { MATCHMAKER_FIRST_VISIT_SPEECH, MATCHMAKER_SPRING_VISIT_SPEECH } from '../../core/systems/MatchmakerGuideManager';
 import { MatchmakerDialogPresenter } from '../family/MatchmakerDialogPresenter';
+import { openMatchmakerDialog } from '../family/MatchmakerDialog';
 import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT } from '../../core/systems/AdultGate';
 import type { MatchmakerOfferNotice } from '../../core/managers/GameSession';
 import { installSageProgressTable } from '../../core/systems/SageFavor';
@@ -909,7 +910,6 @@ export class LobbyScene extends Component {
     /** 大廳通用導流隊列（PROG-2-9613）：晉升、媒人、年終典禮通用引導隊列 */
     private readonly _guideQueue: LobbyGuideQueue = new LobbyGuideQueue();
     private _youthVisitorId: string | null = null;
-    private _activeMatchmakerPresenter: MatchmakerDialogPresenter | null = null;
     /** 晉升解鎖大廳導流（PROG-2-9610）：晉升完成後若有新機能解鎖，由大廳武將頂金色驚嘆號引導並提供捷徑 */
     private _pendingPromotionGuide: PromotionHallGuide | null = null;
     /** 晉升導流「！」掛在哪位武將頭上；只有點這位才出導流泡泡，標記與泡泡必須同一人 */
@@ -8432,30 +8432,30 @@ export class LobbyScene extends Component {
 
     private _openMatchmakerDialog(notice: MatchmakerOfferNotice): void {
         const session = services().session;
-        const config = session.familyConfig;
-        const price = config?.matchmakerPrice ?? 100;
-        const silver = session.silverLedger.silverBalance();
+        // 用當下的狀態開窗：通知排隊期間名額、家主都可能變了
+        const offer = session.matchmakerOffer();
+        if (!offer.open) {
+            this._showToast(session.isAdultHousehold() ? offer.notice : this._householdNoticeText());
+            return;
+        }
+        const price = session.familyConfig?.matchmakerPrice ?? 100;
         const presenter = new MatchmakerDialogPresenter({
             promptType: notice.promptType,
-            candidates: notice.candidates,
+            candidates: offer.candidates,
             price,
-            silverBalance: silver,
-            remainingOffers: notice.remaining,
+            silverBalance: session.silverLedger.silverBalance(),
+            remainingOffers: offer.remaining,
             onEnroll: async (pickIndex) => {
-                const res = session.enrollMatchmakerSpouse(pickIndex);
+                const res = await session.spouseHost.enrollMatchmaker(pickIndex);
                 if (res.ok) {
-                    services().event.emit('SHOW_TOAST', {
-                        message: services().i18n.tr('ui.lobby.toast.bond_formed', '良緣締結！{0}已成為主公家眷。', res.generalId ? (session.roster.find((g) => g.id === res.generalId)?.name ?? '') : ''),
-                        duration: 3,
-                    });
+                    this._showToast(services().i18n.tr('ui.lobby.toast.bond_formed', '良緣締結！{0}已成為主公家眷。', res.generalId ? (session.roster.find((g) => g.id === res.generalId)?.name ?? '') : ''));
                     this._refreshWalletPreviewState();
                 } else if (!session.isAdultHousehold()) {
                     this._showToast(this._householdNoticeText());
                 } else if (res.reason === 'silver-low') {
-                    services().event.emit('SHOW_TOAST', {
-                        message: services().i18n.tr('ui.lobby.toast.dowry_insufficient', '家族銀兩不足，媒婆說她不賒帳'),
-                        duration: 3,
-                    });
+                    this._showToast(services().i18n.tr('ui.lobby.toast.dowry_insufficient', '家族銀兩不足，媒婆說她不賒帳'));
+                } else if (res.reason === 'cap-reached') {
+                    this._showToast(services().i18n.tr('ui.matchmaker.full', '家中眷屬已滿，這回沒能成親'));
                 }
                 return res;
             },
@@ -8463,7 +8463,8 @@ export class LobbyScene extends Component {
                 this._runCityHubAction('hallBoard');
             },
         });
-        this._activeMatchmakerPresenter = presenter;
+        const popup = openMatchmakerDialog(this.node, presenter, (key, ...args) => services().i18n.t(key, ...args));
+        if (!popup) this._showToast(services().i18n.tr('ui.matchmaker.none', '這回沒有合適的人選，改日再來'));
     }
 
     /** 預覽入口（外交畫面 QA 截圖）：直接開啟外交新畫面 */

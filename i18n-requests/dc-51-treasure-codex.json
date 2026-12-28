@@ -1,0 +1,54 @@
+{
+  "task": "dc-51 背包寶物圖鑑（預覽版開關 ?treasureCodex=1，預設關）",
+  "requests": [
+    {
+      "key": "ui.treasureCodex.entry",
+      "zhTW": "寶物圖鑑 {0}/{1}",
+      "screen": "背包寶物圖鑑（預覽版開關）",
+      "maxWidth": 12,
+      "note": "背包寶物頁籤上的圖鑑入口鈕；{0}＝曾取得種數、{1}＝總種數"
+    },
+    {
+      "key": "ui.treasureCodex.title",
+      "zhTW": "寶物圖鑑（{0}／{1}）",
+      "screen": "背包寶物圖鑑（預覽版開關）",
+      "maxWidth": 14,
+      "note": "圖鑑彈窗標題"
+    },
+    {
+      "key": "ui.treasureCodex.got",
+      "zhTW": "◆ {0}：手上有 {1} 個",
+      "screen": "背包寶物圖鑑（預覽版開關）",
+      "maxWidth": 20,
+      "note": "曾取得；{0}＝寶物名、{1}＝目前持有數"
+    },
+    {
+      "key": "ui.treasureCodex.times",
+      "zhTW": "紀錄內取得過 {0} 個",
+      "screen": "背包寶物圖鑑（預覽版開關）",
+      "maxWidth": 16,
+      "note": "取得紀錄只留最近 200 筆，數字是紀錄內的累計"
+    },
+    {
+      "key": "ui.treasureCodex.no_record",
+      "zhTW": "曾取得，但沒有留下取得次數",
+      "screen": "背包寶物圖鑑（預覽版開關）",
+      "maxWidth": 16,
+      "note": "手上有但紀錄裡沒有（舊存檔）"
+    },
+    {
+      "key": "ui.treasureCodex.locked",
+      "zhTW": "◇ {0}：還沒拿到過",
+      "screen": "背包寶物圖鑑（預覽版開關）",
+      "maxWidth": 18,
+      "note": "{0}＝寶物名"
+    },
+    {
+      "key": "ui.treasureCodex.how.ITEM_TREASURE",
+      "zhTW": "打勝仗有機會拿到，無期徒刑的俘虜也可能交出。",
+      "screen": "背包寶物圖鑑（預覽版開關）",
+      "maxWidth": 24,
+      "note": "傳家寶物的取得管道"
+    }
+  ]
+}

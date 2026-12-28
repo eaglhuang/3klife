@@ -8,6 +8,8 @@ import { buildItemBagRows, type ItemBagRow } from '../../core/systems/ItemBagVie
 import type { ItemUseResult } from '../../core/systems/ItemUseFlow';
 import { LONGEVITY_PILL_YEARS } from '../../core/systems/LongevityPill';
 import { itemCount, type PlayerInventory } from '../../core/systems/PlayerInventory';
+import type { TreasureCodexView } from '../../core/systems/TreasureCodex';
+import { treasureCodexEntryLabel } from './TreasureCodexText';
 import { bagScreen, BAG_PICK_PER_PAGE, bagPerPage, type UxScreen } from './BagLayout';
 import { BAG_TABS, BAG_USABLE_ITEMS, bagDetail, bagTab, bagTabLabels, bagTile, type BagGeneral, type BagView } from './BagModel';
 import { bagText, type BagT } from './BagText';
@@ -25,6 +27,8 @@ export interface BagFlowHost {
     wishReady?: () => number;
     openWish: () => void;
     openShop: () => void;
+    /** 寶物圖鑑（預覽開關開著才給）；沒給就沒有入口 */
+    treasureCodex?: () => TreasureCodexView;
     /** 第一年學府還沒開：入學令說明多一句 */
     academyNextYear?: () => boolean;
     lookup?: UxLookup;
@@ -86,6 +90,8 @@ export class BagFlow {
             tiles: rows.slice(page * perPage, page * perPage + perPage).map((r) => bagTile(r, r.itemId === this._selected)),
             page, pages, empty, detail, pick: null, confirm: null,
         };
+        const codex = BAG_TABS[this._tab] === '寶物' ? this._host.treasureCodex?.() : undefined;
+        if (codex) view.codex = treasureCodexEntryLabel(codex, this._host.lookup);
         if (row && this._picking) {
             const all = this._host.generals?.() ?? [];
             const pages2 = Math.max(1, Math.ceil(all.length / BAG_PICK_PER_PAGE));

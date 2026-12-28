@@ -31,6 +31,11 @@ export interface TreasureCodexView {
     summaryLine: string;
 }
 
+/** 預覽開關：?treasureCodex=1，預設關。 */
+export function treasureCodexEnabled(preview: boolean, search = ''): boolean {
+    return preview && /[?&]treasureCodex=1(&|$)/.test(search);
+}
+
 function isTreasureDef(def: ItemDef): boolean {
     return def.category === '寶物';
 }
