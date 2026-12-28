@@ -191,6 +191,12 @@ async function battle(encounterId: string, mode: string, seed: number): Promise<
     ctrl.configureDeputyAutoCast({ staff: support.strategist, logistics: support.deputy });
     ctrl.runDeputyAutoCast();
     if (mode === 'auto') ctrl.setDelegateEnabled(true);
+    // 代打帶虎符量測（需先套 docs/patches/delegate-tally-1231a.patch）
+    if (mode === 'auto' && process.env.DELEGATE_TALLY === '1') {
+        const anyCtrl = ctrl as any;
+        anyCtrl.delegateTallyEnabled = true;
+        anyCtrl.delegateTallyHand = hand.cards.flatMap((c: any) => { const ref = tallyDeployRefOf(c); return ref && c.unitType ? [{ troopType: c.unitType, ref, name: c.unitName }] : []; });
+    }
     const duel = (): void => { const r = ctrl.offerDuelChoice(); if (r) ctrl.answerDuelChoice(r.id, r.autoReply); };
     const st = { generalOut: false };
     let result = 'ongoing'; let turns = 0;
