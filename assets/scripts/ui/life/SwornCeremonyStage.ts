@@ -1,0 +1,116 @@
+/**
+ * SwornCeremonyStage — 結拜搞笑演出的武將表情表、花版／裙版判斷、時間線（純邏輯，不依賴 cc，tests 直接跑）。
+ *
+ * 座標為 Q 版圖的歸一化比例（0–1）。目前數值為預設值，尚未量測（標註「待量測」）。
+ * 不使用 cc 或任何 Cocos API。
+ */
+
+/** 正式開關，預設關閉。開啟前需總PM 同意。 */
+export const SWORN_FUNNY_CEREMONY_ENABLED = false;
+
+export interface SwornNormPoint {
+    readonly x: number;
+    readonly y: number;
+}
+
+export interface SwornFaceEntry {
+    readonly generalId: string;
+    readonly name: string;
+    readonly skin: 'deep' | 'light';
+    readonly faceCenter: SwornNormPoint;
+    readonly headTop: SwornNormPoint;
+}
+
+/** 預設座標（待量測） */
+const FACE_CENTER_DEFAULT: SwornNormPoint = { x: 0.5, y: 0.3 };
+const HEAD_TOP_DEFAULT: SwornNormPoint = { x: 0.5, y: 0.12 };
+
+/** 未列入表的武將用的預設（膚色 light） */
+export const SWORN_FACE_DEFAULT: SwornFaceEntry = {
+    generalId: '__default__',
+    name: '預設',
+    skin: 'light',
+    faceCenter: FACE_CENTER_DEFAULT,
+    headTop: HEAD_TOP_DEFAULT,
+};
+
+/**
+ * 武將表情表（至少含下列 14 位；其餘武將走 SWORN_FACE_DEFAULT）。
+ * 注意：除張飛、馬超、黃忠外，其餘膚色皆為暫填 light，座標皆為預設值，全部待量測。
+ */
+export const SWORN_FACE_TABLE: Readonly<Record<string, SwornFaceEntry>> = Object.freeze({
+    // 待量測：座標；膚色已定
+    zhang_fei: { generalId: 'zhang_fei', name: '張飛', skin: 'deep', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
+    // 待量測：座標；膚色已定
+    ma_chao: { generalId: 'ma_chao', name: '馬超', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
+    // 待量測：座標；膚色已定
+    huang_zhong: { generalId: 'huang_zhong', name: '黃忠', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
+    // 待量測：座標與膚色（暫填 light）
+    liu_bei: { generalId: 'liu_bei', name: '劉備', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
+    // 待量測：座標與膚色（暫填 light）
+    guan_yu: { generalId: 'guan_yu', name: '關羽', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
+    // 待量測：座標與膚色（暫填 light）
+    zhao_yun: { generalId: 'zhao_yun', name: '趙雲', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
+    // 待量測：座標與膚色（暫填 light）
+    cai_yan: { generalId: 'cai_yan', name: '蔡琰', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
+    // 待量測：座標與膚色（暫填 light）
+    zhen_ji: { generalId: 'zhen_ji', name: '甄姬', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
+    // 待量測：座標與膚色（暫填 light）
+    da_qiao: { generalId: 'da_qiao', name: '大喬', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
+    // 待量測：座標與膚色（暫填 light）
+    tang_ji: { generalId: 'tang_ji', name: '唐姬', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
+    // 待量測：座標與膚色（暫填 light）
+    dong_bai: { generalId: 'dong_bai', name: '董白', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
+    // 待量測：座標與膚色（暫填 light）
+    cao_hua: { generalId: 'cao_hua', name: '曹華', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
+    // 待量測：座標與膚色（暫填 light）
+    sun_shang_xiang: { generalId: 'sun_shang_xiang', name: '孫尚香', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
+    // 待量測：座標與膚色（暫填 light）
+    huang_yue_ying: { generalId: 'huang_yue_ying', name: '黃月英', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT },
+});
+
+/** 找不到的武將回傳 SWORN_FACE_DEFAULT。 */
+export function getFaceEntry(generalId: string): SwornFaceEntry {
+    return Object.prototype.hasOwnProperty.call(SWORN_FACE_TABLE, generalId)
+        ? SWORN_FACE_TABLE[generalId]
+        : SWORN_FACE_DEFAULT;
+}
+
+/** 花被吹走版的少女名單。 */
+export const SWORN_FLOWER_BLOW_IDS: readonly string[] = ['dong_bai', 'cao_hua', 'tang_ji'];
+
+/** 任一人在名單，或玩家子嗣未滿 18 歲 → 花版；否則裙版。 */
+export function ceremonyVariantFor(pairIds: [string, string], playerChildUnder18: boolean): 'skirt' | 'flower' {
+    const hasGirl = pairIds.some(id => SWORN_FLOWER_BLOW_IDS.includes(id));
+    return hasGirl || playerChildUnder18 ? 'flower' : 'skirt';
+}
+
+export interface SwornTimelineStep {
+    readonly t: number;
+    readonly id: string;
+    /** 停留秒數（僅記錄用；timelineAt 以下一步開始時間為界） */
+    readonly hold?: number;
+}
+
+export const SWORN_TIMELINE: readonly SwornTimelineStep[] = [
+    { t: 3.4, id: 'wind_start' },
+    { t: 3.9, id: 'stare_hold', hold: 0.5 },
+    { t: 4.5, id: 'fall' },
+    { t: 5.5, id: 'sit_laugh' },
+    { t: 6.5, id: 'rite_done' },
+];
+
+export const SWORN_TOTAL_SECONDS = 8;
+
+/**
+ * 回傳 sec 所處的步驟 id。
+ * 第一步之前回傳 'intro'；每步持續到下一步開始；sec ≥ SWORN_TOTAL_SECONDS 回傳 'end'。
+ */
+export function timelineAt(sec: number): string {
+    if (sec >= SWORN_TOTAL_SECONDS) return 'end';
+    let current = 'intro';
+    for (const step of SWORN_TIMELINE) {
+        if (sec >= step.t) current = step.id;
+    }
+    return current;
+}
