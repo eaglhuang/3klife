@@ -35,6 +35,8 @@ export interface IntelGranaryPort {
     /** 畫面頂端：哪座城、誰的勢力、離戰場多遠；拿不到的欄位給 null，畫面顯示「—」 */
     header: () => { city: string | null; faction: string | null; distance: string | null };
     granary: GranaryPort;
+    /** 兌換或打聽成功後立刻存檔（宿主接 session.save，失敗由宿主吞掉） */
+    save: () => void;
 }
 
 const PAPER_RATIO = { width: 0.86, height: 0.84 } as const;
@@ -282,6 +284,7 @@ export class IntelGranaryPanel {
         try {
             const r = await purchaseIntel(this._port.intel, this._port.nations(), this._port.names(), nid, tier.id);
             this._notice = r.ok ? '' : services().i18n.t(BUY_ERROR_KEYS[r.reason] ?? 'intel.err.unavailable');
+            if (r.ok) this._port.save();
         } finally {
             this._busy = false;
         }
@@ -307,6 +310,7 @@ export class IntelGranaryPanel {
         if (r.ok) {
             this._notice = '';
             this._amountSel = 0;
+            this._port.save();
         } else {
             this._notice = t(GRANARY_ERROR_KEYS[r.reason] ?? 'granary.err.invalid-amount');
         }
@@ -390,6 +394,7 @@ export class IntelGranaryPanel {
         slot.node.setPosition(x, y, 0);
         const tf = slot.node.getComponent(UITransform) ?? slot.node.addComponent(UITransform);
         tf.setContentSize(w, h);
+        slot.label.node.getComponent(UITransform)?.setContentSize(w, h);
         slot.label.overflow = Label.Overflow.SHRINK;
         slot.label.enableWrapText = false;
         slot.label.fontSize = Math.max(12, Math.round(h * 0.5));
@@ -492,11 +497,13 @@ export class IntelGranaryPanel {
         return node;
     }
 
+    /** 一格＝底色節點（Graphics）＋子節點放文字（Label）；不把兩種元件掛同一節點 */
     private _slot(parent: Node, name: string, color: Color): Slot {
         const node = this._child(parent, name);
-        const label = node.addComponent(Label);
-        label.color = color;
         const bg = node.addComponent(Graphics);
+        const textNode = this._child(node, `${name}Text`);
+        const label = textNode.addComponent(Label);
+        label.color = color;
         const hit = this._child(node, `${name}Hit`);
         return { node, label, bg, hit };
     }

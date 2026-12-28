@@ -9,7 +9,7 @@ import { PREVIEW } from 'cc/env';
 import { previewOnlySearch } from '../../core/systems/PreviewUrl';
 import { JsonAsset, Node, find, resources } from 'cc';
 import { createWorldGeo } from '../../core/world/WorldGeo';
-import type { HallMapOwnerMark } from '../../core/systems/HallMapOwnership';
+import { PLAYER_OWNER_ID, type HallMapOwnerMark } from '../../core/systems/HallMapOwnership';
 import { WorldMapPanel } from './WorldMapPanel';
 import type { SeasonShowStartOptions } from './SeasonShowLayer';
 import { pushClockSeason } from '../../core/world/WorldSeasonFx';
@@ -94,16 +94,26 @@ export class WorldMapEntry {
     }
 
     private _granaryPanel: IntelGranaryPanel | null = null;
+    /** 目前開著的打探／糧倉畫面對應的城（面板快取一次，每次開都更新這格） */
+    private _intelCityId = '';
+
+    /** 打探對象＝該城的城主（非玩家）；己方城或無主城回 null，消息鈕停用 */
+    private _intelNationId(): string | null {
+        const owner = this._table().cityOwner[this._intelCityId];
+        if (!owner || owner === PLAYER_OWNER_ID) return null;
+        return owner;
+    }
 
     /** 開情報＋糧倉畫面；畫面只經 IntelGranaryPort 取數字 */
     private _openIntelGranary(panel: WorldMapPanel, kind: 'intel' | 'granary', cityId: string): void {
         const session = services().session as unknown as IntelGranarySession;
         const nations = session.rivals.nations;
         const names = Object.fromEntries(nations.map((n) => [n.id, nationName(n.id) ?? n.id]));
+        this._intelCityId = cityId;
         if (!this._granaryPanel) {
             this._granaryPanel = new IntelGranaryPanel(createIntelGranaryPort(session, {
-                nationId: () => null,
-                header: () => ({ city: cityId, faction: null, distance: null }),
+                nationId: () => this._intelNationId(),
+                header: () => ({ city: this._intelCityId || null, faction: null, distance: null }),
                 names: () => names,
                 tr: (key, zhTW) => { const v = services().i18n.t(key); return v && v !== key ? v : zhTW; },
                 locale: () => 'zh-TW',
