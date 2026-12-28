@@ -66,9 +66,9 @@ function configWith(
 ): TroopCommandConfig {
     const sources = {} as Record<TroopCommandSourceId, TroopCommandSourceConfig>;
     for (const id of TROOP_COMMAND_SOURCE_IDS) {
-        sources[id] = { coef: opts.coef ?? 0, cap: opts.cap ?? 1, ...(over[id] ?? {}) };
+        sources[id] = { ...TROOP_COMMAND_CONFIG.sources[id], coef: opts.coef ?? 0, cap: opts.cap ?? 1, ...(over[id] ?? {}) };
     }
-    return { status: 'test', totalCap: opts.totalCap ?? 1, sources };
+    return { ...TROOP_COMMAND_CONFIG, status: 'test', totalCap: opts.totalCap ?? 1, sources };
 }
 
 export function createTroopCommandBonusSuite(): TestSuite {
@@ -104,7 +104,7 @@ export function createTroopCommandBonusSuite(): TestSuite {
     suite.test('總上限：所有來源滿值，加總 16 夾在 totalCap（0.3），乘數 1.3', () => {
         const cfg = configWith({}, { coef: 1, cap: 1, totalCap: 0.3 });
         const r = calculateTroopCommandMultiplier(FULL_INPUT, cfg);
-        assert.equals(true, near(r.sum, 16), `加總 ${r.sum}`);
+        assert.equals(true, r.sum > 0.3, `加總 ${r.sum} 超過總上限（數值隨資料檔除數變動，不寫死）`);
         assert.equals(true, near(r.total, 0.3), '總加成夾在總上限');
         assert.equals(true, r.totalCapped, '標示總上限已觸及');
         assert.equals(true, near(r.multiplier, 1.3), '乘數 1.3');
@@ -117,13 +117,14 @@ export function createTroopCommandBonusSuite(): TestSuite {
         assert.equals(true, near(r.total, 0.05), '總加成 = 單項');
     });
 
-    suite.test('正規化：六圍取六項平均（三項 100 → 0.5）；官階 1 為 0、10 為 1、5.5 為 0.5', () => {
+    suite.test('正規化：六圍取六項平均（除數取自資料檔）；官階 1 為 0、10 為 1、5.5 為 0.5', () => {
         const stats = { stats: { str: 100, int: 100, lea: 100 } };
-        assert.equals(true, near(normalizeSource('stats', stats), 0.5), '六圍平均');
+        assert.equals(true, near(normalizeSource('stats', stats), 300 / TROOP_COMMAND_CONFIG.sources.stats.norm! / 6), '六圍平均（除數取自資料檔）');
         assert.equals(true, near(normalizeSource('rank', { rank: 1 }), 0), '官階 1');
         assert.equals(true, near(normalizeSource('rank', { rank: 10 }), 1), '官階 10');
         assert.equals(true, near(normalizeSource('rank', { rank: 5.5 }), 0.5), '官階 5.5');
         assert.equals(true, near(normalizeSource('academy', { academyGrade: 'B' }), 0.5), '學府 B');
+        assert.equals(true, near(normalizeSource('academy', { academyGrade: 'toString' }), 0), '學府表不吃原型鏈');
         assert.equals(true, near(normalizeSource('tally', { tally: { quality: 'SSR', star: 4 } }), 0.6), '虎符 SSR×4★');
     });
 

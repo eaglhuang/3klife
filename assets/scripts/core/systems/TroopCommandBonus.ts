@@ -3,16 +3,16 @@
  * TroopCommandBonus — 統軍加成（純邏輯，不依賴 cc，不讀 session）。
  *
  * 所有來源合成一個乘數，乘在小兵攻防上。本檔只做算式，輸入是呼叫端已取得的數值：
- *   x_i       = normalizeSource(來源 i 的原始數值)，落在 0～1
- *   bonus_i   = min(cap_i, coef_i × x_i)          單項上限
- *   sum       = Σ bonus_i
- *   total     = min(sum, totalCap)                 總上限
+ *   x_i        = normalizeSource(來源 i 的原始數值)，落在 0～1
+ *   bonus_i    = min(cap_i, coef_i × x_i)          單項上限
+ *   sum        = Σ bonus_i
+ *   total      = min(sum, totalCap)                 總上限
  *   multiplier = 1 + total
  *
- * 係數（coef）目前全為 0，所以乘數恰為 1，不影響既有手感。
- * 戰場尚未接線：呼叫端接上前，請先看 docs/reports/troop-command-1231.md 的「已生效／未生效」表，避免重複計算。
+ * 所有常數（表格、除數、上限、係數）都在 assets/resources/data/troop-command.provisional.json，本檔不寫死數字。
+ * 係數目前全為 0，乘數恰為 1。戰場端的輸入組裝與排除規則見 battle/shared/TroopCommandInputs.ts。
  *
- * 負值、NaN、缺值一律視為 0；係數與上限若為負或非有限數也視為 0。
+ * 負值、NaN、缺值一律視為 0；係數、上限、除數若為負或非有限數也視為 0。
  *
  * Unity 對照：像一組 StatModifier 堆疊，每個來源先換成 0～1 的強度，乘係數後夾在單項上限內，
  * 最後加總再夾在總上限內，得到一個乘數。
@@ -42,12 +42,20 @@ export const TROOP_COMMAND_SOURCE_IDS = [
 
 export type TroopCommandSourceId = (typeof TROOP_COMMAND_SOURCE_IDS)[number];
 
+/** 以「原始數值 ÷ norm」正規化的來源。 */
+export const TROOP_COMMAND_NUMERIC_SOURCE_IDS: readonly TroopCommandSourceId[] = [
+    'stats', 'equipment', 'tactic', 'ultimate', 'family', 'item', 'network', 'mood', 'fame', 'merit', 'bloodline', 'stamina',
+];
+
+/** 以列舉表或等級範圍換成強度的來源。 */
+export const TROOP_COMMAND_ENUM_SOURCE_IDS: readonly TroopCommandSourceId[] = ['academy', 'tally', 'rank', 'aptitude'];
+
 export interface TroopCommandSourceConfig {
     /** 係數：x 為 1 時的加成量（乘數增量，0.1 = +10%） */
     coef: number;
     /** 單項上限（乘數增量） */
     cap: number;
-    /** 數值來源的正規化除數：x = raw / norm。列舉型來源（學府、適性、虎符品質、官階）不用。 */
+    /** 數值來源的正規化除數：x = raw / norm。列舉型來源不用。 */
     norm?: number;
 }
 
@@ -55,6 +63,15 @@ export interface TroopCommandConfig {
     status: string;
     /** 總上限（乘數增量） */
     totalCap: number;
+    /** 列舉表：學府等第、虎符品質 → 強度 0～1 */
+    tables: {
+        grade: Record<string, number>;
+        quality: Record<string, number>;
+    };
+    /** 官階的有效範圍：min 為強度 0，max 為強度 1 */
+    rank: { min: number; max: number };
+    /** 虎符星級上限（強度 = star / tallyMaxStar） */
+    tallyMaxStar: number;
     sources: Record<TroopCommandSourceId, TroopCommandSourceConfig>;
 }
 
@@ -74,7 +91,7 @@ export interface TroopCommandInput {
     ultimateCount?: number | null;
     /** 同世家（家族）出陣人數 */
     familyCount?: number | null;
-    /** 虎符：品質（UR/SSR/SR/R）與星級（1～5） */
+    /** 虎符：品質（UR/SSR/SR/R）與星級 */
     tally?: { quality?: string | null; star?: number | null } | null;
     /** 出陣道具數 */
     itemCount?: number | null;
@@ -84,7 +101,7 @@ export interface TroopCommandInput {
     mood?: number | null;
     /** 名聲（功績點） */
     fame?: number | null;
-    /** 官階（1～10） */
+    /** 官階 */
     rank?: number | null;
     /** 戰功稱號數 */
     meritCount?: number | null;
@@ -92,7 +109,7 @@ export interface TroopCommandInput {
     bloodlineCount?: number | null;
     /** 兵種適性等級：S/A/B/C/D */
     aptitude?: string | null;
-    /** 精力（0～100） */
+    /** 精力（0～100，即 vitality 占 maxVitality 的百分比） */
     stamina?: number | null;
 }
 
@@ -120,15 +137,6 @@ export interface TroopCommandResult {
     items: TroopCommandItem[];
 }
 
-/** 等第／適性共用的強度表（S 最高、D 為 0） */
-const GRADE_X: Readonly<Record<string, number>> = { S: 1, A: 0.75, B: 0.5, C: 0.25, D: 0 };
-/** 虎符品質的強度表 */
-const QUALITY_X: Readonly<Record<string, number>> = { UR: 1, SSR: 0.75, SR: 0.5, R: 0.25 };
-const TALLY_MAX_STAR = 5;
-const RANK_MIN = 1;
-const RANK_MAX = 10;
-/** 六圍未填正規化除數時的預設值 */
-const DEFAULT_STAT_NORM = 100;
 const SIX_STATS: readonly SixStatKey[] = ['str', 'int', 'lea', 'luk', 'cha', 'pol'];
 
 /** 載入的正式設定（provisional，全部係數為 0）。 */
@@ -157,67 +165,71 @@ function nonNegativeOrZero(value: unknown): number {
     return n > 0 ? n : 0;
 }
 
-function ratioOf(value: unknown, norm: number | undefined, fallbackNorm: number): number {
-    const divisor = nonNegativeOrZero(norm) || fallbackNorm;
+/** 數值除以正規化除數；除數缺值或非正數時強度為 0（不猜）。 */
+function ratioOf(value: unknown, norm: number | undefined): number {
+    const divisor = nonNegativeOrZero(norm);
+    if (divisor === 0) return 0;
     return clamp01(finiteOrZero(value) / divisor);
 }
 
-/** 把單一來源的原始數值正規化成 0～1。 */
+/** 把單一來源的原始數值正規化成 0～1。除數與表格全部來自 config。 */
 export function normalizeSource(
     id: TroopCommandSourceId,
     input: TroopCommandInput,
-    cfg: Partial<TroopCommandSourceConfig> = {},
+    config: TroopCommandConfig = TROOP_COMMAND_CONFIG,
 ): number {
+    const norm = config.sources?.[id]?.norm;
     switch (id) {
         case 'academy':
-            return lookupStrength(GRADE_X, input.academyGrade);
+            return lookupStrength(config.tables.grade, input.academyGrade);
+        case 'aptitude':
+            return lookupStrength(config.tables.grade, input.aptitude);
         case 'stats': {
             const stats = input.stats ?? {};
-            const norm = nonNegativeOrZero(cfg.norm) || DEFAULT_STAT_NORM;
-            const sum = SIX_STATS.reduce((acc, key) => acc + ratioOf(stats[key], norm, norm), 0);
+            const sum = SIX_STATS.reduce((acc, key) => acc + ratioOf(stats[key], norm), 0);
             return clamp01(sum / SIX_STATS.length);
         }
         case 'equipment':
-            return ratioOf(input.equipGain, cfg.norm, 600);
+            return ratioOf(input.equipGain, norm);
         case 'tactic':
-            return ratioOf(input.tacticCount, cfg.norm, 4);
+            return ratioOf(input.tacticCount, norm);
         case 'ultimate':
-            return ratioOf(input.ultimateCount, cfg.norm, 3);
+            return ratioOf(input.ultimateCount, norm);
         case 'family':
-            return ratioOf(input.familyCount, cfg.norm, 3);
+            return ratioOf(input.familyCount, norm);
         case 'tally': {
-            const quality = input.tally?.quality;
-            const star = clamp01(finiteOrZero(input.tally?.star) / TALLY_MAX_STAR);
-            return lookupStrength(QUALITY_X, quality) * star;
+            const maxStar = nonNegativeOrZero(config.tallyMaxStar);
+            const star = maxStar > 0 ? clamp01(finiteOrZero(input.tally?.star) / maxStar) : 0;
+            return lookupStrength(config.tables.quality, input.tally?.quality) * star;
         }
         case 'item':
-            return ratioOf(input.itemCount, cfg.norm, 3);
+            return ratioOf(input.itemCount, norm);
         case 'network':
-            return ratioOf(input.networkCount, cfg.norm, 10);
+            return ratioOf(input.networkCount, norm);
         case 'mood':
-            return ratioOf(input.mood, cfg.norm, 100);
+            return ratioOf(input.mood, norm);
         case 'fame':
-            return ratioOf(input.fame, cfg.norm, 1500);
+            return ratioOf(input.fame, norm);
         case 'rank': {
             if (input.rank === null || input.rank === undefined || !Number.isFinite(input.rank)) return 0;
-            const rank = Math.min(RANK_MAX, Math.max(RANK_MIN, input.rank));
-            return clamp01((rank - RANK_MIN) / (RANK_MAX - RANK_MIN));
+            const { min, max } = config.rank;
+            if (!(max > min)) return 0;
+            const rank = Math.min(max, Math.max(min, input.rank));
+            return clamp01((rank - min) / (max - min));
         }
         case 'merit':
-            return ratioOf(input.meritCount, cfg.norm, 10);
+            return ratioOf(input.meritCount, norm);
         case 'bloodline':
-            return ratioOf(input.bloodlineCount, cfg.norm, 6);
-        case 'aptitude':
-            return lookupStrength(GRADE_X, input.aptitude);
+            return ratioOf(input.bloodlineCount, norm);
         case 'stamina':
-            return ratioOf(input.stamina, cfg.norm, 100);
+            return ratioOf(input.stamina, norm);
         default:
             return 0;
     }
 }
 
 /**
- * 算統軍乘數與逐項明細。config 預設為正式資料檔；測試可傳入自訂設定。
+ * 算統軍乘數與逐項明細。config 預設為正式資料檔；測試或試係數時可傳入自訂設定。
  * 全為 0 係數時 multiplier 恰為 1。
  */
 export function calculateTroopCommandMultiplier(
@@ -228,7 +240,7 @@ export function calculateTroopCommandMultiplier(
     let sum = 0;
     const items: TroopCommandItem[] = TROOP_COMMAND_SOURCE_IDS.map((id) => {
         const cfg: Partial<TroopCommandSourceConfig> = config.sources?.[id] ?? {};
-        const x = normalizeSource(id, src, cfg);
+        const x = normalizeSource(id, src, config);
         const coef = nonNegativeOrZero(cfg.coef);
         const cap = nonNegativeOrZero(cfg.cap);
         const raw = coef * x;
