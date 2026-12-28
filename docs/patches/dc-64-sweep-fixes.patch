@@ -1,0 +1,218 @@
+diff --git a/assets/scripts/ui/components/ResultPopupComposite.ts b/assets/scripts/ui/components/ResultPopupComposite.ts
+index 920920228d..f41e32bfe3 100644
+--- a/assets/scripts/ui/components/ResultPopupComposite.ts
++++ b/assets/scripts/ui/components/ResultPopupComposite.ts
+@@ -378,17 +378,24 @@ export class ResultPopupComposite extends CompositePanel {
+         battleOverlayArbiter().release('result');
+     }
+ 
+-    public async show(result: BattleResult): Promise<void> {
+-        this._restoreBattle();
+-        battleOverlayArbiter().claimOpen('result');
+-        // BattleScene.scene 的 Canvas/Popup 預設為 active=false 且尺寸為 100x100；
+-        // 必須在 mount 前先開啟節點、撐滿全螢幕尺寸並對齊，否則子層百分比佈局會以 100x100 建構（Issue #2159）。
++    /**
++     * BattleScene.scene 的 Canvas/Popup 預設為 active=false 且尺寸為 100x100；
++     * 必須在掛內容前先開啟節點、撐滿全螢幕尺寸並對齊，否則子層百分比佈局會以 100x100 建構（Issue #2159）。
++     * 橫屏舊結算卡與直屏新戰果頁都掛在這個節點下，兩條路都要先走這裡。
++     */
++    private _openHost(): void {
+         this.node.active = true;
+         const parentSize = this.node.parent?.getComponent(UITransform)?.contentSize;
+         const tf = this.node.getComponent(UITransform) ?? this.node.addComponent(UITransform);
+         tf.setContentSize(parentSize ? parentSize.width : 1920, parentSize ? parentSize.height : 1080);
+         bringNodeToFront(this.node);
+         stretchWidgetToParent(this.node.getComponent(Widget) ?? this.node.addComponent(Widget));
++    }
++
++    public async show(result: BattleResult): Promise<void> {
++        this._restoreBattle();
++        battleOverlayArbiter().claimOpen('result');
++        this._openHost();
+ 
+         if (!this._isMounted) {
+             if (!this._mounting) {
+@@ -656,7 +663,15 @@ export class ResultPopupComposite extends CompositePanel {
+                 onRetry: () => this._onClickReplay(),
+                 onLobby: () => this._onClickBack(),
+             }, lookup);
++            // 宿主沒打開整頁看不到；記成開著，hide() 才會把宿主收掉、轉向時才會重排
++            this._restoreBattle();
++            battleOverlayArbiter().claimOpen('result');
++            this._openHost();
++            if (this._isMounted) this._setClassicVisible(false);
+             this._newPage.open(input);
++            this._visible = true;
++            const hostOpacity = this.node.getComponent(UIOpacity);
++            if (hostOpacity) hostOpacity.opacity = 255;
+             return;
+         }
+         this.preloadAvatar(generalId);
+diff --git a/assets/scripts/ui/core/NurtureFlowController.ts b/assets/scripts/ui/core/NurtureFlowController.ts
+index defd5a7214..294e0dce65 100644
+--- a/assets/scripts/ui/core/NurtureFlowController.ts
++++ b/assets/scripts/ui/core/NurtureFlowController.ts
+@@ -243,6 +243,7 @@ export interface NurtureFlowDeps {
+ /** 入學至少帶的教官數（使用者裁定 2026-10-26；上限為自有 5＋好友借用 1） */
+ export const MIN_ENROLL_MENTORS = 1;
+ const NO_MENTOR_HINT = '至少需帶 1 位教官才能入學，請先在下方編成教官';
++const NO_LEGENDARY_CARD_HINT = '目前沒有可選的英靈卡（取得教官卡後才能傳道）';
+ 
+ /** 學戰法失敗的提示 */
+ const TACTIC_LEARN_BLOCK_TEXT: Record<TacticLearnBlock, string> = {
+@@ -467,6 +468,8 @@ export class NurtureFlowController {
+     /** 英靈卡選擇列：循環 無 → 第 1 張 → … → 無（暫定：卡片清單先用教官卡來源） */
+     async cycleLegendaryCard(): Promise<void> {
+         this._legendaryCards = await this._deps.loadMentorCards();
++        // 沒有卡可選時按了畫面不會變，至少講原因
++        if (this._legendaryCards.length === 0) this._notice = NO_LEGENDARY_CARD_HINT;
+         const index = this._legendaryCards.findIndex((c) => c.uid === this._legendaryCardUid);
+         this._legendaryCardUid = index + 1 < this._legendaryCards.length ? this._legendaryCards[index + 1].uid : null;
+     }
+diff --git a/assets/scripts/ui/coreux/YearWrapBook.ts b/assets/scripts/ui/coreux/YearWrapBook.ts
+index af5e4960b9..7627f2d325 100644
+--- a/assets/scripts/ui/coreux/YearWrapBook.ts
++++ b/assets/scripts/ui/coreux/YearWrapBook.ts
+@@ -23,7 +23,7 @@ export const YEAR_RESOLUTIONS: readonly { readonly id: string; readonly done: (r
+ ];
+ 
+ export const YEARBOOK_ZH: Readonly<Record<string, string>> = {
+-    'ui.yearbook.title': '第 {0} 年歲末冊（{1}／{2}）',
++    'ui.yearbook.title_year': '第 {0} 年歲末冊',
+     'ui.yearbook.battle': '這一年的戰事',
+     'ui.yearbook.school': '學府裡的孩子',
+     'ui.yearbook.family': '府裡的人',
+@@ -118,7 +118,8 @@ export function openYearWrapBook(host: Node, view: YearWrapBookView, lookup?: Ux
+     let height = 0;
+     let body: Node | null = null;
+     const popup = mountUiPopup(host, {
+-        key: 'year_wrap_book', size: 'full', title: { literal: t('ui.yearbook.title', String(view.report.year), '1', String(pages.length)) },
++        key: 'year_wrap_book', size: 'full', // 頁碼只寫在內頁小標：彈窗標題掛上後不會跟著翻頁
++        title: { literal: t('ui.yearbook.title_year', String(view.report.year)) },
+         close: { corner: false, mask: false }, back: false,
+     }, (event) => {
+         if (event.type === 'relayout') { width = event.width; height = event.height; draw(); }
+diff --git a/i18n-requests/dc-64-sweep.json b/i18n-requests/dc-64-sweep.json
+new file mode 100644
+index 0000000000..00dc8821ba
+--- /dev/null
++++ b/i18n-requests/dc-64-sweep.json
+@@ -0,0 +1,12 @@
++{
++  "task": "dc-64-sweep",
++  "requests": [
++    {
++      "key": "ui.yearbook.title_year",
++      "zhTW": "第 {0} 年歲末冊",
++      "screen": "year-wrap",
++      "maxWidth": 14,
++      "note": "{0} 遊戲年份；取代帶頁碼的 ui.yearbook.title"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/i18n-requests/dc-64-sweep.translations.json b/i18n-requests/dc-64-sweep.translations.json
+new file mode 100644
+index 0000000000..05ee64d0d5
+--- /dev/null
++++ b/i18n-requests/dc-64-sweep.translations.json
+@@ -0,0 +1,14 @@
++{
++  "task": "dc-64-sweep",
++  "translations": {
++    "zh-CN": {
++      "ui.yearbook.title_year": "第 {0} 年岁末册"
++    },
++    "en": {
++      "ui.yearbook.title_year": "Year {0} Annals"
++    },
++    "ja": {
++      "ui.yearbook.title_year": "{0}年目の歳末帳"
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/tests/NurtureLegendaryMentoring.test.ts b/tests/NurtureLegendaryMentoring.test.ts
+index e714252830..f1d0c4b8e1 100644
+--- a/tests/NurtureLegendaryMentoring.test.ts
++++ b/tests/NurtureLegendaryMentoring.test.ts
+@@ -128,5 +128,16 @@ export function createNurtureLegendaryMentoringSuite(): TestSuite {
+         assert.isFalse(flow.getView().enabled['btnLegendaryMentor'] ?? true);
+     });
+ 
++    suite.test('沒有任何英靈卡時按選卡要講原因', async () => {
++        const roster = new InMemoryRosterStore([unveiledChild('alpha')]);
++        const nurture = new NurtureService(roster, { random: seeded(7), currentSeason: () => 3, currentMode: () => GameTimeMode.Nurture, requireNurtureMode: true });
++        const flow = new NurtureFlowController({
++            roster, unveiling: new UnveilingService(roster, seeded(3)), nurture,
++            loadMentorCards: async () => [], persist: async () => undefined,
++        } as unknown as ConstructorParameters<typeof NurtureFlowController>[0]);
++        await flow.cycleLegendaryCard();
++        assert.isTrue(JSON.stringify(flow.getView()).includes('目前沒有可選的英靈卡'), '畫面沒有任何提示');
++    });
++
+     return suite;
+ }
+diff --git a/tests/ResultPopupPortraitHost.test.ts b/tests/ResultPopupPortraitHost.test.ts
+new file mode 100644
+index 0000000000..3288ad9287
+--- /dev/null
++++ b/tests/ResultPopupPortraitHost.test.ts
+@@ -0,0 +1,57 @@
++// @spec-source → 直屏戰果頁掛在 Canvas/Popup（場景裡預設停用）底下，開頁前要先把宿主打開
++import { Node, UITransform } from 'cc';
++import { TestSuite, assert } from './TestRunner';
++import { withNodes } from './UiKit.test';
++
++export function createResultPopupPortraitHostSuite(): TestSuite {
++    const suite = new TestSuite('ResultPopupPortraitHost (直屏戰果頁看得到、返回後收掉)');
++
++    suite.test('直屏：宿主預設停用，打完仗要打開；按收起後宿主也停用', () => withNodes(async () => {
++        // eslint-disable-next-line @typescript-eslint/no-require-imports
++        const orientation = require('../assets/scripts/ui/core/OrientationManager') as { peekOrientation: () => string };
++        const original = orientation.peekOrientation;
++        // 畫面元件替身少了幾個成員，只在本條補上
++        // eslint-disable-next-line @typescript-eslint/no-require-imports
++        const cc = require('cc') as { Widget: { prototype: { updateAlignment?: () => void } }; Button: { Transition?: unknown; EventType?: unknown } };
++        const oldAlign = cc.Widget.prototype.updateAlignment;
++        const oldTransition = cc.Button.Transition;
++        const oldEvent = cc.Button.EventType;
++        cc.Widget.prototype.updateAlignment = () => undefined;
++        const nodeProto = Node.prototype as unknown as { getSiblingIndex?: () => number };
++        const oldSibling = nodeProto.getSiblingIndex;
++        nodeProto.getSiblingIndex = () => 0;
++        cc.Button.Transition = oldTransition ?? { NONE: 0, COLOR: 1, SPRITE: 2, SCALE: 3 };
++        cc.Button.EventType = oldEvent ?? { CLICK: 'click' };
++        orientation.peekOrientation = () => 'portrait';
++        try {
++            const canvas = new Node('Canvas'); canvas.addComponent(UITransform).setContentSize(720, 1280);
++            // 用 require 載入：頂層 import 會把整串畫面檔拉進型別檢查
++            // eslint-disable-next-line @typescript-eslint/no-require-imports
++            const mod = require('../assets/scripts/ui/components/ResultPopupComposite') as {
++                ResultPopupComposite: new () => { showResult(result: string): Promise<void>; hide(): void };
++            };
++            const popup = new mod.ResultPopupComposite();
++            const host = new Node('Popup'); host.parent = canvas; host.active = false;
++            const internals = popup as unknown as Record<string, unknown>;
++            internals['node'] = host;
++            internals['_initialized'] = true;
++            internals['preloadAvatar'] = () => {};
++
++            await popup.showResult('player-win');
++            const page = host.getChildByName('BattleResultPage');
++            assert.isTrue(!!page && page.active, '直屏戰果頁沒建立或沒開');
++            assert.isTrue(host.active, '宿主仍停用，整頁看不到');
++
++            popup.hide();
++            assert.isFalse(host.active, '收起後宿主應停用，否則擋住下一場');
++        } finally {
++            orientation.peekOrientation = original;
++            cc.Widget.prototype.updateAlignment = oldAlign;
++            cc.Button.Transition = oldTransition;
++            cc.Button.EventType = oldEvent;
++            nodeProto.getSiblingIndex = oldSibling;
++        }
++    }));
++
++    return suite;
++}
