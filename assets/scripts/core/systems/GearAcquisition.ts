@@ -38,6 +38,8 @@ export interface GearGrantInput {
     grantKey: string;
     seed: number;
     records: readonly InventoryRecord[];
+    /** 掉落排除的格位（WEAPON／ARMOR／ACCESSORY／MOUNT／TOME／TREASURE）；不給就讀資料檔 */
+    excludedSlots?: readonly string[];
     /** 倉庫擴容次數 */
     expansions: number;
     /** 取得季（累計季數），供倉庫「取得時間」排序 */
@@ -91,12 +93,13 @@ function rollRecords(input: Readonly<GearGrantInput>, rules: GearRules, count: n
     if (records.some((record) => record.Inventory_ID === id)) return { ok: false, reason: 'ALREADY_GRANTED' };
 
     const rule = rules[source];
+    const excluded: readonly string[] = input.excludedSlots ?? tuningJson.excludedSlots;
     const random = new SeededRandom(battleSeedOf(seed, source, grantKey));
     if (random.next() * 100 >= rule.chancePercent) return { ok: false, reason: 'NO_DROP' };
     const rolled: InventoryRecord[] = [];
     while (rolled.length < count) {
         const rarity = pickRarity(rule.rarityWeights, random.next());
-        const pool = GEAR_DEFINITIONS.filter((def) => def.rarity === rarity && !rolled.some((r) => r.Gear_ID === def.id));
+        const pool = GEAR_DEFINITIONS.filter((def) => def.rarity === rarity && !excluded.includes(def.slot) && !rolled.some((r) => r.Gear_ID === def.id));
         if (pool.length === 0) return { ok: false, reason: 'NO_DROP' };
         const def = pool[Math.floor(random.next() * pool.length)];
         rolled.push({

@@ -31,6 +31,27 @@ function filler(count: number, equippedBy: string | null = null): InventoryRecor
 export function createGearAcquisitionSuite(): TestSuite {
     const suite = new TestSuite('一般裝備取得');
 
+    suite.test('掉落排除格位：排掉進階三類後只出武器、防具、飾品，二選一仍有兩件；預設不排除', () => {
+        const advanced = ['MOUNT', 'TOME', 'TREASURE'];
+        const seen = new Set<string>();
+        const all = new Set<string>();
+        for (let i = 0; i < 200; i++) {
+            for (const source of SOURCES) {
+                const base = { source, grantKey: `k${i}` };
+                const rules = { ...GEAR_SOURCE_RULES, [source]: { ...GEAR_SOURCE_RULES[source], chancePercent: 100 } };
+                const got = rollGearGrant(input({ ...base, excludedSlots: advanced }), rules);
+                const open = rollGearGrant(input(base), rules);
+                if (!got.ok || !open.ok) throw new Error('應該掉得到');
+                seen.add(gearDefinitionOf(got.record.Gear_ID)!.slot);
+                all.add(gearDefinitionOf(open.record.Gear_ID)!.slot);
+                const two = proposeGearChoices(input({ ...base, excludedSlots: advanced }), rules, { pickOneOfTwo: true, overflowWhenFull: true });
+                assert.isTrue(two.ok && two.candidates.every((c) => !advanced.includes(gearDefinitionOf(c.Gear_ID)!.slot)));
+            }
+        }
+        assert.equals([...seen].sort().join(), 'ACCESSORY,ARMOR,WEAPON');
+        assert.equals(all.size, 6);
+    });
+
     suite.test('同樣的輸入得到同一件，且不改原陣列', () => {
         const records = filler(2);
         const a = rollGearGrant(input({ records }));
