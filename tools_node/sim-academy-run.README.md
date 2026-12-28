@@ -18,12 +18,16 @@ npx ts-node --transpile-only -r ./tests/register-cc-test-stub.js -r ./tests/regi
 |---|---|---|
 | `--runs` | 200 | **每個策略**的局數 |
 | `--seed` | base | 主種子；第 i 局用 `<seed>-i`。各策略第 i 局是同一個學生、同一個引擎種子，可配對比較 |
-| `--policy` | random,greedy,mood | `random` 隨機選課；`greedy` 補最低項；`mood` 心情低於 `--rest-mood` 就休息，否則補最低項；`rainbow` 彩圈優先；`expert` 高手（見下） |
+| `--policy` | random,greedy,mood | `random` 隨機選課；`greedy` 補最低項；`mood` 心情低於 `--rest-mood` 就休息，否則補最低項；`rainbow` 彩圈優先；`expert` 高手（見下）；`player` 合理玩家（見下）；`mood` 舊版保留不動 |
 | `--rest-energy` | 35 | 精力低於此值就休息（所有策略都套用） |
 | `--rest-mood` | 30 | `mood` 策略的休息門檻；`expert` 的外出門檻 |
 | `--midterm-goal` | 無 | 只在 sim 記憶體內把期中五項總和門檻改成此值（門檻敏感度用），不改 json |
 
 `expert`（高手）規則：精力低於 `--rest-energy` 才休息；最近 6 次訓練失敗率 ≥ 50%（至少 3 筆）才休息，心情低本身不休息；心情低於 `--rest-mood` 且本季未外出時先外出（一季最多一次）；期中前且五項總和未達門檻時練「彩圈數×1000＋加成％」最高的屬性，其餘練最低屬性。
+
+`player`（合理玩家）規則：精力低於 40 才休息（不看心情）；心情段為「低落」（`academy-mood.json` 的 stageLabels[1]）且本季未外出才外出（一季最多一次）；其餘練五項中數值最低的一項。
+
+`--injury-energy on\|off`（預設 off）：只在 sim 記憶體內開啟「受傷依練習前精力」（`ACADEMY_INJURY_ENERGY`），不改 json。
 | `--student` | random | `random`（generals.json 雙親平均 × EP 抽子嗣）、武將 id（用他現在的五維當開局），或 `str,lea,int,pol,cha` |
 | `--mentors` | xun-yu,guo-jia,chen-qun | `id[:R\|SR\|SSR[:專長]]` 逗號分隔，最多 3 位；`none` 不帶。專長預設取該武將最高屬性 |
 | `--rarity` / `--bond` | R / 0 | 教官預設稀有度、開局好感 |
