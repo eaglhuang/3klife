@@ -55,7 +55,7 @@
   },
   "envelopeDeckPx": 0,
   "letterArt": {
-    "note": "依人物套用信箋與貼圖。本輪只開黃月英；孫尚香仍用舊樣式。",
+    "note": "信箋依人物套用：黃月英用乙梅枝原色；孫尚香同一組圖，由 CSS 調成略偏朱色（tint），不另出圖。",
     "stickerEvery": 3,
     "mainLineSeqs": [
       1,
@@ -69,7 +69,17 @@
         "middle": "art-乙_中段_576_可縱向拉長_v1.png",
         "bottom": "art-乙_下段_320_v1.png",
         "mine": "art-回信_米白淡青素箋_v2.png",
-        "stickers": true
+        "stickers": true,
+        "tint": false
+      },
+      "sun_shangxiang": {
+        "paperName": "乙 梅枝落瓣（朱調）",
+        "top": "art-乙_上段_640_v1.png",
+        "middle": "art-乙_中段_576_可縱向拉長_v1.png",
+        "bottom": "art-乙_下段_320_v1.png",
+        "mine": "art-回信_米白淡青素箋_v2.png",
+        "stickers": false,
+        "tint": true
       }
     },
     "codeToSticker": {
@@ -107,6 +117,8 @@
       "think": "art-小表情_think_v2.png",
       "sparkle": "art-小表情_sparkle_v2.png",
       "tea": "art-小表情_tea_v2.png"
-    }
+    },
+    "topCropPx": 92,
+    "envelopeNote": "未讀信顯示繫帶信封（envelope-ribbon-v1），點了才拆；信讀完、選完回法才出現過一季鈕。"
   }
 }

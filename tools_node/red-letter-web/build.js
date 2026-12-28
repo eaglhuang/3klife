@@ -176,6 +176,7 @@ function buildHtml() {
     cssVars.push(`--art-mid:url("${assetMap[art.middle]}")`);
     cssVars.push(`--art-mine:url("${assetMap[art.mine]}")`);
     cssVars.push(`--env-img:url("${assetMap[L.letterArt.envelopeFile]}")`);
+    cssVars.push(`--pa-top-h:${L.letterArt.topCropPx || 92}px`);
 
     const html = [
         '<!doctype html>',

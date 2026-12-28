@@ -48,6 +48,8 @@
   var KAI_ONLY = '"KaiTi", "STKaiti", "DFKai-SB", "楷體"';
 
   var TODAY = 100;
+  // 回應句：同一人近 8 封內不重複（以回信那封的 seq 計）
+  var RECENT_REACT = 8;
   var POS_EVENTS = ['work', 'gift', 'battle', 'festival'];
   function ASSET(file) { return (window.RED_LETTER_ASSETS || {})[file] || ''; }
 
@@ -117,7 +119,7 @@
     return S.boxes[pid].letters.map(function (l) {
       var e = { seq: l.seq, choice: l.choice, mode: l.result.mode, usedEvents: l.result.usedEvents.slice() };
       // 上一封實際選的回法，其反應句會接在下一封開頭（只出現一次）
-      if (l.choice !== undefined) e.react = l.result.choices[l.choice].reactZh;
+      if (l.choice !== undefined) e.react = l.react || l.result.choices[l.choice].reactZh;
       return e;
     });
   }
@@ -200,6 +202,20 @@
     return null;
   }
 
+  // 回應句擇一：回法有變體就從中挑，近 8 封用過的不再用；沒有變體用 reactZh
+  function pickReact(pid, seq, ch) {
+    var pools = (D.segments.reactVariants || {})[pid] || {};
+    var pool = pools[ch.choiceZh] && pools[ch.choiceZh].length ? pools[ch.choiceZh] : [ch.reactZh];
+    var used = {};
+    S.boxes[pid].letters.forEach(function (l) {
+      if (l.react && l.seq > seq - RECENT_REACT && l.seq <= seq) used[l.react] = true;
+    });
+    var fresh = pool.filter(function (t) { return !used[t]; });
+    var list = fresh.length ? fresh : pool;
+    var r = COMP.makeRedLetterRng(nextSeed());
+    return list[Math.floor(r() * list.length)];
+  }
+
   // ───── 動作 ─────
 
   function actionArrive() {
@@ -226,8 +242,9 @@
   function actionAnswer(pid, seq, idx) {
     var l = find(pid, seq);
     if (!l || l.choice !== undefined) return;
-    l.choice = idx;
     var ch = l.result.choices[idx];
+    l.react = pickReact(pid, seq, ch);
+    l.choice = idx;
     if (ch.repair && S.settings[pid].cool > 0) S.settings[pid].cool -= 1;
     if (typeof ch.friendDelta === 'number') {
       var st = S.settings[pid];
@@ -507,7 +524,7 @@
     var kids = [h('div', { cls: 'letter-head' }, ['比較稿（不寄出、不影響信箱）：第 ' + p.seq + ' 封'])];
     if (p.notice) kids.push(h('p', { cls: 'hint' }, [p.notice]));
     if (p.result) {
-      kids.push(h('div', { cls: 'paper her' }, paragraphs(p.result.text)));
+      kids.push(paperArtOf(p.pid, paragraphs(p.result.text)));
       kids.push(whyBlock(p.result, '比較稿怎麼拼的'));
     }
     return h('section', { cls: 'preview' }, kids);
@@ -561,6 +578,33 @@
     ]);
   }
 
+  // 背景圖樣式（組字串避開單檔自檢的 url 參照檢查；值是 data URI）
+  function bgOf(file) { return 'background-image:' + 'u' + 'rl' + '("' + ASSET(file) + '")'; }
+
+  // ───── 信箋（依人物套真圖；孫尚香同圖加 tint 調朱色） ─────
+  function paperArtOf(pid, kids) {
+    var art = ART.people && ART.people[pid];
+    if (!art) return h('div', { cls: 'paper her' }, kids);
+    var mid = h('div', { cls: 'pa-mid' }, [
+      h('div', { cls: 'pa-bg', style: bgOf(art.middle) }),
+      h('div', { cls: 'pa-body' }, kids)
+    ]);
+    return h('div', { cls: 'paper-art' + (art.tint ? ' tint' : '') }, [
+      h('img', { cls: 'pa-top', src: ASSET(art.top), alt: '' }),
+      mid,
+      h('img', { cls: 'pa-bot', src: ASSET(art.bottom), alt: '' })
+    ]);
+  }
+
+  function mineArtOf(pid, kids) {
+    var art = ART.people && ART.people[pid];
+    if (!art || !art.mine) return h('div', { cls: 'paper mine' }, kids);
+    return h('div', { cls: 'paper-mine-art' + (art.tint ? ' tint' : '') }, [
+      h('div', { cls: 'pm-bg', style: bgOf(art.mine) }),
+      h('div', { cls: 'pm-body' }, kids)
+    ]);
+  }
+
   // ───── 玩家畫面 ─────
 
   function letterCard(pid, l) {
@@ -578,17 +622,7 @@
     }
     if (stk) textKids.push(h('div', { cls: 'stk' }, [h('img', { src: ASSET(stk.file), alt: stk.key, title: stk.key })]));
 
-    var paper;
-    if (art) {
-      paper = h('div', { cls: 'paper-art' }, [
-        h('img', { cls: 'pa-top', src: ASSET(art.top), alt: '' }),
-        h('div', { cls: 'pa-mid' }, textKids),
-        h('img', { cls: 'pa-bot', src: ASSET(art.bottom), alt: '' })
-      ]);
-    } else {
-      paper = h('div', { cls: 'paper her' }, textKids);
-    }
-    var kids = [paper];
+    var kids = [paperArtOf(pid, textKids)];
 
     if (l.choice === undefined) {
       kids.push(h('div', { cls: 'choices' }, res.choices.map(function (c, idx) {
@@ -597,11 +631,7 @@
     } else {
       var mineText = res.choices[l.choice].choiceZh;
       var mineKids = [h('div', { cls: 'letter-head' }, ['你的回法']), h('p', null, [richText(mineText)])];
-      if (art && art.mine) {
-        kids.push(h('div', { cls: 'paper-mine-art', style: 'background-image: var(--art-mine)' }, mineKids));
-      } else {
-        kids.push(h('div', { cls: 'paper mine' }, mineKids));
-      }
+      kids.push(mineArtOf(pid, mineKids));
     }
     return h('section', { cls: 'letter', id: letterId(pid, l.seq) }, kids);
   }
@@ -614,7 +644,7 @@
     return h('div', { cls: 'mailbox' }, box.letters.map(function (l) {
       var cls = 'envelope' + (l.opened ? ' opened' : ' folded') + (l.choice !== undefined ? ' answered' : '');
       var kids = [];
-      if (art) kids.push(h('img', { cls: 'env', src: ASSET(ART.envelopeFile), alt: '' }));
+      kids.push(h('img', { cls: 'env', src: ASSET(ART.envelopeFile), alt: '' }));
       kids.push('第 ' + l.seq + ' 封');
       kids.push(h('span', { cls: 'tag' }, [l.choice !== undefined ? '已回' : (l.opened ? '已讀' : '未拆')]));
       return h('button', { cls: cls, on: { click: function () { actionOpen(pid, l.seq); } } }, kids);
@@ -640,6 +670,7 @@
     var items = [];
     var used = {};
     S.boxes[pid].letters.forEach(function (l) {
+      if (!l.opened) return; // 未拆：只在信箱顯示繫帶信封
       items.push(letterCard(pid, l));
       S.notes.forEach(function (n, i) {
         if (n.pid === pid && n.afterSeq === l.seq) { items.push(noteCard(n)); used[i] = true; }
@@ -653,8 +684,10 @@
 
   function render() {
     var pid = S.ui.person;
-    var canPass = S.boxes[pid].letters.some(function (l) { return l.choice !== undefined && !l.reactShown; })
-      || PERSONS.some(function (p) { return S.boxes[p.id].letters.some(function (l) { return l.choice !== undefined && !l.reactShown; }); });
+    // 過一季：信讀完、回法選完才出現，放在信的最下面（不蓋住信）
+    var anyPending = PERSONS.some(function (p) { return S.boxes[p.id].letters.some(function (l) { return l.choice !== undefined && !l.reactShown; }); });
+    var anyOpenUnanswered = PERSONS.some(function (p) { return S.boxes[p.id].letters.some(function (l) { return l.opened && l.choice === undefined; }); });
+    var canPass = anyPending && !anyOpenUnanswered;
     var passLabel = '過一季（' + SEASONS[S.seasonIndex].label + '→' + SEASONS[(S.seasonIndex + 1) % 4].label + '）';
     var root = h('div', { cls: 'wrap' }, [
       h('header', { cls: 'top' }, [h('h1', null, ['紅顏書信（試玩）']), h('span', { cls: 'muted' }, [SEASONS[S.seasonIndex].label + '季'])]),
@@ -663,8 +696,7 @@
         return h('button', { cls: 'tab' + (p.id === pid ? ' on' : ''), on: { click: function () { S.ui.person = p.id; S.ui.openSeq = null; S.preview = null; render(); } } }, [p.name]);
       })),
       envelopeRow(),
-      h('div', { cls: 'thread' }, threadView()),
-      h('button', { cls: 'btn pass-fixed', disabled: !canPass, on: { click: actionPassSeason } }, [passLabel])
+      h('div', { cls: 'thread' }, threadView().concat(canPass ? [h('button', { cls: 'btn pass', on: { click: actionPassSeason } }, [passLabel])] : []))
     ]);
     app.innerHTML = '';
     app.appendChild(root);

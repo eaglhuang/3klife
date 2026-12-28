@@ -124,6 +124,8 @@ export interface RedLetterContent {
         genericChoices: Record<string, RedLetterChoiceText[]>;
         /** 無提問的信：回法對應她的近況（關心／打趣／簡短），可影響交情 */
         statusChoices?: Record<string, RedLetterChoiceText[]>;
+        /** 冷淡信的回法：道歉／解釋／裝沒事（冷淡時取代 statusChoices） */
+        coldChoices?: Record<string, RedLetterChoiceText[]>;
         people: Record<string, Record<RedLetterSlot, RedLetterSegmentEntry[]>>;
         /** 態度第二版（可缺；缺則走舊行為） */
         extras?: Record<string, RedLetterExtrasPool>;
@@ -200,6 +202,41 @@ const OPTIONAL_SLOTS: readonly RedLetterSlot[] = ['memory', 'reply', 'question']
 const EVENT_PICK_CHANCE = 0.6;
 const CHOICE_IDS: readonly RedLetterChoiceId[] = ['a', 'b', 'c'];
 const SLOT_ORDER: readonly RedLetterSlot[] = ['open', 'status', 'memory', 'reply', 'question', 'close'];
+/** 表情：第 1、2 封不附；第 3 封起每封最多 2 個（依出現順序保留） */
+const EMOJI_FROM_SEQ = 3;
+const EMOJI_MAX_PER_LETTER = 2;
+const EMO_TOKEN_RE = /\{(smile|wink|sweat|think|sparkle|tea)\}/g;
+/** 季節詞（與 tools_node/red-letter-web/season-check.js 同表）：日常拼信不得出現非本季的季節詞，含「再拼一封」 */
+const SEASON_PHRASE_TABLE: Record<RedLetterSeason, readonly string[]> = {
+    spring: ['春寒', '春天', '春日', '春風', '春雨', '春暖', '開春', '春意', '春光', '初春', '暮春', '踏青', '桃花', '新芽'],
+    summer: ['暑氣', '暑熱', '酷暑', '盛夏', '夏天', '夏日', '夏夜', '初夏', '炎熱', '炎炎', '熱浪', '消暑', '蟬鳴'],
+    autumn: ['秋風', '秋天', '秋日', '秋涼', '秋夜', '初秋', '深秋', '轉涼', '天涼', '涼意', '落葉', '紅葉', '桂花', '中秋', '菊花'],
+    winter: ['冬寒', '冬天', '冬日', '寒冬', '冬夜', '隆冬', '下雪', '飄雪', '雪地', '雪花', '結霜', '結冰', '爐火', '火爐', '寒風', '臘月', '年關'],
+};
+const SEASON_KEYS: readonly RedLetterSeason[] = ['spring', 'summer', 'autumn', 'winter'];
+
+/** 文字（代入本季季節詞後）含有其他季的季節詞即為 true */
+function hasWrongSeasonWord(text: string, season: RedLetterSeason, seasonWords: Record<RedLetterSeason, string>): boolean {
+    const rendered = text.split('{seasonWord}').join(seasonWords[season] ?? '');
+    for (const s of SEASON_KEYS) {
+        if (s === season) continue;
+        for (const p of SEASON_PHRASE_TABLE[s]) if (rendered.indexOf(p) >= 0) return true;
+    }
+    return false;
+}
+
+/** 表情上限：依 seq 決定可附的個數，超出的代號直接拿掉 */
+function capEmojiLines(lines: RedLetterComposedLine[], seq: number): RedLetterComposedLine[] {
+    const max = seq < EMOJI_FROM_SEQ ? 0 : EMOJI_MAX_PER_LETTER;
+    let kept = 0;
+    return lines.map((l) => ({
+        ...l,
+        text: l.text.replace(EMO_TOKEN_RE, (tok: string) => {
+            kept += 1;
+            return kept <= max ? tok : '';
+        }),
+    }));
+}
 
 // ───────── 亂數 ─────────
 
@@ -393,12 +430,13 @@ function composeMainLine(input: RedLetterComposeInput): RedLetterComposeResult {
         mainLines.push({ slot: 'attitude-close', segId: `att.main.${situation.personId}.${level}.close`, text: attLines.close, reason: `態度 ${level} 的主線結尾` });
         segIds.push(`att.main.${situation.personId}.${level}.close`);
     }
-    const text = mainLines.map((l) => l.text).join('\n');
+    const cappedMain = capEmojiLines(mainLines, situation.seq);
+    const text = cappedMain.map((l) => l.text).join('\n');
     return {
         personId: situation.personId,
         seq: situation.seq,
         mode: 'main',
-        lines: mainLines,
+        lines: cappedMain,
         text,
         usedEvents,
         segIds,
@@ -539,6 +577,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             if (!needsOk(s) || !seasonOk(s) || !trustOk(s)) return false;
             if (recentIds.has(s.id)) return false;
             if (s.tone === 'tender' && trust < tenderMin) return false;
+            if (hasWrongSeasonWord(s.text, situation.season, content.segments.seasonWords)) return false;
             if (situation.mood === 'low' && s.tone === 'lively') return false;
             if (slot === 'memory' && memoryEvent && !s.canFollowTones && !toneOk(content, s.tone, eventTone(memoryEvent))) return false;
             if (!toneOkHere(s)) return false;
@@ -587,7 +626,9 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
     // 沒提問：回法對應她的近況（statusChoices），不用通用的提問回法
     const questionPick = picks.find((p) => p.slot === 'question');
     const statusChoices = content.segments.statusChoices?.[situation.personId] ?? [];
-    const choices = questionPick
+    const coldChoices = plan && attLevel === 'cold' ? content.segments.coldChoices?.[situation.personId] ?? [] : [];
+    const choices = coldChoices.length > 0 ? coldChoices
+        : questionPick
         ? questionPick.seg.choices
             ?? content.segments.genericChoices[situation.personId]
             ?? people.question.find((s) => s.choices)?.choices
@@ -611,12 +652,13 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         return { slot: p.slot, segId: p.seg.id, text, reason: p.reason };
     });
 
+    const cappedLines = capEmojiLines(lines, situation.seq);
     return {
         personId: situation.personId,
         seq: situation.seq,
         mode: 'composed',
-        lines,
-        text: lines.map((l) => l.text).join('\n'),
+        lines: cappedLines,
+        text: cappedLines.map((l) => l.text).join('\n'),
         usedEvents,
         segIds: picks.map((p) => p.seg.id),
         choices,

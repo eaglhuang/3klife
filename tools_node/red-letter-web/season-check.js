@@ -72,6 +72,12 @@ function checkSeasonWords(content) {
             for (const seg of list) check(`seg.${pid}.${slot}.${seg.id}`, seg.text, seg.season);
         }
     }
+    for (const [pid, list] of Object.entries(content.segments.coldChoices || {})) {
+        for (const c of list) check(`cold.${pid}.${c.id}.react`, c.reactZh);
+    }
+    for (const [pid, byChoice] of Object.entries(content.segments.reactVariants || {})) {
+        for (const [choice, texts] of Object.entries(byChoice)) for (const t of texts) check(`variant.${pid}.${choice}`, t);
+    }
     for (const [pid, list] of Object.entries(content.segments.genericChoices || {})) {
         for (const c of list) check(`generic.${pid}.${c.id}.react`, c.reactZh);
     }
