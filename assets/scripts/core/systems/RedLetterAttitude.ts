@@ -253,3 +253,32 @@ function clampNum(n: number, lo: number, hi: number): number {
 function fmt(n: number): string {
     return String(Math.round(n * 10) / 10);
 }
+
+// ───────── 態度第二版：冷淡 6 封與和好 3 封（整封固定信） ─────────
+
+export interface RedLetterFixedLetter {
+    id: string;
+    attitude?: string;
+    trigger?: string;
+    bodyZh: string;
+}
+
+/** 冷淡整封：依「已寄出的冷淡封數」順序取，取完循環；沒有池則 null */
+export function pickColdLetter(
+    pool: readonly RedLetterFixedLetter[] | undefined,
+    coldSent: number,
+): RedLetterFixedLetter | null {
+    if (!pool || pool.length === 0) return null;
+    const n = Math.max(0, Math.floor(coldSent));
+    return pool[n % pool.length];
+}
+
+/** 和好整封：依「已寄出的和好封數」順序取；沒有池則 null（觸發條件由呼叫端決定） */
+export function pickReconcileLetter(
+    pool: readonly RedLetterFixedLetter[] | undefined,
+    reconcileSent: number,
+): RedLetterFixedLetter | null {
+    if (!pool || pool.length === 0) return null;
+    const n = Math.max(0, Math.floor(reconcileSent));
+    return pool[n % pool.length];
+}

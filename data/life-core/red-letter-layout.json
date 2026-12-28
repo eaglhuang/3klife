@@ -101,12 +101,12 @@
       "note": "只給滿 20 歲（ROMANCE_MIN_AGE）；30 為不明佔位，不給。"
     },
     "emojiFiles": {
-      "smile": "art-小表情_smile_v1.png",
-      "wink": "art-小表情_wink_v1.png",
-      "sweat": "art-小表情_sweat_v1.png",
-      "think": "art-小表情_think_v1.png",
-      "sparkle": "art-小表情_sparkle_v1.png",
-      "tea": "art-小表情_tea_v1.png"
+      "smile": "art-小表情_smile_v2.png",
+      "wink": "art-小表情_wink_v2.png",
+      "sweat": "art-小表情_sweat_v2.png",
+      "think": "art-小表情_think_v2.png",
+      "sparkle": "art-小表情_sparkle_v2.png",
+      "tea": "art-小表情_tea_v2.png"
     }
   }
 }
