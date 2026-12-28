@@ -1,0 +1,155 @@
+{
+  "schema": "confidante-letters-patch-batch2.v1",
+  "version": "1.0.0",
+  "characterOrder": ["cai-yan", "huang-yue-ying", "sun-shang-xiang"],
+  "rules": {
+    "romanceMinAge": 18,
+    "under18Rule": "雙方未滿 18 歲一律只寫友情、感激、端莊關心，絕不寫愛慕。",
+    "noFabricatedDetails": "最近互動句與大事句一律使用真實紀錄變數佔位，不捏造未發生的細節。",
+    "hyyForbiddenWords": ["哈哈", "咱們"]
+  },
+  "majorEvent14Groups": {
+    "cai-yan": {
+      "nameZh": "蔡文姬",
+      "events": {
+        "first_battle_win": "聽說你在{battlePlace}打退了黃巾賊寇，鄉親們終於能安穩入睡，真為你高興。",
+        "major_win": "捷報傳來，你在{battlePlace}大獲全勝，我立刻把這樁喜事記進了琴譜旁的記事冊。",
+        "major_loss": "聽聞{battlePlace}戰事受挫，你平安歸來便好，勝負乃兵家常事，切莫過度自責。",
+        "city_upgrade": "看著{cityName}街市一天天亮堂熱鬧起來，連窗外的風聲都顯得安穩許多。",
+        "promotion": "恭喜你榮升{rankName}，一路走來的辛勞，大夥兒都看在眼裡。",
+        "new_territory": "聽說{cityName}已歸入治下，盼那裡百姓也能早日過上安寧日子。",
+        "marriage": "恭喜大喜（限雙方滿18歲線），願你與家人琴瑟和鳴、歲月安穩。",
+        "new_child": "聽聞府上喜添新丁（限雙方滿18歲線），已抄好幾首安神童謠，改日託人送去。",
+        "child_enroll": "聽說{childName}進了學府讀書，若有需要抄錄的典籍，儘管告訴我。",
+        "child_graduate": "恭喜{childName}學府結業，這一路勤學苦讀，真替你們感到欣慰。",
+        "bereavement": "聽聞{personName}離世的消息，心中甚是沉痛，願你保重身體，節哀順變。",
+        "disaster_relief": "得知你在{cityName}開倉賑濟災民，街坊都在稱讚你的仁心，辛苦了。",
+        "festival_host": "昨日{cityName}舉辦{festivalName}，街上笑語不斷，真是一年裡難得的好光景。",
+        "alliance_formed": "聽聞與{factionName}達成盟約，少一場干戈，百姓便多一分安寧。"
+      }
+    },
+    "huang-yue-ying": {
+      "nameZh": "黃月英",
+      "events": {
+        "first_battle_win": "你在{battlePlace}把黃巾打散這場仗，算下來省了不少修城費，幹得漂亮。",
+        "major_win": "{battlePlace}這場大勝的戰報我看了三遍，調度俐落，沒白費平常準備的器械。",
+        "major_loss": "{battlePlace}那仗失利別往心裡去，把損耗記清楚，下回補齊短板再討回來。",
+        "city_upgrade": "{cityName}升級後街坊工坊都忙起來了，我就說基礎打牢肯定見效。",
+        "promotion": "升任{rankName}實至名歸，不過事兒只會更多，記得別把自己累垮。",
+        "new_territory": "{cityName}新入版圖，帳目和農具應該都得重整，需要圖紙隨時找我。",
+        "marriage": "恭喜成家（限雙方滿18歲線），往後家裡添了幫手，算帳理家都更穩當了。",
+        "new_child": "聽說家裡添了小成員（限雙方滿18歲線），我順手做了個圓角木撥浪鼓，保證不刮手。",
+        "child_enroll": "{childName}進學府啦？叫他別光死背書，有空多動手拆拆小機關。",
+        "child_graduate": "{childName}順利結業了，成績單我看過，這份底子拿出去很夠用。",
+        "bereavement": "得知{personName}辭世，一時不知該說什麼，這陣子你先顧好自己，有事讓我分擔。",
+        "disaster_relief": "{cityName}賑災的糧草調度很及時，水車和排水渠我也畫了改良圖，需要就拿去。",
+        "festival_host": "{cityName}辦的{festivalName}人潮比我預估多出三成，城裡是真的活起來了。",
+        "alliance_formed": "與{factionName}結盟是筆划算買賣，邊境少耗糧草，城裡就能多建幾座工坊。"
+      }
+    },
+    "sun-shang-xiang": {
+      "nameZh": "孫尚香",
+      "events": {
+        "first_battle_win": "哈哈，你在{battlePlace}把黃巾打得落花流水，這第一仗開得太提氣了！",
+        "major_win": "{battlePlace}大捷的消息一傳回來，我在校場多射了十支箭慶祝，真痛快！",
+        "major_loss": "{battlePlace}沒打順別垂頭喪氣，人沒事最重要，養足精神下回咱們再贏回來。",
+        "city_upgrade": "{cityName}升級變得這麼氣派，街上熱鬧得像天天過節，看著就開心！",
+        "promotion": "恭喜升上{rankName}！往後責任更大了，咱們一起把場子撐得更穩！",
+        "new_territory": "聽說拿下{cityName}了，改天有空真想跟你一起去那邊的市集逛逛！",
+        "marriage": "恭喜大喜（限雙方滿18歲線）！祝你成家後日子過得紅紅火火、順心如意！",
+        "new_child": "聽說府上添了小寶貝（限雙方滿18歲線），等孩子大點，我教他射小木箭！",
+        "child_enroll": "{childName}進學府啦？替我帶句話，讀書之餘別忘了多跑跑跳跳練體力！",
+        "child_graduate": "恭喜{childName}畢業！這下家裡又多了一員生力軍，真替你高興！",
+        "bereavement": "聽聞{personName}離世，心裡很難受。你這幾天別硬撐，好好休息，我隨時都在。",
+        "disaster_relief": "你在{cityName}忙著救災辛苦了，我也幫著搬了幾車糧袋，大家齊心一定撐得過。",
+        "festival_host": "{cityName}的{festivalName}太熱鬧了，我在街頭看了半天雜耍，還買了包零嘴！",
+        "alliance_formed": "跟{factionName}結成盟友真好，少了一面敵人，大夥兒都能鬆口氣！"
+      }
+    }
+  },
+  "ssxRewrites12": {
+    "seasonWords5": [
+      {
+        "slot": "opening[4]",
+        "old": "春風一吹就坐不住啦，剛在校場跑完兩圈，寫信問聲好！",
+        "new": "剛在校場跑完兩圈，手腳正好熱開，順手提筆給你寫信問聲好！"
+      },
+      {
+        "slot": "opening[5]",
+        "old": "秋高氣爽最適合拉弓，剛射完一壺箭，趁手熱給你寫幾句。",
+        "new": "今天風向穩、最適合拉弓，剛射完一壺箭，趁手熱給你寫幾句。"
+      },
+      {
+        "slot": "opening[8]",
+        "old": "這太陽毒得連馬都不想動，啃著冰瓜想到你，你沒中暑吧？",
+        "new": "練完一輪箭口渴得很，坐到廊下喝碗涼茶順便想起你，最近還好嗎？"
+      },
+      {
+        "slot": "recent[5]",
+        "old": "盛夏校場太曬，我改成五更天練箭，還能搶第一鍋熱包子！",
+        "new": "最近改在五更天去校場練箭，人少清靜，收工還能搶第一鍋熱包子！"
+      },
+      {
+        "slot": "recent[6]",
+        "old": "冬天馬蹄滑，我在院裡練雙環，把屋簷積雪震下來一整排。",
+        "new": "今天沒騎馬，改在院裡練雙環，一不小心把掛在廊下的乾草靶掃翻了。"
+      }
+    ],
+    "ungroundedAssertions5": [
+      {
+        "slot": "assertion_1",
+        "issue": "未綁真實事件就斷言對方最近很累／熬夜",
+        "new": "聽說你前陣子忙著「{lastAction}」，不知這兩天有沒有空稍微歇口氣？"
+      },
+      {
+        "slot": "assertion_2",
+        "issue": "未綁真實事件就斷言對方忘了自己",
+        "new": "自從上回在「{lastPlace}」見過後隔了些日子，趁今日有空寫封信問問近況。"
+      },
+      {
+        "slot": "assertion_3",
+        "issue": "未綁真實事件就斷言對方在吃苦或挨餓",
+        "new": "你剛從「{lastCity}」回來吧？一路奔波辛苦了，記得找家好館子吃頓熱飯。"
+      },
+      {
+        "slot": "assertion_4",
+        "issue": "未綁真實事件就斷言對方贏了比試",
+        "new": "聽說你剛經歷過「{lastEvent}」，不管結果如何，平安順遂就是最重要的。"
+      },
+      {
+        "slot": "assertion_5",
+        "issue": "未綁真實事件就斷言對方收了禮卻沒用",
+        "new": "上次提到的「{lastItem}」不知道合不合用？若需要調整，回信告訴我一聲就行。"
+      }
+    ],
+    "tooIntimate2": [
+      {
+        "slot": "opening[12]",
+        "old": "剛買了兩包熱呼呼的糖炒栗子，一邊剝一邊第一個就想到你！{smile}",
+        "new": "剛在市集買了兩包糖炒栗子，味道挺不錯，留了一包改天見面分你嚐嚐。"
+      },
+      {
+        "slot": "opening[15]",
+        "old": "街口點心攤飄來桂花香，害我立刻想拉你一起去搶第一鍋！{smile}",
+        "new": "街口點心攤剛出爐的新點心很香，下回你若順路經過，咱們可以去買一盒。"
+      }
+    ]
+  },
+  "recentInteraction3PerChar": {
+    "cai-yan": [
+      "前幾天和你一起在{lastPlace}{lastInteraction}，回去後心裡一直覺得很安穩。",
+      "想起上回我們聊起{lastTopic}時你說的那句話，我記在筆記裡反覆琢磨了好一陣子。",
+      "上次你託人轉交的{lastItem}我已經妥善收好，謝謝你總是這麼細心。"
+    ],
+    "huang-yue-ying": [
+      "上回在{lastPlace}一起{lastInteraction}，效率比我一個人做高出不少，下次有活還找你。",
+      "你上次提過的{lastTopic}我回去驗算了一遍，確實有道理，已經照著改進了。",
+      "前幾天收到你帶來的{lastItem}，料子很紮實，剛好補上我工坊裡缺的那一塊。"
+    ],
+    "sun-shang-xiang": [
+      "上回在{lastPlace}跟你一起{lastInteraction}真過癮，下回有空咱們再約一回！",
+      "前幾天咱們聊到的{lastTopic}我越想越有意思，見面時你可得接著講完！",
+      "上次你送的{lastItem}我試過了，順手得很，謝啦！"
+    ]
+  }
+}
