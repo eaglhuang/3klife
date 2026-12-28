@@ -437,8 +437,6 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
         speedLabel.string = speedText();
         skipLabel.string = input.tr('ui.academy.mobile.skip', '跳過');
     }
-    relabel();
-    try { offLocale = services().i18n.onLocaleChanged(() => relabel()); } catch { offLocale = null; }
 
     // ── 教官帶來幾點：有自己的底，蓋在所有東西上面，從教官飛向學生 ──
     const mentorGain = input.mentorGain ?? 0;
@@ -454,6 +452,9 @@ export function openAcademyBurst(parent: Node, input: LessonSceneInput, plan: Bu
         mentorText.root.active = true;
         mentorTag.active = false;
     }
+    // 改字會讀到上面的教官字牌，要等它宣告完才能叫
+    relabel();
+    try { offLocale = services().i18n.onLocaleChanged(() => relabel()); } catch { offLocale = null; }
 
     // ── 一幀 ──
     /** 橫拿：大頭飛到之後，學生移到中間接數字 */
