@@ -1,0 +1,60 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index fea94dd0c6..61cb6f5c75 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -6597,12 +6597,6 @@ export class GameSession implements AcademyRecordPort {
+         this._pushWorldEvents(worldInputs);
+         world = this._applyCityFalls(world);
+         if (worldTableOn()) world = this._tickWorldLords(world);
+-        if (rivalEvents.length > 0) {
+-            const payload: RivalSeasonEventsPayload = {
+-                events: rivalEvents.map((event, i) => ({ nationId: event.nationId, kind: event.kind, playerWon: battles[i].win })),
+-            };
+-            this._emit(GAME_SESSION_EVENTS.RivalSeasonEvents, payload);
+-        }
+         // RAI-12：年度天下大亂評估；玩家領土數取守城領地清單長度
+         this._rivals = applyEraShift(world, this._clock.state.totalSeasonsElapsed, this._territories.length);
+         if (this._rivals !== world) this._resetWorldTruth(); // 天下大亂重排勢力：舊的城主、戰事、盟約全部作廢
+@@ -6612,6 +6606,13 @@ export class GameSession implements AcademyRecordPort {
+         this._military = { ...this._military, food: this._military.food - events.foodLost, cityTroops: this._military.cityTroops - events.troopsLost };
+         this._rivalNotices.push(...events.notices);
+         this._runWorldStage();
++        // 大地圖聽這個事件取走事件總線重畫城旁標記：要等本季天下大勢入列後才發，否則標記晚一季
++        if (rivalEvents.length > 0) {
++            const payload: RivalSeasonEventsPayload = {
++                events: rivalEvents.map((event, i) => ({ nationId: event.nationId, kind: event.kind, playerWon: battles[i].win })),
++            };
++            this._emit(GAME_SESSION_EVENTS.RivalSeasonEvents, payload);
++        }
+         const risen = newAiHegemonOf(beforeHolders, holdersOf(this.rivals), 'player');
+         if (risen) this._emit(GAME_SESSION_EVENTS.RivalHegemonRose, { nationId: risen });
+         return battles;
+diff --git a/tests/HallMapSeasonWiring.test.ts b/tests/HallMapSeasonWiring.test.ts
+index 252862ac4a..775dad7101 100644
+--- a/tests/HallMapSeasonWiring.test.ts
++++ b/tests/HallMapSeasonWiring.test.ts
+@@ -39,6 +39,24 @@ async function sessionWithHostileWei(): Promise<{ session: GameSession; payloads
+ export function createHallMapSeasonWiringSuite(): TestSuite {
+     const suite = new TestSuite('HallMapSeasonWiring');
+ 
++    suite.test('發出 RivalSeasonEvents 時，本季天下大勢已在事件總線（城旁標記不晚一季）', async () => {
++        setWorldTableOnForTest(false);
++        try {
++            const { session } = await sessionWithHostileWei();
++            let atEmit = -1;
++            session.setEventEmitter({
++                emit: (name: string) => {
++                    if (name === GAME_SESSION_EVENTS.RivalSeasonEvents) atEmit = session.peekWorldEvents().length;
++                },
++            });
++            await session.advanceSeason();
++            assert.isTrue(atEmit > 0, '沒有發出事件');
++            assert.equals(session.peekWorldEvents().length, atEmit);
++        } finally {
++            setWorldTableOnForTest(undefined);
++        }
++    });
++
+     suite.test('他國來犯時，季度推進發出 RivalSeasonEvents（含迎戰結果）', async () => {
+         setWorldTableOnForTest(false); // 關著才成立：大地圖開著時舊來攻不開打
+         try {
