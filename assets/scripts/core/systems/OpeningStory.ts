@@ -65,7 +65,7 @@ export function openingHeroineOf(playerId: string): string {
 const LINES = script.lines as Readonly<Record<string, string>>;
 
 /** 介面字（不是台詞） */
-const UI_TEXT: Readonly<Record<string, string>> = { 'ui.opening.town_ready': '城市經驗滿了，可以升成小城' };
+const UI_TEXT: Readonly<Record<string, string>> = { 'ui.opening.town_ready': '城市經驗滿了，可以升成小城', 'ui.opening.town_ready_gain': '升級後官職格變多；人口、金糧不會馬上變多' };
 
 /** 台詞原文；還沒給的顯示佔位字 */
 export const openingLineZh = (key: string): string => LINES[key] ?? UI_TEXT[key] ?? `【待台詞 ${key.replace('story.opening.', '')}】`;
@@ -114,7 +114,7 @@ export function nextOpeningEvent(playerId: string, facts: OpeningFacts): Opening
         return event('together', openingSeenId('together'), [`${p}.together.1`, `${p}.together.2`, `${p}.together.3.${g}`]);
     }
     // 經驗夠了才提醒按升級；不記看過，沒按下次進大廳再出
-    if (!facts.townUpgraded) return facts.townReady ? event('ready', openingSeenId('ready'), ['ui.opening.town_ready']) : null;
+    if (!facts.townUpgraded) return facts.townReady ? event('ready', openingSeenId('ready'), ['ui.opening.town_ready', 'ui.opening.town_ready_gain']) : null;
     if (!facts.seen(openingSeenId('upgrade'))) {
         const cheers = companionIds.map((id) => `story.opening.upgrade.${id}.cheer`);
         const teases = companionIds.map((id) => `story.opening.upgrade.${id}.tease`);

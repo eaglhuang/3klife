@@ -444,7 +444,9 @@ export function buildCityExpView(
     if (step && next) {
         const from = String(postCountOfScale(entry.scale));
         const to = String(postCountOfScale(next));
-        gains.push({ id: 'officers', label: '官職數', from, to });
+        gains.push({ id: 'officers', label: '官職格', from, to });
+        // 只列現行真的會變的：官職格與稱號。人口、金糧、兵力上限、特產、類型效果都不因升級改變，不列
+        gains.push({ id: 'title', label: '稱號', from: scaleNameOf(entry.scale), to: scaleNameOf(next) });
     }
     if (step && step.largeType) {
         // 大城類型由玩家選；列出全部六類，每項條件附現值與目標，達標才可選（selectable）
@@ -461,15 +463,12 @@ export function buildCityExpView(
         const def = pickedType ? largeTypeDefOf(pickedType) : null;
         if (def) {
             itemRows.push({ id: def.primary, label: ITEM_LABEL[def.primary], need: def.middleMin, have: itemOf(items, def.primary), met: itemOf(items, def.primary) >= def.middleMin });
-            gains.push({ id: 'specialty', label: '特產', from: '—', to: def.products.map((p) => p.name).join('、') });
-            gains.push({ id: 'unlock', label: '類型效果', from: '—', to: def.effects.map((e) => e.text).join('；') });
         }
     } else if (step && (step.primaryMin > 0 || step.secondaryMin > 0)) {
         const def = entry.largeType ? largeTypeDefOf(entry.largeType) : null;
         if (def) {
             itemRows.push({ id: def.primary, label: ITEM_LABEL[def.primary], need: step.primaryMin, have: itemOf(items, def.primary), met: itemOf(items, def.primary) >= step.primaryMin });
             itemRows.push({ id: def.secondary, label: ITEM_LABEL[def.secondary], need: step.secondaryMin, have: itemOf(items, def.secondary), met: itemOf(items, def.secondary) >= step.secondaryMin });
-            gains.push({ id: 'specialty', label: '特產', from: def.label, to: `${def.label}（更高）` });
         }
     }
     const check = checkCityUpgrade(entry, items, pickedType);

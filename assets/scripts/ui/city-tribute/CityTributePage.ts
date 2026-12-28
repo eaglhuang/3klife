@@ -98,7 +98,7 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
             confirmPopup?.destroy();
         };
         confirmPopup = mountUiPopup(parent, {
-            key: 'cityTribute.upgradeConfirm', size: 'small', title: { key: 'ui.city_upgrade.confirm_title', zhTW: '確認升級' },
+            key: 'cityTribute.upgradeConfirm', size: 'medium', title: { key: 'ui.city_upgrade.confirm_title', zhTW: '確認升級' },
             buttons: [
                 { id: 'city_tribute.upgrade_confirm', role: 'primary', text: { key: 'ui.confirm', zhTW: '確認' } },
                 { id: 'city_tribute.upgrade_cancel', role: 'secondary', text: { key: 'ui.cancel', zhTW: '取消' } },
@@ -128,7 +128,8 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
             if (!open || r === null) return;
             if (r.ok) {
                 draw();
-                actions.toast(tr('ui.city_upgrade.done', '{0}升為{1}', cityTributeNameOf(tr)(cityId), scaleNameOf(r.scale)));
+                const posts = view.gains.find((g) => g.id === 'officers')?.to ?? '';
+                actions.toast(tr('ui.city_upgrade.done_posts', '{0}升為{1}，官職格開到 {2} 格', cityTributeNameOf(tr)(cityId), scaleNameOf(r.scale), posts));
             } else if ('reason' in r) {
                 actions.toast(r.reason);
             }

@@ -448,12 +448,26 @@ export function cityUpgradeConditionLines(option: LargeTypeOption, tr: CityTribu
     });
 }
 
+/** 升級得到什麼（逐行）：官職格、稱號，並明講人口與金糧不會立刻增加；沒有下一級為空 */
+export function cityUpgradeGainLines(view: CityExpView, tr: CityTributeTr): string[] {
+    const posts = view.gains.find((g) => g.id === 'officers');
+    const title = view.gains.find((g) => g.id === 'title');
+    if (!posts || !title) return [];
+    return [
+        tr('ui.city_upgrade.gain_posts', '升級得到：官職格 {0}→{1}', posts.from, posts.to),
+        tr('ui.city_upgrade.gain_title', '稱號：{0}→{1}', title.from, title.to),
+        tr('ui.city_upgrade.gain_note', '人口、金糧不會馬上變多'),
+    ];
+}
+
 /** 按升級鈕之前的確認框文字：選了大城類型的步驟要說類型之後不能再改 */
 export function cityUpgradeConfirmText(view: CityExpView, largeType: CityLargeType | undefined, tr: CityTributeTr): string {
     const next = view.nextTier ? view.nextTier.name : '';
     const option = largeType === undefined ? undefined : view.largeTypeOptions.find((o) => o.id === largeType);
-    if (cityUpgradeNeedsType(view) && option) return tr('ui.city_upgrade.confirm_type', '升為{0}，類型選「{1}」之後不能再改，確定升級？', next, option.label);
-    return tr('ui.city_upgrade.confirm_plain', '升為{0}，確定升級？', next);
+    const ask = cityUpgradeNeedsType(view) && option
+        ? tr('ui.city_upgrade.confirm_type', '升為{0}，類型選「{1}」之後不能再改，確定升級？', next, option.label)
+        : tr('ui.city_upgrade.confirm_plain', '升為{0}，確定升級？', next);
+    return [...cityUpgradeGainLines(view, tr), ask].join('\n');
 }
 
 export type CityUpgradeBlock =
@@ -479,6 +493,7 @@ export function cityUpgradeHint(view: CityExpView, chosen: CityLargeType | null,
         y += h + BLOCK_GAP;
     };
     text(cityUpgradeGapLine(view, pick, tr), false);
+    for (const line of cityUpgradeGainLines(view, tr)) text(line, false);
     if (cityUpgradeNeedsType(view)) {
         text(tr('ui.city_upgrade.pick_type', '選擇大城類型'), false);
         for (const o of view.largeTypeOptions) {

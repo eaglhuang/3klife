@@ -12319,10 +12319,11 @@ export class GameSession implements AcademyRecordPort {
         if (!next) return { ok: false, code: 'max_tier', currentTier, nextTier: null, conditions: [] };
         const nextTier = { id: next, name: scaleNameOf(next) };
         const conditions = cityUpgradeConditionsOf(entry, items, largeType);
-        if (stepOf(entry.scale)?.largeType && !largeType) return { ok: false, code: 'large_type_not_chosen', currentTier, nextTier, conditions };
+        const gains: CityUpgradeAdded[] = buildCityExpView(cityId, cityZhFallback(cityId), entry, items, []).gains.map((g) => ({ code: g.id, before: g.from, after: g.to }));
+        if (stepOf(entry.scale)?.largeType && !largeType) return { ok: false, code: 'large_type_not_chosen', currentTier, nextTier, conditions, gains };
         const check = checkCityUpgrade(entry, items, largeType);
         const code: CityUpgradeCheckCode = 'reason' in check ? cityUpgradeCodeOf(check.reason) : 'ok';
-        return { ok: check.ok, code, currentTier, nextTier, conditions };
+        return { ok: check.ok, code, currentTier, nextTier, conditions, gains };
     }
 
     /** 玩家按下才升一階（CityScreenApi.applyCityUpgrade）；不是玩家的城或旗標關閉都拒絕。前後數字各算一次；費用目前不收費 */

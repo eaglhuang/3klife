@@ -1,0 +1,40 @@
+{
+  "task": "PROG-city-upgrade-gains",
+  "requests": [
+    {
+      "key": "ui.city_upgrade.gain_posts",
+      "zhTW": "升級得到：官職格 {0}→{1}",
+      "screen": "city-tribute-table",
+      "maxWidth": 16,
+      "note": "升級提示與確認框；{0} 升級前官職格數；{1} 升級後官職格數。"
+    },
+    {
+      "key": "ui.city_upgrade.gain_title",
+      "zhTW": "稱號：{0}→{1}",
+      "screen": "city-tribute-table",
+      "maxWidth": 14,
+      "note": "升級提示與確認框；{0} 升級前規模名；{1} 升級後規模名。"
+    },
+    {
+      "key": "ui.city_upgrade.gain_note",
+      "zhTW": "人口、金糧不會馬上變多",
+      "screen": "city-tribute-table",
+      "maxWidth": 14,
+      "note": "升級提示與確認框：明講升級本身不增加人口與金糧收入，不要寫成獎勵。"
+    },
+    {
+      "key": "ui.city_upgrade.done_posts",
+      "zhTW": "{0}升為{1}，官職格開到 {2} 格",
+      "screen": "city-tribute-table",
+      "maxWidth": 18,
+      "note": "升級成功吐司；{0} 城名；{1} 規模名；{2} 官職格數。"
+    },
+    {
+      "key": "ui.opening.town_ready_gain",
+      "zhTW": "升級後官職格變多；人口、金糧不會馬上變多",
+      "screen": "opening-story",
+      "maxWidth": 22,
+      "note": "開場故事「可以升級」小卡第二行，接在 ui.opening.town_ready 之後。"
+    }
+  ]
+}

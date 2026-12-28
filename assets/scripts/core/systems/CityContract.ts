@@ -100,7 +100,7 @@ export interface CityUpgradeItem {
 }
 
 export interface CityUpgradeGain {
-    /** 'officers' | 'yield' | 'populationCap' | 'specialty' | 'unlock' */
+    /** 'officers'（官職格數）| 'title'（規模稱號）。只列現行真的會變的 */
     readonly id: string;
     readonly label: string;
     readonly from: string;
@@ -171,6 +171,8 @@ export interface CityUpgradeCheckView {
     readonly currentTier: { readonly id: CityScale; readonly name: string } | null;
     readonly nextTier: { readonly id: CityScale; readonly name: string } | null;
     readonly conditions: readonly CityUpgradeConditionView[];
+    /** 升到下一階會得到什麼（代碼同 CityUpgradeGain.id）；沒有下一階或查不到城時不帶 */
+    readonly gains?: readonly CityUpgradeAdded[];
 }
 
 /** 畫面唯一的入口（由 GameSession.cityScreen 提供）。cityId 不存在時 View 回 null */

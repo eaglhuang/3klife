@@ -54,11 +54,11 @@
     {
       "from": "ruined",
       "to": "small",
-      "exp": 30,
+      "exp": 20,
       "largeType": false,
       "primaryMin": 0,
       "secondaryMin": 0,
-      "note": "首城前幾次活動即可達成（約 4 次玩家親自活動，例如打鐵、打獵、茶、買賣）"
+      "note": "可調參數：首升門檻。20＝兩次換季的固定經驗（playerSeasonExp 10），什麼活動都沒做的新玩家第一年秋天第一戰後也能升小城"
     },
     {
       "from": "small",

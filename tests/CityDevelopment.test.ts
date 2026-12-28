@@ -219,7 +219,7 @@ export function createCityDevelopmentSuite(): TestSuite {
         assert.equals('farm', legacyCityDevEntry(180000, ITEMS_GOOD).largeType as string, '主產業最高者：土地 85');
     });
 
-    suite.test('首城殘破：前幾次活動（同季）就能達到小城，經驗 30', () => {
+    suite.test('首城殘破：前幾次活動（同季）就能達到小城，經驗 20', () => {
         let state: CityDevState = {};
         let counters = emptyCityDevCounters();
         const seq: { act: string; actor: 'general' | 'merchant' }[] = [
@@ -231,11 +231,11 @@ export function createCityDevelopmentSuite(): TestSuite {
             const r = recordActivity(state, counters, ACT('home', act, 0, true, 'player', actor), FALLBACK_RUINED);
             state = r.state; counters = r.counters; total += r.gained;
         }
-        assert.isTrue(total >= 30, `first-year exp ${total}`);
+        assert.isTrue(total >= 20, `first-year exp ${total}`);
         const up = applyCityUpgrade(state, 'home', FALLBACK_RUINED, ITEMS_WEAK);
         assert.isTrue(up.result.ok);
         assert.equals('small', (up.state.home).scale);
-        assert.equals(total - 30, (up.state.home).exp);
+        assert.equals(total - 20, (up.state.home).exp);
     });
 
     suite.test('活動計分：同人同活動同季遞減（8、4、2、0）；換季重置；本季上限 24；非玩家用 exp', () => {
@@ -388,7 +388,7 @@ export function createCityDevelopmentSuite(): TestSuite {
         assert.equals(false, capital.canUpgrade);
         const picked = buildCityExpView('c', '測試城', { scale: 'middle', exp: 700, largeType: null }, ITEMS_GOOD, [], 'farm');
         assert.isTrue(picked.canUpgrade);
-        assert.isTrue(picked.gains.some((g) => g.id === 'specialty' && g.to.indexOf('時蔬糧包') >= 0));
+        assert.equals('officers,title', picked.gains.map((g) => g.id).join(), '只列現行真的會變的：官職格、稱號');
     });
 
     suite.test('存讀檔：旗標開時寫 cityDev、讀回一致；舊檔沒有欄位依人口推定；壞字串當預設；旗標關時快照沒有 cityDev', async () => {
