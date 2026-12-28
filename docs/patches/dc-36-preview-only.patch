@@ -1,0 +1,174 @@
+diff --git a/assets/scripts/core/systems/PreviewUrl.ts b/assets/scripts/core/systems/PreviewUrl.ts
+index 6dca280e1..c71434ee2 100644
+--- a/assets/scripts/core/systems/PreviewUrl.ts
++++ b/assets/scripts/core/systems/PreviewUrl.ts
+@@ -12,3 +12,8 @@ export function previewSearch(): string {
+     if (!previewOn) return '';
+     return (globalThis as { location?: { search?: string } }).location?.search ?? '';
+ }
++
++/** 驗收用網址參數只給預覽版：isPreview 傳 cc 的 PREVIEW；打包版一律當沒帶參數 */
++export function previewOnlySearch(isPreview: boolean, search: string | null | undefined): string {
++    return isPreview === true ? search ?? '' : '';
++}
+diff --git a/assets/scripts/ui/coreux/AlbumPage.ts b/assets/scripts/ui/coreux/AlbumPage.ts
+index bb8a97f01..884396cff 100644
+--- a/assets/scripts/ui/coreux/AlbumPage.ts
++++ b/assets/scripts/ui/coreux/AlbumPage.ts
+@@ -4,6 +4,7 @@
+  * 入口旗標 INSTRUCTOR_ALBUM_ON 預設關；網址 ?instructorAlbum=1 可臨時打開供截圖驗收。
+  * 不寫任何存檔，不影響玩家資料。
+  */
++import { previewOnlySearch } from '../../core/systems/PreviewUrl';
+ import { EventTouch, Node, UITransform } from 'cc';
+ import type { AlbumData, InstructorAlbumSource } from '../../core/gacha/InstructorAlbumModel';
+ import { AlbumDragScroll } from './AlbumDrag';
+@@ -14,13 +15,13 @@ import type { UxLookup } from './UxText';
+ /** 總開關：預設關，截圖驗收後再開 */
+ export const INSTRUCTOR_ALBUM_ON = false;
+ 
+-export function instructorAlbumEnabled(search?: string): boolean {
+-    return INSTRUCTOR_ALBUM_ON || /[?&]instructorAlbum=1(&|$)/.test(search ?? '') || instructorAlbumDemoEnabled(search);
++export function instructorAlbumEnabled(search?: string, isPreview = false): boolean {
++    return INSTRUCTOR_ALBUM_ON || /[?&]instructorAlbum=1(&|$)/.test(search ?? '') || instructorAlbumDemoEnabled(search, isPreview);
+ }
+ 
+-/** 測試資料網址旗標：?instructorAlbumDemo=1 才用假資料（有的彩色、沒有的變暗、有星等），畫面標明測試資料，不碰存檔 */
+-export function instructorAlbumDemoEnabled(search?: string): boolean {
+-    return /[?&]instructorAlbumDemo=1(&|$)/.test(search ?? '');
++/** 測試資料網址旗標：?instructorAlbumDemo=1 才用假資料（有的彩色、沒有的變暗、有星等），畫面標明測試資料，不碰存檔；只有預覽版有效 */
++export function instructorAlbumDemoEnabled(search?: string, isPreview = false): boolean {
++    return /[?&]instructorAlbumDemo=1(&|$)/.test(previewOnlySearch(isPreview, search));
+ }
+ 
+ export interface AlbumPageHost {
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 125343a85..fd12c3eb4 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -401,6 +401,7 @@ import { GACHA_NODES, GACHA_POOL_INDEX, GACHA_POOLS, GachaPoolDef, RED_FACE_SECT
+ import { LocalGachaApi } from '../../core/gacha/LocalGachaApi';
+ import { migrateLegacyPity } from '../../core/gacha/GachaPityMigration';
+ import { PREVIEW } from 'cc/env';
++import { previewOnlySearch } from '../../core/systems/PreviewUrl';
+ import { gachaRewardEnabled, limitedHardPityEnabled } from '../../core/gacha/GachaRewardFlag';
+ import { RewardGachaPort, type RewardGachaPullOutcome } from '../../core/gacha/RewardGachaPull';
+ import { supportCardItemMembers } from '../../core/gacha/SupportCardGachaView';
+@@ -11651,7 +11652,7 @@ export class LobbyScene extends Component {
+ 
+     /** 教官池機率說明頁旗標：預設關（線上教官池還沒接新規則，PROG-2-12618）；網址 ?instructorRatePage=1 才開 */
+     private _instructorRatePageOn(): boolean {
+-        return instructorRatePageEnabled((globalThis as { location?: { search?: string } }).location?.search) || this._getInstructorGacha().enabled();
++        return instructorRatePageEnabled(previewOnlySearch(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search)) || this._getInstructorGacha().enabled();
+     }
+ 
+     /** 教官池新抽卡路徑（測試旗標 ?instructorGachaTest=1，預設關；記憶體版、不寫存檔，PROG-2-12643） */
+@@ -11664,7 +11665,7 @@ export class LobbyScene extends Component {
+             refreshPool: () => { const p = this._gachaPoolSwitcher?.pool; if (p) void this._applyGachaApiTexts(p); },
+             textOf: (key, ...args) => services().i18n.t(key, ...args),
+             poolId: MENTOR_POOL_ID,
+-            getSearch: () => (globalThis as { location?: { search?: string } }).location?.search,
++            getSearch: () => previewOnlySearch(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search),
+         });
+         return this._instructorGacha;
+     }
+@@ -13020,7 +13021,7 @@ export class LobbyScene extends Component {
+     /** 「支援卡」按鈕 */
+     /** 「支援」：開我的教官卡列表（ui/support-card 預製件不存在，PROG-2-1097） */
+     public onClickSupportCard() {
+-        if (instructorAlbumEnabled((globalThis as { location?: { search?: string } }).location?.search)) { void this._openInstructorAlbum(); return; }
++        if (instructorAlbumEnabled((globalThis as { location?: { search?: string } }).location?.search, PREVIEW)) { void this._openInstructorAlbum(); return; }
+         this.scheduleOnce(() => {
+             if (!this._mentorHoldings) this._showNotOpenYet();
+             void this._mentorHoldings?.open();
+@@ -13044,7 +13045,7 @@ export class LobbyScene extends Component {
+         ]);
+         if (!cards || !aliases) { this._showToast(services().i18n.tr('ui.lobby.toast.instructor_codex_failed', '教官圖鑑資料載入失敗。')); return; }
+         const data: AlbumData = { cards, aliases, artEntries: art?.entries ?? [], academyCards: academy?.cards ?? [], mentorCards: mentor ?? [] };
+-        const demo = instructorAlbumDemoEnabled((globalThis as { location?: { search?: string } }).location?.search);
++        const demo = instructorAlbumDemoEnabled((globalThis as { location?: { search?: string } }).location?.search, PREVIEW);
+         let rows: AlbumItemRow[] = [];
+         if (!demo) try {
+             const res = await services().api.query<ItemListResult>('item.list', {});
+diff --git a/assets/scripts/ui/world/WorldMapEntry.ts b/assets/scripts/ui/world/WorldMapEntry.ts
+index 9e334866d..d40d36cb7 100644
+--- a/assets/scripts/ui/world/WorldMapEntry.ts
++++ b/assets/scripts/ui/world/WorldMapEntry.ts
+@@ -5,6 +5,8 @@
+  * - setMarks()：大廳勢力圖的州色標記（HallMapOwnerMark）同步給大地圖：州色疊層與城旗色。
+  * - 開發旗標：網址參數 worldMapDemo=1 → 自動開啟並同時試播 army、duel、flag 各一組。
+  */
++import { PREVIEW } from 'cc/env';
++import { previewOnlySearch } from '../../core/systems/PreviewUrl';
+ import { JsonAsset, Node, find, resources } from 'cc';
+ import { createWorldGeo } from '../../core/world/WorldGeo';
+ import type { HallMapOwnerMark } from '../../core/systems/HallMapOwnership';
+@@ -266,7 +268,7 @@ export class WorldMapEntry {
+     static demoFlagged(): boolean {
+         try {
+             const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
+-            return /[?&]worldMapDemo=1(&|$)/.test(search);
++            return /[?&]worldMapDemo=1(&|$)/.test(previewOnlySearch(PREVIEW, search));
+         } catch {
+             return false;
+         }
+diff --git a/tests/InstructorAlbum.test.ts b/tests/InstructorAlbum.test.ts
+index e5e2c3639..1eeb0aae1 100644
+--- a/tests/InstructorAlbum.test.ts
++++ b/tests/InstructorAlbum.test.ts
+@@ -51,7 +51,8 @@ export function createInstructorAlbumSuite(): TestSuite {
+ 
+     suite.test('測試資料模式：只由網址旗標開；有的彩色、沒有的變暗、有星等；畫面標明', () => {
+         assert.equals(false, instructorAlbumDemoEnabled('?instructorAlbum=1'));
+-        assert.equals(true, instructorAlbumDemoEnabled('?instructorAlbumDemo=1'));
++        assert.equals(true, instructorAlbumDemoEnabled('?instructorAlbumDemo=1', true));
++        assert.equals(false, instructorAlbumDemoEnabled('?instructorAlbumDemo=1'));
+         const cards = buildAlbumCards(DATA, albumDemoSource(DATA.cards));
+         assert.isTrue(cards.some((c) => c.owned && c.star >= 3) && cards.some((c) => !c.owned));
+         const flow = new AlbumFlow({ data: DATA, source: albumDemoSource(DATA.cards), demo: true });
+diff --git a/tests/PreviewOnlyTestPages.test.ts b/tests/PreviewOnlyTestPages.test.ts
+new file mode 100644
+index 000000000..bb1826d0f
+--- /dev/null
++++ b/tests/PreviewOnlyTestPages.test.ts
+@@ -0,0 +1,40 @@
++import { TestSuite, assert } from './TestRunner';
++import * as fs from 'fs';
++import * as path from 'path';
++import { previewOnlySearch } from '../assets/scripts/core/systems/PreviewUrl';
++import { instructorGachaTestEnabled } from '../assets/scripts/core/gacha/InstructorGachaScreen';
++import { instructorRatePageEnabled } from '../assets/scripts/core/gacha/InstructorRatePage';
++import { instructorAlbumDemoEnabled, instructorAlbumEnabled } from '../assets/scripts/ui/coreux/AlbumPage';
++
++const read = (p: string): string => fs.readFileSync(path.join(__dirname, '..', 'assets', 'scripts', p), 'utf8');
++
++export function createPreviewOnlyTestPagesSuite(): TestSuite {
++    const suite = new TestSuite('PreviewOnlyTestPages 測試頁只限預覽版');
++
++    suite.test('打包版帶參數等於沒帶', () => {
++        const q = '?instructorGachaTest=1&instructorRatePage=1&instructorAlbumDemo=1';
++        assert.equals('', previewOnlySearch(false, q));
++        assert.equals(false, instructorGachaTestEnabled(previewOnlySearch(false, q)));
++        assert.equals(false, instructorRatePageEnabled(previewOnlySearch(false, q)));
++        assert.equals(true, instructorGachaTestEnabled(previewOnlySearch(true, q)));
++        assert.equals(true, instructorRatePageEnabled(previewOnlySearch(true, q)));
++        assert.equals(false, instructorAlbumDemoEnabled('?instructorAlbumDemo=1', false));
++        assert.equals(false, instructorAlbumEnabled('?instructorAlbumDemo=1', false));
++        assert.equals(true, instructorAlbumEnabled('?instructorAlbumDemo=1', true));
++    });
++
++    suite.test('instructorAlbum=1 照舊兩種版本都有效', () => {
++        assert.equals(true, instructorAlbumEnabled('?instructorAlbum=1', false));
++    });
++
++    suite.test('大廳與大地圖的呼叫端都有擋', () => {
++        const lobby = read('ui/scenes/LobbyScene.ts');
++        assert.isTrue(/instructorRatePageEnabled\(previewOnlySearch\(PREVIEW,/.test(lobby));
++        assert.isTrue(/getSearch: \(\) => previewOnlySearch\(PREVIEW,[\s\S]{0,120}return this\._instructorGacha;/.test(lobby));
++        assert.isFalse(/getStored:/.test(lobby), '大廳沒有把瀏覽器存的旗標傳進抽卡');
++        assert.equals(2, (lobby.match(/instructorAlbum(Demo)?Enabled\([^;]*PREVIEW\)/g) ?? []).length);
++        assert.isTrue(/worldMapDemo=1\(&\|\$\)\/\.test\(previewOnlySearch\(PREVIEW,/.test(read('ui/world/WorldMapEntry.ts')));
++    });
++
++    return suite;
++}

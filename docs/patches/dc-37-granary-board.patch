@@ -1,0 +1,98 @@
+diff --git a/assets/scripts/ui/life/LifeShopEntryKinds.ts b/assets/scripts/ui/life/LifeShopEntryKinds.ts
+index 70488befd..4e7e8d7c3 100644
+--- a/assets/scripts/ui/life/LifeShopEntryKinds.ts
++++ b/assets/scripts/ui/life/LifeShopEntryKinds.ts
+@@ -8,6 +8,7 @@
+  *  - 額外入口 ≤2 顆：原本的大按鈕版面；≥3 顆：分頁附圖大按鈕（一頁最多 4 顆，「更多」換頁）；
+  *  - 沒有入口：有美術只剩「進去看看」，沒有美術才走舊對話框。
+  */
++import { LIFE_GRANARY_ENABLED } from './LifeGranaryModel';
+ import shopGamesJson from '../../../resources/data/life-shop-games.json';
+ import lifeShopConsumeJson from '../../../resources/data/life-shop-consume.json';
+ import lifeStorytellerJson from '../../../resources/data/life-storyteller-listen.json';
+@@ -57,6 +58,8 @@ export interface ShopEntryInput {
+     hasArt: boolean;
+     /** 本店的練習點 id（skill id，已排除 tofu）；只有雜貨鋪的選單會列出 */
+     practiceSpotIds: readonly string[];
++    /** 糧倉鈕是否掛出；不給就看 LIFE_GRANARY_ENABLED（預設關） */
++    granary?: boolean;
+ }
+ 
+ type GameRow = { game: string } | undefined;
+@@ -107,6 +110,7 @@ export function shopEntryItems(input: ShopEntryInput): ShopEntryItem[] | null {
+     if (f.game) out.push({ id: 'play', kind: 'play' });
+     if (f.sellHere) {
+         out.push({ id: 'market_sell', kind: 'extra' });
++        if (input.granary ?? LIFE_GRANARY_ENABLED) out.push({ id: 'granary', kind: 'extra' });
+         out.push({ id: 'listing_board', kind: 'extra' });
+     }
+     if (f.sellHere || f.consume || f.story || f.work || f.trade || f.bank) {
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 1ffff7597..bc6fc78ce 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -1123,7 +1123,7 @@ export class LifeProtoScene extends Component {
+             onSwitched: (r) => this.onSwitched(r),
+             onOpenChange: (open) => {
+                 // 抽屜開著時底部按鈕會蓋住分頁與清單，先收起
+-                for (const b of [this.btnBack, this.btnWorks, this.btnCityMap]) if (b) b.active = sceneLobbyBackVisible(open);
++                for (const b of [this.btnBack, this.btnWorks, this.btnCityMap, this.btnMarketBoard?.node]) if (b) b.active = sceneLobbyBackVisible(open);
+                 this.refreshFindButton();
+             },
+         });
+@@ -2246,7 +2246,11 @@ export class LifeProtoScene extends Component {
+         const workOn = this.workSlotOn() && !this.workInSpotList();
+         const rels = [p ? 0.36 : 0.17, p ? 0.3 : 0.105];
+         if (workOn) rels.push(workButtonRel(p));
++        // 市集行情鈕（預設關）排在同一列最左邊
++        const boardAt = this.btnMarketBoard ? rels.push(p ? 0.3 : 0.105) - 1 : -1;
+         const row = layoutBottomRow(w, h, rels);
++        const boardRect = boardAt >= 0 ? row.others[boardAt] : undefined;
++        if (boardRect) this.btnMarketBoard?.place(boardRect.x, boardRect.y, boardRect.w, boardRect.h);
+         this.findBtn?.relayout(w, h, this.findAvoid);
+         if (workOn && this.workBtn && this.workLabel) {
+             const wr = row.others[2];
+diff --git a/tests/LifeGranaryBoardEntry.test.ts b/tests/LifeGranaryBoardEntry.test.ts
+new file mode 100644
+index 000000000..ec6ab0125
+--- /dev/null
++++ b/tests/LifeGranaryBoardEntry.test.ts
+@@ -0,0 +1,38 @@
++import { TestSuite, assert } from './TestRunner';
++import * as fs from 'fs';
++import * as path from 'path';
++import { shopEntryItems } from '../assets/scripts/ui/life/LifeShopEntryKinds';
++import { layoutBottomRow, layoutFindButton, rectsOverlap } from '../assets/scripts/ui/life/LifeFindButtonLayout';
++
++const ids = (granary?: boolean): string[] =>
++    (shopEntryItems({ venueId: 'mkt_grocery', hasPerson: true, hasArt: true, practiceSpotIds: [], granary }) ?? []).map((x) => x.id);
++
++export function createLifeGranaryBoardEntrySuite(): TestSuite {
++    const suite = new TestSuite('LifeGranaryBoardEntry 糧倉清單與市集行情鈕位置');
++
++    suite.test('糧倉開時清單順序同場景按鈕；預設不列', () => {
++        const on = ids(true);
++        assert.equals(on.indexOf('market_sell') + 1, on.indexOf('granary'));
++        assert.equals(on.indexOf('granary') + 1, on.indexOf('listing_board'));
++        assert.equals(-1, ids().indexOf('granary'));
++    });
++
++    suite.test('玩家大街底部四顆鈕不重疊、不出畫面', () => {
++        for (const [w, h] of [[844, 390], [390, 844], [1920, 1080], [720, 1280]]) {
++            const p = h > w;
++            const rels = p ? [0.36, 0.3, 0.36, 0.3] : [0.17, 0.105, 0.12, 0.105];
++            const all = [layoutFindButton(w, h, []), ...layoutBottomRow(w, h, rels).others];
++            all.forEach((a, i) => {
++                assert.isTrue(a.x >= -w / 2 && a.x + a.w <= w / 2 && a.w > 0, `${w}x${h} #${i} 在畫面內`);
++                for (const b of all.slice(i + 1)) assert.isFalse(rectsOverlap(a, b), `${w}x${h} 重疊`);
++            });
++        }
++    });
++
++    suite.test('場景有把行情鈕排進玩家那一列', () => {
++        const scene = fs.readFileSync(path.join(__dirname, '..', 'assets', 'scripts', 'ui', 'life', 'cocos', 'LifeProtoScene.ts'), 'utf8');
++        assert.isTrue(/this\.btnMarketBoard\?\.place\(boardRect\.x/.test(scene));
++    });
++
++    return suite;
++}
