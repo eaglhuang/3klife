@@ -300,11 +300,16 @@ function run(total, seqFor, label, withAtt) {
                 const tone = segX ? segX.tone : undefined;
                 // 網頁日常段落自帶 canFollowTones；舊資料用 toneCompat
                 // prevTone 不在 toneCompat 表內（段落語氣與表不一致）：不崩，計數 toneTableMiss，且視為不相容（同 composer toneOk）
+                // 細語氣先換標準語氣（同 composer 的 FINE_TONE_MAP，單一對照表在 RedLetterAttitude.ts）；標準 5 語氣的判斷不變
                 let okTone;
+                const psT = att.standardTonesOf(prevTone);
                 if (!prevTone || !tone) okTone = true;
-                else if (segX.canFollowTones) okTone = segX.canFollowTones.indexOf(prevTone) >= 0;
-                else if (!Array.isArray(segs.toneCompat[prevTone])) { c.toneTableMiss++; okTone = false; }
-                else okTone = segs.toneCompat[prevTone].indexOf(tone) >= 0;
+                else if (segX.canFollowTones) okTone = segX.canFollowTones.some((t) => att.standardTonesOf(t).some((x) => psT.indexOf(x) >= 0));
+                else if (psT.length === 0 || psT.every((x) => !Array.isArray(segs.toneCompat[x]))) { c.toneTableMiss++; okTone = false; }
+                else {
+                    const stT = att.standardTonesOf(tone);
+                    okTone = psT.some((x) => stT.some((y) => (segs.toneCompat[x] || []).indexOf(y) >= 0));
+                }
                 if (!okTone) c.toneConflict++;
                 prevTone = tone || prevTone;
             }
