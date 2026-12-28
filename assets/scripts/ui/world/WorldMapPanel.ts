@@ -66,6 +66,7 @@ import { borrowGeneralBust, borrowGeneralPortrait } from '../core/GeneralAvatarL
 import type { SeasonShowStartOptions } from './SeasonShowLayer';
 import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry';
 import { currentWorldTable, worldTableOn } from '../../core/world/CityStartOwners';
+import { PLAYER_OWNER_ID } from '../../core/systems/HallMapOwnership';
 import { isSeasonAutoShowOn, setSeasonAutoShowOn } from './SeasonAutoShowPref';
 import { WORLD_REPORT_ENABLED, worldSeasonReportOn } from '../../core/world/WorldReportFlags';
 import { transferCardLine, type WorldReportView } from '../../core/world/WorldReportModel';
@@ -115,6 +116,9 @@ const PAGE_BG = 'linear-gradient(to bottom, #f4f2ec 50%, #d4c9ae 50%)';
 const WHEEL_STEP = 1.15;
 const CARD_W = 300;
 const CARD_H = 104;
+/** 城卡最下方的按鈕列（v66：worldTableOn 開著才有）；按鈕 88 設計像素，點範圍不小於 88×88 */
+const CARD_BTN_ROW = 96;
+const CARD_BTN_SIZE = 88;
 /** 資訊卡離畫面邊的距離（設計單位，橫式原值；直式乘 upp） */
 const CARD_EDGE = 18;
 /** 資訊卡易主紀錄每行高度（最多 3 行；有紀錄才加高卡片） */
@@ -192,6 +196,11 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _cardProv: Label | null = null;
     private _cardHist: Label | null = null;
     private _cardBg: Graphics | null = null;
+    /** 城卡按鈕列：打探（非己方城）、買賣糧（己方城）；開關關著時不建立 */
+    private _cardIntelBtn: UiButtonHandle | null = null;
+    private _cardGranaryBtn: UiButtonHandle | null = null;
+    /** 按鈕點下去的回呼（由 WorldMapEntry 掛上，開 IntelGranaryPanel） */
+    private _intelOpener: ((kind: 'intel' | 'granary', cityId: string) => void) | null = null;
     /** 目前卡片的易主／近況行數（重排用） */
     private _cardLines = 0;
     /** 城 id → 近 3 季易主行（WorldMapEntry 組好文字送進來） */
@@ -343,6 +352,14 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         this._cardHist = this._labelChild(this._card, 'history', CARD_HIST_FONT, 0, 0);
         this._cardHist.lineHeight = CARD_HIST_LINE_H;
         this._cardHist.color = new Color(236, 214, 170, 255);
+        if (worldTableOn()) {
+            this._cardIntelBtn = mountUiButton(this._card, { id: 'worldMap.card.intel', role: 'tertiary', text: { key: 'intel.btn.scout', zhTW: '打探' } },
+                (event) => { if (event.type === 'press') this._openIntelFromCard('intel'); });
+            this._cardGranaryBtn = mountUiButton(this._card, { id: 'worldMap.card.granary', role: 'tertiary', text: { key: 'granary.btn.trade', zhTW: '買賣糧' } },
+                (event) => { if (event.type === 'press') this._openIntelFromCard('granary'); });
+            this._cardIntelBtn.node.active = false;
+            this._cardGranaryBtn.node.active = false;
+        }
         this._layoutCard(0);
         this._card.active = false;
 
@@ -1446,6 +1463,10 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const transferLines = transferCardLine(WORLD_REPORT_ENABLED, this._reportView, city.id, tr('world.report.transfer.line', '{0} → {1}'));
         const lines = [...(lord ? [tr('world.map.card.exiledLine', '流亡君主駐此：{0}').replace('{0}', nationName(lord) ?? lord)] : []), ...noteLines, ...(transferLines ? [transferLines] : []), ...frontierLines, ...hist, ...recentEv];
         if (this._cardHist) this._cardHist.string = lines.join('\n');
+        // 按鈕列：己方城給買賣糧，其餘（敵方、無主）給打探；開關關著兩顆都不出現
+        const mine = owner?.nationId === PLAYER_OWNER_ID;
+        if (this._cardIntelBtn) this._cardIntelBtn.node.active = !mine;
+        if (this._cardGranaryBtn) this._cardGranaryBtn.node.active = mine;
         this._layoutCard(lines.length);
         this._card.active = true;
         this._refreshHomeButton();
@@ -1493,7 +1514,9 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         const edge = portrait ? CARD_EDGE * upp : CARD_EDGE;
         const k = cardScale(W, H, upp, CARD_W, CARD_HIST_FONT, edge);
         const cw = CARD_W * k;
-        const h = (histLines > 0 ? CARD_H + histLines * CARD_HIST_LINE_H + 8 : CARD_H) * k;
+        // 按鈕列高度（開關關著為 0，版面與原來一致）
+        const row = worldTableOn() ? CARD_BTN_ROW : 0;
+        const h = (histLines > 0 ? CARD_H + histLines * CARD_HIST_LINE_H + 8 : CARD_H) * k + row;
         const ui = this._card.getComponent(UITransform);
         if (ui) ui.setContentSize(cw, h);
         const g = this._cardBg;
@@ -1525,7 +1548,11 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
             const histSize = Math.round(cardTextFont(histTexts, histPt, textW, cardFloorFont(portrait, upp, histPt)));
             this._cardHist.fontSize = histSize;
             this._cardHist.lineHeight = CARD_HIST_LINE_H * k;
-            this._cardHist.node.setPosition(0, -h / 2 + (histLines * CARD_HIST_LINE_H * k) / 2 + 8 * k, 0);
+            this._cardHist.node.setPosition(0, -h / 2 + row + (histLines * CARD_HIST_LINE_H * k) / 2 + 8 * k, 0);
+        }
+        // 按鈕列貼在卡片最下方，單顆置中
+        for (const btn of [this._cardIntelBtn, this._cardGranaryBtn]) {
+            btn?.place(0, -h / 2 + row / 2, CARD_BTN_SIZE, CARD_BTN_SIZE);
         }
         if (parentUi) {
             const c = cardCenter(W, H, cw, h, edge, portrait);
@@ -1575,6 +1602,15 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     public setCityRecentEvents(lines: Readonly<Record<string, readonly string[]>>): void {
         this._recentEv = new Map(Object.entries(lines));
         if (this._selected && this._card?.active) this._showCard(this._selected);
+    }
+
+    /** 掛上城卡按鈕的回呼（WorldMapEntry 用來開 IntelGranaryPanel）。 */
+    public setIntelOpener(fn: ((kind: 'intel' | 'granary', cityId: string) => void) | null): void {
+        this._intelOpener = fn;
+    }
+
+    private _openIntelFromCard(kind: 'intel' | 'granary'): void {
+        if (this._selected && this._intelOpener) this._intelOpener(kind, this._selected.id);
     }
 
     private _hideCard(): void {
