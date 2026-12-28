@@ -5552,16 +5552,19 @@ export class GameSession implements AcademyRecordPort {
         this._pendingAlly = null;
     }
 
-    /** 第一年新流程的存檔（開關開著，且是空名冊的開場中途或六少年開局） */
+    /**
+     * 第一年新流程的存檔：只看標記 firstYearRework（六少年開局寫入、存讀後保留）；沒有標記一律舊流程。
+     * 唯一例外：空名冊的開場中途（第 1 年第 1 季、沒打過仗、沒有任何進度），還沒開始玩，走新流程但不寫標記。
+     */
     public isReworkSave(): boolean {
         if (!isFirstYearReworkOn()) return false;
         if (this._firstYearRework) return true;
-        const roster = this._roster.getAll();
-        if (roster.length === 0) return true; // 開場中途還看不出來，先不記
-        if (!isSixYouthRoster(roster)) return false;
-        // 標記寫進存檔後不會收回：六位全在且全待入學才記，舊檔碰巧有兩位待入學只當下照新流程判斷
-        this._firstYearRework = firstYearFlowConfig().youthIds.every((id) => roster.some((g) => g.id === id && g.hiddenFlags?.includes('needs-academy')));
-        return true;
+        return this._roster.getAll().length === 0
+            && this._clock.state.currentYear === 1
+            && this._clock.state.currentSeason === 1
+            && this._battleSerial === 0
+            && this._clearedStageIds.length === 0
+            && this._lastBattleClaimId === null;
     }
 
     /** 阿米登場了沒（唯讀，由通關紀錄推出）：新流程存檔要打贏黃巾劇情關；其餘一律算已登場 */
@@ -5622,6 +5625,8 @@ export class GameSession implements AcademyRecordPort {
         this.startNewGame(seed);
         this._openingLetter = letterBeforeNewGame;
         this._roster.replaceAll(normalizeRosterRoles(youths));
+        // 新流程標記：開局就寫入（startNewGame 會先清成 false），之後存讀都保留
+        this._firstYearRework = true;
         // 少年未結業、不能走 setLeadGeneral 的出戰檢查（只有劇情關特許）
         this._leadGeneralId = leadId;
         if (this._autoSave && this._save) await this.save();
@@ -12455,7 +12460,6 @@ export class GameSession implements AcademyRecordPort {
         if (this._sandtableUnlockHistory.length > 0) fields.sandtableUnlockHistory = [...this._sandtableUnlockHistory];
         if (this._startingTalisman !== null) fields.startingTalisman = this.startingTalisman!;
         if (this._lastBattleClaimId !== null && battleResumeEnabled()) fields.lastBattleClaimId = this._lastBattleClaimId;
-        this.isReworkSave(); // 順便認一次，存檔時就帶上標記
         if (this._firstYearRework) fields.firstYearRework = true;
         if (this._familySystemUnlockedFlag) fields.familySystemUnlocked = true;
         if (this._matchmakerFirstVisitDone) fields.matchmakerFirstVisitDone = true;

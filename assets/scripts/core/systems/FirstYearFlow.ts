@@ -1,9 +1,9 @@
 /**
  * FirstYearFlow — 第一年改造的開關與「新流程存檔」判定（工單 first-year-worklist 工項 1；純邏輯，不依賴 cc）
  *
- * - 開關預設關；data/first-year-flow.json 的 firstYearRework，或驗收用網址參數 ?firstYear=1（僅預覽模式）。關著時行為與改造前相同。
- * - 不加存檔欄位：新流程開局的名冊有兩位以上「帶未結業旗標的六少年」。舊流程開局最多送一位少年，不會誤判；
- *   學府結業只寫 academyGradSettled、旗標留著，所以念完書後仍認得出來。
+ * - 開關：data/first-year-flow.json 的 firstYearRework（隨包值目前為 true，即開著），或驗收用網址參數 ?firstYear=1（僅預覽模式）。關著時行為與改造前相同。
+ * - 新流程存檔判定：存檔有 firstYearRework 標記才算新流程；標記由六少年開局寫入（存檔欄位，存讀保留）。沒有標記一律舊流程，不再看名冊。
+ *   唯一例外：空名冊的開場中途（第 1 年第 1 季、沒打過仗、沒有任何進度），走新流程但不寫標記。
  */
 import flowData from '../../../resources/data/first-year-flow.json';
 import { NEEDS_ACADEMY_FLAG } from './BattleRoster';
