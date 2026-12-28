@@ -1,9 +1,9 @@
 diff --git a/assets/scripts/ui/life/LifeGranaryModel.ts b/assets/scripts/ui/life/LifeGranaryModel.ts
 new file mode 100644
-index 0000000000..e24052c6cb
+index 0000000000..f0fe95880f
 --- /dev/null
 +++ b/assets/scripts/ui/life/LifeGranaryModel.ts
-@@ -0,0 +1,83 @@
+@@ -0,0 +1,90 @@
 +// @spec-source → 生活經濟循環（食物換糧）；PROG-2-11945
 +/**
 + * LifeGranaryModel — 糧倉：把庫房食物成品提前換成府庫糧草的純邏輯（不依賴 cc）
@@ -11,6 +11,7 @@ index 0000000000..e24052c6cb
 + * 只組合現有命令 item.count／item.consume／grain.grant（不新增命令、不升版號）。
 + * 匯率沿用季末自動換糧的季節兌換表，早換晚換同價。
 + */
++import { withSavesHeld } from '../../core/systems/SavesHeld';
 +import { foodGrainRateFor } from '../../core/economy/FoodGrainRecord';
 +import {
 +    DEFAULT_LIFE_GOODS, DEFAULT_PRODUCT_STOCK_CONFIG, productItemIdOf, refundConsumedItems, resolveFoodDispositions,
@@ -67,29 +68,35 @@ index 0000000000..e24052c6cb
 +    | { ok: true; exchanged: number; grain: number }
 +    | { ok: false; reason: 'bad-amount' | 'no-room' | 'consume-failed' | 'grant-failed' };
 +
-+/** 先扣成品、再入糧；入糧失敗就把成品退回。放不下時整筆不做，不讓玩家白扣。 */
++/**
++ * 先扣成品、再入糧；入糧失敗就把成品退回。放不下時整筆不做，不讓玩家白扣。
++ * host（GameSession）有 holdActionSaves 時整段壓住存檔，扣和給落在同一筆寫檔。
++ */
 +export async function exchangeGranaryFood(
 +    api: GranaryApiPort,
 +    store: GranaryStore,
 +    row: Pick<GranaryRowView, 'itemId' | 'rate'>,
 +    count: number,
++    host: object = {},
 +): Promise<GranaryExchangeResult> {
 +    if (!Number.isInteger(count) || count <= 0) return { ok: false, reason: 'bad-amount' };
 +    const grain = count * row.rate;
 +    if (grain > store.cap - store.food) return { ok: false, reason: 'no-room' };
-+    const consumed = await api.cmd('item.consume', { itemId: row.itemId, qty: count, sink: 'GRANARY_FOOD_TO_GRAIN' });
-+    if (!consumed.ok) return { ok: false, reason: 'consume-failed' };
-+    const granted = await api.cmd('grain.grant', { amount: grain, reason: 'granary-exchange' });
-+    if (!granted.ok) {
-+        const lost = await refundConsumedItems(api, [{ itemId: row.itemId, count }], 'granary-exchange');
-+        if (lost.length > 0) console.warn('[LifeGranary] 退款失敗（物品未回補）' + JSON.stringify(lost));
-+        return { ok: false, reason: 'grant-failed' };
-+    }
-+    return { ok: true, exchanged: count, grain };
++    return withSavesHeld(host, async (): Promise<GranaryExchangeResult> => {
++        const consumed = await api.cmd('item.consume', { itemId: row.itemId, qty: count, sink: 'GRANARY_FOOD_TO_GRAIN' });
++        if (!consumed.ok) return { ok: false, reason: 'consume-failed' };
++        const granted = await api.cmd('grain.grant', { amount: grain, reason: 'granary-exchange' });
++        if (!granted.ok) {
++            const lost = await refundConsumedItems(api, [{ itemId: row.itemId, count }], 'granary-exchange');
++            if (lost.length > 0) console.warn('[LifeGranary] 退款失敗（物品未回補）' + JSON.stringify(lost));
++            return { ok: false, reason: 'grant-failed' };
++        }
++        return { ok: true, exchanged: count, grain };
++    });
 +}
 diff --git a/assets/scripts/ui/life/cocos/LifeGranaryPanel.ts b/assets/scripts/ui/life/cocos/LifeGranaryPanel.ts
 new file mode 100644
-index 0000000000..f44b392e9d
+index 0000000000..a750898761
 --- /dev/null
 +++ b/assets/scripts/ui/life/cocos/LifeGranaryPanel.ts
 @@ -0,0 +1,99 @@
@@ -178,7 +185,7 @@ index 0000000000..f44b392e9d
 +        if (busy) return;
 +        busy = true;
 +        try {
-+            const out = await exchangeGranaryFood(services().api, store(), row, count);
++            const out = await exchangeGranaryFood(services().api, store(), row, count, services().session);
 +            message = out.ok
 +                ? text('done', '換了 {0} 件，得糧草 {1}。', String(out.exchanged), String(out.grain))
 +                : out.reason === 'no-room' ? text('full', '府庫糧草放不下了。') : text('failed', '兌換沒成功。');
@@ -295,6 +302,74 @@ index 0000000000..94a2de30ee
 +  ]
 +}
 \ No newline at end of file
+diff --git a/tests/LifeGranaryAtomic.test.ts b/tests/LifeGranaryAtomic.test.ts
+new file mode 100644
+index 0000000000..0799a82898
+--- /dev/null
++++ b/tests/LifeGranaryAtomic.test.ts
+@@ -0,0 +1,62 @@
++/** 糧倉換糧：任何一筆寫檔，成品和府庫糧草都要同進同出（中途關掉不會只扣不給）。 */
++import { TestSuite, assert } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { ApiSaveGateway } from '../assets/scripts/core/api/localserver/ApiSaveGateway';
++import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
++import { normalizeItemConfig } from '../assets/scripts/shared/item/ItemConfig';
++import { exchangeGranaryFood } from '../assets/scripts/ui/life/LifeGranaryModel';
++
++const fs = require('fs') as typeof import('fs');
++const read = (p: string): any => JSON.parse(fs.readFileSync(p, 'utf8'));
++const settle = async () => { for (let i = 0; i < 30; i++) await new Promise((r) => setTimeout(r, 0)); };
++const FISH = 'ITEM_GOOD_FISHING';
++
++export function createLifeGranaryAtomicSuite(): TestSuite {
++    const suite = new TestSuite('LifeGranaryAtomic');
++
++    suite.test('扣與給之間有別處存檔：每一筆寫檔成品扣了就一定有糧', async () => {
++        const storage = new MemoryStorageAdapter();
++        const store = new PlayerSaveService(storage);
++        const written: any[] = [];
++        const save = store.save.bind(store);
++        store.save = async (snapshot, rev) => { written.push(JSON.parse(JSON.stringify(snapshot))); return save(snapshot, rev); };
++        const bundle = createLocalApi(store, { now: () => 1_000 });
++        const session = new GameSession();
++        session.setRosterStore(new InMemoryRosterStore([]));
++        session.setSaveService(new ApiSaveGateway(bundle.api, store));
++        session.setAutoSave(false);
++        bundle.setItemConfig(normalizeItemConfig(read('assets/resources/data/item-config.json')));
++        bundle.setItemAuthority(session.itemAuthority());
++        bundle.setGrainHost({ creditMilitaryFood: (amount) => session.creditMilitaryFood(amount) });
++        session.setAutoSave(true);
++        const added = await bundle.api.cmd('item.grant', { itemId: FISH, qty: 3, source: 'DROP' });
++        assert.isTrue(added.ok, JSON.stringify(added));
++        (session as any)._military = { ...session.military, food: 0 };
++        await session.save();
++        await settle();
++        written.length = 0;
++
++        // 扣完成品、入糧之前剛好有別處存檔（換季、其他畫面）：沒壓住的話這一筆就是只扣不給
++        const api = { cmd: async (name: string, args: unknown) => {
++            const res = await bundle.api.cmd(name as never, args as never);
++            if (name === 'item.consume') await session.save();
++            return res;
++        } };
++        const out = await exchangeGranaryFood(api as any, { food: 0, cap: session.military.foodCap, season: 1 }, { itemId: FISH, rate: 10 }, 2, session);
++        assert.isTrue(out.ok, JSON.stringify(out));
++        await session.save();
++        await settle();
++        assert.isTrue(written.length > 0, '沒寫檔');
++        for (const s of written) {
++            const fish = (s.inventory ?? {})[FISH] ?? 0;
++            assert.equals(fish === 3 ? 0 : 20, s.military.food, `成品 ${fish}、糧 ${s.military.food}`);
++        }
++        const last = written[written.length - 1];
++        assert.equals(1, last.inventory[FISH]);
++        assert.equals(20, last.military.food);
++    });
++
++    return suite;
++}
 diff --git a/tests/LifeGranaryModel.test.ts b/tests/LifeGranaryModel.test.ts
 new file mode 100644
 index 0000000000..baab070265
