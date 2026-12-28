@@ -1,0 +1,145 @@
+diff --git a/assets/scripts/core/systems/CoalitionSiegeLoss.ts b/assets/scripts/core/systems/CoalitionSiegeLoss.ts
+new file mode 100644
+index 0000000000..5940e8acea
+--- /dev/null
++++ b/assets/scripts/core/systems/CoalitionSiegeLoss.ts
+@@ -0,0 +1,30 @@
++/**
++ * CoalitionSiegeLoss — 打玩家的圍城到期時怎麼收（純函式草稿，沒有任何呼叫端）。
++ * 現行：滿期一律收兵。開關開著：聯盟成員的圍城，玩家從沒親自守過 → 丟城。
++ * 親自守過（有回合紀錄）→ 照舊保城，輸贏都一樣。
++ */
++import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
++import type { WorldWar } from '../../shared/lords/WorldTruth';
++
++export type SiegeVerdict = 'ongoing' | 'withdraw' | 'lose';
++
++export interface SiegeInput {
++    readonly war: WorldWar;
++    readonly season: number;
++    /** lord-brain.v1.json 的 maxWarSeasons */
++    readonly maxWarSeasons: number;
++    /** 到期當下的反制聯盟成員（戰事紀錄沒記宣戰時是不是聯盟，不加存檔欄位） */
++    readonly coalition: ReadonlySet<string>;
++    /** 那座城現在還是不是玩家的 */
++    readonly cityStillPlayers: boolean;
++    readonly flagged: boolean;
++}
++
++/** 只管打玩家且還沒結束的仗；其他回 undefined */
++export function playerSiegeVerdict(input: SiegeInput): SiegeVerdict | undefined {
++    const { war } = input;
++    if (war.defenderId !== PLAYER_LORD_ID || war.outcome !== undefined) return undefined;
++    if (input.season - war.startSeason < input.maxWarSeasons) return 'ongoing';
++    const neverDefended = war.rounds.length === 0;
++    return input.flagged && input.cityStillPlayers && neverDefended && input.coalition.has(war.attackerId) ? 'lose' : 'withdraw';
++}
+diff --git a/assets/scripts/core/systems/EraShiftByCities.ts b/assets/scripts/core/systems/EraShiftByCities.ts
+new file mode 100644
+index 0000000000..35b225ad61
+--- /dev/null
++++ b/assets/scripts/core/systems/EraShiftByCities.ts
+@@ -0,0 +1,31 @@
++/**
++ * EraShiftByCities — 天下大亂改看城數、只有諸侯能觸發（純函式草稿，沒有任何呼叫端）。
++ * 開關關著：原封不動交給現行的 applyEraShift。
++ * 注意：天下大亂規格寫「AI 或玩家」占九成都觸發；「只有諸侯」是待裁的改法。
++ */
++import { applyEraShift, createRivalWorld, type RivalWorld } from './RivalNations';
++import { ERA_SHIFT_DOMAIN_RATIO, shouldEvaluateStanding } from './RivalRiseFall';
++
++const PLAYER_OWNER = 'player';
++
++/** 占城最多的諸侯占「所有有主城」的比例；沒有有主城回 0 */
++export function strongestLordCityRatio(cities: Readonly<Record<string, { readonly ownerId: string }>>): number {
++    const count = new Map<string, number>();
++    let owned = 0;
++    for (const city of Object.values(cities)) {
++        if (!city.ownerId) continue;
++        owned += 1;
++        if (city.ownerId !== PLAYER_OWNER) count.set(city.ownerId, (count.get(city.ownerId) ?? 0) + 1);
++    }
++    return owned === 0 ? 0 : Math.max(0, ...Array.from(count.values())) / owned;
++}
++
++export function applyEraShiftByCities(
++    world: RivalWorld, season: number, playerTerritoryList: number,
++    cities: Readonly<Record<string, { readonly ownerId: string }>>, flagged: boolean,
++): RivalWorld {
++    // 沒有城表（大地圖沒開）也照舊
++    if (!flagged || Object.keys(cities).length === 0) return applyEraShift(world, season, playerTerritoryList);
++    if (!shouldEvaluateStanding(season)) return world;
++    return strongestLordCityRatio(cities) >= ERA_SHIFT_DOMAIN_RATIO ? createRivalWorld() : world;
++}
+diff --git a/tests/EraAndSiegeDraft.test.ts b/tests/EraAndSiegeDraft.test.ts
+new file mode 100644
+index 0000000000..a6e90bc9e7
+--- /dev/null
++++ b/tests/EraAndSiegeDraft.test.ts
+@@ -0,0 +1,66 @@
++import { applyEraShift, createRivalWorld, type RivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { applyEraShiftByCities, strongestLordCityRatio } from '../assets/scripts/core/systems/EraShiftByCities';
++import { playerSiegeVerdict, type SiegeInput } from '../assets/scripts/core/systems/CoalitionSiegeLoss';
++import type { WorldWar } from '../assets/scripts/shared/lords/WorldTruth';
++import { assert, TestSuite } from './TestRunner';
++
++const cities = (owners: Record<string, number>): Record<string, { ownerId: string }> => {
++    const out: Record<string, { ownerId: string }> = {};
++    let n = 0;
++    for (const [ownerId, count] of Object.entries(owners)) for (let i = 0; i < count; i++) out[`c${n++}`] = { ownerId };
++    return out;
++};
++const worldOf = (lands: Record<string, number>): RivalWorld => ({ nations: createRivalWorld().nations.map((n) => ({ ...n, territories: lands[n.id] ?? 0 })) });
++
++export function createEraAndSiegeDraftSuite(): TestSuite {
++    const suite = new TestSuite('EraAndSiegeDraft');
++    const season = 32;
++
++    suite.test('重現：玩家 50 城、吳 11 城，現行會重置；改看城數不會', () => {
++        const world = worldOf({ wu: 11 });
++        assert.isTrue(applyEraShift(world, season, 1) !== world, '現行：吳 11／(11+1) 過九成');
++        const table = cities({ player: 50, wu: 11 });
++        assert.equals(world, applyEraShiftByCities(world, season, 1, table, true));
++        assert.isTrue(strongestLordCityRatio(table) < 0.2);
++    });
++
++    suite.test('玩家打完全部城不重置；諸侯占九成才重置', () => {
++        const none = worldOf({});
++        assert.equals(none, applyEraShiftByCities(none, season, 1, cities({ player: 61 }), true));
++        const wu = worldOf({ wu: 56 });
++        assert.isTrue(applyEraShiftByCities(wu, season, 1, cities({ wu: 56, player: 5 }), true) !== wu);
++        assert.equals(wu, applyEraShiftByCities(wu, season + 1, 1, cities({ wu: 56, player: 5 }), true), '非年度評估季不動');
++    });
++
++    suite.test('開關關著：和現行逐位元相同', () => {
++        for (const lands of [{}, { wu: 11 }, { wu: 56 }, { wei: 3, wu: 3 }] as Record<string, number>[]) {
++            for (let s = 0; s <= 40; s++) {
++                for (const list of [0, 1, 3]) {
++                    const world = worldOf(lands);
++                    const now = applyEraShift(world, s, list);
++                    const draft = applyEraShiftByCities(world, s, list, cities({ player: 9, ...lands }), false);
++                    assert.equals(now === world, draft === world);
++                    assert.equals(JSON.stringify(now), JSON.stringify(draft));
++                }
++            }
++        }
++    });
++
++    const war = (over: Partial<WorldWar> = {}): WorldWar => ({ warId: 'w', attackerId: 'wei', defenderId: 'player', cityId: 'henei', startSeason: 10, attackerTroops: 100, officerIds: [], allies: [], rounds: [], ...over });
++    const input = (over: Partial<SiegeInput> = {}): SiegeInput => ({ war: war(), season: 16, maxWarSeasons: 6, coalition: new Set(['wei']), cityStillPlayers: true, flagged: true, ...over });
++
++    suite.test('聯盟圍城放著不管到期才丟城', () => {
++        assert.equals('ongoing', playerSiegeVerdict(input({ season: 15 })));
++        assert.equals('lose', playerSiegeVerdict(input()));
++    });
++
++    suite.test('親自守過、不是聯盟、城已易手、開關關著：一律照舊收兵', () => {
++        assert.equals('withdraw', playerSiegeVerdict(input({ war: war({ rounds: [{ season: 11, attackerLoss: 1, defenderLoss: 9 }] }) })));
++        assert.equals('withdraw', playerSiegeVerdict(input({ coalition: new Set() })));
++        assert.equals('withdraw', playerSiegeVerdict(input({ cityStillPlayers: false })));
++        assert.equals('withdraw', playerSiegeVerdict(input({ flagged: false })));
++        assert.isTrue(playerSiegeVerdict(input({ war: war({ defenderId: 'wu' }) })) === undefined);
++    });
++
++    return suite;
++}
