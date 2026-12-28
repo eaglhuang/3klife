@@ -1,0 +1,138 @@
+diff --git a/assets/scripts/core/systems/SeasonFriendshipCap.ts b/assets/scripts/core/systems/SeasonFriendshipCap.ts
+new file mode 100644
+index 000000000..af580599c
+--- /dev/null
++++ b/assets/scripts/core/systems/SeasonFriendshipCap.ts
+@@ -0,0 +1,48 @@
++/**
++ * SeasonFriendshipCap — 同一位武將每季好感「淨增加」上限（總PM 2026-12-28）。純函式，不碰存檔、不依賴 cc。
++ *
++ * 淨額＝本季這位武將實際加到的分數合計 − 本季實際扣掉的分數合計。
++ * - 加分：最多加到淨額 = 上限（剩餘空間＝上限 − 淨額）。
++ * - 扣分：不受限，並且扣完會讓出同樣多的空間。淨額可以是負的：先扣 10，本季還能加 30，淨增加仍是 20。
++ * - 換季：舊季紀錄整份作廢。
++ * 記帳要用「實際變動量」：好感本身有 -100～100 的夾制，被夾掉的部分不算。
++ */
++export const SEASON_FRIENDSHIP_CAP = 20;
++
++export interface SeasonFriendshipNet {
++    season: number;
++    /** 武將 id → 本季淨額 */
++    net: Record<string, number>;
++}
++
++export function emptySeasonFriendshipNet(season = 0): SeasonFriendshipNet {
++    return { season, net: {} };
++}
++
++export function seasonNetOf(state: SeasonFriendshipNet, season: number, generalId: string): number {
++    return state.season === season ? state.net[generalId] ?? 0 : 0;
++}
++
++/** 本季還能加多少 */
++export function seasonGainRoom(state: SeasonFriendshipNet, season: number, generalId: string, cap = SEASON_FRIENDSHIP_CAP): number {
++    return Math.max(0, cap - seasonNetOf(state, season, generalId));
++}
++
++/** 本季已滿：送禮之類要花東西的行動，應先提示、不扣東西 */
++export function isSeasonFriendshipFull(state: SeasonFriendshipNet, season: number, generalId: string, cap = SEASON_FRIENDSHIP_CAP): boolean {
++    return seasonGainRoom(state, season, generalId, cap) === 0;
++}
++
++/** 這次想加（扣）delta，實際可以套用多少；capped＝被上限砍到，畫面要說明 */
++export function allowedSeasonDelta(state: SeasonFriendshipNet, season: number, generalId: string, delta: number, cap = SEASON_FRIENDSHIP_CAP): { delta: number; capped: boolean } {
++    if (!(delta > 0)) return { delta: Number.isFinite(delta) ? delta : 0, capped: false };
++    const allowed = Math.min(delta, seasonGainRoom(state, season, generalId, cap));
++    return { delta: allowed, capped: allowed < delta };
++}
++
++/** 套用完之後記帳（傳實際變動量），回傳新狀態 */
++export function recordSeasonDelta(state: SeasonFriendshipNet, season: number, generalId: string, actual: number): SeasonFriendshipNet {
++    const base = state.season === season ? state : emptySeasonFriendshipNet(season);
++    if (!actual) return base;
++    return { season, net: { ...base.net, [generalId]: (base.net[generalId] ?? 0) + actual } };
++}
+diff --git a/i18n-requests/season-friendship-cap.json b/i18n-requests/season-friendship-cap.json
+new file mode 100644
+index 000000000..207d301dd
+--- /dev/null
++++ b/i18n-requests/season-friendship-cap.json
+@@ -0,0 +1,19 @@
++{
++  "task": "season-friendship-cap",
++  "requests": [
++    {
++      "key": "ui.friendship.season_full",
++      "zhTW": "這一季你們已經很熟了，下季再聚",
++      "screen": "friendship_toast",
++      "maxWidth": 18,
++      "note": "本季好感淨增加已到上限時的提示"
++    },
++    {
++      "key": "ui.friendship.season_full_gift",
++      "zhTW": "這一季已經很熟了，禮物先留著",
++      "screen": "gift_window",
++      "maxWidth": 18,
++      "note": "上限已滿時送禮：先提示，不扣禮物"
++    }
++  ]
++}
+diff --git a/tests/SeasonFriendshipCap.test.ts b/tests/SeasonFriendshipCap.test.ts
+new file mode 100644
+index 000000000..c251aeb89
+--- /dev/null
++++ b/tests/SeasonFriendshipCap.test.ts
+@@ -0,0 +1,53 @@
++import { TestSuite, assert } from './TestRunner';
++import { SEASON_FRIENDSHIP_CAP, allowedSeasonDelta, emptySeasonFriendshipNet, isSeasonFriendshipFull, recordSeasonDelta, seasonGainRoom, seasonNetOf, type SeasonFriendshipNet } from '../assets/scripts/core/systems/SeasonFriendshipCap';
++
++/** 依序套用，回傳實際加扣的量 */
++function run(deltas: number[], season = 3, start: SeasonFriendshipNet = emptySeasonFriendshipNet(season)) {
++    let state = start;
++    const applied = deltas.map((d) => {
++        const out = allowedSeasonDelta(state, season, 'a', d);
++        state = recordSeasonDelta(state, season, 'a', out.delta);
++        return out;
++    });
++    return { state, applied };
++}
++
++export function createSeasonFriendshipCapSuite(): TestSuite {
++    const suite = new TestSuite('SeasonFriendshipCap 每季好感淨增加上限');
++
++    suite.test('剛好 20 不算被砍，再加就是 0 且標記被砍', () => {
++        const { state, applied } = run([8, 6, 6, 1]);
++        assert.equals(20, SEASON_FRIENDSHIP_CAP);
++        assert.equals(false, applied[2].capped);
++        assert.equals(0, applied[3].delta);
++        assert.isTrue(applied[3].capped);
++        assert.isTrue(isSeasonFriendshipFull(state, 3, 'a'));
++    });
++
++    suite.test('超過的部分砍掉：18 再加 8 只進 2', () => {
++        const { applied } = run([18, 8]);
++        assert.equals(2, applied[1].delta);
++        assert.isTrue(applied[1].capped);
++    });
++
++    suite.test('扣分不受限，扣完讓出空間；淨額可為負', () => {
++        const a = run([20, -5, 9]);
++        assert.equals(-5, a.applied[1].delta);
++        assert.equals(5, a.applied[2].delta);
++        assert.equals(20, seasonNetOf(a.state, 3, 'a'));
++        const b = run([-10, 50]);
++        assert.equals(30, b.applied[1].delta);
++        assert.equals(20, seasonNetOf(b.state, 3, 'a'));
++    });
++
++    suite.test('跨季歸零；不同武將各算各的', () => {
++        const { state } = run([20]);
++        assert.equals(20, seasonGainRoom(state, 4, 'a'));
++        assert.equals(20, seasonGainRoom(state, 3, 'b'));
++        const next = recordSeasonDelta(state, 4, 'b', 3);
++        assert.equals(0, seasonNetOf(next, 4, 'a'));
++        assert.equals(3, seasonNetOf(next, 4, 'b'));
++    });
++
++    return suite;
++}
