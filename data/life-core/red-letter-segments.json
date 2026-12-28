@@ -535,25 +535,6 @@
           "attitude": "friendly"
         },
         {
-          "id": "seg.hyy.open.f3",
-          "tone": "tender",
-          "text": "今早炭盆燒得正暖，我一邊烤手一邊把想跟你說的話寫下來。",
-          "season": "winter",
-          "trustRange": [
-            50,
-            80
-          ],
-          "canFollowTones": [
-            "start",
-            "calm",
-            "tender",
-            "dry",
-            "lively",
-            "calm"
-          ],
-          "attitude": "friendly"
-        },
-        {
           "id": "seg.hyy.open.f4",
           "tone": "tender",
           "text": "剛泡好一壺新茶，忽然好奇你這兩天又在城裡忙些什麼。{tea}",
@@ -1096,25 +1077,6 @@
             "calm"
           ],
           "attitude": "friendly"
-        },
-        {
-          "id": "seg.hyy.rec.cl1",
-          "tone": "lively",
-          "text": "我照你上次提的點子改了茶壺把手，現在倒茶再也不燙手啦。{smile}",
-          "season": "any",
-          "trustRange": [
-            80,
-            100
-          ],
-          "canFollowTones": [
-            "start",
-            "calm",
-            "tender",
-            "dry",
-            "lively",
-            "calm"
-          ],
-          "attitude": "close"
         },
         {
           "id": "seg.hyy.rec.cl2",
@@ -2192,186 +2154,6 @@
           "needs": "prev"
         },
         {
-          "id": "seg.hyy.rep.c1",
-          "tone": "calm",
-          "text": "你上封信的說法我知道了，各有各的看法，不必勉強。",
-          "season": "any",
-          "trustRange": [
-            0,
-            20
-          ],
-          "canFollowTones": [
-            "start",
-            "calm",
-            "tender",
-            "dry",
-            "lively",
-            "calm"
-          ],
-          "attitude": "cold",
-          "needs": "prev"
-        },
-        {
-          "id": "seg.hyy.rep.c2",
-          "tone": "calm",
-          "text": "上回提的事先擱著吧，等我把手邊圖紙畫完再說。",
-          "season": "any",
-          "trustRange": [
-            0,
-            20
-          ],
-          "canFollowTones": [
-            "start",
-            "calm",
-            "tender",
-            "dry",
-            "lively",
-            "calm"
-          ],
-          "attitude": "cold",
-          "needs": "prev"
-        },
-        {
-          "id": "seg.hyy.rep.c3",
-          "tone": "calm",
-          "text": "來信看過了，既然你心裡有數，我就不多嘴給建議了。",
-          "season": "any",
-          "trustRange": [
-            0,
-            20
-          ],
-          "canFollowTones": [
-            "start",
-            "calm",
-            "tender",
-            "dry",
-            "lively",
-            "calm"
-          ],
-          "attitude": "cold",
-          "needs": "prev"
-        },
-        {
-          "id": "seg.hyy.rep.c4",
-          "tone": "calm",
-          "text": "上封信的回法挺客氣，我也照樣回你一句順心便是。",
-          "season": "any",
-          "trustRange": [
-            0,
-            20
-          ],
-          "canFollowTones": [
-            "start",
-            "calm",
-            "tender",
-            "dry",
-            "lively",
-            "calm"
-          ],
-          "attitude": "cold",
-          "needs": "prev"
-        },
-        {
-          "id": "seg.hyy.rep.n1",
-          "tone": "calm",
-          "text": "你上封信的回法挺務實，我照著試了一遍，少走不少彎路。",
-          "season": "any",
-          "trustRange": [
-            20,
-            50
-          ],
-          "canFollowTones": [
-            "start",
-            "calm",
-            "tender",
-            "dry",
-            "lively",
-            "calm"
-          ],
-          "attitude": "normal",
-          "needs": "prev"
-        },
-        {
-          "id": "seg.hyy.rep.n2",
-          "tone": "tender",
-          "text": "你上回說得那麼雲淡風輕，害我反倒不好意思繼續發愁了。",
-          "season": "any",
-          "trustRange": [
-            20,
-            50
-          ],
-          "canFollowTones": [
-            "start",
-            "calm",
-            "tender",
-            "dry",
-            "lively",
-            "calm"
-          ],
-          "attitude": "normal",
-          "needs": "prev"
-        },
-        {
-          "id": "seg.hyy.rep.n3",
-          "tone": "calm",
-          "text": "我把你上封信提的點子記在本子上了，有空試做個小樣。",
-          "season": "any",
-          "trustRange": [
-            20,
-            50
-          ],
-          "canFollowTones": [
-            "start",
-            "calm",
-            "tender",
-            "dry",
-            "lively",
-            "calm"
-          ],
-          "attitude": "normal",
-          "needs": "prev"
-        },
-        {
-          "id": "seg.hyy.rep.n4",
-          "tone": "tender",
-          "text": "上回你勸我別熬夜，這兩天我乖乖早睡，眼皮總算不跳了。",
-          "season": "any",
-          "trustRange": [
-            20,
-            50
-          ],
-          "canFollowTones": [
-            "start",
-            "calm",
-            "tender",
-            "dry",
-            "lively",
-            "calm"
-          ],
-          "attitude": "normal",
-          "needs": "prev"
-        },
-        {
-          "id": "seg.hyy.rep.f1",
-          "tone": "dry",
-          "text": "看你上回那句玩笑，我差點把剛泡好的茶噴在圖紙上。",
-          "season": "any",
-          "trustRange": [
-            50,
-            80
-          ],
-          "canFollowTones": [
-            "start",
-            "calm",
-            "tender",
-            "dry",
-            "lively",
-            "calm"
-          ],
-          "attitude": "friendly",
-          "needs": "prev"
-        },
-        {
           "id": "seg.hyy.rep.f2",
           "tone": "warm",
           "text": "沒想到你也跟我想的一樣，看來咱們看事情的脾氣挺合拍。",
@@ -2392,109 +2174,9 @@
           "needs": "prev"
         },
         {
-          "id": "seg.hyy.rep.f3",
-          "tone": "tender",
-          "text": "你上回那句安慰很管用，比喝三碗苦藥湯還讓人踏實許多。",
-          "season": "any",
-          "trustRange": [
-            50,
-            80
-          ],
-          "canFollowTones": [
-            "start",
-            "calm",
-            "tender",
-            "dry",
-            "lively",
-            "calm"
-          ],
-          "attitude": "friendly",
-          "needs": "prev"
-        },
-        {
-          "id": "seg.hyy.rep.f4",
-          "tone": "dry",
-          "text": "行吧，上封信算你說贏了，下次我一定先打草稿再跟你爭。{wink}",
-          "season": "any",
-          "trustRange": [
-            50,
-            80
-          ],
-          "canFollowTones": [
-            "start",
-            "calm",
-            "tender",
-            "dry",
-            "lively",
-            "calm"
-          ],
-          "attitude": "friendly",
-          "needs": "prev"
-        },
-        {
-          "id": "seg.hyy.rep.cl1",
-          "tone": "warm",
-          "text": "你上封信每句都說到我心坎裡，跟你寫信比算平一本大帳還痛快。{smile}",
-          "season": "any",
-          "trustRange": [
-            80,
-            100
-          ],
-          "canFollowTones": [
-            "start",
-            "calm",
-            "tender",
-            "dry",
-            "lively",
-            "calm"
-          ],
-          "attitude": "close",
-          "needs": "prev"
-        },
-        {
-          "id": "seg.hyy.rep.cl2",
-          "tone": "lively",
-          "text": "看你上回那麼護著我的點子，我連夜把機關又改精細了兩分。{sparkle}",
-          "season": "any",
-          "trustRange": [
-            80,
-            100
-          ],
-          "canFollowTones": [
-            "start",
-            "calm",
-            "tender",
-            "dry",
-            "lively",
-            "calm"
-          ],
-          "attitude": "close",
-          "needs": "prev"
-        },
-        {
           "id": "seg.hyy.rep.cl3",
           "tone": "tender",
           "text": "每次讀完你的回信，我這頭卡住的圖紙好像也跟著通氣了。{smile}",
-          "season": "any",
-          "trustRange": [
-            80,
-            100
-          ],
-          "canFollowTones": [
-            "start",
-            "calm",
-            "tender",
-            "dry",
-            "lively",
-            "calm"
-          ],
-          "attitude": "close",
-          "needs": "prev"
-        },
-        {
-          "id": "seg.hyy.rep.cl4",
-          "tone": "dry",
-          "text": "你上回那句吐槽我笑了一整晚，改天見面換我考你三道機關題。{wink}",
           "season": "any",
           "trustRange": [
             80,
@@ -3202,7 +2884,7 @@
             {
               "id": "b",
               "choiceZh": "逛完大街每一家老店",
-              "reactZh": "行，我負責幫你提點心跟算帳。{wink}"
+              "reactZh": ""
             }
           ]
         }
@@ -4630,24 +4312,6 @@
             "calm"
           ],
           "attitude": "close"
-        },
-        {
-          "id": "seg.ssx.rec.cl4",
-          "tone": "lively",
-          "text": "我把上回聽你說的那家燒餅攤找出來了，真的香到停不下來！{smile}",
-          "season": "any",
-          "trustRange": [
-            80,
-            100
-          ],
-          "canFollowTones": [
-            "start",
-            "lively",
-            "lively",
-            "warm",
-            "calm"
-          ],
-          "attitude": "close"
         }
       ],
       "memory": [
@@ -5649,63 +5313,6 @@
           "needs": "prev"
         },
         {
-          "id": "seg.ssx.rep.c1",
-          "tone": "calm",
-          "text": "上封信看過了，你想怎麼辦就怎麼辦吧。",
-          "season": "any",
-          "trustRange": [
-            0,
-            20
-          ],
-          "canFollowTones": [
-            "start",
-            "lively",
-            "lively",
-            "warm",
-            "calm"
-          ],
-          "attitude": "cold",
-          "needs": "prev"
-        },
-        {
-          "id": "seg.ssx.rep.c2",
-          "tone": "calm",
-          "text": "你上回那話說得太客套，我不愛聽拐彎抹角的。",
-          "season": "any",
-          "trustRange": [
-            0,
-            20
-          ],
-          "canFollowTones": [
-            "start",
-            "lively",
-            "lively",
-            "warm",
-            "calm"
-          ],
-          "attitude": "cold",
-          "needs": "prev"
-        },
-        {
-          "id": "seg.ssx.rep.c3",
-          "tone": "calm",
-          "text": "知道了，上回提的事先算了，以後再說。",
-          "season": "any",
-          "trustRange": [
-            0,
-            20
-          ],
-          "canFollowTones": [
-            "start",
-            "lively",
-            "lively",
-            "warm",
-            "calm"
-          ],
-          "attitude": "cold",
-          "needs": "prev"
-        },
-        {
           "id": "seg.ssx.rep.c4",
           "tone": "calm",
           "text": "行吧，既然你這麼覺得，我也懶得跟你爭。",
@@ -5725,142 +5332,9 @@
           "needs": "prev"
         },
         {
-          "id": "seg.ssx.rep.n1",
-          "tone": "lively",
-          "text": "你上封信那句話太對我胃口，我就喜歡跟爽快人聊天！",
-          "season": "any",
-          "trustRange": [
-            20,
-            50
-          ],
-          "canFollowTones": [
-            "start",
-            "lively",
-            "lively",
-            "warm",
-            "calm"
-          ],
-          "attitude": "normal",
-          "needs": "prev"
-        },
-        {
-          "id": "seg.ssx.rep.n2",
-          "tone": "warm",
-          "text": "照你上回說的歇一天再練弓，手感居然真的變順了！",
-          "season": "any",
-          "trustRange": [
-            20,
-            50
-          ],
-          "canFollowTones": [
-            "start",
-            "lively",
-            "lively",
-            "warm",
-            "calm"
-          ],
-          "attitude": "normal",
-          "needs": "prev"
-        },
-        {
-          "id": "seg.ssx.rep.n3",
-          "tone": "warm",
-          "text": "看你上回回得那麼認真，害我都坐直身子多讀了兩遍。",
-          "season": "any",
-          "trustRange": [
-            20,
-            50
-          ],
-          "canFollowTones": [
-            "start",
-            "lively",
-            "lively",
-            "warm",
-            "calm"
-          ],
-          "attitude": "normal",
-          "needs": "prev"
-        },
-        {
-          "id": "seg.ssx.rep.n4",
-          "tone": "warm",
-          "text": "上回聽完你的建議心裡痛快多了，有事果然該直接說開。",
-          "season": "any",
-          "trustRange": [
-            20,
-            50
-          ],
-          "canFollowTones": [
-            "start",
-            "lively",
-            "lively",
-            "warm",
-            "calm"
-          ],
-          "attitude": "normal",
-          "needs": "prev"
-        },
-        {
-          "id": "seg.ssx.rep.f1",
-          "tone": "lively",
-          "text": "上回你居然敢笑我毛躁，這筆帳我記在小本本上了！",
-          "season": "any",
-          "trustRange": [
-            50,
-            80
-          ],
-          "canFollowTones": [
-            "start",
-            "lively",
-            "lively",
-            "warm",
-            "calm"
-          ],
-          "attitude": "friendly",
-          "needs": "prev"
-        },
-        {
           "id": "seg.ssx.rep.f2",
           "tone": "lively",
           "text": "哈哈，我就知道你會選那個答案，咱們這默契真不賴！",
-          "season": "any",
-          "trustRange": [
-            50,
-            80
-          ],
-          "canFollowTones": [
-            "start",
-            "lively",
-            "lively",
-            "warm",
-            "calm"
-          ],
-          "attitude": "friendly",
-          "needs": "prev"
-        },
-        {
-          "id": "seg.ssx.rep.f3",
-          "tone": "lively",
-          "text": "你上封信誇得我都快飄起來了，下次表現得更帥給你看！",
-          "season": "any",
-          "trustRange": [
-            50,
-            80
-          ],
-          "canFollowTones": [
-            "start",
-            "lively",
-            "lively",
-            "warm",
-            "calm"
-          ],
-          "attitude": "friendly",
-          "needs": "prev"
-        },
-        {
-          "id": "seg.ssx.rep.f4",
-          "tone": "lively",
-          "text": "好啦，上封信算你過關，這回再出個好玩的考考你！{wink}",
           "season": "any",
           "trustRange": [
             50,
@@ -5896,47 +5370,9 @@
           "needs": "prev"
         },
         {
-          "id": "seg.ssx.rep.cl2",
-          "tone": "lively",
-          "text": "上回你那麼替我說話，我今天練弓都有使不完的勁！{sparkle}",
-          "season": "any",
-          "trustRange": [
-            80,
-            100
-          ],
-          "canFollowTones": [
-            "start",
-            "lively",
-            "lively",
-            "warm",
-            "calm"
-          ],
-          "attitude": "close",
-          "needs": "prev"
-        },
-        {
           "id": "seg.ssx.rep.cl3",
           "tone": "lively",
           "text": "你怎麼每次都能猜中我在想什麼，咱們也太有默契了吧！{wink}",
-          "season": "any",
-          "trustRange": [
-            80,
-            100
-          ],
-          "canFollowTones": [
-            "start",
-            "lively",
-            "lively",
-            "warm",
-            "calm"
-          ],
-          "attitude": "close",
-          "needs": "prev"
-        },
-        {
-          "id": "seg.ssx.rep.cl4",
-          "tone": "warm",
-          "text": "讀完你上封信我就安心多了，有你這朋友真靠譜！{smile}",
           "season": "any",
           "trustRange": [
             80,
@@ -6283,35 +5719,6 @@
           ]
         },
         {
-          "id": "seg.ssx.q.n1",
-          "tone": "lively",
-          "text": "甜的桂花糕跟鹹的肉燒餅，只能選一樣當點心，你選哪個？",
-          "season": "any",
-          "trustRange": [
-            20,
-            50
-          ],
-          "canFollowTones": [
-            "lively",
-            "lively",
-            "warm",
-            "calm"
-          ],
-          "attitude": "normal",
-          "choices": [
-            {
-              "id": "a",
-              "choiceZh": "甜的桂花糕",
-              "reactZh": "有眼光！配熱茶吃簡直停不下來！"
-            },
-            {
-              "id": "b",
-              "choiceZh": "鹹的肉燒餅",
-              "reactZh": "管飽又香，看來你跟我一樣實在！"
-            }
-          ]
-        },
-        {
           "id": "seg.ssx.q.n2",
           "tone": "lively",
           "text": "你覺得學一樣新本事，天分比較重要，還是天天練比較重要？",
@@ -6592,7 +5999,7 @@
             {
               "id": "a",
               "choiceZh": "一點也不，熱鬧才開心",
-              "reactZh": "這可是你說的，以後不許反悔喔！{sparkle}"
+              "reactZh": ""
             },
             {
               "id": "b",
@@ -8086,7 +7493,6 @@
         "你肯這樣關照我，我心裡暖著呢，飯一定按時吃。",
         "有你這句話，今晚的燈油我就捨得早點熄了。",
         "難得被人念一句，我把手上的刨子放下，去喝碗熱湯。",
-        "好，我照你說的，先把這根橫樑量完就歇。",
         "你也別太累，咱們各自把身子顧好才行。"
       ],
       "哈，你這樣忙，是不是把自己當成水車了？": [
@@ -8183,7 +7589,6 @@
         "這就對了！別老跟自己較勁。",
         "好嘛，聽你一句勸，今天就先把弓收起來歇歇。",
         "算說得在理，那我先去躺一會兒，晚點再練。",
-        "嘿，難得聽你的，我可要記下來，下回還要你勸。",
         "歇歇也好，省得手抖射不中，丟人可就不好了。",
         "你這麼一說，我倒真有點累了，那就歇半天。"
       ],

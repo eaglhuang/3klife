@@ -237,15 +237,13 @@ function run(total, seqFor, label, withAtt) {
         const choice = Math.floor(r() * 3);
         const chosen = res.choices[choice];
         // 回應句與網頁一致：有變體就擇一，同一人近 8 封內用過的不再用（shell.pickReact 同規則）
+        // 同一人的反應句整段只用一次；用完為 null（本封省略回應句，與網頁 pickReact 同規則）
         let react = chosen ? chosen.reactZh : undefined;
         if (chosen) {
-            const pool = (content.segments.reactVariants || {})[pid]?.[chosen.choiceZh];
-            if (pool && pool.length) {
-                const used = new Set(st.history.filter((h) => h.react !== undefined && h.seq > seq - 8 && h.seq <= seq).map((h) => h.react));
-                const fresh = pool.filter((x) => !used.has(x));
-                const list = fresh.length ? fresh : pool;
-                react = list[Math.floor(r() * list.length)];
-            }
+            const pool = (((content.segments.reactVariants || {})[pid]?.[chosen.choiceZh]) ?? [chosen.reactZh]).filter((x) => !!x);
+            const used = new Set(st.history.map((h) => h.react).filter((x) => typeof x === 'string'));
+            const fresh = pool.filter((x) => !used.has(x));
+            react = fresh.length ? fresh[Math.floor(r() * fresh.length)] : null;
         }
         st.history.push({ seq, choice, react, usedEvents: res.usedEvents.slice(), mode: res.mode });
         st.recent.push(res.segIds);

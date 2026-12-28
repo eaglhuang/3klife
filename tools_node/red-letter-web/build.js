@@ -74,12 +74,38 @@ function assertSelfContained(html) {
     return bytes;
 }
 
+/** 匯入檢查（建置與 audit 共用）：不綁定實際事件卻提到「玩家上封信」的句子不收（同 audit claimUnbound 規則） */
+const CLAIM_RE = /上封|上回|上次|上一封|你說的|你說得|你那樣說|你說過|你提|你勸|你誇|你居然|玩笑|點子|安慰|建議|你那句|你的回法|你選/;
+const EVENT_PH = ['{lastWork}', '{lastGift}', '{lastBattle}', '{lastFestival}', '{memoryLabel}'];
+const SENT_RE = /[^。！？\n]*[。！？]+(?:\{\w+\})*|[^。！？\n]+/g;
+function assertImportable(segments) {
+    const bad = [];
+    for (const pid of Object.keys(segments.people)) {
+        for (const slot of Object.keys(segments.people[pid])) {
+            if (slot === 'memory') continue;
+            for (const s of segments.people[pid][slot]) {
+                if (EVENT_PH.some((p) => s.text.includes(p))) continue;
+                for (const x of s.text.match(SENT_RE) || []) if (CLAIM_RE.test(x)) bad.push(`${s.id}: ${x}`);
+            }
+        }
+        for (const k of Object.keys(segments.reactVariants?.[pid] || {})) {
+            for (const v of segments.reactVariants[pid][k]) if (CLAIM_RE.test(v)) bad.push(`reactVariants ${pid}: ${v}`);
+        }
+        const choiceLists = [segments.genericChoices?.[pid], segments.statusChoices?.[pid], segments.coldChoices?.[pid]];
+        for (const s of segments.people[pid] ? Object.values(segments.people[pid]).flat() : []) choiceLists.push(s.choices);
+        for (const list of choiceLists) for (const c of list || []) if (CLAIM_RE.test(c.reactZh || '')) bad.push(`choice ${c.id}: ${c.reactZh}`);
+    }
+    if (bad.length) throw new Error(`red-letter-web 匯入檢查失敗 ${bad.length} 句，不收：${bad.slice(0, 5).join(' | ')}`);
+}
+
 function readContent() {
-    return {
+    const content = {
         sample: readJson(path.join(DATA_DIR, 'confidante-letters-sample.json')),
         segments: readJson(path.join(DATA_DIR, 'red-letter-segments.json')),
         layout: readJson(path.join(DATA_DIR, 'red-letter-layout.json')),
     };
+    assertImportable(content.segments);
+    return content;
 }
 
 /** 把 core TS 模組轉成 CJS 字串，串成一個自給的 IIFE；結果掛在 globalThis.RedLetterCore */

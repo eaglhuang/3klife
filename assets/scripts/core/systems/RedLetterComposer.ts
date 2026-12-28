@@ -310,8 +310,10 @@ function reactLineFor(content: RedLetterContent, personId: string, prev: RedLett
     const id = CHOICE_IDS[prev.choice];
     if (!id) return null;
     // 上一封若是拼信（網頁主線與日常交錯），回法對應的是 genericChoices，不是主線原文的選項
-    const prevExt = prev as RedLetterEntry & { mode?: 'main' | 'composed'; react?: string };
+    const prevExt = prev as RedLetterEntry & { mode?: 'main' | 'composed'; react?: string | null };
     // 網頁試玩會把上一封實際選的回法反應存進 history.react，優先用它
+    // react 為 null：該回法的反應句已用完（同一人不重複），回傳 ''＝本封省略回應句
+    if (prevExt.react === null) return '';
     if (typeof prevExt.react === 'string') return prevExt.react;
     const prevMode = prevExt.mode;
     const fromMain = prevMode !== undefined ? prevMode === 'main' : prev.seq <= RED_LETTER_COMPOSE_MAIN_LINE_MAX;
@@ -347,7 +349,7 @@ function composeMainLine(input: RedLetterComposeInput): RedLetterComposeResult {
 
     const prev = previousAnswer(history, situation.seq);
     const noPrev = content.segments.noPrevLine[situation.personId] ?? '';
-    const prevLine = reactLineFor(content, situation.personId, prev) ?? noPrev;
+    const prevLine = reactLineFor(content, situation.personId, prev) || noPrev;
 
     const usedEvents: RedLetterEventKind[] = [];
     let body = letter.bodyZh;
@@ -645,14 +647,15 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             if (text.includes('{memoryLabel}')) text = text.split('{memoryLabel}').join(content.segments.events[memoryEvent].label);
         }
         // 上一封的反應：有佔位就填；沒有佔位（網頁日常段落）就接在本段最前面，只出現這一次
-        if (p.slot === 'reply' && prevLine !== null && !p.seg.text.includes('{prevReplyLine}')) {
+        if (p.slot === 'reply' && prevLine && !p.seg.text.includes('{prevReplyLine}')) {
             text = `${prevLine} ${text}`;
         }
-        text = fillPrev(text, prevLine ?? noPrev);
+        // 回應句用完（prevLine 為空字串）：含佔位的句子整句省略，整段變空就不放
+        text = prevLine === '' ? dropSentencesWith(text, '{prevReplyLine}') : fillPrev(text, prevLine ?? noPrev);
         return { slot: p.slot, segId: p.seg.id, text, reason: p.reason };
     });
 
-    const cappedLines = capEmojiLines(lines, situation.seq);
+    const cappedLines = capEmojiLines(lines.filter((l) => l.text.trim() !== ''), situation.seq);
     return {
         personId: situation.personId,
         seq: situation.seq,

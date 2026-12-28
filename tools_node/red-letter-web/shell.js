@@ -119,7 +119,7 @@
     return S.boxes[pid].letters.map(function (l) {
       var e = { seq: l.seq, choice: l.choice, mode: l.result.mode, usedEvents: l.result.usedEvents.slice() };
       // 上一封實際選的回法，其反應句會接在下一封開頭（只出現一次）
-      if (l.choice !== undefined) e.react = l.react || l.result.choices[l.choice].reactZh;
+      if (l.choice !== undefined) e.react = l.react !== undefined ? l.react : l.result.choices[l.choice].reactZh;
       return e;
     });
   }
@@ -202,18 +202,17 @@
     return null;
   }
 
-  // 回應句擇一：回法有變體就從中挑，近 8 封用過的不再用；沒有變體用 reactZh
+  // 回應句擇一：同一人的反應句整段只用一次（不重複）；用完回 null，本封省略回應句
   function pickReact(pid, seq, ch) {
     var pools = (D.segments.reactVariants || {})[pid] || {};
-    var pool = pools[ch.choiceZh] && pools[ch.choiceZh].length ? pools[ch.choiceZh] : [ch.reactZh];
+    var pool = (pools[ch.choiceZh] && pools[ch.choiceZh].length ? pools[ch.choiceZh] : [ch.reactZh])
+      .filter(function (t) { return !!t; });
     var used = {};
-    S.boxes[pid].letters.forEach(function (l) {
-      if (l.react && l.seq > seq - RECENT_REACT && l.seq <= seq) used[l.react] = true;
-    });
+    S.boxes[pid].letters.forEach(function (l) { if (typeof l.react === 'string') used[l.react] = true; });
     var fresh = pool.filter(function (t) { return !used[t]; });
-    var list = fresh.length ? fresh : pool;
+    if (!fresh.length) return null;
     var r = COMP.makeRedLetterRng(nextSeed());
-    return list[Math.floor(r() * list.length)];
+    return fresh[Math.floor(r() * fresh.length)];
   }
 
   // ───── 動作 ─────
