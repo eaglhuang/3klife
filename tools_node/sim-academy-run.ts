@@ -20,6 +20,7 @@ import { applyAcademyStep } from '../assets/scripts/core/systems/nurture/Academy
 import { ACADEMY_GROWTH_RULES, clampMood, midtermGoalMet } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
 import { academyMentorRarityOf, stationAcademyCourses } from '../assets/scripts/core/systems/nurture/AcademyCourseStation';
 import { applyOriginTalent } from '../assets/scripts/core/systems/nurture/AcademyOriginTalent';
+import { ACADEMY_MOOD_POINTS } from '../assets/scripts/core/systems/nurture/AcademyMood';
 import { ACADEMY_SUMMER_CAMP_POLICIES, summerCampStartTurn, type AcademySummerCampPolicy } from '../assets/scripts/core/systems/nurture/AcademySummerCamp';
 import { pickAcademySummerEvent } from '../assets/scripts/core/systems/nurture/AcademySummerEventPicker';
 import { applyAcademySummerEvent } from '../assets/scripts/ui/core/AcademyFlowWiring';
@@ -67,6 +68,7 @@ export interface SimOptions {
     lineage: boolean;
     alloc: 'lowest' | 'highest' | 'even' | 'none';
     enable: string[];
+    moodPoints: boolean;
 }
 
 export const DEFAULT_OPTIONS: SimOptions = {
@@ -74,7 +76,7 @@ export const DEFAULT_OPTIONS: SimOptions = {
     mentors: 'xun-yu,guo-jia,chen-qun', rarity: 'R', bond: 0, age: 15, origin: null,
     restEnergy: ACADEMY_GROWTH_RULES.energy.trainCost.max + 5, restMood: 50, event: 'random',
     outing: 'season', recuperate: 0, camp: 'auto', festival: true, canteen: false, lineage: true,
-    alloc: 'lowest', enable: [],
+    alloc: 'lowest', enable: [], moodPoints: false,
 };
 
 export interface SimRow {
@@ -83,7 +85,7 @@ export interface SimRow {
     total: number; ratingScore: number; grade: string; gradeAfterAlloc: string;
     midtermMet: boolean; mood: number; moodAvg: number;
     events: number; seasonEvents: number; schoolEvents: number; gambleEvents: number; clubEvents: number; summerEvents: number; hiddenEvents: number; secretEvents: number;
-    debates: number; trains: number; failures: number; rainbows: number; rests: number; outings: number; recuperates: number;
+    debates: number; trains: number; failures: number; rainbows: number; rests: number; outings: number; recuperates: number; moodJumps: number;
     camp: string; festivalRank: number; rivalWins: number; allocPoints: number; allocUsed: number;
 }
 
@@ -227,7 +229,11 @@ export function runOne(opt: SimOptions, index: number, policy: Policy): SimRow {
         ? defs.map((d) => ({ cardId: d.generalId, bondKey: d.generalId })) : [];
     const start = statsCopy(s.stats);
 
-    const n = { seasonEvents: 0, schoolEvents: 0, gambleEvents: 0, clubEvents: 0, summerEvents: 0, debates: 0, trains: 0, failures: 0, rainbows: 0, rests: 0, outings: 0, recuperates: 0 };
+    const n = { seasonEvents: 0, schoolEvents: 0, gambleEvents: 0, clubEvents: 0, summerEvents: 0, debates: 0, trains: 0, failures: 0, rainbows: 0, rests: 0, outings: 0, recuperates: 0, moodJumps: 0 };
+    /** 只統計：單次狀態變化心情跳動超過 20 點就計 1 次（不影響結果） */
+    const noteMood = (prev: AcademyStateSnapshot, next: AcademyStateSnapshot): void => {
+        if (Math.abs(clampMood(next.mood) - clampMood(prev.mood)) > 20) n.moodJumps++;
+    };
     let camp = '';
     let festivalRank = 0;
     let midtermMet = false;
@@ -240,12 +246,15 @@ export function runOne(opt: SimOptions, index: number, policy: Policy): SimRow {
         const before = s;
         const out = applyAcademyStep({ committed: before, before, action: null, acknowledged: true }, { action, supportBondMentors: bondMentors });
         s = out.record.committed;
+        noteMood(before, s);
     };
 
     const playFestival = (): void => {
         const result = academyFestivalResultOf(s, academyFestivalCast(s.prngSeedHex, childId));
         festivalRank = result.rank;
+        const beforeFest = s;
         s = claimAcademyFestivalReward(s, result, defs.map((d) => d.generalId));
+        noteMood(beforeFest, s);
     };
 
     for (let guard = 0; !s.graduated; guard++) {
@@ -271,14 +280,16 @@ export function runOne(opt: SimOptions, index: number, policy: Policy): SimRow {
             catch { step({ actionType: 'GIMMICK_INTERACT', selectedOptionId: auto }); }
             continue;
         }
-        if (opt.canteen) { const meal = eatCanteenDish(s); if (meal) s = meal.snapshot; }
+        if (opt.canteen) { const meal = eatCanteenDish(s); if (meal) { noteMood(s, meal.snapshot); s = meal.snapshot; } }
         if (opt.camp !== 'off' && !camp && s.currentTurn >= summerCampStartTurn()) {
             const campPolicy: AcademySummerCampPolicy = opt.camp === 'auto'
                 ? ACADEMY_SUMMER_CAMP_POLICIES[Math.floor(eventRand() * ACADEMY_SUMMER_CAMP_POLICIES.length)] : opt.camp;
             try {
+                const beforeCamp = s;
                 const next = startAcademySummerCamp(s, campPolicy);
                 const rootKey = next.inheritSeedHex ?? `${next.clanUuid}|${next.childId}|${next.academyId}`;
                 s = applyAcademySummerEvent(next, pickAcademySummerEvent(rootKey, next.currentTurn, campPolicy, { mood: clampMood(next.mood), energy: next.energy }));
+                noteMood(beforeCamp, s);
                 camp = campPolicy;
                 n.summerEvents++;
             } catch (e) {
@@ -350,7 +361,7 @@ export function summarize(rows: readonly SimRow[]): Record<string, unknown> {
         for (const r of rs) grades[r.grade]++;
         const metrics: Record<string, unknown> = {};
         for (const k of ACADEMY_STAT_KEYS) metrics[k] = distribution(rs.map((r) => r.final[k]));
-        for (const k of ['total', 'ratingScore', 'mood', 'moodAvg', 'events', 'failures', 'rainbows', 'allocPoints'] as const) metrics[k] = distribution(rs.map((r) => r[k]));
+        for (const k of ['total', 'ratingScore', 'mood', 'moodAvg', 'events', 'failures', 'rainbows', 'allocPoints', 'rests', 'moodJumps'] as const) metrics[k] = distribution(rs.map((r) => r[k]));
         out[policy] = { runs: rs.length, grades, midtermMetRate: rs.filter((r) => r.midtermMet).length / rs.length, metrics };
     }
     return out;
@@ -406,6 +417,7 @@ export function parseArgs(argv: readonly string[]): { opt: SimOptions; out: stri
         else if (k === 'lineage') opt.lineage = onOff(k, v);
         else if (k === 'alloc') opt.alloc = pick(k, v, ['lowest', 'highest', 'even', 'none']);
         else if (k === 'enable') opt.enable = v.split(',');
+        else if (k === 'mood-points') opt.moodPoints = onOff(k, v);
         else if (k === 'out') out = v;
         else throw new Error(`不認得的參數 --${k}`);
     }
@@ -417,6 +429,7 @@ export function parseArgs(argv: readonly string[]): { opt: SimOptions; out: stri
 function main(): void {
     const { opt, out } = parseArgs(process.argv.slice(2));
     enableFlags(opt.enable);
+    ACADEMY_MOOD_POINTS.enabled = opt.moodPoints;
     const t0 = Date.now();
     const rows: SimRow[] = [];
     for (const policy of opt.policies) for (let i = 0; i < opt.runs; i++) rows.push(runOne(opt, i, policy));
