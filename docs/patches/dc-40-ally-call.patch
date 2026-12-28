@@ -1,0 +1,316 @@
+diff --git a/assets/resources/data/ally-call-demo.json b/assets/resources/data/ally-call-demo.json
+new file mode 100644
+index 000000000..7da2f42d4
+--- /dev/null
++++ b/assets/resources/data/ally-call-demo.json
+@@ -0,0 +1,14 @@
++{
++  "note": "盟友邀你出兵（預覽版示範）。pacts＝誰和誰有盟約的固定表（不進存檔）；增減值全部暫定，只在記憶體顯示。",
++  "provisional": true,
++  "pacts": [
++    { "ally": "shu", "enemy": "wu" },
++    { "ally": "wu", "enemy": "shu" },
++    { "ally": "liubiao", "enemy": "liuzhang" }
++  ],
++  "choices": {
++    "march": { "ally": 15, "enemy": -20 },
++    "refuse": { "ally": -10, "enemy": 5 },
++    "mediate": { "ally": -3, "enemy": -3 }
++  }
++}
+diff --git a/assets/scripts/core/systems/diplomacy/AllyCall.ts b/assets/scripts/core/systems/diplomacy/AllyCall.ts
+new file mode 100644
+index 000000000..4e531ad2f
+--- /dev/null
++++ b/assets/scripts/core/systems/diplomacy/AllyCall.ts
+@@ -0,0 +1,41 @@
++/**
++ * AllyCall — 盟友邀你出兵、對方又和你有邦交時的三選一（純邏輯，預覽版示範）。
++ * 不開戰、不寫存檔；邦交增減只記在記憶體。
++ */
++import { clampRelation } from '../RivalAiDiplomacy';
++
++export type AllyCallChoice = 'march' | 'refuse' | 'mediate';
++export const ALLY_CALL_CHOICES: readonly AllyCallChoice[] = ['march', 'refuse', 'mediate'];
++
++export interface AllyCallData {
++    pacts: readonly { ally: string; enemy: string }[];
++    choices: Record<AllyCallChoice, { ally: number; enemy: number }>;
++}
++export interface AllyCallNation { id: string; relation: number; fallen?: boolean }
++export interface AllyCall {
++    allyId: string;
++    enemyId: string;
++    allyRelation: number;
++    enemyRelation: number;
++    /** 目前邦交不符合條件，只是拿固定表第一組來示範 */
++    sample: boolean;
++}
++
++export function allyCallEnabled(isPreview: boolean, search: string | null | undefined): boolean {
++    return isPreview === true && /(?:^|[?&])allyDilemma=1(?:&|$)/.test(search ?? '');
++}
++
++/** 挑一組：盟約表裡雙方都還在、而且你和兩邊都友好（邦交大於 0）；沒有就退回示範 */
++export function pickAllyCall(nations: readonly AllyCallNation[], data: AllyCallData): AllyCall | null {
++    const alive = new Map(nations.filter((n) => !n.fallen).map((n) => [n.id, n.relation] as const));
++    const usable = data.pacts.filter((p) => alive.has(p.ally) && alive.has(p.enemy));
++    const real = usable.find((p) => (alive.get(p.ally) as number) > 0 && (alive.get(p.enemy) as number) > 0);
++    const hit = real ?? usable[0];
++    if (!hit) return null;
++    return { allyId: hit.ally, enemyId: hit.enemy, allyRelation: alive.get(hit.ally) as number, enemyRelation: alive.get(hit.enemy) as number, sample: !real };
++}
++
++export function allyCallOutcome(call: AllyCall, choice: AllyCallChoice, data: AllyCallData): { ally: number; enemy: number } {
++    const d = data.choices[choice];
++    return { ally: clampRelation(call.allyRelation + d.ally), enemy: clampRelation(call.enemyRelation + d.enemy) };
++}
+diff --git a/assets/scripts/ui/coreux/AllyCallPopup.ts b/assets/scripts/ui/coreux/AllyCallPopup.ts
+new file mode 100644
+index 000000000..1ad8b2ada
+--- /dev/null
++++ b/assets/scripts/ui/coreux/AllyCallPopup.ts
+@@ -0,0 +1,85 @@
++/** 盟友邀你出兵：三選一彈窗與結果（ui/kit）。預覽版示範，一次遊玩只跳到選過為止。 */
++import { Node } from 'cc';
++import { PREVIEW } from 'cc/env';
++import { ALLY_CALL_CHOICES, allyCallEnabled, allyCallOutcome, pickAllyCall, type AllyCall, type AllyCallChoice, type AllyCallData, type AllyCallNation } from '../../core/systems/diplomacy/AllyCall';
++import data from '../../../resources/data/ally-call-demo.json';
++import { mountUiPopup } from '../kit/UiPopup';
++import { uiLabel, uiNode, uiWrite } from '../kit/UiKitNodes';
++import { uxText, type UxLookup } from './UxText';
++
++export const ALLY_CALL_ZH = {
++    'ui.ally_call.title': '盟友來書',
++    'ui.ally_call.ask': '{0}邀你出兵打{1}。你和兩邊都有往來。',
++    'ui.ally_call.now': '現在邦交：{0} {1}、{2} {3}',
++    'ui.ally_call.march': '出兵',
++    'ui.ally_call.refuse': '婉拒',
++    'ui.ally_call.mediate': '居中調停',
++    'ui.ally_call.effect': '選{0}：{1}邦交 {2}、{3}邦交 {4}',
++    'ui.ally_call.note': '試玩版：不會真的開戰，邦交變化不存檔。',
++    'ui.ally_call.sample': '（目前條件不符，這是示範）',
++    'ui.ally_call.result': '你選了{0}。{1} {2} → {3}；{4} {5} → {6}。',
++    'ui.ally_call.ok': '知道了',
++} as const;
++
++const RULES = data as unknown as AllyCallData;
++let answered = false;
++
++export function resetAllyCall(): void { answered = false; }
++
++const signed = (n: number): string => (n > 0 ? `+${n}` : String(n));
++
++export function allyCallBody(call: AllyCall, ally: string, enemy: string, lookup?: UxLookup): string {
++    const t = uxText(ALLY_CALL_ZH, lookup);
++    const lines = [
++        t('ui.ally_call.ask', ally, enemy),
++        t('ui.ally_call.now', ally, String(call.allyRelation), enemy, String(call.enemyRelation)),
++        ...ALLY_CALL_CHOICES.map((c) => t('ui.ally_call.effect', t(`ui.ally_call.${c}`), ally, signed(RULES.choices[c].ally), enemy, signed(RULES.choices[c].enemy))),
++        t('ui.ally_call.note'),
++    ];
++    if (call.sample) lines.push(t('ui.ally_call.sample'));
++    return lines.join('\n');
++}
++
++export function allyCallResult(call: AllyCall, choice: AllyCallChoice, ally: string, enemy: string, lookup?: UxLookup): string {
++    const t = uxText(ALLY_CALL_ZH, lookup);
++    const after = allyCallOutcome(call, choice, RULES);
++    return t('ui.ally_call.result', t(`ui.ally_call.${choice}`), ally, String(call.allyRelation), String(after.ally), enemy, String(call.enemyRelation), String(after.enemy));
++}
++
++function textPopup(host: Node, key: string, title: string, text: string, buttons: { id: `${string}.${string}`; role: 'primary' | 'secondary'; label: string }[], press: (id: string) => void): void {
++    let body: Node | null = null;
++    const popup = mountUiPopup(host, {
++        key, size: 'medium', title: { literal: title },
++        buttons: buttons.map((b) => ({ id: b.id, role: b.role, text: { literal: b.label } })),
++        close: { corner: true, mask: false },
++    }, (event) => {
++        if (event.type === 'relayout') draw(event.width, event.height);
++        else if (event.type === 'close') popup.destroy();
++        else if (event.type === 'press') { popup.destroy(); press(event.id); }
++    });
++    function draw(width: number, height: number): void {
++        body?.destroy();
++        body = uiNode(popup.content, 'Body');
++        uiWrite(uiLabel(body, 'Text'), text, { x: 0, y: 0, w: width, h: height }, 17, true);
++    }
++    const size = popup.contentSize();
++    draw(size.width, size.height);
++}
++
++/** 外交・征伐打開時呼叫；沒開旗標、選過了或沒有可用的組合就什麼都不做 */
++export function offerAllyCall(host: Node, nations: readonly AllyCallNation[], nameOf: (id: string) => string, lookup?: UxLookup): void {
++    if (answered || !allyCallEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search)) return;
++    const call = pickAllyCall(nations, RULES);
++    if (!call) return;
++    const t = uxText(ALLY_CALL_ZH, lookup);
++    const ally = nameOf(call.allyId);
++    const enemy = nameOf(call.enemyId);
++    textPopup(host, 'ally_call', t('ui.ally_call.title'), allyCallBody(call, ally, enemy, lookup),
++        ALLY_CALL_CHOICES.map((c) => ({ id: `ally_call.${c}` as const, role: c === 'mediate' ? 'primary' : 'secondary', label: t(`ui.ally_call.${c}`) })),
++        (id) => {
++            answered = true;
++            const choice = id.slice('ally_call.'.length) as AllyCallChoice;
++            textPopup(host, 'ally_call_result', t('ui.ally_call.title'), allyCallResult(call, choice, ally, enemy, lookup),
++                [{ id: 'ally_call.ok', role: 'primary', label: t('ui.ally_call.ok') }], () => undefined);
++        });
++}
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyRivalWire.ts b/assets/scripts/ui/scenes/lobby/LobbyRivalWire.ts
+index 2618f6230..bc13c3bcd 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyRivalWire.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyRivalWire.ts
+@@ -1,5 +1,7 @@
+ // @spec-source → 外交、征伐、太守府新畫面接大廳（PROG-2-12441）
+ /** LobbyRivalWire — 開外交、征伐、太守府三組新頁；三頁互相切換時停在同一位諸侯。取代舊 rival-diplomacy-screen 與 governor-hall-screen。 */
++import { offerAllyCall } from '../../coreux/AllyCallPopup';
++import { nationDef } from '../../../core/systems/RivalNations';
+ import { CampaignPage } from '../../coreux/CampaignPage';
+ import { DiplomacyPage } from '../../coreux/DiplomacyPage';
+ import { GovernorHallPage } from '../../coreux/GovernorHallPage';
+@@ -15,6 +17,7 @@ export class LobbyRivalWire {
+     public openDiplomacy(nationId?: string): void {
+         if (!this._diplomacy?.node.isValid) this._diplomacy = new DiplomacyPage(this._ctx.node, diplomacyHostOf(this._ctx, (id) => this.openCampaign(id)));
+         this._diplomacy.open(nationId);
++        offerAllyCall(this._diplomacy.node, this._ctx.session().rivals.nations, (id) => nationDef(id)?.name ?? id, this._ctx.lookup);
+     }
+ 
+     public openCampaign(nationId?: string): void {
+diff --git a/i18n-requests/dc-40-ally-call.json b/i18n-requests/dc-40-ally-call.json
+new file mode 100644
+index 000000000..17c48831d
+--- /dev/null
++++ b/i18n-requests/dc-40-ally-call.json
+@@ -0,0 +1,82 @@
++{
++  "task": "dc-40-ally-call",
++  "requests": [
++    {
++      "key": "ui.ally_call.title",
++      "zhTW": "盟友來書",
++      "screen": "diplomacy",
++      "maxWidth": 8,
++      "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
++    },
++    {
++      "key": "ui.ally_call.ask",
++      "zhTW": "{0}邀你出兵打{1}。你和兩邊都有往來。",
++      "screen": "diplomacy",
++      "maxWidth": 23,
++      "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
++    },
++    {
++      "key": "ui.ally_call.now",
++      "zhTW": "現在邦交：{0} {1}、{2} {3}",
++      "screen": "diplomacy",
++      "maxWidth": 22,
++      "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
++    },
++    {
++      "key": "ui.ally_call.march",
++      "zhTW": "出兵",
++      "screen": "diplomacy",
++      "maxWidth": 8,
++      "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
++    },
++    {
++      "key": "ui.ally_call.refuse",
++      "zhTW": "婉拒",
++      "screen": "diplomacy",
++      "maxWidth": 8,
++      "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
++    },
++    {
++      "key": "ui.ally_call.mediate",
++      "zhTW": "居中調停",
++      "screen": "diplomacy",
++      "maxWidth": 8,
++      "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
++    },
++    {
++      "key": "ui.ally_call.effect",
++      "zhTW": "選{0}：{1}邦交 {2}、{3}邦交 {4}",
++      "screen": "diplomacy",
++      "maxWidth": 21,
++      "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
++    },
++    {
++      "key": "ui.ally_call.note",
++      "zhTW": "試玩版：不會真的開戰，邦交變化不存檔。",
++      "screen": "diplomacy",
++      "maxWidth": 21,
++      "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
++    },
++    {
++      "key": "ui.ally_call.sample",
++      "zhTW": "（目前條件不符，這是示範）",
++      "screen": "diplomacy",
++      "maxWidth": 15,
++      "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
++    },
++    {
++      "key": "ui.ally_call.result",
++      "zhTW": "你選了{0}。{1} {2} → {3}；{4} {5} → {6}。",
++      "screen": "diplomacy",
++      "maxWidth": 37,
++      "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
++    },
++    {
++      "key": "ui.ally_call.ok",
++      "zhTW": "知道了",
++      "screen": "diplomacy",
++      "maxWidth": 8,
++      "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/AllyCall.test.ts b/tests/AllyCall.test.ts
+new file mode 100644
+index 000000000..83142fc25
+--- /dev/null
++++ b/tests/AllyCall.test.ts
+@@ -0,0 +1,43 @@
++import { TestSuite, assert } from './TestRunner';
++import * as fs from 'fs';
++import * as path from 'path';
++import { allyCallEnabled, allyCallOutcome, pickAllyCall, type AllyCallData } from '../assets/scripts/core/systems/diplomacy/AllyCall';
++import { allyCallBody, allyCallResult } from '../assets/scripts/ui/coreux/AllyCallPopup';
++import raw from '../assets/resources/data/ally-call-demo.json';
++
++const data = raw as unknown as AllyCallData;
++
++export function createAllyCallSuite(): TestSuite {
++    const suite = new TestSuite('AllyCall 盟友邀你出兵');
++
++    suite.test('只有預覽版帶 ?allyDilemma=1 才開', () => {
++        assert.equals(false, allyCallEnabled(true, ''));
++        assert.equals(false, allyCallEnabled(false, '?allyDilemma=1'));
++        assert.equals(true, allyCallEnabled(true, '?allyDilemma=1'));
++    });
++
++    suite.test('雙方都友好才算數，否則標示範；滅國的不選', () => {
++        const real = pickAllyCall([{ id: 'shu', relation: -5 }, { id: 'wu', relation: 10 }, { id: 'liubiao', relation: 20 }, { id: 'liuzhang', relation: 5 }], data)!;
++        assert.equals('liubiao', real.allyId);
++        assert.equals(false, real.sample);
++        assert.equals(true, pickAllyCall([{ id: 'shu', relation: -5 }, { id: 'wu', relation: 10 }], data)!.sample);
++        assert.equals(null, pickAllyCall([{ id: 'shu', relation: 5, fallen: true }, { id: 'wu', relation: 10 }], data));
++    });
++
++    suite.test('選之前三種後果都寫出來；結果跟著固定表、夾在邦交範圍內', () => {
++        const call = { allyId: 'shu', enemyId: 'wu', allyRelation: 95, enemyRelation: 20, sample: false };
++        const body = allyCallBody(call, '蜀', '吳');
++        for (const w of ['選出兵：蜀邦交 +15、吳邦交 -20', '選婉拒：蜀邦交 -10、吳邦交 +5', '選居中調停：蜀邦交 -3、吳邦交 -3', '不存檔']) assert.isTrue(body.indexOf(w) >= 0, w);
++        const out = allyCallOutcome(call, 'march', data);
++        assert.equals(100, out.ally);
++        assert.equals(0, out.enemy);
++        assert.isTrue(allyCallResult(call, 'march', '蜀', '吳').indexOf('蜀 95 → 100') >= 0);
++    });
++
++    suite.test('不寫存檔、不開戰', () => {
++        const src = fs.readFileSync(path.join(__dirname, '..', 'assets', 'scripts', 'ui', 'coreux', 'AllyCallPopup.ts'), 'utf8');
++        assert.isFalse(/\.save\(|recordRivalDiplomacy|takePendingAlly|inviteAllyAid/.test(src));
++    });
++
++    return suite;
++}
