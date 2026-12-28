@@ -1,6 +1,6 @@
-# 借調自家武將入口：接法說明（底 cloud/v66-r34 a3dc1db14b）
+# 借調自家武將入口：接法說明（底 cloud/v66-r35 ab96c46db1）
 
-本次只寫說明，沒有改程式。原因：這個入口屬於「城況頁 → 官員分頁」，r34 裡沒有這個畫面（`CityStatusPanel.ts` 只在尚未併入的 `feat/v66-integrate-ui`）。在 r34 自建等於另開新頁，之後也會和該分支撞檔。
+畫面按鈕尚未接；規則端缺口已由 `docs/patches/borrow-retake-r35.patch` 補上。未接原因：這個入口屬於「城況頁 → 官員分頁」，r35 裡仍沒有這個畫面（`CityStatusPanel.ts` 只在尚未併入的 `feat/v66-integrate-ui`）。在 r35 自建等於另開新頁，之後也會和該分支撞檔。
 
 ## 規則在哪
 
@@ -10,11 +10,11 @@ r34 的程式與文件查不到「借調」二字。依 r34 交付信「借調�
 - 介面 `CityScreenApi`（`core/systems/CityContract.ts`），入口物件 `GameSession.cityScreen`。
 - 開關：規則端已有 `?cityTribute=1`；畫面端（未併分支）有 `?cityPagesOn=1`。兩個都預設關，不需要再加 `?borrow=1`。
 
-## 接按鈕前要先補的兩處（本次只列，未改）
+## 規則端（已補）
 
-1. `GameSession.cityScreen` 的 `setOfficerAppointment` 只轉三個參數，`move` 被丟掉。畫面走這個入口永遠調不動。
-2. `officerChangeCheck` 沿用選人表的停用判定，他職武將一律回「已任他城」。所以直接呼叫 `GameSession` 帶 `move=true` 也會失敗（r34 實測 `officerChangeCheck`：同一城兩個官位、同一人，回 `ok:false`、`已任他城`）。修法方向：`move=true` 時，檢查前先把此人從任命表拿掉（`removeOfficer`），其他擋下條件（出征、受傷、關押、活教官限文學掾）照舊。
-   現有測試 `CityDevelopment.test.ts` 的 move 段落在名冊只有一人時整段跳過，沒有蓋到；補修時請固定放兩位武將。
+1. `GameSession.cityScreen.setOfficerAppointment` 現在會轉 `move`。
+2. `officerChangeCheck` 多一個最後參數 `move`：`true` 時檢查當此人沒有舊職，舊職由 `appointOfficer` 清掉；沒帶照舊回「已任他城」。出征、受傷、關押、活教官限文學掾等擋下條件不變。
+3. 測試：`tests/OfficerAppointModel.test.ts`「借調」（兩城兩將）。
 
 ## 畫面接法（併入 v66 整合線之後）
 
