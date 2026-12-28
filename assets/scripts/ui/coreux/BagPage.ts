@@ -67,7 +67,7 @@ export class BagPage {
         if (this._codexButton?.node.isValid) this._codexButton.update(view);
         else this._codexButton = mountUiButton(this.node, view, (event) => {
             const codex = event.type === 'press' ? this._host.treasureCodex?.() : undefined;
-            if (codex) this._codexPopup = openTreasureCodex(this.node, codex, this._host.lookup);
+            if (codex) this._codexPopup = openTreasureCodex(this.node, codex, this._host.lookup, this._host.codexExtras?.());
         });
         this._codexButton.node.active = true;
         const s = frame.scale;

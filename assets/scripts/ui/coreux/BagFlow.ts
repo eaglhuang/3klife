@@ -9,6 +9,7 @@ import type { ItemUseResult } from '../../core/systems/ItemUseFlow';
 import { LONGEVITY_PILL_YEARS } from '../../core/systems/LongevityPill';
 import { itemCount, type PlayerInventory } from '../../core/systems/PlayerInventory';
 import type { TreasureCodexView } from '../../core/systems/TreasureCodex';
+import type { CodexExtras } from './CodexTabsText';
 import { treasureCodexEntryLabel } from './TreasureCodexText';
 import { bagScreen, BAG_PICK_PER_PAGE, bagPerPage, type UxScreen } from './BagLayout';
 import { BAG_TABS, BAG_USABLE_ITEMS, bagDetail, bagTab, bagTabLabels, bagTile, type BagGeneral, type BagView } from './BagModel';
@@ -29,6 +30,8 @@ export interface BagFlowHost {
     openShop: () => void;
     /** 寶物圖鑑（預覽開關開著才給）；沒給就沒有入口 */
     treasureCodex?: () => TreasureCodexView;
+    /** 圖鑑的信物、裝備、名產分頁資料；和寶物圖鑑同一個預覽開關 */
+    codexExtras?: () => CodexExtras;
     /** 第一年學府還沒開：入學令說明多一句 */
     academyNextYear?: () => boolean;
     lookup?: UxLookup;

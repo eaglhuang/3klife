@@ -125,9 +125,8 @@ import { percentStatOf } from '../../core/systems/StatLayers';
 import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
 import { watchSkyDay } from '../life/SkyDayWatch';
 import { idleHintEnabled, lastCampaignSeason, offerIdleHint, otherHintActive } from '../coreux/IdleHint';
-import { keepsakeShelfEnabled, liveKeepsakeStore, mountKeepsakeEntry } from '../coreux/KeepsakeShelf';
+import { keepsakeFactsOf, keepsakeShelfEnabled, liveKeepsakeStore, mountKeepsakeEntry } from '../coreux/KeepsakeShelf';
 import { lastYearResolution, openYearWrapBook, yearWrapEnabled, type YearWrapBookView } from '../coreux/YearWrapBook';
-import { PLAYER_SELLER_ID } from '../../core/economy/PlayerMarketListing';
 import { PROPOSAL_REPLY_HINT } from '../../core/systems/RivalPlayerEvents';
 import { pendingRivalProposal } from '../../core/systems/RivalProposals';
 import { rivalProposalCard } from '../core/RivalProposalCardModel';
@@ -4690,18 +4689,7 @@ export class LobbyScene extends Component {
     /** ?keepsake=1（僅預覽版）：大廳的信物收藏入口（只讀） */
     private _mountKeepsakeEntry(hall: Node): void {
         if (!keepsakeShelfEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search)) return;
-        mountKeepsakeEntry(hall, this.node, () => {
-            const session = services().session;
-            return {
-                anyWin: session.roster.some((g) => ((g as { battleRecord?: { wins?: number } }).battleRecord?.wins ?? 0) > 0),
-                sworn: session.swornState().pacts.length > 0,
-                grade: session.lastAcademyGraduate?.grade ?? null,
-                outing: session.hasOutingRecord,
-                worked: Object.keys(session.lifeWorkQuota.counts).length > 0,
-                traded: session.groceryMarket.log.length > 0
-                    || session.marketListings.some((l) => l.buyerId === PLAYER_SELLER_ID || (l.sellerId === PLAYER_SELLER_ID && l.settledAt !== null)),
-            };
-        }, (key, ...args) => services().i18n.t(key, ...args), liveKeepsakeStore());
+        mountKeepsakeEntry(hall, this.node, () => keepsakeFactsOf(services().session), (key, ...args) => services().i18n.t(key, ...args), liveKeepsakeStore());
     }
 
     /** 開場商品：有別的窗開著就排隊 */

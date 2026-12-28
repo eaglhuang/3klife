@@ -18,9 +18,24 @@ import { mountUiButton } from '../kit/UiButton';
 import { uiHostInsets, uiHostSize, uiInk, uiLabel, uiLifetime, uiMaterial, uiNode, uiPx, uiWrite } from '../kit/UiKitNodes';
 import { showUiToast } from '../kit/UiStatus';
 import { uxText, type UxLookup } from './UxText';
+import { PLAYER_SELLER_ID } from '../../core/economy/PlayerMarketListing';
+import type { GameSession } from '../../core/managers/GameSession';
 
 export { keepsakeShelfEnabled, SHELF };
 export type { KeepsakeFacts };
+
+/** 從目前紀錄現算（大廳收藏庫與圖鑑信物頁共用） */
+export function keepsakeFactsOf(session: GameSession): KeepsakeFacts {
+    return {
+        anyWin: session.roster.some((g) => ((g as { battleRecord?: { wins?: number } }).battleRecord?.wins ?? 0) > 0),
+        sworn: session.swornState().pacts.length > 0,
+        grade: session.lastAcademyGraduate?.grade ?? null,
+        outing: session.hasOutingRecord,
+        worked: Object.keys(session.lifeWorkQuota.counts).length > 0,
+        traded: session.groceryMarket.log.length > 0
+            || session.marketListings.some((l) => l.buyerId === PLAYER_SELLER_ID || (l.sellerId === PLAYER_SELLER_ID && l.settledAt !== null)),
+    };
+}
 
 /** 介面用的繁中後備（清單的名稱與取得方式另由資料檔提供，見 shelfZh） */
 const CHROME_ZH: Readonly<Record<string, string>> = {
