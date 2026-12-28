@@ -1,0 +1,504 @@
+diff --git a/assets/resources/data/troop-command.provisional.json b/assets/resources/data/troop-command.provisional.json
+new file mode 100644
+index 0000000000..bb63d0f617
+--- /dev/null
++++ b/assets/resources/data/troop-command.provisional.json
+@@ -0,0 +1,23 @@
++{
++    "status": "provisional",
++    "note": "統軍加成（provisional）。乘數 = 1 + min(totalCap, Σ min(cap_i, coef_i × x_i))。全部 coef 為 0，乘數恰為 1。cap 為單項上限，totalCap 為總上限，皆為乘數增量（0.05 = +5%）。norm 為數值來源的正規化除數（x = raw / norm，夾在 0～1）。尚未接戰場。",
++    "totalCap": 0.3,
++    "sources": {
++        "academy": { "coef": 0, "cap": 0.05 },
++        "stats": { "coef": 0, "cap": 0.05, "norm": 100 },
++        "equipment": { "coef": 0, "cap": 0.05, "norm": 600 },
++        "tactic": { "coef": 0, "cap": 0.05, "norm": 4 },
++        "ultimate": { "coef": 0, "cap": 0.05, "norm": 3 },
++        "family": { "coef": 0, "cap": 0.05, "norm": 3 },
++        "tally": { "coef": 0, "cap": 0.05 },
++        "item": { "coef": 0, "cap": 0.05, "norm": 3 },
++        "network": { "coef": 0, "cap": 0.05, "norm": 10 },
++        "mood": { "coef": 0, "cap": 0.05, "norm": 100 },
++        "fame": { "coef": 0, "cap": 0.05, "norm": 1500 },
++        "rank": { "coef": 0, "cap": 0.05 },
++        "merit": { "coef": 0, "cap": 0.02, "norm": 10 },
++        "bloodline": { "coef": 0, "cap": 0.05, "norm": 6 },
++        "aptitude": { "coef": 0, "cap": 0.05 },
++        "stamina": { "coef": 0, "cap": 0.05, "norm": 100 }
++    }
++}
+diff --git a/assets/scripts/core/systems/TroopCommandBonus.ts b/assets/scripts/core/systems/TroopCommandBonus.ts
+new file mode 100644
+index 0000000000..dacc7827bc
+--- /dev/null
++++ b/assets/scripts/core/systems/TroopCommandBonus.ts
+@@ -0,0 +1,254 @@
++// @spec-source → 總PM 12/28「安全修補確認與使用者裁決」：所有來源合成一個「統軍加成」，乘在小兵攻防；係數先全為 0；開關 ?troopCommand=1 預設關
++/**
++ * TroopCommandBonus — 統軍加成（純邏輯，不依賴 cc，不讀 session）。
++ *
++ * 所有來源合成一個乘數，乘在小兵攻防上。本檔只做算式，輸入是呼叫端已取得的數值：
++ *   x_i       = normalizeSource(來源 i 的原始數值)，落在 0～1
++ *   bonus_i   = min(cap_i, coef_i × x_i)          單項上限
++ *   sum       = Σ bonus_i
++ *   total     = min(sum, totalCap)                 總上限
++ *   multiplier = 1 + total
++ *
++ * 係數（coef）目前全為 0，所以乘數恰為 1，不影響既有手感。
++ * 戰場尚未接線：呼叫端接上前，請先看 docs/reports/troop-command-1231.md 的「已生效／未生效」表，避免重複計算。
++ *
++ * 負值、NaN、缺值一律視為 0；係數與上限若為負或非有限數也視為 0。
++ *
++ * Unity 對照：像一組 StatModifier 堆疊，每個來源先換成 0～1 的強度，乘係數後夾在單項上限內，
++ * 最後加總再夾在總上限內，得到一個乘數。
++ */
++import troopCommandJson from '../../../resources/data/troop-command.provisional.json';
++import { applyEquipBonuses, type EquipModifierItem } from './EquipmentBonus';
++
++/** 16 個來源（名聲與官階分開計）。順序即明細輸出的順序。 */
++export const TROOP_COMMAND_SOURCE_IDS = [
++    'academy',
++    'stats',
++    'equipment',
++    'tactic',
++    'ultimate',
++    'family',
++    'tally',
++    'item',
++    'network',
++    'mood',
++    'fame',
++    'rank',
++    'merit',
++    'bloodline',
++    'aptitude',
++    'stamina',
++] as const;
++
++export type TroopCommandSourceId = (typeof TROOP_COMMAND_SOURCE_IDS)[number];
++
++export interface TroopCommandSourceConfig {
++    /** 係數：x 為 1 時的加成量（乘數增量，0.1 = +10%） */
++    coef: number;
++    /** 單項上限（乘數增量） */
++    cap: number;
++    /** 數值來源的正規化除數：x = raw / norm。列舉型來源（學府、適性、虎符品質、官階）不用。 */
++    norm?: number;
++}
++
++export interface TroopCommandConfig {
++    status: string;
++    /** 總上限（乘數增量） */
++    totalCap: number;
++    sources: Record<TroopCommandSourceId, TroopCommandSourceConfig>;
++}
++
++export type SixStatKey = 'str' | 'int' | 'lea' | 'luk' | 'cha' | 'pol';
++
++/** 已取得的數值。全部可省略、可為 null；函式不會去讀存檔或戰場。 */
++export interface TroopCommandInput {
++    /** 學府評級：S/A/B/C */
++    academyGrade?: string | null;
++    /** 六圍原始值（預期 0～100） */
++    stats?: Partial<Record<SixStatKey, number | null>> | null;
++    /** 裝備增量總和：由 equipmentGainOf(applyEquipBonuses 的結果) 算出 */
++    equipGain?: number | null;
++    /** 已裝備戰法數 */
++    tacticCount?: number | null;
++    /** 已傳承奧義數 */
++    ultimateCount?: number | null;
++    /** 同世家（家族）出陣人數 */
++    familyCount?: number | null;
++    /** 虎符：品質（UR/SSR/SR/R）與星級（1～5） */
++    tally?: { quality?: string | null; star?: number | null } | null;
++    /** 出陣道具數 */
++    itemCount?: number | null;
++    /** 人脈關係數 */
++    networkCount?: number | null;
++    /** 心情（0～100） */
++    mood?: number | null;
++    /** 名聲（功績點） */
++    fame?: number | null;
++    /** 官階（1～10） */
++    rank?: number | null;
++    /** 戰功稱號數 */
++    meritCount?: number | null;
++    /** 血脈因子數 */
++    bloodlineCount?: number | null;
++    /** 兵種適性等級：S/A/B/C/D */
++    aptitude?: string | null;
++    /** 精力（0～100） */
++    stamina?: number | null;
++}
++
++export interface TroopCommandItem {
++    id: TroopCommandSourceId;
++    /** 正規化後的強度，0～1 */
++    x: number;
++    /** 係數（已夾成非負有限數） */
++    coef: number;
++    /** 夾過單項上限後的加成量 */
++    bonus: number;
++    /** 是否觸及單項上限 */
++    capped: boolean;
++}
++
++export interface TroopCommandResult {
++    /** 乘在小兵攻防上的乘數，= 1 + total */
++    multiplier: number;
++    /** 單項加總（未夾總上限） */
++    sum: number;
++    /** 夾過總上限後的加成量 */
++    total: number;
++    /** 是否觸及總上限 */
++    totalCapped: boolean;
++    items: TroopCommandItem[];
++}
++
++/** 等第／適性共用的強度表（S 最高、D 為 0） */
++const GRADE_X: Readonly<Record<string, number>> = { S: 1, A: 0.75, B: 0.5, C: 0.25, D: 0 };
++/** 虎符品質的強度表 */
++const QUALITY_X: Readonly<Record<string, number>> = { UR: 1, SSR: 0.75, SR: 0.5, R: 0.25 };
++const TALLY_MAX_STAR = 5;
++const RANK_MIN = 1;
++const RANK_MAX = 10;
++/** 六圍未填正規化除數時的預設值 */
++const DEFAULT_STAT_NORM = 100;
++const SIX_STATS: readonly SixStatKey[] = ['str', 'int', 'lea', 'luk', 'cha', 'pol'];
++
++/** 載入的正式設定（provisional，全部係數為 0）。 */
++export const TROOP_COMMAND_CONFIG = troopCommandJson as unknown as TroopCommandConfig;
++
++function hasOwn(table: Readonly<Record<string, number>>, key: unknown): key is string {
++    return typeof key === 'string' && Object.prototype.hasOwnProperty.call(table, key);
++}
++
++function lookupStrength(table: Readonly<Record<string, number>>, key: unknown): number {
++    return hasOwn(table, key) ? clamp01(table[key]) : 0;
++}
++
++/** 非有限數、負數、缺值一律為 0；超過 1 的夾成 1。 */
++export function clamp01(value: number): number {
++    if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
++    return Math.min(1, Math.max(0, value));
++}
++
++function finiteOrZero(value: unknown): number {
++    return typeof value === 'number' && Number.isFinite(value) ? value : 0;
++}
++
++function nonNegativeOrZero(value: unknown): number {
++    const n = finiteOrZero(value);
++    return n > 0 ? n : 0;
++}
++
++function ratioOf(value: unknown, norm: number | undefined, fallbackNorm: number): number {
++    const divisor = nonNegativeOrZero(norm) || fallbackNorm;
++    return clamp01(finiteOrZero(value) / divisor);
++}
++
++/** 把單一來源的原始數值正規化成 0～1。 */
++export function normalizeSource(
++    id: TroopCommandSourceId,
++    input: TroopCommandInput,
++    cfg: Partial<TroopCommandSourceConfig> = {},
++): number {
++    switch (id) {
++        case 'academy':
++            return lookupStrength(GRADE_X, input.academyGrade);
++        case 'stats': {
++            const stats = input.stats ?? {};
++            const norm = nonNegativeOrZero(cfg.norm) || DEFAULT_STAT_NORM;
++            const sum = SIX_STATS.reduce((acc, key) => acc + ratioOf(stats[key], norm, norm), 0);
++            return clamp01(sum / SIX_STATS.length);
++        }
++        case 'equipment':
++            return ratioOf(input.equipGain, cfg.norm, 600);
++        case 'tactic':
++            return ratioOf(input.tacticCount, cfg.norm, 4);
++        case 'ultimate':
++            return ratioOf(input.ultimateCount, cfg.norm, 3);
++        case 'family':
++            return ratioOf(input.familyCount, cfg.norm, 3);
++        case 'tally': {
++            const quality = input.tally?.quality;
++            const star = clamp01(finiteOrZero(input.tally?.star) / TALLY_MAX_STAR);
++            return lookupStrength(QUALITY_X, quality) * star;
++        }
++        case 'item':
++            return ratioOf(input.itemCount, cfg.norm, 3);
++        case 'network':
++            return ratioOf(input.networkCount, cfg.norm, 10);
++        case 'mood':
++            return ratioOf(input.mood, cfg.norm, 100);
++        case 'fame':
++            return ratioOf(input.fame, cfg.norm, 1500);
++        case 'rank': {
++            if (input.rank === null || input.rank === undefined || !Number.isFinite(input.rank)) return 0;
++            const rank = Math.min(RANK_MAX, Math.max(RANK_MIN, input.rank));
++            return clamp01((rank - RANK_MIN) / (RANK_MAX - RANK_MIN));
++        }
++        case 'merit':
++            return ratioOf(input.meritCount, cfg.norm, 10);
++        case 'bloodline':
++            return ratioOf(input.bloodlineCount, cfg.norm, 6);
++        case 'aptitude':
++            return lookupStrength(GRADE_X, input.aptitude);
++        case 'stamina':
++            return ratioOf(input.stamina, cfg.norm, 100);
++        default:
++            return 0;
++    }
++}
++
++/**
++ * 算統軍乘數與逐項明細。config 預設為正式資料檔；測試可傳入自訂設定。
++ * 全為 0 係數時 multiplier 恰為 1。
++ */
++export function calculateTroopCommandMultiplier(
++    input: TroopCommandInput | null | undefined,
++    config: TroopCommandConfig = TROOP_COMMAND_CONFIG,
++): TroopCommandResult {
++    const src: TroopCommandInput = input ?? {};
++    let sum = 0;
++    const items: TroopCommandItem[] = TROOP_COMMAND_SOURCE_IDS.map((id) => {
++        const cfg: Partial<TroopCommandSourceConfig> = config.sources?.[id] ?? {};
++        const x = normalizeSource(id, src, cfg);
++        const coef = nonNegativeOrZero(cfg.coef);
++        const cap = nonNegativeOrZero(cfg.cap);
++        const raw = coef * x;
++        const bonus = Math.min(cap, raw);
++        sum += bonus;
++        return { id, x, coef, bonus, capped: raw > cap };
++    });
++    const totalCap = nonNegativeOrZero(config.totalCap);
++    const total = Math.min(sum, totalCap);
++    return { multiplier: 1 + total, sum, total, totalCapped: sum > totalCap, items };
++}
++
++/** 裝備來源的輸入：把已穿戴的裝備（applyEquipBonuses 規則）合入後，取各屬性的增量總和。 */
++export function equipmentGainOf(items: readonly Readonly<EquipModifierItem>[]): number {
++    const merged = applyEquipBonuses({}, items);
++    return Object.values(merged).reduce<number>((acc, value) => acc + finiteOrZero(value), 0);
++}
++
++/** 預覽開關：只有預覽建置且網址帶 ?troopCommand=1 才開，預設關。preview 由呼叫端傳入（PREVIEW）。 */
++export function troopCommandEnabled(preview: boolean, search: string | null | undefined): boolean {
++    if (!preview) return false;
++    return /[?&]troopCommand=1(&|$)/.test(search ?? '');
++}
+diff --git a/tests/TroopCommandBonus.test.ts b/tests/TroopCommandBonus.test.ts
+new file mode 100644
+index 0000000000..5c94f144d2
+--- /dev/null
++++ b/tests/TroopCommandBonus.test.ts
+@@ -0,0 +1,209 @@
++// @spec-source → 總PM 12/28「安全修補確認與使用者裁決」：統軍加成（係數先全 0、單項與總上限、開關 ?troopCommand=1 預設關）
++/**
++ * TroopCommandBonus — 統軍加成的 headless 測試。
++ * 重點：全 0 係數時乘數恰為 1；單項與總上限生效；負值／NaN／缺值安全；每個來源都有接到算式；開關需 PREVIEW。
++ */
++import { TestSuite, assert } from './TestRunner';
++import {
++    calculateTroopCommandMultiplier,
++    equipmentGainOf,
++    normalizeSource,
++    troopCommandEnabled,
++    TROOP_COMMAND_CONFIG,
++    TROOP_COMMAND_SOURCE_IDS,
++    type TroopCommandConfig,
++    type TroopCommandInput,
++    type TroopCommandSourceConfig,
++    type TroopCommandSourceId,
++} from '../assets/scripts/core/systems/TroopCommandBonus';
++import type { EquipModifierItem } from '../assets/scripts/core/systems/EquipmentBonus';
++
++const near = (a: number, b: number): boolean => Math.abs(a - b) < 1e-9;
++
++/** 每個來源的一組「會有正值」的輸入，用於檢查每個來源都接到算式上。 */
++const SAMPLE: Record<TroopCommandSourceId, TroopCommandInput> = {
++    academy: { academyGrade: 'A' },
++    stats: { stats: { str: 50 } },
++    equipment: { equipGain: 100 },
++    tactic: { tacticCount: 2 },
++    ultimate: { ultimateCount: 1 },
++    family: { familyCount: 1 },
++    tally: { tally: { quality: 'SR', star: 2 } },
++    item: { itemCount: 1 },
++    network: { networkCount: 2 },
++    mood: { mood: 50 },
++    fame: { fame: 300 },
++    rank: { rank: 5 },
++    merit: { meritCount: 1 },
++    bloodline: { bloodlineCount: 1 },
++    aptitude: { aptitude: 'B' },
++    stamina: { stamina: 50 },
++};
++
++const FULL_INPUT: TroopCommandInput = {
++    academyGrade: 'S',
++    stats: { str: 100, int: 100, lea: 100, luk: 100, cha: 100, pol: 100 },
++    equipGain: 600,
++    tacticCount: 4,
++    ultimateCount: 3,
++    familyCount: 3,
++    tally: { quality: 'UR', star: 5 },
++    itemCount: 3,
++    networkCount: 10,
++    mood: 100,
++    fame: 1500,
++    rank: 10,
++    meritCount: 10,
++    bloodlineCount: 6,
++    aptitude: 'S',
++    stamina: 100,
++};
++
++/** 測試用設定：所有來源先給 coef 0、cap 1，再用 over 覆寫指定來源。 */
++function configWith(
++    over: Partial<Record<TroopCommandSourceId, Partial<TroopCommandSourceConfig>>>,
++    opts: { totalCap?: number; coef?: number; cap?: number } = {},
++): TroopCommandConfig {
++    const sources = {} as Record<TroopCommandSourceId, TroopCommandSourceConfig>;
++    for (const id of TROOP_COMMAND_SOURCE_IDS) {
++        sources[id] = { coef: opts.coef ?? 0, cap: opts.cap ?? 1, ...(over[id] ?? {}) };
++    }
++    return { status: 'test', totalCap: opts.totalCap ?? 1, sources };
++}
++
++export function createTroopCommandBonusSuite(): TestSuite {
++    const suite = new TestSuite('TroopCommandBonus');
++
++    suite.test('資料檔：16 個來源都有一筆設定，係數全為 0', () => {
++        assert.equals(16, TROOP_COMMAND_SOURCE_IDS.length, '來源數');
++        for (const id of TROOP_COMMAND_SOURCE_IDS) {
++            const cfg = TROOP_COMMAND_CONFIG.sources[id];
++            assert.equals(true, !!cfg, `${id} 有設定`);
++            assert.equals(0, cfg.coef, `${id} 係數`);
++            assert.equals(true, cfg.cap > 0, `${id} 有單項上限`);
++        }
++        assert.equals(true, TROOP_COMMAND_CONFIG.totalCap > 0, '有總上限');
++    });
++
++    suite.test('全 0：正式設定下乘數恰為 1（嚴格相等），含滿值輸入與無輸入', () => {
++        assert.equals(1, calculateTroopCommandMultiplier(FULL_INPUT).multiplier, '滿值輸入');
++        assert.equals(1, calculateTroopCommandMultiplier({}).multiplier, '空輸入');
++        assert.equals(1, calculateTroopCommandMultiplier(null).multiplier, 'null 輸入');
++        assert.equals(0, calculateTroopCommandMultiplier(FULL_INPUT).total, '總加成為 0');
++    });
++
++    suite.test('單項上限：coef 1、輸入觸頂時，加成被夾在 cap（0.05），且 capped 為 true', () => {
++        const cfg = configWith({ fame: { coef: 1, cap: 0.05 } });
++        const r = calculateTroopCommandMultiplier({ fame: 1500 }, cfg);
++        const fame = r.items.find((i) => i.id === 'fame');
++        assert.equals(true, !!fame && near(fame.bonus, 0.05), '單項加成 = cap');
++        assert.equals(true, !!fame && fame.capped, '標示已觸頂');
++        assert.equals(true, near(r.multiplier, 1.05), '乘數 1.05');
++    });
++
++    suite.test('總上限：所有來源滿值，加總 16 夾在 totalCap（0.3），乘數 1.3', () => {
++        const cfg = configWith({}, { coef: 1, cap: 1, totalCap: 0.3 });
++        const r = calculateTroopCommandMultiplier(FULL_INPUT, cfg);
++        assert.equals(true, near(r.sum, 16), `加總 ${r.sum}`);
++        assert.equals(true, near(r.total, 0.3), '總加成夾在總上限');
++        assert.equals(true, r.totalCapped, '標示總上限已觸及');
++        assert.equals(true, near(r.multiplier, 1.3), '乘數 1.3');
++    });
++
++    suite.test('總上限未觸及時不夾，totalCapped 為 false', () => {
++        const cfg = configWith({ fame: { coef: 1, cap: 0.05 } }, { totalCap: 0.3 });
++        const r = calculateTroopCommandMultiplier({ fame: 1500 }, cfg);
++        assert.equals(false, r.totalCapped, '未觸及');
++        assert.equals(true, near(r.total, 0.05), '總加成 = 單項');
++    });
++
++    suite.test('正規化：六圍取六項平均（三項 100 → 0.5）；官階 1 為 0、10 為 1、5.5 為 0.5', () => {
++        const stats = { stats: { str: 100, int: 100, lea: 100 } };
++        assert.equals(true, near(normalizeSource('stats', stats), 0.5), '六圍平均');
++        assert.equals(true, near(normalizeSource('rank', { rank: 1 }), 0), '官階 1');
++        assert.equals(true, near(normalizeSource('rank', { rank: 10 }), 1), '官階 10');
++        assert.equals(true, near(normalizeSource('rank', { rank: 5.5 }), 0.5), '官階 5.5');
++        assert.equals(true, near(normalizeSource('academy', { academyGrade: 'B' }), 0.5), '學府 B');
++        assert.equals(true, near(normalizeSource('tally', { tally: { quality: 'SSR', star: 4 } }), 0.6), '虎符 SSR×4★');
++    });
++
++    suite.test('負值、NaN、無限大、缺值、未知等第：一律當 0，不拋例外', () => {
++        const cfg = configWith({}, { coef: 1, cap: 1, totalCap: 1 });
++        const weird: TroopCommandInput = {
++            academyGrade: 'toString',
++            stats: { str: NaN, int: -5, lea: Infinity },
++            equipGain: NaN,
++            tacticCount: -2,
++            ultimateCount: null,
++            familyCount: undefined,
++            tally: { quality: 'constructor', star: NaN },
++            itemCount: -1,
++            networkCount: Infinity,
++            mood: -100,
++            fame: NaN,
++            rank: NaN,
++            meritCount: -3,
++            bloodlineCount: NaN,
++            aptitude: 'Z',
++            stamina: -50,
++        };
++        const r = calculateTroopCommandMultiplier(weird, cfg);
++        for (const item of r.items) assert.equals(0, item.x, `${item.id} 強度為 0`);
++        assert.equals(1, r.multiplier, '全部異常值時乘數為 1');
++        assert.equals(true, Number.isFinite(r.multiplier), '乘數有限');
++    });
++
++    suite.test('rank 缺值與越界：缺值為 0，99 夾到 10（強度 1），-3 夾到 1（強度 0）', () => {
++        assert.equals(0, normalizeSource('rank', {}), '缺值');
++        assert.equals(1, normalizeSource('rank', { rank: 99 }), '99 夾到 10');
++        assert.equals(0, normalizeSource('rank', { rank: -3 }), '-3 夾到 1');
++    });
++
++    suite.test('設定異常：負係數、負上限、NaN 總上限一律當 0，乘數仍為 1', () => {
++        const negCoef = configWith({ fame: { coef: -1, cap: 0.05 } });
++        assert.equals(1, calculateTroopCommandMultiplier({ fame: 1500 }, negCoef).multiplier, '負係數');
++        const negCap = configWith({ fame: { coef: 1, cap: -0.05 } });
++        assert.equals(1, calculateTroopCommandMultiplier({ fame: 1500 }, negCap).multiplier, '負上限');
++        const nanTotal = configWith({ fame: { coef: 1, cap: 0.05 } }, { totalCap: NaN });
++        assert.equals(1, calculateTroopCommandMultiplier({ fame: 1500 }, nanTotal).multiplier, 'NaN 總上限');
++    });
++
++    suite.test('每個來源都有接到算式：只開一個來源時，該來源有加成、其他來源為 0', () => {
++        for (const id of TROOP_COMMAND_SOURCE_IDS) {
++            const over: Partial<Record<TroopCommandSourceId, Partial<TroopCommandSourceConfig>>> = { [id]: { coef: 1, cap: 1 } };
++            const cfg = configWith(over, { totalCap: 1 });
++            const r = calculateTroopCommandMultiplier(SAMPLE[id], cfg);
++            const hit = r.items.find((i) => i.id === id);
++            assert.equals(true, !!hit && hit.bonus > 0, `${id} 有加成`);
++            assert.equals(true, near(r.sum, hit ? hit.bonus : -1), `${id} 其他來源不貢獻`);
++        }
++    });
++
++    suite.test('明細順序與來源表一致（16 筆，依 TROOP_COMMAND_SOURCE_IDS）', () => {
++        const r = calculateTroopCommandMultiplier(FULL_INPUT);
++        assert.equals(JSON.stringify([...TROOP_COMMAND_SOURCE_IDS]), JSON.stringify(r.items.map((i) => i.id)), '順序');
++    });
++
++    suite.test('裝備來源：equipmentGainOf 取 applyEquipBonuses 合入後的增量總和（SSR 武器 60 → 武力、智力各 60；R 防具 10 → 統帥、生命各 10）', () => {
++        const items: EquipModifierItem[] = [
++            { kind: 'WEAPON', quality: 'SSR', bonus: 60 },
++            { kind: 'ARMOR', quality: 'R', bonus: 10 },
++        ];
++        assert.equals(140, equipmentGainOf(items), '增量總和');
++        assert.equals(0, equipmentGainOf([]), '無裝備為 0');
++        assert.equals(0, equipmentGainOf([{ kind: 'TREASURE', quality: 'SSR', bonus: 80 }]), '進階欄不加成');
++    });
++
++    suite.test('開關：只有預覽建置且 ?troopCommand=1 才開，預設關', () => {
++        assert.equals(false, troopCommandEnabled(false, '?troopCommand=1'), '非預覽建置關');
++        assert.equals(true, troopCommandEnabled(true, '?troopCommand=1'), '預覽＋參數開');
++        assert.equals(true, troopCommandEnabled(true, '?a=1&troopCommand=1'), '參數在中間');
++        assert.equals(true, troopCommandEnabled(true, '?troopCommand=1&b=2'), '參數在前');
++        assert.equals(false, troopCommandEnabled(true, '?troopCommand=0'), '值為 0 關');
++        assert.equals(false, troopCommandEnabled(true, '?troopCommand=10'), '不是完整值');
++        assert.equals(false, troopCommandEnabled(true, ''), '沒有參數預設關');
++        assert.equals(false, troopCommandEnabled(true, null), '無網址關');
++    });
++
++    return suite;
++}
