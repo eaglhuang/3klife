@@ -1,0 +1,574 @@
+{
+  "sheetSize": 2048,
+  "pad": 2,
+  "group": "general-detail",
+  "sheets": [
+    {
+      "file": "general_detail_atlas_1.png",
+      "size": 2048,
+      "images": 17,
+      "usedPct": 81.4
+    },
+    {
+      "file": "general_detail_atlas_2.png",
+      "size": 2048,
+      "images": 62,
+      "usedPct": 57.9
+    }
+  ],
+  "frames": {
+    "assets/resources/sprites/ui_families/general_detail/v3_final/crest_face_final.png": {
+      "sheet": "general_detail_atlas_1.png",
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 1024
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_tabbar_rail_bleed.png": {
+      "sheet": "general_detail_atlas_1.png",
+      "x": 1026,
+      "y": 0,
+      "w": 112,
+      "h": 960
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_content_bg.png": {
+      "sheet": "general_detail_atlas_1.png",
+      "x": 1140,
+      "y": 0,
+      "w": 720,
+      "h": 760
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_content_bleed.png": {
+      "sheet": "general_detail_atlas_1.png",
+      "x": 0,
+      "y": 1026,
+      "w": 720,
+      "h": 760
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_content_frame.png": {
+      "sheet": "general_detail_atlas_1.png",
+      "x": 722,
+      "y": 1026,
+      "w": 720,
+      "h": 760
+    },
+    "assets/resources/sprites/ui_families/general_detail/icons/v3_parts/badge_rarity_legendary_flat.png": {
+      "sheet": "general_detail_atlas_1.png",
+      "x": 1444,
+      "y": 1026,
+      "w": 231,
+      "h": 395
+    },
+    "assets/resources/sprites/ui_families/general_detail/user_ref/panel_large_gold_ref_013.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 0,
+      "y": 0,
+      "w": 672,
+      "h": 370
+    },
+    "assets/resources/sprites/ui_families/general_detail/icons/v3_parts/badge_rarity_epic_flat.png": {
+      "sheet": "general_detail_atlas_1.png",
+      "x": 1677,
+      "y": 1026,
+      "w": 238,
+      "h": 351
+    },
+    "assets/resources/sprites/ui_families/general_detail/icons/v3_parts/badge_rarity_rare_flat.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 674,
+      "y": 0,
+      "w": 237,
+      "h": 340
+    },
+    "assets/resources/sprites/ui_families/general_detail/icons/v3_parts/badge_rarity_common_flat.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 913,
+      "y": 0,
+      "w": 188,
+      "h": 318
+    },
+    "assets/resources/sprites/ui_families/general_detail/user_ref/panel_small_gold_ref_012.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1103,
+      "y": 0,
+      "w": 264,
+      "h": 289
+    },
+    "assets/resources/sprites/ui_families/common/noise/metal_noise_256.png": {
+      "sheet": "general_detail_atlas_1.png",
+      "x": 0,
+      "y": 1788,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/ui/stat-icons/stat_luk.png": {
+      "sheet": "general_detail_atlas_1.png",
+      "x": 258,
+      "y": 1788,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/sprites/ui_families/general_detail/v3_final/crest_ring_final.png": {
+      "sheet": "general_detail_atlas_1.png",
+      "x": 516,
+      "y": 1788,
+      "w": 220,
+      "h": 220
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_header_bleed.png": {
+      "sheet": "general_detail_atlas_1.png",
+      "x": 738,
+      "y": 1788,
+      "w": 442,
+      "h": 196
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_header_fill.png": {
+      "sheet": "general_detail_atlas_1.png",
+      "x": 1182,
+      "y": 1788,
+      "w": 442,
+      "h": 196
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_header_frame.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1369,
+      "y": 0,
+      "w": 442,
+      "h": 196
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_section_bg.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 0,
+      "y": 372,
+      "w": 620,
+      "h": 184
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_section_bleed.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 622,
+      "y": 372,
+      "w": 620,
+      "h": 184
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_section_fill.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1244,
+      "y": 372,
+      "w": 620,
+      "h": 184
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_section_frame.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 0,
+      "y": 558,
+      "w": 620,
+      "h": 184
+    },
+    "assets/resources/sprites/ui_families/general_detail/formal/crest_face_formal.png": {
+      "sheet": "general_detail_atlas_1.png",
+      "x": 1862,
+      "y": 0,
+      "w": 180,
+      "h": 180
+    },
+    "assets/resources/sprites/ui_families/common/equipment/btn_primary_disabled.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 622,
+      "y": 558,
+      "w": 512,
+      "h": 160
+    },
+    "assets/resources/sprites/ui_families/common/equipment/btn_primary_normal.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1136,
+      "y": 558,
+      "w": 512,
+      "h": 160
+    },
+    "assets/resources/sprites/ui_families/common/equipment/btn_primary_pressed.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 0,
+      "y": 744,
+      "w": 512,
+      "h": 160
+    },
+    "assets/resources/sprites/ui_families/common/bleed/bleed_parchment.png": {
+      "sheet": "general_detail_atlas_1.png",
+      "x": 1917,
+      "y": 1026,
+      "w": 128,
+      "h": 128
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_tab_active_frame.png": {
+      "sheet": "general_detail_atlas_1.png",
+      "x": 1626,
+      "y": 1788,
+      "w": 128,
+      "h": 128
+    },
+    "assets/resources/sprites/ui_families/general_detail/tab_active_button.png": {
+      "sheet": "general_detail_atlas_1.png",
+      "x": 1756,
+      "y": 1788,
+      "w": 128,
+      "h": 128
+    },
+    "assets/resources/sprites/ui_families/general_detail/icons/rarity_glow_ssr.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1650,
+      "y": 558,
+      "w": 244,
+      "h": 104
+    },
+    "assets/resources/sprites/ui_families/general_detail/icons/tab_aptitude_active.png": {
+      "sheet": "general_detail_atlas_1.png",
+      "x": 1886,
+      "y": 1788,
+      "w": 96,
+      "h": 96
+    },
+    "assets/resources/sprites/ui_families/general_detail/icons/tab_aptitude_inactive.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1813,
+      "y": 0,
+      "w": 96,
+      "h": 96
+    },
+    "assets/resources/sprites/ui_families/general_detail/icons/tab_bloodline_active.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1911,
+      "y": 0,
+      "w": 96,
+      "h": 96
+    },
+    "assets/resources/sprites/ui_families/general_detail/icons/tab_bloodline_inactive.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1866,
+      "y": 372,
+      "w": 96,
+      "h": 96
+    },
+    "assets/resources/sprites/ui_families/general_detail/icons/tab_extended_active.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1896,
+      "y": 558,
+      "w": 96,
+      "h": 96
+    },
+    "assets/resources/sprites/ui_families/general_detail/icons/tab_extended_inactive.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 514,
+      "y": 744,
+      "w": 96,
+      "h": 96
+    },
+    "assets/resources/sprites/ui_families/general_detail/icons/tab_family_icon_active.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 612,
+      "y": 744,
+      "w": 96,
+      "h": 96
+    },
+    "assets/resources/sprites/ui_families/general_detail/icons/tab_family_icon_inactive.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 710,
+      "y": 744,
+      "w": 96,
+      "h": 96
+    },
+    "assets/resources/sprites/ui_families/general_detail/icons/tab_overview_active.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 808,
+      "y": 744,
+      "w": 96,
+      "h": 96
+    },
+    "assets/resources/sprites/ui_families/general_detail/icons/tab_overview_inactive.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 906,
+      "y": 744,
+      "w": 96,
+      "h": 96
+    },
+    "assets/resources/sprites/ui_families/general_detail/icons/tab_skills_active.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1004,
+      "y": 744,
+      "w": 96,
+      "h": 96
+    },
+    "assets/resources/sprites/ui_families/general_detail/icons/tab_skills_inactive.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1102,
+      "y": 744,
+      "w": 96,
+      "h": 96
+    },
+    "assets/resources/sprites/ui_families/general_detail/icons/tab_stats_active.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1200,
+      "y": 744,
+      "w": 96,
+      "h": 96
+    },
+    "assets/resources/sprites/ui_families/general_detail/icons/tab_stats_inactive.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1298,
+      "y": 744,
+      "w": 96,
+      "h": 96
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_summary_bleed.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1396,
+      "y": 744,
+      "w": 596,
+      "h": 92
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_summary_fill.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 0,
+      "y": 906,
+      "w": 596,
+      "h": 92
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_summary_frame.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 598,
+      "y": 906,
+      "w": 596,
+      "h": 92
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_footer_bg.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1196,
+      "y": 906,
+      "w": 620,
+      "h": 88
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_footer_bleed.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 0,
+      "y": 1000,
+      "w": 620,
+      "h": 88
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_footer_fill.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 622,
+      "y": 1000,
+      "w": 620,
+      "h": 88
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_footer_frame.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1244,
+      "y": 1000,
+      "w": 620,
+      "h": 88
+    },
+    "assets/resources/sprites/ui_families/general_detail/icons/rarity_halo_ssr.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1818,
+      "y": 906,
+      "w": 216,
+      "h": 88
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_tab_active_accent.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1866,
+      "y": 1000,
+      "w": 96,
+      "h": 84
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_tab_active_fill.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 0,
+      "y": 1090,
+      "w": 96,
+      "h": 84
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_tab_idle_fill.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 98,
+      "y": 1090,
+      "w": 96,
+      "h": 84
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_tab_idle_frame.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 196,
+      "y": 1090,
+      "w": 96,
+      "h": 84
+    },
+    "assets/resources/sprites/ui_families/general_detail/user_ref/tab_circle_ref_003.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 294,
+      "y": 1090,
+      "w": 85,
+      "h": 83
+    },
+    "assets/resources/sprites/ui_families/common/circle_icon/circle_normal.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1964,
+      "y": 372,
+      "w": 80,
+      "h": 80
+    },
+    "assets/resources/sprites/ui_families/common/dark_metal/frame.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1964,
+      "y": 1000,
+      "w": 80,
+      "h": 80
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_action_accent.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 381,
+      "y": 1090,
+      "w": 180,
+      "h": 72
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_action_fill.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 563,
+      "y": 1090,
+      "w": 180,
+      "h": 72
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_action_frame.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 745,
+      "y": 1090,
+      "w": 180,
+      "h": 72
+    },
+    "assets/resources/sprites/ui_families/general_detail/icons/rarity_star_glow.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 927,
+      "y": 1090,
+      "w": 72,
+      "h": 72
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_field_title_bg.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1001,
+      "y": 1090,
+      "w": 420,
+      "h": 68
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_tree_node_bg.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1423,
+      "y": 1090,
+      "w": 180,
+      "h": 65
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_tree_node_fill.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1605,
+      "y": 1090,
+      "w": 180,
+      "h": 65
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_tree_node_frame.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1787,
+      "y": 1090,
+      "w": 180,
+      "h": 65
+    },
+    "assets/resources/sprites/ui_families/common/dark_metal/fill.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1969,
+      "y": 1090,
+      "w": 64,
+      "h": 64
+    },
+    "assets/resources/sprites/ui_families/general_detail/icons/rarity_chip_ssr.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 0,
+      "y": 1176,
+      "w": 164,
+      "h": 56
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_field_meta_bg.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 166,
+      "y": 1176,
+      "w": 420,
+      "h": 54
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_field_name_bg.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 588,
+      "y": 1176,
+      "w": 420,
+      "h": 44
+    },
+    "assets/resources/sprites/ui_families/general_detail/detail_field_bg.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1010,
+      "y": 1176,
+      "w": 620,
+      "h": 40
+    },
+    "assets/resources/sprites/ui_families/common/progress_bar/fill.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1632,
+      "y": 1176,
+      "w": 128,
+      "h": 24
+    },
+    "assets/resources/sprites/ui_families/common/noise/paper_noise_256.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 0,
+      "y": 1234,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/sprites/ui_families/common/shadow/shadow_01.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 258,
+      "y": 1234,
+      "w": 256,
+      "h": 256
+    },
+    "assets/resources/sprites/ui_families/common/paper_utility/btn_primary_disabled.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 516,
+      "y": 1234,
+      "w": 512,
+      "h": 160
+    },
+    "assets/resources/sprites/ui_families/common/paper_utility/btn_primary_normal.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1030,
+      "y": 1234,
+      "w": 512,
+      "h": 160
+    },
+    "assets/resources/sprites/ui_families/common/paper_utility/btn_primary_pressed.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 0,
+      "y": 1492,
+      "w": 512,
+      "h": 160
+    },
+    "assets/resources/sprites/ui_families/common/parchment/frame.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1544,
+      "y": 1234,
+      "w": 80,
+      "h": 80
+    },
+    "assets/resources/sprites/ui_families/common/parchment/fill.png": {
+      "sheet": "general_detail_atlas_2.png",
+      "x": 1626,
+      "y": 1234,
+      "w": 64,
+      "h": 64
+    }
+  }
+}

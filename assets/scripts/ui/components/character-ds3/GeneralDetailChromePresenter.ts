@@ -27,6 +27,7 @@ import { branchShortcutVisible } from '../../../core/systems/FamilyOverviewHotsp
 import { loadFirstAvailableArtCandidate } from '../../../core/systems/GeneralArtPaths';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
 import { applyPortraitSoftMask, fitPortraitSpriteToLogicalFrame, getOrCreatePortraitArtworkSprite } from '../portrait/PortraitSoftMask';
+import { loadGeneralDetailSpriteFrame } from '../../life/UiAtlasImage';
 
 export type TabKey = 'Overview' | 'Stats' | 'Tactics' | 'Bloodline' | 'Equip' | 'Aptitude' | 'Record';
 export const TAB_ORDER: TabKey[] = ['Overview', 'Stats', 'Tactics', 'Bloodline', 'Equip', 'Aptitude', 'Record'];
@@ -96,7 +97,7 @@ export class GeneralDetailChromePresenter {
 
         const node = this.host.requireNode('BackgroundFull');
         const sprite = node.getComponent(Sprite) || node.addComponent(Sprite);
-        const frame = await services().resource.loadSpriteFrame(normalizedPath, { preferTextureFallback: true }).catch(() => null);
+        const frame = await loadGeneralDetailSpriteFrame(normalizedPath, { preferTextureFallback: true });
         if (!frame) {
             const message = `[GeneralDetailComposite] 載入 BackgroundFull spriteFrame 失敗: ${normalizedPath}`;
             UCUFLogger.error(LogCategory.DATA, message);
@@ -213,7 +214,7 @@ export class GeneralDetailChromePresenter {
             throw new Error(message);
         }
         const sprite = node.getComponent(Sprite) || node.addComponent(Sprite);
-        const frame = await services().resource.loadSpriteFrame(resourcePath, { preferTextureFallback: true }).catch(() => null);
+        const frame = await loadGeneralDetailSpriteFrame(resourcePath, { preferTextureFallback: true });
         if (!frame) {
             UCUFLogger.error(LogCategory.DATA, '[GeneralDetailComposite] 載入 PortraitRarityBadge spriteFrame 失敗', {
                 resourcePath,

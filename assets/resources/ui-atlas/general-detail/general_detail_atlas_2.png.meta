@@ -1,0 +1,45 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": true,
+  "uuid": "7672efb0-ac1e-4e4d-bfc3-844b245b111c",
+  "files": [
+    ".json",
+    ".png"
+  ],
+  "subMetas": {
+    "7672e": {
+      "importer": "texture",
+      "uuid": "7672efb0-ac1e-4e4d-bfc3-844b245b111c@7672e",
+      "displayName": "general_detail_atlas_2",
+      "id": "7672e",
+      "name": "texture",
+      "userData": {
+        "wrapModeS": "clamp-to-edge",
+        "wrapModeT": "clamp-to-edge",
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "none",
+        "anisotropy": 0,
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "7672efb0-ac1e-4e4d-bfc3-844b245b111c",
+        "visible": false
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "type": "sprite",
+    "packable": false,
+    "compressSettings": {
+      "useCompressTexture": true,
+      "presetId": "astc6x6-alpha"
+    },
+    "fixAlphaTransparencyArtifacts": true
+  }
+}

@@ -11,6 +11,7 @@
 import { BlockInputEvents, Color, Game, game, Graphics, Label, Mask, Node, resources, ScrollView, Size, Sprite, SpriteFrame, Texture2D, UITransform, Vec3 } from 'cc';
 import type { BigImageHandle } from '../../core/bigimage/BigImageCache';
 import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
+import { releaseGeneralDetailAtlas } from '../life/UiAtlasImage';
 import { hasSkillPopupArt, skillPopupArtTexturePath } from '../../core/life/LifeSkillArtPaths';
 import { resolveGeneralPortraitResources } from '../../core/systems/GeneralArtPaths';
 import { LordDwellTimer } from '../../shared/LordDwellTimer';
@@ -346,6 +347,8 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         this._embedScroll.active = false;
         this._hide();
         this._skin?.releaseLater();
+        // 離開武將詳情：釋放本頁圖集借用（只 releaseByTag，不銷毀）
+        releaseGeneralDetailAtlas(services().resource);
     }
 
     /**
