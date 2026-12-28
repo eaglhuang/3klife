@@ -1,0 +1,179 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index c7ee764aff..489b85dc43 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -343,7 +343,7 @@ import {
+     raiseBloodlineUltimateCap,
+ } from '../systems/BloodlineUltimateRoster';
+ import type { UltimateAwakenReason } from '../systems/BloodlineTransmissionUltimate';
+-import { ultimateProgressFromBattleRecord } from '../systems/UltimateProgress';
++import { ultimateProgressOfGeneral } from '../systems/UltimateProgress';
+ import {
+     battleExpSource,
+     DiscoveryExpSource,
+@@ -9686,7 +9686,7 @@ export class GameSession implements AcademyRecordPort {
+         const roster = this._roster.getAll();
+         const target = roster.find((g) => g.id === generalId);
+         if (!target) return { ok: false, reason: 'GENERAL_NOT_FOUND' };
+-        const progress = ultimateProgressFromBattleRecord((target as { battleRecord?: BattleRecordLike }).battleRecord);
++        const progress = ultimateProgressOfGeneral(target);
+         const result = awakenBloodlineUltimate(target, progress);
+         if (result.ok === false) return result;
+         this._roster.replaceAll(roster.map((g) => (g.id === generalId ? result.general : g)));
+diff --git a/assets/scripts/core/systems/UltimateProgress.ts b/assets/scripts/core/systems/UltimateProgress.ts
+index 137cc64247..8ff73720be 100644
+--- a/assets/scripts/core/systems/UltimateProgress.ts
++++ b/assets/scripts/core/systems/UltimateProgress.ts
+@@ -48,3 +48,12 @@ export function ultimateProgressFromBattleRecord(record: BattleRecordLike | null
+         epicIncidents: milestones.filter((id) => EPIC_MILESTONE_IDS.includes(id)).length,
+     };
+ }
++
++/**
++ * 武將本人的五階奧義進度（PROG-2-0741）：舊頁、新頁、覺醒判定都呼叫這裡，三處讀到的數字一定相同。
++ * 沒有戰績（或戰績不是物件）時全部為 0。
++ */
++export function ultimateProgressOfGeneral(general: object | null | undefined): UltimateProgressInput {
++    const raw = (general as { battleRecord?: unknown } | null | undefined)?.battleRecord;
++    return ultimateProgressOf(ultimateProgressFromBattleRecord(raw && typeof raw === 'object' ? (raw as BattleRecordLike) : null));
++}
+diff --git a/assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts b/assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts
+index a8a63734d6..1df7206e48 100644
+--- a/assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts
++++ b/assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts
+@@ -13,7 +13,7 @@ import { ChildPanelBase } from '../../core/ChildPanelBase';
+ import type { UISkinResolver } from '../../core/UISkinResolver';
+ import type { UITemplateBinder } from '../../core/UITemplateBinder';
+ import type { GeneralConfig, GeneralTacticSlotConfig, GeneralUltimateSlotConfig } from '../../../core/models/GeneralUnit';
+-import { ultimateProgressOf, type UltimateProgressSource } from '../../../core/systems/UltimateProgress';
++import { ultimateProgressOfGeneral } from '../../../core/systems/UltimateProgress';
+ import { ultimateActionView } from '../../core/UltimateActionView';
+ import { starUpMaterialOf } from '../../../core/systems/StarUpMaterial';
+ import {
+@@ -117,7 +117,7 @@ export class GeneralDetailSkillsChild extends ChildPanelBase {
+             isDescendant: false,
+             lineageSealRule: false,
+         });
+-        const action = ultimateActionView(cfg.bloodlineUltimate, ultimateProgressOf(cfg as UltimateProgressSource), (key) => this.t(key), starUp);
++        const action = ultimateActionView(cfg.bloodlineUltimate, ultimateProgressOfGeneral(cfg), (key) => this.t(key), starUp);
+         this._set(this._lUltimateAction, action.summary);
+         this._set(this._lUltimateAwaken, action.awakenLabel);
+         this._set(this._lUltimateRaise, action.raiseLabel);
+diff --git a/assets/scripts/ui/general-detail/GeneralDetailModel.ts b/assets/scripts/ui/general-detail/GeneralDetailModel.ts
+index 81fa9efba2..37b8eee034 100644
+--- a/assets/scripts/ui/general-detail/GeneralDetailModel.ts
++++ b/assets/scripts/ui/general-detail/GeneralDetailModel.ts
+@@ -26,9 +26,9 @@ import type { DynamicRelation } from '../../core/systems/KinRelation';
+ import { buildRelationGraph } from '../../core/systems/RelationGraph';
+ import { sortRelationGraph } from '../../core/systems/RelationGraphStyle';
+ import { withInheritedUltimates } from '../../core/systems/UltimateSlotUnlock';
+-import { ultimateProgressFromBattleRecord, ultimateProgressOf } from '../../core/systems/UltimateProgress';
++import { ultimateProgressOfGeneral } from '../../core/systems/UltimateProgress';
+ import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../../shared/SkillRuntimeContract';
+-import { battleRecordOf, buildGeneralDetailIdentity } from '../components/GeneralDetailOverviewMapper';
++import { buildGeneralDetailIdentity } from '../components/GeneralDetailOverviewMapper';
+ import { bloodlineVignetteViewOf } from '../core/BloodlineVignetteText';
+ import { commercialDisplayTier, pullResultRarityLabel } from '../core/GachaResultRanking';
+ import { powerScoreOf, statPowerOf, STAT_POWER_KEYS } from '../../shared/StatPower';
+@@ -110,7 +110,7 @@ const gameText = (ctx: GeneralDetailContext, key: string | undefined): string =>
+ const grouped = (value: number): string => Math.floor(value).toLocaleString('en-US');
+ 
+ /** 和 GameSession.awakenBloodlineUltimate 同一個來源，畫面寫夠了就一定點得亮 */
+-const progressOf = (general: GeneralConfig) => ultimateProgressOf(ultimateProgressFromBattleRecord(battleRecordOf(general)));
++const progressOf = (general: GeneralConfig) => ultimateProgressOfGeneral(general);
+ 
+ export function buildHead(ctx: GeneralDetailContext): HeadView {
+     const who = buildGeneralDetailIdentity(ctx.general, null);
+diff --git a/tests/UltimateProgressSharedRule.test.ts b/tests/UltimateProgressSharedRule.test.ts
+new file mode 100644
+index 0000000000..2414b87834
+--- /dev/null
++++ b/tests/UltimateProgressSharedRule.test.ts
+@@ -0,0 +1,87 @@
++/**
++ * UltimateProgressSharedRule.test.ts — 舊武將頁、新武將詳情頁、覺醒判定共用同一個進度函式（PROG-2-0741）headless 測試
++ *
++ * 鎖住：同一位武將，兩頁的按鈕亮不亮與覺醒判定一致；沒戰績、剛好達標、差一勝、缺事蹟都照規則判；
++ * 舊頁不再讀武將身上的 fame／incidents 欄位，只讀名冊戰績。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { ultimateProgressOfGeneral } from '../assets/scripts/core/systems/UltimateProgress';
++import { ultimateActionView } from '../assets/scripts/ui/core/UltimateActionView';
++import { buildStage, type GeneralDetailContext } from '../assets/scripts/ui/general-detail/GeneralDetailModel';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++/** 第 1 階點亮後要點第 2 階：名聲 100、事蹟 1（見 ULTIMATE_STAGE_RULES） */
++interface Case {
++    name: string;
++    battleRecord: unknown;
++    fame: number;
++    incidents: number;
++    ready: boolean;
++}
++
++const CASES: readonly Case[] = [
++    { name: '沒有戰績', battleRecord: undefined, fame: 0, incidents: 0, ready: false },
++    { name: '剛好達標（100 勝、1 事蹟）', battleRecord: { wins: 100, losses: 0, milestones: ['KILL_100'] }, fame: 100, incidents: 1, ready: true },
++    { name: '差一勝（99 勝、1 事蹟）', battleRecord: { wins: 99, losses: 0, milestones: ['KILL_100'] }, fame: 99, incidents: 1, ready: false },
++    { name: '勝場夠但沒有事蹟', battleRecord: { wins: 500, losses: 0, milestones: [] }, fame: 500, incidents: 0, ready: false },
++    { name: '戰績沒有 losses 欄位但已達標', battleRecord: { wins: 100, milestones: ['KILL_100'] }, fame: 100, incidents: 1, ready: true },
++];
++
++function generalWith(battleRecord: unknown, extra: Record<string, unknown> = {}): GeneralConfig {
++    const general: Record<string, unknown> = {
++        id: 'gen_shared',
++        name: '武將',
++        genes: [],
++        bloodlineUltimate: { stageCap: 3, stageCurrent: 1 },
++        ...extra,
++    };
++    if (battleRecord !== undefined) general.battleRecord = battleRecord;
++    return general as unknown as GeneralConfig;
++}
++
++function detailCtx(general: GeneralConfig): GeneralDetailContext {
++    return { general, index: 0, total: 1 } as unknown as GeneralDetailContext;
++}
++
++export function createUltimateProgressSharedRuleSuite(): TestSuite {
++    const suite = new TestSuite('UltimateProgressSharedRule (舊頁／新頁／覺醒判定同一進度 PROG-2-0741)');
++
++    for (const c of CASES) {
++        suite.test(`三處一致：${c.name}`, async () => {
++            const general = generalWith(c.battleRecord);
++            const progress = ultimateProgressOfGeneral(general);
++            assert.equals(c.fame, progress.fame);
++            assert.equals(c.incidents, progress.incidents);
++
++            const oldPage = ultimateActionView(general.bloodlineUltimate, progress);
++            assert.equals(c.ready, oldPage.awakenEnabled);
++
++            const newPage = buildStage(detailCtx(general));
++            assert.equals(c.ready, newPage.action?.enabled === true);
++
++            const session = new GameSession();
++            session.setRosterStore(new InMemoryRosterStore([general]));
++            const result = await session.awakenBloodlineUltimate(general.id);
++            assert.equals(c.ready, result.ok);
++        });
++    }
++
++    suite.test('舊頁不讀武將身上的 fame／incidents 欄位，只看名冊戰績', () => {
++        const general = generalWith(undefined, { fame: 999, incidents: 9, epicIncidents: 9 });
++        const progress = ultimateProgressOfGeneral(general);
++        assert.equals(0, progress.fame);
++        assert.equals(0, progress.incidents);
++        assert.equals(0, progress.epicIncidents);
++        assert.isFalse(ultimateActionView(general.bloodlineUltimate, progress).awakenEnabled);
++    });
++
++    suite.test('沒有武將資料時全部為 0', () => {
++        const progress = ultimateProgressOfGeneral(undefined);
++        assert.equals(0, progress.fame);
++        assert.equals(0, progress.incidents);
++        assert.equals(0, progress.epicIncidents);
++    });
++
++    return suite;
++}
