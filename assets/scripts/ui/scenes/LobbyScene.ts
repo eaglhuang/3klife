@@ -283,6 +283,7 @@ import { journalSummaryText, type JournalTextLookup } from '../core/JournalTexts
 import { GeneralJournalController } from '../core/GeneralJournalController';
 import { BattleReviewController } from '../core/BattleReviewController';
 import { TournamentPanelController, tournamentSeasonCardLines } from '../core/TournamentPanelController';
+import { buildTournamentPrepHints, TOURNAMENT_PREP_TABLE } from '../../core/systems/TournamentPrepHints';
 import { extremeRewardToast, extremeTaskFlowView } from '../core/ExtremeTaskPanelController';
 import { dispatchClickMessage, dispatchSettleToast } from '../../core/systems/DispatchCatalog';
 
@@ -812,6 +813,8 @@ export class LobbyScene extends Component {
     /** 趕路倒數（時間單位為毫秒）；目前尚無趕路來源接入，為 null 時圖示隱藏（PROG-2-0469） */
     private _nurtureFlowHost: UIScreenPreviewHost | null = null;
     private _nurtureFlow: NurtureFlowController | null = null;
+    /** 名將挑戰賽「去培育」這一下帶來的本屆推薦兵種；開培育畫面時取走並清空（PROG-2-10096） */
+    private _nurturePrepCodes: readonly string[] | null = null;
     private _kaimeng: KaimengPopupController<UIScreenPreviewHost> | null = null;
     /** G2 §G 長老句只在這次進大廳第一次打開族譜時顯示 */
     private _bloodlineTreeLineShown = false;
@@ -4072,6 +4075,10 @@ export class LobbyScene extends Component {
     }
 
     private _openNurtureFlow(): void {
+        // 只有這次是從名將挑戰賽進來才帶推薦；取走即清空，其他入口一律原本順序、不標記
+        const prepCodes = this._nurturePrepCodes;
+        this._nurturePrepCodes = null;
+        this._nurtureFlow?.setPrepRecommend(prepCodes);
         const host = this._nurtureFlowHost;
         if (!host) {
             this._showNotOpenYet();
@@ -4084,6 +4091,7 @@ export class LobbyScene extends Component {
     }
 
     private _closeNurtureFlow(): void {
+        this._nurtureFlow?.setPrepRecommend(null);
         if (this._nurtureFlowHost) {
             this._nurtureFlowHost.node.active = false;
         }
@@ -4458,6 +4466,7 @@ export class LobbyScene extends Component {
             playMonthly: (nowMs) => services().session.playMonthlyScenario(nowMs),
             monthlyHistory: () => services().session.monthlyScenarioHistory,
             tr: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
+            generalAptitude: (id) => services().session.roster.find((g) => g.id === id)?.troopAptitude,
         });
         this._tournament = tournament;
         const afterAction = (ok: boolean): void => {
@@ -4747,7 +4756,10 @@ export class LobbyScene extends Component {
     /** 名將挑戰賽卡培育期「去培育」：關掉彈窗，直接開培育院（培育分類沒有子選單，點了就是這頁）（PROG-2-10096） */
     private _tournamentGoPrepare(): void {
         if (this._tournamentHost) this._tournamentHost.node.active = false;
+        const venue = services().session.tournamentStatus(Date.now()).venue;
+        this._nurturePrepCodes = buildTournamentPrepHints(venue, TOURNAMENT_PREP_TABLE).troops.map((p) => p.id);
         this._runCityHubAction('nurture');
+        this._nurturePrepCodes = null;
     }
 
     private _refreshTournament(): void {

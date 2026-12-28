@@ -171,6 +171,46 @@ export function tournamentPrepRecommendText(hints: TournamentPrepHints, table: T
     return `${tr('tournament.card.recommend', '先練這些：')}${body}`;
 }
 
+/** 武將兵種適性命中等級：A、B 算命中（generals.json 的 troopAptitude 為 A～D；AiTallySelection 缺適性時預設 B） */
+export const PREP_APTITUDE_HIT_GRADES: readonly string[] = ['A', 'B'];
+
+/** 適性鍵 → 兵種代碼：generals.json 用 ENGINEER，與 SortieDeploy.TROOP_TYPE_CODE（engineer → SIEGE）一致 */
+const APTITUDE_KEY_ALIAS: Readonly<Record<string, string>> = { ENGINEER: 'SIEGE' };
+
+/** 盾、長槍沒有自己的適性欄位，看步兵適性（與戰場 BattleAptitude 的對照一致） */
+const TROOP_APTITUDE_OF: Readonly<Record<string, string>> = { SHIELD: 'INFANTRY', PIKE: 'INFANTRY' };
+
+/**
+ * 武將的兵種適性是否對上任一推薦兵種（適性 A／B）。只看兵種：資料裡武將沒有火攻、控速等武將類型標籤，
+ * 所以「武將類型」不參與標記（PROG-2-10096）。
+ */
+export function aptitudeMatchesPrepTroops(aptitude: Readonly<Record<string, string>> | undefined, troopCodes: readonly string[]): boolean {
+    if (!aptitude || troopCodes.length === 0) return false;
+    const wanted = troopCodes.map((code) => TROOP_APTITUDE_OF[code] ?? code);
+    return Object.entries(aptitude).some(([key, grade]) => {
+        const upper = key.trim().toUpperCase();
+        const code = APTITUDE_KEY_ALIAS[upper] ?? upper;
+        return wanted.includes(code) && PREP_APTITUDE_HIT_GRADES.includes(String(grade).trim().toUpperCase());
+    });
+}
+
+/**
+ * 比賽後一行：這次陣容有沒有用到本屆推薦兵種，以及下次怎麼調。
+ * 註：賽事陣容只存武將 id（TournamentTeamSnapshot），沒有記錄實際出戰兵種，這裡以陣容武將的兵種適性判斷。
+ */
+export function tournamentLineupTroopNote(
+    troopCodes: readonly string[],
+    lineupAptitudes: ReadonlyArray<Readonly<Record<string, string>> | undefined>,
+    tr: PrepTranslate = identityPrepTranslate,
+): string {
+    if (troopCodes.length === 0) return tr('tournament.prep.lineupNone', '本屆沒有兵種推薦，陣容照戰力排。');
+    const names = troopCodes.map((code) => troopLabel(code, tr)).join('、');
+    const hit = lineupAptitudes.some((apt) => aptitudeMatchesPrepTroops(apt, troopCodes));
+    return hit
+        ? tr('tournament.prep.lineupHit', '陣容有推薦兵種：{0}（有武將適性 A／B），下次維持這個方向。', names)
+        : tr('tournament.prep.lineupMiss', '陣容沒有推薦兵種，下次報名前可先培育{0}適性 A／B 的武將。', names);
+}
+
 /** 競賽期收合的一行：`這屆主打：弓兵、水軍`；沒有兵種推薦回空字串 */
 export function tournamentCompetitionFocusText(hints: TournamentPrepHints, tr: PrepTranslate = identityPrepTranslate): string {
     if (hints.troops.length === 0) return '';

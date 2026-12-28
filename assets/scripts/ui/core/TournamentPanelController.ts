@@ -26,7 +26,7 @@ import {
     tournamentBossIntelLine, tournamentMatchStartLine, tournamentOpeningLine, tournamentPrepHintLine, tournamentSeasonEndLine, tournamentSeriesHeadline,
 } from '../../core/systems/TournamentScripts';
 import {
-    daysUntilCompetition, identityPrepTranslate, TOURNAMENT_PREP_TABLE, tournamentPrepCardLine, type PrepTranslate,
+    buildTournamentPrepHints, daysUntilCompetition, identityPrepTranslate, TOURNAMENT_PREP_TABLE, tournamentLineupTroopNote, tournamentPrepCardLine, type PrepTranslate,
 } from '../../core/systems/TournamentPrepHints';
 
 /** 月度場景賽規則用到的兵種碼（generals troopAptitude）與戰法標籤中文；暫定，待企劃定版（PROG-2-1717） */
@@ -93,6 +93,8 @@ export interface TournamentPanelDeps {
     monthlyHistory?: () => readonly MonthlyScenarioHistoryEntry[];
     /** i18n 翻譯（PROG-2-10096）；未提供時用 zhTW 原文 */
     tr?: PrepTranslate;
+    /** 武將的兵種適性（generals troopAptitude）；有提供時比賽後多一行本隊兵種是否命中推薦（PROG-2-10096） */
+    generalAptitude?: (generalId: string) => Readonly<Record<string, string>> | undefined;
 }
 
 export const MONTHLY_PLAY_REASON_LABEL: Record<MonthlyScenarioPlayReason, string> = {
@@ -181,8 +183,19 @@ export class TournamentPanelController {
             if (headline) lines.push(headline);
         }
         lines.push(seriesText(played.result));
+        const troopNote = this._lineupTroopNote(status);
+        if (troopNote) lines.push(troopNote);
         this._message = lines.join('\n');
         return true;
+    }
+
+    /** 比賽後一行：本隊有沒有用到本屆推薦兵種，與下次調整；沒接適性來源時不顯示 */
+    private _lineupTroopNote(status: Readonly<TournamentStatus>): string {
+        const lookup = this._deps.generalAptitude;
+        if (!lookup) return '';
+        const codes = buildTournamentPrepHints(status.venue, TOURNAMENT_PREP_TABLE).troops.map((p) => p.id);
+        const aptitudes = (status.team?.generals ?? []).map((id) => lookup(id));
+        return tournamentLineupTroopNote(codes, aptitudes, this._deps.tr ?? identityPrepTranslate);
     }
 
     /** 打一場月度場景賽（PROG-2-1754）：顯示得分、本月最佳與出戰名單；成功回 true */

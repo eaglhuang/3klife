@@ -81,6 +81,7 @@ import { getTacticTpCost } from '../../core/systems/SortieDeploy';
 import { learnTpCost } from '../../core/systems/FactorTacticLinkage';
 import { hasMatchingGreenFactor, tacticLearnThreshold, type TacticLearnBlock, type TacticLearnCheck } from '../../core/systems/TacticLearning';
 import { canAddToDeck, deckBlockedReason } from '../../core/systems/nurture/AcademyInstructorDeck';
+import { aptitudeMatchesPrepTroops } from '../../core/systems/TournamentPrepHints';
 import { tacticLoadoutCapacity } from '../../core/systems/TacticLoadout';
 import { battleIntelligenceOf } from '../../core/systems/BattleRoster';
 import { DELEGATE_POLICIES, DELEGATE_POLICY_LABEL, type DelegatePolicy } from '../../core/systems/AutoNurture';
@@ -287,6 +288,8 @@ export class NurtureFlowController {
     private _deckCandidates: MentorCard[] = [];
     /** 戰法列目前指到的戰法（本場靈感戰法清單的索引） */
     private _tacticIndex = 0;
+    /** 名將挑戰賽「去培育」進來時的本屆推薦兵種；空陣列＝原本順序、不標記（PROG-2-10096） */
+    private _prepCodes: readonly string[] = [];
 
     constructor(private readonly _deps: NurtureFlowDeps) {}
 
@@ -318,7 +321,18 @@ export class NurtureFlowController {
             const reported = roster.find((g) => g.id === this._report!.childId);
             if (reported && !list.some((g) => g.id === reported.id)) list.push(reported);
         }
-        return list;
+        if (this._prepCodes.length === 0) return list;
+        // 本屆推薦的排前面，其餘保持原順序
+        return [...list.filter((g) => this._isPrepMatch(g)), ...list.filter((g) => !this._isPrepMatch(g))];
+    }
+
+    /** 名將挑戰賽「去培育」進來時設定本屆推薦兵種；傳 null 或空陣列即恢復原順序、不標記 */
+    setPrepRecommend(troopCodes: readonly string[] | null): void {
+        this._prepCodes = troopCodes ?? [];
+    }
+
+    private _isPrepMatch(child: UnveilingGeneral): boolean {
+        return aptitudeMatchesPrepTroops(child.troopAptitude, this._prepCodes);
     }
 
     select(childId: string): void {
@@ -684,9 +698,10 @@ export class NurtureFlowController {
         const child = this._resolveSelected();
         const index = child ? list.findIndex((g) => g.id === child.id) : -1;
 
+        const prepMark = child && this._isPrepMatch(child) ? `　${this._tr('tournament.prep.mark', '本屆推薦')}` : '';
         const texts: Record<string, string> = {
             flowTitle: FATE_LORE_FLAGS.visible ? '血脈命鏡 · 培育' : '血脈培育',
-            flowPager: list.length > 0 ? `${index + 1} / ${list.length}` : '0 / 0',
+            flowPager: (list.length > 0 ? `${index + 1} / ${list.length}` : '0 / 0') + prepMark,
             flowNotice: this._notice,
             flowEmptyHint: this._deps.emptyHint?.() ?? this._tr('ui.nurture.flow_empty_hint', '目前沒有需要處理的子嗣。子嗣滿 5 歲開獎選宿命，滿 15 歲才能培育。'),
         };

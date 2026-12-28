@@ -1,0 +1,33 @@
+{
+  "task": "PROG-2-10096 培育畫面「本屆推薦」標記與名將挑戰賽比賽後兵種一行",
+  "requests": [
+    {
+      "key": "tournament.prep.mark",
+      "zhTW": "本屆推薦",
+      "screen": "培育畫面子嗣翻頁列（從名將挑戰賽去培育進來時）",
+      "maxWidth": 8,
+      "note": "兵種適性 A／B 命中本屆推薦兵種的子嗣，緊接在翻頁數字後"
+    },
+    {
+      "key": "tournament.prep.lineupHit",
+      "zhTW": "陣容有推薦兵種：{0}（有武將適性 A／B），下次維持這個方向。",
+      "screen": "名將挑戰賽比賽結果彈窗",
+      "maxWidth": 40,
+      "note": "比賽後一行：本隊命中推薦兵種，{0}＝推薦兵種名（頓號分隔）"
+    },
+    {
+      "key": "tournament.prep.lineupMiss",
+      "zhTW": "陣容沒有推薦兵種，下次報名前可先培育{0}適性 A／B 的武將。",
+      "screen": "名將挑戰賽比賽結果彈窗",
+      "maxWidth": 40,
+      "note": "比賽後一行：本隊未命中推薦兵種，{0}＝推薦兵種名（頓號分隔）"
+    },
+    {
+      "key": "tournament.prep.lineupNone",
+      "zhTW": "本屆沒有兵種推薦，陣容照戰力排。",
+      "screen": "名將挑戰賽比賽結果彈窗",
+      "maxWidth": 30,
+      "note": "比賽後一行：本屆沒有兵種推薦時"
+    }
+  ]
+}
