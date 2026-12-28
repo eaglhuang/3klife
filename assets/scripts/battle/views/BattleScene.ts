@@ -45,7 +45,7 @@ import { isResultNodeOpen, setRotateOverlaySuppressor } from '../../ui/core/Rota
 import { PORTRAIT_BATTLE_CAMERA_SWITCH } from '../shared/PortraitBattleCamera';
 import { setBattleFixedHeightPolicy } from '../../ui/core/AdaptiveResolution';
 import { PortraitBattlePan, buildRecenterButton, isPointOnUi } from './PortraitBattlePan';
-import { BIGHEAD_VIEW_SWITCH, initialBattleViewMode, loadBigHeadViewPref, saveBigHeadViewPref, toggleBattleViewMode, type BattleViewMode } from '../shared/BigHeadViewMode';
+import { bigHeadViewEnabled, initialBattleViewMode, isQaBattleSearch, loadBigHeadViewPref, saveBigHeadViewPref, toggleBattleViewMode, type BattleViewMode } from '../shared/BigHeadViewMode';
 import { buildBigHeadViewButton, setBigHeadViewButtonText } from './BigHeadViewButton';
 import { battleTr } from '../../core/managers/BattleTr';
 import { lifespanCommandForBattleKind } from '../../core/systems/LifespanWiring';
@@ -604,7 +604,7 @@ export class BattleScene extends Component {
       this.boardRenderer?.setDeployHintFaction(Faction.Player);
       setupCameraForBoard(this.node.scene!, this.getCanvasNode());
       if (PORTRAIT_BATTLE_CAMERA_SWITCH.enabled) this._attachPortraitPan();
-      if (BIGHEAD_VIEW_SWITCH.enabled) this._attachBigHeadView();
+      if (this._bigHeadViewGateOn()) this._attachBigHeadView();
       const labelCanvas = this.getCanvasNode();
       if (labelCanvas && !labelCanvas.getComponent(BattleLabelBatcher)) labelCanvas.addComponent(BattleLabelBatcher);
       this.unitRenderer =(ensureUnitRenderer(this.unitRenderer, this.node.scene, this.boardRenderer, this.getMainCamera(), canvas) ?? this.unitRenderer) as UnitRenderer;
@@ -926,10 +926,18 @@ export class BattleScene extends Component {
   /** 大頭版視角鈕（段①）：開關開時才接；開場視角依裝置偏好（直屏預設正面，橫屏斜角） */
   private _bigHeadViewMode: BattleViewMode = 'angled';
   private _bigHeadViewBtn: Node | null = null;
+  /** 視角鈕是否接上（開關預設關；QA 以 ?qaBattle=1 加已存的偏好啟用） */
+  private _bigHeadViewOn = false;
+
+  private _bigHeadViewGateOn(): boolean {
+    const search = (globalThis as any)?.window?.location?.search;
+    return bigHeadViewEnabled({ qaBattle: isQaBattleSearch(search), savedPref: loadBigHeadViewPref() });
+  }
 
   private _attachBigHeadView(): void {
     const canvas = this.getCanvasNode();
     if (!canvas || this._bigHeadViewBtn) return;
+    this._bigHeadViewOn = true;
     const vis = view.getVisibleSize();
     this._bigHeadViewMode = initialBattleViewMode(vis.height >= vis.width, loadBigHeadViewPref());
     this._bigHeadViewBtn = buildBigHeadViewButton(canvas, this._bigHeadViewLabel(), () => this._onBigHeadViewToggle());
@@ -945,7 +953,7 @@ export class BattleScene extends Component {
   private _onBigHeadViewToggle(): void {
     const c = this.sceneContext;
     const next = toggleBattleViewMode(this._bigHeadViewMode, {
-      enabled: BIGHEAD_VIEW_SWITCH.enabled,
+      enabled: this._bigHeadViewOn,
       busy: c.isAdvancingTurn || c.isDrainingCombatVisual || c.combatVisualQueue.length > 0,
     });
     if (next === this._bigHeadViewMode) return;

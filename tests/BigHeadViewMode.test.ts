@@ -5,6 +5,8 @@ import {
   BIGHEAD_VIEW_PREF_KEY,
   BIGHEAD_VIEW_BUTTON,
   BIGHEAD_VIEW_SWITCH,
+  bigHeadViewEnabled,
+  isQaBattleSearch,
   initialBattleViewMode,
   loadBigHeadViewPref,
   parseBattleViewPref,
@@ -118,8 +120,22 @@ export function createBigHeadViewModeSuite(): TestSuite {
     // 「回到我方」鈕中心 455、高 56，上緣 = 483（PortraitBattlePan.ts）；視角鈕下緣要在它上方
     assert.isTrue(BIGHEAD_VIEW_BUTTON.bottomInset - BIGHEAD_VIEW_BUTTON.height / 2 >= 483);
     const scene = read('assets/scripts/battle/views/BattleScene.ts');
-    assert.isTrue(scene.includes('if (BIGHEAD_VIEW_SWITCH.enabled) this._attachBigHeadView();'), '開關開時才接');
+    assert.isTrue(scene.includes('if (this._bigHeadViewGateOn()) this._attachBigHeadView();'), '開關或 QA 條件成立時才接');
+    assert.isTrue(scene.includes('enabled: this._bigHeadViewOn,'), '切換判斷要用實際接上的旗標（QA 啟用時也要能切）');
     assert.isTrue(read('assets/scripts/battle/views/BigHeadViewButton.ts').includes("new Node('BigHeadViewBtn')"));
+  });
+
+  suite.test('視角鈕啟用條件：預設關；正式遊玩即使有偏好也不接；QA 要 ?qaBattle=1 且已存偏好', () => {
+    assert.isFalse(bigHeadViewEnabled());
+    assert.isFalse(bigHeadViewEnabled({ savedPref: 'front' }));
+    assert.isFalse(bigHeadViewEnabled({ qaBattle: true, savedPref: null }));
+    assert.isTrue(bigHeadViewEnabled({ qaBattle: true, savedPref: 'front' }));
+    assert.isTrue(bigHeadViewEnabled({ switchOn: true }));
+    assert.isTrue(isQaBattleSearch('?qaBattle=1'));
+    assert.isTrue(isQaBattleSearch('?x=1&qaBattle=true'));
+    assert.isFalse(isQaBattleSearch('?qaBattle=0'));
+    assert.isFalse(isQaBattleSearch(''));
+    assert.isFalse(isQaBattleSearch(null));
   });
 
   suite.test('偏好不進遊戲存檔：視角模組與按鈕檔不碰存檔服務', () => {

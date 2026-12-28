@@ -69,3 +69,22 @@ export function saveBigHeadViewPref(mode: BattleViewMode): boolean {
     return false;
   }
 }
+
+/**
+ * 視角鈕要不要接上（QA 啟用用）。
+ * 開關預設關；只有網址帶 ?qaBattle=1 且裝置已存過視角偏好（QA 寫入 3klife.bigheadViewMode）才開，正式遊玩不受影響。
+ */
+export function bigHeadViewEnabled(options: { switchOn?: boolean; qaBattle?: boolean; savedPref?: BattleViewMode | null } = {}): boolean {
+  if (options.switchOn ?? BIGHEAD_VIEW_SWITCH.enabled) return true;
+  return options.qaBattle === true && options.savedPref != null;
+}
+
+/** 網址查詢字串是否帶 qaBattle=1（或 true），與 BattleScene 既有 QA 掛鉤同一判斷。 */
+export function isQaBattleSearch(search: string | null | undefined): boolean {
+  try {
+    const flag = new URLSearchParams(search ?? '').get('qaBattle');
+    return flag === '1' || flag === 'true';
+  } catch {
+    return false;
+  }
+}
