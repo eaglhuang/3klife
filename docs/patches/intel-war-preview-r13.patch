@@ -1,0 +1,215 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 9e3dd99d75..6df4d9ca55 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -22,7 +22,7 @@
+  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
+  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
+  */
+-import type { RumorOutcome } from '../systems/RumorOutcome';
++import { rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
+ import { RUMOR_TUNING } from '../systems/IntelService';
+ import type { IntelMemo } from '../systems/IntelService';
+ import {
+@@ -6406,6 +6406,20 @@ export class GameSession implements AcademyRecordPort {
+         return believed === undefined ? 1 : believed ? RUMOR_TUNING.believedEnemyFactor : RUMOR_TUNING.exposedEnemyFactor;
+     }
+ 
++    /**
++     * 照現在的局勢，下一季哪些諸侯會向玩家宣戰：和換季走同一條路（勢力成長 → 城破 → 諸侯出手，同一顆種子），
++     * 只讀不寫、不用本局亂數。買完情報後玩家自己改了局勢（外交、出征），結果可能不同。大地圖關著時回空。
++     */
++    public previewLordRaiders(): ReadonlySet<string> {
++        if (!worldTableOn()) return new Set();
++        const now = syncWorldTerritories(this._rivals, this._worldSave, this.playerHallMapSeat); // 同 rivals 讀取器，但不回寫
++        const player = { troops: this._military.cityTroops, food: this._military.food, gold: 0, territories: this._territories.length };
++        // 亂數給 1：只跳過舊式擲骰來犯（大地圖開著時本來就不出戰），勢力成長不靠亂數
++        const grown = advanceRivalSeason(dropOwnedRivalOfficers(now, this._permanentlyOwnedGeneralIds()), () => 1, player, this._rivalOfficers?.context).world;
++        const out = runWorldLordSeason(markFallenByCities(grown, this._worldSave), this._worldSave, this.playerHallMapSeat, this.nextSeasonIndex, this.clanUuid);
++        return new Set(out.events.flatMap((e) => (e.kind === 'warDeclared' && e.targetLordId === PLAYER_LORD_ID ? [e.lordId] : [])));
++    }
++
+     /** 放出去、下一季生效的假消息（鍵勢力 id），存檔 falseIntel */
+     public readonly falseIntel = new Map<string, PlantedIntel>();
+ 
+@@ -6618,6 +6632,7 @@ export class GameSession implements AcademyRecordPort {
+         const rivalEvents = due.filter((e) => !(e.kind === 'attack' && fooled(e.nationId)));
+         const foiledAttacks = new Set(due.filter((e) => e.kind === 'attack' && fooled(e.nationId)).map((e) => e.nationId));
+         this._rumorAftermath.clear();
++        this._rumorOutcomes = [];
+         for (const event of rivalEvents) {
+             // 母國牽掛（Q-SP2）：來犯的是配偶母國時，配偶照常可出戰，但心情與忠誠下降
+             this.beginHomeWar(event.nationId);
+@@ -10077,6 +10092,7 @@ export class GameSession implements AcademyRecordPort {
+             hallMissions: hallMissionReport ? { settled: hallMissionReport.settled, succeeded: hallMissionReport.succeeded } : null,
+             idleLines,
+             advisorIntel,
++            rumorLines: this._rumorOutcomes.map((o) => rumorOutcomeLine(o, nationDef(o.nationId)?.name ?? o.nationId, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args), services().i18n.locale)),
+             workLines: seasonWorkStoryLines(this._seasonWorkers(), previous),
+             population: { before: economyBase.population, after: this._cityEconomy.population },
+             morale: { before: economyBase.morale, after: this._cityEconomy.morale },
+diff --git a/assets/scripts/core/systems/IntelService.ts b/assets/scripts/core/systems/IntelService.ts
+index ecae1d5867..bcf583ffbf 100644
+--- a/assets/scripts/core/systems/IntelService.ts
++++ b/assets/scripts/core/systems/IntelService.ts
+@@ -89,6 +89,8 @@ export interface IntelPreviewInput {
+     readonly nationNames?: Readonly<Record<string, string>>;
+     readonly save: WorldStageSave;
+     readonly data?: WorldStageData;
++    /** 下一季會向玩家宣戰的諸侯（GameSession.previewLordRaiders） */
++    readonly raiders?: ReadonlySet<string>;
+ }
+ 
+ export const INTEL_PLAYER_ID = 'player';
+@@ -145,13 +147,17 @@ export function loadIntelPurchase(): IntelPurchaseData {
+ 
+ /** 下一季的預演事件（只讀：不改輸入、不套效果、不動 RNG 流以外的狀態）；種子與 GameSession 的季結算一致（未傳種子 = 0） */
+ export function previewNextSeason(input: IntelPreviewInput): readonly WorldEventInput[] {
+-    return directWorldStage({
++    const events: readonly WorldEventInput[] = directWorldStage({
+         season: input.nextSeason,
+         nations: input.nations,
+         ...(input.nationNames ? { nationNames: input.nationNames } : {}),
+         save: input.save,
+         ...(input.data ? { data: input.data } : {}),
+     }).events;
++    // 諸侯 AI 要宣戰的也算「下一季的動作」；天下大勢已經有同一件就不重複
++    const declaring = Array.from(input.raiders ?? []).filter((id) => !events.some((e) => e.nationId === id && e.kind === 'war' && e.targetNationId === INTEL_PLAYER_ID));
++    return declaring.length === 0 ? events : events.concat(declaring.map((nationId): WorldEventInput => (
++        { season: input.nextSeason, kind: 'war', source: 'ai', nationId, targetNationId: INTEL_PLAYER_ID, message: '' })));
+ }
+ 
+ /** 固定的「說不準」判定：同季同國同檔每次結果相同，重買不會洗出新結果 */
+diff --git a/assets/scripts/core/systems/SeasonReportSections.ts b/assets/scripts/core/systems/SeasonReportSections.ts
+index a5633e80e6..dab1ef3009 100644
+--- a/assets/scripts/core/systems/SeasonReportSections.ts
++++ b/assets/scripts/core/systems/SeasonReportSections.ts
+@@ -75,6 +75,8 @@ export interface SeasonReportInput {
+     idleLines?: readonly string[];
+     /** 軍師本季回報的情報量（抓俘虜關閉時）；0 或沒有時省略 */
+     advisorIntel?: number;
++    /** 本季見分曉的假消息 */
++    rumorLines?: readonly string[];
+     /** 武將上班紀事，一人一行（GeneralWorkStory）；沒有時省略 */
+     workLines?: readonly string[];
+     population: { before: number; after: number };
+@@ -149,7 +151,7 @@ export function buildPopulationLines(input: Pick<SeasonReportInput, 'population'
+ /** 組季報區段；沒內容的區段不列入回傳。順序固定：本季行動、人口與民心、武將心聲。 */
+ export function buildSeasonReportSections(input: SeasonReportInput): SeasonReportSection[] {
+     const sections: SeasonReportSection[] = [];
+-    const actions = buildActionLines(input);
++    const actions = [...(input.rumorLines ?? []), ...buildActionLines(input)];
+     if (actions.length > 0) sections.push({ id: 'actions', title: '本季行動', lines: actions });
+     const population = buildPopulationLines(input);
+     if (population.length > 0) sections.push({ id: 'population', title: '人口與民心', lines: population });
+diff --git a/assets/scripts/ui/coreux/IntelPurchaseModel.ts b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+index 1394172017..b589bec03a 100644
+--- a/assets/scripts/ui/coreux/IntelPurchaseModel.ts
++++ b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+@@ -51,6 +51,8 @@ export interface IntelShopPort {
+     /** 扣銀兩；不足回 false */
+     pay: (amount: number) => Promise<boolean>;
+     save: () => WorldStageSave;
++    /** 下一季會向玩家宣戰的諸侯；沒給＝只看天下大勢 */
++    raiders?: () => ReadonlySet<string>;
+     /** 下一季序號 */
+     nextSeason: () => number;
+     locale: () => string;
+@@ -145,7 +147,7 @@ export async function purchaseIntel(
+     // 買過更高或同一檔：免費重看
+     if (memo && (!offer || offer.due <= 0)) return { ok: true, lines: memo.lines };
+     const result = buyIntel({
+-        nationId, tierId, wallet: { spend: () => true }, nextSeason: port.nextSeason(), nations, nationNames: names, save: port.save(),
++        nationId, tierId, wallet: { spend: () => true }, nextSeason: port.nextSeason(), nations, nationNames: names, save: port.save(), ...(port.raiders ? { raiders: port.raiders() } : {}),
+     });
+     if (!offer || !result.ok) return { ok: false, reason: 'unavailable' };
+     // 補差額卻沒有比已知多就不收錢
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+index b9f333ee7d..73c7a589ac 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+@@ -142,6 +142,7 @@ function intelPortOf(s: () => GameSession): IntelShopPort {
+         pay: async (amount) => (await services().api.cmd('wallet.spend', { currency: 'silver', amount, reason: 'INTEL' })).ok,
+         save: () => s().worldStageSave,
+         nextSeason: () => s().nextSeasonIndex,
++        raiders: () => s().previewLordRaiders(),
+         locale: () => services().i18n.locale,
+     };
+ }
+diff --git a/tests/IntelLoop.test.ts b/tests/IntelLoop.test.ts
+index 92220303cc..058c889325 100644
+--- a/tests/IntelLoop.test.ts
++++ b/tests/IntelLoop.test.ts
+@@ -4,7 +4,8 @@
+ import { assert, TestSuite } from './TestRunner';
+ import { GameSession, GAME_SESSION_EVENTS, type RivalSeasonEventsPayload } from '../assets/scripts/core/managers/GameSession';
+ import { createRivalWorld, autoResolveBattle } from '../assets/scripts/core/systems/RivalNations';
+-import { RUMOR_TUNING } from '../assets/scripts/core/systems/IntelService';
++import { EMPTY_WORLD_STAGE_SAVE } from '../assets/scripts/core/systems/WorldStageTypes';
++import { buyIntel, RUMOR_TUNING } from '../assets/scripts/core/systems/IntelService';
+ import { rumorOutcomeLine } from '../assets/scripts/core/systems/RumorOutcome';
+ import { validatePlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
+ import { campaignBriefing } from '../assets/scripts/ui/scenes/lobby/LobbyRivalModel';
+@@ -96,6 +97,62 @@ export function createIntelLoopSuite(): TestSuite {
+         } finally { setWorldTableOnForTest(null); }
+     });
+ 
++    suite.test('宣戰預演＝換季真的發生；預演不改任何狀態、不抽本局亂數', async () => {
++        setWorldTableOnForTest(true);
++        try {
++            const session = new GameSession();
++            session.setAutoSave(false);
++            await session.setRivals(createRivalWorld());
++            (session as unknown as { _playerSeatId: string })._playerSeatId = 'sili'; // 這個根據地會被宣戰
++            let draws = 0;
++            session.setRandomSource(() => { draws++; return 0.5; });
++            let declared = 0;
++            for (let n = 0; n < 100; n++) {
++                const before = JSON.stringify(session.createSnapshot(new Date(0)));
++                const at = draws;
++                const predicted = Array.from(session.previewLordRaiders()).sort();
++                assert.equals(at, draws, '預演抽了亂數');
++                const now = session.createSnapshot(new Date(0)) as unknown as Record<string, unknown>;
++                const was = JSON.parse(before) as Record<string, unknown>;
++                assert.equals('', Object.keys(was).filter((k) => JSON.stringify(was[k]) !== JSON.stringify(now[k])).join(), '預演改了狀態');
++                await session.advanceSeason();
++                const happened = session.peekLordWorldEvents().flatMap((e) => (e.kind === 'warDeclared' && e.targetLordId === 'player' ? [e.lordId] : [])).sort();
++                assert.equals(happened.join(), predicted.join(), `第 ${session.gameTime.totalSeasonsElapsed} 季`);
++                declared += happened.length;
++            }
++            assert.isTrue(declared > 0, '前提：100 季內有諸侯向玩家宣戰');
++        } finally { setWorldTableOnForTest(null); }
++    });
++
++    suite.test('要宣戰的諸侯：120 檔說得出開戰、60 檔只說敵意、25 檔只說有動靜', () => {
++        const nations = createRivalWorld().nations;
++        const buy = (tierId: string, season: number) => {
++            const r = buyIntel({ nationId: 'wei', tierId, nextSeason: season, nations, save: EMPTY_WORLD_STAGE_SAVE, wallet: { spend: () => true }, raiders: new Set(['wei']) });
++            if (!r.ok) throw new Error(r.reason);
++            return r.report;
++        };
++        const spy = buy('spy', 5);
++        assert.isTrue(spy.direction === 'hostile' && spy.kinds!.includes('war') && spy.actions!.some((a) => a.kind === 'war' && a.targetNationId === 'player'));
++        let hostile = 0;
++        for (let season = 1; season <= 40; season++) {
++            const scout = buy('scout', season);
++            assert.isTrue(scout.kinds === undefined && scout.actions === undefined);
++            if (scout.direction === 'hostile') hostile++;
++            assert.isTrue(['moving', 'unknown'].includes(buy('rumor', season).direction));
++        }
++        assert.isTrue(hostile > 25, '60 檔大多說得出敵意');
++    });
++
++    suite.test('假消息結果進季報', async () => {
++        const session = await hostile(true);
++        setWorldTableOnForTest(false);
++        try {
++            const payload = await session.advanceSeason();
++            const actions = payload.seasonReportSections?.find((x) => x.id === 'actions')?.lines ?? [];
++            assert.isTrue(actions.some((l) => l.includes('信了假消息')), actions.join('/'));
++        } finally { setWorldTableOnForTest(null); }
++    });
++
+     suite.test('征伐畫面寫得出情報與假消息下場，各尺寸不出界', () => {
+         const lines = campaignBriefing({ nextSeasonIndex: 5, rumorAftermathOf: () => true, intelMemo: new Map([['5|wei', { tierId: 'scout', own: ['第5季', '怕是要找你的麻煩'], lines: [], report: { nationId: 'wei', season: 5, tierId: 'scout', reliable: true, direction: 'hostile' as const } }]]) }, 'wei', tr);
+         assert.equals('他們信了假消息，防備鬆了。|探子：怕是要找你的麻煩', lines.join('|'));
