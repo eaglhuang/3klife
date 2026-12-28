@@ -1,0 +1,127 @@
+diff --git a/assets/resources/data/encounters.json b/assets/resources/data/encounters.json
+index 11177f4b8a..6734161145 100644
+--- a/assets/resources/data/encounters.json
++++ b/assets/resources/data/encounters.json
+@@ -58,9 +58,7 @@
+         ["plain", "plain", "forest", "forest", "plain", "plain", "plain", "plain"]
+       ],
+       "enemyInitialDeployment": [
+-        { "type": "archer",   "lane": 0 },
+-        { "type": "infantry", "lane": 2 },
+-        { "type": "archer",   "lane": 4 }
++        { "type": "cavalry", "lane": 2 }
+       ]
+     },
+     {
+diff --git a/tests/Ch1Stage2Cavalry.test.ts b/tests/Ch1Stage2Cavalry.test.ts
+new file mode 100644
+index 0000000000..4bc170eb37
+--- /dev/null
++++ b/tests/Ch1Stage2Cavalry.test.ts
+@@ -0,0 +1,86 @@
++/**
++ * Ch1Stage2Cavalry — 第一章第 2 關（encounter-002 長板坡突圍）敵方部署改為「騎2」的資料測試
++ *
++ * 「騎2」定義（見 docs/reports/ch1-stage2-cavalry-1230.md）：敵方開場只剩一隊騎兵，落在第 2 路。
++ * 原版為 弓0、步2、弓4。敵將維持曹操，天氣 FOG 不變。
++ * 關卡文字（名稱、主題、對策）與偵查提示不得再提舊兵種（弓兵、步兵）。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++
++const ENCOUNTERS_PATH = path.join(__dirname, '..', 'assets', 'resources', 'data', 'encounters.json');
++const TIPS_PATH = path.join(__dirname, '..', 'assets', 'resources', 'data', 'battle-first-sight-tips.json');
++const OLD_TROOP_WORDS = ['弓', '步兵', '步卒'];
++
++interface Deploy { type: string; lane: number }
++interface EncounterRow {
++    id: string;
++    name?: string;
++    theme?: string;
++    enemyGeneralId?: string;
++    weather?: string;
++    requiredLoadout?: string[];
++    highlyRecommendedLoadout?: string[];
++    enemyInitialDeployment?: Deploy[];
++}
++
++function loadEncounters(): EncounterRow[] {
++    return (JSON.parse(fs.readFileSync(ENCOUNTERS_PATH, 'utf8')) as { encounters: EncounterRow[] }).encounters;
++}
++
++function stageTwo(): EncounterRow {
++    const row = loadEncounters().find((e) => e.id === 'encounter-002');
++    if (!row) throw new Error('encounters.json 缺 encounter-002');
++    return row;
++}
++
++/** 收集一筆關卡所有字串欄位（含陣列內的字串），用來檢查文字不提舊兵種。 */
++function stringsOf(value: unknown): string[] {
++    if (typeof value === 'string') return [value];
++    if (Array.isArray(value)) return value.flatMap(stringsOf);
++    if (value && typeof value === 'object') return Object.values(value).flatMap(stringsOf);
++    return [];
++}
++
++export function createCh1Stage2CavalrySuite(): TestSuite {
++    const suite = new TestSuite('Ch1Stage2Cavalry (第一章第 2 關騎2部署)');
++
++    suite.test('敵方開場部署只有一隊騎兵，落在第 2 路', () => {
++        const deploy = stageTwo().enemyInitialDeployment ?? [];
++        assert.equals(1, deploy.length);
++        assert.equals('cavalry', deploy[0].type);
++        assert.equals(2, deploy[0].lane);
++    });
++
++    suite.test('舊部署（弓0、步2、弓4）已移除，不再有弓兵或步兵', () => {
++        const types = (stageTwo().enemyInitialDeployment ?? []).map((d) => d.type);
++        assert.isFalse(types.includes('archer'));
++        assert.isFalse(types.includes('infantry'));
++    });
++
++    suite.test('敵將維持曹操，天氣維持霧（FOG）', () => {
++        const row = stageTwo();
++        assert.equals('cao-cao', row.enemyGeneralId ?? '');
++        assert.equals('FOG', row.weather ?? '');
++    });
++
++    suite.test('關卡文字（名稱、主題、對策）不再提弓兵或步兵', () => {
++        const row = stageTwo();
++        const text = stringsOf({ name: row.name, theme: row.theme, req: row.requiredLoadout, high: row.highlyRecommendedLoadout });
++        for (const word of OLD_TROOP_WORDS) {
++            assert.isTrue(text.every((s) => !s.includes(word)), `關卡文字仍含「${word}」`);
++        }
++    });
++
++    suite.test('偵查提示有騎兵的登場說明，且關卡兵種只會觸發騎兵提示', () => {
++        const tips = (JSON.parse(fs.readFileSync(TIPS_PATH, 'utf8')) as { tips: Array<{ kind: string; ref: string; message: string }> }).tips;
++        const cavalryTip = tips.find((t) => t.kind === 'troop' && t.ref === 'cavalry');
++        assert.isTrue(!!cavalryTip, '缺騎兵登場提示');
++        const types = new Set((stageTwo().enemyInitialDeployment ?? []).map((d) => d.type));
++        assert.equals(1, types.size);
++        assert.isTrue(types.has('cavalry'));
++    });
++
++    return suite;
++}
+diff --git a/tests/SpineSharedAtlas.test.ts b/tests/SpineSharedAtlas.test.ts
+index b5e639a6a5..814f2b1a2e 100644
+--- a/tests/SpineSharedAtlas.test.ts
++++ b/tests/SpineSharedAtlas.test.ts
+@@ -89,10 +89,13 @@ export function createSpineSharedAtlasSuite(): TestSuite {
+     const encounters = (require('../assets/resources/data/encounters.json') as { encounters: Array<{ id: string; enemyInitialDeployment: unknown }> }).encounters;
+     const needsSecond = (arts: string[]) => builder.splitGroups(arts.map(a => ({ name: `soldier_${a}_red` })))[1].length > 0;
+     // 第一張只裝基礎四兵種：遭遇表中只出現這些兵種的關卡，不得觸發第二張
+-    assert.isTrue(!needsSecond(['bow', 'infantry']), '長板坡突圍不需第二張');
++    // 長板坡突圍（騎2）：從資料取兵種，騎兵不進圖集（EXCLUDED），剩下的不得觸發第二張
++    const stageTwo = encounters.find(e => e.id === 'encounter-002');
++    assert.isTrue(!!stageTwo, '遭遇表應有 encounter-002');
++    assert.isTrue(!needsSecond(usage.artsOfEncounter(stageTwo).filter(a => !/cavalry|mount/.test(a))), '長板坡突圍不需第二張');
+     assert.isTrue(!needsSecond(['engineer', 'infantry', 'shield']), '年終守城・初不需第二張');
+     assert.isTrue(needsSecond(['spear', 'infantry']), '含槍兵才需第二張');
+-    const firstOnly = encounters.filter(e => !needsSecond(usage.artsOfEncounter(e)));
++    const firstOnly = encounters.filter(e => !needsSecond(usage.artsOfEncounter(e).filter(a => !/cavalry|mount/.test(a))));
+     assert.isTrue(firstOnly.length >= 5, `遭遇表中至少 5 關只需第一張（實際 ${firstOnly.length}）`);
+   });
+ 
