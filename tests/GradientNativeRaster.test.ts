@@ -179,7 +179,8 @@ export function createGradientNativeRasterSuite(): TestSuite {
     });
 
     suite.test('線性漸層（含透明度、圓角、邊框）：平均誤差 ≤2/255', () => {
-        const err = compareNativeVsLoop(g => g.setLinearGradient(180, [
+        // 角度取 179.9（非嚴格直向）：嚴格直向的圓角邊框走窄版畫法（_rasterizeSlim，不經原生），這裡要驗的是原生底色加圓角與邊框
+        const err = compareNativeVsLoop(g => g.setLinearGradient(179.9, [
             { color: new Color(255, 255, 255, 230), offset: 0 }, { color: new Color(30, 20, 10, 40), offset: 1 },
         ], { cornerRadius: 24, borderWidth: 3, borderColor: new Color(212, 175, 55, 255) }));
         assert.isTrue(err <= 2, `平均誤差 ${err.toFixed(3)} 需 ≤2`);

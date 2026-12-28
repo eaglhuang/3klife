@@ -3171,7 +3171,7 @@ export class LobbyScene extends Component {
         const i18n = services().i18n;
         const params = guard.messageParams ?? {};
         const speech = guard.messageKey === 'ui.academy.empty_guard.too_young_home_desc'
-            ? i18n.tr(guard.messageKey, '當家目前約 {0} 歲，入學需滿 {1} 歲。每 4 季長 1 歲，大約還要 {2} 季才能報名。別急，先回府陪陪孩子吧！', String(params.currentAge ?? 0), String(params.minAge ?? 0), String(params.seasonsRemaining ?? 1))
+            ? i18n.tr(guard.messageKey, '孩子目前約 {0} 歲，入學需滿 {1} 歲。每 4 季長 1 歲，大約還要 {2} 季才能報名。別急，先回府陪陪他們吧！', String(params.currentAge ?? 0), String(params.minAge ?? 0), String(params.seasonsRemaining ?? 1))
             : i18n.t(guard.messageKey ?? 'ui.academy.empty_guard.no_child_desc', String(params.minAge ?? 0));
         const route = guard.actionRedirectRoute;
         this._guideQueue.enqueue({
