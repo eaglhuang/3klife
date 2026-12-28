@@ -1,0 +1,15 @@
+{
+  "task": "PROG-sortie-confirm-v65",
+  "note": "Translator-ready texts for PROG-sortie-confirm-v65.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "en": {
+      "sortie.noTally": "No tally yet. Draw a few at the Academy first."
+    },
+    "zh-CN": {
+      "sortie.noTally": "还没有虎符，先去学府抽几张吧。"
+    },
+    "ja": {
+      "sortie.noTally": "まだ虎符がありません。まずは学府で何枚か引いてきましょう。"
+    }
+  }
+}

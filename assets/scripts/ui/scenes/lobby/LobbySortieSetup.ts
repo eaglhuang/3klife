@@ -311,6 +311,11 @@ export async function openFirstBattleLoadout(ctx: LobbySortieSetupContext): Prom
  * 大廳「出征編組」入口開的視窗不帶旗標，確認只關窗、不進戰場（規格 §7.2-4）。
  */
 export function confirmSortieSetup(ctx: LobbySortieSetupContext): void {
+    // 同一閘門：沒有可出戰的卡組（deck 空）不關窗、不進戰場，提示已在通知列
+    if (ctx.sortie && !ctx.sortie.canConfirmSortie()) {
+        refreshSortieSetup(ctx);
+        return;
+    }
     closeSortieSetup(ctx);
     if (!ctx.sortieFromBattleEntry) return;
     ctx.sortieFromBattleEntry = false;

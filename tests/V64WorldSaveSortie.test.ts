@@ -117,12 +117,19 @@ export function createV64WorldSaveSortieSuite(): TestSuite {
             assert.equals(JSON.stringify(EXPECTED_SORTIE), JSON.stringify(strip), `底列可出戰：${strip.join(',')}`);
         }));
 
-        suite.test(`[${tag}] (c) 主將 zhang-fei 可出戰，出戰鈕可按`, () => withFlag(true, async () => {
+        suite.test(`[${tag}] (c) 主將 zhang-fei 可出戰，有卡組時出戰鈕可按`, () => withFlag(true, async () => {
             const session = await loadV64(file);
             assert.equals(COMMANDER, session.leadGeneralId ?? '');
             const check = session.checkSortieDeployable(COMMANDER);
             assert.isTrue(check.eligible, `不可出戰原因：${check.reasons.join(',')}`);
-            const view = controllerFor(session).getView();
+            // 出戰鈕的閘門要求 deck 非空（空 deck 見 (d)）；直接補卡組，不走一鍵最佳（它會換主將）
+            const granted = buildAiTallyPool(buildTallyCardCatalog()).slice(0, 4);
+            await session.registerTallyCards(granted);
+            const ids = granted.map((c) => c.templateId);
+            await session.setDeck(ids, Array.from(buildTallyCardCatalog().keys()));
+            assert.isTrue(session.deck.length > 0, '測試前提：deck 非空');
+            const ctrl = controllerFor(session);
+            const view = ctrl.getView();
             assert.equals(COMMANDER, view.commanderId ?? '');
             assert.isTrue(view.enabled.btnConfirmSortie === true, '出戰鈕應可按');
         }));
