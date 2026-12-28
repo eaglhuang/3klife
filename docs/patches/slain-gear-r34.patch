@@ -1,0 +1,102 @@
+diff --git a/assets/resources/data/gear-bind.json b/assets/resources/data/gear-bind.json
+index 7d294cffbb..00fbf0965d 100644
+--- a/assets/resources/data/gear-bind.json
++++ b/assets/resources/data/gear-bind.json
+@@ -1,10 +1,10 @@
+ {
+   "provisional": true,
+-  "note": "?gearBind=1 分解裝備退什麼（暫定等裁）。換裝分解與倉庫手動分解同表，避免穿上再換比直接分解劃算；material 是竹簡件數，silver 是家族銀兩。普通裝備倉庫手動分解照舊 1 件竹簡、換裝時不退。",
++  "note": "?gearBind=1 分解裝備退什麼（暫定等裁）。換裝分解與倉庫手動分解同表，避免穿上再換比直接分解劃算；material 是竹簡件數，silver 是家族銀兩。銀兩不得高於取得成本；現在裝備都是掉落免費取得，所以先填 0（有付費來源或裁定後再填）。普通裝備倉庫手動分解照舊 1 件竹簡、換裝時不退。",
+   "refund": {
+     "N": { "material": 0, "silver": 0 },
+     "R": { "material": 2, "silver": 0 },
+-    "SR": { "material": 4, "silver": 50 },
+-    "SSR": { "material": 8, "silver": 100 }
++    "SR": { "material": 4, "silver": 0 },
++    "SSR": { "material": 8, "silver": 0 }
+   }
+ }
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 2ab87f7d6e..d16a1d022f 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -6503,7 +6503,7 @@ export class GameSession implements AcademyRecordPort {
+         return { line: `${captive.name} 已斬首。`, gearLines };
+     }
+ 
+-    /** 斬首結算：離開俘虜清單、標陣亡入冊走死亡歸檔、名聲與邦交下降、親友結仇。最後存一次檔 */
++    /** 斬首結算：離開俘虜清單、標陣亡入冊、名聲與邦交下降、親友結仇。最後存一次檔 */
+     private async _executeCaptive(targetUid: string, target: unknown, factionId: string | undefined, rarity: PowRarity, tallyId?: string): Promise<string[]> {
+         const general = target as GeneralConfig;
+         const season = this._clock.state.totalSeasonsElapsed;
+@@ -6526,9 +6526,8 @@ export class GameSession implements AcademyRecordPort {
+         // F 線裝備掉落（?gearBind=1）；沒有這支就沒有掉落
+         const gear = (this as unknown as { grantSlainGeneralGear?(r: { generalId: string; nationId: string; season: number; fame: number; cause: 'beheaded' }): string[] })
+             .grantSlainGeneralGear?.({ generalId: targetUid, nationId: factionId ?? '', season, fame: (general as { fame?: number }).fame ?? 0, cause: 'beheaded' }) ?? [];
+-        const before = this._roster.getAll().slice();
++        // 斬首敵將不走死亡歸檔：不出英靈卡、虎符，只拿上面的裝備
+         this.enrollGenerals([{ ...general, status: GENERAL_STATUS_DEAD }]);
+-        await this._archiveBattleDeaths(before, this._roster.getAll().slice());
+         const nation = factionId ? this._rivals.nations.find((n) => n.id === factionId) : undefined;
+         if (nation) {
+             this._rivals = { nations: this._rivals.nations.map((n) => (n.id === nation.id ? { ...n, relation: Math.max(-100, n.relation - POW_FOUR_TUNING.beheadRelationLoss) } : n)) };
+diff --git a/tests/GearBind.test.ts b/tests/GearBind.test.ts
+index 8d9171b3d5..7fde65a732 100644
+--- a/tests/GearBind.test.ts
++++ b/tests/GearBind.test.ts
+@@ -106,10 +106,10 @@ export function createGearBindSuite(): TestSuite {
+         assert.equals(before, bamboo(off));
+     });
+ 
+-    suite.test('退還依稀有度：N 不退、R 退材料、SR/SSR 材料加銀兩；手動分解同表', async () => {
++    suite.test('退還依稀有度：N 不退、R 以上退材料、掉落免費取得所以不退銀兩；手動分解同表', async () => {
+         assert.equals(0, gearBindRefundOf('N').material + gearBindRefundOf('N').silver + gearBindRefundOf('UNSET').material);
+         assert.isTrue(gearBindRefundOf('R').material > 0 && gearBindRefundOf('R').silver === 0);
+-        for (const q of ['SR', 'SSR']) assert.isTrue(gearBindRefundOf(q).material > 0 && gearBindRefundOf(q).silver > 0);
++        for (const q of ['SR', 'SSR']) assert.isTrue(gearBindRefundOf(q).material > 0 && gearBindRefundOf(q).silver === 0);
+         for (const rarity of ['N', 'R', 'SR']) {
+             const session = sessionWith([gear('old', rarity, { equippedBy: 'g1', slotId: 'WEAPON' }), gear('new', 'R'), gear('spare', rarity)]);
+             await withBind(() => {
+@@ -127,7 +127,7 @@ export function createGearBindSuite(): TestSuite {
+         const paid: number[] = [];
+         const records = [gear('old', 'SR', { equippedBy: 'g1', slotId: 'WEAPON' }), gear('new', 'R')];
+         const pick = new GearSlotPickController({
+-            records: () => records, generalUid: () => 'g1', bound: () => true, refundOf: () => gearBindRefundOf('SR'),
++            records: () => records, generalUid: () => 'g1', bound: () => true, refundOf: () => ({ material: 4, silver: 50 }),
+             paySilver: (n: number) => paid.push(n), equip: () => ({ ok: true, records: [] }),
+             decompose: () => ({ ok: true, material: { itemId: 'x', amount: 4 } }),
+         } as never);
+@@ -140,7 +140,7 @@ export function createGearBindSuite(): TestSuite {
+         pick.toggleManage();
+         pick.choose(0);
+         pick.decomposeSelected();
+-        assert.equals(`${gearBindRefundOf('SR').silver},${gearBindRefundOf('SR').silver}`, paid.join());
++        assert.equals('50,50', paid.join());
+     });
+ 
+     suite.test('舊的鎖定：不換、不分解、講原因', async () => {
+diff --git a/tests/PowFour.test.ts b/tests/PowFour.test.ts
+index 1d47f798df..7478ee6252 100644
+--- a/tests/PowFour.test.ts
++++ b/tests/PowFour.test.ts
+@@ -149,5 +149,20 @@ export function createPowFourSuite(): TestSuite {
+         assert.equals(1, session.prison.pending.length);
+     }));
+ 
++    suite.test('斬首敵將不歸檔、不出英靈卡與虎符', () => withFlag(async (session) => {
++        const archived: string[] = [];
++        session.setLifecycle({ archiveFallen: async (_r: unknown, ids: string[]) => { archived.push(...ids); } } as never);
++        const famed = person('foe', 30, { characterCategory: 'famed', templateId: 'foe' });
++        session.setGeneralTemplates([famed]);
++        await session.capturePrisoner(famed, undefined);
++        const tallies = Object.keys(session.tallyCards).length;
++        const rows = session.inventoryRecords.length;
++        assert.isTrue((await session.resolvePrisoner('foe', 'behead'))!.executed === true);
++        assert.equals(0, archived.length);
++        assert.equals(tallies, Object.keys(session.tallyCards).length);
++        assert.equals(rows, session.inventoryRecords.length);
++        assert.equals(0, session.consumeDualCardSettlements().length);
++    }));
++
+     return suite;
+ }
