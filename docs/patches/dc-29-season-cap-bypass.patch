@@ -1,0 +1,71 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 6c0a1d2f7..8524a7a7e 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -1559,6 +1559,15 @@ export class GameSession implements AcademyRecordPort {
+         this._friendshipSeason = recordSeasonDelta(this._friendshipSeason, this._clock.state.totalSeasonsElapsed, generalId, actual);
+     }
+ 
++    /** 送禮好感的其他入口（學府相遇、夫妻好感）也吃每季上限；回傳實際變動量 */
++    private _addSeasonalGiftAffection(generalId: string, delta: number, reason: string): number {
++        const before = this._femaleSystem.giftAffection[generalId] ?? 0;
++        this._femaleSystem = giftToFemale(this._femaleSystem, generalId, this._allowSeasonFriendship(generalId, delta, reason));
++        const actual = (this._femaleSystem.giftAffection[generalId] ?? 0) - before;
++        this._recordSeasonFriendship(generalId, actual, reason);
++        return actual;
++    }
++
+     private _noticeSeasonFull(generalId: string): void {
+         const key = `${this._clock.state.totalSeasonsElapsed}|${generalId}`;
+         if (this._seasonFullNoticed.has(key)) return;
+@@ -4708,9 +4717,7 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 獎勵框架 spouseBond 效果入帳：夫妻好感加減（沿用送禮好感 0～100），回傳實際增量 */
+     public grantSpouseBond(motherId: string, delta: number): number {
+-        const before = this._femaleSystem.giftAffection[motherId] ?? 0;
+-        this._femaleSystem = giftToFemale(this._femaleSystem, motherId, delta);
+-        return (this._femaleSystem.giftAffection[motherId] ?? 0) - before;
++        return this._addSeasonalGiftAffection(motherId, delta, 'spouseBond');
+     }
+ 
+     /** 獎勵框架 prenatalNickname 效果入帳：本次待產的高階小名權重增量（與胎教祈福共用同一筆紀錄） */
+@@ -7561,7 +7568,7 @@ export class GameSession implements AcademyRecordPort {
+             const key = offset >= 0 ? keys[offset + i] : `${i}|${write.generalId}|${write.giftValue}`;
+             if (appliedBefore.has(key) || this._outingBondAppliedKeys.has(key)) return;
+             this._outingBondAppliedKeys.add(key);
+-            this._femaleSystem = giftToFemale(this._femaleSystem, write.generalId, write.giftValue);
++            this._addSeasonalGiftAffection(write.generalId, write.giftValue, 'outing');
+         });
+         return { ...record, committed: { ...committed, outingBondFavorWrites: [] } };
+     }
+diff --git a/tests/SeasonCapBypass.test.ts b/tests/SeasonCapBypass.test.ts
+new file mode 100644
+index 000000000..c3d3d1de7
+--- /dev/null
++++ b/tests/SeasonCapBypass.test.ts
+@@ -0,0 +1,25 @@
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { assert, TestSuite } from './TestRunner';
++import { withFreshSingletons } from './CostCrashRig';
++
++export function createSeasonCapBypassSuite(): TestSuite {
++    const suite = new TestSuite('SeasonCapBypass 每季好感上限補漏');
++
++    suite.test('夫妻好感加成吃每季 20，和送禮共用額度；回傳實際增量', () => withFreshSingletons(async () => {
++        const session = new GameSession(1);
++        session.giftFemale('g1', 15);
++        assert.equals(5, session.grantSpouseBond('g1', 12));
++        assert.equals(0, session.grantSpouseBond('g1', 12));
++        assert.equals(-5, session.grantSpouseBond('g1', -5));
++        assert.equals(5, session.grantSpouseBond('g1', 12));
++    }));
++
++    suite.test('學府外出相遇的好感寫入吃每季 20', () => withFreshSingletons(async () => {
++        const session = new GameSession(1);
++        const apply = (session as unknown as { _applyOutingBondWrites(r: unknown): unknown })._applyOutingBondWrites.bind(session);
++        apply({ committed: { outingBondFavorWrites: [{ generalId: 'g2', giftValue: 18 }, { generalId: 'g2', giftValue: 6 }], outingBondWriteKeys: ['a', 'b'] } });
++        assert.equals(20, session.femaleSystemState.giftAffection['g2']);
++    }));
++
++    return suite;
++}
