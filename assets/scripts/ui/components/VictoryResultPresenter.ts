@@ -12,6 +12,7 @@
  */
 import type { BattleVictoryResultConfig, VictoryExpResult, VictoryRewards } from '../../core/systems/BattleVictoryRewards';
 import { CAREER_EP_MAX } from '../../core/systems/CareerEp';
+import { captionWidth } from './BattleButtonTheme';
 
 /** 翻譯函式（與 services().i18n.t 同形）；缺鍵時呼叫端自行處理 */
 export type VictoryTranslate = (key: string, params?: Record<string, string | number>) => string;
@@ -246,6 +247,51 @@ export function victoryReportText(rows: readonly VictoryReportRow[] | null | und
         .filter((row) => row.value.trim() !== '')
         .map((row) => (row.key ? `${row.key}：${row.value}` : row.value));
     return lines.length > 0 ? lines.join('\n') : null;
+}
+
+/** 結算鈕文字排版結果：lines 最多兩行；font 若小於原字級表示已縮字；fits=false 表示縮到下限仍超寬 */
+export interface ResultButtonTextFit { lines: string[]; font: number; fits: boolean }
+
+const BUTTON_GLYPH_PREFIX = '▸';
+/** 行首不可出現的收尾標點（右括號、頓號、逗號…） */
+const NO_LINE_START_BUTTON = '）)、，,。.」』!?！？';
+/** 行尾不可出現的開頭括號 */
+const NO_LINE_END_BUTTON = '（(「『';
+
+function isLatinChar(ch: string): boolean {
+    return /[A-Za-z0-9'’-]/.test(ch);
+}
+
+/** 兩行切法：可切的位置是字與字之間，但不切進拉丁字中間，「▸」不單獨成行、不與下一個詞分開 */
+function bestTwoLineSplit(text: string, boxWidth: number, font: number): { lines: string[]; widest: number } | null {
+    const chars = Array.from(text);
+    let best: { lines: string[]; widest: number } | null = null;
+    for (let i = 1; i < chars.length; i++) {
+        if (isLatinChar(chars[i - 1]) && isLatinChar(chars[i])) continue;
+        const left = chars.slice(0, i).join('').trimEnd();
+        const right = chars.slice(i).join('').trimStart();
+        if (!left || !right) continue;
+        if (left === BUTTON_GLYPH_PREFIX || left.endsWith(BUTTON_GLYPH_PREFIX)) continue;
+        if (NO_LINE_START_BUTTON.includes(right[0]) || NO_LINE_END_BUTTON.includes(left.slice(-1))) continue;
+        const widest = Math.max(captionWidth(left, font), captionWidth(right, font));
+        if (!best || widest < best.widest) best = { lines: [left, right], widest };
+    }
+    return best;
+}
+
+/**
+ * 結算鈕文字（戰報、再來一場、返回首頁…）：一行放得下就一行；放不下平均分兩行（切在兩行最寬最小的位置）。
+ * 兩行仍超寬才縮字級，縮到 minFont 為止；仍放不下就 fits=false，由呼叫端照實回報。
+ */
+export function fitResultButtonText(text: string, boxWidth: number, font: number, minFont: number): ResultButtonTextFit {
+    if (captionWidth(text, font) <= boxWidth) return { lines: [text], font, fits: true };
+    for (let f = font; f >= Math.max(1, Math.min(font, minFont)); f -= 1) {
+        const split = bestTwoLineSplit(text, boxWidth, f);
+        if (split && split.widest <= boxWidth) return { lines: split.lines, font: f, fits: true };
+    }
+    const floor = Math.max(1, Math.min(font, minFont));
+    const split = bestTwoLineSplit(text, boxWidth, floor);
+    return { lines: split ? split.lines : [text], font: floor, fits: false };
 }
 
 /**

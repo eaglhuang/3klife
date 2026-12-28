@@ -15,7 +15,8 @@ import type { UITemplateBinder } from '../core/UITemplateBinder';
 import { borrowGeneralAvatar, borrowGeneralPortrait } from '../core/GeneralAvatarLoader';
 import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
 import type { VictoryResultPresentation } from './VictoryResultPresenter';
-import { planVictoryReportPanel, VICTORY_EXP_VISIBLE_MAX } from './VictoryResultPresenter';
+import { fitResultButtonText, planVictoryReportPanel, VICTORY_EXP_VISIBLE_MAX } from './VictoryResultPresenter';
+import { currentScreenCssScale } from '../core/ReadableText';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { planVictoryCelebration, type VictoryConfettiConfig, type VictoryPosePlan } from '../../core/systems/VictoryCelebrationPlan';
 import victoryResultConfigJson from '../../../resources/data/battle-victory-result.json';
@@ -51,6 +52,13 @@ const NOTE_NEAR = '#FFD24A';
 const HERO_GLOW_NODE = 'HeroGlow';
 /** 結算窗開啟後延遲多久開始慶祝（秒）：等 Widget 對齊出正確尺寸，約與規格 0.2 秒起彩帶一致 */
 const CELEBRATE_DELAY_SEC = 0.1;
+/** 結算鈕：文字框比鈕寬每邊少留的px */
+const RESULT_BUTTON_TEXT_PAD = 8;
+/** 結算鈕（需要時換成平均兩行） */
+const RESULT_BUTTON_IDS = ['btnReportToggle', 'btnAgain', 'btnHome', 'lootMore'] as const;
+/** 結算鈕字級下限（CSS px）；同 PremiumResultPopupSkin 的 MIN_FONT_CSS_PX */
+const RESULT_BUTTON_MIN_CSS = 11;
+
 /** 直式戰報面板上下留白（與版面 ReportText 的 top/bottom 一致） */
 const REPORT_PADDING_PORTRAIT = 28;
 
@@ -95,6 +103,10 @@ export class VictoryResultComposite extends CompositePanel {
     private _nextStepText: string | null = null;
     /** 戰報（首功、勝因）文字；null＝沒有戰報，折疊鈕藏起來（Issue #4849） */
     private _reportText: string | null = null;
+    /** 結算鈕的原文（未換行），鈕寬或轉向改變時依此重排 */
+    private readonly _buttonSrc = new Map<string, string>();
+    /** 結算鈕的原字級（縮字後仍可回到原字級重排） */
+    private readonly _buttonFont = new Map<string, number>();
     /** 結算卡原本的列距；沒有建議時把預留高度平分進去 */
     private _cardBaseSpacing = -1;
 
@@ -500,6 +512,11 @@ export class VictoryResultComposite extends CompositePanel {
             if (holder && !holder.getComponent(Mask)) holder.addComponent(Mask).type = Mask.Type.GRAPHICS_ELLIPSE;
         }
         this._dressPremium(binder);
+        for (const id of RESULT_BUTTON_IDS) {
+            const label = binder.getNode(id)?.getComponentInChildren(Label) ?? null;
+            if (label && !this._buttonSrc.has(id)) this._buttonSrc.set(id, label.string);
+        }
+        this._fitButtons();
         this._bindClick('btnHome', () => this._handlers.onHome?.());
         this._bindClick('btnAgain', () => this._handlers.onAgain?.());
         this._bindClick('btnReportToggle', () => this._toggleReport());
@@ -525,6 +542,7 @@ export class VictoryResultComposite extends CompositePanel {
     /** 轉向或視窗改大小後由 ResultPopupComposite 呼叫 */
     fitSafeArea(): void {
         fitResultCardToSafeArea(this._binder?.getNode('victoryCard'));
+        this._fitButtons();
     }
 
     /** 設定戰報（首功、勝因）文字（已翻譯）；須在 show() 前呼叫。null＝沒有戰報。 */
@@ -656,8 +674,29 @@ export class VictoryResultComposite extends CompositePanel {
     }
 
     private _setButtonText(id: string, text: string): void {
-        const label = this._binder?.getNode(id)?.getComponentInChildren(Label) ?? null;
-        if (label && label.string !== text) label.string = text;
+        this._buttonSrc.set(id, text);
+        this._fitButton(id);
+    }
+
+    /** 結算鈕文字：原文記在 _buttonSrc，依鈕寬與字級換成「一行或平均兩行」（見 fitResultButtonText） */
+    private _fitButton(id: string): void {
+        const node = this._binder?.getNode(id) ?? null;
+        const label = node?.getComponentInChildren(Label) ?? null;
+        const src = this._buttonSrc.get(id);
+        if (!node || !label || src === undefined) return;
+        const width = (node.getComponent(UITransform)?.width ?? 0) - RESULT_BUTTON_TEXT_PAD * 2;
+        const base = this._buttonFont.get(id) ?? label.fontSize;
+        this._buttonFont.set(id, base);
+        // 字級下限：與 raiseResultFonts 同一把尺（最小可讀 11 CSS px）
+        const minFont = Math.min(base, Math.ceil(RESULT_BUTTON_MIN_CSS / currentScreenCssScale()));
+        const fit = fitResultButtonText(src, width, base, minFont);
+        const text = fit.lines.join('\n');
+        if (label.fontSize !== fit.font) label.fontSize = fit.font;
+        if (label.string !== text) label.string = text;
+    }
+
+    private _fitButtons(): void {
+        for (const id of RESULT_BUTTON_IDS) this._fitButton(id);
     }
 
     private _setActive(id: string, active: boolean): void {
