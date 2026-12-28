@@ -1,0 +1,105 @@
+From 6cef0032d363b1addbccb57f42e85799df770b14 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 19:27:07 +0000
+Subject: [PATCH] =?UTF-8?q?fix(save):=20=E5=9F=8E=E8=A8=98=E9=8C=84?=
+ =?UTF-8?q?=E4=B8=8A=E9=99=90=E5=8F=AA=E6=95=B8=E6=9C=89=E8=B3=87=E6=96=99?=
+ =?UTF-8?q?=E7=9A=84=E5=9F=8E=EF=BC=8C=E9=A0=90=E8=A8=AD=E5=9F=8E=E4=B8=8D?=
+ =?UTF-8?q?=E4=BD=94=E5=90=8D=E9=A1=8D?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- cityExtraWrite／cityExtraOf：先濾掉空城再截到 64 城（原本先截斷，空城會擠掉有資料的城）
+- 測試：預設城不寫、城數上限、存讀存一致、舊檔讀入（s=0 保留）
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKVqGcb42ZDo4Vw443w
+---
+ .../scripts/core/storage/SaveExtraFields.ts   |  8 +++-
+ tests/SaveExtraFields.test.ts                 | 42 +++++++++++++++++++
+ 2 files changed, 48 insertions(+), 2 deletions(-)
+
+diff --git a/assets/scripts/core/storage/SaveExtraFields.ts b/assets/scripts/core/storage/SaveExtraFields.ts
+index 4df32fdbea..6e5f52088f 100644
+--- a/assets/scripts/core/storage/SaveExtraFields.ts
++++ b/assets/scripts/core/storage/SaveExtraFields.ts
+@@ -169,8 +169,10 @@ export function cityExtraOf(raw: unknown): CityExtra | undefined {
+     const out: CityExtra = {};
+     const seen = new Set<string>();
+     let entries = 0;
+-    const cities = Object.keys(raw).filter(isCityId).sort().slice(0, SAVE_EXTRA_LIMITS.cityMax);
++    // 上限只數「有資料」的城：空城先濾掉再截斷，免得空城佔掉名額把有資料的城擠出去
++    const cities = Object.keys(raw).filter(isCityId).sort();
+     for (const city of cities) {
++        if (Object.keys(out).length >= SAVE_EXTRA_LIMITS.cityMax) break;
+         const row = raw[city];
+         if (!isObj(row)) continue;
+         const rec: CityRecord = {};
+@@ -202,8 +204,10 @@ export function cityExtraWrite(extra: CityExtra): CityExtraDisk | undefined {
+     const out: CityExtraDisk = {};
+     const seen = new Set<string>();
+     let entries = 0;
+-    const cities = Object.keys(extra).filter(isCityId).sort().slice(0, SAVE_EXTRA_LIMITS.cityMax);
++    // 上限只數「有寫出」的城（預設城不寫，不佔名額）
++    const cities = Object.keys(extra).filter(isCityId).sort();
+     for (const city of cities) {
++        if (Object.keys(out).length >= SAVE_EXTRA_LIMITS.cityMax) break;
+         const rec = extra[city];
+         const d: CityRecordDisk = {};
+         if (rec.appointments) {
+diff --git a/tests/SaveExtraFields.test.ts b/tests/SaveExtraFields.test.ts
+index df2a19bc0a..c9b2824c9a 100644
+--- a/tests/SaveExtraFields.test.ts
++++ b/tests/SaveExtraFields.test.ts
+@@ -206,6 +206,48 @@ export function createSaveExtraFieldsSuite(): TestSuite {
+         assert.isTrue(rows.length === 4);
+     });
+ 
++    suite.test('預設城不寫：空 o、全 0 成長的城整座不寫；只有 s=0 的城保留（有鍵＝打探過）', () => {
++        const zeros = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
++        assert.equals('{}', json(saveExtraWriteFields({ cityExtra: { a: { growth: zeros }, b: { appointments: {} } } })));
++        assert.equals('{"cityExtra":{"c":{"s":0}}}', json(saveExtraWriteFields({ cityExtra: { a: { growth: zeros }, c: { scouts: 0 } } })));
++        assert.equals('{}', json(cityExtraWrite({ a: { growth: zeros } }) ?? {}));
++    });
++
++    suite.test('城數上限只數寫得出的城：空城不佔 64 格（寫出與讀回都先濾掉空城再截斷）', () => {
++        const zeros = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
++        const extra: CityExtra = {};
++        for (let i = 0; i < 64; i++) extra[`a${String(i).padStart(2, '0')}`] = { growth: zeros };
++        extra.zz = { scouts: 1 };
++        assert.equals('zz', Object.keys(cityExtraWrite(extra) ?? {}).join());
++        const raw: Record<string, unknown> = {};
++        for (let i = 0; i < 64; i++) raw[`a${String(i).padStart(2, '0')}`] = { g: '00'.repeat(10) };
++        raw.zz = { s: 1 };
++        assert.equals('zz', Object.keys(cityExtraOf(raw) ?? {}).join());
++    });
++
++    suite.test('存→讀→存兩次完全一致（含預設城、s=0、p=[0,0]）', () => {
++        const zeros = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
++        const f: SaveExtraFields = {
++            cityExtra: {
++                a: { growth: zeros },
++                b: { scouts: 0 },
++                c: { stock: [0, 0] },
++                d: { appointments: { taishou: 'gen-d' }, growth: [5, 0, 0, 0, 0, 0, 0, 0, 0, 0], scouts: 2 },
++            },
++        };
++        const w1 = saveExtraWriteFields(f);
++        const w2 = saveExtraWriteFields(saveExtraFieldsOf(JSON.parse(json(w1))));
++        assert.equals(json(w1), json(w2));
++        assert.equals('{"cityExtra":{"b":{"s":0},"c":{"p":[0,0]},"d":{"o":{"0":"gen-d"},"g":"05' + '00'.repeat(9) + '","s":2}}}', json(w1));
++    });
++
++    suite.test('舊檔讀入：空 o、全 0 g 的城讀回為預設（不出現）；s=0 讀回為打探過（scouts 0）', () => {
++        const got = saveExtraFieldsOf({ cityExtra: { a: { o: {}, g: '00'.repeat(10) }, b: { s: 0 } } });
++        assert.equals('b', Object.keys(got.cityExtra ?? {}).join());
++        assert.equals(0, got.cityExtra?.b.scouts ?? -1);
++        assert.isTrue(saveExtraFieldsOf({ cityExtra: { a: { o: {}, g: '00'.repeat(10) } } }).cityExtra === undefined);
++    });
++
+     suite.test('版號不動：SAVE_VERSION_LATEST 仍為 1.3.0', () => {
+         assert.isTrue(source('core/storage/SaveVersion.ts').includes("'1.3.0'"));
+     });
+-- 
+2.43.0
+
