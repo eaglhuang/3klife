@@ -1,0 +1,533 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index e6c4b3451a..8c9c8e612b 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -37,13 +37,13 @@ import { appointmentsOfCityExtra, cityExtraForSave, clearLostCityAppointments, c
+ import { normalizeFameClaimed, resetSaveExtraForNewWorld, saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields, SAVE_EXTRA_LIMITS, type MountRecord } from '../storage/SaveExtraFields';
+ import { mountDefOf, mountOn, mountPersonId, MOUNT_RULES, type MountSource } from '../systems/mount/MountData';
+ import { acceptMount, assignMount, currentMountState, mountRecordsOf, mountStateOfRecords, rollMountOffer, setMountState, stableMountsOf, STABLE_HOLDER, unassignMount, type MountAssignResult, type MountOffer, type MountState } from '../systems/mount/MountStable';
+-import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScoutResult, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
++import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScoutResult, CityScoutText, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
+ import { buildCityStatusView, buildOfficerPostsView, officerCandidateViews } from '../systems/CityScreenViews';
+ import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome, type CityTributeCity } from '../systems/CityTribute';
+ import { appointOfficer, appointmentOfGeneral, applyOfficerMulToCities, fillEmptyOfficerPosts, liveAppointments, officerCityIncomeOf, officerPickerRows, officerPostGeneralOf, removeOfficer, officerChangeCheck, appointmentChanges, type OfficerChangeResult, type OfficerBusyResult, type OfficerCityIncome, type OfficerRosterInput } from '../systems/OfficerAppointModel';
+ import { officialFitOf, officialPostsOfCity, type OfficerAppointments, type OfficerPostCity, type OfficerPostGeneral } from '../systems/OfficerPostSuggest';
+ import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
+-import { listIntelTiers, rumorEnemyFactorOf } from '../systems/IntelService';
++import { buyIntel, intelText, listIntelTiers, rumorEnemyFactorOf } from '../systems/IntelService';
+ import type { IntelMemo } from '../systems/IntelService';
+ import {
+     SEASON_CAP_EXEMPT_REASONS, allowedSeasonDelta, emptySeasonFriendshipNet, isEmptySeasonFriendshipNet, normalizeSeasonFriendshipNet,
+@@ -620,7 +620,7 @@ import { allocateHallMapOwnership, normalizeHallMapOwnership, PLAYER_OWNER_ID, t
+ import { effectivePlayerSeat } from '../systems/OriginRegionPick';
+ import { seatBonusMultiplier, seatIncomeNote } from '../systems/SeatSpecialtyBonus';
+ import { advanceRivalSeason, attachRivalOfficers, autoResolveBattle, createRivalWorld, dropOwnedRivalOfficers, generalPower, nationDef, normalizeRivalWorld, type AutoBattleResult, type BattleGeneral, type RivalWorld } from '../systems/RivalNations';
+-import { homeCityId, publishWorldTable, setSavedWorldCities, worldTableOn, playerCityIds } from '../world/CityStartOwners';
++import { homeCityId, publishWorldTable, setSavedWorldCities, worldTableOn, worldTableView, playerCityIds } from '../world/CityStartOwners';
+ import { captureOwnerOnly, decodeCityOwners, materializeCityOwners, resolveCityOwnersOnLoad, startCityOwners, worldCityOwnersField, type CityOwnerMap } from '../world/WorldCityOwnerCode';
+ import { previewSearch } from '../systems/PreviewUrl';
+ import type { LordWorldEvent } from '../../shared/lords/WorldRules';
+@@ -8397,16 +8397,25 @@ export class GameSession implements AcademyRecordPort {
+         this._cityOwnedSeen = owned;
+     }
+ 
+-    /** 打探不能做的理由（沒有就是 null）：旗標關、不是城、自己的城、本季次數已滿；不看黃金 */
++    /** 打探不能做的理由（沒有就是 null）：旗標關、檔位不是 1～3、不是城、自己的城、本季次數已滿、無主之城只能 1 檔；不看黃金 */
+     private cityScoutRefusal(cityId: string, level: number = 1): string | null {
+         if (!cityTributeFlagged()) return 'city.scout.off';
+-        if (level !== 1) return 'city.scout.level';
++        if (!Number.isInteger(level) || !listIntelTiers()[level - 1]) return 'city.scout.level';
+         if (!cityTributeCatalog(this.cityTributeHome()).has(cityId)) return 'city.scout.unknown';
+         if (this._playerCityList().includes(cityId)) return 'city.scout.own';
+         if (this.cityScoutCount(cityId) >= CITY_SCOUT_TUNING.perCitySeason) return 'city.scout.limit';
++        if (level !== 1 && this._scoutNationOf(cityId) === null) return 'city.scout.level';
+         return null;
+     }
+ 
++    /** 這座城的城主勢力（大地圖城主表，與畫面看到的一致）；玩家自己、無主、滅亡或不在諸侯名冊的都回 null */
++    private _scoutNationOf(cityId: string): string | null {
++        const fallen = new Set(this._rivals.nations.filter((n) => n.fallen).map((n) => n.id));
++        const owner = worldTableView(this.playerHallMapSeat, fallen)?.cityOwner[cityId];
++        if (!owner || owner === PLAYER_LORD_ID || fallen.has(owner)) return null;
++        return this._rivals.nations.some((n) => n.id === owner) ? owner : null;
++    }
++
+     /** 打探前的理由（沒有就是 null，不扣錢不記）：UI 先問這個，通過才走錢包扣檔位價，最後才呼叫 scoutCity */
+     public scoutRefusal(cityId: string, level: number = 1): string | null {
+         return this.cityScoutRefusal(cityId, level);
+@@ -8422,12 +8431,34 @@ export class GameSession implements AcademyRecordPort {
+     }
+ 
+     /**
+-     * 打探他家的城（CityScreenApi.scoutCity，?cityTribute=1）：只記次數，不扣錢。
+-     * 目前只開放 level 1（25 銀）；level 2、3 的城內容未定義，暫不開放，回 city.scout.level 且不扣不記。
++     * 打探他家的城（CityScreenApi.scoutCity，?cityTribute=1）：不扣錢；一次寫好「次數」與「城主的情報」（intelBought，只存本機）。
++     * 檔位 1／2／3 ＝ rumor／scout／spy（25／60／120 銀）；情報用 buyIntel 同一套結果（同季同國同檔＝同一份）。
++     * 同季同國已有同檔或更高的情報：不重買、不改記錄（不降級）；價格仍是檔位價，但情報部分不另收。
++     * 無主之城（沒有城主勢力）只開放 1 檔，只看城、沒有城主情報。
+      * 扣款由 UI port 走 wallet.spend（見 ui/city-tribute 的 purchaseCityScout），先於本方法；扣款失敗就不呼叫這裡。
+      */
+-    public scoutCity(cityId: string, level: number = 1): CityScoutResult {
+-        return this.recordCityScout(cityId, level);
++    public scoutCity(cityId: string, level: number = 1, text?: CityScoutText): CityScoutResult {
++        const refusal = this.cityScoutRefusal(cityId, level);
++        if (refusal) return { ok: false, reasonKey: refusal };
++        const nation = this._scoutNationOf(cityId);
++        const tier = listIntelTiers()[level - 1];
++        const season = this.nextSeasonIndex;
++        const key = nation === null ? null : intelKey(season, nation);
++        const held = key === null ? undefined : this.intelMemo.get(key);
++        const heldIndex = held ? listIntelTiers().findIndex((t) => t.id === held.tierId) : -1;
++        let memo: IntelMemo | null = null;
++        if (nation !== null && heldIndex < level - 1) {
++            const bought = buyIntel({
++                nationId: nation, tierId: tier.id, wallet: { spend: () => true }, nextSeason: season, nations: this._rivals.nations, save: this._worldStage, raiders: this.previewLordRaiders(),
++            });
++            if (!bought.ok) return { ok: false, reasonKey: 'city.scout.unknown' };
++            const built = text ? text(bought.report, tier) : { own: [intelText('intel.season').replace('{season}', String(season))], lines: [intelText('intel.season').replace('{season}', String(season))] };
++            memo = { tierId: tier.id, own: built.own.slice(), lines: built.lines.slice(), report: bought.report };
++        }
++        const r = this.recordCityScout(cityId, level);
++        if (!r.ok) return r;
++        if (memo && key !== null) this.intelMemo.set(key, memo);
++        return r;
+     }
+ 
+     /** 本季這座城已打探幾次（換季後為 0） */
+@@ -12319,7 +12350,7 @@ export class GameSession implements AcademyRecordPort {
+             cityExpView: (cityId) => this.cityExpView(cityId),
+             applyCityUpgrade: (cityId, largeType) => this.applyCityUpgrade(cityId, largeType),
+             scoutRefusal: (cityId, level) => this.scoutRefusal(cityId, level),
+-            scoutCity: (cityId, level) => this.scoutCity(cityId, level),
++            scoutCity: (cityId, level, text) => this.scoutCity(cityId, level, text),
+         };
+     }
+ 
+diff --git a/assets/scripts/core/systems/CityContract.ts b/assets/scripts/core/systems/CityContract.ts
+index 1f0d53dc0e..3aae9e703b 100644
+--- a/assets/scripts/core/systems/CityContract.ts
++++ b/assets/scripts/core/systems/CityContract.ts
+@@ -3,6 +3,7 @@
+  * 畫面由大地圖組實作，只讀這裡的 View、只呼叫 CityScreenApi；數值與公式之後再定。
+  * 字串欄位一律是顯示用繁中（已過 i18n）；id 欄位給程式判斷。
+  */
++import type { IntelReport, IntelTier } from './IntelService';
+ 
+ /** 規模：殘破小鎮、小城、中城、大城、都城 */
+ export type CityScale = 'ruined' | 'small' | 'middle' | 'large' | 'capital';
+@@ -145,9 +146,12 @@ export interface CityScreenApi {
+     applyCityUpgrade(cityId: string, largeType?: CityLargeType): CityUpgradeResult;
+     /** 打探前的理由（沒有就是 null，不扣錢不記）；UI 先問，通過才扣檔位價再呼叫 scoutCity */
+     scoutRefusal(cityId: string, level?: number): string | null;
+-    /** 打探他家的城（不能打探自己的城）；只記次數、不扣錢；目前只開放 level 1（其他回 city.scout.level）。成功回本季第幾次與檔位。reasonKey：city.scout.off／unknown／own／limit／level／no_silver */
+-    scoutCity(cityId: string, level?: number): CityScoutResult;
++    /** 打探他家的城（不能打探自己的城）；不扣錢（扣款在 UI port）。記次數，並記下城主勢力的同檔情報（intelBought）；檔位 1～3 ＝ 25／60／120 銀。text 是畫面組的情報文字（沒給用預設）。reasonKey：city.scout.off／unknown／own／limit／level／no_silver */
++    scoutCity(cityId: string, level?: number, text?: CityScoutText): CityScoutResult;
+ }
+ 
+ /** 打探結果（暫定規則見 city-exp.provisional.json 的 scout 與 intel-purchase.json 的檔位） */
+ export type CityScoutResult = { readonly ok: true; readonly count: number; readonly level: number } | { readonly ok: false; readonly reasonKey: string };
++
++/** 情報文字：同一份 IntelMemo 的 own／lines（語系由畫面決定，核心只記 report） */
++export type CityScoutText = (report: IntelReport, tier: IntelTier) => { readonly own: readonly string[]; readonly lines: readonly string[] };
+diff --git a/assets/scripts/ui/city-tribute/CityTributeTableModel.ts b/assets/scripts/ui/city-tribute/CityTributeTableModel.ts
+index ccdb0c0a3b..731700f953 100644
+--- a/assets/scripts/ui/city-tribute/CityTributeTableModel.ts
++++ b/assets/scripts/ui/city-tribute/CityTributeTableModel.ts
+@@ -4,7 +4,7 @@
+  * 總表 = 各列加總；上季比較的合計含本季失守的城，所以合計的差額與各列差額加總可能不同（差的就是失守城數，另列一行說明）。
+  */
+ import { cityTributeDeltaOf, cityTributeForecastLine, cityTributeReasonLine, type CityTributeOutlook, type CityTributeRow, type TributeArrow } from '../../core/systems/CityTribute';
+-import type { CityExpView, CityLargeType, CityScoutResult, CityScreenApi, CityUpgradeResult } from '../../core/systems/CityContract';
++import type { CityExpView, CityLargeType, CityScoutResult, CityScoutText, CityScreenApi, CityUpgradeResult } from '../../core/systems/CityContract';
+ import { listIntelTiers } from '../../core/systems/IntelService';
+ import { estimateTextWidth } from '../core/PremiumKitLogic';
+ import { UI_KIT } from '../kit/UiKitLogic';
+@@ -15,11 +15,15 @@ export type CityTributeTr = (key: string, zhTW: string, ...args: string[]) => st
+ export interface CityScoutPort {
+     readonly screen: Pick<CityScreenApi, 'scoutRefusal' | 'scoutCity'>;
+     readonly pay: (amount: number) => Promise<boolean>;
++    /** 扣款到記次數之間壓住存檔，放行時一次寫入（扣款、次數、情報記錄同一次存）；沒給就不壓 */
++    readonly hold?: () => () => Promise<void>;
++    /** 情報文字（畫面語系）；沒給就用核心的預設文字 */
++    readonly text?: CityScoutText;
+ }
+ 
+ const scoutBusy = new Set<string>();
+ 
+-/** 先問理由（不扣錢）→ 扣檔位價（level 1＝25 銀，取情報檔位表）→ 才記次數；扣款失敗不記；同一城同時只能一筆 */
++/** 先問理由（不扣錢）→ 扣檔位價（1／2／3 ＝ 25／60／120 銀，取情報檔位表）→ 才記次數與情報（同一次存檔）；扣款失敗不記；同一城同時只能一筆 */
+ export async function purchaseCityScout(port: CityScoutPort, cityId: string, level: number = 1): Promise<CityScoutResult> {
+     const refusal = port.screen.scoutRefusal(cityId, level);
+     if (refusal) return { ok: false, reasonKey: refusal };
+@@ -27,11 +31,13 @@ export async function purchaseCityScout(port: CityScoutPort, cityId: string, lev
+     const tier = listIntelTiers()[level - 1];
+     if (!tier) return { ok: false, reasonKey: 'city.scout.level' };
+     scoutBusy.add(cityId);
++    const release = port.hold?.();
+     try {
+         if (!(await port.pay(tier.cost))) return { ok: false, reasonKey: 'no_silver' };
+-        return port.screen.scoutCity(cityId, level);
++        return port.screen.scoutCity(cityId, level, port.text);
+     } finally {
+         scoutBusy.delete(cityId);
++        await release?.();
+     }
+ }
+ 
+diff --git a/assets/scripts/ui/coreux/IntelPurchaseModel.ts b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+index b589bec03a..80f1bc6223 100644
+--- a/assets/scripts/ui/coreux/IntelPurchaseModel.ts
++++ b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+@@ -5,6 +5,7 @@ import { plantFalseIntel, type FalseIntelResult } from '../../core/systems/False
+ import { addsIntel, buyIntel, intelText, listIntelTiers, RUMOR_TUNING, type IntelMemo, type IntelReport, type IntelTier } from '../../core/systems/IntelService';
+ import type { NationState } from '../../core/systems/RivalNations';
+ import type { WorldStageSave } from '../../core/systems/WorldStageTypes';
++import type { CityScoutText } from '../../core/systems/CityContract';
+ 
+ /** 只有預覽建置且網址帶 ?intelForecast=1 才開 */
+ export function intelForecastFlagged(preview: boolean = PREVIEW, search?: string): boolean {
+@@ -183,8 +184,16 @@ export async function purchaseIntel(
+     }
+ }
+ 
++/** 打探城（city-tribute）的情報文字：與情報購買同一套 reportLines，同一句話同一份記錄 */
++export function cityScoutTextOf(port: Pick<IntelShopPort, 'tr' | 'locale'>, names: Readonly<Record<string, string>>): CityScoutText {
++    return (report, tier) => {
++        const lines = reportLines(port, report, tier, names);
++        return { own: lines, lines };
++    };
++}
++
+ /** intelLines 之外多「有動靜」與件數兩句 */
+-function reportLines(port: IntelShopPort, report: IntelReport, tier: IntelTier, names: Readonly<Record<string, string>>): string[] {
++export function reportLines(port: Pick<IntelShopPort, 'tr' | 'locale'>, report: IntelReport, tier: IntelTier, names: Readonly<Record<string, string>>): string[] {
+     if (report.direction === 'moving') {
+         return [intelText('intel.season', port.locale()).replace('{season}', String(report.season)), port.tr('ui.intel.dir_moving', '下一季會有動靜')];
+     }
+diff --git a/docs/city-interface.md b/docs/city-interface.md
+index bad10a7909..7e0892dce3 100644
+--- a/docs/city-interface.md
++++ b/docs/city-interface.md
+@@ -1,6 +1,6 @@
+ # 城市畫面介面（?cityTribute=1）
+ 
+-> **打探按鈕一定要呼叫 `purchaseCityScout`**（`ui/city-tribute/CityTributeTableModel.ts`），它會先扣 25 銀再記錄。直接呼叫 `scoutCity` 不會扣錢，等於免費打探。
++> **打探按鈕一定要呼叫 `purchaseCityScout`**（`ui/city-tribute/CityTributeTableModel.ts`），它會先扣檔位價（1 檔 25、2 檔 60、3 檔 120 銀）再記錄。直接呼叫 `scoutCity` 不會扣錢，等於免費打探。
+ 
+ 唯一的城市介面文件。型別在 `assets/scripts/core/systems/CityContract.ts`，實作在 `GameSession.cityScreen`（`assets/scripts/core/managers/GameSession.ts`）。旗標關閉時全部回 null／拒絕。
+ 打探的設計脈絡見 `docs/design/scout-entry-spec-1228.md`（該檔的「沒有 CityScreenApi 方法」等句已過時，以本檔為準）。
+@@ -33,14 +33,17 @@ rough 顯示：規模、大城類型、開放官職數；十項數值取最近
+ 
+ 數值在 `assets/resources/data/city-exp.provisional.json` 的 `scout` 區塊（暫定）：每城每季 3 次。每次價格不另設，取情報購買的檔位（`intel-purchase.json` 的 `tiers`，經 `listIntelTiers()` 讀取）：
+ 
+-- 目前只開放 `level` 1（預設）：rumor 25 銀，價格取情報檔位表（`intel-purchase.json` 的 `tiers`，見上）。2、3 級的城市內容未定義，暫不開放；2、3（與不是 1 的其他值）回 `city.scout.level`，不扣錢、不記次數。
+-- 三檔看到的城內容相同（城的數值沒有情報那種「下一季動向」的細節，不做準確度差異）。檔位只決定價格；打探過就是 full，與檔位無關。
++- 檔位 1／2／3 ＝ rumor／scout／spy，價格 25／60／120 銀（取情報檔位表）。檔位 4 以上或非整數回 `city.scout.level`，不扣錢、不記次數。
++- **每一檔都看到**：（a）這座城的詳細數值（打探過就是 full，與檔位無關）；（b）城主勢力的情報，依該檔的準確度，用 `buyIntel` 同一套結果（同季同國同檔＝同一份）：1 檔只答「下一季有沒有動靜」，2 檔給方向，3 檔給對象與件數。
++- 情報只存在本機的 `intelBought`（與情報購買同一欄，不送伺服器）；不新增欄位、不改 SAVE_VERSION。
++- 同季同國已有同檔或更高的情報：不重買、不降級記錄；價格仍是該檔價（城的詳細數值照給），情報部分不另收錢。
++- 無主之城（沒有城主勢力，或城主已滅亡）：只開放 1 檔，只給城的詳細數值、沒有城主情報；2、3 檔回 `city.scout.level`，不扣不記。
+ - 次數、「打探過」記錄與其他規則不因檔位改變：仍算進每城每季 3 次。
+ - 不能打探自己的城：`city.scout.own`。
+ - 其他 reasonKey：`city.scout.off`（旗標關）、`city.scout.unknown`（不是城）、`city.scout.limit`（本季已滿）、`city.scout.level`（檔位不是 1～3）、`no_silver`（銀兩不足，沿用情報購買的 reasonKey）。
+-- 扣款走 UI port（`ui/city-tribute/CityTributeTableModel.ts` 的 `purchaseCityScout`）：先 `scoutRefusal` 查理由（不扣錢），再由 port 的 `pay` 呼叫 `api.cmd('wallet.spend', { currency: 'silver', amount, reason })`（與情報購買 `LobbyRivalModel` 的 pay 同一條命令），最後才 `scoutCity` 記次數；扣款失敗回 `no_silver` 且不記次數。`GameSession.scoutCity` 本身不扣錢。
++- 扣款走 UI port（`ui/city-tribute/CityTributeTableModel.ts` 的 `purchaseCityScout`）：先 `scoutRefusal` 查理由（不扣錢），再由 port 的 `pay` 呼叫 `api.cmd('wallet.spend', { currency: 'silver', amount, reason })`（與情報購買 `LobbyRivalModel` 的 pay 同一條命令），最後才 `scoutCity` 一次記下次數與城主情報（同一次存檔，`hold` 壓住到放行）；扣款失敗回 `no_silver` 且不記次數、不記情報。`GameSession.scoutCity` 本身不扣錢。
+ - 不加城市經驗、不改金糧。
+-- 沒有重用 IntelService 的購買函式 `buyIntel`：它以國為單位、回傳國的下一季預演（動向），不能用在城。只共用檔位表（`listIntelTiers`）與銀兩扣款入口。
++- 城主勢力：大地圖城主表（`worldTableView` 的 `cityOwner`，與畫面一致）給的勢力 id；玩家自己的城不適用。情報直接用 `buyIntel`（國為單位），不需要城的額外對應。
+ 
+ ## 存檔
+ 
+@@ -48,4 +51,4 @@ rough 顯示：規模、大城類型、開放官職數；十項數值取最近
+ 
+ ## 按鈕
+ 
+-目前沒有接上任何畫面。諸侯榜（LordsBoard）只有每位諸侯的城數，沒有逐城列表；外交頁沒有城列表。大地圖組（ui/world）若要在他家的城上放「打探」按鈕，呼叫 `session.cityScreen.scoutCity(cityId)` 即可。
++目前沒有接上任何畫面。諸侯榜（LordsBoard）只有每位諸侯的城數，沒有逐城列表；外交頁沒有城列表。大地圖組（ui/world）若要在他家的城上放「打探」按鈕，呼叫 `purchaseCityScout`（見上，不可直接 `scoutCity`）即可。
+diff --git a/tests/CityDevelopment.test.ts b/tests/CityDevelopment.test.ts
+index 35f8f33a85..3f3a418ed7 100644
+--- a/tests/CityDevelopment.test.ts
++++ b/tests/CityDevelopment.test.ts
+@@ -873,9 +873,9 @@ export function createCityDevelopmentSuite(): TestSuite {
+         });
+     });
+ 
+-    suite.test('打探只開放 level 1：level 2、3（與 4）回 city.scout.level，不扣不記；level 1 扣 25 後城內容與打探前相同（只有 detail 由粗略變詳細）', async () => {
++    suite.test('檔位 4 以上回 city.scout.level，不扣不記（檔位 2、3 見 CityScoutTier.test）；level 1 扣 25 後城內容與打探前相同（只有 detail 由粗略變詳細）', async () => {
+         await withFlag(true, async () => {
+-            for (const level of [2, 3, 4]) {
++            for (const level of [4]) {
+                 const s = makeSession(new MemoryStorageAdapter());
+                 s.configureFamily(familyJson);
+                 s.startNewGame(5);
+diff --git a/tests/CityScoutTier.test.ts b/tests/CityScoutTier.test.ts
+new file mode 100644
+index 0000000000..388cfb7a99
+--- /dev/null
++++ b/tests/CityScoutTier.test.ts
+@@ -0,0 +1,264 @@
++/**
++ * 打探三檔（裁定 1940）：1／2／3 檔 ＝ rumor／scout／spy（25／60／120 銀）。
++ * 每檔都給城的詳細數值，並給城主勢力同檔的情報（buyIntel 同一套結果，存本機 intelBought，不送伺服器）。
++ * 扣款一次；次數與情報同一次存；同季同國已有同檔或更高就不重買、不降級；無主之城只開 1 檔。
++ */
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { LegacyService } from '../assets/scripts/core/services/LegacyService';
++import { PlayerSaveService, validatePlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { cityTributeCatalog } from '../assets/scripts/core/systems/CityTribute';
++import { clearScouts } from '../assets/scripts/core/systems/CityExtraSave';
++import type { CityExtra } from '../assets/scripts/core/storage/SaveExtraFields';
++import { buyIntel, listIntelTiers, type IntelReport } from '../assets/scripts/core/systems/IntelService';
++import { worldTableView } from '../assets/scripts/core/world/CityStartOwners';
++import { purchaseCityScout, type CityScoutPort } from '../assets/scripts/ui/city-tribute/CityTributeTableModel';
++import { cityScoutTextOf } from '../assets/scripts/ui/coreux/IntelPurchaseModel';
++import familyJson from '../assets/resources/data/family-config.json';
++import { assert, TestSuite } from './TestRunner';
++
++function gen(id: string): GeneralConfig {
++    return { id, name: id, faction: 'shu', gender: '男', age: 30, hp: 1000, vitality: 100, maxVitality: 100, str: 70, int: 70, lea: 70, pol: 70, cha: 70, luk: 40, generalRank: 3, battleRecord: { wins: 0, losses: 0, draws: 0, merit: 0, kills: 0 } } as unknown as GeneralConfig;
++}
++
++function makeSession(adapter: MemoryStorageAdapter): GameSession {
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore([gen('a')]));
++    session.setSaveService(new PlayerSaveService(adapter));
++    session.setLifecycle(new LegacyService(adapter));
++    session.setAutoSave(false);
++    return session;
++}
++
++async function withFlag<T>(on: boolean, run: () => Promise<T> | T): Promise<T> {
++    const g = globalThis as { location?: unknown };
++    const was = g.location;
++    g.location = { search: on ? '?cityTribute=1' : '' };
++    setPreviewUrlSwitches(true);
++    try { return await run(); } finally { g.location = was; setPreviewUrlSwitches(false); }
++}
++
++/** UI port：扣款走 wallet.spend 的同一條路（這裡直接扣家族銀兩帳本，並記下每次金額）；情報文字用同一套 reportLines */
++function scoutPort(s: GameSession, calls: number[]): CityScoutPort {
++    return {
++        screen: s.cityScreen,
++        pay: async (amount: number) => { calls.push(amount); return s.silverLedger.spendSilver(amount); },
++        text: cityScoutTextOf({ tr: (_key, zhTW) => zhTW, locale: () => 'zh-TW' }, {}),
++    };
++}
++
++function tierCost(level: number): number {
++    return listIntelTiers()[level - 1].cost;
++}
++
++function setSilver(s: GameSession, n: number): void {
++    const L = s.silverLedger;
++    const cur = L.silverBalance();
++    if (cur > 0) L.spendSilver(cur);
++    if (n > 0) L.creditSilver(n);
++}
++
++async function startSession(): Promise<GameSession> {
++    const s = makeSession(new MemoryStorageAdapter());
++    s.configureFamily(familyJson);
++    s.startNewGame(5);
++    return s;
++}
++
++/** 別家的城（不是玩家的）與城主勢力（城主表，與畫面一致；滅亡的諸侯不算） */
++function cityOwnersOf(s: GameSession): Array<{ cityId: string; nationId: string }> {
++    const fallen = new Set(s.rivals.nations.filter((n) => n.fallen).map((n) => n.id));
++    const owners = worldTableView(s.playerHallMapSeat, fallen)?.cityOwner ?? {};
++    const mine = (s as unknown as { _playerCityList: () => string[] })._playerCityList();
++    const catalog = cityTributeCatalog(s.cityTributeHome());
++    return Object.entries(owners)
++        .filter(([cityId, nationId]) => catalog.has(cityId) && !mine.includes(cityId) && nationId !== 'player' && s.rivals.nations.some((n) => n.id === nationId && !n.fallen))
++        .map(([cityId, nationId]) => ({ cityId, nationId }));
++}
++
++/** 兩座同一國的城（測同國同季的情報規則） */
++function sameNationPair(owned: Array<{ cityId: string; nationId: string }>): [{ cityId: string; nationId: string }, { cityId: string; nationId: string }] | null {
++    for (const a of owned) {
++        const b = owned.find((o) => o.nationId === a.nationId && o.cityId !== a.cityId);
++        if (b) return [a, b];
++    }
++    return null;
++}
++
++/** 讓諸侯滅亡（城主表就不把它的城算給它：無主） */
++function markFallen(s: GameSession, nationId: string): void {
++    const nations = (s as unknown as { _rivals: { nations: Array<{ id: string; fallen?: boolean }> } })._rivals.nations;
++    const n = nations.find((x) => x.id === nationId);
++    assert.isTrue(!!n, '城主勢力在名冊');
++    if (n) n.fallen = true;
++}
++
++/** 與情報購買同一套 buyIntel（不扣款）的報告，用來比對打探記下的情報 */
++function intelReportOf(s: GameSession, nationId: string, tierId: string): IntelReport | null {
++    const r = buyIntel({
++        nationId, tierId, wallet: { spend: () => true }, nextSeason: s.nextSeasonIndex, nations: s.rivals.nations, save: s.worldStageSave, raiders: s.previewLordRaiders(),
++    });
++    return r.ok ? r.report : null;
++}
++
++const roundTrip = (v: unknown) => validatePlayerSaveSnapshot(JSON.parse(JSON.stringify(v)));
++
++export function createCityScoutTierSuite(): TestSuite {
++    const suite = new TestSuite('CityScoutTier (打探三檔：城＋城主情報)');
++
++    suite.test('每檔各扣一次檔位價、各記一次；三檔價 25／60／120', async () => {
++        await withFlag(true, async () => {
++            const s = await startSession();
++            const owned = cityOwnersOf(s);
++            assert.isTrue(owned.length >= 3, '至少三座別家的城');
++            setSilver(s, 500);
++            for (const level of [1, 2, 3]) {
++                const { cityId } = owned[level - 1];
++                const calls: number[] = [];
++                const r = await purchaseCityScout(scoutPort(s, calls), cityId, level) as { ok: boolean; level: number; count: number };
++                assert.isTrue(r.ok && r.level === level && r.count === 1, `檔位 ${level} 成功，第 1 次`);
++                assert.equals(JSON.stringify([tierCost(level)]), JSON.stringify(calls), `檔位 ${level}：只扣一次檔位價`);
++                assert.equals(1, s.cityScoutCount(cityId), `檔位 ${level}：次數 +1`);
++            }
++            assert.equals(500 - 25 - 60 - 120, s.silverLedger.silverBalance(), '三檔共扣 205 銀');
++        });
++    });
++
++    suite.test('每檔的城主情報＝ buyIntel 同一國、同一檔的結果（同季固定，不洗新結果）', async () => {
++        await withFlag(true, async () => {
++            for (const level of [1, 2, 3]) {
++                const s = await startSession();
++                const { cityId, nationId } = cityOwnersOf(s)[0];
++                setSilver(s, 300);
++                const r = await purchaseCityScout(scoutPort(s, []), cityId, level) as { ok: boolean };
++                assert.isTrue(r.ok, `檔位 ${level} 成功`);
++                const tier = listIntelTiers()[level - 1];
++                const memo = s.intelMemo.get(`${s.nextSeasonIndex}|${nationId}`);
++                assert.isTrue(!!memo, `檔位 ${level}：記下城主勢力的情報`);
++                assert.equals(tier.id, memo?.tierId ?? '', `檔位 ${level}：記錄的檔位`);
++                assert.equals(JSON.stringify(intelReportOf(s, nationId, tier.id)), JSON.stringify(memo?.report), `檔位 ${level}：與 buyIntel 同一份報告`);
++                assert.isTrue((memo?.lines.length ?? 0) > 0, `檔位 ${level}：有可讀的文字行`);
++                assert.equals('full', s.cityScreen.cityStatusView(cityId)?.detail ?? '', `檔位 ${level}：城的詳細數值照給`);
++            }
++        });
++    });
++
++    suite.test('同國已有同檔或更高：情報不重買、不降級（價格仍是該檔價，情報部分不另收）', async () => {
++        await withFlag(true, async () => {
++            const s = await startSession();
++            const pair = sameNationPair(cityOwnersOf(s));
++            assert.isTrue(pair !== null, '有兩座同一國的城');
++            if (!pair) return;
++            const [a, b] = pair;
++            setSilver(s, 500);
++            assert.isTrue((await purchaseCityScout(scoutPort(s, []), a.cityId, 3) as { ok: boolean }).ok, '先買 3 檔（spy）');
++            const key = `${s.nextSeasonIndex}|${a.nationId}`;
++            const before = JSON.stringify(s.intelMemo.get(key));
++            const calls: number[] = [];
++            const r = await purchaseCityScout(scoutPort(s, calls), b.cityId, 1) as { ok: boolean };
++            assert.isTrue(r.ok, '同國 1 檔仍可打探這座城');
++            assert.equals(JSON.stringify([tierCost(1)]), JSON.stringify(calls), '只扣 1 檔價，不因情報再加');
++            assert.equals(before, JSON.stringify(s.intelMemo.get(key)), '情報記錄不降級（仍是 3 檔）');
++        });
++    });
++
++    suite.test('較低檔已買、再買較高檔：記錄換成較高檔，扣該檔價一次', async () => {
++        await withFlag(true, async () => {
++            const s = await startSession();
++            const pair = sameNationPair(cityOwnersOf(s));
++            assert.isTrue(pair !== null, '有兩座同一國的城');
++            if (!pair) return;
++            const [a, b] = pair;
++            setSilver(s, 500);
++            await purchaseCityScout(scoutPort(s, []), a.cityId, 1);
++            const calls: number[] = [];
++            const r = await purchaseCityScout(scoutPort(s, calls), b.cityId, 3) as { ok: boolean };
++            assert.isTrue(r.ok, '較高檔打探成功');
++            assert.equals(JSON.stringify([tierCost(3)]), JSON.stringify(calls), '扣 3 檔價一次');
++            assert.equals(listIntelTiers()[2].id, s.intelMemo.get(`${s.nextSeasonIndex}|${a.nationId}`)?.tierId ?? '', '記錄換成 3 檔');
++        });
++    });
++
++    suite.test('無主之城（城主已滅亡）：60／120 回 city.scout.level 且不扣不記；1 檔可打探，只看城、沒有城主情報', async () => {
++        await withFlag(true, async () => {
++            const s = await startSession();
++            const { cityId, nationId } = cityOwnersOf(s)[0];
++            markFallen(s, nationId);
++            setSilver(s, 300);
++            for (const level of [2, 3]) {
++                const calls: number[] = [];
++                assert.equals('city.scout.level', (await purchaseCityScout(scoutPort(s, calls), cityId, level) as { reasonKey: string }).reasonKey, `無主城 ${level} 檔：city.scout.level`);
++                assert.equals(0, calls.length, `無主城 ${level} 檔：不扣錢`);
++                assert.equals(0, s.cityScoutCount(cityId), `無主城 ${level} 檔：不記次數`);
++            }
++            assert.equals(300, s.silverLedger.silverBalance(), '60／120 都沒扣');
++            assert.equals(0, s.intelMemo.size, '無主城沒有城主情報');
++            const calls: number[] = [];
++            const r = await purchaseCityScout(scoutPort(s, calls), cityId, 1) as { ok: boolean; count: number };
++            assert.isTrue(r.ok && r.count === 1, '無主城 1 檔可打探');
++            assert.equals(JSON.stringify([tierCost(1)]), JSON.stringify(calls), '無主城 1 檔扣 25');
++            assert.equals(0, s.intelMemo.size, '無主城 1 檔：仍沒有城主情報');
++            assert.equals('full', s.cityScreen.cityStatusView(cityId)?.detail ?? '', '無主城 1 檔：城的詳細數值照給');
++        });
++    });
++
++    suite.test('銀兩不足：不扣、不記次數、不記情報', async () => {
++        await withFlag(true, async () => {
++            const s = await startSession();
++            const { cityId } = cityOwnersOf(s)[0];
++            setSilver(s, 50);
++            const calls: number[] = [];
++            assert.equals('no_silver', (await purchaseCityScout(scoutPort(s, calls), cityId, 2) as { reasonKey: string }).reasonKey, '2 檔 60 銀，只有 50：no_silver');
++            assert.equals(0, s.cityScoutCount(cityId), '不記次數');
++            assert.equals(0, s.intelMemo.size, '不記情報');
++            assert.equals(50, s.silverLedger.silverBalance(), '不扣錢');
++            assert.equals(JSON.stringify([tierCost(2)]), JSON.stringify(calls), '只試扣一次（被拒）');
++        });
++    });
++
++    suite.test('每城每季 3 次：第 4 次回 city.scout.limit，不扣不記；檔位 4 以上、非整數回 city.scout.level', async () => {
++        await withFlag(true, async () => {
++            const s = await startSession();
++            const { cityId, nationId } = cityOwnersOf(s)[0];
++            setSilver(s, 500);
++            for (const level of [1, 2, 3]) assert.isTrue((await purchaseCityScout(scoutPort(s, []), cityId, level) as { ok: boolean }).ok, `第 ${level} 次成功`);
++            const calls: number[] = [];
++            const before = s.silverLedger.silverBalance();
++            assert.equals('city.scout.limit', (await purchaseCityScout(scoutPort(s, calls), cityId, 3) as { reasonKey: string }).reasonKey, '第 4 次：已達上限');
++            assert.equals(0, calls.length, '第 4 次不扣錢');
++            assert.equals(before, s.silverLedger.silverBalance(), '第 4 次餘額不變');
++            assert.equals(3, s.cityScoutCount(cityId), '次數停在 3');
++            assert.equals(listIntelTiers()[2].id, s.intelMemo.get(`${s.nextSeasonIndex}|${nationId}`)?.tierId ?? '', '情報停在最高檔');
++            const other = cityOwnersOf(s).find((o) => o.cityId !== cityId)!;
++            for (const level of [0, 4, 1.5]) {
++                const c: number[] = [];
++                assert.equals('city.scout.level', (await purchaseCityScout(scoutPort(s, c), other.cityId, level) as { reasonKey: string }).reasonKey, `檔位 ${level}：city.scout.level`);
++                assert.equals(0, c.length, `檔位 ${level}：不扣`);
++            }
++        });
++    });
++
++    suite.test('存檔往返：次數與城主情報都保留（同一欄位，不新增欄位）', async () => {
++        await withFlag(true, async () => {
++            const s = await startSession();
++            const { cityId, nationId } = cityOwnersOf(s)[0];
++            setSilver(s, 300);
++            await purchaseCityScout(scoutPort(s, []), cityId, 2);
++            await purchaseCityScout(scoutPort(s, []), cityId, 3);
++            const saved = roundTrip(s.createSnapshot(new Date(0)));
++            const again = makeSession(new MemoryStorageAdapter());
++            await again.applySnapshot(saved);
++            assert.equals(2, again.cityScoutCount(cityId), '次數保留');
++            const key = `${again.nextSeasonIndex}|${nationId}`;
++            assert.equals(JSON.stringify(s.intelMemo.get(key)), JSON.stringify(again.intelMemo.get(key)), '城主情報保留');
++            const sess = again as unknown as { _saveExtra: { cityExtra?: CityExtra } };
++            sess._saveExtra = { ...sess._saveExtra, cityExtra: clearScouts(sess._saveExtra.cityExtra ?? {}) };
++            assert.equals(0, again.cityScoutCount(cityId), '換季次數歸 0');
++            assert.isTrue(again.intelMemo.has(key), '換季只歸零次數，城主情報不由 clearScouts 清');
++        });
++    });
++
++    return suite;
++}
