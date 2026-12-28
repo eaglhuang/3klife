@@ -6221,7 +6221,7 @@ export class GameSession implements AcademyRecordPort {
 
     /** ?personalSortie=1：放走的名聲同一人只給一次（放走名單或已領清單裡有他就歸零） */
     private _releaseFameOnce(record: PowRecord): PowRecord {
-        if (!personalSortieFlagged()) return record;
+        if (!personalSortieFlagged() && !powFourFlagged()) return record;
         // 放走名單會在他回來投靠時移除，所以另看已領清單
         const claimed = this._saveExtra.prisonerFameClaimed?.includes(record.targetUid)
             || this._prison.released.some((p) => p.targetUid === record.targetUid);
@@ -6322,6 +6322,7 @@ export class GameSession implements AcademyRecordPort {
                 this._prison = before;
                 return { ok: false, reason: 'JOIN_FAILED', rate, roll, line: '' };
             }
+            this._keepLoyalAsInstructor(target);
             // 原勢力邦交小扣（比釋放、贖金都輕）
             const nation = entry.factionId ? this._rivals.nations.find((n) => n.id === entry.factionId) : undefined;
             if (nation) {
@@ -6482,7 +6483,7 @@ export class GameSession implements AcademyRecordPort {
             fameLoss: POW_FOUR_TUNING.beheadFameLoss[captive.rarity],
             relationLoss: nation ? POW_FOUR_TUNING.beheadRelationLoss : 0,
             nationName: nation ? nationDef(nation.id)?.name : undefined,
-            haters: this.grudgeHoldersIfSlain(targetUid).map((h) => h.name),
+            haters: POW_FOUR_TUNING.beheadGrudge ? this.grudgeHoldersIfSlain(targetUid).map((h) => h.name) : [],
         };
     }
 
@@ -6514,7 +6515,7 @@ export class GameSession implements AcademyRecordPort {
     private async _executeCaptive(targetUid: string, target: unknown, factionId: string | undefined, rarity: PowRarity, tallyId?: string): Promise<string[]> {
         const general = target as GeneralConfig;
         const season = this._clock.state.totalSeasonsElapsed;
-        const haters = this.grudgeHoldersIfSlain(targetUid);
+        const haters = POW_FOUR_TUNING.beheadGrudge ? this.grudgeHoldersIfSlain(targetUid) : [];
         this._prison = {
             ...this._prison,
             pending: this._prison.pending.filter((p) => p.record.targetUid !== targetUid),
@@ -6561,6 +6562,8 @@ export class GameSession implements AcademyRecordPort {
     public async resolvePrisoner(targetUid: string, decision: PowDecision, options: { gold?: number; askEpiphany?: boolean } = {}): Promise<(PowResolution & { epiphany?: ReleaseEpiphanyTacticResult; epiphanyOffer?: { cost: number }; gearLines?: string[] }) | null> {
         const pending = this._prison.pending.find((p) => p.record.targetUid === targetUid);
         if (!pending) return null;
+        // ?powFour=1：沒有花錢必定招募，黃金改走送禮提高勸降成功率
+        if (powFourFlagged() && decision === 'recruit') return null;
         const resolution = resolvePowDecision(this._releaseFameOnce(pending.record), decision, {
             random: this._random,
             gold: options.gold ?? 0,
@@ -6588,7 +6591,7 @@ export class GameSession implements AcademyRecordPort {
                     target: { ...pending.target },
                 }]
                 : this._prison.prisoners,
-            fame: this._prison.fame + resolution.fameGained,
+            fame: this._prison.fame + (powFourFlagged() ? 0 : resolution.fameGained),
             released: resolution.released
                 ? [...this._prison.released, {
                     targetUid,
@@ -6597,7 +6600,8 @@ export class GameSession implements AcademyRecordPort {
                 }]
                 : this._prison.released,
         };
-        if (resolution.released && personalSortieFlagged() && !this._saveExtra.prisonerFameClaimed?.includes(targetUid)) {
+        if (powFourFlagged() && resolution.fameGained > 0) this.creditFame(resolution.fameGained);
+        if (resolution.released && (personalSortieFlagged() || powFourFlagged()) && !this._saveExtra.prisonerFameClaimed?.includes(targetUid)) {
             this._saveExtra = { ...this._saveExtra, prisonerFameClaimed: [...(this._saveExtra.prisonerFameClaimed ?? []), targetUid] };
         }
         if (resolution.cityTroopsSpent > 0) {
@@ -6629,6 +6633,7 @@ export class GameSession implements AcademyRecordPort {
             }
             // addGenerals 廣播 RosterChanged；監獄狀態另外存檔
             await this.addGenerals([{ ...pending.target, faction: Faction.Player }]);
+            this._keepLoyalAsInstructor(pending.target as GeneralConfig);
         }
         // 放走敵將頓悟（LVL-13，PROG-2-1996）：軍資 = 呼叫端傳入的黃金；實際花費併入 goldSpent 讓呼叫端照扣
         const offer = options.askEpiphany && resolution.released && this.releaseEpiphanyAvailable(options.gold ?? 0) ? { cost: RELEASE_EPIPHANY_SUPPLY_COST } : null;
@@ -8445,6 +8450,32 @@ export class GameSession implements AcademyRecordPort {
         this._saveExtra = { ...this._saveExtra, livingInstructors: [...(this._saveExtra.livingInstructors ?? []), id] };
         if (this._autoSave && this._save) await this.save();
         return this.isLivingInstructor(id);
+    }
+
+    /** 忠於舊主的人只肯教書（不符教官資格的照舊入列） */
+    private _keepLoyalAsInstructor(target: GeneralConfig): void {
+        const loyalty = (target as { loyalty?: number | null }).loyalty;
+        if (typeof loyalty !== 'number' || loyalty < POW_FOUR_TUNING.tutorOnlyLoyalty || !this.canBecomeLivingInstructor(target.id)) return;
+        this._saveExtra = { ...this._saveExtra, livingInstructors: [...(this._saveExtra.livingInstructors ?? []), target.id] };
+    }
+
+    /** 本季勸過上陣的活教官（只放記憶體；讀檔後可再試） */
+    private readonly _recallAsked = new Map<string, number>();
+
+    public canRecallInstructor(id: string): boolean {
+        return this.isLivingInstructor(id) && FriendshipService.getInstance().get(id) >= POW_FOUR_TUNING.recallFriendship
+            && this._recallAsked.get(id) !== this._clock.state.totalSeasonsElapsed;
+    }
+
+    /** 再勸一次上陣：成功就移出教官名單；不能勸回 null */
+    public async recallInstructor(id: string): Promise<boolean | null> {
+        if (!this.canRecallInstructor(id)) return null;
+        this._recallAsked.set(id, this._clock.state.totalSeasonsElapsed);
+        if (this._random() * 100 >= POW_FOUR_TUNING.recallRate) return false;
+        const kept = (this._saveExtra.livingInstructors ?? []).filter((x) => x !== id);
+        this._saveExtra = { ...this._saveExtra, livingInstructors: kept.length > 0 ? kept : undefined };
+        if (this._autoSave && this._save) await this.save();
+        return true;
     }
 
     /** 學府教官來源用：活教官臨時組成教官卡，不寫進教官卡庫 */
@@ -12300,6 +12331,7 @@ export class GameSession implements AcademyRecordPort {
             name: g.name,
             rank: g.generalRank ?? 0,
             canDesert: !isGacha(g) && g.id !== this._leadGeneralId,
+            ...(this.isLivingInstructor(g.id) ? { payRate: POW_FOUR_TUNING.instructorPayRate } : {}),
             isGacha: isGacha(g),
             loyalty: this._tallyLoyalty[g.id]?.loyalty ?? TALLY_LOYALTY_INITIAL,
             arrears: this._salaryLedger.arrears[g.id] ?? 0,
@@ -14496,6 +14528,7 @@ export class GameSession implements AcademyRecordPort {
             await this.applySnapshot(snapshot);
             this._settleStarUpStock();
             this._pruneLivingInstructors();
+            this._recallAsked.clear();
             this._hasDocument = true;
             this._applying = 1;
             resumeBackgroundSave();

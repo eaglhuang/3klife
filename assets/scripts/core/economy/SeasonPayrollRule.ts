@@ -313,12 +313,18 @@ export function parseSeasonPayrollConfig(raw: unknown): SeasonPayrollConfig | nu
 }
 
 /** 名冊中的一位應領薪武將（已由呼叫端過濾掉傭兵、陣亡與傳承師）。 */
+const goldPayOf = (p: { rank: number; payRate?: number }): number => Math.floor(salaryOfRank(p.rank) * (p.payRate ?? 1));
+const grainPayOf = (p: { rank: number; payRate?: number }, grainPerRank: number): number =>
+    Math.floor(Math.max(0, Math.floor(p.rank)) * grainPerRank * (p.payRate ?? 1));
+
 export interface PayrollPerson {
     id: string;
     name: string;
     rank: number;
     /** 轉蛋名將或主將為 false：不會下野。 */
     canDesert: boolean;
+    /** 俸祿比例（活教官半薪）；省略為全薪 */
+    payRate?: number;
     /** 轉蛋名將：欠薪不扣忠誠（沿用既有規則）。 */
     isGacha: boolean;
     /** 目前忠誠（50 為起始值）。 */
@@ -410,8 +416,8 @@ export function settleSeasonPayroll(input: SeasonPayrollSettleInput): SeasonPayr
     // ② 發薪：黃金與糧草薪水（糧草由軍糧扣）
     const roster: PayrollRosterEntry[] = people.map((p) => ({
         generalId: p.id,
-        salaryGold: salaryOfRank(p.rank),
-        salaryGrain: Math.max(0, Math.floor(p.rank)) * config.grainPerRank,
+        salaryGold: goldPayOf(p),
+        salaryGrain: grainPayOf(p, config.grainPerRank),
     }));
     const payroll = runSeasonPayroll({
         eventId,
@@ -427,7 +433,7 @@ export function settleSeasonPayroll(input: SeasonPayrollSettleInput): SeasonPayr
     if (!payroll.ok) throw new Error(`[SeasonPayrollRule] runSeasonPayroll 拒絕：${payroll.reason}`);
 
     const unpaidIds = new Set(payroll.unpaid.map((u) => u.generalId));
-    const salaryRows = people.map((p) => ({ id: p.id, gold: salaryOfRank(p.rank), grain: Math.max(0, Math.floor(p.rank)) * config.grainPerRank }));
+    const salaryRows = people.map((p) => ({ id: p.id, gold: goldPayOf(p), grain: grainPayOf(p, config.grainPerRank) }));
     const paidGold = salaryRows.filter((r) => !unpaidIds.has(r.id)).reduce((s, r) => s + r.gold, 0);
     const paidGrain = salaryRows.filter((r) => !unpaidIds.has(r.id)).reduce((s, r) => s + r.grain, 0);
     const finalGold = payroll.state.treasury.gold;

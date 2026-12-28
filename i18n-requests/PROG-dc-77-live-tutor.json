@@ -31,7 +31,7 @@
     },
     {
       "key": "ui.tutor.ask_body",
-      "zhTW": "當武將能出征；當教官只能教書、任文學掾。選了就不能改。",
+      "zhTW": "當武將能出征；當教官只能教書、任文學掾，領半薪。",
       "screen": "prisoner",
       "maxWidth": 60,
       "note": "?powFour=1 活教官"

@@ -367,7 +367,9 @@ export class PrisonerDisposalController {
             recruit: this._t('prisonerDisposal.sub.recruit', '黃金 {0}、城市兵源 {1}', record.options.recruitCost.gold, record.options.recruitCost.troops),
             imprison: this._t('prisonerDisposal.sub.imprison', '每季情報 {0}、資源 {1}', record.options.prisonYield.intel, record.options.prisonYield.resource),
             release: this._t('prisonerDisposal.sub.release', '名聲 +{0}', record.options.releaseFame),
-            behead: this._t('prisonerDisposal.sub.behead', '名聲下降、親友結仇'),
+            behead: POW_FOUR_TUNING.beheadGrudge
+                ? this._t('prisonerDisposal.sub.behead', '名聲下降、親友結仇')
+                : this._t('prisonerDisposal.sub.behead_nogrudge', '名聲與邦交下降'),
         };
         const titles: Record<PowDecision, string> = {
             persuade: this._t('prisonerDisposal.opt.persuade', '勸降'),
@@ -464,7 +466,9 @@ export class PrisonerDisposalController {
         if (res.joined && this._tutorUid === res.record.targetUid) return this._t('prisonerDisposal.res.tutor_sub', '改當教官，到學府教書，不上陣。');
         if (res.joined) return this._t('prisonerDisposal.res.joined_sub', '已經放進武將名冊，可以出征。');
         if (res.imprisoned) return this._t('prisonerDisposal.res.imprisoned_sub', '每季會帶來情報和資源。');
-        if (res.executed) return [this._t('prisonerDisposal.res.beheaded_sub', '他的親友從此恨你。'), ...((res as { gearLines?: string[] }).gearLines ?? [])].join('\n');
+        if (res.executed) return [POW_FOUR_TUNING.beheadGrudge
+            ? this._t('prisonerDisposal.res.beheaded_sub', '他的親友從此恨你。')
+            : this._t('prisonerDisposal.res.beheaded_sub_nogrudge', '名聲與邦交下降了。'), ...((res as { gearLines?: string[] }).gearLines ?? [])].join('\n');
         return this._t('prisonerDisposal.res.released_sub', '名聲 +{0}。', res.fameGained);
     }
 

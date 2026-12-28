@@ -7,7 +7,7 @@
       "sortie.block.instructor.fix": "换别人出战",
       "prisonerDisposal.res.tutor_sub": "改当教官，到学府教书，不上阵。",
       "ui.tutor.ask_title": "{0}愿意归顺",
-      "ui.tutor.ask_body": "当武将能出征；当教官只能教书、任文学掾。选了就不能改。",
+      "ui.tutor.ask_body": "当武将能出征；当教官只能教书、任文学掾，领半薪。",
       "ui.tutor.as_general": "当武将",
       "ui.tutor.as_tutor": "当教官"
     },
@@ -16,7 +16,7 @@
       "sortie.block.instructor.fix": "Send someone else",
       "prisonerDisposal.res.tutor_sub": "Now an instructor at the academy; does not fight.",
       "ui.tutor.ask_title": "{0} is willing to join",
-      "ui.tutor.ask_body": "A general can fight. An instructor only teaches or serves as literature officer. This cannot be changed.",
+      "ui.tutor.ask_body": "A general can fight. An instructor only teaches or serves as literature officer, at half pay.",
       "ui.tutor.as_general": "General",
       "ui.tutor.as_tutor": "Instructor"
     },
@@ -25,7 +25,7 @@
       "sortie.block.instructor.fix": "別の人を出してください",
       "prisonerDisposal.res.tutor_sub": "教官となり学府で教えます。出陣しません。",
       "ui.tutor.ask_title": "{0}は帰順を望んでいます",
-      "ui.tutor.ask_body": "武将は出陣できます。教官は教えるか文学掾のみ。後で変更できません。",
+      "ui.tutor.ask_body": "武将は出陣できます。教官は教えるか文学掾のみで、俸禄は半分です。",
       "ui.tutor.as_general": "武将にする",
       "ui.tutor.as_tutor": "教官にする"
     }

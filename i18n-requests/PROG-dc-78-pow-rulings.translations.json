@@ -1,0 +1,39 @@
+{
+  "task": "PROG-dc-78-pow-rulings",
+  "note": "俘虜裁定",
+  "translations": {
+    "zh-CN": {
+      "ui.tutor.loyal_body": "心系旧主，只肯教书，不肯上阵。",
+      "ui.tutor.loyal_ok": "知道了",
+      "ui.tutor.recall_hint": "（目前只在学府教书）",
+      "ui.tutor.recall_btn": "劝上阵",
+      "ui.tutor.recall_no": "先不劝",
+      "ui.tutor.recall_ok": "{0}答应上阵了",
+      "ui.tutor.recall_fail": "{0}还不想上阵，下一季再说",
+      "prisonerDisposal.sub.behead_nogrudge": "名声与邦交下降",
+      "prisonerDisposal.res.beheaded_sub_nogrudge": "名声与邦交下降了。"
+    },
+    "en": {
+      "ui.tutor.loyal_body": "Still loyal to a former lord: will teach but not fight.",
+      "ui.tutor.loyal_ok": "OK",
+      "ui.tutor.recall_hint": "(Currently teaching at the academy)",
+      "ui.tutor.recall_btn": "Ask to fight",
+      "ui.tutor.recall_no": "Not now",
+      "ui.tutor.recall_ok": "{0} agreed to fight",
+      "ui.tutor.recall_fail": "{0} is not ready. Try again next season.",
+      "prisonerDisposal.sub.behead_nogrudge": "Lose renown and relations",
+      "prisonerDisposal.res.beheaded_sub_nogrudge": "Your renown and relations fell."
+    },
+    "ja": {
+      "ui.tutor.loyal_body": "旧主への忠義ゆえ、教えはするが出陣しません。",
+      "ui.tutor.loyal_ok": "了解",
+      "ui.tutor.recall_hint": "（今は学府で教えています）",
+      "ui.tutor.recall_btn": "出陣を勧める",
+      "ui.tutor.recall_no": "今はやめる",
+      "ui.tutor.recall_ok": "{0}が出陣を承諾しました",
+      "ui.tutor.recall_fail": "{0}はまだ出陣を望みません。来季にまた。",
+      "prisonerDisposal.sub.behead_nogrudge": "名声と外交が低下",
+      "prisonerDisposal.res.beheaded_sub_nogrudge": "名声と外交が下がりました。"
+    }
+  }
+}

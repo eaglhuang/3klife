@@ -5,6 +5,11 @@
   "giftRateMax": 80,
   "beheadFameLoss": { "R": 100, "SR": 300, "SSR": 500 },
   "beheadRelationLoss": 30,
+  "tutorOnlyLoyalty": 80,
+  "instructorPayRate": 0.5,
+  "recallFriendship": 70,
+  "recallRate": 40,
+  "beheadGrudge": false,
   "grudgeFriendshipOver": 70,
   "grudgeNamesShown": 4
 }

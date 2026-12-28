@@ -1,0 +1,68 @@
+{
+  "task": "PROG-dc-78-pow-rulings",
+  "requests": [
+    {
+      "key": "ui.tutor.loyal_body",
+      "zhTW": "心繫舊主，只肯教書，不肯上陣。",
+      "screen": "prisoner",
+      "maxWidth": 60,
+      "note": "?powFour=1"
+    },
+    {
+      "key": "ui.tutor.loyal_ok",
+      "zhTW": "知道了",
+      "screen": "prisoner",
+      "maxWidth": 60,
+      "note": "?powFour=1"
+    },
+    {
+      "key": "ui.tutor.recall_hint",
+      "zhTW": "（目前只在學府教書）",
+      "screen": "prisoner",
+      "maxWidth": 60,
+      "note": "?powFour=1"
+    },
+    {
+      "key": "ui.tutor.recall_btn",
+      "zhTW": "勸上陣",
+      "screen": "prisoner",
+      "maxWidth": 60,
+      "note": "?powFour=1"
+    },
+    {
+      "key": "ui.tutor.recall_no",
+      "zhTW": "先不勸",
+      "screen": "prisoner",
+      "maxWidth": 60,
+      "note": "?powFour=1"
+    },
+    {
+      "key": "ui.tutor.recall_ok",
+      "zhTW": "{0}答應上陣了",
+      "screen": "prisoner",
+      "maxWidth": 60,
+      "note": "?powFour=1"
+    },
+    {
+      "key": "ui.tutor.recall_fail",
+      "zhTW": "{0}還不想上陣，下一季再說",
+      "screen": "prisoner",
+      "maxWidth": 60,
+      "note": "?powFour=1"
+    },
+    {
+      "key": "prisonerDisposal.sub.behead_nogrudge",
+      "zhTW": "名聲與邦交下降",
+      "screen": "prisoner",
+      "maxWidth": 60,
+      "note": "?powFour=1"
+    },
+    {
+      "key": "prisonerDisposal.res.beheaded_sub_nogrudge",
+      "zhTW": "名聲與邦交下降了。",
+      "screen": "prisoner",
+      "maxWidth": 60,
+      "note": "?powFour=1"
+    }
+  ]
+}

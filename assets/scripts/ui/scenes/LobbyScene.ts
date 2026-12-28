@@ -7547,6 +7547,26 @@ export class LobbyScene extends Component {
                 },
             };
         }
+        // 活教官好感夠高：每季可再勸一次上陣（?powFour=1）
+        if (session.canRecallInstructor(generalId)) {
+            const i18n = services().i18n;
+            return {
+                name: profile.name,
+                text: i18n.tr('ui.tutor.recall_hint', '（目前只在學府教書）'),
+                volunteer: {
+                    acceptLabel: i18n.tr('ui.tutor.recall_btn', '勸上陣'),
+                    declineLabel: i18n.tr('ui.tutor.recall_no', '先不勸'),
+                    onAccept: () => {
+                        void session.recallInstructor(generalId).then((ok) => {
+                            if (ok === null) return;
+                            services().event.emit('SHOW_TOAST', { message: ok
+                                ? i18n.tr('ui.tutor.recall_ok', '{0}答應上陣了', profile.name)
+                                : i18n.tr('ui.tutor.recall_fail', '{0}還不想上陣，下一季再說', profile.name), duration: 3 });
+                        });
+                    },
+                },
+            };
+        }
         const volunteer = this._hallBoard?.volunteerTaskFor(generalId) ?? null;
         if (volunteer) {
             const text = this._speakLobby(generalId, 'volunteer', { task: volunteer.taskTitle });
@@ -9095,12 +9115,22 @@ export class LobbyScene extends Component {
     /** 勸降成功：當武將或當教官（?powFour=1；不符資格就不問、照舊當武將） */
     private _askInstructor(uid: string, name: string): Promise<boolean> {
         const { session, i18n } = services();
+        if (session.isLivingInstructor(uid)) {
+            return new Promise((resolve) => {
+                showConfirmModal(this.node, {
+                    key: 'prisoner.instructor',
+                    title: i18n.tr('ui.tutor.ask_title', '{0}願意歸順', name),
+                    body: i18n.tr('ui.tutor.loyal_body', '心繫舊主，只肯教書，不肯上陣。'),
+                    buttons: [{ label: i18n.tr('ui.tutor.loyal_ok', '知道了'), primary: true, onClick: () => resolve(true) }],
+                });
+            });
+        }
         if (!session.canBecomeLivingInstructor(uid)) return Promise.resolve(false);
         return new Promise((resolve) => {
             showConfirmModal(this.node, {
                 key: 'prisoner.instructor',
                 title: i18n.tr('ui.tutor.ask_title', '{0}願意歸順', name),
-                body: i18n.tr('ui.tutor.ask_body', '當武將能出征；當教官只能教書、任文學掾。選了就不能改。'),
+                body: i18n.tr('ui.tutor.ask_body', '當武將能出征；當教官只能教書、任文學掾，領半薪。'),
                 buttons: [
                     { label: i18n.tr('ui.tutor.as_general', '當武將'), primary: true, onClick: () => resolve(false) },
                     { label: i18n.tr('ui.tutor.as_tutor', '當教官'), onClick: () => { void session.makeLivingInstructor(uid).then(resolve, () => resolve(false)); } },

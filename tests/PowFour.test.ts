@@ -7,6 +7,7 @@ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/manager
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
+import { settleSeasonPayroll } from '../assets/scripts/core/economy/SeasonPayrollRule';
 import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
@@ -109,6 +110,8 @@ export function createPowFourSuite(): TestSuite {
     });
 
     suite.test('斬首整段：陣亡入冊、名聲與邦交下降、好友結仇且勸降必失敗，讀檔後仍在', () => withFlag(async (session, store) => {
+        (POW_FOUR_TUNING as { beheadGrudge: boolean }).beheadGrudge = true;
+        try {
         const lead = person('me', 30, { faction: 'player' });
         await session.addGenerals([lead]);
         assert.isTrue(await session.setLeadGeneral('me'));
@@ -135,6 +138,7 @@ export function createPowFourSuite(): TestSuite {
         await again.capturePrisoner(person('friend', 30));
         const tried = await again.resolvePrisoner('friend', 'persuade');
         assert.equals('PERSUADE_GRUDGE', tried!.reasons.join());
+        } finally { (POW_FOUR_TUNING as { beheadGrudge: boolean }).beheadGrudge = false; }
     }));
 
     suite.test('送禮扣價後寫回成功率；未成年俘虜不能斬', () => withFlag(async (session) => {
@@ -163,6 +167,68 @@ export function createPowFourSuite(): TestSuite {
         assert.equals(rows, session.inventoryRecords.length);
         assert.equals(0, session.consumeDualCardSettlements().length);
     }));
+
+    suite.test('仇恨預設關：斬首不結仇，名聲照降', () => withFlag(async (session) => {
+        await session.addGenerals([person('me', 30, { faction: 'player' })]);
+        await session.setLeadGeneral('me');
+        session.setGeneralTemplates([person('foe', 30), person('friend', 30)]);
+        FriendshipService.getInstance().loadPairs({ 'foe|friend': 80 });
+        session.creditFame(1000);
+        await session.capturePrisoner(person('foe', 30), undefined);
+        assert.equals(0, session.beheadPreview('foe')!.haters.length);
+        const before = session.fame;
+        assert.isTrue((await session.resolvePrisoner('foe', 'behead'))!.executed === true);
+        assert.equals(before - POW_FOUR_TUNING.beheadFameLoss.SR, session.fame);
+        assert.isFalse(session.holdsGrudgeAgainstPlayer('friend'));
+    }));
+
+    suite.test('沒有花錢必定招募；放走名聲加給玩家且同一人一次', () => withFlag(async (session) => {
+        await session.capturePrisoner(person('foe', 30));
+        assert.equals(null, await session.resolvePrisoner('foe', 'recruit', { gold: 99999 }));
+        const before = session.fame, prisonFame = session.prison.fame;
+        const out = await session.resolvePrisoner('foe', 'release');
+        assert.isTrue(out!.fameGained > 0);
+        assert.equals(before + out!.fameGained, session.fame);
+        assert.equals(prisonFame, session.prison.fame);
+        await session.capturePrisoner(person('foe', 30));
+        assert.equals(0, session.prison.pending[0].record.options.releaseFame);
+    }));
+
+    suite.test('忠於舊主只肯當教官；半俸；好感夠高每季勸一次', () => withFlag(async (session) => {
+        await session.addGenerals([person('me', 30, { faction: 'player' })]);
+        await session.setLeadGeneral('me');
+        await session.capturePrisoner(person('loyal', 30, { loyalty: POW_FOUR_TUNING.tutorOnlyLoyalty }));
+        await session.capturePrisoner(person('free', 30, { loyalty: 10 }));
+        assert.isTrue((await session.resolvePrisoner('loyal', 'persuade'))!.joined);
+        assert.isTrue((await session.resolvePrisoner('free', 'persuade'))!.joined);
+        assert.isTrue(session.isLivingInstructor('loyal'));
+        assert.isFalse(session.isLivingInstructor('free'));
+        assert.isFalse(session.canRecallInstructor('loyal'), '好感不夠');
+        FriendshipService.getInstance().loadSnapshot();
+        const friends = FriendshipService.getInstance();
+        const real = friends.get.bind(friends);
+        friends.get = () => POW_FOUR_TUNING.recallFriendship;
+        try {
+            session.setRandomSource(() => 0.99);
+            assert.equals(false, await session.recallInstructor('loyal'));
+            assert.equals(null, await session.recallInstructor('loyal'), '同季只一次');
+            await session.advanceSeason();
+            session.setRandomSource(() => 0.0);
+            assert.equals(true, await session.recallInstructor('loyal'));
+            assert.isFalse(session.isLivingInstructor('loyal'));
+        } finally { friends.get = real; }
+    }));
+
+    suite.test('活教官半俸：府庫實付減半', () => {
+        const base = { name: 'x', canDesert: false, isGacha: false, loyalty: 50, arrears: 0, warned: false, rank: 4 };
+        const config = { commerceTaxPercent: 0, grainPerRank: 2, unpaidLoyaltyPenalty: 15, reliefGiftLoyalty: 5, departLoyaltyThreshold: 0, departChancePercent: 0, startingSeasons: 1 } as never;
+        const pay = (payRate?: number): number[] => {
+            const out = settleSeasonPayroll({ eventId: 'p', season: 1, timestamp: 0, economy: { treasury: { gold: 1000, grain: 0 }, personalGold: {} }, food: 100, people: [{ ...base, id: 'a', ...(payRate === undefined ? {} : { payRate }) }], config, rollOf: () => 0 });
+            return [1000 - out.economy.treasury.gold, 100 - out.food];
+        };
+        assert.equals('200,8', pay().join());
+        assert.equals('100,4', pay(POW_FOUR_TUNING.instructorPayRate).join());
+    });
 
     return suite;
 }

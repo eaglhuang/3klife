@@ -13,6 +13,15 @@ export interface PowFourTuning {
     giftRateMax: number;
     beheadFameLoss: Readonly<Record<PowRarity, number>>;
     beheadRelationLoss: number;
+    /** 忠於舊主（忠誠達此值）只肯當教官 */
+    tutorOnlyLoyalty: number;
+    /** 活教官俸祿比例 */
+    instructorPayRate: number;
+    /** 好感達此值，每季可再勸一次上陣 */
+    recallFriendship: number;
+    recallRate: number;
+    /** 斬首是否讓親友結仇（v67 再開） */
+    beheadGrudge: boolean;
     grudgeFriendshipOver: number;
     grudgeNamesShown: number;
 }
