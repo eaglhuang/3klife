@@ -10,7 +10,7 @@ import worldGeo from '../../../resources/data/world-geo.v1.json';
 import { uiInk, uiLabel, uiMaterial, uiNode, uiPlace, uiScroll, uiScrollSize, uiWrite } from '../kit/UiKitNodes';
 import { mountUiPopup, type UiPopupHandle } from '../kit/UiPopup';
 import type { UiBox } from '../kit/UiKitLogic';
-import { cityTributeDiffText, cityTributeTableLayout, cityTributeTableModel, type CityTributeBox, type CityTributeTableLayout, type CityTributeTableModel, type CityTributeTableRow, type CityTributeTr } from './CityTributeTableModel';
+import { cityTributeDiffText, cityTributeFitText, cityTributeTableLayout, cityTributeTableModel, type CityTributeBox, type CityTributeTableLayout, type CityTributeTableModel, type CityTributeTableRow, type CityTributeTr } from './CityTributeTableModel';
 
 const NAME_KEYS = new Map<string, string>((worldGeo.cities as Array<{ id: string; nameKey: string }>).map((c) => [c.id, c.nameKey] as const));
 
@@ -48,13 +48,18 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
 
     const drawRow = (host: Node, row: CityTributeTableRow, L: CityTributeTableLayout, rw: number, rh: number): void => {
         const at = (b: CityTributeBox): UiBox => centered(rw, rh, b);
-        label(host, 'Name', row.name, at({ left: L.cols.name.left, top: 4, w: L.cols.name.w, h: 20 }), L.font.name, true);
-        label(host, 'Gold', String(row.gold), at({ left: L.cols.gold.left, top: 4, w: L.cols.gold.w, h: 20 }), L.font.num, true);
-        label(host, 'Grain', String(row.grain), at({ left: L.cols.grain.left, top: 4, w: L.cols.grain.w, h: 20 }), L.font.num, true);
-        label(host, 'Soldiers', String(row.soldiers), at({ left: L.cols.soldiers.left, top: 4, w: L.cols.soldiers.w, h: 20 }), L.font.num, false);
-        label(host, 'GoldDiff', cityTributeDiffText(row.goldArrow, row.goldDiff, flat), at({ left: L.cols.gold.left, top: L.diffTop, w: L.cols.gold.w, h: 16 }), L.font.sub, false);
-        label(host, 'GrainDiff', cityTributeDiffText(row.grainArrow, row.grainDiff, flat), at({ left: L.cols.grain.left, top: L.diffTop, w: L.cols.grain.w, h: 16 }), L.font.sub, false);
-        if (row.reasons.length > 0) label(host, 'Reason', row.reasons.join('；'), at(L.reasonBox), L.font.sub, false, true);
+        const C = L.cells;
+        label(host, 'Name', row.name, at(C.name), L.font.name, true);
+        label(host, 'Gold', String(row.gold), at(C.gold.number), L.font.num, true);
+        label(host, 'Grain', String(row.grain), at(C.grain.number), L.font.num, true);
+        label(host, 'Soldiers', String(row.soldiers), at(C.soldiers), L.font.num, false);
+        label(host, 'GoldDiff', cityTributeDiffText(row.goldArrow, row.goldDiff, flat), at(C.gold.diff), L.font.sub, false);
+        label(host, 'GrainDiff', cityTributeDiffText(row.grainArrow, row.grainDiff, flat), at(C.grain.diff), L.font.sub, false);
+        if (row.reasons.length > 0) {
+            const reason = row.reasons.join('；');
+            if (L.inline) label(host, 'Reason', cityTributeFitText(reason, C.reason.w, L.font.sub), at(C.reason), L.font.sub, false);
+            else label(host, 'Reason', reason, at(C.reason), L.font.sub, false, true);
+        }
     };
 
     const draw = (): void => {

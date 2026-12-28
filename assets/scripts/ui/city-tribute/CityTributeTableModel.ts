@@ -4,6 +4,7 @@
  * 總表 = 各列加總；上季比較的合計含本季失守的城，所以合計的差額與各列差額加總可能不同（差的就是失守城數，另列一行說明）。
  */
 import { cityTributeDeltaOf, cityTributeForecastLine, cityTributeReasonLine, type CityTributeOutlook, type CityTributeRow, type TributeArrow } from '../../core/systems/CityTribute';
+import { estimateTextWidth } from '../core/PremiumKitLogic';
 
 export type CityTributeTr = (key: string, zhTW: string, ...args: string[]) => string;
 
@@ -93,24 +94,35 @@ export function cityTributeDiffText(arrow: TributeArrow, diff: number, flatText:
 }
 
 /* ───────── 版面（css px，原點在內容區左上）─────────
- * 直版與橫版用同一套堆疊：欄位標題 → 捲動列表 → 合計 → 下季預估。橫版可見列數較少。
- * 字級最小 12 css px。這裡只算數字，沒有在真機上看過。 */
+ * 直版：每列 70 px，數字在上、差額在數字下、減免原因在最下一行（與舊版相同）。
+ * 橫版（高 < 寬）：每列 40 px 一行，名字後面接減免原因，數字右邊接 ▲/▼ 差額；
+ * 原因在名欄內放不下就截成 …（kit 沒有展開全文的元件，橫版看不到全文）。
+ * 欄位標題、合計列、下季預估的位置兩版相同。字級最小 12 css px。這裡只算數字，沒有在真機上看過。 */
 
 export interface CityTributeBox { readonly left: number; readonly top: number; readonly w: number; readonly h: number }
 
+export interface CityTributeCells {
+    readonly name: CityTributeBox;
+    readonly reason: CityTributeBox;
+    readonly gold: { readonly number: CityTributeBox; readonly diff: CityTributeBox };
+    readonly grain: { readonly number: CityTributeBox; readonly diff: CityTributeBox };
+    readonly soldiers: CityTributeBox;
+}
+
 export interface CityTributeTableLayout {
     readonly portrait: boolean;
+    /** 橫版：差額與原因同一行 */
+    readonly inline: boolean;
     readonly font: { readonly head: number; readonly name: number; readonly num: number; readonly sub: number };
     readonly margin: number;
     readonly columnHead: CityTributeBox;
     readonly list: CityTributeBox;
     readonly total: CityTributeBox;
     readonly footer: CityTributeBox;
-    /** 列內欄位（相對列的左上角）：名、黃金、軍糧、可招兵 */
+    /** 欄位（相對列的左上角）：標題、合計與列共用欄寬 */
     readonly cols: { readonly name: CityTributeBox; readonly gold: CityTributeBox; readonly grain: CityTributeBox; readonly soldiers: CityTributeBox };
-    /** 列內差額行與減免原因行（相對列的左上角） */
-    readonly diffTop: number;
-    readonly reasonBox: CityTributeBox;
+    /** 列內每格的位置（相對列的左上角） */
+    readonly cells: CityTributeCells;
     readonly rowHeight: number;
     readonly visibleRows: number;
 }
@@ -121,37 +133,75 @@ const HEAD_H = 30;
 const TOTAL_H = 44;
 const FOOTER_H = 52;
 const GAP = 4;
-const ROW_H = 70;
+const PORTRAIT_ROW_H = 70;
+const LANDSCAPE_ROW_H = 40;
+/** 橫版列內：格與格之間的空隙；名欄寬；數字欄寬（差額放在數字右邊） */
+const CELL_GAP = 6;
+const LANDSCAPE_NAME_W = 84;
+const LANDSCAPE_NUM_W = 72;
+
+/** 文字寬度（kit 的 estimateTextWidth）超過 width 時截到 … 為止；不換行、不縮字 */
+export function cityTributeFitText(text: string, width: number, fontCss: number): string {
+    if (estimateTextWidth(text, fontCss) <= width) return text;
+    const chars = Array.from(text);
+    let end = chars.length;
+    while (end > 0 && estimateTextWidth(chars.slice(0, end).join('') + '…', fontCss) > width) end--;
+    return chars.slice(0, end).join('') + '…';
+}
 
 export function cityTributeTableLayout(width: number, height: number): CityTributeTableLayout {
     const w = Math.max(0, width);
     const h = Math.max(0, height);
+    const portrait = h >= w;
     const inner = Math.max(0, w - MARGIN * 2);
-    const nameW = Math.floor(inner * 0.34);
+    const nameW = Math.floor(inner * (portrait ? 0.34 : 0.36));
     const goldW = Math.floor(inner * 0.22);
     const grainW = Math.floor(inner * 0.22);
     const soldierW = inner - nameW - goldW - grainW;
+    const rowH = portrait ? PORTRAIT_ROW_H : LANDSCAPE_ROW_H;
     const totalTop = Math.max(HEAD_H, h - FOOTER_H - TOTAL_H);
     const listTop = HEAD_H;
     const listH = Math.max(0, totalTop - GAP - listTop);
     const box = (left: number, top: number, bw: number, bh: number): CityTributeBox => ({ left, top, w: bw, h: bh });
+    const cols = {
+        name: box(0, 0, nameW, rowH),
+        gold: box(nameW, 0, goldW, rowH),
+        grain: box(nameW + goldW, 0, grainW, rowH),
+        soldiers: box(nameW + goldW + grainW, 0, soldierW, rowH),
+    };
+    const cells: CityTributeCells = portrait
+        ? {
+            name: box(0, 4, nameW, 20),
+            reason: box(0, 40, inner, rowH - 40),
+            gold: { number: box(cols.gold.left, 4, goldW, 20), diff: box(cols.gold.left, 24, goldW, 16) },
+            grain: { number: box(cols.grain.left, 4, grainW, 20), diff: box(cols.grain.left, 24, grainW, 16) },
+            soldiers: box(cols.soldiers.left, 4, soldierW, 20),
+        }
+        : {
+            name: box(0, 0, LANDSCAPE_NAME_W, rowH),
+            reason: box(LANDSCAPE_NAME_W + CELL_GAP, 0, nameW - LANDSCAPE_NAME_W - CELL_GAP, rowH),
+            gold: {
+                number: box(cols.gold.left, 0, LANDSCAPE_NUM_W, rowH),
+                diff: box(cols.gold.left + LANDSCAPE_NUM_W + CELL_GAP, 0, goldW - LANDSCAPE_NUM_W - CELL_GAP, rowH),
+            },
+            grain: {
+                number: box(cols.grain.left, 0, LANDSCAPE_NUM_W, rowH),
+                diff: box(cols.grain.left + LANDSCAPE_NUM_W + CELL_GAP, 0, grainW - LANDSCAPE_NUM_W - CELL_GAP, rowH),
+            },
+            soldiers: box(cols.soldiers.left, 0, soldierW, rowH),
+        };
     return {
-        portrait: h >= w,
+        portrait,
+        inline: !portrait,
         font: { head: 12, name: 14, num: 14, sub: 12 },
         margin: MARGIN,
         columnHead: box(MARGIN, 0, inner, HEAD_H),
         list: box(MARGIN, listTop, inner, listH),
         total: box(MARGIN, totalTop, inner, TOTAL_H),
         footer: box(MARGIN, h - FOOTER_H, inner, FOOTER_H),
-        cols: {
-            name: box(0, 0, nameW, ROW_H),
-            gold: box(nameW, 0, goldW, ROW_H),
-            grain: box(nameW + goldW, 0, grainW, ROW_H),
-            soldiers: box(nameW + goldW + grainW, 0, soldierW, ROW_H),
-        },
-        diffTop: 24,
-        reasonBox: box(0, 40, inner, ROW_H - 40),
-        rowHeight: ROW_H,
-        visibleRows: Math.floor(listH / ROW_H),
+        cols,
+        cells,
+        rowHeight: rowH,
+        visibleRows: Math.floor(listH / rowH),
     };
 }

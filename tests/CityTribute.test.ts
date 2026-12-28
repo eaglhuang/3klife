@@ -1,6 +1,7 @@
 import { GameSession } from '../assets/scripts/core/managers/GameSession';
 import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
-import { cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeForecastLine, cityTributeLineOf, cityTributeOutlookOf, cityTributeReasonLine, cityTributeReportLines, cityTributeSeasonOf, preemptedLords, cityTributePreset, defaultSeasonOfYear, nextSeasonOfYear, previousSeasonOfYear, cityTributeExpansionOrder, CITY_TRIBUTE_TUNING } from '../assets/scripts/core/systems/CityTribute';
+import { cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeForecastLine, cityTributeLineOf, cityTributeOutlookOf, cityTributeReasonLine, cityTributeReportLines, cityTributeSeasonOf, preemptedLords, defaultSeasonOfYear, nextSeasonOfYear, previousSeasonOfYear, cityTributeExpansionOrder, cityTributeTierOf, CITY_TRIBUTE_TUNING } from '../assets/scripts/core/systems/CityTribute';
+import attributes from '../assets/resources/data/city-attributes.provisional.json';
 import seats from '../assets/resources/data/hall-map/player-origin-seats.json';
 import type { SeasonPayrollConfig } from '../assets/scripts/core/economy/SeasonPayrollRule';
 import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
@@ -44,7 +45,7 @@ export function createCityTributeSuite(): TestSuite {
         const catalog = cityTributeCatalog();
         const ids = Array.from(catalog.keys()).slice(0, 34);
         const cities = ids.map((id) => cityTributeCityOf(id, catalog));
-        const p = cityTributePreset('B');
+        const p = CITY_TRIBUTE_TUNING;
         const all = cityTributeSeasonOf(cities, [], 5, p);
         const rowGold = all.rows.reduce((s, r) => s + r.gold, 0);
         assert.equals(`34|${rowGold}`, `${all.cities}|${all.gold}`);
@@ -59,14 +60,14 @@ export function createCityTributeSuite(): TestSuite {
 
     suite.test('減免各有一行原因；兩季內易主只收一半；沒有太守少收', () => {
         const luoyang = cityTributeCityOf('luoyang');
-        const p = cityTributePreset('B');
+        const p = CITY_TRIBUTE_TUNING;
         const full = cityTributeSeasonOf([luoyang], [], 5, p).gold;
         const recent = cityTributeSeasonOf([luoyang], [war({ attackerId: 'player', defenderId: 'wei', cityId: 'luoyang', startSeason: 4, endSeason: 4, outcome: 'captured' })], 5, p);
-        assert.equals(`recentCapture|${Math.floor(full * p.recentCaptureMul)}`, `${recent.rows[0].reasons.join()}|${recent.rows[0].gold}`);
+        assert.equals(`recentCapture|${Math.floor(full * p.recentCaptureMul)}`, `${recent.rows[0].reasons[0]}|${recent.rows[0].gold}`);
         const old = cityTributeSeasonOf([luoyang], [war({ attackerId: 'player', defenderId: 'wei', cityId: 'luoyang', startSeason: 2, endSeason: 2, outcome: 'captured' })], 5, p);
         assert.equals(full, old.rows[0].gold);
         const noGov = cityTributeSeasonOf([{ ...luoyang, hasGovernor: false }], [], 5, p);
-        assert.equals(`noGovernor|${Math.floor(full * p.noGovernorMul)}`, `${noGov.rows[0].reasons.join()}|${noGov.rows[0].gold}`);
+        assert.equals(`noGovernor|${Math.floor(full * p.noGovernorMul)}`, `${noGov.rows[0].reasons[0]}|${noGov.rows[0].gold}`);
         const tr2 = (_k: string, zh: string) => zh;
         assert.equals(2, cityTributeReportLines({ cities: 0, besieged: 1, food: 0, gold: 0 }, tr2).length);
     });
@@ -91,7 +92,7 @@ export function createCityTributeSuite(): TestSuite {
             war({ attackerId: 'wei', defenderId: 'player', cityId: lost.cityId, startSeason: 5, endSeason: 5, outcome: 'captured' }),
         ];
         const now = base.concat([]);
-        const outlook = cityTributeOutlookOf(now, wars, 5, cityTributePreset('B'), catalog);
+        const outlook = cityTributeOutlookOf(now, wars, 5, CITY_TRIBUTE_TUNING, catalog);
         const lastIds = outlook.lastSeason.rows.map((r) => r.cityId);
         assert.isTrue(lastIds.indexOf(won.cityId) < 0, '本季才打下的不在上季');
         assert.isTrue(lastIds.indexOf(lost.cityId) >= 0, '本季才失守的在上季');
@@ -119,7 +120,7 @@ export function createCityTributeSuite(): TestSuite {
         const session = await sessionWithCities(10);
         const food = session.military.food;
         const report = (await session.settleSeasonPayroll(config))!;
-        const catalog = cityTributeCatalog(session.playerHallMapSeat);
+        const catalog = cityTributeCatalog(session.cityTributeHome());
         const worldCities = (session as unknown as { _worldSave: { worldCities: Record<string, { ownerId: string }> } })._worldSave.worldCities;
         const mine = Object.keys(worldCities).filter((id) => worldCities[id].ownerId === 'player').map((id) => cityTributeCityOf(id, catalog));
         const expect = cityTributeSeasonOf(mine, [], 0);
@@ -173,7 +174,7 @@ export function createCityTributeSuite(): TestSuite {
         const catalog = cityTributeCatalog();
         const cities = Array.from(catalog.keys()).slice(0, 14).map((id) => cityTributeCityOf(id, catalog));
         const wars = [war({ cityId: cities[2].cityId, startSeason: 3 })];
-        const p = cityTributePreset('B');
+        const p = CITY_TRIBUTE_TUNING;
         for (let s = 1; s <= 4; s++) {
             const k = 6 + s;
             const outlook = cityTributeOutlookOf(cities, wars, k, p, catalog, s);
@@ -189,47 +190,85 @@ export function createCityTributeSuite(): TestSuite {
     suite.test('季別權重：春收黃金稅最多、秋收軍糧最多；夏冬只有小額', () => {
         const catalog = cityTributeCatalog();
         const cities = Array.from(catalog.keys()).slice(0, 34).map((id) => cityTributeCityOf(id, catalog));
-        const p = cityTributePreset('B');
+        const p = CITY_TRIBUTE_TUNING;
         const by = (s: number) => cityTributeSeasonOf(cities, [], 0, p, s);
         const [spring, summer, autumn, winter] = [1, 2, 3, 4].map(by);
         assert.isTrue(spring.gold > autumn.gold && autumn.gold > summer.gold && summer.gold === winter.gold, '黃金：春 > 秋 > 夏＝冬');
         assert.isTrue(autumn.grain > spring.grain && spring.grain > summer.grain && summer.grain === winter.grain, '軍糧：秋 > 春 > 夏＝冬');
     });
 
-    suite.test('每個起始州：總數每多一城都上升，下季預估＝實收；34 城金約為治所三城 2 倍（中位數）', () => {
-        const preset = cityTributePreset('B');
-        const ratios: number[] = [];
+    suite.test('每個起始州：總數每多一城都上升，下季預估＝實收（四季）', () => {
+        const catalog = cityTributeCatalog();
         for (const seat of Array.from(new Set<string>(Object.values(seats.origins)))) {
-            const catalog = cityTributeCatalog(seat);
             const order = cityTributeExpansionOrder(seat).map((id) => cityTributeCityOf(id, catalog));
-            const annual = (n: number) => [1, 2, 3, 4].reduce((sum, s) => sum + cityTributeSeasonOf(order.slice(0, n), [], 100, preset, s).gold, 0);
             for (let s = 1; s <= 4; s++) {
                 let gold = 0; let grain = 0;
                 for (let n = 1; n <= 34; n++) {
-                    const row = cityTributeSeasonOf(order.slice(0, n), [], 100, preset, s);
+                    const row = cityTributeSeasonOf(order.slice(0, n), [], 100, CITY_TRIBUTE_TUNING, s);
                     assert.isTrue(row.gold > gold && row.grain > grain, `${seat} 季${s} 第${n}城總數沒有上升`);
                     gold = row.gold; grain = row.grain;
                 }
-                const outlook = cityTributeOutlookOf(order.slice(0, 10), [], 100, preset, catalog, s);
-                const next = cityTributeSeasonOf(order.slice(0, 10), [], 101, preset, nextSeasonOfYear(s));
+                const outlook = cityTributeOutlookOf(order.slice(0, 10), [], 100, CITY_TRIBUTE_TUNING, catalog, s);
+                const next = cityTributeSeasonOf(order.slice(0, 10), [], 101, CITY_TRIBUTE_TUNING, nextSeasonOfYear(s));
                 assert.equals(`${next.gold}|${next.grain}`, `${outlook.forecast.gold}|${outlook.forecast.grain}`);
             }
-            assert.isTrue(!order[0].far && !order[2].far && order[3].far === true, `${seat} 前三城全額`);
-            ratios.push(annual(34) / annual(3));
         }
-        ratios.sort((x, y) => x - y);
-        const median = (ratios[5] + ratios[6]) / 2;
-        assert.isTrue(median > 1.85 && median < 2.15, `中位數 ${median.toFixed(2)}`);
     });
 
-    suite.test('遠城有一行白話原因；沒有太守改為乘數 1，不再是懲罰', () => {
-        const catalog = cityTributeCatalog('jing');
-        const far = cityTributeCityOf(cityTributeExpansionOrder('jing')[10], catalog);
-        const row = cityTributeSeasonOf([far], [], 100, cityTributePreset('B'), 1).rows[0];
-        assert.equals('farFromSeat', row.reasons.join());
-        assert.equals('離治所遠，運送耗去大半', cityTributeReasonLine('farFromSeat', (_k: string, zh: string) => zh));
-        for (const name of Object.keys(CITY_TRIBUTE_TUNING.presets)) assert.equals(1, cityTributePreset(name).noGovernorMul);
+    suite.test('夏冬黃金只看各城商業值；人口、建設不影響', () => {
+        const city = cityTributeCityOf('luoyang');
+        const summer = (c: typeof city) => cityTributeSeasonOf([c], [], 1, CITY_TRIBUTE_TUNING, 2).gold;
+        assert.equals(summer(city), summer({ ...city, population: city.population * 3, construction: 0 }));
+        assert.isTrue(summer({ ...city, commerce: 40 }) < summer(city));
+    });
+
+    suite.test('投資治所：太守府升級、人口成長、商業任務都讓治所收入上升；別的城不變；任務加成只算本季', () => {
+        const base = { cityId: 'luoyang', territoryLevel: 1, population: 80000, basePopulation: 80000, commerceDone: false };
+        const year = (home: typeof base, id = 'luoyang') => [1, 2, 3, 4].reduce((a, s) => {
+            const r = cityTributeSeasonOf([cityTributeCityOf(id, cityTributeCatalog(home))], [], 100, CITY_TRIBUTE_TUNING, s);
+            return { gold: a.gold + r.gold, grain: a.grain + r.grain };
+        }, { gold: 0, grain: 0 });
+        const plain = year(base);
+        const hall = year({ ...base, territoryLevel: 3 });
+        const grown = year({ ...base, population: 120000 });
+        const trade = year({ ...base, commerceDone: true });
+        assert.isTrue(hall.gold > plain.gold && hall.grain > plain.grain, '建設');
+        assert.isTrue(grown.gold > plain.gold && grown.grain > plain.grain, '人口');
+        assert.isTrue(trade.gold > plain.gold, '商業');
+        assert.equals(JSON.stringify(year(base, 'xuchang')), JSON.stringify(year({ ...base, territoryLevel: 5, commerceDone: true }, 'xuchang')));
+        const catalog = cityTributeCatalog({ ...base, commerceDone: true });
+        const outlook = cityTributeOutlookOf([cityTributeCityOf('luoyang', catalog)], [], 100, CITY_TRIBUTE_TUNING, catalog, 1);
+        const without = cityTributeSeasonOf([cityTributeCityOf('luoyang', cityTributeCatalog(base))], [], 101, CITY_TRIBUTE_TUNING, 2);
+        assert.equals(without.gold, outlook.forecast.gold);
+    });
+
+    suite.test('原因句看城的特色，最多兩句；沒有太守改為乘數 1，不再是懲罰', () => {
+        const rich = cityTributeSeasonOf([cityTributeCityOf('luoyang')], [], 100, CITY_TRIBUTE_TUNING, 1).rows[0];
+        assert.isTrue(rich.reasons.length > 0 && rich.reasons.length <= 2, rich.reasons.join());
+        assert.equals('商業興盛', cityTributeReasonLine('commerce', (_k: string, zh: string) => zh));
+        assert.equals(1, CITY_TRIBUTE_TUNING.noGovernorMul);
         assert.equals('由當地官吏代管，收成普通', cityTributeReasonLine('noGovernor', (_k: string, zh: string) => zh));
+    });
+
+    suite.test('起始值表：61 城都有、十項都在 0～100、有理由；等階 1～5', () => {
+        const rows = attributes.cities as unknown as Record<string, Record<string, number | string>>;
+        assert.equals(Array.from(cityTributeCatalog().keys()).sort().join(), Object.keys(rows).sort().join());
+        for (const id of Object.keys(rows)) {
+            const values = Object.keys(rows[id]).filter((k) => k !== 'reason').map((k) => rows[id][k] as number);
+            assert.isTrue(values.length === 10 && values.every((v) => v >= 0 && v <= 100) && String(rows[id].reason).length > 0, id);
+            const tier = cityTributeTierOf(cityTributeCityOf(id));
+            assert.isTrue(tier >= 1 && tier <= 5, `${id} ${tier}`);
+        }
+    });
+
+    suite.test('治安低收入打折；漁牧進糧、餐飲工具進金', () => {
+        const city = cityTributeCityOf('xuchang');
+        const spring = (c: typeof city) => cityTributeSeasonOf([c], [], 0, CITY_TRIBUTE_TUNING, 1);
+        const base = spring({ ...city, security: 60 });
+        assert.equals(base.gold, spring({ ...city, security: 100 }).gold);
+        assert.isTrue(spring({ ...city, security: 30 }).gold < base.gold);
+        assert.isTrue(spring({ ...city, security: 60, fishing: 100, herding: 100 }).grain > base.grain);
+        assert.isTrue(spring({ ...city, security: 60, catering: 100, tool: 100 }).gold > base.gold);
     });
 
     suite.test('下季預估那一行帶季名與「若無天災」', () => {

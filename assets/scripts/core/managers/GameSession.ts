@@ -31,7 +31,7 @@ import { applyEraShiftByCities } from '../systems/EraShiftByCities';
 import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSurge } from '../systems/RivalGrowth';
 import { isUnified, unificationSummary, type UnificationSummary } from '../systems/Unification';
 import type { WorldState } from '../../shared/lords/WorldState';
-import { cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot } from '../systems/CityTribute';
+import { cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome } from '../systems/CityTribute';
 import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
 import { rumorEnemyFactorOf } from '../systems/IntelService';
 import type { IntelMemo } from '../systems/IntelService';
@@ -11478,6 +11478,15 @@ export class GameSession implements AcademyRecordPort {
         return this._cityTributeSnapshot;
     }
 
+    /** 治所吃得到的太守府現有狀態（各城上繳用；全是既有存檔欄位） */
+    public cityTributeHome(): CityTributeHome {
+        return {
+            cityId: homeCityId(this.playerHallMapSeat), territoryLevel: this._territoryLevel,
+            population: this._cityEconomy.population, basePopulation: INITIAL_POPULATION,
+            commerceDone: commerceGoldBase(this._domesticLog, this._clock.state.totalSeasonsElapsed - 1) > 0,
+        };
+    }
+
     public async settleSeasonPayroll(config: SeasonPayrollConfig): Promise<SeasonPayrollReport | null> {
         const season = this._clock.state.totalSeasonsElapsed;
         if (this._salaryLedger.lastSettledSeason === season) return null;
@@ -11494,7 +11503,7 @@ export class GameSession implements AcademyRecordPort {
         // 季末第 ①c 步：各城上繳（?cityTribute=1）。和收成一樣跟著 lastSettledSeason 只入一次
         let tribute: CityTributeLine | undefined;
         if (cityTributeFlagged() && worldTableOn()) {
-            const catalog = cityTributeCatalog(this.playerHallMapSeat);
+            const catalog = cityTributeCatalog(this.cityTributeHome());
             const cities = this._playerCityList().map((id) => cityTributeCityOf(id, catalog));
             const outlook = cityTributeOutlookOf(cities, this._worldSave.worldWars ?? [], season, undefined, catalog, endedSeasonOf(this._clock.state.currentSeason));
             const due = cityTributeLineOf(outlook.actual, this._military.food, this._military.foodCap);
