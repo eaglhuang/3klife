@@ -1,0 +1,274 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 2552b01ceb..d813bc5cfe 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -12614,7 +12614,7 @@ export class GameSession implements AcademyRecordPort {
+             seen,
+             female: this._roster.getAll().find((g) => g.id === this._leadGeneralId)?.gender === '女',
+             activityDone: seen(openingSeenId('activity')),
+-            townUpgraded: seen(openingSeenId('activity')),
++            ...this._openingTown(seen(openingSeenId('activity'))),
+             nextActionDayReached: seen(openingSeenId('nextday')),
+             clearedStageIds: this._clearedStageIds,
+             // 劇情關沒打贏過不了季：本季的敗場就是這一關
+@@ -12625,6 +12625,13 @@ export class GameSession implements AcademyRecordPort {
+         });
+     }
+ 
++    /** 小鎮升級了沒：?cityTribute=1 看根據地的城市規模；沒開城市系統就以做完活動當作升級 */
++    private _openingTown(activityDone: boolean): { townUpgraded: boolean; townReady: boolean } {
++        if (!cityTributeFlagged()) return { townUpgraded: activityDone, townReady: false };
++        const view = this.cityExpView(homeCityId(this.playerHallMapSeat));
++        return { townUpgraded: !!view && view.currentTier.id !== 'ruined', townReady: !!view && view.currentTier.id === 'ruined' && view.canUpgrade };
++    }
++
+     /** 做了一件事（生活練習或換季）：記活動完成，或升級之後的下一個行動日 */
+     private _noteOpeningAction(skillId: string | null): void {
+         if (!openingStoryFlagged() || !this.isReworkSave() || !this._npcPlayerId) return;
+@@ -12660,6 +12667,7 @@ export class GameSession implements AcademyRecordPort {
+             bodyKey: keys[last], bodyZh: zh[last], lineKeys: keys.slice(0, last), lineZh: zh.slice(0, last), speakers,
+             vars: openingLineVars(activity),
+             ...(event.step === 'invite' ? { goSkillId: openingActivitiesOf(event.heroineId)[0] } : {}),
++            ...(event.step === 'ready' ? { goUpgradeCityId: homeCityId(this.playerHallMapSeat) } : {}),
+         }];
+     }
+ 
+diff --git a/assets/scripts/core/systems/OpeningStory.ts b/assets/scripts/core/systems/OpeningStory.ts
+index 8933373489..721383d1d5 100644
+--- a/assets/scripts/core/systems/OpeningStory.ts
++++ b/assets/scripts/core/systems/OpeningStory.ts
+@@ -9,7 +9,7 @@ import { previewSearch } from './PreviewUrl';
+ 
+ export const OPENING_STORY_STAGE_ID = 'yellow-turban-outskirts';
+ 
+-export type OpeningStep = 'rescued' | 'escaped' | 'invite' | 'together' | 'upgrade' | 'letter';
++export type OpeningStep = 'rescued' | 'escaped' | 'invite' | 'together' | 'ready' | 'upgrade' | 'letter';
+ 
+ export interface OpeningFacts {
+     readonly clearedStageIds: readonly string[];
+@@ -21,6 +21,8 @@ export interface OpeningFacts {
+     readonly activityDone: boolean;
+     /** 小鎮已升小城（C 線接上前由呼叫端給假資料） */
+     readonly townUpgraded: boolean;
++    /** 城市經驗夠了、還沒按升級 */
++    readonly townReady?: boolean;
+     /** 升級那天之後已經過了至少一個行動日 */
+     readonly nextActionDayReached: boolean;
+     /** 在名冊且在世的 id */
+@@ -53,8 +55,11 @@ export function openingHeroineOf(playerId: string): string {
+ 
+ const LINES = script.lines as Readonly<Record<string, string>>;
+ 
++/** 介面字（不是台詞） */
++const UI_TEXT: Readonly<Record<string, string>> = { 'ui.opening.town_ready': '城市經驗滿了，可以升成小城' };
++
+ /** 台詞原文；還沒給的顯示佔位字 */
+-export const openingLineZh = (key: string): string => LINES[key] ?? `【待台詞 ${key.replace('story.opening.', '')}】`;
++export const openingLineZh = (key: string): string => LINES[key] ?? UI_TEXT[key] ?? `【待台詞 ${key.replace('story.opening.', '')}】`;
+ 
+ /** 台詞裡的變數；稱呼還沒有來源，先用「主公」 */
+ export function openingLineVars(activitySkillId: string): Record<string, string> {
+@@ -71,7 +76,7 @@ export function openingActivitiesOf(heroineId: string): readonly string[] {
+     return data.heroines.find((x) => x.id === heroineId)?.activities ?? [];
+ }
+ 
+-export const openingSeenId = (step: OpeningStep | 'rescue' | 'activity' | 'nextday'): string => `OPENING_${step}`;
++export const openingSeenId = (step: OpeningStep | 'rescue' | 'activity' | 'nextday' | 'ready'): string => `OPENING_${step}`;
+ 
+ const keys = (heroineId: string, part: string, count: number): string[] =>
+     Array.from({ length: count }, (_, i) => `story.opening.${heroineId}.${part}.${i + 1}`);
+@@ -96,7 +101,8 @@ export function nextOpeningEvent(playerId: string, facts: OpeningFacts): Opening
+     if (!facts.seen(openingSeenId('together'))) {
+         return event('together', openingSeenId('together'), [`${p}.together.1`, `${p}.together.2`, `${p}.together.3.${g}`]);
+     }
+-    if (!facts.townUpgraded) return null;
++    // 經驗夠了才提醒按升級；不記看過，沒按下次進大廳再出
++    if (!facts.townUpgraded) return facts.townReady ? event('ready', openingSeenId('ready'), ['ui.opening.town_ready']) : null;
+     if (!facts.seen(openingSeenId('upgrade'))) {
+         const cheers = companionIds.map((id) => `story.opening.upgrade.${id}.cheer`);
+         const teases = companionIds.map((id) => `story.opening.upgrade.${id}.tease`);
+diff --git a/assets/scripts/core/systems/SeasonStoryEvents.ts b/assets/scripts/core/systems/SeasonStoryEvents.ts
+index 30ce9769ed..0a0ce2cd21 100644
+--- a/assets/scripts/core/systems/SeasonStoryEvents.ts
++++ b/assets/scripts/core/systems/SeasonStoryEvents.ts
+@@ -58,6 +58,8 @@ export interface SeasonStoryCard extends SeasonStoryEvent {
+     readonly speakers?: readonly string[];
+     /** 有值就多一顆「前往」：開這項生活技能 */
+     readonly goSkillId?: string;
++    /** 有值就多一顆「升級」：把這座城升一階 */
++    readonly goUpgradeCityId?: string;
+ }
+ 
+ /** 看過紀錄劇本的 id（story-config.json 每列小卡一筆） */
+diff --git a/assets/scripts/ui/core/SeasonStoryCardModel.ts b/assets/scripts/ui/core/SeasonStoryCardModel.ts
+index 5cbdffc61c..668ee0588e 100644
+--- a/assets/scripts/ui/core/SeasonStoryCardModel.ts
++++ b/assets/scripts/ui/core/SeasonStoryCardModel.ts
+@@ -32,10 +32,10 @@ export function seasonStoryCardModel(card: SeasonStoryCard, tr: EventModalTr): E
+             standInName: name,
+             heading: name,
+             line,
+-            options: card.goSkillId
+-                ? [option(tr('year1.panel.go', '前往')), option(tr('ui.season_digest.btn_ack', '知道了'))]
++            options: card.goSkillId || card.goUpgradeCityId
++                ? [option(card.goSkillId ? tr('year1.panel.go', '前往') : tr('ui.opening.upgrade_btn', '升級')), option(tr('ui.season_digest.btn_ack', '知道了'))]
+                 : [option(tr('ui.season_digest.btn_ack', '知道了')), option('')],
+-            textOnly: card.goSkillId ? 2 : 1,
++            textOnly: card.goSkillId || card.goUpgradeCityId ? 2 : 1,
+         };
+     }
+     const choices = card.optionAKey && card.optionBKey ? 2 : 1;
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 3e92552f44..480028b84e 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -7741,8 +7741,17 @@ export class LobbyScene extends Component {
+         isBlocked: () => this._choiceWindowOpen(),
+         toast: (message) => this._showToast(message),
+         openPractice: (skillId) => this._openStoryPractice(skillId),
++        upgradeCity: (cityId) => { void this._upgradeStoryCity(cityId); },
+     });
+ 
++    /** 劇情卡的「升級」：升完存檔，接著出升級那張卡 */
++    private async _upgradeStoryCity(cityId: string): Promise<void> {
++        const session = services().session;
++        if (!session.applyCityUpgrade(cityId).ok) return;
++        if (session.hasSaveService) await session.save();
++        if (this.node?.isValid) this._eventModals.story(session.pendingSeasonStories());
++    }
++
+     /** 邀約卡的「前往」：直接開那項生活技能練習；關掉後接著出下一張劇情卡 */
+     private _openStoryPractice(skillId: string): void {
+         const panel = LifeSkillPracticePanel.open(this.node, (key, ...args) => services().i18n.t(key, ...args), () => {
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts b/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
+index 6b7441a6d4..9a2d28f1a2 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
+@@ -45,6 +45,8 @@ export interface LobbyEventModalsContext {
+     toast?(message: string): void;
+     /** 開某項生活技能的練習（開場故事的邀約） */
+     openPractice?(skillId: string): void;
++    /** 升根據地（開場故事） */
++    upgradeCity?(cityId: string): void;
+ }
+ 
+ export class LobbyEventModals {
+@@ -110,9 +112,13 @@ export class LobbyEventModals {
+                         // null＝換場、清佇列時被收掉，不算看過
+                         if (picked === null) return;
+                         const recorded = this._recordStorySeen(card);
+-                        const skill = card.goSkillId;
+-                        if (skill && picked === 0) void recorded.then(() => { if (!this._disposed) this._ctx.openPractice?.(skill); });
+-                        else void recorded;
++                        const go = card.goSkillId ?? card.goUpgradeCityId;
++                        if (!go || picked !== 0) { void recorded; return; }
++                        void recorded.then(() => {
++                            if (this._disposed) return;
++                            if (card.goSkillId) this._ctx.openPractice?.(go);
++                            else this._ctx.upgradeCity?.(go);
++                        });
+                     });
+                 },
+                 isShowing: () => surface.active,
+diff --git a/i18n-requests/dc-74-opening-upgrade.json b/i18n-requests/dc-74-opening-upgrade.json
+new file mode 100644
+index 0000000000..3a570210e0
+--- /dev/null
++++ b/i18n-requests/dc-74-opening-upgrade.json
+@@ -0,0 +1,19 @@
++{
++  "task": "dc-74-opening-upgrade",
++  "requests": [
++    {
++      "key": "ui.opening.town_ready",
++      "zhTW": "城市經驗滿了，可以升成小城",
++      "screen": "story_card",
++      "maxWidth": 20,
++      "note": "?openingStory=1&cityTribute=1"
++    },
++    {
++      "key": "ui.opening.upgrade_btn",
++      "zhTW": "升級",
++      "screen": "story_card",
++      "maxWidth": 6,
++      "note": "開場故事升城按鈕"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/i18n-requests/dc-74-opening-upgrade.translations.json b/i18n-requests/dc-74-opening-upgrade.translations.json
+new file mode 100644
+index 0000000000..033f005511
+--- /dev/null
++++ b/i18n-requests/dc-74-opening-upgrade.translations.json
+@@ -0,0 +1,18 @@
++{
++  "task": "dc-74-opening-upgrade",
++  "note": "開場故事升城",
++  "translations": {
++    "zh-CN": {
++      "ui.opening.town_ready": "城市经验满了，可以升成小城",
++      "ui.opening.upgrade_btn": "升级"
++    },
++    "en": {
++      "ui.opening.town_ready": "The town has enough experience to grow",
++      "ui.opening.upgrade_btn": "Upgrade"
++    },
++    "ja": {
++      "ui.opening.town_ready": "町の経験がたまりました。小城にできます",
++      "ui.opening.upgrade_btn": "昇格"
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/tests/OpeningStory.test.ts b/tests/OpeningStory.test.ts
+index 1bfb8527dc..f70ff3868f 100644
+--- a/tests/OpeningStory.test.ts
++++ b/tests/OpeningStory.test.ts
+@@ -9,13 +9,15 @@ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+ import { setFirstYearPreview } from '../assets/scripts/core/systems/FirstYearFlow';
+ import { seasonStoryCardModel } from '../assets/scripts/ui/core/SeasonStoryCardModel';
+ import script from '../assets/resources/data/opening-story-lines.json';
++import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { homeCityId } from '../assets/scripts/core/world/CityStartOwners';
+ import generals from '../assets/resources/data/generals.json';
+ import { DEFAULT_LIFE_SKILLS, findLifeSkillDef } from '../assets/scripts/core/life/LifeSkills';
+ 
+-async function withFlag(on: boolean, body: (session: GameSession) => Promise<void>): Promise<void> {
++async function withFlag(on: boolean, body: (session: GameSession) => Promise<void>, extra = ''): Promise<void> {
+     const host = globalThis as { location?: { search?: string } };
+     const old = host.location;
+-    host.location = { search: on ? '?openingStory=1&firstYear=1' : '' };
++    host.location = { search: on ? `?openingStory=1&firstYear=1${extra}` : '' };
+     setPreviewUrlSwitches(true);
+     setFirstYearPreview(true);
+     try {
+@@ -118,6 +120,28 @@ export function createOpeningStorySuite(): TestSuite {
+         await withFlag(false, async (session) => { assert.equals(null, session.openingAbductedId()); });
+     });
+ 
++    suite.test('開城市系統：經驗不夠不升；夠了出升級鈕，按了才升級、接升級卡', () => withFlag(true, async (session) => {
++        await session.setRivals(createRivalWorld());
++        for (const id of ['OPENING_rescue', 'OPENING_invite', 'OPENING_activity', 'OPENING_together']) await session.markOpeningStorySeen(id);
++        const home = homeCityId(session.playerHallMapSeat);
++        assert.isTrue(!!session.cityExpView(home), '根據地要看得到城市經驗');
++        assert.equals(null, session.nextOpeningStoryEvent());
++        let done = 0;
++        for (let season = 0; season < 12 && !session.cityExpView(home)!.canUpgrade; season++) {
++            for (const skill of ['smithing', 'music_tea', 'hunting', 'farming', 'fishing', 'cooking_brew', 'weaving', 'pottery', 'carpentry', 'trading']) {
++                for (const who of ['protagonist', 'zhao-yun', 'lu-su', 'guo-jia']) session.recordCityActivity(null, 'general', skill, who, true);
++                done++;
++            }
++            if (!session.cityExpView(home)!.canUpgrade) await session.advanceSeason();
++        }
++        assert.isTrue(session.cityExpView(home)!.canUpgrade, `做了 ${done} 輪仍不能升：${JSON.stringify(session.cityExpView(home)!.exp)}`);
++        const card = session.pendingSeasonStories()[0];
++        assert.equals('OPENING_ready', card.id);
++        assert.equals('升級,知道了', seasonStoryCardModel(card, (_k, zh) => zh)!.options.map((o) => o.title).join());
++        assert.isTrue(session.applyCityUpgrade(card.goUpgradeCityId!).ok);
++        assert.equals('upgrade', session.nextOpeningStoryEvent()!.step);
++    }, '&cityTribute=1'));
++
+     suite.test('台詞表：六人都有、不含酒字', () => {
+         const lines = Object.entries(script.lines as Record<string, string>);
+         for (const id of ['huang-yue-ying', 'cai-yan', 'sun-shang-xiang', 'zhao-yun', 'guo-jia', 'lu-su']) assert.isTrue(lines.some(([k]) => k.includes(id)), id);
