@@ -25,6 +25,8 @@
 export interface AcademyMentorSeatLike {
     generalId?: unknown;
     uid?: unknown;
+    /** 顯示名（選填，本模組不讀取） */
+    name?: string;
 }
 
 /** 教官卡先生 uid 前綴（與 SupportCardMentorBridge.ts 的 SUPPORT_MENTOR_UID_PREFIX 同值；不 import 以免拉入 cc 相依） */

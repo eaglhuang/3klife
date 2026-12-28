@@ -10,11 +10,13 @@
 import { TestSuite, assert } from './TestRunner';
 import {
     ACADEMY_DEFER_ROUNDS,
-    ACADEMY_REPLACEMENT_DEFERRED_KEY,
     applyAcademyReplacementChoice,
     type AcademyReplacementFlowState,
 } from '../assets/scripts/core/systems/nurture/AcademyReplacementFlow';
-import type { AcademyReplacementStorageLike } from '../assets/scripts/core/systems/nurture/AcademyReplacementStore';
+import {
+    ACADEMY_REPLACEMENT_DEFERRED_KEY,
+    type AcademyReplacementStorageLike,
+} from '../assets/scripts/core/systems/nurture/AcademyReplacementStore';
 import type { ReplacementCandidateInput } from '../assets/scripts/core/systems/nurture/AcademyReplacementTeacher';
 import { ACADEMY_SUPPORT_MENTOR_UID_PREFIX } from '../assets/scripts/core/systems/nurture/AcademyMentorVacancy';
 import {
