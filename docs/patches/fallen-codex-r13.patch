@@ -1,0 +1,201 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index c7ee764aff..d5db92ec72 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -4402,6 +4402,18 @@ export class GameSession implements AcademyRecordPort {
+         if (fallen.length > 0) this._noteLifeDeaths(roster, roster.concat(fallen), this._clock.state.totalSeasonsElapsed, killers);
+     }
+ 
++    /** 這場才戰死的人當場進英靈歸檔；歸檔失敗不能卡住戰後結算 */
++    private async _archiveBattleDeaths(before: readonly GeneralConfig[], after: GeneralConfig[]): Promise<void> {
++        const ids = after.filter((g) => isGeneralDead(g) && !before.some((b) => b.id === g.id && isGeneralDead(b))).map((g) => g.id);
++        if (ids.length === 0 || !this._lifecycle?.archiveFallen) return;
++        const { currentSeason, currentYear } = this._clock.state;
++        try {
++            await this._lifecycle.archiveFallen(after, ids, currentSeason, currentYear);
++        } catch (error) {
++            console.warn('[GameSession] 戰死歸檔失敗', error);
++        }
++    }
++
+     private _settleDeaths(before: readonly GeneralConfig[], after: readonly GeneralConfig[], season: number, killers: ReadonlyMap<string, string> | null = null): void {
+         // 要在喪偶改寫之前記，才查得到配偶
+         this._noteLifeDeaths(before, after, season, killers);
+@@ -12094,6 +12106,7 @@ export class GameSession implements AcademyRecordPort {
+         this._clearLeadIfGone();
+         this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed, lifeKillersOfBattle(options.duelOutcomes ?? [], captured.outcomes));
+         this._noteLifeEnemyDeaths(roster, lifeEnemyDeathsOfBattle(options.duelOutcomes ?? []));
++        await this._archiveBattleDeaths(beforeRoster, roster);
+         await this._closeBattle(!!(this._autoSave && this._save), hold);
+         this._emit(GAME_SESSION_EVENTS.BattleSettled, record);
+         if (firstClear) this._emit(GAME_SESSION_EVENTS.FirstBattleCleared, undefined);
+diff --git a/assets/scripts/core/services/LegacyService.ts b/assets/scripts/core/services/LegacyService.ts
+index b175a58d6d..1db501992f 100644
+--- a/assets/scripts/core/services/LegacyService.ts
++++ b/assets/scripts/core/services/LegacyService.ts
+@@ -78,6 +78,8 @@ export interface SettleResult {
+ export interface SeasonLifecycle {
+     settleSeason(roster: GeneralConfig[], advance: SeasonAdvanceResult, events: AgingEvent[]): Promise<SettleResult>;
+     retireGeneral(roster: GeneralConfig[], generalId: string, time: GameTimeState): Promise<RetireResult>;
++    /** 戰死當場歸檔進英靈圖鑑；沒提供的實作就不歸檔 */
++    archiveFallen?(roster: GeneralConfig[], generalIds: readonly string[], season: number, year: number): Promise<void>;
+     /** 有提供 archiver 的生命週期才有（血脈灌注 PROG-2-1074 用） */
+     getArchiver?(): GeneralArchiver;
+ }
+@@ -184,23 +186,8 @@ export class LegacyService implements SeasonLifecycle {
+         const spiritCards: SpiritCard[] = [];
+         const archivedSnapshots: SpiritCard[] = [];
+         for (const id of deadIds) {
+-            const dead = roster.find((g) => g.id === id) as LegacyGeneral | undefined;
+-            if (!dead) continue;
+-            // archive 的既有預設行為不變。先保留已決定的標記，再建立快照並由本服務判資格。
+-            // 同 uid 重跑時 true/false 均保留；舊資料缺欄位不批次遷移，只處理這次死亡。
+-            const previous = await this._archiver.getSpiritCard(dead.id);
+-            const archived = await this._archiveDeath(dead, roster, deadIds, season, year);
+-            const identity = toTigerTallyGeneral(dead);
+-            // 已決定的標記優先保留；新死亡者只有在同模板尚無正式卡時才取得資格。
+-            // 查詢排除自己，快照與虎符仍照常產出，不處理舊檔中既有重複卡。
+-            const isSpiritRelic = previous?.isSpiritRelic ??
+-                (isTallyEligible(identity) &&
+-                    !await this._archiver.hasOtherSpiritRelic(dead.id, dead.templateId));
+-            const marked = await this._archiver.markSpiritRelic(archived.uid, isSpiritRelic);
+-            // 演武聖境精華快照（LIFE-11，PROG-2-0802）：Total_TP × 0.5；同 uid 重跑時保留既有值
+-            const snapshot = previous?.legacyEssence !== undefined
+-                ? marked
+-                : await this._archiver.markLegacyEssence(archived.uid, legacySnapshotOf(dead.totalTp ?? 0));
++            const snapshot = await this._settleDeath(roster, id, deadIds, season, year, 'age');
++            if (!snapshot) continue;
+             archivedSnapshots.push(snapshot);
+             if (snapshot.isSpiritRelic === true) spiritCards.push(snapshot);
+         }
+@@ -212,6 +199,45 @@ export class LegacyService implements SeasonLifecycle {
+         return { roster: nextRoster, settlement: { spiritCards, archivedSnapshots, seasonEnd, yearEnd, compactedAncestorUids } };
+     }
+ 
++    /**
++     * 戰死（單挑被斬、被俘斬首）：當場走同一套歸檔與英靈卡資格判定；武將仍留在名冊（標陣亡），
++     * 換季增齡不會再對已故者發 died，所以不會歸檔第二次。只收呼叫端給的本次死者，舊存檔不補造。
++     */
++    public async archiveFallen(roster: GeneralConfig[], generalIds: readonly string[], season: number, year: number): Promise<void> {
++        await this._ensureReady();
++        const deadIds = new Set(generalIds);
++        for (const id of deadIds) await this._settleDeath(roster, id, deadIds, season, year, 'battle');
++    }
++
++    /** 單一死者：歸檔快照、英靈卡資格、演武精華；名冊裡沒有這個人回 null */
++    private async _settleDeath(
++        roster: GeneralConfig[],
++        id: string,
++        deadIds: Set<string>,
++        season: number,
++        year: number,
++        cause: 'age' | 'battle',
++    ): Promise<SpiritCard | null> {
++        const dead = roster.find((g) => g.id === id) as LegacyGeneral | undefined;
++        if (!dead) return null;
++        // archive 的既有預設行為不變。先保留已決定的標記，再建立快照並由本服務判資格。
++        // 同 uid 重跑時 true/false 均保留；舊資料缺欄位不批次遷移，只處理這次死亡。
++        const previous = await this._archiver.getSpiritCard(dead.id);
++        const archived = await this._archiveDeath(dead, roster, deadIds, season, year, cause);
++        const identity = toTigerTallyGeneral(dead);
++        // 已決定的標記優先保留；新死亡者只有在同模板尚無正式卡時才取得資格。
++        // 查詢排除自己，快照與虎符仍照常產出，不處理舊檔中既有重複卡。
++        const isSpiritRelic = previous?.isSpiritRelic ??
++            (isTallyEligible(identity) &&
++                !await this._archiver.hasOtherSpiritRelic(dead.id, dead.templateId));
++        const marked = await this._archiver.markSpiritRelic(archived.uid, isSpiritRelic);
++        // 演武聖境精華快照（LIFE-11，PROG-2-0802）：Total_TP × 0.5；同 uid 重跑時保留既有值
++        const snapshot = previous?.legacyEssence !== undefined
++            ? marked
++            : await this._archiver.markLegacyEssence(archived.uid, legacySnapshotOf(dead.totalTp ?? 0));
++        return snapshot;
++    }
++
+     /** 壓縮失敗不能卡住換季，下個年底會再試 */
+     private async _compactFarAncestors(roster: GeneralConfig[]): Promise<string[] | undefined> {
+         try {
+@@ -252,6 +278,7 @@ export class LegacyService implements SeasonLifecycle {
+         deadIds: Set<string>,
+         season: number,
+         year: number,
++        cause: 'age' | 'battle',
+     ): Promise<SpiritCard> {
+         const hasLivingDescendants = (roster as LegacyGeneral[]).some(
+             (g) => isAlive(g) && !deadIds.has(g.id) && (g.fatherId === dead.id || g.motherId === dead.id),
+@@ -264,7 +291,7 @@ export class LegacyService implements SeasonLifecycle {
+         } as unknown as Parameters<GeneralArchiver['archive']>[0];
+         return this._archiver.archive(
+             snapshot,
+-            { battleId: '', cause: 'age', season, year },
++            { battleId: '', cause, season, year },
+             { hasLivingDescendants },
+             { season, year },
+         );
+diff --git a/tests/FallenCodex.test.ts b/tests/FallenCodex.test.ts
+new file mode 100644
+index 0000000000..5e9b6f967d
+--- /dev/null
++++ b/tests/FallenCodex.test.ts
+@@ -0,0 +1,62 @@
++/**
++ * FallenCodex.test.ts — 戰死的名將也進英靈圖鑑（走 recordBattle 與圖鑑畫面讀的同一份歸檔）
++ *
++ * Unity 對照：EditMode 測試；打一場單挑被斬的戰鬥，再查圖鑑資料來源。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { Faction } from '../assets/scripts/core/config/Constants';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { LegacyService } from '../assets/scripts/core/services/LegacyService';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { spiritRelicsNewestFirst } from '../assets/scripts/ui/core/SpiritCodexController';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++function general(id: string, extra: Record<string, unknown> = {}): GeneralConfig {
++    return {
++        id, name: id, faction: 'shu', gender: '男', age: 30, maxLifespan: 90, hp: 1000, vitality: 100, maxVitality: 100,
++        str: 80, int: 60, lea: 70, pol: 50, cha: 60, luk: 40, ...extra,
++    } as unknown as GeneralConfig;
++}
++
++function build(adapter: MemoryStorageAdapter, roster: GeneralConfig[]) {
++    const session = new GameSession();
++    const legacy = new LegacyService(adapter);
++    session.setRosterStore(new InMemoryRosterStore(roster));
++    session.setSaveService(new PlayerSaveService(adapter));
++    session.setLifecycle(legacy);
++    session.setRandomSource(() => 0.99);
++    return { session, archiver: legacy.getArchiver() };
++}
++
++const slain = (id: string) => ({
++    duelOutcomes: [{ winner: Faction.Enemy, loser: Faction.Player, winnerGeneralId: 'enemy', loserGeneralId: id, killed: true, fled: false, tutorial: false }],
++});
++
++export function createFallenCodexSuite(): TestSuite {
++    const suite = new TestSuite('FallenCodex (戰死進英靈圖鑑)');
++
++    suite.test('單挑被斬的名將當場進圖鑑；再打一場、換季都不重複', async () => {
++        const w = build(new MemoryStorageAdapter(), [general('hero', { isHistorical: true }), general('mate')]);
++        w.session.startNewGame(1);
++        await w.session.recordBattle(['hero'], 'enemy-win', slain('hero'));
++        const first = await w.archiver.getSpiritCard('hero');
++        assert.equals('battle', first?.deathContext.cause ?? '');
++        assert.equals('hero', spiritRelicsNewestFirst(await w.archiver.getAllSpiritCards()).map((c) => c.uid).join(','));
++        await w.session.recordBattle(['hero'], 'enemy-win', slain('hero'));
++        await w.session.advanceSeason();
++        const all = await w.archiver.getAllSpiritCards();
++        assert.equals(1, all.length);
++        assert.equals(first!.archivedAt, all[0].archivedAt);
++    });
++
++    suite.test('舊存檔裡早已陣亡的武將不補造', async () => {
++        const w = build(new MemoryStorageAdapter(), [general('old', { isHistorical: true, status: 'dead' }), general('mate')]);
++        w.session.startNewGame(1);
++        await w.session.recordBattle(['mate'], 'player-win', {});
++        await w.session.advanceSeason();
++        assert.equals(0, (await w.archiver.getAllSpiritCards()).length);
++    });
++
++    return suite;
++}

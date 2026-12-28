@@ -1,0 +1,212 @@
+diff --git a/assets/scripts/core/systems/MentorGuidance.ts b/assets/scripts/core/systems/MentorGuidance.ts
+index 06c9f4e9e6..92d35df046 100644
+--- a/assets/scripts/core/systems/MentorGuidance.ts
++++ b/assets/scripts/core/systems/MentorGuidance.ts
+@@ -39,7 +39,7 @@ export function evaluateMentorGuidance(input: MentorGuidanceInput): MentorGuidan
+ export function mentorGuidanceHint(mentorTickets: number): string {
+     return mentorTickets > 0
+         ? `入學要帶至少 1 位教官：開局贈送的教官券可抽教官，你現有 ${mentorTickets} 張，點下方按鈕到「教官池」抽`
+-        : '入學要帶至少 1 位教官：教官券已用完，可到「教官池」補券，或讓武將 65 歲退役轉教官';
++        : '入學要帶至少 1 位教官：教官券已用完，可到「教官池」補券，或讓武將 60 歲起退役轉教官';
+ }
+ 
+ /** 晉升到此階（縣府佐官）時補一次「去抽教官」提醒；培育本身自 PROG-2-9187 起開局就開放，不再受官階限制 */
+diff --git a/assets/scripts/ui/components/GeneralListComposite.ts b/assets/scripts/ui/components/GeneralListComposite.ts
+index 4c841d207c..3fb3708728 100644
+--- a/assets/scripts/ui/components/GeneralListComposite.ts
++++ b/assets/scripts/ui/components/GeneralListComposite.ts
+@@ -1219,7 +1219,7 @@ export class GeneralListComposite extends CompositePanel {
+         if (listWidget) { listWidget.bottom = visible ? barHeight + 24 : LIST_BOTTOM; listWidget.updateAlignment(); }
+         const controls = toolbar.getChildByName('RetirementControls');
+         const targetLabel = controls?.getChildByName('RetirementTarget')?.getComponent(Label);
+-        if (targetLabel) targetLabel.string = target ? fmtTr('ui.roster.retire.target', '可退役：{0}（{1} 歲）', String(target.name), String(typeof target.age === 'number' ? Math.floor(target.age) : target.age)) : fmtTr('ui.roster.retire.none', '自有名冊沒有可退役的武將（65 歲起）');
++        if (targetLabel) targetLabel.string = target ? fmtTr('ui.roster.retire.target', '可退役：{0}（{1} 歲）', String(target.name), String(typeof target.age === 'number' ? Math.floor(target.age) : target.age)) : fmtTr('ui.roster.retire.none', '自有名冊沒有可退役的武將（60 歲起）');
+         const notice = toolbar.getChildByName('RetirementNotice')?.getComponent(Label);
+         if (notice) notice.string = flow.notice;
+         const confirm = controls?.getChildByName('RetirementConfirm');
+diff --git a/assets/scripts/ui/core/NurtureFlowController.ts b/assets/scripts/ui/core/NurtureFlowController.ts
+index 38d2b20130..63bd99afed 100644
+--- a/assets/scripts/ui/core/NurtureFlowController.ts
++++ b/assets/scripts/ui/core/NurtureFlowController.ts
+@@ -780,7 +780,7 @@ export class NurtureFlowController {
+             const lookup = this._deps.text ?? fallbackBreedText;
+             Object.assign(texts, buildDeckTexts(this.deck, this._deckCandidates, lookup, this._ancestorUids()));
+             if (guestOnly) texts.deckHint = `家中沒有教官，由客卿名儒（水鏡先生）任教${showGuide ? '；也可以點「去教官池抽教官」' : ''}`;
+-            else if (showGuide) texts.deckHint = '沒有可用教官：點「去教官池抽教官」，或讓武將 65 歲退役轉教官';
++            else if (showGuide) texts.deckHint = '沒有可用教官：點「去教官池抽教官」，或讓武將 60 歲起退役轉教官';
+             for (let i = 0; i < MENTOR_DECK_SIZE; i++) enabled[`btnDeckSlot${i}`] = this._deckCandidates.length > 0;
+             Object.assign(texts, buildSlotTexts(child, null, lookup));
+             return { mode: 'start', childId: child.id, texts, actives, enabled };
+@@ -971,7 +971,7 @@ function buildDeckTexts(deck: MentorDeck, candidates: readonly MentorCard[], t:
+     }
+     texts.deckHint = candidates.length > 0
+         ? `教官編成 ${filled} / ${MENTOR_DECK_SIZE}：點格子輪換（可用教官 ${candidates.length} 位）`
+-        : '沒有可用教官：到轉蛋「教官池」用教官券抽教官，或讓武將 65 歲退役轉教官';
++        : '沒有可用教官：到轉蛋「教官池」用教官券抽教官，或讓武將 60 歲起退役轉教官';
+     return texts;
+ }
+ 
+diff --git a/assets/scripts/ui/core/RetirementFlowController.ts b/assets/scripts/ui/core/RetirementFlowController.ts
+index 6200d44ebb..41e390e15c 100644
+--- a/assets/scripts/ui/core/RetirementFlowController.ts
++++ b/assets/scripts/ui/core/RetirementFlowController.ts
+@@ -4,7 +4,7 @@ import { gearInheritLine, retireGearReturnLine } from '../../core/systems/Backpa
+ import { ConfirmGate } from '../../core/systems/ConfirmGate';
+ import { isFemale } from '../../core/systems/BreedingSystem';
+ import type { GeneralConfig } from '../../core/models/GeneralUnit';
+-import { GENERAL_STATUS_DEAD, RETIREMENT_AGE } from '../../core/systems/GeneralAging';
++import { GENERAL_STATUS_DEAD, RETIRE_MIN_AGE } from '../../core/systems/GeneralAging';
+ import { GENERAL_STATUS_UNVEILED, UNVEILING_AGE } from '../../core/systems/Unveiling';
+ 
+ /** 武將系統 §G 職能分流：退役轉教官前的選擇對話 */
+@@ -49,7 +49,7 @@ export class RetirementFlowController {
+ 
+     candidates(): RetirementGeneral[] {
+         return this._deps.roster().filter((g: RetirementGeneral) =>
+-            (g.age ?? 0) >= RETIREMENT_AGE && !g.isMentorCard
++            (g.age ?? 0) >= RETIRE_MIN_AGE && !g.isMentorCard
+             && (g.status ?? '').toLowerCase() !== GENERAL_STATUS_DEAD);
+     }
+ 
+diff --git a/i18n-requests/PROG-hardcoded-roster-1230a.json b/i18n-requests/PROG-hardcoded-roster-1230a.json
+index 9caca238d8..8140a36265 100644
+--- a/i18n-requests/PROG-hardcoded-roster-1230a.json
++++ b/i18n-requests/PROG-hardcoded-roster-1230a.json
+@@ -598,7 +598,7 @@
+     },
+     {
+       "key": "ui.roster.retire.none",
+-      "zhTW": "自有名冊沒有可退役的武將（65 歲起）",
++      "zhTW": "自有名冊沒有可退役的武將（60 歲起）",
+       "screen": "general_roster",
+       "maxWidth": 27.0,
+       "note": "退役列：沒有可退役武將時的說明。"
+diff --git a/i18n-requests/PROG-hardcoded-roster-1230a.translations.json b/i18n-requests/PROG-hardcoded-roster-1230a.translations.json
+index 9cdd7560e9..4a4194eef1 100644
+--- a/i18n-requests/PROG-hardcoded-roster-1230a.translations.json
++++ b/i18n-requests/PROG-hardcoded-roster-1230a.translations.json
+@@ -88,7 +88,7 @@
+       "ui.roster.col.troop": "最强兵种",
+       "ui.roster.troop.chariot": "战车",
+       "ui.roster.retire.target": "可退役：{0}（{1} 岁）",
+-      "ui.roster.retire.none": "自有名册没有可退役的武将（65 岁起）",
++      "ui.roster.retire.none": "自有名册没有可退役的武将（60 岁起）",
+       "ui.roster.retire.busy": "退役中…",
+       "ui.roster.retire.confirm": "确认退役",
+       "ui.roster.retire.start": "退役转教官",
+@@ -184,7 +184,7 @@
+       "ui.roster.col.troop": "Best Troop",
+       "ui.roster.troop.chariot": "Chariot",
+       "ui.roster.retire.target": "Can retire: {0} (age {1})",
+-      "ui.roster.retire.none": "No retirable generals in your roster (from age 65)",
++      "ui.roster.retire.none": "No retirable generals in your roster (from age 60)",
+       "ui.roster.retire.busy": "Retiring…",
+       "ui.roster.retire.confirm": "Confirm Retirement",
+       "ui.roster.retire.start": "Retire to Instructor",
+@@ -280,7 +280,7 @@
+       "ui.roster.col.troop": "最強兵種",
+       "ui.roster.troop.chariot": "戦車",
+       "ui.roster.retire.target": "退役可能：{0}（{1}歳）",
+-      "ui.roster.retire.none": "自軍の名簿に退役可能な武将はいません（65歳から）",
++      "ui.roster.retire.none": "自軍の名簿に退役可能な武将はいません（60歳から）",
+       "ui.roster.retire.busy": "退役中…",
+       "ui.roster.retire.confirm": "退役を確定",
+       "ui.roster.retire.start": "退役して教官へ",
+diff --git a/tests/Retire60FlowE2E.test.ts b/tests/Retire60FlowE2E.test.ts
+new file mode 100644
+index 0000000000..bba581c991
+--- /dev/null
++++ b/tests/Retire60FlowE2E.test.ts
+@@ -0,0 +1,75 @@
++/**
++ * Retire60FlowE2E.test.ts — 60 歲主動退役走得到因子媒介與傳家裝備（從開局走到尾）
++ *
++ * 開局 → 結緣生子 → 父親穿裝備 → 換季滿 60（未到 65 強制線）→ 退役畫面的 model 選媒介、接收者、確認兩次
++ * → 子嗣拿到因子與裝備 → 存讀檔仍在。Unity 對照：一支 PlayMode 冒煙測試。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { GEAR_DEFINITIONS } from '../assets/scripts/core/systems/GearDefinitions';
++import { deriveGeneralBackpack } from '../assets/scripts/core/systems/GeneralBackpackView';
++import type { InventoryRecord } from '../assets/scripts/core/systems/InventoryProjection';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { DEFAULT_SEASON_MODIFIERS, setActiveSeasonModifiers } from '../assets/scripts/core/systems/SeasonModifiers';
++import { RetirementFlowController } from '../assets/scripts/ui/core/RetirementFlowController';
++import { buildWorld, person } from './MvpMainFlowE2E.test';
++
++export function createRetire60FlowE2ESuite(): TestSuite {
++    const suite = new TestSuite('Retire60FlowE2E (60 歲主動退役→因子媒介＋傳家裝備)');
++
++    suite.test('開局生子後父親滿 60：畫面列得出、選得到媒介與接收者，退役後存讀檔仍在', async () => {
++        setActiveSeasonModifiers(DEFAULT_SEASON_MODIFIERS);
++        const adapter = new MemoryStorageAdapter();
++        const w = buildWorld(adapter, [person('hero', '男', 58), person('lady', '女', 28)]);
++        w.session.startNewGame(61);
++        const bred = w.breeding.breed('hero', 'lady');
++        assert.equals('conceived', bred.outcome);
++        const childId = bred.child!.id;
++        // 父親生子後才得到的因子（子嗣身上沒有，媒介才有東西可注入）
++        w.store.replaceAll(w.store.getAll().map((g) => g.id === 'hero' ? { ...g, genes: [...(g.genes ?? []), { id: 'gene_e2e_new', level: 3 }] } as GeneralConfig : g));
++
++        const def = GEAR_DEFINITIONS.find((d) => d.slot === 'WEAPON')!;
++        (w.session as unknown as { _inventoryRecords: InventoryRecord[] })._inventoryRecords = [{
++            Inventory_ID: 'W1', Item_Type: 'OTHER', Slot_Type: 'GEAR', Bound_General_UID: null, Quantity: 1, Quality: 'R',
++            Source_Type: 'TEST', Display_Bucket: 'GEAR', Is_Displayed: true, Attributes: {}, Gear_ID: def.id,
++            equippedBy: null, slotId: null,
++        } as InventoryRecord];
++        assert.isTrue(w.session.equipGear('W1', 'hero', 'WEAPON').ok);
++
++        let clock = 0;
++        const flow = new RetirementFlowController({
++            now: () => (clock += 1000),
++            roster: () => [...w.session.roster],
++            retireGeneral: (id, options) => w.session.retireGeneral(id, options),
++        });
++        const ageOf = () => w.session.roster.find((g) => g.id === 'hero')!.age ?? 0;
++        let guard = 0;
++        while (ageOf() < 60 && guard++ < 20) {
++            assert.equals(0, flow.candidates().length, '未滿 60 不列入');
++            await w.session.advanceSeason();
++        }
++        assert.isTrue(ageOf() >= 60 && ageOf() < 65, `父親 ${ageOf()} 歲`);
++
++        assert.equals('hero', flow.selected?.id ?? '');
++        flow.selectNextCatalystChild();
++        flow.selectNextHeirChild();
++        assert.equals(childId, flow.catalystChild?.id ?? '', '媒介選得到');
++        assert.equals(childId, flow.heirChild?.id ?? '', '接收者選得到');
++        w.session.setRandomSource(() => 0); // 媒介一定命中
++        assert.equals('confirmation-required', await flow.retire());
++        assert.equals('retired', await flow.retire());
++
++        await w.session.save();
++        const next = buildWorld(adapter, []);
++        assert.isTrue(await next.session.load());
++        const hero = next.session.roster.find((g) => g.id === 'hero') as GeneralConfig & { isMentorCard?: boolean; catalystUsed?: boolean };
++        assert.isTrue(hero.isMentorCard === true);
++        assert.isTrue(hero.catalystUsed === true, '媒介已注入');
++        const child = next.session.roster.find((g) => g.id === childId) as GeneralConfig & { genes?: Array<{ id: string }> };
++        assert.isTrue((child.genes ?? []).some((gene) => gene.id === 'gene_e2e_new'), '子嗣取得因子');
++        assert.equals('W1', deriveGeneralBackpack(next.session.inventoryRecords, childId).equipped.WEAPON ?? '');
++        assert.equals(1, (await next.legacy.getMentorCards()).length);
++    });
++
++    return suite;
++}
+diff --git a/tests/retirement-flow.test.cjs b/tests/retirement-flow.test.cjs
+index 5863b44ce1..4d3aa2a8e3 100644
+--- a/tests/retirement-flow.test.cjs
++++ b/tests/retirement-flow.test.cjs
+@@ -8,10 +8,10 @@ const general = (id, extra = {}) => ({ id, name: id, age: 65, ...extra });
+ const stepClock = () => { let at = 0; return () => (at += 1000); };
+ 
+ test('only living retirement-age owned generals are candidates', () => {
+-    const roster = [general('eligible'), general('young', { age: 64 }),
++    const roster = [general('eligible'), general('young', { age: 59.75 }), general('sixty', { age: 60 }),
+         general('dead', { status: 'DEAD' }), general('mentor', { isMentorCard: true })];
+     const flow = new RetirementFlowController({ now: stepClock(), roster: () => roster, retireGeneral: async () => {} });
+-    assert.equal(flow.candidates().map(g => g.id).join(','), 'eligible');
++    assert.equal(flow.candidates().map(g => g.id).join(','), 'eligible,sixty');
+ });
+ test('first press confirms; second delegates once and reflects retirement', async () => {
+     const roster = [general('one')];
