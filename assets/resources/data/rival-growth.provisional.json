@@ -1,15 +1,20 @@
 {
   "schema": "rival-growth.v1",
   "provisional": true,
-  "_comment": "諸侯坐大（?rivalGrowth=1）：從 startSeason 起由一家當霸主，加成到占城達 capRatio 為止。candidates 依家族代號固定挑一家。數值暫定。",
-  "startSeason": 8,
-  "candidates": ["wei", "yuan", "dongzhuo"],
-  "troopsPerCity": 600,
-  "troopsFlat": 3000,
-  "maxTroops": 200000,
-  "warsPerSeason": 2,
-  "maxWars": 8,
-  "capRatio": 0.65,
+  "_comment": "諸侯坐大（?rivalGrowth=1）。growth＝各家每季兵糧隨城數成長；tendency＝霸主傾向，candidates 空白＝不指定任何人（要不要指定、指定誰由使用者定）。數值暫定。",
+  "growth": { "troopsPerCity": 400, "troopsPerCitySquared": 0, "foodPerCity": 300, "maxTroops": 200000, "capRatio": 0.65 },
+  "tendency": {
+    "candidates": [],
+    "pick": "seed",
+    "startSeason": 8,
+    "troopsPerCity": 600,
+    "troopsFlat": 3000,
+    "maxTroops": 200000,
+    "warsPerSeason": 2,
+    "maxWars": 8,
+    "capRatio": 0.65
+  },
+  "newsThresholds": [0.25, 0.4, 0.5, 0.6],
   "keepLastCity": true,
   "keepHomeCity": true
 }

@@ -24,9 +24,11 @@
  */
 import { cityCanFall, lostCitiesTo, seasonsUntilFall, siegeLossRule } from '../systems/PlayerSiegeLoss';
 import type { CityLost, PlayerSiege } from '../systems/SiegeText';
+import { hegemonNews, NO_HEGEMON_NEWS, type HegemonNewsData } from '../systems/HegemonNews';
+import geo from '../../../resources/data/world-geo.v1.json';
 import lordBrainRules from '../../../resources/data/lord-brain.v1.json';
 import { applyEraShiftByCities } from '../systems/EraShiftByCities';
-import { applyRivalSurge, rivalGrowthFlagged, type RivalSurge } from '../systems/RivalGrowth';
+import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSurge } from '../systems/RivalGrowth';
 import type { WorldState } from '../../shared/lords/WorldState';
 import { cityTributeFlagged, cityTributeOf, preemptedLords, type CityTributeLine } from '../systems/CityTribute';
 import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
@@ -6733,6 +6735,7 @@ export class GameSession implements AcademyRecordPort {
 
     private _tickRivals(): AutoBattleResult[] {
         this._lordWorldEvents = []; // 佇列只留本季的：開關關掉的那季也清
+        this._hegemonNews = NO_HEGEMON_NEWS;
         this._stageRaiders = new Set();
         // 上一季買到的情報（天下大勢收尾時會清掉，先留一份對照實情）
         const heardBefore = Array.from(this.intelMemo.values());
@@ -6921,6 +6924,11 @@ export class GameSession implements AcademyRecordPort {
         return rivalGrowthFlagged() ? siegeLossRule(homeCityId(this.playerHallMapSeat)) : undefined;
     }
 
+    /** 本季的天下大事（?rivalGrowth=1；不存檔） */
+    public peekHegemonNews(): HegemonNewsData { return this._hegemonNews; }
+
+    private _hegemonNews: HegemonNewsData = NO_HEGEMON_NEWS;
+
     /** 正在圍玩家城、沒人守就會丟的仗（?rivalGrowth=1；只讀） */
     public peekPlayerSieges(): PlayerSiege[] {
         if (!rivalGrowthFlagged() || !worldTableOn()) return [];
@@ -6941,6 +6949,7 @@ export class GameSession implements AcademyRecordPort {
 
     private _tickWorldLords(world: RivalWorld, holdBack?: { lords: ReadonlySet<string>; held: Set<string> }): RivalWorld {
         const warsBefore = this._worldSave.worldWars ?? [];
+        const citiesBefore = this._worldSave.worldCities;
         const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, this.clanUuid, holdBack, this._rivalSurge(), this._siegeLoss());
         this._worldSave = out.saved;
         setSavedWorldCities(out.saved.worldCities ?? null);
@@ -6948,6 +6957,9 @@ export class GameSession implements AcademyRecordPort {
         this._pushWorldEvents(newLordAttackLogInputs(this._clock.state.totalSeasonsElapsed, warsBefore, out.saved.worldWars ?? [], (id) => nationDef(id)?.name ?? id));
         this._announceLordFalls(world, out.world);
         this._lordWorldEvents = out.events;
+        if (rivalGrowthFlagged() && citiesBefore) {
+            this._hegemonNews = hegemonNews(citiesBefore, out.saved.worldCities ?? {}, out.events, geo, PLAYER_LORD_ID, RIVAL_GROWTH_TUNING.newsThresholds);
+        }
         // 丟了城：大廳快取的城主表作廢，城旗、城數、收益立刻照新主人算
         if (out.events.some((e) => e.kind === 'cityCaptured' && e.targetLordId === PLAYER_LORD_ID)) publishWorldTable(null);
         // 母國牽掛（Q-SP2）：諸侯向玩家宣戰當下處置配偶；戰事結束由 _releaseStaleHomeWars 解除

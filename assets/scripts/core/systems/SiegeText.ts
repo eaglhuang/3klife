@@ -34,3 +34,21 @@ export function siegeMapTitle(sieges: readonly PlayerSiege[], tr: SiegeTr): stri
     const cities = new Set(sieges.map((s) => s.cityId)).size;
     return tr('ui.siege.map_title', '{0}城被圍・剩{1}季', String(cities), String(Math.min(...sieges.map((s) => s.seasonsLeft))));
 }
+
+/** 大地圖要顯示的文字與狀態（畫面接線由大地圖那邊做；這裡不碰 cc） */
+export interface SiegeMapView {
+    /** besieged：有城被圍；lost：只有剛丟的城；quiet：什麼都不用顯示 */
+    readonly state: 'besieged' | 'lost' | 'quiet';
+    /** 取代大地圖標題；空字串＝用原標題 */
+    readonly title: string;
+    /** 城 id → 城卡最上面要加的行 */
+    readonly cardLines: Readonly<Record<string, readonly string[]>>;
+}
+
+export function siegeMapView(sieges: readonly PlayerSiege[], lost: readonly CityLost[], tr: SiegeTr): SiegeMapView {
+    return {
+        state: sieges.length > 0 ? 'besieged' : lost.length > 0 ? 'lost' : 'quiet',
+        title: siegeMapTitle(sieges, tr),
+        cardLines: siegeCardLines(sieges, lost, tr),
+    };
+}

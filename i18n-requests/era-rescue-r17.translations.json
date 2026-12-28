@@ -1,0 +1,21 @@
+{
+  "task": "era-rescue-r17",
+  "note": "translations",
+  "translations": {
+    "zh-CN": {
+      "ui.era.anti": "群雄联手对抗{0}，彼此停战",
+      "ui.era.shuffle": "天下大乱：{0}的版图分崩离析，诸侯暂时停战",
+      "ui.era.revived": "{0}趁乱再起"
+    },
+    "en": {
+      "ui.era.anti": "The lords unite against {0} and end their feuds",
+      "ui.era.shuffle": "Chaos: the realm of {0} breaks apart; the lords pause their wars",
+      "ui.era.revived": "{0} rises again amid the chaos"
+    },
+    "ja": {
+      "ui.era.anti": "群雄が{0}に対抗して手を結びました",
+      "ui.era.shuffle": "天下大乱：{0}の領土が瓦解、諸侯は一時停戦",
+      "ui.era.revived": "{0}が乱に乗じて再起"
+    }
+  }
+}

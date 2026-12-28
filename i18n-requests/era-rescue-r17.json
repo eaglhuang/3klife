@@ -1,0 +1,27 @@
+{
+  "task": "era-rescue-r17",
+  "note": "群雄反霸草稿（未接線）",
+  "requests": [
+    {
+      "key": "ui.era.anti",
+      "zhTW": "群雄聯手對抗{0}，彼此停戰",
+      "screen": "lobby",
+      "maxWidth": 32,
+      "note": "季報"
+    },
+    {
+      "key": "ui.era.shuffle",
+      "zhTW": "天下大亂：{0}的版圖分崩離析，諸侯暫時停戰",
+      "screen": "lobby",
+      "maxWidth": 48,
+      "note": "季報"
+    },
+    {
+      "key": "ui.era.revived",
+      "zhTW": "{0}趁亂再起",
+      "screen": "lobby",
+      "maxWidth": 20,
+      "note": "季報"
+    }
+  ]
+}

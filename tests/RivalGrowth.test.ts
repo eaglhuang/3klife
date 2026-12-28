@@ -8,6 +8,7 @@ import { cityCanFall, lostCitiesTo, seasonsUntilFall } from '../assets/scripts/c
 import { cityTributeOf } from '../assets/scripts/core/systems/CityTribute';
 import { homeCityId, playerCityIds } from '../assets/scripts/core/world/CityStartOwners';
 import { siegeCardLines, siegeMapTitle, siegeReportLines } from '../assets/scripts/core/systems/SiegeText';
+import { hegemonNews, hegemonNewsLines } from '../assets/scripts/core/systems/HegemonNews';
 import { assert, TestSuite } from './TestRunner';
 
 async function withSearch<T>(search: string, run: () => Promise<T>): Promise<T> {
@@ -49,25 +50,47 @@ export function createRivalGrowthSuite(): TestSuite {
         assert.isFalse(rivalGrowthFlagged());
     }));
 
-    suite.test('開著：8 年內有諸侯占過半，仍低於大亂線，玩家的城沒被年底清掉', () => withSearch('?rivalGrowth=1', async () => {
-        const on = await play(32);
+    suite.test('開著並指定霸主：8 年內占過半，仍低於大亂線，玩家的城沒被年底清掉', () => withSearch('?rivalGrowth=1', async () => {
+        const tendency = RIVAL_GROWTH_TUNING.tendency as unknown as { candidates: string[] };
+        const was = tendency.candidates;
+        tendency.candidates = ['wei'];
+        let on: Awaited<ReturnType<typeof play>>;
+        try { on = await play(32); } finally { tendency.candidates = was; }
         assert.isTrue(on.top >= 0.5, String(on.top));
         assert.isTrue(on.top < ERA_SHIFT_DOMAIN_RATIO);
         assert.isTrue(on.mine >= 1);
     }));
 
-    suite.test('起始季以前、到上限後都不加成；霸主固定、滅了換下一家', () => {
-        const lord = (id: string, fallen = false) => ({ id, fallen, troops: 100, food: 0, warAnyway: false });
-        const state = (season: number, mine: number, fallen: string[] = []) => ({
-            season,
-            lords: Object.fromEntries(RIVAL_GROWTH_TUNING.candidates.map((id) => [id, lord(id, fallen.includes(id))])),
-            worldCities: Object.fromEntries(Array.from({ length: 10 }, (_v, i) => [`c${i}`, { ownerId: i < mine ? id0 : 'other', garrison: 0 }])),
-        }) as never;
-        const id0 = hegemonCandidate({ lords: Object.fromEntries(RIVAL_GROWTH_TUNING.candidates.map((id) => [id, lord(id)])) } as never, 'key')!;
-        assert.isTrue(applyRivalSurge(state(RIVAL_GROWTH_TUNING.startSeason - 1, 2), 'key').hegemonId === undefined);
-        assert.equals(id0, applyRivalSurge(state(RIVAL_GROWTH_TUNING.startSeason, 2), 'key').hegemonId);
-        assert.isTrue(applyRivalSurge(state(RIVAL_GROWTH_TUNING.startSeason, 8), 'key').hegemonId === undefined);
-        assert.isTrue(hegemonCandidate(state(20, 2, [id0]), 'key') !== id0);
+    const lord = (id: string, fallen = false) => ({ id, fallen, troops: 100, food: 0, warAnyway: false });
+    const stateOf = (season: number, owners: Record<string, number>, fallen: string[] = []) => {
+        const cities: Record<string, { ownerId: string; garrison: number }> = {};
+        let n = 0;
+        for (const [ownerId, count] of Object.entries(owners)) for (let i = 0; i < count; i++) cities[`c${n++}`] = { ownerId, garrison: 0 };
+        return { season, worldCities: cities, lords: Object.fromEntries(['wei', 'yuan', 'dongzhuo'].map((id) => [id, lord(id, fallen.includes(id))])) } as never;
+    };
+    const fixed = { ...RIVAL_GROWTH_TUNING, tendency: { ...RIVAL_GROWTH_TUNING.tendency, candidates: ['yuan', 'wei', 'dongzhuo'] } };
+
+    suite.test('城越多長越快；到上限就停', () => {
+        const out = applyRivalSurge(stateOf(0, { wei: 4, yuan: 2, other: 14 }), 'key').state.lords;
+        const per = RIVAL_GROWTH_TUNING.growth.troopsPerCity;
+        assert.equals(`${100 + 4 * per},${100 + 2 * per},100`, ['wei', 'yuan', 'dongzhuo'].map((id) => out[id].troops).join());
+        assert.equals(100, applyRivalSurge(stateOf(0, { wei: 14, other: 6 }), 'key').state.lords.wei.troops);
+    });
+
+    suite.test('霸主傾向預設空白：誰都不指定', () => {
+        assert.equals(0, RIVAL_GROWTH_TUNING.tendency.candidates.length);
+        const out = applyRivalSurge(stateOf(30, { wei: 4, yuan: 2, other: 14 }), 'key');
+        assert.isTrue(out.hegemonId === undefined && out.warsPerSeason === 1);
+    });
+
+    suite.test('指定後：起始季以前不加成；固定挑、滅了換下一家；可改看開局兵力', () => {
+        const owners = { wei: 2, yuan: 2, dongzhuo: 2, other: 14 };
+        const start = fixed.tendency.startSeason;
+        assert.isTrue(applyRivalSurge(stateOf(start - 1, owners), 'key', fixed).hegemonId === undefined);
+        const id = applyRivalSurge(stateOf(start, owners), 'key', fixed).hegemonId!;
+        assert.equals(id, applyRivalSurge(stateOf(start + 9, owners), 'key', fixed).hegemonId);
+        assert.isTrue(applyRivalSurge(stateOf(start, owners, [id]), 'key', fixed).hegemonId !== id);
+        assert.equals('wei', hegemonCandidate(stateOf(start, owners), 'key', { ...fixed.tendency, pick: 'troops' }));
     });
 
     const war = (cityId: string, over = {}) => ({ warId: `w-${cityId}`, attackerId: 'wei', defenderId: 'player', cityId, startSeason: 10, attackerTroops: 500, officerIds: [], allies: [], rounds: [] as never[], ...over });
@@ -150,6 +173,41 @@ export function createRivalGrowthSuite(): TestSuite {
                 assert.isTrue(!session.peekPlayerSieges().some((s) => s.cityId === target));
             });
         }
+    });
+
+    suite.test('天下大事：跨門檻只報一次、接壤提醒一次、滅國寫兇手', () => {
+        const map = { roads: [{ from: 'p', to: 'a' }, { from: 'a', to: 'b' }, { from: 'b', to: 'c' }] };
+        const own = (o: Record<string, string>) => Object.fromEntries(Object.entries(o).map(([id, ownerId]) => [id, { ownerId, garrison: 0 }]));
+        const far = own({ p: 'player', a: 'yuan', b: 'wei', c: 'yuan' });
+        const near = own({ p: 'player', a: 'wei', b: 'wei', c: 'yuan' });
+        const events = [{ season: 1, kind: 'cityCaptured', lordId: 'wei', targetLordId: 'dongzhuo', cityId: 'a' }, { season: 1, kind: 'lordFell', lordId: 'dongzhuo' }] as never;
+        const first = hegemonNews(far, near, events, map, 'player', [0.25, 0.4, 0.5, 0.6]);
+        assert.equals('wei:50:a', first.rises.map((r) => `${r.lordId}:${r.percent}:${r.nearestCityId}`).join());
+        assert.equals('wei', first.border);
+        assert.equals('dongzhuo<wei', first.destroyed.map((d) => `${d.victimId}<${d.killerId}`).join());
+        const again = hegemonNews(near, near, [], map, 'player', [0.25, 0.4, 0.5, 0.6]);
+        assert.isTrue(again.rises.length === 0 && again.border === undefined && again.destroyed.length === 0);
+        const lines = hegemonNewsLines(first, 'player', (_k, zh, ...a) => a.reduce((s, v, i) => s.replace(`{${i}}`, v), zh));
+        assert.equals(3, lines.length);
+        assert.isTrue(lines[1].includes('下一個可能就是你'));
+    });
+
+    suite.test('天下大事接進換季：開關關著一直是空的', async () => {
+        const was = (RIVAL_GROWTH_TUNING.tendency as unknown as { candidates: string[] }).candidates;
+        (RIVAL_GROWTH_TUNING.tendency as unknown as { candidates: string[] }).candidates = ['wei'];
+        try {
+            for (const search of ['?rivalGrowth=1', '']) {
+                await withSearch(search, async () => {
+                    const session = new GameSession();
+                    session.setAutoSave(false);
+                    await session.setRivals(createRivalWorld());
+                    session.setRandomSource(() => 0.5);
+                    let rises = 0;
+                    for (let q = 0; q < 32; q++) { await session.advanceSeason(); rises += session.peekHegemonNews().rises.length; }
+                    assert.isTrue(search ? rises > 0 : rises === 0, `${search} ${rises}`);
+                });
+            }
+        } finally { (RIVAL_GROWTH_TUNING.tendency as unknown as { candidates: string[] }).candidates = was; }
     });
 
     return suite;

@@ -1,0 +1,8 @@
+{
+  "task": "dc-58-street-buttons",
+  "requests": [
+    { "key": "life.find.busy", "zhTW": "手邊的事做完，才能找人", "screen": "life_street", "maxWidth": 16, "note": "大廳找人／人生檔案進大街時，街上流程進行中的提示" },
+    { "key": "life.shop.consume.failed", "zhTW": "這次沒付成，再試一次。", "screen": "life_street", "maxWidth": 16, "note": "店內消費扣款失敗" },
+    { "key": "life.street_entry.failed", "zhTW": "大街一時進不去，請再試一次", "screen": "lobby", "maxWidth": 18, "note": "進大街建場景失敗" }
+  ]
+}

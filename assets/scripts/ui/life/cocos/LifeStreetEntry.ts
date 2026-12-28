@@ -422,6 +422,9 @@ export class LifeStreetEntryButton extends Component {
             void playStreetYouthMeet(layer);
         } catch (err) {
             this.opened = false;
+            // 半成品的大街要拆掉：留著會擋住大廳，入口鈕也會因為「已經開著」而按了沒反應
+            this.canvas.getChildByName(LAYER_NODE)?.destroy();
+            s.event.emit('SHOW_TOAST', { message: s.i18n.tr('life.street_entry.failed', '大街一時進不去，請再試一次'), duration: 3 });
             console.warn('[LifeStreetEntry] 進入大街失敗', err);
         }
     }

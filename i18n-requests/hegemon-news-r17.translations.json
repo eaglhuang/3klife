@@ -1,0 +1,30 @@
+{
+  "task": "hegemon-news-r17",
+  "note": "translations",
+  "translations": {
+    "zh-CN": {
+      "ui.hegemon.rise": "天下大事：{0}已占天下 {1}% 的城，离你最近的是{2}",
+      "ui.hegemon.rise_far": "天下大事：{0}已占天下 {1}% 的城",
+      "ui.hegemon.border": "{0}已和你接壤，下一个可能就是你：可打探虚实，或找盟友",
+      "ui.hegemon.destroyed": "{0}被{1}所灭",
+      "ui.hegemon.border_title": "强邻压境",
+      "ui.hegemon.go": "去打探・结盟"
+    },
+    "en": {
+      "ui.hegemon.rise": "World news: {0} holds {1}% of all cities; the closest to you is {2}",
+      "ui.hegemon.rise_far": "World news: {0} holds {1}% of all cities",
+      "ui.hegemon.border": "{0} now borders you. You may be next: scout them or seek an ally",
+      "ui.hegemon.destroyed": "{1} has destroyed {0}",
+      "ui.hegemon.border_title": "A rival at the border",
+      "ui.hegemon.go": "Scout or ally"
+    },
+    "ja": {
+      "ui.hegemon.rise": "天下の大事：{0}が全城の{1}%を掌握。最寄りは{2}",
+      "ui.hegemon.rise_far": "天下の大事：{0}が全城の{1}%を掌握",
+      "ui.hegemon.border": "{0}が隣接しました。次はあなたかもしれません。偵察か同盟を",
+      "ui.hegemon.destroyed": "{0}は{1}に滅ぼされました",
+      "ui.hegemon.border_title": "強敵迫る",
+      "ui.hegemon.go": "偵察・同盟へ"
+    }
+  }
+}

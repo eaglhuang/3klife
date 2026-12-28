@@ -463,6 +463,10 @@ function drawLifeBack(body: Node, cx: number, areaW: number, bodyH: number): voi
     g.fill();
 }
 
+function visitFailedText(): string {
+    return services().i18n.tr('lineage.dojo.visit.failed', '這次沒拜訪成，再試一次');
+}
+
 /** 拜訪目前詳情頁的道場；成功後更新次數，失敗（次數用完、找不到）則重新讀摘要 */
 function visitCurrentDojo(root: Node): void {
     const current = STATES.get(root);
@@ -482,13 +486,13 @@ function visitCurrentDojo(root: Node): void {
             requested.visitNotice = formatLineageText({ key: 'lineage.dojo.visit.done', params: { left: String(left) } }, translate);
         } else {
             requested.summary = null;
-            requested.visitNotice = null;
+            requested.visitNotice = visitFailedText();
         }
         render(root);
     }).catch(() => {
         if (STATES.get(root)?.browse !== requested) return;
         requested.summary = null;
-        requested.visitNotice = null;
+        requested.visitNotice = visitFailedText();
         render(root);
     });
 }
@@ -627,6 +631,17 @@ function paintFindButton(root: Node, state: PagesState, shown: boolean, width: n
     handle.relayout(width, height, bottomStrip > 0 ? [{ x: -width / 2, y: -height / 2, w: width, h: bottomStrip }] : []);
     handle.setVisible(shown);
     handle.toFront();
+}
+
+/** 宿主上已畫好的分頁直接切到「看其他道場」（大廳道場總覽用）；還沒畫過回 false */
+export function openLineageDojoBrowse(host: Node): boolean {
+    const root = host.getChildByName(LINEAGE_PAGES_NODE_NAME);
+    const state = root ? STATES.get(root) : undefined;
+    if (!root || !state || !DOJO_BROWSE_ENABLED || !state.content.dojoPort) return false;
+    state.tab = 'house';
+    state.browse = { page: 0, rows: null, dojoId: null, summary: null, visitNotice: null };
+    render(root);
+    return true;
 }
 
 const SPAR_HOOKED = new WeakSet<Node>();

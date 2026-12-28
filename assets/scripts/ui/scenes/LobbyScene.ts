@@ -1,3 +1,6 @@
+import { hegemonNewsLines } from '../../core/systems/HegemonNews';
+import { openHegemonBorder } from '../coreux/HegemonBorderPopup';
+import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
 import { siegeReportLines } from '../../core/systems/SiegeText';
 import { openSiegeLost } from '../coreux/SiegeLostPopup';
 import { cityTributeReportLines } from '../../core/systems/CityTribute';
@@ -619,7 +622,7 @@ import { ensureDs3JournalPeek } from '../components/character-ds3/Ds3JournalPeek
 import { characterJournalPeekText } from '../core/CharacterJournalPeek';
 import { SUITABILITY_BADGE_LABEL, suitabilityBadgeText } from '../../core/systems/HallSuitability';
 import { BLOODLINE_SPEAKER_PLACEMENT, BLOODLINE_SPEAKER_SLOT, DS3_BLOODLINE_TREE_NODE_NAME, ensureDs3BloodlineTree, showDs3LineageTreePage } from '../components/character-ds3/Ds3BloodlineTree';
-import { lineageTreeViewModelFor } from '../components/lineage/LineagePagesView';
+import { lineageTreeViewModelFor, openLineageDojoBrowse } from '../components/lineage/LineagePagesView';
 import { YOUTH_ROW_SPEAKER_PLACEMENT, YOUTH_ROW_SPEAKER_SLOT, SAGE_SPEAKER_PLACEMENT, SAGE_SPEAKER_SLOT, findPopupNode, showPopupSpeaker } from '../core/PopupGeneralSpeaker';
 import { SAGE_VOICE, popupSpeakerLine, popupSpeakerLineForGeneral } from '../../core/systems/PopupSpeakerLine';
 import { getStarterYouthConfig } from '../../core/services/StarterYouthService';
@@ -10066,13 +10069,19 @@ export class LobbyScene extends Component {
             ? formatSeasonArrearsNotices(report, config.unpaidLoyaltyPenalty, (key, ...args) => services().i18n.t(key, ...args))
             : []);
         this._seasonArrears = this._seasonArrearsAgain();
+        // 強鄰剛接壤：提醒一次
+        const border = session.peekHegemonNews().border;
+        if (border) {
+            this.scheduleOnce(() => openHegemonBorder(this.node, border, PLAYER_LORD_ID, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
+                (nationId) => this._rivalUx().openDiplomacy(nationId)), 0);
+        }
         // 丟了城：彈一次，能直接去征伐奪回（征伐沒開放就只告知）
         const lost = session.peekCitiesLost();
         if (lost.length > 0) {
             this.scheduleOnce(() => openSiegeLost(this.node, lost, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
                 lobbyActionLock('governorHall', session.officerState.currentTier).locked ? undefined : (nationId) => this._rivalUx().openCampaign(nationId)), 0);
         }
-        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...siegeReportLines(session.peekPlayerSieges(), session.peekCitiesLost(), (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)), ...warLines, ...cityTributeReportLines(report?.cityTribute, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)), ...npcBuyLines, ...payrollLines, ...workLines, ...listingLines, ...delistLines]) };
+        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...hegemonNewsLines(session.peekHegemonNews(), PLAYER_LORD_ID, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)), ...siegeReportLines(session.peekPlayerSieges(), session.peekCitiesLost(), (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)), ...warLines, ...cityTributeReportLines(report?.cityTribute, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)), ...npcBuyLines, ...payrollLines, ...workLines, ...listingLines, ...delistLines]) };
     }
 
     /** 今年的年終守城還沒打、而且守城遭遇資料有讀到（讀不到時不擋換季，PROG-2-9426） */
@@ -13345,16 +13354,23 @@ export class LobbyScene extends Component {
         page.open();
     }
 
-    /** ☰道場總覽：改導到「看其他道場」（武將命頁的道場分頁）。以領頭武將開人物頁並切到命頁；無武將時不動作。 */
+    /** ☰道場總覽：改導到「看其他道場」（武將命頁的道場分頁）。以領頭武將開人物頁並切到命頁；無武將時只說一聲。 */
     private _onClickDojoBrowse(): void {
         const leadId = services().session.leadGeneralId;
         const config = this._generals.find((g) => g.id === leadId) ?? this._generals[0];
-        if (!config) return;
+        if (!config) { this._showToast(services().i18n.t('mission.detail.no_candidate')); return; }
         this._lobbyHall?.hideBubble();
         this.scheduleOnce(() => {
             void this._openCharacterFormalPanel(config)
-                .then(() => this._detailPanel?.showLegacyTab(this._resolveGeneralDetailRuntimeTab('Bloodline')));
+                .then(() => this._detailPanel?.showLegacyTab(this._resolveGeneralDetailRuntimeTab('Bloodline')))
+                .then(() => this._showDojoBrowsePage());
         }, 0);
+    }
+
+    /** 命頁左區畫好後切到「看其他道場」；分頁預設停在傳承，不切就去錯地方 */
+    private _showDojoBrowsePage(): void {
+        const tree = this._characterDs3Surface()?.node.getChildByName(DS3_BLOODLINE_TREE_NODE_NAME);
+        if (tree) openLineageDojoBrowse(tree);
     }
 
     public onClickSpiritFamilyOverview() {
