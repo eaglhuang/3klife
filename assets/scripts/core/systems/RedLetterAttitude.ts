@@ -219,11 +219,11 @@ export function lastInteractionDayOf(interactions: readonly RedLetterInteraction
 export function lastInteractionOf(
     interactions: readonly RedLetterInteraction[],
     today: number,
-): { kind: RedLetterInteractionKind; day: number } | null {
-    let last: { kind: RedLetterInteractionKind; day: number } | null = null;
+): { kind: RedLetterInteractionKind; day: number; id?: string } | null {
+    let last: { kind: RedLetterInteractionKind; day: number; id?: string } | null = null;
     for (const it of interactions) {
         if (it.day > today) continue;
-        if (last === null || it.day > last.day) last = { kind: it.kind, day: it.day };
+        if (last === null || it.day > last.day) last = { kind: it.kind, day: it.day, id: it.id };
     }
     return last;
 }

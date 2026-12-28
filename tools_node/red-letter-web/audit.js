@@ -24,6 +24,8 @@
  *                    (1) 該段含實際對應的往事佔位（usedEvents 的 fill）；
  *                    (2) 該段含「上一封實選回法」的反應句（history.choice 有記錄、react 未用完），且反應句以外的字句不含 CLAIM 字樣。
  *                    未選的回法反應句不算綁定（另由 unboundReply 與反向測試擋）。
+ *                    (3)「最近互動」四句（recent 段）：必須有 interactionRef，且紀錄存在（依 id）、種類與句子相符、
+ *                    日期相符（today−day＝距今；30 天內才可說「前些日子」，更久只能「之前」）。由 checkRecentBinding 判定；未綁定不輸出。
  *
  * 用法：node tools_node/red-letter-web/audit.js
  */
@@ -130,14 +132,16 @@ function run(total, seqFor, label, withAtt) {
         };
         // 態度第二版：互動紀錄、態度、習慣、待提重大事件（今天＝第 100 日）
         let extra = {};
+        let curInts = [];
         let major = null;
         let habit = null;
         let hasRecent = false;
         if (withAtt) {
             const ints = [];
             for (let k = 0; k < 10; k++) {
-                if (r() < 0.5) ints.push({ personId: pid, kind: INTERACTION_KINDS[Math.floor(r() * 4)], day: 100 - Math.floor(r() * 60) });
+                if (r() < 0.5) ints.push({ personId: pid, kind: INTERACTION_KINDS[Math.floor(r() * 4)], day: 100 - Math.floor(r() * 60), id: 'ix' + k });
             }
+            curInts = ints;
             const today = 100;
             const attRes = att.computeAttitude({
                 friendship: situation.friendship,
@@ -156,7 +160,7 @@ function run(total, seqFor, label, withAtt) {
                 lastInteractionDay: att.lastInteractionDayOf(ints, today), today, recentNegative: negative,
             });
             const lastI = att.lastInteractionOf(ints, today);
-            extra = { attitude: attNeg, habit, major, hasRecentInteraction: hasRecent, lastInteraction: lastI ? { kind: lastI.kind, ago: today - lastI.day } : null };
+            extra = { attitude: attNeg, habit, major, hasRecentInteraction: hasRecent, lastInteraction: lastI ? { kind: lastI.kind, ago: today - lastI.day, id: lastI.id, day: lastI.day } : null };
             extra.negative = negative;
             // 冷落或吵架：態度應比不冷落的基準低一級（最多到冷淡）
             const baseAtt = att.computeAttitude({ friendship: situation.friendship, trust: situation.trust, mood: situation.mood, lastInteractionDay: att.lastInteractionDayOf(ints, today), today });
@@ -207,12 +211,14 @@ function run(total, seqFor, label, withAtt) {
         // 與 composer previousAnswer 同規則：取第一筆 seq-1 且有 choice 的紀錄（同一 seq 可能被隨機 seq 寫入多筆）
         const boundReact = boundReactOf(history.find((h) => h.seq === seq - 1 && h.choice !== undefined) || null);
         for (const ln of res.lines) {
+            // 最近互動句：必須綁定到存在的互動紀錄（種類、日期、前些日子／之前都要對得上）；沒綁定不得輸出
+            if (ln.slot === 'recent') { const why = core.checkRecentBinding(ln, curInts, 100); if (why) { c.claimUnbound++; if (process.env.AUDIT_DEBUG) process.stderr.write(`RECENT ${label} ${ln.segId} ${why}\n`); } }
             if (ln.text.indexOf(PLACEHOLDER) >= 0 && ln.segId.indexOf('att.major.') !== 0 && ln.segId.indexOf('att.habit.') !== 0) c.placeholderShown++;
             const boundToEvent = res.usedEvents.some((k) => ln.text.indexOf(content.segments.events[k].fill) >= 0);
             // 綁定回法：句子若是上一封實選回法的反應句，該段內的「你說的」等字樣才算有綁定；其餘字句仍照舊判定
             const rest = boundReact ? ln.text.split(boundReact).join('') : ln.text;
             const boundToReply = !!boundReact && ln.text.indexOf(boundReact) >= 0;
-            if (ln.slot !== 'memory' && ln.slot !== 'major' && !boundToEvent && !(boundToReply && !CLAIM.test(rest)) && CLAIM.test(ln.text)) { c.claimUnbound++; if (process.env.AUDIT_DEBUG) process.stderr.write(`CLAIM ${label} ${ln.segId} ${ln.slot} ${ln.text.slice(0, 90)}\n`); }
+            if (ln.slot !== 'memory' && ln.slot !== 'major' && ln.slot !== 'recent' && !boundToEvent && !(boundToReply && !CLAIM.test(rest)) && CLAIM.test(ln.text)) { c.claimUnbound++; if (process.env.AUDIT_DEBUG) process.stderr.write(`CLAIM ${label} ${ln.segId} ${ln.slot} ${ln.text.slice(0, 90)}\n`); }
         }
         if (negative && res.attitude !== expected) c.negDropMiss++;
         if (res.attitude === 'cold' && res.mode === 'main' && res.lines.length > 2) c.coldViolation++;

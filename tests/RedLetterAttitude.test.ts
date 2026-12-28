@@ -474,8 +474,9 @@ export function createRedLetterAttitudeSuite(): TestSuite {
 
     // ───── 最近互動一句（總PM 裁定 1）：送禮／出戰／差事／過節；30 天內「前些日子」、更久「之前」；冷淡不用 ─────
     const FRIENDLY = computeAttitude(attInput({ friendship: 100, trust: 50, lastInteractionDay: 95, today: 100 }));
+    // 最近互動句必須綁定互動紀錄（id＋day）；沒綁定不輸出（見 RedLetterBindingReverse）
     const recentOf = (kind: 'gift' | 'battle' | 'work' | 'festival', ago: number) => composeWith(
-        'sun_shangxiang', 8, [], { attitude: FRIENDLY, lastInteraction: { kind, ago } }, 11,
+        'sun_shangxiang', 8, [], { attitude: FRIENDLY, lastInteraction: { kind, ago, id: 'r1', day: 100 - ago } }, 11,
     ).text;
 
     suite.test('最近互動：送禮（30 天內）說「前些日子收到你的東西，我收著呢。」', () => {

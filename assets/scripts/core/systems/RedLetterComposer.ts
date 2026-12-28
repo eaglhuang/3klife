@@ -27,7 +27,7 @@ import {
     type RedLetterPendingMajor,
     type RedLetterTopicPlan,
 } from './RedLetterAttitude';
-import type { RedLetterInteractionKind } from './RedLetterLogic';
+import type { RedLetterInteraction, RedLetterInteractionKind } from './RedLetterLogic';
 
 // ───────── 型別 ─────────
 
@@ -149,11 +149,26 @@ export interface RedLetterComposeInput {
     attitude?: RedLetterAttitudeResult;
     /** 最近一次互動的種類與距今天數（lastInteractionOf 取日期最近的一筆；沒有為 null）。
      *  態度非冷淡且在四季內時，信裡接一句「最近互動」固定句（依種類；30 天內說「前些日子」，更久說「之前」） */
-    lastInteraction?: { kind: RedLetterInteractionKind; ago: number } | null;
+    lastInteraction?: RedLetterLastInteraction | null;
     /** 待提的重大事件（pendingMajorEvent 算出；沒有為 null） */
     major?: RedLetterPendingMajor | null;
     /** 近四季有互動（hasRecentInteraction）：有就至少提到一段 */
     hasRecentInteraction?: boolean;
+}
+
+/** 最近互動的輸入：種類與距今天數；id／day 為綁定用（沒有 id 或 day 就不輸出「最近互動」句） */
+export interface RedLetterLastInteraction {
+    kind: RedLetterInteractionKind;
+    ago: number;
+    id?: string;
+    day?: number;
+}
+
+/** 「最近互動」句的綁定：指向情境互動紀錄的 id，附種類與日期（稽核 checkRecentBinding 對這三項） */
+export interface RedLetterInteractionRef {
+    id: string;
+    kind: RedLetterInteractionKind;
+    day: number;
 }
 
 export interface RedLetterComposedLine {
@@ -162,6 +177,8 @@ export interface RedLetterComposedLine {
     text: string;
     /** 「為什麼選這段」的白話說明（給「看這封怎麼拼的」用） */
     reason: string;
+    /** 「最近互動」句才有：綁定的互動紀錄（沒有就不會輸出該句） */
+    interactionRef?: RedLetterInteractionRef;
 }
 
 export interface RedLetterComposeResult {
@@ -700,6 +717,8 @@ interface Pick {
     slot: RedLetterComposedLine['slot'];
     seg: RedLetterSegmentEntry;
     reason: string;
+    /** 「最近互動」句的綁定（只有 recent 段有） */
+    ref?: RedLetterInteractionRef;
 }
 
 /** 最近互動固定句（總PM 裁定，不改字）；30 天內用「前些日子」，更久把「前些日子」換成「之前」 */
@@ -714,15 +733,46 @@ const RECENT_LINE_TONE: RedLetterTone = 'warm';
 /** 「前些日子」的界線（天） */
 const RECENT_NEAR_DAYS = 30;
 
-/** 最近互動固定句：冷淡不用；超過四季不用；沒有紀錄不用 */
+/** 最近互動固定句：冷淡不用；超過四季不用；沒有紀錄不用；沒有綁定（id／day）不用 */
 export function recentInteractionLine(
-    last: { kind: RedLetterInteractionKind; ago: number } | null | undefined,
-): { text: string; near: boolean } | null {
+    last: RedLetterLastInteraction | null | undefined,
+): { text: string; near: boolean; ref: RedLetterInteractionRef } | null {
     if (!last || last.ago < 0 || last.ago > RED_LETTER_WINDOW_DAYS) return null;
+    if (typeof last.id !== 'string' || last.id === '' || typeof last.day !== 'number') return null;
     const near = last.ago <= RECENT_NEAR_DAYS;
     const base = RECENT_INTERACTION_LINES[last.kind];
     if (!base) return null;
-    return { text: near ? base : base.split('前些日子').join('之前'), near };
+    return {
+        text: near ? base : base.split('前些日子').join('之前'),
+        near,
+        ref: { id: last.id, kind: last.kind, day: last.day },
+    };
+}
+
+/**
+ * 稽核用：「最近互動」句的綁定檢查（claimUnbound 規則）。通過回 null，不通過回原因。
+ * 規則：必須有 interactionRef；紀錄要存在（依 id）；種類要與句子種類相符；
+ * 日期要與句子相符（ago = today − day，須在四季內；30 天內才可說「前些日子」，更久只能說「之前」）。
+ * 非 recent 段不在此檢查範圍，回 null。
+ */
+export function checkRecentBinding(
+    line: { slot: string; text: string; interactionRef?: RedLetterInteractionRef | null },
+    interactions: readonly RedLetterInteraction[],
+    today: number,
+): string | null {
+    if (line.slot !== 'recent') return null;
+    const ref = line.interactionRef;
+    if (!ref) return '缺 interactionRef（沒有綁定就不得輸出）';
+    const rec = interactions.find((it) => it.id === ref.id);
+    if (!rec) return `紀錄不存在（id=${ref.id}）`;
+    if (rec.kind !== ref.kind) return `種類不符（紀錄 ${rec.kind}，句子 ${ref.kind}）`;
+    if (rec.day !== ref.day) return `日期不符（紀錄第 ${rec.day} 日，綁定第 ${ref.day} 日）`;
+    const ago = today - ref.day;
+    const expected = recentInteractionLine({ kind: ref.kind, ago, id: ref.id, day: ref.day });
+    if (!expected) return `超過四季或日期無效（距今 ${ago} 天）`;
+    if (!expected.near && line.text.indexOf('前些日子') >= 0) return `超過 30 天（${ago} 天）卻說「前些日子」`;
+    if (line.text.indexOf(expected.text) < 0) return `句子與日期不符（應為「${expected.text}」）`;
+    return null;
 }
 
 type ComposeStep = RedLetterSlot | 'major' | 'recent';
@@ -810,7 +860,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             const id = `recent.${input.lastInteraction!.kind}.${recentLine!.near ? 'near' : 'far'}`;
             if (!recentIds.has(id)) {
                 const seg: RedLetterSegmentEntry = { id, tone: RECENT_LINE_TONE, text: recentLine!.text };
-                picks.push({ slot: 'recent', seg, reason: `最近互動=${input.lastInteraction!.kind}（${recentLine!.near ? '30 天內' : '30 天以上、四季內'}）` });
+                picks.push({ slot: 'recent', seg, ref: recentLine!.ref, reason: `最近互動=${input.lastInteraction!.kind}（${recentLine!.near ? '30 天內' : '30 天以上、四季內'}）` });
                 recentPicked = true;
                 prevTone = RECENT_LINE_TONE;
             }
@@ -952,7 +1002,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         }
         // 回應句用完（prevLine 為空字串）：含佔位的句子整句省略，整段變空就不放
         text = prevLine === '' ? dropSentencesWith(text, '{prevReplyLine}') : fillPrev(text, prevLine ?? noPrev);
-        return { slot: p.slot, segId: p.seg.id, text, reason: p.reason };
+        return { slot: p.slot, segId: p.seg.id, text, reason: p.reason, ...(p.ref ? { interactionRef: p.ref } : {}) };
     });
 
     const scrubbedLines = noJoke ? scrubNoJoke(lines) : lines;

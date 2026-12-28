@@ -51,6 +51,8 @@ export interface RedLetterInteraction {
     personId: string;
     kind: RedLetterInteractionKind;
     day: number;
+    /** 互動紀錄編號（「最近互動」句綁定用；沒有編號的紀錄不會被信件引用） */
+    id?: string;
 }
 
 export type RedLetterPersonality = 'Loyal' | 'Brave' | 'Wise' | 'Playful';
