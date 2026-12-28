@@ -1770,7 +1770,6 @@ export class LifeProtoScene extends Component {
     private refreshDuty(): void {
         if (!this.opts.roster) return;
         const lifeIdOf = new Map(this.actors.map((a) => [this.realIdOfActor(a.id), a.id]));
-        const ages = generalsJson as unknown as { id: string; age?: number }[];
         this.duty = planDuty(Array.from(lifeIdOf, ([realId, lifeId]) => ({ lifeId, realId })), {
             seasonIndex: this.absSeason(),
             dayKey: Math.floor(this.slotSeq / SLOTS_PER_DAY),
@@ -1781,7 +1780,7 @@ export class LifeProtoScene extends Component {
                 return at.kind === 'academy' ? 'academy' : at.away ? 'away' : 'none';
             },
             moodOf: (realId) => this.states.find((s) => s.generalId === lifeIdOf.get(realId))?.mood ?? 0,
-            ageOf: (realId) => ages.find((g) => g.id === realId)?.age ?? Number.POSITIVE_INFINITY,
+            ageOf: (realId) => services().session.actualAgeOf(realId),
         }, (sceneId) => sceneId !== STREET_SCENE_ID && !!cellOf(this.layout, sceneId) && !this.venueClosedNow(sceneId), this.duty);
     }
 

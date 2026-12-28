@@ -6,6 +6,7 @@
 import dataJson from '../../../../resources/data/life-general-work.json';
 import workJson from '../../../../resources/data/life-work-jobs.json';
 import { hasWorkSkill, WORK_SKILL_WAGE_BONUS, type WorkSkillId } from './WorkSkills';
+import { isAdultAge } from '../../../shared/rules/AgeGate';
 
 export type JobId =
     | 'smith' | 'herb' | 'clinic' | 'tavern' | 'tea' | 'grocery' | 'ferry' | 'teach' | 'copy'
@@ -39,7 +40,8 @@ export interface ShiftContext {
     slot: 1 | 2 | 3 | 4 | 5 | 6 | 7;
     awayOf(generalId: string): ShiftAway;
     moodOf(generalId: string): number;
-    ageOf(generalId: string): number;
+    /** 實際年齡；不明（undefined／null）一律當未成年 */
+    ageOf(generalId: string): number | null | undefined;
 }
 
 export interface SeasonWorkLine {
@@ -119,9 +121,9 @@ function campusDuty(generalId: string, file: GeneralWorkFile): Duty {
 }
 
 /** 正職或副業；未成年碰到酒樓、客棧、賭坊改做 minorJobId（君主在自家做的不算進店） */
-function dutyOf(generalId: string, a: readonly string[], side: boolean, age: number, file: GeneralWorkFile): Duty {
+function dutyOf(generalId: string, a: readonly string[], side: boolean, age: number | null | undefined, file: GeneralWorkFile): Duty {
     const jobId = a[side ? 2 : 0] as JobId;
-    if (age < file.minorAge && file.adultOnlyScenes.includes(file.jobs[jobId].sceneId)) {
+    if (!isAdultAge(age) && file.adultOnlyScenes.includes(file.jobs[jobId].sceneId)) {
         return { jobId: file.minorJobId, skillId: file.jobs[file.minorJobId].skillIds[0], kind: side ? 'side' : 'main' };
     }
     return { jobId, skillId: a[side ? 3 : 1], kind: side ? 'side' : 'main' };
