@@ -34,8 +34,34 @@ import { SEASONS_PER_YEAR } from './GameClock';
 export type RedLetterSessionPort = Pick<
     GameSession,
     'gameTime' | 'leadGeneralId' | 'pairAffinity' | 'actualAgeOf' | 'mindMoodOf' | 'queryJournal' | 'redLetterMajorEvents'
-    | 'lordBondRecent'
+    | 'lordBondRecent' | 'roster'
 >;
+
+/**
+ * 遊戲武將 id → 信件池代號（red-letter-segments.json 的 people 鍵）。
+ * 寄信以遊戲 id 為準；信件池不改。表內沒有的人 → 不寄（reason noMapping），不 throw。
+ */
+export const RED_LETTER_POOL_OF_GAME_ID: Readonly<Record<string, string>> = {
+    'huang-yue-ying': 'huang_yueying',
+    'sun-shang-xiang': 'sun_shangxiang',
+};
+
+/** 不寄的原因（診斷用；composeRedLetterFromSession 只回 null，細節見 redLetterSkipReasonOf） */
+export type RedLetterSkipReason = 'disabled' | 'noMapping' | 'notInRoster' | 'dataMissing' | 'noSegment' | 'other';
+
+/** 最近的不寄紀錄（一行一筆，上限 200 筆，只記不擲錯） */
+export const redLetterSkipLog: string[] = [];
+const SKIP_LOG_MAX = 200;
+
+function logSkip(personId: string, reason: RedLetterSkipReason): void {
+    redLetterSkipLog.push(`[RedLetter] 不寄 ${personId}：${reason}`);
+    if (redLetterSkipLog.length > SKIP_LOG_MAX) redLetterSkipLog.splice(0, redLetterSkipLog.length - SKIP_LOG_MAX);
+}
+
+/** 人物是否在「在世名冊」裡（不在名冊＝還沒認識：不寄、年齡不明；不讀 generals.json 模板） */
+function inRosterOf(session: RedLetterSessionPort, generalId: string): boolean {
+    return session.roster.some((g) => g.id === generalId);
+}
 
 /** 主公帶武將練功的紀錄種類（lordBondRecord kind） */
 const LORD_PRACTICE_KIND = 'practice';
@@ -91,11 +117,14 @@ export function redLetterGameSourceOf(session: RedLetterSessionPort): RedLetterG
             return out;
         },
         age(personId: string): number | null {
+            // 只認名冊上的人：不在名冊 → 年齡不明（不讀 actualAgeOf 的模板 fallback）
+            if (!inRosterOf(session, personId)) return null;
             return session.actualAgeOf(personId) ?? null;
         },
         playerAge(): number | null {
             const lead = session.leadGeneralId;
-            return lead ? (session.actualAgeOf(lead) ?? null) : null;
+            if (!lead || !inRosterOf(session, lead)) return null;
+            return session.actualAgeOf(lead) ?? null;
         },
         today(): number {
             return session.gameTime.totalSeasonsElapsed * ATTITUDE_DAYS_PER_SEASON;
@@ -117,7 +146,46 @@ export function redLetterKindsOf(src: RedLetterGameSource, personId: string): Re
 }
 
 /**
- * 遊戲端拼信（只讀）：旗標關閉、資料缺、或拼不出來 → null（不寄，不寫任何紀錄）。
+ * 遊戲端拼信（只讀）含不寄原因。personId 為遊戲武將 id。
+ * 順序：旗標 → 對照表（無對應不寄）→ 在世名冊（不在名冊不寄）→ 資料齊（交情、心情、今天）→ 拼信。
+ */
+export function composeRedLetterFromSessionDetailed(
+    session: RedLetterSessionPort,
+    content: RedLetterContent,
+    gameId: string,
+    seq: number,
+    history: readonly RedLetterEntry[],
+    recent: readonly (readonly string[])[],
+    rng: () => number,
+    enabled: boolean = RED_LETTER_BRIDGE_ENABLED,
+): { result: RedLetterComposeResult | null; reason: RedLetterSkipReason | null } {
+    if (!enabled) return { result: null, reason: 'disabled' };
+    const poolId = Object.prototype.hasOwnProperty.call(RED_LETTER_POOL_OF_GAME_ID, gameId)
+        ? RED_LETTER_POOL_OF_GAME_ID[gameId]
+        : null;
+    if (!poolId) { logSkip(gameId, 'noMapping'); return { result: null, reason: 'noMapping' }; }
+    if (!inRosterOf(session, gameId)) { logSkip(gameId, 'notInRoster'); return { result: null, reason: 'notInRoster' }; }
+    // 讀取一律用遊戲 id；拼信內部用信件池代號（情況 personId、互動 personId 都換成 poolId）
+    const base = redLetterGameSourceOf(session);
+    const src: RedLetterGameSource = {
+        friendship: () => base.friendship(gameId),
+        trustBase: () => base.trustBase(gameId),
+        season: () => base.season(),
+        mood: () => base.mood(gameId),
+        interactions: (p) => base.interactions(gameId).map((i) => ({ ...i, personId: p })),
+        age: () => base.age(gameId),
+        playerAge: () => base.playerAge(),
+        today: () => base.today(),
+        majorEvents: () => base.majorEvents(gameId),
+    };
+    if (!redLetterDataReady(src, poolId)) { logSkip(gameId, 'dataMissing'); return { result: null, reason: 'dataMissing' }; }
+    const out = composeFromGame(src, content, poolId, seq, history, recent, rng, enabled);
+    if (!out) { logSkip(gameId, 'noSegment'); return { result: null, reason: 'noSegment' }; }
+    return { result: out, reason: null };
+}
+
+/**
+ * 遊戲端拼信（只讀）：旗標關閉、資料缺、無對應、不在名冊、拼不出來 → null（不寄；不寫存檔）。
  * 旗標預設 RED_LETTER_BRIDGE_ENABLED＝false；呼叫端要明確傳 true 才會拼。
  */
 export function composeRedLetterFromSession(
@@ -130,8 +198,5 @@ export function composeRedLetterFromSession(
     rng: () => number,
     enabled: boolean = RED_LETTER_BRIDGE_ENABLED,
 ): RedLetterComposeResult | null {
-    if (!enabled) return null;
-    const src = redLetterGameSourceOf(session);
-    if (!redLetterDataReady(src, personId)) return null;
-    return composeFromGame(src, content, personId, seq, history, recent, rng, enabled);
+    return composeRedLetterFromSessionDetailed(session, content, personId, seq, history, recent, rng, enabled).result;
 }
