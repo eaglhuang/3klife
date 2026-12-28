@@ -1,3 +1,4 @@
+import { cityTributeReportLines } from '../../core/systems/CityTribute';
 import { rumorOutcomeLine } from '../../core/systems/RumorOutcome';
 import { createSeasonMarkerFeed } from '../core/SeasonMarkerFeed';
 import { saveFailedHintText, showSeasonUnsaved } from '../components/SaveFailedNotice';
@@ -9986,7 +9987,7 @@ export class LobbyScene extends Component {
             ? formatSeasonArrearsNotices(report, config.unpaidLoyaltyPenalty, (key, ...args) => services().i18n.t(key, ...args))
             : []);
         this._seasonArrears = this._seasonArrearsAgain();
-        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...warLines, ...npcBuyLines, ...payrollLines, ...workLines, ...listingLines, ...delistLines]) };
+        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...warLines, ...cityTributeReportLines(report?.cityTribute, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)), ...npcBuyLines, ...payrollLines, ...workLines, ...listingLines, ...delistLines]) };
     }
 
     /** 今年的年終守城還沒打、而且守城遭遇資料有讀到（讀不到時不擋換季，PROG-2-9426） */

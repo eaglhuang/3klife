@@ -1,0 +1,20 @@
+{
+  "task": "city-tribute-r16",
+  "note": "各城上繳（預設關）",
+  "requests": [
+    {
+      "key": "ui.payroll.city_tribute",
+      "zhTW": "各城上繳（{0} 城）：軍糧 {1}、府庫黃金 {2}",
+      "screen": "lobby",
+      "maxWidth": 60,
+      "note": "季報"
+    },
+    {
+      "key": "ui.payroll.city_besieged",
+      "zhTW": "{0} 座城被圍，本季沒有上繳",
+      "screen": "lobby",
+      "maxWidth": 34,
+      "note": "季報"
+    }
+  ]
+}

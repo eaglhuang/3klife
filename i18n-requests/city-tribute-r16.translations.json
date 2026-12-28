@@ -1,0 +1,18 @@
+{
+  "task": "city-tribute-r16",
+  "note": "translations",
+  "translations": {
+    "zh-CN": {
+      "ui.payroll.city_tribute": "各城上缴（{0} 城）：军粮 {1}、府库黄金 {2}",
+      "ui.payroll.city_besieged": "{0} 座城被围，本季没有上缴"
+    },
+    "en": {
+      "ui.payroll.city_tribute": "City tribute ({0} cities): {1} grain, {2} treasury gold",
+      "ui.payroll.city_besieged": "{0} besieged cities paid nothing this season"
+    },
+    "ja": {
+      "ui.payroll.city_tribute": "各城の上納（{0}城）：兵糧{1}、府庫の金{2}",
+      "ui.payroll.city_besieged": "包囲中の{0}城は今季の上納なし"
+    }
+  }
+}

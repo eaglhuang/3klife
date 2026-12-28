@@ -82,11 +82,11 @@ export function rivalLeaderOf(session: LeaderSession, nameOf: (id: string) => st
 }
 
 /** 玩家國力：與勢力興衰同一條公式，不算已故武將 */
-export function playerPowerOf(session: Pick<GameSession, 'military' | 'roster' | 'territories'>): number {
+export function playerPowerOf(session: Pick<GameSession, 'military' | 'roster' | 'territories'> & { readonly playerDomainCount?: number }): number {
     return nationPowerScore({
         troops: session.military.cityTroops,
         generalCount: session.roster.filter((g) => g.status !== 'dead').length,
-        territories: session.territories.length,
+        territories: session.playerDomainCount ?? session.territories.length,
         fame: 0,
     });
 }

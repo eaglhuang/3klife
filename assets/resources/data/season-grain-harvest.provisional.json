@@ -4,5 +4,6 @@
   "spring": 25,
   "summer": 35,
   "autumn": 80,
-  "winter": 10
+  "winter": 10,
+  "cityTribute": { "note": "各城每季上繳（?cityTribute=1 才生效）；暫定", "grainPerCity": 1, "grainCap": 30, "goldPerCity": 4, "goldCap": 60 }
 }
