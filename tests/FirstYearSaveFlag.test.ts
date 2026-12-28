@@ -26,11 +26,12 @@ export function createFirstYearSaveFlagSuite(): TestSuite {
         assert.equals(true, session.createSnapshot().firstYearRework);
     }));
 
-    suite.test('沒有標記的舊檔照原判斷：名冊看得出來就補記，看不出來就是舊流程', () => withFlag(true, async () => {
+    suite.test('沒有標記的舊檔一律舊流程：名冊再像新流程也不補記', () => withFlag(true, async () => {
         const session = await newGame();
         const { firstYearRework: _drop, ...old } = session.createSnapshot();
         await session.applySnapshot(old);
-        assert.isTrue(session.isReworkSave());
+        assert.isFalse(session.isReworkSave());
+        assert.equals(undefined, session.createSnapshot().firstYearRework);
         await session.applySnapshot(graduated(old));
         assert.isFalse(session.isReworkSave());
         assert.equals(undefined, session.createSnapshot().firstYearRework);
@@ -44,7 +45,7 @@ export function createFirstYearSaveFlagSuite(): TestSuite {
         for (const g of two.roster) if (g.hiddenFlags?.includes('needs-academy') && ++kept > 2) g.hiddenFlags = [];
         assert.isTrue(kept > 2, '前提：開局至少三位待入學');
         await session.applySnapshot(two);
-        assert.isTrue(session.isReworkSave(), '當下照名冊判斷');
+        assert.isFalse(session.isReworkSave(), '沒有標記就是舊流程');
         assert.equals(undefined, session.createSnapshot().firstYearRework);
         await session.applySnapshot(graduated(session.createSnapshot()));
         assert.isFalse(session.isReworkSave());

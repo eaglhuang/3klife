@@ -1,0 +1,11 @@
+{
+  "task": "sortie-resume-v65",
+  "requests": [
+    { "key": "ui.battle_resume.continued", "zhTW": "接著打上一場", "screen": "battle", "maxWidth": 220, "note": "出戰時有未打完的戰鬥，直接進那一場；進場後自動消失" },
+    { "key": "ui.battle_resume.save_first", "zhTW": "上一場戰果還沒寫進存檔，請稍後再試", "screen": "lobby", "maxWidth": 400, "note": "結算還沒寫進存檔，補存失敗；不開新的一場" },
+    { "key": "ui.battle_resume.gave_up", "zhTW": "上一場戰鬥連續開不起來，已收掉", "screen": "lobby", "maxWidth": 400, "note": "同一場連續 2 次開不起來，收掉並回大廳" },
+    { "key": "ui.battle_resume.replay_failed", "zhTW": "上一場戰鬥重播對不上，已收掉", "screen": "lobby", "maxWidth": 400, "note": "重播對不上，收掉那一場" },
+    { "key": "ui.battle_resume.discarded", "zhTW": "上一場未完成的戰鬥已收掉", "screen": "lobby", "maxWidth": 400, "note": "暫存讀不出或已過期，收掉" },
+    { "key": "sortie.firstYear.notYet", "zhTW": "秋天黃巾才會來鬧事，先在城裡安頓下來吧。", "screen": "lobby", "maxWidth": 400, "note": "第一年新流程首年還不能出征：大廳按出征只說這一句，不進編制" }
+  ]
+}
