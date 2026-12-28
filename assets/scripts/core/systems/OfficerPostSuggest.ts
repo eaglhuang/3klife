@@ -50,7 +50,7 @@ export interface OfficerPostGeneral {
 }
 
 /** 城：沿用太守府稅收用的城資料，另可帶顯示名 */
-export interface OfficerPostCity extends CityTributeCity {
+export interface OfficerPostCity extends Pick<CityTributeCity, 'cityId' | 'tier' | 'capital' | 'specialties' | 'terrainSkin'> {
     readonly name?: string;
 }
 
