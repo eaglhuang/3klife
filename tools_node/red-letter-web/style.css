@@ -86,3 +86,22 @@ h1 { font-size: var(--title-px); margin: 0; font-weight: 600; letter-spacing: .0
 
 .emo { display: inline-flex; vertical-align: -3px; color: var(--ink); margin: 0 1px; }
 .emo svg { display: block; }
+
+/* 乙 梅枝落瓣信箋（黃月英）：border-image 九宮格，上段、下段固定，中段拉長；長短信不變形 */
+.paper.art-b {
+  background: none;
+  border: none;
+  border-style: solid;
+  border-width: var(--bi-w);
+  border-image-source: var(--bi-src);
+  border-image-slice: var(--bi-slice);
+  border-image-width: var(--bi-w);
+  border-image-repeat: stretch;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 6px 8px 4px;
+}
+.paper.art-b p { color: var(--ink); }
+/* 信尾大貼圖（姑娘臉 128px 原圖，顯示 56px）；只在 stickerEvery 封附 */
+.stk { display: flex; justify-content: flex-end; margin-top: 6px; }
+.stk img { width: 56px; height: 56px; display: block; }

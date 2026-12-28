@@ -99,6 +99,7 @@ function buildHtml() {
     const content = readContent();
     const bundle = buildCoreBundle();
     const style = fs.readFileSync(path.join(WEB_DIR, 'style.css'), 'utf8');
+    const stickers = fs.readFileSync(path.join(WEB_DIR, 'stickers.js'), 'utf8');
     const shell = fs.readFileSync(path.join(WEB_DIR, 'shell.js'), 'utf8');
     const L = content.layout;
     const cssVars = [
@@ -129,8 +130,13 @@ function buildHtml() {
         `--emo-px:${L.emoji.sizePx}px`,
         `--design-w:${L.design.widthPx}px`,
     ];
+    // 信箋 border-image（乙 梅枝落瓣）：slice 為圖上像素，border 為網頁實際 px；中段 fill、拉伸
     const inset = L.paperStretch.sliceInsetPx;
-    cssVars.push(`--slice:${inset.top}px ${inset.right}px ${inset.bottom}px ${inset.left}px`);
+    const bw = L.paperStretch.borderCssPx;
+    const art = L.letterArt.people.huang_yueying;
+    cssVars.push(`--bi-slice:${inset.top} ${inset.right} ${inset.bottom} ${inset.left} fill`);
+    cssVars.push(`--bi-w:${bw.top}px ${bw.right}px ${bw.bottom}px ${bw.left}px`);
+    cssVars.push(`--bi-src:url("${art.paper}")`);
 
     return [
         '<!doctype html>',
@@ -146,6 +152,7 @@ function buildHtml() {
         '<div id="app"></div>',
         `<script>window.RED_LETTER_DATA=${scriptJson(content)};</script>`,
         `<script>${bundle}</script>`,
+        `<script>${stickers}</script>`,
         `<script>${shell}</script>`,
         '</body>',
         '</html>',

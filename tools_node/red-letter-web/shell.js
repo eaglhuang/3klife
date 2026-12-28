@@ -359,7 +359,16 @@
     var res = l.result;
     var sender = personOf(pid).name;
     var head = h('div', { cls: 'letter-head' }, [sender + '　第 ' + l.seq + ' 封' + (res.mode === 'main' ? '（主線）' : '')]);
-    var paper = h('div', { cls: 'paper her' }, [head].concat(paragraphs(res.text)));
+    // 依人物套用乙梅枝信箋與信尾貼圖（layout.letterArt；本輪只黃月英）
+    var art = LAYOUT.letterArt;
+    var artOn = !!(art && art.people[pid]);
+    var paperOn = false; // 乙信箋 border-image 尚未跑通，暫關（只開貼圖）
+    var stk = artOn ? window.RedLetterStickers.stickerForLetter({
+      letterArt: art, personId: pid, seq: l.seq, text: res.text,
+      personAge: S.settings[pid].personAge, canRomance: LOGIC.canRomance
+    }) : null;
+    var paper = h('div', { cls: 'paper her' + (paperOn ? ' art-b' : '') }, [head].concat(paragraphs(res.text)));
+    if (stk) paper.appendChild(h('div', { cls: 'stk' }, [h('img', { src: 'assets/' + encodeURIComponent(stk.file), alt: stk.key, title: stk.key })]));
     var kids = [paper];
 
     if (l.choice === undefined) {

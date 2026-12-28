@@ -30,12 +30,43 @@
   },
   "paperStretch": {
     "mode": "SLICED",
-    "sliceInsetPx": { "left": 48, "right": 48, "top": 56, "bottom": 56 },
-    "note": "信箋底圖一律可拉伸（9-slice），長短信不變形；Cocos 用 SLICED，網頁用 border-image。"
+    "sliceInsetPx": { "top": 350, "right": 110, "bottom": 200, "left": 60 },
+    "borderCssPx": { "top": 130, "right": 41, "bottom": 75, "left": 22 },
+    "note": "信箋底圖一律可拉伸（9-slice），長短信不變形。sliceInsetPx 為圖上像素（Cocos SLICED 用）；borderCssPx 為網頁 border-image 的邊框 px（約為圖的 0.37 倍）。上段、下段固定，中段拉長。乙_梅枝落瓣 圖 1024x1536。"
   },
   "envelope": { "widthRatio": 0.86, "heightPx": 120, "radiusPx": 8 },
   "button": { "minHeightPx": 44, "radiusPx": 22 },
-  "emoji": { "sizePx": 18, "fallback": "hand-drawn-circle" },
+  "emoji": { "sizePx": 18, "fallback": "hand-drawn-circle", "source": "替代：自製 SVG 小圓臉（Codex 補畫中，補畫後換圖）" },
   "statusPanel": { "collapsedHeightPx": 48 },
-  "envelopeDeckPx": 0
+  "envelopeDeckPx": 0,
+  "letterArt": {
+    "note": "依人物套用信箋與貼圖。本輪只開黃月英；孫尚香仍用舊樣式。",
+    "stickerEvery": 3,
+    "people": {
+      "huang_yueying": { "paperName": "乙 梅枝落瓣", "paper": "assets/paper-b-meizhi-v1.png", "stickers": true }
+    },
+    "codeToSticker": {
+      "smile": "笑",
+      "wink": "眨眼",
+      "sweat": "驚訝",
+      "think": "想睡",
+      "sparkle": "愛心眼",
+      "tea": "茶杯"
+    },
+    "stickerFiles": {
+      "笑": "表情_笑_v1.png",
+      "眨眼": "表情_眨眼_v1.png",
+      "驚訝": "表情_驚訝_v1.png",
+      "想睡": "表情_想睡_v1.png",
+      "愛心眼": "表情_愛心眼_限滿20歲_v1.png",
+      "茶杯": "表情_茶杯_v1.png",
+      "小花": "表情_小花_v1.png",
+      "偷笑": "表情_偷笑_v1.png",
+      "哭哭": "表情_哭哭_v1.png",
+      "害羞": "表情_害羞_v1.png",
+      "得意": "表情_得意_v1.png",
+      "生氣鼓臉": "表情_生氣鼓臉_v1.png"
+    },
+    "heartEyes": { "key": "愛心眼", "minAge": 20, "fallback": "小花", "note": "只給滿 20 歲（ROMANCE_MIN_AGE）；30 為不明佔位，不給。" }
+  }
 }
