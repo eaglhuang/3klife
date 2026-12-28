@@ -207,7 +207,7 @@ export function createYearEndDefenseSuite(): TestSuite {
         assert.isTrue(lobby.includes('void this._resumeYearEndRollover();'));
         assert.isTrue(lobby.includes('() => services().session.seasonGateStageId() !== null || this._isYearEndDefenseDue());'));
         const bridge = readFileSync(join(__dirname, '..', 'assets/scripts/battle/views/BattleUIBridge.ts'), 'utf8');
-        assert.isTrue(bridge.includes('setReplayAllowed?.(this.ctx.ctrl?.state.siegeDefender !== Faction.Player)'));
+        assert.isTrue(bridge.includes('setReplayAllowed?.(this.ctx.ctrl?.state.siegeDefender !== Faction.Player && !this.ctx.personalSortie)'));
     });
 
     suite.test('年終守城先停在編制頁：確認才開打、開打前關自動代打、取消會清掉', () => {

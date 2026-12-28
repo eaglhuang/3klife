@@ -7955,7 +7955,13 @@ export class LobbyScene extends Component {
 
     /** 有沒打完的戰鬥就直接接著打，不跳詢問；true＝本次出戰到此為止（已進戰場或留在大廳） */
     private async _yieldToUnfinishedBattle(): Promise<boolean> {
-        return (await this._unfinishedGate()) !== 'free';
+        if ((await this._unfinishedGate()) === 'free') return false;
+        // 這次出征到此為止：親自指揮的準備不留著，免得下次按出戰打錯場
+        if (this._yearEndPrep?.personalSortie) {
+            this._yearEndPrep = null;
+            this._loadoutGate.reset();
+        }
+        return true;
     }
 
     private async _unfinishedGate(): Promise<UnfinishedGate> {

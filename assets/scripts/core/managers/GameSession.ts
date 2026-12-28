@@ -610,7 +610,6 @@ import type { WorldWar } from '../../shared/lords/WorldTruth';
 import { applyPersonalSortie, buildPersonalSortieEncounter, personalSortieOutcomeOf, type PersonalSortieBattle, type PersonalSortieResult } from '../systems/PersonalSortie';
 import { campaignSortiesLeft } from '../systems/RivalCampaignQuota';
 import type { EncounterConfig } from '../../shared/BattleEntryParams';
-import type { WorldCity } from '../../shared/lords/WorldTruth';
 import { backfillWorldCities, captureForPlayer, captureTargetCity, citiesOrBackfill, officerIdsOf, sortieGroundOf, defendForPlayer, markFallenByCities, runWorldLordSeason, syncWorldTerritories } from '../world/WorldLordSeason';
 import { clearedWorldSave, emptyWorldSave, normalizeWorldSaveFields, type WorldSaveFields } from '../world/WorldTruthSave';
 import { finishWorldStageSeason, loadWorldStageData, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';

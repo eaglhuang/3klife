@@ -206,8 +206,8 @@ export function createCommandRatingSuite(): TestSuite {
     }
 
     const weighted = (coef: number): TroopCommandConfig => ({
-        status: 'test', totalCap: 0.3,
-        sources: Object.fromEntries(TROOP_COMMAND_SOURCE_IDS.map((id) => [id, { coef, cap: 0.3 }])) as TroopCommandConfig['sources'],
+        ...TROOP_COMMAND_CONFIG, status: 'test', totalCap: 0.3,
+        sources: Object.fromEntries(TROOP_COMMAND_SOURCE_IDS.map((id) => [id, { ...TROOP_COMMAND_CONFIG.sources[id], coef, cap: 0.3 }])) as TroopCommandConfig['sources'],
     });
     const sample = (): GeneralConfig => ({ ...(generals as unknown as GeneralConfig[])[0], generalFame: 1500, generalRank: 5 });
 

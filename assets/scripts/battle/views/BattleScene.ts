@@ -1187,7 +1187,7 @@ export class BattleScene extends Component {
 
   /** 回傳開戰結果：失敗由橋接層接手提示 */
   private onReplay(): Promise<boolean> | undefined {
-    if (this.sceneContext.personalSortie) return undefined; // 一次出征只打一場
+    if (this.sceneContext?.personalSortie) return undefined; // 一次出征只打一場
     if (!battleResumeEnabled()) return this.sceneFlow?.restartBattle();
     return this.restartBattle();
   }
@@ -1207,7 +1207,7 @@ export class BattleScene extends Component {
   // ─── 重新開局 ─────────────────────────────────────────────────────────────
 
   private async restartBattle(): Promise<boolean> {
-    if (this.sceneContext.personalSortie) return false;
+    if (this.sceneContext?.personalSortie) return false;
     if (this.battleUIBridge?.blockIfTakenOver()) return false;
     // 再戰那一場也要能暫存：亂數起點在再戰準備之前記
     if (battleResumeEnabled()) await services().checkStaleTab();
