@@ -23,6 +23,9 @@ import { historyLines, recordOwnerChange, type CityOwnerHistory } from '../../co
 import { recentEventLines, type CityEventRecord } from '../../core/world/CityRecentEvents';
 import { provinceFlipOf } from '../../core/world/OwnerChangeFx';
 import { exiledLordsOf } from '../../core/world/ExiledLords';
+import { IntelGranaryPanel } from '../components/IntelGranaryPanel';
+import { createIntelGranaryPort, type IntelGranarySession } from '../components/IntelGranaryPort';
+import { worldTableOn } from '../../core/world/CityStartOwners';
 import { tr } from './anim/WorldMapI18n';
 import { asWarSource, buildWarPlan, mergeWarEvents, type WarSource } from '../../core/world/WorldWarShow';
 import type { LordWorldEvent } from '../../shared/lords/WorldRules';
@@ -77,8 +80,31 @@ export class WorldMapEntry {
     /** 開啟全螢幕大地圖（可由面板自己的關閉鈕關閉）；有還沒演過的戰事就演。 */
     open(): WorldMapPanel | null {
         const panel = this._openPanel();
+        // v66：城卡按鈕（打探／買賣糧）只在 worldTableOn 開著時掛上
+        if (panel && worldTableOn()) panel.setIntelOpener((kind, cityId) => this._openIntelGranary(panel, kind, cityId));
         if (panel) this._playWar(panel, false);
         return panel;
+    }
+
+    private _granaryPanel: IntelGranaryPanel | null = null;
+
+    /** 開情報＋糧倉畫面；畫面只經 IntelGranaryPort 取數字 */
+    private _openIntelGranary(panel: WorldMapPanel, kind: 'intel' | 'granary', cityId: string): void {
+        const session = services().session as unknown as IntelGranarySession;
+        const nations = session.rivals.nations;
+        const names = Object.fromEntries(nations.map((n) => [n.id, nationName(n.id) ?? n.id]));
+        if (!this._granaryPanel) {
+            this._granaryPanel = new IntelGranaryPanel(createIntelGranaryPort(session, {
+                nationId: () => null,
+                header: () => ({ city: cityId, faction: null, distance: null }),
+                names: () => names,
+                tr: (key, zhTW) => { const v = services().i18n.t(key); return v && v !== key ? v : zhTW; },
+                locale: () => 'zh-TW',
+            }));
+        }
+        // 'intel'＝打探，'granary'＝買賣糧；目前畫面只有一頁，兩者都開同一頁（情報區、糧倉區各自由面板決定）
+        void kind;
+        this._granaryPanel.show(panel.node);
     }
 
     /** 快轉中逐季收下、還沒演的事件 */
