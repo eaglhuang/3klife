@@ -1,0 +1,57 @@
+diff --git a/assets/scripts/ui/coreux/IntelPurchaseModel.ts b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+index cb5a9b48fd..881dcd4b91 100644
+--- a/assets/scripts/ui/coreux/IntelPurchaseModel.ts
++++ b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+@@ -187,7 +187,7 @@ export async function purchaseIntel(
+ }
+ 
+ /** 打探城（city-tribute）的情報文字：與情報購買同一套 reportLines，同一句話同一份記錄 */
+-export function cityScoutTextOf(port: Pick<IntelShopPort, 'tr' | 'locale'>, names: Readonly<Record<string, string>>): CityScoutText {
++export function cityScoutTextOf(port: Pick<IntelShopPort, 'tr' | 'locale' | 'purchase'>, names: Readonly<Record<string, string>>): CityScoutText {
+     return (report, tier) => {
+         const lines = reportLines(port, report, tier, names);
+         return { own: lines, lines };
+@@ -195,7 +195,7 @@ export function cityScoutTextOf(port: Pick<IntelShopPort, 'tr' | 'locale'>, name
+ }
+ 
+ /** intelLines 之外多「有動靜」與件數兩句 */
+-export function reportLines(port: Pick<IntelShopPort, 'tr' | 'locale'>, report: IntelReport, tier: IntelTier, names: Readonly<Record<string, string>>): string[] {
++export function reportLines(port: Pick<IntelShopPort, 'tr' | 'locale' | 'purchase'>, report: IntelReport, tier: IntelTier, names: Readonly<Record<string, string>>): string[] {
+     if (report.direction === 'moving') {
+         return [intelText('intel.season', port.locale()).replace('{season}', String(report.season)), port.tr('ui.intel.dir_moving', '下一季會有動靜')];
+     }
+diff --git a/tests/CityDevelopment.test.ts b/tests/CityDevelopment.test.ts
+index 3f3a418ed7..9923d6d0d5 100644
+--- a/tests/CityDevelopment.test.ts
++++ b/tests/CityDevelopment.test.ts
+@@ -43,7 +43,7 @@ function tierCost(level: number): number {
+ function withFlagSync(on: boolean, run: () => void): void {
+     const g = globalThis as { location?: unknown };
+     const was = g.location;
+-    g.location = { search: on ? '?cityTribute=1' : '' };
++    g.location = { search: on ? '?cityTribute=1&intelOn=1' : '' };
+     setPreviewUrlSwitches(true);
+     try { run(); } finally { g.location = was; setPreviewUrlSwitches(false); }
+ }
+@@ -75,7 +75,7 @@ function gen(id: string): GeneralConfig {
+ async function withFlag<T>(on: boolean, run: () => Promise<T> | T): Promise<T> {
+     const g = globalThis as { location?: unknown };
+     const was = g.location;
+-    g.location = { search: on ? '?cityTribute=1' : '' };
++    g.location = { search: on ? '?cityTribute=1&intelOn=1' : '' };
+     setPreviewUrlSwitches(true);
+     try { return await run(); } finally { g.location = was; setPreviewUrlSwitches(false); }
+ }
+diff --git a/tests/CityScoutTier.test.ts b/tests/CityScoutTier.test.ts
+index c950391e54..c4815828f8 100644
+--- a/tests/CityScoutTier.test.ts
++++ b/tests/CityScoutTier.test.ts
+@@ -35,7 +35,7 @@ function makeSession(adapter: MemoryStorageAdapter): GameSession {
+ async function withFlag<T>(on: boolean, run: () => Promise<T> | T): Promise<T> {
+     const g = globalThis as { location?: unknown };
+     const was = g.location;
+-    g.location = { search: on ? '?cityTribute=1' : '' };
++    g.location = { search: on ? '?cityTribute=1&intelOn=1' : '' };
+     setPreviewUrlSwitches(true);
+     try { return await run(); } finally { g.location = was; setPreviewUrlSwitches(false); }
+ }
