@@ -1161,7 +1161,7 @@
         {
           "id": "seg.hyy.mem.01",
           "tone": "gentle",
-          "text": "聽說你剛忙完{lastWork}，手腳這麼俐落，難怪掌櫃們都愛找你幫忙。",
+          "text": "聽說{lastWork}辦得妥當，手腳這麼俐落，難怪掌櫃們都愛找人幫忙。",
           "season": "any",
           "trustRange": [
             0,
@@ -1686,7 +1686,7 @@
         {
           "id": "seg.hyy.mem.c1",
           "tone": "calm",
-          "text": "聽說你忙完了{lastWork}，有事忙總是好的。",
+          "text": "聽說{lastWork}辦得妥當，有事忙總是好的。",
           "season": "any",
           "trustRange": [
             0,
@@ -1770,7 +1770,7 @@
         {
           "id": "seg.hyy.mem.n1",
           "tone": "calm",
-          "text": "聽說你剛忙完{lastWork}，手腳挺俐落，難怪掌櫃愛找你。",
+          "text": "聽說{lastWork}辦得妥當，手腳挺俐落，難怪掌櫃愛找人。",
           "season": "any",
           "trustRange": [
             20,
@@ -4566,7 +4566,7 @@
         {
           "id": "seg.ssx.mem.01",
           "tone": "lively",
-          "text": "聽說你剛把{lastWork}一口氣做完了？可以啊，動作比我射箭還快！",
+          "text": "聽說{lastWork}一口氣就辦妥了？可以啊，動作比我射箭還快！",
           "season": "any",
           "trustRange": [
             0,
@@ -4690,7 +4690,7 @@
         {
           "id": "seg.ssx.mem.08",
           "tone": "warm",
-          "text": "上次你忙{lastWork}時看起來累壞了，這陣子記得多吃兩碗飯補回來！",
+          "text": "上次{lastWork}那陣子看你累壞了，這陣子記得多吃兩碗飯補回來！",
           "season": "any",
           "trustRange": [
             15,
@@ -5187,7 +5187,7 @@
         {
           "id": "seg.ssx.mem.n1",
           "tone": "lively",
-          "text": "聽說你剛把{lastWork}一口氣做完，動作比我射箭還快！",
+          "text": "聽說{lastWork}一口氣就辦妥，動作比我射箭還快！",
           "season": "any",
           "trustRange": [
             20,
