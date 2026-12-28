@@ -9,7 +9,7 @@
  * 輸出一行 JSON：每個出生地（州）的指標與整體平均。
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import * as path from 'path';
+const path = require('path');
 
 const root = path.resolve('.');
 const req = (rel: string): any => require(path.join(root, rel));
@@ -39,6 +39,11 @@ const PS = Number(args.pS ?? 0.35);
 const PT0 = Number(args.pt ?? 3000);
 const PG = Number(args.pg ?? 400);
 const CARE = Number(args.care ?? 0);
+/** v67 新規則（rule=neighbor）：玩家當一般鄰國評分。A0 基礎、AR 交情（每 -100 加這麼多，好感為負）、AS 兵力比（真兵力 / 玩家兵力 - 1） */
+const RULE = args.rule ?? 'legacy';
+const A0 = Number(args.a0 ?? 0.2);
+const AR = Number(args.aR ?? 0.5);
+const AS = Number(args.aS ?? 0.3);
 
 const PLAYER = 'player';
 const MAP = { roads: GEO.roads };
@@ -88,6 +93,14 @@ function playerNeighborLords(d: any): string[] {
     return [...out].sort();
 }
 
+/** v67 新評分（可替換模組的預設之外的一種）：機率 = A0 + AR×(-交情/100) + AS×(真兵力比-1)，夾在 0～1；固定種子擲骰 */
+function acceptNeighbor(d: any, lordId: string, seed: number, season: number): boolean {
+    const L = d.lords[lordId];
+    const ratio = L.troops / playerForce(season);
+    const p = Math.min(1, Math.max(0, A0 + AR * (-L.playerRelation / 100) + AS * (ratio - 1)));
+    return rnd(`${seed}|${season}|${lordId}|nb`) < p;
+}
+
 /**
  * v66 打玩家的理由（只在 mode=v66 用）：
  *  - 相對強：此家兵力 ≥ S × 「同一出生地其他鄰國」平均兵力（跟四周鄰國比，不是固定倍數）；
@@ -131,7 +144,8 @@ function runSeat(seat: string): Record<string, any> {
             const decide = (d: any, lordId: string): any => {
                 const sheet = decideLordOrders(buildLordSituation(d, lordId, MAP, RULES), RULES);
                 if (BASE) return sheet;
-                const orders = sheet.orders.filter((o: any) => !(o.kind === 'declareWar' && o.targetLordId === PLAYER && !allowPlayerWar(d, lordId, seed, season)));
+                const gate = RULE === 'neighbor' ? (x: any, y: any, z: any, w: any) => acceptNeighbor(x, y, z, w) : allowPlayerWar;
+                const orders = sheet.orders.filter((o: any) => !(o.kind === 'declareWar' && o.targetLordId === PLAYER && !gate(d, lordId, seed, season)));
                 return orders.length === sheet.orders.length ? sheet : { ...sheet, orders };
             };
             const sheets = planLordSeason(s, decide, MAP, RULES, seed);
@@ -171,7 +185,7 @@ for (const seat of SEATS) rows[seat] = runSeat(seat);
 const vals = Object.values(rows) as any[];
 const mean = (k: string, pick: any[] = vals): number => Math.round((pick.reduce((n, v) => n + v[k], 0) / pick.length) * 1000) / 1000;
 console.log(JSON.stringify({
-    params: { mode: BASE ? 'base' : 'v66', seeds: SEEDS, S, W, bad: BAD, pB: PB, pS: PS, pt: PT0, pg: PG, care: CARE },
+    params: { mode: BASE ? 'base' : 'v66', rule: RULE, seeds: SEEDS, S, W, bad: BAD, pB: PB, pS: PS, pt: PT0, pg: PG, care: CARE, a0: A0, aR: AR, aS: AS },
     rows,
     overall: { total2to5: mean('total2to5'), zeroRateYear2and3: mean('zeroRateYear2and3'), defWinRate: mean('defWinRate', vals.filter((v) => v.defWinRate >= 0)) },
 }));
