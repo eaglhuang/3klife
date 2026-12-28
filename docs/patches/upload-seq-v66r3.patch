@@ -1,0 +1,459 @@
+diff --git a/assets/scripts/core/api/outbox/CommandOutbox.ts b/assets/scripts/core/api/outbox/CommandOutbox.ts
+index f51e9a8f13..191bea13cd 100644
+--- a/assets/scripts/core/api/outbox/CommandOutbox.ts
++++ b/assets/scripts/core/api/outbox/CommandOutbox.ts
+@@ -17,6 +17,8 @@ export interface CommandOutboxData {
+     /** 伺服器確認過的最大序號；之後的序號從這裡 +1 */
+     ackedSeq: number;
+     records: CommandRecord[];
++    /** 曾送出、尚未確認的最大序號；只有上傳過才寫（單機存檔沒有這個欄位） */
++    sentSeq?: number;
+ }
+ 
+ /** 合併規則：只能合併同類、可交換順序的命令（例：同一幣別的連續免費收入） */
+@@ -63,6 +65,7 @@ function isRecord(raw: unknown): raw is CommandRecord {
+ export class CommandOutbox {
+     private _records: CommandRecord[] = [];
+     private _ackedSeq = 0;
++    private _sentSeq = 0;
+     private readonly _threshold: number;
+     private readonly _rules = new Map<string, CompactRule>();
+     private readonly _listeners: Array<() => void> = [];
+@@ -105,6 +108,11 @@ export class CommandOutbox {
+         return this._records.slice(0, Math.max(0, Math.floor(limit))).map((r) => JSON.parse(JSON.stringify(r)) as CommandRecord);
+     }
+ 
++    /** 上傳前呼叫：這個序號（含）以前的紀錄伺服器可能已入帳，之後不再合併（避免重送時重複入帳） */
++    public markSent(upToSeq: number): void {
++        if (Number.isInteger(upToSeq) && upToSeq > this._sentSeq) this._sentSeq = upToSeq;
++    }
++
+     /** 伺服器確認到這個序號（含）為止；只往前，不倒退 */
+     public ack(upToSeq: number): number {
+         if (!Number.isInteger(upToSeq) || upToSeq <= this._ackedSeq) return 0;
+@@ -125,7 +133,7 @@ export class CommandOutbox {
+         for (const next of this._records) {
+             const prev = out[out.length - 1];
+             const rule = prev && prev.name === next.name ? this._rules.get(next.name) : undefined;
+-            if (prev && rule && !prev.seedRef && !next.seedRef && prev.configVer === next.configVer
++            if (prev && rule && prev.seq > this._sentSeq && !prev.seedRef && !next.seedRef && prev.configVer === next.configVer
+                 && prev.ruleVer === next.ruleVer && rule.canMerge(prev, next)) {
+                 out[out.length - 1] = {
+                     ...next,
+@@ -146,7 +154,10 @@ export class CommandOutbox {
+     }
+ 
+     public serialize(): CommandOutboxData {
+-        return { v: 1, ackedSeq: this._ackedSeq, records: this._records.map((r) => JSON.parse(JSON.stringify(r)) as CommandRecord) };
++        return {
++            v: 1, ackedSeq: this._ackedSeq, records: this._records.map((r) => JSON.parse(JSON.stringify(r)) as CommandRecord),
++            ...(this._sentSeq > this._ackedSeq ? { sentSeq: this._sentSeq } : {}),
++        };
+     }
+ 
+     /** 從存檔還原；格式不對的紀錄略過並回報筆數，不整份丟掉 */
+@@ -156,6 +167,7 @@ export class CommandOutbox {
+         const list = Array.isArray(data.records) ? data.records : [];
+         const records = list.filter(isRecord).filter((r) => r.seq > acked).sort((a, b) => a.seq - b.seq);
+         this._ackedSeq = acked;
++        this._sentSeq = Number.isInteger(data.sentSeq) ? (data.sentSeq as number) : 0;
+         this._records = records.map((r) => JSON.parse(JSON.stringify(r)) as CommandRecord);
+         return { restored: records.length, dropped: list.length - records.length };
+     }
+diff --git a/assets/scripts/core/api/remote/CommandUploader.ts b/assets/scripts/core/api/remote/CommandUploader.ts
+index 001a5db4b2..6dc08536c5 100644
+--- a/assets/scripts/core/api/remote/CommandUploader.ts
++++ b/assets/scripts/core/api/remote/CommandUploader.ts
+@@ -50,6 +50,9 @@ export async function uploadOutbox(
+ ): Promise<UploadResult> {
+     const batch = outbox.peekBatch();
+     if (batch.length === 0) return { kind: 'idle' };
++    // 序號可能有缺（合併、舊存檔），原序號不重編（本機種子綁序號）；附上前一筆序號讓伺服器驗佇列沒漏
++    const commands = batch.map((r, i) => ({ ...r, prevSeq: i > 0 ? batch[i - 1].seq : outbox.ackedSeq }));
++    outbox.markSent(batch[batch.length - 1].seq);
+     for (let attempt = 0; attempt < 2; attempt++) {
+         if (state.baseRev === null) {
+             const rev = await pullSaveRev(transport, token);
+@@ -57,7 +60,7 @@ export async function uploadOutbox(
+             state.baseRev = rev;
+         }
+         const body: CommandBatchRequest = {
+-            v: API_PROTOCOL_VERSION, reqId: reqId('cmds'), baseRev: state.baseRev, fromSeq: batch[0].seq, commands: batch, have,
++            v: API_PROTOCOL_VERSION, reqId: reqId('cmds'), baseRev: state.baseRev, fromSeq: batch[0].seq, commands, have,
+         };
+         const res = await transport.post(COMMANDS_ROUTE, body, token);
+         if (res.kind === 'network') return { kind: 'offline' };
+diff --git a/assets/scripts/shared/api/ServerProtocol.ts b/assets/scripts/shared/api/ServerProtocol.ts
+index 95b60baef8..fd5c660ab2 100644
+--- a/assets/scripts/shared/api/ServerProtocol.ts
++++ b/assets/scripts/shared/api/ServerProtocol.ts
+@@ -53,6 +53,11 @@ export interface CommandRecord {
+      * 冪等鍵範圍是 firstIdemKey～idemKey。只會合併沒有亂數、可交換順序的命令。
+      */
+     merged?: { fromSeq: number; firstIdemKey: string; count: number };
++    /**
++     * 只在上傳封包裡，不寫進存檔：客戶端佇列裡排在本筆前面那一筆的 seq（第一筆＝ackedSeq）。
++     * 伺服器用它分辨「序號本來就有缺」與「這批少送了一筆」。
++     */
++    prevSeq?: number;
+ }
+ 
+ /** POST /api/v1/commands 請求（每批最多 200 筆） */
+diff --git a/server-cf/src/commands/BatchJudge.ts b/server-cf/src/commands/BatchJudge.ts
+index d759cc843e..a339d323c0 100644
+--- a/server-cf/src/commands/BatchJudge.ts
++++ b/server-cf/src/commands/BatchJudge.ts
+@@ -79,6 +79,8 @@ export interface JudgeInput {
+     configStatus?: (configVer: string) => 'ok' | 'expired' | 'unchecked';
+     /** 依命令的配表版本查級別（獎池幣別等，PROG-2-12525）；不給時 reward.roll 視為 A 級被拒 */
+     tierContextOf?: (record: CommandRecord) => TierContext;
++    /** 合併紀錄跨過已確認水位時，查重疊段已入帳的金額（見 loggedEarnAmount）；沒給就拒收這種批次 */
++    loggedEarn?: (record: CommandRecord) => number;
+ }
+ 
+ export interface JudgeOutput {
+@@ -112,20 +114,63 @@ function isRecord(raw: unknown): raw is CommandRecord {
+         && r.idemKey.length > 0 && typeof r.configVer === 'string' && Number.isInteger(r.ruleVer) && typeof r.clientTime === 'number';
+ }
+ 
++/** command_log 重疊段裡，與這筆合併紀錄同幣別、同理由的 wallet.earn 金額合計 */
++export function loggedEarnAmount(record: CommandRecord, rows: readonly { name: string; args: unknown }[]): number {
++    const a = (record.args ?? {}) as Record<string, unknown>;
++    let sum = 0;
++    for (const row of rows) {
++        const b = (row.args ?? {}) as Record<string, unknown>;
++        if (row.name === 'wallet.earn' && b.currency === a.currency && b.reason === a.reason && Number.isInteger(b.amount)) sum += b.amount as number;
++    }
++    return sum;
++}
++
++/** 合併紀錄只認客戶端壓縮規則產得出來的樣子（wallet.earn、無亂數、範圍合理） */
++function isValidMerge(r: CommandRecord): boolean {
++    const m = r.merged;
++    return !!m && r.name === 'wallet.earn' && !r.seedRef && Number.isInteger((r.args as { amount?: unknown } | null)?.amount)
++        && Number.isInteger(m.fromSeq) && m.fromSeq > 0 && m.fromSeq < r.seq
++        && Number.isInteger(m.count) && m.count > 1 && m.count <= r.seq - m.fromSeq + 1;
++}
++
+ export function judgeBatch(input: JudgeInput): JudgeOutput {
+     const { policy } = input;
+     const credit: Record<string, number> = { ...input.credit };
+     const out: JudgeOutput = { rows: [], ackSeq: input.ackedSeq, adjusted: [], anomalies: [], credit, accepted: {} };
+ 
+-    // 格式與連號：重送的（seq ≤ 已確認）略過，其餘必須從 ackedSeq+1 連續
++    // 格式與序號：重送的（seq ≤ 已確認）略過，其餘嚴格遞增；跳號要有下列其一才收：
++    // 帳號還沒收過任何命令（水位 0，沒有可重放或覆蓋的歷史）、prevSeq 接得上、或合併紀錄涵蓋缺口
+     const fresh: CommandRecord[] = [];
+-    let expect = input.ackedSeq + 1;
++    const gaps: [number, number][] = [];
++    let last = input.ackedSeq;
+     for (const raw of input.commands) {
+-        if (!isRecord(raw)) return { ...out, errorCode: API_ERRORS.INVALID_SCHEMA.code };
++        const bad = { ...out, errorCode: API_ERRORS.INVALID_SCHEMA.code };
++        if (!isRecord(raw)) return bad;
+         if (raw.seq <= input.ackedSeq) continue;
+-        if (raw.seq !== expect) return { ...out, errorCode: API_ERRORS.INVALID_SCHEMA.code };
+-        fresh.push(raw);
+-        expect += 1;
++        if (!Number.isSafeInteger(raw.seq) || raw.seq <= last) return bad;
++        if (raw.merged && !isValidMerge(raw)) return bad;
++        const overlap = !!raw.merged && raw.merged.fromSeq <= last;
++        if (overlap && fresh.length > 0) return bad;
++        const covered = !!raw.merged && raw.merged.fromSeq <= last + 1;
++        if (raw.seq !== last + 1 && !covered) {
++            if (last !== 0 && raw.prevSeq !== last) return bad;
++            gaps.push([last, raw.seq]);
++        }
++        let record = raw;
++        if (overlap) {
++            if (!input.loggedEarn) return bad;
++            const args = raw.args as { amount: number };
++            record = {
++                ...raw,
++                args: { ...args, amount: Math.max(0, args.amount - input.loggedEarn(raw)) },
++                merged: { ...raw.merged!, fromSeq: last + 1 },
++            };
++        }
++        fresh.push(record);
++        last = raw.seq;
++    }
++    if (gaps.length > 0) {
++        out.anomalies.push({ code: API_ERRORS.INVALID_SCHEMA.code, detail: { kind: 'seq_gap', count: gaps.length, gaps: gaps.slice(0, 20) } });
+     }
+ 
+     const kept = keptRuleVers(policy.serverRuleVer);
+diff --git a/server-cf/src/do/PlayerAuthority.ts b/server-cf/src/do/PlayerAuthority.ts
+index 996ce3dc3e..42317e3ef6 100644
+--- a/server-cf/src/do/PlayerAuthority.ts
++++ b/server-cf/src/do/PlayerAuthority.ts
+@@ -36,7 +36,7 @@ import { SqlBStateStore } from './BStateStore';
+ import { B_REPLAYERS, runBReplays, type BReplayer } from '../commands/BReplayRunner';
+ import { decideConfigVer, loadConfigVersions } from '../commands/ConfigVersions';
+ import { COMMAND_ARCHIVE_BATCH, DEFAULT_RETENTION, commandArchiveCutoff, commandArchiveKey, type RetentionPolicy } from '../retention/Retention';
+-import { DEFAULT_COMMAND_POLICY, judgeBatch, refillCredit, type BatchAdjustment, type BatchAnomaly, type CommandPolicy } from '../commands/BatchJudge';
++import { DEFAULT_COMMAND_POLICY, judgeBatch, loggedEarnAmount, refillCredit, type BatchAdjustment, type BatchAnomaly, type CommandPolicy } from '../commands/BatchJudge';
+ import { DEFAULT_REPLAY_POLICY, runReplays, selectForReplay, type ReplayContext, type ReplayItem, type ReplayPolicy, type ReplayVerdict } from '../commands/ReplayRunner';
+ import { loadServerConfig } from '../config/ServerConfig';
+ import { planLegacyPityImport, planServerRedeem, planServerRoll } from '../commands/ServerGacha';
+@@ -390,7 +390,10 @@ export class PlayerAuthority extends DurableObject<Env> {
+             if (c?.name === 'reward.roll' && !bundles.has(ver)) bundles.set(ver, await loadServerConfig(this.env, ver));
+         }
+         const tierContextOf = (r: CommandRecord) => rewardTierContext(() => bundles.get(r.configVer)?.reward ?? null);
+-        const judged = judgeBatch({ commands: commands as CommandRecord[], ackedSeq, credit, policy, serverNow: now, configStatus: v => decideConfigVer(v, configRows), tierContextOf });
++        const loggedEarn = (r: CommandRecord) => loggedEarnAmount(r, sql
++            .exec<{ name: string; args_json: string }>('SELECT name, args_json FROM command_log WHERE seq BETWEEN ? AND ?', r.merged!.fromSeq, ackedSeq)
++            .toArray().map(row => ({ name: row.name, args: JSON.parse(row.args_json) as unknown })));
++        const judged = judgeBatch({ commands: commands as CommandRecord[], ackedSeq, credit, policy, serverNow: now, configStatus: v => decideConfigVer(v, configRows), tierContextOf, loggedEarn });
+         if (judged.errorCode === API_ERRORS.INVALID_SCHEMA.code) return fail(API_ERRORS.INVALID_SCHEMA, '命令格式錯誤或序號不連續');
+ 
+         const hour = Math.floor(now / 3_600_000) * 3_600_000;
+@@ -471,7 +474,8 @@ export class PlayerAuthority extends DurableObject<Env> {
+ 
+         const full = Number(this.getMeta('replay_full_until') ?? 0) > now;
+         const picked = selectForReplay(rows as Parameters<typeof selectForReplay>[0], { policy: this.replayPolicy, full, random: this.random })
+-            .filter(r => !badSeed.has(r.seq));
++            // 合併紀錄帶的是最後一筆的本機摘要，比對必定不一致，不抽樣重演
++            .filter(r => !badSeed.has(r.seq) && !r.record.merged);
+         const items: ReplayItem[] = picked.map(r => ({ record: r.record, seed: seeds.get(r.seq) }));
+         // 有狀態重演（保底）要照序號：前面還有排隊的重演，這批全部排到後面（PROG-2-12525）
+         const queued = sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM command_log WHERE status = 'pending_replay'").one().n;
+diff --git a/server-cf/test/upload-seq.test.ts b/server-cf/test/upload-seq.test.ts
+new file mode 100644
+index 0000000000..b0fa01147d
+--- /dev/null
++++ b/server-cf/test/upload-seq.test.ts
+@@ -0,0 +1,142 @@
++/**
++ * 上傳序號：真客戶端 CommandOutbox＋uploadOutbox 對本機 Miniflare 的 PlayerAuthority（不打網路）。
++ * 合併後不連續、新帳號水位 0、舊存檔補傳、回應遺失重送不重複入帳、原有保護仍在。
++ */
++import { env, runInDurableObject } from 'cloudflare:test';
++import { describe, expect, it } from 'vitest';
++import { CommandOutbox } from '../../assets/scripts/core/api/outbox/CommandOutbox';
++import { uploadOutbox, type UploadState } from '../../assets/scripts/core/api/remote/CommandUploader';
++import type { HttpTransport } from '../../assets/scripts/core/api/remote/HttpTransport';
++import { RULE_VER } from '../../assets/scripts/shared/api/RuleVersion';
++import type { CommandRecord, TokenPair } from '../../assets/scripts/shared/api/ServerProtocol';
++import { route } from '../src/worker';
++import type { PlayerAuthority } from '../src/do/PlayerAuthority';
++import { FakeClock, deps, post, uniq } from './helpers';
++
++function earn(seq: number, amount = 1): CommandRecord {
++    return { seq, name: 'wallet.earn', args: { currency: 'gold', amount, reason: 'T' }, idemKey: `k${seq}`, configVer: 'c1', ruleVer: RULE_VER, clientTime: 0 };
++}
++
++function grant(seq: number): CommandRecord {
++    return { ...earn(seq), name: 'item.grant', args: { itemId: 'a', qty: 1 } };
++}
++
++/** 舊存檔的 outbox 欄位 */
++function legacy(ackedSeq: number, records: CommandRecord[]): CommandOutbox {
++    const outbox = new CommandOutbox();
++    outbox.restore({ v: 1, ackedSeq, records });
++    return outbox;
++}
++
++async function account() {
++    const clock = new FakeClock();
++    const res = await route(post('/api/v1/auth/guest', { v: 1, deviceId: uniq('dev'), platform: 'android', clientVersion: '1' }, { 'cf-connecting-ip': uniq('ip') }), env, deps(clock));
++    const pair = ((await res.json()) as { result: TokenPair }).result;
++    const stub = env.PLAYER_AUTHORITY.get(env.PLAYER_AUTHORITY.idFromName(pair.playerId));
++    await runInDurableObject(stub, async (inst: PlayerAuthority) => { inst.clock = clock; });
++    let drop = 0;
++    const transport = {
++        post: async (path: string, body: unknown) => {
++            clock.advance(1_000);
++            const r = await route(post(path, body, { authorization: `Bearer ${pair.accessToken}` }), env, deps(clock));
++            const json = await r.json();
++            if (drop > 0) {
++                drop -= 1;
++                return { kind: 'network' };
++            }
++            return { kind: 'http', status: r.status, body: json };
++        },
++    } as unknown as HttpTransport;
++    const state: UploadState = { baseRev: 0 };
++    const upload = (outbox: CommandOutbox) => uploadOutbox(outbox, transport, pair.accessToken, state, { config: '' });
++    return {
++        upload,
++        /** 舊版客戶端的封包：不帶 prevSeq */
++        raw: async (commands: CommandRecord[]) => (await transport.post('/api/v1/commands', { v: 1, reqId: uniq('r'), baseRev: 0, fromSeq: commands[0].seq, commands, have: {} }, pair.accessToken) as { body: unknown }).body,
++        loseNextResponse: () => { drop = 1; },
++        drain: async (outbox: CommandOutbox) => {
++            for (let i = 0; i < 20 && outbox.size > 0; i++) {
++                if ((await upload(outbox)).kind === 'rejected') return 'rejected';
++            }
++            return outbox.size === 0 ? 'ok' : 'stuck';
++        },
++        rows: () => runInDurableObject(stub, async (_i, s) => s.storage.sql
++            .exec<{ seq: number; name: string; args_json: string; reason: string | null }>('SELECT seq, name, args_json, reason FROM command_log ORDER BY seq').toArray()),
++    };
++}
++
++const gold = (rows: { name: string; args_json: string }[]) => rows.reduce((n, r) => n + (r.name === 'wallet.earn' ? (JSON.parse(r.args_json) as { amount: number }).amount : 0), 0);
++
++describe('上傳序號（客戶端 outbox → PlayerAuthority）', () => {
++    it('合併 wallet.earn 後序號不連續仍可上傳，總額不變、不誤報重演不一致', async () => {
++        const a = await account();
++        const outbox = new CommandOutbox({ compactThreshold: 3 });
++        for (let i = 1; i <= 8; i++) outbox.append(i === 5 ? grant(i) : { ...earn(i), localResultHash: 'per-record' });
++        expect(await a.drain(outbox)).toBe('ok');
++        expect(outbox.ackedSeq).toBe(8);
++        const rows = await a.rows();
++        expect(gold(rows)).toBe(7);
++        expect(rows.filter(r => r.seq === 4 || r.seq === 8).map(r => r.reason)).toEqual([null, null]);
++    });
++
++    it('新帳號水位 0、本機序號不從 1 開始', async () => {
++        const a = await account();
++        const outbox = legacy(500, [earn(501), grant(502)]);
++        expect(await a.drain(outbox)).toBe('ok');
++        expect(outbox.ackedSeq).toBe(502);
++    });
++
++    it('舊存檔：缺號＋不從 1 開始＋舊合併紀錄，跨多批、中途回應遺失，每筆只記一次', async () => {
++        const a = await account();
++        const records: CommandRecord[] = [{ ...earn(45, 5), merged: { fromSeq: 41, firstIdemKey: 'k41', count: 5 } }];
++        for (let i = 0; i < 449; i++) records.push(earn(47 + i * 2));
++        const outbox = legacy(0, records);
++        await a.upload(outbox);
++        a.loseNextResponse();
++        expect(await a.drain(outbox)).toBe('ok');
++        const rows = await a.rows();
++        expect(rows).toHaveLength(450);
++        expect(gold(rows)).toBe(454);
++    });
++
++    it('送出過的紀錄不再被合併（回應遺失後又有新收入）', async () => {
++        const a = await account();
++        const outbox = new CommandOutbox({ compactThreshold: 2 });
++        outbox.append(earn(1, 10));
++        outbox.append(earn(2, 10));
++        a.loseNextResponse();
++        await a.upload(outbox);
++        outbox.append(earn(3, 1));
++        outbox.append(earn(4, 1));
++        expect(await a.drain(outbox)).toBe('ok');
++        expect(gold(await a.rows())).toBe(22);
++    });
++
++    it('送出記號沒存到就重開、舊紀錄併進新收入：伺服器扣掉已入帳部分', async () => {
++        const a = await account();
++        expect(await a.drain(legacy(0, [earn(1, 10), earn(2, 10)]))).toBe('ok');
++        const outbox = legacy(0, [{ ...earn(3, 21), merged: { fromSeq: 1, firstIdemKey: 'k1', count: 3 } }]);
++        expect(await a.drain(outbox)).toBe('ok');
++        expect(gold(await a.rows())).toBe(21);
++    });
++
++    it('保護仍在：佇列中少一筆、順序倒置、客戶端水位超前伺服器、非 wallet.earn 的 merged 都整批拒收', async () => {
++        const a = await account();
++        expect(await a.drain(legacy(0, [grant(1), grant(2)]))).toBe('ok');
++        const send = async (commands: unknown[]) => {
++            const fake = { size: commands.length, ackedSeq: 2, peekBatch: () => commands, ack: () => 0, markSent: () => undefined };
++            return (await a.upload(fake as unknown as CommandOutbox)).kind;
++        };
++        // 客戶端超前（伺服器掉資料或另一台裝置）
++        expect(await a.drain(legacy(500, [grant(501)]))).toBe('rejected');
++        expect(await send([grant(7), grant(6)])).toBe('rejected');
++        expect(await send([{ ...grant(5), merged: { fromSeq: 3, firstIdemKey: 'x', count: 3 } }])).toBe('rejected');
++        expect(await a.rows()).toHaveLength(2);
++    });
++
++    it('舊客戶端（不帶 prevSeq）對新伺服器：合併與新帳號起號可收，真缺號仍拒收', async () => {
++        const send = async (commands: CommandRecord[]) => (await account()).raw(commands);
++        expect(await send([earn(9), { ...earn(12, 3), merged: { fromSeq: 10, firstIdemKey: 'k10', count: 3 } }])).toMatchObject({ ok: true, ackSeq: 12 });
++        expect(await send([grant(1), grant(3)])).toMatchObject({ ok: false, errorCode: 'E001' });
++    });
++});
+diff --git a/tests/CommandUploadSeq.test.ts b/tests/CommandUploadSeq.test.ts
+new file mode 100644
+index 0000000000..d110d77fa7
+--- /dev/null
++++ b/tests/CommandUploadSeq.test.ts
+@@ -0,0 +1,86 @@
++/**
++ * CommandUploadSeq.test.ts — 上傳序號的客戶端側（伺服器側與兩邊串接在 server-cf/test/upload-seq.test.ts）。
++ * 假伺服器用舊版嚴格連號規則，鎖住「新客戶端對舊伺服器」：連號照常、缺號被拒但紀錄不丟。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { CommandOutbox } from '../assets/scripts/core/api/outbox/CommandOutbox';
++import { uploadOutbox } from '../assets/scripts/core/api/remote/CommandUploader';
++import type { HttpTransport } from '../assets/scripts/core/api/remote/HttpTransport';
++import type { CommandRecord } from '../assets/scripts/shared/api/ServerProtocol';
++
++function earn(seq: number): CommandRecord {
++    return { seq, name: 'wallet.earn', args: { currency: 'gold', amount: 1, reason: 'T' }, idemKey: `k${seq}`, configVer: 'c1', ruleVer: 7, clientTime: seq };
++}
++
++/** 舊伺服器：seq 必須從水位 +1 連續；lose＝收下但回應遺失 */
++class OldServer {
++    public ackedSeq = 0;
++    public lose = false;
++    public sent: CommandRecord[] = [];
++    public readonly transport = {
++        post: async (_path: string, body: unknown) => {
++            this.sent = (body as { commands: CommandRecord[] }).commands;
++            let expect = this.ackedSeq + 1;
++            for (const r of this.sent) {
++                if (r.seq <= this.ackedSeq) continue;
++                if (r.seq !== expect++) return { kind: 'http', status: 200, body: { ok: false, errorCode: 'E001' } };
++            }
++            this.ackedSeq = Math.max(this.ackedSeq, this.sent[this.sent.length - 1].seq);
++            if (this.lose) return { kind: 'network' };
++            return { kind: 'http', status: 200, body: { ok: true, ackSeq: this.ackedSeq, saveRev: 0 } };
++        },
++    } as unknown as HttpTransport;
++}
++
++const upload = (outbox: CommandOutbox, server: OldServer) => uploadOutbox(outbox, server.transport, 't', { baseRev: 0 }, { config: '' });
++
++export function createCommandUploadSeqSuite(): TestSuite {
++    const suite = new TestSuite('CommandUploadSeq (上傳序號)');
++
++    suite.test('封包帶 prevSeq（第一筆＝ackedSeq），存檔內的紀錄不寫 prevSeq', async () => {
++        const outbox = new CommandOutbox();
++        outbox.restore({ v: 1, ackedSeq: 4, records: [earn(7), earn(9)] });
++        const server = new OldServer();
++        server.ackedSeq = 4;
++        await upload(outbox, server);
++        assert.equals('4,7', server.sent.map((r) => r.prevSeq).join(','));
++        assert.isTrue(outbox.serialize().records.every((r) => r.prevSeq === undefined));
++    });
++
++    suite.test('舊伺服器：連號照常上傳；缺號被拒，紀錄原封不動', async () => {
++        const ok = new CommandOutbox();
++        ok.append(earn(1));
++        assert.equals('ok', (await upload(ok, new OldServer())).kind);
++        assert.equals(0, ok.size);
++        const gapped = new CommandOutbox();
++        gapped.append(earn(1));
++        gapped.append(earn(3));
++        assert.equals('rejected', (await upload(gapped, new OldServer())).kind);
++        assert.equals(2, gapped.size);
++    });
++
++    suite.test('送出過（回應遺失）的紀錄不再合併，重開後仍記得', async () => {
++        const server = new OldServer();
++        server.lose = true;
++        const first = new CommandOutbox({ compactThreshold: 2 });
++        first.append(earn(1));
++        first.append(earn(2));
++        await upload(first, server);
++        const outbox = new CommandOutbox({ compactThreshold: 2 });
++        outbox.restore(first.serialize());
++        outbox.append(earn(3));
++        outbox.append(earn(4));
++        assert.equals('1,2,4', outbox.peekBatch().map((r) => r.seq).join(','));
++        assert.equals(3, outbox.peekBatch()[2].merged?.fromSeq);
++    });
++
++    suite.test('單機（沒上傳過）：序列化欄位與合併行為同以前', () => {
++        const outbox = new CommandOutbox({ compactThreshold: 1 });
++        outbox.append(earn(1));
++        outbox.append(earn(2));
++        assert.equals('v,ackedSeq,records', Object.keys(outbox.serialize()).join(','));
++        assert.equals(1, outbox.size);
++    });
++
++    return suite;
++}
