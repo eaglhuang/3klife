@@ -5,6 +5,7 @@
  */
 import { cityTributeDeltaOf, cityTributeForecastLine, cityTributeReasonLine, type CityTributeOutlook, type CityTributeRow, type TributeArrow } from '../../core/systems/CityTribute';
 import { estimateTextWidth } from '../core/PremiumKitLogic';
+import { UI_KIT } from '../kit/UiKitLogic';
 
 export type CityTributeTr = (key: string, zhTW: string, ...args: string[]) => string;
 
@@ -95,7 +96,7 @@ export function cityTributeDiffText(arrow: TributeArrow, diff: number, flatText:
 
 /* ───────── 版面（css px，原點在內容區左上）─────────
  * 直版：每列 70 px，數字在上、差額在數字下、減免原因在最下一行（與舊版相同）。
- * 橫版（高 < 寬）：每列 40 px 一行，名字後面接減免原因，數字右邊接 ▲/▼ 差額；
+ * 橫版（高 < 寬）：每列 44 px 一行（kit 按鈕最小高 44，列高不能比它小，否則點擊區會壓到鄰列），名字後面接減免原因，數字右邊接 ▲/▼ 差額；
  * 原因在名欄內放不下就截成 …：這種列可點（kit 按鈕鋪滿整列），點了展開成全文（接在列下半、換行），再點收回。
  * 同一時間只展開一列；展開的那列變高，其後各列往下移，內容總高跟著變。
  * 直版原因放不下兩行時同樣可點展開（直版排得下的列不變）。
@@ -136,7 +137,10 @@ const TOTAL_H = 44;
 const FOOTER_H = 52;
 const GAP = 4;
 const PORTRAIT_ROW_H = 70;
-const LANDSCAPE_ROW_H = 40;
+/** 橫版列高 = kit 按鈕最小高（UI_KIT.touch），點擊區才不會超出列而壓到鄰列 */
+const LANDSCAPE_ROW_H = UI_KIT.touch;
+/** 橫版合計列：內容（標題 4 + 數字 20 + 差額 16）恰好放得下，省下的高度留給列 */
+const LANDSCAPE_TOTAL_H = 40;
 /** 橫版列內：格與格之間的空隙；名欄寬；數字欄寬（差額放在數字右邊） */
 const CELL_GAP = 6;
 const LANDSCAPE_NAME_W = 84;
@@ -230,6 +234,12 @@ export interface CityTributeRowSlot {
     readonly band: CityTributeBox | null;
 }
 
+/** 點擊區在畫面上的位置（相對列表內容的頂端）：kit 按鈕高度不足 UI_KIT.touch 就撐到 touch，以列中心為準對稱撐開 */
+export function cityTributeTapRect(slot: CityTributeRowSlot): { readonly top: number; readonly h: number } {
+    const h = Math.max(slot.h, UI_KIT.touch);
+    return { top: slot.top + slot.h / 2 - h / 2, h };
+}
+
 /** 每列的位置與高度：只有展開的那一列變高，其後各列往下移；回傳內容總高（給捲動用） */
 export function cityTributeRowSlots(rows: readonly CityTributeTableRow[], layout: CityTributeTableLayout, expandedId: string | null): { slots: CityTributeRowSlot[]; contentH: number } {
     const bandW = Math.max(0, layout.list.w - BAND_INSET * 2);
@@ -266,7 +276,8 @@ export function cityTributeTableLayout(width: number, height: number): CityTribu
     const grainW = Math.floor(inner * 0.22);
     const soldierW = inner - nameW - goldW - grainW;
     const rowH = portrait ? PORTRAIT_ROW_H : LANDSCAPE_ROW_H;
-    const totalTop = Math.max(HEAD_H, h - FOOTER_H - TOTAL_H);
+    const totalH = portrait ? TOTAL_H : LANDSCAPE_TOTAL_H;
+    const totalTop = Math.max(HEAD_H, h - FOOTER_H - totalH);
     const listTop = HEAD_H;
     const listH = Math.max(0, totalTop - GAP - listTop);
     const box = (left: number, top: number, bw: number, bh: number): CityTributeBox => ({ left, top, w: bw, h: bh });
@@ -304,7 +315,7 @@ export function cityTributeTableLayout(width: number, height: number): CityTribu
         margin: MARGIN,
         columnHead: box(MARGIN, 0, inner, HEAD_H),
         list: box(MARGIN, listTop, inner, listH),
-        total: box(MARGIN, totalTop, inner, TOTAL_H),
+        total: box(MARGIN, totalTop, inner, totalH),
         footer: box(MARGIN, h - FOOTER_H, inner, FOOTER_H),
         cols,
         cells,

@@ -32,6 +32,8 @@ import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSur
 import { isUnified, unificationSummary, type UnificationSummary } from '../systems/Unification';
 import type { WorldState } from '../../shared/lords/WorldState';
 import { cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome } from '../systems/CityTribute';
+import { appointOfficer, applyOfficerMulToCities, autoAppointRealm, liveAppointments, officerCityIncomeOf, officerPostGeneralOf, removeOfficer, type OfficerCityIncome, type OfficerRosterInput } from '../systems/OfficerAppointModel';
+import type { OfficerAppointments, OfficerPostCity, OfficerPostGeneral } from '../systems/OfficerPostSuggest';
 import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
 import { rumorEnemyFactorOf } from '../systems/IntelService';
 import type { IntelMemo } from '../systems/IntelService';
@@ -5741,6 +5743,7 @@ export class GameSession implements AcademyRecordPort {
         this._sevenDayJourney = createSevenDayJourneyState();
         this._officerState = initialOfficerState();
         this._officerTrial = null;
+        this._officerAppointments = {};
         this._paidFeatureQuota = EMPTY_PAID_FEATURE_QUOTA;
         this._sandtableMarkerTerritories = [];
         this._sandtableUnlockHistory = [];
@@ -11641,6 +11644,49 @@ export class GameSession implements AcademyRecordPort {
         };
     }
 
+    /** 官職任命（?cityTribute=1 才有；只在記憶體，不存檔；開新局與讀檔都清空） */
+    private _officerAppointments: OfficerAppointments = {};
+
+    /** 玩家的城（官職任命與各城上繳用的同一份；沒開或還沒有城回空陣列） */
+    public officerPostCities(): OfficerPostCity[] {
+        const catalog = cityTributeCatalog(this.cityTributeHome());
+        return this._playerCityList().map((id) => cityTributeCityOf(id, catalog));
+    }
+
+    /** 全部武將的任命資料（只讀）：不能任職的原因來自死亡、關押與世界紀錄（worldOfficers：出征、受傷、出使） */
+    public officerPostGenerals(): Map<string, OfficerPostGeneral> {
+        const world = this._worldSave.worldOfficers ?? {};
+        const out = new Map<string, OfficerPostGeneral>();
+        for (const g of this._roster.getAll()) {
+            const stats = { str: g.str ?? g.stats?.str ?? 0, int: g.int ?? g.stats?.int ?? 0, lea: g.lea ?? g.stats?.lea ?? 0, pol: g.pol ?? g.stats?.pol ?? 0, cha: g.cha ?? g.stats?.cha ?? 0 };
+            const input: OfficerRosterInput = { id: g.id, name: g.name, status: g.status, captive: !!g.captivity, stats };
+            out.set(g.id, officerPostGeneralOf(input, Object.prototype.hasOwnProperty.call(world, g.id) ? world[g.id] : null));
+        }
+        return out;
+    }
+
+    /** 目前的任命表（已清理：城丟了、武將不能任職、重複的都不算；讀取不改存檔） */
+    public get officerAppointments(): OfficerAppointments {
+        return liveAppointments(this._officerAppointments, this.officerPostCities(), this.officerPostGenerals());
+    }
+
+    /** 任命（或換人）一格；generalId 為 null ＝ 拿下，回到當地官吏。一人一職由 appointOfficer 處理 */
+    public setOfficerAppointment(cityId: string, postId: string, generalId: string | null): void {
+        const live = this.officerAppointments;
+        this._officerAppointments = generalId === null ? removeOfficer(live, cityId, postId) : appointOfficer(live, cityId, postId, generalId);
+    }
+
+    /** 全境自動任命（一人一職） */
+    public autoAppointOfficersRealm(): void {
+        this._officerAppointments = autoAppointRealm(this.officerPostCities(), Array.from(this.officerPostGenerals().values()));
+    }
+
+    /** 某城的收入（之前＝沒任命、之後＝目前任命；年數字，不計戰事） */
+    public officerCityIncome(cityId: string): OfficerCityIncome | null {
+        const city = this.officerPostCities().find((c) => c.cityId === cityId);
+        return city ? officerCityIncomeOf(city, this.officerAppointments, this.officerPostGenerals()) : null;
+    }
+
     public async settleSeasonPayroll(config: SeasonPayrollConfig): Promise<SeasonPayrollReport | null> {
         const season = this._clock.state.totalSeasonsElapsed;
         if (this._salaryLedger.lastSettledSeason === season) return null;
@@ -11658,7 +11704,11 @@ export class GameSession implements AcademyRecordPort {
         let tribute: CityTributeLine | undefined;
         if (cityTributeFlagged() && worldTableOn()) {
             const catalog = cityTributeCatalog(this.cityTributeHome());
-            const cities = this._playerCityList().map((id) => cityTributeCityOf(id, catalog));
+            const plainCities = this._playerCityList().map((id) => cityTributeCityOf(id, catalog));
+            // 官職任命：先清掉失效的任命（城丟了、武將不能任職），再把乘數放進各城；沒有任命時乘數皆 1
+            const generals = this.officerPostGenerals();
+            this._officerAppointments = liveAppointments(this._officerAppointments, plainCities, generals);
+            const cities = applyOfficerMulToCities(plainCities, this._officerAppointments, generals);
             const outlook = cityTributeOutlookOf(cities, this._worldSave.worldWars ?? [], season, undefined, catalog, endedSeasonOf(this._clock.state.currentSeason));
             const due = cityTributeLineOf(outlook.actual, this._military.food, this._military.foodCap);
             this._military = { ...this._military, food: this._military.food + due.food };
@@ -13857,6 +13907,7 @@ export class GameSession implements AcademyRecordPort {
         this._legacyCount = normalizeLegacyCount(snapshot.legacyCount);
         this._officerState = normalizeOfficerState(snapshot.officerState);
         this._officerTrial = normalizeOfficerTrial(snapshot.officerTrial);
+        this._officerAppointments = {};
         this._sandtableMarkerTerritories = normalizeSandtableMarkerTerritories(snapshot.sandtableMarkerTerritories);
         this.restoreLifespanState(snapshot);
         this._gachaMentorJournal = normalizeGachaMentorJournal(snapshot.gachaMentorJournal);

@@ -2,7 +2,7 @@
  * OfficerPostSuggest — 各城 16 個官職的開放、自動任命與收入乘數（純函式；不依賴 cc，不讀不寫存檔、不接 UI）。
  *
  * 資料：assets/resources/data/city-officials.provisional.json（全部暫定）。
- * - 開放：依都市等階 cityTributeTierOf（CityTribute.ts）；1 級 4 個、2～3 級 7 個、4 級 10 個、5 級 16 個。
+ * - 開放：依都市等階 cityTributeTierOf（CityTribute.ts）；小城（1 級）4 個、中城（2 級）7 個、大城（3～4 級）10 個、都城（5 級）16 個。
  * - 每職看兩項能力（generals.json 欄位）：文官多用 政治(pol)／智力(int)／魅力(cha) 兩兩配對，武官多用 統率(lea)／武力(str)。
  *   統率在 generals.json 是 "lea"（GeneralUnit.ts:87，註解「統率」）；武力是 "str"（GeneralUnit.ts:83-84）。
  * - 適合度 fit = clamp((兩項平均 − 40) ÷ 40, 0, 1)；當地官吏（沒有派人）適合度 0。

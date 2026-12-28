@@ -4,7 +4,7 @@ import { cityTributeCatalog, cityTributeCityOf, cityTributeReportLines, type Cit
 import type { SeasonPayrollConfig } from '../assets/scripts/core/economy/SeasonPayrollRule';
 import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
 import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
-import { cityTributeTableLayout, cityTributeTableModel, cityTributeDiffText, cityTributeFitText, cityTributeClampLines, cityTributeRowSlots, cityTributeRowExpandable, cityTributeToggleRow, cityTributeWrapLines, CITY_TRIBUTE_REASON_LINE, CITY_TRIBUTE_TABLE_FONT_MIN, type CityTributeBox, type CityTributeTableRow } from '../assets/scripts/ui/city-tribute/CityTributeTableModel';
+import { cityTributeTableLayout, cityTributeTableModel, cityTributeDiffText, cityTributeFitText, cityTributeClampLines, cityTributeRowSlots, cityTributeRowExpandable, cityTributeTapRect, cityTributeToggleRow, cityTributeWrapLines, CITY_TRIBUTE_REASON_LINE, CITY_TRIBUTE_TABLE_FONT_MIN, type CityTributeBox, type CityTributeTableRow } from '../assets/scripts/ui/city-tribute/CityTributeTableModel';
 import { estimateTextWidth } from '../assets/scripts/ui/core/PremiumKitLogic';
 import { seasonReportReading, CITY_TRIBUTE_ACTION } from '../assets/scripts/ui/reading/SeasonReportReading';
 import payroll from '../assets/resources/data/season-payroll.provisional.json';
@@ -71,11 +71,11 @@ export function createCityTributeTableSuite(): TestSuite {
         }
     });
 
-    suite.test('版面：橫版 844×390 可見至少 6 列（每列 40，差額與原因同列）', () => {
+    suite.test('版面：橫版 844×390 可見至少 6 列（每列 44＝kit 按鈕最小高，差額與原因同列）', () => {
         const L = cityTributeTableLayout(844, 390);
         assert.isTrue(L.inline);
         assert.isFalse(L.portrait);
-        assert.equals(40, L.rowHeight);
+        assert.equals(44, L.rowHeight);
         assert.isTrue(L.visibleRows >= 6, `橫版可見列 ${L.visibleRows} 少於 6`);
         assert.isTrue(L.list.h >= 6 * L.rowHeight);
         assert.isTrue(L.total.top + L.total.h <= 390 && L.footer.top + L.footer.h <= 390);
@@ -208,6 +208,36 @@ export function createCityTributeTableSuite(): TestSuite {
         assert.isFalse(cityTributeRowExpandable(rows[1], L));
         assert.isFalse(cityTributeRowExpandable(rows[2], L));
         assert.isTrue(cityTributeRowExpandable(rows[3], L));
+    });
+
+    suite.test('點擊區：橫版每列的點擊區互不重疊、不超出列表，且高度不小於 kit 最小高 44（整列可點的列）', () => {
+        for (const [w, h] of [[844, 390], [390, 844], [844, 360]]) {
+            const L = cityTributeTableLayout(w, h);
+            const rows: CityTributeTableRow[] = [];
+            for (let i = 0; i < 12; i++) rows.push(tableRow(`c${i}`, [LONGER]));
+            for (const expandedId of [null, 'c2', 'c11']) {
+                const { slots, contentH } = cityTributeRowSlots(rows, L, expandedId);
+                const taps = slots.filter((s) => s.expandable).map((s) => ({ id: s.cityId, ...cityTributeTapRect(s) }));
+                assert.isTrue(taps.length === rows.length, `${w}x${h} 有列不可點`);
+                for (const t of taps) {
+                    assert.isTrue(t.h >= 44, `${w}x${h} ${t.id} 點擊區 ${t.h} 小於 44`);
+                    assert.isTrue(t.top >= 0 && t.top + t.h <= contentH, `${w}x${h} ${t.id} 點擊區出界`);
+                }
+                for (let i = 1; i < taps.length; i++) {
+                    const prev = taps[i - 1];
+                    assert.isTrue(prev.top + prev.h <= taps[i].top, `${w}x${h} ${prev.id} 與 ${taps[i].id} 的點擊區重疊`);
+                }
+            }
+        }
+    });
+
+    suite.test('點擊區：橫版 40 列舊高會被 kit 撐到 44 而壓到鄰列（回歸：列高不得小於 44）', () => {
+        const L = cityTributeTableLayout(844, 390);
+        const slot = cityTributeRowSlots([tableRow('x', [LONG])], L, null).slots[0];
+        assert.isTrue(slot.h >= 44, '橫版列高小於 kit 按鈕最小高');
+        const tap = cityTributeTapRect({ ...slot, h: 40 });
+        assert.equals(44, tap.h);
+        assert.equals(-2, tap.top);
     });
 
     suite.test('展開：折疊時截掉的原因一定以 … 結尾且不超過原因欄寬；未截的原樣', () => {
