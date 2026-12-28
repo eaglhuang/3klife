@@ -96,6 +96,8 @@ interface CityDevFile {
     readonly steps: readonly StepDef[];
     readonly activities: readonly ActivityDef[];
     readonly largeTypes: readonly LargeTypeDef[];
+    /** 玩家城過季固定經驗；缺省或 0＝不給 */
+    readonly playerSeasonExp?: number;
     /** NPC 城當地累積縮放的總開關（預設 false；關閉時 localsSeasonGrowth 與未接線前完全相同） */
     readonly npcLocalsScaleEnabled?: boolean;
     readonly npcLocalsScale?: NpcLocalsScale;
@@ -286,6 +288,18 @@ export function localsSeasonGrowth(state: CityDevState, counters: CityDevCounter
 }
 
 export type CityUpgradeCheck = { readonly ok: true; readonly scale: CityScale; readonly largeType: CityLargeType | null; readonly spent: number } | { readonly ok: false; readonly reason: string };
+
+/** 玩家城過季固定經驗：amount 取整後 ≤0 原樣回傳（不寫入城資料） */
+export function grantPlayerSeasonExp(state: CityDevState, cityIds: readonly string[], fallbackOf: (cityId: string) => CityDevEntry, amount: number = CITY_DEV_TUNING.playerSeasonExp ?? 0): CityDevState {
+    const gain = Math.floor(amount);
+    if (!(gain > 0)) return state;
+    const out: Record<string, CityDevEntry> = { ...state };
+    for (const cityId of cityIds) {
+        const entry = cityDevEntryOf(state, cityId, fallbackOf(cityId));
+        out[cityId] = { ...entry, exp: Math.min(MAX_EXP, entry.exp + gain) };
+    }
+    return out;
+}
 
 /** 能不能升：經驗、大城類型、產業值。只看、不改 */
 export function checkCityUpgrade(entry: CityDevEntry, items: CityItemValuesIn, largeType?: CityLargeType): CityUpgradeCheck {

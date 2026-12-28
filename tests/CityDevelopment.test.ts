@@ -16,6 +16,8 @@ import {
     enemyAutoUpgrade, legacyCityDevEntry, legacyScaleOfPopulation, localsSeasonGrowth, recordActivity, scaleOfTier, seasonCapOfActivity, CITY_DEV_REASON, CITY_DEV_TUNING, lifeCityActivityOf,
     type CityDevCounters, type CityDevEntry, type CityDevState, type CityItemValuesIn, npcLocalsMultiplierOf,
 } from '../assets/scripts/core/systems/CityDevelopment';
+import seasonPayroll from '../assets/resources/data/season-payroll.provisional.json';
+import type { SeasonPayrollConfig } from '../assets/scripts/core/economy/SeasonPayrollRule';
 import { officialPostsOfScale } from '../assets/scripts/core/systems/OfficerPostSuggest';
 import { runSparFlow, SparFlowRunner, type SparFlowDeps, type SparFlowView } from '../assets/scripts/core/life/duel/DuelSparFlow';
 import { resetSparSettlements } from '../assets/scripts/core/life/duel/DuelSpar';
@@ -805,7 +807,7 @@ export function createCityDevelopmentSuite(): TestSuite {
         });
     });
 
-    suite.test('季末：沒有玩家的城當地累積經驗（旗標開）；玩家的城不動', () => {
+    suite.test('季末：沒有玩家的城當地累積經驗（旗標開）；玩家的城只拿固定那一份', () => {
         const s = makeSession(new MemoryStorageAdapter());
         withFlagSync(true, () => {
             s.startNewGame(3);
@@ -816,7 +818,7 @@ export function createCityDevelopmentSuite(): TestSuite {
             assert.isTrue(ids.some((id) => cd[id].exp > 0), '當地累積：至少一城經驗 > 0');
             const mine = (s as unknown as { _playerCityList: () => string[] })._playerCityList();
             assert.isTrue(mine.length > 0, '有玩家的城');
-            assert.equals(0, mine.filter((id) => cd[id] !== undefined).length, '玩家的城不被季末當地累積');
+            for (const id of mine) assert.equals(CITY_DEV_TUNING.playerSeasonExp ?? 0, cd[id].exp, '玩家的城不被季末當地累積');
         });
     });
 
@@ -996,6 +998,47 @@ export function createCityDevelopmentSuite(): TestSuite {
         await withFlag(true, async () => {
             assert.equals(act.playerExp, await gain('protagonist'), '主角親自');
             assert.equals(act.exp, await gain('gen_life_x'), '幫手');
+        });
+    });
+
+    suite.test('玩家城過季固定經驗：設 0 不寫入；設 10 換季只給一次、讀檔不重給、剛失去的城不給', async () => {
+        const tuning = CITY_DEV_TUNING as unknown as { playerSeasonExp: number };
+        assert.equals(10, tuning.playerSeasonExp, '資料預設 10（2026-12-29 裁定）');
+        tuning.playerSeasonExp = 0;
+        const cd = (s: GameSession) => (s as unknown as { _cityDev: CityDevState })._cityDev;
+        const mineOf = (s: GameSession) => (s as unknown as { _playerCityList: () => string[] })._playerCityList();
+        const settle = (s: GameSession) => s.settleSeasonPayroll(seasonPayroll as unknown as SeasonPayrollConfig);
+        await withFlag(true, async () => {
+            const zero = makeSession(new MemoryStorageAdapter());
+            zero.startNewGame(3);
+            await settle(zero);
+            assert.equals(0, mineOf(zero).filter((id) => cd(zero)[id] !== undefined).length, '0：玩家城不寫入');
+            tuning.playerSeasonExp = 10;
+            try {
+                const adapter = new MemoryStorageAdapter();
+                const s = makeSession(adapter);
+                s.startNewGame(3);
+                const home = mineOf(s)[0];
+                assert.isTrue((await settle(s)) !== null, '有結算');
+                assert.equals(10, cd(s)[home].exp, '換季給 10');
+                assert.equals(null, await settle(s), '同季不再結算');
+                assert.equals(10, cd(s)[home].exp, '只給一次');
+                await s.save();
+                const loaded = makeSession(adapter);
+                assert.isTrue(await loaded.load(), '讀檔成功');
+                assert.equals(null, await settle(loaded), '讀檔後同季不重算');
+                assert.equals(10, cd(loaded)[home].exp, '讀檔不重給');
+                (s as unknown as { _playerCityList: () => string[] })._playerCityList = () => [];
+                (s as unknown as { cityDevSeasonEnd: (n: number) => void }).cityDevSeasonEnd(1);
+                const after = cd(s)[home].exp;
+                const other = makeSession(new MemoryStorageAdapter());
+                other.startNewGame(3);
+                (other as unknown as { _playerCityList: () => string[] })._playerCityList = () => [];
+                tuning.playerSeasonExp = 0;
+                (other as unknown as { _cityDev: CityDevState })._cityDev = { [home]: { scale: 'ruined', exp: 10, largeType: null } };
+                (other as unknown as { cityDevSeasonEnd: (n: number) => void }).cityDevSeasonEnd(1);
+                assert.equals(cd(other)[home].exp, after, '剛失去的城不給固定經驗（只剩原有的當地累積）');
+            } finally { tuning.playerSeasonExp = 10; }
         });
     });
 

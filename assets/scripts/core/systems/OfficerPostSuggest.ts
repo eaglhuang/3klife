@@ -12,7 +12,7 @@
  * - 不接 GameSession、不加存檔欄位；任命是呼叫端的執行期資料。
  */
 import type { CityScale } from './CityContract';
-import { postCountOfScale } from './CityDevelopment';
+import { nextScaleOf, postCountOfScale } from './CityDevelopment';
 import officials from '../../../resources/data/city-officials.provisional.json';
 import { cityTributeTierOf, CITY_TRIBUTE_TUNING, type CityTributeCity, type CityTributeTuning } from './CityTribute';
 import { zhOnly, type ZhTr } from '../../shared/ZhTr';
@@ -40,6 +40,8 @@ export interface OfficialNumbers {
     readonly fitSpan: number;
     readonly incomeWeight: number;
     readonly localClerkFit: number;
+    /** 升級新開的空格不拉低加成平均；缺省 false */
+    readonly keepUpgradeIncome?: boolean;
 }
 
 interface OfficialsFile {
@@ -73,6 +75,8 @@ export interface OfficerPostCity extends CityTributeCity {
     readonly name?: string;
     /** ?cityTribute=1 才有：城市規模（官職開放數依規模，見 officialPostsOfScale） */
     readonly devScale?: CityScale;
+    /** keepUpgradeIncome 開啟時才有：本城起始規模（升級前的各規模都拿來比較） */
+    readonly devBaseScale?: CityScale;
 }
 
 /** 一座城的一個官職：派了人或由當地官吏代管 */
@@ -232,11 +236,17 @@ export function officialIncomeMulOf(city: CityTributeCity, appointed: Readonly<R
         return g && officerPostBlockReason(g) === null ? officialFitOf(post, g.stats) : OFFICIAL_NUMBERS.localClerkFit;
     };
     const avgOf = (list: readonly OfficialPostDef[]): number => (list.length === 0 ? 0 : list.reduce((s, p) => s + fitOf(p), 0) / list.length);
-    const gold = open.filter(officialPostIsGold);
-    const grain = open.filter(officialPostIsGrain);
+    // 開關開啟（城帶 devBaseScale）：起始規模到目前規模的各組官職都算一次，金、糧各取最高
+    const sets: (readonly OfficialPostDef[])[] = [open];
+    const { devScale, devBaseScale } = city as OfficerPostCity;
+    if (OFFICIAL_NUMBERS.keepUpgradeIncome === true && devScale !== undefined && devBaseScale !== undefined) {
+        for (let s: CityScale | null = devBaseScale; s !== null && s !== devScale; s = nextScaleOf(s)) sets.push(officialPostsOfScale(s));
+    }
+    const gold = Math.max(...sets.map((list) => avgOf(list.filter(officialPostIsGold))));
+    const grain = Math.max(...sets.map((list) => avgOf(list.filter(officialPostIsGrain))));
     return {
-        goldOfficerMul: 1 + OFFICIAL_NUMBERS.incomeWeight * avgOf(gold),
-        grainOfficerMul: 1 + OFFICIAL_NUMBERS.incomeWeight * avgOf(grain),
+        goldOfficerMul: 1 + OFFICIAL_NUMBERS.incomeWeight * gold,
+        grainOfficerMul: 1 + OFFICIAL_NUMBERS.incomeWeight * grain,
     };
 }
 

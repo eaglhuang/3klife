@@ -7,6 +7,8 @@
     "fitSpan": 40,
     "incomeWeight": 0.45,
     "localClerkFit": 0,
+    "keepUpgradeIncome": true,
+    "_keepNote": "開關（2026-12-29 裁定開）：true＝升級新開的空官職格不拉低加成平均（金、糧各取起始規模到現在規模中最高的平均），同一批官員升級後收入不低於升級前；false＝照舊。",
     "_fitNote": "適合度 = clamp((兩項能力平均 − fitFloor) ÷ fitSpan, 0, 1)；當地官吏適合度 0。城的金／糧乘數 = 1 + incomeWeight × 該城開放的金（糧）職位適合度平均。"
   },
   "itemGrowth": {

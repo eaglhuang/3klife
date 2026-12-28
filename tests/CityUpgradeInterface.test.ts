@@ -11,6 +11,10 @@ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl
 import {
     checkCityUpgrade, cityUpgradeCodeOf, cityUpgradeConditionsOf, type CityDevEntry, type CityDevState, type CityItemValuesIn,
 } from '../assets/scripts/core/systems/CityDevelopment';
+import { OFFICIAL_NUMBERS, officialFitOf, officialPostsOfScale } from '../assets/scripts/core/systems/OfficerPostSuggest';
+import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
+import seasonPayroll from '../assets/resources/data/season-payroll.provisional.json';
+import type { SeasonPayrollConfig } from '../assets/scripts/core/economy/SeasonPayrollRule';
 import { cityZhFallback } from '../assets/scripts/core/world/CityZhNames';
 import { assert, TestSuite } from './TestRunner';
 
@@ -227,6 +231,42 @@ export function createCityUpgradeInterfaceSuite(): TestSuite {
             assert.equals(true, option?.selectable ?? false, '經驗頁類型可選');
             assert.equals(true, api.applyCityUpgrade(home, 'commerce').ok, '升得上去');
         });
+    });
+
+    suite.test('空的新官職格（開關）：同一太守升級前後對照；關閉時照舊下降，開啟時年收入與季末金都不低於升級前', async () => {
+        const numbers = OFFICIAL_NUMBERS as unknown as { keepUpgradeIncome: boolean };
+        assert.equals(true, numbers.keepUpgradeIncome, '資料預設開（2026-12-29 裁定）');
+        numbers.keepUpgradeIncome = false;
+        /** 同一太守（殘破小鎮唯一官職），upgrade 決定是否升小城；回傳年收入與季末上繳金 */
+        const run = async (upgrade: boolean) => {
+            const s = makeSession(new MemoryStorageAdapter());
+            s.startNewGame(5);
+            const home = s.officerPostCities()[0]?.cityId ?? '';
+            setCityDev(s, home, { scale: 'ruined', exp: 30, largeType: null });
+            const post = officialPostsOfScale('ruined')[0];
+            assert.isTrue(officialFitOf(post, gen('a') as unknown as Record<'str' | 'int' | 'lea' | 'pol' | 'cha', number>) > 0, '太守有加成');
+            assert.isTrue(s.setOfficerAppointment(home, post.id, 'a').ok, '任命太守');
+            if (upgrade) assert.isTrue(s.applyCityUpgrade(home).ok, '升小城');
+            const income = s.officerCityIncome(home)!.after;
+            const report = (await s.settleSeasonPayroll(seasonPayroll as unknown as SeasonPayrollConfig))!;
+            return { gold: income.gold, grain: income.grain, season: report.cityTribute?.gold ?? -1 };
+        };
+        setWorldTableOnForTest(true);
+        try {
+            await withFlag(true, async () => {
+                const offBefore = await run(false);
+                const offAfter = await run(true);
+                assert.isTrue(offBefore.season > 0, '有季末上繳');
+                assert.isTrue(offAfter.gold < offBefore.gold || offAfter.grain < offBefore.grain, '關閉：照舊（空格拉低平均）');
+                numbers.keepUpgradeIncome = true;
+                const onBefore = await run(false);
+                const onAfter = await run(true);
+                assert.equals(JSON.stringify(offBefore), JSON.stringify(onBefore), '沒升級的城開關前後相同');
+                assert.isTrue(onAfter.gold >= onBefore.gold && onAfter.grain >= onBefore.grain, `開啟：年收入不降 ${JSON.stringify([onBefore, onAfter])}`);
+                assert.isTrue(onAfter.season >= onBefore.season, `開啟：季末金不降 ${onBefore.season}→${onAfter.season}`);
+                console.log('[empty-slot]', JSON.stringify({ offBefore, offAfter, onBefore, onAfter }));
+            });
+        } finally { numbers.keepUpgradeIncome = true; setWorldTableOnForTest(null); }
     });
 
     return suite;

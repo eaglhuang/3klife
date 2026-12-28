@@ -33,6 +33,8 @@
   },
   "itemSeasonCapShare": 0.2,
   "itemSeasonCapNote": "單一活動的每季經驗上限不得超過『全城每季上限總和（所有活動 cap 相加）』的此比例（暫定；所有活動一律同規則，不特別處理買賣）。目前各活動 cap 都遠低於此值，此上限尚未實際生效。",
+  "playerSeasonExp": 10,
+  "playerSeasonExpNote": "可調參數：玩家城每次過季固定得到的城市經驗（只在 ?cityTribute=1；正整數才生效）。0＝不給。2026-12-29 裁定 10。",
   "npcLocalsScaleEnabled": false,
   "npcLocalsScale": {
     "_note": "暫定（待總PM裁）。NPC 城（無玩家）當地累積每季依城等階與產業縮放：每季 locals 經驗 = 基礎 4 × byTier × byIndustry；cap 同乘。等階 = 城的 garrison tier（small／mid／famous／pass／port；無對應者用 mid）。產業 = city-attributes 中 soil／commerce／tool／fishing／education／security 數值最高者（同值依此順序；無對應者乘 1）。總開關 npcLocalsScaleEnabled 預設 false，關閉時行為與未接線前相同。",
