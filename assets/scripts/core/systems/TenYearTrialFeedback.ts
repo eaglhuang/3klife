@@ -136,11 +136,11 @@ export function describeEndingResult(config: TenYearTrialConfig, path: TrialRout
 }
 
 /** 一趟結算後的五維讀值（只讀；缺任何一維回傳 null） */
-export function readTrialStatsFrom(stats: Partial<Record<string, unknown>> | null | undefined): Record<TrialStat, number> | null {
+export function readTrialStatsFrom(stats: object | null | undefined): Record<TrialStat, number> | null {
     if (!stats) return null;
     const out = {} as Record<TrialStat, number>;
     for (const s of TRIAL_STATS) {
-        const v = stats[s];
+        const v = (stats as Record<string, unknown>)[s];
         if (typeof v !== 'number' || !Number.isFinite(v)) return null;
         out[s] = Math.max(0, Math.round(v));
     }

@@ -135,7 +135,7 @@ export class TenYearTrialRun {
             birthGiftRoute: input.birthGiftRoute ?? null,
             startItems: input.startItems,
         });
-        if (!r.ok) return { ok: false, reason: r.reason };
+        if (r.ok === false) return { ok: false, reason: r.reason };
         if (!this._ledger.claim(this._childId)) return { ok: false, reason: 'already-claimed' };
         this._state = r.state;
         return { ok: true };
