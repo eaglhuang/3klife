@@ -1,0 +1,173 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index ecb45942bf..bec9b48ce6 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -78,7 +78,7 @@ import { archiveYearEndHonorRecord, migrateHonorWallSaveSlice, type HonorWallSav
+ import { respondToRivalProposal, type ProposalResponse } from '../systems/RivalProposals';
+ import { resolveTallyName, troopNameOf } from '../systems/TallySlotView';
+ import { tallyProducedSpec, tallyStarUpSpec } from '../systems/TallyScripts';
+-import { formatTallyLine, type TallyLine, type TallyTranslate } from '../systems/TallyLineSpec';
++import { TALLY_RETIRE_RECLAIM_KEY, formatTallyLine, type TallyLine, type TallyTranslate } from '../systems/TallyLineSpec';
+ import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
+ import { normalizeOfficerSnapshot, officerUnlocksOf, type OfficerUnlocks } from '../systems/OfficerSnapshot';
+ import { addOfficerExp, BATTLE_MERIT_OFFICER_TASK, OFFICER_TIER_EXP_THRESHOLDS, OFFICER_TIER_MAX, OFFICER_TIER_MIN, applyEraShiftToOfficerState, calcOfficerExpGain, initialOfficerState, normalizeOfficerState, toOfficerSnapshot, type OfficerState, type OfficerTaskResult } from '../systems/OfficerState';
+@@ -4164,6 +4164,28 @@ export class GameSession implements AcademyRecordPort {
+         if (changed) this._inventoryRecords = next;
+     }
+ 
++    /** 退役武將身上的虎符收回倉庫（改由君主持有，不降忠誠），每張發一句提示；回傳是否有收回。不存檔 */
++    private _reclaimRetiredTallies(): boolean {
++        let reclaimed = false;
++        for (const general of this._roster.getAll()) {
++            if (!(general as { isMentorCard?: boolean }).isMentorCard) continue;
++            const uid = tallyOfGeneral(this._tallyHoldings, general.id);
++            if (uid === null) continue;
++            this._tallyHoldings = unequipTally(this._tallyHoldings, uid).state;
++            this._tallyNotices.push({ key: TALLY_RETIRE_RECLAIM_KEY, args: [general.name ?? general.id] });
++            reclaimed = true;
++        }
++        if (reclaimed) this._syncInventoryRecords();
++        return reclaimed;
++    }
++
++    /** 只取走「虎符收回」提示（進大廳時顯示讀檔收回的那幾句），其他提示留在佇列 */
++    public takeTallyReclaimNotices(translate?: TallyTranslate): string[] {
++        const mine = this._tallyNotices.filter((line) => line.key === TALLY_RETIRE_RECLAIM_KEY);
++        this._tallyNotices = this._tallyNotices.filter((line) => line.key !== TALLY_RETIRE_RECLAIM_KEY);
++        return mine.map((line) => formatTallyLine(line, translate));
++    }
++
+     /** 過渡期 dual-write（DS-08）：虎符寫入後重算 TALLY 列，其他類型的列保留 */
+     private _syncInventoryRecords(): void {
+         const others = this._inventoryRecords.filter((r) => r.Item_Type !== 'TALLY');
+@@ -12683,6 +12705,7 @@ export class GameSession implements AcademyRecordPort {
+         this._vacateGonePosts();
+         if (heirId !== undefined) this._inventoryRecords = transferGearToHeir(this._inventoryRecords, generalId, heirId);
+         this._releaseGearOfInactiveGenerals();
++        this._reclaimRetiredTallies();
+         const reason = result.card.mentorRoute?.reason;
+         if (reason === 'SCHOLAR' || reason === 'DUAL_CLASS') {
+             // 文職與雙職能退役發 1 份竹簡（PM 暫定）；虎符只在死亡結算發，退役不發
+@@ -14847,7 +14870,9 @@ export class GameSession implements AcademyRecordPort {
+                 UCUFLogger.warn(LogCategory.DATA, '[GameSession] 讀檔後處理失敗，略過:', error);
+             }
+         }
+-        if (npcIdBackfilled) {
++        // 舊存檔裡已退役仍持虎符：收回後立刻存檔，下次讀檔就不會再提示
++        const tallyReclaimed = this._reclaimRetiredTallies();
++        if (npcIdBackfilled || (tallyReclaimed && this._autoSave && this._save)) {
+             await this.save();
+         }
+         this._applying -= 1;
+diff --git a/assets/scripts/core/systems/TallyLineSpec.ts b/assets/scripts/core/systems/TallyLineSpec.ts
+index 038b47a64f..58f09e5d8f 100644
+--- a/assets/scripts/core/systems/TallyLineSpec.ts
++++ b/assets/scripts/core/systems/TallyLineSpec.ts
+@@ -15,6 +15,9 @@ export interface TallyLine {
+ 
+ export type TallyTranslate = (key: string, ...args: string[]) => string;
+ 
++/** 退役武將的虎符收回倉庫的提示 */
++export const TALLY_RETIRE_RECLAIM_KEY = 'ui.tally.retire.reclaimed';
++
+ /** 保底繁中模板（與 assets/resources/i18n/zh-TW.json 同文，測試鎖住） */
+ const ZH_TW_FALLBACK: Readonly<Record<string, string>> = {
+     SCRIPT_TALLY_PRODUCED: '{0} 殞落沙場後留下了【虎符：{1}】，精銳永存！',
+@@ -37,6 +40,7 @@ const ZH_TW_FALLBACK: Readonly<Record<string, string>> = {
+     SCRIPT_CAPTURE_IMPRISONED: '{0}被{1}擒獲，遭關押。',
+     SCRIPT_CAPTURE_RELEASED: '{0}被{1}擒獲，隨後獲釋。',
+     'ui.lobby.lead.replaced': '主將改由{0}擔任。',
++    [TALLY_RETIRE_RECLAIM_KEY]: '{0}退役，虎符已收回倉庫。',
+     SCRIPT_CAPTIVE_SERVED: '{0}在{1}關滿四季，獲釋歸隊。',
+     SCRIPT_CAPTIVE_RANSOMED: '{0}經{1}同意索回，獲釋歸隊。',
+ };
+diff --git a/assets/scripts/ui/components/GeneralListComposite.ts b/assets/scripts/ui/components/GeneralListComposite.ts
+index a195420bc6..deb26b725a 100644
+--- a/assets/scripts/ui/components/GeneralListComposite.ts
++++ b/assets/scripts/ui/components/GeneralListComposite.ts
+@@ -215,13 +215,10 @@ export class GeneralListComposite extends CompositePanel {
+         roster: () => services().session.roster,
+         retireGeneral: async (id, options) => {
+             const session = services().session;
+-            const lead = session.leadGeneralId;
+             const result = await session.retireGeneral(id, options);
+-            // 退的是主將：當場告知換誰接任，不等到下次換季
+-            if (session.leadGeneralId !== lead) {
+-                for (const message of session.consumeTallyNotices((key, ...args) => services().i18n.t(key, ...args))) {
+-                    services().event.emit('SHOW_TOAST', { message, duration: 3 });
+-                }
++            // 主將換人、虎符收回：當場告知，不等到下次換季
++            for (const message of session.consumeTallyNotices((key, ...args) => services().i18n.t(key, ...args))) {
++                services().event.emit('SHOW_TOAST', { message, duration: 3 });
+             }
+             return result;
+         },
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index ec3249d247..0729708afa 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -1624,6 +1624,9 @@ export class LobbyScene extends Component {
+         this._startLobbyWire();
+         this._bindYearEndReward();
+         void this._fillVacantLead();
++        for (const message of services().session.takeTallyReclaimNotices((key, ...args) => services().i18n.t(key, ...args))) {
++            services().event.emit('SHOW_TOAST', { message, duration: 3, lobby: true });
++        }
+         this._battleResumePending = battleResumeEnabled();
+         const entryAction = entryPopupAction(isReturnFromBattle(), this._fromRotate);
+         // 載入遮罩收起後補檢查開場商品：載入中收到的 BattleSettled／Loaded 事件已被略過（PROG-2-9119）
+diff --git a/i18n-requests/tally-retire-reclaim.json b/i18n-requests/tally-retire-reclaim.json
+new file mode 100644
+index 0000000000..c06f04e761
+--- /dev/null
++++ b/i18n-requests/tally-retire-reclaim.json
+@@ -0,0 +1,12 @@
++{
++  "task": "tally-retire-reclaim",
++  "requests": [
++    {
++      "key": "ui.tally.retire.reclaimed",
++      "zhTW": "{0}退役，虎符已收回倉庫。",
++      "screen": "lobby",
++      "maxWidth": 20,
++      "note": "武將退役時身上的虎符收回倉庫的提示，{0} 是退役武將姓名。"
++    }
++  ]
++}
+diff --git a/tests/RetireDeathTallyChain.test.ts b/tests/RetireDeathTallyChain.test.ts
+index fa4b8ec287..5d5b359da3 100644
+--- a/tests/RetireDeathTallyChain.test.ts
++++ b/tests/RetireDeathTallyChain.test.ts
+@@ -35,6 +35,32 @@ const canonical = (value: unknown): string => JSON.stringify(value);
+ export function createRetireDeathTallyChainSuite(): TestSuite {
+     const suite = new TestSuite('RetireDeathTallyChain (出征→退役→死亡→虎符 一條龍)');
+ 
++    suite.test('退役收回身上虎符並提示一句；舊存檔已退役仍持符者讀檔收回、只提示一次', async () => {
++        const adapter = new MemoryStorageAdapter();
++        const a = createSession(adapter, [general('vet', 70, { isHistorical: true, maxLifespan: 90 }), general('old', 70, { isHistorical: true, maxLifespan: 90 })]);
++        const card = (uid: string) => ({ uid, templateId: uid, quality: 'R', stars: 1, troopType: 'cavalry', source: 'reward', sourceGeneralUid: 'x' }) as never;
++        await a.registerTallyCards([card('t1'), card('t2')]);
++        await a.equipTally('t1', 'vet');
++
++        await a.retireGeneral('vet');
++        assert.equals(null, a.tallyOf('vet'), '退役後虎符不留在身上');
++        assert.equals(null, a.tallyHoldings['t1'], '回到倉庫');
++        assert.equals('vet退役，虎符已收回倉庫。', a.consumeTallyNotices().join('|'));
++
++        // 舊存檔：已退役的人名下還掛著虎符
++        await a.retireGeneral('old');
++        a.consumeTallyNotices();
++        await a.equipTally('t2', 'old');
++        const b = createSession(adapter, []);
++        assert.isTrue(await b.load());
++        assert.equals(null, b.tallyOf('old'));
++        assert.equals('old退役，虎符已收回倉庫。', b.takeTallyReclaimNotices().join('|'));
++        const c = createSession(adapter, []);
++        assert.isTrue(await c.load());
++        assert.equals(null, c.tallyHoldings['t2']);
++        assert.equals(0, c.takeTallyReclaimNotices().length, '第二次讀檔不再提示');
++    });
++
+     suite.test('戰績累計進陣亡虎符的品質與兵種；武職退役產一張退役虎符；死亡只產一張陣亡虎符；存檔往返不遺失', async () => {
+         const adapter = new MemoryStorageAdapter();
+         const roster = [

@@ -1,0 +1,69 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index e6c4b3451a..ecb45942bf 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -8491,7 +8491,9 @@ export class GameSession implements AcademyRecordPort {
+     public async recallInstructor(id: string): Promise<boolean | null> {
+         if (!this.canRecallInstructor(id)) return null;
+         this._recallAsked.set(id, this._clock.state.totalSeasonsElapsed);
+-        if (this._random() * 100 >= POW_FOUR_TUNING.recallRate) return false;
++        // 成敗只看存檔擁有者 id＋累計季數＋武將代號：讀檔重來結果相同；好感只決定能不能開口、門檻多高
++        const roll = remarkRandomOf(`recall|${this.clanUuid}|${this._clock.state.totalSeasonsElapsed}|${id}`)() * 100;
++        if (roll >= POW_FOUR_TUNING.recallRate) return false;
+         const kept = (this._saveExtra.livingInstructors ?? []).filter((x) => x !== id);
+         this._saveExtra = { ...this._saveExtra, livingInstructors: kept.length > 0 ? kept : undefined };
+         if (this._autoSave && this._save) await this.save();
+diff --git a/tests/PowFour.test.ts b/tests/PowFour.test.ts
+index 6df1ee3f3a..57345aa6fc 100644
+--- a/tests/PowFour.test.ts
++++ b/tests/PowFour.test.ts
+@@ -209,16 +209,43 @@ export function createPowFourSuite(): TestSuite {
+         const real = friends.get.bind(friends);
+         friends.get = () => POW_FOUR_TUNING.recallFriendship;
+         try {
+-            session.setRandomSource(() => 0.99);
+-            assert.equals(false, await session.recallInstructor('loyal'));
+-            assert.equals(null, await session.recallInstructor('loyal'), '同季只一次');
+-            await session.advanceSeason();
+-            session.setRandomSource(() => 0.0);
+-            assert.equals(true, await session.recallInstructor('loyal'));
++            let won = await session.recallInstructor('loyal');
++            if (!won) assert.equals(null, await session.recallInstructor('loyal'), '同季只一次');
++            for (let i = 0; i < 40 && !won; i += 1) {
++                await session.advanceSeason();
++                won = await session.recallInstructor('loyal');
++            }
++            assert.equals(true, won);
+             assert.isFalse(session.isLivingInstructor('loyal'));
+         } finally { friends.get = real; }
+     }));
+ 
++    suite.test('勸活教官：讀檔重來同季同人結果相同，換亂數不重骰', () => withFlag(async (session, store) => {
++        const friends = FriendshipService.getInstance();
++        const real = friends.get.bind(friends);
++        const ids = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8'];
++        await session.addGenerals(ids.map((id) => person(id, 30)));
++        for (const id of ids) assert.isTrue(await session.makeLivingInstructor(id));
++        await session.save();
++        friends.get = () => POW_FOUR_TUNING.recallFriendship;
++        try {
++            const attempt = async (roll: number): Promise<string> => {
++                const loaded = new GameSession();
++                loaded.setRosterStore(new InMemoryRosterStore([]));
++                const copy = new MemoryStorageAdapter();
++                for (const [key, value] of (store as unknown as { _store: Map<string, unknown> })._store) await copy.set(key, value);
++                loaded.setSaveService(new PlayerSaveService(copy));
++                assert.isTrue(await loaded.load());
++                loaded.setRandomSource(() => roll);
++                const out: string[] = [];
++                for (const id of ids) out.push(`${id}:${await loaded.recallInstructor(id)}`);
++                return out.join();
++            };
++            const first = await attempt(0.0);
++            assert.equals(first, await attempt(0.99));
++        } finally { friends.get = real; }
++    }));
++
+     suite.test('活教官半俸：府庫實付減半', () => {
+         const base = { name: 'x', canDesert: false, isGacha: false, loyalty: 50, arrears: 0, warned: false, rank: 4 };
+         const config = { commerceTaxPercent: 0, grainPerRank: 2, unpaidLoyaltyPenalty: 15, reliefGiftLoyalty: 5, departLoyaltyThreshold: 0, departChancePercent: 0, startingSeasons: 1 } as never;
