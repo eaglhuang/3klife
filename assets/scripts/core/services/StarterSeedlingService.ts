@@ -192,6 +192,8 @@ export function buildStarterSeedling(starters: readonly GeneralConfig[], options
         ancestor_chain: father ? [father.id] : [],
         hiddenFlags: ['mystery-phase', 'seedling'],
         fatherId: father?.id,
+        // 讀檔遷移會把父母補成師承（PlayerSaveMigrations）；建立時就寫上，存檔前後才一致
+        ...(father ? { mentorIds: [father.id] } : {}),
         breedingCount: 0,
         birthSeason: options.birthSeason ?? -(config.age * SEASONS_PER_YEAR),
     };
