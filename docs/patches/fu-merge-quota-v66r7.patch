@@ -1,0 +1,79 @@
+diff --git a/assets/scripts/core/storage/FuMergeMigration.ts b/assets/scripts/core/storage/FuMergeMigration.ts
+index 0575cb6cb3..946d6bef47 100644
+--- a/assets/scripts/core/storage/FuMergeMigration.ts
++++ b/assets/scripts/core/storage/FuMergeMigration.ts
+@@ -32,8 +32,8 @@ export const FU_MERGE_STORE_KEYS: readonly string[] = [
+ const LORD_ROOTS = ['lordDict', 'lordDeeds', 'lordSum', 'lifeProfile'];
+ /** 兩人都在字典裡時，傅肜原本那格改放這個記號：其他編號不用動 */
+ const TOMB = '~fu-merged';
+-/** 兩邊都有時相加；其餘數字取較高 */
+-const SUM_ROOTS = new Set(['soulFragments', 'generalProductStock', 'economy', 'salaryLedger', 'friendshipSeason']);
++/** 兩邊都有時相加；其餘數字取較高（本季好感淨額 friendshipSeason 也取較高，不相加） */
++const SUM_ROOTS = new Set(['soulFragments', 'generalProductStock', 'economy', 'salaryLedger']);
+ 
+ const SHOU_BASE: Readonly<Record<string, number>> = { str: 72, int: 48, lea: 62, pol: 40, cha: 63, luk: 45, hp: 1352, ep: 59 };
+ const TONG_BASE: Readonly<Record<string, number>> = { str: 74, int: 50, lea: 65, pol: 42, cha: 60, luk: 48, hp: 1368, ep: 61 };
+@@ -119,6 +119,23 @@ function rewrite(value: unknown, sum: boolean): unknown {
+     return out;
+ }
+ 
++type Counter = { season: number; count: number; last: number };
++
++/** 好感行為次數：同一季取次數與最後季較高者；不同季整筆用較新的，不拼出不存在的「本季已做幾次」 */
++function mergeActionLog(log: Obj): Obj {
++    const out: Obj = {};
++    const keys = Object.keys(log).sort((a, b) => Number(renameText(a) !== a) - Number(renameText(b) !== b));
++    for (const key of keys) {
++        const next = renameText(key);
++        const item = log[key] as Counter;
++        const prior = out[next] as Counter | undefined;
++        if (!prior) out[next] = item;
++        else if (item.season !== prior.season) out[next] = item.season > prior.season ? item : prior;
++        else out[next] = { season: prior.season, count: Math.max(prior.count, item.count), last: Math.max(prior.last, item.last) };
++    }
++    return out;
++}
++
+ /** 傅肜那筆改成傅彤：數值保留成長量、天生戰法換成傅彤的、原本的戰法收進已學 */
+ function asTong(entry: Obj): Obj {
+     const named = rewrite(entry, false) as Obj;
+@@ -350,6 +367,7 @@ export function migrateFuMerge(raw: Record<string, unknown>): Record<string, unk
+     for (const [root, value] of Object.entries(single)) {
+         if (RAW_ROOTS.has(root)) out[root] = value;
+         else if (LORD_ROOTS.includes(root)) out[root] = fields[root] ?? value;
++        else if (root === 'friendshipActionLog' && isObj(value)) out[root] = mergeActionLog(value);
+         else if (root === 'roster' && Array.isArray(value)) out[root] = mergeRoster(value);
+         else if (root === 'inventoryRecords' && Array.isArray(value)) out[root] = rewrite(unequipClashes(value), false);
+         else out[root] = rewrite(value, SUM_ROOTS.has(root));
+diff --git a/tests/FuMergeMigration.test.ts b/tests/FuMergeMigration.test.ts
+index 2e0f8e4cdc..e0857b69ff 100644
+--- a/tests/FuMergeMigration.test.ts
++++ b/tests/FuMergeMigration.test.ts
+@@ -121,6 +121,27 @@ export function createFuMergeMigrationSuite(): TestSuite {
+         for (const id of ['t-tong', 't-shou', 'tactic-tpl-tally-hundred-steps', 'tactic-tpl-you-qi-counter']) assert.isTrue(g.learnedTactics.includes(id), id);
+     }));
+ 
++    suite.test('本季好感淨額取較高、不相加；只有一人有紀錄就照那一筆', () => on(() => {
++        const out = migrateFuMerge({ friendshipSeason: { season: 7, net: { 'fu-tong': 12, 'fu-shou': 8 } } }) as any;
++        assert.equals(12, out.friendshipSeason.net['fu-tong']);
++        assert.equals(7, out.friendshipSeason.season);
++        const solo = migrateFuMerge({ friendshipSeason: { season: 7, net: { 'fu-shou': 25 } } }) as any;
++        assert.equals(25, solo.friendshipSeason.net['fu-tong'], '超過上限照留＝本季用完');
++    }));
++
++    suite.test('行為次數：同季取高；跨季用較新的那筆；只有一人有紀錄照搬', () => on(() => {
++        const run = (log: Record<string, unknown>): any => (migrateFuMerge({ friendshipActionLog: log }) as any).friendshipActionLog['fu-tong#talk'];
++        const same = run({ 'fu-tong#talk': { season: 9, count: 1, last: 9 }, 'fu-shou#talk': { season: 9, count: 3, last: 9 } });
++        assert.equals(3, same.count);
++        for (const [tong, shou] of [[9, 2], [2, 9]]) {
++            const mixed = run({ 'fu-tong#talk': { season: tong, count: tong === 9 ? 1 : 3, last: tong }, 'fu-shou#talk': { season: shou, count: shou === 9 ? 1 : 3, last: shou } });
++            assert.equals(9, mixed.season);
++            assert.equals(1, mixed.count);
++            assert.equals(9, mixed.last);
++        }
++        assert.equals(2, run({ 'fu-shou#talk': { season: 4, count: 2, last: 4 } }).count);
++    }));
++
+     suite.test('兩個都有：碎片相加、忠誠取高、虎符兩張身分改到傅彤而代號不變、裝備只卸不刪', () => on(() => {
+         const out = migrateFuMerge(both()) as any;
+         assert.equals(5, out.soulFragments['fu-tong'].tp);
