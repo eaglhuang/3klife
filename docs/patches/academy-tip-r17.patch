@@ -1,0 +1,222 @@
+diff --git a/assets/scripts/ui/core/AcademyLobbyTip.ts b/assets/scripts/ui/core/AcademyLobbyTip.ts
+new file mode 100644
+index 0000000000..ff2440dd6e
+--- /dev/null
++++ b/assets/scripts/ui/core/AcademyLobbyTip.ts
+@@ -0,0 +1,29 @@
++/**
++ * AcademyLobbyTip — 大廳的學府提醒：依修業快照決定要不要提「休息」「升學堂」（純函式，不依賴 cc）。
++ *
++ * 門檻沿用既有資料：精力低落比例取新手引導的 lowEnergyRatio，學堂價格取知識商店。沒有狀況就回空陣列。
++ */
++import { ACADEMY_ONBOARDING_CONFIG } from '../../core/systems/nurture/AcademyOnboardingGuide';
++import { readSnapshotKnowledgeLedger } from '../../core/systems/nurture/AcademyKnowledgeLedger';
++import { buildKnowledgeLedgerView } from '../../core/systems/nurture/AcademyKnowledgeLedgerView';
++import { ACADEMY_ENERGY_MAX, type AcademyStateSnapshot } from '../../core/systems/nurture/AcademyTypes';
++
++export interface AcademyLobbyTipLine {
++    readonly key: string;
++    /** 語系檔沒有這個鍵時的繁中後備字 */
++    readonly zhTW: string;
++    readonly args: readonly string[];
++}
++
++export function academyLobbyTips(snapshot: Readonly<AcademyStateSnapshot>): AcademyLobbyTipLine[] {
++    const tips: AcademyLobbyTipLine[] = [];
++    if (snapshot.graduated) return tips;
++    if (snapshot.energy / (snapshot.energyMax ?? ACADEMY_ENERGY_MAX) <= ACADEMY_ONBOARDING_CONFIG.lowEnergyRatio) {
++        tips.push({ key: 'ui.academy.lobby_tip.rest', zhTW: '精力偏低，回去記得先休息。', args: [] });
++    }
++    const next = buildKnowledgeLedgerView(readSnapshotKnowledgeLedger(snapshot), { facilityLevel: snapshot.facilityLevel ?? 0 }).nextFacility;
++    if (next?.affordable) {
++        tips.push({ key: 'ui.academy.lobby_tip.hall', zhTW: '建議到知識商店把學堂升到 {0} 級。', args: [String(next.level)] });
++    }
++    return tips;
++}
+diff --git a/assets/scripts/ui/core/AcademyLobbyTip.ts.meta b/assets/scripts/ui/core/AcademyLobbyTip.ts.meta
+new file mode 100644
+index 0000000000..7b3a349f18
+--- /dev/null
++++ b/assets/scripts/ui/core/AcademyLobbyTip.ts.meta
+@@ -0,0 +1,9 @@
++{
++  "ver": "4.0.24",
++  "importer": "typescript",
++  "imported": true,
++  "uuid": "9f6c4292-a1fa-4ad3-b00e-64c22c582942",
++  "files": [],
++  "subMetas": {},
++  "userData": {}
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index f7303a000e..3ad979d419 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -158,6 +158,7 @@ import { weatherPreBattleLine } from '../../core/systems/WeatherEffectText';
+ import { BattleTactic } from '../../core/config/Constants';
+ import { GeneralListComposite } from '../components/GeneralListComposite';
+ import { showConfirmModal } from '../components/ConfirmModal';
++import { academyLobbyTips } from '../core/AcademyLobbyTip';
+ import { defaultKeyValueStore } from '../../core/api/remote/ServerLink';
+ import { lordAttackNoticeSeen, markLordAttackNoticeSeen } from '../../core/world/LordAttackNotice';
+ import type { SeenStorage } from '../../core/world/WarShowSeen';
+@@ -2758,10 +2759,13 @@ export class LobbyScene extends Component {
+     /** 學府修業中外界時間凍結：擋下「下一季」與快進，跳置中確認視窗請玩家回學府（PROG-2-9189、PROG-2-12366） */
+     private _blockedByAcademy(): boolean {
+         if (!services().session.isAcademyActive) return false;
++        const tips = this._academyTipLines();
+         showConfirmModal(this.node, {
+             key: 'academy.frozen',
+             title: this._academyText('ui.academy.frozen_modal.title', '還在學府修業中'),
+-            body: this._academyText('ui.academy.frozen_modal.body', '學府修業中，外界時間靜止，念完這段時間才會往前走。'),
++            body: [this._academyText('ui.academy.frozen_modal.body', '學府修業中，外界時間靜止，念完這段時間才會往前走。'), ...tips].join('\n'),
++            // 多了提醒行就用觸控版面：內文框較高，字不會被擠小
++            touch: tips.length > 0,
+             buttons: [
+                 { label: this._academyText('ui.academy.frozen_modal.resume', '回學府繼續'), primary: true, onClick: () => { this._openAcademyFlow(); } },
+                 { label: this._academyText('ui.academy.opportunity.confirm', '知道了') },
+@@ -2770,6 +2774,13 @@ export class LobbyScene extends Component {
+         return true;
+     }
+ 
++    /** 進行中修業的提醒行（精力低、學堂可升）；沒狀況回空陣列 */
++    private _academyTipLines(): string[] {
++        const record = services().session.getAcademyRecord();
++        if (!record) return [];
++        return academyLobbyTips(record.committed).map((tip) => services().i18n.tr(tip.key, tip.zhTW, ...tip.args));
++    }
++
+     /** 借用規則設定檔；讀不到回 null（編組不接，童言不受影響），並記警告 */
+     private async _loadAcademyBorrowConfig(): Promise<{ rules: ReturnType<typeof normalizeAcademyBorrowRules>; groupRules: ReturnType<typeof normalizeAcademyBorrowGroupRules> } | null> {
+         try {
+@@ -2950,7 +2961,9 @@ export class LobbyScene extends Component {
+         // 舊存檔補結業（PROG-2-9211）：紀錄已 graduated 卻沒結算，進大廳自動補
+         this._academyFlow.settlePendingGraduation();
+         if (session.isAcademyActive) {
+-            services().event.emit('SHOW_TOAST', { message: this._academyText('ui.academy.flow.lobby.resume_toast', '學府修業進行中，請回到學府繼續'), duration: 3 });
++            const tips = this._academyTipLines();
++            const message = [this._academyText('ui.academy.flow.lobby.resume_toast', '學府修業進行中，請回到學府繼續'), ...tips].join('\n');
++            services().event.emit('SHOW_TOAST', { message, duration: tips.length > 0 ? 5 : 3 });
+         }
+         this._startQaAcademy();
+     }
+diff --git a/i18n-requests/academy-lobby-tip-1228.json b/i18n-requests/academy-lobby-tip-1228.json
+new file mode 100644
+index 0000000000..2dba47e025
+--- /dev/null
++++ b/i18n-requests/academy-lobby-tip-1228.json
+@@ -0,0 +1,19 @@
++{
++  "task": "academy-lobby-tip-1228",
++  "requests": [
++    {
++      "key": "ui.academy.lobby_tip.rest",
++      "zhTW": "精力偏低，回去記得先休息。",
++      "screen": "lobby",
++      "maxWidth": 30,
++      "note": "學府修業中且精力低才出現"
++    },
++    {
++      "key": "ui.academy.lobby_tip.hall",
++      "zhTW": "建議到知識商店把學堂升到 {0} 級。",
++      "screen": "lobby",
++      "maxWidth": 40,
++      "note": "{0} 是下一級學堂等級"
++    }
++  ]
++}
+diff --git a/i18n-requests/academy-lobby-tip-1228.translations.json b/i18n-requests/academy-lobby-tip-1228.translations.json
+new file mode 100644
+index 0000000000..8fca2fab5b
+--- /dev/null
++++ b/i18n-requests/academy-lobby-tip-1228.translations.json
+@@ -0,0 +1,18 @@
++{
++  "task": "academy-lobby-tip-1228",
++  "note": "大廳學府提醒",
++  "translations": {
++    "zh-CN": {
++      "ui.academy.lobby_tip.rest": "精力偏低，回去记得先休息。",
++      "ui.academy.lobby_tip.hall": "建议到知识商店把学堂升到 {0} 级。"
++    },
++    "en": {
++      "ui.academy.lobby_tip.rest": "Energy is low. Rest first when you return.",
++      "ui.academy.lobby_tip.hall": "Tip: raise the hall to Lv.{0} in the Knowledge Shop."
++    },
++    "ja": {
++      "ui.academy.lobby_tip.rest": "体力が少なめです。戻ったらまず休みましょう。",
++      "ui.academy.lobby_tip.hall": "知識商店で学堂を{0}級に上げるのがおすすめです。"
++    }
++  }
++}
+diff --git a/tests/AcademyLobbyTip1228.test.ts b/tests/AcademyLobbyTip1228.test.ts
+new file mode 100644
+index 0000000000..03528592c8
+--- /dev/null
++++ b/tests/AcademyLobbyTip1228.test.ts
+@@ -0,0 +1,65 @@
++/**
++ * AcademyLobbyTip1228.test.ts — 大廳的學府提醒（升學堂、精力低休息）：依實際狀態出現
++ */
++import { assert, TestSuite } from './TestRunner';
++import { academyLobbyTips } from '../assets/scripts/ui/core/AcademyLobbyTip';
++import { createAcademySnapshot } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
++import { AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
++
++type Loose = Record<string, unknown>;
++
++function snap(energy: number, balance: number, facilityLevel = 0): AcademyStateSnapshot {
++    const s = createAcademySnapshot({
++        worldSeed: 'w', clanUuid: 'c', childId: 'k', academyId: AcademyId.YINGCHUAN, admissionTurn: 1,
++        initialStats: { str: 30, lea: 40, int: 50, pol: 45, cha: 35 },
++    });
++    return { ...s, energy, facilityLevel, knowledgeLedger: { balance, earned: balance, spent: 0, entries: [] } };
++}
++
++const keys = (s: AcademyStateSnapshot): string => academyLobbyTips(s).map((t) => t.key.split('.').pop()).join(',');
++
++/** 用真的 LobbyScene 方法開凍結視窗，回傳內文 */
++function frozenBody(committed: AcademyStateSnapshot): string {
++    const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++    const modal = require('../assets/scripts/ui/components/ConfirmModal');
++    const { ServiceLoader } = require('../assets/scripts/core/managers/ServiceLoader');
++    const show = modal.showConfirmModal;
++    const instance = ServiceLoader.getInstance;
++    let body = '';
++    modal.showConfirmModal = (_p: unknown, o: { body: string }) => { body = o.body; return null; };
++    ServiceLoader.getInstance = () => ({
++        session: { isAcademyActive: true, getAcademyRecord: () => ({ committed }) },
++        i18n: { t: (k: string) => k, tr: (_k: string, zh: string, ...a: string[]) => zh.replace('{0}', String(a[0] ?? '')) },
++    });
++    try {
++        const scene = Object.create(LobbyScene.prototype) as Loose;
++        Object.defineProperty(scene, 'node', { value: {} });
++        (scene._blockedByAcademy as () => boolean).call(scene);
++    } finally {
++        modal.showConfirmModal = show;
++        ServiceLoader.getInstance = instance;
++    }
++    return body;
++}
++
++export function createAcademyLobbyTip1228Suite(): TestSuite {
++    const suite = new TestSuite('AcademyLobbyTip1228（大廳學府提醒）');
++    suite.test('精力夠、點數不夠：不提醒', () => { assert.equals('', keys(snap(100, 0))); });
++    suite.test('精力在低落比例以下才提醒休息', () => {
++        assert.equals('rest', keys(snap(40, 0)));
++        assert.equals('', keys(snap(41, 0)));
++    });
++    suite.test('點數夠升下一級學堂才提醒；滿級不提醒', () => {
++        assert.equals('hall', keys(snap(100, 9999)));
++        assert.equals('', keys(snap(100, 9999, 5)));
++        assert.equals('1', academyLobbyTips(snap(100, 9999))[0].args[0]);
++    });
++    suite.test('結業後不提醒', () => { assert.equals('', keys({ ...snap(10, 9999), graduated: true })); });
++    suite.test('大廳「還在學府修業中」視窗依狀態附提醒', () => {
++        assert.isFalse(frozenBody(snap(100, 0)).includes('\n'));
++        const body = frozenBody(snap(20, 9999));
++        assert.isTrue(body.includes('休息'));
++        assert.isTrue(body.includes('學堂升到 1 級'));
++    });
++    return suite;
++}
