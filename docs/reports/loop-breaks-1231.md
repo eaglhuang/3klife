@@ -9,7 +9,7 @@
 | 1 | 美女大會舊版模組沒接線（天下大勢的選美有在跑） | 重複死碼 | — | core/systems/BeautyContest.ts、BeautyContestPrizes.ts 無呼叫者；實際在跑的是 WorldStageDirector.ts:21＋BeautyShowContest.ts、GameSession.ts 的 beauty_show | 玩家看得到天下大勢的選美；舊版的名聲、靈玉、券等獎勵拿不到 | 要先裁：舊版併入現行選美或刪除。不建議直接接第二套 | 中 |
 | 2 | 傳承抽券整條鏈 | 有入口沒結果 | ②③ | core/systems/LineageCardGacha.ts:31,37,77,100；ui/components/lineage/LineageCardDrawEntry.ts 旗標；ui/components/lineage/LineageCardDrawOpener.ts:10 | 「抽傳承卡」按鈕會出現，按下只跳「池未定」提示，永遠抽不到 | 發券（成就）、扣券、抽卡三個函式都沒人呼叫。要先問：傳承卡池內容（企劃未定） | 大 |
 | 3 | 名聲 0～100 與毀約 | 有寫好沒呼叫 | ①②③ | core/systems/diplomacy/AllianceTreaty.ts:263；core/systems/diplomacy/Renown.ts:55；ui/components/TreatyPanel.ts:86（只有結盟，沒有毀約） | 外交面板沒有毀約鈕，名聲不存在。onRenownChange 回呼沒有實作者 | 面板加毀約鈕，名聲值進存檔。要先問：存檔欄位；−30／−40 數值在 allianceTreatyTuning | 中 |
-| 4 | 名將挑戰賽 BOSS 券 | 有寫好沒呼叫 | ②③ | core/systems/TournamentLocal.ts:435,443,449（券欄位 :187-188 已存在） | 挑戰 BOSS 沒有券的概念，每日券不發 | 每日 rollover 發券、挑戰時扣券、面板顯示。先確認 BOSS 挑戰目前是否有門檻 | 小 |
+| 4 | 名將挑戰賽 BOSS 券 | 有寫好沒呼叫 | ②③ | core/systems/TournamentLocal.ts:435,443,449（券欄位 :187-188 已存在） | 挑戰 BOSS 沒有券的概念，每日券不發 | 每日 rollover 發券、挑戰時扣券、面板顯示。要先裁：BOSS 入口怎麼開 | 大（覆核：沒有 BOSS 入口，TournamentLocal.ts:11，需伺服器） |
 | 5 | 家族名聲供養消耗 | 有寫好沒呼叫 | ①②③ | core/systems/ClanFame.ts:49,66（整檔無 importer） | 家族名聲不增不減，世家效果不降階 | 年末或季末接 settleClanFame。要先問：結算時點 | 中 |
 | 6 | 道場信物彩頭與換積分 | 有寫好沒呼叫 | ②③ | core/systems/DojoSparModel.ts:34,93（整檔無 importer）；config 已有 assets/resources/data/dojo-spar-config.json | 切磋不押彩頭，信物沒有來源與去處 | 切磋入口呼叫 grantStarterTokens，結算用 wager，換積分接道場頁。要先確認 config 欄位 | 中 |
 | 7 | 祖靈加護授予 | 有寫好沒呼叫 | ①②③ | core/systems/AncestorBlessing.ts:61；入口可接 ui/core/SpiritFamilyOverviewRoute.ts | 英靈卡無法授予加護 | 英靈頁加授予鈕。要先確認：成本來源與存檔欄位 | 中 |
@@ -23,7 +23,7 @@
 
 **可直接開工、不需裁定的前 3 件**
 1. 收藏庫接線（#8）：規格已定不加存檔欄位，接既有 collection 框架即可。
-2. 名將挑戰賽券發放與扣券（#4）：券欄位與正規化已存在，只缺呼叫端。
+2. （原列名將挑戰賽券：覆核後不成立，沒有 BOSS 入口可扣券，見 boss-ticket-1231.md。）
 3. 道場信物彩頭（#6）：config 檔已在，確認欄位後接切磋流程。
 
 **沒查清**
