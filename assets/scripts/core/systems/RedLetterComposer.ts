@@ -222,6 +222,8 @@ const RECENT_WINDOW = 8;
 const MEMORY_MAX_LETTERS = 1;
 /** 日常信可省略的段（開頭、近況、結尾必有） */
 const OPTIONAL_SLOTS: readonly RedLetterSlot[] = ['memory', 'reply', 'question'];
+/** 普通／友好／親近日常信段數上限（不含冷淡）；大事、最近互動不計入擠掉往事的名額，超過時依下方順序拿掉 */
+const DAILY_MAX_LINES = 5;
 const EVENT_PICK_CHANCE = 0.6;
 const CHOICE_IDS: readonly RedLetterChoiceId[] = ['a', 'b', 'c'];
 const SLOT_ORDER: readonly RedLetterSlot[] = ['open', 'status', 'memory', 'reply', 'question', 'close'];
@@ -959,7 +961,14 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         // 態度第二版：提問依態度機率；段數上限（保留一格給結尾）
         // 喪事、敗仗那封不提問（只講陪伴，不追問近況）
         if (plan && slot === 'question' && (quietLetter || !plan.allowQuestion || rng() >= plan.questionChance)) continue;
-        if (plan && optional && !(slot === 'reply' && mustReply) && picks.length >= cap - (hasClose ? 1 : 0)) continue;
+        const plainCount = picks.filter((p) => p.slot !== 'major' && p.slot !== 'recent').length;
+        if (plan && optional && !(slot === 'reply' && mustReply) && plainCount >= cap - (hasClose ? 1 : 0)) continue;
+        // 段數上限（非冷淡、非喪事日常信）：可選段要留得下後面必有的段（開頭已在、近況、結尾、大事、最近互動），否則不放，避免事後拿掉段讓語氣鏈對不上
+        if (plan && attLevel !== 'cold' && !quietLetter && optional && !(slot === 'reply' && mustReply)) {
+            const idx = steps.indexOf(step);
+            const laterFixed = steps.slice(idx + 1).filter((x) => x === 'status' || x === 'close' || x === 'major' || x === 'recent').length;
+            if (picks.length + 1 + laterFixed > DAILY_MAX_LINES) continue;
+        }
 
         const needsOk = (s: RedLetterSegmentEntry): boolean => {
             if (slot === 'memory') {

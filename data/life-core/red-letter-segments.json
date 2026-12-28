@@ -7125,6 +7125,46 @@
           ]
         },
         {
+          "id": "att.major.hyy.funeral.friendly.1",
+          "tone": "warm",
+          "text": "聽說府上有喪事，我心裡也跟著沉了一下。工坊的事先放著，你若需要人手，說一聲就來。",
+          "major": "funeral",
+          "majorRank": 9,
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "att.major.hyy.funeral.friendly.2",
+          "tone": "warm",
+          "text": "得知府上遭了喪，真替你難過。記得好好吃飯、早些歇息，別把自己累垮。",
+          "major": "funeral",
+          "majorRank": 9,
+          "attitude": "friendly",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
           "id": "att.major.hyy.promotion.friendly.1",
           "tone": "warm",
           "text": "恭喜升官！你的本事總算被看見了，不過事兒變多，記得把帳目理順別累著。",
