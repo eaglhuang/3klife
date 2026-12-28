@@ -265,7 +265,7 @@ export class SwornFunnyCeremonyView extends Component {
         };
         const chibi = make('Chibi');
         // 染色：整張小人依衣色乘色。TODO 髮色：需用頭髮灰階分層才能單獨染髮，待分層圖。
-        chibi.sprite.color = new Color().fromHEX(face.clothColor);
+        if (face.clothColor) chibi.sprite.color = new Color().fromHEX(face.clothColor);
         return { poof: make('Poof'), chibi, held: [], frames: new Map<string, SpriteFrame>() };
     }
 
@@ -323,6 +323,13 @@ export class SwornFunnyCeremonyView extends Component {
     private applyPoof(f: Figure, sec: number): void {
         const set = f.poof;
         if (!set) return;
+        // 噗變圖未全部載入（檔案缺或載入失敗）→ 略過噗變，女將維持現行小人，不隱藏
+        if (!POOF_FRAME_PATHS.every(([key]) => set.frames.has(key))) {
+            f.sprite.enabled = true;
+            set.poof.node.active = false;
+            set.chibi.node.active = false;
+            return;
+        }
         const t = sec - POOF_AT;
         const on = t >= 0 && t < POOF_SEC;
         f.sprite.enabled = !on;

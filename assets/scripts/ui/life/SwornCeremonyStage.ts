@@ -21,8 +21,8 @@ export interface SwornFaceEntry {
     readonly headTop: SwornNormPoint;
     /** 髮色；null = 不染髮（hair color waits for Codex layered art，不憑空填色） */
     readonly hairColor: string | null;
-    /** 衣色（十六進位，取自 chibi 圖身體區採樣）；無圖者暫為 #808080 */
-    readonly clothColor: string;
+    /** 衣色（十六進位，取自 chibi 圖身體區採樣）；null = 少女，花被吹走版，不用小人，不染色 */
+    readonly clothColor: string | null;
 }
 
 /** 預設座標（待量測） */
@@ -74,9 +74,9 @@ export const SWORN_FACE_TABLE: Readonly<Record<string, SwornFaceEntry>> = Object
     // 待量測：座標與膚色（暫填 light）
     cao_hua: { generalId: 'cao_hua', name: '曹華', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT, hairColor: null, clothColor: '#7d757b' }, // 衣色：chibi 圖採樣；hair color waits for Codex layered art
     // 待量測：座標與膚色（暫填 light）
-    sun_shang_xiang: { generalId: 'sun_shang_xiang', name: '孫尚香', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT, hairColor: null, clothColor: '#808080' }, // TODO 無 chibi 圖，衣色待量測；hair color waits for Codex layered art
+    sun_shang_xiang: { generalId: 'sun_shang_xiang', name: '孫尚香', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT, hairColor: null, clothColor: null }, // 少女，花被吹走版，不用小人
     // 待量測：座標與膚色（暫填 light）
-    huang_yue_ying: { generalId: 'huang_yue_ying', name: '黃月英', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT, hairColor: null, clothColor: '#808080' }, // TODO 無 chibi 圖，衣色待量測；hair color waits for Codex layered art
+    huang_yue_ying: { generalId: 'huang_yue_ying', name: '黃月英', skin: 'light', faceCenter: FACE_CENTER_DEFAULT, headTop: HEAD_TOP_DEFAULT, hairColor: null, clothColor: null }, // 少女，花被吹走版，不用小人
 });
 
 /** 找不到的武將回傳 SWORN_FACE_DEFAULT。 */
