@@ -2232,7 +2232,8 @@ export class GameSession implements AcademyRecordPort {
     public enrollSpouse(general: GeneralConfig, options: { hallLevel?: number } = {}): { ok: boolean; reason?: 'no-config' | 'duplicate' | 'cap-reached' | 'not-eligible' } {
         const config = this._familyConfig;
         if (!config) return { ok: false, reason: 'no-config' };
-        if (!isAdultAge(general.age)) return { ok: false, reason: 'not-eligible' };
+        // 首子系統配偶、媒人、高門求親都算談婚事：雙方滿 20（總PM 12/28 17:44）
+        if (!isRomanceAge(general.age)) return { ok: false, reason: 'not-eligible' };
         if (this._family.get(general.id) || this._rosterRead().some((g) => g.id === general.id)) return { ok: false, reason: 'duplicate' };
         if (!this._family.canAddSpouse(config, options.hallLevel ?? 1)) return { ok: false, reason: 'cap-reached' };
         this._enrollingSpouse = true;

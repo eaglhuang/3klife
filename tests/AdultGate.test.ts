@@ -79,8 +79,8 @@ export function createAdultGateSuite(): TestSuite {
         }
     });
 
-    suite.test('生成型／求親配偶的寫入點 enrollSpouse', async () => {
-        for (const [age, ok] of AGES) {
+    suite.test('生成型／求親配偶的寫入點 enrollSpouse（滿 20，總PM 12/28 17:44）', async () => {
+        for (const [age, ok] of ROMANCE_AGES) {
             const session = await newSession(30);
             const spouse = { ...(generals.find((g) => g.id === GIRL) as GeneralConfig), id: `spouse-${age}`, age } as GeneralConfig;
             assert.equals(ok, session.enrollSpouse(spouse).ok, String(age));

@@ -123,7 +123,7 @@ export function createFamilyCommandsSuite(): TestSuite {
             family: '潁川荀氏',
             giftGold: 650,
             fromHighClanProposal: true,
-            suitor: { id: 'suitor-clan-1', name: '荀氏千金', gender: '女' as const, age: 18, str: 45, int: 82, lea: 60, pol: 85, cha: 88, luk: 60, ep: 72 },
+            suitor: { id: 'suitor-clan-1', name: '荀氏千金', gender: '女' as const, age: 20, str: 45, int: 82, lea: 60, pol: 85, cha: 88, luk: 60, ep: 72 },
         };
         (session as unknown as { _marriageProposal: unknown })._marriageProposal = proposal;
         const ok = await api.cmd<{ generalId: string; created: boolean }>('family.enrollSpouse', { source: 'clan', proposalId: 'prop-clan-1' }, { idemKey: 'clan:2' });
