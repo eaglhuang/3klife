@@ -1,0 +1,290 @@
+/**
+ * CityStatusPanel — 城況頁（v66，假資料，開關 worldTableOn 預設關）。
+ *
+ * 直式 390×844，由上而下：
+ *   頂部城景框（寬 100%、高 240，色塊示意）→ 城名／都市等階／人口 → 分頁「城況」「官員」
+ *   城市經驗升級卡（有升級階段才顯示）：標題、經驗條、本季加成、做事人、條件、花費、升後效果
+ *   拇指區：「升為大城」大鈕（全部達成才出現，由玩家按，不自動升）／「已是最高規模」／「暫停成長」
+ *   九項區（可捲動）：民政、產糧、生財三小組；最強標星、最弱標「可加強」
+ *
+ * 畫面不自己算數字：一律讀 core/economy/CityStatusFake.ts 的純函式。
+ * 文字走 tr()，中文備援寫在這裡；其他語系不新增。本輪不掛入口：只提供 openCityStatus()。
+ */
+import { Color, Graphics, Label, Mask, Node, ScrollView, UITransform } from 'cc';
+import { worldTableOn } from '../../core/world/CityStartOwners';
+import {
+    buildFakeCityStatus,
+    seasonGainSummary,
+    stageRule,
+    statRows,
+    STAT_LABEL_ZH,
+    TIER_NAME_ZH,
+    topContributors,
+    upgradeButton,
+    upgradeChecklist,
+    upgradeHeadline,
+    type CityStatusFake,
+    type NineStatRow,
+    type StatKey,
+    type UpgradeChecklist,
+} from '../../core/economy/CityStatusFake';
+import { tr } from '../world/anim/WorldMapI18n';
+
+const W = 390;
+const H = 844;
+const SCENE_H = 240;
+const TAB_H = 44;
+const NAME_H = 44;
+const BTN_H = 56;
+const THUMB_H = 104;
+const PAD = 14;
+const STAT_ROW_H = 26;
+const GROUP_H = 22;
+const FONT_NAME = 15;
+const FONT_TITLE = 14;
+const FONT_COND = 13;
+const FONT_STAT = 12;
+const INNER_W = W - PAD * 2;
+
+const COLOR_TEXT = new Color(40, 34, 28, 255);
+const COLOR_SUB = new Color(120, 110, 96, 255);
+const COLOR_OK = new Color(46, 150, 70, 255);
+const COLOR_WARN = new Color(190, 60, 40, 255);
+const COLOR_BAR_BG = new Color(222, 214, 198, 255);
+const COLOR_BAR = new Color(180, 130, 60, 255);
+const COLOR_SCENE = new Color(196, 214, 186, 255);
+const COLOR_BTN = new Color(160, 90, 30, 255);
+const COLOR_BTN_SMALL = new Color(120, 96, 60, 255);
+const COLOR_WHITE = new Color(255, 255, 255, 255);
+
+export interface CityStatusHandlers {
+    /** 按「去做」：傳入未達成條件的九項鍵 */
+    onGo?: (stat: StatKey) => void;
+    /** 玩家按「升為大城」等大鈕 */
+    onUpgrade?: () => void;
+}
+
+function makeNode(parent: Node, name: string, cx: number, cy: number, w: number, h: number): Node {
+    const n = new Node(name);
+    n.addComponent(UITransform).setContentSize(w, h);
+    n.setPosition(cx, cy, 0);
+    parent.addChild(n);
+    return n;
+}
+
+/** 文字：side 'l' 左、'r' 右、'c' 中；x 為該側的錨點 */
+function makeLabel(parent: Node, text: string, x: number, cy: number, side: 'l' | 'r' | 'c', size: number, color: Color, w: number): Label {
+    const n = makeNode(parent, 'label', x, cy, w, size + 8);
+    n.getComponent(UITransform)!.setAnchorPoint(side === 'l' ? 0 : side === 'r' ? 1 : 0.5, 0.5);
+    const label = n.addComponent(Label);
+    label.string = text;
+    label.fontSize = size;
+    label.lineHeight = size + 4;
+    label.color = color;
+    return label;
+}
+
+/** 色條：底色＋填色（ratio 0–1） */
+function makeBar(parent: Node, cx: number, cy: number, w: number, h: number, ratio: number, fill: Color): void {
+    const n = makeNode(parent, 'bar', cx, cy, w, h);
+    const g = n.addComponent(Graphics);
+    g.fillColor = COLOR_BAR_BG;
+    g.rect(-w / 2, -h / 2, w, h);
+    g.fill();
+    g.fillColor = fill;
+    g.rect(-w / 2, -h / 2, w * Math.max(0, Math.min(1, ratio)), h);
+    g.fill();
+}
+
+/** 點擊鈕：整塊可點，高度至少 44 */
+function makeButton(parent: Node, text: string, cx: number, cy: number, w: number, h: number, color: Color, onTap: () => void): void {
+    const height = Math.max(44, h);
+    const n = makeNode(parent, 'button', cx, cy, w, height);
+    const g = n.addComponent(Graphics);
+    g.fillColor = color;
+    g.rect(-w / 2, -height / 2, w, height);
+    g.fill();
+    makeLabel(n, text, 0, 0, 'c', FONT_COND, COLOR_WHITE, w);
+    n.on(Node.EventType.TOUCH_END, onTap, n);
+}
+
+export class CityStatusPanel {
+    readonly root: Node;
+    private readonly city: CityStatusFake;
+    private readonly handlers: CityStatusHandlers;
+    private contributorsOpen = false;
+
+    constructor(parent: Node, city: CityStatusFake = buildFakeCityStatus(), handlers: CityStatusHandlers = {}) {
+        this.city = city;
+        this.handlers = handlers;
+        this.root = makeNode(parent, 'CityStatusPanel', 0, 0, W, H);
+        this.build();
+    }
+
+    /** 點「看做事的人」展開／收合：只重建本面板 */
+    toggleContributors(): void {
+        this.contributorsOpen = !this.contributorsOpen;
+        this.root.removeAllChildren();
+        this.build();
+    }
+
+    private build(): void {
+        const top = this.buildScene(H / 2);
+        const afterTabs = this.buildNameAndTabs(top);
+        const cl = upgradeChecklist(this.city);
+        const afterCard = cl ? this.buildUpgradeCard(afterTabs, cl) : this.buildMaxNote(afterTabs);
+        this.buildStats(afterCard, -H / 2 + THUMB_H);
+        this.buildThumb();
+    }
+
+    private buildScene(top: number): number {
+        const scene = makeNode(this.root, 'CityScene', 0, top - SCENE_H / 2, W, SCENE_H);
+        const g = scene.addComponent(Graphics);
+        g.fillColor = COLOR_SCENE;
+        g.rect(-W / 2, -SCENE_H / 2, W, SCENE_H);
+        g.fill();
+        makeLabel(scene, tr('city.status.scene_placeholder', '城景示意'), 0, 0, 'c', FONT_COND, COLOR_SUB, W);
+        return top - SCENE_H;
+    }
+
+    private buildNameAndTabs(top: number): number {
+        const c = this.city;
+        const nameY = top - NAME_H / 2;
+        const tierName = tr(`city.status.tier.${c.tier}`, TIER_NAME_ZH[c.tier]);
+        const popText = tr('city.status.pop', '人口 {0}').replace('{0}', String(c.pop));
+        makeLabel(this.root, c.name, -W / 2 + PAD, nameY + 9, 'l', FONT_NAME, COLOR_TEXT, INNER_W);
+        makeLabel(this.root, `${tierName}　${popText}`, -W / 2 + PAD, nameY - 11, 'l', FONT_COND, COLOR_SUB, INNER_W);
+        const tabY = top - NAME_H - TAB_H / 2;
+        makeButton(this.root, tr('city.status.tab.overview', '城況'), -W / 4, tabY, W / 2 - PAD, TAB_H, COLOR_BTN_SMALL, () => undefined);
+        // 官員分頁本輪只留按鈕，不接內容
+        makeButton(this.root, tr('city.status.tab.officials', '官員'), W / 4, tabY, W / 2 - PAD, TAB_H, COLOR_BAR_BG, () => undefined);
+        return top - NAME_H - TAB_H;
+    }
+
+    /** 升級卡：標題、經驗條、本季加成、做事人、條件、花費、升後效果；回傳卡底的 y */
+    private buildUpgradeCard(top: number, cl: UpgradeChecklist): number {
+        const c = this.city;
+        const rule = stageRule(c.tier)!;
+        let y = top - 6;
+        const next = (h: number): number => {
+            const cy = y - h / 2;
+            y -= h;
+            return cy;
+        };
+        this.text(next(28), upgradeHeadline(c) ?? '', FONT_TITLE, COLOR_TEXT);
+
+        const ratio = cl.expCurrent / cl.expNeed;
+        makeBar(this.root, 0, next(14), INNER_W, 14, ratio, cl.expDone ? COLOR_OK : COLOR_BAR);
+        this.text(next(18), tr('city.status.exp', '城市經驗 {0}／{1}').replace('{0}', String(cl.expCurrent)).replace('{1}', String(cl.expNeed)), FONT_COND, COLOR_SUB);
+
+        const gainCy = next(24);
+        this.text(gainCy, seasonGainSummary(c), FONT_COND, COLOR_TEXT, INNER_W - 120);
+        makeButton(this.root, this.contributorsOpen ? tr('city.status.hide', '收合') : tr('city.status.who', '看做事的人'),
+            W / 2 - PAD - 52, gainCy, 104, 40, COLOR_BTN_SMALL, () => this.toggleContributors());
+        if (this.contributorsOpen) {
+            for (const p of topContributors(c, 3)) {
+                const kind = p.kind === 'general' ? '武將' : '市民';
+                this.text(next(18), `${p.name}（${kind}）${p.task} +${p.amount}`, FONT_COND, COLOR_SUB);
+            }
+        }
+
+        for (const cond of cl.conditions) {
+            const cy = next(44);
+            const label = tr(`city.status.stat.${cond.stat}`, STAT_LABEL_ZH[cond.stat]);
+            const line = cond.done
+                ? `✓ ${label} ${cond.have}／${cond.need}`
+                : `${label} ${cond.have}／${cond.need}，還差 ${cond.gap}`;
+            this.text(cy, line, FONT_COND, cond.done ? COLOR_OK : COLOR_TEXT, INNER_W - 110);
+            if (!cond.done) {
+                makeButton(this.root, tr('city.status.go', '去做'), W / 2 - PAD - 50, cy, 100, 44, COLOR_BTN_SMALL,
+                    () => this.handlers.onGo?.(cond.stat));
+            }
+        }
+
+        this.text(next(20), `${tr('city.status.cost.silver', '銀兩')} ${cl.costSilver}`, FONT_COND, COLOR_TEXT);
+        this.text(next(20), `${tr('city.status.cost.grain', '糧草')} ${cl.costGrain}`, FONT_COND, COLOR_TEXT);
+        this.text(next(20), `${tr('city.status.after_prefix', '升後：')}${tr(rule.afterKey, rule.afterZh)}`, FONT_COND, COLOR_SUB);
+        return y - 4;
+    }
+
+    private buildMaxNote(top: number): number {
+        this.text(top - 24, tr('city.status.max', '已是最高規模'), FONT_TITLE, COLOR_SUB);
+        return top - 48;
+    }
+
+    /** 九項區：可捲動；最強標星、最弱標「可加強」 */
+    private buildStats(top: number, bottom: number): void {
+        const h = top - bottom;
+        const area = makeNode(this.root, 'StatArea', 0, (top + bottom) / 2, W, h);
+        area.addComponent(Mask);
+        const scroll = area.addComponent(ScrollView);
+        const rows = statRows(this.city);
+        const contentH = this.statContentHeight(rows);
+        const content = makeNode(area, 'StatContent', 0, h / 2, W, Math.max(contentH, h));
+        content.getComponent(UITransform)!.setAnchorPoint(0.5, 1);
+        scroll.content = content;
+        scroll.vertical = true;
+        scroll.horizontal = false;
+
+        let y = 0;
+        let lastGroup = '';
+        for (const r of rows) {
+            if (r.group !== lastGroup) {
+                lastGroup = r.group;
+                makeLabel(content, tr(`city.status.group.${r.group}`, r.group), -W / 2 + PAD, -y - GROUP_H / 2, 'l', FONT_STAT, COLOR_SUB, INNER_W);
+                y += GROUP_H;
+            }
+            this.statRow(content, -y - STAT_ROW_H / 2, r);
+            y += STAT_ROW_H;
+        }
+    }
+
+    private statContentHeight(rows: readonly NineStatRow[]): number {
+        let h = 0;
+        let lastGroup = '';
+        for (const r of rows) {
+            if (r.group !== lastGroup) {
+                lastGroup = r.group;
+                h += GROUP_H;
+            }
+            h += STAT_ROW_H;
+        }
+        return h + PAD;
+    }
+
+    private statRow(parent: Node, cy: number, r: NineStatRow): void {
+        const name = tr(`city.status.stat.${r.key}`, STAT_LABEL_ZH[r.key]);
+        const star = r.tag === 'strong' ? '★ ' : '';
+        makeLabel(parent, `${star}${name}`, -W / 2 + PAD, cy, 'l', FONT_STAT, COLOR_TEXT, 110);
+        makeBar(parent, -10, cy, 140, 10, r.value / 100, r.tag === 'strong' ? COLOR_OK : COLOR_BAR);
+        makeLabel(parent, String(r.value), W / 2 - 100, cy, 'r', FONT_STAT, COLOR_TEXT, 40);
+        if (r.tag === 'weak') {
+            makeLabel(parent, tr('city.status.weak', '可加強'), W / 2 - PAD, cy, 'r', FONT_STAT, COLOR_WARN, 70);
+        }
+    }
+
+    /** 拇指區：升級大鈕／最高規模／暫停成長；不被九項區擠掉 */
+    private buildThumb(): void {
+        const cy = -H / 2 + THUMB_H / 2;
+        const state = upgradeButton(this.city);
+        if (state === 'upgrade') {
+            makeButton(this.root, tr('city.status.upgrade', '升為大城'), 0, cy, INNER_W, BTN_H, COLOR_BTN, () => this.handlers.onUpgrade?.());
+        } else if (state === 'max') {
+            this.text(cy, tr('city.status.max', '已是最高規模'), FONT_TITLE, COLOR_SUB, INNER_W, 'c');
+        } else if (state === 'paused') {
+            this.text(cy, tr('city.status.paused', '暫停成長'), FONT_TITLE, COLOR_WARN, INNER_W, 'c');
+        }
+    }
+
+    /** 左側單行文字（預設）；side 可改為置中 */
+    private text(cy: number, s: string, size: number, color: Color, w = INNER_W, side: 'l' | 'c' = 'l'): void {
+        const x = side === 'l' ? -W / 2 + PAD : 0;
+        makeLabel(this.root, s, x, cy, side, size, color, w);
+    }
+}
+
+/** 開關關閉時回 null，不改既有畫面 */
+export function openCityStatus(parent: Node, city: CityStatusFake = buildFakeCityStatus(), handlers: CityStatusHandlers = {}): CityStatusPanel | null {
+    if (!worldTableOn()) return null;
+    return new CityStatusPanel(parent, city, handlers);
+}
