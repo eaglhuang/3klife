@@ -1,0 +1,85 @@
+diff --git a/assets/scripts/core/systems/RivalNations.ts b/assets/scripts/core/systems/RivalNations.ts
+index 7e3da3d692..30a255402e 100644
+--- a/assets/scripts/core/systems/RivalNations.ts
++++ b/assets/scripts/core/systems/RivalNations.ts
+@@ -409,6 +409,23 @@ export interface AutoBattleResult {
+     readonly lines: string[];
+ }
+ 
++/** 出征分出勝負後對那一家的影響。自動結算與親自指揮共用，數值只在這裡。 */
++export function applySortieOutcome(world: RivalWorld, id: string, win: boolean): { world: RivalWorld; enemyLosses: number; goldReward: number; territoryGained: boolean } {
++    const nation = findNation(world, id);
++    const enemyLosses = Math.round(nation.troops * (win ? 0.3 : 0.1));
++    const territoryGained = win && nation.territories > 0;
++    const goldReward = win ? 500 + Math.round(enemyLosses / 10) : 0;
++    const next = updateNation(world, id, (n) => ({
++        ...n,
++        troops: Math.max(0, n.troops - enemyLosses),
++        territories: territoryGained ? n.territories - 1 : n.territories,
++        relation: clampRelation(n.relation - 50),
++        allied: false,
++        atWar: true,
++    }));
++    return { world: next, enemyLosses, goldReward, territoryGained };
++}
++
+ /**
+  * 自動模擬戰鬥：我方等效兵力 = Σ 武將戰力 × 80 × 浮動(0.8~1.2)，敵方 = 兵力 × 浮動(0.8~1.2)。
+  * 我方較高則勝：敵方損失 30% 兵力、我方得黃金、奪 1 塊領地；敗則敵方只損失 10%。
+@@ -428,17 +445,7 @@ export function autoResolveBattle(
+     const playerStrength = Math.round(power * TROOPS_PER_POWER * (0.8 + random() * 0.4));
+     const enemyStrength = Math.round(nation.troops * enemyFactor * (0.8 + random() * 0.4));
+     const win = generals.length > 0 && playerStrength > enemyStrength;
+-    const enemyLosses = Math.round(nation.troops * (win ? 0.3 : 0.1));
+-    const territoryGained = win && nation.territories > 0;
+-    const goldReward = win ? 500 + Math.round(enemyLosses / 10) : 0;
+-    const next = updateNation(world, id, (n) => ({
+-        ...n,
+-        troops: Math.max(0, n.troops - enemyLosses),
+-        territories: territoryGained ? n.territories - 1 : n.territories,
+-        relation: clampRelation(n.relation - 50),
+-        allied: false,
+-        atWar: true,
+-    }));
++    const { world: next, enemyLosses, goldReward, territoryGained } = applySortieOutcome(world, id, win);
+     const lines = [
+         `我方 ${generals.map((g) => g.name).join('、') || '無人出戰'}：等效兵力 ${playerStrength}`,
+         `${name}：兵力 ${enemyStrength}`,
+diff --git a/tests/SortieOutcome.test.ts b/tests/SortieOutcome.test.ts
+new file mode 100644
+index 0000000000..cb47e0cd1a
+--- /dev/null
++++ b/tests/SortieOutcome.test.ts
+@@ -0,0 +1,32 @@
++import { applySortieOutcome, autoResolveBattle, createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { assert, TestSuite } from './TestRunner';
++
++export function createSortieOutcomeSuite(): TestSuite {
++    const suite = new TestSuite('SortieOutcome');
++    const strong = [{ name: '甲', str: 99, int: 99, lea: 99 }, { name: '乙', str: 99, int: 99, lea: 99 }, { name: '丙', str: 99, int: 99, lea: 99 }];
++    const weak = [{ name: '甲', str: 1, int: 1, lea: 1 }];
++
++    suite.test('自動結算的勝敗影響＝applySortieOutcome（親自指揮走同一個出口）', () => {
++        const world = createRivalWorld();
++        for (const squad of [strong, weak]) {
++            for (const nation of world.nations) {
++                const auto = autoResolveBattle(world, nation.id, squad, () => 0.5);
++                const same = applySortieOutcome(world, nation.id, auto.win);
++                assert.equals(JSON.stringify(same.world), JSON.stringify(auto.world));
++                assert.equals(`${same.enemyLosses}|${same.goldReward}|${same.territoryGained}`, `${auto.enemyLosses}|${auto.goldReward}|${auto.territoryGained}`);
++            }
++        }
++    });
++
++    suite.test('勝：敵兵 -30%、少一城、黃金；敗：敵兵 -10%、不掉城；兩者都交戰且邦交 -50', () => {
++        const world = createRivalWorld();
++        const wei = world.nations.find((n) => n.id === 'wei')!;
++        const won = applySortieOutcome(world, 'wei', true);
++        const lost = applySortieOutcome(world, 'wei', false);
++        const after = (w: typeof world) => w.nations.find((n) => n.id === 'wei')!;
++        assert.equals(`${wei.troops - Math.round(wei.troops * 0.3)}|${wei.territories - 1}|${wei.relation - 50}|true`, `${after(won.world).troops}|${after(won.world).territories}|${after(won.world).relation}|${after(won.world).atWar}`);
++        assert.equals(`${wei.troops - Math.round(wei.troops * 0.1)}|${wei.territories}|0`, `${after(lost.world).troops}|${after(lost.world).territories}|${lost.goldReward}`);
++    });
++
++    return suite;
++}
