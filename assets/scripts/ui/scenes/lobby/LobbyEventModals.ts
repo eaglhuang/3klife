@@ -43,6 +43,8 @@ export interface LobbyEventModalsContext {
     /** A lobby window that needs the player (captive, proposal, ...) is open: queued modals wait */
     isBlocked?(): boolean;
     toast?(message: string): void;
+    /** 開某項生活技能的練習（開場故事的邀約） */
+    openPractice?(skillId: string): void;
 }
 
 export class LobbyEventModals {
@@ -106,7 +108,11 @@ export class LobbyEventModals {
                     if (!model) return Promise.resolve();
                     return surface.show(model).then((picked) => {
                         // null＝換場、清佇列時被收掉，不算看過
-                        if (picked !== null) void this._recordStorySeen(card);
+                        if (picked === null) return;
+                        const recorded = this._recordStorySeen(card);
+                        const skill = card.goSkillId;
+                        if (skill && picked === 0) void recorded.then(() => { if (!this._disposed) this._ctx.openPractice?.(skill); });
+                        else void recorded;
                     });
                 },
                 isShowing: () => surface.active,

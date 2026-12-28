@@ -12666,6 +12666,7 @@ export class GameSession implements AcademyRecordPort {
             standInName: nameOf(event.heroineId), titleKey: `story.opening.${event.heroineId}.title`,
             bodyKey: keys[last], bodyZh: zh[last], lineKeys: keys.slice(0, last), lineZh: zh.slice(0, last), speakers,
             vars: openingLineVars(activity),
+            ...(event.step === 'invite' ? { goSkillId: openingActivitiesOf(event.heroineId)[0] } : {}),
         }];
     }
 

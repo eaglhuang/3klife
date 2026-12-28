@@ -624,6 +624,9 @@ import { ensureDs3SideAction, ensureDs3SideLabel, setDs3SideActionEnabled } from
 import { NetworkStatusIndicator } from '../components/NetworkStatusIndicator';
 import { shouldShowNetworkStatus } from '../core/LobbyEntryController';
 import { openLifeGiftWindow, type LifeGiftWindow } from '../life/cocos/LifeGiftWindow';
+import { LifeSkillPracticePanel } from '../life/cocos/LifeSkillPracticePanel';
+import { PROTAGONIST_PRACTICE_ID } from '../../core/life/LifeSkills';
+import { findSkillPlay } from '../../core/life/skillplay/SkillPlayRegistry';
 import { ensureDs3JournalPeek } from '../components/character-ds3/Ds3JournalPeek';
 import { characterJournalPeekText } from '../core/CharacterJournalPeek';
 import { SUITABILITY_BADGE_LABEL, suitabilityBadgeText } from '../../core/systems/HallSuitability';
@@ -7738,7 +7741,16 @@ export class LobbyScene extends Component {
         holdBanners: (on) => { if (!on) this._sortieHint?.refresh(); this._holdBanners('eventModals', on); },
         isBlocked: () => this._choiceWindowOpen(),
         toast: (message) => this._showToast(message),
+        openPractice: (skillId) => this._openStoryPractice(skillId),
     });
+
+    /** 邀約卡的「前往」：直接開那項生活技能練習；關掉後接著出下一張劇情卡 */
+    private _openStoryPractice(skillId: string): void {
+        const panel = LifeSkillPracticePanel.open(this.node, (key, ...args) => services().i18n.t(key, ...args), () => {
+            if (this.node?.isValid) this._eventModals.story(services().session.pendingSeasonStories());
+        }, { generalId: PROTAGONIST_PRACTICE_ID, game: findSkillPlay(skillId)?.def.expGame ?? 'timing', skillId, storage: null });
+        this._bringNodeToFront(panel.node);
+    }
 
     /**
      * 現在開著的窗。有任何一個開著，事件彈窗佇列（領獎、內政成果、季事件）與自動開的窗都先排隊。

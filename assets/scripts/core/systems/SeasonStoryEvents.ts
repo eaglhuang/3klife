@@ -56,6 +56,8 @@ export interface SeasonStoryCard extends SeasonStoryEvent {
     readonly vars?: Readonly<Record<string, string>>;
     /** 每句前面的說話者（順序同 lineKeys，最後多一格給 bodyKey）；空字串不加 */
     readonly speakers?: readonly string[];
+    /** 有值就多一顆「前往」：開這項生活技能 */
+    readonly goSkillId?: string;
 }
 
 /** 看過紀錄劇本的 id（story-config.json 每列小卡一筆） */

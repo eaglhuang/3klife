@@ -92,7 +92,9 @@ export function createOpeningStorySuite(): TestSuite {
             assert.isFalse(session.checkSortieDeployable(id).reasons.includes('abducted'));
             const card = session.pendingSeasonStories()[0];
             assert.equals('OPENING_invite', card.id);
-            assert.isTrue(!!seasonStoryCardModel(card, (_k, zh) => zh), '佔位字也要能開卡');
+            const model = seasonStoryCardModel(card, (_k, zh) => zh)!;
+            assert.equals('前往,知道了', model.options.map((o) => o.title).join());
+            assert.equals(openingActivitiesOf(id)[0], card.goSkillId);
             await session.markOpeningStorySeen(card.id);
             assert.equals(null, session.nextOpeningStoryEvent());
             const skill = openingActivitiesOf(id)[0];
