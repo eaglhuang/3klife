@@ -27003,12 +27003,63 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-12788",
+      "title": "v66 結拜演出（含武將表情資料表）",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-28",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "2026-12-28T19:56:32+08:00",
+      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "全部在預設關閉的開關後面；不動 SAVE_VERSION；驗收看手機截圖（390×844 與 375×812），對照試看檔 v7c 網頁與拼圖路徑（C:/Users/User/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/side-session-notes/local_6dd55677-4550-4196-81b7-35c99dbc1848/v66-sketch-r2/）。Scope：(1) 武將表情資料表：膚色、臉位、頭頂位置；先做 Q 版最常用 20 位，其餘預設值。(2) 結拜演出：男男、男女、花被吹走版；7–8 秒可跳過；同一對只播一次；圖進場載入、離場釋放；預留姿勢圖欄位，有圖用、沒圖用現況做法。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "全部在預設關閉的開關後面，開關關閉時畫面與現況一致",
+        "不動 SAVE_VERSION",
+        "手機截圖 390×844 與 375×812 各一張，並與試看檔 v7c 及拼圖路徑對照",
+        "武將表情資料表含 Q 版最常用 20 位之膚色、臉位、頭頂位置，其餘預設值",
+        "結拜演出三版（男男、男女、花被吹走）可播放，7–8 秒可跳過，同一對只播一次",
+        "圖進場載入、離場釋放；預留姿勢圖欄位"
+      ],
+      "deliverables": [],
+      "notes": "2026-12-28 | 狀態: in-progress | 驗證: pending | 變更: 開卡並上鎖 | 阻塞: 無；少女名單 3 位（董白、曹華、唐姬）；規則：玩家子女與學府孩子未滿 18 歲一律花版",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 426,
-    "in_progress": 37,
+    "in_progress": 38,
     "open": 138,
-    "total": 601
+    "total": 602
   }
 }
