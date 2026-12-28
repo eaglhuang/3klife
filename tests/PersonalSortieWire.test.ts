@@ -14,6 +14,7 @@ import { BloodlineGraph } from '../assets/scripts/core/services/BloodlineGraph';
 import { BATTLE_RESUME_KEY } from '../assets/scripts/core/systems/BattleResume';
 import { configureFirstYearFlow } from '../assets/scripts/core/systems/FirstYearFlow';
 import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
+import { formatTallyLine } from '../assets/scripts/core/systems/TallyLineSpec';
 import { campaignSortiesUsed } from '../assets/scripts/core/systems/RivalCampaignQuota';
 import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
 import { SortieLoadoutGate, type EncounterConfig, type IBattleEntryParams } from '../assets/scripts/shared/BattleEntryParams';
@@ -175,6 +176,14 @@ export function createPersonalSortieWireSuite(): TestSuite {
         assert.equals(1, used(session));
         assert.isFalse(session.clearedStageIds.includes(plan.id));
     }, mapOn));
+
+    suite.test('結算明細的劇本句：名字填對位置，沒有參數的句子不丟例外', () => withRig(async () => {
+        const { BattleUIBridge, createBattleSceneContext } = require('../assets/scripts/battle/views/BattleUIBridge');
+        const tr = new BattleUIBridge(createBattleSceneContext(), {})._tallyTranslate;
+        assert.equals('張飛 單挑落敗被斬，戰歿沙場。', formatTallyLine({ key: 'SCRIPT_DUEL_FALLEN', args: ['張飛'] }, tr));
+        assert.equals('張飛被曹操擒獲，遭關押。', formatTallyLine({ key: 'SCRIPT_CAPTURE_IMPRISONED', args: ['張飛', '曹操'] }, tr));
+        assert.isTrue(typeof formatTallyLine({ key: 'UI_SPIRIT_HERO_FALLEN', args: [] }, tr) === 'string');
+    }));
 
     suite.test('中斷撿回：暫存帶著整份關卡，重開後找得到、接得上，打完只算一次', () => withRig(async (rig) => {
         const { session, scene, data } = rig;

@@ -1365,7 +1365,7 @@ export class BattleUIBridge {
   }
 
   /** 虎符劇本句走 i18n（PROG-2-1987） */
-  private readonly _tallyTranslate: TallyTranslate = (key, zh, ...args) => services().i18n.tr(key, zh, ...args);
+  private readonly _tallyTranslate: TallyTranslate = (key, ...args) => services().i18n.t(key, ...args);
   /** 結算明細翻譯（PROG-2-10612）：缺鍵或語系未載入時退回繁中模板 */
   private readonly _lineTranslate: LineTranslate = (key, zhTemplate, ...args) => {
     const text = services().i18n.t(key, ...args.map(String));

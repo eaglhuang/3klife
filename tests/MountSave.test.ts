@@ -157,5 +157,14 @@ export function createMountSaveSuite(): TestSuite {
         }
     });
 
+    suite.test('同一次開著開新局：上一局的坐騎不帶過去', async () => {
+        await withSearch('?mount=1', async () => {
+            const { s } = await open(memory(), false);
+            assert.isTrue(await s.acceptMountOffer({ row: row('h:city:a', 'common_1', STABLE_HOLDER, 5) }));
+            s.startNewGame(7);
+            assert.isFalse(s.mountState!.list.some((r) => r.id === 'h:city:a'));
+        });
+    });
+
     return suite;
 }

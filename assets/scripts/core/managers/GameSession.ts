@@ -5874,6 +5874,12 @@ export class GameSession implements AcademyRecordPort {
         this._prisonerGearNotices = [];
         this._fame = 0;
         this._saveExtra = resetSaveExtraForNewWorld(this._saveExtra, this._fame);
+        // 上一局的坐騎不帶進新局
+        delete this._saveExtra.mounts;
+        setMountState(null);
+        this._mountNotices = [];
+        this._mountOwnRiders = new Set();
+        this._mountUnknown = [];
         this._scorePoints = 0;
         this._autoNurtureTickets = 0;
         this._mainlineNurtureClearedOnce = false;
