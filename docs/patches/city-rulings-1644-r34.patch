@@ -1,0 +1,252 @@
+diff --git a/assets/resources/data/city-exp.provisional.json b/assets/resources/data/city-exp.provisional.json
+index 65a93e2bb4..3928a8f905 100644
+--- a/assets/resources/data/city-exp.provisional.json
++++ b/assets/resources/data/city-exp.provisional.json
+@@ -1,7 +1,7 @@
+ {
+   "schema": "city-exp.v1",
+   "provisional": true,
+-  "note": "城市經驗與規模升級（除殘破小鎮官職數 1 已定案外，全部暫定，待使用者與企劃裁決）。只在 ?cityTribute=1 下生效。經驗數值為目標節奏用的起點，不是既有數值的回寫。開店（shop_open）、上課（academy_class）、學堂（academy）的 exp／playerExp／cap 皆為暫定數字；學堂已於學府結業接線，開店與上課尚無紀錄點（見各活動 recordNote）。",
++  "note": "城市經驗與規模升級（除殘破小鎮官職數 1 已定案外，全部暫定，待使用者與企劃裁決）。只在 ?cityTribute=1 下生效。經驗數值為目標節奏用的起點，不是既有數值的回寫。中城→大城 660、大城→都城 1200 為中玩法的暫定值（依主將裁決）。上課（academy_class）、學堂（academy）的 exp／playerExp／cap 皆為暫定數字；學堂已於學府結業接線，上課尚無紀錄點（見 recordNote）。開店（shop_open）已自活動表移除（代號 26 留空，其餘代號不變）。",
+   "scaleNames": {
+     "ruined": "殘破小鎮",
+     "small": "小城",
+@@ -55,20 +55,20 @@
+     {
+       "from": "middle",
+       "to": "large",
+-      "exp": 700,
++      "exp": 660,
+       "largeType": true,
+       "primaryMin": 0,
+       "secondaryMin": 0,
+-      "note": "經驗加上所選大城類型的主產業值（primaryMin 依各類型 middleMin）"
++      "note": "中玩法暫定值 660（原 700）。經驗加上所選大城類型的主產業值（primaryMin 依各類型 middleMin）"
+     },
+     {
+       "from": "large",
+       "to": "capital",
+-      "exp": 1400,
++      "exp": 1200,
+       "largeType": false,
+       "primaryMin": 80,
+       "secondaryMin": 60,
+-      "note": "經驗加上類型主產業（較高）與另一項產業"
++      "note": "中玩法暫定值 1200（原 1400）。經驗加上類型主產業（較高）與另一項產業"
+     }
+   ],
+   "activities": [
+@@ -472,23 +472,6 @@
+         0.25
+       ]
+     },
+-    {
+-      "id": "shop_open",
+-      "code": 26,
+-      "actor": "merchant",
+-      "label": "開店",
+-      "source": "inventory: shop_open（無紀錄點）",
+-      "recordPoint": null,
+-      "recordNote": "目前沒有紀錄：程式裡沒有『開店』完成事件（LifeShopNameModel.ts:61 註明尚無開店狀態；店面只有『尚未開張』提示）。數值 3/6/12 暫定，待有開店流程再接線",
+-      "exp": 3,
+-      "playerExp": 6,
+-      "cap": 12,
+-      "repeatMul": [
+-        1,
+-        0.5,
+-        0.25
+-      ]
+-    },
+     {
+       "id": "academy_class",
+       "code": 27,
+diff --git a/assets/scripts/core/systems/CityRulings1644.ts b/assets/scripts/core/systems/CityRulings1644.ts
+new file mode 100644
+index 0000000000..91ca3f1f9c
+--- /dev/null
++++ b/assets/scripts/core/systems/CityRulings1644.ts
+@@ -0,0 +1,45 @@
++/**
++ * CityRulings1644 — 1644 城市裁決的開關與純函式。全部預設關閉；關閉時不改任何數值與位元組。
++ *
++ * 只有 ?cityTribute=1 才有意義（呼叫端負責判斷旗標；本檔不看 URL）。
++ */
++
++/** 等 A 線 city-tune-r32 提供係數；在那之前不生效，不得自行填數值 */
++export const npcLocalsScaleEnabled = false;
++
++/** 教化 → 學堂訓練收益：預設關（開關關時倍率恆為 1） */
++export const EDUCATION_ACADEMY_SWITCH = false;
++/** 教化 → 學堂訓練收益：最大影響幅度（±10%） */
++export const EDUCATION_ACADEMY_MAX_RATIO = 0.10;
++
++/** 畜牧 → 騎兵攻擊：預設關（開關關時倍率恆為 1） */
++export const LIVESTOCK_CAVALRY_SWITCH = false;
++/** 畜牧 → 騎兵攻擊係數（暫定 0：接上 hook 但數值不變） */
++export const LIVESTOCK_CAVALRY_COEF = 0;
++/** 畜牧 → 騎兵攻擊：最大影響幅度（±5%） */
++export const LIVESTOCK_CAVALRY_MAX_RATIO = 0.05;
++
++const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
++
++/**
++ * 教化對學堂訓練收益的倍率。factor 為 -1～1 的有號因子（由呼叫端換算）。
++ * 開關關閉或因子為 0 時回 1；最多 ±10%。
++ */
++export function educationAcademyTrainMult(factor: number, on: boolean = EDUCATION_ACADEMY_SWITCH): number {
++    if (!on || !Number.isFinite(factor)) return 1;
++    return 1 + clamp(factor, -1, 1) * EDUCATION_ACADEMY_MAX_RATIO;
++}
++
++/**
++ * 畜牧對騎兵攻擊的倍率。factor 為 -1～1 的有號因子；coef 為係數（暫定 0），幅度夾在 ±5%。
++ * 開關關閉或係數為 0 時回 1。
++ */
++export function livestockCavalryAttackMult(
++    factor: number,
++    on: boolean = LIVESTOCK_CAVALRY_SWITCH,
++    coef: number = LIVESTOCK_CAVALRY_COEF,
++): number {
++    if (!on || !Number.isFinite(factor) || !Number.isFinite(coef)) return 1;
++    const ratio = clamp(coef, -LIVESTOCK_CAVALRY_MAX_RATIO, LIVESTOCK_CAVALRY_MAX_RATIO);
++    return 1 + ratio * clamp(factor, -1, 1);
++}
+diff --git a/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts b/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts
+index 3c998e07c5..8bfd5b2e2a 100644
+--- a/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts
++++ b/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts
+@@ -174,6 +174,7 @@ export const GENERAL_OVERVIEW_TEXT_ZH_TW: Readonly<Record<string, string>> = {
+     'ui.general.overview.awakening': '覺醒',
+     'ui.general.overview.bloodline': '血脈',
+     'ui.general.overview.faction.player': '蜀漢',
++    'ui.general.overview.faction.ours': '我軍',
+     'ui.general.overview.faction.neutral': '在野',
+     'ui.general.overview.role.Combat': '先鋒',
+     'ui.general.overview.role.Support': '支援',
+@@ -271,7 +272,7 @@ const STORY_SLOT_FALLBACK: Record<GeneralDetailStorySlot, (config: GeneralConfig
+ };
+ 
+ const FACTION_DISPLAY: Record<string, string> = {
+-    player: 'ui.general.overview.faction.player',
++    player: 'ui.general.overview.faction.ours',
+     enemy: 'ui.general.overview.faction.neutral',
+     neutral: 'ui.general.overview.faction.neutral',
+ };
+diff --git a/i18n-requests/PROG-1644-faction-player-wording.json b/i18n-requests/PROG-1644-faction-player-wording.json
+new file mode 100644
+index 0000000000..8584b00cd0
+--- /dev/null
++++ b/i18n-requests/PROG-1644-faction-player-wording.json
+@@ -0,0 +1,12 @@
++{
++  "task": "PROG-1644-faction-player-wording",
++  "requests": [
++    {
++      "key": "ui.general.overview.faction.ours",
++      "zhTW": "我軍",
++      "screen": "general-detail",
++      "maxWidth": 4,
++      "note": "武將人物總覽／陣營欄：己方陣營顯示名，改用新鍵，原鍵 ui.general.overview.faction.player（蜀漢）保留給其他用途。主檔未改，待翻譯管理接手。"
++    }
++  ]
++}
+diff --git a/tests/CityDevelopment.test.ts b/tests/CityDevelopment.test.ts
+index 4dbd2cd7dc..8c45d14839 100644
+--- a/tests/CityDevelopment.test.ts
++++ b/tests/CityDevelopment.test.ts
+@@ -260,7 +260,7 @@ export function createCityDevelopmentSuite(): TestSuite {
+         assert.isTrue(ok.result.ok);
+         assert.equals('large', (ok.state.c).scale);
+         assert.equals('commerce', (ok.state.c).largeType as string);
+-        assert.equals(0, (ok.state.c).exp);
++        assert.equals(700 - 660, (ok.state.c).exp, '中→大扣 660（中玩法門檻），剩下的留著');
+         const large: CityDevState = { c: { scale: 'large', exp: 1400, largeType: 'culture' } };
+         assert.equals(CITY_DEV_REASON.item, (applyCityUpgrade(large, 'c', FALLBACK_RUINED, { ...ITEMS_GOOD, education: 79 }).result as { reason: string }).reason);
+         const cap = applyCityUpgrade(large, 'c', FALLBACK_RUINED, { ...ITEMS_GOOD, education: 80, commerce: 60 });
+@@ -665,7 +665,7 @@ export function createCityDevelopmentSuite(): TestSuite {
+             const a = find(id);
+             assert.isTrue(a !== undefined && a.recordPoint !== null && a.exp > 0 && a.playerExp > 0, `${id} 可得經驗`);
+         }
+-        for (const id of ['shop_open', 'mishap_duel']) {
++        for (const id of ['mishap_duel']) {
+             assert.isTrue(find(id) !== undefined && find(id)?.recordPoint === null, `${id} 在資料中且沒有紀錄點（不接線）`);
+         }
+         assert.isTrue(find('academy') !== undefined && find('academy')?.recordPoint !== null && find('academy')?.recordPoint !== undefined, 'academy 學府結業已接線');
+diff --git a/tests/CityRulings1644.test.ts b/tests/CityRulings1644.test.ts
+new file mode 100644
+index 0000000000..9eb1f54136
+--- /dev/null
++++ b/tests/CityRulings1644.test.ts
+@@ -0,0 +1,72 @@
++/**
++ * CityRulings1644 — 1644 城市裁決：升級門檻 660／1200、移除開店、三個開關預設關閉且關閉時不動數值。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { CITY_DEV_TUNING } from '../assets/scripts/core/systems/CityDevelopment';
++import {
++    EDUCATION_ACADEMY_SWITCH,
++    LIVESTOCK_CAVALRY_COEF,
++    LIVESTOCK_CAVALRY_SWITCH,
++    educationAcademyTrainMult,
++    livestockCavalryAttackMult,
++    npcLocalsScaleEnabled,
++} from '../assets/scripts/core/systems/CityRulings1644';
++
++export function createCityRulings1644Suite(): TestSuite {
++    const suite = new TestSuite('CityRulings1644 (1644 城市裁決)');
++
++    suite.test('中玩法升級門檻：中城→大城 660、大城→都城 1200；其餘步驟不變', () => {
++        const step = (from: string) => CITY_DEV_TUNING.steps.find((s) => s.from === from);
++        assert.equals(660, step('middle')?.exp, '中→大 660');
++        assert.equals(1200, step('large')?.exp, '大→都 1200');
++        assert.equals(30, step('ruined')?.exp, '殘破→小城 30 不變');
++        assert.equals(270, step('small')?.exp, '小城→中城 270 不變');
++        assert.equals(true, step('middle')?.largeType, '中→大仍需選類型');
++        assert.equals(80, step('large')?.primaryMin, '大→都主產業門檻 80 不變');
++        assert.equals(60, step('large')?.secondaryMin, '大→都次產業門檻 60 不變');
++    });
++
++    suite.test('開店（shop_open）已自活動表移除；其餘活動代號不變（26 留空）', () => {
++        const acts = CITY_DEV_TUNING.activities;
++        assert.isFalse(acts.some((a) => a.id === 'shop_open'), 'shop_open 不在活動表');
++        assert.isFalse(acts.some((a) => a.code === 26), '代號 26 留空');
++        assert.equals('academy_class', acts.find((a) => a.code === 27)?.id, '代號 27 仍是上課');
++        assert.equals('academy', acts.find((a) => a.code === 28)?.id, '代號 28 仍是學堂');
++        assert.equals('mishap_duel', acts.find((a) => a.code === 29)?.id, '代號 29 仍是小劇場');
++        const codes = acts.map((a) => a.code);
++        assert.equals(codes.length, new Set(codes).size, '代號不重複');
++    });
++
++    suite.test('三個開關預設關閉（npcLocalsScale、教化→學堂、畜牧→騎兵）', () => {
++        assert.isFalse(npcLocalsScaleEnabled, 'npcLocalsScaleEnabled 預設 false');
++        assert.isFalse(EDUCATION_ACADEMY_SWITCH, '教化→學堂開關預設 false');
++        assert.isFalse(LIVESTOCK_CAVALRY_SWITCH, '畜牧→騎兵開關預設 false');
++        assert.equals(0, LIVESTOCK_CAVALRY_COEF, '畜牧→騎兵係數暫定 0');
++    });
++
++    suite.test('開關關閉時兩個倍率恆為 1（不論因子與係數）', () => {
++        for (const f of [-1, -0.5, 0, 0.5, 1]) {
++            assert.equals(1, educationAcademyTrainMult(f, false), `教化關閉 f=${f}`);
++            assert.equals(1, livestockCavalryAttackMult(f, false, 0.05), `畜牧關閉 f=${f}`);
++        }
++    });
++
++    suite.test('教化→學堂：開啟時最多 ±10%，超出夾住', () => {
++        assert.equals(1.1, educationAcademyTrainMult(1, true), '滿值 +10%');
++        assert.equals(0.9, educationAcademyTrainMult(-1, true), '負滿值 -10%');
++        assert.equals(1, educationAcademyTrainMult(0, true), '0 不變');
++        assert.equals(1.1, educationAcademyTrainMult(5, true), '超出夾在 +10%');
++        assert.equals(1, educationAcademyTrainMult(Number.NaN, true), '非有限值不變');
++    });
++
++    suite.test('畜牧→騎兵：係數 0 時開關開啟也不變（數值不變）；係數夾在 ±5%', () => {
++        for (const f of [-1, 0, 0.5, 1]) {
++            assert.equals(1, livestockCavalryAttackMult(f, true, 0), `係數 0 f=${f}`);
++        }
++        assert.equals(1, livestockCavalryAttackMult(1, true), '預設係數 0 不變');
++        assert.equals(1.05, livestockCavalryAttackMult(1, true, 0.2), '超出夾在 +5%');
++        assert.equals(0.95, livestockCavalryAttackMult(1, true, -0.2), '負向夾在 -5%');
++    });
++
++    return suite;
++}
