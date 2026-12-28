@@ -1,6 +1,6 @@
 /**
  * RedLetterAttitude — 紅顏書信態度第二版測試
- * 涵蓋：態度四級分界、冷淡不提問、冷淡主線順延、重大事件四季內優先與不重提、
+ * 涵蓋：態度四級分界、冷淡不提問、冷淡主線順延、重大事件本季或上一季窗口、優先序與避重、
  * 沒發生的事不出現、玩家常做的事門檻、近四季有互動時至少提到一段。
  * 單檔執行：npx ts-node --transpile-only --project tsconfig.test.json tests/RedLetterAttitude.test.ts
  */
@@ -20,6 +20,7 @@ import {
     topicPlanFor,
     type RedLetterAttitudeInput,
 } from '../assets/scripts/core/systems/RedLetterAttitude';
+import { majorForLetter, type RedLetterGameSource } from '../assets/scripts/core/systems/RedLetterGameBridge';
 import {
     composeRedLetter,
     composeShortNote,
@@ -206,22 +207,49 @@ export function createRedLetterAttitudeSuite(): TestSuite {
         assert.isTrue(r.text.indexOf('待 Antigravity') < 0, '佔位字樣不外露');
     });
 
-    suite.test('重大事件：四季內優先、取最近者、提過就不再重提', () => {
+    suite.test('重大事件：依優先序取一件、提過就不再重提', () => {
         const events = [
             { kind: 'battle-win' as const, day: 80 },
             { kind: 'promotion' as const, day: 95 },
         ];
         const p = pendingMajorEvent(events, 100, []);
-        assert.equals('promotion', p!.kind, '取最近一件');
-        const after = pendingMajorEvent(events, 100, [majorEventKey(events[1])]);
-        assert.equals('battle-win', after!.kind, '提過的不再提，改取另一件');
+        assert.equals('battle-win', p!.kind, '勝仗優先於升遷');
+        const after = pendingMajorEvent(events, 100, [majorEventKey(events[0])]);
+        assert.equals('promotion', after!.kind, '提過的不再提，改取另一件');
         assert.isTrue(pendingMajorEvent(events, 100, events.map(majorEventKey)) === null, '全部提過則無');
     });
 
-    suite.test('重大事件超過四季（360 天）不提；未來事件不提', () => {
-        assert.isTrue(pendingMajorEvent([{ kind: 'wedding', day: 1 }], 400, []) === null, '超過 360 天');
-        assert.isTrue(pendingMajorEvent([{ kind: 'wedding', day: 200 }], 100, []) === null, '未來事件');
-        assert.isTrue(pendingMajorEvent([{ kind: 'wedding', day: 20 }], 200, []) !== null, '180 天內（仍在 360 天內）');
+    suite.test('重大事件只看本季或上一季；窗外與未來事件不提', () => {
+        const today = 9 * 90 + 10; // 第 9 季第 11 日
+        assert.isTrue(pendingMajorEvent([{ kind: 'wedding', day: 9 * 90 + 1 }], today, []) !== null, '本季內');
+        assert.isTrue(pendingMajorEvent([{ kind: 'wedding', day: 8 * 90 + 80 }], today, []) !== null, '上一季內');
+        assert.isTrue(pendingMajorEvent([{ kind: 'wedding', day: 7 * 90 + 89 }], today, []) === null, '前兩季（窗外）不提');
+        assert.isTrue(pendingMajorEvent([{ kind: 'wedding', day: 1 }], 400, []) === null, '遠於兩季不提');
+        assert.isTrue(pendingMajorEvent([{ kind: 'wedding', day: today + 5 }], today, []) === null, '未來事件不提');
+    });
+
+    suite.test('重大事件依優先序只取一件：喪事 > 成婚 > 戰敗 > 勝仗；同級取最近', () => {
+        const today = 9 * 90 + 10;
+        const pick = (evs: Array<{ kind: RedLetterMajorKind; day: number }>) => pendingMajorEvent(evs, today, [])!.kind;
+        assert.equals('funeral', pick([{ kind: 'battle-win', day: 9 * 90 + 5 }, { kind: 'funeral', day: 8 * 90 + 1 }]), '喪事壓過較新的勝仗');
+        assert.equals('wedding', pick([{ kind: 'battle-loss', day: 9 * 90 + 5 }, { kind: 'wedding', day: 8 * 90 + 1 }]), '成婚壓過戰敗');
+        assert.equals('battle-loss', pick([{ kind: 'battle-win', day: 9 * 90 + 5 }, { kind: 'battle-loss', day: 8 * 90 + 1 }]), '戰敗壓過勝仗');
+        assert.equals('battle-win', pick([{ kind: 'promotion', day: 9 * 90 + 5 }, { kind: 'battle-win', day: 8 * 90 + 1 }]), '勝仗壓過升遷');
+        const p = pendingMajorEvent([{ kind: 'battle-win', day: 9 * 90 + 2 }, { kind: 'battle-win', day: 9 * 90 + 7 }], today, []);
+        assert.equals(9 * 90 + 7, p!.day, '同級取最近');
+    });
+
+    suite.test('majorForLetter：沒有候選（null）不提；窗外不提；最近兩封已有大事不提；較早的大事信不擋', () => {
+        const today = 9 * 90 + 10;
+        const src = (evs: unknown) => ({ majorEvents: () => evs }) as unknown as RedLetterGameSource;
+        const plain = [{ seq: 1 }, { seq: 2 }];
+        assert.isTrue(majorForLetter({} as RedLetterGameSource, 'x', today, plain) === null, '沒有 majorEvents 介面回 null');
+        assert.isTrue(majorForLetter(src(null), 'x', today, plain) === null, '沒有紀錄（null）不提');
+        assert.isTrue(majorForLetter(src([]), 'x', today, plain) === null, '空陣列不提');
+        assert.isTrue(majorForLetter(src([{ kind: 'funeral', day: 7 * 90 }]), 'x', today, plain) === null, '窗外不提');
+        assert.isTrue(majorForLetter(src([{ kind: 'funeral', day: 9 * 90 + 1 }]), 'x', today, [{ seq: 1, major: true }, { seq: 2 }]) === null, '最近兩封已有大事不再提');
+        const older = majorForLetter(src([{ kind: 'funeral', day: 9 * 90 + 1 }]), 'x', today, [{ seq: 1, major: true }, { seq: 2 }, { seq: 3 }]);
+        assert.equals('funeral', older!.kind, '大事信已不在最近兩封，不擋');
     });
 
     suite.test('沒發生的重大事件不會出現在信裡', () => {
