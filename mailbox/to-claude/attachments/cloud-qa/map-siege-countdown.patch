@@ -1,0 +1,100 @@
+diff --git a/assets/scripts/ui/world/WorldMapEntry.ts b/assets/scripts/ui/world/WorldMapEntry.ts
+index d40d36cb73..640172fd74 100644
+--- a/assets/scripts/ui/world/WorldMapEntry.ts
++++ b/assets/scripts/ui/world/WorldMapEntry.ts
+@@ -5,6 +5,7 @@
+  * - setMarks()：大廳勢力圖的州色標記（HallMapOwnerMark）同步給大地圖：州色疊層與城旗色。
+  * - 開發旗標：網址參數 worldMapDemo=1 → 自動開啟並同時試播 army、duel、flag 各一組。
+  */
++import { siegeCardLines, siegeMapTitle } from '../../core/systems/SiegeText';
+ import { PREVIEW } from 'cc/env';
+ import { previewOnlySearch } from '../../core/systems/PreviewUrl';
+ import { JsonAsset, Node, find, resources } from 'cc';
+@@ -145,6 +146,7 @@ export class WorldMapEntry {
+         this._applyMarks();
+         this._pushFreshCaptures();
+         this._pushRecentEvents();
++        this._pushSiege();
+         return panel;
+     }
+ 
+@@ -212,6 +214,20 @@ export class WorldMapEntry {
+         this._applyMarks();
+     }
+ 
++    /** 圍城倒數與失守（?rivalGrowth=1；沒開就是空的） */
++    private _pushSiege(): void {
++        try {
++            const session = services().session;
++            const say = (key: string, zhTW: string, ...args: string[]): string => services().i18n.tr(key, zhTW, ...args);
++            const sieges = session.peekPlayerSieges?.() ?? [];
++            const lost = session.peekCitiesLost?.() ?? [];
++            if (sieges.length + lost.length > 0) this._panel?.setSiege(siegeCardLines(sieges, lost, say), siegeMapTitle(sieges, say));
++            else this._panel?.setSiege({}, '');
++        } catch {
++            this._panel?.setSiege({}, '');
++        }
++    }
++
+     /** 本季剛換手的城（金邊）：依真實戰事紀錄與本季事件，不另存檔。 */
+     private _pushFreshCaptures(): void {
+         try {
+diff --git a/assets/scripts/ui/world/WorldMapPanel.ts b/assets/scripts/ui/world/WorldMapPanel.ts
+index d9c979f931..f95d3a2a64 100644
+--- a/assets/scripts/ui/world/WorldMapPanel.ts
++++ b/assets/scripts/ui/world/WorldMapPanel.ts
+@@ -200,6 +200,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+     private _recentEv = new Map<string, readonly string[]>();
+     private _exiled: readonly ExiledLord[] = [];
+     private _title: Label | null = null;
++    private _siege = new Map<string, readonly string[]>();
++    private _siegeTitle = '';
+     private _closeBtn: Node | null = null;
+     private _showBtn: Node | null = null;
+     private _autoBtn: Node | null = null;
+@@ -1414,7 +1416,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+                 hasOwner: !!owner,
+                 province: prov ? tr(`world.province.${prov.id}`, prov.name) : city.province,
+                 exiledLord: lord ? (nationName(lord) ?? lord) : null,
+-                lines: [...frontierLines, ...hist, ...(this._recentEv.get(city.id) ?? [])],
++                lines: [...(this._siege.get(city.id) ?? []), ...frontierLines, ...hist, ...(this._recentEv.get(city.id) ?? [])],
+                 stats: { population: null, ...garrisonCardStats(garrisonIndex(garrisonJson).get(city.id), tr('world.map.card.provisional', '暫定'), tr) },
+             },
+             labels: this._cardLabels(),
+@@ -1444,7 +1446,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+         const noteLines = this._isExileOrigin(city.id) ? [tr('world.map.exile.origin', '原城：{0}').replace('{0}', cityName(city))] : [];
+         // 城主轉移：開關開且該城有紀錄、名字都查得到時才顯示「舊主 → 新主」
+         const transferLines = transferCardLine(WORLD_REPORT_ENABLED, this._reportView, city.id, tr('world.report.transfer.line', '{0} → {1}'));
+-        const lines = [...(lord ? [tr('world.map.card.exiledLine', '流亡君主駐此：{0}').replace('{0}', nationName(lord) ?? lord)] : []), ...noteLines, ...(transferLines ? [transferLines] : []), ...frontierLines, ...hist, ...recentEv];
++        const lines = [...(this._siege.get(city.id) ?? []), ...(lord ? [tr('world.map.card.exiledLine', '流亡君主駐此：{0}').replace('{0}', nationName(lord) ?? lord)] : []), ...noteLines, ...(transferLines ? [transferLines] : []), ...frontierLines, ...hist, ...recentEv];
+         if (this._cardHist) this._cardHist.string = lines.join('\n');
+         this._layoutCard(lines.length);
+         this._card.active = true;
+@@ -1464,7 +1466,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+ 
+     /** 語系切換：標題、按鈕、州名、城名、卡片重畫（不重建節點）。 */
+     private _onLocaleChanged(): void {
+-        if (this._title) this._title.string = tr('world.map.title', '天下大地圖');
++        this._writeTitle();
+         if (this._showLabel) this._showLabel.string = tr('world.map.seasonShow.btn', '季末演出');
+         if (this._backLabel) this._backLabel.string = tr('ui.back', '返回');
+         this._refreshAutoText?.();
+@@ -1571,6 +1573,18 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+         if (this._selected && this._card?.active) this._showCard(this._selected);
+     }
+ 
++    /** 圍城倒數與失守：城卡加行、標題改寫；都空就照舊 */
++    public setSiege(lines: Readonly<Record<string, readonly string[]>>, title: string): void {
++        this._siege = new Map(Object.entries(lines));
++        this._siegeTitle = title;
++        this._writeTitle();
++        if (this._selected && this._card?.active) this._showCard(this._selected);
++    }
++
++    private _writeTitle(): void {
++        if (this._title) this._title.string = this._siegeTitle || tr('world.map.title', '天下大地圖');
++    }
++
+     /** 資訊卡的近三季大事（城 id → 文字行）；沒給或空陣列的城不顯示該段。卡片正開著時立即更新。 */
+     public setCityRecentEvents(lines: Readonly<Record<string, readonly string[]>>): void {
+         this._recentEv = new Map(Object.entries(lines));
