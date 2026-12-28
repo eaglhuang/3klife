@@ -1,0 +1,1273 @@
+diff --git a/assets/resources/data/pow-four.json b/assets/resources/data/pow-four.json
+new file mode 100644
+index 0000000000..66de9ea062
+--- /dev/null
++++ b/assets/resources/data/pow-four.json
+@@ -0,0 +1,10 @@
++{
++  "$note": "?powFour=1 俘虜四選一（勸降／關押／斬首／放走）的數值，全部暫定。giftGold＝原招募黃金改成送禮價；送禮只加成功率，不保證成功。",
++  "giftGold": { "R": 500, "SR": 2000, "SSR": 8000 },
++  "giftRateBonus": 25,
++  "giftRateMax": 80,
++  "beheadFameLoss": { "R": 100, "SR": 300, "SSR": 500 },
++  "beheadRelationLoss": 30,
++  "grudgeFriendshipOver": 70,
++  "grudgeNamesShown": 4
++}
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 593cd14cbe..149fdc65ee 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -51,11 +51,11 @@ import { setFirstYearLineSkipSource } from '../systems/FirstYearLineSkip';
+ import { setFirstYearSaveSource } from '../systems/FirstYearText';
+ import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
+ import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
+-import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, lifeEventsOfHappening, isFirstBigWinDue, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
++import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, effectiveStrength, kinKindOf, recordLifeEncounters, lifeEventsOfHappening, isFirstBigWinDue, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
+ import type { EncounterRecord } from '../../shared/LifeSchedule';
+ import { bioUnlockNeed, type BioSection, type UnlockNeed } from '../../shared/LifeBiographyView';
+ import { encodeNewbornSnapshot, formulaNewbornSource, restoreNewborn, type NewbornBio, type NewbornParent } from '../../shared/LifeNewborn';
+-import { emptyLifeProfile, type LifeEventType, type LifeProfile, type LifeTier } from '../../shared/LifeProfileCodec';
++import { emptyLifeProfile, type LifeCause, type LifeEventType, type LifeProfile, type LifeTier } from '../../shared/LifeProfileCodec';
+ import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRelationSeeds';
+ import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifeProfileBattle';
+ import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
+@@ -255,7 +255,7 @@ import { MARRIAGE_RELATION_GAIN, MATCHMAKER_CLOSED_LABEL, bondAffinityMet, diplo
+ import { isMarriageBlocked } from '../life/LifeMarriage';
+ import {
+     becomeConfidants, dojoCandidatesOf, haveLifeChild, isLifeBondsEnabled, isLifeMourning, lifeSpouseOf, marryConfidants, normalizeLifeBonds, normalizeLifeChildren, settleLifeBirths, widowLifeBonds,
+-    type DojoCandidate, type LifeBond, type LifeBondPerson, type LifeBondReason, type LifeBirth, type LifeChild,
++    type DojoCandidate, type LifeBond, type LifeBondPerson, type LifeBondReason, type LifeBirth, type LifeChild, isKnownKinPair,
+ } from '../life/LifeBonds';
+ import {
+     emptyLifeGossip, emptyLifeStory, isEmptyLifeGossip, isEmptyLifeStory, LifeStoryCauseMemory, markGossipSeen, markLifeLetterReplied, normalizeLifeGossip, normalizeLifeStory,
+@@ -479,12 +479,13 @@ import { outingBoxBundleId, outingBoxGrantKey, type BoxRewardType } from '../out
+ import { OUTING_BOX_ALREADY_CLAIMED } from '../outing/OutingBoxGate';
+ import { firstBattleTicketClaim, FIRST_BATTLE_TICKET_AMOUNT, graduationTicketClaim, loginTicketClaim, termTicketClaims, type SupportTicketClaim } from '../systems/SupportTicketSources';
+ import { awakenHiddenFactors } from '../systems/HiddenFactorAwakening';
+-import { captiveFemaleSourceOf, createPowRecord, createPrisonState, normalizePrisonState, captureMetaFields, prisonCapacityOf, prisonYieldOneSeason, resolvePowDecision, rollFutureReturns, rollPrisonTreasureDonors, type PowDecision, type PowRecord, type PowResolution, type PrisonState } from '../systems/PrisonerOfWar';
++import { captiveFemaleSourceOf, createPowRecord, createPrisonState, normalizePrisonState, captureMetaFields, prisonCapacityOf, prisonYieldOneSeason, resolvePowDecision, rollFutureReturns, rollPrisonTreasureDonors, powRarityOf, POW_FAIL_TEXT, type PowRarity, type PowDecision, type PowRecord, type PowResolution, type PrisonState } from '../systems/PrisonerOfWar';
+ import { createFemaleSource, normalizeFemaleSource, normalizeFemaleSourcesMap, type FemaleSource } from '../systems/FemaleSource';
+ import { normalizeGachaPityBook, type GachaPityBook } from '../systems/GachaDraw';
+ import { withFamousClanBonus } from '../systems/FamousClan';
+ import { drawFemalePool, femalePoolRemainingMs, isFemalePoolRefreshDue, type PoolCandidate } from '../systems/FemalePoolRefresh';
+ import { resolvePrisonerGift, persuadeRateAfterGift, type PrisonerGiftResult } from '../systems/PrisonerGift';
++import { POW_FOUR_TUNING, beheadBlockOf, powFourFlagged, rateAfterCaptiveGift, type BeheadBlock } from '../systems/PowFour';
+ import { IMPRISONED_PERSUADE_RELATION_PENALTY, IMPRISONED_RANSOM_RELATION_GAIN, IMPRISONED_RELEASE_RELATION_GAIN, relationAfterPersuade,imprisonedPersuadeFailLine, imprisonedPersuadeLine, imprisonedRansomLine, imprisonedRansomRefusedLine, imprisonedReleaseLine, imprisonedVisitLine, ransomPriceOf, relationAfterRansom, relationAfterRelease, visitRateBonusOf, needsVisitBeforePersuade, imprisonedAlreadyJoinedLine, type ImprisonedPersuadeResult, type ImprisonedRansomResult, type ImprisonedReleaseResult } from '../systems/ImprisonedPrisoner';
+ import { persuadeRate, type PowTarget } from '../systems/PrisonerOfWar';
+ import { checkEnrollmentBeauty, type EnrollmentBeautyResult } from '../systems/nurture/EnrollmentBeautyEvent';
+@@ -6231,7 +6232,8 @@ export class GameSession implements AcademyRecordPort {
+             0,
+             visitRateBonusOf(entry.visits),
+         );
+-        const roll = Math.round(this._random() * 1000) / 10;
++        const hostile = powFourFlagged() && this.holdsGrudgeAgainstPlayer(targetUid);
++        const roll = hostile ? 100 : Math.round(this._random() * 1000) / 10;
+         if (roll < rate) {
+             const before = this._prison;
+             this._prison = { ...this._prison, prisoners: this._prison.prisoners.filter((p) => p.targetUid !== targetUid) };
+@@ -6255,7 +6257,7 @@ export class GameSession implements AcademyRecordPort {
+         if (this._autoSave && this._save) {
+             await this.save();
+         }
+-        return { ok: false, reason: 'PERSUADE_FAILED', rate, roll, line: imprisonedPersuadeFailLine(entry.targetName) };
++        return { ok: false, reason: 'PERSUADE_FAILED', rate, roll, line: hostile ? `${entry.targetName}：${POW_FAIL_TEXT.PERSUADE_GRUDGE}` : imprisonedPersuadeFailLine(entry.targetName) };
+     }
+ 
+     /**
+@@ -6328,11 +6330,157 @@ export class GameSession implements AcademyRecordPort {
+         return imprisonedRansomRefusedLine(entry.targetName, offer.nationName);
+     }
+ 
++    // ── ?powFour=1：送禮、結仇、斬首 ─────────────────────────
++
++    /** 俘虜（待處置或在牢裡）的資料 */
++    private _captiveOf(targetUid: string): { target: GeneralConfig; factionId?: string; rarity: PowRarity; name: string } | null {
++        const pending = this._prison.pending.find((p) => p.record.targetUid === targetUid);
++        if (pending) return { target: pending.target as GeneralConfig, factionId: pending.factionId, rarity: pending.record.rarity, name: pending.record.targetName };
++        const held = this._prison.prisoners.find((p) => p.targetUid === targetUid);
++        if (!held) return null;
++        // 舊存檔沒有武將快照：年齡不明，不能斬
++        const target = (held.target ?? { id: targetUid, name: held.targetName }) as GeneralConfig;
++        return { target, factionId: held.factionId, rarity: powRarityOf((target as { rarityTier?: string }).rarityTier), name: held.targetName };
++    }
++
++    private _rulerGeneralIds(): Set<string> {
++        const ids = [
++            ...Object.values(this._worldSave.worldRulers ?? {}).map((r) => r.rulerId),
++            ...Object.values(this._rivalRulerIds),
++            ...this._rivals.nations.map((n) => nationDef(n.id)?.leaderId),
++        ];
++        return new Set(ids.filter((id): id is string => !!id));
++    }
++
++    public beheadBlock(targetUid: string): BeheadBlock | null {
++        const captive = this._captiveOf(targetUid);
++        return captive ? beheadBlockOf({ id: targetUid, age: captive.target.age }, this._rulerGeneralIds()) : 'age_unknown';
++    }
++
++    /** 這個人和玩家（帶隊主將）有沒有仇 */
++    public holdsGrudgeAgainstPlayer(generalId: string): boolean {
++        const player = this._leadGeneralId;
++        if (!player) return false;
++        const season = this._clock.state.totalSeasonsElapsed;
++        return (readLifeProfile(this._lordDeeds, generalId)?.relations ?? [])
++            .some((r) => r.kind === 'grudge' && r.target === player && effectiveStrength(r, season) < 0);
++    }
++
++    /** 斬了他會和玩家結仇的人：親人、結拜、師長、學生、友誼超過門檻者。只讀 */
++    public grudgeHoldersIfSlain(victimId: string): { id: string; name: string; cause: LifeCause }[] {
++        const player = this._leadGeneralId;
++        const roster = this._roster.getAll();
++        const byId = new Map<string, GeneralConfig>();
++        for (const g of [...this._generalTemplates, ...roster]) byId.set(g.id, g);
++        const kin = this._lifeKin(roster.concat(this._generalTemplates.filter((t) => !roster.some((g) => g.id === t.id))));
++        const taughtBy = (studentId: string, mentorId: string): boolean =>
++            (byId.get(studentId)?.academyGraduateHistory ?? []).some((record) => mentorId in record.mentorBonds)
++            || this._lifeSeeds.feelingsOf(studentId).some((r) => r.kind === 'mentor' && r.target === mentorId)
++            || (readLifeProfile(this._lordDeeds, studentId)?.relations ?? []).some((r) => r.kind === 'mentor' && r.target === mentorId);
++        const causeByKin: Record<string, LifeCause> = { parent: 'P', child: 'Q', spouse: 'R', sworn: 'O', sibling: 'B', clan: 'L' };
++        const friendship = FriendshipService.getInstance();
++        const out: { id: string; name: string; cause: LifeCause }[] = [];
++        const ids = Array.from(new Set(Array.from(byId.keys()).concat(this._lifeChildren.map((c) => c.childId))));
++        for (const id of ids) {
++            const general = byId.get(id);
++            if (id === victimId || id === player || (general && isGeneralDead(general))) continue;
++            const kind = kinKindOf(kin, id, victimId) ?? (isKnownKinPair(id, victimId) ? 'sibling' : null);
++            const cause = kind ? causeByKin[kind]
++                : taughtBy(id, victimId) || taughtBy(victimId, id) || friendship.getPair(id, victimId) > POW_FOUR_TUNING.grudgeFriendshipOver ? 'F' : null;
++            if (cause) out.push({ id, name: general?.name ?? id, cause });
++        }
++        return out;
++    }
++
++    /** 斬首確認窗要列的後果 */
++    public beheadPreview(targetUid: string): { name: string; block: BeheadBlock | null; fameLoss: number; relationLoss: number; nationName: string | undefined; haters: string[] } | null {
++        const captive = this._captiveOf(targetUid);
++        if (!captive) return null;
++        const nation = captive.factionId ? this._rivals.nations.find((n) => n.id === captive.factionId) : undefined;
++        return {
++            name: captive.name,
++            block: this.beheadBlock(targetUid),
++            fameLoss: POW_FOUR_TUNING.beheadFameLoss[captive.rarity],
++            relationLoss: nation ? POW_FOUR_TUNING.beheadRelationLoss : 0,
++            nationName: nation ? nationDef(nation.id)?.name : undefined,
++            haters: this.grudgeHoldersIfSlain(targetUid).map((h) => h.name),
++        };
++    }
++
++    /** 送禮提高勸降成功率（原招募黃金）；黃金由呼叫端扣。不保證成功 */
++    public async giftCaptive(targetUid: string, gold: number): Promise<{ ok: boolean; reason?: 'GOLD_SHORT' | 'MAXED'; goldSpent: number; rate: number } | null> {
++        const pending = this._prison.pending.find((p) => p.record.targetUid === targetUid);
++        if (!powFourFlagged() || !pending || pending.record.decision !== null) return null;
++        const before = pending.record.options.persuadeRate;
++        const price = POW_FOUR_TUNING.giftGold[pending.record.rarity];
++        const rate = rateAfterCaptiveGift(before);
++        if (rate <= before) return { ok: false, reason: 'MAXED', goldSpent: 0, rate: before };
++        if (gold < price) return { ok: false, reason: 'GOLD_SHORT', goldSpent: 0, rate: before };
++        const record = { ...pending.record, options: { ...pending.record.options, persuadeRate: rate } };
++        this._prison = { ...this._prison, pending: this._prison.pending.map((p) => (p === pending ? { ...p, record } : p)) };
++        if (this._autoSave && this._save) await this.save();
++        return { ok: true, goldSpent: price, rate };
++    }
++
++    /** 斬首已關押的俘虜；不能斬回 null，不動任何資料 */
++    public async beheadImprisoned(targetUid: string): Promise<{ line: string; gearLines: string[] } | null> {
++        if (!powFourFlagged() || this.beheadBlock(targetUid) !== null) return null;
++        if (!this._prison.prisoners.some((p) => p.targetUid === targetUid) || await this._dropJoinedPrisoner(targetUid)) return null;
++        const captive = this._captiveOf(targetUid)!;
++        const gearLines = await this._executeCaptive(targetUid, captive.target, captive.factionId, captive.rarity);
++        return { line: `${captive.name} 已斬首。`, gearLines };
++    }
++
++    /** 斬首結算：離開俘虜清單、標陣亡入冊走死亡歸檔、名聲與邦交下降、親友結仇。最後存一次檔 */
++    private async _executeCaptive(targetUid: string, target: unknown, factionId: string | undefined, rarity: PowRarity, tallyId?: string): Promise<string[]> {
++        const general = target as GeneralConfig;
++        const season = this._clock.state.totalSeasonsElapsed;
++        const haters = this.grudgeHoldersIfSlain(targetUid);
++        this._prison = {
++            ...this._prison,
++            pending: this._prison.pending.filter((p) => p.record.targetUid !== targetUid),
++            prisoners: this._prison.prisoners.filter((p) => p.targetUid !== targetUid),
++        };
++        // 他身上的虎符跟著走（和放走一樣；已在我方武將手上的不動）
++        if (tallyId && this._tallyHoldings.holders[tallyId] == null) {
++            const moved = takeTallyAway(this._tallyHoldings, tallyId);
++            if (moved.ok) {
++                this._tallyHoldings = moved.state;
++                const { [tallyId]: _gone, ...rest } = this._tallyCards;
++                this._tallyCards = rest;
++                this._syncInventoryRecords();
++            }
++        }
++        // F 線裝備掉落（?gearBind=1）；沒有這支就沒有掉落
++        const gear = (this as unknown as { grantSlainGeneralGear?(r: { generalId: string; nationId: string; season: number; fame: number; cause: 'beheaded' }): string[] })
++            .grantSlainGeneralGear?.({ generalId: targetUid, nationId: factionId ?? '', season, fame: (general as { fame?: number }).fame ?? 0, cause: 'beheaded' }) ?? [];
++        const before = this._roster.getAll().slice();
++        this.enrollGenerals([{ ...general, status: GENERAL_STATUS_DEAD }]);
++        await this._archiveBattleDeaths(before, this._roster.getAll().slice());
++        const nation = factionId ? this._rivals.nations.find((n) => n.id === factionId) : undefined;
++        if (nation) {
++            this._rivals = { nations: this._rivals.nations.map((n) => (n.id === nation.id ? { ...n, relation: Math.max(-100, n.relation - POW_FOUR_TUNING.beheadRelationLoss) } : n)) };
++        }
++        this.creditFame(-POW_FOUR_TUNING.beheadFameLoss[rarity]);
++        const player = this._leadGeneralId;
++        if (player) {
++            const top = new Set(topInteractionIds(this._lordDeeds));
++            for (const hater of haters) {
++                updateLifeProfile(this._lordDeeds, hater.id, this._lifeTierOf(hater.id, top), (p) => {
++                    addLifeEvent(p, { type: 'kinDeath', season, target: targetUid });
++                    putRelation(p, { target: player, kind: 'grudge', strength: -100, cause: hater.cause, season });
++                });
++            }
++        }
++        if (this._autoSave && this._save) await this.save();
++        return gear;
++    }
++
+     /**
+      * options.askEpiphany：放走時不自動頓悟，改回 epiphanyOffer（花多少黃金），由呼叫端問過玩家，按「學」才呼叫 acceptReleaseEpiphany。
+      * 沒給時維持原行為（直接頓悟並把花費併入 goldSpent）。
+      */
+-    public async resolvePrisoner(targetUid: string, decision: PowDecision, options: { gold?: number; askEpiphany?: boolean } = {}): Promise<(PowResolution & { epiphany?: ReleaseEpiphanyTacticResult; epiphanyOffer?: { cost: number } }) | null> {
++    public async resolvePrisoner(targetUid: string, decision: PowDecision, options: { gold?: number; askEpiphany?: boolean } = {}): Promise<(PowResolution & { epiphany?: ReleaseEpiphanyTacticResult; epiphanyOffer?: { cost: number }; gearLines?: string[] }) | null> {
+         const pending = this._prison.pending.find((p) => p.record.targetUid === targetUid);
+         if (!pending) return null;
+         const resolution = resolvePowDecision(pending.record, decision, {
+@@ -6341,7 +6489,12 @@ export class GameSession implements AcademyRecordPort {
+             cityTroops: this._military.cityTroops,
+             prisonUsed: this._prison.prisoners.length,
+             prisonSlots: prisonCapacityOf(this._territoryLevel),
++            ...(powFourFlagged() ? { hostile: this.holdsGrudgeAgainstPlayer(targetUid), canBehead: this.beheadBlock(targetUid) === null } : {}),
+         });
++        if (resolution.executed) {
++            const gearLines = await this._executeCaptive(targetUid, pending.target, pending.factionId, resolution.record.rarity, pending.tallyId);
++            return { ...resolution, gearLines };
++        }
+         const others = this._prison.pending.filter((p) => p !== pending);
+         const done = resolution.joined || resolution.imprisoned || resolution.released;
+         this._prison = {
+diff --git a/assets/scripts/core/systems/PowFour.ts b/assets/scripts/core/systems/PowFour.ts
+new file mode 100644
+index 0000000000..090eed852a
+--- /dev/null
++++ b/assets/scripts/core/systems/PowFour.ts
+@@ -0,0 +1,44 @@
++// @spec-source → 使用者裁決 12/28：俘虜處置四種（勸降／關押／斬首／放走）；斬首降名聲與邦交、親友師生結仇
++/**
++ * PowFour — ?powFour=1 的俘虜四選一規則（純邏輯，不依賴 cc）。旗標關著時沒有任何呼叫端會用到這裡的數字。
++ */
++import rawTuning from '../../../resources/data/pow-four.json';
++import { isAdultAge } from '../../shared/rules/AgeGate';
++import type { PowRarity } from './PrisonerOfWar';
++import { previewSearch } from './PreviewUrl';
++
++export interface PowFourTuning {
++    giftGold: Readonly<Record<PowRarity, number>>;
++    giftRateBonus: number;
++    giftRateMax: number;
++    beheadFameLoss: Readonly<Record<PowRarity, number>>;
++    beheadRelationLoss: number;
++    grudgeFriendshipOver: number;
++    grudgeNamesShown: number;
++}
++
++export const POW_FOUR_TUNING = rawTuning as unknown as PowFourTuning;
++
++export function powFourFlagged(search: string = previewSearch()): boolean {
++    return /[?&]powFour=1(&|$)/.test(search);
++}
++
++/** 送禮後的勸降成功率：加固定值，加到上限為止；原本就高過上限的不往下扣 */
++export function rateAfterCaptiveGift(rate: number, tuning: PowFourTuning = POW_FOUR_TUNING): number {
++    return Math.max(rate, Math.min(tuning.giftRateMax, Math.round((rate + tuning.giftRateBonus) * 10) / 10));
++}
++
++export type BeheadBlock = 'ruler' | 'minor' | 'age_unknown';
++
++/** 不能斬的原因；君主與未滿 18 歲不可斬，年齡不明也不可斬 */
++export function beheadBlockOf(target: { id: string; age?: number }, rulerIds: ReadonlySet<string>): BeheadBlock | null {
++    if (rulerIds.has(target.id)) return 'ruler';
++    if (typeof target.age !== 'number' || !Number.isFinite(target.age)) return 'age_unknown';
++    return isAdultAge(target.age) ? null : 'minor';
++}
++
++export const BEHEAD_BLOCK_TEXT: Readonly<Record<BeheadBlock, string>> = {
++    ruler: '一國之君不能斬',
++    minor: '未滿 18 歲不能斬',
++    age_unknown: '年齡不明，不能斬',
++};
+diff --git a/assets/scripts/core/systems/PrisonerOfWar.ts b/assets/scripts/core/systems/PrisonerOfWar.ts
+index e8817703be..0a44dbedf7 100644
+--- a/assets/scripts/core/systems/PrisonerOfWar.ts
++++ b/assets/scripts/core/systems/PrisonerOfWar.ts
+@@ -14,7 +14,7 @@
+  * Resolve() 只回傳結果結構，由 Presenter 決定怎麼改存檔與播動畫。
+  */
+ 
+-export type PowDecision = 'persuade' | 'recruit' | 'imprison' | 'release';
++export type PowDecision = 'persuade' | 'recruit' | 'imprison' | 'release' | 'behead';
+ export type PowRarity = 'R' | 'SR' | 'SSR';
+ 
+ /** 產生俘虜需要的最小武將資料 */
+@@ -191,7 +191,7 @@ export function createPowRecord(target: PowTarget, persuader: PowPersuader, item
+ 
+ // ── 處置 ───────────────────────────────────────────────────────────────────
+ 
+-export type PowFailReason = 'PERSUADE_FAILED' | 'GOLD_SHORT' | 'CITY_TROOPS_SHORT' | 'PRISON_FULL' | 'ALREADY_DECIDED';
++export type PowFailReason = 'PERSUADE_GRUDGE' | 'BEHEAD_FORBIDDEN' | 'PERSUADE_FAILED' | 'GOLD_SHORT' | 'CITY_TROOPS_SHORT' | 'PRISON_FULL' | 'ALREADY_DECIDED';
+ 
+ export interface PowResolveContext {
+     /** 0~1 的亂數（勸降擲骰用；可注入） */
+@@ -200,6 +200,10 @@ export interface PowResolveContext {
+     cityTroops: number;
+     prisonUsed: number;
+     prisonSlots?: number;
++    /** ?powFour=1：俘虜和玩家有仇，勸降必失敗 */
++    hostile?: boolean;
++    /** ?powFour=1：不能斬（君主、未成年、年齡不明）；沒給＝不能斬 */
++    canBehead?: boolean;
+ }
+ 
+ export interface PowResolution {
+@@ -210,6 +214,8 @@ export interface PowResolution {
+     joined: boolean;
+     imprisoned: boolean;
+     released: boolean;
++    /** ?powFour=1：已斬首 */
++    executed?: boolean;
+     goldSpent: number;
+     cityTroopsSpent: number;
+     fameGained: number;
+@@ -249,6 +255,7 @@ export function resolvePowDecision(record: PowRecord, decision: PowDecision, ctx
+     }
+     switch (decision) {
+         case 'persuade': {
++            if (ctx.hostile) return resolved(record, decision, { reasons: ['PERSUADE_GRUDGE'], roll: 100 });
+             const roll = Math.round(ctx.random() * 1000) / 10;
+             const success = roll < record.options.persuadeRate;
+             return resolved(record, decision, success ? { joined: true, roll } : { reasons: ['PERSUADE_FAILED'], roll });
+@@ -266,6 +273,9 @@ export function resolvePowDecision(record: PowRecord, decision: PowDecision, ctx
+             if (ctx.prisonUsed >= slots) return resolved(record, decision, { reasons: ['PRISON_FULL'] });
+             return resolved(record, decision, { imprisoned: true });
+         }
++        case 'behead':
++            if (ctx.canBehead !== true) return resolved(record, decision, { reasons: ['BEHEAD_FORBIDDEN'] });
++            return resolved(record, decision, { executed: true });
+         case 'release':
+         default:
+             return resolved(record, 'release', { released: true, fameGained: record.options.releaseFame });
+@@ -323,6 +333,7 @@ export function powOptionLabels(record: PowRecord): Record<PowDecision, string>
+         recruit: `招募（消耗 ${record.options.recruitCost.gold} 黃金 + ${record.options.recruitCost.troops} 城市兵源）`,
+         imprison: '無期徒刑（每季獲得情報）',
+         release: `放走（獲得 ${record.options.releaseFame} 名聲）`,
++        behead: '斬首',
+     };
+ }
+ 
+@@ -332,6 +343,8 @@ export const POW_FAIL_TEXT: Readonly<Record<PowFailReason, string>> = {
+     CITY_TROOPS_SHORT: '城市兵源不足',
+     PRISON_FULL: '監獄已滿',
+     ALREADY_DECIDED: '此俘虜已處置',
++    PERSUADE_GRUDGE: '他恨你入骨，絕不投降。',
++    BEHEAD_FORBIDDEN: '這位不能斬',
+ };
+ 
+ export function powResultLine(resolution: PowResolution): string {
+@@ -341,6 +354,7 @@ export function powResultLine(resolution: PowResolution): string {
+         case 'persuade': return `${name}：主公仁義，${name} 願效死命！`;
+         case 'recruit': return `以金帛厚禮招攬 ${name}，${name} 勉強就範。`;
+         case 'imprison': return `${name} 被投入大牢，每日審訊取得情報。`;
++        case 'behead': return `${name} 已斬首。`;
+         case 'release':
+         default: return `主公義釋 ${name}，${name}：此恩必報！`;
+     }
+diff --git a/assets/scripts/ui/core/PrisonActionButtons.ts b/assets/scripts/ui/core/PrisonActionButtons.ts
+index 42fa25b048..2b39c13ce6 100644
+--- a/assets/scripts/ui/core/PrisonActionButtons.ts
++++ b/assets/scripts/ui/core/PrisonActionButtons.ts
+@@ -15,6 +15,8 @@ export interface PrisonActionButtonsOptions {
+     onRecruit: (row: number) => void;
+     onRelease: (row: number) => void;
+     onRansom: (row: number) => void;
++    /** ?powFour=1 才會顯示第四顆 */
++    onBehead?: (row: number) => void;
+ }
+ 
+ export interface PrisonActionButtons {
+@@ -25,6 +27,7 @@ interface RowButtons {
+     readonly recruit: Node;
+     readonly release: Node;
+     readonly ransom: Node;
++    readonly behead: Node | null;
+ }
+ 
+ function cloneButton(template: Node, name: string, onClick: () => void): Node {
+@@ -51,14 +54,16 @@ export function mountPrisonActionButtons(opts: PrisonActionButtonsOptions): Pris
+         const release = cloneButton(visit, `btnPrisonRelease${i}`, () => opts.onRelease(i));
+         const ransom = cloneButton(visit, `btnPrisonRansom${i}`, () => opts.onRansom(i));
+         const base = visit.position.clone();
+-        for (const n of [recruit, release, ransom]) {
++        const behead = opts.onBehead ? cloneButton(visit, `btnPrisonBehead${i}`, () => opts.onBehead?.(i)) : null;
++        for (const n of behead ? [recruit, release, ransom, behead] : [recruit, release, ransom]) {
+             visit.parent.addChild(n);
+             n.active = false;
+         }
+         recruit.setPosition(new Vec3(base.x - step, base.y, base.z));
+         release.setPosition(new Vec3(base.x - step * 2, base.y, base.z));
+         ransom.setPosition(new Vec3(base.x - step * 3, base.y, base.z));
+-        return { recruit, release, ransom };
++        behead?.setPosition(new Vec3(base.x - step * 4, base.y, base.z));
++        return { recruit, release, ransom, behead };
+     });
+ 
+     // the button's own caption is a direct child; a premium plate adds its own empty Label deeper down
+@@ -83,6 +88,11 @@ export function mountPrisonActionButtons(opts: PrisonActionButtonsOptions): Pris
+                 if (!row) return;
+                 const visible = view.actives[`prisonRow${i}`] === true;
+                 for (const n of [row.recruit, row.release, row.ransom]) n.active = visible;
++                const behead = view.texts[`prisonBeheadLabel${i}`];
++                if (row.behead) {
++                    row.behead.active = visible && behead !== undefined;
++                    if (behead !== undefined) { setLabel(row.behead, behead); paint(row.behead, view.enabled[`btnPrisonBehead${i}`] === true); }
++                }
+                 if (!visible) return;
+                 setLabel(row.recruit, view.texts[`prisonRecruitLabel${i}`] ?? '');
+                 setLabel(row.release, view.texts[`prisonReleaseLabel${i}`] ?? '');
+diff --git a/assets/scripts/ui/core/PrisonCellController.ts b/assets/scripts/ui/core/PrisonCellController.ts
+index 8b74ce5c66..6930ae7927 100644
+--- a/assets/scripts/ui/core/PrisonCellController.ts
++++ b/assets/scripts/ui/core/PrisonCellController.ts
+@@ -9,6 +9,7 @@
+  */
+ import { buildPrisonCellRows, type PrisonCellRow } from '../../core/systems/PrisonCell';
+ import type { PrisonEntry, PrisonState } from '../../core/systems/PrisonerOfWar';
++import { BEHEAD_BLOCK_TEXT, POW_FOUR_TUNING, powFourFlagged, type BeheadBlock } from '../../core/systems/PowFour';
+ import { needsVisitBeforePersuade, type ImprisonedPersuadeResult, ImprisonedRansomResult, ImprisonedReleaseResult } from '../../core/systems/ImprisonedPrisoner';
+ 
+ export const PRISON_PAGE_SIZE = 6;
+@@ -23,6 +24,14 @@ export const PRISON_TEXT = {
+     recruitBtn: '招降',
+     releaseBtn: '釋放',
+     ransomBtn: '贖金',
++    beheadBtn: '斬首',
++    beheadTitle: '斬了{name}？',
++    beheadForever: '{name}會死，不能反悔。',
++    beheadFame: '名聲 −{n}',
++    beheadRelation: '和{nation}交情 −{n}',
++    beheadHaters: '會和你結仇：{names}',
++    beheadHatersMore: '會和你結仇：{names}等 {n} 人',
++    beheadNo: '再想想',
+     prev: '上一頁',
+     next: '下一頁',
+     close: '關閉',
+@@ -48,6 +57,9 @@ export interface PrisonCellSession {
+     releaseImprisoned(targetUid: string): Promise<ImprisonedReleaseResult | null>;
+     ransomOfferOf(targetUid: string): { gold: number; nationId: string; nationName: string | undefined } | null;
+     acceptRansom(targetUid: string, grantGold: (amount: number) => void): Promise<ImprisonedRansomResult | null>;
++    /** 以下兩支只有 ?powFour=1 會用到 */
++    beheadPreview?(targetUid: string): { name: string; block: BeheadBlock | null; fameLoss: number; relationLoss: number; nationName: string | undefined; haters: string[] } | null;
++    beheadImprisoned?(targetUid: string): Promise<{ line: string; gearLines: string[] } | null>;
+ }
+ 
+ export interface PrisonCellDeps {
+@@ -56,6 +68,8 @@ export interface PrisonCellDeps {
+     readonly session: PrisonCellSession;
+     /** 贖金入帳（由畫面層接到錢包） */
+     readonly grantGold: (amount: number) => void;
++    /** 預設看網址 ?powFour=1 */
++    readonly powFour?: () => boolean;
+ }
+ 
+ export interface PrisonCellView {
+@@ -163,6 +177,29 @@ export class PrisonCellController {
+         return this._notice;
+     }
+ 
++    private get _four(): boolean { return (this._deps.powFour ?? powFourFlagged)(); }
++
++    /** 斬首確認窗的文字；不能斬回 null（原因寫進畫面通知） */
++    beheadConfirm(targetUid: string): { title: string; body: string; confirm: string; cancel: string } | null {
++        const info = this._four ? this._deps.session.beheadPreview?.(targetUid) : null;
++        if (!info) return null;
++        if (info.block) { this._notice = this._deps.translate?.(`prison.behead_${info.block}`) || BEHEAD_BLOCK_TEXT[info.block]; return null; }
++        const lines = [fill(this._text('beheadForever'), { name: info.name }), fill(this._text('beheadFame'), { n: info.fameLoss })];
++        if (info.relationLoss > 0) lines.push(fill(this._text('beheadRelation'), { nation: info.nationName ?? '', n: info.relationLoss }));
++        if (info.haters.length > 0) {
++            const names = info.haters.slice(0, POW_FOUR_TUNING.grudgeNamesShown).join('、');
++            const more = info.haters.length > POW_FOUR_TUNING.grudgeNamesShown;
++            lines.push(fill(this._text(more ? 'beheadHatersMore' : 'beheadHaters'), { names, n: info.haters.length }));
++        }
++        return { title: fill(this._text('beheadTitle'), { name: info.name }), body: lines.join('\n'), confirm: this._text('beheadBtn'), cancel: this._text('beheadNo') };
++    }
++
++    async behead(targetUid: string): Promise<string> {
++        const res = await this._deps.session.beheadImprisoned?.(targetUid);
++        this._notice = res ? [res.line, ...res.gearLines].join('　') : this._text('notFound');
++        return this._notice;
++    }
++
+     private _nameOf(targetUid: string): string {
+         return this._entries.find((p) => p.targetUid === targetUid)?.targetName ?? '';
+     }
+@@ -214,6 +251,11 @@ export class PrisonCellController {
+             enabled[`btnPrisonRecruit${i}`] = row !== undefined && this._canRecruit(row.targetUid);
+             enabled[`btnPrisonRelease${i}`] = row !== undefined;
+             enabled[`btnPrisonRansom${i}`] = row !== undefined && this._canRansom(row.targetUid);
++            if (this._four) {
++                texts[`prisonBeheadLabel${i}`] = this._text('beheadBtn');
++                // 不能斬的也讓他按：按了說原因
++                enabled[`btnPrisonBehead${i}`] = row !== undefined;
++            }
+             texts[`prisonRowName${i}`] = row?.targetName ?? '';
+             texts[`prisonRowHeld${i}`] = row
+                 ? fill(this._text('heldLine'), { v: row.seasonsHeld === null ? unknown : `${row.seasonsHeld} ${this._text('seasonUnit')}` })
+diff --git a/assets/scripts/ui/core/PrisonCellPanel.ts b/assets/scripts/ui/core/PrisonCellPanel.ts
+index c08e83549a..741a2eaa68 100644
+--- a/assets/scripts/ui/core/PrisonCellPanel.ts
++++ b/assets/scripts/ui/core/PrisonCellPanel.ts
+@@ -35,6 +35,8 @@ export interface PrisonCellPanelDeps<H extends PrisonCellHost> extends PrisonCel
+     decorate?(binder: UITemplateBinder): void;
+     /** 把彈窗移到最上層 */
+     bringToFront(node: Node): void;
++    /** ?powFour=1：斬首前的確認窗；沒給就不能斬 */
++    confirmDanger?(view: { title: string; body: string; confirm: string; cancel: string }): Promise<boolean>;
+ }
+ 
+ export class PrisonCellPanel<H extends PrisonCellHost = PrisonCellHost> {
+@@ -101,10 +103,19 @@ export class PrisonCellPanel<H extends PrisonCellHost = PrisonCellHost> {
+             onRecruit: (i) => { void this._rowAction(i, (uid) => this._controller.recruit(uid)); },
+             onRelease: (i) => { void this._rowAction(i, (uid) => this._controller.release(uid)); },
+             onRansom: (i) => { void this._rowAction(i, (uid) => this._controller.ransom(uid)); },
++            onBehead: (i) => { void this._behead(i); },
+         });
+         this._deps.decorate?.(binder);
+     }
+ 
++    private async _behead(i: number): Promise<void> {
++        const uid = this._controller.pageRows()[i]?.targetUid;
++        if (!uid) return;
++        const view = this._controller.beheadConfirm(uid);
++        if (view && await this._deps.confirmDanger?.(view)) await this._controller.behead(uid);
++        this.refresh();
++    }
++
+     /** 對目前頁第 i 列的俘虜做一件事，結束後刷新 */
+     private async _rowAction(i: number, act: (uid: string) => Promise<string>): Promise<void> {
+         const uid = this._controller.pageRows()[i]?.targetUid;
+diff --git a/assets/scripts/ui/core/PrisonerDisposalController.ts b/assets/scripts/ui/core/PrisonerDisposalController.ts
+index 89e2c7b7ee..252c10b76b 100644
+--- a/assets/scripts/ui/core/PrisonerDisposalController.ts
++++ b/assets/scripts/ui/core/PrisonerDisposalController.ts
+@@ -16,6 +16,7 @@ import { PRISONER_GIFT_AFFECTION } from '../../core/systems/PrisonerGift';
+ import { seasonFullGiftLine, seasonPartialGiftLine } from './SeasonGiftLines';
+ import { withSavesHeld } from '../../core/systems/SavesHeld';
+ import { rosterFactionDisplayName } from './FactionDisplay';
++import { BEHEAD_BLOCK_TEXT, POW_FOUR_TUNING, powFourFlagged, rateAfterCaptiveGift, type BeheadBlock } from '../../core/systems/PowFour';
+ import { settleEpiphanyOffer } from './PrisonerEpiphanyAsk';
+ import { prisonerGiftFailLine, prisonerGiftLine, PRISONER_GIFT_GOLD, type PrisonerGiftResult } from '../../core/systems/PrisonerGift';
+ import type { MilitaryReserve } from '../../core/systems/MilitaryReserve';
+@@ -33,6 +34,9 @@ export type DisposalPhase = 'choose' | 'result';
+ 
+ export const DISPOSAL_OPTIONS: readonly PowDecision[] = ['persuade', 'recruit', 'imprison', 'release'];
+ 
++/** ?powFour=1：四格依序是勸降、關押、斬首、放走（節點沿用原來四格） */
++const POW_FOUR_OPTIONS: readonly PowDecision[] = ['persuade', 'imprison', 'behead', 'release'];
++
+ /** 節點 id 後綴：persuade → Persuade */
+ const cap = (d: PowDecision): string => d.charAt(0).toUpperCase() + d.slice(1);
+ 
+@@ -56,7 +60,12 @@ export interface PrisonerDisposalDeps {
+         /** 本季還能加多少好感（每季上限） */
+         seasonFriendshipRoom?(targetUid: string): number;
+         acceptReleaseEpiphany?(supplies: number): Promise<{ suppliesSpent: number } | null>;
++        /** 以下三支只有 ?powFour=1 會用到 */
++        beheadPreview?(targetUid: string): { name: string; block: BeheadBlock | null; fameLoss: number; relationLoss: number; nationName: string | undefined; haters: string[] } | null;
++        giftCaptive?(targetUid: string, gold: number): Promise<{ ok: boolean; reason?: 'GOLD_SHORT' | 'MAXED'; goldSpent: number; rate: number } | null>;
+     };
++    /** 預設看網址 ?powFour=1 */
++    powFour?: () => boolean;
+     wallet: {
+         gold(): number;
+         spendGold(amount: number): boolean;
+@@ -128,8 +137,38 @@ export class PrisonerDisposalController {
+         this._selected = this._defaultSelection();
+     }
+ 
++    private get _four(): boolean { return (this._deps.powFour ?? powFourFlagged)(); }
++
++    /** 畫面第幾格代表哪個處置；slot 是節點沿用的原名 */
++    private _actionOf(slot: PowDecision): PowDecision {
++        return this._four ? POW_FOUR_OPTIONS[DISPOSAL_OPTIONS.indexOf(slot)] : slot;
++    }
++
++    /** 斬首確認窗的文字；選的不是斬首回 null */
++    beheadConfirm(): { title: string; body: string; confirm: string; cancel: string } | null {
++        const current = this._resolve();
++        if (this._selected !== 'behead' || !current) return null;
++        const info = this._deps.session.beheadPreview?.(current.record.targetUid);
++        if (!info) return null;
++        const lines = [this._t('prisonerDisposal.behead.forever', '{0}會死，不能反悔。', info.name), this._t('prisonerDisposal.behead.fame', '名聲 −{0}', info.fameLoss)];
++        if (info.relationLoss > 0) lines.push(this._t('prisonerDisposal.behead.relation', '和{0}交情 −{1}', info.nationName ?? '', info.relationLoss));
++        if (info.haters.length > 0) {
++            const shown = info.haters.slice(0, POW_FOUR_TUNING.grudgeNamesShown).join('、');
++            lines.push(info.haters.length > POW_FOUR_TUNING.grudgeNamesShown
++                ? this._t('prisonerDisposal.behead.haters_more', '會和你結仇：{0}等 {1} 人', shown, info.haters.length)
++                : this._t('prisonerDisposal.behead.haters', '會和你結仇：{0}', shown));
++        }
++        return {
++            title: this._t('prisonerDisposal.behead.title', '斬了{0}？', info.name),
++            body: lines.join('\n'),
++            confirm: this._t('prisonerDisposal.behead.yes', '斬首'),
++            cancel: this._t('prisonerDisposal.behead.no', '再想想'),
++        };
++    }
++
+     /** 點選一個處置；不能選的（錢不夠、監獄滿、勸降已失敗）忽略。只改選擇，不執行。 */
+-    select(decision: PowDecision): boolean {
++    select(slot: PowDecision): boolean {
++        const decision = this._actionOf(slot);
+         if (this._busy || this._phase !== 'choose') return false;
+         const current = this._resolve();
+         if (!current || !this._optionState(current, decision).enabled) return false;
+@@ -207,6 +246,8 @@ export class PrisonerDisposalController {
+     private async _gift(): Promise<PrisonerGiftResult | null> {
+         const current = this._resolve();
+         if (!current || this._phase !== 'choose') return null;
++        // 女俘虜照舊送禮（好感＋成功率）；其他人是四選一版的勸降禮
++        if (this._four && (current.target as { gender?: string }).gender !== '女') return this._giftCaptive(current);
+         const room = this._deps.session.seasonFriendshipRoom?.(current.record.targetUid) ?? PRISONER_GIFT_AFFECTION;
+         if (room > 0 && room < PRISONER_GIFT_AFFECTION && this._partialAsked !== current.record.targetUid) {
+             this._partialAsked = current.record.targetUid;
+@@ -228,6 +269,21 @@ export class PrisonerDisposalController {
+         return result;
+     }
+ 
++    private async _giftCaptive(current: PendingPrisoner): Promise<null> {
++        const done = await withSavesHeld(this._deps.session, async () => {
++            const res = await this._deps.session.giftCaptive?.(current.record.targetUid, this._deps.wallet.gold());
++            if (res?.ok) this._deps.wallet.spendGold(res.goldSpent);
++            return res ?? null;
++        });
++        if (done) {
++            this._speech = done.ok ? this._t('prisonerDisposal.gift.done', '收下了。勸降成功率 {0}%', done.rate)
++                : done.reason === 'GOLD_SHORT' ? this._t('prisonerDisposal.blocked.gold', '黃金不足')
++                    : this._t('prisonerDisposal.gift.maxed', '再送也沒有用了');
++        }
++        // 不是送禮給女俘虜，畫面層不必道謝
++        return null;
++    }
++
+     getView(): PrisonerDisposalView {
+         const list = this.pending();
+         const current = this._resolve();
+@@ -305,25 +361,30 @@ export class PrisonerDisposalController {
+             recruit: this._t('prisonerDisposal.sub.recruit', '黃金 {0}、城市兵源 {1}', record.options.recruitCost.gold, record.options.recruitCost.troops),
+             imprison: this._t('prisonerDisposal.sub.imprison', '每季情報 {0}、資源 {1}', record.options.prisonYield.intel, record.options.prisonYield.resource),
+             release: this._t('prisonerDisposal.sub.release', '名聲 +{0}', record.options.releaseFame),
++            behead: this._t('prisonerDisposal.sub.behead', '名聲下降、親友結仇'),
+         };
+         const titles: Record<PowDecision, string> = {
+             persuade: this._t('prisonerDisposal.opt.persuade', '勸降'),
+             recruit: this._t('prisonerDisposal.opt.recruit', '花錢招募'),
+             imprison: this._t('prisonerDisposal.opt.imprison', '關進監獄'),
+             release: this._t('prisonerDisposal.opt.release', '放走'),
++            behead: this._t('prisonerDisposal.opt.behead', '斬首'),
+         };
+         const confirmLabels: Record<PowDecision, string> = {
+             persuade: this._t('prisonerDisposal.go.persuade', '就勸降'),
+             recruit: this._t('prisonerDisposal.go.recruit', '就花錢招募'),
+             imprison: this._t('prisonerDisposal.go.imprison', '就關進監獄'),
+             release: this._t('prisonerDisposal.go.release', '就放走'),
++            behead: this._t('prisonerDisposal.go.behead', '就斬首'),
+         };
+-        for (const d of DISPOSAL_OPTIONS) {
+-            const st = this._optionState(current, d);
+-            texts[`opt${cap(d)}Title`] = titles[d];
+-            texts[`opt${cap(d)}Sub`] = st.blockedKey ? this._blockedText(st.blockedKey) : subs[d];
++        for (const slot of DISPOSAL_OPTIONS) {
++            const action = this._actionOf(slot);
++            const st = this._optionState(current, action);
++            const d = slot;
++            texts[`opt${cap(d)}Title`] = titles[action];
++            texts[`opt${cap(d)}Sub`] = st.blockedKey ? this._blockedText(st.blockedKey) : subs[action];
+             enabled[`btnOpt${cap(d)}`] = st.enabled;
+-            const on = this._selected === d;
++            const on = this._selected === action;
+             actives[`opt${cap(d)}Sel`] = on;
+             actives[`opt${cap(d)}Badge`] = on;
+         }
+@@ -336,6 +397,12 @@ export class PrisonerDisposalController {
+         // 只有女俘虜有禮可送；勸降失敗後翻臉，不能再送
+         actives.btnDispGift = target.gender === '女';
+         enabled.btnDispGift = actives.btnDispGift && record.decision === null && this._deps.wallet.gold() >= PRISONER_GIFT_GOLD;
++        if (this._four && target.gender !== '女') {
++            const price = POW_FOUR_TUNING.giftGold[record.rarity];
++            texts.btnDispGiftLabel = this._t('prisonerDisposal.gift', '送禮（{0} 金）', price);
++            actives.btnDispGift = record.decision === null;
++            enabled.btnDispGift = actives.btnDispGift && this._deps.wallet.gold() >= price && rateAfterCaptiveGift(record.options.persuadeRate) > record.options.persuadeRate;
++        }
+         return { targetUid: record.targetUid, phase: 'choose', selected: this._selected, texts, actives, enabled };
+     }
+ 
+@@ -353,6 +420,10 @@ export class PrisonerDisposalController {
+         const slots = prisonCapacityOf(this._deps.session.territoryLevel ?? 1);
+         const persuadeFailed = record.decision === 'persuade';
+         const open = record.decision === null || persuadeFailed;
++        if (decision === 'behead') {
++            const block = this._deps.session.beheadPreview?.(record.targetUid)?.block;
++            return block === null && open ? { enabled: true, blockedKey: null } : { enabled: false, blockedKey: block ?? null };
++        }
+         if (decision === 'persuade') {
+             return persuadeFailed ? { enabled: false, blockedKey: 'persuade' } : { enabled: record.decision === null, blockedKey: null };
+         }
+@@ -367,6 +438,7 @@ export class PrisonerDisposalController {
+ 
+     private _blockedText(key: string): string {
+         switch (key) {
++            case 'ruler': case 'minor': case 'age_unknown': return this._t(`prisonerDisposal.blocked.${key}`, BEHEAD_BLOCK_TEXT[key as BeheadBlock]);
+             case 'persuade': return this._t('prisonerDisposal.blocked.persuade', '不肯投降，不能再勸了');
+             case 'gold': return this._t('prisonerDisposal.blocked.gold', '黃金不足');
+             case 'troops': return this._t('prisonerDisposal.blocked.troops', '城市兵源不足');
+@@ -378,12 +450,14 @@ export class PrisonerDisposalController {
+         const name = res.record.targetName;
+         if (res.joined) return this._t('prisonerDisposal.res.joined', '{0}加入了', name);
+         if (res.imprisoned) return this._t('prisonerDisposal.res.imprisoned', '{0}關進監獄了', name);
++        if (res.executed) return this._t('prisonerDisposal.res.beheaded', '{0}已斬首', name);
+         return this._t('prisonerDisposal.res.released', '{0}走了', name);
+     }
+ 
+     private _resultText(res: PowResolution): string {
+         if (res.joined) return this._t('prisonerDisposal.res.joined_sub', '已經放進武將名冊，可以出征。');
+         if (res.imprisoned) return this._t('prisonerDisposal.res.imprisoned_sub', '每季會帶來情報和資源。');
++        if (res.executed) return [this._t('prisonerDisposal.res.beheaded_sub', '他的親友從此恨你。'), ...((res as { gearLines?: string[] }).gearLines ?? [])].join('\n');
+         return this._t('prisonerDisposal.res.released_sub', '名聲 +{0}。', res.fameGained);
+     }
+ 
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index bbd54e01f7..e47bd213e2 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -487,6 +487,7 @@ import { ITEM_JOB_CHANGE_ORDER, ITEM_TRIAL_TICKET } from '../../core/systems/Pla
+ import { ITEM_ORACLE_TOKEN, ITEM_WOOD } from '../../core/systems/ItemDef';
+ import { JOB_CHANGE_ORDER_OFFER } from '../../core/systems/ItemShopPricing';
+ import { PrisonerDisposalController } from '../core/PrisonerDisposalController';
++import { uiConfirm } from '../kit/UiPopup';
+ import { sceneArtPath } from '../../core/life/LifeSceneArt';
+ import { getBigImageCache } from '../../core/bigimage/BigImageLoaderCc';
+ import type { BigImageHandle } from '../../core/bigimage/BigImageCache';
+@@ -9056,6 +9057,7 @@ export class LobbyScene extends Component {
+                 },
+                 decorate: (binder) => { dressPortraitPopup(binder, ['btnClosePrison', 'btnPrisonPrev', 'btnPrisonNext', ...Array.from({ length: PRISON_PAGE_SIZE }, (_, i) => `btnPrisonVisit${i}`)]); },
+                 bringToFront: (node) => this._bringNodeToFront(node),
++                confirmDanger: (view) => this._confirmBehead(view),
+             });
+         }
+         return this._prisonCell;
+@@ -9100,6 +9102,13 @@ export class LobbyScene extends Component {
+         }, offer).catch((error) => UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 戰勝頓悟失敗', error));
+     }
+ 
++    /** 斬首不能反悔：先問一次，預設鈕是取消 */
++    private async _confirmBehead(view: { title: string; body: string; confirm: string; cancel: string }): Promise<boolean> {
++        const root = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
++        const text = (literal: string): { literal: string } => ({ literal });
++        return await uiConfirm(root, { key: 'prisoner.behead', tone: 'danger', title: text(view.title), body: text(view.body), confirm: text(view.confirm), cancel: text(view.cancel) }) === 'confirm';
++    }
++
+     private async _mountPrisonerPopup(): Promise<void> {
+         const gacha = this._localGachaService;
+         const prisoner = new PrisonerDisposalController({
+@@ -9139,7 +9148,11 @@ export class LobbyScene extends Component {
+             act('btnOptRelease', () => { prisoner.select('release'); }),
+             act('btnDispGift', () => this._onClickPrisonerGift()),
+             act('btnDispPrimary', async () => {
+-                if (prisoner.phase === 'choose') { await prisoner.confirm(); return; }
++                if (prisoner.phase === 'choose') {
++                    const danger = prisoner.beheadConfirm();
++                    if (!danger || await this._confirmBehead(danger)) await prisoner.confirm();
++                    return;
++                }
+                 if (!prisoner.next()) this._closePrisonerPopup();
+             }),
+             act('btnDispSecondary', () => {
+diff --git a/i18n-requests/dc-67-pow-four.json b/i18n-requests/dc-67-pow-four.json
+new file mode 100644
+index 0000000000..d759f771a8
+--- /dev/null
++++ b/i18n-requests/dc-67-pow-four.json
+@@ -0,0 +1,208 @@
++{
++  "task": "dc-67-pow-four",
++  "requests": [
++    {
++      "key": "prison.beheadBtn",
++      "zhTW": "斬首",
++      "screen": "prison",
++      "maxWidth": 8,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prison.beheadFame",
++      "zhTW": "名聲 −{n}",
++      "screen": "prison",
++      "maxWidth": 8,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prison.beheadForever",
++      "zhTW": "{name}會死，不能反悔。",
++      "screen": "prison",
++      "maxWidth": 14,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prison.beheadHaters",
++      "zhTW": "會和你結仇：{names}",
++      "screen": "prison",
++      "maxWidth": 13,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prison.beheadHatersMore",
++      "zhTW": "會和你結仇：{names}等 {n} 人",
++      "screen": "prison",
++      "maxWidth": 20,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prison.beheadNo",
++      "zhTW": "再想想",
++      "screen": "prison",
++      "maxWidth": 8,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prison.beheadRelation",
++      "zhTW": "和{nation}交情 −{n}",
++      "screen": "prison",
++      "maxWidth": 16,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prison.beheadTitle",
++      "zhTW": "斬了{name}？",
++      "screen": "prison",
++      "maxWidth": 9,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prison.behead_age_unknown",
++      "zhTW": "年齡不明，不能斬",
++      "screen": "prison",
++      "maxWidth": 8,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prison.behead_minor",
++      "zhTW": "未滿 18 歲不能斬",
++      "screen": "prison",
++      "maxWidth": 10,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prison.behead_ruler",
++      "zhTW": "一國之君不能斬",
++      "screen": "prison",
++      "maxWidth": 8,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prisonerDisposal.behead.fame",
++      "zhTW": "名聲 −{0}",
++      "screen": "prison",
++      "maxWidth": 8,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prisonerDisposal.behead.forever",
++      "zhTW": "{0}會死，不能反悔。",
++      "screen": "prison",
++      "maxWidth": 11,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prisonerDisposal.behead.haters",
++      "zhTW": "會和你結仇：{0}",
++      "screen": "prison",
++      "maxWidth": 9,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prisonerDisposal.behead.haters_more",
++      "zhTW": "會和你結仇：{0}等 {1} 人",
++      "screen": "prison",
++      "maxWidth": 16,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prisonerDisposal.behead.no",
++      "zhTW": "再想想",
++      "screen": "prison",
++      "maxWidth": 8,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prisonerDisposal.behead.relation",
++      "zhTW": "和{0}交情 −{1}",
++      "screen": "prison",
++      "maxWidth": 11,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prisonerDisposal.behead.title",
++      "zhTW": "斬了{0}？",
++      "screen": "prison",
++      "maxWidth": 8,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prisonerDisposal.behead.yes",
++      "zhTW": "斬首",
++      "screen": "prison",
++      "maxWidth": 8,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prisonerDisposal.blocked.age_unknown",
++      "zhTW": "年齡不明，不能斬",
++      "screen": "prison",
++      "maxWidth": 8,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prisonerDisposal.blocked.minor",
++      "zhTW": "未滿 18 歲不能斬",
++      "screen": "prison",
++      "maxWidth": 10,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prisonerDisposal.blocked.ruler",
++      "zhTW": "一國之君不能斬",
++      "screen": "prison",
++      "maxWidth": 8,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prisonerDisposal.gift.done",
++      "zhTW": "收下了。勸降成功率 {0}%",
++      "screen": "prison",
++      "maxWidth": 14,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prisonerDisposal.gift.maxed",
++      "zhTW": "再送也沒有用了",
++      "screen": "prison",
++      "maxWidth": 8,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prisonerDisposal.go.behead",
++      "zhTW": "就斬首",
++      "screen": "prison",
++      "maxWidth": 8,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prisonerDisposal.opt.behead",
++      "zhTW": "斬首",
++      "screen": "prison",
++      "maxWidth": 8,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prisonerDisposal.res.beheaded",
++      "zhTW": "{0}已斬首",
++      "screen": "prison",
++      "maxWidth": 8,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prisonerDisposal.res.beheaded_sub",
++      "zhTW": "他的親友從此恨你。",
++      "screen": "prison",
++      "maxWidth": 9,
++      "note": "?powFour=1 俘虜四選一"
++    },
++    {
++      "key": "prisonerDisposal.sub.behead",
++      "zhTW": "名聲下降、親友結仇",
++      "screen": "prison",
++      "maxWidth": 9,
++      "note": "?powFour=1 俘虜四選一"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/i18n-requests/dc-67-pow-four.translations.json b/i18n-requests/dc-67-pow-four.translations.json
+new file mode 100644
+index 0000000000..aa12d4b5b1
+--- /dev/null
++++ b/i18n-requests/dc-67-pow-four.translations.json
+@@ -0,0 +1,99 @@
++{
++  "task": "dc-67-pow-four",
++  "note": "?powFour=1 俘虜四選一",
++  "translations": {
++    "zh-CN": {
++      "prison.beheadBtn": "斩首",
++      "prison.beheadFame": "名声 −{n}",
++      "prison.beheadForever": "{name}会死，不能反悔。",
++      "prison.beheadHaters": "会和你结仇：{names}",
++      "prison.beheadHatersMore": "会和你结仇：{names}等 {n} 人",
++      "prison.beheadNo": "再想想",
++      "prison.beheadRelation": "和{nation}交情 −{n}",
++      "prison.beheadTitle": "斩了{name}？",
++      "prison.behead_age_unknown": "年龄不明，不能斩",
++      "prison.behead_minor": "未满 18 岁不能斩",
++      "prison.behead_ruler": "一国之君不能斩",
++      "prisonerDisposal.behead.fame": "名声 −{0}",
++      "prisonerDisposal.behead.forever": "{0}会死，不能反悔。",
++      "prisonerDisposal.behead.haters": "会和你结仇：{0}",
++      "prisonerDisposal.behead.haters_more": "会和你结仇：{0}等 {1} 人",
++      "prisonerDisposal.behead.no": "再想想",
++      "prisonerDisposal.behead.relation": "和{0}交情 −{1}",
++      "prisonerDisposal.behead.title": "斩了{0}？",
++      "prisonerDisposal.behead.yes": "斩首",
++      "prisonerDisposal.blocked.age_unknown": "年龄不明，不能斩",
++      "prisonerDisposal.blocked.minor": "未满 18 岁不能斩",
++      "prisonerDisposal.blocked.ruler": "一国之君不能斩",
++      "prisonerDisposal.gift.done": "收下了。劝降成功率 {0}%",
++      "prisonerDisposal.gift.maxed": "再送也没有用了",
++      "prisonerDisposal.go.behead": "就斩首",
++      "prisonerDisposal.opt.behead": "斩首",
++      "prisonerDisposal.res.beheaded": "{0}已斩首",
++      "prisonerDisposal.res.beheaded_sub": "他的亲友从此恨你。",
++      "prisonerDisposal.sub.behead": "名声下降、亲友结仇"
++    },
++    "en": {
++      "prison.beheadBtn": "Execute",
++      "prison.beheadFame": "Fame −{n}",
++      "prison.beheadForever": "{name} will die. This cannot be undone.",
++      "prison.beheadHaters": "Will hate you: {names}",
++      "prison.beheadHatersMore": "Will hate you: {names} ({n} in all)",
++      "prison.beheadNo": "Not yet",
++      "prison.beheadRelation": "Relations with {nation} −{n}",
++      "prison.beheadTitle": "Execute {name}?",
++      "prison.behead_age_unknown": "Age unknown: cannot be executed",
++      "prison.behead_minor": "Anyone under 18 cannot be executed",
++      "prison.behead_ruler": "A ruler cannot be executed",
++      "prisonerDisposal.behead.fame": "Fame −{0}",
++      "prisonerDisposal.behead.forever": "{0} will die. This cannot be undone.",
++      "prisonerDisposal.behead.haters": "Will hate you: {0}",
++      "prisonerDisposal.behead.haters_more": "Will hate you: {0} ({1} in all)",
++      "prisonerDisposal.behead.no": "Not yet",
++      "prisonerDisposal.behead.relation": "Relations with {0} −{1}",
++      "prisonerDisposal.behead.title": "Execute {0}?",
++      "prisonerDisposal.behead.yes": "Execute",
++      "prisonerDisposal.blocked.age_unknown": "Age unknown: cannot be executed",
++      "prisonerDisposal.blocked.minor": "Under 18: cannot be executed",
++      "prisonerDisposal.blocked.ruler": "A ruler cannot be executed",
++      "prisonerDisposal.gift.done": "Accepted. Persuade chance {0}%",
++      "prisonerDisposal.gift.maxed": "More gifts will not help",
++      "prisonerDisposal.go.behead": "Execute",
++      "prisonerDisposal.opt.behead": "Execute",
++      "prisonerDisposal.res.beheaded": "{0} was executed",
++      "prisonerDisposal.res.beheaded_sub": "Those close to them now hate you.",
++      "prisonerDisposal.sub.behead": "Lose fame; their friends and kin hate you"
++    },
++    "ja": {
++      "prison.beheadBtn": "斬首",
++      "prison.beheadFame": "名声 −{n}",
++      "prison.beheadForever": "{name}は死にます。取り消せません。",
++      "prison.beheadHaters": "恨みを持つ者：{names}",
++      "prison.beheadHatersMore": "恨みを持つ者：{names}ら {n} 人",
++      "prison.beheadNo": "考え直す",
++      "prison.beheadRelation": "{nation}との関係 −{n}",
++      "prison.beheadTitle": "{name}を斬りますか？",
++      "prison.behead_age_unknown": "年齢不明のため斬れません",
++      "prison.behead_minor": "18歳未満は斬れません",
++      "prison.behead_ruler": "君主は斬れません",
++      "prisonerDisposal.behead.fame": "名声 −{0}",
++      "prisonerDisposal.behead.forever": "{0}は死にます。取り消せません。",
++      "prisonerDisposal.behead.haters": "恨みを持つ者：{0}",
++      "prisonerDisposal.behead.haters_more": "恨みを持つ者：{0}ら {1} 人",
++      "prisonerDisposal.behead.no": "考え直す",
++      "prisonerDisposal.behead.relation": "{0}との関係 −{1}",
++      "prisonerDisposal.behead.title": "{0}を斬りますか？",
++      "prisonerDisposal.behead.yes": "斬首",
++      "prisonerDisposal.blocked.age_unknown": "年齢不明のため斬れません",
++      "prisonerDisposal.blocked.minor": "18歳未満は斬れません",
++      "prisonerDisposal.blocked.ruler": "君主は斬れません",
++      "prisonerDisposal.gift.done": "受け取った。勧降の成功率 {0}%",
++      "prisonerDisposal.gift.maxed": "これ以上贈っても効果はありません",
++      "prisonerDisposal.go.behead": "斬首する",
++      "prisonerDisposal.opt.behead": "斬首",
++      "prisonerDisposal.res.beheaded": "{0}を斬りました",
++      "prisonerDisposal.res.beheaded_sub": "親しい者たちはあなたを恨みます。",
++      "prisonerDisposal.sub.behead": "名声が下がり、縁者に恨まれる"
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/tests/PowFour.test.ts b/tests/PowFour.test.ts
+new file mode 100644
+index 0000000000..1d47f798df
+--- /dev/null
++++ b/tests/PowFour.test.ts
+@@ -0,0 +1,153 @@
++// @spec-source → ?powFour=1 俘虜四選一：送禮加成功率、斬首後果與結仇、不能斬的人、關著時行為不變
++import { TestSuite, assert } from './TestRunner';
++import { createPowRecord, resolvePowDecision } from '../assets/scripts/core/systems/PrisonerOfWar';
++import { POW_FOUR_TUNING, beheadBlockOf, powFourFlagged, rateAfterCaptiveGift } from '../assets/scripts/core/systems/PowFour';
++import { PrisonerDisposalController } from '../assets/scripts/ui/core/PrisonerDisposalController';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++const record = () => createPowRecord({ id: 'foe', name: '敵將', loyalty: 60, rarityTier: 'epic' }, { cha: 50 })!;
++const ctx = { random: () => 0.0, gold: 0, cityTroops: 0, prisonUsed: 0 };
++
++function disposal(powFour: boolean, age: number | undefined, blocked: 'ruler' | 'minor' | 'age_unknown' | null) {
++    const pending = [{ record: record(), target: { id: 'foe', name: '敵將', ...(age === undefined ? {} : { age }) } }];
++    return new PrisonerDisposalController({
++        session: {
++            prison: { pending, prisoners: [], slots: 3, fame: 0, intel: 0, released: [] },
++            military: { cityTroops: 0 } as never,
++            resolvePrisoner: async () => null,
++            giftPrisoner: async () => ({ ok: false, reason: 'GOLD_SHORT' }) as never,
++            beheadPreview: () => ({ name: '敵將', block: blocked, fameLoss: 300, relationLoss: 30, nationName: '魏', haters: ['甲', '乙', '丙', '丁', '戊'] }),
++        },
++        wallet: { gold: () => 5000, spendGold: () => true },
++        powFour: () => powFour,
++    });
++}
++
++const person = (id: string, age: number, extra: object = {}): GeneralConfig =>
++    ({ id, name: `${id}名`, gender: '男', faction: 'wei', age, cha: 60, luk: 30, int: 70, pol: 50, rarityTier: 'epic', ...extra }) as unknown as GeneralConfig;
++
++async function withFlag(body: (session: GameSession, store: MemoryStorageAdapter) => Promise<void>): Promise<void> {
++    const host = globalThis as { location?: { search?: string } };
++    const old = host.location;
++    host.location = { search: '?powFour=1' };
++    setPreviewUrlSwitches(true);
++    try {
++        const session = new GameSession();
++        const store = new MemoryStorageAdapter();
++        session.setRosterStore(new InMemoryRosterStore([]));
++        session.setSaveService(new PlayerSaveService(store));
++        session.setRandomSource(() => 0.0);
++        session.startNewGame(20261105);
++        session.setRandomSource(() => 0.0);
++        await body(session, store);
++    } finally {
++        setPreviewUrlSwitches(false);
++        host.location = old;
++        FriendshipService.getInstance().loadPairs({});
++    }
++}
++
++export function createPowFourSuite(): TestSuite {
++    const suite = new TestSuite('PowFour (俘虜四選一)');
++
++    suite.test('旗標只認 powFour=1', () => {
++        assert.isFalse(powFourFlagged(''));
++        assert.isFalse(powFourFlagged('?powFour=10'));
++        assert.isTrue(powFourFlagged('?a=1&powFour=1'));
++    });
++
++    suite.test('送禮只加成功率、有上限、高過上限不往下扣', () => {
++        assert.equals(10 + POW_FOUR_TUNING.giftRateBonus, rateAfterCaptiveGift(10));
++        assert.equals(POW_FOUR_TUNING.giftRateMax, rateAfterCaptiveGift(POW_FOUR_TUNING.giftRateMax - 1));
++        assert.equals(95, rateAfterCaptiveGift(95));
++    });
++
++    suite.test('君主、未滿 18、年齡不明都不能斬', () => {
++        const rulers = new Set(['lord']);
++        assert.equals('ruler', beheadBlockOf({ id: 'lord', age: 40 }, rulers));
++        assert.equals('minor', beheadBlockOf({ id: 'a', age: 17 }, rulers));
++        assert.equals('age_unknown', beheadBlockOf({ id: 'a' }, rulers));
++        assert.equals(null, beheadBlockOf({ id: 'a', age: 18 }, rulers));
++        assert.isFalse(resolvePowDecision(record(), 'behead', ctx).ok, '沒說能斬就不能斬');
++        assert.isTrue(resolvePowDecision(record(), 'behead', { ...ctx, canBehead: true }).executed === true);
++    });
++
++    suite.test('有仇的俘虜勸降必失敗，之後仍可關押或放走', () => {
++        const out = resolvePowDecision(record(), 'persuade', { ...ctx, hostile: true });
++        assert.equals('PERSUADE_GRUDGE', out.reasons.join());
++        assert.isFalse(out.joined);
++        assert.isTrue(resolvePowDecision(out.record, 'release', ctx).released);
++    });
++
++    suite.test('畫面四格：開著是勸降、關押、斬首、放走；關著照舊有花錢招募', () => {
++        const on = disposal(true, 30, null);
++        on.open();
++        const texts = on.getView().texts;
++        assert.equals('勸降,關進監獄,斬首,放走', [texts.optPersuadeTitle, texts.optRecruitTitle, texts.optImprisonTitle, texts.optReleaseTitle].join());
++        const off = disposal(false, 30, null);
++        off.open();
++        assert.equals('花錢招募', off.getView().texts.optRecruitTitle);
++        assert.equals(null, off.beheadConfirm());
++    });
++
++    suite.test('斬首確認窗寫出代價與結仇名單；不能斬的選不到', () => {
++        const on = disposal(true, 30, null);
++        on.open();
++        assert.isTrue(on.select('imprison'));
++        const confirm = on.beheadConfirm()!;
++        assert.isTrue(confirm.body.includes('名聲 −300') && confirm.body.includes('和魏交情 −30'));
++        assert.isTrue(confirm.body.includes('甲、乙、丙、丁等 5 人'), confirm.body);
++        const minor = disposal(true, 16, 'minor');
++        minor.open();
++        assert.isFalse(minor.select('imprison'));
++        assert.equals('未滿 18 歲不能斬', minor.getView().texts.optImprisonSub);
++    });
++
++    suite.test('斬首整段：陣亡入冊、名聲與邦交下降、好友結仇且勸降必失敗，讀檔後仍在', () => withFlag(async (session, store) => {
++        const lead = person('me', 30, { faction: 'player' });
++        await session.addGenerals([lead]);
++        assert.isTrue(await session.setLeadGeneral('me'));
++        session.setGeneralTemplates([person('foe', 30), person('friend', 30), person('kid', 15), person('stranger', 30)]);
++        FriendshipService.getInstance().loadPairs({ 'foe|friend': 80, 'foe|kid': 90, 'foe|stranger': 70 });
++        session.creditFame(1000);
++        await session.capturePrisoner(person('foe', 30), undefined);
++        assert.equals('friend,kid', session.grudgeHoldersIfSlain('foe').map((h) => h.id).sort().join());
++        const before = session.fame;
++        const out = await session.resolvePrisoner('foe', 'behead');
++        assert.isTrue(out!.executed === true);
++        assert.equals(0, session.prison.pending.length);
++        assert.equals('dead', session.roster.find((g) => g.id === 'foe')?.status);
++        assert.equals(before - POW_FOUR_TUNING.beheadFameLoss.SR, session.fame);
++        assert.isTrue(session.holdsGrudgeAgainstPlayer('friend') && session.holdsGrudgeAgainstPlayer('kid'));
++        assert.isFalse(session.holdsGrudgeAgainstPlayer('stranger'), '友誼剛好 70 不算');
++
++        const again = new GameSession();
++        again.setRosterStore(new InMemoryRosterStore([]));
++        again.setSaveService(new PlayerSaveService(store));
++        await again.load();
++        again.setRandomSource(() => 0.0);
++        assert.isTrue(again.holdsGrudgeAgainstPlayer('friend'), '讀檔後仇沒了');
++        await again.capturePrisoner(person('friend', 30));
++        const tried = await again.resolvePrisoner('friend', 'persuade');
++        assert.equals('PERSUADE_GRUDGE', tried!.reasons.join());
++    }));
++
++    suite.test('送禮扣價後寫回成功率；未成年俘虜不能斬', () => withFlag(async (session) => {
++        await session.capturePrisoner(person('boy', 16));
++        const rate = session.prison.pending[0].record.options.persuadeRate;
++        const gift = await session.giftCaptive('boy', 99999);
++        assert.equals(POW_FOUR_TUNING.giftGold.SR, gift!.goldSpent);
++        assert.equals(rateAfterCaptiveGift(rate), session.prison.pending[0].record.options.persuadeRate);
++        assert.equals('minor', session.beheadBlock('boy'));
++        const out = await session.resolvePrisoner('boy', 'behead');
++        assert.equals('BEHEAD_FORBIDDEN', out!.reasons.join());
++        assert.equals(1, session.prison.pending.length);
++    }));
++
++    return suite;
++}
