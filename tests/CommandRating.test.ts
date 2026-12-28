@@ -5,7 +5,7 @@ import { Label, Node, UITransform } from 'cc';
 import { assert, TestSuite } from './TestRunner';
 import { withNodes } from './UiKit.test';
 import {
-    COMMAND_GRADES, COMMAND_TROOPS, commandGradeOf, commandScore, rateCommand, type CommandTally,
+    COMMAND_GRADES, COMMAND_TROOPS, commandGradeOf, commandMultiplier, commandTroopInputOf, commandScore, rateCommand, type CommandTally,
 } from '../assets/scripts/core/systems/CommandRatingSource';
 import {
     COMMAND_REASON_ZH, commandChipSplit, commandChipText, commandDeckOf, commandRatingEnabled, commandReasonLine,
@@ -15,7 +15,13 @@ import { bindHeldTallyInstances, buildTallyCardCatalog } from '../assets/scripts
 import { screenCssScale } from '../assets/scripts/shared/ReadableFontSize';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { Weather } from '../assets/scripts/shared/CommonEnums';
-import { TROOP_COMMAND_CONFIG, TROOP_COMMAND_SOURCE_IDS, type TroopCommandConfig } from '../assets/scripts/core/systems/TroopCommandBonus';
+import { TROOP_COMMAND_CONFIG, TROOP_COMMAND_SOURCE_IDS, calculateTroopCommandMultiplier, type TroopCommandConfig } from '../assets/scripts/core/systems/TroopCommandBonus';
+import { setTroopCommandConfigOverride, setTroopCommandOverride } from '../assets/scripts/core/config/TroopCommandSwitch';
+import { troopCommandInputOfGeneral } from '../assets/scripts/battle/shared/TroopCommandInputs';
+import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
+import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
+import { Faction } from '../assets/scripts/core/config/Constants';
+import { services } from '../assets/scripts/core/managers/ServiceLoader';
 import generals from '../assets/resources/data/generals.json';
 import landscape from '../assets/resources/ui-spec/layouts/sortie-setup-main.json';
 import portrait from '../assets/resources/ui-spec/layouts/sortie-setup-main.portrait.json';
@@ -219,17 +225,38 @@ export function createCommandRatingSuite(): TestSuite {
         }
     });
 
-    suite.test('統軍加成：權重調大後分數與等級往上、原因列得出；公式已算的來源不重複加', () => {
-        const g = sample();
-        const ctx = { troopCommand: weighted(1), troopInput: { academyGrade: 'S' } };
+    suite.test('統軍加成：權重調大後分數與等級往上、原因列得出', () => {
+        const g = { ...sample(), troopInput: { academyGrade: 'S', equipGain: 600, meritCount: 10 } };
+        const ctx = { troopCommand: weighted(1) };
         assert.isTrue(commandScore(g, 'infantry', ctx) > commandScore(g, 'infantry') * 1.29, '沒乘到總上限 0.3');
         const before = rateCommand(g, 'infantry');
         const after = rateCommand(g, 'infantry', ctx);
         assert.isTrue(COMMAND_GRADES.indexOf(after.grade) < COMMAND_GRADES.indexOf(before.grade), `等級沒變 ${before.grade}→${after.grade}`);
         assert.isTrue(after.reasons.some((r) => r.key === 'troop_command' && r.sign === 1));
-        const repeated = { troopCommand: weighted(1), troopInput: { stats: { str: 100 }, aptitude: 'S', tally: { quality: 'UR', star: 5 } } };
-        const bare = { ...g, generalFame: 0, generalRank: 0, tacticSlots: [], inheritedUltimates: [] };
-        assert.equals(commandScore(bare, 'infantry'), commandScore(bare, 'infantry', repeated));
+    });
+
+    suite.test('評價用的輸入＝戰場用的輸入：同一份開戰設定，逐欄與乘數都一致', () => {
+        const lobby = { academyGrade: 'A', equipGain: 171, meritCount: 4 };
+        const cfg = weighted(0.02);
+        setTroopCommandOverride(true);
+        setTroopCommandConfigOverride(cfg);
+        try {
+            services().initialize();
+            for (const base of (generals as unknown as GeneralConfig[]).slice(0, 20)) {
+                const config = { ...base, faction: Faction.Player, generalFame: 300, generalRank: 2, vitality: 60, troopInput: lobby } as GeneralConfig;
+                const battle = new BattleController();
+                battle.initBattle(new GeneralUnit(config), new GeneralUnit({ ...config, id: 'enemy', faction: Faction.Enemy }));
+                assert.equals(battle.troopCommandMultiplierOf(Faction.Player), commandMultiplier(base, { troopCommand: cfg, battleConfig: config }), base.id);
+                assert.equals(JSON.stringify(troopCommandInputOfGeneral(new GeneralUnit(config))), JSON.stringify(commandTroopInputOf(config)));
+                const input = commandTroopInputOf(config);
+                assert.equals(3, input.rank, '官階換算沿用戰場的舊值＋1');
+                assert.equals('A', input.academyGrade ?? '');
+                assert.isTrue(commandMultiplier(base, { troopCommand: cfg, battleConfig: config }) === calculateTroopCommandMultiplier(input, cfg).multiplier);
+            }
+        } finally {
+            setTroopCommandOverride(null);
+            setTroopCommandConfigOverride(null);
+        }
     });
 
     suite.test('大廳接線：開關開著時出征編制掛上小牌、敵將顯示問號；沒有主將就收掉', () => withNodes(() => {
@@ -249,7 +276,11 @@ export function createCommandRatingSuite(): TestSuite {
                 return request === 'cc/env' ? { DEV: false, EDITOR: false, PREVIEW: true } : load.call(this, request, ...rest);
             };
             paths.forEach((p) => { delete require.cache[p]; });
-            g.location = { search: '?commandRating=1&troopCommand=1' };
+            g.location = { search: '?commandRating=1' };
+            setTroopCommandOverride(true);
+            const session = services().session as unknown as { getBattleConfig: (id: string, faction: unknown) => GeneralConfig | null };
+            const asked: string[] = [];
+            session.getBattleConfig = (id) => { asked.push(id); return null; };
             // eslint-disable-next-line @typescript-eslint/no-require-imports
             const lobby = require(paths[0]) as { refreshCommandRating: (ctx: unknown) => void };
             const host = new Node('Canvas'); host.addComponent(UITransform).setContentSize(1280, 720);
@@ -265,6 +296,7 @@ export function createCommandRatingSuite(): TestSuite {
             lobby.refreshCommandRating(ctx);
             const chips = (node: Node): Node[] => node.children.reduce<Node[]>(
                 (out, c) => out.concat(c.name.startsWith('UiButton:') && c.active ? [c] : [], chips(c)), []);
+            assert.equals(sample().id, asked.join(), '統軍輸入要走開戰設定 getBattleConfig');
             assert.equals(1, chips(host).length, '小牌沒掛上');
             assert.isTrue(sub.string.includes('？'), '敵將沒有顯示問號');
             commander = null;
@@ -273,6 +305,8 @@ export function createCommandRatingSuite(): TestSuite {
         } finally {
             Module._load = load;
             g.location = oldLocation;
+            setTroopCommandOverride(null);
+            delete (services().session as unknown as { getBattleConfig?: unknown }).getBattleConfig;
             paths.forEach((p, i) => { if (cached[i]) require.cache[p] = cached[i]; else delete require.cache[p]; });
         }
     }));

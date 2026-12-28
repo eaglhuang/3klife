@@ -7,7 +7,7 @@
  */
 import table from '../../../resources/data/command-grade.provisional.json';
 import troops from '../../../resources/data/troops.json';
-import type { GeneralConfig } from '../models/GeneralUnit';
+import { GeneralUnit, type GeneralConfig } from '../models/GeneralUnit';
 import { agePhaseOf } from '../models/GeneralGrowth';
 import type { TallyAffinityProfile } from '../../shared/TallyCardContract';
 import { troopGradeOf, type AptitudeProfile } from './BattleAptitude';
@@ -19,6 +19,7 @@ import {
 import { battleView } from './StatLayers';
 import { resolveTallyDeployMod, toTallyCommander } from './TallyDeployAffinity';
 import { calculateTroopCommandMultiplier, type TroopCommandConfig, type TroopCommandInput } from './TroopCommandBonus';
+import { troopCommandInputOfGeneral } from '../../battle/shared/TroopCommandInputs';
 
 export const COMMAND_GRADES = ['UR', 'SSS', 'SS', 'S', 'A', 'B', 'C', 'D', 'E', 'F'] as const;
 export type CommandGrade = typeof COMMAND_GRADES[number];
@@ -51,8 +52,8 @@ export interface CommandContext {
     weather?: string | null;
     /** 統軍加成的權重表；沒給就不算（等同加成 0） */
     troopCommand?: TroopCommandConfig | null;
-    /** 呼叫端知道、武將資料上沒有的來源（學府評級、裝備、戰功稱號…） */
-    troopInput?: TroopCommandInput;
+    /** 開戰用的武將設定（session.getBattleConfig，帶大廳組好的 troopInput）；沒給就用傳入的武將 */
+    battleConfig?: GeneralConfig | null;
 }
 
 /** 公式用的兵種代號（槍兵在公式裡叫 PIKE） */
@@ -99,19 +100,17 @@ function partsOf(source: GeneralConfig, troop: CommandTroop, ctx: CommandContext
 }
 
 /**
- * 統軍加成乘數。公式裡已經算過的（六圍、適性、虎符）不再餵，免得重複加。
- * 係數全 0 時恰為 1，分數逐位元不變。
+ * 統軍輸入：和戰場完全同一條路（開戰設定 → GeneralUnit → troopCommandInputOfGeneral）。
+ * 哪些來源要帶、官階怎麼換算都在戰場端那一處，這裡不另算。
  */
-function commandMultiplier(source: GeneralConfig, ctx: CommandContext): number {
+export function commandTroopInputOf(config: GeneralConfig): TroopCommandInput {
+    return troopCommandInputOfGeneral(new GeneralUnit(config));
+}
+
+/** 統軍加成乘數；係數全 0 時恰為 1，分數逐位元不變 */
+export function commandMultiplier(source: GeneralConfig, ctx: CommandContext): number {
     if (!ctx.troopCommand) return 1;
-    return calculateTroopCommandMultiplier({
-        tacticCount: source.tacticSlots?.length,
-        ultimateCount: source.inheritedUltimates?.length,
-        fame: source.generalFame,
-        rank: source.generalRank,
-        ...ctx.troopInput,
-        stats: null, aptitude: null, tally: null,
-    }, ctx.troopCommand).multiplier;
+    return calculateTroopCommandMultiplier(commandTroopInputOf(ctx.battleConfig ?? source), ctx.troopCommand).multiplier;
 }
 
 /** 分數（只供分級與分布檢查，畫面不顯示） */
