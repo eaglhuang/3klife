@@ -1,0 +1,401 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index c7ee764af..646a099a0 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -7306,6 +7306,9 @@ export class GameSession implements AcademyRecordPort {
+         return this._cityEconomy.morale;
+     }
+ 
++    /** 是否出過巡（出巡民心入帳過，只讀） */
++    public get hasOutingRecord(): boolean { return this._cityEconomy.outingSeason !== undefined; }
++
+     /** 出巡結果寫回民心（PROG-2-12586）；每季 ±10 上限的累計存在 cityEconomy.outingSeason（同一次存檔），回傳實際增減量 */
+     public applyOutingMorale(delta: number, totalSeasons: number): number {
+         const res = applyOutingMoraleToEconomy(this._cityEconomy, Math.trunc(delta), totalSeasons);
+diff --git a/assets/scripts/ui/coreux/KeepsakeShelf.ts b/assets/scripts/ui/coreux/KeepsakeShelf.ts
+new file mode 100644
+index 000000000..c58aa6347
+--- /dev/null
++++ b/assets/scripts/ui/coreux/KeepsakeShelf.ts
+@@ -0,0 +1,113 @@
++/**
++ * KeepsakeShelf — 信物收藏庫第一版的 7 件（預覽版 ?keepsake=1，預設關）。
++ *
++ * 只讀現有資料現算，不寫存檔。因此人不在、盟約沒了會變回未得；「不收回」「重新開始保留」要等存放方式裁定。
++ * 哪 7 件是暫定（規格 1226 第二部裡現有資料推得出的），換件改 SHELF 即可。
++ */
++import { Node } from 'cc';
++import { mountUiPopup } from '../kit/UiPopup';
++import { mountUiButton } from '../kit/UiButton';
++import { uiHostInsets, uiHostSize, uiInk, uiLabel, uiLifetime, uiMaterial, uiNode, uiPx, uiWrite } from '../kit/UiKitNodes';
++import { uxText, type UxLookup } from './UxText';
++
++export interface KeepsakeFacts {
++    readonly anyWin: boolean;
++    /** 結過義（含後來割袍的） */
++    readonly sworn: boolean;
++    /** 最近一次結業的評級；沒結業過是 null */
++    readonly grade: string | null;
++    readonly outing: boolean;
++    readonly worked: boolean;
++    readonly traded: boolean;
++}
++
++/** 缺料表（docs/reports/keepsake-gaps.md ④）的 7 件單次事件；半數／集滿先不顯示 */
++export const SHELF: readonly { readonly id: string; readonly owned: (f: KeepsakeFacts) => boolean }[] = [
++    { id: 'sworn_book', owned: (f) => f.sworn },
++    { id: 'first_win', owned: (f) => f.anyWin },
++    { id: 'graduate_cap', owned: (f) => f.grade !== null },
++    { id: 'top_list', owned: (f) => f.grade === 'S' || f.grade === 'A' },
++    { id: 'village_tag', owned: (f) => f.outing },
++    { id: 'apron', owned: (f) => f.worked },
++    { id: 'first_coin', owned: (f) => f.traded },
++];
++
++export function keepsakeShelfEnabled(preview: boolean, search = ''): boolean {
++    return preview && /[?&]keepsake=1(&|$)/.test(search);
++}
++
++export const KEEPSAKE_ZH: Readonly<Record<string, string>> = {
++    'ui.keepsake.title': '信物收藏（{0}／{1}）',
++    'ui.keepsake.note': '試看版：照目前的紀錄顯示，還不會保存。',
++    'ui.keepsake.ok': '收好了',
++    'ui.keepsake.entry': '收藏 {0}/{1}',
++    'ui.keepsake.owned': '已得 ◆ {0}',
++    'ui.keepsake.locked': '未得 ◇ {0}：{1}',
++    'ui.keepsake.sworn_book.name': '金蘭譜',
++    'ui.keepsake.sworn_book.how': '有人結義',
++    'ui.keepsake.first_win.name': '首捷戰旗',
++    'ui.keepsake.first_win.how': '打一場勝仗',
++    'ui.keepsake.graduate_cap.name': '結業冠帶',
++    'ui.keepsake.graduate_cap.how': '第一次結業',
++    'ui.keepsake.top_list.name': '甲等榜文',
++    'ui.keepsake.top_list.how': '結業拿甲以上',
++    'ui.keepsake.village_tag.name': '里正木牌',
++    'ui.keepsake.village_tag.how': '第一次出巡',
++    'ui.keepsake.apron.name': '粗布圍裙',
++    'ui.keepsake.apron.how': '第一次打工',
++    'ui.keepsake.first_coin.name': '第一枚市錢',
++    'ui.keepsake.first_coin.how': '第一次市集買賣',
++};
++
++export function keepsakeShelfText(facts: KeepsakeFacts, lookup?: UxLookup): { title: string; body: string } {
++    const t = uxText(KEEPSAKE_ZH, lookup);
++    const lines = SHELF.map((item) => {
++        const name = t(`ui.keepsake.${item.id}.name`);
++        return item.owned(facts) ? t('ui.keepsake.owned', name) : t('ui.keepsake.locked', name, t(`ui.keepsake.${item.id}.how`));
++    });
++    const got = SHELF.filter((item) => item.owned(facts)).length;
++    return { title: t('ui.keepsake.title', String(got), String(SHELF.length)), body: [...lines, t('ui.keepsake.note')].join('\n') };
++}
++
++/** 大廳左緣的入口鈕（排在「天下大勢」鈕下面）；每次打開都照當下紀錄重算 */
++export function mountKeepsakeEntry(hall: Node, popupParent: Node, facts: () => KeepsakeFacts, lookup?: UxLookup): void {
++    if (hall.getChildByName('KeepsakeEntry')) return;
++    const t = uxText(KEEPSAKE_ZH, lookup);
++    const root = uiNode(hall, 'KeepsakeEntry');
++    const got = (): number => { const now = facts(); return SHELF.filter((item) => item.owned(now)).length; };
++    const button = mountUiButton(root, { id: 'lobby.keepsake', role: 'secondary', text: { literal: t('ui.keepsake.entry', String(got()), String(SHELF.length)) } },
++        (event) => { if (event.type === 'press') openKeepsakeShelf(popupParent, facts(), lookup); });
++    const draw = (): void => {
++        const size = uiHostSize(hall);
++        if (size.width <= 0) return;
++        const w = uiPx(96);
++        button.place(-size.width / 2 + uiHostInsets(hall).left + uiPx(8) + w / 2, size.height * 0.12 - uiPx(52), w, uiPx(44));
++    };
++    uiLifetime(hall, root, draw, () => button.destroy());
++    draw();
++}
++
++export function openKeepsakeShelf(host: Node, facts: KeepsakeFacts, lookup?: UxLookup): void {
++    const t = uxText(KEEPSAKE_ZH, lookup);
++    const view = keepsakeShelfText(facts, lookup);
++    let body: Node | null = null;
++    const popup = mountUiPopup(host, {
++        key: 'keepsake_shelf', size: 'full', title: { literal: view.title },
++        buttons: [{ id: 'keepsake.ok', role: 'primary', text: { literal: t('ui.keepsake.ok') } }],
++        close: { corner: true, mask: false },
++    }, (event) => {
++        if (event.type === 'relayout') draw(event.width, event.height);
++        else if (event.type === 'close' || (event.type === 'press' && event.id === 'keepsake.ok')) popup.destroy();
++    });
++    function draw(width: number, height: number): void {
++        body?.destroy();
++        body = uiNode(popup.content, 'Body');
++        const label = uiLabel(body, 'Text');
++        uiWrite(label, view.body, { x: 0, y: 0, w: width, h: height }, 17, true);
++        uiInk(label, uiMaterial(popup.node), false);
++    }
++    // 同鍵已開著時拿到原本那個，內容不重掛
++    if (popup.content.getChildByName('Body')) return;
++    const size = popup.contentSize();
++    draw(size.width, size.height);
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 9862b6043..72c24b903 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -120,6 +120,8 @@ import { percentStatOf } from '../../core/systems/StatLayers';
+ import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
+ import { watchSkyDay } from '../life/SkyDayWatch';
+ import { idleHintEnabled, lastCampaignSeason, offerIdleHint, otherHintActive } from '../coreux/IdleHint';
++import { keepsakeShelfEnabled, mountKeepsakeEntry } from '../coreux/KeepsakeShelf';
++import { PLAYER_SELLER_ID } from '../../core/economy/PlayerMarketListing';
+ import { PROPOSAL_REPLY_HINT } from '../../core/systems/RivalPlayerEvents';
+ import { pendingRivalProposal } from '../../core/systems/RivalProposals';
+ import { rivalProposalCard } from '../core/RivalProposalCardModel';
+@@ -4610,6 +4612,23 @@ export class LobbyScene extends Component {
+         }, (key, ...args) => services().i18n.t(key, ...args));
+     }
+ 
++    /** ?keepsake=1（僅預覽版）：大廳的信物收藏入口（只讀） */
++    private _mountKeepsakeEntry(hall: Node): void {
++        if (!keepsakeShelfEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search)) return;
++        mountKeepsakeEntry(hall, this.node, () => {
++            const session = services().session;
++            return {
++                anyWin: session.roster.some((g) => ((g as { battleRecord?: { wins?: number } }).battleRecord?.wins ?? 0) > 0),
++                sworn: session.swornState().pacts.length > 0,
++                grade: session.lastAcademyGraduate?.grade ?? null,
++                outing: session.hasOutingRecord,
++                worked: Object.keys(session.lifeWorkQuota.counts).length > 0,
++                traded: session.groceryMarket.log.length > 0
++                    || session.marketListings.some((l) => l.buyerId === PLAYER_SELLER_ID || (l.sellerId === PLAYER_SELLER_ID && l.settledAt !== null)),
++            };
++        }, (key, ...args) => services().i18n.t(key, ...args));
++    }
++
+     /** 開場商品：有別的窗開著就排隊 */
+     private _openOpeningOffer(): void {
+         const popup = this._wishOffer?.openingOfferPopup;
+@@ -7085,6 +7104,7 @@ export class LobbyScene extends Component {
+         const host = await this._mountPreviewScreenHost('LobbyHallHost', 'lobby-hall-screen');
+         this._lobbyHallHost = host;
+         mountWorldDigestEntry(host.node, this.node, () => services().session);
++        this._mountKeepsakeEntry(host.node);
+         // 大廳底欄與城池底欄同一套分類：點了展開城池子選單（轉蛋等入口都在裡面），不再各自直達單一功能
+         const dockCategory: Record<LobbyHallDockId, LobbyCategoryId> = {
+             sortie: 'sortie', generals: 'generals', domestic: 'domestic', training: 'nurture', shop: 'shop',
+diff --git a/i18n-requests/dc-44-keepsake-shelf.json b/i18n-requests/dc-44-keepsake-shelf.json
+new file mode 100644
+index 000000000..bf4a94067
+--- /dev/null
++++ b/i18n-requests/dc-44-keepsake-shelf.json
+@@ -0,0 +1,145 @@
++{
++  "task": "dc-44-keepsake-shelf",
++  "requests": [
++    {
++      "key": "ui.keepsake.title",
++      "zhTW": "信物收藏（{0}／{1}）",
++      "screen": "lobby",
++      "maxWidth": 17,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.note",
++      "zhTW": "試看版：照目前的紀錄顯示，還不會保存。",
++      "screen": "lobby",
++      "maxWidth": 23,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.ok",
++      "zhTW": "收好了",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.entry",
++      "zhTW": "收藏 {0}/{1}",
++      "screen": "lobby",
++      "maxWidth": 14,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.owned",
++      "zhTW": "已得 ◆ {0}",
++      "screen": "lobby",
++      "maxWidth": 12,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.locked",
++      "zhTW": "未得 ◇ {0}：{1}",
++      "screen": "lobby",
++      "maxWidth": 16,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.sworn_book.name",
++      "zhTW": "金蘭譜",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.sworn_book.how",
++      "zhTW": "有人結義",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.first_win.name",
++      "zhTW": "首捷戰旗",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.first_win.how",
++      "zhTW": "打一場勝仗",
++      "screen": "lobby",
++      "maxWidth": 9,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.graduate_cap.name",
++      "zhTW": "結業冠帶",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.graduate_cap.how",
++      "zhTW": "第一次結業",
++      "screen": "lobby",
++      "maxWidth": 9,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.top_list.name",
++      "zhTW": "甲等榜文",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.top_list.how",
++      "zhTW": "結業拿甲以上",
++      "screen": "lobby",
++      "maxWidth": 10,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.village_tag.name",
++      "zhTW": "里正木牌",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.village_tag.how",
++      "zhTW": "第一次出巡",
++      "screen": "lobby",
++      "maxWidth": 9,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.apron.name",
++      "zhTW": "粗布圍裙",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.apron.how",
++      "zhTW": "第一次打工",
++      "screen": "lobby",
++      "maxWidth": 9,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.first_coin.name",
++      "zhTW": "第一枚市錢",
++      "screen": "lobby",
++      "maxWidth": 9,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.first_coin.how",
++      "zhTW": "第一次市集買賣",
++      "screen": "lobby",
++      "maxWidth": 11,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/KeepsakeShelf.test.ts b/tests/KeepsakeShelf.test.ts
+new file mode 100644
+index 000000000..75bc6ffb0
+--- /dev/null
++++ b/tests/KeepsakeShelf.test.ts
+@@ -0,0 +1,65 @@
++/** KeepsakeShelf.test.ts — 信物收藏第一版 7 件（?keepsake=1）。 */
++import { Node, UITransform } from 'cc';
++import { assert, TestSuite } from './TestRunner';
++import { withNodes } from './UiKit.test';
++import { keepsakeShelfEnabled, keepsakeShelfText, mountKeepsakeEntry, openKeepsakeShelf, SHELF, type KeepsakeFacts } from '../assets/scripts/ui/coreux/KeepsakeShelf';
++
++const none: KeepsakeFacts = { anyWin: false, sworn: false, grade: null, outing: false, worked: false, traded: false };
++const owned = (f: Partial<KeepsakeFacts>): string => SHELF.filter((i) => i.owned({ ...none, ...f })).map((i) => i.id).join();
++const find = (root: Node, name: string): Node | null => {
++    if (root.name === name) return root;
++    for (const c of root.children) { const hit = find(c, name); if (hit) return hit; }
++    return null;
++};
++
++export function createKeepsakeShelfSuite(): TestSuite {
++    const suite = new TestSuite('KeepsakeShelf (信物收藏 7 件)');
++
++    suite.test('開關只在預覽版；7 件各自的取得條件', () => {
++        assert.isTrue(keepsakeShelfEnabled(true, '?keepsake=1'));
++        assert.isFalse(keepsakeShelfEnabled(false, '?keepsake=1'));
++        assert.isFalse(keepsakeShelfEnabled(true, '?keepsake=10'));
++        assert.equals(7, SHELF.length);
++        assert.equals('', owned({}));
++        assert.equals('sworn_book', owned({ sworn: true }));
++        assert.equals('first_win', owned({ anyWin: true }));
++        assert.equals('graduate_cap', owned({ grade: 'B' }));
++        assert.equals('graduate_cap,top_list', owned({ grade: 'S' }));
++        assert.equals('village_tag', owned({ outing: true }));
++        assert.equals('apron', owned({ worked: true }));
++        assert.equals('first_coin', owned({ traded: true }));
++        assert.equals('信物收藏（1／7）', keepsakeShelfText({ ...none, anyWin: true }).title);
++    });
++
++    suite.test('直橫向：內文不超框', () => withNodes(() => {
++        for (const [w, h] of [[390, 844], [844, 390]]) {
++            const host = new Node('Host');
++            host.addComponent(UITransform).setContentSize(w, h);
++            openKeepsakeShelf(host, none);
++            const popup = host.children[host.children.length - 1];
++            const content = find(popup, 'Content')!.getComponent(UITransform)!;
++            const text = find(popup, 'Text')!.getComponent(UITransform)!;
++            assert.isTrue(text.width <= content.width && text.height <= content.height, `${w} 超框`);
++            popup.destroy();
++        }
++    }));
++
++    suite.test('大廳入口鈕：顯示件數、按了打開當下的清單', () => withNodes(() => {
++        const hall = new Node('Hall');
++        hall.addComponent(UITransform).setContentSize(390, 844);
++        const parent = new Node('Parent');
++        parent.addComponent(UITransform).setContentSize(390, 844);
++        let facts = none;
++        mountKeepsakeEntry(hall, parent, () => facts);
++        mountKeepsakeEntry(hall, parent, () => facts);
++        assert.equals(1, hall.children.length);
++        facts = { ...none, anyWin: true };
++        const button = find(hall, 'UiButton:lobby.keepsake')!;
++        button.emit(Node.EventType.TOUCH_START);
++        button.emit(Node.EventType.TOUCH_END);
++        assert.equals(1, parent.children.length);
++        parent.children[0].destroy();
++    }));
++
++    return suite;
++}
