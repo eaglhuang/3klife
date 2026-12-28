@@ -1,0 +1,222 @@
+diff --git a/assets/resources/data/gear-acquisition.json b/assets/resources/data/gear-acquisition.json
+new file mode 100644
+index 000000000..59406931d
+--- /dev/null
++++ b/assets/resources/data/gear-acquisition.json
+@@ -0,0 +1,9 @@
++{
++  "provisional": true,
++  "note": "一般裝備取得規則（尚未接線）。chancePercent 與 rarityWeights 皆為暫定；品質範圍依 武將背包（倉庫）系統.md「裝備品質與來源」。",
++  "sources": {
++    "battle": { "sourceType": "WarConquest", "chancePercent": 25, "rarityWeights": { "N": 80, "R": 20 } },
++    "advancedTask": { "sourceType": "TASK", "chancePercent": 100, "rarityWeights": { "SR": 100 } },
++    "prisoner": { "sourceType": "Prisoner", "chancePercent": 5, "rarityWeights": { "SR": 100 } }
++  }
++}
+diff --git a/assets/scripts/core/systems/GearAcquisition.ts b/assets/scripts/core/systems/GearAcquisition.ts
+new file mode 100644
+index 000000000..264023afb
+--- /dev/null
++++ b/assets/scripts/core/systems/GearAcquisition.ts
+@@ -0,0 +1,96 @@
++// @spec-source → 武將背包（倉庫）系統.md §「裝備品質與來源」；物件分類與來源追蹤欄位規格書.md §3 Source_Type
++/**
++ * GearAcquisition — 一般裝備的取得（純邏輯，不依賴 cc；尚未接線）。
++ *
++ * - 給定來源、場次鍵與種子，結果固定；機率與品質權重在 gear-acquisition.json（暫定）。
++ * - 唯一編號由來源與場次鍵組成（gear:<來源>:<場次鍵>），倉庫裡已有同號就不再發。
++ *   該列被分解後就認不得了，接線端要在「這一場只結算一次」的判斷之內呼叫（例如 recordBattle 的 battleClaimId 檢查之後）。
++ * - 倉庫滿（規格未定，待裁）：不發、不動任何東西，回傳 WAREHOUSE_FULL。
++ *
++ * Unity 對照：像 Loot Table（ScriptableObject）加一個 Roll(seed)，回傳要加進 Inventory 的那一列。
++ */
++import tuningJson from '../../../resources/data/gear-acquisition.json';
++import { countGeneralBagSlots } from './BagDomain';
++import { battleSeedOf } from './BattleResume';
++import type { EquipQuality } from './EquipmentBonus';
++import { GEAR_DEFINITIONS } from './GearDefinitions';
++import type { InventoryRecord } from './InventoryProjection';
++import { SeededRandom } from './SeededRandom';
++import { storeIntoWarehouse } from './WarehouseCapacity';
++
++export type GearSource = 'battle' | 'advancedTask' | 'prisoner';
++
++export interface GearSourceRule {
++    sourceType: string;
++    chancePercent: number;
++    rarityWeights: Partial<Record<EquipQuality, number>>;
++}
++
++export const GEAR_SOURCE_RULES: Readonly<Record<GearSource, GearSourceRule>> = tuningJson.sources;
++
++export interface GearGrantInput {
++    source: GearSource;
++    /** 這一次事件的唯一鍵（戰鬥用 battleClaimId）；同一鍵只發一次 */
++    grantKey: string;
++    seed: number;
++    records: readonly InventoryRecord[];
++    /** 倉庫擴容次數 */
++    expansions: number;
++    /** 取得季（累計季數），供倉庫「取得時間」排序 */
++    season: number;
++}
++
++export type GearGrantResult =
++    | { ok: true; record: InventoryRecord; records: InventoryRecord[] }
++    | { ok: false; reason: 'INVALID_KEY' | 'ALREADY_GRANTED' | 'NO_DROP' | 'WAREHOUSE_FULL' };
++
++export function gearInventoryId(source: GearSource, grantKey: string): string {
++    return `gear:${source}:${grantKey}`;
++}
++
++/** 依權重抽一個品質；權重 0 或缺的品質不會抽到。 */
++function pickRarity(weights: Partial<Record<EquipQuality, number>>, roll: number): EquipQuality | null {
++    const entries = (Object.entries(weights) as [EquipQuality, number][]).filter(([, w]) => w > 0);
++    let left = roll * entries.reduce((sum, [, w]) => sum + w, 0);
++    for (const [rarity, weight] of entries) {
++        left -= weight;
++        if (left < 0) return rarity;
++    }
++    return null;
++}
++
++/** 擲一次裝備取得。不改輸入；成功時回傳新列與加了它的新陣列。 */
++export function rollGearGrant(input: Readonly<GearGrantInput>, rules: Readonly<Record<GearSource, GearSourceRule>> = GEAR_SOURCE_RULES): GearGrantResult {
++    const { source, grantKey, seed, records, expansions, season } = input;
++    if (!grantKey) return { ok: false, reason: 'INVALID_KEY' };
++    const id = gearInventoryId(source, grantKey);
++    if (records.some((record) => record.Inventory_ID === id)) return { ok: false, reason: 'ALREADY_GRANTED' };
++
++    const rule = rules[source];
++    const random = new SeededRandom(battleSeedOf(seed, source, grantKey));
++    if (random.next() * 100 >= rule.chancePercent) return { ok: false, reason: 'NO_DROP' };
++    const rarity = pickRarity(rule.rarityWeights, random.next());
++    const pool = GEAR_DEFINITIONS.filter((def) => def.rarity === rarity);
++    if (pool.length === 0) return { ok: false, reason: 'NO_DROP' };
++    const def = pool[Math.floor(random.next() * pool.length)];
++
++    const used = countGeneralBagSlots(records.filter((record) => !record.equippedBy));
++    if (!storeIntoWarehouse(used, expansions, 1).ok) return { ok: false, reason: 'WAREHOUSE_FULL' };
++
++    const record: InventoryRecord = {
++        Inventory_ID: id,
++        Item_Type: 'OTHER',
++        Slot_Type: 'GEAR',
++        Bound_General_UID: null,
++        Quantity: 1,
++        Quality: def.rarity,
++        Source_Type: rule.sourceType,
++        Display_Bucket: 'GENERAL_BAG',
++        Is_Displayed: true,
++        Attributes: { Acquired_Season: season },
++        Gear_ID: def.id,
++        equippedBy: null,
++        slotId: null,
++    };
++    return { ok: true, record, records: [...records, record] };
++}
+diff --git a/tests/GearAcquisition.test.ts b/tests/GearAcquisition.test.ts
+new file mode 100644
+index 000000000..7c487afb8
+--- /dev/null
++++ b/tests/GearAcquisition.test.ts
+@@ -0,0 +1,99 @@
++/**
++ * GearAcquisition.test.ts — 一般裝備取得的純邏輯（尚未接線）
++ *
++ * 鎖住：同種子同結果、同一場只發一次、倉庫滿不發不動、品質不超出規格來源表、產出的列存讀檔與穿戴都認得。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { GEAR_SOURCE_RULES, rollGearGrant, type GearGrantInput, type GearSource } from '../assets/scripts/core/systems/GearAcquisition';
++import { gearDefinitionOf } from '../assets/scripts/core/systems/GearDefinitions';
++import { equipGear } from '../assets/scripts/core/systems/GearEquipFlow';
++import { normalizeInventoryRecords } from '../assets/scripts/core/systems/InventoryRecordBridge';
++import type { InventoryRecord } from '../assets/scripts/core/systems/InventoryProjection';
++
++const SOURCES: readonly GearSource[] = ['battle', 'advancedTask', 'prisoner'];
++/** 規格「裝備品質與來源」：戰場掉落 R／N；高級任務 SR；俘虜傳家寶 SR 以上但 SSR 限虎符專屬與限時活動 */
++const ALLOWED: Record<GearSource, readonly string[]> = { battle: ['N', 'R'], advancedTask: ['SR'], prisoner: ['SR'] };
++
++function input(overrides: Partial<GearGrantInput> = {}): GearGrantInput {
++    return { source: 'advancedTask', grantKey: 'battle-1', seed: 7, records: [], expansions: 0, season: 3, ...overrides };
++}
++
++function filler(count: number, equippedBy: string | null = null): InventoryRecord[] {
++    return Array.from({ length: count }, (_, i): InventoryRecord => ({
++        Inventory_ID: `f${equippedBy ?? ''}${i}`, Item_Type: 'OTHER', Slot_Type: 'GEAR', Bound_General_UID: null, Quantity: 1,
++        Quality: 'N', Source_Type: 'TASK', Display_Bucket: 'GENERAL_BAG', Is_Displayed: true, Attributes: {}, equippedBy,
++    }));
++}
++
++export function createGearAcquisitionSuite(): TestSuite {
++    const suite = new TestSuite('一般裝備取得');
++
++    suite.test('同樣的輸入得到同一件，且不改原陣列', () => {
++        const records = filler(2);
++        const a = rollGearGrant(input({ records }));
++        const b = rollGearGrant(input({ records }));
++        assert.isTrue(a.ok && b.ok);
++        assert.equals(JSON.stringify(a), JSON.stringify(b));
++        assert.equals(records.length, 2);
++    });
++
++    suite.test('產出的列存讀檔保留、定義查得到、穿得上', () => {
++        const result = rollGearGrant(input());
++        if (!result.ok) throw new Error(result.reason);
++        const def = gearDefinitionOf(result.record.Gear_ID);
++        assert.isTrue(!!def);
++        assert.equals(result.record.Quality, def!.rarity);
++        assert.equals(JSON.stringify(normalizeInventoryRecords(result.records)), JSON.stringify(result.records));
++        // 進階欄要有裝備才解鎖，只驗基礎三欄
++        if (['WEAPON', 'ARMOR', 'ACCESSORY'].includes(def!.slot)) {
++            assert.isTrue(equipGear(result.records, result.record.Inventory_ID, 'g1', def!.slot, () => true).ok);
++        }
++    });
++
++    suite.test('同一場只發一次；不同場編號不同', () => {
++        const first = rollGearGrant(input());
++        if (!first.ok) throw new Error(first.reason);
++        const again = rollGearGrant(input({ records: first.records, seed: 999 }));
++        assert.equals(again.ok ? 'OK' : again.reason, 'ALREADY_GRANTED');
++        const next = rollGearGrant(input({ records: first.records, grantKey: 'battle-2' }));
++        assert.isTrue(next.ok && next.record.Inventory_ID !== first.record.Inventory_ID);
++    });
++
++    suite.test('倉庫滿不發；清出空位後同一場擲出同一件', () => {
++        const full = filler(50);
++        const rejected = rollGearGrant(input({ records: full }));
++        assert.equals(rejected.ok ? 'OK' : rejected.reason, 'WAREHOUSE_FULL');
++        assert.equals(full.length, 50);
++        const retry = rollGearGrant(input({ records: full.slice(1) }));
++        const fresh = rollGearGrant(input());
++        assert.isTrue(retry.ok && fresh.ok && retry.record.Gear_ID === fresh.record.Gear_ID);
++        assert.isTrue(rollGearGrant(input({ records: full, expansions: 1 })).ok);
++    });
++
++    suite.test('穿在身上的裝備不占倉庫格', () => {
++        assert.isTrue(rollGearGrant(input({ records: [...filler(49), ...filler(10, 'g1')] })).ok);
++    });
++
++    suite.test('沒有場次鍵不發', () => {
++        const result = rollGearGrant(input({ grantKey: '' }));
++        assert.equals(result.ok ? 'OK' : result.reason, 'INVALID_KEY');
++    });
++
++    suite.test('資料表的品質不超出規格來源表，抽樣結果也是', () => {
++        for (const source of SOURCES) {
++            const rule = GEAR_SOURCE_RULES[source];
++            assert.isTrue(rule.chancePercent > 0 && rule.chancePercent <= 100);
++            assert.isTrue(Object.keys(rule.rarityWeights).every((r) => ALLOWED[source].includes(r)));
++            let drops = 0;
++            for (let i = 0; i < 2000; i++) {
++                const result = rollGearGrant(input({ source, grantKey: `k${i}` }));
++                if (!result.ok) { assert.equals(result.reason, 'NO_DROP'); continue; }
++                drops++;
++                assert.isTrue(ALLOWED[source].includes(result.record.Quality));
++            }
++            assert.isTrue(Math.abs(drops / 20 - rule.chancePercent) < 4);
++        }
++    });
++
++    return suite;
++}
