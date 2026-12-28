@@ -105,8 +105,8 @@ export const FIRST_YEAR_ZUMAO_CARD = {
  */
 /** 祖念／祖晴平常叫玩家「當家的」（定案 12/27）：原本叫爹的親子談話換成這組鍵 */
 export const ENTRUSTED_PENDING_TEXT: Readonly<Record<string, string>> = {
-    'child.talk.line1.dangjia': '你問孩子最崇拜誰。孩子說：「當家的啊！……對了，當家的可以借我錢買糖嗎？」',
-    'child.talk.line2.dangjia': '孩子說：「老師今天教秤重，我來秤秤當家的點心有多重。」你默默把糖罐抱緊。',
+    'child.talk.line1.dangjia': '你問孩子最崇拜誰。孩子說：「當家的！……對了，當家的可以借我錢買糖嗎？」',
+    'child.talk.line2.dangjia': '孩子說：「老師今天教秤重，我來秤秤你的點心有多重。」你默默把糖罐抱緊。',
     'child.talk.line3.dangjia': '孩子認真地問：「聽說請貴客要跑三趟，那當家的要不要也來我房間三趟，請我出來吃飯？」',
 };
 
