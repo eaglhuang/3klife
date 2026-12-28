@@ -6,7 +6,12 @@ import { Label, Node, UITransform, view } from 'cc';
 import { assert, TestSuite } from './TestRunner';
 import { setCityPagesOnForTest } from '../assets/scripts/core/economy/CityPagesFlag';
 import { CityStatusPanel } from '../assets/scripts/ui/components/CityStatusPanel';
-import { disposeUpgradeAnimation, playUpgradeAnimation } from '../assets/scripts/ui/components/CityUpgradeAnimation';
+import {
+    disposeUpgradeAnimation,
+    playUpgradeAnimation,
+    UPGRADE_TOTAL_MS,
+    type UpgradeClock,
+} from '../assets/scripts/ui/components/CityUpgradeAnimation';
 import {
     checkUpgrade,
     createTestSource,
@@ -178,6 +183,7 @@ export function createCityUpgradeServiceSuite(): TestSuite {
         let called = 0;
         try {
             const panel = new CityStatusPanel(parent, readyMid(), { onUpgrade: () => { called++; } });
+            panel.setUpgradeHost(hostNode());
             tapUpgrade(panel);
             await flush();
             assert.equals(1, liveOverlays().length, '升級成功應播升級頁');
@@ -207,7 +213,7 @@ export function createCityUpgradeServiceSuite(): TestSuite {
         }
     });
 
-    suite.test('(e) 直→橫→直連轉 5 次：每次重建、不引用已銷毀節點，尺寸跟著變', async () => {
+    suite.test('(e) 直→橫→直連轉 5 次：原地重算、節點不換、尺寸跟著變', async () => {
         setupReady(readyMid());
         const v = view as unknown as ViewStub;
         const origSize = v.getVisibleSize.bind(view);
@@ -228,18 +234,17 @@ export function createCityUpgradeServiceSuite(): TestSuite {
         v.getVisibleSize = () => sizeNow;
         try {
             const run = startAnim();
-            let prev = liveOverlays()[0];
+            const node = liveOverlays()[0];
             for (let i = 1; i <= 5; i++) {
                 sizeNow = i % 2 === 1 ? landscape : portrait; // 第 1 次轉橫，第 2 次轉直，依此類推
                 v.emit('canvas-resize');
                 const live = liveOverlays();
                 assert.equals(1, live.length, `第 ${i} 次後應只剩一個 overlay`);
-                assert.isFalse(isAlive(prev), `第 ${i} 次：舊 overlay 應已銷毀`);
-                assert.isTrue(live[0] !== prev, `第 ${i} 次：應為新節點`);
+                assert.isTrue(live[0] === node, `第 ${i} 次：應為同一節點（原地重算）`);
+                assert.isTrue(isAlive(node), `第 ${i} 次：節點仍有效`);
                 const ui = live[0].getComponent(UITransform)!;
                 assert.equals(sizeNow.width, ui.width, `第 ${i} 次：寬應跟隨可視尺寸`);
                 assert.equals(sizeNow.height, ui.height, `第 ${i} 次：高應跟隨可視尺寸`);
-                prev = live[0];
             }
             assert.isFalse(run.isDone(), 'resize 不應結束升級頁');
         } finally {
@@ -267,15 +272,72 @@ export function createCityUpgradeServiceSuite(): TestSuite {
         }
     });
 
-    suite.test('(f2) 播完自動結束：約 2.8 秒後 overlay 銷毀、Promise resolve', async () => {
-        // 時長 = T_FADE_IN 0.3 + T_GROW 0.9 + 2×T_TEXT 0.4 + T_HOLD 0.8 = 2.8 秒；依賴 cc 遊戲迴圈推進 tween
+    suite.test('(f2a) 自動結束：假時鐘推進到總時長前不結束，到點才結束並銷毀 overlay', async () => {
         setupReady(readyMid());
+        const clock = new FakeClock();
         try {
-            const run = startAnim();
+            const run = startAnim(clock);
             const ov = liveOverlays()[0];
-            await sleep(3200);
-            assert.isTrue(run.isDone(), '播完後 Promise 應 resolve');
-            assert.isFalse(isAlive(ov), '播完後 overlay 應已銷毀');
+            clock.advance(UPGRADE_TOTAL_MS - 1);
+            await flush();
+            assert.isFalse(run.isDone(), '未到總時長前不應結束');
+            clock.advance(1);
+            await flush();
+            assert.isTrue(run.isDone(), '到總時長應結束');
+            assert.isFalse(isAlive(ov), '自動結束後 overlay 應已銷毀');
+            assert.equals(1, run.endCount(), 'onEnd 應只呼叫一次');
+        } finally {
+            teardownAll();
+        }
+    });
+
+    suite.test('(f2b) 自動結束後再推進時間：onEnd 仍只一次，計時已清空', async () => {
+        setupReady(readyMid());
+        const clock = new FakeClock();
+        try {
+            const run = startAnim(clock);
+            clock.advance(UPGRADE_TOTAL_MS);
+            await flush();
+            clock.advance(10000);
+            await flush();
+            assert.equals(1, run.endCount(), '推進後 onEnd 仍只一次');
+            assert.equals(0, clock.pendingCount(), '結束後不應殘留計時');
+        } finally {
+            teardownAll();
+        }
+    });
+
+    suite.test('(f2c) 跳過後再推進時間：onEnd 只一次，自動結束計時已取消', async () => {
+        setupReady(readyMid());
+        const clock = new FakeClock();
+        try {
+            const run = startAnim(clock);
+            const ov = liveOverlays()[0];
+            clock.advance(400);
+            ov.emit(Node.EventType.TOUCH_END);
+            await flush();
+            assert.equals(1, run.endCount(), '跳過後應結束一次');
+            assert.equals(0, clock.pendingCount(), '跳過後計時應取消');
+            clock.advance(UPGRADE_TOTAL_MS * 2);
+            await flush();
+            assert.equals(1, run.endCount(), '跳過後再推進，onEnd 仍只一次');
+        } finally {
+            teardownAll();
+        }
+    });
+
+    suite.test('(f2d) 自動結束後再離頁或再點：不重複結束', async () => {
+        setupReady(readyMid());
+        const clock = new FakeClock();
+        try {
+            const run = startAnim(clock);
+            const ov = liveOverlays()[0];
+            clock.advance(UPGRADE_TOTAL_MS);
+            await flush();
+            disposeUpgradeAnimation();
+            ov.emit(Node.EventType.TOUCH_END);
+            await flush();
+            assert.equals(1, run.endCount(), '自動結束後再離頁或點擊，onEnd 仍只一次');
         } finally {
             teardownAll();
         }
@@ -289,7 +351,41 @@ export function createCityUpgradeServiceSuite(): TestSuite {
 
 /** 讓 setTimeout(0) 排空微任務與 then 回呼 */
 const flush = (): Promise<void> => new Promise<void>((r) => setTimeout(r, 0));
-const sleep = (ms: number): Promise<void> => new Promise<void>((r) => setTimeout(r, ms));
+
+/** 假時鐘：測試用 advance 推進；到期的計時依時間順序同步觸發 */
+class FakeClock implements UpgradeClock {
+    private t = 0;
+    private timers: Array<{ due: number; cb: () => void; cancelled: boolean }> = [];
+
+    now(): number {
+        return this.t;
+    }
+
+    schedule(ms: number, cb: () => void): () => void {
+        const timer = { due: this.t + ms, cb, cancelled: false };
+        this.timers.push(timer);
+        return () => { timer.cancelled = true; };
+    }
+
+    advance(ms: number): void {
+        const end = this.t + ms;
+        for (;;) {
+            const next = this.timers
+                .filter((x) => !x.cancelled && x.due <= end)
+                .sort((a, b) => a.due - b.due)[0];
+            if (!next) break;
+            this.t = next.due;
+            this.timers.splice(this.timers.indexOf(next), 1);
+            next.cb();
+        }
+        this.t = end;
+    }
+
+    /** 尚未取消、尚未觸發的計時數 */
+    pendingCount(): number {
+        return this.timers.filter((x) => !x.cancelled).length;
+    }
+}
 
 /** view 替身的型別（mock 的 view 沒有 on／off／emit，測試需要時自行補上） */
 type ViewStub = {
@@ -346,11 +442,12 @@ function teardownAll(): void {
     disposeUpgradeAnimation();
 }
 
-/** 以可升條件跑一次 performUpgrade，再把結果送進升級頁 */
-function startAnim(): { isDone: () => boolean } {
+/** 以可升條件跑一次 performUpgrade，再把結果送進升級頁（預設用假時鐘，不等真實時間） */
+function startAnim(clock: UpgradeClock = new FakeClock()): { isDone: () => boolean; endCount: () => number; clock: UpgradeClock } {
     const p = performUpgrade('xiangyang');
     if (!p.ok) throw new Error(`測試前提失敗：performUpgrade 應 ok，實得 ${p.reason}`);
     let done = false;
-    void playUpgradeAnimation(p.before, p.after, p.gained, hostNode()).then(() => { done = true; });
-    return { isDone: () => done };
+    let ends = 0;
+    void playUpgradeAnimation(p.before, p.after, p.gained, hostNode(), clock).then(() => { done = true; ends++; });
+    return { isDone: () => done, endCount: () => ends, clock };
 }

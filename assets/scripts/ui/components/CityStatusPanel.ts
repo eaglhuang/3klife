@@ -133,14 +133,19 @@ export class CityStatusPanel {
     private readonly handlers: CityStatusHandlers;
     private contributorsOpen = false;
     private tab: Tab = 'overview';
-    private readonly hostParent: Node;
+    /** 升級全螢幕頁的掛載點，由大廳注入（大廳彈窗最上層節點）；沒注入時不播，升級照常結算 */
+    private upgradeHost: Node | null = null;
 
     constructor(parent: Node, city: CityStatusFake = buildFakeCityStatus(), handlers: CityStatusHandlers = {}) {
         this.city = city;
         this.handlers = handlers;
-        this.hostParent = parent;
         this.root = makeNode(parent, 'CityStatusPanel', 0, 0, W, H);
         this.build();
+    }
+
+    /** 大廳注入升級頁掛載點（大廳彈窗最上層節點）；傳 null 即取消注入 */
+    setUpgradeHost(node: Node | null): void {
+        this.upgradeHost = node;
     }
 
     /** 點「看做事的人」展開／收合：只重建本面板 */
@@ -398,7 +403,7 @@ export class CityStatusPanel {
             this.showUpgradeReasons(res.reasons);
             return;
         }
-        void playUpgradeAnimation(res.before, res.after, res.gained, this.hostParent).then(() => this.handlers.onUpgrade?.());
+        void playUpgradeAnimation(res.before, res.after, res.gained, this.upgradeHost).then(() => this.handlers.onUpgrade?.());
     }
 
     /** 失敗原因：i18n 鍵 city.upgrade.reason.<代碼>，中文備援來自 reasonZh；舊的提示先清掉 */
