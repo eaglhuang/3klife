@@ -2858,6 +2858,8 @@ export class LobbyScene extends Component {
                 return [child?.fatherId, child?.motherId].flatMap((pid) => (pid ? session.roster.find((g) => g.id === pid)?.learnedTactics ?? [] : []));
             },
             lastGraduate: () => session.lastAcademyGraduate,
+            // 上課完成記城市經驗（?cityTribute=1 才記；GameSession 內去重）
+            onLessonCompleted: (lesson) => { session.recordAcademyLesson(lesson.childId, lesson.completedTurn); },
             // 十歲歷練入學加成（?trialPath=1 才接；沒開時 makeTrialEnrollHooks 回 undefined，流程不變）
             trialEnroll: this._trialEnrollHooks(),
             studentPersonality: (childId) => session.roster.find((g) => g.id === childId)?.personality?.type ?? '',

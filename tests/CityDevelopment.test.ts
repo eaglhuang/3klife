@@ -665,7 +665,7 @@ export function createCityDevelopmentSuite(): TestSuite {
             const a = find(id);
             assert.isTrue(a !== undefined && a.recordPoint !== null && a.exp > 0 && a.playerExp > 0, `${id} 可得經驗`);
         }
-        for (const id of ['shop_open', 'academy_class', 'mishap_duel']) {
+        for (const id of ['shop_open', 'mishap_duel']) {
             assert.isTrue(find(id) !== undefined && find(id)?.recordPoint === null, `${id} 在資料中且沒有紀錄點（不接線）`);
         }
         assert.isTrue(find('academy') !== undefined && find('academy')?.recordPoint !== null && find('academy')?.recordPoint !== undefined, 'academy 學府結業已接線');

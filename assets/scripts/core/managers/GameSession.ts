@@ -1321,6 +1321,8 @@ export class GameSession implements AcademyRecordPort {
     private _customFactors: FactorDefinition[] = [];
     private _deck: string[] = [];
     private _leadGeneralId: string | null = null;
+    /** 城市經驗「上課」已記的堂數（只在記憶體、不進存檔）；鍵＝子嗣|已完成回合；修業紀錄清空（結業／放棄）時清掉 */
+    private readonly _academyLessonsCounted = new Set<string>();
     /** 目前要打的關卡（只在記憶體）；新流程劇情關時六少年特許出戰 */
     private _storyStage: { firstYearStory?: boolean; storyMustFight?: boolean; storyLeadId?: string } | null = null;
     /** 出征支援（參謀官 / 後勤官）；暫定只存在本次遊玩，不寫存檔 */
@@ -3593,6 +3595,7 @@ export class GameSession implements AcademyRecordPort {
      */
     private _setAcademyRecord(record: PersistedAcademyRecord | null): void {
         this._academyRecord = record;
+        if (!record) this._academyLessonsCounted.clear();
         const childId = isAcademyRecordActive(record) ? record!.committed.childId : null;
         // 連線券來源（SUP-11）：過了學期評核（第 12、24 回合）各領一份；冪等鍵含回合，重複寫紀錄不會重領
         if (childId && record) void this._claimSupportTickets(termTicketClaims(childId, record.committed.currentTurn));
@@ -11728,6 +11731,18 @@ export class GameSession implements AcademyRecordPort {
         const id = cityId ?? homeCityId(this.playerHallMapSeat);
         const r = recordActivity(this._cityDev, this._cityDevCounters, { cityId: id, actor, activityId, personId, byPlayer, season: this._clock.state.totalSeasonsElapsed }, this.cityDevFallbackOf(id));
         this.commitCityDev(r.state, r.counters, undefined);
+    }
+
+    /**
+     * 學府一堂課（TRAIN）真的完成（academy.step 已落盤）才記一次：同一堂（子嗣＋回合）重複通知不再記（去重只在這裡，記憶體）。
+     * 自動上課與玩家主將上課都走這裡；byPlayer＝子嗣就是玩家的主將。旗標關閉不記、不留鍵。
+     */
+    public recordAcademyLesson(childId: string, completedTurn: number): void {
+        if (!cityTributeFlagged()) return;
+        const key = `${childId}|${completedTurn}`;
+        if (this._academyLessonsCounted.has(key)) return;
+        this._academyLessonsCounted.add(key);
+        this.recordCityActivity(null, 'general', 'academy_class', childId, childId === this._leadGeneralId);
     }
 
     /** 季末（settleSeasonPayroll 內，只入一次）：沒有玩家的城當地累積經驗，經驗夠的敵方城自動升一階 */

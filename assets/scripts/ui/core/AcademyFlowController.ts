@@ -354,6 +354,8 @@ export interface AcademyFlowDeps<H extends AcademyHostLike> {
     onInheritDraw?(before: Readonly<AcademyStateSnapshot>, after: Readonly<AcademyStateSnapshot>, ancestorName?: string): void;
     /** 結業結算（PROG-2-9211 暫行，PROG-2-9191 取代）：LobbyScene 接 showAcademyGraduation */
     onGraduated?(snapshot: Readonly<AcademyStateSnapshot>): void;
+    /** 一堂課（TRAIN 且回合前進）權威端落盤後呼叫一次；沒接就不通知（城市經驗「上課」用） */
+    onLessonCompleted?(lesson: AcademyLessonCompleted): void;
     /** 直式手機版勁敵比試結果頁：按結算確認時先演；回 null＝不演（橫屏等），false＝中途收掉、先不確認 */
     showRivalResult?(input: AcademyRivalPageInput): Promise<boolean> | null;
     /** 重大共鳴用共用領獎畫面：回 null＝顯示不了（退回打斷彈窗）；resolve true＝玩家收起，false＝被系統關掉 */
@@ -1843,6 +1845,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
                 this._refreshSession();
                 return false;
             }
+            const lesson = academyLessonCompletedOf(before.committed, next, action);
+            if (lesson) this._deps.onLessonCompleted?.(lesson);
             for (const step of stepped.bondSteps) this._deps.toast(this._t('bond.toast', academyTextOf(this._lookup, step.titleKey)));
             this._notice = '';
             this._picked = [];
@@ -3206,6 +3210,21 @@ export class AcademyFlowController<H extends AcademyHostLike> {
 }
 
 /** 教官好感合計：動作前後比較，上升＝師恩（外出相遇、校內事件） */
+/** 一堂課完成：子嗣＋完成後的已完成回合數（同一堂的去重鍵） */
+export interface AcademyLessonCompleted {
+    readonly childId: string;
+    readonly completedTurn: number;
+}
+
+/** 這一步是不是完成一堂課：TRAIN 且回合前進才算；其餘回 null */
+export function academyLessonCompletedOf(
+    before: Readonly<AcademyStateSnapshot>, next: Readonly<AcademyStateSnapshot>, action: { readonly actionType: string },
+): AcademyLessonCompleted | null {
+    if (action.actionType !== 'TRAIN') return null;
+    if (completedTurnsOf(next) <= completedTurnsOf(before)) return null;
+    return { childId: next.childId, completedTurn: completedTurnsOf(next) };
+}
+
 function bondTotalOf(snap: Readonly<AcademyStateSnapshot>): number {
     return Object.values(snap.schoolMentorBond ?? {}).reduce((sum, v) => sum + (Number.isFinite(v) ? v : 0), 0);
 }
