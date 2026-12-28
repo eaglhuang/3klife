@@ -217,11 +217,12 @@ export function createCommandRatingSuite(): TestSuite {
     });
     const sample = (): GeneralConfig => ({ ...(generals as unknown as GeneralConfig[])[0], generalFame: 1500, generalRank: 5 });
 
-    suite.test('統軍加成：正式權重全 0 時分數與原因逐位元不變', () => {
+    const zeroWeights = (): TroopCommandConfig => weighted(0);
+    suite.test('統軍加成：權重全 0 時分數與原因逐位元不變', () => {
         const g = sample();
         for (const troop of COMMAND_TROOPS) {
-            assert.isTrue(Object.is(commandScore(g, troop), commandScore(g, troop, { troopCommand: TROOP_COMMAND_CONFIG })), troop);
-            assert.equals(JSON.stringify(rateCommand(g, troop)), JSON.stringify(rateCommand(g, troop, { troopCommand: TROOP_COMMAND_CONFIG })));
+            assert.isTrue(Object.is(commandScore(g, troop), commandScore(g, troop, { troopCommand: zeroWeights() })), troop);
+            assert.equals(JSON.stringify(rateCommand(g, troop)), JSON.stringify(rateCommand(g, troop, { troopCommand: zeroWeights() })));
         }
     });
 

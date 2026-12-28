@@ -5,12 +5,16 @@
  * 所有來源合成一個乘數，乘在小兵攻防上。本檔只做算式，輸入是呼叫端已取得的數值：
  *   x_i        = normalizeSource(來源 i 的原始數值)，落在 0～1
  *   bonus_i    = min(cap_i, coef_i × x_i)          單項上限
- *   sum        = Σ bonus_i
+ *   sum        = (Σ bonus_i) × r                    r＝能力比（c9，見下）
  *   total      = min(sum, totalCap)                 總上限
  *   multiplier = 1 + total
  *
- * 所有常數（表格、除數、上限、係數）都在 assets/resources/data/troop-command.provisional.json，本檔不寫死數字。
- * 係數目前全為 0，乘數恰為 1。戰場端的輸入組裝與排除規則見 battle/shared/TroopCommandInputs.ts。
+ * 能力比 r（c9）：r＝(str＋int＋lea)／abilityBase，養成加成乘在武將自己的能力上。
+ * abilityBase 缺值或為 0 時 r 恰為 1（舊算式）；abilityBase 取自資料檔（273 位史實武將中位數 204，暫定）。
+ *
+ * 所有常數（表格、除數、上限、係數、能力比基準）都在 assets/resources/data/troop-command.provisional.json，本檔不寫死數字。
+ * 資料檔目前是 c9 方向的暫定值（學府、官階、裝備、名聲、奧義、戰功各係數 1，單項上限 0.5，總上限 3.0，精力係數 0）。
+ * 開關關閉時本檔不會被呼叫，戰場乘數恰為 1。戰場端的輸入組裝與排除規則見 battle/shared/TroopCommandInputs.ts。
  *
  * 負值、NaN、缺值一律視為 0；係數、上限、除數若為負或非有限數也視為 0。
  *
@@ -63,6 +67,8 @@ export interface TroopCommandConfig {
     status: string;
     /** 總上限（乘數增量） */
     totalCap: number;
+    /** 能力比基準（c9，暫定）：r＝(str＋int＋lea)／abilityBase；缺值或 0 時 r＝1 */
+    abilityBase?: number;
     /** 列舉表：學府等第、虎符品質 → 強度 0～1 */
     tables: {
         grade: Record<string, number>;
@@ -109,6 +115,8 @@ export interface TroopCommandInput {
     rank?: number | null;
     /** 戰功稱號數 */
     meritCount?: number | null;
+    /** 武將能力合 str＋int＋lea（c9 能力比用）；缺值視為 0 */
+    ability?: number | null;
     /** 血脈因子數 */
     bloodlineCount?: number | null;
     /** 兵種適性等級：S/A/B/C/D */
@@ -236,7 +244,7 @@ export function normalizeSource(
 
 /**
  * 算統軍乘數與逐項明細。config 預設為正式資料檔；測試或試係數時可傳入自訂設定。
- * 全為 0 係數時 multiplier 恰為 1。
+ * 係數全為 0 或開關關閉時 multiplier 恰為 1。
  */
 export function calculateTroopCommandMultiplier(
     input: TroopCommandInput | null | undefined,
@@ -254,6 +262,8 @@ export function calculateTroopCommandMultiplier(
         sum += bonus;
         return { id, x, coef, bonus, capped: raw > cap };
     });
+    const abilityBase = nonNegativeOrZero(config.abilityBase);
+    if (abilityBase > 0) sum *= nonNegativeOrZero(src.ability) / abilityBase;
     const totalCap = nonNegativeOrZero(config.totalCap);
     const total = Math.min(sum, totalCap);
     return { multiplier: 1 + total, sum, total, totalCapped: sum > totalCap, items };

@@ -45,7 +45,7 @@ function onlyCoef(id: TroopCommandSourceId | null, coef = 1): TroopCommandConfig
     const sources = { ...TROOP_COMMAND_CONFIG.sources };
     for (const key of TROOP_COMMAND_SOURCE_IDS) sources[key] = { ...sources[key], coef: 0, cap: 1 };
     if (id) sources[id] = { ...sources[id], coef, cap: 1 };
-    return { ...TROOP_COMMAND_CONFIG, totalCap: 1, sources };
+    return { ...TROOP_COMMAND_CONFIG, totalCap: 1, abilityBase: 0, sources };
 }
 
 /** 指定來源開啟（coef、cap 1），其餘 0；總上限 1。 */
@@ -53,7 +53,7 @@ function coefOn(ids: TroopCommandSourceId[], coef: number): TroopCommandConfig {
     const sources = { ...TROOP_COMMAND_CONFIG.sources };
     for (const key of TROOP_COMMAND_SOURCE_IDS) sources[key] = { ...sources[key], coef: 0, cap: 1 };
     for (const id of ids) sources[id] = { ...sources[id], coef, cap: 1 };
-    return { ...TROOP_COMMAND_CONFIG, totalCap: 1, sources };
+    return { ...TROOP_COMMAND_CONFIG, totalCap: 1, abilityBase: 0, sources };
 }
 
 /** 固定種子（線性同餘），供整場戰鬥比對用。 */
@@ -132,7 +132,7 @@ function firstInfantryAttack(on: boolean, cfg: TroopCommandConfig | null, extra:
 export function createTroopCommandBattleSuite(): TestSuite {
     const suite = new TestSuite('TroopCommandBattle');
 
-    suite.test('守門：正式設定（係數全 0）下，沒有「讀不到資料」的來源被上線', () => {
+    suite.test('守門：正式設定下，沒有「讀不到資料」的來源被上線', () => {
         const problems = troopCommandGateProblems((id) => TROOP_COMMAND_CONFIG.sources[id].coef);
         assert.equals('[]', JSON.stringify(problems), '正式設定不得有無資料來源的係數>0');
     });
@@ -223,10 +223,10 @@ export function createTroopCommandBattleSuite(): TestSuite {
         }
     });
 
-    suite.test('全 0 逐位元相同：固定種子跑 3 局整場戰鬥，開關開／關的完整紀錄（回合、傷亡、血量、攻防）完全一致', () => {
+    suite.test('全 0 逐位元相同：係數全 0（資料檔以外的零設定）時，固定種子跑 3 局整場戰鬥，開關開／關的完整紀錄完全一致', () => {
         for (const seed of [1, 7, 42]) {
             const off = runBattle(seed, false);
-            const on = runBattle(seed, true);
+            const on = runBattleWith(seed, true, onlyCoef(null), {});
             assert.equals(off, on, `seed ${seed} 開關開／關應逐位元相同`);
             const trace = JSON.parse(off) as unknown[][];
             assert.equals(true, trace.filter((row) => row[0] === 'turn').length === 4, `seed ${seed} 跑滿 4 回合`);

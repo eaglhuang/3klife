@@ -88,6 +88,8 @@ export function troopCommandInputOfGeneral(general: TroopCommandGeneralView | nu
     const rank = troopCommandRankOf(general.generalRank);
     return {
         stats: { luk: general.luk, cha: general.cha, pol: general.pol },
+        // c9 能力比：武將 str＋int＋lea（與戰場開戰時的主將數值相同）
+        ability: Number(general.str) + Number(general.int) + Number(general.lea),
         ultimateCount: (general.ultimateSlots ?? []).filter((slot) => !!slot?.inheritedFromGeneId).length,
         fame: general.generalFame,
         ...(rank !== undefined ? { rank } : {}),

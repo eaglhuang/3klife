@@ -1,7 +1,8 @@
 {
-    "status": "provisional",
-    "note": "統軍加成（provisional）。乘數 = 1 + min(totalCap, Σ min(cap_i, coef_i × x_i))。全部 coef 為 0，乘數恰為 1。cap 為單項上限，totalCap 為總上限，皆為乘數增量（0.05 = +5%）。norm 為數值來源的正規化除數（x = raw / norm，夾在 0～1）。除數依實際資料上限取餘裕，見 docs/reports/troop-command-1231b.md。",
-    "totalCap": 0.3,
+    "status": "provisional-c9",
+    "note": "統軍加成（provisional，c9 方向）。乘數 = 1 + min(totalCap, (Σ min(cap_i, coef_i × x_i)) × r)，r = (str＋int＋lea)／abilityBase（養成加成乘在武將自己的能力上）。學府、名聲、官階、裝備、奧義、戰功 coef 1，其餘 0（精力係數 0）；單項 cap 0.5，totalCap 3.0；abilityBase 204＝273 位史實武將中位數。全部為暫定值，見 docs/reports/troop-command-c9-1231.md。norm 為數值來源的正規化除數（x = raw / norm，夾在 0～1）。",
+    "totalCap": 3.0,
+    "abilityBase": 204,
     "tables": {
         "grade": { "S": 1, "A": 0.75, "B": 0.5, "C": 0.25, "D": 0 },
         "quality": { "UR": 1, "SSR": 0.75, "SR": 0.5, "R": 0.25 }
@@ -17,21 +18,21 @@
     },
     "tallyMaxStar": 5,
     "sources": {
-        "academy": { "coef": 0, "cap": 0.05 },
-        "stats": { "coef": 0, "cap": 0.05, "norm": 120 },
-        "equipment": { "coef": 0, "cap": 0.05, "norm": 600 },
-        "tactic": { "coef": 0, "cap": 0.05, "norm": 4 },
-        "ultimate": { "coef": 0, "cap": 0.05, "norm": 5 },
-        "family": { "coef": 0, "cap": 0.05, "norm": 3 },
-        "tally": { "coef": 0, "cap": 0.05 },
-        "item": { "coef": 0, "cap": 0.05, "norm": 3 },
-        "network": { "coef": 0, "cap": 0.05, "norm": 10 },
-        "mood": { "coef": 0, "cap": 0.05, "norm": 100 },
-        "fame": { "coef": 0, "cap": 0.05, "norm": 1500 },
-        "rank": { "coef": 0, "cap": 0.05 },
-        "merit": { "coef": 0, "cap": 0.02, "norm": 10 },
-        "bloodline": { "coef": 0, "cap": 0.05, "norm": 6 },
-        "aptitude": { "coef": 0, "cap": 0.05 },
-        "stamina": { "coef": 0, "cap": 0.05, "norm": 100 }
+        "academy": { "coef": 1, "cap": 0.5 },
+        "stats": { "coef": 0, "cap": 0.5, "norm": 120 },
+        "equipment": { "coef": 1, "cap": 0.5, "norm": 600 },
+        "tactic": { "coef": 0, "cap": 0.5, "norm": 4 },
+        "ultimate": { "coef": 1, "cap": 0.5, "norm": 5 },
+        "family": { "coef": 0, "cap": 0.5, "norm": 3 },
+        "tally": { "coef": 0, "cap": 0.5 },
+        "item": { "coef": 0, "cap": 0.5, "norm": 3 },
+        "network": { "coef": 0, "cap": 0.5, "norm": 10 },
+        "mood": { "coef": 0, "cap": 0.5, "norm": 100 },
+        "fame": { "coef": 1, "cap": 0.5, "norm": 1500 },
+        "rank": { "coef": 1, "cap": 0.5 },
+        "merit": { "coef": 1, "cap": 0.5, "norm": 10 },
+        "bloodline": { "coef": 0, "cap": 0.5, "norm": 6 },
+        "aptitude": { "coef": 0, "cap": 0.5 },
+        "stamina": { "coef": 0, "cap": 0.5, "norm": 100 }
     }
 }

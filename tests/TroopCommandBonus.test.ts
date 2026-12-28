@@ -62,34 +62,48 @@ const FULL_INPUT: TroopCommandInput = {
 /** 測試用設定：所有來源先給 coef 0、cap 1，再用 over 覆寫指定來源。 */
 function configWith(
     over: Partial<Record<TroopCommandSourceId, Partial<TroopCommandSourceConfig>>>,
-    opts: { totalCap?: number; coef?: number; cap?: number } = {},
+    opts: { totalCap?: number; coef?: number; cap?: number; abilityBase?: number } = {},
 ): TroopCommandConfig {
     const sources = {} as Record<TroopCommandSourceId, TroopCommandSourceConfig>;
     for (const id of TROOP_COMMAND_SOURCE_IDS) {
         sources[id] = { ...TROOP_COMMAND_CONFIG.sources[id], coef: opts.coef ?? 0, cap: opts.cap ?? 1, ...(over[id] ?? {}) };
     }
-    return { ...TROOP_COMMAND_CONFIG, status: 'test', totalCap: opts.totalCap ?? 1, sources };
+    return { ...TROOP_COMMAND_CONFIG, status: 'test', totalCap: opts.totalCap ?? 1, abilityBase: opts.abilityBase ?? 0, sources };
 }
 
 export function createTroopCommandBonusSuite(): TestSuite {
     const suite = new TestSuite('TroopCommandBonus');
 
-    suite.test('資料檔：16 個來源都有一筆設定，係數全為 0', () => {
+    suite.test('資料檔（c9 暫定）：16 個來源都有一筆設定；學府、名聲、官階、裝備、奧義、戰功係數 1，精力係數 0；總上限 3.0，能力比基準 204', () => {
         assert.equals(16, TROOP_COMMAND_SOURCE_IDS.length, '來源數');
+        const on = ['academy', 'equipment', 'ultimate', 'fame', 'rank', 'merit'];
         for (const id of TROOP_COMMAND_SOURCE_IDS) {
             const cfg = TROOP_COMMAND_CONFIG.sources[id];
             assert.equals(true, !!cfg, `${id} 有設定`);
-            assert.equals(0, cfg.coef, `${id} 係數`);
-            assert.equals(true, cfg.cap > 0, `${id} 有單項上限`);
+            assert.equals(on.includes(id) ? 1 : 0, cfg.coef, `${id} 係數`);
+            assert.equals(0.5, cfg.cap, `${id} 單項上限`);
         }
-        assert.equals(true, TROOP_COMMAND_CONFIG.totalCap > 0, '有總上限');
+        assert.equals(0, TROOP_COMMAND_CONFIG.sources.stamina.coef, '精力係數 0');
+        assert.equals(3, TROOP_COMMAND_CONFIG.totalCap, '總上限');
+        assert.equals(204, TROOP_COMMAND_CONFIG.abilityBase, '能力比基準');
     });
 
-    suite.test('全 0：正式設定下乘數恰為 1（嚴格相等），含滿值輸入與無輸入', () => {
-        assert.equals(1, calculateTroopCommandMultiplier(FULL_INPUT).multiplier, '滿值輸入');
+    suite.test('全 0：係數全 0 時乘數恰為 1（嚴格相等），含滿值輸入與無輸入；正式設定無輸入時亦為 1', () => {
+        const zero = configWith({}, { coef: 0, abilityBase: 204 });
+        assert.equals(1, calculateTroopCommandMultiplier(FULL_INPUT, zero).multiplier, '滿值輸入');
         assert.equals(1, calculateTroopCommandMultiplier({}).multiplier, '空輸入');
         assert.equals(1, calculateTroopCommandMultiplier(null).multiplier, 'null 輸入');
-        assert.equals(0, calculateTroopCommandMultiplier(FULL_INPUT).total, '總加成為 0');
+        assert.equals(0, calculateTroopCommandMultiplier(FULL_INPUT, zero).total, '總加成為 0');
+    });
+
+    suite.test('能力比（c9）：加成乘 (str＋int＋lea)／基準；能力缺值為 0 加成；基準 0 時不乘', () => {
+        const cfg = configWith({ fame: { coef: 1, cap: 0.5 } }, { totalCap: 3, abilityBase: 204 });
+        const half = calculateTroopCommandMultiplier({ fame: 300, ability: 102 }, cfg);
+        assert.equals(true, near(half.multiplier, 1.1), `能力 102／204＝0.5，0.2×0.5＝0.1，乘數 1.1（實際 ${half.multiplier}）`);
+        assert.equals(true, near(calculateTroopCommandMultiplier({ fame: 300, ability: 408 }, cfg).multiplier, 1.4), '能力 408＝2 倍');
+        assert.equals(1, calculateTroopCommandMultiplier({ fame: 300 }, cfg).multiplier, '能力缺值為 0');
+        const off = configWith({ fame: { coef: 1, cap: 0.5 } }, { totalCap: 3, abilityBase: 0 });
+        assert.equals(true, near(calculateTroopCommandMultiplier({ fame: 300, ability: 102 }, off).multiplier, 1.2), '基準 0 時不乘能力');
     });
 
     suite.test('單項上限：coef 1、輸入觸頂時，加成被夾在 cap（0.05），且 capped 為 true', () => {
