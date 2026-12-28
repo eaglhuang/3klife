@@ -11,7 +11,9 @@
   },
   "itemGrowth": {
     "status": "尚未實裝",
-    "formula": "每季每項產業成長 = 本城該項產業的任職者適合度 × 0.5 × （100 − 目前數值）÷ 100，四捨五入後加到該城數值上限 100（僅為公式文字，未接入季結算）"
+    "rate": 1.5,
+    "rateNote": "【暫定】成長係數；由 CityItemGrowth 每次計算時讀取。量測可覆寫此值，預設不改。",
+    "formula": "每季每項產業成長 = 本城該項產業的任職者適合度 × rate × （100 − 目前數值）÷ 100，取到十分之一點後加到該城數值上限 100（僅為公式文字，未接入季結算）"
   },
   "posts": [
     { "id": "taishou", "name": "太守", "branch": "civil", "items": ["population", "construction"], "abilities": ["pol", "cha"], "openAt": 1, "gameSetting": false, "desc": "一郡之長，綜理政務。" },

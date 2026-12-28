@@ -263,7 +263,7 @@ export function createCityDevelopmentSuite(): TestSuite {
         assert.isTrue(ok.result.ok);
         assert.equals('large', (ok.state.c).scale);
         assert.equals('commerce', (ok.state.c).largeType as string);
-        assert.equals(700 - 660, (ok.state.c).exp, '中→大扣 660（中玩法門檻），剩下的留著');
+        assert.equals(0, (ok.state.c).exp, '中→大扣掉門檻 700，剩下的留著');
         const large: CityDevState = { c: { scale: 'large', exp: 1400, largeType: 'culture' } };
         assert.equals(CITY_DEV_REASON.item, (applyCityUpgrade(large, 'c', FALLBACK_RUINED, { ...ITEMS_GOOD, education: 79 }).result as { reason: string }).reason);
         const cap = applyCityUpgrade(large, 'c', FALLBACK_RUINED, { ...ITEMS_GOOD, education: 80, commerce: 60 });

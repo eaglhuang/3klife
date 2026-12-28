@@ -70,20 +70,20 @@
     {
       "from": "middle",
       "to": "large",
-      "exp": 660,
+      "exp": 700,
       "largeType": true,
       "primaryMin": 0,
       "secondaryMin": 0,
-      "note": "中玩法暫定值 660（原 700）。經驗加上所選大城類型的主產業值（primaryMin 依各類型 middleMin）"
+      "note": "暫定 700：中玩法約第 4 年。經驗加上所選大城類型的主產業值（primaryMin 依各類型 middleMin）"
     },
     {
       "from": "large",
       "to": "capital",
-      "exp": 1200,
+      "exp": 1400,
       "largeType": false,
       "primaryMin": 80,
       "secondaryMin": 60,
-      "note": "中玩法暫定值 1200（原 1400）。經驗加上類型主產業（較高）與另一項產業"
+      "note": "暫定 1400：中玩法好好派官約第 8 年。經驗加上類型主產業（較高）與另一項產業"
     }
   ],
   "activities": [

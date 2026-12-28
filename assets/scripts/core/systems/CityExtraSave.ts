@@ -26,19 +26,19 @@ export function cityItemTableOf(city: CityTributeCity, peoplePerPoint: number = 
     return out;
 }
 
-/** 存值（十分之一點）轉成整數增量：只取整數部分（round 模式下 存值恆為 10 的倍數） */
-function wholeOf(tenths: number | undefined): number {
-    return Math.floor(Math.max(0, tenths ?? 0) / 10);
+/** 存值（十分之一點）轉成點數增量（保留到十分之一點，與季結算取整同精度） */
+function pointsOf(tenths: number | undefined): number {
+    return Math.max(0, tenths ?? 0) / 10;
 }
 
 /**
- * 讀取「成長後」的城：把存值加到起始城上。沒有成長（undefined 或全 0）原樣回傳。
+ * 讀取「成長後」的城：把存值（十分之一點）加到起始城上。沒有成長（undefined 或全 0）原樣回傳。
  * 人口項以「每點人口」換算回城的人口欄（保留零頭）。易主、都城狀態不影響成長。
  */
 export function grownCity(city: CityTributeCity, growth: readonly number[] | undefined, peoplePerPoint: number = CITY_TRIBUTE_TUNING.peoplePerPoint): CityTributeCity {
     if (!growth || growth.every((n) => !(n > 0))) return city;
     const base = cityItemTableOf(city, peoplePerPoint);
-    const at = (k: CityGrowthItem): number => base[k] + wholeOf(growth[CITY_GROWTH_ITEMS.indexOf(k)]);
+    const at = (k: CityGrowthItem): number => base[k] + pointsOf(growth[CITY_GROWTH_ITEMS.indexOf(k)]);
     const pop = at('population');
     return {
         ...city,
