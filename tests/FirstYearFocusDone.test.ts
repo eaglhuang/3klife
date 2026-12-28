@@ -1,5 +1,5 @@
 /**
- * FirstYearFocusDone.test.ts — 本季正事做完的提示、歲末「推進季節」、入學令明年用
+ * FirstYearFocusDone.test.ts — 本季正事做完的提示、歲末「推進一季」、入學令明年用
  */
 import { assert, TestSuite } from './TestRunner';
 import { claimer, mountPanel, newGame, nextSeason, practice, withFlag } from './FirstYearSpringStreet.test';
@@ -21,9 +21,9 @@ export function createFirstYearFocusDoneSuite(): TestSuite {
         practice(session);
         for (const id of firstYearFlowConfig().youthIds) await session.markGeneralFirstMet(id);
         await claimer(session).settle();
-        assert.equals('這一季的正事做完了。還可以打工、練手藝，或推進季節', panel.view().hintText);
+        assert.equals('這一季的正事做完了。還可以打工、練手藝，或推進一季', panel.view().hintText);
         assert.equals(null, panel.view().nextAction);
-        assert.equals('可打工、練手藝，或推進季節', year1PortraitLines(panel.view()).second);
+        assert.equals('可打工、練手藝，或推進一季', year1PortraitLines(panel.view()).second);
         // 手機橫拿（縮放 0.36）：短句用原字級放得下，不再往下縮
         const fit = year1CardFit(null, 0.36);
         assert.isTrue(fit.font * 0.36 >= 12 && year1PortraitLines(panel.view()).second.length * fit.font <= fit.textWidth);
@@ -31,7 +31,7 @@ export function createFirstYearFocusDoneSuite(): TestSuite {
         assert.equals('street', panel.view().nextAction);
     }));
 
-    suite.test('歲末結算只在冬天給推進季節，按下去走推進流程', () => withFlag(true, async () => {
+    suite.test('歲末結算只在冬天給推進一季，按下去走推進流程', () => withFlag(true, async () => {
         const goal = (season: number) => firstYearGoalTable(getYear1GoalTable(), season).goals.find((g) => g.id === 'y1_top3_sprint')!;
         assert.equals(undefined, goal(3).nextAction);
         assert.equals('season', goal(4).nextAction);

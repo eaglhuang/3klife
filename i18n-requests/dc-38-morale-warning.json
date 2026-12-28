@@ -1,0 +1,61 @@
+{
+  "task": "dc-38-morale-warning",
+  "requests": [
+    {
+      "key": "ui.morale_warn.low",
+      "zhTW": "低於 {0}，小心民變（暫定）",
+      "screen": "governor",
+      "maxWidth": 17,
+      "note": "太守府民心格下方；{0}=門檻"
+    },
+    {
+      "key": "ui.morale_warn.left",
+      "zhTW": "偏低，再 {0} 季出事（暫定）",
+      "screen": "governor",
+      "maxWidth": 18,
+      "note": "{0}=剩幾季"
+    },
+    {
+      "key": "ui.morale_warn.due",
+      "zhTW": "已達民變條件（暫定）",
+      "screen": "governor",
+      "maxWidth": 12,
+      "note": "已達條件"
+    },
+    {
+      "key": "ui.morale_warn.title",
+      "zhTW": "民心不穩",
+      "screen": "governor",
+      "maxWidth": 8,
+      "note": "警告彈窗標題"
+    },
+    {
+      "key": "ui.morale_warn.body",
+      "zhTW": "民心 {0}，已經連續 {1} 季低於 {2}。再 {3} 季不回升，就會民變。",
+      "screen": "governor",
+      "maxWidth": 42,
+      "note": "{0}民心 {1}連續季數 {2}門檻 {3}剩幾季"
+    },
+    {
+      "key": "ui.morale_warn.note",
+      "zhTW": "（規則暫定，還沒有實際效果）",
+      "screen": "governor",
+      "maxWidth": 16,
+      "note": "暫定說明"
+    },
+    {
+      "key": "ui.morale_warn.demo",
+      "zhTW": "（試看畫面，數字是假的）",
+      "screen": "governor",
+      "maxWidth": 14,
+      "note": "試看說明"
+    },
+    {
+      "key": "ui.morale_warn.ok",
+      "zhTW": "知道了",
+      "screen": "governor",
+      "maxWidth": 8,
+      "note": "彈窗按鈕"
+    }
+  ]
+}

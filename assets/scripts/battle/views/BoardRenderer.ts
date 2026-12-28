@@ -2,7 +2,7 @@
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { _decorator, Component, Node, Vec3, Vec4, MeshRenderer, primitives, utils, Material, Color, Layers, gfx, tween, Tween, resources, EffectAsset, assetManager, AssetManager, Texture2D, ImageAsset, director, Director } from 'cc';
 import { loadReduceMotionPref, onReduceMotionChanged } from '../../core/systems/BattleSettingsView';
-import { releaseImpactFxMaterial } from './BoardImpactFxMaterial';
+import { ImpactFxSpares, releaseImpactFxMaterial } from './BoardImpactFxMaterial';
 import { decorativeFxEnabled, reduceMotionPulseAmp, reduceMotionPulseParams } from '../shared/ReduceMotionGate';
 import { BattleTactic, Faction, GAME_CONFIG } from '../../core/config/Constants';
 import { BattleState } from '../models/BattleState';
@@ -155,6 +155,7 @@ export class BoardRenderer extends Component {
     private readonly deployPulseKeys: string[] = [];
     private readonly tileBuffFxViews: Map<string, TileBuffFxView> = new Map();
     private readonly activeImpactFxViews: Map<string, ImpactFxView> = new Map();
+    private readonly impactSpares = new ImpactFxSpares<Node, Material>();
     private boardRevision: number = 0;
     private impactFxSerial: number = 0;
     private lastRenderedState: BattleState | null = null;
@@ -1227,6 +1228,7 @@ export class BoardRenderer extends Component {
             releaseImpactFxMaterial(view);
         });
         this.activeImpactFxViews.clear();
+        this.impactSpares.drain();
     }
 
     private finishImpactFx(id: string): void {
@@ -1236,6 +1238,7 @@ export class BoardRenderer extends Component {
         }
 
         this.activeImpactFxViews.delete(id);
+        if (this.impactSpares.keep(view)) return;
         if (view.node?.isValid) {
             view.node.destroy();
         }
@@ -1356,25 +1359,28 @@ export class BoardRenderer extends Component {
             return;
         }
 
-        const flashNode = new Node(`Impact_${lane}_${depth}`);
+        const spare = this.impactSpares.take();
+        const flashNode = spare?.node ?? new Node('Impact');
         flashNode.layer = Layers.Enum.DEFAULT;
         flashNode.setPosition(new Vec3(cellNode.root.position.x, 0.035, cellNode.root.position.z));
         flashNode.setRotationFromEuler(new Vec3(-90, 0, 0));
-        this.boardRoot.addChild(flashNode);
+        if (!spare) this.boardRoot.addChild(flashNode);
 
-        const flashMaterial = new Material();
-        flashMaterial.initialize({
-            effectName: 'builtin-unlit',
-            states: {
-                blendState: { targets: [{ blend: true }] },
-                depthStencilState: { depthTest: true, depthWrite: false },
-                rasterizerState: { cullMode: gfx.CullMode.NONE }
-            }
-        });
+        const flashMaterial = spare?.material ?? new Material();
+        if (!spare) {
+            flashMaterial.initialize({
+                effectName: 'builtin-unlit',
+                states: {
+                    blendState: { targets: [{ blend: true }] },
+                    depthStencilState: { depthTest: true, depthWrite: false },
+                    rasterizerState: { cullMode: gfx.CullMode.NONE }
+                }
+            });
 
-        const mr = flashNode.addComponent(MeshRenderer);
-        mr.mesh = this.flashQuadMesh;  // 重用已建立的 quad mesh
-        mr.setSharedMaterial(flashMaterial, 0);
+            const mr = flashNode.addComponent(MeshRenderer);
+            mr.mesh = this.flashQuadMesh;  // 重用已建立的 quad mesh
+            mr.setSharedMaterial(flashMaterial, 0);
+        }
         const impactId = `${lane},${depth}#${++this.impactFxSerial}`;
         const anim = { alpha: tint.a, scale: 0.72 };
         flashNode.setScale(new Vec3(this.cellSize * anim.scale, this.cellSize * anim.scale, 1));

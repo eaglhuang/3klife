@@ -72,7 +72,8 @@ function ensureLoaded(): void {
     }
     rosterVersion++;
 
-    const stored = sys.localStorage.getItem(STORAGE_KEY);
+    let stored: string | null = null;
+    try { stored = sys.localStorage.getItem(STORAGE_KEY); } catch (error) { UCUFLogger.warn(LogCategory.DATA, '[PlayerRosterService] 名冊讀不到，當作空的。', error); }
     if (!stored) {
         cachedRoster = [];
         return;

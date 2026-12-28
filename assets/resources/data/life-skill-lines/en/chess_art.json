@@ -219,11 +219,6 @@
     "good": "That move was clever. He's got no way out now.",
     "fail_or_idle": "My mind wandered and lost a piece. Again."
   },
-  "fu-shou": {
-    "start": "Chess is about steadiness. Read the board, then move.",
-    "good": "That move traps you. Admit defeat, friend.",
-    "fail_or_idle": "Lost a match, no matter. I'll work out a counter."
-  },
   "fu-tong": {
     "start": "Come on, I'll give you the first move. Let's see how long you last.",
     "good": "Check! That move was clean. Better just admit it.",

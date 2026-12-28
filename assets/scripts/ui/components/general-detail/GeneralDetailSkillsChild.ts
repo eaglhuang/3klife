@@ -20,7 +20,8 @@ import {
     formatBulletList,
     formatSkillSource,
     formatTacticCategory,
-    SKILL_DISPLAY_NAME,
+    fmtTr,
+    skillDisplayNameOf,
 } from './GeneralDetailFormatters';
 import { services } from '../../../core/managers/ServiceLoader';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
@@ -99,16 +100,16 @@ export class GeneralDetailSkillsChild extends ChildPanelBase {
         const noteDisplay = this._buildNoteDisplay(cfg, tacticLines.length, unlockedUltLines.length, lockedUltLines.length);
 
         this._set(this._lPrimary,
-            `主戰技\n${primaryDisplay}`
+            `${fmtTr('ui.general.skills.primary_head', '主戰技')}\n${primaryDisplay}`
         );
         this._set(this._lLearned,
-            `天賦戰法\n${formatBulletList(tacticLines, '• 尚未配置天賦戰法')}`
+            `${fmtTr('ui.general.skills.tactic_head', '天賦戰法')}\n${formatBulletList(tacticLines, fmtTr('ui.general.skills.tactic_empty', '• 尚未配置天賦戰法'))}`
         );
         this._set(this._lInspired,
-            `已定義奧義\n${formatBulletList(unlockedUltLines, '• 此武將目前無專屬奧義')}`
+            `${fmtTr('ui.general.skills.ult_head', '已定義奧義')}\n${formatBulletList(unlockedUltLines, fmtTr('ui.general.skills.ult_empty', '• 此武將目前無專屬奧義'))}`
         );
         this._set(this._lLocked,
-            `奧義解鎖條件\n${formatBulletList(lockedUltLines, '• 無待解鎖奧義槽')}`
+            `${fmtTr('ui.general.skills.ult_lock_head', '奧義解鎖條件')}\n${formatBulletList(lockedUltLines, fmtTr('ui.general.skills.ult_lock_empty', '• 無待解鎖奧義槽'))}`
         );
         // 譜牒印記來源待裁決，子嗣分支暫不接，只顯示史實武將的範本卡需求
         const starUp = starUpMaterialOf({
@@ -197,8 +198,8 @@ export class GeneralDetailSkillsChild extends ChildPanelBase {
 
     private _buildPrimaryDisplay(cfg: GeneralConfig): string {
         const primarySkillId = this._resolveDemoSkillId(cfg) ?? cfg.battlePrimarySkillId ?? cfg.skillId ?? null;
-        if (!primarySkillId) return '尚未綁定主戰技';
-        return SKILL_DISPLAY_NAME[primarySkillId] ?? primarySkillId;
+        if (!primarySkillId) return fmtTr('ui.general.skills.primary_unbound', '尚未綁定主戰技');
+        return skillDisplayNameOf(primarySkillId) ?? primarySkillId;
     }
 
     private _buildTacticLines(cfg: GeneralConfig): string[] {
@@ -246,15 +247,18 @@ export class GeneralDetailSkillsChild extends ChildPanelBase {
     }
 
     private _buildNoteDisplay(cfg: GeneralConfig, tacticCount: number, ultimateCount: number, lockedCount: number): string {
-        const summaryParts = [
-            `${cfg.name} 目前已配置 ${tacticCount} 個天賦戰法（槽位 ${tacticCount}/${tacticLoadoutCapacity(cfg.int ?? 0)}，依智力）`,
-            `${ultimateCount} 個奧義定義`,
-            `${lockedCount} 個轉生解鎖節點`,
+        const args = [
+            String(cfg.name),
+            String(tacticCount),
+            String(tacticCount),
+            String(tacticLoadoutCapacity(cfg.int ?? 0)),
+            String(ultimateCount),
+            String(lockedCount),
         ];
         if ((cfg.ultimateSlots?.length ?? 0) > 0) {
-            return `${summaryParts.join('，')}。奧義依 1~5 轉逐步開放。`;
+            return fmtTr('ui.general.skills.note_with_ult', '{0} 目前已配置 {1} 個天賦戰法（槽位 {2}/{3}，依智力），{4} 個奧義定義，{5} 個轉生解鎖節點。奧義依 1~5 轉逐步開放。', ...args);
         }
-        return `${summaryParts.join('，')}。此武將目前仍走一般戰法成長線。`;
+        return fmtTr('ui.general.skills.note_no_ult', '{0} 目前已配置 {1} 個天賦戰法（槽位 {2}/{3}，依智力），{4} 個奧義定義，{5} 個轉生解鎖節點。此武將目前仍走一般戰法成長線。', ...args);
     }
 
     private _formatTacticSlotLine(slot: GeneralTacticSlotConfig, index: number): string {
@@ -270,7 +274,7 @@ export class GeneralDetailSkillsChild extends ChildPanelBase {
         const name = ultimate?.name ?? slot.ultimateId;
         const unlockReincarnation = ultimate?.unlockReincarnation ?? slot.unlockReincarnation ?? slot.slot;
         if (lockMode) {
-            return `${name}：${unlockReincarnation} 轉解鎖`;
+            return fmtTr('ui.general.skills.ult_unlock_turn', '{0}：{1} 轉解鎖', String(name), String(unlockReincarnation));
         }
         const description = ultimate?.description ? ` — ${ultimate.description}` : '';
         return `${slot.slot}. ${name}${description}`;

@@ -1,0 +1,41 @@
+{
+  "task": "summon-pity-1228",
+  "note": "黃金召喚與召喚券 50 抽必出 SSR 的顯示",
+  "requests": [
+    {
+      "key": "ui.gacha.summon.title",
+      "zhTW": "黃金召喚／召喚券",
+      "screen": "gacha",
+      "maxWidth": 12,
+      "note": "詳情列標題"
+    },
+    {
+      "key": "ui.gacha.summon.pity",
+      "zhTW": "第 {0} 抽必出 SSR，兩種共用、與上面的保底分開算；目前 {1} / {0}，再抽 {2} 次必出",
+      "screen": "gacha",
+      "maxWidth": 60,
+      "note": "詳情列"
+    },
+    {
+      "key": "ui.gacha.summon.rate_title",
+      "zhTW": "黃金召喚／召喚券機率",
+      "screen": "gacha",
+      "maxWidth": 14,
+      "note": "機率表標題"
+    },
+    {
+      "key": "ui.gacha.summon.rate",
+      "zhTW": "SSR {0}%（含保底約 {1}%）　SR {2}%　其餘 R；累計每 {3} 抽至少 SR，距上一張 SSR 第 {4} 抽必出 SSR",
+      "screen": "gacha",
+      "maxWidth": 80,
+      "note": "機率表列"
+    },
+    {
+      "key": "ui.gacha.summon.line",
+      "zhTW": "金／券保底 {0} / {1}",
+      "screen": "gacha",
+      "maxWidth": 16,
+      "note": "保底進度第二行"
+    }
+  ]
+}

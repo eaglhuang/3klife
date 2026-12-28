@@ -67,9 +67,11 @@ import type { SeasonShowStartOptions } from './SeasonShowLayer';
 import { installSeasonShowDemoHook, runSeasonShowDemo } from './SeasonShowEntry';
 import { currentWorldTable, worldTableOn } from '../../core/world/CityStartOwners';
 import { isSeasonAutoShowOn, setSeasonAutoShowOn } from './SeasonAutoShowPref';
-import { WORLD_REPORT_ENABLED } from '../../core/world/WorldReportFlags';
+import { WORLD_REPORT_ENABLED, worldSeasonReportOn } from '../../core/world/WorldReportFlags';
 import { transferCardLine, type WorldReportView } from '../../core/world/WorldReportModel';
 import { WorldReportOverlay, reportTextOf } from './WorldReportOverlay';
+import { openWorldSeasonReport } from './WorldSeasonReportPopup';
+import type { ReadingPageHandle } from '../reading/ReadingPage';
 import { WorldMapEntry } from './WorldMapEntry';
 import { buildShowScript, type ShowScriptInput } from '../../core/world/SeasonShowStage';
 import { openCityCardPage } from '../coreux/CityCardEntry';
@@ -207,6 +209,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     private _reportView: WorldReportView | null = null;
     private _reportOverlay: WorldReportOverlay | null = null;
     private _pReport: Node | null = null;
+    /** 天下季報（?worldSeasonReport=1）：開著的彈窗 */
+    private _seasonReport: ReadingPageHandle | null = null;
     /** 結算端可換成真實季末資料；沒設就用範例資料演一輪（PROG-2-12261）。 */
     public onSeasonShowRequest: (() => void) | null = null;
     /** 戰報入口鈕被按下時呼叫（接戰報畫面用；尚未接線前為 null） */
@@ -405,10 +409,12 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         });
 
         // 「戰報」入口鈕：開關關著時不建立，頂列版面與現在完全相同
-        if (WORLD_REPORT_ENABLED) {
+        const seasonOn = worldSeasonReportOn();
+        if (WORLD_REPORT_ENABLED || seasonOn) {
             // 走共用按鈕（ui/kit），點擊由 press 事件進來
             this._reportHandle = mountUiButton(root, {
-                id: 'worldMap.report', role: 'tertiary', text: { key: 'world.map.report.btn', zhTW: '戰報' },
+                id: 'worldMap.report', role: 'tertiary',
+                text: seasonOn ? { key: 'world.season_report.title', zhTW: '天下季報' } : { key: 'world.map.report.btn', zhTW: '戰報' },
             }, (event) => { if (event.type === 'press') this._openReport(); });
             this._reportBtn = this._reportHandle.node;
         }
@@ -475,6 +481,8 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
     /** 關閉面板；動畫整批停止並還回池。 */
     public hide(): void {
         // 「關閉」任何時候都要能關：前面哪一步出錯，面板都一定會被收起來
+        this._seasonReport?.destroy();
+        this._seasonReport = null;
         this._endWarShow();
         this._pointers.clear();
         this._closeAfterShow = false;
@@ -609,7 +617,7 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
             if (closeAfter) this.hide();
             else this._rebuildOverlay();
         });
-        this._warHidden = [this._closeBtn, this._showBtn, this._autoBtn, this._pBack, this._pShow, this._pHome]
+        this._warHidden = [this._closeBtn, this._showBtn, this._autoBtn, this._reportBtn, this._pBack, this._pShow, this._pHome]
             .filter((n): n is Node => !!n && n.active);
         this._warHidden.forEach((n) => { n.active = false; });
     }
@@ -1066,6 +1074,11 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
             this._pReport.active = !this._showing;
         }
         for (const n of [this._closeBtn, this._showBtn, this._autoBtn, this._reportBtn]) if (n) n.active = false;
+        // 天下季報的共用按鈕直橫共用同一顆
+        if (this._reportBtn && worldSeasonReportOn()) {
+            this._reportHandle?.place(c.report.x, c.report.y, c.report.w, c.report.h);
+            this._reportBtn.active = !this._showing;
+        }
         if (this._pBack) this._pBack.active = true;
         if (this._pShow) this._pShow.active = !this._showing && !worldTableOn();
         if (this._title) this._title.node.active = !this._showing;
@@ -1102,12 +1115,16 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
         });
         this._pHome.active = false;
         // 戰報入口（直式）：沿用同一瓷白按鈕元件；開關關著不建立
-        if (WORLD_REPORT_ENABLED) this._pReport = make('worldReportPortrait', tr('world.map.report.btn', '戰報'), 'sub', () => this._openReport());
+        if (WORLD_REPORT_ENABLED && !worldSeasonReportOn()) this._pReport = make('worldReportPortrait', tr('world.map.report.btn', '戰報'), 'sub', () => this._openReport());
     }
 
     /** 戰報：有外接的 onWorldReportRequest 就交給它；否則開本面板內的戰報畫面（沒資料顯示「目前沒有戰報」）。 */
     private _openReport(): void {
         if (this.onWorldReportRequest) { this.onWorldReportRequest(); return; }
+        if (worldSeasonReportOn()) {
+            this._seasonReport ??= openWorldSeasonReport(this.node, () => { this._seasonReport = null; });
+            return;
+        }
         if (!WORLD_REPORT_ENABLED) return;
         if (!this._reportOverlay) this._reportOverlay = new WorldReportOverlay(this.node, () => { /* 關閉後無需動作 */ });
         const ui = this.node.getComponent(UITransform);

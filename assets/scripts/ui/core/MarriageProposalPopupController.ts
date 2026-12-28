@@ -13,6 +13,7 @@ import { ITEM_ORACLE_TOKEN } from '../../core/systems/ItemDef';
 import { RUMOR_STAT_KEYS, rumorRouteName, nextRumorStat, type RumorStatKey } from '../../core/systems/MatchRumor';
 import { marriageAcceptLabel, marriageGiftLine, marriageProposalLine, marriageSuitorLine, type MarriageProposal } from '../../core/systems/MarriageProposal';
 import { STAT_PROBE_COST, statProbeLine } from '../../core/systems/PedigreeProbe';
+import { zhOnly, type ZhTr } from '../../shared/ZhTr';
 
 export interface MarriageProposalPopupView {
     texts: Record<string, string>;
@@ -69,10 +70,15 @@ export class MarriageProposalPopupController {
         const result = await this._deps.session.respondMarriageProposal(accept, this._deps.grantGold);
         if (result.ok) {
             this._notice = accept
-                ? `${proposal.suitor.name} 入我門下，收下聘禮黃金 ${proposal.giftGold}。`
-                : `已婉拒${proposal.family}氏的提親。`;
+                ? this._t('ui.marriage.notice.accept', '{0} 入我門下，收下聘禮黃金 {1}。', proposal.suitor.name, String(proposal.giftGold))
+                : this._t('ui.marriage.notice.decline', '已婉拒{0}氏的提親。', proposal.family);
         }
         return result.ok;
+    }
+
+    /** 文字取翻譯（translate 沒給就用繁中原文），參數依 {0}{1} 代入 */
+    private _t(key: string, zhTW: string, ...args: string[]): string {
+        return zhOnly(key, this._deps.translate?.(key, zhTW) ?? zhTW, ...args);
     }
 
     cycleProbeStat(): void {
@@ -106,20 +112,21 @@ export class MarriageProposalPopupController {
             : full ? this._deps.translate?.(fullText, SPOUSE_FULL_TEXT) ?? SPOUSE_FULL_TEXT : '';
         const tokens = session.itemCount(ITEM_ORACLE_TOKEN);
         const probed = proposal !== null && session.isStatProbed(proposal.id, stat);
+        const tr: ZhTr = (key, zhTW, ...args) => this._t(key, zhTW, ...args);
         return {
             texts: {
-                mpTitle: '名門求親',
-                closeMpLabel: proposal ? '稍後' : '關閉',
-                mpEmptyHint: '目前沒有上門提親的名門。',
-                mpLine: proposal ? marriageProposalLine(proposal, showAlliance) : '',
-                mpSuitor: proposal ? marriageSuitorLine(proposal) : '',
-                mpGift: proposal ? marriageGiftLine(proposal, showAlliance, clanPerkVisible(displayStage)) : '',
+                mpTitle: this._t('ui.marriage.mp.title', '名門求親'),
+                closeMpLabel: proposal ? this._t('ui.marriage.mp.later', '稍後') : this._t('ui.close', '關閉'),
+                mpEmptyHint: this._t('ui.marriage.mp.empty', '目前沒有上門提親的名門。'),
+                mpLine: proposal ? marriageProposalLine(proposal, showAlliance, tr) : '',
+                mpSuitor: proposal ? marriageSuitorLine(proposal, tr) : '',
+                mpGift: proposal ? marriageGiftLine(proposal, showAlliance, clanPerkVisible(displayStage), tr) : '',
                 mpNotice: this._notice || fullNotice,
-                acceptMpLabel: proposal ? marriageAcceptLabel(proposal) : '應允',
-                declineMpLabel: '婉拒',
-                cycleMpStatLabel: `細查維度：${rumorRouteName(stat)}`,
-                probeMpStatLabel: probed ? '已細查' : `細查（${STAT_PROBE_COST} 券）`,
-                mpStatLine: proposal ? `${statProbeLine(stat, { name: proposal.suitor.name, stats: proposal.suitor, probed })}｜求籤令 ×${tokens}` : '',
+                acceptMpLabel: proposal ? marriageAcceptLabel(proposal, tr) : this._t('ui.marriage.mp.accept', '應允'),
+                declineMpLabel: this._t('ui.marriage.mp.decline', '婉拒'),
+                cycleMpStatLabel: this._t('ui.marriage.mp.probe_route', '細查維度：{0}', rumorRouteName(stat)),
+                probeMpStatLabel: probed ? this._t('ui.marriage.mp.probed', '已細查') : this._t('ui.marriage.mp.probe', '細查（{0} 券）', String(STAT_PROBE_COST)),
+                mpStatLine: proposal ? `${statProbeLine(stat, { name: proposal.suitor.name, stats: proposal.suitor, probed })}${this._t('ui.marriage.mp.stat_tail', '｜求籤令 ×{0}', String(tokens))}` : '',
             },
             actives: {
                 mpPanel: proposal !== null,

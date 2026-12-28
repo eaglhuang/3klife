@@ -1,6 +1,6 @@
 import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
 import { resolveLocalizedString, resolveLocalizedStringOr, lookupLocalizedString, isPendingText } from './LocaleFallback';
-import { mergeLocalePartStrings, PartFile } from './I18nPartsMerge';
+import { mergeLocalePartStrings, pickPartPaths, PartFile } from './I18nPartsMerge';
 import { loadLocalePref } from './LocalePref';
 import { hideUnmetAmi } from './AmiPresence';
 import { firstYearAlias } from './FirstYearText';
@@ -224,7 +224,7 @@ export class I18nSystem {
         }
 
         // 語系分檔（resources/i18n/parts/*.{locale}.json）併入主檔；主檔優先
-        const parts = await this.loadPartFiles();
+        const parts = await this.loadPartFiles(locale);
         const merged = mergeLocalePartStrings(locale, parts, mainStrings);
         merged.warnings.forEach(w => UCUFLogger.warn(LogCategory.DATA, w));
         assets.strings = merged.strings;
@@ -253,10 +253,11 @@ export class I18nSystem {
         assets.fonts = {};
     }
 
-    /** 載入 resources/i18n/parts/ 下所有語系分檔；目錄不存在時回傳空陣列 */
-    private loadPartFiles(): Promise<PartFile[]> {
+    /** 只載目標語系（缺檔的群補 zh-TW）的語系分檔；目錄不存在時回傳空陣列 */
+    private loadPartFiles(locale: LocaleCode): Promise<PartFile[]> {
         return new Promise((resolve) => {
-            resources.loadDir(PART_DIR, JsonAsset, (err, assets) => {
+            const paths = pickPartPaths(resources.getDirWithPath(PART_DIR, JsonAsset).map(info => info.path), locale);
+            resources.load(paths, JsonAsset, (err: Error | null, assets: JsonAsset[]) => {
                 if (err || !assets) {
                     UCUFLogger.warn(LogCategory.DATA, `[I18nSystem] 無法載入語系分檔 resources/${PART_DIR}：${err ?? 'empty'}`);
                     resolve([]);

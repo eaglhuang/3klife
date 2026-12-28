@@ -219,11 +219,6 @@
     "good": "Characters are clear. Stamps down with real weight.",
     "fail_or_idle": "Blade slipped. I'll set this one aside and carve another."
   },
-  "fu-shou": {
-    "start": "Study the strokes of the character. Cut without hesitating.",
-    "good": "Seal face is clear. Stamps come out crisp.",
-    "fail_or_idle": "A corner of the seal broke off. Have to carve it again."
-  },
   "fu-tong": {
     "start": "Smooth the stone. Carve the characters backwards, mind the blade.",
     "good": "Seal's carved. Stamp it down and it reads clear.",

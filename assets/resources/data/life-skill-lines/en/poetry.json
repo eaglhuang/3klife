@@ -219,11 +219,6 @@
     "good": "Lines balance well, and it reads smoothly.",
     "fail_or_idle": "Can't find a rhyme for the life of me. I'll set it aside."
   },
-  "fu-shou": {
-    "start": "Think of the mood before you write. It should flow easy.",
-    "good": "Rhymes line up neat. Reads nicely aloud.",
-    "fail_or_idle": "Can't find the rhyme. Set it aside till tomorrow."
-  },
   "fu-tong": {
     "start": "Hmm, let me think. What word should open this?",
     "good": "Rhymes flow nicely. Even I think it reads well aloud.",

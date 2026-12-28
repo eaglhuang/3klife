@@ -11,6 +11,7 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { warnLen } from './i18nLenGuard';
+import { ALWAYS_KEY_ALIASES } from '../assets/scripts/core/systems/FirstYearText';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fs = require('fs') as typeof import('fs');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -25,6 +26,9 @@ const LOCALES = ['zh-TW', 'zh-CN', 'en', 'ja'] as const;
 const BASE_LOCALE = 'zh-TW';
 const KEY_PREFIX = 'ui.academy.season_event.';
 const MAX_RATIO = 1.8;
+
+/** zh-TW 實際顯示的字：換鍵表（ALWAYS_KEY_ALIASES）有就用新鍵的中文後備，否則主翻譯檔原文 */
+const effectiveZh = (key: string): string => ALWAYS_KEY_ALIASES[key]?.[1] ?? tables[BASE_LOCALE][key];
 
 type StringTable = Record<string, string>;
 
@@ -94,7 +98,7 @@ export function createAcademySeasonEventI18nSuite(): TestSuite {
         const mismatched: string[] = [];
         for (const row of expectedRows()) {
             row.keys.forEach((key, i) => {
-                if (tables[BASE_LOCALE][key] !== row.zh[i]) mismatched.push(`${key}: ${tables[BASE_LOCALE][key]} vs ${row.zh[i]}`);
+                if (effectiveZh(key) !== row.zh[i]) mismatched.push(`${key}: ${effectiveZh(key)} vs ${row.zh[i]}`);
             });
         }
         assert.equals(0, mismatched.length, `zh-TW 與池子不一致：${mismatched.slice(0, 10).join('; ')}`);

@@ -45,8 +45,11 @@ export function createPrisonerGiftFlowSuite(): TestSuite {
         await session.giftPrisoner('f', 9999);
         await session.giftPrisoner('f', 9999);
         await session.giftPrisoner('f', 9999);
-        assert.equals(30, session.femaleSystemState.giftAffection.f);
-        assert.equals(Math.min(100, base + 9), rateOf(session, 'f'));
+        // 每季好感上限 20：第三次被擋（不扣金），只算兩次
+        assert.equals(20, session.femaleSystemState.giftAffection.f);
+        assert.equals(Math.min(100, base + 6), rateOf(session, 'f'));
+        const third = await session.giftPrisoner('f', 9999);
+        assert.equals('SEASON_FULL', third && !third.ok ? third.reason : '');
     });
 
     suite.test('不能送：男俘虜、不存在、勸降已失敗', async () => {

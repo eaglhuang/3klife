@@ -701,24 +701,6 @@
       ]
     }
   },
-  "fu-shou": {
-    "relation": "liked",
-    "lines": {
-      "loved": [
-        "Good wine! I'll drink this one proudly!",
-        "Wine is great. Let's toast after the battle!"
-      ],
-      "liked": [
-        "Wine received. Let's share a cup someday."
-      ],
-      "neutral": [
-        "Received. Thanks."
-      ],
-      "disliked": [
-        "Wine isn't my thing, but I appreciate it."
-      ]
-    }
-  },
   "fu-tong": {
     "relation": "liked",
     "lines": {

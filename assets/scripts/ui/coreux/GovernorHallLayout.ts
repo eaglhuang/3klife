@@ -11,6 +11,7 @@ import { formatThousands as num } from '../../core/systems/FoodLabelText';
 import { turnsToFullTroops, type GovernorSnapshot } from '../../core/systems/GovernorHallView';
 import { maxTaskSlotsForLevel, TERRITORY_MAX_LEVEL, territoryUpgradeCost } from '../../core/systems/TerritoryUpgrade';
 import type { GovernorHallT } from './GovernorHallText';
+import type { MoraleUnrestView } from '../../core/systems/MoraleUnrestWarning';
 import { uxConfirm, uxStock, uxStockWidth } from './UxConfirm';
 import { uxBackdrop, uxFrame, uxHeader, uxLineCount, uxTextWidth, UX_LINE, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 
@@ -26,6 +27,8 @@ export interface GovernorHallState {
     food: number;
     /** 這一季已經做過的內政；還沒做為 null */
     seasonTask: string | null;
+    /** 民心預警（預設關，不給就照舊）；line 是民心格下面那一行 */
+    unrest?: { view: MoraleUnrestView; line: string } | null;
 }
 
 /** 主按鈕：升級、黃金不夠去征伐（打贏一場至少 500，是最快的來源，不限這一季做過內政沒有）、糧草不夠去種田；null＝這一頁沒有別的事要做 */
@@ -79,7 +82,7 @@ function drawStats(p: boolean, out: UxItem[], r: UxRect, s: GovernorHallState, t
     const { population, morale } = s.snapshot;
     const stats = [
         { label: t('ui.governor.ux.population'), value: population, sub: t('ui.governor.ux.population_max', num(populationCapOf(s.level))) },
-        { label: t('ui.governor.ux.morale'), value: morale, sub: moraleHint(s, t) },
+        { label: t('ui.governor.ux.morale'), value: morale, sub: s.unrest?.line ?? moraleHint(s, t) },
     ];
     stats.forEach((stat, i) => {
         const x = r.x + i * (w + gap);

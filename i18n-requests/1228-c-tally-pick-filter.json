@@ -1,0 +1,9 @@
+{
+  "task": "1228-c-tally-pick-filter",
+  "requests": [
+    { "key": "ui.tally.slot.pick_filter_all", "zhTW": "全部", "screen": "武將詳情・挑選虎符", "maxWidth": 4, "note": "挑選清單篩選籤第一顆，後面接張數" },
+    { "key": "ui.tally.slot.pick_filter_free", "zhTW": "可裝上", "screen": "武將詳情・挑選虎符", "maxWidth": 4, "note": "篩選籤：只看不在別人身上、可直接裝上的虎符，後面接張數" },
+    { "key": "ui.tally.slot.pick_free_none", "zhTW": "目前沒有可裝上的虎符", "screen": "武將詳情・挑選虎符", "maxWidth": 16, "note": "選「可裝上」且沒有符合的卡時的主文字" },
+    { "key": "ui.tally.slot.pick_free_how", "zhTW": "虎符都裝在其他武將身上", "screen": "武將詳情・挑選虎符", "maxWidth": 16, "note": "與上一句併列的說明行；切回「全部」即可看到他人身上的虎符" }
+  ]
+}

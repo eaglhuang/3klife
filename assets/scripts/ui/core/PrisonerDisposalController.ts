@@ -12,6 +12,9 @@
  * 所有 texts / actives / enabled 的 key 等於 prisoner-disposal-main(.portrait).json 的節點 id（測試會逐一比對）。
  * 文案走 i18n ID（ui.pow.disp.*），找不到譯文時用 fallback 中文。
  */
+import { PRISONER_GIFT_AFFECTION } from '../../core/systems/PrisonerGift';
+import { seasonFullGiftLine, seasonPartialGiftLine } from './SeasonGiftLines';
+import { withSavesHeld } from '../../core/systems/SavesHeld';
 import { rosterFactionDisplayName } from './FactionDisplay';
 import { settleEpiphanyOffer } from './PrisonerEpiphanyAsk';
 import { prisonerGiftFailLine, prisonerGiftLine, PRISONER_GIFT_GOLD, type PrisonerGiftResult } from '../../core/systems/PrisonerGift';
@@ -50,6 +53,8 @@ export interface PrisonerDisposalDeps {
         readonly territoryLevel?: number;
         resolvePrisoner(targetUid: string, decision: PowDecision, options?: { gold?: number; askEpiphany?: boolean }): Promise<(PowResolution & { epiphanyOffer?: { cost: number } }) | null>;
         giftPrisoner(targetUid: string, gold: number): Promise<PrisonerGiftResult | null>;
+        /** 本季還能加多少好感（每季上限） */
+        seasonFriendshipRoom?(targetUid: string): number;
         acceptReleaseEpiphany?(supplies: number): Promise<{ suppliesSpent: number } | null>;
     };
     wallet: {
@@ -70,6 +75,8 @@ interface OptionState {
 }
 
 export class PrisonerDisposalController {
+    /** 已提示過「這次只會加 N」的對象 */
+    private _partialAsked: string | null = null;
     private _targetUid: string | null = null;
     private _phase: DisposalPhase = 'choose';
     private _selected: PowDecision | null = null;
@@ -151,9 +158,13 @@ export class PrisonerDisposalController {
         if (this._phase !== 'choose' || !current || !this._selected) return null;
         const decision = this._selected;
         if (!this._optionState(current, decision).enabled) return null;
-        const resolution = await this._deps.session.resolvePrisoner(current.record.targetUid, decision, { gold: this._deps.wallet.gold(), askEpiphany: !!this._deps.askEpiphany });
+        // 效果和扣款寫在同一筆
+        const resolution = await withSavesHeld(this._deps.session, async () => {
+            const done = await this._deps.session.resolvePrisoner(current.record.targetUid, decision, { gold: this._deps.wallet.gold(), askEpiphany: !!this._deps.askEpiphany });
+            if (done && done.goldSpent > 0) this._deps.wallet.spendGold(done.goldSpent);
+            return done;
+        });
         if (!resolution) return null;
-        if (resolution.goldSpent > 0) this._deps.wallet.spendGold(resolution.goldSpent);
         const line = powResultLine(resolution);
         if (resolution.ok) {
             this._phase = 'result';
@@ -196,13 +207,23 @@ export class PrisonerDisposalController {
     private async _gift(): Promise<PrisonerGiftResult | null> {
         const current = this._resolve();
         if (!current || this._phase !== 'choose') return null;
-        const result = await this._deps.session.giftPrisoner(current.record.targetUid, this._deps.wallet.gold());
+        const room = this._deps.session.seasonFriendshipRoom?.(current.record.targetUid) ?? PRISONER_GIFT_AFFECTION;
+        if (room > 0 && room < PRISONER_GIFT_AFFECTION && this._partialAsked !== current.record.targetUid) {
+            this._partialAsked = current.record.targetUid;
+            this._speech = seasonPartialGiftLine(room);
+            return null;
+        }
+        this._partialAsked = null;
+        const result = await withSavesHeld(this._deps.session, async () => {
+            const done = await this._deps.session.giftPrisoner(current.record.targetUid, this._deps.wallet.gold());
+            if (done?.ok) this._deps.wallet.spendGold(done.goldSpent);
+            return done;
+        });
         if (!result) return null;
         if (result.ok) {
-            this._deps.wallet.spendGold(result.goldSpent);
             this._speech = prisonerGiftLine(current.record.targetName, result.affectionGained);
         } else {
-            this._speech = result.reason === 'GOLD_SHORT' ? this._t('prisonerDisposal.blocked.gold', '黃金不足') : prisonerGiftFailLine(current.record.targetName);
+            this._speech = result.reason === 'SEASON_FULL' ? seasonFullGiftLine() : result.reason === 'GOLD_SHORT' ? this._t('prisonerDisposal.blocked.gold', '黃金不足') : prisonerGiftFailLine(current.record.targetName);
         }
         return result;
     }

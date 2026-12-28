@@ -1808,40 +1808,6 @@
       ],
       "props": {}
     },
-    "fu_shou": {
-      "homeScene": "home_general",
-      "affinityTag": {
-        "martial": 92,
-        "scholar": 12,
-        "drink": 40,
-        "family": 25,
-        "nature": 30,
-        "faith": 15,
-        "trade": 18,
-        "official": 20,
-        "play": 22,
-        "medical": 12,
-        "adventure": 75
-      },
-      "affinityScene": {
-        "mil_arena": 96,
-        "mil_barracks": 90,
-        "mil_range": 72
-      },
-      "chronotype": "day",
-      "sociability": 45,
-      "stubbornness": 78,
-      "likes": [
-        "tag_weapon",
-        "tag_horse",
-        "tag_meat"
-      ],
-      "dislikes": [
-        "tag_document",
-        "tag_poetry"
-      ],
-      "props": {}
-    },
     "fu_tong": {
       "homeScene": "home_general",
       "affinityTag": {

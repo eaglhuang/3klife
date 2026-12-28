@@ -219,11 +219,6 @@
     "good": "Found a few good ones. Perfect for the remedies.",
     "fail_or_idle": "Searched forever, nothing. I'll try another spot."
   },
-  "fu-shou": {
-    "start": "Herbs have to be told apart right, or it's trouble.",
-    "good": "Picked this one just right. Plenty of potency in it.",
-    "fail_or_idle": "Mixed up two plants. I'll check more carefully next time."
-  },
   "fu-tong": {
     "start": "Lots of herbs up the mountain. Look at each one carefully.",
     "good": "Good quality herb. Wounded men will benefit for sure.",

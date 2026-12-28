@@ -141,6 +141,7 @@ function contextOf(): GeneralDetailContext | null {
         table: services().historicalPairTable(),
         relations: session.dynamicRelations.snapshot(),
         friendship: FriendshipService.getInstance().get(general.id),
+        seasonFullText: session.seasonFriendshipRoom?.(general.id) === 0 ? services().i18n.tr('ui.friendship.season_full_badge', '本季已滿') : undefined,
         // 第一年抽到重複的會自動升星（不開頁）；之後由玩家自己選，StarUpBatch 的規則取反
         autoStarUp: !starUpAutoOpens(session.currentYear),
         lifeRows: lifeRowsOf(general),

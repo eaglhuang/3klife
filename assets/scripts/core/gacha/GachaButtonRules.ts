@@ -10,6 +10,7 @@
  *
  * Unity 對照：Presenter 層的 CanExecute() 與 ViewModel 字串，不碰 View。
  */
+import { zhOnly, type ZhTr } from '../../shared/ZhTr';
 import { CURRENCY_LABELS } from '../services/GachaWalletRules';
 import { DEATH_LEGACY_HINT } from '../systems/GachaPoolGuide';
 import { normalizeGachaPoolType, type GachaConfig } from '../models/GachaConfig';
@@ -150,7 +151,7 @@ export function syncMainPoolCosts(pools: readonly GachaMainPoolConfig[], configs
 export interface GachaDetailRow { title: string; detail: string }
 
 /** 「詳情 ›」要顯示的內容：費用、持有、機率、保底、說明（名將池另附死亡傳承提示，規格 §13） */
-export function buildPoolDetailRows(dto: GachaPoolDto, wallet: Readonly<Partial<GachaWalletDto>>): GachaDetailRow[] {
+export function buildPoolDetailRows(dto: GachaPoolDto, wallet: Readonly<Partial<GachaWalletDto>>, tr: ZhTr = zhOnly): GachaDetailRow[] {
     const names = dto.currencies.map((key) => CURRENCY_LABELS[key]).join('、');
     const rows: GachaDetailRow[] = [
         { title: '召喚費用', detail: `單抽 ${formatCurrencyAmount(dto.singleCost)}　十連 ${formatCurrencyAmount(dto.tenCost)}（可用：${names}）` },
@@ -164,8 +165,28 @@ export function buildPoolDetailRows(dto: GachaPoolDto, wallet: Readonly<Partial<
         },
         { title: '卡池說明', detail: dto.brief.replace(/\n/g, '　') },
     ];
+    if (dto.summonPity) rows.push(summonPityRow(dto.summonPity, tr));
     if (dto.key === 'general') rows.push({ title: '死亡傳承', detail: DEATH_LEGACY_HINT });
     return rows;
+}
+
+function summonPityRow(p: { hardAt: number; sinceSsr: number }, tr: ZhTr): GachaDetailRow {
+    return {
+        title: tr('ui.gacha.summon.title', '黃金召喚／召喚券'),
+        detail: tr('ui.gacha.summon.pity', '第 {0} 抽必出 SSR，兩種共用、與上面的保底分開算；目前 {1} / {0}，再抽 {2} 次必出',
+            String(p.hardAt), String(p.sinceSsr), String(p.hardAt - p.sinceSsr)),
+    };
+}
+
+/** 機率表頁：黃金召喚、召喚券的基礎機率與天井（含保底機率由同一組數字算出） */
+export function summonRateRow(p: { hardAt: number; ssrRate: number; srRate: number; srEvery: number }, tr: ZhTr = zhOnly): GachaDetailRow {
+    const percent = (x: number): string => String(Math.round(x * 10000) / 100);
+    const effective = p.ssrRate / (1 - Math.pow(1 - p.ssrRate, p.hardAt));
+    return {
+        title: tr('ui.gacha.summon.rate_title', '黃金召喚／召喚券機率'),
+        detail: tr('ui.gacha.summon.rate', 'SSR {0}%（含保底約 {1}%）　SR {2}%　其餘 R；累計每 {3} 抽至少 SR，距上一張 SSR 第 {4} 抽必出 SSR',
+            percent(p.ssrRate), percent(effective), percent(p.srRate), String(p.srEvery), String(p.hardAt)),
+    };
 }
 
 const ACTION_LABELS: Readonly<Record<string, string>> = {

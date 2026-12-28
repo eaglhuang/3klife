@@ -50,6 +50,9 @@ export async function uploadOutbox(
 ): Promise<UploadResult> {
     const batch = outbox.peekBatch();
     if (batch.length === 0) return { kind: 'idle' };
+    // 序號可能有缺（合併、舊存檔），原序號不重編（本機種子綁序號）；附上前一筆序號讓伺服器驗佇列沒漏
+    const commands = batch.map((r, i) => ({ ...r, prevSeq: i > 0 ? batch[i - 1].seq : outbox.ackedSeq }));
+    outbox.markSent(batch[batch.length - 1].seq);
     for (let attempt = 0; attempt < 2; attempt++) {
         if (state.baseRev === null) {
             const rev = await pullSaveRev(transport, token);
@@ -57,7 +60,7 @@ export async function uploadOutbox(
             state.baseRev = rev;
         }
         const body: CommandBatchRequest = {
-            v: API_PROTOCOL_VERSION, reqId: reqId('cmds'), baseRev: state.baseRev, fromSeq: batch[0].seq, commands: batch, have,
+            v: API_PROTOCOL_VERSION, reqId: reqId('cmds'), baseRev: state.baseRev, fromSeq: batch[0].seq, commands, have,
         };
         const res = await transport.post(COMMANDS_ROUTE, body, token);
         if (res.kind === 'network') return { kind: 'offline' };

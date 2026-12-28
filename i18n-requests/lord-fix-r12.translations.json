@@ -1,0 +1,33 @@
+{
+  "task": "lord-fix-r12",
+  "note": "translations",
+  "translations": {
+    "zh-CN": {
+      "ui.lord.stat.relation": "与{0}关系",
+      "ui.lord.stat.gold": "金钱",
+      "ui.lord.stat.food": "粮草",
+      "ui.lord.stat.troops": "兵力",
+      "ui.lord.stat.fame": "名望",
+      "ui.lord.stat.morale": "民心",
+      "ui.lord.already": "换季时已生效：{0}"
+    },
+    "en": {
+      "ui.lord.stat.relation": "{0} relation",
+      "ui.lord.stat.gold": "Gold",
+      "ui.lord.stat.food": "Food",
+      "ui.lord.stat.troops": "Troops",
+      "ui.lord.stat.fame": "Fame",
+      "ui.lord.stat.morale": "Morale",
+      "ui.lord.already": "Already applied: {0}"
+    },
+    "ja": {
+      "ui.lord.stat.relation": "{0}との関係",
+      "ui.lord.stat.gold": "金銭",
+      "ui.lord.stat.food": "兵糧",
+      "ui.lord.stat.troops": "兵力",
+      "ui.lord.stat.fame": "名声",
+      "ui.lord.stat.morale": "民心",
+      "ui.lord.already": "季節替わりに反映済：{0}"
+    }
+  }
+}

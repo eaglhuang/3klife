@@ -701,24 +701,6 @@
       ]
     }
   },
-  "fu-shou": {
-    "relation": "liked",
-    "lines": {
-      "loved": [
-        "Meat! I'm starving after the fight, thanks!",
-        "This cured meat smells great. Good friend!"
-      ],
-      "liked": [
-        "Good meat. I'll save it for rations, thanks."
-      ],
-      "neutral": [
-        "Got it. Thanks for thinking of me."
-      ],
-      "disliked": [
-        "I'm not picky, but you should keep it yourself."
-      ]
-    }
-  },
   "fu-tong": {
     "relation": "liked",
     "lines": {

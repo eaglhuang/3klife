@@ -1,0 +1,19 @@
+{
+  "task": "1228-f-oath-adult",
+  "requests": [
+    {
+      "key": "oathHall.noteNeedAdult",
+      "zhTW": "結義的人都要年滿 18 歲",
+      "screen": "oath-hall",
+      "maxWidth": 20,
+      "note": "Shown when a sworn pact is refused because a member is under 18 or has unknown age."
+    },
+    {
+      "key": "oathHall.stateSwornMixed",
+      "zhTW": "義結金蘭",
+      "screen": "oath-hall",
+      "maxWidth": 6,
+      "note": "Gender-neutral sworn status label used when a woman is in the pair."
+    }
+  ]
+}

@@ -80,28 +80,28 @@
     },
     {
       "key": "year1.first.winter_gift_v2",
-      "zhTW": "到店裡做一件手藝，點少年選「送禮」，再推進季節",
+      "zhTW": "到店裡做一件手藝，點少年選「送禮」，再推進一季",
       "screen": "year1",
       "maxWidth": 24,
       "note": "冬季首年目標卡"
     },
     {
       "key": "year1.first.winter_gift_short_v2",
-      "zhTW": "送禮，再推進季節",
+      "zhTW": "送禮，再推進一季",
       "screen": "year1",
       "maxWidth": 12,
       "note": "冬季首年目標卡"
     },
     {
       "key": "year1.first.season_done_worked",
-      "zhTW": "這一季的正事做完了。還可以練手藝，或推進季節",
+      "zhTW": "這一季的正事做完了。還可以練手藝，或推進一季",
       "screen": "year1",
       "maxWidth": 24,
       "note": "本季公會雜差做過時的收尾句"
     },
     {
       "key": "year1.first.season_done_worked_short",
-      "zhTW": "可練手藝，或推進季節",
+      "zhTW": "可練手藝，或推進一季",
       "screen": "year1",
       "maxWidth": 12,
       "note": "同上短版"
@@ -248,7 +248,7 @@
     },
     {
       "key": "ui.ceremony.roast.first_year",
-      "zhTW": "評審團擦了擦眼鏡：「今年先坐台下鼓掌。別急，台階我已經幫你擦好了，明年上來踩！」",
+      "zhTW": "評審團捋了捋鬍子：「今年先坐台下鼓掌。別急，台階我已經幫你擦好了，明年上來踩！」",
       "screen": "ceremony",
       "maxWidth": 44,
       "note": "使用者定稿（引號內）"

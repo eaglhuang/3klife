@@ -47,7 +47,7 @@ export function createJobChangeOrderPurchaseSuite(): TestSuite {
         const ok = await controller.buyOrder();
         assert.isFalse(ok);
         assert.equals(0, called);
-        assert.equals('靈玉不足，無法購買轉職令', controller.getView().notice);
+        assert.equals('靈玉不夠，無法購買轉職令', controller.getView().notice);
     });
 
     suite.test('靈玉足夠且扣款成功：呼叫一次 buyOrder，提示顯示已購入', async () => {

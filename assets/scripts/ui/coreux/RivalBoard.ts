@@ -29,6 +29,8 @@ export interface RivalBoardState {
     /** 頭像列第一排是第幾排 */
     scroll: number;
     gold: number;
+    /** 頭像格上方的小標（情報呼應）；鍵＝勢力 id */
+    marks?: Readonly<Record<string, string>>;
 }
 
 /** 頭像列在哪裡、一排多高、最多能捲到第幾排，給拖曳用（邏輯尺寸） */
@@ -81,6 +83,7 @@ function drawList(p: boolean, out: UxItem[], r: UxRect, s: RivalBoardState): Riv
         out.push(
             { k: 'button', name: `BtnRival_${nation.id}`, action: `nation:${nation.id}`, style: on ? 'rowOn' : 'row', x, y, w: cellW, h: cellH },
             { k: 'head', id: leader.id, faded: !!nation.fallen, x: x + (cellW - head) / 2, y: top, w: head, h: head },
+            ...(s.marks?.[nation.id] ? [{ k: 'text' as const, text: s.marks[nation.id], size: p ? 13 : 29, color: 'hi' as const, bold: true, align: 'center' as const, x: x + 2, y, w: cellW - 4, h: p ? 16 : 34 }] : []),
             { k: 'text', text: leader.name, size: p ? 13 : 29, color: 'cream', bold: on, align: 'center', x: x + 2, y: top + head, w: cellW - 4, h: nameH },
         );
     });

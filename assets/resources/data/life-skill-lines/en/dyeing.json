@@ -219,11 +219,6 @@
     "good": "Color's even and nicely done. Take it to them.",
     "fail_or_idle": "Vat came out a bit dark. No matter, I'll thin it next time."
   },
-  "fu-shou": {
-    "start": "Dye the old way and don't mix the color too thin.",
-    "good": "Color's true and the cloth lies flat. That'll do.",
-    "fail_or_idle": "Dye came out wrong. This cloth'll need redoing."
-  },
   "fu-tong": {
     "start": "Soak the cloth first. The color has to really take.",
     "good": "Dyed evenly and it won't fade. Good.",

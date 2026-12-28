@@ -219,11 +219,6 @@
     "good": "Dagger hit dead center. Feels good.",
     "fail_or_idle": "Blade flew wide and stuck in the dirt. Try again."
   },
-  "fu-shou": {
-    "start": "Aim before you throw the blade. Make it count.",
-    "good": "Hit dead center. Feels good in the hand.",
-    "fail_or_idle": "Way off target. Knife dropped on the ground."
-  },
   "fu-tong": {
     "start": "Dagger in hand, aim at that target.",
     "good": "Right on the bullseye. Feels good.",

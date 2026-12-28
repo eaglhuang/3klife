@@ -4,6 +4,7 @@
  * parent 要是撐滿畫面的節點（UITransform 有全螢幕尺寸、錨點置中），窗子用 Widget 貼齊它。
  * 扣作品與加好感走 GameSession.giftLifeWork（傳家寶不列、不能送）；這裡不加存檔欄位。
  */
+import { confirmSeasonGift } from './LifeGiftSeasonConfirm';
 import { Node } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import { workDisplayName } from '../../../core/life/LifeWorks';
@@ -106,6 +107,7 @@ export function openLifeGiftWindow(parent: Node, o: LifeGiftWindowOptions): Life
     };
     const send = onceGiftSender({
         gift: (id, uid) => services().session.giftLifeWork(id, uid),
+        confirm: (id, uid) => confirmSeasonGift(parent, id, uid),
         refusal: wineGiftRefusalText,
         reaction: async (id, tag, level) => {
             const source = services().dialogue.giftReactionSource(() => services().i18n.currentLocale);

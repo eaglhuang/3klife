@@ -1,0 +1,54 @@
+{
+  "task": "dc-42-visit-digest",
+  "requests": [
+    {
+      "key": "ui.visit_digest.title",
+      "zhTW": "諸侯來訪（{0} 則）",
+      "screen": "lordVisit",
+      "maxWidth": 15,
+      "note": "諸侯來訪一頁清單；大括號是數字或已選的選項名"
+    },
+    {
+      "key": "ui.visit_digest.note",
+      "zhTW": "已回覆 {0}／{1}，請照順序一則一則回覆",
+      "screen": "lordVisit",
+      "maxWidth": 26,
+      "note": "諸侯來訪一頁清單；大括號是數字或已選的選項名"
+    },
+    {
+      "key": "ui.visit_digest.done",
+      "zhTW": "已回覆：{0}",
+      "screen": "lordVisit",
+      "maxWidth": 11,
+      "note": "諸侯來訪一頁清單；大括號是數字或已選的選項名"
+    },
+    {
+      "key": "ui.visit_digest.locked",
+      "zhTW": "（前一則回覆後才能選）",
+      "screen": "lordVisit",
+      "maxWidth": 15,
+      "note": "諸侯來訪一頁清單；大括號是數字或已選的選項名"
+    },
+    {
+      "key": "ui.visit_digest.page",
+      "zhTW": "第 {0}／{1} 頁",
+      "screen": "lordVisit",
+      "maxWidth": 15,
+      "note": "諸侯來訪一頁清單；大括號是數字或已選的選項名"
+    },
+    {
+      "key": "ui.visit_digest.prev",
+      "zhTW": "上一頁",
+      "screen": "lordVisit",
+      "maxWidth": 8,
+      "note": "諸侯來訪一頁清單；大括號是數字或已選的選項名"
+    },
+    {
+      "key": "ui.visit_digest.next",
+      "zhTW": "下一頁",
+      "screen": "lordVisit",
+      "maxWidth": 8,
+      "note": "諸侯來訪一頁清單；大括號是數字或已選的選項名"
+    }
+  ]
+}

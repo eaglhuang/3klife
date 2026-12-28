@@ -219,11 +219,6 @@
     "good": "Voice is smooth, the turns hold steady. Sang that well.",
     "fail_or_idle": "Forgot the words halfway. Ha, I'll just improvise."
   },
-  "fu-shou": {
-    "start": "Let me sing a song. Wet my throat first.",
-    "good": "Finished the verse, and the crowd gave a nice cheer.",
-    "fail_or_idle": "Went off key. Pretend that verse never happened."
-  },
   "fu-tong": {
     "start": "Clear the throat. I know this one well, let's go.",
     "good": "Voice is smooth today. Singing felt great.",

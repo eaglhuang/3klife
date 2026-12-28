@@ -3,6 +3,7 @@
  * DialogueSystem — 武將台詞 v2 的組裝點：規則檔、友誼事件記錄、請求器、友誼事件反應。
  * ServiceLoader 建立一份（services().dialogue）；各觸發點（頭像點擊、大廳點武將、友誼事件）都從這裡取。
  */
+import { isLineBlockedFor } from '../systems/AdultGate';
 import { isNpcLineBlocked, teaLineFor } from '../systems/AdultGate';
 import type { EventSystem } from '../systems/EventSystem';
 import type { NpcDialogueService } from '../services/NpcDialogueService';
@@ -98,7 +99,8 @@ export class DialogueSystem {
     /** 本機快取裡目前情境（心情、好感、天下大勢都吻合）的一句；沒有或參數推不齊回 null。不送請求。 */
     public cachedLine(generalId: string, contextKey: string, scene?: string): NpcDialogueRecord | null {
         const text = this._requester?.peek({ generalId, contextKey, ...(scene ? { scene } : {}) });
-        if (!text) return null;
+        // 年齡閘：伺服器補的句子也要過（未成年不講酒、曖昧、婚嫁）
+        if (!text || isLineBlockedFor(generalId, text)) return null;
         return { kind: 'DISPOSABLE_CACHE', generalId, text, evidenceRefs: [], fallbackUsed: false, provider: 'dialogue-v2', model: null, cachedAtMs: Date.now() };
     }
 
@@ -112,13 +114,14 @@ export class DialogueSystem {
         const input = { generalId, contextKey, scene };
         try {
             const cached = requester.peek(input);
-            if (cached) return cached;
+            if (cached) return isLineBlockedFor(generalId, cached) ? null : cached;
             let timer: ReturnType<typeof setTimeout> | undefined;
             const result = await Promise.race([
                 requester.fetch(input),
                 new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), timeoutMs); }),
             ]).finally(() => { if (timer) clearTimeout(timer); });
-            return result && result.kind === 'line' && result.text.trim() ? result.text.trim() : null;
+            const text = result && result.kind === 'line' ? result.text.trim() : '';
+            return text && !isLineBlockedFor(generalId, text) ? text : null;
         } catch {
             return null;
         }

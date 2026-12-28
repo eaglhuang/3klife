@@ -50,6 +50,20 @@ export function createFirstYearMomentsSuite(): TestSuite {
         assert.isTrue(!isFirstYearYearEndCardDue(facts(4, [], false)));
     });
 
+    suite.test('關遊戲也不半套：任何一筆寫檔都不會有「賞賜已領、年收入還沒扣回」', async () => {
+        const writes: string[] = [];
+        let granted = false, income = 100, held = 0, dirty = false;
+        const persist = (): void => { if (held) { dirty = true; return; } writes.push(`${granted}:${income}`); };
+        await claimFirstYearMoment({
+            api: { cmd: (async () => { granted = true; income += FIRST_YEAR_MOMENTS.yearEnd.silver; persist(); return { ok: true, result: { replayed: false, plan: [] } }; }) as never },
+            creditFame: (n) => n,
+            excludeFromYearSilverIncome: (n) => { income -= n; },
+            save: async () => persist(),
+            holdActionSaves: () => { held += 1; return async () => { held -= 1; if (dirty) { dirty = false; persist(); } }; },
+        }, 'yearEnd');
+        assert.isTrue(writes.length > 0 && writes.every((w) => w === 'true:100'), writes.join());
+    });
+
     suite.test('只領一次：名聲、不計年收入、存檔都只做一次；失敗下次再試', async () => {
         const log: string[] = [];
         const p = ports(log);

@@ -219,11 +219,6 @@
     "good": "He's fed and brushed, and he's in a much better mood.",
     "fail_or_idle": "This one's being stubborn. Let him settle first."
   },
-  "fu-shou": {
-    "start": "Smooth the horse's coat first. It has to trust you to ride.",
-    "good": "This horse looks lively. It'll run fast for sure.",
-    "fail_or_idle": "This horse is stubborn. Let it rest today."
-  },
   "fu-tong": {
     "start": "There, good boy. Let me brush you down first.",
     "good": "This horse looks fit. He'll run looking mighty fine.",

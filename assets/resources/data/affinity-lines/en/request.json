@@ -485,24 +485,6 @@
       "You're the most reliable person I know. Don't hold back, just ask me anything."
     ]
   },
-  "fu-shou": {
-    "stranger": [
-      "If you're free, could you help me out?",
-      "This matter needs care. Please, I ask you."
-    ],
-    "acquaint": [
-      "If it's no trouble, run an errand for me.",
-      "This one's tricky. Mind lending a hand?"
-    ],
-    "friend": [
-      "If you don't mind the hassle, do me a small favor!",
-      "Sorry to bother you again. No need to be polite."
-    ],
-    "close": [
-      "Knew I could count on you. This one's yours.",
-      "Please. Nobody else I'd trust with this."
-    ]
-  },
   "fu-tong": {
     "stranger": [
       "If you're free, could you run this errand?",

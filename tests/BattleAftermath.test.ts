@@ -296,7 +296,7 @@ export function createBattleAftermathSuite(): TestSuite {
         assert.isFalse(panel.getFlowView().enabled.waSlot0);
         assert.isFalse(panel.tapSlot(0));
         assert.equals(2, gems.n);
-        assert.contains(panel.message, '靈玉不足');
+        assert.contains(panel.message, '靈玉不夠');
     });
 
     return suite;

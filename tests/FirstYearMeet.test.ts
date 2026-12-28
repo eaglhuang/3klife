@@ -2,6 +2,11 @@ import { TestSuite, assert } from './TestRunner';
 import { STREET_MEET_PREFIX, YouthMeetSession, claimYouthMeet, pendingStreetYouths, youthsDueBeforeSummer } from '../assets/scripts/core/systems/FirstYearMeet';
 import { firstYearFlowConfig } from '../assets/scripts/core/systems/FirstYearFlow';
 
+import { newGame, withFlag } from './FirstYearSpringStreet.test';
+import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
+
 const fs = require('fs') as typeof import('fs');
 const path = require('path') as typeof import('path');
 const read = (p: string): string => fs.readFileSync(path.join(__dirname, '../assets', p), 'utf8');
@@ -36,6 +41,30 @@ export function createFirstYearMeetSuite(): TestSuite {
         assert.equals(f.added.length, 6);
         assert.isTrue(f.added.every(([, d]) => d === 10));
         assert.isTrue(youths.every((id) => f.met.indexOf(id) >= 0 && f.met.indexOf(STREET_MEET_PREFIX + id) >= 0));
+    });
+
+    suite.test('落盤的每一筆：好感與 street:<id> 同進同出（中途關掉不會再領一次）', async () => {
+        await withFlag(true, async () => {
+            const friendship = FriendshipService.getInstance();
+            const before = friendship.exportSnapshot();
+            try {
+                friendship.loadSnapshot(undefined);
+                const session = await newGame();
+                const saved: any[] = [];
+                const service = new PlayerSaveService(new MemoryStorageAdapter());
+                const write = service.save.bind(service);
+                service.save = async (snapshot) => { saved.push(JSON.parse(JSON.stringify(snapshot))); return write(snapshot); };
+                session.setSaveService(service);
+                session.setAutoSave(true);
+                const id = pendingStreetYouths(session)[0];
+                assert.isTrue(!!id, '沒有待認識的少年');
+                assert.isTrue(await claimYouthMeet(session, (who, delta) => { friendship.add(who, delta, 'test'); }, id));
+                assert.isTrue(saved.length > 0, '沒有落盤');
+                for (const s of saved) {
+                    assert.equals((s.friendships?.[id] ?? 0) === 10, (s.firstMeetGeneralIds ?? []).indexOf(STREET_MEET_PREFIX + id) >= 0);
+                }
+            } finally { friendship.loadSnapshot(before); }
+        });
     });
 
     suite.test('只記過一般初見不算街上認識', () => {

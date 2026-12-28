@@ -219,11 +219,6 @@
     "good": "Set just right, tender enough. Ready to serve.",
     "fail_or_idle": "Tofu won't hold shape. Probably too little salt. Try again."
   },
-  "fu-shou": {
-    "start": "Pour the soy milk slow. No rushing it.",
-    "good": "Tofu's silky. This pot wasn't wasted.",
-    "fail_or_idle": "Tofu fell apart. Tonight it goes in the soup."
-  },
   "fu-tong": {
     "start": "Soak the beans first, grind them, then curdle the milk.",
     "good": "Tofu came out just soft enough. Done well this time.",

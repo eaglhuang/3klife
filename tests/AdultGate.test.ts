@@ -1,4 +1,5 @@
 /** 戀愛、結親、喝酒只給成年人：每個入口各驗 17 歲擋、18 歲過、年齡不明擋 */
+import { setAffection } from './AffectionRig';
 import { readFileSync, readdirSync, statSync } from 'fs';
 import { join, relative } from 'path';
 import { assert, TestSuite } from './TestRunner';
@@ -44,7 +45,7 @@ async function newSession(girlAge: number | undefined) {
     await session.startNewGameWithStarters(5, templates, {});
     const holder = session as unknown as { _rivals: { nations: Array<{ id: string; officerRoster?: unknown }> } };
     holder._rivals = { nations: holder._rivals.nations.map((n) => (n.id === 'wei' ? { ...n, officerRoster: { officers: [{ generalId: GIRL }], tallies: [] } } : n)) };
-    session.giftFemale(GIRL, 100);
+    setAffection(session, GIRL, 100);
     return session;
 }
 

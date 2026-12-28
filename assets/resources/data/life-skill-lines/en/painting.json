@@ -219,11 +219,6 @@
     "good": "Mountains and water have the right mood. Pleasant to look at.",
     "fail_or_idle": "Paint's too thick, all smeared together. Forget it."
   },
-  "fu-shou": {
-    "start": "Sketch the outline first, then slowly add the color.",
-    "good": "Looks proper. Like it's the real thing.",
-    "fail_or_idle": "Lines came out crooked. Set this painting aside."
-  },
   "fu-tong": {
     "start": "Paper's flat. Sketch the outline first.",
     "good": "Painting's looking proper. Looks like the real thing.",

@@ -33,6 +33,8 @@ export interface GeneralArtPathConfig {
 }
 
 export const GENERAL_ART_PATHS_JSON = 'data/general-art-paths';
+/** 孩子三個樣子的圖（檔名規則見 ChildLook） */
+export const CHILD_LOOK_DIR = 'sprites/generals/child-look';
 
 const DEFAULT_CONFIG: GeneralArtPathConfig = {
     portrait: ['sprites/generals/{file}_portrait'],

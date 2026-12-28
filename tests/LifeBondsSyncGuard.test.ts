@@ -10,6 +10,7 @@
  * 4. 功能旗標（life-bonds.json bondsEnabled，預設關）：關閉時不新增結親生子、兩欄不上傳（delta／full）、
  *    本機既有資料不被清掉（存讀、衝突取代都保留）；開啟後補送一次
  */
+import { setAffection } from './AffectionRig';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { sys } from 'cc';
@@ -68,7 +69,7 @@ async function newBundle() {
     const girl = generals.find((g) => g.id === 'diao-chan') as GeneralConfig;
     holder._rivals = { nations: holder._rivals.nations.map((n) => (n.id === 'wei'
         ? { ...n, officerRoster: { officers: [{ generalId: girl.id }], tallies: [] } } : n)) };
-    session.giftFemale(girl.id, 100);
+    setAffection(session, girl.id, 100);
     return { session, cmd, holder, girl };
 }
 

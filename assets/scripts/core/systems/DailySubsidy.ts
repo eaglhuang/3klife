@@ -44,7 +44,8 @@ export function dailySubsidyOf(
     lastClaimDay: number | null,
     today: number,
 ): DailySubsidyResult {
-    if (lastClaimDay === today) {
+    // 時間往回調也算領過（只認比上次晚的日子）
+    if (lastClaimDay !== null && today <= lastClaimDay) {
         return { claimed: false, resources: { ...resources }, lastClaimDay, grants: {} };
     }
     const next: Record<SubsidyResourceKey, number> = { ...resources };

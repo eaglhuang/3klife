@@ -1,0 +1,42 @@
+{
+  "task": "world-season-report-r6",
+  "note": "天下季報入口與彈窗",
+  "translations": {
+    "zh-CN": {
+      "world.season_report.title": "天下季报",
+      "world.season_report.headline": "本季大事",
+      "world.season_report.rest": "其他战事",
+      "world.season_report.captured": "{0}攻下了{1}的{2}",
+      "world.season_report.repelled": "{0}攻打{1}的{2}，被挡了回去",
+      "world.season_report.withdrawn": "{0}攻打{1}的{2}，撤兵了",
+      "world.season_report.peace": "{0}攻打{1}的{2}，议和收兵",
+      "world.season_report.ongoing": "{0}攻打{1}的{2}",
+      "world.season_report.lord_fell": "此战有主君倒下",
+      "world.season_report.empty": "本季没有战事"
+    },
+    "en": {
+      "world.season_report.title": "Realm Report",
+      "world.season_report.headline": "This Season",
+      "world.season_report.rest": "Other Wars",
+      "world.season_report.captured": "{0} took {2} from {1}",
+      "world.season_report.repelled": "{0} attacked {1} at {2} and was driven back",
+      "world.season_report.withdrawn": "{0} attacked {1} at {2}, then withdrew",
+      "world.season_report.peace": "{0} attacked {1} at {2}; peace was made",
+      "world.season_report.ongoing": "{0} is attacking {1} at {2}",
+      "world.season_report.lord_fell": "A lord fell in this war",
+      "world.season_report.empty": "No wars this season"
+    },
+    "ja": {
+      "world.season_report.title": "天下季報",
+      "world.season_report.headline": "今季の大事",
+      "world.season_report.rest": "その他の戦",
+      "world.season_report.captured": "{0}が{1}の{2}を攻め落とした",
+      "world.season_report.repelled": "{0}は{1}の{2}を攻めたが退けられた",
+      "world.season_report.withdrawn": "{0}は{1}の{2}を攻めたが兵を退いた",
+      "world.season_report.peace": "{0}は{1}の{2}を攻め、和議で兵を収めた",
+      "world.season_report.ongoing": "{0}が{1}の{2}を攻めている",
+      "world.season_report.lord_fell": "この戦で君主が倒れた",
+      "world.season_report.empty": "今季は戦がありません"
+    }
+  }
+}

@@ -18,7 +18,7 @@
     },
     "clan.shrine.button.bg": {
       "kind": "color-rect",
-      "color": "lifeTeal",
+      "color": "lifeTealDeep",
       "alpha": 255,
       "cornerRadius": 44
     },
@@ -67,13 +67,13 @@
     },
     "clan.shrine.claim.bg": {
       "kind": "color-rect",
-      "color": "lifeCoral",
+      "color": "#B5452F",
       "alpha": 255,
       "cornerRadius": 60
     },
     "clan.shrine.back.bg": {
       "kind": "color-rect",
-      "color": "lifeBlue",
+      "color": "#1B6F9E",
       "alpha": 255,
       "cornerRadius": 80
     }

@@ -78,6 +78,8 @@ export function createLifeWorkSkillsSuite(): TestSuite {
         ]));
         const works = (s as unknown as { _lifeWorks: LifeWorksLedger })._lifeWorks;
         const gift = async (to: string, makerLv: number): Promise<number> => {
+            // 每次當成新的一季額度（本測試只看翻新加成，不看每季好感上限）
+            (s as unknown as { _friendshipSeason: { season: number; net: Record<string, number> } })._friendshipSeason = { season: 0, net: {} };
             const w = works.addPracticeWork({ recipeId: 'r_cloth', name: '布', score: 50, generalId: 'da-qiao', skillId: 'weaving', lv: makerLv, familyName: '', year: 1, season: 1 })!;
             return (await s.giftLifeWork(to, w.uid))!.delta;
         };

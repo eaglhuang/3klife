@@ -85,7 +85,7 @@ export function mountTallyCard(parent: Node, first: TallyCardView, options: Tall
             painted = wanted;
             uiPlace(face, { x: 0, y: 0, w: width, h: height });
             // 畫到一半卡片被收掉就不必再畫；還活著而失敗，下次更新再試
-            void paintTallyCard(face, source, { font }).then(() => { if (alive) tone(); }, () => { if (alive) painted = ''; });
+            void paintTallyCard(face, source, { font, scope: options.scope }).then(() => { if (alive) tone(); }, () => { if (alive) painted = ''; });
         }
         tone();
     };

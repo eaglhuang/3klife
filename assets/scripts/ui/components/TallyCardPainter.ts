@@ -7,6 +7,7 @@
 import { Color, Label, Node, Rect, Sprite, SpriteFrame, UITransform } from 'cc';
 import { battleTr } from '../../core/managers/BattleTr';
 import { services } from '../../core/managers/ServiceLoader';
+import type { Lease, ResourceScope } from '../../core/systems/ResourceScope';
 import { battleUnitLabel } from '../../battle/shared/BattleLogLabel';
 import type { TallyFrameTierTheme } from '../../core/systems/TallyFrameTier';
 import { buildTallyCardFaceB, tallyFrameTierOfCard, validateTallyCardTheme, withTallyCardTextFallback, type Rgba, type TallyCardFaceB, type TallyCardFaceSource, type TallyCardTheme } from '../../core/systems/TallyCardStyle';
@@ -120,6 +121,8 @@ export interface TallyCardPaintOptions {
     font: number;
     /** 比 artResource 更好的卡圖；沒有就回 null */
     art?: () => Promise<SpriteFrame | null>;
+    /** 列表共用的範圍：借來的圖由它持有、這裡不歸還；列表銷毀時 dispose 一次還清。不給就每次重畫自己開、自己還 */
+    scope?: ResourceScope;
 }
 
 const ART_FALLBACK = 'ui/tiger-tally/card-art/troops/spriteFrame';
@@ -128,6 +131,12 @@ const BAND = 1.35;
 const BAND_FILL = new Color(10, 22, 44, 205);
 /** 同一張卡重畫時，擋掉前一次還沒載完的圖 */
 const paints = new WeakMap<Node, number>();
+/** 每張卡目前畫面上用的借用範圍；換圖時整包換掉，舊的還回去 */
+const shown = new WeakMap<Node, ResourceScope>();
+/** 已掛「節點銷毀就還圖」監聽的卡 */
+const hooked = new WeakSet<Node>();
+/** 框圖之類的 Sprite 子節點名；換圖前先把它們的引用拿掉 */
+const PAINTED_SPRITES = ['Art', 'BandTop', 'BandBottom', 'Frame', 'FrameGlow'] as const;
 
 function childOf(parent: Node, name: string, w: number, h: number, x: number, y: number): Node {
     let node = parent.getChildByName(name);
@@ -166,6 +175,19 @@ function band(host: Node, name: string, w: number, h: number, y: number, frame: 
     sprite.color = BAND_FILL;
 }
 
+/** 列表共用範圍內，同一張圖只借一次（捲動時重畫不會重借）；失敗不快取 */
+const sharedLoads = new WeakMap<ResourceScope, Map<string, Promise<Lease<SpriteFrame> | null>>>();
+function loadInShared(shared: ResourceScope, path: string, preferTexture: boolean): Promise<Lease<SpriteFrame> | null> {
+    let memo = sharedLoads.get(shared);
+    if (!memo) sharedLoads.set(shared, memo = new Map());
+    const key = `${preferTexture ? 't' : 's'}|${path}`;
+    const hit = memo.get(key) ?? shared.load<SpriteFrame>(path, 'sprite', { preferTexture }).catch(() => null);
+    memo.set(key, hit);
+    const table = memo;
+    void hit.then((lease) => { if (!lease && table.get(key) === hit) table.delete(key); });
+    return hit;
+}
+
 const crops = new WeakMap<SpriteFrame, Map<number, SpriteFrame>>();
 
 /** 裁成指定寬高比（取中間），不用遮罩，卡多時才不會拖慢 */
@@ -195,17 +217,51 @@ export async function paintTallyCard(host: Node, source: TallyPaintSource, optio
     const face = buildTallyCardFaceB({ ...source, unitName: battleUnitLabel(source.unitType as TroopType, source.unitName, battleTr) }, withTallyCardTextFallback((k, ...a) => services().i18n.t(k, ...a)));
     const theme = await loadTallyCardTheme();
     if (!theme) return;
+    // 這次畫的借用都掛在同一個範圍上：被後來的畫法蓋掉、或節點已銷毀，整包還掉；列表共用範圍則由列表持有
+    const listScope = options.scope;
+    const scope = listScope ?? res.scope('TallyCardPaint');
     const ft: TallyFrameTierTheme & { framePortrait?: string | null } = theme.frameTiers[tallyFrameTierOfCard(theme, face)];
     const { width: w, height: h } = host.getComponent(UITransform)!;
     // 直的卡優先用直式框，沒有就用一般框
     const framePath = (h > w ? ft.framePortrait : null) ?? ft.frame;
-    const loadArt = async (): Promise<SpriteFrame | null> => await options.art?.()
-        ?? (source.artResource ? await res.loadSpriteFrame(source.artResource, { preferTextureFallback: true }).catch(() => null) : null)
-        ?? await res.loadSpriteFrame(ART_FALLBACK).catch(() => null);
-    const [own, shared, plain, art] = await Promise.all([
-        framePath ? loadTallyThemeFrame(framePath) : null, loadTallyThemeFrame(theme.placeholderFrame), loadTallyThemeFrame(theme.brushed), loadArt(),
+    const loadScoped = (path: string, opts?: { preferTexture?: boolean }): Promise<Lease<SpriteFrame> | null> =>
+        listScope ? loadInShared(listScope, path, !!opts?.preferTexture) : scope.load<SpriteFrame>(path, 'sprite', opts).catch(() => null);
+    // 呼叫端自己給的圖不屬於範圍（不歸還）；範圍借來的才歸還
+    const loadArt = async (): Promise<{ frame: SpriteFrame | null; lease: Lease<SpriteFrame> | null }> => {
+        const given = await options.art?.();
+        if (given) return { frame: given, lease: null };
+        const lease = (source.artResource ? await loadScoped(source.artResource, { preferTexture: true }) : null)
+            ?? await loadScoped(ART_FALLBACK);
+        return { frame: lease?.asset ?? null, lease };
+    };
+    const [ownL, sharedL, plainL, artH] = await Promise.all([
+        framePath ? loadScoped(framePath, { preferTexture: true }) : null, loadScoped(theme.placeholderFrame, { preferTexture: true }),
+        loadScoped(theme.brushed, { preferTexture: true }), loadArt(),
     ]);
-    if (!host.isValid || paints.get(host) !== seq) return;
+    if (host.isValid === false || paints.get(host) !== seq) {
+        if (!listScope) scope.dispose();
+        return;
+    }
+    const own = ownL?.asset ?? null;
+    const shared = sharedL?.asset ?? null;
+    const plain = plainL?.asset ?? null;
+    const art = artH.frame;
+    // 先拿掉舊圖的引用，再還舊範圍；新圖在下面才指派
+    for (const name of PAINTED_SPRITES) {
+        const sprite = host.getChildByName(name)?.getComponent(Sprite);
+        if (sprite) sprite.spriteFrame = null;
+    }
+    if (!listScope) {
+        shown.get(host)?.dispose();
+        shown.set(host, scope);
+        if (!hooked.has(host)) {
+            hooked.add(host);
+            (host as unknown as { once?: (type: string, cb: () => void) => void }).once?.('node-destroyed', () => {
+                shown.get(host)?.dispose();
+                shown.delete(host);
+            });
+        }
+    }
 
     const inset = 8;
     const picture = childOf(host, 'Art', w - inset * 2, h - inset * 2, 0, 0);

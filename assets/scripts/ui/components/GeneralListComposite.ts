@@ -18,6 +18,7 @@ import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { NpcContextOption, NpcDialogueKeywordSelection, NpcDialogueLocale, NpcDialogueModelPreset, NpcDialogueRequest, NpcDialogueResponse, NpcDialogueSpeechContextMode } from '../../core/services/NpcDialogueService';
 import { EVENT_NPC_INTERACTION_COMPLETED } from '../../core/dialogue/NpcMemoryAdapter';
 import { services } from '../../core/managers/ServiceLoader';
+import { fmtTr } from './general-detail/GeneralDetailFormatters';
 import { CompositePanel } from '../core/CompositePanel';
 import { computeSafeInsets } from '../../shared/cutin/cutinSupport';
 import { peekOrientation, peekOrientationManager } from '../core/OrientationManager';
@@ -34,6 +35,7 @@ import {
 } from '../core/GeneralListLayout';
 import { setMaterialScope } from '../core/MaterialPlateLogic';
 import { markWidePage } from '../core/SelfRedrawingScreens';
+import { attachArrearsBadgeBesideName, currentArrearsBadgeViews } from '../core/ArrearsBadgeController';
 import { UITemplateBinder } from '../core/UITemplateBinder';
 import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { RetirementFlowController } from '../core/RetirementFlowController';
@@ -48,6 +50,13 @@ import { bindAvatarTalk } from '../core/AvatarTalkBubble';
 import { RETIRE_REVIEW_OPEN_EVENT, type RetireReviewOpenPayload } from '../core/RetireReviewController';
 import { BATTLE_CAP_DISPLAY, anyStatCapped, powerStatDisplay } from '../../core/systems/StatLayers';
 import { mountBackButton, type UiBackButtonHandle } from '../kit/UiBackButton';
+import {
+    ROSTER_CHIP_FILTER_DEFAULT_ON, ROSTER_CHIP_ROW_HEIGHT, filterRosterByChip, rosterChipCounts, rosterChipGrid, rosterFactsOf,
+    type RosterChipFacts, type RosterChipId, type RosterPayrollRules,
+} from '../core/GeneralRosterFilter';
+import { loadRosterPayrollRules, mountRosterChipRow, type RosterChipRowHandle } from './GeneralRosterChipRow';
+import { previewSearch } from '../../core/systems/PreviewUrl';
+import { currentScreenCssScale } from '../core/ReadableText';
 
 /** 將階列文字：「將階 N・封號」走 ui.rank.level（{0} 將階、{1} 封號）；缺鍵回中文備援 */
 function rankLevelLabel(rank: number, t: (key: string) => string): string {
@@ -168,9 +177,19 @@ const RETIRE_PORTRAIT = { cols: 3, cellW: 320, cellH: 122, gap: 12, font: 34, no
 const RETIRE_LANDSCAPE = { cols: 6, cellW: 280, cellH: 122, gap: 12, font: 38, notice: 96 } as const;
 /** 沒有共用圖示的數值前面加一個字 */
 const PORTRAIT_STAT_PREFIX: Record<string, string> = { Str: '武', Int: '智', Lea: '統', Pol: '政', Cha: '魅', Luk: '運' };
+/** 同上前綴的翻譯鍵（沿用詳情頁既有縮寫鍵；運沒有既有鍵，新增 ui.roster.stat_short.luk） */
+const PORTRAIT_STAT_PREFIX_KEY: Record<string, string> = {
+    Str: 'ui.general.ux.stat_short_str', Int: 'ui.general.ux.stat_short_int', Lea: 'ui.general.ux.stat_short_lea',
+    Pol: 'ui.general.ux.stat_short_pol', Cha: 'ui.general.ux.stat_short_cha', Luk: 'ui.general.overview.stat.luk',
+};
+/** 欄頭非五維欄的翻譯鍵（五維欄仍走 ui.nurture.stat.*） */
+const COL_HEADER_KEYS: Partial<Record<SortKey, string>> = {
+    name: 'ui.roster.col.name', gender: 'ui.general.ux.id_gender', age: 'ui.general.age', troop: 'ui.roster.col.troop', faction: 'ui.general.faction',
+};
 /** 卡片與排序鈕共用寶藍琉璃金材質 */
 const ROSTER_MATERIAL = 'titan';
 const CHIP_GAP = 8;
+const ROSTER_CHIP_IDS_COUNT = 5;
 const CHIP_INK = new Color(255, 241, 200, 255);
 const CHIP_INK_ON = new Color(61, 38, 6, 255);
 const ROW_STATS: readonly string[] = ['Str', 'Int', 'Lea', 'Pol', 'Cha', 'Luk'];
@@ -207,6 +226,14 @@ export class GeneralListComposite extends CompositePanel {
         hasEquippedGear: (id) => services().session.inventoryRecords.some((record) => record.Item_Type === 'OTHER' && record.equippedBy === id),
     });
     private _filterMode: GeneralFilterMode = 'all';
+    /** 篩選鈕列旗標；關閉時不建篩選列、不改版面，行為與原本相同 */
+    /** 預覽網址 ?rosterChips=1 才打開篩選列（公開版讀到的是空字串，維持關閉） */
+    public chipFilterEnabled = ROSTER_CHIP_FILTER_DEFAULT_ON || /[?&]rosterChips=1(&|$)/.test(previewSearch());
+    private _rosterChip: RosterChipId = 'all';
+    private _rosterChipRow: RosterChipRowHandle | null = null;
+    private _rosterPayroll: RosterPayrollRules | null = null;
+    /** 已排一次重繪、還沒開始：這段時間再點只換代號，不重複排 */
+    private _rosterChipQueued = false;
     private _sortKey: SortKey | null = null;
     private _sortAsc     = false;
     private _headerBaseLabels: Partial<Record<SortKey, string>> = {};
@@ -237,6 +264,7 @@ export class GeneralListComposite extends CompositePanel {
     private _pickerMode = false;
     /** 開啟時就帶開發旗標才顯示對話測試開關，正式入口看不到 */
     private _npcDialogueDevEntry = false;
+    private _repopulateTail: Promise<void> = Promise.resolve();
     private _avatarRows: Array<{ row: Node; generalId: string; requested: boolean }> = [];
     private _avatarScrollBound = false;
     /** Layout variant this panel was mounted with; the scene reload is deferred while the list is open, so it remounts itself */
@@ -281,6 +309,11 @@ export class GeneralListComposite extends CompositePanel {
             nodeActive: this.node.active,
         });
 
+        if (this.chipFilterEnabled) {
+            this._rosterPayroll = await loadRosterPayrollRules();
+            if (!this.isValid) return;
+        }
+
         if (!this._isMounted || this._portrait !== (peekOrientation() === 'portrait')) {
             await this._mountScreen();
             UCUFLogger.info(LogCategory.LIFECYCLE, '[GeneralListComposite] mount completed', {
@@ -308,6 +341,8 @@ export class GeneralListComposite extends CompositePanel {
         this._glossaryPopup = null;
         this._npcDialogueMenuNode = null;
         this._headerBaseLabels = {};
+        // 篩選列節點跟著舊畫面一起銷毀，這裡只丟掉參照
+        this._rosterChipRow = null;
         this._portrait = peekOrientation() === 'portrait';
         setMaterialScope(this.node, ROSTER_MATERIAL);
         // 點到空隙不可按到後面的大廳
@@ -425,7 +460,7 @@ export class GeneralListComposite extends CompositePanel {
         }
 
         const row = this._renderedRowsByGeneralId.get(normalizedId);
-        if (!row) {
+        if (!row?.active) {
             UCUFLogger.warn(LogCategory.LIFECYCLE, '[GeneralListComposite] selectGeneralById missing rendered row', {
                 generalId: normalizedId,
             });
@@ -448,7 +483,7 @@ export class GeneralListComposite extends CompositePanel {
 
     public hasRenderedGeneralById(generalId: string): boolean {
         const normalizedId = generalId.trim();
-        return !!normalizedId && this._renderedRowsByGeneralId.has(normalizedId);
+        return !!normalizedId && !!this._renderedRowsByGeneralId.get(normalizedId)?.active;
     }
 
     public async previewNpcDialogueDevSmoke(generalId = 'zhang-fei', runDialogue = true): Promise<void> {
@@ -488,17 +523,18 @@ export class GeneralListComposite extends CompositePanel {
     // ── 私有邏輯 ─────────────────────────────────────────────
 
     /** 清空並重新填入列表 */
-    private async _repopulate(): Promise<void> {
+    private _repopulate(): Promise<void> {
+        // 列是逐一非同步建的：連點排序或篩選時依序做完，不讓兩次同時建列（會重複）
+        const run = this._repopulateTail.then(() => this.node?.isValid ? this._repopulateNow() : undefined);
+        this._repopulateTail = run.catch(() => undefined);
+        return run;
+    }
+
+    private async _repopulateNow(): Promise<void> {
         const sorted = this._sortedList();
-        this._renderedRowsByGeneralId.clear();
-        this._avatarRows = [];
-        const content = this.node.getChildByPath(this._mainPath(CONTENT_REL_PATH));
-        if (content) {
-            for (const child of [...content.children]) {
-                child.removeFromParent();
-                child.destroy();
-            }
-        }
+        // 欠薪／快離職徽章只掛在需要的列（沒事的列不建節點）；重用的列由 attachArrearsBadgeBesideName 更新或隱藏舊徽章
+        const badgeViews = await currentArrearsBadgeViews();
+        if (!this.node?.isValid) return;
         UCUFLogger.info(LogCategory.DATA, '[GeneralListComposite] repopulate', {
             rowCount: sorted.length,
             listPath: this._mainPath(LIST_REL_PATH),
@@ -506,7 +542,7 @@ export class GeneralListComposite extends CompositePanel {
             sortAsc: this._sortAsc,
             filterMode: this._filterMode,
         });
-        await this.populateList(this._mainPath(LIST_REL_PATH), sorted, (g: GeneralConfig, row: Node) => {
+        const bindRow = (g: GeneralConfig, row: Node) => {
             const set = (name: string, val: string | number) => {
                 const lbl = this._getRowLabel(row, name);
                 if (!lbl) return;
@@ -521,11 +557,11 @@ export class GeneralListComposite extends CompositePanel {
                     this._applyStatIcon(lbl.node, statIcon.icon, STAT_ICON_ROW_SIZE, x);
                     return;
                 }
-                lbl.string = PORTRAIT_STAT_PREFIX[name] ? `${PORTRAIT_STAT_PREFIX[name]} ${val}` : String(val);
+                lbl.string = PORTRAIT_STAT_PREFIX[name] ? `${fmtTr(PORTRAIT_STAT_PREFIX_KEY[name], PORTRAIT_STAT_PREFIX[name])} ${val}` : String(val);
             };
             set('Name',    g.name ?? '—');
             const age = typeof g.age === 'number' ? Math.floor(g.age) : (g.age ?? '—');
-            set('Age',     `${age} 歲`);
+            set('Age',     fmtTr('ui.general.ux.age_fmt', '{0} 歲', String(age)));
             // 遊戲沒有武將等級，成長看將階；稀有度與轉蛋結果卡同一套算法
             set('Rarity', pullResultRarityLabel(commercialDisplayTier({ general: g, rarityTier: inferRarityTier(g) })));
             set('Level', rankLevelLabel(g.generalRank ?? 0, key => services().i18n.t(key)));
@@ -540,7 +576,8 @@ export class GeneralListComposite extends CompositePanel {
             set('Troop',   this._bestTroop(g));
             set('Faction', rosterFactionDisplayName(g.faction));
             this._renderedRowsByGeneralId.set(g.id, row);
-            this._avatarRows.push({ row, generalId: g.id, requested: false });
+            const nameNode = row.getChildByName('Name');
+            if (nameNode) attachArrearsBadgeBesideName(nameNode, badgeViews.get(g.id), row.getComponent(UITransform)?.height ?? 40);
 
             const button = row.getComponent(Button) ?? row.addComponent(Button);
             button.transition = Button.Transition.NONE;
@@ -557,8 +594,10 @@ export class GeneralListComposite extends CompositePanel {
                 }
                 this.onSelectGeneral?.(g);
             }, this);
-        });
+        };
+        await this._syncRosterRows(sorted, bindRow);
         if (!this.isValid) return;
+        this._syncRosterChipRow(sorted.length);
         this._syncContentWidth();
         if (!this._portrait) this._arrangeCards();
         this._syncBattleCapNote();
@@ -566,6 +605,57 @@ export class GeneralListComposite extends CompositePanel {
         this._updateHeaderLabels();
         this._bindAvatarScroll();
         this._loadVisibleAvatars();
+    }
+
+    /**
+     * 名冊列依武將 id 保留：只為新 id 建列（populateList），消失的 id 銷毀，
+     * 其餘列重綁資料；排序與篩選只改兄弟順序與顯示/隱藏（篩掉的列 active=false，不銷毀）。
+     * 重用的列會把頭像釋放並由 _loadVisibleAvatars 重新載入；別的每列狀態（徽章等）請在 bindRow 內以冪等方式更新。
+     */
+    private async _syncRosterRows(sorted: GeneralConfig[], bindRow: (g: GeneralConfig, row: Node) => void): Promise<void> {
+        const content = this.node.getChildByPath(this._mainPath(CONTENT_REL_PATH));
+        const alive = new Map(this._allGenerals.map((g) => [g.id, g] as const));
+        // 重掛（mountScreen）後舊列已不在這個 content 底下，不能重用
+        const kept = new Map<string, Node>();
+        for (const [id, row] of this._renderedRowsByGeneralId) {
+            if (content && alive.has(id) && row.isValid && row.parent === content) kept.set(id, row);
+        }
+        const keptRows = new Set(kept.values());
+        if (content) {
+            for (const child of [...content.children]) {
+                if (keptRows.has(child)) continue;
+                child.removeFromParent();
+                child.destroy();
+            }
+        }
+        const oldAvatarRows = this._avatarRows;
+        this._renderedRowsByGeneralId.clear();
+        kept.forEach((row, id) => this._renderedRowsByGeneralId.set(id, row));
+
+        const fresh = sorted.filter((g) => !kept.has(g.id));
+        await this.populateList(this._mainPath(LIST_REL_PATH), fresh, bindRow);
+        if (!this.isValid) return;
+        kept.forEach((row, id) => bindRow(alive.get(id)!, row));
+
+        // 依排序重排可見列；篩掉的列隱藏、排到後面
+        const shown = new Set<Node>();
+        this._avatarRows = [];
+        const prevAvatar = new Map(oldAvatarRows.map((e) => [e.row, e] as const));
+        for (const g of sorted) {
+            const row = this._renderedRowsByGeneralId.get(g.id);
+            if (!row) continue;
+            row.active = true;
+            row.setSiblingIndex(this._avatarRows.length);
+            shown.add(row);
+            this._avatarRows.push({ row, generalId: g.id, requested: prevAvatar.get(row)?.requested ?? false });
+        }
+        for (const row of this._renderedRowsByGeneralId.values()) {
+            if (!shown.has(row)) row.active = false;
+        }
+        // 被篩掉的列先放掉頭像（隱藏的列不在 _avatarRows，_loadVisibleAvatars 管不到）
+        for (const entry of oldAvatarRows) {
+            if (keptRows.has(entry.row) && !shown.has(entry.row)) this._dropRowAvatar(entry);
+        }
     }
 
     private _applyOpaquePanelBg(): void {
@@ -787,7 +877,8 @@ export class GeneralListComposite extends CompositePanel {
             if (!lbl)  continue;
             const fromLayout = this._headerBaseLabels[sortKey] ?? DEFAULT_HEADER_LABELS[sortKey];
             // 五維欄頭走鍵（版面檔寫的是繁中）
-            const base = STAT_HEADER_KEYS.has(sortKey) ? services().i18n.tr(`ui.nurture.stat.${sortKey}`, DEFAULT_HEADER_LABELS[sortKey]) : fromLayout;
+            const colKey = COL_HEADER_KEYS[sortKey];
+            const base = STAT_HEADER_KEYS.has(sortKey) ? services().i18n.tr(`ui.nurture.stat.${sortKey}`, DEFAULT_HEADER_LABELS[sortKey]) : colKey ? fmtTr(colKey, fromLayout) : fromLayout;
             if (this._sortKey === sortKey) {
                 lbl.string = `${base}${this._sortAsc ? '▲' : '▼'}`;
             } else {
@@ -880,16 +971,71 @@ export class GeneralListComposite extends CompositePanel {
             this._npcDialogueMenuNode = null;
             this._npcDialogueContextOptions = [];
             this._npcDialogueSelectedContext = null;
-            const tops = generalListTops(this._portrait, false);
+            const tops = this._chipShiftedTops(generalListTops(this._portrait, false));
             this._setWidgetTop(HEADER_ROW_REL_PATH, tops.header);
             this._setWidgetTop(LIST_REL_PATH, tops.list);
             return;
         }
 
         this._ensureNpcDialogueDevToolbar(listPanel);
-        const devTops = generalListTops(this._portrait, true);
+        const devTops = this._chipShiftedTops(generalListTops(this._portrait, true));
         this._setWidgetTop(HEADER_ROW_REL_PATH, devTops.header);
         this._setWidgetTop(LIST_REL_PATH, devTops.list);
+    }
+
+    /** 篩選列開啟時，欄頭列與名冊往下讓出一段；關閉時原樣回傳 */
+    private _chipShiftedTops<T extends { header: number; list: number }>(tops: T): T {
+        if (!this.chipFilterEnabled) return tops;
+        const shift = this._rosterChipShift();
+        return { ...tops, header: tops.header + shift, list: tops.list + shift };
+    }
+
+    /** 篩選列整列高（設計單位）：依列寬與目前縮放，單排或兩排；取不到列寬時用單排高 */
+    private _rosterChipShift(): number {
+        const listPanel = this.node.getChildByPath(this._mainPath(LIST_PANEL_REL_PATH));
+        const width = listPanel?.getComponent(UITransform)?.width ?? 0;
+        if (width <= 0) return ROSTER_CHIP_ROW_HEIGHT;
+        return rosterChipGrid(width, ROSTER_CHIP_IDS_COUNT, currentScreenCssScale()).height;
+    }
+
+    /** 篩選鈕列：旗標關閉時不建立；開啟時建一次，之後只刷新計數與選取 */
+    private _syncRosterChipRow(shownCount: number): void {
+        if (!this.chipFilterEnabled) {
+            this._rosterChipRow?.destroy();
+            this._rosterChipRow = null;
+            return;
+        }
+        const listPanel = this.node.getChildByPath(this._mainPath(LIST_PANEL_REL_PATH));
+        if (!listPanel) return;
+        if (!this._rosterChipRow) this._rosterChipRow = mountRosterChipRow(listPanel, (chip) => this._selectRosterChip(chip));
+        const base = this._factionFiltered();
+        const tops = generalListTops(this._portrait, this._npcDialogueDevControls);
+        this._rosterChipRow.update({
+            selected: this._rosterChip,
+            counts: rosterChipCounts(base, this._rosterChipFacts()),
+            showEmpty: this._rosterChip !== 'all' && shownCount === 0,
+            top: tops.header,
+            listTop: this._chipShiftedTops(tops).list,
+            width: listPanel.getComponent(UITransform)?.width ?? 0,
+        });
+    }
+
+    /** 每位武將的篩選事實；filter／count 傳進來的是武將物件，這裡取 id 再查 */
+    private _rosterChipFacts(): (general: GeneralConfig) => RosterChipFacts {
+        const factsById = rosterFactsOf(services().session, this._rosterPayroll);
+        return (general) => factsById(general.id);
+    }
+
+    /** 點篩選鈕：只記下代號；重繪交給 _repopulate 的佇列（不並行、失敗不卡住後面的點擊） */
+    private _selectRosterChip(chip: RosterChipId): void {
+        if (chip === this._rosterChip) return;
+        this._rosterChip = chip;
+        if (this._rosterChipQueued) return;
+        this._rosterChipQueued = true;
+        void Promise.resolve().then(() => {
+            this._rosterChipQueued = false;
+            return this.isValid ? this._repopulate() : undefined;
+        }).catch((error) => UCUFLogger.warn(LogCategory.LIFECYCLE, '[GeneralListComposite] roster chip redraw failed', { error: String(error) }));
     }
 
     private _ensureNpcDialogueDevToolbar(listPanel: Node): void {
@@ -987,17 +1133,17 @@ export class GeneralListComposite extends CompositePanel {
             layout.resizeMode = Layout.ResizeMode.NONE;
             layout.spacingX = 10;
             this._addToolbarLabel(controls, 'RetirementTarget', 200, 48, 0, 0, '', 19, HorizontalTextAlignment.LEFT);
-            this._addToolbarButton(controls, 'RetirementNext', 100, 48, 0, 0, '下一位', () => {
+            this._addToolbarButton(controls, 'RetirementNext', 100, 48, 0, 0, fmtTr('ui.roster.retire.next', '下一位'), () => {
                 this._retirementFlow.selectNext(); this._refreshRetirementToolbar();
             });
-            this._addToolbarButton(controls, 'RetirementCatalyst', 150, 48, 0, 0, '媒介：無', () => {
+            this._addToolbarButton(controls, 'RetirementCatalyst', 150, 48, 0, 0, fmtTr('ui.roster.retire.catalyst_none', '媒介：無'), () => {
                 this._retirementFlow.selectNextCatalystChild(); this._refreshRetirementToolbar();
             });
-            this._addToolbarButton(controls, 'RetirementHeir', 150, 48, 0, 0, '接收：無', () => {
+            this._addToolbarButton(controls, 'RetirementHeir', 150, 48, 0, 0, fmtTr('ui.roster.retire.heir_none', '接收：無'), () => {
                 this._retirementFlow.selectNextHeirChild(); this._refreshRetirementToolbar();
             });
-            this._addToolbarButton(controls, 'RetirementConfirm', 170, 48, 0, 0, '退役轉教官', () => { void this._retireSelected(); });
-            this._addToolbarButton(controls, 'RetirementCancel', 100, 48, 0, 0, '取消', () => {
+            this._addToolbarButton(controls, 'RetirementConfirm', 170, 48, 0, 0, fmtTr('ui.roster.retire.start', '退役轉教官'), () => { void this._retireSelected(); });
+            this._addToolbarButton(controls, 'RetirementCancel', 100, 48, 0, 0, fmtTr('ui.cancel', '取消'), () => {
                 this._retirementFlow.cancel(); this._refreshRetirementToolbar();
             });
             const notice = this._addToolbarLabel(toolbar, 'RetirementNotice', 940, 44, 0, 0, '', 17, HorizontalTextAlignment.LEFT);
@@ -1086,18 +1232,18 @@ export class GeneralListComposite extends CompositePanel {
         if (listWidget) { listWidget.bottom = visible ? barHeight + 24 : LIST_BOTTOM; listWidget.updateAlignment(); }
         const controls = toolbar.getChildByName('RetirementControls');
         const targetLabel = controls?.getChildByName('RetirementTarget')?.getComponent(Label);
-        if (targetLabel) targetLabel.string = target ? `可退役：${target.name}（${typeof target.age === 'number' ? Math.floor(target.age) : target.age} 歲）` : '自有名冊沒有可退役的武將（65 歲起）';
+        if (targetLabel) targetLabel.string = target ? fmtTr('ui.roster.retire.target', '可退役：{0}（{1} 歲）', String(target.name), String(typeof target.age === 'number' ? Math.floor(target.age) : target.age)) : fmtTr('ui.roster.retire.none', '自有名冊沒有可退役的武將（65 歲起）');
         const notice = toolbar.getChildByName('RetirementNotice')?.getComponent(Label);
         if (notice) notice.string = flow.notice;
         const confirm = controls?.getChildByName('RetirementConfirm');
         const confirmLabel = confirm?.getComponent(Label);
-        if (confirmLabel) confirmLabel.string = flow.busy ? '退役中…' : flow.confirming ? '確認退役' : '退役轉教官';
+        if (confirmLabel) confirmLabel.string = flow.busy ? fmtTr('ui.roster.retire.busy', '退役中…') : flow.confirming ? fmtTr('ui.roster.retire.confirm', '確認退役') : fmtTr('ui.roster.retire.start', '退役轉教官');
         const catalyst = flow.catalystChild;
         const catalystLabel = controls?.getChildByName('RetirementCatalyst')?.getComponent(Label);
-        if (catalystLabel) catalystLabel.string = catalyst ? `媒介：${catalyst.name}` : '媒介：無';
+        if (catalystLabel) catalystLabel.string = catalyst ? fmtTr('ui.roster.retire.catalyst', '媒介：{0}', String(catalyst.name)) : fmtTr('ui.roster.retire.catalyst_none', '媒介：無');
         const heir = flow.heirChild;
         const heirLabel = controls?.getChildByName('RetirementHeir')?.getComponent(Label);
-        if (heirLabel) heirLabel.string = heir ? `接收：${heir.name}` : '接收：無';
+        if (heirLabel) heirLabel.string = heir ? fmtTr('ui.roster.retire.heir', '接收：{0}', String(heir.name)) : fmtTr('ui.roster.retire.heir_none', '接收：無');
         for (const name of ['RetirementNext', 'RetirementCatalyst', 'RetirementHeir', 'RetirementConfirm', 'RetirementCancel']) {
             const button = controls?.getChildByName(name)?.getComponent(Button);
             if (button) {
@@ -1560,8 +1706,9 @@ export class GeneralListComposite extends CompositePanel {
 
     // ── 排序 ─────────────────────────────────────────────────
 
-    private _sortedList(): GeneralConfig[] {
-        const list = this._allGenerals.filter((general) => {
+    /** 陣營篩選（原本的 filterMode）；篩選鈕計數也以這一批為基準 */
+    private _factionFiltered(): GeneralConfig[] {
+        return this._allGenerals.filter((general) => {
             switch (this._filterMode) {
                 case 'player':
                     return general.faction === 'player';
@@ -1572,6 +1719,12 @@ export class GeneralListComposite extends CompositePanel {
                     return true;
             }
         });
+    }
+
+    private _sortedList(): GeneralConfig[] {
+        // 篩選鈕只隱藏列：先篩、再排序，所以切換篩選鈕後排序不變
+        const faction = this._factionFiltered();
+        const list = this.chipFilterEnabled ? filterRosterByChip(faction, this._rosterChip, this._rosterChipFacts()) : faction;
         if (!this._sortKey) return list;
         // 缺值一律排最後，避免數字與字串混比造成排序錯亂（PROG-2-1882）
         return sortGenerals(list, this._sortKey, this._sortAsc);
@@ -1620,6 +1773,11 @@ export class GeneralListComposite extends CompositePanel {
             SIEGE:    '攻城', NAVY:     '水軍', CHARIOT:  '戰車',
             ENGINEER: '工兵',
         };
+        const TROOP_KEY: Record<string, string> = {
+            CAVALRY: 'ui.general.ux.apt_troop_cavalry', INFANTRY: 'ui.general.ux.apt_troop_infantry', ARCHER: 'ui.general.ux.apt_troop_archer',
+            SIEGE: 'ui.deployForm.unit.SIEGE', NAVY: 'ui.general.ux.apt_troop_navy', CHARIOT: 'ui.roster.troop.chariot',
+            ENGINEER: 'battle.troop.engineer',
+        };
         let bestKey = '';
         let bestRank = -1;
         for (const [tKey, grade] of Object.entries(apt)) {
@@ -1627,7 +1785,7 @@ export class GeneralListComposite extends CompositePanel {
             if (rank > bestRank) { bestRank = rank; bestKey = tKey; }
         }
         if (!bestKey) return '—';
-        const zh    = TROOP_ZH[bestKey] ?? bestKey;
+        const zh    = TROOP_ZH[bestKey] ? fmtTr(TROOP_KEY[bestKey], TROOP_ZH[bestKey]) : bestKey;
         const grade = apt[bestKey];
         return `${zh} ${grade}`;
     }

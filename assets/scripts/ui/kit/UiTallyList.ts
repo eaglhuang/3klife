@@ -1,6 +1,7 @@
 // @spec-source → docs/ui-ux/ui-tally-card-interface.md (doc_other_4293) v0.2
 /** UiTallyList — 虎符卡列表：上方篩選列，下方只畫看得到的卡。篩選與排序由畫面做完再傳進來。 */
 import { Node, Vec2 } from 'cc';
+import { services } from '../../core/managers/ServiceLoader';
 import { CocosScrollVirtualizer } from '../platform/cocos/CocosScrollVirtualizer';
 import { mountUiButton, type UiButtonHandle } from './UiButton';
 import { UI_KIT } from './UiKitLogic';
@@ -20,6 +21,8 @@ export function mountTallyCardList(parent: Node, first: TallyCardListView, onEve
     const emptyHost = uiNode(root, 'Empty');
     const empty = mountUiEmpty(emptyHost, first.empty, onEvent);
     const pool = new CocosScrollVirtualizer();
+    /** 這張列表的卡共用同一個圖範圍：捲動時圖不被還掉重借，列表銷毀時一起還 */
+    const art = services().resource.scope('TallyCardList');
     /** 每一列節點上的卡；列會被重複使用 */
     let rows = new Map<Node, TallyCardHandle[]>();
     let chips: UiButtonHandle[] = [];
@@ -37,7 +40,7 @@ export function mountTallyCardList(parent: Node, first: TallyCardListView, onEve
         for (let col = 0; col < grid.columns; col++) {
             const data = view.cards[index * grid.columns + col];
             if (!data) { if (cards[col]) cards[col].node.active = false; continue; }
-            cards[col] ??= mountTallyCard(row, data, { size: view.size }, onEvent);
+            cards[col] ??= mountTallyCard(row, data, { size: view.size, scope: art }, onEvent);
             cards[col].node.active = true;
             cards[col].update(data);
             const x = (col - (grid.columns - 1) / 2) * (grid.cardWidth + grid.gap);
@@ -127,6 +130,7 @@ export function mountTallyCardList(parent: Node, first: TallyCardListView, onEve
         clearRows();
         chips.forEach((chip) => chip.destroy());
         empty.destroy();
+        art.dispose();
     });
     draw();
 

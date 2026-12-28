@@ -49,11 +49,11 @@ function seqRandom(values: number[]): () => number {
 export function createRecruitLineServiceSuite(): TestSuite {
     const suite = new TestSuite('RecruitLineService (招募情境台詞 PROG-2-11247)');
 
-    suite.test('資料：235 位武將，每個情境句數正確（招募 3、升星 2、初見 2、外派 2）', () => {
+    suite.test('資料：234 位武將，每個情境句數正確（招募 3、升星 2、初見 2、外派 2）', () => {
         for (const sit of RECRUIT_LINE_SITUATIONS) {
             const file = readSituationFile('zh-TW', sit);
             const ids = Object.keys(file);
-            assert.equals(235, ids.length, `${sit} 武將數`);
+            assert.equals(234, ids.length, `${sit} 武將數`);
             for (const gid of ids) {
                 const lines = file[gid];
                 assert.isTrue(Array.isArray(lines), `${gid}/${sit} 應為陣列`);

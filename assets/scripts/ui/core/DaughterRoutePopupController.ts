@@ -24,7 +24,7 @@ export interface DaughterRoutePopupDeps {
 
 const ROUTE_TEXT: Readonly<Record<DaughterRoute, string>> = {
     frontline: '前線武將',
-    palace: '後宮女官',
+    palace: '府內女官',
     instructor: '教官儲備',
 };
 

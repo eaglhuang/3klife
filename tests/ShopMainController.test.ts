@@ -101,7 +101,7 @@ export function createShopMainControllerSuite(): TestSuite {
         assert.isFalse(await controller.tapOffer(0));
         assert.equals(0, state.spent);
         assert.equals(0, state.grants);
-        assert.isTrue(controller.getView().texts.shopNotice.includes('靈玉不足'));
+        assert.isTrue(controller.getView().texts.shopNotice.includes('靈玉不夠'));
         assert.equals(`靈玉 ${first.price}`, controller.getView().texts.shopRow0Price);
     });
 

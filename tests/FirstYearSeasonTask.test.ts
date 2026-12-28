@@ -30,7 +30,7 @@ export function createFirstYearSeasonTaskSuite(): TestSuite {
 
     suite.test('本季做完：不預告下一季、沒有前往', () => {
         const view = viewAt(1, ['y1_first_talk', 'y1_meet_youths']);
-        assert.equals('這一季的正事做完了。還可以打工、練手藝，或推進季節', view.nextActionText);
+        assert.equals('這一季的正事做完了。還可以打工、練手藝，或推進一季', view.nextActionText);
         assert.equals(null, view.nextAction);
         assert.equals('這一季的正事　已完成', view.progressText);
     });

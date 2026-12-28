@@ -1,0 +1,8 @@
+{
+  "task": "advance-wording-1228",
+  "note": "下列兩鍵已在 i18n-src/lobby.zh-TW.json，請翻譯組在分片改 zh-TW 後重產主檔；改完前畫面仍顯示舊字。其他語言不用改。",
+  "changes": [
+    { "key": "year1.first.season_done", "from": "這一季的正事做完了。還可以打工、練手藝，或推進季節", "to": "這一季的正事做完了。還可以打工、練手藝，或推進一季" },
+    { "key": "year1.first.year_end.advance", "from": "推進季節", "to": "推進一季" }
+  ]
+}

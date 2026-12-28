@@ -219,11 +219,6 @@
     "good": "Cakes baked golden. Have a taste and see.",
     "fail_or_idle": "Too much sugar. Sweeter than it should be."
   },
-  "fu-shou": {
-    "start": "Snacks taste best hot. I'll knead the dough now.",
-    "good": "Cake's light and soft. The kids will love it.",
-    "fail_or_idle": "Cakes burned. Lower the heat next time."
-  },
   "fu-tong": {
     "start": "Dough's kneaded. First a pot of warm treats for the men.",
     "good": "Cakes baked golden. One each for the brothers.",

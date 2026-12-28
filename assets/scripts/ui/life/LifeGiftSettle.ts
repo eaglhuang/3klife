@@ -17,6 +17,8 @@ export interface LifeGiftPort {
     t: (key: string, ...args: string[]) => string;
     /** 送不成時要講的原因（如含酒作品遇到未成年）；沒有回 null */
     refusal?: (generalId: string, workUid: string) => string | null;
+    /** 送出前的確認（每季好感上限）；回 false 就不送、可以重選 */
+    confirm?: (generalId: string, workUid: string) => Promise<boolean>;
 }
 
 export async function settleLifeGift(port: LifeGiftPort, generalId: string, workUid: string): Promise<LifeGiftResult> {
@@ -35,6 +37,7 @@ export function onceGiftSender(port: LifeGiftPort, generalId: string, onSent: ()
     return async (workUid) => {
         if (sent) return;
         sent = true;
+        if (port.confirm && !(await port.confirm(generalId, workUid))) { sent = false; return; }
         onSent();
         onResult(await settleLifeGift(port, generalId, workUid));
     };

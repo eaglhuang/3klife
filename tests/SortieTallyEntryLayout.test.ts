@@ -4,17 +4,18 @@ import { sortieMarblePanels } from '../assets/scripts/ui/core/SortieMarblePanels
 import * as portraitLayout from '../assets/resources/ui-spec/layouts/sortie-setup-main.portrait.json';
 import * as layout from '../assets/resources/ui-spec/layouts/sortie-setup-main.json';
 
-interface Node { type: string; id?: string; name: string; width?: number; height?: number; widget?: { left?: number; top?: number }; children?: Node[] }
+interface Node { type: string; id?: string; name: string; width?: number; height?: number; widget?: { left?: number; right?: number; top?: number }; children?: Node[] }
 interface Rect { id: string; x: number; y: number; w: number; h: number }
 
 /** 卡片座標（左上角為原點）下，所有按鈕、文字、頭像與欄位的矩形 */
-function rects(node: Node, x: number, y: number, out: Rect[]): Rect[] {
+function rects(node: Node, x: number, y: number, out: Rect[], parentW = node.width ?? 0): Rect[] {
     for (const child of node.children ?? []) {
-        const cx = x + (child.widget?.left ?? 0);
+        const right = child.widget?.right;
+        const cx = x + (child.widget?.left ?? (right === undefined ? 0 : parentW - right - (child.width ?? 0)));
         const cy = y + (child.widget?.top ?? 0);
         const group = child.name === 'SortiePanel';
         if (!group && child.width && child.height) out.push({ id: child.id ?? child.name, x: cx, y: cy, w: child.width, h: child.height });
-        if (group) rects(child, cx, cy, out);
+        if (group) rects(child, cx, cy, out, child.width);
     }
     return out;
 }

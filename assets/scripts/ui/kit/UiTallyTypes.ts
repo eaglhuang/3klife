@@ -1,5 +1,6 @@
 // @spec-source → docs/ui-ux/ui-tally-card-interface.md (doc_other_4293) v0.2
 /** UiTallyTypes — 共用虎符卡的接口（純型別）。資料由畫面算好傳入，元件不算相剋、不篩選、不排序。 */
+import type { ResourceScope } from '../../core/systems/ResourceScope';
 import type { TallyVerdict } from '../../core/systems/TallyMatchup';
 import type { UiButtonEvent, UiEmptyView, UiText } from './UiKitTypes';
 
@@ -58,7 +59,12 @@ export type TallyCardEvent =
     | { type: 'dragStart'; id: string; x: number; y: number }
     | { type: 'blocked'; id: string; why: TallyBlockedReason; reason: UiText };
 
-export interface TallyCardOptions { size: TallyCardSize; draggable?: boolean }
+export interface TallyCardOptions {
+    size: TallyCardSize;
+    draggable?: boolean;
+    /** 列表共用的圖範圍（由列表持有、列表銷毀時 dispose）；不給就每次重畫自己開、自己還 */
+    scope?: ResourceScope;
+}
 
 export interface TallyFilterOption { id: string; text: UiText; count: number }
 export interface TallyFilterGroup { id: string; options: TallyFilterOption[]; selected: string }

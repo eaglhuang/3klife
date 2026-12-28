@@ -5,6 +5,7 @@
 import { Node } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { loadRecruitLine } from '../../core/dialogue/RecruitLineSpeech';
+import { meetLookupFrom, youthMeetLineText } from '../../core/dialogue/FirstYearMeetLines';
 import { FriendshipService } from '../../core/services/FriendshipService';
 import { STREET_MEET_FRIENDSHIP, claimYouthMeet, pendingStreetYouths, youthsDueBeforeSummer } from '../../core/systems/FirstYearMeet';
 import { lobbyPopupBudget } from '../../core/systems/LobbyAutoPopupBudget';
@@ -33,7 +34,7 @@ async function playMeet(parent: Node, generalId: string, title: string): Promise
             shopName: title,
             people: [{ id: generalId, headId: generalId, name }],
             speakerId: generalId,
-            line: pick?.text ?? tr('story.first_year_meet.fallback', '初次見面，請多指教。'),
+            line: youthMeetLineText(generalId, meetLookupFrom((k) => s.i18n.t(k))) ?? pick?.text ?? tr('story.first_year_meet.fallback', '初次見面，請多指教。'),
             actions: [tr('story.first_year_meet.ok_v2', '走，一起逛逛')],
             leaveLabel: tr('life.shop_roster.leave', '離開'),
             note: tr('story.first_year_meet.note', '交情 +10', STREET_MEET_FRIENDSHIP),

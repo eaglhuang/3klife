@@ -16,6 +16,7 @@ import { MaterialPlate } from '../components/MaterialPlate';
 import { currentScreenCssScale } from '../core/ReadableText';
 import { paintBondRing } from '../core/AcademyStageNodes';
 import { academyIconCandidates, loadAcademyIcon } from '../core/AcademyIconMap';
+import type { Lease, ResourceScope } from '../../core/systems/ResourceScope';
 import { faceCropOf } from '../life/LifeActorHead';
 import { generalGenderOf, generalHeadArtPaths, borrowAvatarTalkHead, borrowGeneralAvatar, borrowGeneralChibi, borrowGeneralPortrait } from '../core/GeneralAvatarLoader';
 import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
@@ -32,7 +33,7 @@ interface TextSlot extends Slot { label: Label }
 /** bust＝說話的人大頭用半身像：bustView 是遮罩方框，bustImg 放整張半身像（裁頭肩靠位移與放大）；handle 由 BigImageCache 持有；gen 讓晚到的回呼作廢 */
 interface HeadSlot extends Slot { g: Graphics; face: Sprite; ring: Graphics; bond: Graphics; hide: boolean; bondTier: BondRingTier; opacity: UIOpacity; id: string | null; size: number; square: boolean; bust: boolean; gen: number; bustView: Node; bustImg: Sprite; bustHandle: BigImageHandle<SpriteFrame> | null; shared: boolean; art: GeneralArtView | null }
 interface ImageSlot extends Slot { view: Node; mask: Mask | null; bg: Sprite; hero: Sprite; edge: Graphics; rims: Sprite[]; path: string; want: string; heroId: string; handle: BigImageHandle<SpriteFrame> | null; rect: UxImage | null; failed: boolean; miss: { paper: Graphics; label: Label } | null; tapOn: boolean; tap: () => void; down: () => void; up: () => void }
-interface IconSlot extends Slot { sprite: Sprite; opacity: UIOpacity; miss: Label; key: string; loaded: boolean }
+interface IconSlot extends Slot { sprite: Sprite; opacity: UIOpacity; miss: Label; key: string; loaded: boolean; lease: Lease<SpriteFrame> | null }
 interface ButtonSlot extends Slot { g: Graphics; button: Button; label: Label; sub: Label; action: string; disabled: boolean; sink: string }
 
 export class UxPainter {
@@ -45,6 +46,8 @@ export class UxPainter {
     private readonly _texts: TextSlot[] = [];
     private readonly _heads: HeadSlot[] = [];
     private readonly _icons: IconSlot[] = [];
+    /** 學府圖示的借用範圍；每個圖示槽自己持有 lease，換圖或 clear() 時歸還 */
+    private _iconRes: ResourceScope | null = null;
     /** 滿版底圖與加框圖分開放，底圖不需要遮罩 */
     private readonly _images: ImageSlot[] = [];
     private readonly _framed: ImageSlot[] = [];
@@ -97,6 +100,7 @@ export class UxPainter {
         this._hide(this._heads, used.head);
         this._heads.slice(used.head).forEach((slot) => this._dropHead(slot));
         this._hide(this._icons, used.icon);
+        this._icons.slice(used.icon).forEach((slot) => this._dropIcon(slot));
         this._hide(this._buttons, used.button);
         this._hide(this._plates, used.plate);
         for (const [pool, n] of [[this._images, used.image], [this._framed, used.framed], [this._round, used.round]] as const) {
@@ -109,7 +113,10 @@ export class UxPainter {
     public clear(): void {
         for (const slot of [...this._images, ...this._framed, ...this._round]) this._releaseImage(slot);
         for (const slot of this._heads) this._dropHead(slot);
-        for (const slot of this._icons) { slot.key = ''; slot.loaded = false; slot.sprite.spriteFrame = null; }
+        for (const slot of this._icons) this._dropIcon(slot);
+        // 圖示範圍整個還掉；之後再 render 會懶建新的
+        this._iconRes?.dispose();
+        this._iconRes = null;
     }
 
     /** 按住（on）時整組下沉 3、影子藏起；放開還原 */
@@ -490,7 +497,7 @@ export class UxPainter {
             const sprite = this._child('Img', node).addComponent(Sprite);
             sprite.sizeMode = Sprite.SizeMode.CUSTOM;
             const miss = this._newLabel(this._child('Miss', node));
-            slot = this._icons[i] = { node, sprite, opacity: node.addComponent(UIOpacity), miss, key: '', loaded: false };
+            slot = this._icons[i] = { node, sprite, opacity: node.addComponent(UIOpacity), miss, key: '', loaded: false, lease: null };
         }
         slot.opacity.opacity = item.faded ? 110 : 255;
         slot.sprite.node.getComponent(UITransform)!.setContentSize(item.w, item.h);
@@ -503,17 +510,35 @@ export class UxPainter {
         }
         const key = `${item.group}:${item.key}`;
         if (slot.key === key) return slot;
+        this._dropIcon(slot);
         slot.key = key;
-        slot.loaded = false;
-        slot.sprite.spriteFrame = null;
         slot.miss.node.active = !!text;
-        void loadAcademyIcon(academyIconCandidates(item.group, item.key), (path) => services().resource.loadSpriteFrame(path).catch(() => null)).then((frame) => {
-            if (!frame || !slot.node.isValid || slot.key !== key) return;
-            slot.sprite.spriteFrame = frame;
+        const res = this._iconScope();
+        void loadAcademyIcon(academyIconCandidates(item.group, item.key), (path) => res.load<SpriteFrame>(path, 'sprite').catch(() => null)).then((lease) => {
+            // 晚到的圖：節點已銷毀、或已換成別的圖／已 clear()，就把這次借的還掉，不寫入
+            if (!lease) return;
+            if (slot.node.isValid === false || slot.key !== key) { lease.release(); return; }
+            slot.lease?.release();
+            slot.lease = lease;
+            slot.sprite.spriteFrame = lease.asset;
             slot.loaded = true;
             slot.miss.node.active = false;
         }).catch(() => undefined);
         return slot;
+    }
+
+    private _iconScope(): ResourceScope {
+        if (!this._iconRes || this._iconRes.disposed) this._iconRes = services().resource.scope('UxPainterIcon');
+        return this._iconRes;
+    }
+
+    /** 先拿掉畫面上的引用，再還借用；key 清空後晚到的載入會被作廢 */
+    private _dropIcon(slot: IconSlot): void {
+        slot.key = '';
+        slot.loaded = false;
+        slot.sprite.spriteFrame = null;
+        slot.lease?.release();
+        slot.lease = null;
     }
 
     private _drawDisc(g: Graphics, r: number, silhouette: boolean): void {

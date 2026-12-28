@@ -65,6 +65,12 @@ function chromeFixture(failLoad = false) {
                 if (resourceFailure) throw new Error('fixture resource unavailable');
                 return { resource, width: 1, height: 1 };
             },
+            // 背景與立繪改走借用範圍（resource.scope），同一份假載入包成可歸還的借用
+            scope: () => ({ disposed: false, dispose: () => undefined, load: async (resource: string) => {
+                requests.push(resource);
+                if (resourceFailure) throw new Error('fixture resource unavailable');
+                return { asset: { resource, width: 1, height: 1 }, release: () => undefined };
+            } }),
         } }) };
         if (id.endsWith('/UCUFLogger')) return {
             UCUFLogger: { info: () => undefined, error: () => undefined }, LogCategory: {},

@@ -1,0 +1,75 @@
+{
+  "task": "PROG-2-11914",
+  "requests": [
+    {
+      "key": "life.market_board.entry",
+      "zhTW": "市集行情",
+      "screen": "life-market-board",
+      "maxWidth": 8,
+      "note": "生活圈雜貨鋪市集行情面板（只顯示）：入口鈕。預設關（MARKET_BOARD_ENABLED）。"
+    },
+    {
+      "key": "life.market_board.title",
+      "zhTW": "本季市集行情",
+      "screen": "life-market-board",
+      "maxWidth": 10,
+      "note": "市集行情面板標題。"
+    },
+    {
+      "key": "life.market_board.close",
+      "zhTW": "關閉",
+      "screen": "life-market-board",
+      "maxWidth": 4,
+      "note": "市集行情面板右上角關閉鍵。"
+    },
+    {
+      "key": "life.market_board.buy_price",
+      "zhTW": "買價 {0} 兩",
+      "screen": "life-market-board",
+      "maxWidth": 10,
+      "note": "列：本季買價；{0} 為銀兩數字。"
+    },
+    {
+      "key": "life.market_board.sell_price",
+      "zhTW": "收購 {0} 兩",
+      "screen": "life-market-board",
+      "maxWidth": 10,
+      "note": "列：收購價；{0} 為銀兩數字，與實際出售單價相同。"
+    },
+    {
+      "key": "life.market_board.hold",
+      "zhTW": "持有 {0}",
+      "screen": "life-market-board",
+      "maxWidth": 8,
+      "note": "列：庫房持有數量；{0} 為數量。"
+    },
+    {
+      "key": "life.market_board.trend.up",
+      "zhTW": "本季漲",
+      "screen": "life-market-board",
+      "maxWidth": 6,
+      "note": "列：本季買價相對上一季上漲。"
+    },
+    {
+      "key": "life.market_board.trend.down",
+      "zhTW": "本季跌",
+      "screen": "life-market-board",
+      "maxWidth": 6,
+      "note": "列：本季買價相對上一季下跌。"
+    },
+    {
+      "key": "life.market_board.trend.flat",
+      "zhTW": "本季平",
+      "screen": "life-market-board",
+      "maxWidth": 6,
+      "note": "列：本季買價與上一季持平。"
+    },
+    {
+      "key": "life.market_board.empty",
+      "zhTW": "本季雜貨鋪沒有上架的貨",
+      "screen": "life-market-board",
+      "maxWidth": 16,
+      "note": "市集行情面板空狀態。"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "task": "stage-rematch-1229",
+  "note": "六關開場句尚未寫，先沿用現有畫面字",
+  "translations": {
+    "zh-CN": { "stage.rematch.name": "旧地新战・{0}" },
+    "en": { "stage.rematch.name": "Return to {0}" },
+    "ja": { "stage.rematch.name": "再戦・{0}" }
+  }
+}

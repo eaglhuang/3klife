@@ -45,6 +45,8 @@ export interface GeneralDetailContext {
     lookup?: GeneralDetailLookup;
     /** 目前 PvP 賽季 ID（pvpSeasonIdOf）；資料頁「本季」用，拿不到就不傳 */
     currentSeasonId?: string;
+    /** 本季好感已滿時的標示（好感數字旁）；沒滿不傳 */
+    seasonFullText?: string;
     /** 忠誠度；看別人的武將（不在名冊）時不傳，畫面就不列 */
     loyalty?: LoyaltyGaugeView;
     nameOf(generalId: string): string;
@@ -383,7 +385,7 @@ export function buildBonds(ctx: GeneralDetailContext): BondsView {
     return {
         stage: name(stage),
         // 零和負數只寫數字，條是空的
-        valueText: value > 0 ? t('page', value, goal) : String(value),
+        valueText: (value > 0 ? t('page', value, goal) : String(value)) + (ctx.seasonFullText ? `　${ctx.seasonFullText}` : ''),
         ratio: Math.max(0, Math.min(1, value / goal)),
         hint,
         rows: bondNodes(ctx).map((node) => {

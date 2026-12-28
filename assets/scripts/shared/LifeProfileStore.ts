@@ -76,6 +76,11 @@ export function normalizeLifeProfileSave(raw: unknown): LifeProfileSave | undefi
 const stampOf = (ids: readonly string[]): string => `${ids.length.toString(36)}.${dictChecksum(ids.join(','))}`;
 
 /** 目前字典是否仍是寫入檔案時的那一本（只增不改） */
+/** 字典戳記（改字典內容的轉換要跟著重蓋） */
+export function lifeDictStamp(ids: readonly string[]): string {
+    return stampOf(ids);
+}
+
 function stampMatches(stamp: string | undefined, ids: readonly string[]): boolean {
     if (!stamp) return false;
     const len = parseInt(stamp.split('.')[0], 36);

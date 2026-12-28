@@ -1,0 +1,200 @@
+{
+  "note": "v65 文字修正：主翻譯檔既有鍵的四語系新句。檔名以 _ 開頭，檢查腳本略過；請翻譯組改 i18n-src 對應分片，再重產 assets/resources/i18n 大檔（只改大檔會被 I18nShards 測試擋）。unveil 相關 5 鍵要和 v65-text-B-unveil.patch 同時套。",
+  "changes": [
+    {
+      "key": "ui.ceremony.roast.1",
+      "old": {
+        "zh-TW": "評審團擦了擦眼鏡：「差一點點就上台領靈玉了，明年記得多帶幾個娃來撐場面！」",
+        "zh-CN": "评审团擦了擦眼镜：「差一点点就上台领灵玉了，明年记得多带几个娃来撑场面！」",
+        "en": "Judges wiped their glasses: So close! Bring more heirs next year!",
+        "ja": "審査員も惜しがった！来年はもっと子息を連れてこよう！"
+      },
+      "new": {
+        "zh-TW": "評審團捋了捋鬍子：「差一點點就上台領靈玉了，明年記得多帶幾個娃來撐場面！」",
+        "zh-CN": "评审团捋了捋胡子：「差一点点就上台领灵玉了，明年记得多带几个娃来撑场面！」",
+        "en": "Judges stroked their beards: So close! Bring more heirs next year!",
+        "ja": "審査員も惜しがった！来年はもっと子息を連れてこよう！"
+      }
+    },
+    {
+      "key": "child.talk.line1",
+      "old": {
+        "zh-TW": "你問孩子最崇拜誰。孩子說：「諸葛亮！他草船借箭，我也想借爹的錢買糖。」",
+        "zh-CN": "你问孩子最崇拜谁。孩子说：“诸葛亮！他草船借箭，我也想借爹的钱买糖。”",
+        "en": "You ask who your child admires most. \"Zhuge Liang! He borrowed arrows with straw boats, so I'm borrowing your coins for candy.\"",
+        "ja": "一番尊敬する人を聞くと「諸葛亮！藁船で矢を借りたから、ぼくもパパのお金を借りてお菓子を買う」と言う。"
+      },
+      "new": {
+        "zh-TW": "你問孩子最崇拜誰。孩子說：「糖鋪掌櫃！他每天都有糖吃，我也想借爹的錢開一間。」",
+        "zh-CN": "你问孩子最崇拜谁。孩子说：“糖铺掌柜！他每天都有糖吃，我也想借爹的钱开一间。”",
+        "en": "You ask who your child admires most. \"The candy shop owner! They have candy every day, so I want to borrow your coins and open one.\"",
+        "ja": "一番尊敬する人を聞くと「飴屋の店主！毎日飴があるから、ぼくもパパのお金を借りてお店を開く」と言う。"
+      }
+    },
+    {
+      "key": "child.talk.line2",
+      "old": {
+        "zh-TW": "孩子說：「老師說曹沖稱象很聰明，那我來稱稱爹的零食有多重。」你默默把糖罐抱緊。",
+        "zh-CN": "孩子说：“老师说曹冲称象很聪明，那我来称称爹的零食有多重。”你默默把糖罐抱紧。",
+        "en": "\"My teacher says Cao Chong was a genius for weighing an elephant, so let me weigh your snack stash.\" You hug the candy jar tighter.",
+        "ja": "「曹沖は象の重さを量って天才だって。じゃあぼくはパパのおやつを量る」あなたは黙ってお菓子の壺を抱え込んだ。"
+      },
+      "new": {
+        "zh-TW": "孩子說：「老師今天教用秤，那我來稱稱爹的點心有多重。」你默默把糖罐抱緊。",
+        "zh-CN": "孩子说：“老师今天教用秤，那我来称称爹的点心有多重。”你默默把糖罐抱紧。",
+        "en": "\"We learned to use a scale today, so let me weigh your snacks.\" You hug the candy jar tighter.",
+        "ja": "「今日は先生に秤の使い方を習ったから、パパのおやつを量る」あなたは黙ってお菓子の壺を抱え込んだ。"
+      }
+    },
+    {
+      "key": "child.talk.line3",
+      "old": {
+        "zh-TW": "孩子認真地問：「劉備三顧茅廬才請到人，爹要不要也三顧我的房間，請我出來吃飯？」",
+        "zh-CN": "孩子认真地问：“刘备三顾茅庐才请到人，爹要不要也三顾我的房间，请我出来吃饭？”",
+        "en": "Your child asks, dead serious: \"Liu Bei visited the thatched hut three times. Will you knock on my door three times to invite me to dinner?\"",
+        "ja": "子どもが真顔で聞く。「劉備は三度も訪ねて軍師を迎えたよ。パパもぼくの部屋に三度来て、ごはんに誘ってくれる？」"
+      },
+      "new": {
+        "zh-TW": "孩子認真地問：「請貴客要請三次才有誠意，爹要不要也來我房門口請三次，請我出去吃飯？」",
+        "zh-CN": "孩子认真地问：“请贵客要请三次才有诚意，爹要不要也来我房门口请三次，请我出去吃饭？”",
+        "en": "Your child asks, dead serious: \"A guest of honor gets invited three times. Will you come to my door three times to ask me to dinner?\"",
+        "ja": "子どもが真顔で聞く。「大事なお客は三度お招きするのが礼儀。パパもぼくの部屋の前で三度、ごはんに誘ってくれる？」"
+      }
+    },
+    {
+      "key": "ui.academy.empty_guard.too_young_home_desc",
+      "old": {
+        "zh-TW": "少主目前約 {0} 歲，入學需滿 {1} 歲。每 4 季長 1 歲，大約還要 {2} 季才能報名。別急，先回府陪陪孩子吧！",
+        "zh-CN": "少主目前约 {0} 岁，入学需满 {1} 岁。每 4 季长 1 岁，大约还要 {2} 季才能报名。别急，先回府陪陪孩子吧！",
+        "en": "Your heir is about {0}; entry age is {1}. 4 seasons = 1 year, so about {2} seasons to go. Go spend time at home!",
+        "ja": "若君は今およそ{0}歳、入学は{1}歳から。4季で1歳、あと約{2}季で出願できます。まずは屋敷でお子と過ごしましょう！"
+      },
+      "new": {
+        "zh-TW": "孩子目前約 {0} 歲，入學需滿 {1} 歲。每 4 季長 1 歲，大約還要 {2} 季才能報名。別急，先回府陪陪孩子吧！",
+        "zh-CN": "孩子目前约 {0} 岁，入学需满 {1} 岁。每 4 季长 1 岁，大约还要 {2} 季才能报名。别急，先回府陪陪孩子吧！",
+        "en": "Your child is about {0}; entry age is {1}. 4 seasons = 1 year, so about {2} seasons to go. Go spend time at home!",
+        "ja": "お子は今およそ{0}歳、入学は{1}歳から。4季で1歳、あと約{2}季で出願できます。まずは屋敷でお子と過ごしましょう！"
+      }
+    },
+    {
+      "key": "ui.academy.empty_guard.too_young_seasons_desc",
+      "old": {
+        "zh-TW": "少主目前約 {0} 歲，入學需滿 {1} 歲。每 4 季長 1 歲，大約還要 {2} 季才能報名。別急，先回府悉心培育吧！",
+        "zh-CN": "少主目前约 {0} 岁，入学需满 {1} 岁。每 4 季长 1 岁，大约还要 {2} 季才能报名。别急，先回府悉心培育吧！",
+        "en": "The young heir is about {0} now, and enrollment needs age {1}. One year takes 4 seasons, so roughly {2} more season(s) to go. No rush, let's nurture them at home first!",
+        "ja": "若君は現在およそ{0}歳。入学には{1}歳になる必要があります。1歳は4季なので、あと約{2}季です。焦らず屋敷で育みましょう！"
+      },
+      "new": {
+        "zh-TW": "孩子目前約 {0} 歲，入學需滿 {1} 歲。每 4 季長 1 歲，大約還要 {2} 季才能報名。別急，先回府悉心培育吧！",
+        "zh-CN": "孩子目前约 {0} 岁，入学需满 {1} 岁。每 4 季长 1 岁，大约还要 {2} 季才能报名。别急，先回府悉心培育吧！",
+        "en": "Your child is about {0} now, and enrollment needs age {1}. One year takes 4 seasons, so roughly {2} more season(s) to go. No rush, let's nurture them at home first!",
+        "ja": "お子は現在およそ{0}歳。入学には{1}歳になる必要があります。1歳は4季なので、あと約{2}季です。焦らず屋敷で育みましょう！"
+      }
+    },
+    {
+      "key": "instructor.gacha.short.title",
+      "old": {
+        "zh-TW": "靈玉不足",
+        "zh-CN": "灵玉不足",
+        "en": "Low on Gems",
+        "ja": "霊玉が不足"
+      },
+      "new": {
+        "zh-TW": "靈玉不夠",
+        "zh-CN": "灵玉不够",
+        "en": "Low on Gems",
+        "ja": "霊玉が不足"
+      }
+    },
+    {
+      "key": "ui.nurture.unveil_toast",
+      "old": {
+        "zh-TW": "{0} 滿 5 歲開獎！請到「開獎・培育」選宿命（滿 15 歲可培育）",
+        "zh-CN": "{0} 满 5 岁开奖！请到“开奖・培育”选宿命（满 15 岁可培育）",
+        "en": "{0} is 5! Pick a fate in Reveal & Nurture (train at 15)",
+        "ja": "{0}が5歳に！「開示・育成」で宿命を選ぼう（育成は15歳）"
+      },
+      "new": {
+        "zh-TW": "{0} 滿 5 歲了！請到「宿命・培育」選宿命（滿 15 歲可培育）",
+        "zh-CN": "{0} 满 5 岁了！请到“宿命・培育”选宿命（满 15 岁可培育）",
+        "en": "{0} is 5! Pick a fate in Fate & Raise (train at 15)",
+        "ja": "{0}が5歳に！「宿命・育成」で宿命を選ぼう（育成は15歳）"
+      }
+    },
+    {
+      "key": "ui.nurture.flow_empty_hint",
+      "old": {
+        "zh-TW": "目前沒有需要處理的子嗣。子嗣滿 5 歲開獎選宿命，滿 15 歲才能培育。",
+        "zh-CN": "目前没有需要处理的子嗣。子嗣满 5 岁开奖选宿命，满 15 岁才能培育。",
+        "en": "No heirs to tend. Fate is chosen at 5; training starts at 15.",
+        "ja": "今は対象の子がいません。5歳で宿命を選び、15歳から育成できます。"
+      },
+      "new": {
+        "zh-TW": "目前沒有需要處理的子嗣。子嗣滿 5 歲選宿命，滿 15 歲才能培育。",
+        "zh-CN": "目前没有需要处理的子嗣。子嗣满 5 岁选宿命，满 15 岁才能培育。",
+        "en": "No heirs to tend. Fate is chosen at 5; training starts at 15.",
+        "ja": "今は対象の子がいません。5歳で宿命を選び、15歳から育成できます。"
+      }
+    },
+    {
+      "key": "ui.hub.nurture.unveil",
+      "old": {
+        "zh-TW": "開獎・培育",
+        "zh-CN": "开奖・培育",
+        "en": "Reveal & Raise",
+        "ja": "開示・育成"
+      },
+      "new": {
+        "zh-TW": "宿命・培育",
+        "zh-CN": "宿命・培育",
+        "en": "Fate & Raise",
+        "ja": "宿命・育成"
+      }
+    },
+    {
+      "key": "ui.hub.nurture.unveil_ready",
+      "old": {
+        "zh-TW": "可開獎 {0} 次",
+        "zh-CN": "可开奖 {0} 次",
+        "en": "{0} reveals ready",
+        "ja": "開示あと{0}回"
+      },
+      "new": {
+        "zh-TW": "可選宿命 {0} 次",
+        "zh-CN": "可选宿命 {0} 次",
+        "en": "{0} fates to pick",
+        "ja": "宿命選択あと{0}回"
+      }
+    },
+    {
+      "key": "ui.hub.nurture.coming_status",
+      "old": {
+        "zh-TW": "雲霧施工中",
+        "zh-CN": "云雾施工中",
+        "en": "In the works",
+        "ja": "雲間で工事中"
+      },
+      "new": {
+        "zh-TW": "尚在營造",
+        "zh-CN": "尚在营造",
+        "en": "Under construction",
+        "ja": "建設中"
+      }
+    },
+    {
+      "key": "ui.hub.nurture.coming_line",
+      "old": {
+        "zh-TW": "還在蓋，別催～",
+        "zh-CN": "还在盖，别催～",
+        "en": "Building, no rush~",
+        "ja": "建設中、急かすな～"
+      },
+      "new": {
+        "zh-TW": "屋子還沒蓋好。",
+        "zh-CN": "屋子还没盖好。",
+        "en": "The house is not finished yet.",
+        "ja": "建物はまだ完成していません。"
+      }
+    }
+  ]
+}

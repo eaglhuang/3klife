@@ -34,11 +34,11 @@ export function createPortraitCodeLayoutsSuite(): TestSuite {
     });
 
     suite.test('直屏出征編制：卡片不超出 1080×1920，各區塊都在卡片內且互不重疊', () => {
-        type N = { name: string; widget?: { left?: number; top?: number }; width?: number; height?: number; children?: N[] };
+        type N = { name: string; widget?: { left?: number; right?: number; top?: number }; width?: number; height?: number; children?: N[] };
         const layout = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/ui-spec/layouts/sortie-setup-main.portrait.json'), 'utf8')) as { root: N };
         const card = layout.root.children!.find((n) => n.name === 'SortieSetupCard')!;
         assert.deepEqual([card.width, card.height], [1080, 1920]);
-        const box = (n: N, dx: number, dy: number) => ({ name: n.name, x: dx + n.widget!.left!, y: dy + n.widget!.top!, w: n.width!, h: n.height! });
+        const box = (n: N, dx: number, dy: number) => ({ name: n.name, x: dx + (n.widget!.left ?? 1080 - n.widget!.right! - n.width!), y: dy + n.widget!.top!, w: n.width!, h: n.height! });
         const boxes = card.children!.filter((n) => !['BtnRecommend', 'SortieEmptyHint'].includes(n.name))
             .flatMap((n) => n.name === 'SortiePanel' ? n.children!.map((c) => box(c, n.widget!.left!, n.widget!.top!)) : [box(n, 0, 0)]);
         for (const a of boxes) {

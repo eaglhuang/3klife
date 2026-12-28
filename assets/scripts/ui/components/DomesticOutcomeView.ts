@@ -8,8 +8,9 @@
  * - 全程式建構、只建一次，之後重用節點；收起時隱藏不銷毀（同 SeasonNewsPopup 的做法）。
  * - 時間與狀態全在 DomesticOutcomeRun（純邏輯）；本檔只把 OutcomeFrame 畫到節點上。
  */
-import { Color, Graphics, Label, Node, Sprite, SpriteFrame, Tween, Vec3, UIOpacity, UITransform, Widget, game, director, Director, resources, tween } from 'cc';
+import { Color, Graphics, Label, Node, Sprite, SpriteFrame, Tween, Vec3, UIOpacity, UITransform, Widget, game, director, Director, tween } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
+import type { Lease, ResourceScope } from '../../core/systems/ResourceScope';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import type { DomesticTaskId } from '../../core/systems/DomesticTasks';
 import { domesticArtFor, DOMESTIC_PLACEHOLDER_COLOR, type OutcomeCue, type OutcomeFrame } from '../core/DomesticOutcomePlayback';
@@ -53,6 +54,13 @@ export class DomesticOutcomeView {
     private _resolve: (() => void) | null = null;
     /** 每次 show 遞增；非同步載圖回來時比對，避免舊圖蓋到新演出 */
     private _token = 0;
+    /** 插圖的借用（掛在本視圖的範圍上）；收起或換圖時才還 */
+    private _lease: Lease<SpriteFrame> | null = null;
+    private _res: ResourceScope | null = null;
+
+    private get res(): ResourceScope {
+        return this._res ??= services().resource.scope('DomesticOutcomeView');
+    }
 
     get active(): boolean { return !!this._root?.isValid && this._root.active && this._run !== null; }
 
@@ -100,6 +108,7 @@ export class DomesticOutcomeView {
         if (this._root?.isValid) this._root.active = false;
         this._run = null;
         this._token++;
+        this._releaseArt();
         const done = this._resolve;
         this._resolve = null;
         done?.();
@@ -112,6 +121,8 @@ export class DomesticOutcomeView {
         if (this._root?.isValid) this._root.destroy();
         this._root = null;
         this._host = null;
+        this._res?.dispose();
+        this._res = null;
     }
 
     private _tick(): void {
@@ -151,22 +162,32 @@ export class DomesticOutcomeView {
         });
     }
 
+    /** 先拿掉畫面上的插圖，再還掉借用 */
+    private _releaseArt(): void {
+        if (this._image?.isValid) this._image.spriteFrame = null;
+        const lease = this._lease;
+        this._lease = null;
+        lease?.release();
+    }
+
     private _applyArt(taskId: DomesticTaskId, token: number): void {
+        this._releaseArt();
         this._artBlock.node.active = true;
         this._glyph.string = services().i18n.t(`ui.domesticOutcome.glyph.${taskId}`);
-        this._image.spriteFrame = null;
         this._image.node.active = false;
         // 有路徑就嘗試載圖；載不到（或還沒出圖）維持色塊佔位
         const art = domesticArtFor(taskId, () => true);
         if (!art.path) return;
         const path = art.path.replace(/\.(png|jpg|jpeg)$/i, '');
-        resources.load(path, SpriteFrame, (err, frame) => {
-            if (err || !frame || token !== this._token || !this._root?.isValid) return;
-            this._image.spriteFrame = frame;
+        this.res.load<SpriteFrame>(path, 'sprite').then((lease: Lease<SpriteFrame> | null) => {
+            if (!lease) return;
+            if (token !== this._token || !this._root?.isValid) { lease.release(); return; }
+            this._lease = lease;
+            this._image.spriteFrame = lease.asset;
             this._image.node.active = true;
             this._artBlock.node.active = false;
             this._glyph.node.active = false;
-        });
+        }, () => undefined);
     }
 
     private _ensureBuilt(host: Node): Node {

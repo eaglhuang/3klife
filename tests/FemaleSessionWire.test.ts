@@ -2,6 +2,7 @@
 /**
  * FemaleSessionWire — GameSession 女性來源狀態存讀與刷新 headless 測試（PROG-2-0564）
  */
+import { setAffection } from './AffectionRig';
 import { assert, TestSuite } from './TestRunner';
 import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
@@ -23,7 +24,7 @@ export function createFemaleSessionWireSuite(): TestSuite {
     suite.test('送禮好感與刷新時間戳經存檔讀回', async () => {
         const adapter = new MemoryStorageAdapter();
         const session = createSession(adapter);
-        assert.equals(40, session.giftFemale('f1', 40));
+        assert.equals(40, setAffection(session, 'f1', 40));
         session.refreshFemalePoolIfDue([{ id: 'f1', gender: '女' }], 5 * HOUR, () => 0.5);
         await session.save();
 

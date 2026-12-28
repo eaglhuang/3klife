@@ -219,11 +219,6 @@
     "good": "Colony's strong. Should be more honey this year.",
     "fail_or_idle": "Got stung. Ugh, I'll wear a veil next time."
   },
-  "fu-shou": {
-    "start": "Open the hive gently. Don't anger the bees.",
-    "good": "Hive's full of honey. Good harvest this season.",
-    "fail_or_idle": "Got stung once, but it's nothing serious."
-  },
   "fu-tong": {
     "start": "Check the hives first. Don't stir them up.",
     "good": "Honey's collected in full. Good harvest this year.",

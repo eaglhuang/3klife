@@ -593,28 +593,6 @@
       "I really wanted to talk to you today. Don't be shy, make yourself at home."
     ]
   },
-  "fu-shou": {
-    "stranger": [
-      "You're the wanderer everyone's talking about?",
-      "Fu Rong here. Say what you need.",
-      "Keep your distance. I don't know you yet."
-    ],
-    "acquaint": [
-      "Ah, it's you. How have you been lately?",
-      "Fu Rong at your service. Need something?",
-      "Good to see you again. Nice weather today."
-    ],
-    "friend": [
-      "Ha, you again? Perfect, I needed someone to talk to!",
-      "Right on time. I was just wondering if you'd show.",
-      "Old friend, what shall we talk about first?"
-    ],
-    "close": [
-      "You're here! I was just waiting to chat with you.",
-      "Brother, I feel better the moment you show up.",
-      "We're talking properly today, so don't rush off."
-    ]
-  },
   "fu-tong": {
     "stranger": [
       "Who are you? Don't get too close.",

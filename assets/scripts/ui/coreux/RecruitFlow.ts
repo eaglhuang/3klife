@@ -12,6 +12,7 @@ import type { UxInsets } from './UxDraw';
 import { LineRotator, passerbyLine, passerbyNoAreaLine, passerbyTrait } from '../../core/dialogue/AntigravityLines';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
 import type { UxLookup } from './UxText';
+import { zhTrOf } from '../../shared/ZhTr';
 
 export interface RecruitFlowHost extends RecruitHallDeps {
     officer: () => { tier: number; exp: number };
@@ -43,7 +44,7 @@ export class RecruitFlow {
 
     constructor(private readonly _host: RecruitFlowHost) {
         this._t = recruitText(_host.lookup);
-        this._hall = new RecruitHallController(_host);
+        this._hall = new RecruitHallController({ ..._host, text: zhTrOf(_host.lookup) });
     }
 
     public draw(width: number, height: number, insets?: UxInsets): UxScreen {

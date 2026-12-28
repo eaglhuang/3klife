@@ -10,6 +10,7 @@
  *             + UIEventHandler (純事件轉接，無業務邏輯)
  */
 
+import { parseRematchId } from '../../core/systems/StageRematch';
 import { confirmModalNodeName } from '../../ui/components/ConfirmModalLogic';
 import { showConfirmModal } from '../../ui/components/ConfirmModal';
 import { lordDefenseLines } from '../../core/systems/LordWarDefense';
@@ -152,6 +153,7 @@ import { battleSkillSourceLabel, buildBattleSkillUsedMessage, getBattleSkillPres
 import { quickViewSkillLines } from '../../shared/QuickViewSkillLines';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
 import { planSkillCast } from '../shared/SkillCastPresentation';
+import { frozenUnitIds } from '../shared/UltFreezeGate';
 import { coalesceTileBuffSpawns, tileBuffBadgeOf, tileBuffDeltaText, tileBuffPickupIsDebuff, tileBuffPickupLogLine, tileBuffNameOf, tileBuffSourceFromDelta, tileBuffSpawnLogKey, type TileBuffSpawnCell } from '../shared/TileBuffBadge';
 import { TILE_BUFF_SPAWN_AUDIO_COOLDOWN_MS } from '../shared/TileBuffVfxMath';
 import { SkillNameBanner } from './SkillNameBanner';
@@ -311,6 +313,9 @@ const FIXED_LINE_KEYS: ReadonlyMap<string, string> = new Map<string, string>([
   [FOOD_EMPTY_LINE, 'battle.log.food_empty'],
   [SORTIE_POOL_EXHAUSTED_LINE, 'battle.log.sortie_pool_exhausted'],
 ]);
+
+/** 覺醒揭示的翻譯器：走 i18n.tr，缺譯時回繁中原文 */
+const awakeningTr: LineTranslate = (key, zh, ...args) => services().i18n.tr(key, zh, ...args.map(String));
 
 export function fixedLineText(raw: string): string {
   const key = FIXED_LINE_KEYS.get(raw);
@@ -1829,6 +1834,10 @@ export class BattleUIBridge {
         this.ctx.isUltCutinActive = true;
         this._enqueueCombatVisual(`ult-cutin:${generalId}`, async () => {
           // 特寫到落地震波之間藏起整排介面，震波結束後淡回；中途丟錯也一定還原
+          // 奧義前搖凍結其他單位（UltFreezeGate）：只奧義、開關關時名單為空，行為與原本相同
+          const unitIds: string[] = this.ctx.ctrl ? Array.from(this.ctx.ctrl.state.units.keys()) : [];
+          const frozen = frozenUnitIds(unitIds, generalId ?? '', 'ultimate');
+          if (frozen.length > 0) this.ctx.unitRenderer?.setUltFreezeIds(frozen);
           try {
             this.hudVeil.hide(parent);
             this.ctx.unitRenderer?.clearCastWords?.();
@@ -1842,6 +1851,7 @@ export class BattleUIBridge {
             // 連放時後面還排著特寫就不放旗標：放掉的話回合流程會在下一張特寫播放中往下推進
             this.ctx.isUltCutinActive = this.ctx.combatVisualQueue.some((t) => t.label.startsWith('ult-cutin:'));
             this.hudVeil.show();
+            if (frozen.length > 0) this.ctx.unitRenderer?.setUltFreezeIds([]);
           }
           // cut-in 結束的第一幀：出手頓幀＋全場微震＋白閃，頓完才放傷害飄字（只延後畫面演出，不影響結算）
           await this._playUltReleaseBeat();
@@ -2728,7 +2738,7 @@ export class BattleUIBridge {
       };
       const names = {
         general: (id: string) => (pg && id === pg.id ? pg.name : id),
-        item: (id: string) => resolveItemDisplayName(id, t, itemDefOf(id)?.name ?? (id === 'mentorTickets' ? '教官券' : null)),
+        item: (id: string) => resolveItemDisplayName(id, t, itemDefOf(id)?.name ?? (id === 'mentorTickets' ? services().i18n.tr('item.name.mentorTickets', '教官券') : null)),
       };
       // 沒有功業資料的武將沒有可入帳的成長，經驗列不顯示
       const before = this._careerEpBefore;
@@ -2984,7 +2994,6 @@ export class BattleUIBridge {
       this.appendLog(hlTranslate('battle.log.special_actions', '戰場特定動作：{0}', actions.map(specialActionDisplayName).join('、')));
     }
     const specialActions = actions.length > 0 ? { [pgId]: actions } : undefined;
-    if (result === 'player-win' && sortie) this._captureEnemyGeneral();
     const stageId = this.ctx.encounterId ?? undefined;
     const deployedTallyIds = this.ctx.ctrl?.deployedTallyIds ?? [];
     // 戰鬥結束時主將的精力（已扣奧義成本）是結算的基準，戰後再扣 30（PM 裁定，2026-10-14）
@@ -3018,6 +3027,8 @@ export class BattleUIBridge {
       this.ctx.deployRuntime?.showToast(taken, 5);
       return [taken];
     }
+    // 抓敵將會自己存檔：確認本頁可以結算才抓
+    if (result === 'player-win' && sortie) this._captureEnemyGeneral();
     // 盟軍援兵戰後結算（doc_spec_1596 §6）：有邀請盟軍才結算，寫冷卻、休養與邦交變化
     const allyRef = this.ctx.ctrl?.getAllyAidRef();
     // 結算結果要回到結算彈窗（原本丟掉，周瑜等盟軍不會出現在彈窗）
@@ -3075,9 +3086,9 @@ export class BattleUIBridge {
       // 因子爆發系統 §G 覺醒提示（PROG-2-1783）
       const awakeningLines = settlement.awakenings.flatMap(factorAwakeningLines);
       for (const line of awakeningLines) this.appendLog(line);
-      this.ctx.resultPopup?.appendDetails?.([...formatAwakeningReveal(settlement.awakenings), ...awakeningLines]);
+      this.ctx.resultPopup?.appendDetails?.([...formatAwakeningReveal(settlement.awakenings, awakeningTr), ...awakeningLines]);
       if (settlement.awakenings.length > 0) {
-        void this.ctx.resultPopup?.playAwakeningFreeze?.(awakeningFreezeTitles(settlement.awakenings), AWAKENING_FREEZE_TIMING);
+        void this.ctx.resultPopup?.playAwakeningFreeze?.(awakeningFreezeTitles(settlement.awakenings, awakeningTr), AWAKENING_FREEZE_TIMING);
       }
       // 因子階段解鎖（因子解鎖系統 §H，PROG-2-1779）
       const phaseLines = settlement.discovery ? discoveryPhaseUnlockLines(settlement.discovery) : [];
@@ -3142,9 +3153,11 @@ export class BattleUIBridge {
   }
 
   private _settleBlockedCapture(candidateIds: readonly string[]): void {
+    // 舊地新戰沿用原關重打的獎勵：敵將換人也不另發天生虎符
+    const grantTally = !parseRematchId(this.ctx.encounterId ?? '');
     void captureFirstAvailable(candidateIds, async (id) => {
       const config = await loadGeneralConfig(id);
-      return config ? services().session.onBlockedCapture(config) : null;
+      return config ? services().session.onBlockedCapture(config, grantTally) : null;
     })
       .then((blocked) => {
         const tallyName = blocked?.result.tallyName;
@@ -3450,7 +3463,7 @@ export class BattleUIBridge {
         if (data.effect === POISON_STATUS_ID) {
           // PROG-2-9731：毒箭命中要有上身回饋——紫綠光罩住受擊者＋紫綠「中毒」字（使用者選「毒紫綠」）
           this.ctx.unitRenderer?.playPoisonHit?.(live.id);
-          this.ctx.unitRenderer?.playPoisonFloat?.(live.lane, live.depth, getBattleUiFeedback().poisonHit.floatText);
+          this.ctx.unitRenderer?.playPoisonFloat?.(live.lane, live.depth, services().i18n.tr('battle.status.poison', getBattleUiFeedback().poisonHit.floatText));
           return;
         }
         const text = statusFloatWithStacks(statusEffectFloatText(data.effect, hlTranslate), data.stacks, getBattleUiFeedback().statusBadge.stackFloatSuffix);
@@ -3526,8 +3539,8 @@ export class BattleUIBridge {
     const unit = req.side === 'player' ? this.ctx.pg : this.ctx.eg;
     if (!unit) { UCUFLogger.warn(LogCategory.LIFECYCLE, '[BattleUIBridge] _onRequestGeneralQuickView: 武將資料尚未備妥'); return; }
     const data = {
-      name: unit.name, title: req.isEnemy ? '敵方主將' : '我方主將', generalId: unit.id,
-      faction: req.isEnemy ? '敵方' : '玩家',
+      name: unit.name, title: req.isEnemy ? services().i18n.tr('battle.log.general_enemy', '敵方主將') : services().i18n.tr('battle.log.general_player', '我方主將'), generalId: unit.id,
+      faction: req.isEnemy ? services().i18n.tr('battle.log.side_enemy', '敵方') : services().i18n.tr('battle.hud.player_default', '玩家'),
       hp: unit.currentHp, maxHp: unit.maxHp,
       atk: Math.round(unit.str * 10), def: Math.round(unit.lea * 10), spd: unit.luk, int: unit.int,
       skills: quickViewSkillLines(unit.skillId ? [unit.skillId] : [], req.isEnemy, this._revealedEnemySkills), isEnemy: req.isEnemy,

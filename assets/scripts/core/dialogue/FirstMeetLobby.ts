@@ -5,6 +5,7 @@
  * 同一武將連續觸發只會播一次：同步記在每個 session 的 claimed 集合，不等 session 的非同步寫入。
  */
 import { isFirstYearLineSkipActive } from '../systems/FirstYearLineSkip';
+import { firstYearOnlyMeetLineText, type MeetTextLookup } from './FirstYearMeetLines';
 import { loadRecruitLine, type RecruitLineSource } from './RecruitLineSpeech';
 
 /** 存檔側介面（GameSession 即符合）：已初見名單與標記 */
@@ -20,6 +21,8 @@ export interface FirstMeetLobbyDeps {
     show: (text: string) => void;
     /** 第一年略過後本人沒有別句時的通用招呼（既有譯文） */
     fallback?: () => string;
+    /** 第一年新句的譯文查詢（旗標關或沒給＝不用新句） */
+    lookup?: MeetTextLookup;
     /** 呼叫端還活著才顯示（場景已銷毀就不顯示） */
     isAlive: () => boolean;
 }
@@ -42,7 +45,9 @@ export function seeGeneralFirstMet(deps: FirstMeetLobbyDeps, generalId: string):
     claimed.add(generalId);
     void session.markGeneralFirstMet(generalId);
     void loadRecruitLine(deps.source, generalId, 'first_meet_protagonist').then((pick) => {
-        const text = pick?.text ?? (isFirstYearLineSkipActive() ? deps.fallback?.() : undefined);
+        const skipActive = isFirstYearLineSkipActive();
+        const firstYear = deps.lookup ? firstYearOnlyMeetLineText(generalId, pick !== null, skipActive, deps.lookup) : null;
+        const text = firstYear ?? pick?.text ?? (skipActive ? deps.fallback?.() : undefined);
         if (text && deps.isAlive()) deps.show(text);
     });
     return true;

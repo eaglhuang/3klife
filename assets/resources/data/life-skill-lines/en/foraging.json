@@ -219,11 +219,6 @@
     "good": "Only tender leaves in here. Enough for several meals.",
     "fail_or_idle": "Searched a long while, found little. Luck's poor today."
   },
-  "fu-shou": {
-    "start": "Know your greens. Pick the tender ones and you're fine.",
-    "good": "Got a big bunch. Enough to feed the family for days.",
-    "fail_or_idle": "Those might not be edible. Better toss them out."
-  },
   "fu-tong": {
     "start": "Dig through the grass, pick out the tender ones.",
     "good": "Gathered a big bunch of wild greens. Veg for supper.",

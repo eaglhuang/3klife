@@ -16,5 +16,14 @@ export function createAcademyEnrollGovernorSuite(): TestSuite {
         assert.isFalse(await h.ctrl.enroll());
         assert.equals(tokens, c._deps.tokensLeft());
     });
+    suite.test('人被別的事占用（E330）：說明原因、不扣入學令', async () => {
+        const h = await academyFlowBugRig();
+        const c = h.ctrl as unknown as { _deps: { api: { acceptTask: () => Promise<string> }; tokensLeft(): number }; _notice: string };
+        c._deps.api.acceptTask = async () => { throw new Error('E330 x 已被 dispatch（j1）占用，不能指派 academy'); };
+        const tokens = c._deps.tokensLeft();
+        assert.isFalse(await h.ctrl.enroll());
+        assert.isTrue(c._notice.indexOf('忙別的事') >= 0 || c._notice.indexOf('occupied') >= 0, c._notice);
+        assert.equals(tokens, c._deps.tokensLeft());
+    });
     return suite;
 }

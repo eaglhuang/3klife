@@ -219,11 +219,6 @@
     "good": "Noodles have bite, and the broth's flavorful. Serve it up.",
     "fail_or_idle": "Overcooked, all mushy. It'll have to do."
   },
-  "fu-shou": {
-    "start": "Knead the dough till it's springy, or it'll cook up limp.",
-    "good": "Noodles have bite. Eat up and you'll have strength.",
-    "fail_or_idle": "Dough turned to mush. My hands were clumsy today."
-  },
   "fu-tong": {
     "start": "Mix flour and water, knead until it gets some bite.",
     "good": "Noodles have a good chew. The brothers can eat their fill.",

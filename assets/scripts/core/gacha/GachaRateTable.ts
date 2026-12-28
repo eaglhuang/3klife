@@ -83,3 +83,63 @@ export function buildRateTableRows(view: RewardPoolView, nameOf: (nameKey: strin
     if (view.disclosureVersion) rows.push({ title: '公開版本', detail: `${view.disclosureVersion}（機率與抽獎共用同一份資料）` });
     return rows;
 }
+
+/** 限定池 SSR 裡本期焦點的占比（同舊引擎 GACHA_UP_SHARE.SSR 與獎池 tierGroups） */
+const LIMITED_UP_SHARE = 0.7;
+
+/** 接伺服器時：獎池視圖是靜態群組，照本期焦點重分 SSR 的 UP／一般（伺服器抽的時候才套輪替） */
+export function withFocusInRateView(view: RewardPoolView, featuredIds: readonly string[]): RewardPoolView {
+    const tiers = view.tiers.map((tier) => {
+        if (tier.tier !== 'SSR') return tier;
+        const nUp = tier.entries.filter((e) => featuredIds.includes(e.entryId)).length;
+        const nOther = tier.entries.length - nUp;
+        if (nUp === 0 || nOther === 0) return tier;
+        return {
+            ...tier,
+            entries: tier.entries.map((e) => {
+                const isUp = featuredIds.includes(e.entryId);
+                return { ...e, isUp, rate: isUp ? tier.baseRate * LIMITED_UP_SHARE / nUp : tier.baseRate * (1 - LIMITED_UP_SHARE) / nOther };
+            }),
+        };
+    });
+    return { ...view, tiers };
+}
+
+export interface LocalLimitedRateInput {
+    poolId: string;
+    entries: ReadonlyArray<{ id: string; tier: 'SSR' | 'SR' | 'R' }>;
+    featuredIds: readonly string[];
+    rates: Readonly<Record<'SSR' | 'SR' | 'R', number>>;
+    pullCount: number;
+    sinceSsr: number;
+    /** 累計每第 N 抽至少 SR（舊引擎固定有） */
+    srEvery: number;
+    /** 有開 SSR 天井才給 */
+    ssrHardAt?: number;
+}
+
+/** 沒接伺服器時限定池走舊引擎：機率表照舊引擎的名單、焦點與保底列，不借用伺服器獎池 */
+export function localLimitedRateView(input: LocalLimitedRateInput): RewardPoolView {
+    const tiers = TIER_ORDER.map((tier) => {
+        const name = tier as 'SSR' | 'SR' | 'R';
+        const members = input.entries.filter((e) => e.tier === name);
+        const nUp = name === 'SSR' ? members.filter((e) => input.featuredIds.includes(e.id)).length : 0;
+        const nOther = members.length - nUp;
+        const upShare = nUp === 0 ? 0 : nOther === 0 ? 1 : LIMITED_UP_SHARE;
+        return {
+            tier: name,
+            baseRate: input.rates[name],
+            entries: members.map((e) => {
+                const isUp = name === 'SSR' && input.featuredIds.includes(e.id);
+                return { entryId: e.id, nameKey: `general.${e.id}`, isUp, rate: input.rates[name] * (isUp ? upShare / nUp : (1 - upShare) / nOther) };
+            }),
+        };
+    });
+    const srCounter = input.pullCount % input.srEvery;
+    const pities = [{ tier: 'SR', softStartAt: null, hardAt: input.srEvery, counter: srCounter, nextPullRate: srCounter === input.srEvery - 1 ? 1 : input.rates.SSR + input.rates.SR }];
+    if (input.ssrHardAt !== undefined) {
+        const counter = Math.min(input.ssrHardAt - 1, Math.max(0, input.sinceSsr));
+        pities.unshift({ tier: 'SSR', softStartAt: null, hardAt: input.ssrHardAt, counter, nextPullRate: counter === input.ssrHardAt - 1 ? 1 : input.rates.SSR });
+    }
+    return { poolId: input.poolId, public: true, tiers, pities } as unknown as RewardPoolView;
+}

@@ -79,6 +79,8 @@ export interface JudgeInput {
     configStatus?: (configVer: string) => 'ok' | 'expired' | 'unchecked';
     /** 依命令的配表版本查級別（獎池幣別等，PROG-2-12525）；不給時 reward.roll 視為 A 級被拒 */
     tierContextOf?: (record: CommandRecord) => TierContext;
+    /** 合併紀錄跨過已確認水位時，查重疊段已入帳的金額（見 loggedEarnAmount）；沒給就拒收這種批次 */
+    loggedEarn?: (record: CommandRecord) => number;
 }
 
 export interface JudgeOutput {
@@ -112,20 +114,63 @@ function isRecord(raw: unknown): raw is CommandRecord {
         && r.idemKey.length > 0 && typeof r.configVer === 'string' && Number.isInteger(r.ruleVer) && typeof r.clientTime === 'number';
 }
 
+/** command_log 重疊段裡，與這筆合併紀錄同幣別、同理由的 wallet.earn 金額合計 */
+export function loggedEarnAmount(record: CommandRecord, rows: readonly { name: string; args: unknown }[]): number {
+    const a = (record.args ?? {}) as Record<string, unknown>;
+    let sum = 0;
+    for (const row of rows) {
+        const b = (row.args ?? {}) as Record<string, unknown>;
+        if (row.name === 'wallet.earn' && b.currency === a.currency && b.reason === a.reason && Number.isInteger(b.amount)) sum += b.amount as number;
+    }
+    return sum;
+}
+
+/** 合併紀錄只認客戶端壓縮規則產得出來的樣子（wallet.earn、無亂數、範圍合理） */
+function isValidMerge(r: CommandRecord): boolean {
+    const m = r.merged;
+    return !!m && r.name === 'wallet.earn' && !r.seedRef && Number.isInteger((r.args as { amount?: unknown } | null)?.amount)
+        && Number.isInteger(m.fromSeq) && m.fromSeq > 0 && m.fromSeq < r.seq
+        && Number.isInteger(m.count) && m.count > 1 && m.count <= r.seq - m.fromSeq + 1;
+}
+
 export function judgeBatch(input: JudgeInput): JudgeOutput {
     const { policy } = input;
     const credit: Record<string, number> = { ...input.credit };
     const out: JudgeOutput = { rows: [], ackSeq: input.ackedSeq, adjusted: [], anomalies: [], credit, accepted: {} };
 
-    // 格式與連號：重送的（seq ≤ 已確認）略過，其餘必須從 ackedSeq+1 連續
+    // 格式與序號：重送的（seq ≤ 已確認）略過，其餘嚴格遞增；跳號要有下列其一才收：
+    // 帳號還沒收過任何命令（水位 0，沒有可重放或覆蓋的歷史）、prevSeq 接得上、或合併紀錄涵蓋缺口
     const fresh: CommandRecord[] = [];
-    let expect = input.ackedSeq + 1;
+    const gaps: [number, number][] = [];
+    let last = input.ackedSeq;
     for (const raw of input.commands) {
-        if (!isRecord(raw)) return { ...out, errorCode: API_ERRORS.INVALID_SCHEMA.code };
+        const bad = { ...out, errorCode: API_ERRORS.INVALID_SCHEMA.code };
+        if (!isRecord(raw)) return bad;
         if (raw.seq <= input.ackedSeq) continue;
-        if (raw.seq !== expect) return { ...out, errorCode: API_ERRORS.INVALID_SCHEMA.code };
-        fresh.push(raw);
-        expect += 1;
+        if (!Number.isSafeInteger(raw.seq) || raw.seq <= last) return bad;
+        if (raw.merged && !isValidMerge(raw)) return bad;
+        const overlap = !!raw.merged && raw.merged.fromSeq <= last;
+        if (overlap && fresh.length > 0) return bad;
+        const covered = !!raw.merged && raw.merged.fromSeq <= last + 1;
+        if (raw.seq !== last + 1 && !covered) {
+            if (last !== 0 && raw.prevSeq !== last) return bad;
+            gaps.push([last, raw.seq]);
+        }
+        let record = raw;
+        if (overlap) {
+            if (!input.loggedEarn) return bad;
+            const args = raw.args as { amount: number };
+            record = {
+                ...raw,
+                args: { ...args, amount: Math.max(0, args.amount - input.loggedEarn(raw)) },
+                merged: { ...raw.merged!, fromSeq: last + 1 },
+            };
+        }
+        fresh.push(record);
+        last = raw.seq;
+    }
+    if (gaps.length > 0) {
+        out.anomalies.push({ code: API_ERRORS.INVALID_SCHEMA.code, detail: { kind: 'seq_gap', count: gaps.length, gaps: gaps.slice(0, 20) } });
     }
 
     const kept = keptRuleVers(policy.serverRuleVer);

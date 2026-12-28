@@ -219,11 +219,6 @@
     "good": "Logs split clean. Stacked them neat, good work.",
     "fail_or_idle": "Axe is stuck in the wood. Catch my breath first."
   },
-  "fu-shou": {
-    "start": "This tree's thick, but a couple chops will bring it down.",
-    "good": "One clean swing, and the logs came out neat.",
-    "fail_or_idle": "Axe got stuck in the trunk. Took forever to pull free."
-  },
   "fu-tong": {
     "start": "Swing the axe. First find the right spot to cut.",
     "good": "One cut and the tree's showing its heart. Satisfying!",

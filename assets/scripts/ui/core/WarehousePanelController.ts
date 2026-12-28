@@ -84,7 +84,7 @@ export class WarehousePanelController {
             return false;
         }
         const ok = this._deps.expand();
-        this._notice = ok ? null : `靈玉不足：擴容需要 ${warehouseExpandGemCost(this._deps.expansions())} 靈玉`;
+        this._notice = ok ? null : `靈玉不夠：擴容需要 ${warehouseExpandGemCost(this._deps.expansions())} 靈玉`;
         return ok;
     }
 

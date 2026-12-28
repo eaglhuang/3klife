@@ -1,0 +1,195 @@
+{
+  "task": "intel-shop-1228",
+  "note": "打聽消息（預設關，?intelForecast=1）",
+  "requests": [
+    {
+      "key": "ui.rival.ux.intel",
+      "zhTW": "打聽消息",
+      "screen": "diplomacy",
+      "maxWidth": 8,
+      "note": "外交頁按鈕"
+    },
+    {
+      "key": "ui.intel.title",
+      "zhTW": "打聽{0}（持有銀兩 {1}）",
+      "screen": "diplomacy",
+      "maxWidth": 20,
+      "note": "選檔位標題"
+    },
+    {
+      "key": "ui.intel.tier_price",
+      "zhTW": "{0} {1}",
+      "screen": "diplomacy",
+      "maxWidth": 12,
+      "note": "檔位鈕：名稱與銀兩"
+    },
+    {
+      "key": "ui.intel.confirm_body",
+      "zhTW": "花 {0} 銀兩打聽{1}下一季的動向？",
+      "screen": "diplomacy",
+      "maxWidth": 26,
+      "note": "確認花費"
+    },
+    {
+      "key": "ui.intel.confirm_yes",
+      "zhTW": "打聽",
+      "screen": "diplomacy",
+      "maxWidth": 5,
+      "note": "確認鈕"
+    },
+    {
+      "key": "ui.intel.no_silver",
+      "zhTW": "銀兩不足，打聽不到消息。",
+      "screen": "diplomacy",
+      "maxWidth": 18,
+      "note": "結果"
+    },
+    {
+      "key": "ui.intel.unavailable",
+      "zhTW": "這個門路現在打聽不了。",
+      "screen": "diplomacy",
+      "maxWidth": 18,
+      "note": "結果"
+    },
+    {
+      "key": "ui.intel.done",
+      "zhTW": "知道了",
+      "screen": "diplomacy",
+      "maxWidth": 5,
+      "note": "關閉鈕"
+    },
+    {
+      "key": "ui.intel.false_open",
+      "zhTW": "放假消息",
+      "screen": "diplomacy",
+      "maxWidth": 8,
+      "note": "結果彈窗按鈕與標題"
+    },
+    {
+      "key": "ui.intel.false_body",
+      "zhTW": "花 {0} 銀兩放消息給{1}。信了，下一季衝著你的壞事就落空。",
+      "screen": "diplomacy",
+      "maxWidth": 40,
+      "note": "確認花費"
+    },
+    {
+      "key": "ui.intel.false_yes",
+      "zhTW": "放出去",
+      "screen": "diplomacy",
+      "maxWidth": 6,
+      "note": "確認鈕"
+    },
+    {
+      "key": "ui.intel.false_done",
+      "zhTW": "消息放出去了，信不信下一季見。",
+      "screen": "diplomacy",
+      "maxWidth": 20,
+      "note": "結果"
+    },
+    {
+      "key": "ui.intel.false_poor",
+      "zhTW": "銀兩不足，消息放不出去。",
+      "screen": "diplomacy",
+      "maxWidth": 18,
+      "note": "結果"
+    },
+    {
+      "key": "ui.intel.false_unavailable",
+      "zhTW": "現在放不了假消息。",
+      "screen": "diplomacy",
+      "maxWidth": 18,
+      "note": "結果"
+    },
+    {
+      "key": "ui.intel.go_defend",
+      "zhTW": "準備防守",
+      "screen": "diplomacy",
+      "maxWidth": 10,
+      "note": "結果彈窗捷徑鈕"
+    },
+    {
+      "key": "ui.intel.go_diplomacy",
+      "zhTW": "去外交",
+      "screen": "diplomacy",
+      "maxWidth": 10,
+      "note": "結果彈窗捷徑鈕"
+    },
+    {
+      "key": "ui.intel.dir_moving",
+      "zhTW": "下一季會有動靜",
+      "screen": "diplomacy",
+      "maxWidth": 20,
+      "note": "打聽結果"
+    },
+    {
+      "key": "ui.intel.scale",
+      "zhTW": "這一季共 {0} 件動作",
+      "screen": "diplomacy",
+      "maxWidth": 22,
+      "note": "打聽結果"
+    },
+    {
+      "key": "ui.intel.tier_known",
+      "zhTW": "{0}（已知）",
+      "screen": "diplomacy",
+      "maxWidth": 12,
+      "note": "已買過的檔位鈕"
+    },
+    {
+      "key": "ui.intel.tier_upgrade",
+      "zhTW": "{0} 補 {1}",
+      "screen": "diplomacy",
+      "maxWidth": 12,
+      "note": "補差額鈕"
+    },
+    {
+      "key": "ui.intel.upgraded",
+      "zhTW": "探子回報更詳細的消息",
+      "screen": "diplomacy",
+      "maxWidth": 22,
+      "note": "升級結果第一行"
+    },
+    {
+      "key": "ui.intel.earlier",
+      "zhTW": "先前聽到的：",
+      "screen": "diplomacy",
+      "maxWidth": 14,
+      "note": "升級結果"
+    },
+    {
+      "key": "ui.intel.nothing_new",
+      "zhTW": "探子沒打聽到更多，這次不收錢。",
+      "screen": "diplomacy",
+      "maxWidth": 30,
+      "note": "補差額沒結果"
+    },
+    {
+      "key": "ui.intel.mark_hostile",
+      "zhTW": "有敵意",
+      "screen": "diplomacy",
+      "maxWidth": 8,
+      "note": "外交頁勢力標記"
+    },
+    {
+      "key": "ui.intel.mark_friendly",
+      "zhTW": "想交好",
+      "screen": "diplomacy",
+      "maxWidth": 8,
+      "note": "外交頁勢力標記"
+    },
+    {
+      "key": "ui.intel.echo_domestic",
+      "zhTW": "探子回報：{0}下一季衝著你來",
+      "screen": "diplomacy",
+      "maxWidth": 30,
+      "note": "內政頁提醒行"
+    },
+    {
+      "key": "ui.intel.mid_downgrade",
+      "zhTW": "方向沒打聽到，只收 {0} 銀兩。",
+      "screen": "diplomacy",
+      "maxWidth": 26,
+      "note": "中級沒中方向的說明"
+    }
+  ]
+}

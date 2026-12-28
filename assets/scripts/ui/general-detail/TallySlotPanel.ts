@@ -19,7 +19,11 @@ import type { UiText } from '../kit/UiKitTypes';
 import { mountUiPopup, uiConfirm, type UiPopupHandle } from '../kit/UiPopup';
 import { mountTallyCard } from '../kit/UiTallyCard';
 import { mountTallyCardList } from '../kit/UiTallyList';
-import type { TallyCardView } from '../kit/UiTallyTypes';
+import type { TallyCardListView, TallyCardView } from '../kit/UiTallyTypes';
+import {
+    applyTallyPickFilter, parseTallyPickFilter, TALLY_PICK_FILTER_ENABLED, TALLY_PICK_FILTER_GROUP,
+    TALLY_PICK_FILTER_UI, tallyPickFilterGroups, type TallyPickFilter,
+} from './TallyPickFilter';
 import { loyaltyText, TALLY_SLOT_UI } from './TallySlotText';
 
 export interface TallySlotPanelOptions {
@@ -187,12 +191,45 @@ export class TallySlotPanel {
         if (this._actions.busy) return;
         const popup = this._popup('tallySlot.pick', TALLY_SLOT_UI.pickTitle);
         if (!popup) return;
+        if (TALLY_PICK_FILTER_ENABLED) {
+            this._mountFilteredPicker(popup, state);
+            return;
+        }
         mountTallyCardList(popup, {
             key: `tallySlot:${state.generalId}`,
             size: 'cell',
             cards: state.candidates.map((c) => this._view(c.card, c.holderName)),
             empty: { text: TALLY_SLOT_UI.noneText, howTo: TALLY_SLOT_UI.noneHow },
         }, (event) => {
+            if (event.type !== 'press') return;
+            const picked = state.candidates.find((c) => c.card.uid === event.id && c.holderName === null);
+            if (picked) void this._equip(state, picked.card);
+        });
+    }
+
+    /** 挑選清單加上「全部／可裝上」籤；篩選只在本次開窗內有效，不寫入存檔 */
+    private _mountFilteredPicker(popup: Node, state: TallySlotState): void {
+        let filter: TallyPickFilter = 'all';
+        const viewOf = (): TallyCardListView => {
+            const free = filter === 'free';
+            return {
+                key: `tallySlot:${state.generalId}:${filter}`,
+                size: 'cell',
+                cards: applyTallyPickFilter(state.candidates, filter).map((c) => this._view(c.card, c.holderName)),
+                filters: tallyPickFilterGroups(filter, state.candidates),
+                empty: free
+                    ? { text: TALLY_PICK_FILTER_UI.freeNone, howTo: TALLY_PICK_FILTER_UI.freeHow }
+                    : { text: TALLY_SLOT_UI.noneText, howTo: TALLY_SLOT_UI.noneHow },
+            };
+        };
+        const list = mountTallyCardList(popup, viewOf(), (event) => {
+            if (event.type === 'filter') {
+                const next = parseTallyPickFilter(event.option);
+                if (event.group !== TALLY_PICK_FILTER_GROUP || next === null || next === filter) return;
+                filter = next;
+                list.update(viewOf());
+                return;
+            }
             if (event.type !== 'press') return;
             const picked = state.candidates.find((c) => c.card.uid === event.id && c.holderName === null);
             if (picked) void this._equip(state, picked.card);

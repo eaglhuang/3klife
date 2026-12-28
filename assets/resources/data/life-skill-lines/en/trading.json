@@ -219,11 +219,6 @@
     "good": "Deal's made, and both sides come out ahead.",
     "fail_or_idle": "They pushed the price too low. I'll set this one aside."
   },
-  "fu-shou": {
-    "start": "Trade's fair when the price is settled up front.",
-    "good": "Deal's done, and neither side got cheated.",
-    "fail_or_idle": "They pushed the price too low. Dropping this one."
-  },
   "fu-tong": {
     "start": "Goods are laid out. Come on, see if anything catches your eye.",
     "good": "Deal's struck. Both sides walk away without getting cheated.",

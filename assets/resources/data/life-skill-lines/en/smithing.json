@@ -219,11 +219,6 @@
     "good": "Done! This blade's sharp enough, go on and use it.",
     "fail_or_idle": "Ugh, got the heat wrong. Let's go again."
   },
-  "fu-shou": {
-    "start": "Smithing's easy. Stoke the fire up, just get to it.",
-    "good": "This blade's solid, won't curl up when you swing it.",
-    "fail_or_idle": "Fire was off a bit. Try again, no big deal."
-  },
   "fu-tong": {
     "start": "Alright, fire's going. This iron's mine today.",
     "good": "Blade's tempered tough. Chop a man with it, it won't snap.",

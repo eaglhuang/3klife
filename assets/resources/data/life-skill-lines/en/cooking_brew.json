@@ -219,11 +219,6 @@
     "good": "Smells good. This jar should turn out nice.",
     "fail_or_idle": "Gone sour. I'll note it and do better next time."
   },
-  "fu-shou": {
-    "start": "Brewing takes time, can't rush it. I'll keep an eye.",
-    "good": "This wine's smooth. The boys will cheer for it.",
-    "fail_or_idle": "Wine went sour. Pour it out and redo, no shame."
-  },
   "fu-tong": {
     "start": "Yeast is ready. Take it slow, can't rush this.",
     "good": "This jar's smooth. Once the fighting's done, we drink together.",

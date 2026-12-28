@@ -7,6 +7,7 @@ import type { LocalGachaResultEntry } from '../../core/services/LocalGachaServic
 import { INSTRUCTOR_GACHA_RESULT_POOL_ID } from '../../core/gacha/InstructorGachaScreen';
 import { resolveCommercialBand, type CommercialBand } from '../../core/utils/CommercialRarityBand';
 import { percentView } from '../../core/systems/StatLayers';
+import { gachaResultText, type Translate } from '../../core/systems/GachaResultTexts';
 
 const RARITY_RANK: Readonly<Record<string, number>> = { mythic: 5, legendary: 4, epic: 3, rare: 2, common: 1 };
 
@@ -70,8 +71,13 @@ export function pullResultRarityLabel(rarityTier: string | null | undefined): st
 
 /** 大圖旁的稀有度文字：規格只把「絕世」給 SSR，其他等級只寫等級 */
 export function heroRarityText(rarityTier: string | null | undefined): string {
+    return heroRarityLabel(rarityTier);
+}
+
+/** 同上，但文字走翻譯（t 缺省用繁中原文） */
+export function heroRarityLabel(rarityTier: string | null | undefined, t?: Translate): string {
     const label = pullResultRarityLabel(rarityTier);
-    return label === 'SSR' ? `${label} · 絕世登場` : label;
+    return label === 'SSR' ? gachaResultText(t, 'ui.gacha.result.ssr_debut', label) : label;
 }
 
 const RARITY_LABEL_RANK: Readonly<Record<string, number>> = { UR: 5, SSR: 4, SR: 3, R: 2, N: 1 };

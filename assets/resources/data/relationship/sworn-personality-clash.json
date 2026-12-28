@@ -1,0 +1,15 @@
+{
+  "ver": 1,
+  "status": "provisional",
+  "note": "結拜性格相剋對應表（暫定，待 PM 確認）。舊規則 SwornBrotherhood 的標籤（ambitious／righteous／proud／gentle）對不上武將資料的四型性格，這裡先對應到 Loyal／Brave／Wise／Playful，相剋對照舊規則兩組配對轉換；相合規則舊檔沒有，未補。",
+  "labelMap": {
+    "ambitious": "Wise",
+    "righteous": "Loyal",
+    "proud": "Brave",
+    "gentle": "Playful"
+  },
+  "clashPairs": [
+    ["Loyal", "Wise"],
+    ["Brave", "Playful"]
+  ]
+}

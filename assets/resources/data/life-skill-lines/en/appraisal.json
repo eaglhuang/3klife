@@ -219,11 +219,6 @@
     "good": "Price is fair, both sides can accept it.",
     "fail_or_idle": "Misread this one. I'll need to think on the price again."
   },
-  "fu-shou": {
-    "start": "Let me see it. What's this thing actually worth?",
-    "good": "Valued it right. Both buyer and seller are happy.",
-    "fail_or_idle": "Misjudged it. That one's on me this time."
-  },
   "fu-tong": {
     "start": "Show me the goods. Let me look closely at the quality.",
     "good": "Judged this one right, and priced it fair.",

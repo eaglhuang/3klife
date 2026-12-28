@@ -219,11 +219,6 @@
     "good": "Cuts are clean. I'll take this block from here, good.",
     "fail_or_idle": "Slipped a little. Fine, I'll change the pattern."
   },
-  "fu-shou": {
-    "start": "Carving needs a steady cut. I'll give it a try.",
-    "good": "Ha, not bad at all. Better than I figured.",
-    "fail_or_idle": "Knife slipped. Forget it, I'll go again."
-  },
   "fu-tong": {
     "start": "Knife's in hand. Shave it slow, no rush.",
     "good": "Carving came out decent. Solid enough, it'll hold up.",

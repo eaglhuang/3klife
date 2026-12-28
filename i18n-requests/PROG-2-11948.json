@@ -1,0 +1,33 @@
+{
+  "task": "PROG-2-11948",
+  "requests": [
+    {
+      "key": "life.teahouse_opening.skip",
+      "zhTW": "略過",
+      "screen": "life-teahouse-opening",
+      "maxWidth": 4,
+      "note": "茶館開場對話框右上角的略過鈕；點了就收起開場並標記已看過。"
+    },
+    {
+      "key": "life.teahouse_opening.speaker.amei",
+      "zhTW": "阿米",
+      "screen": "life-teahouse-opening",
+      "maxWidth": 4,
+      "note": "茶館開場對話框左上角的說話者名字（阿米，引導角色）。"
+    },
+    {
+      "key": "life.teahouse_opening.speaker.shopkeeper",
+      "zhTW": "店家",
+      "screen": "life-teahouse-opening",
+      "maxWidth": 4,
+      "note": "茶館開場對話框左上角的說話者名字（茶館店家）。"
+    },
+    {
+      "key": "life.teahouse_opening.speaker.patron",
+      "zhTW": "茶客",
+      "screen": "life-teahouse-opening",
+      "maxWidth": 4,
+      "note": "茶館開場對話框左上角的說話者名字（茶館裡的客人）。"
+    }
+  ]
+}

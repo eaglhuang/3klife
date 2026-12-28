@@ -219,11 +219,6 @@
     "good": "Characters are neat. Fine enough to show anyone.",
     "fail_or_idle": "That stroke's crooked. I'll just write another sheet."
   },
-  "fu-shou": {
-    "start": "Hold the brush steady. Make each stroke clear.",
-    "good": "Characters are upright and neat. Pleasing to see.",
-    "fail_or_idle": "Ink bled everywhere. This sheet has to be redone."
-  },
   "fu-tong": {
     "start": "Ink's ground. Lift the brush, write stroke by stroke.",
     "good": "Characters are upright and proper. Looks commanding.",

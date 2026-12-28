@@ -75,5 +75,23 @@ export function createYearReportSuite(): TestSuite {
         assert.isTrue(layout.includes('"id": "yearReportUnwed"'));
     });
 
+    suite.test('第二年起：明年滿 15 歲的孩子列一列，已結業、已歿、其他年齡不列', () => {
+        const people = [{ id: 'kid', age: 14.75 }, { id: 'small', age: 13.75 }, { id: 'grown', age: 15 },
+            { id: 'done', age: 14.25, graduationRating: 'A' }, { id: 'gone', age: 14.5, status: 'dead' }];
+        assert.equals('kid', require('../assets/scripts/core/systems/YearReport').yearHighlights(2, 7, [], people).turningFifteen.join());
+        assert.equals(undefined, require('../assets/scripts/core/systems/YearReport').yearHighlights(1, 3, [], people).turningFifteen);
+    });
+
+    suite.test('第二年起：今年添丁列一列，句子和語系檔一致', () => {
+        const Y = require('../assets/scripts/core/systems/YearReport');
+        const journal = [{ entryId: 'GENERAL_BORN-1', timestamp: '0002-02', relatedGeneralUids: ['a', 'b'] }, { entryId: 'GENERAL_BORN-2', timestamp: '0001-02', relatedGeneralUids: ['c'] }];
+        const births = Y.yearHighlights(2, 7, journal, []).births;
+        assert.equals(1, births.length);
+        const row = Y.buildYearReportRows({ year: 2, seasons: 4, deaths: 0, retirementCandidates: 0, births }, (id: string) => id)[0];
+        assert.equals('a、b', row.args[0]);
+        const zh = JSON.parse(require('fs').readFileSync('assets/resources/i18n/zh-TW.json', 'utf8'));
+        assert.equals(zh[row.key], row.zhTW);
+    });
+
     return suite;
 }

@@ -2,8 +2,8 @@
   "task": "PROG-gems-name-1228b",
   "translations": {
     "en": {
-      "shopChoose.jade.short": "Not enough Gems. Purchase failed.",
-      "shopChoose.jade.error": "Something went wrong buying {0}. Check your bag and Gems.",
+      "shopChoose.jade.short": "Too few Gems. Not bought.",
+      "shopChoose.jade.error": "Error buying {0}. Check bag and Gems.",
       "shopChoose.jade.price": "Gems {0}",
       "shopChoose.jade.cant": "Not enough Gems",
       "shopChoose.jade.lack": "Short by {0} Gems",
@@ -11,10 +11,10 @@
     },
     "ja": {
       "shopChoose.jade.short": "霊玉が足りず、買えなかった",
-      "shopChoose.jade.error": "{0}の購入で問題が起きました。持ち物と霊玉を確認してください",
+      "shopChoose.jade.error": "{0}の購入に失敗。持ち物と霊玉を確認して",
       "shopChoose.jade.price": "霊玉 {0}",
       "shopChoose.jade.cant": "霊玉が足りない",
-      "shopChoose.jade.lack": "霊玉があと{0}足りない",
+      "shopChoose.jade.lack": "霊玉があと{0}不足",
       "shopChoose.jade.after": "霊玉{0}を使い、残り{1}になります。"
     },
     "zh-CN": {

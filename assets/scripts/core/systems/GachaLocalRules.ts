@@ -38,7 +38,7 @@ export function beautyPoolRule(service: LocalGachaService): GachaPoolRule {
                 const rest = req.drawCount - tickets;
                 const gemsNeed = req.drawCount === 10 ? quoteTenPullRest(rest) : quoteGachaCost(rest, 'SPIRIT_JADE');
                 const gemsShort = gemsNeed - service.getCurrencyAmount('gems');
-                throw new Error(`靈玉不足：本次 ${req.drawCount} 抽有 ${tickets} 張券，剩下抽數需靈玉 ${gemsNeed}，還差 ${gemsShort}`);
+                throw new Error(`靈玉不夠：本次 ${req.drawCount} 抽有 ${tickets} 張券，剩下抽數需靈玉 ${gemsNeed}，還差 ${gemsShort}`);
             }
             if (payment.gems === 0) return service.performPoolTicketSummon(req.poolId, req.drawCount, req.generals);
             if (payment.tickets === 0) return service.performLocalGacha(req.poolId, req.drawCount, payment.gems, req.generals, {}, 'gems');

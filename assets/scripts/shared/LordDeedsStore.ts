@@ -179,6 +179,24 @@ function encodeSummary(s: Omit<ParsedSummary, 'readable'>): string {
  * 把傳進來的武將代號轉成正式武將 id（唯一入口用）：
  *   已是正式 id（在名冊內）→ 原樣；是傭兵的實例 uid → 該傭兵的正式武將 id；都不是 → null（不記）。
  */
+/** 兩筆總結併成一筆（傅肜併傅彤用）；讀不懂回 null */
+export function mergeLordSummaries(a: string, b: string): string | null {
+    const x = parseSummary(a);
+    const y = parseSummary(b);
+    if (!x.readable || !y.readable) return null;
+    const actions = new Map(x.actions);
+    for (const [kind, v] of y.actions) {
+        const u = actions.get(kind);
+        if (!u) { actions.set(kind, v); continue; }
+        const first = u.firstSeason - v.firstSeason || u.firstMinute - v.firstMinute;
+        const last = u.lastSeason - v.lastSeason || u.lastMinute - v.lastMinute;
+        const f = first <= 0 ? u : v;
+        const l = last >= 0 ? u : v;
+        actions.set(kind, { kind, count: u.count + v.count, firstSeason: f.firstSeason, firstMinute: f.firstMinute, lastSeason: l.lastSeason, lastMinute: l.lastMinute });
+    }
+    return encodeSummary({ stay: x.stay + y.stay, lastDay: Math.max(x.lastDay, y.lastDay), cur: Math.max(x.cur, y.cur), max: Math.max(x.max, y.max), actions });
+}
+
 export function resolveLordBondId(raw: string, rosterIds: ReadonlySet<string>, mercenaryGenerals: ReadonlyMap<string, string>): string | null {
     if (rosterIds.has(raw)) return raw;
     const formal = mercenaryGenerals.get(raw);

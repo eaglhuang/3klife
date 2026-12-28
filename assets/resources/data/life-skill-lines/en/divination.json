@@ -219,11 +219,6 @@
     "good": "The hexagram reads auspicious. This should go smoothly.",
     "fail_or_idle": "The signs are murky. I'll cast again later."
   },
-  "fu-shou": {
-    "start": "Hexagrams are set. Let me see the fortune.",
-    "good": "Omens are good. Go ahead with this, no worries.",
-    "fail_or_idle": "Reading didn't come clear. I won't put too much faith in it."
-  },
   "fu-tong": {
     "start": "Turtle shell's in the fire. Let's see what the heavens want to tell us.",
     "good": "Omens are auspicious. We should win this fight.",

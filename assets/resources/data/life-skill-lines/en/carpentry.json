@@ -219,11 +219,6 @@
     "good": "Joint fits snug. This table's solid now.",
     "fail_or_idle": "Off by an inch. Looks like we start over."
   },
-  "fu-shou": {
-    "start": "Measure the timber first. Don't let your saw hand shake.",
-    "good": "Joint fits snug as can be. Solid work.",
-    "fail_or_idle": "Saw cut crooked. This piece is only good for firewood now."
-  },
   "fu-tong": {
     "start": "Measure the wood first. Off by a hair and it's no good.",
     "good": "Joints fit snug. This table won't wobble even if you kick it.",

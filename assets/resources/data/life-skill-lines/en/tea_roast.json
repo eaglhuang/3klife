@@ -219,11 +219,6 @@
     "good": "Tea smells wonderful and the color's lovely. Nice.",
     "fail_or_idle": "Roasted too long, it's tasting burnt. I'll watch it next time."
   },
-  "fu-shou": {
-    "start": "Don't roast the leaves too hot. Stir slow till fragrant.",
-    "good": "Smell's up. Makes you feel awake just breathing it.",
-    "fail_or_idle": "Leaves scorched. Tastes too bitter to drink."
-  },
   "fu-tong": {
     "start": "Leaves in the pan. Low heat, stir slowly.",
     "good": "Tea smells great. Roasted just right.",

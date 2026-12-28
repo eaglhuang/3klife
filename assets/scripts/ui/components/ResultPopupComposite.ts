@@ -27,6 +27,7 @@ import type { ThemeService } from '../core/ThemeService';
 import { enforceTouchMinDesign } from '../core/TouchTargetMin';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { planResultReveal, touchButtonHeight } from '../../shared/ResultRevealPlan';
+import { veilBeneath } from '../core/DrawVeil';
 import { VictoryResultComposite } from './VictoryResultComposite';
 import { applyAvatarKeepRatio } from './AvatarContain';
 import { classicCardZoom, pickResultFitSize, victoryPanelFit, victoryPanelNeedsRebuild, type FitSize, resultDetailGrowth, stackResultRow } from './ResultFitSize';
@@ -373,10 +374,12 @@ export class ResultPopupComposite extends CompositePanel {
      * 節點停用（收窗或離開戰場）才釋放，被壓下的提示在收窗後補播。
      */
     protected onDisable(): void {
+        this._restoreBattle();
         battleOverlayArbiter().release('result');
     }
 
     public async show(result: BattleResult): Promise<void> {
+        this._restoreBattle();
         battleOverlayArbiter().claimOpen('result');
         // BattleScene.scene 的 Canvas/Popup 預設為 active=false 且尺寸為 100x100；
         // 必須在 mount 前先開啟節點、撐滿全螢幕尺寸並對齊，否則子層百分比佈局會以 100x100 建構（Issue #2159）。
@@ -428,7 +431,9 @@ export class ResultPopupComposite extends CompositePanel {
         this._writeDetails(this._details.markShown());
         const opacity = this.node.getComponent(UIOpacity) ?? this.node.addComponent(UIOpacity);
         opacity.opacity = this._reduceMotion ? 255 : 0;
-        if (!this._reduceMotion) tween(opacity).to(0.3, { opacity: 255 }).start();
+        // 窗完全不透明後底下的戰場才停畫；淡入中還看得到
+        if (this._reduceMotion) this._veilBattle();
+        else tween(opacity).to(0.3, { opacity: 255 }).call(() => this._veilBattle()).start();
         this._playRowReveal();
     }
 
@@ -567,7 +572,20 @@ export class ResultPopupComposite extends CompositePanel {
         }, celebrate).then(() => panel.setReplayAllowed(this._replayAllowed));
     }
 
+    private _unveil: (() => void) | null = null;
+
+    private _veilBattle(): void {
+        if (!this._visible || this._unveil || !this.node?.isValid) return;
+        this._unveil = veilBeneath(this.node);
+    }
+
+    private _restoreBattle(): void {
+        this._unveil?.();
+        this._unveil = null;
+    }
+
     public hide(): void {
+        this._restoreBattle();
         this._newPage?.close();
         this._details.reset();
         this._relief = null;
@@ -594,6 +612,7 @@ export class ResultPopupComposite extends CompositePanel {
     /** BattleScene 使用的結果 key 相容入口。 */
     /** generalId：我方主將（kebab id），結算窗上方顯示其頭像（PROG-2-1128）；沒有則留剪影 */
     public async showResult(result: string, details?: string, generalId?: string, retreated = false, cause?: string): Promise<void> {
+        this._backRefused = false; // 每一場結算窗重新算（節點重用；阿米重打也走這裡）
         const typeMap: Record<string, BattleResult['resultType']> = {
             'player-win': 'victory', 'victory': 'victory',
             'enemy-win': 'defeat',   'defeat': 'defeat',
@@ -1119,7 +1138,6 @@ export class ResultPopupComposite extends CompositePanel {
         this._applyDetailToggle();
         this._applyAmiCard();
         this._applyReplayVisibility();
-        this._backRefused = false; // 每一場結算窗重新算
         // 點暗幕不關閉結算窗：戰鬥已結束、棋盤不能再操作，關掉後玩家沒有任何出口會卡在戰場（PROG-2-9307）。
         // 只能從「返回大廳」或「再戰一次」離開；暗幕只負責擋住底下的點擊。
         const overlay = binder.getNode('Overlay');

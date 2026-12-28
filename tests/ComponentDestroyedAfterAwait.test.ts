@@ -283,7 +283,7 @@ export function createComponentDestroyedAfterAwaitSuite(): TestSuite {
     suite.test('GeneralList._repopulate：populateList 途中銷毀', async () => {
         const gate = deferred();
         const list = make('GeneralListComposite', {
-            _allGenerals: [], _filterMode: 'all', _sortKey: 'name', _sortAsc: true, _avatarRows: [], _renderedRowsByGeneralId: new Map(),
+            _allGenerals: [], _filterMode: 'all', _sortKey: 'name', _sortAsc: true, _avatarRows: [], _renderedRowsByGeneralId: new Map(), _repopulateTail: Promise.resolve(),
         }, {
             populateList: () => gate.promise, _mainPath: () => '', _sortedList: () => [],
             _syncContentWidth: () => { throw new Error('touched a destroyed list'); },

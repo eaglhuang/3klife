@@ -17,7 +17,7 @@ export const PRISONER_GIFT_ITEM_NAME = '珍寶';
 
 export type PrisonerGiftResult =
     | { ok: true; goldSpent: number; affectionGained: number; affection: number; persuadeRate: number }
-    | { ok: false; reason: 'GOLD_SHORT' | 'AFFECTION_FULL' };
+    | { ok: false; reason: 'GOLD_SHORT' | 'AFFECTION_FULL' | 'SEASON_FULL' };
 
 /** 好感從 before 變 after 時的勸降成功率（百分比，封頂 100） */
 export function persuadeRateAfterGift(rate: number, before: number, after: number): number {

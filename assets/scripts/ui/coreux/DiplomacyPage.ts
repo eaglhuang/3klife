@@ -4,7 +4,12 @@
  *
  * Unity 對照：像一個 RuntimePanel，Presenter 是宿主傳進來的回呼。
  */
+import { featureIntroLabel, featureIntroOpened } from '../shared/FeatureIntroUi';
 import type { Node } from 'cc';
+import { nationDef } from '../../core/systems/RivalNations';
+import type { IntelShopPort } from './IntelPurchaseModel';
+import { uiString } from '../kit/UiKitNodes';
+import { openIntelShop } from './IntelShopPopups';
 import { allianceTreatyTuning } from '../../core/systems/diplomacy/AllianceTreaty';
 import { formatThousands as num } from '../../core/systems/FoodLabelText';
 import { LogCategory, UCUFLogger } from '../core/UCUFLogger';
@@ -27,6 +32,12 @@ export interface DiplomacyHost extends DiplomacyDeps {
     cityCounts?: () => Readonly<Record<string, number>> | undefined;
     bringToFront?: (node: Node) => void;
     onClosed?: () => void;
+    /** 打聽消息；沒給就沒有按鈕 */
+    intel?: IntelShopPort;
+    /** 情報結果的「準備防守」 */
+    prepareDefense?: () => void;
+    /** 打聽到的動向：標在勢力頭像上 */
+    echoes?: () => Readonly<Record<string, 'hostile' | 'friendly'>>;
 }
 
 export class DiplomacyPage {
@@ -82,10 +93,17 @@ export class DiplomacyPage {
         if (envoy) return envoyScene(width, height, envoy, host.leader(envoy.nationId), { gold: host.gold(), food: host.food() }, t, insets);
         const board = diplomacyBoard(width, height, {
             nations: host.world().nations, cityCounts: host.cityCounts?.(), leader: host.leader, selected: this._selected, scroll: this._drag.scroll,
-            gold: host.gold(), season: host.season(), wanted: this._wanted, note: this._note,
+            gold: host.gold(), season: host.season(), wanted: this._wanted, note: this._note, marks: this._marks(), intel: host.intel ? featureIntroLabel('intel', uiString({ key: 'ui.rival.ux.intel', zhTW: '打聽消息' })) : undefined,
         }, t, insets);
         this._drag.setArea(board.list, board.frame.scale);
         return board;
+    }
+
+    private _marks(): Record<string, string> | undefined {
+        const echoes = this._host.echoes?.();
+        if (!echoes) return undefined;
+        return Object.fromEntries(Object.entries(echoes).map(([id, tone]) => [id, uiString(tone === 'hostile'
+            ? { key: 'ui.intel.mark_hostile', zhTW: '有敵意' } : { key: 'ui.intel.mark_friendly', zhTW: '想交好' })]));
     }
 
     private _act(action: string): void {
@@ -117,6 +135,10 @@ export class DiplomacyPage {
                 this._wanted = value as DiplomacyPick;
                 this._note = '';
                 break;
+            case 'intel':
+                featureIntroOpened('intel');
+                void this._run(() => this._askAround());
+                return;
             case 'main':
                 void this._run(() => value === 'alliance' ? this._alliance() : this._gift());
                 return;
@@ -135,6 +157,19 @@ export class DiplomacyPage {
             this._busy = false;
             if (this.isOpen) this._page.render();
         }
+    }
+
+    private async _askAround(): Promise<void> {
+        const port = this._host.intel;
+        if (!port) return;
+        const nations = this._host.world().nations;
+        await openIntelShop(this.node, port, {
+            nationId: this._selected, leaderName: this._host.leader(this._selected).name, nations,
+            names: Object.fromEntries(nations.map((n) => [n.id, nationDef(n.id)?.name ?? n.id])),
+        }, {
+            ...(this._host.prepareDefense ? { defend: () => { this.close(); this._host.prepareDefense?.(); } } : {}),
+            diplomacy: () => { this._wanted = 'gift'; this._note = ''; },
+        });
     }
 
     private async _gift(): Promise<void> {

@@ -219,11 +219,6 @@
     "good": "Kiln fired it steady. This batch is good quality.",
     "fail_or_idle": "Pot's a bit lopsided. Should still be usable once fired."
   },
-  "fu-shou": {
-    "start": "Grab the clay and knead it smooth before anything else.",
-    "good": "Pot didn't crack. Should be usable once fired.",
-    "fail_or_idle": "Pot caved in. Looks like the fire wasn't hot enough."
-  },
   "fu-tong": {
     "start": "Knead the clay first, press the air bubbles out.",
     "good": "Pot's taking shape. Firing should go fine.",

@@ -219,11 +219,6 @@
     "good": "Strength's just right. Drink it while it's hot.",
     "fail_or_idle": "Simmered too long, it tastes bitter. Cut the time next time."
   },
-  "fu-shou": {
-    "start": "Put the herbs in the pot and watch the flame close.",
-    "good": "Brew's done. Bitter, but it works.",
-    "fail_or_idle": "Fire too hot. The whole batch burned up."
-  },
   "fu-tong": {
     "start": "Herbs go in the pot. Slow simmer, low fire.",
     "good": "Decoction's done. Color's just right.",

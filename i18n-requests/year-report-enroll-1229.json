@@ -1,0 +1,6 @@
+{
+  "task": "year-report-enroll-1229",
+  "requests": [
+    { "key": "ui.year_report.row_turning_fifteen", "zhTW": "{0} 明年滿 15 歲，可以送去學府", "screen": "year-report", "maxWidth": 36, "note": "{0} 是孩子名字" }
+  ]
+}

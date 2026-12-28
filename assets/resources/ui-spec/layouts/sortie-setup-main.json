@@ -62,7 +62,7 @@
             "name": "BtnMore",
             "id": "btnMore",
             "widget": {
-              "left": 1698,
+              "left": 1556,
               "top": 0
             },
             "width": 166,
@@ -134,7 +134,7 @@
               "left": 460,
               "top": 118
             },
-            "width": 1200,
+            "width": 1074,
             "height": 42,
             "text": "",
             "styleSlot": "sortie.label.meta",
@@ -148,7 +148,7 @@
               "left": 900,
               "top": 22
             },
-            "width": 760,
+            "width": 634,
             "height": 94,
             "children": [
               {
@@ -159,7 +159,7 @@
                   "left": 0,
                   "top": 0
                 },
-                "width": 760,
+                "width": 634,
                 "height": 94,
                 "text": "",
                 "styleSlot": "sortie.label.name",
@@ -173,7 +173,7 @@
                   "left": 0,
                   "top": 0
                 },
-                "width": 760,
+                "width": 634,
                 "height": 94,
                 "text": "",
                 "styleSlot": "sortie.label.meta",
@@ -652,11 +652,11 @@
             "name": "BtnCloseSortie",
             "id": "btnCloseSortie",
             "widget": {
-              "left": 14,
-              "top": 874
+              "right": 14,
+              "top": 0
             },
-            "width": 158,
-            "height": 158,
+            "width": 136,
+            "height": 136,
             "skinSlot": "sortie.button.tertiary",
             "children": [
               {

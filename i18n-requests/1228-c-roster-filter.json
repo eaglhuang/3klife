@@ -1,0 +1,54 @@
+{
+  "task": "1228-c 名冊篩選鈕列",
+  "requests": [
+    {
+      "key": "ui.general.roster_filter.all",
+      "zhTW": "全部",
+      "screen": "武將名冊（上方篩選鈕）",
+      "note": "篩選鈕：全部武將",
+      "maxWidth": 4
+    },
+    {
+      "key": "ui.general.roster_filter.sortie",
+      "zhTW": "可出戰",
+      "screen": "武將名冊（上方篩選鈕）",
+      "note": "篩選鈕：現在可以上戰場的武將",
+      "maxWidth": 4
+    },
+    {
+      "key": "ui.general.roster_filter.academy_or_mission",
+      "zhTW": "忙碌中",
+      "screen": "武將名冊（上方篩選鈕）",
+      "note": "篩選鈕：正在學府修業、大廳任務、太守府、派遣、傭兵或待產的武將（歷練尚未實作，不計入）",
+      "maxWidth": 6
+    },
+    {
+      "key": "ui.general.roster_filter.arrears_or_leaving",
+      "zhTW": "欠薪或快離職",
+      "screen": "武將名冊（上方篩選鈕）",
+      "note": "篩選鈕：欠薪中，或已快要離開的武將（與欠薪徽章同一判定）",
+      "maxWidth": 7
+    },
+    {
+      "key": "ui.general.roster_filter.empty_tally",
+      "zhTW": "有空格沒裝虎符",
+      "screen": "武將名冊（上方篩選鈕）",
+      "note": "篩選鈕：虎符槽是空的武將",
+      "maxWidth": 8
+    },
+    {
+      "key": "ui.general.roster_filter.chip",
+      "zhTW": "{0} {1}",
+      "screen": "武將名冊（上方篩選鈕）",
+      "note": "篩選鈕文字：{0}＝篩選名稱，{1}＝人數；可調整順序或加單位，但保留兩個參數",
+      "maxWidth": 12
+    },
+    {
+      "key": "ui.general.roster_filter.empty",
+      "zhTW": "沒有符合這個篩選的武將，點「全部」看整份名冊。",
+      "screen": "武將名冊（上方篩選鈕）",
+      "note": "篩選後一個武將都沒有時顯示的一句話",
+      "maxWidth": 40
+    }
+  ]
+}

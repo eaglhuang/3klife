@@ -22,9 +22,9 @@ export interface LordDefenseResult {
     foodLost: number;
 }
 
-/** 正在打玩家城、而且城還在玩家手上的第一筆戰事（依宣戰季、戰事代號） */
-export function pendingPlayerDefense(wars: readonly WorldWar[], cities: Readonly<Record<string, WorldCity>>): WorldWar | null {
-    const mine = wars.filter((w) => w.outcome === undefined && w.defenderId === PLAYER_LORD_ID && cities[w.cityId]?.ownerId === PLAYER_LORD_ID);
+/** 正在打玩家城、而且城還在玩家手上、沒被略過的第一筆戰事（依宣戰季、戰事代號） */
+export function pendingPlayerDefense(wars: readonly WorldWar[], cities: Readonly<Record<string, WorldCity>>, skipped?: ReadonlySet<string>): WorldWar | null {
+    const mine = wars.filter((w) => w.outcome === undefined && w.defenderId === PLAYER_LORD_ID && cities[w.cityId]?.ownerId === PLAYER_LORD_ID && !skipped?.has(w.warId));
     return mine.sort((a, b) => a.startSeason - b.startSeason || (a.warId < b.warId ? -1 : 1))[0] ?? null;
 }
 

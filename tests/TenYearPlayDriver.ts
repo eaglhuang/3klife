@@ -38,7 +38,8 @@ function seeded(seed: number): () => number {
 }
 
 // 固定亂數與時鐘（要在任何遊戲模組載入前）
-const rand = seeded(20261227);
+// TEN_SEED：換亂數種子（預設 20261227，行為同舊版）
+const rand = seeded(Number(process.env.TEN_SEED || 20261227));
 Math.random = rand;
 const RealDate = Date;
 let tick = RealDate.UTC(2026, 11, 27, 0, 0, 0);
@@ -67,6 +68,9 @@ export async function playTenYears(): Promise<any> {
     const { isApiFail } = require('../assets/scripts/shared/api/ApiProtocol');
 
     configureFirstYearFlow({ firstYearRework: FY });
+    // TEN_MAP=1：只在本測試行程打開大地圖總開關（正式資料檔仍是 false）
+    const MAP = process.env.TEN_MAP === '1';
+    if (MAP) require('../assets/resources/data/world-city-start-owner.v1.json').worldTableOn = true;
     const zh = data('i18n/zh-TW');
     const T = (k: string, ...a: string[]) => String(zh[k] ?? k).replace(/\{(\d)\}/g, (_m, i) => a[+i] ?? '');
     const toasts: string[] = []; const modals: any[] = []; const launched: any[] = []; const events: string[] = [];
@@ -98,6 +102,31 @@ export async function playTenYears(): Promise<any> {
     session.setAutoSave(true);
     session.setGeneralTemplates(generals);
     session.configureFamily(familyConfig);
+
+    // TEN_MAP=1：記每次換季的來攻；TEN_REL=n 是測試注入（每季結算前把所有諸侯交情改成 n，不動 atWar）
+    const invasions: any[] = [];
+    let mapWarsOnPlayer = 0;
+    if (MAP) {
+        const REL = process.env.TEN_REL;
+        const tickRivals = session._tickRivals.bind(session);
+        session._tickRivals = () => {
+            if (REL !== undefined && REL !== '') session._rivals = { ...session.rivals, nations: session.rivals.nations.map((n: any) => ({ ...n, relation: Number(REL) })) };
+            const { currentYear: y, currentSeason: q } = session.gameTime;
+            const before = session.rivals.nations.map((n: any) => ({ id: n.id, relation: n.relation, atWar: n.atWar }));
+            const notices = session._rivalNotices.length;
+            const battles = tickRivals();
+            // autoResolveBattle 打完會把該勢力記成交戰，逐一比對來攻名單用事件
+            for (const e of lastAttacks.splice(0)) invasions.push({ y, s: q, kind: 'attack', ...before.find((n: any) => n.id === e.nationId) });
+            for (const t of session._rivalNotices.slice(notices)) if (/入侵邊境/.test(t)) invasions.push({ y, s: q, kind: 'raid', id: 'raider', text: t });
+            mapWarsOnPlayer += session.peekLordWorldEvents().filter((e: any) => e.kind === 'warDeclared' && e.targetLordId === 'player').length;
+            return battles;
+        };
+    }
+    const lastAttacks: any[] = [];
+    if (MAP) {
+        const emit = session._emit.bind(session);
+        session._emit = (n: string, d: any) => { if (d?.events?.[0]?.playerWon !== undefined) lastAttacks.push(...d.events); return emit(n, d); };
+    }
 
     // ── 開新檔：開場面板流程 ──
     const f = fixture(true, true, session);
@@ -232,7 +261,7 @@ export async function playTenYears(): Promise<any> {
             consumeToken: async () => !isApiFail(await services().api.cmd('item.consume', { itemId: ADMISSION_TOKEN_ID, qty: 1, sink: 'ENROLL' } as any)),
             refundToken: async () => undefined, clanUuid: () => session.clanUuid, clanPrestigeTier: () => session.clanPrestigeTier,
             admissionTurn: () => session.gameTime.totalSeasonsElapsed, api: new AcademyApiClient(services().api), isActive: () => session.isAcademyActive,
-            firstAdmission: () => true, isGovernor: () => false,
+            firstAdmission: () => true, isGovernor: (childId: string) => session.governanceAssignments.some((a: any) => a.generalUid === childId),
             renderSession: () => undefined, mountEventHost: async () => ({ node: { active: true } }), mountInterruptHost: async () => ({ node: { active: true } }),
             onGraduated: (snap: any) => { graduated = snap; },
         };
@@ -554,7 +583,9 @@ export async function playTenYears(): Promise<any> {
     } catch (e: any) { stuck = `腳本例外 ${String(e.stack ?? e).slice(0, 600)}`; }
 
     const family = session.roster.filter((g: any) => isNextGen(g.id)).map((g: any) => ({ id: g.id, name: g.name, age: g.age, check: session.checkSortieDeployable(g.id), rating: g.graduationRating ?? null }));
-    return { heirLog, fy: FY, years: YEARS, reached: { ...session.gameTime }, stuck, seasons, saveChecks, born: family, bornCount: born.length, heirBattles, newIds: session.roster.filter((g: any) => !startIds.has(g.id)).length, errors: errors.slice(0, 60), shortcuts: SHORTCUTS };
+    const map = MAP ? { on: require('../assets/scripts/core/world/CityStartOwners').worldTableOn(), invasions, warsOnPlayer: mapWarsOnPlayer, lordWars: session.peekLordWorldWars().length, rel: process.env.TEN_REL || null } : undefined;
+
+    return { map, heirLog, fy: FY, years: YEARS, reached: { ...session.gameTime }, stuck, seasons, saveChecks, born: family, bornCount: born.length, heirBattles, newIds: session.roster.filter((g: any) => !startIds.has(g.id)).length, errors: errors.slice(0, 60), shortcuts: SHORTCUTS };
 }
 
 if (require.main === module) {

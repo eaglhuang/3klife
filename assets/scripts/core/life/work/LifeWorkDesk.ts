@@ -26,6 +26,8 @@ export interface LifeWorkDeskPort {
     readonly commit: (generalId: string, skillId: string, exp: number, quota: PracticeQuotaState) => void;
     /** 行會雜差（第一年）：silver 回 null＝不開放；pay 付家族銀兩 */
     readonly errand?: { readonly silver: () => number | null; readonly pay: (silver: number) => boolean };
+    /** 壓住存檔到回傳的函式被呼叫：工錢和次數要落在同一筆 */
+    readonly hold?: () => () => Promise<void>;
 }
 
 export interface LifeWorkRequest {
@@ -108,13 +110,19 @@ export class LifeWorkDesk {
         const id = req.worker.generalId;
         if (!result) return { ok: false, reason: 'no_job' };
         const silver = req.venueId === GUILD_VENUE_ID ? this.errandSilver() : null;
-        const paid = silver === null ? this.port.purse.earn(id, result.gold) : this.port.errand!.pay(silver);
-        if (!paid) return { ok: false, reason: 'closed' };
-        let quota = consumePracticeQuota(this.port.quota(), req.seasonKey, id, this.limitsOf(req.venueId)).state;
-        // 雜差整隊每季一次：另記一筆店的次數
-        if (silver !== null) quota = consumePracticeQuota(quota, req.seasonKey, GUILD_VENUE_ID, this.limitsOf(req.venueId)).state;
-        this.port.commit(id, result.skillId, result.exp, quota);
-        return { ok: true, result: silver === null ? result : { ...result, gold: silver }, left: this.left(id, req.seasonKey, req.venueId) };
+        // 工錢和次數寫同一筆：分開落盤時中途關掉，雜差銀兩可以再領
+        const release = this.port.hold?.();
+        try {
+            const paid = silver === null ? this.port.purse.earn(id, result.gold) : this.port.errand!.pay(silver);
+            if (!paid) return { ok: false, reason: 'closed' };
+            let quota = consumePracticeQuota(this.port.quota(), req.seasonKey, id, this.limitsOf(req.venueId)).state;
+            // 雜差整隊每季一次：另記一筆店的次數
+            if (silver !== null) quota = consumePracticeQuota(quota, req.seasonKey, GUILD_VENUE_ID, this.limitsOf(req.venueId)).state;
+            this.port.commit(id, result.skillId, result.exp, quota);
+            return { ok: true, result: silver === null ? result : { ...result, gold: silver }, left: this.left(id, req.seasonKey, req.venueId) };
+        } finally {
+            void release?.();
+        }
     }
 }
 

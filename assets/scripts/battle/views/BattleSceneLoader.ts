@@ -4,6 +4,7 @@
 // 本模組所有函數均無 BattleScene 實例依賴（不使用 this）。
 // Unity 對照：BattleDataLoader + BattleHandBuilder 靜態工具類別
 
+import { buildRematchEncounter, parseRematchId, rematchBaseId, type RematchConfig } from '../../core/systems/StageRematch';
 import { firstYearSortieFood } from '../../core/systems/FirstYearFlow';
 import { unnamedTacticName } from '../../core/systems/TacticFallbackName';
 import { ultimateVitalityBlockedPct } from '../../ui/core/UltimateUsage';
@@ -31,7 +32,8 @@ import type {
 } from "../../shared/SkillRuntimeContract";
 import { resolveUltimateChoices } from '../../core/systems/UltimateChoice';
 import { checkRecommendedLoadout, loadoutTagsOf, type LoadoutCheckResult, type TacticCounterTagTable } from '../../core/systems/LoadoutCheck';
-import { bindHeldTallyInstances, buildTallyCardCatalog } from '../../core/config/TallyCardCatalog';
+import { bindHeldTallyInstances, buildTallyCardCatalog, tallyDeployRefOf, type TallyDeployRef } from '../../core/config/TallyCardCatalog';
+import type { TroopType } from '../../core/config/Constants';
 import { cinematicProfileOf } from '../../core/systems/UltimateCinematic';
 import { TallyCardData } from '../../shared/TallyCardContract';
 import { parseAiDifficultyTable, aiDifficultyEntryOf, type AiDifficultyEntry } from '../../core/systems/AiDifficultyTable';
@@ -287,6 +289,16 @@ export async function prewarmBattleAudioClips(): Promise<void> {
 export async function loadEncounter(encounterId: string): Promise<EncounterConfig | null> {
   try {
     const data = await services().resource.loadJson<{ encounters: EncounterConfig[] }>("data/encounters");
+    // 舊地新戰：id 不在表裡，取原關套上變化
+    if (parseRematchId(encounterId)) {
+      const config = await services().resource.loadJson<RematchConfig>("data/stage-rematch");
+      // 戰場標題走語系檔；還沒併入就用繁中
+      const base = data.encounters.find(e => e.id === rematchBaseId(encounterId));
+      const baseKey = base?.nameKey ?? `battle.encounter.name.${base?.id}`;
+      const baseName = services().i18n.t(baseKey);
+      const title = services().i18n.t('stage.rematch.name', baseName !== baseKey ? baseName : base?.name ?? '');
+      return buildRematchEncounter(encounterId, data.encounters, config, title !== 'stage.rematch.name' ? title : undefined);
+    }
     return data.encounters.find(e => e.id === encounterId) ?? null;
   } catch {
     return null;
@@ -385,7 +397,7 @@ export async function loadEnemyScale(
     const { table } = parseAiDifficultyTable(await services().resource.loadJson<unknown>("data/ai-difficulty"));
     if (!table) return undefined;
     const data = await services().resource.loadJson<{ encounters: EncounterChainSource[] }>("data/encounters");
-    const chapter = stageChapterOf(buildStageChainNodes(data.encounters), encounterId);
+    const chapter = stageChapterOf(buildStageChainNodes(data.encounters), rematchBaseId(encounterId));
     const base = aiDifficultyEntryOf(table, difficulty);
     // E-8：玩家連勝連敗微調敵方 statScale；沒有連勝連敗時等於基礎值
     const adaptive = adaptiveScaleOf(base.statScale, streak);
@@ -564,6 +576,18 @@ export function buildBattleHandLoadout(
     .map((card) => (card.instanceUid ? heldTallyCards[card.instanceUid]?.templateId : undefined))
     .filter((id): id is string => !!id)];
   return { cards, sortieLineupIds };
+}
+
+/**
+ * 委任代打虎符手牌（PROG-2-1982）：手牌中有目錄卡 id 的虎符才進委任手牌（鄉勇與一般兵種不進）。
+ * 只注入資料；BattleController.delegateTallyEnabled 預設關，關時不影響行為。
+ */
+export function delegateTallyHandOf(cards: readonly TallyCardData[]): Array<{ troopType: TroopType; ref: TallyDeployRef; name: string }> {
+  return cards.flatMap((card) => {
+    if (card.militia) return [];
+    const ref = tallyDeployRefOf(card);
+    return ref ? [{ troopType: card.unitType as TroopType, ref, name: card.unitName }] : [];
+  });
 }
 
 /**

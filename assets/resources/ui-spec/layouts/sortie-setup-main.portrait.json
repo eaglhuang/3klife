@@ -62,7 +62,7 @@
             "name": "BtnMore",
             "id": "btnMore",
             "widget": {
-              "left": 890,
+              "left": 16,
               "top": 16
             },
             "width": 166,
@@ -647,8 +647,8 @@
             "name": "BtnCloseSortie",
             "id": "btnCloseSortie",
             "widget": {
-              "left": 16,
-              "top": 1766
+              "right": 16,
+              "top": 4
             },
             "width": 146,
             "height": 146,

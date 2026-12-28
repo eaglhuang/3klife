@@ -47,7 +47,7 @@ export function createLobbyLineServiceSuite(): TestSuite {
         LOBBY_LINE_SITUATIONS.forEach((sit, idx) => {
             const file = base[idx];
             const ids = Object.keys(file);
-            assert.greaterOrEqual(235, ids.length);
+            assert.greaterOrEqual(234, ids.length);
             for (const gid of ids) {
                 const lines = file[gid];
                 assert.isTrue(Array.isArray(lines), `${gid}/${sit} 應為陣列`);

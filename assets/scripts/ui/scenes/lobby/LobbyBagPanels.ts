@@ -4,6 +4,7 @@
  * LobbyScene keeps delegating methods with the original names; the general picker stays in the scene.
  */
 import type { Node } from 'cc';
+import { dropSpriteBorrow } from '../../core/AvatarBorrows';
 import { services } from '../../../core/managers/ServiceLoader';
 import type { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
 import { buildDupPopupAliases } from '../../core/GachaResultCardTheme';
@@ -94,5 +95,6 @@ export class LobbyBagPanels {
         if (this.duplicatePullHost) {
             this.duplicatePullHost.node.active = false;
         }
+        dropSpriteBorrow(this.duplicatePullHost?.binder?.getSprite('dupHeroPortrait'));
     }
 }

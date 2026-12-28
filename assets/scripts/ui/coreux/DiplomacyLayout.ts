@@ -13,6 +13,8 @@ export interface DiplomacyBoardState extends RivalBoardState {
     wanted: DiplomacyPick | null;
     /** 剛做完的事，顯示在主按鈕上方 */
     note: string;
+    /** 打聽消息開著時給按鈕字，多一顆按鈕 */
+    intel?: string;
 }
 
 export function diplomacyBoard(width: number, height: number, s: DiplomacyBoardState, t: RivalT, insets?: UxInsets): RivalBoard {
@@ -29,6 +31,12 @@ export function diplomacyBoard(width: number, height: number, s: DiplomacyBoardS
         { name: 'BtnPickGift', action: 'pick:gift', label: t('ui.rival.ux.gift'), sub: t('ui.rival.ux.gift_sub', num(GIFT_GOLD_COST), String(GIFT_RELATION_GAIN)), block: gift, on: pick === 'gift' },
         { name: 'BtnPickAlliance', action: 'pick:alliance', label: t('ui.rival.ux.alliance'), sub: t('ui.rival.ux.alliance_sub'), block: alliance, on: pick === 'alliance' },
     ], s.note, main, t);
+    if (s.intel && !nation.fallen) {
+        const { safe, portrait } = board.frame;
+        const box = portrait ? { x: safe.x + safe.w - 148, y: safe.y + safe.h - 408 - 56, w: 136, h: 48 }
+            : { x: safe.x + safe.w - 28 - 800 - 316, y: safe.y + safe.h - 28 - 108, w: 300, h: 108 };
+        board.items.push({ k: 'button', name: 'BtnIntel', action: 'intel', style: 'dark', label: s.intel, size: portrait ? 16 : 36, ...box });
+    }
     return board;
 }
 

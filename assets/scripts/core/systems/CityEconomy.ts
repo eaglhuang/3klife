@@ -41,7 +41,7 @@ export const DEFENSE_ROUT_POPULATION_LOSS = 0.03;
 
 /** 每季民心變動 */
 export const MORALE_DELTA = Object.freeze({
-    foodEnough: 1,
+    foodEnough: 3,
     diplomacyDone: 2,
     foodShortage: -5,
     defenseDefeat: -3,

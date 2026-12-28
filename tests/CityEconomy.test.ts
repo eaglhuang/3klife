@@ -113,14 +113,23 @@ export function createCityEconomySuite(): TestSuite {
         assert.equals('總計 240', view.goldCard.totalText);
     });
 
-    suite.test('季結：糧草足夠民心 +1，上季外交任務再 +2，人口依新民心成長', async () => {
+    suite.test('季結：糧草足夠民心 +3，上季外交任務再 +2，人口依新民心成長', async () => {
         const session = newSession();
         await session.chooseDomesticTask('diplomacy');
         await session.advanceSeason();
-        assert.equals(63, session.cityMorale);
-        assert.equals(Math.floor(80000 * (1 + 23 / 2000) + 1e-9), session.cityPopulation);
+        assert.equals(65, session.cityMorale);
+        assert.equals(Math.floor(80000 * (1 + 25 / 2000) + 1e-9), session.cityPopulation);
         await session.advanceSeason();
-        assert.equals(64, session.cityMorale, '沒選外交只有糧草足夠 +1');
+        assert.equals(68, session.cityMorale, '沒選外交只有糧草足夠 +3');
+    });
+
+    suite.test('季結：自然回升每季 +3，民心頂 100 時夾在 100 不溢出', async () => {
+        const session = newSession();
+        (session as unknown as { _cityEconomy: { population: number; morale: number } })._cityEconomy = { population: 80000, morale: 98 };
+        await session.advanceSeason();
+        assert.equals(100, session.cityMorale, '98 +3 夾在 100');
+        await session.advanceSeason();
+        assert.equals(100, session.cityMorale, '已滿 100 再結算仍為 100');
     });
 
     suite.test('季結：糧荒民心 −5，民心低於 40 人口流失', async () => {

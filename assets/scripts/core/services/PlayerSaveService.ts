@@ -1,4 +1,6 @@
 import { readLastGraduate, type AcademyLastGraduate } from '../systems/nurture/AcademyCohortCarryover';
+import { isEmptySeasonFriendshipNet, normalizeSeasonFriendshipNet, type SeasonFriendshipNet } from '../systems/SeasonFriendshipCap';
+import { isEmptyLifeStreetDay, normalizeLifeStreetDay, type LifeStreetDaySave } from '../life/LifeStreetDay';
 import { normalizePresetV2, type SortieLoadoutPresetV2, type SortiePresetEntry } from '../systems/SortieLoadoutPreset';
 import { normalizeWorldStageSave } from '../systems/WorldStageDirector';
 import type { WorldStageSave } from '../systems/WorldStageTypes';
@@ -97,6 +99,7 @@ import { normalizeFemaleSystemState, type FemaleSystemState } from '../systems/F
 import { normalizeGachaPityBook, type GachaPityBook } from '../systems/GachaDraw';
 import { SAVE_VERSION_LATEST, saveVersionOf } from '../storage/SaveVersion';
 import { migratePlayerSaveRaw } from '../storage/PlayerSaveMigrations';
+import { migrateFuMergeStores } from '../storage/FuMergeMigration';
 import { normalizeLastCeremonyScore, normalizeYearSilverIncome } from '../systems/YearEndCeremonyRuntime';
 import { normalizeYearAgingEvents, normalizeYearEndDefenseResult, type YearEndDefenseResult } from '../systems/YearReport';
 import type { AgingEvent } from '../systems/GeneralAging';
@@ -377,6 +380,10 @@ export interface PlayerSaveSnapshot {
     extremeTask?: ExtremeTaskState;
     /** 軍事任務帶來、等下一場戰鬥判定的場景戰法（SCN-04，PROG-2-2103）；後加的選填欄位，舊檔缺值視為沒有；版號不升 */
     pendingSceneGambit?: PendingSceneGambit;
+    /** 食肆／茶館當季來店次數與加到的心情；選填，舊檔缺值視為本季沒去過，版號不升 */
+    lifeStreetDay?: LifeStreetDaySave;
+    /** 本季各武將好感淨增加（每季上限 20）；舊檔沒有＝0，版號不升 */
+    friendshipSeason?: SeasonFriendshipNet;
     /** 祠堂每日供奉最後領取日（PROG-2-1915）；選填，舊檔缺值視為未領 */
     shrineOfferingDay?: string;
     /** 閒置武將季初提案帳本＋生活技能經驗＋精力（QLIFE-04，PROG-2-10347）；選填，舊檔缺值視為空，版號不升 */
@@ -812,7 +819,8 @@ function lineageSaveField(raw: unknown): LineageSaveSlice | undefined {
         && Object.keys(slice.familyArt).length === 0
         && Object.keys(slice.kaimengByYear).length === 0
         && Object.keys(slice.teachLifetime).length === 0
-        && Object.keys(slice.teachByYear).length === 0;
+        && Object.keys(slice.teachByYear).length === 0
+        && Object.keys(slice.kaimengDeferredSince ?? {}).length === 0;
     return isEmpty ? undefined : slice;
 }
 
@@ -831,6 +839,7 @@ const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
     wishPool: true, offlineInteractionLog: true, sandtableUnlockHistory: true, startingTalisman: true, lastBattleClaimId: true, firstYearRework: true, familySystemUnlocked: true,
     matchmakerFirstVisitDone: true, amiTutor: true, openingPhase: true, enrollGrantDay: true, itemAcquisitionLog: true, aiAdaptiveStreak: true,
     clanPrestige: true, infusionRecords: true, salaryLedger: true, grainDelist: true, extremeTask: true, pendingSceneGambit: true, shrineOfferingDay: true,
+    lifeStreetDay: true, friendshipSeason: true,
     idleProposals: true, stable: true, lifeWishClaimed: true, lifeBonds: true, lifeChildren: true, lifeStory: true, lifeGossip: true, lordDeeds: true,
     lordSum: true, lordDict: true, lifeProfile: true, quickResolve: true, seasonPass: true, academy: true, gachaMentorJournal: true, hallAssignLog: true,
     hallIntel: true, hallWaitSeasons: true, hallMissions: true, missionSave: true, tallyLoyalty: true, tallyHoldings: true, tallyCards: true,
@@ -1064,6 +1073,8 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(isEmptyLifeGossip(normalizeLifeGossip(snapshot.lifeGossip)) ? {} : { lifeGossip: normalizeLifeGossip(snapshot.lifeGossip) }),
         ...normalizeLordDeedState({ lordDict: snapshot.lordDict, lordDeeds: snapshot.lordDeeds, lordSum: snapshot.lordSum }),
         ...(normalizeLifeProfileSave(snapshot.lifeProfile) ? { lifeProfile: normalizeLifeProfileSave(snapshot.lifeProfile) } : {}),
+        ...(!isEmptyLifeStreetDay(normalizeLifeStreetDay(snapshot.lifeStreetDay)) ? { lifeStreetDay: normalizeLifeStreetDay(snapshot.lifeStreetDay) } : {}),
+        ...(!isEmptySeasonFriendshipNet(normalizeSeasonFriendshipNet(snapshot.friendshipSeason)) ? { friendshipSeason: normalizeSeasonFriendshipNet(snapshot.friendshipSeason) } : {}),
         ...(normalizeShrineOfferingDay(snapshot.shrineOfferingDay) !== null ? { shrineOfferingDay: normalizeShrineOfferingDay(snapshot.shrineOfferingDay)! } : {}),
         ...(!isDefaultQuickResolveState(normalizeQuickResolveSave(snapshot.quickResolve)) ? { quickResolve: quickResolveSaveOf(normalizeQuickResolveSave(snapshot.quickResolve)) } : {}),
         ...(!isDefaultSeasonPassState(normalizeSeasonPassState(snapshot.seasonPass)) ? { seasonPass: normalizeSeasonPassState(snapshot.seasonPass) } : {}),
@@ -1404,6 +1415,8 @@ export class PlayerSaveService {
         // 重讀時版本戳變了代表別的分頁寫過：照樣讀出給畫面用，但本分頁停存（舊版程式重讀新版存檔會削掉它不認得的數值）
         const rev = await this._compareRev();
         const snapshot = await this._readMain();
+        // 傅肜併傅彤：快照外的儲存跟著併（別的分頁寫過、本分頁停存時不動）
+        if (snapshot && await this.writable()) await migrateFuMergeStores(this._adapter, snapshot.gameTime?.currentYear ?? 0);
         this._readRev = rev;
         if (this._seenRev === null) this._seenRev = rev;
         return snapshot;

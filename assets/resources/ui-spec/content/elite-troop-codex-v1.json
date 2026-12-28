@@ -77,7 +77,7 @@
           "quality": "SSR",
           "originHero": "馬超 / 馬騰",
           "source": "馬超 / 馬騰死亡結算",
-          "special": "恐懼衝鋒：衝鋒時周圍敵軍士氣 -20",
+          "special": "恐懼衝鋒：攻擊時周圍 1 格敵軍士氣 -20",
           "cardArtResource": "ui/tiger-tally/card-art/talisman/05",
           "artReady": true
         },
@@ -167,7 +167,7 @@
           "quality": "R",
           "originHero": "大喬",
           "source": "大喬死亡結算",
-          "special": "全隊魅力 +20、士氣不降",
+          "special": "士氣不降；己方回合開始，無士氣計時的部隊士氣 +20",
           "cardArtResource": "ui/tiger-tally/card-art/talisman/11",
           "artReady": true
         },
@@ -272,7 +272,7 @@
           "quality": "SSR",
           "originHero": "趙雲",
           "source": "趙雲死亡結算",
-          "special": "七進七出：移動無視阻擋穿透障礙物，閃避後反擊",
+          "special": "七進七出：移動可穿過敵軍，閃避後反擊",
           "cardArtResource": "ui/tiger-tally/card-art/talisman/18",
           "artReady": true
         },
@@ -302,7 +302,7 @@
           "quality": "SSR",
           "originHero": "關羽",
           "source": "關羽死亡結算",
-          "special": "威震華夏：首擊傷害 ×2，擊殺後回滿行動",
+          "special": "威震華夏：戰鬥第 1 回合傷害 ×2；擊殺後可再行動 1 次",
           "cardArtResource": "ui/tiger-tally/card-art/talisman/20",
           "artReady": true
         },
@@ -317,7 +317,7 @@
           "quality": "SSR",
           "originHero": "張飛",
           "source": "張飛死亡結算",
-          "special": "長坂雄咆：周圍敵軍恐懼並後退 1 格",
+          "special": "長坂雄咆：周圍敵軍定身 1 回合",
           "cardArtResource": "ui/tiger-tally/card-art/talisman/21",
           "artReady": true
         },
@@ -332,7 +332,7 @@
           "quality": "SSR",
           "originHero": "黃忠",
           "source": "黃忠死亡結算",
-          "special": "百步穿楊：射程 +2，遠距目標爆擊 +50%",
+          "special": "百步穿楊：射程 +2，爆擊率 +50%",
           "cardArtResource": "ui/tiger-tally/card-art/talisman/22",
           "artReady": true
         },
@@ -437,7 +437,7 @@
           "quality": "SSR",
           "originHero": "龐統",
           "source": "龐統死亡結算",
-          "special": "連環計：多個敵方單位受到的傷害同步",
+          "special": "連環計：1 格內最多 2 名敵軍的傷害同步，各分擔 50%",
           "cardArtResource": "ui/tiger-tally/card-art/talisman/29",
           "artReady": true
         },
@@ -452,7 +452,7 @@
           "quality": "SSR",
           "originHero": "郭嘉",
           "source": "郭嘉死亡結算",
-          "special": "遺計定遼：陣亡時引發全場敵軍混亂",
+          "special": "遺計定遼：陣亡時全場敵軍暈眩 1 回合",
           "cardArtResource": "ui/tiger-tally/card-art/talisman/30",
           "artReady": true
         },
@@ -467,7 +467,7 @@
           "quality": "SSR",
           "originHero": "司馬懿",
           "source": "司馬懿死亡結算",
-          "special": "鷹視狼顧：每回合隨機使一名敵軍叛變",
+          "special": "鷹視狼顧：每回合隨機使一名血量 30% 以下的敵軍叛變",
           "cardArtResource": "ui/tiger-tally/card-art/talisman/31",
           "artReady": false
         },
@@ -482,7 +482,7 @@
           "quality": "SR",
           "originHero": "孫尚香",
           "source": "孫尚香死亡結算",
-          "special": "結姻連射：與男性相鄰時攻擊次數 +1",
+          "special": "結姻連射：主將為男性時，部隊推進到敵陣最後一排，攻擊次數 +1",
           "cardArtResource": "ui/tiger-tally/card-art/talisman/32",
           "artReady": false
         },

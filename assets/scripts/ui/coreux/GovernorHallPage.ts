@@ -5,6 +5,7 @@
  *
  * Unity 對照：像一個 RuntimePanel，Presenter 是宿主傳進來的回呼。
  */
+import { openMoraleWarning } from './MoraleWarning';
 import type { Node } from 'cc';
 import { governorHallAction, governorHallScreen, type GovernorHallState } from './GovernorHallLayout';
 import { governorHallText, type GovernorHallT } from './GovernorHallText';
@@ -43,6 +44,8 @@ export class GovernorHallPage {
         this._page.show();
         this._host.bringToFront?.(this.node);
         this._page.render();
+        const unrest = this._host.state().unrest;
+        if (unrest?.view.level === 'warn') openMoraleWarning(this.node, unrest.view, this._host.lookup);
     }
 
     public close(): void {

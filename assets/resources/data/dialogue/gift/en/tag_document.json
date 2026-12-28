@@ -701,24 +701,6 @@
       ]
     }
   },
-  "fu-shou": {
-    "relation": "disliked",
-    "lines": {
-      "loved": [
-        "Papers? I hate them, but I'll glance at these.",
-        "A pile of papers, yet you understand me. Thanks!"
-      ],
-      "liked": [
-        "Got the papers. I'll look at them later."
-      ],
-      "neutral": [
-        "Received. Much obliged."
-      ],
-      "disliked": [
-        "Documents... my head doesn't work that way. Thanks anyway."
-      ]
-    }
-  },
   "fu-tong": {
     "relation": "neutral",
     "lines": {

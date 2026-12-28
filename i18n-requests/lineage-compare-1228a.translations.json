@@ -3,7 +3,7 @@
   "note": "Translator-ready zh-CN/en/ja texts for the request in lineage-compare-1228a.json.",
   "translations": {
     "en": {
-      "ui.lineage_compare.title": "Parents and child",
+      "ui.lineage_compare.title": "Family Compare",
       "ui.lineage_compare.entry": "Compare with parents",
       "ui.lineage_compare.close": "Got it",
       "ui.lineage_compare.father": "Father",

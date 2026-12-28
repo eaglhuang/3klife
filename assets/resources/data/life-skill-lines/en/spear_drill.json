@@ -219,11 +219,6 @@
     "good": "Strokes flow together, thrusts fast and steady.",
     "fail_or_idle": "Spear tip's crooked. Back to the basics, then."
   },
-  "fu-shou": {
-    "start": "Thrust true with the long spear. Plant your legs first.",
-    "good": "That jab hit hard. Target nearly shook loose.",
-    "fail_or_idle": "Spear tip slipped off. Catch your breath, then drill again."
-  },
   "fu-tong": {
     "start": "Shake the spear loose, work the wrists. No slacking.",
     "good": "Spear point thrust out steady. This drill I've got down.",

@@ -136,7 +136,7 @@ export function clanStatsOf(members: readonly ClanMember[]): ClanStats {
     const fertileChildren = new Map<string, number>();
     for (const member of clan) {
         if (!parentIdsInUse.has(member.id)) continue;
-        for (const parentId of member.parentIds) fertileChildren.set(parentId, (fertileChildren.get(parentId) ?? 0) + 1);
+        for (const parentId of new Set(member.parentIds)) fertileChildren.set(parentId, (fertileChildren.get(parentId) ?? 0) + 1);
     }
     let branches = 0;
     fertileChildren.forEach((count) => { branches = Math.max(branches, count); });

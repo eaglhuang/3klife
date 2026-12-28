@@ -15,6 +15,22 @@ export const GACHA_RESULT_TEXT_ZH_TW = {
     'ui.gacha.result.repull_ten': '再抽十連',
     'ui.gacha.result.repull_cost': '花 {0}｜剩 {1}',
     'ui.gacha.result.view_star_up': '看升星',
+    'ui.gacha.result.unsummoned': '未召喚',
+    'ui.gacha.result.enter_lobby': '進入大廳',
+    'ui.gacha.result.repull_once': '再{0}一次',
+    'ui.gacha.result.summary': '{0}結果 ({1}/{2})',
+    'ui.gacha.result.summary_top': '· 最高 {0} {1}',
+    'ui.gacha.result.hero_none': '絕世名將',
+    'ui.gacha.result.hero_desc_default': '名揚四海 · 天下歸心',
+    'ui.gacha.result.hero_desc_fallback': '義薄雲天 · 威震華夏 · 萬世流芳',
+    'ui.gacha.result.ssr_debut': '{0} · 絕世登場',
+    'ui.gacha.err.history': '讀取紀錄失敗',
+    'ui.gacha.err.gold': '黃金召喚失敗',
+    'ui.gacha.err.tickets': '召喚券失敗',
+    'ui.gacha.err.heroine': '紅顏池召喚失敗',
+    'ui.gacha.err.mentor': '支援卡召喚失敗',
+    'ui.gacha.err.limited': '限定池召喚失敗',
+    'ui.gacha.err.hero': '單機轉蛋失敗',
 } as const;
 
 export type GachaResultTextKey = keyof typeof GACHA_RESULT_TEXT_ZH_TW;

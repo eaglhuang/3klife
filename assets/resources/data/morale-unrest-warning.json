@@ -1,0 +1,7 @@
+{
+  "note": "民心預警（畫面用，暫定值：民變規則送裁中、尚未實裝）。低於 threshold 連續 unrestSeasons 季出事，連續 warnAtSeasons 季跳警告。",
+  "provisional": true,
+  "threshold": 60,
+  "unrestSeasons": 3,
+  "warnAtSeasons": 2
+}

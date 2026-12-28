@@ -10,6 +10,7 @@
  *
  * Unity 對照：一個 ILobbyDialogue 介面，兩個實作（ScriptableObject 本地表／WebRequest 遠端表），遠端失敗就走本地。
  */
+import { isLineBlockedFor } from './AdultGate';
 import { ChatBook, ChatLine, HallChatStore } from './HallChatLines';
 
 export type LobbyPeriod = 'morning' | 'day' | 'evening' | 'night';
@@ -75,9 +76,11 @@ export class LocalLobbyDialogueProvider implements LobbyDialogueProvider {
 
 /** 共用：專屬台詞有可用的就用專屬，否則通用台詞。純函式，供本地與雲端實作共用。 */
 export function lobbyLinesFromBook(book: Readonly<ChatBook>, generalId: string, context: LobbyDialogueContext): ChatLine[] {
-    const own = eligibleLines(book.generals[generalId] ?? [], context);
+    // 年齡閘：未滿 18／年齡不明不講酒、曖昧、婚嫁句；專屬句全被擋就退通用句
+    const allowed = (lines: readonly ChatLine[]) => eligibleLines(lines, context).filter((line) => !isLineBlockedFor(generalId, line.text));
+    const own = allowed(book.generals[generalId] ?? []);
     if (own.length > 0) return own;
-    return eligibleLines(book.generic, context);
+    return allowed(book.generic);
 }
 
 export interface CloudDialogueConfig {

@@ -701,24 +701,6 @@
       ]
     }
   },
-  "fu-shou": {
-    "relation": "neutral",
-    "lines": {
-      "loved": [
-        "Tea? A sip wakes me up. Thanks for the thought!",
-        "Good tea! Though I can't really taste the difference, ha!"
-      ],
-      "liked": [
-        "Tea received, thanks."
-      ],
-      "neutral": [
-        "I'll take the tea. Thanks."
-      ],
-      "disliked": [
-        "Tea... I don't drink much of it, but thanks."
-      ]
-    }
-  },
   "fu-tong": {
     "relation": "neutral",
     "lines": {

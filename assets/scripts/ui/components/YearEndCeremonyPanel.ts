@@ -25,7 +25,7 @@ import {
 } from '../../core/systems/YearEndCeremonyPodium';
 import { selfOf } from '../../core/mind/SpeakerVoice';
 import { CeremonyPodiumView } from './CeremonyPodiumView';
-import { crowdTurn, pickNearPodiumLine, pickOathCongratsLine, pickOathWinnerEntry, resolveCrowdVoiceLine, type CeremonyCrowdConfig, type CrowdMember } from '../../core/systems/YearEndCeremonyCrowd';
+import { crowdTurn, pickNearPodiumLine, pickOathCongratsLine, pickOathWinnerEntry, resolveCrowdVoiceLine, safeCrowdLine, type CeremonyCrowdConfig, type CrowdMember } from '../../core/systems/YearEndCeremonyCrowd';
 import { CEREMONY_RIBBON_COUNT, planRelay, planRibbons, relayTriggerRank, type RelayKind, type RelayStep } from '../../core/systems/CeremonyHype';
 import { CeremonyRibbonPool } from './CeremonyRibbonPool';
 import type { ThemeService } from '../core/ThemeService';
@@ -608,9 +608,10 @@ export class YearEndCeremonyPanel extends Component {
         const label = this.crowdLineLabel;
         if (!label) return;
         label.horizontalAlign = HorizontalTextAlignment.LEFT;
-        const line = resolveCrowdVoiceLine((key, ...args) => (key === 'ui.ceremony.crowd.win.3'
+        const voice = (voiceKey: string) => resolveCrowdVoiceLine((key, ...args) => (key === 'ui.ceremony.crowd.win.3'
             ? ceremonyText(this._result?.year, 'crowdWin3', key, (k, ...a) => this._t(k, ...a), ...args)
-            : this._t(key, ...args)), lineKey, speaker, ...extraArgs);
+            : this._t(key, ...args)), voiceKey, speaker, ...extraArgs);
+        const line = safeCrowdLine(voice(lineKey), lineKey, speaker.generalId, voice);
         label.string = this._t('ui.ceremony.crowd.say', speaker.name, line);
         if (this._nameTagStyle) applyGeneralNameTag(label.node, speaker.generalId, speaker.name, this._nameTagStyle);
     }

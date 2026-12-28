@@ -1,0 +1,7 @@
+{
+  "task": "1228-c-no-discount",
+  "requests": [
+    { "key": "life.throw.stl.shock.name", "zhTW": "老闆嚇一跳", "screen": "生活圈丟擲事件", "maxWidth": 8, "note": "取代 life.throw.stl.discount.name（原『老闆嚇到打折』）：事件名不再提打折，因為丟擲的折扣效果沒有實際改價" },
+    { "key": "life.throw.stl.shock.l1", "zhTW": "從天而降算有緣，老闆樂開懷！", "screen": "生活圈丟擲事件", "maxWidth": 16, "note": "取代 life.throw.stl.discount.l1（原『從天而降算有緣，打八折！』）：台詞不再寫八折，價格不變" }
+  ]
+}

@@ -6,6 +6,7 @@
  * - 不加存檔欄位：在已初見名單 firstMeetGeneralIds 記 `street:<id>`。
  */
 import { firstYearFlowConfig } from './FirstYearFlow';
+import { withSavesHeld } from './SavesHeld';
 
 export const STREET_MEET_PREFIX = 'street:';
 export const STREET_MEET_FRIENDSHIP = 10;
@@ -36,9 +37,12 @@ export async function claimYouthMeet(
     session: YouthMeetSession, addFriendship: (generalId: string, delta: number) => void, generalId: string,
 ): Promise<boolean> {
     if (pendingStreetYouths(session).indexOf(generalId) < 0) return false;
-    addFriendship(generalId, STREET_MEET_FRIENDSHIP);
-    // 一般初見也記下：第二年起不會再對他講一次初見台詞
-    await session.markGeneralFirstMet(generalId);
-    await session.markGeneralFirstMet(STREET_MEET_PREFIX + generalId);
+    // 好感和兩個記號寫同一筆：分開落盤時中途關掉，會留下「加了好感、沒記 street:」而再領一次
+    await withSavesHeld(session, async () => {
+        addFriendship(generalId, STREET_MEET_FRIENDSHIP);
+        // 一般初見也記下：第二年起不會再對他講一次初見台詞
+        await session.markGeneralFirstMet(generalId);
+        await session.markGeneralFirstMet(STREET_MEET_PREFIX + generalId);
+    });
     return true;
 }

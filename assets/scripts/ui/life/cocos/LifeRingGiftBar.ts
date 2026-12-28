@@ -10,6 +10,7 @@ import { mountUiButton } from '../../kit/UiButton';
 import { uiNode, uiPlace, uiPress } from '../../kit/UiKitNodes';
 import { onceGiftSender, type LifeGiftResult } from '../LifeGiftSettle';
 import { giftBarSlots } from '../LifeRingMenuModel';
+import { confirmSeasonGift } from './LifeGiftSeasonConfirm';
 import { RING_ZH } from './LifeRingData';
 import { paintRingIcon } from './LifeRingIcons';
 
@@ -55,6 +56,7 @@ export function openLifeRingGiftBar(o: LifeRingGiftBarOptions): { readonly node:
     uiPress(panel, { tap: () => undefined, longPress: () => undefined, wantsLongPress: () => false, stopPropagation: true });
     MaterialPlate.attach(panel, { material: 'porcelain', kind: 'panel' });
     let picked = false;
+    let asking = false;
     const fly = (from: Vec3, uid: string): void => {
         if (picked) return;
         picked = true;
@@ -70,7 +72,13 @@ export function openLifeRingGiftBar(o: LifeRingGiftBarOptions): { readonly node:
         const btn = mountUiButton(bar, {
             id: `life.ring.slot${i}`, role: 'secondary',
             text: work ? { literal: workDisplayName(work) } : { key: 'life.talk.gift_make', zhTW: '去做一件' },
-        }, () => (work ? fly(new Vec3(box.x, box.y, 0), work.uid) : o.onMake()));
+        }, () => {
+            if (!work) { o.onMake(); return; }
+            if (asking || picked) return;
+            asking = true;
+            // 本季好感上限：先問過才讓禮物飛出去
+            void confirmSeasonGift(o.parent, o.generalId, work.uid).then((ok) => { asking = false; if (ok && root.isValid) fly(new Vec3(box.x, box.y, 0), work.uid); });
+        });
         btn.place(box.x, box.y, box.w, box.h);
     });
     const end = mountUiButton(bar, { id: 'life.ring.giftEnd', role: 'tertiary', text: { key: 'life.ring.end', zhTW: RING_ZH['life.ring.end'] } }, () => o.onBack());

@@ -2,6 +2,8 @@
 // 純邏輯，不依賴 cc（方便測試）。畫面由 ui/components/LordInteractionPanel.ts 負責。
 // 事件型別先照 world-stage 共用合約（WorldStageTypes）的欄位抄一份；A 的型別合併後可改為 import。
 
+import { lordEffectLines, planLordEffects, type LordFixMode, type LordTr } from './LordFixRules';
+
 /** 季度事件種類（共用合約） */
 export type LordInteractionKind = 'trade' | 'gift' | 'diplomacy' | 'summit' | 'war' | 'scheme' | 'intel' | 'assassination' | 'marriage' | 'beauty_show' | 'disaster' | 'unrest' | 'barbarian' | 'domestic';
 
@@ -196,6 +198,11 @@ export class LordInteractionQueue {
         return this.items[this.cursor] ?? null;
     }
 
+    /** 尚未處理的事件（目前這件排第一） */
+    get pending(): readonly LordInteractionEvent[] {
+        return this.items.slice(this.cursor);
+    }
+
     /** 尚未處理的件數（含目前這件）。 */
     get remaining(): number {
         return Math.max(0, this.items.length - this.cursor);
@@ -245,6 +252,7 @@ export class LordInteractionController {
         table: FactionStatTable,
         private readonly nameOf: (factionId: string) => string,
         private readonly linePicker: LordLinePicker | null = null,
+        private readonly fix?: { mode: LordFixMode; tr: LordTr },
     ) {
         this.table = applyEffects(table, []);
     }
@@ -261,6 +269,10 @@ export class LordInteractionController {
         return this.queue.remaining;
     }
 
+    get pendingEvents(): readonly LordInteractionEvent[] {
+        return this.queue.pending;
+    }
+
     get resources(): FactionStatTable {
         return this.table;
     }
@@ -275,14 +287,15 @@ export class LordInteractionController {
         const current = this.current;
         if (!choice || !current) return null;
         // 事件本身的效果與所選選項的效果一起套用（玩家資源由 playerDelta 交給宿主）。
-        const effects = [...(current.effects ?? []), ...choice.effects];
+        const plan = this.fix ? planLordEffects(this.fix.mode, current.effects ?? [], choice.effects) : null;
+        const effects = plan ? plan.apply : [...(current.effects ?? []), ...choice.effects];
         this.table = applyEffects(this.table, effects);
         const reaction = this.linePicker ? this.linePicker(current, choiceTone(choice)) : null;
         return {
             table: this.table,
             playerDelta: playerDeltaOf(effects),
             nationDelta: effects.filter((e) => e.factionId !== 'player' && e.delta !== 0),
-            lines: describeEffects(effects, this.nameOf),
+            lines: plan && this.fix ? lordEffectLines(plan, this.nameOf, this.fix.tr) : describeEffects(effects, this.nameOf),
             reaction,
             next: this.queue.advance(),
         };

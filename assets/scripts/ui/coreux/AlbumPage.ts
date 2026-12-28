@@ -4,6 +4,7 @@
  * 入口旗標 INSTRUCTOR_ALBUM_ON 預設關；網址 ?instructorAlbum=1 可臨時打開供截圖驗收。
  * 不寫任何存檔，不影響玩家資料。
  */
+import { previewOnlySearch } from '../../core/systems/PreviewUrl';
 import { EventTouch, Node, UITransform } from 'cc';
 import type { AlbumData, InstructorAlbumSource } from '../../core/gacha/InstructorAlbumModel';
 import { AlbumDragScroll } from './AlbumDrag';
@@ -14,13 +15,13 @@ import type { UxLookup } from './UxText';
 /** 總開關：預設關，截圖驗收後再開 */
 export const INSTRUCTOR_ALBUM_ON = false;
 
-export function instructorAlbumEnabled(search?: string): boolean {
-    return INSTRUCTOR_ALBUM_ON || /[?&]instructorAlbum=1(&|$)/.test(search ?? '') || instructorAlbumDemoEnabled(search);
+export function instructorAlbumEnabled(search?: string, isPreview = false): boolean {
+    return INSTRUCTOR_ALBUM_ON || /[?&]instructorAlbum=1(&|$)/.test(search ?? '') || instructorAlbumDemoEnabled(search, isPreview);
 }
 
-/** 測試資料網址旗標：?instructorAlbumDemo=1 才用假資料（有的彩色、沒有的變暗、有星等），畫面標明測試資料，不碰存檔 */
-export function instructorAlbumDemoEnabled(search?: string): boolean {
-    return /[?&]instructorAlbumDemo=1(&|$)/.test(search ?? '');
+/** 測試資料網址旗標：?instructorAlbumDemo=1 才用假資料（有的彩色、沒有的變暗、有星等），畫面標明測試資料，不碰存檔；只有預覽版有效 */
+export function instructorAlbumDemoEnabled(search?: string, isPreview = false): boolean {
+    return /[?&]instructorAlbumDemo=1(&|$)/.test(previewOnlySearch(isPreview, search));
 }
 
 export interface AlbumPageHost {

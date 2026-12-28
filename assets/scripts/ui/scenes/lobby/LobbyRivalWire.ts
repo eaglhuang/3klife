@@ -1,5 +1,7 @@
 // @spec-source → 外交、征伐、太守府新畫面接大廳（PROG-2-12441）
 /** LobbyRivalWire — 開外交、征伐、太守府三組新頁；三頁互相切換時停在同一位諸侯。取代舊 rival-diplomacy-screen 與 governor-hall-screen。 */
+import { offerAllyCall } from '../../coreux/AllyCallPopup';
+import { nationDef } from '../../../core/systems/RivalNations';
 import { CampaignPage } from '../../coreux/CampaignPage';
 import { DiplomacyPage } from '../../coreux/DiplomacyPage';
 import { GovernorHallPage } from '../../coreux/GovernorHallPage';
@@ -15,6 +17,11 @@ export class LobbyRivalWire {
     public openDiplomacy(nationId?: string): void {
         if (!this._diplomacy?.node.isValid) this._diplomacy = new DiplomacyPage(this._ctx.node, diplomacyHostOf(this._ctx, (id) => this.openCampaign(id)));
         this._diplomacy.open(nationId);
+        offerAllyCall(this._diplomacy.node, this._ctx.session().rivals.nations, (id) => nationDef(id)?.name ?? id, this._ctx.lookup, (page, enemyId) => {
+            if (page === 'diplomacy') { this.openDiplomacy(enemyId); return; }
+            this._diplomacy?.close();
+            this.openCampaign(enemyId);
+        });
     }
 
     public openCampaign(nationId?: string): void {

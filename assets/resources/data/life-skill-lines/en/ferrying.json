@@ -219,11 +219,6 @@
     "good": "Boat docked steady, every passenger got off safe.",
     "fail_or_idle": "Current's running hard, boat drifted a bit. Steady now."
   },
-  "fu-shou": {
-    "start": "Steady the boat. The river's running a bit fast here.",
-    "good": "Got everyone across the river dry. No one lost their shoes.",
-    "fail_or_idle": "Boat spun around. Took ages to get back to shore."
-  },
   "fu-tong": {
     "start": "Hold the pole steady, read the current before you push off.",
     "good": "Boat docked smooth and steady. Passengers got off easy.",

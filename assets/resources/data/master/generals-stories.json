@@ -5484,35 +5484,6 @@
       ]
     },
     {
-      "id": "fu-shou",
-      "storyStripCells": [
-        {
-          "slot": "origin",
-          "text": "傅肜年少時便展現過人才華，鄉里無不稱奇。"
-        },
-        {
-          "slot": "faction",
-          "text": "初入仕途，以一件奇事引起上位者注意，從此踏上征途。"
-        },
-        {
-          "slot": "role",
-          "text": "在一場關鍵之戰中，以智勇雙全之姿力挽狂瀾，奠定名聲。"
-        },
-        {
-          "slot": "awakening",
-          "text": "盛年之際，聲名遠播，四方豪傑紛紛前來投效。"
-        },
-        {
-          "slot": "bloodline",
-          "text": "晚年回望一生，深感亂世之悲，留下「寧教天下人負我」之嘆。"
-        },
-        {
-          "slot": "future",
-          "text": "身後，人們以詩文紀念其偉業，功績永銘史冊。"
-        }
-      ]
-    },
-    {
       "id": "sun-sheng",
       "storyStripCells": [
         {

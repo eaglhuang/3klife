@@ -189,7 +189,7 @@ export class JobChangeController {
     /** 購買一張轉職令；靈玉不足或沒有購買入口時不呼叫扣款，回傳 false 並寫入提示。 */
     public async buyOrder(): Promise<boolean> {
         if (!this.canBuyOrder()) {
-            this._notice = '靈玉不足，無法購買轉職令';
+            this._notice = '靈玉不夠，無法購買轉職令';
             return false;
         }
         const ok = await this._deps.buyOrder!();
