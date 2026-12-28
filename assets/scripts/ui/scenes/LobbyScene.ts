@@ -124,6 +124,7 @@ import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
 import { watchSkyDay } from '../life/SkyDayWatch';
 import { idleHintEnabled, lastCampaignSeason, offerIdleHint, otherHintActive } from '../coreux/IdleHint';
 import { keepsakeShelfEnabled, liveKeepsakeStore, mountKeepsakeEntry } from '../coreux/KeepsakeShelf';
+import { lastYearResolution, openYearWrapBook, yearWrapEnabled, type YearWrapBookView } from '../coreux/YearWrapBook';
 import { PLAYER_SELLER_ID } from '../../core/economy/PlayerMarketListing';
 import { PROPOSAL_REPLY_HINT } from '../../core/systems/RivalPlayerEvents';
 import { pendingRivalProposal } from '../../core/systems/RivalProposals';
@@ -721,6 +722,9 @@ export class LobbyScene extends Component {
     private _autoPopups: AutoPopupRun | null = null;
     /** 換季結算中收到的年度總結：併進年終流程，不搶先跳 */
     private _pendingYearReport: YearReport | null = null;
+    /** 年度結算冊（?yearWrap=1）：開著（或排隊中）時，換年流程要等它闔上 */
+    private _yearBookOpen = false;
+    private _yearBookIncome: Pick<YearWrapBookView, 'income' | 'hall'> = { income: null, hall: null };
     private _seasonArrears: string[] = [];
     /** 同一份欠薪提醒用現在的語言重組（換季合一頁用） */
     private _seasonArrearsAgain: () => string[] = () => [];
@@ -7574,7 +7578,7 @@ export class LobbyScene extends Component {
         const ids = hosts.filter(([, host]) => host?.node?.isValid === true && host.node.active).map(([id]) => id);
         if (this._battleResumePending) ids.push('battleResume');
         const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node;
-        for (const [id, name] of [['yearReport', 'YearReportHost'], ['factor', 'FactorFeedbackHost'], ['chronicle', 'SeasonChronicleHost']]) {
+        for (const [id, name] of [['yearReport', 'YearReportHost'], ['yearReport', 'UiPopup:year_wrap_book'], ['factor', 'FactorFeedbackHost'], ['chronicle', 'SeasonChronicleHost']]) {
             if (canvas?.getChildByName(name)?.active === true) ids.push(id);
         }
         if (this._lordInteractionHost?.panelVisible === true) ids.push('lord');
@@ -9330,6 +9334,30 @@ export class LobbyScene extends Component {
         return { node: hostNode };
     }
 
+    private _yearBookOn(): boolean {
+        return yearWrapEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search);
+    }
+
+    /** 換年時開年度總結；預覽版開關打開時改開年度結算冊 */
+    private _openYearReport(report: YearReport | undefined): void {
+        if (!report || !this._yearBookOn()) { this._yearReport?.open(report); return; }
+        this._yearBookOpen = true;
+        const open = (): void => {
+            if (this._windows.hold('yearReport', open)) return;
+            const session = services().session;
+            openYearWrapBook(this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node, {
+                report, ...this._yearBookIncome, session, lastResolution: lastYearResolution(session),
+                nameOf: (id) => (this._generals.find((g) => g.id === id) ?? session.roster.find((g) => g.id === id))?.name ?? id,
+                onClose: (toast) => {
+                    this._yearBookOpen = false;
+                    this._yearBookIncome = { income: null, hall: null };
+                    if (toast) this._showToast(toast);
+                },
+            }, (key, ...args) => services().i18n.t(key, ...args));
+        };
+        open();
+    }
+
     /** 年報畫面（UI_YEAR_REPORT，TIME-07）：年末 YearEnded 時彈出，文字缺翻譯時退回 zh-TW */
     private async _mountYearReport(): Promise<void> {
         const personOf = (id: string): GeneralConfig | undefined => this._generals.find((g) => g.id === id) ?? services().session.roster.find((g) => g.id === id);
@@ -9345,7 +9373,7 @@ export class LobbyScene extends Component {
         this._sessionEventUnsubscribers.push(
             services().event.on(GAME_SESSION_EVENTS.YearEnded, (payload?: unknown) => {
                 if (this._advancingSeason) this._pendingYearReport = (payload as YearReport | undefined) ?? null;
-                else this._yearReport?.open(payload as YearReport | undefined);
+                else this._openYearReport(payload as YearReport | undefined);
                 // 歲末結算完成：記下本年，等季報關閉後開頒獎典禮
                 const year = (payload as YearReport | undefined)?.year ?? 0;
                 if (year > 0) this._pendingCeremonyYear = year;
@@ -10162,10 +10190,10 @@ export class LobbyScene extends Component {
                 id: 'yearEnd', decision: true, expires: true,
                 pending: () => yearReport !== null || this._pendingCeremonyYear > 0,
                 open: () => {
-                    if (yearReport) { this._yearReport?.open(yearReport); reportUp = true; } else this._openYearEndCeremony();
+                    if (yearReport) { this._openYearReport(yearReport); reportUp = true; } else this._openYearEndCeremony();
                 },
                 isOpen: () => {
-                    if (reportUp && (reportHost()?.active || this._yearReport?.isPending)) return true;
+                    if (reportUp && (this._yearBookOpen || reportHost()?.active || this._yearReport?.isPending)) return true;
                     if (reportUp) { reportUp = false; this._openYearEndCeremony(); }
                     return this._windows.isWaiting('ceremony') || active(this._ceremonyHost);
                 },
@@ -10317,7 +10345,11 @@ export class LobbyScene extends Component {
             this._noteStories(storyEvents);
             if (services().session.pendingSeasonEvent) lobbyPopupBudget.force('seasonEvent');
             // 第一年跨年那一串已有歲末卡與年度總結，收入只出提示
-            if (!wrapOn) {
+            const inBook = this._pendingYearReport !== null && this._yearBookOn();
+            if (inBook) {
+                // 換年的收入與大廳任務併進年度結算冊，不另開領獎窗
+                this._yearBookIncome = { income: seasonIncome ?? null, hall: hallMissionReport ?? null };
+            } else if (!wrapOn) {
                 const quiet = (!!incomeNotice || !!missionNotice) && ((lobbyPopupBudget.active && advance.current.currentSeason === 1) || !lobbyPopupBudget.take('seasonIncome'));
                 if (quiet) this._showToast(services().i18n.tr('ui.first_year.reward_quiet', '本次獎勵已入帳'));
                 else void this._eventModals.reward(incomeNotice, missionNotice);
@@ -10390,7 +10422,7 @@ export class LobbyScene extends Component {
             });
         } catch (error) {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 推進季度失敗', error);
-            if (this._pendingYearReport) { this._yearReport?.open(this._pendingYearReport); this._pendingYearReport = null; }
+            if (this._pendingYearReport) { this._openYearReport(this._pendingYearReport); this._pendingYearReport = null; }
             this._seasonFlowPending = false;
             if (services().session.saveFailing) showSeasonUnsaved(this.node);
             else services().event.emit('SHOW_TOAST', { message: playerErrorText(error, services().i18n.tr('ui.lobby.toast.advance_failed', '推進季度失敗')), duration: 2 });

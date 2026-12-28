@@ -18,7 +18,8 @@ import type { FloatLine } from '../core/LordInteractionController';
 import type { LordInteractionViewPort, UpcomingVisit } from '../core/LordInteractionFlow';
 
 export function visitDigestEnabled(preview: boolean, search = ''): boolean {
-    return preview && /[?&]visitDigest=1(&|$)/.test(search);
+    // 年度結算冊（?yearWrap=1）要一起把換年的諸侯來訪收成一頁
+    return preview && /[?&](visitDigest|yearWrap)=1(&|$)/.test(search);
 }
 
 export const VISIT_DIGEST_ZH: Readonly<Record<string, string>> = {
