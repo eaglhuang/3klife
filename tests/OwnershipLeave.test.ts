@@ -116,6 +116,20 @@ export function createOwnershipLeaveSuite(): TestSuite {
         } finally { setPreviewUrlSwitches(false); host.location = old; }
     });
 
+    suite.test('開新局：上一局的活教官不帶過去，同一位武將不會被誤認成教官', () => {
+        const host = globalThis as { location?: { search?: string } };
+        const old = host.location;
+        host.location = { search: '?powFour=1' };
+        setPreviewUrlSwitches(true);
+        try {
+            const s = build();
+            s._saveExtra = { ...s._saveExtra, livingInstructors: ['cao'] };
+            assert.isTrue(s.isLivingInstructor('cao'), '換局前是活教官');
+            s.startNewGame(9);
+            assert.isFalse(s.isLivingInstructor('cao'), '換局後不是');
+        } finally { setPreviewUrlSwitches(false); host.location = old; }
+    });
+
     suite.test('主將離場：活教官不接任主將', async () => {
         const s = build();
         const host = globalThis as { location?: { search?: string } };

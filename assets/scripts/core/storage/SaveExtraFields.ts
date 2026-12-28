@@ -8,7 +8,7 @@
  * - 坐騎 h：騎乘或持有的武將 id（沒配給人就不寫）；同一匹只一筆、同一武將只騎一匹（重複保留第一筆）。
  * - 放走俘虜名聲已領：武將 id 清單（去重、上限 200）。
  * - 城市資料合成一筆：{ 城id: { o, g, p, s } }，城 id 只寫一次。整座城都沒資料就不寫該城。
- * - 重開天下：清掉 cityExtra；坐騎、活教官照現行規則保留；放走俘虜名聲已領跟名聲同進退。
+ * - 重開天下：本檔只清 cityExtra，放走俘虜名聲已領跟名聲同進退；坐騎、活教官由 GameSession.startNewGame 清掉，不帶進新局。
  *
  * 磁碟格式（cityExtra 的每城記錄，鍵全部可省）：
  * - o：官職短碼 → 武將 id。短碼 = 官職在 OFFICER_POST_ORDER 的位置，轉 36 進位一碼（0～f）。
@@ -317,7 +317,7 @@ export function saveExtraWriteFields(fields: SaveExtraFields): SaveExtraDisk {
 }
 
 /**
- * 重開天下：清城記錄；坐騎、活教官照現行規則保留。
+ * 重開天下：清城記錄；坐騎、活教官本函式不動，由 startNewGame 清掉。
  * 名聲已領跟玩家名聲同進退：fameAfterReset 是重開後的名聲，歸零就清掉旗標，保留就保留。
  */
 export function resetSaveExtraForNewWorld(fields: SaveExtraFields, fameAfterReset: number): SaveExtraFields {

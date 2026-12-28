@@ -5896,8 +5896,9 @@ export class GameSession implements AcademyRecordPort {
         this._prisonerGearNotices = [];
         this._fame = 0;
         this._saveExtra = resetSaveExtraForNewWorld(this._saveExtra, this._fame);
-        // 上一局的坐騎不帶進新局
+        // 上一局的坐騎與活教官不帶進新局（留著的話，新局遇到同一位武將會被誤認成教官）
         delete this._saveExtra.mounts;
+        delete this._saveExtra.livingInstructors;
         setMountState(null);
         this._mountNotices = [];
         this._mountOwnRiders = new Set();
