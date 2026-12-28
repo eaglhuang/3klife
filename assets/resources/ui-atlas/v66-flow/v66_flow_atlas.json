@@ -93,24 +93,21 @@
       "x": 460,
       "y": 0,
       "w": 132,
-      "h": 132,
-      "placeholder": true
+      "h": 132
     },
     "res_grain": {
       "sheet": "v66_flow_atlas_1.png",
       "x": 476,
       "y": 134,
       "w": 132,
-      "h": 132,
-      "placeholder": true
+      "h": 132
     },
     "res_silver": {
       "sheet": "v66_flow_atlas_1.png",
       "x": 594,
       "y": 0,
       "w": 132,
-      "h": 132,
-      "placeholder": true
+      "h": 132
     },
     "tab_bg": {
       "sheet": "v66_flow_atlas_1.png",
