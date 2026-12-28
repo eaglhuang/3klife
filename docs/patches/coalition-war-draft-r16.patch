@@ -1,0 +1,99 @@
+diff --git a/assets/resources/data/coalition-war.provisional.json b/assets/resources/data/coalition-war.provisional.json
+new file mode 100644
+index 0000000000..5ffead6ab2
+--- /dev/null
++++ b/assets/resources/data/coalition-war.provisional.json
+@@ -0,0 +1,9 @@
++{
++  "schema": "coalition-war.v1",
++  "provisional": true,
++  "_comment": "反制聯盟 A 案草稿（尚未接線，待裁）：聯盟期間提高對玩家宣戰機會、成員彼此停戰。數值暫定。",
++  "extraWarsPerYear": 1,
++  "minWarsPerYear": 1,
++  "maxAttackersPerSeason": 2,
++  "memberTruce": true
++}
+diff --git a/assets/scripts/core/systems/CoalitionWar.ts b/assets/scripts/core/systems/CoalitionWar.ts
+new file mode 100644
+index 0000000000..3bdcf5318e
+--- /dev/null
++++ b/assets/scripts/core/systems/CoalitionWar.ts
+@@ -0,0 +1,37 @@
++/**
++ * CoalitionWar — 反制聯盟 A 案草稿（純函式，沒有任何呼叫端；裁定後才接）。
++ * 聯盟期間：成員對玩家每年可多宣戰、交情再好也至少有基本次數；成員彼此停戰；同一季來攻的家數有上限。
++ * 沿用不動：第一年不來、新手緩衝、不連兩季、和玩家結盟的不加入。
++ */
++import data from '../../../resources/data/coalition-war.provisional.json';
++import { playerWarCap, playerWarHistory, playerWarQuiet, seasonYearOf, type PlayerWarInput } from '../../shared/lords/PlayerWarPace';
++
++export interface CoalitionWarTuning {
++    readonly extraWarsPerYear: number;
++    readonly minWarsPerYear: number;
++    readonly maxAttackersPerSeason: number;
++    readonly memberTruce: boolean;
++}
++
++export const COALITION_WAR_TUNING: CoalitionWarTuning = data;
++
++export function coalitionMembers(lords: readonly { readonly id: string; readonly fallen?: boolean; readonly allied?: boolean }[]): string[] {
++    return lords.filter((l) => !l.fallen && !l.allied).map((l) => l.id);
++}
++
++export function coalitionWarCap(relation: number, allied: boolean, tuning = COALITION_WAR_TUNING): number {
++    if (allied) return 0;
++    return Math.max(tuning.minWarsPerYear, playerWarCap(relation, false) + tuning.extraWarsPerYear);
++}
++
++export function coalitionWarOpen(input: PlayerWarInput, attackersThisSeason: number, tuning = COALITION_WAR_TUNING): boolean {
++    if (seasonYearOf(input.season) === 0 || playerWarQuiet(input)) return false;
++    if (attackersThisSeason >= tuning.maxAttackersPerSeason) return false;
++    const { lastStart, thisYear } = playerWarHistory(input.wars, input.lordId, input.season);
++    if (lastStart !== undefined && lastStart >= input.season - 1) return false;
++    return thisYear < coalitionWarCap(input.relation, input.allied, tuning);
++}
++
++export function coalitionTruce(a: string, b: string, members: ReadonlySet<string>, tuning = COALITION_WAR_TUNING): boolean {
++    return tuning.memberTruce && members.has(a) && members.has(b);
++}
+diff --git a/tests/CoalitionWar.test.ts b/tests/CoalitionWar.test.ts
+new file mode 100644
+index 0000000000..e1e051158e
+--- /dev/null
++++ b/tests/CoalitionWar.test.ts
+@@ -0,0 +1,35 @@
++import { COALITION_WAR_TUNING, coalitionMembers, coalitionTruce, coalitionWarCap, coalitionWarOpen } from '../assets/scripts/core/systems/CoalitionWar';
++import { playerWarCap } from '../assets/scripts/shared/lords/PlayerWarPace';
++import { assert, TestSuite } from './TestRunner';
++
++/**
++ * 接線後要補的整合測試（草稿，現在沒有）：
++ * 1. 開關關著：諸侯季結算的輸出和現在逐位元相同。
++ * 2. 聯盟期間成員之間不出現新的 declareWar；進行中的仗照打完。
++ * 3. 同一季對玩家宣戰的家數不超過資料上限。
++ * 4. 聯盟解除後下一季回到原節奏。
++ */
++export function createCoalitionWarSuite(): TestSuite {
++    const suite = new TestSuite('CoalitionWar');
++    const at = (season: number, relation: number, over = {}) => ({ lordId: 'wei', season, relation, allied: false, wars: [], ...over });
++
++    suite.test('聯盟讓宣戰次數只增不減；和玩家結盟的不來、不入盟', () => {
++        for (const r of [-60, -20, -10, 0, 30]) assert.isTrue(coalitionWarCap(r, false) > playerWarCap(r, false));
++        assert.equals(0, coalitionWarCap(-60, true));
++        assert.equals('a', coalitionMembers([{ id: 'a' }, { id: 'b', fallen: true }, { id: 'c', allied: true }]).join());
++    });
++
++    suite.test('第一年不來、同季家數有上限', () => {
++        assert.isFalse(coalitionWarOpen(at(2, -60), 0));
++        assert.isTrue(coalitionWarOpen(at(9, 30), 0));
++        assert.isFalse(coalitionWarOpen(at(9, 30), COALITION_WAR_TUNING.maxAttackersPerSeason));
++    });
++
++    suite.test('停戰只在成員之間', () => {
++        const members = new Set(['a', 'b']);
++        assert.isTrue(coalitionTruce('a', 'b', members));
++        assert.isFalse(coalitionTruce('a', 'z', members));
++    });
++
++    return suite;
++}
