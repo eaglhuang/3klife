@@ -89,6 +89,5 @@
   "ui.battle_resume.gave_up": "The last battle could not be reopened, so it was closed.",
   "ui.battle_resume.replay_failed": "The last battle could not be replayed, so it was closed.",
   "ui.battle_resume.discarded": "The unfinished last battle was closed.",
-  "sortie.firstYear.notYet": "Yellow Turban rebels only stir up trouble in autumn. For now, settle in at the city.",
-  "sortie.noTally": "No tally yet. Train a few at the Nurture Hall first."
+  "sortie.firstYear.notYet": "Yellow Turban rebels only stir up trouble in autumn. For now, settle in at the city."
 }

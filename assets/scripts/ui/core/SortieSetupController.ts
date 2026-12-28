@@ -448,17 +448,9 @@ export class SortieSetupController {
         return this._reasonLines.length > 0 ? this._reasonLines.join('\n') : null;
     }
 
-    /** 出戰閘門：按鈕可按與按下後的檢查共用這一個判斷（有主將且 deck 非空） */
-    canConfirmSortie(): boolean {
-        return this.commander() !== null && this._deps.session.deck.length > 0;
-    }
-
     getView(): SortieSetupView {
         const t = (key: string, ...args: string[]) => this._t(key, ...args);
         const commander = this.commander();
-        // 有主將但沒有虎符（deck 空）：出戰鈕灰掉，原因放在通知列（沒有通知時才顯示）
-        const noTally = commander !== null && !this.canConfirmSortie() ? this._tr('sortie.noTally', '還沒有虎符，先去培育院抽幾張吧') : '';
-        const notice = this._notice || noTally;
         const texts: Record<string, string> = {
             sortieTitle: t('sortie.title'),
             closeSortieLabel: t('common.back'),
@@ -475,7 +467,7 @@ export class SortieSetupController {
             deputyEffect: this._tr('sortie.pick.empty.deputy', '可加軍糧'),
             sortieSummary: '',
             sortiePredict: '',
-            sortieNotice: notice,
+            sortieNotice: this._notice,
             sortieEncounter: this._encounterText(),
             sortieEncounterSub: '',
             sortieWeather: this._weatherText(),
@@ -492,8 +484,8 @@ export class SortieSetupController {
             btnRecommend: false,
             sortieEmptyHint: commander === null,
             // 預判與通知共用同一塊：有通知就先看通知
-            sortiePredict: notice === '',
-            sortieNotice: notice !== '',
+            sortiePredict: this._notice === '',
+            sortieNotice: this._notice !== '',
         };
         const enabled: Record<string, boolean> = {
             btnCloseSortie: true,
@@ -501,7 +493,7 @@ export class SortieSetupController {
             btnPickDeck: true,
             btnBestLineup: true,
             btnUndoBestLineup: this._bestUndo !== null,
-            btnConfirmSortie: this.canConfirmSortie(),
+            btnConfirmSortie: commander !== null,
         };
         const locked = { btnBestLineup: !this._canBestLineup() };
         if (!commander) {

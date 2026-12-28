@@ -89,6 +89,5 @@
   "ui.battle_resume.gave_up": "前回の戦いを何度開いても再開できなかったため、閉じました。",
   "ui.battle_resume.replay_failed": "前回の戦いを再現できなかったため、閉じました。",
   "ui.battle_resume.discarded": "前回の未完了の戦いは閉じられました。",
-  "sortie.firstYear.notYet": "黄巾の反乱は秋にならないと起きません。まずは城で落ち着きましょう。",
-  "sortie.noTally": "まだ虎符がありません。まずは育成院で何枚か引いてきましょう。"
+  "sortie.firstYear.notYet": "黄巾の反乱は秋にならないと起きません。まずは城で落ち着きましょう。"
 }

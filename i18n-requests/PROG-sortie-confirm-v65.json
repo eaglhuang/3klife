@@ -1,6 +1,0 @@
-{
-  "task": "PROG-sortie-confirm-v65",
-  "requests": [
-    { "key": "sortie.noTally", "zhTW": "還沒有虎符，先去培育院抽幾張吧", "screen": "lobby", "maxWidth": 400, "note": "編制頁有主將但 deck 為空（一鍵編成後無卡）：出戰鈕灰掉，通知列顯示此句；引導去培育院抽虎符" }
-  ]
-}
