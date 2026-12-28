@@ -1,0 +1,335 @@
+diff --git a/assets/resources/data/life/tea-brewing.json b/assets/resources/data/life/tea-brewing.json
+index b9c5ce1a8d..154f106d8c 100644
+--- a/assets/resources/data/life/tea-brewing.json
++++ b/assets/resources/data/life/tea-brewing.json
+@@ -286,6 +286,8 @@
+     "ok": 3
+   },
+   "firstBrewFloor": "ok",
++  "seasonFriendship": 3,
++  "seasonFriendshipNote": "暫定。每季第一杯在場武將各 +3（好感 +3 已裁定，值放資料檔）；不分好壞喝法，經每季好感上限。",
+   "stepKeys": {
+     "leaf": {
+       "titleKey": "TEABREW.step.leaf.title",
+diff --git a/assets/scripts/core/systems/life/TeaBrewing.ts b/assets/scripts/core/systems/life/TeaBrewing.ts
+index 91ec25bfed..1d58cbb028 100644
+--- a/assets/scripts/core/systems/life/TeaBrewing.ts
++++ b/assets/scripts/core/systems/life/TeaBrewing.ts
+@@ -55,6 +55,8 @@ export interface TeaBrewConfig {
+     /** 第一次泡茶的評等下限（新手保底） */
+     firstBrewFloor: TeaRating;
+     rewards: Record<TeaRating, TeaReward>;
++    /** 每季第一杯的好感（不分好壞喝法；在場武將各加一次，走每季好感上限） */
++    seasonFriendship?: number;
+ }
+ 
+ export interface TeaBrewInput {
+diff --git a/assets/scripts/ui/life/TeaBrewWiring.ts b/assets/scripts/ui/life/TeaBrewWiring.ts
+index 35b6a2e452..be03cd0746 100644
+--- a/assets/scripts/ui/life/TeaBrewWiring.ts
++++ b/assets/scripts/ui/life/TeaBrewWiring.ts
+@@ -27,3 +27,28 @@ export function recordTeaBrew(port: TeaBrewSessionPort, cfg: TeaBrewConfig, rewa
+     port.recordLifeStreetVisit(port.season(), TEA_BREW_VISITOR, cfg.shopId, teaBrewCount(port, cfg) + 1);
+     grant?.(reward);
+ }
++
++/** 好感來源名（FriendshipService.add 的 reason；不在劇情例外名單，會吃每季 20 上限） */
++export const TEA_BREW_REASON = 'tea_brew';
++
++/** 本季泡茶好感的結果：granted 已加；no-guest 本季第一杯但店裡沒人；used 本季已領過 */
++export type TeaSeasonOutcome = 'granted' | 'no-guest' | 'used';
++
++/**
++ * 每季第一杯的泡茶好感（不分好壞喝法）：在場每位武將各加 cfg.seasonFriendship 一次。
++ * 「本季第一杯」就是現有 lifeStreetDay 的本季泡茶次數為 0（不加存檔欄位）。
++ * 必須在 recordTeaBrew 之前呼叫，否則次數已經 +1。
++ * add 由呼叫端傳入（遊戲端走 FriendshipService.add，每季上限在那裡夾住）。
++ */
++export function teaSeasonFriendship(
++    port: TeaBrewSessionPort,
++    cfg: TeaBrewConfig,
++    guestIds: readonly string[],
++    add: (generalId: string, delta: number, reason: string) => number,
++): TeaSeasonOutcome {
++    if (teaBrewCount(port, cfg) > 0) return 'used';
++    if (guestIds.length === 0) return 'no-guest';
++    const delta = cfg.seasonFriendship ?? 0;
++    for (const id of guestIds) if (delta > 0) add(id, delta, TEA_BREW_REASON);
++    return 'granted';
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index d53fadebee..5e094020eb 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -293,7 +293,7 @@ import { LifeTeaPanel } from './LifeTeaPanel';
+ import teaJson from '../../../../resources/data/life/tea-brewing.json';
+ import { applyTeaInvite, type TeaInviteConfig } from '../LifeTeaInviteModel';
+ import { teaBrewEnabled } from '../../../core/systems/life/TeaBrewFlag';
+-import { recordTeaBrew, teaBrewIsFirst } from '../TeaBrewWiring';
++import { recordTeaBrew, teaBrewIsFirst, teaSeasonFriendship } from '../TeaBrewWiring';
+ import type { TeaBrewConfig, TeaRating } from '../../../core/systems/life/TeaBrewing';
+ import type { GiftTag } from '../../../core/dialogue/GiftReactionService';
+ import { openListingBoardNode } from './LifeListingBoardPanel';
+@@ -6210,7 +6210,13 @@ export class LifeProtoScene extends Component {
+             t: this.t, onClose: () => { delete this.pageClosers['LifeTea']; },
+             isFirstBrew: teaBrewIsFirst(port, cfg),
+             guests,
+-            onBrewed: () => recordTeaBrew(port, cfg, cfg.rewards.ok),
++            onBrewed: (guestIds) => {
++                // 本季第一杯給在場武將好感（不分好壞），經 FriendshipService.add 走每季 20 上限；再記泡茶次數
++                const outcome = teaSeasonFriendship(port, cfg, guestIds, (id, delta, reason) => FriendshipService.getInstance().add(id, delta, reason));
++                recordTeaBrew(port, cfg, cfg.rewards.ok);
++                if (outcome === 'granted' && session.hasSaveService) void session.save().catch((error) => console.warn('[LifeTea] save failed', error));
++                return outcome;
++            },
+             onInvite: (guestId, rating) => this.inviteTea(guestId, rating),
+         });
+         this.pageClosers['LifeTea'] = () => { if (root.isValid) root.destroy(); delete this.pageClosers['LifeTea']; };
+diff --git a/assets/scripts/ui/life/cocos/LifeTeaPanel.ts b/assets/scripts/ui/life/cocos/LifeTeaPanel.ts
+index 43d5ae584f..44b7067fb9 100644
+--- a/assets/scripts/ui/life/cocos/LifeTeaPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifeTeaPanel.ts
+@@ -19,6 +19,7 @@ import type { UiBox } from '../../kit/UiKitLogic';
+ import { teaLeafGrid } from '../LifeTeaLeafLayout';
+ import type { UiButtonEvent, UiPopupEvent } from '../../kit/UiKitTypes';
+ import type { Translate } from './LifePanelView';
++import type { TeaSeasonOutcome } from '../TeaBrewWiring';
+ 
+ const CFG = teaJson as unknown as TeaBrewConfig & { titleKey: string; stepKeys: Record<'leaf' | 'water' | 'steep', { titleKey: string; hintKey: string }> };
+ /** 在場可請喝茶的武將（由呼叫端在開面板時列出，最多顯示三位） */
+@@ -29,8 +30,8 @@ export interface LifeTeaPanelOpts {
+     /** 存檔記錄的泡茶次數為 0 時才給新手保底（PROG-2-11993 起改由存檔決定） */
+     isFirstBrew: boolean;
+     guests: TeaGuest[];
+-    /** 出茶結算時呼叫一次，由呼叫端寫進存檔 */
+-    onBrewed: () => void;
++    /** 出茶結算時呼叫一次，由呼叫端寫進存檔；傳入在場可請的武將 id，回傳本季泡茶好感的結果（畫面據此說明） */
++    onBrewed: (guestIds: string[]) => TeaSeasonOutcome;
+     /** 請武將喝茶：回傳反應台詞（呼叫端負責加好感與取句） */
+     onInvite: (guestId: string, rating: TeaRating) => Promise<string>;
+ }
+@@ -53,6 +54,8 @@ export class LifeTeaPanel extends Component {
+     private invited = false;
+     private inviteLine: string | null = null;
+     private invitedName = '';
++    /** 本杯出茶後的本季好感結果；再泡一杯時清掉 */
++    private seasonOutcome: TeaSeasonOutcome | null = null;
+     private nowMs = 0;
+     private guests: TeaGuest[] = [];
+     private popup: UiPopupHandle | null = null;
+@@ -190,6 +193,7 @@ export class LifeTeaPanel extends Component {
+     private restart(): void {
+         this.invited = false;
+         this.inviteLine = null;
++        this.seasonOutcome = null;
+         this.apply(startTea(CFG, Math.random, this.isFirst));
+     }
+ 
+@@ -197,10 +201,11 @@ export class LifeTeaPanel extends Component {
+         const s = this.state;
+         if (s.step === 'water') this.apply(stopTeaWater(CFG, s, this.nowMs));
+         else if (s.step === 'steep') {
++            // 先入帳（本季好感與泡茶次數），再畫結果頁，結果頁才讀得到本季結果
++            this.seasonOutcome = this.opts.onBrewed(this.guests.map((g) => g.id));
+             this.apply(serveTea(CFG, s, this.nowMs));
+             // 新手保底只給第一杯：出茶後本次開啟期間不再保底，並把泡茶次數寫進存檔
+             this.isFirst = false;
+-            this.opts.onBrewed();
+         } else if (s.step === 'result') this.restart();
+     }
+ 
+@@ -240,6 +245,14 @@ export class LifeTeaPanel extends Component {
+         this.layoutAll();
+     }
+ 
++    /** 本季泡茶好感的說明行（結果頁用）；沒有結果就不顯示 */
++    private seasonLine(): string | null {
++        if (this.seasonOutcome === 'granted') return this.tr('life.tea.season.granted', '本季第一杯：在場的人好感 +{0}', String(CFG.seasonFriendship ?? 0));
++        if (this.seasonOutcome === 'no-guest') return this.tr('life.tea.season.noGuest', '本季第一杯，店裡沒有人，好感沒有加');
++        if (this.seasonOutcome === 'used') return this.tr('life.tea.season.used', '本季已泡過茶，好感不再加');
++        return null;
++    }
++
+     /** 文字與動作鈕字樣；版面變動時一起重寫 */
+     private writeTexts(): void {
+         const s = this.state;
+@@ -257,7 +270,8 @@ export class LifeTeaPanel extends Component {
+         put(this.liveLb!, cw * 0.04, ch * 0.5, cw * 0.92, ch * 0.14, this.liveLb!.string, 30);
+         if (result) {
+             const o = s.outcome!;
+-            put(this.resultLb!, cw * 0.04, ch * 0.5, cw * 0.92, ch * 0.14, this.t(o.reward.msgKey), 22);
++            const seasonText = this.seasonLine();
++            put(this.resultLb!, cw * 0.04, ch * 0.5, cw * 0.92, ch * 0.14, seasonText ? `${this.t(o.reward.msgKey)}\n${seasonText}` : this.t(o.reward.msgKey), 22);
+             this.actBtn!.update({ id: 'life.tea.act', role: 'primary', text: { key: 'life.tea.again', zhTW: '再泡一杯' } });
+             if (this.invited) {
+                 wantRow(this.tr('life.tea.invite.done', '已請 {0} 喝茶', this.invitedName));
+diff --git a/i18n-requests/tea-season-1231.json b/i18n-requests/tea-season-1231.json
+new file mode 100644
+index 0000000000..1657ef7489
+--- /dev/null
++++ b/i18n-requests/tea-season-1231.json
+@@ -0,0 +1,26 @@
++{
++  "task": "tea-season-1231",
++  "requests": [
++    {
++      "key": "life.tea.season.granted",
++      "zhTW": "本季第一杯：在場的人好感 +{0}",
++      "screen": "tea_brew",
++      "maxWidth": 22,
++      "note": "泡茶結果頁：本季第一杯出茶後，在場武將各加 {0} 點好感（每季好感上限內）。語氣平實，不提酒。"
++    },
++    {
++      "key": "life.tea.season.noGuest",
++      "zhTW": "本季第一杯，店裡沒有人，好感沒有加",
++      "screen": "tea_brew",
++      "maxWidth": 30,
++      "note": "泡茶結果頁：本季第一杯出茶時店裡沒有可加好感的武將。說明為什麼沒加，不要寫成「未給獎勵」。"
++    },
++    {
++      "key": "life.tea.season.used",
++      "zhTW": "本季已泡過茶，好感不再加",
++      "screen": "tea_brew",
++      "maxWidth": 22,
++      "note": "泡茶結果頁：本季已領過泡茶好感（每季一次），本杯只計泡茶次數。"
++    }
++  ]
++}
+diff --git a/tests/TeaSeasonFriendship.test.ts b/tests/TeaSeasonFriendship.test.ts
+new file mode 100644
+index 0000000000..eba12a58e4
+--- /dev/null
++++ b/tests/TeaSeasonFriendship.test.ts
+@@ -0,0 +1,132 @@
++/**
++ * TeaSeasonFriendship.test.ts — 泡茶每季第一杯好感（+3，在場武將各一次，走每季 20 上限）
++ * 另證明：傭兵好感（MercenaryAffection，每日 +10，上限 60）不進每季 20 上限。
++ */
++import { TestSuite, assert } from './TestRunner';
++import { withFreshSingletons } from './CostCrashRig';
++import * as fs from 'fs';
++import * as path from 'path';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
++import { MercenarySaveBundle } from '../assets/scripts/core/systems/MercenarySaveModel';
++import type { LifeStreetDaySave } from '../assets/scripts/core/life/LifeStreetDay';
++import type { TeaBrewConfig } from '../assets/scripts/core/systems/life/TeaBrewing';
++import { recordTeaBrew, teaSeasonFriendship, TEA_BREW_REASON, type TeaBrewSessionPort } from '../assets/scripts/ui/life/TeaBrewWiring';
++
++const CFG = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/data/life/tea-brewing.json'), 'utf8')) as TeaBrewConfig;
++
++/** 記憶體版泡茶存取埠：次數依季分開存，與 lifeStreetDay 行為相同 */
++function memoryPort(startSeason = 0) {
++    const store: Record<number, Record<string, Record<string, number>>> = {};
++    const state = { season: startSeason };
++    const port: TeaBrewSessionPort = {
++        season: () => state.season,
++        lifeStreetDay: (s: number) => ({ visits: (store[s] ??= {}) } as unknown as LifeStreetDaySave),
++        recordLifeStreetVisit: (s: number, id: string, venue: string, count: number) => {
++            ((store[s] ??= {})[id] ??= {})[venue] = count;
++        },
++    };
++    return { port, state };
++}
++
++/** 記下每次 add 的呼叫，回傳值照實加（不夾）*/
++function recorder() {
++    const calls: Array<{ id: string; delta: number; reason: string }> = [];
++    const add = (id: string, delta: number, reason: string) => { calls.push({ id, delta, reason }); return delta; };
++    return { calls, add };
++}
++
++export function createTeaSeasonFriendshipSuite(): TestSuite {
++    const suite = new TestSuite('TeaSeasonFriendship 泡茶每季第一杯好感');
++
++    suite.test('設定值：每季 3，且不分好壞（評等不進獎勵計算）', () => {
++        assert.equals(3, CFG.seasonFriendship ?? -1);
++    });
++
++    suite.test('本季第一杯：在場每位武將各 +3，理由 tea_brew', () => {
++        const { port } = memoryPort(0);
++        const r = recorder();
++        const out = teaSeasonFriendship(port, CFG, ['g1', 'g2'], r.add);
++        recordTeaBrew(port, CFG, CFG.rewards.ok);
++        assert.equals('granted', out);
++        assert.equals(2, r.calls.length);
++        assert.equals('g1', r.calls[0].id);
++        assert.equals(3, r.calls[0].delta);
++        assert.equals(TEA_BREW_REASON, r.calls[0].reason);
++        assert.equals('g2', r.calls[1].id);
++    });
++
++    suite.test('同一季第二杯不再加，回 used，次數照記', () => {
++        const { port } = memoryPort(0);
++        const r = recorder();
++        teaSeasonFriendship(port, CFG, ['g1'], r.add);
++        recordTeaBrew(port, CFG, CFG.rewards.good);
++        const second = teaSeasonFriendship(port, CFG, ['g1'], r.add);
++        recordTeaBrew(port, CFG, CFG.rewards.bad);
++        assert.equals('used', second);
++        assert.equals(1, r.calls.length);
++        assert.equals(2, port.lifeStreetDay(0).visits['__tea_brew']!['mkt_teahouse']);
++    });
++
++    suite.test('換季後同一位武將又能拿一次', () => {
++        const { port, state } = memoryPort(0);
++        const r = recorder();
++        teaSeasonFriendship(port, CFG, ['g1'], r.add);
++        recordTeaBrew(port, CFG, CFG.rewards.ok);
++        state.season = 1;
++        assert.equals('granted', teaSeasonFriendship(port, CFG, ['g1'], r.add));
++        assert.equals(2, r.calls.length);
++    });
++
++    suite.test('店裡沒人：no-guest、不加；次數仍記（本季之後回 used，這是已知取捨）', () => {
++        const { port } = memoryPort(0);
++        const r = recorder();
++        assert.equals('no-guest', teaSeasonFriendship(port, CFG, [], r.add));
++        recordTeaBrew(port, CFG, CFG.rewards.ok);
++        assert.equals(0, r.calls.length);
++        assert.equals('used', teaSeasonFriendship(port, CFG, ['g1'], r.add));
++    });
++
++    suite.test('經 FriendshipService：每季 20 上限夾住，超出部分不加', () => withFreshSingletons(async () => {
++        const session = new GameSession(1);
++        FriendshipService.getInstance().add('g1', 19, 't');
++        const { port } = memoryPort(0);
++        const add = (id: string, delta: number, reason: string) => FriendshipService.getInstance().add(id, delta, reason);
++        assert.equals('granted', teaSeasonFriendship(port, CFG, ['g1', 'g2'], add));
++        assert.equals(20, FriendshipService.getInstance().get('g1'));
++        assert.equals(0, session.seasonFriendshipRoom('g1'));
++        assert.equals(3, FriendshipService.getInstance().get('g2'));
++        assert.equals(17, session.seasonFriendshipRoom('g2'));
++    }));
++
++    suite.test('經 FriendshipService：同季第二杯不動好感', () => withFreshSingletons(async () => {
++        const session = new GameSession(1);
++        const { port } = memoryPort(0);
++        const add = (id: string, delta: number, reason: string) => FriendshipService.getInstance().add(id, delta, reason);
++        teaSeasonFriendship(port, CFG, ['g1'], add);
++        recordTeaBrew(port, CFG, CFG.rewards.ok);
++        teaSeasonFriendship(port, CFG, ['g1'], add);
++        assert.equals(3, FriendshipService.getInstance().get('g1'));
++        assert.equals(17, session.seasonFriendshipRoom('g1'));
++    }));
++
++    suite.test('傭兵好感不進每季 20 上限：每日 +10 推到 60，好感與本季額度都不動', () => withFreshSingletons(async () => {
++        const session = new GameSession(1);
++        const bundle: MercenarySaveBundle = {
++            mercenaries: [{ uid: 'merc-1', daysLeft: 6, bond: 0, status: 'Trial', generalId: 'gen-1', affection: 0 }],
++            upkeep: [{ uid: 'merc-1', status: 'Active', unpaidDays: 0, frozenDaysLeft: 0 }],
++            cooldowns: [],
++        };
++        session.setMercenaries(bundle);
++        for (let day = 0; day < 6; day++) await session.advanceMercenaryDay();
++        assert.equals(60, session.mercenaries.mercenaries[0].affection!);
++        assert.equals(0, FriendshipService.getInstance().get('gen-1'));
++        assert.equals(20, session.seasonFriendshipRoom('gen-1'));
++        // 反證：同一位武將的一般好感仍照上限走
++        FriendshipService.getInstance().add('gen-1', 25, 't');
++        assert.equals(20, FriendshipService.getInstance().get('gen-1'));
++        assert.equals(0, session.seasonFriendshipRoom('gen-1'));
++    }));
++
++    return suite;
++}
