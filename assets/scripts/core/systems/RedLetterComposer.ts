@@ -186,7 +186,8 @@ export interface RedLetterComposedLine {
 export interface RedLetterComposeResult {
     personId: string;
     seq: number;
-    mode: 'main' | 'composed';
+    /** main 主線；composed 六段拼信；note 短箋（固定兩句，不走六段） */
+    mode: 'main' | 'composed' | 'note';
     lines: RedLetterComposedLine[];
     /** 信文：段落以換行相接，已替換所有佔位符 */
     text: string;
@@ -1152,6 +1153,152 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         habitKind: null,
         mentioned: memoryEvent !== null || majorPicked !== null || recentPicked,
     };
+}
+
+// ───────── 短箋（獨立類型；不是拼信，不走六段） ─────────
+
+/** 短箋句：恰好一個句末標點、句末為「。」或「！」、無問號、無任何 {代號}（含表情）、無佔位 */
+export function isSingleNoteSentence(text: string): boolean {
+    const marks = text.match(/[。！？]/g) ?? [];
+    return marks.length === 1 && /[。！]$/.test(text.trim()) && text.indexOf('？') < 0 && !/\{[^}]*\}/.test(text) && text.indexOf('待 Antigravity 補') < 0;
+}
+
+/** 短箋態度：冷淡只用 cold；其餘態度用同態度句或無標籤句（與拼信 attOk 同規則，不退到別的態度） */
+function noteAttOk(s: RedLetterSegmentEntry, level: RedLetterAttitudeLevel): boolean {
+    if (level === 'cold') return s.attitude === 'cold';
+    return !s.attitude || s.attitude === 'any' || s.attitude === level;
+}
+
+interface NotePick {
+    slot: 'major' | 'recent' | 'status' | 'close';
+    id: string;
+    text: string;
+    reason: string;
+    ref?: RedLetterInteractionRef;
+}
+
+/**
+ * 短箋：固定兩句（不開場、不問句、不回法）。
+ * 第一句：大事句（有待提大事就必寫，沒有專屬句用通用事實句）；沒有大事則最近互動句；再沒有則近況句。
+ * 第二句：同態度的收尾句（people.close 中 attitude 與本封態度相同者）。
+ * 呼叫端須先有 attitude；沒有態度丟錯（短箋只跟態度第二版走）。
+ */
+export function composeShortNote(input: RedLetterComposeInput): RedLetterComposeResult {
+    const { content, situation, recent, rng } = input;
+    const att = input.attitude;
+    if (!att) throw new Error('red-letter: 短箋需要態度');
+    const level = att.level;
+    const pid = situation.personId;
+    const people = content.segments.people[pid];
+    if (!people) throw new Error(`red-letter: no segment pool for ${pid}`);
+    const extras = content.segments.extras?.[pid] ?? { major: [], habit: [] };
+    const trust = computeRedLetterTrust(situation.trust, input.history, content);
+    const major = input.major ?? null;
+    const seasonalMajor = major && (major.ageDays ?? 0) <= MAJOR_THIS_SEASON_DAYS ? major : null;
+    const quiet = major !== null && MAJOR_NO_JOKE.has(major.kind);
+    const recentIds = new Set<string>();
+    for (const group of recent.slice(-RECENT_WINDOW)) for (const id of group) recentIds.add(id);
+    const forbid = forbiddenTopics(input);
+    const renderSeason = (t: string): string => t.split('{seasonWord}').join(content.segments.seasonWords[situation.season] ?? '');
+    // 短箋句：代入季節詞、拿掉表情代號、只取第一句（一句的句子原樣；多句的取首句）
+    const clean = (t: string): string => firstSentence(renderSeason(t).replace(EMO_TOKEN_RE, ''));
+    const fits = (s: RedLetterSegmentEntry): boolean => {
+        if (!isLive(s) || !isSingleNoteSentence(clean(s.text))) return false;
+        if (recentIds.has(s.id) || !noteAttOk(s, level)) return false;
+        if (isHotText(s.text) && level !== 'friendly' && level !== 'close') return false;
+        if (isRomanceLine(s.text) && !ROMANCE_LINES_ENABLED) return false;
+        if (isIntimateLine(s.text, level)) return false;
+        if (s.season && s.season !== 'any' && s.season !== situation.season) return false;
+        if (s.trustRange && (trust < s.trustRange[0] || trust > s.trustRange[1])) return false;
+        if (s.tone === 'tender' && trust < content.segments.trust.tenderMin) return false;
+        if (s.noWhenMajor && seasonalMajor) return false;
+        if (quiet && !quietOkForNoJoke(s)) return false;
+        if (moodConflict(s.text, situation.mood) || !moodNeutralOk(s, situation.mood)) return false;
+        if (situation.mood === 'low' && s.tone === 'lively') return false;
+        if (hasWrongSeasonWord(s.text, situation.season, content.segments.seasonWords)) return false;
+        if (topicsOfText(s.text).some((t) => forbid.has(t))) return false;
+        return true;
+    };
+
+    // 第一句：大事 → 最近互動 → 近況
+    let first: NotePick | null = null;
+    const recentLine = level !== 'cold' ? recentInteractionLine(input.lastInteraction) : null;
+    if (major) {
+        const own = extras.major.filter((s) => s.major === major.kind && fits(s));
+        const generic: RedLetterSegmentEntry = { id: `major.generic.${major.kind}`, tone: 'calm', text: GENERIC_MAJOR_LINES[major.kind], major: major.kind };
+        const seg = own.length > 0 ? pick(own, rng) : generic;
+        first = { slot: 'major', id: seg.id, text: clean(seg.text), reason: `重大事件=${major.kind}（發生於第 ${major.day} 日；短箋第一句必寫）` };
+    } else if (recentLine) {
+        const kind = input.lastInteraction!.kind;
+        const reasonText = `最近互動=${kind}（${recentLine.near ? '30 天內' : '30 天以上、四季內'}；短箋第一句）`;
+        const pool = recentVariantsOf(content, pid, level, kind);
+        if (pool.length === 0) {
+            // 沒有句池：用固定句（與拼信同一條退路）
+            const id = `recent.${kind}.${recentLine.near ? 'near' : 'far'}`;
+            if (!recentIds.has(id)) first = { slot: 'recent', id, text: recentLine.text, reason: reasonText, ref: recentLine.ref };
+        } else {
+            // 句池有句但近 8 封都用過：不重複，本封改近況句（不退固定句，免得稽核綁定對不上）
+            const fresh = pool.filter((v) => !recentIds.has(v.id) && isSingleNoteSentence(v.text));
+            if (fresh.length > 0) {
+                const v = pick(fresh, rng);
+                first = { slot: 'recent', id: v.id, text: v.text, reason: reasonText, ref: recentLine.ref };
+            }
+        }
+    }
+    if (!first) {
+        const cands = people.status.filter(fits);
+        if (cands.length === 0) throw new Error(`red-letter: empty note slot ${pid}/status`);
+        const seg = pick(cands, rng);
+        first = { slot: 'status', id: seg.id, text: clean(seg.text), reason: '近況（沒有大事、沒有最近互動；短箋第一句）' };
+    }
+
+    // 第二句：同態度收尾（attitude 必須與本封態度完全相同）
+    const closes = people.close.filter((s) => s.attitude === level && fits(s));
+    if (closes.length === 0) throw new Error(`red-letter: empty note slot ${pid}/close`);
+    const closeSeg = pick(closes, rng);
+    const second: NotePick = { slot: 'close', id: closeSeg.id, text: clean(closeSeg.text), reason: `同態度收尾（${level}）` };
+
+    const lines: RedLetterComposedLine[] = [first, second].map((p) => ({
+        slot: p.slot,
+        segId: p.id,
+        text: p.text,
+        reason: p.reason,
+        ...(p.ref ? { interactionRef: p.ref } : {}),
+    }));
+    return {
+        personId: pid,
+        seq: situation.seq,
+        mode: 'note',
+        lines,
+        text: lines.map((l) => l.text).join('\n'),
+        usedEvents: [],
+        segIds: lines.map((l) => l.segId),
+        choices: [],
+        trust,
+        kinds: allowedRedLetterKinds(situation.playerAge, situation.personAge),
+        recentRelaxed: 0,
+        toneFallback: 0,
+        attitude: level,
+        attitudeReasons: att.reasons,
+        plan: topicPlanFor(level),
+        postponed: false,
+        majorKey: major ? major.key : null,
+        habitKind: null,
+        mentioned: first.slot === 'major' || first.slot === 'recent',
+    };
+}
+
+/**
+ * 正常信拼不出來（必有段池不夠等）才改寫短箋；拼得出來一律寫正常信。
+ * 短箋只需態度（沒有態度就照常丟錯）。超過 5% 代表缺句，要補句，不是拿來分配。
+ */
+export function composeLetterWithNoteFallback(input: RedLetterComposeInput): RedLetterComposeResult {
+    try {
+        return composeRedLetter(input);
+    } catch (e) {
+        if (!input.attitude) throw e;
+        return composeShortNote(input);
+    }
 }
 
 // ───────── 入口 ─────────

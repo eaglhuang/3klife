@@ -3501,6 +3501,74 @@
           ],
           "attitude": "close",
           "source68": "closeDaily12.closing"
+        },
+        {
+          "id": "seg.hyy.cls.cold.gen.1",
+          "tone": "calm",
+          "text": "話就說到這裡，各自保重。",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "gentle",
+            "dry_humor",
+            "warm"
+          ],
+          "attitude": "cold"
+        },
+        {
+          "id": "seg.hyy.cls.cold.gen.2",
+          "tone": "calm",
+          "text": "先這樣，我這邊還有事要忙。",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "gentle",
+            "dry_humor",
+            "warm"
+          ],
+          "attitude": "cold"
+        },
+        {
+          "id": "seg.hyy.cls.cold.gen.3",
+          "tone": "calm",
+          "text": "信就寫到這兒，不必急著回。",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "gentle",
+            "dry_humor",
+            "warm"
+          ],
+          "attitude": "cold"
+        },
+        {
+          "id": "seg.hyy.cls.cold.gen.4",
+          "tone": "calm",
+          "text": "就此擱筆，你保重。",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "gentle",
+            "dry_humor",
+            "warm"
+          ],
+          "attitude": "cold"
         }
       ]
     },
@@ -6964,6 +7032,74 @@
             "warm",
             "tender"
           ]
+        },
+        {
+          "id": "seg.ssx.cls.cold.gen.1",
+          "tone": "calm",
+          "text": "話就說到這裡，各自保重。",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "gentle",
+            "dry_humor",
+            "warm"
+          ],
+          "attitude": "cold"
+        },
+        {
+          "id": "seg.ssx.cls.cold.gen.2",
+          "tone": "calm",
+          "text": "先這樣，我這邊還有事要忙。",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "gentle",
+            "dry_humor",
+            "warm"
+          ],
+          "attitude": "cold"
+        },
+        {
+          "id": "seg.ssx.cls.cold.gen.3",
+          "tone": "calm",
+          "text": "信就寫到這兒，不必急著回。",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "gentle",
+            "dry_humor",
+            "warm"
+          ],
+          "attitude": "cold"
+        },
+        {
+          "id": "seg.ssx.cls.cold.gen.4",
+          "tone": "calm",
+          "text": "就此擱筆，你保重。",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "gentle",
+            "dry_humor",
+            "warm"
+          ],
+          "attitude": "cold"
         }
       ]
     }

@@ -10,7 +10,7 @@
  */
 import type { RedLetterEntry } from './RedLetterLogic';
 import {
-    composeRedLetter,
+    composeLetterWithNoteFallback,
     type RedLetterComposeInput,
     type RedLetterComposeResult,
     type RedLetterContent,
@@ -20,6 +20,7 @@ import {
     type RedLetterSituation,
 } from './RedLetterComposer';
 import type { RedLetterInteraction } from './RedLetterLogic';
+import { computeAttitude, hasRecentInteraction, lastInteractionDayOf, lastInteractionOf } from './RedLetterAttitude';
 
 /** 與 RED_LETTER_UI_ENABLED 同層的旗標；內容審過、接線驗過才改 true */
 export const RED_LETTER_BRIDGE_ENABLED: boolean = false;
@@ -36,6 +37,8 @@ export interface RedLetterGameSource {
     /** 年齡；沒有年齡資料回 null（由 resolveAgeForRomance 處理，30 不特別對待） */
     age(personId: string): number | null;
     playerAge(): number | null;
+    /** 今天第幾日（態度與最近互動的距今天數用） */
+    today(): number;
 }
 
 /** 互動紀錄 → 往事種類（去重、保持出現順序） */
@@ -87,5 +90,24 @@ export function composeFromGame(
 ): RedLetterComposeResult | null {
     const situation = buildSituationFromGame(src, content, personId, seq, enabled);
     if (!situation) return null;
-    return composeRedLetter({ content, situation, history, recent, rng });
+    // 遊戲端一律帶態度（關係與最近互動算出）；算不出來（沒有互動資料等）用「普通」
+    const today = src.today();
+    const ints = src.interactions(personId);
+    const lastDay = lastInteractionDayOf(ints, today);
+    const computable = Number.isFinite(situation.friendship) && Number.isFinite(situation.trust);
+    // 算不出來（數值非有限）＝預設普通：交情 100、信任 49、無互動即為普通（見 RedLetterAttitude 分界測試）
+    const attitude = !computable
+        ? computeAttitude({ friendship: 100, trust: 49, mood: 'normal', lastInteractionDay: null, today })
+        : computeAttitude({ friendship: situation.friendship, trust: situation.trust, mood: situation.mood, lastInteractionDay: lastDay, today });
+    const last = lastInteractionOf(ints, today);
+    return composeLetterWithNoteFallback({
+        content,
+        situation,
+        history,
+        recent,
+        rng,
+        attitude,
+        lastInteraction: last ? { kind: last.kind, ago: today - last.day, id: last.id, day: last.day } : null,
+        hasRecentInteraction: hasRecentInteraction(ints, today),
+    });
 }

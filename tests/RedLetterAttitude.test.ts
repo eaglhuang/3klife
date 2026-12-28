@@ -22,6 +22,9 @@ import {
 } from '../assets/scripts/core/systems/RedLetterAttitude';
 import {
     composeRedLetter,
+    composeShortNote,
+    composeLetterWithNoteFallback,
+    isSingleNoteSentence,
     closeTierFirst,
     majorCandidates,
     makeRedLetterRng,
@@ -792,6 +795,147 @@ export function createRedLetterAttitudeSuite(): TestSuite {
         for (const r of all) assert.equals(18, r.minAge, '每句需標滿 18 歲');
         const pools = JSON.stringify(CONTENT.segments.extras) + JSON.stringify(CONTENT.segments.people);
         for (const r of all) assert.isFalse(pools.indexOf(r.text) >= 0, '愛慕句不得出現在一般句池');
+    });
+
+    // ───── 短箋（獨立類型：固定兩句，大事優先，同態度收尾，無開場無問句） ─────
+    const NOTE_LEVELS: Array<'cold' | 'normal' | 'friendly' | 'close'> = ['cold', 'normal', 'friendly', 'close'];
+    const NOTE_ATT = {
+        cold: computeAttitude(attInput({ friendship: 0, trust: 0, lastInteractionDay: null })),
+        normal: computeAttitude(attInput({ friendship: 100, trust: 49 })),
+        friendly: computeAttitude(attInput({ friendship: 100, trust: 50 })),
+        close: computeAttitude(attInput({ friendship: 100, trust: 100, lastInteractionDay: 95 })),
+    };
+    const NOTE_TRUST = { cold: 0, normal: 49, friendly: 50, close: 100 };
+    const NOTE_MAJOR = { kind: 'battle-win' as RedLetterMajorKind, day: 90, key: 'battle-win@90', ageDays: 10 };
+    const NOTE_RECENT = { kind: 'gift' as const, ago: 5, id: 'ix1', day: 95 };
+    function noteWith(personId: string, level: 'cold' | 'normal' | 'friendly' | 'close', seed: number, extra: Partial<RedLetterComposeInput>): RedLetterComposeResult {
+        return composeShortNote({
+            content: CONTENT,
+            // 基礎信任與態度一致（冷淡句池只收 trust 0～20，同拼信的信任區間規則）
+            situation: { ...situationOf(personId, 20, []), trust: NOTE_TRUST[level] },
+            history: [] as RedLetterEntry[],
+            recent: [],
+            rng: makeRedLetterRng(seed),
+            attitude: NOTE_ATT[level],
+            ...extra,
+        });
+    }
+    function sentenceMarks(t: string): number {
+        return (t.match(/[。！？]/g) ?? []).length;
+    }
+    function segAttitude(personId: string, slot: 'close' | 'status', id: string): string | undefined {
+        const pool = CONTENT.segments.people[personId][slot];
+        return pool.find((s) => s.id === id)?.attitude;
+    }
+
+    suite.test('短箋：段數與改寫、句數規則 — 有大事、最近互動、近況三種組合都剛好兩句、每句一個句末標點', () => {
+        for (const pid of ['huang_yueying', 'sun_shangxiang']) {
+            for (const level of NOTE_LEVELS) {
+                for (let seed = 1; seed <= 25; seed++) {
+                    const variants: Array<Partial<RedLetterComposeInput>> = [
+                        { major: NOTE_MAJOR },
+                        { lastInteraction: NOTE_RECENT },
+                        {},
+                    ];
+                    for (const extra of variants) {
+                        const r = noteWith(pid, level, seed, extra);
+                        assert.equals('note', r.mode, `${pid}/${level} 應為短箋`);
+                        assert.equals(2, r.lines.length, `${pid}/${level} seed ${seed} 應剛好兩句`);
+                        for (const ln of r.lines) {
+                            assert.isTrue(isSingleNoteSentence(ln.text), `單句：${ln.text}`);
+                            assert.equals(1, sentenceMarks(ln.text), `每段一個句末標點：${ln.text}`);
+                        }
+                        assert.equals(2, sentenceMarks(r.text), `整封共兩個句末標點：${r.text}`);
+                    }
+                }
+            }
+        }
+    });
+
+    suite.test('短箋：態度一致 — 收尾句的態度與本封態度相同；冷淡整封只用冷淡句', () => {
+        for (const pid of ['huang_yueying', 'sun_shangxiang']) {
+            for (const level of NOTE_LEVELS) {
+                for (let seed = 1; seed <= 25; seed++) {
+                    const r = noteWith(pid, level, seed, { major: seed % 2 ? NOTE_MAJOR : null, lastInteraction: seed % 3 ? NOTE_RECENT : null });
+                    const close = r.lines[1];
+                    assert.equals('close', close.slot, '第二句必為收尾');
+                    assert.equals(level, segAttitude(pid, 'close', close.segId), `收尾句態度需為 ${level}：${close.segId}`);
+                    if (level === 'cold') {
+                        for (const ln of r.lines) {
+                            if (ln.segId.indexOf('major.generic.') === 0) continue;
+                            if (ln.slot === 'status') assert.equals('cold', segAttitude(pid, 'status', ln.segId), `冷淡近況句需為 cold：${ln.segId}`);
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    suite.test('短箋：有大事必寫，且大事優先放第一句（各態度、多種子）', () => {
+        for (const pid of ['huang_yueying', 'sun_shangxiang']) {
+            for (const level of NOTE_LEVELS) {
+                for (let seed = 1; seed <= 25; seed++) {
+                    const r = noteWith(pid, level, seed, { major: NOTE_MAJOR, lastInteraction: NOTE_RECENT });
+                    assert.equals('major', r.lines[0].slot, `${pid}/${level} seed ${seed} 有大事應為第一句`);
+                    assert.equals(NOTE_MAJOR.key, r.majorKey, '大事鍵需記錄');
+                    assert.isTrue(r.lines[0].text.length > 0, '大事句不可空');
+                }
+            }
+        }
+    });
+
+    suite.test('短箋：沒有大事時第一句為最近互動句（近四季內），否則近況句；冷淡不用最近互動', () => {
+        for (const pid of ['huang_yueying', 'sun_shangxiang']) {
+            for (const level of ['normal', 'friendly', 'close'] as const) {
+                const r = noteWith(pid, level, 3, { lastInteraction: NOTE_RECENT });
+                assert.equals('recent', r.lines[0].slot, `${pid}/${level} 應為最近互動句`);
+                assert.isTrue(!!r.lines[0].interactionRef, '最近互動句需綁定紀錄');
+                const none = noteWith(pid, level, 3, {});
+                assert.equals('status', none.lines[0].slot, `${pid}/${level} 沒大事、沒互動應為近況句`);
+            }
+            const cold = noteWith(pid, 'cold', 3, { lastInteraction: NOTE_RECENT });
+            assert.equals('status', cold.lines[0].slot, '冷淡不寫最近互動句');
+        }
+    });
+
+    suite.test('短箋：無開場、無問句、無回法、無往事段；也不帶表情代號', () => {
+        for (const pid of ['huang_yueying', 'sun_shangxiang']) {
+            for (const level of NOTE_LEVELS) {
+                for (let seed = 1; seed <= 25; seed++) {
+                    const r = noteWith(pid, level, seed, { major: seed % 2 ? NOTE_MAJOR : null, lastInteraction: NOTE_RECENT, hasRecentInteraction: true });
+                    for (const ln of r.lines) {
+                        assert.isFalse(['open', 'question', 'reply', 'memory', 'body'].indexOf(ln.slot) >= 0, `不得有 ${ln.slot} 段`);
+                    }
+                    assert.isFalse(r.text.indexOf('？') >= 0, `不得有問句：${r.text}`);
+                    assert.isFalse(/\{[^}]*\}/.test(r.text), `不得帶代號：${r.text}`);
+                    assert.equals(0, r.usedEvents.length, '短箋不提往事');
+                }
+            }
+        }
+    });
+
+    suite.test('短箋：只在正常信拼不出來時才寫；拼得出來寫正常信；沒有態度拼不出來就丟錯', () => {
+        const normal = composeLetterWithNoteFallback({ content: CONTENT, situation: situationOf('huang_yueying', 9, []), history: [], recent: [], rng: makeRedLetterRng(2), attitude: NOTE_ATT.normal });
+        assert.equals('composed', normal.mode, '拼得出來應為正常信');
+        // 把必有的開頭池清空：正常信拼不出來，改寫短箋
+        const broken = fakeLiveContent();
+        broken.segments.people.huang_yueying.open = [];
+        const fb = composeLetterWithNoteFallback({ content: broken, situation: situationOf('huang_yueying', 9, []), history: [], recent: [], rng: makeRedLetterRng(2), attitude: NOTE_ATT.normal });
+        assert.equals('note', fb.mode, '拼不出來應改寫短箋');
+        assert.equals(2, fb.lines.length, '短箋仍剛好兩句');
+        let threwNoAtt = false;
+        try { composeLetterWithNoteFallback({ content: broken, situation: situationOf('huang_yueying', 9, []), history: [], recent: [], rng: makeRedLetterRng(2) }); } catch { threwNoAtt = true; }
+        assert.isTrue(threwNoAtt, '無態度且拼不出來應丟錯');
+    });
+
+    suite.test('短箋：沒有態度不組（丟錯）', () => {
+        let threw = false;
+        try {
+            composeShortNote({ content: CONTENT, situation: situationOf('huang_yueying', 20, []), history: [], recent: [], rng: makeRedLetterRng(1) });
+        } catch {
+            threw = true;
+        }
+        assert.isTrue(threw, '無態度應丟錯');
     });
 
     return suite;

@@ -9,6 +9,14 @@
  *   repeatWithinWindow 近 2 封內重複用過的段落（放寬不重複時才會發生；應為 0）
  *   emptySegment     空段（段落文字為空或段數不是 6）。日常信：開頭（或大事段）、近況或最近互動、結尾俱全（總PM 12/29 裁定②）
  *   leftoverPlaceholder 留有未替換的佔位符（emoji 代號除外）
+ *
+ * 檢查項目（短箋，總PM 第一批；獨立類型，不套一般信的空段檢查）：
+ *   noteSentence     短箋剛好兩句（每句恰一個句末標點、句末為「。」或「！」、無問號）
+ *   noteOrder        第一句：有大事必為大事句；沒有大事且近四季有互動為最近互動句（句池用盡則為近況句）；沒有則近況句。第二句必為收尾（close）。不得有開場、問句、回法、往事段
+ *   noteAtt          態度一致：收尾句 attitude 與本封態度完全相同；其餘句冷淡只用 cold、其他態度用同態度或無標籤句
+ *   noteMajorMissed  有待提大事卻沒有大事句
+ *   noteRepeat       短箋句在近 8 封內重複用過
+ *   短箋占比（noteLetters／letters）上限 5%：短箋只在正常信拼不出來時才寫（composeLetterWithNoteFallback）；超過即失敗＝缺句，要補句
  *   recentRelaxed／toneFallback 放寬次數（應為 0）
  *
  * 檢查項目（態度第二版，withAtt 時啟用；三條硬檢查＋附加）：
@@ -67,6 +75,11 @@ function boundReactOf(prevH) {
     return (prevH.allReacts && prevH.allReacts[prevH.choice]) || null;
 }
 
+/** 短箋句：恰一個句末標點、句末為「。」或「！」、無問號（短箋自己的規則，不沿用一般信的段數檢查） */
+function noteOneSentence(t) {
+    return (t.match(/[。！？]/g) || []).length === 1 && /[。！]$/.test(t) && t.indexOf('？') < 0;
+}
+
 function lcg(seed) {
     let s = seed >>> 0;
     return () => {
@@ -80,6 +93,13 @@ function run(total, seqFor, label, withAtt) {
     const bundle = build.evalCoreBundle(build.buildCoreBundle());
     const core = bundle.composer;
     const att = bundle.attitude;
+    const RED_WINDOW = bundle.logic.RED_LETTER_WINDOW_DAYS;
+    // 段落 id → 態度標籤（短箋態度一致檢查用；只看人物池與大事池）
+    const attById = {};
+    for (const pid of PERSONS) {
+        for (const slot of Object.keys(content.segments.people[pid])) for (const x of content.segments.people[pid][slot]) attById[x.id] = x.attitude;
+        for (const x of (content.segments.extras?.[pid]?.major || [])) attById[x.id] = x.attitude;
+    }
     const r = lcg(label === 'composed' ? 500500 : 600600);
     const segs = content.segments;
     const toneOf = {};
@@ -98,6 +118,7 @@ function run(total, seqFor, label, withAtt) {
         replyWithoutPrev: 0, toneTableMiss: 0, placeholderOut: 0,
         sameEventRetold12: 0, heatMisplaced: 0, banWord: 0, spaceAfterPeriod: 0, unboundReply: 0,
         sameEventRetold: 0, gapNoSentence: 0, gapMajorNoSentence: 0,
+        noteLetters: 0, noteSentence: 0, noteAtt: 0, noteOrder: 0, noteMajorMissed: 0, noteRepeat: 0,
     };
     const state = {};
     for (const pid of PERSONS) state[pid] = { history: [], recent: [] };
@@ -173,7 +194,7 @@ function run(total, seqFor, label, withAtt) {
         const expected = extra.expected === undefined ? null : extra.expected;
         delete extra.expected;
         let res;
-        try { res = core.composeRedLetter({
+        try { res = core.composeLetterWithNoteFallback({
             content, situation, history, recent: st.recent, rng: core.makeRedLetterRng(i * 7919 + 17), ...extra,
         }); } catch (e) { c.skipped++; if (process.env.AUDIT_DEBUG && c.skipped <= 3) process.stderr.write(`SKIP ${label} ${pid} ${String(e && e.message).slice(0, 160)}\n`); continue; }
         c.letters++;
@@ -270,8 +291,39 @@ function run(total, seqFor, label, withAtt) {
             const hasSentence = (k) => content.segments.people[pid].memory.some((s) => s.event === k && s.text.indexOf(PLACEHOLDER) < 0 && (res.attitude !== 'cold' || s.attitude === 'cold') && (!quiet || core.quietOkForNoJoke(s)));
             const pending = pendingAll.filter((k) => hasSentence(k));
             if (pendingAll.length > pending.length) { c.gapNoSentence++; if (process.env.AUDIT_DEBUG) process.stderr.write(`GAPMEM ${label} ${pid} att=${res.attitude} quiet=${quiet} missing=${pendingAll.filter((k) => !hasSentence(k))}\n`); }
-            if (pending.length > 0 && !res.usedEvents.some((k) => pending.indexOf(k) >= 0) && !res.postponed) { c.mentionMiss++; if (process.env.AUDIT_DEBUG) process.stderr.write(`MISS ${label} ${pid} seq=${seq} att=${res.attitude} pending=${pending} used=${res.usedEvents} mode=${res.mode}\n`); }
+            if (pending.length > 0 && res.mode !== 'note' && !res.usedEvents.some((k) => pending.indexOf(k) >= 0) && !res.postponed) { c.mentionMiss++; if (process.env.AUDIT_DEBUG) process.stderr.write(`MISS ${label} ${pid} seq=${seq} att=${res.attitude} pending=${pending} used=${res.usedEvents} mode=${res.mode}\n`); }
             if (res.attitude && res.attitude !== 'cold' && !(content.segments.mainAttitude?.[pid]?.[res.attitude]?.open || '').length) c.mainAttPending++;
+        }
+
+        if (res.mode === 'note') {
+            // 短箋：自己的規則（剛好兩句、態度一致、有大事必寫、無開場無問句）；不套一般信的空段、語氣鏈、往事檢查
+            c.noteLetters++;
+            const lv = res.attitude;
+            const lastI = extra.lastInteraction;
+            const kindN = lastI ? lastI.kind : null;
+            const recentWin = new Set();
+            for (const g of st.recent.slice(-RECENT_N)) for (const id of g) recentWin.add(id);
+            const variantIds = kindN ? (segs.recentLines?.[pid]?.[lv]?.[kindN] || []).map((_, k) => `recent.${PERSON_PREFIX[pid]}.${lv}.${kindN}.${k + 1}`) : [];
+            const fixedId = kindN ? `recent.${kindN}.${lastI.ago <= 30 ? 'near' : 'far'}` : '';
+            const recentEligible = lv !== 'cold' && !!lastI && lastI.ago >= 0 && lastI.ago <= RED_WINDOW && typeof lastI.id === 'string' && typeof lastI.day === 'number';
+            const poolGone = variantIds.length > 0 ? variantIds.every((id) => recentWin.has(id)) : recentWin.has(fixedId);
+            const expectFirst = major ? 'major' : (recentEligible && !poolGone ? 'recent' : 'status');
+            const L0 = res.lines[0];
+            const L1 = res.lines[1];
+            if (res.lines.length !== 2 || !L0 || !L1 || res.lines.some((l) => !noteOneSentence(l.text))) c.noteSentence++;
+            if (!L0 || L0.slot !== expectFirst || !L1 || L1.slot !== 'close') c.noteOrder++;
+            if (res.lines.some((l) => ['open', 'question', 'reply', 'memory', 'body'].indexOf(l.slot) >= 0)) c.noteOrder++;
+            if (major && !res.lines.some((l) => l.slot === 'major')) c.noteMajorMissed++;
+            const attOkLine = (ln) => {
+                if (ln.slot === 'close') return attById[ln.segId] === lv;
+                if (ln.segId.indexOf('major.generic.') === 0) return true;
+                if (ln.slot === 'recent') return ln.segId.indexOf('.' + lv + '.') >= 0 || /^recent\.(work|gift|battle|festival)\.(near|far)$/.test(ln.segId);
+                if (lv === 'cold') return attById[ln.segId] === 'cold';
+                const a = attById[ln.segId];
+                return a === undefined || a === 'any' || a === lv;
+            };
+            if (res.lines.some((l) => !attOkLine(l))) c.noteAtt++;
+            if (res.lines.some((l) => st.recent.slice(-RECENT_N).some((g) => g.indexOf(l.segId) >= 0))) c.noteRepeat++;
         }
 
         if (res.mode === 'main') {
@@ -286,7 +338,7 @@ function run(total, seqFor, label, withAtt) {
                     if (!res.lines.some((l) => l.slot === 'attitude-close')) c.attOpenClose++;
                 }
             }
-        } else {
+        } else if (res.mode === 'composed') {
             if (withAtt && res.attitude === 'cold') {
                 c.coldLetters++;
                 if (res.lines.length > 2 || res.lines.some((l) => l.slot === 'question' || l.slot === 'reply')) c.coldViolation++;
@@ -361,6 +413,7 @@ function main() {
     const composedLegacy = run(500, (r, n) => 7 + n, 'composed', false);
     const mainLine = run(500, (r) => 1 + Math.floor(r() * 6), 'main', true);
     const out = { composed500: composed, composedLegacy500: composedLegacy, mainLine500: mainLine };
+    out.shortNoteRatio = { notes: composed.noteLetters, letters: composed.letters, ratio: +(composed.noteLetters / Math.max(1, composed.letters)).toFixed(4), limit: 0.05 };
     const seasonStatic = seasonCheck.checkSeasonWords(build.readContent()).errors.length;
     out.seasonStaticErrors = seasonStatic;
     process.stdout.write(JSON.stringify(out, null, 2) + '\n');
@@ -370,6 +423,8 @@ function main() {
         || [composedLegacy, composed, mainLine].some((x) => x.placeholderOut || x.ghostMemory || x.toneConflict || x.duplicateInLetter
             || x.repeatWithinWindow || x.emptySegment || x.leftoverPlaceholder || x.seasonMismatch)
         || [composed, mainLine].some((x) => hard.some((k) => x[k] > 0))
+        || [composed].some((x) => x.noteSentence > 0 || x.noteAtt > 0 || x.noteOrder > 0 || x.noteMajorMissed > 0 || x.noteRepeat > 0)
+        || composed.noteLetters / Math.max(1, composed.letters) > 0.05
         || [composedLegacy, composed, mainLine].some((x) => x.toneTableMiss > 0)
         || [composed, mainLine].some((x) => ['sameEventRetold', 'sameEventRetold12', 'heatMisplaced', 'banWord', 'spaceAfterPeriod', 'unboundReply'].some((k) => x[k] > 0));
     process.exit(bad ? 1 : 0);
