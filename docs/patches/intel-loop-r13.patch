@@ -1,0 +1,600 @@
+diff --git a/assets/resources/data/world-stage/intel-purchase.json b/assets/resources/data/world-stage/intel-purchase.json
+index 07395b1d26..562f31f033 100644
+--- a/assets/resources/data/world-stage/intel-purchase.json
++++ b/assets/resources/data/world-stage/intel-purchase.json
+@@ -2,6 +2,10 @@
+   "version": 2,
+   "$note": "情報購買檔位（PROG-2-11359；25／60／120 為 2026-12-28 裁定）。cost＝銀兩；presenceAccuracy＝「下一季有沒有動靜」說得準的比例；accuracy＝方向說得準的比例；detail＝presence 只答有無動靜、direction 給方向、targets 給對象與件數。同季同國結果固定，重買不會洗出新結果。",
+   "currency": "silver",
++  "rumor": {
++    "$note": "假消息（暫定值，之後整體重算）。cost＝銀兩；believeChance＝對方信的機率；believed／exposedEnemyFactor＝下一場出征敵方戰力倍率（信了鬆懈、識破戒備）。",
++    "cost": 200, "believeChance": 0.5, "believedEnemyFactor": 0.8, "exposedEnemyFactor": 1.15
++  },
+   "tiers": [
+     { "id": "rumor", "cost": 25, "accuracy": 0, "presenceAccuracy": 0.95, "detail": "presence", "nameKey": "intel.tier.rumor" },
+     { "id": "scout", "cost": 60, "accuracy": 0.9, "presenceAccuracy": 0.95, "detail": "direction", "nameKey": "intel.tier.scout" },
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 061fa889a0..9e3dd99d75 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -22,6 +22,8 @@
+  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
+  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
+  */
++import type { RumorOutcome } from '../systems/RumorOutcome';
++import { RUMOR_TUNING } from '../systems/IntelService';
+ import type { IntelMemo } from '../systems/IntelService';
+ import {
+     SEASON_CAP_EXEMPT_REASONS, allowedSeasonDelta, emptySeasonFriendshipNet, isEmptySeasonFriendshipNet, normalizeSeasonFriendshipNet,
+@@ -6382,6 +6384,28 @@ export class GameSession implements AcademyRecordPort {
+     /** 本季打聽過的情報（鍵「季|勢力」），存檔 intelBought；同季同勢力再看不扣款 */
+     public readonly intelMemo = new Map<string, IntelMemo>();
+ 
++    /** 本季已見分曉的假消息（鍵勢力 id）：影響本季第一場出征；和 falseIntel 存在同一欄，用季序號區分 */
++    private readonly _rumorAftermath = new Map<string, PlantedIntel>();
++    private _rumorOutcomes: RumorOutcome[] = [];
++
++    /** 取走換季時見分曉的假消息（大廳顯示一次） */
++    public consumeRumorOutcomes(): RumorOutcome[] {
++        const list = this._rumorOutcomes;
++        this._rumorOutcomes = [];
++        return list;
++    }
++
++    /** 本季對這一家放過假消息的結果；沒有回 undefined */
++    public rumorAftermathOf(nationId: string): boolean | undefined {
++        return this._rumorAftermath.get(nationId)?.believed;
++    }
++
++    /** 出征時敵方戰力倍率（暫定值在 intel-purchase.json） */
++    public rumorEnemyFactor(nationId: string): number {
++        const believed = this.rumorAftermathOf(nationId);
++        return believed === undefined ? 1 : believed ? RUMOR_TUNING.believedEnemyFactor : RUMOR_TUNING.exposedEnemyFactor;
++    }
++
+     /** 放出去、下一季生效的假消息（鍵勢力 id），存檔 falseIntel */
+     public readonly falseIntel = new Map<string, PlantedIntel>();
+ 
+@@ -6588,7 +6612,12 @@ export class GameSession implements AcademyRecordPort {
+         const worldInputs: WorldEventInput[] = [];
+         const season = this._clock.state.totalSeasonsElapsed;
+         // 大地圖開著：舊來攻（RivalNations 擲骰）不出戰，只走新路（playerWarOpen 守次數）；關著維持舊行為
+-        const rivalEvents = worldTableOn() ? tick.events.filter((e) => e.kind !== 'attack') : tick.events;
++        // 上了假消息當的勢力，這一季的來犯撲空
++        const fooled = (id: string): boolean => this.falseIntel.get(id)?.believed === true && this.falseIntel.get(id)?.season === season;
++        const due = worldTableOn() ? tick.events.filter((e) => e.kind !== 'attack') : tick.events;
++        const rivalEvents = due.filter((e) => !(e.kind === 'attack' && fooled(e.nationId)));
++        const foiledAttacks = new Set(due.filter((e) => e.kind === 'attack' && fooled(e.nationId)).map((e) => e.nationId));
++        this._rumorAftermath.clear();
+         for (const event of rivalEvents) {
+             // 母國牽掛（Q-SP2）：來犯的是配偶母國時，配偶照常可出戰，但心情與忠誠下降
+             this.beginHomeWar(event.nationId);
+@@ -6603,7 +6632,10 @@ export class GameSession implements AcademyRecordPort {
+         }
+         this._pushWorldEvents(worldInputs);
+         world = this._applyCityFalls(world);
+-        if (worldTableOn()) world = this._tickWorldLords(world);
++        if (worldTableOn()) {
++            const lords = new Set(Array.from(this.falseIntel.keys()).filter(fooled));
++            world = this._tickWorldLords(world, { lords, held: foiledAttacks });
++        }
+         if (rivalEvents.length > 0) {
+             const payload: RivalSeasonEventsPayload = {
+                 events: rivalEvents.map((event, i) => ({ nationId: event.nationId, kind: event.kind, playerWon: battles[i].win })),
+@@ -6618,7 +6650,7 @@ export class GameSession implements AcademyRecordPort {
+         this._releaseStaleHomeWars();
+         this._military = { ...this._military, food: this._military.food - events.foodLost, cityTroops: this._military.cityTroops - events.troopsLost };
+         this._rivalNotices.push(...events.notices);
+-        this._runWorldStage();
++        this._runWorldStage(foiledAttacks);
+         const risen = newAiHegemonOf(beforeHolders, holdersOf(this.rivals), 'player');
+         if (risen) this._emit(GAME_SESSION_EVENTS.RivalHegemonRose, { nationId: risen });
+         return battles;
+@@ -6733,9 +6765,9 @@ export class GameSession implements AcademyRecordPort {
+     }
+ 
+     /** 諸侯彼此的一季（大地圖總開關打開才跑）；結果和季序寫進同一份快照 */
+-    private _tickWorldLords(world: RivalWorld): RivalWorld {
++    private _tickWorldLords(world: RivalWorld, holdBack?: { lords: ReadonlySet<string>; held: Set<string> }): RivalWorld {
+         const warsBefore = this._worldSave.worldWars ?? [];
+-        const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, this.clanUuid);
++        const out = runWorldLordSeason(world, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, this.clanUuid, holdBack);
+         this._worldSave = out.saved;
+         setSavedWorldCities(out.saved.worldCities ?? null);
+         // 日誌一行：本季新來攻玩家城的諸侯
+@@ -6885,6 +6917,7 @@ export class GameSession implements AcademyRecordPort {
+     public recordRivalCampaign(squad: readonly unknown[], nationId: string, battle: AutoBattleResult): OfflineBattleSnapshot {
+         const clock = this._clock.state;
+         this.endHomeWar(nationId);
++        this._rumorAftermath.delete(nationId); // 假消息只影響一場
+         // 出征結算在呼叫端 setRivals 之前呼叫，這裡的 _rivals 仍是出征前狀態，攻城判定取目標國出征前領地（PROG-2-10480）
+         const targetTerritories = this.rivals.nations.find((n) => n.id === nationId)?.territories ?? 0;
+         const cityId = this._captureCity(nationId, battle);
+@@ -12687,7 +12720,7 @@ export class GameSession implements AcademyRecordPort {
+             rivals: this._rivals,
+             ...(this._worldStage.lastSeason >= 0 ? { worldStage: this._worldStage } : {}),
+             ...(this.intelMemo.size > 0 ? { intelBought: Array.from(this.intelMemo.values()) } : {}),
+-            ...(this.falseIntel.size > 0 ? { falseIntel: Array.from(this.falseIntel.values()) } : {}),
++            ...(this.falseIntel.size + this._rumorAftermath.size > 0 ? { falseIntel: [...Array.from(this.falseIntel.values()), ...Array.from(this._rumorAftermath.values())] } : {}),
+             ...(this._playerOriginId ? { playerOriginId: this._playerOriginId } : {}),
+             ...(this._playerSeatId ? { playerSeatId: this._playerSeatId } : {}),
+             ...(Object.keys(this.hallMapOwners).length > 0 ? { hallMapOwners: { ...this.hallMapOwners } } : {}),
+@@ -13328,13 +13361,26 @@ export class GameSession implements AcademyRecordPort {
+         this.falseIntel.clear();
+         for (const memo of normalizeIntelBought(snapshot.intelBought, next)) this.intelMemo.set(intelKey(next, memo.report.nationId), memo);
+         for (const planted of normalizeFalseIntel(snapshot.falseIntel, next)) this.falseIntel.set(planted.nationId, planted);
++        this._rumorAftermath.clear();
++        this._rumorOutcomes = [];
++        for (const done of normalizeFalseIntel(snapshot.falseIntel, next - 1)) this._rumorAftermath.set(done.nationId, done);
+     }
+ 
+     /** 天下大勢季度演出（邏輯在 WorldStageDirector）：他國結算後抽事件、套效果、入佇列、發季度報告 */
+-    private _runWorldStage(): void {
++    private _runWorldStage(foiledAttacks: ReadonlySet<string> = new Set()): void {
+         const season = this._clock.state.totalSeasonsElapsed;
++        const foiled = new Map<string, string[]>();
+         const beauty = this._beautyContestInput(); // 抽完事件會改勢力，名次要用同一份名冊重抽
+-        const staged = runWorldStageSeason({ season, nations: this._rivals.nations, nationNames: Object.fromEntries(this._rivals.nations.map((n) => [n.id, nationDef(n.id)?.name ?? n.id])), mapOwners: this.hallMapOwners, save: this._worldStage, beauty, ...(this.falseIntel.size ? { revise: (events) => Array.from(this.falseIntel.values()).reduce(applyFalseIntel, events) } : {}) });
++        const staged = runWorldStageSeason({ season, nations: this._rivals.nations, nationNames: Object.fromEntries(this._rivals.nations.map((n) => [n.id, nationDef(n.id)?.name ?? n.id])), mapOwners: this.hallMapOwners, save: this._worldStage, beauty, ...(this.falseIntel.size ? { revise: (events) => Array.from(this.falseIntel.values()).reduce((list, planted) => {
++                const kept = applyFalseIntel(list, planted);
++                if (planted.believed) foiled.set(planted.nationId, list.filter((e) => !kept.includes(e)).map((e) => e.kind));
++                return kept;
++            }, events) } : {}) });
++        for (const planted of Array.from(this.falseIntel.values())) {
++            if (planted.season !== season) continue;
++            this._rumorAftermath.set(planted.nationId, planted);
++            this._rumorOutcomes.push({ nationId: planted.nationId, believed: planted.believed, foiled: [...(foiledAttacks.has(planted.nationId) ? ['attack'] : []), ...(foiled.get(planted.nationId) ?? [])] });
++        }
+         this.falseIntel.clear();
+         this.intelMemo.clear();
+         // 諸侯聯姻提親不上門給未成年當家（提親事件本身沒有效果，拿掉不影響勢力結算）
+diff --git a/assets/scripts/core/systems/IntelService.ts b/assets/scripts/core/systems/IntelService.ts
+index 105e764a38..ecae1d5867 100644
+--- a/assets/scripts/core/systems/IntelService.ts
++++ b/assets/scripts/core/systems/IntelService.ts
+@@ -207,6 +207,9 @@ export function buyIntel(input: IntelPreviewInput & { readonly nationId: string;
+     return { ok: true, cost: tier.cost, report: buildIntelReport(events, input.nationId, input.nextSeason, tier) };
+ }
+ 
++/** 假消息的可調數值（intel-purchase.json 的 rumor；暫定） */
++export const RUMOR_TUNING: Readonly<{ cost: number; believeChance: number; believedEnemyFactor: number; exposedEnemyFactor: number }> = intelJson.rumor;
++
+ /** 給 UI 用的檔位清單（已依價格排序） */
+ export function listIntelTiers(purchase: IntelPurchaseData = loadIntelPurchase()): readonly IntelTier[] {
+     return purchase.tiers;
+diff --git a/assets/scripts/core/systems/RivalNations.ts b/assets/scripts/core/systems/RivalNations.ts
+index d54c4daef2..7e3da3d692 100644
+--- a/assets/scripts/core/systems/RivalNations.ts
++++ b/assets/scripts/core/systems/RivalNations.ts
+@@ -419,12 +419,14 @@ export function autoResolveBattle(
+     id: string,
+     generals: readonly BattleGeneral[],
+     random: () => number,
++    /** 敵方戰力倍率（假消息讓對方鬆懈或戒備）；不給＝1 */
++    enemyFactor = 1,
+ ): AutoBattleResult {
+     const nation = findNation(world, id);
+     const name = nationDef(id)?.name ?? id;
+     const power = generals.reduce((sum, g) => sum + generalPower(g), 0);
+     const playerStrength = Math.round(power * TROOPS_PER_POWER * (0.8 + random() * 0.4));
+-    const enemyStrength = Math.round(nation.troops * (0.8 + random() * 0.4));
++    const enemyStrength = Math.round(nation.troops * enemyFactor * (0.8 + random() * 0.4));
+     const win = generals.length > 0 && playerStrength > enemyStrength;
+     const enemyLosses = Math.round(nation.troops * (win ? 0.3 : 0.1));
+     const territoryGained = win && nation.territories > 0;
+diff --git a/assets/scripts/core/systems/RumorOutcome.ts b/assets/scripts/core/systems/RumorOutcome.ts
+new file mode 100644
+index 0000000000..fea810a376
+--- /dev/null
++++ b/assets/scripts/core/systems/RumorOutcome.ts
+@@ -0,0 +1,20 @@
++/**
++ * RumorOutcome — 假消息的下場：上當或識破、撲空了什麼，寫成玩家看得懂的句子。純邏輯。
++ */
++import { intelText } from './IntelService';
++
++export interface RumorOutcome {
++    readonly nationId: string;
++    readonly believed: boolean;
++    /** 信了之後撲空的行動：attack＝來犯，其餘為天下大勢事件種類 */
++    readonly foiled: readonly string[];
++}
++
++export type RumorTr = (key: string, zhTW: string, ...args: string[]) => string;
++
++export function rumorOutcomeLine(outcome: RumorOutcome, name: string, tr: RumorTr, locale: string): string {
++    if (!outcome.believed) return tr('ui.rumor.exposed', '{0}識破了你的假消息，如今嚴陣以待。', name);
++    const what = Array.from(new Set(outcome.foiled)).map((k) => (k === 'attack' ? tr('ui.rumor.attack', '來犯') : intelText(`intel.kind.${k}`, locale))).join('、');
++    return what ? tr('ui.rumor.foiled', '{0}信了假消息，原本衝著你的{1}撲空。', name, what)
++        : tr('ui.rumor.fooled', '{0}信了假消息，防備鬆了。', name);
++}
+diff --git a/assets/scripts/core/world/WorldLordSeason.ts b/assets/scripts/core/world/WorldLordSeason.ts
+index 5226e13654..518312c5a0 100644
+--- a/assets/scripts/core/world/WorldLordSeason.ts
++++ b/assets/scripts/core/world/WorldLordSeason.ts
+@@ -163,10 +163,19 @@ function withLords(world: RivalWorld, state: WorldState): RivalWorld {
+     return { ...world, nations };
+ }
+ 
+-export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, seat: string, season: number, saveKey = ''): WorldLordSeasonResult {
++export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, seat: string, season: number, saveKey = '',
++    /** 這一季不會向玩家宣戰的諸侯（上了假消息當）；真的壓下一道宣戰才記進 held */
++    holdBack?: { lords: ReadonlySet<string>; held: Set<string> }): WorldLordSeasonResult {
+     const before = stateOf(world.nations, saved, seat, season);
+     const seed = worldSeed(saveKey, season);
+-    const sheets = planLordSeason(before, (now, id) => decideLordOrders(buildLordSituation(now, id, MAP, RULES), RULES), MAP, RULES, seed);
++    const sheets = planLordSeason(before, (now, id) => {
++        const sheet = decideLordOrders(buildLordSituation(now, id, MAP, RULES), RULES);
++        if (!holdBack?.lords.has(id)) return sheet;
++        const orders = sheet.orders.filter((o) => !(o.kind === 'declareWar' && o.targetLordId === PLAYER_LORD_ID));
++        if (orders.length === sheet.orders.length) return sheet;
++        holdBack.held.add(id);
++        return { ...sheet, orders };
++    }, MAP, RULES, seed);
+     const { state, events } = runLordSeason(before, sheets, MAP, RULES, seed);
+     return {
+         world: withLords(world, state),
+diff --git a/assets/scripts/ui/coreux/CampaignLayout.ts b/assets/scripts/ui/coreux/CampaignLayout.ts
+index 98039b3dc7..09102a4913 100644
+--- a/assets/scripts/ui/coreux/CampaignLayout.ts
++++ b/assets/scripts/ui/coreux/CampaignLayout.ts
+@@ -16,6 +16,8 @@ export interface CampaignBoardState extends RivalBoardState {
+     wanted: CampaignPick | null;
+     confirming: boolean;
+     note: string;
++    /** 征伐畫面的提醒（打聽到的情報、假消息下場）；有的話取代剩餘次數那行 */
++    briefing?: readonly string[];
+ }
+ 
+ /** 一排頭像置中，最多三位；names 為 false 時只畫頭像 */
+@@ -45,7 +47,7 @@ export function campaignBoard(width: number, height: number, s: CampaignBoardSta
+     drawRivalActions(board.frame, board.items, board.body, [
+         { name: 'BtnPickSortie', action: 'pick:sortie', label: t('ui.rival.ux.sortie'), sub: t(land ? 'ui.rival.ux.sortie_sub' : 'ui.rival.ux.sortie_sub_gold'), block: fight, on: pick === 'sortie' },
+         { name: 'BtnPickWar', action: 'pick:war', label: t('ui.rival.ux.war'), sub: t('ui.rival.ux.war_sub', signed(WAR_RELATION)), block: war, on: pick === 'war' },
+-    ], s.note || (s.left !== null && s.left > 0 ? t('ui.rival.ux.sortie_left', String(s.left)) : ''), main, t);
++    ], s.note || (s.briefing?.length ? s.briefing[0] : '') || (s.left !== null && s.left > 0 ? t('ui.rival.ux.sortie_left', String(s.left)) : ''), main, t);
+     if (!s.confirming || !pick) return board;
+ 
+     const ally = nation.allied ? [t('ui.rival.ux.lose_ally')] : [];
+diff --git a/assets/scripts/ui/coreux/CampaignModel.ts b/assets/scripts/ui/coreux/CampaignModel.ts
+index bb19d5abc7..c6a65a9687 100644
+--- a/assets/scripts/ui/coreux/CampaignModel.ts
++++ b/assets/scripts/ui/coreux/CampaignModel.ts
+@@ -27,6 +27,10 @@ export interface CampaignDeps {
+     recordBattle: (squad: readonly BattleGeneral[], nationId: string, battle: AutoBattleResult) => void;
+     /** 宣戰後的守城季與季事件；在存檔之前呼叫 */
+     recordWar: (nationId: string, message: string) => void;
++    /** 出征時敵方戰力倍率；沒給＝1 */
++    enemyFactor?: (nationId: string) => number;
++    /** 出征前想提醒的事（打聽到的情報、假消息下場）；沒給＝不多寫 */
++    briefing?: (nationId: string) => readonly string[];
+ }
+ 
+ export type CampaignPick = 'sortie' | 'war';
+@@ -67,7 +71,7 @@ export async function sortie(d: CampaignDeps, nationId: string): Promise<Campaig
+     const squad = d.squad();
+     if (!before || sortieBlock(before, squad.length, d.sortiesLeft())) return null;
+     const fighters = squad.map(({ name, str, int, lea }) => ({ name, str, int, lea }));
+-    const first = autoResolveBattle(world, nationId, fighters, d.random);
++    const first = autoResolveBattle(world, nationId, fighters, d.random, d.enemyFactor?.(nationId) ?? 1);
+     // 開戰才算一次：走到這裡就是出征；取消、被擋、宣戰都不會進來
+     const season = d.season?.();
+     const battle = season === undefined ? first : { ...first, world: recordCampaignSortie(first.world, nationId, season) };
+diff --git a/assets/scripts/ui/coreux/CampaignPage.ts b/assets/scripts/ui/coreux/CampaignPage.ts
+index 06c3f16b42..7d1b476520 100644
+--- a/assets/scripts/ui/coreux/CampaignPage.ts
++++ b/assets/scripts/ui/coreux/CampaignPage.ts
+@@ -80,7 +80,7 @@ export class CampaignPage {
+         }
+         const board = campaignBoard(width, height, {
+             nations: host.world().nations, cityCounts: host.cityCounts?.(), leader: host.leader, selected: this._selected, scroll: this._drag.scroll, gold: host.gold(),
+-            squad: host.squad(), left: host.sortiesLeft(), wanted: this._wanted, confirming: this._confirming, note: this._note,
++            squad: host.squad(), left: host.sortiesLeft(), wanted: this._wanted, confirming: this._confirming, note: this._note, briefing: host.briefing?.(this._selected),
+         }, t, insets);
+         // 確認窗開著時，後面的頭像列不能捲
+         this._drag.setArea(this._confirming ? null : board.list, board.frame.scale);
+diff --git a/assets/scripts/ui/coreux/IntelPurchaseModel.ts b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+index 1dffd5d511..1394172017 100644
+--- a/assets/scripts/ui/coreux/IntelPurchaseModel.ts
++++ b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+@@ -2,7 +2,7 @@
+ /** IntelPurchaseModel — 打聽消息的流程（純 TS）。入口預設關；價格只用 intel-purchase.json。 */
+ import { PREVIEW } from 'cc/env';
+ import { plantFalseIntel, type FalseIntelResult } from '../../core/systems/FalseIntelService';
+-import { addsIntel, buyIntel, intelText, listIntelTiers, type IntelMemo, type IntelReport, type IntelTier } from '../../core/systems/IntelService';
++import { addsIntel, buyIntel, intelText, listIntelTiers, RUMOR_TUNING, type IntelMemo, type IntelReport, type IntelTier } from '../../core/systems/IntelService';
+ import type { NationState } from '../../core/systems/RivalNations';
+ import type { WorldStageSave } from '../../core/systems/WorldStageTypes';
+ 
+@@ -13,8 +13,8 @@ export function intelForecastFlagged(preview: boolean = PREVIEW, search?: string
+     return /[?&]intelForecast=1(&|$)/.test(query);
+ }
+ 
+-/** 假消息：花費與成功率都是暫定值，待數值企劃裁定；改這裡即可 */
+-export const FALSE_INTEL_TUNING = { cost: 200, believeChance: 0.5 };
++/** 假消息：花費與成功率在 intel-purchase.json（暫定） */
++export const FALSE_INTEL_TUNING = RUMOR_TUNING;
+ 
+ /** 要先有打聽情報的預覽旗標，再加 ?falseIntel=1 */
+ export function falseIntelFlagged(preview: boolean = PREVIEW, search?: string): boolean {
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index f5fdd8331a..a02539c37a 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -1,3 +1,4 @@
++import { rumorOutcomeLine } from '../../core/systems/RumorOutcome';
+ import { createSeasonMarkerFeed } from '../core/SeasonMarkerFeed';
+ import { saveFailedHintText, showSeasonUnsaved } from '../components/SaveFailedNotice';
+ import { featureIntroLabel, featureIntroOpened } from '../shared/FeatureIntroUi';
+@@ -2211,7 +2212,8 @@ export class LobbyScene extends Component {
+                 // 雙卡結算（SPI-12，PROG-2-2084）：大廳換季時陣亡名將的英靈卡與虎符細項接在虎符提示後
+                 // 他國提議要能當場過去回覆：改開小卡；其他通知照舊用提示
+                 const rival = session.consumeRivalNotices().filter((notice) => !this._offerRivalProposal(notice));
+-                for (const message of [...rival, ...session.consumeTallyNotices(translate), ...session.consumeDualCardSettlementLines(translate)]) {
++                const rumors = session.consumeRumorOutcomes().map((o) => rumorOutcomeLine(o, nationDef(o.nationId)?.name ?? o.nationId, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args), services().i18n.locale));
++                for (const message of [...rumors, ...rival, ...session.consumeTallyNotices(translate), ...session.consumeDualCardSettlementLines(translate)]) {
+                     services().event.emit('SHOW_TOAST', { message, duration: 3, lobby: true });
+                 }
+             }),
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+index 38d21a3a5b..b9f333ee7d 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+@@ -117,6 +117,18 @@ export function diplomacyHostOf(ctx: LobbyRivalContext, openCampaign: (nationId:
+     };
+ }
+ 
++/** 出征前提醒：本季打聽到的那一句、假消息的下場 */
++export function campaignBriefing(session: Pick<GameSession, 'intelMemo' | 'nextSeasonIndex' | 'rumorAftermathOf'>, nationId: string,
++    tr: (key: string, zhTW: string, ...args: string[]) => string = (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)): string[] {
++    const heard = session.intelMemo.get(`${session.nextSeasonIndex}|${nationId}`)?.own.slice(1) ?? [];
++    const believed = session.rumorAftermathOf(nationId);
++    // 畫面只有一行：假消息的下場（影響這次出征）排前面
++    return [
++        ...(believed === undefined ? [] : [believed ? tr('ui.campaign.rumor_believed', '他們信了假消息，防備鬆了。') : tr('ui.campaign.rumor_exposed', '他們識破假消息，嚴陣以待。')]),
++        ...(heard.length ? [tr('ui.campaign.intel', '探子：{0}', heard.join('、'))] : []),
++    ];
++}
++
+ function intelPortOf(s: () => GameSession): IntelShopPort {
+     return {
+         tr: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
+@@ -141,6 +153,8 @@ export function campaignHostOf(ctx: LobbyRivalContext, openDiplomacy: (nationId:
+         cityCounts: () => worldTableCityCounts(s().playerHallMapSeat, s().rivals.nations),
+         setWorld: (world) => s().setRivals(world),
+         squad: () => s().rivalBattleSquadWithIds(),
++        ...(falseIntelFlagged() ? { enemyFactor: (nationId: string) => s().rumorEnemyFactor(nationId) } : {}),
++        ...(intelForecastFlagged() ? { briefing: (nationId: string) => campaignBriefing(s(), nationId) } : {}),
+         gold: () => ctx.gold(),
+         grantGold: (amount) => { ctx.grantGold(amount); },
+         random: () => ctx.random(),
+diff --git a/i18n-requests/intel-loop-r13.json b/i18n-requests/intel-loop-r13.json
+new file mode 100644
+index 0000000000..94c2eb5f6a
+--- /dev/null
++++ b/i18n-requests/intel-loop-r13.json
+@@ -0,0 +1,55 @@
++{
++  "task": "intel-loop-r13",
++  "note": "情報循環（預設關）",
++  "requests": [
++    {
++      "key": "ui.rumor.exposed",
++      "zhTW": "{0}識破了你的假消息，如今嚴陣以待。",
++      "screen": "lobby",
++      "maxWidth": 40,
++      "note": "假消息下場與出征提醒"
++    },
++    {
++      "key": "ui.rumor.foiled",
++      "zhTW": "{0}信了假消息，原本衝著你的{1}撲空。",
++      "screen": "lobby",
++      "maxWidth": 44,
++      "note": "假消息下場與出征提醒"
++    },
++    {
++      "key": "ui.rumor.fooled",
++      "zhTW": "{0}信了假消息，防備鬆了。",
++      "screen": "lobby",
++      "maxWidth": 30,
++      "note": "假消息下場與出征提醒"
++    },
++    {
++      "key": "ui.rumor.attack",
++      "zhTW": "來犯",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "假消息下場與出征提醒"
++    },
++    {
++      "key": "ui.campaign.intel",
++      "zhTW": "探子：{0}",
++      "screen": "lobby",
++      "maxWidth": 40,
++      "note": "假消息下場與出征提醒"
++    },
++    {
++      "key": "ui.campaign.rumor_believed",
++      "zhTW": "他們信了假消息，防備鬆了。",
++      "screen": "lobby",
++      "maxWidth": 30,
++      "note": "假消息下場與出征提醒"
++    },
++    {
++      "key": "ui.campaign.rumor_exposed",
++      "zhTW": "他們識破假消息，嚴陣以待。",
++      "screen": "lobby",
++      "maxWidth": 30,
++      "note": "假消息下場與出征提醒"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/i18n-requests/intel-loop-r13.translations.json b/i18n-requests/intel-loop-r13.translations.json
+new file mode 100644
+index 0000000000..44c6ca29d4
+--- /dev/null
++++ b/i18n-requests/intel-loop-r13.translations.json
+@@ -0,0 +1,33 @@
++{
++  "task": "intel-loop-r13",
++  "note": "translations",
++  "translations": {
++    "zh-CN": {
++      "ui.rumor.exposed": "{0}识破了你的假消息，如今严阵以待。",
++      "ui.rumor.foiled": "{0}信了假消息，原本冲着你的{1}扑空。",
++      "ui.rumor.fooled": "{0}信了假消息，防备松了。",
++      "ui.rumor.attack": "来犯",
++      "ui.campaign.intel": "探子：{0}",
++      "ui.campaign.rumor_believed": "他们信了假消息，防备松了。",
++      "ui.campaign.rumor_exposed": "他们识破假消息，严阵以待。"
++    },
++    "en": {
++      "ui.rumor.exposed": "{0} saw through your rumor and is on guard.",
++      "ui.rumor.foiled": "{0} believed the rumor; the {1} aimed at you came to nothing.",
++      "ui.rumor.fooled": "{0} believed the rumor and lowered its guard.",
++      "ui.rumor.attack": "attack",
++      "ui.campaign.intel": "Spies: {0}",
++      "ui.campaign.rumor_believed": "They believed the rumor; their guard is down.",
++      "ui.campaign.rumor_exposed": "They saw through the rumor and stand ready."
++    },
++    "ja": {
++      "ui.rumor.exposed": "{0}は流言を見破り、警戒しています。",
++      "ui.rumor.foiled": "{0}は流言を信じ、{1}は空振りです。",
++      "ui.rumor.fooled": "{0}は流言を信じ、油断しています。",
++      "ui.rumor.attack": "侵攻",
++      "ui.campaign.intel": "密偵：{0}",
++      "ui.campaign.rumor_believed": "流言を信じ、油断しています。",
++      "ui.campaign.rumor_exposed": "流言を見破り、待ち構えています。"
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/tests/IntelLoop.test.ts b/tests/IntelLoop.test.ts
+new file mode 100644
+index 0000000000..92220303cc
+--- /dev/null
++++ b/tests/IntelLoop.test.ts
+@@ -0,0 +1,110 @@
++/**
++ * 情報循環：假消息換季見分曉（看得到、撲空得到、影響一場出征、存讀仍在）；沒放消息時什麼都不發生。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { GameSession, GAME_SESSION_EVENTS, type RivalSeasonEventsPayload } from '../assets/scripts/core/managers/GameSession';
++import { createRivalWorld, autoResolveBattle } from '../assets/scripts/core/systems/RivalNations';
++import { RUMOR_TUNING } from '../assets/scripts/core/systems/IntelService';
++import { rumorOutcomeLine } from '../assets/scripts/core/systems/RumorOutcome';
++import { validatePlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
++import { campaignBriefing } from '../assets/scripts/ui/scenes/lobby/LobbyRivalModel';
++import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
++import { runWorldLordSeason } from '../assets/scripts/core/world/WorldLordSeason';
++import { campaignBoard } from '../assets/scripts/ui/coreux/CampaignLayout';
++import { rivalText } from '../assets/scripts/ui/coreux/RivalText';
++import { checkUxScreen, UX_TEST_SIZES } from './coreux/uxScreenCheck';
++
++const tr = (_k: string, zhTW: string, ...args: string[]) => args.reduce((s, a, i) => s.replace(`{${i}}`, a), zhTW);
++
++async function hostile(believed?: boolean): Promise<GameSession> {
++    const session = new GameSession();
++    session.setAutoSave(false);
++    const world = createRivalWorld();
++    await session.setRivals({ nations: world.nations.map((n) => (n.id === 'wei' ? { ...n, atWar: true, relation: -100, troops: 50000, resources: { food: 99999, gold: 99999, fame: 50, intel: 100 } } : n)) });
++    session.setRandomSource(() => 0);
++    if (believed !== undefined) session.falseIntel.set('wei', { ok: true, nationId: 'wei', season: session.nextSeasonIndex, believed });
++    return session;
++}
++
++/** 換季並回傳這一季來犯的勢力 */
++async function season(session: GameSession): Promise<string[]> {
++    setWorldTableOnForTest(false); // 舊式來攻只在大地圖關著時發生
++    const raiders: string[] = [];
++    session.setEventEmitter({ emit: (name: string, payload: unknown) => {
++        if (name === GAME_SESSION_EVENTS.RivalSeasonEvents) raiders.push(...(payload as RivalSeasonEventsPayload).events.map((e) => e.nationId));
++    } });
++    try { await session.advanceSeason(); } finally { setWorldTableOnForTest(null); }
++    return raiders;
++}
++
++export function createIntelLoopSuite(): TestSuite {
++    const suite = new TestSuite('IntelLoop（情報→假消息→出征→結果）');
++
++    suite.test('沒放假消息：沒有結果、倍率 1、來犯照舊、不多存欄位', async () => {
++        const session = await hostile();
++        assert.isTrue((await season(session)).includes('wei'), '前提：魏國來犯');
++        assert.equals(0, session.consumeRumorOutcomes().length);
++        assert.equals(1, session.rumorEnemyFactor('wei'));
++        assert.isTrue(session.createSnapshot(new Date(0)).falseIntel === undefined);
++    });
++
++    suite.test('信了：來犯撲空、玩家看得到、出征時敵方鬆懈；存讀仍在；下一季失效', async () => {
++        const session = await hostile(true);
++        assert.isFalse((await season(session)).includes('wei'));
++        const [outcome] = session.consumeRumorOutcomes();
++        assert.isTrue(outcome.believed && outcome.foiled.includes('attack'));
++        assert.isTrue(rumorOutcomeLine(outcome, '曹操', tr, 'zh-TW').startsWith('曹操信了假消息，原本衝著你的來犯'));
++        assert.equals(RUMOR_TUNING.believedEnemyFactor, session.rumorEnemyFactor('wei'));
++        const again = new GameSession();
++        again.setAutoSave(false);
++        await again.applySnapshot(validatePlayerSaveSnapshot(JSON.parse(JSON.stringify(session.createSnapshot(new Date(0))))));
++        assert.equals(true, again.rumorAftermathOf('wei'));
++        assert.equals(0, again.falseIntel.size);
++        await again.advanceSeason();
++        assert.equals(1, again.rumorEnemyFactor('wei'));
++    });
++
++    suite.test('識破：照樣來犯，出征時敵方戒備；打過一場就失效', async () => {
++        const session = await hostile(false);
++        assert.isTrue((await season(session)).includes('wei'));
++        assert.isFalse(session.consumeRumorOutcomes()[0].believed);
++        assert.equals(RUMOR_TUNING.exposedEnemyFactor, session.rumorEnemyFactor('wei'));
++        const battle = autoResolveBattle(session.rivals, 'wei', [], () => 0.5, session.rumorEnemyFactor('wei'));
++        assert.equals(Math.round(session.rivals.nations.find((n) => n.id === 'wei')!.troops * RUMOR_TUNING.exposedEnemyFactor), battle.enemyStrength);
++        session.recordRivalCampaign([], 'wei', battle);
++        assert.equals(1, session.rumorEnemyFactor('wei'));
++    });
++
++    suite.test('大地圖開著：上當的諸侯這一季不向玩家宣戰，其他照舊', () => {
++        setWorldTableOnForTest(true);
++        try {
++            let found = '';
++            let state: Pick<ReturnType<typeof runWorldLordSeason>, 'world' | 'saved'> = { world: createRivalWorld(), saved: {} };
++            for (let n = 1; n <= 120 && !found; n++) {
++                const run = (hold?: { lords: Set<string>; held: Set<string> }) => runWorldLordSeason(state.world, state.saved, 'sili', n, 'k', hold);
++                const out = run();
++                const raid = out.events.find((e) => e.kind === 'warDeclared' && e.targetLordId === 'player');
++                if (raid) {
++                    found = raid.lordId;
++                    const hold = { lords: new Set([found]), held: new Set<string>() };
++                    assert.isFalse(run(hold).events.some((e) => e.kind === 'warDeclared' && e.lordId === found && e.targetLordId === 'player'));
++                    assert.isTrue(hold.held.has(found));
++                }
++                state = { world: out.world, saved: out.saved };
++            }
++            assert.isTrue(!!found, '前提：有諸侯向玩家宣戰');
++        } finally { setWorldTableOnForTest(null); }
++    });
++
++    suite.test('征伐畫面寫得出情報與假消息下場，各尺寸不出界', () => {
++        const lines = campaignBriefing({ nextSeasonIndex: 5, rumorAftermathOf: () => true, intelMemo: new Map([['5|wei', { tierId: 'scout', own: ['第5季', '怕是要找你的麻煩'], lines: [], report: { nationId: 'wei', season: 5, tierId: 'scout', reliable: true, direction: 'hostile' as const } }]]) }, 'wei', tr);
++        assert.equals('他們信了假消息，防備鬆了。|探子：怕是要找你的麻煩', lines.join('|'));
++        const t = rivalText();
++        for (const size of UX_TEST_SIZES) {
++            const board = campaignBoard(size.w, size.h, { nations: createRivalWorld().nations, leader: (id: string) => ({ id, name: '曹操' }), selected: 'wei', scroll: 0, gold: 100, squad: [{ id: 'a', name: '甲', str: 50, int: 50, lea: 50 }], left: 2, wanted: null, confirming: false, note: '', briefing: lines }, t, size.insets);
++            assert.equals('', checkUxScreen(size, board.frame, board.items).join('; '), `${size.w}x${size.h} ${checkUxScreen(size, board.frame, board.items).join('; ')}`);
++        }
++    });
++
++    return suite;
++}
+diff --git a/tests/IntelSave.test.ts b/tests/IntelSave.test.ts
+index d7dd28bb31..d842360e7b 100644
+--- a/tests/IntelSave.test.ts
++++ b/tests/IntelSave.test.ts
+@@ -40,6 +40,7 @@ export function createIntelSaveSuite(): TestSuite {
+         assert.equals(true, again.falseIntel.get('wu')?.believed);
+         await again.advanceSeason();
+         assert.equals(0, again.intelMemo.size + again.falseIntel.size);
++        await again.advanceSeason(); // 假消息的結果再留一季給出征用
+         const later = again.createSnapshot(new Date(0));
+         assert.isTrue(later.intelBought === undefined && later.falseIntel === undefined);
+     });
