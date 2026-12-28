@@ -1,0 +1,551 @@
+diff --git a/assets/scripts/ui/components/SortieNamePickPanel.ts b/assets/scripts/ui/components/SortieNamePickPanel.ts
+new file mode 100644
+index 000000000..1d26e170a
+--- /dev/null
++++ b/assets/scripts/ui/components/SortieNamePickPanel.ts
+@@ -0,0 +1,131 @@
++/**
++ * SortieNamePickPanel — 參謀官／副官點名直選（預覽版加 ?sortieNamePick=1 才開）。
++ * 外框、名字鈕、翻頁、返回鍵都用 ui/kit 共用元件；資格與寫入全交給 SortieFormationActions（舊控制器）。
++ */
++import type { Label, Node } from 'cc';
++import { PREVIEW } from 'cc/env';
++import { mountBackButton, type UiBackButtonHandle } from '../kit/UiBackButton';
++import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
++import { mountUiPopup } from '../kit/UiPopup';
++import { uiInk, uiLabel, uiMaterial, uiPx, uiString, uiWrite } from '../kit/UiKitNodes';
++import type { UiButtonView, UiText } from '../kit/UiKitTypes';
++import type { SortieFormationActions } from '../core/SortieFormationActions';
++
++/** 只有預覽版且網址帶 sortieNamePick=1 才用點名面板 */
++export function sortieNamePickEnabled(
++    preview: boolean = PREVIEW,
++    search: string = (globalThis as { location?: { search?: string } }).location?.search ?? '',
++): boolean {
++    return preview && /[?&]sortieNamePick=1(&|$)/.test(search);
++}
++
++export interface SortieNamePickDeps {
++    title: UiText;
++    slot: number;
++    actions: Pick<SortieFormationActions, 'candidatesOf' | 'onChoose'>;
++    /** 目前擔任這個位置的人；沒派為 null */
++    currentId(): string | null;
++    /** 選定後的通知文字（被拒絕的原因）；成功為空字串 */
++    notice(): string;
++    /** 選了之後讓編制頁重畫 */
++    onChosen(): void;
++    /** 按返回鍵收掉面板 */
++    onClose(): void;
++}
++
++export interface SortieNamePickHandle {
++    readonly node: Node;
++    refresh(): void;
++    close(): void;
++}
++
++const CELL_MIN_CSS = 120;
++const CELL_CSS = 44;
++const GAP_CSS = 8;
++const NOTICE_CSS = 24;
++
++export function openSortieNamePick(parent: Node, deps: SortieNamePickDeps): SortieNamePickHandle {
++    let buttons: UiButtonHandle[] = [];
++    let back: UiBackButtonHandle | null = null;
++    let noticeLabel: Label | null = null;
++    let notice = '';
++    /** null＝還沒翻過，停在現任那一頁 */
++    let page: number | null = null;
++    let alive = true;
++
++    const popup = mountUiPopup(parent, {
++        key: 'sortie.namePick', size: 'full', title: deps.title, close: { corner: false, mask: false }, back: false,
++    }, (event) => {
++        if (event.type !== 'relayout') return;
++        mountBack();
++        render();
++    });
++
++    const close = (): void => {
++        if (!alive) return;
++        alive = false;
++        popup.destroy();
++    };
++
++    function mountBack(): void {
++        back?.destroy();
++        back = mountBackButton(popup.node, () => { close(); deps.onClose(); }, 'sortie.nameBack');
++    }
++
++    function add(view: UiButtonView, onPress: () => void, x: number, y: number, w: number): void {
++        const button = mountUiButton(popup.content, view, (event) => { if (alive && event.type === 'press') onPress(); });
++        button.place(x, y, w, uiPx(CELL_CSS));
++        buttons.push(button);
++    }
++
++    function render(): void {
++        if (!alive || !popup.node.isValid) return;
++        for (const button of buttons) button.destroy();
++        buttons = [];
++        const { width, height } = popup.contentSize();
++        const gap = uiPx(GAP_CSS);
++        const rowH = uiPx(CELL_CSS);
++        const noticeH = uiPx(NOTICE_CSS);
++        const list = deps.actions.candidatesOf(deps.slot);
++        const current = deps.currentId();
++
++        const cols = Math.max(2, Math.floor((width + gap) / (uiPx(CELL_MIN_CSS) + gap)));
++        const rowsIn = (h: number): number => Math.max(1, Math.floor((h + gap) / (rowH + gap)));
++        const gridH = height - noticeH - gap;
++        const paged = list.length > cols * rowsIn(gridH);
++        const perPage = cols * rowsIn(paged ? gridH - rowH - gap : gridH);
++        const pages = Math.max(1, Math.ceil(list.length / perPage));
++        const held = Math.max(0, list.findIndex((c) => c.id === current));
++        const shown = Math.min(pages - 1, page ?? Math.floor(held / perPage));
++
++        if (!noticeLabel) noticeLabel = uiLabel(popup.content, 'Notice');
++        uiWrite(noticeLabel, notice, { x: 0, y: height / 2 - noticeH / 2, w: width, h: noticeH }, 14);
++        uiInk(noticeLabel, uiMaterial(popup.node), false);
++
++        const cellW = (width - gap * (cols - 1)) / cols;
++        const top = height / 2 - noticeH - gap - rowH / 2;
++        list.slice(shown * perPage, (shown + 1) * perPage).forEach((candidate, i) => {
++            const selected = candidate.id === current;
++            const name: UiText = candidate.id === null ? { key: 'sortie.none', zhTW: '不派' } : { literal: candidate.name };
++            const text: UiText = selected ? { key: 'sortie.namePick.current', zhTW: '{0}（現任）', args: [uiString(name)] } : name;
++            add({ id: `sortie.name.cell${i}`, role: selected ? 'primary' : 'secondary', text, selected }, () => {
++                deps.actions.onChoose(deps.slot, candidate.id);
++                notice = deps.notice();
++                page = shown;
++                deps.onChosen();
++                render();
++            }, -width / 2 + cellW / 2 + (i % cols) * (cellW + gap), top - Math.floor(i / cols) * (rowH + gap), cellW);
++        });
++
++        if (!paged) return;
++        const turnW = Math.min(uiPx(CELL_MIN_CSS), (width - gap) / 2);
++        const bottom = -height / 2 + rowH / 2;
++        const turn = (step: number): void => { page = (shown + step + pages) % pages; render(); };
++        add({ id: 'sortie.name.prev', role: 'tertiary', text: { key: 'combo.prev', zhTW: '上一頁' } }, () => turn(-1), -width / 2 + turnW / 2, bottom, turnW);
++        add({ id: 'sortie.name.next', role: 'tertiary', text: { key: 'combo.next', zhTW: '下一頁' } }, () => turn(1), width / 2 - turnW / 2, bottom, turnW);
++    }
++
++    mountBack();
++    render();
++    return { node: popup.node, refresh: render, close };
++}
+diff --git a/assets/scripts/ui/core/SortieFormationActions.ts b/assets/scripts/ui/core/SortieFormationActions.ts
+new file mode 100644
+index 000000000..db32ee56c
+--- /dev/null
++++ b/assets/scripts/ui/core/SortieFormationActions.ts
+@@ -0,0 +1,61 @@
++/**
++ * SortieFormationActions — 出征編制新頁的三個按鈕，直接呼叫舊編制頁同一批控制器方法（不另寫邏輯）。
++ * 槽位對應：1＝參謀官、2＝副官（0 為主將，不可改）。純 TS，不依賴 cc；大廳綁定由 a0ad 統一插入。
++ */
++
++export const SORTIE_FORMATION_SLOT = { strategist: 1, deputy: 2 } as const;
++
++/** 只取舊控制器需要的方法，方便測試用假物件替換 */
++export interface SortieFormationController {
++    options(role: 'strategist' | 'deputy'): ReadonlyArray<{ id: string; name?: string } | null>;
++    nameOf(id: string): string;
++    choose(role: 'strategist' | 'deputy', uid: string | null): void;
++    cycle(role: 'strategist' | 'deputy', step?: number): void;
++    clear(role: 'strategist' | 'deputy'): void;
++    applyBestLineup(): Promise<boolean>;
++    undoBestLineup(): Promise<boolean>;
++}
++
++export interface SortieCandidate { id: string | null; name: string }
++
++export interface SortieFormationActions {
++    /** 候選清單（第一格是「不派」）；主將槽或不存在的槽位回傳空陣列 */
++    candidatesOf(slot: number): SortieCandidate[];
++    /** 點候選清單直接選定（id 為 null 即不派） */
++    onChoose(slot: number, id: string | null): void;
++    /** 點槽位：先循環下一位（step=1）；若是長按或清除動作則走 onClear */
++    onPick(slot: number, step?: number): void;
++    onClear(slot: number): void;
++    onBest(): Promise<boolean>;
++    onUndoBest(): Promise<boolean>;
++}
++
++function roleOf(slot: number): 'strategist' | 'deputy' | null {
++    if (slot === SORTIE_FORMATION_SLOT.strategist) return 'strategist';
++    if (slot === SORTIE_FORMATION_SLOT.deputy) return 'deputy';
++    return null; // 主將與不存在的槽位不可改
++}
++
++export function sortieFormationActionsOf(ctrl: SortieFormationController): SortieFormationActions {
++    return {
++        candidatesOf(slot) {
++            const role = roleOf(slot);
++            if (!role) return [];
++            return ctrl.options(role).map((g) => (g ? { id: g.id, name: g.name ?? ctrl.nameOf(g.id) } : { id: null, name: '' }));
++        },
++        onChoose(slot, id) {
++            const role = roleOf(slot);
++            if (role) ctrl.choose(role, id);
++        },
++        onPick(slot, step = 1) {
++            const role = roleOf(slot);
++            if (role) ctrl.cycle(role, step);
++        },
++        onClear(slot) {
++            const role = roleOf(slot);
++            if (role) ctrl.clear(role);
++        },
++        onBest: () => ctrl.applyBestLineup(),
++        onUndoBest: () => ctrl.undoBestLineup(),
++    };
++}
+diff --git a/assets/scripts/ui/core/SortieSetupController.ts b/assets/scripts/ui/core/SortieSetupController.ts
+index 613216683..422db6fc7 100644
+--- a/assets/scripts/ui/core/SortieSetupController.ts
++++ b/assets/scripts/ui/core/SortieSetupController.ts
+@@ -342,6 +342,14 @@ export class SortieSetupController {
+         }
+     }
+ 
++    /** 點名選定某位參謀官或副官（候選清單直接點）；不合規時 session 不改編制，寫通知。uid 為 null 即「不派」 */
++    choose(role: SortieRole, uid: string | null): void {
++        const check = this._assign(role, uid);
++        // 和頭像列選人一樣：改成功就清掉舊的推薦理由與一鍵最佳的復原快照
++        if (check.ok) this.clearRecommendation();
++        else this._notice = check.issues.map((i) => this._t(SORTIE_LOADOUT_ISSUE_KEY[i])).join('、');
++    }
++
+     clear(role: SortieRole): void {
+         this._assign(role, null);
+         this._notice = '';
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
+index 11c44c9cd..ba76263d4 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
+@@ -27,6 +27,8 @@ import { SkillExplainCard } from '../../components/SkillExplainCard';
+ import type { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
+ import { applyFlowView } from '../../core/NurtureFlowViewApplier';
+ import { SortieMoreMenu, SortiePickSheet } from '../../components/SortieSheets';
++import { openSortieNamePick, sortieNamePickEnabled, type SortieNamePickHandle } from '../../components/SortieNamePickPanel';
++import { SORTIE_FORMATION_SLOT, sortieFormationActionsOf } from '../../core/SortieFormationActions';
+ import { SortieDeckSheet } from '../../components/SortieDeckSheet';
+ import { paintTallyCard } from '../../components/TallyCardPainter';
+ import { SORTIE_PICK_SORTS, type SortiePickRole, type SortiePickSort } from '../../core/SortiePicker';
+@@ -368,6 +370,7 @@ export function refreshSortieSetup(ctx: LobbySortieSetupContext): void {
+     if (undo) undo.active = undoOffered && ctx.sortie.getView().enabled.btnUndoBestLineup === true;
+     ctx.comboRoster?.refresh();
+     refreshPickSheet(ctx);
++    namePick?.refresh();
+     if (deckSheet?.isOpen) refreshDeckSheet(ctx);
+     dressSortieLook(ctx);
+     void refreshExplainCard(ctx);
+@@ -400,6 +403,8 @@ let pickSheet: SortiePickSheet | null = null;
+ let pickRole: SortiePickRole | null = null;
+ let pickSortIndex = 0;
+ let moreMenu: SortieMoreMenu | null = null;
++/** 點名直選面板（預覽版開關） */
++let namePick: SortieNamePickHandle | null = null;
+ 
+ const PICK_SORT_TEXTS: Readonly<Record<SortiePickSort, readonly [string, string]>> = {
+     recommend: ['sortie.pick.sort.recommend', '排序：推薦'],
+@@ -414,6 +419,8 @@ const PICK_TEXTS: Readonly<Record<SortiePickRole, { title: [string, string]; hin
+ 
+ function closeSheets(): void {
+     pickRole = null;
++    namePick?.close();
++    namePick = null;
+     pickSheet?.close();
+     moreMenu?.close();
+     deckSheet?.close();
+@@ -424,6 +431,7 @@ function openPickSheet(ctx: LobbySortieSetupContext, role: SortiePickRole): void
+     const card = ctx.sortieHost?.binder?.getNode('sortieCard');
+     const sortie = ctx.sortie;
+     if (!card || !sortie) return;
++    if (role !== 'commander' && sortieNamePickEnabled()) { openNamePick(ctx, sortie, role); return; }
+     pickRole = role;
+     pickSortIndex = 0;
+     const apply = (id: string | null): void => {
+@@ -441,6 +449,25 @@ function openPickSheet(ctx: LobbySortieSetupContext, role: SortiePickRole): void
+     refreshPickSheet(ctx);
+ }
+ 
++/** 掛在畫布上：編制頁轉向重建時面板不會跟著被拆掉 */
++function openNamePick(ctx: LobbySortieSetupContext, sortie: SortieSetupController, role: 'strategist' | 'deputy'): void {
++    const host = ctx.sortieHost?.node;
++    if (!host) return;
++    let canvas: Node | null = host;
++    while (canvas && !canvas.getComponent(Canvas)) canvas = canvas.parent;
++    closeSheets();
++    const [key, zh] = PICK_TEXTS[role].title;
++    namePick = openSortieNamePick(canvas ?? host, {
++        title: { key, zhTW: zh },
++        slot: SORTIE_FORMATION_SLOT[role],
++        actions: sortieFormationActionsOf(sortie),
++        currentId: () => sortie.pickCells(role).find((cell) => cell.selected)?.id ?? null,
++        notice: () => sortie.getView().texts.sortieNotice ?? '',
++        onChosen: () => { refreshSortieSetup(ctx); },
++        onClose: () => { namePick = null; },
++    });
++}
++
+ function refreshPickSheet(ctx: LobbySortieSetupContext): void {
+     if (!pickRole || !pickSheet || !ctx.sortie) return;
+     const { i18n } = services();
+diff --git a/i18n-requests/1228-dc34-sortie-name-pick.json b/i18n-requests/1228-dc34-sortie-name-pick.json
+new file mode 100644
+index 000000000..7f481bead
+--- /dev/null
++++ b/i18n-requests/1228-dc34-sortie-name-pick.json
+@@ -0,0 +1,12 @@
++{
++  "task": "dc-34 出征編制點名直選參謀官／副官（預設關）",
++  "requests": [
++    {
++      "key": "sortie.namePick.current",
++      "zhTW": "{0}（現任）",
++      "screen": "出征編制的點名面板（預覽版開關）",
++      "maxWidth": 12,
++      "note": "名單上目前擔任這個位置的人；{0}＝武將名或「不派」"
++    }
++  ]
++}
+diff --git a/tests/SortieFormationActions.test.ts b/tests/SortieFormationActions.test.ts
+new file mode 100644
+index 000000000..0cdb577a0
+--- /dev/null
++++ b/tests/SortieFormationActions.test.ts
+@@ -0,0 +1,74 @@
++/**
++ * SortieFormationActions.test.ts — 出征編制新頁按鈕只轉呼叫舊控制器方法（槽位 1 參謀官、2 副官，主將不可改）。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { sortieFormationActionsOf, type SortieFormationController } from '../assets/scripts/ui/core/SortieFormationActions';
++
++function fakeCtrl(): { ctrl: SortieFormationController; calls: string[] } {
++    const calls: string[] = [];
++    const ctrl: SortieFormationController = {
++        options: (role) => (role === 'strategist' ? [null, { id: 'guo-jia', name: '郭嘉' }, { id: 'xun-yu' }] : [null]),
++        nameOf: (id) => (id === 'xun-yu' ? '荀彧' : id),
++        choose: (role, uid) => calls.push(`choose:${role}:${uid ?? 'none'}`),
++        cycle: (role, step) => calls.push(`cycle:${role}:${step ?? 1}`),
++        clear: (role) => calls.push(`clear:${role}`),
++        applyBestLineup: async () => { calls.push('best'); return true; },
++        undoBestLineup: async () => { calls.push('undo'); return true; },
++    };
++    return { ctrl, calls };
++}
++
++export function createSortieFormationActionsSuite(): TestSuite {
++    const suite = new TestSuite('SortieFormationActions (出征編制新頁按鈕)');
++
++    suite.test('槽位 1 是參謀官、2 是副官，點與清除都走舊控制器', () => {
++        const { ctrl, calls } = fakeCtrl();
++        const a = sortieFormationActionsOf(ctrl);
++        a.onPick(1);
++        a.onPick(2, -1);
++        a.onClear(1);
++        a.onClear(2);
++        assert.equals('cycle:strategist:1|cycle:deputy:-1|clear:strategist|clear:deputy', calls.join('|'));
++    });
++
++    suite.test('主將槽位（0）與不存在的槽位不動控制器', () => {
++        const { ctrl, calls } = fakeCtrl();
++        const a = sortieFormationActionsOf(ctrl);
++        a.onPick(0);
++        a.onClear(0);
++        a.onPick(9);
++        a.onClear(-1);
++        assert.equals(0, calls.length);
++    });
++
++    suite.test('一鍵最佳與復原轉呼叫控制器並回傳其結果', async () => {
++        const { ctrl, calls } = fakeCtrl();
++        const a = sortieFormationActionsOf(ctrl);
++        assert.equals(true, await a.onBest());
++        assert.equals(true, await a.onUndoBest());
++        assert.equals('best|undo', calls.join('|'));
++    });
++
++    suite.test('候選清單第一格是不派；有名字照名字、沒名字就由 nameOf 補；主將槽沒有清單', () => {
++        const { ctrl } = fakeCtrl();
++        const a = sortieFormationActionsOf(ctrl);
++        const list = a.candidatesOf(1);
++        assert.equals(3, list.length);
++        assert.equals(null, list[0].id);
++        assert.equals('郭嘉', list[1].name);
++        assert.equals('荀彧', list[2].name);
++        assert.equals(0, a.candidatesOf(0).length);
++        assert.equals(0, a.candidatesOf(9).length);
++    });
++
++    suite.test('點候選直接選定，不走循環；主將槽不可選', () => {
++        const { ctrl, calls } = fakeCtrl();
++        const a = sortieFormationActionsOf(ctrl);
++        a.onChoose(1, 'guo-jia');
++        a.onChoose(2, null);
++        a.onChoose(0, 'zhao-yun');
++        assert.equals('choose:strategist:guo-jia|choose:deputy:none', calls.join('|'));
++    });
++
++    return suite;
++}
+diff --git a/tests/SortieNamePick.test.ts b/tests/SortieNamePick.test.ts
+new file mode 100644
+index 000000000..258e281f0
+--- /dev/null
++++ b/tests/SortieNamePick.test.ts
+@@ -0,0 +1,151 @@
++/**
++ * SortieNamePick.test.ts — 參謀官／副官點名直選：真的控制器＋GameSession 驗資格，面板掛載點擊。
++ */
++import { Node, UITransform } from 'cc';
++import { assert, TestSuite } from './TestRunner';
++import { withNodes } from './UiKit.test';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { SortieSetupController } from '../assets/scripts/ui/core/SortieSetupController';
++import { SORTIE_FORMATION_SLOT, sortieFormationActionsOf } from '../assets/scripts/ui/core/SortieFormationActions';
++import { openSortieNamePick, sortieNamePickEnabled } from '../assets/scripts/ui/components/SortieNamePickPanel';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++const officer = (id: string, extra: Partial<GeneralConfig> = {}): GeneralConfig => ({
++    id, name: id, faction: 'player', age: 25, hp: 1000, str: 60, int: 60, lea: 60, pol: 60, cha: 60, luk: 50, ...extra,
++} as GeneralConfig);
++
++const { strategist: ST, deputy: DP } = SORTIE_FORMATION_SLOT;
++
++async function setup(extra: GeneralConfig[] = []) {
++    const s = new GameSession(7);
++    s.setRosterStore(new InMemoryRosterStore([
++        officer('lead', { bloodlineId: 'blood-lead' }),
++        officer('wise', { bloodlineId: 'blood-wise' }),
++        officer('calm'),
++        officer('lead-twin', { bloodlineId: 'blood-lead' }),
++        officer('wise-twin', { bloodlineId: 'blood-wise' }),
++        officer('child', { age: 12 }),
++        officer('tired', { vitality: 10 }),
++        ...extra,
++    ]));
++    assert.isTrue(await s.setLeadGeneral('lead'));
++    const ctrl = new SortieSetupController({ session: s });
++    const actions = sortieFormationActionsOf(ctrl);
++    const listed = (slot: number): string[] => actions.candidatesOf(slot).map((c) => c.id ?? '-');
++    const support = (): string => `${s.sortieSupport.strategistUid ?? '-'}/${s.sortieSupport.deputyUid ?? '-'}`;
++    const notice = (): string => ctrl.getView().texts.sortieNotice;
++    return { s, ctrl, actions, listed, support, notice };
++}
++
++const find = (root: Node, name: string): Node | null => {
++    if (root.name === name) return root;
++    for (const c of root.children) { const hit = find(c, name); if (hit) return hit; }
++    return null;
++};
++const all = (root: Node, prefix: string): Node[] => [...(root.name.startsWith(prefix) ? [root] : []), ...root.children.flatMap((c) => all(c, prefix))];
++const tap = (node: Node): void => { node.emit(Node.EventType.TOUCH_START); node.emit(Node.EventType.TOUCH_END); };
++const captionOf = (node: Node): string => (find(node, 'Caption') as unknown as { getComponent(t: unknown): { string: string } }).getComponent(require('cc').Label).string;
++
++export function createSortieNamePickSuite(): TestSuite {
++    const suite = new TestSuite('SortieNamePick (出征點名直選參謀官／副官)');
++
++    suite.test('主將：兩個位置都不在名單；硬選也不生效', async () => {
++        const t = await setup();
++        for (const slot of [ST, DP]) {
++            assert.isFalse(t.listed(slot).includes('lead'));
++            t.actions.onChoose(slot, 'lead');
++            assert.equals('-/-', t.support());
++            assert.isTrue(t.notice() !== '', '要寫拒絕原因');
++        }
++        assert.equals('lead', t.s.leadGeneralId);
++    });
++
++    suite.test('同名血統：與主將或另一格撞血統，選了不生效、原編制保留', async () => {
++        const t = await setup();
++        t.actions.onChoose(ST, 'lead-twin');
++        t.actions.onChoose(DP, 'lead-twin');
++        assert.equals('-/-', t.support());
++        t.actions.onChoose(ST, 'wise');
++        t.actions.onChoose(DP, 'calm');
++        t.actions.onChoose(DP, 'wise-twin');
++        assert.equals('wise/calm', t.support());
++        assert.equals('sortie.issue.SAME_BLOODLINE', t.notice());
++        // 另一格的現任者不在名單，硬選也不會兼任
++        assert.isFalse(t.listed(DP).includes('wise'));
++        t.actions.onChoose(DP, 'wise');
++        assert.equals('wise/calm', t.support());
++    });
++
++    suite.test('不能出戰（未滿 15 歲、精力不足、不在名冊）：不在名單，硬選也不生效', async () => {
++        const t = await setup();
++        for (const id of ['child', 'tired', 'nobody']) {
++            for (const slot of [ST, DP]) {
++                assert.isFalse(t.listed(slot).includes(id), id);
++                t.actions.onChoose(slot, id);
++                assert.equals('-/-', t.support(), id);
++                assert.equals('sortie.issue.UNKNOWN_GENERAL', t.notice(), id);
++            }
++        }
++    });
++
++    suite.test('合規的人選得到，不派清得掉，成功後沒有舊通知', async () => {
++        const t = await setup();
++        t.actions.onChoose(ST, 'lead');
++        t.actions.onChoose(ST, 'wise');
++        assert.equals('wise/-', t.support());
++        assert.equals('', t.notice());
++        t.actions.onChoose(ST, null);
++        assert.equals('-/-', t.support());
++    });
++
++    suite.test('開關：只有預覽版且網址 sortieNamePick=1', () => {
++        assert.isTrue(sortieNamePickEnabled(true, '?a=1&sortieNamePick=1'));
++        assert.isFalse(sortieNamePickEnabled(false, '?sortieNamePick=1'));
++        assert.isFalse(sortieNamePickEnabled(true, '?sortieNamePick=10'));
++        assert.isFalse(sortieNamePickEnabled(true, ''));
++        assert.isFalse(sortieNamePickEnabled());
++    });
++
++    suite.test('掛上面板：點名字選定並標現任、翻頁、返回鍵收掉（直、橫向）', () => withNodes(async () => {
++        const many = Array.from({ length: 40 }, (_, i) => officer(`g${i}`));
++        // 測試替身的 css 比例是 1：直接用手機的 css 尺寸
++        for (const [w, h] of [[390, 844], [844, 390]]) {
++            const t = await setup(many);
++            const parent = new Node('Host');
++            parent.addComponent(UITransform).setContentSize(w, h);
++            const log: string[] = [];
++            const panel = openSortieNamePick(parent, {
++                title: { literal: '換參謀官' }, slot: ST, actions: t.actions,
++                currentId: () => t.s.sortieSupport.strategistUid,
++                notice: t.notice, onChosen: () => log.push('chosen'), onClose: () => log.push('closed'),
++            });
++            const cells = (): Node[] => all(panel.node, 'UiButton:sortie.name.cell');
++            const captions = (): string[] => cells().map(captionOf);
++            assert.equals('不派（現任）', captions()[0]);
++            const size = find(panel.node, 'Content')!.getComponent(UITransform)!;
++            for (const b of all(panel.node, 'UiButton:sortie.name.')) {
++                assert.isTrue(Math.abs(b.position.x) <= size.width / 2 && Math.abs(b.position.y) <= size.height / 2, `${w} 超出內容區`);
++            }
++
++            tap(cells()[captions().indexOf('wise')]);
++            assert.equals('wise/-', t.support());
++            assert.isTrue(captions().includes('wise（現任）'));
++            assert.equals('chosen', log.join());
++
++            const first = captions().join();
++            tap(find(panel.node, 'UiButton:sortie.name.next')!);
++            assert.isTrue(captions().join() !== first, '翻頁沒換人');
++            tap(find(panel.node, 'UiButton:sortie.name.prev')!);
++            assert.equals(first, captions().join());
++
++            const back = find(panel.node, 'UiButton:sortie.nameBack')!;
++            assert.isTrue(back.position.x > 0 && back.position.y > 0, '返回鍵要在右上角');
++            tap(back);
++            assert.equals('chosen,closed', log.join());
++            assert.isFalse(panel.node.isValid);
++            panel.close();
++        }
++    }));
++
++    return suite;
++}
