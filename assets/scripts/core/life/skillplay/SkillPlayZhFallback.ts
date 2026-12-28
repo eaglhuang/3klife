@@ -29,6 +29,7 @@ const ZH: Record<string, string> = {
     "life.play.ferry3.right_strong": "水流往右，湍急",
     "life.play.spear_drill.hint2": "稻草人亮起就點對應位置刺。一直閃爍的是假靶，刺錯就白費一回合。",
     "life.play.tofu.hint2": "壓住不放，水流到線就放手。出水量往上走，落在綠區時點「成型」。壓過頭豆腐會碎。",
+    "life.play.tofu.opening.overflow": "哎呀，水太多，快變成豆花了！",
     "life.play.street_stall.hint2": "跟著節拍喊。客人走到窗口時點對應那側的吆喝；太早太晚都會嚇跑熱度。",
     "life.play.cooking.hint2": "照單子順序點食材下鍋；火太旺時快點「搧風」，鍋會焦。",
     "life.play.sword_dance.hint2": "跟著節拍線，到拍點時按箭頭指的方向。方向按錯算失手，拍子沒踩準只得半分。",

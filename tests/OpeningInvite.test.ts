@@ -6,6 +6,7 @@ import { TestSuite, assert } from './TestRunner';
 import { makeRng } from '../assets/scripts/core/life/LifeSeedRng';
 import { TofuInstance, TOFU_GREEN, TOFU_OPENING_LINE_KEY } from '../assets/scripts/core/life/skillplay/games/TofuPlay';
 import type { PartState, PlayResult, SkillPlayInstance } from '../assets/scripts/core/life/skillplay/SkillPlayTypes';
+import { withPlayFallback } from '../assets/scripts/core/life/skillplay/SkillPlayZhFallback';
 
 const DT = 0.02;
 
@@ -66,6 +67,11 @@ export function createOpeningInviteSuite(): TestSuite {
         const timeoutOpen = run(new TofuInstance(makeRng('op-e'), true), () => undefined)!;
         const timeoutDflt = run(new TofuInstance(makeRng('op-e')), () => undefined)!;
         assert.equals(JSON.stringify(Object.keys(timeoutDflt).sort()), JSON.stringify(Object.keys(timeoutOpen).sort()), '逾時結果欄位相同');
+    });
+
+    suite.test('開場版台詞鍵在中文備援表有正確文字（缺漏即失敗）', () => {
+        const zh = withPlayFallback((k) => k)(TOFU_OPENING_LINE_KEY);
+        assert.equals('哎呀，水太多，快變成豆花了！', zh, '台詞鍵備援中文');
     });
 
     return suite;
