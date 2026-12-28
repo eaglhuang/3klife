@@ -9,8 +9,9 @@ import { cityZhFallback } from '../../core/world/CityZhNames';
 import worldGeo from '../../../resources/data/world-geo.v1.json';
 import { uiInk, uiLabel, uiMaterial, uiNode, uiPlace, uiScroll, uiScrollSize, uiWrite } from '../kit/UiKitNodes';
 import { mountUiPopup, type UiPopupHandle } from '../kit/UiPopup';
+import { mountUiButton } from '../kit/UiButton';
 import type { UiBox } from '../kit/UiKitLogic';
-import { cityTributeDiffText, cityTributeFitText, cityTributeTableLayout, cityTributeTableModel, type CityTributeBox, type CityTributeTableLayout, type CityTributeTableModel, type CityTributeTableRow, type CityTributeTr } from './CityTributeTableModel';
+import { cityTributeDiffText, cityTributeReasonText, cityTributeRowSlots, cityTributeTableLayout, cityTributeTableModel, cityTributeToggleRow, type CityTributeBox, type CityTributeRowSlot, type CityTributeTableLayout, type CityTributeTableModel, type CityTributeTableRow, type CityTributeTr } from './CityTributeTableModel';
 
 const NAME_KEYS = new Map<string, string>((worldGeo.cities as Array<{ id: string; nameKey: string }>).map((c) => [c.id, c.nameKey] as const));
 
@@ -45,9 +46,11 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
     let body: Node | null = null;
     let w = 0;
     let h = 0;
+    /** 目前展開的那一列（同一時間只一列）；重畫、轉向都保留 */
+    let expandedId: string | null = null;
 
-    const drawRow = (host: Node, row: CityTributeTableRow, L: CityTributeTableLayout, rw: number, rh: number): void => {
-        const at = (b: CityTributeBox): UiBox => centered(rw, rh, b);
+    const drawRow = (host: Node, row: CityTributeTableRow, slot: CityTributeRowSlot, L: CityTributeTableLayout, rw: number): void => {
+        const at = (b: CityTributeBox): UiBox => centered(rw, slot.h, b);
         const C = L.cells;
         label(host, 'Name', row.name, at(C.name), L.font.name, true);
         label(host, 'Gold', String(row.gold), at(C.gold.number), L.font.num, true);
@@ -55,11 +58,9 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
         label(host, 'Soldiers', String(row.soldiers), at(C.soldiers), L.font.num, false);
         label(host, 'GoldDiff', cityTributeDiffText(row.goldArrow, row.goldDiff, flat), at(C.gold.diff), L.font.sub, false);
         label(host, 'GrainDiff', cityTributeDiffText(row.grainArrow, row.grainDiff, flat), at(C.grain.diff), L.font.sub, false);
-        if (row.reasons.length > 0) {
-            const reason = row.reasons.join('；');
-            if (L.inline) label(host, 'Reason', cityTributeFitText(reason, C.reason.w, L.font.sub), at(C.reason), L.font.sub, false);
-            else label(host, 'Reason', reason, at(C.reason), L.font.sub, false, true);
-        }
+        // 展開：全文接在列的下半（整列寬，換行）；折疊：原因欄，截了就可點開
+        if (slot.expanded && slot.band) label(host, 'ReasonFull', cityTributeReasonText(row), at(slot.band), L.font.sub, false, true);
+        else if (slot.collapsedText) label(host, 'Reason', slot.collapsedText, at(C.reason), L.font.sub, false, !L.inline);
     };
 
     const draw = (): void => {
@@ -76,14 +77,26 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
         label(head, 'HeadSoldiers', words.soldiers, inner(L.cols.soldiers.left, 0, L.cols.soldiers.w, L.columnHead.h), L.font.head, false, true);
 
         const list = uiScroll(body, 'Rows');
-        // 列數多時內容比可視區高：列從內容頂端往下排（內容中心在原點）
-        const contentH = Math.max(L.list.h, model.rows.length * L.rowHeight);
-        uiScrollSize(list, centered(w, h, L.list), model.rows.length * L.rowHeight);
+        // 列高可能不同（展開的那列變高）：內容高 = 各列加總，列從內容頂端往下排（內容中心在原點）
+        const { slots, contentH: rowsH } = cityTributeRowSlots(model.rows, L, expandedId);
+        const contentH = Math.max(L.list.h, rowsH);
+        uiScrollSize(list, centered(w, h, L.list), rowsH);
         if (model.rows.length === 0) label(list.content, 'Empty', words.empty, centered(rw, L.list.h, { left: 0, top: 0, w: rw, h: 24 }), L.font.name, false);
         model.rows.forEach((row, i) => {
+            const slot = slots[i];
             const node = uiNode(list.content, `Row_${row.cityId}`);
-            uiPlace(node, { x: 0, y: contentH / 2 - i * L.rowHeight - L.rowHeight / 2, w: rw, h: L.rowHeight });
-            drawRow(node, row, L, rw, L.rowHeight);
+            uiPlace(node, { x: 0, y: contentH / 2 - slot.top - slot.h / 2, w: rw, h: slot.h });
+            if (slot.expandable) {
+                // 整列是一顆按鈕（先掛，文字疊在上面）；點一下展開，再點收回
+                const tap = mountUiButton(node, { id: 'city_tribute.row', role: 'tertiary', selected: slot.expanded, text: { literal: '' } }, (event) => {
+                    if (event.type !== 'press') return;
+                    expandedId = cityTributeToggleRow(expandedId, row.cityId, model.rows, L);
+                    draw();
+                });
+                tap.node.name = 'RowTap';
+                tap.place(0, 0, rw, slot.h);
+            }
+            drawRow(node, row, slot, L, rw);
         });
 
         const total = uiNode(body, 'Total');

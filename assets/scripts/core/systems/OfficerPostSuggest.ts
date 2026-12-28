@@ -1,195 +1,241 @@
 /**
- * OfficerPostSuggest — 各城太守／郡丞／都尉的建議人選（純函式；不依賴 cc，不讀不寫存檔、不接 UI）。
+ * OfficerPostSuggest — 各城 16 個官職的開放、自動任命與收入乘數（純函式；不依賴 cc，不讀不寫存檔、不接 UI）。
  *
- * 能力一律套用遊戲既有的內政產出公式（DomesticTasks.domesticOutputFor，DomesticTasks.ts:43-47），
- * 不另外發明屬性權重。權重與排序規則是暫定假設（見檔尾 OFFICER_POST_RULES_PROVISIONAL）。
- *
- * 規則：
- * - 可派條件：generals.json 的 status 必須是 Active（GeneralSchema.ts:18）；宿主另外傳入 unavailable
- *   （重傷、被俘、陣亡、出使等，對應 WorldTruth.ts:74 的 WorldOfficer.status）與 governorBlocked
- *   （OccupancyService 對「太守」活動的指派檢查，occupancy-matrix.json）。
- * - 一人最多一職：整體只派一個職位。
- * - 城的順序：首都優先，其次依城級（city-garrison-grain.provisional.json 的 tier），最後依 cityId。
- * - 每城依 太守 → 郡丞 → 都尉 的順序，從尚未派出的可派武將中挑分數最高者；同分取 id 較小者。
- * - 人手不足的職位留空，reason 說明原因，不硬塞人。
+ * 資料：assets/resources/data/city-officials.provisional.json（全部暫定）。
+ * - 開放：依都市等階 cityTributeTierOf（CityTribute.ts）；1 級 4 個、2～3 級 7 個、4 級 10 個、5 級 16 個。
+ * - 每職看兩項能力（generals.json 欄位）：文官多用 政治(pol)／智力(int)／魅力(cha) 兩兩配對，武官多用 統率(lea)／武力(str)。
+ *   統率在 generals.json 是 "lea"（GeneralUnit.ts:87，註解「統率」）；武力是 "str"（GeneralUnit.ts:83-84）。
+ * - 適合度 fit = clamp((兩項平均 − 40) ÷ 40, 0, 1)；當地官吏（沒有派人）適合度 0。
+ * - 收入乘數：金職＝職位項目含 商業／工具／餐飲／人口／建設；糧職＝含 土地／漁業／畜牧／人口／建設（人口與建設兩者都算）。
+ *   城的金（糧）乘數 = 1 + 0.45 × 該城開放的金（糧）職位適合度平均；沒有金（糧）職位時為 1。
+ *   乘數經 CityTributeCity.goldOfficerMul／grainOfficerMul 進入 cityTributeRowOf（缺省 1，既有行為不變）。
+ * - 不接 GameSession、不加存檔欄位；任命是呼叫端的執行期資料。
  */
-import { domesticOutputFor, type DomesticStats } from './DomesticTasks';
+import officials from '../../../resources/data/city-officials.provisional.json';
+import { cityTributeTierOf, CITY_TRIBUTE_TUNING, type CityTributeCity, type CityTributeTuning } from './CityTribute';
 import { zhOnly, type ZhTr } from '../../shared/ZhTr';
-import type { CityTributeCity } from './CityTribute';
 
-export type OfficerPostId = 'governor' | 'assistant' | 'commander';
+export type OfficialStat = 'str' | 'int' | 'lea' | 'pol' | 'cha';
+export type OfficialItem = 'commerce' | 'tool' | 'catering' | 'population' | 'construction' | 'soil' | 'fishing' | 'herding' | 'education' | 'security';
+export type OfficialBranch = 'civil' | 'military';
 
-/** 填派順序（同一城內）：太守先，再郡丞，最後都尉 */
-export const OFFICER_POST_ORDER: readonly OfficerPostId[] = ['governor', 'assistant', 'commander'];
-
-/** 城級重要度（暫定）：依 city-garrison-grain 的兵糧倍率排序（大城 ×3、中城 ×2、過關／港口 ×1.5、小城 ×1） */
-export const OFFICER_POST_CITY_TIER_RANK: Readonly<Record<string, number>> = { famous: 5, mid: 4, pass: 3, port: 3, small: 1 };
-
-/** 推薦用的武將欄位（generals.json 的一筆，只取需要的） */
-export interface OfficerPostGeneralRecord {
+export interface OfficialPostDef {
     readonly id: string;
+    /** 繁中官名（後備字；畫面用 tr(`ui.officer_post.name.${id}`)） */
     readonly name: string;
-    readonly status: string;
-    readonly str: number;
-    readonly int: number;
-    readonly pol: number;
-    readonly cha: number;
+    readonly branch: OfficialBranch;
+    readonly items: readonly [OfficialItem, OfficialItem];
+    readonly abilities: readonly [OfficialStat, OfficialStat];
+    /** 開放的最低都市等階 */
+    readonly openAt: number;
+    /** 遊戲設定（史料未見）；描述不得當成史實 */
+    readonly gameSetting: boolean;
+    readonly desc: string;
 }
 
-/** 進入推薦前的武將：宿主負責把「現在能不能派」的執行期狀態填進來 */
+export interface OfficialNumbers {
+    readonly fitFloor: number;
+    readonly fitSpan: number;
+    readonly incomeWeight: number;
+    readonly localClerkFit: number;
+}
+
+interface OfficialsFile {
+    readonly posts: readonly OfficialPostDef[];
+    readonly numbers: OfficialNumbers;
+}
+
+const DATA = officials as unknown as OfficialsFile;
+
+/** 全部官職（16 個），順序即填派與編碼順序 */
+export const OFFICIAL_POSTS: readonly OfficialPostDef[] = DATA.posts;
+export const OFFICIAL_NUMBERS: OfficialNumbers = DATA.numbers;
+
+/** 金職與糧職判定的項目 */
+export const OFFICIAL_GOLD_ITEMS: readonly OfficialItem[] = ['commerce', 'tool', 'catering', 'population', 'construction'];
+export const OFFICIAL_GRAIN_ITEMS: readonly OfficialItem[] = ['soil', 'fishing', 'herding', 'population', 'construction'];
+
+/** 武將能力欄位（generals.json 的一筆，只取需要的） */
 export interface OfficerPostGeneral {
     readonly id: string;
     readonly name: string;
-    /** generals.json 的 status：Active／Training／Retired／Dead */
+    /** generals.json 的 status：Active 才可任職 */
     readonly status: string;
-    readonly stats: DomesticStats;
-    /** 執行期無法任職的原因（例 wounded、captive、dead、marching、envoy）；null 或省略＝可派 */
+    readonly stats: Readonly<Record<OfficialStat, number>>;
+    /** 執行期無法任職的原因（重傷、被俘、出使…）；null 或省略＝可派 */
     readonly unavailable?: string | null;
-    /** OccupancyService.checkAssign(gov) 被擋（例：正在學院、導師指派） */
-    readonly governorBlocked?: boolean;
 }
 
-/** 城：沿用太守府稅收用的城資料，另可帶顯示名 */
-export interface OfficerPostCity extends Pick<CityTributeCity, 'cityId' | 'tier' | 'capital' | 'specialties' | 'terrainSkin'> {
+/** 城：CityTributeCity 加上顯示名（可省） */
+export interface OfficerPostCity extends CityTributeCity {
     readonly name?: string;
 }
 
-export interface OfficerPostSlot {
+/** 一座城的一個官職：派了人或由當地官吏代管 */
+export interface OfficerSlot {
     readonly cityId: string;
-    readonly post: OfficerPostId;
-    /** 派出的武將 id；人手不足為 null */
+    readonly postId: string;
     readonly generalId: string | null;
-    /** 該職位的能力分數（內政產出合計）；空缺為 0 */
-    readonly score: number;
-    /** 一句繁中說明（空缺時說明缺的原因） */
+    /** 適合度 0～1；當地官吏為 0 */
+    readonly fit: number;
+    /** 一句繁中說明（代管時說明原因） */
     readonly reason: string;
 }
 
-export interface OfficerPostExcluded {
-    readonly generalId: string;
-    readonly why: string;
-}
+/** 城 id → 官職 id → 武將 id（只含有派人的職位） */
+export type OfficerAppointments = Readonly<Record<string, Readonly<Record<string, string>>>>;
 
 export interface OfficerPostSuggestion {
-    /** 依城的優先順序，每城依 太守、郡丞、都尉 排列 */
-    readonly slots: readonly OfficerPostSlot[];
+    /** 每城 × 每個開放官職一格（沒有人就是 generalId null，絕不留白） */
+    readonly slots: readonly OfficerSlot[];
     /** 不能任職的武將（依 id 排序） */
-    readonly excluded: readonly OfficerPostExcluded[];
+    readonly excluded: readonly { readonly generalId: string; readonly why: string }[];
+    readonly appointments: OfficerAppointments;
 }
 
-/** 職位能力分數：各職位用的內政產出，直接呼叫遊戲的公式 */
-export function officerPostScoreOf(post: OfficerPostId, stats: Readonly<DomesticStats>): number {
-    switch (post) {
-        // 太守：農耕（政治）＋商務（魅力）
-        case 'governor': return domesticOutputFor('farming', stats).amount + domesticOutputFor('commerce', stats).amount;
-        // 郡丞：外交（智力＋魅力平均）＋偵查（智力）
-        case 'assistant': return domesticOutputFor('diplomacy', stats).amount + domesticOutputFor('scouting', stats).amount;
-        // 都尉：軍備（膂力）
-        case 'commander': return domesticOutputFor('arms', stats).amount;
-    }
+/** 等階 n 開放的官職（依定義順序） */
+export function officialPostsOpenAt(grade: number): OfficialPostDef[] {
+    return OFFICIAL_POSTS.filter((p) => p.openAt <= grade);
 }
 
-/** 不能任職的原因；null＝可派（此處只看武將本身，職位專屬的擋法在 governorBlocked） */
-export function officerPostBlockReason(post: OfficerPostId, general: Readonly<OfficerPostGeneral>): string | null {
+/** 城的開放官職（等階由 cityTributeTierOf 算） */
+export function officialPostsOfCity(city: CityTributeCity, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING): OfficialPostDef[] {
+    return officialPostsOpenAt(cityTributeTierOf(city, tuning));
+}
+
+export function officialPostIsGold(post: OfficialPostDef): boolean {
+    return post.items.some((i) => OFFICIAL_GOLD_ITEMS.indexOf(i) >= 0);
+}
+
+export function officialPostIsGrain(post: OfficialPostDef): boolean {
+    return post.items.some((i) => OFFICIAL_GRAIN_ITEMS.indexOf(i) >= 0);
+}
+
+/** 適合度：兩項能力平均，(平均 − 40) ÷ 40，夾在 0～1 */
+export function officialFitOf(post: OfficialPostDef, stats: Readonly<Record<OfficialStat, number>>): number {
+    const avg = (stats[post.abilities[0]] + stats[post.abilities[1]]) / 2;
+    const raw = (avg - OFFICIAL_NUMBERS.fitFloor) / OFFICIAL_NUMBERS.fitSpan;
+    return Math.max(0, Math.min(1, raw));
+}
+
+/** 不能任職的原因；null＝可派 */
+export function officerPostBlockReason(general: Readonly<OfficerPostGeneral>): string | null {
     if (general.status !== 'Active') return general.status;
     if (general.unavailable) return general.unavailable;
-    if (post === 'governor' && general.governorBlocked) return 'occupied';
     return null;
-}
-
-/** 由 generals.json 的一筆建立推薦用武將（執行期狀態由呼叫端另外填） */
-export function officerPostGeneralOf(record: OfficerPostGeneralRecord, unavailable: string | null = null, governorBlocked = false): OfficerPostGeneral {
-    return {
-        id: record.id,
-        name: record.name,
-        status: record.status,
-        stats: { str: record.str, int: record.int, pol: record.pol, cha: record.cha },
-        unavailable,
-        governorBlocked,
-    };
-}
-
-function tierRankOf(tier: string): number {
-    return OFFICER_POST_CITY_TIER_RANK[tier] ?? 0;
 }
 
 function idOrder(a: string, b: string): number {
     return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** 城的填派順序：首都優先，其次城級高者，最後 cityId（穩定、無隨機） */
-export function officerPostCityOrder(cities: readonly OfficerPostCity[]): OfficerPostCity[] {
+/** 城的填派順序：首都優先，其次等階高者，最後 cityId（穩定、無隨機） */
+export function officerPostCityOrder(cities: readonly OfficerPostCity[], tuning: CityTributeTuning = CITY_TRIBUTE_TUNING): OfficerPostCity[] {
+    const grade = new Map<string, number>(cities.map((c) => [c.cityId, cityTributeTierOf(c, tuning)]));
     return cities.slice().sort((a, b) => {
         const cap = Number(b.capital) - Number(a.capital);
         if (cap !== 0) return cap;
-        const tier = tierRankOf(b.tier) - tierRankOf(a.tier);
+        const tier = (grade.get(b.cityId) ?? 0) - (grade.get(a.cityId) ?? 0);
         if (tier !== 0) return tier;
         return idOrder(a.cityId, b.cityId);
     });
 }
 
-const POST_NAME_FALLBACK: Readonly<Record<OfficerPostId, string>> = { governor: '太守', assistant: '郡丞', commander: '都尉' };
+const STAT_ZH: Readonly<Record<OfficialStat, string>> = { str: '武力', int: '智力', lea: '統率', pol: '政治', cha: '魅力' };
 
-function reasonOf(post: OfficerPostId, general: OfficerPostGeneral, cityName: string, tr: ZhTr): string {
-    switch (post) {
-        case 'governor':
-            return tr('ui.officer_post.reason.governor', '{0}的內政產出（農耕、商務）在可派武將中最高，適合擔任{1}太守。', general.name, cityName);
-        case 'assistant':
-            return tr('ui.officer_post.reason.assistant', '{0}的外交與偵查產出在可派武將中最高，適合擔任{1}郡丞，協助政務。', general.name, cityName);
-        case 'commander':
-            return tr('ui.officer_post.reason.commander', '{0}的軍備產出在可派武將中最高，適合擔任{1}都尉，統領兵馬。', general.name, cityName);
-    }
+function postNameOf(post: OfficialPostDef, tr: ZhTr): string {
+    return tr(`ui.officer_post.name.${post.id}`, post.name);
 }
 
-function emptyReasonOf(post: OfficerPostId, cityName: string, tr: ZhTr): string {
-    const postName = tr(`ui.officer_post.name.${post}`, POST_NAME_FALLBACK[post]);
-    return tr('ui.officer_post.empty.none', '{0}{1}暫缺：沒有可派且尚未任職的武將。', cityName, postName);
+function statNameOf(stat: OfficialStat, tr: ZhTr): string {
+    return tr(`ui.officer_post.stat.${stat}`, STAT_ZH[stat]);
+}
+
+function reasonOf(post: OfficialPostDef, general: OfficerPostGeneral | null, cityName: string, fit: number, tr: ZhTr): string {
+    const postName = postNameOf(post, tr);
+    if (general === null) {
+        return tr('ui.officer_post.empty.none', '{0}{1}由當地官吏代管：沒有尚未任職的可派武將。', cityName, postName);
+    }
+    const pct = String(Math.round(fit * 100));
+    return tr('ui.officer_post.reason.assigned', '{0}的{1}與{2}合計適合度 {3}%，適合擔任{4}{5}。', general.name, statNameOf(post.abilities[0], tr), statNameOf(post.abilities[1], tr), pct, cityName, postName);
 }
 
 /**
- * 建議各城的太守、郡丞、都尉（純函式）。
- * 同一輸入永遠得到同一結果：城依 officerPostCityOrder，武將依分數高到低、同分依 id。
+ * 自動任命（純函式、確定性）：全境一人一職。
+ * 城依 officerPostCityOrder；城內依官職定義順序（同一官職的開放順序即定義順序）；
+ * 每格從尚未任職的可派武將中挑適合度最高者，同分取 id 較小者；沒人可派就由當地官吏代管。
  */
-export function suggestOfficerPosts(cities: readonly OfficerPostCity[], generals: readonly OfficerPostGeneral[], tr: ZhTr = zhOnly): OfficerPostSuggestion {
+export function autoAppointOfficers(cities: readonly OfficerPostCity[], generals: readonly OfficerPostGeneral[], tr: ZhTr = zhOnly, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING): OfficerPostSuggestion {
     const pool = generals.slice().sort((a, b) => idOrder(a.id, b.id));
-    const excluded: OfficerPostExcluded[] = [];
+    const excluded: { generalId: string; why: string }[] = [];
+    const free: OfficerPostGeneral[] = [];
     for (const g of pool) {
-        const why = g.status !== 'Active' ? g.status : g.unavailable ? g.unavailable : null;
+        const why = officerPostBlockReason(g);
         if (why) excluded.push({ generalId: g.id, why });
+        else free.push(g);
     }
     const taken: Record<string, true> = {};
-    const slots: OfficerPostSlot[] = [];
-    for (const city of officerPostCityOrder(cities)) {
+    const slots: OfficerSlot[] = [];
+    const appointments: Record<string, Record<string, string>> = {};
+    for (const city of officerPostCityOrder(cities, tuning)) {
         const cityName = city.name ?? city.cityId;
-        for (const post of OFFICER_POST_ORDER) {
-            let best: { general: OfficerPostGeneral; score: number } | null = null;
-            for (const g of pool) {
-                if (taken[g.id] || officerPostBlockReason(post, g) !== null) continue;
-                const score = officerPostScoreOf(post, g.stats);
-                if (!best || score > best.score) best = { general: g, score };
+        for (const post of officialPostsOfCity(city, tuning)) {
+            let best: { general: OfficerPostGeneral; fit: number } | null = null;
+            for (const g of free) {
+                if (taken[g.id]) continue;
+                const fit = officialFitOf(post, g.stats);
+                if (!best || fit > best.fit) best = { general: g, fit };
             }
             if (best) {
                 taken[best.general.id] = true;
-                slots.push({ cityId: city.cityId, post, generalId: best.general.id, score: best.score, reason: reasonOf(post, best.general, cityName, tr) });
+                if (!appointments[city.cityId]) appointments[city.cityId] = {};
+                appointments[city.cityId][post.id] = best.general.id;
+                slots.push({ cityId: city.cityId, postId: post.id, generalId: best.general.id, fit: best.fit, reason: reasonOf(post, best.general, cityName, best.fit, tr) });
             } else {
-                slots.push({ cityId: city.cityId, post, generalId: null, score: 0, reason: emptyReasonOf(post, cityName, tr) });
+                slots.push({ cityId: city.cityId, postId: post.id, generalId: null, fit: OFFICIAL_NUMBERS.localClerkFit, reason: reasonOf(post, null, cityName, 0, tr) });
             }
         }
     }
-    return { slots, excluded };
+    return { slots, excluded, appointments };
+}
+
+/** 一城的金、糧乘數（沒有任命＝當地官吏＝適合度 0＝乘數 1） */
+export interface OfficialIncomeMul {
+    readonly goldOfficerMul: number;
+    readonly grainOfficerMul: number;
 }
 
 /**
- * 暫定假設（provisional，企劃未定，可逐條調整）：
- * - 太守／郡丞／都尉的能力直接用內政產出公式（DomesticTasks.ts:43-47），不另設屬性權重。
- * - 太守 ＝ 農耕產出＋商務產出；郡丞 ＝ 外交產出＋偵查產出；都尉 ＝ 軍備產出（只看膂力）。
- * - 城級重要度排序見 OFFICER_POST_CITY_TIER_RANK；首都永遠最先。
- * - 不設分數門檻：只要可派就能任職；人手不足才留空。
- * - 不看地形與特產配對（generals.json 的 preferredTerrain 與城的 terrainSkin 詞彙不同，無對照表）。
+ * 一城的收入乘數：依開放的金職、糧職各自的適合度平均。
+ * appointed：官職 id → 武將 id；未列入者為當地官吏。
  */
+export function officialIncomeMulOf(city: CityTributeCity, appointed: Readonly<Record<string, string>>, generals: ReadonlyMap<string, OfficerPostGeneral>, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING): OfficialIncomeMul {
+    const open = officialPostsOfCity(city, tuning);
+    const fitOf = (post: OfficialPostDef): number => {
+        const gid = appointed[post.id];
+        const g = gid === undefined ? undefined : generals.get(gid);
+        return g && officerPostBlockReason(g) === null ? officialFitOf(post, g.stats) : OFFICIAL_NUMBERS.localClerkFit;
+    };
+    const avgOf = (list: readonly OfficialPostDef[]): number => (list.length === 0 ? 0 : list.reduce((s, p) => s + fitOf(p), 0) / list.length);
+    const gold = open.filter(officialPostIsGold);
+    const grain = open.filter(officialPostIsGrain);
+    return {
+        goldOfficerMul: 1 + OFFICIAL_NUMBERS.incomeWeight * avgOf(gold),
+        grainOfficerMul: 1 + OFFICIAL_NUMBERS.incomeWeight * avgOf(grain),
+    };
+}
+
+/** 把乘數放進城（只改收入，不改其他欄位） */
+export function withOfficialIncomeMul(city: CityTributeCity, mul: OfficialIncomeMul): CityTributeCity {
+    return { ...city, goldOfficerMul: mul.goldOfficerMul, grainOfficerMul: mul.grainOfficerMul };
+}
+
+/** 暫定規則的一行說明（給報告與除錯用） */
 export const OFFICER_POST_RULES_PROVISIONAL: readonly string[] = [
-    '能力＝內政產出公式（DomesticTasks.ts:43-47）：太守＝農耕＋商務，郡丞＝外交＋偵查，都尉＝軍備',
-    '可派＝generals.json status Active，且宿主未標 unavailable；太守另需 governorBlocked 為假',
-    '一人一職；城依首都、城級（city-garrison-grain tier）、cityId 排序；每城依太守、郡丞、都尉填派',
-    '同分取 id 較小者；人手不足留空並給原因',
+    '官職數依都市等階：1 級 4、2～3 級 7、4 級 10、5 級 16（city-officials.provisional.json 的 openAt）',
+    '每職看兩項能力：文官為政治、智力、魅力兩兩配對；武官以統率（lea）、武力（str）為主',
+    '適合度 = clamp((兩項平均 − 40) ÷ 40, 0, 1)；當地官吏適合度 0',
+    '金職、糧職各自取開放職位的適合度平均；城乘數 = 1 + 0.45 × 平均；沒有該類職位時為 1',
+    '自動任命：全境一人一職，城依首都、等階、cityId；職位依定義順序；同分取 id 較小者；沒人則由當地官吏代管',
+    '產業成長每季增減尚未實裝（city-officials.provisional.json 的 itemGrowth）',
 ];

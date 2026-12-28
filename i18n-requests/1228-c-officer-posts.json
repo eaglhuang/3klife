@@ -2,53 +2,165 @@
   "task": "1228-c-officer-posts",
   "requests": [
     {
-      "key": "ui.officer_post.name.governor",
+      "key": "ui.officer_post.name.taishou",
       "zhTW": "太守",
       "screen": "officer_post_suggest",
       "maxWidth": 4,
-      "note": "城池主官（太守）的職位名稱，與階位名「郡守」「州牧」不同。"
+      "note": "城的官職名稱（16 個之一）。"
     },
     {
-      "key": "ui.officer_post.name.assistant",
+      "key": "ui.officer_post.name.junchen",
       "zhTW": "郡丞",
       "screen": "officer_post_suggest",
       "maxWidth": 4,
-      "note": "太守的副手（郡丞）職位名稱。"
+      "note": "城的官職名稱（16 個之一）。"
     },
     {
-      "key": "ui.officer_post.name.commander",
+      "key": "ui.officer_post.name.gongcao",
+      "zhTW": "功曹",
+      "screen": "officer_post_suggest",
+      "maxWidth": 4,
+      "note": "城的官職名稱（16 個之一）。"
+    },
+    {
+      "key": "ui.officer_post.name.hucao",
+      "zhTW": "戶曹",
+      "screen": "officer_post_suggest",
+      "maxWidth": 4,
+      "note": "城的官職名稱（16 個之一）。"
+    },
+    {
+      "key": "ui.officer_post.name.cangcao",
+      "zhTW": "倉曹",
+      "screen": "officer_post_suggest",
+      "maxWidth": 4,
+      "note": "城的官職名稱（16 個之一）。"
+    },
+    {
+      "key": "ui.officer_post.name.jincao",
+      "zhTW": "金曹",
+      "screen": "officer_post_suggest",
+      "maxWidth": 4,
+      "note": "城的官職名稱（16 個之一）。"
+    },
+    {
+      "key": "ui.officer_post.name.tieguan",
+      "zhTW": "鐵官",
+      "screen": "officer_post_suggest",
+      "maxWidth": 4,
+      "note": "城的官職名稱（16 個之一）。"
+    },
+    {
+      "key": "ui.officer_post.name.shuiguan",
+      "zhTW": "水官",
+      "screen": "officer_post_suggest",
+      "maxWidth": 4,
+      "note": "城的官職名稱（16 個之一）。"
+    },
+    {
+      "key": "ui.officer_post.name.tiancao",
+      "zhTW": "田曹",
+      "screen": "officer_post_suggest",
+      "maxWidth": 4,
+      "note": "城的官職名稱（16 個之一）。遊戲設定，史料未見此職，名稱只作玩法用。"
+    },
+    {
+      "key": "ui.officer_post.name.shiyuan",
+      "zhTW": "市掾",
+      "screen": "officer_post_suggest",
+      "maxWidth": 4,
+      "note": "城的官職名稱（16 個之一）。遊戲設定，史料未見此職，名稱只作玩法用。"
+    },
+    {
+      "key": "ui.officer_post.name.wenxueyuan",
+      "zhTW": "文學掾",
+      "screen": "officer_post_suggest",
+      "maxWidth": 4,
+      "note": "城的官職名稱（16 個之一）。遊戲設定，史料未見此職，名稱只作玩法用。"
+    },
+    {
+      "key": "ui.officer_post.name.dushu",
       "zhTW": "都尉",
       "screen": "officer_post_suggest",
       "maxWidth": 4,
-      "note": "城池軍務主官（都尉）職位名稱。"
+      "note": "城的官職名稱（16 個之一）。遊戲設定，史料未見此職，名稱只作玩法用。"
     },
     {
-      "key": "ui.officer_post.reason.governor",
-      "zhTW": "{0}的內政產出（農耕、商務）在可派武將中最高，適合擔任{1}太守。",
+      "key": "ui.officer_post.name.bingcao",
+      "zhTW": "兵曹",
       "screen": "officer_post_suggest",
-      "maxWidth": 40,
-      "note": "建議太守人選的一句說明；{0} 為武將名，{1} 為城名。語氣平實，說明依據。"
+      "maxWidth": 4,
+      "note": "城的官職名稱（16 個之一）。"
     },
     {
-      "key": "ui.officer_post.reason.assistant",
-      "zhTW": "{0}的外交與偵查產出在可派武將中最高，適合擔任{1}郡丞，協助政務。",
+      "key": "ui.officer_post.name.zeicao",
+      "zhTW": "賊曹",
       "screen": "officer_post_suggest",
-      "maxWidth": 40,
-      "note": "建議郡丞人選的一句說明；{0} 為武將名，{1} 為城名。"
+      "maxWidth": 4,
+      "note": "城的官職名稱（16 個之一）。"
     },
     {
-      "key": "ui.officer_post.reason.commander",
-      "zhTW": "{0}的軍備產出在可派武將中最高，適合擔任{1}都尉，統領兵馬。",
+      "key": "ui.officer_post.name.duyou",
+      "zhTW": "督郵",
+      "screen": "officer_post_suggest",
+      "maxWidth": 4,
+      "note": "城的官職名稱（16 個之一）。"
+    },
+    {
+      "key": "ui.officer_post.name.weicao",
+      "zhTW": "尉曹",
+      "screen": "officer_post_suggest",
+      "maxWidth": 4,
+      "note": "城的官職名稱（16 個之一）。"
+    },
+    {
+      "key": "ui.officer_post.stat.str",
+      "zhTW": "武力",
+      "screen": "officer_post_suggest",
+      "maxWidth": 4,
+      "note": "武將能力名（官職看的兩項之一）。"
+    },
+    {
+      "key": "ui.officer_post.stat.int",
+      "zhTW": "智力",
+      "screen": "officer_post_suggest",
+      "maxWidth": 4,
+      "note": "武將能力名（官職看的兩項之一）。"
+    },
+    {
+      "key": "ui.officer_post.stat.lea",
+      "zhTW": "統率",
+      "screen": "officer_post_suggest",
+      "maxWidth": 4,
+      "note": "武將能力名（官職看的兩項之一）。"
+    },
+    {
+      "key": "ui.officer_post.stat.pol",
+      "zhTW": "政治",
+      "screen": "officer_post_suggest",
+      "maxWidth": 4,
+      "note": "武將能力名（官職看的兩項之一）。"
+    },
+    {
+      "key": "ui.officer_post.stat.cha",
+      "zhTW": "魅力",
+      "screen": "officer_post_suggest",
+      "maxWidth": 4,
+      "note": "武將能力名（官職看的兩項之一）。"
+    },
+    {
+      "key": "ui.officer_post.reason.assigned",
+      "zhTW": "{0}的{1}與{2}合計適合度 {3}%，適合擔任{4}{5}。",
       "screen": "officer_post_suggest",
       "maxWidth": 40,
-      "note": "建議都尉人選的一句說明；{0} 為武將名，{1} 為城名。"
+      "note": "建議人選的一句說明；{0} 武將名，{1}、{2} 能力名，{3} 適合度百分比，{4} 城名，{5} 官職名。"
     },
     {
       "key": "ui.officer_post.empty.none",
-      "zhTW": "{0}{1}暫缺：沒有可派且尚未任職的武將。",
+      "zhTW": "{0}{1}由當地官吏代管：沒有尚未任職的可派武將。",
       "screen": "officer_post_suggest",
-      "maxWidth": 30,
-      "note": "職位留空時的說明；{0} 為城名，{1} 為職位名（太守／郡丞／都尉）。"
+      "maxWidth": 40,
+      "note": "官職沒有派人時的說明（當地官吏代管，適合度 0）；{0} 城名，{1} 官職名。"
     }
   ]
 }

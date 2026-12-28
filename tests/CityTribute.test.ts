@@ -254,7 +254,7 @@ export function createCityTributeSuite(): TestSuite {
         const rows = attributes.cities as unknown as Record<string, Record<string, number | string>>;
         assert.equals(Array.from(cityTributeCatalog().keys()).sort().join(), Object.keys(rows).sort().join());
         for (const id of Object.keys(rows)) {
-            const values = Object.keys(rows[id]).filter((k) => k !== 'reason').map((k) => rows[id][k] as number);
+            const values = Object.keys(rows[id]).filter((k) => k !== 'reason' && k !== 'basis').map((k) => rows[id][k] as number);
             assert.isTrue(values.length === 10 && values.every((v) => v >= 0 && v <= 100) && String(rows[id].reason).length > 0, id);
             const tier = cityTributeTierOf(cityTributeCityOf(id));
             assert.isTrue(tier >= 1 && tier <= 5, `${id} ${tier}`);

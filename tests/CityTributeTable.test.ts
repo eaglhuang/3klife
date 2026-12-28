@@ -4,7 +4,7 @@ import { cityTributeCatalog, cityTributeCityOf, cityTributeReportLines, type Cit
 import type { SeasonPayrollConfig } from '../assets/scripts/core/economy/SeasonPayrollRule';
 import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
 import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
-import { cityTributeTableLayout, cityTributeTableModel, cityTributeDiffText, cityTributeFitText, CITY_TRIBUTE_TABLE_FONT_MIN, type CityTributeBox } from '../assets/scripts/ui/city-tribute/CityTributeTableModel';
+import { cityTributeTableLayout, cityTributeTableModel, cityTributeDiffText, cityTributeFitText, cityTributeClampLines, cityTributeRowSlots, cityTributeRowExpandable, cityTributeToggleRow, cityTributeWrapLines, CITY_TRIBUTE_REASON_LINE, CITY_TRIBUTE_TABLE_FONT_MIN, type CityTributeBox, type CityTributeTableRow } from '../assets/scripts/ui/city-tribute/CityTributeTableModel';
 import { estimateTextWidth } from '../assets/scripts/ui/core/PremiumKitLogic';
 import { seasonReportReading, CITY_TRIBUTE_ACTION } from '../assets/scripts/ui/reading/SeasonReportReading';
 import payroll from '../assets/resources/data/season-payroll.provisional.json';
@@ -191,6 +191,100 @@ export function createCityTributeTableSuite(): TestSuite {
         const reading = seasonReportReading({ seasonLabel: 'x', reports: [], sections: [{ id: 'actions', title: '本季行動', lines: ['各城上繳'] }] }, { back: '返回', hall: '', bond: '' }, () => undefined);
         assert.equals('', reading.columns[0].rows.map((r) => r.action ?? '').join(''));
     }));
+
+
+    const LONG = '被圍，本季不上繳；兩季內易主，只收一半；由當地官吏代管，收成普通；離治所遠，運送耗去大半';
+    const tableRow = (cityId: string, reasons: string[]): CityTributeTableRow => ({
+        cityId, name: `城${cityId}`, gold: 10, goldDiff: 0, goldArrow: 'flat', grain: 5, grainDiff: 0, grainArrow: 'flat', soldiers: 1, besieged: false, reasons,
+    });
+    // 直版兩行約容 50 字，LONGER 才會放不下兩行（橫版一行）
+    const LONGER = `${LONG}；${LONG}`;
+    const sample = (): CityTributeTableRow[] => [tableRow('a', [LONGER]), tableRow('b', []), tableRow('c', ['短']), tableRow('d', [LONG, LONG])];
+
+    suite.test('展開：橫版長原因可點，短原因與無原因不可點', () => {
+        const L = cityTributeTableLayout(844, 390);
+        const rows = sample();
+        assert.isTrue(cityTributeRowExpandable(rows[0], L));
+        assert.isFalse(cityTributeRowExpandable(rows[1], L));
+        assert.isFalse(cityTributeRowExpandable(rows[2], L));
+        assert.isTrue(cityTributeRowExpandable(rows[3], L));
+    });
+
+    suite.test('展開：折疊時截掉的原因一定以 … 結尾且不超過原因欄寬；未截的原樣', () => {
+        const L = cityTributeTableLayout(844, 390);
+        const collapsed = cityTributeRowSlots(sample(), L, null).slots;
+        assert.isTrue(collapsed[0].collapsedText.endsWith('…'));
+        assert.isTrue(estimateTextWidth(collapsed[0].collapsedText, L.font.sub) <= L.cells.reason.w);
+        assert.equals('短', collapsed[2].collapsedText);
+        assert.equals(LONG, cityTributeClampLines(LONG, 10000, L.font.sub, 1));
+    });
+
+    suite.test('展開：展開的列高足以放全文（估寬，每行 16）', () => {
+        for (const [w, h] of [[844, 390], [390, 844]]) {
+            const L = cityTributeTableLayout(w, h);
+            const { slots } = cityTributeRowSlots(sample(), L, 'a');
+            const band = slots[0].band!;
+            assert.isTrue(slots[0].expanded && band !== null);
+            const need = Math.ceil(estimateTextWidth(LONGER, L.font.sub) / (L.list.w - 16)) * CITY_TRIBUTE_REASON_LINE;
+            assert.isTrue(band.h >= need, `${w}x${h} 展開區 ${band.h} 放不下估計的 ${need}`);
+            assert.isTrue(band.h >= cityTributeWrapLines(LONGER, band.w, L.font.sub) * CITY_TRIBUTE_REASON_LINE);
+            assert.isTrue(slots[0].h >= band.top + band.h, `${w}x${h} 展開列高不足`);
+            assert.isTrue(band.left >= 0 && band.left + band.w <= L.list.w, `${w}x${h} 展開區超出列寬`);
+        }
+    });
+
+    suite.test('展開：其他列往下移，列與列之間不重疊、首尾相接；只有展開的那列變高', () => {
+        const L = cityTributeTableLayout(844, 390);
+        const before = cityTributeRowSlots(sample(), L, null);
+        const after = cityTributeRowSlots(sample(), L, 'a');
+        const grow = after.slots[0].h - before.slots[0].h;
+        assert.isTrue(grow > 0);
+        assert.equals(before.slots[0].top, after.slots[0].top);
+        for (let i = 1; i < after.slots.length; i++) {
+            assert.equals(after.slots[i - 1].top + after.slots[i - 1].h, after.slots[i].top, `第 ${i} 列接不上前一列`);
+            assert.equals(before.slots[i].top + grow, after.slots[i].top, `第 ${i} 列沒有往下移 ${grow}`);
+            assert.equals(before.slots[i].h, after.slots[i].h);
+        }
+        assert.equals(before.contentH + grow, after.contentH);
+        assert.equals(after.slots.reduce((s, x) => s + x.h, 0), after.contentH);
+    });
+
+    suite.test('展開：同一時間只一列；點別列換過去；點同一列收回；不可點的列點了不變', () => {
+        const L = cityTributeTableLayout(844, 390);
+        const rows = sample();
+        let id = cityTributeToggleRow(null, 'a', rows, L);
+        assert.equals('a', id!);
+        id = cityTributeToggleRow(id, 'd', rows, L);
+        assert.equals('d', id!);
+        const shown = cityTributeRowSlots(rows, L, id).slots.filter((x) => x.expanded).map((x) => x.cityId);
+        assert.equals('d', shown.join());
+        assert.equals(null, cityTributeToggleRow(id, 'd', rows, L));
+        assert.equals('d', cityTributeToggleRow('d', 'c', rows, L)!);
+        assert.equals('d', cityTributeToggleRow('d', 'b', rows, L)!);
+    });
+
+    suite.test('收回：收回後版面與沒展開時完全相同（高度、位置、文字）', () => {
+        const L = cityTributeTableLayout(844, 390);
+        const rows = sample();
+        const base = JSON.stringify(cityTributeRowSlots(rows, L, null));
+        const opened = cityTributeRowSlots(rows, L, 'a');
+        assert.isTrue(JSON.stringify(opened) !== base);
+        const collapsed = cityTributeRowSlots(rows, L, cityTributeToggleRow('a', 'a', rows, L));
+        assert.equals(base, JSON.stringify(collapsed));
+    });
+
+    suite.test('直版：排得下的原因不變（列高 70、不可點）；兩行放不下的可點展開', () => {
+        const P = cityTributeTableLayout(390, 844);
+        const short = cityTributeRowSlots([tableRow('a', ['短']), tableRow('b', [LONGER])], P, null);
+        assert.equals(70, short.slots[0].h);
+        assert.isFalse(short.slots[0].expandable);
+        assert.isTrue(short.slots[1].expandable);
+        assert.isTrue(short.slots[1].collapsedText.endsWith('…'));
+        const open = cityTributeRowSlots([tableRow('a', ['短']), tableRow('b', [LONGER])], P, 'b');
+        assert.isTrue(open.slots[1].h > 70);
+        assert.equals(open.slots[1].h, open.slots[1].band!.top + open.slots[1].band!.h + 4);
+        assert.equals(open.slots[1].top + open.slots[1].h, open.contentH);
+    });
 
     return suite;
 }

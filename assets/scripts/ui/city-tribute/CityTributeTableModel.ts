@@ -96,7 +96,9 @@ export function cityTributeDiffText(arrow: TributeArrow, diff: number, flatText:
 /* ───────── 版面（css px，原點在內容區左上）─────────
  * 直版：每列 70 px，數字在上、差額在數字下、減免原因在最下一行（與舊版相同）。
  * 橫版（高 < 寬）：每列 40 px 一行，名字後面接減免原因，數字右邊接 ▲/▼ 差額；
- * 原因在名欄內放不下就截成 …（kit 沒有展開全文的元件，橫版看不到全文）。
+ * 原因在名欄內放不下就截成 …：這種列可點（kit 按鈕鋪滿整列），點了展開成全文（接在列下半、換行），再點收回。
+ * 同一時間只展開一列；展開的那列變高，其後各列往下移，內容總高跟著變。
+ * 直版原因放不下兩行時同樣可點展開（直版排得下的列不變）。
  * 欄位標題、合計列、下季預估的位置兩版相同。字級最小 12 css px。這裡只算數字，沒有在真機上看過。 */
 
 export interface CityTributeBox { readonly left: number; readonly top: number; readonly w: number; readonly h: number }
@@ -147,6 +149,111 @@ export function cityTributeFitText(text: string, width: number, fontCss: number)
     let end = chars.length;
     while (end > 0 && estimateTextWidth(chars.slice(0, end).join('') + '…', fontCss) > width) end--;
     return chars.slice(0, end).join('') + '…';
+}
+
+/** 原因文字的行高（css px）：字級 12 × 1.3，與 kit 的 uiWrite 相同 */
+export const CITY_TRIBUTE_REASON_LINE = 16;
+const EXPAND_PAD = 4;
+const BAND_INSET = 8;
+/** 估寬要留餘裕：實際字寬可能比 estimateTextWidth 大，換行時用九成寬度排 */
+const WRAP_SAFETY = 0.92;
+
+/** 原因全文（與舊版相同：以「；」相接） */
+export function cityTributeReasonText(row: CityTributeTableRow): string {
+    return row.reasons.join('；');
+}
+
+/** 依 kit 的估寬把文字貪婪地切成多行（不含 …） */
+function greedyLines(text: string, width: number, fontCss: number): string[] {
+    const limit = Math.max(1, width) * WRAP_SAFETY;
+    const lines: string[] = [];
+    let cur = '';
+    for (const ch of Array.from(text)) {
+        const next = cur + ch;
+        if (cur !== '' && estimateTextWidth(next, fontCss) > limit) {
+            lines.push(cur);
+            cur = ch;
+        } else {
+            cur = next;
+        }
+    }
+    if (cur !== '' || lines.length === 0) lines.push(cur);
+    return lines;
+}
+
+/** 文字排進寬 width、最多 maxLines 行所需的行數（估） */
+export function cityTributeWrapLines(text: string, width: number, fontCss: number): number {
+    return greedyLines(text, width, fontCss).length;
+}
+
+/** 超過 maxLines 行就截到 maxLines 行並在尾端加 …；放得下就原樣回傳 */
+export function cityTributeClampLines(text: string, width: number, fontCss: number, maxLines: number): string {
+    const lines = greedyLines(text, width, fontCss);
+    if (lines.length <= maxLines) return text;
+    const limit = Math.max(1, width) * WRAP_SAFETY;
+    const kept = lines.slice(0, maxLines);
+    const chars = Array.from(kept[maxLines - 1]);
+    let end = chars.length;
+    while (end > 0 && estimateTextWidth(chars.slice(0, end).join('') + '…', fontCss) > limit) end--;
+    return kept.slice(0, -1).join('') + chars.slice(0, end).join('') + '…';
+}
+
+/** 折疊時原因欄能放的行數：橫版一行；直版沿用舊版的兩行 */
+export function cityTributeCollapsedLines(layout: CityTributeTableLayout): number {
+    return layout.inline ? 1 : 2;
+}
+
+/** 這一列的原因在折疊時是否被截掉（截掉才可以點開看全文） */
+export function cityTributeRowExpandable(row: CityTributeTableRow, layout: CityTributeTableLayout): boolean {
+    const text = cityTributeReasonText(row);
+    if (!text) return false;
+    return cityTributeClampLines(text, layout.cells.reason.w, layout.font.sub, cityTributeCollapsedLines(layout)) !== text;
+}
+
+/** 點一列：可展開的列切換展開；同一時間只展開一列（點別列就換成那列） */
+export function cityTributeToggleRow(expandedId: string | null, cityId: string, rows: readonly CityTributeTableRow[], layout: CityTributeTableLayout): string | null {
+    const row = rows.find((r) => r.cityId === cityId);
+    if (!row || !cityTributeRowExpandable(row, layout)) return expandedId;
+    return expandedId === cityId ? null : cityId;
+}
+
+export interface CityTributeRowSlot {
+    readonly cityId: string;
+    /** 列頂端（相對列表內容的頂端） */
+    readonly top: number;
+    readonly h: number;
+    readonly expanded: boolean;
+    readonly expandable: boolean;
+    /** 折疊時在原因欄顯示的文字（可能已截 …） */
+    readonly collapsedText: string;
+    /** 展開時全文的區塊（相對列頂端）；沒展開為 null */
+    readonly band: CityTributeBox | null;
+}
+
+/** 每列的位置與高度：只有展開的那一列變高，其後各列往下移；回傳內容總高（給捲動用） */
+export function cityTributeRowSlots(rows: readonly CityTributeTableRow[], layout: CityTributeTableLayout, expandedId: string | null): { slots: CityTributeRowSlot[]; contentH: number } {
+    const bandW = Math.max(0, layout.list.w - BAND_INSET * 2);
+    // 展開時，上半（名字、數字、差額）保留原高；全文接在下面
+    const bandTop = layout.portrait ? layout.cells.reason.top : layout.rowHeight;
+    let top = 0;
+    const slots = rows.map((row): CityTributeRowSlot => {
+        const text = cityTributeReasonText(row);
+        const expandable = cityTributeRowExpandable(row, layout);
+        const expanded = expandable && expandedId === row.cityId;
+        const collapsedText = text && expandable ? cityTributeClampLines(text, layout.cells.reason.w, layout.font.sub, cityTributeCollapsedLines(layout)) : text;
+        let h = layout.rowHeight;
+        let band: CityTributeBox | null = null;
+        if (expanded) {
+            const lines = cityTributeWrapLines(text, bandW, layout.font.sub);
+            const bandH = lines * CITY_TRIBUTE_REASON_LINE;
+            band = { left: BAND_INSET, top: bandTop + EXPAND_PAD, w: bandW, h: bandH };
+            h = bandTop + EXPAND_PAD + bandH + EXPAND_PAD;
+        }
+        const slot: CityTributeRowSlot = { cityId: row.cityId, top, h, expanded, expandable, collapsedText, band };
+        top += h;
+        return slot;
+    });
+    return { slots, contentH: top };
 }
 
 export function cityTributeTableLayout(width: number, height: number): CityTributeTableLayout {

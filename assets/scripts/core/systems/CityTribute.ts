@@ -100,6 +100,9 @@ export interface CityTributeCity {
     /** commerce 裡由本季商業任務加的部分；上季比較與下季預估扣掉 */
     readonly commerceBoost?: number;
     readonly hasGovernor?: boolean;
+    /** 官職收入乘數（金、糧）；缺省 1。由 OfficerPostSuggest.officialIncomeMulOf 算出，未接入 GameSession */
+    readonly goldOfficerMul?: number;
+    readonly grainOfficerMul?: number;
 }
 
 /** 治所吃得到的太守府現有狀態（都是既有存檔欄位） */
@@ -243,8 +246,9 @@ export function cityTributeRowOf(city: CityTributeCity, wars: readonly WorldWar[
     const harvestTax = name === 'spring' || name === 'autumn';
     const trade = city.commerce + tuning.sideGoldWeight * (city.catering + city.tool);
     const land = city.fertility + tuning.sideGrainWeight * (city.fishing + city.herding);
-    const gold = harvestTax ? wan * (trade / 100) * built * (tuning.seasonGold[name] ?? 0) : trade * tuning.commerceTaxPerPoint;
-    const grain = wan * (land / 100) * built * (tuning.seasonGrain[name] ?? 0);
+    const goldRaw = harvestTax ? wan * (trade / 100) * built * (tuning.seasonGold[name] ?? 0) : trade * tuning.commerceTaxPerPoint;
+    const gold = goldRaw * (city.goldOfficerMul ?? 1);
+    const grain = wan * (land / 100) * built * (tuning.seasonGrain[name] ?? 0) * (city.grainOfficerMul ?? 1);
     const smithing = city.specialties.indexOf('good_smithing') >= 0;
     const soldiers = wan * tuning.soldiersPerWan * (smithing ? tuning.smithingSoldierMul : 1);
     const whole = (v: number): number => Math.max(1, Math.floor(v * shared + 1e-9));
