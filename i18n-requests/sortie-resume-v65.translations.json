@@ -7,21 +7,24 @@
       "ui.battle_resume.save_first": "The last battle result is not saved yet. Please try again shortly.",
       "ui.battle_resume.gave_up": "The last battle could not be reopened, so it was closed.",
       "ui.battle_resume.replay_failed": "The last battle could not be replayed, so it was closed.",
-      "ui.battle_resume.discarded": "The unfinished last battle was closed."
+      "ui.battle_resume.discarded": "The unfinished last battle was closed.",
+      "sortie.firstYear.notYet": "Yellow Turban rebels only stir up trouble in autumn. For now, settle in at the city."
     },
     "zh-CN": {
       "ui.battle_resume.continued": "接着打上一场",
       "ui.battle_resume.save_first": "上一场战果还没写进存档，请稍后再试",
       "ui.battle_resume.gave_up": "上一场战斗连续打不开，已收掉",
       "ui.battle_resume.replay_failed": "上一场战斗重播对不上，已收掉",
-      "ui.battle_resume.discarded": "上一场未完成的战斗已收掉"
+      "ui.battle_resume.discarded": "上一场未完成的战斗已收掉",
+      "sortie.firstYear.notYet": "秋天黄巾才会来闹事，先在城里安顿下来吧。"
     },
     "ja": {
       "ui.battle_resume.continued": "前回の戦いを続けます",
       "ui.battle_resume.save_first": "前回の戦果がまだ保存されていません。少し待ってから再度お試しください。",
       "ui.battle_resume.gave_up": "前回の戦いを何度開いても再開できなかったため、閉じました。",
       "ui.battle_resume.replay_failed": "前回の戦いを再現できなかったため、閉じました。",
-      "ui.battle_resume.discarded": "前回の未完了の戦いは閉じられました。"
+      "ui.battle_resume.discarded": "前回の未完了の戦いは閉じられました。",
+      "sortie.firstYear.notYet": "黄巾の反乱は秋にならないと起きません。まずは城で落ち着きましょう。"
     }
   }
 }

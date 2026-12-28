@@ -2354,6 +2354,8 @@ export class LobbyScene extends Component {
         }
         if (this._askLordDefense()) return;
         const encounter = this._currentEncounter();
+        // 第一年新流程：帶隊者這一戰還出不了征 → 一句話說明，不進編制
+        if (this._blockFirstYearSortieEntry(encounter)) return;
         // 本季關卡都打完、下一關要等下一季（PROG-2-9421）：提示玩家，這次出戰是重打已通關的關卡
         const lockedHint = this._seasonLockedNextHint();
         if (lockedHint) services().event.emit('SHOW_TOAST', { message: `${lockedHint}；本季可重打已通關的關卡`, duration: 3 });
@@ -13101,6 +13103,18 @@ export class LobbyScene extends Component {
             : reasons.includes('not-graduated')
                 ? services().i18n.tr('sortie.block.needsAcademy', '學府未結業')
                 : services().i18n.tr('sortie.firstYear.noOne', '目前沒有人能出戰');
+        services().event.emit('SHOW_TOAST', { message, duration: 3 });
+        return true;
+    }
+
+    /** 第一年新流程：按出征時帶隊者出不了征（判斷同 _blockReworkSortie）→ 只說一句話、不進編制；未滿歲數照舊說明 */
+    private _blockFirstYearSortieEntry(encounter: EncounterConfig | undefined): boolean {
+        const leadId = this._reworkBarredLead(encounter);
+        if (leadId === null) return false;
+        const underage = services().session.checkSortieDeployable(leadId).reasons.includes('underage');
+        const message = underage
+            ? services().i18n.tr('sortie.block.underage', '未滿 {0} 歲', String(SORTIE_MIN_AGE))
+            : services().i18n.tr('sortie.firstYear.notYet', '秋天黃巾才會來鬧事，先在城裡安頓下來吧。');
         services().event.emit('SHOW_TOAST', { message, duration: 3 });
         return true;
     }
