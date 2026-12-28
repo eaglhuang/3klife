@@ -57,5 +57,21 @@ export function createIntelGranaryFixesSuite(): TestSuite {
         assert.equals(0, paidAfter.length);
     });
 
+    suite.test('第1條：讀回後同季換一國仍要付（記憶只擋同季同國）', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const first = makeSession(adapter);
+        await purchaseIntel(shopOn(first, 5, []), nations, names, 'wu', 'rumor');
+        await first.save();
+
+        const second = makeSession(adapter);
+        assert.isTrue(await second.load());
+        const other = nations.find((n) => n.id !== 'wu');
+        assert.isTrue(other !== undefined, 'need-other-nation');
+        const paid: number[] = [];
+        const r = await purchaseIntel(shopOn(second, 5, paid), nations, names, other!.id, 'rumor');
+        assert.isTrue(r.ok);
+        assert.equals(1, paid.length);
+    });
+
     return suite;
 }

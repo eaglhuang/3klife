@@ -1079,6 +1079,9 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(normalizeLifeProfileSave(snapshot.lifeProfile) ? { lifeProfile: normalizeLifeProfileSave(snapshot.lifeProfile) } : {}),
         ...(!isEmptyLifeStreetDay(normalizeLifeStreetDay(snapshot.lifeStreetDay)) ? { lifeStreetDay: normalizeLifeStreetDay(snapshot.lifeStreetDay) } : {}),
         ...(!isEmptySeasonFriendshipNet(normalizeSeasonFriendshipNet(snapshot.friendshipSeason)) ? { friendshipSeason: normalizeSeasonFriendshipNet(snapshot.friendshipSeason) } : {}),
+        // 打聽記憶／糧倉用量（v66）：驗證時若漏掉，讀回就會遺失、造成重付
+        ...(Array.isArray(snapshot.intelMemo) && snapshot.intelMemo.length > 0 ? { intelMemo: snapshot.intelMemo } : {}),
+        ...(snapshot.granaryQuota && typeof snapshot.granaryQuota === 'object' ? { granaryQuota: snapshot.granaryQuota } : {}),
         ...(normalizeShrineOfferingDay(snapshot.shrineOfferingDay) !== null ? { shrineOfferingDay: normalizeShrineOfferingDay(snapshot.shrineOfferingDay)! } : {}),
         ...(!isDefaultQuickResolveState(normalizeQuickResolveSave(snapshot.quickResolve)) ? { quickResolve: quickResolveSaveOf(normalizeQuickResolveSave(snapshot.quickResolve)) } : {}),
         ...(!isDefaultSeasonPassState(normalizeSeasonPassState(snapshot.seasonPass)) ? { seasonPass: normalizeSeasonPassState(snapshot.seasonPass) } : {}),
