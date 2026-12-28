@@ -1624,6 +1624,9 @@ export class LobbyScene extends Component {
         this._startLobbyWire();
         this._bindYearEndReward();
         void this._fillVacantLead();
+        for (const message of services().session.takeTallyReclaimNotices((key, ...args) => services().i18n.t(key, ...args))) {
+            services().event.emit('SHOW_TOAST', { message, duration: 3, lobby: true });
+        }
         this._battleResumePending = battleResumeEnabled();
         const entryAction = entryPopupAction(isReturnFromBattle(), this._fromRotate);
         // 載入遮罩收起後補檢查開場商品：載入中收到的 BattleSettled／Loaded 事件已被略過（PROG-2-9119）

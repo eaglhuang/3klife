@@ -215,13 +215,10 @@ export class GeneralListComposite extends CompositePanel {
         roster: () => services().session.roster,
         retireGeneral: async (id, options) => {
             const session = services().session;
-            const lead = session.leadGeneralId;
             const result = await session.retireGeneral(id, options);
-            // 退的是主將：當場告知換誰接任，不等到下次換季
-            if (session.leadGeneralId !== lead) {
-                for (const message of session.consumeTallyNotices((key, ...args) => services().i18n.t(key, ...args))) {
-                    services().event.emit('SHOW_TOAST', { message, duration: 3 });
-                }
+            // 主將換人、虎符收回：當場告知，不等到下次換季
+            for (const message of session.consumeTallyNotices((key, ...args) => services().i18n.t(key, ...args))) {
+                services().event.emit('SHOW_TOAST', { message, duration: 3 });
             }
             return result;
         },

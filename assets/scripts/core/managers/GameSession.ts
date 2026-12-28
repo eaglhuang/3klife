@@ -78,7 +78,7 @@ import { archiveYearEndHonorRecord, migrateHonorWallSaveSlice, type HonorWallSav
 import { respondToRivalProposal, type ProposalResponse } from '../systems/RivalProposals';
 import { resolveTallyName, troopNameOf } from '../systems/TallySlotView';
 import { tallyProducedSpec, tallyStarUpSpec } from '../systems/TallyScripts';
-import { formatTallyLine, type TallyLine, type TallyTranslate } from '../systems/TallyLineSpec';
+import { TALLY_RETIRE_RECLAIM_KEY, formatTallyLine, type TallyLine, type TallyTranslate } from '../systems/TallyLineSpec';
 import { UCUFLogger, LogCategory } from '../utils/UCUFLogger';
 import { normalizeOfficerSnapshot, officerUnlocksOf, type OfficerUnlocks } from '../systems/OfficerSnapshot';
 import { addOfficerExp, BATTLE_MERIT_OFFICER_TASK, OFFICER_TIER_EXP_THRESHOLDS, OFFICER_TIER_MAX, OFFICER_TIER_MIN, applyEraShiftToOfficerState, calcOfficerExpGain, initialOfficerState, normalizeOfficerState, toOfficerSnapshot, type OfficerState, type OfficerTaskResult } from '../systems/OfficerState';
@@ -4162,6 +4162,28 @@ export class GameSession implements AcademyRecordPort {
                 : { ...record, equippedBy: null, slotId: null };
         });
         if (changed) this._inventoryRecords = next;
+    }
+
+    /** 退役武將身上的虎符收回倉庫（改由君主持有，不降忠誠），每張發一句提示；回傳是否有收回。不存檔 */
+    private _reclaimRetiredTallies(): boolean {
+        let reclaimed = false;
+        for (const general of this._roster.getAll()) {
+            if (!(general as { isMentorCard?: boolean }).isMentorCard) continue;
+            const uid = tallyOfGeneral(this._tallyHoldings, general.id);
+            if (uid === null) continue;
+            this._tallyHoldings = unequipTally(this._tallyHoldings, uid).state;
+            this._tallyNotices.push({ key: TALLY_RETIRE_RECLAIM_KEY, args: [general.name ?? general.id] });
+            reclaimed = true;
+        }
+        if (reclaimed) this._syncInventoryRecords();
+        return reclaimed;
+    }
+
+    /** 只取走「虎符收回」提示（進大廳時顯示讀檔收回的那幾句），其他提示留在佇列 */
+    public takeTallyReclaimNotices(translate?: TallyTranslate): string[] {
+        const mine = this._tallyNotices.filter((line) => line.key === TALLY_RETIRE_RECLAIM_KEY);
+        this._tallyNotices = this._tallyNotices.filter((line) => line.key !== TALLY_RETIRE_RECLAIM_KEY);
+        return mine.map((line) => formatTallyLine(line, translate));
     }
 
     /** 過渡期 dual-write（DS-08）：虎符寫入後重算 TALLY 列，其他類型的列保留 */
@@ -12683,6 +12705,7 @@ export class GameSession implements AcademyRecordPort {
         this._vacateGonePosts();
         if (heirId !== undefined) this._inventoryRecords = transferGearToHeir(this._inventoryRecords, generalId, heirId);
         this._releaseGearOfInactiveGenerals();
+        this._reclaimRetiredTallies();
         const reason = result.card.mentorRoute?.reason;
         if (reason === 'SCHOLAR' || reason === 'DUAL_CLASS') {
             // 文職與雙職能退役發 1 份竹簡（PM 暫定）；虎符只在死亡結算發，退役不發
@@ -14847,7 +14870,9 @@ export class GameSession implements AcademyRecordPort {
                 UCUFLogger.warn(LogCategory.DATA, '[GameSession] 讀檔後處理失敗，略過:', error);
             }
         }
-        if (npcIdBackfilled) {
+        // 舊存檔裡已退役仍持虎符：收回後立刻存檔，下次讀檔就不會再提示
+        const tallyReclaimed = this._reclaimRetiredTallies();
+        if (npcIdBackfilled || (tallyReclaimed && this._autoSave && this._save)) {
             await this.save();
         }
         this._applying -= 1;

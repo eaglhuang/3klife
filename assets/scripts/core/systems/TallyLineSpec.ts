@@ -15,6 +15,9 @@ export interface TallyLine {
 
 export type TallyTranslate = (key: string, ...args: string[]) => string;
 
+/** 退役武將的虎符收回倉庫的提示 */
+export const TALLY_RETIRE_RECLAIM_KEY = 'ui.tally.retire.reclaimed';
+
 /** 保底繁中模板（與 assets/resources/i18n/zh-TW.json 同文，測試鎖住） */
 const ZH_TW_FALLBACK: Readonly<Record<string, string>> = {
     SCRIPT_TALLY_PRODUCED: '{0} 殞落沙場後留下了【虎符：{1}】，精銳永存！',
@@ -37,6 +40,7 @@ const ZH_TW_FALLBACK: Readonly<Record<string, string>> = {
     SCRIPT_CAPTURE_IMPRISONED: '{0}被{1}擒獲，遭關押。',
     SCRIPT_CAPTURE_RELEASED: '{0}被{1}擒獲，隨後獲釋。',
     'ui.lobby.lead.replaced': '主將改由{0}擔任。',
+    [TALLY_RETIRE_RECLAIM_KEY]: '{0}退役，虎符已收回倉庫。',
     SCRIPT_CAPTIVE_SERVED: '{0}在{1}關滿四季，獲釋歸隊。',
     SCRIPT_CAPTIVE_RANSOMED: '{0}經{1}同意索回，獲釋歸隊。',
 };

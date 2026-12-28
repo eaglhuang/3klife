@@ -35,6 +35,32 @@ const canonical = (value: unknown): string => JSON.stringify(value);
 export function createRetireDeathTallyChainSuite(): TestSuite {
     const suite = new TestSuite('RetireDeathTallyChain (出征→退役→死亡→虎符 一條龍)');
 
+    suite.test('退役收回身上虎符並提示一句；舊存檔已退役仍持符者讀檔收回、只提示一次', async () => {
+        const adapter = new MemoryStorageAdapter();
+        const a = createSession(adapter, [general('vet', 70, { isHistorical: true, maxLifespan: 90 }), general('old', 70, { isHistorical: true, maxLifespan: 90 })]);
+        const card = (uid: string) => ({ uid, templateId: uid, quality: 'R', stars: 1, troopType: 'cavalry', source: 'reward', sourceGeneralUid: 'x' }) as never;
+        await a.registerTallyCards([card('t1'), card('t2')]);
+        await a.equipTally('t1', 'vet');
+
+        await a.retireGeneral('vet');
+        assert.equals(null, a.tallyOf('vet'), '退役後虎符不留在身上');
+        assert.equals(null, a.tallyHoldings['t1'], '回到倉庫');
+        assert.equals('vet退役，虎符已收回倉庫。', a.consumeTallyNotices().join('|'));
+
+        // 舊存檔：已退役的人名下還掛著虎符
+        await a.retireGeneral('old');
+        a.consumeTallyNotices();
+        await a.equipTally('t2', 'old');
+        const b = createSession(adapter, []);
+        assert.isTrue(await b.load());
+        assert.equals(null, b.tallyOf('old'));
+        assert.equals('old退役，虎符已收回倉庫。', b.takeTallyReclaimNotices().join('|'));
+        const c = createSession(adapter, []);
+        assert.isTrue(await c.load());
+        assert.equals(null, c.tallyHoldings['t2']);
+        assert.equals(0, c.takeTallyReclaimNotices().length, '第二次讀檔不再提示');
+    });
+
     suite.test('戰績累計進陣亡虎符的品質與兵種；武職退役產一張退役虎符；死亡只產一張陣亡虎符；存檔往返不遺失', async () => {
         const adapter = new MemoryStorageAdapter();
         const roster = [

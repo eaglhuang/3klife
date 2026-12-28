@@ -1,0 +1,12 @@
+{
+  "task": "tally-retire-reclaim",
+  "requests": [
+    {
+      "key": "ui.tally.retire.reclaimed",
+      "zhTW": "{0}退役，虎符已收回倉庫。",
+      "screen": "lobby",
+      "maxWidth": 20,
+      "note": "武將退役時身上的虎符收回倉庫的提示，{0} 是退役武將姓名。"
+    }
+  ]
+}
