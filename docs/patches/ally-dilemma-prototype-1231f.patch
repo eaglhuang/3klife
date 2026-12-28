@@ -1,0 +1,253 @@
+diff --git a/assets/scripts/core/systems/diplomacy/AllyDilemmaFlow.ts b/assets/scripts/core/systems/diplomacy/AllyDilemmaFlow.ts
+new file mode 100644
+index 0000000000..388c1887df
+--- /dev/null
++++ b/assets/scripts/core/systems/diplomacy/AllyDilemmaFlow.ts
+@@ -0,0 +1,72 @@
++// @spec-source → doc_spec_1596 §5.2 兩難事件（接線層；規則在 AllyDilemma）
++/**
++ * AllyDilemmaFlow — 把兩難事件插在「送出求援」與「答應擲骰」之間（純邏輯，不依賴 cc、不寫存檔）。
++ * 開關關著時，結果與 sendAllyAidRequest 完全相同。
++ */
++import {
++    applyDilemmaRelations,
++    resolveAllyDilemma,
++    type AllyDilemmaResult,
++    type DilemmaAxes,
++} from '../AllyDilemma';
++import { sendAllyAidRequest, type AllyAidSendOutcome, type AllyAidSendParams } from './AllyAidRequestPanel';
++
++export const ALLY_DILEMMA_FEATURE = { enabled: false };
++
++/** 這位盟友和本場敵方也有盟約時，呼叫端要提供的資料；邦交兩值取自 AidNationInput */
++export interface AllyDilemmaCase {
++    readonly enemyNationId: string;
++    readonly axes?: DilemmaAxes;
++    readonly playerWasDeclaredOn: boolean;
++    readonly enemyGiftedAlly: boolean;
++    readonly playerStronger: boolean;
++}
++
++export interface AllyDilemmaOutcome {
++    readonly nationId: string;
++    readonly result: AllyDilemmaResult;
++    /** 套用增減後的邦交（只是算出來，沒有寫回任何地方） */
++    readonly relationToPlayer: number;
++    readonly relationToEnemy: number;
++}
++
++export interface AllyDilemmaSendOutcome extends AllyAidSendOutcome {
++    readonly dilemmas: readonly AllyDilemmaOutcome[];
++}
++
++export function sendAllyAidRequestWithDilemma(
++    params: AllyAidSendParams,
++    caseOf: (nationId: string) => AllyDilemmaCase | undefined,
++): AllyDilemmaSendOutcome {
++    if (!ALLY_DILEMMA_FEATURE.enabled) return { ...sendAllyAidRequest(params), dilemmas: [] };
++
++    const dilemmas: AllyDilemmaOutcome[] = [];
++    const bonus = new Map<string, number>();
++    const asked = params.allies.filter((ally) => {
++        const c = caseOf(ally.nationId);
++        if (!c) return true;
++        const relationToPlayer = ally.nation.relation;
++        const relationToEnemy = ally.nation.relationToEnemy ?? 0;
++        const result = resolveAllyDilemma({
++            ...c,
++            battleId: params.battleId,
++            allyNationId: ally.nationId,
++            axes: c.axes ?? ally.nation.personality,
++            relationToPlayer,
++            relationToEnemy,
++        });
++        dilemmas.push({ nationId: ally.nationId, result, ...applyDilemmaRelations(relationToPlayer, relationToEnemy, result) });
++        if (result.proceedToAidRoll) bonus.set(ally.nationId, result.aidAcceptBonus);
++        return result.proceedToAidRoll;
++    });
++
++    const bonusesOf = (nationId: string) => {
++        const base = params.ctx.bonusesOf?.(nationId);
++        const extra = bonus.get(nationId);
++        return extra === undefined ? base : { ...base, extraAcceptBonus: (base?.extraAcceptBonus ?? 0) + extra };
++    };
++    const sent = sendAllyAidRequest({ ...params, allies: asked, ctx: { ...params.ctx, bonusesOf } });
++    const stayed = dilemmas.filter((d) => !d.result.proceedToAidRoll)
++        .map((d) => ({ nationId: d.nationId, state: 'refused' as const, delaySec: 0 }));
++    return { ...sent, invites: [...sent.invites, ...stayed], dilemmas };
++}
+diff --git a/assets/scripts/ui/coreux/AllyDilemmaLayout.ts b/assets/scripts/ui/coreux/AllyDilemmaLayout.ts
+new file mode 100644
+index 0000000000..4899779ab3
+--- /dev/null
++++ b/assets/scripts/ui/coreux/AllyDilemmaLayout.ts
+@@ -0,0 +1,45 @@
++/**
++ * AllyDilemmaLayout — 兩難原型四步的畫面清單（純 TS）：請援 → 盟友表態 → 邦交增減 → 結果。
++ * 文字全部由呼叫端用既有 key 查好傳入。
++ */
++import type { UxFrame, UxItem } from './UxDraw';
++
++export type AllyDilemmaStep = 'request' | 'stance' | 'relations' | 'result';
++
++export interface AllyDilemmaView {
++    readonly step: AllyDilemmaStep;
++    readonly allyName: string;
++    readonly enemyName: string;
++    readonly playerName: string;
++    readonly lines: readonly string[];
++    readonly toPlayer: { readonly from: number; readonly to: number };
++    readonly toEnemy: { readonly from: number; readonly to: number };
++    readonly resultText: string;
++    readonly labels: { readonly send: string; readonly next: string; readonly close: string };
++}
++
++const signed = (v: number) => (v > 0 ? `+${v}` : `${v}`);
++
++export function buildAllyDilemmaItems(view: AllyDilemmaView, size: { width: number; height: number }): { frame: UxFrame; items: UxItem[] } {
++    const scale = Math.min(size.width / 390, size.height / 560);
++    const w = size.width / scale;
++    const h = size.height / scale;
++    const frame: UxFrame = { portrait: h > w, scale, w, h, safe: { x: 0, y: 0, w, h } };
++    const x = (w - 350) / 2;
++    const y = (h - 360) / 2;
++    const items: UxItem[] = [
++        { k: 'box', style: 'cover', x: 0, y: 0, w, h },
++        { k: 'box', style: 'paper', x, y, w: 350, h: 360 },
++        { k: 'text', text: view.allyName, size: 22, color: 'ink', bold: true, align: 'center', x: x + 16, y: y + 16, w: 318, h: 32 },
++    ];
++    const line = (text: string, top: number) => items.push({ k: 'text', text, size: 17, color: 'ink', wrap: true, align: 'center', x: x + 24, y: y + top, w: 302, h: 56 });
++    if (view.step === 'stance') view.lines.forEach((t, i) => line(t, 76 + i * 64));
++    if (view.step === 'relations') {
++        line(`${view.playerName} ${view.toPlayer.from} → ${view.toPlayer.to}（${signed(view.toPlayer.to - view.toPlayer.from)}）`, 96);
++        line(`${view.enemyName} ${view.toEnemy.from} → ${view.toEnemy.to}（${signed(view.toEnemy.to - view.toEnemy.from)}）`, 164);
++    }
++    if (view.step === 'result') line(view.resultText, 128);
++    const label = view.step === 'request' ? view.labels.send : view.step === 'result' ? view.labels.close : view.labels.next;
++    items.push({ k: 'button', name: 'AllyDilemmaNext', action: 'next', style: 'gold', label, size: 20, x: x + 75, y: y + 280, w: 200, h: 56 });
++    return { frame, items };
++}
+diff --git a/assets/scripts/ui/coreux/AllyDilemmaPage.ts b/assets/scripts/ui/coreux/AllyDilemmaPage.ts
+new file mode 100644
+index 0000000000..8a561b22be
+--- /dev/null
++++ b/assets/scripts/ui/coreux/AllyDilemmaPage.ts
+@@ -0,0 +1,49 @@
++/**
++ * AllyDilemmaPage — 兩難事件可點原型。開關（ALLY_DILEMMA_FEATURE）沒開就不建任何節點；
++ * 遊戲裡目前沒有呼叫處，不寫存檔。
++ */
++import type { Node } from 'cc';
++import { ALLY_DILEMMA_FEATURE, type AllyDilemmaOutcome } from '../../core/systems/diplomacy/AllyDilemmaFlow';
++import { buildAllyDilemmaItems, type AllyDilemmaStep, type AllyDilemmaView } from './AllyDilemmaLayout';
++import { UxPage } from './UxPage';
++
++export interface AllyDilemmaPageInput {
++    readonly outcome: AllyDilemmaOutcome;
++    readonly before: { readonly toPlayer: number; readonly toEnemy: number };
++    readonly accepted: boolean;
++    readonly names: { readonly ally: string; readonly enemy: string; readonly player: string };
++    /** 查既有文案 key；{0} 由這裡代入 */
++    readonly t: (key: string) => string;
++}
++
++const NEXT: Record<AllyDilemmaStep, AllyDilemmaStep | null> = { request: 'stance', stance: 'relations', relations: 'result', result: null };
++
++export function allyDilemmaView(input: AllyDilemmaPageInput, step: AllyDilemmaStep): AllyDilemmaView {
++    const { outcome, before, names, t } = input;
++    const lines = outcome.result.lines;
++    return {
++        step,
++        allyName: names.ally,
++        enemyName: names.enemy,
++        playerName: names.player,
++        lines: [lines.tornKey, lines.stanceKey, lines.peaceKey].filter((k): k is string => !!k).map(t),
++        toPlayer: { from: before.toPlayer, to: outcome.relationToPlayer },
++        toEnemy: { from: before.toEnemy, to: outcome.relationToEnemy },
++        resultText: t(input.accepted ? 'sortie.invite.accepted' : 'sortie.invite.refused').replace('{0}', names.ally),
++        labels: { send: t('worldstage.allyaid.panel.send'), next: t('common.next'), close: t('common.close') },
++    };
++}
++
++export function openAllyDilemmaPrototype(parent: Node, input: AllyDilemmaPageInput): UxPage | null {
++    if (!ALLY_DILEMMA_FEATURE.enabled) return null;
++    let step: AllyDilemmaStep = 'request';
++    const page: UxPage = new UxPage(parent, 'AllyDilemmaPage', (size) => buildAllyDilemmaItems(allyDilemmaView(input, step), size), () => {
++        const next = NEXT[step];
++        if (!next) { page.hide(); page.node.destroy(); return; }
++        step = next;
++        page.render();
++    });
++    page.show();
++    page.render();
++    return page;
++}
+diff --git a/tests/AllyDilemmaFlow.test.ts b/tests/AllyDilemmaFlow.test.ts
+new file mode 100644
+index 0000000000..7c4283c322
+--- /dev/null
++++ b/tests/AllyDilemmaFlow.test.ts
+@@ -0,0 +1,63 @@
++import { TestSuite, assert } from './TestRunner';
++import { ALLY_DILEMMA_FEATURE, sendAllyAidRequestWithDilemma, type AllyDilemmaCase } from '../assets/scripts/core/systems/diplomacy/AllyDilemmaFlow';
++import { sendAllyAidRequest, type AllyAidSendParams } from '../assets/scripts/core/systems/diplomacy/AllyAidRequestPanel';
++import { allyDilemmaView } from '../assets/scripts/ui/coreux/AllyDilemmaPage';
++import { buildAllyDilemmaItems } from '../assets/scripts/ui/coreux/AllyDilemmaLayout';
++import aidTuning from '../assets/resources/data/world-stage/ally-aid-tuning.json';
++
++const CASE: AllyDilemmaCase = { enemyNationId: 'foe', playerWasDeclaredOn: true, enemyGiftedAlly: false, playerStronger: true };
++
++function params(battleId: string): AllyAidSendParams {
++    const nation = {
++        nationId: 'pal', relation: 60, relationToEnemy: 40, personality: { aggression: 50, honor: 80, caution: 50 }, troops: 100000,
++        busyAtWar: false, recentLoss: false, pestersThisSeason: 0, officers: [],
++    };
++    return {
++        battleId,
++        allies: [{ nationId: 'pal', name: '甲', nation: nation as any }],
++        ctx: { season: 1, cooldowns: {}, aidTuning: aidTuning as any, flowTuning: { busyAcceptCoefficient: 1 } as any },
++    };
++}
++
++export function createAllyDilemmaFlowSuite(): TestSuite {
++    const suite = new TestSuite('AllyDilemmaFlow');
++    const withFlag = (fn: () => void) => { ALLY_DILEMMA_FEATURE.enabled = true; try { fn(); } finally { ALLY_DILEMMA_FEATURE.enabled = false; } };
++
++    suite.test('開關預設關：結果和原本的送出求援相同', () => {
++        assert.isFalse(ALLY_DILEMMA_FEATURE.enabled);
++        const out = sendAllyAidRequestWithDilemma(params('b1'), () => CASE);
++        const plain = sendAllyAidRequest(params('b1'));
++        assert.equals(JSON.stringify(out.invites), JSON.stringify(plain.invites));
++        assert.equals(out.dilemmas.length, 0);
++    });
++
++    suite.test('開啟後三種表態都走得到；不幫就回拒絕；邦交在上下限內', () => withFlag(() => {
++        const seen = new Set<string>();
++        for (let i = 0; i < 200 && seen.size < 3; i++) {
++            const out = sendAllyAidRequestWithDilemma(params(`b${i}`), () => CASE);
++            const d = out.dilemmas[0];
++            seen.add(d.result.stance);
++            assert.equals(out.invites.length, 1);
++            if (!d.result.proceedToAidRoll) assert.equals(out.invites[0].state, 'refused');
++            assert.isTrue(Math.abs(d.relationToPlayer) <= 100 && Math.abs(d.relationToEnemy) <= 100);
++        }
++        assert.equals(seen.size, 3);
++    }));
++
++    suite.test('沒有兩難情境的盟友照原流程', () => withFlag(() => {
++        const out = sendAllyAidRequestWithDilemma(params('b1'), () => undefined);
++        assert.equals(JSON.stringify(out.invites), JSON.stringify(sendAllyAidRequest(params('b1')).invites));
++    }));
++
++    suite.test('四步畫面各有一顆按鈕與對應內容', () => withFlag(() => {
++        const out = sendAllyAidRequestWithDilemma(params('b3'), () => CASE);
++        const input = { outcome: out.dilemmas[0], before: { toPlayer: 60, toEnemy: 40 }, accepted: false, names: { ally: '甲', enemy: '乙', player: '我' }, t: (k: string) => k };
++        for (const step of ['request', 'stance', 'relations', 'result'] as const) {
++            const { items } = buildAllyDilemmaItems(allyDilemmaView(input, step), { width: 390, height: 844 });
++            assert.equals(items.filter((i) => i.k === 'button').length, 1);
++        }
++        assert.equals(allyDilemmaView(input, 'stance').lines.length >= 2, true);
++    }));
++
++    return suite;
++}
