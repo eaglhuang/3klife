@@ -1,0 +1,43 @@
+diff --git a/assets/resources/data/city-exp.provisional.json b/assets/resources/data/city-exp.provisional.json
+index 00473e2d05..9f203614ca 100644
+--- a/assets/resources/data/city-exp.provisional.json
++++ b/assets/resources/data/city-exp.provisional.json
+@@ -33,6 +33,20 @@
+   },
+   "itemSeasonCapShare": 0.2,
+   "itemSeasonCapNote": "單一活動的每季經驗上限不得超過『全城每季上限總和（所有活動 cap 相加）』的此比例（暫定；所有活動一律同規則，不特別處理買賣）。目前各活動 cap 都遠低於此值，此上限尚未實際生效。",
++  "npcLocalsScale": {
++    "_note": "暫定（待總PM裁）。NPC 城（無玩家）當地累積每季依城等階與產業縮放：每季 locals 經驗 = 基礎 4 × byTier × byIndustry；cap 同乘。產業 = city-attributes 中 soil／commerce／tool／fishing／education／security 數值最高者。引擎尚未讀取本區塊（localsSeasonGrowth 仍為平值），需程式接線後才生效。",
++    "base": 4,
++    "byTier": {
++      "small": 3,
++      "mid": 5,
++      "famous": 12,
++      "pass": 5,
++      "port": 5
++    },
++    "byIndustry": {
++      "soil": 1.2
++    }
++  },
+   "steps": [
+     {
+       "from": "ruined",
+@@ -46,7 +60,7 @@
+     {
+       "from": "small",
+       "to": "middle",
+-      "exp": 270,
++      "exp": 660,
+       "largeType": false,
+       "primaryMin": 0,
+       "secondaryMin": 0,
+@@ -55,7 +69,7 @@
+     {
+       "from": "middle",
+       "to": "large",
+-      "exp": 700,
++      "exp": 1300,
+       "largeType": true,
+       "primaryMin": 0,
+       "secondaryMin": 0,
