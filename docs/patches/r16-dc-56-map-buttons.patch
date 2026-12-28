@@ -1,0 +1,278 @@
+diff --git a/assets/scripts/ui/coreux/CampaignPage.ts b/assets/scripts/ui/coreux/CampaignPage.ts
+index 7d1b476520..62382fc17d 100644
+--- a/assets/scripts/ui/coreux/CampaignPage.ts
++++ b/assets/scripts/ui/coreux/CampaignPage.ts
+@@ -6,6 +6,7 @@
+  */
+ import type { Node } from 'cc';
+ import { LogCategory, UCUFLogger } from '../core/UCUFLogger';
++import { uiString } from '../kit/UiKitNodes';
+ import { campaignBoard, campaignResultScreen } from './CampaignLayout';
+ import { activeCampaign, goToWar, sortie, sortieBlock, warBlock, type CampaignDeps, type CampaignPick, type CampaignResult } from './CampaignModel';
+ import { rivalNation } from './DiplomacyModel';
+@@ -135,6 +136,7 @@ export class CampaignPage {
+             await step();
+         } catch (error) {
+             UCUFLogger.warn(LogCategory.DATA, '[CampaignPage] 征伐沒做成', error);
++            this._note = uiString({ key: 'ui.save.retry_failed', zhTW: '存檔沒有成功，之後自動存檔時會再試一次' });
+         } finally {
+             this._busy = false;
+             if (this.isOpen) this._page.render();
+diff --git a/assets/scripts/ui/coreux/DiplomacyPage.ts b/assets/scripts/ui/coreux/DiplomacyPage.ts
+index 90344904c8..086074ae98 100644
+--- a/assets/scripts/ui/coreux/DiplomacyPage.ts
++++ b/assets/scripts/ui/coreux/DiplomacyPage.ts
+@@ -137,7 +137,7 @@ export class DiplomacyPage {
+                 break;
+             case 'intel':
+                 featureIntroOpened('intel');
+-                void this._run(() => this._askAround());
++                void this._run(() => this._askAround(), false);
+                 return;
+             case 'main':
+                 void this._run(() => value === 'alliance' ? this._alliance() : this._gift());
+@@ -147,12 +147,13 @@ export class DiplomacyPage {
+     }
+ 
+     /** 存檔完成前不收第二次點擊，免得同一份禮扣兩次錢 */
+-    private async _run(step: () => Promise<void>): Promise<void> {
++    private async _run(step: () => Promise<void>, saves = true): Promise<void> {
+         this._busy = true;
+         try {
+             await step();
+         } catch (error) {
+             UCUFLogger.warn(LogCategory.DATA, '[DiplomacyPage] 外交沒做成', error);
++            if (saves) this._note = uiString({ key: 'ui.save.retry_failed', zhTW: '存檔沒有成功，之後自動存檔時會再試一次' });
+         } finally {
+             this._busy = false;
+             if (this.isOpen) this._page.render();
+diff --git a/assets/scripts/ui/world/SeasonParadeLayer.ts b/assets/scripts/ui/world/SeasonParadeLayer.ts
+index 1001c36e25..f878ca4c53 100644
+--- a/assets/scripts/ui/world/SeasonParadeLayer.ts
++++ b/assets/scripts/ui/world/SeasonParadeLayer.ts
+@@ -1122,13 +1122,15 @@ export class SeasonParadeLayer {
+         }
+         if (blocks.length === 0) label(box, t('season_show.parade.quiet'), 14, 0, y, INK);
+         const by = -boxH / 2 + 26;
+-        this._button(box, 'replay', 'season_show.parade.replay', -60, by, 96, () => {
+-            if (parade.steps.length > 0) {
++        // 沒有任何一步可演（只有清單）就不放「重看」，免得按了沒反應
++        const replayable = parade.steps.length > 0;
++        if (replayable) {
++            this._button(box, 'replay', 'season_show.parade.replay', -60, by, 96, () => {
+                 this._listing = false;
+                 this._enterStep(0);
+-            }
+-        });
+-        this._button(box, 'done', 'season_show.parade.done', 60, by, 96, () => {
++            });
++        }
++        this._button(box, 'done', 'season_show.parade.done', replayable ? 60 : 0, by, 96, () => {
+             this.stop();
+             this._host.resetView();
+             this._host.done();
+diff --git a/assets/scripts/ui/world/WorldMapPanel.ts b/assets/scripts/ui/world/WorldMapPanel.ts
+index d9c979f931..ab3e7144f9 100644
+--- a/assets/scripts/ui/world/WorldMapPanel.ts
++++ b/assets/scripts/ui/world/WorldMapPanel.ts
+@@ -1234,9 +1234,23 @@ export class WorldMapPanel extends Component implements WorldMapQaTarget {
+             this._show.onBlankTap();
+             return;
+         }
++        // 資訊卡與標題列沒有自己接觸控，蓋住的城不能被點到
++        if (this._coveredAt(loc.x, loc.y)) return;
+         this._pickAt(loc.x, loc.y);
+     }
+ 
++    /** 這一點是不是落在標題列或開著的資訊卡上。 */
++    private _coveredAt(uiX: number, uiY: number): boolean {
++        const ui = this.node.getComponent(UITransform);
++        if (!ui) return false;
++        const p = ui.convertToNodeSpaceAR(new Vec3(uiX, uiY, 0));
++        if (p.y >= ui.height / 2 - this._barH) return true;
++        const card = this._card?.active ? this._card.getComponent(UITransform) : null;
++        if (!card) return false;
++        const at = this._card!.position;
++        return Math.abs(p.x - at.x) <= card.width / 2 && Math.abs(p.y - at.y) <= card.height / 2;
++    }
++
+     private _onWheel(e: EventMouse): void {
+         e.propagationStopped = true; // 大地圖開著時，滾輪縮放不穿透到大廳
+         const dy = e.getScrollY();
+diff --git a/assets/scripts/ui/world/WorldWarShowLayer.ts b/assets/scripts/ui/world/WorldWarShowLayer.ts
+index b2ecfa0a6e..08556c7b54 100644
+--- a/assets/scripts/ui/world/WorldWarShowLayer.ts
++++ b/assets/scripts/ui/world/WorldWarShowLayer.ts
+@@ -57,6 +57,8 @@ const SMOKE_PATH = 'textures/smoke/mep_smoke_puff/texture';
+ const SLASH_PATH = 'textures/trails/tex_trail_slash_curved/texture';
+ const PUFFS = 14;
+ const FOCUS_ZOOM = 2;
++/** 等素材超過這麼久還沒開演，點一下就能離開 */
++const START_GIVE_UP_SEC = 3;
+ 
+ const memorySeen = new Map<string, string>();
+ /** 演過的記在本機（不是存檔欄位）；取不到本機儲存就只記這次開遊戲 */
+@@ -130,6 +132,8 @@ export class WorldWarShowLayer {
+     private _scene: WarScene | null = null;
+     private _cam = { x: 0, y: 0, zoom: 1 };
+     private _clock = 0;
++    /** 還沒開演就一直等的秒數（素材沒到時給玩家脫身） */
++    private _waited = 0;
+     private _finished = false;
+     private _expanded = false;
+     private _disposed = false;
+@@ -149,7 +153,7 @@ export class WorldWarShowLayer {
+ 
+     update(dt: number): void {
+         if (this._disposed) return;
+-        if (!this._plan) { this._tryStart(); return; }
++        if (!this._plan) { this._waited += dt; this._tryStart(); return; }
+         this._clock += dt;
+         const timeline = this._timeline!;
+         if (!this._finished) {
+@@ -169,7 +173,11 @@ export class WorldWarShowLayer {
+ 
+     /** 點一下加速、再點全部跳過、看完再點關閉 */
+     tap(): void {
+-        if (!this._timeline) return;
++        // 素材讀不到時演出永遠開不了、按鈕又都收起來了：等夠久之後點一下就離開
++        if (!this._timeline) {
++            if (this._waited >= START_GIVE_UP_SEC) this._onClose();
++            return;
++        }
+         const r = this._timeline.tap();
+         if (r === 'skip') this._finish();
+         else if (r === 'close') this._onClose();
+diff --git a/tests/MapDeadButtons.test.ts b/tests/MapDeadButtons.test.ts
+new file mode 100644
+index 0000000000..c926a1877b
+--- /dev/null
++++ b/tests/MapDeadButtons.test.ts
+@@ -0,0 +1,127 @@
++/* eslint-disable @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any */
++/** MapDeadButtons.test.ts — 大地圖、外交、征伐的點擊一定有反應：不留空按鈕、不卡住、不穿到蓋住的城、失敗要說。 */
++import { assert, TestSuite } from './TestRunner';
++
++const load = (path: string): any => require(path);
++const make = (path: string, name: string, fields: Record<string, unknown>): any => {
++    const obj = Object.create(load(path)[name].prototype);
++    Object.assign(obj, fields);
++    return obj;
++};
++
++/** 季末演出清單：記下畫了哪幾顆鈕（節點一律用假的，只看按鈕呼叫） */
++function listButtons(steps: number[][]): Array<{ name: string; x: number }> {
++    const Module = require('module');
++    const cc = require('./cc.mock');
++    const original = Module._load;
++    const cached: Record<string, unknown> = {};
++    for (const k of Object.keys(require.cache)) {
++        if (/[\\/]assets[\\/]scripts[\\/]/.test(k)) { cached[k] = require.cache[k]; delete require.cache[k]; }
++    }
++    Module._load = function (this: unknown, request: string, ...rest: unknown[]) {
++        return request === 'cc' ? cc : original.apply(this, [request, ...rest]);
++    };
++    try {
++        const host = {
++            content: new cc.Node('content'), root: new cc.Node('root'), unitsPerPt: () => 1.85, resetView: () => undefined,
++            frame: () => ({ W: 1280, H: 720, barH: 60, closeX: 600, closeY: 320, closeW: 40 }),
++        };
++        const { SeasonParadeLayer } = require('../assets/scripts/ui/world/SeasonParadeLayer');
++        const layer: any = new SeasonParadeLayer(host);
++        const buttons: Array<{ name: string; x: number }> = [];
++        Object.assign(layer, {
++            _ui: new cc.Node('ui'), _parade: { items: [], groups: [], steps, reveals: [] },
++            _button: (_p: unknown, name: string, _key: string, x: number) => { buttons.push({ name, x }); },
++            _endEvent: () => undefined, _uiAlpha: () => undefined, _animate: () => undefined, _drawHeader: () => undefined,
++        });
++        layer._showList();
++        return buttons;
++    } finally {
++        Module._load = original;
++        for (const k of Object.keys(require.cache)) if (/[\\/]assets[\\/]scripts[\\/]/.test(k)) delete require.cache[k];
++        Object.assign(require.cache, cached);
++    }
++}
++
++function warShow(): { layer: any; closed: () => number } {
++    let closed = 0;
++    const layer = make('../assets/scripts/ui/world/WorldWarShowLayer', 'WorldWarShowLayer', {
++        _disposed: false, _plan: null, _timeline: null, _waited: 0, _tryStart: () => undefined, _onClose: () => { closed++; },
++    });
++    return { layer, closed: () => closed };
++}
++
++/** 一次單指點擊；回傳有沒有走到點城 */
++function tapMap(x: number, y: number, cardOpen: boolean): boolean {
++    const { UITransform } = require('cc');
++    const { PointerTracker } = load('../assets/scripts/ui/world/WorldMapTopBar');
++    let picked = false;
++    // 面板 1280×720、原點在中心；傳進來的座標就當面板座標
++    const panelUi = { width: 1280, height: 720, convertToNodeSpaceAR: (v: { x: number; y: number }) => v };
++    const node = { getComponent: (c: unknown) => (c === UITransform ? panelUi : null) };
++    const panel = make('../assets/scripts/ui/world/WorldMapPanel', 'WorldMapPanel', {
++        _pointers: new PointerTracker(), _war: null, _show: null, _moved: 0, _barH: 60, _content: {},
++        _card: { active: cardOpen, position: { x: -400, y: -250 }, getComponent: () => ({ width: 300, height: 104 }) },
++        _pickAt: () => { picked = true; },
++    });
++    Object.defineProperty(panel, 'node', { value: node });
++    panel._pointers.start(1, x, y, Date.now());
++    panel._onTouchEnd({ propagationStopped: false, target: node, getID: () => 1, getUILocation: () => ({ x, y }) });
++    return picked;
++}
++
++/** 外交／征伐頁存檔丟錯後，畫面上留的那一句 */
++async function noteAfterFailure(path: string, name: string, saves?: boolean): Promise<string> {
++    const { services } = load('../assets/scripts/core/managers/ServiceLoader');
++    const loader = services() as any;
++    const old = Object.getOwnPropertyDescriptor(loader, 'i18n');
++    Object.defineProperty(loader, 'i18n', { configurable: true, get: () => ({ t: (k: string) => k, tr: (_k: string, zh: string) => zh }) });
++    try {
++        let rendered = 0;
++        const page = make(path, name, { _busy: false, _note: '', _page: { render: () => { rendered++; } }, node: { active: true } });
++        await page._run(async () => { throw new Error('save'); }, saves);
++        assert.equals(1, rendered);
++        assert.isFalse(page._busy);
++        return page._note;
++    } finally {
++        if (old) Object.defineProperty(loader, 'i18n', old); else Reflect.deleteProperty(loader, 'i18n');
++    }
++}
++
++export function createMapDeadButtonsSuite(): TestSuite {
++    const suite = new TestSuite('MapDeadButtons (大地圖按了要有反應)');
++    const FAILED = '存檔沒有成功，之後自動存檔時會再試一次';
++
++    suite.test('季末清單沒有可重看的步驟：不放「重看」，「完成」置中', () => {
++        assert.equals('done@0', listButtons([]).map((b) => `${b.name}@${b.x}`).join());
++    });
++
++    suite.test('季末清單有步驟：「重看」與「完成」照舊', () => {
++        assert.equals('replay@-60,done@60', listButtons([[0]]).map((b) => `${b.name}@${b.x}`).join());
++    });
++
++    suite.test('戰事素材一直沒到：等夠久後點一下能離開，不卡在沒有按鈕的地圖', () => {
++        const { layer, closed } = warShow();
++        layer.update(1);
++        layer.tap();
++        assert.equals(0, closed(), '剛開圖還在載入，點了不收');
++        layer.update(2.5);
++        layer.tap();
++        assert.equals(1, closed());
++    });
++
++    suite.test('點資訊卡或標題列：不點到底下蓋住的城；點空地照常', () => {
++        assert.isFalse(tapMap(-400, -250, true), '資訊卡');
++        assert.isFalse(tapMap(0, 340, false), '標題列');
++        assert.isTrue(tapMap(0, 0, true), '空地');
++        assert.isTrue(tapMap(-400, -250, false), '卡收起後同一點可點');
++    });
++
++    suite.test('征伐、外交存檔失敗：畫面上說一聲', async () => {
++        assert.equals(FAILED, await noteAfterFailure('../assets/scripts/ui/coreux/CampaignPage', 'CampaignPage'));
++        assert.equals(FAILED, await noteAfterFailure('../assets/scripts/ui/coreux/DiplomacyPage', 'DiplomacyPage'));
++        assert.equals('', await noteAfterFailure('../assets/scripts/ui/coreux/DiplomacyPage', 'DiplomacyPage', false), '打聽消息不冒充存檔失敗');
++    });
++
++    return suite;
++}
