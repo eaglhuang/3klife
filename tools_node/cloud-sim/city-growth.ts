@@ -3,7 +3,7 @@
 // 城碼目錄預設為本檔上層的兄弟 worktree（../../../city），可用 CITY_ROOT 覆寫。
 //
 // 執行（需先在 CITY_ROOT 內套好補丁，且 3klife 的 node_modules 內有 ts-node）：
-//   TS_NODE_TRANSPILE_ONLY=1 TS_NODE_COMPILER_OPTIONS='{"module":"commonjs","resolveJsonModule":true,"esModuleInterop":true}' \
+//   TS_NODE_TRANSPILE_ONLY=1 TS_NODE_PROJECT=tools_node/cloud-sim/tsconfig.city-growth.json \
 //     node -r ts-node/register tools_node/cloud-sim/city-growth.ts
 // 環境變數：SEED（預設 1）、RUNS（每種玩法局數，預設 20）、SEASONS（預設 40）、STRATEGY（strong|mid|weak|all，預設 all）
 
