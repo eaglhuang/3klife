@@ -1,0 +1,356 @@
+diff --git a/assets/scripts/core/systems/TournamentPrepHints.ts b/assets/scripts/core/systems/TournamentPrepHints.ts
+index 0d757a8abe..685274d2c0 100644
+--- a/assets/scripts/core/systems/TournamentPrepHints.ts
++++ b/assets/scripts/core/systems/TournamentPrepHints.ts
+@@ -171,6 +171,42 @@ export function tournamentPrepRecommendText(hints: TournamentPrepHints, table: T
+     return `${tr('tournament.card.recommend', '先練這些：')}${body}`;
+ }
+ 
++/** 武將兵種適性命中等級：A、B 算命中（generals.json 的 troopAptitude 為 A～D；AiTallySelection 缺適性時預設 B） */
++export const PREP_APTITUDE_HIT_GRADES: readonly string[] = ['A', 'B'];
++
++/** 適性鍵 → 兵種代碼：generals.json 用 ENGINEER，與 SortieDeploy.TROOP_TYPE_CODE（engineer → SIEGE）一致 */
++const APTITUDE_KEY_ALIAS: Readonly<Record<string, string>> = { ENGINEER: 'SIEGE' };
++
++/**
++ * 武將的兵種適性是否對上任一推薦兵種（適性 A／B）。只看兵種：資料裡武將沒有火攻、控速等武將類型標籤，
++ * 所以「武將類型」不參與標記（PROG-2-10096）。
++ */
++export function aptitudeMatchesPrepTroops(aptitude: Readonly<Record<string, string>> | undefined, troopCodes: readonly string[]): boolean {
++    if (!aptitude || troopCodes.length === 0) return false;
++    return Object.entries(aptitude).some(([key, grade]) => {
++        const upper = key.trim().toUpperCase();
++        const code = APTITUDE_KEY_ALIAS[upper] ?? upper;
++        return troopCodes.includes(code) && PREP_APTITUDE_HIT_GRADES.includes(String(grade).trim().toUpperCase());
++    });
++}
++
++/**
++ * 比賽後一行：這次陣容有沒有用到本屆推薦兵種，以及下次怎麼調。
++ * 註：賽事陣容只存武將 id（TournamentTeamSnapshot），沒有記錄實際出戰兵種，這裡以陣容武將的兵種適性判斷。
++ */
++export function tournamentLineupTroopNote(
++    troopCodes: readonly string[],
++    lineupAptitudes: ReadonlyArray<Readonly<Record<string, string>> | undefined>,
++    tr: PrepTranslate = identityPrepTranslate,
++): string {
++    if (troopCodes.length === 0) return tr('tournament.prep.lineupNone', '本屆沒有兵種推薦，陣容照戰力排。');
++    const names = troopCodes.map((code) => troopLabel(code, tr)).join('、');
++    const hit = lineupAptitudes.some((apt) => aptitudeMatchesPrepTroops(apt, troopCodes));
++    return hit
++        ? tr('tournament.prep.lineupHit', '陣容有推薦兵種：{0}（有武將適性 A／B），下次維持這個方向。', names)
++        : tr('tournament.prep.lineupMiss', '陣容沒有推薦兵種，下次報名前可先培育{0}適性 A／B 的武將。', names);
++}
++
+ /** 競賽期收合的一行：`這屆主打：弓兵、水軍`；沒有兵種推薦回空字串 */
+ export function tournamentCompetitionFocusText(hints: TournamentPrepHints, tr: PrepTranslate = identityPrepTranslate): string {
+     if (hints.troops.length === 0) return '';
+diff --git a/assets/scripts/ui/core/NurtureFlowController.ts b/assets/scripts/ui/core/NurtureFlowController.ts
+index 38d2b20130..a74731e993 100644
+--- a/assets/scripts/ui/core/NurtureFlowController.ts
++++ b/assets/scripts/ui/core/NurtureFlowController.ts
+@@ -81,6 +81,7 @@ import { getTacticTpCost } from '../../core/systems/SortieDeploy';
+ import { learnTpCost } from '../../core/systems/FactorTacticLinkage';
+ import { hasMatchingGreenFactor, tacticLearnThreshold, type TacticLearnBlock, type TacticLearnCheck } from '../../core/systems/TacticLearning';
+ import { canAddToDeck, deckBlockedReason } from '../../core/systems/nurture/AcademyInstructorDeck';
++import { aptitudeMatchesPrepTroops } from '../../core/systems/TournamentPrepHints';
+ import { tacticLoadoutCapacity } from '../../core/systems/TacticLoadout';
+ import { battleIntelligenceOf } from '../../core/systems/BattleRoster';
+ import { DELEGATE_POLICIES, DELEGATE_POLICY_LABEL, type DelegatePolicy } from '../../core/systems/AutoNurture';
+@@ -285,6 +286,8 @@ export class NurtureFlowController {
+     private _deckCandidates: MentorCard[] = [];
+     /** 戰法列目前指到的戰法（本場靈感戰法清單的索引） */
+     private _tacticIndex = 0;
++    /** 名將挑戰賽「去培育」進來時的本屆推薦兵種；空陣列＝原本順序、不標記（PROG-2-10096） */
++    private _prepCodes: readonly string[] = [];
+ 
+     constructor(private readonly _deps: NurtureFlowDeps) {}
+ 
+@@ -316,7 +319,18 @@ export class NurtureFlowController {
+             const reported = roster.find((g) => g.id === this._report!.childId);
+             if (reported && !list.some((g) => g.id === reported.id)) list.push(reported);
+         }
+-        return list;
++        if (this._prepCodes.length === 0) return list;
++        // 本屆推薦的排前面，其餘保持原順序
++        return [...list.filter((g) => this._isPrepMatch(g)), ...list.filter((g) => !this._isPrepMatch(g))];
++    }
++
++    /** 名將挑戰賽「去培育」進來時設定本屆推薦兵種；傳 null 或空陣列即恢復原順序、不標記 */
++    setPrepRecommend(troopCodes: readonly string[] | null): void {
++        this._prepCodes = troopCodes ?? [];
++    }
++
++    private _isPrepMatch(child: UnveilingGeneral): boolean {
++        return aptitudeMatchesPrepTroops(child.troopAptitude, this._prepCodes);
+     }
+ 
+     select(childId: string): void {
+@@ -682,9 +696,10 @@ export class NurtureFlowController {
+         const child = this._resolveSelected();
+         const index = child ? list.findIndex((g) => g.id === child.id) : -1;
+ 
++        const prepMark = child && this._isPrepMatch(child) ? `　${this._tr('tournament.prep.mark', '本屆推薦')}` : '';
+         const texts: Record<string, string> = {
+             flowTitle: FATE_LORE_FLAGS.visible ? '血脈命鏡 · 培育' : '血脈培育',
+-            flowPager: list.length > 0 ? `${index + 1} / ${list.length}` : '0 / 0',
++            flowPager: (list.length > 0 ? `${index + 1} / ${list.length}` : '0 / 0') + prepMark,
+             flowNotice: this._notice,
+             flowEmptyHint: this._tr('ui.nurture.flow_empty_hint', '目前沒有需要處理的子嗣。子嗣滿 5 歲開獎選宿命，滿 15 歲才能培育。'),
+         };
+diff --git a/assets/scripts/ui/core/TournamentPanelController.ts b/assets/scripts/ui/core/TournamentPanelController.ts
+index 8d77ad1e53..d8604ce5ca 100644
+--- a/assets/scripts/ui/core/TournamentPanelController.ts
++++ b/assets/scripts/ui/core/TournamentPanelController.ts
+@@ -26,7 +26,7 @@ import {
+     tournamentBossIntelLine, tournamentMatchStartLine, tournamentOpeningLine, tournamentPrepHintLine, tournamentSeasonEndLine, tournamentSeriesHeadline,
+ } from '../../core/systems/TournamentScripts';
+ import {
+-    daysUntilCompetition, identityPrepTranslate, TOURNAMENT_PREP_TABLE, tournamentPrepCardLine, type PrepTranslate,
++    buildTournamentPrepHints, daysUntilCompetition, identityPrepTranslate, TOURNAMENT_PREP_TABLE, tournamentLineupTroopNote, tournamentPrepCardLine, type PrepTranslate,
+ } from '../../core/systems/TournamentPrepHints';
+ 
+ /** 月度場景賽規則用到的兵種碼（generals troopAptitude）與戰法標籤中文；暫定，待企劃定版（PROG-2-1717） */
+@@ -93,6 +93,8 @@ export interface TournamentPanelDeps {
+     monthlyHistory?: () => readonly MonthlyScenarioHistoryEntry[];
+     /** i18n 翻譯（PROG-2-10096）；未提供時用 zhTW 原文 */
+     tr?: PrepTranslate;
++    /** 武將的兵種適性（generals troopAptitude）；有提供時比賽後多一行本隊兵種是否命中推薦（PROG-2-10096） */
++    generalAptitude?: (generalId: string) => Readonly<Record<string, string>> | undefined;
+ }
+ 
+ export const MONTHLY_PLAY_REASON_LABEL: Record<MonthlyScenarioPlayReason, string> = {
+@@ -181,10 +183,21 @@ export class TournamentPanelController {
+             if (headline) lines.push(headline);
+         }
+         lines.push(seriesText(played.result));
++        const troopNote = this._lineupTroopNote(status);
++        if (troopNote) lines.push(troopNote);
+         this._message = lines.join('\n');
+         return true;
+     }
+ 
++    /** 比賽後一行：本隊有沒有用到本屆推薦兵種，與下次調整；沒接適性來源時不顯示 */
++    private _lineupTroopNote(status: Readonly<TournamentStatus>): string {
++        const lookup = this._deps.generalAptitude;
++        if (!lookup) return '';
++        const codes = buildTournamentPrepHints(status.venue, TOURNAMENT_PREP_TABLE).troops.map((p) => p.id);
++        const aptitudes = (status.team?.generals ?? []).map((id) => lookup(id));
++        return tournamentLineupTroopNote(codes, aptitudes, this._deps.tr ?? identityPrepTranslate);
++    }
++
+     /** 打一場月度場景賽（PROG-2-1754）：顯示得分、本月最佳與出戰名單；成功回 true */
+     public playMonthly(): boolean {
+         if (!this._deps.playMonthly) return false;
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 7edd752512..ba24c5c51b 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -264,6 +264,7 @@ import { journalSummaryText, type JournalTextLookup } from '../core/JournalTexts
+ import { GeneralJournalController } from '../core/GeneralJournalController';
+ import { BattleReviewController } from '../core/BattleReviewController';
+ import { TournamentPanelController, tournamentSeasonCardLines } from '../core/TournamentPanelController';
++import { buildTournamentPrepHints, TOURNAMENT_PREP_TABLE } from '../../core/systems/TournamentPrepHints';
+ import { extremeRewardToast, extremeTaskFlowView } from '../core/ExtremeTaskPanelController';
+ import { dispatchClickMessage, dispatchSettleToast } from '../../core/systems/DispatchCatalog';
+ 
+@@ -785,6 +786,8 @@ export class LobbyScene extends Component {
+     /** 趕路倒數（時間單位為毫秒）；目前尚無趕路來源接入，為 null 時圖示隱藏（PROG-2-0469） */
+     private _nurtureFlowHost: UIScreenPreviewHost | null = null;
+     private _nurtureFlow: NurtureFlowController | null = null;
++    /** 名將挑戰賽「去培育」這一下帶來的本屆推薦兵種；開培育畫面時取走並清空（PROG-2-10096） */
++    private _nurturePrepCodes: readonly string[] | null = null;
+     private _kaimeng: KaimengPopupController<UIScreenPreviewHost> | null = null;
+     /** G2 §G 長老句只在這次進大廳第一次打開族譜時顯示 */
+     private _bloodlineTreeLineShown = false;
+@@ -3961,6 +3964,10 @@ export class LobbyScene extends Component {
+     }
+ 
+     private _openNurtureFlow(): void {
++        // 只有這次是從名將挑戰賽進來才帶推薦；取走即清空，其他入口一律原本順序、不標記
++        const prepCodes = this._nurturePrepCodes;
++        this._nurturePrepCodes = null;
++        this._nurtureFlow?.setPrepRecommend(prepCodes);
+         const host = this._nurtureFlowHost;
+         if (!host) {
+             this._showNotOpenYet();
+@@ -3973,6 +3980,7 @@ export class LobbyScene extends Component {
+     }
+ 
+     private _closeNurtureFlow(): void {
++        this._nurtureFlow?.setPrepRecommend(null);
+         if (this._nurtureFlowHost) {
+             this._nurtureFlowHost.node.active = false;
+         }
+@@ -4347,6 +4355,7 @@ export class LobbyScene extends Component {
+             playMonthly: (nowMs) => services().session.playMonthlyScenario(nowMs),
+             monthlyHistory: () => services().session.monthlyScenarioHistory,
+             tr: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
++            generalAptitude: (id) => services().session.roster.find((g) => g.id === id)?.troopAptitude,
+         });
+         this._tournament = tournament;
+         const afterAction = (ok: boolean): void => {
+@@ -4592,7 +4601,10 @@ export class LobbyScene extends Component {
+     /** 名將挑戰賽卡培育期「去培育」：關掉彈窗，直接開培育院（培育分類沒有子選單，點了就是這頁）（PROG-2-10096） */
+     private _tournamentGoPrepare(): void {
+         if (this._tournamentHost) this._tournamentHost.node.active = false;
++        const venue = services().session.tournamentStatus(Date.now()).venue;
++        this._nurturePrepCodes = buildTournamentPrepHints(venue, TOURNAMENT_PREP_TABLE).troops.map((p) => p.id);
+         this._runCityHubAction('nurture');
++        this._nurturePrepCodes = null;
+     }
+ 
+     private _refreshTournament(): void {
+diff --git a/i18n-requests/1228-c-tournament-mark.json b/i18n-requests/1228-c-tournament-mark.json
+new file mode 100644
+index 0000000000..66cdac7a43
+--- /dev/null
++++ b/i18n-requests/1228-c-tournament-mark.json
+@@ -0,0 +1,33 @@
++{
++  "task": "PROG-2-10096 培育畫面「本屆推薦」標記與名將挑戰賽比賽後兵種一行",
++  "requests": [
++    {
++      "key": "tournament.prep.mark",
++      "zhTW": "本屆推薦",
++      "screen": "培育畫面子嗣翻頁列（從名將挑戰賽去培育進來時）",
++      "maxWidth": 8,
++      "note": "兵種適性 A／B 命中本屆推薦兵種的子嗣，緊接在翻頁數字後"
++    },
++    {
++      "key": "tournament.prep.lineupHit",
++      "zhTW": "陣容有推薦兵種：{0}（有武將適性 A／B），下次維持這個方向。",
++      "screen": "名將挑戰賽比賽結果彈窗",
++      "maxWidth": 40,
++      "note": "比賽後一行：本隊命中推薦兵種，{0}＝推薦兵種名（頓號分隔）"
++    },
++    {
++      "key": "tournament.prep.lineupMiss",
++      "zhTW": "陣容沒有推薦兵種，下次報名前可先培育{0}適性 A／B 的武將。",
++      "screen": "名將挑戰賽比賽結果彈窗",
++      "maxWidth": 40,
++      "note": "比賽後一行：本隊未命中推薦兵種，{0}＝推薦兵種名（頓號分隔）"
++    },
++    {
++      "key": "tournament.prep.lineupNone",
++      "zhTW": "本屆沒有兵種推薦，陣容照戰力排。",
++      "screen": "名將挑戰賽比賽結果彈窗",
++      "maxWidth": 30,
++      "note": "比賽後一行：本屆沒有兵種推薦時"
++    }
++  ]
++}
+diff --git a/tests/TournamentPrepMark.test.ts b/tests/TournamentPrepMark.test.ts
+new file mode 100644
+index 0000000000..6eb8f150fd
+--- /dev/null
++++ b/tests/TournamentPrepMark.test.ts
+@@ -0,0 +1,108 @@
++/**
++ * TournamentPrepMark.test.ts — 名將挑戰賽培育期推薦的延伸（PROG-2-10096）：
++ * 培育畫面「本屆推薦」標記與排序（只在從去培育進來時）、比賽後一行兵種命中說明。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { NurtureService } from '../assets/scripts/core/services/NurtureService';
++import { UnveilingService } from '../assets/scripts/core/services/UnveilingService';
++import { chooseFate, unveilGeneral, UnveilingGeneral } from '../assets/scripts/core/systems/Unveiling';
++import { NurtureFlowController } from '../assets/scripts/ui/core/NurtureFlowController';
++import { aptitudeMatchesPrepTroops, tournamentLineupTroopNote } from '../assets/scripts/core/systems/TournamentPrepHints';
++
++function seeded(seed: number): () => number {
++    let a = seed >>> 0;
++    return () => {
++        a = (a + 0x6d2b79f5) >>> 0;
++        let t = a;
++        t = Math.imul(t ^ (t >>> 15), t | 1);
++        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
++        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
++    };
++}
++
++function child(id: string, troopAptitude: Record<string, string>): UnveilingGeneral {
++    const base = {
++        id, name: id, faction: 'shu', gender: '男', age: 15, status: 'Mystery', hp: 800,
++        str: 60, int: 50, lea: 55, pol: 40, cha: 45, luk: 30,
++        hiddenFlags: ['mystery-phase'], genes: [], troopAptitude,
++    } as unknown as UnveilingGeneral;
++    return unveilGeneral(base).general;
++}
++
++/** 四位待選宿命的子嗣，原本順序 a、b、c、d */
++function makeFlow(): NurtureFlowController {
++    const children = [
++        child('a', { ARCHER: 'A', INFANTRY: 'C' }),
++        child('b', { CAVALRY: 'C', NAVY: 'D' }),
++        child('c', { ENGINEER: 'B' }),
++        child('d', { NAVY: 'A' }),
++    ];
++    const roster = new InMemoryRosterStore(children);
++    const nurture = new NurtureService(roster, { random: seeded(7), currentSeason: () => 3 });
++    return new NurtureFlowController({
++        roster,
++        unveiling: new UnveilingService(roster, seeded(3)),
++        nurture,
++        loadMentorCards: async () => [],
++        persist: async () => undefined,
++    });
++}
++
++function ids(flow: NurtureFlowController): string {
++    return flow.candidates().map((g) => g.id).join(',');
++}
++
++export function createTournamentPrepMarkSuite(): TestSuite {
++    const suite = new TestSuite('TournamentPrepMark');
++
++    suite.test('適性對照：A、B 命中；C、D 不命中；ENGINEER 等於攻城（SIEGE）；沒有推薦不命中', () => {
++        assert.isTrue(aptitudeMatchesPrepTroops({ ARCHER: 'A' }, ['ARCHER']));
++        assert.isTrue(aptitudeMatchesPrepTroops({ ENGINEER: 'B' }, ['SIEGE']));
++        assert.isFalse(aptitudeMatchesPrepTroops({ ARCHER: 'C' }, ['ARCHER']));
++        assert.isFalse(aptitudeMatchesPrepTroops({ NAVY: 'A' }, ['ARCHER']));
++        assert.isFalse(aptitudeMatchesPrepTroops({ ARCHER: 'A' }, []));
++        assert.isFalse(aptitudeMatchesPrepTroops(undefined, ['ARCHER']));
++    });
++
++    suite.test('去培育進來：命中推薦的子嗣排前面、其餘保持原順序，翻頁列標「本屆推薦」', () => {
++        const flow = makeFlow();
++        assert.equals('a,b,c,d', ids(flow));
++        flow.setPrepRecommend(['ARCHER', 'SIEGE']);
++        assert.equals('a,c,b,d', ids(flow));
++        flow.select('c');
++        const view = flow.getView();
++        assert.contains(view.texts.flowPager, '本屆推薦');
++        flow.select('b');
++        assert.isFalse(flow.getView().texts.flowPager.includes('本屆推薦'), '未命中的不標記');
++    });
++
++    suite.test('去培育按兩次：結果相同，不會重複排序', () => {
++        const flow = makeFlow();
++        flow.setPrepRecommend(['ARCHER', 'SIEGE']);
++        const first = ids(flow);
++        flow.setPrepRecommend(['ARCHER', 'SIEGE']);
++        assert.equals(first, ids(flow));
++    });
++
++    suite.test('從其他入口進來（傳 null）或關掉再開：恢復原順序、不標記', () => {
++        const flow = makeFlow();
++        flow.setPrepRecommend(['ARCHER', 'SIEGE']);
++        flow.setPrepRecommend(null);
++        assert.equals('a,b,c,d', ids(flow));
++        flow.select('a');
++        assert.isFalse(flow.getView().texts.flowPager.includes('本屆推薦'));
++    });
++
++    suite.test('比賽後一行：命中時說「維持」，沒命中時說怎麼調，沒有推薦時說照戰力排', () => {
++        const hit = tournamentLineupTroopNote(['ARCHER'], [{ ARCHER: 'A' }, undefined]);
++        assert.contains(hit, '陣容有推薦兵種：弓兵');
++        assert.contains(hit, '下次維持這個方向');
++        const miss = tournamentLineupTroopNote(['ARCHER', 'NAVY'], [{ CAVALRY: 'A' }]);
++        assert.contains(miss, '陣容沒有推薦兵種');
++        assert.contains(miss, '弓兵、水軍');
++        assert.equals('本屆沒有兵種推薦，陣容照戰力排。', tournamentLineupTroopNote([], [{ ARCHER: 'A' }]));
++    });
++
++    return suite;
++}

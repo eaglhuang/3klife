@@ -1,0 +1,2748 @@
+diff --git a/assets/resources/data/ten-year-trial.json b/assets/resources/data/ten-year-trial.json
+new file mode 100644
+index 0000000000..08f481d44e
+--- /dev/null
++++ b/assets/resources/data/ten-year-trial.json
+@@ -0,0 +1,1512 @@
++{
++  "version": 1,
++  "provisional": true,
++  "specRefs": {
++    "board": "§6.1–6.3",
++    "dice": "§6.3",
++    "cells": "§6.2",
++    "attrTiers": "§6.5",
++    "treasures": "§6.5、§7.4",
++    "trial": "§6.5 試煉格",
++    "grades": "§6.5 終點",
++    "controlItems": "§6.4",
++    "seed": "§4.4",
++    "routes": "§5.2–5.3",
++    "specialties": "§5.5"
++  },
++  "notes": [
++    "provisional: true 表示所有數值為暫定，需由企劃／試玩確認。",
++    "分岔段格（forks[].risky/safe.cells）：規格 §6.1 說險路 3 格、穩路 5 格，但 §6.2 的 22 個中間格未計入分岔段格；本表將分岔段格視為額外格，不計入 24 格。",
++    "盤面排列：規格要求每張盤面手工排好，本表四路使用同一排列作為占位，待企劃手排。",
++    "岔路落點：兩個岔路格分別位於第 2 彎（第 8 格）與第 3 彎（第 15 格）。",
++    "分岔段格類型（險路：事件、寶物、屬性；穩路：屬性、風景、屬性、事件、屬性）為本版自訂，規格未指定。",
++    "終點三選一的屬性加點 5／7／10 為本版自訂（規格只寫「+5~+10」，選項文案與數值由設定補完）。",
++    "試煉格以主五維中較高者判定（規格寫「對應五維」未指明）；成功率 = clamp(105 + 五維, 105, 255) / 300，即 0.35 + 五維 ÷ 300。",
++    "機緣格「得 1 張控骰符」未指定是哪一種，本版三種均等抽選。機緣格另有「回補」15%，每趟限 1 次，超過時改為再擲一次（本版自訂）。",
++    "險路的屬性格以 riskyTierWeights 抽檔；險路事件的「搏」失敗機率 +10%（規格寫在險路段落，本版理解為僅限險路上的事件格）。",
++    "事件格「搏」的「各 15% 額外抽一件寶物」本版解釋為：搏的結果之外另有一次獨立 15% 寶物判定。",
++    "專長標籤：規格要求每格帶專長標籤，但未給各格標籤；本版在獲得屬性時於該路兩個專長中隨機擇一。",
++    "寶物稀有度 1~4 對應 凡、良、精、珍（規格 §6.5、§7.4）。",
++    "不在本表範圍：心願路線、抓周與學府、信物槽兌現、存檔欄位、事件接線與畫面。"
++  ],
++  "board": {
++    "cellsPerPath": 24,
++    "bends": 4,
++    "cellsPerBend": 6,
++    "maxTurns": 10,
++    "die": {
++      "faces": 6
++    },
++    "fork": {
++      "riskyLength": 3,
++      "safeLength": 5,
++      "riskyEventGambleLoseShiftPct": 10
++    },
++    "cellTypes": [
++      "start",
++      "attr",
++      "event",
++      "treasure",
++      "trial",
++      "noble",
++      "chance",
++      "fork",
++      "scenery",
++      "end"
++    ],
++    "middleCounts": {
++      "attr": 7,
++      "event": 5,
++      "treasure": 3,
++      "trial": 1,
++      "noble": 1,
++      "chance": 2,
++      "fork": 2,
++      "scenery": 1
++    }
++  },
++  "controlItems": {
++    "maxPerTrip": 3,
++    "items": [
++      {
++        "id": "ITEM_DICE_FIX",
++        "name": "定骰符",
++        "kind": "fix",
++        "zhTW": "本回合指定點數 1~6"
++      },
++      {
++        "id": "ITEM_DICE_DOUBLE",
++        "name": "雙骰符",
++        "kind": "double",
++        "zhTW": "本回合擲兩顆取較大"
++      },
++      {
++        "id": "ITEM_DICE_STEADY",
++        "name": "穩步符",
++        "kind": "d3",
++        "zhTW": "本回合改擲 d3（1~3）"
++      }
++    ],
++    "chanceGrantPool": [
++      "ITEM_DICE_FIX",
++      "ITEM_DICE_DOUBLE",
++      "ITEM_DICE_STEADY"
++    ]
++  },
++  "attrTiers": [
++    {
++      "id": "common",
++      "name": "凡",
++      "points": 2,
++      "weight": 60
++    },
++    {
++      "id": "good",
++      "name": "良",
++      "points": 4,
++      "weight": 28
++    },
++    {
++      "id": "fine",
++      "name": "精",
++      "points": 8,
++      "weight": 10
++    },
++    {
++      "id": "peerless",
++      "name": "絕",
++      "points": 15,
++      "weight": 2
++    }
++  ],
++  "riskyTierWeights": [
++    45,
++    30,
++    20,
++    5
++  ],
++  "treasureRarity": [
++    {
++      "rarity": 1,
++      "name": "凡",
++      "weight": 60
++    },
++    {
++      "rarity": 2,
++      "name": "良",
++      "weight": 28
++    },
++    {
++      "rarity": 3,
++      "name": "精",
++      "weight": 10
++    },
++    {
++      "rarity": 4,
++      "name": "珍",
++      "weight": 2
++    }
++  ],
++  "chance": {
++    "rerollWeight": 60,
++    "controlItemWeight": 25,
++    "refundWeight": 15,
++    "refundPerTripMax": 1
++  },
++  "trial": {
++    "baseNumerator": 105,
++    "denominator": 300,
++    "minNumerator": 105,
++    "maxNumerator": 255,
++    "statDivisorNote": "成功率 = clamp(105 + 五維, 105, 255) / 300",
++    "successPoints": 6,
++    "failPoints": 1,
++    "successTreasureChancePct": 25
++  },
++  "noble": {
++    "mismatchPoints": 5
++  },
++  "event": {
++    "steadyPoints": 3,
++    "gambleWinWeight": 50,
++    "gambleLoseWeight": 50,
++    "gambleWinPoints": 7,
++    "gambleLosePoints": 1,
++    "gambleExtraTreasureChancePct": 15,
++    "riskyLoseWeight": 60,
++    "riskyWinWeight": 40,
++    "crossRouteChancePct": 10,
++    "crossRoutePoints": 2
++  },
++  "grades": [
++    {
++      "id": "S",
++      "name": "絕",
++      "min": 45,
++      "routeTitle": true
++    },
++    {
++      "id": "A",
++      "name": "精",
++      "min": 35
++    },
++    {
++      "id": "B",
++      "name": "良",
++      "min": 25
++    },
++    {
++      "id": "C",
++      "name": "凡",
++      "min": 0
++    }
++  ],
++  "specialty": {
++    "names": {
++      "spear": "槍術",
++      "archery": "騎射",
++      "rally": "號召",
++      "benevolence": "仁德",
++      "study": "治學",
++      "calc": "算術",
++      "teach": "傳道",
++      "rite": "禮樂"
++    },
++    "stat": {
++      "spear": "str",
++      "archery": "lea",
++      "rally": "cha",
++      "benevolence": "pol",
++      "study": "int",
++      "calc": "pol",
++      "teach": "int",
++      "rite": "cha"
++    },
++    "gainNumerator": 1,
++    "gainDenominator": 2,
++    "cap": 20
++  },
++  "statNames": {
++    "str": "武力",
++    "int": "智力",
++    "lea": "統率",
++    "cha": "魅力",
++    "pol": "政治"
++  },
++  "routeNames": {
++    "martial": "後山鍛鍊",
++    "leader": "國內遊玩",
++    "civil": "聘請家教",
++    "mentor": "宮廷禮教"
++  },
++  "paths": {
++    "martial": {
++      "name": "後山鍛鍊",
++      "themeCopy": "後山打熬筋骨、遇老兵獵戶、與野獸周旋",
++      "careerAttrTitle": "後山小虎",
++      "mainStats": [
++        "str",
++        "lea"
++      ],
++      "specialties": [
++        "spear",
++        "archery"
++      ],
++      "academyRecommend": "YOUZHOU",
++      "cells": [
++        "start",
++        "attr",
++        "event",
++        "attr",
++        "treasure",
++        "attr",
++        "chance",
++        "attr",
++        "fork",
++        "event",
++        "attr",
++        "scenery",
++        "treasure",
++        "attr",
++        "event",
++        "fork",
++        "chance",
++        "trial",
++        "event",
++        "treasure",
++        "noble",
++        "event",
++        "attr",
++        "end"
++      ],
++      "forks": [
++        {
++          "atCell": 8,
++          "risky": {
++            "cells": [
++              "event",
++              "treasure",
++              "attr"
++            ]
++          },
++          "safe": {
++            "cells": [
++              "attr",
++              "scenery",
++              "attr",
++              "event",
++              "attr"
++            ]
++          }
++        },
++        {
++          "atCell": 15,
++          "risky": {
++            "cells": [
++              "event",
++              "treasure",
++              "attr"
++            ]
++          },
++          "safe": {
++            "cells": [
++              "attr",
++              "scenery",
++              "attr",
++              "event",
++              "attr"
++            ]
++          }
++        }
++      ],
++      "events": [
++        {
++          "id": "martial_e01",
++          "title": "老兵傳槍",
++          "prompt": "老兵要教你一招槍式，要你當場練一遍。",
++          "steady": {
++            "label": "照著老兵的步法慢慢練。"
++          },
++          "gamble": {
++            "label": "請他多演示一遍，爭取更多心得。"
++          }
++        },
++        {
++          "id": "martial_e02",
++          "title": "林間腳印",
++          "prompt": "山道上有新鮮的野獸腳印。",
++          "steady": {
++            "label": "繞道走，記下路線。"
++          },
++          "gamble": {
++            "label": "循跡追上去看看。"
++          }
++        },
++        {
++          "id": "martial_e03",
++          "title": "獵戶的射箭課",
++          "prompt": "獵戶願意教你射箭。",
++          "steady": {
++            "label": "從靶心練起。"
++          },
++          "gamble": {
++            "label": "挑戰射遠的高難度靶。"
++          }
++        },
++        {
++          "id": "martial_e04",
++          "title": "山澗渡河",
++          "prompt": "溪水湍急，沒有橋。",
++          "steady": {
++            "label": "找淺處慢慢走過去。"
++          },
++          "gamble": {
++            "label": "直接跳石過河。"
++          }
++        },
++        {
++          "id": "martial_e05",
++          "title": "村中較力",
++          "prompt": "村裡的少年找你比力氣。",
++          "steady": {
++            "label": "點到為止。"
++          },
++          "gamble": {
++            "label": "全力以赴。"
++          }
++        },
++        {
++          "id": "martial_e06",
++          "title": "夜宿山神廟",
++          "prompt": "夜裡聽見廟裡有聲響。",
++          "steady": {
++            "label": "原地守夜到天亮。"
++          },
++          "gamble": {
++            "label": "提燈進去查看。"
++          }
++        },
++        {
++          "id": "martial_e07",
++          "title": "老婆婆的柴",
++          "prompt": "老婆婆背的柴太重，請你幫忙。",
++          "steady": {
++            "label": "幫她把柴送到家門口。"
++          },
++          "gamble": {
++            "label": "幫她把柴挑到山下市集，路更遠。"
++          }
++        },
++        {
++          "id": "martial_e08",
++          "title": "呼吸的功夫",
++          "prompt": "老兵說呼吸是練武的根本。",
++          "steady": {
++            "label": "照本練一個時辰。"
++          },
++          "gamble": {
++            "label": "一口氣練到力竭。"
++          }
++        },
++        {
++          "id": "martial_e09",
++          "title": "獵人陷阱",
++          "prompt": "獵人的陷阱擺在小路上。",
++          "steady": {
++            "label": "小心拆除。"
++          },
++          "gamble": {
++            "label": "試著把它改成自己的練習靶。"
++          }
++        },
++        {
++          "id": "martial_e10",
++          "title": "山雨將至",
++          "prompt": "雲色變黑，山風轉涼。",
++          "steady": {
++            "label": "提前下山。"
++          },
++          "gamble": {
++            "label": "冒雨再練一趟。"
++          }
++        },
++        {
++          "id": "martial_e11",
++          "title": "受傷的小狗",
++          "prompt": "路邊一隻小狗受了傷。",
++          "steady": {
++            "label": "先包紮，再送回村裡。"
++          },
++          "gamble": {
++            "label": "抱著它走遠路去找獸醫。"
++          }
++        },
++        {
++          "id": "martial_e12",
++          "title": "與師兄過招",
++          "prompt": "村裡的大孩子想跟你較量。",
++          "steady": {
++            "label": "認真守勢，穩住步伐。"
++          },
++          "gamble": {
++            "label": "主動出手，搶攻為先。"
++          }
++        }
++      ],
++      "treasures": [
++        {
++          "id": "T_MA_01",
++          "name": "磨亮的木劍",
++          "rarity": 1,
++          "effects": {
++            "str": 2
++          },
++          "flags": []
++        },
++        {
++          "id": "T_MA_02",
++          "name": "草編護腕",
++          "rarity": 1,
++          "effects": {
++            "lea": 2
++          },
++          "flags": []
++        },
++        {
++          "id": "T_MA_03",
++          "name": "獵戶短弓",
++          "rarity": 2,
++          "effects": {
++            "str": 2,
++            "lea": 2
++          },
++          "flags": []
++        },
++        {
++          "id": "T_MA_04",
++          "name": "老兵的舊皮囊",
++          "rarity": 2,
++          "effects": {
++            "str": 3,
++            "lea": 1
++          },
++          "flags": []
++        },
++        {
++          "id": "T_MA_05",
++          "name": "虎牙墜",
++          "rarity": 3,
++          "effects": {
++            "str": 4,
++            "lea": 2
++          },
++          "flags": [
++            "TRIAL_VETERAN"
++          ]
++        },
++        {
++          "id": "T_MA_06",
++          "name": "山君令箭",
++          "rarity": 3,
++          "effects": {
++            "str": 2,
++            "lea": 4
++          },
++          "flags": []
++        },
++        {
++          "id": "T_MA_07",
++          "name": "老兵祖傳槍譜",
++          "rarity": 4,
++          "effects": {
++            "str": 6,
++            "lea": 4
++          },
++          "flags": [
++            "TRIAL_VETERAN"
++          ]
++        },
++        {
++          "id": "T_MA_08",
++          "name": "破陣小旗",
++          "rarity": 4,
++          "effects": {
++            "str": 4,
++            "lea": 6
++          },
++          "flags": []
++        }
++      ],
++      "ending": {
++        "prompt": "十歲大事件：三選一方針",
++        "options": [
++          {
++            "label": "穩扎馬步，打好根基",
++            "points": 5
++          },
++          {
++            "label": "帶隊巡山，練兵護鄉",
++            "points": 7
++          },
++          {
++            "label": "獨闖深山，試探猛虎",
++            "points": 10
++          }
++        ]
++      }
++    },
++    "leader": {
++      "name": "國內遊玩",
++      "themeCopy": "遊歷市集鄉野，結交同齡孩子，調解糾紛，體察民情",
++      "careerAttrTitle": "市井領袖",
++      "mainStats": [
++        "cha",
++        "lea"
++      ],
++      "specialties": [
++        "rally",
++        "benevolence"
++      ],
++      "academyRecommend": "LUOYANG",
++      "cells": [
++        "start",
++        "attr",
++        "event",
++        "attr",
++        "treasure",
++        "attr",
++        "chance",
++        "attr",
++        "fork",
++        "event",
++        "attr",
++        "scenery",
++        "treasure",
++        "attr",
++        "event",
++        "fork",
++        "chance",
++        "trial",
++        "event",
++        "treasure",
++        "noble",
++        "event",
++        "attr",
++        "end"
++      ],
++      "forks": [
++        {
++          "atCell": 8,
++          "risky": {
++            "cells": [
++              "event",
++              "treasure",
++              "attr"
++            ]
++          },
++          "safe": {
++            "cells": [
++              "attr",
++              "scenery",
++              "attr",
++              "event",
++              "attr"
++            ]
++          }
++        },
++        {
++          "atCell": 15,
++          "risky": {
++            "cells": [
++              "event",
++              "treasure",
++              "attr"
++            ]
++          },
++          "safe": {
++            "cells": [
++              "attr",
++              "scenery",
++              "attr",
++              "event",
++              "attr"
++            ]
++          }
++        }
++      ],
++      "events": [
++        {
++          "id": "leader_e01",
++          "title": "義結金蘭",
++          "prompt": "幾個同齡孩子想結為兄弟姊妹。",
++          "steady": {
++            "label": "約定好一起玩、互相照應。"
++          },
++          "gamble": {
++            "label": "當場辦一個小小的結義儀式。"
++          }
++        },
++        {
++          "id": "leader_e02",
++          "title": "村童爭執",
++          "prompt": "兩個孩子為了一顆石子吵起來。",
++          "steady": {
++            "label": "分開兩人，各自聽他說完。"
++          },
++          "gamble": {
++            "label": "請兩人當場比一場，由大家決勝負。"
++          }
++        },
++        {
++          "id": "leader_e03",
++          "title": "市集小販",
++          "prompt": "小販問你要不要幫忙招攬客人。",
++          "steady": {
++            "label": "照實介紹貨色。"
++          },
++          "gamble": {
++            "label": "編一句熱鬧的口號吆喝。"
++          }
++        },
++        {
++          "id": "leader_e04",
++          "title": "分糧給流民",
++          "prompt": "流民排隊領粥，隊伍很長。",
++          "steady": {
++            "label": "按順序發，一人一碗。"
++          },
++          "gamble": {
++            "label": "多留一份給最餓的老人。"
++          }
++        },
++        {
++          "id": "leader_e05",
++          "title": "借出輿圖",
++          "prompt": "有人想借你的地方輿圖。",
++          "steady": {
++            "label": "借出去，並寫下借還的紀錄。"
++          },
++          "gamble": {
++            "label": "要對方拿一件小物來交換。"
++          }
++        },
++        {
++          "id": "leader_e06",
++          "title": "鄉老的棋局",
++          "prompt": "鄉老說要用棋局決定誰先走。",
++          "steady": {
++            "label": "客氣地下一盤。"
++          },
++          "gamble": {
++            "label": "應下賭注，全力以赴。"
++          }
++        },
++        {
++          "id": "leader_e07",
++          "title": "走失的孩子",
++          "prompt": "一個小孩在集市走丟了。",
++          "steady": {
++            "label": "沿路大聲呼喊尋找。"
++          },
++          "gamble": {
++            "label": "爬上坡頂，從高處找人。"
++          }
++        },
++        {
++          "id": "leader_e08",
++          "title": "井水之爭",
++          "prompt": "兩家人為了井水吵起來。",
++          "steady": {
++            "label": "請里正出面調解。"
++          },
++          "gamble": {
++            "label": "親自上前說和。"
++          }
++        },
++        {
++          "id": "leader_e09",
++          "title": "祭典舞獅",
++          "prompt": "村裡要搭舞獅，缺人手。",
++          "steady": {
++            "label": "當助手扛鼓扛旗。"
++          },
++          "gamble": {
++            "label": "自告奮勇上台舞獅頭。"
++          }
++        },
++        {
++          "id": "leader_e10",
++          "title": "說書人的請託",
++          "prompt": "說書人請你講一段自己的見聞。",
++          "steady": {
++            "label": "講你真正看到的事。"
++          },
++          "gamble": {
++            "label": "編一段英雄故事，讓大家聽得入迷。"
++          }
++        },
++        {
++          "id": "leader_e11",
++          "title": "富家子的邀約",
++          "prompt": "富家子邀你去他家玩。",
++          "steady": {
++            "label": "婉拒，回去練功。"
++          },
++          "gamble": {
++            "label": "應邀去看看他家的收藏。"
++          }
++        },
++        {
++          "id": "leader_e12",
++          "title": "失竊的雞",
++          "prompt": "村民丟了一隻雞，大家正在找。",
++          "steady": {
++            "label": "幫忙一起找。"
++          },
++          "gamble": {
++            "label": "假裝設局，引賊現身。"
++          }
++        }
++      ],
++      "treasures": [
++        {
++          "id": "T_LE_01",
++          "name": "草結同心結",
++          "rarity": 1,
++          "effects": {
++            "cha": 2
++          },
++          "flags": []
++        },
++        {
++          "id": "T_LE_02",
++          "name": "孩童木哨",
++          "rarity": 1,
++          "effects": {
++            "lea": 2
++          },
++          "flags": []
++        },
++        {
++          "id": "T_LE_03",
++          "name": "村童義旗",
++          "rarity": 2,
++          "effects": {
++            "cha": 2,
++            "lea": 2
++          },
++          "flags": []
++        },
++        {
++          "id": "T_LE_04",
++          "name": "市集輿圖",
++          "rarity": 2,
++          "effects": {
++            "cha": 3,
++            "lea": 1
++          },
++          "flags": []
++        },
++        {
++          "id": "T_LE_05",
++          "name": "流民所贈布囊",
++          "rarity": 3,
++          "effects": {
++            "cha": 4,
++            "lea": 2
++          },
++          "flags": [
++            "TRIAL_FRIENDS"
++          ]
++        },
++        {
++          "id": "T_LE_06",
++          "name": "鄉老的拐杖",
++          "rarity": 3,
++          "effects": {
++            "cha": 3,
++            "lea": 3
++          },
++          "flags": []
++        },
++        {
++          "id": "T_LE_07",
++          "name": "金蘭佩",
++          "rarity": 4,
++          "effects": {
++            "cha": 6,
++            "lea": 4
++          },
++          "flags": [
++            "TRIAL_FRIENDS"
++          ]
++        },
++        {
++          "id": "T_LE_08",
++          "name": "萬民傘",
++          "rarity": 4,
++          "effects": {
++            "cha": 5,
++            "lea": 5
++          },
++          "flags": []
++        }
++      ],
++      "ending": {
++        "prompt": "十歲大事件：三選一方針",
++        "options": [
++          {
++            "label": "設粥棚，安定鄉里",
++            "points": 5
++          },
++          {
++            "label": "組織村童結盟",
++            "points": 7
++          },
++          {
++            "label": "巡遊州郡，揚名四方",
++            "points": 10
++          }
++        ]
++      }
++    },
++    "civil": {
++      "name": "聘請家教",
++      "themeCopy": "名師登門，抄書、辯經、算學",
++      "careerAttrTitle": "神童",
++      "mainStats": [
++        "int",
++        "pol"
++      ],
++      "specialties": [
++        "study",
++        "calc"
++      ],
++      "academyRecommend": "YINGCHUAN",
++      "cells": [
++        "start",
++        "attr",
++        "event",
++        "attr",
++        "treasure",
++        "attr",
++        "chance",
++        "attr",
++        "fork",
++        "event",
++        "attr",
++        "scenery",
++        "treasure",
++        "attr",
++        "event",
++        "fork",
++        "chance",
++        "trial",
++        "event",
++        "treasure",
++        "noble",
++        "event",
++        "attr",
++        "end"
++      ],
++      "forks": [
++        {
++          "atCell": 8,
++          "risky": {
++            "cells": [
++              "event",
++              "treasure",
++              "attr"
++            ]
++          },
++          "safe": {
++            "cells": [
++              "attr",
++              "scenery",
++              "attr",
++              "event",
++              "attr"
++            ]
++          }
++        },
++        {
++          "atCell": 15,
++          "risky": {
++            "cells": [
++              "event",
++              "treasure",
++              "attr"
++            ]
++          },
++          "safe": {
++            "cells": [
++              "attr",
++              "scenery",
++              "attr",
++              "event",
++              "attr"
++            ]
++          }
++        }
++      ],
++      "events": [
++        {
++          "id": "civil_e01",
++          "title": "名師試講",
++          "prompt": "先生出題考你，要你講解給同窗聽。",
++          "steady": {
++            "label": "照課本的意思答。"
++          },
++          "gamble": {
++            "label": "答出題外的解法。"
++          }
++        },
++        {
++          "id": "civil_e02",
++          "title": "抄書作業",
++          "prompt": "先生要你抄寫三卷經書。",
++          "steady": {
++            "label": "工整地抄完。"
++          },
++          "gamble": {
++            "label": "邊抄邊寫上批註。"
++          }
++        },
++        {
++          "id": "civil_e03",
++          "title": "辯經",
++          "prompt": "同窗提出一個難題。",
++          "steady": {
++            "label": "先聽完，再慢慢回應。"
++          },
++          "gamble": {
++            "label": "當場反駁，據理力爭。"
++          }
++        },
++        {
++          "id": "civil_e04",
++          "title": "算術難題",
++          "prompt": "算籌上有一道悖題，怎麼算都對不上。",
++          "steady": {
++            "label": "用舊法慢慢算。"
++          },
++          "gamble": {
++            "label": "試著用新的算法。"
++          }
++        },
++        {
++          "id": "civil_e05",
++          "title": "藏書閣借書",
++          "prompt": "管理員只准你借一冊。",
++          "steady": {
++            "label": "借最基礎的一冊。"
++          },
++          "gamble": {
++            "label": "借一本難度很高的孤本。"
++          }
++        },
++        {
++          "id": "civil_e06",
++          "title": "墨汁污了竹簡",
++          "prompt": "竹簡被墨汁弄髒了一角。",
++          "steady": {
++            "label": "小心擦掉，重新抄寫。"
++          },
++          "gamble": {
++            "label": "順著墨痕補成一幅小字畫。"
++          }
++        },
++        {
++          "id": "civil_e07",
++          "title": "治國策問",
++          "prompt": "先生出了一道治國的策問題。",
++          "steady": {
++            "label": "照書上的說法寫。"
++          },
++          "gamble": {
++            "label": "寫出自己的看法。"
++          }
++        },
++        {
++          "id": "civil_e08",
++          "title": "同窗借筆",
++          "prompt": "同窗借了筆，遲遲不還。",
++          "steady": {
++            "label": "提醒他一次。"
++          },
++          "gamble": {
++            "label": "直接換一支新筆給他。"
++          }
++        },
++        {
++          "id": "civil_e09",
++          "title": "古文通譯",
++          "prompt": "有一段古文很難懂。",
++          "steady": {
++            "label": "查閱註解，一字一字對照。"
++          },
++          "gamble": {
++            "label": "憑語感硬譯，再回頭核對。"
++          }
++        },
++        {
++          "id": "civil_e10",
++          "title": "大雪留宿",
++          "prompt": "大雪封住了門，出不去。",
++          "steady": {
++            "label": "留在書房讀書。"
++          },
++          "gamble": {
++            "label": "冒雪去拜訪另一位先生。"
++          }
++        },
++        {
++          "id": "civil_e11",
++          "title": "家書來信",
++          "prompt": "家中來信，問你近況如何。",
++          "steady": {
++            "label": "如實回報最近的功課。"
++          },
++          "gamble": {
++            "label": "寫一封長信，把所學都寫進去。"
++          }
++        },
++        {
++          "id": "civil_e12",
++          "title": "夜讀燈火",
++          "prompt": "燈油不多了。",
++          "steady": {
++            "label": "早點睡覺。"
++          },
++          "gamble": {
++            "label": "多點一盞燈，再讀一會兒。"
++          }
++        }
++      ],
++      "treasures": [
++        {
++          "id": "T_CI_01",
++          "name": "竹簡殘卷",
++          "rarity": 1,
++          "effects": {
++            "int": 2
++          },
++          "flags": []
++        },
++        {
++          "id": "T_CI_02",
++          "name": "舊算籌",
++          "rarity": 1,
++          "effects": {
++            "pol": 2
++          },
++          "flags": []
++        },
++        {
++          "id": "T_CI_03",
++          "name": "文房四寶",
++          "rarity": 2,
++          "effects": {
++            "int": 2,
++            "pol": 2
++          },
++          "flags": []
++        },
++        {
++          "id": "T_CI_04",
++          "name": "家學筆記",
++          "rarity": 2,
++          "effects": {
++            "int": 3,
++            "pol": 1
++          },
++          "flags": []
++        },
++        {
++          "id": "T_CI_05",
++          "name": "名師手批經卷",
++          "rarity": 3,
++          "effects": {
++            "int": 4,
++            "pol": 2
++          },
++          "flags": [
++            "TRIAL_MASTER_TEACHER"
++          ]
++        },
++        {
++          "id": "T_CI_06",
++          "name": "藏書閣通行牌",
++          "rarity": 3,
++          "effects": {
++            "int": 3,
++            "pol": 3
++          },
++          "flags": []
++        },
++        {
++          "id": "T_CI_07",
++          "name": "孤本兵書",
++          "rarity": 4,
++          "effects": {
++            "int": 6,
++            "pol": 4
++          },
++          "flags": [
++            "TRIAL_MASTER_TEACHER"
++          ]
++        },
++        {
++          "id": "T_CI_08",
++          "name": "玉衡硯",
++          "rarity": 4,
++          "effects": {
++            "int": 5,
++            "pol": 5
++          },
++          "flags": []
++        }
++      ],
++      "ending": {
++        "prompt": "十歲大事件：三選一方針",
++        "options": [
++          {
++            "label": "按部就班，溫習功課",
++            "points": 5
++          },
++          {
++            "label": "參加縣試，與同齡人比試",
++            "points": 7
++          },
++          {
++            "label": "抄錄孤本，撰寫策論",
++            "points": 10
++          }
++        ]
++      }
++    },
++    "mentor": {
++      "name": "宮廷禮教",
++      "themeCopy": "在宮廷學禮儀、旁聽太傅授課、嘗試教弟妹",
++      "careerAttrTitle": "小太傅",
++      "mainStats": [
++        "int",
++        "cha"
++      ],
++      "specialties": [
++        "teach",
++        "rite"
++      ],
++      "academyRecommend": "YINGCHUAN",
++      "cells": [
++        "start",
++        "attr",
++        "event",
++        "attr",
++        "treasure",
++        "attr",
++        "chance",
++        "attr",
++        "fork",
++        "event",
++        "attr",
++        "scenery",
++        "treasure",
++        "attr",
++        "event",
++        "fork",
++        "chance",
++        "trial",
++        "event",
++        "treasure",
++        "noble",
++        "event",
++        "attr",
++        "end"
++      ],
++      "forks": [
++        {
++          "atCell": 8,
++          "risky": {
++            "cells": [
++              "event",
++              "treasure",
++              "attr"
++            ]
++          },
++          "safe": {
++            "cells": [
++              "attr",
++              "scenery",
++              "attr",
++              "event",
++              "attr"
++            ]
++          }
++        },
++        {
++          "atCell": 15,
++          "risky": {
++            "cells": [
++              "event",
++              "treasure",
++              "attr"
++            ]
++          },
++          "safe": {
++            "cells": [
++              "attr",
++              "scenery",
++              "attr",
++              "event",
++              "attr"
++            ]
++          }
++        }
++      ],
++      "events": [
++        {
++          "id": "mentor_e01",
++          "title": "太傅問答",
++          "prompt": "太傅問你禮與法有何分別。",
++          "steady": {
++            "label": "照課本回答。"
++          },
++          "gamble": {
++            "label": "說出自己的理解。"
++          }
++        },
++        {
++          "id": "mentor_e02",
++          "title": "禮樂排演",
++          "prompt": "排演禮樂需要一個人領頭。",
++          "steady": {
++            "label": "安靜跟著節拍走。"
++          },
++          "gamble": {
++            "label": "主動站出來領舞。"
++          }
++        },
++        {
++          "id": "mentor_e03",
++          "title": "教弟妹讀書",
++          "prompt": "弟妹不肯背書，哭鬧起來。",
++          "steady": {
++            "label": "耐心陪他們讀。"
++          },
++          "gamble": {
++            "label": "用唱的方式教他們。"
++          }
++        },
++        {
++          "id": "mentor_e04",
++          "title": "宮門禮儀",
++          "prompt": "進宮要行三禮，規矩繁多。",
++          "steady": {
++            "label": "照規矩一步一步行禮。"
++          },
++          "gamble": {
++            "label": "為求快速，略作簡化。"
++          }
++        },
++        {
++          "id": "mentor_e05",
++          "title": "御前奏對",
++          "prompt": "身邊的內侍問你話。",
++          "steady": {
++            "label": "答得周全完整。"
++          },
++          "gamble": {
++            "label": "答得簡潔有力。"
++          }
++        },
++        {
++          "id": "mentor_e06",
++          "title": "抄寫禮單",
++          "prompt": "老宮人請你替他抄寫禮單。",
++          "steady": {
++            "label": "一字不差地抄。"
++          },
++          "gamble": {
++            "label": "順手整理成冊。"
++          }
++        },
++        {
++          "id": "mentor_e07",
++          "title": "禮器保養",
++          "prompt": "宮中禮器需要定期擦拭保養。",
++          "steady": {
++            "label": "照規程擦拭。"
++          },
++          "gamble": {
++            "label": "嘗試自製一種新的擦拭法。"
++          }
++        },
++        {
++          "id": "mentor_e08",
++          "title": "太傅的考校",
++          "prompt": "太傅臨時考你經文。",
++          "steady": {
++            "label": "按部就班地答。"
++          },
++          "gamble": {
++            "label": "引經據典地答。"
++          }
++        },
++        {
++          "id": "mentor_e09",
++          "title": "席位之爭",
++          "prompt": "兩位年長學子為了座次爭執不下。",
++          "steady": {
++            "label": "請太傅裁決。"
++          },
++          "gamble": {
++            "label": "自己出言調停。"
++          }
++        },
++        {
++          "id": "mentor_e10",
++          "title": "雅集的邀約",
++          "prompt": "宮中雅集邀你獻藝。",
++          "steady": {
++            "label": "獻上拿手的曲目。"
++          },
++          "gamble": {
++            "label": "即席寫一首新曲。"
++          }
++        },
++        {
++          "id": "mentor_e11",
++          "title": "有人壞了規矩",
++          "prompt": "有人想繞過禮數，省去繁文縟節。",
++          "steady": {
++            "label": "依規矩勸阻。"
++          },
++          "gamble": {
++            "label": "當場點出其錯處。"
++          }
++        },
++        {
++          "id": "mentor_e12",
++          "title": "書庫舊禮書",
++          "prompt": "你在書庫找到一本舊禮書，字跡已經模糊。",
++          "steady": {
++            "label": "謄抄下來。"
++          },
++          "gamble": {
++            "label": "帶回去仔細研讀。"
++          }
++        }
++      ],
++      "treasures": [
++        {
++          "id": "T_ME_01",
++          "name": "小戒尺",
++          "rarity": 1,
++          "effects": {
++            "int": 2
++          },
++          "flags": []
++        },
++        {
++          "id": "T_ME_02",
++          "name": "禮樂小譜",
++          "rarity": 1,
++          "effects": {
++            "cha": 2
++          },
++          "flags": []
++        },
++        {
++          "id": "T_ME_03",
++          "name": "太傅講義",
++          "rarity": 2,
++          "effects": {
++            "int": 2,
++            "cha": 2
++          },
++          "flags": []
++        },
++        {
++          "id": "T_ME_04",
++          "name": "學童蒙書",
++          "rarity": 2,
++          "effects": {
++            "int": 3,
++            "cha": 1
++          },
++          "flags": []
++        },
++        {
++          "id": "T_ME_05",
++          "name": "宮廷禮器",
++          "rarity": 3,
++          "effects": {
++            "int": 3,
++            "cha": 3
++          },
++          "flags": [],
++          "extra": {
++            "mentorAffinity": 5
++          }
++        },
++        {
++          "id": "T_ME_06",
++          "name": "太傅令牌",
++          "rarity": 3,
++          "effects": {
++            "int": 4,
++            "cha": 2
++          },
++          "flags": [],
++          "extra": {
++            "mentorAffinity": 5
++          }
++        },
++        {
++          "id": "T_ME_07",
++          "name": "祖傳教鞭",
++          "rarity": 4,
++          "effects": {
++            "int": 5,
++            "cha": 5
++          },
++          "flags": [],
++          "extra": {
++            "mentorAffinity": 10
++          }
++        },
++        {
++          "id": "T_ME_08",
++          "name": "皇家啟蒙匣",
++          "rarity": 4,
++          "effects": {
++            "int": 6,
++            "cha": 4
++          },
++          "flags": [],
++          "extra": {
++            "awakenBiasPct": 10
++          }
++        }
++      ],
++      "ending": {
++        "prompt": "十歲大事件：三選一方針",
++        "options": [
++          {
++            "label": "恭謹侍禮，依規行事",
++            "points": 5
++          },
++          {
++            "label": "襄助太傅講學",
++            "points": 7
++          },
++          {
++            "label": "獨撰禮論，呈上御前",
++            "points": 10
++          }
++        ]
++      }
++    }
++  }
++}
+diff --git a/assets/scripts/core/systems/TenYearTrialConfig.ts b/assets/scripts/core/systems/TenYearTrialConfig.ts
+new file mode 100644
+index 0000000000..01d16bb3e6
+--- /dev/null
++++ b/assets/scripts/core/systems/TenYearTrialConfig.ts
+@@ -0,0 +1,362 @@
++// @spec-source → 子嗣十歲歷練四路大富翁與職業屬性規格書 §5（選路）、§6（盤面、機率、控骰）、§7（寶物）、§11.1（設定 JSON）
++/**
++ * TenYearTrialConfig — 十歲歷練設定的型別、驗證與種子推導（純邏輯，不依賴 cc）。
++ *
++ * - 數值一律來自 assets/resources/data/ten-year-trial.json，程式不寫死。
++ * - loadTrialConfig() 驗證整份設定；壞檔回傳 errors 清單，不會默默用預設值補。
++ * - deriveTrialSeed() 依 §4.4：HMAC-SHA256(key = WorldSeed, ClanUUID + ChildID + "TRIAL10" + TriggerSeason)。
++ */
++import { hmacSha256Hex } from '../../shared/foundation/Sha256';
++
++export type TrialRouteId = 'martial' | 'leader' | 'civil' | 'mentor';
++export const TRIAL_ROUTE_IDS: readonly TrialRouteId[] = ['martial', 'leader', 'civil', 'mentor'];
++
++/** 五維（規格 §5.3 效果表用語）：str 武力、int 智力、lea 統率、cha 魅力、pol 政治 */
++export type TrialStat = 'str' | 'int' | 'lea' | 'cha' | 'pol';
++export const TRIAL_STATS: readonly TrialStat[] = ['str', 'int', 'lea', 'cha', 'pol'];
++
++export type TrialCellType = 'start' | 'attr' | 'event' | 'treasure' | 'trial' | 'noble' | 'chance' | 'fork' | 'scenery' | 'end';
++export const TRIAL_CELL_TYPES: readonly TrialCellType[] = [
++    'start', 'attr', 'event', 'treasure', 'trial', 'noble', 'chance', 'fork', 'scenery', 'end',
++];
++
++export type TrialControlItemId = 'ITEM_DICE_FIX' | 'ITEM_DICE_DOUBLE' | 'ITEM_DICE_STEADY';
++
++export interface TrialForkBranchDef { cells: TrialCellType[] }
++export interface TrialForkDef { atCell: number; risky: TrialForkBranchDef; safe: TrialForkBranchDef }
++
++export interface TrialEventDef {
++    id: string;
++    title: string;
++    prompt: string;
++    steady: { label: string };
++    gamble: { label: string };
++}
++
++export interface TrialTreasureDef {
++    id: string;
++    name: string;
++    rarity: number;
++    effects: Partial<Record<TrialStat, number>>;
++    flags: string[];
++    extra?: { mentorAffinity?: number; awakenBiasPct?: number };
++}
++
++export interface TrialEndingOption { label: string; points: number }
++
++export interface TrialPathDef {
++    name: string;
++    themeCopy: string;
++    careerAttrTitle: string;
++    mainStats: [TrialStat, TrialStat];
++    specialties: [string, string];
++    academyRecommend: string;
++    cells: TrialCellType[];
++    forks: TrialForkDef[];
++    events: TrialEventDef[];
++    treasures: TrialTreasureDef[];
++    ending: { prompt: string; options: TrialEndingOption[] };
++}
++
++export interface TrialTierDef { id: string; name: string; points: number; weight: number }
++export interface TrialGradeDef { id: string; name: string; min: number; routeTitle?: boolean }
++
++export interface TenYearTrialConfig {
++    version: 1;
++    provisional: boolean;
++    board: {
++        cellsPerPath: number;
++        bends: number;
++        cellsPerBend: number;
++        maxTurns: number;
++        die: { faces: number };
++        fork: { riskyLength: number; safeLength: number; riskyEventGambleLoseShiftPct: number };
++        cellTypes: TrialCellType[];
++        middleCounts: Partial<Record<TrialCellType, number>>;
++    };
++    controlItems: {
++        maxPerTrip: number;
++        items: { id: TrialControlItemId; name: string; kind: 'fix' | 'double' | 'd3'; zhTW: string }[];
++        chanceGrantPool: TrialControlItemId[];
++    };
++    attrTiers: TrialTierDef[];
++    riskyTierWeights: number[];
++    treasureRarity: { rarity: number; name: string; weight: number }[];
++    chance: { rerollWeight: number; controlItemWeight: number; refundWeight: number; refundPerTripMax: number };
++    trial: {
++        baseNumerator: number; denominator: number; minNumerator: number; maxNumerator: number;
++        successPoints: number; failPoints: number; successTreasureChancePct: number;
++    };
++    noble: { mismatchPoints: number };
++    event: {
++        steadyPoints: number;
++        gambleWinWeight: number; gambleLoseWeight: number;
++        gambleWinPoints: number; gambleLosePoints: number;
++        gambleExtraTreasureChancePct: number;
++        riskyWinWeight: number; riskyLoseWeight: number;
++        crossRouteChancePct: number; crossRoutePoints: number;
++    };
++    grades: TrialGradeDef[];
++    specialty: {
++        names: Record<string, string>;
++        stat: Record<string, TrialStat>;
++        gainNumerator: number; gainDenominator: number; cap: number;
++    };
++    statNames: Record<TrialStat, string>;
++    routeNames: Record<TrialRouteId, string>;
++    paths: Record<TrialRouteId, TrialPathDef>;
++}
++
++export type TrialConfigLoadResult =
++    | { ok: true; config: TenYearTrialConfig }
++    | { ok: false; errors: string[] };
++
++/** §4.4 固定種子：HMAC-SHA256(key = WorldSeed, ClanUUID + ChildID + "TRIAL10" + TriggerSeason) */
++export function deriveTrialSeed(worldSeed: string, clanUuid: string, childId: string, triggerSeason: number | string): string {
++    return hmacSha256Hex(`${clanUuid}${childId}TRIAL10${triggerSeason}`, worldSeed);
++}
++
++type Loose = Record<string, any>;
++
++function isObj(v: unknown): v is Loose {
++    return typeof v === 'object' && v !== null && !Array.isArray(v);
++}
++function isInt(v: unknown): v is number {
++    return typeof v === 'number' && Number.isInteger(v);
++}
++function isNonEmptyStr(v: unknown): v is string {
++    return typeof v === 'string' && v.trim().length > 0;
++}
++
++/** 驗證整份十歲歷練設定；回傳所有錯誤（不會只回第一個），避免企劃改一個數字要跑很多次才看到錯 */
++export function loadTrialConfig(raw: unknown): TrialConfigLoadResult {
++    const errors: string[] = [];
++    if (!isObj(raw)) return { ok: false, errors: ['root: 必須是物件'] };
++    const d = raw as Loose;
++
++    if (d.version !== 1) errors.push('version: 必須為 1');
++
++    // ── board ──
++    const b = isObj(d.board) ? d.board : null;
++    if (!b) errors.push('board: 缺少');
++    else {
++        if (b.cellsPerPath !== 24) errors.push('board.cellsPerPath: 必須為 24（§6.1）');
++        if (!isInt(b.maxTurns) || b.maxTurns <= 0) errors.push('board.maxTurns: 必須為正整數');
++        if (!isObj(b.die) || b.die.faces !== 6) errors.push('board.die.faces: 必須為 6（§6.3）');
++        if (!isObj(b.fork) || !isInt(b.fork.riskyLength) || !isInt(b.fork.safeLength)) {
++            errors.push('board.fork: 缺 riskyLength／safeLength');
++        } else {
++            if (b.fork.riskyLength !== 3) errors.push('board.fork.riskyLength: 規格為 3（§6.1）');
++            if (b.fork.safeLength !== 5) errors.push('board.fork.safeLength: 規格為 5（§6.1）');
++        }
++        if (!isObj(b.middleCounts)) errors.push('board.middleCounts: 缺少');
++    }
++
++    // ── control items ──
++    const ci = isObj(d.controlItems) ? d.controlItems : null;
++    if (!ci) errors.push('controlItems: 缺少');
++    else {
++        if (!isInt(ci.maxPerTrip) || ci.maxPerTrip <= 0) errors.push('controlItems.maxPerTrip: 必須為正整數');
++        if (!Array.isArray(ci.items) || ci.items.length !== 3) {
++            errors.push('controlItems.items: 必須正好 3 種');
++        } else {
++            const ids: string[] = [];
++            for (const it of ci.items) {
++                if (!isObj(it) || !isNonEmptyStr(it.id) || !isNonEmptyStr(it.name) || !isNonEmptyStr(it.zhTW)) {
++                    errors.push('controlItems.items: 欄位缺漏');
++                    continue;
++                }
++                if (ids.indexOf(it.id) >= 0) errors.push(`controlItems.items: id 重複 ${it.id}`);
++                ids.push(it.id);
++                if (['fix', 'double', 'd3'].indexOf(it.kind) < 0) errors.push(`controlItems.items: kind 不合法 ${it.kind}`);
++            }
++        }
++    }
++
++    // ── probability tables (整數權重，總和必須 100) ──
++    const checkWeights = (label: string, arr: unknown, len: number): void => {
++        if (!Array.isArray(arr) || arr.length !== len) { errors.push(`${label}: 長度必須為 ${len}`); return; }
++        let sum = 0;
++        for (const w of arr) {
++            if (!isInt(w) || w < 0) { errors.push(`${label}: 權重必須為非負整數`); return; }
++            sum += w;
++        }
++        if (sum !== 100) errors.push(`${label}: 權重總和必須為 100，實際 ${sum}`);
++    };
++    if (!Array.isArray(d.attrTiers) || d.attrTiers.length !== 4) {
++        errors.push('attrTiers: 必須 4 檔');
++    } else {
++        checkWeights('attrTiers.weight', d.attrTiers.map((t: Loose) => (isObj(t) ? t.weight : NaN)), 4);
++        for (const t of d.attrTiers) {
++            if (!isObj(t) || !isInt(t.points) || t.points < 0 || !isNonEmptyStr(t.name)) errors.push('attrTiers: 欄位不合法');
++        }
++    }
++    checkWeights('riskyTierWeights', d.riskyTierWeights, 4);
++    if (!Array.isArray(d.treasureRarity) || d.treasureRarity.length !== 4) {
++        errors.push('treasureRarity: 必須 4 檔');
++    } else {
++        checkWeights('treasureRarity.weight', d.treasureRarity.map((t: Loose) => (isObj(t) ? t.weight : NaN)), 4);
++        const rs = d.treasureRarity.map((t: Loose) => (isObj(t) ? t.rarity : NaN));
++        if (JSON.stringify(rs) !== JSON.stringify([1, 2, 3, 4])) errors.push('treasureRarity: rarity 必須依序為 1,2,3,4');
++    }
++    if (!isObj(d.chance)) {
++        errors.push('chance: 缺少');
++    } else {
++        checkWeights('chance', [d.chance.rerollWeight, d.chance.controlItemWeight, d.chance.refundWeight], 3);
++        if (!isInt(d.chance.refundPerTripMax) || d.chance.refundPerTripMax < 0) errors.push('chance.refundPerTripMax: 必須為非負整數');
++    }
++
++    // ── trial / noble / event / specialty ──
++    const tr = isObj(d.trial) ? d.trial : null;
++    if (!tr) errors.push('trial: 缺少');
++    else {
++        if (!isInt(tr.denominator) || tr.denominator <= 0) errors.push('trial.denominator: 必須為正整數');
++        if (!isInt(tr.minNumerator) || !isInt(tr.maxNumerator) || tr.minNumerator > tr.maxNumerator) {
++            errors.push('trial.min/maxNumerator: 不合法');
++        }
++        if (!isInt(tr.baseNumerator)) errors.push('trial.baseNumerator: 必須為整數');
++        if (!isInt(tr.successPoints) || !isInt(tr.failPoints)) errors.push('trial.successPoints/failPoints: 必須為整數');
++        if (!isInt(tr.successTreasureChancePct) || tr.successTreasureChancePct < 0 || tr.successTreasureChancePct > 100) {
++            errors.push('trial.successTreasureChancePct: 必須 0~100');
++        }
++    }
++    if (!isObj(d.noble) || !isInt(d.noble.mismatchPoints)) errors.push('noble.mismatchPoints: 必須為整數');
++    const ev = isObj(d.event) ? d.event : null;
++    if (!ev) errors.push('event: 缺少');
++    else {
++        if (ev.gambleWinWeight + ev.gambleLoseWeight !== 100) errors.push('event.gamble 權重總和必須為 100');
++        if (ev.riskyWinWeight + ev.riskyLoseWeight !== 100) errors.push('event.risky 權重總和必須為 100');
++        if (!isInt(ev.steadyPoints) || !isInt(ev.gambleWinPoints) || !isInt(ev.gambleLosePoints) || !isInt(ev.crossRoutePoints)) {
++            errors.push('event: 點數欄位必須為整數');
++        }
++        if (!isInt(ev.gambleExtraTreasureChancePct) || !isInt(ev.crossRouteChancePct)) errors.push('event: 機率欄位必須為整數百分比');
++    }
++    const sp = isObj(d.specialty) ? d.specialty : null;
++    if (!sp) errors.push('specialty: 缺少');
++    else {
++        if (!isInt(sp.cap) || sp.cap < 0) errors.push('specialty.cap: 必須為非負整數');
++        if (!isInt(sp.gainNumerator) || !isInt(sp.gainDenominator) || sp.gainDenominator <= 0) errors.push('specialty.gain: 不合法');
++    }
++
++    // ── grades ──
++    if (!Array.isArray(d.grades) || d.grades.length !== 4) {
++        errors.push('grades: 必須 4 級');
++    } else {
++        let prev = Infinity;
++        for (const g of d.grades) {
++            if (!isObj(g) || !isInt(g.min) || !isNonEmptyStr(g.id)) { errors.push('grades: 欄位不合法'); break; }
++            if (g.min >= prev) errors.push('grades: min 必須嚴格遞減');
++            prev = g.min;
++        }
++        if (d.grades[3] && d.grades[3].min !== 0) errors.push('grades: 最低級 min 必須為 0');
++    }
++
++    // ── paths ──
++    const statSet: string[] = TRIAL_STATS.slice();
++    const cellSet: string[] = TRIAL_CELL_TYPES.slice();
++    if (!isObj(d.paths)) {
++        errors.push('paths: 缺少');
++    } else {
++        for (const route of TRIAL_ROUTE_IDS) {
++            const p = d.paths[route];
++            if (!isObj(p)) { errors.push(`paths.${route}: 缺少`); continue; }
++            const where = `paths.${route}`;
++            if (!isNonEmptyStr(p.name) || !isNonEmptyStr(p.careerAttrTitle)) errors.push(`${where}: 名稱缺漏`);
++            if (!Array.isArray(p.mainStats) || p.mainStats.length !== 2 || p.mainStats.some((s: unknown) => statSet.indexOf(s as string) < 0)) {
++                errors.push(`${where}.mainStats: 必須為兩個合法五維`);
++            }
++            if (!Array.isArray(p.specialties) || p.specialties.length !== 2 || p.specialties.some((s: unknown) => !(isObj(sp) && isObj(sp.names) && typeof (sp.names as Loose)[s as string] === 'string'))) {
++                errors.push(`${where}.specialties: 必須為兩個已定義專長`);
++            }
++            validatePathCells(where, p, errors, cellSet, d.board);
++            validateEvents(where, p.events, errors);
++            validateTreasures(where, p.treasures, errors, statSet);
++            if (!isObj(p.ending) || !Array.isArray(p.ending.options) || p.ending.options.length !== 3) {
++                errors.push(`${where}.ending.options: 必須 3 個選項`);
++            } else {
++                for (const o of p.ending.options) {
++                    if (!isObj(o) || !isNonEmptyStr(o.label) || !isInt(o.points) || o.points < 0) errors.push(`${where}.ending: 選項不合法`);
++                }
++            }
++        }
++    }
++
++    if (errors.length > 0) return { ok: false, errors };
++    return { ok: true, config: raw as TenYearTrialConfig };
++}
++
++function validatePathCells(where: string, p: Loose, errors: string[], cellSet: string[], board: Loose): void {
++    if (!Array.isArray(p.cells) || p.cells.length !== 24) {
++        errors.push(`${where}.cells: 必須正好 24 格`);
++        return;
++    }
++    if (p.cells[0] !== 'start' || p.cells[23] !== 'end') errors.push(`${where}.cells: 第 0 格必須 start、第 23 格必須 end`);
++    const counts: Record<string, number> = {};
++    for (let i = 0; i < p.cells.length; i++) {
++        const t = p.cells[i];
++        if (cellSet.indexOf(t) < 0) { errors.push(`${where}.cells[${i}]: 未知格子類型 ${String(t)}`); continue; }
++        if (i > 0 && i < 23) {
++            if (t === 'start' || t === 'end') errors.push(`${where}.cells[${i}]: 中間不可為 ${t}`);
++            counts[t] = (counts[t] || 0) + 1;
++        }
++    }
++    const want = isObj(board) && isObj(board.middleCounts) ? board.middleCounts : {};
++    for (const k of Object.keys(want)) {
++        if ((counts[k] || 0) !== want[k]) errors.push(`${where}.cells: ${k} 應有 ${want[k]} 格，實際 ${counts[k] || 0}`);
++    }
++    if (!Array.isArray(p.forks) || p.forks.length !== 2) {
++        errors.push(`${where}.forks: 必須正好 2 處`);
++        return;
++    }
++    for (const f of p.forks) {
++        if (!isObj(f) || !isInt(f.atCell) || f.atCell < 1 || f.atCell > 22 || p.cells[f.atCell] !== 'fork') {
++            errors.push(`${where}.forks: atCell 必須指向 fork 格`);
++            continue;
++        }
++        const r = isObj(f.risky) && Array.isArray(f.risky.cells) ? f.risky.cells : null;
++        const s = isObj(f.safe) && Array.isArray(f.safe.cells) ? f.safe.cells : null;
++        if (!r || r.length !== 3) errors.push(`${where}.forks: 險路必須 3 格`);
++        if (!s || s.length !== 5) errors.push(`${where}.forks: 穩路必須 5 格`);
++        for (const arr of [r || [], s || []]) {
++            for (const t of arr) {
++                if (cellSet.indexOf(t) < 0 || t === 'start' || t === 'end' || t === 'fork') errors.push(`${where}.forks: 分岔段格類型不合法 ${String(t)}`);
++            }
++        }
++    }
++}
++
++function validateEvents(where: string, events: unknown, errors: string[]): void {
++    if (!Array.isArray(events) || events.length < 1) { errors.push(`${where}.events: 至少 1 條`); return; }
++    const ids: string[] = [];
++    for (const e of events) {
++        if (!isObj(e) || !isNonEmptyStr(e.id) || !isNonEmptyStr(e.title) || !isNonEmptyStr(e.prompt)
++            || !isObj(e.steady) || !isNonEmptyStr(e.steady.label) || !isObj(e.gamble) || !isNonEmptyStr(e.gamble.label)) {
++            errors.push(`${where}.events: 欄位缺漏`);
++            continue;
++        }
++        if (ids.indexOf(e.id) >= 0) errors.push(`${where}.events: id 重複 ${e.id}`);
++        ids.push(e.id);
++    }
++}
++
++function validateTreasures(where: string, treasures: unknown, errors: string[], statSet: string[]): void {
++    if (!Array.isArray(treasures) || treasures.length < 1) { errors.push(`${where}.treasures: 至少 1 件`); return; }
++    const ids: string[] = [];
++    const rarities: number[] = [];
++    for (const t of treasures) {
++        if (!isObj(t) || !isNonEmptyStr(t.id) || !isNonEmptyStr(t.name) || !isInt(t.rarity) || t.rarity < 1 || t.rarity > 4) {
++            errors.push(`${where}.treasures: 欄位不合法`);
++            continue;
++        }
++        if (ids.indexOf(t.id) >= 0) errors.push(`${where}.treasures: id 重複 ${t.id}`);
++        ids.push(t.id);
++        if (rarities.indexOf(t.rarity) < 0) rarities.push(t.rarity);
++        if (!isObj(t.effects)) { errors.push(`${where}.treasures.${t.id}: effects 缺漏`); continue; }
++        for (const k of Object.keys(t.effects)) {
++            if (statSet.indexOf(k) < 0 || !isInt(t.effects[k]) || t.effects[k] < 0) errors.push(`${where}.treasures.${t.id}: effects 不合法`);
++        }
++    }
++    for (let r = 1; r <= 4; r++) {
++        if (rarities.indexOf(r) < 0) errors.push(`${where}.treasures: 缺少稀有度 ${r} 的寶物`);
++    }
++}
+diff --git a/assets/scripts/core/systems/TenYearTrialEngine.ts b/assets/scripts/core/systems/TenYearTrialEngine.ts
+new file mode 100644
+index 0000000000..fc43cf56de
+--- /dev/null
++++ b/assets/scripts/core/systems/TenYearTrialEngine.ts
+@@ -0,0 +1,451 @@
++// @spec-source → 子嗣十歲歷練四路大富翁與職業屬性規格書 §5.2–5.5（路線）、§6.1–6.6（盤面、擲骰、控骰、機率、終點）、§7.1–7.3（產出）、§4.4（固定種子）
++/**
++ * TenYearTrialEngine — 十歲歷練大富翁的純邏輯引擎（不依賴 cc、不含 UI、不寫存檔）。
++ *
++ * - 所有隨機都走 DeterministicRngSession（shared/foundation），狀態只有 (seedHex, stepIndex)。
++ * - 每個函式都回傳新的 state（深拷貝），失敗時回傳原 state 與 reason，不會半途改壞資料。
++ * - 事件格的結果以「效果」物件回傳（result.effects），不直接改 UI。
++ * - 不做價格、不做存檔欄位、不接既有系統。
++ */
++import { DeterministicRngSession, RngSessionState, isValidSeedHex } from '../../shared/foundation/DeterministicRng';
++import {
++    TenYearTrialConfig, TrialCellType, TrialRouteId, TrialStat, TRIAL_ROUTE_IDS, TRIAL_STATS,
++} from './TenYearTrialConfig';
++
++export type TrialPhase = 'roll' | 'fork' | 'event' | 'ending' | 'done';
++export type TrialBranch = 'risky' | 'safe';
++
++export interface TrialTrackCell {
++    type: TrialCellType;
++    /** 主線格序號（0~23）；分岔段格為 null */
++    trunk: number | null;
++    branch: TrialBranch | null;
++}
++
++export interface TrialMoveRecord { from: number; to: number; counted: boolean }
++
++export interface TrialState {
++    version: 1;
++    path: TrialRouteId;
++    rng: RngSessionState;
++    /** 已計入的回合數（bonus roll 不計） */
++    turn: number;
++    /** 目前所在 track 索引 */
++    pos: number;
++    track: TrialTrackCell[];
++    phase: TrialPhase;
++    pendingEventId: string | null;
++    pendingRisky: boolean;
++    bonusRoll: boolean;
++    lastMove: TrialMoveRecord | null;
++    /** 職業屬性點數，四路各 0~100；本趟只有 path 那一路會大量累積 */
++    attr: Record<TrialRouteId, number>;
++    /** 專長點數（key 為 config.specialty.names 的 key） */
++    specialties: Record<string, number>;
++    /** 已獲得的寶物 id（依序） */
++    treasures: string[];
++    /** 寶物帶來的學府事件旗標（去重、依序） */
++    flags: string[];
++    controlStock: Record<string, number>;
++    controlUsed: number;
++    refundTokens: number;
++    refundGranted: number;
++    forkChoices: TrialBranch[];
++    childStats: Record<TrialStat, number>;
++    birthGiftRoute: TrialRouteId | null;
++    /** 結算後才有：S／A／B／C */
++    grade: string | null;
++    routeTitle: string | null;
++}
++
++export interface TrialStartInput {
++    path: TrialRouteId;
++    seedHex: string;
++    childStats: Record<TrialStat, number>;
++    /** 出生禮路引指定的路線（沒有則 null） */
++    birthGiftRoute?: TrialRouteId | null;
++    /** 開局持有的控骰道具（例如路引附的 1 張） */
++    startItems?: Partial<Record<string, number>>;
++}
++
++export interface TrialActionResult {
++    ok: boolean;
++    reason?: string;
++    state: TrialState;
++    roll?: number;
++    from?: number;
++    to?: number;
++    cellType?: TrialCellType;
++    /** 事件格或機緣格等即時效果的描述（純資料） */
++    effects?: TrialEffect[];
++}
++
++/** 事件與格子結算的效果（純資料，UI 自行呈現） */
++export type TrialEffect =
++    | { kind: 'attr'; route: TrialRouteId; points: number }
++    | { kind: 'specialty'; key: string; points: number }
++    | { kind: 'treasure'; id: string; rarity: number }
++    | { kind: 'flag'; flag: string }
++    | { kind: 'controlItem'; id: string }
++    | { kind: 'refundToken' }
++    | { kind: 'bonusRoll' }
++    | { kind: 'trialResult'; success: boolean; checkNumerator: number; denominator: number };
++
++// ───────────────────────── 建立 ─────────────────────────
++
++function clone<T>(v: T): T {
++    return JSON.parse(JSON.stringify(v)) as T;
++}
++
++function fail(state: TrialState, reason: string): TrialActionResult {
++    return { ok: false, reason, state };
++}
++
++function buildTrack(config: TenYearTrialConfig, path: TrialRouteId): TrialTrackCell[] {
++    return config.paths[path].cells.map((type, i) => ({ type, trunk: i, branch: null }));
++}
++
++/** 建立一趟歷練的初始 state；設定或輸入不合法時回傳 ok:false */
++export type TrialCreateResult = { ok: true; state: TrialState } | { ok: false; reason: string };
++
++export function createTrial(config: TenYearTrialConfig, input: TrialStartInput): TrialCreateResult {
++    if (TRIAL_ROUTE_IDS.indexOf(input.path) < 0) return { ok: false, reason: 'bad-path' };
++    if (!isValidSeedHex(input.seedHex)) return { ok: false, reason: 'bad-seed' };
++    for (const s of TRIAL_STATS) {
++        const v = input.childStats ? input.childStats[s] : undefined;
++        if (typeof v !== 'number' || !Number.isInteger(v) || v < 0) return { ok: false, reason: `bad-stat:${s}` };
++    }
++    const attr = { martial: 0, leader: 0, civil: 0, mentor: 0 } as Record<TrialRouteId, number>;
++    const specialties: Record<string, number> = {};
++    for (const k of Object.keys(config.specialty.names)) specialties[k] = 0;
++    const stock: Record<string, number> = {};
++    for (const it of config.controlItems.items) stock[it.id] = 0;
++    const startItems = input.startItems || {};
++    for (const k of Object.keys(startItems)) {
++        const n = startItems[k];
++        if (stock[k] === undefined || typeof n !== 'number' || !Number.isInteger(n) || n < 0) {
++            return { ok: false, reason: `bad-start-item:${k}` };
++        }
++        stock[k] = n;
++    }
++    const state: TrialState = {
++        version: 1,
++        path: input.path,
++        rng: { seedHex: input.seedHex, stepIndex: 0 },
++        turn: 0,
++        pos: 0,
++        track: buildTrack(config, input.path),
++        phase: 'roll',
++        pendingEventId: null,
++        pendingRisky: false,
++        bonusRoll: false,
++        lastMove: null,
++        attr,
++        specialties,
++        treasures: [],
++        flags: [],
++        controlStock: stock,
++        controlUsed: 0,
++        refundTokens: 0,
++        refundGranted: 0,
++        forkChoices: [],
++        childStats: { str: input.childStats.str, int: input.childStats.int, lea: input.childStats.lea, cha: input.childStats.cha, pol: input.childStats.pol },
++        birthGiftRoute: input.birthGiftRoute ?? null,
++        grade: null,
++        routeTitle: null,
++    };
++    return { ok: true, state };
++}
++
++// ───────────────────────── 擲骰 ─────────────────────────
++
++/**
++ * 擲骰並移動一步（一回合）。opts.item 為控骰道具（先扣庫存再擲骰）；
++ * opts.fixValue 只用於定骰符；opts.refund 使用回補券，讓上一次移動作廢後重擲。
++ */
++export function takeTurn(
++    config: TenYearTrialConfig,
++    state: TrialState,
++    opts: { item?: string; fixValue?: number; refund?: boolean } = {},
++): TrialActionResult {
++    if (state.phase !== 'roll') return fail(state, 'wrong-phase');
++    const s = clone(state);
++    const rng = DeterministicRngSession.restore(s.rng);
++    const effects: TrialEffect[] = [];
++
++    if (opts.refund) {
++        if (!s.lastMove || s.refundTokens <= 0) return fail(state, 'no-refund-token');
++        s.refundTokens -= 1;
++        s.pos = s.lastMove.from;
++        if (s.lastMove.counted) s.turn -= 1;
++        s.lastMove = null;
++    }
++
++    // 道具檢查（扣庫存與擲骰在同一筆）
++    let itemDef: { id: string; kind: string } | null = null;
++    if (opts.item !== undefined) {
++        itemDef = config.controlItems.items.find(it => it.id === opts.item) || null;
++        if (!itemDef) return fail(state, 'unknown-item');
++        if (s.controlUsed >= config.controlItems.maxPerTrip) return fail(state, 'item-limit');
++        if ((s.controlStock[itemDef.id] || 0) < 1) return fail(state, 'no-stock');
++        if (itemDef.kind === 'fix') {
++            const v = opts.fixValue;
++            if (typeof v !== 'number' || !Number.isInteger(v) || v < 1 || v > config.board.die.faces) {
++                return fail(state, 'bad-fix-value');
++            }
++        }
++    }
++
++    let roll: number;
++    if (itemDef) {
++        s.controlStock[itemDef.id] -= 1;
++        s.controlUsed += 1;
++    }
++    if (itemDef && itemDef.kind === 'fix') {
++        roll = opts.fixValue as number;
++    } else if (itemDef && itemDef.kind === 'double') {
++        const a = rng.nextInt(config.board.die.faces, 'roll.a') + 1;
++        const b = rng.nextInt(config.board.die.faces, 'roll.b') + 1;
++        roll = Math.max(a, b);
++    } else if (itemDef && itemDef.kind === 'd3') {
++        roll = rng.nextInt(3, 'roll.d3') + 1;
++    } else {
++        roll = rng.nextInt(config.board.die.faces, 'roll') + 1;
++    }
++
++    const from = s.pos;
++    const last = s.track.length - 1;
++    const to = Math.min(from + roll, last);
++    let counted = true;
++    if (s.bonusRoll) {
++        counted = false;
++        s.bonusRoll = false;
++    }
++    if (counted) s.turn += 1;
++    s.pos = to;
++    s.lastMove = { from, to, counted };
++
++    if (to === last) {
++        s.phase = 'ending';
++        s.rng = rng.snapshot();
++        return { ok: true, state: s, roll, from, to, cellType: 'end', effects };
++    }
++
++    const cell = s.track[to];
++    settleCell(config, s, cell, rng, effects);
++    if (s.phase === 'roll') applyTurnLimit(config, s);
++    s.rng = rng.snapshot();
++    return { ok: true, state: s, roll, from, to, cellType: cell.type, effects };
++}
++
++/** 第 maxTurns 回合結算後仍未到終點：直接移到終點（途中不結算，只觸發終點大事件） */
++function applyTurnLimit(config: TenYearTrialConfig, s: TrialState): void {
++    if (!s.bonusRoll && s.turn >= config.board.maxTurns) {
++        s.pos = s.track.length - 1;
++        s.phase = 'ending';
++    }
++}
++
++// ───────────────────────── 格子結算 ─────────────────────────
++
++function settleCell(config: TenYearTrialConfig, s: TrialState, cell: TrialTrackCell, rng: DeterministicRngSession, effects: TrialEffect[]): void {
++    const route = s.path;
++    switch (cell.type) {
++        case 'attr': {
++            const weights = cell.branch === 'risky' ? config.riskyTierWeights : config.attrTiers.map(t => t.weight);
++            const idx = rng.pickWeighted(weights, 'attr.tier');
++            gainAttr(config, s, route, config.attrTiers[idx].points, rng, effects);
++            break;
++        }
++        case 'event': {
++            const pool = config.paths[route].events;
++            const idx = rng.nextInt(pool.length, 'event.pick');
++            s.pendingEventId = pool[idx].id;
++            s.pendingRisky = cell.branch === 'risky';
++            s.phase = 'event';
++            break;
++        }
++        case 'treasure':
++            drawTreasure(config, s, rng, effects);
++            break;
++        case 'trial':
++            resolveTrial(config, s, rng, effects);
++            break;
++        case 'noble':
++            if (s.birthGiftRoute === route) {
++                drawTreasure(config, s, rng, effects);
++            } else {
++                gainAttr(config, s, route, config.noble.mismatchPoints, rng, effects);
++            }
++            break;
++        case 'chance':
++            resolveChance(config, s, rng, effects);
++            break;
++        case 'fork':
++            s.phase = 'fork';
++            break;
++        case 'scenery':
++        case 'start':
++        case 'end':
++            break;
++    }
++}
++
++function resolveChance(config: TenYearTrialConfig, s: TrialState, rng: DeterministicRngSession, effects: TrialEffect[]): void {
++    const c = config.chance;
++    const idx = rng.pickWeighted([c.rerollWeight, c.controlItemWeight, c.refundWeight], 'chance.outcome');
++    if (idx === 0) {
++        s.bonusRoll = true;
++        effects.push({ kind: 'bonusRoll' });
++    } else if (idx === 1) {
++        const pool = config.controlItems.chanceGrantPool;
++        const id = pool[rng.nextInt(pool.length, 'chance.item')];
++        s.controlStock[id] = (s.controlStock[id] || 0) + 1;
++        effects.push({ kind: 'controlItem', id });
++    } else if (s.refundGranted < c.refundPerTripMax) {
++        s.refundTokens += 1;
++        s.refundGranted += 1;
++        effects.push({ kind: 'refundToken' });
++    } else {
++        // 回補已用完：規格只寫限 1 次，本版改為再擲一次（自訂）
++        s.bonusRoll = true;
++        effects.push({ kind: 'bonusRoll' });
++    }
++}
++
++function resolveTrial(config: TenYearTrialConfig, s: TrialState, rng: DeterministicRngSession, effects: TrialEffect[]): void {
++    const stats = config.paths[s.path].mainStats;
++    const best = Math.max(s.childStats[stats[0]], s.childStats[stats[1]]);
++    const t = config.trial;
++    const num = Math.min(t.maxNumerator, Math.max(t.minNumerator, t.baseNumerator + best));
++    const success = rng.chance(num, t.denominator, 'trial.check');
++    effects.push({ kind: 'trialResult', success, checkNumerator: num, denominator: t.denominator });
++    if (success) {
++        gainAttr(config, s, s.path, t.successPoints, rng, effects);
++        if (rng.chance(t.successTreasureChancePct, 100, 'trial.treasure')) drawTreasure(config, s, rng, effects);
++    } else {
++        gainAttr(config, s, s.path, t.failPoints, rng, effects);
++    }
++}
++
++function gainAttr(config: TenYearTrialConfig, s: TrialState, route: TrialRouteId, points: number, rng: DeterministicRngSession, effects: TrialEffect[]): void {
++    if (points <= 0) return;
++    s.attr[route] = Math.min(100, s.attr[route] + points);
++    effects.push({ kind: 'attr', route, points });
++    // 專長：獲得主屬性時，同步獲得 floor(點數 × 0.5)；兩個專長中隨機擇一（規格未給各格標籤，見 JSON notes）
++    const sp = config.paths[route].specialties;
++    const key = sp[rng.nextInt(sp.length, 'specialty.pick')];
++    const amount = Math.floor((points * config.specialty.gainNumerator) / config.specialty.gainDenominator);
++    if (amount > 0) {
++        s.specialties[key] = Math.min(config.specialty.cap, (s.specialties[key] || 0) + amount);
++        effects.push({ kind: 'specialty', key, points: amount });
++    }
++}
++
++function drawTreasure(config: TenYearTrialConfig, s: TrialState, rng: DeterministicRngSession, effects: TrialEffect[]): void {
++    const weights = config.treasureRarity.map(r => r.weight);
++    const rarity = config.treasureRarity[rng.pickWeighted(weights, 'treasure.rarity')].rarity;
++    const pool = config.paths[s.path].treasures.filter(t => t.rarity === rarity);
++    if (pool.length === 0) return;
++    const t = pool[rng.nextInt(pool.length, 'treasure.pick')];
++    s.treasures.push(t.id);
++    effects.push({ kind: 'treasure', id: t.id, rarity: t.rarity });
++    for (const f of t.flags) {
++        if (s.flags.indexOf(f) < 0) {
++            s.flags.push(f);
++            effects.push({ kind: 'flag', flag: f });
++        }
++    }
++}
++
++// ───────────────────────── 岔路 ─────────────────────────
++
++/** 落在岔路格後選險路（3 格、高報酬有風險）或穩路（5 格、穩定）；兩條分支在下一主線格合流 */
++export function chooseFork(config: TenYearTrialConfig, state: TrialState, branch: TrialBranch): TrialActionResult {
++    if (state.phase !== 'fork') return fail(state, 'wrong-phase');
++    if (branch !== 'risky' && branch !== 'safe') return fail(state, 'bad-branch');
++    const s = clone(state);
++    const cell = s.track[s.pos];
++    const fork = cell && cell.trunk !== null
++        ? config.paths[s.path].forks.find(f => f.atCell === cell.trunk)
++        : undefined;
++    if (!fork) return fail(state, 'no-fork-here');
++    const cells = branch === 'risky' ? fork.risky.cells : fork.safe.cells;
++    const inserted: TrialTrackCell[] = cells.map(type => ({ type, trunk: null, branch }));
++    s.track.splice(s.pos + 1, 0, ...inserted);
++    s.forkChoices.push(branch);
++    s.phase = 'roll';
++    applyTurnLimit(config, s);
++    return { ok: true, state: s, cellType: 'fork' };
++}
++
++// ───────────────────────── 事件（二選一） ─────────────────────────
++
++/** 事件格的兩個選項：steady＝穩（必得屬性），gamble＝搏（高低二擇一，另有寶物與跨路判定） */
++export function resolveEvent(config: TenYearTrialConfig, state: TrialState, choice: 'steady' | 'gamble'): TrialActionResult {
++    if (state.phase !== 'event' || !state.pendingEventId) return fail(state, 'wrong-phase');
++    if (choice !== 'steady' && choice !== 'gamble') return fail(state, 'bad-choice');
++    const s = clone(state);
++    const rng = DeterministicRngSession.restore(s.rng);
++    const effects: TrialEffect[] = [];
++    const route = s.path;
++    const ev = config.event;
++
++    if (choice === 'steady') {
++        gainAttr(config, s, route, ev.steadyPoints, rng, effects);
++    } else {
++        const lose = s.pendingRisky ? ev.riskyLoseWeight : ev.gambleLoseWeight;
++        const win = s.pendingRisky ? ev.riskyWinWeight : ev.gambleWinWeight;
++        const won = rng.pickWeighted([win, lose], 'event.gamble') === 0;
++        gainAttr(config, s, route, won ? ev.gambleWinPoints : ev.gambleLosePoints, rng, effects);
++        if (rng.chance(ev.gambleExtraTreasureChancePct, 100, 'event.gamble.treasure')) {
++            drawTreasure(config, s, rng, effects);
++        }
++    }
++
++    // 每次事件格有 crossRouteChancePct 機率，另一條路的屬性 +crossRoutePoints
++    if (rng.chance(ev.crossRouteChancePct, 100, 'event.cross')) {
++        const others = TRIAL_ROUTE_IDS.filter(r => r !== route);
++        const other = others[rng.nextInt(others.length, 'event.cross.pick')];
++        gainAttr(config, s, other, ev.crossRoutePoints, rng, effects);
++    }
++
++    s.pendingEventId = null;
++    s.pendingRisky = false;
++    s.phase = 'roll';
++    applyTurnLimit(config, s);
++    s.rng = rng.snapshot();
++    return { ok: true, state: s, cellType: 'event', effects };
++}
++
++// ───────────────────────── 終點大事件與評級 ─────────────────────────
++
++/** 終點三選一方針：加上選項點數，依該路累計屬性判定評級 */
++export function resolveEnding(config: TenYearTrialConfig, state: TrialState, optionIndex: number): TrialActionResult {
++    if (state.phase !== 'ending') return fail(state, 'wrong-phase');
++    const options = config.paths[state.path].ending.options;
++    if (!Number.isInteger(optionIndex) || optionIndex < 0 || optionIndex >= options.length) return fail(state, 'bad-option');
++    const s = clone(state);
++    const rng = DeterministicRngSession.restore(s.rng);
++    const effects: TrialEffect[] = [];
++    gainAttr(config, s, s.path, options[optionIndex].points, rng, effects);
++    const g = gradeFor(config, s.attr[s.path]);
++    s.grade = g.id;
++    s.routeTitle = g.routeTitle ? config.paths[s.path].careerAttrTitle : null;
++    s.phase = 'done';
++    s.rng = rng.snapshot();
++    return { ok: true, state: s, cellType: 'end', effects };
++}
++
++/** 依累計點數判定評級（門檻由設定 grades 遞減排列） */
++export function gradeFor(config: TenYearTrialConfig, points: number): { id: string; routeTitle: boolean } {
++    for (const g of config.grades) {
++        if (points >= g.min) return { id: g.id, routeTitle: g.routeTitle === true };
++    }
++    const last = config.grades[config.grades.length - 1];
++    return { id: last.id, routeTitle: false };
++}
++
++export function isTrialFinished(state: TrialState): boolean {
++    return state.phase === 'done';
++}
+diff --git a/tests/TenYearTrialConfig.test.ts b/tests/TenYearTrialConfig.test.ts
+new file mode 100644
+index 0000000000..42b4a249a2
+--- /dev/null
++++ b/tests/TenYearTrialConfig.test.ts
+@@ -0,0 +1,155 @@
++/**
++ * TenYearTrialConfig.test.ts — 十歲歷練設定資料（ten-year-trial.json）與驗證器
++ *
++ * 涵蓋：真實設定通過驗證、機率表總和 100%、盤面格數與 §6.2 數量、寶物與事件數量、
++ * 壞資料（缺欄、權重錯、格數錯、分岔段長度錯、重複 id）全部回報錯誤、種子推導。
++ */
++import { TestSuite, assert } from './TestRunner';
++import { loadTrialConfig, deriveTrialSeed, TRIAL_ROUTE_IDS } from '../assets/scripts/core/systems/TenYearTrialConfig';
++import rawConfig from '../assets/resources/data/ten-year-trial.json';
++
++function clone<T>(v: T): any {
++    return JSON.parse(JSON.stringify(v));
++}
++
++function expectInvalid(label: string, mutate: (d: any) => void, mustContain: string): void {
++    const d = clone(rawConfig);
++    mutate(d);
++    const r = loadTrialConfig(d);
++    assert.isFalse(r.ok, `${label}: should be invalid`);
++    if (!r.ok) {
++        const joined = r.errors.join('\n');
++        assert.isTrue(joined.indexOf(mustContain) >= 0, `${label}: expected error containing "${mustContain}", got:\n${joined}`);
++    }
++}
++
++export function createTenYearTrialConfigSuite(): TestSuite {
++    const suite = new TestSuite('TenYearTrialConfig');
++
++    suite.test('真實設定檔通過驗證', () => {
++        const r = loadTrialConfig(rawConfig);
++        assert.isTrue(r.ok, r.ok ? '' : r.errors.join('; '));
++        assert.isTrue(rawConfig.provisional === true, 'data must be marked provisional');
++    });
++
++    suite.test('四條路都存在，各 24 格、2 處岔路、12 條事件、8 件寶物（§5.2、§6.1、§6.2、§7.4）', () => {
++        for (const route of TRIAL_ROUTE_IDS) {
++            const p: any = (rawConfig as any).paths[route];
++            assert.equals(24, p.cells.length, `${route} cells`);
++            assert.equals(2, p.forks.length, `${route} forks`);
++            assert.equals(12, p.events.length, `${route} events`);
++            assert.equals(8, p.treasures.length, `${route} treasures`);
++        }
++    });
++
++    suite.test('每張盤面的中間格數量符合 §6.2（屬性 7、事件 5、寶物 3、試煉 1、貴人 1、機緣 2、岔路 2、風景 1）', () => {
++        const want: Record<string, number> = { attr: 7, event: 5, treasure: 3, trial: 1, noble: 1, chance: 2, fork: 2, scenery: 1 };
++        for (const route of TRIAL_ROUTE_IDS) {
++            const cells: string[] = (rawConfig as any).paths[route].cells;
++            const got: Record<string, number> = {};
++            for (let i = 1; i < 23; i++) got[cells[i]] = (got[cells[i]] || 0) + 1;
++            for (const k of Object.keys(want)) assert.equals(want[k], got[k] || 0, `${route} ${k}`);
++        }
++    });
++
++    suite.test('機率表總和皆為 100%（屬性檔位、險路檔位、寶物稀有度、機緣、搏的成敗、險路搏）', () => {
++        const sum = (arr: number[]): number => arr.reduce((a, b) => a + b, 0);
++        const d: any = rawConfig;
++        assert.equals(100, sum(d.attrTiers.map((t: any) => t.weight)), 'attrTiers');
++        assert.equals(100, sum(d.riskyTierWeights), 'riskyTierWeights');
++        assert.equals(100, sum(d.treasureRarity.map((t: any) => t.weight)), 'treasureRarity');
++        assert.equals(100, d.chance.rerollWeight + d.chance.controlItemWeight + d.chance.refundWeight, 'chance');
++        assert.equals(100, d.event.gambleWinWeight + d.event.gambleLoseWeight, 'gamble');
++        assert.equals(100, d.event.riskyWinWeight + d.event.riskyLoseWeight, 'risky gamble');
++    });
++
++    suite.test('屬性檔位數值與機率照規格（凡 2/60、良 4/28、精 8/10、絕 15/2；險路 45/30/20/5）', () => {
++        const d: any = rawConfig;
++        assert.equals(2, d.attrTiers[0].points);
++        assert.equals(60, d.attrTiers[0].weight);
++        assert.equals(15, d.attrTiers[3].points);
++        assert.equals(2, d.attrTiers[3].weight);
++        assert.equals(45, d.riskyTierWeights[0]);
++        assert.equals(5, d.riskyTierWeights[3]);
++    });
++
++    suite.test('寶物每個稀有度 1~4 在每條路都至少有 2 件（§7.4 每級兩件）', () => {
++        for (const route of TRIAL_ROUTE_IDS) {
++            const pool: any[] = (rawConfig as any).paths[route].treasures;
++            for (let r = 1; r <= 4; r++) {
++                const n = pool.filter(t => t.rarity === r).length;
++                assert.equals(2, n, `${route} rarity ${r}`);
++            }
++        }
++    });
++
++    suite.test('控骰道具上限 3 次，且只有三種（§6.4）', () => {
++        const d: any = rawConfig;
++        assert.equals(3, d.controlItems.maxPerTrip);
++        assert.equals(3, d.controlItems.items.length);
++    });
++
++    suite.test('所有使用者可見文字皆為非空 zhTW 字串', () => {
++        const hasCjk = (s: string): boolean => /[\u4e00-\u9fff]/.test(s);
++        for (const route of TRIAL_ROUTE_IDS) {
++            const p: any = (rawConfig as any).paths[route];
++            assert.isTrue(hasCjk(p.name), `${route} name`);
++            for (const e of p.events) {
++                assert.isTrue(hasCjk(e.title) && hasCjk(e.prompt) && hasCjk(e.steady.label) && hasCjk(e.gamble.label), `${route} event ${e.id}`);
++            }
++            for (const o of p.ending.options) assert.isTrue(hasCjk(o.label), `${route} ending option`);
++        }
++    });
++
++    suite.test('壞資料：缺少整段 board 回報錯誤', () => {
++        expectInvalid('missing board', d => { delete d.board; }, 'board');
++    });
++
++    suite.test('壞資料：權重總和不是 100 回報錯誤', () => {
++        expectInvalid('attr weight', d => { d.attrTiers[0].weight = 61; }, 'attrTiers.weight');
++        expectInvalid('risky weight', d => { d.riskyTierWeights[0] = 46; }, 'riskyTierWeights');
++        expectInvalid('chance weight', d => { d.chance.rerollWeight = 70; }, 'chance');
++    });
++
++    suite.test('壞資料：盤面格數或中間格數量不符回報錯誤', () => {
++        expectInvalid('cells length', d => { d.paths.martial.cells.pop(); }, 'cells');
++        expectInvalid('count mismatch', d => { d.paths.leader.cells[1] = 'scenery'; }, 'scenery');
++    });
++
++    suite.test('壞資料：岔路段長度錯（險路須 3 格、穩路須 5 格）回報錯誤', () => {
++        expectInvalid('risky length', d => { d.paths.civil.forks[0].risky.cells.push('attr'); }, '險路必須 3 格');
++        expectInvalid('safe length', d => { d.paths.civil.forks[1].safe.cells.pop(); }, '穩路必須 5 格');
++    });
++
++    suite.test('壞資料：岔路 atCell 不指向 fork 格回報錯誤', () => {
++        expectInvalid('atCell', d => { d.paths.mentor.forks[0].atCell = 9; }, 'atCell');
++    });
++
++    suite.test('壞資料：未知格子類型、重複事件 id、缺寶物稀有度都回報錯誤', () => {
++        expectInvalid('unknown cell', d => { d.paths.martial.cells[5] = 'bogus'; }, '未知格子類型');
++        expectInvalid('dup event', d => { d.paths.martial.events[1].id = d.paths.martial.events[0].id; }, '重複');
++        expectInvalid('missing rarity', d => { d.paths.leader.treasures = d.paths.leader.treasures.filter((t: any) => t.rarity !== 4); }, '稀有度 4');
++    });
++
++    suite.test('壞資料：評級門檻未遞減、缺少路線都回報錯誤', () => {
++        expectInvalid('grade order', d => { d.grades[1].min = 50; }, 'grades');
++        expectInvalid('missing route', d => { delete d.paths.mentor; }, 'paths.mentor');
++    });
++
++    suite.test('壞資料：非物件或版本不符直接失敗', () => {
++        assert.isFalse(loadTrialConfig(null).ok);
++        assert.isFalse(loadTrialConfig('x').ok);
++        expectInvalid('version', d => { d.version = 2; }, 'version');
++    });
++
++    suite.test('§4.4 固定種子：同輸入同結果，觸發季不同結果不同，格式為 64 位 hex', () => {
++        const a = deriveTrialSeed('world', 'clan', 'child', 1);
++        const b = deriveTrialSeed('world', 'clan', 'child', 1);
++        const c = deriveTrialSeed('world', 'clan', 'child', 2);
++        assert.equals(a, b);
++        assert.notEquals(a, c);
++        assert.isTrue(/^[0-9a-f]{64}$/.test(a), 'seed must be 64 lowercase hex');
++    });
++
++    return suite;
++}
+diff --git a/tests/TenYearTrialEngine.test.ts b/tests/TenYearTrialEngine.test.ts
+new file mode 100644
+index 0000000000..4c88b795d8
+--- /dev/null
++++ b/tests/TenYearTrialEngine.test.ts
+@@ -0,0 +1,238 @@
++/**
++ * TenYearTrialEngine.test.ts — 十歲歷練大富翁引擎（規格 §5、§6、§7、§4.4）
++ *
++ * 涵蓋：確定性（同種子同結果）、四條路都能走到終點、控骰道具上限與扣庫存順序、
++ * 岔路（險路 3 格／穩路 5 格）、二選一事件效果、無效輸入不改動 state。
++ */
++import { TestSuite, assert } from './TestRunner';
++import { loadTrialConfig, deriveTrialSeed, TenYearTrialConfig, TrialRouteId, TRIAL_ROUTE_IDS } from '../assets/scripts/core/systems/TenYearTrialConfig';
++import {
++    createTrial, takeTurn, chooseFork, resolveEvent, resolveEnding, TrialState, isTrialFinished,
++} from '../assets/scripts/core/systems/TenYearTrialEngine';
++import rawConfig from '../assets/resources/data/ten-year-trial.json';
++
++function loadConfig(): TenYearTrialConfig {
++    const r = loadTrialConfig(rawConfig);
++    if (!r.ok) throw new Error('ten-year-trial.json 驗證失敗: ' + r.errors.join('; '));
++    return r.config;
++}
++
++const CHILD = { str: 60, int: 40, lea: 50, cha: 30, pol: 20 };
++
++function seedFor(n: number): string {
++    return deriveTrialSeed('world-seed-test', 'clan-uuid-test', 'child-' + n, 1);
++}
++
++function startTrip(cfg: TenYearTrialConfig, path: TrialRouteId, seed: string, startItems?: Record<string, number>): TrialState {
++    const r = createTrial(cfg, { path, seedHex: seed, childStats: CHILD, startItems });
++    if (!r.ok) throw new Error('createTrial failed: ' + r.reason);
++    return r.state;
++}
++
++/** 以固定策略玩完一趟：岔路一律穩路、事件一律搏、終點選第 2 項；回傳最後 state 與擲骰序列 */
++function playTrip(cfg: TenYearTrialConfig, path: TrialRouteId, seed: string): { state: TrialState; rolls: number[] } {
++    let st = startTrip(cfg, path, seed);
++    const rolls: number[] = [];
++    let guard = 0;
++    while (!isTrialFinished(st) && guard < 500) {
++        guard += 1;
++        if (st.phase === 'roll') {
++            const r = takeTurn(cfg, st);
++            assert.isTrue(r.ok, 'takeTurn should succeed in roll phase');
++            rolls.push(r.roll as number);
++            st = r.state;
++        } else if (st.phase === 'fork') {
++            st = chooseFork(cfg, st, 'safe').state;
++        } else if (st.phase === 'event') {
++            st = resolveEvent(cfg, st, 'gamble').state;
++        } else if (st.phase === 'ending') {
++            const r = resolveEnding(cfg, st, 1);
++            assert.isTrue(r.ok, 'resolveEnding should succeed');
++            st = r.state;
++        }
++    }
++    assert.isTrue(guard < 500, 'trip must terminate');
++    return { state: st, rolls };
++}
++
++export function createTenYearTrialEngineSuite(): TestSuite {
++    const suite = new TestSuite('TenYearTrialEngine');
++
++    suite.test('同一種子與同一操作序列，結果逐欄位相同（防 SL）', () => {
++        const cfg = loadConfig();
++        const a = playTrip(cfg, 'martial', seedFor(1));
++        const b = playTrip(cfg, 'martial', seedFor(1));
++        assert.equals(JSON.stringify(a.state), JSON.stringify(b.state));
++        assert.equals(a.rolls.join(','), b.rolls.join(','));
++    });
++
++    suite.test('不同種子會得到不同的擲骰序列', () => {
++        const cfg = loadConfig();
++        const a = playTrip(cfg, 'leader', seedFor(1));
++        const b = playTrip(cfg, 'leader', seedFor(2));
++        assert.notEquals(a.rolls.join(','), b.rolls.join(','));
++    });
++
++    suite.test('四條路都能走到終點，回合不超過 maxTurns（§6.3）', () => {
++        const cfg = loadConfig();
++        for (const route of TRIAL_ROUTE_IDS) {
++            for (let n = 0; n < 40; n++) {
++                const { state } = playTrip(cfg, route, seedFor(n));
++                assert.isTrue(isTrialFinished(state), `${route} seed ${n} did not finish`);
++                assert.isTrue(state.turn <= cfg.board.maxTurns, `${route} seed ${n} exceeded maxTurns: ${state.turn}`);
++                assert.isTrue(state.grade !== null, `${route} seed ${n} has no grade`);
++            }
++        }
++    });
++
++    suite.test('開局盤面為 24 格，起點在 0、終點在最後一格（§6.1）', () => {
++        const cfg = loadConfig();
++        const st = startTrip(cfg, 'civil', seedFor(7));
++        assert.equals(24, st.track.length);
++        assert.equals(0, st.pos);
++        assert.equals('start', st.track[0].type);
++        assert.equals('end', st.track[23].type);
++        assert.equals('roll', st.phase);
++    });
++
++    suite.test('一般擲骰落在 1~6 之間，且只在 roll 階段可擲', () => {
++        const cfg = loadConfig();
++        const st = startTrip(cfg, 'mentor', seedFor(3));
++        const r = takeTurn(cfg, st);
++        assert.isTrue(r.ok);
++        assert.inRange(r.roll as number, 1, 6);
++        assert.equals(1, r.state.turn);
++        if (r.state.phase === 'roll') {
++            const again = takeTurn(cfg, r.state);
++            assert.isTrue(again.ok);
++        } else {
++            const blocked = takeTurn(cfg, r.state);
++            assert.isFalse(blocked.ok);
++            assert.equals('wrong-phase', blocked.reason as string);
++        }
++    });
++
++    suite.test('控骰道具：先扣庫存再擲骰，定骰符擲出指定點數', () => {
++        const cfg = loadConfig();
++        const st = startTrip(cfg, 'martial', seedFor(4), { ITEM_DICE_FIX: 1 });
++        const r = takeTurn(cfg, st, { item: 'ITEM_DICE_FIX', fixValue: 4 });
++        assert.isTrue(r.ok);
++        assert.equals(4, r.roll as number);
++        assert.equals(0, r.state.controlStock.ITEM_DICE_FIX);
++        assert.equals(1, r.state.controlUsed);
++    });
++
++    suite.test('控骰道具：每趟最多使用 maxPerTrip 次（§6.4 每趟 3 次）', () => {
++        const cfg = loadConfig();
++        let st = startTrip(cfg, 'leader', seedFor(5), { ITEM_DICE_STEADY: 5 });
++        for (let i = 0; i < cfg.controlItems.maxPerTrip; i++) {
++            const r = takeTurn(cfg, st, { item: 'ITEM_DICE_STEADY' });
++            assert.isTrue(r.ok, `use ${i + 1} should succeed`);
++            assert.inRange(r.roll as number, 1, 3);
++            st = r.state;
++            if (st.phase !== 'roll') {
++                // 落在非 roll 階段時先處理互動，確保後續仍在 roll
++                st = st.phase === 'fork' ? chooseFork(cfg, st, 'safe').state
++                    : st.phase === 'event' ? resolveEvent(cfg, st, 'steady').state
++                    : st;
++            }
++            if (isTrialFinished(st) || st.phase !== 'roll') break;
++        }
++        assert.isTrue(st.controlUsed <= cfg.controlItems.maxPerTrip, 'used count must not exceed limit');
++        if (st.phase === 'roll' && st.controlUsed >= cfg.controlItems.maxPerTrip) {
++            const over = takeTurn(cfg, st, { item: 'ITEM_DICE_STEADY' });
++            assert.isFalse(over.ok);
++            assert.equals('item-limit', over.reason as string);
++            assert.equals(JSON.stringify(st), JSON.stringify(over.state), 'rejected action must not change state');
++        }
++    });
++
++    suite.test('控骰道具：庫存不足或定骰點數不合法時拒絕，且不改動 state', () => {
++        const cfg = loadConfig();
++        const st = startTrip(cfg, 'civil', seedFor(6));
++        const noStock = takeTurn(cfg, st, { item: 'ITEM_DICE_DOUBLE' });
++        assert.isFalse(noStock.ok);
++        assert.equals('no-stock', noStock.reason as string);
++        assert.equals(JSON.stringify(st), JSON.stringify(noStock.state));
++
++        const withItem = startTrip(cfg, 'civil', seedFor(6), { ITEM_DICE_FIX: 2 });
++        const bad = takeTurn(cfg, withItem, { item: 'ITEM_DICE_FIX', fixValue: 9 });
++        assert.isFalse(bad.ok);
++        assert.equals('bad-fix-value', bad.reason as string);
++        assert.equals(2, bad.state.controlStock.ITEM_DICE_FIX, 'stock must not be deducted on rejected action');
++    });
++
++    suite.test('岔路：落在岔路格後必須選擇，險路插入 3 格、穩路插入 5 格', () => {
++        const cfg = loadConfig();
++        const base = startTrip(cfg, 'martial', seedFor(8));
++        // 直接構造：把位置放到第 8 格岔路（測試用，不經擲骰）
++        const atFork: TrialState = { ...base, pos: 8, turn: 3, phase: 'fork', lastMove: null };
++        const risky = chooseFork(cfg, atFork, 'risky');
++        assert.isTrue(risky.ok);
++        assert.equals(24 + 3, risky.state.track.length);
++        assert.equals('roll', risky.state.phase);
++        const safe = chooseFork(cfg, atFork, 'safe');
++        assert.isTrue(safe.ok);
++        assert.equals(24 + 5, safe.state.track.length);
++        assert.equals('risky', risky.state.track[9].branch as string);
++        assert.equals('safe', safe.state.track[9].branch as string);
++        const wrong = chooseFork(cfg, base, 'safe');
++        assert.isFalse(wrong.ok);
++    });
++
++    suite.test('二選一事件：穩＝必得屬性；搏＝依權重擇一並回傳效果；錯誤階段拒絕', () => {
++        const cfg = loadConfig();
++        const base = startTrip(cfg, 'leader', seedFor(9));
++        const inEvent: TrialState = { ...base, phase: 'event', pendingEventId: cfg.paths.leader.events[0].id, pos: 2, turn: 1 };
++        const steady = resolveEvent(cfg, inEvent, 'steady');
++        assert.isTrue(steady.ok);
++        assert.isTrue(steady.state.attr.leader >= cfg.event.steadyPoints, 'steady option must give at least steadyPoints');
++        assert.isTrue(Array.isArray(steady.effects));
++        const gamble = resolveEvent(cfg, inEvent, 'gamble');
++        assert.isTrue(gamble.ok);
++        assert.isTrue(gamble.state.attr.leader >= cfg.event.gambleLosePoints);
++        const bad = resolveEvent(cfg, base, 'steady');
++        assert.isFalse(bad.ok);
++        assert.equals('wrong-phase', bad.reason as string);
++    });
++
++    suite.test('終點三選一：評級依累計屬性判定，結束後不可再操作', () => {
++        const cfg = loadConfig();
++        const base = startTrip(cfg, 'mentor', seedFor(10));
++        const atEnd: TrialState = { ...base, phase: 'ending', pos: base.track.length - 1, attr: { martial: 0, leader: 0, civil: 0, mentor: 30 } as TrialState['attr'] };
++        const r = resolveEnding(cfg, atEnd, 2);
++        assert.isTrue(r.ok);
++        assert.equals('done', r.state.phase);
++        assert.equals('A', r.state.grade as string, '30 + 10 points should be grade A (>=35 and <45)');
++        const again = resolveEnding(cfg, r.state, 0);
++        assert.isFalse(again.ok);
++        const badOpt = resolveEnding(cfg, atEnd, 5);
++        assert.isFalse(badOpt.ok);
++        assert.equals('bad-option', badOpt.reason as string);
++    });
++
++    suite.test('無效輸入：壞種子、壞路線、壞五維都回傳 ok:false，不產生 state', () => {
++        const cfg = loadConfig();
++        const badSeed = createTrial(cfg, { path: 'martial', seedHex: 'not-hex', childStats: CHILD });
++        assert.isFalse(badSeed.ok);
++        const badPath = createTrial(cfg, { path: 'nobody' as TrialRouteId, seedHex: seedFor(11), childStats: CHILD });
++        assert.isFalse(badPath.ok);
++        const badStat = createTrial(cfg, { path: 'martial', seedHex: seedFor(11), childStats: { ...CHILD, str: -1 } });
++        assert.isFalse(badStat.ok);
++    });
++
++    suite.test('無效的 state（壞 rng 種子）不會被默默修正', () => {
++        const cfg = loadConfig();
++        const st = startTrip(cfg, 'civil', seedFor(12));
++        const broken = { ...st, rng: { seedHex: 'zz', stepIndex: 0 } };
++        let threw = false;
++        try {
++            takeTurn(cfg, broken);
++        } catch (e) {
++            threw = true;
++        }
++        assert.isTrue(threw, 'broken rng session must throw instead of silently continuing');
++    });
++
++    return suite;
++}
