@@ -10,7 +10,7 @@
     },
     {
       "key": "life.qduel.mode.body",
-      "zhTW": "點到為止：先把對方打到收手線者勝，輸方有 10% 機率輕傷（休養一季）。認真切磋：打到分出勝負，輸方可能受傷。子女與未成年不受傷。",
+      "zhTW": "點到為止：先把對方打到收手線者勝，輸方有 {0} 機率輕傷（休養一季）。認真切磋：打到分出勝負，輸方可能受傷。子女與未成年不受傷。",
       "screen": "life",
       "maxWidth": 69,
       "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
@@ -168,6 +168,55 @@
       "screen": "life",
       "maxWidth": 17,
       "note": "切磋（?qduel=1）彈窗文字，口語簡短；{0} {1} 為名字與回合數。"
+    },
+    {
+      "key": "life.qduel.dojo.button",
+      "zhTW": "找人切磋",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "道場頁底部按鈕"
+    },
+    {
+      "key": "life.qduel.dojo.pickOpp.title",
+      "zhTW": "找誰切磋",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "找人切磋名單標題"
+    },
+    {
+      "key": "life.qduel.dojo.pickOpp.empty",
+      "zhTW": "城裡現在沒有能應戰的武將。",
+      "screen": "life",
+      "maxWidth": 40,
+      "note": "找人切磋名單為空"
+    },
+    {
+      "key": "life.qduel.dojo.accept.high",
+      "zhTW": "願意",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "接受度：高"
+    },
+    {
+      "key": "life.qduel.dojo.accept.mid",
+      "zhTW": "看心情",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "接受度：中"
+    },
+    {
+      "key": "life.qduel.dojo.accept.low",
+      "zhTW": "不太想",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "接受度：低"
+    },
+    {
+      "key": "life.qduel.dojo.pickOpp.ok",
+      "zhTW": "知道了",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "找人切磋名單為空：確定鈕"
     }
   ]
 }

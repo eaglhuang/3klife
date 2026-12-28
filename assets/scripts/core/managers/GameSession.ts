@@ -4445,6 +4445,18 @@ export class GameSession implements AcademyRecordPort {
         if (fallen.length > 0) this._noteLifeDeaths(roster, roster.concat(fallen), this._clock.state.totalSeasonsElapsed, killers);
     }
 
+    /** 這場才戰死的人當場進英靈歸檔；歸檔失敗不能卡住戰後結算 */
+    private async _archiveBattleDeaths(before: readonly GeneralConfig[], after: GeneralConfig[]): Promise<void> {
+        const ids = after.filter((g) => isGeneralDead(g) && !before.some((b) => b.id === g.id && isGeneralDead(b))).map((g) => g.id);
+        if (ids.length === 0 || !this._lifecycle?.archiveFallen) return;
+        const { currentSeason, currentYear } = this._clock.state;
+        try {
+            await this._lifecycle.archiveFallen(after, ids, currentSeason, currentYear);
+        } catch (error) {
+            console.warn('[GameSession] 戰死歸檔失敗', error);
+        }
+    }
+
     private _settleDeaths(before: readonly GeneralConfig[], after: readonly GeneralConfig[], season: number, killers: ReadonlyMap<string, string> | null = null): void {
         // 要在喪偶改寫之前記，才查得到配偶
         this._noteLifeDeaths(before, after, season, killers);
@@ -12270,6 +12282,7 @@ export class GameSession implements AcademyRecordPort {
         this._clearLeadIfGone();
         this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed, lifeKillersOfBattle(options.duelOutcomes ?? [], captured.outcomes));
         this._noteLifeEnemyDeaths(roster, lifeEnemyDeathsOfBattle(options.duelOutcomes ?? []));
+        await this._archiveBattleDeaths(beforeRoster, roster);
         await this._closeBattle(!!(this._autoSave && this._save), hold);
         this._emit(GAME_SESSION_EVENTS.BattleSettled, record);
         if (firstClear) this._emit(GAME_SESSION_EVENTS.FirstBattleCleared, undefined);

@@ -16,6 +16,7 @@ import { QHeadView } from '../../../shared/presentation/anim/cocos/QAnimCocosVie
 import { DuelStageView } from '../../../shared/presentation/duel/cocos/DuelStageView';
 import { DEFAULT_DUEL_CONFIG } from '../../../core/life/duel/DuelSim';
 import { SparFlowRunner, sparPickPage, type SparFlowView, type SparCandidate, type SparPair } from '../../../core/life/duel/DuelSparFlow';
+import { SPAR_FRIENDLY_INJURY_CHANCE } from '../../../core/life/duel/DuelSpar';
 import type { DuelMode, DuelSide } from '../../../shared/presentation/duel/DuelTypes';
 import type { SparSettleOutcome } from '../../../core/life/duel/DuelSpar';
 import { mountUiPopup, uiConfirm, type UiPopupHandle } from '../../kit/UiPopup';
@@ -77,13 +78,32 @@ export class DuelSparPanel {
         return this.wait(uiConfirm(this.parent, {
             key: 'lifeQDuelMode',
             title: { literal: this.t('life.qduel.mode.title') },
-            body: { literal: this.t('life.qduel.mode.body') },
+            body: { literal: this.t('life.qduel.mode.body', String(Math.round(SPAR_FRIENDLY_INJURY_CHANCE * 100)) + '%') },
             confirm: { literal: this.t('life.qduel.mode.serious') },
             cancel: { literal: this.t('life.qduel.mode.friendly') },
         }).then((r): DuelMode | null => (r === 'confirm' ? 'serious' : r === 'cancel' ? 'friendly' : null)), null);
     }
 
     private pickOwn(candidates: readonly SparCandidate[]): Promise<string | null> {
+        return this.pickFromList(this.t('life.qduel.pick.title'), candidates.map((c) => ({ id: c.general.id, name: c.name })));
+    }
+
+    /** 找人切磋（道場）：列出可應戰的對手，附接受度文字。 */
+    pickOpponent(items: readonly { id: string; name: string; label: string }[]): Promise<string | null> {
+        if (items.length === 0) {
+            // 名單為空：說明文字，按確定關閉（回 null）
+            return this.wait(uiConfirm(this.parent, {
+                key: 'lifeQDuelEmpty',
+                title: { literal: this.t('life.qduel.dojo.pickOpp.title') },
+                body: { literal: this.t('life.qduel.dojo.pickOpp.empty') },
+                confirm: { literal: this.t('life.qduel.dojo.pickOpp.ok') },
+            }).then(() => null), null);
+        }
+        return this.pickFromList(this.t('life.qduel.dojo.pickOpp.title'), items.map((i) => ({ id: i.id, name: `${i.name}（${i.label}）` })));
+    }
+
+    /** 分頁名單：每頁 PICK_PAGE 人，超過一頁有上一頁／下一頁。 */
+    private pickFromList(title: string, items: readonly { id: string; name: string }[]): Promise<string | null> {
         this.closePick();
         let page = 0;
         return this.wait(new Promise<string | null>((resolve) => {
@@ -97,7 +117,7 @@ export class DuelSparPanel {
             const popup = mountUiPopup(this.parent, {
                 key: 'lifeQDuelPick',
                 size: 'medium',
-                title: { literal: this.t('life.qduel.pick.title') },
+                title: { literal: title },
                 close: { corner: true, mask: true },
                 back: false,
             }, (ev) => {
@@ -108,11 +128,11 @@ export class DuelSparPanel {
             const renderPage = (): void => {
                 for (const r of this.rows) r.destroy();
                 this.rows = [];
-                const pg = sparPickPage(candidates.length, page, PICK_PAGE);
+                const pg = sparPickPage(items.length, page, PICK_PAGE);
                 page = pg.page;
-                candidates.slice(pg.from, pg.to).forEach((c, i) => {
+                items.slice(pg.from, pg.to).forEach((c, i) => {
                     const row = mountUiButton(popup.content, { id: `qduel.pick.${i}`, role: 'secondary', text: { literal: c.name } }, (ev) => {
-                        if (ev.type === 'press') finish(c.general.id);
+                        if (ev.type === 'press') finish(c.id);
                     });
                     row.place(0, size.height / 2 - PICK_ROW_H * (i + 1), size.width - 40, PICK_ROW_H);
                     this.rows.push(row);

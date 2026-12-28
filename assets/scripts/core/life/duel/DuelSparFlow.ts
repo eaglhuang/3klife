@@ -82,6 +82,8 @@ export interface SparSourceGeneral {
     str?: number;
     int?: number;
     age?: number;
+    /** 家族登記為子嗣／養子女（呼叫端用 sparFamilyChild 從家族登記判定）；免傷 */
+    isChild?: boolean;
 }
 
 /** 名冊武將 → 切磋候選：武力＝str、智力＝int（缺值給 50），階段由年齡推。 */
@@ -93,6 +95,7 @@ export function sparCandidateOf(g: SparSourceGeneral, deriveStage: (age: number)
             force: g.str ?? 50,
             intellect: g.int ?? 50,
             stage: g.age === undefined ? 'adult' : deriveStage(Math.max(0, g.age)),
+            isChild: g.isChild === true,
         },
     };
 }

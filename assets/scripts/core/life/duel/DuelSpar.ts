@@ -110,9 +110,23 @@ export function friendlyWinnerOf(res: DuelResult): DuelSide | null {
 }
 
 /** 邀戰接受率（0～1）：友誼/100＋checkDuelInvite 的修正，夾在 [0,1]；用 seed 擲骰。 */
+export function sparAcceptRate(affinity: number, acceptDelta: number): number {
+    return Math.min(1, Math.max(0, affinity / 100 + acceptDelta));
+}
+
+/** 接受度的粗分級（給畫面用）：願意／看心情／不太想。 */
+export function sparAcceptLevel(p: number): 'high' | 'mid' | 'low' {
+    return p >= 0.6 ? 'high' : p >= 0.3 ? 'mid' : 'low';
+}
+
 export function sparAccepts(seed: number, affinity: number, acceptDelta: number): boolean {
-    const p = Math.min(1, Math.max(0, affinity / 100 + acceptDelta));
-    return createLifeRng((seed ^ 0x51ed27) >>> 0)() < p;
+    return createLifeRng((seed ^ 0x51ed27) >>> 0)() < sparAcceptRate(affinity, acceptDelta);
+}
+
+/** 家族登記判子嗣：生子、養子女、家臣子嗣，不分成年與否（成年子女也免傷）。 */
+export function sparFamilyChild(get: (id: string) => { kind: string } | undefined, id: string): boolean {
+    const r = get(id);
+    return !!r && (r.kind === 'biological' || r.kind === 'adopted' || r.kind === 'retainerChild');
 }
 
 /** 切磋結算：資格與接受 → 扣一次互動（經 quota）→ 既有判定 → 套用玩家規則。 */

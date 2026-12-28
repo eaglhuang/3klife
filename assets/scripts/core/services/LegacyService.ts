@@ -78,6 +78,8 @@ export interface SettleResult {
 export interface SeasonLifecycle {
     settleSeason(roster: GeneralConfig[], advance: SeasonAdvanceResult, events: AgingEvent[]): Promise<SettleResult>;
     retireGeneral(roster: GeneralConfig[], generalId: string, time: GameTimeState): Promise<RetireResult>;
+    /** 戰死當場歸檔進英靈圖鑑；沒提供的實作就不歸檔 */
+    archiveFallen?(roster: GeneralConfig[], generalIds: readonly string[], season: number, year: number): Promise<void>;
     /** 有提供 archiver 的生命週期才有（血脈灌注 PROG-2-1074 用） */
     getArchiver?(): GeneralArchiver;
 }
@@ -184,23 +186,8 @@ export class LegacyService implements SeasonLifecycle {
         const spiritCards: SpiritCard[] = [];
         const archivedSnapshots: SpiritCard[] = [];
         for (const id of deadIds) {
-            const dead = roster.find((g) => g.id === id) as LegacyGeneral | undefined;
-            if (!dead) continue;
-            // archive 的既有預設行為不變。先保留已決定的標記，再建立快照並由本服務判資格。
-            // 同 uid 重跑時 true/false 均保留；舊資料缺欄位不批次遷移，只處理這次死亡。
-            const previous = await this._archiver.getSpiritCard(dead.id);
-            const archived = await this._archiveDeath(dead, roster, deadIds, season, year);
-            const identity = toTigerTallyGeneral(dead);
-            // 已決定的標記優先保留；新死亡者只有在同模板尚無正式卡時才取得資格。
-            // 查詢排除自己，快照與虎符仍照常產出，不處理舊檔中既有重複卡。
-            const isSpiritRelic = previous?.isSpiritRelic ??
-                (isTallyEligible(identity) &&
-                    !await this._archiver.hasOtherSpiritRelic(dead.id, dead.templateId));
-            const marked = await this._archiver.markSpiritRelic(archived.uid, isSpiritRelic);
-            // 演武聖境精華快照（LIFE-11，PROG-2-0802）：Total_TP × 0.5；同 uid 重跑時保留既有值
-            const snapshot = previous?.legacyEssence !== undefined
-                ? marked
-                : await this._archiver.markLegacyEssence(archived.uid, legacySnapshotOf(dead.totalTp ?? 0));
+            const snapshot = await this._settleDeath(roster, id, deadIds, season, year, 'age');
+            if (!snapshot) continue;
             archivedSnapshots.push(snapshot);
             if (snapshot.isSpiritRelic === true) spiritCards.push(snapshot);
         }
@@ -210,6 +197,45 @@ export class LegacyService implements SeasonLifecycle {
         const yearEnd = advance.yearEnded ? await this._scheduler.onYearEnd(year) : null;
         const compactedAncestorUids = advance.yearEnded ? await this._compactFarAncestors(nextRoster) : undefined;
         return { roster: nextRoster, settlement: { spiritCards, archivedSnapshots, seasonEnd, yearEnd, compactedAncestorUids } };
+    }
+
+    /**
+     * 戰死（單挑被斬、被俘斬首）：當場走同一套歸檔與英靈卡資格判定；武將仍留在名冊（標陣亡），
+     * 換季增齡不會再對已故者發 died，所以不會歸檔第二次。只收呼叫端給的本次死者，舊存檔不補造。
+     */
+    public async archiveFallen(roster: GeneralConfig[], generalIds: readonly string[], season: number, year: number): Promise<void> {
+        await this._ensureReady();
+        const deadIds = new Set(generalIds);
+        for (const id of deadIds) await this._settleDeath(roster, id, deadIds, season, year, 'battle');
+    }
+
+    /** 單一死者：歸檔快照、英靈卡資格、演武精華；名冊裡沒有這個人回 null */
+    private async _settleDeath(
+        roster: GeneralConfig[],
+        id: string,
+        deadIds: Set<string>,
+        season: number,
+        year: number,
+        cause: 'age' | 'battle',
+    ): Promise<SpiritCard | null> {
+        const dead = roster.find((g) => g.id === id) as LegacyGeneral | undefined;
+        if (!dead) return null;
+        // archive 的既有預設行為不變。先保留已決定的標記，再建立快照並由本服務判資格。
+        // 同 uid 重跑時 true/false 均保留；舊資料缺欄位不批次遷移，只處理這次死亡。
+        const previous = await this._archiver.getSpiritCard(dead.id);
+        const archived = await this._archiveDeath(dead, roster, deadIds, season, year, cause);
+        const identity = toTigerTallyGeneral(dead);
+        // 已決定的標記優先保留；新死亡者只有在同模板尚無正式卡時才取得資格。
+        // 查詢排除自己，快照與虎符仍照常產出，不處理舊檔中既有重複卡。
+        const isSpiritRelic = previous?.isSpiritRelic ??
+            (isTallyEligible(identity) &&
+                !await this._archiver.hasOtherSpiritRelic(dead.id, dead.templateId));
+        const marked = await this._archiver.markSpiritRelic(archived.uid, isSpiritRelic);
+        // 演武聖境精華快照（LIFE-11，PROG-2-0802）：Total_TP × 0.5；同 uid 重跑時保留既有值
+        const snapshot = previous?.legacyEssence !== undefined
+            ? marked
+            : await this._archiver.markLegacyEssence(archived.uid, legacySnapshotOf(dead.totalTp ?? 0));
+        return snapshot;
     }
 
     /** 壓縮失敗不能卡住換季，下個年底會再試 */
@@ -252,6 +278,7 @@ export class LegacyService implements SeasonLifecycle {
         deadIds: Set<string>,
         season: number,
         year: number,
+        cause: 'age' | 'battle',
     ): Promise<SpiritCard> {
         const hasLivingDescendants = (roster as LegacyGeneral[]).some(
             (g) => isAlive(g) && !deadIds.has(g.id) && (g.fatherId === dead.id || g.motherId === dead.id),
@@ -264,7 +291,7 @@ export class LegacyService implements SeasonLifecycle {
         } as unknown as Parameters<GeneralArchiver['archive']>[0];
         return this._archiver.archive(
             snapshot,
-            { battleId: '', cause: 'age', season, year },
+            { battleId: '', cause, season, year },
             { hasLivingDescendants },
             { season, year },
         );

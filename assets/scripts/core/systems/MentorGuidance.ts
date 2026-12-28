@@ -39,7 +39,7 @@ export function evaluateMentorGuidance(input: MentorGuidanceInput): MentorGuidan
 export function mentorGuidanceHint(mentorTickets: number): string {
     return mentorTickets > 0
         ? `入學要帶至少 1 位教官：開局贈送的教官券可抽教官，你現有 ${mentorTickets} 張，點下方按鈕到「教官池」抽`
-        : '入學要帶至少 1 位教官：教官券已用完，可到「教官池」補券，或讓武將 65 歲退役轉教官';
+        : '入學要帶至少 1 位教官：教官券已用完，可到「教官池」補券，或讓武將 60 歲起退役轉教官';
 }
 
 /** 晉升到此階（縣府佐官）時補一次「去抽教官」提醒；培育本身自 PROG-2-9187 起開局就開放，不再受官階限制 */

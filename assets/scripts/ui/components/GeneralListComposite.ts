@@ -1243,7 +1243,7 @@ export class GeneralListComposite extends CompositePanel {
         if (listWidget) { listWidget.bottom = visible ? barHeight + 24 : LIST_BOTTOM; listWidget.updateAlignment(); }
         const controls = toolbar.getChildByName('RetirementControls');
         const targetLabel = controls?.getChildByName('RetirementTarget')?.getComponent(Label);
-        if (targetLabel) targetLabel.string = target ? fmtTr('ui.roster.retire.target', '可退役：{0}（{1} 歲）', String(target.name), String(typeof target.age === 'number' ? Math.floor(target.age) : target.age)) : fmtTr('ui.roster.retire.none', '自有名冊沒有可退役的武將（65 歲起）');
+        if (targetLabel) targetLabel.string = target ? fmtTr('ui.roster.retire.target', '可退役：{0}（{1} 歲）', String(target.name), String(typeof target.age === 'number' ? Math.floor(target.age) : target.age)) : fmtTr('ui.roster.retire.none', '自有名冊沒有可退役的武將（60 歲起）');
         const notice = toolbar.getChildByName('RetirementNotice')?.getComponent(Label);
         if (notice) notice.string = flow.notice;
         const confirm = controls?.getChildByName('RetirementConfirm');

@@ -3,7 +3,7 @@
  */
 export const DUEL_SPAR_ZH: Readonly<Record<string, string>> = {
     'life.qduel.mode.title': '切磋模式',
-    'life.qduel.mode.body': '點到為止：先把對方打到收手線者勝，輸方有 10% 機率輕傷（休養一季）。認真切磋：打到分出勝負，輸方可能受傷。子女與未成年不受傷。',
+    'life.qduel.mode.body': '點到為止：先把對方打到收手線者勝，輸方有 {0} 機率輕傷（休養一季）。認真切磋：打到分出勝負，輸方可能受傷。子女與未成年不受傷。',
     'life.qduel.mode.serious': '認真切磋',
     'life.qduel.mode.friendly': '點到為止',
     'life.qduel.pick.title': '派誰上場',
@@ -26,4 +26,11 @@ export const DUEL_SPAR_ZH: Readonly<Record<string, string>> = {
     'life.qduel.block.quarterCap': '這季已切磋過太多次。',
     'life.qduel.block.needPurchase': '本季互動次數用完，需花銀兩追加。',
     'life.qduel.block.capReached': '本季互動次數已經用完。',
+    'life.qduel.dojo.button': '找人切磋',
+    'life.qduel.dojo.pickOpp.title': '找誰切磋',
+    'life.qduel.dojo.pickOpp.empty': '城裡現在沒有能應戰的武將。',
+    'life.qduel.dojo.pickOpp.ok': '知道了',
+    'life.qduel.dojo.accept.high': '願意',
+    'life.qduel.dojo.accept.mid': '看心情',
+    'life.qduel.dojo.accept.low': '不太想',
 };

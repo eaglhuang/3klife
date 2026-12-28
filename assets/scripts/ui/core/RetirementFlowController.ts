@@ -4,7 +4,7 @@ import { gearInheritLine, retireGearReturnLine } from '../../core/systems/Backpa
 import { ConfirmGate } from '../../core/systems/ConfirmGate';
 import { isFemale } from '../../core/systems/BreedingSystem';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
-import { GENERAL_STATUS_DEAD, RETIREMENT_AGE } from '../../core/systems/GeneralAging';
+import { GENERAL_STATUS_DEAD, RETIRE_MIN_AGE } from '../../core/systems/GeneralAging';
 import { GENERAL_STATUS_UNVEILED, UNVEILING_AGE } from '../../core/systems/Unveiling';
 
 /** 武將系統 §G 職能分流：退役轉教官前的選擇對話 */
@@ -49,7 +49,7 @@ export class RetirementFlowController {
 
     candidates(): RetirementGeneral[] {
         return this._deps.roster().filter((g: RetirementGeneral) =>
-            (g.age ?? 0) >= RETIREMENT_AGE && !g.isMentorCard
+            (g.age ?? 0) >= RETIRE_MIN_AGE && !g.isMentorCard
             && (g.status ?? '').toLowerCase() !== GENERAL_STATUS_DEAD);
     }
 

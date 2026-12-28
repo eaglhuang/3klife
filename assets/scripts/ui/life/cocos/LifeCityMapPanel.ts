@@ -40,9 +40,8 @@ import { lifeColor, personCard, plateText, qHeadPath, roundHead, roundPlate } fr
 import { LifeRadialMenuHost, RADIAL_ZH } from './LifeRadialMenuHost';
 import { DuelSparPanel } from './DuelSparPanel';
 import { PREVIEW } from 'cc/env';
-import { DUEL_SPAR_ZH } from './DuelSparTextZh';
-import { qDuelEnabled, runSparFlow, sparCandidateOf, sparWriteBack, type SparCandidate, type SparSourceGeneral } from '../../../core/life/duel/DuelSparFlow';
-import { deriveGeneralStage } from '../../../core/systems/GeneralStage';
+import { deployableCandidates, sparCandidateNow, sparTranslate } from './DuelSparLaunch';
+import { qDuelEnabled, runSparFlow, sparWriteBack, type SparSourceGeneral } from '../../../core/life/duel/DuelSparFlow';
 import { services } from '../../../core/managers/ServiceLoader';
 import { MaterialPlate } from '../../components/MaterialPlate';
 import { fitButtonLabel, fitLabel, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
@@ -573,26 +572,10 @@ export class LifeCityMapPanel extends Component {
         const oppReal = layer.realIdOf(lifeId);
         const oppSrc = s.roster.find((g) => g.id === oppReal) as SparSourceGeneral | undefined;
         if (!oppSrc) return false;
-        // 受傷中（任務服務 generalStates.injuredUntil）＝輕傷：接受率 −20%
-        const snap = s.missionService?.getSnapshot();
-        const injuredNow = (id: string): boolean => {
-            const until = snap?.generalStates?.[id]?.injuredUntil;
-            return until !== undefined && s.currentSeasonIndex < until;
-        };
-        const mark = (c: SparCandidate): SparCandidate => {
-            if (injuredNow(c.general.id)) c.general.injury = 'light';
-            return c;
-        };
-        const own = s.getDeployableGenerals()
-            .filter((g) => g.id !== oppReal)
-            .map((g) => mark(sparCandidateOf(g as SparSourceGeneral, deriveGeneralStage)));
+        const own = deployableCandidates().filter((c) => c.general.id !== oppReal);
         if (own.length === 0) return false;
-        const opp = mark(sparCandidateOf(oppSrc, deriveGeneralStage));
-        const t = (key: string, ...args: string[]): string => {
-            const v = services().i18n.t(key, ...args);
-            if (v && v !== key) return v;
-            return (DUEL_SPAR_ZH[key] ?? key).replace(/\{(\d+)\}/g, (_m, i: string) => args[Number(i)] ?? '');
-        };
+        const opp = sparCandidateNow(oppSrc);
+        const t = sparTranslate;
         if (!this.sparPanel) this.sparPanel = new DuelSparPanel(this.node, t);
         const panel = this.sparPanel;
         let seed = 0;

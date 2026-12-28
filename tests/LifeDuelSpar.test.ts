@@ -2,7 +2,13 @@
  * LifeDuelSpar.test.ts — 玩家切磋結算（DuelSpar，PROG-2-10231 qduel 預覽）
  */
 import { TestSuite, assert } from './TestRunner';
-import { resetSparSettlements, settleSpar, type SparGeneral, type SparSettleInput } from '../assets/scripts/core/life/duel/DuelSpar';
+import {
+    resetSparSettlements, settleSpar, sparAcceptLevel, sparAcceptRate, sparFamilyChild,
+    type SparGeneral, type SparSettleInput,
+} from '../assets/scripts/core/life/duel/DuelSpar';
+import { sparCandidateOf } from '../assets/scripts/core/life/duel/DuelSparFlow';
+import { DUEL_SPAR_ZH } from '../assets/scripts/ui/life/cocos/DuelSparTextZh';
+import { deriveGeneralStage } from '../assets/scripts/core/systems/GeneralStage';
 import type { DuelQuotaPort } from '../assets/scripts/core/life/duel/DuelInvite';
 
 const strong: SparGeneral = { id: 'guanyu', force: 97, intellect: 75 };
@@ -127,6 +133,57 @@ export function createLifeDuelSparSuite(): TestSuite {
         const accepted = settleSpar(input({ affinity: 100, seed: 5 }), q);
         assert.isTrue(accepted.started, '拒絕後同 seed 再邀應可開打');
         assert.equals(1, q.used);
+    });
+
+    suite.test('家族登記：子嗣／養子女／家臣子嗣免傷，成年也算；配偶與無登記不算', () => {
+        const reg: Record<string, { kind: string }> = {
+            bio: { kind: 'biological' }, ado: { kind: 'adopted' }, ret: { kind: 'retainerChild' }, spo: { kind: 'spouse' },
+        };
+        const get = (id: string): { kind: string } | undefined => reg[id];
+        assert.isTrue(sparFamilyChild(get, 'bio'));
+        assert.isTrue(sparFamilyChild(get, 'ado'));
+        assert.isTrue(sparFamilyChild(get, 'ret'));
+        assert.isFalse(sparFamilyChild(get, 'spo'));
+        assert.isFalse(sparFamilyChild(get, 'nobody'));
+    });
+
+    suite.test('成年子女輸了不受傷（認真與友好皆然）；非子女成年輸方仍可能受傷', () => {
+        const adultChild: SparGeneral = { ...weak, stage: 'adult', isChild: true };
+        for (const mode of ['serious', 'friendly'] as const) {
+            for (let s = 1; s <= 120; s++) {
+                resetSparSettlements();
+                const r = settleSpar(input({ mode, seed: s, opp: adultChild }), quotaCounter());
+                assert.isTrue(r.injury === null, `${mode} seed ${s} 成年子女不應受傷`);
+            }
+        }
+        let hurt = 0;
+        for (let s = 1; s <= 200; s++) {
+            resetSparSettlements();
+            const r = settleSpar(input({ mode: 'serious', seed: s, opp: { ...weak, stage: 'adult' } }), quotaCounter());
+            if (r.injury) hurt += 1;
+        }
+        assert.isTrue(hurt > 0, '非子女的成年輸方應該有機會受傷，否則免傷測試失去意義');
+    });
+
+    suite.test('名冊子嗣標記會帶進切磋候選（isChild）', () => {
+        const c = sparCandidateOf({ id: 'kid', name: '小子', str: 30, int: 30, age: 30, isChild: true }, deriveGeneralStage);
+        assert.isTrue(c.general.isChild === true);
+        const plain = sparCandidateOf({ id: 'old', name: '老將', str: 60, int: 60, age: 30 }, deriveGeneralStage);
+        assert.isFalse(plain.general.isChild === true);
+    });
+
+    suite.test('接受率夾在 0～1；三級分界正確', () => {
+        assert.equals(1, sparAcceptRate(90, 0.5));
+        assert.equals(0, sparAcceptRate(0, -0.2));
+        assert.equals('high', sparAcceptLevel(0.6));
+        assert.equals('mid', sparAcceptLevel(0.3));
+        assert.equals('low', sparAcceptLevel(0.29));
+    });
+
+    suite.test('輕傷機率文字不硬寫 10%：後備字帶 {0}，由係數代入', () => {
+        const body = DUEL_SPAR_ZH['life.qduel.mode.body'];
+        assert.isTrue(body.indexOf('{0}') >= 0);
+        assert.isTrue(body.indexOf('10%') < 0);
     });
 
     return suite;

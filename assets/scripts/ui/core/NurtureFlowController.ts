@@ -797,7 +797,7 @@ export class NurtureFlowController {
             const lookup = this._deps.text ?? fallbackBreedText;
             Object.assign(texts, buildDeckTexts(this.deck, this._deckCandidates, lookup, this._ancestorUids()));
             if (guestOnly) texts.deckHint = `家中沒有教官，由客卿名儒（水鏡先生）任教${showGuide ? '；也可以點「去教官池抽教官」' : ''}`;
-            else if (showGuide) texts.deckHint = '沒有可用教官：點「去教官池抽教官」，或讓武將 65 歲退役轉教官';
+            else if (showGuide) texts.deckHint = '沒有可用教官：點「去教官池抽教官」，或讓武將 60 歲起退役轉教官';
             for (let i = 0; i < MENTOR_DECK_SIZE; i++) enabled[`btnDeckSlot${i}`] = this._deckCandidates.length > 0;
             Object.assign(texts, buildSlotTexts(child, null, lookup));
             return { mode: 'start', childId: child.id, texts, actives, enabled };
@@ -988,7 +988,7 @@ function buildDeckTexts(deck: MentorDeck, candidates: readonly MentorCard[], t: 
     }
     texts.deckHint = candidates.length > 0
         ? `教官編成 ${filled} / ${MENTOR_DECK_SIZE}：點格子輪換（可用教官 ${candidates.length} 位）`
-        : '沒有可用教官：到轉蛋「教官池」用教官券抽教官，或讓武將 65 歲退役轉教官';
+        : '沒有可用教官：到轉蛋「教官池」用教官券抽教官，或讓武將 60 歲起退役轉教官';
     return texts;
 }
 

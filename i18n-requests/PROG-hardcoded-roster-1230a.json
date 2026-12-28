@@ -598,7 +598,7 @@
     },
     {
       "key": "ui.roster.retire.none",
-      "zhTW": "自有名冊沒有可退役的武將（65 歲起）",
+      "zhTW": "自有名冊沒有可退役的武將（60 歲起）",
       "screen": "general_roster",
       "maxWidth": 27.0,
       "note": "退役列：沒有可退役武將時的說明。"
