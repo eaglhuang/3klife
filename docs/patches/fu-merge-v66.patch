@@ -1,0 +1,322 @@
+diff --git a/assets/scripts/core/services/PlayerSaveService.ts b/assets/scripts/core/services/PlayerSaveService.ts
+index ad304d129..213b9bff4 100644
+--- a/assets/scripts/core/services/PlayerSaveService.ts
++++ b/assets/scripts/core/services/PlayerSaveService.ts
+@@ -100,0 +101 @@ import { migratePlayerSaveRaw } from '../storage/PlayerSaveMigrations';
++import { migrateFuMergeStores } from '../storage/FuMergeMigration';
+@@ -1411,0 +1413,2 @@ export class PlayerSaveService {
++        // 傅肜併傅彤：快照外的儲存跟著併（別的分頁寫過、本分頁停存時不動）
++        if (snapshot && await this.writable()) await migrateFuMergeStores(this._adapter, snapshot.gameTime?.currentYear ?? 0);
+diff --git a/assets/scripts/core/storage/FuMergeMigration.ts b/assets/scripts/core/storage/FuMergeMigration.ts
+index e1b724b56..e3f036b1c 100644
+--- a/assets/scripts/core/storage/FuMergeMigration.ts
++++ b/assets/scripts/core/storage/FuMergeMigration.ts
+@@ -4,4 +4,2 @@
+- * 總開關預設關。開啟前還有沒處理的儲存（見 FU_MERGE_BLOCKERS），清空之前不可開。
+- * 不升版號、不加欄位、重跑結果不變。
+- * 原則：只改「這是哪位武將」的欄位（整個字串等於舊 id，或 | # __ 分隔的一段等於舊 id）；
+- * tally-death-…、mentor-…、child-… 這類複合代號是物件自己的編號，不改。
++ * 不升版號、不加欄位、重跑結果不變。整份存檔（含索引編碼欄位）與快照外的儲存都改；
++ * 只有待上傳命令原文（commandOutbox、sync.action-log）原樣保留。
+@@ -10 +8,6 @@
+-export let FU_MERGE_ENABLED = false;
++import { decodeLordDeeds, decodeLordDict, encodeLordDeeds, encodeLordDict, LORD_DEEDS_PER_GENERAL } from '../../shared/LordDeedsCodec';
++import { mergeLordSummaries } from '../../shared/LordDeedsStore';
++import { lifeDictStamp } from '../../shared/LifeProfileStore';
++import { decodeLifeProfile, encodeLifeProfile, type LifeProfile } from '../../shared/LifeProfileCodec';
++
++export let FU_MERGE_ENABLED = true;
+@@ -15,7 +17,0 @@ export function setFuMergeForTest(on: boolean): void { FU_MERGE_ENABLED = on; }
+-/** 開啟前必須處理完的儲存 */
+-export const FU_MERGE_BLOCKERS: readonly string[] = [
+-    '索引編碼的欄位（主公事蹟與其字典、人物小傳）：要解碼重編',
+-    '快照外：mentor_cards（教官卡）、spirit_cards、generals_archive_l5、compact_ancestors、pending_delete_queue',
+-    '快照外：generals_active、generals_active_ids',
+-];
+-
+@@ -29,10 +25,10 @@ const VALUE_MAP: Readonly<Record<string, string>> = {
+-/** 只改清單上的根欄位；沒列的（含有自己編碼的欄位、待上傳命令原文）原樣保留 */
+-const ID_ROOTS = new Set(`leadGeneralId favoriteGeneralIds legendaryMentoringUsedIds firstMeetGeneralIds hallAssignments magistrateUid governanceAssignments
+-economy marketListings groceryMarket generalProductStock prison dynamicRelations relationEventKeys friendships friendshipPairs friendshipActionLog
+-payrollGiftLog salaryLedger swornPacts marriageProposal familySynergy pedigreeProbes hiddenLineageProbes statProbes generalMind lifeSkills
+-idleProposals lifeWishClaimed findInquiries lifeBonds lifeChildren lifeStory lifeGossip streetEvent tallyLoyalty tallyHoldings tallyCards
+-inventoryRecords infusionRecords soulFragments familyState breedingBirthRecords bloodlineChildLedger bloodlineGrowthEvents funState lineage
+-lineageQueue factorFeedbackShownIds pendingLifespanDeaths yearAgingEvents academy lastAcademyGraduate friendBorrowLedger occupancy questState
+-hallAssignLog hallMissions missionSave generalDispatch allyAid tournament offlineInteractionLog sortiePresets nurture gachaMentorJournal
+-rewardMeta itemMeta collectionState storyMeta journalEntries farewellLetters mercenaries femaleSystem femaleSources annualRanking honorWall
+-worldStage worldOfficers worldRulers rivals npcMemory lifeEncounter lifePractice streetEncounter lifeStreetDay`.split(/\s+/));
++/** 待上傳命令原文：原樣保留 */
++const RAW_ROOTS = new Set(['commandOutbox']);
++/** 快照外、跟著存檔走的儲存 */
++export const FU_MERGE_STORE_KEYS: readonly string[] = [
++    'generals_active', 'generals_active_ids', 'mentor_cards', 'spirit_cards', 'generals_archive_l5', 'compact_ancestors', 'pending_delete_queue',
++    'branch_summaries', 'compaction_log', 'rollup_history', 'breeding_quota_records', 'battle_logs_recent', 'battle_logs_quarterly',
++];
++const LORD_ROOTS = ['lordDict', 'lordDeeds', 'lordSum', 'lifeProfile'];
++/** 兩人都在字典裡時，傅肜原本那格改放這個記號：其他編號不用動 */
++const TOMB = '~fu-merged';
+@@ -52,0 +49,9 @@ const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.i
++/** 改名後會撞到另一個既有物件代號的複合字串（例如兩張 tally-death-…-4），加尾碼分開 */
++let collisions: ReadonlyMap<string, string> = new Map();
++
++function plainRename(text: string): string {
++    return text.split(FROM).join(TO).split('FU_SHOU').join('FU_TONG').split('傅肜').join('傅彤');
++}
++
++const hasOld = (text: string): boolean => text.includes(FROM) || text.includes('FU_SHOU') || text.includes('傅肜');
++
+@@ -55,2 +60,21 @@ function renameText(text: string): string {
+-    if (!text.includes(FROM)) return text;
+-    return text.split(/(\||#|__)/).map((part) => (part === FROM ? TO : part)).join('');
++    if (!hasOld(text)) return text;
++    return collisions.get(text) ?? plainRename(text);
++}
++
++function findCollisions(value: unknown): Map<string, string> {
++    const all = new Set<string>();
++    const walk = (v: unknown): void => {
++        if (typeof v === 'string') all.add(v);
++        else if (Array.isArray(v)) v.forEach(walk);
++        else if (isObj(v)) for (const [k, x] of Object.entries(v)) { all.add(k); walk(x); }
++    };
++    walk(value);
++    const out = new Map<string, string>();
++    for (const text of all) {
++        if (!hasOld(text) || Object.prototype.hasOwnProperty.call(VALUE_MAP, text)) continue;
++        // 整段就是舊 id 的（指向這位武將）本來就該併；只有物件自己的編號要避開
++        if (text.split(/(\||#|__|:)/).includes(FROM)) continue;
++        const next = plainRename(text);
++        if (next !== text && all.has(next)) out.set(text, `${next}~m`);
++    }
++    return out;
+@@ -100,8 +124 @@ function asTong(entry: Obj): Obj {
+-    const out = rewrite(entry, false) as Obj;
+-    const retext = (v: unknown): unknown => {
+-        if (typeof v === 'string') return v.split('傅肜').join('傅彤');
+-        if (Array.isArray(v)) return v.map(retext);
+-        if (!isObj(v)) return v;
+-        return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, retext(x)]));
+-    };
+-    const named = retext(out) as Obj;
++    const named = rewrite(entry, false) as Obj;
+@@ -137,2 +154,4 @@ function mergeRoster(roster: unknown[]): unknown[] {
+-    let merged = tong;
+-    for (const other of shou) {
++    // 一位已逝、一位在世：以在世的那筆為底，免得合併後人沒了
++    const aliveShou = tong.status === 'dead' ? shou.findIndex((g) => g.status !== 'dead') : -1;
++    let merged = aliveShou >= 0 ? shou[aliveShou] : tong;
++    for (const other of aliveShou >= 0 ? [tong, ...shou.filter((_, i) => i !== aliveShou)] : shou) {
+@@ -161,0 +181,122 @@ function unequipClashes(records: unknown[]): unknown[] {
++/** 主公事蹟／人物小傳：解碼、改指向傅彤、重新編碼 */
++function mergeLordFields(raw: Obj): Obj {
++    const state = Object.fromEntries(LORD_ROOTS.filter((k) => raw[k] !== undefined).map((k) => [k, raw[k]])) as Obj;
++    const dict = decodeLordDict(state.lordDict);
++    const ids = dict.readable ? dict.ids : [];
++    const from = ids.indexOf(FROM);
++    const to = ids.indexOf(TO);
++    const newIds = ids.map((id, i) => (i === from && to >= 0 ? TOMB : renameText(id)));
++    const out: Obj = {};
++    if (state.lordDict !== undefined) out.lordDict = dict.readable && ids.some(hasOld) ? encodeLordDict(newIds) : state.lordDict;
++    const moveKeys = (map: unknown, each: (value: string, id: string) => string, join: (a: string, b: string) => string | null): Obj => {
++        const next: Obj = {};
++        const entries = Object.entries(isObj(map) ? map : {}).sort((a, b) => Number(hasOld(a[0])) - Number(hasOld(b[0])));
++        for (const [id, value] of entries) {
++            let key = renameText(id);
++            const item = each(value as string, id);
++            if (next[key] !== undefined) {
++                const joined = key.includes('~kept') ? null : join(next[key] as string, item);
++                if (joined !== null) { next[key] = joined; continue; }
++                const base = key.split('~kept')[0];
++                let n = 1;
++                while (next[`${base}~kept${n}`] !== undefined) n++;
++                key = `${base}~kept${n}`;
++            }
++            next[key] = item;
++        }
++        return next;
++    };
++    if (state.lordDeeds !== undefined) {
++        out.lordDeeds = moveKeys(state.lordDeeds, (value, id) => {
++            if (id.includes('~kept') || !dict.readable) return value;
++            const d = decodeLordDeeds(value, ids);
++            if (!d.readable || !d.records.some((r) => hasOld(r.target))) return value;
++            return encodeLordDeeds(d.firstSeq, d.records.map((r) => ({ ...r, target: r.target === FROM ? TO : renameText(r.target) })), newIds);
++        }, (a, b) => {
++            const x = decodeLordDeeds(a, newIds);
++            const y = decodeLordDeeds(b, newIds);
++            if (!x.readable || !y.readable) return null;
++            const records = x.records.concat(y.records).sort((p, q) => p.season - q.season || p.minute - q.minute).slice(-LORD_DEEDS_PER_GENERAL);
++            const end = Math.max(x.firstSeq + x.records.length, y.firstSeq + y.records.length);
++            return encodeLordDeeds(Math.max(0, end - records.length), records, newIds);
++        });
++    }
++    if (state.lordSum !== undefined) out.lordSum = moveKeys(state.lordSum, (value) => value, mergeLordSummaries);
++    if (isObj(state.lifeProfile)) out.lifeProfile = mergeLife(state.lifeProfile, ids, newIds, from, to);
++    return out;
++}
++
++function mergeLife(save: Obj, ids: readonly string[], newIds: readonly string[], from: number, to: number): Obj {
++    const out: Obj = { ...save };
++    const stamp = typeof save.d === 'string' ? save.d : '';
++    const len = parseInt(stamp.split('.')[0], 36);
++    const fresh = Number.isInteger(len) && len >= 0 && len <= ids.length && lifeDictStamp(ids.slice(0, len)) === stamp;
++    if (fresh) out.d = lifeDictStamp(newIds.slice(0, len));
++    const index = (code: string): string => (to >= 0 && from >= 0 && parseInt(code, 36) === from ? to.toString(36) : code);
++    const remap = (text: unknown, fields: number): unknown => (typeof text !== 'string' || !fresh ? text
++        : text.split(',').map((item) => item.split('.').map((f, i) => (i < fields ? index(f) : f)).join('.')).join(','));
++    if (save.e !== undefined) out.e = remap(save.e, 2);
++    if (save.n !== undefined) out.n = remap(save.n, 1);
++    if (isObj(save.p)) {
++        const next: Obj = {};
++        const entries = Object.entries(save.p).sort((a, b) => Number(hasOld(a[0])) - Number(hasOld(b[0])));
++        for (const [id, value] of entries) {
++            const key = renameText(id);
++            const decoded = fresh && !id.includes('~kept') ? decodeLifeProfile(value, ids) : null;
++            let item = value as string;
++            if (decoded) {
++                const target = (t: string): string => (t === '' ? t : t === FROM ? TO : renameText(t));
++                decoded.relations = decoded.relations.map((r) => ({ ...r, target: target(r.target) })).filter((r) => r.target !== key);
++                decoded.events = decoded.events.map((e) => ({ ...e, target: target(e.target ?? '') }));
++                const prior = next[key] === undefined ? null : decodeLifeProfile(next[key], newIds);
++                item = encodeLifeProfile(prior ? joinProfiles(prior, decoded) : decoded, newIds);
++            } else if (next[key] !== undefined) continue;
++            next[key] = item;
++        }
++        out.p = next;
++    }
++    return out;
++}
++
++function joinProfiles(a: LifeProfile, b: LifeProfile): LifeProfile {
++    const rank = { fine: 2, mid: 1, coarse: 0 };
++    const places = new Map(a.places.map((p) => [p.id, p.count]));
++    for (const p of b.places) places.set(p.id, (places.get(p.id) ?? 0) + p.count);
++    const traits = { ...a.traits };
++    for (const key of Object.keys(traits) as (keyof typeof traits)[]) if (Math.abs(b.traits[key] ?? 0) > Math.abs(traits[key] ?? 0)) traits[key] = b.traits[key];
++    const have = new Set(a.relations.map((r) => `${r.target}|${r.kind}`));
++    const unknown = union(a.unknownEvents ?? [], b.unknownEvents ?? []) as NonNullable<LifeProfile['unknownEvents']>;
++    return {
++        ...a,
++        tier: rank[b.tier] > rank[a.tier] ? b.tier : a.tier,
++        job: a.job || b.job,
++        traits,
++        places: Array.from(places).map(([id, count]) => ({ id, count })),
++        skills: union(a.skills, b.skills) as string[],
++        relations: a.relations.concat(b.relations.filter((r) => !have.has(`${r.target}|${r.kind}`))),
++        events: union(a.events, b.events) as LifeProfile['events'],
++        ...(unknown.length ? { unknownEvents: unknown } : {}),
++    };
++}
++
++/** 兩邊都有傅肜傅彤時，敵方勢力名冊不可出現重複或和我方重複的人 */
++function dropDoubleOfficers(rivals: unknown, mine: boolean): unknown {
++    if (!isObj(rivals) || !Array.isArray(rivals.nations)) return rivals;
++    let seen = mine;
++    return {
++        ...rivals,
++        nations: rivals.nations.map((n) => {
++            if (!isObj(n) || !isObj(n.officerRoster) || !Array.isArray(n.officerRoster.officers)) return n;
++            const officers = n.officerRoster.officers.filter((o) => {
++                if (!isObj(o) || o.generalId !== TO) return true;
++                const keep = !seen;
++                seen = true;
++                return keep;
++            });
++            return { ...n, officerRoster: { ...n.officerRoster, officers } };
++        }),
++    };
++}
++
++const mentions = (value: unknown): boolean => hasOld(JSON.stringify(value) ?? '');
++
+@@ -164,2 +305,6 @@ export function migrateFuMerge(raw: Record<string, unknown>): Record<string, unk
+-    const text = JSON.stringify(raw);
+-    if (!text.includes(FROM) && !text.includes('FU_SHOU')) return raw;
++    const scan = Object.fromEntries(Object.entries(raw).filter(([k]) => !RAW_ROOTS.has(k)));
++    const lord = decodeLordDict(raw.lordDict);
++    if (!mentions(scan) && !lord.ids.some(hasOld)) return raw;
++    collisions = findCollisions(scan);
++    const hadBoth = (Array.isArray(raw.roster) ? raw.roster : []).some((g) => isObj(g) && (g.id === FROM || g.id === TO));
++    const fields = mergeLordFields(raw);
+@@ -168,2 +313,3 @@ export function migrateFuMerge(raw: Record<string, unknown>): Record<string, unk
+-        if (root === 'roster' && Array.isArray(value)) out[root] = mergeRoster(value);
+-        else if (!ID_ROOTS.has(root)) out[root] = value;
++        if (RAW_ROOTS.has(root)) out[root] = value;
++        else if (LORD_ROOTS.includes(root)) out[root] = fields[root] ?? value;
++        else if (root === 'roster' && Array.isArray(value)) out[root] = mergeRoster(value);
+@@ -172,0 +319,2 @@ export function migrateFuMerge(raw: Record<string, unknown>): Record<string, unk
++    if (out.rivals !== undefined && mentions(raw.rivals)) out.rivals = dropDoubleOfficers(out.rivals, hadBoth);
++    collisions = new Map();
+@@ -174,0 +323,19 @@ export function migrateFuMerge(raw: Record<string, unknown>): Record<string, unk
++
++/** 快照外的儲存：讀檔時併一次；沒有舊 id 的不寫回 */
++export async function migrateFuMergeStores(store: {
++    get<T>(key: string): Promise<T | null>;
++    set<T>(key: string, value: T): Promise<void>;
++}, year = 0): Promise<void> {
++    if (!FU_MERGE_ENABLED) return;
++    // 冷封存依年、季分鍵
++    const cold: string[] = [];
++    for (let y = 1; y <= year; y++) for (let q = 1; q <= 4; q++) cold.push(`cold_archive_season_${y}_Q${q}`);
++    for (const key of FU_MERGE_STORE_KEYS.concat(cold)) {
++        const value = await store.get<unknown>(key);
++        if (value === null || value === undefined || !mentions(value)) continue;
++        collisions = findCollisions(value);
++        const next = key === 'generals_active' && Array.isArray(value) ? mergeRoster(value) : rewrite(value, false);
++        collisions = new Map();
++        await store.set(key, next);
++    }
++}
+diff --git a/assets/scripts/shared/LifeProfileStore.ts b/assets/scripts/shared/LifeProfileStore.ts
+index 0df8d4233..6fc6d0558 100644
+--- a/assets/scripts/shared/LifeProfileStore.ts
++++ b/assets/scripts/shared/LifeProfileStore.ts
+@@ -78,0 +79,5 @@ const stampOf = (ids: readonly string[]): string => `${ids.length.toString(36)}.
++/** 字典戳記（改字典內容的轉換要跟著重蓋） */
++export function lifeDictStamp(ids: readonly string[]): string {
++    return stampOf(ids);
++}
++
+diff --git a/assets/scripts/shared/LordDeedsStore.ts b/assets/scripts/shared/LordDeedsStore.ts
+index 0fa6b91f0..791b163c6 100644
+--- a/assets/scripts/shared/LordDeedsStore.ts
++++ b/assets/scripts/shared/LordDeedsStore.ts
+@@ -181,0 +182,18 @@ function encodeSummary(s: Omit<ParsedSummary, 'readable'>): string {
++/** 兩筆總結併成一筆（傅肜併傅彤用）；讀不懂回 null */
++export function mergeLordSummaries(a: string, b: string): string | null {
++    const x = parseSummary(a);
++    const y = parseSummary(b);
++    if (!x.readable || !y.readable) return null;
++    const actions = new Map(x.actions);
++    for (const [kind, v] of y.actions) {
++        const u = actions.get(kind);
++        if (!u) { actions.set(kind, v); continue; }
++        const first = u.firstSeason - v.firstSeason || u.firstMinute - v.firstMinute;
++        const last = u.lastSeason - v.lastSeason || u.lastMinute - v.lastMinute;
++        const f = first <= 0 ? u : v;
++        const l = last >= 0 ? u : v;
++        actions.set(kind, { kind, count: u.count + v.count, firstSeason: f.firstSeason, firstMinute: f.firstMinute, lastSeason: l.lastSeason, lastMinute: l.lastMinute });
++    }
++    return encodeSummary({ stay: x.stay + y.stay, lastDay: Math.max(x.lastDay, y.lastDay), cur: Math.max(x.cur, y.cur), max: Math.max(x.max, y.max), actions });
++}
++
+diff --git a/assets/scripts/ui/coreux/AcademyMobileArt.ts b/assets/scripts/ui/coreux/AcademyMobileArt.ts
+index de9f4dbb5..a0fe1eec2 100644
+--- a/assets/scripts/ui/coreux/AcademyMobileArt.ts
++++ b/assets/scripts/ui/coreux/AcademyMobileArt.ts
+@@ -95 +95 @@ export const MODEST_STUDENT_PORTRAIT_IDS: readonly string[] = [
+-    'fei-guan', 'fei-shi', 'fei-yi', 'fu-shou', 'fu-tong', 'gan-ning', 'gao-gan', 'gao-lan',
++    'fei-guan', 'fei-shi', 'fei-yi', 'fu-tong', 'gan-ning', 'gao-gan', 'gao-lan',
+diff --git a/tools_node/add-generals-batch2.js b/tools_node/add-generals-batch2.js
+index cfa8002ce..a4ba01dfb 100644
+--- a/tools_node/add-generals-batch2.js
++++ b/tools_node/add-generals-batch2.js
+@@ -24 +23,0 @@ const EXTRA_GENERALS = [
+-  { id: "fu-shou", name: "傅肜", faction: "shu", str: 72, int: 48, lea: 62, pol: 40, cha: 55, luk: 45, ep: 55, gender: "男", role: "Combat" },
+diff --git a/tools_node/api-bypass-baseline.json b/tools_node/api-bypass-baseline.json
+index 0112139d1..3f5df6142 100644
+--- a/tools_node/api-bypass-baseline.json
++++ b/tools_node/api-bypass-baseline.json
+@@ -18 +18 @@
+-      "reason": "讀檔時搬舊存檔的戰法（傅肜併傅彤，總開關預設關；總 PM 12/28 核准）"
++      "reason": "讀檔時搬舊存檔的戰法（傅肜併傅彤，總 PM 12/28 核准）"
