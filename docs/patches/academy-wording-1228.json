@@ -1,0 +1,286 @@
+{
+  "task": "academy-wording-1228",
+  "note": "學府賭博字詞改寫；只換文字，數值與玩法不變",
+  "requests": [
+    {
+      "key": "ui.academy.gamble.rumor.gamble.label",
+      "zhTW": "押題拚一把",
+      "screen": "academy",
+      "maxWidth": 12,
+      "note": "學府冒險事件，改去賭博字詞"
+    },
+    {
+      "key": "ui.academy.gamble.cricket.gamble.label",
+      "zhTW": "讓蟋蟀上場",
+      "screen": "academy",
+      "maxWidth": 12,
+      "note": "學府冒險事件，改去賭博字詞"
+    },
+    {
+      "key": "ui.academy.gamble.chess_bet.gamble.label",
+      "zhTW": "放手強攻，殺到底",
+      "screen": "academy",
+      "maxWidth": 18,
+      "note": "學府冒險事件，改去賭博字詞"
+    },
+    {
+      "key": "ui.academy.gamble.chess_bet.line",
+      "zhTW": "老棋士把棋盤推到你面前，笑咪咪地說：「下一盤，輸的負責泡茶。」",
+      "screen": "academy",
+      "maxWidth": 70,
+      "note": "學府冒險事件，改去賭博字詞"
+    },
+    {
+      "key": "ui.academy.gamble.narration.win.1",
+      "zhTW": "成功了！你的眼睛亮得像燈籠，旁邊的人都看呆了。",
+      "screen": "academy",
+      "maxWidth": 56,
+      "note": "學府冒險事件，改去賭博字詞"
+    },
+    {
+      "key": "ui.academy.gamble.narration.win.3",
+      "zhTW": "四周一片驚呼，你放膽往前一步，笑得像個小財神。",
+      "screen": "academy",
+      "maxWidth": 56,
+      "note": "學府冒險事件，改去賭博字詞"
+    },
+    {
+      "key": "ui.academy.gamble.narration.lose.1",
+      "zhTW": "沒成。你摸摸口袋，只剩一顆鈕扣叮噹作響。",
+      "screen": "academy",
+      "maxWidth": 56,
+      "note": "學府冒險事件，改去賭博字詞"
+    },
+    {
+      "key": "ui.academy.gamble.narration.lose.2",
+      "zhTW": "運氣像被狗叼走，這一回敗得連渣都不剩。",
+      "screen": "academy",
+      "maxWidth": 56,
+      "note": "學府冒險事件，改去賭博字詞"
+    },
+    {
+      "key": "ui.academy.gamble.narration.lose.3",
+      "zhTW": "你還來不及哀號，場面已經收拾得乾乾淨淨。",
+      "screen": "academy",
+      "maxWidth": 56,
+      "note": "學府冒險事件，改去賭博字詞"
+    },
+    {
+      "key": "ui.academy.gamble.narration.lose.5",
+      "zhTW": "全盤落空，你默默告訴自己：下次一定，下次一定。",
+      "screen": "academy",
+      "maxWidth": 56,
+      "note": "學府冒險事件，改去賭博字詞"
+    },
+    {
+      "key": "ui.academy.gamble.narration.lose.6",
+      "zhTW": "旁人拍拍你的肩說「下次再來」，你只能擠出一個苦笑。",
+      "screen": "academy",
+      "maxWidth": 56,
+      "note": "學府冒險事件，改去賭博字詞"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_AUTUMN_KITE.a",
+      "zhTW": "拚一把放高風箏（六成衝天，四成斷線）",
+      "screen": "academy",
+      "maxWidth": 52,
+      "note": "季事件；六成等機率數值不變"
+    },
+    {
+      "key": "ui.academy.season_event.SE_AUTUMN_KITE.opt_1",
+      "zhTW": "拚一把放高風箏（六成衝天，四成斷線）",
+      "screen": "academy",
+      "maxWidth": 52,
+      "note": "季事件；六成等機率數值不變"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_AUTUMN_HARVEST_DUTY.a",
+      "zhTW": "拚一把扛下全部麻袋（七成變壯，三成閃到腰）",
+      "screen": "academy",
+      "maxWidth": 52,
+      "note": "季事件；六成等機率數值不變"
+    },
+    {
+      "key": "ui.academy.season_event.SE_AUTUMN_HARVEST_DUTY.opt_1",
+      "zhTW": "拚一把扛下全部麻袋（七成變壯，三成閃到腰）",
+      "screen": "academy",
+      "maxWidth": 52,
+      "note": "季事件；六成等機率數值不變"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_AUTUMN_CRAB_FEAST.a",
+      "zhTW": "拚一把搶最大隻螃蟹（五成到手，五成被夾）",
+      "screen": "academy",
+      "maxWidth": 52,
+      "note": "季事件；六成等機率數值不變"
+    },
+    {
+      "key": "ui.academy.season_event.SE_AUTUMN_CRAB_FEAST.opt_1",
+      "zhTW": "拚一把搶最大隻螃蟹（五成到手，五成被夾）",
+      "screen": "academy",
+      "maxWidth": 52,
+      "note": "季事件；六成等機率數值不變"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_WINTER_SNOW_SHOVEL.a",
+      "zhTW": "拚一把包下整條街的雪（六成大力士，四成累趴）",
+      "screen": "academy",
+      "maxWidth": 52,
+      "note": "季事件；六成等機率數值不變"
+    },
+    {
+      "key": "ui.academy.season_event.SE_WINTER_SNOW_SHOVEL.opt_1",
+      "zhTW": "拚一把包下整條街的雪（六成大力士，四成累趴）",
+      "screen": "academy",
+      "maxWidth": 52,
+      "note": "季事件；六成等機率數值不變"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_WINTER_FROZEN_INK.a",
+      "zhTW": "拚一把用冰碴磨墨寫大字（五成神來之筆，五成滿手墨）",
+      "screen": "academy",
+      "maxWidth": 52,
+      "note": "季事件；六成等機率數值不變"
+    },
+    {
+      "key": "ui.academy.season_event.SE_WINTER_FROZEN_INK.opt_1",
+      "zhTW": "拚一把用冰碴磨墨寫大字（五成神來之筆，五成滿手墨）",
+      "screen": "academy",
+      "maxWidth": 52,
+      "note": "季事件；六成等機率數值不變"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_WINTER_ICE_SLIDE.a",
+      "zhTW": "拚一把表演溜冰絕活（六成全場喝采，四成摔進冰窟）",
+      "screen": "academy",
+      "maxWidth": 52,
+      "note": "季事件；六成等機率數值不變"
+    },
+    {
+      "key": "ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_1",
+      "zhTW": "拚一把表演溜冰絕活（六成全場喝采，四成摔進冰窟）",
+      "screen": "academy",
+      "maxWidth": 52,
+      "note": "季事件；六成等機率數值不變"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_GAMBLE_DICE_SUPPER.title",
+      "zhTW": "同學約你比投壺，看誰先吃到宵夜",
+      "screen": "academy",
+      "maxWidth": 52,
+      "note": "季事件；六成等機率數值不變"
+    },
+    {
+      "key": "ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.title",
+      "zhTW": "同學約你比投壺，看誰先吃到宵夜",
+      "screen": "academy",
+      "maxWidth": 52,
+      "note": "季事件；六成等機率數值不變"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_GAMBLE_DICE_SUPPER.a",
+      "zhTW": "跟他比！（五成吃到撐，五成請到破產）",
+      "screen": "academy",
+      "maxWidth": 52,
+      "note": "季事件；六成等機率數值不變"
+    },
+    {
+      "key": "ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.opt_1",
+      "zhTW": "跟他比！（五成吃到撐，五成請到破產）",
+      "screen": "academy",
+      "maxWidth": 52,
+      "note": "季事件；六成等機率數值不變"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.title",
+      "zhTW": "同學的蟋蟀要出戰，拉你助陣",
+      "screen": "academy",
+      "maxWidth": 52,
+      "note": "季事件；六成等機率數值不變"
+    },
+    {
+      "key": "ui.academy.season_event.SE_GAMBLE_CRICKET_BET.title",
+      "zhTW": "同學的蟋蟀要出戰，拉你助陣",
+      "screen": "academy",
+      "maxWidth": 52,
+      "note": "季事件；六成等機率數值不變"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.a",
+      "zhTW": "挺牠到底！（四成翻倍，六成認賠）",
+      "screen": "academy",
+      "maxWidth": 52,
+      "note": "季事件；六成等機率數值不變"
+    },
+    {
+      "key": "ui.academy.season_event.SE_GAMBLE_CRICKET_BET.opt_1",
+      "zhTW": "挺牠到底！（四成翻倍，六成認賠）",
+      "screen": "academy",
+      "maxWidth": 52,
+      "note": "季事件；六成等機率數值不變"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_GAMBLE_CRICKET_BET.b",
+      "zhTW": "當公正裁判，兩邊不幫",
+      "screen": "academy",
+      "maxWidth": 52,
+      "note": "季事件；六成等機率數值不變"
+    },
+    {
+      "key": "ui.academy.season_event.SE_GAMBLE_CRICKET_BET.opt_2",
+      "zhTW": "當公正裁判，兩邊不幫",
+      "screen": "academy",
+      "maxWidth": 52,
+      "note": "季事件；六成等機率數值不變"
+    },
+    {
+      "key": "ui.academy.affix.risk_taker.desc",
+      "zhTW": "冒險大成功機率 +20%，但受傷機率 +20%。",
+      "screen": "academy",
+      "maxWidth": 70,
+      "note": "詞綴／挑戰說明；數值不變"
+    },
+    {
+      "key": "ui.academy.affix.gambler_luck.name",
+      "zhTW": "鴻運當頭",
+      "screen": "academy",
+      "maxWidth": 20,
+      "note": "詞綴／挑戰說明；數值不變"
+    },
+    {
+      "key": "ui.academy.affix.gambler_luck.desc",
+      "zhTW": "冒險大成功機率 +20%，但所有課程成長 -20%。",
+      "screen": "academy",
+      "maxWidth": 70,
+      "note": "詞綴／挑戰說明；數值不變"
+    },
+    {
+      "key": "ui.academy.affix.careful_steps.desc",
+      "zhTW": "受傷機率 -20%，但冒險大成功機率 -20%。",
+      "screen": "academy",
+      "maxWidth": 70,
+      "note": "詞綴／挑戰說明；數值不變"
+    },
+    {
+      "key": "ui.academy.affix.gossip_week.desc",
+      "zhTW": "冒險大成功機率 +20%，但休息回復 -20%。整週都在八卦，睡不好。",
+      "screen": "academy",
+      "maxWidth": 70,
+      "note": "詞綴／挑戰說明；數值不變"
+    },
+    {
+      "key": "ui.academy.affix.chl_bad_luck.desc",
+      "zhTW": "冒險大成功機率 -20%，受傷機率 +30%。",
+      "screen": "academy",
+      "maxWidth": 70,
+      "note": "詞綴／挑戰說明；數值不變"
+    },
+    {
+      "key": "ui.academy.challenge.tightrope.desc",
+      "zhTW": "冒險大成功機率 -20%，受傷機率 +15%，膽子大才敢走。",
+      "screen": "academy",
+      "maxWidth": 70,
+      "note": "詞綴／挑戰說明；數值不變"
+    }
+  ]
+}
