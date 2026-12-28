@@ -22,6 +22,7 @@ import { services } from '../../core/managers/ServiceLoader';
 import { activeBattlePhoneFrame, canvasNodeOf, moveToPhoneRect, watchBattlePhoneFrame, type BattlePhoneFrame } from '../core/BattlePhoneFrame';
 import { phoneTallyRects } from '../../core/systems/BattlePhoneLayout';
 import { CardTextLayer } from './CardTextLayer';
+import { loadSpriteWithRetry } from './SpriteLoadRetry';
 import { applyTallyGlow, applyTallySliced, fitTallyFrame, loadTallyCardTheme, loadTallyThemeFrame, toTallyColor as toColor } from './TallyCardPainter';
 import { applyTallyPhoneFace, clearTallyPhoneFace, setTallyPhoneSeal } from './TallyPhoneFace';
 import { CompositePanel } from '../core/CompositePanel';
@@ -205,6 +206,12 @@ export class TigerTallyComposite extends CompositePanel {
     private readonly _cardText = new Map<Node, CardTextLayer>();
     private _textLayer: Node | null = null;
 
+    /** 圖片重試：離場後為 true，之後不再呼叫 load */
+    private _spriteRetryDisposed = false;
+    /** 圖片重試：進行中的等待（id -> 提早結束的函式），離場時一次結束 */
+    private readonly _spriteRetryWaits = new Map<number, () => void>();
+    private _spriteRetrySeq = 0;
+
     /** 文字層：放在卡列的父節點最上面（所有卡之後）；只建一個，重用 */
     private _ensureTextLayer(): Node | null {
         const host = this._cardNodes[0]?.parent?.parent ?? null;
@@ -262,6 +269,7 @@ export class TigerTallyComposite extends CompositePanel {
     }
 
     protected onDestroy(): void {
+        this._cancelSpriteRetries();
         for (let i = 0; i < this._pressTimers.length; i++) this._clearPressTimer(i);
         this._press.dispose();
         this._peekNode?.destroy();
@@ -1290,6 +1298,36 @@ export class TigerTallyComposite extends CompositePanel {
         return this._uniquePaths([data.artResource]);
     }
 
+    /** 圖片載入失敗重試（300／900／2700 毫秒，最多 3 次）；離場（銷毀）後取消，不再重試 */
+    private _loadSpriteWithRetry(load: () => Promise<SpriteFrame | null>): Promise<SpriteFrame | null> {
+        return loadSpriteWithRetry(load, {
+            wait: (ms) => this._waitSpriteRetry(ms),
+            isCancelled: () => this._spriteRetryDisposed || !this.isValid,
+        });
+    }
+
+    private _waitSpriteRetry(ms: number): Promise<void> {
+        return new Promise<void>((resolve) => {
+            const id = ++this._spriteRetrySeq;
+            const timer = setTimeout(() => {
+                this._spriteRetryWaits.delete(id);
+                resolve();
+            }, ms);
+            this._spriteRetryWaits.set(id, () => {
+                clearTimeout(timer);
+                resolve();
+            });
+        });
+    }
+
+    /** 離場時呼叫：未完成的等待立刻結束，之後的重試一律不再發出 */
+    private _cancelSpriteRetries(): void {
+        this._spriteRetryDisposed = true;
+        const pending = [...this._spriteRetryWaits.values()];
+        this._spriteRetryWaits.clear();
+        for (const finish of pending) finish();
+    }
+
     private async _loadSpriteFrameWithFallback(
         slotKey: string,
         preferredPaths: string[],
@@ -1297,13 +1335,13 @@ export class TigerTallyComposite extends CompositePanel {
         preferredLoadOptions?: { preferTextureFallback?: boolean },
     ): Promise<SpriteFrame | null> {
         for (const path of preferredPaths) {
-            const spriteFrame = await services().resource.loadSpriteFrame(path, preferredLoadOptions).catch(() => null);
+            const spriteFrame = await this._loadSpriteWithRetry(() => services().resource.loadSpriteFrame(path, preferredLoadOptions));
             if (spriteFrame) {
                 return spriteFrame;
             }
         }
 
-        const fallbackFrame = await services().resource.loadSpriteFrame(fallbackPath).catch(() => null);
+        const fallbackFrame = await this._loadSpriteWithRetry(() => services().resource.loadSpriteFrame(fallbackPath));
         if (!this.isValid) return null;
         if (fallbackFrame) {
             if (preferredPaths.length > 0) {
