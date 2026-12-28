@@ -27054,12 +27054,56 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "doc_task_7554",
+      "id": "PROG-2-12789",
+      "title": "v66 城況頁、城市經驗升級卡、官員頁（假資料、開關預設關）",
+      "owner": "claude-code-haiku-5-5",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-28",
+      "created_by_agent": "claude-code-haiku-5-5",
+      "started_at": "2026-12-28T10:00:00+08:00",
+      "started_by_agent": "claude-code-haiku-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "v66 城況頁、城市經驗升級卡、官員頁，皆為假資料、開關預設關。已完成範圍（分支 feat/v66-city-ledger-layout）：城況頁、升級卡、官員頁、各城總表。不含：雲端計算、存檔欄位。",
+      "related": [],
+      "depends": [],
+      "acceptance": [],
+      "deliverables": [],
+      "notes": "2026-12-28 | 狀態: in-progress | 驗證: pending | 變更: 開卡＋上鎖 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
     "done": 426,
-    "in_progress": 38,
+    "in_progress": 39,
     "open": 138,
-    "total": 602
+    "total": 603
   }
 }

@@ -1,0 +1,124 @@
+{
+  "task": "city-ledger-layout-v66",
+  "requests": [
+    {
+      "key": "city_ledger.title",
+      "zhTW": "各城總表",
+      "screen": "天下大地圖／各城總表",
+      "maxWidth": 160,
+      "note": "頁首標題"
+    },
+    {
+      "key": "city_ledger.season.spring",
+      "zhTW": "春耕",
+      "screen": "天下大地圖／各城總表",
+      "maxWidth": 60,
+      "note": "季節名，接在「本季：」後"
+    },
+    {
+      "key": "city_ledger.season.summer",
+      "zhTW": "夏長",
+      "screen": "天下大地圖／各城總表",
+      "maxWidth": 60,
+      "note": "季節名，接在「本季：」後"
+    },
+    {
+      "key": "city_ledger.season.autumn",
+      "zhTW": "秋收",
+      "screen": "天下大地圖／各城總表",
+      "maxWidth": 60,
+      "note": "季節名，接在「本季：」後"
+    },
+    {
+      "key": "city_ledger.season.winter",
+      "zhTW": "冬藏",
+      "screen": "天下大地圖／各城總表",
+      "maxWidth": 60,
+      "note": "季節名，接在「本季：」後"
+    },
+    {
+      "key": "city_ledger.season_label",
+      "zhTW": "本季：{0}",
+      "screen": "天下大地圖／各城總表",
+      "maxWidth": 160,
+      "note": "{0} 為季節名，例：本季：秋收"
+    },
+    {
+      "key": "city_ledger.col.pop",
+      "zhTW": "人口",
+      "screen": "天下大地圖／各城總表",
+      "maxWidth": 60,
+      "note": "欄位名：人口"
+    },
+    {
+      "key": "city_ledger.next_estimate",
+      "zhTW": "下季預估（若無天災）",
+      "screen": "天下大地圖／各城總表",
+      "maxWidth": 260,
+      "note": "總計列小字，說明下面數字是預估"
+    },
+    {
+      "key": "city_ledger.troops_value",
+      "zhTW": "兵 {0}",
+      "screen": "天下大地圖／各城總表",
+      "maxWidth": 120,
+      "note": "點開城列後的兵數，{0} 為數字"
+    },
+    {
+      "key": "city_ledger.sort.income",
+      "zhTW": "收入高",
+      "screen": "天下大地圖／各城總表",
+      "maxWidth": 100,
+      "note": "排序鈕"
+    },
+    {
+      "key": "city_ledger.sort.growth",
+      "zhTW": "成長快",
+      "screen": "天下大地圖／各城總表",
+      "maxWidth": 100,
+      "note": "排序鈕"
+    },
+    {
+      "key": "city_ledger.sort.trouble",
+      "zhTW": "有狀況",
+      "screen": "天下大地圖／各城總表",
+      "maxWidth": 100,
+      "note": "排序鈕，有狀況的城排前面"
+    },
+    {
+      "key": "city_ledger.badge.besieged",
+      "zhTW": "被圍",
+      "screen": "天下大地圖／各城總表",
+      "maxWidth": 60,
+      "note": "城列狀況小標"
+    },
+    {
+      "key": "city_ledger.badge.just_taken",
+      "zhTW": "剛打下",
+      "screen": "天下大地圖／各城總表",
+      "maxWidth": 80,
+      "note": "城列狀況小標"
+    },
+    {
+      "key": "city_ledger.badge.no_governor",
+      "zhTW": "沒太守",
+      "screen": "天下大地圖／各城總表",
+      "maxWidth": 80,
+      "note": "城列狀況小標"
+    },
+    {
+      "key": "city_ledger.btn.auto_appoint",
+      "zhTW": "全部自動任命",
+      "screen": "天下大地圖／各城總表",
+      "maxWidth": 200,
+      "note": "底部拇指區大鈕"
+    },
+    {
+      "key": "city_ledger.btn.back",
+      "zhTW": "返回",
+      "screen": "天下大地圖／各城總表",
+      "maxWidth": 60,
+      "note": "已在總表頁，取代總表圓鈕"
+    }
+  ]
+}
