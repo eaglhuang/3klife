@@ -898,7 +898,7 @@ export class BattleUIBridge {
     const relieved = pending.relieved === true || this._reinforceOverlay !== null;
     const result = relieved ? 'player-win' : pending.result;
     try {
-      this._settleRosterBattle(result as BattleResult, pending.cause);
+      this._settleRosterBattle(result as BattleResult, pending.cause, relieved);
       this._feats?.settle(result, relieved, pending.cause);
     } catch (error) { UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 離場結算寫回失敗', error); }
     this._freeRetryActive = false;
@@ -2806,7 +2806,7 @@ export class BattleUIBridge {
     // 首戰要在結算寫回（會把 firstBattleCleared 設成 true）之前判定
     const isFirstBattle = !services().session.firstBattleCleared;
     let details: string[] = [];
-    try { details = this._settleRosterBattle(data.result as BattleResult, data.cause); }
+    try { details = this._settleRosterBattle(data.result as BattleResult, data.cause, relief !== null); }
     catch (error) { UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 戰後結算寫回失敗，仍顯示結果彈窗', error); }
     // 回合用盡而獲勝（教學戰）：補一行說明，免得玩家不知道為什麼突然贏了
     // 依戰果判定（PROG-2-9423）：寫出雙方戰果百分比，玩家才知道差多少
@@ -2955,17 +2955,17 @@ export class BattleUIBridge {
    * 戰鬥結束的寫回。沒走到入帳就離開（免費重打戰敗、缺主將、中途丟錯）時，這裡清掉中途暫存，
    * 否則大廳會一直問要不要接回；有入帳的那條等 recordBattle 完成才清。
    */
-  private _settleRosterBattle(result: BattleResult, cause?: string): string[] {
+  private _settleRosterBattle(result: BattleResult, cause?: string, relieved = false): string[] {
     let handedOff = false;
     try {
-      return this._writeBackBattle(result, cause, () => { handedOff = true; });
+      return this._writeBackBattle(result, cause, () => { handedOff = true; }, relieved);
     } finally {
       // 別的分頁接手時 onBattleSettling 回 false，不清
       if (!handedOff) { const done = this.onBattleSettling?.(); if (done) done(); }
     }
   }
 
-  private _writeBackBattle(result: BattleResult, cause: string | undefined, onRecording: () => void): string[] {
+  private _writeBackBattle(result: BattleResult, cause: string | undefined, onRecording: () => void, relieved: boolean): string[] {
     this._victoryRewards = null;
     this._careerEpBefore = null;
     const actions = this.specialActions.finish(result);
@@ -3019,6 +3019,11 @@ export class BattleUIBridge {
     const victoryRewards = this._computeVictoryRewards(result, cause, fieldSortie);
     this._victoryRewards = victoryRewards;
     const battleOptions = { victoryGrant: victoryRewards ? victoryGrantOf(victoryRewards) : null, battleClaimId: `battle-${this._battleRewardSeed}`, specialActions, sortie, performance: { [pgId]: performance }, stageId, deployedTallyIds, vitalityAfterBattle, hpRatioAfterBattle, stageSalvage: this.ctx.ctrl?.state.stageSalvage, teachingSpirit: this.ctx.teachingSpirit, duelOutcomes: this.duelOutcomes, generalCaptures: this.generalCaptures, encounterEnemyGeneralId: this.ctx.eg?.id ?? null, inBattleFame, defense, lordWar };
+    // 首敗援兵改判勝利（doc_spec_1544 §1）：我方主將只是撤下休整，戰中記下的被擒、單挑陣亡不入帳
+    if (relieved) {
+      battleOptions.generalCaptures = this.generalCaptures.filter((c) => c.capturedFaction !== Faction.Player);
+      battleOptions.duelOutcomes = this.duelOutcomes.map((e) => (e.loser === Faction.Player ? { ...e, killed: false } : e));
+    }
     // 另一個分頁已接走這一場：本頁不入帳（含盟軍結算）
     const settled = this.onBattleSettling?.();
     if (settled === false) {

@@ -32,6 +32,7 @@ import catalogJson from '../../../resources/data/world-stage/world-event-catalog
 import stringsJson from '../../../resources/data/world-stage/world-event-strings.json';
 import generalsJson from '../../../resources/data/world-stage/nation-generals.json';
 import { WORLD_EVENT_PENDING_ZH } from './WorldEventPendingText';
+import { lateWorldEntriesFor, lateWorldEventsFlagged } from './LateWorldEvents';
 
 /** 刺殺致死的文字 key（內文含 {name}） */
 /** 陣亡的白話句（輕鬆寫法，不血腥）：告老還鄉／下落不明二選一 */
@@ -524,7 +525,10 @@ export interface WorldStageSeasonOutput {
 export function runWorldStageSeason(input: WorldStageSeasonInput): WorldStageSeasonOutput {
     const regionByNation = new Map<string, string>();
     for (const [provinceId, ownerId] of Object.entries(input.mapOwners)) if (!regionByNation.has(ownerId)) regionByNation.set(ownerId, provinceId);
-    const directed = directWorldStage({ season: input.season, nations: input.nations, nationNames: input.nationNames, regionOf: (id) => regionByNation.get(id), save: input.save, ...(input.beauty ? { beauty: input.beauty } : {}) });
+    /** 預覽版：?lateWorldEvents=1 才併入第 7～10 年的新事件；沒開或本季不在年份窗內，走原路徑 */
+    const late = lateWorldEventsFlagged() ? lateWorldEntriesFor(input.season) : [];
+    const lateData = late.length > 0 ? { ...loadWorldStageData(), catalog: [...loadWorldStageData().catalog, ...normalizeCatalog({ events: late })] } : undefined;
+    const directed = directWorldStage({ season: input.season, nations: input.nations, nationNames: input.nationNames, regionOf: (id) => regionByNation.get(id), save: input.save, ...(input.beauty ? { beauty: input.beauty } : {}), ...(lateData ? { data: lateData } : {}) });
     const marriages = rollSeasonLordMarriages(input.season, input.nations, loadWorldStageData());
     const drawn = [...directed.events, ...marriages];
     const inputs = input.revise ? [...input.revise(drawn)] : drawn;
