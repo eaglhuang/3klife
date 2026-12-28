@@ -65,6 +65,8 @@ export interface RedLetterSegmentEntry {
     /** 以下為網頁日常段落才有的欄位（舊資料沒有就不限） */
     season?: RedLetterSeason | 'any';
     trustRange?: [number, number];
+    /** 當季有待提的重大事件（input.major）時不選此段（例：冷淡句「沒什麼特別的事」） */
+    noWhenMajor?: boolean;
     /** 可接在哪些語氣之後（取代 toneCompat 的逐段判斷） */
     canFollowTones?: string[];
     /** memory 槽：此段對應的往事（沒有則任一往事皆可） */
@@ -706,6 +708,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         const baseOk = (s: RedLetterSegmentEntry): boolean => {
             if (!attOk(s)) return false;
             if (!needsOk(s) || !seasonOk(s) || !trustOk(s)) return false;
+            if (s.noWhenMajor && major) return false;
             if (recentIds.has(s.id)) return false;
             if (topicBlocked(s.text) && !(slot === 'status' && pendingUnmentioned)) return false;
             if (s.tone === 'tender' && trust < tenderMin) return false;
@@ -719,7 +722,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         // 回法在信首：信首之後的開頭段要接得上回法的語氣，否則這句回法不放（避免整封拼不出開頭）
         // 與開頭段的 baseOk 同條件（態度、季節、信任、近用、話題、語氣），只差語氣鏈接的是回法語氣
         const openAfter = (tone: RedLetterTone): boolean => people.open.some((o) => isLive(o) && attOk(o) && seasonOk(o) && trustOk(o)
-            && !recentIds.has(o.id) && !topicBlocked(o.text) && !(o.tone === 'tender' && trust < tenderMin)
+            && !(o.noWhenMajor && major) && !recentIds.has(o.id) && !topicBlocked(o.text) && !(o.tone === 'tender' && trust < tenderMin)
             && !hasWrongSeasonWord(o.text, situation.season, content.segments.seasonWords)
             && !(situation.mood === 'low' && o.tone === 'lively')
             && canFollowTone(content, tone, o));

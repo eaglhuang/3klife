@@ -328,6 +328,21 @@ export function createRedLetterAttitudeSuite(): TestSuite {
         }
     });
 
+    suite.test('冷淡句「沒什麼特別的事」：有當季大事時不選；無大事時可選（多種子）', () => {
+        const SENT_ID = 'seg.hyy.cold.open.02';
+        const coldAtt = computeAttitude(attInput({ friendship: 0, trust: 0, lastInteractionDay: null }));
+        assert.equals('cold', coldAtt.level, '前置：態度為冷淡');
+        const major = { kind: 'battle-win' as const, day: 50, key: majorEventKey({ kind: 'battle-win', day: 50 }) };
+        let pickedWithout = 0;
+        for (let seed = 1; seed <= 200; seed++) {
+            const noMajor = composeWith('huang_yueying', 9, ['work'], { attitude: coldAtt, major: null }, seed);
+            if (noMajor.lines.some((l) => l.segId === SENT_ID)) pickedWithout++;
+            const withMajor = composeWith('huang_yueying', 9, ['work'], { attitude: coldAtt, major }, seed);
+            assert.isFalse(withMajor.lines.some((l) => l.segId === SENT_ID), `seed ${seed}: 有大事時不應選此句`);
+        }
+        assert.isTrue(pickedWithout > 0, `無大事時應可選到此句（200 種子中選到 ${pickedWithout} 次）`);
+    });
+
     suite.test('舊行為（不傳 attitude）結果不帶態度欄位', () => {
         const r = composeWith('huang_yueying', 9, ['work'], {}, 7);
         assert.equals(null, r.attitude, '無態度');

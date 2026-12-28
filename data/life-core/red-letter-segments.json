@@ -262,6 +262,7 @@
           "text": "沒什麼特別的事，就是把這封信寄出去而已。",
           "needs": "none",
           "attitude": "cold",
+          "noWhenMajor": true,
           "canFollowTones": [
             "calm",
             "warm",
