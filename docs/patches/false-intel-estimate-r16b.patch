@@ -1,0 +1,349 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 9507a253cc..67a32b621f 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -24,7 +24,7 @@
+  */
+ import { cityTributeFlagged, cityTributeOf, preemptedLords, type CityTributeLine } from '../systems/CityTribute';
+ import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
+-import { RUMOR_TUNING } from '../systems/IntelService';
++import { rumorEnemyFactorOf } from '../systems/IntelService';
+ import type { IntelMemo } from '../systems/IntelService';
+ import {
+     SEASON_CAP_EXEMPT_REASONS, allowedSeasonDelta, emptySeasonFriendshipNet, isEmptySeasonFriendshipNet, normalizeSeasonFriendshipNet,
+@@ -6434,8 +6434,7 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 出征時敵方戰力倍率（暫定值在 intel-purchase.json） */
+     public rumorEnemyFactor(nationId: string): number {
+-        const believed = this.rumorAftermathOf(nationId);
+-        return believed === undefined ? 1 : believed ? RUMOR_TUNING.believedEnemyFactor : RUMOR_TUNING.exposedEnemyFactor;
++        return rumorEnemyFactorOf(this.rumorAftermathOf(nationId));
+     }
+ 
+     /**
+diff --git a/assets/scripts/core/systems/IntelService.ts b/assets/scripts/core/systems/IntelService.ts
+index bcf583ffbf..ad0fc9ff6b 100644
+--- a/assets/scripts/core/systems/IntelService.ts
++++ b/assets/scripts/core/systems/IntelService.ts
+@@ -216,6 +216,11 @@ export function buyIntel(input: IntelPreviewInput & { readonly nationId: string;
+ /** 假消息的可調數值（intel-purchase.json 的 rumor；暫定） */
+ export const RUMOR_TUNING: Readonly<{ cost: number; believeChance: number; believedEnemyFactor: number; exposedEnemyFactor: number }> = intelJson.rumor;
+ 
++/** 假消息下場換成出征時的敵方戰力倍率；沒放過（undefined）＝1。出征前估算、按鈕說明、實際結算都讀這一個 */
++export function rumorEnemyFactorOf(believed: boolean | undefined): number {
++    return believed === undefined ? 1 : believed ? RUMOR_TUNING.believedEnemyFactor : RUMOR_TUNING.exposedEnemyFactor;
++}
++
+ /** 給 UI 用的檔位清單（已依價格排序） */
+ export function listIntelTiers(purchase: IntelPurchaseData = loadIntelPurchase()): readonly IntelTier[] {
+     return purchase.tiers;
+diff --git a/assets/scripts/core/systems/RivalNations.ts b/assets/scripts/core/systems/RivalNations.ts
+index 30a255402e..100d58bf8a 100644
+--- a/assets/scripts/core/systems/RivalNations.ts
++++ b/assets/scripts/core/systems/RivalNations.ts
+@@ -426,6 +426,11 @@ export function applySortieOutcome(world: RivalWorld, id: string, win: boolean):
+     return { world: next, enemyLosses, goldReward, territoryGained };
+ }
+ 
++/** 敵方有效兵力（浮動前）：自動結算與出征前估算共用 */
++export function enemyEffectiveTroops(troops: number, enemyFactor = 1): number {
++    return troops * enemyFactor;
++}
++
+ /**
+  * 自動模擬戰鬥：我方等效兵力 = Σ 武將戰力 × 80 × 浮動(0.8~1.2)，敵方 = 兵力 × 浮動(0.8~1.2)。
+  * 我方較高則勝：敵方損失 30% 兵力、我方得黃金、奪 1 塊領地；敗則敵方只損失 10%。
+@@ -443,7 +448,7 @@ export function autoResolveBattle(
+     const name = nationDef(id)?.name ?? id;
+     const power = generals.reduce((sum, g) => sum + generalPower(g), 0);
+     const playerStrength = Math.round(power * TROOPS_PER_POWER * (0.8 + random() * 0.4));
+-    const enemyStrength = Math.round(nation.troops * enemyFactor * (0.8 + random() * 0.4));
++    const enemyStrength = Math.round(enemyEffectiveTroops(nation.troops, enemyFactor) * (0.8 + random() * 0.4));
+     const win = generals.length > 0 && playerStrength > enemyStrength;
+     const { world: next, enemyLosses, goldReward, territoryGained } = applySortieOutcome(world, id, win);
+     const lines = [
+diff --git a/assets/scripts/ui/coreux/CampaignLayout.ts b/assets/scripts/ui/coreux/CampaignLayout.ts
+index 09102a4913..7ec1453a2e 100644
+--- a/assets/scripts/ui/coreux/CampaignLayout.ts
++++ b/assets/scripts/ui/coreux/CampaignLayout.ts
+@@ -1,6 +1,7 @@
+ // @spec-source → 征伐新畫面（PROG-2-12424），設計圖 橫式／直式 09～11
+ /** CampaignLayout — 征伐三頁的內容（純 TS）：選要打誰、出發前確認、打完的結果。選諸侯的版面在 RivalBoard。 */
+ import { formatThousands as num } from '../../core/systems/FoodLabelText';
++import { enemyEffectiveTroops } from '../../core/systems/RivalNations';
+ import { activeCampaign, relationAfterSortie, sortieBlock, WAR_RELATION, warBlock, type CampaignChange, type CampaignGeneral, type CampaignPick, type CampaignResult } from './CampaignModel';
+ import { drawRivalActions, rivalBoard, rivalHeader, signed, type RivalBoard, type RivalBoardState, type RivalLeader, type RivalMain } from './RivalBoard';
+ import type { RivalT } from './RivalText';
+@@ -18,6 +19,8 @@ export interface CampaignBoardState extends RivalBoardState {
+     note: string;
+     /** 征伐畫面的提醒（打聽到的情報、假消息下場）；有的話取代剩餘次數那行 */
+     briefing?: readonly string[];
++    /** 出征時敵方戰力倍率（與結算同一個來源）；沒給就不寫敵方有效兵力 */
++    enemyFactor?: number;
+ }
+ 
+ /** 一排頭像置中，最多三位；names 為 false 時只畫頭像 */
+@@ -57,9 +60,13 @@ export function campaignBoard(width: number, height: number, s: CampaignBoardSta
+         uxConfirm(f, items, { title: t('ui.rival.ux.war_ask', name), lines: [t('ui.rival.ux.war_cost', signed(WAR_RELATION)), ...ally], no: t('ui.rival.ux.think'), yes: t('ui.rival.ux.war_yes') }, 0, mainButton);
+         return board;
+     }
++    const factor = s.enemyFactor;
++    const troops = factor === undefined ? '' : num(Math.round(enemyEffectiveTroops(nation.troops, factor)));
++    const estimate = factor === undefined ? []
++        : [factor === 1 ? t('ui.rival.ux.sortie_enemy', troops) : t('ui.rival.ux.sortie_enemy_rumor', troops, String(factor))];
+     const heads = uxConfirm(f, items, {
+         title: t('ui.rival.ux.sortie_ask', name, String(s.squad.length)),
+-        lines: [t(land ? 'ui.rival.ux.sortie_win_repel' : 'ui.rival.ux.sortie_win_gold'), t(nation.atWar ? 'ui.rival.ux.sortie_cost_war' : 'ui.rival.ux.sortie_cost', signed(relationAfterSortie(nation))), ...ally],
++        lines: [...estimate, t(land ? 'ui.rival.ux.sortie_win_repel' : 'ui.rival.ux.sortie_win_gold'), t(nation.atWar ? 'ui.rival.ux.sortie_cost_war' : 'ui.rival.ux.sortie_cost', signed(relationAfterSortie(nation))), ...ally],
+         no: t('ui.rival.ux.think'), yes: t('ui.rival.ux.sortie_yes'),
+     }, f.portrait ? 116 : 200, mainButton);
+     drawSquad(f.portrait, items, heads, s.squad, true);
+diff --git a/assets/scripts/ui/coreux/CampaignPage.ts b/assets/scripts/ui/coreux/CampaignPage.ts
+index 7d1b476520..42540de8f9 100644
+--- a/assets/scripts/ui/coreux/CampaignPage.ts
++++ b/assets/scripts/ui/coreux/CampaignPage.ts
+@@ -81,6 +81,7 @@ export class CampaignPage {
+         const board = campaignBoard(width, height, {
+             nations: host.world().nations, cityCounts: host.cityCounts?.(), leader: host.leader, selected: this._selected, scroll: this._drag.scroll, gold: host.gold(),
+             squad: host.squad(), left: host.sortiesLeft(), wanted: this._wanted, confirming: this._confirming, note: this._note, briefing: host.briefing?.(this._selected),
++            enemyFactor: host.enemyFactor?.(this._selected),
+         }, t, insets);
+         // 確認窗開著時，後面的頭像列不能捲
+         this._drag.setArea(this._confirming ? null : board.list, board.frame.scale);
+diff --git a/assets/scripts/ui/coreux/IntelShopPopups.ts b/assets/scripts/ui/coreux/IntelShopPopups.ts
+index ed16ab3663..3c2f903006 100644
+--- a/assets/scripts/ui/coreux/IntelShopPopups.ts
++++ b/assets/scripts/ui/coreux/IntelShopPopups.ts
+@@ -1,7 +1,7 @@
+ // @spec-source → 情報購買（PROG-2-11359）；外交頁入口
+ /** IntelShopPopups — 選檔位 → 確認花費 → 看下一季動向。彈窗與按鈕全用 ui/kit。 */
+ import type { Label, Node } from 'cc';
+-import { intelText } from '../../core/systems/IntelService';
++import { intelText, rumorEnemyFactorOf } from '../../core/systems/IntelService';
+ import type { NationState } from '../../core/systems/RivalNations';
+ import { uiConfirm, mountUiPopup } from '../kit/UiPopup';
+ import { uiInk, uiLabel, uiMaterial, uiString, uiWrite } from '../kit/UiKitNodes';
+@@ -105,6 +105,15 @@ function pickNext(parent: Node, title: UiText, body: UiText, actions: readonly I
+     });
+ }
+ 
++/** 放假消息前的說明：花費與兩種下場的倍率都從資料檔帶入 */
++export function falseIntelBody(leaderName: string): UiText {
++    return {
++        key: 'ui.intel.false_body_factor',
++        zhTW: '花 {0} 銀兩放消息給{1}。信了，下一季衝著你的壞事落空，你下次打他時敵方戰力 ×{2}；被識破則 ×{3}。',
++        args: [String(FALSE_INTEL_TUNING.cost), leaderName, String(rumorEnemyFactorOf(true)), String(rumorEnemyFactorOf(false))],
++    };
++}
++
+ /** 情報內容；可以直接去備戰、外交，或放假消息 */
+ async function showResult(parent: Node, port: IntelShopPort, target: IntelShopTarget, body: UiText, shortcuts?: IntelShortcuts): Promise<void> {
+     const actions = resultActions(shortcuts, canPlant(port, target.nations, target.nationId));
+@@ -114,7 +123,7 @@ async function showResult(parent: Node, port: IntelShopPort, target: IntelShopTa
+     if (next !== 'intel.rumor_false') return;
+     const sure = await uiConfirm(parent, {
+         key: 'intel.false', title: { key: 'ui.intel.false_open', zhTW: '放假消息' },
+-        body: { key: 'ui.intel.false_body', zhTW: '花 {0} 銀兩放消息給{1}。信了，下一季衝著你的壞事就落空。', args: [String(FALSE_INTEL_TUNING.cost), target.leaderName] },
++        body: falseIntelBody(target.leaderName),
+         confirm: { key: 'ui.intel.false_yes', zhTW: '放出去' }, cancel: { key: 'ui.kit.back', zhTW: '返回' },
+     });
+     if (sure !== 'confirm') return;
+diff --git a/assets/scripts/ui/coreux/RivalText.ts b/assets/scripts/ui/coreux/RivalText.ts
+index ccdd0cade5..4249221b12 100644
+--- a/assets/scripts/ui/coreux/RivalText.ts
++++ b/assets/scripts/ui/coreux/RivalText.ts
+@@ -5,6 +5,8 @@ import { uxText, type UxLookup, type UxT } from './UxText';
+ /** 主翻譯檔還沒併入的鍵（名稱帶 PENDING，缺鍵掃描才認得是後備字） */
+ const RIVAL_PENDING_TEXT = {
+     'ui.rival.ux.ally_hint': '可以求盟、交情最好的是{0}。',
++    'ui.rival.ux.sortie_enemy': '敵方有效兵力約 {0}',
++    'ui.rival.ux.sortie_enemy_rumor': '敵方有效兵力約 {0}（假消息 ×{1}）',
+ };
+ 
+ export const RIVAL_TEXT = {
+diff --git a/i18n-requests/false-intel-estimate-r16.json b/i18n-requests/false-intel-estimate-r16.json
+new file mode 100644
+index 0000000000..67ef57aa5e
+--- /dev/null
++++ b/i18n-requests/false-intel-estimate-r16.json
+@@ -0,0 +1,27 @@
++{
++  "task": "false-intel-estimate-r16",
++  "note": "假消息出征倍率說明與敵方兵力估算（預設關）",
++  "requests": [
++    {
++      "key": "ui.rival.ux.sortie_enemy",
++      "zhTW": "敵方有效兵力約 {0}",
++      "screen": "campaign",
++      "maxWidth": 20,
++      "note": "出征確認窗"
++    },
++    {
++      "key": "ui.rival.ux.sortie_enemy_rumor",
++      "zhTW": "敵方有效兵力約 {0}（假消息 ×{1}）",
++      "screen": "campaign",
++      "maxWidth": 30,
++      "note": "出征確認窗"
++    },
++    {
++      "key": "ui.intel.false_body_factor",
++      "zhTW": "花 {0} 銀兩放消息給{1}。信了，下一季衝著你的壞事落空，你下次打他時敵方戰力 ×{2}；被識破則 ×{3}。",
++      "screen": "diplomacy",
++      "maxWidth": 70,
++      "note": "放假消息確認窗內文（取代 ui.intel.false_body）"
++    }
++  ]
++}
+diff --git a/i18n-requests/false-intel-estimate-r16.translations.json b/i18n-requests/false-intel-estimate-r16.translations.json
+new file mode 100644
+index 0000000000..3807779a3b
+--- /dev/null
++++ b/i18n-requests/false-intel-estimate-r16.translations.json
+@@ -0,0 +1,21 @@
++{
++  "task": "false-intel-estimate-r16",
++  "note": "translations",
++  "translations": {
++    "zh-CN": {
++      "ui.rival.ux.sortie_enemy": "敌方有效兵力约 {0}",
++      "ui.rival.ux.sortie_enemy_rumor": "敌方有效兵力约 {0}（假消息 ×{1}）",
++      "ui.intel.false_body_factor": "花 {0} 银两放消息给{1}。信了，下一季冲着你的坏事落空，你下次打他时敌方战力 ×{2}；被识破则 ×{3}。"
++    },
++    "en": {
++      "ui.rival.ux.sortie_enemy": "Enemy effective troops: about {0}",
++      "ui.rival.ux.sortie_enemy_rumor": "Enemy effective troops: about {0} (rumor ×{1})",
++      "ui.intel.false_body_factor": "Pay {0} silver to lie to {1}. If believed, their plots against you fail and their strength is ×{2} when you next attack; if seen through, ×{3}."
++    },
++    "ja": {
++      "ui.rival.ux.sortie_enemy": "敵の実質兵力は約{0}",
++      "ui.rival.ux.sortie_enemy_rumor": "敵の実質兵力は約{0}（流言 ×{1}）",
++      "ui.intel.false_body_factor": "銀 {0} で{1}に偽情報を流す。信じれば次の季節の企みは空振り、次の出征で敵の戦力は ×{2}。見破られれば ×{3}。"
++    }
++  }
++}
+diff --git a/tests/CoreUxCampaign.test.ts b/tests/CoreUxCampaign.test.ts
+index 12a5e86f08..a194e8665f 100644
+--- a/tests/CoreUxCampaign.test.ts
++++ b/tests/CoreUxCampaign.test.ts
+@@ -60,6 +60,13 @@ export function createCoreUxCampaignSuite(): TestSuite {
+         assert.isTrue(words(draw(board(world('wei', { allied: true, relation: 80 }), { confirming: true, wanted: 'war' }))).includes('你們也不再是盟友。'));
+     });
+ 
++    suite.test('給了敵方倍率才寫有效兵力；1 倍不提假消息', () => {
++        const ask = (enemyFactor?: number): string => words(draw(board(world(), { confirming: true, enemyFactor })));
++        assert.isFalse(ask().includes('有效兵力'));
++        assert.isTrue(ask(1).includes('敵方有效兵力約 9,000') && !ask(1).includes('假消息'));
++        assert.isTrue(ask(1.15).includes('敵方有效兵力約 10,350（假消息 ×1.15）'), ask(1.15));
++    });
++
+     suite.test('出征：黃金入帳、先寫戰報再存檔，結果與實際存檔一致', async () => {
+         const d = deps(world('wei', { relation: -30 }));
+         const r = (await sortie(d, 'wei'))!;
+@@ -106,7 +113,7 @@ export function createCoreUxCampaignSuite(): TestSuite {
+         const at = { selected: 'gongsunzan', scroll: 9 };
+         const errors = UX_TEST_SIZES.flatMap((size) => {
+             const boards = [board(w, { ...at, left: 2 }), board(w, { ...at, left: 0, gold: 1234567 }), board(world('gongsunzan', { atWar: true }), { ...at, squad: [], note: '已經跟公孫瓚宣戰，交情變 −100。' })];
+-            const open = [board(w, at), board(w, { ...at, squad: SQUAD.slice(0, 1) }), board(w, { ...at, wanted: 'war' })];
++            const open = [board(w, at), board(w, { ...at, squad: SQUAD.slice(0, 1) }), board(w, { ...at, wanted: 'war' }), board(w, { ...at, enemyFactor: 1 }), board(w, { ...at, enemyFactor: 1.15 })];
+             return [
+                 ...[...boards.map((s) => campaignBoard(size.w, size.h, s, t, size.insets)), ...[won, lost].map((r) => campaignResultScreen(size.w, size.h, r, leader('gongsunzan'), t, size.insets))]
+                     .flatMap(({ frame, items }) => checkUxScreen(size, frame, items)),
+diff --git a/tests/CoreUxDiplomacy.test.ts b/tests/CoreUxDiplomacy.test.ts
+index 0feb7dd586..2758d88cff 100644
+--- a/tests/CoreUxDiplomacy.test.ts
++++ b/tests/CoreUxDiplomacy.test.ts
+@@ -162,8 +162,10 @@ export function createCoreUxDiplomacySuite(): TestSuite {
+         // 主檔沒有的鍵看分檔（天下征戰 S0 的鍵放在 parts/CONQUEST）
+         const known = Object.assign({}, ...['parts/CONQUEST.zh-TW.json', 'zh-TW.json'].map((f) => JSON.parse(fs.readFileSync(path.join(root, 'assets/resources/i18n', f), 'utf8')))) as Record<string, string>;
+         const want = new Map(asked.map((r) => [r.key, r.zhTW]));
+-        const later = (JSON.parse(fs.readFileSync(path.join(root, 'i18n-requests/ally-hint-1228b.json'), 'utf8')) as { requests: { key: string; zhTW: string }[] }).requests;
+-        for (const r of later) want.set(r.key, r.zhTW);
++        for (const name of ['ally-hint-1228b', 'false-intel-estimate-r16']) {
++            const later = (JSON.parse(fs.readFileSync(path.join(root, `i18n-requests/${name}.json`), 'utf8')) as { requests: { key: string; zhTW: string }[] }).requests;
++            for (const r of later) want.set(r.key, r.zhTW);
++        }
+         for (const [key, text] of Object.entries(RIVAL_TEXT)) assert.equals(text, want.get(key) ?? known[key], key);
+     });
+ 
+diff --git a/tests/IntelLoop.test.ts b/tests/IntelLoop.test.ts
+index a89e8213ca..8fdfb7bdba 100644
+--- a/tests/IntelLoop.test.ts
++++ b/tests/IntelLoop.test.ts
+@@ -5,10 +5,13 @@ import { assert, TestSuite } from './TestRunner';
+ import { GameSession, GAME_SESSION_EVENTS, type RivalSeasonEventsPayload } from '../assets/scripts/core/managers/GameSession';
+ import { createRivalWorld, autoResolveBattle } from '../assets/scripts/core/systems/RivalNations';
+ import { EMPTY_WORLD_STAGE_SAVE } from '../assets/scripts/core/systems/WorldStageTypes';
+-import { buyIntel, RUMOR_TUNING } from '../assets/scripts/core/systems/IntelService';
++import { buyIntel, rumorEnemyFactorOf, RUMOR_TUNING } from '../assets/scripts/core/systems/IntelService';
+ import { intelFollowup, rumorOutcomeLine } from '../assets/scripts/core/systems/RumorOutcome';
+ import { validatePlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
+-import { campaignBriefing } from '../assets/scripts/ui/scenes/lobby/LobbyRivalModel';
++import { campaignBriefing, campaignHostOf, type LobbyRivalContext } from '../assets/scripts/ui/scenes/lobby/LobbyRivalModel';
++import { sortie } from '../assets/scripts/ui/coreux/CampaignModel';
++import { falseIntelBody } from '../assets/scripts/ui/coreux/IntelShopPopups';
++import { falseIntelFlagged } from '../assets/scripts/ui/coreux/IntelPurchaseModel';
+ import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
+ import { runWorldLordSeason } from '../assets/scripts/core/world/WorldLordSeason';
+ import { campaignBoard } from '../assets/scripts/ui/coreux/CampaignLayout';
+@@ -38,6 +41,23 @@ async function season(session: GameSession): Promise<string[]> {
+     return raiders;
+ }
+ 
++/** 本季對魏放過假消息且對方信了：開出征頁的 host、畫出確認窗、打一場。
++ *  測試環境 PREVIEW=false，開旗標的情況照 campaignHostOf 的接法把 enemyFactor 掛上去 */
++async function campaignRun(flagged: boolean) {
++    const session = await hostile(true);
++    await season(session);
++    const ctx = { session: () => session, gold: () => 0, grantGold: () => {}, random: () => 0.5, nameOf: () => undefined, lookup: undefined } as unknown as LobbyRivalContext;
++    const real = campaignHostOf(ctx, () => {});
++    const host = flagged ? { ...real, enemyFactor: (id: string) => session.rumorEnemyFactor(id) } : real;
++    const troops = session.rivals.nations.find((n) => n.id === 'wei')!.troops;
++    let enemyStrength = -1;
++    const state = { nations: host.world().nations, leader: (id: string) => ({ id, name: '曹操' }), selected: 'wei', scroll: 0, gold: 0, squad: [{ id: 'a', name: '甲', str: 50, int: 50, lea: 50 }], left: null, wanted: null, confirming: true, note: '' };
++    const draw = (enemyFactor?: number) => campaignBoard(1920, 1080, { ...state, ...(enemyFactor === undefined ? {} : { enemyFactor }) }, rivalText()).items;
++    const items = draw(host.enemyFactor?.('wei'));
++    await sortie({ ...host, squad: () => state.squad, sortiesLeft: () => null, recordBattle: (_s, _id, b) => { enemyStrength = b.enemyStrength; }, setWorld: async () => {} }, 'wei');
++    return { host, troops, items, plain: draw(), enemyStrength, text: items.flatMap((d) => (d.k === 'text' ? [d.text] : [])).join('|') };
++}
++
+ export function createIntelLoopSuite(): TestSuite {
+ /** 局勢種子固定（新局是隨機的，有些局 100 季沒人宣戰） */
+ function pinSili(session: GameSession): void {
+@@ -194,7 +214,7 @@ function pinSili(session: GameSession): void {
+                 session.setAutoSave(false);
+                 await session.setRivals(createRivalWorld());
+                 session.setRandomSource(() => 0.5);
+-                session.falseIntel.set('wei', { nationId: 'wei', season: session.nextSeasonIndex, believed: true });
++                session.falseIntel.set('wei', { ok: true, nationId: 'wei', season: session.nextSeasonIndex, believed: true });
+                 await session.advanceSeason();
+                 assert.isTrue(session.rumorAftermathOf('wei') === true, '前提：信了');
+                 session.consumeRumorOutcomes();
+@@ -207,6 +227,28 @@ function pinSili(session: GameSession): void {
+         } finally { setWorldTableOnForTest(null); }
+     });
+ 
++    suite.test('預設關時沒有任何新行為：就算存檔裡有假消息下場，確認窗與結算和沒放過一樣', async () => {
++        assert.isFalse(falseIntelFlagged(true, ''));
++        assert.isFalse(falseIntelFlagged(true, '?intelForecast=1'));
++        assert.isFalse(falseIntelFlagged(false, '?falseIntel=1'));
++        const off = await campaignRun(false);
++        assert.isTrue(off.host.enemyFactor === undefined);
++        assert.equals(JSON.stringify(off.plain), JSON.stringify(off.items));
++        assert.isFalse(off.text.includes('有效兵力'));
++        assert.equals(off.troops, off.enemyStrength);
++    });
++
++    suite.test('旗標開：估算、按鈕說明、結算用同一個倍率（資料檔）', async () => {
++        const on = await campaignRun(true);
++        const expected = Math.round(on.troops * RUMOR_TUNING.believedEnemyFactor);
++        assert.equals(RUMOR_TUNING.believedEnemyFactor, on.host.enemyFactor?.('wei'));
++        assert.equals(expected, on.enemyStrength); // 亂數 0.5：浮動 1.0
++        assert.isTrue(on.text.includes(`敵方有效兵力約 ${expected.toLocaleString('en-US')}（假消息 ×${RUMOR_TUNING.believedEnemyFactor}）`), on.text);
++        assert.equals(1, rumorEnemyFactorOf(undefined));
++        const body = falseIntelBody('曹操') as { args: string[] };
++        assert.equals([RUMOR_TUNING.cost, '曹操', rumorEnemyFactorOf(true), rumorEnemyFactorOf(false)].join(), body.args.join());
++    });
++
+     suite.test('征伐畫面寫得出情報與假消息下場，各尺寸不出界', () => {
+         const lines = campaignBriefing({ nextSeasonIndex: 5, rumorAftermathOf: () => true, intelMemo: new Map([['5|wei', { tierId: 'scout', own: ['第5季', '怕是要找你的麻煩'], lines: [], report: { nationId: 'wei', season: 5, tierId: 'scout', reliable: true, direction: 'hostile' as const } }]]) }, 'wei', tr);
+         assert.equals('他們信了假消息，防備鬆了。|探子：怕是要找你的麻煩', lines.join('|'));
