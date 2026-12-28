@@ -590,6 +590,8 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
     } else {
         steps = [...SLOT_ORDER];
     }
+    // 回法放信首（輸出順序），語氣鏈也照輸出順序算：先挑回法，之後各段才接得上（audit toneConflict）
+    if (mustReply && steps.indexOf('reply') > 0) steps = ['reply', ...steps.filter((s) => s !== 'reply')];
 
     const picks: Pick[] = [];
     let memoryDropped = false;
@@ -667,7 +669,15 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             return true;
         };
 
+        // 回法在信首：信首之後的開頭段要接得上回法的語氣，否則這句回法不放（避免整封拼不出開頭）
+        // 與開頭段的 baseOk 同條件（態度、季節、信任、近用、話題、語氣），只差語氣鏈接的是回法語氣
+        const openAfter = (tone: RedLetterTone): boolean => people.open.some((o) => isLive(o) && attOk(o) && seasonOk(o) && trustOk(o)
+            && !recentIds.has(o.id) && !topicBlocked(o.text) && !(o.tone === 'tender' && trust < tenderMin)
+            && !hasWrongSeasonWord(o.text, situation.season, content.segments.seasonWords)
+            && !(situation.mood === 'low' && o.tone === 'lively')
+            && (o.canFollowTones ? o.canFollowTones.includes(tone) : toneOk(content, tone, o.tone)));
         let cands = pool.filter(baseOk);
+        if (slot === 'reply' && picks.length === 0) cands = cands.filter((s) => openAfter(s.tone));
         if (slot === 'memory' && memoryEvent !== null && cands.length === 0) {
             // 這件往事沒段可用：先試同封其他還沒提滿的往事，都不行才不提
             for (const k of memEvents) {
