@@ -1,0 +1,112 @@
+// @spec-source → 開場故事：女主角固定、打贏打輸都接得下去、信只寫發生過的事、預設關
+import { TestSuite, assert } from './TestRunner';
+import { nextOpeningEvent, openingHeroineOf, openingStoryFlagged, openingActivitiesOf, type OpeningFacts } from '../assets/scripts/core/systems/OpeningStory';
+import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
+import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+import { setFirstYearPreview } from '../assets/scripts/core/systems/FirstYearFlow';
+import { seasonStoryCardModel } from '../assets/scripts/ui/core/SeasonStoryCardModel';
+import generals from '../assets/resources/data/generals.json';
+import { DEFAULT_LIFE_SKILLS, findLifeSkillDef } from '../assets/scripts/core/life/LifeSkills';
+
+async function withFlag(on: boolean, body: (session: GameSession) => Promise<void>): Promise<void> {
+    const host = globalThis as { location?: { search?: string } };
+    const old = host.location;
+    host.location = { search: on ? '?openingStory=1&firstYear=1' : '' };
+    setPreviewUrlSwitches(true);
+    setFirstYearPreview(true);
+    try {
+        const session = new GameSession();
+        session.setRosterStore(new InMemoryRosterStore([]));
+        session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
+        await session.startNewGameWithStarters(20261105, generals as unknown as GeneralConfig[]);
+        await body(session);
+    } finally {
+        setPreviewUrlSwitches(false);
+        setFirstYearPreview(false);
+        host.location = old;
+    }
+}
+
+function walk(won: boolean): { steps: string[]; letter: readonly string[] } {
+    const seen = new Set<string>();
+    const facts: OpeningFacts = {
+        clearedStageIds: won ? ['yellow-turban-outskirts'] : [], lostOpeningBattle: !won, seen: (id) => seen.has(id),
+        activityDone: true, townUpgraded: true, nextActionDayReached: true, presentIds: ['zhao-yun', 'lu-su'],
+    };
+    const steps: string[] = [];
+    let letter: readonly string[] = [];
+    for (let e = nextOpeningEvent('p1', facts); e && steps.length < 9; e = nextOpeningEvent('p1', facts)) {
+        steps.push(e.step);
+        if (e.step === 'letter') letter = e.lineKeys;
+        seen.add(e.seenId);
+    }
+    return { steps, letter };
+}
+
+export function createOpeningStorySuite(): TestSuite {
+    const suite = new TestSuite('OpeningStory (開場故事)');
+
+    suite.test('預設關，只認 openingStory=1', () => {
+        assert.isFalse(openingStoryFlagged(''));
+        assert.isFalse(openingStoryFlagged('?openingStory=10'));
+        assert.isTrue(openingStoryFlagged('?openingStory=1'));
+    });
+
+    suite.test('同一存檔同一位；三位都抽得到；活動是現有的生活技能', () => {
+        const picked = new Set(Array.from({ length: 60 }, (_, i) => openingHeroineOf(`player-${i}`)));
+        assert.equals(3, picked.size);
+        assert.equals(openingHeroineOf('p1'), openingHeroineOf('p1'));
+        for (const id of Array.from(picked)) {
+            for (const skill of openingActivitiesOf(id)) assert.isTrue(!!findLifeSkillDef(DEFAULT_LIFE_SKILLS, skill), skill);
+        }
+    });
+
+    suite.test('打贏是獲救、打輸是脫身，之後都走完；信跟著寫；隊友只列在場的', () => {
+        const win = walk(true);
+        const lose = walk(false);
+        assert.equals('rescued,invite,upgrade,letter', win.steps.join());
+        assert.equals('escaped,invite,upgrade,letter', lose.steps.join());
+        assert.isTrue(win.letter.some((k) => k.endsWith('.letter.rescued')) && !win.letter.some((k) => k.endsWith('.letter.escaped')));
+        assert.isTrue(lose.letter.some((k) => k.endsWith('.letter.escaped')));
+    });
+
+    suite.test('沒打過仗不觸發；活動沒做完停在邀約後', () => {
+        const base: OpeningFacts = { clearedStageIds: [], lostOpeningBattle: false, seen: () => false, activityDone: false, townUpgraded: false, nextActionDayReached: false, presentIds: [] };
+        assert.equals(null, nextOpeningEvent('p1', base));
+        assert.equals(null, nextOpeningEvent('p1', { ...base, seen: (id) => id !== 'OPENING_upgrade' }));
+    });
+
+    suite.test('被擄走的那位在名冊裡、不能出戰；看過獲救後可用；關著照舊', async () => {
+        await withFlag(true, async (session) => {
+            const id = session.openingAbductedId()!;
+            assert.isTrue(['huang-yue-ying', 'cai-yan', 'sun-shang-xiang'].includes(id));
+            assert.isTrue(session.roster.some((g) => g.id === id));
+            assert.isTrue(session.checkSortieDeployable(id).reasons.includes('abducted'));
+            assert.equals(null, session.nextOpeningStoryEvent());
+            await session.markOpeningStorySeen('OPENING_rescue');
+            assert.equals(null, session.openingAbductedId());
+            assert.isFalse(session.checkSortieDeployable(id).reasons.includes('abducted'));
+            const card = session.pendingSeasonStories()[0];
+            assert.equals('OPENING_invite', card.id);
+            assert.isTrue(!!seasonStoryCardModel(card, (_k, zh) => zh), '佔位字也要能開卡');
+            await session.markOpeningStorySeen(card.id);
+            assert.equals(null, session.nextOpeningStoryEvent());
+            const skill = openingActivitiesOf(id)[0];
+            const practice = { game: 'timing', outcome: 'success', bonusRatio: 0, exp: 10 };
+            assert.isTrue(session.applyLifeSkillPractice('zhao-yun', skill, practice as never).ok);
+            const upgrade = session.nextOpeningStoryEvent()!;
+            assert.equals('upgrade', upgrade.step);
+            assert.equals(3, upgrade.companionIds.length);
+            await session.markOpeningStorySeen(upgrade.seenId);
+            assert.equals(null, session.nextOpeningStoryEvent());
+            assert.isTrue(session.applyLifeSkillPractice('lu-su', 'farming', practice as never).ok);
+            assert.equals('letter', session.nextOpeningStoryEvent()!.step);
+        });
+        await withFlag(false, async (session) => { assert.equals(null, session.openingAbductedId()); });
+    });
+
+    return suite;
+}

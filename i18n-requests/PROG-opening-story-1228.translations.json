@@ -1,0 +1,18 @@
+{
+  "task": "dc-71-opening-story",
+  "note": "?openingStory=1",
+  "translations": {
+    "zh-CN": {
+      "sortie.block.abducted": "被贼寇掳走",
+      "sortie.block.abducted.fix": "打赢黄巾，把人救回来"
+    },
+    "en": {
+      "sortie.block.abducted": "Taken by bandits",
+      "sortie.block.abducted.fix": "Beat the Yellow Turbans to bring them back"
+    },
+    "ja": {
+      "sortie.block.abducted": "賊にさらわれた",
+      "sortie.block.abducted.fix": "黄巾に勝って助け出そう"
+    }
+  }
+}

@@ -62,6 +62,7 @@ import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRel
 import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifeProfileBattle';
 import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
 import { autoDuplicateRoutes } from '../systems/FirstYearDuplicateRoutes';
+import { OPENING_STORY_STAGE_ID, nextOpeningEvent, openingActivitiesOf, openingHeroineOf, openingSeenId, openingStoryFlagged, type OpeningEvent } from '../systems/OpeningStory';
 import type { NurtureRiteResult } from '../systems/EnrollmentRites';
 import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
 import { formatNationFallen } from '../systems/RivalRulerLines';
@@ -1471,7 +1472,7 @@ export class GameSession implements AcademyRecordPort {
             const audit = pickChildAuditStory(this._childAuditStoryTable, currentYear, currentSeason, this._roster.getAll(), this._academyRecord?.committed.childId ?? null);
             if (audit && !this._storyMeta.seen[seasonStoryId(audit.id)]) pending.push(audit);
         }
-        return pending;
+        return [...this._openingStoryCards(currentYear, currentSeason), ...pending];
     }
 
     /**
@@ -3019,6 +3020,7 @@ export class GameSession implements AcademyRecordPort {
         this._practiceQuota = quota.state;
         this.reportYear1Goal({ type: 'learn-skill' });
         if (result.outcome !== 'fail') this._reportFirstYearCraft();
+        this._noteOpeningAction(result.outcome === 'fail' ? null : skillId);
         this._noteLordBond(generalId, { kind: 'practice', target: skillId, result:result.outcome === 'success' ? 'success' : result.outcome === 'fail' ? 'fail' : 'even' });
         // 練習成品入庫意圖（每技能一種成品，依 outcome 查產出表；不合法或產出為 0 則為 null）。
         // 庫存寫入不在這裡做：呼叫端經 services().api.cmd('item.grant') 寫入（共用 API 唯一寫入口）。
@@ -10778,6 +10780,7 @@ export class GameSession implements AcademyRecordPort {
 
     /** epochMs 用來判斷月卡是否有效（月卡期間精力回復 ×1.2，VIT-08）；預設現在時間 */
     public async advanceSeason(epochMs: number = Date.now()): Promise<SeasonAdvancedPayload> {
+        this._noteOpeningAction(null);
         // 上一季還沒寫進檔：先補存，仍存不了就不往下走（丟錯，季不推進）
         if (this._saveFailing && this._autoSave && this._save) await this.save();
         let hold = 0;
@@ -12429,7 +12432,70 @@ export class GameSession implements AcademyRecordPort {
     /** 出征資格的宿主端條件：培育中、大廳任務忙碌、占用矩陣擋出征（PROG-2-9482） */
     private _deployOptions(): DeployOptions {
         const occupiedIds = this._roster.getAll().filter((g) => this._assignBlocked(g.id, 'sortie')).map((g) => g.id);
-        return { nurturingIds: this._nurturingIds(), busyIds: this.hallBusyGeneralIds(), occupiedIds };
+        const abducted = this.openingAbductedId();
+        return { nurturingIds: this._nurturingIds(), busyIds: this.hallBusyGeneralIds(), occupiedIds, ...(abducted ? { abductedIds: [abducted] } : {}) };
+    }
+
+    /** 開場故事（?openingStory=1）：還沒救回的那位；只在讀取時判定，名冊資料不動 */
+    public openingAbductedId(): string | null {
+        if (!openingStoryFlagged() || !this.isReworkSave() || !this._npcPlayerId) return null;
+        if (this._clearedStageIds.includes(OPENING_STORY_STAGE_ID) || this._storyMeta.seen[openingSeenId('rescue')]) return null;
+        const id = openingHeroineOf(this._npcPlayerId);
+        return this._roster.getAll().some((g) => g.id === id) ? id : null;
+    }
+
+    /** 開場故事現在該演的一步。城市經驗還沒實作（C 線）：做完邀約的活動就當作小鎮升級 */
+    public nextOpeningStoryEvent(): OpeningEvent | null {
+        if (!openingStoryFlagged() || !this.isReworkSave() || !this._npcPlayerId) return null;
+        const now = seasonJournalTimestamp(this._clock.state);
+        const seen = (id: string): boolean => !!this._storyMeta.seen[id];
+        return nextOpeningEvent(this._npcPlayerId, {
+            seen,
+            activityDone: seen(openingSeenId('activity')),
+            townUpgraded: seen(openingSeenId('activity')),
+            nextActionDayReached: seen(openingSeenId('nextday')),
+            clearedStageIds: this._clearedStageIds,
+            // 劇情關沒打贏過不了季：本季的敗場就是這一關
+            lostOpeningBattle: !this._clearedStageIds.includes(OPENING_STORY_STAGE_ID)
+                && this.seasonGateStageId() === OPENING_STORY_STAGE_ID
+                && this._journal.entries.some((e) => e.entryId.startsWith('BATTLE_LOSE-') && e.timestamp === now),
+            presentIds: this._roster.getAll().filter((g) => g.status !== 'dead').map((g) => g.id),
+        });
+    }
+
+    /** 做了一件事（生活練習或換季）：記活動完成，或升級之後的下一個行動日 */
+    private _noteOpeningAction(skillId: string | null): void {
+        if (!openingStoryFlagged() || !this.isReworkSave() || !this._npcPlayerId) return;
+        const seen = (id: string): boolean => !!this._storyMeta.seen[id];
+        if (seen(openingSeenId('upgrade'))) this._setStorySeen(openingSeenId('nextday'));
+        else if (skillId && seen(openingSeenId('invite')) && openingActivitiesOf(openingHeroineOf(this._npcPlayerId)).includes(skillId)) {
+            this._setStorySeen(openingSeenId('activity'));
+        }
+    }
+
+    private _setStorySeen(seenId: string): boolean {
+        if (this._storyMeta.seen[seenId]) return false;
+        this._storyMeta = { ...this._storyMeta, seen: { ...this._storyMeta.seen, [seenId]: { at: Date.now(), count: 1, choice: null } } };
+        return true;
+    }
+
+    /** 開場故事的事件做成季事件小卡（沿用現有彈窗）；台詞還沒安排，後備字是佔位 */
+    private _openingStoryCards(year: number, season: number): SeasonStoryCard[] {
+        const event = this.nextOpeningStoryEvent();
+        if (!event) return [];
+        const name = this._roster.getAll().find((g) => g.id === event.heroineId)?.name ?? '';
+        const holder = (key: string): string => `【待台詞 ${key.replace('story.opening.', '')}】`;
+        const keys = event.lineKeys.length > 0 ? event.lineKeys : [`story.opening.${event.heroineId}.upgrade`];
+        const last = keys[keys.length - 1];
+        return [{
+            id: event.seenId, clueId: '', year, season, generalIds: [], generalId: '',
+            standInName: name, titleKey: `story.opening.${event.heroineId}.title`,
+            bodyKey: last, bodyZh: holder(last), lineKeys: keys.slice(0, -1), lineZh: keys.slice(0, -1).map(holder),
+        }];
+    }
+
+    public async markOpeningStorySeen(seenId: string): Promise<void> {
+        if (this._setStorySeen(seenId) && this._autoSave && this._save) await this.save();
     }
 
     /** 試用傭兵出戰：deployedIds 內的試用傭兵寫入場數與勝場；結義或到期的傭兵不動，ongoing 不計。 */

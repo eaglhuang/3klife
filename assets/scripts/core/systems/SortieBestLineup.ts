@@ -34,6 +34,7 @@ export const SORTIE_BLOCK_REASON_KEYS: Readonly<Record<DeployBlockReason, string
     'not-graduated': 'sortie.block.notGraduated',
     captive: 'sortie.block.captive',
     'retired-mentor': 'sortie.block.retiredMentor',
+    abducted: 'sortie.block.abducted',
     dead: 'sortie.block.dead',
 };
 
@@ -47,6 +48,7 @@ export const SORTIE_BLOCK_EASE_ORDER: readonly DeployBlockReason[] = [
     'in-nurture',
     'not-graduated',
     'captive',
+    'abducted',
     'retired-mentor',
     'dead',
 ];

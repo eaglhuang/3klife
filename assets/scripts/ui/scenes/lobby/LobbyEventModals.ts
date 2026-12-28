@@ -119,6 +119,8 @@ export class LobbyEventModals {
     /** 看過紀錄走 story.trigger（既有 storyMeta）；失敗只記 log，下次進大廳同一季會再出 */
     private async _recordStorySeen(card: SeasonStoryCard): Promise<void> {
         try {
+            // 開場故事不在劇本表裡，直接記看過
+            if (card.id.startsWith('OPENING_')) { await services().session.markOpeningStorySeen(card.id); return; }
             await services().loadBloodlineRuleTables(); // 劇本表是延遲載入
             const { api, session } = services();
             const done = await api.cmd('story.trigger', { storyId: seasonStoryId(card.id), refId: String(session.gameTime.totalSeasonsElapsed) });

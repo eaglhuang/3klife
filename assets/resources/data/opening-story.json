@@ -1,0 +1,9 @@
+{
+  "_note": "開場故事（?openingStory=1，預設關）。六人約 15 歲：只有友情。台詞由總PM 安排，程式只放鍵。",
+  "heroines": [
+    { "id": "huang-yue-ying", "activities": ["smithing"] },
+    { "id": "cai-yan", "activities": ["calligraphy", "music_tea"] },
+    { "id": "sun-shang-xiang", "activities": ["hunting", "street_stall"] }
+  ],
+  "companions": ["zhao-yun", "guo-jia", "lu-su"]
+}

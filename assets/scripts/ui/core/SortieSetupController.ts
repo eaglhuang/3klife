@@ -271,6 +271,8 @@ export class SortieSetupController {
             'sortie.block.underage.fix': ['sortie.block.underage.fix', '滿 {0} 歲才能出戰'],
             'sortie.block.notGraduated': ['sortie.block.needsAcademy', '學府未結業'],
             'sortie.block.notGraduated.fix': ['sortie.block.needsAcademy.fix', '滿 15 歲、念完學府後可出戰'],
+            'sortie.block.abducted': ['sortie.block.abducted', '被賊寇擄走'],
+            'sortie.block.abducted.fix': ['sortie.block.abducted.fix', '打贏黃巾，把人救回來'],
         };
         const next = local[key];
         if (!next) return this._t(key);

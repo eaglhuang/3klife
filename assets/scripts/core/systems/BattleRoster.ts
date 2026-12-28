@@ -111,7 +111,9 @@ export type DeployBlockReason =
     /** 被敵國關押（PROG-2-9140）：關押期間不能出戰、不能派任務 */
     | 'captive'
     /** 被人員占用矩陣擋出征（學府修業、教官指派、哺乳、待產；PROG-2-9482） */
-    | 'occupied';
+    | 'occupied'
+    /** 開場故事：被賊寇擄走、還沒救回（?openingStory=1） */
+    | 'abducted';
 
 export interface DeployCheck {
     eligible: boolean;
@@ -131,6 +133,8 @@ export interface DeployOptions {
     busyIds?: readonly string[];
     /** 依占用矩陣不可出征（sortie）的武將 id；由宿主用 checkAssign 算好傳入 */
     occupiedIds?: readonly string[];
+    /** 開場故事裡被擄走的人；連非上場不可的關也擋 */
+    abductedIds?: readonly string[];
 }
 
 // ── 資格 ───────────────────────────────────────────────────────────────────
@@ -189,8 +193,9 @@ export function checkDeployable(general: GeneralConfig, options: DeployOptions =
     if (options.nurturingIds?.includes(g.id)) reasons.push('in-nurture');
     if (options.busyIds?.includes(g.id)) reasons.push('on-hall-mission');
     if (options.occupiedIds?.includes(g.id)) reasons.push('occupied');
+    if (options.abductedIds?.includes(g.id)) reasons.push('abducted');
     if (options.mustFightIds?.includes(general.id)) {
-        const hard = reasons.filter((r) => r === 'dead' || r === 'retired-mentor' || r === 'captive');
+        const hard = reasons.filter((r) => r === 'dead' || r === 'retired-mentor' || r === 'captive' || r === 'abducted');
         return { eligible: hard.length === 0, reasons: hard };
     }
     return { eligible: reasons.length === 0, reasons };
