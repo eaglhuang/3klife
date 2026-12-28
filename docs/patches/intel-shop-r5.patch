@@ -1,0 +1,176 @@
+diff --git a/assets/resources/i18n/parts/INTEL.en.json b/assets/resources/i18n/parts/INTEL.en.json
+index 81e908056b..456a43a02f 100644
+--- a/assets/resources/i18n/parts/INTEL.en.json
++++ b/assets/resources/i18n/parts/INTEL.en.json
+@@ -27,5 +27,9 @@
+   "intel.target.line": "To {target}: {kind}",
+   "intel.target.none": "No outward moves next season",
+   "intel.target.player": "you",
+-  "intel.season": "Season {season}"
++  "intel.season": "Season {season}",
++  "intel.rumor.prefix": "Rumor has it...",
++  "intel.btn.rumor": "Intel: Rumor (50 silver)",
++  "intel.btn.scout": "Intel: Scout (150 silver)",
++  "intel.btn.spy": "Intel: Spy (400 silver)"
+ }
+diff --git a/assets/resources/i18n/parts/INTEL.ja.json b/assets/resources/i18n/parts/INTEL.ja.json
+index c5db8f3622..cb0367ee03 100644
+--- a/assets/resources/i18n/parts/INTEL.ja.json
++++ b/assets/resources/i18n/parts/INTEL.ja.json
+@@ -27,5 +27,9 @@
+   "intel.target.line": "{target}へ：{kind}",
+   "intel.target.none": "次の季節に対外的な動きはなし",
+   "intel.target.player": "あなた",
+-  "intel.season": "第{season}季節"
++  "intel.season": "第{season}季節",
++  "intel.rumor.prefix": "噂では……",
++  "intel.btn.rumor": "情報：噂（50 銀）",
++  "intel.btn.scout": "情報：探子（150 銀）",
++  "intel.btn.spy": "情報：密偵（400 銀）"
+ }
+diff --git a/assets/resources/i18n/parts/INTEL.zh-CN.json b/assets/resources/i18n/parts/INTEL.zh-CN.json
+index 6be59dffd2..c6cd62c3b7 100644
+--- a/assets/resources/i18n/parts/INTEL.zh-CN.json
++++ b/assets/resources/i18n/parts/INTEL.zh-CN.json
+@@ -27,5 +27,9 @@
+   "intel.target.line": "对{target}：{kind}",
+   "intel.target.none": "下一季没有对外的动作",
+   "intel.target.player": "你",
+-  "intel.season": "第{season}季"
++  "intel.season": "第{season}季",
++  "intel.rumor.prefix": "据说⋯⋯",
++  "intel.btn.rumor": "打听：流言（50 银）",
++  "intel.btn.scout": "打听：探子（150 银）",
++  "intel.btn.spy": "打听：密探（400 银）"
+ }
+diff --git a/assets/resources/i18n/parts/INTEL.zh-TW.json b/assets/resources/i18n/parts/INTEL.zh-TW.json
+index d6d2149421..014f4a19fd 100644
+--- a/assets/resources/i18n/parts/INTEL.zh-TW.json
++++ b/assets/resources/i18n/parts/INTEL.zh-TW.json
+@@ -27,5 +27,9 @@
+   "intel.target.line": "對{target}：{kind}",
+   "intel.target.none": "下一季沒有對外的動作",
+   "intel.target.player": "你",
+-  "intel.season": "第{season}季"
++  "intel.season": "第{season}季",
++  "intel.rumor.prefix": "據說⋯⋯",
++  "intel.btn.rumor": "打聽：流言（50 銀）",
++  "intel.btn.scout": "打聽：探子（150 銀）",
++  "intel.btn.spy": "打聽：密探（400 銀）"
+ }
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 6c0a1d2f79..144bf24551 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -6352,6 +6352,16 @@ export class GameSession implements AcademyRecordPort {
+         return this._rivals;
+     }
+ 
++    /** 天下大勢季度存檔（情報預測用，PROG-2-11396） */
++    public get worldStageSave(): WorldStageSave {
++        return this._worldStage;
++    }
++
++    /** 下一季序號（情報預測用，PROG-2-11396） */
++    public get nextSeasonIndex(): number {
++        return this._clock.state.totalSeasonsElapsed;
++    }
++
+     /**
+      * 設定他國逐將名冊與重算情境（E-9，PROG-2-1714）：尚未有名冊的勢力立即掛上，
+      * 之後每季推進會逐將重算軍力。讀檔與新遊戲也會補掛。
+diff --git a/assets/scripts/ui/core/RivalDiplomacyController.ts b/assets/scripts/ui/core/RivalDiplomacyController.ts
+index b7bb1b8244..b749e9445d 100644
+--- a/assets/scripts/ui/core/RivalDiplomacyController.ts
++++ b/assets/scripts/ui/core/RivalDiplomacyController.ts
+@@ -19,6 +19,8 @@ import { formatRivalProposal, pendingRivalProposal } from '../../core/systems/Ri
+ import { allianceTreatyTuning, proposeAlliance, type TreatyReason } from '../../core/systems/diplomacy/AllianceTreaty';
+ import { campaignLimitText, campaignSortiesLeft, campaignSortiesPerSeason, recordCampaignSortie } from '../../core/systems/RivalCampaignQuota';
+ import { formatAllianceFormed } from '../../core/systems/RivalRulerLines';
++import { buyIntel, intelText, listIntelTiers, type IntelReport } from '../../core/systems/IntelService';
++import type { WorldStageSave } from '../../core/systems/WorldStageTypes';
+ 
+ export interface RivalDiplomacyFlowView {
+     texts: Record<string, string>;
+@@ -35,6 +37,14 @@ export interface RivalDiplomacyDeps {
+     spendGold: (amount: number) => boolean;
+     grantGold: (amount: number) => void;
+     random: () => number;
++    /** 目前語系代碼（情報文字用；未給回繁中） */
++    locale?: () => string;
++    /** 打聽消息（情報購買）。預設關：未傳就什麼都不做、不扣款 */
++    intel?: {
++        readonly pay: (amount: number) => Promise<boolean>;
++        readonly save: () => WorldStageSave;
++        readonly nextSeason: () => number;
++    };
+     /** 目前季序（totalSeasonsElapsed），結盟被拒後的冷卻用；未傳則不套用時間冷卻 */
+     season?: () => number;
+     /** 翻譯函式（key, 備援, 參數）；未傳則顯示繁中備援 */
+@@ -164,6 +174,66 @@ export class RivalDiplomacyController {
+         this._lines = [this._tr('ui.rival.campaign.header', '【出征結算】'), ...battle.lines];
+     }
+ 
++    /**
++     * 打聽消息（檔位 id：rumor／scout／spy）。扣銀兩後預測選定勢力的下一季動向，
++     * 準確度低的檔位（流言）前綴「據說⋯⋯」。結果寫在 resultLabel。
++     */
++    public async buyIntel(tierId: string): Promise<void> {
++        const intel = this._deps.intel;
++        const tier = listIntelTiers().find((t) => t.id === tierId);
++        if (!intel || !tier) return;
++        const world = this._deps.world();
++        const nationNames = Object.fromEntries(world.nations.map((n) => [n.id, nationDef(n.id)?.name ?? n.id]));
++        // 先檢查勢力並算出預測（不扣款），確定打聽得到才扣銀兩
++        const result = buyIntel({
++            nationId: this.selectedId,
++            tierId,
++            wallet: { spend: () => true },
++            nextSeason: intel.nextSeason(),
++            nations: world.nations,
++            nationNames,
++            save: intel.save(),
++        });
++        if (!result.ok) {
++            this._lines = [this._tr('ui.rival.intel.unavailable', '這個門路現在打聽不了。')];
++            return;
++        }
++        if (!(await intel.pay(tier.cost))) {
++            this._lines = [this._tr('ui.rival.intel.no_silver', '銀兩不足，打聽不到消息。')];
++            return;
++        }
++        const lines = this._intelLines(result.report, nationNames[this.selectedId] ?? this.selectedId, tierId);
++        this._lines = lines;
++    }
++
++    /** 情報文字依目前語系（未給語系時回繁中） */
++    private _t(key: string): string {
++        return intelText(key, this._deps.locale?.() ?? 'zh-TW');
++    }
++
++    private _intelLines(report: IntelReport, nationName: string, tierId: string): string[] {
++        const tier = listIntelTiers().find((t) => t.id === tierId);
++        const rumor = tier !== undefined && tier.accuracy < 0.7 ? this._t('intel.rumor.prefix') : '';
++        const season = this._t('intel.season').replace('{season}', String(report.season));
++        const title = this._t('intel.title').replace('{nation}', nationName);
++        const lines = [`【${title}】（${season}）`];
++        if (!report.reliable) {
++            lines.push(`${rumor}${this._t('intel.dir.unknown')}`);
++            return lines;
++        }
++        lines.push(`${rumor}${this._t(`intel.dir.${report.direction}`)}`);
++        if (report.kinds) {
++            const kinds = report.kinds.map((k) => this._t(`intel.kind.${k}`)).join('、');
++            lines.push(kinds ? this._t('intel.kinds.line').replace('{kinds}', kinds) : this._t('intel.kinds.none'));
++        }
++        for (const action of report.actions ?? []) {
++            const target = action.targetNationId === 'player' ? this._t('intel.target.player') : action.targetNationId ?? '';
++            lines.push(this._t('intel.target.line').replace('{target}', target).replace('{kind}', this._t(`intel.kind.${action.kind}`)));
++        }
++        if (report.actions && report.actions.length === 0) lines.push(this._t('intel.target.none'));
++        return lines;
++    }
++
+     /** 回覆目前顯示的他國提議 */
+     public async respondProposal(accept: boolean): Promise<void> {
+         const pending = pendingRivalProposal(this._deps.world());
