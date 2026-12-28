@@ -1,0 +1,1118 @@
+{
+  "schema": "city-base-stats.v1",
+  "sourceCityList": "assets/resources/data/world-geo.v1.json",
+  "openingEraNote": "依漢末群雄割據開局年代設定：洛陽經董卓焚毀、長安受李傕郭汜戰亂影響，治安／建設／人口皆反映受損。",
+  "fieldsZh": {
+    "security": "治安(0-100)",
+    "commerce": "商業(0-100)",
+    "construction": "建設(0-100)",
+    "education": "教育(0-100)",
+    "fertility": "土地肥沃度(0-100)",
+    "tooling": "工具產業(0-100)",
+    "fishery": "漁業(0-100)",
+    "dining": "餐飲(0-100)",
+    "livestockHunting": "畜牧打獵(0-100)",
+    "populationTier": "人口相對級別(1-10)"
+  },
+  "count": 61,
+  "cities": [
+    {
+      "id": "luoyang",
+      "nameZh": "洛陽",
+      "province": "sili",
+      "stats": {
+        "security": 30,
+        "commerce": 48,
+        "construction": 35,
+        "education": 76,
+        "fertility": 62,
+        "tooling": 58,
+        "fishery": 25,
+        "dining": 55,
+        "livestockHunting": 22
+      },
+      "populationTier": 4,
+      "reasonZh": "東漢舊都太學底蘊猶存，但開局剛經董卓焚毀殘破，治安建設與人口大損（《後漢書・董卓傳》）。"
+    },
+    {
+      "id": "changan",
+      "nameZh": "長安",
+      "province": "sili",
+      "stats": {
+        "security": 32,
+        "commerce": 62,
+        "construction": 42,
+        "education": 72,
+        "fertility": 68,
+        "tooling": 60,
+        "fishery": 22,
+        "dining": 58,
+        "livestockHunting": 45
+      },
+      "populationTier": 5,
+      "reasonZh": "關中絲路起點與工官舊地，開局受李傕郭汜之亂波及，治安與城建明顯受損（《後漢書・董卓傳》）。"
+    },
+    {
+      "id": "hongnong",
+      "nameZh": "弘農",
+      "province": "sili",
+      "stats": {
+        "security": 52,
+        "commerce": 55,
+        "construction": 50,
+        "education": 52,
+        "fertility": 58,
+        "tooling": 72,
+        "fishery": 20,
+        "dining": 48,
+        "livestockHunting": 38
+      },
+      "populationTier": 4,
+      "reasonZh": "崤函要道兼漢代設鐵官冶鑄重地，交通繁忙但水產稀少（《漢書・地理志》）。"
+    },
+    {
+      "id": "henei",
+      "nameZh": "河內",
+      "province": "sili",
+      "stats": {
+        "security": 65,
+        "commerce": 62,
+        "construction": 64,
+        "education": 60,
+        "fertility": 80,
+        "tooling": 62,
+        "fishery": 35,
+        "dining": 60,
+        "livestockHunting": 35
+      },
+      "populationTier": 7,
+      "reasonZh": "太行山南沃壤，漢末袁曹必爭之糧倉基地（《三國志・武帝紀》）。"
+    },
+    {
+      "id": "tongguan",
+      "nameZh": "潼關",
+      "province": "sili",
+      "stats": {
+        "security": 72,
+        "commerce": 36,
+        "construction": 74,
+        "education": 28,
+        "fertility": 32,
+        "tooling": 55,
+        "fishery": 18,
+        "dining": 35,
+        "livestockHunting": 35
+      },
+      "populationTier": 2,
+      "reasonZh": "關中咽喉險關，城防建設與軍管治安突出，農商文教皆弱（《三國志・武帝紀》）。"
+    },
+    {
+      "id": "hulao",
+      "nameZh": "虎牢關",
+      "province": "sili",
+      "stats": {
+        "security": 70,
+        "commerce": 30,
+        "construction": 76,
+        "education": 22,
+        "fertility": 35,
+        "tooling": 50,
+        "fishery": 15,
+        "dining": 32,
+        "livestockHunting": 30
+      },
+      "populationTier": 2,
+      "reasonZh": "洛陽東面雄關，純軍事據點防務高、民生商業與漁業極低（《後漢書・郡國志》）。"
+    },
+    {
+      "id": "xuchang",
+      "nameZh": "許昌",
+      "province": "yu",
+      "stats": {
+        "security": 78,
+        "commerce": 74,
+        "construction": 76,
+        "education": 70,
+        "fertility": 86,
+        "tooling": 68,
+        "fishery": 28,
+        "dining": 72,
+        "livestockHunting": 36
+      },
+      "populationTier": 8,
+      "reasonZh": "曹操奉迎天子並推行許下屯田，治安與土地肥沃度皆高（《三國志・武帝紀》）。"
+    },
+    {
+      "id": "runan",
+      "nameZh": "汝南",
+      "province": "yu",
+      "stats": {
+        "security": 52,
+        "commerce": 64,
+        "construction": 58,
+        "education": 76,
+        "fertility": 78,
+        "tooling": 55,
+        "fishery": 40,
+        "dining": 62,
+        "livestockHunting": 32
+      },
+      "populationTier": 7,
+      "reasonZh": "漢代名士輩出、月旦評興盛，教育與農耕突出但黃巾餘波令治安偏弱（《後漢書・許劭傳》）。"
+    },
+    {
+      "id": "chen",
+      "nameZh": "陳國",
+      "province": "yu",
+      "stats": {
+        "security": 66,
+        "commerce": 62,
+        "construction": 60,
+        "education": 58,
+        "fertility": 78,
+        "tooling": 52,
+        "fishery": 34,
+        "dining": 58,
+        "livestockHunting": 30
+      },
+      "populationTier": 6,
+      "reasonZh": "豫州平疇富庶，漢末劉寵善弩守境一時安寧（《後漢書・陳敬王羨傳》）。"
+    },
+    {
+      "id": "qiao",
+      "nameZh": "譙郡",
+      "province": "yu",
+      "stats": {
+        "security": 68,
+        "commerce": 60,
+        "construction": 62,
+        "education": 62,
+        "fertility": 76,
+        "tooling": 66,
+        "fishery": 30,
+        "dining": 64,
+        "livestockHunting": 40
+      },
+      "populationTier": 6,
+      "reasonZh": "曹氏故里且處淮北要衝，農耕與鍛造基礎穩固（《三國志・武帝紀》／餐飲為推測）。"
+    },
+    {
+      "id": "chenliu",
+      "nameZh": "陳留",
+      "province": "yan",
+      "stats": {
+        "security": 64,
+        "commerce": 76,
+        "construction": 66,
+        "education": 70,
+        "fertility": 76,
+        "tooling": 60,
+        "fishery": 32,
+        "dining": 74,
+        "livestockHunting": 28
+      },
+      "populationTier": 7,
+      "reasonZh": "中原水陸通衢、富商大族雲集，商業與餐飲繁盛（《後漢書・郡國志》／餐飲為推測）。"
+    },
+    {
+      "id": "puyang",
+      "nameZh": "濮陽",
+      "province": "yan",
+      "stats": {
+        "security": 58,
+        "commerce": 66,
+        "construction": 64,
+        "education": 55,
+        "fertility": 76,
+        "tooling": 58,
+        "fishery": 45,
+        "dining": 60,
+        "livestockHunting": 34
+      },
+      "populationTier": 6,
+      "reasonZh": "臨黃河渡口與兗州重鎮，農耕水利發達但屢成戰場（《三國志・武帝紀》）。"
+    },
+    {
+      "id": "dongping",
+      "nameZh": "東平",
+      "province": "yan",
+      "stats": {
+        "security": 66,
+        "commerce": 58,
+        "construction": 60,
+        "education": 62,
+        "fertility": 74,
+        "tooling": 56,
+        "fishery": 48,
+        "dining": 56,
+        "livestockHunting": 32
+      },
+      "populationTier": 6,
+      "reasonZh": "泰山以西平陸與大野澤鄰近，農耕兼有湖漁（《漢書・地理志》）。"
+    },
+    {
+      "id": "rencheng",
+      "nameZh": "任城",
+      "province": "yan",
+      "stats": {
+        "security": 68,
+        "commerce": 60,
+        "construction": 58,
+        "education": 64,
+        "fertility": 72,
+        "tooling": 60,
+        "fishery": 42,
+        "dining": 56,
+        "livestockHunting": 30
+      },
+      "populationTier": 5,
+      "reasonZh": "鄰近魯地禮教之鄉，文教與農耕均衡但畜牧偏弱（《後漢書・郡國志》／推測）。"
+    },
+    {
+      "id": "xiapi",
+      "nameZh": "下邳",
+      "province": "xu",
+      "stats": {
+        "security": 62,
+        "commerce": 74,
+        "construction": 68,
+        "education": 60,
+        "fertility": 74,
+        "tooling": 66,
+        "fishery": 62,
+        "dining": 66,
+        "livestockHunting": 26
+      },
+      "populationTier": 7,
+      "reasonZh": "泗水與淮河交會、兩淮產鹽輻輳，商業與水運漁業皆強（《漢書・地理志》）。"
+    },
+    {
+      "id": "pengcheng",
+      "nameZh": "彭城",
+      "province": "xu",
+      "stats": {
+        "security": 66,
+        "commerce": 68,
+        "construction": 70,
+        "education": 60,
+        "fertility": 72,
+        "tooling": 84,
+        "fishery": 48,
+        "dining": 64,
+        "livestockHunting": 28
+      },
+      "populationTier": 7,
+      "reasonZh": "漢置彭城鐵官、鑄鐵器具精良，工具產業極為突出（《漢書・地理志》）。"
+    },
+    {
+      "id": "tan",
+      "nameZh": "郯城",
+      "province": "xu",
+      "stats": {
+        "security": 62,
+        "commerce": 56,
+        "construction": 58,
+        "education": 60,
+        "fertility": 72,
+        "tooling": 58,
+        "fishery": 46,
+        "dining": 54,
+        "livestockHunting": 30
+      },
+      "populationTier": 5,
+      "reasonZh": "徐州治所故地，農耕穩健、畜牧較弱（《後漢書・郡國志》）。"
+    },
+    {
+      "id": "guangling",
+      "nameZh": "廣陵",
+      "province": "xu",
+      "stats": {
+        "security": 68,
+        "commerce": 78,
+        "construction": 66,
+        "education": 62,
+        "fertility": 74,
+        "tooling": 58,
+        "fishery": 82,
+        "dining": 74,
+        "livestockHunting": 22
+      },
+      "populationTier": 7,
+      "reasonZh": "江淮海鹽與江海魚鮮集散重鎮，漁業與商業最突出（《史記・貨殖列傳》）。"
+    },
+    {
+      "id": "linzi",
+      "nameZh": "臨淄",
+      "province": "qing",
+      "stats": {
+        "security": 70,
+        "commerce": 82,
+        "construction": 72,
+        "education": 74,
+        "fertility": 76,
+        "tooling": 68,
+        "fishery": 66,
+        "dining": 78,
+        "livestockHunting": 30
+      },
+      "populationTier": 8,
+      "reasonZh": "齊地故都「宜桑麻、多魚鹽」，商業織造與市井餐飲皆盛（《史記・貨殖列傳》）。"
+    },
+    {
+      "id": "beihai",
+      "nameZh": "北海",
+      "province": "qing",
+      "stats": {
+        "security": 68,
+        "commerce": 72,
+        "construction": 62,
+        "education": 76,
+        "fertility": 70,
+        "tooling": 58,
+        "fishery": 80,
+        "dining": 66,
+        "livestockHunting": 28
+      },
+      "populationTier": 7,
+      "reasonZh": "孔融治下崇尚儒學，臨海煮鹽捕魚發達，教育與漁業俱高（《後漢書・孔融傳》）。"
+    },
+    {
+      "id": "donglai",
+      "nameZh": "東萊",
+      "province": "qing",
+      "stats": {
+        "security": 64,
+        "commerce": 58,
+        "construction": 52,
+        "education": 48,
+        "fertility": 56,
+        "tooling": 54,
+        "fishery": 86,
+        "dining": 58,
+        "livestockHunting": 32
+      },
+      "populationTier": 4,
+      "reasonZh": "膠東半島三面環海，漁業與海鹽最突出，文教相對偏弱（《漢書・地理志》）。"
+    },
+    {
+      "id": "ye",
+      "nameZh": "鄴城",
+      "province": "ji",
+      "stats": {
+        "security": 76,
+        "commerce": 80,
+        "construction": 84,
+        "education": 74,
+        "fertility": 82,
+        "tooling": 82,
+        "fishery": 34,
+        "dining": 76,
+        "livestockHunting": 36
+      },
+      "populationTier": 9,
+      "reasonZh": "冀州大城、漳河水利灌田且冶鐵綾羅並盛，建設與工具產業皆高（《漢書・地理志》魏郡條）。"
+    },
+    {
+      "id": "nanpi",
+      "nameZh": "南皮",
+      "province": "ji",
+      "stats": {
+        "security": 64,
+        "commerce": 60,
+        "construction": 58,
+        "education": 56,
+        "fertility": 70,
+        "tooling": 56,
+        "fishery": 58,
+        "dining": 56,
+        "livestockHunting": 38
+      },
+      "populationTier": 6,
+      "reasonZh": "勃海郡要邑，近海兼有魚鹽與平原農耕，畜牧偏弱（《三國志・袁紹傳》／推測）。"
+    },
+    {
+      "id": "zhongshan",
+      "nameZh": "中山",
+      "province": "ji",
+      "stats": {
+        "security": 66,
+        "commerce": 68,
+        "construction": 62,
+        "education": 60,
+        "fertility": 68,
+        "tooling": 70,
+        "fishery": 26,
+        "dining": 60,
+        "livestockHunting": 52
+      },
+      "populationTier": 6,
+      "reasonZh": "太行東麓商旅要衝，紡織鍛鐵與北方畜牧俱佳（《漢書・地理志》）。"
+    },
+    {
+      "id": "julu",
+      "nameZh": "鉅鹿",
+      "province": "ji",
+      "stats": {
+        "security": 54,
+        "commerce": 56,
+        "construction": 56,
+        "education": 50,
+        "fertility": 74,
+        "tooling": 58,
+        "fishery": 32,
+        "dining": 52,
+        "livestockHunting": 44
+      },
+      "populationTier": 6,
+      "reasonZh": "冀州平原廣袤宜農，然曾為黃巾起事核心，治安偏低（《後漢書・皇甫嵩傳》）。"
+    },
+    {
+      "id": "jicheng",
+      "nameZh": "薊城",
+      "province": "you",
+      "stats": {
+        "security": 66,
+        "commerce": 72,
+        "construction": 68,
+        "education": 56,
+        "fertility": 58,
+        "tooling": 80,
+        "fishery": 38,
+        "dining": 62,
+        "livestockHunting": 76
+      },
+      "populationTier": 7,
+      "reasonZh": "幽州治所、漁陽鹽鐵並興且臨塞外皮毛馬市，工具產業與畜牧俱高（《漢書・地理志》）。"
+    },
+    {
+      "id": "zhuo",
+      "nameZh": "涿郡",
+      "province": "you",
+      "stats": {
+        "security": 64,
+        "commerce": 62,
+        "construction": 58,
+        "education": 58,
+        "fertility": 70,
+        "tooling": 64,
+        "fishery": 28,
+        "dining": 58,
+        "livestockHunting": 58
+      },
+      "populationTier": 6,
+      "reasonZh": "幽冀孔道、農耕與商販編織興盛，漁業偏弱（《三國志・先主傳》／推測）。"
+    },
+    {
+      "id": "yangle",
+      "nameZh": "陽樂",
+      "province": "you",
+      "stats": {
+        "security": 58,
+        "commerce": 46,
+        "construction": 54,
+        "education": 34,
+        "fertility": 42,
+        "tooling": 52,
+        "fishery": 48,
+        "dining": 42,
+        "livestockHunting": 74
+      },
+      "populationTier": 3,
+      "reasonZh": "遼西邊郡要衝，牧馬狩獵發達但文教與肥沃度偏弱（《後漢書・郡國志》／推測）。"
+    },
+    {
+      "id": "xiangping",
+      "nameZh": "襄平",
+      "province": "you",
+      "stats": {
+        "security": 68,
+        "commerce": 58,
+        "construction": 64,
+        "education": 38,
+        "fertility": 54,
+        "tooling": 62,
+        "fishery": 56,
+        "dining": 50,
+        "livestockHunting": 76
+      },
+      "populationTier": 4,
+      "reasonZh": "遼東公孫氏據點，僻處東北治安尚穩，畜牧打獵突出而文教偏弱（《三國志・公孫度傳》）。"
+    },
+    {
+      "id": "jinyang",
+      "nameZh": "晉陽",
+      "province": "bing",
+      "stats": {
+        "security": 68,
+        "commerce": 62,
+        "construction": 70,
+        "education": 56,
+        "fertility": 56,
+        "tooling": 78,
+        "fishery": 22,
+        "dining": 56,
+        "livestockHunting": 72
+      },
+      "populationTier": 6,
+      "reasonZh": "并州重鎮、冶鐵兵甲與邊地牧馬兼盛，漁業極低（《漢書・地理志》太原郡）。"
+    },
+    {
+      "id": "pingyang",
+      "nameZh": "平陽",
+      "province": "bing",
+      "stats": {
+        "security": 60,
+        "commerce": 56,
+        "construction": 58,
+        "education": 52,
+        "fertility": 70,
+        "tooling": 64,
+        "fishery": 24,
+        "dining": 52,
+        "livestockHunting": 62
+      },
+      "populationTier": 5,
+      "reasonZh": "河東盆地宜農牧且近鹽池，土地肥沃尚佳而漁業偏弱（《漢書・地理志》河東郡）。"
+    },
+    {
+      "id": "changzi",
+      "nameZh": "長子",
+      "province": "bing",
+      "stats": {
+        "security": 64,
+        "commerce": 48,
+        "construction": 56,
+        "education": 44,
+        "fertility": 54,
+        "tooling": 70,
+        "fishery": 18,
+        "dining": 46,
+        "livestockHunting": 62
+      },
+      "populationTier": 4,
+      "reasonZh": "上黨山城地勢險要，山林鐵作與打獵突出，漁業稀少（《漢書・地理志》／推測）。"
+    },
+    {
+      "id": "yanmen",
+      "nameZh": "雁門",
+      "province": "bing",
+      "stats": {
+        "security": 66,
+        "commerce": 42,
+        "construction": 72,
+        "education": 32,
+        "fertility": 36,
+        "tooling": 60,
+        "fishery": 15,
+        "dining": 40,
+        "livestockHunting": 82
+      },
+      "populationTier": 3,
+      "reasonZh": "塞北雄關，邊防建設與騎射畜牧極強，農耕文教薄弱（《後漢書・郡國志》）。"
+    },
+    {
+      "id": "wuwei",
+      "nameZh": "武威",
+      "province": "liang",
+      "stats": {
+        "security": 62,
+        "commerce": 72,
+        "construction": 60,
+        "education": 48,
+        "fertility": 46,
+        "tooling": 54,
+        "fishery": 15,
+        "dining": 58,
+        "livestockHunting": 90
+      },
+      "populationTier": 5,
+      "reasonZh": "河西走廊重鎮，漢武帝引苜蓿牧馬，畜牧打獵與西域商業突出（《史記・大宛列傳》）。"
+    },
+    {
+      "id": "tianshui",
+      "nameZh": "天水",
+      "province": "liang",
+      "stats": {
+        "security": 64,
+        "commerce": 58,
+        "construction": 60,
+        "education": 54,
+        "fertility": 56,
+        "tooling": 60,
+        "fishery": 18,
+        "dining": 52,
+        "livestockHunting": 78
+      },
+      "populationTier": 5,
+      "reasonZh": "隴右要地、善產良馬與勁卒，漁業極弱（《後漢書・郡國志》）。"
+    },
+    {
+      "id": "jincheng",
+      "nameZh": "金城",
+      "province": "liang",
+      "stats": {
+        "security": 56,
+        "commerce": 54,
+        "construction": 58,
+        "education": 36,
+        "fertility": 38,
+        "tooling": 52,
+        "fishery": 22,
+        "dining": 46,
+        "livestockHunting": 86
+      },
+      "populationTier": 4,
+      "reasonZh": "黃河上游邊城、羌漢互市與牧馬興盛，農耕文教弱（《漢書・地理志》）。"
+    },
+    {
+      "id": "anding",
+      "nameZh": "安定",
+      "province": "liang",
+      "stats": {
+        "security": 54,
+        "commerce": 48,
+        "construction": 52,
+        "education": 38,
+        "fertility": 44,
+        "tooling": 50,
+        "fishery": 16,
+        "dining": 44,
+        "livestockHunting": 84
+      },
+      "populationTier": 4,
+      "reasonZh": "隴東牧區，畜牧打獵高而漁業與文教偏低（《漢書・地理志》）。"
+    },
+    {
+      "id": "chengdu",
+      "nameZh": "成都",
+      "province": "yi",
+      "stats": {
+        "security": 78,
+        "commerce": 86,
+        "construction": 82,
+        "education": 78,
+        "fertility": 92,
+        "tooling": 76,
+        "fishery": 45,
+        "dining": 88,
+        "livestockHunting": 34
+      },
+      "populationTier": 9,
+      "reasonZh": "天府之國沃野千里，蜀錦井鹽與市井飲食冠絕西南，畜牧偏弱（《華陽國志・蜀志》）。"
+    },
+    {
+      "id": "hanzhong",
+      "nameZh": "漢中",
+      "province": "yi",
+      "stats": {
+        "security": 74,
+        "commerce": 64,
+        "construction": 68,
+        "education": 58,
+        "fertility": 78,
+        "tooling": 64,
+        "fishery": 38,
+        "dining": 62,
+        "livestockHunting": 56
+      },
+      "populationTier": 6,
+      "reasonZh": "秦巴盆地富庶安寧，盛產藥材生漆與稻穀（《三國志・張魯傳》《神農本草經》）。"
+    },
+    {
+      "id": "jiangzhou",
+      "nameZh": "江州",
+      "province": "yi",
+      "stats": {
+        "security": 68,
+        "commerce": 68,
+        "construction": 62,
+        "education": 52,
+        "fertility": 68,
+        "tooling": 58,
+        "fishery": 74,
+        "dining": 72,
+        "livestockHunting": 38
+      },
+      "populationTier": 6,
+      "reasonZh": "巴郡水陸碼頭，長江嘉陵江交匯，漁業與碼頭餐飲發達、畜牧偏弱（《華陽國志・巴志》／推測）。"
+    },
+    {
+      "id": "jianning",
+      "nameZh": "建寧",
+      "province": "yi",
+      "stats": {
+        "security": 58,
+        "commerce": 46,
+        "construction": 44,
+        "education": 34,
+        "fertility": 58,
+        "tooling": 52,
+        "fishery": 36,
+        "dining": 48,
+        "livestockHunting": 78
+      },
+      "populationTier": 4,
+      "reasonZh": "南中高原多山林野獸與礦產，打獵畜牧強而文教建設偏低（《華陽國志・南中志》）。"
+    },
+    {
+      "id": "xiangyang",
+      "nameZh": "襄陽",
+      "province": "jing",
+      "stats": {
+        "security": 78,
+        "commerce": 78,
+        "construction": 76,
+        "education": 86,
+        "fertility": 78,
+        "tooling": 66,
+        "fishery": 66,
+        "dining": 74,
+        "livestockHunting": 34
+      },
+      "populationTier": 8,
+      "reasonZh": "劉表治下荊州學風冠天下，名士雲集、水陸商貿繁盛（《三國志・劉表傳》）。"
+    },
+    {
+      "id": "jiangling",
+      "nameZh": "江陵",
+      "province": "jing",
+      "stats": {
+        "security": 72,
+        "commerce": 78,
+        "construction": 74,
+        "education": 68,
+        "fertility": 80,
+        "tooling": 64,
+        "fishery": 86,
+        "dining": 76,
+        "livestockHunting": 28
+      },
+      "populationTier": 8,
+      "reasonZh": "控長江中游雲夢澤，竹木魚鮮極豐，漁業與肥沃度突出（《史記・貨殖列傳》）。"
+    },
+    {
+      "id": "wan",
+      "nameZh": "宛城",
+      "province": "jing",
+      "stats": {
+        "security": 60,
+        "commerce": 74,
+        "construction": 68,
+        "education": 62,
+        "fertility": 74,
+        "tooling": 90,
+        "fishery": 28,
+        "dining": 66,
+        "livestockHunting": 36
+      },
+      "populationTier": 7,
+      "reasonZh": "南陽郡治、漢置宛鐵官為中原冶鐵第一重鎮，工具產業極高（《漢書・地理志》）。"
+    },
+    {
+      "id": "changsha",
+      "nameZh": "長沙",
+      "province": "jing",
+      "stats": {
+        "security": 72,
+        "commerce": 68,
+        "construction": 64,
+        "education": 64,
+        "fertility": 76,
+        "tooling": 70,
+        "fishery": 72,
+        "dining": 68,
+        "livestockHunting": 36
+      },
+      "populationTier": 7,
+      "reasonZh": "湘水膏腴、多銅錫礦與葛布，農漁與工礦皆佳（《史記・貨殖列傳》）。"
+    },
+    {
+      "id": "chaisang",
+      "nameZh": "柴桑",
+      "province": "jing",
+      "stats": {
+        "security": 70,
+        "commerce": 66,
+        "construction": 68,
+        "education": 54,
+        "fertility": 66,
+        "tooling": 62,
+        "fishery": 84,
+        "dining": 64,
+        "livestockHunting": 30
+      },
+      "populationTier": 5,
+      "reasonZh": "彭蠡澤與長江水軍要港，漁業與水運建設突出，畜牧低（《三國志・周瑜傳》）。"
+    },
+    {
+      "id": "jianye",
+      "nameZh": "建業",
+      "province": "yang",
+      "stats": {
+        "security": 78,
+        "commerce": 84,
+        "construction": 80,
+        "education": 76,
+        "fertility": 82,
+        "tooling": 72,
+        "fishery": 82,
+        "dining": 82,
+        "livestockHunting": 24
+      },
+      "populationTier": 9,
+      "reasonZh": "江東都會，吳越絲綢、海鹽青瓷與江鮮並盛，畜牧最弱（《史記・貨殖列傳》）。"
+    },
+    {
+      "id": "shouchun",
+      "nameZh": "壽春",
+      "province": "yang",
+      "stats": {
+        "security": 64,
+        "commerce": 72,
+        "construction": 72,
+        "education": 60,
+        "fertility": 82,
+        "tooling": 66,
+        "fishery": 56,
+        "dining": 66,
+        "livestockHunting": 32
+      },
+      "populationTier": 7,
+      "reasonZh": "芍陂水利灌田萬頃、淮南重鎮，土地肥沃度突出（《漢書・地理志》）。"
+    },
+    {
+      "id": "shanyin",
+      "nameZh": "山陰",
+      "province": "yang",
+      "stats": {
+        "security": 76,
+        "commerce": 76,
+        "construction": 70,
+        "education": 74,
+        "fertility": 76,
+        "tooling": 82,
+        "fishery": 78,
+        "dining": 74,
+        "livestockHunting": 22
+      },
+      "populationTier": 7,
+      "reasonZh": "會稽郡治、鑄鏡工藝冠絕天下且水鄉富庶，工具產業與漁業俱高（《越絕書》）。"
+    },
+    {
+      "id": "lujiang",
+      "nameZh": "廬江",
+      "province": "yang",
+      "stats": {
+        "security": 66,
+        "commerce": 62,
+        "construction": 60,
+        "education": 58,
+        "fertility": 74,
+        "tooling": 68,
+        "fishery": 68,
+        "dining": 60,
+        "livestockHunting": 34
+      },
+      "populationTier": 6,
+      "reasonZh": "江淮之間兼有巢湖漁利與皖山鐵礦，農漁均衡（《漢書・地理志》）。"
+    },
+    {
+      "id": "panyu",
+      "nameZh": "番禺",
+      "province": "jiao",
+      "stats": {
+        "security": 70,
+        "commerce": 82,
+        "construction": 64,
+        "education": 52,
+        "fertility": 74,
+        "tooling": 58,
+        "fishery": 86,
+        "dining": 80,
+        "livestockHunting": 32
+      },
+      "populationTier": 6,
+      "reasonZh": "南海貿易大港，明珠香料集散、海漁與飲食極盛（《史記・貨殖列傳》）。"
+    },
+    {
+      "id": "longbian",
+      "nameZh": "龍編",
+      "province": "jiao",
+      "stats": {
+        "security": 66,
+        "commerce": 68,
+        "construction": 56,
+        "education": 54,
+        "fertility": 78,
+        "tooling": 50,
+        "fishery": 76,
+        "dining": 68,
+        "livestockHunting": 38
+      },
+      "populationTier": 5,
+      "reasonZh": "交州治所、紅河三角洲沃饒多珍果海產，畜牧與工具偏弱（《後漢書・郡國志》）。"
+    },
+    {
+      "id": "hepu",
+      "nameZh": "合浦",
+      "province": "jiao",
+      "stats": {
+        "security": 64,
+        "commerce": 66,
+        "construction": 48,
+        "education": 38,
+        "fertility": 56,
+        "tooling": 46,
+        "fishery": 90,
+        "dining": 64,
+        "livestockHunting": 34
+      },
+      "populationTier": 4,
+      "reasonZh": "以採珠捕魚聞名天下，漁業冠絕嶺南，文教與城建偏弱（《後漢書・孟嘗傳》）。"
+    },
+    {
+      "id": "cangwu",
+      "nameZh": "蒼梧",
+      "province": "jiao",
+      "stats": {
+        "security": 62,
+        "commerce": 54,
+        "construction": 48,
+        "education": 38,
+        "fertility": 70,
+        "tooling": 48,
+        "fishery": 60,
+        "dining": 56,
+        "livestockHunting": 58
+      },
+      "populationTier": 4,
+      "reasonZh": "嶺南山林水澤交錯，土地肥沃尚佳但文教與工具產業偏低（《漢書・地理志》／推測）。"
+    },
+    {
+      "id": "jianguan",
+      "nameZh": "劍閣",
+      "province": "yi",
+      "stats": {
+        "security": 74,
+        "commerce": 24,
+        "construction": 78,
+        "education": 20,
+        "fertility": 26,
+        "tooling": 48,
+        "fishery": 12,
+        "dining": 28,
+        "livestockHunting": 46
+      },
+      "populationTier": 2,
+      "reasonZh": "一夫當關之蜀道雄關，城防建設突出，農商漁文教皆極弱（《華陽國志》）。"
+    },
+    {
+      "id": "meixi",
+      "nameZh": "美稷",
+      "province": "bing",
+      "stats": {
+        "security": 52,
+        "commerce": 44,
+        "construction": 46,
+        "education": 28,
+        "fertility": 34,
+        "tooling": 46,
+        "fishery": 16,
+        "dining": 40,
+        "livestockHunting": 84
+      },
+      "populationTier": 3,
+      "reasonZh": "南匈奴單于庭故地，草原畜牧打獵極強，農耕文教弱（《後漢書・南匈奴傳》）。"
+    },
+    {
+      "id": "xianbeizhai",
+      "nameZh": "鮮卑寨",
+      "province": "bing",
+      "stats": {
+        "security": 48,
+        "commerce": 42,
+        "construction": 36,
+        "education": 18,
+        "fertility": 24,
+        "tooling": 42,
+        "fishery": 14,
+        "dining": 38,
+        "livestockHunting": 92
+      },
+      "populationTier": 3,
+      "reasonZh": "塞外鮮卑游牧部落，騎射畜牧冠絕塞北，城建農耕文教極低（《後漢書・鮮卑傳》）。"
+    },
+    {
+      "id": "liucheng",
+      "nameZh": "柳城",
+      "province": "you",
+      "stats": {
+        "security": 52,
+        "commerce": 48,
+        "construction": 46,
+        "education": 24,
+        "fertility": 30,
+        "tooling": 44,
+        "fishery": 24,
+        "dining": 40,
+        "livestockHunting": 88
+      },
+      "populationTier": 3,
+      "reasonZh": "遼西烏桓大本營，畜牧狩獵與皮毛互市發達，農耕文教弱（《三國志・武帝紀》）。"
+    },
+    {
+      "id": "qiangying",
+      "nameZh": "羌營",
+      "province": "liang",
+      "stats": {
+        "security": 46,
+        "commerce": 38,
+        "construction": 34,
+        "education": 18,
+        "fertility": 28,
+        "tooling": 40,
+        "fishery": 14,
+        "dining": 36,
+        "livestockHunting": 90
+      },
+      "populationTier": 3,
+      "reasonZh": "西涼羌族牧戰聚落，畜牧打獵極高，城建與文教極弱（《後漢書・西羌傳》）。"
+    },
+    {
+      "id": "nanzhai",
+      "nameZh": "南寨",
+      "province": "yi",
+      "stats": {
+        "security": 50,
+        "commerce": 36,
+        "construction": 38,
+        "education": 20,
+        "fertility": 52,
+        "tooling": 44,
+        "fishery": 34,
+        "dining": 42,
+        "livestockHunting": 82
+      },
+      "populationTier": 3,
+      "reasonZh": "南中夷帥山寨，山林狩獵突出，城建商業與文教偏弱（《三國志・諸葛亮傳》／推測）。"
+    },
+    {
+      "id": "shanyuezhai",
+      "nameZh": "山越寨",
+      "province": "yang",
+      "stats": {
+        "security": 50,
+        "commerce": 34,
+        "construction": 40,
+        "education": 20,
+        "fertility": 46,
+        "tooling": 52,
+        "fishery": 30,
+        "dining": 38,
+        "livestockHunting": 80
+      },
+      "populationTier": 3,
+      "reasonZh": "江東深山聚落，山林狩獵與自鍛兵刃尚佳，商教極弱（《三國志・吳書》／推測）。"
+    }
+  ]
+}
