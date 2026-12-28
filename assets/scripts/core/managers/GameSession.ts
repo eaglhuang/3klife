@@ -65,7 +65,7 @@ import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRel
 import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifeProfileBattle';
 import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
 import { autoDuplicateRoutes } from '../systems/FirstYearDuplicateRoutes';
-import { OPENING_STORY_STAGE_ID, nextOpeningEvent, openingActivitiesOf, openingHeroineOf, openingSeenId, openingStoryFlagged, openingLineVars, openingLineZh, type OpeningEvent } from '../systems/OpeningStory';
+import { INVITE_DONE_SEEN_ID, OPENING_STORY_STAGE_ID, inviteDoneFromSeen, nextOpeningEvent, openingActivitiesOf, openingHeroineOf, openingSeenId, openingStoryFlagged, openingLineVars, openingLineZh, type OpeningEvent } from '../systems/OpeningStory';
 import type { NurtureRiteResult } from '../systems/EnrollmentRites';
 import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
 import { formatNationFallen } from '../systems/RivalRulerLines';
@@ -12673,6 +12673,16 @@ export class GameSession implements AcademyRecordPort {
 
     public async markOpeningStorySeen(seenId: string): Promise<void> {
         if (this._setStorySeen(seenId) && this._autoSave && this._save) await this.save();
+    }
+
+    /** 邀約按「前往」：寫入既有 seen 鍵（PROG-2-12792），讀檔後小卡不再出現 */
+    public async markOpeningInviteDone(): Promise<void> {
+        if (this._setStorySeen(INVITE_DONE_SEEN_ID, 'go') && this._autoSave && this._save) await this.save();
+    }
+
+    /** 邀約已完成（讀存檔後的 storyMeta.seen 判定）；大廳據此不建卡 */
+    public openingInviteDone(): boolean {
+        return inviteDoneFromSeen(this._storyMeta.seen);
     }
 
     /** 試用傭兵出戰：deployedIds 內的試用傭兵寫入場數與勝場；結義或到期的傭兵不動，ongoing 不計。 */

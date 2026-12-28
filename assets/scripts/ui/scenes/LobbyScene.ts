@@ -7779,6 +7779,7 @@ export class LobbyScene extends Component {
         if (this._inviteNode?.isValid) { relayoutOpeningInviteCard(this._inviteNode); return; }
         if (isOpeningInviteSettled()) return;
         const s = services().session;
+        if (s.openingInviteDone()) return;
         const ev = s.nextOpeningStoryEvent();
         if (ev?.step !== 'invite') return;
         if (this._windows.hold('opening_invite', () => this._syncOpeningInvite())) return;

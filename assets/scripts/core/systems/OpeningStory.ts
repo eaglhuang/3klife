@@ -6,6 +6,7 @@
 import data from '../../../resources/data/opening-story.json';
 import script from '../../../resources/data/opening-story-lines.json';
 import { previewSearch } from './PreviewUrl';
+import type { StorySeenRecord } from '../../shared/story/StoryRules';
 
 export const OPENING_STORY_STAGE_ID = 'yellow-turban-outskirts';
 
@@ -71,7 +72,7 @@ export function openingActivitiesOf(heroineId: string): readonly string[] {
     return data.heroines.find((x) => x.id === heroineId)?.activities ?? [];
 }
 
-export const openingSeenId = (step: OpeningStep | 'rescue' | 'activity' | 'nextday'): string => `OPENING_${step}`;
+export const openingSeenId = (step: OpeningStep | 'rescue' | 'activity' | 'nextday' | 'inviteDone'): string => `OPENING_${step}`;
 
 const keys = (heroineId: string, part: string, count: number): string[] =>
     Array.from({ length: count }, (_, i) => `story.opening.${heroineId}.${part}.${i + 1}`);
@@ -191,6 +192,19 @@ export function inviteModelOfHeroine(heroineId: string, outcome: InviteOutcome, 
 /** 正事清單的「前往」：邀約已出現（非 hidden）、還沒完成、且有場所就能按；關掉卡片不影響 */
 export function canGoFromTaskList(model: Pick<InviteModel, 'state' | 'completed' | 'venueId'>): boolean {
     return model.state !== 'hidden' && !model.completed && model.venueId !== null;
+}
+
+/** 邀約完成的 seen 鍵（PROG-2-12792）：沿用 storyMeta.seen，不加存檔欄位 */
+export const INVITE_DONE_SEEN_ID = openingSeenId('inviteDone');
+
+/** seen 裡有這把鍵就是邀約已完成（讀檔後不再出現） */
+export function inviteDoneFromSeen(seen: Record<string, unknown> | undefined): boolean {
+    return seen?.[INVITE_DONE_SEEN_ID] !== undefined;
+}
+
+/** 邀約完成時寫入 seen 的紀錄（與 GameSession._setStorySeen 同形） */
+export function inviteDoneSeenRecord(nowMs: number): StorySeenRecord {
+    return { at: nowMs, count: 1, choice: 'go' };
 }
 
 /** 按「前往」：回傳完成狀態與要開的場所；不能前往時 venueId 為 null */

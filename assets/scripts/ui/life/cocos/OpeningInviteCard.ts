@@ -119,6 +119,8 @@ function goFromCard(canvas: Node, card: Node, model: InviteModel, onGone: () => 
     if (venueId === null) return;
     const entry = planNow();
     if (entry.kind === 'skip') return;
+    // 進得去才記完成（進不去卡留著，不寫存檔）
+    void services().session.markOpeningInviteDone();
     openStreetEntry(canvas);
     whenStreetReady(canvas, (scene) => {
         if (entry.kind === 'shop') scene.openVenueForOpening(entry.venueId);

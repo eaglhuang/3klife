@@ -8,9 +8,11 @@ import { TofuInstance, TOFU_GREEN, TOFU_OPENING_LINE_KEY } from '../assets/scrip
 import type { PartState, PlayResult, SkillPlayInstance } from '../assets/scripts/core/life/skillplay/SkillPlayTypes';
 import { withPlayFallback } from '../assets/scripts/core/life/skillplay/SkillPlayZhFallback';
 import {
-    INVITE_VENUE_ID, OPENING_STORY_STAGE_ID, canGoFromTaskList, goInvite, inviteModelOf, inviteOutcomeOf,
-    invitePopupOpen, nextInviteEvent, openingHeroineOf, openingLineZh, planInviteEntry, type InviteInput, type OpeningFacts,
+    INVITE_DONE_SEEN_ID, INVITE_VENUE_ID, OPENING_STORY_STAGE_ID, canGoFromTaskList, goInvite, inviteDoneFromSeen, inviteDoneSeenRecord,
+    inviteModelOf, inviteOutcomeOf, invitePopupOpen, nextInviteEvent, openingHeroineOf, openingLineZh, openingSeenId, planInviteEntry,
+    type InviteInput, type OpeningFacts,
 } from '../assets/scripts/core/systems/OpeningStory';
+import { normalizeStoryMeta } from '../assets/scripts/shared/story/StoryRules';
 
 const DT = 0.02;
 
@@ -192,6 +194,29 @@ export function createOpeningInviteSuite(): TestSuite {
 
     suite.test('開場流程 (d) 未知路徑回 invalid', () => {
         assert.equals('invalid', nextInviteEvent('bogus'), '未知路徑為 invalid');
+    });
+
+    suite.test('邀約完成 (a) 完成→存檔→讀檔→不再出現', () => {
+        const seen = { [INVITE_DONE_SEEN_ID]: inviteDoneSeenRecord(1234) };
+        // 走存檔的正規化路徑（JSON 往返 + normalizeStoryMeta），再判定
+        const meta = normalizeStoryMeta(JSON.parse(JSON.stringify({ v: 1, seq: 0, flags: {}, seen, queue: [], done: [] })));
+        assert.isTrue(inviteDoneFromSeen(meta.seen), '讀檔後看得到完成鍵');
+        const m = inviteModelOf(inviteInput({ outcome: 'rescued', completed: inviteDoneFromSeen(meta.seen) }));
+        assert.equals('gone', m.state, '已完成的邀約不顯示');
+        assert.isFalse(invitePopupOpen(m.state, true, true), '不佔大廳視窗格');
+    });
+
+    suite.test('邀約完成 (b) 中途離開→讀檔→還會出現', () => {
+        const seen = { [openingSeenId('invite')]: { at: 1, count: 1, choice: null } };
+        const meta = normalizeStoryMeta(JSON.parse(JSON.stringify({ v: 1, seq: 0, flags: {}, seen, queue: [], done: [] })));
+        assert.isFalse(inviteDoneFromSeen(meta.seen), '沒有完成鍵 → 未完成');
+        const m = inviteModelOf(inviteInput({ outcome: 'rescued', completed: inviteDoneFromSeen(meta.seen) }));
+        assert.equals('shown', m.state, '未完成還會出現');
+        assert.isTrue(invitePopupOpen(m.state, true, true), '佔大廳視窗格');
+    });
+
+    suite.test('邀約完成 (c) 寫入的鍵名為 OPENING_inviteDone', () => {
+        assert.equals('OPENING_inviteDone', INVITE_DONE_SEEN_ID, '完成鍵固定為 OPENING_inviteDone');
     });
 
     return suite;
