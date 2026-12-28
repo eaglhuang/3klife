@@ -10,7 +10,7 @@
     },
     {
       "key": "shopChoose.short",
-      "zhTW": "靈玉不夠，沒有買成",
+      "zhTW": "靈玉不足，沒有買成",
       "screen": "shop-choose-screen",
       "maxWidth": 13,
       "note": "shop-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
@@ -59,7 +59,7 @@
     },
     {
       "key": "shopChoose.cant",
-      "zhTW": "靈玉不夠",
+      "zhTW": "靈玉不足",
       "screen": "shop-choose-screen",
       "maxWidth": 8,
       "note": "shop-choose-screen；{0}{1} 為數字或名稱；語氣輕鬆白話，不帶他／她。"
