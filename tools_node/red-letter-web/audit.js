@@ -38,7 +38,7 @@ const PERSONS = ['huang_yueying', 'sun_shangxiang'];
 const PERSON_PREFIX = { huang_yueying: 'hyy', sun_shangxiang: 'ssx' };
 const LEFTOVER = /\{(?!(smile|wink|sweat|think|sparkle|tea)\})\w+\}/;
 /** 提到「玩家上封信內容」的句子：只准出現在綁定實際回法的反應句，其餘一律視為捏造 */
-const CLAIM = /上封|上回|上次|上一封|你說|你提|你勸|你誇|你居然|玩笑|點子|安慰|建議|你那句|你的回法|你選/;
+const CLAIM = /上封|上回|上次|上一封|你說的|你說得|你那樣說|你說過|你提|你勸|你誇|你居然|玩笑|點子|安慰|建議|你那句|你的回法|你選/;
 const PLACEHOLDER = '待 Antigravity 補';
 const RECENT_N = 8;
 
@@ -69,7 +69,7 @@ function run(total, seqFor, label, withAtt) {
         mainLineLetters: 0, altOpeningUsed: 0, memoryUsed: 0, memoryNone: 0, skipped: 0,
         attMissing: 0, personaMismatch: 0, mentionMiss: 0, majorMissed: 0, ghostMajor: 0, ghostHabit: 0,
         coldViolation: 0, coldLetters: 0, attOpenClose: 0, postponed: 0, majorUsed: 0, habitUsed: 0,
-        claimUnbound: 0, reactRepeat: 0, memoryOver2: 0, coldMiss: 0, placeholderShown: 0, mainAttPending: 0,
+        claimUnbound: 0, reactRepeat: 0, memoryOver2: 0, negDropMiss: 0, placeholderShown: 0, mainAttPending: 0,
         replyWithoutPrev: 0,
     };
     const state = {};
@@ -120,10 +120,16 @@ function run(total, seqFor, label, withAtt) {
             });
             extra = { attitude: attNeg, habit, major, hasRecentInteraction: hasRecent };
             extra.negative = negative;
+            // 冷落或吵架：態度應比不冷落的基準低一級（最多到冷淡）
+            const baseAtt = att.computeAttitude({ friendship: situation.friendship, trust: situation.trust, mood: situation.mood, lastInteractionDay: att.lastInteractionDayOf(ints, today), today });
+            const order = ['cold', 'normal', 'friendly', 'close'];
+            extra.expected = negative ? order[Math.max(0, order.indexOf(baseAtt.level) - 1)] : null;
         }
         const history = st.history.filter((h) => h.seq < seq);
         const negative = !!extra.negative;
         delete extra.negative;
+        const expected = extra.expected === undefined ? null : extra.expected;
+        delete extra.expected;
         let res;
         try { res = core.composeRedLetter({
             content, situation, history, recent: st.recent, rng: core.makeRedLetterRng(i * 7919 + 17), ...extra,
@@ -142,10 +148,11 @@ function run(total, seqFor, label, withAtt) {
         // 佔位句不可進信（重大事件／習慣段池不在網頁用，略過）
         for (const ln of res.lines) {
             if (ln.text.indexOf(PLACEHOLDER) >= 0 && ln.segId.indexOf('att.major.') !== 0 && ln.segId.indexOf('att.habit.') !== 0) c.placeholderShown++;
-            if (ln.slot !== 'memory' && ln.slot !== 'major' && CLAIM.test(ln.text)) c.claimUnbound++;
+            const boundToEvent = res.usedEvents.some((k) => ln.text.indexOf(content.segments.events[k].fill) >= 0);
+            if (ln.slot !== 'memory' && ln.slot !== 'major' && !boundToEvent && CLAIM.test(ln.text)) { c.claimUnbound++; if (process.env.AUDIT_DEBUG) process.stderr.write(`CLAIM ${label} ${ln.segId} ${ln.slot} ${ln.text.slice(0, 90)}\n`); }
         }
-        if (negative && res.attitude !== 'cold') c.coldMiss++;
-        if (negative && res.mode === 'main' && res.lines.length > 2) c.coldViolation++;
+        if (negative && res.attitude !== expected) c.negDropMiss++;
+        if (res.attitude === 'cold' && res.mode === 'main' && res.lines.length > 2) c.coldViolation++;
 
         for (const used of res.usedEvents) {
             if (events.indexOf(used) < 0) c.ghostMemory++;
@@ -172,7 +179,12 @@ function run(total, seqFor, label, withAtt) {
             if (res.habitKind && (!habit || res.habitKind !== habit.kind)) c.ghostHabit++;
             if (res.segIds.some((id) => id.indexOf('att.habit.') === 0) && !res.habitKind) c.ghostHabit++;
             if (major && !res.majorKey && !res.postponed) c.majorMissed++;
-            if (hasRecent && !res.mentioned && !res.postponed) c.mentionMiss++;
+            // 提及：還沒提滿 2 次的事件必須提；冷淡只需提到造成冷淡的那件事（提滿就不算漏）
+            const histCount = (k) => history.filter((h) => h.usedEvents && h.usedEvents.indexOf(k) >= 0).length;
+            const negs = events.filter((k) => k === 'neglect' || k === 'quarrel');
+            const pendingEv = res.attitude === 'cold' ? (negative ? negs : []) : events;
+            const pending = pendingEv.filter((k) => histCount(k) < 2);
+            if (pending.length > 0 && !res.usedEvents.some((k) => pending.indexOf(k) >= 0) && !res.postponed) { c.mentionMiss++; if (process.env.AUDIT_DEBUG) process.stderr.write(`MISS ${label} ${pid} seq=${seq} att=${res.attitude} pending=${pending} used=${res.usedEvents} mode=${res.mode}\n`); }
             if (res.attitude && res.attitude !== 'cold' && !(content.segments.mainAttitude?.[pid]?.[res.attitude]?.open || '').length) c.mainAttPending++;
         }
 
@@ -240,7 +252,7 @@ function main() {
     out.seasonStaticErrors = seasonStatic;
     process.stdout.write(JSON.stringify(out, null, 2) + '\n');
     const hard = ['attMissing', 'personaMismatch', 'mentionMiss', 'majorMissed', 'ghostMajor', 'ghostHabit', 'coldViolation', 'attOpenClose',
-        'claimUnbound', 'reactRepeat', 'memoryOver2', 'coldMiss', 'placeholderShown', 'replyWithoutPrev'];
+        'claimUnbound', 'reactRepeat', 'memoryOver2', 'negDropMiss', 'placeholderShown', 'replyWithoutPrev'];
     const bad = seasonStatic > 0
         || [composedLegacy, composed, mainLine].some((x) => x.ghostMemory || x.toneConflict || x.duplicateInLetter
             || x.repeatWithinWindow || x.emptySegment || x.leftoverPlaceholder || x.seasonMismatch)

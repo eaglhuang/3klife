@@ -51,7 +51,9 @@
   var POS_EVENTS = ['work', 'gift', 'battle', 'festival'];
   function ASSET(file) { return (window.RED_LETTER_ASSETS || {})[file] || ''; }
 
-  var BASE_SETTING = { seq: 1, season: 'spring', friendship: 50, trust: 40, mood: 'normal', events: [], playerAge: null, personAge: null };
+  var BASE_SETTING = { seq: 1, season: 'spring', friendship: 50, trust: 40, mood: 'normal', events: [], playerAge: null, personAge: null, cool: 0 };
+  var NEG_EVENTS = ['neglect', 'quarrel'];
+  function hasNeg(st) { return st.events.some(function (e) { return NEG_EVENTS.indexOf(e) >= 0; }); }
 
   function freshState() {
     var settings = {}, boxes = {}, gain = {};
@@ -136,7 +138,7 @@
       mood: st.mood,
       lastInteractionDay: CORE.attitude.lastInteractionDayOf(ints, TODAY),
       today: TODAY,
-      recentNegative: st.events.indexOf('neglect') >= 0 || st.events.indexOf('quarrel') >= 0
+      recentNegative: hasNeg(st) || st.cool > 0
     });
   }
 
@@ -157,6 +159,15 @@
 
   function arriveLetter(pid, seq) {
     var res = composeNext(pid, seq, nextSeed());
+    var st = S.settings[pid];
+    // 冷落或吵架：這封已依此態度寫；之後約 2 封態度回暖（回信關心可加快）
+    if (hasNeg(st)) {
+      st.cool = 2;
+      st.events = st.events.filter(function (e) { return NEG_EVENTS.indexOf(e) < 0; });
+      S.log.push(personOf(pid).name + ' 因冷落或吵架態度降一級，之後約 2 封回暖');
+    } else if (st.cool > 0) {
+      st.cool -= 1;
+    }
     var box = S.boxes[pid];
     box.letters.push({ seq: seq, result: res, choice: undefined, reactShown: false, opened: false });
     box.count = Math.max(box.count, seq);
@@ -217,6 +228,7 @@
     if (!l || l.choice !== undefined) return;
     l.choice = idx;
     var ch = l.result.choices[idx];
+    if (ch.repair && S.settings[pid].cool > 0) S.settings[pid].cool -= 1;
     if (typeof ch.friendDelta === 'number') {
       var st = S.settings[pid];
       st.friendship = Math.max(0, Math.min(100, st.friendship + ch.friendDelta));

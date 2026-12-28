@@ -96,8 +96,8 @@
     }
   },
   "noPrevLine": {
-    "huang_yueying": "上封信你還沒回，我就先接著寫下去。",
-    "sun_shangxiang": "上一封你沒回也沒關係，我先接著說。"
+    "huang_yueying": "你那頭還沒回信，我就先接著寫下去。",
+    "sun_shangxiang": "你還沒回信也沒關係，我先接著說。"
   },
   "genericChoices": {
     "huang_yueying": [
@@ -612,8 +612,10 @@
           ],
           "canFollowTones": [
             "calm",
-            "gentle",
-            "playful"
+            "warm",
+            "lively",
+            "dry",
+            "tender"
           ],
           "needs": "event",
           "event": "battle"
@@ -629,7 +631,10 @@
           ],
           "canFollowTones": [
             "calm",
-            "gentle"
+            "warm",
+            "lively",
+            "dry",
+            "tender"
           ],
           "needs": "event",
           "event": "battle"
@@ -644,9 +649,11 @@
             100
           ],
           "canFollowTones": [
-            "gentle",
             "calm",
-            "playful"
+            "warm",
+            "lively",
+            "dry",
+            "tender"
           ],
           "needs": "event",
           "event": "festival"
@@ -702,294 +709,6 @@
           "event": "work"
         },
         {
-          "id": "att.mem.hyy.work.1",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・1】",
-          "needs": "event",
-          "event": "work",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
-          "id": "att.mem.hyy.work.2",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・2】",
-          "needs": "event",
-          "event": "work",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
-          "id": "att.mem.hyy.gift.1",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・1】",
-          "needs": "event",
-          "event": "gift",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
-          "id": "att.mem.hyy.gift.2",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・2】",
-          "needs": "event",
-          "event": "gift",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
-          "id": "att.mem.hyy.battle.1",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・1】",
-          "needs": "event",
-          "event": "battle",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
-          "id": "att.mem.hyy.battle.2",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・2】",
-          "needs": "event",
-          "event": "battle",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
-          "id": "att.mem.hyy.festival.1",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・1】",
-          "needs": "event",
-          "event": "festival",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
-          "id": "att.mem.hyy.festival.2",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・2】",
-          "needs": "event",
-          "event": "festival",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
-          "id": "att.mem.hyy.neglect.1",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・1】",
-          "needs": "event",
-          "event": "neglect",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
-          "id": "att.mem.hyy.neglect.2",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・2】",
-          "needs": "event",
-          "event": "neglect",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
-          "id": "att.mem.hyy.quarrel.1",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・1】",
-          "needs": "event",
-          "event": "quarrel",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
-          "id": "att.mem.hyy.quarrel.2",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・huang_yueying・2】",
-          "needs": "event",
-          "event": "quarrel",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
           "id": "seg.hyy.cold.memory.neglect.01",
           "tone": "dry",
           "text": "你這陣子都沒來找我，我也就不多等了，日子照過就是。",
@@ -1038,6 +757,346 @@
           "id": "seg.hyy.cold.memory.quarrel.02",
           "tone": "dry",
           "text": "我們為了那件小事鬧了一場，到現在還沒完全消氣。",
+          "needs": "event",
+          "event": "quarrel",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.mem.work.01",
+          "tone": "warm",
+          "text": "{lastWork}我還記著，你跑得辛苦了。",
+          "needs": "event",
+          "event": "work"
+        },
+        {
+          "id": "seg.hyy.mem.work.02",
+          "tone": "warm",
+          "text": "說起{lastWork}，我那張圖總算對上了你給的路線。",
+          "needs": "event",
+          "event": "work"
+        },
+        {
+          "id": "seg.hyy.mem.work.03",
+          "tone": "warm",
+          "text": "{lastWork}那段日子，我常替你惦記著。",
+          "needs": "event",
+          "event": "work"
+        },
+        {
+          "id": "seg.hyy.mem.gift.01",
+          "tone": "warm",
+          "text": "你送的{lastGift}，我一直擺在工作桌邊，看著就安心。",
+          "needs": "event",
+          "event": "gift"
+        },
+        {
+          "id": "seg.hyy.mem.gift.02",
+          "tone": "warm",
+          "text": "{lastGift}我拿來當鎮紙用，挺順手的。",
+          "needs": "event",
+          "event": "gift"
+        },
+        {
+          "id": "seg.hyy.mem.gift.03",
+          "tone": "warm",
+          "text": "收到{lastGift}那天，我還特意多泡了一壺茶。",
+          "needs": "event",
+          "event": "gift"
+        },
+        {
+          "id": "seg.hyy.mem.battle.01",
+          "tone": "lively",
+          "text": "{lastBattle}之後，我一直擔心你的傷勢。",
+          "needs": "event",
+          "event": "battle",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.mem.battle.02",
+          "tone": "lively",
+          "text": "{lastBattle}那會兒，我在家裡坐立不安。",
+          "needs": "event",
+          "event": "battle",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.mem.battle.03",
+          "tone": "lively",
+          "text": "每次聽人提起{lastBattle}，我都替你捏把汗。",
+          "needs": "event",
+          "event": "battle",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.mem.festival.01",
+          "tone": "lively",
+          "text": "{lastFestival}街上燈火很亮，我站在廊下看了一會兒。",
+          "needs": "event",
+          "event": "festival",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.mem.festival.02",
+          "tone": "lively",
+          "text": "{lastFestival}那晚的熱鬧，我到現在還記得。",
+          "needs": "event",
+          "event": "festival",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.mem.festival.03",
+          "tone": "lively",
+          "text": "{lastFestival}我多留了一盞燈，等你來看。",
+          "needs": "event",
+          "event": "festival",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.mem.neglect.01",
+          "tone": "dry",
+          "text": "這陣子你沒來找我，我倒也習慣了一個人做事。",
+          "needs": "event",
+          "event": "neglect"
+        },
+        {
+          "id": "seg.hyy.mem.neglect.02",
+          "tone": "dry",
+          "text": "你不來找我的這段日子，我把草圖理了一遍。",
+          "needs": "event",
+          "event": "neglect"
+        },
+        {
+          "id": "seg.hyy.mem.neglect.03",
+          "tone": "dry",
+          "text": "沒見你來的這些天，我把屋裡的舊工具都擦了一遍。",
+          "needs": "event",
+          "event": "neglect"
+        },
+        {
+          "id": "seg.hyy.mem.quarrel.01",
+          "tone": "dry",
+          "text": "前陣子拌的那句嘴，我後來想想也就算了。",
+          "needs": "event",
+          "event": "quarrel"
+        },
+        {
+          "id": "seg.hyy.mem.quarrel.02",
+          "tone": "dry",
+          "text": "我們為了那件小事爭過，現在想起來倒有點好笑。",
+          "needs": "event",
+          "event": "quarrel"
+        },
+        {
+          "id": "seg.hyy.mem.quarrel.03",
+          "tone": "dry",
+          "text": "那場小小的爭執，我心裡早就放下了。",
+          "needs": "event",
+          "event": "quarrel"
+        },
+        {
+          "id": "seg.hyy.mem.work.x01",
+          "tone": "warm",
+          "text": "{lastWork}之後，我替你留了一份茶點。",
+          "needs": "event",
+          "event": "work"
+        },
+        {
+          "id": "seg.hyy.mem.work.x02",
+          "tone": "warm",
+          "text": "{lastWork}那段路，我後來也走過一回，確實不好走。",
+          "needs": "event",
+          "event": "work"
+        },
+        {
+          "id": "seg.hyy.mem.gift.x01",
+          "tone": "warm",
+          "text": "{lastGift}我收得歡喜，回禮還欠著你呢。",
+          "needs": "event",
+          "event": "gift"
+        },
+        {
+          "id": "seg.hyy.mem.gift.x02",
+          "tone": "warm",
+          "text": "{lastGift}的事，我一直沒好意思謝你。",
+          "needs": "event",
+          "event": "gift"
+        },
+        {
+          "id": "seg.hyy.mem.battle.x01",
+          "tone": "lively",
+          "text": "{lastBattle}過後，城裡的人都說你撐得住。",
+          "needs": "event",
+          "event": "battle",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.mem.battle.x02",
+          "tone": "lively",
+          "text": "想起{lastBattle}，我到現在還覺得心口發緊。",
+          "needs": "event",
+          "event": "battle",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.mem.festival.x01",
+          "tone": "lively",
+          "text": "{lastFestival}的茶點，我一樣留了一份給你。",
+          "needs": "event",
+          "event": "festival",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.mem.festival.x02",
+          "tone": "lively",
+          "text": "{lastFestival}之後，我把屋裡的燈都收拾乾淨了。",
+          "needs": "event",
+          "event": "festival",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.mem.neglect.x01",
+          "tone": "dry",
+          "text": "你不來的這陣子，我反而把舊帳都理清了。",
+          "needs": "event",
+          "event": "neglect"
+        },
+        {
+          "id": "seg.hyy.mem.neglect.x02",
+          "tone": "dry",
+          "text": "這陣子沒見你，我每天都把茶壺多溫一會兒。",
+          "needs": "event",
+          "event": "neglect"
+        },
+        {
+          "id": "seg.hyy.mem.quarrel.x01",
+          "tone": "dry",
+          "text": "那次爭執以後，我想了很多，也就想開了。",
+          "needs": "event",
+          "event": "quarrel"
+        },
+        {
+          "id": "seg.hyy.mem.quarrel.x02",
+          "tone": "dry",
+          "text": "我們吵過那一回，我心裡還留著一點悶。",
+          "needs": "event",
+          "event": "quarrel"
+        },
+        {
+          "id": "seg.hyy.cold.memory.neglect.x01",
+          "tone": "dry",
+          "text": "你不來的日子裡，我也就不再等了。",
+          "needs": "event",
+          "event": "neglect",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.cold.memory.neglect.x02",
+          "tone": "dry",
+          "text": "這陣子沒見你，我已經不像先前那樣掛念了。",
+          "needs": "event",
+          "event": "neglect",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.cold.memory.quarrel.x01",
+          "tone": "dry",
+          "text": "那次拌嘴後，我一直沒想好怎麼開口。",
+          "needs": "event",
+          "event": "quarrel",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.hyy.cold.memory.quarrel.x02",
+          "tone": "dry",
+          "text": "吵過的事還在心裡，我暫時不想多提。",
           "needs": "event",
           "event": "quarrel",
           "attitude": "cold",
@@ -1807,7 +1866,7 @@
         {
           "id": "seg.ssx.rec.05",
           "tone": "lively",
-          "text": "最近迷上在馬背上回身射靶，雖然差點把草帽甩飛，但真的超痛快。",
+          "text": "最近迷上在馬背上轉身射靶，雖然差點把草帽甩飛，但真的超痛快。",
           "season": "autumn",
           "trustRange": [
             15,
@@ -2012,9 +2071,11 @@
             100
           ],
           "canFollowTones": [
+            "calm",
+            "warm",
             "lively",
-            "playful",
-            "warm"
+            "dry",
+            "tender"
           ],
           "needs": "event",
           "event": "battle"
@@ -2029,9 +2090,11 @@
             100
           ],
           "canFollowTones": [
-            "lively",
+            "calm",
             "warm",
-            "playful"
+            "lively",
+            "dry",
+            "tender"
           ],
           "needs": "event",
           "event": "battle"
@@ -2046,9 +2109,11 @@
             100
           ],
           "canFollowTones": [
+            "calm",
+            "warm",
             "lively",
-            "playful",
-            "warm"
+            "dry",
+            "tender"
           ],
           "needs": "event",
           "event": "festival"
@@ -2103,294 +2168,6 @@
           "event": "work"
         },
         {
-          "id": "att.mem.ssx.work.1",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・1】",
-          "needs": "event",
-          "event": "work",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
-          "id": "att.mem.ssx.work.2",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・2】",
-          "needs": "event",
-          "event": "work",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
-          "id": "att.mem.ssx.gift.1",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・1】",
-          "needs": "event",
-          "event": "gift",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
-          "id": "att.mem.ssx.gift.2",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・2】",
-          "needs": "event",
-          "event": "gift",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
-          "id": "att.mem.ssx.battle.1",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・1】",
-          "needs": "event",
-          "event": "battle",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
-          "id": "att.mem.ssx.battle.2",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・2】",
-          "needs": "event",
-          "event": "battle",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
-          "id": "att.mem.ssx.festival.1",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・1】",
-          "needs": "event",
-          "event": "festival",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
-          "id": "att.mem.ssx.festival.2",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・2】",
-          "needs": "event",
-          "event": "festival",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
-          "id": "att.mem.ssx.neglect.1",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・1】",
-          "needs": "event",
-          "event": "neglect",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
-          "id": "att.mem.ssx.neglect.2",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・2】",
-          "needs": "event",
-          "event": "neglect",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
-          "id": "att.mem.ssx.quarrel.1",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・1】",
-          "needs": "event",
-          "event": "quarrel",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
-          "id": "att.mem.ssx.quarrel.2",
-          "tone": "warm",
-          "text": "【待 Antigravity 補：往事 {memoryLabel}・sun_shangxiang・2】",
-          "needs": "event",
-          "event": "quarrel",
-          "season": "any",
-          "trustRange": [
-            0,
-            100
-          ],
-          "canFollowTones": [
-            "calm",
-            "warm",
-            "lively",
-            "dry",
-            "tender",
-            "gentle",
-            "playful",
-            "dry_humor",
-            "start"
-          ],
-          "attitude": "any"
-        },
-        {
           "id": "seg.ssx.cold.memory.neglect.01",
           "tone": "dry",
           "text": "你這陣子都沒來找我，我不跟你計較，就是心裡有點空。",
@@ -2439,6 +2216,346 @@
           "id": "seg.ssx.cold.memory.quarrel.02",
           "tone": "dry",
           "text": "我們為了件小事吵了一架，到現在心裡還悶著。",
+          "needs": "event",
+          "event": "quarrel",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.mem.work.01",
+          "tone": "warm",
+          "text": "{lastWork}那事我還惦記著，你跑得可辛苦了！",
+          "needs": "event",
+          "event": "work"
+        },
+        {
+          "id": "seg.ssx.mem.work.02",
+          "tone": "warm",
+          "text": "說起{lastWork}，我偷偷學了你的走法，結果摔了一跤！",
+          "needs": "event",
+          "event": "work"
+        },
+        {
+          "id": "seg.ssx.mem.work.03",
+          "tone": "warm",
+          "text": "{lastWork}那陣子，我天天都問你累不累！",
+          "needs": "event",
+          "event": "work"
+        },
+        {
+          "id": "seg.ssx.mem.gift.01",
+          "tone": "warm",
+          "text": "你送的{lastGift}，我天天帶在身邊，眼光真不錯！",
+          "needs": "event",
+          "event": "gift"
+        },
+        {
+          "id": "seg.ssx.mem.gift.02",
+          "tone": "warm",
+          "text": "{lastGift}我拿去給護衛看，他們羨慕得不得了！",
+          "needs": "event",
+          "event": "gift"
+        },
+        {
+          "id": "seg.ssx.mem.gift.03",
+          "tone": "warm",
+          "text": "{lastGift}我捨不得吃，還擺在枕邊！",
+          "needs": "event",
+          "event": "gift"
+        },
+        {
+          "id": "seg.ssx.mem.battle.01",
+          "tone": "lively",
+          "text": "{lastBattle}那天我可威風了，就是事後腿軟！",
+          "needs": "event",
+          "event": "battle",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.mem.battle.02",
+          "tone": "lively",
+          "text": "{lastBattle}之後，我又去練了三天弓，手臂都抬不起來！",
+          "needs": "event",
+          "event": "battle",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.mem.battle.03",
+          "tone": "lively",
+          "text": "{lastBattle}的事，府裡的人還在傳呢！",
+          "needs": "event",
+          "event": "battle",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.mem.festival.01",
+          "tone": "lively",
+          "text": "{lastFestival}那晚街上可真熱鬧，我戴著斗笠混在人群裡！",
+          "needs": "event",
+          "event": "festival",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.mem.festival.02",
+          "tone": "lively",
+          "text": "{lastFestival}我多吃了三塊糕，撐得走不動！",
+          "needs": "event",
+          "event": "festival",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.mem.festival.03",
+          "tone": "lively",
+          "text": "{lastFestival}的煙火，我看得眼睛都不眨！",
+          "needs": "event",
+          "event": "festival",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.mem.neglect.01",
+          "tone": "dry",
+          "text": "這陣子你沒來找我，我也不計較，就是有點空落落的！",
+          "needs": "event",
+          "event": "neglect"
+        },
+        {
+          "id": "seg.ssx.mem.neglect.02",
+          "tone": "dry",
+          "text": "你不來校場的這段日子，我一個人練到天黑。",
+          "needs": "event",
+          "event": "neglect"
+        },
+        {
+          "id": "seg.ssx.mem.neglect.03",
+          "tone": "dry",
+          "text": "沒見你來的這些天，我把箭囊裡的箭重新排了一遍。",
+          "needs": "event",
+          "event": "neglect"
+        },
+        {
+          "id": "seg.ssx.mem.quarrel.01",
+          "tone": "dry",
+          "text": "前陣子拌嘴那事，我早就不氣啦，你別放在心上！",
+          "needs": "event",
+          "event": "quarrel"
+        },
+        {
+          "id": "seg.ssx.mem.quarrel.02",
+          "tone": "dry",
+          "text": "我們為了件小事吵過，現在想起來還覺得好笑。",
+          "needs": "event",
+          "event": "quarrel"
+        },
+        {
+          "id": "seg.ssx.mem.quarrel.03",
+          "tone": "dry",
+          "text": "那場小架我早忘了，你也別老想著！",
+          "needs": "event",
+          "event": "quarrel"
+        },
+        {
+          "id": "seg.ssx.mem.work.x01",
+          "tone": "warm",
+          "text": "{lastWork}之後，我請護衛吃了一頓烤肉！",
+          "needs": "event",
+          "event": "work"
+        },
+        {
+          "id": "seg.ssx.mem.work.x02",
+          "tone": "warm",
+          "text": "{lastWork}那段路我也跑過一遍，腿差點斷掉！",
+          "needs": "event",
+          "event": "work"
+        },
+        {
+          "id": "seg.ssx.mem.gift.x01",
+          "tone": "warm",
+          "text": "{lastGift}我寫進了我的小本本裡，記得清清楚楚！",
+          "needs": "event",
+          "event": "gift"
+        },
+        {
+          "id": "seg.ssx.mem.gift.x02",
+          "tone": "warm",
+          "text": "{lastGift}我到現在還在炫耀呢！",
+          "needs": "event",
+          "event": "gift"
+        },
+        {
+          "id": "seg.ssx.mem.battle.x01",
+          "tone": "lively",
+          "text": "{lastBattle}之後，府裡的小孩都想拜我為師！",
+          "needs": "event",
+          "event": "battle",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.mem.battle.x02",
+          "tone": "lively",
+          "text": "想起{lastBattle}，我的手還在發抖，可真痛快！",
+          "needs": "event",
+          "event": "battle",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.mem.festival.x01",
+          "tone": "lively",
+          "text": "{lastFestival}我偷偷藏了一塊糕，等你來分！",
+          "needs": "event",
+          "event": "festival",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.mem.festival.x02",
+          "tone": "lively",
+          "text": "{lastFestival}之後，我整天都打著哈欠！",
+          "needs": "event",
+          "event": "festival",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.mem.neglect.x01",
+          "tone": "dry",
+          "text": "你不來校場的這些日子，我練出了新招式！",
+          "needs": "event",
+          "event": "neglect"
+        },
+        {
+          "id": "seg.ssx.mem.neglect.x02",
+          "tone": "dry",
+          "text": "沒見你的日子，我拿箭靶當你，射得可準了！",
+          "needs": "event",
+          "event": "neglect"
+        },
+        {
+          "id": "seg.ssx.mem.quarrel.x01",
+          "tone": "dry",
+          "text": "那次吵過以後，我想了想，覺得你也不是壞人。",
+          "needs": "event",
+          "event": "quarrel"
+        },
+        {
+          "id": "seg.ssx.mem.quarrel.x02",
+          "tone": "dry",
+          "text": "我們吵過一架，現在想起來還是覺得有點好笑。",
+          "needs": "event",
+          "event": "quarrel"
+        },
+        {
+          "id": "seg.ssx.cold.memory.neglect.x01",
+          "tone": "dry",
+          "text": "你不來的日子，我也就不惦記了，別見怪。",
+          "needs": "event",
+          "event": "neglect",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.cold.memory.neglect.x02",
+          "tone": "dry",
+          "text": "這陣子沒見你，心裡倒也平靜下來了。",
+          "needs": "event",
+          "event": "neglect",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.cold.memory.quarrel.x01",
+          "tone": "dry",
+          "text": "吵過那次，我還沒想好怎麼跟你和好。",
+          "needs": "event",
+          "event": "quarrel",
+          "attitude": "cold",
+          "canFollowTones": [
+            "calm",
+            "warm",
+            "lively",
+            "dry",
+            "tender"
+          ]
+        },
+        {
+          "id": "seg.ssx.cold.memory.quarrel.x02",
+          "tone": "dry",
+          "text": "那件事在我心裡還沒過去，先不多說。",
           "needs": "event",
           "event": "quarrel",
           "attitude": "cold",
@@ -2619,7 +2736,7 @@
         {
           "id": "seg.ssx.q.02",
           "tone": "playful",
-          "text": "甜的芝麻糕跟鹹的肉燒餅，你只能選一樣當下午茶，你選哪個？",
+          "text": "甜的芝麻糕跟鹹的肉燒餅，你只能選一樣當下午茶，你挑哪個？",
           "season": "any",
           "trustRange": [
             0,
@@ -2865,7 +2982,7 @@
         {
           "id": "seg.ssx.cls.05",
           "tone": "warm",
-          "text": "這幾天風大，出門多加件外衣，別像我上次一樣吹到流鼻水。{sweat}",
+          "text": "這幾天風大，出門多加件外衣，別著涼了。{sweat}",
           "season": "any",
           "trustRange": [
             30,
@@ -3778,7 +3895,8 @@
         "id": "a",
         "choiceZh": "辛苦了，記得按時吃飯歇息。",
         "reactZh": "謝謝你惦記，我會照顧好自己的。",
-        "friendDelta": 3
+        "friendDelta": 3,
+        "repair": true
       },
       {
         "id": "b",
@@ -3798,7 +3916,8 @@
         "id": "a",
         "choiceZh": "辛苦啦，記得多喝點水，別練到脫力。",
         "reactZh": "哈，知道啦，你也別老惦記我！",
-        "friendDelta": 3
+        "friendDelta": 3,
+        "repair": true
       },
       {
         "id": "b",

@@ -68,7 +68,7 @@ export interface RedLetterAttitudeInput {
     lastInteractionDay: number | null;
     /** 今天的遊戲日 */
     today: number;
-    /** 最近勾了「冷落」或「吵過架」：直接為冷淡（第 1 封就看得出來） */
+    /** 冷落或吵架（或冷落後未回暖）：態度降一級，最多到冷淡；交情高的人只是鬧脾氣 */
     recentNegative?: boolean;
 }
 
@@ -131,13 +131,16 @@ export function computeAttitude(input: RedLetterAttitudeInput): RedLetterAttitud
     const moodPts = input.mood === 'high' ? 10 : input.mood === 'low' ? -15 : 0;
     const score = friendPts + trustPts + recentPts + moodPts;
 
-    const level: RedLetterAttitudeLevel = input.recentNegative || score < CLASS_THRESHOLDS.normal
+    const baseLevel: RedLetterAttitudeLevel = score < CLASS_THRESHOLDS.normal
         ? 'cold'
         : score < CLASS_THRESHOLDS.friendly
             ? 'normal'
             : score < CLASS_THRESHOLDS.close
                 ? 'friendly'
                 : 'close';
+    const level: RedLetterAttitudeLevel = input.recentNegative
+        ? ATTITUDE_LEVELS[Math.max(0, ATTITUDE_LEVELS.indexOf(baseLevel) - 1)]
+        : baseLevel;
 
     const reasons = [
         `交情 ${friendship}（+${fmt(friendPts)}）`,
@@ -148,7 +151,7 @@ export function computeAttitude(input: RedLetterAttitudeInput): RedLetterAttitud
         `心情 ${input.mood === 'high' ? '好' : input.mood === 'low' ? '低落' : '平常'}（${moodPts >= 0 ? '+' : ''}${moodPts}）`,
         `綜合 ${fmt(score)} → ${ATTITUDE_LEVEL_LABEL[level]}`,
     ];
-    if (input.recentNegative) reasons.push('最近有冷落或吵架（強制冷淡）');
+    if (input.recentNegative) reasons.push('冷落或吵架：態度降一級（最多到冷淡）');
     return { level, score: Math.round(score * 10) / 10, reasons };
 }
 

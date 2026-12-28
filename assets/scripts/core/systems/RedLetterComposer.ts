@@ -288,6 +288,12 @@ function reactLineFor(content: RedLetterContent, personId: string, prev: RedLett
     return generic ? generic.reactZh : null;
 }
 
+/** 綁不到實際事件（未勾或已提滿）時，整句含該佔位的句子一併刪掉，不留「上回「」」這種殘句 */
+function dropSentencesWith(text: string, placeholder: string): string {
+    const out = text.replace(/[^。！？\n]*[。！？]?/g, (sentence) => (sentence.indexOf(placeholder) >= 0 ? '' : sentence));
+    return out;
+}
+
 function fillPrev(text: string, prevLine: string): string {
     return text.split('{prevReplyLine}').join(prevLine);
 }
@@ -309,27 +315,30 @@ function composeMainLine(input: RedLetterComposeInput): RedLetterComposeResult {
     const usedEvents: RedLetterEventKind[] = [];
     let body = letter.bodyZh;
     let reason = '主線原文';
+    // 往事最多提 MEMORY_MAX_LETTERS 封：提滿的事件視同未勾，句子整句刪掉
+    const evOk = (k: RedLetterEventKind): boolean =>
+        situation.events.includes(k) && memoryCountOf(history, k) < MEMORY_MAX_LETTERS;
     if (letter.alternateOpening) {
         const need = letter.alternateOpening.altWhen === 'no-work' ? 'work' : 'gift';
-        if (!situation.events.includes(need)) {
+        if (!evOk(need)) {
             body = letter.alternateOpening.bodyZh;
             reason = `替代開頭（未勾「${content.segments.events[need].label}」）`;
         }
     }
     if (body.includes('{lastWork}')) {
-        if (situation.events.includes('work')) {
+        if (evOk('work')) {
             body = body.split('{lastWork}').join(content.segments.events.work.fill);
             usedEvents.push('work');
         } else {
-            body = body.split('{lastWork}').join('');
+            body = dropSentencesWith(body, '{lastWork}');
         }
     }
     if (body.includes('{lastGift}')) {
-        if (situation.events.includes('gift')) {
+        if (evOk('gift')) {
             body = body.split('{lastGift}').join(content.segments.events.gift.fill);
             usedEvents.push('gift');
         } else {
-            body = body.split('{lastGift}').join('');
+            body = dropSentencesWith(body, '{lastGift}');
         }
     }
     body = fillPrev(body, prevLine);
@@ -361,8 +370,10 @@ function composeMainLine(input: RedLetterComposeInput): RedLetterComposeResult {
     mainLines.push({ slot: 'body', segId: `main.${situation.personId}.${situation.seq}`, text: body, reason });
     segIds.push(`main.${situation.personId}.${situation.seq}`);
     // 近兩季有互動但主線原文沒提到：從已勾的事件補一段往事（同一人的往事段池）
-    if (plan && level !== 'cold' && situation.events.length > 0 && usedEvents.length === 0 && people) {
-        const ev = pick(situation.events, input.rng);
+    const supEvents = situation.events.filter((k) => memoryCountOf(history, k) < MEMORY_MAX_LETTERS
+        && people?.memory.some((s) => s.needs === 'event' && s.event === k && isLive(s)));
+    if (plan && level !== 'cold' && supEvents.length > 0 && usedEvents.length === 0 && people) {
+        const ev = pick(supEvents, input.rng);
         const cands = people.memory.filter((s) => s.needs === 'event' && s.event === ev && isLive(s));
         if (cands.length > 0) {
             const seg = pick(cands, input.rng);
@@ -535,6 +546,17 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         };
 
         let cands = pool.filter(baseOk);
+        if (slot === 'memory' && memoryEvent !== null && cands.length === 0) {
+            // 這件往事沒段可用：先試同封其他還沒提滿的往事，都不行才不提
+            for (const k of memEvents) {
+                if (k === memoryEvent) continue;
+                const keep: RedLetterEventKind | null = memoryEvent;
+                memoryEvent = k;
+                cands = pool.filter(baseOk);
+                if (cands.length > 0) break;
+                memoryEvent = keep;
+            }
+        }
         if (slot === 'memory' && memoryEvent !== null && cands.length === 0) {
             // 這段已無可用段：本封改不提往事
             memoryDropped = true;
