@@ -1,0 +1,64 @@
+From c56ede4c3051dce2ff5b7026aae4285a52e20294 Mon Sep 17 00:00:00 2001
+From: t <t@t>
+Date: Mon, 28 Dec 2026 11:17:12 +0000
+Subject: [PATCH] feat(gearBind): return gear to the warehouse as soon as a
+ general dies in battle
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKSxg2iuwrxDohW6rMH
+---
+ assets/scripts/core/managers/GameSession.ts |  2 ++
+ tests/GearBind.test.ts                      | 17 +++++++++++++++++
+ 2 files changed, 19 insertions(+)
+
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index c84e14745..9fb480a3d 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -12619,6 +12619,8 @@ export class GameSession implements AcademyRecordPort {
+         this._clearLeadIfGone();
+         this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed, lifeKillersOfBattle(options.duelOutcomes ?? [], captured.outcomes));
+         this._noteLifeEnemyDeaths(roster, lifeEnemyDeathsOfBattle(options.duelOutcomes ?? []));
++        // 裝備卸不下來：戰場上死掉的人，裝備當場回倉庫（關著時照舊等換季才回）
++        if (gearBindOn()) this._releaseGearOfInactiveGenerals();
+         await this._archiveBattleDeaths(beforeRoster, roster);
+         const gearOffer = this._grantBattleGear(result, options);
+         if (gearOffer) record.gearOffer = gearOffer;
+diff --git a/tests/GearBind.test.ts b/tests/GearBind.test.ts
+index 16af448b7..414b24282 100644
+--- a/tests/GearBind.test.ts
++++ b/tests/GearBind.test.ts
+@@ -2,6 +2,7 @@
+ import * as fs from 'fs';
+ import * as path from 'path';
+ import { assert, TestSuite } from './TestRunner';
++import { Faction } from '../assets/scripts/core/config/Constants';
+ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+ import { GEAR_DEFINITIONS } from '../assets/scripts/core/systems/GearDefinitions';
+ import { GEAR_BIND_TEXT, gearBindOn, gearBindRefundOf } from '../assets/scripts/core/systems/GearBind';
+@@ -159,6 +160,22 @@ export function createGearBindSuite(): TestSuite {
+         assert.equals(1, calls);
+     });
+ 
++    suite.test('死後裝備回倉庫：戰場斬首當場回；活著的人不動', async () => {
++        const session = sessionWith([gear('a', 'R', { equippedBy: 'g1', slotId: 'WEAPON' }), gear('b', 'R', { equippedBy: 'g2', slotId: 'WEAPON' })]);
++        const killed = { winner: Faction.Enemy, loser: Faction.Player, winnerGeneralId: 'foe', loserGeneralId: 'g1', killed: true, fled: false, tutorial: false };
++        await withBind(() => session.recordBattle(['g1'], 'enemy-win', { duelOutcomes: [killed] }));
++        const by = (id: string) => session.inventoryRecords.find((r) => r.Inventory_ID === id)!;
++        assert.isTrue(by('a').equippedBy === null);
++        assert.equals('g2', by('b').equippedBy);
++    });
++
++    suite.test('名冊上已死或不在的人：回收裝備（換季用的同一支）', () => {
++        const session = sessionWith([gear('a', 'R', { equippedBy: 'dead', slotId: 'WEAPON' }), gear('b', 'R', { equippedBy: 'gone', slotId: 'WEAPON' }),
++            gear('c', 'R', { equippedBy: 'g1', slotId: 'WEAPON' })], [general('g1'), general('dead', { status: 'dead' })]);
++        (session as unknown as { _releaseGearOfInactiveGenerals(): void })._releaseGearOfInactiveGenerals();
++        assert.equals(',,g1', session.inventoryRecords.map((r) => r.equippedBy ?? '').join());
++    });
++
+     suite.test('翻譯申請檔和繁中後備一致', () => {
+         const file = path.join(__dirname, '..', 'i18n-requests', '1228-gear-bind.json');
+         const asked = new Map((JSON.parse(fs.readFileSync(file, 'utf8')).requests as Array<{ key: string; zhTW: string }>).map((r) => [r.key, r.zhTW]));
+-- 
+2.43.0
+

@@ -1,0 +1,232 @@
+From ce9edf3040e75bb8656b469cf4dd207614b4e6cf Mon Sep 17 00:00:00 2001
+From: t <t@t>
+Date: Mon, 28 Dec 2026 11:18:45 +0000
+Subject: [PATCH] feat(gearBind): enemy gear only from beheading or duel kill,
+ with grantSlainGeneralGear
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKSxg2iuwrxDohW6rMH
+---
+ assets/scripts/core/managers/GameSession.ts   | 39 ++++++++++++++--
+ assets/scripts/core/systems/GearBind.ts       |  2 +
+ assets/scripts/core/systems/PrisonerGear.ts   |  2 +
+ .../scripts/ui/coreux/PrisonerGearNotice.ts   |  5 ++-
+ i18n-requests/1228-gear-bind.json             | 14 ++++++
+ tests/GearBind.test.ts                        | 45 +++++++++++++++++++
+ 6 files changed, 102 insertions(+), 5 deletions(-)
+
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 9fb480a3d..dd936e8c5 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -419,7 +419,7 @@ import { planBloodlineMergeForGenerals, type BloodlineMergeRejectReason } from '
+ import { addItem, consumeItem, grantSeasonalOracleTokens, ITEM_BAMBOO_SLIP, ITEM_FERTILITY_ARMED, ITEM_JOB_CHANGE_ORDER, ITEM_LEGENDARY_MENTORING_TICKET, ITEM_MERGE_TOKEN, ITEM_ORACLE_TOKEN, ITEM_TRIAL_TICKET, ITEM_TREASURE, ITEM_WISH_SPEED_CARD, itemCount, normalizeInventory, PlayerInventory, STARTER_INVENTORY } from '../systems/PlayerInventory';
+ import { useItem as useItemFlow, type ItemUseResult } from '../systems/ItemUseFlow';
+ import { equipGear as equipGearFlow, unequipGear as unequipGearFlow, transferGearToHeir, type GearEquipResult } from '../systems/GearEquipFlow';
+-import { boundGearReplacedBy, gearBindOn, gearBindRefundOf, type GearBindRefund } from '../systems/GearBind';
++import { boundGearReplacedBy, GEAR_BIND_TEXT, gearBindOn, gearBindRefundOf, type GearBindRefund } from '../systems/GearBind';
+ import { DECOMPOSE_MATERIAL_AMOUNT, decomposeGearRecord, setRecordLocked, type GearDecomposeResult } from '../systems/GearLockDecompose';
+ import { gearDefinitionOf } from '../systems/GearDefinitions';
+ import { troopCommandLobbyInputOf } from '../systems/TroopCommandLobbyInput';
+@@ -6170,7 +6170,8 @@ export class GameSession implements AcademyRecordPort {
+         });
+         this._prison = { ...this._prison, everCaptured: true, pending: [...this._prison.pending, { record, target: { ...target }, ...(tallyId ? { tallyId } : {}), ...(nativeTacticId ? { nativeTacticId } : {}), ...captureMeta }] };
+         this._applyCaptureFriendship(target);
+-        if (prisonerGear) this._grantPrisonerGear(target.id);
++        // 裝備卸不下來（?gearBind=1）：只抓到不給，要斬首或戰場擊殺
++        if (prisonerGear && !gearBindOn()) this._grantPrisonerGear(target.id);
+         if (this._autoSave && this._save) {
+             await this.save();
+         }
+@@ -12249,11 +12250,41 @@ export class GameSession implements AcademyRecordPort {
+         this._prisonerGearNotices.push(granted.notice);
+     }
+ 
++    /**
++     * 斬首或戰場擊殺敵將掉裝備（?gearBind=1，關著回空）。回傳要顯示的字串，沒掉就空陣列；不存檔，呼叫方帶走。
++     * 同一人只掉一次：倉庫（含穿在身上）已有 gear:prisoner:<id> 就不給；那件分解掉之後認不得。
++     * nationId、fame、cause 目前不影響掉落，留給呼叫端的接口。
++     */
++    public grantSlainGeneralGear(r: { generalId: string; nationId: string; season: number; fame: number; cause: 'beheaded' | 'battle' }): string[] {
++        const notice = this._rollSlainGear(r.generalId, r.season);
++        if (!notice) return [];
++        const key = notice.overflow ? 'ui.gear_bind.slain_full' : 'ui.gear_bind.slain_got';
++        return [services().i18n.tr(key, GEAR_BIND_TEXT[key], gearDefinitionOf(notice.gearId)?.name ?? notice.gearId)];
++    }
++
++    private _rollSlainGear(personId: string, season: number): PrisonerGearNotice | null {
++        if (!gearBindOn()) return null;
++        // 放走過不算掉過：以前只是抓到，沒拿過東西
++        const granted = grantPrisonerGear(this._inventoryRecords, {
++            personId, saveId: this.clanUuid, expansions: this.warehouseExpansions, season, releasedIds: [],
++        });
++        if (!granted) return null;
++        this._inventoryRecords = granted.records;
++        return { ...granted.notice, slain: true };
++    }
++
+     /** 勝仗裡生擒的敵將（單挑擒、力竭被擒）。呼叫端要先過「這一場只結算一次」的判斷 */
+     private _grantCapturedEnemyGear(result: BattleResult, options: RecordBattleOptions): void {
+-        if (!options.prisonerGear || result !== 'player-win' || !options.battleClaimId || options.offBoard || options.teachingSpirit) return;
++        const bound = gearBindOn();
++        if ((!bound && !options.prisonerGear) || result !== 'player-win' || !options.battleClaimId || options.offBoard || options.teachingSpirit) return;
+         for (const c of options.generalCaptures ?? []) {
+-            if (c.capturedFaction !== Faction.Player && !c.tutorial) this._grantPrisonerGear(c.capturedTemplateId ?? c.capturedGeneralId);
++            if (c.capturedFaction === Faction.Player || c.tutorial) continue;
++            const personId = c.capturedTemplateId ?? c.capturedGeneralId;
++            if (!bound) { this._grantPrisonerGear(personId); continue; }
++            // 裝備卸不下來：只有單挑斬殺算戰場擊殺；力竭、敗逃被擒不給
++            if (c.cause !== 'duel-slain') continue;
++            const notice = this._rollSlainGear(personId, this._clock.state.totalSeasonsElapsed);
++            if (notice) this._prisonerGearNotices.push(notice);
+         }
+     }
+ 
+diff --git a/assets/scripts/core/systems/GearBind.ts b/assets/scripts/core/systems/GearBind.ts
+index 6fd00478c..289884a3c 100644
+--- a/assets/scripts/core/systems/GearBind.ts
++++ b/assets/scripts/core/systems/GearBind.ts
+@@ -24,6 +24,8 @@ export const GEAR_BIND_TEXT = Object.freeze({
+     'ui.gear_bind.refund_none': '什麼都不退',
+     'ui.gear_bind.refund_material': '竹簡 {0}',
+     'ui.gear_bind.refund_both': '竹簡 {0}、銀兩 {1}',
++    'ui.gear_bind.slain_got': '取得敗亡敵將的裝備：{0}，已收進倉庫。',
++    'ui.gear_bind.slain_full': '取得敗亡敵將的裝備：{0}，倉庫滿了照樣收下。',
+     'ui.gear_bind.swapped': '舊的「{0}」已分解，退回：{1}',
+ } as const);
+ 
+diff --git a/assets/scripts/core/systems/PrisonerGear.ts b/assets/scripts/core/systems/PrisonerGear.ts
+index c43b1666d..c528e8443 100644
+--- a/assets/scripts/core/systems/PrisonerGear.ts
++++ b/assets/scripts/core/systems/PrisonerGear.ts
+@@ -24,6 +24,8 @@ export interface PrisonerGearNotice {
+     gearId: string;
+     /** 倉庫本來就滿了，這件是超收的 */
+     overflow: boolean;
++    /** 斬首或戰場擊殺掉的（?gearBind=1），提示換一句 */
++    slain?: boolean;
+ }
+ 
+ /** 抓到一個人擲一次；沒中、抓過、已發過回 null。 */
+diff --git a/assets/scripts/ui/coreux/PrisonerGearNotice.ts b/assets/scripts/ui/coreux/PrisonerGearNotice.ts
+index a9779d7b5..70892f745 100644
+--- a/assets/scripts/ui/coreux/PrisonerGearNotice.ts
++++ b/assets/scripts/ui/coreux/PrisonerGearNotice.ts
+@@ -4,6 +4,7 @@
+  */
+ import { PREVIEW } from 'cc/env';
+ import { gearDefinitionOf } from '../../core/systems/GearDefinitions';
++import { GEAR_BIND_TEXT } from '../../core/systems/GearBind';
+ import { prisonerGearEnabled, type PrisonerGearNotice } from '../../core/systems/PrisonerGear';
+ import { showUiToast } from '../kit/UiStatus';
+ import { uiString } from '../kit/UiKitNodes';
+@@ -21,7 +22,9 @@ export const PRISONER_GEAR_TEXT = Object.freeze({
+ export function showPrisonerGearNotices(notices: readonly PrisonerGearNotice[]): string[] {
+     return notices.map((notice) => {
+         const key = notice.overflow ? 'ui.prisoner_gear.full' : 'ui.prisoner_gear.got';
+-        const text = { key, zhTW: PRISONER_GEAR_TEXT[key], args: [gearDefinitionOf(notice.gearId)?.name ?? notice.gearId] };
++        const slainKey = notice.overflow ? 'ui.gear_bind.slain_full' : 'ui.gear_bind.slain_got';
++        const args = [gearDefinitionOf(notice.gearId)?.name ?? notice.gearId];
++        const text = notice.slain ? { key: slainKey, zhTW: GEAR_BIND_TEXT[slainKey], args } : { key, zhTW: PRISONER_GEAR_TEXT[key], args };
+         showUiToast({ text, tone: 'success', keepIfCovered: true });
+         return uiString(text);
+     });
+diff --git a/i18n-requests/1228-gear-bind.json b/i18n-requests/1228-gear-bind.json
+index cf1eee722..f0cd190be 100644
+--- a/i18n-requests/1228-gear-bind.json
++++ b/i18n-requests/1228-gear-bind.json
+@@ -91,6 +91,20 @@
+       "screen": "換裝確認窗",
+       "maxWidth": 20,
+       "note": "裝備規則文字"
++    },
++    {
++      "key": "ui.gear_bind.slain_got",
++      "zhTW": "取得敗亡敵將的裝備：{0}，已收進倉庫。",
++      "screen": "戰後提示",
++      "maxWidth": 40,
++      "note": "裝備規則文字"
++    },
++    {
++      "key": "ui.gear_bind.slain_full",
++      "zhTW": "取得敗亡敵將的裝備：{0}，倉庫滿了照樣收下。",
++      "screen": "戰後提示",
++      "maxWidth": 40,
++      "note": "裝備規則文字"
+     }
+   ]
+ }
+\ No newline at end of file
+diff --git a/tests/GearBind.test.ts b/tests/GearBind.test.ts
+index 414b24282..cc3f35d4b 100644
+--- a/tests/GearBind.test.ts
++++ b/tests/GearBind.test.ts
+@@ -6,6 +6,7 @@ import { Faction } from '../assets/scripts/core/config/Constants';
+ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+ import { GEAR_DEFINITIONS } from '../assets/scripts/core/systems/GearDefinitions';
+ import { GEAR_BIND_TEXT, gearBindOn, gearBindRefundOf } from '../assets/scripts/core/systems/GearBind';
++import { grantPrisonerGear } from '../assets/scripts/core/systems/PrisonerGear';
+ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
+ import { GearSlotPickController } from '../assets/scripts/ui/core/GearSlotPickController';
+ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+@@ -32,6 +33,15 @@ export function sessionWith(records: InventoryRecord[], roster: GeneralConfig[]
+ }
+ 
+ /** 開 ?gearBind=1 跑一段，跑完還原 */
++/** 暫定 5%：找一個這個存檔會中的人 */
++function luckyId(session: GameSession): string {
++    for (let i = 0; i < 2000; i++) {
++        const personId = `p${i}`;
++        if (grantPrisonerGear([], { personId, saveId: session.clanUuid, expansions: 0, season: 1, releasedIds: [] })) return personId;
++    }
++    return '';
++}
++
+ export async function withBind(run: () => unknown, search = '?gearBind=1'): Promise<void> {
+     const before = Object.getOwnPropertyDescriptor(globalThis, 'location');
+     Object.defineProperty(globalThis, 'location', { value: { search }, configurable: true, writable: true });
+@@ -176,6 +186,41 @@ export function createGearBindSuite(): TestSuite {
+         assert.equals(',,g1', session.inventoryRecords.map((r) => r.equippedBy ?? '').join());
+     });
+ 
++    suite.test('敵將裝備：只抓到、力竭被擒不給；單挑斬殺給；關著照舊', async () => {
++        const capture = (id: string, cause: 'duel-slain' | 'troop') => ({
++            capturedFaction: Faction.Enemy, capturedGeneralId: id, capturedTemplateId: null, captorGeneralId: null, captorTemplateId: null, cause, tutorial: false, turn: 1,
++        });
++        const drops = (s: GameSession) => s.inventoryRecords.filter((r) => r.Inventory_ID.startsWith('gear:prisoner:')).length;
++        const session = sessionWith([]);
++        const id = luckyId(session);
++        await withBind(async () => {
++            await session.capturePrisoner(general(id, { cha: 50, luk: 50, int: 50, pol: 50 }), undefined, true);
++            await session.recordBattle([], 'player-win', { battleClaimId: 't', prisonerGear: true, generalCaptures: [capture(id, 'troop')] });
++            assert.equals(0, drops(session));
++            await session.recordBattle([], 'player-win', { battleClaimId: 'k', generalCaptures: [capture(id, 'duel-slain')] });
++            await session.recordBattle([], 'player-win', { battleClaimId: 'k2', generalCaptures: [capture(id, 'duel-slain')] });
++            assert.equals(1, drops(session));
++            assert.equals(1, session.consumePrisonerGearNotices().filter((n) => n.slain).length);
++        });
++        const off = sessionWith([]);
++        await off.recordBattle([], 'player-win', { battleClaimId: 'o', prisonerGear: true, generalCaptures: [capture(luckyId(off), 'troop')] });
++        assert.equals(1, drops(off));
++    });
++
++    suite.test('斬首接口：關著回空；開著給一次回一句、不重給', async () => {
++        const session = sessionWith([]);
++        const args = { generalId: luckyId(session), nationId: 'n', season: 1, fame: 0, cause: 'beheaded' as const };
++        assert.equals(0, session.grantSlainGeneralGear(args).length);
++        assert.equals(0, session.inventoryRecords.length);
++        await withBind(() => {
++            const lines = session.grantSlainGeneralGear(args);
++            assert.equals(1, lines.length);
++            assert.isTrue(lines[0].startsWith('取得敗亡敵將的裝備'));
++            assert.equals(0, session.grantSlainGeneralGear(args).length);
++            assert.equals(1, session.inventoryRecords.length);
++        });
++    });
++
+     suite.test('翻譯申請檔和繁中後備一致', () => {
+         const file = path.join(__dirname, '..', 'i18n-requests', '1228-gear-bind.json');
+         const asked = new Map((JSON.parse(fs.readFileSync(file, 'utf8')).requests as Array<{ key: string; zhTW: string }>).map((r) => [r.key, r.zhTW]));
+-- 
+2.43.0
+

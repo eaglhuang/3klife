@@ -1,0 +1,278 @@
+From 42765eab3e5c3e7ff96c3112a36fd9f711bf6856 Mon Sep 17 00:00:00 2001
+From: t <t@t>
+Date: Mon, 28 Dec 2026 11:15:20 +0000
+Subject: [PATCH] feat(gearBind): refund by rarity from gear-bind.json
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKSxg2iuwrxDohW6rMH
+---
+ assets/resources/data/gear-bind.json          | 10 +++++
+ assets/scripts/core/managers/GameSession.ts   | 18 ++++++---
+ assets/scripts/core/systems/GearBind.ts       | 10 +++++
+ .../scripts/core/systems/GearLockDecompose.ts |  6 ++-
+ .../ui/components/GeneralDetailComposite.ts   |  1 +
+ .../scripts/ui/core/GearSlotPickController.ts |  9 ++++-
+ i18n-requests/1228-gear-bind.json             |  9 ++++-
+ tests/GearBind.test.ts                        | 39 ++++++++++++++++++-
+ 8 files changed, 91 insertions(+), 11 deletions(-)
+ create mode 100644 assets/resources/data/gear-bind.json
+
+diff --git a/assets/resources/data/gear-bind.json b/assets/resources/data/gear-bind.json
+new file mode 100644
+index 000000000..7d294cffb
+--- /dev/null
++++ b/assets/resources/data/gear-bind.json
+@@ -0,0 +1,10 @@
++{
++  "provisional": true,
++  "note": "?gearBind=1 分解裝備退什麼（暫定等裁）。換裝分解與倉庫手動分解同表，避免穿上再換比直接分解划算；material 是竹簡件數，silver 是家族銀兩。普通裝備倉庫手動分解照舊 1 件竹簡、換裝時不退。",
++  "refund": {
++    "N": { "material": 0, "silver": 0 },
++    "R": { "material": 2, "silver": 0 },
++    "SR": { "material": 4, "silver": 50 },
++    "SSR": { "material": 8, "silver": 100 }
++  }
++}
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 52152b80c..c84e14745 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -419,7 +419,7 @@ import { planBloodlineMergeForGenerals, type BloodlineMergeRejectReason } from '
+ import { addItem, consumeItem, grantSeasonalOracleTokens, ITEM_BAMBOO_SLIP, ITEM_FERTILITY_ARMED, ITEM_JOB_CHANGE_ORDER, ITEM_LEGENDARY_MENTORING_TICKET, ITEM_MERGE_TOKEN, ITEM_ORACLE_TOKEN, ITEM_TRIAL_TICKET, ITEM_TREASURE, ITEM_WISH_SPEED_CARD, itemCount, normalizeInventory, PlayerInventory, STARTER_INVENTORY } from '../systems/PlayerInventory';
+ import { useItem as useItemFlow, type ItemUseResult } from '../systems/ItemUseFlow';
+ import { equipGear as equipGearFlow, unequipGear as unequipGearFlow, transferGearToHeir, type GearEquipResult } from '../systems/GearEquipFlow';
+-import { boundGearReplacedBy, gearBindOn, type GearBindRefund } from '../systems/GearBind';
++import { boundGearReplacedBy, gearBindOn, gearBindRefundOf, type GearBindRefund } from '../systems/GearBind';
+ import { DECOMPOSE_MATERIAL_AMOUNT, decomposeGearRecord, setRecordLocked, type GearDecomposeResult } from '../systems/GearLockDecompose';
+ import { gearDefinitionOf } from '../systems/GearDefinitions';
+ import { troopCommandLobbyInputOf } from '../systems/TroopCommandLobbyInput';
+@@ -4009,15 +4009,18 @@ export class GameSession implements AcademyRecordPort {
+         return result;
+     }
+ 
+-    /** 換裝前給確認窗看：分解這件會退什麼（?gearBind=1） */
+-    public gearRefundOf(_inventoryId: string): GearBindRefund {
+-        return { material: DECOMPOSE_MATERIAL_AMOUNT, silver: 0 };
++    /** 分解這件會退什麼（?gearBind=1）。這裡只扣料發竹簡，銀兩由畫面層走 wallet.earn */
++    public gearRefundOf(inventoryId: string): GearBindRefund {
++        const refund = gearBindRefundOf(this._inventoryRecords.find((r) => r.Inventory_ID === inventoryId)?.Quality);
++        // 家族設定沒載入時沒有銀兩帳本，確認窗也不寫銀兩
++        return this._familyConfig ? refund : { ...refund, silver: 0 };
+     }
+ 
+     /** 換裝時分解換下來的舊裝備；存檔併在換裝那一次 */
+     private _decomposeReplaced(inventoryId: string): void {
+         const before = this._inventory;
+-        const result = decomposeGearRecord(this._inventoryRecords, this._inventory, inventoryId);
++        const refund = this.gearRefundOf(inventoryId);
++        const result = decomposeGearRecord(this._inventoryRecords, this._inventory, inventoryId, refund.material);
+         if (!result.ok) return;
+         this._inventoryRecords = result.records;
+         this._setInventory(result.inventory);
+@@ -4038,7 +4041,10 @@ export class GameSession implements AcademyRecordPort {
+     /** 分解一件未鎖定、未裝備的一般裝備（BAG-07）：移除該列並給 1 件竹簡（取得來源記 DECOMPOSE） */
+     public decomposeGear(inventoryId: string): GearDecomposeResult {
+         const before = this._inventory;
+-        const result = decomposeGearRecord(this._inventoryRecords, this._inventory, inventoryId);
++        // 裝備卸不下來時，倉庫手動分解和換裝分解同一張表；普通品照舊給 1 件
++        const refund = gearBindOn() ? this.gearRefundOf(inventoryId) : null;
++        const amount = refund && refund.material > 0 ? refund.material : DECOMPOSE_MATERIAL_AMOUNT;
++        const result = decomposeGearRecord(this._inventoryRecords, this._inventory, inventoryId, amount);
+         if (!result.ok) return result;
+         this._inventoryRecords = result.records;
+         this._setInventory(result.inventory);
+diff --git a/assets/scripts/core/systems/GearBind.ts b/assets/scripts/core/systems/GearBind.ts
+index 5a107e0d3..6fd00478c 100644
+--- a/assets/scripts/core/systems/GearBind.ts
++++ b/assets/scripts/core/systems/GearBind.ts
+@@ -2,6 +2,7 @@
+ /**
+  * GearBind — 裝備穿上就卸不下來的規則（純邏輯，不依賴 cc）。預覽版加 ?gearBind=1 才開，預設關。
+  */
++import tuningJson from '../../../resources/data/gear-bind.json';
+ import type { EquipSlot } from './GeneralBackpack';
+ import type { InventoryRecord } from './InventoryProjection';
+ import { previewSearch } from './PreviewUrl';
+@@ -22,6 +23,7 @@ export const GEAR_BIND_TEXT = Object.freeze({
+     'ui.gear_bind.confirm_no': '不換',
+     'ui.gear_bind.refund_none': '什麼都不退',
+     'ui.gear_bind.refund_material': '竹簡 {0}',
++    'ui.gear_bind.refund_both': '竹簡 {0}、銀兩 {1}',
+     'ui.gear_bind.swapped': '舊的「{0}」已分解，退回：{1}',
+ } as const);
+ 
+@@ -41,11 +43,19 @@ export interface GearBindRefund {
+     silver: number;
+ }
+ 
++/** 依稀有度查退還；占位或不認得的品質什麼都不退 */
++export function gearBindRefundOf(quality: unknown): GearBindRefund {
++    const table: Readonly<Record<string, GearBindRefund>> = tuningJson.refund;
++    const key = typeof quality === 'string' ? quality : '';
++    return Object.prototype.hasOwnProperty.call(table, key) ? { ...table[key] } : { material: 0, silver: 0 };
++}
++
+ export type TextArgs = (key: GearBindTextKey, ...args: string[]) => string;
+ 
+ export const gearBindPlainText: TextArgs = (key, ...args) =>
+     GEAR_BIND_TEXT[key].replace(/\{(\d+)\}/g, (all, i) => args[Number(i)] ?? all);
+ 
+ export function gearRefundText(refund: GearBindRefund, text: TextArgs = gearBindPlainText): string {
++    if (refund.silver > 0) return text('ui.gear_bind.refund_both', String(refund.material), String(refund.silver));
+     return refund.material > 0 ? text('ui.gear_bind.refund_material', String(refund.material)) : text('ui.gear_bind.refund_none');
+ }
+diff --git a/assets/scripts/core/systems/GearLockDecompose.ts b/assets/scripts/core/systems/GearLockDecompose.ts
+index 289ee72a7..cdc7464d9 100644
+--- a/assets/scripts/core/systems/GearLockDecompose.ts
++++ b/assets/scripts/core/systems/GearLockDecompose.ts
+@@ -39,6 +39,8 @@ export function decomposeGearRecord(
+     records: readonly InventoryRecord[],
+     inventory: PlayerInventory,
+     inventoryId: string,
++    /** 竹簡件數；?gearBind=1 依稀有度給，0＝只移除 */
++    amount: number = DECOMPOSE_MATERIAL_AMOUNT,
+ ): GearDecomposeResult {
+     const target = records.find((record) => record.Inventory_ID === inventoryId);
+     if (!target) return { ok: false, reason: 'NOT_FOUND' };
+@@ -48,7 +50,7 @@ export function decomposeGearRecord(
+     return {
+         ok: true,
+         records: records.filter((record) => record.Inventory_ID !== inventoryId),
+-        inventory: addItem(inventory, DECOMPOSE_MATERIAL_ID, DECOMPOSE_MATERIAL_AMOUNT),
+-        material: { itemId: DECOMPOSE_MATERIAL_ID, amount: DECOMPOSE_MATERIAL_AMOUNT },
++        inventory: amount > 0 ? addItem(inventory, DECOMPOSE_MATERIAL_ID, amount) : inventory,
++        material: { itemId: DECOMPOSE_MATERIAL_ID, amount },
+     };
+ }
+diff --git a/assets/scripts/ui/components/GeneralDetailComposite.ts b/assets/scripts/ui/components/GeneralDetailComposite.ts
+index 6561fa4ed..9566fc063 100644
+--- a/assets/scripts/ui/components/GeneralDetailComposite.ts
++++ b/assets/scripts/ui/components/GeneralDetailComposite.ts
+@@ -441,6 +441,7 @@ export class GeneralDetailComposite extends CompositePanel {
+             bound: () => gearBindOn(),
+             text: (key, zhTW, ...args) => uiString({ key, zhTW, args }),
+             refundOf: (gearUid) => services().session.gearRefundOf(gearUid),
++            paySilver: (amount) => { void services().api.cmd('wallet.earn', { currency: 'silver', amount, reason: 'GEAR_DECOMPOSE' }); },
+         });
+     }
+ 
+diff --git a/assets/scripts/ui/core/GearSlotPickController.ts b/assets/scripts/ui/core/GearSlotPickController.ts
+index 82fe40446..61f27c4f4 100644
+--- a/assets/scripts/ui/core/GearSlotPickController.ts
++++ b/assets/scripts/ui/core/GearSlotPickController.ts
+@@ -43,6 +43,8 @@ export interface GearSlotPickDeps {
+     text?: (key: string, zhTW: string, ...args: string[]) => string;
+     /** 分解一件會退什麼（GameSession.gearRefundOf） */
+     refundOf?: (gearUid: string) => GearBindRefund;
++    /** 退還的銀兩入帳（wallet.earn） */
++    paySilver?: (amount: number) => void;
+ }
+ 
+ /** 換裝前要玩家確認的事；choose 帶著它回來才會真的換 */
+@@ -150,10 +152,14 @@ export class GearSlotPickController {
+             this._message = '請先選擇裝備';
+             return null;
+         }
++        const refund = this._bound() ? this._deps.refundOf?.(row.gearUid) : undefined;
+         const result = this._deps.decompose(row.gearUid);
+         if (result.ok === true) {
++            if (refund && refund.silver > 0) this._deps.paySilver?.(refund.silver);
+             this._selectedGearUid = null;
+-            this._message = `已分解 ${row.name}，獲得 ${result.material.amount} 件竹簡`;
++            this._message = refund && refund.silver > 0
++                ? this._textArgs('ui.gear_bind.swapped', row.name, gearRefundText(refund, this._textArgs))
++                : `已分解 ${row.name}，獲得 ${result.material.amount} 件竹簡`;
+             this._refreshRows();
+         } else {
+             this._message = result.reason === 'EQUIPPED' && this._bound()
+@@ -207,6 +213,7 @@ export class GearSlotPickController {
+         const plan = this.swapPlan(index);
+         if (plan && (confirmed?.gearUid !== plan.gearUid || confirmed.oldUid !== plan.oldUid)) return null;
+         const result = this._deps.equip(row.gearUid, this._deps.generalUid(), this._slot);
++        if (plan && result.ok === true && plan.refund.silver > 0) this._deps.paySilver?.(plan.refund.silver);
+         const generalName = this._deps.generalName?.();
+         this._finish(result, this._slot === 'MOUNT' && generalName ? equipHorseLine(row.name, generalName) : `已穿上 ${row.name}`);
+         return result;
+diff --git a/i18n-requests/1228-gear-bind.json b/i18n-requests/1228-gear-bind.json
+index bd7a46d5c..cf1eee722 100644
+--- a/i18n-requests/1228-gear-bind.json
++++ b/i18n-requests/1228-gear-bind.json
+@@ -81,9 +81,16 @@
+     {
+       "key": "ui.gear_bind.swapped",
+       "zhTW": "舊的「{0}」已分解，退回：{1}",
+-      "screen": "換裝確認窗",
++      "screen": "換裝或分解後的提示",
+       "maxWidth": 40,
+       "note": "裝備規則文字"
++    },
++    {
++      "key": "ui.gear_bind.refund_both",
++      "zhTW": "竹簡 {0}、銀兩 {1}",
++      "screen": "換裝確認窗",
++      "maxWidth": 20,
++      "note": "裝備規則文字"
+     }
+   ]
+ }
+\ No newline at end of file
+diff --git a/tests/GearBind.test.ts b/tests/GearBind.test.ts
+index 6a955cee8..16af448b7 100644
+--- a/tests/GearBind.test.ts
++++ b/tests/GearBind.test.ts
+@@ -4,7 +4,7 @@ import * as path from 'path';
+ import { assert, TestSuite } from './TestRunner';
+ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+ import { GEAR_DEFINITIONS } from '../assets/scripts/core/systems/GearDefinitions';
+-import { GEAR_BIND_TEXT, gearBindOn } from '../assets/scripts/core/systems/GearBind';
++import { GEAR_BIND_TEXT, gearBindOn, gearBindRefundOf } from '../assets/scripts/core/systems/GearBind';
+ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
+ import { GearSlotPickController } from '../assets/scripts/ui/core/GearSlotPickController';
+ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+@@ -92,6 +92,43 @@ export function createGearBindSuite(): TestSuite {
+         assert.equals(before, bamboo(off));
+     });
+ 
++    suite.test('退還依稀有度：N 不退、R 退材料、SR/SSR 材料加銀兩；手動分解同表', async () => {
++        assert.equals(0, gearBindRefundOf('N').material + gearBindRefundOf('N').silver + gearBindRefundOf('UNSET').material);
++        assert.isTrue(gearBindRefundOf('R').material > 0 && gearBindRefundOf('R').silver === 0);
++        for (const q of ['SR', 'SSR']) assert.isTrue(gearBindRefundOf(q).material > 0 && gearBindRefundOf(q).silver > 0);
++        for (const rarity of ['N', 'R', 'SR']) {
++            const session = sessionWith([gear('old', rarity, { equippedBy: 'g1', slotId: 'WEAPON' }), gear('new', 'R'), gear('spare', rarity)]);
++            await withBind(() => {
++                const want = gearBindRefundOf(rarity);
++                const m0 = bamboo(session);
++                assert.isTrue(session.equipGear('new', 'g1', 'WEAPON').ok);
++                assert.equals(m0 + want.material, bamboo(session));
++                assert.isTrue(session.decomposeGear('spare').ok);
++                assert.equals(m0 + want.material + (want.material || 1), bamboo(session));
++            });
++        }
++    });
++
++    suite.test('銀兩：換裝與手動分解成功才付一次', () => {
++        const paid: number[] = [];
++        const records = [gear('old', 'SR', { equippedBy: 'g1', slotId: 'WEAPON' }), gear('new', 'R')];
++        const pick = new GearSlotPickController({
++            records: () => records, generalUid: () => 'g1', bound: () => true, refundOf: () => gearBindRefundOf('SR'),
++            paySilver: (n: number) => paid.push(n), equip: () => ({ ok: true, records: [] }),
++            decompose: () => ({ ok: true, material: { itemId: 'x', amount: 4 } }),
++        } as never);
++        pick.open('WEAPON');
++        const index = pick.rows().findIndex((r) => r.gearUid === 'new');
++        pick.choose(index);
++        assert.equals(0, paid.length);
++        pick.choose(index, pick.swapPlan(index)!);
++        pick.open('WEAPON');
++        pick.toggleManage();
++        pick.choose(0);
++        pick.decomposeSelected();
++        assert.equals(`${gearBindRefundOf('SR').silver},${gearBindRefundOf('SR').silver}`, paid.join());
++    });
++
+     suite.test('舊的鎖定：不換、不分解、講原因', async () => {
+         const session = sessionWith(pair({ isLocked: true }));
+         await withBind(() => {
+-- 
+2.43.0
+

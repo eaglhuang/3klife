@@ -1,0 +1,338 @@
+From a44d0edd118817f6427fc70c1f76c9e5e46c745b Mon Sep 17 00:00:00 2001
+From: t <t@t>
+Date: Mon, 28 Dec 2026 11:08:03 +0000
+Subject: [PATCH] feat(gearBind): refuse unequip behind ?gearBind=1
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKSxg2iuwrxDohW6rMH
+---
+ assets/scripts/core/managers/GameSession.ts   |  2 +
+ assets/scripts/core/systems/GearBind.ts       | 18 ++++
+ assets/scripts/core/systems/GearEquipFlow.ts  |  4 +-
+ .../ui/components/GeneralDetailComposite.ts   |  3 +
+ .../character-ds3/CharacterDs3EquipChild.ts   |  6 +-
+ .../scripts/ui/core/GearSlotPickController.ts | 27 +++++-
+ i18n-requests/1228-gear-bind.json             | 33 +++++++
+ tests/GearBind.test.ts                        | 88 +++++++++++++++++++
+ 8 files changed, 176 insertions(+), 5 deletions(-)
+ create mode 100644 assets/scripts/core/systems/GearBind.ts
+ create mode 100644 i18n-requests/1228-gear-bind.json
+ create mode 100644 tests/GearBind.test.ts
+
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 593cd14cb..0ef0d4c24 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -419,6 +419,7 @@ import { planBloodlineMergeForGenerals, type BloodlineMergeRejectReason } from '
+ import { addItem, consumeItem, grantSeasonalOracleTokens, ITEM_BAMBOO_SLIP, ITEM_FERTILITY_ARMED, ITEM_JOB_CHANGE_ORDER, ITEM_LEGENDARY_MENTORING_TICKET, ITEM_MERGE_TOKEN, ITEM_ORACLE_TOKEN, ITEM_TRIAL_TICKET, ITEM_TREASURE, ITEM_WISH_SPEED_CARD, itemCount, normalizeInventory, PlayerInventory, STARTER_INVENTORY } from '../systems/PlayerInventory';
+ import { useItem as useItemFlow, type ItemUseResult } from '../systems/ItemUseFlow';
+ import { equipGear as equipGearFlow, unequipGear as unequipGearFlow, transferGearToHeir, type GearEquipResult } from '../systems/GearEquipFlow';
++import { gearBindOn } from '../systems/GearBind';
+ import { decomposeGearRecord, setRecordLocked, type GearDecomposeResult } from '../systems/GearLockDecompose';
+ import { gearDefinitionOf } from '../systems/GearDefinitions';
+ import { troopCommandLobbyInputOf } from '../systems/TroopCommandLobbyInput';
+@@ -3993,6 +3994,7 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 卸下武將指定格的一般裝備（PROG-2-1040）；裝備回到倉庫 */
+     public unequipGear(generalUid: string, slotId: EquipSlot): GearEquipResult {
++        if (gearBindOn()) return { ok: false, reason: 'BOUND' };
+         const result = unequipGearFlow(this._inventoryRecords, generalUid, slotId);
+         if (result.ok) {
+             this._inventoryRecords = result.records;
+diff --git a/assets/scripts/core/systems/GearBind.ts b/assets/scripts/core/systems/GearBind.ts
+new file mode 100644
+index 000000000..f2cf42f3f
+--- /dev/null
++++ b/assets/scripts/core/systems/GearBind.ts
+@@ -0,0 +1,18 @@
++// @spec-source → 使用者裝備規則（只能穿不能脫、換裝分解舊的、死後可脫落）
++/**
++ * GearBind — 裝備穿上就卸不下來的規則（純邏輯，不依賴 cc）。預覽版加 ?gearBind=1 才開，預設關。
++ */
++import { previewSearch } from './PreviewUrl';
++
++export function gearBindOn(search: string = previewSearch()): boolean {
++    return /[?&]gearBind=1(&|$)/.test(search);
++}
++
++export const GEAR_BIND_TEXT = Object.freeze({
++    'ui.gear_bind.no_unequip': '裝備穿上就卸不下來，只能換更好的。',
++    'ui.gear_bind.owned_elsewhere': '這件裝備穿在別的武將身上，拿不下來。',
++    'ui.gear_bind.equipped_no_decompose': '穿在身上的裝備不能直接分解，換上別件時才會分解。',
++    'ui.gear_bind.no_gear': '倉庫裡沒有這一格能用的裝備。穿在別人身上的裝備拿不下來。',
++} as const);
++
++export type GearBindTextKey = keyof typeof GEAR_BIND_TEXT;
+diff --git a/assets/scripts/core/systems/GearEquipFlow.ts b/assets/scripts/core/systems/GearEquipFlow.ts
+index cbf2c7395..8cccad93f 100644
+--- a/assets/scripts/core/systems/GearEquipFlow.ts
++++ b/assets/scripts/core/systems/GearEquipFlow.ts
+@@ -25,7 +25,9 @@ export type GearEquipRejectReason =
+     /** 呼叫端判定此裝備不能放進該格 */
+     | 'NOT_EQUIPABLE'
+     /** 目標格尚未解鎖（進階欄目前只有有裝備時才算解鎖） */
+-    | 'SLOT_LOCKED';
++    | 'SLOT_LOCKED'
++    /** 裝備穿上就卸不下來（?gearBind=1） */
++    | 'BOUND';
+ 
+ export type GearEquipResult =
+     | { ok: true; records: InventoryRecord[] }
+diff --git a/assets/scripts/ui/components/GeneralDetailComposite.ts b/assets/scripts/ui/components/GeneralDetailComposite.ts
+index 66d9da42b..0802a3287 100644
+--- a/assets/scripts/ui/components/GeneralDetailComposite.ts
++++ b/assets/scripts/ui/components/GeneralDetailComposite.ts
+@@ -13,6 +13,7 @@ import {
+ import { GeneralDetailChromePresenter, TAB_ORDER, OPTIONAL_TABS, DS3_TAB_BUTTON_NODE, type TabKey } from './character-ds3/GeneralDetailChromePresenter';
+ import { CharacterDs3EquipChild } from './character-ds3/CharacterDs3EquipChild';
+ import { dropGearPageSkin, syncGearPageSkin } from '../general-detail/GearPageDs3Skin';
++import { gearBindOn } from '../../core/systems/GearBind';
+ import { GearSlotPickController } from '../core/GearSlotPickController';
+ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
+ import { CocosCompositeRenderer } from '../platform/cocos/CocosCompositeRenderer';
+@@ -436,6 +437,8 @@ export class GeneralDetailComposite extends CompositePanel {
+             unequip: (generalUid, slotId) => services().session.unequipGear(generalUid, slotId),
+             setLocked: (gearUid, locked) => services().session.setInventoryLocked(gearUid, locked),
+             decompose: (gearUid) => services().session.decomposeGear(gearUid),
++            bound: () => gearBindOn(),
++            text: (key, zhTW) => services().i18n.tr(key, zhTW),
+         });
+     }
+ 
+diff --git a/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts b/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts
+index 2feb85b39..95434cdca 100644
+--- a/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts
++++ b/assets/scripts/ui/components/character-ds3/CharacterDs3EquipChild.ts
+@@ -20,6 +20,7 @@ import { ds3Icon, ds3Label, ds3Reflow, ds3SetActive } from './Ds3NodeLookup';
+ import { GearSlotPickController, type GearSlotPickFlowView } from '../../core/GearSlotPickController';
+ import { GearPickPanelView, type GearPickClick } from './GearPickPanelView';
+ import { GEAR_SCREEN_TEXT, GearPickPopupView } from './GearPickPopupView';
++import { GEAR_BIND_TEXT, gearBindOn } from '../../../core/systems/GearBind';
+ import { gearDropOn } from '../../coreux/GearDropChoice';
+ 
+ 
+@@ -80,7 +81,10 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
+             this._toast('ui.lobby.mount.notOpen', '此功能尚未開放');
+             return;
+         }
+-        this._gearPick.open(slot, open ? services().i18n.tr('ui.gear_screen.no_gear', GEAR_SCREEN_TEXT['ui.gear_screen.no_gear']) : '');
++        const noGear = gearBindOn()
++            ? services().i18n.tr('ui.gear_bind.no_gear', GEAR_BIND_TEXT['ui.gear_bind.no_gear'])
++            : services().i18n.tr('ui.gear_screen.no_gear', GEAR_SCREEN_TEXT['ui.gear_screen.no_gear']);
++        this._gearPick.open(slot, open ? noGear : '');
+         this._renderGearPick();
+     }
+ 
+diff --git a/assets/scripts/ui/core/GearSlotPickController.ts b/assets/scripts/ui/core/GearSlotPickController.ts
+index 417f8c3f4..5f02a8354 100644
+--- a/assets/scripts/ui/core/GearSlotPickController.ts
++++ b/assets/scripts/ui/core/GearSlotPickController.ts
+@@ -17,6 +17,7 @@ import { buildGearPickerRows, GearPickerRow, hasEquippedInSlot } from '../../cor
+ import type { GearEquipRejectReason, GearEquipResult } from '../../core/systems/GearEquipFlow';
+ import type { InventoryRecord } from '../../core/systems/InventoryProjection';
+ import { GEAR_SLOT_NAMES } from '../../core/systems/GearPageSlots';
++import { GEAR_BIND_TEXT, type GearBindTextKey } from '../../core/systems/GearBind';
+ import type { GearDecomposeResult } from '../../core/systems/GearLockDecompose';
+ import { gearIconPath } from './ItemIconArt';
+ import { equipHorseLine } from '../../core/systems/BackpackScripts';
+@@ -35,6 +36,10 @@ export interface GearSlotPickDeps {
+     setLocked: (gearUid: string, locked: boolean) => boolean;
+     /** 分解一件一般裝備（BAG-07，GameSession.decomposeGear） */
+     decompose: (gearUid: string) => GearDecomposeResult;
++    /** 裝備卸不下來（?gearBind=1）；沒給＝關 */
++    bound?: () => boolean;
++    /** 翻譯；沒給用繁中後備 */
++    text?: (key: string, zhTW: string) => string;
+ }
+ 
+ export interface GearSlotPickFlowView {
+@@ -57,6 +62,7 @@ const REJECT_TEXT: Record<GearEquipRejectReason, string> = {
+     OWNED_ELSEWHERE: '這件裝備已在其他武將身上，請先卸下',
+     NOT_EQUIPABLE: '這件裝備不能放進這一格',
+     SLOT_LOCKED: '這一格尚未解鎖',
++    BOUND: GEAR_BIND_TEXT['ui.gear_bind.no_unequip'],
+ };
+ 
+ export class GearSlotPickController {
+@@ -137,7 +143,8 @@ export class GearSlotPickController {
+             this._message = `已分解 ${row.name}，獲得 ${result.material.amount} 件竹簡`;
+             this._refreshRows();
+         } else {
+-            this._message = DECOMPOSE_REJECT_TEXT[result.reason];
++            this._message = result.reason === 'EQUIPPED' && this._bound()
++                ? this._text('ui.gear_bind.equipped_no_decompose') : DECOMPOSE_REJECT_TEXT[result.reason];
+         }
+         return result;
+     }
+@@ -192,7 +199,7 @@ export class GearSlotPickController {
+             icons[`btnGearPick${i}`] = gearIconPath(rows[i]?.gearId);
+         }
+         const equipped = this._slot !== null && hasEquippedInSlot(this._deps.records(), this._deps.generalUid(), this._slot);
+-        actives.btnGearUnequip = equipped;
++        actives.btnGearUnequip = equipped && !this._bound();
+         actives.gearPickPanel = this._slot !== null;
+         const selected = this.selectedRow();
+         texts.gearManageLabel = this._manage ? '管理：開' : '管理：關';
+@@ -212,10 +219,24 @@ export class GearSlotPickController {
+             this._message = okText;
+             return;
+         }
+-        this._message = REJECT_TEXT[result.reason];
++        this._message = this._rejectText(result.reason);
+         this._refreshRows();
+     }
+ 
++    private _rejectText(reason: GearEquipRejectReason): string {
++        if (reason === 'BOUND') return this._text('ui.gear_bind.no_unequip');
++        if (reason === 'OWNED_ELSEWHERE' && this._bound()) return this._text('ui.gear_bind.owned_elsewhere');
++        return REJECT_TEXT[reason];
++    }
++
++    private _bound(): boolean {
++        return this._deps.bound?.() === true;
++    }
++
++    private _text(key: GearBindTextKey): string {
++        return this._deps.text?.(key, GEAR_BIND_TEXT[key]) ?? GEAR_BIND_TEXT[key];
++    }
++
+     private _isLocked(gearUid: string): boolean {
+         return this._deps.records().find((record) => record.Inventory_ID === gearUid)?.isLocked === true;
+     }
+diff --git a/i18n-requests/1228-gear-bind.json b/i18n-requests/1228-gear-bind.json
+new file mode 100644
+index 000000000..596a07932
+--- /dev/null
++++ b/i18n-requests/1228-gear-bind.json
+@@ -0,0 +1,33 @@
++{
++  "task": "裝備穿上就卸不下來（?gearBind=1 預覽開關）",
++  "requests": [
++    {
++      "key": "ui.gear_bind.no_unequip",
++      "zhTW": "裝備穿上就卸不下來，只能換更好的。",
++      "screen": "裝備選取面板",
++      "maxWidth": 40,
++      "note": "裝備規則文字"
++    },
++    {
++      "key": "ui.gear_bind.owned_elsewhere",
++      "zhTW": "這件裝備穿在別的武將身上，拿不下來。",
++      "screen": "裝備選取面板",
++      "maxWidth": 40,
++      "note": "裝備規則文字"
++    },
++    {
++      "key": "ui.gear_bind.equipped_no_decompose",
++      "zhTW": "穿在身上的裝備不能直接分解，換上別件時才會分解。",
++      "screen": "裝備選取面板",
++      "maxWidth": 40,
++      "note": "裝備規則文字"
++    },
++    {
++      "key": "ui.gear_bind.no_gear",
++      "zhTW": "倉庫裡沒有這一格能用的裝備。穿在別人身上的裝備拿不下來。",
++      "screen": "裝備選取面板",
++      "maxWidth": 40,
++      "note": "裝備規則文字"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/GearBind.test.ts b/tests/GearBind.test.ts
+new file mode 100644
+index 000000000..03a0a7654
+--- /dev/null
++++ b/tests/GearBind.test.ts
+@@ -0,0 +1,88 @@
++/** 裝備穿上就卸不下來（?gearBind=1）：開關預設關、關著照舊 */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { GEAR_DEFINITIONS } from '../assets/scripts/core/systems/GearDefinitions';
++import { GEAR_BIND_TEXT, gearBindOn } from '../assets/scripts/core/systems/GearBind';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { GearSlotPickController } from '../assets/scripts/ui/core/GearSlotPickController';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import type { InventoryRecord } from '../assets/scripts/core/systems/InventoryProjection';
++
++export const weaponOf = (rarity: string): string => GEAR_DEFINITIONS.find((d) => d.slot === 'WEAPON' && d.rarity === rarity)!.id;
++
++export function gear(id: string, rarity = 'N', over: Record<string, unknown> = {}): InventoryRecord {
++    return {
++        Inventory_ID: id, Item_Type: 'OTHER', Slot_Type: 'GEAR', Bound_General_UID: null, Quantity: 1, Quality: rarity,
++        Source_Type: 'TEST', Display_Bucket: 'GENERAL_BAG', Is_Displayed: true, Attributes: {}, Gear_ID: weaponOf(rarity),
++        equippedBy: null, slotId: null, ...over,
++    } as InventoryRecord;
++}
++
++export const general = (id: string, over: Record<string, unknown> = {}): GeneralConfig =>
++    ({ id, name: id, faction: 'shu', gender: '男', age: 30, hp: 1000, maxLifespan: 120, ...over } as unknown as GeneralConfig);
++
++export function sessionWith(records: InventoryRecord[], roster: GeneralConfig[] = [general('g1'), general('g2')]): GameSession {
++    const session = new GameSession(4);
++    session.setRosterStore(new InMemoryRosterStore(roster));
++    (session as unknown as { _inventoryRecords: InventoryRecord[] })._inventoryRecords = records;
++    return session;
++}
++
++/** 開 ?gearBind=1 跑一段，跑完還原 */
++export async function withBind(run: () => unknown, search = '?gearBind=1'): Promise<void> {
++    const before = Object.getOwnPropertyDescriptor(globalThis, 'location');
++    Object.defineProperty(globalThis, 'location', { value: { search }, configurable: true, writable: true });
++    setPreviewUrlSwitches(true);
++    try { await run(); } finally {
++        setPreviewUrlSwitches(false);
++        if (before) Object.defineProperty(globalThis, 'location', before);
++        else delete (globalThis as { location?: unknown }).location;
++    }
++}
++
++export function createGearBindSuite(): TestSuite {
++    const suite = new TestSuite('裝備穿上不能脫');
++
++    suite.test('開關：預設關，只認 gearBind=1', async () => {
++        assert.isFalse(gearBindOn());
++        assert.isTrue(gearBindOn('?a=1&gearBind=1'));
++        assert.isFalse(gearBindOn('?gearBind=0'));
++    });
++
++    suite.test('開著拒絕卸下、物件庫不變；關著照舊可卸', async () => {
++        const session = sessionWith([gear('a', 'N', { equippedBy: 'g1', slotId: 'WEAPON' })]);
++        await withBind(() => {
++            const result = session.unequipGear('g1', 'WEAPON');
++            assert.equals('BOUND', result.ok ? 'OK' : result.reason);
++            assert.equals('g1', session.inventoryRecords[0].equippedBy);
++        });
++        assert.isTrue(session.unequipGear('g1', 'WEAPON').ok);
++    });
++
++    suite.test('面板：開著沒有卸下鈕、原因講白話；別人身上的不能拿', () => {
++        const records = [gear('a', 'N', { equippedBy: 'g1', slotId: 'WEAPON' })];
++        for (const bound of [true, false]) {
++            const pick = new GearSlotPickController({
++                records: () => records, generalUid: () => 'g1', bound: () => bound,
++                unequip: () => ({ ok: false, reason: 'BOUND' }),
++            } as never);
++            pick.open('WEAPON');
++            assert.equals(!bound, pick.getFlowView().actives.btnGearUnequip);
++            pick.unequip();
++            assert.equals(GEAR_BIND_TEXT['ui.gear_bind.no_unequip'], pick.getFlowView().texts.gearPickMessage);
++        }
++        const other = sessionWith([gear('a', 'N', { equippedBy: 'g2', slotId: 'WEAPON' })]);
++        const taken = other.equipGear('a', 'g1', 'WEAPON');
++        assert.equals('OWNED_ELSEWHERE', taken.ok ? 'OK' : taken.reason);
++    });
++
++    suite.test('翻譯申請檔和繁中後備一致', () => {
++        const file = path.join(__dirname, '..', 'i18n-requests', '1228-gear-bind.json');
++        const asked = new Map((JSON.parse(fs.readFileSync(file, 'utf8')).requests as Array<{ key: string; zhTW: string }>).map((r) => [r.key, r.zhTW]));
++        for (const [key, zh] of Object.entries(GEAR_BIND_TEXT)) assert.equals(zh, asked.get(key));
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+

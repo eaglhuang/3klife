@@ -1,0 +1,80 @@
+From a74f061cd92cadc2589224cad92fc76872b93c16 Mon Sep 17 00:00:00 2001
+From: t <t@t>
+Date: Mon, 28 Dec 2026 11:20:21 +0000
+Subject: [PATCH] feat(gearBind): equip reward only when filling an empty slot
+
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKSxg2iuwrxDohW6rMH
+---
+ assets/scripts/core/managers/GameSession.ts |  6 ++++--
+ tests/GearBind.test.ts                      | 24 +++++++++++++++++++++
+ 2 files changed, 28 insertions(+), 2 deletions(-)
+
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index dd936e8c5..1635f6834 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -422,6 +422,7 @@ import { equipGear as equipGearFlow, unequipGear as unequipGearFlow, transferGea
+ import { boundGearReplacedBy, GEAR_BIND_TEXT, gearBindOn, gearBindRefundOf, type GearBindRefund } from '../systems/GearBind';
+ import { DECOMPOSE_MATERIAL_AMOUNT, decomposeGearRecord, setRecordLocked, type GearDecomposeResult } from '../systems/GearLockDecompose';
+ import { gearDefinitionOf } from '../systems/GearDefinitions';
++import { hasEquippedInSlot } from '../systems/GearPickerView';
+ import { troopCommandLobbyInputOf } from '../systems/TroopCommandLobbyInput';
+ import { isSageAvailable } from '../systems/SageFavor';
+ import type { EquipSlot } from '../systems/GeneralBackpack';
+@@ -3981,14 +3982,15 @@ export class GameSession implements AcademyRecordPort {
+     public equipGear(gearUid: string, generalUid: string, slotId: EquipSlot): GearEquipResult {
+         const gearDefId = this._inventoryRecords.find((r) => r.Inventory_ID === gearUid)?.Gear_ID ?? '';
+         const old = gearBindOn() ? boundGearReplacedBy(this._inventoryRecords, generalUid, slotId, gearUid) : undefined;
++        const occupied = gearBindOn() && hasEquippedInSlot(this._inventoryRecords, generalUid, slotId);
+         const result = equipGearFlow(this._inventoryRecords, gearUid, generalUid, slotId, (record, slot) => gearDefinitionOf(record.Gear_ID)?.slot === slot);
+         if (result.ok) {
+             if (old?.isLocked === true) return { ok: false, reason: 'OLD_LOCKED' };
+             this._inventoryRecords = result.records;
+             // 舊的已被換下（倉庫裡、未鎖定），當場分解
+             if (old) this._decomposeReplaced(old.Inventory_ID);
+-            // 賞賜：替武將穿上裝備／寶物（PROG-2-9954）
+-            this.applyFriendshipAction(slotId === 'TREASURE' ? 'reward_grant_treasure' : 'reward_grant_equipment', generalUid);
++            // 賞賜：替武將穿上裝備／寶物（PROG-2-9954）。裝備卸不下來時，只有空格第一次穿上算賞賜，換裝不重領
++            if (!occupied) this.applyFriendshipAction(slotId === 'TREASURE' ? 'reward_grant_treasure' : 'reward_grant_equipment', generalUid);
+             noteEventCues(() => [{ kind: 'praised', speakers: [generalUid] }]);
+             this._noteLordBond(generalUid, { kind: 'equip', target: gearDefId });
+             this._saveGearChange();
+diff --git a/tests/GearBind.test.ts b/tests/GearBind.test.ts
+index cc3f35d4b..b36c1e3d1 100644
+--- a/tests/GearBind.test.ts
++++ b/tests/GearBind.test.ts
+@@ -221,6 +221,30 @@ export function createGearBindSuite(): TestSuite {
+         });
+     });
+ 
++    suite.test('賞賜好感：卸不下所以刷不了；空格穿上給，換裝不重領', async () => {
++        const rewards = (s: GameSession) => {
++            const seen: string[] = [];
++            const real = s.applyFriendshipAction.bind(s);
++            s.applyFriendshipAction = (actionId: string, id: string) => { seen.push(actionId); return real(actionId, id); };
++            return seen;
++        };
++        const on = sessionWith([gear('a', 'N'), gear('b', 'R'), gear('c', 'SR')]);
++        const seen = rewards(on);
++        await withBind(() => {
++            on.equipGear('a', 'g1', 'WEAPON');
++            on.unequipGear('g1', 'WEAPON');
++            on.equipGear('a', 'g1', 'WEAPON');
++            on.equipGear('b', 'g1', 'WEAPON');
++            on.equipGear('c', 'g1', 'WEAPON');
++        });
++        assert.equals('reward_grant_equipment', seen.join());
++        const off = sessionWith([gear('a', 'N'), gear('b', 'R')]);
++        const offSeen = rewards(off);
++        off.equipGear('a', 'g1', 'WEAPON');
++        off.equipGear('b', 'g1', 'WEAPON');
++        assert.equals(2, offSeen.length);
++    });
++
+     suite.test('翻譯申請檔和繁中後備一致', () => {
+         const file = path.join(__dirname, '..', 'i18n-requests', '1228-gear-bind.json');
+         const asked = new Map((JSON.parse(fs.readFileSync(file, 'utf8')).requests as Array<{ key: string; zhTW: string }>).map((r) => [r.key, r.zhTW]));
+-- 
+2.43.0
+
