@@ -1,0 +1,548 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index c7ee764aff..0e5fa0172a 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -258,6 +258,10 @@ import { LifePurse } from '../life/work/LifePurse';
+ import { greetStoryFlagsOf } from '../life/LifeGreetLine';
+ import { whereaboutsOf, NOT_AWAY, type Whereabouts } from '../life/LifeWhereabouts';
+ import { consumePracticeQuota, emptyPracticeQuota, practiceRemaining, PRACTICE_QUOTA_CFG, seasonKeyOf, type PracticeQuotaState } from '../life/LifeSkillPracticeQuota';
++import { DEFAULT_FOOD_TO_GRAIN_CONFIG } from '../economy/LifeProductStock';
++
++/** 糧倉本季已換糧量在每季次數表裡的保留鍵（不是武將 id） */
++const GRANARY_QUOTA_KEY = 'granaryGrain';
+ import { applyPracticeResult } from '../life/LifeSkillPracticeSave';
+ import type { ApplyPracticeOutcome } from '../life/LifeSkillPracticeSave';
+ import type { PracticeResult as LifeSkillPracticeResult } from '../life/LifeSkillPracticeEngine';
+@@ -3048,6 +3052,37 @@ export class GameSession implements AcademyRecordPort {
+         if (this._autoSave && this._save) this._saveQuietly();
+     }
+ 
++    /** 糧倉本季還可換得的糧（上限見 food-to-grain.json） */
++    public granaryGrainLeft(): number {
++        return Math.max(0, DEFAULT_FOOD_TO_GRAIN_CONFIG.perSeasonCapGrain - this._granaryGrainUsed());
++    }
++
++    /** 記糧倉本季已換糧量（負數為退回）。不寫檔，由呼叫端存檔 */
++    public addGranaryGrain(delta: number): void {
++        const season = this._practiceSeasonKey();
++        const counts = this._practiceQuota.season === season ? this._practiceQuota.counts : {};
++        this._practiceQuota = { season, counts: { ...counts, [GRANARY_QUOTA_KEY]: Math.max(0, this._granaryGrainUsed() + delta) } };
++    }
++
++    /** 糧倉換糧留痕：本季第一次換糧寫一筆武將日誌（同季重複 id 自動略過）。不寫檔 */
++    public noteGranaryExchange(grain: number): void {
++        const lead = this.leadGeneralId ?? this._roster.getAll()[0]?.id;
++        this.recordJournal({
++            entryId: `GRANARY-${this._clock.state.totalSeasonsElapsed}`,
++            timestamp: seasonJournalTimestamp(this._clock.state),
++            category: 'SYSTEM',
++            relatedGeneralUids: lead ? [lead] : [],
++            priority: 40,
++            summary: `糧倉開張：庫房成品換成府庫糧草 ${grain}。`,
++            summaryKey: 'life.granary.journal',
++            summaryArgs: [String(grain)],
++        });
++    }
++
++    private _granaryGrainUsed(): number {
++        return this._practiceQuota.season === this._practiceSeasonKey() ? this._practiceQuota.counts[GRANARY_QUOTA_KEY] ?? 0 : 0;
++    }
++
+     /** 練習次數計數（存在 lifeSkills 保留鍵下，見 LifeSkillPracticeQuota） */
+     private _practiceQuota: PracticeQuotaState = emptyPracticeQuota();
+ 
+diff --git a/assets/scripts/ui/life/LifeGranaryModel.ts b/assets/scripts/ui/life/LifeGranaryModel.ts
+index ac5e635cd3..c2e1e68a34 100644
+--- a/assets/scripts/ui/life/LifeGranaryModel.ts
++++ b/assets/scripts/ui/life/LifeGranaryModel.ts
+@@ -7,12 +7,23 @@
+  */
+ import { withSavesHeld } from '../../core/systems/SavesHeld';
+ import { foodGrainRateFor } from '../../core/economy/FoodGrainRecord';
++import { consignSilverOf } from '../../core/economy/PlayerMarketListing';
+ import {
+     DEFAULT_LIFE_GOODS, DEFAULT_PRODUCT_STOCK_CONFIG, productItemIdOf, refundConsumedItems, resolveFoodDispositions,
+ } from '../../core/economy/LifeProductStock';
+ 
+-/** 功能開關：預設關，入口不出現 */
+-export const LIFE_GRANARY_ENABLED: boolean = false;
++/** 功能開關：使用者裁定預設開 */
++export const LIFE_GRANARY_ENABLED: boolean = true;
++
++/** 本季換糧額度（GameSession 提供，記在存檔既有的生活技能每季次數表） */
++export interface GranaryQuotaHost {
++    /** 本季還可換得的糧 */
++    granaryGrainLeft(): number;
++    /** 記一筆本季已換糧量；負數為退回 */
++    addGranaryGrain(delta: number): void;
++    /** 換成功後留一筆武將日誌（每季一筆） */
++    noteGranaryExchange?(grain: number): void;
++}
+ 
+ export interface GranaryApiPort {
+     cmd<T>(name: string, args: unknown): Promise<{ ok: boolean; result?: T; errorCode?: string }>;
+@@ -23,6 +34,8 @@ export interface GranaryStore {
+     cap: number;
+     /** 目前季序 1～4（春夏秋冬） */
+     season: number;
++    /** 本季還可換得的糧 */
++    seasonLeft: number;
+ }
+ 
+ export interface GranaryRowView {
+@@ -31,8 +44,10 @@ export interface GranaryRowView {
+     zhName: string;
+     count: number;
+     rate: number;
+-    /** 糧倉剩餘空間內最多可換幾件（不超過持有） */
++    /** 糧倉剩餘空間與本季額度內最多可換幾件（不超過持有） */
+     maxCount: number;
++    /** 看市集上架的單價（銀兩／件，與上架面板同一算法）；有人買才拿得到 */
++    listSilver: number;
+ }
+ 
+ export function granaryMaxCount(count: number, rate: number, food: number, cap: number): number {
+@@ -52,7 +67,8 @@ export async function loadGranaryRows(api: GranaryApiPort, store: GranaryStore):
+         if (count <= 0) continue;
+         rows.push({
+             goodId: good.id, itemId, zhName: good.name?.['zh-TW'] ?? itemId, count, rate,
+-            maxCount: granaryMaxCount(count, rate, store.food, store.cap),
++            maxCount: granaryMaxCount(count, rate, store.food, Math.min(store.cap, store.food + store.seasonLeft)),
++            listSilver: consignSilverOf(good.basePrice),
+         });
+     }
+     return rows;
+@@ -60,31 +76,39 @@ export async function loadGranaryRows(api: GranaryApiPort, store: GranaryStore):
+ 
+ export type GranaryExchangeResult =
+     | { ok: true; exchanged: number; grain: number }
+-    | { ok: false; reason: 'bad-amount' | 'no-room' | 'consume-failed' | 'grant-failed' };
++    | { ok: false; reason: 'bad-amount' | 'no-room' | 'season-cap' | 'consume-failed' | 'grant-failed' };
+ 
+ /**
+  * 先扣成品、再入糧；入糧失敗就把成品退回。放不下時整筆不做，不讓玩家白扣。
+- * host（GameSession）有 holdActionSaves 時整段壓住存檔，扣和給落在同一筆寫檔。
++ * 超過本季額度整筆不做。host（GameSession）有 holdActionSaves 時整段壓住存檔，扣、給、記額度落在同一筆寫檔。
+  */
+ export async function exchangeGranaryFood(
+     api: GranaryApiPort,
+     store: GranaryStore,
+     row: Pick<GranaryRowView, 'itemId' | 'rate'>,
+     count: number,
+-    host: object = {},
++    host: GranaryQuotaHost,
+ ): Promise<GranaryExchangeResult> {
+     if (!Number.isInteger(count) || count <= 0) return { ok: false, reason: 'bad-amount' };
+     const grain = count * row.rate;
+     if (grain > store.cap - store.food) return { ok: false, reason: 'no-room' };
+     return withSavesHeld(host, async (): Promise<GranaryExchangeResult> => {
++        if (grain > host.granaryGrainLeft()) return { ok: false, reason: 'season-cap' };
++        // 先佔額度再扣貨：同時兩筆呼叫也不會超過上限；任一步失敗就退回
++        host.addGranaryGrain(grain);
+         const consumed = await api.cmd('item.consume', { itemId: row.itemId, qty: count, sink: 'GRANARY_FOOD_TO_GRAIN' });
+-        if (!consumed.ok) return { ok: false, reason: 'consume-failed' };
++        if (!consumed.ok) {
++            host.addGranaryGrain(-grain);
++            return { ok: false, reason: 'consume-failed' };
++        }
+         const granted = await api.cmd('grain.grant', { amount: grain, reason: 'granary-exchange' });
+         if (!granted.ok) {
++            host.addGranaryGrain(-grain);
+             const lost = await refundConsumedItems(api, [{ itemId: row.itemId, count }], 'granary-exchange');
+             if (lost.length > 0) console.warn('[LifeGranary] refund failed, items not restored: ' + JSON.stringify(lost));
+             return { ok: false, reason: 'grant-failed' };
+         }
++        host.noteGranaryExchange?.(grain);
+         return { ok: true, exchanged: count, grain };
+     });
+ }
+diff --git a/assets/scripts/ui/life/LifeShopEntryKinds.ts b/assets/scripts/ui/life/LifeShopEntryKinds.ts
+index 4e7e8d7c37..f16674f2b2 100644
+--- a/assets/scripts/ui/life/LifeShopEntryKinds.ts
++++ b/assets/scripts/ui/life/LifeShopEntryKinds.ts
+@@ -29,6 +29,7 @@ export const SHOP_ROSTER_PAGE_SIZE = 4;
+ /** 入口附圖（既有素材）；play 用店的玩法圖示、look 用店景，不在這張表裡 */
+ export const SHOP_ENTRY_ICON: Readonly<Record<string, string>> = {
+     market_sell: 'life/skill-art/street_stall',
++    granary: 'life/skill-art/farming',
+     listing_board: 'life/skill-art/calligraphy',
+     consume: 'life/skill-art/noodles',
+     cooking: 'life/skill-art/cooking_brew',
+diff --git a/assets/scripts/ui/life/cocos/LifeGranaryPanel.ts b/assets/scripts/ui/life/cocos/LifeGranaryPanel.ts
+index a750898761..b3405244cf 100644
+--- a/assets/scripts/ui/life/cocos/LifeGranaryPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifeGranaryPanel.ts
+@@ -16,7 +16,7 @@ const text = (key: string, zhTW: string, ...args: string[]): UiText => ({ key: `
+ function store(): GranaryStore {
+     const session = services().session;
+     const { food, foodCap } = session.military;
+-    return { food, cap: foodCap, season: session.gameTime.currentSeason };
++    return { food, cap: foodCap, season: session.gameTime.currentSeason, seasonLeft: session.granaryGrainLeft() };
+ }
+ 
+ export function openLifeGranary(parent: Node): void {
+@@ -44,24 +44,36 @@ export function openLifeGranary(parent: Node): void {
+         for (const child of [...popup.content.children]) child.destroy();
+         const { width, height } = popup.contentSize();
+         const head = uiPx(UI_KIT.bodyFont * 1.8);
+-        const { food, cap } = store();
+-        line(popup.content, 'Food', text('food', '府庫糧草 {0}／{1}', String(food), String(cap)), 0, height / 2 - head / 2, width, head);
++        const { food, cap, seasonLeft } = store();
++        line(popup.content, 'Food', text('foodleft', '府庫糧草 {0}／{1}（空位 {2}），本季還可換 {3} 糧', String(food), String(cap), String(Math.max(0, cap - food)), String(seasonLeft)), 0, height / 2 - head / 2, width, head);
+         const note = message ?? (rows.length === 0 ? text('empty', '庫房沒有可換糧草的食物成品。') : null);
+         if (note) line(popup.content, 'Note', note, 0, height / 2 - head * 1.5, width, head);
++        // 換或留的依據：只講程式裡真的會發生的事（換季自動換糧、超過上限的糧會流失、可賣銀兩）
++        const space = Math.max(0, cap - food);
++        const stock = rows.reduce((sum, row) => sum + row.count * row.rate, 0);
++        if (rows.length > 0) {
++            line(popup.content, 'Hint', text('keep', '留著可上架（有人買才成交）或欠薪時安撫武將；季末仍在庫房的自動換糧。'), 0, height / 2 - head * 2.5, width, head);
++            if (stock > space) line(popup.content, 'Waste', text('waste', '庫存全換是 {0} 糧，空位只有 {1}；換季時仍放不下的糧會流失。', String(stock), String(space)), 0, height / 2 - head * 3.5, width, head);
++        }
+         const list = uiScroll(popup.content, 'List');
+-        const rowH = uiPx(UI_KIT.touch + UI_KIT.gap);
+-        const listH = Math.max(0, height - head * 2);
+-        uiScrollSize(list, { x: 0, y: -head, w: width, h: listH }, rowH * rows.length);
++        const rowH = uiPx(Math.max(UI_KIT.touch, UI_KIT.bodyFont * 3.2) + UI_KIT.gap);
++        const listH = Math.max(0, height - head * 4);
++        uiScrollSize(list, { x: 0, y: -head * 2, w: width, h: listH }, rowH * rows.length);
+         const btnW = width * 0.18;
+         rows.forEach((row, i) => {
+             const y = -rowH * (i + 0.5);
+             const name: UiText = { key: `item.name.${row.itemId}`, zhTW: row.zhName };
+             line(list.content, `Name${i}`, name, -width * 0.36, y, width * 0.28, rowH);
+-            line(list.content, `Info${i}`, text('row', '持有 {0}，每件換 {1} 糧', String(row.count), String(row.rate)), -width * 0.04, y, width * 0.34, rowH);
++            line(list.content, `Info${i}`, text('row', '持有 {0}，每件換 {1} 糧', String(row.count), String(row.rate)), -width * 0.04, y + rowH * 0.22, width * 0.34, rowH * 0.45);
++            const price = text('listing', '上架看市集：每件 {0} 銀兩', String(row.listSilver));
++            line(list.content, `Sell${i}`, price, -width * 0.04, y - rowH * 0.22, width * 0.34, rowH * 0.45);
+             const mount = (id: 'one' | 'all', label: UiText, count: number, x: number): void => {
+                 const button = mountUiButton(list.content, {
+                     id: `granary.${id}`, role: id === 'one' ? 'secondary' : 'primary', text: label,
+-                    state: row.maxCount >= 1 ? { kind: 'normal' } : { kind: 'disabled', reason: text('full', '府庫糧草放不下了。') },
++                    state: row.maxCount >= 1 ? { kind: 'normal' } : {
++                        kind: 'disabled',
++                        reason: row.rate > seasonLeft ? text('quota', '本季換糧額度不夠了。') : text('full', '府庫糧草放不下了。'),
++                    },
+                 }, (event) => {
+                     if (event.type === 'press') void exchange(row, count);
+                     if (event.type === 'blocked' && event.reason) { message = event.reason; draw(); }
+@@ -86,7 +98,8 @@ export function openLifeGranary(parent: Node): void {
+             const out = await exchangeGranaryFood(services().api, store(), row, count, services().session);
+             message = out.ok
+                 ? text('done', '換了 {0} 件，得糧草 {1}。', String(out.exchanged), String(out.grain))
+-                : out.reason === 'no-room' ? text('full', '府庫糧草放不下了。') : text('failed', '兌換沒成功。');
++                : out.reason === 'no-room' ? text('full', '府庫糧草放不下了。')
++                : out.reason === 'season-cap' ? text('quota', '本季換糧額度不夠了。') : text('failed', '兌換沒成功。');
+             const session = services().session;
+             if (out.ok && session.hasSaveService) await session.save().catch((error) => console.warn('[LifeGranary] save failed', error));
+             await refresh();
+diff --git a/i18n-requests/life-granary-1228.json b/i18n-requests/life-granary-1228.json
+index 94a2de30ee..0ea8807e69 100644
+--- a/i18n-requests/life-granary-1228.json
++++ b/i18n-requests/life-granary-1228.json
+@@ -15,13 +15,6 @@
+       "maxWidth": 8,
+       "note": "彈窗標題"
+     },
+-    {
+-      "key": "life.granary.food",
+-      "zhTW": "府庫糧草 {0}／{1}",
+-      "screen": "life-granary",
+-      "maxWidth": 32,
+-      "note": "{0} 現有糧草，{1} 上限"
+-    },
+     {
+       "key": "life.granary.empty",
+       "zhTW": "庫房沒有可換糧草的食物成品。",
+@@ -64,12 +57,54 @@
+       "maxWidth": 32,
+       "note": "{0} 件數，{1} 糧數"
+     },
++    {
++      "key": "life.granary.foodleft",
++      "zhTW": "府庫糧草 {0}／{1}（空位 {2}），本季還可換 {3} 糧",
++      "screen": "life-granary",
++      "maxWidth": 56,
++      "note": "{0} 現有，{1} 上限，{2} 空位，{3} 本季剩餘額度"
++    },
++    {
++      "key": "life.granary.quota",
++      "zhTW": "本季換糧額度不夠了。",
++      "screen": "life-granary",
++      "maxWidth": 24,
++      "note": "超過每季換糧上限"
++    },
+     {
+       "key": "life.granary.failed",
+       "zhTW": "兌換沒成功。",
+       "screen": "life-granary",
+       "maxWidth": 24,
+       "note": "失敗提示"
++    },
++    {
++      "key": "life.granary.keep",
++      "zhTW": "留著可上架（有人買才成交）或欠薪時安撫武將；季末仍在庫房的自動換糧。",
++      "screen": "life-granary",
++      "maxWidth": 60,
++      "note": "換或留提示"
++    },
++    {
++      "key": "life.granary.waste",
++      "zhTW": "庫存全換是 {0} 糧，空位只有 {1}；換季時仍放不下的糧會流失。",
++      "screen": "life-granary",
++      "maxWidth": 64,
++      "note": "{0} 庫存可換總糧，{1} 空位"
++    },
++    {
++      "key": "life.granary.listing",
++      "zhTW": "上架看市集：每件 {0} 銀兩",
++      "screen": "life-granary",
++      "maxWidth": 32,
++      "note": "{0} 上架單價"
++    },
++    {
++      "key": "life.granary.journal",
++      "zhTW": "糧倉開張：庫房成品換成府庫糧草 {0}。",
++      "screen": "life-granary",
++      "maxWidth": 48,
++      "note": "武將日誌；{0} 糧數（本季第一筆）"
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/tests/LifeGranaryAtomic.test.ts b/tests/LifeGranaryAtomic.test.ts
+index 0799a82898..881c33b423 100644
+--- a/tests/LifeGranaryAtomic.test.ts
++++ b/tests/LifeGranaryAtomic.test.ts
+@@ -44,7 +44,7 @@ export function createLifeGranaryAtomicSuite(): TestSuite {
+             if (name === 'item.consume') await session.save();
+             return res;
+         } };
+-        const out = await exchangeGranaryFood(api as any, { food: 0, cap: session.military.foodCap, season: 1 }, { itemId: FISH, rate: 10 }, 2, session);
++        const out = await exchangeGranaryFood(api as any, { food: 0, cap: session.military.foodCap, season: 1, seasonLeft: 120 }, { itemId: FISH, rate: 10 }, 2, session);
+         assert.isTrue(out.ok, JSON.stringify(out));
+         await session.save();
+         await settle();
+@@ -52,11 +52,70 @@ export function createLifeGranaryAtomicSuite(): TestSuite {
+         for (const s of written) {
+             const fish = (s.inventory ?? {})[FISH] ?? 0;
+             assert.equals(fish === 3 ? 0 : 20, s.military.food, `成品 ${fish}、糧 ${s.military.food}`);
++            assert.equals(s.military.food, s.lifeSkills?.__practiceQuota?.counts?.granaryGrain ?? 0, '額度與糧要同一筆寫檔');
+         }
+         const last = written[written.length - 1];
+         assert.equals(1, last.inventory[FISH]);
+         assert.equals(20, last.military.food);
+     });
+ 
++    suite.test('每季上限：超量整筆拒絕不扣貨；重開仍有效；換季重置', async () => {
++        const storage = new MemoryStorageAdapter();
++        const open = async () => {
++            const store = new PlayerSaveService(storage);
++            const bundle = createLocalApi(store, { now: () => 1_000 });
++            const session = new GameSession();
++            session.setRosterStore(new InMemoryRosterStore([]));
++            session.setSaveService(new ApiSaveGateway(bundle.api, store));
++            session.setAutoSave(false);
++            bundle.setItemConfig(normalizeItemConfig(read('assets/resources/data/item-config.json')));
++            bundle.setItemAuthority(session.itemAuthority());
++            bundle.setGrainHost({ creditMilitaryFood: (amount) => session.creditMilitaryFood(amount) });
++            return { session, bundle };
++        };
++        const trade = (w: Awaited<ReturnType<typeof open>>, count: number) => exchangeGranaryFood(
++            w.bundle.api as any,
++            { food: w.session.military.food, cap: 100_000, season: 1, seasonLeft: w.session.granaryGrainLeft() },
++            { itemId: FISH, rate: 10 }, count, w.session);
++        const fish = async (w: Awaited<ReturnType<typeof open>>) =>
++            (await w.bundle.api.cmd<{ count: number }>('item.count' as never, { itemId: FISH } as never) as any).result.count;
++
++        const a = await open();
++        const added = await a.bundle.api.cmd('item.grant', { itemId: FISH, qty: 30, source: 'DROP' });
++        assert.isTrue(added.ok, JSON.stringify(added));
++        (a.session as any)._military = { ...a.session.military, food: 0, foodCap: 100_000 };
++        assert.equals(120, a.session.granaryGrainLeft());
++        (a.session as any)._economy = { treasury: { gold: 50, grain: 0 }, personalGold: { 'zhao-yun': 7 } };
++        const money = () => JSON.stringify((a.session.createSnapshot(new Date(0)) as any).economy);
++        const before = money();
++        const over = await trade(a, 13);
++        assert.equals('season-cap', over.ok ? 'ok' : over.reason);
++        assert.equals(30, await fish(a));
++        assert.isTrue((await trade(a, 10)).ok);
++        assert.isTrue(before.indexOf('50') > 0, '要真的有府庫金可比');
++        assert.equals(before, money(), '換糧不動金銀');
++        assert.equals(100, a.session.military.food);
++        assert.equals(20, await fish(a));
++        await a.session.save();
++        await settle();
++
++        const b = await open();
++        assert.isTrue(await b.session.load(), '讀檔失敗');
++        assert.equals(20, b.session.granaryGrainLeft());
++        const notes = b.session.queryJournal({}).filter((e) => e.summaryKey === 'life.granary.journal');
++        assert.equals('100', notes.map((e) => e.summaryArgs?.[0]).join(), '重開後日誌要在');
++        const again = await trade(b, 3);
++        assert.equals('season-cap', again.ok ? 'ok' : again.reason);
++        assert.equals(20, await fish(b));
++        assert.isTrue((await trade(b, 2)).ok);
++        assert.equals(0, b.session.granaryGrainLeft());
++
++        const t = b.session.gameTime;
++        (b.session as any)._clock.restore({ ...t, currentSeason: t.currentSeason % 4 + 1 });
++        assert.equals(120, b.session.granaryGrainLeft());
++        assert.isTrue((await trade(b, 12)).ok);
++        assert.equals(6, await fish(b));
++    });
++
+     return suite;
+ }
+diff --git a/tests/LifeGranaryBoardEntry.test.ts b/tests/LifeGranaryBoardEntry.test.ts
+index ec6ab01252..3e55bfab38 100644
+--- a/tests/LifeGranaryBoardEntry.test.ts
++++ b/tests/LifeGranaryBoardEntry.test.ts
+@@ -14,7 +14,7 @@ export function createLifeGranaryBoardEntrySuite(): TestSuite {
+         const on = ids(true);
+         assert.equals(on.indexOf('market_sell') + 1, on.indexOf('granary'));
+         assert.equals(on.indexOf('granary') + 1, on.indexOf('listing_board'));
+-        assert.equals(-1, ids().indexOf('granary'));
++        assert.equals(-1, ids(false).indexOf('granary'));
+     });
+ 
+     suite.test('玩家大街底部四顆鈕不重疊、不出畫面', () => {
+diff --git a/tests/LifeGranaryModel.test.ts b/tests/LifeGranaryModel.test.ts
+index baab070265..8e07ff7863 100644
+--- a/tests/LifeGranaryModel.test.ts
++++ b/tests/LifeGranaryModel.test.ts
+@@ -23,7 +23,8 @@ function world(stock: Record<string, number>, food: number, cap: number, grantFa
+             return { ok: res.ok };
+         },
+     };
+-    return { api, state, stock, store: () => ({ food: state.food, cap, season: 1 }) };
++    const host = { left: 120, granaryGrainLeft: () => host.left, addGranaryGrain: (d: number) => { host.left -= d; } };
++    return { api, state, stock, host, store: () => ({ food: state.food, cap, season: 1, seasonLeft: host.left }) };
+ }
+ 
+ const FISH = 'ITEM_GOOD_FISHING';
+@@ -31,7 +32,7 @@ const FISH = 'ITEM_GOOD_FISHING';
+ export function createLifeGranaryModelSuite(): TestSuite {
+     const suite = new TestSuite('LifeGranaryModel (PROG-2-11945)');
+ 
+-    suite.test('開關預設關', () => { assert.isFalse(LIFE_GRANARY_ENABLED); });
++    suite.test('開關預設開', () => { assert.isTrue(LIFE_GRANARY_ENABLED); });
+ 
+     suite.test('最多可換受持有量與剩餘空間限制', () => {
+         assert.equals(5, granaryMaxCount(5, 10, 0, 1000));
+@@ -44,24 +45,26 @@ export function createLifeGranaryModelSuite(): TestSuite {
+         const rows = await loadGranaryRows(w.api, w.store());
+         assert.equals(FISH, rows.map((r) => r.itemId).join());
+         assert.equals(foodGrainRateFor('good_fishing', 1), rows[0].rate);
++        assert.isTrue(rows[0].listSilver > 0, '上架單價要顯示');
+     });
+ 
+     suite.test('兌換：扣成品、經 grain.grant 入府庫；放不下整筆不做', async () => {
+         const w = world({ [FISH]: 3 }, 0, 25);
+-        const out = await exchangeGranaryFood(w.api, w.store(), { itemId: FISH, rate: 10 }, 2);
++        const out = await exchangeGranaryFood(w.api, w.store(), { itemId: FISH, rate: 10 }, 2, w.host);
+         assert.isTrue(out.ok);
+         assert.equals(20, w.state.food);
+         assert.equals(1, w.stock[FISH]);
+-        const full = await exchangeGranaryFood(w.api, w.store(), { itemId: FISH, rate: 10 }, 1);
++        const full = await exchangeGranaryFood(w.api, w.store(), { itemId: FISH, rate: 10 }, 1, w.host);
+         assert.isFalse(full.ok);
+         assert.equals(1, w.stock[FISH]);
+     });
+ 
+     suite.test('入糧失敗：成品退回', async () => {
+         const w = world({ [FISH]: 3 }, 0, 1000, true);
+-        const out = await exchangeGranaryFood(w.api, w.store(), { itemId: FISH, rate: 10 }, 2);
++        const out = await exchangeGranaryFood(w.api, w.store(), { itemId: FISH, rate: 10 }, 2, w.host);
+         assert.isFalse(out.ok);
+         assert.equals(3, w.stock[FISH]);
++        assert.equals(120, w.host.left);
+     });
+ 
+     return suite;
+diff --git a/tests/LifeGranaryNoArbitrage.test.ts b/tests/LifeGranaryNoArbitrage.test.ts
+new file mode 100644
+index 0000000000..fad70a9631
+--- /dev/null
++++ b/tests/LifeGranaryNoArbitrage.test.ts
+@@ -0,0 +1,59 @@
++/**
++ * 糧倉不開出套利圈：依現行預設開關列舉玩家碰得到的買賣入口，確認糧換不回金銀。
++ * 列舉法：life-proto-street.json 每一棟（加馬市）× 有人/沒人跑 shopEntryItems（場景按鈕同一份清單），
++ * 新入口不在 KNOWN 就紅燈；另掃 ui/、battle/ 確認沒有畫面呼叫「糧⇄金」的兩條路（錢莊兌換、他國通商）。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { shopEntryItems } from '../assets/scripts/ui/life/LifeShopEntryKinds';
++import { DEFAULT_LIFE_GOODS, productItemIdOf } from '../assets/scripts/core/economy/LifeProductStock';
++import { foodGrainRateFor } from '../assets/scripts/core/economy/FoodGrainRecord';
++
++const ROOT = path.resolve(__dirname, '..');
++const json = (rel: string): any => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
++const KNOWN = [
++    'play', 'look', 'market_sell', 'granary', 'listing_board', 'consume', 'cooking', 'story_listen', 'story_enter',
++    'work_play', 'trade_shop', 'trade_talk', 'bank_talk', 'horse_market', 'stable',
++];
++const GRAIN_MONEY_CALLS = /exchangeTreasuryGoldFood|planBankExchange|tradeWithRival|rivalTradeHost|['"]rival\.trade['"]/;
++
++function sources(dir: string): string[] {
++    return ([] as string[]).concat(...fs.readdirSync(dir, { withFileTypes: true }).map((e) => {
++        const p = path.join(dir, e.name);
++        return e.isDirectory() ? sources(p) : p.endsWith('.ts') ? [p] : [];
++    }));
++}
++
++export function createLifeGranaryNoArbitrageSuite(): TestSuite {
++    const suite = new TestSuite('LifeGranaryNoArbitrage');
++
++    suite.test('店內入口全部在已檢視清單內', () => {
++        const venues: string[] = [...json('assets/resources/data/life-proto-street.json').venues, 'mkt_horse'];
++        const unknown: string[] = [];
++        for (const venueId of venues) {
++            for (const hasPerson of [true, false]) {
++                for (const item of shopEntryItems({ venueId, hasPerson, hasArt: true, practiceSpotIds: [] }) ?? []) {
++                    if (KNOWN.indexOf(item.id) < 0) unknown.push(`${venueId}:${item.id}`);
++                }
++            }
++        }
++        assert.equals('', unknown.join(','));
++    });
++
++    suite.test('畫面沒有任何糧換金的呼叫端（錢莊兌換、他國通商都沒接）', () => {
++        const hit = ['assets/scripts/ui', 'assets/scripts/battle']
++            .reduce((all, d) => all.concat(sources(path.join(ROOT, d))), [] as string[])
++            .filter((f) => GRAIN_MONEY_CALLS.test(fs.readFileSync(f, 'utf8')));
++        assert.equals('', hit.join(','));
++    });
++
++    suite.test('可換糧的成品，雜貨鋪不收購（不能靠同一批貨兩頭拿）', () => {
++        const sold = new Set((json('assets/resources/data/life-market-sell.json').prices as { itemId: string }[]).map((p) => p.itemId));
++        const both = Array.from(DEFAULT_LIFE_GOODS.values())
++            .filter((g) => foodGrainRateFor(g.id, 1) !== undefined && sold.has(productItemIdOf(g.id)));
++        assert.equals('', both.map((g) => g.id).join(','));
++    });
++
++    return suite;
++}
+diff --git a/tests/LifeShopEntryKinds.test.ts b/tests/LifeShopEntryKinds.test.ts
+index 3466684a52..142cc96565 100644
+--- a/tests/LifeShopEntryKinds.test.ts
++++ b/tests/LifeShopEntryKinds.test.ts
+@@ -121,12 +121,12 @@ export function createLifeShopEntryKindsSuite(): TestSuite {
+     suite.test('雜貨鋪真實資料：有人與沒人的入口順序、分頁內容', () => {
+         const person = itemsOf('mkt_grocery', true).items!.map((i) => i.id);
+         const empty = itemsOf('mkt_grocery', false).items!.map((i) => i.id);
+-        assert.equals('play,market_sell,listing_board,consume,spot:trading,spot:snacks,spot:street_stall,look', person.join(','));
+-        assert.equals('play,market_sell,listing_board,spot:trading,spot:snacks,spot:street_stall,look', empty.join(','));
++        assert.equals('play,market_sell,granary,listing_board,consume,spot:trading,spot:snacks,spot:street_stall,look', person.join(','));
++        assert.equals('play,market_sell,granary,listing_board,spot:trading,spot:snacks,spot:street_stall,look', empty.join(','));
+         const pPages = shopEntryPages(itemsOf('mkt_grocery', true).items!).map((pg) => pg.map((i) => person[i]));
+         const ePages = shopEntryPages(itemsOf('mkt_grocery', false).items!).map((pg) => pg.map((i) => empty[i]));
+-        assert.equals('play,look,market_sell,listing_board|consume,spot:trading,spot:snacks,spot:street_stall', pPages.map((p) => p.join(',')).join('|'));
+-        assert.equals('play,look,market_sell,listing_board|spot:trading,spot:snacks,spot:street_stall', ePages.map((p) => p.join(',')).join('|'));
++        assert.equals('play,look,market_sell,granary|listing_board,consume,spot:trading,spot:snacks|spot:street_stall', pPages.map((p) => p.join(',')).join('|'));
++        assert.equals('play,look,market_sell,granary|listing_board,spot:trading,spot:snacks,spot:street_stall', ePages.map((p) => p.join(',')).join('|'));
+     });
+ 
+     suite.test('雜貨鋪分頁：每頁最多 4 顆、所有入口都到得了、換頁循環回第一頁', () => {
