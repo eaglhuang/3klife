@@ -179,6 +179,7 @@ import { normalizeStreetEventState, type StreetEventState } from '../../ui/life/
 import { normalizePayrollGiftLog, type PayrollGiftLog } from '../economy/PayrollGiftRule';
 import { normalizeLordDeedState } from '../../shared/LordDeedsStore';
 import { normalizeLifeProfileSave, type LifeProfileSave } from '../../shared/LifeProfileStore';
+import { normalizeLifeThrowSave, type LifeThrowSave } from '../life/throw/LifeThrowSave';
 
 export const PLAYER_SAVE_KEY = 'player.save';
 /** 備份槽的 key 後綴（DS-14）：主檔為 `<key>`，上一份有效存檔為 `<key>.bak` */
@@ -408,6 +409,8 @@ export interface PlayerSaveSnapshot {
     lordDict?: string;
     /** 武將人生檔案（LifeProfileStore）：養成與遭遇，短字串；對象編號沿用 lordDict；缺值＝空，版號不升 */
     lifeProfile?: LifeProfileSave;
+    /** 生活圈丟擲（PROG-2-12721，選填）：帳本、決鬥季、輕傷；沒用到不寫、上限 4KB、版號不升 */
+    lifeThrow?: LifeThrowSave;
     /** 極速決戰每日次數與天下征鋒 Boss 關勝利紀錄（PROG-2-9709）；選填，舊檔缺值視為今日未用、Boss 關未勝過，版號不升 */
     quickResolve?: QuickResolveSave;
     /** 季度通行證 Mock（ECO-13）；全新狀態不寫入 */
@@ -841,7 +844,7 @@ const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
     clanPrestige: true, infusionRecords: true, salaryLedger: true, grainDelist: true, extremeTask: true, pendingSceneGambit: true, shrineOfferingDay: true,
     lifeStreetDay: true, friendshipSeason: true,
     idleProposals: true, stable: true, lifeWishClaimed: true, lifeBonds: true, lifeChildren: true, lifeStory: true, lifeGossip: true, lordDeeds: true,
-    lordSum: true, lordDict: true, lifeProfile: true, quickResolve: true, seasonPass: true, academy: true, gachaMentorJournal: true, hallAssignLog: true,
+    lordSum: true, lordDict: true, lifeProfile: true, lifeThrow: true, quickResolve: true, seasonPass: true, academy: true, gachaMentorJournal: true, hallAssignLog: true,
     hallIntel: true, hallWaitSeasons: true, hallMissions: true, missionSave: true, tallyLoyalty: true, tallyHoldings: true, tallyCards: true,
     inventoryRecords: true, femaleSources: true, pendingLifespanDeaths: true, yearAgingEvents: true, gachaPity: true, gachaWallet: true, resources: true,
     domestic: true, governanceEvent: true, governanceBoosts: true, seasonPersonality: true, seasonChronicle: true, seasonChronicleArchive: true,
@@ -1073,6 +1076,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
         ...(isEmptyLifeGossip(normalizeLifeGossip(snapshot.lifeGossip)) ? {} : { lifeGossip: normalizeLifeGossip(snapshot.lifeGossip) }),
         ...normalizeLordDeedState({ lordDict: snapshot.lordDict, lordDeeds: snapshot.lordDeeds, lordSum: snapshot.lordSum }),
         ...(normalizeLifeProfileSave(snapshot.lifeProfile) ? { lifeProfile: normalizeLifeProfileSave(snapshot.lifeProfile) } : {}),
+        ...(normalizeLifeThrowSave(snapshot.lifeThrow) ? { lifeThrow: normalizeLifeThrowSave(snapshot.lifeThrow) } : {}),
         ...(!isEmptyLifeStreetDay(normalizeLifeStreetDay(snapshot.lifeStreetDay)) ? { lifeStreetDay: normalizeLifeStreetDay(snapshot.lifeStreetDay) } : {}),
         ...(!isEmptySeasonFriendshipNet(normalizeSeasonFriendshipNet(snapshot.friendshipSeason)) ? { friendshipSeason: normalizeSeasonFriendshipNet(snapshot.friendshipSeason) } : {}),
         ...(normalizeShrineOfferingDay(snapshot.shrineOfferingDay) !== null ? { shrineOfferingDay: normalizeShrineOfferingDay(snapshot.shrineOfferingDay)! } : {}),

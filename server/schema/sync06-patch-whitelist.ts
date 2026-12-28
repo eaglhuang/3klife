@@ -202,6 +202,7 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'lordDeeds',
     'lordSum',
     'lifeProfile',
+    'lifeThrow',
 ];
 
 const ROOT_KEY_SET = new Set(SYNC_PATCH_ROOT_KEYS);
@@ -250,7 +251,7 @@ export function validateSyncFullSaveKeys(saveData: unknown): string | null {
     for (const key of Object.keys(saveData as Record<string, unknown>)) {
         if (FORBIDDEN_SEGMENTS.has(key)) return `saveData field "${key}" is forbidden.`;
         if (!ROOT_KEY_SET.has(key)) return `saveData field "${key}" is outside the save whitelist.`;
-        const formatIssue = rootFormatIssue(key, (saveData as Record<string, unknown>)[key]);
+        const formatIssue = rootFormatIssue(key, (saveData as Record<string, unknown>)[key]) ?? rootSizeIssue(key, (saveData as Record<string, unknown>)[key]);
         if (formatIssue) return `saveData ${formatIssue}`;
     }
     return null;
@@ -447,7 +448,22 @@ export const SYNC_ROOT_KEY_KINDS: Readonly<Record<string, SyncRootValueKind>> = 
     lordDeeds: 'object',
     lordSum: 'object',
     lifeProfile: 'object',
+    lifeThrow: 'object',
 };
+
+/**
+ * 頂層欄位的大小上限（位元組，JSON）（PROG-2-12721）：超過就擋。
+ * lifeThrow：4KB（與客戶端 LIFE_THROW_SAVE_MAX_BYTES 相同）。
+ */
+export const SYNC_ROOT_BYTE_LIMITS: Readonly<Record<string, number>> = {
+    lifeThrow: 4096,
+};
+
+function rootSizeIssue(key: string, value: unknown): string | null {
+    const limit = SYNC_ROOT_BYTE_LIMITS[key];
+    if (limit === undefined || value === null || value === undefined) return null;
+    return new TextEncoder().encode(JSON.stringify(value)).length > limit ? `field "${key}" is larger than ${limit} bytes.` : null;
+}
 
 /**
  * 頂層字串欄位的格式（PROG-2-12719）：不合格式就擋。
@@ -539,7 +555,7 @@ export function validateSyncPatchValues(patches: readonly unknown[]): string | n
             } else if (kind !== rootKind) {
                 return `Patch #${index} value for "${segments[0]}" must be ${rootKind}.`;
             }
-            const formatIssue = rootFormatIssue(segments[0], patch.value);
+            const formatIssue = rootFormatIssue(segments[0], patch.value) ?? rootSizeIssue(segments[0], patch.value);
             if (formatIssue) return `Patch #${index} ${formatIssue}`;
         }
     }

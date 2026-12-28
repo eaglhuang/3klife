@@ -26,6 +26,8 @@ export const B_FIXED_SLICES: Readonly<Record<string, readonly string[]>> = Objec
     rivals: ['rivals'],
     world_cities: ['worldCities'],
     world_city_owners: ['worldCityOwners'],
+    // 生活圈丟擲（PROG-2-12721）：沒用到不寫，所以不放保留清單
+    life_throw: ['lifeThrow'],
     world_wars: ['worldWars'],
     world_pacts: ['worldPacts'],
     world_lord_plans: ['worldLordPlans'],
@@ -57,6 +59,7 @@ export const B_SLICE_OWNERSHIP: Readonly<Record<string, BSliceOwnership>> = Obje
     rivals: 'mirror',
     world_cities: 'mirror',
     world_city_owners: 'mirror',
+    life_throw: 'mirror',
     world_wars: 'mirror',
     world_pacts: 'mirror',
     world_lord_plans: 'mirror',
