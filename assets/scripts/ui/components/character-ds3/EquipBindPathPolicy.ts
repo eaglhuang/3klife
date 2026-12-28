@@ -11,6 +11,7 @@
 import { EQUIP_SLOTS } from '../../../core/systems/GeneralBackpack';
 import { GEAR_SLOT_NAMES, type GearSlotView } from '../../../core/systems/GearPageSlots';
 import { gearIconPath } from '../../core/ItemIconArt';
+import { weaponLookOfGear } from '../../../core/systems/GearLook';
 
 export const EQUIP_GEAR_NODE_PREFIX = 'EquipSlot_';
 export const EQUIP_HEIRLOOM_NODE = 'HeirloomCard';
@@ -42,7 +43,9 @@ export function buildDs3EquipCards(slots: readonly GearSlotView[] | null | undef
         const name = view.state === 'LOCKED' ? LOCKED_GEAR_NAME
             : view.state === 'EMPTY' ? '空'
                 : view.equippedName ?? '已裝備';
-        return { glyph: [...slotName][0] ?? '', name, icon: view.state === 'EQUIPPED' ? gearIconPath(view.equippedGearId) : null };
+        // 武器格和戰場走同一個來源（GearLook.weaponLookOfGear）
+        const icon = view.slot === 'WEAPON' ? weaponLookOfGear(view.equippedGearId)?.icon ?? null : gearIconPath(view.equippedGearId);
+        return { glyph: [...slotName][0] ?? '', name, icon: view.state === 'EQUIPPED' ? icon : null };
     });
 }
 

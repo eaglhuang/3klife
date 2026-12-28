@@ -153,6 +153,7 @@ import { attackStyleFor } from '../shared/AttackStyle';
 import { planUnitAttack } from '../shared/TroopAttackRuntime';
 import type { AttackPlan } from '../shared/TroopAttackProfile';
 import { generalWeaponOf } from './AttackVfxPlayer';
+import { playerShownWeapon } from './GeneralWeaponBadge';
 import { battleSkillSourceLabel, buildBattleSkillUsedMessage, getBattleSkillPresentation } from '../../shared/BattleSkillPresentation';
 import { quickViewSkillLines } from '../../shared/QuickViewSkillLines';
 import { SkillSourceType } from '../../shared/SkillRuntimeContract';
@@ -1706,7 +1707,8 @@ export class BattleUIBridge {
     const faction = attackerId === ctrl?.playerGeneralUnitId ? Faction.Player : attackerId === ctrl?.enemyGeneralUnitId ? Faction.Enemy : null;
     if (faction === null) return null;
     const g = state.getGeneral(faction);
-    return g ? generalWeaponOf({ id: g.id, role: g.role ?? undefined, troopAptitude: g.troopAptitude }) : null;
+    const weapon = faction === Faction.Player && g ? playerShownWeapon(g.id)?.weapon : null;
+    return g ? generalWeaponOf({ id: g.id, role: g.role ?? undefined, troopAptitude: g.troopAptitude, ...(weapon ? { weapon } : {}) }) : null;
   }
 
   /** 攻擊音效鍵：主將化身依武器選，小兵依兵種選 */

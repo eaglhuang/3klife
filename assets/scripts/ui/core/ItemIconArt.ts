@@ -3,6 +3,8 @@
  * 圖在 assets/resources/sprites/items/（Codex PR #4705 八張＋PR #4758 十二張，256x256）；
  * 沒有圖的回 null；背包與倉庫在圖的位置改寫名字，寶頁維持原本的字。
  */
+import { gearDefinitionOf } from '../../core/systems/GearDefinitions';
+
 const ART: Readonly<Record<string, string>> = Object.freeze({
     ITEM_ADMISSION_TOKEN: 'item_admission_token',
     ITEM_FERTILITY: 'item_fertility',
@@ -34,12 +36,9 @@ export function itemIconPath(itemId: string): string | null {
 
 /**
  * 裝備定義 id → 圖檔（GearDefinitions 的 24 件）。
- * 還沒有圖：青龍偃月刀、赤兔馬、孟德新書、傳國玉璽。
+ * 武器的圖鍵寫在 GearDefinitions 的 artKey，其他槽位寫在下表。還沒有圖：青龍偃月刀、赤兔馬、孟德新書、傳國玉璽。
  */
 const GEAR_ART: Readonly<Record<string, string>> = Object.freeze({
-    GEAR_WEAPON_RING_POMMEL_SABER: 'gear_ring_saber',
-    GEAR_WEAPON_STEEL_SPEAR: 'gear_refined_steel_spear',
-    GEAR_WEAPON_TWIN_SWORDS: 'gear_male_female_swords',
     GEAR_ARMOR_LEATHER_ARMOR: 'gear_leather_armor',
     GEAR_ARMOR_IRON_LAMELLAR: 'gear_iron_lamellar',
     GEAR_ARMOR_BRIGHT_PLATE: 'gear_mingguang_armor',
@@ -61,6 +60,6 @@ const GEAR_ART: Readonly<Record<string, string>> = Object.freeze({
 
 /** 裝備圖的 resources 路徑；沒有圖或沒有 id 回 null */
 export function gearIconPath(gearId: string | null | undefined): string | null {
-    const name = gearId ? GEAR_ART[gearId] : undefined;
+    const name = gearId ? gearDefinitionOf(gearId)?.artKey ?? GEAR_ART[gearId] : undefined;
     return name ? `sprites/items/${name}` : null;
 }

@@ -18,6 +18,7 @@ import { countGeneralBagSlots } from './BagDomain';
 import { battleSeedOf } from './BattleResume';
 import type { EquipQuality } from './EquipmentBonus';
 import { GEAR_DEFINITIONS } from './GearDefinitions';
+import { gearLookAllowsDrop, gearLookOn } from './GearLook';
 import type { InventoryRecord } from './InventoryProjection';
 import { SeededRandom } from './SeededRandom';
 import { storeIntoWarehouse } from './WarehouseCapacity';
@@ -40,6 +41,8 @@ export interface GearGrantInput {
     records: readonly InventoryRecord[];
     /** 掉落排除的格位（WEAPON／ARMOR／ACCESSORY／MOUNT／TOME／TREASURE）；不給就讀資料檔 */
     excludedSlots?: readonly string[];
+    /** 兵器看得見模式（?gearLook=1）：沒圖的武器與穿不上的進階欄不進掉落池；不給就看網址 */
+    gearLook?: boolean;
     /** 倉庫擴容次數 */
     expansions: number;
     /** 取得季（累計季數），供倉庫「取得時間」排序 */
@@ -97,12 +100,13 @@ function rollRecords(input: Readonly<GearGrantInput>, rules: GearRules, count: n
 
     const rule = rules[source];
     const excluded: readonly string[] = input.excludedSlots ?? tuningJson.excludedSlots;
+    const look = input.gearLook ?? gearLookOn();
     const random = new SeededRandom(battleSeedOf(seed, source, grantKey));
     if (random.next() * 100 >= rule.chancePercent) return { ok: false, reason: 'NO_DROP' };
     const rolled: InventoryRecord[] = [];
     while (rolled.length < count) {
         const rarity = pickRarity(rule.rarityWeights, random.next());
-        const pool = GEAR_DEFINITIONS.filter((def) => def.rarity === rarity && !excluded.includes(def.slot) && !rolled.some((r) => r.Gear_ID === def.id));
+        const pool = GEAR_DEFINITIONS.filter((def) => def.rarity === rarity && !excluded.includes(def.slot) && (!look || gearLookAllowsDrop(def)) && !rolled.some((r) => r.Gear_ID === def.id));
         if (pool.length === 0) return { ok: false, reason: 'NO_DROP' };
         const def = pool[Math.floor(random.next() * pool.length)];
         rolled.push({
