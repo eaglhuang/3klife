@@ -1,0 +1,151 @@
+/** 推翻用重現：真類別＋本機行程內模擬伺服器（只連 127.0.0.1） */
+import { CloudSaveSync } from '../assets/scripts/core/managers/CloudSaveSync';
+import { GameSession, GAME_SESSION_EVENTS } from '../assets/scripts/core/managers/GameSession';
+import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+import { SyncManager, EVENT_SAVE_CONFLICT_RESOLVED } from '../assets/scripts/core/systems/SyncManager';
+import { NetworkService } from '../assets/scripts/core/systems/NetworkService';
+import { EventSystem } from '../assets/scripts/core/systems/EventSystem';
+import { createDefaultPlayerStore, createSyncApp } from '../server/src/sync';
+import { sys } from 'cc';
+
+const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v));
+/** 容量上限（模擬配額）；寫入整批原子 */
+class Capped extends MemoryStorageAdapter {
+    cap = Infinity;
+    private m = new Map<string, number>();
+    used(): number { return [...this.m.values()].reduce((a, b) => a + b, 0); }
+    private fit(entries: ReadonlyArray<readonly [string, unknown]>): void {
+        const n = new Map(this.m); for (const [k, v] of entries) n.set(k, JSON.stringify(v).length);
+        if ([...n.values()].reduce((a, b) => a + b, 0) > this.cap) { const e = new Error('quota'); e.name = 'QuotaExceededError'; throw e; }
+    }
+    async set<T>(k: string, v: T): Promise<void> { this.fit([[k, v]]); this.m.set(k, JSON.stringify(v).length); await super.set(k, v); }
+    async delete(k: string): Promise<void> { this.m.delete(k); await super.delete(k); }
+    async setIfMatches(g: string, f: (c: unknown) => boolean, es: ReadonlyArray<readonly [string, unknown]>): Promise<boolean> {
+        if (!f(await this.get(g))) return false; this.fit(es); for (const [k, v] of es) await this.set(k, v); return true;
+    }
+}
+
+async function world() {
+    const store = createDefaultPlayerStore();
+    const app = createSyncApp(store, { log: () => undefined });
+    let srv: any;
+    const port = await new Promise<number>((r) => { srv = app.listen(0, '127.0.0.1', () => r(srv.address().port)); });
+    (sys as any).getNetworkType = () => sys.NetworkType.LAN;
+    sys.localStorage.clear();
+    const disk = new Capped(), meta = new MemoryStorageAdapter();
+    const player = () => store.PLAYER_TEST_01 as any;
+    async function tab() {
+        const events = new EventSystem(), net = new NetworkService(), sync = new SyncManager();
+        net.setup(events); sync.setServerUrl(`http://127.0.0.1:${port}`);
+        (sync as any).storageAdapter = meta; sync.setup(events, net); await sync.whenHydrated();
+        const service = new PlayerSaveService(disk); const session = new GameSession(1);
+        // 與正式版相同：每次寫檔版本戳進一號
+        let rev = 0;
+        session.setSaveService({
+            load: () => service.load(), reportSessionLoad: (ok: boolean) => service.reportSessionLoad(ok),
+            lastLoadRecoveredFromBackup: () => service.lastLoadRecoveredFromBackup(),
+            save: async (s: any) => { rev = Math.max(rev, await service.loadRev()) + 1; await service.save(s, rev); },
+        } as any);
+        sync.setWriteGate(() => service.writable());
+        const cloud = new CloudSaveSync(sync, session, () => undefined, () => [], () => undefined, {
+            backup: () => service.backupBeforeCloud(), persist: () => session.save(), inBattle: () => session.hasOpenBattle, notify: () => undefined,
+        });
+        const jobs: Promise<unknown>[] = [];
+        session.setEventEmitter({ emit: (n: string, p: any) => {
+            if (n === GAME_SESSION_EVENTS.Loaded) cloud.onLoaded(p);
+            if (n === GAME_SESSION_EVENTS.Saved) jobs.push(cloud.onSaved(p));
+        } } as any);
+        events.on(EVENT_SAVE_CONFLICT_RESOLVED, (o: any) => { jobs.push(cloud.onConflictResolved(o)); });
+        const settle = async () => { while (jobs.length) await jobs.shift(); await new Promise((r) => setTimeout(r, 30)); };
+        const play = async () => { try { await session.save(); } finally { await settle(); } };
+        const load = async () => { await session.load(); cloud.onLoaded(session.createSnapshot() as any); await settle(); };
+        return { sync, cloud, session, service, play, load, settle };
+    }
+    // 本機種子：第 3 年第 1 季
+    const s = new PlayerSaveService(disk); const g = new GameSession(1); g.setSaveService(s);
+    await g.save(); await g.load();
+    const seed: any = copy(g.createSnapshot());
+    seed.savedAt = '2026-12-01T08:00:00.000Z';
+    Object.assign(seed.gameTime, { currentYear: 3, currentSeason: 1, totalSeasonsElapsed: 8 });
+    seed.roster = [{ id: 'zhang-fei', name: '張飛', hp: 100, maxHp: 100 }]; seed.deck = ['zhang-fei'];
+    seed.inventory = seed.inventory ?? {};
+    await s.save(seed);
+    const cloudSave = (year: number, total: number, extra: any = {}) => { const c = copy(seed); Object.assign(c.gameTime, { currentYear: year, totalSeasonsElapsed: total }); return Object.assign(c, extra); };
+    const remote = (snap: any, anchor: string) => { player().Save_Snapshot = copy(snap); player().Last_Sync_Hash = anchor; };
+    const year = async (key: string) => (await disk.get<any>(key))?.gameTime?.currentYear;
+    return { disk, tab, remote, cloudSave, player, year, seed, close: () => srv.close() };
+}
+
+async function twoTabs(): Promise<void> {
+    const w = await world(); w.remote(w.cloudSave(1, 0), 'OTHER');
+    const B = await w.tab(); await B.load(); await B.play();
+    const A = await w.tab(); await A.load(); await A.play();
+    console.log('[two] pending A/B', !!A.cloud.pendingChoice, !!B.cloud.pendingChoice);
+    console.log('[two] A cloud', await A.cloud.chooseCloud(), 'main', await w.year('player.save'), 'precloud', await w.year('player.save.precloud'));
+    await A.settle();
+    console.log('[two] B cloud(after A uploaded)', await B.cloud.chooseCloud(), 'main', await w.year('player.save'), 'precloud', await w.year('player.save.precloud'), 'bak', await w.year('player.save.bak'));
+    await A.play();
+    console.log('[two] after A saves: precloud', await w.year('player.save.precloud'), 'bak', await w.year('player.save.bak'));
+    w.close();
+}
+/** 兩分頁同時按：B 的重新確認回應較慢（內容是真的 pull），其餘照真實順序 */
+async function twoTabsRace(): Promise<void> {
+    const w = await world(); w.remote(w.cloudSave(1, 0), 'OTHER');
+    const B = await w.tab(); await B.load(); await B.play();
+    const A = await w.tab(); await A.load(); await A.play();
+    let release!: () => void; const gate = new Promise<void>((r) => { release = r; });
+    const real = B.sync.recheckHeldCloud.bind(B.sync);
+    (B.sync as any).recheckHeldCloud = async () => { const r = await real(); await gate; return r; };
+    const b = B.cloud.chooseCloud(); await new Promise((r) => setTimeout(r, 100));
+    console.log('[race] A', await A.cloud.chooseCloud(), 'precloud', await w.year('player.save.precloud')); await A.settle();
+    release(); console.log('[race] B', await b, 'main', await w.year('player.save'), 'precloud', await w.year('player.save.precloud'), 'bak', await w.year('player.save.bak'));
+    await A.play();
+    console.log('[race] after one more save in A: any year-3 copy left?', [await w.year('player.save'), await w.year('player.save.bak'), await w.year('player.save.precloud'), w.player().Save_Snapshot.gameTime.currentYear]);
+    w.close();
+}
+async function reloadThenAdvance(): Promise<void> {
+    const w = await world(); w.remote(w.cloudSave(1, 0), 'OTHER');
+    const A = await w.tab(); await A.load(); await A.play();
+    // 待選期間繼續玩（第 4 年），然後關掉
+    (A.session as any)._clock.restore({ ...A.session.createSnapshot().gameTime, currentYear: 4, totalSeasonsElapsed: 12 }); await A.play();
+    console.log('[reload] pending', !!A.cloud.pendingChoice, 'disk year', await w.year('player.save'));
+    w.remote(w.cloudSave(6, 20), 'OTHER2');
+    const B = await w.tab(); await B.load(); console.log('[reload] prompt right after reload', !!B.cloud.pendingChoice);
+    await B.play(); await B.play();
+    console.log('[reload] after first save: prompt', !!B.cloud.pendingChoice, 'main', await w.year('player.save'), 'precloud', await w.year('player.save.precloud'), 'bak', await w.year('player.save.bak'), 'server', w.player().Save_Snapshot.gameTime.currentYear);
+    w.close();
+}
+async function quota(): Promise<void> {
+    const w = await world(); w.remote(w.cloudSave(1, 0), 'OTHER');
+    const A = await w.tab(); await A.load(); await A.play(); await A.play();
+    const used = w.disk.used(), one = JSON.stringify(await w.disk.get('player.save')).length;
+    w.disk.cap = used + 100;
+    console.log('[quota] no room for backup ->', await A.cloud.chooseCloud(), 'main', await w.year('player.save'));
+    w.disk.cap = used + one + 100; // 剛好放得下備份
+    console.log('[quota] choose cloud ->', await A.cloud.chooseCloud(), 'precloud', await w.year('player.save.precloud'));
+    await A.settle();
+    // 之後存檔長大一點（超過剩餘空間）
+    const grown: any = copy(A.session.createSnapshot()); const base = w.disk.used();
+    w.disk.cap = base + 50;
+    grown.roster[0].name = '張'.repeat(400);
+    try { await A.service.save(grown, 999); console.log('[quota] later save ok'); } catch (e: any) { console.log('[quota] later save FAILS', e.name); }
+    await w.disk.delete('player.save.precloud');
+    try { await A.service.save(grown, 999); console.log('[quota] same save ok once precloud removed'); } catch (e: any) { console.log('[quota] still fails', e.name); }
+    w.close();
+}
+async function seasonAndDouble(): Promise<void> {
+    const w = await world(); w.remote(w.cloudSave(1, 0), 'OTHER');
+    const A = await w.tab(); await A.load(); await A.play();
+    (A.session as any)._clock.restore({ ...A.session.createSnapshot().gameTime, currentYear: 4, totalSeasonsElapsed: 12 }); await A.play();
+    const both = await Promise.all([A.cloud.chooseLocal(), A.cloud.chooseCloud()]);
+    console.log('[double] results', both.join(), 'server year', w.player().Save_Snapshot.gameTime.currentYear, 'main', await w.year('player.save'));
+    w.close();
+    const v = await world(); v.remote(v.cloudSave(1, 0), 'OTHER');
+    const C = await v.tab(); await C.load(); await C.play();
+    console.log('[restart] restartWithBackup', (await C.service.restartWithBackup()).ok);
+    const D = await v.tab(); await D.load(); (D.session as any)._npcPlayerId = 'npc-new-game'; await D.play();
+    console.log('[restart] new game first save: pending', !!D.cloud.pendingChoice, 'server year', v.player().Save_Snapshot.gameTime.currentYear);
+    v.close();
+}
+(async () => { for (const f of [twoTabs, twoTabsRace, reloadThenAdvance, quota, seasonAndDouble]) await f(); process.exit(0); })().catch((e) => { console.error(e); process.exit(1); });
