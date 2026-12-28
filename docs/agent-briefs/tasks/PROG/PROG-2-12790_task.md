@@ -13,7 +13,7 @@ started_at: 2026-12-28T20:45:53+08:00
 started_by_agent: ClaudeCode_haiku-5.5
 type: bug
 depends: []
-notes: "2026-12-28 | 狀態: done | 驗證: 未重跑建置與測試（派工單限定）；新測試 BattleButtonOriginRestore、TigerTallySpriteRetry 未實跑，數字待補 | 變更: 件1 按鈕說明字搬移後還原原位（NodeOriginSnapshot、BattleButtonStyle.releaseLabel）；件2 兵卡卡圖載入失敗重試（SpriteLoadRetry、TigerTallyComposite）；提交 33f9aadf9f | 阻塞: none"
+notes: "2026-12-28 | 狀態: done | 驗證: 前一位子代理於提交 33f9aadf9f 實跑回報：BattleButtonOriginRestore 2/2 通過、TigerTallySpriteRetry 4/4 通過、0 失敗；tsc -p tsconfig.test.json 0 錯誤；check-undeclared-identifiers 0 項；rule-ver-fingerprint 一致；寫卡時未重跑；相關舊套件未重跑 | 變更: 件1 按鈕說明字搬移後還原原位（NodeOriginSnapshot、BattleButtonStyle.releaseLabel）；件2 兵卡卡圖載入失敗重試（SpriteLoadRetry、TigerTallyComposite）；提交 33f9aadf9f | 阻塞: none"
 ---
 # [PROG-2-12790] 戰場按鈕說明字還原原位；兵卡卡圖載入失敗重試
 
@@ -49,7 +49,14 @@ v66 小修（battle-card-safety）：戰場按鈕的說明字被搬進 Body 後�
 
 ## 測試數字
 - 本次收工未重跑建置與測試（依派工單）。
-- 兩支新測試檔靜態計數約 6 個 case，未實跑，結果待補。
+- 以下結果為前一位子代理在提交 `33f9aadf9f`（測試暫停之前）實跑回報，本次寫卡時未重跑：
+  - `BattleButtonOriginRestore`：2/2 通過。
+  - `TigerTallySpriteRetry`：4/4 通過。
+  - 0 失敗。
+  - `tsc -p tsconfig.test.json`：0 錯誤。
+  - `check-undeclared-identifiers`：0 項。
+  - `rule-ver-fingerprint`：一致。
+- 相關舊套件未重跑（照實寫）。
 - 提交內容：8 個檔，292 行新增、2 行刪除。
 
 ## 備註
