@@ -1,0 +1,171 @@
+diff --git a/assets/resources/data/opening-story.json b/assets/resources/data/opening-story.json
+index 28c9d87bf4..43e31b4d5e 100644
+--- a/assets/resources/data/opening-story.json
++++ b/assets/resources/data/opening-story.json
+@@ -5,5 +5,6 @@
+     { "id": "cai-yan", "activities": ["music_tea", "calligraphy"] },
+     { "id": "sun-shang-xiang", "activities": ["hunting", "street_stall"] }
+   ],
++  "activityBonus": { "enabled": true, "fillToSmallTown": true },
+   "companions": ["zhao-yun", "guo-jia", "lu-su"]
+ }
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index ab3e083823..8a1bd4b3bf 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -65,7 +65,7 @@ import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRel
+ import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifeProfileBattle';
+ import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
+ import { autoDuplicateRoutes } from '../systems/FirstYearDuplicateRoutes';
+-import { OPENING_STORY_STAGE_ID, nextOpeningEvent, openingActivitiesOf, openingHeroineOf, openingSeenId, openingStoryFlagged, openingLineVars, openingLineZh, type OpeningEvent } from '../systems/OpeningStory';
++import { OPENING_STORY_STAGE_ID, nextOpeningEvent, openingActivitiesOf, openingHeroineOf, openingSeenId, openingStoryFlagged, openingFillsTownExp, openingLineVars, openingLineZh, type OpeningEvent } from '../systems/OpeningStory';
+ import type { NurtureRiteResult } from '../systems/EnrollmentRites';
+ import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
+ import { formatNationFallen } from '../systems/RivalRulerLines';
+@@ -12634,6 +12634,17 @@ export class GameSession implements AcademyRecordPort {
+         return { townUpgraded: !!view && view.currentTier.id !== 'ruined', townReady: !!view && view.currentTier.id === 'ruined' && view.canUpgrade };
+     }
+ 
++    /** 開場獎勵：根據地還是殘破小鎮才補「升小城所需－目前經驗」；不改 C 線的一般數值 */
++    private _grantOpeningTownExp(): void {
++        if (!openingFillsTownExp() || !cityTributeFlagged() || this._storyMeta.seen[openingSeenId('bonus')]) return;
++        const home = homeCityId(this.playerHallMapSeat);
++        const view = this.cityExpView(home);
++        if (!view || view.currentTier.id !== 'ruined') return;
++        const entry = cityDevEntryOf(this._cityDev, home, this.cityDevFallbackOf(home));
++        this.commitCityDev({ ...this._cityDev, [home]: { ...entry, exp: Math.max(entry.exp, view.exp.need) } }, this._cityDevCounters, undefined);
++        this._setStorySeen(openingSeenId('bonus'));
++    }
++
+     /** 做了一件事（生活練習或換季）：記活動完成，或升級之後的下一個行動日 */
+     private _noteOpeningAction(skillId: string | null): void {
+         if (!openingStoryFlagged() || !this.isReworkSave() || !this._npcPlayerId) return;
+@@ -12641,6 +12652,7 @@ export class GameSession implements AcademyRecordPort {
+         if (seen(openingSeenId('upgrade'))) this._setStorySeen(openingSeenId('nextday'));
+         else if (skillId && seen(openingSeenId('invite')) && openingActivitiesOf(openingHeroineOf(this._npcPlayerId)).includes(skillId)) {
+             this._setStorySeen(openingSeenId('activity'), skillId);
++            this._grantOpeningTownExp();
+         }
+     }
+ 
+diff --git a/assets/scripts/core/systems/OpeningStory.ts b/assets/scripts/core/systems/OpeningStory.ts
+index 721383d1d5..adb17eb3c8 100644
+--- a/assets/scripts/core/systems/OpeningStory.ts
++++ b/assets/scripts/core/systems/OpeningStory.ts
+@@ -72,11 +72,14 @@ export function openingLineVars(activitySkillId: string): Record<string, string>
+     };
+ }
+ 
++/** 完成邀約活動時把根據地經驗補到可升小城（總PM 裁定的開場獎勵；一局一次） */
++export const openingFillsTownExp = (): boolean => data.activityBonus.enabled && data.activityBonus.fillToSmallTown;
++
+ export function openingActivitiesOf(heroineId: string): readonly string[] {
+     return data.heroines.find((x) => x.id === heroineId)?.activities ?? [];
+ }
+ 
+-export const openingSeenId = (step: OpeningStep | 'rescue' | 'activity' | 'nextday' | 'ready'): string => `OPENING_${step}`;
++export const openingSeenId = (step: OpeningStep | 'rescue' | 'activity' | 'nextday' | 'ready' | 'bonus'): string => `OPENING_${step}`;
+ 
+ const keys = (heroineId: string, part: string, count: number): string[] =>
+     Array.from({ length: count }, (_, i) => `story.opening.${heroineId}.${part}.${i + 1}`);
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 480028b84e..a0aa32a954 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -7755,7 +7755,7 @@ export class LobbyScene extends Component {
+     /** 邀約卡的「前往」：直接開那項生活技能練習；關掉後接著出下一張劇情卡 */
+     private _openStoryPractice(skillId: string): void {
+         const panel = LifeSkillPracticePanel.open(this.node, (key, ...args) => services().i18n.t(key, ...args), () => {
+-            if (this.node?.isValid) this._eventModals.story(services().session.pendingSeasonStories());
++            if (this.node?.isValid) this._eventModals.story(services().session.pendingSeasonStories().filter((card) => card.id.startsWith('OPENING_')));
+         }, { generalId: PROTAGONIST_PRACTICE_ID, game: findSkillPlay(skillId)?.def.expGame ?? 'timing', skillId, storage: null });
+         this._bringNodeToFront(panel.node);
+     }
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts b/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
+index 9a2d28f1a2..73773bcf7d 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyEventModals.ts
+@@ -132,7 +132,13 @@ export class LobbyEventModals {
+     private async _recordStorySeen(card: SeasonStoryCard): Promise<void> {
+         try {
+             // 開場故事不在劇本表裡，直接記看過
+-            if (card.id.startsWith('OPENING_')) { await services().session.markOpeningStorySeen(card.id); return; }
++            if (card.id.startsWith('OPENING_')) {
++                const { session } = services();
++                await session.markOpeningStorySeen(card.id);
++                // 故事接著走（例如一起做完事就提醒升城）；同一張不重出
++                this.story(session.pendingSeasonStories().filter((next) => next.id.startsWith('OPENING_') && next.id !== card.id));
++                return;
++            }
+             await services().loadBloodlineRuleTables(); // 劇本表是延遲載入
+             const { api, session } = services();
+             const done = await api.cmd('story.trigger', { storyId: seasonStoryId(card.id), refId: String(session.gameTime.totalSeasonsElapsed) });
+diff --git a/tests/OpeningStory.test.ts b/tests/OpeningStory.test.ts
+index f70ff3868f..9bfd351431 100644
+--- a/tests/OpeningStory.test.ts
++++ b/tests/OpeningStory.test.ts
+@@ -14,7 +14,7 @@ import { homeCityId } from '../assets/scripts/core/world/CityStartOwners';
+ import generals from '../assets/resources/data/generals.json';
+ import { DEFAULT_LIFE_SKILLS, findLifeSkillDef } from '../assets/scripts/core/life/LifeSkills';
+ 
+-async function withFlag(on: boolean, body: (session: GameSession) => Promise<void>, extra = ''): Promise<void> {
++async function withFlag(on: boolean, body: (session: GameSession, store: MemoryStorageAdapter) => Promise<void>, extra = ''): Promise<void> {
+     const host = globalThis as { location?: { search?: string } };
+     const old = host.location;
+     host.location = { search: on ? `?openingStory=1&firstYear=1${extra}` : '' };
+@@ -23,9 +23,10 @@ async function withFlag(on: boolean, body: (session: GameSession) => Promise<voi
+     try {
+         const session = new GameSession();
+         session.setRosterStore(new InMemoryRosterStore([]));
+-        session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++        const store = new MemoryStorageAdapter();
++        session.setSaveService(new PlayerSaveService(store));
+         await session.startNewGameWithStarters(20261105, generals as unknown as GeneralConfig[]);
+-        await body(session);
++        await body(session, store);
+     } finally {
+         setPreviewUrlSwitches(false);
+         setFirstYearPreview(false);
+@@ -142,6 +143,42 @@ export function createOpeningStorySuite(): TestSuite {
+         assert.equals('upgrade', session.nextOpeningStoryEvent()!.step);
+     }, '&cityTribute=1'));
+ 
++    suite.test('開場獎勵：做完邀約活動就能按升級；只給一次，讀檔不重給', () => withFlag(true, async (session, store) => {
++        await session.setRivals(createRivalWorld());
++        for (const id of ['OPENING_rescue', 'OPENING_invite']) await session.markOpeningStorySeen(id);
++        const home = homeCityId(session.playerHallMapSeat);
++        const skill = session.pendingSeasonStories().length === 0 ? openingActivitiesOf(openingHeroineOf((session as unknown as { _npcPlayerId: string })._npcPlayerId))[0] : '';
++        assert.isTrue(session.applyLifeSkillPractice('protagonist', skill, { game: 'timing', outcome: 'success', bonusRatio: 0, exp: 10 } as never).ok);
++        const view = session.cityExpView(home)!;
++        assert.isTrue(view.canUpgrade && view.exp.have === view.exp.need, JSON.stringify(view.exp));
++        await session.markOpeningStorySeen('OPENING_together');
++        assert.equals('ready', session.nextOpeningStoryEvent()!.step);
++        await session.save();
++
++        const again = new GameSession();
++        again.setRosterStore(new InMemoryRosterStore([]));
++        again.setSaveService(new PlayerSaveService(store));
++        await again.load();
++        await again.setRivals(createRivalWorld());
++        const have = again.cityExpView(home)!.exp.have;
++        assert.equals(view.exp.need, have, '讀檔後經驗要留著');
++        (again as unknown as { _noteOpeningAction(id: string): void })._noteOpeningAction(skill);
++        (again as unknown as { _grantOpeningTownExp(): void })._grantOpeningTownExp();
++        assert.equals(have, again.cityExpView(home)!.exp.have);
++        assert.isTrue(again.applyCityUpgrade(home).ok);
++        assert.equals(0, again.cityExpView(home)!.exp.have, '升完不能再補');
++        (again as unknown as { _grantOpeningTownExp(): void })._grantOpeningTownExp();
++        assert.equals(0, again.cityExpView(home)!.exp.have);
++    }, '&cityTribute=1'));
++
++    suite.test('已經是小城就不給', () => withFlag(true, async (session) => {
++        await session.setRivals(createRivalWorld());
++        const home = homeCityId(session.playerHallMapSeat);
++        (session as unknown as { _cityDev: object })._cityDev = { [home]: { scale: 'small', exp: 0, largeType: null } };
++        (session as unknown as { _grantOpeningTownExp(): void })._grantOpeningTownExp();
++        assert.equals(0, session.cityExpView(home)!.exp.have);
++    }, '&cityTribute=1'));
++
+     suite.test('台詞表：六人都有、不含酒字', () => {
+         const lines = Object.entries(script.lines as Record<string, string>);
+         for (const id of ['huang-yue-ying', 'cai-yan', 'sun-shang-xiang', 'zhao-yun', 'guo-jia', 'lu-su']) assert.isTrue(lines.some(([k]) => k.includes(id)), id);
