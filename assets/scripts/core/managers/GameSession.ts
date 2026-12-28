@@ -485,7 +485,7 @@ import { SHARED_BASE_SAVE_KEYS, normalizeLineageSlice, type LineageSaveSlice } f
 import type { ISaveSlicePort } from '../shared-base/SharedBasePorts';
 import { normalizeEconomySlice, type EconomySaveSlice, type MarketListing } from '../shared-base/SharedBaseTypes';
 import { commitPayrollGift, normalizePayrollGiftLog, planPayrollGift, type PayrollGiftLog, type PayrollGiftPlan } from '../economy/PayrollGiftRule';
-import { planBankExchange, type BankExchangeDirection, type BankExchangeResult } from '../economy/BankExchangeModel';
+import { planBankExchange, granaryQuotaLeft, addGranaryQuota, normalizeGranaryQuota, type BankExchangeDirection, type BankExchangeResult, type GranaryQuota, type GranaryQuotaKind } from '../economy/BankExchangeModel';
 import { DEFAULT_LIFE_GOODS, DEFAULT_PRODUCT_STOCK_CONFIG, planPracticeProductGrant, productItemIdOf, resolveFoodDispositions, settleFoodToGrain, refundConsumedItems, type FoodStockLine } from '../economy/LifeProductStock';
 import { guardEconomySlice, guardGeneralProductStock, guardLifeSkillsSave, guardMarketListings, knownProductItemIds } from '../economy/EconomySaveGuard';
 import { appendListingsUnique, createSnapshotInventoryPort } from '../economy/MarketListingStore';
@@ -7176,6 +7176,14 @@ export class GameSession implements AcademyRecordPort {
         return armed;
     }
 
+    /** 糧倉本季兌換用量（買糧、賣糧各自以糧的數量計，存檔欄位 granaryQuota）；換季自動重置 */
+    private _granaryQuota: GranaryQuota = normalizeGranaryQuota(undefined);
+
+    /** 糧倉本季還能買進（kind 'bought'）或賣出（kind 'sold'）的糧數，上限各 120 */
+    public granaryQuotaLeft(kind: GranaryQuotaKind): number {
+        return granaryQuotaLeft(this._granaryQuota, this._clock.state.totalSeasonsElapsed, kind);
+    }
+
     public get military(): MilitaryReserve {
         return { ...this._military };
     }
@@ -7184,12 +7192,18 @@ export class GameSession implements AcademyRecordPort {
     public exchangeTreasuryGoldFood(direction: BankExchangeDirection, amount: number, grainPerGold: number): BankExchangeResult {
         const economy = this._economy;
         if (!economy) return { ok: false, reason: 'no-treasury' };
+        const season = this._clock.state.totalSeasonsElapsed;
         const plan = planBankExchange({
             direction, amount, gold: economy.treasury.gold, food: this._military.food, foodCap: this._military.foodCap, grainPerGold,
         });
         if (!plan.ok) return plan;
+        // 額度以糧的數量計：買糧看實際進糧（foodDelta > 0），賣糧看實際出糧（-foodDelta）
+        const kind: GranaryQuotaKind = direction === 'goldToFood' ? 'bought' : 'sold';
+        const grainQty = Math.abs(plan.foodDelta);
+        if (grainQty > granaryQuotaLeft(this._granaryQuota, season, kind)) return { ok: false, reason: 'quota-full' };
         this._economy = { ...economy, treasury: { ...economy.treasury, gold: plan.gold } };
         this._military = { ...this._military, food: plan.food };
+        this._granaryQuota = addGranaryQuota(this._granaryQuota, season, kind, grainQty);
         return plan;
     }
 
@@ -12770,8 +12784,8 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 領地治理欄位（PROG-2-0975）：只寫入非預設值，舊檔格式與預設狀態的快照不變。 */
-    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'friendshipSeason' | 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'lifeStreetDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> {
-        const fields: Pick<PlayerSaveSnapshot, 'friendshipSeason' | 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'lifeStreetDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> = {};
+    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'friendshipSeason' | 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'lifeStreetDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip' | 'intelMemo' | 'granaryQuota'> {
+        const fields: Pick<PlayerSaveSnapshot, 'friendshipSeason' | 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'lifeStreetDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip' | 'intelMemo' | 'granaryQuota'> = {};
         if (this._magistrateUid) fields.magistrateUid = this._magistrateUid;
         if (this._territoryLevel > 1) fields.territoryLevel = this._territoryLevel;
         fields.cityEconomy = { ...this._cityEconomy };
@@ -12825,6 +12839,8 @@ export class GameSession implements AcademyRecordPort {
         if (this._shrineOfferingDay) fields.shrineOfferingDay = this._shrineOfferingDay;
         if (!isEmptyLifeStreetDay(this._lifeStreetDay)) fields.lifeStreetDay = this._lifeStreetDay;
         if (!isEmptySeasonFriendshipNet(this._friendshipSeason)) fields.friendshipSeason = this._friendshipSeason;
+        if (this.intelMemo.size > 0) fields.intelMemo = [...this.intelMemo.entries()];
+        if (this._granaryQuota.bought > 0 || this._granaryQuota.sold > 0) fields.granaryQuota = { ...this._granaryQuota };
         if (!isDefaultQuickResolveState(this._quickResolve)) fields.quickResolve = quickResolveSaveOf(this._quickResolve);
         if (!isDefaultSeasonPassState(this._seasonPass)) fields.seasonPass = this.seasonPass;
         const idleSave = this._idleProposalSave();
@@ -12892,6 +12908,9 @@ export class GameSession implements AcademyRecordPort {
         this._shrineOfferingDay = normalizeShrineOfferingDay(snapshot.shrineOfferingDay);
         this._lifeStreetDay = normalizeLifeStreetDay(snapshot.lifeStreetDay);
         this._friendshipSeason = normalizeSeasonFriendshipNet(snapshot.friendshipSeason);
+        this.intelMemo.clear();
+        for (const [key, memo] of snapshot.intelMemo ?? []) this.intelMemo.set(key, memo);
+        this._granaryQuota = normalizeGranaryQuota(snapshot.granaryQuota);
         this._seasonFullNoticed.clear();
         this._quickResolve = normalizeQuickResolveSave(snapshot.quickResolve);
         this._seasonPass = normalizeSeasonPassState(snapshot.seasonPass);

@@ -384,6 +384,10 @@ export interface PlayerSaveSnapshot {
     lifeStreetDay?: LifeStreetDaySave;
     /** 本季各武將好感淨增加（每季上限 20）；舊檔沒有＝0，版號不升 */
     friendshipSeason?: SeasonFriendshipNet;
+    /** 打聽消息的本季記憶（鍵「季|勢力」）；選填，舊檔缺值＝空，版號不升（PROG-2-11359／v66） */
+    intelMemo?: Array<[string, import('../systems/IntelService').IntelMemo]>;
+    /** 糧倉本季兌換用量：買糧、賣糧各自以糧的數量計；選填，舊檔缺值＝本季未買賣，版號不升（v66） */
+    granaryQuota?: { season: number; bought: number; sold: number };
     /** 祠堂每日供奉最後領取日（PROG-2-1915）；選填，舊檔缺值視為未領 */
     shrineOfferingDay?: string;
     /** 閒置武將季初提案帳本＋生活技能經驗＋精力（QLIFE-04，PROG-2-10347）；選填，舊檔缺值視為空，版號不升 */
@@ -839,7 +843,7 @@ const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
     wishPool: true, offlineInteractionLog: true, sandtableUnlockHistory: true, startingTalisman: true, lastBattleClaimId: true, firstYearRework: true, familySystemUnlocked: true,
     matchmakerFirstVisitDone: true, amiTutor: true, openingPhase: true, enrollGrantDay: true, itemAcquisitionLog: true, aiAdaptiveStreak: true,
     clanPrestige: true, infusionRecords: true, salaryLedger: true, grainDelist: true, extremeTask: true, pendingSceneGambit: true, shrineOfferingDay: true,
-    lifeStreetDay: true, friendshipSeason: true,
+    lifeStreetDay: true, friendshipSeason: true, intelMemo: true, granaryQuota: true,
     idleProposals: true, stable: true, lifeWishClaimed: true, lifeBonds: true, lifeChildren: true, lifeStory: true, lifeGossip: true, lordDeeds: true,
     lordSum: true, lordDict: true, lifeProfile: true, quickResolve: true, seasonPass: true, academy: true, gachaMentorJournal: true, hallAssignLog: true,
     hallIntel: true, hallWaitSeasons: true, hallMissions: true, missionSave: true, tallyLoyalty: true, tallyHoldings: true, tallyCards: true,

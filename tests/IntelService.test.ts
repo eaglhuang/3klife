@@ -114,7 +114,7 @@ export function createIntelServiceSuite(): TestSuite {
         assert.equals(first, isIntelMisread(4, 'shu', rumor));
         let misses = 0;
         for (let s = 0; s < 200; s++) if (isIntelMisread(s, 'wu', rumor)) misses++;
-        assert.isTrue(misses > 0 && misses < 200, '低準確度應有說不準也有說中');
+        assert.equals(200, misses, 'rumor 準確度 0 時每季都說不準（底版規則；現況 intel-purchase.json）');
     });
 
     suite.test('說不準時細節全部不給', () => {
@@ -139,7 +139,7 @@ export function createIntelServiceSuite(): TestSuite {
         const rumor = buildIntelReport(events, 'wei', 1, { ...tierOf('rumor'), accuracy: 1 });
         assert.isTrue(rumor.kinds === undefined && rumor.actions === undefined, 'rumor 無細節');
         const scout = buildIntelReport(events, 'wei', 1, { ...tierOf('scout'), accuracy: 1 });
-        assert.equals(JSON.stringify(['war']), JSON.stringify(scout.kinds));
+        assert.equals('hostile', scout.direction);
         assert.isTrue(scout.actions === undefined, 'scout 無全部行動');
         const spy = buildIntelReport(events, 'wei', 1, { ...tierOf('spy'), accuracy: 1 });
         assert.equals(2, spy.actions?.length ?? 0);

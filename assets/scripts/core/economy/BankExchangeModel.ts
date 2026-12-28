@@ -41,7 +41,7 @@ export interface BankExchangeInput {
 
 export type BankExchangeResult =
     | { ok: true; gold: number; food: number; goldDelta: number; foodDelta: number }
-    | { ok: false; reason: 'invalid-amount' | 'insufficient-gold' | 'insufficient-food' | 'granary-full' | 'no-treasury' };
+    | { ok: false; reason: 'invalid-amount' | 'insufficient-gold' | 'insufficient-food' | 'granary-full' | 'no-treasury' | 'quota-full' };
 
 /** 兌換用的整數匯率：平時區間中間值向下取整（8～15 → 11） */
 export function bankExchangeRateOf(range: GrainPerGoldRange): number {
@@ -66,4 +66,48 @@ export function planBankExchange(i: BankExchangeInput): BankExchangeResult {
     if (gain <= 0) return { ok: false, reason: 'invalid-amount' };
     const spent = gain * i.grainPerGold;
     return { ok: true, gold: i.gold + gain, food: i.food - spent, goldDelta: gain, foodDelta: -spent };
+}
+
+/** 糧倉兌換每季每方向上限（以糧的數量計）；買、賣各自計算、各自每季歸零 */
+export const GRANARY_QUARTER_CAP = 120;
+
+/** 兌換方向的額度種類：買糧（金→糧）、賣糧（糧→金） */
+export type GranaryQuotaKind = 'bought' | 'sold';
+
+export interface GranaryQuota {
+    /** 計數所屬的季（totalSeasonsElapsed）；不是本季就視為 0 */
+    readonly season: number;
+    /** 本季買進的糧數（糧的數量） */
+    readonly bought: number;
+    /** 本季賣出的糧數（糧的數量） */
+    readonly sold: number;
+}
+
+/** 預設額度：沒有季、沒有買賣 */
+export const DEFAULT_GRANARY_QUOTA: GranaryQuota = { season: -1, bought: 0, sold: 0 };
+
+/** 讀檔正規化：缺欄位、非物件或型別壞掉（負數、非整數）一律視為該欄 0／季 -1 */
+export function normalizeGranaryQuota(raw: unknown): GranaryQuota {
+    if (typeof raw !== 'object' || raw === null) return { ...DEFAULT_GRANARY_QUOTA };
+    const o = raw as { season?: unknown; bought?: unknown; sold?: unknown };
+    const season = Number.isInteger(o.season) ? (o.season as number) : -1;
+    const count = (v: unknown): number => (Number.isInteger(v) && (v as number) > 0 ? (v as number) : 0);
+    return { season, bought: count(o.bought), sold: count(o.sold) };
+}
+
+/** 本季該方向還能兌換多少糧（以糧的數量計）；換季視為 0 用量 */
+export function granaryQuotaLeft(q: GranaryQuota, season: number, kind: GranaryQuotaKind): number {
+    const used = q.season === season ? q[kind] : 0;
+    return Math.max(0, GRANARY_QUARTER_CAP - used);
+}
+
+/** 兌換成功後累計本季該方向用量（糧的數量）；換季時兩方向都從 0 起算 */
+export function addGranaryQuota(q: GranaryQuota, season: number, kind: GranaryQuotaKind, grainQty: number): GranaryQuota {
+    const same = q.season === season;
+    const bought = same ? q.bought : 0;
+    const sold = same ? q.sold : 0;
+    const add = Math.max(0, Math.trunc(grainQty));
+    return kind === 'bought'
+        ? { season, bought: bought + add, sold }
+        : { season, bought, sold: sold + add };
 }
