@@ -30,6 +30,7 @@ import { academyGradeOf, midtermMissRatingDeduction } from './AcademyGraduation'
 import { pickAcademyOutingEvent } from './AcademyOutingEventPick';
 import { ACADEMY_OUTING_ENCOUNTER_RULES, rollAcademyOutingEncounter } from './AcademyOutingEncounter';
 import {
+    injuryBaseTriggerPctOf,
     injuryFailBonusPct,
     injuryGrowthMulPct,
     isInjured,
@@ -521,7 +522,7 @@ function applyAction(state: AcademyStateSnapshot, action: AcademyActionPayload, 
         if (ACADEMY_MOOD_STAGES.enabled && outcome.failed) state.mood = moodAfterTrainFail(clampMood(state.mood)); // 五段心情：失敗 -1 段（PROG-2-12602）
         else state.mood = clampMood(clampMood(state.mood) + (outcome.failed ? moodRules.trainFailDelta : moodRules.trainSuccessDelta));
         if (ACADEMY_MOOD_STAGES.enabled && !outcome.failed) state.mood = moodAfterTrainSuccessP1(clampMood(state.mood), moodP1Roll(state, 'train')); // P1：成功後 20% 額外掉 1 段
-        injuredNow = rollTrainSprain(state, action.targetStat);
+        injuredNow = rollTrainSprain(state, action.targetStat, preTerm.energy);
         tallyYearAfterTrain(state, action.targetStat, outcome.fx.rainbow);
     } else if (action.actionType === 'OUTING' || action.actionType === 'RECUPERATE') {
         const moodBeforeOuting = clampMood(state.mood);
@@ -611,12 +612,12 @@ function mountOutingChainSegment(state: AcademyStateSnapshot): void {
 
 // ---- 受傷／夏訓掛接（PROG-2-11471）：state.injury、state.summerCamp 缺值時全部不啟動 ----
 
-/** 訓練後擲扭傷：injury 欄位有值（已啟用）才擲；亂數取本回合獨立種子，不動引擎種子鏈。回傳本回合是否新受傷 */
-function rollTrainSprain(state: AcademyStateSnapshot, target: AcademyStatKey): boolean {
+/** 訓練後擲扭傷：injury 欄位有值（已啟用）才擲；亂數取本回合獨立種子，不動引擎種子鏈。preEnergy＝練習前精力（受傷依精力開關用）。回傳本回合是否新受傷 */
+function rollTrainSprain(state: AcademyStateSnapshot, target: AcademyStatKey, preEnergy: number): boolean {
     if (state.injury === undefined) return false;
     let roll = academyTurnRng(state, `sprain|${target}`).nextInt(FAILURE_RATE_DENOMINATOR, 'sprain-roll') / FAILURE_RATE_DENOMINATOR;
     if (ACADEMY_MOOD_STAGES.enabled) roll = applyMoodToSprainRoll(roll, state.mood); // 極差 x2／差 x1.5（PROG-2-12602）
-    const result = rollSprain(readAcademyInjury(state.injury), roll);
+    const result = rollSprain(readAcademyInjury(state.injury), roll, injuryBaseTriggerPctOf(preEnergy));
     if (!result.injuredNow) return false;
     state.injury = result.state;
     state.chronicles.push({ turn: state.currentTurn, kind: 'TRAIN_SPRAIN', title: academyChronicleTitleKey('TRAIN_SPRAIN'), description: academyChronicleDescKey('train_sprain'), descArgs: [target], highlightScore: 0 });
