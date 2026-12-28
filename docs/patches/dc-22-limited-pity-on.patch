@@ -1,0 +1,149 @@
+diff --git a/assets/scripts/core/gacha/GachaRewardFlag.ts b/assets/scripts/core/gacha/GachaRewardFlag.ts
+index 2b1a5892f..d710430eb 100644
+--- a/assets/scripts/core/gacha/GachaRewardFlag.ts
++++ b/assets/scripts/core/gacha/GachaRewardFlag.ts
+@@ -23,9 +23,9 @@ export function gachaRewardEnabled(search: string | null | undefined, stored?: s
+ }
+ 
+ /**
+- * 單機限定池第 50 抽必出 SSR（天井）旗標：預設關，使用者點頭才開。
+- * 網址 ?limitedPity=1 只給預覽模式試用；公開版一律忽略。core 不依賴 cc，PREVIEW 由呼叫端傳入
++ * 單機限定池第 50 抽必出 SSR（天井）旗標：使用者裁定打開（總PM 2026-12-28）。
++ * 網址 ?limitedPity=0 只給預覽模式對照舊行為；公開版一律忽略。core 不依賴 cc，PREVIEW 由呼叫端傳入
+  */
+ export function limitedHardPityEnabled(isPreview: boolean, search: string | null | undefined): boolean {
+-    return isPreview === true && /(?:^|[?&])limitedPity=1(?:&|$)/.test(search ?? '');
++    return !(isPreview === true && /(?:^|[?&])limitedPity=0(?:&|$)/.test(search ?? ''));
+ }
+diff --git a/assets/scripts/core/services/LocalGachaService.ts b/assets/scripts/core/services/LocalGachaService.ts
+index ce3e22a9d..e591f3150 100644
+--- a/assets/scripts/core/services/LocalGachaService.ts
++++ b/assets/scripts/core/services/LocalGachaService.ts
+@@ -396,7 +396,7 @@ export class LocalGachaService {
+ 
+     private _limitedHardPity = false;
+ 
+-    /** 單機限定池 SSR 天井開關（預設關） */
++    /** 單機限定池 SSR 天井開關（大廳依 limitedHardPityEnabled 設定，預設開） */
+     public setLimitedHardPity(on: boolean): void {
+         this._limitedHardPity = on;
+     }
+diff --git a/tests/LimitedHardPity.test.ts b/tests/LimitedHardPity.test.ts
+index 5fcad85f5..8936e5c12 100644
+--- a/tests/LimitedHardPity.test.ts
++++ b/tests/LimitedHardPity.test.ts
+@@ -1,9 +1,13 @@
+ /**
+- * 單機限定池 SSR 天井（開關預設關）：關時逐抽相同；開時第 50 抽必出；舊存檔超過 50 的第一抽必出。
++ * 單機限定池 SSR 天井（開關預設開）：關時逐抽相同；開時第 50 抽必出；舊存檔超過 50 的第一抽必出。
+  */
+ import { assert, TestSuite } from './TestRunner';
+ import { drawGeneralOnce, type GachaPityState } from '../assets/scripts/core/systems/GachaDraw';
+ import { limitedHardPityEnabled } from '../assets/scripts/core/gacha/GachaRewardFlag';
++import { LocalGachaService } from '../assets/scripts/core/services/LocalGachaService';
++import { withFreshSingletons } from './CostCrashRig';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+ 
+ const POOL = { ssrUp: ['u'], ssrOther: ['s1', 's2'], srUp: [], srOther: ['a', 'b'], rOther: ['r1', 'r2', 'r3'] };
+ 
+@@ -24,14 +28,47 @@ function run(n: number, hardAt: number | undefined, seed = 7, start: GachaPitySt
+     return { items, maxGap, pity };
+ }
+ 
++const LIMITED = 'limited-pool';
++const OPT = { nowMs: 1500, rng: () => 0.999 };
++
++function people(): GeneralConfig[] {
++    return Array.from({ length: 20 }, (_, i) => ({ id: `g${i}`, name: `n${i}`, faction: 'player', gender: '男', age: 30, rarityTier: i < 2 ? 'legendary' : i < 6 ? 'epic' : 'common' }) as unknown as GeneralConfig);
++}
++
++function service() {
++    services().initialize();
++    // 全套一起跑時紀錄佇列是別支測試留下的：這裡只驗抽卡，紀錄一律當寫入成功
++    Object.defineProperty(services(), 'sync', { value: { pushAction: () => true }, configurable: true, writable: true });
++    let pity: any = {};
++    let wallet: any;
++    let revision = 0;
++    const svc = new LocalGachaService({
++        readPity: () => pity, writePity: (b) => { pity = b; revision++; },
++        readWallet: () => wallet, writeWallet: (w) => { wallet = w; revision++; },
++        revision: () => revision, enroll: () => {}, batch: (fn) => fn(),
++    }, () => 0.999);
++    svc.setLimitedPoolWindows([{ poolId: LIMITED, startMs: 1000, endMs: 2000, featuredGeneralIds: ['g0'] }]);
++    svc.setLimitedHardPity(limitedHardPityEnabled(false, ''));
++    svc.grantCurrency('gems', 1000000);
++    return { svc, book: (): GachaPityState => pity[LIMITED] };
++}
++
++const ssr = (results: ReadonlyArray<{ rarityTier: string }>) => results.filter((r) => r.rarityTier === 'legendary').length;
++
++async function gems(svc: LocalGachaService, count: number, times: number, rng = OPT.rng) {
++    const out: Array<{ rarityTier: string }> = [];
++    for (let i = 0; i < times; i++) out.push(...await svc.performLocalGacha(LIMITED, count, count * 150, people(), { ...OPT, rng }));
++    return out as any[];
++}
++
+ export function createLimitedHardPitySuite(): TestSuite {
+-    const suite = new TestSuite('LimitedHardPity（單機限定池天井，預設關）');
+-    suite.test('旗標預設關，預覽模式且 limitedPity=1 才開', () => {
+-        for (const s of [undefined, '', '?gachaReward=1', '?limitedPity=0', '?limitedPity=11']) assert.isFalse(limitedHardPityEnabled(true, s), String(s));
+-        assert.isTrue(limitedHardPityEnabled(true, '?limitedPity=1'));
++    const suite = new TestSuite('LimitedHardPity（單機限定池天井，預設開）');
++    suite.test('旗標預設開；預覽模式 limitedPity=0 才關', () => {
++        for (const x of [undefined, '', '?gachaReward=1', '?limitedPity=1', '?limitedPity=00']) assert.isTrue(limitedHardPityEnabled(true, x), String(x));
++        assert.isFalse(limitedHardPityEnabled(true, '?limitedPity=0'));
+     });
+-    suite.test('公開版（非預覽）網址帶什麼都開不了', () => {
+-        for (const s of ['?limitedPity=1', '?previewMode=1&limitedPity=1', '?a=1&limitedPity=1']) assert.isFalse(limitedHardPityEnabled(false, s), s);
++    suite.test('公開版（非預覽）網址帶什麼都是開的', () => {
++        for (const x of [undefined, '?limitedPity=0', '?previewMode=1&limitedPity=0']) assert.isTrue(limitedHardPityEnabled(false, x), String(x));
+     });
+     suite.test('關：同亂數種子逐抽與原呼叫完全相同', () => {
+         const rngA = lcg(11); const rngB = lcg(11);
+@@ -52,5 +89,45 @@ export function createLimitedHardPitySuite(): TestSuite {
+         assert.isTrue(['u', 's1', 's2'].includes(r.items[0]));
+         assert.equals(121, r.pity.lastSsrPull);
+     });
++    suite.test('抽卡服務：49 抽沒出，第 50 抽必出；畫面保底數同步', () => withFreshSingletons(async () => {
++        const { svc, book } = service();
++        const first = await gems(svc, 10, 4);
++        first.push(...await gems(svc, 1, 9));
++        assert.equals(49, first.length);
++        assert.equals(0, ssr(first));
++        assert.equals(49, book().pullCount - (book().lastSsrPull ?? 0));
++        assert.equals(1, ssr(await gems(svc, 1, 1)));
++        assert.equals(50, book().lastSsrPull);
++    }));
++    suite.test('抽卡服務：提早出了 SSR 就重新起算', () => withFreshSingletons(async () => {
++        const { svc, book } = service();
++        await gems(svc, 10, 2);
++        assert.equals(1, ssr(await gems(svc, 1, 1, () => 0)));
++        assert.equals(21, book().lastSsrPull);
++        const after = await gems(svc, 1, 49);
++        assert.equals(0, ssr(after));
++        assert.equals(1, ssr(await gems(svc, 1, 1)));
++        assert.equals(71, book().lastSsrPull);
++    }));
++    suite.test('抽卡服務：十連跨過第 50 抽，只有第 50 抽那一張必出', () => withFreshSingletons(async () => {
++        const { svc, book } = service();
++        await gems(svc, 10, 4);
++        await gems(svc, 1, 5);
++        const ten = await gems(svc, 10, 1);
++        assert.equals(1, ssr(ten));
++        assert.equals('legendary', ten[4].rarityTier);
++        assert.equals(50, book().lastSsrPull);
++        assert.equals(55, book().pullCount);
++    }));
++    suite.test('抽卡服務：券、靈玉、券＋靈玉混抽共用同一個計數', () => withFreshSingletons(async () => {
++        const { svc, book } = service();
++        svc.grantCurrency('tickets', 40);
++        for (let i = 0; i < 2; i++) await svc.performPoolTicketSummon(LIMITED, 10, people(), OPT);
++        await gems(svc, 10, 2);
++        await svc.performMixedPoolGacha(LIMITED, 9, { tickets: 3, gems: 900 }, people(), OPT);
++        assert.equals(49, book().pullCount - (book().lastSsrPull ?? 0));
++        const last = await svc.performPoolTicketSummon(LIMITED, 1, people(), OPT);
++        assert.equals('legendary', last[0].rarityTier);
++    }));
+     return suite;
+ }
