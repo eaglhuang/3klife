@@ -1,0 +1,111 @@
+diff --git a/assets/scripts/core/life/duel/DuelSim.ts b/assets/scripts/core/life/duel/DuelSim.ts
+index 25a3e7b70d..b9cc7de57b 100644
+--- a/assets/scripts/core/life/duel/DuelSim.ts
++++ b/assets/scripts/core/life/duel/DuelSim.ts
+@@ -50,9 +50,29 @@ export interface DuelLossOutcome {
+     stunned: boolean;
+ }
+ 
+-/** 輸方後果分級：只依輸方目前傷勢與模式算，不寫入任何狀態。主角不受傷、不被擒（只演出暈）。 */
+-export function classifyLoss(loser: DuelFighter, mode: DuelMode): DuelLossOutcome {
++/** 友好單挑輸方受輕傷的機率 */
++export const FRIENDLY_INJURY_CHANCE = 0.1;
++const ADULT_AGE = 18;
++/** 傷勢判定用獨立亂數串，不動對打過程 */
++const INJURY_SALT = 0x5f356495;
++
++/** 這個人友好單挑落敗有沒有受傷風險；開打前的提示照這個決定寫不寫 */
++export function friendlyDuelAtRisk(f: DuelFighter): boolean {
++    return !f.isProtagonist && !f.isPlayerChild && typeof f.age === 'number' && f.age >= ADULT_AGE;
++}
++
++/**
++ * 輸方後果分級，不寫入任何狀態。主角不受傷、不被擒（只演出暈）。
++ * friendly：免傷對象不受傷，其餘 10% 輕傷；同一個 seed 結果相同。
++ */
++export function classifyLoss(loser: DuelFighter, mode: DuelMode, seed = 0): DuelLossOutcome {
+     if (loser.isProtagonist) return { tier: 'draw', injury: null, capturedId: null, stunned: true };
++    if (mode === 'friendly') {
++        const hurt = friendlyDuelAtRisk(loser) && createLifeRng((seed ^ INJURY_SALT) >>> 0)() < FRIENDLY_INJURY_CHANCE;
++        return hurt
++            ? { tier: 'lightInjury', injury: { targetId: loser.id, level: 'light' }, capturedId: null, stunned: false }
++            : { tier: 'draw', injury: null, capturedId: null, stunned: false };
++    }
+     if (mode === 'deathmatch') return { tier: 'captured', injury: null, capturedId: loser.id, stunned: false };
+     const tier = lossTierOf(loser);
+     return { tier, injury: { targetId: loser.id, level: tier === 'severeInjury' ? 'severe' : 'light' }, capturedId: null, stunned: false };
+@@ -123,7 +143,7 @@ export function simulateDuel(input: DuelInput, cfg: DuelConfig = DEFAULT_DUEL_CO
+             injury: null, capturedId: null, protagonistStunned: false, events,
+         };
+     }
+-    const res = classifyLoss(fighters[winner === 'a' ? 'b' : 'a'], input.mode);
++    const res = classifyLoss(fighters[winner === 'a' ? 'b' : 'a'], input.mode, input.seed);
+     return {
+         winner, rounds, hpLeft: { ...hp }, hpMax, ko, outcomeTier: res.tier,
+         injury: res.injury, capturedId: res.capturedId, protagonistStunned: res.stunned, events,
+diff --git a/assets/scripts/shared/presentation/duel/DuelTypes.ts b/assets/scripts/shared/presentation/duel/DuelTypes.ts
+index d2b5e3b312..ef9889434b 100644
+--- a/assets/scripts/shared/presentation/duel/DuelTypes.ts
++++ b/assets/scripts/shared/presentation/duel/DuelTypes.ts
+@@ -25,6 +25,10 @@ export interface DuelFighter {
+     highRank?: boolean;
+     /** 主角（或主角代理頭）：落敗只演出暈，不產生傷勢與被擒 */
+     isProtagonist?: boolean;
++    /** 主角子女：友好單挑落敗不受傷 */
++    isPlayerChild?: boolean;
++    /** 年齡；不明或未滿 18：友好單挑落敗不受傷 */
++    age?: number;
+     /** 目前傷勢（輸方分級用）；沒給＝none */
+     injury?: DuelInjuryLevel;
+     /** 上一場切磋是否落敗（連輸升重傷） */
+diff --git a/tests/LifeDuelFriendlyInjury.test.ts b/tests/LifeDuelFriendlyInjury.test.ts
+new file mode 100644
+index 0000000000..8f6bad7526
+--- /dev/null
++++ b/tests/LifeDuelFriendlyInjury.test.ts
+@@ -0,0 +1,45 @@
++import { TestSuite, assert } from './TestRunner';
++import { FRIENDLY_INJURY_CHANCE, classifyLoss, friendlyDuelAtRisk, simulateDuel } from '../assets/scripts/core/life/duel/DuelSim';
++import type { DuelFighter } from '../assets/scripts/shared/presentation/duel/DuelTypes';
++
++const ADULT: DuelFighter = { id: 'a', force: 80, intellect: 50, age: 30 };
++const hurtCount = (f: DuelFighter, n: number): number =>
++    Array.from({ length: n }, (_, seed) => classifyLoss(f, 'friendly', seed)).filter((r) => r.injury !== null).length;
++
++export function createLifeDuelFriendlyInjurySuite(): TestSuite {
++    const suite = new TestSuite('LifeDuelFriendlyInjury');
++
++    suite.test('成年輸方約一成輕傷，只有輕傷', () => {
++        assert.equals(0.1, FRIENDLY_INJURY_CHANCE);
++        const n = hurtCount(ADULT, 20000);
++        assert.isTrue(n > 1800 && n < 2200, String(n));
++        for (let seed = 0; seed < 500; seed++) {
++            const r = classifyLoss({ ...ADULT, injury: 'light', lostLastDuel: true }, 'friendly', seed);
++            assert.isTrue(r.injury === null || r.injury.level === 'light');
++        }
++    });
++
++    suite.test('18 歲有風險；未滿、年齡不明、子女、主角都免傷', () => {
++        assert.isTrue(friendlyDuelAtRisk({ ...ADULT, age: 18 }));
++        for (const f of [{ ...ADULT, age: 17 }, { ...ADULT, age: undefined }, { ...ADULT, isPlayerChild: true }, { ...ADULT, isProtagonist: true }]) {
++            assert.isFalse(friendlyDuelAtRisk(f));
++            assert.equals(0, hurtCount(f, 2000));
++        }
++    });
++
++    suite.test('同 seed 重開結果一樣', () => {
++        for (let seed = 0; seed < 200; seed++) {
++            assert.equals(JSON.stringify(classifyLoss(ADULT, 'friendly', seed)), JSON.stringify(classifyLoss(ADULT, 'friendly', seed)));
++        }
++    });
++
++    suite.test('贏方不受傷、平手不受傷', () => {
++        for (let seed = 0; seed < 500; seed++) {
++            const r = simulateDuel({ a: ADULT, b: { ...ADULT, id: 'b', force: 40 }, mode: 'friendly', seed });
++            if (r.winner === null) assert.equals(null, r.injury);
++            else if (r.injury) assert.equals(r.winner === 'a' ? 'b' : 'a', r.injury.targetId);
++        }
++    });
++
++    return suite;
++}
