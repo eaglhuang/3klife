@@ -1,0 +1,229 @@
+diff --git a/assets/resources/data/era-rescue.provisional.json b/assets/resources/data/era-rescue.provisional.json
+index 09ef421c00..cf6d811c4a 100644
+--- a/assets/resources/data/era-rescue.provisional.json
++++ b/assets/resources/data/era-rescue.provisional.json
+@@ -6,6 +6,9 @@
+   "collapseSeasons": 4,
+   "hegemonKeepRatio": 0.3,
+   "antiHegemonRatio": 0.5,
++  "allianceAttacks": false,
++  "allianceTroopRatio": 1,
++  "allianceWarsPerSeason": 2,
+   "shuffleTruceSeasons": 4,
+   "reviveTroopsPerCity": 1500,
+   "reviveFood": 10000,
+diff --git a/assets/resources/data/rival-growth.provisional.json b/assets/resources/data/rival-growth.provisional.json
+index 1f4b8246ae..ef6997a553 100644
+--- a/assets/resources/data/rival-growth.provisional.json
++++ b/assets/resources/data/rival-growth.provisional.json
+@@ -5,6 +5,8 @@
+   "growth": { "troopsPerCity": 400, "troopsPerCitySquared": 0, "foodPerCity": 300, "maxTroops": 200000, "capRatio": 0.65 },
+   "tendency": {
+     "candidates": [],
++    "drawEachGame": false,
++    "strength": "",
+     "pick": "seed",
+     "startSeason": 8,
+     "troopsPerCity": 600,
+@@ -14,6 +16,11 @@
+     "maxWars": 8,
+     "capRatio": 0.65
+   },
++  "strengths": {
++    "weak": { "troopsPerCity": 300, "troopsFlat": 1000, "warsPerSeason": 1, "maxWars": 4, "capRatio": 0.55 },
++    "medium": { "troopsPerCity": 600, "troopsFlat": 3000, "warsPerSeason": 2, "maxWars": 8, "capRatio": 0.65 },
++    "strong": { "troopsPerCity": 1200, "troopsFlat": 8000, "warsPerSeason": 3, "maxWars": 12, "capRatio": 0.75 }
++  },
+   "newsThresholds": [0.25, 0.4, 0.5, 0.6],
+   "keepLastCity": true,
+   "keepHomeCity": true
+diff --git a/assets/scripts/core/systems/EraRescue.ts b/assets/scripts/core/systems/EraRescue.ts
+index 1e11722f99..7f10b00310 100644
+--- a/assets/scripts/core/systems/EraRescue.ts
++++ b/assets/scripts/core/systems/EraRescue.ts
+@@ -15,6 +15,12 @@ export interface EraRescueTuning {
+     readonly collapseSeasons: number;
+     readonly hegemonKeepRatio: number;
+     readonly antiHegemonRatio: number;
++    /** 結盟期間成員只挑霸主打 */
++    readonly allianceAttacks?: boolean;
++    /** 打霸主時出兵門檻（守軍倍率）乘上這個數 */
++    readonly allianceTroopRatio?: number;
++    /** 大於 1 才會讓出兵排在守備、募兵前面 */
++    readonly allianceWarsPerSeason?: number;
+     readonly shuffleTruceSeasons: number;
+     readonly reviveTroopsPerCity: number;
+     readonly reviveFood: number;
+@@ -167,6 +173,26 @@ export function applyAntiHegemon(state: WorldState, plan: AntiHegemonPlan, tunin
+     return { state: { ...state, worldPacts }, formed };
+ }
+ 
++/** 成員對霸主真的翻臉（寫進天下：出兵要師出有名，執行時也會再核一次） */
++export function turnAgainstHegemon(state: WorldState, plan: AntiHegemonPlan): WorldState {
++    let worldPacts: readonly WorldPact[] = state.worldPacts;
++    for (const member of plan.members) worldPacts = withPact(worldPacts, state, member, plan.hegemonId, { truceUntil: 0, alliedUntil: 0, relation: -100 });
++    return { ...state, worldPacts };
++}
++
++/** 只給「這位成員挑戰事」用的天下：和其他諸侯停戰、視同和玩家結盟、和霸主翻臉。不寫回 */
++export function allianceWarView(state: WorldState, plan: AntiHegemonPlan, memberId: string): WorldState {
++    let worldPacts: readonly WorldPact[] = state.worldPacts;
++    for (const other of Object.keys(state.lords)) {
++        if (other === memberId) continue;
++        if (other === plan.hegemonId) continue;
++        const change: Partial<WorldPact> = { truceUntil: state.season + 1 };
++        worldPacts = withPact(worldPacts, state, memberId, other, change);
++    }
++    const member = state.lords[memberId];
++    return { ...state, worldPacts, lords: { ...state.lords, [memberId]: { ...member, playerAllied: true, warAnyway: true } } };
++}
++
+ export interface EraRescueStep {
+     readonly kind: 'shuffle' | 'antiHegemon' | 'none';
+     readonly state: WorldState;
+diff --git a/assets/scripts/core/systems/RivalGrowth.ts b/assets/scripts/core/systems/RivalGrowth.ts
+index a1a7842c69..df63c31377 100644
+--- a/assets/scripts/core/systems/RivalGrowth.ts
++++ b/assets/scripts/core/systems/RivalGrowth.ts
+@@ -31,9 +31,20 @@ export interface TendencyTuning {
+     readonly warsPerSeason: number;
+     readonly maxWars: number;
+     readonly capRatio: number;
++    /** 候選空白時，每局從全部諸侯裡依家族代號抽一家 */
++    readonly drawEachGame?: boolean;
++    /** strengths 裡的一檔；空白＝照 tendency 本身的值 */
++    readonly strength?: string;
+ }
+ 
+-export interface RivalGrowthTuning { readonly growth: CityGrowthTuning; readonly tendency: TendencyTuning; readonly newsThresholds: readonly number[] }
++export type HegemonStrength = Pick<TendencyTuning, 'troopsPerCity' | 'troopsFlat' | 'warsPerSeason' | 'maxWars' | 'capRatio'>;
++
++export interface RivalGrowthTuning {
++    readonly growth: CityGrowthTuning;
++    readonly tendency: TendencyTuning;
++    readonly newsThresholds: readonly number[];
++    readonly strengths?: Readonly<Record<string, HegemonStrength>>;
++}
+ 
+ export const RIVAL_GROWTH_TUNING: RivalGrowthTuning = data;
+ 
+@@ -48,18 +59,25 @@ export interface RivalSurge {
+     readonly warsPerSeason: number;
+ }
+ 
++/** 套上選定強度後的霸主係數 */
++export function tendencyOf(tuning: RivalGrowthTuning = RIVAL_GROWTH_TUNING): TendencyTuning {
++    const preset = tuning.tendency.strength ? tuning.strengths?.[tuning.tendency.strength] : undefined;
++    return preset ? { ...tuning.tendency, ...preset } : tuning.tendency;
++}
++
+ /** 照資料挑一家；他滅了就換名單上的下一家。名單空白回 undefined */
+-export function hegemonCandidate(state: WorldState, saveKey: string, tuning: TendencyTuning = RIVAL_GROWTH_TUNING.tendency): string | undefined {
+-    const n = tuning.candidates.length;
++export function hegemonCandidate(state: WorldState, saveKey: string, tuning: TendencyTuning = tendencyOf()): string | undefined {
++    const candidates = tuning.candidates.length === 0 && tuning.drawEachGame ? Object.keys(state.lords).sort() : tuning.candidates;
++    const n = candidates.length;
+     if (n === 0) return undefined;
+     const opening = (id: string): number => nationDef(id)?.troops ?? 0;
+     const order = tuning.pick === 'troops'
+-        ? [...tuning.candidates].sort((a, b) => opening(b) - opening(a) || (a < b ? -1 : 1))
+-        : tuning.candidates.map((_c, i) => tuning.candidates[(lordHash(saveKey) + i) % n]);
++        ? [...candidates].sort((a, b) => opening(b) - opening(a) || (a < b ? -1 : 1))
++        : candidates.map((_c, i) => candidates[(lordHash(saveKey) + i) % n]);
+     return order.find((id) => state.lords[id] && !state.lords[id].fallen);
+ }
+ 
+-export function hegemonRules(rules: LordRules, tuning: TendencyTuning = RIVAL_GROWTH_TUNING.tendency): LordRules {
++export function hegemonRules(rules: LordRules, tuning: TendencyTuning = tendencyOf()): LordRules {
+     return {
+         ...rules,
+         war: { ...rules.war, loserRestSeasons: 0, maxFatigue: 100, maxSimultaneousWars: Math.max(rules.war.maxSimultaneousWars, tuning.maxWars) },
+@@ -88,7 +106,7 @@ export function applyRivalSurge(state: WorldState, saveKey: string, tuning: Riva
+         const more = n * g.troopsPerCity + n * n * g.troopsPerCitySquared;
+         lords[lord.id] = { ...lord, troops: Math.max(lord.troops, Math.min(g.maxTroops, lord.troops + more)), food: lord.food + n * g.foodPerCity };
+     }
+-    const t = tuning.tendency;
++    const t = tendencyOf(tuning);
+     const id = state.season >= t.startSeason ? hegemonCandidate(state, saveKey, t) : undefined;
+     const mine = id ? under(id, t.capRatio) : 0;
+     if (!id || mine === 0) return { state: { ...state, lords }, warsPerSeason: 1 };
+diff --git a/assets/scripts/core/world/WorldLordSeason.ts b/assets/scripts/core/world/WorldLordSeason.ts
+index ff0aee2cd9..8ce40045eb 100644
+--- a/assets/scripts/core/world/WorldLordSeason.ts
++++ b/assets/scripts/core/world/WorldLordSeason.ts
+@@ -5,7 +5,7 @@
+  * 諸侯打玩家：交情與結盟取自勢力表，節奏規則見 PlayerWarPace。還沒接：事件演出。
+  * Unity 對照：一個無狀態的 SeasonSystem。
+  */
+-import { antiHegemonPlan, applyAntiHegemon } from '../systems/EraRescue';
++import { allianceWarView, turnAgainstHegemon, antiHegemonPlan, applyAntiHegemon, ERA_RESCUE_TUNING } from '../systems/EraRescue';
+ import { hegemonRules, type RivalSurge } from '../systems/RivalGrowth';
+ import rulesJson from '../../../resources/data/lord-brain.v1.json';
+ import personalityJson from '../../../resources/data/world-stage/lord-personality.json';
+@@ -212,12 +212,18 @@ export function runWorldLordSeason(world: RivalWorld, saved: WorldSaveFields, se
+     antiHegemon = false): WorldLordSeasonResult {
+     const raw = stateOf(world.nations, saved, seat, season);
+     const boost = surge?.(raw);
+-    const before = boost?.state ?? raw;
++    let before = boost?.state ?? raw;
+     const seed = worldSeed(saveKey, season);
+-    const rulesFor = (id: string): LordRules => (id === boost?.hegemonId ? hegemonRules(RULES) : RULES);
++    const league = antiHegemon && ERA_RESCUE_TUNING.allianceAttacks
++        ? antiHegemonPlan(before.worldCities, Object.values(before.lords), [], () => 0) : undefined;
++    const members = new Set(league?.members ?? []);
++    if (league) before = turnAgainstHegemon(before, league);
++    const leagueRules: LordRules = { ...RULES, war: { ...RULES.war, minTroopRatio: RULES.war.minTroopRatio * (ERA_RESCUE_TUNING.allianceTroopRatio ?? 1) } };
++    const rulesFor = (id: string): LordRules => (id === boost?.hegemonId ? hegemonRules(RULES) : members.has(id) ? leagueRules : RULES);
+     const sheets = planLordSeason(before, (now, id) => {
+         const rules = rulesFor(id);
+-        const sheet = decideLordOrders(buildLordSituation(now, id, MAP, rules), rules, id === boost?.hegemonId ? boost.warsPerSeason : 1);
++        const seen = league && members.has(id) ? allianceWarView(now, league, id) : now;
++        const sheet = decideLordOrders(buildLordSituation(seen, id, MAP, rules), rules, id === boost?.hegemonId ? boost.warsPerSeason : members.has(id) ? ERA_RESCUE_TUNING.allianceWarsPerSeason ?? 1 : 1);
+         if (!holdBack?.lords.has(id)) return sheet;
+         const orders = sheet.orders.filter((o) => !(o.kind === 'declareWar' && o.targetLordId === PLAYER_LORD_ID));
+         if (orders.length === sheet.orders.length) return sheet;
+diff --git a/tests/AntiHegemon.test.ts b/tests/AntiHegemon.test.ts
+index 412e9f4484..a4db812b2e 100644
+--- a/tests/AntiHegemon.test.ts
++++ b/tests/AntiHegemon.test.ts
+@@ -1,5 +1,6 @@
+ import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
+ import { hegemonNewsLines, NO_HEGEMON_NEWS } from '../assets/scripts/core/systems/HegemonNews';
++import { hegemonCandidate, RIVAL_GROWTH_TUNING, tendencyOf } from '../assets/scripts/core/systems/RivalGrowth';
+ import { ERA_RESCUE_TUNING } from '../assets/scripts/core/systems/EraRescue';
+ import { runWorldLordSeason } from '../assets/scripts/core/world/WorldLordSeason';
+ import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
+@@ -38,5 +39,33 @@ export function createAntiHegemonSuite(): TestSuite {
+         assert.isTrue(lines[0].startsWith('群雄聯手對抗'));
+     });
+ 
++    suite.test('選項預設關；開了之後結盟成員只打霸主', () => {
++        assert.isTrue(!ERA_RESCUE_TUNING.allianceAttacks);
++        assert.isTrue(!RIVAL_GROWTH_TUNING.tendency.drawEachGame && !RIVAL_GROWTH_TUNING.tendency.strength);
++        setWorldTableOnForTest(true);
++        const tuning = ERA_RESCUE_TUNING as { allianceAttacks?: boolean };
++        try {
++            tuning.allianceAttacks = true;
++            const rich = createRivalWorld().nations.map((n) => ({ ...n, troops: 60000, resources: { ...(n.resources ?? {}), gold: 5000, food: 90000 } }));
++            const out = runWorldLordSeason({ nations: rich } as ReturnType<typeof createRivalWorld>, saved(0.6), 'sili', 8, 'k', undefined, undefined, undefined, true);
++            const wars = out.saved.worldWars ?? [];
++            assert.isTrue(wars.length > 0, '有人出兵');
++            assert.isTrue(wars.every((w) => w.defenderId === 'wei' || w.attackerId === 'wei'), wars.map((w) => `${w.attackerId}>${w.defenderId}`).join());
++        } finally { tuning.allianceAttacks = false; setWorldTableOnForTest(null); }
++    });
++
++    suite.test('每局抽一家：依家族代號挑，換代號會換人；三檔強度覆寫霸主係數', () => {
++        const lords = Object.fromEntries(['wei', 'wu', 'shu'].map((id) => [id, { id }]));
++        const state = { lords } as unknown as Parameters<typeof hegemonCandidate>[0];
++        const draw = { ...RIVAL_GROWTH_TUNING.tendency, drawEachGame: true };
++        const picked = new Set(['a', 'b', 'c', 'd', 'e', 'f'].map((k) => hegemonCandidate(state, k, draw)));
++        assert.isTrue(picked.size > 1 && !picked.has(undefined));
++        assert.isTrue(hegemonCandidate(state, 'a') === undefined);
++        const of = (strength: string) => tendencyOf({ ...RIVAL_GROWTH_TUNING, tendency: { ...RIVAL_GROWTH_TUNING.tendency, strength } });
++        assert.equals(RIVAL_GROWTH_TUNING.tendency.troopsPerCity, of('').troopsPerCity);
++        assert.equals(RIVAL_GROWTH_TUNING.tendency.troopsPerCity, of('medium').troopsPerCity);
++        assert.isTrue(of('weak').troopsPerCity < of('strong').troopsPerCity);
++    });
++
+     return suite;
+ }
