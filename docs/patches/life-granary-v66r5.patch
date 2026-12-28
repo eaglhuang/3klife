@@ -37,21 +37,6 @@ index 0000000000..b3fc911caa
 +export function granaryItemNameKey(itemId: string): string {
 +    return `life.shop_game.item.${itemId}`;
 +}
-diff --git a/assets/scripts/ui/life/LifeGranaryModel.ts.meta b/assets/scripts/ui/life/LifeGranaryModel.ts.meta
-new file mode 100644
-index 0000000000..9d2c591a18
---- /dev/null
-+++ b/assets/scripts/ui/life/LifeGranaryModel.ts.meta
-@@ -0,0 +1,9 @@
-+{
-+  "ver": "4.0.24",
-+  "importer": "typescript",
-+  "imported": true,
-+  "uuid": "98657fb8-0537-4e8a-9284-bdef3be7f7ad",
-+  "files": [],
-+  "subMetas": {},
-+  "userData": {}
-+}
 diff --git a/assets/scripts/ui/life/cocos/LifeGranaryPanel.ts b/assets/scripts/ui/life/cocos/LifeGranaryPanel.ts
 new file mode 100644
 index 0000000000..02ca71a0dc
@@ -203,21 +188,6 @@ index 0000000000..02ca71a0dc
 +            this.busy = false;
 +        }
 +    }
-+}
-diff --git a/assets/scripts/ui/life/cocos/LifeGranaryPanel.ts.meta b/assets/scripts/ui/life/cocos/LifeGranaryPanel.ts.meta
-new file mode 100644
-index 0000000000..07d9d2e7e9
---- /dev/null
-+++ b/assets/scripts/ui/life/cocos/LifeGranaryPanel.ts.meta
-@@ -0,0 +1,9 @@
-+{
-+  "ver": "4.0.24",
-+  "importer": "typescript",
-+  "imported": true,
-+  "uuid": "9c315023-1f85-40cb-a111-b2d63ae9243f",
-+  "files": [],
-+  "subMetas": {},
-+  "userData": {}
 +}
 diff --git a/tests/LifeGranaryModel.test.ts b/tests/LifeGranaryModel.test.ts
 new file mode 100644

@@ -1,5 +1,5 @@
 # 糧倉 r5 候選（基底 fe7aeec738 + r5.patch）
-fix.patch：只新增 5 檔（Model、Panel、meta、Model 測試）；Model 加 LIFE_GRANARY_ENABLED=false。模型測試 2/2 過；tsc 針對兩檔無糧倉錯誤；未跑全量。
+fix.patch：只新增 3 檔（Model、Panel、Model 測試；不附 .meta）；Model 加 LIFE_GRANARY_ENABLED=false。模型測試 2/2 過；tsc 針對兩檔無糧倉錯誤；未跑全量。
 **差什麼：功能尚不可用**。命令未註冊、場景入口未接（原分支 LifeProtoScene 與 r5 衝突，需重接：匯入、糧倉鈕、relayout、openGranary，以開關包住）。
 升版清單（給總PM，取自 origin/feat/life-granary-1212）：ApiCommands.ts 兩命令與型別（改指紋）、RuleVersion 升號＋rule-ver-lock.json、GrainCommands.ts、ServiceLoader.ts、
 GameSession.ts（grainFoodState／foodToGrainFallbackRate）、GrainExchange.test.ts、i18n 四語各 11 鍵（life.granary.*）、任務卡 PROG-2-11945；GameSession、ApiCommands 套用有衝突要手解。
