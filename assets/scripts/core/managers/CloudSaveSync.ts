@@ -30,6 +30,7 @@ const WORLD_OWNED_ROOTS: ReadonlySet<string> = new Set([
     'worldCities', 'worldWars', 'worldPacts', 'worldLordPlans', 'worldOfficers', 'worldRulers', 'pendingAcademyYearSeasons', 'worldCityOwners',
     'intelBought', 'falseIntel',
     'progressSeq', 'pristine', 'heirCards', 'unificationSeen',
+    'cityDev',
 ]);
 
 const SUCCESS_STATUSES =new Set<SaveSyncOutcome['status']>(['synced', 'merged', 'server-wins']);
