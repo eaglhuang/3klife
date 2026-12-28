@@ -1,0 +1,749 @@
+diff --git a/assets/resources/data/troop-command.provisional.json b/assets/resources/data/troop-command.provisional.json
+index bb63d0f617..731a8b0be7 100644
+--- a/assets/resources/data/troop-command.provisional.json
++++ b/assets/resources/data/troop-command.provisional.json
+@@ -1,13 +1,19 @@
+ {
+     "status": "provisional",
+-    "note": "統軍加成（provisional）。乘數 = 1 + min(totalCap, Σ min(cap_i, coef_i × x_i))。全部 coef 為 0，乘數恰為 1。cap 為單項上限，totalCap 為總上限，皆為乘數增量（0.05 = +5%）。norm 為數值來源的正規化除數（x = raw / norm，夾在 0～1）。尚未接戰場。",
++    "note": "統軍加成（provisional）。乘數 = 1 + min(totalCap, Σ min(cap_i, coef_i × x_i))。全部 coef 為 0，乘數恰為 1。cap 為單項上限，totalCap 為總上限，皆為乘數增量（0.05 = +5%）。norm 為數值來源的正規化除數（x = raw / norm，夾在 0～1）。除數依實際資料上限取餘裕，見 docs/reports/troop-command-1231b.md。",
+     "totalCap": 0.3,
++    "tables": {
++        "grade": { "S": 1, "A": 0.75, "B": 0.5, "C": 0.25, "D": 0 },
++        "quality": { "UR": 1, "SSR": 0.75, "SR": 0.5, "R": 0.25 }
++    },
++    "rank": { "min": 1, "max": 10 },
++    "tallyMaxStar": 5,
+     "sources": {
+         "academy": { "coef": 0, "cap": 0.05 },
+-        "stats": { "coef": 0, "cap": 0.05, "norm": 100 },
++        "stats": { "coef": 0, "cap": 0.05, "norm": 120 },
+         "equipment": { "coef": 0, "cap": 0.05, "norm": 600 },
+         "tactic": { "coef": 0, "cap": 0.05, "norm": 4 },
+-        "ultimate": { "coef": 0, "cap": 0.05, "norm": 3 },
++        "ultimate": { "coef": 0, "cap": 0.05, "norm": 5 },
+         "family": { "coef": 0, "cap": 0.05, "norm": 3 },
+         "tally": { "coef": 0, "cap": 0.05 },
+         "item": { "coef": 0, "cap": 0.05, "norm": 3 },
+diff --git a/assets/scripts/battle/controllers/BattleController.ts b/assets/scripts/battle/controllers/BattleController.ts
+index 91b5974f6a..1d3c217013 100644
+--- a/assets/scripts/battle/controllers/BattleController.ts
++++ b/assets/scripts/battle/controllers/BattleController.ts
+@@ -54,6 +54,9 @@ import { desertVitalityDrain } from '../../core/systems/DesertVitality';
+ import { type HistoricalPairTable } from '../../core/systems/HistoricalPairs';
+ import { siegeMoralePenalty } from '../shared/SiegeMorale';
+ import { hasSwornBrotherInLineup, kinAuraUnitIds, kinLevelBetween, SWORN_DEPLOY_MORALE, type KinLevel, type KinPairLike } from '../../core/systems/KinBattleEffects';
++import { calculateTroopCommandMultiplier } from '../../core/systems/TroopCommandBonus';
++import { troopCommandConfig, troopCommandOn } from '../../core/config/TroopCommandSwitch';
++import { troopCommandInputOfGeneral } from '../shared/TroopCommandInputs';
+ import { applyMoraleFloor } from '../shared/Morale';
+ import { buildBondMoraleInput, type BondMoraleInput } from '../../core/systems/BondMoraleBonus';
+ import { isSummonExpired, pickSummonCell, summonAiValue, summonExpireTurn, type SummonSpec } from '../shared/SummonRule';
+@@ -221,6 +224,7 @@ export class BattleController {
+   });
+   private readonly unitSpawner = new BattleUnitSpawner({
+     getLeadGeneral: (faction) => (this.basicTroopRules.leadStats ? this.state.getGeneral(faction) : null),
++    getTroopCommandMultiplier: (faction) => this.troopCommandMultiplierOf(faction),
+     state: this.state,
+     getPlayerGeneralUnitId: () => this.playerGeneralUnitId,
+     consumeTileBuff: (unit) => this.tileBuffLifecycleManager.consumeTileBuff(unit),
+@@ -498,6 +502,18 @@ export class BattleController {
+     return kinLevelBetween(this.historicalPairs, this.dynamicRelations, this.sourceTemplateOfUnit(unitIdA), this.sourceTemplateOfUnit(unitIdB));
+   }
+ 
++  /**
++   * 統軍乘數（1231b）：開關關、沒有該方主將時為 1。只讀主將資料，不改狀態，不用亂數。
++   * 手動部署、代打、自動代打都經 tryDeployTroop → spawnUnit，所以共用這一個乘數。
++   * 勢力戰接口：目前沒有勢力戰的主將來源，之後由 getGeneral 的對應來源提供。
++   */
++  public troopCommandMultiplierOf(faction: Faction): number {
++    if (!troopCommandOn()) return 1;
++    const general = this.state.getGeneral(faction);
++    if (!general) return 1;
++    return calculateTroopCommandMultiplier(troopCommandInputOfGeneral(general), troopCommandConfig()).multiplier;
++  }
++
+   /**
+    * 重算「兄弟齊心」光環旗標（doc_spec_1358 §2.2 ②）：身邊切比雪夫距離 ≤ 3 格有我方義兄弟部隊者，攻防 +25%、暴擊 +15%。
+    * 旗標是布林，同名只算一次；只寫旗標、不配置新物件，部署／回合開始／每次出手前才重算。
+@@ -687,7 +703,7 @@ export class BattleController {
+       }
+     }
+ 
+-    const unit = this.unitSpawner.spawnUnit(type, Faction.Player, lane, deployDepth, unitName, { militia: options.militia });
++    const unit = this.unitSpawner.spawnUnit(type, Faction.Player, lane, deployDepth, unitName, { militia: options.militia, commanded: true });
+     // 部隊帶上主將的因子資料（genes 已由 buildBattleConfig 展開進戰場武將），供因子戰法與地形規則讀取
+     unit.factorGenes = this.state.getGeneral(Faction.Player)?.genes ?? [];
+     unit.factorEffects = factorBattleEffectsOf(unit.factorGenes, this.factorEffectMap);
+@@ -736,7 +752,7 @@ export class BattleController {
+   }
+ 
+   private deployDefenseGuardInfantry(lane: number, unitName?: string): DeployOutcome {
+-    const unit = this.unitSpawner.spawnUnit(TroopType.Infantry, Faction.Player, lane, 0, unitName, {});
++    const unit = this.unitSpawner.spawnUnit(TroopType.Infantry, Faction.Player, lane, 0, unitName, { commanded: true });
+     unit.factorGenes = this.state.getGeneral(Faction.Player)?.genes ?? [];
+     unit.factorEffects = factorBattleEffectsOf(unit.factorGenes, this.factorEffectMap);
+     this.turnManager.notePlayerDeployment();
+@@ -1227,7 +1243,7 @@ export class BattleController {
+     for (const spawn of spawns) {
+       if (this.state.getCell(spawn.lane, depth)?.occupantId) continue;
+       if (this.combatResolver.isCellMovementBlocked(spawn.lane, depth)) continue;
+-      spawned.push(this.unitSpawner.spawnUnit(spawn.type, Faction.Enemy, spawn.lane, depth));
++      spawned.push(this.unitSpawner.spawnUnit(spawn.type, Faction.Enemy, spawn.lane, depth, undefined, { commanded: true }));
+     }
+     return spawned;
+   }
+@@ -2286,7 +2302,7 @@ export class BattleController {
+           random: () => services().session.randomSource(),
+           spawnEnemyUnit: (type, lane, depth, unitName) => {
+             const native = unitName === undefined ? this.takeEnemyNativeTally(type) : null;
+-            const unit = this.unitSpawner.spawnUnit(type, Faction.Enemy, lane, depth, native?.unitName ?? unitName);
++            const unit = this.unitSpawner.spawnUnit(type, Faction.Enemy, lane, depth, native?.unitName ?? unitName, { commanded: true });
+             if (native) this.bindEnemyNativeTally(unit, native.tacticId);
+             this.turnManager.markUnitDeployed(unit.id);
+             return unit;
+diff --git a/assets/scripts/battle/runtime/BattleUnitSpawner.ts b/assets/scripts/battle/runtime/BattleUnitSpawner.ts
+index cc780a73ef..94ede0ef6f 100644
+--- a/assets/scripts/battle/runtime/BattleUnitSpawner.ts
++++ b/assets/scripts/battle/runtime/BattleUnitSpawner.ts
+@@ -30,6 +30,8 @@ export const DEFAULT_TROOP_STATS: Record<TroopType, TroopStats> = {
+ export interface SpawnUnitOptions {
+   /** 普通小兵：攻防為基礎的 40% */
+   militia?: boolean;
++  /** 統軍加成（1231b）：走指揮的小兵（手動、代打、自動、保底券、敵方布陣）才乘統軍乘數；召喚物、友軍支援、QA 不乘 */
++  commanded?: boolean;
+ }
+ 
+ export interface BattleUnitSpawnerContext {
+@@ -38,6 +40,8 @@ export interface BattleUnitSpawnerContext {
+   consumeTileBuff(unit: TroopUnit): void;
+   /** 本場開了統率士氣才回傳該方主將；不給或回 null＝不套 */
+   getLeadGeneral?(faction: Faction): { lea: number; str: number; int: number } | null | undefined;
++  /** 統軍乘數（1231b）：開關關或取不到主將時為 1。不給＝1。 */
++  getTroopCommandMultiplier?(faction: Faction): number;
+ }
+ 
+ /** 負責建立並初始化 TroopUnit（兵種生成、懲罰/加成套用、Tile Buff 消耗）*/
+@@ -63,6 +67,13 @@ export class BattleUnitSpawner {
+     if (lead) {
+       stats = { ...stats, hp: scaleByLead(stats.hp, lead.lea), attack: scaleByLead(stats.attack, lead.lea), defense: scaleByLead(stats.defense, lead.lea) };
+     }
++    // 統軍加成（1231b）：唯一接點，乘在小兵攻防上；乘數為 1 時完全不動數值（逐位元相同）
++    if (options.commanded) {
++      const multiplier = this.context.getTroopCommandMultiplier?.(faction) ?? 1;
++      if (multiplier !== 1) {
++        stats = { ...stats, attack: Math.floor(stats.attack * multiplier), defense: Math.floor(stats.defense * multiplier) };
++      }
++    }
+     const unit  = new TroopUnit(`${faction}-${type}-${++this.serial}`, type, faction, stats, unitName);
+     unit.moveTo(lane, depth);
+ 
+diff --git a/assets/scripts/battle/shared/TroopCommandInputs.ts b/assets/scripts/battle/shared/TroopCommandInputs.ts
+new file mode 100644
+index 0000000000..eaea5aae1a
+--- /dev/null
++++ b/assets/scripts/battle/shared/TroopCommandInputs.ts
+@@ -0,0 +1,90 @@
++// @spec-source → 總PM 12/28 統軍加成裁定（乘在小兵攻防）；1231b 戰場接線：來源處理方式見 docs/reports/troop-command-1231b.md
++/**
++ * TroopCommandInputs — 統軍加成在戰場端的輸入組裝（純函式，不依賴 cc）。
++ *
++ * 每個來源在戰場的處理（TROOP_COMMAND_BATTLE_POLICY）：
++ *   - readable：戰場拿得到資料，組輸入時會帶入。
++ *   - partial：只帶入尚未生效的部分（六圍只帶 cha／pol／luk；lea／str／int 已在出生時乘進小兵）。
++ *   - live-excluded：這個來源已在小兵攻防生效，組輸入時一律排除，避免重複計算。
++ *   - unreadable：戰場沒有這筆資料（列清單）。係數>0 時守門測試會紅，不會默默當 0 上線。
++ */
++import type { TroopCommandInput, TroopCommandSourceId } from '../../core/systems/TroopCommandBonus';
++
++export type TroopCommandBattlePolicy = 'readable' | 'partial' | 'live-excluded' | 'unreadable';
++
++/** 戰場端對每個來源的處理。改動任一項都要同步更新報告與守門測試。 */
++export const TROOP_COMMAND_BATTLE_POLICY: Readonly<Record<TroopCommandSourceId, TroopCommandBattlePolicy>> = {
++    /** 學府評級：戰場無引用，武將模型上也沒有學府等第欄位 */
++    academy: 'unreadable',
++    /** 六圍：lea 在 BattleUnitSpawner.ts 經 scaleByLead 乘進小兵，str/int 經 leadMoraleFloor 進士氣，皆已生效 */
++    stats: 'partial',
++    /** 裝備：applyEquipBonuses 目前沒有戰場呼叫端，GeneralUnit 也沒有裝備欄位 */
++    equipment: 'unreadable',
++    /** 戰法：地格戰法以 applyAttackMultiply 直接改攻擊（BattleTileBuffLifecycleManager.ts） */
++    tactic: 'live-excluded',
++    /** 傳承奧義：奧義傷害已生效於技能結算；這裡只計子嗣奧義槽數，不重算已生效的傷害 */
++    ultimate: 'readable',
++    /** 世家：兄弟齊心光環 kinAura 已在 TroopUnit.getEffectiveAttack 乘上 */
++    family: 'live-excluded',
++    /** 虎符：getTallyAffinityMod 已在 TroopUnit.getEffectiveAttack／Defense 乘上 */
++    tally: 'live-excluded',
++    /** 道具：戰場只有天氣道具（WeatherItemUseFlow.ts），沒有攻防道具數 */
++    item: 'unreadable',
++    /** 人脈：武將沒有人脈關係數（BeautyContest 的人脈池不屬於武將） */
++    network: 'unreadable',
++    /** 心情：武將沒有心情欄位（GameSession.adjustMood 只存配偶心情） */
++    mood: 'unreadable',
++    /** 名聲：generalFame 在武將模型上，升階效果已生效於帶兵上限與暴擊，攻防未生效 */
++    fame: 'readable',
++    /** 官階：generalRank 在武將模型上，升階效果已生效於帶兵上限、移動、暴擊，攻防未生效 */
++    rank: 'readable',
++    /** 戰功稱號：找不到稱號資料 */
++    merit: 'unreadable',
++    /** 血脈因子：目前戰場讀的是狂怒基因 genes，其攻防已在 BattleCombatResolver 的 getTallyAttackMod／getTallyDefenseMod 乘上 */
++    bloodline: 'live-excluded',
++    /** 兵種適性：resolveAptitude 已在 BattleCombatResolver.getUnitAptitude 生效 */
++    aptitude: 'live-excluded',
++    /** 精力：武將 vitality 占 maxVitality 的百分比，攻防未生效 */
++    stamina: 'readable',
++};
++
++/** 戰場端的武將檢視（GeneralUnit 結構上相容，測試也可用假資料） */
++export interface TroopCommandGeneralView {
++    str: number;
++    int: number;
++    lea: number;
++    luk: number;
++    cha: number;
++    pol: number;
++    generalFame?: number;
++    generalRank?: number;
++    vitality?: number;
++    maxVitality?: number;
++    ultimateSlots?: readonly { inheritedFromGeneId?: string | null }[];
++}
++
++/**
++ * 由主將組出統軍輸入。只帶 readable／partial 的部分；live-excluded 與 unreadable 的欄位不設值（強度 0）。
++ * 呼叫端只在 troopCommandEnabled 為真時使用它；不會改動傳入的武將。
++ */
++export function troopCommandInputOfGeneral(general: TroopCommandGeneralView | null | undefined): TroopCommandInput {
++    if (!general) return {};
++    const maxVitality = Number(general.maxVitality);
++    const vitality = Number(general.vitality);
++    return {
++        stats: { luk: general.luk, cha: general.cha, pol: general.pol },
++        ultimateCount: (general.ultimateSlots ?? []).filter((slot) => !!slot?.inheritedFromGeneId).length,
++        fame: general.generalFame,
++        rank: general.generalRank,
++        stamina: Number.isFinite(maxVitality) && maxVitality > 0 && Number.isFinite(vitality) ? (100 * vitality) / maxVitality : 0,
++    };
++}
++
++/**
++ * 守門：列出「係數>0 但戰場讀不到資料」的來源。正式設定應為空陣列。
++ * 只看 unreadable；live-excluded 是刻意排除，不算問題。
++ */
++export function troopCommandGateProblems(coefOf: (id: TroopCommandSourceId) => number): TroopCommandSourceId[] {
++    return (Object.keys(TROOP_COMMAND_BATTLE_POLICY) as TroopCommandSourceId[])
++        .filter((id) => TROOP_COMMAND_BATTLE_POLICY[id] === 'unreadable' && coefOf(id) > 0);
++}
+diff --git a/assets/scripts/core/config/TroopCommandSwitch.ts b/assets/scripts/core/config/TroopCommandSwitch.ts
+new file mode 100644
+index 0000000000..71dedb7c10
+--- /dev/null
++++ b/assets/scripts/core/config/TroopCommandSwitch.ts
+@@ -0,0 +1,30 @@
++/** 統軍加成預覽開關（1231b 接戰場）。預設關；預覽模式用網址參數 ?troopCommand=1 開。測試可覆寫開關與設定。 */
++import { previewSearch } from '../systems/PreviewUrl';
++import { TROOP_COMMAND_CONFIG, troopCommandEnabled, type TroopCommandConfig } from '../systems/TroopCommandBonus';
++
++let enabledOverride: boolean | null = null;
++let configOverride: TroopCommandConfig | null = null;
++
++/** 測試用；null＝照網址參數 */
++export function setTroopCommandOverride(value: boolean | null): void {
++    enabledOverride = value;
++}
++
++/** 測試用（試係數）；null＝用正式資料檔 */
++export function setTroopCommandConfigOverride(config: TroopCommandConfig | null): void {
++    configOverride = config;
++}
++
++export function troopCommandOn(): boolean {
++    if (enabledOverride !== null) return enabledOverride;
++    try {
++        // previewSearch 只在預覽建置回傳網址，打包版一律得到空字串
++        return troopCommandEnabled(true, previewSearch());
++    } catch {
++        return false;
++    }
++}
++
++export function troopCommandConfig(): TroopCommandConfig {
++    return configOverride ?? TROOP_COMMAND_CONFIG;
++}
+diff --git a/assets/scripts/core/systems/TroopCommandBonus.ts b/assets/scripts/core/systems/TroopCommandBonus.ts
+index dacc7827bc..678fa343cf 100644
+--- a/assets/scripts/core/systems/TroopCommandBonus.ts
++++ b/assets/scripts/core/systems/TroopCommandBonus.ts
+@@ -3,16 +3,16 @@
+  * TroopCommandBonus — 統軍加成（純邏輯，不依賴 cc，不讀 session）。
+  *
+  * 所有來源合成一個乘數，乘在小兵攻防上。本檔只做算式，輸入是呼叫端已取得的數值：
+- *   x_i       = normalizeSource(來源 i 的原始數值)，落在 0～1
+- *   bonus_i   = min(cap_i, coef_i × x_i)          單項上限
+- *   sum       = Σ bonus_i
+- *   total     = min(sum, totalCap)                 總上限
++ *   x_i        = normalizeSource(來源 i 的原始數值)，落在 0～1
++ *   bonus_i    = min(cap_i, coef_i × x_i)          單項上限
++ *   sum        = Σ bonus_i
++ *   total      = min(sum, totalCap)                 總上限
+  *   multiplier = 1 + total
+  *
+- * 係數（coef）目前全為 0，所以乘數恰為 1，不影響既有手感。
+- * 戰場尚未接線：呼叫端接上前，請先看 docs/reports/troop-command-1231.md 的「已生效／未生效」表，避免重複計算。
++ * 所有常數（表格、除數、上限、係數）都在 assets/resources/data/troop-command.provisional.json，本檔不寫死數字。
++ * 係數目前全為 0，乘數恰為 1。戰場端的輸入組裝與排除規則見 battle/shared/TroopCommandInputs.ts。
+  *
+- * 負值、NaN、缺值一律視為 0；係數與上限若為負或非有限數也視為 0。
++ * 負值、NaN、缺值一律視為 0；係數、上限、除數若為負或非有限數也視為 0。
+  *
+  * Unity 對照：像一組 StatModifier 堆疊，每個來源先換成 0～1 的強度，乘係數後夾在單項上限內，
+  * 最後加總再夾在總上限內，得到一個乘數。
+@@ -42,12 +42,20 @@ export const TROOP_COMMAND_SOURCE_IDS = [
+ 
+ export type TroopCommandSourceId = (typeof TROOP_COMMAND_SOURCE_IDS)[number];
+ 
++/** 以「原始數值 ÷ norm」正規化的來源。 */
++export const TROOP_COMMAND_NUMERIC_SOURCE_IDS: readonly TroopCommandSourceId[] = [
++    'stats', 'equipment', 'tactic', 'ultimate', 'family', 'item', 'network', 'mood', 'fame', 'merit', 'bloodline', 'stamina',
++];
++
++/** 以列舉表或等級範圍換成強度的來源。 */
++export const TROOP_COMMAND_ENUM_SOURCE_IDS: readonly TroopCommandSourceId[] = ['academy', 'tally', 'rank', 'aptitude'];
++
+ export interface TroopCommandSourceConfig {
+     /** 係數：x 為 1 時的加成量（乘數增量，0.1 = +10%） */
+     coef: number;
+     /** 單項上限（乘數增量） */
+     cap: number;
+-    /** 數值來源的正規化除數：x = raw / norm。列舉型來源（學府、適性、虎符品質、官階）不用。 */
++    /** 數值來源的正規化除數：x = raw / norm。列舉型來源不用。 */
+     norm?: number;
+ }
+ 
+@@ -55,6 +63,15 @@ export interface TroopCommandConfig {
+     status: string;
+     /** 總上限（乘數增量） */
+     totalCap: number;
++    /** 列舉表：學府等第、虎符品質 → 強度 0～1 */
++    tables: {
++        grade: Record<string, number>;
++        quality: Record<string, number>;
++    };
++    /** 官階的有效範圍：min 為強度 0，max 為強度 1 */
++    rank: { min: number; max: number };
++    /** 虎符星級上限（強度 = star / tallyMaxStar） */
++    tallyMaxStar: number;
+     sources: Record<TroopCommandSourceId, TroopCommandSourceConfig>;
+ }
+ 
+@@ -74,7 +91,7 @@ export interface TroopCommandInput {
+     ultimateCount?: number | null;
+     /** 同世家（家族）出陣人數 */
+     familyCount?: number | null;
+-    /** 虎符：品質（UR/SSR/SR/R）與星級（1～5） */
++    /** 虎符：品質（UR/SSR/SR/R）與星級 */
+     tally?: { quality?: string | null; star?: number | null } | null;
+     /** 出陣道具數 */
+     itemCount?: number | null;
+@@ -84,7 +101,7 @@ export interface TroopCommandInput {
+     mood?: number | null;
+     /** 名聲（功績點） */
+     fame?: number | null;
+-    /** 官階（1～10） */
++    /** 官階 */
+     rank?: number | null;
+     /** 戰功稱號數 */
+     meritCount?: number | null;
+@@ -92,7 +109,7 @@ export interface TroopCommandInput {
+     bloodlineCount?: number | null;
+     /** 兵種適性等級：S/A/B/C/D */
+     aptitude?: string | null;
+-    /** 精力（0～100） */
++    /** 精力（0～100，即 vitality 占 maxVitality 的百分比） */
+     stamina?: number | null;
+ }
+ 
+@@ -120,15 +137,6 @@ export interface TroopCommandResult {
+     items: TroopCommandItem[];
+ }
+ 
+-/** 等第／適性共用的強度表（S 最高、D 為 0） */
+-const GRADE_X: Readonly<Record<string, number>> = { S: 1, A: 0.75, B: 0.5, C: 0.25, D: 0 };
+-/** 虎符品質的強度表 */
+-const QUALITY_X: Readonly<Record<string, number>> = { UR: 1, SSR: 0.75, SR: 0.5, R: 0.25 };
+-const TALLY_MAX_STAR = 5;
+-const RANK_MIN = 1;
+-const RANK_MAX = 10;
+-/** 六圍未填正規化除數時的預設值 */
+-const DEFAULT_STAT_NORM = 100;
+ const SIX_STATS: readonly SixStatKey[] = ['str', 'int', 'lea', 'luk', 'cha', 'pol'];
+ 
+ /** 載入的正式設定（provisional，全部係數為 0）。 */
+@@ -157,67 +165,71 @@ function nonNegativeOrZero(value: unknown): number {
+     return n > 0 ? n : 0;
+ }
+ 
+-function ratioOf(value: unknown, norm: number | undefined, fallbackNorm: number): number {
+-    const divisor = nonNegativeOrZero(norm) || fallbackNorm;
++/** 數值除以正規化除數；除數缺值或非正數時強度為 0（不猜）。 */
++function ratioOf(value: unknown, norm: number | undefined): number {
++    const divisor = nonNegativeOrZero(norm);
++    if (divisor === 0) return 0;
+     return clamp01(finiteOrZero(value) / divisor);
+ }
+ 
+-/** 把單一來源的原始數值正規化成 0～1。 */
++/** 把單一來源的原始數值正規化成 0～1。除數與表格全部來自 config。 */
+ export function normalizeSource(
+     id: TroopCommandSourceId,
+     input: TroopCommandInput,
+-    cfg: Partial<TroopCommandSourceConfig> = {},
++    config: TroopCommandConfig = TROOP_COMMAND_CONFIG,
+ ): number {
++    const norm = config.sources?.[id]?.norm;
+     switch (id) {
+         case 'academy':
+-            return lookupStrength(GRADE_X, input.academyGrade);
++            return lookupStrength(config.tables.grade, input.academyGrade);
++        case 'aptitude':
++            return lookupStrength(config.tables.grade, input.aptitude);
+         case 'stats': {
+             const stats = input.stats ?? {};
+-            const norm = nonNegativeOrZero(cfg.norm) || DEFAULT_STAT_NORM;
+-            const sum = SIX_STATS.reduce((acc, key) => acc + ratioOf(stats[key], norm, norm), 0);
++            const sum = SIX_STATS.reduce((acc, key) => acc + ratioOf(stats[key], norm), 0);
+             return clamp01(sum / SIX_STATS.length);
+         }
+         case 'equipment':
+-            return ratioOf(input.equipGain, cfg.norm, 600);
++            return ratioOf(input.equipGain, norm);
+         case 'tactic':
+-            return ratioOf(input.tacticCount, cfg.norm, 4);
++            return ratioOf(input.tacticCount, norm);
+         case 'ultimate':
+-            return ratioOf(input.ultimateCount, cfg.norm, 3);
++            return ratioOf(input.ultimateCount, norm);
+         case 'family':
+-            return ratioOf(input.familyCount, cfg.norm, 3);
++            return ratioOf(input.familyCount, norm);
+         case 'tally': {
+-            const quality = input.tally?.quality;
+-            const star = clamp01(finiteOrZero(input.tally?.star) / TALLY_MAX_STAR);
+-            return lookupStrength(QUALITY_X, quality) * star;
++            const maxStar = nonNegativeOrZero(config.tallyMaxStar);
++            const star = maxStar > 0 ? clamp01(finiteOrZero(input.tally?.star) / maxStar) : 0;
++            return lookupStrength(config.tables.quality, input.tally?.quality) * star;
+         }
+         case 'item':
+-            return ratioOf(input.itemCount, cfg.norm, 3);
++            return ratioOf(input.itemCount, norm);
+         case 'network':
+-            return ratioOf(input.networkCount, cfg.norm, 10);
++            return ratioOf(input.networkCount, norm);
+         case 'mood':
+-            return ratioOf(input.mood, cfg.norm, 100);
++            return ratioOf(input.mood, norm);
+         case 'fame':
+-            return ratioOf(input.fame, cfg.norm, 1500);
++            return ratioOf(input.fame, norm);
+         case 'rank': {
+             if (input.rank === null || input.rank === undefined || !Number.isFinite(input.rank)) return 0;
+-            const rank = Math.min(RANK_MAX, Math.max(RANK_MIN, input.rank));
+-            return clamp01((rank - RANK_MIN) / (RANK_MAX - RANK_MIN));
++            const { min, max } = config.rank;
++            if (!(max > min)) return 0;
++            const rank = Math.min(max, Math.max(min, input.rank));
++            return clamp01((rank - min) / (max - min));
+         }
+         case 'merit':
+-            return ratioOf(input.meritCount, cfg.norm, 10);
++            return ratioOf(input.meritCount, norm);
+         case 'bloodline':
+-            return ratioOf(input.bloodlineCount, cfg.norm, 6);
+-        case 'aptitude':
+-            return lookupStrength(GRADE_X, input.aptitude);
++            return ratioOf(input.bloodlineCount, norm);
+         case 'stamina':
+-            return ratioOf(input.stamina, cfg.norm, 100);
++            return ratioOf(input.stamina, norm);
+         default:
+             return 0;
+     }
+ }
+ 
+ /**
+- * 算統軍乘數與逐項明細。config 預設為正式資料檔；測試可傳入自訂設定。
++ * 算統軍乘數與逐項明細。config 預設為正式資料檔；測試或試係數時可傳入自訂設定。
+  * 全為 0 係數時 multiplier 恰為 1。
+  */
+ export function calculateTroopCommandMultiplier(
+@@ -228,7 +240,7 @@ export function calculateTroopCommandMultiplier(
+     let sum = 0;
+     const items: TroopCommandItem[] = TROOP_COMMAND_SOURCE_IDS.map((id) => {
+         const cfg: Partial<TroopCommandSourceConfig> = config.sources?.[id] ?? {};
+-        const x = normalizeSource(id, src, cfg);
++        const x = normalizeSource(id, src, config);
+         const coef = nonNegativeOrZero(cfg.coef);
+         const cap = nonNegativeOrZero(cfg.cap);
+         const raw = coef * x;
+diff --git a/tests/TroopCommandBattle.test.ts b/tests/TroopCommandBattle.test.ts
+new file mode 100644
+index 0000000000..9b2931c893
+--- /dev/null
++++ b/tests/TroopCommandBattle.test.ts
+@@ -0,0 +1,213 @@
++// @spec-source → 總PM 12/28 統軍加成裁定；1231b 戰場接線與守門測試
++/**
++ * TroopCommandBattle — 統軍加成接戰場（1231b）的測試。
++ * 1. 守門：係數>0 的來源戰場一定讀得到；讀不到的列清單，係數>0 時紅。
++ * 2. 不重複計算：已生效的來源組輸入時排除。
++ * 3. 逐位元相同：係數全 0 時，開關開／關的整場戰鬥結果完全一致（固定種子多局比對）。
++ * 4. 超強者的乘數高於強者（正規化不在資料上限前飽和）。
++ */
++import { TestSuite, assert } from './TestRunner';
++import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
++import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
++import { Faction, GAME_CONFIG, TroopType } from '../assets/scripts/core/config/Constants';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { setTroopCommandConfigOverride, setTroopCommandOverride } from '../assets/scripts/core/config/TroopCommandSwitch';
++import {
++    calculateTroopCommandMultiplier,
++    normalizeSource,
++    TROOP_COMMAND_CONFIG,
++    TROOP_COMMAND_SOURCE_IDS,
++    type TroopCommandConfig,
++    type TroopCommandSourceId,
++} from '../assets/scripts/core/systems/TroopCommandBonus';
++import {
++    TROOP_COMMAND_BATTLE_POLICY,
++    troopCommandGateProblems,
++    troopCommandInputOfGeneral,
++} from '../assets/scripts/battle/shared/TroopCommandInputs';
++
++const near = (a: number, b: number): boolean => Math.abs(a - b) < 1e-9;
++
++/** 只開一個來源（coef 1、cap 1），其餘 0；總上限 1。 */
++function onlyCoef(id: TroopCommandSourceId | null, coef = 1): TroopCommandConfig {
++    const sources = { ...TROOP_COMMAND_CONFIG.sources };
++    for (const key of TROOP_COMMAND_SOURCE_IDS) sources[key] = { ...sources[key], coef: 0, cap: 1 };
++    if (id) sources[id] = { ...sources[id], coef, cap: 1 };
++    return { ...TROOP_COMMAND_CONFIG, totalCap: 1, sources };
++}
++
++/** 固定種子（線性同餘），供整場戰鬥比對用。 */
++function lcg(seed: number): () => number {
++    let s = seed >>> 0;
++    return () => {
++        s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
++        return s / 4294967296;
++    };
++}
++
++function general(id: string, faction: Faction, extra: Record<string, unknown> = {}): GeneralUnit {
++    return new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80, ...extra } as ConstructorParameters<typeof GeneralUnit>[0]);
++}
++
++function unitsOf(ctrl: BattleController): unknown[] {
++    return Array.from(ctrl.state.units.values()).map((u) => [u.id, u.faction, u.lane, u.depth, u.currentHp, u.attack, u.defense]);
++}
++
++/** 整場戰鬥的紀錄：每回合的部署、回合結果、單位血量與攻防。 */
++function runBattle(seed: number, on: boolean): string {
++    setTroopCommandOverride(on);
++    setTroopCommandConfigOverride(null);
++    try {
++        services().initialize();
++        services().session.setRandomSource(lcg(seed));
++        const ctrl = new BattleController();
++        ctrl.initBattle(
++            general('p', Faction.Player, { generalFame: 300, generalRank: 2, vitality: 60 }),
++            general('e', Faction.Enemy, {}),
++        );
++        const trace: unknown[] = [];
++        for (let turn = 1; turn <= 4; turn++) {
++            for (const lane of [turn % GAME_CONFIG.GRID_LANES, (turn + 2) % GAME_CONFIG.GRID_LANES]) {
++                const unit = ctrl.deployTroop(TroopType.Infantry, lane);
++                trace.push(['deploy', lane, !!unit, unit ? unit.attack : null, unit ? unit.defense : null]);
++            }
++            const result = ctrl.resolvePlayerTurn();
++            ctrl.resolveEnemyTurn();
++            ctrl.resolveEnemyTurn();
++            ctrl.finalizeEnemyTurn();
++            ctrl.finalizeEnemyTurn();
++            trace.push(['turn', turn, services().battle.getSnapshot().turn, result, unitsOf(ctrl)]);
++        }
++        return JSON.stringify(trace);
++    } finally {
++        setTroopCommandOverride(null);
++        setTroopCommandConfigOverride(null);
++    }
++}
++
++/** 第一支步兵的攻擊值，給定開關與設定。 */
++function firstInfantryAttack(on: boolean, cfg: TroopCommandConfig | null, extra: Record<string, unknown>, patch?: (g: GeneralUnit) => void): number | null {
++    setTroopCommandOverride(on);
++    setTroopCommandConfigOverride(cfg);
++    try {
++        services().initialize();
++        services().session.setRandomSource(lcg(3));
++        const ctrl = new BattleController();
++        const p = general('p', Faction.Player, extra);
++        patch?.(p);
++        ctrl.initBattle(p, general('e', Faction.Enemy, {}));
++        const unit = ctrl.deployTroop(TroopType.Infantry, 1);
++        return unit ? unit.attack : null;
++    } finally {
++        setTroopCommandOverride(null);
++        setTroopCommandConfigOverride(null);
++    }
++}
++
++export function createTroopCommandBattleSuite(): TestSuite {
++    const suite = new TestSuite('TroopCommandBattle');
++
++    suite.test('守門：正式設定（係數全 0）下，沒有「讀不到資料」的來源被上線', () => {
++        const problems = troopCommandGateProblems((id) => TROOP_COMMAND_CONFIG.sources[id].coef);
++        assert.equals('[]', JSON.stringify(problems), '正式設定不得有無資料來源的係數>0');
++    });
++
++    suite.test('守門會紅：讀不到資料的來源（equipment）係數>0 時，守門回報它', () => {
++        const problems = troopCommandGateProblems((id) => (id === 'equipment' ? 1 : 0));
++        assert.equals('["equipment"]', JSON.stringify(problems), '無戰場資料來源的係數>0 必須被擋下');
++    });
++
++    suite.test('戰場政策表涵蓋 16 個來源，且只有 4 種處理方式', () => {
++        for (const id of TROOP_COMMAND_SOURCE_IDS) {
++            const policy = TROOP_COMMAND_BATTLE_POLICY[id];
++            assert.equals(true, ['readable', 'partial', 'live-excluded', 'unreadable'].includes(policy), `${id} 有處理方式`);
++        }
++        const unreadable = TROOP_COMMAND_SOURCE_IDS.filter((id) => TROOP_COMMAND_BATTLE_POLICY[id] === 'unreadable');
++        assert.equals('["academy","equipment","item","network","mood","merit"]', JSON.stringify(unreadable), '無資料來源清單');
++    });
++
++    suite.test('資料檔：所有數值來源都有正的除數；列舉表與官階範圍都在資料檔', () => {
++        for (const id of ['stats', 'equipment', 'tactic', 'ultimate', 'family', 'item', 'network', 'mood', 'fame', 'merit', 'bloodline', 'stamina'] as const) {
++            const norm = TROOP_COMMAND_CONFIG.sources[id].norm;
++            assert.equals(true, typeof norm === 'number' && norm > 0, `${id} 有除數（資料檔）`);
++        }
++        assert.equals(true, Object.keys(TROOP_COMMAND_CONFIG.tables.grade).length === 5, '學府等第表');
++        assert.equals(true, Object.keys(TROOP_COMMAND_CONFIG.tables.quality).length === 4, '虎符品質表');
++        assert.equals(1, TROOP_COMMAND_CONFIG.rank.min, '官階下限');
++        assert.equals(10, TROOP_COMMAND_CONFIG.rank.max, '官階上限');
++    });
++
++    suite.test('除數來自資料檔：改資料檔的除數，強度跟著變（不寫死）', () => {
++        const base = normalizeSource('fame', { fame: 750 });
++        const cfg = { ...TROOP_COMMAND_CONFIG, sources: { ...TROOP_COMMAND_CONFIG.sources, fame: { ...TROOP_COMMAND_CONFIG.sources.fame, norm: 3000 } } };
++        assert.equals(true, near(base, 0.5), '預設 1500 時 750 為 0.5');
++        assert.equals(true, near(normalizeSource('fame', { fame: 750 }, cfg), 0.25), '除數 3000 時為 0.25');
++    });
++
++    suite.test('不飽和：資料上限 100 的六圍，100 的強度低於 1；超強者（110）乘數高於強者（100）', () => {
++        const six = (v: number) => ({ stats: { str: v, int: v, lea: v, luk: v, cha: v, pol: v } });
++        assert.equals(true, normalizeSource('stats', six(100)) < 1, '100 不飽和');
++        const strong = calculateTroopCommandMultiplier(six(100), onlyCoef('stats')).multiplier;
++        const super_ = calculateTroopCommandMultiplier(six(110), onlyCoef('stats')).multiplier;
++        assert.equals(true, super_ > strong, `超強者 ${super_} > 強者 ${strong}`);
++    });
++
++    suite.test('戰場輸入：已生效來源（戰法、世家、虎符、適性、血脈）組輸入時一律排除；六圍只帶 luk／cha／pol', () => {
++        const input = troopCommandInputOfGeneral({
++            str: 100, int: 100, lea: 100, luk: 50, cha: 60, pol: 70,
++            generalFame: 200, generalRank: 3, vitality: 50, maxVitality: 100,
++            ultimateSlots: [{ inheritedFromGeneId: 'x' }, {}],
++        });
++        assert.equals('["cha","luk","pol"]', JSON.stringify(Object.keys(input.stats ?? {}).sort()), '六圍只帶尚未生效的三項');
++        for (const key of ['tacticCount', 'familyCount', 'tally', 'aptitude', 'bloodlineCount', 'academyGrade', 'equipGain']) {
++            assert.equals(true, !(key in input), `${key} 未設值`);
++        }
++        assert.equals(1, input.ultimateCount, '傳承奧義只計有 inheritedFromGeneId 的槽');
++        assert.equals(50, input.stamina, '精力為 vitality 占 maxVitality 的百分比');
++    });
++
++    suite.test('戰場讀得到：係數>0 時，名聲、官階、奧義、精力、六圍（luk/cha/pol）都會改變小兵攻防', () => {
++        const base = firstInfantryAttack(false, null, { generalFame: 1500 });
++        assert.equals(true, base !== null, '有部署');
++        const cases: Array<[TroopCommandSourceId, Record<string, unknown>, ((g: GeneralUnit) => void)?]> = [
++            ['fame', { generalFame: 1500 }],
++            ['rank', { generalRank: 5 }],
++            ['stamina', { vitality: 100, maxVitality: 100 }],
++            ['stats', { luk: 100, cha: 100, pol: 100 }],
++            ['ultimate', {}, (g) => Object.assign(g, { ultimateSlots: [{ ultimateId: 'u', slot: 1, unlockReincarnation: 0, inheritedFromGeneId: 'g' }, { ultimateId: 'v', slot: 2, unlockReincarnation: 0 }, { ultimateId: 'w', slot: 3, unlockReincarnation: 0 }, { ultimateId: 'y', slot: 4, unlockReincarnation: 0 }, { ultimateId: 'z', slot: 5, unlockReincarnation: 0 }] })],
++        ];
++        for (const [id, extra, patch] of cases) {
++            const cfg = onlyCoef(id);
++            const withCoef = firstInfantryAttack(true, cfg, extra, patch);
++            assert.equals(true, withCoef !== null && base !== null && withCoef > base, `${id} 應改變小兵攻擊（基準 ${base}，實際 ${withCoef}）`);
++        }
++    });
++
++    suite.test('不重複計算：已生效來源即使係數>0，小兵攻防也不變', () => {
++        const base = firstInfantryAttack(false, null, {});
++        const live: Array<[TroopCommandSourceId, Record<string, unknown>]> = [
++            ['tactic', { tacticSlots: [{ slotId: 's', tacticId: 't' }] }],
++            ['family', {}],
++            ['tally', {}],
++            ['aptitude', { troopAptitude: { INFANTRY: 'S' } }],
++            ['bloodline', { genes: [{ id: 'fury', level: 3 }] }],
++        ];
++        for (const [id, extra] of live) {
++            const got = firstInfantryAttack(true, onlyCoef(id), extra);
++            assert.equals(base, got, `${id} 已生效，組輸入時排除，攻擊不應改變`);
++        }
++    });
++
++    suite.test('全 0 逐位元相同：固定種子跑 3 局整場戰鬥，開關開／關的完整紀錄（回合、傷亡、血量、攻防）完全一致', () => {
++        for (const seed of [1, 7, 42]) {
++            const off = runBattle(seed, false);
++            const on = runBattle(seed, true);
++            assert.equals(off, on, `seed ${seed} 開關開／關應逐位元相同`);
++            const trace = JSON.parse(off) as unknown[][];
++            assert.equals(true, trace.filter((row) => row[0] === 'turn').length === 4, `seed ${seed} 跑滿 4 回合`);
++            assert.equals(true, trace.some((row) => row[0] === 'deploy' && row[2] === true), `seed ${seed} 有實際部署`);
++        }
++    });
++
++    return suite;
++}
+diff --git a/tests/TroopCommandBonus.test.ts b/tests/TroopCommandBonus.test.ts
+index 5c94f144d2..c9e088343a 100644
+--- a/tests/TroopCommandBonus.test.ts
++++ b/tests/TroopCommandBonus.test.ts
+@@ -66,9 +66,9 @@ function configWith(
+ ): TroopCommandConfig {
+     const sources = {} as Record<TroopCommandSourceId, TroopCommandSourceConfig>;
+     for (const id of TROOP_COMMAND_SOURCE_IDS) {
+-        sources[id] = { coef: opts.coef ?? 0, cap: opts.cap ?? 1, ...(over[id] ?? {}) };
++        sources[id] = { ...TROOP_COMMAND_CONFIG.sources[id], coef: opts.coef ?? 0, cap: opts.cap ?? 1, ...(over[id] ?? {}) };
+     }
+-    return { status: 'test', totalCap: opts.totalCap ?? 1, sources };
++    return { ...TROOP_COMMAND_CONFIG, status: 'test', totalCap: opts.totalCap ?? 1, sources };
+ }
+ 
+ export function createTroopCommandBonusSuite(): TestSuite {
+@@ -104,7 +104,7 @@ export function createTroopCommandBonusSuite(): TestSuite {
+     suite.test('總上限：所有來源滿值，加總 16 夾在 totalCap（0.3），乘數 1.3', () => {
+         const cfg = configWith({}, { coef: 1, cap: 1, totalCap: 0.3 });
+         const r = calculateTroopCommandMultiplier(FULL_INPUT, cfg);
+-        assert.equals(true, near(r.sum, 16), `加總 ${r.sum}`);
++        assert.equals(true, r.sum > 0.3, `加總 ${r.sum} 超過總上限（數值隨資料檔除數變動，不寫死）`);
+         assert.equals(true, near(r.total, 0.3), '總加成夾在總上限');
+         assert.equals(true, r.totalCapped, '標示總上限已觸及');
+         assert.equals(true, near(r.multiplier, 1.3), '乘數 1.3');
+@@ -117,13 +117,14 @@ export function createTroopCommandBonusSuite(): TestSuite {
+         assert.equals(true, near(r.total, 0.05), '總加成 = 單項');
+     });
+ 
+-    suite.test('正規化：六圍取六項平均（三項 100 → 0.5）；官階 1 為 0、10 為 1、5.5 為 0.5', () => {
++    suite.test('正規化：六圍取六項平均（除數取自資料檔）；官階 1 為 0、10 為 1、5.5 為 0.5', () => {
+         const stats = { stats: { str: 100, int: 100, lea: 100 } };
+-        assert.equals(true, near(normalizeSource('stats', stats), 0.5), '六圍平均');
++        assert.equals(true, near(normalizeSource('stats', stats), 300 / TROOP_COMMAND_CONFIG.sources.stats.norm! / 6), '六圍平均（除數取自資料檔）');
+         assert.equals(true, near(normalizeSource('rank', { rank: 1 }), 0), '官階 1');
+         assert.equals(true, near(normalizeSource('rank', { rank: 10 }), 1), '官階 10');
+         assert.equals(true, near(normalizeSource('rank', { rank: 5.5 }), 0.5), '官階 5.5');
+         assert.equals(true, near(normalizeSource('academy', { academyGrade: 'B' }), 0.5), '學府 B');
++        assert.equals(true, near(normalizeSource('academy', { academyGrade: 'toString' }), 0), '學府表不吃原型鏈');
+         assert.equals(true, near(normalizeSource('tally', { tally: { quality: 'SSR', star: 4 } }), 0.6), '虎符 SSR×4★');
+     });
+ 
