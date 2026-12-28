@@ -41,6 +41,15 @@ export function bigHeadFallbackPath(realId: string, exists: (path: string) => bo
     return pickActorHeadPath(realId, exists) ?? avatarPlaceholderPath(female ? '女' : '男');
 }
 
+/**
+ * 大街大頭圖路徑（依視角）：只有直屏大頭視角（portrait）才退頭像圓框；
+ * 橫向維持改前行為：沒有大頭圖回 null，呼叫端照舊用 Q 版全身圖。
+ */
+export function bigHeadStreetPath(realId: string, exists: (path: string) => boolean, portrait: boolean, female = false): string | null {
+    if (portrait) return bigHeadFallbackPath(realId, exists, female);
+    return pickActorHeadPath(realId, exists);
+}
+
 /** 左側頭像欄（方形）用：立繪頭像優先，沒有才用 Q 頭 */
 export function pickPortraitPath(realId: string, exists: (path: string) => boolean): string | null {
     const paths = actorHeadPaths(realId);

@@ -7,7 +7,7 @@
  */
 import { Graphics, Node, Rect, resources, SpriteFrame, Texture2D, UITransform } from 'cc';
 import type { QHeadView } from '../../../shared/presentation/anim/cocos/QAnimCocosView';
-import { bigHeadFallbackPath, faceCropOf } from '../LifeActorHead';
+import { bigHeadStreetPath, faceCropOf } from '../LifeActorHead';
 import { STREET_NAME_CSS } from '../LifeStreetStyle';
 import { qheadCast } from './LifeCityQHeadLayer';
 import { lifeColor } from './LifeLayerUi';
@@ -20,11 +20,11 @@ const TAG_FS = 36;
 const TOKEN = 'BigHeadToken';
 const NAME = 'BigHeadName';
 
-/** 這位武將用哪張頭像（含 /texture）；沒有回 null */
-export function bigHeadPathOf(realId: string, female = false): string {
+/** 這位武將用哪張頭像（含 /texture）；沒有回 null（退路只在直屏大頭視角 portrait=true 才生效） */
+export function bigHeadPathOf(realId: string, female = false, portrait = false): string | null {
     const cast = qheadCast(realId.replace(/-/g, '_'));
     if (cast) return `${cast.path}/texture`;
-    return bigHeadFallbackPath(realId, (p) => resources.getInfoWithPath(p, Texture2D) !== null, female);
+    return bigHeadStreetPath(realId, (p) => resources.getInfoWithPath(p, Texture2D) !== null, portrait, female);
 }
 
 export class LifeStreetBigHead {
