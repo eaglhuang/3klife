@@ -22,3 +22,9 @@
 
 ## 不要接（已被取代）
 SwornBrotherhood（現行 SwornPact）、StreetTalkService、LifeSkillDialogueLine、WorldNewsState（現行 DailyWorldNews）、BeautyContestSchedule、HallMissionReportStack、TreatyPanel、ItemBagController、WarehousePanelController、GiftPickPanel、LobbyEntryButtons。
+
+## 接線時又發現的缺口（2026-12-28）
+- 第 3 項出巡組隊：解鎖要「該種任務完成 5／15 次」，存檔沒紀錄；「專長卡」沒有內容。需裁。
+- 第 5 項想見誰：大事紀沒有畫面也沒觸發程式。`MilestonePick` 只有知己結親那條路檢查滿 18；動態 SPOUSE 與 `spouseIds()` 兩條沒查，**接線的人要先補（年齡不明不放行）**。
+- 第 8 項歷年史冊：`ceremonyArchives` 只有型別，沒寫進存檔；接了是空頁。需裁。
+- 第 2 項媒人多兩位：現行固定 3 人，模組是 2／4；「上榜」沒穩定資料。需裁（彈窗本身另在 dc-49 修好）。
