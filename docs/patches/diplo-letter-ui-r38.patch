@@ -1,0 +1,464 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 05f5174aaa..fa123e5e19 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -77,3 +77,3 @@ import { formatNationFallen } from '../systems/RivalRulerLines';
+ import { archiveYearEndHonorRecord, migrateHonorWallSaveSlice, type HonorWallSaveSlice, type HonorWallYearRecord } from '../systems/HonorWallModel';
+-import { respondToRivalProposal, type ProposalResponse, diploLetterEnabled, DIPLO_LETTER_BUNDLE_ID, envoyBringsLetter, envoyLetterKey, yearEndLetterKey, hasNewEnvoy } from '../systems/RivalProposals';
++import { respondToRivalProposal, type ProposalResponse, diploLetterEnabled, DIPLO_LETTER_BUNDLE_ID, envoyBringsLetter, envoyLetterKey, envoyLetterSeason, yearEndLetterKey } from '../systems/RivalProposals';
+ import { resolveTallyName, troopNameOf } from '../systems/TallySlotView';
+@@ -11452,3 +11452,2 @@ export class GameSession implements AcademyRecordPort {
+         this.recordSeasonJournal(advance.previous, quarterlyReports);
+-        const rivalsBeforeTick = this._rivals;
+         const rivalBattles = this._tickRivals();
+@@ -11518,3 +11517,3 @@ export class GameSession implements AcademyRecordPort {
+         // 與換季同一筆存檔：讀檔重來會連同換季一起重做，不會多領也不會漏領
+-        const diploLetterLines = diploLetterEnabled() ? await this._grantDiploLetters(advance.yearEnded, advance.current.currentYear, rivalsBeforeTick) : [];
++        const diploLetterLines = diploLetterEnabled() ? await this._grantDiploLetters(advance.yearEnded, advance.current.currentYear, advance.current.currentSeason) : [];
+         this._seasonActivity = emptySeasonActivity();
+@@ -11564,4 +11563,4 @@ export class GameSession implements AcademyRecordPort {
+ 
+-    /** 外交拜帖錦囊來源（?diploLetter=1）：年終固定送；使者新到且本年抽中時送，每年最多一份。經 reward.claim 入帳，換季存檔一起寫 */
+-    private async _grantDiploLetters(yearEnded: boolean, year: number, rivalsBeforeTick: RivalWorld): Promise<string[]> {
++    /** 外交拜帖錦囊來源（?diploLetter=1）：年終固定送；本年抽中時使者在固定種子決定的那一季送。經 reward.claim 入帳，換季存檔一起寫 */
++    private async _grantDiploLetters(yearEnded: boolean, year: number, season: number): Promise<string[]> {
+         const lines: string[] = [];
+@@ -11578,3 +11577,3 @@ export class GameSession implements AcademyRecordPort {
+         if (yearEnded) await claim(yearEndLetterKey(year - 1), () => services().i18n.tr('ui.diplo_letter.year_end', '年終獎勵：外交拜帖錦囊 ×{0}', '1'));
+-        if (hasNewEnvoy(rivalsBeforeTick, this._rivals) && envoyBringsLetter(this.clanUuid, year)) {
++        if (season === envoyLetterSeason(this.clanUuid, year) && envoyBringsLetter(this.clanUuid, year)) {
+             await claim(envoyLetterKey(year), () => services().i18n.tr('ui.diplo_letter.envoy', '使者隨行帶來一份外交拜帖錦囊。'));
+diff --git a/assets/scripts/core/systems/RivalProposals.ts b/assets/scripts/core/systems/RivalProposals.ts
+index 996ba15fd7..0b66846017 100644
+--- a/assets/scripts/core/systems/RivalProposals.ts
++++ b/assets/scripts/core/systems/RivalProposals.ts
+@@ -14,3 +14,3 @@ import tuningJson from '../../../resources/data/world-stage/alliance-treaty-tuni
+ import { zhOnly, type ZhTr } from '../../shared/ZhTr';
+-import { hashText } from '../mission/MissionRng';
++import { hashText, mulberry32Next } from '../mission/MissionRng';
+ import { previewSearch } from './PreviewUrl';
+@@ -64,10 +64,14 @@ export function envoyBringsLetter(clanId: string, year: number, chance: number =
+ 
+-/** 發放紀錄鍵（存於 rewardMeta.grants）：記下這一年使者已送過 */
+-export function envoyLetterKey(year: number): string {
+-    return `diploLetter:envoy:${year}`;
++/**
++ * 這一年使者在哪一季（1～4）送：只看本局固定值與年份，一年只有一季，所以上限不靠發放紀錄。
++ * 第一年開局就在第 1 季、沒有「進到第 1 季」的時點，只在 2～4 季裡挑。
++ */
++export function envoyLetterSeason(clanId: string, year: number): number {
++    const roll = mulberry32Next(hashText(`diploLetterSeason|${clanId}|${year}`)).value;
++    return year <= 1 ? 2 + Math.floor(roll * 3) : 1 + Math.floor(roll * 4);
+ }
+ 
+-/** 本季有沒有新來的使者（上季沒有提議、這季有了） */
+-export function hasNewEnvoy(before: RivalWorld, after: RivalWorld): boolean {
+-    return after.nations.some((n) => n.proposal && !before.nations.find((b) => b.id === n.id)?.proposal);
++/** 發放紀錄鍵（存於 rewardMeta.grants）：同一次發放不重領 */
++export function envoyLetterKey(year: number): string {
++    return `diploLetter:envoy:${year}`;
+ }
+diff --git a/assets/scripts/ui/coreux/DiplomacyLayout.ts b/assets/scripts/ui/coreux/DiplomacyLayout.ts
+index 401a03ec2b..61ad019868 100644
+--- a/assets/scripts/ui/coreux/DiplomacyLayout.ts
++++ b/assets/scripts/ui/coreux/DiplomacyLayout.ts
+@@ -5,3 +5,4 @@ import { formatThousands as num } from '../../core/systems/FoodLabelText';
+ import { GIFT_GOLD_COST, GIFT_RELATION_GAIN, nationDef } from '../../core/systems/RivalNations';
+-import { activePick, allianceBlock, giftBlock, relationAfterGift, type AllianceFormed, type DiplomacyPick, type EnvoyView } from './DiplomacyModel';
++import { activePick, allianceBlock, giftBlock, relationAfterGift, type AllianceFormed, type DiplomacyPick, type EnvoyView, type LetterOffer } from './DiplomacyModel';
++import type { UiPopupView } from '../kit/UiKitTypes';
+ import { drawRivalActions, rivalBoard, rivalScene, rivalStock, signed, type RivalBoard, type RivalBoardState, type RivalLeader, type RivalMain } from './RivalBoard';
+@@ -42,2 +43,19 @@ export function diplomacyBoard(width: number, height: number, s: DiplomacyBoardS
+ 
++/** 送禮確認窗：只送禮或附上拜帖錦囊；附不了時那顆鈕寫原因 */
++export function letterPopup(name: string, offer: LetterOffer, t: RivalT): { view: UiPopupView; body: string } {
++    const { block } = offer;
++    const yes = !block ? t('ui.rival.ux.letter_yes')
++        : block.kind === 'gold' ? t('ui.rival.ux.letter_no_gold', num(block.n ?? 0)) : t('ui.rival.ux.letter_used', String(block.n ?? 0));
++    return {
++        view: {
++            key: 'diplomacy.letter', size: 'small', title: { literal: t('ui.rival.ux.gift_main', name) }, close: { corner: true, mask: false },
++            buttons: [
++                { id: 'letter.plain', role: 'secondary', text: { literal: t('ui.rival.ux.letter_plain') } },
++                { id: 'letter.attach', role: 'primary', text: { literal: yes }, ...(block ? { state: { kind: 'disabled', reason: { literal: yes } } } : {}) },
++            ],
++        },
++        body: t('ui.rival.ux.letter_body', num(offer.cost), String(offer.count), String(offer.gain), String(offer.gainWithLetter)),
++    };
++}
++
+ /** 結盟時說的話；換過君主就用通用句，免得別人講出原本那位的話 */
+diff --git a/assets/scripts/ui/coreux/DiplomacyModel.ts b/assets/scripts/ui/coreux/DiplomacyModel.ts
+index 756eed3f62..8826fdcebd 100644
+--- a/assets/scripts/ui/coreux/DiplomacyModel.ts
++++ b/assets/scripts/ui/coreux/DiplomacyModel.ts
+@@ -9,3 +9,3 @@ import { applyRelationEvent } from '../../core/systems/RivalAiDiplomacy';
+ import {
+-    fromTreatyWorld, GIFT_GOLD_COST, GIFT_RELATION_GAIN, nationDef, sendGift, toTreatyWorld, type NationState, type RivalWorld,
++    fromTreatyWorld, GIFT_GOLD_COST, GIFT_LETTER_RELATION_BONUS, GIFT_LETTERS_PER_SEASON, GIFT_RELATION_GAIN, giftLettersUsed, nationDef, sendGift, toTreatyWorld, type NationState, type RivalWorld,
+ } from '../../core/systems/RivalNations';
+@@ -30,2 +30,8 @@ export interface DiplomacyDeps {
+     respondProposal: (nationId: string, accept: boolean) => Promise<{ readonly ok: boolean }>;
++    /** 拜帖錦囊（?diploLetter=1 才給）；沒給就照舊直接送禮 */
++    letter?: {
++        count: () => number;
++        /** 錦囊、黃金、邦交同一筆存檔；進行中的重複呼叫不算 */
++        send: (nationId: string) => Promise<boolean>;
++    };
+ }
+@@ -83,2 +89,35 @@ export function activePick(wanted: DiplomacyPick | null, gift: RivalBlock | null
+ 
++export interface LetterOffer {
++    count: number;
++    cost: number;
++    /** 只送禮、附拜帖實際會加的交情（到 100 為止） */
++    gain: number;
++    gainWithLetter: number;
++    /** 附不了拜帖的原因 */
++    block: RivalBlock | null;
++}
++
++/** 送禮前要不要問附拜帖：開關沒開、沒有錦囊或本來就不能送禮時回 null */
++export function letterOffer(deps: DiplomacyDeps, id: string): LetterOffer | null {
++    const nation = rivalNation(deps.world(), id);
++    const count = deps.letter?.count() ?? 0;
++    if (!nation || count <= 0) return null;
++    const blocked = giftBlock(nation, deps.gold());
++    if (blocked && blocked.kind !== 'gold') return null;
++    const used = giftLettersUsed(nation, deps.season()) >= GIFT_LETTERS_PER_SEASON;
++    return {
++        count, cost: GIFT_GOLD_COST,
++        gain: relationAfterGift(nation) - nation.relation,
++        gainWithLetter: Math.min(100, nation.relation + GIFT_RELATION_GAIN + GIFT_LETTER_RELATION_BONUS) - nation.relation,
++        block: blocked ?? (used ? { kind: 'limit', n: GIFT_LETTERS_PER_SEASON } : null),
++    };
++}
++
++/** 附拜帖送禮；沒送成回 null，成功回送完的交情 */
++export async function giveGiftWithLetter(deps: DiplomacyDeps, id: string): Promise<number | null> {
++    const offer = letterOffer(deps, id);
++    if (!offer || offer.block || !(await deps.letter!.send(id))) return null;
++    return rivalNation(deps.world(), id)!.relation;
++}
++
+ /** 送一次禮；沒送成回 null */
+diff --git a/assets/scripts/ui/coreux/DiplomacyPage.ts b/assets/scripts/ui/coreux/DiplomacyPage.ts
+index 086074ae98..00b4eae24c 100644
+--- a/assets/scripts/ui/coreux/DiplomacyPage.ts
++++ b/assets/scripts/ui/coreux/DiplomacyPage.ts
+@@ -7,6 +7,8 @@
+ import { featureIntroLabel, featureIntroOpened } from '../shared/FeatureIntroUi';
+-import type { Node } from 'cc';
++import type { Label, Node } from 'cc';
+ import { nationDef } from '../../core/systems/RivalNations';
+ import type { IntelShopPort } from './IntelPurchaseModel';
+-import { uiString } from '../kit/UiKitNodes';
++import { uiInk, uiLabel, uiMaterial, uiString, uiWrite } from '../kit/UiKitNodes';
++import { UI_KIT } from '../kit/UiKitLogic';
++import { mountUiPopup } from '../kit/UiPopup';
+ import { openIntelShop } from './IntelShopPopups';
+@@ -15,4 +17,4 @@ import { formatThousands as num } from '../../core/systems/FoodLabelText';
+ import { LogCategory, UCUFLogger } from '../core/UCUFLogger';
+-import { alliedScene, diplomacyBoard, envoyScene } from './DiplomacyLayout';
+-import { allyHintNation, answerEnvoy, askAlliance, envoyView, giveGift, type AllianceFormed, type DiplomacyDeps, type DiplomacyPick, type EnvoyView } from './DiplomacyModel';
++import { alliedScene, diplomacyBoard, envoyScene, letterPopup } from './DiplomacyLayout';
++import { allyHintNation, answerEnvoy, askAlliance, envoyView, giveGift, giveGiftWithLetter, letterOffer, type AllianceFormed, type DiplomacyDeps, type DiplomacyPick, type EnvoyView, type LetterOffer } from './DiplomacyModel';
+ import { scrollTo, signed, type RivalLeader } from './RivalBoard';
+@@ -177,3 +179,6 @@ export class DiplomacyPage {
+         const id = this._selected;
+-        const relation = await giveGift(this._host, id);
++        const offer = letterOffer(this._host, id);
++        const choice = offer ? await this._askLetter(id, offer) : 'plain';
++        if (!choice) return;
++        const relation = await (choice === 'attach' ? giveGiftWithLetter(this._host, id) : giveGift(this._host, id));
+         this._wanted = null;
+@@ -182,2 +187,25 @@ export class DiplomacyPage {
+ 
++    /** 關掉回 null（什麼都不做）；第一下就收窗，之後的點擊無效 */
++    private _askLetter(id: string, offer: LetterOffer): Promise<'plain' | 'attach' | null> {
++        const { view, body } = letterPopup(this._host.leader(id).name, offer, this._t);
++        return new Promise((resolve) => {
++            let label: Label | null = null;
++            const write = (width: number, height: number): void => {
++                if (!label) return;
++                uiWrite(label, body, { x: 0, y: 0, w: width, h: height }, UI_KIT.bodyFont, true);
++                uiInk(label, uiMaterial(label.node), false);
++            };
++            const popup = mountUiPopup(this.node, view, (event) => {
++                if (event.type === 'relayout') { write(event.width, event.height); return; }
++                const choice = event.type !== 'press' ? null : event.id === 'letter.attach' ? 'attach' : 'plain';
++                if (event.type !== 'press' && event.type !== 'close') return;
++                if (choice === 'attach' && offer.block) return;
++                popup.destroy();
++                resolve(choice);
++            });
++            label = uiLabel(popup.content, 'Body');
++            write(popup.contentSize().width, popup.contentSize().height);
++        });
++    }
++
+     private async _alliance(): Promise<void> {
+diff --git a/assets/scripts/ui/coreux/RivalText.ts b/assets/scripts/ui/coreux/RivalText.ts
+index 42133d8c10..75117de943 100644
+--- a/assets/scripts/ui/coreux/RivalText.ts
++++ b/assets/scripts/ui/coreux/RivalText.ts
+@@ -17,3 +17,13 @@ const RIVAL_PENDING_TEXT = {
+ 
++/** 送禮確認窗（?diploLetter=1）：主檔還沒有，畫面先用這裡的繁中 */
++const LETTER_ZH_FALLBACK = {
++    'ui.rival.ux.letter_body': '送禮花黃金 {0}。拜帖錦囊剩 {1} 份，附上用 1 份。\n只送禮：交情 +{2}。附拜帖：交情 +{3}。',
++    'ui.rival.ux.letter_plain': '只送禮',
++    'ui.rival.ux.letter_yes': '附上拜帖錦囊',
++    'ui.rival.ux.letter_no_gold': '黃金不足，還差 {0}',
++    'ui.rival.ux.letter_used': '本季已附過 {0} 次',
++} as const;
++
+ export const RIVAL_TEXT = {
++    ...LETTER_ZH_FALLBACK,
+     'life.panel.backToLobby': '回大廳',
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+index 1011958ffc..69d1a69438 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+@@ -19,2 +19,4 @@ import { campaignSortiesLeft } from '../../../core/systems/RivalCampaignQuota';
+ import { nationDef } from '../../../core/systems/RivalNations';
++import { diploLetterEnabled } from '../../../core/systems/RivalProposals';
++import { ITEM_DIPLOMACY_LETTER } from '../../../core/systems/ItemDef';
+ import { personalSortieFlagged } from '../../../core/systems/PersonalSortie';
+@@ -120,2 +122,3 @@ export function diplomacyHostOf(ctx: LobbyRivalContext, openCampaign: (nationId:
+         onClosed: () => ctx.refresh(),
++        ...(diploLetterEnabled() ? { letter: letterPortOf(ctx) } : {}),
+         ...(intelEchoFlagged() ? { echoes: () => intelEchoes(s().intelMemo, s().nextSeasonIndex) } : {}),
+@@ -125,2 +128,18 @@ export function diplomacyHostOf(ctx: LobbyRivalContext, openCampaign: (nationId:
+ 
++function letterPortOf(ctx: LobbyRivalContext): NonNullable<DiplomacyDeps['letter']> {
++    let sending = false;
++    return {
++        count: () => ctx.session().itemCount(ITEM_DIPLOMACY_LETTER),
++        send: async (nationId) => {
++            if (sending) return false;
++            sending = true;
++            try {
++                return (await ctx.session().sendRivalGiftWithLetter(nationId, { gold: ctx.gold(), spend: (n) => { ctx.spendGold(n); } })).ok;
++            } finally {
++                sending = false;
++            }
++        },
++    };
++}
++
+ /** 出征前提醒：本季打聽到的那一句、假消息的下場 */
+diff --git a/i18n-requests/1228-f-diplo-letter-ui.json b/i18n-requests/1228-f-diplo-letter-ui.json
+new file mode 100644
+index 0000000000..175c3ac39f
+--- /dev/null
++++ b/i18n-requests/1228-f-diplo-letter-ui.json
+@@ -0,0 +1,40 @@
++{
++  "task": "1228-f-diplo-letter-ui",
++  "requests": [
++    {
++      "key": "ui.rival.ux.letter_body",
++      "zhTW": "送禮花黃金 {0}。拜帖錦囊剩 {1} 份，附上用 1 份。\n只送禮：交情 +{2}。附拜帖：交情 +{3}。",
++      "screen": "diplomacy",
++      "maxWidth": 360,
++      "note": "送禮確認窗內文；{0}=黃金 {1}=剩幾份 {2}{3}=交情增量（?diploLetter=1）"
++    },
++    {
++      "key": "ui.rival.ux.letter_plain",
++      "zhTW": "只送禮",
++      "screen": "diplomacy",
++      "maxWidth": 120,
++      "note": "送禮確認窗按鈕：不用錦囊（?diploLetter=1）"
++    },
++    {
++      "key": "ui.rival.ux.letter_yes",
++      "zhTW": "附上拜帖錦囊",
++      "screen": "diplomacy",
++      "maxWidth": 160,
++      "note": "送禮確認窗按鈕：用 1 份錦囊（?diploLetter=1）"
++    },
++    {
++      "key": "ui.rival.ux.letter_no_gold",
++      "zhTW": "黃金不足，還差 {0}",
++      "screen": "diplomacy",
++      "maxWidth": 160,
++      "note": "附錦囊鈕不能按的原因（?diploLetter=1）"
++    },
++    {
++      "key": "ui.rival.ux.letter_used",
++      "zhTW": "本季已附過 {0} 次",
++      "screen": "diplomacy",
++      "maxWidth": 160,
++      "note": "附錦囊鈕不能按的原因；{0}=上限次數（?diploLetter=1）"
++    }
++  ]
++}
+diff --git a/tests/CoreUxDiplomacy.test.ts b/tests/CoreUxDiplomacy.test.ts
+index d071fe8704..d9ea403ef4 100644
+--- a/tests/CoreUxDiplomacy.test.ts
++++ b/tests/CoreUxDiplomacy.test.ts
+@@ -164,3 +164,3 @@ export function createCoreUxDiplomacySuite(): TestSuite {
+         const want = new Map(asked.map((r) => [r.key, r.zhTW]));
+-        for (const name of ['ally-hint-1228b', 'false-intel-estimate-r16', 'personal-sortie', 'PROG-retake-city-1228']) {
++        for (const name of ['ally-hint-1228b', 'false-intel-estimate-r16', 'personal-sortie', 'PROG-retake-city-1228', '1228-f-diplo-letter-ui']) {
+             const later = (JSON.parse(fs.readFileSync(path.join(root, `i18n-requests/${name}.json`), 'utf8')) as { requests: { key: string; zhTW: string }[] }).requests;
+diff --git a/tests/DiploLetterGiftUi.test.ts b/tests/DiploLetterGiftUi.test.ts
+new file mode 100644
+index 0000000000..d33ff30096
+--- /dev/null
++++ b/tests/DiploLetterGiftUi.test.ts
+@@ -0,0 +1,74 @@
++/** DiploLetterGiftUi.test.ts — 送禮確認窗的「附上拜帖錦囊」（?diploLetter=1）：模型、視窗內容、大廳接線 */
++import { assert, TestSuite } from './TestRunner';
++import { openGame, tick, withFreshSingletons } from './CostCrashRig';
++import { ITEM_DIPLOMACY_LETTER } from '../assets/scripts/core/systems/ItemDef';
++import { createRivalWorld, GIFT_GOLD_COST, type NationState } from '../assets/scripts/core/systems/RivalNations';
++import { setDiploLetterOverride } from '../assets/scripts/core/systems/RivalProposals';
++import { letterPopup } from '../assets/scripts/ui/coreux/DiplomacyLayout';
++import { giveGiftWithLetter, letterOffer, type DiplomacyDeps } from '../assets/scripts/ui/coreux/DiplomacyModel';
++import { rivalText } from '../assets/scripts/ui/coreux/RivalText';
++import { diplomacyHostOf } from '../assets/scripts/ui/scenes/lobby/LobbyRivalModel';
++
++const t = rivalText();
++
++function deps(over: Partial<NationState> = {}, gold = 3000, count = 2): DiplomacyDeps {
++    const nations = createRivalWorld().nations.map((n) => (n.id === 'wu' ? { ...n, ...over } : n));
++    return {
++        world: () => ({ nations }), gold: () => gold, season: () => 4,
++        letter: { count: () => count, send: async () => { throw new Error('不該送'); } },
++    } as unknown as DiplomacyDeps;
++}
++
++export function createDiploLetterGiftUiSuite(): TestSuite {
++    const suite = new TestSuite('DiploLetterGiftUi');
++
++    suite.test('沒開關、沒錦囊、本來就不能送：不問', () => {
++        assert.equals(null, letterOffer({ ...deps(), letter: undefined }, 'wu'));
++        assert.equals(null, letterOffer(deps({}, 3000, 0), 'wu'));
++        assert.equals(null, letterOffer(deps({ atWar: true }), 'wu'));
++    });
++
++    suite.test('視窗寫剩幾份、花多少、加多少', () => {
++        const view = letterPopup('孫權', letterOffer(deps({ relation: 20 }), 'wu')!, t);
++        assert.equals('送禮花黃金 1,000。拜帖錦囊剩 2 份，附上用 1 份。\n只送禮：交情 +15。附拜帖：交情 +25。', view.body);
++        assert.equals(undefined, view.view.buttons![1].state);
++        assert.equals(10, letterOffer(deps({ relation: 90 }), 'wu')!.gainWithLetter);
++    });
++
++    suite.test('黃金不足或本季次數用完：按鈕寫原因，送不出去', async () => {
++        for (const [d, text] of [[deps({}, 200), '黃金不足，還差 800'], [deps({ giftLetterSeason: 4, giftLetterCount: 2 }), '本季已附過 2 次']] as const) {
++            const button = letterPopup('孫權', letterOffer(d, 'wu')!, t).view.buttons![1];
++            assert.equals(text, (button.text as { literal: string }).literal);
++            assert.equals('disabled', button.state?.kind);
++            assert.equals(null, await giveGiftWithLetter(d, 'wu'));
++        }
++    });
++
++    suite.test('大廳接線：開關關沒有錦囊入口；開著連按兩下只扣一次，重開後三樣一致', () => withFreshSingletons(async () => {
++        const game = await openGame(null);
++        const ctx = { session: () => game.session, gold: game.gold.gold, spendGold: game.gold.spendGold, lookup: (k: string) => k } as never;
++        try {
++            setDiploLetterOverride(false);
++            assert.equals(undefined, diplomacyHostOf(ctx, () => undefined).letter);
++            setDiploLetterOverride(true);
++            const host = diplomacyHostOf(ctx, () => undefined);
++            await game.session.addItem(ITEM_DIPLOMACY_LETTER, 2);
++            game.gold.grantGold(5000);
++            const gold = game.gold.gold();
++            const id = game.session.rivals.nations[0].id;
++            const before = game.session.rivals.nations[0].relation;
++            const [first, second] = await Promise.all([giveGiftWithLetter(host, id), giveGiftWithLetter(host, id)]);
++            assert.equals(before + 25, first);
++            assert.equals(null, second);
++            await tick(); await tick();
++            const again = await openGame(await game.adapter.image());
++            assert.equals(1, again.session.itemCount(ITEM_DIPLOMACY_LETTER));
++            assert.equals(gold - GIFT_GOLD_COST, again.gold.gold());
++            assert.equals(before + 25, again.session.rivals.nations[0].relation);
++        } finally {
++            setDiploLetterOverride(null);
++        }
++    }));
++
++    return suite;
++}
+diff --git a/tests/DiploLetterSource.test.ts b/tests/DiploLetterSource.test.ts
+index 00d6507790..c86a958e88 100644
+--- a/tests/DiploLetterSource.test.ts
++++ b/tests/DiploLetterSource.test.ts
+@@ -1,3 +1,3 @@
+ /**
+- * DiploLetterSource.test.ts — 外交拜帖錦囊來源（?diploLetter=1）：年終固定送、使者來訪每年最多一份
++ * DiploLetterSource.test.ts — 外交拜帖錦囊來源（?diploLetter=1）：年終固定送、使者那份每年在固定種子決定的那一季送
+  * 真類別：GameSession、PlayerSaveService、MemoryStorageAdapter。
+@@ -14,3 +14,3 @@ import { ITEM_DIPLOMACY_LETTER } from '../assets/scripts/core/systems/ItemDef';
+ import { GIFT_GOLD_COST } from '../assets/scripts/core/systems/RivalNations';
+-import { envoyBringsLetter, envoyLetterKey, setDiploLetterOverride, yearEndLetterKey } from '../assets/scripts/core/systems/RivalProposals';
++import { envoyBringsLetter, envoyLetterKey, envoyLetterSeason, setDiploLetterOverride, yearEndLetterKey } from '../assets/scripts/core/systems/RivalProposals';
+ 
+@@ -54,15 +54,2 @@ const envoyKeys = (s: GameSession): string[] => ((s as any)._rewardMeta.grants a
+ 
+-/** 讓下一次他國結算固定有使者上門 */
+-function sendEnvoys(session: GameSession): void {
+-    const s = session as any;
+-    s._tickRivals = () => {
+-        s._rivals = { nations: s._rivals.nations.map((n: any, i: number) => (i === 0 ? { ...n, proposal: { kind: 'ALLIANCE' } } : { ...n, proposal: undefined })) };
+-        return [];
+-    };
+-}
+-const clearEnvoys = (session: GameSession): void => {
+-    const s = session as any;
+-    s._rivals = { nations: s._rivals.nations.map((n: any) => ({ ...n, proposal: undefined })) };
+-};
+-
+ export function createDiploLetterSourceSuite(): TestSuite {
+@@ -119,3 +106,3 @@ export function createDiploLetterSourceSuite(): TestSuite {
+ 
+-    suite.test('使者：抽中的年份只送一次；沒抽中不送；讀檔不重骰', () => withFlags(true, false, async () => {
++    suite.test('使者：一年只在種子決定的那一季送；讀檔不重骰、同季不重領、紀錄被擠掉也不多送', () => withFlags(true, false, async () => {
+         const hit = Array.from({ length: 200 }, (_, i) => `clan-${i}`).find((id) => envoyBringsLetter(id, 1))!;
+@@ -123,13 +110,19 @@ export function createDiploLetterSourceSuite(): TestSuite {
+         for (const [clan, expected] of [[hit, 1], [miss, 0]] as const) {
+-            const session = await open();
++            const storage = new MemoryStorageAdapter();
++            const session = await open(storage);
+             (session as any)._npcPlayerId = clan;
+-            sendEnvoys(session);
+-            for (let i = 0; i < 2; i++) {
++            const slot = envoyLetterSeason(clan, 1);
++            while (session.gameTime.currentSeason < 4) {
++                const before = session.createSnapshot();
+                 await session.advanceSeason();
+-                assert.equals(expected, letters(session));
+-                clearEnvoys(session);
++                const season = session.gameTime.currentSeason;
++                const want = season >= slot ? expected : 0;
++                assert.equals(want, letters(session), `${clan} 第 ${season} 季`);
++                await session.applySnapshot(before);
++                await session.advanceSeason();
++                assert.equals(want, letters(session), '重來結果相同');
++                // 發放紀錄整個清掉（等同被擠出 200 筆）：之後的季節也不會再送
++                (session as any)._rewardMeta = { ...(session as any)._rewardMeta, grants: [] };
+             }
+-            assert.equals(expected === 1 ? envoyLetterKey(1) : '', envoyKeys(session).join(','));
+-
+-            assert.equals(envoyBringsLetter(clan, 1), envoyBringsLetter(clan, 1));
++            assert.equals(expected, letters(session));
+         }
+@@ -137,5 +130,14 @@ export function createDiploLetterSourceSuite(): TestSuite {
+ 
++    suite.test('種子決定的季節：同輸入同結果，第一年落在 2～4，其他年四季都有', () => {
++        const ids = Array.from({ length: 200 }, (_, i) => `clan-${i}`);
++        const of = (year: number): string => [...new Set(ids.map((id) => envoyLetterSeason(id, year)))].sort().join('');
++        assert.equals('234', of(1));
++        assert.equals('1234', of(2));
++        assert.equals('1234', [...new Set(Array.from({ length: 40 }, (_, y) => envoyLetterSeason('clan-1', y + 2)))].sort().join(''));
++        assert.equals(envoyLetterSeason('clan-1', 3), envoyLetterSeason('clan-1', 3));
++        assert.equals('diploLetter:envoy:3', envoyLetterKey(3));
++    });
++
+     suite.test('開關關：走完第一年不給道具、不寫發放紀錄', () => withFlags(false, true, async () => {
+         const session = await open();
+-        sendEnvoys(session);
+         await walkTo(session, year2);
