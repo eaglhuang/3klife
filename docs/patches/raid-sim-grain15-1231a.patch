@@ -1,0 +1,51 @@
+diff --git a/tests/RaidNeighborSim.ts b/tests/RaidNeighborSim.ts
+index 6c76a6962e..8993c9f912 100644
+--- a/tests/RaidNeighborSim.ts
++++ b/tests/RaidNeighborSim.ts
+@@ -166,6 +166,8 @@ function runSeat(seat: string): Record<string, any> {
+     let lossY2to5 = 0;
+     let moneyCum = 0;
+     let grainCum = 0;
++    // 守城敗扣軍糧：扣當下累積存糧的 15%，單次最多 200（income=on 才有存糧）
++    let grainLost = 0;
+     INCOME_SCORE = incomeScoreOf(seat);
+     if (INCOME[seat]) {
+         // 每季加一次（5 年 = 20 季）；每顆種子同一組值
+@@ -176,6 +178,7 @@ function runSeat(seat: string): Record<string, any> {
+     let hostileNb = 0;
+     for (let i = 1; i <= SEEDS; i++) {
+         let s = opening(seat);
++        let lostThisSeed = 0;
+         let attacksY2to5 = 0;
+         let zeroTwoYears = true;
+         for (let season = 0; season < SEASONS; season++) {
+@@ -208,10 +211,15 @@ function runSeat(seat: string): Record<string, any> {
+                 const won = rnd(`${i}|${season}|def|${w.warId}`) < ratio / (1 + ratio);
+                 if (won) defWins++; else defLosses++;
+                 if (season >= 4) { battlesY2to5++; if (!won) lossY2to5++; }
++                if (!won && INCOME[seat]) {
++                    const stock = Math.max(0, INCOME[seat].grain * (season + 1) - lostThisSeed);
++                    lostThisSeed += Math.min(0.15 * stock, 200);
++                }
+                 s = resolvePlayerDefense(s, w.warId, won, Math.round(att * 0.3), RULES, 0, true).state;
+             }
+         }
+         y2to5 += attacksY2to5;
++        grainLost += lostThisSeed;
+         if (zeroTwoYears) zero2++;
+     }
+     const defTotal = defWins + defLosses;
+@@ -225,10 +233,11 @@ function runSeat(seat: string): Record<string, any> {
+         lostRate2to5: battlesY2to5 > 0 ? r2(lossY2to5 / battlesY2to5) : -1,
+         lostY2to5: r2(lossY2to5 / SEEDS),
+         battlesY2to5: r2(battlesY2to5 / SEEDS),
+-        /** 錢糧累積（5 年，未扣戰損；income=on 才有值） */
++        /** 錢糧累積（5 年；糧已扣守城敗的 15%（最多 200），錢未扣；income=on 才有值） */
+         incomeScore: r2(INCOME_SCORE),
+         moneyCum5y: INCOME_ON ? r2(moneyCum) : null,
+-        grainCum5y: INCOME_ON ? r2(grainCum) : null,
++        grainCum5y: INCOME_ON ? r2(grainCum - grainLost / SEEDS) : null,
++        grainLost5y: INCOME_ON ? r2(grainLost / SEEDS) : null,
+         neighbors: nbMax,
+         hostileNeighbors: hostileNb,
+     };
