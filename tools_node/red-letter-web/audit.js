@@ -9,6 +9,8 @@
  *   repeatWithinWindow 近 2 封內重複用過的段落（放寬不重複時才會發生；應為 0）
  *   emptySegment     空段（段落文字為空或段數不是 6）。日常信：開頭（或大事段）、近況或最近互動、結尾俱全（總PM 12/29 裁定②）
  *   leftoverPlaceholder 留有未替換的佔位符（emoji 代號除外）
+ *   replyPairMiss    （b）組信層：放了回應句卻對不上玩家選的回法（引號內原文須為上一封實選回法、反應句須接該回法）。必為 0
+ *   replyNoSentence  （a）資料層：上一封選項沒有可用反應句（反應句池用完，組信整句不放）。只列數，不算失敗
  *
  * 檢查項目（短箋，總PM 第一批；獨立類型，不套一般信的空段檢查）：
  *   noteSentence     短箋剛好兩句（每句恰一個句末標點、句末為「。」或「！」、無問號）
@@ -131,7 +133,7 @@ function run(total, seqFor, label, withAtt) {
         sameEventRetold12: 0, heatMisplaced: 0, banWord: 0, spaceAfterPeriod: 0, unboundReply: 0,
         sameEventRetold: 0, gapNoSentence: 0, gapMajorNoSentence: 0,
         noteLetters: 0, noteSentence: 0, noteAtt: 0, noteOrder: 0, noteMajorMissed: 0, noteRepeat: 0,
-        quietDaily: 0, replyPairMiss: 0, genericReply: 0, topicRepeat4: 0, weddingSelfSent: 0, deceasedSent: 0,
+        quietDaily: 0, replyPairMiss: 0, replyNoSentence: 0, genericReply: 0, topicRepeat4: 0, weddingSelfSent: 0, deceasedSent: 0,
     };
     const state = {};
     for (const pid of PERSONS) state[pid] = { history: [], recent: [] };
@@ -252,7 +254,13 @@ function run(total, seqFor, label, withAtt) {
             if (ln.text.indexOf(PLACEHOLDER) >= 0 && ln.segId.indexOf('att.major.') !== 0 && ln.segId.indexOf('att.habit.') !== 0) c.placeholderShown++;
             const boundToEvent = res.usedEvents.some((k) => ln.text.indexOf(content.segments.events[k].fill) >= 0);
             // 綁定回法：句子若是上一封實選回法的反應句，該段內的「你說的」等字樣才算有綁定；其餘字句仍照舊判定
-            const rest = boundReact ? ln.text.split(boundReact).join('') : ln.text;
+            // 原本：rest 只去掉反應句，回應句引號內的實選回法原文（如「先照你說的」）也被 CLAIM 字樣誤判為捏造
+            // 現在：引號內若正是上一封實選回法原文（history.choiceZh），該引號不計入 CLAIM 判定；其餘字句照舊
+            const quoteM = /^你之前回我「([^」]*)」/.exec(ln.text);
+            const prevAnsCur = history.find((h) => h.seq === seq - 1 && h.choice !== undefined) || null;
+            const quoteReal = !!quoteM && ln.slot === 'reply' && !!prevAnsCur && !!prevAnsCur.choiceZh && quoteM[1].replace(/[。！？]+$/, '') === prevAnsCur.choiceZh.replace(/[。！？]+$/, '');
+            const rest0 = quoteReal ? ln.text.replace(quoteM[0], '') : ln.text;
+            const rest = boundReact ? rest0.split(boundReact).join('') : rest0;
             const boundToReply = !!boundReact && ln.text.indexOf(boundReact) >= 0;
             if (ln.slot !== 'memory' && ln.slot !== 'major' && ln.slot !== 'recent' && !boundToEvent && !(boundToReply && !CLAIM.test(rest)) && CLAIM.test(ln.text)) { c.claimUnbound++; if (process.env.AUDIT_DEBUG) process.stderr.write(`CLAIM ${label} ${ln.segId} ${ln.slot} ${ln.text.slice(0, 90)}\n`); }
         }
@@ -280,9 +288,17 @@ function run(total, seqFor, label, withAtt) {
             if (ln.text.indexOf('你挑的那一條') >= 0) c.genericReply++;
             if (ln.slot !== 'reply') continue;
             const prevR = history.find((h) => h.seq === seq - 1 && h.choice !== undefined);
-            const want = prevR && prevR.allReacts ? firstSentenceOf(prevR.allReacts[prevR.choice] || '') : '';
-            if (!prevR || !want || ln.text.indexOf('你之前回我「') !== 0 || ln.text.indexOf(want) < 0) c.replyPairMiss++;
+            // 原本驗：回應句以「你之前回我「」開頭，且含 allReacts 預設反應句第一句（網頁實際用的 react 變體常不同，誤判）
+            // 現在驗：引號內必為玩家實選回法原文（history.choiceZh）；反應句第一句取網頁實際存的 react（沒有才用預設）。不放回應句不算錯
+            const want = prevR ? firstSentenceOf((typeof prevR.react === 'string' ? prevR.react : (prevR.allReacts && prevR.allReacts[prevR.choice])) || '') : '';
+            const quoted = /^你之前回我「([^」]*)」/.exec(ln.text);
+            const quotedOk = !!quoted && !!prevR && !!prevR.choiceZh && quoted[1].replace(/[。！？]+$/, '') === prevR.choiceZh.replace(/[。！？]+$/, '');
+            // (b) 組信層：放了回應句卻對不上玩家選的回法（必為 0）
+            if (!prevR || !want || !quotedOk || ln.text.indexOf(want) < 0) { c.replyPairMiss++; if (process.env.AUDIT_DEBUG) process.stderr.write(`REPLY ${label} ${pid} seq=${seq} prevChoice=${prevR ? prevR.choice : "-"} prevChoiceZh=${prevR ? prevR.choiceZh : "-"} want=${want} line=${ln.text.slice(0, 80)}\n`); }
         }
+        // (a) 資料層：上一封選項沒有可用反應句（反應句池用完，組信整句不放）：只列數，不算失敗
+        const prevAnsA = history.find((h) => h.seq === seq - 1 && h.choice !== undefined) || null;
+        if (prevAnsA && !boundReactOf(prevAnsA)) c.replyNoSentence++;
         // 往事避重（話題）：近 4 封已用過的話題，本封（除回應、最近互動、大事）不再提
         const recentTopics = new Set();
         for (const g of st.recent.slice(-4)) for (const id of g) { const t = segTextById[id]; if (t) for (const x of core.topicsOfText(t)) recentTopics.add(x); }
@@ -320,7 +336,7 @@ function run(total, seqFor, label, withAtt) {
             const hasSentence = (k) => content.segments.people[pid].memory.some((s) => s.event === k && s.text.indexOf(PLACEHOLDER) < 0 && (res.attitude !== 'cold' || s.attitude === 'cold') && (!quiet || core.quietOkForNoJoke(s)));
             const pending = pendingAll.filter((k) => hasSentence(k));
             if (pendingAll.length > pending.length) { c.gapNoSentence++; if (process.env.AUDIT_DEBUG) process.stderr.write(`GAPMEM ${label} ${pid} att=${res.attitude} quiet=${quiet} missing=${pendingAll.filter((k) => !hasSentence(k))}\n`); }
-            if (pending.length > 0 && res.mode !== 'note' && !res.usedEvents.some((k) => pending.indexOf(k) >= 0) && !res.postponed) { c.mentionMiss++; if (process.env.AUDIT_DEBUG) process.stderr.write(`MISS ${label} ${pid} seq=${seq} att=${res.attitude} pending=${pending} used=${res.usedEvents} mode=${res.mode}\n`); }
+            if (pending.length > 0 && res.mode !== 'note' && !res.usedEvents.some((k) => pending.indexOf(k) >= 0) && !res.postponed) { c.mentionMiss++; if (process.env.AUDIT_DEBUG) process.stderr.write(`MISS ${label} ${pid} seq=${seq} att=${res.attitude} pending=${pending} used=${res.usedEvents} mode=${res.mode} ev=${events} major=${major ? major.kind : '-'} seg=${res.segIds} recentWin=${st.recent.slice(-2).map((g) => g.join('/')).join(' | ')} mood=${situation.mood} season=${situation.season} trust=${situation.trust} recentNeg=${negative}\n`); }
             if (res.attitude && res.attitude !== 'cold' && !(content.segments.mainAttitude?.[pid]?.[res.attitude]?.open || '').length) c.mainAttPending++;
         }
 
@@ -368,21 +384,27 @@ function run(total, seqFor, label, withAtt) {
                 }
             }
         } else if (res.mode === 'composed') {
+            const esB0 = c.emptySegment;
             if (withAtt && res.attitude === 'cold') {
                 c.coldLetters++;
                 if (res.lines.length > 2 || res.lines.some((l) => l.slot === 'question' || l.slot === 'reply')) c.coldViolation++;
             }
             // 日常信：非冷淡要開頭、近況、結尾俱全、3～5 段；冷淡 1～2 段（開頭必有）
             const slotsHave = (k) => res.lines.some((l) => l.slot === k);
+            const quietAcceptable = !!res.majorKey && !!major && (major.kind === 'funeral' || major.kind === 'city-lost');
             if (withAtt && res.attitude === 'cold') {
                 // 總PM 12/29 裁定①：大事當開頭、不另寫開場（冷淡信同；喪事敗仗的冷淡信只有大事段一段）
                 if (res.lines.length < 1 || res.lines.length > 2 || !(slotsHave('open') || slotsHave('major'))) c.emptySegment++;
                 // 只剩大事一段時仍要有兩句以上（總PM-C3：冷淡信至少兩句）
                 else if (res.lines.length === 1 && !slotsHave('open') && (res.lines[0].text.match(/[。！？]/g) || []).length < 2) c.emptySegment++;
-            } else if (res.lines.length < 3 || res.lines.length > 5 || !(slotsHave('open') || slotsHave('major')) || !(slotsHave('status') || slotsHave('recent')) || !slotsHave('close')) {
+            } else if (quietAcceptable) {
+                // 總PM 12/29 裁定①：喪事、失城的信只有「大事＋安靜收尾」是要的樣子，算合格；僅限這兩種，且兩段都要有
+                if (!slotsHave('major') || !slotsHave('close') || res.lines.length < 2 || res.lines.length > 5) c.emptySegment++;
+        } else if (res.lines.length < 3 || res.lines.length > 5 || !(slotsHave('open') || slotsHave('major')) || !(slotsHave('status') || slotsHave('recent')) || !slotsHave('close')) {
                 // 總PM 12/29 裁定：大事段可當開頭（①）；近況段或最近互動段至少一個（②）。此為規格變更，非放寬。
                 c.emptySegment++;
             }
+            if (process.env.AUDIT_DEBUG && c.emptySegment > esB0) process.stderr.write(`EMPTY ${label} ${pid} att=${res.attitude} quiet=${!!res.majorKey} lines=${res.lines.map((l) => l.slot + ':' + l.segId).join(',')}\n`);
             let prevTone = null;
             const seen = new Set();
             for (const line of res.lines) {
@@ -416,8 +438,9 @@ function run(total, seqFor, label, withAtt) {
         }
 
         // 沒有選項的信不寫入假選擇（同遊戲端：沒有 choices 就沒有上一封實選回法）；r() 仍照呼叫以保持亂數序列
+        // 原本：choiceRoll 固定 0–2，選項只有 2 個時會選到不存在的索引（假選擇，allReacts 無此句）→ 現在：對實際選項數取餘，只記真選項
         const choiceRoll = Math.floor(r() * 3);
-        const choice = res.choices.length > 0 ? choiceRoll : undefined;
+        const choice = res.choices.length > 0 ? choiceRoll % res.choices.length : undefined;
         const chosen = choice !== undefined ? res.choices[choice] : undefined;
         // 回應句與網頁一致：有變體就擇一，同一人近 8 封內用過的不再用（shell.pickReact 同規則）
         // 同一人的反應句整段只用一次；用完為 null（本封省略回應句，與網頁 pickReact 同規則）
@@ -428,7 +451,7 @@ function run(total, seqFor, label, withAtt) {
             const fresh = pool.filter((x) => !used.has(x));
             react = fresh.length ? fresh[Math.floor(r() * fresh.length)] : null;
         }
-        st.history.push({ seq, choice, react, usedEvents: res.usedEvents.slice(), mode: res.mode, allReacts: res.choices.map((x) => x.reactZh) });
+        st.history.push({ seq, choice, choiceZh: chosen ? chosen.choiceZh : undefined, react, usedEvents: res.usedEvents.slice(), mode: res.mode, allReacts: res.choices.map((x) => x.reactZh) });
         st.recent.push(res.segIds);
         if (st.recent.length > RECENT_N) st.recent.shift();
     }
