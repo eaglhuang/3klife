@@ -490,10 +490,11 @@ export function createRedLetterAttitudeSuite(): TestSuite {
 
     suite.test('總PM-C1/C2：順序 open → reply；reply 只一句且點出上次實選的話題；沒有上次回信就不出現', () => {
         const att = computeAttitude(attInput({ friendship: 100, trust: 100, lastInteractionDay: 95 }));
-        const prev = [{ seq: 8, choice: 0, mode: 'composed' }] as unknown as RedLetterEntry[];
+        // 上一封用有題目的 seq 6（sample 1～6 封有題目；seq≤6 為主線原文不拼信）；本封 seq 7 拼信
+        const prev = [{ seq: 6, choice: 0, mode: 'main' }] as unknown as RedLetterEntry[];
         let withReply = 0;
         for (let seed = 1; seed <= 200; seed++) {
-            const r = composeWith('huang_yueying', 9, ['work'], { attitude: att, history: prev }, seed);
+            const r = composeWith('huang_yueying', 7, ['work'], { attitude: att, history: prev }, seed);
             const idx = r.lines.findIndex((l) => l.slot === 'reply');
             if (idx >= 0) {
                 withReply++;
@@ -503,10 +504,19 @@ export function createRedLetterAttitudeSuite(): TestSuite {
                 assert.equals(1, sentences.length, `seed ${seed}: reply 只一句`);
                 assert.isTrue(/^(你之前回我「|說到你挑的那一條，)/.test(r.lines[idx].text), `seed ${seed}: reply 點出上次話題`);
             }
-            const none = composeWith('huang_yueying', 9, ['work'], { attitude: att, history: [] }, seed);
+            const none = composeWith('huang_yueying', 7, ['work'], { attitude: att, history: [] }, seed);
             assert.isFalse(none.lines.some((l) => l.slot === 'reply'), `seed ${seed}: 沒有上次回信不出現 reply`);
         }
         assert.isTrue(withReply > 0, '應有種子產生 reply');
+    });
+
+    suite.test('總PM-C1/C2 補充：上一封沒有題目（seq 8 無題）→ 不放回應句（查不到就不出）', () => {
+        const att = computeAttitude(attInput({ friendship: 100, trust: 100, lastInteractionDay: 95 }));
+        const noQ = [{ seq: 8, choice: 0, mode: 'main' }] as unknown as RedLetterEntry[];
+        for (let seed = 1; seed <= 200; seed++) {
+            const r = composeWith('huang_yueying', 9, ['work'], { attitude: att, history: noQ }, seed);
+            assert.isFalse(r.lines.some((l) => l.slot === 'reply'), `seed ${seed}: 上一封無題目不應出現 reply`);
+        }
     });
 
     suite.test('總PM-C3：冷淡的信至少兩句（疏遠的開頭＋自己的事）', () => {
