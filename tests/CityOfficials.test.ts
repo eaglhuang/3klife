@@ -7,6 +7,7 @@ import { stageOf, stageRule, TIER_NAME_ZH, type CityTier } from '../assets/scrip
 import { addedAt, OFFICES, officesOpenAt, officialsView } from '../assets/scripts/core/economy/CityOfficialsFake';
 import { openCityStatus } from '../assets/scripts/ui/components/CityStatusPanel';
 import { playUpgradeAnimation } from '../assets/scripts/ui/components/CityUpgradeAnimation';
+import type { CityScaleInfo } from '../assets/scripts/core/economy/CityUpgradeService';
 
 /** 派工單定案的官職與兩項屬性 */
 const EXPECTED_ATTRS: Record<string, string> = {
@@ -107,7 +108,10 @@ export function createCityOfficialsSuite(): TestSuite {
     });
 
     suite.test('升級動畫接口為 stub：回傳可完成的 Promise', async () => {
-        await playUpgradeAnimation('mid', 'large');
+        // parent 傳 null：動畫直接 resolve、不建節點（與接口為 stub 的測試意圖一致）
+        const mid: CityScaleInfo = { scale: 'mid', tier: 2, name: TIER_NAME_ZH.mid };
+        const large: CityScaleInfo = { scale: 'large', tier: 3, name: TIER_NAME_ZH.large };
+        await playUpgradeAnimation(mid, large, [], null);
         assert.isTrue(true);
     });
 
