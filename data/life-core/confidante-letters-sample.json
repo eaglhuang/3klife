@@ -1,0 +1,154 @@
+{
+  "schema": "confidante-letters.v1",
+  "note": "紅顏書信樣本（黃月英、孫尚香各前 6 封）。表情一律用代號（{smile} 等），不用系統表情字元；往事僅用 {lastWork} / {lastGift} 代入；每句有穩定 i18n 編號方便翻成簡中、英、日。",
+  "emojiTokens": ["{smile}", "{wink}", "{sweat}", "{think}", "{sparkle}", "{tea}"],
+  "contextVars": ["{lastWork}", "{lastGift}", "{prevReplyLine}"],
+  "characters": [
+    {
+      "characterId": "huang_yueying",
+      "nameZh": "黃月英",
+      "tone": "冷靜溫潤、愛琢磨機關與算帳、略帶冷幽默（朋友口吻）",
+      "letters": [
+        {
+          "letterNo": 1,
+          "emojiCount": 0,
+          "bodyKey": "letter.huang_yueying.01.body",
+          "bodyZh": "聽說你前陣子剛忙完「{lastWork}」，這幾日總算能喘口氣了吧？我這頭剛把院裡那架舊水車修好，木齒輪總算不再半夜吱呀作響。對了，你忙完這陣子，接下來打算先歇兩天，還是又往大街上跑？",
+          "choices": [
+            { "id": "a", "choiceKey": "letter.huang_yueying.01.choice.a", "choiceZh": "先歇兩天補眠", "reactKey": "letter.huang_yueying.01.react.a", "reactZh": "看來你比我懂分寸，我前天熬夜畫圖，差點把墨汁當茶喝。" },
+            { "id": "b", "choiceKey": "letter.huang_yueying.01.choice.b", "choiceZh": "已經在盤算下一件事", "reactKey": "letter.huang_yueying.01.react.b", "reactZh": "我就猜你閒不住，不過帳本跟身子一樣，繃太緊都會斷。" },
+            { "id": "c", "choiceKey": "letter.huang_yueying.01.choice.c", "choiceZh": "反問妳水車修得怎樣", "reactKey": "letter.huang_yueying.01.react.c", "reactZh": "多謝掛心，水車轉得比去年快了兩成，就是院子裡多了三隻來喝水的麻雀。" }
+          ]
+        },
+        {
+          "letterNo": 2,
+          "emojiCount": 0,
+          "bodyKey": "letter.huang_yueying.02.body",
+          "bodyZh": "{prevReplyLine} 最近我想做一盞擋風的提燈，試了三種竹骨弧度，風一大火苗還是愛晃。有時真覺得，東西越想做得精巧，越容易卡在最後一寸。換作是你，遇到這種差一點就成的事，會硬熬過去，還是乾脆先放一邊？",
+          "choices": [
+            { "id": "a", "choiceKey": "letter.huang_yueying.02.choice.a", "choiceZh": "先放一邊，隔天再看", "reactKey": "letter.huang_yueying.02.react.a", "reactZh": "照你的法子放了一晚，今早一看，原來是竹片削厚了半釐，真省事。" },
+            { "id": "b", "choiceKey": "letter.huang_yueying.02.choice.b", "choiceZh": "趁手感還在，一次改完", "reactKey": "letter.huang_yueying.02.react.b", "reactZh": "我照你說的咬牙改到半夜，燈是成了，就是今早起來眼皮直跳。" },
+            { "id": "c", "choiceKey": "letter.huang_yueying.02.choice.c", "choiceZh": "找人一起看，旁觀者清", "reactKey": "letter.huang_yueying.02.react.c", "reactZh": "你說得對，我拿給木匠師傅看了一眼，他兩句話就點破了。" }
+          ]
+        },
+        {
+          "letterNo": 3,
+          "emojiCount": 1,
+          "bodyKey": "letter.huang_yueying.03.body",
+          "bodyZh": "{prevReplyLine} 前陣子收到你的「{lastGift}」，我擺在書案左角，天天看得到。說起來，你挑東西一向挺準的，既不浮誇又實用。難不成你出門逛街前，都會先在心裡列一張清單，還是全憑當下眼緣？{smile}",
+          "choices": [
+            { "id": "a", "choiceKey": "letter.huang_yueying.03.choice.a", "choiceZh": "真的會先想好再買", "reactKey": "letter.huang_yueying.03.react.a", "reactZh": "難怪，跟你打交道特別省心，不像有些客人連自己要什麼都不知道。{smile}" },
+            { "id": "b", "choiceKey": "letter.huang_yueying.03.choice.b", "choiceZh": "路過順眼就拿了", "reactKey": "letter.huang_yueying.03.react.b", "reactZh": "隨手挑都能挑得這麼合用，你這眼緣可比我的尺還準。{wink}" },
+            { "id": "c", "choiceKey": "letter.huang_yueying.03.choice.c", "choiceZh": "猜妳平常會用得上", "reactKey": "letter.huang_yueying.03.react.c", "reactZh": "被你猜中了，我昨天還真用上了，算你眼光厲害。{smile}" }
+          ]
+        },
+        {
+          "letterNo": 4,
+          "emojiCount": 1,
+          "bodyKey": "letter.huang_yueying.04.body",
+          "bodyZh": "{prevReplyLine} 我發現自己在屋裡待久了，反倒不曉得城裡現在什麼時候最熱鬧。以前總嫌街上吵，這陣子偶爾出門買木料，倒覺得聽人討價還價挺有意思的。你平常最喜歡這座城的哪個時辰？{think}",
+          "choices": [
+            { "id": "a", "choiceKey": "letter.huang_yueying.04.choice.a", "choiceZh": "清晨剛開市的時候", "reactKey": "letter.huang_yueying.04.react.a", "reactZh": "清晨的確好，空氣清，早點攤的蒸籠還沒散完熱氣。{tea}" },
+            { "id": "b", "choiceKey": "letter.huang_yueying.04.choice.b", "choiceZh": "午後茶館最清閒的時候", "reactKey": "letter.huang_yueying.04.react.b", "reactZh": "午後安靜又暖和，改天我帶張草圖去茶館找你坐坐。{smile}" },
+            { "id": "c", "choiceKey": "letter.huang_yueying.04.choice.c", "choiceZh": "傍晚收攤吹風的時候", "reactKey": "letter.huang_yueying.04.react.c", "reactZh": "傍晚的光照在青瓦上很好看，我偶爾也會在廊下看一會兒。{smile}" }
+          ]
+        },
+        {
+          "letterNo": 5,
+          "emojiCount": 2,
+          "bodyKey": "letter.huang_yueying.05.body",
+          "bodyZh": "{prevReplyLine} 昨日木匠鋪學徒說我講解圖紙太快，他聽完一頭霧水，我才發現自己一聊到機關就容易忘記別人跟不上。{sweat} 既然咱們熟了，你老實說，你覺得我平常最明顯的小毛病是什麼？不許說客套話。{wink}",
+          "choices": [
+            { "id": "a", "choiceKey": "letter.huang_yueying.05.choice.a", "choiceZh": "一專心就忘了吃飯休息", "reactKey": "letter.huang_yueying.05.react.a", "reactZh": "……被你說中了，桌上那碗麵確實已經涼了一半。{sweat}" },
+            { "id": "b", "choiceKey": "letter.huang_yueying.05.choice.b", "choiceZh": "講道理太冷靜，像在算帳", "reactKey": "letter.huang_yueying.05.react.b", "reactZh": "哈哈，原來在你眼裡我這麼像帳房先生？下次我試著說得活潑點。{wink}" },
+            { "id": "c", "choiceKey": "letter.huang_yueying.05.choice.c", "choiceZh": "其實沒什麼毛病，挺靠譜的", "reactKey": "letter.huang_yueying.05.react.c", "reactZh": "叫你別說客套話你偏說，不過聽著確實挺受用的。{smile}" }
+          ]
+        },
+        {
+          "letterNo": 6,
+          "emojiCount": 2,
+          "bodyKey": "letter.huang_yueying.06.body",
+          "bodyZh": "{prevReplyLine} 昨晚做了個挺怪的夢，夢見自己手裡拿著一塊發光的小木板，不用毛筆，指頭點兩下就能給人寄信，上頭還飄著好幾個我常畫的小臉記號。{think} 醒來覺得真荒唐，你平常會記住這種莫名其妙的夢嗎？{sparkle}",
+          "choices": [
+            { "id": "a", "choiceKey": "letter.huang_yueying.06.choice.a", "choiceZh": "會記下來，挺有意思的", "reactKey": "letter.huang_yueying.06.react.a", "reactZh": "那我也記在本子最後一頁吧，說不定哪天真能做出類似的玩意。{sparkle}" },
+            { "id": "b", "choiceKey": "letter.huang_yueying.06.choice.b", "choiceZh": "大概是最近太累了", "reactKey": "letter.huang_yueying.06.react.b", "reactZh": "八成是畫圖畫昏頭了，今晚我一定早點睡。{sweat}" },
+            { "id": "c", "choiceKey": "letter.huang_yueying.06.choice.c", "choiceZh": "我也偶爾會做類似的怪夢", "reactKey": "letter.huang_yueying.06.react.c", "reactZh": "原來不只我一個人會做這種夢？改天見面，我們對對看夢裡都見過什麼。{think}" }
+          ]
+        }
+      ]
+    },
+    {
+      "characterId": "sun_shangxiang",
+      "nameZh": "孫尚香",
+      "tone": "爽朗直率、愛練弓與吃零嘴、俏皮活潑（朋友口吻）",
+      "letters": [
+        {
+          "letterNo": 1,
+          "emojiCount": 0,
+          "bodyKey": "letter.sun_shangxiang.01.body",
+          "bodyZh": "聽說你剛把「{lastWork}」搞定了？不錯嘛，手腳挺俐落的！我今天在校場射完三十箭，順路買了兩包糖炒栗子，一邊剝一邊想起好久沒找你聊兩句了。你這兩天有空嗎，還是又被誰拉去當苦力了？",
+          "choices": [
+            { "id": "a", "choiceKey": "letter.sun_shangxiang.01.choice.a", "choiceZh": "剛忙完，正想喘口氣", "reactKey": "letter.sun_shangxiang.01.react.a", "reactZh": "那就對了！人又不是鐵打的，該歇就歇，別老繃著。" },
+            { "id": "b", "choiceKey": "letter.sun_shangxiang.01.choice.b", "choiceZh": "正閒著，隨時有空", "reactKey": "letter.sun_shangxiang.01.react.b", "reactZh": "早說嘛！早知道剛才就把另一包栗子直接拎去你院子了。" },
+            { "id": "c", "choiceKey": "letter.sun_shangxiang.01.choice.c", "choiceZh": "妳三十箭中了幾箭？", "reactKey": "letter.sun_shangxiang.01.react.c", "reactZh": "二十八箭正中紅心，剩兩箭是風太歪，不算我的！" }
+          ]
+        },
+        {
+          "letterNo": 2,
+          "emojiCount": 0,
+          "bodyKey": "letter.sun_shangxiang.02.body",
+          "bodyZh": "{prevReplyLine} 跟你說件氣人的事，我前幾天試一把新弓，拉到一半弓弦差點彈到手背，師傅還笑我太心急。我就覺得，練武哪有不磕不碰的？換作是你，遇到老是卡住的新東西，會硬拚到底，還是乖乖聽師傅的慢慢來？",
+          "choices": [
+            { "id": "a", "choiceKey": "letter.sun_shangxiang.02.choice.a", "choiceZh": "先聽師傅的，穩紮穩打", "reactKey": "letter.sun_shangxiang.02.react.a", "reactZh": "行吧，連你都這麼說，我這回就先忍兩天，照規矩練基本功。" },
+            { "id": "b", "choiceKey": "letter.sun_shangxiang.02.choice.b", "choiceZh": "多試幾次，總會摸出門道", "reactKey": "letter.sun_shangxiang.02.react.b", "reactZh": "哈哈，我就知道你懂我！多拉幾回手自然就記住了。" },
+            { "id": "c", "choiceKey": "letter.sun_shangxiang.02.choice.c", "choiceZh": "先吃點甜的消消氣再練", "reactKey": "letter.sun_shangxiang.02.react.c", "reactZh": "這法子好！我立刻去買了塊桂花糕，吃完果然順手多了。" }
+          ]
+        },
+        {
+          "letterNo": 3,
+          "emojiCount": 1,
+          "bodyKey": "letter.sun_shangxiang.03.body",
+          "bodyZh": "{prevReplyLine} 對了，你上次送的「{lastGift}」我超喜歡，回府就拿去跟侍女炫耀了一圈！老實說，你平常看著挺斯文的，挑起東西來倒是很合我胃口。你該不會偷偷打聽過我喜歡什麼吧？{wink}",
+          "choices": [
+            { "id": "a", "choiceKey": "letter.sun_shangxiang.03.choice.a", "choiceZh": "確實有稍微留心過", "reactKey": "letter.sun_shangxiang.03.react.a", "reactZh": "哇，原來你這麼細心！那下次換我給你挑個厲害的回禮。{sparkle}" },
+            { "id": "b", "choiceKey": "letter.sun_shangxiang.03.choice.b", "choiceZh": "瞎蒙的，碰巧合妳心意", "reactKey": "letter.sun_shangxiang.03.react.b", "reactZh": "少來，哪有瞎蒙還蒙得這麼準的，我才不信！{wink}" },
+            { "id": "c", "choiceKey": "letter.sun_shangxiang.03.choice.c", "choiceZh": "看妳平常的樣子就猜得到", "reactKey": "letter.sun_shangxiang.03.react.c", "reactZh": "有那麼好猜嗎？算了，好懂總比藏著掖著痛快！{smile}" }
+          ]
+        },
+        {
+          "letterNo": 4,
+          "emojiCount": 1,
+          "bodyKey": "letter.sun_shangxiang.04.body",
+          "bodyZh": "{prevReplyLine} 最近城裡大街越來越熱鬧，我每次路過都要被點心攤香得走不動路。不過我哥老說我出門太顯眼，不讓我亂逛。你最常在什麼時候去大街晃？下次說不定咱們能正好碰上！{sparkle}",
+          "choices": [
+            { "id": "a", "choiceKey": "letter.sun_shangxiang.04.choice.a", "choiceZh": "一大早去買熱早點", "reactKey": "letter.sun_shangxiang.04.react.a", "reactZh": "好主意！一大早人少，我戴頂斗笠溜出去剛剛好。{wink}" },
+            { "id": "b", "choiceKey": "letter.sun_shangxiang.04.choice.b", "choiceZh": "中午最熱鬧的時候去湊熱鬧", "reactKey": "letter.sun_shangxiang.04.react.b", "reactZh": "正合我意，人多才好玩，買完零嘴還能順便看雜耍！{sparkle}" },
+            { "id": "c", "choiceKey": "letter.sun_shangxiang.04.choice.c", "choiceZh": "傍晚收攤前去撿便宜", "reactKey": "letter.sun_shangxiang.04.react.c", "reactZh": "原來你這麼會過日子，下次帶我一起去見識見識！{smile}" }
+          ]
+        },
+        {
+          "letterNo": 5,
+          "emojiCount": 2,
+          "bodyKey": "letter.sun_shangxiang.05.body",
+          "bodyZh": "{prevReplyLine} 昨天我幫府裡小丫頭修壞掉的風箏，結果越修越歪，最後直接買了個新的賠她。{sweat} 哎，看來我還是比較適合拿弓，不適合幹細活。你說實話，我是不是太毛躁了一點？{smile}",
+          "choices": [
+            { "id": "a", "choiceKey": "letter.sun_shangxiang.05.choice.a", "choiceZh": "爽快俐落，這不算毛躁", "reactKey": "letter.sun_shangxiang.05.react.a", "reactZh": "還是你會說話！聽完這句，我明天練弓都有勁了。{sparkle}" },
+            { "id": "b", "choiceKey": "letter.sun_shangxiang.05.choice.b", "choiceZh": "細活交給別人，妳負責帥就好", "reactKey": "letter.sun_shangxiang.05.react.b", "reactZh": "這分工太合理了，以後修風箏這種事我就直接推給你！{wink}" },
+            { "id": "c", "choiceKey": "letter.sun_shangxiang.05.choice.c", "choiceZh": "偶爾慢半拍也挺好的", "reactKey": "letter.sun_shangxiang.05.react.c", "reactZh": "好吧好吧，我試著慢半拍……但最多只能慢半拍喔！{sweat}" }
+          ]
+        },
+        {
+          "letterNo": 6,
+          "emojiCount": 2,
+          "bodyKey": "letter.sun_shangxiang.06.body",
+          "bodyZh": "{prevReplyLine} 剛才寫信寫到一半，我順手在紙角畫了個笑臉，侍女湊過來看，問我這小圈圈加兩點是哪裡學的暗號。{think} 我愣了一下，還真想不起來誰教過我，總覺得以前天天這樣畫。你看了應該不會覺得奇怪吧？{wink}",
+          "choices": [
+            { "id": "a", "choiceKey": "letter.sun_shangxiang.06.choice.a", "choiceZh": "不會，挺生動可愛的", "reactKey": "letter.sun_shangxiang.06.react.a", "reactZh": "我就知道你看得懂！以後我每封信都多畫幾個。{sparkle}" },
+            { "id": "b", "choiceKey": "letter.sun_shangxiang.06.choice.b", "choiceZh": "我也覺得這記號莫名眼熟", "reactKey": "letter.sun_shangxiang.06.react.b", "reactZh": "對吧對吧！我就說不是我胡思亂想，咱們還挺有默契的！{wink}" },
+            { "id": "c", "choiceKey": "letter.sun_shangxiang.06.choice.c", "choiceZh": "下次教我畫幾個新的", "reactKey": "letter.sun_shangxiang.06.react.c", "reactZh": "沒問題，我腦子裡還冒出好幾個怪表情，下回全畫給你看！{smile}" }
+          ]
+        }
+      ]
+    }
+  ]
+}
