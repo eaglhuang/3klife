@@ -1,0 +1,71 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 6a0c339fda..6193ff5f42 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -9925,7 +9925,7 @@ export class GameSession implements AcademyRecordPort {
+     }
+ 
+     /**
+-     * 季末民心與人口結算（PROG-2-9138）：糧草足夠 +1／糧荒 −5（沿用季末缺糧門檻），上季完成外交任務 +2；
++     * 季末民心與人口結算（PROG-2-9138）：糧草足夠 +3／糧荒 −5（沿用季末缺糧門檻），上季完成外交任務 +2；
+      * 民心夾在 0～100 後，人口依新民心成長（上限依太守府等級）。開倉賑濟 +15 已在大廳任務結算時入帳。
+      */
+     private _settleCityEconomySeason(previousSeason: number, foodShortage: boolean): void {
+diff --git a/assets/scripts/core/systems/CityEconomy.ts b/assets/scripts/core/systems/CityEconomy.ts
+index 290ddeeec8..336899930e 100644
+--- a/assets/scripts/core/systems/CityEconomy.ts
++++ b/assets/scripts/core/systems/CityEconomy.ts
+@@ -41,7 +41,7 @@ export const DEFENSE_ROUT_POPULATION_LOSS = 0.03;
+ 
+ /** 每季民心變動 */
+ export const MORALE_DELTA = Object.freeze({
+-    foodEnough: 1,
++    foodEnough: 3,
+     diplomacyDone: 2,
+     foodShortage: -5,
+     defenseDefeat: -3,
+diff --git "a/docs/\351\201\212\346\210\262\350\246\217\346\240\274\346\226\207\344\273\266/\347\263\273\347\265\261\350\246\217\346\240\274\346\233\270/\351\240\230\345\234\260\346\262\273\347\220\206\347\263\273\347\265\261.md" "b/docs/\351\201\212\346\210\262\350\246\217\346\240\274\346\226\207\344\273\266/\347\263\273\347\265\261\350\246\217\346\240\274\346\233\270/\351\240\230\345\234\260\346\262\273\347\220\206\347\263\273\347\265\261.md"
+index 09a355c5d0..341761e94d 100644
+--- "a/docs/\351\201\212\346\210\262\350\246\217\346\240\274\346\226\207\344\273\266/\347\263\273\347\265\261\350\246\217\346\240\274\346\233\270/\351\240\230\345\234\260\346\262\273\347\220\206\347\263\273\347\265\261.md"
++++ "b/docs/\351\201\212\346\210\262\350\246\217\346\240\274\346\226\207\344\273\266/\347\263\273\347\265\261\350\246\217\346\240\274\346\233\270/\351\240\230\345\234\260\346\262\273\347\220\206\347\263\273\347\265\261.md"
+@@ -15,7 +15,7 @@
+ > 2. **人口紅利**：紅利率＝min(30%, 人口÷400000×(0.7＋民心÷200))，作用於黃金與糧草產出（紅利量＝基礎值×紅利率，無條件捨去）；太守府的「人口紅利」列顯示真實值，並於換季時以結算前的人口與民心入帳。
+ > 3. **政策修正**：這一列保留，固定顯示 +0，不接其他來源。
+ > 4. **人口成長**：每季成長率＝(民心−40)÷2000（民心低於 40 會流失）；人口上限＝100000＋50000×(太守府等級−1)；守城大敗人口 −3%。初始人口 80000。
+-> 5. **民心**：獨立存檔值，初始 60，範圍 0～100。每季結算：糧草足夠 +1、糧荒 −5（以季末缺糧門檻判定）、上季完成外交任務 +2；守城戰敗 −3；開倉賑濟貧民任務完成 +15。不再用名聲換算。舊存檔沒有欄位時民心補 60，人口以舊暫定算法（80000＋1500×季數）的當下值補上。
++> 5. **民心**：獨立存檔值，初始 60，範圍 0～100。每季結算：糧草足夠 +3、糧荒 −5（以季末缺糧門檻判定）、上季完成外交任務 +2；守城戰敗 −3；開倉賑濟貧民任務完成 +15。不再用名聲換算。舊存檔沒有欄位時民心補 60，人口以舊暫定算法（80000＋1500×季數）的當下值補上。
+ >
+ > 6. **入帳時點**：商業任務黃金於選任務當下入帳，換季只補人口紅利；糧荒＝季末糧草低於 50。太守府黃金卡標示「基礎值（已入帳）」「人口紅利（換季入帳）」，糧草卡不加。
+ >
+diff --git a/tests/CityEconomy.test.ts b/tests/CityEconomy.test.ts
+index bd2e2e8b7f..02ed0e19ea 100644
+--- a/tests/CityEconomy.test.ts
++++ b/tests/CityEconomy.test.ts
+@@ -113,14 +113,23 @@ export function createCityEconomySuite(): TestSuite {
+         assert.equals('總計 240', view.goldCard.totalText);
+     });
+ 
+-    suite.test('季結：糧草足夠民心 +1，上季外交任務再 +2，人口依新民心成長', async () => {
++    suite.test('季結：糧草足夠民心 +3，上季外交任務再 +2，人口依新民心成長', async () => {
+         const session = newSession();
+         await session.chooseDomesticTask('diplomacy');
+         await session.advanceSeason();
+-        assert.equals(63, session.cityMorale);
+-        assert.equals(Math.floor(80000 * (1 + 23 / 2000) + 1e-9), session.cityPopulation);
++        assert.equals(65, session.cityMorale);
++        assert.equals(Math.floor(80000 * (1 + 25 / 2000) + 1e-9), session.cityPopulation);
+         await session.advanceSeason();
+-        assert.equals(64, session.cityMorale, '沒選外交只有糧草足夠 +1');
++        assert.equals(68, session.cityMorale, '沒選外交只有糧草足夠 +3');
++    });
++
++    suite.test('季結：自然回升每季 +3，民心頂 100 時夾在 100 不溢出', async () => {
++        const session = newSession();
++        (session as unknown as { _cityEconomy: { population: number; morale: number } })._cityEconomy = { population: 80000, morale: 98 };
++        await session.advanceSeason();
++        assert.equals(100, session.cityMorale, '98 +3 夾在 100');
++        await session.advanceSeason();
++        assert.equals(100, session.cityMorale, '已滿 100 再結算仍為 100');
+     });
+ 
+     suite.test('季結：糧荒民心 −5，民心低於 40 人口流失', async () => {
