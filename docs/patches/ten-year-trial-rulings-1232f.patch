@@ -1,0 +1,261 @@
+diff --git a/assets/resources/data/ten-year-trial.json b/assets/resources/data/ten-year-trial.json
+index c2306ba296..7fe59345eb 100644
+--- a/assets/resources/data/ten-year-trial.json
++++ b/assets/resources/data/ten-year-trial.json
+@@ -21,8 +21,8 @@
+     "岔路落點：兩個岔路格分別位於第 2 彎（第 8 格）與第 3 彎（第 15 格）。",
+     "分岔段格類型（險路：事件、寶物、屬性；穩路：屬性、風景、屬性、事件、屬性）為本版自訂，規格未指定。",
+     "終點三選一的屬性加點 5／7／10 為本版自訂（規格只寫「+5~+10」，選項文案與數值由設定補完）。",
+-    "試煉格以主五維中較高者判定（規格寫「對應五維」未指明）；成功率 = clamp(105 + 五維, 105, 255) / 300，即 0.35 + 五維 ÷ 300。",
+-    "機緣格「得 1 張控籤符」未指定是哪一種，本版三種均等抽選。機緣格另有「回補」15%，每趟限 1 次，超過時改為再走一次（本版自訂）。",
++    "試煉格用該路主屬性（主五維第一項，隊長暫定，待送裁）；成功率 = clamp(105 + 五維, 105, 255) / 300，即 0.35 + 五維 ÷ 300。",
++    "機緣格得控籤符機率暫用 §16 的 5%（§6.5 寫 25%，待送裁；多出的 20% 併入再走一次）。得哪一種未指定，本版三種均等抽選。機緣格另有「回補」15%，每趟限 1 次，超過時改為再走一次（本版自訂）。",
+     "險路的屬性格以 riskyTierWeights 抽檔；險路事件的「搏」失敗機率 +10%（規格寫在險路段落，本版理解為僅限險路上的事件格）。",
+     "事件格「搏」的「各 15% 額外抽一件寶物」本版解釋為：搏的結果之外另有一次獨立 15% 寶物判定。",
+     "專長標籤：規格要求每格帶專長標籤，但未給各格標籤；本版在獲得屬性時於該路兩個專長中隨機擇一。",
+@@ -148,8 +148,8 @@
+     }
+   ],
+   "chance": {
+-    "rerollWeight": 60,
+-    "controlItemWeight": 25,
++    "rerollWeight": 80,
++    "controlItemWeight": 5,
+     "refundWeight": 15,
+     "refundPerTripMax": 1
+   },
+diff --git a/assets/scripts/core/systems/TenYearTrialEngine.ts b/assets/scripts/core/systems/TenYearTrialEngine.ts
+index fc43cf56de..054e116c65 100644
+--- a/assets/scripts/core/systems/TenYearTrialEngine.ts
++++ b/assets/scripts/core/systems/TenYearTrialEngine.ts
+@@ -315,9 +315,10 @@ function resolveChance(config: TenYearTrialConfig, s: TrialState, rng: Determini
+ 
+ function resolveTrial(config: TenYearTrialConfig, s: TrialState, rng: DeterministicRngSession, effects: TrialEffect[]): void {
+     const stats = config.paths[s.path].mainStats;
+-    const best = Math.max(s.childStats[stats[0]], s.childStats[stats[1]]);
++    // 試煉用該路主屬性（mainStats 第一項）
++    const main = s.childStats[stats[0]];
+     const t = config.trial;
+-    const num = Math.min(t.maxNumerator, Math.max(t.minNumerator, t.baseNumerator + best));
++    const num = Math.min(t.maxNumerator, Math.max(t.minNumerator, t.baseNumerator + main));
+     const success = rng.chance(num, t.denominator, 'trial.check');
+     effects.push({ kind: 'trialResult', success, checkNumerator: num, denominator: t.denominator });
+     if (success) {
+diff --git a/assets/scripts/ui/core/TenYearTrialPage.ts b/assets/scripts/ui/core/TenYearTrialPage.ts
+index 8698239ecb..eebd6eaa1a 100644
+--- a/assets/scripts/ui/core/TenYearTrialPage.ts
++++ b/assets/scripts/ui/core/TenYearTrialPage.ts
+@@ -148,6 +148,8 @@ export function mountTenYearTrialPage(parent: Node, deps: TenYearTrialPageDeps):
+         } else if (st.phase === 'event') {
+             const ev = config.paths[st.path].events.find((e) => e.id === st.pendingEventId);
+             if (ev) {
++                // 事件與終點文案是資料檔占位稿，畫面標明，避免當成正式文案
++                text(host, 'DraftMark', draftMark(), row(uiPx(24)), uiPx(24), 14, false);
+                 text(host, 'EventTitle', ev.title, row(uiPx(32)), uiPx(32), 20, true);
+                 text(host, 'EventPrompt', ev.prompt, row(uiPx(40)), uiPx(40), 16, false);
+                 const y1 = row(uiPx(48));
+@@ -157,6 +159,7 @@ export function mountTenYearTrialPage(parent: Node, deps: TenYearTrialPageDeps):
+             }
+         } else if (st.phase === 'ending') {
+             const e = config.paths[st.path].ending;
++            text(host, 'DraftMark', draftMark(), row(uiPx(24)), uiPx(24), 14, false);
+             text(host, 'EndPrompt', e.prompt, row(uiPx(40)), uiPx(40), 16, true);
+             e.options.forEach((opt, i) => {
+                 const y = row(uiPx(48));
+@@ -168,6 +171,8 @@ export function mountTenYearTrialPage(parent: Node, deps: TenYearTrialPageDeps):
+         uiScrollSize(list, { x: 0, y: 0, w: width, h: height }, used);
+     };
+ 
++    const draftMark = (): string => t('ui.tenYearTrial.draft', '（文案未定）');
++
+     const renderBoard = (host: Node, st: TrialState, row: (h: number) => number): void => {
+         const h = uiPx(22);
+         text(host, 'BoardTitle', t('ui.tenYearTrial.board', '盤面（由起點往終點）'), row(uiPx(28)), uiPx(28), 16, true);
+@@ -190,10 +195,6 @@ export function mountTenYearTrialPage(parent: Node, deps: TenYearTrialPageDeps):
+         for (const s of TRIAL_STATS) {
+             text(host, `Stat_${s}`, `${config.statNames[s]}：${st.childStats[s]}`, row(uiPx(24)), uiPx(24), 14, false);
+         }
+-        for (const key of Object.keys(st.specialties)) {
+-            if (st.specialties[key] <= 0) continue;
+-            text(host, `Sp_${key}`, `${config.specialty.names[key]}：${st.specialties[key]}`, row(uiPx(24)), uiPx(24), 14, false);
+-        }
+         const names = st.treasures.map((id) => {
+             for (const p of TRIAL_ROUTE_IDS) {
+                 const hit = config.paths[p].treasures.find((tr) => tr.id === id);
+diff --git a/i18n-requests/1228-c-trial.json b/i18n-requests/1228-c-trial.json
+index d46fd80502..28b1e4b375 100644
+--- a/i18n-requests/1228-c-trial.json
++++ b/i18n-requests/1228-c-trial.json
+@@ -1,25 +1,152 @@
+ {
+   "task": "十歲歷練預覽畫面（?trialPath=1）：選路、抽籤走步、岔路、事件、終點與結果",
+   "requests": [
+-    { "key": "ui.tenYearTrial.title", "zhTW": "子嗣十歲歷練", "screen": "十歲歷練彈窗標題", "maxWidth": 12, "note": "十歲歷練畫面文字" },
+-    { "key": "ui.tenYearTrial.already", "zhTW": "本場已歷練過，每名孩子每場遊戲只能一趟。", "screen": "十歲歷練：已歷練過", "maxWidth": 30, "note": "十歲歷練畫面文字" },
+-    { "key": "ui.tenYearTrial.pick_route", "zhTW": "選一條路線", "screen": "十歲歷練：選路", "maxWidth": 10, "note": "十歲歷練畫面文字" },
+-    { "key": "ui.tenYearTrial.turn", "zhTW": "第 {0} 回合", "screen": "十歲歷練：抽籤走步", "maxWidth": 10, "note": "{0} 為回合數" },
+-    { "key": "ui.tenYearTrial.cell", "zhTW": "目前在", "screen": "十歲歷練：抽籤走步", "maxWidth": 4, "note": "後接格子種類名" },
+-    { "key": "ui.tenYearTrial.roll_hint", "zhTW": "每回合抽一支籤，依籤上的步數前進。", "screen": "十歲歷練：抽籤走步", "maxWidth": 30, "note": "十歲歷練畫面文字" },
+-    { "key": "ui.tenYearTrial.roll", "zhTW": "抽籤走步", "screen": "十歲歷練：抽籤鈕", "maxWidth": 8, "note": "十歲歷練畫面文字" },
+-    { "key": "ui.tenYearTrial.fix_steps", "zhTW": "定籤：走 {0} 步", "screen": "十歲歷練：控籤符選步數", "maxWidth": 12, "note": "{0} 為步數" },
+-    { "key": "ui.tenYearTrial.back", "zhTW": "返回", "screen": "十歲歷練：控籤符選步數", "maxWidth": 4, "note": "十歲歷練畫面文字" },
+-    { "key": "ui.tenYearTrial.board", "zhTW": "盤面（由起點往終點）", "screen": "十歲歷練：盤面列表", "maxWidth": 14, "note": "十歲歷練畫面文字" },
+-    { "key": "ui.tenYearTrial.fork", "zhTW": "岔路口：走險路（高報酬、有風險）或穩路（穩定）。", "screen": "十歲歷練：岔路", "maxWidth": 36, "note": "十歲歷練畫面文字" },
+-    { "key": "ui.tenYearTrial.risky", "zhTW": "險路（3 格）", "screen": "十歲歷練：岔路", "maxWidth": 10, "note": "十歲歷練畫面文字" },
+-    { "key": "ui.tenYearTrial.safe", "zhTW": "穩路（5 格）", "screen": "十歲歷練：岔路", "maxWidth": 10, "note": "十歲歷練畫面文字" },
+-    { "key": "ui.tenYearTrial.grade", "zhTW": "評級", "screen": "十歲歷練：結果標題", "maxWidth": 4, "note": "十歲歷練畫面文字" },
+-    { "key": "ui.tenYearTrial.treasures", "zhTW": "寶物", "screen": "十歲歷練：結果", "maxWidth": 4, "note": "十歲歷練畫面文字" },
+-    { "key": "ui.tenYearTrial.none", "zhTW": "無", "screen": "十歲歷練：結果", "maxWidth": 2, "note": "十歲歷練畫面文字" },
+-    { "key": "ui.tenYearTrial.scope", "zhTW": "本次開遊戲有效，尚未寫入存檔。", "screen": "十歲歷練：結果", "maxWidth": 30, "note": "十歲歷練畫面文字" },
+-    { "key": "ui.tenYearTrial.close", "zhTW": "收下並關閉", "screen": "十歲歷練：結果關閉鈕", "maxWidth": 8, "note": "十歲歷練畫面文字" },
+-    { "key": "ui.tenYearTrial.start_fail", "zhTW": "無法開始，請稍後再試。", "screen": "十歲歷練：開始失敗", "maxWidth": 20, "note": "十歲歷練畫面文字" },
+-    { "key": "ui.tenYearTrial.blocked", "zhTW": "現在不能這樣做。", "screen": "十歲歷練：動作被擋", "maxWidth": 12, "note": "十歲歷練畫面文字" }
++    {
++      "key": "ui.tenYearTrial.title",
++      "zhTW": "子嗣十歲歷練",
++      "screen": "十歲歷練彈窗標題",
++      "maxWidth": 12,
++      "note": "十歲歷練畫面文字"
++    },
++    {
++      "key": "ui.tenYearTrial.already",
++      "zhTW": "本場已歷練過，每名孩子每場遊戲只能一趟。",
++      "screen": "十歲歷練：已歷練過",
++      "maxWidth": 30,
++      "note": "十歲歷練畫面文字"
++    },
++    {
++      "key": "ui.tenYearTrial.pick_route",
++      "zhTW": "選一條路線",
++      "screen": "十歲歷練：選路",
++      "maxWidth": 10,
++      "note": "十歲歷練畫面文字"
++    },
++    {
++      "key": "ui.tenYearTrial.turn",
++      "zhTW": "第 {0} 回合",
++      "screen": "十歲歷練：抽籤走步",
++      "maxWidth": 10,
++      "note": "{0} 為回合數"
++    },
++    {
++      "key": "ui.tenYearTrial.cell",
++      "zhTW": "目前在",
++      "screen": "十歲歷練：抽籤走步",
++      "maxWidth": 4,
++      "note": "後接格子種類名"
++    },
++    {
++      "key": "ui.tenYearTrial.roll_hint",
++      "zhTW": "每回合抽一支籤，依籤上的步數前進。",
++      "screen": "十歲歷練：抽籤走步",
++      "maxWidth": 30,
++      "note": "十歲歷練畫面文字"
++    },
++    {
++      "key": "ui.tenYearTrial.roll",
++      "zhTW": "抽籤走步",
++      "screen": "十歲歷練：抽籤鈕",
++      "maxWidth": 8,
++      "note": "十歲歷練畫面文字"
++    },
++    {
++      "key": "ui.tenYearTrial.fix_steps",
++      "zhTW": "定籤：走 {0} 步",
++      "screen": "十歲歷練：控籤符選步數",
++      "maxWidth": 12,
++      "note": "{0} 為步數"
++    },
++    {
++      "key": "ui.tenYearTrial.back",
++      "zhTW": "返回",
++      "screen": "十歲歷練：控籤符選步數",
++      "maxWidth": 4,
++      "note": "十歲歷練畫面文字"
++    },
++    {
++      "key": "ui.tenYearTrial.board",
++      "zhTW": "盤面（由起點往終點）",
++      "screen": "十歲歷練：盤面列表",
++      "maxWidth": 14,
++      "note": "十歲歷練畫面文字"
++    },
++    {
++      "key": "ui.tenYearTrial.fork",
++      "zhTW": "岔路口：走險路（高報酬、有風險）或穩路（穩定）。",
++      "screen": "十歲歷練：岔路",
++      "maxWidth": 36,
++      "note": "十歲歷練畫面文字"
++    },
++    {
++      "key": "ui.tenYearTrial.risky",
++      "zhTW": "險路（3 格）",
++      "screen": "十歲歷練：岔路",
++      "maxWidth": 10,
++      "note": "十歲歷練畫面文字"
++    },
++    {
++      "key": "ui.tenYearTrial.safe",
++      "zhTW": "穩路（5 格）",
++      "screen": "十歲歷練：岔路",
++      "maxWidth": 10,
++      "note": "十歲歷練畫面文字"
++    },
++    {
++      "key": "ui.tenYearTrial.grade",
++      "zhTW": "評級",
++      "screen": "十歲歷練：結果標題",
++      "maxWidth": 4,
++      "note": "十歲歷練畫面文字"
++    },
++    {
++      "key": "ui.tenYearTrial.treasures",
++      "zhTW": "寶物",
++      "screen": "十歲歷練：結果",
++      "maxWidth": 4,
++      "note": "十歲歷練畫面文字"
++    },
++    {
++      "key": "ui.tenYearTrial.none",
++      "zhTW": "無",
++      "screen": "十歲歷練：結果",
++      "maxWidth": 2,
++      "note": "十歲歷練畫面文字"
++    },
++    {
++      "key": "ui.tenYearTrial.scope",
++      "zhTW": "本次開遊戲有效，尚未寫入存檔。",
++      "screen": "十歲歷練：結果",
++      "maxWidth": 30,
++      "note": "十歲歷練畫面文字"
++    },
++    {
++      "key": "ui.tenYearTrial.close",
++      "zhTW": "收下並關閉",
++      "screen": "十歲歷練：結果關閉鈕",
++      "maxWidth": 8,
++      "note": "十歲歷練畫面文字"
++    },
++    {
++      "key": "ui.tenYearTrial.start_fail",
++      "zhTW": "無法開始，請稍後再試。",
++      "screen": "十歲歷練：開始失敗",
++      "maxWidth": 20,
++      "note": "十歲歷練畫面文字"
++    },
++    {
++      "key": "ui.tenYearTrial.blocked",
++      "zhTW": "現在不能這樣做。",
++      "screen": "十歲歷練：動作被擋",
++      "maxWidth": 12,
++      "note": "十歲歷練畫面文字"
++    },
++    {
++      "key": "ui.tenYearTrial.draft",
++      "zhTW": "（文案未定）",
++      "screen": "TenYearTrialPage",
++      "maxWidth": 10,
++      "note": "占位文案標示"
++    }
+   ]
+ }
