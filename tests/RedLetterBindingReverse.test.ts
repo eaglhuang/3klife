@@ -74,6 +74,25 @@ export function createRedLetterBindingReverseSuite(): TestSuite {
         assert.isTrue(hits > 0, '選 b 時應至少有一次接上 b 的反應句');
     });
 
+    suite.test('上一封沒有選項（或沒回答）→ 「我照你說的咬牙改到半夜」不可用：第 3 封不出現 b 的反應句', () => {
+        // 上一封沒有選項：遊戲端不會寫入 choice（answerRedLetter 必須有選項），等同沒回答
+        for (const hist of [[{ seq: 1 }, { seq: 2 }], [{ seq: 1 }, { seq: 2, choice: undefined }]] as RedLetterEntry[][]) {
+            for (let seed = 1; seed <= 30; seed++) {
+                const res = composeRedLetter({
+                    content,
+                    situation: situationFor(3),
+                    history: hist,
+                    recent: [],
+                    rng: makeRedLetterRng(seed * 97),
+                });
+                assert.isFalse(
+                    res.text.indexOf(REPLY_B) >= 0,
+                    `無選項（無 choice）卻出現 b 的反應句 seed=${seed}：${res.text.slice(0, 80)}`,
+                );
+            }
+        }
+    });
+
     return suite;
 }
 
