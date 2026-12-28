@@ -4,9 +4,11 @@ import { connectAmiPresence } from '../systems/AmiPresence';
 import { setAmiArrivalQuery } from '../systems/nurture/AcademyAmiRecap';
 import { installSmallGraphicsBuffers } from '../utils/GraphicsSmallBuffer';
 import { DEV, PREVIEW } from 'cc/env';
+import { saveGuardEnabled } from '../storage/SaveGuardFlag';
+import { createBackgroundSaver, requestPersistentStorage, type PersistResult } from '../services/SaveGuard';
 import { setTacticFallbackHost } from '../systems/TacticFallbackName';
 import { synergyTutorBonusOf } from '../systems/FamilySynergy';
-import { Node, sys } from "cc";
+import { Game, game, Node, sys } from "cc";
 import { AudioSystem } from "../systems/AudioSystem";
 import { BuffSystem } from "../systems/BuffSystem";
 import { MaterialSystem } from "../systems/MaterialSystem";
@@ -35,6 +37,7 @@ import { NpcMemoryAdapter } from "../dialogue/NpcMemoryAdapter";
 import { DialogueSystem } from "../dialogue/DialogueSystem";
 import { DIALOGUE_MOOD_RULES_JSON } from "../dialogue/DialogueContextBuilder";
 import { SceneManager } from "./SceneManager";
+import { SceneName } from "../config/Constants";
 import { GameManager } from "./GameManager";
 import { registerOutingBoxEffects } from "../outing/OutingBoxEffects";
 import { GameSession, GAME_SESSION_EVENTS, InMemoryRosterStore } from "./GameSession";
@@ -341,6 +344,7 @@ export class ServiceLoader {
         this.bindSaveStorage();
         this.wireCloudSave();
         this.wireServerLink();
+        this.wireSaveGuard();
 
         // 血統圖本身不依賴 cc，person-registry.json 由 ResourceManager 讀取
         BloodlineGraph.getInstance().setRegistryLoader(
@@ -543,6 +547,41 @@ export class ServiceLoader {
 
     private saveService: PlayerSaveService | null = null;
 
+    /** 存檔保護開關（?saveGuard=1，只在預覽模式） */
+    private get saveGuard(): boolean {
+        return saveGuardEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search);
+    }
+    /** 永久儲存申請結果；開關關閉或原生平台為 null */
+    public persistResult: Promise<PersistResult> | null = null;
+    private saveGuardWired = false;
+    private commandsRunning = 0;
+
+    /** 啟動時申請永久儲存，切背景（EVENT_HIDE／pagehide）立刻落盤 */
+    private wireSaveGuard(): void {
+        if (!this.saveGuard || this.saveGuardWired) return;
+        this.saveGuardWired = true;
+        const env = globalThis as { navigator?: { storage?: { persist?: () => Promise<boolean> } }; addEventListener?: (type: string, listener: () => void) => void };
+        if (!sys.isNative) this.persistResult = requestPersistentStorage(env.navigator?.storage, defaultKeyValueStore());
+        const flush = createBackgroundSaver(
+            () => !this.saveBlocked && this.commandsRunning === 0 && this.scene.getTargetScene().name !== SceneName.Battle && this.session.backgroundSaveReady,
+            () => this.session.save(),
+        );
+        const onHide = (): void => { void flush(); };
+        (game as unknown as { on?: (type: string, listener: () => void) => void }).on?.(Game?.EVENT_HIDE, onHide);
+        env.addEventListener?.('pagehide', onHide);
+    }
+
+    /** 命令執行到一半（扣款與入帳之間）不落盤；只在開關打開時包 */
+    private trackCommands(api: { cmd: (...args: any[]) => Promise<any> }): void {
+        const cmd = api.cmd.bind(api);
+        api.cmd = async (...args: any[]) => {
+            // 一般存檔本身不算（它進行中又有新進度時，切背景仍要再寫）
+            if (args[0] === 'save.write') return cmd(...args);
+            this.commandsRunning += 1;
+            try { return await cmd(...args); } finally { this.commandsRunning -= 1; }
+        };
+    }
+
     /** 這次開機是否接回了上次沒換完的那局（PROG-2-12456）；讀過一次存檔後才有結果，標題用來提示玩家 */
     public get saveReattached(): boolean {
         return this.saveService?.reattachedFromSwap() ?? false;
@@ -580,7 +619,7 @@ export class ServiceLoader {
         // 命令 outbox（PROG-2-11662）：B 級命令紀錄跟存檔同一次寫入；讀檔還原後紀錄序號接著往下編
         const outbox = new CommandOutbox();
         this.commandOutbox = outbox;
-        const saveService = new PlayerSaveService(storageAdapter);
+        const saveService = new PlayerSaveService(storageAdapter, undefined, this.saveGuard);
         this.saveService = saveService;
         // 封鎖中的分頁（讀檔失敗、另一分頁較新）：名冊快取、同步紀錄、附屬鍵一起停寫
         PlayerRosterService.setWriteBlock(() => saveService.rosterBlocked);
@@ -600,6 +639,7 @@ export class ServiceLoader {
         });
         // 領獎：入帳和「已領」紀錄同一筆存檔
         holdSavesOnRewardCommands(this.localApi.api, () => this.session);
+        if (this.saveGuard) this.trackCommands(this.localApi.api as unknown as { cmd: (...args: any[]) => Promise<any> });
         // 重新開始／還原上一局（PROG-2-12361）：畫面走 save.restart* 命令，備份與清除由同一個存檔服務執行
         this.localApi.setSaveRestartHost(saveService);
         this.localApi.setWallet(this.routedWallet());

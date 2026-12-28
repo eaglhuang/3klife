@@ -71,6 +71,8 @@ import { normalizeMercenaryBundle, type MercenarySaveBundle } from '../systems/M
 import type { GeneralConfig } from '../models/GeneralUnit';
 import type { DataStorageAdapter } from '../storage/DataStorageAdapter';
 import { isQuotaError } from '../storage/DataStorageAdapter';
+import { pickSlot, planSlotWrite } from '../storage/SaveSlotPair';
+import { saveChecksum } from './PlayerSaveExport';
 import { GameClock, GameTimeState } from '../systems/GameClock';
 import type { NurtureState } from './NurtureService';
 import { normalizeItemMeta, type ItemMeta } from '../../shared/item/ItemRules';
@@ -197,6 +199,8 @@ export const PLAYER_SAVE_LOADFAIL_PREV_SUFFIX = '.loadfail.prev';
 export const PLAYER_SAVE_LOADFAIL_BEST_SUFFIX = '.loadfail.best';
 /** 「還原上一局」覆蓋前，現在這份的原樣備份（鍵名 player.save.prerestore）：只留最近一份 */
 export const PLAYER_SAVE_PRERESTORE_SUFFIX = '.prerestore';
+/** saveGuard 開關的雙份輪流寫槽位後綴 */
+export const PLAYER_SAVE_SLOT_SUFFIXES: readonly string[] = ['.slot.a', '.slot.b'];
 /** 跟著主檔一起備份、重新開始時一起清掉的相關資料鍵（只含本遊戲的存檔資料，不含音量語言等設定） */
 export const PLAYER_SAVE_COMPANION_KEYS: readonly string[] = ['generals_active', 'generals_active_ids', 'rollup_history', 'sync.action-log', 'sync.meta'];
 /** deck 為後加的選填欄位（讀舊檔補 []），所以版本維持 1，不讓既有存檔失效 */
@@ -1281,7 +1285,8 @@ export class PlayerSaveService {
     private _replaced = false;
     private _writing: Promise<unknown> = Promise.resolve();
 
-    constructor(private readonly _adapter: DataStorageAdapter, private readonly _key: string = PLAYER_SAVE_KEY) {}
+    /** guard＝saveGuard 開關：另存雙份＋檢查碼；主檔照舊寫最新，關掉開關仍讀得到 */
+    constructor(private readonly _adapter: DataStorageAdapter, private readonly _key: string = PLAYER_SAVE_KEY, private readonly _guard: boolean = false) {}
 
     public get adapterName(): string {
         return this._adapter.adapterName;
@@ -1366,12 +1371,114 @@ export class PlayerSaveService {
             if (this._staleTab) throw new Error('[PlayerSaveService] 另一個分頁有較新的進度，已停止存檔');
             try {
                 await this._writeMain(snapshot, saveRev, this._seenRev);
-                return;
+                break;
             } catch (error) {
+                // 雙份只是多一層保險：空間不夠時先讓出來
+                // 開過再關留下的槽也要讓，否則會先刪到玩家的另存副本
+                if (isQuotaError(error) && await this._freeSlots()) continue;
                 // 另存副本佔的空間不可讓正常存檔寫不進去
                 if (!isQuotaError(error) || !(await this._dropOldestCopy())) throw error;
             }
         }
+        if (this._guard) await this._writeSlot(snapshot, saveRev ?? this._seenRev);
+    }
+
+    private get _slotKeys(): string[] {
+        return PLAYER_SAVE_SLOT_SUFFIXES.map((suffix) => `${this._key}${suffix}`);
+    }
+
+    private async _readSlots(): Promise<{ a: unknown; b: unknown }> {
+        const [a, b] = this._slotKeys;
+        return { a: await this._adapter.get<unknown>(a), b: await this._adapter.get<unknown>(b) };
+    }
+
+    /** 主檔寫成功後才寫一格；任何失敗都不影響這次存檔 */
+    private async _writeSlot(snapshot: PlayerSaveSnapshot, written: number | null): Promise<void> {
+        try {
+            // 版本戳用本分頁那次寫入的：中間被別的分頁寫過就整筆不寫
+            const rev = written ?? revOf(await this._adapter.get<unknown>(this._revKey));
+            // over＝此刻備份的指紋：讀檔時備份沒變過，就知道這槽比它新（匯入舊檔時 savedAt 不可靠）
+            const over = await this._backupMark();
+            const payload = JSON.stringify({ rev, over, save: validatePlayerSaveSnapshot(snapshot) });
+            const plan = planSlotWrite(await this._readSlots(), payload);
+            const key = this._slotKeys[plan.slot === 'a' ? 0 : 1];
+            await this._adapter.setIfMatches(this._revKey, (current) => revOf(current) === rev, [[key, plan.record]]);
+        } catch (error) {
+            console.warn('[PlayerSaveService] 備份槽沒寫成（主檔已存好）', error);
+        }
+    }
+
+    private async _backupMark(): Promise<string> {
+        return saveChecksum(comparable((await this._adapter.get<unknown>(this._backupKey)) ?? null));
+    }
+
+    /** 為別的寫入讓出槽：只在主檔完好時清，主檔壞掉時槽可能是唯一的好檔 */
+    private async _freeSlots(): Promise<boolean> {
+        try {
+            const main = await this._adapter.get<unknown>(this._key);
+            return main !== null && this._isValid(main) && await this._dropSlots();
+        } catch {
+            return false;
+        }
+    }
+
+    /** 清掉雙份槽；有清到東西回 true */
+    private async _dropSlots(): Promise<boolean> {
+        let dropped = false;
+        for (const key of this._slotKeys) {
+            if ((await this._adapter.get<unknown>(key)) === null) continue;
+            await this._adapter.delete(key);
+            dropped = true;
+        }
+        return dropped;
+    }
+
+    /**
+     * 版本戳等於目前值的最新好槽才可用（落後的可能是重新開始前的舊局）。
+     * orphan＝主檔與備份都沒有：版本戳對不上也要用（版本戳鍵可能單獨遺失），
+     * 只有存檔時間不晚於「重新開始／還原」備份時間的槽算舊局。
+     * damaged＝有槽寫過但驗不過：主檔與備份都沒有時不可當新玩家。
+     */
+    private async _pickGuardSlot(orphan: boolean): Promise<{ snapshot: PlayerSaveSnapshot | null; newerThanBackup: boolean; damaged: boolean }> {
+        const slots = await this._readSlots();
+        let damaged = [slots.a, slots.b].some((raw) => pickSlot({ a: raw, b: null }).state === 'both-bad');
+        const none = { snapshot: null, newerThanBackup: false };
+        const best = pickSlot(slots).record;
+        if (!best) return { ...none, damaged };
+        try {
+            const { rev, over, save } = JSON.parse(best.payload) as { rev: number; over?: string; save: unknown };
+            const snapshot = validatePlayerSaveSnapshot(save);
+            if (rev !== revOf(await this._adapter.get<unknown>(this._revKey))) {
+                if (!orphan) return { ...none, damaged };
+                const restart = await this._readEnvelope(this._restartKey);
+                if (restart && restart !== 'BAD' && Date.parse(snapshot.savedAt) <= restart.savedAt) return { ...none, damaged };
+            }
+            return { snapshot, newerThanBackup: over === await this._backupMark(), damaged };
+        } catch {
+            damaged = true;
+            return { ...none, damaged };
+        }
+    }
+
+    /** 主檔讀得到就用主檔；否則在備份與雙份槽之間取較新的 */
+    private async _readGuarded(): Promise<PlayerSaveSnapshot | null> {
+        let main: PlayerSaveSnapshot | null = null;
+        let failure: unknown = null;
+        try {
+            main = await this._readPlain();
+        } catch (error) {
+            failure = error;
+        }
+        if (main && !this._lastLoadRecoveredFromBackup) return main;
+        const slot = await this._pickGuardSlot(!main && !failure);
+        if (slot.snapshot && (!main || slot.newerThanBackup || Date.parse(slot.snapshot.savedAt) >= Date.parse(main.savedAt))) {
+            this._lastLoadRecoveredFromBackup = true;
+            return slot.snapshot;
+        }
+        if (main) return main;
+        if (failure) throw failure;
+        if (slot.damaged) throw new Error('[PlayerSaveService] 存檔備份損壞，不可當成新玩家');
+        return null;
     }
 
     /** 清掉一份另存副本：進度最少的先清，同進度清最舊；沒有可清的回 false。只在正常存檔時用（讀檔失敗中不會走到這裡） */
@@ -1430,7 +1537,11 @@ export class PlayerSaveService {
         return snapshot;
     }
 
-    private async _readMain(): Promise<PlayerSaveSnapshot | null> {
+    private _readMain(): Promise<PlayerSaveSnapshot | null> {
+        return this._guard ? this._readGuarded() : this._readPlain();
+    }
+
+    private async _readPlain(): Promise<PlayerSaveSnapshot | null> {
         this._lastLoadRecoveredFromBackup = false;
         const raw = await this._adapter.get<unknown>(this._key);
         if (raw === null) {
@@ -1504,15 +1615,31 @@ export class PlayerSaveService {
         try {
             await this._adapter.init();
             const entries: Record<string, unknown> = {};
-            for (const key of [this._key, this._backupKey]) entries[key] = (await this._adapter.get<unknown>(key)) ?? null;
-            if (entries[this._key] === null && entries[this._backupKey] === null) return true;
+            const saveKeys = [this._key, this._backupKey];
+            for (const key of saveKeys) entries[key] = (await this._adapter.get<unknown>(key)) ?? null;
+            // 主檔與備份都不能用時才連雙份槽一起另存（平常多存會讓另存副本更容易寫不下）
+            if (saveKeys.every((key) => entries[key] === null || !this._isValid(entries[key]))) {
+                for (const key of this._slotKeys) {
+                    const value = (await this._adapter.get<unknown>(key)) ?? null;
+                    if (value === null) continue;
+                    entries[key] = value;
+                    saveKeys.push(key);
+                }
+            }
+            if (saveKeys.every((key) => entries[key] === null)) return true;
             for (const key of [this._revKey, this._restartKey, this._swapKey, ...PLAYER_SAVE_COMPANION_KEYS]) {
                 try { entries[key] = (await this._adapter.get<unknown>(key)) ?? null; } catch { /* 附屬鍵讀不到就略過 */ }
             }
             const copyKey = `${this._key}${suffix}`;
             // 搬不動舊副本就丟錯走下面的 false，不可直接蓋掉
             if (suffix === PLAYER_SAVE_LOADFAIL_SUFFIX) await this._shiftLoadfail(entries);
-            await this._adapter.set(copyKey, { v: 1, savedAt: Date.now(), entries });
+            const copy = { v: 1, savedAt: Date.now(), entries };
+            try {
+                await this._adapter.set(copyKey, copy);
+            } catch (error) {
+                if (!isQuotaError(error) || !(await this._freeSlots())) throw error;
+                await this._adapter.set(copyKey, copy);
+            }
             const back = await this._adapter.get<{ entries?: unknown }>(copyKey);
             return comparable(back?.entries) === comparable(entries);
         } catch {
@@ -1539,6 +1666,7 @@ export class PlayerSaveService {
         await this._ensureReady();
         // 先進版本戳再刪：就算刪到一半失敗，其他分頁也已經對不上
         await this._bumpRev();
+        await this._dropSlots();
         // 先刪備份再刪主檔：主檔不見會讀備份，反過來刪到一半舊備份會復活
         await this._adapter.delete(this._backupKey);
         await this._adapter.delete(this._key);
@@ -1586,6 +1714,11 @@ export class PlayerSaveService {
 
     /** 寫入後讀回，主快照、每個附屬鍵、名冊快取逐一比對；任何一步失敗都回 false（例如空間不足） */
     private async _writeVerified(key: string, env: RestartEnvelope): Promise<boolean> {
+        if (await this._writeAndCheck(key, env)) return true;
+        return (await this._freeSlots()) && this._writeAndCheck(key, env);
+    }
+
+    private async _writeAndCheck(key: string, env: RestartEnvelope): Promise<boolean> {
         try {
             await this._adapter.set(key, env);
             const back = await this._readEnvelope(key);
@@ -1699,6 +1832,8 @@ export class PlayerSaveService {
             }
             try { await this._adapter.delete(this._swapKey); } catch { /* 中繼鍵殘留無害，下次重新開始會清掉 */ }
         }
+        // 槽裡還是還原前那局，留著之後可能被誤認成目前進度
+        try { await this._dropSlots(); } catch { /* 版本戳已不同，平常不會採用 */ }
         this._replaced = true;
         return { ok: true };
     }
@@ -1706,7 +1841,7 @@ export class PlayerSaveService {
     /** 沒有可讀的目前這局時（剛重新開始，或主檔壞掉），記下各鍵原值，還原失敗才能回到按下前的樣子 */
     private async _captureRaw(): Promise<Map<string, unknown>> {
         const raw = new Map<string, unknown>();
-        for (const key of [this._key, this._backupKey, ...PLAYER_SAVE_COMPANION_KEYS]) raw.set(key, (await this._adapter.get<unknown>(key)) ?? null);
+        for (const key of [this._key, this._backupKey, ...this._slotKeys, ...PLAYER_SAVE_COMPANION_KEYS]) raw.set(key, (await this._adapter.get<unknown>(key)) ?? null);
         return raw;
     }
 

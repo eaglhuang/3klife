@@ -43,6 +43,7 @@ import { emptyLifeStreetDay, isEmptyLifeStreetDay, lifeStreetDayOf, normalizeLif
 import { withSavesHeld } from '../systems/SavesHeld';
 import { coalesceSave } from '../systems/CoalesceSave';
 import { battleResumeEnabled } from '../config/BattleResumeSwitch';
+import { resumeBackgroundSave } from '../services/SaveGuard';
 import { settlePendingSupportExchange } from '../gacha/SupportExchange';
 import { InFlightLock } from '../systems/InFlightLock';
 import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_UNSET_KEY, HOUSEHOLD_UNSET_TEXT, isAdultAge, setActualAgeSource, setHouseholdAdultSource, WINE_GIFT_TAG } from '../systems/AdultGate';
@@ -10563,10 +10564,12 @@ export class GameSession implements AcademyRecordPort {
         // 上一季還沒寫進檔：先補存，仍存不了就不往下走（丟錯，季不推進）
         if (this._saveFailing && this._autoSave && this._save) await this.save();
         let hold = 0;
+        this._busy += 1;
         try {
             return await this._advanceSeason(epochMs, () => { hold = this._holdSaves(this.seasonSaveHoldMs); });
         } finally {
             if (hold === this._saveHoldSeq) this._dropSaveHold();
+            this._busy -= 1;
         }
     }
 
@@ -12234,7 +12237,13 @@ export class GameSession implements AcademyRecordPort {
         options: RecordBattleOptions = {},
     ): Promise<BattleRecordResult> {
         // 總開關關著：不壓存檔、不等別的呼叫
-        if (!battleResumeEnabled()) return this._recordBattle(deployedIds, result, options);
+        if (!battleResumeEnabled()) {
+            const settling = this._recordBattle(deployedIds, result, options);
+            this._busy += 1;
+            const done = (): void => { this._busy -= 1; };
+            void settling.then(done, done);
+            return settling;
+        }
         // 同一場正在結算中：等它存完再走「已結算」的早退，免得呼叫端提早清掉暫存
         const id = options.battleClaimId;
         if (id && this._settling?.id === id) await this._settling.done.catch(() => undefined);
@@ -13483,6 +13492,7 @@ export class GameSession implements AcademyRecordPort {
             throw error;
         }
         this._saveFailing = false;
+        this._hasDocument = true;
         this._savedClaimId = snapshot.lastBattleClaimId ?? null;
         this._emit(GAME_SESSION_EVENTS.Saved, snapshot);
         return snapshot;
@@ -13490,6 +13500,15 @@ export class GameSession implements AcademyRecordPort {
 
     /** 把快照套用的結果回報給存檔服務（同步衝突取代記憶體用）；失敗後禁止存檔 */
     private _saveFailing = false;
+    /** 這局已有存檔（讀到或寫成功過）／讀檔套用中／換季或戰鬥結算中：切背景落盤只看這三個 */
+    private _hasDocument = false;
+    private _applying = 0;
+    private _busy = 0;
+    /** 現在整份記憶體可以直接落盤（開場未建檔、讀檔中、戰鬥結算中、換季中都不行） */
+    public get backgroundSaveReady(): boolean {
+        return this.hasSaveService && this._autoSave && this._hasDocument && this._applying === 0 && this._busy === 0
+            && !this._savesHeld && this._openBattles.size === 0 && this.openingPhase === null;
+    }
     /** 最近一次寫檔失敗、之後還沒成功過：畫面要亮常駐提示，換季也先擋 */
     public get saveFailing(): boolean { return this._saveFailing; }
 
@@ -13511,6 +13530,8 @@ export class GameSession implements AcademyRecordPort {
     /** 讀取存檔並套用；沒有存檔時回傳 false，狀態維持不變 */
     public async load(): Promise<boolean> {
         const save = this._requireSave();
+        this._applying += 1;
+        this._hasDocument = false;
         try {
             const snapshot = await save.load();
             // 讀到了就先解除封鎖：套用途中舊檔補欄位會寫回一次
@@ -13521,13 +13542,19 @@ export class GameSession implements AcademyRecordPort {
             this._streetEnergyRuntime = {};
             await this.applySnapshot(snapshot);
             this._settleStarUpStock();
+            this._hasDocument = true;
+            this._applying = 1;
+            resumeBackgroundSave();
             if (save.lastLoadRecoveredFromBackup()) {
                 this._emit(GAME_SESSION_EVENTS.LoadRecoveredFromBackup, snapshot);
             }
             return true;
         } catch (error) {
+            this._hasDocument = false;
             await save.reportSessionLoad?.(false);
             throw error;
+        } finally {
+            this._applying -= 1;
         }
     }
 
@@ -13536,6 +13563,8 @@ export class GameSession implements AcademyRecordPort {
      * 舊檔缺 npcPlayerId 時會寫回一次存檔。
      */
     public async applySnapshot(snapshot: PlayerSaveSnapshot): Promise<void> {
+        // 套用到一半丟錯就一直維持「不可落盤」，下次讀檔成功才解除
+        this._applying += 1;
         // 換了一份進度：上一份還沒結束的戰鬥結算不再壓存檔
         this._dropSaveHold();
         this._dropBattles();
@@ -13741,6 +13770,7 @@ export class GameSession implements AcademyRecordPort {
         if (npcIdBackfilled) {
             await this.save();
         }
+        this._applying -= 1;
         this._emit(GAME_SESSION_EVENTS.Loaded, snapshot);
     }
 

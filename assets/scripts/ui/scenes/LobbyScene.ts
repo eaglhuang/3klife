@@ -173,6 +173,7 @@ const lordAttackMemory = new Map<string, string>();
 import { reloadApp } from '../../core/services/SaveRestartRunner';
 import { warnVolatileSaveOnce } from '../components/VolatileSaveNotice';
 import { installSavePausedHint } from '../components/SavePausedHint';
+import { remindEvictionOnce } from '../components/SaveEvictionNotice';
 import { EVENT_SAVE_APPLY_FAILED } from '../../core/managers/CloudSaveSync';
 import { isLoadTimeoutError, SESSION_LOAD_TIMEOUT_MS, withTimeout } from '../../core/utils/LoadTimeout';
 import { GeneralDetailComposite } from '../components/GeneralDetailComposite';
@@ -1358,6 +1359,8 @@ export class LobbyScene extends Component {
         if (!this._isNewPlayer) await this._catchUpSeasonEnd();
         if (!this.node?.isValid) return; // PROG-2-9196: scene already destroyed (switched away), stop quietly
         warnVolatileSaveOnce(this.node);
+        // 新玩家開場不打擾，下次開啟再提醒
+        if (!this._isNewPlayer) void remindEvictionOnce(this.node);
         // 開場優先（PROG-2-2223）：新玩家或讀檔接回開場時先掛開場面板、立刻顯示旁白，其餘面板之後再掛；
         // 後掛的面板一律放在最上層，所以每掛一個就把開場面板拉回最上層。舊玩家照原順序。
         const openingFirst = shouldMountOpeningFirst(this._isNewPlayer, services().session.openingPhase);

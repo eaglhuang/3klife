@@ -3,6 +3,7 @@
  * 執行重新開始／還原：先關遊戲的自動存檔（大廳裡遊戲還在跑，避免清檔或換檔後被舊的記憶體狀態寫回），
  * 再走共通 API 的 save.restart／save.restore 命令；成功就保持關閉（接著會重新載入），失敗才重新打開。純邏輯，不依賴 cc。
  */
+import { resumeBackgroundSave, suspendBackgroundSave } from './SaveGuard';
 import type { SaveRestartFailure, SaveRestartResult } from './PlayerSaveService';
 import type { SaveRestartResultDto } from '../../shared/api/ApiCommands';
 import { isApiFail, type ApiResult } from '../../shared/api/ApiProtocol';
@@ -22,6 +23,7 @@ export interface RestartCmdPort {
  */
 export function reloadApp(page: { reload?: () => void } | null | undefined, engineRestart: () => void): boolean {
     try {
+        suspendBackgroundSave();
         if (page?.reload) page.reload();
         else engineRestart();
         return true;
@@ -34,6 +36,7 @@ const KNOWN_REASONS: readonly SaveRestartFailure[] = ['NO_SAVE', 'BACKUP_FAILED'
 
 export async function runRestartJob(kind: 'restart' | 'restore', api: RestartCmdPort, session: AutoSaveSwitch): Promise<SaveRestartResult> {
     session.setAutoSave(false);
+    suspendBackgroundSave();
     let result: SaveRestartResult;
     try {
         const res = await api.cmd<SaveRestartResultDto>(kind === 'restart' ? 'save.restart' : 'save.restore', {});

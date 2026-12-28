@@ -1,0 +1,9 @@
+{
+  "task": "save-guard-stage1",
+  "note": "存檔保護提醒",
+  "translations": {
+    "zh-CN": { "ui.save_guard.evict_body": "长时间没打开游戏，浏览器可能会清掉进度。\n建议偶尔导出一份存档留着。" },
+    "en": { "ui.save_guard.evict_body": "If you don't play for a long time, your browser may erase your progress.\nExport a save now and then to keep a copy." },
+    "ja": { "ui.save_guard.evict_body": "長く遊ばないと、ブラウザが進行状況を消すことがあります。\nときどきセーブを書き出して保管してください。" }
+  }
+}
