@@ -1,5 +1,4 @@
 import { hegemonNewsLines } from '../../core/systems/HegemonNews';
-import { isAbducted, openingStoryFlagged } from '../../core/systems/OpeningStory';
 import { openHegemonBorder } from '../coreux/HegemonBorderPopup';
 import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
 import { openUnification } from '../coreux/UnificationPage';
@@ -482,7 +481,7 @@ import { INITIAL_SHOWCASE_ENTRIES, youthShowcaseEntries, type InitialShowcaseEnt
 import { isFirstYearReworkOn } from '../../core/systems/FirstYearFlow';
 import { recruitLinePath } from '../../core/dialogue/RecruitLineService';
 import { isFirstYearPopupCapOn, lobbyPopupBudget } from '../../core/systems/LobbyAutoPopupBudget';
-import { INVITE_VENUE_ID, inviteModelOfHeroine, inviteVisibleFromStory, invitePopupOpen, OPENING_STORY_STAGE_ID, openingHeroineOf, openingSeenId, openingStoryFlagged, shouldClearInviteVisitAfterAdvance } from '../../core/systems/OpeningStory';
+import { isAbducted, INVITE_VENUE_ID, inviteModelOfHeroine, inviteVisibleFromStory, invitePopupOpen, OPENING_STORY_STAGE_ID, openingHeroineOf, openingSeenId, openingStoryFlagged, shouldClearInviteVisitAfterAdvance } from '../../core/systems/OpeningStory';
 import { letterHintVisible, letterLineFor, nextAfterInviteClosed, nextAfterLobbySync, openingLetterFlagged } from '../../core/systems/OpeningStory';
 import { shouldClearInviteRoute } from '../../core/systems/OpeningTofuCompletion';
 import { openingInviteVisit, openOpeningInviteCard, relayoutOpeningInviteCard, resetOpeningInviteVisit } from '../life/cocos/OpeningInviteCard';
