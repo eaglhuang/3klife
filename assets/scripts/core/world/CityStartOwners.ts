@@ -21,6 +21,10 @@ export interface WorldTableView {
 
 interface Table {
     readonly worldTableOn: boolean;
+    /** v66：城卡打探鈕與情報價格（intel-purchase 的 v66 檔位）；預設關 */
+    readonly intelOn?: boolean;
+    /** v66：城卡買賣糧鈕；預設關 */
+    readonly granaryOn?: boolean;
     readonly cities: Readonly<Record<string, Readonly<Record<string, string>>>>;
     readonly playerCities: Readonly<Record<string, readonly string[]>>;
     readonly seatChanges: Readonly<Record<string, Readonly<Record<string, string>>>>;
@@ -40,6 +44,33 @@ export function worldTableOn(): boolean {
     if (forcedOn !== null) return forcedOn;
     if (TABLE.worldTableOn === true) return true;
     return /[?&]worldTableOn=1(&|$)/.test(previewSearch());
+}
+
+let forcedIntelOn: boolean | null = null;
+let forcedGranaryOn: boolean | null = null;
+
+/** 只給測試用：強制開或關打探（null＝照資料檔與網址）。正式程式不呼叫。 */
+export function setIntelOnForTest(v: boolean | null): void {
+    forcedIntelOn = v;
+}
+
+/** 只給測試用：強制開或關買賣糧（null＝照資料檔與網址）。正式程式不呼叫。 */
+export function setGranaryOnForTest(v: boolean | null): void {
+    forcedGranaryOn = v;
+}
+
+/** 開關：資料檔的 intelOn（預設 false），或網址 ?intelOn=1（只有預覽模式有效）。管城卡打探鈕與情報價格。 */
+export function intelOn(): boolean {
+    if (forcedIntelOn !== null) return forcedIntelOn;
+    if (TABLE.intelOn === true) return true;
+    return /[?&]intelOn=1(&|$)/.test(previewSearch());
+}
+
+/** 開關：資料檔的 granaryOn（預設 false），或網址 ?granaryOn=1（只有預覽模式有效）。管城卡買賣糧鈕。 */
+export function granaryOn(): boolean {
+    if (forcedGranaryOn !== null) return forcedGranaryOn;
+    if (TABLE.granaryOn === true) return true;
+    return /[?&]granaryOn=1(&|$)/.test(previewSearch());
 }
 
 /** 玩家的城：所在州的主城（playerCities 第一座）；州認不得時退回襄陽（同根據地的荊州退路） */

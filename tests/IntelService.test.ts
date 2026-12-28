@@ -5,6 +5,7 @@
  * 說不準判定固定不洗出新結果、各檔位細節層級、四語系文字查得到。
  */
 import { TestSuite, assert } from './TestRunner';
+import { setIntelOnForTest } from '../assets/scripts/core/world/CityStartOwners';
 import { createRivalWorld, type NationState } from '../assets/scripts/core/systems/RivalNations';
 import { directWorldStage, loadWorldStageData } from '../assets/scripts/core/systems/WorldStageDirector';
 import { EMPTY_WORLD_STAGE_SAVE, type WorldActionKind } from '../assets/scripts/core/systems/WorldStageTypes';
@@ -107,14 +108,18 @@ export function createIntelServiceSuite(): TestSuite {
     });
 
     suite.test('說不準判定固定：同季同國同檔結果相同；準確度 1 永不說不準', () => {
-        const spy = tierOf('spy');
-        assert.isFalse(isIntelMisread(4, 'wei', spy));
-        const rumor = tierOf('rumor');
-        const first = isIntelMisread(4, 'shu', rumor);
-        assert.equals(first, isIntelMisread(4, 'shu', rumor));
-        let misses = 0;
-        for (let s = 0; s < 200; s++) if (isIntelMisread(s, 'wu', rumor)) misses++;
-        assert.equals(200, misses, 'rumor 準確度 0 時每季都說不準（底版規則；現況 intel-purchase.json）');
+        // 準確度 0 的低檔是 v66 新價（intelOn 開著才有），這裡先開 intelOn 再讀檔位
+        setIntelOnForTest(true);
+        try {
+            const spy = tierOf('spy');
+            assert.isFalse(isIntelMisread(4, 'wei', spy));
+            const rumor = tierOf('rumor');
+            const first = isIntelMisread(4, 'shu', rumor);
+            assert.equals(first, isIntelMisread(4, 'shu', rumor));
+            let misses = 0;
+            for (let s = 0; s < 200; s++) if (isIntelMisread(s, 'wu', rumor)) misses++;
+            assert.equals(200, misses, 'rumor 準確度 0 時每季都說不準（v66 新價；intel-purchase.json tiers）');
+        } finally { setIntelOnForTest(null); }
     });
 
     suite.test('說不準時細節全部不給', () => {

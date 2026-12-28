@@ -25,7 +25,7 @@ import { provinceFlipOf } from '../../core/world/OwnerChangeFx';
 import { exiledLordsOf } from '../../core/world/ExiledLords';
 import { IntelGranaryPanel } from '../components/IntelGranaryPanel';
 import { createIntelGranaryPort, type IntelGranarySession } from '../components/IntelGranaryPort';
-import { playerCityIds, worldTableOn } from '../../core/world/CityStartOwners';
+import { granaryOn, intelOn, playerCityIds } from '../../core/world/CityStartOwners';
 import { tr } from './anim/WorldMapI18n';
 import { asWarSource, buildWarPlan, mergeWarEvents, type WarSource } from '../../core/world/WorldWarShow';
 import type { LordWorldEvent } from '../../shared/lords/WorldRules';
@@ -80,8 +80,8 @@ export class WorldMapEntry {
     /** 開啟全螢幕大地圖（可由面板自己的關閉鈕關閉）；有還沒演過的戰事就演。 */
     open(): WorldMapPanel | null {
         const panel = this._openPanel();
-        // v66：城卡按鈕（打探／買賣糧）只在 worldTableOn 開著時掛上
-        if (panel && worldTableOn()) panel.setIntelOpener((kind, cityId) => this._openIntelGranary(panel, kind, cityId));
+        // v66：城卡按鈕（打探 intelOn／買賣糧 granaryOn）任一開著才掛上回呼
+        if (panel && (intelOn() || granaryOn())) panel.setIntelOpener((kind, cityId) => this._openIntelGranary(panel, kind, cityId));
         if (panel) this._playWar(panel, false);
         return panel;
     }

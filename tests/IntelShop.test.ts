@@ -69,6 +69,7 @@ export function createIntelShopSuite(): TestSuite {
         const p = port(2000);
         let season = 5;
         p.value.nextSeason = () => season;
+        p.value.purchase = INTEL_PURCHASE_CANDIDATE;
         const first = await purchaseIntel(p.value, nations, names, 'wu', 'rumor');
         const again = await purchaseIntel(p.value, nations, names, 'wu', 'rumor');
         assert.equals('25', p.paid.join());

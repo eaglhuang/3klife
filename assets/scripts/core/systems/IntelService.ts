@@ -11,6 +11,7 @@ import type { WorldEventInput } from './RivalWorldEvents';
 import { directWorldStage, type WorldStageData } from './WorldStageDirector';
 import type { WorldActionKind, WorldStageSave } from './WorldStageTypes';
 import type { WalletAuthority } from '../api/localserver/WalletCommands';
+import { intelOn } from '../world/CityStartOwners';
 import intelJson from '../../../resources/data/world-stage/intel-purchase.json';
 import zhTW from '../../../resources/i18n/parts/INTEL.zh-TW.json';
 import zhCN from '../../../resources/i18n/parts/INTEL.zh-CN.json';
@@ -135,12 +136,18 @@ export function normalizeIntelPurchase(raw: unknown): IntelPurchaseData {
     return { currency: obj.currency, tiers };
 }
 
-let cachedPurchase: IntelPurchaseData | null = null;
+let cachedPurchase: { readonly on: boolean; readonly data: IntelPurchaseData } | null = null;
 
-/** 讀 intel-purchase.json（快取） */
+/** 讀 intel-purchase.json（快取，依 intelOn 分開快取）：intelOn 開著用 v66 新價，關著用 pkg/1230-a 基準價 */
 export function loadIntelPurchase(): IntelPurchaseData {
-    if (!cachedPurchase) cachedPurchase = normalizeIntelPurchase(intelJson);
-    return cachedPurchase;
+    const on = intelOn();
+    if (!cachedPurchase || cachedPurchase.on !== on) {
+        const data = on
+            ? normalizeIntelPurchase(intelJson)
+            : normalizeIntelPurchase({ currency: intelJson.currency, tiers: intelJson.baselineTiers });
+        cachedPurchase = { on, data };
+    }
+    return cachedPurchase.data;
 }
 
 /** 下一季的預演事件（只讀：不改輸入、不套效果、不動 RNG 流以外的狀態）；種子與 GameSession 的季結算一致（未傳種子 = 0） */
