@@ -203,7 +203,8 @@ function run(total, seqFor, label, withAtt) {
         }
         // 佔位句不可進信（重大事件／習慣段池不在網頁用，略過）
         // 上一封實選回法（與 composer previousAnswer／reactLineFor 同規則）：history.choice 有值才算；react 為 null＝用完，視為沒有
-        const boundReact = boundReactOf(prevH);
+        // 與 composer previousAnswer 同規則：取第一筆 seq-1 且有 choice 的紀錄（同一 seq 可能被隨機 seq 寫入多筆）
+        const boundReact = boundReactOf(history.find((h) => h.seq === seq - 1 && h.choice !== undefined) || null);
         for (const ln of res.lines) {
             if (ln.text.indexOf(PLACEHOLDER) >= 0 && ln.segId.indexOf('att.major.') !== 0 && ln.segId.indexOf('att.habit.') !== 0) c.placeholderShown++;
             const boundToEvent = res.usedEvents.some((k) => ln.text.indexOf(content.segments.events[k].fill) >= 0);
@@ -317,8 +318,10 @@ function run(total, seqFor, label, withAtt) {
             else c.memoryNone++;
         }
 
-        const choice = Math.floor(r() * 3);
-        const chosen = res.choices[choice];
+        // 沒有選項的信不寫入假選擇（同遊戲端：沒有 choices 就沒有上一封實選回法）；r() 仍照呼叫以保持亂數序列
+        const choiceRoll = Math.floor(r() * 3);
+        const choice = res.choices.length > 0 ? choiceRoll : undefined;
+        const chosen = choice !== undefined ? res.choices[choice] : undefined;
         // 回應句與網頁一致：有變體就擇一，同一人近 8 封內用過的不再用（shell.pickReact 同規則）
         // 同一人的反應句整段只用一次；用完為 null（本封省略回應句，與網頁 pickReact 同規則）
         let react = chosen ? chosen.reactZh : undefined;
