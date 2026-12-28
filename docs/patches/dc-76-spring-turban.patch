@@ -1,0 +1,483 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 2c4c02c9f8..c5abd44a35 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -65,7 +65,7 @@ import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRel
+ import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifeProfileBattle';
+ import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
+ import { autoDuplicateRoutes } from '../systems/FirstYearDuplicateRoutes';
+-import { OPENING_STORY_STAGE_ID, nextOpeningEvent, openingActivitiesOf, openingHeroineOf, openingSeenId, openingStoryFlagged, openingFillsTownExp, openingLineVars, openingLineZh, type OpeningEvent } from '../systems/OpeningStory';
++import { OPENING_STORY_STAGE_ID, nextOpeningEvent, openingActivitiesOf, openingHeroineOf, openingSeenId, openingStoryFlagged, setAbductedSource, openingFillsTownExp, openingLineVars, openingLineZh, type OpeningEvent } from '../systems/OpeningStory';
+ import type { NurtureRiteResult } from '../systems/EnrollmentRites';
+ import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
+ import { formatNationFallen } from '../systems/RivalRulerLines';
+@@ -1258,6 +1258,7 @@ export class GameSession implements AcademyRecordPort {
+     private readonly _householdGateHook = setHouseholdAdultSource(() => this.isAdultHousehold());
+     private readonly _firstYearSkipHook = setFirstYearLineSkipSource(() => this.isCivilianYear());
+     private readonly _firstYearSaveHook = setFirstYearSaveSource(() => this.isReworkSave());
++    private readonly _abductedHook = setAbductedSource(() => this.openingAbductedId());
+ 
+     private _clock = new GameClock();
+     /** 單場戰報快照（PROG-2-0951）：只保留最近一場，記憶體內，不寫入存檔 */
+diff --git a/assets/scripts/core/systems/FirstYearFlow.ts b/assets/scripts/core/systems/FirstYearFlow.ts
+index dcf6fe4cb8..10842ca191 100644
+--- a/assets/scripts/core/systems/FirstYearFlow.ts
++++ b/assets/scripts/core/systems/FirstYearFlow.ts
+@@ -7,6 +7,7 @@
+  */
+ import flowData from '../../../resources/data/first-year-flow.json';
+ import { NEEDS_ACADEMY_FLAG } from './BattleRoster';
++import { openingStoryFlagged } from './OpeningStory';
+ 
+ export interface FirstYearFlowConfig {
+     firstYearRework: boolean;
+@@ -69,10 +70,11 @@ export const FIRST_YEAR_STORY_STAGE_ID = 'yellow-turban-outskirts';
+ /**
+  * 這一季要先打贏哪一關才能往下走（新流程存檔、第一年）：秋＝黃巾城郊、冬＝夜襲；不用擋回 null。
+  * 只看通關紀錄，不加存檔欄位；「有沒有人能上陣」由 GameSession.seasonGateStageId 再判。
++ * early（開場故事開著）：黃巾關提前到春天，打贏前春、夏、秋都不能往下走；打贏後秋天不再擋。
+  */
+-export function firstYearSeasonGateStageId(reworkSave: boolean, year: number, season: number, cleared: ReadonlySet<string> | readonly string[]): string | null {
++export function firstYearSeasonGateStageId(reworkSave: boolean, year: number, season: number, cleared: ReadonlySet<string> | readonly string[], early: boolean = openingStoryFlagged()): string | null {
+     if (!reworkSave || year !== 1) return null;
+-    const id = season === AUTUMN ? FIRST_YEAR_STORY_STAGE_ID : season === WINTER ? FIRST_YEAR_WINTER_RAID_ID : null;
++    const id = season === AUTUMN || (early && season < AUTUMN) ? FIRST_YEAR_STORY_STAGE_ID : season === WINTER ? FIRST_YEAR_WINTER_RAID_ID : null;
+     return id && !new Set(cleared).has(id) ? id : null;
+ }
+ 
+@@ -185,14 +187,14 @@ export function visibleStages<T extends { firstYearStory?: boolean }>(stages: re
+  * 冬夜襲（FIRST_YEAR_WINTER_RAID_ID）只在第一年冬、還沒打贏時出現，而且只回它；其他時候一律挑不到。
+  */
+ export function firstYearCurrentStages<T extends { id: string; firstYearStory?: boolean }>(
+-    all: readonly T[], reworkSave: boolean, year: number, season: number, cleared: ReadonlySet<string>,
++    all: readonly T[], reworkSave: boolean, year: number, season: number, cleared: ReadonlySet<string>, early: boolean = openingStoryFlagged(),
+ ): readonly T[] {
+     const raid = all.find((stage) => stage.id === FIRST_YEAR_WINTER_RAID_ID);
+     if (raid && firstYearWinterRaidDue(reworkSave, year, season, cleared)) return [raid];
+     const stages = raid ? all.filter((stage) => stage !== raid) : all;
+     const story = reworkSave ? stages.find((stage) => isFirstYearStoryStage(stage) && !cleared.has(stage.id)) : undefined;
+     if (!story) return stages;
+-    return year === 1 && season < AUTUMN ? stages.filter((stage) => stage !== story) : [story];
++    return year === 1 && season < AUTUMN && !early ? stages.filter((stage) => stage !== story) : [story];
+ }
+ 
+ /** 這一關不必學府結業就能出戰的 id：只有新流程存檔打劇情關時是六少年，其餘一律沒有 */
+diff --git a/assets/scripts/core/systems/FirstYearGoals.ts b/assets/scripts/core/systems/FirstYearGoals.ts
+index ba7ffe29b4..f206323584 100644
+--- a/assets/scripts/core/systems/FirstYearGoals.ts
++++ b/assets/scripts/core/systems/FirstYearGoals.ts
+@@ -5,6 +5,7 @@
+  * 存檔只記 id：沿用原表的 id 與 bundle（提親拿掉），新步驟的 id 見 FIRST_YEAR_ONLY_GOAL_IDS；銀兩合計與原表相同。
+  * 只有新流程存檔會拿到這張表（GameSession.year1GoalTable）。
+  */
++import { openingStoryFlagged } from './OpeningStory';
+ import { FIRST_YEAR_STORY_STAGE_ID, firstYearFlowConfig } from './FirstYearFlow';
+ import type { Year1GoalDef, Year1GoalTable } from './Year1Goals';
+ 
+@@ -32,7 +33,9 @@ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1G
+         return goal;
+     };
+     const added = (id: string, bundle: string, silver: number) => ({ id, reward: { silver, bundleId: `BUNDLE_Y1_GOAL_${bundle}` } });
+-    const autumn = season >= AUTUMN;
++    // 開場故事開著時黃巾關春天就到
++    const opens = openingStoryFlagged() ? 1 : AUTUMN;
++    const autumn = season >= opens;
+     const settle = of('y1_first_talk');
+     const work = of('y1_first_affairs');
+     const battle = of('y1_first_battle');
+@@ -56,12 +59,12 @@ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1G
+             trigger: { type: 'friend', min: FIRST_YEAR_FRIEND_VALUE }, nextAction: 'street', ...keys('friend'), actionKey: 'year1.first.friend.action_v2',
+         },
+         {
+-            ...battle, order: 5, season: AUTUMN, trigger: { type: 'story-win' }, nextAction: autumn ? 'battle' : undefined,
++            ...battle, order: 5, season: opens, trigger: { type: 'story-win' }, nextAction: autumn ? 'battle' : undefined,
+             // 第一年沒有子嗣、用不到補元散，祈風令改給軍糧
+             reward: { ...battle.reward, bundleId: 'BUNDLE_Y1_GOAL_FIRST_DEFEND' },
+             ...keys('defend'), nameKey: 'year1.first.defend.name_v2', actionKey: autumn ? 'year1.first.defend.sortie_v2' : 'year1.first.defend.wait',
+         },
+-        { ...letters, order: 6, season: AUTUMN, trigger: { type: 'ami-letters' }, // 'letters'＝直接開名帖
++        { ...letters, order: 6, season: opens, trigger: { type: 'ami-letters' }, // 'letters'＝直接開名帖
+             nextAction: autumn ? 'letters' : undefined, ...keys('letters') },
+         {
+             ...added('y1_winter_raid', 'WINTER_RAID', 40), order: 7, season: 4, trigger: { type: 'winter-raid' },
+diff --git a/assets/scripts/core/systems/FirstYearMeet.ts b/assets/scripts/core/systems/FirstYearMeet.ts
+index 48bd2b5742..6b001dd920 100644
+--- a/assets/scripts/core/systems/FirstYearMeet.ts
++++ b/assets/scripts/core/systems/FirstYearMeet.ts
+@@ -5,6 +5,7 @@
+  * - 春天（第 1 季）要推進前還有人沒認識，一次補完，六人一定都遇得到。
+  * - 不加存檔欄位：在已初見名單 firstMeetGeneralIds 記 `street:<id>`。
+  */
++import { isAbducted } from './OpeningStory';
+ import { firstYearFlowConfig } from './FirstYearFlow';
+ import { withSavesHeld } from './SavesHeld';
+ 
+@@ -24,7 +25,7 @@ export function pendingStreetYouths(session: YouthMeetSession): string[] {
+     if (!session.isCivilianYear()) return [];
+     const met = session.firstMeetGeneralIds;
+     const owned = session.roster.map((g) => g.id);
+-    return firstYearFlowConfig().youthIds.filter((id) => owned.indexOf(id) >= 0 && met.indexOf(STREET_MEET_PREFIX + id) < 0);
++    return firstYearFlowConfig().youthIds.filter((id) => !isAbducted(id) && owned.indexOf(id) >= 0 && met.indexOf(STREET_MEET_PREFIX + id) < 0);
+ }
+ 
+ /** 春天結束前（即將推進第 1 季）要補完的人 */
+diff --git a/assets/scripts/core/systems/LiveTutor.ts b/assets/scripts/core/systems/LiveTutor.ts
+new file mode 100644
+index 0000000000..b38753a06c
+--- /dev/null
++++ b/assets/scripts/core/systems/LiveTutor.ts
+@@ -0,0 +1,27 @@
++/**
++ * 活教官（俘虜歸順後只當教官）的規則：只能當文學掾，不出征、不派遣。
++ * 只有純函式；`duty` 存檔欄位等使用者核准，這裡不讀寫存檔、也沒有接到任何畫面。
++ */
++import type { GeneralConfig } from '../models/GeneralUnit';
++import { isAdultAge } from './AdultGate';
++import { isGeneralDead } from './GeneralAging';
++import { isCaptive } from './GeneralCaptivity';
++
++export const LIVE_TUTOR_OFFICE_ID = 'wenxueyuan';
++
++export type LiveTutorSubject = GeneralConfig & { readonly duty?: 'tutor'; readonly captivity?: unknown };
++
++export const isLiveTutor = (general: { readonly duty?: string }): boolean => general.duty === 'tutor';
++
++/** 能不能轉為活教官：成年（年齡不明＝不行）、活著、不在牢裡。age 由呼叫端給實際年齡 */
++export function canBecomeLiveTutor(general: LiveTutorSubject, age: number | null | undefined): boolean {
++    return isAdultAge(age) && !isGeneralDead(general) && !isCaptive(general as Parameters<typeof isCaptive>[0]);
++}
++
++export const liveTutorCanSortie = (general: { readonly duty?: string }): boolean => !isLiveTutor(general);
++
++export const liveTutorCanDispatch = (general: { readonly duty?: string }): boolean => !isLiveTutor(general);
++
++/** 官職限制：活教官只能當文學掾；其他人不受本規則影響 */
++export const liveTutorCanHoldOffice = (general: { readonly duty?: string }, officeId: string): boolean =>
++    !isLiveTutor(general) || officeId === LIVE_TUTOR_OFFICE_ID;
+diff --git a/assets/scripts/core/systems/OpeningStory.ts b/assets/scripts/core/systems/OpeningStory.ts
+index adb17eb3c8..b568d81663 100644
+--- a/assets/scripts/core/systems/OpeningStory.ts
++++ b/assets/scripts/core/systems/OpeningStory.ts
+@@ -42,6 +42,15 @@ export interface OpeningEvent {
+     readonly companionIds: readonly string[];
+ }
+ 
++let abductedSource: () => string | null = () => null;
++
++/** GameSession 建立時掛上；街上、對話挑人處用 isAbducted 排除被擄走的那位（名冊不動） */
++export function setAbductedSource(source: () => string | null): void {
++    abductedSource = source;
++}
++
++export const isAbducted = (id: string): boolean => abductedSource() === id;
++
+ export function openingStoryFlagged(search: string = previewSearch()): boolean {
+     return /[?&]openingStory=1(&|$)/.test(search);
+ }
+diff --git a/assets/scripts/ui/core/FirstYearAcademy.ts b/assets/scripts/ui/core/FirstYearAcademy.ts
+index 74d6f78f77..24dfd4feab 100644
+--- a/assets/scripts/ui/core/FirstYearAcademy.ts
++++ b/assets/scripts/ui/core/FirstYearAcademy.ts
+@@ -3,6 +3,7 @@
+  *
+  * 交情＝主公與該武將的友好度（FriendshipService，本來就存檔）；交情最深的主動來找、入學名單排最前。
+  */
++import { isAbducted } from '../../core/systems/OpeningStory';
+ import type { GeneralConfig } from '../../core/models/GeneralUnit';
+ import { awaitsAcademy } from '../../core/systems/BattleRoster';
+ import { firstYearFlowConfig } from '../../core/systems/FirstYearFlow';
+@@ -27,7 +28,7 @@ export function firstYearYouthCandidates(session: FirstYearVisitSessionPort): Ge
+     const roster = session.roster;
+     return firstYearFlowConfig().youthIds.flatMap((id) => {
+         const g = roster.find((m) => m.id === id) as (GeneralConfig & { captivity?: unknown }) | undefined;
+-        return g && awaitsAcademy(g) && (g.age ?? 0) >= minAge && (g.status ?? '').toLowerCase() !== 'dead' && !g.captivity ? [g] : [];
++        return g && !isAbducted(id) && awaitsAcademy(g) && (g.age ?? 0) >= minAge && (g.status ?? '').toLowerCase() !== 'dead' && !g.captivity ? [g] : [];
+     });
+ }
+ 
+diff --git a/assets/scripts/ui/life/LifeMarketRunner.ts b/assets/scripts/ui/life/LifeMarketRunner.ts
+index a3810d4473..a56bdb307e 100644
+--- a/assets/scripts/ui/life/LifeMarketRunner.ts
++++ b/assets/scripts/ui/life/LifeMarketRunner.ts
+@@ -6,6 +6,7 @@
+  *   - runLifeSkillUpPraise：練習後技能升階時，路人可能稱讚一句；回傳台詞或 null。
+  * 規則與數值全在 core/economy、core/dialogue 與 resources/data，本檔只組裝輸入。
+  */
++import { isAbducted } from '../../core/systems/OpeningStory';
+ import { cityTributeFlagged } from '../../core/systems/CityTribute';
+ import { CONSIGN_SOLD_ZH } from './cocos/LifeSilverZh';
+ import { services } from '../../core/managers/ServiceLoader';
+@@ -62,7 +63,7 @@ function genderOf(raw: string | undefined): StreetPraiseGender {
+ }
+ 
+ function passersby(): StreetPraisePasserby[] {
+-    return services().session.roster.map((g) => ({
++    return services().session.roster.filter((g) => !isAbducted(g.id)).map((g) => ({
+         generalId: g.id,
+         personality: personalityOf(g.personality?.type),
+         gender: genderOf(g.gender),
+diff --git a/assets/scripts/ui/life/cocos/LifeStreetEntry.ts b/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
+index fa873376d9..3c5ab8b070 100644
+--- a/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
++++ b/assets/scripts/ui/life/cocos/LifeStreetEntry.ts
+@@ -8,6 +8,7 @@
+  *  - 進入：生活層疊在大廳上（回大廳就銷毀疊層，大廳不動）；帶真實家臣名冊與性別，接首訪任務；
+  *  - 只在幕府大廳顯示：跟著 LobbyHallHost 的顯示與層級走，別的全螢幕面板蓋上來就一起被蓋住。
+  */
++import { isAbducted } from '../../../core/systems/OpeningStory';
+ import { outsiderIds } from './LifeCityAbsent';
+ import { _decorator, Color, Component, director, Layers, Node, resources, Texture2D, UITransform, Vec3, Widget, Sprite } from 'cc';
+ import { services } from '../../../core/managers/ServiceLoader';
+@@ -349,10 +350,13 @@ export class LifeStreetEntryButton extends Component {
+         this.node.active = false;
+         const s = services();
+         try {
+-            const owned = ownedLivingGenerals(s.session.roster).map(toReal);
++            const owned = ownedLivingGenerals(s.session.roster).filter((g) => !isAbducted(g.id)).map(toReal);
+             // 城裡訪客：原名冊的訪客 ＋ 有全身圖的訪客池（以季為種子挑一批，已擁有者不進）
+             // 別國諸侯與麾下、大牢俘虜不在城裡：抽人前先拿掉，名額由在野與本地的人補上
+             const outsiders = outsiderIds();
++            // 被擄走的那位也不能以訪客身分出現
++            const abducted = s.session.openingAbductedId();
++            if (abducted) outsiders.add(abducted);
+             const seasonPick = pickStreetVisitorIds((streetVisitorPoolJson as unknown as { ids: string[] }).ids,
+                 owned.map((g) => g.id).concat(Array.from(outsiders)), s.session.gameTime.totalSeasonsElapsed);
+             const wanted = new Set((rosterJson as unknown as { generals: Array<{ id: string; kind: string }> }).generals
+diff --git a/assets/scripts/ui/life/cocos/LifeWeekEntry.ts b/assets/scripts/ui/life/cocos/LifeWeekEntry.ts
+index 1406d573ba..933683cd30 100644
+--- a/assets/scripts/ui/life/cocos/LifeWeekEntry.ts
++++ b/assets/scripts/ui/life/cocos/LifeWeekEntry.ts
+@@ -3,6 +3,7 @@
+  * LifeWeekEntry — 一週劇情在大街的入口與整頁播放（薄接線：規則在 core/life，版面在 ui/coreux）。
+  * 一次看完；中途離開從頭看。看到結局就記旗標（story.trigger → 既有 storyMeta），不加存檔欄位。
+  */
++import { isAbducted } from '../../../core/systems/OpeningStory';
+ import { Node } from 'cc';
+ import {
+     isLifeWeekDynamic, lifeWeekSayFile, lifeWeekSays, lifeWeekBestPair, resolveLifeWeekCast, lifeWeekSayText, normalizeLifeWeek,
+@@ -162,6 +163,7 @@ export class LifeWeekEntry {
+             seasonsElapsed: session.gameTime.totalSeasonsElapsed,
+             owned: story.length ? undefined : (id) => !!find(id),
+             available: (id) => {
++                if (isAbducted(id)) return false;
+                 if (story.indexOf(id) >= 0) return this._usable(id);
+                 const g = find(id);
+                 // 牢裡的俘虜不能當街上的友人
+diff --git a/assets/scripts/ui/outing/OutingFlow.ts b/assets/scripts/ui/outing/OutingFlow.ts
+index 6f22206a2a..8742b2bad7 100644
+--- a/assets/scripts/ui/outing/OutingFlow.ts
++++ b/assets/scripts/ui/outing/OutingFlow.ts
+@@ -6,6 +6,7 @@
+  * 這一版只畫文字、不寫回州郡與存檔（寫回由後續接線卡決定），先讓大廳點得到、能玩一輪。
+  * 文字一律走 tr(鍵, 預設中文)；新鍵申請在 i18n-requests/outing-stages-1224.json。
+  */
++import { openingStoryFlagged } from '../../core/systems/OpeningStory';
+ import { JsonAsset, Node, UITransform, resources } from 'cc';
+ import { OutingCardPool } from '../../core/outing/OutingCardPool';
+ import { MysteryBoxTable, parseMysteryBoxTable, restrictBoxTable } from '../../core/outing/MysteryBox';
+@@ -235,7 +236,9 @@ export class OutingFlow {
+         this._syncAmbient();
+         if (this._roster.length === 0) {
+             this._panel.show(t('ui.outing.title', '出巡'), this._waitingForAdults
+-                    ? t('ui.outing.board.none_free_first_year', '少年們還小，派不出去。秋天打退城郊黃巾、有大人來投靠後，就能出巡。')
++                    ? (openingStoryFlagged()
++                        ? t('ui.opening.outing_wait', '少年們還小，派不出去。打退城郊黃巾、有大人來投靠後，就能出巡。')
++                        : t('ui.outing.board.none_free_first_year', '少年們還小，派不出去。秋天打退城郊黃巾、有大人來投靠後，就能出巡。'))
+                     : this._hasOwnGenerals
+                         ? t('ui.outing.board.none_free', '現在沒有能派的武將')
+                         : t('ui.outing.board.empty', '麾下還沒有武將可以派出去。'),
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 443570f25c..2fe06a6293 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -1,4 +1,5 @@
+ import { hegemonNewsLines } from '../../core/systems/HegemonNews';
++import { isAbducted, openingStoryFlagged } from '../../core/systems/OpeningStory';
+ import { openHegemonBorder } from '../coreux/HegemonBorderPopup';
+ import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
+ import { openUnification } from '../coreux/UnificationPage';
+@@ -7426,7 +7427,7 @@ export class LobbyScene extends Component {
+         if (!this.isValid) return { generals: [], taskMarkIds: new Set<string>() };
+         const session = services().session;
+         // 沒有骨架也沒有 Q 版全身圖的武將不排進大廳（PROG-2-12770）；不改 hallCandidates，收藏與指派照舊
+-        const owned = filterStageable(session.hallCandidates().map(c => ({
++        const owned = filterStageable(session.hallCandidates().filter((c) => !isAbducted(c.id)).map(c => ({
+             id: c.id,
+             favorite: c.favorite,
+             assigned: c.assigned,
+@@ -7659,7 +7660,7 @@ export class LobbyScene extends Component {
+     private _reworkSortieBarredNow(): boolean {
+         // 第一年秋季前不叫人按出征：就算招到成年武將、打得了一般關卡也一樣
+         const { session } = services();
+-        if (session.isCivilianYear() && session.gameTime.currentSeason < 3) return true;
++        if (!openingStoryFlagged() && session.isCivilianYear() && session.gameTime.currentSeason < 3) return true;
+         return services().session.isReworkSave() && this._reworkBarredLead(this._currentEncounter()) !== null;
+     }
+ 
+@@ -9914,7 +9915,9 @@ export class LobbyScene extends Component {
+             const reason = gate
+                 ? gate === FIRST_YEAR_WINTER_RAID_ID
+                     ? services().i18n.tr('story.first_year.winter_raid.fast_forward_v2', '黃巾夜襲還沒打，打贏才能跨年')
+-                    : services().i18n.tr('story.first_year.autumn_gate.fast_forward', '城郊黃巾還沒打贏，打贏才能進入冬天')
++                    : session.gameTime.currentSeason < 3
++                        ? services().i18n.tr('story.opening.gate.fast_forward', '城郊黃巾還沒打贏，打贏才能進入下一季')
++                        : services().i18n.tr('story.first_year.autumn_gate.fast_forward', '城郊黃巾還沒打贏，打贏才能進入冬天')
+                 : result.reason === 'story'
+                 ? services().i18n.tr('ui.season_story.fast_forward_reason', FAST_FORWARD_REASON_TEXT.story)
+                 : FAST_FORWARD_REASON_TEXT[result.reason];
+@@ -10221,7 +10224,9 @@ export class LobbyScene extends Component {
+                 : i18n.tr('story.first_year.autumn_gate.title_v2', '黃巾還在城郊'),
+             body: raid
+                 ? i18n.tr('story.first_year.winter_raid.due.body_v2', '黃巾殘部摸到城郊。打贏才能進第二年。輸了不扣任何東西，可馬上再打。')
+-                : i18n.tr('story.first_year.autumn_gate.body', '打贏城郊這一仗，才能進入冬天。輸了不扣任何東西，可以馬上再打。'),
++                : services().session.gameTime.currentSeason < 3
++                    ? i18n.tr('story.opening.gate.body', '打贏城郊這一仗，才能進入下一季。輸了不扣任何東西，可以馬上再打。')
++                    : i18n.tr('story.first_year.autumn_gate.body', '打贏城郊這一仗，才能進入冬天。輸了不扣任何東西，可以馬上再打。'),
+             buttons: [
+                 { label: i18n.tr('story.first_year.season_gate.go', '前往'), primary: true, onClick: () => { this._chooseSortieMode(); } },
+                 { label: i18n.tr('story.first_year.winter_raid.due.later', '先回大廳') },
+@@ -13774,7 +13779,7 @@ export class LobbyScene extends Component {
+     private _blockFirstYearSortieEntry(encounter: EncounterConfig | undefined): boolean {
+         // 只有第一年春、夏（尚未開放出征）才說「秋天才來鬧事」；其他時候交給 _blockReworkSortie 講真正原因
+         const { currentYear, currentSeason } = services().session.gameTime;
+-        if (currentYear !== 1 || currentSeason >= 3) return this._blockReworkSortie(encounter);
++        if (currentYear !== 1 || currentSeason >= 3 || openingStoryFlagged()) return this._blockReworkSortie(encounter);
+         const leadId = this._reworkBarredLead(encounter);
+         if (leadId === null) return false;
+         const underage = services().session.checkSortieDeployable(leadId).reasons.includes('underage');
+diff --git a/i18n-requests/dc-76-spring-turban.json b/i18n-requests/dc-76-spring-turban.json
+new file mode 100644
+index 0000000000..a8d771e331
+--- /dev/null
++++ b/i18n-requests/dc-76-spring-turban.json
+@@ -0,0 +1,26 @@
++{
++  "task": "dc-76-spring-turban",
++  "requests": [
++    {
++      "key": "story.opening.gate.body",
++      "zhTW": "打贏城郊這一仗，才能進入下一季。輸了不扣任何東西，可以馬上再打。",
++      "screen": "lobby",
++      "maxWidth": 44,
++      "note": "?openingStory=1"
++    },
++    {
++      "key": "story.opening.gate.fast_forward",
++      "zhTW": "城郊黃巾還沒打贏，打贏才能進入下一季",
++      "screen": "lobby",
++      "maxWidth": 44,
++      "note": "?openingStory=1"
++    },
++    {
++      "key": "ui.opening.outing_wait",
++      "zhTW": "少年們還小，派不出去。打退城郊黃巾、有大人來投靠後，就能出巡。",
++      "screen": "lobby",
++      "maxWidth": 44,
++      "note": "?openingStory=1"
++    }
++  ]
++}
+diff --git a/i18n-requests/dc-76-spring-turban.translations.json b/i18n-requests/dc-76-spring-turban.translations.json
+new file mode 100644
+index 0000000000..ada17829db
+--- /dev/null
++++ b/i18n-requests/dc-76-spring-turban.translations.json
+@@ -0,0 +1,21 @@
++{
++  "task": "dc-76-spring-turban",
++  "note": "開場故事黃巾提前",
++  "translations": {
++    "zh-CN": {
++      "story.opening.gate.body": "打赢城郊这一仗，才能进入下一季。输了不扣任何东西，可以马上再打。",
++      "story.opening.gate.fast_forward": "城郊黄巾还没打赢，打赢才能进入下一季",
++      "ui.opening.outing_wait": "少年们还小，派不出去。打退城郊黄巾、有大人来投靠后，就能出巡。"
++    },
++    "en": {
++      "story.opening.gate.body": "Win the battle outside town to move on to the next season. Losing costs nothing and you can retry at once.",
++      "story.opening.gate.fast_forward": "Beat the Yellow Turbans outside town before the next season",
++      "ui.opening.outing_wait": "The youngsters are too young to send out. Patrols open once the Yellow Turbans are beaten and adults join you."
++    },
++    "ja": {
++      "story.opening.gate.body": "町外れの戦いに勝てば次の季節へ進めます。負けても何も失わず、すぐ再挑戦できます。",
++      "story.opening.gate.fast_forward": "町外れの黄巾を倒すと次の季節へ進めます",
++      "ui.opening.outing_wait": "子供たちはまだ出せません。黄巾を退け、大人が仲間になれば巡回できます。"
++    }
++  }
++}
+diff --git a/tests/LiveTutorRules.test.ts b/tests/LiveTutorRules.test.ts
+new file mode 100644
+index 0000000000..7309536ee1
+--- /dev/null
++++ b/tests/LiveTutorRules.test.ts
+@@ -0,0 +1,27 @@
++// @spec-source → 活教官：只能當文學掾、不出征不派遣；年齡不明或未成年不能轉
++import { TestSuite, assert } from './TestRunner';
++import { canBecomeLiveTutor, liveTutorCanDispatch, liveTutorCanHoldOffice, liveTutorCanSortie, LIVE_TUTOR_OFFICE_ID, type LiveTutorSubject } from '../assets/scripts/core/systems/LiveTutor';
++
++export function createLiveTutorRulesSuite(): TestSuite {
++    const suite = new TestSuite('LiveTutorRules (活教官規則)');
++    const person = (extra: object): LiveTutorSubject => ({ id: 'x', name: '甲', vitality: 100, ...extra } as unknown as LiveTutorSubject);
++    const tutor = person({ duty: 'tutor' }), fighter = person({});
++
++    suite.test('只能當文學掾；不出征、不派遣；一般武將不受影響', () => {
++        assert.isTrue(liveTutorCanHoldOffice(tutor, LIVE_TUTOR_OFFICE_ID));
++        assert.isFalse(liveTutorCanHoldOffice(tutor, 'taishou'));
++        assert.isFalse(liveTutorCanSortie(tutor));
++        assert.isFalse(liveTutorCanDispatch(tutor));
++        assert.isTrue(liveTutorCanSortie(fighter) && liveTutorCanDispatch(fighter) && liveTutorCanHoldOffice(fighter, 'taishou'));
++    });
++
++    suite.test('年齡不明、未成年、在牢裡都不能轉', () => {
++        assert.isTrue(canBecomeLiveTutor(person({}), 30));
++        assert.isFalse(canBecomeLiveTutor(person({}), 17));
++        assert.isFalse(canBecomeLiveTutor(person({}), null));
++        assert.isFalse(canBecomeLiveTutor(person({}), undefined));
++        assert.isFalse(canBecomeLiveTutor(person({ captivity: { kind: 'imprisoned' } }), 30));
++    });
++
++    return suite;
++}
+diff --git a/tests/OpeningStory.test.ts b/tests/OpeningStory.test.ts
+index 9bfd351431..0f24f17ad7 100644
+--- a/tests/OpeningStory.test.ts
++++ b/tests/OpeningStory.test.ts
+@@ -1,4 +1,7 @@
+ // @spec-source → 開場故事：女主角固定、打贏打輸都接得下去、信只寫發生過的事、預設關
++import { firstYearCurrentStages, firstYearSeasonGateStageId, FIRST_YEAR_STORY_STAGE_ID, FIRST_YEAR_WINTER_RAID_ID } from '../assets/scripts/core/systems/FirstYearFlow';
++import { pendingStreetYouths } from '../assets/scripts/core/systems/FirstYearMeet';
++import { isAbducted } from '../assets/scripts/core/systems/OpeningStory';
+ import { TestSuite, assert } from './TestRunner';
+ import { nextOpeningEvent, openingHeroineOf, openingStoryFlagged, openingActivitiesOf, type OpeningFacts } from '../assets/scripts/core/systems/OpeningStory';
+ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
+@@ -179,6 +182,31 @@ export function createOpeningStorySuite(): TestSuite {
+         assert.equals(0, session.cityExpView(home)!.exp.have);
+     }, '&cityTribute=1'));
+ 
++    suite.test('黃巾提前到春天：打贏前擋換季、關卡只出這一關；打贏後秋天不重打、冬天夜襲照舊', () => {
++        const S = FIRST_YEAR_STORY_STAGE_ID, none = new Set<string>(), won = new Set<string>([S]);
++        const stages = [{ id: 'a' }, { id: S, firstYearStory: true }];
++        for (const season of [1, 2, 3]) {
++            assert.equals(S, firstYearSeasonGateStageId(true, 1, season, none, true));
++            assert.equals(1, firstYearCurrentStages(stages, true, 1, season, none, true).length);
++            assert.equals(null, firstYearSeasonGateStageId(true, 1, season, won, true));
++        }
++        assert.equals(null, firstYearSeasonGateStageId(true, 1, 1, none, false));
++        assert.equals(null, firstYearSeasonGateStageId(true, 2, 1, none, true));
++        assert.equals(FIRST_YEAR_WINTER_RAID_ID, firstYearSeasonGateStageId(true, 1, 4, won, true));
++    });
++
++    suite.test('春天快轉停下，打贏後可換季；被擄走的人不上街、不在初見名單', () => withFlag(true, async (session) => {
++        assert.equals(FIRST_YEAR_STORY_STAGE_ID, session.seasonGateStageId());
++        assert.isTrue(await session.advanceSeason().then(() => false, () => true), "沒打贏不能換季");
++        const gone = session.openingAbductedId()!;
++        assert.isTrue(!!gone && isAbducted(gone) && session.roster.some((g) => g.id === gone), 'A' + gone);
++        assert.equals(-1, pendingStreetYouths(session).indexOf(gone));
++        (session as unknown as { _clearedStageIds: string[] })._clearedStageIds.push(FIRST_YEAR_STORY_STAGE_ID);
++        assert.equals(null, session.seasonGateStageId());
++        assert.isTrue(!isAbducted(gone) && pendingStreetYouths(session).indexOf(gone) >= 0, 'B' + isAbducted(gone) + pendingStreetYouths(session) + session.firstMeetGeneralIds);
++        await session.advanceSeason();
++    }));
++
+     suite.test('台詞表：六人都有、不含酒字', () => {
+         const lines = Object.entries(script.lines as Record<string, string>);
+         for (const id of ['huang-yue-ying', 'cai-yan', 'sun-shang-xiang', 'zhao-yun', 'guo-jia', 'lu-su']) assert.isTrue(lines.some(([k]) => k.includes(id)), id);
