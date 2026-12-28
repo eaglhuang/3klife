@@ -1,0 +1,70 @@
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 273d1659c..7f46032a8 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -348,7 +348,7 @@ import { QuickSortiePopupController, resolveQuickSortie, type QuickSortieRequest
+ import { FIELD_AUTO_BATTLE_JOURNAL } from '../../core/systems/OfflineBattleSnapshot';
+ import { cityEncounterDef, type ChronicleTrigger } from '../../core/systems/SeasonChronicle';
+ import { isReturnFromBattle, clearReturnFromBattle, entryPopupAction } from '../../core/systems/PostBattleQuietGate';
+-import { gateUnfinishedBattle } from '../../battle/views/BattleResumeSession';
++import { gateUnfinishedBattle, type UnfinishedGate } from '../../battle/views/BattleResumeSession';
+ import { buildChronicleDigestNote, buildDailyDigestNote, buildMissionDigestNote, buildSheetDigestNote, buildWrapDigestNote, planSeasonAdvanceFlow, seasonOutcomeCues, type SeasonDigestNote } from '../../core/systems/SeasonDigest';
+ import { digestText, SEASON_DIGEST_TEXTS } from '../components/mind/SeasonDigestView';
+ import { SeasonPassController } from '../core/SeasonPassController';
+@@ -7572,12 +7572,17 @@ export class LobbyScene extends Component {
+ 
+     /** 有沒打完的戰鬥就直接接著打，不跳詢問；true＝本次出戰到此為止（已進戰場或留在大廳） */
+     private async _yieldToUnfinishedBattle(): Promise<boolean> {
+-        if (!battleResumeEnabled()) return false;
+-        return (await gateUnfinishedBattle((entry) => services().scene.switchScene(SceneName.Battle, entry as IBattleEntryParams))) !== 'free';
++        return (await this._unfinishedGate()) !== 'free';
++    }
++
++    private async _unfinishedGate(): Promise<UnfinishedGate> {
++        if (!battleResumeEnabled()) return 'free';
++        return gateUnfinishedBattle((entry) => services().scene.switchScene(SceneName.Battle, entry as IBattleEntryParams));
+     }
+ 
+     private async _askBattleResume(): Promise<void> {
+-        if (await this._yieldToUnfinishedBattle()) return; // 進戰場中：別的窗不要跳
++        // 只有真的進了戰場才停；留在大廳（接不起來已收掉、戰果還沒存好）要放行，否則領獎與季事件會一直排隊
++        if (await this._unfinishedGate() === 'entered') return;
+         if (!this.node?.isValid) return;
+         this._battleResumePending = false;
+         this._openingPanels?.refreshOpeningLetter();
+diff --git a/tests/BattleResumeHeldRelease.test.ts b/tests/BattleResumeHeldRelease.test.ts
+new file mode 100644
+index 000000000..53f89d4d4
+--- /dev/null
++++ b/tests/BattleResumeHeldRelease.test.ts
+@@ -0,0 +1,30 @@
++// 開機續戰的旗標：真的進戰場才留著；留在大廳就要放行，否則領獎、季事件、開場信一直排隊
++import { TestSuite, assert } from './TestRunner';
++
++type Gate = 'free' | 'entered' | 'held';
++
++async function run(gate: Gate): Promise<{ pending: boolean; letters: number }> {
++    let letters = 0;
++    const { LobbyScene } = require('../assets/scripts/ui/scenes/LobbyScene');
++    const lobby = Object.create(LobbyScene.prototype) as Record<string, unknown>;
++    Object.defineProperty(lobby, 'node', { value: { isValid: true } });
++    lobby._battleResumePending = true;
++    lobby._openingPanels = { refreshOpeningLetter: () => { letters += 1; } };
++    lobby._unfinishedGate = async () => gate;
++    await (lobby._askBattleResume as () => Promise<void>).call(lobby);
++    return { pending: lobby._battleResumePending as boolean, letters };
++}
++
++export function createBattleResumeHeldReleaseSuite(): TestSuite {
++    const suite = new TestSuite('BattleResumeHeldRelease');
++    suite.test('接不起來而留在大廳：放行其他窗', async () => {
++        assert.equals(JSON.stringify({ pending: false, letters: 1 }), JSON.stringify(await run('held')));
++    });
++    suite.test('沒有要接的場：照常放行', async () => {
++        assert.equals(JSON.stringify({ pending: false, letters: 1 }), JSON.stringify(await run('free')));
++    });
++    suite.test('已進戰場：其他窗不跳', async () => {
++        assert.equals(JSON.stringify({ pending: true, letters: 0 }), JSON.stringify(await run('entered')));
++    });
++    return suite;
++}
