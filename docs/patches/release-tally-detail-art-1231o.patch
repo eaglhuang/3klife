@@ -89,7 +89,7 @@ index b49dd81b50..f6fb178acf 100644
              this.close();
 diff --git a/tests/TallyDetailPortraitRelease.test.ts b/tests/TallyDetailPortraitRelease.test.ts
 new file mode 100644
-index 0000000000..55f74b226a
+index 0000000000..eb7e8b8b34
 --- /dev/null
 +++ b/tests/TallyDetailPortraitRelease.test.ts
 @@ -0,0 +1,152 @@
@@ -101,7 +101,7 @@ index 0000000000..55f74b226a
 +import { Graphics, Node } from 'cc';
 +import { assert, TestSuite } from './TestRunner';
 +
-+interface FakeLease { asset: { path: string }; path: string; release(): void }
++interface FakeLease { asset: { path: string; originalSize: { width: number; height: number } }; path: string; release(): void }
 +interface PendingLoad { path: string; ok(): void; fail(): void }
 +
 +function fakeHub() {
