@@ -22,6 +22,7 @@ import { PHONE_MIN_FONT, fitLabel, makeBox, makeLabel, newUiNode, placeBox, setB
 import type { Translate } from './LifePanelView';
 import { STREET_CHOICE_COUNT, streetPanelCenter, streetPanelLayout, streetPanelSize } from '../LifeStreetEventLayout';
 import type { StreetPanelLayout, StreetRect } from '../LifeStreetEventLayout';
+import { SPRING_GIFT_FALLBACK_ZH } from './LifeSpringGiftFallbackZh';
 
 const C_SCRIM = new Color(0, 0, 0, 150);
 const C_PANEL = new Color(28, 32, 44, 250);
@@ -259,9 +260,15 @@ export class LifeStreetEventPanel extends Component {
         });
         // 舊事件（沒有 detail）維持原來的銀兩不足字樣；新事件寫明差多少
         this.hintLb.string = !short ? ''
-            : staminaShort && !shortText ? this.t('life.spring_gift.stamina_short')
+            : staminaShort && !shortText ? this.tWithFallback('life.spring_gift.stamina_short')
             : this.model.detailed && shortText ? this.t('life.street_event.short_by', shortText)
                 : this.t('life.street_event.silver_short');
+    }
+
+    /** 譯文缺鍵（回傳與鍵同字）時用中文 fallback，不顯示裸鍵名 */
+    private tWithFallback(key: string): string {
+        const v = this.t(key);
+        return v && v !== key ? v : (SPRING_GIFT_FALLBACK_ZH[key] ?? key);
     }
 
     /** 選項文字；detail 事件多一列花費與效果（只列確定會發生的，有機率的標「可能」） */

@@ -34,7 +34,8 @@ export function springStreetEventPack(offer: SpringGiftOffer, dayKey: string): S
     const event: StreetEvent = {
         id: offer.eventId,
         pool: [offer.targetId ?? ''],
-        lineKey: `${base}.line`,
+        // SP-03 分兩版開場：沒有合格孩子用 line_nokid（隔壁小孩）
+        lineKey: offer.eventId === 'Y2-SP-03' && !offer.childId ? `${base}.line_nokid` : `${base}.line`,
         choices,
         detail: true,
     };
