@@ -52,6 +52,26 @@ function fakeLiveContent(): RedLetterContent {
     return c;
 }
 
+/** 測試用假內容：拿掉某種大事的全部專屬句，用來驗「沒有可用句時退通用句」 */
+function contentWithoutMajor(kind: RedLetterMajorKind): RedLetterContent {
+    const c = JSON.parse(JSON.stringify(CONTENT)) as RedLetterContent;
+    for (const pool of Object.values(c.segments.extras ?? {})) pool.major = pool.major.filter((x) => x.major !== kind);
+    return c;
+}
+
+/** 測試用假內容：拿掉分態度的「最近互動」句池，走固定句（總PM 裁定 1 的固定字句） */
+function contentWithoutRecentPool(): RedLetterContent {
+    const c = JSON.parse(JSON.stringify(CONTENT)) as RedLetterContent;
+    delete c.segments.recentLines;
+    return c;
+}
+
+/** 黃月英喪事的友好句（親近層沒有自己的池與 warm 句時，依取層順序用 friendly） */
+function hyyFuneralFriendly(): string[] {
+    return (CONTENT.segments.extras?.huang_yueying?.major ?? [])
+        .filter((x) => x.major === 'funeral' && x.attitude === 'friendly').map((x) => x.text);
+}
+
 function attInput(over: Partial<RedLetterAttitudeInput>): RedLetterAttitudeInput {
     return { friendship: 0, trust: 0, mood: 'normal', lastInteractionDay: null, today: 100, ...over };
 }
@@ -226,10 +246,10 @@ export function createRedLetterAttitudeSuite(): TestSuite {
     });
 
     suite.test('重大事件專屬句仍佔位：改用通用事實句（第 8 點），不出佔位字、不出空白段', () => {
-        // 黃月英 funeral 親近層無可用句（warm 皆佔位、無 close／friendly 句），故退通用句
+        // 黃月英 funeral 已補 friendly 句，親近層依序會先用它；通用句備援改用拿掉喪事專屬句的假內容驗
         const pending = pendingMajorEvent([{ kind: 'funeral', day: 90 }], 100, []);
         const r = composeRedLetter({
-            content: CONTENT,
+            content: contentWithoutMajor('funeral'),
             situation: situationOf('huang_yueying', 9, []),
             history: [],
             recent: [],
@@ -243,11 +263,12 @@ export function createRedLetterAttitudeSuite(): TestSuite {
         assert.isTrue(r.lines.every((l) => l.text.trim().length > 0), '無空白段');
     });
 
-    suite.test('過世那封：通用句、不出貼圖、不出玩笑與邀約', () => {
+    suite.test('過世那封：安靜句（友好句或通用句）、不出貼圖、不出玩笑與邀約', () => {
         const pending = pendingMajorEvent([{ kind: 'funeral', day: 90 }], 100, []);
-        for (let seed = 1; seed <= 20; seed++) {
+        for (let seed = 1; seed <= 40; seed++) {
+            const real = seed <= 20;
             const r = composeRedLetter({
-                content: CONTENT,
+                content: real ? CONTENT : contentWithoutMajor('funeral'),
                 situation: { ...situationOf('huang_yueying', 9, []), mood: 'high' },
                 history: [],
                 recent: [],
@@ -255,7 +276,8 @@ export function createRedLetterAttitudeSuite(): TestSuite {
                 attitude: computeAttitude(attInput({ friendship: 90, trust: 80, lastInteractionDay: 99 })),
                 major: pending,
             });
-            assert.isTrue(r.text.indexOf(GENERIC_MAJOR_LINES.funeral) >= 0, `seed ${seed} 應有過世通用句`);
+            const want = real ? hyyFuneralFriendly() : [GENERIC_MAJOR_LINES.funeral];
+            assert.isTrue(want.length > 0 && want.some((t) => r.text.indexOf(t) >= 0), `seed ${seed} 應有過世${real ? '友好' : '通用'}句`);
             assert.isFalse(/\{(smile|wink|sweat|think|sparkle|tea)\}/.test(r.text), `seed ${seed} 過世信不附貼圖代號`);
             assert.isFalse(/邀|來玩|一起|改天|下次/.test(r.text), `seed ${seed} 過世信不邀約`);
         }
@@ -480,9 +502,18 @@ export function createRedLetterAttitudeSuite(): TestSuite {
     // ───── 最近互動一句（總PM 裁定 1）：送禮／出戰／差事／過節；30 天內「前些日子」、更久「之前」；冷淡不用 ─────
     const FRIENDLY = computeAttitude(attInput({ friendship: 100, trust: 50, lastInteractionDay: 95, today: 100 }));
     // 最近互動句必須綁定互動紀錄（id＋day）；沒綁定不輸出（見 RedLetterBindingReverse）
+    // 有分態度的句池（recentLines）時用句池；固定字句的裁定改用拿掉句池的假內容驗
     const recentOf = (kind: 'gift' | 'battle' | 'work' | 'festival', ago: number) => composeWith(
-        'sun_shangxiang', 8, [], { attitude: FRIENDLY, lastInteraction: { kind, ago, id: 'r1', day: 100 - ago } }, 11,
+        'sun_shangxiang', 8, [], { content: contentWithoutRecentPool(), attitude: FRIENDLY, lastInteraction: { kind, ago, id: 'r1', day: 100 - ago } }, 11,
     ).text;
+
+    suite.test('最近互動：有分態度句池時，四種互動都從該人物×態度的句池取句', () => {
+        for (const kind of ['gift', 'battle', 'work', 'festival'] as const) {
+            const pool = CONTENT.segments.recentLines?.sun_shangxiang?.[FRIENDLY.level]?.[kind] ?? [];
+            const text = composeWith('sun_shangxiang', 8, [], { attitude: FRIENDLY, lastInteraction: { kind, ago: 5, id: 'r1', day: 95 } }, 11).text;
+            assert.isTrue(pool.length > 0 && pool.some((t) => text.indexOf(t) >= 0), `${kind} 應取句池內的句子`);
+        }
+    });
 
     suite.test('最近互動：送禮（30 天內）說「前些日子收到你的東西，我收著呢。」', () => {
         assert.isTrue(recentOf('gift', 5).indexOf('前些日子收到你的東西，我收著呢。') >= 0, '送禮 30 天內');
@@ -533,7 +564,7 @@ export function createRedLetterAttitudeSuite(): TestSuite {
 
     suite.test('重大事件句池：有專屬句先用專屬句；沒有專屬句的人物／事件用通用句備援', () => {
         const pendingOwn = pendingMajorEvent([{ kind: 'school-enter', day: 90 }], 100, []);
-        // 親近層無句的大事（funeral）才會退通用句；wedding、promotion 等黃月英有 friendly 句，依新順序會先用 friendly
+        // 親近層取層順序：自己→warm→friendly→通用。funeral 已補 friendly 句，通用句備援改用拿掉喪事專屬句的假內容驗
         const pendingGen = pendingMajorEvent([{ kind: 'funeral', day: 90 }], 100, []);
         for (let seed = 1; seed <= 20; seed++) {
             const rOwn = composeRedLetter({
@@ -550,7 +581,7 @@ export function createRedLetterAttitudeSuite(): TestSuite {
             assert.isTrue(rOwn.text.indexOf(GENERIC_MAJOR_LINES['school-enter']) < 0, `seed ${seed}: 有專屬句時不用通用句`);
             assert.isTrue(rOwn.text.indexOf('待 Antigravity') < 0, `seed ${seed}: 不外露佔位`);
             const rGen = composeRedLetter({
-                content: CONTENT,
+                content: contentWithoutMajor('funeral'),
                 situation: situationOf('huang_yueying', 9, []),
                 history: [],
                 recent: [],
@@ -560,6 +591,16 @@ export function createRedLetterAttitudeSuite(): TestSuite {
             });
             assert.isTrue(rGen.text.indexOf(GENERIC_MAJOR_LINES.funeral) >= 0, `seed ${seed}: 無專屬句時用通用句`);
             assert.isTrue(rGen.text.indexOf('待 Antigravity') < 0, `seed ${seed}: 通用句備援不外露佔位`);
+            const rFriendly = composeRedLetter({
+                content: CONTENT,
+                situation: situationOf('huang_yueying', 9, []),
+                history: [],
+                recent: [],
+                rng: makeRedLetterRng(seed),
+                attitude: computeAttitude(attInput({ friendship: 90, trust: 80, lastInteractionDay: 99 })),
+                major: pendingGen,
+            });
+            assert.isTrue(hyyFuneralFriendly().some((t) => rFriendly.text.indexOf(t) >= 0), `seed ${seed}: 親近無自己的句時用 friendly 句`);
         }
     });
 
