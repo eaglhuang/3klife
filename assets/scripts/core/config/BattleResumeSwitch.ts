@@ -1,7 +1,7 @@
 /** 戰鬥中途暫存與接續的總開關。預設開；關掉時不寫、不讀、不鎖，預覽模式仍可用網址參數 ?battleResume=1 開。 */
 import { previewSearch } from '../systems/PreviewUrl';
 
-export const BATTLE_RESUME_DEFAULT_ON = true;
+export const BATTLE_RESUME_DEFAULT_ON = false;
 
 let override: boolean | null = null;
 
