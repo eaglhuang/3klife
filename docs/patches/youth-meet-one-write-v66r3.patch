@@ -1,0 +1,76 @@
+diff --git a/assets/scripts/core/systems/FirstYearMeet.ts b/assets/scripts/core/systems/FirstYearMeet.ts
+index 4cb210ca59..48bd2b5742 100644
+--- a/assets/scripts/core/systems/FirstYearMeet.ts
++++ b/assets/scripts/core/systems/FirstYearMeet.ts
+@@ -6,6 +6,7 @@
+  * - 不加存檔欄位：在已初見名單 firstMeetGeneralIds 記 `street:<id>`。
+  */
+ import { firstYearFlowConfig } from './FirstYearFlow';
++import { withSavesHeld } from './SavesHeld';
+ 
+ export const STREET_MEET_PREFIX = 'street:';
+ export const STREET_MEET_FRIENDSHIP = 10;
+@@ -36,9 +37,12 @@ export async function claimYouthMeet(
+     session: YouthMeetSession, addFriendship: (generalId: string, delta: number) => void, generalId: string,
+ ): Promise<boolean> {
+     if (pendingStreetYouths(session).indexOf(generalId) < 0) return false;
+-    addFriendship(generalId, STREET_MEET_FRIENDSHIP);
+-    // 一般初見也記下：第二年起不會再對他講一次初見台詞
+-    await session.markGeneralFirstMet(generalId);
+-    await session.markGeneralFirstMet(STREET_MEET_PREFIX + generalId);
++    // 好感和兩個記號寫同一筆：分開落盤時中途關掉，會留下「加了好感、沒記 street:」而再領一次
++    await withSavesHeld(session, async () => {
++        addFriendship(generalId, STREET_MEET_FRIENDSHIP);
++        // 一般初見也記下：第二年起不會再對他講一次初見台詞
++        await session.markGeneralFirstMet(generalId);
++        await session.markGeneralFirstMet(STREET_MEET_PREFIX + generalId);
++    });
+     return true;
+ }
+diff --git a/tests/FirstYearMeet.test.ts b/tests/FirstYearMeet.test.ts
+index c030d51c5f..1b385e33f8 100644
+--- a/tests/FirstYearMeet.test.ts
++++ b/tests/FirstYearMeet.test.ts
+@@ -2,6 +2,11 @@ import { TestSuite, assert } from './TestRunner';
+ import { STREET_MEET_PREFIX, YouthMeetSession, claimYouthMeet, pendingStreetYouths, youthsDueBeforeSummer } from '../assets/scripts/core/systems/FirstYearMeet';
+ import { firstYearFlowConfig } from '../assets/scripts/core/systems/FirstYearFlow';
+ 
++import { newGame, withFlag } from './FirstYearSpringStreet.test';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
++
+ const fs = require('fs') as typeof import('fs');
+ const path = require('path') as typeof import('path');
+ const read = (p: string): string => fs.readFileSync(path.join(__dirname, '../assets', p), 'utf8');
+@@ -38,6 +43,30 @@ export function createFirstYearMeetSuite(): TestSuite {
+         assert.isTrue(youths.every((id) => f.met.indexOf(id) >= 0 && f.met.indexOf(STREET_MEET_PREFIX + id) >= 0));
+     });
+ 
++    suite.test('落盤的每一筆：好感與 street:<id> 同進同出（中途關掉不會再領一次）', async () => {
++        await withFlag(true, async () => {
++            const friendship = FriendshipService.getInstance();
++            const before = friendship.exportSnapshot();
++            try {
++                friendship.loadSnapshot(undefined);
++                const session = await newGame();
++                const saved: any[] = [];
++                const service = new PlayerSaveService(new MemoryStorageAdapter());
++                const write = service.save.bind(service);
++                service.save = async (snapshot) => { saved.push(JSON.parse(JSON.stringify(snapshot))); return write(snapshot); };
++                session.setSaveService(service);
++                session.setAutoSave(true);
++                const id = pendingStreetYouths(session)[0];
++                assert.isTrue(!!id, '沒有待認識的少年');
++                assert.isTrue(await claimYouthMeet(session, (who, delta) => { friendship.add(who, delta, 'test'); }, id));
++                assert.isTrue(saved.length > 0, '沒有落盤');
++                for (const s of saved) {
++                    assert.equals((s.friendships?.[id] ?? 0) === 10, (s.firstMeetGeneralIds ?? []).indexOf(STREET_MEET_PREFIX + id) >= 0);
++                }
++            } finally { friendship.loadSnapshot(before); }
++        });
++    });
++
+     suite.test('只記過一般初見不算街上認識', () => {
+         const f = fake();
+         f.met.push(youths[0]);
