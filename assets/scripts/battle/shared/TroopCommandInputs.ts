@@ -9,17 +9,18 @@
  *   - unreadable：戰場沒有這筆資料（列清單）。係數>0 時守門測試會紅，不會默默當 0 上線。
  */
 import type { TroopCommandInput, TroopCommandSourceId } from '../../core/systems/TroopCommandBonus';
+import type { TroopCommandLobbyInput } from '../../core/systems/TroopCommandLobbyInput';
 
 export type TroopCommandBattlePolicy = 'readable' | 'partial' | 'live-excluded' | 'unreadable';
 
 /** 戰場端對每個來源的處理。改動任一項都要同步更新報告與守門測試。 */
 export const TROOP_COMMAND_BATTLE_POLICY: Readonly<Record<TroopCommandSourceId, TroopCommandBattlePolicy>> = {
-    /** 學府評級：戰場無引用，武將模型上也沒有學府等第欄位 */
-    academy: 'unreadable',
+    /** 學府評級：大廳開戰時從名冊的結業紀錄（academyGraduateHistory）取最近一屆，經 troopInput 帶入 */
+    academy: 'readable',
     /** 六圍：lea 在 BattleUnitSpawner.ts 經 scaleByLead 乘進小兵，str/int 經 leadMoraleFloor 進士氣，皆已生效 */
     stats: 'partial',
-    /** 裝備：applyEquipBonuses 目前沒有戰場呼叫端，GeneralUnit 也沒有裝備欄位 */
-    equipment: 'unreadable',
+    /** 裝備：大廳依統一物件庫的穿戴列（deriveGeneralBackpack）加總定義表數值，經 troopInput 帶入；裝備數值本身未合入戰場面板 */
+    equipment: 'readable',
     /** 戰法：地格戰法以 applyAttackMultiply 直接改攻擊（BattleTileBuffLifecycleManager.ts） */
     tactic: 'live-excluded',
     /** 傳承奧義：奧義傷害已生效於技能結算；這裡只計子嗣奧義槽數，不重算已生效的傷害 */
@@ -38,8 +39,8 @@ export const TROOP_COMMAND_BATTLE_POLICY: Readonly<Record<TroopCommandSourceId, 
     fame: 'readable',
     /** 官階：generalRank 在武將模型上，升階效果已生效於帶兵上限、移動、暴擊，攻防未生效 */
     rank: 'readable',
-    /** 戰功稱號：找不到稱號資料 */
-    merit: 'unreadable',
+    /** 戰功稱號：大廳依名冊 battleRecord.milestones 計已達成的稱號數，經 troopInput 帶入 */
+    merit: 'readable',
     /** 血脈因子：目前戰場讀的是狂怒基因 genes，其攻防已在 BattleCombatResolver 的 getTallyAttackMod／getTallyDefenseMod 乘上 */
     bloodline: 'live-excluded',
     /** 兵種適性：resolveAptitude 已在 BattleCombatResolver.getUnitAptitude 生效 */
@@ -61,6 +62,18 @@ export interface TroopCommandGeneralView {
     vitality?: number;
     maxVitality?: number;
     ultimateSlots?: readonly { inheritedFromGeneId?: string | null }[];
+    /** 大廳端組好的輸入（學府評級、裝備增量、戰功稱號數）；沒有就三項都為 0 */
+    troopInput?: TroopCommandLobbyInput | null;
+}
+
+/**
+ * 官階換算（與 F 線對照）：武將模型存的官階為舊值 0～5，設定與顯示用 1～10，顯示值 ＝ 舊值 ＋ 1。
+ * 全部換算集中在這一處；舊值 0 與 1 因此得到不同強度。沒有官階資料時回 undefined（強度 0）。
+ */
+export const TROOP_COMMAND_RANK_DISPLAY_OFFSET = 1;
+export function troopCommandRankOf(generalRank: number | null | undefined): number | undefined {
+    if (typeof generalRank !== 'number' || !Number.isFinite(generalRank)) return undefined;
+    return generalRank + TROOP_COMMAND_RANK_DISPLAY_OFFSET;
 }
 
 /**
@@ -71,12 +84,18 @@ export function troopCommandInputOfGeneral(general: TroopCommandGeneralView | nu
     if (!general) return {};
     const maxVitality = Number(general.maxVitality);
     const vitality = Number(general.vitality);
+    const lobby = general.troopInput ?? {};
+    const rank = troopCommandRankOf(general.generalRank);
     return {
         stats: { luk: general.luk, cha: general.cha, pol: general.pol },
         ultimateCount: (general.ultimateSlots ?? []).filter((slot) => !!slot?.inheritedFromGeneId).length,
         fame: general.generalFame,
-        rank: general.generalRank,
+        ...(rank !== undefined ? { rank } : {}),
         stamina: Number.isFinite(maxVitality) && maxVitality > 0 && Number.isFinite(vitality) ? (100 * vitality) / maxVitality : 0,
+        // 大廳端來源：有值才帶入，缺值不設（強度 0）
+        ...(lobby.academyGrade !== undefined ? { academyGrade: lobby.academyGrade } : {}),
+        ...(lobby.equipGain !== undefined ? { equipGain: lobby.equipGain } : {}),
+        ...(lobby.meritCount !== undefined ? { meritCount: lobby.meritCount } : {}),
     };
 }
 

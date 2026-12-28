@@ -24,7 +24,17 @@ import {
     TROOP_COMMAND_BATTLE_POLICY,
     troopCommandGateProblems,
     troopCommandInputOfGeneral,
+    troopCommandRankOf,
 } from '../assets/scripts/battle/shared/TroopCommandInputs';
+import {
+    academyGradeOfHistory,
+    equipGainOfGeneral,
+    meritCountOf,
+    troopCommandLobbyInputOf,
+    type TroopCommandLobbyInput,
+} from '../assets/scripts/core/systems/TroopCommandLobbyInput';
+import { BATTLE_MILESTONES } from '../assets/scripts/core/systems/BattleRecordStats';
+import type { InventoryRecord } from '../assets/scripts/core/systems/InventoryProjection';
 
 const near = (a: number, b: number): boolean => Math.abs(a - b) < 1e-9;
 
@@ -33,6 +43,14 @@ function onlyCoef(id: TroopCommandSourceId | null, coef = 1): TroopCommandConfig
     const sources = { ...TROOP_COMMAND_CONFIG.sources };
     for (const key of TROOP_COMMAND_SOURCE_IDS) sources[key] = { ...sources[key], coef: 0, cap: 1 };
     if (id) sources[id] = { ...sources[id], coef, cap: 1 };
+    return { ...TROOP_COMMAND_CONFIG, totalCap: 1, sources };
+}
+
+/** 指定來源開啟（coef、cap 1），其餘 0；總上限 1。 */
+function coefOn(ids: TroopCommandSourceId[], coef: number): TroopCommandConfig {
+    const sources = { ...TROOP_COMMAND_CONFIG.sources };
+    for (const key of TROOP_COMMAND_SOURCE_IDS) sources[key] = { ...sources[key], coef: 0, cap: 1 };
+    for (const id of ids) sources[id] = { ...sources[id], coef, cap: 1 };
     return { ...TROOP_COMMAND_CONFIG, totalCap: 1, sources };
 }
 
@@ -55,14 +73,19 @@ function unitsOf(ctrl: BattleController): unknown[] {
 
 /** 整場戰鬥的紀錄：每回合的部署、回合結果、單位血量與攻防。 */
 function runBattle(seed: number, on: boolean): string {
+    return runBattleWith(seed, on, null, { generalFame: 300, generalRank: 2, vitality: 60 });
+}
+
+/** 同 runBattle，但可指定主將資料與試係數（用來模擬「大廳組好的輸入」）。 */
+function runBattleWith(seed: number, on: boolean, cfg: TroopCommandConfig | null, pExtra: Record<string, unknown>): string {
     setTroopCommandOverride(on);
-    setTroopCommandConfigOverride(null);
+    setTroopCommandConfigOverride(cfg);
     try {
         services().initialize();
         services().session.setRandomSource(lcg(seed));
         const ctrl = new BattleController();
         ctrl.initBattle(
-            general('p', Faction.Player, { generalFame: 300, generalRank: 2, vitality: 60 }),
+            general('p', Faction.Player, pExtra),
             general('e', Faction.Enemy, {}),
         );
         const trace: unknown[] = [];
@@ -112,9 +135,9 @@ export function createTroopCommandBattleSuite(): TestSuite {
         assert.equals('[]', JSON.stringify(problems), '正式設定不得有無資料來源的係數>0');
     });
 
-    suite.test('守門會紅：讀不到資料的來源（equipment）係數>0 時，守門回報它', () => {
-        const problems = troopCommandGateProblems((id) => (id === 'equipment' ? 1 : 0));
-        assert.equals('["equipment"]', JSON.stringify(problems), '無戰場資料來源的係數>0 必須被擋下');
+    suite.test('守門會紅：讀不到資料的來源（mood）係數>0 時，守門回報它', () => {
+        const problems = troopCommandGateProblems((id) => (id === 'mood' ? 1 : 0));
+        assert.equals('["mood"]', JSON.stringify(problems), '無戰場資料來源的係數>0 必須被擋下');
     });
 
     suite.test('戰場政策表涵蓋 16 個來源，且只有 4 種處理方式', () => {
@@ -123,7 +146,7 @@ export function createTroopCommandBattleSuite(): TestSuite {
             assert.equals(true, ['readable', 'partial', 'live-excluded', 'unreadable'].includes(policy), `${id} 有處理方式`);
         }
         const unreadable = TROOP_COMMAND_SOURCE_IDS.filter((id) => TROOP_COMMAND_BATTLE_POLICY[id] === 'unreadable');
-        assert.equals('["academy","equipment","item","network","mood","merit"]', JSON.stringify(unreadable), '無資料來源清單');
+        assert.equals('["item","network","mood"]', JSON.stringify(unreadable), '無資料來源清單（學府、裝備、戰功已由大廳帶入）');
     });
 
     suite.test('資料檔：所有數值來源都有正的除數；列舉表與官階範圍都在資料檔', () => {
@@ -206,6 +229,85 @@ export function createTroopCommandBattleSuite(): TestSuite {
             const trace = JSON.parse(off) as unknown[][];
             assert.equals(true, trace.filter((row) => row[0] === 'turn').length === 4, `seed ${seed} 跑滿 4 回合`);
             assert.equals(true, trace.some((row) => row[0] === 'deploy' && row[2] === true), `seed ${seed} 有實際部署`);
+        }
+    });
+
+    suite.test('大廳輸入：學府評級取最近一屆；沒有結業紀錄（舊存檔）時不設，不猜', () => {
+        const rec = (grade: string, cohort: number) => ({ cohort, academyId: 'yingchuan', grade, titleId: null, factors: [], mentorBonds: {} });
+        assert.equals('S', academyGradeOfHistory([rec('B', 1), rec('S', 2)]), '取最後一屆');
+        assert.equals(undefined, academyGradeOfHistory(undefined), '欄位缺失不設');
+        assert.equals(undefined, academyGradeOfHistory([]), '空紀錄不設');
+    });
+
+    suite.test('大廳輸入：裝備增量只計本人穿戴的格位，加總定義表數值（SSR 青龍偃月刀 147 ＋ 青玉佩 24）', () => {
+        const records = [
+            { Inventory_ID: 'w1', Item_Type: 'OTHER', Gear_ID: 'GEAR_WEAPON_GREEN_DRAGON_GLAIVE', equippedBy: 'p', slotId: 'WEAPON' },
+            { Inventory_ID: 'a1', Item_Type: 'OTHER', Gear_ID: 'GEAR_ACCESSORY_JADE_PENDANT', equippedBy: 'p', slotId: 'ACCESSORY' },
+            { Inventory_ID: 'w2', Item_Type: 'OTHER', Gear_ID: 'GEAR_WEAPON_GREEN_DRAGON_GLAIVE', equippedBy: 'other', slotId: 'WEAPON' },
+        ] as unknown as InventoryRecord[];
+        assert.equals(171, equipGainOfGeneral(records, 'p'), '本人穿戴的兩件');
+        assert.equals(0, equipGainOfGeneral(records, 'nobody'), '沒有穿戴為 0');
+    });
+
+    suite.test('大廳輸入：戰功稱號數＝名冊已達成的里程碑數；組輸入只帶取得到的欄位', () => {
+        const ms = BATTLE_MILESTONES.slice(0, 2).map((m) => m.id);
+        assert.equals(2, meritCountOf({ id: 'p', battleRecord: { milestones: ms } }), '已達成兩項');
+        assert.equals(0, meritCountOf({ id: 'p' }), '沒有戰功紀錄為 0');
+        const input: TroopCommandLobbyInput = troopCommandLobbyInputOf({ id: 'p' }, []);
+        assert.equals(false, 'academyGrade' in input, '沒有結業紀錄不帶學府');
+        assert.equals(0, input.equipGain, '沒有裝備為 0');
+    });
+
+    suite.test('官階換算集中一處：顯示值＝舊值＋1，舊值 0 與 1 得到不同強度', () => {
+        assert.equals(1, troopCommandRankOf(0), '舊 0 → 顯示 1');
+        assert.equals(2, troopCommandRankOf(1), '舊 1 → 顯示 2');
+        assert.equals(undefined, troopCommandRankOf(undefined), '缺值不設');
+        const at = (rank: number) => calculateTroopCommandMultiplier(troopCommandInputOfGeneral({ str: 0, int: 0, lea: 0, luk: 0, cha: 0, pol: 0, generalRank: rank }), onlyCoef('rank')).multiplier;
+        assert.equals(1, at(0), '舊 0（顯示 1，最低）強度 0');
+        assert.equals(true, at(1) > at(0), '舊 1 比舊 0 強');
+        assert.equals(true, at(5) > at(4), '舊 5 比舊 4 強（最高階仍有差）');
+    });
+
+    suite.test('大廳來源：學府、裝備、戰功係數>0 時，主將出陣的小兵攻擊都改變（已接戰場）', () => {
+        const base = firstInfantryAttack(false, null, {});
+        const cases: Array<[TroopCommandSourceId, TroopCommandLobbyInput]> = [
+            ['academy', { academyGrade: 'S' }],
+            ['equipment', { equipGain: 171 }],
+            ['merit', { meritCount: 6 }],
+        ];
+        for (const [id, lobby] of cases) {
+            const got = firstInfantryAttack(true, onlyCoef(id), { troopInput: lobby });
+            assert.equals(true, got !== null && base !== null && got > base, `${id} 應改變小兵攻擊（基準 ${base}，實際 ${got}）`);
+        }
+    });
+
+    suite.test('敵方同規則：同樣的大廳輸入，敵我統軍乘數相同', () => {
+        setTroopCommandOverride(true);
+        setTroopCommandConfigOverride(coefOn(['academy', 'equipment', 'merit'], 0.1));
+        try {
+            services().initialize();
+            const lobby = { academyGrade: 'A', equipGain: 300, meritCount: 4 };
+            const ctrl = new BattleController();
+            ctrl.initBattle(general('p', Faction.Player, { troopInput: lobby }), general('e', Faction.Enemy, { troopInput: lobby }));
+            const mp = ctrl.troopCommandMultiplierOf(Faction.Player);
+            const me = ctrl.troopCommandMultiplierOf(Faction.Enemy);
+            assert.equals(true, mp > 1, '我方有加成');
+            assert.equals(mp, me, '敵方同規則');
+        } finally {
+            setTroopCommandOverride(null);
+            setTroopCommandConfigOverride(null);
+        }
+    });
+
+    suite.test('中斷撿回一致：大廳輸入與係數不變時，重建的整場戰鬥紀錄逐位元相同，且與不加成不同', () => {
+        const lobby = { academyGrade: 'S', equipGain: 171, meritCount: 6 };
+        const cfg = coefOn(['academy', 'equipment', 'merit'], 0.1);
+        const extra = { generalFame: 300, generalRank: 2, vitality: 60, troopInput: lobby };
+        for (const seed of [1, 42]) {
+            const first = runBattleWith(seed, true, cfg, extra);
+            const rebuilt = runBattleWith(seed, true, cfg, { ...extra, troopInput: { ...lobby } });
+            assert.equals(first, rebuilt, `seed ${seed} 重建後一致`);
+            assert.equals(true, first !== runBattle(seed, false), `seed ${seed} 加成確實生效（與不加成不同）`);
         }
     });
 

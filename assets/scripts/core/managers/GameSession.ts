@@ -420,6 +420,7 @@ import { useItem as useItemFlow, type ItemUseResult } from '../systems/ItemUseFl
 import { equipGear as equipGearFlow, unequipGear as unequipGearFlow, transferGearToHeir, type GearEquipResult } from '../systems/GearEquipFlow';
 import { decomposeGearRecord, setRecordLocked, type GearDecomposeResult } from '../systems/GearLockDecompose';
 import { gearDefinitionOf } from '../systems/GearDefinitions';
+import { troopCommandLobbyInputOf } from '../systems/TroopCommandLobbyInput';
 import { isSageAvailable } from '../systems/SageFavor';
 import type { EquipSlot } from '../systems/GeneralBackpack';
 import { checkLegendaryMentoring, LegendaryMentoringBlock, performLegendaryMentoring } from '../systems/LegendaryMentoring';
@@ -9882,7 +9883,8 @@ export class GameSession implements AcademyRecordPort {
         if (!general || !this.checkSortieDeployable(generalId).eligible) {
             return null;
         }
-        return buildBattleConfig(this.withHeirArt(general), faction);
+        // 統軍輸入（1231c）：大廳開戰時組好，帶進戰場武將；戰鬥中斷撿回時會再由名冊組出，不另存
+        return { ...buildBattleConfig(this.withHeirArt(general), faction), troopInput: troopCommandLobbyInputOf(general, this._inventoryRecords) };
     }
 
     /** ?heirArts=1：已啟用的家學奧義併進 inheritedUltimates（只供讀取；戰場、出征提示、武將頁同一份） */

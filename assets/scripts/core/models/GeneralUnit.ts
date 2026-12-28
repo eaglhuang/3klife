@@ -94,6 +94,8 @@ export class GeneralUnit {
   /** 進場時的名聲與將階（戰中升階的起點，PROG-2-9394）；缺欄位視為 0 */
   public readonly generalFame: number;
   public readonly generalRank: number;
+  /** 大廳端開戰時組好的統軍輸入（學府評級、裝備增量、戰功稱號數）；只存在戰場記憶體，不進存檔；缺值為 undefined */
+  public readonly troopInput?: import('../systems/TroopCommandLobbyInput').TroopCommandLobbyInput;
 
   /** 技能識別字，用於 BattleController 分派對應技能邏輯 */
   public readonly skillId: string | null;
@@ -158,6 +160,7 @@ export class GeneralUnit {
     this.luk = config.luk ?? config.stats?.luk ?? 0;
     this.generalFame = config.generalFame ?? 0;
     this.generalRank = config.generalRank ?? 0;
+    this.troopInput = config.troopInput;
     this.attackBonus = config.attackBonus ?? 0;
     this.preferredTerrain = config.preferredTerrain ?? TerrainType.Plain;
     this.terrainDefenseBonus = config.terrainDefenseBonus ?? 0;
@@ -470,6 +473,8 @@ export interface GeneralConfig {
   /** 戰法經驗值（戰法 id → 經驗）：轉蛋重複抽到已持有的戰法時累積（PROG-2-1168） */
   tacticExp?: Record<string, number>;
   ultimateSlots?: GeneralUltimateSlotConfig[];
+  /** 大廳端組的統軍輸入（只供戰場建立武將時帶入，不寫回名冊） */
+  troopInput?: import('../systems/TroopCommandLobbyInput').TroopCommandLobbyInput;
   /** 孩子傳承來的奧義（既有存檔欄位，ChildUltimateAwaken 寫入）；讀取時併進奧義欄位 */
   inheritedUltimates?: InheritedUltimate[];
   /** 五階血脈傳承奧義的點亮狀態（PROG-2-0737）；缺欄位時讀取端以 normalizeUltimateState 補成初始值 */
