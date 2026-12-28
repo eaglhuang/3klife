@@ -2,6 +2,7 @@
  * MountSave.test.ts — 坐騎與放走名聲已領的存讀：來回、同馬不重複、一人一匹、回馬廄、開關關著不寫鍵。
  */
 import { assert, TestSuite } from './TestRunner';
+import { Faction } from '../assets/scripts/core/config/Constants';
 import { GameSession } from '../assets/scripts/core/managers/GameSession';
 import { InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
@@ -82,6 +83,57 @@ export function createMountSaveSuite(): TestSuite {
                 assert.equals(how === 'dead', back.s.isSaveExtraPersonDead('guan_yu'));
                 assert.equals('mount_chitu', riddenMountOf(back.s.mountState!, 'lu-bu')!.k, '敵將的馬不動');
             }
+        });
+    });
+
+    suite.test('斬首騎馬敵將：馬歸馬廄、跳得馬卡、只給一次、讀檔一致；開關關著不動', async () => {
+        const foe = { id: 'ma-chao', name: 'ma-chao', gender: '男', age: 25, faction: 'wei', hp: 100, maxHp: 100, cha: 60, luk: 30 } as never;
+        for (const where of ['pending', 'jail', 'off']) {
+            await withSearch(where === 'off' ? '?powFour=1' : '?powFour=1&mount=1', async () => {
+                setMountState(null);
+                const storage = memory();
+                const { s } = await open(storage, false);
+                s.startNewGame(11);
+                await s.capturePrisoner(foe);
+                if (where === 'jail') {
+                    await s.resolvePrisoner('ma-chao', 'imprison');
+                    assert.isTrue((await s.beheadImprisoned('ma-chao')) !== null);
+                } else assert.isTrue((await s.resolvePrisoner('ma-chao', 'behead')) !== null);
+                if (where === 'off') {
+                    assert.equals(null, s.mountState);
+                    return;
+                }
+                const holder = (x: GameSession) => x.mountState!.list.find((r) => r.k === 'mount_susuang')!.h;
+                assert.equals(STABLE_HOLDER, holder(s));
+                const card = s.peekMountNotice(false)!;
+                assert.equals('got,slain,mount_susuang', card.kind === 'got' ? `${card.kind},${card.source},${card.k}` : card.kind);
+                s.dropMountNotice(card);
+                assert.equals(null, await s.beheadImprisoned('ma-chao'));
+                assert.equals(undefined, s.peekMountNotice(false));
+                await s.save();
+                setMountState(null);
+                const back = await open(storage, true);
+                assert.equals(STABLE_HOLDER, holder(back.s));
+                assert.equals(undefined, back.s.peekMountNotice(false));
+            });
+        }
+    });
+
+    suite.test('陣上單挑斬殺敵將：勝仗牽回一次；敗仗、力竭被擒、我方被擒不給', async () => {
+        await withSearch('?mount=1', async () => {
+            setMountState(null);
+            const { s } = await open(memory(), false);
+            const duel = (cause: string, capturedFaction = 'enemy') => [{ capturedFaction: capturedFaction === 'enemy' ? Faction.Enemy : Faction.Player, capturedGeneralId: 'ma-chao', capturedTemplateId: null, captorGeneralId: null, captorTemplateId: null, cause: cause as 'troop', tutorial: false, turn: 1 }];
+            const holder = () => s.mountState!.list.find((r) => r.k === 'mount_susuang')!.h;
+            await s.recordBattle([], 'enemy-win', { battleClaimId: 'a', generalCaptures: duel('duel-slain') });
+            await s.recordBattle([], 'player-win', { battleClaimId: 'b', generalCaptures: duel('troop') });
+            await s.recordBattle([], 'player-win', { battleClaimId: 'c', generalCaptures: duel('duel-slain', 'player') });
+            assert.equals('ma-chao', holder());
+            await s.recordBattle([], 'player-win', { battleClaimId: 'd', generalCaptures: duel('duel-slain') });
+            assert.equals(STABLE_HOLDER, holder());
+            s.dropMountNotice(s.peekMountNotice(false)!);
+            await s.recordBattle([], 'player-win', { battleClaimId: 'e', generalCaptures: duel('duel-slain') });
+            assert.equals(undefined, s.peekMountNotice(false));
         });
     });
 

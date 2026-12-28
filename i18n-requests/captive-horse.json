@@ -1,0 +1,12 @@
+{
+ "task": "captive-horse",
+ "requests": [
+  {
+   "key": "ui.mount.got_slain",
+   "zhTW": "斬敵將，得到他的坐騎{0}。已牽入馬廄，可到武將詳情配馬。",
+   "screen": "lobby",
+   "maxWidth": 56,
+   "note": "坐騎取得卡（?mount=1）"
+  }
+ ]
+}

@@ -13,6 +13,7 @@ export const MOUNT_CARD_UI = {
     gotTitle: { key: 'ui.mount.got_title', zhTW: '得到坐騎' },
     city: (name: string): UiText => ({ key: 'ui.mount.got_city', zhTW: '攻下城池，得到{0}。已牽入馬廄，可到武將詳情配馬。', args: [name] }),
     merit: (name: string): UiText => ({ key: 'ui.mount.got_merit', zhTW: '武將立功升階，獲賜{0}。已牽入馬廄，可到武將詳情配馬。', args: [name] }),
+    slain: (name: string): UiText => ({ key: 'ui.mount.got_slain', zhTW: '斬敵將，得到他的坐騎{0}。已牽入馬廄，可到武將詳情配馬。', args: [name] }),
     ok: { key: 'ui.mount.got_ok', zhTW: '知道了' },
     caravanTitle: { key: 'ui.mount.caravan_title', zhTW: '西域商隊' },
     caravanBody: (name: string, price: number): UiText => ({ key: 'ui.mount.caravan_body', zhTW: '商隊牽來{0}，開價黃金 {1}。要買嗎？', args: [name, String(price)] }),

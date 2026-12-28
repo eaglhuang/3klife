@@ -897,7 +897,7 @@ export interface MatchmakerOfferNotice {
 
 /** ?mount=1：一張得馬卡，或一個買／收的選擇 */
 export type MountNotice =
-    | { kind: 'got'; source: 'city' | 'merit'; k: string }
+    | { kind: 'got'; source: 'city' | 'merit' | 'slain'; k: string }
     | { kind: 'offer'; source: 'caravan' | 'encounter'; k: string; offer: MountOffer; food?: number };
 
 export interface SeasonAdvancedPayload {
@@ -6540,6 +6540,7 @@ export class GameSession implements AcademyRecordPort {
         // F 線裝備掉落（?gearBind=1）；沒有這支就沒有掉落
         const gear = (this as unknown as { grantSlainGeneralGear?(r: { generalId: string; nationId: string; season: number; fame: number; cause: 'beheaded' }): string[] })
             .grantSlainGeneralGear?.({ generalId: targetUid, nationId: factionId ?? '', season, fame: (general as { fame?: number }).fame ?? 0, cause: 'beheaded' }) ?? [];
+        this._takeSlainMounts([targetUid, general.templateId]);
         // 斬首敵將不走死亡歸檔：不出英靈卡、虎符，只拿上面的裝備
         this.enrollGenerals([{ ...general, status: GENERAL_STATUS_DEAD }]);
         const nation = factionId ? this._rivals.nations.find((n) => n.id === factionId) : undefined;
@@ -8605,6 +8606,27 @@ export class GameSession implements AcademyRecordPort {
         setMountState(acceptMount(state, offer));
         this._syncMounts();
         this._pushMountNotice({ kind: 'got', source, k: offer.row.k });
+    }
+
+    /** ?mount=1：斬首或陣上斬殺的敵將，坐騎牽回馬廄。只換持有人，牽過就找不到，不會重給；自家人同代號的不動 */
+    private _takeSlainMounts(personIds: readonly (string | null | undefined)[]): void {
+        const state = this.mountState;
+        if (!state) return;
+        const who = new Set(personIds.filter((id): id is string => !!id).map(mountPersonId).filter((id) => !this._mountOwnRiders.has(id)));
+        const taken = state.list.filter((r) => who.has(mountPersonId(r.h)));
+        if (taken.length === 0) return;
+        setMountState(stableMountsOf(state, who));
+        this._syncMounts();
+        for (const row of taken) this._pushMountNotice({ kind: 'got', source: 'slain', k: row.k });
+    }
+
+    /** 勝仗裡單挑斬殺的敵將；條件同斬擒裝備。呼叫端要先過「這一場只結算一次」的判斷 */
+    private _takeBattleSlainMounts(result: BattleResult, options: RecordBattleOptions): void {
+        if (result !== 'player-win' || !options.battleClaimId || options.offBoard || options.teachingSpirit) return;
+        for (const c of options.generalCaptures ?? []) {
+            if (c.capturedFaction === Faction.Player || c.tutorial || c.cause !== 'duel-slain') continue;
+            this._takeSlainMounts([c.capturedTemplateId ?? c.capturedGeneralId]);
+        }
     }
 
     /** 戰功：自家武將每升一階一次機會 */
@@ -13434,6 +13456,7 @@ export class GameSession implements AcademyRecordPort {
             const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, spareRaid, earlySortie?.gold ?? 0) : undefined;
             const earlyGearOffer = this._grantBattleGear(result, options, stageReplay);
             this._grantCapturedEnemyGear(result, options);
+            this._takeBattleSlainMounts(result, options);
             // 全部入帳完才存一次：已結算編號不能比戰損與獎懲先落盤
             await this._closeBattle(!!((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged || earlySortie || earlyAftermath || early.sortieCost || options.battleClaimId) && this._autoSave && this._save), hold);
             return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(earlyLordDefense ? { lordDefense: earlyLordDefense } : {}), ...(earlySortie ? { personalSortie: earlySortie } : {}), ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}), ...(earlyGearOffer ? { gearOffer: earlyGearOffer } : {}) };
@@ -13544,6 +13567,7 @@ export class GameSession implements AcademyRecordPort {
         const gearOffer = this._grantBattleGear(result, options, stageReplay);
         if (gearOffer) record.gearOffer = gearOffer;
         this._grantCapturedEnemyGear(result, options);
+        this._takeBattleSlainMounts(result, options);
         for (const { generalId, rank } of rankPromotions) this._grantMeritMount(generalId, rank);
         await this._closeBattle(!!(this._autoSave && this._save), hold);
         this._emit(GAME_SESSION_EVENTS.BattleSettled, record);
