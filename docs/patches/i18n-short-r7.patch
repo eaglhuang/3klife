@@ -1,0 +1,398 @@
+diff --git a/i18n-requests/PROG-first-year-age-1228b.translations.json b/i18n-requests/PROG-first-year-age-1228b.translations.json
+index 23437b673d..7cdcc3b4d4 100644
+--- a/i18n-requests/PROG-first-year-age-1228b.translations.json
++++ b/i18n-requests/PROG-first-year-age-1228b.translations.json
+@@ -13,7 +13,7 @@
+       "life.work.errand.pay": "{0}が銀{1}を稼いで家に入れた",
+       "life.work.errand.enter.left": "働いて稼ぐ\n銀{0}・残り{1}回",
+       "life.work.errand.enter.nobody": "働いて稼ぐ 銀{0}\n家臣が店に必要",
+-      "ui.mission.block.underage": "まだ受けられる年ではない",
++      "ui.mission.block.underage": "まだ受けられない年齢",
+       "year1.first.learn.errand_guild": "組合で働くか、店で技を一度学ぶ",
+       "year1.first.work.summer_guild": "夏に技を磨くか、組合で働く"
+     },
+diff --git a/i18n-requests/PROG-gems-name-1228b.translations.json b/i18n-requests/PROG-gems-name-1228b.translations.json
+index 9610835e8e..893b9f8e18 100644
+--- a/i18n-requests/PROG-gems-name-1228b.translations.json
++++ b/i18n-requests/PROG-gems-name-1228b.translations.json
+@@ -2,8 +2,8 @@
+   "task": "PROG-gems-name-1228b",
+   "translations": {
+     "en": {
+-      "shopChoose.jade.short": "Not enough Gems. Purchase failed.",
+-      "shopChoose.jade.error": "Something went wrong buying {0}. Check your bag and Gems.",
++      "shopChoose.jade.short": "Too few Gems. Not bought.",
++      "shopChoose.jade.error": "Error buying {0}. Check bag and Gems.",
+       "shopChoose.jade.price": "Gems {0}",
+       "shopChoose.jade.cant": "Not enough Gems",
+       "shopChoose.jade.lack": "Short by {0} Gems",
+@@ -11,10 +11,10 @@
+     },
+     "ja": {
+       "shopChoose.jade.short": "霊玉が足りず、買えなかった",
+-      "shopChoose.jade.error": "{0}の購入で問題が起きました。持ち物と霊玉を確認してください",
++      "shopChoose.jade.error": "{0}の購入に失敗。持ち物と霊玉を確認して",
+       "shopChoose.jade.price": "霊玉 {0}",
+       "shopChoose.jade.cant": "霊玉が足りない",
+-      "shopChoose.jade.lack": "霊玉があと{0}足りない",
++      "shopChoose.jade.lack": "霊玉があと{0}不足",
+       "shopChoose.jade.after": "霊玉{0}を使い、残り{1}になります。"
+     },
+     "zh-CN": {
+diff --git a/i18n-requests/PROG-hardcoded-gacha-1230a.translations.json b/i18n-requests/PROG-hardcoded-gacha-1230a.translations.json
+index 054e232533..e1745a72ab 100644
+--- a/i18n-requests/PROG-hardcoded-gacha-1230a.translations.json
++++ b/i18n-requests/PROG-hardcoded-gacha-1230a.translations.json
+@@ -53,12 +53,12 @@
+       "ui.gacha.result.hero_desc_default": "Famed across the land · The realm turns to you",
+       "ui.gacha.result.hero_desc_fallback": "Loyal as steel · Mighty across China · Remembered forever",
+       "ui.gacha.result.ssr_debut": "{0} · Legendary debut",
+-      "ui.gacha.err.history": "Failed to load history",
++      "ui.gacha.err.history": "History load failed",
+       "ui.gacha.err.gold": "Gold summon failed",
+-      "ui.gacha.err.tickets": "Summon ticket draw failed",
+-      "ui.gacha.err.heroine": "Beauty pool summon failed",
+-      "ui.gacha.err.mentor": "Support card summon failed",
+-      "ui.gacha.err.limited": "Limited pool summon failed",
++      "ui.gacha.err.tickets": "Ticket draw failed",
++      "ui.gacha.err.heroine": "Beauty summon failed",
++      "ui.gacha.err.mentor": "Mentor summon failed",
++      "ui.gacha.err.limited": "Limited summon failed",
+       "ui.gacha.err.hero": "Solo gacha failed",
+       "ui.gacha.currency.tickets": "Summon tickets",
+       "ui.gacha.currency.bronze": "Bronze charm",
+@@ -66,8 +66,8 @@
+       "ui.gacha.remain.h": "{0}h left",
+       "ui.gacha.brief.tag": "▸ {0} guide",
+       "ui.gacha.brief.entry": " · {0}",
+-      "ui.gacha.brief.toSupport": "Tap to exchange mentor cards",
+-      "ui.gacha.brief.toDestiny": "Tap to open the Destiny Shop",
++      "ui.gacha.brief.toSupport": "Tap: trade for mentors",
++      "ui.gacha.brief.toDestiny": "Open Destiny Shop",
+       "ui.gacha.brief.up": "Current UP: {0}  rate up",
+       "ui.gacha.tier.above": "{0} and above",
+       "ui.gacha.ten.pity": "Guaranteed {1} at pull {0}",
+@@ -77,12 +77,12 @@
+       "ui.gacha.chip.period": "Limited time",
+       "ui.gacha.chip.up": "Current UP",
+       "ui.gacha.hero.limited": "Limited · Limited SSR",
+-      "ui.gacha.hero.support": "Mentor backer · SSR mentor card",
++      "ui.gacha.hero.support": "Your backer · SSR mentor",
+       "ui.gacha.loading": "Loading…",
+       "ui.gacha.pull.single": "Single",
+       "ui.gacha.pull.ten": "10-pull",
+       "ui.gacha.banner.limited": "★ Limited summon · This period",
+-      "ui.gacha.banner.redFace": "★ Beauty series · Permanent"
++      "ui.gacha.banner.redFace": "★ Beauties · Permanent"
+     },
+     "ja": {
+       "ui.gacha.result.unsummoned": "未召喚",
+@@ -107,7 +107,7 @@
+       "ui.gacha.remain.h": "残り{0}時",
+       "ui.gacha.brief.tag": "▸ {0}の説明",
+       "ui.gacha.brief.entry": "・{0}",
+-      "ui.gacha.brief.toSupport": "タップで教官カードと交換",
++      "ui.gacha.brief.toSupport": "タップで教官札と交換",
+       "ui.gacha.brief.toDestiny": "タップで天命ショップへ",
+       "ui.gacha.brief.up": "今期UP：{0}　確率アップ",
+       "ui.gacha.tier.above": "{0}以上",
+diff --git a/i18n-requests/PROG-hardcoded-shop-1230a.translations.json b/i18n-requests/PROG-hardcoded-shop-1230a.translations.json
+index c24e8b94a9..eb140198e4 100644
+--- a/i18n-requests/PROG-hardcoded-shop-1230a.translations.json
++++ b/i18n-requests/PROG-hardcoded-shop-1230a.translations.json
+@@ -23,7 +23,7 @@
+       "shopMain.effect.admission": "Training slot ×1",
+       "shopMain.effect.jobChange": "Job change at 20 ×1",
+       "shopMain.effect.longevity": "Lifespan +3 years",
+-      "shopMain.notice.short": "Not enough jade: {0} costs {1}, you have {2}",
++      "shopMain.notice.short": "Low jade: {0} costs {1}, have {2}",
+       "shopMain.notice.armed": "Press again to buy {1} for {0} jade",
+       "shopMain.notice.bought": "Bought {0}. You have {1}.",
+       "shopMain.notice.error": "Error buying {0}. Check your bag and jade.",
+@@ -40,7 +40,7 @@
+       "shopMain.notice.short": "霊玉不足：{0}は{1}、現在{2}",
+       "shopMain.notice.armed": "もう一度押すと霊玉{0}で{1}を購入",
+       "shopMain.notice.bought": "{0}を購入。手持ち{1}",
+-      "shopMain.notice.error": "{0}の購入中にエラー。持ち物と霊玉を確認してください",
++      "shopMain.notice.error": "{0}の購入でエラー。持ち物と霊玉を確認して",
+       "shopMain.row.owned": "{0}　所持 {1}",
+       "shopMain.row.confirm": "購入を確定"
+     }
+diff --git a/i18n-requests/PROG-story-lines-1229b.translations.json b/i18n-requests/PROG-story-lines-1229b.translations.json
+index 33a16809c0..e194d288ac 100644
+--- a/i18n-requests/PROG-story-lines-1229b.translations.json
++++ b/i18n-requests/PROG-story-lines-1229b.translations.json
+@@ -3,29 +3,29 @@
+   "note": "Translator-ready en/ja/zh-CN texts for the requests in PROG-story-lines-1229b.json. Keep {0} (child name) and line breaks.",
+   "translations": {
+     "en": {
+-      "ui.year2_letter.spring.title": "Uncle Chen Burned the First Batch of Pancakes",
++      "ui.year2_letter.spring.title": "Burnt Spring Cakes",
+       "ui.year2_letter.spring.body": "The first pancakes of spring: I was busy chatting and let them burn.\nThe black ones are mine; I wrapped the white ones up for you.\nIs the academy food to your taste? If not, write back.\nAmi says she'll deliver it herself, and nobody can stop her.\nDon't study so hard you forget: it's getting cool, put on an extra layer.",
+-      "ui.year2_letter.spring.reply_a": "The burnt ones are fine by me. Save me a couple.",
+-      "ui.year2_letter.spring.reply_b": "The academy's fine. Watch the fire, not the chatter.",
++      "ui.year2_letter.spring.reply_a": "Save me two burnt ones.",
++      "ui.year2_letter.spring.reply_b": "All fine. Mind the fire.",
+       "ui.year2_letter.spring.ami_a": "I knew it! I'll keep the burnt ones for you.",
+       "ui.year2_letter.spring.ami_b": "I'll repeat every word of that to him exactly.",
+-      "ui.year2_letter.summer.title": "Care Parcel",
++      "ui.year2_letter.summer.title": "Parcel",
+       "ui.year2_letter.summer.body": "It's hot now. The parcel has summer herbs to brew into tea.\nAunt Lin says change out of sweaty clothes, don't sleep in them.\nDoctor Luo says one small pinch of herbs at a time is enough.\nGranny Xu sewed a sachet to hang by your bed to keep off mosquitoes.\nTrain as hard as you like, but hide from the worst of the midday sun.",
+-      "ui.year2_letter.summer.reply_a": "Got the herbs. I'll brew a pot tonight and share it.",
+-      "ui.year2_letter.summer.reply_b": "Tell Granny Xu not to worry. The sachet is already hanging.",
++      "ui.year2_letter.summer.reply_a": "Got the herbs. Brewing tonight.",
++      "ui.year2_letter.summer.reply_b": "Sachet hung. Tell Granny Xu.",
+       "ui.year2_letter.summer.ami_a": "Sharing with classmates? Then I'll bring an extra pack next time.",
+       "ui.year2_letter.summer.ami_b": "When Granny Xu hears that, she'll be grinning from ear to ear.",
+-      "ui.year2_letter.autumn.title": "The Old Town Gate Bar Is Fixed",
++      "ui.year2_letter.autumn.title": "Gate Fixed",
+       "ui.year2_letter.autumn.body": "The old bar on the town gate has finally been replaced.\nSmith Zhou hammered out the iron band, loud enough to be heard half the street over.\nCarpenter Song picked the timber and says it will hold for another twenty years.\nStorekeeper Zheng checked the books three times and didn't spend a single coin extra.\nEverything in town is fine. Just focus on your studies.",
+-      "ui.year2_letter.autumn.reply_a": "When I'm home for the holidays, I'll push that gate open with my own hands.",
+-      "ui.year2_letter.autumn.reply_b": "Thank you, all three of you. When I'm back, I'll buy you all a hot bowl of soup.",
++      "ui.year2_letter.autumn.reply_a": "I'll push that gate at break.",
++      "ui.year2_letter.autumn.reply_b": "Thanks, all. Soup's on me.",
+       "ui.year2_letter.autumn.ami_a": "If you can't push it open, don't blame the gate.",
+       "ui.year2_letter.autumn.ami_b": "Hot soup, is it? I've written it on the wall for you.",
+-      "ui.year2_letter.winter.title": "A Winter Parcel from the Whole Town",
++      "ui.year2_letter.winter.title": "Winter Parcel",
+       "ui.year2_letter.winter.body_child": "It's cold now. The neighbors have pooled together a parcel for you.\nThere are Uncle Chen's dried cakes and Granny Xu's thick socks.\nManager He slipped in a receipt for the charcoal money and says don't skimp on heat indoors.\nOld Uncle Liang only said one thing: the roads are slippery, take it slow.\n{0} insisted on squeezing in a drawing. Open it and call {0} over to look together.",
+       "ui.year2_letter.winter.body": "It's cold now. The neighbors have pooled together a parcel for you.\nThere are Uncle Chen's dried cakes and Granny Xu's thick socks.\nManager He slipped in a receipt for the charcoal money and says don't skimp on heat indoors.\nOld Uncle Liang only said one thing: the roads are slippery, take it slow.\nOnce you've eaten it all, drop us a line and we'll send another.",
+-      "ui.year2_letter.winter.reply_a": "I've put the socks on. My feet are warm, and so is my heart.",
+-      "ui.year2_letter.winter.reply_b": "Please take care of yourselves. I'll definitely come home for New Year.",
++      "ui.year2_letter.winter.reply_a": "Socks on. Warm all over.",
++      "ui.year2_letter.winter.reply_b": "Stay well. Home by New Year.",
+       "ui.year2_letter.winter.ami_a": "Glad your feet are warm. Don't wear them until they're full of holes before changing.",
+       "ui.year2_letter.winter.ami_b": "It's a promise. I'll wait at the crossroads every day.",
+       "story.first_year_meet.line.zhao-yun.1": "I'll walk on the outside today. You just enjoy the sights.",
+@@ -54,43 +54,43 @@
+       "story.first_year_meet.first_year.yu-fan": "Yu Fan. Speak plainly. I have no patience for beating around the bush.",
+       "story.first_year_meet.first_year.zhang-bao-enemy": "I'm Zhang Bao. Whoever follows me must not turn back halfway.",
+       "story.first_year_meet.first_year.zhang-xian": "I am Zhang Xian. You've come a long way, so rest your feet first.",
+-      "ui.season_story.audit.1.title": "Sitting In on Class",
++      "ui.season_story.audit.1.title": "Auditing",
+       "ui.season_story.audit.1.body": "{0} carried over a little stool and sat at the very back of the lecture hall.\nBoss, I'll only listen. I won't make a fuss.",
+-      "ui.season_story.audit.2.title": "Sitting In on Class",
++      "ui.season_story.audit.2.title": "Auditing",
+       "ui.season_story.audit.2.body": "After class, {0} was still moving little flags around the sand table.\nIf I stick this flag here, will we get surrounded?",
+-      "ui.season_story.audit.3.title": "Sitting In on Class",
++      "ui.season_story.audit.3.title": "Auditing",
+       "ui.season_story.audit.3.body": "{0}'s notes are wobbly, but not a single page is missing.\nThere are three characters I can't write yet, so I've circled them for now.",
+-      "ui.season_story.audit.4.title": "Sitting In on Class",
++      "ui.season_story.audit.4.title": "Auditing",
+       "ui.season_story.audit.4.body": "When the instructor called on someone, {0} raised a hand from the window first.\nCan people who are only sitting in answer? I'd like to try.",
+-      "ui.season_story.audit.5.title": "Sitting In on Class",
++      "ui.season_story.audit.5.title": "Auditing",
+       "ui.season_story.audit.5.body": "{0} joined the morning drills and, after the run, leaned against the wall, gasping.\nOn the day I enter, I'll be out in front. Watch me.",
+-      "ui.season_story.audit.6.title": "Sitting In on Class",
++      "ui.season_story.audit.6.title": "Auditing",
+       "ui.season_story.audit.6.body": "Before the enrollment list went up, {0} came back to look at it again and again.\nBoss, will my name be on the list this time?"
+     },
+     "ja": {
+-      "ui.year2_letter.spring.title": "陳じいさん、春餅を焦がす",
++      "ui.year2_letter.spring.title": "焦げた春餅",
+       "ui.year2_letter.spring.body": "春いちばんの餅、おしゃべりに夢中で焦がしちゃった。\n黒いのは僕が食べるから、白いのは包んでおいたよ。\n学府の食事は口に合う？合わなければ手紙で教えて。\nアミが自分で届けるって聞かなくてね、止められなかった。\n勉強ばかりで体を冷やさないで、涼しくなってきたから上着を一枚足してね。",
+-      "ui.year2_letter.spring.reply_a": "焦げたのも食べたいな。二枚だけ取っておいて。",
+-      "ui.year2_letter.spring.reply_b": "学府は元気だよ。火加減に気をつけて、おしゃべりは程々にね。",
++      "ui.year2_letter.spring.reply_a": "焦げたのも二枚残して。",
++      "ui.year2_letter.spring.reply_b": "元気だよ。火の番をしてね。",
+       "ui.year2_letter.spring.ami_a": "やっぱり！焦げたのはわたしが預かっておくね。",
+       "ui.year2_letter.spring.ami_b": "その言葉、一字一句そのままあの人に伝えるね。",
+-      "ui.year2_letter.summer.title": "心づくしの小包",
++      "ui.year2_letter.summer.title": "気遣い便",
+       "ui.year2_letter.summer.body": "暑くなってきたね。包みには暑気払いの薬草が入ってる、煎じて飲んでね。\n林さんが言うには、汗で濡れた服はすぐ着替えて、そのまま寝ないこと。\n羅先生の指示は、薬草は一度にひとつまみで十分だって。\n許おばあさんが香袋を縫ったよ、枕元に掛けて蚊よけにどうぞ。\nどんなに稽古に励んでも、日盛りのいちばん暑い時間は避けてね。",
+-      "ui.year2_letter.summer.reply_a": "薬草、受け取ったよ。今夜さっそく煎じて、みんなに分けるね。",
+-      "ui.year2_letter.summer.reply_b": "許おばあさんに安心してって伝えて。香袋はもう掛けてあるよ。",
++      "ui.year2_letter.summer.reply_a": "薬草着いた。今夜煎じて分けるね。",
++      "ui.year2_letter.summer.reply_b": "香袋は掛けたと伝えて。",
+       "ui.year2_letter.summer.ami_a": "同級生に分けるの？じゃあ次は一包多めに持っていくね。",
+       "ui.year2_letter.summer.ami_b": "許おばあさんがそれを聞いたら、きっと笑いが止まらないね。",
+-      "ui.year2_letter.autumn.title": "古い城門のかんぬき、直ったよ",
++      "ui.year2_letter.autumn.title": "門を修理",
+       "ui.year2_letter.autumn.body": "城門の古いかんぬき、ようやく新しいものに替わったよ。\n周鉄工が鉄の輪をはめたんだけど、通りの半分に響くくらい叩いてね。\n宋大工の選んだ材木は、あと二十年はもつって。\n鄭倉番は帳簿を三度数えたけど、一文も余計に使わなかったよ。\n町はみんな元気。君は安心して勉強に励んで。",
+-      "ui.year2_letter.autumn.reply_a": "休みに帰ったら、あの門を自分の手でぐっと押してみるよ。",
+-      "ui.year2_letter.autumn.reply_b": "三人ともご苦労さま。帰ったら温かいスープをごちそうするね。",
++      "ui.year2_letter.autumn.reply_a": "帰ったら自分であの門を押すよ。",
++      "ui.year2_letter.autumn.reply_b": "三人ともお疲れ。汁物おごるね。",
+       "ui.year2_letter.autumn.ami_a": "押しても開かなくても、門のせいにしちゃだめだよ。",
+       "ui.year2_letter.autumn.ami_b": "温かいスープね？壁に書き留めておいたからね。",
+-      "ui.year2_letter.winter.title": "町みんなからの冬の包み",
++      "ui.year2_letter.winter.title": "冬の包み",
+       "ui.year2_letter.winter.body_child": "寒くなってきたね。町のみんなで包みをひとつ用意したよ。\n陳おじさんの乾餅と、許おばあさんの厚手の靴下が入ってる。\n何支配人が炭代の領収書を忍ばせて、部屋では火をケチるなって。\n梁じいさんはひと言だけ、道が滑るからゆっくり歩けって。\n{0}がどうしても一枚の絵をねじ込んだの。開けるときは{0}も呼んで一緒に見てね。",
+       "ui.year2_letter.winter.body": "寒くなってきたね。町のみんなで包みをひとつ用意したよ。\n陳おじさんの乾餅と、許おばあさんの厚手の靴下が入ってる。\n何支配人が炭代の領収書を忍ばせて、部屋では火をケチるなって。\n梁じいさんはひと言だけ、道が滑るからゆっくり歩けって。\n食べ終わったら便りをちょうだい、また送るからね。",
+-      "ui.year2_letter.winter.reply_a": "靴下、はいたよ。足も心もぽかぽか。",
+-      "ui.year2_letter.winter.reply_b": "みんなも体を大事にね。お正月には必ず帰るから。",
++      "ui.year2_letter.winter.reply_a": "靴下はいた。心もぽかぽか。",
++      "ui.year2_letter.winter.reply_b": "体を大事に。正月は帰るね。",
+       "ui.year2_letter.winter.ami_a": "足があったかくなったならよかった。穴があくまで履きっぱなしはだめだよ。",
+       "ui.year2_letter.winter.ami_b": "約束だよ。毎日、角のところで待ってるからね。",
+       "story.first_year_meet.line.zhao-yun.1": "今日は外側を歩くから、君は賑やかさを楽しんでて。",
+@@ -119,17 +119,17 @@
+       "story.first_year_meet.first_year.yu-fan": "虞翻だ。単刀直入に頼む。遠回しな話は性に合わん。",
+       "story.first_year_meet.first_year.zhang-bao-enemy": "俺は張宝。ついてくるなら、途中で尻込みするなよ。",
+       "story.first_year_meet.first_year.zhang-xian": "拙者は張羨。遠くからおいでの客人、まずはお足をお休めを。",
+-      "ui.season_story.audit.1.title": "聴講から戻って",
++      "ui.season_story.audit.1.title": "聴講後",
+       "ui.season_story.audit.1.body": "{0}は小さな腰掛けを運んで、講堂のいちばん後ろに座った。\n旦那さま、聞くだけにします。邪魔はしないから。",
+-      "ui.season_story.audit.2.title": "聴講から戻って",
++      "ui.season_story.audit.2.title": "聴講後",
+       "ui.season_story.audit.2.body": "授業が終わっても、{0}は砂盤のそばで小旗を並べていた。\nこの旗をここに立てたら、囲まれちゃうかな？",
+-      "ui.season_story.audit.3.title": "聴講から戻って",
++      "ui.season_story.audit.3.title": "聴講後",
+       "ui.season_story.audit.3.body": "{0}のノートは字がふらふらだけど、ページは一枚も抜けていない。\n書けない字が三つあったから、今は丸をつけておいたよ。",
+-      "ui.season_story.audit.4.title": "聴講から戻って",
++      "ui.season_story.audit.4.title": "聴講後",
+       "ui.season_story.audit.4.body": "教官が指名して答えさせると、{0}は窓際で真っ先に手を挙げた。\n聴講の身でも答えていいの？やってみたいんだけど。",
+-      "ui.season_story.audit.5.title": "聴講から戻って",
++      "ui.season_story.audit.5.title": "聴講後",
+       "ui.season_story.audit.5.body": "{0}は朝の訓練についていき、走り終えると壁にもたれて息を切らしていた。\n入学の日は、いちばん前を走るからね。見ててよ。",
+-      "ui.season_story.audit.6.title": "聴講から戻って",
++      "ui.season_story.audit.6.title": "聴講後",
+       "ui.season_story.audit.6.body": "入学者名簿が貼り出される前から、{0}は何度も行ったり来たりして見ていた。\n旦那さま、今度の名簿には僕の名前もありますか？"
+     },
+     "zh-CN": {
+diff --git a/i18n-requests/ally-hint-1228b.translations.json b/i18n-requests/ally-hint-1228b.translations.json
+index cf97d79ba0..ed0cd19cbc 100644
+--- a/i18n-requests/ally-hint-1228b.translations.json
++++ b/i18n-requests/ally-hint-1228b.translations.json
+@@ -3,7 +3,7 @@
+   "note": "外交頁求盟提示",
+   "translations": {
+     "zh-CN": { "ui.rival.ux.ally_hint": "可以求盟、交情最好的是{0}。" },
+-    "en": { "ui.rival.ux.ally_hint": "Friendliest ruler open to an alliance: {0}." },
+-    "ja": { "ui.rival.ux.ally_hint": "同盟を持ちかけられる中で一番親しいのは{0}。" }
++    "en": { "ui.rival.ux.ally_hint": "Best ally to court: {0}" },
++    "ja": { "ui.rival.ux.ally_hint": "同盟候補で一番親しいのは{0}" }
+   }
+ }
+diff --git a/i18n-requests/battle-ougi-notice-1225.translations.json b/i18n-requests/battle-ougi-notice-1225.translations.json
+index a1764d79cc..b06c157b33 100644
+--- a/i18n-requests/battle-ougi-notice-1225.translations.json
++++ b/i18n-requests/battle-ougi-notice-1225.translations.json
+@@ -10,7 +10,7 @@
+     },
+     "en": {
+       "battle.ougi.ambush": "Ambush!",
+-      "battle.ougi.reinforce_blocked": "Reinforcements blocked",
++      "battle.ougi.reinforce_blocked": "Aid blocked",
+       "battle.ougi.reinforce_limit_enemy": "Enemy reinforcements limited: 1 squad per turn for {0} turns",
+       "battle.ougi.reinforce_limit_player": "Our deployment limited: 1 squad per turn for {0} turns"
+     },
+diff --git a/i18n-requests/first-year-academy-closed-1228b.translations.json b/i18n-requests/first-year-academy-closed-1228b.translations.json
+index a25628f62c..936a7f4957 100644
+--- a/i18n-requests/first-year-academy-closed-1228b.translations.json
++++ b/i18n-requests/first-year-academy-closed-1228b.translations.json
+@@ -7,7 +7,7 @@
+       "ui.hub.nurture.academy_next_year_line": "明年春天见！"
+     },
+     "en": {
+-      "ui.hub.nurture.academy_next_year": "Opens next spring",
++      "ui.hub.nurture.academy_next_year": "Next spring",
+       "ui.hub.nurture.academy_next_year_line": "See you next spring!"
+     },
+     "ja": {
+diff --git a/i18n-requests/gacha-pages-portrait-1224.translations.json b/i18n-requests/gacha-pages-portrait-1224.translations.json
+index 21074bf404..014a2525d4 100644
+--- a/i18n-requests/gacha-pages-portrait-1224.translations.json
++++ b/i18n-requests/gacha-pages-portrait-1224.translations.json
+@@ -4,7 +4,7 @@
+   "translations": {
+     "en": {
+       "destiny.shop.blocked.noCredit": "Destiny value is below {0}; no exchange yet.",
+-      "destiny.shop.blocked.notInPool": "This one is not in this pool and cannot be exchanged.",
++      "destiny.shop.blocked.notInPool": "Not in pool; cannot exchange.",
+       "destiny.shop.blocked.notSsr": "The Destiny Shop can only exchange SSR.",
+       "destiny.shop.tag": "▸ Destiny Shop",
+       "destiny.shop.tag.ready": "▸ Destiny Shop (ready)",
+@@ -21,13 +21,13 @@
+       "destiny.shop.rule": "Every {0} pulls in this pool lets you exchange any one SSR from it. Exchanges do not count as pulls, and the eligibility never expires.",
+       "destiny.shop.confirm": "Confirm",
+       "destiny.shop.exchange": "Exchange",
+-      "ui.tally.overview.title": "Tiger Tally Overview",
+-      "ui.tally.overview.hint": "Tap a card for details · hold for quick view",
+-      "ui.tally.overview.open": "Tally Overview"
++      "ui.tally.overview.title": "Tiger Tallies",
++      "ui.tally.overview.hint": "Tap: details · Hold: preview",
++      "ui.tally.overview.open": "All Tallies"
+     },
+     "ja": {
+       "destiny.shop.blocked.noCredit": "天命値が{0}に満たず、まだ交換資格がありません。",
+-      "destiny.shop.blocked.notInPool": "この人物はこのプールにいないため交換できません。",
++      "destiny.shop.blocked.notInPool": "このプール外のため交換できません。",
+       "destiny.shop.blocked.notSsr": "天命ショップはSSRのみ交換できます。",
+       "destiny.shop.tag": "▸ 天命ショップ",
+       "destiny.shop.tag.ready": "▸ 天命ショップ（交換可能）",
+diff --git a/i18n-requests/life-general-work-1225.translations.json b/i18n-requests/life-general-work-1225.translations.json
+index 3082d7eaa4..8e157d36a1 100644
+--- a/i18n-requests/life-general-work-1225.translations.json
++++ b/i18n-requests/life-general-work-1225.translations.json
+@@ -281,7 +281,7 @@
+       "life.job.clinic.leave": "On leave today",
+       "life.job.clinic.away": "Away",
+       "life.job.tavern.working": "Tavern cooking and serving",
+-      "life.job.tavern.off": "Tavern cooking and serving: off duty",
++      "life.job.tavern.off": "Tavern work: off duty",
+       "life.job.tavern.rest": "Day off",
+       "life.job.tavern.leave": "On leave today",
+       "life.job.tavern.away": "Away",
+@@ -301,7 +301,7 @@
+       "life.job.ferry.leave": "On leave today",
+       "life.job.ferry.away": "Away",
+       "life.job.teach.working": "Teaching at the academy",
+-      "life.job.teach.off": "Teaching at the academy: off duty",
++      "life.job.teach.off": "Teaching: off duty",
+       "life.job.teach.rest": "Day off",
+       "life.job.teach.leave": "On leave today",
+       "life.job.teach.away": "Away",
+@@ -356,7 +356,7 @@
+       "life.job.story.leave": "On leave today",
+       "life.job.story.away": "Away",
+       "life.job.ledger.working": "Appraising at the pawnshop",
+-      "life.job.ledger.off": "Appraising at the pawnshop: off duty",
++      "life.job.ledger.off": "Appraising: off duty",
+       "life.job.ledger.rest": "Day off",
+       "life.job.ledger.leave": "On leave today",
+       "life.job.ledger.away": "Away",
+@@ -386,7 +386,7 @@
+       "life.job.silk.leave": "On leave today",
+       "life.job.silk.away": "Away",
+       "life.job.star.working": "Stargazing and divination",
+-      "life.job.star.off": "Stargazing and divination: off duty",
++      "life.job.star.off": "Divination: off duty",
+       "life.job.star.rest": "Day off",
+       "life.job.star.leave": "On leave today",
+       "life.job.star.away": "Away",
+diff --git a/i18n-requests/lineage-compare-1228a.translations.json b/i18n-requests/lineage-compare-1228a.translations.json
+index 3cc656e5b0..daf4cb6922 100644
+--- a/i18n-requests/lineage-compare-1228a.translations.json
++++ b/i18n-requests/lineage-compare-1228a.translations.json
+@@ -3,7 +3,7 @@
+   "note": "Translator-ready zh-CN/en/ja texts for the request in lineage-compare-1228a.json.",
+   "translations": {
+     "en": {
+-      "ui.lineage_compare.title": "Parents and child",
++      "ui.lineage_compare.title": "Family Compare",
+       "ui.lineage_compare.entry": "Compare with parents",
+       "ui.lineage_compare.close": "Got it",
+       "ui.lineage_compare.father": "Father",
+diff --git a/i18n-requests/login-makeup-1225.translations.json b/i18n-requests/login-makeup-1225.translations.json
+index ac074cbd51..24a036bc8a 100644
+--- a/i18n-requests/login-makeup-1225.translations.json
++++ b/i18n-requests/login-makeup-1225.translations.json
+@@ -4,7 +4,7 @@
+   "translations": {
+     "en": {
+       "ui.reward.title.makeup": "Login Makeup",
+-      "ui.reward.source.makeup": "Missed login rewards, now paid",
++      "ui.reward.source.makeup": "Missed login rewards",
+       "ui.reward.source.merged_makeup": "Includes missed login rewards"
+     },
+     "zh-CN": {
+@@ -14,7 +14,7 @@
+     },
+     "ja": {
+       "ui.reward.title.makeup": "ログイン補填",
+-      "ui.reward.source.makeup": "受け取り漏れのログイン報酬です",
++      "ui.reward.source.makeup": "未受取のログイン報酬",
+       "ui.reward.source.merged_makeup": "受け取り漏れの報酬も含まれます"
+     }
+   }
