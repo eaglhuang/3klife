@@ -122,6 +122,10 @@ export class Sprite {
     declare static SizeMode: any;
     declare static Type: any;
 }
+export class UIRenderer {
+    enabled = true; isValid = true;
+    declare node: Node;
+}
 export class UIOpacity { opacity = 255; isValid = true; }
 export class Event { type = ''; }
 /** 全螢幕攔截點擊（奧義 cut-in 疊層，PROG-2-2250） */
