@@ -1,0 +1,160 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 1fc552e91..4a7bc0af2 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -2043,2 +2043,5 @@ export class GameSession implements AcademyRecordPort {
+     public async formSwornPact(memberIds: readonly string[]): Promise<FormPactResult> {
++        // 新結拜：全員滿 18（年齡不明不放行）。舊存檔裡已成立的盟約不動
++        const minor = memberIds.find((id) => !this.isAdultGeneral(id));
++        if (minor !== undefined) return { ok: false, reason: 'underage', a: minor };
+         const season = this._clock.state.totalSeasonsElapsed;
+diff --git a/assets/scripts/core/systems/SwornPact.ts b/assets/scripts/core/systems/SwornPact.ts
+index 4a69e5950..5b0a6a672 100644
+--- a/assets/scripts/core/systems/SwornPact.ts
++++ b/assets/scripts/core/systems/SwornPact.ts
+@@ -102,3 +102,3 @@ export function nemesesOf(state: SwornState, generalId: string): string[] {
+ 
+-export type PactRejectReason = 'member-count' | 'duplicate-member' | 'already-in-pact' | 'severed-pair' | 'affinity-too-low' | 'personality-clash';
++export type PactRejectReason = 'member-count' | 'duplicate-member' | 'already-in-pact' | 'severed-pair' | 'affinity-too-low' | 'personality-clash' | 'underage';
+ 
+diff --git a/assets/scripts/ui/core/OathHallController.ts b/assets/scripts/ui/core/OathHallController.ts
+index 08c96a5c0..ff6b63329 100644
+--- a/assets/scripts/ui/core/OathHallController.ts
++++ b/assets/scripts/ui/core/OathHallController.ts
+@@ -51,2 +51,4 @@ export const OATH_HALL_TEXTS = {
+     noteNeedPartner: '請先選取同伴',
++    noteNeedAdult: '結義的人都要年滿 18 歲',
++    stateSwornMixed: '義結金蘭',
+     notePactOk: '桃園結義成功：{0}',
+@@ -102,2 +104,4 @@ export interface OathHallDeps {
+     householdAdult?: () => boolean;
++    /** 名單上的稱呼用：盟約裡有女將時不寫「義兄弟」 */
++    isFemale?: (generalId: string) => boolean;
+     sever: (offenderId: string, victimId: string) => Promise<SeverResult>;
+@@ -193,2 +197,4 @@ export class OathHallController {
+         const members = [lead, ...this._selected];
++        // 結義本身就要全員成年（年齡不明不放行），不只是酒宴
++        if (!members.every((id) => this.deps.isAdult(id))) { this.say(this.t('noteNeedAdult')); return false; }
+         const result = await this.deps.formPact(members);
+@@ -197,3 +203,4 @@ export class OathHallController {
+             const b = result.b ? this.deps.nameOf(result.b) : '';
+-            if (result.reason === 'member-count' || result.reason === 'duplicate-member') this.say(this.t('notePactCount'));
++            if (result.reason === 'underage') this.say(this.t('noteNeedAdult'));
++            else if (result.reason === 'member-count' || result.reason === 'duplicate-member') this.say(this.t('notePactCount'));
+             else if (result.reason === 'already-in-pact') this.say(this.t('notePactInPact', a));
+@@ -206,3 +213,3 @@ export class OathHallController {
+         this._selected = [];
+-        if (members.every((id) => this.deps.isAdult(id))) await this.deps.ritual?.('pact', [this.t('ritualPact1', names), this.t('ritualPact2')]);
++        await this.deps.ritual?.('pact', [this.t('ritualPact1', names), this.t('ritualPact2')]);
+         return true;
+@@ -310,3 +317,3 @@ export class OathHallController {
+                 if (isSeveredPair(state, lead, row.id)) state_ = this.t('stateSevered');
+-                else if (activePactOf(state, lead)?.swornBrotherIds.includes(row.id)) state_ = this.t('stateSworn');
++                else if (activePactOf(state, lead)?.swornBrotherIds.includes(row.id)) state_ = this.t([lead, row.id].some((id) => this.deps.isFemale?.(id)) ? 'stateSwornMixed' : 'stateSworn');
+             }
+diff --git a/assets/scripts/ui/life/cocos/LifeSwornZh.ts b/assets/scripts/ui/life/cocos/LifeSwornZh.ts
+index 02f2b252c..0cd994f48 100644
+--- a/assets/scripts/ui/life/cocos/LifeSwornZh.ts
++++ b/assets/scripts/ui/life/cocos/LifeSwornZh.ts
+@@ -6,4 +6,4 @@ export const SWORN_ZH: Readonly<Record<string, string>> = {
+     'life.sworn.rite.2': '「不求同年同月同日生，但願同年同月同日死」',
+-    'life.sworn.rite.3': '{0}、{1}結為異姓兄弟，今日起患難與共',
+-    'life.sworn.roster.title': '義兄弟名單',
++    'life.sworn.rite.3': '{0}、{1}義結金蘭，今日起患難與共',
++    'life.sworn.roster.title': '結義名單',
+     'life.sworn.roster.row': '{0}　結義',
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 125343a85..1758a4267 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -5118,2 +5118,3 @@ export class LobbyScene extends Component {
+             isAdult: (id) => session().isAdultGeneral(id),
++            isFemale: (id) => (session().roster.find((g) => g.id === id) ?? this._generals.find((g) => g.id === id))?.gender === '女',
+             householdAdult: () => session().isAdultHousehold(),
+diff --git a/i18n-requests/1228-f-oath-adult.json b/i18n-requests/1228-f-oath-adult.json
+new file mode 100644
+index 000000000..719886a2a
+--- /dev/null
++++ b/i18n-requests/1228-f-oath-adult.json
+@@ -0,0 +1,19 @@
++{
++  "task": "1228-f-oath-adult",
++  "requests": [
++    {
++      "key": "oathHall.noteNeedAdult",
++      "zhTW": "結義的人都要年滿 18 歲",
++      "screen": "oath-hall",
++      "maxWidth": 20,
++      "note": "Shown when a sworn pact is refused because a member is under 18 or has unknown age."
++    },
++    {
++      "key": "oathHall.stateSwornMixed",
++      "zhTW": "義結金蘭",
++      "screen": "oath-hall",
++      "maxWidth": 6,
++      "note": "Gender-neutral sworn status label used when a woman is in the pair."
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/i18n-requests/1228-f-sworn-street.json b/i18n-requests/1228-f-sworn-street.json
+index 414d75a1b..97875d1f1 100644
+--- a/i18n-requests/1228-f-sworn-street.json
++++ b/i18n-requests/1228-f-sworn-street.json
+@@ -33,3 +33,3 @@
+       "key": "life.sworn.rite.3",
+-      "zhTW": "{0}、{1}結為異姓兄弟，今日起患難與共",
++      "zhTW": "{0}、{1}義結金蘭，今日起患難與共",
+       "screen": "大街結拜",
+@@ -40,3 +40,3 @@
+       "key": "life.sworn.roster.title",
+-      "zhTW": "義兄弟名單",
++      "zhTW": "結義名單",
+       "screen": "大街結拜",
+diff --git a/tests/OathHall.test.ts b/tests/OathHall.test.ts
+index 483b8e49a..7f773cd30 100644
+--- a/tests/OathHall.test.ts
++++ b/tests/OathHall.test.ts
+@@ -238,2 +238,42 @@ export function createOathHallSuite(): TestSuite {
+ 
++    suite.test('結義堂控制器：有成員未成年或年齡不明就不立盟約；有女將時不寫義兄弟', async () => {
++        const s = await sessionWith(['lead', 'b']);
++        FriendshipService.getInstance().addPair('lead', 'b', 60, 't');
++        let adult = false;
++        let formed = 0;
++        const hall = new OathHallController({
++            lead: () => s.leadGeneralId,
++            nameOf: (id) => id,
++            candidates: () => [{ id: 'b', name: 'b' }],
++            affinity: (a, b) => s.pairAffinity(a, b),
++            sworn: () => s.swornState(),
++            config: () => s.oathConfig,
++            itemCount: (id) => s.itemCount(id),
++            formPact: (ids) => { formed += 1; return s.formSwornPact(ids); },
++            sever: (a, b) => s.severSwornTies(a, b),
++            banquet: (w, a, b) => s.holdWineBanquet(w, a, b),
++            isAdult: (id) => id === 'lead' || adult,
++            isFemale: (id) => id === 'b',
++        });
++        hall.select(0);
++        assert.isFalse(await hall.formPact());
++        assert.equals(0, formed, '不得呼叫立盟');
++        assert.equals('結義的人都要年滿 18 歲', hall.lastNotice);
++        adult = true;
++        assert.isTrue(await hall.formPact());
++        assert.isTrue(hall.getView().texts.oathRow0Meta.includes('義結金蘭'));
++    });
++
++    suite.test('GameSession：未成年或年齡不明不能新結拜', async () => {
++        const s = await sessionWith(['lead', 'b']);
++        s.setRosterStore(new InMemoryRosterStore([general('lead'), { ...general('b'), age: 17 }, { ...general('c'), age: undefined } as unknown as GeneralConfig]));
++        for (const id of ['b', 'c']) {
++            FriendshipService.getInstance().addPair('lead', id, 60, 't');
++            const r = await s.formSwornPact(['lead', id]);
++            assert.isFalse(r.ok);
++            if (!r.ok) assert.equals('underage', r.reason);
++        }
++        assert.equals(0, s.swornState().pacts.length);
++    });
++
+     suite.test('i18n：oathHall.* 四語系鍵齊全', () => {
