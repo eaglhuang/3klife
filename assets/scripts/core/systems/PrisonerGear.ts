@@ -24,6 +24,8 @@ export interface PrisonerGearNotice {
     gearId: string;
     /** 倉庫本來就滿了，這件是超收的 */
     overflow: boolean;
+    /** 斬首或戰場擊殺掉的（?gearBind=1），提示換一句 */
+    slain?: boolean;
 }
 
 /** 抓到一個人擲一次；沒中、抓過、已發過回 null。 */

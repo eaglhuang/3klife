@@ -41,6 +41,8 @@ export function decomposeGearRecord(
     inventoryId: string,
     /** 這一列暫時要留著（本季重打舊關掉的裝備） */
     keep?: (record: InventoryRecord) => boolean,
+    /** 竹簡件數；?gearBind=1 依稀有度給，0＝只移除 */
+    amount: number = DECOMPOSE_MATERIAL_AMOUNT,
 ): GearDecomposeResult {
     const target = records.find((record) => record.Inventory_ID === inventoryId);
     if (!target) return { ok: false, reason: 'NOT_FOUND' };
@@ -51,7 +53,7 @@ export function decomposeGearRecord(
     return {
         ok: true,
         records: records.filter((record) => record.Inventory_ID !== inventoryId),
-        inventory: addItem(inventory, DECOMPOSE_MATERIAL_ID, DECOMPOSE_MATERIAL_AMOUNT),
-        material: { itemId: DECOMPOSE_MATERIAL_ID, amount: DECOMPOSE_MATERIAL_AMOUNT },
+        inventory: amount > 0 ? addItem(inventory, DECOMPOSE_MATERIAL_ID, amount) : inventory,
+        material: { itemId: DECOMPOSE_MATERIAL_ID, amount },
     };
 }

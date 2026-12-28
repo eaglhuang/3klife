@@ -1,0 +1,110 @@
+{
+  "task": "裝備穿上就卸不下來（?gearBind=1 預覽開關）",
+  "requests": [
+    {
+      "key": "ui.gear_bind.no_unequip",
+      "zhTW": "裝備穿上就卸不下來，只能換更好的。",
+      "screen": "裝備選取面板",
+      "maxWidth": 40,
+      "note": "裝備規則文字"
+    },
+    {
+      "key": "ui.gear_bind.owned_elsewhere",
+      "zhTW": "這件裝備穿在別的武將身上，拿不下來。",
+      "screen": "裝備選取面板",
+      "maxWidth": 40,
+      "note": "裝備規則文字"
+    },
+    {
+      "key": "ui.gear_bind.equipped_no_decompose",
+      "zhTW": "穿在身上的裝備不能直接分解，換上別件時才會分解。",
+      "screen": "裝備選取面板",
+      "maxWidth": 40,
+      "note": "裝備規則文字"
+    },
+    {
+      "key": "ui.gear_bind.no_gear",
+      "zhTW": "倉庫裡沒有這一格能用的裝備。穿在別人身上的裝備拿不下來。",
+      "screen": "裝備選取面板",
+      "maxWidth": 40,
+      "note": "裝備規則文字"
+    },
+    {
+      "key": "ui.gear_bind.old_locked",
+      "zhTW": "身上這件已鎖定，換掉會分解它。要換請先在管理裡解鎖。",
+      "screen": "換裝確認窗",
+      "maxWidth": 40,
+      "note": "裝備規則文字"
+    },
+    {
+      "key": "ui.gear_bind.confirm_title",
+      "zhTW": "換掉舊裝備？",
+      "screen": "換裝確認窗",
+      "maxWidth": 40,
+      "note": "裝備規則文字"
+    },
+    {
+      "key": "ui.gear_bind.confirm_body",
+      "zhTW": "換上「{0}」後，「{1}」會當場分解，拿不回來。\n退回：{2}",
+      "screen": "換裝確認窗",
+      "maxWidth": 40,
+      "note": "裝備規則文字"
+    },
+    {
+      "key": "ui.gear_bind.confirm_yes",
+      "zhTW": "換上並分解",
+      "screen": "換裝確認窗",
+      "maxWidth": 40,
+      "note": "裝備規則文字"
+    },
+    {
+      "key": "ui.gear_bind.confirm_no",
+      "zhTW": "不換",
+      "screen": "換裝確認窗",
+      "maxWidth": 40,
+      "note": "裝備規則文字"
+    },
+    {
+      "key": "ui.gear_bind.refund_none",
+      "zhTW": "什麼都不退",
+      "screen": "換裝確認窗",
+      "maxWidth": 40,
+      "note": "裝備規則文字"
+    },
+    {
+      "key": "ui.gear_bind.refund_material",
+      "zhTW": "竹簡 {0}",
+      "screen": "換裝確認窗",
+      "maxWidth": 40,
+      "note": "裝備規則文字"
+    },
+    {
+      "key": "ui.gear_bind.swapped",
+      "zhTW": "舊的「{0}」已分解，退回：{1}",
+      "screen": "換裝或分解後的提示",
+      "maxWidth": 40,
+      "note": "裝備規則文字"
+    },
+    {
+      "key": "ui.gear_bind.refund_both",
+      "zhTW": "竹簡 {0}、銀兩 {1}",
+      "screen": "換裝確認窗",
+      "maxWidth": 20,
+      "note": "裝備規則文字"
+    },
+    {
+      "key": "ui.gear_bind.slain_got",
+      "zhTW": "取得敗亡敵將的裝備：{0}，已收進倉庫。",
+      "screen": "戰後提示",
+      "maxWidth": 40,
+      "note": "裝備規則文字"
+    },
+    {
+      "key": "ui.gear_bind.slain_full",
+      "zhTW": "取得敗亡敵將的裝備：{0}，倉庫滿了照樣收下。",
+      "screen": "戰後提示",
+      "maxWidth": 40,
+      "note": "裝備規則文字"
+    }
+  ]
+}

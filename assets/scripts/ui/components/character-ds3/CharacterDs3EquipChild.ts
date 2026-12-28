@@ -10,6 +10,7 @@ import { Button, Node, UITransform } from 'cc';
 import { ChildPanelBase } from '../../core/ChildPanelBase';
 import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
 import { services } from '../../../core/managers/ServiceLoader';
+import { uiString } from '../../kit/UiKitNodes';
 import { GEAR_SLOT_NAMES, type GearSlotView } from '../../../core/systems/GearPageSlots';
 import { EQUIP_SLOTS, type EquipSlot } from '../../../core/systems/GeneralBackpack';
 import type { GeneralDetailOverviewContentState } from '../GeneralDetailOverviewMapper';
@@ -17,9 +18,11 @@ import type { HeirloomCardView, ItemSummaryView } from '../../../core/systems/He
 import { EQUIP_GEAR_NODE_PREFIX, EQUIP_ICON, EQUIP_ITEM_SUMMARY_NODE, buildDs3EquipCards, equipCellIconOf, equipIconY } from './EquipBindPathPolicy';
 import { SKIN } from '../../general-detail/GeneralDetailSkin';
 import { ds3Icon, ds3Label, ds3Reflow, ds3SetActive } from './Ds3NodeLookup';
-import { GearSlotPickController, type GearSlotPickFlowView } from '../../core/GearSlotPickController';
+import { GearSlotPickController, type GearSlotPickFlowView, type GearSwapPlan } from '../../core/GearSlotPickController';
 import { GearPickPanelView, type GearPickClick } from './GearPickPanelView';
-import { GEAR_SCREEN_TEXT, GearPickPopupView } from './GearPickPopupView';
+import { uiConfirm } from '../../kit/UiPopup';
+import { GEAR_SCREEN_TEXT, GearPickPopupView, screenRootOf } from './GearPickPopupView';
+import { GEAR_BIND_TEXT, gearBindOn, gearRefundText, type GearBindTextKey } from '../../../core/systems/GearBind';
 import { gearDropOn } from '../../coreux/GearDropChoice';
 
 
@@ -80,7 +83,10 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
             this._toast('ui.lobby.mount.notOpen', '此功能尚未開放');
             return;
         }
-        this._gearPick.open(slot, open ? services().i18n.tr('ui.gear_screen.no_gear', GEAR_SCREEN_TEXT['ui.gear_screen.no_gear']) : '');
+        const noGear = gearBindOn()
+            ? services().i18n.tr('ui.gear_bind.no_gear', GEAR_BIND_TEXT['ui.gear_bind.no_gear'])
+            : services().i18n.tr('ui.gear_screen.no_gear', GEAR_SCREEN_TEXT['ui.gear_screen.no_gear']);
+        this._gearPick.open(slot, open ? noGear : '');
         this._renderGearPick();
     }
 
@@ -92,6 +98,8 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
         const controller = this._gearPick;
         if (!controller) return;
         let changed = false;
+        const plan = kind === 'pick' ? controller.swapPlan(index) : null;
+        if (plan) { void this._confirmSwap(controller, index, plan); return; }
         if (kind === 'pick') changed = controller.choose(index)?.ok === true;
         else if (kind === 'unequip') changed = controller.unequip()?.ok === true;
         else if (kind === 'manage') controller.toggleManage();
@@ -100,6 +108,23 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
         else controller.close();
         this._renderGearPick();
         if (changed) this._gearPickChanged?.();
+    }
+
+    /** 換裝會分解舊的：先問（?gearBind=1） */
+    private async _confirmSwap(controller: GearSlotPickController, index: number, plan: GearSwapPlan): Promise<void> {
+        const text = (key: GearBindTextKey, ...args: string[]) => ({ key, zhTW: GEAR_BIND_TEXT[key], args });
+        const refund = gearRefundText(plan.refund, (key, ...args) => uiString(text(key, ...args)));
+        const answer = await uiConfirm(screenRootOf(this.hostNode), {
+            key: 'general.gearSwap', tone: 'danger', title: text('ui.gear_bind.confirm_title'),
+            body: text('ui.gear_bind.confirm_body', plan.newName, plan.oldName, refund),
+            confirm: text('ui.gear_bind.confirm_yes'), cancel: text('ui.gear_bind.confirm_no'),
+        });
+        if (answer !== 'confirm' || controller !== this._gearPick) return;
+        const changed = controller.choose(index, plan)?.ok === true;
+        this._renderGearPick();
+        if (!changed) return;
+        services().event.emit('SHOW_TOAST', { message: controller.swappedText(plan), duration: 2 });
+        this._gearPickChanged?.();
     }
 
     private _renderGearPick(): void {

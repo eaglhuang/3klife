@@ -34,7 +34,7 @@ export function gearScreenText(key: keyof typeof GEAR_SCREEN_TEXT, ...args: stri
 }
 
 /** 往上找到畫布（父節點沒有 UITransform 就是場景根了） */
-function screenRootOf(node: Node): Node {
+export function screenRootOf(node: Node): Node {
     let root = node;
     while (root.parent?.getComponent(UITransform)) root = root.parent;
     return root;

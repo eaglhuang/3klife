@@ -17,7 +17,9 @@ import { buildGearPickerRows, GearPickerRow, hasEquippedInSlot } from '../../cor
 import type { GearEquipRejectReason, GearEquipResult } from '../../core/systems/GearEquipFlow';
 import type { InventoryRecord } from '../../core/systems/InventoryProjection';
 import { GEAR_SLOT_NAMES } from '../../core/systems/GearPageSlots';
+import { boundGearReplacedBy, GEAR_BIND_TEXT, gearBindPlainText, gearRefundText, type GearBindRefund, type GearBindTextKey, type TextArgs } from '../../core/systems/GearBind';
 import type { GearDecomposeResult } from '../../core/systems/GearLockDecompose';
+import { gearDefinitionOf } from '../../core/systems/GearDefinitions';
 import { gearIconPath } from './ItemIconArt';
 import { equipHorseLine } from '../../core/systems/BackpackScripts';
 
@@ -37,6 +39,23 @@ export interface GearSlotPickDeps {
     decompose: (gearUid: string) => GearDecomposeResult;
     /** 查翻譯；沒給就用繁中 */
     translate?: (key: string, zh: string) => string;
+    /** 裝備卸不下來（?gearBind=1）；沒給＝關 */
+    bound?: () => boolean;
+    /** 翻譯；沒給用繁中後備 */
+    text?: (key: string, zhTW: string, ...args: string[]) => string;
+    /** 分解一件會退什麼（GameSession.gearRefundOf） */
+    refundOf?: (gearUid: string) => GearBindRefund;
+    /** 退還的銀兩入帳（wallet.earn） */
+    paySilver?: (amount: number) => void;
+}
+
+/** 換裝前要玩家確認的事；choose 帶著它回來才會真的換 */
+export interface GearSwapPlan {
+    gearUid: string;
+    oldUid: string;
+    newName: string;
+    oldName: string;
+    refund: GearBindRefund;
 }
 
 export interface GearSlotPickFlowView {
@@ -60,6 +79,8 @@ const REJECT_TEXT: Record<GearEquipRejectReason, string> = {
     OWNED_ELSEWHERE: '這件裝備已在其他武將身上，請先卸下',
     NOT_EQUIPABLE: '這件裝備不能放進這一格',
     SLOT_LOCKED: '這一格尚未解鎖',
+    OLD_LOCKED: GEAR_BIND_TEXT['ui.gear_bind.old_locked'],
+    BOUND: GEAR_BIND_TEXT['ui.gear_bind.no_unequip'],
 };
 
 export class GearSlotPickController {
@@ -134,14 +155,19 @@ export class GearSlotPickController {
             this._message = '請先選擇裝備';
             return null;
         }
+        const refund = this._bound() ? this._deps.refundOf?.(row.gearUid) : undefined;
         const result = this._deps.decompose(row.gearUid);
         if (result.ok === true) {
+            if (refund && refund.silver > 0) this._deps.paySilver?.(refund.silver);
             this._selectedGearUid = null;
-            this._message = `已分解 ${row.name}，獲得 ${result.material.amount} 件竹簡`;
+            this._message = refund && refund.silver > 0
+                ? this._textArgs('ui.gear_bind.swapped', row.name, gearRefundText(refund, this._textArgs))
+                : `已分解 ${row.name}，獲得 ${result.material.amount} 件竹簡`;
             this._refreshRows();
         } else {
             const zh = DECOMPOSE_REJECT_TEXT[result.reason];
-            this._message = result.reason === 'SEASON_KEEP' ? this._deps.translate?.('ui.gear_pick.season_keep', zh) ?? zh : zh;
+            this._message = result.reason === 'SEASON_KEEP' ? this._deps.translate?.('ui.gear_pick.season_keep', zh) ?? zh
+                : result.reason === 'EQUIPPED' && this._bound() ? this._text('ui.gear_bind.equipped_no_decompose') : zh;
         }
         return result;
     }
@@ -151,8 +177,29 @@ export class GearSlotPickController {
         return this._rows.slice(0, GEAR_PICK_ROW_SLOTS);
     }
 
-    /** 選第 index 件裝備並穿上；成功後關閉面板，失敗則留在面板上顯示原因。 */
-    public choose(index: number): GearEquipResult | null {
+    /** 選第 index 件會分解掉身上那件時，回傳要確認的內容；不用確認（或舊的鎖定、換不了）回 null */
+    public swapPlan(index: number): GearSwapPlan | null {
+        const row = this.rows()[index];
+        if (this._slot === null || this._manage || !row || !this._bound()) return null;
+        const old = boundGearReplacedBy(this._deps.records(), this._deps.generalUid(), this._slot, row.gearUid);
+        if (!old || old.isLocked === true) return null;
+        return {
+            gearUid: row.gearUid, oldUid: old.Inventory_ID, newName: row.name,
+            oldName: gearDefinitionOf(old.Gear_ID)?.name ?? old.Inventory_ID,
+            refund: this._deps.refundOf?.(old.Inventory_ID) ?? { material: 0, silver: 0 },
+        };
+    }
+
+    /** 換完跳給玩家看的一句 */
+    public swappedText(plan: GearSwapPlan): string {
+        return this._textArgs('ui.gear_bind.swapped', plan.oldName, gearRefundText(plan.refund, this._textArgs));
+    }
+
+    /**
+     * 選第 index 件裝備並穿上；成功後關閉面板，失敗則留在面板上顯示原因。
+     * 裝備卸不下來時，會分解舊裝備的那一次要帶玩家確認過的 confirmed，對不上就什麼都不做。
+     */
+    public choose(index: number, confirmed?: GearSwapPlan): GearEquipResult | null {
         if (this._slot === null) return null;
         const row = this.rows()[index];
         if (!row) return null;
@@ -167,7 +214,10 @@ export class GearSlotPickController {
             this.close();
             return null;
         }
+        const plan = this.swapPlan(index);
+        if (plan && (confirmed?.gearUid !== plan.gearUid || confirmed.oldUid !== plan.oldUid)) return null;
         const result = this._deps.equip(row.gearUid, this._deps.generalUid(), this._slot);
+        if (plan && result.ok === true && plan.refund.silver > 0) this._deps.paySilver?.(plan.refund.silver);
         const generalName = this._deps.generalName?.();
         this._finish(result, this._slot === 'MOUNT' && generalName ? equipHorseLine(row.name, generalName) : `已穿上 ${row.name}`);
         return result;
@@ -196,7 +246,7 @@ export class GearSlotPickController {
             icons[`btnGearPick${i}`] = gearIconPath(rows[i]?.gearId);
         }
         const equipped = this._slot !== null && hasEquippedInSlot(this._deps.records(), this._deps.generalUid(), this._slot);
-        actives.btnGearUnequip = equipped;
+        actives.btnGearUnequip = equipped && !this._bound();
         actives.gearPickPanel = this._slot !== null;
         const selected = this.selectedRow();
         texts.gearManageLabel = this._manage ? '管理：開' : '管理：關';
@@ -216,9 +266,27 @@ export class GearSlotPickController {
             this._message = okText;
             return;
         }
-        this._message = REJECT_TEXT[result.reason];
+        this._message = this._rejectText(result.reason);
         this._refreshRows();
     }
+
+    private _rejectText(reason: GearEquipRejectReason): string {
+        if (reason === 'BOUND') return this._text('ui.gear_bind.no_unequip');
+        if (reason === 'OWNED_ELSEWHERE' && this._bound()) return this._text('ui.gear_bind.owned_elsewhere');
+        if (reason === 'OLD_LOCKED') return this._text('ui.gear_bind.old_locked');
+        return REJECT_TEXT[reason];
+    }
+
+    private _bound(): boolean {
+        return this._deps.bound?.() === true;
+    }
+
+    private _text(key: GearBindTextKey): string {
+        return this._textArgs(key);
+    }
+
+    private readonly _textArgs: TextArgs = (key, ...args) =>
+        this._deps.text?.(key, GEAR_BIND_TEXT[key], ...args) ?? gearBindPlainText(key, ...args);
 
     private _isLocked(gearUid: string): boolean {
         return this._deps.records().find((record) => record.Inventory_ID === gearUid)?.isLocked === true;

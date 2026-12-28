@@ -4,6 +4,7 @@
  */
 import { PREVIEW } from 'cc/env';
 import { gearDefinitionOf } from '../../core/systems/GearDefinitions';
+import { GEAR_BIND_TEXT } from '../../core/systems/GearBind';
 import { prisonerGearEnabled, type PrisonerGearNotice } from '../../core/systems/PrisonerGear';
 import { showUiToast } from '../kit/UiStatus';
 import { uiString } from '../kit/UiKitNodes';
@@ -21,7 +22,9 @@ export const PRISONER_GEAR_TEXT = Object.freeze({
 export function showPrisonerGearNotices(notices: readonly PrisonerGearNotice[]): string[] {
     return notices.map((notice) => {
         const key = notice.overflow ? 'ui.prisoner_gear.full' : 'ui.prisoner_gear.got';
-        const text = { key, zhTW: PRISONER_GEAR_TEXT[key], args: [gearDefinitionOf(notice.gearId)?.name ?? notice.gearId] };
+        const slainKey = notice.overflow ? 'ui.gear_bind.slain_full' : 'ui.gear_bind.slain_got';
+        const args = [gearDefinitionOf(notice.gearId)?.name ?? notice.gearId];
+        const text = notice.slain ? { key: slainKey, zhTW: GEAR_BIND_TEXT[slainKey], args } : { key, zhTW: PRISONER_GEAR_TEXT[key], args };
         showUiToast({ text, tone: 'success', keepIfCovered: true });
         return uiString(text);
     });

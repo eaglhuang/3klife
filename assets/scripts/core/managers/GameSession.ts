@@ -421,8 +421,10 @@ import { planBloodlineMergeForGenerals, type BloodlineMergeRejectReason } from '
 import { addItem, consumeItem, grantSeasonalOracleTokens, ITEM_BAMBOO_SLIP, ITEM_FERTILITY_ARMED, ITEM_JOB_CHANGE_ORDER, ITEM_LEGENDARY_MENTORING_TICKET, ITEM_MERGE_TOKEN, ITEM_ORACLE_TOKEN, ITEM_TRIAL_TICKET, ITEM_TREASURE, ITEM_WISH_SPEED_CARD, itemCount, normalizeInventory, PlayerInventory, STARTER_INVENTORY } from '../systems/PlayerInventory';
 import { useItem as useItemFlow, type ItemUseResult } from '../systems/ItemUseFlow';
 import { equipGear as equipGearFlow, unequipGear as unequipGearFlow, transferGearToHeir, type GearEquipResult } from '../systems/GearEquipFlow';
-import { decomposeGearRecord, setRecordLocked, type GearDecomposeResult } from '../systems/GearLockDecompose';
+import { boundGearReplacedBy, GEAR_BIND_TEXT, gearBindOn, gearBindRefundOf, type GearBindRefund } from '../systems/GearBind';
+import { DECOMPOSE_MATERIAL_AMOUNT, decomposeGearRecord, setRecordLocked, type GearDecomposeResult } from '../systems/GearLockDecompose';
 import { gearDefinitionOf } from '../systems/GearDefinitions';
+import { hasEquippedInSlot } from '../systems/GearPickerView';
 import { troopCommandLobbyInputOf } from '../systems/TroopCommandLobbyInput';
 import { isSageAvailable } from '../systems/SageFavor';
 import type { EquipSlot } from '../systems/GeneralBackpack';
@@ -3982,11 +3984,16 @@ export class GameSession implements AcademyRecordPort {
     /** 穿戴一般裝備（PROG-2-1040）：可否放入由一般裝備定義表的槽位判斷；成功才寫回物件庫列 */
     public equipGear(gearUid: string, generalUid: string, slotId: EquipSlot): GearEquipResult {
         const gearDefId = this._inventoryRecords.find((r) => r.Inventory_ID === gearUid)?.Gear_ID ?? '';
+        const old = gearBindOn() ? boundGearReplacedBy(this._inventoryRecords, generalUid, slotId, gearUid) : undefined;
+        const occupied = gearBindOn() && hasEquippedInSlot(this._inventoryRecords, generalUid, slotId);
         const result = equipGearFlow(this._inventoryRecords, gearUid, generalUid, slotId, (record, slot) => gearDefinitionOf(record.Gear_ID)?.slot === slot);
         if (result.ok) {
+            if (old?.isLocked === true) return { ok: false, reason: 'OLD_LOCKED' };
             this._inventoryRecords = result.records;
-            // 賞賜：替武將穿上裝備／寶物（PROG-2-9954）
-            this.applyFriendshipAction(slotId === 'TREASURE' ? 'reward_grant_treasure' : 'reward_grant_equipment', generalUid);
+            // 舊的已被換下（倉庫裡、未鎖定），當場分解
+            if (old) this._decomposeReplaced(old.Inventory_ID);
+            // 賞賜：替武將穿上裝備／寶物（PROG-2-9954）。裝備卸不下來時，只有空格第一次穿上算賞賜，換裝不重領
+            if (!occupied) this.applyFriendshipAction(slotId === 'TREASURE' ? 'reward_grant_treasure' : 'reward_grant_equipment', generalUid);
             noteEventCues(() => [{ kind: 'praised', speakers: [generalUid] }]);
             this._noteLordBond(generalUid, { kind: 'equip', target: gearDefId });
             this._saveGearChange();
@@ -3996,6 +4003,7 @@ export class GameSession implements AcademyRecordPort {
 
     /** 卸下武將指定格的一般裝備（PROG-2-1040）；裝備回到倉庫 */
     public unequipGear(generalUid: string, slotId: EquipSlot): GearEquipResult {
+        if (gearBindOn()) return { ok: false, reason: 'BOUND' };
         const result = unequipGearFlow(this._inventoryRecords, generalUid, slotId);
         if (result.ok) {
             this._inventoryRecords = result.records;
@@ -4004,6 +4012,25 @@ export class GameSession implements AcademyRecordPort {
             this._saveGearChange();
         }
         return result;
+    }
+
+    /** 分解這件會退什麼（?gearBind=1）。這裡只扣料發竹簡，銀兩由畫面層走 wallet.earn */
+    public gearRefundOf(inventoryId: string): GearBindRefund {
+        const refund = gearBindRefundOf(this._inventoryRecords.find((r) => r.Inventory_ID === inventoryId)?.Quality);
+        // 家族設定沒載入時沒有銀兩帳本，確認窗也不寫銀兩
+        return this._familyConfig ? refund : { ...refund, silver: 0 };
+    }
+
+    /** 換裝時分解換下來的舊裝備；存檔併在換裝那一次 */
+    private _decomposeReplaced(inventoryId: string): void {
+        const before = this._inventory;
+        const refund = this.gearRefundOf(inventoryId);
+        const result = decomposeGearRecord(this._inventoryRecords, this._inventory, inventoryId, undefined, refund.material);
+        if (!result.ok) return;
+        this._inventoryRecords = result.records;
+        this._setInventory(result.inventory);
+        this._recordGain(before, 'DECOMPOSE');
+        this._emit(GAME_SESSION_EVENTS.InventoryChanged, this.inventory);
     }
 
     /** 鎖定或解鎖一件物件庫列（BAG-07）；鎖定列不可分解，不影響穿戴 */
@@ -4020,7 +4047,10 @@ export class GameSession implements AcademyRecordPort {
     public decomposeGear(inventoryId: string): GearDecomposeResult {
         const before = this._inventory;
         const season = this._clock.state.totalSeasonsElapsed;
-        const result = decomposeGearRecord(this._inventoryRecords, this._inventory, inventoryId, (r) => isSeasonReplayGear(r, season));
+        // 裝備卸不下來時，倉庫手動分解和換裝分解同一張表；普通品照舊給 1 件
+        const refund = gearBindOn() ? this.gearRefundOf(inventoryId) : null;
+        const amount = refund && refund.material > 0 ? refund.material : DECOMPOSE_MATERIAL_AMOUNT;
+        const result = decomposeGearRecord(this._inventoryRecords, this._inventory, inventoryId, (r) => isSeasonReplayGear(r, season), amount);
         if (!result.ok) return result;
         this._inventoryRecords = result.records;
         this._setInventory(result.inventory);
@@ -6147,7 +6177,8 @@ export class GameSession implements AcademyRecordPort {
         });
         this._prison = { ...this._prison, everCaptured: true, pending: [...this._prison.pending, { record: this._releaseFameOnce(record), target: { ...target }, ...(tallyId ? { tallyId } : {}), ...(nativeTacticId ? { nativeTacticId } : {}), ...captureMeta }] };
         this._applyCaptureFriendship(target);
-        if (prisonerGear) this._grantPrisonerGear(target.id);
+        // 裝備卸不下來（?gearBind=1）：只抓到不給，要斬首或戰場擊殺
+        if (prisonerGear && !gearBindOn()) this._grantPrisonerGear(target.id);
         if (this._autoSave && this._save) {
             await this.save();
         }
@@ -12442,11 +12473,41 @@ export class GameSession implements AcademyRecordPort {
         this._prisonerGearNotices.push(granted.notice);
     }
 
+    /**
+     * 斬首或戰場擊殺敵將掉裝備（?gearBind=1，關著回空）。回傳要顯示的字串，沒掉就空陣列；不存檔，呼叫方帶走。
+     * 同一人只掉一次：倉庫（含穿在身上）已有 gear:prisoner:<id> 就不給；那件分解掉之後認不得。
+     * nationId、fame、cause 目前不影響掉落，留給呼叫端的接口。
+     */
+    public grantSlainGeneralGear(r: { generalId: string; nationId: string; season: number; fame: number; cause: 'beheaded' | 'battle' }): string[] {
+        const notice = this._rollSlainGear(r.generalId, r.season);
+        if (!notice) return [];
+        const key = notice.overflow ? 'ui.gear_bind.slain_full' : 'ui.gear_bind.slain_got';
+        return [services().i18n.tr(key, GEAR_BIND_TEXT[key], gearDefinitionOf(notice.gearId)?.name ?? notice.gearId)];
+    }
+
+    private _rollSlainGear(personId: string, season: number): PrisonerGearNotice | null {
+        if (!gearBindOn()) return null;
+        // 放走過不算掉過：以前只是抓到，沒拿過東西
+        const granted = grantPrisonerGear(this._inventoryRecords, {
+            personId, saveId: this.clanUuid, expansions: this.warehouseExpansions, season, releasedIds: [],
+        });
+        if (!granted) return null;
+        this._inventoryRecords = granted.records;
+        return { ...granted.notice, slain: true };
+    }
+
     /** 勝仗裡生擒的敵將（單挑擒、力竭被擒）。呼叫端要先過「這一場只結算一次」的判斷 */
     private _grantCapturedEnemyGear(result: BattleResult, options: RecordBattleOptions): void {
-        if (!options.prisonerGear || result !== 'player-win' || !options.battleClaimId || options.offBoard || options.teachingSpirit) return;
+        const bound = gearBindOn();
+        if ((!bound && !options.prisonerGear) || result !== 'player-win' || !options.battleClaimId || options.offBoard || options.teachingSpirit) return;
         for (const c of options.generalCaptures ?? []) {
-            if (c.capturedFaction !== Faction.Player && !c.tutorial) this._grantPrisonerGear(c.capturedTemplateId ?? c.capturedGeneralId);
+            if (c.capturedFaction === Faction.Player || c.tutorial) continue;
+            const personId = c.capturedTemplateId ?? c.capturedGeneralId;
+            if (!bound) { this._grantPrisonerGear(personId); continue; }
+            // 裝備卸不下來：只有單挑斬殺算戰場擊殺；力竭、敗逃被擒不給
+            if (c.cause !== 'duel-slain') continue;
+            const notice = this._rollSlainGear(personId, this._clock.state.totalSeasonsElapsed);
+            if (notice) this._prisonerGearNotices.push(notice);
         }
     }
 
@@ -12815,6 +12876,8 @@ export class GameSession implements AcademyRecordPort {
         this._clearLeadIfGone();
         this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed, lifeKillersOfBattle(options.duelOutcomes ?? [], captured.outcomes));
         this._noteLifeEnemyDeaths(roster, lifeEnemyDeathsOfBattle(options.duelOutcomes ?? []));
+        // 裝備卸不下來：戰場上死掉的人，裝備當場回倉庫（關著時照舊等換季才回）
+        if (gearBindOn()) this._releaseGearOfInactiveGenerals();
         await this._archiveBattleDeaths(beforeRoster, roster);
         const gearOffer = this._grantBattleGear(result, options, stageReplay);
         if (gearOffer) record.gearOffer = gearOffer;
