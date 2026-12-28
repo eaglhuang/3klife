@@ -122,8 +122,10 @@ function goFromCard(canvas: Node, card: Node, model: InviteModel, onGone: () => 
     if (venueId === null) return;
     const entry = planNow();
     if (entry.kind === 'skip') { settle(card, model, onGone, true); return; }
-    // 進得去才記完成（進不去卡留著，不寫存檔）。第一封信旗標開＋豆腐：改到豆腐玩完才記（中途離開→邀約還在）
-    const deferDone = entry.kind === 'street_tofu' && openingLetterFlagged();
+    // 進得去才記完成（進不去卡留著，不寫存檔）。第一封信旗標開：進店與街道豆腐都改到豆腐玩完才記（GameSession 掛鉤寫入；中途離開→邀約還在）
+    const flagOn = openingLetterFlagged();
+    const deferDone = flagOn && (entry.kind === 'shop' || entry.kind === 'street_tofu');
+    if (flagOn) services().session.setOpeningInviteRoute(entry.kind);
     if (!deferDone) void services().session.markOpeningInviteDone();
     openStreetEntry(canvas);
     whenStreetReady(canvas, (scene) => {

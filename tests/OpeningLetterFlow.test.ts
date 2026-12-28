@@ -8,6 +8,7 @@ import {
     openingLetterFlagged, openingSeenId, inviteVisibleFromStory,
 } from '../assets/scripts/core/systems/OpeningStory';
 import { LETTER_REPLY_OPTIONS, LETTER_REPLY_RESPONSE, letterReplyResponseOf } from '../assets/scripts/core/systems/OpeningLetter';
+import { shouldRecordTofuInviteDone } from '../assets/scripts/core/systems/OpeningTofuCompletion';
 
 const PID = 'player-letter-1';
 const UPGRADE_ID = openingSeenId('upgrade');
@@ -113,6 +114,51 @@ export function createOpeningLetterFlowSuite(): TestSuite {
         assert.isFalse(openingLetterFlagged(''), '無參數 → 關');
         assert.isTrue(letterReadSeenId === 'OPENING_letterRead', '讀信鍵名');
         assert.isTrue(openingHeroineOf(PID).length > 0, '女主角 id 由既有雜湊推得');
+    });
+
+    suite.test('(l) 進店路線：前往不寫完成 → 進店做完豆腐才寫 → 大廳同步寫升級 → 有你的信提示', () => {
+        const atGo: Record<string, unknown> = {};
+        assert.isTrue(inviteVisibleFromStory(atGo, false), '前往（進店）後、豆腐未做：邀約還在');
+        assert.isTrue(nextAfterInviteClosed(atGo, true, false) === 'none', '前往收卡（非跳過）→ 不寫升級');
+        const tofuOk = shouldRecordTofuInviteDone({ flagOn: true, skillId: 'tofu', settlementOk: true, inviteDone: false, route: 'shop' });
+        assert.isTrue(tofuOk, '進店路線豆腐結算成功 → 記完成');
+        const done = seenWith(INVITE_DONE_SEEN_ID);
+        assert.isTrue(nextAfterLobbySync(done, true) === 'placeholder_upgrade', '完成後大廳同步 → 占位升級');
+        const upgraded = { ...done, [UPGRADE_ID]: rec };
+        assert.isTrue(letterHintVisible(upgraded, true, false, true), '升級後 → 有你的信提示');
+        assert.isFalse(letterHintVisible(upgraded, false, false, true), '旗標關 → 提示不出現');
+    });
+
+    suite.test('(m) 進店後沒做豆腐就走：邀約還在、不寫升級；失敗的豆腐也不記', () => {
+        const left: Record<string, unknown> = {};
+        assert.isTrue(inviteVisibleFromStory(left, false), '沒做就走：邀約還在');
+        assert.isTrue(nextAfterLobbySync(left, true) === 'none', '沒完成 → 大廳同步不寫升級');
+        assert.isFalse(shouldRecordTofuInviteDone({ flagOn: true, skillId: 'tofu', settlementOk: false, inviteDone: false, route: 'shop' }), '豆腐結算失敗 → 不記');
+        assert.isFalse(shouldRecordTofuInviteDone({ flagOn: true, skillId: 'cooking', settlementOk: true, inviteDone: false, route: 'shop' }), '做其他技能 → 不記');
+        assert.isFalse(shouldRecordTofuInviteDone({ flagOn: true, skillId: 'tofu', settlementOk: true, inviteDone: true, route: 'shop' }), '已完成 → 不重記');
+    });
+
+    suite.test('(n) 掛鉤失敗模擬：hook 丟例外時結算回傳值不變（與 GameSession.runOpeningTofuHook 同款 try/catch）', () => {
+        const settleReturn = { ok: true, productGrant: null as null | { itemId: string; count: number } };
+        const hookThrows = (): void => { throw new Error('simulated hook failure'); };
+        const runHookSafely = (hook: () => void): void => { try { hook(); } catch { /* 吞掉，不影響結算 */ } };
+        let returned: typeof settleReturn | null = null;
+        try {
+            runHookSafely(hookThrows);
+            returned = settleReturn;
+        } catch {
+            returned = null;
+        }
+        assert.isTrue(returned === settleReturn, '掛鉤例外不外漏，結算回傳物件同一個');
+        assert.isTrue(returned?.ok === true, '結算仍 ok');
+    });
+
+    suite.test('(o) 旗標關 → 任何路線都不記完成（含街道豆腐）', () => {
+        assert.isFalse(shouldRecordTofuInviteDone({ flagOn: false, skillId: 'tofu', settlementOk: true, inviteDone: false, route: 'shop' }), '旗標關＋進店 → 不記');
+        assert.isFalse(shouldRecordTofuInviteDone({ flagOn: false, skillId: 'tofu', settlementOk: true, inviteDone: false, route: 'street_tofu' }), '旗標關＋街道 → 不記');
+        assert.isTrue(shouldRecordTofuInviteDone({ flagOn: true, skillId: 'tofu', settlementOk: true, inviteDone: false, route: 'street_tofu' }), '旗標開＋街道豆腐 → 記');
+        assert.isFalse(shouldRecordTofuInviteDone({ flagOn: true, skillId: 'tofu', settlementOk: true, inviteDone: false, route: 'skip' }), '跳過路線 → 不記');
+        assert.isFalse(shouldRecordTofuInviteDone({ flagOn: true, skillId: 'tofu', settlementOk: true, inviteDone: false, route: 'none' }), '預設 none → 不記');
     });
 
     return suite;

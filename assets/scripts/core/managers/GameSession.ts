@@ -65,7 +65,8 @@ import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRel
 import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifeProfileBattle';
 import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
 import { autoDuplicateRoutes } from '../systems/FirstYearDuplicateRoutes';
-import { INVITE_DONE_SEEN_ID, OPENING_STORY_STAGE_ID, inviteDoneFromSeen, letterReadSeenId, nextOpeningEvent, openingActivitiesOf, openingHeroineOf, openingSeenId, openingStoryFlagged, openingLineVars, openingLineZh, type OpeningEvent } from '../systems/OpeningStory';
+import { INVITE_DONE_SEEN_ID, OPENING_STORY_STAGE_ID, inviteDoneFromSeen, letterReadSeenId, nextOpeningEvent, openingActivitiesOf, openingHeroineOf, openingLetterFlagged, openingSeenId, openingStoryFlagged, openingLineVars, openingLineZh, type OpeningEvent } from '../systems/OpeningStory';
+import { shouldRecordTofuInviteDone, type InviteRoute } from '../systems/OpeningTofuCompletion';
 import type { NurtureRiteResult } from '../systems/EnrollmentRites';
 import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
 import { formatNationFallen } from '../systems/RivalRulerLines';
@@ -3032,7 +3033,21 @@ export class GameSession implements AcademyRecordPort {
         // 庫存寫入不在這裡做：呼叫端經 services().api.cmd('item.grant') 寫入（共用 API 唯一寫入口）。
         const grant = planPracticeProductGrant(skillId, result.outcome);
         if (this._autoSave && this._save) this._saveQuietly();
+        this.runOpeningTofuHook(skillId);
         return { ...out, productGrant: grant.ok ? { itemId: grant.itemId, count: grant.count } : null };
+    }
+
+    /** 邀約路線（進店／街道豆腐）：大廳按前往時由 OpeningInviteCard 設定；預設 none，不寫入存檔 */
+    private _openingInviteRoute: InviteRoute = 'none';
+    public setOpeningInviteRoute(route: InviteRoute): void { this._openingInviteRoute = route; }
+
+    /** 第一封信旗標開：進店或街道路線的豆腐結算成功後才寫邀約完成；任何錯誤都吞掉，不影響結算 */
+    private runOpeningTofuHook(skillId: string): void {
+        if (!openingLetterFlagged()) return;
+        try {
+            const route = this._openingInviteRoute;
+            if (shouldRecordTofuInviteDone({ flagOn: true, skillId, settlementOk: true, inviteDone: this.openingInviteDone(), route })) void this.markOpeningInviteDone();
+        } catch { /* 掛鉤失敗不影響結算 */ }
     }
 
     /** 沒有對應技能的店面小玩法：與練習共用每季次數，扣到就回 true；用完回 false */
