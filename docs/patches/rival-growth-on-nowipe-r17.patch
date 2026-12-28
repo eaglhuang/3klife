@@ -59,7 +59,7 @@ index 0000000000..1f4b8246ae
 +  "keepHomeCity": true
 +}
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
-index 045c66d67d..57a1d16e62 100644
+index 045c66d67d..0a5c0dd8b1 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
 @@ -22,6 +22,14 @@
@@ -77,7 +77,15 @@ index 045c66d67d..57a1d16e62 100644
  import { cityTributeFlagged, cityTributeOf, preemptedLords, type CityTributeLine } from '../systems/CityTribute';
  import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
  import { rumorEnemyFactorOf } from '../systems/IntelService';
-@@ -1207,6 +1215,8 @@ export interface DuplicateReservation {
+@@ -432,7 +440,6 @@ import { lordDefenseFoodLoss, lordDefenseLines, pendingPlayerDefense, withQaLord
+ import { newLordAttackLogInputs } from '../world/LordAttackNotice';
+ import { isYearEndDefenseDue } from '../systems/YearEndDefense';
+ import { advancePopulation, applyOutingMoraleToEconomy, applyPopulationRout, clampMorale, commerceGoldBase, INITIAL_MORALE, INITIAL_POPULATION, MORALE_DELTA, normalizeCityEconomy, populationBonusAmount, populationCapOf, RELIEF_MISSION_TEMPLATE_ID, type CityEconomyState } from '../systems/CityEconomy';
+-import { applyEraShiftByCities } from '../systems/EraShiftByCities';
+ import type { WorldCity } from '../../shared/lords/WorldTruth';
+ import { buildEraResetEvent } from '../systems/EraReset';
+ import { buildQuarterlyBattleReportRows, type QuarterlyBattleReportRow } from '../systems/RetireReviewCopy';
+@@ -1207,6 +1214,8 @@ export interface DuplicateReservation {
      revert(): void;
  }
  
@@ -86,7 +94,7 @@ index 045c66d67d..57a1d16e62 100644
  /** 合法成品品項 id 集合（讀檔修復用，PROG-2-10949）。 */
  const KNOWN_PRODUCT_ITEM_IDS: ReadonlySet<string> = knownProductItemIds(DEFAULT_LIFE_GOODS);
  
-@@ -6509,7 +6519,7 @@ export class GameSession implements AcademyRecordPort {
+@@ -6509,7 +6518,7 @@ export class GameSession implements AcademyRecordPort {
          // 亂數給 1：只跳過舊式擲骰來犯（大地圖開著時本來就不出戰），勢力成長不靠亂數
          const grown = advanceRivalSeason(dropOwnedRivalOfficers(now, this._permanentlyOwnedGeneralIds()), () => 1, player, this._rivalOfficers?.context).world;
          const preempted = cityTributeFlagged() ? preemptedLords(this._worldSave.worldWars ?? [], this._clock.state.totalSeasonsElapsed) : [];
@@ -95,7 +103,7 @@ index 045c66d67d..57a1d16e62 100644
          return new Set(out.events.flatMap((e) => (e.kind === 'warDeclared' && e.targetLordId === PLAYER_LORD_ID ? [e.lordId] : [])));
      }
  
-@@ -6727,6 +6737,7 @@ export class GameSession implements AcademyRecordPort {
+@@ -6727,6 +6736,7 @@ export class GameSession implements AcademyRecordPort {
  
      private _tickRivals(): AutoBattleResult[] {
          this._lordWorldEvents = []; // 佇列只留本季的：開關關掉的那季也清
@@ -103,7 +111,7 @@ index 045c66d67d..57a1d16e62 100644
          this._stageRaiders = new Set();
          // 上一季買到的情報（天下大勢收尾時會清掉，先留一份對照實情）
          const heardBefore = Array.from(this.intelMemo.values());
-@@ -6819,7 +6830,8 @@ export class GameSession implements AcademyRecordPort {
+@@ -6819,7 +6829,8 @@ export class GameSession implements AcademyRecordPort {
              this._cityOwnerCode = owned.owners;
              return owned.cityId;
          }
@@ -113,7 +121,7 @@ index 045c66d67d..57a1d16e62 100644
          this._worldSave = out.saved;
          setSavedWorldCities(out.saved.worldCities ?? null);
          return out.cityId;
-@@ -6915,15 +6927,54 @@ export class GameSession implements AcademyRecordPort {
+@@ -6915,15 +6926,54 @@ export class GameSession implements AcademyRecordPort {
      }
  
      /** 諸侯彼此的一季（大地圖總開關打開才跑）；結果和季序寫進同一份快照 */
@@ -1412,12 +1420,25 @@ index 0000000000..aafbdbc613
 +
 +    return suite;
 +}
+diff --git a/tests/EraShiftByCities.test.ts b/tests/EraShiftByCities.test.ts
+index 9329a9d06a..a1443bd689 100644
+--- a/tests/EraShiftByCities.test.ts
++++ b/tests/EraShiftByCities.test.ts
+@@ -71,7 +71,7 @@ export function createEraShiftByCitiesSuite(): TestSuite {
+             assert.isTrue(session.pendingLordDefense() === null);
+             assert.isTrue(session.rivals.nations.every((n) => !n.allied && !n.atWar));
+             await session.advanceSeason();
+-        } finally { setWorldTableOnForTest(false); }
++        } finally { setWorldTableOnForTest(null); }
+     });
+ 
+     return suite;
 diff --git a/tests/RivalGrowth.test.ts b/tests/RivalGrowth.test.ts
 new file mode 100644
-index 0000000000..bf07ae50ea
+index 0000000000..609f18faec
 --- /dev/null
 +++ b/tests/RivalGrowth.test.ts
-@@ -0,0 +1,214 @@
+@@ -0,0 +1,215 @@
 +import { GameSession } from '../assets/scripts/core/managers/GameSession';
 +import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
 +import { applyRivalSurge, hegemonCandidate, rivalGrowthFlagged, RIVAL_GROWTH_TUNING } from '../assets/scripts/core/systems/RivalGrowth';
@@ -1621,6 +1642,7 @@ index 0000000000..bf07ae50ea
 +                    const session = new GameSession();
 +                    session.setAutoSave(false);
 +                    await session.setRivals(createRivalWorld());
++                    Object.assign(session as unknown as { _playerSeatId: string; _npcPlayerId: string }, { _playerSeatId: 'sili', _npcPlayerId: 'npc-table-0' });
 +                    session.setRandomSource(() => 0.5);
 +                    let rises = 0;
 +                    for (let q = 0; q < 32; q++) { await session.advanceSeason(); rises += session.peekHegemonNews().rises.length; }
