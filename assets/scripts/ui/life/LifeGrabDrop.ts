@@ -19,8 +19,10 @@ export interface GrabDropConfig {
     idleCancelSec: number;
 }
 
-/** 未成年拖不進去的店 */
-export const ADULT_ONLY_VENUES: readonly string[] = ['mkt_tavern', 'mkt_gamble'];
+import { GENERAL_WORK } from '../../core/life/work/GeneralShift';
+
+/** 未成年拖不進去的店（與打工表同一份清單：life-general-work.json 的 adultOnlyScenes，含客棧） */
+export const ADULT_ONLY_VENUES: readonly string[] = GENERAL_WORK.adultOnlyScenes;
 
 /** 賭坊裡的台詞不給未成年（含年齡不明）講 */
 export function gambleLineBarred(sceneId: string, minor: boolean): boolean {
