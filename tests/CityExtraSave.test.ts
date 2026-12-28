@@ -19,6 +19,13 @@ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStora
 
 const json = (v: unknown): string => JSON.stringify(v);
 const bytes = (v: unknown): number => Buffer.byteLength(json(v), 'utf8');
+/** 鍵排序後的 JSON（比對值用，不看鍵的先後） */
+const canon = (v: unknown): string => JSON.stringify(sortKeys(v));
+function sortKeys(v: unknown): unknown {
+    if (Array.isArray(v)) return v.map(sortKeys);
+    if (v && typeof v === 'object') return Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys((v as Record<string, unknown>)[k])]));
+    return v;
+}
 
 const ALL_FIT = { str: 100, int: 100, lea: 100, pol: 100, cha: 100 };
 
@@ -130,8 +137,52 @@ export function createCityExtraSaveSuite(): TestSuite {
         assert.equals(10, same.lastSeason.rows[0].gold, '沒有 p 照舊重算');
     });
 
-    suite.skip('blocked: needs season id in cityExtra — 讀檔進同一季不重算（本季已結算的城記錄不得再成長）', () => {
-        // 目前只靠 settleSeasonPayroll 開頭的 lastSettledSeason early return；城記錄本身沒有季號，無法單獨證明。
+    /** 換季（與 GameSession 季末第 ①c 步同序）：p 覆寫 → 成長一季 → 清打探 */
+    const seasonChange = (extra: CityExtra, season: number, staff: ReturnType<typeof fullStaff>): CityExtra => {
+        const cities = new Map([[CAPITAL.cityId, CAPITAL]]);
+        const rows = [{ cityId: CAPITAL.cityId, gold: 111, grain: 222, soldiers: 0, besieged: false, reasons: [] as never[] }];
+        const actual = emptyOutlook(season, rows as never).actual;
+        const owned = [CAPITAL.cityId];
+        const put = putSeasonStock(extra, actual, owned);
+        return clearScouts(settleCityGrowthSeason(put, cities, owned, { [CAPITAL.cityId]: staff.appointments }, staff.generals));
+    };
+
+    suite.test('讀檔進同一季不重算：換季結算→存→讀→再存，成長／上季金糧／打探與未讀檔一致，讀檔本身不結算', () => {
+        const staff = fullStaff('r');
+        const base: CityExtra = { [CAPITAL.cityId]: { appointments: staff.appointments, stock: [1000, 2000], scouts: 3 } };
+        const settled = seasonChange(base, 8, staff);
+        const firstWrite = json(saveExtraWriteFields({ cityExtra: settled }));
+        const loaded = saveExtraFieldsOf(JSON.parse(firstWrite)).cityExtra!;
+        // 讀檔本身不結算：讀回的值與換季後的記憶體一模一樣
+        assert.equals(canon(settled), canon(loaded), '讀檔不改任何值（不再結算）');
+        // 再存一次，位元組與第一次相同
+        assert.equals(firstWrite, json(saveExtraWriteFields({ cityExtra: loaded })), '讀檔再存位元組不變');
+        // 同季再查：上季金糧（p）與季報讀法一致；成長逐項一致
+        const outlook = emptyOutlook(9, [{ cityId: CAPITAL.cityId, gold: 10, grain: 20, soldiers: 0, besieged: false, reasons: [] as never[] }] as never);
+        assert.equals(json(lastSeasonFromStock(outlook, settled).lastSeason), json(lastSeasonFromStock(outlook, loaded).lastSeason), '上季金糧一致');
+        assert.equals(canon(settled[CAPITAL.cityId].growth), canon(loaded[CAPITAL.cityId].growth), '成長一致');
+        assert.equals(111, lastSeasonFromStock(outlook, loaded).lastSeason.rows[0].gold, '上季金讀 p（111，不重算成 10）');
+        assert.isFalse('scouts' in loaded[CAPITAL.cityId], '換季清掉的打探不因讀檔回來');
+        assert.equals(canon(settled), canon(saveExtraFieldsOf(JSON.parse(json(saveExtraWriteFields({ cityExtra: loaded })))).cityExtra), '第三次讀寫仍一致');
+    });
+
+    suite.test('存在換季前→讀檔→換季：成長恰好上升一次，與同狀態直接換季相同', () => {
+        const staff = fullStaff('s');
+        const before: CityExtra = { [CAPITAL.cityId]: { appointments: staff.appointments, stock: [500, 600], scouts: 2 } };
+        const disk = saveExtraFieldsOf(JSON.parse(json(saveExtraWriteFields({ cityExtra: before })))).cityExtra!;
+        const viaLoad = seasonChange(disk, 12, staff);
+        const direct = seasonChange(before, 12, staff);
+        assert.equals(json(direct), json(viaLoad), '讀檔後換季 = 直接換季');
+        const g0 = before[CAPITAL.cityId].growth ?? CITY_GROWTH_ITEMS.map(() => 0);
+        const g1 = viaLoad[CAPITAL.cityId].growth!;
+        assert.isTrue(g1.some((n, i) => n > g0[i]), '換季後成長上升');
+        assert.isTrue(g1.every((n, i) => n >= g0[i]), '沒有任何一項下降');
+        // 只升一次：同一季不再結算（換季守門），且再算一次會比一次多（證明一次的值不是重複算出來的）
+        assert.isFalse(shouldSettleSeason(12, 12), '同季不再結算');
+        const once = settleCityGrowth(CAPITAL, g0, staff.appointments, staff.generals);
+        assert.equals(json(once), json(g1), '成長恰好等於單次結算');
+        const twice = settleCityGrowth(CAPITAL, once, staff.appointments, staff.generals);
+        assert.isTrue(json(twice) !== json(once), '重複結算會多升，所以上面的「恰好一次」有鑑別力');
     });
 
     suite.test('易主再得：任命清掉、成長與金糧保留', () => {
