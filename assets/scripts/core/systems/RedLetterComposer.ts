@@ -284,6 +284,8 @@ export function quietOkForNoJoke(s: { text: string; tone: RedLetterTone }): bool
     return quietTone && !NO_JOKE_BAD_RE.test(s.text) && !INVITE_RE.test(s.text);
 }
 const INVITE_RE = /邀|來玩|一起|改天|下次|來坐|吃飯|喝茶|去看/;
+/** 7 天內互動過：不可用久未聯絡句（好幾天沒收到、你不來找我 等） */
+const STALE_CONTACT_RE = /好幾天沒收到|好久沒(聽你|找你|見你|收到)|你不來找我|你沒來|沒見你來|沒來找我/;
 
 /**
  * 重大事件候選：本人專屬（已live）；沒有就用通用事實句。
@@ -869,6 +871,8 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
     // 有未提過的往事時，近況句不受話題窗擋（只擋主題段）
     const pendingUnmentioned = situation.events.some((k) => memoryCountOf(history, k) === 0);
     const mustReply = !!prevLine && attLevel !== 'cold';
+    // 7 天內有互動：不用久未聯絡句
+    const withinSevenDays = input.lastInteraction != null && input.lastInteraction.ago <= 7;
 
     // 往事：舊行為有勾才以 60% 機率提；態度第二版有勾就必提（近四季有互動要提到）
     // 往事：同一件最多提 MEMORY_MAX_LETTERS 封；冷淡只挑有冷淡往事段的
@@ -1022,6 +1026,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             if (isRomanceLine(s.text) && !ROMANCE_LINES_ENABLED) return false;
             if (isIntimateLine(s.text, attLevel)) return false;
             if (quietLetter && !quietOkForNoJoke(s)) return false;
+            if (withinSevenDays && STALE_CONTACT_RE.test(s.text)) return false;
             if (moodConflict(s.text, situation.mood)) return false;
             if (!moodNeutralOk(s, situation.mood)) return false;
             if (recentIds.has(s.id)) return false;
@@ -1037,7 +1042,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
         // 回法在信首：信首之後的開頭段要接得上回法的語氣，否則這句回法不放（避免整封拼不出開頭）
         // 與開頭段的 baseOk 同條件（態度、季節、信任、近用、話題、語氣），只差語氣鏈接的是回法語氣
         const openAfter = (tone: RedLetterTone): boolean => people.open.some((o) => isLive(o) && attOk(o) && seasonOk(o) && trustOk(o)
-            && !(o.noWhenMajor && seasonalMajor) && !(isRomanceLine(o.text) && !ROMANCE_LINES_ENABLED) && !isIntimateLine(o.text, attLevel) && !(quietLetter && !quietOkForNoJoke(o)) && !moodConflict(o.text, situation.mood) && !recentIds.has(o.id) && !topicBlocked(o.text) && !(o.tone === 'tender' && trust < tenderMin)
+            && !(o.noWhenMajor && seasonalMajor) && !(isRomanceLine(o.text) && !ROMANCE_LINES_ENABLED) && !isIntimateLine(o.text, attLevel) && !(quietLetter && !quietOkForNoJoke(o)) && !(withinSevenDays && STALE_CONTACT_RE.test(o.text)) && !moodConflict(o.text, situation.mood) && !recentIds.has(o.id) && !topicBlocked(o.text) && !(o.tone === 'tender' && trust < tenderMin)
             && !hasWrongSeasonWord(o.text, situation.season, content.segments.seasonWords)
             && !(situation.mood === 'low' && o.tone === 'lively')
             && moodNeutralOk(o, situation.mood)

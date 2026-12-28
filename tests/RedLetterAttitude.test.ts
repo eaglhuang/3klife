@@ -23,6 +23,7 @@ import {
 import {
     composeRedLetter,
     composeShortNote,
+    quietOkForNoJoke,
     composeLetterWithNoteFallback,
     isSingleNoteSentence,
     closeTierFirst,
@@ -926,6 +927,42 @@ export function createRedLetterAttitudeSuite(): TestSuite {
         let threwNoAtt = false;
         try { composeLetterWithNoteFallback({ content: broken, situation: situationOf('huang_yueying', 9, []), history: [], recent: [], rng: makeRedLetterRng(2) }); } catch { threwNoAtt = true; }
         assert.isTrue(threwNoAtt, '無態度且拼不出來應丟錯');
+    });
+
+    // ───── 第二批小修：7 天內互動不用久未聯絡句；喪事、敗仗日常段只用安靜句；孫尚香吵架句接一句她自己的事 ─────
+    const STALE_RE = /好幾天沒收到|你不來找我|你沒來|沒見你來|沒來找我|好久沒(聽你|找你|見你|收到)/;
+    suite.test('7 天內互動過：信中不出現久未聯絡句（好幾天沒收到、你不來找我 等）', () => {
+        for (const pid of ['huang_yueying', 'sun_shangxiang']) {
+            const att = computeAttitude(attInput({ friendship: 100, trust: 100, lastInteractionDay: 99 }));
+            for (let seed = 1; seed <= 30; seed++) {
+                for (const events of [[], ['neglect'], ['neglect', 'gift']] as RedLetterEventKind[][]) {
+                    const r = composeWith(pid, 9, events, { attitude: att, lastInteraction: { kind: 'gift', ago: 3, id: 'r1', day: 97 } }, seed);
+                    assert.isFalse(STALE_RE.test(r.text), `${pid} seed ${seed} 久未聯絡句：${r.text}`);
+                }
+            }
+        }
+    });
+
+    suite.test('喪事、失城：日常段只用安靜句（不含玩笑、熱絡、邀約字眼），沒有就省略', () => {
+        for (const kind of ['funeral', 'city-lost'] as const) {
+            for (const pid of ['huang_yueying', 'sun_shangxiang']) {
+                for (let seed = 1; seed <= 30; seed++) {
+                    const major = { kind, day: 90, key: `${kind}@90`, ageDays: 10 };
+                    const r = composeWith(pid, 9, ['work', 'gift'], { attitude: FRIENDLY, major, lastInteraction: { kind: 'gift', ago: 5, id: 'r1', day: 95 } }, seed);
+                    for (const line of r.lines) {
+                        if (line.slot === 'major') continue;
+                        assert.isTrue(quietOkForNoJoke({ text: line.text, tone: 'calm' }), `${kind} ${pid} seed ${seed} 日常段非安靜句：${line.text}`);
+                    }
+                }
+            }
+        }
+    });
+
+    suite.test('孫尚香「吵了一架」後接一句她自己的事（保持冷）', () => {
+        const q = (CONTENT.segments.people.sun_shangxiang.memory ?? []).find((x) => x.id === 'seg.ssx.cold.memory.quarrel.02');
+        assert.isTrue(!!q, '找到吵架句');
+        assert.isTrue(q!.text.indexOf('吵了一架') >= 0 && q!.text.split('。').filter((x) => x).length >= 2, '吵架句後面接了一句');
+        assert.equals('cold', q!.attitude, '仍是冷淡句');
     });
 
     suite.test('短箋：沒有態度不組（丟錯）', () => {

@@ -4751,7 +4751,7 @@
         {
           "id": "seg.ssx.cold.memory.quarrel.02",
           "tone": "dry",
-          "text": "我們為了件小事吵了一架，到現在心裡還悶著。",
+          "text": "我們為了件小事吵了一架，到現在心裡還悶著。我把硬弓掛回牆上了，這季沒怎麼去校場。",
           "needs": "event",
           "event": "quarrel",
           "attitude": "cold",
