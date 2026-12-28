@@ -192,7 +192,8 @@ export function createRedLetterWebParitySuite(): TestSuite {
         }
     });
 
-    suite.test('姑娘貼圖：愛心眼只給滿 20 歲（不明 null 不給；30 為正常年齡可給）；不給時用小花替代', () => {
+    // 門檻規則：共用門檻 ADULT_ONLY_AGE=18（shared/rules/AgeGate.ts，087dcbd5ba 起由 20 改為 18）
+    suite.test('姑娘貼圖：愛心眼只給滿 18 歲（共用門檻 ADULT_ONLY_AGE=18；不明 null 不給；30 為正常年齡可給）；不給時用小花替代', () => {
         const stickers = require('../tools_node/red-letter-web/stickers.js') as {
             heartEyesAllowed: (age: unknown, canRomanceFn: (a: unknown) => boolean) => boolean;
             stickerFor: (code: string, art: unknown, opts: { heartEyesOk: boolean }) => { key: string; file: string } | null;
@@ -201,9 +202,9 @@ export function createRedLetterWebParitySuite(): TestSuite {
         const art = (content as unknown as { layout: { letterArt: unknown } }).layout.letterArt;
         assert.isFalse(stickers.heartEyesAllowed(null, canRomance as (a: unknown) => boolean), '不明年齡不給愛心眼');
         assert.isFalse(stickers.heartEyesAllowed(null, canRomance as (a: unknown) => boolean), 'null 為不明，不給愛心眼');
-        assert.isTrue(stickers.heartEyesAllowed(30, canRomance as (a: unknown) => boolean), '30 為正常年齡（860d91f9 起不再當不明），滿 20 即給');
-        assert.isFalse(stickers.heartEyesAllowed(19, canRomance as (a: unknown) => boolean), '未滿 20 不給愛心眼');
-        assert.isTrue(stickers.heartEyesAllowed(20, canRomance as (a: unknown) => boolean), '滿 20 才給愛心眼');
+        assert.isTrue(stickers.heartEyesAllowed(30, canRomance as (a: unknown) => boolean), '30 為正常年齡（860d91f9 起不再當不明），滿 18 即給');
+        assert.isFalse(stickers.heartEyesAllowed(17, canRomance as (a: unknown) => boolean), '未滿 18 不給愛心眼（ADULT_ONLY_AGE=18）');
+        assert.isTrue(stickers.heartEyesAllowed(18, canRomance as (a: unknown) => boolean), '滿 18 才給愛心眼（ADULT_ONLY_AGE=18）');
         assert.isTrue(stickers.heartEyesAllowed(25, canRomance as (a: unknown) => boolean), '滿 20 才給愛心眼');
 
         const off = stickers.stickerFor('sparkle', art, { heartEyesOk: false });
