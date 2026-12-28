@@ -36,3 +36,4 @@ started_by_agent: ClaudeCode_sonnet-5.6
 驗證: `tests/DrawCallProbe.test.ts` 單支 7 項通過（rt.sh）。
 變更: 新增 DrawCallProbe.ts、DrawCallProbeFormat.ts（含 .meta）、tests/DrawCallProbe.test.ts；小改 ServiceLoader.ts、QaBattleEntry.ts。BattleScene.ts 未動。
 阻塞: cc 實際型別未在工作樹核對（creator-types 不在本機 node_modules），`getComponents(UIRenderer/MeshRenderer)` 與 `enabledInHierarchy` 需實機確認。
+12/29 解鎖供併 v66，程式已推；實機部分待另行上鎖。
