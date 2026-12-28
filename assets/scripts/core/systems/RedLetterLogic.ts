@@ -12,10 +12,11 @@
  * 4. 存檔欄位 redLetters 只記互動過的人；每人最多 20 封；選項只存「信件編號＋選項編號」。
  */
 
+import { ADULT_ONLY_AGE } from '../../shared/rules/AgeGate';
+
 // ───────── 常數 ─────────
 
-/** 浪漫類信件（愛慕來信、愛慕送禮、提親）的最低年齡（雙方都要達到） */
-export const ROMANCE_MIN_AGE = 20;
+// 浪漫類（愛慕來信、愛慕送禮、提親）的年齡門檻統一用共用常數 ADULT_ONLY_AGE（shared/rules/AgeGate.ts，雙方都要達到）。
 
 /** 互動判定窗：只算最近 4 季（90 遊戲日／季，同 RedLetterAttitude.ts ATTITUDE_DAYS_PER_SEASON） */
 export const RED_LETTER_WINDOW_DAYS = 90 * 4;
@@ -125,7 +126,7 @@ export interface RedLetterMemory {
 export interface RedLetterDraft {
     personId: string;
     seq: number;
-    /** 信件種類：愛慕類須雙方滿 20 歲（見 allowedRedLetterKinds） */
+    /** 信件種類：愛慕類須雙方滿 ADULT_ONLY_AGE 歲（見 allowedRedLetterKinds） */
     kind: RedLetterKind;
     lines: readonly RedLetterTemplateLine[];
     memory: RedLetterMemory | null | undefined;
@@ -225,10 +226,10 @@ export function resolveAgeForRomance(raw: unknown): number | null {
     return Math.floor(raw);
 }
 
-/** 此年齡能否寫浪漫類信件（不明或未滿 20 為 false） */
+/** 此年齡能否寫浪漫類信件（不明或未滿 ADULT_ONLY_AGE 為 false） */
 export function canRomance(age: number | null | undefined): boolean {
     const resolved = resolveAgeForRomance(age);
-    return resolved !== null && resolved >= ROMANCE_MIN_AGE;
+    return resolved !== null && resolved >= ADULT_ONLY_AGE;
 }
 
 /**
@@ -372,7 +373,7 @@ export function parseRedLetterLine(text: string): { tokens: RedLetterToken[]; un
  * 寄出前檢查（回傳 false 與原因）。
  * 規則（依序）：
  * 1. 無台詞 → no-lines；
- * 2. 種類與年齡不符（愛慕類需雙方滿 20 歲）→ kind-age-blocked；
+ * 2. 種類與年齡不符（愛慕類需雙方滿 ADULT_ONLY_AGE 歲）→ kind-age-blocked；
  * 3. 含未知佔位 → unknown-placeholder；
  * 4. 台詞用到 {lastWork} 但 memory 無 lastWork，或無 memory → no-memory；
  * 5. memory.lastWork 有值但窗口內沒有真實 work 互動紀錄 → no-real-record。

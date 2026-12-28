@@ -29,7 +29,8 @@ import {
     type RedLetterEventKind,
     type RedLetterSituation,
 } from '../assets/scripts/core/systems/RedLetterComposer';
-import { canRomance, ROMANCE_MIN_AGE } from '../assets/scripts/core/systems/RedLetterLogic';
+import { canRomance } from '../assets/scripts/core/systems/RedLetterLogic';
+import { ADULT_ONLY_AGE } from '../assets/scripts/shared/rules/AgeGate';
 import type { RedLetterEntry, RedLetterInteraction } from '../assets/scripts/core/systems/RedLetterLogic';
 import type { RedLetterSegmentEntry } from '../assets/scripts/core/systems/RedLetterComposer';
 import { GENERIC_MAJOR_LINES } from '../assets/scripts/core/systems/RedLetterComposer';
@@ -611,8 +612,8 @@ export function createRedLetterAttitudeSuite(): TestSuite {
     suite.test('愛慕句：年齡不明或未滿 18 不出；只存放於 romanceLinesAge18Plus，不進任何槽位', () => {
         assert.isFalse(canRomance(null), '年齡不明不出');
         assert.isFalse(canRomance(undefined), '年齡未傳不出');
-        assert.isFalse(canRomance(ROMANCE_MIN_AGE - 1), '未滿程式門檻不出（愛慕門檻沿用 canRomance／ROMANCE_MIN_AGE）');
-        assert.isTrue(canRomance(ROMANCE_MIN_AGE), '達門檻可');
+        assert.isFalse(canRomance(ADULT_ONLY_AGE - 1), '未滿共用門檻不出（愛慕門檻沿用 canRomance／ADULT_ONLY_AGE）');
+        assert.isTrue(canRomance(ADULT_ONLY_AGE), '達門檻可');
         const romance = (CONTENT.segments as unknown as { romanceLinesAge18Plus?: Record<string, Array<{ minAge: number; text: string }>> }).romanceLinesAge18Plus;
         assert.isTrue(!!romance, '愛慕句檔需存在');
         const all = [...(romance?.huang_yueying ?? []), ...(romance?.sun_shangxiang ?? [])];

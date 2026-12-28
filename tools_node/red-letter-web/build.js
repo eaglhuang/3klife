@@ -35,6 +35,8 @@ const MAX_HTML_BYTES = 3 * 1024 * 1024;
 
 /** 內嵌進網頁的核心模組（順序無關；由 require 解析） */
 const CORE_MODULES = ['RedLetterLogic', 'RedLetterAttitude', 'RedLetterComposer'];
+/** 共用年齡門檻（ADULT_ONLY_AGE）：build 時直接讀遊戲端 shared 檔，不在網頁寫死數字；key 必須與 core 內 import 的字串相同 */
+const SHARED_MODULES = [{ id: '../../shared/rules/AgeGate', file: path.join(ROOT, 'assets', 'scripts', 'shared', 'rules', 'AgeGate.ts') }];
 
 function readJson(file) {
     return JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -128,6 +130,14 @@ function buildCoreBundle() {
             fileName: `${name}.ts`,
         });
         return `__defs[${JSON.stringify(name)}] = function (module, exports, require) {\n${out.outputText}\n};`;
+    });
+    SHARED_MODULES.forEach((m) => {
+        const src = fs.readFileSync(m.file, 'utf8');
+        const out = ts.transpileModule(src, {
+            compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017, removeComments: false },
+            fileName: path.basename(m.file),
+        });
+        defs.push(`__defs[${JSON.stringify(m.id)}] = function (module, exports, require) {\n${out.outputText}\n};`);
     });
     return [
         '(function () {',
