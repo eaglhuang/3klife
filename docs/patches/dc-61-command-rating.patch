@@ -1,0 +1,1000 @@
+diff --git a/assets/resources/data/command-grade.provisional.json b/assets/resources/data/command-grade.provisional.json
+new file mode 100644
+index 0000000000..f397b0c692
+--- /dev/null
++++ b/assets/resources/data/command-grade.provisional.json
+@@ -0,0 +1,8 @@
++{
++  "schema": "command-grade.v1",
++  "note": "暫定。minScore 是 BattlePowerRating 分數下限，低於 E 的下限為 F；換評分來源時要重訂。",
++  "minScore": { "UR": 500, "SSS": 420, "SS": 360, "S": 310, "A": 265, "B": 230, "C": 200, "D": 175, "E": 140 },
++  "statHigh": 80,
++  "statLow": 40,
++  "statNeutral": 60
++}
+diff --git a/assets/scripts/core/systems/CommandRatingSource.ts b/assets/scripts/core/systems/CommandRatingSource.ts
+new file mode 100644
+index 0000000000..b17dfff2e1
+--- /dev/null
++++ b/assets/scripts/core/systems/CommandRatingSource.ts
+@@ -0,0 +1,148 @@
++/**
++ * CommandRatingSource — 「綜合統兵評價」的唯一資料來源（純邏輯，不依賴 cc）。
++ * 畫面只認 rateCommand 與它的型別；之後換成「統軍加成」純函式時只換這一檔（級距門檻在 data/command-grade.provisional.json）。
++ *
++ * 現在的資料來源是 BattlePowerRating（不改公式）。原因清單的作法：把一項因素換成中性值重算，
++ * 分數有變才列出，正負看分數往哪邊變；公式沒有的因素（例如精力）自然不會出現。
++ */
++import table from '../../../resources/data/command-grade.provisional.json';
++import troops from '../../../resources/data/troops.json';
++import type { GeneralConfig } from '../models/GeneralUnit';
++import { agePhaseOf } from '../models/GeneralGrowth';
++import type { TallyAffinityProfile } from '../../shared/TallyCardContract';
++import { troopGradeOf, type AptitudeProfile } from './BattleAptitude';
++import { buildRatingEnv } from './BattleModifiers';
++import {
++    calculateBattlePowerRating, PHYSICAL_TROOP_TYPES,
++    type RatingEnv, type RatingGeneral, type RatingSupport, type RatingTally, type RatingTroop, type TallyQuality,
++} from './BattlePowerRating';
++import { battleView } from './StatLayers';
++import { resolveTallyDeployMod, toTallyCommander } from './TallyDeployAffinity';
++
++export const COMMAND_GRADES = ['UR', 'SSS', 'SS', 'S', 'A', 'B', 'C', 'D', 'E', 'F'] as const;
++export type CommandGrade = typeof COMMAND_GRADES[number];
++
++export const COMMAND_TROOPS = ['cavalry', 'infantry', 'shield', 'archer', 'pikeman', 'navy', 'engineer'] as const;
++export type CommandTroop = typeof COMMAND_TROOPS[number];
++
++export type CommandReasonKey =
++    | 'aptitude_top' | 'aptitude_good' | 'aptitude_poor'
++    | 'str_high' | 'str_low' | 'int_high' | 'int_low' | 'lea_high' | 'lea_low'
++    | 'age_peak' | 'age_young' | 'age_old'
++    | 'tally' | 'tally_resonance' | 'tally_fit' | 'tally_unfit'
++    | 'strategist' | 'terrain_good' | 'terrain_bad' | 'weather_good' | 'weather_bad' | 'reincarnation';
++
++export interface CommandReason { key: CommandReasonKey; sign: 1 | -1 }
++export interface CommandRating { grade: CommandGrade; reasons: CommandReason[] }
++
++export interface CommandTally {
++    quality: TallyQuality;
++    star: number;
++    /** 持有卡的 templateId；等於主將 templateId 就是共鳴 */
++    templateId?: string;
++    affinity?: TallyAffinityProfile;
++}
++
++export interface CommandContext {
++    tally?: CommandTally | null;
++    strategist?: { int: number; pol: number } | null;
++    terrain?: string | null;
++    weather?: string | null;
++}
++
++/** 公式用的兵種代號（槍兵在公式裡叫 PIKE） */
++const formulaType = (troop: CommandTroop): string => (troop === 'pikeman' ? 'PIKE' : troop.toUpperCase());
++
++/** 這個兵種的主要能力：體能系看武力，其他看智力 */
++export const commandPrimaryStat = (troop: CommandTroop): 'str' | 'int' => (PHYSICAL_TROOP_TYPES.has(formulaType(troop)) ? 'str' : 'int');
++
++const MAX_REASONS_PER_SIGN = 3;
++
++interface Parts {
++    general: RatingGeneral;
++    troop: RatingTroop;
++    tally: RatingTally | null;
++    support: RatingSupport;
++    env: RatingEnv;
++}
++
++const power = (p: Parts): number => calculateBattlePowerRating(p.general, p.troop, p.tally, p.support, p.env);
++
++function partsOf(source: GeneralConfig, troop: CommandTroop, ctx: CommandContext): Parts {
++    const g = battleView(source);
++    const stat = (key: 'str' | 'int' | 'lea' | 'luk' | 'cha' | 'pol'): number => g[key] ?? g.stats?.[key] ?? 0;
++    const profile = g as unknown as AptitudeProfile;
++    const base = (troops as Record<string, { attack: number; defense: number; moveRange: number; attackRange: number }>)[troop];
++    const t = ctx.tally ?? null;
++    return {
++        general: {
++            str: stat('str'), int: stat('int'), lea: stat('lea'), luk: stat('luk'), cha: stat('cha'), pol: stat('pol'),
++            agePhase: typeof g.age === 'number' ? agePhaseOf(g.age) : 'Prime',
++            troopAptitude: troopGradeOf(profile, troop),
++            reincarnation: g.rebirthCount ?? 0,
++        },
++        troop: { baseType: formulaType(troop), attack: base.attack, defense: base.defense, move: base.moveRange, range: base.attackRange, isSpecial: !!t },
++        tally: t && {
++            quality: t.quality,
++            star: t.star,
++            resonance: !!t.templateId && t.templateId === source.templateId,
++            affinityMod: resolveTallyDeployMod(t.affinity, toTallyCommander(source.id, source.gender), ctx.terrain),
++        },
++        support: { spiritCardPower: null, strategist: ctx.strategist ?? null, deputy: null, baseFoodCap: 0 },
++        env: buildRatingEnv(profile, ctx.terrain, ctx.weather),
++    };
++}
++
++/** 分數（只供分級與分布檢查，畫面不顯示） */
++export function commandScore(source: GeneralConfig, troop: CommandTroop, ctx: CommandContext = {}): number {
++    return power(partsOf(source, troop, ctx));
++}
++
++export function commandGradeOf(score: number): CommandGrade {
++    const thresholds = table.minScore as Record<string, number>;
++    return COMMAND_GRADES.find((grade) => score >= (thresholds[grade] ?? 0)) ?? 'F';
++}
++
++export function rateCommand(source: GeneralConfig, troop: CommandTroop, ctx: CommandContext = {}): CommandRating {
++    const parts = partsOf(source, troop, ctx);
++    const total = power(parts);
++    const found: Array<{ key: CommandReasonKey; delta: number }> = [];
++    const weigh = (key: CommandReasonKey, neutral: Partial<Parts>): void => {
++        const delta = total - power({ ...parts, ...neutral });
++        if (delta !== 0) found.push({ key, delta });
++    };
++    const { general, tally, env } = parts;
++
++    const aptitude = general.troopAptitude;
++    if (aptitude !== 'B') weigh(aptitude === 'S' ? 'aptitude_top' : aptitude === 'A' ? 'aptitude_good' : 'aptitude_poor', { general: { ...general, troopAptitude: 'B' } });
++
++    for (const key of [commandPrimaryStat(troop), 'lea'] as const) {
++        const side = general[key] >= table.statHigh ? 'high' : general[key] <= table.statLow ? 'low' : null;
++        if (side) weigh(`${key}_${side}`, { general: { ...general, [key]: table.statNeutral } });
++    }
++
++    if (general.agePhase !== 'Prime') {
++        const key = general.agePhase === 'Peak' ? 'age_peak' : general.agePhase === 'Child' || general.agePhase === 'Youth' ? 'age_young' : 'age_old';
++        weigh(key, { general: { ...general, agePhase: 'Prime' } });
++    }
++
++    if (tally) {
++        const plain: RatingTally = { ...tally, resonance: false, affinityMod: 1 };
++        const delta = power({ ...parts, tally: plain }) - power({ ...parts, tally: null, troop: { ...parts.troop, isSpecial: false } });
++        if (delta !== 0) found.push({ key: 'tally', delta });
++        if (tally.resonance) weigh('tally_resonance', { tally: { ...tally, resonance: false } });
++        if (tally.affinityMod !== 1) weigh(tally.affinityMod > 1 ? 'tally_fit' : 'tally_unfit', { tally: { ...tally, affinityMod: 1 } });
++    }
++
++    if (parts.support.strategist) weigh('strategist', { support: { ...parts.support, strategist: null } });
++    if (env.terrainAtkDefSum !== 0) weigh(env.terrainAtkDefSum > 0 ? 'terrain_good' : 'terrain_bad', { env: { ...env, terrainAtkDefSum: 0 } });
++    if (env.weatherAtkDefSum !== 0) weigh(env.weatherAtkDefSum > 0 ? 'weather_good' : 'weather_bad', { env: { ...env, weatherAtkDefSum: 0 } });
++    if (general.reincarnation > 0) weigh('reincarnation', { general: { ...general, reincarnation: 0 } });
++
++    found.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
++    const side = (sign: 1 | -1): CommandReason[] => found
++        .filter((f) => Math.sign(f.delta) === sign)
++        .slice(0, MAX_REASONS_PER_SIGN)
++        .map((f) => ({ key: f.key, sign }));
++    return { grade: commandGradeOf(total), reasons: [...side(1), ...side(-1)] };
++}
+diff --git a/assets/scripts/ui/components/CommandRatingPanel.ts b/assets/scripts/ui/components/CommandRatingPanel.ts
+new file mode 100644
+index 0000000000..b3d99b886c
+--- /dev/null
++++ b/assets/scripts/ui/components/CommandRatingPanel.ts
+@@ -0,0 +1,219 @@
++/**
++ * CommandRatingPanel — 出征編制的「綜合統兵評價」小牌與說明彈窗（預覽版加 ?commandRating=1 才開）。
++ * 只給等級字不給數字；評價全部來自 CommandRatingSource，這裡不認戰力公式。
++ */
++import { Label, Node, UITransform, Widget } from 'cc';
++import { PREVIEW } from 'cc/env';
++import {
++    COMMAND_GRADES, COMMAND_TROOPS, rateCommand,
++    type CommandContext, type CommandRating, type CommandReasonKey, type CommandTally, type CommandTroop,
++} from '../../core/systems/CommandRatingSource';
++import type { GeneralConfig } from '../../core/models/GeneralUnit';
++import { resolveTallyStarLevel, resolveTallyTier } from '../../core/systems/TallyCardStyle';
++import type { TallyCardData } from '../../shared/TallyCardContract';
++import { currentScreenCssScale } from '../core/ReadableText';
++import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
++import { mountUiPopup, type UiPopupHandle } from '../kit/UiPopup';
++import { uiInk, uiLabel, uiMaterial, uiNode, uiPx, uiString, uiWrite } from '../kit/UiKitNodes';
++import type { UiText } from '../kit/UiKitTypes';
++
++/** 只有預覽版且網址帶 commandRating=1 才顯示 */
++export function commandRatingEnabled(
++    preview: boolean = PREVIEW,
++    search: string = (globalThis as { location?: { search?: string } }).location?.search ?? '',
++): boolean {
++    return preview && /[?&]commandRating=1(&|$)/.test(search);
++}
++
++const TROOP_SHORT: Readonly<Record<CommandTroop, UiText>> = {
++    cavalry: { key: 'sortie.deck.troop.cavalry', zhTW: '騎' },
++    infantry: { key: 'sortie.deck.troop.infantry', zhTW: '步' },
++    shield: { key: 'sortie.deck.troop.shield', zhTW: '盾' },
++    archer: { key: 'sortie.deck.troop.archer', zhTW: '弓' },
++    pikeman: { key: 'sortie.deck.troop.pikeman', zhTW: '槍' },
++    navy: { key: 'sortie.deck.troop.navy', zhTW: '水' },
++    engineer: { key: 'ui.command_rating.short.engineer', zhTW: '械' },
++};
++const TROOP_NAME: Readonly<Record<CommandTroop, string>> = {
++    cavalry: '騎兵', infantry: '步兵', shield: '盾兵', archer: '弓兵', pikeman: '槍兵', navy: '水軍', engineer: '工兵',
++};
++export const COMMAND_REASON_ZH: Readonly<Record<CommandReasonKey, string>> = {
++    aptitude_top: '{0}適性極佳', aptitude_good: '{0}適性佳', aptitude_poor: '{0}適性不佳',
++    str_high: '武力出眾', str_low: '武力偏弱', int_high: '智力出眾', int_low: '智力偏弱', lea_high: '統率出眾', lea_low: '統率偏弱',
++    age_peak: '正值盛年', age_young: '年紀尚輕', age_old: '年事已高',
++    tally: '虎符助陣', tally_resonance: '虎符相合', tally_fit: '虎符搭配得宜', tally_unfit: '虎符不合地形',
++    strategist: '參謀官相助', terrain_good: '熟悉這裡的地形', terrain_bad: '不熟這裡的地形',
++    weather_good: '擅長這種天氣', weather_bad: '不擅長這種天氣', reincarnation: '轉生歷練',
++};
++
++export interface CommandDeckTally extends CommandTally {
++    troop: string;
++    name: string;
++}
++
++export interface CommandRow extends CommandRating {
++    troop: CommandTroop;
++    tallyName: string | null;
++}
++
++/** 卡組（依順序、已綁持有卡）換成評價要的虎符資料 */
++export function commandDeckOf(cards: readonly TallyCardData[], held: Readonly<Record<string, { templateId: string }>> = {}): CommandDeckTally[] {
++    return cards.map((card) => ({
++        troop: card.unitType,
++        name: card.unitName,
++        quality: resolveTallyTier(card),
++        star: resolveTallyStarLevel(card),
++        templateId: card.instanceUid ? held[card.instanceUid]?.templateId : undefined,
++        affinity: card.affinity,
++    }));
++}
++
++/** 每個兵種一列；虎符取卡組裡該兵種的第一張。工兵只在卡組有工兵虎符時出現 */
++export function commandRows(general: GeneralConfig, deck: readonly CommandDeckTally[], ctx: Omit<CommandContext, 'tally'>): CommandRow[] {
++    return COMMAND_TROOPS
++        .filter((troop) => troop !== 'engineer' || deck.some((t) => t.troop === troop))
++        .map((troop) => {
++            const tally = deck.find((t) => t.troop === troop) ?? null;
++            return { troop, tallyName: tally?.name ?? null, ...rateCommand(general, troop, { ...ctx, tally }) };
++        });
++}
++
++/** 小牌看哪個兵種：玩家在彈窗點過的 → 卡組第一張虎符 → 評價最高的 */
++export function commandShownTroop(rows: readonly CommandRow[], picked: CommandTroop | null, deck: readonly CommandDeckTally[]): CommandTroop {
++    const has = (troop: string | null | undefined): CommandRow | undefined => rows.find((r) => r.troop === troop);
++    const best = [...rows].sort((a, b) => COMMAND_GRADES.indexOf(a.grade) - COMMAND_GRADES.indexOf(b.grade))[0];
++    return (has(picked) ?? has(deck[0]?.troop) ?? best).troop;
++}
++
++export function commandChipText(row: Pick<CommandRow, 'troop' | 'grade'>): string {
++    return uiString({ key: 'ui.command_rating.chip', zhTW: '統{0} {1}', args: [uiString(TROOP_SHORT[row.troop]), row.grade] });
++}
++
++export function commandReasonLine(troop: CommandTroop, reason: CommandRow['reasons'][number]): string {
++    const name = uiString({ key: `battle.troop.${troop}`, zhTW: TROOP_NAME[troop] });
++    const text = uiString({ key: `ui.command_rating.reason.${reason.key}`, zhTW: COMMAND_REASON_ZH[reason.key], args: [name] });
++    return `${reason.sign > 0 ? '＋' : '－'} ${text}`;
++}
++
++export const commandEnemyUnknownText = (): string => uiString({ key: 'ui.command_rating.enemy_unknown', zhTW: '統兵 ？' });
++
++interface Box { x: number; y: number; w: number; h: number }
++
++/** 從主將四維那一列右端讓出小牌的位置（那一列不是按鈕）；座標都是中心點、y 向上 */
++export function commandChipSplit(row: Box, cssScale: number): { row: Box; chip: Box } {
++    const px = (v: number): number => v / Math.max(0.01, cssScale);
++    const w = Math.max(220, px(80));
++    const h = Math.max(96, px(44));
++    const left = row.x - row.w / 2;
++    const rowW = row.w - w - 12;
++    return {
++        row: { x: left + rowW / 2, y: row.y, w: rowW, h: row.h },
++        chip: { x: left + row.w - w / 2, y: row.y + row.h / 2 - h / 2, w, h },
++    };
++}
++
++export interface CommandRatingModel {
++    name: string;
++    rows: CommandRow[];
++    current: CommandTroop;
++}
++
++export interface CommandRatingViewHandle {
++    /** 換人、換虎符後重畫；沒有主將傳 null */
++    show(statsRow: Node, model: CommandRatingModel | null): void;
++    close(): void;
++}
++
++/** onPick：玩家在彈窗換了兵種 */
++export function createCommandRatingView(popupHost: (from: Node) => Node, onPick: (troop: CommandTroop) => void): CommandRatingViewHandle {
++    let chip: UiButtonHandle | null = null;
++    let popup: UiPopupHandle | null = null;
++    let model: CommandRatingModel | null = null;
++    const fullWidth = new WeakMap<Node, number>();
++
++    const close = (): void => { popup?.destroy(); popup = null; };
++
++    const open = (from: Node): void => {
++        if (!model) return;
++        let parts: { destroy(): void }[] = [];
++        const draw = (): void => {
++            if (!popup || !model) return;
++            for (const part of parts) part.destroy();
++            const { rows, current } = model;
++            const content = popup.content;
++            const { width, height } = popup.contentSize();
++            const wide = width > height * 1.3;
++            const gap = uiPx(8);
++            const touch = uiPx(44);
++            const cols = wide ? 2 : 3;
++            const gridW = wide ? width * 0.46 : width;
++            const cellW = (gridW - gap * (cols - 1)) / cols;
++            const buttons = rows.map((row, i) => {
++                const button = mountUiButton(content, {
++                    id: `commandRating.troop_${row.troop}`, role: 'secondary', selected: row.troop === current,
++                    text: { literal: commandChipText(row) },
++                }, () => { if (model) { model = { ...model, current: row.troop }; draw(); onPick(row.troop); } });
++                button.place(-width / 2 + cellW / 2 + (i % cols) * (cellW + gap), height / 2 - touch / 2 - Math.floor(i / cols) * (touch + gap), cellW, touch);
++                return button;
++            });
++            const row = rows.find((r) => r.troop === current)!;
++            const lines = [
++                uiString({ key: 'ui.command_rating.why', zhTW: '為什麼是這個評價（{0}）', args: [commandChipText(row)] }),
++                ...(row.reasons.length ? row.reasons.map((r) => commandReasonLine(row.troop, r))
++                    : [uiString({ key: 'ui.command_rating.even', zhTW: '沒有特別加分或扣分' })]),
++                row.tallyName
++                    ? uiString({ key: 'ui.command_rating.with_tally', zhTW: '搭配虎符：{0}', args: [row.tallyName] })
++                    : uiString({ key: 'ui.command_rating.no_tally', zhTW: '卡組沒有這個兵種的虎符' }),
++            ];
++            const gridH = Math.ceil(rows.length / cols) * (touch + gap);
++            const textX = wide ? -width / 2 + gridW + gap * 2 : -width / 2;
++            const textW = width / 2 - textX;
++            const top = wide ? height / 2 : height / 2 - gridH;
++            const lineH = Math.min(uiPx(26), (top + height / 2) / lines.length);
++            const holder = uiNode(content, 'Reasons');
++            lines.forEach((text, i) => {
++                const label = uiLabel(holder, `Line${i}`);
++                label.horizontalAlign = Label.HorizontalAlign.LEFT;
++                uiInk(label, uiMaterial(content), i === 0);
++                uiWrite(label, text, { x: textX + textW / 2, y: top - lineH * (i + 0.5), w: textW, h: lineH }, 15);
++            });
++            parts = [...buttons, holder];
++        };
++        popup = mountUiPopup(popupHost(from), {
++            key: 'sortie.commandRating', size: 'full', close: { corner: true, mask: false },
++            title: { key: 'ui.command_rating.title', zhTW: '{0}的統兵評價', args: [model.name] },
++        }, (event) => {
++            if (event.type === 'relayout') draw();
++            else if (event.type === 'close') close();
++        });
++        draw();
++    };
++
++    return {
++        show(statsRow, next) {
++            model = next;
++            const box = statsRow.getComponent(UITransform);
++            const parent = statsRow.parent;
++            if (!box || !parent) return;
++            const full = fullWidth.get(statsRow) ?? box.width;
++            fullWidth.set(statsRow, full);
++            const left = statsRow.position.x - box.width / 2;
++            const split = commandChipSplit({ x: left + full / 2, y: statsRow.position.y, w: full, h: box.height }, currentScreenCssScale());
++            box.setContentSize(split.row.w, split.row.h);
++            statsRow.setPosition(split.row.x, split.row.y, 0);
++            statsRow.getComponent(Widget)?.updateAlignment();
++            if (!chip || !chip.node.isValid || chip.node.parent !== parent) {
++                chip?.destroy();
++                const made: UiButtonHandle = mountUiButton(parent, { id: 'commandRating.chip', role: 'secondary' }, () => open(made.node));
++                chip = made;
++            }
++            chip.node.active = !!next;
++            if (!next) { close(); return; }
++            const row = next.rows.find((r) => r.troop === next.current)!;
++            chip.update({ id: 'commandRating.chip', role: 'secondary', text: { literal: commandChipText(row) } });
++            chip.place(split.chip.x, split.chip.y, split.chip.w, split.chip.h);
++        },
++        close,
++    };
++}
++
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
+index ba76263d42..36ecdd0503 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySortieSetup.ts
+@@ -42,6 +42,8 @@ import type { LeadSelectController } from '../../core/LeadSelectController';
+ import type { ScreenButtonBinding } from './LobbyConstants';
+ import { explainTactic, explainUltimate } from '../../../battle/shared/SkillExplainBuilder';
+ import { buildBattleHandLoadout } from '../../../battle/views/BattleSceneLoader';
++import { commandDeckOf, commandEnemyUnknownText, commandRatingEnabled, commandRows, commandShownTroop, createCommandRatingView, type CommandRatingViewHandle } from '../../components/CommandRatingPanel';
++import type { CommandTroop } from '../../../core/systems/CommandRatingSource';
+ import { openTallyOverview } from '../../components/TigerTallyComposite';
+ import type { TallyOverviewPortraitView } from '../../components/TallyOverviewPortraitView';
+ 
+@@ -372,6 +374,8 @@ export function refreshSortieSetup(ctx: LobbySortieSetupContext): void {
+     refreshPickSheet(ctx);
+     namePick?.refresh();
+     if (deckSheet?.isOpen) refreshDeckSheet(ctx);
++    // 要在外觀套用之前：四維列讓出位置後才排圖示
++    if (commandRatingEnabled()) refreshCommandRating(ctx);
+     dressSortieLook(ctx);
+     void refreshExplainCard(ctx);
+ }
+@@ -425,6 +429,41 @@ function closeSheets(): void {
+     moreMenu?.close();
+     deckSheet?.close();
+     stopUndoOffer();
++    commandView?.close();
++}
++
++/** 統兵評價（預覽版 ?commandRating=1）：小牌在主將四維旁，敵將沒有打探資料所以顯示「？」 */
++let commandView: CommandRatingViewHandle | null = null;
++let commandPicked: CommandTroop | null = null;
++let commandDeckKey = '';
++
++function refreshCommandRating(ctx: LobbySortieSetupContext): void {
++    const binder = ctx.sortieHost?.binder;
++    const sortie = ctx.sortie;
++    const stats = binder?.getNode('sortieLeadStats');
++    if (!binder || !sortie) return;
++    const sub = binder.getLabel('sortieEncounterSub');
++    if (sub && ctx.currentEncounter()?.enemyGeneralId) {
++        sub.string = [sub.string, commandEnemyUnknownText()].filter(Boolean).join('　');
++    }
++    if (!stats) return;
++    commandView ??= createCommandRatingView((from) => canvasOf(from) ?? from, (troop) => { commandPicked = troop; refreshSortieSetup(ctx); });
++    const general = sortie.commander();
++    if (!general) { commandView.show(stats, null); return; }
++    const session = services().session;
++    const ids = sortie.deckSlotCells().flatMap((cell) => (cell ? [cell.cardId] : []));
++    // 換了虎符就回到跟著卡組走
++    if (ids.join() !== commandDeckKey) { commandDeckKey = ids.join(); commandPicked = null; }
++    const faces = tallyFaceOf(ids);
++    const deck = commandDeckOf(ids.flatMap((id) => faces.get(id) ?? []), session.tallyCards);
++    const encounter = ctx.currentEncounter();
++    const strategist = session.getSortieSupportSummary(general.id).strategist;
++    const rows = commandRows(general, deck, {
++        strategist: strategist ? { int: strategist.int ?? strategist.stats?.int ?? 0, pol: strategist.pol ?? strategist.stats?.pol ?? 0 } : null,
++        terrain: mainTerrainOf(encounter?.terrain),
++        weather: encounter ? ctx.encounterWeather(encounter) : null,
++    });
++    commandView.show(stats, { name: general.name, rows, current: commandShownTroop(rows, commandPicked, deck) });
+ }
+ 
+ function openPickSheet(ctx: LobbySortieSetupContext, role: SortiePickRole): void {
+diff --git a/i18n-requests/dc-61-command-rating.json b/i18n-requests/dc-61-command-rating.json
+new file mode 100644
+index 0000000000..437abbfdaf
+--- /dev/null
++++ b/i18n-requests/dc-61-command-rating.json
+@@ -0,0 +1,215 @@
++{
++  "task": "dc-61-command-rating",
++  "requests": [
++    {
++      "key": "ui.command_rating.chip",
++      "zhTW": "統{0} {1}",
++      "screen": "sortie-setup",
++      "maxWidth": 6,
++      "note": "{0} 兵種簡稱，{1} 等級字母（不翻）；小牌"
++    },
++    {
++      "key": "ui.command_rating.short.engineer",
++      "zhTW": "械",
++      "screen": "sortie-setup",
++      "maxWidth": 2,
++      "note": "工兵簡稱"
++    },
++    {
++      "key": "ui.command_rating.enemy_unknown",
++      "zhTW": "統兵 ？",
++      "screen": "sortie-setup",
++      "maxWidth": 6,
++      "note": "敵將未打探"
++    },
++    {
++      "key": "ui.command_rating.title",
++      "zhTW": "{0}的統兵評價",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "{0} 武將名"
++    },
++    {
++      "key": "ui.command_rating.why",
++      "zhTW": "為什麼是這個評價（{0}）",
++      "screen": "sortie-setup",
++      "maxWidth": 20,
++      "note": "{0} 小牌文字"
++    },
++    {
++      "key": "ui.command_rating.even",
++      "zhTW": "沒有特別加分或扣分",
++      "screen": "sortie-setup",
++      "maxWidth": 16,
++      "note": "沒有任何原因可列"
++    },
++    {
++      "key": "ui.command_rating.with_tally",
++      "zhTW": "搭配虎符：{0}",
++      "screen": "sortie-setup",
++      "maxWidth": 16,
++      "note": "{0} 虎符部隊名"
++    },
++    {
++      "key": "ui.command_rating.no_tally",
++      "zhTW": "卡組沒有這個兵種的虎符",
++      "screen": "sortie-setup",
++      "maxWidth": 18,
++      "note": "目前兵種沒帶虎符"
++    },
++    {
++      "key": "ui.command_rating.reason.aptitude_top",
++      "zhTW": "{0}適性極佳",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "加分或扣分原因；{0} 兵種名"
++    },
++    {
++      "key": "ui.command_rating.reason.aptitude_good",
++      "zhTW": "{0}適性佳",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "加分或扣分原因；{0} 兵種名"
++    },
++    {
++      "key": "ui.command_rating.reason.aptitude_poor",
++      "zhTW": "{0}適性不佳",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "加分或扣分原因；{0} 兵種名"
++    },
++    {
++      "key": "ui.command_rating.reason.str_high",
++      "zhTW": "武力出眾",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "加分或扣分原因"
++    },
++    {
++      "key": "ui.command_rating.reason.str_low",
++      "zhTW": "武力偏弱",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "加分或扣分原因"
++    },
++    {
++      "key": "ui.command_rating.reason.int_high",
++      "zhTW": "智力出眾",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "加分或扣分原因"
++    },
++    {
++      "key": "ui.command_rating.reason.int_low",
++      "zhTW": "智力偏弱",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "加分或扣分原因"
++    },
++    {
++      "key": "ui.command_rating.reason.lea_high",
++      "zhTW": "統率出眾",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "加分或扣分原因"
++    },
++    {
++      "key": "ui.command_rating.reason.lea_low",
++      "zhTW": "統率偏弱",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "加分或扣分原因"
++    },
++    {
++      "key": "ui.command_rating.reason.age_peak",
++      "zhTW": "正值盛年",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "加分或扣分原因"
++    },
++    {
++      "key": "ui.command_rating.reason.age_young",
++      "zhTW": "年紀尚輕",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "加分或扣分原因"
++    },
++    {
++      "key": "ui.command_rating.reason.age_old",
++      "zhTW": "年事已高",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "加分或扣分原因"
++    },
++    {
++      "key": "ui.command_rating.reason.tally",
++      "zhTW": "虎符助陣",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "加分或扣分原因"
++    },
++    {
++      "key": "ui.command_rating.reason.tally_resonance",
++      "zhTW": "虎符相合",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "加分或扣分原因"
++    },
++    {
++      "key": "ui.command_rating.reason.tally_fit",
++      "zhTW": "虎符搭配得宜",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "加分或扣分原因"
++    },
++    {
++      "key": "ui.command_rating.reason.tally_unfit",
++      "zhTW": "虎符不合地形",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "加分或扣分原因"
++    },
++    {
++      "key": "ui.command_rating.reason.strategist",
++      "zhTW": "參謀官相助",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "加分或扣分原因"
++    },
++    {
++      "key": "ui.command_rating.reason.terrain_good",
++      "zhTW": "熟悉這裡的地形",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "加分或扣分原因"
++    },
++    {
++      "key": "ui.command_rating.reason.terrain_bad",
++      "zhTW": "不熟這裡的地形",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "加分或扣分原因"
++    },
++    {
++      "key": "ui.command_rating.reason.weather_good",
++      "zhTW": "擅長這種天氣",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "加分或扣分原因"
++    },
++    {
++      "key": "ui.command_rating.reason.weather_bad",
++      "zhTW": "不擅長這種天氣",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "加分或扣分原因"
++    },
++    {
++      "key": "ui.command_rating.reason.reincarnation",
++      "zhTW": "轉生歷練",
++      "screen": "sortie-setup",
++      "maxWidth": 14,
++      "note": "加分或扣分原因"
++    }
++  ]
++}
+diff --git a/i18n-requests/dc-61-command-rating.translations.json b/i18n-requests/dc-61-command-rating.translations.json
+new file mode 100644
+index 0000000000..8cbad40265
+--- /dev/null
++++ b/i18n-requests/dc-61-command-rating.translations.json
+@@ -0,0 +1,102 @@
++{
++  "task": "dc-61-command-rating",
++  "note": "出征編制：綜合統兵評價（預覽）",
++  "translations": {
++    "zh-CN": {
++      "ui.command_rating.chip": "统{0} {1}",
++      "ui.command_rating.short.engineer": "械",
++      "ui.command_rating.enemy_unknown": "统兵 ？",
++      "ui.command_rating.title": "{0}的统兵评价",
++      "ui.command_rating.why": "为什么是这个评价（{0}）",
++      "ui.command_rating.even": "没有特别加分或扣分",
++      "ui.command_rating.with_tally": "搭配虎符：{0}",
++      "ui.command_rating.no_tally": "卡组没有这个兵种的虎符",
++      "ui.command_rating.reason.aptitude_top": "{0}适性极佳",
++      "ui.command_rating.reason.aptitude_good": "{0}适性佳",
++      "ui.command_rating.reason.aptitude_poor": "{0}适性不佳",
++      "ui.command_rating.reason.str_high": "武力出众",
++      "ui.command_rating.reason.str_low": "武力偏弱",
++      "ui.command_rating.reason.int_high": "智力出众",
++      "ui.command_rating.reason.int_low": "智力偏弱",
++      "ui.command_rating.reason.lea_high": "统率出众",
++      "ui.command_rating.reason.lea_low": "统率偏弱",
++      "ui.command_rating.reason.age_peak": "正值盛年",
++      "ui.command_rating.reason.age_young": "年纪尚轻",
++      "ui.command_rating.reason.age_old": "年事已高",
++      "ui.command_rating.reason.tally": "虎符助阵",
++      "ui.command_rating.reason.tally_resonance": "虎符相合",
++      "ui.command_rating.reason.tally_fit": "虎符搭配得当",
++      "ui.command_rating.reason.tally_unfit": "虎符不合地形",
++      "ui.command_rating.reason.strategist": "参谋官相助",
++      "ui.command_rating.reason.terrain_good": "熟悉这里的地形",
++      "ui.command_rating.reason.terrain_bad": "不熟这里的地形",
++      "ui.command_rating.reason.weather_good": "擅长这种天气",
++      "ui.command_rating.reason.weather_bad": "不擅长这种天气",
++      "ui.command_rating.reason.reincarnation": "转生历练"
++    },
++    "en": {
++      "ui.command_rating.chip": "{0} {1}",
++      "ui.command_rating.short.engineer": "Eng",
++      "ui.command_rating.enemy_unknown": "Command ?",
++      "ui.command_rating.title": "{0}: command rating",
++      "ui.command_rating.why": "Why this rating ({0})",
++      "ui.command_rating.even": "Nothing notable for or against",
++      "ui.command_rating.with_tally": "Tally used: {0}",
++      "ui.command_rating.no_tally": "No tally of this troop in the deck",
++      "ui.command_rating.reason.aptitude_top": "Superb {0} aptitude",
++      "ui.command_rating.reason.aptitude_good": "Good {0} aptitude",
++      "ui.command_rating.reason.aptitude_poor": "Poor {0} aptitude",
++      "ui.command_rating.reason.str_high": "Outstanding might",
++      "ui.command_rating.reason.str_low": "Weak might",
++      "ui.command_rating.reason.int_high": "Outstanding intellect",
++      "ui.command_rating.reason.int_low": "Weak intellect",
++      "ui.command_rating.reason.lea_high": "Outstanding leadership",
++      "ui.command_rating.reason.lea_low": "Weak leadership",
++      "ui.command_rating.reason.age_peak": "In their prime",
++      "ui.command_rating.reason.age_young": "Still young",
++      "ui.command_rating.reason.age_old": "Advanced in years",
++      "ui.command_rating.reason.tally": "Tiger tally backing",
++      "ui.command_rating.reason.tally_resonance": "Tally resonance",
++      "ui.command_rating.reason.tally_fit": "Tally suits well",
++      "ui.command_rating.reason.tally_unfit": "Tally ill-suited to terrain",
++      "ui.command_rating.reason.strategist": "Strategist support",
++      "ui.command_rating.reason.terrain_good": "Knows this terrain",
++      "ui.command_rating.reason.terrain_bad": "Unfamiliar terrain",
++      "ui.command_rating.reason.weather_good": "Fares well in this weather",
++      "ui.command_rating.reason.weather_bad": "Fares poorly in this weather",
++      "ui.command_rating.reason.reincarnation": "Hardened by rebirth"
++    },
++    "ja": {
++      "ui.command_rating.chip": "統{0} {1}",
++      "ui.command_rating.short.engineer": "械",
++      "ui.command_rating.enemy_unknown": "統率 ？",
++      "ui.command_rating.title": "{0}の統率評価",
++      "ui.command_rating.why": "この評価の理由（{0}）",
++      "ui.command_rating.even": "特に有利不利なし",
++      "ui.command_rating.with_tally": "使用する虎符：{0}",
++      "ui.command_rating.no_tally": "デッキにこの兵種の虎符なし",
++      "ui.command_rating.reason.aptitude_top": "{0}の適性が抜群",
++      "ui.command_rating.reason.aptitude_good": "{0}の適性が良い",
++      "ui.command_rating.reason.aptitude_poor": "{0}の適性が低い",
++      "ui.command_rating.reason.str_high": "武力が高い",
++      "ui.command_rating.reason.str_low": "武力が低い",
++      "ui.command_rating.reason.int_high": "知力が高い",
++      "ui.command_rating.reason.int_low": "知力が低い",
++      "ui.command_rating.reason.lea_high": "統率が高い",
++      "ui.command_rating.reason.lea_low": "統率が低い",
++      "ui.command_rating.reason.age_peak": "壮年の盛り",
++      "ui.command_rating.reason.age_young": "まだ若い",
++      "ui.command_rating.reason.age_old": "高齢",
++      "ui.command_rating.reason.tally": "虎符の加勢",
++      "ui.command_rating.reason.tally_resonance": "虎符と共鳴",
++      "ui.command_rating.reason.tally_fit": "虎符との相性が良い",
++      "ui.command_rating.reason.tally_unfit": "虎符が地形に合わない",
++      "ui.command_rating.reason.strategist": "参謀の支援",
++      "ui.command_rating.reason.terrain_good": "この地形に慣れている",
++      "ui.command_rating.reason.terrain_bad": "この地形は不慣れ",
++      "ui.command_rating.reason.weather_good": "この天候が得意",
++      "ui.command_rating.reason.weather_bad": "この天候が苦手",
++      "ui.command_rating.reason.reincarnation": "転生の経験"
++    }
++  }
++}
+diff --git a/tests/CommandRating.test.ts b/tests/CommandRating.test.ts
+new file mode 100644
+index 0000000000..fb5b267f7b
+--- /dev/null
++++ b/tests/CommandRating.test.ts
+@@ -0,0 +1,208 @@
++/**
++ * CommandRating.test.ts — 綜合統兵評價：分級、原因只列真因素、換人換虎符跟著變、手機版面不重疊不超框。
++ */
++import { Label, Node, UITransform } from 'cc';
++import { assert, TestSuite } from './TestRunner';
++import { withNodes } from './UiKit.test';
++import {
++    COMMAND_GRADES, commandGradeOf, commandScore, rateCommand, type CommandTally,
++} from '../assets/scripts/core/systems/CommandRatingSource';
++import {
++    COMMAND_REASON_ZH, commandChipSplit, commandChipText, commandDeckOf, commandRatingEnabled, commandReasonLine,
++    commandRows, commandShownTroop, createCommandRatingView,
++} from '../assets/scripts/ui/components/CommandRatingPanel';
++import { bindHeldTallyInstances, buildTallyCardCatalog } from '../assets/scripts/core/config/TallyCardCatalog';
++import { screenCssScale } from '../assets/scripts/shared/ReadableFontSize';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { Weather } from '../assets/scripts/shared/CommonEnums';
++import generals from '../assets/resources/data/generals.json';
++import landscape from '../assets/resources/ui-spec/layouts/sortie-setup-main.json';
++import portrait from '../assets/resources/ui-spec/layouts/sortie-setup-main.portrait.json';
++
++const officer = (extra: Record<string, unknown> = {}): GeneralConfig => ({
++    id: 'g1', templateId: 'GEN_G1', name: '甲', gender: '男', age: 30, str: 60, int: 60, lea: 60, pol: 60, cha: 60, luk: 50, ...extra,
++} as unknown as GeneralConfig);
++const rider = officer({ str: 90, lea: 90, age: 45, troopAptitude: { CAVALRY: 'S', ARCHER: 'D' } });
++const UR5: CommandTally = { quality: 'UR', star: 5 };
++const keys = (g: GeneralConfig, ...args: Parameters<typeof rateCommand> extends [unknown, ...infer R] ? R : never): string =>
++    rateCommand(g, ...args).reasons.map((r) => `${r.sign > 0 ? '+' : '-'}${r.key}`).join(' ');
++const rank = (grade: string): number => COMMAND_GRADES.indexOf(grade as typeof COMMAND_GRADES[number]);
++
++interface Spec { name?: string; type?: string; width?: number; height?: number; widget?: Record<string, number | boolean>; children?: Spec[] }
++interface Rect { name: string; type: string; x: number; y: number; w: number; h: number }
++
++/** 版面檔裡 sortieCard 底下各節點的矩形（左上原點、y 向下） */
++function rectsOf(spec: Spec): { card: Rect; nodes: Rect[] } {
++    const card = (spec as unknown as { root: Spec }).root.children!.find((c) => c.name === 'SortieSetupCard')!;
++    const nodes: Rect[] = [];
++    const walk = (node: Spec, px: number, py: number, pw: number): void => {
++        for (const c of node.children ?? []) {
++            const w = c.width ?? pw; const h = c.height ?? 0; const wd = c.widget ?? {};
++            const x = typeof wd.left === 'number' ? px + wd.left : typeof wd.right === 'number' ? px + pw - wd.right - w : px + (pw - w) / 2;
++            const y = py + (typeof wd.top === 'number' ? wd.top : 0);
++            nodes.push({ name: c.name ?? '', type: c.type ?? '', x, y, w, h });
++            walk(c, x, y, w);
++        }
++    };
++    walk(card, 0, 0, card.width!);
++    return { card: { name: 'card', type: 'panel', x: 0, y: 0, w: card.width!, h: card.height! }, nodes };
++}
++const overlaps = (a: Rect, b: Rect): boolean => a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5;
++
++export function createCommandRatingSuite(): TestSuite {
++    const suite = new TestSuite('CommandRating (出征編制綜合統兵評價)');
++
++    suite.test('開關：只有預覽版帶 commandRating=1；預設關', () => {
++        assert.isTrue(commandRatingEnabled(true, '?commandRating=1'));
++        assert.isFalse(commandRatingEnabled(true, ''));
++        assert.isFalse(commandRatingEnabled(true, '?commandRating=10'));
++        assert.isFalse(commandRatingEnabled(false, '?commandRating=1'));
++        assert.isFalse(commandRatingEnabled());
++    });
++
++    suite.test('十級：分數越高級距越前，最低是 F、最高是 UR', () => {
++        assert.equals('UR,SSS,SS,S,A,B,C,D,E,F', COMMAND_GRADES.join());
++        let last = rank('F');
++        for (let score = 0; score <= 1200; score += 5) {
++            const now = rank(commandGradeOf(score));
++            assert.isTrue(now <= last, `分數 ${score} 級距倒退`);
++            last = now;
++        }
++        assert.equals('F', commandGradeOf(0));
++        assert.equals('UR', commandGradeOf(99999));
++    });
++
++    suite.test('全中性的人沒有任何原因；精力不影響評級也不列原因', () => {
++        assert.equals('', keys(officer(), 'cavalry'));
++        const fresh = rateCommand(officer({ vitality: 100 }), 'cavalry');
++        const tired = rateCommand(officer({ vitality: 1 }), 'cavalry');
++        assert.equals(JSON.stringify(fresh), JSON.stringify(tired));
++        assert.isFalse(Object.keys(COMMAND_REASON_ZH).some((k) => /vital|fatigue/.test(k)));
++    });
++
++    suite.test('適性、能力、年齡：加分扣分方向對，沒帶虎符不提虎符', () => {
++        const up = keys(rider, 'cavalry');
++        // 加分最多三條，影響大的排前
++        assert.equals('+aptitude_top +str_high +lea_high', up);
++        assert.isTrue(keys(officer({ age: 45 }), 'cavalry').includes('+age_peak'));
++        assert.isFalse(up.includes('tally'));
++        assert.isTrue(keys(rider, 'archer').includes('-aptitude_poor'));
++        // 弓兵看智力，武力高不算原因
++        assert.isFalse(keys(rider, 'archer').includes('str_high'));
++        assert.isTrue(keys(officer({ age: 10 }), 'infantry').includes('-age_young'));
++        assert.isTrue(rank(rateCommand(rider, 'cavalry').grade) < rank(rateCommand(rider, 'archer').grade));
++    });
++
++    suite.test('虎符、共鳴、軍師、天氣：有影響才列；換了分數跟著變', () => {
++        const plain = commandScore(officer(), 'cavalry');
++        assert.isTrue(commandScore(officer(), 'cavalry', { tally: UR5 }) > plain);
++        assert.equals('+tally', keys(officer(), 'cavalry', { tally: UR5 }));
++        assert.isTrue(keys(officer(), 'cavalry', { tally: { ...UR5, templateId: 'GEN_G1' } }).includes('+tally_resonance'));
++        assert.isFalse(keys(officer(), 'cavalry', { tally: { ...UR5, templateId: 'OTHER' } }).includes('resonance'));
++        assert.equals('+strategist', keys(officer(), 'cavalry', { strategist: { int: 90, pol: 90 } }));
++        const rainy = officer({ weatherAptitude: { RAINY: 'D' } });
++        assert.equals('-weather_bad', keys(rainy, 'cavalry', { weather: Weather.Rain }));
++    });
++
++    suite.test('卡組換虎符：只有同兵種那列變；小牌兵種跟卡組第一張，點過的優先', () => {
++        const catalog = buildTallyCardCatalog();
++        const cards = [catalog.get('tiger-tally-bai-ma')!];
++        const held = { u1: { uid: 'u1', templateId: 'GEN_G1', troopType: 'cavalry', stars: 4, quality: 'SSR' as const } };
++        const deck = commandDeckOf(bindHeldTallyInstances(cards, held), held);
++        assert.equals('cavalry:SSR:4:GEN_G1', deck.map((t) => `${t.troop}:${t.quality}:${t.star}:${t.templateId}`).join());
++        const without = commandRows(officer(), [], {});
++        const withTally = commandRows(officer(), deck, {});
++        assert.equals('cavalry,infantry,shield,archer,pikeman,navy', without.map((r) => r.troop).join());
++        assert.isTrue(rank(withTally[0].grade) < rank(without[0].grade));
++        assert.equals(without[1].grade, withTally[1].grade);
++        assert.equals('cavalry', commandShownTroop(withTally, null, deck));
++        assert.equals('archer', commandShownTroop(withTally, 'archer', deck));
++        assert.equals('cavalry', commandShownTroop(commandRows(rider, [], {}), null, []));
++    });
++
++    suite.test('畫面文字沒有數字', () => {
++        for (const row of commandRows(rider, [], { strategist: { int: 90, pol: 90 }, terrain: 'plain', weather: 'clear' })) {
++            const text = [commandChipText(row), ...row.reasons.map((r) => commandReasonLine(row.troop, r))].join('');
++            assert.isFalse(/[0-9０-９%]/.test(text), text);
++        }
++    });
++
++    suite.test('實際名冊分布：沒帶虎符至少五級、單一級不超過四成', () => {
++        const counts = new Map<string, number>();
++        let total = 0;
++        for (const g of generals as unknown as GeneralConfig[]) {
++            for (const troop of ['cavalry', 'infantry', 'shield', 'archer', 'pikeman', 'navy'] as const) {
++                const grade = rateCommand(g, troop).grade;
++                counts.set(grade, (counts.get(grade) ?? 0) + 1);
++                total++;
++            }
++        }
++        assert.isTrue(counts.size >= 5, [...counts].join(' '));
++        assert.isTrue(Math.max(...counts.values()) <= total * 0.4, [...counts].join(' '));
++    });
++
++    for (const [label, spec, width, height] of [['390×844', portrait, 390, 844], ['844×390', landscape, 844, 390]] as const) {
++        suite.test(`版面 ${label}：小牌不超框、不壓到任何按鈕與文字、至少 44px`, () => {
++            const { card, nodes } = rectsOf(spec as unknown as Spec);
++            const design = (spec as unknown as { canvas: { designWidth: number; designHeight: number } }).canvas;
++            const css = screenCssScale(width, height, design.designWidth, design.designHeight);
++            const row = nodes.find((n) => n.name === 'SortieLeadStats')!;
++            const split = commandChipSplit({ x: row.x + row.w / 2, y: -(row.y + row.h / 2), w: row.w, h: row.h }, css);
++            const toRect = (name: string, b: { x: number; y: number; w: number; h: number }): Rect => ({ name, type: '', x: b.x - b.w / 2, y: -b.y - b.h / 2, w: b.w, h: b.h });
++            const chip = toRect('chip', split.chip);
++            assert.isTrue(chip.w * css >= 44 && chip.h * css >= 44, '觸控太小');
++            assert.isTrue(chip.x >= 0 && chip.y >= 0 && chip.x + chip.w <= card.w && chip.y + chip.h <= card.h, '超框');
++            assert.isFalse(overlaps(chip, toRect('row', split.row)), '壓到四維列');
++            const hit = nodes.filter((n) => n.name !== 'SortiePanel' && n.name !== 'SortieLeadStats' && overlaps(chip, n)
++                // 空名冊提示只在沒有主將時出現，那時小牌是藏起來的
++                && n.name !== 'SortieEmptyHint').map((n) => n.name);
++            assert.equals('', hit.join());
++            assert.isTrue(split.row.w / 4 - 56 - 32 >= 45, '四維數字欄太窄');
++        });
++
++        suite.test(`掛載 ${label}：小牌點開、換兵種、彈窗內容不超框不重疊；沒有主將就收掉`, () => withNodes(() => {
++            const host = new Node('Canvas'); host.addComponent(UITransform).setContentSize(width, height);
++            const panel = new Node('panel'); panel.parent = host; panel.addComponent(UITransform).setContentSize(width, height);
++            const stats = new Node('stats'); stats.parent = panel; stats.addComponent(UITransform).setContentSize(810, 96);
++            stats.setPosition(0, 0, 0);
++            const picked: string[] = [];
++            const handle = createCommandRatingView(() => host, (t) => picked.push(t));
++            const rows = commandRows(rider, [], { weather: 'clear' });
++            handle.show(stats, { name: '甲', rows, current: 'cavalry' });
++            handle.show(stats, { name: '甲', rows, current: 'cavalry' });
++            const narrowed = stats.getComponent(UITransform)!.width;
++            assert.isTrue(narrowed < 810 && narrowed > 400, '重畫兩次不可越縮越窄');
++            const find = (root: Node, name: string): Node | null => (root.name === name ? root : root.children.reduce<Node | null>((hit, c) => hit ?? find(c, name), null));
++            const tap = (node: Node): void => { node.emit(Node.EventType.TOUCH_START); node.emit(Node.EventType.TOUCH_END); };
++            const textOf = (node: Node): string => (find(node, 'Caption') ?? node).getComponent(Label)!.string;
++            const chip = find(panel, 'UiButton:commandRating.chip')!;
++            assert.equals(commandChipText(rows[0]), textOf(chip));
++            tap(chip);
++            const popup = find(host, 'UiPopup:sortie.commandRating')!;
++            const content = find(popup, 'Content')!;
++            tap(find(content, 'UiButton:commandRating.troop_archer')!);
++            assert.equals('archer', picked.join());
++            const size = content.getComponent(UITransform)!;
++            const boxes: Rect[] = [];
++            const collect = (node: Node): void => {
++                for (const c of node.children) {
++                    if (c.name === 'Reasons') { collect(c); continue; }
++                    const t = c.getComponent(UITransform)!;
++                    boxes.push({ name: c.name, type: '', x: c.position.x - t.width / 2, y: c.position.y - t.height / 2, w: t.width, h: t.height });
++                }
++            };
++            collect(content);
++            assert.isTrue(boxes.length >= 6 + 3, `內容太少 ${boxes.length}`);
++            for (const b of boxes) {
++                assert.isTrue(Math.abs(b.x) <= size.width / 2 + 0.5 && b.x + b.w <= size.width / 2 + 0.5 && b.y >= -size.height / 2 - 0.5 && b.y + b.h <= size.height / 2 + 0.5, `超框 ${b.name}`);
++                for (const o of boxes) if (o !== b) assert.isFalse(overlaps(b, o), `重疊 ${b.name} ${o.name}`);
++            }
++            handle.show(stats, null);
++            assert.isFalse(chip.active);
++            assert.isTrue(find(host, 'UiPopup:sortie.commandRating') === null || !find(host, 'UiPopup:sortie.commandRating')!.isValid);
++            handle.close();
++        }));
++    }
++
++    return suite;
++}
