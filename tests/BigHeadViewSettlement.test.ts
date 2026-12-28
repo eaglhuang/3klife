@@ -68,12 +68,34 @@ function createTroop(id: string, faction: Faction, lane: number, row: number): T
     return unit;
 }
 
-/** 一場 BattleController 多回合戰鬥（種子由 session 亂數源提供）；回傳戰果欄位 */
+/** 每回合紀錄：回合數、亂數抽樣累計次數、兵力、主將血、精力、本回合結果 */
+function turnRecord(
+    ctrl: BattleController, playerGeneral: GeneralUnit, enemyGeneral: GeneralUnit, draws: number, result: string,
+): Record<string, unknown> {
+    return {
+        turn: services().battle.getSnapshot().turn,
+        draws,
+        result,
+        units: Array.from(ctrl.state.units.values())
+            .map((u) => `${u.id}@${u.lane},${u.depth}:${u.currentHp}`)
+            .sort(),
+        playerGeneralHp: playerGeneral.currentHp,
+        enemyGeneralHp: enemyGeneral.currentHp,
+        playerSp: playerGeneral.currentSp,
+        enemySp: enemyGeneral.currentSp,
+    };
+}
+
+/** 一場 BattleController 多回合戰鬥（種子由 session 亂數源提供）；回傳戰果欄位與逐回合紀錄 */
 function controllerBattle(view: BattleViewMode, seed: string): Record<string, unknown> {
     const mode = pressViewButton(view);
     services().initialize();
     const rng = new DeterministicRngSession(seed);
-    services().session.setRandomSource(() => rng.nextUint32('battle') / 4294967296);
+    let draws = 0;
+    services().session.setRandomSource(() => {
+        draws += 1;
+        return rng.nextUint32('battle') / 4294967296;
+    });
     const playerGeneral = createGeneral('guan-yu', Faction.Player, 'guan-yu-slash');
     const enemyGeneral = createGeneral('sima-yi', Faction.Enemy, 'sima-yi-shadow');
     const ctrl = new BattleController();
@@ -82,19 +104,39 @@ function controllerBattle(view: BattleViewMode, seed: string): Record<string, un
     ctrl.state.addUnit(createTroop('p-2', Faction.Player, 2, 1));
     ctrl.state.addUnit(createTroop('e-1', Faction.Enemy, 0, 5));
     ctrl.state.addUnit(createTroop('e-2', Faction.Enemy, 2, 5));
-    for (let i = 0; i < 12; i++) ctrl.advanceTurn();
-    const units = Array.from(ctrl.state.units.values())
-        .map((u) => `${u.id}@${u.lane},${u.depth}:${u.currentHp}`)
-        .sort();
+    // 每回合的正確呼叫順序：advanceTurn 之後必須接 finalizeAdvanceTurn（否則回合數不推進）
+    const trace: Record<string, unknown>[] = [];
+    for (let i = 0; i < 12; i++) {
+        ctrl.advanceTurn();
+        const result = ctrl.finalizeAdvanceTurn();
+        trace.push(turnRecord(ctrl, playerGeneral, enemyGeneral, draws, result));
+    }
+    const last = trace[trace.length - 1];
     return {
-        turn: services().battle.getSnapshot().turn,
-        units,
-        playerGeneralHp: playerGeneral.currentHp,
-        enemyGeneralHp: enemyGeneral.currentHp,
-        playerSp: playerGeneral.currentSp,
-        enemySp: enemyGeneral.currentSp,
+        turn: last.turn,
+        units: last.units,
+        playerGeneralHp: last.playerGeneralHp,
+        enemyGeneralHp: last.enemyGeneralHp,
+        playerSp: last.playerSp,
+        enemySp: last.enemySp,
+        draws,
+        trace,
         _viewAfterPress: mode, // 只記錄，不參與比對
     };
+}
+
+/** 回傳兩段逐回合紀錄第一個不同的回合索引（0 起算），全部相同回 -1 */
+function firstDivergentTurn(a: unknown[], b: unknown[]): number {
+    const n = Math.max(a.length, b.length);
+    for (let i = 0; i < n; i++) {
+        if (JSON.stringify(a[i] ?? null) !== JSON.stringify(b[i] ?? null)) return i;
+    }
+    return -1;
+}
+
+/** 20 組種子：第 i 組 = 兩位十六進位重複 32 次（64 字元小寫 hex） */
+function seedList(count: number): string[] {
+    return Array.from({ length: count }, (_, i) => i.toString(16).padStart(2, '0').repeat(32));
 }
 
 /** 去掉只供記錄的視角欄位，剩下的才是結算結果 */
@@ -124,6 +166,23 @@ export function createBigHeadViewSettlementSuite(): TestSuite {
         const [front, angled] = VIEWS.map((v) => controllerBattle(v, SEED));
         assert.equals(settlementFields(angled), settlementFields(front));
         assert.isTrue(Number(front.turn) >= 12, '應已推進 12 回合：' + JSON.stringify(front));
+    });
+
+    suite.test('BattleController 多回合戰鬥 × 20 組種子：每組 12 回合逐回合比對（兵力、主將血、精力、回合、抽樣次數）兩視角全部一致', () => {
+        const report: string[] = [];
+        for (const seed of seedList(20)) {
+            const front = controllerBattle('front', seed);
+            const angled = controllerBattle('angled', seed);
+            const frontTrace = front.trace as unknown[];
+            const angledTrace = angled.trace as unknown[];
+            if (frontTrace.length !== 12 || angledTrace.length !== 12) {
+                report.push(`${seed.slice(0, 4)}: 紀錄長度 ${frontTrace.length}/${angledTrace.length}`);
+                continue;
+            }
+            const d = firstDivergentTurn(frontTrace, angledTrace);
+            if (d >= 0) report.push(`${seed.slice(0, 4)}: 第 ${d + 1} 回合不同`);
+        }
+        assert.isTrue(report.length === 0, '不一致的種子：' + report.join('；'));
     });
 
     suite.test('BattleController：戰鬥確實有結算（至少一方兵力或主將血有減少）', () => {
