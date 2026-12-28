@@ -20,7 +20,16 @@ import {
     type RedLetterSituation,
 } from './RedLetterComposer';
 import type { RedLetterInteraction } from './RedLetterLogic';
-import { computeAttitude, hasRecentInteraction, lastInteractionDayOf, lastInteractionOf } from './RedLetterAttitude';
+import {
+    computeAttitude,
+    hasRecentInteraction,
+    lastInteractionDayOf,
+    lastInteractionOf,
+    MAJOR_WINDOW_SEASONS,
+    pendingMajorEvent,
+    type RedLetterMajorEvent,
+    type RedLetterPendingMajor,
+} from './RedLetterAttitude';
 
 /** 與 RED_LETTER_UI_ENABLED 同層的旗標；內容審過、接線驗過才改 true */
 export const RED_LETTER_BRIDGE_ENABLED: boolean = false;
@@ -37,8 +46,31 @@ export interface RedLetterGameSource {
     /** 年齡；沒有年齡資料回 null（由 resolveAgeForRomance 處理，30 不特別對待） */
     age(personId: string): number | null;
     playerAge(): number | null;
-    /** 今天第幾日（態度與最近互動的距今天數用） */
+    /** 今天第幾日（態度與最近互動的距今天數用；day＝季序×90） */
     today(): number;
+    /**
+     * 大事候選（喪事、成婚、勝敗、失城等；day＝發生季序×90）。沒有任何紀錄回 null。
+     * 可選：未實作時視為沒有大事。
+     */
+    majorEvents?(personId: string): readonly RedLetterMajorEvent[] | null;
+}
+
+/**
+ * 這封信要不要提大事，並挑出那一件。
+ * - 最近兩封（history 末兩筆）已有大事信，且沒有更重的新事 → 不再提（寧可少提，不可重複講）。
+ *   目前信件紀錄只有 major 布林值，分不出「更重」，故一律不提（v67 待補種類欄位）。
+ * - 窗口：本季或上一季（pendingMajorEvent 的 windowSeasons）；優先序取最重一件。
+ */
+export function majorForLetter(
+    src: RedLetterGameSource,
+    personId: string,
+    today: number,
+    history: readonly RedLetterEntry[],
+): RedLetterPendingMajor | null {
+    if (history.slice(-2).some((e) => e.major === true)) return null;
+    const events = src.majorEvents?.(personId) ?? null;
+    if (!events || events.length === 0) return null;
+    return pendingMajorEvent(events, today, [], MAJOR_WINDOW_SEASONS);
 }
 
 /** 互動紀錄 → 往事種類（去重、保持出現順序） */
@@ -107,6 +139,7 @@ export function composeFromGame(
         recent,
         rng,
         attitude,
+        major: majorForLetter(src, personId, today, history),
         lastInteraction: last ? { kind: last.kind, ago: today - last.day, id: last.id, day: last.day } : null,
         hasRecentInteraction: hasRecentInteraction(ints, today),
     });

@@ -80,6 +80,7 @@ import { advanceDaughtersOneYear, assignDaughterRoute, daughtersAwaitingRoute, t
 import { stampSnapshot } from '../services/SnapshotOrder';
 import { isAcademyRecordActive, normalizeAcademyRecord, type AcademyRecordPort, type PersistedAcademyRecord } from '../services/GameAcademySaveStore';
 import { formatSeasonLabel, GameClock, GameTimeState, SeasonAdvanceResult, SEASONS_PER_YEAR } from '../systems/GameClock';
+import { ATTITUDE_DAYS_PER_SEASON, type RedLetterMajorEvent, type RedLetterMajorKind } from '../systems/RedLetterAttitude';
 import { academyScoreOfGrades, type YearEndScoreInput } from '../systems/YearEndRankingService';
 import { normalizeLastCeremonyScore, normalizeYearSilverIncome, type CeremonyContext, type LastCeremonyScore } from '../systems/YearEndCeremonyRuntime';
 import { buildYearReport, yearHighlights, normalizeYearAgingEvents, normalizeYearEndDefenseResult, YearReport, type YearEndDefenseResult } from '../systems/YearReport';
@@ -3041,6 +3042,33 @@ export class GameSession implements AcademyRecordPort {
     private _lifeGrudgeMiss = 0;
     /** 讀一位武將的人生檔案（只供讀取）。不得用於價格、促銷。 */
     public lifeProfileOf(generalId: string): LifeProfile | null { return readLifeProfile(this._lordDeeds, generalId); }
+
+    /**
+     * 紅顏來信大事候選（接線用，目前未接入場景）。day＝季序×90，與 RedLetterAttitude.majorSeasonOf 對齊。
+     * 喪事：該人生活紀錄的 kinDeath（親緣或友誼以上才會被記）；成婚：玩家家族配偶的 joinedAt；
+     * 勝敗：日誌 BATTLE_WIN／BATTLE_LOSE（依 entryId 前綴分辨，季由 timestamp 換算）。查不到回 null。
+     */
+    public redLetterMajorEvents(personId: string): RedLetterMajorEvent[] | null {
+        const clock = this._clock.state;
+        const nowSeason = clock.currentYear * SEASONS_PER_YEAR + clock.currentSeason;
+        const out: RedLetterMajorEvent[] = [];
+        const push = (kind: RedLetterMajorKind, season: number): void => {
+            out.push({ kind, day: season * ATTITUDE_DAYS_PER_SEASON });
+        };
+        for (const e of readLifeProfile(this._lordDeeds, personId)?.events ?? []) {
+            if (e.type === 'kinDeath') push('funeral', e.season);
+        }
+        for (const m of this._family.members('spouse')) push('wedding', m.joinedAt);
+        for (const it of this._journal.entries) {
+            const m = /^(\d{4})-(\d{2})/.exec(it.timestamp);
+            const kind: RedLetterMajorKind | null = it.entryId.startsWith('BATTLE_WIN-') ? 'battle-win'
+                : it.entryId.startsWith('BATTLE_LOSE-') ? 'battle-loss' : null;
+            if (!m || !kind) continue;
+            const seasonsAgo = nowSeason - (Number(m[1]) * SEASONS_PER_YEAR + Number(m[2]));
+            push(kind, clock.totalSeasonsElapsed - seasonsAgo);
+        }
+        return out.length > 0 ? out : null;
+    }
     /** 同上，但還沒有紀錄（含舊存檔）時給預設檔案；不寫入存檔 */
     /** 人生檔案頁唯讀用：大事與關係（沒有紀錄回空陣列） */
     public lifeFileOf(generalId: string): Pick<LifeProfile, 'events' | 'relations'> {

@@ -5,7 +5,7 @@
  * 1. 態度四級：cold（冷淡）／normal（普通）／friendly（友好）／close（親近），由交情、信任、最近互動、心情算出。
  * 2. 態度決定話題比例與長短（topicPlan）：冷淡 1～2 段、不提問、可能不回；普通多講自己；友好約一半講你；親近以你為主。
  * 3. 「玩家常做的事」：近 30 天同一種互動 ≥ 3 次才算習慣（沒有習慣就不寫）。
- * 4. 「重大事件」：發生後四季（360 天）內優先；提過（key 進 mentioned）就不再重提。
+ * 4. 「重大事件」：發生在本季或上一季內，只取一件（依優先序）；提過（key 進 mentioned）就不再重提。
  *
  * 規則：
  * - 所有數值與時間以「遊戲日」計（整數 day）；rng 由呼叫端注入。
@@ -235,22 +235,46 @@ export function majorEventKey(ev: RedLetterMajorEvent): string {
     return `${ev.kind}@${ev.day}`;
 }
 
+/** 大事窗口：本季或上一季（以季為單位；day 以「季序 × 90」表示，見 majorSeasonOf） */
+export const MAJOR_WINDOW_SEASONS = 2;
+
+/** 大事優先序（數字大者優先）：喪事 > 成婚 > 失城／戰敗 > 勝仗 > 升遷；其餘種類最低 */
+export const MAJOR_PRIORITY: Readonly<Record<RedLetterMajorKind, number>> = {
+    funeral: 9,
+    wedding: 8,
+    'city-lost': 7,
+    'battle-loss': 7,
+    'battle-win': 5,
+    promotion: 4,
+    birth: 3,
+    'school-enter': 2,
+    'school-grad': 2,
+    other: 1,
+};
+
+/** 大事發生的季序（day 以季序 × 90 表示） */
+export function majorSeasonOf(day: number): number {
+    return Math.floor(day / ATTITUDE_DAYS_PER_SEASON);
+}
+
 /**
- * 挑出待提的重大事件：發生在 [today-360, today] 內、未提過；多件時取最近者（發生後四季內優先）。
- * mentioned 為已提過的鍵清單（majorEventKey）。
+ * 挑出待提的重大事件：發生在「本季或上一季」內（windowSeasons 季）、未提過；
+ * 只取一件，依 MAJOR_PRIORITY 最重者，同級取最近者。mentioned 為已提過的鍵清單（majorEventKey）。
  */
 export function pendingMajorEvent(
     events: readonly RedLetterMajorEvent[],
     today: number,
     mentioned: readonly string[],
-    recentDays: number = ATTITUDE_RECENT_DAYS,
+    windowSeasons: number = MAJOR_WINDOW_SEASONS,
 ): RedLetterPendingMajor | null {
     const done = new Set(mentioned);
+    const nowSeason = majorSeasonOf(today);
     let best: RedLetterMajorEvent | null = null;
     for (const ev of events) {
-        if (ev.day > today || today - ev.day > recentDays) continue;
+        if (ev.day > today || majorSeasonOf(ev.day) < nowSeason - (windowSeasons - 1)) continue;
         if (done.has(majorEventKey(ev))) continue;
-        if (best === null || ev.day > best.day) best = ev;
+        if (best === null || MAJOR_PRIORITY[ev.kind] > MAJOR_PRIORITY[best.kind]
+            || (MAJOR_PRIORITY[ev.kind] === MAJOR_PRIORITY[best.kind] && ev.day > best.day)) best = ev;
     }
     return best ? { kind: best.kind, day: best.day, key: majorEventKey(best), ageDays: today - best.day } : null;
 }
