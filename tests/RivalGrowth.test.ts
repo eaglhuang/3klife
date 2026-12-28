@@ -194,6 +194,10 @@ export function createRivalGrowthSuite(): TestSuite {
     });
 
     suite.test('天下大事接進換季：開關關著一直是空的', async () => {
+        // 換季裡有用到 Math.random 的地方：固定種子，結果才穩定
+        const random = Math.random;
+        let seed = 7;
+        Math.random = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
         const was = (RIVAL_GROWTH_TUNING.tendency as unknown as { candidates: string[] }).candidates;
         (RIVAL_GROWTH_TUNING.tendency as unknown as { candidates: string[] }).candidates = ['wei'];
         try {
@@ -209,7 +213,7 @@ export function createRivalGrowthSuite(): TestSuite {
                     assert.isTrue(search ? rises > 0 : rises === 0, `${search} ${rises}`);
                 });
             }
-        } finally { (RIVAL_GROWTH_TUNING.tendency as unknown as { candidates: string[] }).candidates = was; }
+        } finally { (RIVAL_GROWTH_TUNING.tendency as unknown as { candidates: string[] }).candidates = was; Math.random = random; }
     });
 
     return suite;

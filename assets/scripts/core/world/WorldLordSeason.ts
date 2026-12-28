@@ -148,6 +148,20 @@ export function markFallenByCities(world: RivalWorld, saved: WorldSaveFields): R
     return { ...world, nations: world.nations.map((n): NationState => (n.fallen || !beaten.has(n.id) ? n : { ...n, fallen: true, troops: 0, territories: 0, atWar: false, allied: false })) };
 }
 
+/** 和玩家結盟的諸侯停止攻打玩家：進行中的仗以和議收場，出征武將歸隊；沒有要改的就原樣回傳 */
+export function endWarsWithAllies(saved: WorldSaveFields, nations: readonly NationState[], season: number): WorldSaveFields {
+    const allies = new Set<string>(nations.filter((n) => n.allied === true && !n.fallen).map((n) => n.id));
+    const stops = (w: WorldWar): boolean => w.outcome === undefined && w.defenderId === PLAYER_LORD_ID && allies.has(w.attackerId);
+    const wars = saved.worldWars ?? [];
+    if (!wars.some(stops)) return saved;
+    const worldOfficers = { ...(saved.worldOfficers ?? {}) };
+    for (const w of wars) if (stops(w)) for (const o of w.officerIds) if (worldOfficers[o]?.status === 'marching') delete worldOfficers[o];
+    return {
+        ...saved, worldOfficers,
+        worldWars: wars.map((w): WorldWar => (stops(w) ? { ...w, attackerTroops: 0, officerIds: [], allies: [], endSeason: season, outcome: 'peace' } : w)),
+    };
+}
+
 /** 開關開著時領地數一律以城表為準（能不能得地跟著它走）；沒有要改的就原樣回傳 */
 export function syncWorldTerritories(world: RivalWorld, saved: WorldSaveFields, seat: string): RivalWorld {
     const count = new Map<string, number>();
