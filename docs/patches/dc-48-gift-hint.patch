@@ -1,0 +1,179 @@
+diff --git a/assets/scripts/ui/coreux/GiftHint.ts b/assets/scripts/ui/coreux/GiftHint.ts
+new file mode 100644
+index 000000000..e91dfa19c
+--- /dev/null
++++ b/assets/scripts/ui/coreux/GiftHint.ts
+@@ -0,0 +1,42 @@
++// @spec-source → PROG-2-11378（送禮喜好提示；邏輯在 core/systems/GiftPreferenceHint.ts，預覽版 ?giftHint=1 才接上畫面）
++/**
++ * GiftHint — 送禮窗上的「好像喜歡○○」。好感越高揭露越多；酒與賭具一律不提示。
++ */
++import { giftPreferenceView, parseGiftPreferenceHintConfig } from '../../core/systems/GiftPreferenceHint';
++import { giftTasteOf } from '../../core/systems/GiftWorkAffection';
++import configJson from '../../../resources/data/gift-preference-hint.json';
++import { uxText, type UxLookup } from './UxText';
++
++export function giftHintEnabled(preview: boolean, search = ''): boolean {
++    return preview && /[?&]giftHint=1(&|$)/.test(search);
++}
++
++export const GIFTHINT_ZH: Readonly<Record<string, string>> = {
++    'life.gift.hint.like': '好像喜歡{0}',
++    'life.gift.hint.likes_all': '喜歡：{0}',
++    'life.gift.hint.dislikes_all': '不喜歡：{0}',
++    'life.gift.tag.weapon': '兵器', 'life.gift.tag.document': '文書', 'life.gift.tag.meat': '肉食', 'life.gift.tag.tea': '茶品',
++    'life.gift.tag.book': '典籍', 'life.gift.tag.music': '音律', 'life.gift.tag.horse': '名駒', 'life.gift.tag.food': '糧食點心',
++    'life.gift.tag.cloth': '布料飾物', 'life.gift.tag.craft': '器物工藝', 'life.gift.tag.toy': '玩偶小物', 'life.gift.tag.material': '原料木材',
++    'life.gift.tag.boat': '舟船', 'life.gift.tag.feather_fan': '羽扇', 'life.gift.tag.poetry': '詩詞',
++};
++
++const nameKey = (tag: string): string => `life.gift.tag.${tag.replace(/^tag_/, '')}`;
++
++/** 這位武將目前看得出來的喜好；好感不到或沒有可說的回 null */
++export function giftHintText(
++    generalId: string, affection: number, lookup?: UxLookup,
++    taste: { likes: readonly string[]; dislikes: readonly string[] } = giftTasteOf(generalId, []),
++): string | null {
++    const t = uxText(GIFTHINT_ZH, lookup);
++    // 沒有名稱的標籤（含酒、賭具）不顯示
++    const named = (tag: string): boolean => Object.prototype.hasOwnProperty.call(GIFTHINT_ZH, nameKey(tag));
++    const view = giftPreferenceView(taste, affection, parseGiftPreferenceHintConfig(configJson), named);
++    if (view.level === 1) return view.hintLike ? t('life.gift.hint.like', t(nameKey(view.hintLike))).replace('{tag}', t(nameKey(view.hintLike))) : null;
++    if (view.level !== 2) return null;
++    const list = (tags: readonly string[]): string => tags.filter(named).map((tag) => t(nameKey(tag))).join('、');
++    const parts: string[] = [];
++    if (list(view.likes)) parts.push(t('life.gift.hint.likes_all', list(view.likes)));
++    if (list(view.dislikes)) parts.push(t('life.gift.hint.dislikes_all', list(view.dislikes)));
++    return parts.length ? parts.join('　') : null;
++}
+diff --git a/assets/scripts/ui/coreux/StreetTalkLayout.ts b/assets/scripts/ui/coreux/StreetTalkLayout.ts
+index a76124ace..c6f6c45b7 100644
+--- a/assets/scripts/ui/coreux/StreetTalkLayout.ts
++++ b/assets/scripts/ui/coreux/StreetTalkLayout.ts
+@@ -46,6 +46,8 @@ export interface StreetGiftView {
+     page: number;
+     /** 按停用的送出後顯示的原因；沒有就不寫 */
+     reason?: string;
++    /** 看得出來的喜好；沒有就不寫 */
++    hint?: string;
+     listLabel: string;
+     emptyLabel: string;
+     makeLabel: string;
+@@ -70,8 +72,11 @@ export function streetGiftScreen(width: number, height: number, view: StreetGift
+         { k: 'head', id: view.headId, square: true, x: colX, y: sheet.y + 8, w: headH, h: headH },
+         { k: 'text', text: `${view.toLabel} ${view.name}`, size: p ? 20 : 40, bold: true, color: 'ink', x: colX + headH + 12, y: sheet.y + 8, w: colW - headH - 12, h: headH },
+     ];
+-    const top = sheet.y + headH + 16;
+     const reasonH = p ? 30 : 56;
++    // 喜好提示佔名字下方一段（直式留兩行）
++    const hintH = view.hint ? reasonH * (p ? 2 : 1) : 0;
++    if (view.hint) items.push({ k: 'text', text: view.hint, size, color: 'ink', align: 'center', x: colX, y: sheet.y + headH + 12, w: colW, h: hintH });
++    const top = sheet.y + headH + 16 + hintH;
+     const bottom = row.back.y - 8 - reasonH;
+     if (!view.works.length) {
+         items.push({ k: 'text', text: view.emptyLabel, size, color: 'ink', align: 'center', x: colX, y: top + 20, w: colW, h: s.bottom });
+diff --git a/assets/scripts/ui/life/cocos/LifeGiftWindow.ts b/assets/scripts/ui/life/cocos/LifeGiftWindow.ts
+index 1081cc4b2..5af6c4cb8 100644
+--- a/assets/scripts/ui/life/cocos/LifeGiftWindow.ts
++++ b/assets/scripts/ui/life/cocos/LifeGiftWindow.ts
+@@ -6,6 +6,8 @@
+  */
+ import { confirmSeasonGift } from './LifeGiftSeasonConfirm';
+ import { Node } from 'cc';
++import { PREVIEW } from 'cc/env';
++import { giftHintEnabled, giftHintText } from '../../coreux/GiftHint';
+ import { services } from '../../../core/managers/ServiceLoader';
+ import { workDisplayName } from '../../../core/life/LifeWorks';
+ import { streetGiftScreen, type StreetGiftView } from '../../coreux/StreetTalkLayout';
+@@ -68,6 +70,7 @@ export function openLifeGiftWindow(parent: Node, o: LifeGiftWindowOptions): Life
+         works: services().session.lifeWorks.allWorks().filter((w) => !w.heirloom).map((w) => ({ uid: w.uid, label: workDisplayName(w) })),
+         selected,
+         page: index,
++        hint: hint(),
+         reason: needShown ? tr('life.talk.gift_need', '先選一件作品') : undefined,
+         listLabel: tr('life.talk.gift_list', '手上的作品'),
+         emptyLabel: tr('life.talk.gift_none_hint', '手上還沒有作品，先去做一件再來送。'),
+@@ -76,6 +79,12 @@ export function openLifeGiftWindow(parent: Node, o: LifeGiftWindowOptions): Life
+         backLabel: tr('life.talk.back', '返回'),
+     });
+ 
++    /** 預覽版 ?giftHint=1：依目前好感揭露喜好 */
++    function hint(): string | undefined {
++        if (!giftHintEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search)) return undefined;
++        return giftHintText(o.generalId, services().session.femaleSystemState.giftAffection[o.generalId] ?? 0, t) ?? undefined;
++    }
++
+     /** 名字：先看存檔的武將，沒有就用武將總表（同生活頁的取名） */
+     function generalName(id: string): string {
+         const hit = services().session.roster.find((g) => g.id === id)?.name;
+diff --git a/i18n-requests/dc-48-gift-hint.json b/i18n-requests/dc-48-gift-hint.json
+new file mode 100644
+index 000000000..2ed1c347e
+--- /dev/null
++++ b/i18n-requests/dc-48-gift-hint.json
+@@ -0,0 +1,19 @@
++{
++  "task": "dc-48-gift-hint",
++  "requests": [
++    {
++      "key": "life.gift.hint.likes_all",
++      "zhTW": "喜歡：{0}",
++      "screen": "lobby",
++      "maxWidth": 6,
++      "note": "送禮窗的喜好提示"
++    },
++    {
++      "key": "life.gift.hint.dislikes_all",
++      "zhTW": "不喜歡：{0}",
++      "screen": "lobby",
++      "maxWidth": 7,
++      "note": "送禮窗的喜好提示"
++    }
++  ]
++}
+diff --git a/tests/GiftHint.test.ts b/tests/GiftHint.test.ts
+new file mode 100644
+index 000000000..7c9b175c2
+--- /dev/null
++++ b/tests/GiftHint.test.ts
+@@ -0,0 +1,40 @@
++/** GiftHint.test.ts — 送禮窗喜好提示（?giftHint=1）。 */
++import { assert, TestSuite } from './TestRunner';
++import { giftHintEnabled, giftHintText } from '../assets/scripts/ui/coreux/GiftHint';
++import { streetGiftScreen, type StreetGiftView } from '../assets/scripts/ui/coreux/StreetTalkLayout';
++import prefsJson from '../assets/resources/data/life-profile.json';
++
++const taste = { likes: ['tag_wine', 'tag_book', 'tag_tea'], dislikes: ['tag_gambling', 'tag_meat'] };
++
++export function createGiftHintSuite(): TestSuite {
++    const suite = new TestSuite('GiftHint (送禮喜好提示)');
++
++    suite.test('開關只在預覽版；好感 30 露一項、60 露全部；酒與賭具不提', () => {
++        assert.isTrue(giftHintEnabled(true, '?giftHint=1'));
++        assert.isFalse(giftHintEnabled(false, '?giftHint=1'));
++        assert.isTrue(giftHintText('x', 29, undefined, taste) === null);
++        assert.equals('好像喜歡典籍', giftHintText('x', 30, undefined, taste));
++        assert.equals('喜歡：典籍、茶品　不喜歡：肉食', giftHintText('x', 60, undefined, taste));
++        assert.isTrue(giftHintText('x', 90, undefined, { likes: ['tag_wine'], dislikes: [] }) === null);
++    });
++
++    suite.test('現有武將資料讀得到喜好', () => {
++        const id = Object.keys((prefsJson as unknown as { generals: Record<string, unknown> }).generals)[0];
++        assert.isTrue((giftHintText(id.replace(/_/g, '-'), 100) ?? '').startsWith('喜歡：'), id);
++    });
++
++    suite.test('直橫向：提示在名字下方，不壓到清單', () => {
++        const view: StreetGiftView = {
++            toLabel: '送禮給', name: '甲', headId: 'x', works: [{ uid: 'w', label: '作品' }], selected: null, page: 0, hint: '喜歡：書冊',
++            listLabel: '手上的作品', emptyLabel: '-', makeLabel: '-', sendLabel: '送出', backLabel: '返回',
++        };
++        for (const [w, h] of [[390, 844], [844, 390]]) {
++            const items = streetGiftScreen(w, h, view).items as unknown as { k: string; text?: string; y: number; h: number }[];
++            const hint = items.find((i) => i.text === '喜歡：書冊')!;
++            const list = items.find((i) => i.text === '手上的作品')!;
++            assert.isTrue(hint.y + hint.h <= list.y, `${w} 重疊`);
++        }
++    });
++
++    return suite;
++}
