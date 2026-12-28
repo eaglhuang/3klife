@@ -475,8 +475,8 @@ import { INITIAL_SHOWCASE_ENTRIES, youthShowcaseEntries, type InitialShowcaseEnt
 import { isFirstYearReworkOn } from '../../core/systems/FirstYearFlow';
 import { recruitLinePath } from '../../core/dialogue/RecruitLineService';
 import { isFirstYearPopupCapOn, lobbyPopupBudget } from '../../core/systems/LobbyAutoPopupBudget';
-import { INVITE_VENUE_ID, inviteModelOfHeroine, invitePopupOpen, inviteVisibleFromStory, OPENING_STORY_STAGE_ID, openingStoryFlagged } from '../../core/systems/OpeningStory';
-import { isOpeningInviteSettled, openOpeningInviteCard, relayoutOpeningInviteCard } from '../life/cocos/OpeningInviteCard';
+import { INVITE_VENUE_ID, inviteCanShow, inviteModelOfHeroine, invitePopupOpen, OPENING_STORY_STAGE_ID, openingStoryFlagged } from '../../core/systems/OpeningStory';
+import { openingInviteVisit, openOpeningInviteCard, relayoutOpeningInviteCard, resetOpeningInviteVisit } from '../life/cocos/OpeningInviteCard';
 import { createNewPlayerOpeningFlow, INTRO_PANELS, OPENING_INTRO_DONE, SHOWCASE_DONE_EVENT, shouldMountOpeningFirst, introPanelsFor } from '../../core/systems/NewPlayerOpening';
 import { OPENING_BEAUTY_POOL_ID, openingBeautyCandidates } from '../../core/systems/OpeningBeauty';
 import type { OpeningFlowController } from '../../core/systems/OpeningFlowController';
@@ -1387,6 +1387,8 @@ export class LobbyScene extends Component {
         // 轉向重載不重播進場彈窗（日報、季報、開場商品）；仍可從 ☰ 開
         this._fromRotate = consumeOrientationReload();
         if (!this._fromRotate) clearHeldOpeningNotices();
+        // 邀約本次記憶（跳過、已收過）：每次進大廳（戰後、季推進、重開）清回空白；轉向重載不清
+        if (!this._fromRotate) resetOpeningInviteVisit();
         const mounts: Array<() => Promise<void>> = [
             () => this._mountCityLayer(),
             () => this._mountLobbyBackdrop(),
@@ -7777,9 +7779,8 @@ export class LobbyScene extends Component {
     private _syncOpeningInvite(): void {
         if (!openingStoryFlagged()) return;
         if (this._inviteNode?.isValid) { relayoutOpeningInviteCard(this._inviteNode); return; }
-        if (isOpeningInviteSettled()) return;
         const s = services().session;
-        if (!inviteVisibleFromStory(s.openingSeenDict(), this._inviteSkipped)) return;
+        if (!inviteCanShow(s.openingSeenDict(), openingInviteVisit())) return;
         const ev = s.nextOpeningStoryEvent();
         if (ev?.step !== 'invite') return;
         if (this._windows.hold('opening_invite', () => this._syncOpeningInvite())) return;
@@ -7790,14 +7791,11 @@ export class LobbyScene extends Component {
             canvas,
             inviteModelOfHeroine(ev.heroineId, outcome, INVITE_VENUE_ID),
             () => { this._inviteNode = null; },
-            () => { this._inviteSkipped = true; },
         );
     }
 
-    /** 開場邀約小卡的根節點；關閉或完成時由卡片清回 null */
+    /** 開場邀約小卡的根節點；跳過、關閉或完成時由卡片清回 null（卡已 destroy，_openWindowIds 就不再佔格） */
     private _inviteNode: Node | null = null;
-    /** 本次遊戲按過「前往」卻走到跳過（不存檔）；搭配 inviteVisibleFromStory 判定能否再出現 */
-    private _inviteSkipped: boolean = false;
 
     private _openWindowIds(): string[] {
         if (!this.node?.isValid) return [];

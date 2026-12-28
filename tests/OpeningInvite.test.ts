@@ -9,7 +9,8 @@ import type { PartState, PlayResult, SkillPlayInstance } from '../assets/scripts
 import { withPlayFallback } from '../assets/scripts/core/life/skillplay/SkillPlayZhFallback';
 import {
     INVITE_DONE_SEEN_ID, INVITE_VENUE_ID, OPENING_STORY_STAGE_ID, canGoFromTaskList, goInvite, inviteDoneFromSeen, inviteDoneSeenRecord,
-    inviteModelOf, inviteOutcomeOf, inviteRetryAllowed, inviteVisibleFromStory, invitePopupOpen, nextInviteEvent, openingHeroineOf, openingLineZh, openingSeenId, planInviteEntry,
+    inviteModelOf, inviteModelOfHeroine, inviteOutcomeOf, inviteRetryAllowed, inviteVisibleFromStory, invitePopupOpen, nextInviteEvent, openingHeroineOf, openingLineZh, openingSeenId, planInviteEntry,
+    dismissInvite, freshInviteVisit, inviteCanShow,
     type InviteInput, type OpeningFacts,
 } from '../assets/scripts/core/systems/OpeningStory';
 import { normalizeStoryMeta } from '../assets/scripts/shared/story/StoryRules';
@@ -265,6 +266,32 @@ export function createOpeningInviteSuite(): TestSuite {
 
     suite.test('呼叫端 (e) 沒跳過但已過城市升級 → 行為不變（可見）', () => {
         assert.isTrue(inviteVisibleFromStory(seenOf(UPGRADE_SEEN), false), '沒跳過不受城市升級規則影響');
+    });
+
+    // 跳過即關卡並釋放：卡收掉後大廳視窗格不再佔用，本次不再掛
+    suite.test('呼叫端 (f) 跳過 → 卡收掉（gone），大廳視窗格釋放，本次不再掛', () => {
+        const shown = inviteModelOfHeroine('heroine-x', 'escaped', INVITE_VENUE_ID);
+        assert.isTrue(invitePopupOpen(shown.state, true, true), '跳過前佔格');
+        const after = dismissInvite(shown, freshInviteVisit(), true);
+        assert.equals('gone', after.model.state, '跳過後卡已關');
+        assert.isFalse(invitePopupOpen(after.model.state, true, true), '跳過後不佔大廳視窗格');
+        assert.isTrue(after.memory.skipped, '記下跳過');
+        assert.isFalse(inviteCanShow(seenOf({}), after.memory), '本次大廳內不再掛');
+    });
+
+    // 回大廳（戰後／季推進／重開）清記憶：跳過後清掉，同一存檔再掛得出來
+    suite.test('呼叫端 (g) 跳過後回大廳清記憶 → 沒完成沒升級時可再掛', () => {
+        const after = dismissInvite(inviteModelOfHeroine('heroine-x', 'escaped', INVITE_VENUE_ID), freshInviteVisit(), true);
+        const cleared = freshInviteVisit();
+        assert.isFalse(cleared.skipped, '記憶的跳過旗標已清');
+        assert.isFalse(cleared.settled, '記憶的已收過已清');
+        assert.isTrue(inviteCanShow(seenOf({}), cleared), '清後空 seen → 可再掛');
+        assert.isFalse(inviteCanShow(seenOf({}), after.memory), '清前本次不掛');
+    });
+
+    // 城市升級已看：記憶清掉也不再掛（OPENING_upgrade 在 seen 即不掛）
+    suite.test('呼叫端 (h) 城市升級已看 → 記憶清掉也不掛', () => {
+        assert.isFalse(inviteCanShow(seenOf(UPGRADE_SEEN), freshInviteVisit()), '過城市升級 → 不掛（不論跳過與否）');
     });
 
     return suite;

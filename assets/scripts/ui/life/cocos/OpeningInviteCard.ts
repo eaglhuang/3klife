@@ -9,8 +9,8 @@
  */
 import { Color, director, Graphics, Label, Node, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
-import { goInvite, INVITE_VENUE_ID, openingLineVars, openingLineZh, planInviteEntry } from '../../../core/systems/OpeningStory';
-import type { InviteEntry, InviteModel } from '../../../core/systems/OpeningStory';
+import { dismissInvite, freshInviteVisit, goInvite, INVITE_VENUE_ID, openingLineVars, openingLineZh, planInviteEntry } from '../../../core/systems/OpeningStory';
+import type { InviteEntry, InviteModel, InviteVisitMemory } from '../../../core/systems/OpeningStory';
 import { slotOfSeq } from '../../../core/life/LifeClock';
 import { TofuInstance, TOFU_DEF } from '../../../core/life/skillplay/games/TofuPlay';
 import type { SkillPlayEntry } from '../../../core/life/skillplay/SkillPlayTypes';
@@ -40,13 +40,14 @@ const WAIT_SEC = 0.1;
 const TOFU_RECT: readonly [number, number, number, number] = [0.12, 0.12, 0.76, 0.76];
 const TOFU_OPENING_ENTRY: SkillPlayEntry = { def: TOFU_DEF, create: (rng) => new TofuInstance(rng, true) };
 
-/** 本次遊戲已關閉或已完成：不再重建（不存檔；重開遊戲後會再出現） */
-let inviteSettled = false;
-export function isOpeningInviteSettled(): boolean { return inviteSettled; }
+/** 本次大廳訪問的邀約記憶（不存檔）；回大廳時由 resetOpeningInviteVisit 一次清回空白 */
+let inviteVisit: InviteVisitMemory = freshInviteVisit();
+export function openingInviteVisit(): InviteVisitMemory { return inviteVisit; }
+export function resetOpeningInviteVisit(): void { inviteVisit = freshInviteVisit(); }
 
-/** 卡片收掉（關閉或完成）：記下已結束，並通知掛載端把欄位清成 null */
-function settle(card: Node, onGone: () => void): void {
-    inviteSettled = true;
+/** 卡片收掉（跳過、關閉或完成）：卡 destroy、記下已結束（跳過另記 skipped），並通知掛載端把欄位清成 null */
+function settle(card: Node, model: InviteModel, onGone: () => void, skipped: boolean): void {
+    inviteVisit = dismissInvite(model, inviteVisit, skipped).memory;
     if (card.isValid) card.destroy();
     onGone();
 }
@@ -113,19 +114,19 @@ function startOpeningTofu(canvas: Node): void {
     director.getScheduler().schedule(tick, overlay, 0);
 }
 
-/** 按「前往」：路線由 planInviteEntry 決定；進得去才收卡（完成） */
-function goFromCard(canvas: Node, card: Node, model: InviteModel, onGone: () => void, onSkipped: () => void): void {
+/** 按「前往」：路線由 planInviteEntry 決定；走到跳過就收卡（跳過、本次不再掛）；進得去才收卡（完成） */
+function goFromCard(canvas: Node, card: Node, model: InviteModel, onGone: () => void): void {
     const { venueId } = goInvite(model);
     if (venueId === null) return;
     const entry = planNow();
-    if (entry.kind === 'skip') { onSkipped(); return; }
+    if (entry.kind === 'skip') { settle(card, model, onGone, true); return; }
     // 進得去才記完成（進不去卡留著，不寫存檔）
     void services().session.markOpeningInviteDone();
     openStreetEntry(canvas);
     whenStreetReady(canvas, (scene) => {
         if (entry.kind === 'shop') scene.openVenueForOpening(entry.venueId);
         else startOpeningTofu(canvas);
-        settle(card, onGone);
+        settle(card, model, onGone, false);
     });
 }
 
@@ -144,8 +145,8 @@ export function relayoutOpeningInviteCard(root: Node): void {
     if (panel) placeBox(panel, (W - CARD_W) / 2, (H - CARD_H) / 2, CARD_W, CARD_H);
 }
 
-/** 掛上一張邀約小卡；路線全不通（skip）或模型不是 shown 時回 null、不顯示。卡收掉時呼叫 onGone；按前往走到跳過時呼叫 onSkipped */
-export function openOpeningInviteCard(canvas: Node, model: InviteModel, onGone: () => void, onSkipped: () => void = () => {}): Node | null {
+/** 掛上一張邀約小卡；路線全不通（skip）或模型不是 shown 時回 null、不顯示。卡收掉（跳過、關閉、完成）時呼叫 onGone */
+export function openOpeningInviteCard(canvas: Node, model: InviteModel, onGone: () => void): Node | null {
     if (model.state !== 'shown' || planNow().kind === 'skip') return null;
     const cui = canvas.getComponent(UITransform);
     if (!cui) return null;
@@ -182,11 +183,11 @@ export function openOpeningInviteCard(canvas: Node, model: InviteModel, onGone: 
     const goBtn = makeBox(panel, 'GoButton', GO_FILL);
     placeBox(goBtn, 60, 36, BTN_W, BTN_H);
     makeButtonLabel(goBtn, CREAM, '前往', BTN_W, BTN_H, 32);
-    onTapButton(goBtn, () => goFromCard(canvas, root, model, onGone, onSkipped));
+    onTapButton(goBtn, () => goFromCard(canvas, root, model, onGone));
 
     const closeBtn = makeBox(panel, 'CloseButton', CLOSE_FILL);
     placeBox(closeBtn, CARD_W - 60 - BTN_W, 36, BTN_W, BTN_H);
     makeButtonLabel(closeBtn, INK, '關閉', BTN_W, BTN_H, 32);
-    onTapButton(closeBtn, () => settle(root, onGone));
+    onTapButton(closeBtn, () => settle(root, model, onGone, false));
     return root;
 }
