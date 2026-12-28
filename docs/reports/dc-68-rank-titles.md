@@ -30,3 +30,14 @@
 ## 核准後要改的地方
 `data/officer-tiers.json` 的 `title`、`OfficerDisplay.ts` 的 `OFFICER_TIER_TITLES`、`GeneralRankProgress.ts` 的 `GENERAL_RANK_TITLES`、四語系檔這 11 個鍵（舊名備援字與相關測試要一起改）。
 劇情／台詞裡提到「州牧」的句子（如劉焉）是史實人物的官職，不動。
+
+## 申請檔衝突（需要隊長處理）
+下面 5 個鍵已經在別的申請檔裡（`rank-voice-1226.json`、`hardcoded-zh-1228b.json`），檢查工具不允許重複申請，所以沒放進 dc-68；核准後請直接改那兩個檔的字（或由我改，請指示）。
+
+| 鍵 | 繁中 | 簡中 | 英 | 日 |
+|---|---|---|---|---|
+| `ui.officer.tier_5.title` | 大將軍 | 大将军 | General-in-Chief | 大将軍 |
+| `ui.rank.title.0` | 隊率 | 队率 | Squad Leader | 隊率 |
+| `ui.rank.title.1` | 裨將軍 | 裨将军 | Lieutenant General | 裨将軍 |
+| `ui.rank.title.3` | 討虜將軍 | 讨虏将军 | General Who Attacks Rebels | 討虜将軍 |
+| `ui.rank.title.4` | 鎮軍將軍 | 镇军将军 | General Who Guards the Army | 鎮軍将軍 |

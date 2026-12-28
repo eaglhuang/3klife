@@ -1,9 +1,9 @@
 diff --git a/i18n-requests/dc-68-rank-titles.json b/i18n-requests/dc-68-rank-titles.json
 new file mode 100644
-index 0000000000..23652e23fe
+index 0000000000..5ae972bb8a
 --- /dev/null
 +++ b/i18n-requests/dc-68-rank-titles.json
-@@ -0,0 +1,68 @@
+@@ -0,0 +1,33 @@
 +{
 +  "task": "dc-68-rank-titles",
 +  "requests": [
@@ -34,51 +34,16 @@ index 0000000000..23652e23fe
 +      "screen": "officer",
 +      "maxWidth": 8,
 +      "note": "舊字「州牧」；漢代武官名（待核准，鍵名不變）"
-+    },
-+    {
-+      "key": "ui.officer.tier_5.title",
-+      "zhTW": "大將軍",
-+      "screen": "officer",
-+      "maxWidth": 8,
-+      "note": "舊字「霸府重臣」；漢代武官名（待核准，鍵名不變）"
-+    },
-+    {
-+      "key": "ui.rank.title.0",
-+      "zhTW": "隊率",
-+      "screen": "officer",
-+      "maxWidth": 8,
-+      "note": "舊字「牙門草莽」；漢代武官名（待核准，鍵名不變）"
-+    },
-+    {
-+      "key": "ui.rank.title.1",
-+      "zhTW": "裨將軍",
-+      "screen": "officer",
-+      "maxWidth": 8,
-+      "note": "舊字「裨將校尉」；漢代武官名（待核准，鍵名不變）"
-+    },
-+    {
-+      "key": "ui.rank.title.3",
-+      "zhTW": "討虜將軍",
-+      "screen": "officer",
-+      "maxWidth": 8,
-+      "note": "舊字「雜號將軍」；漢代武官名（待核准，鍵名不變）"
-+    },
-+    {
-+      "key": "ui.rank.title.4",
-+      "zhTW": "鎮軍將軍",
-+      "screen": "officer",
-+      "maxWidth": 8,
-+      "note": "舊字「四征四鎮將軍」；漢代武官名（待核准，鍵名不變）"
 +    }
 +  ]
 +}
 \ No newline at end of file
 diff --git a/i18n-requests/dc-68-rank-titles.translations.json b/i18n-requests/dc-68-rank-titles.translations.json
 new file mode 100644
-index 0000000000..e71a85ca16
+index 0000000000..729cddeca6
 --- /dev/null
 +++ b/i18n-requests/dc-68-rank-titles.translations.json
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,24 @@
 +{
 +  "task": "dc-68-rank-titles",
 +  "note": "官職與將階改漢代武官名",
@@ -87,34 +52,19 @@ index 0000000000..e71a85ca16
 +      "ui.officer.tier_1.title": "屯长",
 +      "ui.officer.tier_2.title": "别部司马",
 +      "ui.officer.tier_3.title": "中郎将",
-+      "ui.officer.tier_4.title": "前将军",
-+      "ui.officer.tier_5.title": "大将军",
-+      "ui.rank.title.0": "队率",
-+      "ui.rank.title.1": "裨将军",
-+      "ui.rank.title.3": "讨虏将军",
-+      "ui.rank.title.4": "镇军将军"
++      "ui.officer.tier_4.title": "前将军"
 +    },
 +    "en": {
 +      "ui.officer.tier_1.title": "Platoon Chief",
 +      "ui.officer.tier_2.title": "Detached Major",
 +      "ui.officer.tier_3.title": "Gentleman-General",
-+      "ui.officer.tier_4.title": "General of the Van",
-+      "ui.officer.tier_5.title": "General-in-Chief",
-+      "ui.rank.title.0": "Squad Leader",
-+      "ui.rank.title.1": "Lieutenant General",
-+      "ui.rank.title.3": "General Who Attacks Rebels",
-+      "ui.rank.title.4": "General Who Guards the Army"
++      "ui.officer.tier_4.title": "General of the Van"
 +    },
 +    "ja": {
 +      "ui.officer.tier_1.title": "屯長",
 +      "ui.officer.tier_2.title": "別部司馬",
 +      "ui.officer.tier_3.title": "中郎将",
-+      "ui.officer.tier_4.title": "前将軍",
-+      "ui.officer.tier_5.title": "大将軍",
-+      "ui.rank.title.0": "隊率",
-+      "ui.rank.title.1": "裨将軍",
-+      "ui.rank.title.3": "討虜将軍",
-+      "ui.rank.title.4": "鎮軍将軍"
++      "ui.officer.tier_4.title": "前将軍"
 +    }
 +  }
 +}
