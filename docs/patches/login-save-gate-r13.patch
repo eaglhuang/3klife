@@ -1,0 +1,147 @@
+diff --git a/assets/scripts/core/storage/LoginSaveGate.ts b/assets/scripts/core/storage/LoginSaveGate.ts
+new file mode 100644
+index 0000000000..bf95980e53
+--- /dev/null
++++ b/assets/scripts/core/storage/LoginSaveGate.ts
+@@ -0,0 +1,69 @@
++/**
++ * LoginSaveGate — 登入成功後「能不能進遊戲、顯示什麼」（純函式，不接呼叫端）。
++ * 依 20261228-1601 規則 1～6；規則沒講的組合一律保守：不覆蓋、不開新局。
++ * 「誰比較新」不在這裡判斷，交給 SaveAutoResolve.resolveSaves。
++ */
++
++/** 詢問「這個帳號有沒有進度」的結果；只有前兩種算明確答覆 */
++export type LoginServerReply = 'has-progress' | 'no-progress' | 'offline' | 'timeout' | 'error' | 'malformed';
++
++export interface LoginLocalState {
++    /** 這台有這個帳號登入後玩過的進度 */
++    accountPlayed: boolean;
++    /** 這台有未登入時玩的進度 */
++    guest: boolean;
++    /** 這台有別的帳號的進度 */
++    otherAccount: boolean;
++}
++
++export type LoginGateAction =
++    /** 接回帳號最新進度 */
++    | 'resume'
++    /** 訪客進度先備份（讀回驗證成功）再接回；不合併 */
++    | 'backup-guest-then-resume'
++    /** 新帳號可開局 */
++    | 'new-account'
++    /** 顯示「連不上，重試」 */
++    | 'retry'
++    /** 不連線，照玩本機這個帳號的進度 */
++    | 'play-local'
++    /** 待裁：停在原地，不覆蓋、不開新局 */
++    | 'hold';
++
++export interface LoginGateResult {
++    action: LoginGateAction;
++    /** 只有 new-account 且沒有訪客進度可綁時，才可開空白新局 */
++    canStartNew: boolean;
++    /** 能不能上傳本機存檔；沒有明確答覆一律不可 */
++    mayUpload: boolean;
++    /** 接回前要用 SaveAutoResolve 比本機與雲端哪份新 */
++    compareWithLocal: boolean;
++    /** 新帳號要把訪客進度綁上去（不開空白新局蓋掉它） */
++    bindGuest: boolean;
++    /** 對應 design.md 的待裁編號；規則講清楚的為 null */
++    undecided: 'other-account' | 'non-answer-error' | 'no-cloud-but-played' | null;
++}
++
++function result(action: LoginGateAction, extra: Partial<LoginGateResult> = {}): LoginGateResult {
++    return { action, canStartNew: false, mayUpload: false, compareWithLocal: false, bindGuest: false, undecided: null, ...extra };
++}
++
++export function resolveLoginGate(reply: LoginServerReply, local: LoginLocalState): LoginGateResult {
++    if (reply !== 'has-progress' && reply !== 'no-progress') {
++        // 不認得的值也走這裡
++        if (!local.accountPlayed) return result('retry');
++        // 信中只說「離線」照玩；伺服器回錯誤／格式壞比照辦理，待裁
++        return result('play-local', { undecided: reply === 'offline' || reply === 'timeout' ? null : 'non-answer-error' });
++    }
++    if (local.accountPlayed) {
++        if (reply === 'has-progress') {
++            return result(local.guest ? 'backup-guest-then-resume' : 'resume', { compareWithLocal: true });
++        }
++        // 伺服器說沒有、本機卻玩過：保住本機，不當新帳號
++        return result('play-local', { mayUpload: true, undecided: 'no-cloud-but-played' });
++    }
++    // 只有別的帳號的進度在這台：接回或開局都可能蓋掉它，信中沒講
++    if (local.otherAccount) return result('hold', { undecided: 'other-account' });
++    if (reply === 'has-progress') return result(local.guest ? 'backup-guest-then-resume' : 'resume');
++    return result('new-account', { canStartNew: !local.guest, mayUpload: true, bindGuest: local.guest });
++}
+diff --git a/tests/LoginSaveGate.test.ts b/tests/LoginSaveGate.test.ts
+new file mode 100644
+index 0000000000..37bbe60241
+--- /dev/null
++++ b/tests/LoginSaveGate.test.ts
+@@ -0,0 +1,66 @@
++/** LoginSaveGate — 登入後能不能進遊戲 */
++import { assert, TestSuite } from './TestRunner';
++import { resolveLoginGate, type LoginLocalState, type LoginServerReply } from '../assets/scripts/core/storage/LoginSaveGate';
++
++const local = (o: Partial<LoginLocalState> = {}): LoginLocalState => ({ accountPlayed: false, guest: false, otherAccount: false, ...o });
++const run = (r: LoginServerReply, o: Partial<LoginLocalState> = {}) => {
++    const g = resolveLoginGate(r, local(o));
++    return [g.action, g.canStartNew && 'new', g.mayUpload && 'up', g.compareWithLocal && 'cmp', g.bindGuest && 'bind', g.undecided].filter(Boolean).join('/');
++};
++
++const REPLIES: LoginServerReply[] = ['has-progress', 'no-progress', 'offline', 'timeout', 'error', 'malformed'];
++/** 欄位順序：accountPlayed、guest、otherAccount */
++const LOCALS = ['000', '001', '010', '011', '100', '101', '110', '111'];
++const NONE = ['retry', 'retry', 'retry', 'retry'];
++const PLAYED_ERR = 'play-local/non-answer-error';
++const PLAYED = ['play-local', 'play-local', PLAYED_ERR, PLAYED_ERR];
++const PLAYED_OK = ['resume/cmp', 'play-local/up/no-cloud-but-played'];
++const PLAYED_GUEST = ['backup-guest-then-resume/cmp', 'play-local/up/no-cloud-but-played'];
++const OTHER = ['hold/other-account', 'hold/other-account'];
++/** 6 種回覆 × 8 種本機狀態的完整表 */
++const TABLE: Record<string, string[]> = {
++    '000': ['resume', 'new-account/new/up', ...NONE],
++    '001': [...OTHER, ...NONE],
++    '010': ['backup-guest-then-resume', 'new-account/up/bind', ...NONE],
++    '011': [...OTHER, ...NONE],
++    '100': [...PLAYED_OK, ...PLAYED],
++    '101': [...PLAYED_OK, ...PLAYED],
++    '110': [...PLAYED_GUEST, ...PLAYED],
++    '111': [...PLAYED_GUEST, ...PLAYED],
++};
++
++export function createLoginSaveGateSuite(): TestSuite {
++    const suite = new TestSuite('LoginSaveGate (登入後能不能進遊戲)');
++
++    suite.test('第二台登入：接回雲端，不給新遊戲', () => {
++        assert.equals('resume', run('has-progress'));
++    });
++    suite.test('登入時斷線、逾時：顯示重試，不開局、不上傳', () => {
++        assert.equals('retry', run('offline'));
++        assert.equals('retry', run('timeout'));
++    });
++    suite.test('伺服器回錯誤或格式壞：不當成新帳號', () => {
++        assert.equals('retry', run('error'));
++        assert.equals('retry', run('malformed'));
++        assert.equals('retry', run('???' as LoginServerReply));
++    });
++    suite.test('訪客撞到已有進度帳號：先備份訪客進度再接回', () => {
++        assert.equals('backup-guest-then-resume', run('has-progress', { guest: true }));
++    });
++    suite.test('新帳號：可開局；有訪客進度就綁定，不開空白局', () => {
++        assert.equals('new-account/new/up', run('no-progress'));
++        assert.equals('new-account/up/bind', run('no-progress', { guest: true }));
++    });
++    suite.test('離線玩過的裝置：離線照玩；上線後先比新舊', () => {
++        assert.equals('play-local', run('offline', { accountPlayed: true }));
++        assert.equals('resume/cmp', run('has-progress', { accountPlayed: true }));
++    });
++    suite.test('全部 48 種輸入組合', () => {
++        for (const key of LOCALS) {
++            const [accountPlayed, guest, otherAccount] = key.split('').map((c) => c === '1');
++            REPLIES.forEach((r, i) => assert.equals(TABLE[key][i], run(r, { accountPlayed, guest, otherAccount }), `${key} ${r}`));
++        }
++    });
++
++    return suite;
++}
