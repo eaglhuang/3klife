@@ -1,0 +1,83 @@
+diff --git a/assets/resources/data/victory-next-step-hint.json b/assets/resources/data/victory-next-step-hint.json
+index b1ba6a443..e31d0f023 100644
+--- a/assets/resources/data/victory-next-step-hint.json
++++ b/assets/resources/data/victory-next-step-hint.json
+@@ -1,6 +1,6 @@
+ {
+   "version": 2,
+-  "_comment": "結算「下一步建議」（PROG-2-11580 勝利／首戰、PROG-2-11603 敗戰怎麼贏）：規則依陣列順序判定，第一條命中者勝出。規則預設只限首戰；scope=any 的規則不限首戰（敗戰敗因建議每場都給）。defeatCause 對應 DefeatDiagnosis 的敗因 id（軍師診斷第一條）。文字在 i18n（zh-TW/zh-CN/en/ja），本檔只放鍵名。玩家文案不出現「AI」「系統」。",
++  "_comment": "結算「下一步建議」（PROG-2-11580 勝利／首戰、PROG-2-11603 敗戰怎麼贏）：規則依陣列順序判定，第一條命中者勝出。規則預設只限首戰；scope=any 的規則不限首戰（敗戰敗因建議每場都給；沒有敗因的戰敗，如主動撤退、極速決戰，給通用戰敗句）。defeatCause 對應 DefeatDiagnosis 的敗因 id（軍師診斷第一條）。文字在 i18n（zh-TW/zh-CN/en/ja），本檔只放鍵名。玩家文案不出現「AI」「系統」。",
+   "firstBattleOnly": true,
+   "rules": [
+     {"id": "retreat", "when": {"outcome": ["loss"], "retreated": true}, "key": "result.nextStep.retreat"},
+@@ -11,7 +11,7 @@
+     {"id": "defeat-outmatched", "scope": "any", "when": {"outcome": ["loss"], "defeatCause": ["outmatched"]}, "key": "result.nextStep.defeat.outmatched"},
+     {"id": "defeat-time-up", "scope": "any", "when": {"outcome": ["loss"], "defeatCause": ["time-up"]}, "key": "result.nextStep.defeat.timeUp"},
+     {"id": "defeat-close-fight", "scope": "any", "when": {"outcome": ["loss"], "defeatCause": ["close-fight"]}, "key": "result.nextStep.defeat.closeFight"},
+-    {"id": "loss", "when": {"outcome": ["loss"]}, "key": "result.nextStep.loss"},
++    {"id": "loss", "scope": "any", "when": {"outcome": ["loss"]}, "key": "result.nextStep.loss"},
+     {"id": "draw", "when": {"outcome": ["draw"]}, "key": "result.nextStep.draw"},
+     {"id": "levelUp", "when": {"outcome": ["win"], "leveledUp": true}, "key": "result.nextStep.levelUp"},
+     {"id": "newItem", "when": {"outcome": ["win"], "gainedNewItem": true}, "key": "result.nextStep.newItem"},
+diff --git a/assets/scripts/core/systems/VictoryNextStepHint.ts b/assets/scripts/core/systems/VictoryNextStepHint.ts
+index 9d5f5baae..5749b509a 100644
+--- a/assets/scripts/core/systems/VictoryNextStepHint.ts
++++ b/assets/scripts/core/systems/VictoryNextStepHint.ts
+@@ -3,7 +3,8 @@
+  * VictoryNextStepHint — 結算畫面的「下一步建議」（純邏輯，不依賴 cc）
+  *
+  * 勝利、戰敗共用同一套規則與同一份 JSON：
+- * - 勝利／平手／撤退：只在首戰回傳一句建議的 i18n 鍵（規則預設限首戰）；
++ * - 勝利／平手：只在首戰回傳一句建議的 i18n 鍵（規則預設限首戰）；撤退專用句也只限首戰；
++ * - 沒有敗因的戰敗（主動撤退、極速決戰）：每場都給通用戰敗句；
+  * - 戰敗「怎麼贏」（PROG-2-11603）：依軍師診斷的第一敗因挑建議，規則標 scope=any，每場戰敗都給。
+  * 判定只讀結算既有事實（勝負、撤退、星數、升級、新道具、敗因），不新增戰場規則。
+  * 判定優先序與門檻在 data/victory-next-step-hint.json（資料驅動），文字在 i18n 四語系。
+diff --git a/tests/VictoryNextStepHint.test.ts b/tests/VictoryNextStepHint.test.ts
+index 124774468..5dcae662f 100644
+--- a/tests/VictoryNextStepHint.test.ts
++++ b/tests/VictoryNextStepHint.test.ts
+@@ -50,9 +50,9 @@ function normalLoss(over: Partial<DefeatStats> = {}): DefeatStats {
+ export function createVictoryNextStepHintSuite(): TestSuite {
+     const suite = new TestSuite('VictoryNextStepHint (首戰下一步建議 PROG-2-11580)');
+ 
+-    suite.test('非首戰一律回 null', () => {
+-        assert.isTrue(resolveNextStepHint(facts({ isFirstBattle: false })) === null, '非首戰應為 null');
+-        assert.isTrue(resolveNextStepHint(facts({ isFirstBattle: false, outcome: 'loss', retreated: true })) === null, '非首戰撤退也應為 null');
++    suite.test('非首戰的勝利、平手回 null', () => {
++        assert.isTrue(resolveNextStepHint(facts({ isFirstBattle: false })) === null, '非首戰勝利應為 null');
++        assert.isTrue(resolveNextStepHint(facts({ isFirstBattle: false, outcome: 'draw' })) === null, '非首戰平手應為 null');
+     });
+ 
+     suite.test('首戰撤退（判定戰敗）給撤退建議，優先於一般戰敗', () => {
+@@ -155,15 +155,27 @@ export function createVictoryNextStepHintSuite(): TestSuite {
+         }
+     });
+ 
+-    suite.test('戰敗敗因建議優先於首戰通用戰敗句；沒有診斷時首戰退回通用句、非首戰不給', () => {
++    suite.test('戰敗敗因建議優先於首戰通用戰敗句；沒有診斷時首戰、非首戰都給通用句', () => {
+         const withCause = nextStepFactsFromDefeat([{ id: 'under-deploy' }], { isFirstBattle: true, retreated: false });
+         assert.equals(resolveNextStepHint(withCause), 'result.nextStep.defeat.underDeploy', '首戰有敗因應給敗因建議');
+         const noDiag = nextStepFactsFromDefeat([], { isFirstBattle: true, retreated: false });
+         assert.equals(resolveNextStepHint(noDiag), 'result.nextStep.loss', '首戰無診斷應退回通用戰敗句');
+         const noDiagLater = nextStepFactsFromDefeat([], { isFirstBattle: false, retreated: false });
+-        assert.isTrue(resolveNextStepHint(noDiagLater) === null, '非首戰無診斷不給建議');
++        assert.equals(resolveNextStepHint(noDiagLater), 'result.nextStep.loss', '非首戰極速決戰打輸給通用戰敗句');
+         const retreatLater = nextStepFactsFromDefeat([], { isFirstBattle: false, retreated: true });
+-        assert.isTrue(resolveNextStepHint(retreatLater) === null, '非首戰撤退不給建議');
++        assert.equals(resolveNextStepHint(retreatLater), 'result.nextStep.loss', '非首戰主動撤退給通用戰敗句');
++    });
++
++    suite.test('戰場結算：主動撤退、極速決戰打輸沒有敗因，走通用戰敗句', () => {
++        // eslint-disable-next-line @typescript-eslint/no-require-imports
++        const { BattleUIBridge } = require('../assets/scripts/battle/views/BattleUIBridge');
++        const bridge = Object.create(BattleUIBridge.prototype);
++        for (const data of [{ result: 'enemy-win', retreated: true }, { result: 'enemy-win', cause: 'auto' }]) {
++            const diagnosis = bridge._diagnoseDefeat(data);
++            assert.equals(diagnosis.length, 0);
++            const next = nextStepFactsFromDefeat(diagnosis, { isFirstBattle: false, retreated: data.retreated === true });
++            assert.equals(resolveNextStepHint(next), 'result.nextStep.loss');
++        }
+     });
+ 
+     suite.test('敗因建議只在戰敗成立：勝利帶敗因欄位不會命中', () => {
