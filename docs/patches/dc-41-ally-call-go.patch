@@ -1,0 +1,225 @@
+diff --git a/assets/scripts/ui/coreux/AllyCallPopup.ts b/assets/scripts/ui/coreux/AllyCallPopup.ts
+index 1ad8b2ada..4314b4559 100644
+--- a/assets/scripts/ui/coreux/AllyCallPopup.ts
++++ b/assets/scripts/ui/coreux/AllyCallPopup.ts
+@@ -15,10 +15,13 @@ export const ALLY_CALL_ZH = {
+     'ui.ally_call.refuse': '婉拒',
+     'ui.ally_call.mediate': '居中調停',
+     'ui.ally_call.effect': '選{0}：{1}邦交 {2}、{3}邦交 {4}',
+-    'ui.ally_call.note': '試玩版：不會真的開戰，邦交變化不存檔。',
++    'ui.ally_call.note': '試玩版：這裡的邦交變化不存檔。之後去征伐或送禮是真的，會花資源、會存檔。',
+     'ui.ally_call.sample': '（目前條件不符，這是示範）',
+     'ui.ally_call.result': '你選了{0}。{1} {2} → {3}；{4} {5} → {6}。',
+     'ui.ally_call.ok': '知道了',
++    'ui.ally_call.later': '先不去',
++    'ui.ally_call.go_campaign': '去征伐準備',
++    'ui.ally_call.go_diplomacy': '去{0}的外交頁',
+ } as const;
+ 
+ const RULES = data as unknown as AllyCallData;
+@@ -66,11 +69,11 @@ function textPopup(host: Node, key: string, title: string, text: string, buttons
+     draw(size.width, size.height);
+ }
+ 
+-/** 外交・征伐打開時呼叫；沒開旗標、選過了或沒有可用的組合就什麼都不做 */
+-export function offerAllyCall(host: Node, nations: readonly AllyCallNation[], nameOf: (id: string) => string, lookup?: UxLookup): void {
+-    if (answered || !allyCallEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search)) return;
+-    const call = pickAllyCall(nations, RULES);
+-    if (!call) return;
++/** 選完之後能接到的現成頁面：出兵→征伐、調停→對方的外交頁；兩邊都要玩家在那一頁自己按確認 */
++export type AllyCallGo = (page: 'campaign' | 'diplomacy', enemyId: string) => void;
++
++/** 開三選一與結果兩個彈窗 */
++export function openAllyCall(host: Node, call: AllyCall, nameOf: (id: string) => string, lookup?: UxLookup, go?: AllyCallGo): void {
+     const t = uxText(ALLY_CALL_ZH, lookup);
+     const ally = nameOf(call.allyId);
+     const enemy = nameOf(call.enemyId);
+@@ -79,7 +82,17 @@ export function offerAllyCall(host: Node, nations: readonly AllyCallNation[], na
+         (id) => {
+             answered = true;
+             const choice = id.slice('ally_call.'.length) as AllyCallChoice;
+-            textPopup(host, 'ally_call_result', t('ui.ally_call.title'), allyCallResult(call, choice, ally, enemy, lookup),
+-                [{ id: 'ally_call.ok', role: 'primary', label: t('ui.ally_call.ok') }], () => undefined);
++            const page = !go || choice === 'refuse' ? null : choice === 'march' ? 'campaign' as const : 'diplomacy' as const;
++            const ok = { id: 'ally_call.ok' as const, role: page ? 'secondary' as const : 'primary' as const, label: t(page ? 'ui.ally_call.later' : 'ui.ally_call.ok') };
++            const jump = page ? [{ id: 'ally_call.go' as const, role: 'primary' as const, label: page === 'campaign' ? t('ui.ally_call.go_campaign') : t('ui.ally_call.go_diplomacy', enemy) }] : [];
++            textPopup(host, 'ally_call_result', t('ui.ally_call.title'), allyCallResult(call, choice, ally, enemy, lookup), [...jump, ok],
++                (pressed) => { if (pressed === 'ally_call.go' && page) go?.(page, call.enemyId); });
+         });
+ }
++
++/** 外交・征伐打開時呼叫；沒開旗標、選過了或沒有可用的組合就什麼都不做 */
++export function offerAllyCall(host: Node, nations: readonly AllyCallNation[], nameOf: (id: string) => string, lookup?: UxLookup, go?: AllyCallGo): void {
++    if (answered || !allyCallEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search)) return;
++    const call = pickAllyCall(nations, RULES);
++    if (call) openAllyCall(host, call, nameOf, lookup, go);
++}
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyRivalWire.ts b/assets/scripts/ui/scenes/lobby/LobbyRivalWire.ts
+index bc13c3bcd..c7fd760c7 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyRivalWire.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyRivalWire.ts
+@@ -17,7 +17,11 @@ export class LobbyRivalWire {
+     public openDiplomacy(nationId?: string): void {
+         if (!this._diplomacy?.node.isValid) this._diplomacy = new DiplomacyPage(this._ctx.node, diplomacyHostOf(this._ctx, (id) => this.openCampaign(id)));
+         this._diplomacy.open(nationId);
+-        offerAllyCall(this._diplomacy.node, this._ctx.session().rivals.nations, (id) => nationDef(id)?.name ?? id, this._ctx.lookup);
++        offerAllyCall(this._diplomacy.node, this._ctx.session().rivals.nations, (id) => nationDef(id)?.name ?? id, this._ctx.lookup, (page, enemyId) => {
++            if (page === 'diplomacy') { this.openDiplomacy(enemyId); return; }
++            this._diplomacy?.close();
++            this.openCampaign(enemyId);
++        });
+     }
+ 
+     public openCampaign(nationId?: string): void {
+diff --git a/i18n-requests/dc-40-ally-call.json b/i18n-requests/dc-40-ally-call.json
+index 17c48831d..60dca01db 100644
+--- a/i18n-requests/dc-40-ally-call.json
++++ b/i18n-requests/dc-40-ally-call.json
+@@ -47,14 +47,14 @@
+       "key": "ui.ally_call.effect",
+       "zhTW": "選{0}：{1}邦交 {2}、{3}邦交 {4}",
+       "screen": "diplomacy",
+-      "maxWidth": 21,
++      "maxWidth": 26,
+       "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
+     },
+     {
+       "key": "ui.ally_call.note",
+-      "zhTW": "試玩版：不會真的開戰，邦交變化不存檔。",
++      "zhTW": "試玩版：這裡的邦交變化不存檔。之後去征伐或送禮是真的，會花資源、會存檔。",
+       "screen": "diplomacy",
+-      "maxWidth": 21,
++      "maxWidth": 38,
+       "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
+     },
+     {
+@@ -77,6 +77,27 @@
+       "screen": "diplomacy",
+       "maxWidth": 8,
+       "note": "盟友邀你出兵示範彈窗；大括號是勢力名、選項名或邦交數值"
++    },
++    {
++      "key": "ui.ally_call.later",
++      "zhTW": "先不去",
++      "screen": "diplomacy",
++      "maxWidth": 8,
++      "note": "盟友邀你出兵結果窗按鈕；大括號是勢力名"
++    },
++    {
++      "key": "ui.ally_call.go_campaign",
++      "zhTW": "去征伐準備",
++      "screen": "diplomacy",
++      "maxWidth": 8,
++      "note": "盟友邀你出兵結果窗按鈕；大括號是勢力名"
++    },
++    {
++      "key": "ui.ally_call.go_diplomacy",
++      "zhTW": "去{0}的外交頁",
++      "screen": "diplomacy",
++      "maxWidth": 10,
++      "note": "盟友邀你出兵結果窗按鈕；大括號是勢力名"
+     }
+   ]
+ }
+\ No newline at end of file
+diff --git a/tests/PopupBodyBounds.test.ts b/tests/PopupBodyBounds.test.ts
+new file mode 100644
+index 000000000..9fad5cc48
+--- /dev/null
++++ b/tests/PopupBodyBounds.test.ts
+@@ -0,0 +1,95 @@
++/**
++ * PopupBodyBounds.test.ts — 彈窗內容不可超出 popup.contentSize()（uiPlace 是中心定位）。
++ * 涵蓋 dc-34 點名面板、dc-38 民心警告、dc-40 盟友來書兩窗；直式與橫式手機各一組。
++ */
++import { Node, UITransform } from 'cc';
++import { assert, TestSuite } from './TestRunner';
++import { withNodes } from './UiKit.test';
++import { openSortieNamePick } from '../assets/scripts/ui/components/SortieNamePickPanel';
++import { openMoraleWarning } from '../assets/scripts/ui/coreux/MoraleWarning';
++import { openAllyCall, resetAllyCall } from '../assets/scripts/ui/coreux/AllyCallPopup';
++
++const SIZES: readonly (readonly [number, number])[] = [[390, 844], [844, 390]];
++
++const find = (root: Node, name: string): Node | null => {
++    if (root.name === name) return root;
++    for (const c of root.children) { const hit = find(c, name); if (hit) return hit; }
++    return null;
++};
++
++/** 內容區底下每個有大小的節點，整個方框都要在內容區裡；回傳量到幾個 */
++function checkInside(popupRoot: Node, label: string): number {
++    const content = find(popupRoot, 'Content')!;
++    const box = content.getComponent(UITransform)!;
++    let measured = 0;
++    const walk = (node: Node, ox: number, oy: number): void => {
++        for (const c of node.children) {
++            const x = ox + (c.position?.x ?? 0);
++            const y = oy + (c.position?.y ?? 0);
++            const t = c.getComponent(UITransform);
++            if (c.active !== false && t && t.width > 0 && t.height > 0) {
++                measured++;
++                const inside = Math.abs(x) + t.width / 2 <= box.width / 2 + 0.5 && Math.abs(y) + t.height / 2 <= box.height / 2 + 0.5;
++                assert.isTrue(inside, `${label} ${c.name} 超出內容區（中心 ${Math.round(x)},${Math.round(y)} 大小 ${Math.round(t.width)}x${Math.round(t.height)}／內容 ${Math.round(box.width)}x${Math.round(box.height)}）`);
++            }
++            // UiButton 裡面的東西跟著按鈕本身走，量到按鈕即可
++            if (!c.name.startsWith('UiButton:')) walk(c, x, y);
++        }
++    };
++    walk(content, 0, 0);
++    return measured;
++}
++
++function host(w: number, h: number): Node {
++    const node = new Node('Host');
++    node.addComponent(UITransform).setContentSize(w, h);
++    return node;
++}
++const tap = (node: Node): void => { node.emit(Node.EventType.TOUCH_START); node.emit(Node.EventType.TOUCH_END); };
++
++export function createPopupBodyBoundsSuite(): TestSuite {
++    const suite = new TestSuite('PopupBodyBounds 彈窗內文不出框');
++
++    suite.test('出征點名面板（含翻頁）', () => withNodes(() => {
++        const list = Array.from({ length: 41 }, (_, i) => ({ id: i ? `g${i}` : null, name: i ? `武將${i}` : '' }));
++        for (const [w, h] of SIZES) {
++            const panel = openSortieNamePick(host(w, h), {
++                title: { literal: '換參謀官' }, slot: 1, actions: { candidatesOf: () => list, onChoose: () => undefined } as never,
++                currentId: () => null, notice: () => '這位現在不能出戰', onChosen: () => undefined, onClose: () => undefined,
++            });
++            assert.isTrue(checkInside(panel.node, `點名面板 ${w}x${h}`) > 2);
++            panel.close();
++        }
++    }));
++
++    suite.test('民心警告', () => withNodes(() => {
++        for (const [w, h] of SIZES) {
++            const parent = host(w, h);
++            openMoraleWarning(parent, { level: 'warn', morale: 45, streak: 2, seasonsLeft: 1, threshold: 60, demo: true });
++            const popup = parent.children[parent.children.length - 1];
++            assert.isTrue(checkInside(popup, `民心警告 ${w}x${h}`) >= 1);
++            popup.destroy();
++        }
++    }));
++
++    suite.test('盟友來書與結果窗；出兵、調停帶到現成頁面', () => withNodes(() => {
++        for (const [w, h] of SIZES) {
++            for (const [choice, expected] of [['march', 'campaign:wu'], ['mediate', 'diplomacy:wu'], ['refuse', '']] as const) {
++                resetAllyCall();
++                const parent = host(w, h);
++                const went: string[] = [];
++                openAllyCall(parent, { allyId: 'shu', enemyId: 'wu', allyRelation: 20, enemyRelation: 20, sample: true }, (id) => id, undefined, (page, id) => went.push(`${page}:${id}`));
++                const ask = parent.children[parent.children.length - 1];
++                assert.isTrue(checkInside(ask, `盟友來書 ${w}x${h}`) >= 1);
++                tap(find(ask, `UiButton:ally_call.${choice}`)!);
++                const result = parent.children[parent.children.length - 1];
++                assert.isTrue(checkInside(result, `結果窗 ${w}x${h}`) >= 1);
++                tap(find(result, choice === 'refuse' ? 'UiButton:ally_call.ok' : 'UiButton:ally_call.go')!);
++                assert.equals(expected, went.join());
++            }
++        }
++        resetAllyCall();
++    }));
++
++    return suite;
++}
