@@ -11,7 +11,7 @@
  * 指針定位：applyFlowView 只能改「寬度 = 父層寬 × 比例」。指針軌道 midtermMarkerRail 的寬度設為分數條的兩倍，
  * 指針置中放在 midtermMarker 內，所以 midtermMarker 的中心剛好落在分數條的同一比例位置。
  */
-import { ACADEMY_GROWTH_RULES, type AcademyGrowthRules } from '../../core/systems/nurture/AcademyGrowthRules';
+import { ACADEMY_GROWTH_RULES, academyMidtermGoalTotal, type AcademyGrowthRules } from '../../core/systems/nurture/AcademyGrowthRules';
 import { ACADEMY_TUNING } from '../../core/systems/nurture/AcademyTrainingEngine';
 import { ACADEMY_STAT_KEYS, type AcademyStats } from '../../core/systems/nurture/AcademyTypes';
 import { academyTextOf, statLabelText, type AcademyFlowTextLookup, type AcademyFlowViewState } from './AcademyFlowView';
@@ -87,7 +87,8 @@ export function academyMidtermView(
 ): AcademyFlowViewState {
     const t = (key: string, ...args: (string | number)[]): string => textOf(lookup, K + key, ...args);
     const total = ACADEMY_STAT_KEYS.reduce((sum, key) => sum + vm.stats[key], 0);
-    const threshold = goal.fiveStatTotalAtLeast;
+    // 預設規則（JSON midtermGoal）跟 v66 開關（680／600）；注入的 goal 用它自己的門檻
+    const threshold = goal === ACADEMY_GROWTH_RULES.midtermGoal ? academyMidtermGoalTotal() : goal.fiveStatTotalAtLeast;
     const met = total >= threshold;
     const ratio = threshold > 0 ? (total / threshold) * ACADEMY_MIDTERM_PASS_AT : 1;
 

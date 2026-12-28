@@ -40,6 +40,7 @@ npx ts-node --transpile-only -r ./tests/register-cc-test-stub.js -r ./tests/regi
 | `--alloc` | lowest | 期末加點：`lowest\|highest\|even\|none`（每項上限 30） |
 | `--enable` | 空 | 打開預設關的玩法，逗號分隔（見下） |
 | `--out` | 無 | `.csv`（另寫 `.summary.json`）或 `.json`（含參數、彙總、每局） |
+| `--score-histogram` | 無 | 目錄路徑。每策略寫 `hist-<策略>-<期中門檻>.json`：期末 ratingScore（取整數分）→ 次數，不寫逐局；可與 `--out` 並用 |
 
 ## 預設關的玩法
 

@@ -70,6 +70,7 @@ import { createOpportunityState } from './AcademyOpportunitySkill';
 import { rollAncestralInheritEvent, rollGraduationCareerMark } from './AcademyInheritAndMarks';
 import {
     ACADEMY_GROWTH_RULES,
+    academyMidtermGoalTotal,
     clampMood,
     dueSeasonEventIndex,
     midtermGoalMet,
@@ -1480,14 +1481,14 @@ function applyMidtermGoal(state: AcademyStateSnapshot): void {
                 grantLearnedHint(state, academyTurnRng(state, `midterm-hint|${i}`));
             }
         }
-        state.chronicles.push({ turn: state.currentTurn, kind: 'MIDTERM_MET', title: academyChronicleTitleKey('MIDTERM_MET'), description: academyChronicleDescKey('midterm_met'), descArgs: [goal.fiveStatTotalAtLeast, goal.metReward.statDelta], highlightScore: 2 });
+        state.chronicles.push({ turn: state.currentTurn, kind: 'MIDTERM_MET', title: academyChronicleTitleKey('MIDTERM_MET'), description: academyChronicleDescKey('midterm_met'), descArgs: [academyMidtermGoalTotal(), goal.metReward.statDelta], highlightScore: 2 });
     } else {
         state.energy = clampEnergy(state.energy + goal.missPenalty.energyDelta, state.energyMax);
         state.mood = clampMood(clampMood(state.mood) + moodRules.midtermGoalMissDelta);
         // 不補考；結業評級分固定扣分（applyAcademyGraduation 讀 midtermMissed），此處只記旗標與紀錄
         state.midtermMissed = true;
         const deduction = ACADEMY_GROWTH_RULES.rating.midtermMissDeduction;
-        state.chronicles.push({ turn: state.currentTurn, kind: 'MIDTERM_MISSED', title: academyChronicleTitleKey('MIDTERM_MISSED'), description: academyChronicleDescKey('midterm_missed'), descArgs: [goal.fiveStatTotalAtLeast, goal.missPenalty.energyDelta, deduction], highlightScore: 0 });
+        state.chronicles.push({ turn: state.currentTurn, kind: 'MIDTERM_MISSED', title: academyChronicleTitleKey('MIDTERM_MISSED'), description: academyChronicleDescKey('midterm_missed'), descArgs: [academyMidtermGoalTotal(), goal.missPenalty.energyDelta, deduction], highlightScore: 0 });
     }
 }
 

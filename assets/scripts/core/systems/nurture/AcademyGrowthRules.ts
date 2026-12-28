@@ -78,9 +78,51 @@ export interface AcademyGrowthRules {
         /** 期中未達標時結業評級分固定扣的點數（12/09 使用者裁定，不補考；建議值 40，待 PM 校準） */
         midtermMissDeduction: number;
     };
+    /** v66 新規則（?academyV66=1 才開，預設關）：期中門檻與評級門檻的另一組值 */
+    v66: {
+        midtermFiveStatTotalAtLeast: number;
+        ratingThresholds: { S: number; A: number; B: number };
+    };
 }
 
 export const ACADEMY_GROWTH_RULES: AcademyGrowthRules = rulesJson as AcademyGrowthRules;
+
+/** 學府 v66 總開關網址參數：?academyV66=1 才開（其餘值、缺值一律關）。開關同時控制期中 680、評級新門檻、受傷依精力。 */
+export const ACADEMY_V66_URL_PARAM = 'academyV66' as const;
+
+export function isAcademyV66UrlOn(search: string | null | undefined): boolean {
+    if (typeof search !== 'string' || search === '') return false;
+    try {
+        return new URLSearchParams(search).get(ACADEMY_V66_URL_PARAM) === '1';
+    } catch {
+        return false;
+    }
+}
+
+function readV66Url(): boolean {
+    try {
+        return typeof location !== 'undefined' && isAcademyV66UrlOn(location.search);
+    } catch {
+        return false;
+    }
+}
+
+/** v66 總開關（預設關；關閉時期中、評級、受傷機率全部與 v66 前一致）。可於測試中改寫，讀取時才判斷。 */
+export const ACADEMY_V66: { enabled: boolean } = { enabled: readV66Url() };
+
+/** 期中達標總分門檻：v66 開啟為 680，關閉為 600（midtermGoal.fiveStatTotalAtLeast）。 */
+export function academyMidtermGoalTotal(): number {
+    return ACADEMY_V66.enabled
+        ? ACADEMY_GROWTH_RULES.v66.midtermFiveStatTotalAtLeast
+        : ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast;
+}
+
+/** 結業評級門檻：v66 開啟為 S683／A647／B607，關閉為 S641／A609／B574。 */
+export function academyRatingThresholds(): { readonly S: number; readonly A: number; readonly B: number } {
+    return ACADEMY_V66.enabled
+        ? ACADEMY_GROWTH_RULES.v66.ratingThresholds
+        : ACADEMY_GROWTH_RULES.rating.thresholds;
+}
 
 /** 心情夾在上下限之間；非數字視為初始值 */
 export function clampMood(value: number | undefined): number {
@@ -130,9 +172,9 @@ export function dueSeasonEventIndex(turn: number, drawn: readonly number[] | und
     return null;
 }
 
-/** 期中達標判定：五維總和 ≥ 門檻 */
+/** 期中達標判定：五維總和 ≥ 門檻（門檻隨 v66 開關：600／680） */
 export function midtermGoalMet(stats: AcademyStats): boolean {
     let total = 0;
     for (const key of ACADEMY_STAT_KEYS) total += stats[key];
-    return total >= ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast;
+    return total >= academyMidtermGoalTotal();
 }

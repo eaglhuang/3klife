@@ -79,6 +79,8 @@ export interface SimOptions {
     midtermGoal: number | null;
     /** 只改 sim 記憶體內的 ACADEMY_INJURY_ENERGY.enabled（受傷依精力）；預設關 */
     injuryEnergy: boolean;
+    /** 目錄路徑：每策略寫一個 hist-<策略>-<期中門檻>.json（期末 ratingScore 取整數分 → 次數）；null＝不寫 */
+    scoreHistogram: string | null;
 }
 
 export const DEFAULT_OPTIONS: SimOptions = {
@@ -86,7 +88,7 @@ export const DEFAULT_OPTIONS: SimOptions = {
     mentors: 'xun-yu,guo-jia,chen-qun', rarity: 'R', bond: 0, age: 15, origin: null,
     restEnergy: ACADEMY_GROWTH_RULES.energy.trainCost.max + 5, restMood: 30, event: 'random',
     outing: 'season', recuperate: 0, camp: 'auto', festival: true, canteen: false, lineage: true,
-    alloc: 'lowest', enable: [], moodPoints: false, midtermGoal: null, injuryEnergy: false,
+    alloc: 'lowest', enable: [], moodPoints: false, midtermGoal: null, injuryEnergy: false, scoreHistogram: null,
 };
 
 export interface SimRow {
@@ -515,6 +517,7 @@ export function parseArgs(argv: readonly string[]): { opt: SimOptions; out: stri
         else if (k === 'mood-points') opt.moodPoints = onOff(k, v);
         else if (k === 'midterm-goal') opt.midtermGoal = num(k, v);
         else if (k === 'injury-energy') opt.injuryEnergy = onOff(k, v);
+        else if (k === 'score-histogram') opt.scoreHistogram = v;
         else if (k === 'out') out = v;
         else throw new Error(`不認得的參數 --${k}`);
     }
@@ -563,6 +566,24 @@ function main(): void {
             fs.writeFileSync(out, toCsv(rows), 'utf8');
             fs.writeFileSync(out.replace(/\.csv$/i, '.summary.json'), JSON.stringify({ options: opt, summary }, null, 2) + '\n', 'utf8');
         } else fs.writeFileSync(out, JSON.stringify({ options: opt, summary, rows }) + '\n', 'utf8');
+    }
+    if (opt.scoreHistogram) {
+        // 每策略一個小 JSON：期末 ratingScore（取整數分）→ 次數。不寫逐局。
+        const dir = path.resolve(opt.scoreHistogram);
+        fs.mkdirSync(dir, { recursive: true });
+        const goal = ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast;
+        for (const policy of opt.policies) {
+            const counts: Record<string, number> = {};
+            let n = 0;
+            for (const r of rows) {
+                if (r.policy !== policy) continue;
+                const key = String(Math.round(r.ratingScore));
+                counts[key] = (counts[key] ?? 0) + 1;
+                n++;
+            }
+            const body = { policy, runs: n, midtermGoal: goal, moodPoints: opt.moodPoints, injuryEnergy: opt.injuryEnergy, seed: opt.seed, counts };
+            fs.writeFileSync(path.join(dir, `hist-${policy}-${goal}.json`), JSON.stringify(body) + '\n', 'utf8');
+        }
     }
     console.log(JSON.stringify(summary));
     console.error(`局數 ${rows.length}，${seconds.toFixed(1)} 秒（每千局 ${((seconds / rows.length) * 1000).toFixed(1)} 秒）`);

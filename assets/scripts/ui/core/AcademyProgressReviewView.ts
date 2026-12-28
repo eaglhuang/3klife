@@ -11,7 +11,7 @@
  * 輸出 AcademyFlowViewState，節點 id 見 academy-progress-review-main.json，由 applyFlowView 套用。
  * 本檔不接 FlowController、不接 LobbyScene；接線另案。
  */
-import { ACADEMY_GROWTH_RULES } from '../../core/systems/nurture/AcademyGrowthRules';
+import { ACADEMY_GROWTH_RULES, academyMidtermGoalTotal } from '../../core/systems/nurture/AcademyGrowthRules';
 import {
     buildProgressReview,
     type AcademyProgressReview,
@@ -76,7 +76,7 @@ export function buildAcademyProgressReviewViewModel(
 
     let gap: AcademyProgressReviewGap | null = null;
     if (review.nextMilestone?.id === 'midterm') {
-        const target = ACADEMY_GROWTH_RULES.midtermGoal.fiveStatTotalAtLeast;
+        const target = academyMidtermGoalTotal();
         const total = stats.reduce((sum, row) => sum + row.value, 0);
         gap = { target, total, remaining: Math.max(0, target - total), met: total >= target };
     }
