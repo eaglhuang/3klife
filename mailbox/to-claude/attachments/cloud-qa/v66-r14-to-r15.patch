@@ -1,0 +1,2547 @@
+diff --git a/assets/resources/data/world-stage/intel-purchase.json b/assets/resources/data/world-stage/intel-purchase.json
+index 53118094279bfd926c12717a09a44352d2bd4692..07395b1d267dd92a3bfb4f201ec4342c81c41bea 100644
+--- a/assets/resources/data/world-stage/intel-purchase.json
++++ b/assets/resources/data/world-stage/intel-purchase.json
+@@ -1,10 +1,10 @@
+ {
+-  "version": 1,
+-  "$note": "情報購買檔位（PROG-2-11359）。cost＝銀兩；accuracy＝準確度（0～1）；detail＝能看到的內容：direction 只看大概方向、kinds 看行動種類、targets 看對象與時機。準確度不足時會有固定的「說不準」結果（同季同國同檔每次結果相同）。價格與準確度為暫定值，待數值企劃確認。",
++  "version": 2,
++  "$note": "情報購買檔位（PROG-2-11359；25／60／120 為 2026-12-28 裁定）。cost＝銀兩；presenceAccuracy＝「下一季有沒有動靜」說得準的比例；accuracy＝方向說得準的比例；detail＝presence 只答有無動靜、direction 給方向、targets 給對象與件數。同季同國結果固定，重買不會洗出新結果。",
+   "currency": "silver",
+   "tiers": [
+-    { "id": "rumor", "cost": 50, "accuracy": 0.6, "detail": "direction", "nameKey": "intel.tier.rumor" },
+-    { "id": "scout", "cost": 150, "accuracy": 0.85, "detail": "kinds", "nameKey": "intel.tier.scout" },
+-    { "id": "spy", "cost": 400, "accuracy": 1, "detail": "targets", "nameKey": "intel.tier.spy" }
++    { "id": "rumor", "cost": 25, "accuracy": 0, "presenceAccuracy": 0.95, "detail": "presence", "nameKey": "intel.tier.rumor" },
++    { "id": "scout", "cost": 60, "accuracy": 0.9, "presenceAccuracy": 0.95, "detail": "direction", "nameKey": "intel.tier.scout" },
++    { "id": "spy", "cost": 120, "accuracy": 1, "presenceAccuracy": 1, "detail": "targets", "nameKey": "intel.tier.spy" }
+   ]
+ }
+diff --git a/assets/scripts/core/managers/CloudSaveSync.ts b/assets/scripts/core/managers/CloudSaveSync.ts
+index 1587e22fc480ec0a8dad75bbe7006738715c2cbd..3fb4811671b49a056afde767344b916590e1a586 100644
+--- a/assets/scripts/core/managers/CloudSaveSync.ts
++++ b/assets/scripts/core/managers/CloudSaveSync.ts
+@@ -28,6 +28,7 @@ export const EVENT_SAVE_APPLY_FAILED = 'SAVE_APPLY_FAILED';
+ /** 伺服器不認得、只存本機的天下欄位（與 WORLD_SAVE_KEYS 同步）＋城主字串；只能從同一份存檔補回 */
+ const WORLD_OWNED_ROOTS: ReadonlySet<string> = new Set([
+     'worldCities', 'worldWars', 'worldPacts', 'worldLordPlans', 'worldOfficers', 'worldRulers', 'pendingAcademyYearSeasons', 'worldCityOwners',
++    'intelBought', 'falseIntel',
+ ]);
+ 
+ const SUCCESS_STATUSES =new Set<SaveSyncOutcome['status']>(['synced', 'merged', 'server-wins']);
+@@ -88,6 +89,7 @@ export class CloudSaveSync {
+         for (const root of this.heldBackRoots()) {
+             // firstYearRework 是在認「這是哪一局」：伺服器版不是同一局就不補，免得舊流程存檔被貼上新版標記
+             if (root === 'firstYearRework' && (!snapshot.npcPlayerId || snapshot.npcPlayerId !== this.lastLocal?.npcPlayerId)) continue;
++            if (WORLD_OWNED_ROOTS.has(root) && (!snapshot.npcPlayerId || snapshot.npcPlayerId !== this.lastLocal?.npcPlayerId)) continue;
+             if (snapshot[root] === undefined && this.lastLocal?.[root] !== undefined) snapshot[root] = cloneSave(this.lastLocal[root] as object);
+         }
+         // 伺服器（v64）不認得的欄位（例如 worldCityOwners）送不上去，伺服器版本必然沒有：本機有就補回，不蓋掉本機城主
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index d440211403bfd181428391314df454bcdc033fd3..c3a58c1adf2bdb72cf5def7d2c709cdbae675c41 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -258,6 +258,10 @@ import { LifePurse } from '../life/work/LifePurse';
+ import { greetStoryFlagsOf } from '../life/LifeGreetLine';
+ import { whereaboutsOf, NOT_AWAY, type Whereabouts } from '../life/LifeWhereabouts';
+ import { consumePracticeQuota, emptyPracticeQuota, practiceRemaining, PRACTICE_QUOTA_CFG, seasonKeyOf, type PracticeQuotaState } from '../life/LifeSkillPracticeQuota';
++import { DEFAULT_FOOD_TO_GRAIN_CONFIG } from '../economy/LifeProductStock';
++
++/** 糧倉本季已換糧量在每季次數表裡的保留鍵（不是武將 id） */
++const GRANARY_QUOTA_KEY = 'granaryGrain';
+ import { applyPracticeResult } from '../life/LifeSkillPracticeSave';
+ import type { ApplyPracticeOutcome } from '../life/LifeSkillPracticeSave';
+ import type { PracticeResult as LifeSkillPracticeResult } from '../life/LifeSkillPracticeEngine';
+@@ -343,7 +347,7 @@ import {
+     raiseBloodlineUltimateCap,
+ } from '../systems/BloodlineUltimateRoster';
+ import type { UltimateAwakenReason } from '../systems/BloodlineTransmissionUltimate';
+-import { ultimateProgressFromBattleRecord } from '../systems/UltimateProgress';
++import { ultimateProgressOfGeneral } from '../systems/UltimateProgress';
+ import {
+     battleExpSource,
+     DiscoveryExpSource,
+@@ -589,7 +593,8 @@ import type { WorldWar } from '../../shared/lords/WorldTruth';
+ import { backfillWorldCities, captureForPlayer, defendForPlayer, markFallenByCities, runWorldLordSeason, syncWorldTerritories } from '../world/WorldLordSeason';
+ import { clearedWorldSave, emptyWorldSave, normalizeWorldSaveFields, type WorldSaveFields } from '../world/WorldTruthSave';
+ import { finishWorldStageSeason, loadWorldStageData, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
+-import { applyFalseIntel, type FalseIntelResult } from '../systems/FalseIntelService';
++import { applyFalseIntel } from '../systems/FalseIntelService';
++import { intelKey, normalizeFalseIntel, normalizeIntelBought, type PlantedIntel } from '../systems/IntelSave';
+ import { drawBeautyShow, loadBeautyShowData, pickBeautyEntrant, type BeautyCandidate, type BeautyRivalEntry } from '../systems/BeautyShowContest';
+ import { EMPTY_WORLD_STAGE_SAVE, EVENT_WORLD_SEASON_REPORT, type WorldStageSave } from '../systems/WorldStageTypes';
+ import { storeSeasonWorldNews } from '../systems/DailyWorldNews';
+@@ -3043,6 +3048,37 @@ export class GameSession implements AcademyRecordPort {
+         if (this._autoSave && this._save) this._saveQuietly();
+     }
+ 
++    /** 糧倉本季還可換得的糧（上限見 food-to-grain.json） */
++    public granaryGrainLeft(): number {
++        return Math.max(0, DEFAULT_FOOD_TO_GRAIN_CONFIG.perSeasonCapGrain - this._granaryGrainUsed());
++    }
++
++    /** 記糧倉本季已換糧量（負數為退回）。不寫檔，由呼叫端存檔 */
++    public addGranaryGrain(delta: number): void {
++        const season = this._practiceSeasonKey();
++        const counts = this._practiceQuota.season === season ? this._practiceQuota.counts : {};
++        this._practiceQuota = { season, counts: { ...counts, [GRANARY_QUOTA_KEY]: Math.max(0, this._granaryGrainUsed() + delta) } };
++    }
++
++    /** 糧倉換糧留痕：本季第一次換糧寫一筆武將日誌（同季重複 id 自動略過）。不寫檔 */
++    public noteGranaryExchange(grain: number): void {
++        const lead = this.leadGeneralId ?? this._roster.getAll()[0]?.id;
++        this.recordJournal({
++            entryId: `GRANARY-${this._clock.state.totalSeasonsElapsed}`,
++            timestamp: seasonJournalTimestamp(this._clock.state),
++            category: 'SYSTEM',
++            relatedGeneralUids: lead ? [lead] : [],
++            priority: 40,
++            summary: `糧倉開張：庫房成品換成府庫糧草 ${grain}。`,
++            summaryKey: 'life.granary.journal',
++            summaryArgs: [String(grain)],
++        });
++    }
++
++    private _granaryGrainUsed(): number {
++        return this._practiceQuota.season === this._practiceSeasonKey() ? this._practiceQuota.counts[GRANARY_QUOTA_KEY] ?? 0 : 0;
++    }
++
+     /** 練習次數計數（存在 lifeSkills 保留鍵下，見 LifeSkillPracticeQuota） */
+     private _practiceQuota: PracticeQuotaState = emptyPracticeQuota();
+ 
+@@ -6373,11 +6409,11 @@ export class GameSession implements AcademyRecordPort {
+     /** 下一季抽天下事件時用的季序號：換季先推進時間才抽，所以是目前 +1 */
+     public get nextSeasonIndex(): number { return this._clock.state.totalSeasonsElapsed + 1; }
+ 
+-    /** 本季打聽過的情報（鍵「季|勢力」），不入檔；同季同勢力再看不扣款 */
++    /** 本季打聽過的情報（鍵「季|勢力」），存檔 intelBought；同季同勢力再看不扣款 */
+     public readonly intelMemo = new Map<string, IntelMemo>();
+ 
+-    /** 放出去、下一季生效的假消息（鍵勢力 id），不入檔 */
+-    public readonly falseIntel = new Map<string, FalseIntelResult>();
++    /** 放出去、下一季生效的假消息（鍵勢力 id），存檔 falseIntel */
++    public readonly falseIntel = new Map<string, PlantedIntel>();
+ 
+     /** 他國 AI 勢力（邦交、兵力、領地）；外交畫面讀這份（PROG-2-1088） */
+     public get rivals(): RivalWorld {
+@@ -7308,6 +7344,8 @@ export class GameSession implements AcademyRecordPort {
+         this._cityEconomy = { ...this._cityEconomy, morale: clampMorale(before + Math.trunc(delta)) };
+         return this._cityEconomy.morale - before;
+     }
++    /** 是否出過巡（出巡民心入帳過，只讀） */
++    public get hasOutingRecord(): boolean { return this._cityEconomy.outingSeason !== undefined; }
+ 
+     /** 出巡結果寫回民心（PROG-2-12586）；每季 ±10 上限的累計存在 cityEconomy.outingSeason（同一次存檔），回傳實際增減量 */
+     public applyOutingMorale(delta: number, totalSeasons: number): number {
+@@ -9689,7 +9727,7 @@ export class GameSession implements AcademyRecordPort {
+         const roster = this._roster.getAll();
+         const target = roster.find((g) => g.id === generalId);
+         if (!target) return { ok: false, reason: 'GENERAL_NOT_FOUND' };
+-        const progress = ultimateProgressFromBattleRecord((target as { battleRecord?: BattleRecordLike }).battleRecord);
++        const progress = ultimateProgressOfGeneral(target);
+         const result = awakenBloodlineUltimate(target, progress);
+         if (result.ok === false) return result;
+         this._roster.replaceAll(roster.map((g) => (g.id === generalId ? result.general : g)));
+@@ -12688,6 +12726,8 @@ export class GameSession implements AcademyRecordPort {
+             ...(this._seasonPersonality.season >= 0 ? { seasonPersonality: { ...this._seasonPersonality, pending: this._seasonPersonality.pending.map((e) => ({ ...e })) } } : {}),
+             rivals: this._rivals,
+             ...(this._worldStage.lastSeason >= 0 ? { worldStage: this._worldStage } : {}),
++            ...(this.intelMemo.size > 0 ? { intelBought: Array.from(this.intelMemo.values()) } : {}),
++            ...(this.falseIntel.size > 0 ? { falseIntel: Array.from(this.falseIntel.values()) } : {}),
+             ...(this._playerOriginId ? { playerOriginId: this._playerOriginId } : {}),
+             ...(this._playerSeatId ? { playerSeatId: this._playerSeatId } : {}),
+             ...(Object.keys(this.hallMapOwners).length > 0 ? { hallMapOwners: { ...this.hallMapOwners } } : {}),
+@@ -13235,8 +13275,7 @@ export class GameSession implements AcademyRecordPort {
+         this._factorFeedbackShownIds = normalizeFactorFeedbackShownIds(snapshot.factorFeedbackShownIds);
+         this._lineage = normalizeLineageSlice(snapshot.lineage);
+         this._worldStage = normalizeWorldStageSave(snapshot.worldStage);
+-        this.intelMemo.clear();
+-        this.falseIntel.clear();
++        this._restoreIntel(snapshot);
+         this._playerOriginId = typeof snapshot.playerOriginId === 'string' && snapshot.playerOriginId ? snapshot.playerOriginId : null;
+         this._playerSeatId = typeof snapshot.playerSeatId === 'string' && snapshot.playerSeatId ? snapshot.playerSeatId : null;
+         this._rivals = this._withRivalOfficers(normalizeRivalWorld(snapshot.rivals));
+@@ -13322,12 +13361,22 @@ export class GameSession implements AcademyRecordPort {
+         return { rivals, ...(player ? { player } : {}) };
+     }
+ 
++    /** 舊檔缺欄位＝空；時鐘要先還原，過季的資料丟掉 */
++    private _restoreIntel(snapshot: Pick<PlayerSaveSnapshot, 'intelBought' | 'falseIntel'>): void {
++        const next = this.nextSeasonIndex;
++        this.intelMemo.clear();
++        this.falseIntel.clear();
++        for (const memo of normalizeIntelBought(snapshot.intelBought, next)) this.intelMemo.set(intelKey(next, memo.report.nationId), memo);
++        for (const planted of normalizeFalseIntel(snapshot.falseIntel, next)) this.falseIntel.set(planted.nationId, planted);
++    }
++
+     /** 天下大勢季度演出（邏輯在 WorldStageDirector）：他國結算後抽事件、套效果、入佇列、發季度報告 */
+     private _runWorldStage(): void {
+         const season = this._clock.state.totalSeasonsElapsed;
+         const beauty = this._beautyContestInput(); // 抽完事件會改勢力，名次要用同一份名冊重抽
+         const staged = runWorldStageSeason({ season, nations: this._rivals.nations, nationNames: Object.fromEntries(this._rivals.nations.map((n) => [n.id, nationDef(n.id)?.name ?? n.id])), mapOwners: this.hallMapOwners, save: this._worldStage, beauty, ...(this.falseIntel.size ? { revise: (events) => Array.from(this.falseIntel.values()).reduce(applyFalseIntel, events) } : {}) });
+         this.falseIntel.clear();
++        this.intelMemo.clear();
+         // 諸侯聯姻提親不上門給未成年當家（提親事件本身沒有效果，拿掉不影響勢力結算）
+         const out = this.isAdultHousehold() ? staged : { ...staged, inputs: staged.inputs.filter((e) => e.kind !== 'marriage') };
+         this._rivals = { nations: out.nations };
+diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
+index 75b2dbc9929481c31ed51a74fe52d952474858bd..1a1665151fcf862e95b22ebdaefd248245cb7661 100644
+--- a/assets/scripts/core/managers/ServiceLoader.ts
++++ b/assets/scripts/core/managers/ServiceLoader.ts
+@@ -29,6 +29,7 @@ import { CloudSaveSync, EVENT_SAVE_APPLY_FAILED } from "./CloudSaveSync";
+ import { lifeBondsHeldBackRoots } from "../life/LifeBonds";
+ import { BATTLE_RESUME_HELD_BACK_ROOTS } from "../systems/BattleResumeHeldBack";
+ import { FIRST_YEAR_SAVE_HELD_BACK_ROOTS } from "../systems/FirstYearSaveHeldBack";
++import { INTEL_SAVE_HELD_BACK_ROOTS } from "../systems/IntelSaveHeldBack";
+ import { lifeStoryHeldBackRoots, unionHeldBackRoots } from "../life/LifeStorySave";
+ import { NpcMemoryAdapter } from "../dialogue/NpcMemoryAdapter";
+ import { DialogueSystem } from "../dialogue/DialogueSystem";
+@@ -458,7 +459,7 @@ export class ServiceLoader {
+      * 單機模式沒有伺服器位址，CloudSaveSync 會整段略過，不送網路。
+      */
+     private wireCloudSave(): void {
+-        const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(FIRST_YEAR_SAVE_HELD_BACK_ROOTS, unionHeldBackRoots(unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots()), unionHeldBackRoots(BATTLE_RESUME_HELD_BACK_ROOTS, this.session.unknownSaveRoots())));
++        const lifeHeldBackRoots = (): readonly string[] => unionHeldBackRoots(unionHeldBackRoots(FIRST_YEAR_SAVE_HELD_BACK_ROOTS, INTEL_SAVE_HELD_BACK_ROOTS), unionHeldBackRoots(unionHeldBackRoots(lifeBondsHeldBackRoots(), lifeStoryHeldBackRoots()), unionHeldBackRoots(BATTLE_RESUME_HELD_BACK_ROOTS, this.session.unknownSaveRoots())));
+         const cloud = new CloudSaveSync(this.sync, this.session, () => {
+             this.event.emit('SHOW_TOAST', { message: this.i18n.t('toast.save_synced_latest'), duration: 3 });
+         }, lifeHeldBackRoots, () => { this.event.emit(EVENT_SAVE_APPLY_FAILED); });
+diff --git a/assets/scripts/core/services/PlayerSaveService.ts b/assets/scripts/core/services/PlayerSaveService.ts
+index 0822d4e3724db89ee827e39fcdfde917b68781a9..67cdb62c35f51e08b3e5d7be0552d6dad3d7abfa 100644
+--- a/assets/scripts/core/services/PlayerSaveService.ts
++++ b/assets/scripts/core/services/PlayerSaveService.ts
+@@ -1,3 +1,5 @@
++import type { IntelMemo } from '../systems/IntelService';
++import type { PlantedIntel } from '../systems/IntelSave';
+ import { readLastGraduate, type AcademyLastGraduate } from '../systems/nurture/AcademyCohortCarryover';
+ import { isEmptySeasonFriendshipNet, normalizeSeasonFriendshipNet, type SeasonFriendshipNet } from '../systems/SeasonFriendshipCap';
+ import { isEmptyLifeStreetDay, normalizeLifeStreetDay, type LifeStreetDaySave } from '../life/LifeStreetDay';
+@@ -478,6 +480,10 @@ export interface PlayerSaveSnapshot {
+     pendingAcademyYearSeasons?: number;
+     /** 天下大勢季度演出的冷卻與最近一季報告；後加的選填欄位，舊檔讀回為空（PROG-2-11266） */
+     worldStage?: WorldStageSave;
++    /** 本季打聽過的情報（選填，只留本機） */
++    intelBought?: IntelMemo[];
++    /** 放出去、下一季生效的假消息（選填，只留本機） */
++    falseIntel?: PlantedIntel[];
+     /** 玩家開局自選的出身 id（勢力圖根據地依此決定）；後加的選填欄位，舊檔讀回為未選（預設荊州） */
+     playerOriginId?: string;
+     /** 玩家自選的根據地州 id（與出身分開存）；後加的選填欄位，舊檔讀回為未存，根據地改依出身推 */
+@@ -845,7 +851,7 @@ const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
+     hallIntel: true, hallWaitSeasons: true, hallMissions: true, missionSave: true, tallyLoyalty: true, tallyHoldings: true, tallyCards: true,
+     inventoryRecords: true, femaleSources: true, pendingLifespanDeaths: true, yearAgingEvents: true, gachaPity: true, gachaWallet: true, resources: true,
+     domestic: true, governanceEvent: true, governanceBoosts: true, seasonPersonality: true, seasonChronicle: true, seasonChronicleArchive: true,
+-    lineageQueue: true, factorFeedbackShownIds: true, lineage: true, rivals: true, worldStage: true, worldCities: true, worldCityOwners: true, worldWars: true, worldPacts: true, worldLordPlans: true, worldOfficers: true, worldRulers: true, pendingAcademyYearSeasons: true, playerOriginId: true, playerSeatId: true,
++    lineageQueue: true, factorFeedbackShownIds: true, lineage: true, rivals: true, worldStage: true, intelBought: true, falseIntel: true, worldCities: true, worldCityOwners: true, worldWars: true, worldPacts: true, worldLordPlans: true, worldOfficers: true, worldRulers: true, pendingAcademyYearSeasons: true, playerOriginId: true, playerSeatId: true,
+     hallMapOwners: true, mercenaries: true, femaleSystem: true, onboarding: true, lastAcademyGraduate: true, dojoVisits: true, dojoVisitsSeason: true,
+     year1Goals: true, todayThree: true, openingLetter: true, bondPoints: true, friendBorrowLedger: true, soulFragments: true, clanTier: true,
+     milestoneStage: true, expertView: true, marriageProposal: true, seasonDigest: true, familySynergy: true, pedigreeProbes: true, hiddenLineageProbes: true,
+@@ -979,6 +985,8 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
+         }),
+         ...(typeof snapshot.worldCityOwners === 'string' ? { worldCityOwners: snapshot.worldCityOwners } : {}),
+         ...(snapshot.worldStage ? { worldStage: normalizeWorldStageSave(snapshot.worldStage) } : {}),
++        ...(Array.isArray(snapshot.intelBought) ? { intelBought: snapshot.intelBought } : {}),
++        ...(Array.isArray(snapshot.falseIntel) ? { falseIntel: snapshot.falseIntel } : {}),
+         ...(typeof snapshot.playerOriginId === 'string' && snapshot.playerOriginId ? { playerOriginId: snapshot.playerOriginId } : {}),
+         ...(typeof snapshot.playerSeatId === 'string' && snapshot.playerSeatId ? { playerSeatId: snapshot.playerSeatId } : {}),
+         ...(snapshot.hallMapOwners !== undefined ? { hallMapOwners: normalizeHallMapOwnership(snapshot.hallMapOwners) } : {}),
+diff --git a/assets/scripts/core/systems/IntelSave.ts b/assets/scripts/core/systems/IntelSave.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..3b484d89db66a22f5023a0de4b976999e20a5472
+--- /dev/null
++++ b/assets/scripts/core/systems/IntelSave.ts
+@@ -0,0 +1,36 @@
++/**
++ * IntelSave — 打聽情報與假消息的選填存檔欄位。缺欄位＝空；只留「下一季」的資料；壞資料逐筆丟掉，不擋讀檔；不改存檔版號。
++ */
++import type { FalseIntelResult } from './FalseIntelService';
++import type { IntelMemo } from './IntelService';
++
++export type PlantedIntel = Extract<FalseIntelResult, { ok: true }>;
++
++export function intelKey(season: number, nationId: string): string { return `${season}|${nationId}`; }
++
++const texts = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string');
++
++export function normalizeIntelBought(raw: unknown, nextSeason: number): IntelMemo[] {
++    if (!Array.isArray(raw)) return [];
++    return (raw as IntelMemo[]).filter((m) => {
++        const r = m?.report;
++        return !!r && typeof m.tierId === 'string' && texts(m.own) && texts(m.lines)
++            && typeof r.nationId === 'string' && r.season === nextSeason && typeof r.tierId === 'string'
++            && typeof r.reliable === 'boolean' && typeof r.direction === 'string'
++            && (r.kinds === undefined || texts(r.kinds))
++            && (r.actions === undefined || (Array.isArray(r.actions) && r.actions.every((a) => !!a && typeof a.kind === 'string')));
++    }).map((m) => ({
++        tierId: m.tierId, own: m.own.slice(), lines: m.lines.slice(),
++        report: {
++            ...m.report,
++            ...(m.report.kinds ? { kinds: m.report.kinds.slice() } : {}),
++            ...(m.report.actions ? { actions: m.report.actions.map((a) => ({ ...a })) } : {}),
++        },
++    }));
++}
++
++export function normalizeFalseIntel(raw: unknown, nextSeason: number): PlantedIntel[] {
++    if (!Array.isArray(raw)) return [];
++    return (raw as PlantedIntel[]).filter((r) => !!r && typeof r.nationId === 'string' && r.season === nextSeason && typeof r.believed === 'boolean')
++        .map((r) => ({ ok: true, nationId: r.nationId, season: r.season, believed: r.believed }));
++}
+diff --git a/assets/scripts/core/systems/IntelSaveHeldBack.ts b/assets/scripts/core/systems/IntelSaveHeldBack.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..01e2270dcf42158e4941cbbb33c51ebd167547a9
+--- /dev/null
++++ b/assets/scripts/core/systems/IntelSaveHeldBack.ts
+@@ -0,0 +1,5 @@
++/**
++ * 打聽情報與假消息的兩個選填存檔欄位只留本機、不上傳（2026-12-28 裁定：伺服器不動）。
++ * 拿掉的條件：同步伺服器白名單收了這兩欄；拿掉的方法：清空陣列。
++ */
++export const INTEL_SAVE_HELD_BACK_ROOTS: readonly string[] = Object.freeze(['intelBought', 'falseIntel']);
+diff --git a/assets/scripts/core/systems/IntelService.ts b/assets/scripts/core/systems/IntelService.ts
+index 7d72cff87e759aef871f83239277ac66a85a4f1e..105e764a38f1a3f8d19b050a3e4ef5e4237a3a2d 100644
+--- a/assets/scripts/core/systems/IntelService.ts
++++ b/assets/scripts/core/systems/IntelService.ts
+@@ -17,17 +17,17 @@ import zhCN from '../../../resources/i18n/parts/INTEL.zh-CN.json';
+ import en from '../../../resources/i18n/parts/INTEL.en.json';
+ import ja from '../../../resources/i18n/parts/INTEL.ja.json';
+ 
+-/** presence＝只回答下一季有沒有動靜（候選檔位用） */
+-export type IntelDetail = 'presence' | 'direction' | 'kinds' | 'targets';
++/** presence＝只回答下一季有沒有動靜 */
++export type IntelDetail = 'presence' | 'direction' | 'targets';
+ export type IntelDirection = 'hostile' | 'friendly' | 'neutral' | 'quiet' | 'moving' | 'unknown';
+ 
+ export interface IntelTier {
+     readonly id: string;
+     readonly cost: number;
+-    /** 0～1；低於 1 的檔位會有固定的「說不準」結果 */
++    /** 0～1：方向說得準的比例 */
+     readonly accuracy: number;
+-    /** 「有沒有動靜」的可信度；有給的檔位才走分欄判定（accuracy 只管方向） */
+-    readonly presenceAccuracy?: number;
++    /** 0～1：「有沒有動靜」說得準的比例；低於 1 會有固定的「說不準」結果 */
++    readonly presenceAccuracy: number;
+     readonly detail: IntelDetail;
+     readonly nameKey: string;
+ }
+@@ -69,7 +69,7 @@ export interface IntelReport {
+     /** false＝這次探子說不準，細節全部不給 */
+     readonly reliable: boolean;
+     readonly direction: IntelDirection;
+-    /** detail 為 kinds 以上才有：對玩家的行動種類 */
++    /** detail 為 targets 才有：對玩家的行動種類 */
+     readonly kinds?: readonly WorldActionKind[];
+     /** detail 為 targets 才有：該國下一季全部對外行動（含對象） */
+     readonly actions?: readonly IntelAction[];
+@@ -110,7 +110,7 @@ export function normalizeIntelPurchase(raw: unknown): IntelPurchaseData {
+     if (typeof obj?.currency !== 'string' || !Array.isArray(obj.tiers) || obj.tiers.length === 0) {
+         throw new Error('intel-purchase: 缺 currency 或 tiers');
+     }
+-    const details: readonly string[] = ['presence', 'direction', 'kinds', 'targets'];
++    const details: readonly string[] = ['presence', 'direction', 'targets'];
+     const tiers: IntelTier[] = obj.tiers.map((t: Record<string, unknown>) => {
+         const tier: IntelTier = {
+             id: String(t.id ?? ''),
+@@ -118,17 +118,17 @@ export function normalizeIntelPurchase(raw: unknown): IntelPurchaseData {
+             accuracy: Number(t.accuracy),
+             detail: t.detail as IntelDetail,
+             nameKey: String(t.nameKey ?? ''),
+-            ...(t.presenceAccuracy !== undefined ? { presenceAccuracy: Number(t.presenceAccuracy) } : {}),
++            presenceAccuracy: Number(t.presenceAccuracy),
+         };
+         if (!tier.id || !Number.isInteger(tier.cost) || tier.cost <= 0) throw new Error(`intel-purchase: 檔位 ${tier.id} 價格不合法`);
+         if (!(tier.accuracy >= 0 && tier.accuracy <= 1)) throw new Error(`intel-purchase: 檔位 ${tier.id} 準確度不合法`);
+-        if (tier.presenceAccuracy !== undefined && !(tier.presenceAccuracy >= 0 && tier.presenceAccuracy <= 1)) throw new Error(`intel-purchase: 檔位 ${tier.id} 有無動靜可信度不合法`);
++        if (!(tier.presenceAccuracy >= 0 && tier.presenceAccuracy <= 1)) throw new Error(`intel-purchase: 檔位 ${tier.id} 有無動靜可信度不合法`);
+         if (!details.includes(tier.detail)) throw new Error(`intel-purchase: 檔位 ${tier.id} detail 不合法`);
+         return tier;
+     });
+     for (let i = 1; i < tiers.length; i++) {
+         if (tiers[i].cost < tiers[i - 1].cost || tiers[i].accuracy < tiers[i - 1].accuracy
+-            || (tiers[i].presenceAccuracy ?? 1) < (tiers[i - 1].presenceAccuracy ?? 0)) {
++            || tiers[i].presenceAccuracy < tiers[i - 1].presenceAccuracy) {
+             throw new Error('intel-purchase: 檔位需依價格與準確度遞增');
+         }
+     }
+@@ -164,20 +164,14 @@ function fnv1a(text: string): number {
+     return h >>> 0;
+ }
+ 
+-export function isIntelMisread(season: number, nationId: string, tier: IntelTier): boolean {
+-    if (tier.accuracy >= 1) return false;
+-    const bucket = fnv1a(`${season}|${nationId}|${tier.id}`) % 10000;
+-    return bucket >= Math.round(tier.accuracy * 10000);
+-}
+-
+-/** 分欄檔位共用同一顆骰（不含檔位）：可信度高的檔位一定涵蓋低的，高級不會輸低級 */
++/** 各檔位共用同一顆骰（不含檔位）：可信度高的一定涵蓋低的，高級不會輸低級 */
+ function sharedRoll(season: number, nationId: string, field: 'presence' | 'direction', accuracy: number): boolean {
+     return fnv1a(`${season}|${nationId}|${field}`) % 10000 < Math.round(accuracy * 10000);
+ }
+ 
+ function buildSplitReport(actions: readonly IntelAction[], nationId: string, season: number, tier: IntelTier): IntelReport {
+     const base = { nationId, season, tierId: tier.id };
+-    if (!sharedRoll(season, nationId, 'presence', tier.presenceAccuracy ?? 1)) return { ...base, reliable: false, direction: 'unknown' };
++    if (!sharedRoll(season, nationId, 'presence', tier.presenceAccuracy)) return { ...base, reliable: false, direction: 'unknown' };
+     if (actions.length === 0) return { ...base, reliable: true, direction: 'quiet', ...(tier.detail === 'targets' ? { kinds: [], actions: [] } : {}) };
+     if (tier.detail === 'presence' || !sharedRoll(season, nationId, 'direction', tier.accuracy)) return { ...base, reliable: true, direction: 'moving' };
+     const direction = directionOf(actions);
+@@ -198,15 +192,7 @@ function directionOf(actions: readonly IntelAction[]): IntelDirection {
+ export function buildIntelReport(events: readonly WorldEventInput[], nationId: string, season: number, tier: IntelTier): IntelReport {
+     const own = events.filter((e) => e.nationId === nationId);
+     const actions: IntelAction[] = own.map((e) => ({ kind: e.kind as WorldActionKind, ...(e.targetNationId ? { targetNationId: e.targetNationId } : {}) }));
+-    if (tier.presenceAccuracy !== undefined) return buildSplitReport(actions, nationId, season, tier);
+-    if (isIntelMisread(season, nationId, tier)) {
+-        return { nationId, season, tierId: tier.id, reliable: false, direction: 'unknown' };
+-    }
+-    const direction = directionOf(actions);
+-    if (tier.detail === 'direction') return { nationId, season, tierId: tier.id, reliable: true, direction };
+-    const kinds = Array.from(new Set(actions.filter((a) => a.targetNationId === INTEL_PLAYER_ID).map((a) => a.kind)));
+-    if (tier.detail === 'kinds') return { nationId, season, tierId: tier.id, reliable: true, direction, kinds };
+-    return { nationId, season, tierId: tier.id, reliable: true, direction, kinds, actions };
++    return buildSplitReport(actions, nationId, season, tier);
+ }
+ 
+ /** 購買情報：先扣款（失敗不給情報），再預演下一季並組報告。純函式，除扣款外無副作用 */
+@@ -221,16 +207,6 @@ export function buyIntel(input: IntelPreviewInput & { readonly nationId: string;
+     return { ok: true, cost: tier.cost, report: buildIntelReport(events, input.nationId, input.nextSeason, tier) };
+ }
+ 
+-/** 候選檔位（暫定、待裁，預設不用）：便宜只答有無動靜、中級給方向、高級給對象與件數 */
+-export const INTEL_PURCHASE_CANDIDATE: IntelPurchaseData = {
+-    currency: 'silver',
+-    tiers: [
+-        { id: 'rumor', cost: 25, accuracy: 0, presenceAccuracy: 0.95, detail: 'presence', nameKey: 'intel.tier.rumor' },
+-        { id: 'scout', cost: 60, accuracy: 0.9, presenceAccuracy: 0.95, detail: 'direction', nameKey: 'intel.tier.scout' },
+-        { id: 'spy', cost: 120, accuracy: 1, presenceAccuracy: 1, detail: 'targets', nameKey: 'intel.tier.spy' },
+-    ],
+-};
+-
+ /** 給 UI 用的檔位清單（已依價格排序） */
+ export function listIntelTiers(purchase: IntelPurchaseData = loadIntelPurchase()): readonly IntelTier[] {
+     return purchase.tiers;
+diff --git a/assets/scripts/core/systems/UltimateProgress.ts b/assets/scripts/core/systems/UltimateProgress.ts
+index 137cc64247884fa83ad4951043ebc71cd5c20c48..8ff73720bede74ae883952cd2bf9f5c2bab84436 100644
+--- a/assets/scripts/core/systems/UltimateProgress.ts
++++ b/assets/scripts/core/systems/UltimateProgress.ts
+@@ -48,3 +48,12 @@ export function ultimateProgressFromBattleRecord(record: BattleRecordLike | null
+         epicIncidents: milestones.filter((id) => EPIC_MILESTONE_IDS.includes(id)).length,
+     };
+ }
++
++/**
++ * 武將本人的五階奧義進度（PROG-2-0741）：舊頁、新頁、覺醒判定都呼叫這裡，三處讀到的數字一定相同。
++ * 沒有戰績（或戰績不是物件）時全部為 0。
++ */
++export function ultimateProgressOfGeneral(general: object | null | undefined): UltimateProgressInput {
++    const raw = (general as { battleRecord?: unknown } | null | undefined)?.battleRecord;
++    return ultimateProgressOf(ultimateProgressFromBattleRecord(raw && typeof raw === 'object' ? (raw as BattleRecordLike) : null));
++}
+diff --git a/assets/scripts/ui/components/GeneralListComposite.ts b/assets/scripts/ui/components/GeneralListComposite.ts
+index d26dce76264d1cdacea49df751df144ac4223603..78f2aaafb01436409a174f0337ba7793c70c3de6 100644
+--- a/assets/scripts/ui/components/GeneralListComposite.ts
++++ b/assets/scripts/ui/components/GeneralListComposite.ts
+@@ -123,6 +123,8 @@ const MAIN_CONTAINER_REL_PATH = 'MainContainer';
+ const LIST_PANEL_REL_PATH = 'MainContainer/ListPanel';
+ const LIST_REL_PATH = `${LIST_PANEL_REL_PATH}/DataList`;
+ const HEADER_ROW_REL_PATH = `${LIST_PANEL_REL_PATH}/ColumnHeaderRow`;
++const TITLE_REL_PATH = `${LIST_PANEL_REL_PATH}/Title`;
++const SORT_BACKS_REL_PATH = `${LIST_PANEL_REL_PATH}/SortButtonBacks`;
+ const CONTENT_REL_PATH = `${LIST_REL_PATH}/view/Content`;
+ const NPC_DIALOGUE_TOOLBAR_NAME = 'NpcDialogueDevToolbar';
+ const NPC_DIALOGUE_MENU_NAME = 'NpcDialogueKeywordMenu';
+@@ -974,6 +976,7 @@ export class GeneralListComposite extends CompositePanel {
+             const tops = this._chipShiftedTops(generalListTops(this._portrait, false));
+             this._setWidgetTop(HEADER_ROW_REL_PATH, tops.header);
+             this._setWidgetTop(LIST_REL_PATH, tops.list);
++            this._setChipShiftedHeaderParts(tops.header);
+             return;
+         }
+ 
+@@ -981,6 +984,14 @@ export class GeneralListComposite extends CompositePanel {
+         const devTops = this._chipShiftedTops(generalListTops(this._portrait, true));
+         this._setWidgetTop(HEADER_ROW_REL_PATH, devTops.header);
+         this._setWidgetTop(LIST_REL_PATH, devTops.list);
++        this._setChipShiftedHeaderParts(devTops.header);
++    }
++
++    /** 篩選列開啟時，標題（橫屏在名冊列內）與排序底板跟著欄頭列（已讓出後的 top）往下；關閉時不動 */
++    private _setChipShiftedHeaderParts(shiftedHeader: number): void {
++        if (!this.chipFilterEnabled) return;
++        this._setWidgetTop(TITLE_REL_PATH, shiftedHeader);
++        this._setWidgetTop(SORT_BACKS_REL_PATH, shiftedHeader);
+     }
+ 
+     /** 篩選列開啟時，欄頭列與名冊往下讓出一段；關閉時原樣回傳 */
+diff --git a/assets/scripts/ui/components/LordInteractionPanel.ts b/assets/scripts/ui/components/LordInteractionPanel.ts
+index 0d5497b8e4ad0bde7ee9a531482db058a6ef5598..6a14d99dad4df58447c0715c0f2b263558de6c84 100644
+--- a/assets/scripts/ui/components/LordInteractionPanel.ts
++++ b/assets/scripts/ui/components/LordInteractionPanel.ts
+@@ -1,5 +1,5 @@
+ // @spec-source → 天下大勢諸侯來訪；外觀 docs/ui-ux/ui-kit-interface.md (doc_other_4292)
+-import { _decorator, BlockInputEvents, Color, Component, Graphics, Node, Tween, tween, Vec3 } from 'cc';
++import { _decorator, BlockInputEvents, Color, Component, Graphics, Label, Node, Tween, tween, UITransform, Vec3 } from 'cc';
+ import { generalIdFromKey } from '../../core/systems/GeneralArtPaths';
+ import type { FloatLine, InteractionView } from '../core/LordInteractionController';
+ import { LORD_PANEL_CSS, lordFloats, lordPanelLayout, type LordFloats } from '../core/LordInteractionLayout';
+@@ -8,6 +8,7 @@ import { currentScreenCssScale } from '../core/ReadableText';
+ import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
+ import { UI_KIT } from '../kit/UiKitLogic';
+ import { uiHostInsets, uiHostSize, uiInk, uiLabel, uiLifetime, uiMaterial, uiNode, uiPlace, uiWrite } from '../kit/UiKitNodes';
++import { PageNodePool } from '../core/PageNodePool';
+ import { AvatarFrame } from './AvatarFrame';
+ import { MaterialPlate } from './MaterialPlate';
+ 
+@@ -40,6 +41,8 @@ export class LordInteractionPanel extends Component {
+     private _draw: () => void = () => undefined;
+     private _buttons: UiButtonHandle[] = [];
+     private _floats: ((count: number) => LordFloats) | null = null;
++    /** 數值飄字走共用節點池：飄完歸還重用，面板收掉時整池銷毀 */
++    private readonly _tags = new PageNodePool(() => this._makeTag());
+ 
+     public build(screen: Node): void {
+         const root = this.node;
+@@ -98,7 +101,7 @@ export class LordInteractionPanel extends Component {
+             }
+             this._buttons.forEach((button, i) => button.place(box.buttons[i].x, box.buttons[i].y, box.buttons[i].w, box.buttons[i].h));
+         };
+-        uiLifetime(screen, root, this._draw, () => { for (const button of this._buttons) button.destroy(); });
++        uiLifetime(screen, root, this._draw, () => { for (const button of this._buttons) button.destroy(); this._tags.clear(); });
+     }
+ 
+     public bindChoose(handler: (choiceId: string) => void): void {
+@@ -130,19 +133,30 @@ export class LordInteractionPanel extends Component {
+         if (spots.row) for (const button of this._buttons) button.node.active = false;
+         const px = (value: number): number => value / Math.max(0.01, currentScreenCssScale());
+         lines.forEach((line, index) => {
+-            const tag = uiNode(this.node, `float_${index}`);
++            const tag = this._tags.acquire(this.node);
++            tag.name = `float_${index}`;
+             const box = spots.tags[index];
+             uiPlace(tag, box);
+-            const plate = tag.addComponent(Graphics);
++            const plate = tag.getComponent(Graphics)!;
++            plate.clear();
+             plate.fillColor = new Color().fromHEX(line.positive ? FLOAT_GOOD : FLOAT_BAD);
+             plate.roundRect(-box.w / 2, -box.h / 2, box.w, box.h, box.h / 2);
+             plate.fill();
+-            const label = uiLabel(tag, 'Text');
++            const label = tag.getChildByName('Text')!.getComponent(Label)!;
+             uiWrite(label, line.text, { x: 0, y: 0, w: box.w - px(20), h: box.h }, UI_KIT.bodyFont);
+             label.color = Color.WHITE;
+             label.isBold = true;
+-            tween(tag).by(FLOAT_SECONDS, { position: new Vec3(0, spots.row ? 0 : px(40), 0) }).call(() => { if (tag.isValid) tag.destroy(); }).start();
+-            tag.once(Node.EventType.NODE_DESTROYED, () => Tween.stopAllByTarget(tag));
++            tween(tag).by(FLOAT_SECONDS, { position: new Vec3(0, spots.row ? 0 : px(40), 0) }).call(() => this._tags.release(tag)).start();
+         });
+     }
++
++    private _makeTag(): Node {
++        const tag = new Node('float');
++        tag.layer = this.node.layer;
++        tag.addComponent(UITransform);
++        tag.addComponent(Graphics);
++        uiLabel(tag, 'Text');
++        tag.once(Node.EventType.NODE_DESTROYED, () => Tween.stopAllByTarget(tag));
++        return tag;
++    }
+ }
+diff --git a/assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts b/assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts
+index a8a63734d6ec91a777bc365eec82327aaa80e712..1df7206e4881d47c957cf450731497c851d8c1a8 100644
+--- a/assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts
++++ b/assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts
+@@ -13,7 +13,7 @@ import { ChildPanelBase } from '../../core/ChildPanelBase';
+ import type { UISkinResolver } from '../../core/UISkinResolver';
+ import type { UITemplateBinder } from '../../core/UITemplateBinder';
+ import type { GeneralConfig, GeneralTacticSlotConfig, GeneralUltimateSlotConfig } from '../../../core/models/GeneralUnit';
+-import { ultimateProgressOf, type UltimateProgressSource } from '../../../core/systems/UltimateProgress';
++import { ultimateProgressOfGeneral } from '../../../core/systems/UltimateProgress';
+ import { ultimateActionView } from '../../core/UltimateActionView';
+ import { starUpMaterialOf } from '../../../core/systems/StarUpMaterial';
+ import {
+@@ -117,7 +117,7 @@ export class GeneralDetailSkillsChild extends ChildPanelBase {
+             isDescendant: false,
+             lineageSealRule: false,
+         });
+-        const action = ultimateActionView(cfg.bloodlineUltimate, ultimateProgressOf(cfg as UltimateProgressSource), (key) => this.t(key), starUp);
++        const action = ultimateActionView(cfg.bloodlineUltimate, ultimateProgressOfGeneral(cfg), (key) => this.t(key), starUp);
+         this._set(this._lUltimateAction, action.summary);
+         this._set(this._lUltimateAwaken, action.awakenLabel);
+         this._set(this._lUltimateRaise, action.raiseLabel);
+diff --git a/assets/scripts/ui/core/LordFixRules.ts b/assets/scripts/ui/core/LordFixRules.ts
+index c15981e0c52543416a802cf669b5e1d6d9e0e38a..d359be56bb2435b4eb0e58bf00c2dc735926be78 100644
+--- a/assets/scripts/ui/core/LordFixRules.ts
++++ b/assets/scripts/ui/core/LordFixRules.ts
+@@ -1,5 +1,5 @@
+ /**
+- * LordFixRules — 諸侯來訪選項寫回的修正候選（待裁，預設關）。
++ * LordFixRules — 諸侯來訪選項寫回（總PM 1228-1540 裁：用 write）。
+  * write：有寫入口的都真的寫入；hide：維持現行寫入範圍（金錢、糧草、邦交）。兩者都不重套換季時已生效的效果，
+  * 寫不進去的也不顯示飄字。
+  */
+@@ -9,12 +9,11 @@ import type { PlayerResourcePort } from './LordInteractionResources';
+ 
+ export type LordFixMode = 'write' | 'hide';
+ 
+-/** 預覽建置且網址帶 ?lordFix=write 或 ?lordFix=hide */
+-export function lordFixMode(preview: boolean = PREVIEW, search?: string): LordFixMode | undefined {
+-    if (!preview) return undefined;
++/** 預設 write；只有預覽建置能用 ?lordFix=hide 對照 */
++export function lordFixMode(preview: boolean = PREVIEW, search?: string): LordFixMode {
++    if (!preview) return 'write';
+     const query = search ?? (globalThis as { location?: { search?: string } }).location?.search ?? '';
+-    const m = /[?&]lordFix=(write|hide)(&|$)/.exec(query);
+-    return m ? (m[1] as LordFixMode) : undefined;
++    return /[?&]lordFix=hide(&|$)/.test(query) ? 'hide' : 'write';
+ }
+ 
+ interface LordExtraPort {
+@@ -23,7 +22,7 @@ interface LordExtraPort {
+     adjustCityMorale(delta: number): unknown;
+ }
+ 
+-/** 玩家兵力、名望、民心的寫入口：只有 write 模式才接上；預設與 hide 不給，維持現行不寫入 */
++/** 玩家兵力、名望、民心的寫入口：只有 write 模式才接上 */
+ export function lordExtraWrites(mode: LordFixMode | undefined, session: LordExtraPort): Pick<PlayerResourcePort, 'adjustTroops' | 'adjustFame' | 'adjustMorale'> {
+     if (mode !== 'write') return {};
+     return {
+diff --git a/assets/scripts/ui/core/LordInteractionController.ts b/assets/scripts/ui/core/LordInteractionController.ts
+index 65acf0b0865f819914ca89dfe8d057285025d5b3..963eb223ae70e9a628eaabb191b4db2196e44791 100644
+--- a/assets/scripts/ui/core/LordInteractionController.ts
++++ b/assets/scripts/ui/core/LordInteractionController.ts
+@@ -282,6 +282,12 @@ export class LordInteractionController {
+         return this.current ? normalizeChoices(this.current) : [];
+     }
+ 
++    /** 某件事按某個選項時要顯示的效果行（清單預覽與按下後的飄字共用） */
++    linesFor(event: LordInteractionEvent, choice: InteractionChoice): FloatLine[] {
++        if (this.fix) return lordEffectLines(planLordEffects(this.fix.mode, event.effects ?? [], choice.effects), this.nameOf, this.fix.tr);
++        return describeEffects([...(event.effects ?? []), ...choice.effects], this.nameOf);
++    }
++
+     choose(choiceId: string): ChoiceResult | null {
+         const choice = this.options.find((c) => c.id === choiceId);
+         const current = this.current;
+@@ -295,7 +301,7 @@ export class LordInteractionController {
+             table: this.table,
+             playerDelta: playerDeltaOf(effects),
+             nationDelta: effects.filter((e) => e.factionId !== 'player' && e.delta !== 0),
+-            lines: plan && this.fix ? lordEffectLines(plan, this.nameOf, this.fix.tr) : describeEffects(effects, this.nameOf),
++            lines: this.linesFor(current, choice),
+             reaction,
+             next: this.queue.advance(),
+         };
+diff --git a/assets/scripts/ui/core/LordInteractionFlow.ts b/assets/scripts/ui/core/LordInteractionFlow.ts
+index a5f5b7e6a3de6a7b55bd645bc93d0ecb7397ac34..fdc437b374f09866109ef0a2aa71bd2b87a476b5 100644
+--- a/assets/scripts/ui/core/LordInteractionFlow.ts
++++ b/assets/scripts/ui/core/LordInteractionFlow.ts
+@@ -13,7 +13,6 @@ import {
+ import {
+     LordInteractionController,
+     buildInteractionView,
+-    describeEffects,
+     normalizeChoices,
+     type FactionStatTable,
+     type FloatLine,
+@@ -143,7 +142,7 @@ export class LordInteractionFlow {
+     public upcoming(): UpcomingVisit[] {
+         return this.controller.pendingEvents.map((event) => ({
+             view: buildInteractionView(event, this.deps.profileOf(event.actorFactionId), this.deps.t),
+-            effects: normalizeChoices(event).map((c) => describeEffects([...(event.effects ?? []), ...c.effects], this.deps.nameOf)),
++            effects: normalizeChoices(event).map((c) => this.controller.linesFor(event, c)),
+         }));
+     }
+ 
+diff --git a/assets/scripts/ui/coreux/IntelPurchaseModel.ts b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+index 60dd39af99ede16db25c53dc9fc70439fa3d0e02..1dffd5d511fbf41a6fac18650f0074a0b62d487b 100644
+--- a/assets/scripts/ui/coreux/IntelPurchaseModel.ts
++++ b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+@@ -1,8 +1,8 @@
+ // @spec-source → 情報購買（PROG-2-11359）；外交頁入口
+-/** IntelPurchaseModel — 打聽消息的流程（純 TS）。預設關；價格只用 intel-purchase.json（暫定值，待數值企劃確認）。 */
++/** IntelPurchaseModel — 打聽消息的流程（純 TS）。入口預設關；價格只用 intel-purchase.json。 */
+ import { PREVIEW } from 'cc/env';
+ import { plantFalseIntel, type FalseIntelResult } from '../../core/systems/FalseIntelService';
+-import { addsIntel, buyIntel, intelText, listIntelTiers, type IntelMemo, type IntelPurchaseData, type IntelReport, type IntelTier } from '../../core/systems/IntelService';
++import { addsIntel, buyIntel, intelText, listIntelTiers, type IntelMemo, type IntelReport, type IntelTier } from '../../core/systems/IntelService';
+ import type { NationState } from '../../core/systems/RivalNations';
+ import type { WorldStageSave } from '../../core/systems/WorldStageTypes';
+ 
+@@ -30,13 +30,6 @@ export interface FalseIntelPort {
+     random: () => number;
+ }
+ 
+-/** 預覽建置且網址帶 ?intelPrice=v2 才用候選檔位 */
+-export function candidatePriceFlagged(preview: boolean = PREVIEW, search?: string): boolean {
+-    if (!preview) return false;
+-    const query = search ?? (globalThis as { location?: { search?: string } }).location?.search ?? '';
+-    return /[?&]intelPrice=v2(&|$)/.test(query);
+-}
+-
+ /** 情報呼應（內政提醒、外交標記）：預覽建置且網址帶 ?intelEcho=1 */
+ export function intelEchoFlagged(preview: boolean = PREVIEW, search?: string): boolean {
+     if (!preview) return false;
+@@ -45,12 +38,12 @@ export function intelEchoFlagged(preview: boolean = PREVIEW, search?: string): b
+ }
+ 
+ export interface IntelShopPort {
+-    /** 給了就用候選檔位；沒給用資料檔 */
+-    purchase?: IntelPurchaseData;
+     /** 翻譯（鍵＋繁中後備） */
+     tr: (key: string, zhTW: string, ...args: string[]) => string;
+     /** 本季打聽過的內容（鍵「季|勢力」） */
+     bought: Map<string, IntelMemo>;
++    /** 扣款到記帳之間壓住存檔，放行時一次寫入；沒給就不壓 */
++    hold?: () => () => Promise<void>;
+     /** 沒給就沒有假消息 */
+     falseIntel?: FalseIntelPort;
+     /** 目前銀兩 */
+@@ -86,7 +79,7 @@ export interface IntelOffer {
+ 
+ /** 沒買過：三檔原價；買過：那一檔免費重看，更高的檔位只補差額，低的不列 */
+ export function intelOffers(port: IntelShopPort, nationId: string): IntelOffer[] {
+-    const tiers = listIntelTiers(port.purchase);
++    const tiers = listIntelTiers();
+     const memo = port.bought.get(memoKey(port, nationId));
+     const owned = memo ? tiers.findIndex((t) => t.id === memo.tierId) : -1;
+     if (owned < 0) return tiers.map((tier) => ({ tier, due: tier.cost }));
+@@ -113,10 +106,15 @@ export function canPlant(port: IntelShopPort, nations: readonly NationState[], n
+ 
+ export async function plantRumor(port: IntelShopPort, nations: readonly NationState[], nationId: string): Promise<'ok' | 'no_silver' | 'unavailable'> {
+     if (!canPlant(port, nations, nationId)) return 'unavailable';
+-    if (!(await port.pay(FALSE_INTEL_TUNING.cost))) return 'no_silver';
+-    const result = plant(port, nations, nationId, port.falseIntel!.random);
+-    if (result) port.falseIntel!.planted.set(nationId, result);
+-    return 'ok';
++    const release = port.hold?.();
++    try {
++        if (!(await port.pay(FALSE_INTEL_TUNING.cost))) return 'no_silver';
++        const result = plant(port, nations, nationId, port.falseIntel!.random);
++        if (result) port.falseIntel!.planted.set(nationId, result);
++        return 'ok';
++    } finally {
++        await release?.();
++    }
+ }
+ 
+ export interface IntelShortcuts {
+@@ -147,7 +145,7 @@ export async function purchaseIntel(
+     // 買過更高或同一檔：免費重看
+     if (memo && (!offer || offer.due <= 0)) return { ok: true, lines: memo.lines };
+     const result = buyIntel({
+-        nationId, tierId, wallet: { spend: () => true }, nextSeason: port.nextSeason(), nations, nationNames: names, save: port.save(), purchase: port.purchase,
++        nationId, tierId, wallet: { spend: () => true }, nextSeason: port.nextSeason(), nations, nationNames: names, save: port.save(),
+     });
+     if (!offer || !result.ok) return { ok: false, reason: 'unavailable' };
+     // 補差額卻沒有比已知多就不收錢
+@@ -156,7 +154,7 @@ export async function purchaseIntel(
+     let { tier, due } = offer;
+     let report = result.report;
+     let note = '';
+-    const cheap = listIntelTiers(port.purchase).find((t) => t.detail === 'presence');
++    const cheap = listIntelTiers().find((t) => t.detail === 'presence');
+     if (!memo && cheap && tier.detail === 'direction' && report.direction === 'moving') {
+         tier = cheap;
+         due = cheap.cost;
+@@ -167,6 +165,7 @@ export async function purchaseIntel(
+     paying.set(port.bought, busy);
+     if (busy.has(key)) return { ok: false, reason: 'unavailable' };
+     busy.add(key);
++    const release = port.hold?.();
+     try {
+         if (!(await port.pay(due))) return { ok: false, reason: 'no_silver' };
+         const own = reportLines(port, report, tier, names);
+@@ -178,16 +177,17 @@ export async function purchaseIntel(
+         return { ok: true, lines };
+     } finally {
+         busy.delete(key);
++        await release?.();
+     }
+ }
+ 
+-/** 資料檔檔位用 intelLines；候選檔位多「有動靜」與件數兩句 */
++/** intelLines 之外多「有動靜」與件數兩句 */
+ function reportLines(port: IntelShopPort, report: IntelReport, tier: IntelTier, names: Readonly<Record<string, string>>): string[] {
+     if (report.direction === 'moving') {
+         return [intelText('intel.season', port.locale()).replace('{season}', String(report.season)), port.tr('ui.intel.dir_moving', '下一季會有動靜')];
+     }
+     const lines = intelLines(report, tier, names, port.locale());
+-    if (port.purchase && report.actions?.length) lines.push(port.tr('ui.intel.scale', '這一季共 {0} 件動作', String(report.actions.length)));
++    if (report.actions?.length) lines.push(port.tr('ui.intel.scale', '這一季共 {0} 件動作', String(report.actions.length)));
+     return lines;
+ }
+ 
+diff --git a/assets/scripts/ui/coreux/KeepsakeShelf.ts b/assets/scripts/ui/coreux/KeepsakeShelf.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..c58aa634796b59965fd78974bb0ba02deff65e26
+--- /dev/null
++++ b/assets/scripts/ui/coreux/KeepsakeShelf.ts
+@@ -0,0 +1,113 @@
++/**
++ * KeepsakeShelf — 信物收藏庫第一版的 7 件（預覽版 ?keepsake=1，預設關）。
++ *
++ * 只讀現有資料現算，不寫存檔。因此人不在、盟約沒了會變回未得；「不收回」「重新開始保留」要等存放方式裁定。
++ * 哪 7 件是暫定（規格 1226 第二部裡現有資料推得出的），換件改 SHELF 即可。
++ */
++import { Node } from 'cc';
++import { mountUiPopup } from '../kit/UiPopup';
++import { mountUiButton } from '../kit/UiButton';
++import { uiHostInsets, uiHostSize, uiInk, uiLabel, uiLifetime, uiMaterial, uiNode, uiPx, uiWrite } from '../kit/UiKitNodes';
++import { uxText, type UxLookup } from './UxText';
++
++export interface KeepsakeFacts {
++    readonly anyWin: boolean;
++    /** 結過義（含後來割袍的） */
++    readonly sworn: boolean;
++    /** 最近一次結業的評級；沒結業過是 null */
++    readonly grade: string | null;
++    readonly outing: boolean;
++    readonly worked: boolean;
++    readonly traded: boolean;
++}
++
++/** 缺料表（docs/reports/keepsake-gaps.md ④）的 7 件單次事件；半數／集滿先不顯示 */
++export const SHELF: readonly { readonly id: string; readonly owned: (f: KeepsakeFacts) => boolean }[] = [
++    { id: 'sworn_book', owned: (f) => f.sworn },
++    { id: 'first_win', owned: (f) => f.anyWin },
++    { id: 'graduate_cap', owned: (f) => f.grade !== null },
++    { id: 'top_list', owned: (f) => f.grade === 'S' || f.grade === 'A' },
++    { id: 'village_tag', owned: (f) => f.outing },
++    { id: 'apron', owned: (f) => f.worked },
++    { id: 'first_coin', owned: (f) => f.traded },
++];
++
++export function keepsakeShelfEnabled(preview: boolean, search = ''): boolean {
++    return preview && /[?&]keepsake=1(&|$)/.test(search);
++}
++
++export const KEEPSAKE_ZH: Readonly<Record<string, string>> = {
++    'ui.keepsake.title': '信物收藏（{0}／{1}）',
++    'ui.keepsake.note': '試看版：照目前的紀錄顯示，還不會保存。',
++    'ui.keepsake.ok': '收好了',
++    'ui.keepsake.entry': '收藏 {0}/{1}',
++    'ui.keepsake.owned': '已得 ◆ {0}',
++    'ui.keepsake.locked': '未得 ◇ {0}：{1}',
++    'ui.keepsake.sworn_book.name': '金蘭譜',
++    'ui.keepsake.sworn_book.how': '有人結義',
++    'ui.keepsake.first_win.name': '首捷戰旗',
++    'ui.keepsake.first_win.how': '打一場勝仗',
++    'ui.keepsake.graduate_cap.name': '結業冠帶',
++    'ui.keepsake.graduate_cap.how': '第一次結業',
++    'ui.keepsake.top_list.name': '甲等榜文',
++    'ui.keepsake.top_list.how': '結業拿甲以上',
++    'ui.keepsake.village_tag.name': '里正木牌',
++    'ui.keepsake.village_tag.how': '第一次出巡',
++    'ui.keepsake.apron.name': '粗布圍裙',
++    'ui.keepsake.apron.how': '第一次打工',
++    'ui.keepsake.first_coin.name': '第一枚市錢',
++    'ui.keepsake.first_coin.how': '第一次市集買賣',
++};
++
++export function keepsakeShelfText(facts: KeepsakeFacts, lookup?: UxLookup): { title: string; body: string } {
++    const t = uxText(KEEPSAKE_ZH, lookup);
++    const lines = SHELF.map((item) => {
++        const name = t(`ui.keepsake.${item.id}.name`);
++        return item.owned(facts) ? t('ui.keepsake.owned', name) : t('ui.keepsake.locked', name, t(`ui.keepsake.${item.id}.how`));
++    });
++    const got = SHELF.filter((item) => item.owned(facts)).length;
++    return { title: t('ui.keepsake.title', String(got), String(SHELF.length)), body: [...lines, t('ui.keepsake.note')].join('\n') };
++}
++
++/** 大廳左緣的入口鈕（排在「天下大勢」鈕下面）；每次打開都照當下紀錄重算 */
++export function mountKeepsakeEntry(hall: Node, popupParent: Node, facts: () => KeepsakeFacts, lookup?: UxLookup): void {
++    if (hall.getChildByName('KeepsakeEntry')) return;
++    const t = uxText(KEEPSAKE_ZH, lookup);
++    const root = uiNode(hall, 'KeepsakeEntry');
++    const got = (): number => { const now = facts(); return SHELF.filter((item) => item.owned(now)).length; };
++    const button = mountUiButton(root, { id: 'lobby.keepsake', role: 'secondary', text: { literal: t('ui.keepsake.entry', String(got()), String(SHELF.length)) } },
++        (event) => { if (event.type === 'press') openKeepsakeShelf(popupParent, facts(), lookup); });
++    const draw = (): void => {
++        const size = uiHostSize(hall);
++        if (size.width <= 0) return;
++        const w = uiPx(96);
++        button.place(-size.width / 2 + uiHostInsets(hall).left + uiPx(8) + w / 2, size.height * 0.12 - uiPx(52), w, uiPx(44));
++    };
++    uiLifetime(hall, root, draw, () => button.destroy());
++    draw();
++}
++
++export function openKeepsakeShelf(host: Node, facts: KeepsakeFacts, lookup?: UxLookup): void {
++    const t = uxText(KEEPSAKE_ZH, lookup);
++    const view = keepsakeShelfText(facts, lookup);
++    let body: Node | null = null;
++    const popup = mountUiPopup(host, {
++        key: 'keepsake_shelf', size: 'full', title: { literal: view.title },
++        buttons: [{ id: 'keepsake.ok', role: 'primary', text: { literal: t('ui.keepsake.ok') } }],
++        close: { corner: true, mask: false },
++    }, (event) => {
++        if (event.type === 'relayout') draw(event.width, event.height);
++        else if (event.type === 'close' || (event.type === 'press' && event.id === 'keepsake.ok')) popup.destroy();
++    });
++    function draw(width: number, height: number): void {
++        body?.destroy();
++        body = uiNode(popup.content, 'Body');
++        const label = uiLabel(body, 'Text');
++        uiWrite(label, view.body, { x: 0, y: 0, w: width, h: height }, 17, true);
++        uiInk(label, uiMaterial(popup.node), false);
++    }
++    // 同鍵已開著時拿到原本那個，內容不重掛
++    if (popup.content.getChildByName('Body')) return;
++    const size = popup.contentSize();
++    draw(size.width, size.height);
++}
+diff --git a/assets/scripts/ui/general-detail/GeneralDetailModel.ts b/assets/scripts/ui/general-detail/GeneralDetailModel.ts
+index 81fa9efba23093b10ca6618671e7893683916773..37b8eee034f0f63bff5fa192321514982399854a 100644
+--- a/assets/scripts/ui/general-detail/GeneralDetailModel.ts
++++ b/assets/scripts/ui/general-detail/GeneralDetailModel.ts
+@@ -26,9 +26,9 @@ import type { DynamicRelation } from '../../core/systems/KinRelation';
+ import { buildRelationGraph } from '../../core/systems/RelationGraph';
+ import { sortRelationGraph } from '../../core/systems/RelationGraphStyle';
+ import { withInheritedUltimates } from '../../core/systems/UltimateSlotUnlock';
+-import { ultimateProgressFromBattleRecord, ultimateProgressOf } from '../../core/systems/UltimateProgress';
++import { ultimateProgressOfGeneral } from '../../core/systems/UltimateProgress';
+ import type { CanonicalTacticDefinition, CanonicalUltimateDefinition } from '../../shared/SkillRuntimeContract';
+-import { battleRecordOf, buildGeneralDetailIdentity } from '../components/GeneralDetailOverviewMapper';
++import { buildGeneralDetailIdentity } from '../components/GeneralDetailOverviewMapper';
+ import { bloodlineVignetteViewOf } from '../core/BloodlineVignetteText';
+ import { commercialDisplayTier, pullResultRarityLabel } from '../core/GachaResultRanking';
+ import { powerScoreOf, statPowerOf, STAT_POWER_KEYS } from '../../shared/StatPower';
+@@ -110,7 +110,7 @@ const gameText = (ctx: GeneralDetailContext, key: string | undefined): string =>
+ const grouped = (value: number): string => Math.floor(value).toLocaleString('en-US');
+ 
+ /** 和 GameSession.awakenBloodlineUltimate 同一個來源，畫面寫夠了就一定點得亮 */
+-const progressOf = (general: GeneralConfig) => ultimateProgressOf(ultimateProgressFromBattleRecord(battleRecordOf(general)));
++const progressOf = (general: GeneralConfig) => ultimateProgressOfGeneral(general);
+ 
+ export function buildHead(ctx: GeneralDetailContext): HeadView {
+     const who = buildGeneralDetailIdentity(ctx.general, null);
+diff --git a/assets/scripts/ui/life/LifeGranaryModel.ts b/assets/scripts/ui/life/LifeGranaryModel.ts
+index ac5e635cd34a3f34bb2d224e5a7d7ff48fc539ee..c2e1e68a34011b7aaab1e61be2349a4cbfbd0895 100644
+--- a/assets/scripts/ui/life/LifeGranaryModel.ts
++++ b/assets/scripts/ui/life/LifeGranaryModel.ts
+@@ -7,12 +7,23 @@
+  */
+ import { withSavesHeld } from '../../core/systems/SavesHeld';
+ import { foodGrainRateFor } from '../../core/economy/FoodGrainRecord';
++import { consignSilverOf } from '../../core/economy/PlayerMarketListing';
+ import {
+     DEFAULT_LIFE_GOODS, DEFAULT_PRODUCT_STOCK_CONFIG, productItemIdOf, refundConsumedItems, resolveFoodDispositions,
+ } from '../../core/economy/LifeProductStock';
+ 
+-/** 功能開關：預設關，入口不出現 */
+-export const LIFE_GRANARY_ENABLED: boolean = false;
++/** 功能開關：使用者裁定預設開 */
++export const LIFE_GRANARY_ENABLED: boolean = true;
++
++/** 本季換糧額度（GameSession 提供，記在存檔既有的生活技能每季次數表） */
++export interface GranaryQuotaHost {
++    /** 本季還可換得的糧 */
++    granaryGrainLeft(): number;
++    /** 記一筆本季已換糧量；負數為退回 */
++    addGranaryGrain(delta: number): void;
++    /** 換成功後留一筆武將日誌（每季一筆） */
++    noteGranaryExchange?(grain: number): void;
++}
+ 
+ export interface GranaryApiPort {
+     cmd<T>(name: string, args: unknown): Promise<{ ok: boolean; result?: T; errorCode?: string }>;
+@@ -23,6 +34,8 @@ export interface GranaryStore {
+     cap: number;
+     /** 目前季序 1～4（春夏秋冬） */
+     season: number;
++    /** 本季還可換得的糧 */
++    seasonLeft: number;
+ }
+ 
+ export interface GranaryRowView {
+@@ -31,8 +44,10 @@ export interface GranaryRowView {
+     zhName: string;
+     count: number;
+     rate: number;
+-    /** 糧倉剩餘空間內最多可換幾件（不超過持有） */
++    /** 糧倉剩餘空間與本季額度內最多可換幾件（不超過持有） */
+     maxCount: number;
++    /** 看市集上架的單價（銀兩／件，與上架面板同一算法）；有人買才拿得到 */
++    listSilver: number;
+ }
+ 
+ export function granaryMaxCount(count: number, rate: number, food: number, cap: number): number {
+@@ -52,7 +67,8 @@ export async function loadGranaryRows(api: GranaryApiPort, store: GranaryStore):
+         if (count <= 0) continue;
+         rows.push({
+             goodId: good.id, itemId, zhName: good.name?.['zh-TW'] ?? itemId, count, rate,
+-            maxCount: granaryMaxCount(count, rate, store.food, store.cap),
++            maxCount: granaryMaxCount(count, rate, store.food, Math.min(store.cap, store.food + store.seasonLeft)),
++            listSilver: consignSilverOf(good.basePrice),
+         });
+     }
+     return rows;
+@@ -60,31 +76,39 @@ export async function loadGranaryRows(api: GranaryApiPort, store: GranaryStore):
+ 
+ export type GranaryExchangeResult =
+     | { ok: true; exchanged: number; grain: number }
+-    | { ok: false; reason: 'bad-amount' | 'no-room' | 'consume-failed' | 'grant-failed' };
++    | { ok: false; reason: 'bad-amount' | 'no-room' | 'season-cap' | 'consume-failed' | 'grant-failed' };
+ 
+ /**
+  * 先扣成品、再入糧；入糧失敗就把成品退回。放不下時整筆不做，不讓玩家白扣。
+- * host（GameSession）有 holdActionSaves 時整段壓住存檔，扣和給落在同一筆寫檔。
++ * 超過本季額度整筆不做。host（GameSession）有 holdActionSaves 時整段壓住存檔，扣、給、記額度落在同一筆寫檔。
+  */
+ export async function exchangeGranaryFood(
+     api: GranaryApiPort,
+     store: GranaryStore,
+     row: Pick<GranaryRowView, 'itemId' | 'rate'>,
+     count: number,
+-    host: object = {},
++    host: GranaryQuotaHost,
+ ): Promise<GranaryExchangeResult> {
+     if (!Number.isInteger(count) || count <= 0) return { ok: false, reason: 'bad-amount' };
+     const grain = count * row.rate;
+     if (grain > store.cap - store.food) return { ok: false, reason: 'no-room' };
+     return withSavesHeld(host, async (): Promise<GranaryExchangeResult> => {
++        if (grain > host.granaryGrainLeft()) return { ok: false, reason: 'season-cap' };
++        // 先佔額度再扣貨：同時兩筆呼叫也不會超過上限；任一步失敗就退回
++        host.addGranaryGrain(grain);
+         const consumed = await api.cmd('item.consume', { itemId: row.itemId, qty: count, sink: 'GRANARY_FOOD_TO_GRAIN' });
+-        if (!consumed.ok) return { ok: false, reason: 'consume-failed' };
++        if (!consumed.ok) {
++            host.addGranaryGrain(-grain);
++            return { ok: false, reason: 'consume-failed' };
++        }
+         const granted = await api.cmd('grain.grant', { amount: grain, reason: 'granary-exchange' });
+         if (!granted.ok) {
++            host.addGranaryGrain(-grain);
+             const lost = await refundConsumedItems(api, [{ itemId: row.itemId, count }], 'granary-exchange');
+             if (lost.length > 0) console.warn('[LifeGranary] refund failed, items not restored: ' + JSON.stringify(lost));
+             return { ok: false, reason: 'grant-failed' };
+         }
++        host.noteGranaryExchange?.(grain);
+         return { ok: true, exchanged: count, grain };
+     });
+ }
+diff --git a/assets/scripts/ui/life/LifeShopEntryKinds.ts b/assets/scripts/ui/life/LifeShopEntryKinds.ts
+index 4e7e8d7c370215f119eba5ec9582f2c2c1bac027..f16674f2b20df56f13afbcc4b3d5aaad4fff7e8d 100644
+--- a/assets/scripts/ui/life/LifeShopEntryKinds.ts
++++ b/assets/scripts/ui/life/LifeShopEntryKinds.ts
+@@ -29,6 +29,7 @@ export const SHOP_ROSTER_PAGE_SIZE = 4;
+ /** 入口附圖（既有素材）；play 用店的玩法圖示、look 用店景，不在這張表裡 */
+ export const SHOP_ENTRY_ICON: Readonly<Record<string, string>> = {
+     market_sell: 'life/skill-art/street_stall',
++    granary: 'life/skill-art/farming',
+     listing_board: 'life/skill-art/calligraphy',
+     consume: 'life/skill-art/noodles',
+     cooking: 'life/skill-art/cooking_brew',
+diff --git a/assets/scripts/ui/life/cocos/LifeGranaryPanel.ts b/assets/scripts/ui/life/cocos/LifeGranaryPanel.ts
+index a750898761a5b063a39826ccc91d943c4d2c52b2..b3405244cf73f12321a4d171c8add5ff10235b04 100644
+--- a/assets/scripts/ui/life/cocos/LifeGranaryPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifeGranaryPanel.ts
+@@ -16,7 +16,7 @@ const text = (key: string, zhTW: string, ...args: string[]): UiText => ({ key: `
+ function store(): GranaryStore {
+     const session = services().session;
+     const { food, foodCap } = session.military;
+-    return { food, cap: foodCap, season: session.gameTime.currentSeason };
++    return { food, cap: foodCap, season: session.gameTime.currentSeason, seasonLeft: session.granaryGrainLeft() };
+ }
+ 
+ export function openLifeGranary(parent: Node): void {
+@@ -44,24 +44,36 @@ export function openLifeGranary(parent: Node): void {
+         for (const child of [...popup.content.children]) child.destroy();
+         const { width, height } = popup.contentSize();
+         const head = uiPx(UI_KIT.bodyFont * 1.8);
+-        const { food, cap } = store();
+-        line(popup.content, 'Food', text('food', '府庫糧草 {0}／{1}', String(food), String(cap)), 0, height / 2 - head / 2, width, head);
++        const { food, cap, seasonLeft } = store();
++        line(popup.content, 'Food', text('foodleft', '府庫糧草 {0}／{1}（空位 {2}），本季還可換 {3} 糧', String(food), String(cap), String(Math.max(0, cap - food)), String(seasonLeft)), 0, height / 2 - head / 2, width, head);
+         const note = message ?? (rows.length === 0 ? text('empty', '庫房沒有可換糧草的食物成品。') : null);
+         if (note) line(popup.content, 'Note', note, 0, height / 2 - head * 1.5, width, head);
++        // 換或留的依據：只講程式裡真的會發生的事（換季自動換糧、超過上限的糧會流失、可賣銀兩）
++        const space = Math.max(0, cap - food);
++        const stock = rows.reduce((sum, row) => sum + row.count * row.rate, 0);
++        if (rows.length > 0) {
++            line(popup.content, 'Hint', text('keep', '留著可上架（有人買才成交）或欠薪時安撫武將；季末仍在庫房的自動換糧。'), 0, height / 2 - head * 2.5, width, head);
++            if (stock > space) line(popup.content, 'Waste', text('waste', '庫存全換是 {0} 糧，空位只有 {1}；換季時仍放不下的糧會流失。', String(stock), String(space)), 0, height / 2 - head * 3.5, width, head);
++        }
+         const list = uiScroll(popup.content, 'List');
+-        const rowH = uiPx(UI_KIT.touch + UI_KIT.gap);
+-        const listH = Math.max(0, height - head * 2);
+-        uiScrollSize(list, { x: 0, y: -head, w: width, h: listH }, rowH * rows.length);
++        const rowH = uiPx(Math.max(UI_KIT.touch, UI_KIT.bodyFont * 3.2) + UI_KIT.gap);
++        const listH = Math.max(0, height - head * 4);
++        uiScrollSize(list, { x: 0, y: -head * 2, w: width, h: listH }, rowH * rows.length);
+         const btnW = width * 0.18;
+         rows.forEach((row, i) => {
+             const y = -rowH * (i + 0.5);
+             const name: UiText = { key: `item.name.${row.itemId}`, zhTW: row.zhName };
+             line(list.content, `Name${i}`, name, -width * 0.36, y, width * 0.28, rowH);
+-            line(list.content, `Info${i}`, text('row', '持有 {0}，每件換 {1} 糧', String(row.count), String(row.rate)), -width * 0.04, y, width * 0.34, rowH);
++            line(list.content, `Info${i}`, text('row', '持有 {0}，每件換 {1} 糧', String(row.count), String(row.rate)), -width * 0.04, y + rowH * 0.22, width * 0.34, rowH * 0.45);
++            const price = text('listing', '上架看市集：每件 {0} 銀兩', String(row.listSilver));
++            line(list.content, `Sell${i}`, price, -width * 0.04, y - rowH * 0.22, width * 0.34, rowH * 0.45);
+             const mount = (id: 'one' | 'all', label: UiText, count: number, x: number): void => {
+                 const button = mountUiButton(list.content, {
+                     id: `granary.${id}`, role: id === 'one' ? 'secondary' : 'primary', text: label,
+-                    state: row.maxCount >= 1 ? { kind: 'normal' } : { kind: 'disabled', reason: text('full', '府庫糧草放不下了。') },
++                    state: row.maxCount >= 1 ? { kind: 'normal' } : {
++                        kind: 'disabled',
++                        reason: row.rate > seasonLeft ? text('quota', '本季換糧額度不夠了。') : text('full', '府庫糧草放不下了。'),
++                    },
+                 }, (event) => {
+                     if (event.type === 'press') void exchange(row, count);
+                     if (event.type === 'blocked' && event.reason) { message = event.reason; draw(); }
+@@ -86,7 +98,8 @@ export function openLifeGranary(parent: Node): void {
+             const out = await exchangeGranaryFood(services().api, store(), row, count, services().session);
+             message = out.ok
+                 ? text('done', '換了 {0} 件，得糧草 {1}。', String(out.exchanged), String(out.grain))
+-                : out.reason === 'no-room' ? text('full', '府庫糧草放不下了。') : text('failed', '兌換沒成功。');
++                : out.reason === 'no-room' ? text('full', '府庫糧草放不下了。')
++                : out.reason === 'season-cap' ? text('quota', '本季換糧額度不夠了。') : text('failed', '兌換沒成功。');
+             const session = services().session;
+             if (out.ok && session.hasSaveService) await session.save().catch((error) => console.warn('[LifeGranary] save failed', error));
+             await refresh();
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index d1f0a2a7fec4d7c60e0d8bdd0f5c9aa51a1c67ce..861fb1f03c22b44836555cc5e2a6d6174ccfbafd 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -121,6 +121,8 @@ import { percentStatOf } from '../../core/systems/StatLayers';
+ import { LifeProtoEntry } from '../life/cocos/LifeProtoEntry';
+ import { watchSkyDay } from '../life/SkyDayWatch';
+ import { idleHintEnabled, lastCampaignSeason, offerIdleHint, otherHintActive } from '../coreux/IdleHint';
++import { keepsakeShelfEnabled, mountKeepsakeEntry } from '../coreux/KeepsakeShelf';
++import { PLAYER_SELLER_ID } from '../../core/economy/PlayerMarketListing';
+ import { PROPOSAL_REPLY_HINT } from '../../core/systems/RivalPlayerEvents';
+ import { pendingRivalProposal } from '../../core/systems/RivalProposals';
+ import { rivalProposalCard } from '../core/RivalProposalCardModel';
+@@ -4557,7 +4559,7 @@ export class LobbyScene extends Component {
+                 adjustFood: (delta) => { services().session.adjustFood(delta); },
+                 ...lordExtraWrites(lordFixMode(), services().session),
+             }, () => services().session.holdActionSaves()),
+-            ...(lordFixMode() ? { fix: { mode: lordFixMode()!, tr: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args) } } : {}),
++            fix: { mode: lordFixMode(), tr: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args) },
+             applyNationDelta: (factionId, stat, delta) => {
+                 const session = services().session;
+                 const write = lordFixMode() === 'write' ? applyNationEffectToWorld : applyNationDeltaToWorld;
+@@ -4614,6 +4616,23 @@ export class LobbyScene extends Component {
+         }, (key, ...args) => services().i18n.t(key, ...args));
+     }
+ 
++    /** ?keepsake=1（僅預覽版）：大廳的信物收藏入口（只讀） */
++    private _mountKeepsakeEntry(hall: Node): void {
++        if (!keepsakeShelfEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search)) return;
++        mountKeepsakeEntry(hall, this.node, () => {
++            const session = services().session;
++            return {
++                anyWin: session.roster.some((g) => ((g as { battleRecord?: { wins?: number } }).battleRecord?.wins ?? 0) > 0),
++                sworn: session.swornState().pacts.length > 0,
++                grade: session.lastAcademyGraduate?.grade ?? null,
++                outing: session.hasOutingRecord,
++                worked: Object.keys(session.lifeWorkQuota.counts).length > 0,
++                traded: session.groceryMarket.log.length > 0
++                    || session.marketListings.some((l) => l.buyerId === PLAYER_SELLER_ID || (l.sellerId === PLAYER_SELLER_ID && l.settledAt !== null)),
++            };
++        }, (key, ...args) => services().i18n.t(key, ...args));
++    }
++
+     /** 開場商品：有別的窗開著就排隊 */
+     private _openOpeningOffer(): void {
+         const popup = this._wishOffer?.openingOfferPopup;
+@@ -7089,6 +7108,7 @@ export class LobbyScene extends Component {
+         const host = await this._mountPreviewScreenHost('LobbyHallHost', 'lobby-hall-screen');
+         this._lobbyHallHost = host;
+         mountWorldDigestEntry(host.node, this.node, () => services().session);
++        this._mountKeepsakeEntry(host.node);
+         // 大廳底欄與城池底欄同一套分類：點了展開城池子選單（轉蛋等入口都在裡面），不再各自直達單一功能
+         const dockCategory: Record<LobbyHallDockId, LobbyCategoryId> = {
+             sortie: 'sortie', generals: 'generals', domestic: 'domestic', training: 'nurture', shop: 'shop',
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+index 97834554b7464b395683c02d27279b0fbec8b59f..38d21a3a5b412d098588d417671c8217d6737da4 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+@@ -6,9 +6,8 @@
+  * 取消、被擋、宣戰都不記；舊外交控制器不再掛在大廳，所以不會重複記。
+  */
+ import { services } from '../../../core/managers/ServiceLoader';
+-import { INTEL_PURCHASE_CANDIDATE } from '../../../core/systems/IntelService';
+ import { intelEchoes } from '../../../core/systems/IntelEcho';
+-import { candidatePriceFlagged, intelEchoFlagged, falseIntelFlagged, intelForecastFlagged, type IntelShopPort } from '../../coreux/IntelPurchaseModel';
++import { intelEchoFlagged, falseIntelFlagged, intelForecastFlagged, type IntelShopPort } from '../../coreux/IntelPurchaseModel';
+ import { PREVIEW } from 'cc/env';
+ import { moraleUnrestViewOf, moraleWarnMode } from '../../../core/systems/MoraleUnrestWarning';
+ import unrestRule from '../../../../resources/data/morale-unrest-warning.json';
+@@ -120,9 +119,9 @@ export function diplomacyHostOf(ctx: LobbyRivalContext, openCampaign: (nationId:
+ 
+ function intelPortOf(s: () => GameSession): IntelShopPort {
+     return {
+-        ...(candidatePriceFlagged() ? { purchase: INTEL_PURCHASE_CANDIDATE } : {}),
+         tr: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
+         bought: s().intelMemo,
++        hold: () => s().holdActionSaves(),
+         ...(falseIntelFlagged() ? { falseIntel: { unlocks: () => s().missionService?.getSnapshot().unlocks ?? [], planted: s().falseIntel, random: Math.random } } : {}),
+         silver: async () => {
+             const r = await services().api.query<Record<string, number>>('wallet.balance', { currency: 'silver' });
+diff --git a/i18n-requests/dc-44-keepsake-shelf.json b/i18n-requests/dc-44-keepsake-shelf.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..bf4a94067b926a95f697d353e77623dc9bf87e70
+--- /dev/null
++++ b/i18n-requests/dc-44-keepsake-shelf.json
+@@ -0,0 +1,145 @@
++{
++  "task": "dc-44-keepsake-shelf",
++  "requests": [
++    {
++      "key": "ui.keepsake.title",
++      "zhTW": "信物收藏（{0}／{1}）",
++      "screen": "lobby",
++      "maxWidth": 17,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.note",
++      "zhTW": "試看版：照目前的紀錄顯示，還不會保存。",
++      "screen": "lobby",
++      "maxWidth": 23,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.ok",
++      "zhTW": "收好了",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.entry",
++      "zhTW": "收藏 {0}/{1}",
++      "screen": "lobby",
++      "maxWidth": 14,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.owned",
++      "zhTW": "已得 ◆ {0}",
++      "screen": "lobby",
++      "maxWidth": 12,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.locked",
++      "zhTW": "未得 ◇ {0}：{1}",
++      "screen": "lobby",
++      "maxWidth": 16,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.sworn_book.name",
++      "zhTW": "金蘭譜",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.sworn_book.how",
++      "zhTW": "有人結義",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.first_win.name",
++      "zhTW": "首捷戰旗",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.first_win.how",
++      "zhTW": "打一場勝仗",
++      "screen": "lobby",
++      "maxWidth": 9,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.graduate_cap.name",
++      "zhTW": "結業冠帶",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.graduate_cap.how",
++      "zhTW": "第一次結業",
++      "screen": "lobby",
++      "maxWidth": 9,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.top_list.name",
++      "zhTW": "甲等榜文",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.top_list.how",
++      "zhTW": "結業拿甲以上",
++      "screen": "lobby",
++      "maxWidth": 10,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.village_tag.name",
++      "zhTW": "里正木牌",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.village_tag.how",
++      "zhTW": "第一次出巡",
++      "screen": "lobby",
++      "maxWidth": 9,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.apron.name",
++      "zhTW": "粗布圍裙",
++      "screen": "lobby",
++      "maxWidth": 8,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.apron.how",
++      "zhTW": "第一次打工",
++      "screen": "lobby",
++      "maxWidth": 9,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.first_coin.name",
++      "zhTW": "第一枚市錢",
++      "screen": "lobby",
++      "maxWidth": 9,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    },
++    {
++      "key": "ui.keepsake.first_coin.how",
++      "zhTW": "第一次市集買賣",
++      "screen": "lobby",
++      "maxWidth": 11,
++      "note": "信物收藏彈窗與大廳入口；大括號是件數、名稱或取得方式"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/i18n-requests/life-granary-1228.json b/i18n-requests/life-granary-1228.json
+index 94a2de30ee4bf3e2fe3cc43dee9b2722d8bfc9e5..0ea8807e69dcd2160daa33e80bc613e24a143215 100644
+--- a/i18n-requests/life-granary-1228.json
++++ b/i18n-requests/life-granary-1228.json
+@@ -15,13 +15,6 @@
+       "maxWidth": 8,
+       "note": "彈窗標題"
+     },
+-    {
+-      "key": "life.granary.food",
+-      "zhTW": "府庫糧草 {0}／{1}",
+-      "screen": "life-granary",
+-      "maxWidth": 32,
+-      "note": "{0} 現有糧草，{1} 上限"
+-    },
+     {
+       "key": "life.granary.empty",
+       "zhTW": "庫房沒有可換糧草的食物成品。",
+@@ -64,12 +57,54 @@
+       "maxWidth": 32,
+       "note": "{0} 件數，{1} 糧數"
+     },
++    {
++      "key": "life.granary.foodleft",
++      "zhTW": "府庫糧草 {0}／{1}（空位 {2}），本季還可換 {3} 糧",
++      "screen": "life-granary",
++      "maxWidth": 56,
++      "note": "{0} 現有，{1} 上限，{2} 空位，{3} 本季剩餘額度"
++    },
++    {
++      "key": "life.granary.quota",
++      "zhTW": "本季換糧額度不夠了。",
++      "screen": "life-granary",
++      "maxWidth": 24,
++      "note": "超過每季換糧上限"
++    },
+     {
+       "key": "life.granary.failed",
+       "zhTW": "兌換沒成功。",
+       "screen": "life-granary",
+       "maxWidth": 24,
+       "note": "失敗提示"
++    },
++    {
++      "key": "life.granary.keep",
++      "zhTW": "留著可上架（有人買才成交）或欠薪時安撫武將；季末仍在庫房的自動換糧。",
++      "screen": "life-granary",
++      "maxWidth": 60,
++      "note": "換或留提示"
++    },
++    {
++      "key": "life.granary.waste",
++      "zhTW": "庫存全換是 {0} 糧，空位只有 {1}；換季時仍放不下的糧會流失。",
++      "screen": "life-granary",
++      "maxWidth": 64,
++      "note": "{0} 庫存可換總糧，{1} 空位"
++    },
++    {
++      "key": "life.granary.listing",
++      "zhTW": "上架看市集：每件 {0} 銀兩",
++      "screen": "life-granary",
++      "maxWidth": 32,
++      "note": "{0} 上架單價"
++    },
++    {
++      "key": "life.granary.journal",
++      "zhTW": "糧倉開張：庫房成品換成府庫糧草 {0}。",
++      "screen": "life-granary",
++      "maxWidth": 48,
++      "note": "武將日誌；{0} 糧數（本季第一筆）"
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/tests/GeneralRosterLayoutBounds.test.ts b/tests/GeneralRosterLayoutBounds.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..a822b61235db166259ef89e1201a9109338b4094
+--- /dev/null
++++ b/tests/GeneralRosterLayoutBounds.test.ts
+@@ -0,0 +1,278 @@
++/**
++ * GeneralRosterLayoutBounds — 名冊畫面（篩選鈕開啟）的盒子出框、重疊、字級與可見列檢查。
++ *
++ * 幾何來源（全部靜態，未在螢幕上看過）：
++ * - 版面檔：assets/resources/ui-spec/layouts/general-list-main{,.portrait}.json（標題、欄頭、名冊、列模板的 widget／尺寸／字級）
++ * - 欄頭與名冊 top：ui/core/GeneralListLayout.ts generalListTops
++ * - 篩選列：ui/core/GeneralRosterFilter.ts rosterChipGrid（列高、鈕寬、單排或兩排）
++ * - 縮放與安全區：shared/ReadableFontSize.ts screenCssScale、ui/kit/UiKitLogic.ts uiSafeInsets、ui/core/AdaptiveResolution.ts 規則
++ * - 組件中的位移：GeneralListComposite 的 _chipShiftedTops、_setChipShiftedHeaderParts（標題與排序底板隨欄頭下移）
++ *
++ * 本檔不載入 cc，組件本身不跑；位移邏輯在此以同一規則重算。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { ROSTER_CHIP_IDS, rosterChipGrid, ROSTER_CHIP_LONGEST_TEXT } from '../assets/scripts/ui/core/GeneralRosterFilter';
++import { generalListTops, rosterCardSpot } from '../assets/scripts/ui/core/GeneralListLayout';
++import { fitPremiumText } from '../assets/scripts/ui/core/PremiumKitLogic';
++import { LANDSCAPE_DESIGN, PORTRAIT_DESIGN } from '../assets/scripts/ui/core/OrientationCore';
++import { uiSafeInsets, UI_KIT } from '../assets/scripts/ui/kit/UiKitLogic';
++import { screenCssScale } from '../assets/scripts/shared/ReadableFontSize';
++import { TestSuite, assert } from './TestRunner';
++
++const LAYOUT_DIR = path.join(__dirname, '..', 'assets', 'resources', 'ui-spec', 'layouts');
++const KIT_BUTTON_PAD_CSS = 24;
++const MIN_FONT_CSS = 12;
++const CAPTION_FONT_CSS = UI_KIT.buttonFont;
++
++export interface Box { name: string; x: number; y: number; w: number; h: number }
++export interface Frame { width: number; height: number }
++
++interface SpecNode {
++    name?: string; type?: string; width?: number; height?: number; fontSize?: number;
++    widget?: { top?: number; left?: number; right?: number; bottom?: number; vCenter?: number };
++    layout?: { spacingY?: number; spacing?: number; paddingTop?: number; paddingBottom?: number };
++    itemTemplate?: SpecNode;
++    children?: SpecNode[];
++}
++
++function loadSpec(portrait: boolean): SpecNode {
++    const file = portrait ? 'general-list-main.portrait.json' : 'general-list-main.json';
++    return JSON.parse(fs.readFileSync(path.join(LAYOUT_DIR, file), 'utf8')).root as SpecNode;
++}
++
++function searchNode(n: SpecNode | undefined, name: string): SpecNode | undefined {
++    if (!n) return undefined;
++    if (n.name === name) return n;
++    for (const c of n.children ?? []) {
++        const hit = searchNode(c, name);
++        if (hit) return hit;
++    }
++    return undefined;
++}
++
++function findNode(n: SpecNode | undefined, name: string): SpecNode {
++    const hit = searchNode(n, name);
++    if (!hit) throw new Error(`layout node missing: ${name}`);
++    return hit;
++}
++
++/** 每個方向的螢幕縮放：1 設計單位＝幾個 css px（同 OrientationManager 的 pickResolutionPolicy 結果） */
++export function cssScaleFor(portrait: boolean, screenW: number, screenH: number): number {
++    const d = portrait ? PORTRAIT_DESIGN : LANDSCAPE_DESIGN;
++    return screenCssScale(screenW, screenH, d.width, d.height);
++}
++
++/** 可見設計畫布扣掉安全區（手機短邊 < 500 css 才套 kit 下限）後的框 */
++export function frameFor(portrait: boolean, screenW: number, screenH: number): { frame: Frame; scale: number } {
++    const scale = cssScaleFor(portrait, screenW, screenH);
++    const visible = { width: screenW / scale, height: screenH / scale };
++    const ins = uiSafeInsets(visible, { left: 0, right: 0, top: 0, bottom: 0 }, scale);
++    return { frame: { width: visible.width - ins.left - ins.right, height: visible.height - ins.top - ins.bottom }, scale };
++}
++
++export interface RosterLayout {
++    portrait: boolean;
++    scale: number;
++    frame: Frame;
++    boxes: Box[];
++    chipGrid: ReturnType<typeof rosterChipGrid>;
++    chipShift: number;
++    /** 名冊視窗（DataList）與第一張列（卡片） */
++    viewport: Box;
++    firstRow: Box;
++    /** 各字級（渲染後 css px）的最小值，供字級檢查 */
++    fonts: { name: string; css: number }[];
++    /** 篩選鈕長字是否換行（換行時每行的字級與高度已在 fonts 內） */
++    chipWrapped: boolean;
++}
++
++/**
++ * 依版面檔與 GeneralListComposite 的位移規則，算出名冊畫面的盒子。
++ * fixShiftedParts：true＝目前實作（篩選列開啟時標題與排序底板隨欄頭下移）；false＝修正前（只移欄頭與名冊）。
++ */
++export function buildRosterLayout(portrait: boolean, screenW: number, screenH: number, chipOn: boolean, fixShiftedParts = true): RosterLayout {
++    const spec = loadSpec(portrait);
++    const { frame, scale } = frameFor(portrait, screenW, screenH);
++    const main = findNode(spec, 'MainContainer');
++    const mw = main.widget ?? {};
++    const mainBox = { x: mw.left ?? 0, y: mw.top ?? 0, w: frame.width - (mw.left ?? 0) - (mw.right ?? 0), h: frame.height - (mw.top ?? 0) - (mw.bottom ?? 0) };
++    const listPanel = mainBox;
++    const tops = generalListTops(portrait, false);
++    const grid = rosterChipGrid(listPanel.w, ROSTER_CHIP_IDS.length, scale);
++    const shift = chipOn ? grid.height : 0;
++    const headerTop = tops.header + shift;
++    const listTop = tops.list + shift;
++    const boxes: Box[] = [];
++    const fonts: { name: string; css: number }[] = [];
++
++    // 標題：橫屏在 ListPanel 內（隨欄頭下移）；直屏在 HeaderBar 內（不動）
++    const title = findNode(spec, 'Title');
++    if (portrait) {
++        const bar = findNode(spec, 'HeaderBar');
++        const bw = bar.widget ?? {};
++        const barBox = { x: bw.left ?? 0, y: bw.top ?? 0, w: frame.width - (bw.left ?? 0) - (bw.right ?? 0), h: bar.height ?? 0 };
++        const tw = title.widget ?? {};
++        boxes.push({ name: 'title', x: barBox.x + (tw.left ?? 0), y: barBox.y + (barBox.h - (title.height ?? 0)) / 2, w: title.width ?? 0, h: title.height ?? 0 });
++    } else {
++        const tw = title.widget ?? {};
++        const titleTop = (tw.top ?? 0) + (chipOn && fixShiftedParts ? shift : 0);
++        boxes.push({ name: 'title', x: listPanel.x + (tw.left ?? 0), y: listPanel.y + titleTop, w: title.width ?? 0, h: title.height ?? 0 });
++    }
++    fonts.push({ name: 'title', css: (title.fontSize ?? 0) * scale });
++
++    // 篩選列（橫屏單排、直屏兩排）：頂端＝欄頭原本的 top，鈕與列高由 rosterChipGrid 給
++    let chipWrapped = false;
++    if (chipOn) {
++        const rowY = listPanel.y + tops.header;
++        boxes.push({ name: 'chipRow', x: listPanel.x, y: rowY, w: listPanel.w, h: grid.height });
++        const caption = fitPremiumText(ROSTER_CHIP_LONGEST_TEXT, grid.slots[0].width - KIT_BUTTON_PAD_CSS / scale, Math.ceil(CAPTION_FONT_CSS / scale), Math.ceil(MIN_FONT_CSS / scale));
++        chipWrapped = caption.wrap;
++        fonts.push({ name: 'chipCaption', css: caption.fontSize * scale });
++        grid.slots.forEach((slot, i) => {
++            const top = rowY + (grid.height / 2 - slot.y - grid.chipHeight / 2);
++            boxes.push({ name: `chip${i}`, x: listPanel.x + listPanel.w / 2 + slot.x - slot.width / 2, y: top, w: slot.width, h: grid.chipHeight });
++        });
++    }
++
++    // 欄頭列與排序底板
++    const header = findNode(spec, 'ColumnHeaderRow');
++    const hw = header.widget ?? {};
++    const hx = listPanel.x + (hw.left ?? 0);
++    const hwid = listPanel.w - (hw.left ?? 0) - (hw.right ?? 0);
++    boxes.push({ name: 'header', x: hx, y: listPanel.y + headerTop, w: hwid, h: header.height ?? 0 });
++    const backs = findNode(spec, 'SortButtonBacks');
++    const bw2 = backs.widget ?? {};
++    const backsTop = (bw2.top ?? 0) + (chipOn && fixShiftedParts ? shift : 0);
++    boxes.push({ name: 'sortBacks', x: listPanel.x + (bw2.left ?? 0), y: listPanel.y + backsTop, w: listPanel.w - (bw2.left ?? 0) - (bw2.right ?? 0), h: backs.height ?? 0 });
++    const headerFonts = (header.children ?? []).map((c) => c.fontSize ?? 0);
++    fonts.push({ name: 'headerLabel', css: Math.min(...headerFonts) * scale });
++
++    // 名冊視窗
++    const list = findNode(spec, 'DataList');
++    const lw = list.widget ?? {};
++    const viewport: Box = { name: 'list', x: listPanel.x + (lw.left ?? 0), y: listPanel.y + listTop, w: listPanel.w - (lw.left ?? 0) - (lw.right ?? 0), h: listPanel.h - listTop - (lw.bottom ?? 0) };
++    boxes.push(viewport);
++
++    // 第一張列（卡片）：直屏一欄靠左滿寬；橫屏兩欄，第一張在左欄
++    const tpl = list.itemTemplate ?? {};
++    const rowH = tpl.height ?? 0;
++    const pad = list.layout?.paddingTop ?? 0;
++    const padBottom = list.layout?.paddingBottom ?? 0;
++    const gap = list.layout?.spacingY ?? list.layout?.spacing ?? 0;
++    const cardW = portrait ? viewport.w : viewport.w * 0.49;
++    const spot = rosterCardSpot(0, { cardW, cardH: rowH, gap, pad });
++    const spotX = portrait ? 0 : spot.x;
++    const firstRow: Box = { name: 'firstRow', x: viewport.x + viewport.w / 2 + spotX - cardW / 2, y: viewport.y + spot.y - rowH / 2, w: cardW, h: rowH };
++    const rowFonts = (tpl.children ?? []).map((c) => c.fontSize ?? 0).filter((v) => v > 0);
++    fonts.push({ name: 'rowLabel', css: Math.min(...rowFonts) * scale });
++
++    return { portrait, scale, frame, boxes, chipGrid: grid, chipShift: shift, viewport, firstRow, fonts, chipWrapped };
++}
++
++export function overlaps(a: Box, b: Box): boolean {
++    return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
++}
++
++export function insideFrame(b: Box, f: Frame): boolean {
++    return b.x >= -0.01 && b.y >= -0.01 && b.x + b.w <= f.width + 0.01 && b.y + b.h <= f.height + 0.01;
++}
++
++/** 一組需要互不重疊的盒子（篩選列以各顆鈕代表；名冊視窗與其內的列另外檢查） */
++export function topLevelBoxes(l: RosterLayout): Box[] {
++    // sortBacks 與欄頭列同一區（底板襯在字下），另於下方單獨檢查它與篩選列不重疊
++    return l.boxes.filter((b) => b.name !== 'list' && b.name !== 'chipRow' && b.name !== 'sortBacks');
++}
++
++const CASES: { name: string; portrait: boolean; w: number; h: number }[] = [
++    { name: '390×844 直拿', portrait: true, w: 390, h: 844 },
++    { name: '844×390 橫拿', portrait: false, w: 844, h: 390 },
++];
++
++export function createGeneralRosterLayoutBoundsSuite(): TestSuite {
++    const suite = new TestSuite('GeneralRosterLayoutBounds');
++
++    for (const c of CASES) {
++        suite.test(`${c.name}：篩選列開啟時，標題、篩選鈕、欄頭、排序底板全在畫面框內`, () => {
++            const l = buildRosterLayout(c.portrait, c.w, c.h, true);
++            for (const b of [...topLevelBoxes(l), ...l.boxes.filter((x) => x.name === 'sortBacks')]) assert.isTrue(insideFrame(b, l.frame), `${b.name} 出框 ${JSON.stringify(b)} frame ${JSON.stringify(l.frame)}`);
++        });
++
++        suite.test(`${c.name}：篩選列開啟時，頂層盒子互不重疊`, () => {
++            const boxes = topLevelBoxes(buildRosterLayout(c.portrait, c.w, c.h, true));
++            for (let i = 0; i < boxes.length; i++) {
++                for (let j = i + 1; j < boxes.length; j++) {
++                    assert.isFalse(overlaps(boxes[i], boxes[j]), `${boxes[i].name} 與 ${boxes[j].name} 重疊`);
++                }
++            }
++        });
++
++        suite.test(`${c.name}：每顆篩選鈕都在篩選列內，且篩選列與欄頭列互不重疊`, () => {
++            const l = buildRosterLayout(c.portrait, c.w, c.h, true);
++            const row = l.boxes.find((b) => b.name === 'chipRow')!;
++            const header = l.boxes.find((b) => b.name === 'header')!;
++            const backs = l.boxes.find((b) => b.name === 'sortBacks')!;
++            assert.isFalse(overlaps(row, header), '篩選列與欄頭列重疊');
++            assert.isFalse(overlaps(row, backs), '篩選列與排序底板重疊');
++            for (const b of l.boxes.filter((x) => x.name.startsWith('chip'))) {
++                assert.isTrue(b.x >= row.x - 0.01 && b.x + b.w <= row.x + row.w + 0.01 && b.y >= row.y - 0.01 && b.y + b.h <= row.y + row.h + 0.01, `${b.name} 超出篩選列`);
++            }
++        });
++
++        suite.test(`${c.name}：名冊視窗至少放得下一整張列（含上下內距）`, () => {
++            const l = buildRosterLayout(c.portrait, c.w, c.h, true);
++            assert.isTrue(l.firstRow.h > 0, '列高為 0');
++            assert.isTrue(insideFrame(l.firstRow, l.frame), 'first row 出框');
++            assert.isTrue(l.viewport.h >= l.firstRow.h + 8 + 8 - 0.01, `視窗高 ${l.viewport.h} 放不下列高 ${l.firstRow.h}+上下內距 16`);
++            assert.isTrue(overlaps(l.firstRow, l.viewport) && l.firstRow.y >= l.viewport.y, '第一列應在視窗內');
++        });
++
++        suite.test(`${c.name}：渲染字級（css）皆 >= 12`, () => {
++            const l = buildRosterLayout(c.portrait, c.w, c.h, true);
++            for (const f of l.fonts) assert.isTrue(f.css >= MIN_FONT_CSS - 0.001, `${f.name} 只有 ${f.css.toFixed(2)} css`);
++        });
++
++        suite.test(`${c.name}：篩選鈕長字放不進一行時換行，行高仍在鈕內`, () => {
++            const l = buildRosterLayout(c.portrait, c.w, c.h, true);
++            if (!l.chipWrapped) return;
++            const chip = l.boxes.find((b) => b.name === 'chip0');
++            assert.isTrue(!!chip, 'chip0 缺');
++            const lines = 2;
++            const lineH = Math.ceil((l.fonts.find((f) => f.name === 'chipCaption')?.css ?? 0) / l.scale * 1.3);
++            assert.isTrue(lines * lineH <= chip!.h - 6 / l.scale, '換行後超出鈕高');
++        });
++    }
++
++    suite.test('修正前（只移欄頭與名冊）：橫屏與直屏的排序底板都會被篩選列蓋住', () => {
++        for (const c of CASES) {
++            const l = buildRosterLayout(c.portrait, c.w, c.h, true, false);
++            const chipRow = l.boxes.find((b) => b.name === 'chipRow')!;
++            const backs = l.boxes.find((b) => b.name === 'sortBacks')!;
++            assert.isTrue(overlaps(chipRow, backs), `${c.name} 修正前應重疊（回歸錨點）`);
++        }
++    });
++
++    suite.test('橫屏：修正前標題與篩選列重疊，修正後標題隨欄頭下移', () => {
++        const before = buildRosterLayout(false, 844, 390, true, false);
++        const after = buildRosterLayout(false, 844, 390, true, true);
++        assert.isTrue(overlaps(before.boxes.find((b) => b.name === 'title')!, before.boxes.find((b) => b.name === 'chipRow')!));
++        assert.isFalse(overlaps(after.boxes.find((b) => b.name === 'title')!, after.boxes.find((b) => b.name === 'chipRow')!));
++    });
++
++    suite.test('篩選列關閉時：標題與排序底板位置與原本版面檔一致（行為不變）', () => {
++        for (const c of CASES) {
++            const off = buildRosterLayout(c.portrait, c.w, c.h, false);
++            const spec = loadSpec(c.portrait);
++            const backs = findNode(spec, 'SortButtonBacks');
++            const listPanelY = off.boxes.find((b) => b.name === 'header')!.y - generalListTops(c.portrait, false).header;
++            const sb = off.boxes.find((b) => b.name === 'sortBacks')!;
++            assert.isTrue(Math.abs(sb.y - (listPanelY + (backs.widget?.top ?? 0))) < 0.01, `${c.name} 排序底板 top 變了`);
++            const title = off.boxes.find((b) => b.name === 'title')!;
++            const titleJson = findNode(spec, 'Title');
++            if (!c.portrait) assert.isTrue(Math.abs(title.y - (listPanelY + (titleJson.widget?.top ?? 0))) < 0.01, '橫屏標題 top 變了');
++            assert.equals(0, off.chipShift);
++        }
++    });
++
++    return suite;
++}
+diff --git a/tests/IntelSave.test.ts b/tests/IntelSave.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..d7dd28bb3125124999ccbebf83bb1b095ccef414
+--- /dev/null
++++ b/tests/IntelSave.test.ts
+@@ -0,0 +1,69 @@
++/**
++ * 打聽情報存檔欄位：舊檔照讀；存檔往返仍在；過季與壞資料丟掉；不上傳；不改版號。
++ */
++import { TestSuite, assert } from './TestRunner';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { normalizeFalseIntel, normalizeIntelBought } from '../assets/scripts/core/systems/IntelSave';
++import { INTEL_SAVE_HELD_BACK_ROOTS } from '../assets/scripts/core/systems/IntelSaveHeldBack';
++import { createPlayerSaveSnapshot, validatePlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
++import { createInitialGameTimeState } from '../assets/scripts/core/systems/GameClock';
++import { SyncManager } from '../assets/scripts/core/systems/SyncManager';
++import { unknownServerRoots } from '../assets/scripts/core/systems/SyncServerRoots';
++
++const report = { nationId: 'wu', season: 1, tierId: 'spy', reliable: true, direction: 'hostile' as const, kinds: ['war' as const], actions: [{ kind: 'war' as const, targetNationId: 'player' }] };
++const memo = { tierId: 'spy', own: ['a'], lines: ['a', 'b'], report };
++const planted = { ok: true as const, nationId: 'wu', season: 1, believed: true };
++const roundTrip = (v: unknown) => validatePlayerSaveSnapshot(JSON.parse(JSON.stringify(v)));
++const fresh = () => createPlayerSaveSnapshot(createInitialGameTimeState(), [], new Date(0));
++
++export function createIntelSaveSuite(): TestSuite {
++    const suite = new TestSuite('IntelSave（打聽情報存檔欄位）');
++
++    suite.test('舊檔沒有兩個欄位：讀回不多出欄位、版號不變', () => {
++        const snapshot = fresh();
++        const old = roundTrip(snapshot);
++        assert.isTrue(old.intelBought === undefined && old.falseIntel === undefined);
++        assert.equals(snapshot.schemaVersion, old.schemaVersion);
++    });
++
++    suite.test('存檔→重開仍在；換季後過期的清掉', async () => {
++        const first = new GameSession();
++        first.setAutoSave(false);
++        assert.equals(1, first.nextSeasonIndex);
++        first.intelMemo.set('1|wu', memo);
++        first.falseIntel.set('wu', planted);
++        const saved = roundTrip(first.createSnapshot(new Date(0)));
++        const again = new GameSession();
++        again.setAutoSave(false);
++        await again.applySnapshot(saved);
++        assert.equals(JSON.stringify(memo), JSON.stringify(again.intelMemo.get('1|wu')));
++        assert.equals(true, again.falseIntel.get('wu')?.believed);
++        await again.advanceSeason();
++        assert.equals(0, again.intelMemo.size + again.falseIntel.size);
++        const later = again.createSnapshot(new Date(0));
++        assert.isTrue(later.intelBought === undefined && later.falseIntel === undefined);
++    });
++
++    suite.test('欄位壞掉不擋讀檔；過季資料丟掉', async () => {
++        assert.equals(0, normalizeIntelBought([null, 3, {}, { ...memo, lines: 5 }, { ...memo, report: { ...report, actions: [null] } }], 1).length);
++        assert.equals(0, normalizeFalseIntel('x', 1).length + normalizeFalseIntel([null, { nationId: 'wu' }], 1).length);
++        assert.equals(0, normalizeIntelBought([memo], 2).length + normalizeFalseIntel([planted], 2).length);
++        const session = new GameSession();
++        session.setAutoSave(false);
++        const base = session.createSnapshot(new Date(0));
++        await session.applySnapshot(roundTrip({ ...base, intelBought: 'broken', falseIntel: [7] }));
++        assert.equals(0, session.intelMemo.size + session.falseIntel.size);
++    });
++
++    suite.test('不上傳：兩欄在只留本機清單，也不在伺服器認得的欄位裡', () => {
++        assert.equals('intelBought,falseIntel', INTEL_SAVE_HELD_BACK_ROOTS.join());
++        assert.equals('intelBought,falseIntel', unknownServerRoots({ intelBought: [], falseIntel: [] }).join());
++        const sync = new SyncManager() as unknown as { withoutHeldBack(save: object, roots: readonly string[]): object };
++        const sent = sync.withoutHeldBack({ ...fresh(), intelBought: [memo], falseIntel: [planted] }, INTEL_SAVE_HELD_BACK_ROOTS);
++        assert.isTrue(!('intelBought' in sent) && !('falseIntel' in sent), '送出的內容不含兩欄');
++        const loader = (require('fs') as typeof import('fs')).readFileSync('assets/scripts/core/managers/ServiceLoader.ts', 'utf8');
++        assert.isTrue(/unionHeldBackRoots\(FIRST_YEAR_SAVE_HELD_BACK_ROOTS, INTEL_SAVE_HELD_BACK_ROOTS\)/.test(loader), '要接進同步的只留本機清單');
++    });
++
++    return suite;
++}
+diff --git a/tests/IntelService.test.ts b/tests/IntelService.test.ts
+index d8915de92ef9a1cf2b99475f8991a13371f177cb..a37b17f86b0ac7234c9cc97f6c757beaf3050451 100644
+--- a/tests/IntelService.test.ts
++++ b/tests/IntelService.test.ts
+@@ -10,7 +10,7 @@ import { directWorldStage, loadWorldStageData } from '../assets/scripts/core/sys
+ import { EMPTY_WORLD_STAGE_SAVE, type WorldActionKind } from '../assets/scripts/core/systems/WorldStageTypes';
+ import type { WorldEventInput } from '../assets/scripts/core/systems/RivalWorldEvents';
+ import {
+-    buildIntelReport, buyIntel, intelText, isIntelMisread, listIntelTiers, loadIntelPurchase, normalizeIntelPurchase, previewNextSeason,
++    buildIntelReport, buyIntel, intelText, listIntelTiers, loadIntelPurchase, normalizeIntelPurchase, previewNextSeason,
+     type IntelTier,
+ } from '../assets/scripts/core/systems/IntelService';
+ 
+@@ -61,8 +61,8 @@ export function createIntelServiceSuite(): TestSuite {
+         let threw = false;
+         try {
+             normalizeIntelPurchase({ currency: 'silver', tiers: [
+-                { id: 'a', cost: 200, accuracy: 0.5, detail: 'direction', nameKey: 'intel.tier.rumor' },
+-                { id: 'b', cost: 100, accuracy: 0.9, detail: 'kinds', nameKey: 'intel.tier.scout' },
++                { id: 'a', cost: 200, accuracy: 0.5, presenceAccuracy: 1, detail: 'direction', nameKey: 'intel.tier.rumor' },
++                { id: 'b', cost: 100, accuracy: 0.9, presenceAccuracy: 1, detail: 'targets', nameKey: 'intel.tier.scout' },
+             ] });
+         } catch {
+             threw = true;
+@@ -106,42 +106,41 @@ export function createIntelServiceSuite(): TestSuite {
+         assert.equals(0, badTier.calls);
+     });
+ 
+-    suite.test('說不準判定固定：同季同國同檔結果相同；準確度 1 永不說不準', () => {
+-        const spy = tierOf('spy');
+-        assert.isFalse(isIntelMisread(4, 'wei', spy));
+-        const rumor = tierOf('rumor');
+-        const first = isIntelMisread(4, 'shu', rumor);
+-        assert.equals(first, isIntelMisread(4, 'shu', rumor));
++    suite.test('說不準判定固定：同季同國同檔結果相同；最高檔永不說不準', () => {
++        const events = [fakeEvent('wu', 'war', 'player')];
+         let misses = 0;
+-        for (let s = 0; s < 200; s++) if (isIntelMisread(s, 'wu', rumor)) misses++;
+-        assert.isTrue(misses > 0 && misses < 200, '低準確度應有說不準也有說中');
++        for (let s = 0; s < 200; s++) {
++            const a = buildIntelReport(events, 'wu', s, tierOf('rumor'));
++            assert.equals(a.reliable, buildIntelReport(events, 'wu', s, tierOf('rumor')).reliable);
++            assert.isTrue(buildIntelReport(events, 'wu', s, tierOf('spy')).reliable);
++            if (!a.reliable) misses++;
++        }
++        assert.isTrue(misses > 0 && misses < 200, '便宜檔應有說不準也有說中');
+     });
+ 
+     suite.test('說不準時細節全部不給', () => {
+-        const rumor: IntelTier = { id: 'x', cost: 1, accuracy: 0, detail: 'direction', nameKey: 'k' };
+-        const events = [fakeEvent('wei', 'war', 'player')];
+-        const r = buildIntelReport(events, 'wei', 9, rumor);
++        const never: IntelTier = { id: 'x', cost: 1, accuracy: 1, presenceAccuracy: 0, detail: 'targets', nameKey: 'k' };
++        const r = buildIntelReport([fakeEvent('wei', 'war', 'player')], 'wei', 9, never);
+         assert.isFalse(r.reliable);
+         assert.equals('unknown', r.direction);
+         assert.isTrue(r.kinds === undefined && r.actions === undefined, '不給細節');
+     });
+ 
+     suite.test('方向：對玩家敵意＞友好＞中立；沒動作為 quiet', () => {
+-        const exact: IntelTier = { id: 'e', cost: 1, accuracy: 1, detail: 'direction', nameKey: 'k' };
++        const exact: IntelTier = { id: 'e', cost: 1, accuracy: 1, presenceAccuracy: 1, detail: 'direction', nameKey: 'k' };
+         assert.equals('hostile', buildIntelReport([fakeEvent('wei', 'gift', 'player'), fakeEvent('wei', 'war', 'player')], 'wei', 1, exact).direction);
+         assert.equals('friendly', buildIntelReport([fakeEvent('wei', 'gift', 'player')], 'wei', 1, exact).direction);
+         assert.equals('neutral', buildIntelReport([fakeEvent('wei', 'trade', 'wu')], 'wei', 1, exact).direction);
+         assert.equals('quiet', buildIntelReport([fakeEvent('shu', 'war', 'player')], 'wei', 1, exact).direction);
+     });
+ 
+-    suite.test('檔位層級：rumor 只給方向；scout 給對玩家的種類；spy 給全部對外行動與對象', () => {
++    suite.test('檔位層級：rumor 只答有動靜；scout 只給方向；spy 給全部對外行動與對象', () => {
+         const events = [fakeEvent('wei', 'war', 'player'), fakeEvent('wei', 'trade', 'wu')];
+-        const rumor = buildIntelReport(events, 'wei', 1, { ...tierOf('rumor'), accuracy: 1 });
+-        assert.isTrue(rumor.kinds === undefined && rumor.actions === undefined, 'rumor 無細節');
+-        const scout = buildIntelReport(events, 'wei', 1, { ...tierOf('scout'), accuracy: 1 });
+-        assert.equals(JSON.stringify(['war']), JSON.stringify(scout.kinds));
+-        assert.isTrue(scout.actions === undefined, 'scout 無全部行動');
+-        const spy = buildIntelReport(events, 'wei', 1, { ...tierOf('spy'), accuracy: 1 });
++        const full = (id: string) => buildIntelReport(events, 'wei', 1, { ...tierOf(id), presenceAccuracy: 1, ...(id === 'rumor' ? {} : { accuracy: 1 }) });
++        assert.equals('moving', full('rumor').direction);
++        assert.isTrue(full('scout').direction === 'hostile' && full('scout').kinds === undefined && full('scout').actions === undefined, 'scout 只給方向');
++        const spy = full('spy');
++        assert.equals(JSON.stringify(['war']), JSON.stringify(spy.kinds));
+         assert.equals(2, spy.actions?.length ?? 0);
+         assert.equals('wu', spy.actions?.[1].targetNationId);
+     });
+diff --git a/tests/IntelShop.test.ts b/tests/IntelShop.test.ts
+index c1ec8dd65d5ea42d75fe15bde0815c40d626bdb1..5e85c5419eb1fe49395a2bfd78e36123061b9a65 100644
+--- a/tests/IntelShop.test.ts
++++ b/tests/IntelShop.test.ts
+@@ -3,9 +3,9 @@
+  */
+ import { assert, TestSuite } from './TestRunner';
+ import { createRivalWorld, NATION_DEFS } from '../assets/scripts/core/systems/RivalNations';
+-import { listIntelTiers, buildIntelReport, INTEL_PURCHASE_CANDIDATE, normalizeIntelPurchase, addsIntel, buyIntel } from '../assets/scripts/core/systems/IntelService';
++import { listIntelTiers, buildIntelReport, normalizeIntelPurchase, loadIntelPurchase, addsIntel, buyIntel } from '../assets/scripts/core/systems/IntelService';
+ import { normalizeWorldStageSave } from '../assets/scripts/core/systems/WorldStageDirector';
+-import { intelForecastFlagged, purchaseIntel, falseIntelFlagged, candidatePriceFlagged, intelOffers, plantRumor, resultActions, FALSE_INTEL_TUNING, type IntelShopPort } from '../assets/scripts/ui/coreux/IntelPurchaseModel';
++import { intelForecastFlagged, purchaseIntel, falseIntelFlagged, intelOffers, plantRumor, resultActions, FALSE_INTEL_TUNING, type IntelShopPort } from '../assets/scripts/ui/coreux/IntelPurchaseModel';
+ import { diplomacyBoard } from '../assets/scripts/ui/coreux/DiplomacyLayout';
+ import { rivalText } from '../assets/scripts/ui/coreux/RivalText';
+ import { GameSession } from '../assets/scripts/core/managers/GameSession';
+@@ -30,7 +30,7 @@ function port(silver: number) {
+ /** 找一家每升一級都多得到東西的勢力 */
+ function richNation(p: IntelShopPort, all: Readonly<Record<string, string>>): string {
+     const at = (id: string, tierId: string) => {
+-        const r = buyIntel({ nationId: id, tierId, wallet: { spend: () => true }, nextSeason: p.nextSeason(), nations, nationNames: all, save: p.save(), purchase: INTEL_PURCHASE_CANDIDATE });
++        const r = buyIntel({ nationId: id, tierId, wallet: { spend: () => true }, nextSeason: p.nextSeason(), nations, nationNames: all, save: p.save() });
+         if (!r.ok) throw new Error(r.reason);
+         return r.report;
+     };
+@@ -71,11 +71,11 @@ export function createIntelShopSuite(): TestSuite {
+         p.value.nextSeason = () => season;
+         const first = await purchaseIntel(p.value, nations, names, 'wu', 'rumor');
+         const again = await purchaseIntel(p.value, nations, names, 'wu', 'rumor');
+-        assert.equals('50', p.paid.join());
++        assert.equals('25', p.paid.join());
+         assert.equals(first.ok ? first.lines.join() : 'x', again.ok ? again.lines.join() : 'y');
+         season = 6;
+         await purchaseIntel(p.value, nations, names, 'wu', 'rumor');
+-        assert.equals('50,50', p.paid.join());
++        assert.equals('25,25', p.paid.join());
+     });
+ 
+     suite.test('假消息：預設關、要暗線、每季每勢力一次、不足不放', async () => {
+@@ -102,23 +102,19 @@ export function createIntelShopSuite(): TestSuite {
+     });
+ 
+     suite.test('候選檔位：預設關；25 只答有無動靜、120 有件數', async () => {
+-        assert.isFalse(candidatePriceFlagged(false, '?intelPrice=v2'));
+-        assert.isFalse(candidatePriceFlagged(true, ''));
+-        assert.equals('25,60,120', INTEL_PURCHASE_CANDIDATE.tiers.map((x) => x.cost).join());
++        assert.equals('25,60,120', loadIntelPurchase().tiers.map((x) => x.cost).join());
+         const events = [{ nationId: 'wu', kind: 'war', targetNationId: 'player', season: 5 }] as never;
+-        const cheap = buildIntelReport(events, 'wu', 5, INTEL_PURCHASE_CANDIDATE.tiers[0]);
++        const cheap = buildIntelReport(events, 'wu', 5, loadIntelPurchase().tiers[0]);
+         assert.equals('moving', cheap.direction);
+         assert.isTrue(cheap.kinds === undefined && cheap.actions === undefined);
+-        assert.equals('quiet', buildIntelReport(events, 'shu', 5, INTEL_PURCHASE_CANDIDATE.tiers[0]).direction);
++        assert.equals('quiet', buildIntelReport(events, 'shu', 5, loadIntelPurchase().tiers[0]).direction);
+         const p = port(1000);
+-        p.value.purchase = INTEL_PURCHASE_CANDIDATE;
+         await purchaseIntel(p.value, nations, names, 'wu', 'spy');
+         assert.equals('120', p.paid.join());
+     });
+ 
+     suite.test('補差額升級：25→60 付 35、60→120 付 60；舊內容保留；低檔免費重看', async () => {
+         const p = port(1000);
+-        p.value.purchase = INTEL_PURCHASE_CANDIDATE;
+         p.value.nextSeason = () => 7;
+         const id = richNation(p.value, names);
+         const first = await purchaseIntel(p.value, nations, names, id, 'rumor');
+@@ -133,7 +129,7 @@ export function createIntelShopSuite(): TestSuite {
+ 
+     suite.test('直接買 60 沒中方向：只收 25、記成便宜級、說明原因；中了照收 60', async () => {
+         const directionAt = (season: number, id: string) => {
+-            const r = buyIntel({ nationId: id, tierId: 'scout', wallet: { spend: () => true }, nextSeason: season, nations, nationNames: names, save: normalizeWorldStageSave(undefined), purchase: INTEL_PURCHASE_CANDIDATE });
++            const r = buyIntel({ nationId: id, tierId: 'scout', wallet: { spend: () => true }, nextSeason: season, nations, nationNames: names, save: normalizeWorldStageSave(undefined) });
+             return r.ok ? r.report : undefined;
+         };
+         const find = (match: (d: string) => boolean): [number, string] => {
+@@ -146,7 +142,6 @@ export function createIntelShopSuite(): TestSuite {
+         for (const [match, paid, tierId] of [[(d: string) => d === 'moving', '25', 'rumor'], [(d: string) => d !== 'moving' && d !== 'quiet', '60', 'scout']] as const) {
+             const [season, id] = find(match);
+             const p = port(1000);
+-            p.value.purchase = INTEL_PURCHASE_CANDIDATE;
+             p.value.nextSeason = () => season;
+             const r = await purchaseIntel(p.value, nations, names, id, 'scout');
+             assert.equals(paid, p.paid.join());
+@@ -170,7 +165,6 @@ export function createIntelShopSuite(): TestSuite {
+ 
+     suite.test('連點只扣一次；餘額不足不扣、舊內容不變', async () => {
+         const p = port(30);
+-        p.value.purchase = INTEL_PURCHASE_CANDIDATE;
+         const id = richNation(p.value, names);
+         let release = () => {};
+         const pay = p.value.pay;
+@@ -189,10 +183,10 @@ export function createIntelShopSuite(): TestSuite {
+     });
+ 
+     suite.test('高級不輸低級：同季同國，低檔說得準的高檔一定也準；候選檔位通過遞增檢查', () => {
+-        normalizeIntelPurchase(INTEL_PURCHASE_CANDIDATE);
++        normalizeIntelPurchase(loadIntelPurchase());
+         const events = nations.map((n) => ({ nationId: n.id, kind: 'war', targetNationId: 'player', season: 1 })) as never;
+         for (let season = 1; season <= 200; season++) for (const n of nations) {
+-            const [low, mid, high] = INTEL_PURCHASE_CANDIDATE.tiers.map((t) => buildIntelReport(events, n.id, season, t));
++            const [low, mid, high] = loadIntelPurchase().tiers.map((t) => buildIntelReport(events, n.id, season, t));
+             if (low.reliable) assert.isTrue(mid.reliable && mid.direction !== 'quiet');
+             if (mid.reliable) assert.isTrue(high.reliable);
+             if (mid.direction === 'hostile') assert.equals('hostile', high.direction);
+diff --git a/tests/KeepsakeShelf.test.ts b/tests/KeepsakeShelf.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..75bc6ffb0c468171a2933ba8f93f8d65431279b4
+--- /dev/null
++++ b/tests/KeepsakeShelf.test.ts
+@@ -0,0 +1,65 @@
++/** KeepsakeShelf.test.ts — 信物收藏第一版 7 件（?keepsake=1）。 */
++import { Node, UITransform } from 'cc';
++import { assert, TestSuite } from './TestRunner';
++import { withNodes } from './UiKit.test';
++import { keepsakeShelfEnabled, keepsakeShelfText, mountKeepsakeEntry, openKeepsakeShelf, SHELF, type KeepsakeFacts } from '../assets/scripts/ui/coreux/KeepsakeShelf';
++
++const none: KeepsakeFacts = { anyWin: false, sworn: false, grade: null, outing: false, worked: false, traded: false };
++const owned = (f: Partial<KeepsakeFacts>): string => SHELF.filter((i) => i.owned({ ...none, ...f })).map((i) => i.id).join();
++const find = (root: Node, name: string): Node | null => {
++    if (root.name === name) return root;
++    for (const c of root.children) { const hit = find(c, name); if (hit) return hit; }
++    return null;
++};
++
++export function createKeepsakeShelfSuite(): TestSuite {
++    const suite = new TestSuite('KeepsakeShelf (信物收藏 7 件)');
++
++    suite.test('開關只在預覽版；7 件各自的取得條件', () => {
++        assert.isTrue(keepsakeShelfEnabled(true, '?keepsake=1'));
++        assert.isFalse(keepsakeShelfEnabled(false, '?keepsake=1'));
++        assert.isFalse(keepsakeShelfEnabled(true, '?keepsake=10'));
++        assert.equals(7, SHELF.length);
++        assert.equals('', owned({}));
++        assert.equals('sworn_book', owned({ sworn: true }));
++        assert.equals('first_win', owned({ anyWin: true }));
++        assert.equals('graduate_cap', owned({ grade: 'B' }));
++        assert.equals('graduate_cap,top_list', owned({ grade: 'S' }));
++        assert.equals('village_tag', owned({ outing: true }));
++        assert.equals('apron', owned({ worked: true }));
++        assert.equals('first_coin', owned({ traded: true }));
++        assert.equals('信物收藏（1／7）', keepsakeShelfText({ ...none, anyWin: true }).title);
++    });
++
++    suite.test('直橫向：內文不超框', () => withNodes(() => {
++        for (const [w, h] of [[390, 844], [844, 390]]) {
++            const host = new Node('Host');
++            host.addComponent(UITransform).setContentSize(w, h);
++            openKeepsakeShelf(host, none);
++            const popup = host.children[host.children.length - 1];
++            const content = find(popup, 'Content')!.getComponent(UITransform)!;
++            const text = find(popup, 'Text')!.getComponent(UITransform)!;
++            assert.isTrue(text.width <= content.width && text.height <= content.height, `${w} 超框`);
++            popup.destroy();
++        }
++    }));
++
++    suite.test('大廳入口鈕：顯示件數、按了打開當下的清單', () => withNodes(() => {
++        const hall = new Node('Hall');
++        hall.addComponent(UITransform).setContentSize(390, 844);
++        const parent = new Node('Parent');
++        parent.addComponent(UITransform).setContentSize(390, 844);
++        let facts = none;
++        mountKeepsakeEntry(hall, parent, () => facts);
++        mountKeepsakeEntry(hall, parent, () => facts);
++        assert.equals(1, hall.children.length);
++        facts = { ...none, anyWin: true };
++        const button = find(hall, 'UiButton:lobby.keepsake')!;
++        button.emit(Node.EventType.TOUCH_START);
++        button.emit(Node.EventType.TOUCH_END);
++        assert.equals(1, parent.children.length);
++        parent.children[0].destroy();
++    }));
++
++    return suite;
++}
+diff --git a/tests/LifeGranaryAtomic.test.ts b/tests/LifeGranaryAtomic.test.ts
+index 0799a82898c8a608ceb54ca043db7cedd3644599..881c33b423bb3010c1107fc7ea58303085026843 100644
+--- a/tests/LifeGranaryAtomic.test.ts
++++ b/tests/LifeGranaryAtomic.test.ts
+@@ -44,7 +44,7 @@ export function createLifeGranaryAtomicSuite(): TestSuite {
+             if (name === 'item.consume') await session.save();
+             return res;
+         } };
+-        const out = await exchangeGranaryFood(api as any, { food: 0, cap: session.military.foodCap, season: 1 }, { itemId: FISH, rate: 10 }, 2, session);
++        const out = await exchangeGranaryFood(api as any, { food: 0, cap: session.military.foodCap, season: 1, seasonLeft: 120 }, { itemId: FISH, rate: 10 }, 2, session);
+         assert.isTrue(out.ok, JSON.stringify(out));
+         await session.save();
+         await settle();
+@@ -52,11 +52,70 @@ export function createLifeGranaryAtomicSuite(): TestSuite {
+         for (const s of written) {
+             const fish = (s.inventory ?? {})[FISH] ?? 0;
+             assert.equals(fish === 3 ? 0 : 20, s.military.food, `成品 ${fish}、糧 ${s.military.food}`);
++            assert.equals(s.military.food, s.lifeSkills?.__practiceQuota?.counts?.granaryGrain ?? 0, '額度與糧要同一筆寫檔');
+         }
+         const last = written[written.length - 1];
+         assert.equals(1, last.inventory[FISH]);
+         assert.equals(20, last.military.food);
+     });
+ 
++    suite.test('每季上限：超量整筆拒絕不扣貨；重開仍有效；換季重置', async () => {
++        const storage = new MemoryStorageAdapter();
++        const open = async () => {
++            const store = new PlayerSaveService(storage);
++            const bundle = createLocalApi(store, { now: () => 1_000 });
++            const session = new GameSession();
++            session.setRosterStore(new InMemoryRosterStore([]));
++            session.setSaveService(new ApiSaveGateway(bundle.api, store));
++            session.setAutoSave(false);
++            bundle.setItemConfig(normalizeItemConfig(read('assets/resources/data/item-config.json')));
++            bundle.setItemAuthority(session.itemAuthority());
++            bundle.setGrainHost({ creditMilitaryFood: (amount) => session.creditMilitaryFood(amount) });
++            return { session, bundle };
++        };
++        const trade = (w: Awaited<ReturnType<typeof open>>, count: number) => exchangeGranaryFood(
++            w.bundle.api as any,
++            { food: w.session.military.food, cap: 100_000, season: 1, seasonLeft: w.session.granaryGrainLeft() },
++            { itemId: FISH, rate: 10 }, count, w.session);
++        const fish = async (w: Awaited<ReturnType<typeof open>>) =>
++            (await w.bundle.api.cmd<{ count: number }>('item.count' as never, { itemId: FISH } as never) as any).result.count;
++
++        const a = await open();
++        const added = await a.bundle.api.cmd('item.grant', { itemId: FISH, qty: 30, source: 'DROP' });
++        assert.isTrue(added.ok, JSON.stringify(added));
++        (a.session as any)._military = { ...a.session.military, food: 0, foodCap: 100_000 };
++        assert.equals(120, a.session.granaryGrainLeft());
++        (a.session as any)._economy = { treasury: { gold: 50, grain: 0 }, personalGold: { 'zhao-yun': 7 } };
++        const money = () => JSON.stringify((a.session.createSnapshot(new Date(0)) as any).economy);
++        const before = money();
++        const over = await trade(a, 13);
++        assert.equals('season-cap', over.ok ? 'ok' : over.reason);
++        assert.equals(30, await fish(a));
++        assert.isTrue((await trade(a, 10)).ok);
++        assert.isTrue(before.indexOf('50') > 0, '要真的有府庫金可比');
++        assert.equals(before, money(), '換糧不動金銀');
++        assert.equals(100, a.session.military.food);
++        assert.equals(20, await fish(a));
++        await a.session.save();
++        await settle();
++
++        const b = await open();
++        assert.isTrue(await b.session.load(), '讀檔失敗');
++        assert.equals(20, b.session.granaryGrainLeft());
++        const notes = b.session.queryJournal({}).filter((e) => e.summaryKey === 'life.granary.journal');
++        assert.equals('100', notes.map((e) => e.summaryArgs?.[0]).join(), '重開後日誌要在');
++        const again = await trade(b, 3);
++        assert.equals('season-cap', again.ok ? 'ok' : again.reason);
++        assert.equals(20, await fish(b));
++        assert.isTrue((await trade(b, 2)).ok);
++        assert.equals(0, b.session.granaryGrainLeft());
++
++        const t = b.session.gameTime;
++        (b.session as any)._clock.restore({ ...t, currentSeason: t.currentSeason % 4 + 1 });
++        assert.equals(120, b.session.granaryGrainLeft());
++        assert.isTrue((await trade(b, 12)).ok);
++        assert.equals(6, await fish(b));
++    });
++
+     return suite;
+ }
+diff --git a/tests/LifeGranaryBoardEntry.test.ts b/tests/LifeGranaryBoardEntry.test.ts
+index ec6ab0125231d1798633e82a8ae3fc42515d0f09..3e55bfab384b37fe8fb36a284ca2e71fbb1fff74 100644
+--- a/tests/LifeGranaryBoardEntry.test.ts
++++ b/tests/LifeGranaryBoardEntry.test.ts
+@@ -14,7 +14,7 @@ export function createLifeGranaryBoardEntrySuite(): TestSuite {
+         const on = ids(true);
+         assert.equals(on.indexOf('market_sell') + 1, on.indexOf('granary'));
+         assert.equals(on.indexOf('granary') + 1, on.indexOf('listing_board'));
+-        assert.equals(-1, ids().indexOf('granary'));
++        assert.equals(-1, ids(false).indexOf('granary'));
+     });
+ 
+     suite.test('玩家大街底部四顆鈕不重疊、不出畫面', () => {
+diff --git a/tests/LifeGranaryModel.test.ts b/tests/LifeGranaryModel.test.ts
+index baab0702658ef71d829373c1799bf79400092f4a..8e07ff7863513a7c5fa895564665484e2cf590c7 100644
+--- a/tests/LifeGranaryModel.test.ts
++++ b/tests/LifeGranaryModel.test.ts
+@@ -23,7 +23,8 @@ function world(stock: Record<string, number>, food: number, cap: number, grantFa
+             return { ok: res.ok };
+         },
+     };
+-    return { api, state, stock, store: () => ({ food: state.food, cap, season: 1 }) };
++    const host = { left: 120, granaryGrainLeft: () => host.left, addGranaryGrain: (d: number) => { host.left -= d; } };
++    return { api, state, stock, host, store: () => ({ food: state.food, cap, season: 1, seasonLeft: host.left }) };
+ }
+ 
+ const FISH = 'ITEM_GOOD_FISHING';
+@@ -31,7 +32,7 @@ const FISH = 'ITEM_GOOD_FISHING';
+ export function createLifeGranaryModelSuite(): TestSuite {
+     const suite = new TestSuite('LifeGranaryModel (PROG-2-11945)');
+ 
+-    suite.test('開關預設關', () => { assert.isFalse(LIFE_GRANARY_ENABLED); });
++    suite.test('開關預設開', () => { assert.isTrue(LIFE_GRANARY_ENABLED); });
+ 
+     suite.test('最多可換受持有量與剩餘空間限制', () => {
+         assert.equals(5, granaryMaxCount(5, 10, 0, 1000));
+@@ -44,24 +45,26 @@ export function createLifeGranaryModelSuite(): TestSuite {
+         const rows = await loadGranaryRows(w.api, w.store());
+         assert.equals(FISH, rows.map((r) => r.itemId).join());
+         assert.equals(foodGrainRateFor('good_fishing', 1), rows[0].rate);
++        assert.isTrue(rows[0].listSilver > 0, '上架單價要顯示');
+     });
+ 
+     suite.test('兌換：扣成品、經 grain.grant 入府庫；放不下整筆不做', async () => {
+         const w = world({ [FISH]: 3 }, 0, 25);
+-        const out = await exchangeGranaryFood(w.api, w.store(), { itemId: FISH, rate: 10 }, 2);
++        const out = await exchangeGranaryFood(w.api, w.store(), { itemId: FISH, rate: 10 }, 2, w.host);
+         assert.isTrue(out.ok);
+         assert.equals(20, w.state.food);
+         assert.equals(1, w.stock[FISH]);
+-        const full = await exchangeGranaryFood(w.api, w.store(), { itemId: FISH, rate: 10 }, 1);
++        const full = await exchangeGranaryFood(w.api, w.store(), { itemId: FISH, rate: 10 }, 1, w.host);
+         assert.isFalse(full.ok);
+         assert.equals(1, w.stock[FISH]);
+     });
+ 
+     suite.test('入糧失敗：成品退回', async () => {
+         const w = world({ [FISH]: 3 }, 0, 1000, true);
+-        const out = await exchangeGranaryFood(w.api, w.store(), { itemId: FISH, rate: 10 }, 2);
++        const out = await exchangeGranaryFood(w.api, w.store(), { itemId: FISH, rate: 10 }, 2, w.host);
+         assert.isFalse(out.ok);
+         assert.equals(3, w.stock[FISH]);
++        assert.equals(120, w.host.left);
+     });
+ 
+     return suite;
+diff --git a/tests/LifeGranaryNoArbitrage.test.ts b/tests/LifeGranaryNoArbitrage.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..fad70a9631a0219a08a4a28328b77dea887fefb2
+--- /dev/null
++++ b/tests/LifeGranaryNoArbitrage.test.ts
+@@ -0,0 +1,59 @@
++/**
++ * 糧倉不開出套利圈：依現行預設開關列舉玩家碰得到的買賣入口，確認糧換不回金銀。
++ * 列舉法：life-proto-street.json 每一棟（加馬市）× 有人/沒人跑 shopEntryItems（場景按鈕同一份清單），
++ * 新入口不在 KNOWN 就紅燈；另掃 ui/、battle/ 確認沒有畫面呼叫「糧⇄金」的兩條路（錢莊兌換、他國通商）。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { shopEntryItems } from '../assets/scripts/ui/life/LifeShopEntryKinds';
++import { DEFAULT_LIFE_GOODS, productItemIdOf } from '../assets/scripts/core/economy/LifeProductStock';
++import { foodGrainRateFor } from '../assets/scripts/core/economy/FoodGrainRecord';
++
++const ROOT = path.resolve(__dirname, '..');
++const json = (rel: string): any => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
++const KNOWN = [
++    'play', 'look', 'market_sell', 'granary', 'listing_board', 'consume', 'cooking', 'story_listen', 'story_enter',
++    'work_play', 'trade_shop', 'trade_talk', 'bank_talk', 'horse_market', 'stable',
++];
++const GRAIN_MONEY_CALLS = /exchangeTreasuryGoldFood|planBankExchange|tradeWithRival|rivalTradeHost|['"]rival\.trade['"]/;
++
++function sources(dir: string): string[] {
++    return ([] as string[]).concat(...fs.readdirSync(dir, { withFileTypes: true }).map((e) => {
++        const p = path.join(dir, e.name);
++        return e.isDirectory() ? sources(p) : p.endsWith('.ts') ? [p] : [];
++    }));
++}
++
++export function createLifeGranaryNoArbitrageSuite(): TestSuite {
++    const suite = new TestSuite('LifeGranaryNoArbitrage');
++
++    suite.test('店內入口全部在已檢視清單內', () => {
++        const venues: string[] = [...json('assets/resources/data/life-proto-street.json').venues, 'mkt_horse'];
++        const unknown: string[] = [];
++        for (const venueId of venues) {
++            for (const hasPerson of [true, false]) {
++                for (const item of shopEntryItems({ venueId, hasPerson, hasArt: true, practiceSpotIds: [] }) ?? []) {
++                    if (KNOWN.indexOf(item.id) < 0) unknown.push(`${venueId}:${item.id}`);
++                }
++            }
++        }
++        assert.equals('', unknown.join(','));
++    });
++
++    suite.test('畫面沒有任何糧換金的呼叫端（錢莊兌換、他國通商都沒接）', () => {
++        const hit = ['assets/scripts/ui', 'assets/scripts/battle']
++            .reduce((all, d) => all.concat(sources(path.join(ROOT, d))), [] as string[])
++            .filter((f) => GRAIN_MONEY_CALLS.test(fs.readFileSync(f, 'utf8')));
++        assert.equals('', hit.join(','));
++    });
++
++    suite.test('可換糧的成品，雜貨鋪不收購（不能靠同一批貨兩頭拿）', () => {
++        const sold = new Set((json('assets/resources/data/life-market-sell.json').prices as { itemId: string }[]).map((p) => p.itemId));
++        const both = Array.from(DEFAULT_LIFE_GOODS.values())
++            .filter((g) => foodGrainRateFor(g.id, 1) !== undefined && sold.has(productItemIdOf(g.id)));
++        assert.equals('', both.map((g) => g.id).join(','));
++    });
++
++    return suite;
++}
+diff --git a/tests/LifeShopEntryKinds.test.ts b/tests/LifeShopEntryKinds.test.ts
+index 3466684a522f97b111bf05dc23efc08da4e1169b..142cc965656dc834be06edca08c0dbe4df20d8f6 100644
+--- a/tests/LifeShopEntryKinds.test.ts
++++ b/tests/LifeShopEntryKinds.test.ts
+@@ -121,12 +121,12 @@ export function createLifeShopEntryKindsSuite(): TestSuite {
+     suite.test('雜貨鋪真實資料：有人與沒人的入口順序、分頁內容', () => {
+         const person = itemsOf('mkt_grocery', true).items!.map((i) => i.id);
+         const empty = itemsOf('mkt_grocery', false).items!.map((i) => i.id);
+-        assert.equals('play,market_sell,listing_board,consume,spot:trading,spot:snacks,spot:street_stall,look', person.join(','));
+-        assert.equals('play,market_sell,listing_board,spot:trading,spot:snacks,spot:street_stall,look', empty.join(','));
++        assert.equals('play,market_sell,granary,listing_board,consume,spot:trading,spot:snacks,spot:street_stall,look', person.join(','));
++        assert.equals('play,market_sell,granary,listing_board,spot:trading,spot:snacks,spot:street_stall,look', empty.join(','));
+         const pPages = shopEntryPages(itemsOf('mkt_grocery', true).items!).map((pg) => pg.map((i) => person[i]));
+         const ePages = shopEntryPages(itemsOf('mkt_grocery', false).items!).map((pg) => pg.map((i) => empty[i]));
+-        assert.equals('play,look,market_sell,listing_board|consume,spot:trading,spot:snacks,spot:street_stall', pPages.map((p) => p.join(',')).join('|'));
+-        assert.equals('play,look,market_sell,listing_board|spot:trading,spot:snacks,spot:street_stall', ePages.map((p) => p.join(',')).join('|'));
++        assert.equals('play,look,market_sell,granary|listing_board,consume,spot:trading,spot:snacks|spot:street_stall', pPages.map((p) => p.join(',')).join('|'));
++        assert.equals('play,look,market_sell,granary|listing_board,spot:trading,spot:snacks,spot:street_stall', ePages.map((p) => p.join(',')).join('|'));
+     });
+ 
+     suite.test('雜貨鋪分頁：每頁最多 4 顆、所有入口都到得了、換頁循環回第一頁', () => {
+diff --git a/tests/LordFix.test.ts b/tests/LordFix.test.ts
+index 25e36a5b446aab01b88c879f36a6b8de3ee16441..e2e81fa5b179febae0b274c2e7a0a0840f112f0c 100644
+--- a/tests/LordFix.test.ts
++++ b/tests/LordFix.test.ts
+@@ -20,15 +20,16 @@ const run = (mode?: 'write' | 'hide') => new LordInteractionController({}, () =>
+ const choose = (mode?: 'write' | 'hide') => { const c = run(mode); c.enqueue([event]); return c.choose('fight')!; };
+ 
+ export function createLordFixSuite(): TestSuite {
+-    const suite = new TestSuite('LordFix（諸侯來訪寫回修正候選）');
++    const suite = new TestSuite('LordFix（諸侯來訪寫回）');
+ 
+-    suite.test('預設關：行為與現行相同', () => {
+-        assert.isTrue(lordFixMode(false, '?lordFix=write') === undefined && lordFixMode(true, '') === undefined);
++    suite.test('正式版一律 write；只有預覽版能用 hide 對照', () => {
++        assert.equals('write', lordFixMode(false, ''));
++        assert.equals('write', lordFixMode(false, '?lordFix=hide'));
++        assert.equals('write', lordFixMode(true, ''));
+         assert.equals('hide', lordFixMode(true, '?lordFix=hide'));
+-        assert.equals('-1,-9,-3', choose().nationDelta.map((e) => e.delta).join());
+     });
+ 
+-    suite.test('預設與 hide：玩家兵力、名望、民心不寫入；write 才寫', () => {
++    suite.test('hide：玩家兵力、名望、民心不寫入；write 才寫', () => {
+         const total = (mode?: 'write' | 'hide'): string => {
+             const got: string[] = [];
+             const session = {
+@@ -59,5 +60,13 @@ export function createLordFixSuite(): TestSuite {
+         assert.equals('{}', JSON.stringify(hide.playerDelta));
+         assert.equals('與孫權關係 −9,換季時已生效：與孫權關係 −1', hide.lines.map((l) => l.text).join());
+     });
++    suite.test('清單預覽和按下後的飄字是同一組', () => {
++        for (const mode of [undefined, 'write', 'hide'] as const) {
++            const c = run(mode);
++            c.enqueue([event]);
++            const preview = c.linesFor(event, c.options[0]).map((l) => l.text).join();
++            assert.equals(preview, c.choose('fight')!.lines.map((l) => l.text).join());
++        }
++    });
+     return suite;
+ }
+diff --git a/tests/LordFloatPool.test.ts b/tests/LordFloatPool.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..982b876c3bc6b3a1897fb7067a3ffb64dd1c0764
+--- /dev/null
++++ b/tests/LordFloatPool.test.ts
+@@ -0,0 +1,49 @@
++/** 諸侯來訪數值飄字走共用節點池：連飄 20 次不累積節點。 */
++import { assert, TestSuite } from './TestRunner';
++
++export function createLordFloatPoolSuite(): TestSuite {
++    const suite = new TestSuite('諸侯來訪飄字節點池');
++    suite.test('飄 20 次後只建過同時出現的那幾個節點，且全部歸還', () => {
++        const cc = require('cc');
++        const { LordInteractionPanel } = require('../assets/scripts/ui/components/LordInteractionPanel');
++        const nodes = require('../assets/scripts/ui/kit/UiKitNodes');
++        const done: Array<() => void> = [];
++        const saved = { tween: cc.tween, stop: cc.Tween.stopAllByTarget, place: nodes.uiPlace, write: nodes.uiWrite };
++        const hadHex = 'fromHEX' in cc.Color.prototype;
++        if (!hadHex) cc.Color.prototype.fromHEX = function () { return this; };
++        cc.tween = () => ({ by() { return this; }, call(fn: () => void) { done.push(fn); return this; }, start() { return this; } });
++        cc.Tween.stopAllByTarget = () => undefined;
++        nodes.uiPlace = () => undefined;
++        nodes.uiWrite = () => undefined;
++        try {
++            const panel = Object.create(LordInteractionPanel.prototype);
++            const { PageNodePool } = require('../assets/scripts/ui/core/PageNodePool');
++            let built = 0;
++            const fakeTag = () => ({
++                isValid: true, active: true, angle: 0, name: '',
++                setScale() { /* no-op */ }, removeFromParent() { /* no-op */ }, destroy() { /* no-op */ }, off() { /* no-op */ },
++                getComponent: () => ({ clear() { /* no-op */ }, roundRect() { /* no-op */ }, fill() { /* no-op */ } }),
++                getChildByName: () => ({ getComponent: () => ({}) }),
++            });
++            panel._tags = new PageNodePool(() => { built++; return fakeTag(); });
++            panel._buttons = [];
++            panel.node = { addChild() { /* no-op */ } };
++            panel._floats = (count: number) => ({ row: false, tags: Array.from({ length: count }, () => ({ x: 0, y: 0, w: 100, h: 40 })) });
++            for (let i = 0; i < 20; i++) {
++                panel.showFloatLines([{ text: '忠誠 +1', positive: true }, { text: '金 -10', positive: false }]);
++                done.splice(0).forEach((fn) => fn());
++                assert.equals(0, panel._tags.liveCount, `第 ${i + 1} 次飄完應全部歸還`);
++            }
++            assert.equals(2, built, '只該建兩個節點');
++            panel._tags.clear();
++            assert.equals(0, panel._tags.freeCount);
++        } finally {
++            if (!hadHex) delete cc.Color.prototype.fromHEX;
++            cc.tween = saved.tween;
++            cc.Tween.stopAllByTarget = saved.stop;
++            nodes.uiPlace = saved.place;
++            nodes.uiWrite = saved.write;
++        }
++    });
++    return suite;
++}
+diff --git a/tests/MinorLineAudit1228.test.ts b/tests/MinorLineAudit1228.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..225151c783057759c7bf1598df7104f09d392a6e
+--- /dev/null
++++ b/tests/MinorLineAudit1228.test.ts
+@@ -0,0 +1,62 @@
++// @spec-source → 兒童內容稽核 1228：未成年不得碰到酒、賭、曖昧、婚嫁相關文字（學府校園事件、打工小事、短劇、指引與晉升文案）
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { isMarkedLine } from '../assets/scripts/core/systems/AdultGate';
++
++const ROOT = process.cwd();
++const read = (rel: string): string => readFileSync(join(ROOT, rel), 'utf-8');
++const strings = (v: unknown, out: string[] = []): string[] => {
++    if (typeof v === 'string') out.push(v);
++    else if (Array.isArray(v)) v.forEach((x) => strings(x, out));
++    else if (v && typeof v === 'object') Object.values(v as Record<string, unknown>).forEach((x) => strings(x, out));
++    return out;
++};
++
++export function createMinorLineAudit1228Suite(): TestSuite {
++    const suite = new TestSuite('MinorLineAudit1228（兒童內容稽核）');
++
++    suite.test('學府校園事件 academy-campus-events.json 不含酒、賭、曖昧、婚嫁字句', () => {
++        const campus = JSON.parse(read('assets/resources/data/academy-campus-events.json'));
++        const hit = strings(campus).filter((s) => isMarkedLine(s));
++        assert.isTrue(hit.length === 0, `學府校園事件命中標記句：${hit.join(' / ')}`);
++    });
++
++    suite.test('指引卡與晉升文案（battle.guide.*、ui.officer.promotion.*、copy.tutorial.guide、晉升相關）不含標記句', () => {
++        const zh = JSON.parse(read('assets/resources/i18n/zh-TW.json')) as Record<string, unknown>;
++        const pat = /^(battle\.guide\.|ui\.officer\.promotion\.|copy\.tutorial\.guide|ui\.seasonNews\.item\.promotion|battle\.deploy\.how\.promote|ui\.academy\.chronicle\.(kind|desc)\.(luoyang_promote|ly_promote))/;
++        const keys = Object.keys(zh).filter((k) => pat.test(k));
++        assert.isTrue(keys.length >= 20, `找不到指引／晉升文案鍵（只找到 ${keys.length} 個）`);
++        const hit = keys.filter((k) => strings(zh[k]).some((s) => isMarkedLine(s)));
++        assert.isTrue(hit.length === 0, `指引／晉升文案命中標記句：${hit.join(', ')}`);
++    });
++
++    suite.test('打工小事 general-work-events-81.json：命中標記字的（工名或文字）只能落在成人限定場景的工作', () => {
++        const work = JSON.parse(read('assets/resources/data/life-general-work.json'));
++        const events = JSON.parse(read('assets/resources/data/general-work-events-81.json')).items as { job: string; title: string; summary: string; id: string }[];
++        const adultScenes: string[] = work.adultOnlyScenes;
++        const jobIdOf: Record<string, string> = {};
++        Object.entries(work.jobNames as Record<string, string>).forEach(([id, zh]) => { jobIdOf[zh] = id; });
++        const bad: string[] = [];
++        for (const e of events) {
++            if (!isMarkedLine(`${e.job}`) && !isMarkedLine(e.title) && !isMarkedLine(e.summary)) continue;
++            const jobId = jobIdOf[e.job];
++            const scene = jobId ? work.jobs[jobId]?.sceneId : undefined;
++            if (!scene || !adultScenes.includes(scene)) bad.push(e.id);
++        }
++        assert.isTrue(bad.length === 0, `成人限定以外的工作命中標記字：${bad.join(', ')}`);
++    });
++
++    suite.test('短劇 life-theater-lines.json 的演員只取成人（theaterFree 以 isAdultId 過濾）', () => {
++        const src = read('assets/scripts/ui/life/cocos/LifeStoryHost.ts');
++        assert.isTrue(/private theaterFree\([^)]*\)[^{]*\{[^}]*isAdultId\(a\.realId\)/.test(src), 'LifeStoryHost.theaterFree 必須以 isAdultId(a.realId) 過濾演員');
++    });
++
++    suite.test('短劇含標記字的句子在 life-theater-lines.json 內確實存在（稽核基準，避免資料悄悄改掉而測試失真）', () => {
++        const lines = JSON.parse(read('assets/resources/data/life-theater-lines.json')).lines as Record<string, Record<string, string>>;
++        const marked = Object.keys(lines).filter((k) => strings(lines[k]).some((s) => isMarkedLine(s)));
++        assert.isTrue(marked.length > 0, '預期有含酒字的短劇句（稽核基準），目前為 0');
++    });
++
++    return suite;
++}
+diff --git a/tests/SaveCompatTotal.test.ts b/tests/SaveCompatTotal.test.ts
+index 95ca86d7cc1885fea71318fe50922549664b1a44..a2501fd5b8da81eab0f7a426713fe19dfe798c8b 100644
+--- a/tests/SaveCompatTotal.test.ts
++++ b/tests/SaveCompatTotal.test.ts
+@@ -270,7 +270,9 @@ export function createSaveCompatTotalSuite(): TestSuite {
+     suite.test('交叉檢查：sync06 白名單 = PlayerSaveSnapshot 頂層欄位；讀回端有處理的欄位都在白名單內', () => {
+         // 暫緩上傳的欄位還沒進伺服器白名單
+         // worldCityOwners 是天下六欄的一員，延後上傳（SyncDeltaDefer.SAVE_ROOT_GROUPS），白名單還沒收
+-        const iface = [...new Set(snapshotInterfaceKeys())].filter((k) => !FIRST_YEAR_SAVE_HELD_BACK_ROOTS.includes(k) && k !== 'worldCityOwners').sort();
++        const iface = [...new Set(snapshotInterfaceKeys())].filter((k) => !FIRST_YEAR_SAVE_HELD_BACK_ROOTS.includes(k) && k !== 'worldCityOwners'
++            // 打聽情報兩欄只留本機（IntelSaveHeldBack），伺服器未收
++            && k !== 'intelBought' && k !== 'falseIntel').sort();
+         const whitelist = [...SYNC_PATCH_ROOT_KEYS].sort();
+         const onlyIface = iface.filter((k) => !whitelist.includes(k));
+         const onlyWhitelist = whitelist.filter((k) => !iface.includes(k));
+diff --git a/tests/SyncServerRoots.test.ts b/tests/SyncServerRoots.test.ts
+index 69025624e752798825af36e9123c2a319b7877cc..52fefc1193b7997863826ea6081500f86248cb72 100644
+--- a/tests/SyncServerRoots.test.ts
++++ b/tests/SyncServerRoots.test.ts
+@@ -22,6 +22,7 @@ function snapshotRoots(): string[] {
+ const NOT_SENT_TO_V64 = [
+     'lastBattleClaimId', 'firstYearRework', 'worldCities', 'worldCityOwners', 'worldWars', 'worldPacts',
+     'worldLordPlans', 'worldOfficers', 'worldRulers', 'pendingAcademyYearSeasons', 'lifeStreetDay', 'friendshipSeason',
++    'intelBought', 'falseIntel',
+ ];
+ 
+ export function createSyncServerRootsSuite(): TestSuite {
+diff --git a/tests/UltimateProgressSharedRule.test.ts b/tests/UltimateProgressSharedRule.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..2414b87834b65d6fe86f281fd5d00fb574b7c3ec
+--- /dev/null
++++ b/tests/UltimateProgressSharedRule.test.ts
+@@ -0,0 +1,87 @@
++/**
++ * UltimateProgressSharedRule.test.ts — 舊武將頁、新武將詳情頁、覺醒判定共用同一個進度函式（PROG-2-0741）headless 測試
++ *
++ * 鎖住：同一位武將，兩頁的按鈕亮不亮與覺醒判定一致；沒戰績、剛好達標、差一勝、缺事蹟都照規則判；
++ * 舊頁不再讀武將身上的 fame／incidents 欄位，只讀名冊戰績。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { ultimateProgressOfGeneral } from '../assets/scripts/core/systems/UltimateProgress';
++import { ultimateActionView } from '../assets/scripts/ui/core/UltimateActionView';
++import { buildStage, type GeneralDetailContext } from '../assets/scripts/ui/general-detail/GeneralDetailModel';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++/** 第 1 階點亮後要點第 2 階：名聲 100、事蹟 1（見 ULTIMATE_STAGE_RULES） */
++interface Case {
++    name: string;
++    battleRecord: unknown;
++    fame: number;
++    incidents: number;
++    ready: boolean;
++}
++
++const CASES: readonly Case[] = [
++    { name: '沒有戰績', battleRecord: undefined, fame: 0, incidents: 0, ready: false },
++    { name: '剛好達標（100 勝、1 事蹟）', battleRecord: { wins: 100, losses: 0, milestones: ['KILL_100'] }, fame: 100, incidents: 1, ready: true },
++    { name: '差一勝（99 勝、1 事蹟）', battleRecord: { wins: 99, losses: 0, milestones: ['KILL_100'] }, fame: 99, incidents: 1, ready: false },
++    { name: '勝場夠但沒有事蹟', battleRecord: { wins: 500, losses: 0, milestones: [] }, fame: 500, incidents: 0, ready: false },
++    { name: '戰績沒有 losses 欄位但已達標', battleRecord: { wins: 100, milestones: ['KILL_100'] }, fame: 100, incidents: 1, ready: true },
++];
++
++function generalWith(battleRecord: unknown, extra: Record<string, unknown> = {}): GeneralConfig {
++    const general: Record<string, unknown> = {
++        id: 'gen_shared',
++        name: '武將',
++        genes: [],
++        bloodlineUltimate: { stageCap: 3, stageCurrent: 1 },
++        ...extra,
++    };
++    if (battleRecord !== undefined) general.battleRecord = battleRecord;
++    return general as unknown as GeneralConfig;
++}
++
++function detailCtx(general: GeneralConfig): GeneralDetailContext {
++    return { general, index: 0, total: 1 } as unknown as GeneralDetailContext;
++}
++
++export function createUltimateProgressSharedRuleSuite(): TestSuite {
++    const suite = new TestSuite('UltimateProgressSharedRule (舊頁／新頁／覺醒判定同一進度 PROG-2-0741)');
++
++    for (const c of CASES) {
++        suite.test(`三處一致：${c.name}`, async () => {
++            const general = generalWith(c.battleRecord);
++            const progress = ultimateProgressOfGeneral(general);
++            assert.equals(c.fame, progress.fame);
++            assert.equals(c.incidents, progress.incidents);
++
++            const oldPage = ultimateActionView(general.bloodlineUltimate, progress);
++            assert.equals(c.ready, oldPage.awakenEnabled);
++
++            const newPage = buildStage(detailCtx(general));
++            assert.equals(c.ready, newPage.action?.enabled === true);
++
++            const session = new GameSession();
++            session.setRosterStore(new InMemoryRosterStore([general]));
++            const result = await session.awakenBloodlineUltimate(general.id);
++            assert.equals(c.ready, result.ok);
++        });
++    }
++
++    suite.test('舊頁不讀武將身上的 fame／incidents 欄位，只看名冊戰績', () => {
++        const general = generalWith(undefined, { fame: 999, incidents: 9, epicIncidents: 9 });
++        const progress = ultimateProgressOfGeneral(general);
++        assert.equals(0, progress.fame);
++        assert.equals(0, progress.incidents);
++        assert.equals(0, progress.epicIncidents);
++        assert.isFalse(ultimateActionView(general.bloodlineUltimate, progress).awakenEnabled);
++    });
++
++    suite.test('沒有武將資料時全部為 0', () => {
++        const progress = ultimateProgressOfGeneral(undefined);
++        assert.equals(0, progress.fame);
++        assert.equals(0, progress.incidents);
++        assert.equals(0, progress.epicIncidents);
++    });
++
++    return suite;
++}
