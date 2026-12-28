@@ -5354,6 +5354,126 @@
           "attitude": "close",
           "event": "festival",
           "needs": "event"
+        },
+        {
+          "id": "seg.ssx.mem.s68c.battle.1",
+          "tone": "calm",
+          "text": "{lastBattle}之後，城裡安靜了不少，你肩上的擔子也輕些了。",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "tender",
+            "gentle",
+            "warm"
+          ],
+          "needs": "event",
+          "event": "battle",
+          "attitude": "any",
+          "source68": "總PM②孫尚香缺句（靜句：喪事、敗仗的信也可用）"
+        },
+        {
+          "id": "seg.ssx.mem.s68c.battle.2",
+          "tone": "tender",
+          "text": "聽人提起{lastBattle}的事，你平安回來就好，別太放在心上。",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "tender",
+            "gentle",
+            "warm"
+          ],
+          "needs": "event",
+          "event": "battle",
+          "attitude": "any",
+          "source68": "總PM②孫尚香缺句（靜句：喪事、敗仗的信也可用）"
+        },
+        {
+          "id": "seg.ssx.mem.s68c.battle.3",
+          "tone": "calm",
+          "text": "辛苦你撐過{lastBattle}，如今能安心歇一歇，是最好的。",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "tender",
+            "gentle",
+            "warm"
+          ],
+          "needs": "event",
+          "event": "battle",
+          "attitude": "any",
+          "source68": "總PM②孫尚香缺句（靜句：喪事、敗仗的信也可用）"
+        },
+        {
+          "id": "seg.ssx.mem.s68c.quarrel.1",
+          "tone": "tender",
+          "text": "前陣子拌嘴那件事，我想開了，你也別再放在心上。",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "tender",
+            "gentle",
+            "warm"
+          ],
+          "needs": "event",
+          "event": "quarrel",
+          "attitude": "any",
+          "source68": "總PM②孫尚香缺句（靜句：喪事、敗仗的信也可用）"
+        },
+        {
+          "id": "seg.ssx.mem.s68c.quarrel.2",
+          "tone": "calm",
+          "text": "我們為了件小事拌了幾句，如今心裡只剩平靜，不必再提了。",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "tender",
+            "gentle",
+            "warm"
+          ],
+          "needs": "event",
+          "event": "quarrel",
+          "attitude": "any",
+          "source68": "總PM②孫尚香缺句（靜句：喪事、敗仗的信也可用）"
+        },
+        {
+          "id": "seg.ssx.mem.s68c.festival.1",
+          "tone": "tender",
+          "text": "{lastFestival}的事我一直記著，也盼你這陣子能歇口氣。",
+          "season": "any",
+          "trustRange": [
+            0,
+            100
+          ],
+          "canFollowTones": [
+            "calm",
+            "tender",
+            "gentle",
+            "warm"
+          ],
+          "needs": "event",
+          "event": "festival",
+          "attitude": "any",
+          "source68": "總PM②孫尚香缺句（靜句：喪事、敗仗的信也可用）"
         }
       ],
       "reply": [
