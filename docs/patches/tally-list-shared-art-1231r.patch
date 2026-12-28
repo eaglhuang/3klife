@@ -1,0 +1,292 @@
+diff --git a/assets/scripts/ui/components/TallyCardPainter.ts b/assets/scripts/ui/components/TallyCardPainter.ts
+index 4e1e5d5d9b..881692b28a 100644
+--- a/assets/scripts/ui/components/TallyCardPainter.ts
++++ b/assets/scripts/ui/components/TallyCardPainter.ts
+@@ -121,6 +121,8 @@ export interface TallyCardPaintOptions {
+     font: number;
+     /** 比 artResource 更好的卡圖；沒有就回 null */
+     art?: () => Promise<SpriteFrame | null>;
++    /** 列表共用的範圍：借來的圖由它持有、這裡不歸還；列表銷毀時 dispose 一次還清。不給就每次重畫自己開、自己還 */
++    scope?: ResourceScope;
+ }
+ 
+ const ART_FALLBACK = 'ui/tiger-tally/card-art/troops/spriteFrame';
+@@ -173,6 +175,19 @@ function band(host: Node, name: string, w: number, h: number, y: number, frame:
+     sprite.color = BAND_FILL;
+ }
+ 
++/** 列表共用範圍內，同一張圖只借一次（捲動時重畫不會重借）；失敗不快取 */
++const sharedLoads = new WeakMap<ResourceScope, Map<string, Promise<Lease<SpriteFrame> | null>>>();
++function loadInShared(shared: ResourceScope, path: string, preferTexture: boolean): Promise<Lease<SpriteFrame> | null> {
++    let memo = sharedLoads.get(shared);
++    if (!memo) sharedLoads.set(shared, memo = new Map());
++    const key = `${preferTexture ? 't' : 's'}|${path}`;
++    const hit = memo.get(key) ?? shared.load<SpriteFrame>(path, 'sprite', { preferTexture }).catch(() => null);
++    memo.set(key, hit);
++    const table = memo;
++    void hit.then((lease) => { if (!lease && table.get(key) === hit) table.delete(key); });
++    return hit;
++}
++
+ const crops = new WeakMap<SpriteFrame, Map<number, SpriteFrame>>();
+ 
+ /** 裁成指定寬高比（取中間），不用遮罩，卡多時才不會拖慢 */
+@@ -202,20 +217,21 @@ export async function paintTallyCard(host: Node, source: TallyPaintSource, optio
+     const face = buildTallyCardFaceB({ ...source, unitName: battleUnitLabel(source.unitType as TroopType, source.unitName, battleTr) }, withTallyCardTextFallback((k, ...a) => services().i18n.t(k, ...a)));
+     const theme = await loadTallyCardTheme();
+     if (!theme) return;
+-    // 這次畫的借用都掛在同一個範圍上：被後來的畫法蓋掉、或節點已銷毀，整包還掉
+-    const scope = res.scope('TallyCardPaint');
++    // 這次畫的借用都掛在同一個範圍上：被後來的畫法蓋掉、或節點已銷毀，整包還掉；列表共用範圍則由列表持有
++    const listScope = options.scope;
++    const scope = listScope ?? res.scope('TallyCardPaint');
+     const ft: TallyFrameTierTheme & { framePortrait?: string | null } = theme.frameTiers[tallyFrameTierOfCard(theme, face)];
+     const { width: w, height: h } = host.getComponent(UITransform)!;
+     // 直的卡優先用直式框，沒有就用一般框
+     const framePath = (h > w ? ft.framePortrait : null) ?? ft.frame;
+     const loadScoped = (path: string, opts?: { preferTexture?: boolean }): Promise<Lease<SpriteFrame> | null> =>
+-        scope.load<SpriteFrame>(path, 'sprite', opts).catch(() => null);
++        listScope ? loadInShared(listScope, path, !!opts?.preferTexture) : scope.load<SpriteFrame>(path, 'sprite', opts).catch(() => null);
+     // 呼叫端自己給的圖不屬於範圍（不歸還）；範圍借來的才歸還
+     const loadArt = async (): Promise<{ frame: SpriteFrame | null; lease: Lease<SpriteFrame> | null }> => {
+         const given = await options.art?.();
+         if (given) return { frame: given, lease: null };
+         const lease = (source.artResource ? await loadScoped(source.artResource, { preferTexture: true }) : null)
+-            ?? await scope.load<SpriteFrame>(ART_FALLBACK, 'sprite').catch(() => null);
++            ?? await loadScoped(ART_FALLBACK);
+         return { frame: lease?.asset ?? null, lease };
+     };
+     const [ownL, sharedL, plainL, artH] = await Promise.all([
+@@ -223,7 +239,7 @@ export async function paintTallyCard(host: Node, source: TallyPaintSource, optio
+         loadScoped(theme.brushed, { preferTexture: true }), loadArt(),
+     ]);
+     if (host.isValid === false || paints.get(host) !== seq) {
+-        scope.dispose();
++        if (!listScope) scope.dispose();
+         return;
+     }
+     const own = ownL?.asset ?? null;
+@@ -235,14 +251,16 @@ export async function paintTallyCard(host: Node, source: TallyPaintSource, optio
+         const sprite = host.getChildByName(name)?.getComponent(Sprite);
+         if (sprite) sprite.spriteFrame = null;
+     }
+-    shown.get(host)?.dispose();
+-    shown.set(host, scope);
+-    if (!hooked.has(host)) {
+-        hooked.add(host);
+-        (host as unknown as { once?: (type: string, cb: () => void) => void }).once?.('node-destroyed', () => {
+-            shown.get(host)?.dispose();
+-            shown.delete(host);
+-        });
++    if (!listScope) {
++        shown.get(host)?.dispose();
++        shown.set(host, scope);
++        if (!hooked.has(host)) {
++            hooked.add(host);
++            (host as unknown as { once?: (type: string, cb: () => void) => void }).once?.('node-destroyed', () => {
++                shown.get(host)?.dispose();
++                shown.delete(host);
++            });
++        }
+     }
+ 
+     const inset = 8;
+diff --git a/assets/scripts/ui/kit/UiTallyCard.ts b/assets/scripts/ui/kit/UiTallyCard.ts
+index fafcc654f4..56d9160359 100644
+--- a/assets/scripts/ui/kit/UiTallyCard.ts
++++ b/assets/scripts/ui/kit/UiTallyCard.ts
+@@ -85,7 +85,7 @@ export function mountTallyCard(parent: Node, first: TallyCardView, options: Tall
+             painted = wanted;
+             uiPlace(face, { x: 0, y: 0, w: width, h: height });
+             // 畫到一半卡片被收掉就不必再畫；還活著而失敗，下次更新再試
+-            void paintTallyCard(face, source, { font }).then(() => { if (alive) tone(); }, () => { if (alive) painted = ''; });
++            void paintTallyCard(face, source, { font, scope: options.scope }).then(() => { if (alive) tone(); }, () => { if (alive) painted = ''; });
+         }
+         tone();
+     };
+diff --git a/assets/scripts/ui/kit/UiTallyList.ts b/assets/scripts/ui/kit/UiTallyList.ts
+index 9b6a772968..a129cca99b 100644
+--- a/assets/scripts/ui/kit/UiTallyList.ts
++++ b/assets/scripts/ui/kit/UiTallyList.ts
+@@ -1,6 +1,7 @@
+ // @spec-source → docs/ui-ux/ui-tally-card-interface.md (doc_other_4293) v0.2
+ /** UiTallyList — 虎符卡列表：上方篩選列，下方只畫看得到的卡。篩選與排序由畫面做完再傳進來。 */
+ import { Node, Vec2 } from 'cc';
++import { services } from '../../core/managers/ServiceLoader';
+ import { CocosScrollVirtualizer } from '../platform/cocos/CocosScrollVirtualizer';
+ import { mountUiButton, type UiButtonHandle } from './UiButton';
+ import { UI_KIT } from './UiKitLogic';
+@@ -20,6 +21,8 @@ export function mountTallyCardList(parent: Node, first: TallyCardListView, onEve
+     const emptyHost = uiNode(root, 'Empty');
+     const empty = mountUiEmpty(emptyHost, first.empty, onEvent);
+     const pool = new CocosScrollVirtualizer();
++    /** 這張列表的卡共用同一個圖範圍：捲動時圖不被還掉重借，列表銷毀時一起還 */
++    const art = services().resource.scope('TallyCardList');
+     /** 每一列節點上的卡；列會被重複使用 */
+     let rows = new Map<Node, TallyCardHandle[]>();
+     let chips: UiButtonHandle[] = [];
+@@ -37,7 +40,7 @@ export function mountTallyCardList(parent: Node, first: TallyCardListView, onEve
+         for (let col = 0; col < grid.columns; col++) {
+             const data = view.cards[index * grid.columns + col];
+             if (!data) { if (cards[col]) cards[col].node.active = false; continue; }
+-            cards[col] ??= mountTallyCard(row, data, { size: view.size }, onEvent);
++            cards[col] ??= mountTallyCard(row, data, { size: view.size, scope: art }, onEvent);
+             cards[col].node.active = true;
+             cards[col].update(data);
+             const x = (col - (grid.columns - 1) / 2) * (grid.cardWidth + grid.gap);
+@@ -127,6 +130,7 @@ export function mountTallyCardList(parent: Node, first: TallyCardListView, onEve
+         clearRows();
+         chips.forEach((chip) => chip.destroy());
+         empty.destroy();
++        art.dispose();
+     });
+     draw();
+ 
+diff --git a/assets/scripts/ui/kit/UiTallyTypes.ts b/assets/scripts/ui/kit/UiTallyTypes.ts
+index a86ed7134e..1a9a5725b4 100644
+--- a/assets/scripts/ui/kit/UiTallyTypes.ts
++++ b/assets/scripts/ui/kit/UiTallyTypes.ts
+@@ -1,5 +1,6 @@
+ // @spec-source → docs/ui-ux/ui-tally-card-interface.md (doc_other_4293) v0.2
+ /** UiTallyTypes — 共用虎符卡的接口（純型別）。資料由畫面算好傳入，元件不算相剋、不篩選、不排序。 */
++import type { ResourceScope } from '../../core/systems/ResourceScope';
+ import type { TallyVerdict } from '../../core/systems/TallyMatchup';
+ import type { UiButtonEvent, UiEmptyView, UiText } from './UiKitTypes';
+ 
+@@ -58,7 +59,12 @@ export type TallyCardEvent =
+     | { type: 'dragStart'; id: string; x: number; y: number }
+     | { type: 'blocked'; id: string; why: TallyBlockedReason; reason: UiText };
+ 
+-export interface TallyCardOptions { size: TallyCardSize; draggable?: boolean }
++export interface TallyCardOptions {
++    size: TallyCardSize;
++    draggable?: boolean;
++    /** 列表共用的圖範圍（由列表持有、列表銷毀時 dispose）；不給就每次重畫自己開、自己還 */
++    scope?: ResourceScope;
++}
+ 
+ export interface TallyFilterOption { id: string; text: UiText; count: number }
+ export interface TallyFilterGroup { id: string; options: TallyFilterOption[]; selected: string }
+diff --git a/tests/TallyListScrollRelease.test.ts b/tests/TallyListScrollRelease.test.ts
+new file mode 100644
+index 0000000000..fd54b6022d
+--- /dev/null
++++ b/tests/TallyListScrollRelease.test.ts
+@@ -0,0 +1,117 @@
++/**
++ * TallyListScrollRelease.test.ts — 虎符卡列表捲動時的圖借還次數。
++ * 用真的 createResourceHub 接假底層，讓 mountTallyCard／update 走真實的卡面畫法，模擬 50 張卡往下捲再捲回來一趟。
++ * 測試內只替換 ServiceLoader.instance，結束時還原；cc 節點方法借用 UiKit.test 的 withNodes（跑完即還原）。
++ */
++import { Node, UITransform } from 'cc';
++import { createResourceHub } from '../assets/scripts/core/systems/ResourceHubCore';
++import type { ResourceBackend, ResourceHub, ResourceScope } from '../assets/scripts/core/systems/ResourceScope';
++import type { TallyCardView, TallyCardOptions } from '../assets/scripts/ui/kit/UiTallyTypes';
++import { assert, TestSuite } from './TestRunner';
++
++const THEME = require('../assets/resources/ui-spec/tiger-tally-card-theme.json');
++const TOTAL = 50;
++const VISIBLE = 6;
++const text = (literal: string) => ({ literal });
++
++function fakeBackend() {
++    const requested: string[] = [];
++    const st = { loads: 0, releases: 0 };
++    const backend: ResourceBackend = {
++        load: async (req) => {
++            st.loads++;
++            requested.push(req.path);
++            const asset = { path: req.path, texture: {}, rect: { x: 0, y: 0, width: 64, height: 64 }, originalSize: { width: 64, height: 64 } };
++            let done = false;
++            return { asset, dispose: () => { if (!done) { done = true; st.releases++; } } };
++        },
++        has: () => true,
++        instantiate: () => { throw new Error('no spawn in this test'); },
++    };
++    return { backend, st, requested };
++}
++
++const viewAt = (i: number): TallyCardView => ({
++    id: `c${i}`, name: text(`兵${i}`), troopType: 'cavalry', rarity: 'SSR', stars: 3,
++    ownership: { kind: 'owned', count: 1 }, artId: `ui/tiger-tally/card-art/t${i}`,
++    matchup: { kind: 'good', reason: text('剋制弓兵') },
++} as TallyCardView);
++
++/** 捲動一趟：視窗從第 0 位往下到最後一位，再捲回第 0 位；每次每個槽位用 update 換成新資料 */
++const SCROLL = [...Array.from({ length: TOTAL - VISIBLE + 1 }, (_, i) => i), ...Array.from({ length: TOTAL - VISIBLE }, (_, i) => TOTAL - VISIBLE - 1 - i)];
++
++async function settle(): Promise<void> {
++    for (let i = 0; i < 4; i++) await new Promise<void>((r) => setTimeout(r, 0));
++}
++
++async function withService<T>(run: (hub: ResourceHub, fb: ReturnType<typeof fakeBackend>) => Promise<T>): Promise<T> {
++    const holder = require('../assets/scripts/core/managers/ServiceLoader').ServiceLoader as { instance: unknown };
++    const prev = holder.instance;
++    const fb = fakeBackend();
++    const hub = createResourceHub(fb.backend);
++    // 沿用原本的服務（i18n 等），只換 resource
++    const base = require('../assets/scripts/core/managers/ServiceLoader').services() as object;
++    holder.instance = Object.assign(Object.create(base), {
++        resource: { scope: (name: string) => hub.scope(name), loadJson: async () => THEME, loadSpriteFrame: async () => null },
++    });
++    try {
++        return await run(hub, fb);
++    } finally {
++        holder.instance = prev;
++    }
++}
++
++/** 掛 VISIBLE 張卡，捲一趟；list 有給範圍就傳進卡（列表情境） */
++async function scrollOnce(parent: Node, options: TallyCardOptions, scope?: ResourceScope): Promise<{ cards: Array<{ update(v: TallyCardView): void; destroy(): void }> }> {
++    const { mountTallyCard } = require('../assets/scripts/ui/kit/UiTallyCard') as typeof import('../assets/scripts/ui/kit/UiTallyCard');
++    const opts: TallyCardOptions = scope ? { ...options, scope } : options;
++    const cards = Array.from({ length: VISIBLE }, (_, s) => mountTallyCard(parent, viewAt(s), opts, () => undefined));
++    cards.forEach((c, s) => c.place(s * 240, 0, 200));
++    await settle();
++    for (const pos of SCROLL) {
++        cards.forEach((c, s) => c.update(viewAt(pos + s)));
++        await settle();
++    }
++    return { cards };
++}
++
++function hostNode(): Node {
++    const node = new Node('TallyHost');
++    node.addComponent(UITransform).setContentSize(1080, 2338);
++    return node;
++}
++
++export function createTallyListScrollReleaseSuite(): TestSuite {
++    const suite = new TestSuite('虎符卡列表捲動的圖借還');
++    const { withNodes } = require('./UiKit.test') as typeof import('./UiKit.test');
++
++    suite.test('沒有列表範圍（現行）：50 張捲下去再捲回，每次換資料都重新借圖', () => withNodes(() => withService(async (hub, fb) => {
++        const parent = hostNode();
++        await scrollOnce(parent, { size: 'cell' });
++        const distinct = new Set(fb.requested).size;
++        const baseline = distinct;
++        console.log(`NUMBERS no-scope loads=${fb.st.loads} releases=${fb.st.releases} distinctPaths=${distinct} baselineLoads=${baseline}`);
++        assert.isTrue(fb.st.loads > baseline, `現行做法捲回時會重載：loads=${fb.st.loads} baseline=${baseline}`);
++        assert.isTrue(fb.st.releases > 0, '現行做法每次換資料就還掉舊圖');
++    })));
++
++    suite.test('列表共用範圍：同一趟捲動每張圖只借一次；列表銷毀後全部歸還，帳目回到起點', () => withNodes(() => withService(async (hub, fb) => {
++        const parent = hostNode();
++        const start = hub.stats();
++        const listScope = hub.scope('TallyCardList');
++        const { cards } = await scrollOnce(parent, { size: 'cell' }, listScope);
++        const distinct = new Set(fb.requested).size;
++        console.log(`NUMBERS list-scope loads=${fb.st.loads} releases=${fb.st.releases} distinctPaths=${distinct} baselineLoads=${distinct}`);
++        assert.equals(distinct, fb.st.loads, '共用範圍下每張圖只向底層載一次');
++        assert.equals(0, fb.st.releases, '捲動中不歸還（列表還開著）');
++        cards.forEach((c) => c.destroy());
++        listScope.dispose();
++        assert.equals(fb.st.loads, fb.st.releases, '列表銷毀後全部歸還');
++        const end = hub.stats();
++        assert.equals(start.scopes, end.scopes, '範圍數回到起點');
++        assert.equals(start.assets, end.assets, '帳上資源回到起點');
++        assert.equals(start.borrows, end.borrows, '借用筆數回到起點');
++    })));
++
++    return suite;
++}

@@ -1,0 +1,214 @@
+diff --git a/assets/scripts/ui/general-detail/TallyPickFilter.ts b/assets/scripts/ui/general-detail/TallyPickFilter.ts
+new file mode 100644
+index 0000000000..5fd8e27fda
+--- /dev/null
++++ b/assets/scripts/ui/general-detail/TallyPickFilter.ts
+@@ -0,0 +1,47 @@
++/**
++ * TallyPickFilter — 武將詳情「挑選虎符」清單的篩選（只看可裝上）。
++ * 純資料函式，不依賴 cc；只決定籤上的文字與篩完的清單，不改存檔、不改裝卸規則。
++ * 開關 TALLY_PICK_FILTER_ENABLED 關閉時，TallySlotPanel 走原本的路徑，畫面與舊版相同。
++ */
++import type { TallySlotCandidate } from '../../core/systems/TallySlotController';
++import type { UiText } from '../kit/UiKitTypes';
++import type { TallyFilterGroup } from '../kit/UiTallyTypes';
++
++/** 功能開關：預設關閉。開啟前需先通過 UiSelfDrawGuard 與相關測試。 */
++export const TALLY_PICK_FILTER_ENABLED = false;
++
++export const TALLY_PICK_FILTER_GROUP = 'pick';
++
++export type TallyPickFilter = 'all' | 'free';
++
++const text = (key: string, zhTW: string): UiText => ({ key: `ui.tally.slot.${key}`, zhTW });
++
++export const TALLY_PICK_FILTER_UI = {
++    all: text('pick_filter_all', '全部'),
++    free: text('pick_filter_free', '可裝上'),
++    freeNone: text('pick_free_none', '目前沒有可裝上的虎符'),
++    freeHow: text('pick_free_how', '虎符都裝在其他武將身上'),
++} as const;
++
++/** 籤的代號與篩選值相同；不認識的代號回傳 null */
++export function parseTallyPickFilter(id: string): TallyPickFilter | null {
++    return id === 'all' || id === 'free' ? id : null;
++}
++
++/** 只留可以直接裝上的（不在別人身上）；all 原樣回傳新陣列 */
++export function applyTallyPickFilter(candidates: readonly TallySlotCandidate[], filter: TallyPickFilter): TallySlotCandidate[] {
++    return filter === 'free' ? candidates.filter((c) => c.holderName === null) : [...candidates];
++}
++
++/** 篩選籤的群組；數字是各籤篩前的張數 */
++export function tallyPickFilterGroups(selected: TallyPickFilter, candidates: readonly TallySlotCandidate[]): TallyFilterGroup[] {
++    const free = candidates.filter((c) => c.holderName === null).length;
++    return [{
++        id: TALLY_PICK_FILTER_GROUP,
++        selected,
++        options: [
++            { id: 'all', text: TALLY_PICK_FILTER_UI.all, count: candidates.length },
++            { id: 'free', text: TALLY_PICK_FILTER_UI.free, count: free },
++        ],
++    }];
++}
+diff --git a/assets/scripts/ui/general-detail/TallySlotPanel.ts b/assets/scripts/ui/general-detail/TallySlotPanel.ts
+index a2b3b2e913..602981ed1a 100644
+--- a/assets/scripts/ui/general-detail/TallySlotPanel.ts
++++ b/assets/scripts/ui/general-detail/TallySlotPanel.ts
+@@ -19,7 +19,11 @@ import type { UiText } from '../kit/UiKitTypes';
+ import { mountUiPopup, uiConfirm, type UiPopupHandle } from '../kit/UiPopup';
+ import { mountTallyCard } from '../kit/UiTallyCard';
+ import { mountTallyCardList } from '../kit/UiTallyList';
+-import type { TallyCardView } from '../kit/UiTallyTypes';
++import type { TallyCardListView, TallyCardView } from '../kit/UiTallyTypes';
++import {
++    applyTallyPickFilter, parseTallyPickFilter, TALLY_PICK_FILTER_ENABLED, TALLY_PICK_FILTER_GROUP,
++    TALLY_PICK_FILTER_UI, tallyPickFilterGroups, type TallyPickFilter,
++} from './TallyPickFilter';
+ import { loyaltyText, TALLY_SLOT_UI } from './TallySlotText';
+ 
+ export interface TallySlotPanelOptions {
+@@ -187,6 +191,10 @@ export class TallySlotPanel {
+         if (this._actions.busy) return;
+         const popup = this._popup('tallySlot.pick', TALLY_SLOT_UI.pickTitle);
+         if (!popup) return;
++        if (TALLY_PICK_FILTER_ENABLED) {
++            this._mountFilteredPicker(popup, state);
++            return;
++        }
+         mountTallyCardList(popup, {
+             key: `tallySlot:${state.generalId}`,
+             size: 'cell',
+@@ -199,6 +207,35 @@ export class TallySlotPanel {
+         });
+     }
+ 
++    /** 挑選清單加上「全部／可裝上」籤；篩選只在本次開窗內有效，不寫入存檔 */
++    private _mountFilteredPicker(popup: Node, state: TallySlotState): void {
++        let filter: TallyPickFilter = 'all';
++        const viewOf = (): TallyCardListView => {
++            const free = filter === 'free';
++            return {
++                key: `tallySlot:${state.generalId}:${filter}`,
++                size: 'cell',
++                cards: applyTallyPickFilter(state.candidates, filter).map((c) => this._view(c.card, c.holderName)),
++                filters: tallyPickFilterGroups(filter, state.candidates),
++                empty: free
++                    ? { text: TALLY_PICK_FILTER_UI.freeNone, howTo: TALLY_PICK_FILTER_UI.freeHow }
++                    : { text: TALLY_SLOT_UI.noneText, howTo: TALLY_SLOT_UI.noneHow },
++            };
++        };
++        const list = mountTallyCardList(popup, viewOf(), (event) => {
++            if (event.type === 'filter') {
++                const next = parseTallyPickFilter(event.option);
++                if (event.group !== TALLY_PICK_FILTER_GROUP || next === null || next === filter) return;
++                filter = next;
++                list.update(viewOf());
++                return;
++            }
++            if (event.type !== 'press') return;
++            const picked = state.candidates.find((c) => c.card.uid === event.id && c.holderName === null);
++            if (picked) void this._equip(state, picked.card);
++        });
++    }
++
+     private async _ask(title: UiText, preview: TallyPreview): Promise<boolean> {
+         const answer = await uiConfirm(this._options.overlay, {
+             key: 'tallySlot', title, body: loyaltyText(preview), confirm: TALLY_SLOT_UI.yes, cancel: TALLY_SLOT_UI.no,
+diff --git a/i18n-requests/1228-c-tally-pick-filter.json b/i18n-requests/1228-c-tally-pick-filter.json
+new file mode 100644
+index 0000000000..e8a72de033
+--- /dev/null
++++ b/i18n-requests/1228-c-tally-pick-filter.json
+@@ -0,0 +1,9 @@
++{
++  "task": "1228-c-tally-pick-filter",
++  "requests": [
++    { "key": "ui.tally.slot.pick_filter_all", "zhTW": "全部", "screen": "武將詳情・挑選虎符", "maxWidth": 4, "note": "挑選清單篩選籤第一顆，後面接張數" },
++    { "key": "ui.tally.slot.pick_filter_free", "zhTW": "可裝上", "screen": "武將詳情・挑選虎符", "maxWidth": 4, "note": "篩選籤：只看不在別人身上、可直接裝上的虎符，後面接張數" },
++    { "key": "ui.tally.slot.pick_free_none", "zhTW": "目前沒有可裝上的虎符", "screen": "武將詳情・挑選虎符", "maxWidth": 16, "note": "選「可裝上」且沒有符合的卡時的主文字" },
++    { "key": "ui.tally.slot.pick_free_how", "zhTW": "虎符都裝在其他武將身上", "screen": "武將詳情・挑選虎符", "maxWidth": 16, "note": "與上一句併列的說明行；切回「全部」即可看到他人身上的虎符" }
++  ]
++}
+diff --git a/tests/TallyPickFilter.test.ts b/tests/TallyPickFilter.test.ts
+new file mode 100644
+index 0000000000..241fd84420
+--- /dev/null
++++ b/tests/TallyPickFilter.test.ts
+@@ -0,0 +1,76 @@
++/**
++ * TallyPickFilter 測試（武將詳情「挑選虎符」清單的全部／可裝上篩選）
++ *
++ * 驗證：開關預設關閉、代號解析、篩選結果（不改輸入）、籤上的張數與選中狀態。
++ * 獨立執行：npx ts-node --project tsconfig.test.json tests/TallyPickFilter.test.ts
++ */
++import { assert, TestSuite } from './TestRunner';
++import type { TallySlotCandidate } from '../assets/scripts/core/systems/TallySlotController';
++import type { TigerTallyCard } from '../assets/scripts/core/models/TigerTallyCard';
++import {
++    applyTallyPickFilter,
++    parseTallyPickFilter,
++    tallyPickFilterGroups,
++    TALLY_PICK_FILTER_ENABLED,
++    TALLY_PICK_FILTER_GROUP,
++} from '../assets/scripts/ui/general-detail/TallyPickFilter';
++
++function cand(uid: string, holderName: string | null): TallySlotCandidate {
++    return { card: { uid } as unknown as TigerTallyCard, holderName };
++}
++
++export function createTallyPickFilterSuite(): TestSuite {
++    const suite = new TestSuite('TallyPickFilter (挑選虎符：全部／可裝上篩選)');
++
++    suite.test('開關預設關閉，舊版畫面不變', () => {
++        assert.isFalse(TALLY_PICK_FILTER_ENABLED);
++    });
++
++    suite.test('代號解析：只認 all 與 free，其他回傳 null', () => {
++        assert.equals('all', parseTallyPickFilter('all'));
++        assert.equals('free', parseTallyPickFilter('free'));
++        assert.equals(null, parseTallyPickFilter('held'));
++        assert.equals(null, parseTallyPickFilter(''));
++    });
++
++    suite.test('篩選：all 保留全部且順序不變；free 只留不在別人身上的', () => {
++        const list = [cand('a', null), cand('b', '呂布'), cand('c', null)];
++        const all = applyTallyPickFilter(list, 'all');
++        assert.equals(3, all.length);
++        assert.equals('b', all[1].card.uid);
++        const free = applyTallyPickFilter(list, 'free');
++        assert.equals(2, free.length);
++        assert.equals('a', free[0].card.uid);
++        assert.equals('c', free[1].card.uid);
++    });
++
++    suite.test('篩選不修改輸入陣列', () => {
++        const list = [cand('a', null), cand('b', '呂布')];
++        const snapshot = list.map((c) => c.card.uid).join(',');
++        applyTallyPickFilter(list, 'free');
++        applyTallyPickFilter(list, 'all');
++        assert.equals(snapshot, list.map((c) => c.card.uid).join(','));
++        assert.equals(2, list.length);
++    });
++
++    suite.test('籤：張數為篩前數量，選中狀態跟著 selected', () => {
++        const list = [cand('a', null), cand('b', '呂布'), cand('c', '關羽')];
++        const [group] = tallyPickFilterGroups('free', list);
++        assert.equals(TALLY_PICK_FILTER_GROUP, group.id);
++        assert.equals('free', group.selected);
++        assert.equals(2, group.options.length);
++        assert.equals('all', group.options[0].id);
++        assert.equals(3, group.options[0].count);
++        assert.equals('free', group.options[1].id);
++        assert.equals(1, group.options[1].count);
++    });
++
++    suite.test('空清單：兩顆籤都是 0 張，篩選後仍為空', () => {
++        const [group] = tallyPickFilterGroups('all', []);
++        assert.equals(0, group.options[0].count);
++        assert.equals(0, group.options[1].count);
++        assert.equals(0, applyTallyPickFilter([], 'free').length);
++    });
++
++    return suite;
++}
