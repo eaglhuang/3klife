@@ -9,7 +9,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { CITY_GROWTH_ITEMS, OFFICER_POST_ORDER, SAVE_EXTRA_LIMITS, cityExtraOf, cityExtraWrite, saveExtraFieldsOf, saveExtraWriteFields, type CityExtra, type SaveExtraFields } from '../assets/scripts/core/storage/SaveExtraFields';
-import { appointmentsOfCityExtra, cityExtraForSave, cityExtraSaveGate, clearLostCityAppointments, clearScouts, countScout, grownCity, lastSeasonFromStock, putSeasonStock, settleCityGrowth, settleCityGrowthSeason, shouldSettleSeason } from '../assets/scripts/core/systems/CityExtraSave';
+import { appointmentsOfCityExtra, cityExtraForSave, clearLostCityAppointments, clearScouts, countScout, grownCity, lastSeasonFromStock, putSeasonStock, settleCityGrowth, settleCityGrowthSeason, shouldSettleSeason } from '../assets/scripts/core/systems/CityExtraSave';
 import { OFFICIAL_POSTS, type OfficerAppointments, type OfficerPostGeneral } from '../assets/scripts/core/systems/OfficerPostSuggest';
 import type { CityTributeCity, CityTributeOutlook, CityTributeSeason } from '../assets/scripts/core/systems/CityTribute';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
@@ -214,24 +214,18 @@ export function createCityExtraSaveSuite(): TestSuite {
         assert.isTrue(next[0] >= 150, '都城的成長以存值為起點繼續長');
     });
 
-    suite.test('旗標關閉：存檔不寫城鍵（cityExtra 整個拿掉）', () => {
-        const fields: SaveExtraFields = { cityExtra: world(3, 4, 2, true), mounts: [{ id: 'horse', y: 180 }] };
-        const gated = cityExtraSaveGate(fields, false);
-        assert.isFalse('cityExtra' in gated, '旗標關閉不帶 cityExtra');
-        assert.isFalse('cityExtra' in saveExtraWriteFields(gated), '寫出不含城鍵');
-        assert.isTrue('cityExtra' in saveExtraWriteFields(cityExtraSaveGate(fields, true)), '旗標開啟才寫');
-    });
-
-    suite.test('旗標關閉：GameSession 讀入城記錄後存檔不含城鍵（位元組同舊檔）', async () => {
+    suite.test('旗標關閉：沒有城記錄就不寫鍵；有的原樣寫回，不會刪掉', async () => {
         const session = new GameSession();
         session.setRosterStore(new InMemoryRosterStore([]));
         session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
         session.setLifecycle(new LegacyService(new MemoryStorageAdapter()));
         session.setAutoSave(false);
         const base = session.createSnapshot(new Date(0));
-        await session.applySnapshot({ ...base, cityExtra: { luoyang: { s: 2, p: [1, 2] } } } as typeof base);
+        assert.isFalse('cityExtra' in base, '沒有城記錄不寫鍵');
+        const cityExtra = { luoyang: { o: { '0': 'cao-cao' }, g: '0a'.repeat(10), p: [1, 2], s: 2 } };
+        await session.applySnapshot({ ...base, cityExtra } as unknown as typeof base);
         const again = session.createSnapshot(new Date(0)) as unknown as Record<string, unknown>;
-        assert.isFalse('cityExtra' in again, '旗標關閉不寫 cityExtra');
+        assert.equals(JSON.stringify(cityExtra), JSON.stringify(again.cityExtra), '原樣寫回');
     });
 
     suite.test('清除：重開天下清城記錄（cityExtra），任命表以讀入的 o 為準', () => {

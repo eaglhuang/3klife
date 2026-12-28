@@ -7,7 +7,7 @@
  * - p（上季金糧）：只給玩家自己的城；換季時覆寫，季報的「上季」欄讀 p（lastSeasonFromStock），不重算。
  * - s（同季打探次數）：換季清掉。
  *
- * 旗標關閉時 cityExtraSaveGate 把 cityExtra 整個拿掉，存檔不寫城鍵（位元組不變）。
+ * 旗標關閉時不產生也不改動 cityExtra；存檔裡原本有的原樣寫回。
  */
 import { CITY_GROWTH_ITEMS, type CityExtra, type CityRecord, SAVE_EXTRA_LIMITS, type SaveExtraFields } from '../storage/SaveExtraFields';
 import { CITY_TRIBUTE_TUNING, type CityTributeCity, type CityTributeOutlook, type CityTributeSeason } from './CityTribute';
@@ -189,13 +189,6 @@ export function countScout(extra: CityExtra, cityId: string): { extra: CityExtra
     const cur = extra[cityId]?.scouts ?? 0;
     const next = Math.min(SAVE_EXTRA_LIMITS.scoutMax, cur + 1);
     return { extra: { ...extra, [cityId]: { ...(extra[cityId] ?? {}), scouts: next } }, count: next };
-}
-
-/** 旗標關閉：存檔不寫城鍵（回傳不含 cityExtra 的欄位） */
-export function cityExtraSaveGate(fields: SaveExtraFields, flagged: boolean): SaveExtraFields {
-    if (flagged) return fields;
-    const { cityExtra: _drop, ...rest } = fields;
-    return rest;
 }
 
 /** 季結算只入一次：記憶體中的已結算季與目前季相同就不再算（讀檔後同季不重算，見測試的 blocked 項） */

@@ -15,6 +15,7 @@ import {
     cityExtraWrite,
     decodeGrowth,
     encodeGrowth,
+    normalizeFameClaimed,
     resetSaveExtraForNewWorld,
     saveExtraFieldsOf,
     saveExtraWriteFields,
@@ -220,12 +221,7 @@ export function createSaveExtraFieldsSuite(): TestSuite {
         const f = world(3, 4, 2, 2);
         await session.applySnapshot({ ...base, ...JSON.parse(json(saveExtraWriteFields(f))) } as typeof base);
         const again = session.createSnapshot(new Date(0)) as unknown as Record<string, unknown>;
-        // 城記錄只在 ?cityTribute=1 時寫（旗標關閉不寫城鍵，見 CityExtraSave.test）；其餘欄位照舊原樣寫回
-        for (const k of SAVE_EXTRA_KEYS) {
-            if (k === 'cityExtra') continue;
-            assert.isTrue(k in again, `讀後再存應保留 ${k}`);
-        }
-        assert.isFalse('cityExtra' in again, '旗標關閉不寫 cityExtra');
+        for (const k of SAVE_EXTRA_KEYS) assert.isTrue(k in again, `讀後再存應保留 ${k}`);
     });
 
     suite.test('送伺服器：欄位都不在 v64 白名單內（不送）', () => {
@@ -241,6 +237,46 @@ export function createSaveExtraFieldsSuite(): TestSuite {
     suite.test('官職順序與 city-officials.provisional.json 的 posts 同序（16 個）', () => {
         const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets/resources/data/city-officials.provisional.json'), 'utf8')) as { posts: { id: string }[] };
         assert.equals(data.posts.map((p) => p.id).join(), [...OFFICER_POST_ORDER].join());
+    });
+
+    suite.test('名聲清單（判斷函式）：已死亡的武將 id 被清掉；活著的留', () => {
+        const dead = new Set(['dead-a', 'dead-b']);
+        const got = normalizeFameClaimed(['live-a', 'dead-a', 'live-b', 'dead-b'], (id) => dead.has(id));
+        assert.equals('live-a,live-b', (got ?? []).join());
+    });
+
+    suite.test('名聲清單（判斷函式）：離開本局但活著的要留（查詢函式對活人回 false）', () => {
+        // 本局名冊只有 in-session；left-alive 已離局但仍活著，查詢函式對它回 false，必須留下
+        const dead = new Set(['left-dead']);
+        const got = normalizeFameClaimed(['in-session', 'left-alive', 'left-dead'], (id) => dead.has(id));
+        assert.equals('in-session,left-alive', (got ?? []).join());
+    });
+
+    suite.test('名聲清單：判斷函式未提供時保守全留（與舊行為相同）', () => {
+        assert.equals('dead-a,live-a,dead-b', (normalizeFameClaimed(['dead-a', 'live-a', 'dead-b']) ?? []).join());
+        assert.equals('dead-a,live-a', (normalizeFameClaimed(['dead-a', 'live-a'], undefined) ?? []).join());
+    });
+
+    suite.test('名聲清單：全部已死亡時回 undefined（不寫鍵）', () => {
+        assert.isTrue(normalizeFameClaimed(['x', 'y'], () => true) === undefined);
+    });
+
+    suite.test('名聲清單：去重與上限 200 仍成立（先濾死者，再截斷，活人補滿到 200）', () => {
+        const raw = [
+            ...Array.from({ length: 250 }, (_, i) => `dead${i}`),
+            'live0', 'live0', 'live1',
+            ...Array.from({ length: 300 }, (_, i) => `live${i + 2}`),
+        ];
+        const got = normalizeFameClaimed(raw, (id) => id.startsWith('dead')) ?? [];
+        assert.equals(SAVE_EXTRA_LIMITS.fameClaimedMax, got.length);
+        assert.equals(new Set(got).size, got.length);
+        assert.equals('live0,live1,live2', got.slice(0, 3).join());
+        assert.isTrue(got.every((id) => !id.startsWith('dead')));
+    });
+
+    suite.test('名聲清單：寫出路徑不受影響（判斷函式未接線，只做去重與上限）', () => {
+        const w = saveExtraWriteFields({ prisonerFameClaimed: ['dead-a', 'live-a', 'live-a'] });
+        assert.equals('dead-a,live-a', (w.prisonerFameClaimed ?? []).join());
     });
 
     return suite;

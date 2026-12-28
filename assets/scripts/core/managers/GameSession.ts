@@ -33,8 +33,8 @@ import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSur
 import { isUnified, unificationSummary, type UnificationSummary } from '../systems/Unification';
 import type { WorldState } from '../../shared/lords/WorldState';
 import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, cityDevEntryOf, cityItemsOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState } from '../systems/CityDevelopment';
-import { appointmentsOfCityExtra, cityExtraForSave, cityExtraSaveGate, clearLostCityAppointments, clearScouts, countScout, grownCity, lastSeasonFromStock, putSeasonStock, settleCityGrowthSeason } from '../systems/CityExtraSave';
-import { resetSaveExtraForNewWorld, saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields, SAVE_EXTRA_LIMITS, type MountRecord } from '../storage/SaveExtraFields';
+import { appointmentsOfCityExtra, cityExtraForSave, clearLostCityAppointments, clearScouts, countScout, grownCity, lastSeasonFromStock, putSeasonStock, settleCityGrowthSeason } from '../systems/CityExtraSave';
+import { normalizeFameClaimed, resetSaveExtraForNewWorld, saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields, SAVE_EXTRA_LIMITS, type MountRecord } from '../storage/SaveExtraFields';
 import { mountOn, mountPersonId } from '../systems/mount/MountData';
 import { acceptMount, assignMount, currentMountState, mountRecordsOf, mountStateOfRecords, setMountState, stableMountsOf, STABLE_HOLDER, unassignMount, type MountAssignResult, type MountOffer, type MountState } from '../systems/mount/MountStable';
 import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
@@ -8361,7 +8361,8 @@ export class GameSession implements AcademyRecordPort {
 
     /** 存檔用的選填欄位：旗標關閉不寫城鍵；開啟時城的任命以目前任命表（已清理）為準 */
     private saveExtraForSnapshot(): SaveExtraFields {
-        if (!cityTributeFlagged()) return cityExtraSaveGate(this._saveExtra, false);
+        // 開關關著：讀進來的城記錄原樣寫回（與 cityDev 相同），免得開過預覽的任命與成長被刪掉
+        if (!cityTributeFlagged()) return this._saveExtra;
         // 沒有武將資料（尚未載入）時不改寫任命，免得把有效任命誤清
         if (this._roster.getAll().length === 0) return this._saveExtra;
         return { ...this._saveExtra, cityExtra: cityExtraForSave(this._saveExtra.cityExtra ?? {}, this.officerAppointments) };
@@ -14042,7 +14043,10 @@ export class GameSession implements AcademyRecordPort {
             ...(Object.keys(friendshipActionLog).length > 0 ? { friendshipActionLog } : {}),
             ...(Object.keys(this._payrollGiftLog).length > 0 ? { payrollGiftLog: this._payrollGiftLog } : {}),
             ...this.lifespanSaveFields(),
-            ...saveExtraWriteFields(this.saveExtraForSnapshot()),
+            ...saveExtraWriteFields({
+                ...this.saveExtraForSnapshot(),
+                prisonerFameClaimed: normalizeFameClaimed(this._saveExtra.prisonerFameClaimed, (id) => this.isSaveExtraPersonDead(id)),
+            }),
             ...(this._streetEvent.day !== null ? { streetEvent: { ...this._streetEvent } } : {}),
             ...(relationEventKeys.length > 0 ? { relationEventKeys } : {}),
             ...(this._npcPlayerId ? { npcPlayerId: this._npcPlayerId } : {}),

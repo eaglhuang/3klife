@@ -260,13 +260,25 @@ export function normalizeMounts(raw: unknown): MountRecord[] | undefined {
     return out.length > 0 ? out : undefined;
 }
 
-/** 放走俘虜名聲已領：武將 id 清單，去重、上限 200；舊值 true 不相容（回 undefined） */
-export function normalizeFameClaimed(raw: unknown): string[] | undefined {
+/**
+ * 武將是否已死亡的查詢函式（由接線方提供）。回 true 只代表「已死亡」；離開本局但活著的必須回 false。
+ */
+export type IsGeneralDeadFn = (generalId: string) => boolean;
+
+/**
+ * 放走俘虜名聲已領：武將 id 清單，去重、上限 200；舊值 true 不相容（回 undefined）。
+ * isDead 可選：提供時先濾掉已死亡的武將 id（只清已死亡，活人一律留），再去重、截斷到 200，
+ * 所以活人會補滿到上限。未提供時保守：全部保留（與舊行為相同）。全部被濾掉時回 undefined。
+ * GameSession 寫存檔時傳入 isSaveExtraPersonDead。
+ */
+export function normalizeFameClaimed(raw: unknown, isDead?: IsGeneralDeadFn): string[] | undefined {
     if (!Array.isArray(raw)) return undefined;
     const out: string[] = [];
     for (const id of raw) {
         if (out.length >= SAVE_EXTRA_LIMITS.fameClaimedMax) break;
-        if (isId(id) && !out.includes(id)) out.push(id);
+        if (!isId(id) || out.includes(id)) continue;
+        if (isDead && isDead(id)) continue;
+        out.push(id);
     }
     return out.length > 0 ? out : undefined;
 }
