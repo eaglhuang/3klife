@@ -62,6 +62,7 @@ function designToScreenScale(): number {
 }
 import { BattleTactic, EVENT_NAMES, Faction, GAME_CONFIG, TroopType } from "../../core/config/Constants";
 import { activeBattlePhoneFrame } from "../../ui/core/BattlePhoneFrame";
+import { landscapeFoeBarDropDy } from "../shared/LandscapeFloatAvoid";
 import { GeneralUnit } from "../../core/models/GeneralUnit";
 import { TroopUnit } from "../../core/models/TroopUnit";
 import { BattleState } from "../models/BattleState";
@@ -152,7 +153,8 @@ import { BADGE_HIT_PRIORITY_SEC, BODY_AVOID_MAX_SHIFT_RATIO, BODY_FADE_ALPHA, Ba
 import { createIdentityMemo, createTtlCache } from "../shared/FrameCache";
 import { STATUS_ICON_DEFS, buildUnitStatusContext, computeUnitStatusIcons, gainedTones, newlyGainedKinds, type StatusIconKind } from "../shared/UnitStatusIcons";
 import { services } from "../../core/managers/ServiceLoader";
-import { FLOAT_MISS_TEXT, FLOAT_TEXT_STYLES, FloatTextType, cellFloatAnchor } from "../../core/systems/FloatTextStyle";
+import { FLOAT_MISS_TEXT, FLOAT_TEXT_STYLES, FloatTextType, cellFloatAnchor, floatEffectiveHeight, floatHalfWidth, FLOAT_READABLE_TARGET } from "../../core/systems/FloatTextStyle";
+import { currentRealPerDesign, readableScaleFor } from "../../ui/core/BattleReadableScale";
 import { lootTextPlacement } from "../shared/TacticVfxHooks";
 import { DEFEAT_VFX, clampDefeatOffsetY, defeatTextKeyOf, defeatTextOffsetOf,defeatVfxStats, isGeneralAvatarUnitId } from "./BattleFlowVfx";
 import { vitalityRingView, type VitalityRingView } from "../../core/systems/VitalityBarView";
@@ -2070,7 +2072,24 @@ export class UnitRenderer extends Component {
     const worldPos = this.getUnitWorldPosition(lane, depth);
     if (!worldPos) return;
     // 帶格子錨點：同一格短時間連發的地形／buff／狀態字會依序錯開，不再疊成一團（PROG-2-10045）
-    this.spawnFloatText(text, floatType, worldPos, cellFloatAnchor(lane, depth));
+    // 橫拿時狀態字若會往上飄蓋到右上角敵城血條，整條往下挪（PROG-2-12796）；直拿回 0，不動
+    const dy = this.landscapeFoeBarDropFor(text, floatType, worldPos);
+    this.spawnFloatText(text, floatType, worldPos, cellFloatAnchor(lane, depth), dy !== 0 ? { x: 0, y: dy } : undefined);
+  }
+
+  /** 橫拿時狀態字避開敵城血條要往下挪的量（UI 單位，負值）；直拿或不會蓋到回 0。 */
+  private landscapeFoeBarDropFor(text: string, floatType: FloatTextType, worldPos: Vec3): number {
+    const frame = activeBattlePhoneFrame();
+    if (!frame || frame.layout.orientation !== 'landscape') return 0;
+    const style = FLOAT_TEXT_STYLES[floatType];
+    const k = readableScaleFor(currentRealPerDesign(), FLOAT_READABLE_TARGET);
+    const uiPos = this.toUiPosition(worldPos);
+    return landscapeFoeBarDropDy(
+      frame, uiPos.x, uiPos.y,
+      floatHalfWidth(text, { fontSize: style.fontSize }) * k,
+      (floatEffectiveHeight(style) * k) / 2,
+      style.risePixels * k,
+    );
   }
 
   /**
