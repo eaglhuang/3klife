@@ -1,3 +1,5 @@
+> 註：save-guard-r13.patch 已由 save-guard-r18.patch 取代（反證補洞，見 save-guard-review.md）。
+
 # 存檔第 1 階段（?saveGuard=1，僅預覽模式）20261228
 基底 fbad04cdd9＋r13；補丁 save-guard.patch（14 檔，可 apply --check）。未推送、未部署。
 ## 實測

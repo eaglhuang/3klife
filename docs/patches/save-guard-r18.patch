@@ -1,0 +1,1109 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 41d432c77d..cc488468f6 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -40,6 +40,7 @@ import { emptyLifeStreetDay, isEmptyLifeStreetDay, lifeStreetDayOf, normalizeLif
+ import { withSavesHeld } from '../systems/SavesHeld';
+ import { coalesceSave } from '../systems/CoalesceSave';
+ import { battleResumeEnabled } from '../config/BattleResumeSwitch';
++import { resumeBackgroundSave } from '../services/SaveGuard';
+ import { settlePendingSupportExchange } from '../gacha/SupportExchange';
+ import { InFlightLock } from '../systems/InFlightLock';
+ import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_UNSET_KEY, HOUSEHOLD_UNSET_TEXT, isAdultAge, setActualAgeSource, setHouseholdAdultSource, WINE_GIFT_TAG } from '../systems/AdultGate';
+@@ -10435,10 +10436,12 @@ export class GameSession implements AcademyRecordPort {
+         // 上一季還沒寫進檔：先補存，仍存不了就不往下走（丟錯，季不推進）
+         if (this._saveFailing && this._autoSave && this._save) await this.save();
+         let hold = 0;
++        this._busy += 1;
+         try {
+             return await this._advanceSeason(epochMs, () => { hold = this._holdSaves(this.seasonSaveHoldMs); });
+         } finally {
+             if (hold === this._saveHoldSeq) this._dropSaveHold();
++            this._busy -= 1;
+         }
+     }
+ 
+@@ -12042,7 +12045,13 @@ export class GameSession implements AcademyRecordPort {
+         options: RecordBattleOptions = {},
+     ): Promise<BattleRecordResult> {
+         // 總開關關著：不壓存檔、不等別的呼叫
+-        if (!battleResumeEnabled()) return this._recordBattle(deployedIds, result, options);
++        if (!battleResumeEnabled()) {
++            const settling = this._recordBattle(deployedIds, result, options);
++            this._busy += 1;
++            const done = (): void => { this._busy -= 1; };
++            void settling.then(done, done);
++            return settling;
++        }
+         // 同一場正在結算中：等它存完再走「已結算」的早退，免得呼叫端提早清掉暫存
+         const id = options.battleClaimId;
+         if (id && this._settling?.id === id) await this._settling.done.catch(() => undefined);
+@@ -13281,6 +13290,7 @@ export class GameSession implements AcademyRecordPort {
+             throw error;
+         }
+         this._saveFailing = false;
++        this._hasDocument = true;
+         this._savedClaimId = snapshot.lastBattleClaimId ?? null;
+         this._emit(GAME_SESSION_EVENTS.Saved, snapshot);
+         return snapshot;
+@@ -13288,6 +13298,15 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 把快照套用的結果回報給存檔服務（同步衝突取代記憶體用）；失敗後禁止存檔 */
+     private _saveFailing = false;
++    /** 這局已有存檔（讀到或寫成功過）／讀檔套用中／換季或戰鬥結算中：切背景落盤只看這三個 */
++    private _hasDocument = false;
++    private _applying = 0;
++    private _busy = 0;
++    /** 現在整份記憶體可以直接落盤（開場未建檔、讀檔中、戰鬥結算中、換季中都不行） */
++    public get backgroundSaveReady(): boolean {
++        return this.hasSaveService && this._autoSave && this._hasDocument && this._applying === 0 && this._busy === 0
++            && !this._savesHeld && this._openBattles.size === 0 && this.openingPhase === null;
++    }
+     /** 最近一次寫檔失敗、之後還沒成功過：畫面要亮常駐提示，換季也先擋 */
+     public get saveFailing(): boolean { return this._saveFailing; }
+ 
+@@ -13309,6 +13328,8 @@ export class GameSession implements AcademyRecordPort {
+     /** 讀取存檔並套用；沒有存檔時回傳 false，狀態維持不變 */
+     public async load(): Promise<boolean> {
+         const save = this._requireSave();
++        this._applying += 1;
++        this._hasDocument = false;
+         try {
+             const snapshot = await save.load();
+             // 讀到了就先解除封鎖：套用途中舊檔補欄位會寫回一次
+@@ -13319,13 +13340,19 @@ export class GameSession implements AcademyRecordPort {
+             this._streetEnergyRuntime = {};
+             await this.applySnapshot(snapshot);
+             this._settleStarUpStock();
++            this._hasDocument = true;
++            this._applying = 1;
++            resumeBackgroundSave();
+             if (save.lastLoadRecoveredFromBackup()) {
+                 this._emit(GAME_SESSION_EVENTS.LoadRecoveredFromBackup, snapshot);
+             }
+             return true;
+         } catch (error) {
++            this._hasDocument = false;
+             await save.reportSessionLoad?.(false);
+             throw error;
++        } finally {
++            this._applying -= 1;
+         }
+     }
+ 
+@@ -13334,6 +13361,8 @@ export class GameSession implements AcademyRecordPort {
+      * 舊檔缺 npcPlayerId 時會寫回一次存檔。
+      */
+     public async applySnapshot(snapshot: PlayerSaveSnapshot): Promise<void> {
++        // 套用到一半丟錯就一直維持「不可落盤」，下次讀檔成功才解除
++        this._applying += 1;
+         // 換了一份進度：上一份還沒結束的戰鬥結算不再壓存檔
+         this._dropSaveHold();
+         this._dropBattles();
+@@ -13539,6 +13568,7 @@ export class GameSession implements AcademyRecordPort {
+         if (npcIdBackfilled) {
+             await this.save();
+         }
++        this._applying -= 1;
+         this._emit(GAME_SESSION_EVENTS.Loaded, snapshot);
+     }
+ 
+diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
+index 9ab7d3b053..9ed7240db7 100644
+--- a/assets/scripts/core/managers/ServiceLoader.ts
++++ b/assets/scripts/core/managers/ServiceLoader.ts
+@@ -4,9 +4,11 @@ import { connectAmiPresence } from '../systems/AmiPresence';
+ import { setAmiArrivalQuery } from '../systems/nurture/AcademyAmiRecap';
+ import { installSmallGraphicsBuffers } from '../utils/GraphicsSmallBuffer';
+ import { DEV, PREVIEW } from 'cc/env';
++import { saveGuardEnabled } from '../storage/SaveGuardFlag';
++import { createBackgroundSaver, requestPersistentStorage, type PersistResult } from '../services/SaveGuard';
+ import { setTacticFallbackHost } from '../systems/TacticFallbackName';
+ import { synergyTutorBonusOf } from '../systems/FamilySynergy';
+-import { Node, sys } from "cc";
++import { Game, game, Node, sys } from "cc";
+ import { AudioSystem } from "../systems/AudioSystem";
+ import { BuffSystem } from "../systems/BuffSystem";
+ import { MaterialSystem } from "../systems/MaterialSystem";
+@@ -35,6 +37,7 @@ import { NpcMemoryAdapter } from "../dialogue/NpcMemoryAdapter";
+ import { DialogueSystem } from "../dialogue/DialogueSystem";
+ import { DIALOGUE_MOOD_RULES_JSON } from "../dialogue/DialogueContextBuilder";
+ import { SceneManager } from "./SceneManager";
++import { SceneName } from "../config/Constants";
+ import { GameManager } from "./GameManager";
+ import { registerOutingBoxEffects } from "../outing/OutingBoxEffects";
+ import { GameSession, GAME_SESSION_EVENTS, InMemoryRosterStore } from "./GameSession";
+@@ -341,6 +344,7 @@ export class ServiceLoader {
+         this.bindSaveStorage();
+         this.wireCloudSave();
+         this.wireServerLink();
++        this.wireSaveGuard();
+ 
+         // 血統圖本身不依賴 cc，person-registry.json 由 ResourceManager 讀取
+         BloodlineGraph.getInstance().setRegistryLoader(
+@@ -543,6 +547,41 @@ export class ServiceLoader {
+ 
+     private saveService: PlayerSaveService | null = null;
+ 
++    /** 存檔保護開關（?saveGuard=1，只在預覽模式） */
++    private get saveGuard(): boolean {
++        return saveGuardEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search);
++    }
++    /** 永久儲存申請結果；開關關閉或原生平台為 null */
++    public persistResult: Promise<PersistResult> | null = null;
++    private saveGuardWired = false;
++    private commandsRunning = 0;
++
++    /** 啟動時申請永久儲存，切背景（EVENT_HIDE／pagehide）立刻落盤 */
++    private wireSaveGuard(): void {
++        if (!this.saveGuard || this.saveGuardWired) return;
++        this.saveGuardWired = true;
++        const env = globalThis as { navigator?: { storage?: { persist?: () => Promise<boolean> } }; addEventListener?: (type: string, listener: () => void) => void };
++        if (!sys.isNative) this.persistResult = requestPersistentStorage(env.navigator?.storage, defaultKeyValueStore());
++        const flush = createBackgroundSaver(
++            () => !this.saveBlocked && this.commandsRunning === 0 && this.scene.getTargetScene().name !== SceneName.Battle && this.session.backgroundSaveReady,
++            () => this.session.save(),
++        );
++        const onHide = (): void => { void flush(); };
++        (game as unknown as { on?: (type: string, listener: () => void) => void }).on?.(Game?.EVENT_HIDE, onHide);
++        env.addEventListener?.('pagehide', onHide);
++    }
++
++    /** 命令執行到一半（扣款與入帳之間）不落盤；只在開關打開時包 */
++    private trackCommands(api: { cmd: (...args: any[]) => Promise<any> }): void {
++        const cmd = api.cmd.bind(api);
++        api.cmd = async (...args: any[]) => {
++            // 一般存檔本身不算（它進行中又有新進度時，切背景仍要再寫）
++            if (args[0] === 'save.write') return cmd(...args);
++            this.commandsRunning += 1;
++            try { return await cmd(...args); } finally { this.commandsRunning -= 1; }
++        };
++    }
++
+     /** 這次開機是否接回了上次沒換完的那局（PROG-2-12456）；讀過一次存檔後才有結果，標題用來提示玩家 */
+     public get saveReattached(): boolean {
+         return this.saveService?.reattachedFromSwap() ?? false;
+@@ -580,7 +619,7 @@ export class ServiceLoader {
+         // 命令 outbox（PROG-2-11662）：B 級命令紀錄跟存檔同一次寫入；讀檔還原後紀錄序號接著往下編
+         const outbox = new CommandOutbox();
+         this.commandOutbox = outbox;
+-        const saveService = new PlayerSaveService(storageAdapter);
++        const saveService = new PlayerSaveService(storageAdapter, undefined, this.saveGuard);
+         this.saveService = saveService;
+         // 封鎖中的分頁（讀檔失敗、另一分頁較新）：名冊快取、同步紀錄、附屬鍵一起停寫
+         PlayerRosterService.setWriteBlock(() => saveService.rosterBlocked);
+@@ -600,6 +639,7 @@ export class ServiceLoader {
+         });
+         // 領獎：入帳和「已領」紀錄同一筆存檔
+         holdSavesOnRewardCommands(this.localApi.api, () => this.session);
++        if (this.saveGuard) this.trackCommands(this.localApi.api as unknown as { cmd: (...args: any[]) => Promise<any> });
+         // 重新開始／還原上一局（PROG-2-12361）：畫面走 save.restart* 命令，備份與清除由同一個存檔服務執行
+         this.localApi.setSaveRestartHost(saveService);
+         this.localApi.setWallet(this.routedWallet());
+diff --git a/assets/scripts/core/services/PlayerSaveExport.ts b/assets/scripts/core/services/PlayerSaveExport.ts
+index ecc3101cc3..b264e28222 100644
+--- a/assets/scripts/core/services/PlayerSaveExport.ts
++++ b/assets/scripts/core/services/PlayerSaveExport.ts
+@@ -9,6 +9,7 @@
+  *
+  * Unity 對照：像把 PlayerPrefs 匯出成帶 hash 的檔案，匯入時先驗 hash 與版本才覆蓋。
+  */
++import { resumeBackgroundSave, suspendBackgroundSave } from './SaveGuard';
+ import type { SaveFullResult, SaveLoadResult } from '../../shared/api/ApiCommands';
+ import type { IApiClient } from '../../shared/api/IApiClient';
+ import {
+@@ -115,7 +116,9 @@ export async function exportSave(port: SaveExportPort): Promise<string | null> {
+ export async function importSave(port: SaveExportPort, text: unknown): Promise<SaveImportResult> {
+     const decoded = decodeSaveExport(text);
+     if (!decoded.ok) return decoded;
+-    await port.save(decoded.snapshot);
++    // 匯入成功後記憶體是舊的，重新讀檔前不可讓切背景把它寫回去
++    suspendBackgroundSave();
++    await port.save(decoded.snapshot).catch((error) => { resumeBackgroundSave(); throw error; });
+     return decoded;
+ }
+ 
+diff --git a/assets/scripts/core/services/PlayerSaveService.ts b/assets/scripts/core/services/PlayerSaveService.ts
+index 67cdb62c35..eba2e03f06 100644
+--- a/assets/scripts/core/services/PlayerSaveService.ts
++++ b/assets/scripts/core/services/PlayerSaveService.ts
+@@ -71,6 +71,8 @@ import { normalizeMercenaryBundle, type MercenarySaveBundle } from '../systems/M
+ import type { GeneralConfig } from '../models/GeneralUnit';
+ import type { DataStorageAdapter } from '../storage/DataStorageAdapter';
+ import { isQuotaError } from '../storage/DataStorageAdapter';
++import { pickSlot, planSlotWrite } from '../storage/SaveSlotPair';
++import { saveChecksum } from './PlayerSaveExport';
+ import { GameClock, GameTimeState } from '../systems/GameClock';
+ import type { NurtureState } from './NurtureService';
+ import { normalizeItemMeta, type ItemMeta } from '../../shared/item/ItemRules';
+@@ -197,6 +199,8 @@ export const PLAYER_SAVE_LOADFAIL_PREV_SUFFIX = '.loadfail.prev';
+ export const PLAYER_SAVE_LOADFAIL_BEST_SUFFIX = '.loadfail.best';
+ /** 「還原上一局」覆蓋前，現在這份的原樣備份（鍵名 player.save.prerestore）：只留最近一份 */
+ export const PLAYER_SAVE_PRERESTORE_SUFFIX = '.prerestore';
++/** saveGuard 開關的雙份輪流寫槽位後綴 */
++export const PLAYER_SAVE_SLOT_SUFFIXES: readonly string[] = ['.slot.a', '.slot.b'];
+ /** 跟著主檔一起備份、重新開始時一起清掉的相關資料鍵（只含本遊戲的存檔資料，不含音量語言等設定） */
+ export const PLAYER_SAVE_COMPANION_KEYS: readonly string[] = ['generals_active', 'generals_active_ids', 'rollup_history', 'sync.action-log', 'sync.meta'];
+ /** deck 為後加的選填欄位（讀舊檔補 []），所以版本維持 1，不讓既有存檔失效 */
+@@ -1281,7 +1285,8 @@ export class PlayerSaveService {
+     private _replaced = false;
+     private _writing: Promise<unknown> = Promise.resolve();
+ 
+-    constructor(private readonly _adapter: DataStorageAdapter, private readonly _key: string = PLAYER_SAVE_KEY) {}
++    /** guard＝saveGuard 開關：另存雙份＋檢查碼；主檔照舊寫最新，關掉開關仍讀得到 */
++    constructor(private readonly _adapter: DataStorageAdapter, private readonly _key: string = PLAYER_SAVE_KEY, private readonly _guard: boolean = false) {}
+ 
+     public get adapterName(): string {
+         return this._adapter.adapterName;
+@@ -1366,12 +1371,114 @@ export class PlayerSaveService {
+             if (this._staleTab) throw new Error('[PlayerSaveService] 另一個分頁有較新的進度，已停止存檔');
+             try {
+                 await this._writeMain(snapshot, saveRev, this._seenRev);
+-                return;
++                break;
+             } catch (error) {
++                // 雙份只是多一層保險：空間不夠時先讓出來
++                // 開過再關留下的槽也要讓，否則會先刪到玩家的另存副本
++                if (isQuotaError(error) && await this._freeSlots()) continue;
+                 // 另存副本佔的空間不可讓正常存檔寫不進去
+                 if (!isQuotaError(error) || !(await this._dropOldestCopy())) throw error;
+             }
+         }
++        if (this._guard) await this._writeSlot(snapshot, saveRev ?? this._seenRev);
++    }
++
++    private get _slotKeys(): string[] {
++        return PLAYER_SAVE_SLOT_SUFFIXES.map((suffix) => `${this._key}${suffix}`);
++    }
++
++    private async _readSlots(): Promise<{ a: unknown; b: unknown }> {
++        const [a, b] = this._slotKeys;
++        return { a: await this._adapter.get<unknown>(a), b: await this._adapter.get<unknown>(b) };
++    }
++
++    /** 主檔寫成功後才寫一格；任何失敗都不影響這次存檔 */
++    private async _writeSlot(snapshot: PlayerSaveSnapshot, written: number | null): Promise<void> {
++        try {
++            // 版本戳用本分頁那次寫入的：中間被別的分頁寫過就整筆不寫
++            const rev = written ?? revOf(await this._adapter.get<unknown>(this._revKey));
++            // over＝此刻備份的指紋：讀檔時備份沒變過，就知道這槽比它新（匯入舊檔時 savedAt 不可靠）
++            const over = await this._backupMark();
++            const payload = JSON.stringify({ rev, over, save: validatePlayerSaveSnapshot(snapshot) });
++            const plan = planSlotWrite(await this._readSlots(), payload);
++            const key = this._slotKeys[plan.slot === 'a' ? 0 : 1];
++            await this._adapter.setIfMatches(this._revKey, (current) => revOf(current) === rev, [[key, plan.record]]);
++        } catch (error) {
++            console.warn('[PlayerSaveService] 備份槽沒寫成（主檔已存好）', error);
++        }
++    }
++
++    private async _backupMark(): Promise<string> {
++        return saveChecksum(comparable((await this._adapter.get<unknown>(this._backupKey)) ?? null));
++    }
++
++    /** 為別的寫入讓出槽：只在主檔完好時清，主檔壞掉時槽可能是唯一的好檔 */
++    private async _freeSlots(): Promise<boolean> {
++        try {
++            const main = await this._adapter.get<unknown>(this._key);
++            return main !== null && this._isValid(main) && await this._dropSlots();
++        } catch {
++            return false;
++        }
++    }
++
++    /** 清掉雙份槽；有清到東西回 true */
++    private async _dropSlots(): Promise<boolean> {
++        let dropped = false;
++        for (const key of this._slotKeys) {
++            if ((await this._adapter.get<unknown>(key)) === null) continue;
++            await this._adapter.delete(key);
++            dropped = true;
++        }
++        return dropped;
++    }
++
++    /**
++     * 版本戳等於目前值的最新好槽才可用（落後的可能是重新開始前的舊局）。
++     * orphan＝主檔與備份都沒有：版本戳對不上也要用（版本戳鍵可能單獨遺失），
++     * 只有存檔時間不晚於「重新開始／還原」備份時間的槽算舊局。
++     * damaged＝有槽寫過但驗不過：主檔與備份都沒有時不可當新玩家。
++     */
++    private async _pickGuardSlot(orphan: boolean): Promise<{ snapshot: PlayerSaveSnapshot | null; newerThanBackup: boolean; damaged: boolean }> {
++        const slots = await this._readSlots();
++        let damaged = [slots.a, slots.b].some((raw) => pickSlot({ a: raw, b: null }).state === 'both-bad');
++        const none = { snapshot: null, newerThanBackup: false };
++        const best = pickSlot(slots).record;
++        if (!best) return { ...none, damaged };
++        try {
++            const { rev, over, save } = JSON.parse(best.payload) as { rev: number; over?: string; save: unknown };
++            const snapshot = validatePlayerSaveSnapshot(save);
++            if (rev !== revOf(await this._adapter.get<unknown>(this._revKey))) {
++                if (!orphan) return { ...none, damaged };
++                const restart = await this._readEnvelope(this._restartKey);
++                if (restart && restart !== 'BAD' && Date.parse(snapshot.savedAt) <= restart.savedAt) return { ...none, damaged };
++            }
++            return { snapshot, newerThanBackup: over === await this._backupMark(), damaged };
++        } catch {
++            damaged = true;
++            return { ...none, damaged };
++        }
++    }
++
++    /** 主檔讀得到就用主檔；否則在備份與雙份槽之間取較新的 */
++    private async _readGuarded(): Promise<PlayerSaveSnapshot | null> {
++        let main: PlayerSaveSnapshot | null = null;
++        let failure: unknown = null;
++        try {
++            main = await this._readPlain();
++        } catch (error) {
++            failure = error;
++        }
++        if (main && !this._lastLoadRecoveredFromBackup) return main;
++        const slot = await this._pickGuardSlot(!main && !failure);
++        if (slot.snapshot && (!main || slot.newerThanBackup || Date.parse(slot.snapshot.savedAt) >= Date.parse(main.savedAt))) {
++            this._lastLoadRecoveredFromBackup = true;
++            return slot.snapshot;
++        }
++        if (main) return main;
++        if (failure) throw failure;
++        if (slot.damaged) throw new Error('[PlayerSaveService] 存檔備份損壞，不可當成新玩家');
++        return null;
+     }
+ 
+     /** 清掉一份另存副本：進度最少的先清，同進度清最舊；沒有可清的回 false。只在正常存檔時用（讀檔失敗中不會走到這裡） */
+@@ -1430,7 +1537,11 @@ export class PlayerSaveService {
+         return snapshot;
+     }
+ 
+-    private async _readMain(): Promise<PlayerSaveSnapshot | null> {
++    private _readMain(): Promise<PlayerSaveSnapshot | null> {
++        return this._guard ? this._readGuarded() : this._readPlain();
++    }
++
++    private async _readPlain(): Promise<PlayerSaveSnapshot | null> {
+         this._lastLoadRecoveredFromBackup = false;
+         const raw = await this._adapter.get<unknown>(this._key);
+         if (raw === null) {
+@@ -1504,15 +1615,31 @@ export class PlayerSaveService {
+         try {
+             await this._adapter.init();
+             const entries: Record<string, unknown> = {};
+-            for (const key of [this._key, this._backupKey]) entries[key] = (await this._adapter.get<unknown>(key)) ?? null;
+-            if (entries[this._key] === null && entries[this._backupKey] === null) return true;
++            const saveKeys = [this._key, this._backupKey];
++            for (const key of saveKeys) entries[key] = (await this._adapter.get<unknown>(key)) ?? null;
++            // 主檔與備份都不能用時才連雙份槽一起另存（平常多存會讓另存副本更容易寫不下）
++            if (saveKeys.every((key) => entries[key] === null || !this._isValid(entries[key]))) {
++                for (const key of this._slotKeys) {
++                    const value = (await this._adapter.get<unknown>(key)) ?? null;
++                    if (value === null) continue;
++                    entries[key] = value;
++                    saveKeys.push(key);
++                }
++            }
++            if (saveKeys.every((key) => entries[key] === null)) return true;
+             for (const key of [this._revKey, this._restartKey, this._swapKey, ...PLAYER_SAVE_COMPANION_KEYS]) {
+                 try { entries[key] = (await this._adapter.get<unknown>(key)) ?? null; } catch { /* 附屬鍵讀不到就略過 */ }
+             }
+             const copyKey = `${this._key}${suffix}`;
+             // 搬不動舊副本就丟錯走下面的 false，不可直接蓋掉
+             if (suffix === PLAYER_SAVE_LOADFAIL_SUFFIX) await this._shiftLoadfail(entries);
+-            await this._adapter.set(copyKey, { v: 1, savedAt: Date.now(), entries });
++            const copy = { v: 1, savedAt: Date.now(), entries };
++            try {
++                await this._adapter.set(copyKey, copy);
++            } catch (error) {
++                if (!isQuotaError(error) || !(await this._freeSlots())) throw error;
++                await this._adapter.set(copyKey, copy);
++            }
+             const back = await this._adapter.get<{ entries?: unknown }>(copyKey);
+             return comparable(back?.entries) === comparable(entries);
+         } catch {
+@@ -1539,6 +1666,7 @@ export class PlayerSaveService {
+         await this._ensureReady();
+         // 先進版本戳再刪：就算刪到一半失敗，其他分頁也已經對不上
+         await this._bumpRev();
++        await this._dropSlots();
+         // 先刪備份再刪主檔：主檔不見會讀備份，反過來刪到一半舊備份會復活
+         await this._adapter.delete(this._backupKey);
+         await this._adapter.delete(this._key);
+@@ -1586,6 +1714,11 @@ export class PlayerSaveService {
+ 
+     /** 寫入後讀回，主快照、每個附屬鍵、名冊快取逐一比對；任何一步失敗都回 false（例如空間不足） */
+     private async _writeVerified(key: string, env: RestartEnvelope): Promise<boolean> {
++        if (await this._writeAndCheck(key, env)) return true;
++        return (await this._freeSlots()) && this._writeAndCheck(key, env);
++    }
++
++    private async _writeAndCheck(key: string, env: RestartEnvelope): Promise<boolean> {
+         try {
+             await this._adapter.set(key, env);
+             const back = await this._readEnvelope(key);
+@@ -1699,6 +1832,8 @@ export class PlayerSaveService {
+             }
+             try { await this._adapter.delete(this._swapKey); } catch { /* 中繼鍵殘留無害，下次重新開始會清掉 */ }
+         }
++        // 槽裡還是還原前那局，留著之後可能被誤認成目前進度
++        try { await this._dropSlots(); } catch { /* 版本戳已不同，平常不會採用 */ }
+         this._replaced = true;
+         return { ok: true };
+     }
+@@ -1706,7 +1841,7 @@ export class PlayerSaveService {
+     /** 沒有可讀的目前這局時（剛重新開始，或主檔壞掉），記下各鍵原值，還原失敗才能回到按下前的樣子 */
+     private async _captureRaw(): Promise<Map<string, unknown>> {
+         const raw = new Map<string, unknown>();
+-        for (const key of [this._key, this._backupKey, ...PLAYER_SAVE_COMPANION_KEYS]) raw.set(key, (await this._adapter.get<unknown>(key)) ?? null);
++        for (const key of [this._key, this._backupKey, ...this._slotKeys, ...PLAYER_SAVE_COMPANION_KEYS]) raw.set(key, (await this._adapter.get<unknown>(key)) ?? null);
+         return raw;
+     }
+ 
+diff --git a/assets/scripts/core/services/SaveGuard.ts b/assets/scripts/core/services/SaveGuard.ts
+new file mode 100644
+index 0000000000..15dc06d158
+--- /dev/null
++++ b/assets/scripts/core/services/SaveGuard.ts
+@@ -0,0 +1,61 @@
++/**
++ * SaveGuard — 永久儲存申請、切背景落盤的排程（不依賴 cc）。只在 saveGuard 開關打開時接線。
++ */
++export type PersistResult = 'granted' | 'denied' | 'unsupported';
++
++export const SAVE_GUARD_PERSIST_KEY = '3klife.saveGuard.persist';
++export const SAVE_GUARD_WARNED_KEY = '3klife.saveGuard.warned';
++
++interface PersistStorage { persist?: () => Promise<boolean> }
++export interface GuardKeyValue { getItem(key: string): string | null; setItem(key: string, value: string): void }
++
++/** 申請永久儲存並記住結果；不支援或出錯都不丟錯 */
++export async function requestPersistentStorage(storage: PersistStorage | null | undefined, memo?: GuardKeyValue | null): Promise<PersistResult> {
++    let result: PersistResult = 'unsupported';
++    try {
++        if (typeof storage?.persist === 'function') result = (await storage.persist()) ? 'granted' : 'denied';
++    } catch {
++        result = 'unsupported';
++    }
++    try { memo?.setItem(SAVE_GUARD_PERSIST_KEY, result); } catch { /* 記不住不影響遊玩 */ }
++    return result;
++}
++
++/** 沒核准時只提醒一次：回 true 表示這次要提醒（同時記下已提醒） */
++export function claimEvictionWarning(result: PersistResult, memo: GuardKeyValue | null | undefined): boolean {
++    if (result === 'granted' || !memo) return false;
++    try {
++        if (memo.getItem(SAVE_GUARD_WARNED_KEY)) return false;
++        memo.setItem(SAVE_GUARD_WARNED_KEY, '1');
++        return true;
++    } catch {
++        return false;
++    }
++}
++
++/** 記憶體即將被別的存檔取代（重新開始、還原、匯入、重新載入）：不可再把舊記憶體寫回去 */
++let suspended = false;
++export function suspendBackgroundSave(): void { suspended = true; }
++export function resumeBackgroundSave(): void { suspended = false; }
++export function backgroundSaveSuspended(): boolean { return suspended; }
++
++/**
++ * 切背景落盤：可寫才寫；寫的途中又觸發（連續切背景、兩種事件一起來）只補寫一次。
++ * save 要在呼叫當下就取快照（GameSession.save 即是），失敗只記警告。
++ */
++export function createBackgroundSaver(canSave: () => boolean, save: () => Promise<unknown>): () => Promise<void> {
++    let running: Promise<void> | null = null;
++    let again = false;
++    const run = async (): Promise<void> => {
++        do {
++            again = false;
++            if (suspended || !canSave()) return;
++            try { await save(); } catch (error) { console.warn('[SaveGuard] 切背景存檔失敗', error); }
++        } while (again);
++    };
++    return () => {
++        if (running) { again = true; return running; }
++        running = run().then(() => { running = null; });
++        return running;
++    };
++}
+diff --git a/assets/scripts/core/services/SaveRestartRunner.ts b/assets/scripts/core/services/SaveRestartRunner.ts
+index 7cdf294c92..752a0ea06f 100644
+--- a/assets/scripts/core/services/SaveRestartRunner.ts
++++ b/assets/scripts/core/services/SaveRestartRunner.ts
+@@ -3,6 +3,7 @@
+  * 執行重新開始／還原：先關遊戲的自動存檔（大廳裡遊戲還在跑，避免清檔或換檔後被舊的記憶體狀態寫回），
+  * 再走共通 API 的 save.restart／save.restore 命令；成功就保持關閉（接著會重新載入），失敗才重新打開。純邏輯，不依賴 cc。
+  */
++import { resumeBackgroundSave, suspendBackgroundSave } from './SaveGuard';
+ import type { SaveRestartFailure, SaveRestartResult } from './PlayerSaveService';
+ import type { SaveRestartResultDto } from '../../shared/api/ApiCommands';
+ import { isApiFail, type ApiResult } from '../../shared/api/ApiProtocol';
+@@ -22,6 +23,7 @@ export interface RestartCmdPort {
+  */
+ export function reloadApp(page: { reload?: () => void } | null | undefined, engineRestart: () => void): boolean {
+     try {
++        suspendBackgroundSave();
+         if (page?.reload) page.reload();
+         else engineRestart();
+         return true;
+@@ -34,6 +36,7 @@ const KNOWN_REASONS: readonly SaveRestartFailure[] = ['NO_SAVE', 'BACKUP_FAILED'
+ 
+ export async function runRestartJob(kind: 'restart' | 'restore', api: RestartCmdPort, session: AutoSaveSwitch): Promise<SaveRestartResult> {
+     session.setAutoSave(false);
++    suspendBackgroundSave();
+     let result: SaveRestartResult;
+     try {
+         const res = await api.cmd<SaveRestartResultDto>(kind === 'restart' ? 'save.restart' : 'save.restore', {});
+diff --git a/assets/scripts/core/storage/SaveGuardFlag.ts b/assets/scripts/core/storage/SaveGuardFlag.ts
+new file mode 100644
+index 0000000000..fc920f2b87
+--- /dev/null
++++ b/assets/scripts/core/storage/SaveGuardFlag.ts
+@@ -0,0 +1,4 @@
++/** 存檔保護第 1 階段開關：預設關；只有預覽模式可用網址 ?saveGuard=1 打開，公開版一律忽略 */
++export function saveGuardEnabled(isPreview: boolean, search: string | null | undefined): boolean {
++    return isPreview === true && /(?:^|[?&])saveGuard=1(?:&|$)/.test(search ?? '');
++}
+diff --git a/assets/scripts/core/storage/SaveSlotPair.ts b/assets/scripts/core/storage/SaveSlotPair.ts
+new file mode 100644
+index 0000000000..870bff30c1
+--- /dev/null
++++ b/assets/scripts/core/storage/SaveSlotPair.ts
+@@ -0,0 +1,52 @@
++/**
++ * SaveSlotPair — 本機存兩份輪流寫＋檢查碼（純函式，不接呼叫端；20261228-1612 v2 第 4 點）。
++ * 一次只寫一格，且絕不寫在唯一的好檔上；檢查碼只防寫壞，不是防改檔。
++ */
++import { saveChecksum } from '../services/PlayerSaveExport';
++
++export interface SaveSlotRecord {
++    /** 寫入代數，大的較新 */
++    gen: number;
++    checksum: string;
++    payload: string;
++}
++
++/** 兩格的原始內容（讀出什麼放什麼，可能是壞的） */
++export interface SaveSlots {
++    a: unknown;
++    b: unknown;
++}
++
++export type SaveSlotName = keyof SaveSlots;
++
++export interface SaveSlotPick {
++    /** both-bad＝有寫過但兩格都壞，不可當成新玩家 */
++    state: 'ok' | 'empty' | 'both-bad';
++    slot: SaveSlotName | null;
++    record: SaveSlotRecord | null;
++}
++
++export function makeSlot(gen: number, payload: string): SaveSlotRecord {
++    return { gen, checksum: saveChecksum(`${gen}:${payload}`), payload };
++}
++
++function readSlot(raw: unknown): SaveSlotRecord | null {
++    const r = raw as Partial<SaveSlotRecord> | null | undefined;
++    if (!r || typeof r.gen !== 'number' || typeof r.payload !== 'string') return null;
++    return saveChecksum(`${r.gen}:${r.payload}`) === r.checksum ? (r as SaveSlotRecord) : null;
++}
++
++export function pickSlot(slots: SaveSlots): SaveSlotPick {
++    const a = readSlot(slots.a);
++    const b = readSlot(slots.b);
++    if (a && (!b || a.gen >= b.gen)) return { state: 'ok', slot: 'a', record: a };
++    if (b) return { state: 'ok', slot: 'b', record: b };
++    const written = [slots.a, slots.b].some((raw) => raw !== null && raw !== undefined);
++    return { state: written ? 'both-bad' : 'empty', slot: null, record: null };
++}
++
++/** 下一次該寫哪一格、寫什麼 */
++export function planSlotWrite(slots: SaveSlots, payload: string): { slot: SaveSlotName; record: SaveSlotRecord } {
++    const best = pickSlot(slots);
++    return { slot: best.slot === 'a' ? 'b' : 'a', record: makeSlot((best.record?.gen ?? 0) + 1, payload) };
++}
+diff --git a/assets/scripts/ui/components/SaveEvictionNotice.ts b/assets/scripts/ui/components/SaveEvictionNotice.ts
+new file mode 100644
+index 0000000000..ef08cc76aa
+--- /dev/null
++++ b/assets/scripts/ui/components/SaveEvictionNotice.ts
+@@ -0,0 +1,19 @@
++/** 沒核准永久儲存時，提醒一次「長時間沒開可能被清掉」（saveGuard 開關） */
++import type { Node } from 'cc';
++import { services } from '../../core/managers/ServiceLoader';
++import { claimEvictionWarning } from '../../core/services/SaveGuard';
++import { defaultKeyValueStore } from '../../core/api/remote/ServerLink';
++import { uiConfirm } from '../kit/UiPopup';
++
++export async function remindEvictionOnce(host: Node | null, show: typeof uiConfirm = uiConfirm): Promise<void> {
++    const pending = services().persistResult;
++    if (!pending) return;
++    const result = await pending;
++    if (!host?.isValid || !claimEvictionWarning(result, defaultKeyValueStore())) return;
++    await show(host, {
++        key: 'save.guard.evict',
++        title: { key: 'ui.save', zhTW: '儲存' },
++        body: { key: 'ui.save_guard.evict_body', zhTW: '長時間沒開遊戲，瀏覽器可能會清掉進度。\n建議偶爾匯出一份存檔留著。' },
++        confirm: { key: 'ui.close', zhTW: '關閉' },
++    });
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index cb0cc375d9..b50d6ab56e 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -168,6 +168,7 @@ const lordAttackMemory = new Map<string, string>();
+ import { reloadApp } from '../../core/services/SaveRestartRunner';
+ import { warnVolatileSaveOnce } from '../components/VolatileSaveNotice';
+ import { installSavePausedHint } from '../components/SavePausedHint';
++import { remindEvictionOnce } from '../components/SaveEvictionNotice';
+ import { EVENT_SAVE_APPLY_FAILED } from '../../core/managers/CloudSaveSync';
+ import { isLoadTimeoutError, SESSION_LOAD_TIMEOUT_MS, withTimeout } from '../../core/utils/LoadTimeout';
+ import { GeneralDetailComposite } from '../components/GeneralDetailComposite';
+@@ -1351,6 +1352,8 @@ export class LobbyScene extends Component {
+         if (!this._isNewPlayer) await this._catchUpSeasonEnd();
+         if (!this.node?.isValid) return; // PROG-2-9196: scene already destroyed (switched away), stop quietly
+         warnVolatileSaveOnce(this.node);
++        // 新玩家開場不打擾，下次開啟再提醒
++        if (!this._isNewPlayer) void remindEvictionOnce(this.node);
+         // 開場優先（PROG-2-2223）：新玩家或讀檔接回開場時先掛開場面板、立刻顯示旁白，其餘面板之後再掛；
+         // 後掛的面板一律放在最上層，所以每掛一個就把開場面板拉回最上層。舊玩家照原順序。
+         const openingFirst = shouldMountOpeningFirst(this._isNewPlayer, services().session.openingPhase);
+diff --git a/i18n-requests/save-guard-stage1.json b/i18n-requests/save-guard-stage1.json
+new file mode 100644
+index 0000000000..63c1afb7cf
+--- /dev/null
++++ b/i18n-requests/save-guard-stage1.json
+@@ -0,0 +1,6 @@
++{
++  "task": "save-guard-stage1",
++  "requests": [
++    { "key": "ui.save_guard.evict_body", "zhTW": "長時間沒開遊戲，瀏覽器可能會清掉進度。\n建議偶爾匯出一份存檔留著。", "screen": "大廳提醒彈窗", "maxWidth": 40, "note": "只在 saveGuard 開關且永久儲存未核准時出現一次" }
++  ]
++}
+diff --git a/i18n-requests/save-guard-stage1.translations.json b/i18n-requests/save-guard-stage1.translations.json
+new file mode 100644
+index 0000000000..988854501a
+--- /dev/null
++++ b/i18n-requests/save-guard-stage1.translations.json
+@@ -0,0 +1,9 @@
++{
++  "task": "save-guard-stage1",
++  "note": "存檔保護提醒",
++  "translations": {
++    "zh-CN": { "ui.save_guard.evict_body": "长时间没打开游戏，浏览器可能会清掉进度。\n建议偶尔导出一份存档留着。" },
++    "en": { "ui.save_guard.evict_body": "If you don't play for a long time, your browser may erase your progress.\nExport a save now and then to keep a copy." },
++    "ja": { "ui.save_guard.evict_body": "長く遊ばないと、ブラウザが進行状況を消すことがあります。\nときどきセーブを書き出して保管してください。" }
++  }
++}
+diff --git a/tests/SaveGuard.test.ts b/tests/SaveGuard.test.ts
+new file mode 100644
+index 0000000000..a8448fdeb1
+--- /dev/null
++++ b/tests/SaveGuard.test.ts
+@@ -0,0 +1,203 @@
++/** SaveGuard — 存檔第 1 階段（?saveGuard=1）：雙份槽、主檔同步、切背景落盤、永久儲存提醒 */
++import { assert, TestSuite } from './TestRunner';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService, type PlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { saveGuardEnabled } from '../assets/scripts/core/storage/SaveGuardFlag';
++import {
++    claimEvictionWarning, createBackgroundSaver, requestPersistentStorage, resumeBackgroundSave, suspendBackgroundSave,
++} from '../assets/scripts/core/services/SaveGuard';
++
++const K = 'player.save';
++const A = 'player.save.slot.a';
++const B = 'player.save.slot.b';
++
++class Store extends MemoryStorageAdapter {
++    /** 總字串長度上限 */
++    public limit = Number.MAX_SAFE_INTEGER;
++    public failKey: string | null = null;
++    public readonly sizes = new Map<string, number>();
++    public override async set<T>(key: string, value: T): Promise<void> {
++        if (key === this.failKey) throw new Error('power lost');
++        const size = JSON.stringify(value).length;
++        let used = size;
++        this.sizes.forEach((v, k) => { if (k !== key) used += v; });
++        if (used > this.limit) throw Object.assign(new Error('full'), { name: 'QuotaExceededError' });
++        await super.set(key, value);
++        this.sizes.set(key, size);
++    }
++    public override async delete(key: string): Promise<void> {
++        await super.delete(key);
++        this.sizes.delete(key);
++    }
++}
++
++const base = (): PlayerSaveSnapshot => new GameSession(1).createSnapshot();
++const at = (snap: PlayerSaveSnapshot, n: number): PlayerSaveSnapshot => ({ ...snap, savedAt: `2026-01-0${n}T00:00:00.000Z` });
++const day = (snap: PlayerSaveSnapshot | null): number => (snap ? Number(snap.savedAt.slice(9, 10)) : 0);
++
++/** 開關打開存 n 次（版本戳 1..n） */
++async function written(n: number, guard = true) {
++    const store = new Store();
++    const service = new PlayerSaveService(store, K, guard);
++    const snap = base();
++    for (let i = 1; i <= n; i++) await service.save(at(snap, i), i);
++    return { store, service, snap };
++}
++const reopen = (store: Store, guard = true) => new PlayerSaveService(store, K, guard);
++const fails = async (job: () => Promise<unknown>): Promise<boolean> => {
++    try { await job(); return false; } catch { return true; }
++};
++async function lose(store: Store, ...keys: string[]) { for (const key of keys) await store.delete(key); }
++
++export function createSaveGuardSuite(): TestSuite {
++    const suite = new TestSuite('SaveGuard (存檔第1階段)');
++
++    suite.test('開關：預覽＋?saveGuard=1 才開', () => {
++        assert.equals(true, saveGuardEnabled(true, '?a=1&saveGuard=1'));
++        assert.equals(false, saveGuardEnabled(false, '?saveGuard=1'));
++        assert.equals(false, saveGuardEnabled(true, '?saveGuard=10'));
++        assert.equals(false, saveGuardEnabled(true, undefined));
++    });
++
++    suite.test('開關關：不寫槽、鍵與內容同基底、主檔不見照舊讀備份', async () => {
++        const { store } = await written(3, false);
++        assert.equals(`${K},${K}.bak,${K}.rev`, [...store.sizes.keys()].sort().join(','));
++        await lose(store, K);
++        assert.equals(2, day(await reopen(store, false).load()));
++    });
++
++    suite.test('開關開：雙份輪流寫，主檔同步最新；關掉仍讀得到最新', async () => {
++        const { store } = await written(3);
++        assert.equals(true, (await store.get(A)) !== null && (await store.get(B)) !== null);
++        assert.equals(3, day(await reopen(store, false).load()));
++    });
++
++    suite.test('寫到一半斷電：槽沒寫成不影響存檔；主檔寫壞用最新好槽', async () => {
++        const { store, service, snap } = await written(2);
++        store.failKey = A;
++        await service.save(at(snap, 3), 3);
++        assert.equals(3, day(await reopen(store).load()));
++        store.failKey = null;
++        await service.save(at(snap, 4), 4);
++        await store.set(K, { half: true });
++        const next = reopen(store);
++        assert.equals(4, day(await next.load()));
++        assert.equals(true, next.lastLoadRecoveredFromBackup());
++    });
++
++    suite.test('一份壞：主檔與備份都不見仍由最新好槽救回；最新槽壞時退上一槽，不當新玩家', async () => {
++        const good = await written(2);
++        await good.store.set(A, 'junk');
++        await lose(good.store, K, `${K}.bak`);
++        assert.equals(2, day(await reopen(good.store).load()));
++        const bad = await written(2);
++        await bad.store.set(B, 'junk');
++        await lose(bad.store, K, `${K}.bak`);
++        assert.equals(1, day(await reopen(bad.store).load()));
++    });
++
++    suite.test('兩份壞：主檔在就讀主檔；主檔全失不可回 null，放棄時原樣另存', async () => {
++        const { store } = await written(2);
++        await store.set(A, 'junk');
++        await store.set(B, { gen: 9 });
++        assert.equals(2, day(await reopen(store).load()));
++        await lose(store, K, `${K}.bak`);
++        const service = reopen(store);
++        assert.equals(true, await fails(() => service.load()));
++        assert.equals(true, await service.abandonUnreadableSave());
++        assert.equals(true, JSON.stringify(await store.get(`${K}.loadfail`)).includes('junk'));
++        assert.equals(null, await reopen(store).load());
++    });
++
++    suite.test('空間不足：槽寫不下不算失敗；已有槽時讓位給主檔', async () => {
++        const one = await written(1, false);
++        const size = one.store.sizes.get(K) as number;
++        const tight = new Store();
++        tight.limit = Math.floor(size * 2.5);
++        const service = reopen(tight);
++        for (let i = 1; i <= 3; i++) await service.save(at(one.snap, i), i);
++        assert.equals(3, day(await reopen(tight, false).load()));
++        const full = await written(3);
++        full.store.limit = Math.floor(size * 2.5);
++        await full.service.save(at(full.snap, 4), 4);
++        assert.equals(4, day(await reopen(full.store, false).load()));
++    });
++
++    suite.test('舊單份存檔升級：讀得到，下次存檔長出槽', async () => {
++        const { store, snap } = await written(2, false);
++        const service = reopen(store);
++        assert.equals(2, day(await service.load()));
++        await service.save(at(snap, 3), 3);
++        assert.equals(true, (await store.get(A)) !== null);
++    });
++
++    suite.test('開→關玩→開：舊槽不蓋新進度；關掉時重新開始後舊槽不復活', async () => {
++        const { store, snap } = await written(2);
++        const off = reopen(store, false);
++        await off.load();
++        await off.save(at(snap, 5), 3);
++        await off.save(at(snap, 6), 4);
++        await store.set(K, { half: true });
++        assert.equals(5, day(await reopen(store).load()), '備份比舊槽新');
++        const again = await written(2);
++        await reopen(again.store, false).clear();
++        assert.equals(null, await reopen(again.store).load());
++    });
++
++    suite.test('開關開時清檔連槽一起清', async () => {
++        const { store, service } = await written(2);
++        await service.clear();
++        assert.equals(null, await store.get(A));
++        assert.equals(null, await store.get(B));
++    });
++
++    suite.test('連續切背景只補寫一次；不可寫或暫停中不寫', async () => {
++        let saves = 0;
++        let allowed = true;
++        const flush = createBackgroundSaver(() => allowed, async () => { saves += 1; });
++        const first = flush(); void flush(); void flush();
++        await first;
++        assert.equals(2, saves);
++        allowed = false;
++        await flush();
++        allowed = true;
++        suspendBackgroundSave();
++        await flush();
++        resumeBackgroundSave();
++        assert.equals(2, saves);
++    });
++
++    suite.test('落盤時機：未建檔、讀檔中、讀檔失敗、換季中都不寫', async () => {
++        const store = new Store();
++        const session = new GameSession(1);
++        session.setSaveService(new PlayerSaveService(store, K, true));
++        assert.equals(false, session.backgroundSaveReady, '開場未建檔');
++        await session.save();
++        assert.equals(true, session.backgroundSaveReady);
++        const loading = session.load();
++        assert.equals(false, session.backgroundSaveReady, '讀檔中');
++        await loading;
++        assert.equals(true, session.backgroundSaveReady);
++        const release = session.holdSeasonSaves();
++        assert.equals(false, session.backgroundSaveReady, '壓住存檔中');
++        await release();
++        await store.set(K, 'junk');
++        await lose(store, `${K}.bak`, A, B);
++        assert.equals(true, await fails(() => session.load()));
++        assert.equals(false, session.backgroundSaveReady);
++    });
++
++    suite.test('永久儲存：記結果、不支援照常；沒核准只提醒一次', async () => {
++        const map = new Map<string, string>();
++        const memo = { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => { map.set(k, v); } };
++        assert.equals('unsupported', await requestPersistentStorage(undefined, memo));
++        assert.equals('unsupported', await requestPersistentStorage({ persist: async () => { throw new Error('x'); } }, memo));
++        assert.equals('granted', await requestPersistentStorage({ persist: async () => true }, memo));
++        assert.equals(false, claimEvictionWarning('granted', memo));
++        assert.equals('denied', await requestPersistentStorage({ persist: async () => false }, memo));
++        assert.equals(true, claimEvictionWarning('denied', memo));
++        assert.equals(false, claimEvictionWarning('denied', memo));
++    });
++    return suite;
++}
+diff --git a/tests/SaveGuardRefute.test.ts b/tests/SaveGuardRefute.test.ts
+new file mode 100644
+index 0000000000..95f021a37f
+--- /dev/null
++++ b/tests/SaveGuardRefute.test.ts
+@@ -0,0 +1,149 @@
++/** SaveGuard 反證：版本戳遺失、清到一半、關開關後的殘槽、匯入舊檔 */
++import { assert, TestSuite } from './TestRunner';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService, type PlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++
++import { importSave } from '../assets/scripts/core/services/PlayerSaveExport';
++import { backgroundSaveSuspended, resumeBackgroundSave } from '../assets/scripts/core/services/SaveGuard';
++import { encodeSaveExport } from '../assets/scripts/core/services/PlayerSaveExport';
++
++const K = 'player.save';
++const A = `${K}.slot.a`;
++const B = `${K}.slot.b`;
++
++class Store extends MemoryStorageAdapter {
++    public limit = Number.MAX_SAFE_INTEGER;
++    public failDelete: string | null = null;
++    public readonly sizes = new Map<string, number>();
++    public used(): number { let n = 0; this.sizes.forEach((v) => { n += v; }); return n; }
++    public override async set<T>(key: string, value: T): Promise<void> {
++        const size = JSON.stringify(value).length;
++        if (this.used() - (this.sizes.get(key) ?? 0) + size > this.limit) throw Object.assign(new Error('full'), { name: 'QuotaExceededError' });
++        await super.set(key, value);
++        this.sizes.set(key, size);
++    }
++    public override async delete(key: string): Promise<void> {
++        if (key === this.failDelete) throw new Error('power lost');
++        await super.delete(key);
++        this.sizes.delete(key);
++    }
++}
++
++const base = (): PlayerSaveSnapshot => new GameSession(1).createSnapshot();
++const at = (snap: PlayerSaveSnapshot, n: number): PlayerSaveSnapshot => ({ ...snap, savedAt: `2026-01-0${n}T00:00:00.000Z` });
++const day = (snap: PlayerSaveSnapshot | null): number => (snap ? Number(snap.savedAt.slice(9, 10)) : 0);
++const open = (store: Store, guard = true) => new PlayerSaveService(store, K, guard);
++const after = (): number => Date.parse('2026-01-09T00:00:00.000Z');
++async function written(n: number) {
++    const store = new Store();
++    const service = open(store);
++    const snap = base();
++    for (let i = 1; i <= n; i++) await service.save(at(snap, i), i);
++    return { store, service, snap };
++}
++async function lose(store: Store, ...keys: string[]) { for (const key of keys) await store.delete(key); }
++const hasSlot = async (store: Store) => (await store.get(A)) !== null || (await store.get(B)) !== null;
++
++export function createSaveGuardRefuteSuite(): TestSuite {
++    const suite = new TestSuite('SaveGuardRefute (存檔第1階段反證)');
++
++    suite.test('版本戳鍵遺失且主檔備份都沒有：還原好槽，不當新玩家', async () => {
++        const { store } = await written(3);
++        await lose(store, K, `${K}.bak`, `${K}.rev`);
++        assert.equals(3, day(await open(store).load()));
++    });
++
++    suite.test('重新開始後舊槽殘留（舊版清檔不清槽）：仍是新玩家', async () => {
++        const { store, service } = await written(2);
++        const a = await store.get(A);
++        const b = await store.get(B);
++        assert.equals(true, (await service.restartWithBackup(after())).ok);
++        await store.set(A, a);
++        await store.set(B, b);
++        assert.equals(null, await open(store).load());
++    });
++
++    for (const bad of [A, B]) {
++        suite.test(`清槽清到一半（卡在 ${bad}）：舊局還在；重按重新開始後不復活`, async () => {
++            const { store, service } = await written(2);
++            store.failDelete = bad;
++            assert.equals(false, (await service.restartWithBackup(after())).ok);
++            assert.equals(2, day(await open(store).load()));
++            store.failDelete = null;
++            assert.equals(true, (await open(store).restartWithBackup(after())).ok);
++            assert.equals(null, await open(store).load());
++        });
++    }
++
++    suite.test('主檔是好 JSON 但驗不過、備份沒有、槽好：用槽', async () => {
++        const { store } = await written(2);
++        await lose(store, `${K}.bak`);
++        await store.set(K, { version: 1, half: true });
++        assert.equals(2, day(await open(store).load()));
++    });
++
++    suite.test('還原上一局後主檔備份都不見：不拿還原前的舊槽頂替', async () => {
++        const { store, service, snap } = await written(2);
++        await service.restartWithBackup(after());
++        const second = open(store);
++        await second.save(at(snap, 3), 10);
++        assert.equals(true, (await second.restoreFromRestartBackup(after())).ok);
++        await lose(store, K, `${K}.bak`);
++        assert.equals(false, await hasSlot(store));
++    });
++
++    suite.test('匯入較舊的檔後主檔壞：用匯入的那份，不退回匯入前', async () => {
++        const { store, service, snap } = await written(5);
++        await service.save(at(snap, 1));
++        await store.set(K, { half: true });
++        assert.equals(1, day(await open(store).load()));
++    });
++
++    suite.test('開過再關：重新開始不留舊槽', async () => {
++        const { store } = await written(2);
++        assert.equals(true, (await open(store, false).restartWithBackup(after())).ok);
++        assert.equals(false, await hasSlot(store));
++    });
++
++    suite.test('開過再關、空間滿：先讓出槽，不刪玩家的另存副本', async () => {
++        const { store, snap } = await written(2);
++        await store.set(`${K}.prerestore`, { v: 1, savedAt: 1, entries: {} });
++        store.limit = store.used() - 100;
++        await open(store, false).save({ ...at(snap, 3), savedAt: '2026-01-03T00:00:00.000Z' }, 3);
++        assert.equals(true, (await store.get(`${K}.prerestore`)) !== null);
++    });
++
++    suite.test('槽佔住空間：重新開始的備份仍寫得下', async () => {
++        const { store, service } = await written(3);
++        store.limit = store.used() + 200;
++        assert.equals(true, (await service.restartWithBackup(after())).ok);
++    });
++
++    suite.test('主檔壞、空間滿：不丟唯一的好槽', async () => {
++        const { store, snap } = await written(2);
++        await lose(store, `${K}.bak`);
++        await store.set(K, { half: true });
++        const next = open(store);
++        await next.load();
++        store.limit = 1;
++        await next.save(at(snap, 3), 3).catch(() => undefined);
++        assert.equals(true, await hasSlot(store));
++    });
++
++    suite.test('匯入：寫入起暫停切背景落盤，失敗或壞檔才恢復', async () => {
++        const text = encodeSaveExport(base());
++        resumeBackgroundSave();
++        let during = false;
++        await importSave({ load: async () => ({ snapshot: null, recoveredFromBackup: false }), save: async () => { during = backgroundSaveSuspended(); } }, text);
++        assert.equals(true, during);
++        assert.equals(true, backgroundSaveSuspended());
++        resumeBackgroundSave();
++        await importSave({ load: async () => ({ snapshot: null, recoveredFromBackup: false }), save: async () => { throw new Error('full'); } }, text).catch(() => undefined);
++        assert.equals(false, backgroundSaveSuspended());
++        await importSave({ load: async () => ({ snapshot: null, recoveredFromBackup: false }), save: async () => undefined }, 'junk');
++        assert.equals(false, backgroundSaveSuspended());
++    });
++
++    return suite;
++}
+diff --git a/tests/SaveSlotPair.test.ts b/tests/SaveSlotPair.test.ts
+new file mode 100644
+index 0000000000..d43d97091e
+--- /dev/null
++++ b/tests/SaveSlotPair.test.ts
+@@ -0,0 +1,44 @@
++/** SaveSlotPair — 本機雙份輪流寫＋檢查碼 */
++import { assert, TestSuite } from './TestRunner';
++import { makeSlot, pickSlot, planSlotWrite, type SaveSlots } from '../assets/scripts/core/storage/SaveSlotPair';
++
++const write = (s: SaveSlots, payload: string): SaveSlots => {
++    const w = planSlotWrite(s, payload);
++    return { ...s, [w.slot]: w.record };
++};
++const show = (s: SaveSlots) => { const p = pickSlot(s); return `${p.state}/${p.slot}/${p.record?.payload ?? null}`; };
++
++export function createSaveSlotPairSuite(): TestSuite {
++    const suite = new TestSuite('SaveSlotPair (雙份輪流)');
++
++    suite.test('輪流寫，讀最新的好檔', () => {
++        const one = write({ a: null, b: null }, 'v1');
++        const two = write(one, 'v2');
++        const three = write(two, 'v3');
++        assert.equals('ok/a/v1', show(one));
++        assert.equals('ok/b/v2', show(two));
++        assert.equals('ok/a/v3', show(three));
++        assert.equals('v2', three.b && (three.b as { payload: string }).payload);
++    });
++    suite.test('寫一半判壞，用另一份；下一次寫壞的那格', () => {
++        const good = write(write({ a: null, b: null }, '{"v":1}'), '{"v":2}');
++        const full = makeSlot(3, '{"v":3}');
++        const halves: unknown[] = [
++            { ...full, payload: full.payload.slice(0, 3) },
++            { gen: 3, payload: full.payload },
++            { gen: 3 },
++            JSON.stringify(full).slice(0, 10),
++            { ...full, gen: 99 },
++        ];
++        for (const half of halves) {
++            const broken = { ...good, a: half };
++            assert.equals('ok/b/{"v":2}', show(broken), JSON.stringify(half));
++            assert.equals('a', planSlotWrite(broken, 'next').slot);
++        }
++    });
++    suite.test('兩份都壞與全新不同：壞掉不可當新玩家', () => {
++        assert.equals('empty/null/null', show({ a: null, b: undefined }));
++        assert.equals('both-bad/null/null', show({ a: 'x', b: null }));
++    });
++    return suite;
++}
