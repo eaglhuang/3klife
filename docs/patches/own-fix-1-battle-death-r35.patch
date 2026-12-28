@@ -1,0 +1,120 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index c0ba998e3f..f0ed32163c 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -11274,6 +11274,7 @@ export class GameSession implements AcademyRecordPort {
+         if (this._autoGovernance) this._fillAutoGovernance();
+         // 舊存檔任命的未滿歲數者也在這裡卸任
+         if (this._magistrateUid && !roster.some((general) => general.id === this._magistrateUid && general.status !== 'dead' && !isUnderOfficeAge(general.age))) this._magistrateUid = null;
++        this._vacateGonePosts();
+         this._recordSoulFragmentsFor(beforeRoster, agingEvents);
+         const clanTierUp = await this._refreshClanTier();
+         const beforeTokens = this._inventory;
+@@ -12540,6 +12541,23 @@ export class GameSession implements AcademyRecordPort {
+         return !lead || !!lead.isMentorCard || isGeneralDead(lead) || isCaptive(lead);
+     }
+ 
++    /** 離開的人（名冊沒有、陣亡、被俘、轉教官卡）不再掛主事、縣令、出征支援與官職 */
++    private _vacateGonePosts(): void {
++        const keep = (id: string | null): string | null => (id && !this._isLeadGone(id) ? id : null);
++        this._governance = this._governance.filter((a) => keep(a.generalUid) !== null);
++        this._magistrateUid = keep(this._magistrateUid);
++        this._sortieSupport = { strategistUid: keep(this._sortieSupport.strategistUid), deputyUid: keep(this._sortieSupport.deputyUid) };
++        this._dropAppointments((generalId) => keep(generalId) === null);
++    }
++
++    private _dropAppointments(drop: (generalId: string, postId: string) => boolean): void {
++        for (const [cityId, posts] of Object.entries(this._officerAppointments)) {
++            for (const [postId, generalId] of Object.entries(posts)) {
++                if (drop(generalId, postId)) this._officerAppointments = removeOfficer(this._officerAppointments, cityId, postId);
++            }
++        }
++    }
++
+     private _vacantLeadChecked = false;
+ 
+     /**
+@@ -13559,6 +13577,7 @@ export class GameSession implements AcademyRecordPort {
+         const record: BattleRecordResult = { ...settlement, roster, discovery, awakenings, captureNotices: captured.notices, aftermath, aftermathLines: aftermath ? formatAftermathLines(aftermath) : [], ...(lordDefense ? { lordDefense } : {}), ...(personalSortie ? { personalSortie } : {}), ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(duelPlan.fame.length > 0 ? { duelFame } : {}), ...(sortieCost ? { military: this.military } : {}), ...(sortieLossApplied ? { sortieLossApplied } : {}) };
+         this._roster.replaceAll(roster);
+         this._clearLeadIfGone();
++        this._vacateGonePosts();
+         this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed, lifeKillersOfBattle(options.duelOutcomes ?? [], captured.outcomes));
+         this._noteLifeEnemyDeaths(roster, lifeEnemyDeathsOfBattle(options.duelOutcomes ?? []));
+         // 裝備卸不下來：戰場上死掉的人，裝備當場回倉庫（關著時照舊等換季才回）
+@@ -14560,6 +14579,7 @@ export class GameSession implements AcademyRecordPort {
+             await this.applySnapshot(snapshot);
+             this._settleStarUpStock();
+             this._pruneLivingInstructors();
++            if (this._roster.getAll().length > 0) this._vacateGonePosts();
+             this._recallAsked.clear();
+             this._hasDocument = true;
+             this._applying = 1;
+diff --git a/tests/OwnershipLeave.test.ts b/tests/OwnershipLeave.test.ts
+new file mode 100644
+index 0000000000..8864469ad3
+--- /dev/null
++++ b/tests/OwnershipLeave.test.ts
+@@ -0,0 +1,62 @@
++// @spec-source → 武將離開（陣亡、離隊、退役、改當教官）後不再佔主事、縣令、出征支援、官職
++import { TestSuite, assert } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { LegacyService } from '../assets/scripts/core/services/LegacyService';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { Faction } from '../assets/scripts/core/config/Constants';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++function gen(id: string, age: number): GeneralConfig {
++    return {
++        id, name: id, faction: 'player', gender: '男', age, hp: 900, str: 80, int: 60, lea: 70, pol: 50, cha: 50, luk: 40, ep: 70,
++        maxLifespan: 90, vitality: 100, maxVitality: 100, fatherId: 'father', templateId: `${id}-1`,
++    } as unknown as GeneralConfig;
++}
++
++/** 名冊兩人：zhao 是主將，cao 掛著太守、縣令、出征支援、官職 */
++// eslint-disable-next-line @typescript-eslint/no-explicit-any
++function build(age = 30, store = new MemoryStorageAdapter()): any {
++    const s = new GameSession(5);
++    s.setRosterStore(new InMemoryRosterStore([gen('zhao', 28), gen('cao', age)]));
++    s.setLifecycle(new LegacyService(new MemoryStorageAdapter()));
++    s.setSaveService(new PlayerSaveService(store));
++    s.startNewGame(3);
++    // eslint-disable-next-line @typescript-eslint/no-explicit-any
++    const raw = s as any;
++    raw._leadGeneralId = 'zhao';
++    assert.isTrue(s.assignGovernor('farming', 'cao').ok);
++    assert.isTrue(s.setMagistrate('cao'));
++    raw._sortieSupport = { strategistUid: 'cao', deputyUid: null };
++    raw._officerAppointments = { city: { taishou: 'cao', wenxueyuan: 'zhao' } };
++    return raw;
++}
++
++function assertVacated(s: ReturnType<typeof build>): void {
++    assert.equals(0, s.governanceAssignments.length, '太守／主事已卸');
++    assert.equals(null, s.magistrateUid, '縣令已卸');
++    assert.equals(null, s.sortieSupport.strategistUid, '出征支援已清');
++    assert.equals(undefined, s._officerAppointments.city.taishou, '官職已卸');
++    assert.equals('zhao', s._officerAppointments.city.wenxueyuan, '別人的官職不動');
++}
++
++export function createOwnershipLeaveSuite(): TestSuite {
++    const suite = new TestSuite('OwnershipLeave (離開的武將不佔位置)');
++
++    suite.test('戰場陣亡：當場卸任，重開後也沒有', async () => {
++        const store = new MemoryStorageAdapter();
++        const s = build(30, store);
++        await s.recordBattle(['cao'], 'enemy-win', { battleClaimId: 'b1', duelOutcomes: [{ loser: Faction.Player, loserGeneralId: 'cao', winnerGeneralId: 'x', killed: true }] });
++        assertVacated(s);
++        await s.save();
++        const again = new GameSession(5);
++        again.setRosterStore(new InMemoryRosterStore([]));
++        again.setSaveService(new PlayerSaveService(store));
++        await again.load();
++        assert.equals(0, again.governanceAssignments.length);
++        assert.equals(null, again.magistrateUid);
++    });
++
++    return suite;
++}
