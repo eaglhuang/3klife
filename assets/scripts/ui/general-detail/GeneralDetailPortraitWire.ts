@@ -129,7 +129,7 @@ function contextOf(): GeneralDetailContext | null {
     const roster = ownedLivingGenerals(session.roster);
     const at = roster.findIndex((g) => g.id === general.id);
     return {
-        general,
+        general: session.withHeirArt?.(general) ?? general,
         // 不在名冊（看別人）時沒有第幾位，也不能換人
         index: Math.max(0, at),
         total: at >= 0 ? roster.length : 0,

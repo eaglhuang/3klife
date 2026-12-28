@@ -1,0 +1,12 @@
+{
+  "task": "子嗣傳承奧義（?heirArts=1，預設關）",
+  "requests": [
+    {
+      "key": "ui.heirarts.graduation",
+      "zhTW": "家傳奧義：{0}",
+      "screen": "學府結業時的提示條（預覽版開關）",
+      "maxWidth": 24,
+      "note": "{0}＝一到數招奧義名，以頓號分隔"
+    }
+  ]
+}

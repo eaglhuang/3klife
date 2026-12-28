@@ -604,7 +604,8 @@ function explainedGeneralId(ctx: LobbySortieSetupContext): string | null {
 }
 
 function generalById(ctx: LobbySortieSetupContext, id: string): GeneralConfig | undefined {
-    return (services().session.roster ?? []).find((g) => g.id === id) ?? ctx.generals.find((g) => g.id === id);
+    const found = (services().session.roster ?? []).find((g) => g.id === id) ?? ctx.generals.find((g) => g.id === id);
+    return found ? services().session.withHeirArt?.(found) ?? found : undefined;
 }
 
 async function refreshExplainCard(ctx: LobbySortieSetupContext): Promise<void> {

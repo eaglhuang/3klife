@@ -1,0 +1,6 @@
+{
+  "provisional": true,
+  "_note": "暫定，待總PM裁決。只在 ?heirArts=1 生效。academyAwaken：學府結業時，父母奧義的傳承因子與子嗣綠色因子對得上的每一招各擲一次，機率＝min(cap, baseRate + 綠色等級 × perGreenLevel)。graduationGift：畢業評級達 minGrade 的親生子嗣，必得父母的一招奧義。",
+  "academyAwaken": { "baseRate": 0.25, "perGreenLevel": 0.1, "cap": 0.8 },
+  "graduationGift": { "minGrade": "A" }
+}

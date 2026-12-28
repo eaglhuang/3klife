@@ -114,6 +114,8 @@ export interface SortieSetupDeps {
     /** 本場開打時會用的天氣（與戰場同一個來源）；null＝沒有關卡 */
     weather?: () => Weather | null;
     session: {
+        /** 併入已啟用的家學奧義（?heirArts=1） */
+        withHeirArt?(general: GeneralConfig): GeneralConfig;
         readonly leadGeneralId: string | null;
         readonly sortieSupport: SortieSupport;
         readonly military: MilitaryReserve;
@@ -564,7 +566,7 @@ export class SortieSetupController {
     deputyCastText(general: GeneralConfig | null | undefined, commander: GeneralConfig): string {
         const src = general ? this._deps.deputyCast?.(commander) : null;
         if (!general || !src) return '';
-        return deputyCastLineOf(deputyCastNamesOf(general, src), (key) => this._deps.lookup?.(key));
+        return deputyCastLineOf(deputyCastNamesOf(this._deps.session.withHeirArt?.(general) ?? general, src), (key) => this._deps.lookup?.(key));
     }
 
     /** 羈絆士氣提示（開關關閉、無加成時 visible=false）；名單與 BattleSceneLoader.configureBondMorale 相同 */
@@ -807,7 +809,9 @@ export class SortieSetupController {
     }
 
     private _rosterGenerals(): readonly GeneralConfig[] {
-        return this._deps.session.roster ?? this._deployable();
+        const list = this._deps.session.roster ?? this._deployable();
+        const merge = this._deps.session.withHeirArt?.bind(this._deps.session);
+        return merge ? list.map((g) => merge(g)) : list;
     }
 
     private _sortieRecords(): SortieRosterRecord[] {

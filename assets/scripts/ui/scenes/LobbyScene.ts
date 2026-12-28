@@ -46,6 +46,7 @@ import { academyRunCountersOf, settleAcademyAchievements } from '../../core/syst
 import type { AcademyGrade } from '../../core/systems/nurture/AcademyGraduation';
 import { academyTraitDisplayName } from '../core/AcademyChronicleText';
 import { applyFinalAllocToGeneral, applyOugiFallback, finalAllocStateFor, generalStatsOf, resolveOugiFor, shouldOpenFinalAlloc, finalAllocSkillName } from '../../core/systems/nurture/AcademyFinalAllocApply';
+import { heirArtsNotice, heirUltimateName, type HeirArtsGraduation } from '../core/HeirArtsNotice';
 import { openAcademyFinalAllocOverlay } from '../core/AcademyFinalAllocOverlay';
 import { studentHeroOf, studentShadowOf } from '../coreux/AcademyMobileArt';
 import type { AcademyFinalAllocState } from '../../core/systems/nurture/AcademyFinalAllocation';
@@ -2678,7 +2679,11 @@ export class LobbyScene extends Component {
             },
             mountHost: (bindings) => this._mountPreviewScreenHost('AcademyGraduationHost', 'academy-graduation-result-screen', bindings),
             // 結業改送 academy.graduate（PROG-2-12701）：快照取自權威端修業紀錄，畫面端只帶學員
-            graduate: (generalId) => new AcademyApiClient(services().api).graduate(generalId),
+            graduate: async (generalId) => {
+                const result = await new AcademyApiClient(services().api).graduate(generalId);
+                heirArtsNotice(result, (message) => services().event.emit('SHOW_TOAST', { message, duration: 3 }), (key) => services().i18n.t(key));
+                return result;
+            },
             view: () => ({
                 lookup: (key: string): string => services().i18n.t(key),
                 tacticName: (id) => skillNameOf(id) ?? this._academyTacticNames?.get(id) ?? inspiredTacticName(id),
@@ -2697,7 +2702,12 @@ export class LobbyScene extends Component {
             finalAlloc: async (result) => {
                 const general = result.general;
                 const state = finalAllocStateFor(general);
-                const ougi = resolveOugiFor(general, result.grade);
+                // ?heirArts=1：這次贈送了家傳奧義就改顯示它（親生子沒有固有技能與專屬欄）
+                const heirGift = (result as HeirArtsGraduation).heirArts?.giftUltimateId ?? null;
+                const baseOugi = resolveOugiFor(general, result.grade);
+                const ougi = heirGift && baseOugi.kind !== 'innate_upgrade'
+                    ? { unlocked: true, kind: 'exclusive_skill' as const, skillId: heirGift, reason: null }
+                    : baseOugi;
                 if (!shouldOpenFinalAlloc(state, ougi)) return null;
                 // 加點視窗開著時提示條先收著排隊，視窗關掉後依序補播，內容不丟
                 this._holdBanners('academyFinalAlloc', true);
@@ -2707,7 +2717,7 @@ export class LobbyScene extends Component {
                         stats: generalStatsOf(general), state, ougi,
                         studentPaths: studentHeroOf(general.id, general), studentShadow: studentShadowOf(general),
                         lookup: (key: string): string => services().i18n.t(key),
-                        skillName: (id) => finalAllocSkillName(id, skillNameOf, (key) => services().i18n.t(key)),
+                        skillName: (id) => finalAllocSkillName(id, (x) => (x === heirGift ? heirUltimateName(x) : skillNameOf(x)), (key) => services().i18n.t(key)),
                     });
                 } finally {
                     this._holdBanners('academyFinalAlloc', false);

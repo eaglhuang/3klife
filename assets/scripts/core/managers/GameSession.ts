@@ -127,6 +127,8 @@ import type { AcademyKnowledgeLedger } from '../systems/nurture/AcademyKnowledge
 import { type AcademyGraduationWireResult } from '../systems/nurture/AcademyGraduationWire';
 import { academyGraduationWireResultOf, academyLastGraduateOf, prepareAcademyGraduation, stampAcademyGraduate } from '../systems/nurture/AcademyGraduationRule';
 import { recordNewbornFamilyArts } from '../systems/LineageBirthArtWiring';
+import { heirArtsEnabled } from '../config/HeirArtsSwitch';
+import { academyHeirArts, withFamilyArt } from '../systems/HeirArts';
 import type { AcademyStateSnapshot } from '../systems/nurture/AcademyTypes';
 import { calculatePrestigeGain, clanPrestigeTierOf } from '../systems/GenerationalLegacy';
 import { clanPrestigeBenefitOf } from '../systems/MvpLoopController';
@@ -2316,8 +2318,13 @@ export class GameSession implements AcademyRecordPort {
         // 血量等照結業後能力重算（童年值不帶上戰場）
         const settled = settleAcademyVitals(stampAcademyGraduate(plan, granted, this._clock.state.totalSeasonsElapsed), this.adultTemplateOf(generalId));
         // 第一年改造：六少年念完學府轉成年版
-        const stamped = this.isReworkSave() ? this._promoteGraduatedYouth(general, settled) : settled;
-        const result = academyGraduationWireResultOf(plan, stamped);
+        let stamped = this.isReworkSave() ? this._promoteGraduatedYouth(general, settled) : settled;
+        // ?heirArts=1：結業擲覺醒＋贈送家傳奧義（先培育、先學府兩種順序都走這裡）
+        const heir = heirArtsEnabled() ? academyHeirArts(stamped, this._roster.getAll(), applied.grade) : null;
+        if (heir && heir.inheritedUltimates.length > 0) stamped = { ...stamped, inheritedUltimates: heir.inheritedUltimates };
+        const result: AcademyGraduationWireResult & { heirArts?: { awakened: Array<{ ultimateId: string; fromFather: boolean }>; giftUltimateId: string | null } } =
+            academyGraduationWireResultOf(plan, stamped);
+        if (heir) result.heirArts = { awakened: heir.awakened, giftUltimateId: heir.giftUltimateId };
         // 連線券來源（SUP-11）：結業一次（冪等鍵含學員），S 評級領較多；入帳走 reward.claim
         await this._claimSupportTickets([graduationTicketClaim(generalId, applied.grade)], io);
         this._roster.replaceAll(this._roster.getAll().map((g) => (g.id === generalId ? stamped : g)));
@@ -9706,7 +9713,12 @@ export class GameSession implements AcademyRecordPort {
         if (!general || !this.checkSortieDeployable(generalId).eligible) {
             return null;
         }
-        return buildBattleConfig(general, faction);
+        return buildBattleConfig(this.withHeirArt(general), faction);
+    }
+
+    /** ?heirArts=1：已啟用的家學奧義併進 inheritedUltimates（只供讀取；戰場、出征提示、武將頁同一份） */
+    public withHeirArt<T extends GeneralConfig>(general: T): T {
+        return heirArtsEnabled() ? withFamilyArt(general, this._lineage.familyArt?.[general.id]) : general;
     }
 
     /** 直接指定等級（除錯 / 劇情獎勵）；等級內經驗歸零 */
