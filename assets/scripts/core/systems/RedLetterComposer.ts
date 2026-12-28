@@ -195,8 +195,8 @@ export interface RedLetterComposeResult {
 
 export const RED_LETTER_COMPOSE_MAIN_LINE_MAX = 6;
 const RECENT_WINDOW = 8;
-/** 同一件往事在整條往來裡最多提幾封 */
-const MEMORY_MAX_LETTERS = 2;
+/** 同一件往事在整條往來裡最多提幾封（1 = 不重提） */
+const MEMORY_MAX_LETTERS = 1;
 /** 日常信可省略的段（開頭、近況、結尾必有） */
 const OPTIONAL_SLOTS: readonly RedLetterSlot[] = ['memory', 'reply', 'question'];
 const EVENT_PICK_CHANCE = 0.6;
@@ -216,7 +216,7 @@ const SEASON_PHRASE_TABLE: Record<RedLetterSeason, readonly string[]> = {
 const SEASON_KEYS: readonly RedLetterSeason[] = ['spring', 'summer', 'autumn', 'winter'];
 
 /** 第六輪：同一件事（事件代號／器物話題）在這封數內不重講；開場、近況、往事共用 */
-const TOPIC_WINDOW = 12;
+const TOPIC_WINDOW = 4;
 const TOPIC_RULES: ReadonlyArray<{ id: string; re: RegExp }> = [
     { id: 'wood-dust', re: /木屑|掃乾淨/ },
     { id: 'horse', re: /小紅馬|刷毛|馬廄|刷馬/ },
@@ -564,15 +564,21 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
     const tenderMin = content.segments.trust.tenderMin;
     const forbid = forbiddenTopics(input);
     const topicBlocked = (text: string): boolean => topicsOfText(text).some((t) => forbid.has(t));
+    // 有未提過的往事時，近況句不受話題窗擋（只擋主題段）
+    const pendingUnmentioned = situation.events.some((k) => memoryCountOf(history, k) === 0);
     const mustReply = !!prevLine && attLevel !== 'cold';
 
     // 往事：舊行為有勾才以 60% 機率提；態度第二版有勾就必提（近兩季有互動要提到）
     // 往事：同一件最多提 MEMORY_MAX_LETTERS 封；冷淡只挑有冷淡往事段的
     const coldMemoryOk = (k: RedLetterEventKind): boolean =>
         people.memory.some((s) => s.attitude === 'cold' && s.event === k && isLive(s));
-    const memEvents = situation.events.filter((k) =>
+    let memEvents = situation.events.filter((k) =>
         memoryCountOf(history, k) < MEMORY_MAX_LETTERS && !forbid.has(`ev:${k}`) && !topicsOfEvent(content, k).some((t) => forbid.has(t))
         && (!(plan && attLevel === 'cold') || coldMemoryOk(k)));
+    // 冷淡：造成冷淡的那件事（冷落／吵架）優先提
+    if (plan && attLevel === 'cold' && memEvents.some((k) => k === 'neglect' || k === 'quarrel')) {
+        memEvents = memEvents.filter((k) => k === 'neglect' || k === 'quarrel');
+    }
     let memoryEvent: RedLetterEventKind | null = null;
     if (memEvents.length > 0) {
         const roll = plan ? true : rng() < EVENT_PICK_CHANCE;
@@ -664,7 +670,7 @@ function composeSixSegments(input: RedLetterComposeInput): RedLetterComposeResul
             if (!attOk(s)) return false;
             if (!needsOk(s) || !seasonOk(s) || !trustOk(s)) return false;
             if (recentIds.has(s.id)) return false;
-            if (topicBlocked(s.text)) return false;
+            if (topicBlocked(s.text) && !(slot === 'status' && pendingUnmentioned)) return false;
             if (s.tone === 'tender' && trust < tenderMin) return false;
             if (hasWrongSeasonWord(s.text, situation.season, content.segments.seasonWords)) return false;
             if (situation.mood === 'low' && s.tone === 'lively') return false;

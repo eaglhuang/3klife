@@ -93,6 +93,7 @@ function run(total, seqFor, label, withAtt) {
         claimUnbound: 0, reactRepeat: 0, memoryOver2: 0, negDropMiss: 0, placeholderShown: 0, mainAttPending: 0,
         replyWithoutPrev: 0, toneTableMiss: 0, placeholderOut: 0,
         sameEventRetold12: 0, heatMisplaced: 0, banWord: 0, spaceAfterPeriod: 0, unboundReply: 0,
+        sameEventRetold: 0, gapNoSentence: 0,
     };
     const state = {};
     for (const pid of PERSONS) state[pid] = { history: [], recent: [] };
@@ -161,6 +162,8 @@ function run(total, seqFor, label, withAtt) {
         // (a) 同一事件代號 12 封內重講
         for (const k of res.usedEvents) {
             if (history.some((h) => h.seq >= seq - 12 && h.usedEvents && h.usedEvents.indexOf(k) >= 0)) c.sameEventRetold12++;
+            // 同一事件編號被同一人提第二次（整條往來，不限窗）
+            if (history.some((h) => h.usedEvents && h.usedEvents.indexOf(k) >= 0)) c.sameEventRetold++;
         }
         // (b) 熱絡句（同 RedLetterComposer.ts HOT_RE）只准友好／親近；普通與冷淡信不得出現
         if ((res.attitude === 'normal' || res.attitude === 'cold') && res.lines.some((l) => HOT_RE.test(l.text))) { c.heatMisplaced++; if (process.env.AUDIT_DEBUG) process.stderr.write(`HOT ${label} ${pid} ${res.attitude} ${res.lines.filter((l) => HOT_RE.test(l.text)).map((l) => l.segId + ':' + l.text.slice(0, 70)).join(' | ')}\n`); }
@@ -230,7 +233,11 @@ function run(total, seqFor, label, withAtt) {
             const histCount = (k) => history.filter((h) => h.usedEvents && h.usedEvents.indexOf(k) >= 0).length;
             const negs = events.filter((k) => k === 'neglect' || k === 'quarrel');
             const pendingEv = res.attitude === 'cold' ? (negative ? negs : []) : events;
-            const pending = pendingEv.filter((k) => histCount(k) < 2);
+            // 未提過的事件（histCount=0）；池裡沒有任何往事句的記為缺句，不算 mentionMiss
+            const pendingAll = pendingEv.filter((k) => histCount(k) === 0);
+            const hasSentence = (k) => content.segments.people[pid].memory.some((s) => s.event === k && s.text.indexOf(PLACEHOLDER) < 0 && (res.attitude !== 'cold' || s.attitude === 'cold'));
+            const pending = pendingAll.filter((k) => hasSentence(k));
+            if (pendingAll.length > pending.length) c.gapNoSentence++;
             if (pending.length > 0 && !res.usedEvents.some((k) => pending.indexOf(k) >= 0) && !res.postponed) { c.mentionMiss++; if (process.env.AUDIT_DEBUG) process.stderr.write(`MISS ${label} ${pid} seq=${seq} att=${res.attitude} pending=${pending} used=${res.usedEvents} mode=${res.mode}\n`); }
             if (res.attitude && res.attitude !== 'cold' && !(content.segments.mainAttitude?.[pid]?.[res.attitude]?.open || '').length) c.mainAttPending++;
         }
@@ -319,7 +326,7 @@ function main() {
             || x.repeatWithinWindow || x.emptySegment || x.leftoverPlaceholder || x.seasonMismatch)
         || [composed, mainLine].some((x) => hard.some((k) => x[k] > 0))
         || [composedLegacy, composed, mainLine].some((x) => x.toneTableMiss > 0)
-        || [composed, mainLine].some((x) => ['sameEventRetold12', 'heatMisplaced', 'banWord', 'spaceAfterPeriod', 'unboundReply'].some((k) => x[k] > 0));
+        || [composed, mainLine].some((x) => ['sameEventRetold', 'sameEventRetold12', 'heatMisplaced', 'banWord', 'spaceAfterPeriod', 'unboundReply'].some((k) => x[k] > 0));
     process.exit(bad ? 1 : 0);
 }
 
