@@ -1,0 +1,544 @@
+diff --git a/assets/resources/data/pow-four.json b/assets/resources/data/pow-four.json
+index 66de9ea062..efc10e7feb 100644
+--- a/assets/resources/data/pow-four.json
++++ b/assets/resources/data/pow-four.json
+@@ -5,6 +5,11 @@
+   "giftRateMax": 80,
+   "beheadFameLoss": { "R": 100, "SR": 300, "SSR": 500 },
+   "beheadRelationLoss": 30,
++  "tutorOnlyLoyalty": 80,
++  "instructorPayRate": 0.5,
++  "recallFriendship": 70,
++  "recallRate": 40,
++  "beheadGrudge": false,
+   "grudgeFriendshipOver": 70,
+   "grudgeNamesShown": 4
+ }
+diff --git a/assets/scripts/core/economy/SeasonPayrollRule.ts b/assets/scripts/core/economy/SeasonPayrollRule.ts
+index 1ea166258e..6744ce2bc6 100644
+--- a/assets/scripts/core/economy/SeasonPayrollRule.ts
++++ b/assets/scripts/core/economy/SeasonPayrollRule.ts
+@@ -313,12 +313,18 @@ export function parseSeasonPayrollConfig(raw: unknown): SeasonPayrollConfig | nu
+ }
+ 
+ /** 名冊中的一位應領薪武將（已由呼叫端過濾掉傭兵、陣亡與傳承師）。 */
++const goldPayOf = (p: { rank: number; payRate?: number }): number => Math.floor(salaryOfRank(p.rank) * (p.payRate ?? 1));
++const grainPayOf = (p: { rank: number; payRate?: number }, grainPerRank: number): number =>
++    Math.floor(Math.max(0, Math.floor(p.rank)) * grainPerRank * (p.payRate ?? 1));
++
+ export interface PayrollPerson {
+     id: string;
+     name: string;
+     rank: number;
+     /** 轉蛋名將或主將為 false：不會下野。 */
+     canDesert: boolean;
++    /** 俸祿比例（活教官半薪）；省略為全薪 */
++    payRate?: number;
+     /** 轉蛋名將：欠薪不扣忠誠（沿用既有規則）。 */
+     isGacha: boolean;
+     /** 目前忠誠（50 為起始值）。 */
+@@ -410,8 +416,8 @@ export function settleSeasonPayroll(input: SeasonPayrollSettleInput): SeasonPayr
+     // ② 發薪：黃金與糧草薪水（糧草由軍糧扣）
+     const roster: PayrollRosterEntry[] = people.map((p) => ({
+         generalId: p.id,
+-        salaryGold: salaryOfRank(p.rank),
+-        salaryGrain: Math.max(0, Math.floor(p.rank)) * config.grainPerRank,
++        salaryGold: goldPayOf(p),
++        salaryGrain: grainPayOf(p, config.grainPerRank),
+     }));
+     const payroll = runSeasonPayroll({
+         eventId,
+@@ -427,7 +433,7 @@ export function settleSeasonPayroll(input: SeasonPayrollSettleInput): SeasonPayr
+     if (!payroll.ok) throw new Error(`[SeasonPayrollRule] runSeasonPayroll 拒絕：${payroll.reason}`);
+ 
+     const unpaidIds = new Set(payroll.unpaid.map((u) => u.generalId));
+-    const salaryRows = people.map((p) => ({ id: p.id, gold: salaryOfRank(p.rank), grain: Math.max(0, Math.floor(p.rank)) * config.grainPerRank }));
++    const salaryRows = people.map((p) => ({ id: p.id, gold: goldPayOf(p), grain: grainPayOf(p, config.grainPerRank) }));
+     const paidGold = salaryRows.filter((r) => !unpaidIds.has(r.id)).reduce((s, r) => s + r.gold, 0);
+     const paidGrain = salaryRows.filter((r) => !unpaidIds.has(r.id)).reduce((s, r) => s + r.grain, 0);
+     const finalGold = payroll.state.treasury.gold;
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 2ab87f7d6e..3639854a6e 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -6214,7 +6214,7 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** ?personalSortie=1：放走的名聲同一人只給一次（放走名單或已領清單裡有他就歸零） */
+     private _releaseFameOnce(record: PowRecord): PowRecord {
+-        if (!personalSortieFlagged()) return record;
++        if (!personalSortieFlagged() && !powFourFlagged()) return record;
+         // 放走名單會在他回來投靠時移除，所以另看已領清單
+         const claimed = this._saveExtra.prisonerFameClaimed?.includes(record.targetUid)
+             || this._prison.released.some((p) => p.targetUid === record.targetUid);
+@@ -6315,6 +6315,7 @@ export class GameSession implements AcademyRecordPort {
+                 this._prison = before;
+                 return { ok: false, reason: 'JOIN_FAILED', rate, roll, line: '' };
+             }
++            this._keepLoyalAsInstructor(target);
+             // 原勢力邦交小扣（比釋放、贖金都輕）
+             const nation = entry.factionId ? this._rivals.nations.find((n) => n.id === entry.factionId) : undefined;
+             if (nation) {
+@@ -6475,7 +6476,7 @@ export class GameSession implements AcademyRecordPort {
+             fameLoss: POW_FOUR_TUNING.beheadFameLoss[captive.rarity],
+             relationLoss: nation ? POW_FOUR_TUNING.beheadRelationLoss : 0,
+             nationName: nation ? nationDef(nation.id)?.name : undefined,
+-            haters: this.grudgeHoldersIfSlain(targetUid).map((h) => h.name),
++            haters: POW_FOUR_TUNING.beheadGrudge ? this.grudgeHoldersIfSlain(targetUid).map((h) => h.name) : [],
+         };
+     }
+ 
+@@ -6507,7 +6508,7 @@ export class GameSession implements AcademyRecordPort {
+     private async _executeCaptive(targetUid: string, target: unknown, factionId: string | undefined, rarity: PowRarity, tallyId?: string): Promise<string[]> {
+         const general = target as GeneralConfig;
+         const season = this._clock.state.totalSeasonsElapsed;
+-        const haters = this.grudgeHoldersIfSlain(targetUid);
++        const haters = POW_FOUR_TUNING.beheadGrudge ? this.grudgeHoldersIfSlain(targetUid) : [];
+         this._prison = {
+             ...this._prison,
+             pending: this._prison.pending.filter((p) => p.record.targetUid !== targetUid),
+@@ -6555,6 +6556,8 @@ export class GameSession implements AcademyRecordPort {
+     public async resolvePrisoner(targetUid: string, decision: PowDecision, options: { gold?: number; askEpiphany?: boolean } = {}): Promise<(PowResolution & { epiphany?: ReleaseEpiphanyTacticResult; epiphanyOffer?: { cost: number }; gearLines?: string[] }) | null> {
+         const pending = this._prison.pending.find((p) => p.record.targetUid === targetUid);
+         if (!pending) return null;
++        // ?powFour=1：沒有花錢必定招募，黃金改走送禮提高勸降成功率
++        if (powFourFlagged() && decision === 'recruit') return null;
+         const resolution = resolvePowDecision(this._releaseFameOnce(pending.record), decision, {
+             random: this._random,
+             gold: options.gold ?? 0,
+@@ -6582,7 +6585,7 @@ export class GameSession implements AcademyRecordPort {
+                     target: { ...pending.target },
+                 }]
+                 : this._prison.prisoners,
+-            fame: this._prison.fame + resolution.fameGained,
++            fame: this._prison.fame + (powFourFlagged() ? 0 : resolution.fameGained),
+             released: resolution.released
+                 ? [...this._prison.released, {
+                     targetUid,
+@@ -6591,7 +6594,8 @@ export class GameSession implements AcademyRecordPort {
+                 }]
+                 : this._prison.released,
+         };
+-        if (resolution.released && personalSortieFlagged() && !this._saveExtra.prisonerFameClaimed?.includes(targetUid)) {
++        if (powFourFlagged() && resolution.fameGained > 0) this.creditFame(resolution.fameGained);
++        if (resolution.released && (personalSortieFlagged() || powFourFlagged()) && !this._saveExtra.prisonerFameClaimed?.includes(targetUid)) {
+             this._saveExtra = { ...this._saveExtra, prisonerFameClaimed: [...(this._saveExtra.prisonerFameClaimed ?? []), targetUid] };
+         }
+         if (resolution.cityTroopsSpent > 0) {
+@@ -6623,6 +6627,7 @@ export class GameSession implements AcademyRecordPort {
+             }
+             // addGenerals 廣播 RosterChanged；監獄狀態另外存檔
+             await this.addGenerals([{ ...pending.target, faction: Faction.Player }]);
++            this._keepLoyalAsInstructor(pending.target as GeneralConfig);
+         }
+         // 放走敵將頓悟（LVL-13，PROG-2-1996）：軍資 = 呼叫端傳入的黃金；實際花費併入 goldSpent 讓呼叫端照扣
+         const offer = options.askEpiphany && resolution.released && this.releaseEpiphanyAvailable(options.gold ?? 0) ? { cost: RELEASE_EPIPHANY_SUPPLY_COST } : null;
+@@ -8417,6 +8422,32 @@ export class GameSession implements AcademyRecordPort {
+         return this.isLivingInstructor(id);
+     }
+ 
++    /** 忠於舊主的人只肯教書（不符教官資格的照舊入列） */
++    private _keepLoyalAsInstructor(target: GeneralConfig): void {
++        const loyalty = (target as { loyalty?: number | null }).loyalty;
++        if (typeof loyalty !== 'number' || loyalty < POW_FOUR_TUNING.tutorOnlyLoyalty || !this.canBecomeLivingInstructor(target.id)) return;
++        this._saveExtra = { ...this._saveExtra, livingInstructors: [...(this._saveExtra.livingInstructors ?? []), target.id] };
++    }
++
++    /** 本季勸過上陣的活教官（只放記憶體；讀檔後可再試） */
++    private readonly _recallAsked = new Map<string, number>();
++
++    public canRecallInstructor(id: string): boolean {
++        return this.isLivingInstructor(id) && FriendshipService.getInstance().get(id) >= POW_FOUR_TUNING.recallFriendship
++            && this._recallAsked.get(id) !== this._clock.state.totalSeasonsElapsed;
++    }
++
++    /** 再勸一次上陣：成功就移出教官名單；不能勸回 null */
++    public async recallInstructor(id: string): Promise<boolean | null> {
++        if (!this.canRecallInstructor(id)) return null;
++        this._recallAsked.set(id, this._clock.state.totalSeasonsElapsed);
++        if (this._random() * 100 >= POW_FOUR_TUNING.recallRate) return false;
++        const kept = (this._saveExtra.livingInstructors ?? []).filter((x) => x !== id);
++        this._saveExtra = { ...this._saveExtra, livingInstructors: kept.length > 0 ? kept : undefined };
++        if (this._autoSave && this._save) await this.save();
++        return true;
++    }
++
+     /** 學府教官來源用：活教官臨時組成教官卡，不寫進教官卡庫 */
+     public livingInstructorCards(): MentorCard[] {
+         const { currentYear, totalSeasonsElapsed } = this._clock.state;
+@@ -12179,6 +12210,7 @@ export class GameSession implements AcademyRecordPort {
+             name: g.name,
+             rank: g.generalRank ?? 0,
+             canDesert: !isGacha(g) && g.id !== this._leadGeneralId,
++            ...(this.isLivingInstructor(g.id) ? { payRate: POW_FOUR_TUNING.instructorPayRate } : {}),
+             isGacha: isGacha(g),
+             loyalty: this._tallyLoyalty[g.id]?.loyalty ?? TALLY_LOYALTY_INITIAL,
+             arrears: this._salaryLedger.arrears[g.id] ?? 0,
+@@ -14373,6 +14405,7 @@ export class GameSession implements AcademyRecordPort {
+             await this.applySnapshot(snapshot);
+             this._settleStarUpStock();
+             this._pruneLivingInstructors();
++            this._recallAsked.clear();
+             this._hasDocument = true;
+             this._applying = 1;
+             resumeBackgroundSave();
+diff --git a/assets/scripts/core/systems/PowFour.ts b/assets/scripts/core/systems/PowFour.ts
+index 090eed852a..ebc9c304cd 100644
+--- a/assets/scripts/core/systems/PowFour.ts
++++ b/assets/scripts/core/systems/PowFour.ts
+@@ -13,6 +13,15 @@ export interface PowFourTuning {
+     giftRateMax: number;
+     beheadFameLoss: Readonly<Record<PowRarity, number>>;
+     beheadRelationLoss: number;
++    /** 忠於舊主（忠誠達此值）只肯當教官 */
++    tutorOnlyLoyalty: number;
++    /** 活教官俸祿比例 */
++    instructorPayRate: number;
++    /** 好感達此值，每季可再勸一次上陣 */
++    recallFriendship: number;
++    recallRate: number;
++    /** 斬首是否讓親友結仇（v67 再開） */
++    beheadGrudge: boolean;
+     grudgeFriendshipOver: number;
+     grudgeNamesShown: number;
+ }
+diff --git a/assets/scripts/ui/core/PrisonerDisposalController.ts b/assets/scripts/ui/core/PrisonerDisposalController.ts
+index 733eb92222..e23024ee23 100644
+--- a/assets/scripts/ui/core/PrisonerDisposalController.ts
++++ b/assets/scripts/ui/core/PrisonerDisposalController.ts
+@@ -367,7 +367,9 @@ export class PrisonerDisposalController {
+             recruit: this._t('prisonerDisposal.sub.recruit', '黃金 {0}、城市兵源 {1}', record.options.recruitCost.gold, record.options.recruitCost.troops),
+             imprison: this._t('prisonerDisposal.sub.imprison', '每季情報 {0}、資源 {1}', record.options.prisonYield.intel, record.options.prisonYield.resource),
+             release: this._t('prisonerDisposal.sub.release', '名聲 +{0}', record.options.releaseFame),
+-            behead: this._t('prisonerDisposal.sub.behead', '名聲下降、親友結仇'),
++            behead: POW_FOUR_TUNING.beheadGrudge
++                ? this._t('prisonerDisposal.sub.behead', '名聲下降、親友結仇')
++                : this._t('prisonerDisposal.sub.behead_nogrudge', '名聲與邦交下降'),
+         };
+         const titles: Record<PowDecision, string> = {
+             persuade: this._t('prisonerDisposal.opt.persuade', '勸降'),
+@@ -464,7 +466,9 @@ export class PrisonerDisposalController {
+         if (res.joined && this._tutorUid === res.record.targetUid) return this._t('prisonerDisposal.res.tutor_sub', '改當教官，到學府教書，不上陣。');
+         if (res.joined) return this._t('prisonerDisposal.res.joined_sub', '已經放進武將名冊，可以出征。');
+         if (res.imprisoned) return this._t('prisonerDisposal.res.imprisoned_sub', '每季會帶來情報和資源。');
+-        if (res.executed) return [this._t('prisonerDisposal.res.beheaded_sub', '他的親友從此恨你。'), ...((res as { gearLines?: string[] }).gearLines ?? [])].join('\n');
++        if (res.executed) return [POW_FOUR_TUNING.beheadGrudge
++            ? this._t('prisonerDisposal.res.beheaded_sub', '他的親友從此恨你。')
++            : this._t('prisonerDisposal.res.beheaded_sub_nogrudge', '名聲與邦交下降了。'), ...((res as { gearLines?: string[] }).gearLines ?? [])].join('\n');
+         return this._t('prisonerDisposal.res.released_sub', '名聲 +{0}。', res.fameGained);
+     }
+ 
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index b90b255da8..88e719a859 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -7545,6 +7545,26 @@ export class LobbyScene extends Component {
+                 },
+             };
+         }
++        // 活教官好感夠高：每季可再勸一次上陣（?powFour=1）
++        if (session.canRecallInstructor(generalId)) {
++            const i18n = services().i18n;
++            return {
++                name: profile.name,
++                text: i18n.tr('ui.tutor.recall_hint', '（目前只在學府教書）'),
++                volunteer: {
++                    acceptLabel: i18n.tr('ui.tutor.recall_btn', '勸上陣'),
++                    declineLabel: i18n.tr('ui.tutor.recall_no', '先不勸'),
++                    onAccept: () => {
++                        void session.recallInstructor(generalId).then((ok) => {
++                            if (ok === null) return;
++                            services().event.emit('SHOW_TOAST', { message: ok
++                                ? i18n.tr('ui.tutor.recall_ok', '{0}答應上陣了', profile.name)
++                                : i18n.tr('ui.tutor.recall_fail', '{0}還不想上陣，下一季再說', profile.name), duration: 3 });
++                        });
++                    },
++                },
++            };
++        }
+         const volunteer = this._hallBoard?.volunteerTaskFor(generalId) ?? null;
+         if (volunteer) {
+             const text = this._speakLobby(generalId, 'volunteer', { task: volunteer.taskTitle });
+@@ -9093,12 +9113,22 @@ export class LobbyScene extends Component {
+     /** 勸降成功：當武將或當教官（?powFour=1；不符資格就不問、照舊當武將） */
+     private _askInstructor(uid: string, name: string): Promise<boolean> {
+         const { session, i18n } = services();
++        if (session.isLivingInstructor(uid)) {
++            return new Promise((resolve) => {
++                showConfirmModal(this.node, {
++                    key: 'prisoner.instructor',
++                    title: i18n.tr('ui.tutor.ask_title', '{0}願意歸順', name),
++                    body: i18n.tr('ui.tutor.loyal_body', '心繫舊主，只肯教書，不肯上陣。'),
++                    buttons: [{ label: i18n.tr('ui.tutor.loyal_ok', '知道了'), primary: true, onClick: () => resolve(true) }],
++                });
++            });
++        }
+         if (!session.canBecomeLivingInstructor(uid)) return Promise.resolve(false);
+         return new Promise((resolve) => {
+             showConfirmModal(this.node, {
+                 key: 'prisoner.instructor',
+                 title: i18n.tr('ui.tutor.ask_title', '{0}願意歸順', name),
+-                body: i18n.tr('ui.tutor.ask_body', '當武將能出征；當教官只能教書、任文學掾。選了就不能改。'),
++                body: i18n.tr('ui.tutor.ask_body', '當武將能出征；當教官只能教書、任文學掾，領半薪。'),
+                 buttons: [
+                     { label: i18n.tr('ui.tutor.as_general', '當武將'), primary: true, onClick: () => resolve(false) },
+                     { label: i18n.tr('ui.tutor.as_tutor', '當教官'), onClick: () => { void session.makeLivingInstructor(uid).then(resolve, () => resolve(false)); } },
+diff --git a/i18n-requests/PROG-dc-77-live-tutor.json b/i18n-requests/PROG-dc-77-live-tutor.json
+index bbc6fd0b67..977f7c0087 100644
+--- a/i18n-requests/PROG-dc-77-live-tutor.json
++++ b/i18n-requests/PROG-dc-77-live-tutor.json
+@@ -31,7 +31,7 @@
+     },
+     {
+       "key": "ui.tutor.ask_body",
+-      "zhTW": "當武將能出征；當教官只能教書、任文學掾。選了就不能改。",
++      "zhTW": "當武將能出征；當教官只能教書、任文學掾，領半薪。",
+       "screen": "prisoner",
+       "maxWidth": 60,
+       "note": "?powFour=1 活教官"
+diff --git a/i18n-requests/PROG-dc-77-live-tutor.translations.json b/i18n-requests/PROG-dc-77-live-tutor.translations.json
+index b4529618c9..04f5704145 100644
+--- a/i18n-requests/PROG-dc-77-live-tutor.translations.json
++++ b/i18n-requests/PROG-dc-77-live-tutor.translations.json
+@@ -7,7 +7,7 @@
+       "sortie.block.instructor.fix": "换别人出战",
+       "prisonerDisposal.res.tutor_sub": "改当教官，到学府教书，不上阵。",
+       "ui.tutor.ask_title": "{0}愿意归顺",
+-      "ui.tutor.ask_body": "当武将能出征；当教官只能教书、任文学掾。选了就不能改。",
++      "ui.tutor.ask_body": "当武将能出征；当教官只能教书、任文学掾，领半薪。",
+       "ui.tutor.as_general": "当武将",
+       "ui.tutor.as_tutor": "当教官"
+     },
+@@ -16,7 +16,7 @@
+       "sortie.block.instructor.fix": "Send someone else",
+       "prisonerDisposal.res.tutor_sub": "Now an instructor at the academy; does not fight.",
+       "ui.tutor.ask_title": "{0} is willing to join",
+-      "ui.tutor.ask_body": "A general can fight. An instructor only teaches or serves as literature officer. This cannot be changed.",
++      "ui.tutor.ask_body": "A general can fight. An instructor only teaches or serves as literature officer, at half pay.",
+       "ui.tutor.as_general": "General",
+       "ui.tutor.as_tutor": "Instructor"
+     },
+@@ -25,7 +25,7 @@
+       "sortie.block.instructor.fix": "別の人を出してください",
+       "prisonerDisposal.res.tutor_sub": "教官となり学府で教えます。出陣しません。",
+       "ui.tutor.ask_title": "{0}は帰順を望んでいます",
+-      "ui.tutor.ask_body": "武将は出陣できます。教官は教えるか文学掾のみ。後で変更できません。",
++      "ui.tutor.ask_body": "武将は出陣できます。教官は教えるか文学掾のみで、俸禄は半分です。",
+       "ui.tutor.as_general": "武将にする",
+       "ui.tutor.as_tutor": "教官にする"
+     }
+diff --git a/i18n-requests/PROG-dc-78-pow-rulings.json b/i18n-requests/PROG-dc-78-pow-rulings.json
+new file mode 100644
+index 0000000000..3a60fbd133
+--- /dev/null
++++ b/i18n-requests/PROG-dc-78-pow-rulings.json
+@@ -0,0 +1,68 @@
++{
++  "task": "PROG-dc-78-pow-rulings",
++  "requests": [
++    {
++      "key": "ui.tutor.loyal_body",
++      "zhTW": "心繫舊主，只肯教書，不肯上陣。",
++      "screen": "prisoner",
++      "maxWidth": 60,
++      "note": "?powFour=1"
++    },
++    {
++      "key": "ui.tutor.loyal_ok",
++      "zhTW": "知道了",
++      "screen": "prisoner",
++      "maxWidth": 60,
++      "note": "?powFour=1"
++    },
++    {
++      "key": "ui.tutor.recall_hint",
++      "zhTW": "（目前只在學府教書）",
++      "screen": "prisoner",
++      "maxWidth": 60,
++      "note": "?powFour=1"
++    },
++    {
++      "key": "ui.tutor.recall_btn",
++      "zhTW": "勸上陣",
++      "screen": "prisoner",
++      "maxWidth": 60,
++      "note": "?powFour=1"
++    },
++    {
++      "key": "ui.tutor.recall_no",
++      "zhTW": "先不勸",
++      "screen": "prisoner",
++      "maxWidth": 60,
++      "note": "?powFour=1"
++    },
++    {
++      "key": "ui.tutor.recall_ok",
++      "zhTW": "{0}答應上陣了",
++      "screen": "prisoner",
++      "maxWidth": 60,
++      "note": "?powFour=1"
++    },
++    {
++      "key": "ui.tutor.recall_fail",
++      "zhTW": "{0}還不想上陣，下一季再說",
++      "screen": "prisoner",
++      "maxWidth": 60,
++      "note": "?powFour=1"
++    },
++    {
++      "key": "prisonerDisposal.sub.behead_nogrudge",
++      "zhTW": "名聲與邦交下降",
++      "screen": "prisoner",
++      "maxWidth": 60,
++      "note": "?powFour=1"
++    },
++    {
++      "key": "prisonerDisposal.res.beheaded_sub_nogrudge",
++      "zhTW": "名聲與邦交下降了。",
++      "screen": "prisoner",
++      "maxWidth": 60,
++      "note": "?powFour=1"
++    }
++  ]
++}
+diff --git a/i18n-requests/PROG-dc-78-pow-rulings.translations.json b/i18n-requests/PROG-dc-78-pow-rulings.translations.json
+new file mode 100644
+index 0000000000..daddb71d8d
+--- /dev/null
++++ b/i18n-requests/PROG-dc-78-pow-rulings.translations.json
+@@ -0,0 +1,39 @@
++{
++  "task": "PROG-dc-78-pow-rulings",
++  "note": "俘虜裁定",
++  "translations": {
++    "zh-CN": {
++      "ui.tutor.loyal_body": "心系旧主，只肯教书，不肯上阵。",
++      "ui.tutor.loyal_ok": "知道了",
++      "ui.tutor.recall_hint": "（目前只在学府教书）",
++      "ui.tutor.recall_btn": "劝上阵",
++      "ui.tutor.recall_no": "先不劝",
++      "ui.tutor.recall_ok": "{0}答应上阵了",
++      "ui.tutor.recall_fail": "{0}还不想上阵，下一季再说",
++      "prisonerDisposal.sub.behead_nogrudge": "名声与邦交下降",
++      "prisonerDisposal.res.beheaded_sub_nogrudge": "名声与邦交下降了。"
++    },
++    "en": {
++      "ui.tutor.loyal_body": "Still loyal to a former lord: will teach but not fight.",
++      "ui.tutor.loyal_ok": "OK",
++      "ui.tutor.recall_hint": "(Currently teaching at the academy)",
++      "ui.tutor.recall_btn": "Ask to fight",
++      "ui.tutor.recall_no": "Not now",
++      "ui.tutor.recall_ok": "{0} agreed to fight",
++      "ui.tutor.recall_fail": "{0} is not ready. Try again next season.",
++      "prisonerDisposal.sub.behead_nogrudge": "Lose renown and relations",
++      "prisonerDisposal.res.beheaded_sub_nogrudge": "Your renown and relations fell."
++    },
++    "ja": {
++      "ui.tutor.loyal_body": "旧主への忠義ゆえ、教えはするが出陣しません。",
++      "ui.tutor.loyal_ok": "了解",
++      "ui.tutor.recall_hint": "（今は学府で教えています）",
++      "ui.tutor.recall_btn": "出陣を勧める",
++      "ui.tutor.recall_no": "今はやめる",
++      "ui.tutor.recall_ok": "{0}が出陣を承諾しました",
++      "ui.tutor.recall_fail": "{0}はまだ出陣を望みません。来季にまた。",
++      "prisonerDisposal.sub.behead_nogrudge": "名声と外交が低下",
++      "prisonerDisposal.res.beheaded_sub_nogrudge": "名声と外交が下がりました。"
++    }
++  }
++}
+diff --git a/tests/PowFour.test.ts b/tests/PowFour.test.ts
+index 1d47f798df..db325610f4 100644
+--- a/tests/PowFour.test.ts
++++ b/tests/PowFour.test.ts
+@@ -7,6 +7,7 @@ import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/manager
+ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { settleSeasonPayroll } from '../assets/scripts/core/economy/SeasonPayrollRule';
+ import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
+ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+ 
+@@ -109,6 +110,8 @@ export function createPowFourSuite(): TestSuite {
+     });
+ 
+     suite.test('斬首整段：陣亡入冊、名聲與邦交下降、好友結仇且勸降必失敗，讀檔後仍在', () => withFlag(async (session, store) => {
++        (POW_FOUR_TUNING as { beheadGrudge: boolean }).beheadGrudge = true;
++        try {
+         const lead = person('me', 30, { faction: 'player' });
+         await session.addGenerals([lead]);
+         assert.isTrue(await session.setLeadGeneral('me'));
+@@ -135,6 +138,7 @@ export function createPowFourSuite(): TestSuite {
+         await again.capturePrisoner(person('friend', 30));
+         const tried = await again.resolvePrisoner('friend', 'persuade');
+         assert.equals('PERSUADE_GRUDGE', tried!.reasons.join());
++        } finally { (POW_FOUR_TUNING as { beheadGrudge: boolean }).beheadGrudge = false; }
+     }));
+ 
+     suite.test('送禮扣價後寫回成功率；未成年俘虜不能斬', () => withFlag(async (session) => {
+@@ -149,5 +153,67 @@ export function createPowFourSuite(): TestSuite {
+         assert.equals(1, session.prison.pending.length);
+     }));
+ 
++    suite.test('仇恨預設關：斬首不結仇，名聲照降', () => withFlag(async (session) => {
++        await session.addGenerals([person('me', 30, { faction: 'player' })]);
++        await session.setLeadGeneral('me');
++        session.setGeneralTemplates([person('foe', 30), person('friend', 30)]);
++        FriendshipService.getInstance().loadPairs({ 'foe|friend': 80 });
++        session.creditFame(1000);
++        await session.capturePrisoner(person('foe', 30), undefined);
++        assert.equals(0, session.beheadPreview('foe')!.haters.length);
++        const before = session.fame;
++        assert.isTrue((await session.resolvePrisoner('foe', 'behead'))!.executed === true);
++        assert.equals(before - POW_FOUR_TUNING.beheadFameLoss.SR, session.fame);
++        assert.isFalse(session.holdsGrudgeAgainstPlayer('friend'));
++    }));
++
++    suite.test('沒有花錢必定招募；放走名聲加給玩家且同一人一次', () => withFlag(async (session) => {
++        await session.capturePrisoner(person('foe', 30));
++        assert.equals(null, await session.resolvePrisoner('foe', 'recruit', { gold: 99999 }));
++        const before = session.fame, prisonFame = session.prison.fame;
++        const out = await session.resolvePrisoner('foe', 'release');
++        assert.isTrue(out!.fameGained > 0);
++        assert.equals(before + out!.fameGained, session.fame);
++        assert.equals(prisonFame, session.prison.fame);
++        await session.capturePrisoner(person('foe', 30));
++        assert.equals(0, session.prison.pending[0].record.options.releaseFame);
++    }));
++
++    suite.test('忠於舊主只肯當教官；半俸；好感夠高每季勸一次', () => withFlag(async (session) => {
++        await session.addGenerals([person('me', 30, { faction: 'player' })]);
++        await session.setLeadGeneral('me');
++        await session.capturePrisoner(person('loyal', 30, { loyalty: POW_FOUR_TUNING.tutorOnlyLoyalty }));
++        await session.capturePrisoner(person('free', 30, { loyalty: 10 }));
++        assert.isTrue((await session.resolvePrisoner('loyal', 'persuade'))!.joined);
++        assert.isTrue((await session.resolvePrisoner('free', 'persuade'))!.joined);
++        assert.isTrue(session.isLivingInstructor('loyal'));
++        assert.isFalse(session.isLivingInstructor('free'));
++        assert.isFalse(session.canRecallInstructor('loyal'), '好感不夠');
++        FriendshipService.getInstance().loadSnapshot();
++        const friends = FriendshipService.getInstance();
++        const real = friends.get.bind(friends);
++        friends.get = () => POW_FOUR_TUNING.recallFriendship;
++        try {
++            session.setRandomSource(() => 0.99);
++            assert.equals(false, await session.recallInstructor('loyal'));
++            assert.equals(null, await session.recallInstructor('loyal'), '同季只一次');
++            await session.advanceSeason();
++            session.setRandomSource(() => 0.0);
++            assert.equals(true, await session.recallInstructor('loyal'));
++            assert.isFalse(session.isLivingInstructor('loyal'));
++        } finally { friends.get = real; }
++    }));
++
++    suite.test('活教官半俸：府庫實付減半', () => {
++        const base = { name: 'x', canDesert: false, isGacha: false, loyalty: 50, arrears: 0, warned: false, rank: 4 };
++        const config = { commerceTaxPercent: 0, grainPerRank: 2, unpaidLoyaltyPenalty: 15, reliefGiftLoyalty: 5, departLoyaltyThreshold: 0, departChancePercent: 0, startingSeasons: 1 } as never;
++        const pay = (payRate?: number): number[] => {
++            const out = settleSeasonPayroll({ eventId: 'p', season: 1, timestamp: 0, economy: { treasury: { gold: 1000, grain: 0 }, personalGold: {} }, food: 100, people: [{ ...base, id: 'a', ...(payRate === undefined ? {} : { payRate }) }], config, rollOf: () => 0 });
++            return [1000 - out.economy.treasury.gold, 100 - out.food];
++        };
++        assert.equals('200,8', pay().join());
++        assert.equals('100,4', pay(POW_FOUR_TUNING.instructorPayRate).join());
++    });
++
+     return suite;
+ }
