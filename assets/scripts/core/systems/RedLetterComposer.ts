@@ -363,15 +363,17 @@ export function parseMainQuestionSegId(id: string): { personId: string; seq: num
  * 上一封實選的回法原文；查不到則 null（整句不放）。
  * 只讀取端：不寫入 questionSegId、不改存檔結構。
  * 1. 網頁示範版若紀錄帶 choiceZh（history.choiceZh）就以它為準。
- * 2. 紀錄有 questionSegId（main.<pid>.<seq>）才查：題目須為該人、該封（seq＝上一封），
- *    依「回法 id」對選項（不依選項順序），取該選項的 choiceZh。
- * 3. 沒有 questionSegId、或查不到：回 null。不退回 genericChoices／CHOICE_IDS 舊表。
+ * 2. 題目段編號：紀錄若有 questionSegId 就用它；沒有（undefined）就由 main.<pid>.<seq> 直接推出
+ *    （總PM 裁定②：不等寫入端，也不需存檔欄位）。題目須為該人、該封（seq＝上一封），
+ *    依「回法 id」對選項（不依選項順序），取該選項的 choiceZh。查得到才放回應句。
+ * 3. 查不到（含 questionSegId 給了但格式錯、空字串）：回 null。不退回 genericChoices／CHOICE_IDS 舊表。
  */
 export function choiceTextFor(content: RedLetterContent, personId: string, prev: RedLetterEntry | null): string | null {
     if (!prev || prev.choice === undefined) return null;
     const savedChoice = (prev as RedLetterEntry & { choiceZh?: string }).choiceZh;
     if (typeof savedChoice === 'string' && savedChoice) return savedChoice;
-    const qid = (prev as RedLetterEntry & { questionSegId?: string }).questionSegId;
+    const rawQid = (prev as RedLetterEntry & { questionSegId?: string }).questionSegId;
+    const qid = rawQid === undefined ? `main.${personId}.${prev.seq}` : rawQid;
     if (typeof qid !== 'string' || qid === '') return null;
     const parsed = parseMainQuestionSegId(qid);
     if (!parsed || parsed.personId !== personId || parsed.seq !== prev.seq) return null;

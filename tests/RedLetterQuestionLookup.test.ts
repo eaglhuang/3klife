@@ -1,6 +1,6 @@
 /**
  * RedLetterQuestionLookup — 拼信回應句讀取端測試（choiceTextFor 的 questionSegId 查表）
- * 涵蓋：查得到（有 questionSegId 且題目存在）、查不到（沒有 questionSegId／格式錯／題目對不上）、
+ * 涵蓋：查得到（有 questionSegId 或由 main.<pid>.<seq> 推出，且題目存在）、查不到（格式錯／題目對不上）、
  * 題目選項順序改過（依回法 id 對，不依順序）。
  * 只讀取端：測試用假紀錄，不寫入存檔、不加存檔欄位。
  * 單檔執行：npx ts-node --transpile-only --project tsconfig.test.json tests/RedLetterQuestionLookup.test.ts
@@ -48,10 +48,17 @@ export function createRedLetterQuestionLookupSuite(): TestSuite {
         assert.equals(expected?.choiceZh ?? null, got, '應回傳 id a 的選項原文');
     });
 
-    suite.test('查不到：沒有 questionSegId 即不放（不退回舊查表）', () => {
+    suite.test('查得到（不靠存檔欄位）：無 questionSegId 時由 main.<pid>.<seq> 直接推出編號再查', () => {
         const letter = questionLetter(CONTENT);
+        const expected = letter.choices.find((c) => c.id === 'a');
         const prev = entryWith(letter);
-        assert.equals(null, choiceTextFor(CONTENT, PID, prev), '無 questionSegId 應回 null');
+        assert.equals(expected?.choiceZh ?? null, choiceTextFor(CONTENT, PID, prev), '無 questionSegId 應由 seq 推出編號並回 id a 原文');
+    });
+
+    suite.test('查不到：無 questionSegId 且推出的題目不存在（seq 無對應封）即不放（不退回舊查表）', () => {
+        const letter = questionLetter(CONTENT);
+        const noSuchLetter = entryWith(letter, { seq: letter.letterNo + 99 });
+        assert.equals(null, choiceTextFor(CONTENT, PID, noSuchLetter), '推出的題目不存在應回 null');
     });
 
     suite.test('查不到：題目段編號對不上（seq、人物、格式、不存在的題目）一律回 null', () => {
