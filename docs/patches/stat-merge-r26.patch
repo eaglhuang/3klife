@@ -1,0 +1,142 @@
+diff --git a/assets/scripts/core/systems/BreedingSystem.ts b/assets/scripts/core/systems/BreedingSystem.ts
+index be19be61f9..680bf7395a 100644
+--- a/assets/scripts/core/systems/BreedingSystem.ts
++++ b/assets/scripts/core/systems/BreedingSystem.ts
+@@ -59,7 +59,7 @@ import { inheritChildAptitudes } from './ChildAptitudeInheritance';
+ import { evaluateMarriageVitality, type MarriageVitalityResult } from './MarriageVitality';
+ import { applyClanTraditionSeed, getClanLineageRules, type ClanTradition } from './ClanTradition';
+ import { inheritCareerMarks } from './nurture/AcademyInheritAndMarks';
+-import { percentStatOf, type LayeredStatKey } from './StatLayers';
++import { birthTalentOf, percentStatOf, type LayeredStatKey } from './StatLayers';
+ 
+ export interface BreedingRulesConfig {
+     /** 受孕後母方待產凍結季數（2026-11-20 裁決：2 季） */
+@@ -192,7 +192,7 @@ export function baseStatTotalOf(father: GeneralConfig, mother: GeneralConfig): n
+ 
+ export function statOf(general: GeneralConfig, key: keyof GeneralStatsConfig): number {
+     // 遺傳一律用百分制戰鬥值（畢業生＝實力 ÷ 3.02、上限 120）；運氣不分層
+-    if (key !== 'luk') return percentStatOf(general, key as LayeredStatKey) ?? 50;
++    if (key !== 'luk') return birthTalentOf(general, key as LayeredStatKey) ?? percentStatOf(general, key as LayeredStatKey) ?? 50;
+     const top = (general as unknown as Record<string, unknown>)[key];
+     if (typeof top === 'number') return top;
+     return general.stats?.[key] ?? 50;
+diff --git a/assets/scripts/core/systems/StatLayers.ts b/assets/scripts/core/systems/StatLayers.ts
+index d6a3c014fc..b592b04804 100644
+--- a/assets/scripts/core/systems/StatLayers.ts
++++ b/assets/scripts/core/systems/StatLayers.ts
+@@ -18,6 +18,7 @@
+  *
+  * Unity 對照：像一個靜態的 StatConverter，ScriptableObject 裡的原始值不動，讀的人一律經過它。
+  */
++import { mergeAcademyRaw, statMergeFlagged } from './StatMerge';
+ import type { GeneralConfig } from '../models/GeneralUnit';
+ 
+ /** 學府實力值 → 戰鬥值的除數；名將百分制 → 畫面實力值的乘數 */
+@@ -149,14 +150,25 @@ function rawPercentStat(g: Loose, key: LayeredStatKey, layer: StatLayer): number
+     return Math.max(root - APTITUDE_FLOOR_SLACK, value);
+ }
+ 
++/** ?statMerge=1：培育／學府結業生遺傳給下一代的是出生天賦；沒開、不是結業生、沒有天賦紀錄回 undefined */
++export function birthTalentOf(general: object, key: LayeredStatKey): number | undefined {
++    if (!statMergeFlagged() || statLayerOf(general) === 'percent') return undefined;
++    const layer = loose(general).dualLayerStats?.[key];
++    const innate = num(layer?.current) ?? num(layer?.base);
++    return innate === undefined ? undefined : Math.min(BATTLE_STAT_CAP, innate);
++}
++
+ /**
+  * 戰鬥值（百分制尺度）。multiplier 是巔峰期倍率（只有舊培育的實力層會用到）。
+  * percent 層在上限以內原樣回傳，名將結果與換算前完全相同。
+  */
+ export function battleStatOf(general: object, key: LayeredStatKey, multiplier = 1): number | undefined {
+     const layer = statLayerOf(general);
+-    const raw = rawBattleStat(loose(general), key, layer);
++    let raw = rawBattleStat(loose(general), key, layer);
+     if (raw === undefined) return undefined;
++    if (layer === 'nurture' && loose(general).academyGradSettled === true && statMergeFlagged()) {
++        raw = mergeAcademyRaw(raw, storedOf(loose(general), key), POWER_PER_BATTLE_STAT);
++    }
+     const scaled = layer === 'academy' || (layer === 'nurture' && num(loose(general).prowess?.[key]) !== undefined);
+     // 先截頂再乘巔峰倍率，超過上限的武將過峰後一樣會下降
+     const value = scaled ? Math.round(Math.min(BATTLE_STAT_CAP, raw) * multiplier) : raw;
+diff --git a/assets/scripts/core/systems/StatMerge.ts b/assets/scripts/core/systems/StatMerge.ts
+new file mode 100644
+index 0000000000..143832e8c1
+--- /dev/null
++++ b/assets/scripts/core/systems/StatMerge.ts
+@@ -0,0 +1,14 @@
++/**
++ * StatMerge — 培育＋學府都念完的人，戰場值逐項取兩份較高者（只有預覽版網址帶 ?statMerge=1 才生效）。
++ * 只在讀取時合併，存檔不寫合併後的值。Unity 對照：純函式。
++ */
++import { previewSearch } from './PreviewUrl';
++
++export function statMergeFlagged(search: string = previewSearch()): boolean {
++    return /[?&]statMerge=1(&|$)/.test(search);
++}
++
++/** nurtureRaw、回傳值都是未截頂的戰鬥值；academyStored 是名冊上的學府大數值 */
++export function mergeAcademyRaw(nurtureRaw: number, academyStored: number | undefined, powerPerBattleStat: number): number {
++    return academyStored === undefined ? nurtureRaw : Math.max(nurtureRaw, academyStored / powerPerBattleStat);
++}
+diff --git a/tests/StatMerge.test.ts b/tests/StatMerge.test.ts
+new file mode 100644
+index 0000000000..e7994c22c0
+--- /dev/null
++++ b/tests/StatMerge.test.ts
+@@ -0,0 +1,55 @@
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { battleStatOf, percentStatOf } from '../assets/scripts/core/systems/StatLayers';
++import { mergeAcademyRaw } from '../assets/scripts/core/systems/StatMerge';
++import { statOf } from '../assets/scripts/core/systems/BreedingSystem';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { assert, TestSuite } from './TestRunner';
++
++/** 培育只練武、學府全項有成長的結業生 */
++const graduate = () => ({ id: 'kid', str: 230, int: 243, lea: 145, pol: 500, cha: 154, prowess: { str: 317, int: 7, lea: 112, pol: 7, cha: 0 }, graduationRating: 'C', academyGradSettled: true });
++const KEYS = ['str', 'int', 'lea', 'pol', 'cha'] as const;
++
++function withSearch<T>(search: string, run: () => T): T {
++    const g = globalThis as { location?: { search: string } };
++    const was = g.location;
++    g.location = { search };
++    setPreviewUrlSwitches(true);
++    try { return run(); } finally { g.location = was; setPreviewUrlSwitches(false); }
++}
++
++export function createStatMergeSuite(): TestSuite {
++    const suite = new TestSuite('StatMerge');
++
++    suite.test('逐項取高；沒有學府值就照培育值', () => {
++        assert.equals(100, mergeAcademyRaw(4, 300, 3));
++        assert.equals(150, mergeAcademyRaw(150, 300, 3));
++        assert.equals(4, mergeAcademyRaw(4, undefined, 3));
++    });
++
++    suite.test('開關關著照舊；開著每項不低於原值、沒練的項目補回來；不改名冊、戰場外百分值不變', () => {
++        const man = graduate();
++        const before = JSON.stringify(man);
++        const off = withSearch('', () => KEYS.map((k) => battleStatOf(man, k)!));
++        const percentOff = withSearch('', () => KEYS.map((k) => percentStatOf(man, k)));
++        const on = withSearch('?statMerge=1', () => KEYS.map((k) => battleStatOf(man, k)!));
++        on.forEach((v, i) => assert.isTrue(v >= off[i], `${KEYS[i]} ${v} < ${off[i]}`));
++        assert.isTrue(on[1] > off[1], '智力沒練，要讀到學府的');
++        assert.equals(percentOff.join(), withSearch('?statMerge=1', () => KEYS.map((k) => percentStatOf(man, k))).join());
++        assert.equals(before, JSON.stringify(man));
++    });
++
++    suite.test('還沒念完學府的培育生不合併', () => {
++        const man = { ...graduate(), academyGradSettled: undefined };
++        assert.equals(withSearch('', () => battleStatOf(man, 'int')), withSearch('?statMerge=1', () => battleStatOf(man, 'int')));
++    });
++
++    suite.test('遺傳：開著讀出生天賦；沒有天賦紀錄或沒開照舊', () => {
++        const man = { ...graduate(), dualLayerStats: { int: { base: 56, current: 56 } } } as unknown as GeneralConfig;
++        const off = withSearch('', () => statOf(man, 'int'));
++        assert.equals(56, withSearch('?statMerge=1', () => statOf(man, 'int')));
++        assert.isTrue(off !== 56);
++        assert.equals(withSearch('', () => statOf(man, 'str')), withSearch('?statMerge=1', () => statOf(man, 'str')));
++    });
++
++    return suite;
++}
