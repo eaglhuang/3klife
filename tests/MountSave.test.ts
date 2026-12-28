@@ -126,6 +126,7 @@ export function createMountSaveSuite(): TestSuite {
             const duel = (cause: string, capturedFaction = 'enemy') => [{ capturedFaction: capturedFaction === 'enemy' ? Faction.Enemy : Faction.Player, capturedGeneralId: 'ma-chao', capturedTemplateId: null, captorGeneralId: null, captorTemplateId: null, cause: cause as 'troop', tutorial: false, turn: 1 }];
             const holder = () => s.mountState!.list.find((r) => r.k === 'mount_susuang')!.h;
             await s.recordBattle([], 'enemy-win', { battleClaimId: 'a', generalCaptures: duel('duel-slain') });
+            await s.recordBattle([], 'draw', { battleClaimId: 'a2', generalCaptures: duel('duel-slain') });
             await s.recordBattle([], 'player-win', { battleClaimId: 'b', generalCaptures: duel('troop') });
             await s.recordBattle([], 'player-win', { battleClaimId: 'c', generalCaptures: duel('duel-slain', 'player') });
             assert.equals('ma-chao', holder());
@@ -133,6 +134,30 @@ export function createMountSaveSuite(): TestSuite {
             assert.equals(STABLE_HOLDER, holder());
             s.dropMountNotice(s.peekMountNotice(false)!);
             await s.recordBattle([], 'player-win', { battleClaimId: 'e', generalCaptures: duel('duel-slain') });
+            assert.equals(undefined, s.peekMountNotice(false));
+        });
+    });
+
+    suite.test('斬殺敵將時我方已有同名坐騎：敵馬隨原主消失、不提示、讀檔不回來', async () => {
+        await withSearch('?mount=1', async () => {
+            setMountState(null);
+            const storage = memory();
+            const { s } = await open(storage, false);
+            const mine = row('h:city:a', 'common_1', STABLE_HOLDER, 5);
+            const enemy = (id: string, h: string) => row(id, 'common_1', h, 6);
+            setMountState({ list: [mine, enemy('h:city:b', 'ma-chao')] });
+            const duel = (id: string) => ({ capturedFaction: Faction.Enemy, capturedGeneralId: id, capturedTemplateId: null, captorGeneralId: null, captorTemplateId: null, cause: 'duel-slain' as const, tutorial: false, turn: 1 });
+            await s.recordBattle([], 'player-win', { battleClaimId: 'a', generalCaptures: [duel('ma-chao')] });
+            assert.equals('h:city:a', s.mountState!.list.map((r) => r.id).join());
+            assert.equals(undefined, s.peekMountNotice(false));
+            await s.save();
+            setMountState(null);
+            assert.equals('h:city:a', (await open(storage, true)).s.mountState!.list.map((r) => r.id).join());
+            // 同一場兩名敵將騎同名馬、我方沒有：只得一匹
+            setMountState({ list: [enemy('h:city:b', 'ma-chao'), enemy('h:city:c', 'lu-bu')] });
+            await s.recordBattle([], 'player-win', { battleClaimId: 'b', generalCaptures: [duel('ma-chao'), duel('lu-bu')] });
+            assert.equals(`h:city:b:${STABLE_HOLDER}`, s.mountState!.list.map((r) => `${r.id}:${r.h}`).join());
+            s.dropMountNotice(s.peekMountNotice(false)!);
             assert.equals(undefined, s.peekMountNotice(false));
         });
     });

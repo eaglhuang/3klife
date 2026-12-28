@@ -8620,16 +8620,23 @@ export class GameSession implements AcademyRecordPort {
         this._pushMountNotice({ kind: 'got', source, k: offer.row.k });
     }
 
-    /** ?mount=1：斬首或陣上斬殺的敵將，坐騎牽回馬廄。只換持有人，牽過就找不到，不會重給；自家人同代號的不動 */
+    /** ?mount=1：斬首或陣上斬殺的敵將，坐騎牽回馬廄；我方已有同名的，那匹隨原主消失、不提示。牽過就找不到，不會重給；自家人同代號的不動 */
     private _takeSlainMounts(personIds: readonly (string | null | undefined)[]): void {
         const state = this.mountState;
         if (!state) return;
         const who = new Set(personIds.filter((id): id is string => !!id).map(mountPersonId).filter((id) => !this._mountOwnRiders.has(id)));
         const taken = state.list.filter((r) => who.has(mountPersonId(r.h)));
         if (taken.length === 0) return;
-        setMountState(stableMountsOf(state, who));
+        const owned = new Set(state.list.filter((r) => r.h === STABLE_HOLDER || this._mountOwnRiders.has(mountPersonId(r.h))).map((r) => r.k));
+        const got: typeof taken = [];
+        const dropped = new Set<string>();
+        for (const row of taken) {
+            if (owned.has(row.k)) dropped.add(row.id);
+            else { owned.add(row.k); got.push(row); }
+        }
+        setMountState(stableMountsOf({ list: state.list.filter((r) => !dropped.has(r.id)) }, who));
         this._syncMounts();
-        for (const row of taken) this._pushMountNotice({ kind: 'got', source: 'slain', k: row.k });
+        for (const row of got) this._pushMountNotice({ kind: 'got', source: 'slain', k: row.k });
     }
 
     /** 勝仗裡單挑斬殺的敵將；條件同斬擒裝備。呼叫端要先過「這一場只結算一次」的判斷 */
