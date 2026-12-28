@@ -75,6 +75,16 @@ async function runChild(): Promise<void> {
     const extras: { raids: any[]; silverBuys: any[]; lordDefenses: any[]; behavErrors: string[] } = { raids: [], silverBuys: [], lordDefenses: [], behavErrors: [] };
     if (BEHAV.length) installBehaviors(sess, clanSeed, extras);
 
+    // 人口快照（驅動的 res() 不記人口，這裡在每季呼叫 chooseDomesticTask 前記一筆，鍵為 "年.季"）
+    const popAt: Record<string, number> = {};
+    const origChooseForPop = sess.chooseDomesticTask.bind(sess);
+    sess.chooseDomesticTask = async (...args: any[]) => {
+        const g = sess.gameTime;
+        popAt[`${g.currentYear}.${g.currentSeason}`] = sess.cityPopulation;
+        return origChooseForPop(...args);
+    };
+    extras.popAt = popAt;
+
     let r: any;
     try {
         r = await driver.playTenYears();
@@ -82,6 +92,7 @@ async function runChild(): Promise<void> {
         write({ origin, seed, crashed: String(e?.stack ?? e).slice(0, 800) });
         process.exit(0);
     }
+    extras.finalPop = sess.cityPopulation;
     let cities: number | null = null;
     try { cities = CityStart.playerCityIds(sess.playerHallMapSeat).length; } catch { cities = null; }
     const worldTableOn = CityStart.worldTableOn();
@@ -230,7 +241,20 @@ function metricsOf(part: any): any {
     }
     const last = seasons[seasons.length - 1];
     const ex = part.extras ?? { raids: [], silverBuys: [], lordDefenses: [], behavErrors: [] };
+    // 分年快照：年末銀／糧取該年最後一季的 end；年末人口取下一年第 1 季開始時的值（第 10 年取終局值）
+    const yr: any = {};
+    for (const k of [1, 3, 5, 10]) {
+        const recs = seasons.filter((s) => s.y === k && s.end);
+        const lr = recs[recs.length - 1];
+        let pop: number | null = null;
+        if (k < YEARS) {
+            const key = Object.keys(ex.popAt ?? {}).filter((x) => x.startsWith(`${k + 1}.`)).sort()[0];
+            pop = key ? ex.popAt[key] : null;
+        } else pop = ex.finalPop ?? null;
+        yr[k] = { silver: lr?.end?.silver ?? null, food: lr?.end?.food ?? null, pop };
+    }
     return {
+        yr,
         origin: part.origin, seed: part.seed, worldTableOn: part.worldTableOn, reachedYear: r.reached?.currentYear,
         silverEnd: last?.end?.silver ?? null, silverNet, foodNet,
         troopsEnd: last?.end?.troops ?? null, citiesEnd: part.cities,
@@ -269,6 +293,23 @@ function summarizeFiles(a: string, b: string): void {
     process.stdout.write(rows.join('\n') + '\n');
 }
 
+// 分年表：年 × 指標（銀／糧／人口）的各出身與全體平均，A=改前 B=改後
+function yearsFiles(a: string, b: string): void {
+    const A = JSON.parse(readFileSync(a, 'utf8')), B = JSON.parse(readFileSync(b, 'utf8'));
+    const rows: string[] = ['出身\t年\t指標\tA\tB\tΔ%'];
+    const mean = (runs: any[], k: number, m: string) => avg(runs.map((r) => r.yr?.[k]?.[m]));
+    for (const o of [...ORIGINS, 'ALL']) {
+        const ra = (A.runs as any[]).filter((r) => o === 'ALL' || r.origin === o);
+        const rb = (B.runs as any[]).filter((r) => o === 'ALL' || r.origin === o);
+        for (const k of [1, 3, 5, 10]) for (const m of ['silver', 'food', 'pop']) {
+            const x = mean(ra, k, m), y = mean(rb, k, m);
+            const d = x ? ((y - x) / Math.abs(x)) * 100 : NaN;
+            rows.push(`${o}\t${k}\t${m}\t${x.toFixed(0)}\t${y.toFixed(0)}\t${isFinite(d) ? d.toFixed(1) : 'n/a'}`);
+        }
+    }
+    process.stdout.write(rows.join('\n') + '\n');
+}
+
 // ───────────────────────── 入口 ─────────────────────────
 if (process.env.RG_CHILD === '1') {
     runChild();
@@ -280,8 +321,10 @@ if (process.env.RG_CHILD === '1') {
         runAll(resolve(rest[i + 1])).then(() => process.exit(0));
     } else if (cmd === 'summarize') {
         summarizeFiles(resolve(rest[0]), resolve(rest[1]));
+    } else if (cmd === 'years') {
+        yearsFiles(resolve(rest[0]), resolve(rest[1]));
     } else {
-        process.stderr.write('用法：run --out <結果.json> | summarize <A.json> <B.json>\n');
+        process.stderr.write('用法：run --out <結果.json> | summarize <A.json> <B.json> | years <A.json> <B.json>\n');
         process.exit(2);
     }
 }
