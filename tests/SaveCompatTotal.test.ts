@@ -29,6 +29,9 @@ import { FIRST_YEAR_SAVE_HELD_BACK_ROOTS } from '../assets/scripts/core/systems/
 
 type RawSave = Record<string, any>;
 
+/** 寫檔時才補的流水號與新局旗標，不算往返內容 */
+const withoutWriteMarks = ({ progressSeq: _seq, pristine: _pristine, ...rest }: RawSave): RawSave => rest;
+
 const PLAYER_SAVE_SERVICE_PATH = path.resolve(__dirname, '../assets/scripts/core/services/PlayerSaveService.ts');
 
 /** 最舊格式（1.0.0）：只有早期欄位，血緣欄位是舊名（fatherId／clanId／originalSurname）。 */
@@ -165,7 +168,7 @@ export function createSaveCompatTotalSuite(): TestSuite {
         const persisted = (await adapter.get<RawSave>(PLAYER_SAVE_KEY))!;
         assert.equals(undefined, (persisted.roster[0] as RawSave).clanName, '存檔後不留舊血緣欄位');
         const second = (await service.load()) as RawSave;
-        assert.isTrue(sameJson(snap, second), '第二次載入與第一次內容完全一致（冪等）');
+        assert.isTrue(sameJson(withoutWriteMarks(snap), withoutWriteMarks(second)), '第二次載入與第一次內容完全一致（冪等）');
         assert.equals(before.gold, goldTotal(second));
         assert.equals(before.silver, silverTotal(second));
         assert.isFalse(service.lastLoadRecoveredFromBackup());
@@ -197,7 +200,7 @@ export function createSaveCompatTotalSuite(): TestSuite {
         await service.save(first as any);
         const second = (await service.load()) as RawSave;
         expectFields(second, '存檔後讀回');
-        assert.isTrue(sameJson(first, second), '往返前後整份快照一致');
+        assert.isTrue(sameJson(withoutWriteMarks(first), withoutWriteMarks(second)), '往返前後整份快照一致');
     });
 
     suite.test('損壞欄位：型別錯、負數、NaN 不崩潰，回退預設', async () => {
@@ -272,7 +275,9 @@ export function createSaveCompatTotalSuite(): TestSuite {
         // worldCityOwners 是天下六欄的一員，延後上傳（SyncDeltaDefer.SAVE_ROOT_GROUPS），白名單還沒收
         const iface = [...new Set(snapshotInterfaceKeys())].filter((k) => !FIRST_YEAR_SAVE_HELD_BACK_ROOTS.includes(k) && k !== 'worldCityOwners'
             // 打聽情報兩欄只留本機（IntelSaveHeldBack），伺服器未收
-            && k !== 'intelBought' && k !== 'falseIntel').sort();
+            && k !== 'intelBought' && k !== 'falseIntel'
+            // 存檔三欄位：伺服器未收（加白名單前只留本機）
+            && k !== 'progressSeq' && k !== 'pristine' && k !== 'heirCards').sort();
         const whitelist = [...SYNC_PATCH_ROOT_KEYS].sort();
         const onlyIface = iface.filter((k) => !whitelist.includes(k));
         const onlyWhitelist = whitelist.filter((k) => !iface.includes(k));

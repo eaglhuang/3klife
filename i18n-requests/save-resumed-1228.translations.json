@@ -1,0 +1,27 @@
+{
+  "task": "save-resumed-1228",
+  "note": "接回進度提示",
+  "translations": {
+    "zh-CN": {
+      "ui.save_resumed.toast": "已接回第 {0} 年{1}季的进度",
+      "ui.save_resumed.season_1": "春",
+      "ui.save_resumed.season_2": "夏",
+      "ui.save_resumed.season_3": "秋",
+      "ui.save_resumed.season_4": "冬"
+    },
+    "en": {
+      "ui.save_resumed.toast": "Restored your progress: year {0}, {1}",
+      "ui.save_resumed.season_1": "spring",
+      "ui.save_resumed.season_2": "summer",
+      "ui.save_resumed.season_3": "autumn",
+      "ui.save_resumed.season_4": "winter"
+    },
+    "ja": {
+      "ui.save_resumed.toast": "{0}年目・{1}の進行状況を復元しました",
+      "ui.save_resumed.season_1": "春",
+      "ui.save_resumed.season_2": "夏",
+      "ui.save_resumed.season_3": "秋",
+      "ui.save_resumed.season_4": "冬"
+    }
+  }
+}

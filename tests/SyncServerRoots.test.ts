@@ -23,6 +23,7 @@ const NOT_SENT_TO_V64 = [
     'lastBattleClaimId', 'firstYearRework', 'worldCities', 'worldCityOwners', 'worldWars', 'worldPacts',
     'worldLordPlans', 'worldOfficers', 'worldRulers', 'pendingAcademyYearSeasons', 'lifeStreetDay', 'friendshipSeason',
     'intelBought', 'falseIntel',
+    'progressSeq', 'pristine', 'heirCards',
 ];
 
 export function createSyncServerRootsSuite(): TestSuite {

@@ -183,6 +183,7 @@ import { normalizeStreetEventState, type StreetEventState } from '../../ui/life/
 import { normalizePayrollGiftLog, type PayrollGiftLog } from '../economy/PayrollGiftRule';
 import { normalizeLordDeedState } from '../../shared/LordDeedsStore';
 import { normalizeLifeProfileSave, type LifeProfileSave } from '../../shared/LifeProfileStore';
+import { claimCards, readSaveCarryFields, restoreHeirCards, secureHeirCards, stampSaveFields, stripHeirCards, type SaveHeirCards, type SaveProgressSeq } from './SaveCarryFields';
 
 export const PLAYER_SAVE_KEY = 'player.save';
 /** 備份槽的 key 後綴（DS-14）：主檔為 `<key>`，上一份有效存檔為 `<key>.bak` */
@@ -606,6 +607,12 @@ export interface PlayerSaveSnapshot {
     friendshipActionLog?: Record<string, { season: number; count: number; last: number }>;
     /** 欠薪送禮紀錄：武將 id → 最後收禮的季（PROG-2-10998）；舊檔沒有時讀回空物件 */
     payrollGiftLog?: PayrollGiftLog;
+    /** 進度流水號：每次存檔遞增（選填，舊檔沒有） */
+    progressSeq?: SaveProgressSeq;
+    /** 剛開的新局；判斷一律用 isPristineSave */
+    pristine?: boolean;
+    /** 教官卡與英靈卡的副本（本機那份仍照舊使用、不刪） */
+    heirCards?: SaveHeirCards;
 }
 
 /** 讀回編制預設：非物件丟棄；格式正確的條目一律補成版本 2（舊檔缺 deck／slotLeaders／savedAtSeason 補預設，版本 2 欄位原樣保留） */
@@ -865,6 +872,7 @@ function lineageSaveField(raw: unknown): LineageSaveSlice | undefined {
 
 /** 本版認得的頂層欄位。型別要求和 PlayerSaveSnapshot 一一對應，新增欄位忘了列會編譯失敗 */
 const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
+    progressSeq: true, pristine: true, heirCards: true,
     schemaVersion: true, saveVersion: true, randomState: true, savedAt: true, gameTime: true, roster: true, nurture: true, deck: true, leadGeneralId: true,
     discoveryLevel: true, discoveryExp: true, inventory: true, oracleCount: true, military: true, economy: true, marketListings: true,
     generalProductStock: true, generalSeasonProductSeason: true, prison: true, clearedStageIds: true, favoriteGeneralIds: true, hallAssignments: true,
@@ -963,6 +971,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
     }
     return {
         ...unknownSaveFields(snapshot),
+        ...readSaveCarryFields(snapshot),
         schemaVersion: snapshot.schemaVersion,
         saveVersion: saveVersionOf(snapshot),
         ...(snapshot.randomState !== undefined ? { randomState: validateRandomState(snapshot.randomState) } : {}),
@@ -1246,6 +1255,19 @@ interface RestartEnvelope {
 }
 
 /** 內容比對用：物件鍵排序後轉字串（各儲存後端讀回的鍵順序可能不同），不存在一律當 null */
+/** 寫檔時比「內容有沒有變」：存檔時間與附加三欄之外全部相同才算沒變 */
+function sameContent(previous: unknown, next: unknown): boolean {
+    const content = (value: unknown): string => {
+        const { savedAt: _at, progressSeq: _seq, pristine: _fresh, heirCards: _cards, ...rest } = validatePlayerSaveSnapshot(value);
+        return comparable(rest);
+    };
+    try {
+        return content(previous) === content(next);
+    } catch {
+        return false;
+    }
+}
+
 function comparable(value: unknown): string {
     return JSON.stringify(value ?? null, (_key, v: unknown) => (v && typeof v === 'object' && !Array.isArray(v)
         ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
@@ -1390,23 +1412,49 @@ export class PlayerSaveService {
         if (this._sessionLoadFailed || this._abandoned) throw new Error('[PlayerSaveService] 讀檔失敗，已停止存檔');
         await this._ensureReady();
         // 同一分頁的寫入排隊，免得兩筆拿同一個版本戳去比對、被自己擋下
-        const job = this._writing.then(() => this._saveNow(snapshot, saveRev));
+        const job = this._writing.then(() => this._saveStamped(snapshot, saveRev));
         this._writing = job.catch(() => undefined);
         return job;
     }
 
+    /** 補上流水號、新局旗標與卡片副本再寫 */
+    private async _saveStamped(snapshot: PlayerSaveSnapshot, saveRev?: number): Promise<void> {
+        // 落後的分頁連卡片標記都不可動
+        if (this._seenRev !== null && revOf(await this._adapter.get<unknown>(this._revKey)) !== this._seenRev) this._staleTab = true;
+        let stamped = snapshot;
+        try {
+            if (this._staleTab) throw new Error('stale');
+            const previous = (await this._adapter.get<unknown>(this._key)) ?? (await this._adapter.get<unknown>(this._backupKey));
+            stamped = await stampSaveFields(this._adapter, snapshot, previous, saveRev, sameContent(previous, snapshot));
+        } catch (error) {
+            console.warn('[PlayerSaveService] 附加欄位沒補上，照原樣存檔', error);
+        }
+        await this._saveNow(stamped, saveRev);
+        if (stamped.heirCards) await this._claimCards(stamped.npcPlayerId);
+    }
+
     private async _saveNow(snapshot: PlayerSaveSnapshot, saveRev?: number): Promise<void> {
+        let released = false;
         for (;;) {
             if (this._staleTab) throw new Error('[PlayerSaveService] 另一個分頁有較新的進度，已停止存檔');
             try {
                 await this._writeMain(snapshot, saveRev, this._seenRev);
                 break;
             } catch (error) {
+                if (!isQuotaError(error)) throw error;
+                // 卡片副本最低優先：先全部丟掉再試
+                if (!released) {
+                    released = true;
+                    await this._releaseHeirCopies(true);
+                    // 這次要寫的卡若沒有別的去處，照樣帶著
+                    if (await secureHeirCards(this._adapter, snapshot)) snapshot = stripHeirCards(snapshot);
+                    continue;
+                }
                 // 雙份只是多一層保險：空間不夠時先讓出來
                 // 開過再關留下的槽也要讓，否則會先刪到玩家的另存副本
-                if (isQuotaError(error) && await this._freeSlots()) continue;
+                if (await this._freeSlots()) continue;
                 // 另存副本佔的空間不可讓正常存檔寫不進去
-                if (!isQuotaError(error) || !(await this._dropOldestCopy())) throw error;
+                if (!(await this._dropOldestCopy())) throw error;
             }
         }
         if (this._guard) await this._writeSlot(snapshot, saveRev ?? this._seenRev);
@@ -1428,7 +1476,7 @@ export class PlayerSaveService {
             const rev = written ?? revOf(await this._adapter.get<unknown>(this._revKey));
             // over＝此刻備份的指紋：讀檔時備份沒變過，就知道這槽比它新（匯入舊檔時 savedAt 不可靠）
             const over = await this._backupMark();
-            const payload = JSON.stringify({ rev, over, save: validatePlayerSaveSnapshot(snapshot) });
+            const payload = JSON.stringify({ rev, over, save: stripHeirCards(validatePlayerSaveSnapshot(snapshot)) });
             const plan = planSlotWrite(await this._readSlots(), payload);
             const key = this._slotKeys[plan.slot === 'a' ? 0 : 1];
             await this._adapter.setIfMatches(this._revKey, (current) => revOf(current) === rev, [[key, plan.record]]);
@@ -1510,6 +1558,53 @@ export class PlayerSaveService {
         return null;
     }
 
+    /**
+     * 丟掉儲存裡的卡片副本（主檔與備份；all 再含另存副本），讓空間不因本欄位比沒有它時少。
+     * 只丟「卡片另有去處」的那幾份；停放區是唯一副本，永遠不刪。
+     */
+    private async _releaseHeirCopies(all: boolean): Promise<void> {
+        const saveKeys = [this._key, this._backupKey];
+        for (const key of saveKeys) {
+            try {
+                const raw = await this._adapter.get<{ heirCards?: unknown }>(key);
+                if (!raw?.heirCards || !(await secureHeirCards(this._adapter, raw))) continue;
+                await this._adapter.set(key, stripHeirCards(raw));
+            } catch { /* 這一鍵維持原樣 */ }
+        }
+        if (!all) return;
+        for (const suffix of [PLAYER_SAVE_LOADFAIL_SUFFIX, PLAYER_SAVE_LOADFAIL_PREV_SUFFIX, PLAYER_SAVE_LOADFAIL_BEST_SUFFIX, PLAYER_SAVE_PRERESTORE_SUFFIX]) {
+            try {
+                const copy = await this._adapter.get<RawCopy>(`${this._key}${suffix}`);
+                if (!copy?.entries) continue;
+                const entries = { ...copy.entries };
+                let changed = false;
+                for (const key of saveKeys) {
+                    if (!(entries[key] as { heirCards?: unknown } | null)?.heirCards || !(await secureHeirCards(this._adapter, entries[key]))) continue;
+                    entries[key] = stripHeirCards(entries[key]);
+                    changed = true;
+                }
+                if (changed) await this._adapter.set(`${this._key}${suffix}`, { ...copy, entries });
+            } catch { /* 這一份維持原樣 */ }
+        }
+    }
+
+    /** release 之後主檔或備份還帶著卡片＝那是唯一副本 */
+    private async _holdsOnlyCopy(): Promise<boolean> {
+        for (const key of [this._key, this._backupKey]) {
+            if ((await this._adapter.get<{ heirCards?: unknown }>(key))?.heirCards) return true;
+        }
+        return false;
+    }
+
+    /** 另存副本裡還有卡片的唯一副本嗎（next＝要蓋上去的內容） */
+    private async _copyCardsSafe(copy: unknown, next: Record<string, unknown> = {}): Promise<boolean> {
+        const entries = (copy as RawCopy | null | undefined)?.entries;
+        for (const key of [this._key, this._backupKey]) {
+            if (!(await secureHeirCards(this._adapter, entries?.[key], next[this._key]))) return false;
+        }
+        return true;
+    }
+
     /** 清掉一份另存副本：進度最少的先清，同進度清最舊；沒有可清的回 false。只在正常存檔時用（讀檔失敗中不會走到這裡） */
     private async _dropOldestCopy(): Promise<boolean> {
         const found: { key: string; copy: RawCopy }[] = [];
@@ -1526,6 +1621,7 @@ export class PlayerSaveService {
                 return true;
             } catch {
                 // 歸檔寫不進去：這份只丟掉傳承以外的內容；已經只剩傳承資料的換下一份
+                if (!(await this._copyCardsSafe(copy))) continue;
                 const lineage = lineageOf(copy);
                 if (Object.keys(copy.entries ?? {}).every((k) => k in lineage || (copy.entries ?? {})[k] === null)) continue;
                 await this._adapter.set(key, { v: 1, savedAt: copy.savedAt, entries: lineage });
@@ -1543,7 +1639,9 @@ export class PlayerSaveService {
 
     /** 覆蓋或刪除一份整局備份／另存副本之前：裡面的傳承資料若現行鍵與新內容都沒有，先歸檔 */
     private async _archiveBeforeOverwrite(key: string, next: Record<string, unknown>): Promise<void> {
-        const old = lineageOf(await this._adapter.get<unknown>(key));
+        const raw = await this._adapter.get<unknown>(key);
+        if (!(await this._copyCardsSafe(raw, next))) throw new Error('[PlayerSaveService] 副本裡的卡沒有別的去處，不覆蓋');
+        const old = lineageOf(raw);
         if (Object.keys(old).length > 0) await this._archiveLineage(old, [await this._liveLineage(), next]);
     }
 
@@ -1579,8 +1677,11 @@ export class PlayerSaveService {
         const validated = validatePlayerSaveSnapshot(snapshot);
         this._lastSixTableErrors = mapSnapshotToSixTables(validated).errors;
         const previous = await this._adapter.get<unknown>(this._key);
+        if (!(await secureHeirCards(this._adapter, previous, validated))) {
+            throw Object.assign(new Error('[PlayerSaveService] 舊主檔的卡補不回本機，不覆蓋'), { name: 'QuotaExceededError' });
+        }
         const entries: [string, unknown][] = [];
-        if (previous !== null && this._isValid(previous)) entries.push([this._backupKey, previous]);
+        if (previous !== null && this._isValid(previous)) entries.push([this._backupKey, stripHeirCards(previous)]);
         entries.push([this._key, validated]);
         // 存檔版本戳（PROG-2-9201）：另存一個旁路鍵，不進快照；舊檔沒有此鍵讀回 0，快照格式與頂層欄位白名單都不變
         if (saveRev !== undefined) entries.push([this._revKey, saveRev]);
@@ -1610,7 +1711,11 @@ export class PlayerSaveService {
         const rev = await this._compareRev();
         const snapshot = await this._readMain();
         // 傅肜併傅彤：快照外的儲存跟著併（別的分頁寫過、本分頁停存時不動）
-        if (snapshot && await this.writable()) await migrateFuMergeStores(this._adapter, snapshot.gameTime?.currentYear ?? 0);
+        if (snapshot && await this.writable()) {
+            await migrateFuMergeStores(this._adapter, snapshot.gameTime?.currentYear ?? 0);
+            // 補卡失敗不擋讀檔：存檔裡那份還在，下次讀檔再補
+            await restoreHeirCards(this._adapter, snapshot).catch((error) => console.warn('[PlayerSaveService] 卡片沒補回本機', error));
+        }
         this._readRev = rev;
         if (this._seenRev === null) this._seenRev = rev;
         return snapshot;
@@ -1672,6 +1777,8 @@ export class PlayerSaveService {
                 }
                 try { await this._dropSwap(); } catch { /* 歸檔寫不進去就留著中繼鍵 */ }
                 await this.clear();
+                // 讀不出編號的壞檔：留下的本機卡標成來源不明，不讓新局帶走
+                await this._claimCards('unknown');
             } catch {
                 await this._restoreRaw(before);
                 this._halfCleared = !(await this._matchesRaw(before));
@@ -1714,6 +1821,10 @@ export class PlayerSaveService {
             for (const key of [this._revKey, this._restartKey, this._swapKey, ...PLAYER_SAVE_COMPANION_KEYS]) {
                 try { entries[key] = (await this._adapter.get<unknown>(key)) ?? null; } catch { /* 附屬鍵讀不到就略過 */ }
             }
+            // 另存副本不帶卡片副本（卡先確認在本機或停放區；補不進去就原樣抄）
+            for (const key of [this._key, this._backupKey]) {
+                if (await secureHeirCards(this._adapter, entries[key])) entries[key] = stripHeirCards(entries[key]);
+            }
             const copyKey = `${this._key}${suffix}`;
             // 搬不動舊副本就丟錯走下面的 false，不可直接蓋掉
             if (suffix === PLAYER_SAVE_LOADFAIL_SUFFIX) await this._shiftLoadfail(entries);
@@ -1753,12 +1864,26 @@ export class PlayerSaveService {
 
     public async clear(): Promise<void> {
         await this._ensureReady();
+        let stored: { npcPlayerId?: unknown } | null = null;
+        try {
+            stored = (await this._adapter.get<{ npcPlayerId?: unknown }>(this._key)) ?? (await this._adapter.get<{ npcPlayerId?: unknown }>(this._backupKey));
+        } catch { /* 讀不到就不標，清檔照做 */ }
         // 先進版本戳再刪：就算刪到一半失敗，其他分頁也已經對不上
         await this._bumpRev();
         await this._dropSlots();
         // 先刪備份再刪主檔：主檔不見會讀備份，反過來刪到一半舊備份會復活
         await this._adapter.delete(this._backupKey);
         await this._adapter.delete(this._key);
+        // 清掉的這局留下的本機卡標上來源，免得下一局帶走（清完才寫，空間已空出）
+        if (stored) await this._claimCards(stored.npcPlayerId);
+    }
+
+    private async _claimCards(gameId: unknown): Promise<void> {
+        try {
+            if (typeof gameId === 'string') await claimCards(this._adapter, gameId);
+        } catch (error) {
+            console.warn('[PlayerSaveService] 卡片沒標上來源', error);
+        }
     }
 
     /** 版本戳只增不減：清檔前先進一號，其他分頁才不會把舊局寫回去。本分頁原本就落後的不跟進 */
@@ -1798,7 +1923,7 @@ export class PlayerSaveService {
     private async _captureEnvelope(snapshot: PlayerSaveSnapshot, now: number, roster: string | null): Promise<RestartEnvelope> {
         const companions: Record<string, unknown> = {};
         for (const key of PLAYER_SAVE_COMPANION_KEYS) companions[key] = (await this._adapter.get<unknown>(key)) ?? null;
-        return { v: 1, savedAt: now, snapshot: validatePlayerSaveSnapshot(snapshot), companions, roster };
+        return { v: 1, savedAt: now, snapshot: stripHeirCards(validatePlayerSaveSnapshot(snapshot)), companions, roster };
     }
 
     /** 寫入後讀回，主快照、每個附屬鍵、名冊快取逐一比對；任何一步失敗都回 false（例如空間不足） */
@@ -1848,6 +1973,9 @@ export class PlayerSaveService {
             return { ok: false, reason: 'BACKUP_FAILED' };
         }
         if (!snapshot) return { ok: false, reason: 'NO_SAVE' };
+        // 整局備份可用空間要和沒有卡片副本時一樣
+        await this._releaseHeirCopies(false);
+        if (await this._holdsOnlyCopy()) return { ok: false, reason: 'BACKUP_FAILED' };
         let env: RestartEnvelope;
         try {
             env = await this._captureEnvelope(snapshot, now, roster);
@@ -1884,6 +2012,10 @@ export class PlayerSaveService {
         const backup = await this._readEnvelope(this._restartKey);
         if (backup === null) return { ok: false, reason: 'NO_BACKUP' };
         if (backup === 'BAD') return { ok: false, reason: 'BACKUP_INVALID' };
+        await this._releaseHeirCopies(false);
+        if (await this._holdsOnlyCopy()) return { ok: false, reason: 'RESTORE_FAILED' };
+        const replaced = await this._adapter.get<{ npcPlayerId?: unknown }>(this._key);
+        if (replaced) await this._claimCards(replaced.npcPlayerId);
         // 覆蓋前先把現在這份照抄一份；抄不成就不動
         if (!(await this._preserveRaw(PLAYER_SAVE_PRERESTORE_SUFFIX))) return { ok: false, reason: 'RESTORE_FAILED' };
         let current: PlayerSaveSnapshot | null = null;
@@ -2009,9 +2141,9 @@ export class PlayerSaveService {
                 await this._reattach(swap);
                 return;
             }
-            const holdsSwap = comparable(main) === comparable(swap.snapshot);
+            const holdsSwap = comparable(stripHeirCards(main)) === comparable(swap.snapshot);
             // 主檔已完整換成上一局、只差備份槽沒換：把原本那局補進備份槽，否則清掉中繼鍵就沒了
-            const slotPending = backup === null || (backup.savedAt < swap.savedAt && comparable(main) === comparable(backup.snapshot));
+            const slotPending = backup === null || (backup.savedAt < swap.savedAt && comparable(stripHeirCards(main)) === comparable(backup.snapshot));
             if (!holdsSwap && slotPending && !(await this._writeVerified(this._restartKey, swap))) return;
             await this._dropSwap();
             return;
@@ -2030,7 +2162,7 @@ export class PlayerSaveService {
     /** 主檔停在還原的其中一邊，卻有附屬資料還是另一邊的；兩邊都不像的是之後玩出來的新資料，不算 */
     private async _isHalfSwapped(main: PlayerSaveSnapshot, swap: RestartEnvelope, backup: RestartEnvelope | null): Promise<boolean> {
         if (!backup) return false;
-        const text = comparable(main);
+        const text = comparable(stripHeirCards(main));
         const pair = text === comparable(swap.snapshot) ? [swap, backup] : text === comparable(backup.snapshot) ? [backup, swap] : null;
         if (!pair) return false;
         const [own, other] = pair;
