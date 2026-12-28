@@ -14,6 +14,8 @@ import { parseRematchId } from '../../core/systems/StageRematch';
 import { confirmModalNodeName } from '../../ui/components/ConfirmModalLogic';
 import { showConfirmModal } from '../../ui/components/ConfirmModal';
 import { lordDefenseLines } from '../../core/systems/LordWarDefense';
+import { personalSortieLines } from '../../core/systems/PersonalSortie';
+import type { PersonalSortieRef } from '../../shared/BattleEntryParams';
 import { battleResumeEnabled } from '../../core/config/BattleResumeSwitch';
 import { ultimateCutinGeneralId } from '../shared/DeputyAutoCast';
 import { SKILL_PUSH_REASON } from '../shared/HeldPush';
@@ -242,6 +244,8 @@ export interface BattleSceneContext {
   teachingSpirit:    TeachingSpiritInput | null;
   /** 天下戰事守城戰的戰事代號 */
   lordWarId?:        string;
+  /** 大地圖出征「親自指揮」要打的城 */
+  personalSortie?:   PersonalSortieRef;
   isAdvancingTurn:   boolean;
   isDuelPanelActive: boolean;
   /** 奧義 cut-in 演出中（含載入）；回合推進與安全解鎖計時都要等它（PROG-2-9352），由 Bridge 保證一定會放掉 */
@@ -2372,7 +2376,7 @@ export class BattleUIBridge {
     const session = services().session;
     if (!ctrl || !shouldShowAmiTutor({
       result: data.result, cause: data.cause, retreated: data.retreated,
-      isDefenseBattle: ctrl.state.siegeDefender === Faction.Player, isPreview: ctrl.isPreviewSortie(),
+      isDefenseBattle: ctrl.state.siegeDefender === Faction.Player || !!this.ctx.personalSortie, isPreview: ctrl.isPreviewSortie(),
     }, session.amiTutor)) return null;
     const player = ctrl.state.getGeneral(Faction.Player);
     const enemy = ctrl.state.getGeneral(Faction.Enemy);
@@ -2578,7 +2582,7 @@ export class BattleUIBridge {
       year: session.gameTime.currentYear,
       flagUsed: session.storyAuthority().meta().flags[FIRST_DEFEAT_FLAG_KEY] === true,
       isTutorial: ctrl.tutorialBattle, isPreview: ctrl.isPreviewSortie(),
-      isDefense: ctrl.state.siegeDefender === Faction.Player,
+      isDefense: ctrl.state.siegeDefender === Faction.Player || !!this.ctx.personalSortie,
       playerGeneralHp: player?.currentHp ?? 0, playerGeneralMaxHp: player?.maxHp ?? 0,
     };
     if (!shouldTriggerFirstDefeatReinforcement(triggerCtx)) return null;
@@ -2833,7 +2837,7 @@ export class BattleUIBridge {
     this._freeRetryActive = false;
     this._defeatStats = BattleUIBridge._emptyDefeatStats();
     // 年終守城不可重打（PROG-2-9426）：守方是玩家時藏起「再戰一次」
-    c.resultPopup?.setReplayAllowed?.(this.ctx.ctrl?.state.siegeDefender !== Faction.Player);
+    c.resultPopup?.setReplayAllowed?.(this.ctx.ctrl?.state.siegeDefender !== Faction.Player && !this.ctx.personalSortie);
     // 戰報重點（PROG-2-10137）：首功、最強技能、勝敗原因三行；完整明細收進「展開」
     const outcome = data.result === 'player-win' ? 'victory' : data.result === 'enemy-win' ? 'defeat' : 'stalemate';
     // 援兵救場：解圍標題、敗因直接展開，且不列勝因（PROG-2-10601）
@@ -3042,7 +3046,8 @@ export class BattleUIBridge {
       : null;
     const victoryRewards = this._computeVictoryRewards(result, cause, fieldSortie);
     this._victoryRewards = victoryRewards;
-    const battleOptions = { victoryGrant: victoryRewards ? victoryGrantOf(victoryRewards) : null, battleClaimId: `battle-${this._battleRewardSeed}`, specialActions, sortie, performance: { [pgId]: performance }, stageId, deployedTallyIds, vitalityAfterBattle, hpRatioAfterBattle, stageSalvage: this.ctx.ctrl?.state.stageSalvage, teachingSpirit: this.ctx.teachingSpirit, duelOutcomes: this.duelOutcomes, generalCaptures: this.generalCaptures, encounterEnemyGeneralId: this.ctx.eg?.id ?? null, inBattleFame, defense, lordWar };
+    const battleOptions = { victoryGrant: victoryRewards ? victoryGrantOf(victoryRewards) : null, battleClaimId: `battle-${this._battleRewardSeed}`, specialActions, sortie, performance: { [pgId]: performance }, stageId, deployedTallyIds, vitalityAfterBattle, hpRatioAfterBattle, stageSalvage: this.ctx.ctrl?.state.stageSalvage, teachingSpirit: this.ctx.teachingSpirit, duelOutcomes: this.duelOutcomes, generalCaptures: this.generalCaptures, encounterEnemyGeneralId: this.ctx.eg?.id ?? null, inBattleFame, defense, lordWar,
+      ...(this.ctx.personalSortie ? { personalSortie: { ...this.ctx.personalSortie, withdrawn: this._lastEndedPayload?.retreated === true } } : {}) };
     // 首敗援兵改判勝利（doc_spec_1544 §1）：我方主將只是撤下休整，戰中記下的被擒、單挑陣亡不入帳
     if (relieved) {
       battleOptions.generalCaptures = this.generalCaptures.filter((c) => c.capturedFaction !== Faction.Player);
@@ -3057,7 +3062,9 @@ export class BattleUIBridge {
       return [taken];
     }
     // 抓敵將會自己存檔：確認本頁可以結算才抓
-    if (result === 'player-win' && sortie) this._captureEnemyGeneral();
+    // 親自指揮出征：同一場重複回報不可再抓下一位
+    const recaptured = !!this.ctx.personalSortie && services().session.lastBattleClaimId === battleOptions.battleClaimId;
+    if (result === 'player-win' && sortie && !recaptured) this._captureEnemyGeneral();
     // 盟軍援兵戰後結算（doc_spec_1596 §6）：有邀請盟軍才結算，寫冷卻、休養與邦交變化
     const allyRef = this.ctx.ctrl?.getAllyAidRef();
     // 結算結果要回到結算彈窗（原本丟掉，周瑜等盟軍不會出現在彈窗）
@@ -3109,7 +3116,7 @@ export class BattleUIBridge {
         this.ctx.resultPopup?.appendDetails?.([ticketLine]);
       }
       // 戰後獎懲（PROG-2-9149）：糧草／黃金／武將經驗／戰利品／兵源回扣／民心，寫日誌並加進結算細項
-      const aftermathLines = [...(settlement.aftermath ? formatAftermathLines(settlement.aftermath, this._lineTranslate) : (settlement.aftermathLines ?? [])), ...lordDefenseLines(settlement.lordDefense, this._lineTranslate)];
+      const aftermathLines = [...(settlement.aftermath ? formatAftermathLines(settlement.aftermath, this._lineTranslate) : (settlement.aftermathLines ?? [])), ...lordDefenseLines(settlement.lordDefense, this._lineTranslate), ...personalSortieLines(settlement.personalSortie, hlTranslate)];
       for (const line of aftermathLines) this.appendLog(line);
       if (aftermathLines.length > 0) this.ctx.resultPopup?.appendDetails?.(aftermathLines);
       // 因子爆發系統 §G 覺醒提示（PROG-2-1783）

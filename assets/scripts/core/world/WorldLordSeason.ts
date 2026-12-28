@@ -28,7 +28,7 @@ const ROSTERS = rostersJson.nations as unknown as Record<string, { generals: rea
 /** 舊存檔第一次補守軍：總兵的十分之六平均分到各城（平衡數值，待企劃或使用者定） */
 const BACKFILL_GARRISON_TENTHS = 6;
 
-const officerIdsOf = (n: NationState): readonly string[] => n.officerRoster?.officers.map((o) => o.generalId) ?? ROSTERS[n.id]?.generals ?? [];
+export const officerIdsOf = (n: NationState): readonly string[] => n.officerRoster?.officers.map((o) => o.generalId) ?? ROSTERS[n.id]?.generals ?? [];
 
 /** 沒有 worldCities 的存檔：照開局表發城，守軍從各家總兵分出（總兵不變） */
 export function backfillWorldCities(seat: string, nations: readonly NationState[]): Record<string, WorldCity> {
@@ -108,6 +108,14 @@ export function captureTargetCity(cities: Readonly<Record<string, WorldCity>>, n
     const wanted = prefer.find((id) => cities[id]?.ownerId === nationId);
     if (wanted !== undefined) return wanted;
     return theirs.find((id) => MAP.roads.some((r) => (r.from === id && mine(r.to)) || (r.to === id && mine(r.from)))) ?? theirs[0];
+}
+
+/** 城的級別與玩家打過去走的路（親自指揮出征的地形用） */
+export function sortieGroundOf(cities: Readonly<Record<string, WorldCity>>, cityId: string): { tier?: string; road?: string } {
+    const mine = (id: string): boolean => cities[id]?.ownerId === PLAYER_LORD_ID;
+    const near = geo.roads.filter((r) => r.from === cityId || r.to === cityId);
+    const road = near.find((r) => mine(r.from === cityId ? r.to : r.from)) ?? near[0];
+    return { tier: geo.cities.find((c) => c.id === cityId)?.tier, road: road?.kind };
 }
 
 /** 玩家得勝拿下領地：改一座城的主人，並記一筆結局是攻下的戰事（存檔裡查得到 cityId） */

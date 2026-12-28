@@ -10,7 +10,7 @@ export interface CaptiveEncounterShape {
     enemyGeneralId?: string;
     captiveGeneralIds?: readonly string[];
     battleKind?: string;
-    /** 世界大地圖戰役（目前沒有入口，之後接上時在遭遇資料標記） */
+    /** 世界大地圖戰役（親自指揮出征） */
     worldCampaign?: boolean;
 }
 
@@ -52,6 +52,8 @@ export function captiveCandidateIds(encounter: CaptiveEncounterShape | null | un
     if (Array.isArray(listed) && listed.length > 0) {
         return Array.from(new Set(listed.filter((id): id is string => typeof id === 'string' && id.length > 0)));
     }
+    // 大地圖戰役名單空＝只剩君主，君主不能抓
+    if (encounter?.worldCampaign) return [];
     const enemyId = encounter?.enemyGeneralId ?? fallbackEnemyId;
     return enemyId ? [enemyId] : [];
 }

@@ -48,7 +48,7 @@ import { PortraitBattlePan, buildRecenterButton, isPointOnUi } from './PortraitB
 import { battleTr } from '../../core/managers/BattleTr';
 import { lifespanCommandForBattleKind } from '../../core/systems/LifespanWiring';
 import { peekOrientationManager } from '../../ui/core/OrientationManager';
-import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, delegateTallyHandOf, configureBondMorale, buildTallyCards, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral, neighborFoodLine } from './BattleSceneLoader';
+import { loadDamageFonts, prewarmVfxPools, prewarmBattleAudioClips, loadEncounter, setRuntimeEncounter, loadEnemyScale, createGeneral, loadGeneralConfig, buildUltimateSkills, buildTacticSummary, loadBattleSkillMetadata, buildBattleHandLoadout, delegateTallyHandOf, configureBondMorale, buildTallyCards, resolveBattleSortieInput, buildOrderLoyalty, playerPowerOfGeneral, neighborFoodLine } from './BattleSceneLoader';
 import { warmBattleShaders } from './BattleShaderWarmup';
 import { BattleSkillTargetingFlow } from './BattleSkillTargetingFlow';
 import { BattleSceneFlow } from './BattleSceneFlow';
@@ -331,6 +331,7 @@ export class BattleScene extends Component {
       this.sceneContext.encounterId = battleParams.encounterId;
       this.sceneContext.teachingSpirit = battleParams.teachingSpirit ?? null;
       this.sceneContext.lordWarId = battleParams.lordWarId;
+      this.sceneContext.personalSortie = battleParams.runtimeEncounter?.personalSortie;
       // 戰鬥中途暫存：要在任何用到亂數或折扣的開戰準備之前
       // 先比一次版本：落後的分頁不可清掉或接手另一個分頁的暫存
       if (battleResumeEnabled()) await services().checkStaleTab();
@@ -1131,7 +1132,9 @@ export class BattleScene extends Component {
     try {
       const sceneData = services().scene.getTargetScene()?.data;
       if (sceneData && typeof sceneData === 'object' && 'entrySource' in sceneData) {
-        return sceneData as IBattleEntryParams;
+        const params = sceneData as IBattleEntryParams;
+        setRuntimeEncounter(params.runtimeEncounter);
+        return params;
       }
     } catch {
       // SceneManager 可能尚未初始化（preview 直接 loadScene 場景時）
@@ -1184,6 +1187,7 @@ export class BattleScene extends Component {
 
   /** 回傳開戰結果：失敗由橋接層接手提示 */
   private onReplay(): Promise<boolean> | undefined {
+    if (this.sceneContext.personalSortie) return undefined; // 一次出征只打一場
     if (!battleResumeEnabled()) return this.sceneFlow?.restartBattle();
     return this.restartBattle();
   }
@@ -1203,6 +1207,7 @@ export class BattleScene extends Component {
   // ─── 重新開局 ─────────────────────────────────────────────────────────────
 
   private async restartBattle(): Promise<boolean> {
+    if (this.sceneContext.personalSortie) return false;
     if (this.battleUIBridge?.blockIfTakenOver()) return false;
     // 再戰那一場也要能暫存：亂數起點在再戰準備之前記
     if (battleResumeEnabled()) await services().checkStaleTab();

@@ -34,6 +34,14 @@ export interface StageProtection {
   initialDeployDepth?: number;
 }
 
+/** 親自指揮出征的對象：開戰時定下，結算不重挑 */
+export interface PersonalSortieRef {
+  readonly nationId: string;
+  readonly cityId: string;
+  /** 開戰那一季（totalSeasonsElapsed） */
+  readonly season: number;
+}
+
 export interface EncounterConfig {
   id: string;
   /** 第一年新流程劇情關：六少年特許出戰、武力型帶隊（core/systems/FirstYearFlow） */
@@ -58,6 +66,10 @@ export interface EncounterConfig {
    * 有填時敵方主將不會被俘（落敗撤走）；整份都不可用就這關不出俘虜。沒填維持原規則（俘虜敵方主將）。
    */
   captiveGeneralIds?: string[];
+  /** 世界大地圖戰役：打贏抓得到俘虜（data/capture-rules 的 worldCampaign） */
+  worldCampaign?: boolean;
+  /** 大地圖出征「親自指揮」要打的城；有值時結算套用出征勝敗，不記通關 */
+  personalSortie?: PersonalSortieRef;
   /** 敵方軍師武將 id（可選，PROG-2-10391）：有值時戰場頂部右側顯示敵方軍師小 chip；沒填就不顯示 */
   enemyStrategistId?: string;
   /** 守方被圍了幾回合（天下征戰傳入）；不給或 0 完全沒影響，旗標 SIEGE_MORALE_FLAGS 關著時也沒影響 */
@@ -128,6 +140,9 @@ export interface IBattleEntryParams {
 
   /** 天下戰事守城戰的戰事代號；有值時結算走 LordWarDefense，不算年終守城 */
   lordWarId?: string;
+
+  /** 現場產生、不在 encounters.json 的關卡（親自指揮出征）；整份帶著走，撿回接續時還是同一場 */
+  runtimeEncounter?: EncounterConfig;
 
   /** 遭遇戰 ID（對應 encounters.json） */
   encounterId: string;

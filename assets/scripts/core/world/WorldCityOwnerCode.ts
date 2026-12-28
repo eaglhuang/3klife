@@ -103,10 +103,10 @@ export function resolveCityOwnersOnLoad(
 }
 
 /** 玩家打下一城（開關關著也記）：目標城照 captureTargetCity 的規則挑；回新表與被打下的城 id */
-export function captureOwnerOnly(owners: Readonly<Record<string, string>>, nationId: string): { owners: CityOwnerMap; cityId?: string } {
+export function captureOwnerOnly(owners: Readonly<Record<string, string>>, nationId: string, aimed?: string): { owners: CityOwnerMap; cityId?: string } {
     const cities: Record<string, WorldCity> = {};
     for (const city of CITY_ORDER) cities[city] = { ownerId: owners[city] ?? '', garrison: 0 };
-    const cityId = captureTargetCity(cities, nationId);
+    const cityId = captureTargetCity(cities, nationId, aimed === undefined ? [] : [aimed]);
     if (cityId === undefined) return { owners: { ...owners } };
     return { owners: { ...owners, [cityId]: 'player' }, cityId };
 }

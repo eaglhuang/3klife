@@ -34,6 +34,7 @@ import { dressCityHubSubMenu } from '../core/LobbyMaterialSkin';
 import { LobbyCoreUxWire } from './lobby/LobbyCoreUxWire';
 import { formatTallyLine } from '../../core/systems/TallyLineSpec';
 import { LobbyRivalWire } from './lobby/LobbyRivalWire';
+import { cityZhFallback } from '../../core/world/CityZhNames';
 import { buildingText } from './lobby/LobbyCoreUxModel';
 import { RotateToLandscapeOverlay } from '../core/RotateToLandscapeOverlay';
 import { SCREEN_TIERS, findLandscapeOnlyHost, tierOf, isHallIdle, mayApplyHallOrientation, mayRotateDuringOpening, decideHallRotation } from '../core/ScreenOrientationTier';
@@ -8598,6 +8599,7 @@ export class LobbyScene extends Component {
             grantGold: (amount) => { gacha.grantCurrency('gold', amount); },
             random: Math.random,
             openDomestic: () => this._openDomestic(),
+            commandSortie: (nationId) => this._startPersonalSortie(nationId),
             refresh: () => { this._refreshWalletPreviewState(); this._refreshCityHub(); },
         });
         return this._rivalWire;
@@ -10213,6 +10215,22 @@ export class LobbyScene extends Component {
         await this._openFirstBattleLoadout();
     }
 
+    /** 大地圖出征「親自指揮」：先停在編制頁，確認才開打；取消不扣次數（次數在打完時才記） */
+    private async _startPersonalSortie(nationId: string): Promise<boolean> {
+        const session = services().session;
+        const plan = session.planPersonalSortie(nationId);
+        const sortie = plan?.personalSortie;
+        if (!plan || !sortie || this._blockReworkSortie(plan)) return false;
+        const i18n = services().i18n;
+        const city = i18n.tr(`world.city.${sortie.cityId}`, cityZhFallback(sortie.cityId));
+        this._yearEndPrep = { ...plan, name: i18n.tr('battle.personal_sortie.name', '{0}之戰', city) };
+        this._lordWarPrep = null;
+        this._sortieFromBattleEntry = true;
+        this._rivalWire?.closeAll();
+        await this._openFirstBattleLoadout();
+        return true;
+    }
+
     /** 編制頁按下確認後才真的開打；自動代打一律先關，讓玩家自己指揮這一仗 */
     private async _launchYearEndDefense(encounter: EncounterConfig): Promise<void> {
         if (await this._yieldToUnfinishedBattle()) return;
@@ -10227,6 +10245,9 @@ export class LobbyScene extends Component {
         services().scene.switchScene(SceneName.Battle, {
             ...params,
             ...(lordWarId ? { lordWarId } : {}),
+            ...(encounter.personalSortie ? { runtimeEncounter: encounter } : {}),
+            // 盟軍正好是要打的那一家：不會來幫忙打自己
+            ...(encounter.personalSortie && params.allyAid?.ref?.nationId === encounter.personalSortie.nationId ? { allyAid: undefined } : {}),
             enemyGeneralId: encounter.enemyGeneralId,
             tutorial: false,
             teachingSpirit: null,

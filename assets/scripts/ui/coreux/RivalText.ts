@@ -7,6 +7,11 @@ const RIVAL_PENDING_TEXT = {
     'ui.rival.ux.ally_hint': '可以求盟、交情最好的是{0}。',
     'ui.rival.ux.sortie_enemy': '敵方有效兵力約 {0}',
     'ui.rival.ux.sortie_enemy_rumor': '敵方有效兵力約 {0}（假消息 ×{1}）',
+    'ui.rival.ux.sortie_delegate': '交給部下',
+    'ui.rival.ux.sortie_command': '親自指揮',
+    'ui.rival.ux.sortie_command_win': '親自打贏：占城，也抓得到俘虜。',
+    'ui.rival.ux.sortie_command_lose': '親自打輸：主將可能被擒。撤退也算一次。',
+    'ui.rival.ux.sortie_command_none': '現在不能親自指揮，請交給部下。',
 };
 
 export const RIVAL_TEXT = {

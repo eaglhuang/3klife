@@ -7,7 +7,7 @@
  */
 import { uxTextWidth, type UxFrame, type UxItem, type UxRect } from './UxDraw';
 
-export interface UxConfirmView { title: string; lines: readonly string[]; no: string; yes: string }
+export interface UxConfirmView { title: string; lines: readonly string[]; no: string; yes: string; /** 第三顆鈕（動作 'alt'），排在 yes 右邊；沒給就照舊兩顆 */ alt?: string }
 
 /**
  * extra 是標題下方要留給頭像的高度；回傳那塊位置。
@@ -36,14 +36,17 @@ export function uxConfirm(f: UxFrame, out: UxItem[], view: UxConfirmView, extra 
     const extraRect = { x, y: box.y + pad + titleH + gap / 2, w: inner, h: extra };
     const linesY = extraRect.y + extra;
     const buttonY = box.y + h - pad - buttonH;
-    const noW = Math.max(inner * 0.36, uxTextWidth(view.no, lineSize) + pad);
+    const noW = Math.max(inner * (view.alt === undefined ? 0.36 : 0.2), uxTextWidth(view.no, lineSize) + pad);
+    const restW = inner - noW - gap;
+    const yesW = view.alt === undefined ? restW : (restW - gap) / 2;
     out.push(
         { k: 'box', style: 'panel', x: -40, y: -40, w: f.w + 80, h: f.h + 80 },
         { k: 'box', style: 'row', ...box },
         { k: 'text', text: view.title, size: titleSize, color: 'hi', bold: true, align: 'center', x, y: box.y + pad, w: inner, h: titleH },
         ...view.lines.map((text, i): UxItem => ({ k: 'text', text, size: lineSize, color: 'cream', align: 'center', x, y: linesY + i * lineH, w: inner, h: lineH })),
         { k: 'button', name: 'BtnConfirmNo', action: 'no', style: 'dark', label: view.no, size: p ? 17 : 36, x, y: buttonY, w: noW, h: buttonH },
-        { k: 'button', name: 'BtnConfirmYes', action: 'yes', style: 'gold', label: view.yes, size: p ? 19 : 42, x: x + noW + gap, y: buttonY, w: inner - noW - gap, h: buttonH },
+        { k: 'button', name: 'BtnConfirmYes', action: 'yes', style: 'gold', label: view.yes, size: p ? 19 : 42, x: x + noW + gap, y: buttonY, w: yesW, h: buttonH },
+        ...(view.alt === undefined ? [] : [{ k: 'button', name: 'BtnConfirmAlt', action: 'alt', style: 'gold', label: view.alt, size: p ? 19 : 42, x: x + noW + gap * 2 + yesW, y: buttonY, w: yesW, h: buttonH } as UxItem]),
     );
     return extraRect;
 }

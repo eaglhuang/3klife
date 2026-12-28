@@ -282,11 +282,19 @@ export async function prewarmBattleAudioClips(): Promise<void> {
 
 // ─── 遭遇戰 / 武將讀取 ──────────────────────────────────────────────────────
 
+let runtimeEncounter: EncounterConfig | null = null;
+
+/** 本場現場產生的關卡（親自指揮出征）；沒有就傳 undefined 清掉上一場的 */
+export function setRuntimeEncounter(encounter: EncounterConfig | undefined): void {
+  runtimeEncounter = encounter ?? null;
+}
+
 /**
  * 從 encounters.json 讀取指定遭遇戰設定。
  * Unity 對照：EncounterRepository.GetById(id)
  */
 export async function loadEncounter(encounterId: string): Promise<EncounterConfig | null> {
+  if (runtimeEncounter?.id === encounterId) return runtimeEncounter;
   try {
     const data = await services().resource.loadJson<{ encounters: EncounterConfig[] }>("data/encounters");
     // 舊地新戰：id 不在表裡，取原關套上變化

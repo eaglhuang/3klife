@@ -17,6 +17,7 @@ import type { Node } from 'cc';
 import type { GameSession } from '../../../core/managers/GameSession';
 import { campaignSortiesLeft } from '../../../core/systems/RivalCampaignQuota';
 import { nationDef } from '../../../core/systems/RivalNations';
+import { personalSortieFlagged } from '../../../core/systems/PersonalSortie';
 import { nationPowerScore } from '../../../core/systems/RivalRiseFall';
 import { territoryUpgradeOf } from './LobbyRivalUpgrade';
 import type { CampaignDeps } from '../../coreux/CampaignModel';
@@ -38,6 +39,8 @@ export interface LobbyRivalContext {
     grantGold(amount: number): void;
     random(): number;
     openDomestic(): void;
+    /** 親自指揮出征：開編制準備進戰場；開不成回 false */
+    commandSortie?(nationId: string): Promise<boolean>;
     /** 頁面關掉後：刷新上方資源與城池選單 */
     refresh(): void;
 }
@@ -56,6 +59,8 @@ export interface DiplomacyHost extends DiplomacyDeps {
     onClosed?: () => void;
 }
 export interface CampaignHost extends CampaignDeps {
+    canCommand?: (nationId: string) => boolean;
+    command?: (nationId: string) => Promise<boolean>;
     leader: (nationId: string) => RivalLeader;
     openDiplomacy: (nationId: string) => void;
     lookup?: UxLookup;
@@ -164,6 +169,10 @@ export function campaignHostOf(ctx: LobbyRivalContext, openDiplomacy: (nationId:
         recordBattle: (squad, nationId, battle) => { s().recordRivalCampaign(squad, nationId, battle); },
         // 宣戰：配偶母國牽掛（心情、忠誠下降並擋出征）與季事件，與舊外交畫面同一組動作
         recordWar: (nationId, message) => { s().beginHomeWar(nationId); s().recordRivalDiplomacy('war', nationId, message); },
+        ...(personalSortieFlagged() && ctx.commandSortie ? {
+            canCommand: (nationId: string) => s().planPersonalSortie(nationId) !== null,
+            command: (nationId: string) => ctx.commandSortie!(nationId),
+        } : {}),
         leader: (nationId) => rivalLeaderOf(s(), ctx.nameOf, nationId),
         openDiplomacy,
         lookup: ctx.lookup,

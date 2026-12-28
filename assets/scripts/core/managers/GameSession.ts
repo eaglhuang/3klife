@@ -605,7 +605,11 @@ import { captureOwnerOnly, decodeCityOwners, materializeCityOwners, resolveCityO
 import { previewSearch } from '../systems/PreviewUrl';
 import type { LordWorldEvent } from '../../shared/lords/WorldRules';
 import type { WorldWar } from '../../shared/lords/WorldTruth';
-import { backfillWorldCities, captureForPlayer, defendForPlayer, markFallenByCities, runWorldLordSeason, syncWorldTerritories } from '../world/WorldLordSeason';
+import { applyPersonalSortie, buildPersonalSortieEncounter, personalSortieOutcomeOf, type PersonalSortieBattle, type PersonalSortieResult } from '../systems/PersonalSortie';
+import { campaignSortiesLeft } from '../systems/RivalCampaignQuota';
+import type { EncounterConfig } from '../../shared/BattleEntryParams';
+import type { WorldCity } from '../../shared/lords/WorldTruth';
+import { backfillWorldCities, captureForPlayer, captureTargetCity, citiesOrBackfill, officerIdsOf, sortieGroundOf, defendForPlayer, markFallenByCities, runWorldLordSeason, syncWorldTerritories } from '../world/WorldLordSeason';
 import { clearedWorldSave, emptyWorldSave, normalizeWorldSaveFields, type WorldSaveFields } from '../world/WorldTruthSave';
 import { finishWorldStageSeason, loadWorldStageData, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
 import { applyFalseIntel } from '../systems/FalseIntelService';
@@ -939,6 +943,8 @@ export interface NurtureStatePort {
 export interface BattleRecordResult extends BattleSettlement {
     /** 天下戰事守城戰的結果（有打才有） */
     lordDefense?: LordDefenseResult;
+    /** 親自指揮出征的結果（有打才有） */
+    personalSortie?: PersonalSortieResult;
     /** 有給經驗才有（ongoing 或名冊沒人出戰時省略） */
     discovery?: DiscoveryGain;
     awakenings: FactorAwakenedEvent[];
@@ -1012,6 +1018,8 @@ export interface RecordBattleOptions {
     battleClaimId?: string;
     /** 天下戰事守城戰（不是年終守城：不帶 defense、不記年終守城） */
     lordWar?: LordWarBattle;
+    /** 大地圖出征「親自指揮」：勝敗套用到天下，不記通關 */
+    personalSortie?: PersonalSortieBattle;
 }
 
 export interface GeneralRankPromotedPayload {
@@ -6822,19 +6830,76 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /** 得勝拿下領地時同步改城主（大地圖開關打開才做）；要在 _rivals 換成戰後勢力之前呼叫 */
-    private _captureCity(nationId: string, battle: AutoBattleResult): string | undefined {
+    private _captureCity(nationId: string, battle: Pick<AutoBattleResult, 'territoryGained'>, aimed?: string): string | undefined {
         if (!battle.territoryGained) return undefined;
         if (!worldTableOn()) {
             // 開關關著：只記城主（字串），不啟動其他天下功能
-            const owned = captureOwnerOnly(this._cityOwnerCode ?? startCityOwners(this.playerHallMapSeat), nationId);
+            const owned = captureOwnerOnly(this._cityOwnerCode ?? startCityOwners(this.playerHallMapSeat), nationId, aimed);
             this._cityOwnerCode = owned.owners;
             return owned.cityId;
         }
-        const lost = rivalGrowthFlagged() ? lostCitiesTo(this._worldSave.worldWars ?? [], this._worldSave.worldCities ?? {}, nationId) : [];
+        const lost = aimed !== undefined ? [aimed] : this._citiesToRetake(nationId);
         const out = captureForPlayer(this._rivals, this._worldSave, this.playerHallMapSeat, this._clock.state.totalSeasonsElapsed, nationId, [], lost);
         this._worldSave = out.saved;
         setSavedWorldCities(out.saved.worldCities ?? null);
         return out.cityId;
+    }
+
+    /** 被那一家拿走、出征時優先奪回的城（?rivalGrowth=1） */
+    private _citiesToRetake(nationId: string): readonly string[] {
+        return rivalGrowthFlagged() ? lostCitiesTo(this._worldSave.worldWars ?? [], this._worldSave.worldCities ?? {}, nationId) : [];
+    }
+
+    /** 現在的城主表：大地圖開關兩種情況都查得到 */
+    private _sortieCities(): Readonly<Record<string, WorldCity>> {
+        if (worldTableOn()) return citiesOrBackfill(this._worldSave, this.playerHallMapSeat, this._rivals.nations);
+        return Object.fromEntries(Object.entries(this._cityOwnerCode ?? startCityOwners(this.playerHallMapSeat)).map(([id, ownerId]) => [id, { ownerId, garrison: 0 }]));
+    }
+
+    /**
+     * 親自指揮出征：定下要打的城並產生敵方；打哪座城和自動結算同一規則。只讀，不扣次數。
+     * 次數用完、沒人能出戰、那一家沒了或沒有城可打時回 null。
+     */
+    public planPersonalSortie(nationId: string): EncounterConfig | null {
+        const season = this._clock.state.totalSeasonsElapsed;
+        const world = this.rivals;
+        const nation = world.nations.find((n) => n.id === nationId);
+        if (!nation || nation.fallen || nation.territories <= 0 || campaignSortiesLeft(world, season) <= 0) return null;
+        const leadId = this.getDeployableGenerals()[0]?.id;
+        if (!leadId) return null;
+        const cities = this._sortieCities();
+        const cityId = captureTargetCity(cities, nationId, worldTableOn() ? this._citiesToRetake(nationId) : []);
+        if (cityId === undefined) return null;
+        const roster = officerIdsOf(nation);
+        const away = new Set([...Object.keys(this._worldSave.worldOfficers ?? {}), ...Array.from(this._permanentlyOwnedGeneralIds()), ...Array.from(this.heldPrisonerIds())]);
+        const rulerIds = [this._worldSave.worldRulers?.[nationId]?.rulerId, this._rivalRulerIds[nationId], nationDef(nationId)?.leaderId]
+            .filter((id, i, all): id is string => !!id && all.indexOf(id) === i);
+        return { ...buildPersonalSortieEncounter({
+            nationId, cityId, season, seed: this.clanUuid, rulerIds,
+            officerIds: roster.filter((id) => !away.has(id)),
+            lastCity: Object.values(cities).filter((c) => c.ownerId === nationId).length === 1,
+            ...sortieGroundOf(cities, cityId),
+        }), playerGeneralId: leadId }; // 沒指定主將時的帶隊者
+    }
+
+    /** 親自指揮打完：套一次勝敗、占城、記次數；存檔併入這場戰鬥的那一次 */
+    private _settlePersonalSortie(sortie: PersonalSortieBattle | undefined, result: BattleResult): PersonalSortieResult | null {
+        if (!sortie || !aftermathOutcomeOf(result)) return null;
+        const { nationId, cityId } = sortie;
+        const outcome = personalSortieOutcomeOf(result, sortie.withdrawn);
+        const world = this.rivals;
+        const nation = world.nations.find((n) => n.id === nationId);
+        if (!nation || nation.fallen || this._sortieCities()[cityId]?.ownerId !== nationId) return { outcome, stale: true };
+        const season = this._clock.state.totalSeasonsElapsed;
+        const done = applyPersonalSortie(world, sortie, outcome, season);
+        this.endHomeWar(nationId);
+        this._rumorAftermath.delete(nationId); // 假消息只影響一場
+        const captured = this._captureCity(nationId, done, cityId);
+        const battle: AutoBattleResult = { win: outcome === 'win', world: done.world, playerStrength: 0, enemyStrength: nation.troops, enemyLosses: done.enemyLosses, goldReward: 0, territoryGained: done.territoryGained, lines: [] };
+        this._pushWorldEvents(battleWorldEvents({ season, source: 'player', nationId, nationName: nationDef(nationId)?.name ?? nationId, battle, targetTerritories: nation.territories }));
+        this._rivals = this._applyCityFalls(normalizeRivalWorld(done.world));
+        this._releaseStaleHomeWars();
+        return { outcome, ...(captured !== undefined ? { cityId: captured } : {}) };
     }
 
     /** 清空天下六欄（學府剩餘季數不屬於天下，保留） */
@@ -12177,6 +12242,8 @@ export class GameSession implements AcademyRecordPort {
             }
             this._lastBattleClaimId = options.battleClaimId;
         }
+        // 親自指揮出征不是關卡：不記通關、不碰關卡規則
+        if (options.personalSortie) options = { ...options, stageId: undefined };
         const hold = battleResumeEnabled() ? this._openBattle() : this._saveHoldSeq;
         // 連勝連敗計數（AIS-11）：每場正式戰鬥結算一次
         if (result === 'player-win' || result === 'enemy-win' || result === 'draw') {
@@ -12277,15 +12344,17 @@ export class GameSession implements AcademyRecordPort {
             // 沒有可結算的出戰武將（名冊裡找不到主將）時，戰損與戰後獎懲仍要入帳（PROG-2-9149）
             const early = this._applySortieCost(result, options, freeRetry);
             const earlyLordDefense = this._settleLordDefense(options.lordWar, result, early.lostTroopsApplied);
+            const earlySortie = this._settlePersonalSortie(options.personalSortie, result);
             const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, spareRaid) : undefined;
             // 全部入帳完才存一次：已結算編號不能比戰損與獎懲先落盤
-            await this._closeBattle(!!((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged || earlyAftermath || early.sortieCost || options.battleClaimId) && this._autoSave && this._save), hold);
-            return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(earlyLordDefense ? { lordDefense: earlyLordDefense } : {}), ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}) };
+            await this._closeBattle(!!((supportSpent || firstBattleTickets > 0 || clearChanged || firstClear || defenseFought || tallyChanged || comradeChanged || mercenaryChanged || officerChanged || earlySortie || earlyAftermath || early.sortieCost || options.battleClaimId) && this._autoSave && this._save), hold);
+            return { ...settlement, awakenings: [], captureNotices: [], aftermath: earlyAftermath, aftermathLines: earlyAftermath ? formatAftermathLines(earlyAftermath) : [], ...(earlyLordDefense ? { lordDefense: earlyLordDefense } : {}), ...(earlySortie ? { personalSortie: earlySortie } : {}), ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(early.sortieCost ? { military: this.military } : {}), ...(early.sortieLossApplied ? { sortieLossApplied: early.sortieLossApplied } : {}) };
         }
         // 戰損一律回扣城市兵源（領地治理系統 2026-04-26 裁定第 2 點）：戰場有出征帳本用帳本，極速決戰用常數表推估
         const { outcomeKind, sortieCost, lostTroopsApplied, sortieLoss, sortieLossApplied } = this._applySortieCost(result, options, freeRetry);
 
         const lordDefense = this._settleLordDefense(options.lordWar, result, lostTroopsApplied);
+        const personalSortie = this._settlePersonalSortie(options.personalSortie, result);
 
         // 戰場撿拾戰後入帳（關卡設計 §I-2，PROG-2-1571）：補給轉糧草、其餘轉背包材料，戰敗不入帳
         if (options.stageSalvage) {
@@ -12376,7 +12445,7 @@ export class GameSession implements AcademyRecordPort {
         const captured = this._applyGeneralCaptures(roster, options, spareOwnLead);
         roster = captured.roster;
 
-        const record: BattleRecordResult = { ...settlement, roster, discovery, awakenings, captureNotices: captured.notices, aftermath, aftermathLines: aftermath ? formatAftermathLines(aftermath) : [], ...(lordDefense ? { lordDefense } : {}), ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(duelPlan.fame.length > 0 ? { duelFame } : {}), ...(sortieCost ? { military: this.military } : {}), ...(sortieLossApplied ? { sortieLossApplied } : {}) };
+        const record: BattleRecordResult = { ...settlement, roster, discovery, awakenings, captureNotices: captured.notices, aftermath, aftermathLines: aftermath ? formatAftermathLines(aftermath) : [], ...(lordDefense ? { lordDefense } : {}), ...(personalSortie ? { personalSortie } : {}), ...(firstBattleTickets > 0 ? { firstBattleTickets } : {}), ...(quickResolveWrits > 0 ? { quickResolveWrits } : {}), ...(duelPlan.fame.length > 0 ? { duelFame } : {}), ...(sortieCost ? { military: this.military } : {}), ...(sortieLossApplied ? { sortieLossApplied } : {}) };
         this._roster.replaceAll(roster);
         this._clearLeadIfGone();
         this._settleDeaths(beforeRoster, roster, this._clock.state.totalSeasonsElapsed, lifeKillersOfBattle(options.duelOutcomes ?? [], captured.outcomes));

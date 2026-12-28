@@ -21,6 +21,8 @@ export interface CampaignBoardState extends RivalBoardState {
     briefing?: readonly string[];
     /** 出征時敵方戰力倍率（與結算同一個來源）；沒給就不寫敵方有效兵力 */
     enemyFactor?: number;
+    /** 這一家可以親自指揮（?personalSortie=1）；沒給就只有原本兩顆鈕 */
+    command?: boolean;
 }
 
 /** 一排頭像置中，最多三位；names 為 false 時只畫頭像 */
@@ -66,10 +68,13 @@ export function campaignBoard(width: number, height: number, s: CampaignBoardSta
         : [factor === 1 ? t('ui.rival.ux.sortie_enemy', troops) : t('ui.rival.ux.sortie_enemy_rumor', troops, String(factor))];
     const heads = uxConfirm(f, items, {
         title: t('ui.rival.ux.sortie_ask', name, String(s.squad.length)),
-        lines: [...estimate, t(land ? 'ui.rival.ux.sortie_win_repel' : 'ui.rival.ux.sortie_win_gold'), t(nation.atWar ? 'ui.rival.ux.sortie_cost_war' : 'ui.rival.ux.sortie_cost', signed(relationAfterSortie(nation))), ...ally],
-        no: t('ui.rival.ux.think'), yes: t('ui.rival.ux.sortie_yes'),
+        lines: [...estimate, t(land ? 'ui.rival.ux.sortie_win_repel' : 'ui.rival.ux.sortie_win_gold'), t(nation.atWar ? 'ui.rival.ux.sortie_cost_war' : 'ui.rival.ux.sortie_cost', signed(relationAfterSortie(nation))), ...ally,
+            ...(s.command ? [t('ui.rival.ux.sortie_command_win'), t('ui.rival.ux.sortie_command_lose')] : [])],
+        no: t('ui.rival.ux.think'), yes: t(s.command ? 'ui.rival.ux.sortie_delegate' : 'ui.rival.ux.sortie_yes'),
+        ...(s.command ? { alt: t('ui.rival.ux.sortie_command') } : {}),
     }, f.portrait ? 116 : 200, mainButton);
-    drawSquad(f.portrait, items, heads, s.squad, true);
+    // 多了親自指揮的說明、矮畫面放不下頭像時就不畫（標題已寫幾位）
+    if (!s.command || heads.h >= (f.portrait ? 80 : 130)) drawSquad(f.portrait, items, heads, s.squad, true);
     return board;
 }
 
