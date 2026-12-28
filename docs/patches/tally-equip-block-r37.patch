@@ -1,0 +1,149 @@
+From 13a453c5a6380634df51c8e3161c0b9c1b46d95c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 19:55:22 +0000
+Subject: [PATCH] =?UTF-8?q?F=20=E7=B7=9A=EF=BC=9A=E8=99=8E=E7=AC=A6?=
+ =?UTF-8?q?=E4=B8=8D=E5=8F=AF=E8=A3=9D=E7=B5=A6=E5=B7=B2=E9=9B=A2=E9=9A=8A?=
+ =?UTF-8?q?=E8=80=85?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKSxg2iuwrxDohW6rMH
+---
+ assets/scripts/core/managers/GameSession.ts   | 16 ++++++-
+ .../core/systems/TigerTallyHoldings.ts        |  5 +-
+ tests/RetireDeathTallyChain.test.ts           |  4 +-
+ tests/TallyEquipGoneGenerals.test.ts          | 47 +++++++++++++++++++
+ 4 files changed, 68 insertions(+), 4 deletions(-)
+ create mode 100644 tests/TallyEquipGoneGenerals.test.ts
+
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index e51f47e69c..8ffd6e6bda 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -356,7 +356,7 @@ import { countGeneralBagSlots } from '../systems/BagDomain';
+ import { nativeTallyTacticOf } from '../systems/EnemyNativeTally';
+ import { buildTallyCardCatalog } from '../config/TallyCardCatalog';
+ import { TIGER_TALLY_SPEC_TACTICS } from '../config/TigerTallySpecTactics';
+-import { confiscateFrom, createTallyHoldings, equipTally, onGeneralDeath, takeTallyAway, tallyOfGeneral, transferTally, unequipTally, type TallyHoldingsResult, type TallyHoldings } from '../systems/TigerTallyHoldings';
++import { confiscateFrom, createTallyHoldings, equipTally, onGeneralDeath, takeTallyAway, tallyOfGeneral, transferTally, unequipTally, type TallyGoneReason, type TallyHoldingsResult, type TallyHoldings } from '../systems/TigerTallyHoldings';
+ import type { TallyChangeResult } from '../systems/TallySlotController';
+ import { deriveInventoryViews, type InventoryRecord, type InventoryViews } from '../systems/InventoryProjection';
+ import { buildTallyInventoryRecords, normalizeInventoryRecords } from '../systems/InventoryRecordBridge';
+@@ -4263,9 +4263,20 @@ export class GameSession implements AcademyRecordPort {
+         await this._autoSaveAfterTallyChange();
+     }
+ 
+-    /** 把君主持有的虎符裝到武將身上；武將不在名冊、虎符不存在、已被持有或武將已有虎符時回傳失敗 */
++    /** 已故、被俘、已退役的武將不能再裝虎符（卸下不受限）；可裝回 null */
++    private _tallyGoneReason(generalId: string): TallyGoneReason | null {
++        const general = this._rosterRead().find((g) => g.id === generalId);
++        if (!general) return null;
++        if (isGeneralDead(general)) return 'sortie.block.dead';
++        if (isCaptive(general)) return 'sortie.block.captive';
++        return (general as { isMentorCard?: boolean }).isMentorCard ? 'sortie.block.retiredMentor' : null;
++    }
++
++    /** 把君主持有的虎符裝到武將身上；武將不在名冊、已離隊、虎符不存在、已被持有或武將已有虎符時回傳失敗 */
+     public async equipTally(cardUid: string, generalId: string): Promise<TallyHoldingsResult | null> {
+         if (!this._rosterRead().some((g) => g.id === generalId)) return null;
++        const gone = this._tallyGoneReason(generalId);
++        if (gone !== null) return { ok: false, reason: gone, state: this._tallyHoldings };
+         const card = this._tallyCards[cardUid];
+         const result = equipTally(this._tallyHoldings, cardUid, generalId);
+         const committed = await this._commitTallyResult(result);
+@@ -4334,6 +4345,7 @@ export class GameSession implements AcademyRecordPort {
+         const oldUid = tallyOfGeneral(this._tallyHoldings, generalId);
+         const next = cardUid === null ? null : this._tallyCards[cardUid];
+         if (cardUid === null ? oldUid === null : !next) return invalid;
++        if (cardUid !== null && this._tallyGoneReason(generalId) !== null) return invalid;
+         let holdings = this._tallyHoldings;
+         if (oldUid !== null) holdings = unequipTally(holdings, oldUid).state;
+         if (cardUid !== null) {
+diff --git a/assets/scripts/core/systems/TigerTallyHoldings.ts b/assets/scripts/core/systems/TigerTallyHoldings.ts
+index 1e1aefa122..af9c8e9365 100644
+--- a/assets/scripts/core/systems/TigerTallyHoldings.ts
++++ b/assets/scripts/core/systems/TigerTallyHoldings.ts
+@@ -18,7 +18,10 @@ export interface TallyHoldings {
+     readonly holders: Readonly<Record<string, TallyHolder>>;
+ }
+ 
+-export type TallyHoldingsFailReason = 'UNKNOWN_TALLY' | 'ALREADY_HELD' | 'NOT_HELD' | 'GENERAL_HAS_TALLY';
++export type TallyHoldingsFailReason = 'UNKNOWN_TALLY' | 'ALREADY_HELD' | 'NOT_HELD' | 'GENERAL_HAS_TALLY' | TallyGoneReason;
++
++/** 武將已離隊而裝不上；值沿用出陣阻擋的語系鍵 */
++export type TallyGoneReason = 'sortie.block.dead' | 'sortie.block.captive' | 'sortie.block.retiredMentor';
+ 
+ export type TallyHoldingsResult =
+     | { ok: true; state: TallyHoldings }
+diff --git a/tests/RetireDeathTallyChain.test.ts b/tests/RetireDeathTallyChain.test.ts
+index 5d5b359da3..3a12940a8e 100644
+--- a/tests/RetireDeathTallyChain.test.ts
++++ b/tests/RetireDeathTallyChain.test.ts
+@@ -50,7 +50,9 @@ export function createRetireDeathTallyChainSuite(): TestSuite {
+         // 舊存檔：已退役的人名下還掛著虎符
+         await a.retireGeneral('old');
+         a.consumeTallyNotices();
+-        await a.equipTally('t2', 'old');
++        // 現在裝不上了，直接擺出舊資料再存檔
++        (a as unknown as { _tallyHoldings: { holders: Record<string, string | null> } })._tallyHoldings = { holders: { ...a.tallyHoldings, t2: 'old' } };
++        await a.save();
+         const b = createSession(adapter, []);
+         assert.isTrue(await b.load());
+         assert.equals(null, b.tallyOf('old'));
+diff --git a/tests/TallyEquipGoneGenerals.test.ts b/tests/TallyEquipGoneGenerals.test.ts
+new file mode 100644
+index 0000000000..077dcc9965
+--- /dev/null
++++ b/tests/TallyEquipGoneGenerals.test.ts
+@@ -0,0 +1,47 @@
++/** TallyEquipGoneGenerals — 虎符不可裝給已退役、已故、被俘的武將；卸下不受限 */
++import { TestSuite, assert } from './TestRunner';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import type { TigerTallyCard } from '../assets/scripts/core/models/TigerTallyCard';
++
++const GONE: ReadonlyArray<[string, Record<string, unknown>, string]> = [
++    ['dead', { status: 'dead' }, 'sortie.block.dead'],
++    ['captive', { captivity: { nationId: 'wei', sinceSeason: 0 } }, 'sortie.block.captive'],
++    ['retired', { isMentorCard: true }, 'sortie.block.retiredMentor'],
++];
++
++async function createSession(): Promise<GameSession> {
++    const roster = GONE.map(([id, extra]) => ({ id, name: id, status: 'alive', ...extra }) as unknown as GeneralConfig);
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore(roster));
++    session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++    await session.registerTallyCards([{ uid: 't1', templateId: 'tpl', sourceGeneralUid: 'src', quality: 'R', score: 0, source: 'death', producedSeason: 1 } as TigerTallyCard]);
++    return session;
++}
++
++export function createTallyEquipGoneGeneralsSuite(): TestSuite {
++    const suite = new TestSuite('TallyEquipGoneGenerals (虎符不可裝給已離隊者)');
++
++    suite.test('equipTally 回理由鍵，虎符留在倉庫', async () => {
++        const session = await createSession();
++        for (const [id, , key] of GONE) {
++            const result = await session.equipTally('t1', id);
++            assert.equals(key, result && !result.ok ? String(result.reason) : 'equipped', id);
++            assert.equals(null, session.tallyHoldings.t1, id);
++        }
++    });
++
++    suite.test('commitTallyChange（裝備分頁）同樣擋下，忠誠不動', async () => {
++        const session = await createSession();
++        for (const [id] of GONE) {
++            const result = await session.commitTallyChange(id, 't1');
++            assert.isFalse(result.ok, id);
++            assert.equals(null, session.tallyHoldings.t1, id);
++            assert.isTrue(session.tallyLoyalty[id] === undefined, id);
++        }
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
