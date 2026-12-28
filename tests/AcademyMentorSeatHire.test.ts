@@ -198,5 +198,22 @@ export function createAcademyMentorSeatHireSuite(): TestSuite {
         assert.equals(GUO.generalId, mentors[1].generalId, '讀回後座位 1 仍是郭嘉');
     });
 
+    suite.test('T8 轉蛋教官卡（cardId）：空位可入座、不查名冊（卡不在武將名冊也成功）；已任教擋下、不寫入', () => {
+        const s = startState();
+        const cardCandidate = { ...CHEN, generalId: 'SUP_CHEN_CARD', cardId: 'SUP_CHEN_CARD' };
+        // 名冊只有郭嘉與陳群武將，卡 id 不在名冊內：卡應不受名冊限制
+        const ok = assignSingleMentorSeat(s, 0, cardCandidate, deps());
+        assert.isTrue(ok.ok, '教官卡空位應成功');
+        if (ok.ok) {
+            const seated = yingchuanStateOf(ok.state).mentors[0] as unknown as { uid?: string; generalId: string };
+            assert.equals('mentor-supcard-SUP_CHEN_CARD', seated.uid ?? '', '座位 uid 為教官卡前綴');
+            assert.equals('SUP_CHEN_CARD', seated.generalId);
+        }
+        // 已任教（在別處站課）→ 擋下
+        const teaching = assignSingleMentorSeat(s, 0, cardCandidate, deps({ teaching: ['SUP_CHEN_CARD'] }));
+        assert.isFalse(teaching.ok, '已任教的教官卡應失敗');
+        assert.equals('ALREADY_TEACHING', (teaching as { reason: YingchuanSeatHireReason }).reason);
+    });
+
     return suite;
 }
