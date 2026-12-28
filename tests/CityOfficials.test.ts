@@ -63,6 +63,25 @@ export function createCityOfficialsSuite(): TestSuite {
         assert.isTrue(locked.every((c) => c.lockedBy === '小城'));
     });
 
+    suite.test('可見格：殘破小鎮 4 格（1 開＋3 鎖），中城與都城的官位不顯示', () => {
+        const view = officialsView('ruin');
+        const all = [...view.civil, ...view.military];
+        assert.equals(4, all.length, '1 開 + 小城新開 3 鎖');
+        assert.equals(1, all.filter((c) => c.state === 'open').length);
+        const titles = all.map((c) => c.title);
+        assert.isFalse(titles.includes('功曹'), '中城的官位不顯示');
+        assert.isFalse(titles.includes('鐵官'), '都城的官位不顯示');
+    });
+
+    suite.test('可見格：大城 16 格全顯示，其中 6 格鎖定（都城新開）', () => {
+        const view = officialsView('large');
+        const all = [...view.civil, ...view.military];
+        assert.equals(16, all.length);
+        const locked = all.filter((c) => c.state === 'locked');
+        assert.equals(6, locked.length);
+        assert.isTrue(locked.every((c) => c.lockedBy === '都城'));
+    });
+
     suite.test('都城再開放 6 個：中城的收成行計算正確；其他階依階級計算', () => {
         assert.equals(6, addedAt('capital'));
         assert.equals('都城再開放 6 個', officialsView('mid').summary);
