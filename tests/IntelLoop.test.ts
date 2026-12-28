@@ -4,8 +4,9 @@
 import { assert, TestSuite } from './TestRunner';
 import { GameSession, GAME_SESSION_EVENTS, type RivalSeasonEventsPayload } from '../assets/scripts/core/managers/GameSession';
 import { createRivalWorld, autoResolveBattle } from '../assets/scripts/core/systems/RivalNations';
-import { RUMOR_TUNING } from '../assets/scripts/core/systems/IntelService';
-import { rumorOutcomeLine } from '../assets/scripts/core/systems/RumorOutcome';
+import { EMPTY_WORLD_STAGE_SAVE } from '../assets/scripts/core/systems/WorldStageTypes';
+import { buyIntel, RUMOR_TUNING } from '../assets/scripts/core/systems/IntelService';
+import { intelFollowup, rumorOutcomeLine } from '../assets/scripts/core/systems/RumorOutcome';
 import { validatePlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
 import { campaignBriefing } from '../assets/scripts/ui/scenes/lobby/LobbyRivalModel';
 import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
@@ -38,6 +39,11 @@ async function season(session: GameSession): Promise<string[]> {
 }
 
 export function createIntelLoopSuite(): TestSuite {
+/** 局勢種子固定（新局是隨機的，有些局 100 季沒人宣戰） */
+function pinSili(session: GameSession): void {
+    Object.assign(session as unknown as { _playerSeatId: string; _npcPlayerId: string }, { _playerSeatId: 'sili', _npcPlayerId: 'npc-intel-a' });
+}
+
     const suite = new TestSuite('IntelLoop（情報→假消息→出征→結果）');
 
     suite.test('沒放假消息：沒有結果、倍率 1、來犯照舊、不多存欄位', async () => {
@@ -94,6 +100,90 @@ export function createIntelLoopSuite(): TestSuite {
             }
             assert.isTrue(!!found, '前提：有諸侯向玩家宣戰');
         } finally { setWorldTableOnForTest(null); }
+    });
+
+    suite.test('宣戰預演＝換季真的發生；預演不改任何狀態、不抽本局亂數', async () => {
+        setWorldTableOnForTest(true);
+        try {
+            const session = new GameSession();
+            session.setAutoSave(false);
+            await session.setRivals(createRivalWorld());
+            pinSili(session); // 這個根據地會被宣戰
+            let draws = 0;
+            session.setRandomSource(() => { draws++; return 0.5; });
+            let declared = 0;
+            for (let n = 0; n < 100; n++) {
+                const before = JSON.stringify(session.createSnapshot(new Date(0)));
+                const at = draws;
+                const predicted = Array.from(session.previewLordRaiders()).sort();
+                assert.equals(at, draws, '預演抽了亂數');
+                const now = session.createSnapshot(new Date(0)) as unknown as Record<string, unknown>;
+                const was = JSON.parse(before) as Record<string, unknown>;
+                assert.equals('', Object.keys(was).filter((k) => JSON.stringify(was[k]) !== JSON.stringify(now[k])).join(), '預演改了狀態');
+                await session.advanceSeason();
+                const happened = session.peekLordWorldEvents().flatMap((e) => (e.kind === 'warDeclared' && e.targetLordId === 'player' ? [e.lordId] : [])).sort();
+                assert.equals(happened.join(), predicted.join(), `第 ${session.gameTime.totalSeasonsElapsed} 季`);
+                declared += happened.length;
+            }
+            assert.isTrue(declared > 0, '前提：100 季內有諸侯向玩家宣戰');
+        } finally { setWorldTableOnForTest(null); }
+    });
+
+    suite.test('要宣戰的諸侯：120 檔說得出開戰、60 檔只說敵意、25 檔只說有動靜', () => {
+        const nations = createRivalWorld().nations;
+        const buy = (tierId: string, season: number) => {
+            const r = buyIntel({ nationId: 'wei', tierId, nextSeason: season, nations, save: EMPTY_WORLD_STAGE_SAVE, wallet: { spend: () => true }, raiders: new Set(['wei']) });
+            if (!r.ok) throw new Error(r.reason);
+            return r.report;
+        };
+        const spy = buy('spy', 5);
+        assert.isTrue(spy.direction === 'hostile' && spy.kinds!.includes('war') && spy.actions!.some((a) => a.kind === 'war' && a.targetNationId === 'player'));
+        let hostile = 0;
+        for (let season = 1; season <= 40; season++) {
+            const scout = buy('scout', season);
+            assert.isTrue(scout.kinds === undefined && scout.actions === undefined);
+            if (scout.direction === 'hostile') hostile++;
+            assert.isTrue(['moving', 'unknown'].includes(buy('rumor', season).direction));
+        }
+        assert.isTrue(hostile > 25, '60 檔大多說得出敵意');
+    });
+
+    suite.test('假消息結果進季報', async () => {
+        const session = await hostile(true);
+        setWorldTableOnForTest(false);
+        try {
+            const payload = await session.advanceSeason();
+            const actions = payload.seasonReportSections?.find((x) => x.id === 'actions')?.lines ?? [];
+            assert.isTrue(actions.some((l) => l.includes('信了假消息')), actions.join('/'));
+        } finally { setWorldTableOnForTest(null); }
+    });
+
+    suite.test('打聽到要打你：下一季說得出來了、被搶先、或沒動；沒打聽就不提', async () => {
+        setWorldTableOnForTest(true);
+        try {
+            const session = new GameSession();
+            session.setAutoSave(false);
+            await session.setRivals(createRivalWorld());
+            pinSili(session);
+            session.setRandomSource(() => 0.5);
+            const follow = () => session.consumeRumorOutcomes().filter((o) => o.followup);
+            let came = false;
+            for (let n = 0; n < 100 && !came; n++) {
+                const [raider] = Array.from(session.previewLordRaiders());
+                const season = session.nextSeasonIndex;
+                if (raider) session.intelMemo.set(`${season}|${raider}`, { tierId: 'spy', own: [], lines: [], report: { nationId: raider, season, tierId: 'spy', reliable: true, direction: 'hostile', kinds: ['war'] } });
+                await session.advanceSeason();
+                const lines = follow();
+                if (!raider) { assert.equals(0, lines.length); continue; }
+                assert.equals(`${raider}:came`, lines.map((o) => `${o.nationId}:${o.followup}`).join());
+                assert.equals('果然，曹操出兵打來了。', rumorOutcomeLine(lines[0], '曹操', tr, 'zh-TW'));
+                came = true;
+            }
+            assert.isTrue(came, '前提：100 季內有諸侯宣戰');
+        } finally { setWorldTableOnForTest(null); }
+        assert.equals('preempted', intelFollowup('war', false, true));
+        assert.equals('stayed', intelFollowup('war', false, false));
+        assert.isTrue(intelFollowup('hostile', false, true) === undefined);
     });
 
     suite.test('征伐畫面寫得出情報與假消息下場，各尺寸不出界', () => {

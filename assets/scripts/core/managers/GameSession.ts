@@ -22,7 +22,7 @@
  * Unity 對照：像一個 DontDestroyOnLoad 的 GameManager 持有 TimeManager 與 SaveSystem，
  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
  */
-import type { RumorOutcome } from '../systems/RumorOutcome';
+import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
 import { RUMOR_TUNING } from '../systems/IntelService';
 import type { IntelMemo } from '../systems/IntelService';
 import {
@@ -6437,6 +6437,38 @@ export class GameSession implements AcademyRecordPort {
         return believed === undefined ? 1 : believed ? RUMOR_TUNING.believedEnemyFactor : RUMOR_TUNING.exposedEnemyFactor;
     }
 
+    /**
+     * 照現在的局勢，下一季哪些諸侯會向玩家宣戰：和換季走同一條路（勢力成長 → 城破 → 諸侯出手，同一顆種子），
+     * 只讀不寫、不用本局亂數。買完情報後玩家自己改了局勢（外交、出征），結果可能不同。大地圖關著時回空。
+     */
+    public previewLordRaiders(): ReadonlySet<string> {
+        if (!worldTableOn()) return new Set();
+        const now = syncWorldTerritories(this._rivals, this._worldSave, this.playerHallMapSeat); // 同 rivals 讀取器，但不回寫
+        const player = { troops: this._military.cityTroops, food: this._military.food, gold: 0, territories: this._territories.length };
+        // 亂數給 1：只跳過舊式擲骰來犯（大地圖開著時本來就不出戰），勢力成長不靠亂數
+        const grown = advanceRivalSeason(dropOwnedRivalOfficers(now, this._permanentlyOwnedGeneralIds()), () => 1, player, this._rivalOfficers?.context).world;
+        const out = runWorldLordSeason(markFallenByCities(grown, this._worldSave), this._worldSave, this.playerHallMapSeat, this.nextSeasonIndex, this.clanUuid);
+        return new Set(out.events.flatMap((e) => (e.kind === 'warDeclared' && e.targetLordId === PLAYER_LORD_ID ? [e.lordId] : [])));
+    }
+
+    private _stageRaiders: ReadonlySet<string> = new Set();
+
+    /** 打聽到要打你的那幾家，換季後來了沒有；上了假消息當的由假消息那句交代 */
+    private _followUpIntel(heard: readonly IntelMemo[]): void {
+        if (!worldTableOn()) return;
+        const season = this._clock.state.totalSeasonsElapsed;
+        for (const { report } of heard) {
+            if (report.season !== season || !report.reliable) continue;
+            const level = report.kinds?.includes('war') ? 'war' as const : !report.kinds && report.direction === 'hostile' ? 'hostile' as const : undefined;
+            if (!level || this.rumorAftermathOf(report.nationId) === true) continue;
+            const attacked = this._stageRaiders.has(report.nationId)
+                || this._lordWorldEvents.some((e) => e.kind === 'warDeclared' && e.lordId === report.nationId && e.targetLordId === PLAYER_LORD_ID);
+            const sortied = this._rivals.nations.some((n) => n.id === report.nationId && n.campaignSeason === season - 1);
+            const followup = intelFollowup(level, attacked, sortied);
+            if (followup) this._rumorOutcomes.push({ nationId: report.nationId, believed: false, foiled: [], followup });
+        }
+    }
+
     /** 放出去、下一季生效的假消息（鍵勢力 id），存檔 falseIntel */
     public readonly falseIntel = new Map<string, PlantedIntel>();
 
@@ -6633,6 +6665,9 @@ export class GameSession implements AcademyRecordPort {
 
     private _tickRivals(): AutoBattleResult[] {
         this._lordWorldEvents = []; // 佇列只留本季的：開關關掉的那季也清
+        this._stageRaiders = new Set();
+        // 上一季買到的情報（天下大勢收尾時會清掉，先留一份對照實情）
+        const heardBefore = Array.from(this.intelMemo.values());
         this._rivals = dropOwnedRivalOfficers(this.rivals, this._permanentlyOwnedGeneralIds());
         // 玩家黃金不在 GameSession 內（錢包由呼叫端持有），RAI-05 暫傳 0（暫定）
         const holdersOf = (w: typeof this._rivals) => [...w.nations.map((n) => ({ id: n.id, territories: n.territories })), { id: 'player', territories: this._territories.length }];
@@ -6649,6 +6684,7 @@ export class GameSession implements AcademyRecordPort {
         const rivalEvents = due.filter((e) => !(e.kind === 'attack' && fooled(e.nationId)));
         const foiledAttacks = new Set(due.filter((e) => e.kind === 'attack' && fooled(e.nationId)).map((e) => e.nationId));
         this._rumorAftermath.clear();
+        this._rumorOutcomes = [];
         for (const event of rivalEvents) {
             // 母國牽掛（Q-SP2）：來犯的是配偶母國時，配偶照常可出戰，但心情與忠誠下降
             this.beginHomeWar(event.nationId);
@@ -6676,6 +6712,7 @@ export class GameSession implements AcademyRecordPort {
         this._military = { ...this._military, food: this._military.food - events.foodLost, cityTroops: this._military.cityTroops - events.troopsLost };
         this._rivalNotices.push(...events.notices);
         this._runWorldStage(foiledAttacks);
+        this._followUpIntel(heardBefore);
         // 大地圖聽這個事件取走事件總線重畫城旁標記：要等本季天下大勢入列後才發，否則標記晚一季
         if (rivalEvents.length > 0) {
             const payload: RivalSeasonEventsPayload = {
@@ -10142,6 +10179,7 @@ export class GameSession implements AcademyRecordPort {
             hallMissions: hallMissionReport ? { settled: hallMissionReport.settled, succeeded: hallMissionReport.succeeded } : null,
             idleLines,
             advisorIntel,
+            rumorLines: this._rumorOutcomes.map((o) => rumorOutcomeLine(o, nationDef(o.nationId)?.name ?? o.nationId, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args), services().i18n.locale)),
             workLines: seasonWorkStoryLines(this._seasonWorkers(), previous),
             population: { before: economyBase.population, after: this._cityEconomy.population },
             morale: { before: economyBase.morale, after: this._cityEconomy.morale },
@@ -13457,6 +13495,7 @@ export class GameSession implements AcademyRecordPort {
             const mine = drawBeautyShow({ season, ...beauty })?.ranking.find((r) => r.side === 'player');
             if (mine) this.noteBeautyAward(mine.generalId, mine.rank);
         }
+        this._stageRaiders = new Set(out.inputs.flatMap((e) => (e.kind === 'war' && e.targetNationId === PLAYER_LORD_ID && e.nationId ? [e.nationId] : [])));
         const done = finishWorldStageSeason(season, out.save, this._pushWorldEvents(out.inputs));
         this._worldStage = done.save;
         // 三國日報天下大勢段：本季事件交給日報輪流報（DailyWorldNews）

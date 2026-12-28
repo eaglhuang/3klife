@@ -51,6 +51,8 @@ export interface IntelShopPort {
     /** 扣銀兩；不足回 false */
     pay: (amount: number) => Promise<boolean>;
     save: () => WorldStageSave;
+    /** 下一季會向玩家宣戰的諸侯；沒給＝只看天下大勢 */
+    raiders?: () => ReadonlySet<string>;
     /** 下一季序號 */
     nextSeason: () => number;
     locale: () => string;
@@ -145,7 +147,7 @@ export async function purchaseIntel(
     // 買過更高或同一檔：免費重看
     if (memo && (!offer || offer.due <= 0)) return { ok: true, lines: memo.lines };
     const result = buyIntel({
-        nationId, tierId, wallet: { spend: () => true }, nextSeason: port.nextSeason(), nations, nationNames: names, save: port.save(),
+        nationId, tierId, wallet: { spend: () => true }, nextSeason: port.nextSeason(), nations, nationNames: names, save: port.save(), ...(port.raiders ? { raiders: port.raiders() } : {}),
     });
     if (!offer || !result.ok) return { ok: false, reason: 'unavailable' };
     // 補差額卻沒有比已知多就不收錢

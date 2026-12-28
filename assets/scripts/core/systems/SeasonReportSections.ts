@@ -75,6 +75,8 @@ export interface SeasonReportInput {
     idleLines?: readonly string[];
     /** 軍師本季回報的情報量（抓俘虜關閉時）；0 或沒有時省略 */
     advisorIntel?: number;
+    /** 本季見分曉的假消息 */
+    rumorLines?: readonly string[];
     /** 武將上班紀事，一人一行（GeneralWorkStory）；沒有時省略 */
     workLines?: readonly string[];
     population: { before: number; after: number };
@@ -149,7 +151,7 @@ export function buildPopulationLines(input: Pick<SeasonReportInput, 'population'
 /** 組季報區段；沒內容的區段不列入回傳。順序固定：本季行動、人口與民心、武將心聲。 */
 export function buildSeasonReportSections(input: SeasonReportInput): SeasonReportSection[] {
     const sections: SeasonReportSection[] = [];
-    const actions = buildActionLines(input);
+    const actions = [...(input.rumorLines ?? []), ...buildActionLines(input)];
     if (actions.length > 0) sections.push({ id: 'actions', title: '本季行動', lines: actions });
     const population = buildPopulationLines(input);
     if (population.length > 0) sections.push({ id: 'population', title: '人口與民心', lines: population });

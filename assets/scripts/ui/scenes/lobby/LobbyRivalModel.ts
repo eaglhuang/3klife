@@ -142,6 +142,7 @@ function intelPortOf(s: () => GameSession): IntelShopPort {
         pay: async (amount) => (await services().api.cmd('wallet.spend', { currency: 'silver', amount, reason: 'INTEL' })).ok,
         save: () => s().worldStageSave,
         nextSeason: () => s().nextSeasonIndex,
+        raiders: () => s().previewLordRaiders(),
         locale: () => services().i18n.locale,
     };
 }

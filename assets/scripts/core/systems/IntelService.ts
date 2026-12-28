@@ -89,6 +89,8 @@ export interface IntelPreviewInput {
     readonly nationNames?: Readonly<Record<string, string>>;
     readonly save: WorldStageSave;
     readonly data?: WorldStageData;
+    /** 下一季會向玩家宣戰的諸侯（GameSession.previewLordRaiders） */
+    readonly raiders?: ReadonlySet<string>;
 }
 
 export const INTEL_PLAYER_ID = 'player';
@@ -145,13 +147,17 @@ export function loadIntelPurchase(): IntelPurchaseData {
 
 /** 下一季的預演事件（只讀：不改輸入、不套效果、不動 RNG 流以外的狀態）；種子與 GameSession 的季結算一致（未傳種子 = 0） */
 export function previewNextSeason(input: IntelPreviewInput): readonly WorldEventInput[] {
-    return directWorldStage({
+    const events: readonly WorldEventInput[] = directWorldStage({
         season: input.nextSeason,
         nations: input.nations,
         ...(input.nationNames ? { nationNames: input.nationNames } : {}),
         save: input.save,
         ...(input.data ? { data: input.data } : {}),
     }).events;
+    // 諸侯 AI 要宣戰的也算「下一季的動作」；天下大勢已經有同一件就不重複
+    const declaring = Array.from(input.raiders ?? []).filter((id) => !events.some((e) => e.nationId === id && e.kind === 'war' && e.targetNationId === INTEL_PLAYER_ID));
+    return declaring.length === 0 ? events : events.concat(declaring.map((nationId): WorldEventInput => (
+        { season: input.nextSeason, kind: 'war', source: 'ai', nationId, targetNationId: INTEL_PLAYER_ID, message: '' })));
 }
 
 /** 固定的「說不準」判定：同季同國同檔每次結果相同，重買不會洗出新結果 */
