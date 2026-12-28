@@ -29,8 +29,6 @@ export const NOTICE_CAPTION_STEADY_KEY = `${K}caption.steady_looks` as const;
 export const NOTICE_AGE_UNKNOWN_KEY = `${K}age.unknown_age` as const;
 /** 退役教官年齡欄：{n} 歲 */
 export const NOTICE_AGE_YEARS_KEY = `${K}age.years` as const;
-/** 退役教官年事已高標記 */
-export const NOTICE_NEAR_OLD_KEY = `${K}badge.near_old` as const;
 /** 按鈕：請這位來（每張人選卡上） */
 export const NOTICE_BTN_PICK_KEY = `${K}btn.pick` as const;
 /** 按鈕：先請代課 */
@@ -46,7 +44,6 @@ export const ACADEMY_REPLACEMENT_NOTICE_FALLBACK_ZH_TW: Readonly<Record<string, 
     [NOTICE_CAPTION_STEADY_KEY]: '容貌如昔',
     [NOTICE_AGE_UNKNOWN_KEY]: '年歲不詳',
     [NOTICE_AGE_YEARS_KEY]: '{n} 歲',
-    [NOTICE_NEAR_OLD_KEY]: '年事已高',
     [NOTICE_BTN_PICK_KEY]: '請這位來',
     [NOTICE_BTN_SUBSTITUTE_KEY]: '先請代課',
     [NOTICE_BTN_DEFER_KEY]: '晚點再說',
@@ -85,8 +82,6 @@ export interface NoticeCandidateCard {
     readonly age: NoticeAge;
     /** 退役教官的專長（原字串）；轉蛋卡為 null */
     readonly specialty: string | null;
-    /** 年事已高標記：只有退役教官且 isNearOld 為真 */
-    readonly nearOldBadge: NoticeText | null;
     readonly pickButton: NoticeButton;
 }
 
@@ -125,7 +120,6 @@ function cardOf(t: ReplacementTeacher): NoticeCandidateCard {
             caption: t.captionMark === REPLACEMENT_CAPTION_MARK_STEADY ? textOf(NOTICE_CAPTION_STEADY_KEY) : null,
             age: { mark: 'unknown', text: textOf(NOTICE_AGE_UNKNOWN_KEY) },
             specialty: null,
-            nearOldBadge: null,
             pickButton,
         };
     }
@@ -135,7 +129,6 @@ function cardOf(t: ReplacementTeacher): NoticeCandidateCard {
         caption: null,
         age: { mark: 'years', years: t.age, text: textOf(NOTICE_AGE_YEARS_KEY, { n: t.age }) },
         specialty: t.specialty,
-        nearOldBadge: t.isNearOld ? textOf(NOTICE_NEAR_OLD_KEY) : null,
         pickButton,
     };
 }

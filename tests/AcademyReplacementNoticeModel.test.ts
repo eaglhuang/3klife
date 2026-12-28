@@ -1,6 +1,6 @@
 /**
  * 學府先生離開告示 view-model 測試（AcademyReplacementNoticeModel）。
- * 涵蓋：轉蛋教官卡（容貌如昔、年歲不詳）、退役教官年事已高標記、沒有人選的代課提示與按鈕、
+ * 涵蓋：轉蛋教官卡（容貌如昔、年歲不詳）、退役教官只顯示年紀（不標年事已高）、沒有人選的代課提示與按鈕、
  * 人選最多 3 張且順序與 Teacher 一致、告示開關與紅點、說明文字不解釋原因。
  * 純邏輯，不依賴 cc。
  */
@@ -28,7 +28,6 @@ import {
     NOTICE_AGE_UNKNOWN_KEY,
     NOTICE_CAPTION_STEADY_KEY,
     NOTICE_HINT_SUBSTITUTE_KEY,
-    NOTICE_NEAR_OLD_KEY,
     NOTICE_TITLE_KEY,
     type AcademyReplacementNoticeView,
     type NoticeButton,
@@ -81,24 +80,32 @@ export function createAcademyReplacementNoticeModelSuite(): TestSuite {
         assert.equals(NOTICE_AGE_UNKNOWN_KEY, card.age.text.key);
         assert.equals('年歲不詳', card.age.text.fallback);
         assert.equals(REPLACEMENT_AGE_MARK_UNKNOWN, 'unknown_age');
-        assert.equals(null, card.nearOldBadge, '轉蛋卡不應有年事已高');
         assert.equals(null, card.specialty);
     });
 
-    suite.test('退役教官 isNearOld 為真：標「年事已高」；為假：沒有此標記，並照寫年紀', () => {
+    suite.test('退役教官不標年事已高：60 歲只顯示年紀，卡上與文字都不出現該標記', () => {
         const old = viewOf(stateWith([retired('R-OLD', 60)])).cards[0];
         assert.equals('retired_general', old.kind);
-        assert.isTrue(old.nearOldBadge !== null, '60 歲應標年事已高');
-        assert.equals(NOTICE_NEAR_OLD_KEY, old.nearOldBadge!.key);
-        assert.equals('年事已高', old.nearOldBadge!.fallback);
         assert.equals('years', old.age.mark);
         assert.equals(60, (old.age as { years: number }).years);
         assert.equals('60 歲', old.age.text.fallback);
         assert.equals('文', old.specialty);
+        assert.equals(false, 'nearOldBadge' in old, '卡片不應有年事已高欄位');
+        assert.notContains(JSON.stringify(old), '年事已高', '卡片資料不應含「年事已高」');
 
         const young = viewOf(stateWith([retired('R-YOUNG', 40)])).cards[0];
-        assert.equals(null, young.nearOldBadge, '40 歲不應標年事已高');
         assert.equals('40 歲', young.age.text.fallback);
+    });
+
+    suite.test('年事已高文字不出現在畫面資料與預設文字表中', () => {
+        const views = [
+            viewOf(stateWith([gacha('G-1'), retired('R-OLD', 60), retired('R-OLD2', 70)])),
+            viewOf(stateWith([retired('R-OLD', 60)])),
+        ];
+        for (const v of views) assert.notContains(JSON.stringify(v), '年事已高', '畫面資料不應含「年事已高」');
+        for (const value of Object.values(ACADEMY_REPLACEMENT_NOTICE_FALLBACK_ZH_TW)) {
+            assert.notContains(value, '年事已高', `預設文字不應含「年事已高」：${value}`);
+        }
     });
 
     suite.test('沒有人選：顯示代課提示 key，且下方只有「先請代課」按鈕', () => {
@@ -188,7 +195,6 @@ export function createAcademyReplacementNoticeModelSuite(): TestSuite {
             for (const c of v.cards) {
                 if (c.caption) texts.push(c.caption.fallback);
                 texts.push(c.age.text.fallback);
-                if (c.nearOldBadge) texts.push(c.nearOldBadge.fallback);
                 texts.push(c.pickButton.label.fallback);
             }
             if (v.hint) texts.push(v.hint.fallback);

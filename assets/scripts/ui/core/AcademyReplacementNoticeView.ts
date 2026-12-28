@@ -1,13 +1,13 @@
 /**
  * AcademyReplacementNoticeView — 學府先生空位告示的 Cocos 元件（只做顯示與點擊轉發）。
  *
- * 版面（已核准草圖）：宣紙木框；上方一句話；中間人選卡最多 3 張；下方「先請代課」、「晚點再說」。
+ * 版面（已核准草圖）：宣紙木框；上方一句話；中間人選卡最多 3 張；下方「先請代課」、「晚點再說」。不顯示年事已高。
  * 人選卡上有「請這位來」鈕。沒有人選時只給「先請代課」，並顯示代課提示。
  * 業務判斷全在 AcademyReplacementNoticeModel／AcademyReplacementRound；本元件不決定狀態。
  * 關閉（X 或點背景）一律當「晚點再說」處理，不會把告示吃掉。
  *
  * 子節點命名（由預製體提供；找不到就略過該欄，不報錯）：
- *   Card0..Card2：每張人選卡；卡內 Caption、Age、Specialty、NearOld（Label）、PickButton（Node）
+ *   Card0..Card2：每張人選卡；卡內 Caption、Age、Specialty（Label）、PickButton（Node）
  * 預製體尚未製作前，本元件只提供 render／hide 介面，不會自行出現在畫面上。
  */
 import { _decorator, Component, Label, Node } from 'cc';
@@ -56,8 +56,6 @@ export class AcademyReplacementNoticeView extends Component {
             this._setLabel(slot.getChildByName('Age')?.getComponent(Label) ?? null, card.age.text);
             const specialty = slot.getChildByName('Specialty')?.getComponent(Label) ?? null;
             if (specialty) specialty.string = card.specialty ?? '';
-            this._setLabel(slot.getChildByName('NearOld')?.getComponent(Label) ?? null, card.nearOldBadge);
-            this._setVisible(slot.getChildByName('NearOld'), card.nearOldBadge !== null);
         }
 
         const hasSubstitute = view.bottomButtons.some((b) => b.action === 'SUBSTITUTE');

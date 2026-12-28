@@ -1,11 +1,10 @@
 {
   "task": "academy-replacement-notice-1230",
   "requests": [
-    { "key": "ui.academy.replacement_notice.title", "zhTW": "{name} 已老死，學府出缺一位教官。", "screen": "academy-replacement-notice", "maxWidth": 40, "note": "{name} 是離任教官名字；上方一句話，只寫老死這個原因" },
+    { "key": "ui.academy.replacement_notice.title", "zhTW": "先生的位子空出來了", "screen": "academy-replacement-notice", "maxWidth": 40, "note": "上方一句話；只說位子空了，不寫原因（不寫老死、去世、退役）" },
     { "key": "ui.academy.replacement_notice.caption.steady_looks", "zhTW": "容貌如昔", "screen": "academy-replacement-notice", "maxWidth": 10, "note": "轉蛋教官卡小字；不寫說明" },
     { "key": "ui.academy.replacement_notice.age.unknown_age", "zhTW": "年歲不詳", "screen": "academy-replacement-notice", "maxWidth": 8, "note": "轉蛋教官卡年齡欄；不顯示數字、不留白" },
     { "key": "ui.academy.replacement_notice.age.years", "zhTW": "{n} 歲", "screen": "academy-replacement-notice", "maxWidth": 8, "note": "退役教官年齡欄；{n} 是年紀" },
-    { "key": "ui.academy.replacement_notice.badge.near_old", "zhTW": "年事已高", "screen": "academy-replacement-notice", "maxWidth": 8, "note": "退役教官 isNearOld 為真時的標記" },
     { "key": "ui.academy.replacement_notice.btn.pick", "zhTW": "請這位來", "screen": "academy-replacement-notice", "maxWidth": 8, "note": "每張人選卡上的按鈕" },
     { "key": "ui.academy.replacement_notice.btn.substitute", "zhTW": "先請代課", "screen": "academy-replacement-notice", "maxWidth": 8, "note": "下方主按鈕；沒有人選時唯一的按鈕" },
     { "key": "ui.academy.replacement_notice.btn.defer", "zhTW": "晚點再說", "screen": "academy-replacement-notice", "maxWidth": 8, "note": "下方小字連結" },
