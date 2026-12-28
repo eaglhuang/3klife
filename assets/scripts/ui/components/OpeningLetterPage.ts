@@ -8,7 +8,24 @@ import { mountUiButton } from '../kit/UiButton';
 import { uiInk, uiLabel, uiMaterial, uiNode, uiPx, uiScroll, uiScrollSize, uiWrite } from '../kit/UiKitNodes';
 import { mountUiPopup } from '../kit/UiPopup';
 
-export interface OpeningLetterPageText { title: string; body: string; button: string }
+/**
+ * 讀信頁文字與選用參數。
+ * - reply 不傳：畫面與舊版完全相同（只有確認鈕）。
+ * - reply 有傳：底部先顯示選項鈕；選了之後，回應一行接在信文後面，再顯示確認鈕（BtnCloseOpeningLetter）。
+ * - paper：信箋樣式 key（占位，例如 'plum_petal_b'）。不傳＝現有底圖不變。
+ *   信箋規則（貼圖之後才套用）：整張圖等比顯示；字區放中間留白；字多就讓內文捲動，不拉長紙；不做三段拉伸。
+ *   本輪還沒有貼圖，paper 只是資料欄位，不改畫面。
+ */
+export interface OpeningLetterPageText {
+    title: string;
+    body: string;
+    button: string;
+    reply?: {
+        options: readonly { id: string; label: string }[];
+        responseOf: (id: string) => string | null;
+    };
+    paper?: string;
+}
 
 export interface OpeningLetterPageHandle {
     /** 整頁節點：宿主重排開場層序時要排在開信宿主之上 */
@@ -22,6 +39,9 @@ export function mountOpeningLetterPage(parent: Node, text: OpeningLetterPageText
     let body: Node | null = null;
     let width = 0;
     let height = 0;
+    // 回一句狀態：只存在這一次開信的畫面裡，不寫存檔
+    let replied = false;
+    let replyLine = '';
     const draw = (): void => {
         if (width <= 0 || !body) return;
         body.destroyAllChildren();
@@ -33,6 +53,8 @@ export function mountOpeningLetterPage(parent: Node, text: OpeningLetterPageText
         const available = Math.max(0, height - buttonH - gap);
         const list = uiScroll(body, 'LetterScroll');
         const paragraphs = splitLetterParagraphs(text.body);
+        const reply = text.reply;
+        if (reply && replied && replyLine.length > 0) paragraphs.push(replyLine);
         const textH = uiPx(openingLetterTextHeight(paragraphs, w / uiPx(1), estimateTextWidth));
         const label = uiLabel(list.content, 'LetterBody');
         uiWrite(label, paragraphs.join('\n\n'), { x: 0, y: -textH / 2, w, h: textH }, OPENING_LETTER_PAGE.body, true);
@@ -52,12 +74,31 @@ export function mountOpeningLetterPage(parent: Node, text: OpeningLetterPageText
             uiInk(more, uiMaterial(body), false);
         }
 
+        const bottomY = -height / 2 + buttonH / 2;
+        if (reply && !replied) {
+            // 選項鈕平分底部一列
+            const n = Math.max(1, reply.options.length);
+            const optionW = (w - gap * (n - 1)) / n;
+            reply.options.forEach((option, i) => {
+                const x = -w / 2 + optionW / 2 + i * (optionW + gap);
+                const pick = mountUiButton(body!, { id: `openingLetter.reply.${option.id}`, role: 'secondary', text: { literal: option.label } }, (event) => {
+                    if (event.type !== 'press') return;
+                    replied = true;
+                    replyLine = reply.responseOf(option.id) ?? '';
+                    draw();
+                });
+                pick.node.name = `BtnOpeningLetterReply_${option.id}`;
+                pick.place(x, bottomY, optionW, buttonH);
+            });
+            return;
+        }
+
         const button = mountUiButton(body, { id: 'openingLetter.close', role: 'primary', text: { literal: text.button } }, (event) => {
             if (event.type === 'press') onClose();
         });
         // 自動測試靠這個名字點
         button.node.name = 'BtnCloseOpeningLetter';
-        button.place(0, -height / 2 + buttonH / 2, w, buttonH);
+        button.place(0, bottomY, w, buttonH);
     };
     const popup = mountUiPopup(parent, { key: 'openingLetter', size: 'full', title: { literal: text.title }, titleCss: OPENING_LETTER_PAGE.title, close: { corner: false, mask: false }, back: false }, (event) => {
         if (event.type === 'relayout') { width = event.width; height = event.height; draw(); }

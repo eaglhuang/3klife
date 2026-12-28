@@ -64,7 +64,7 @@ import { SceneLoadProgress, sceneLoadState } from '../../shared/SceneLoadProgres
 import { LobbyMountScheduler, normalizeLobbyMountConfig, type LobbyMountConfig, type LobbyMountEntry, type LobbyMountEnv } from '../core/LobbyMountScheduler';
 // @spec-source → 見 docs/cross-reference-index.md
 import { openingLetterBodyWithFunLine } from '../../core/systems/FunLineLibrary';
-import { firstYearOpeningLetterBody } from '../../core/systems/OpeningLetter';
+import { firstYearOpeningLetterBody, LETTER_REPLY_OPTIONS, letterReplyResponseOf } from '../../core/systems/OpeningLetter';
 import { placeTutorialTarget } from '../core/OnboardingTargetHighlight';
 import { dressOnboardingCard, moveOnboardingCardClear } from '../core/OnboardingCardSkin';
 import { PRISONER_PLATES, QUICK_SORTIE_PLATES, SCOUT_PLATES } from '../core/BattlePopupMaterialPlan';
@@ -204,6 +204,7 @@ import { YearReportController } from '../core/YearReportController';
 import { reflowMarriageProposal } from '../components/MarriageProposalReflow';
 import { LobbyWindowQueue } from '../../core/systems/LobbyWindowQueue';
 import { mountOpeningLetterPage } from '../components/OpeningLetterPage';
+import type { OpeningLetterPageHandle } from '../components/OpeningLetterPage';
 import { seasonWrapOf } from '../../core/systems/SeasonWrapFill';
 import { LobbySeasonWrap, seasonWrapSettleOf, type SeasonWrapAdvanceResult } from './lobby/LobbySeasonWrap';
 import { mountSeasonWrapPage } from '../season-wrap/SeasonWrapPage';
@@ -481,6 +482,11 @@ import { INITIAL_SHOWCASE_ENTRIES, youthShowcaseEntries, type InitialShowcaseEnt
 import { isFirstYearReworkOn } from '../../core/systems/FirstYearFlow';
 import { recruitLinePath } from '../../core/dialogue/RecruitLineService';
 import { isFirstYearPopupCapOn, lobbyPopupBudget } from '../../core/systems/LobbyAutoPopupBudget';
+import { INVITE_VENUE_ID, inviteModelOfHeroine, inviteVisibleFromStory, invitePopupOpen, OPENING_STORY_STAGE_ID, openingHeroineOf, openingSeenId, openingStoryFlagged, shouldClearInviteVisitAfterAdvance } from '../../core/systems/OpeningStory';
+import { letterHintVisible, letterLineFor, nextAfterInviteClosed, nextAfterLobbySync, openingLetterFlagged } from '../../core/systems/OpeningStory';
+import { shouldClearInviteRoute } from '../../core/systems/OpeningTofuCompletion';
+import { openingInviteVisit, openOpeningInviteCard, relayoutOpeningInviteCard, resetOpeningInviteVisit } from '../life/cocos/OpeningInviteCard';
+import { openOpeningLetterHintCard, relayoutOpeningLetterHintCard } from '../life/cocos/OpeningLetterHintCard';
 import { createNewPlayerOpeningFlow, INTRO_PANELS, OPENING_INTRO_DONE, SHOWCASE_DONE_EVENT, shouldMountOpeningFirst, introPanelsFor } from '../../core/systems/NewPlayerOpening';
 import { OPENING_BEAUTY_POOL_ID, openingBeautyCandidates } from '../../core/systems/OpeningBeauty';
 import type { OpeningFlowController } from '../../core/systems/OpeningFlowController';
@@ -1394,6 +1400,10 @@ export class LobbyScene extends Component {
         // 轉向重載不重播進場彈窗（日報、季報、開場商品）；仍可從 ☰ 開
         this._fromRotate = consumeOrientationReload();
         if (!this._fromRotate) clearHeldOpeningNotices();
+        // 邀約本次記憶（跳過、已收過）：每次進大廳（戰後、季推進、重開）清回空白；轉向重載不清
+        if (!this._fromRotate) resetOpeningInviteVisit();
+        // 有你的信小卡：本次大廳收掉（稍後）就不再掛；每次進大廳清回未收（不存檔）
+        if (!this._fromRotate) this._letterHintDismissed = false;
         const mounts: Array<() => Promise<void>> = [
             () => this._mountCityLayer(),
             () => this._mountLobbyBackdrop(),
@@ -7838,6 +7848,110 @@ export class LobbyScene extends Component {
 
     private _unificationOpen = false;
 
+    /** 開場邀約小卡（PROG-2-12792）：旗標開、進到「邀約」那一步、還沒關過才掛；掛上後只重排，不重建 */
+    private _syncOpeningInvite(): void {
+        this._syncOpeningInviteRoute();
+        if (!openingStoryFlagged()) return;
+        this._syncPlaceholderUpgrade();
+        if (this._inviteNode?.isValid) { relayoutOpeningInviteCard(this._inviteNode); return; }
+        const s = services().session;
+        const visit = openingInviteVisit();
+        // 本次已收過（關或跳過）不再掛；掛不掛的規則只在 inviteVisibleFromStory 一處
+        if (visit.settled || !inviteVisibleFromStory(s.openingSeenDict(), visit.skipped)) return;
+        const ev = s.nextOpeningStoryEvent();
+        if (ev?.step !== 'invite') return;
+        if (this._windows.hold('opening_invite', () => this._syncOpeningInvite())) return;
+        const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node;
+        if (!canvas?.isValid) return;
+        const outcome = s.clearedStageIds.includes(OPENING_STORY_STAGE_ID) ? 'rescued' : 'escaped';
+        this._inviteNode = openOpeningInviteCard(
+            canvas,
+            inviteModelOfHeroine(ev.heroineId, outcome, INVITE_VENUE_ID),
+            () => { this._inviteNode = null; this._afterInviteClosed(); },
+        );
+    }
+
+    /** 殘留進店路線清除（PM 裁定）：街道曾開又關、且沒做完豆腐 → 清路線。街道還在載入（沒開過）不清；旗標關不跑 */
+    private _syncOpeningInviteRoute(): void {
+        if (!openingLetterFlagged()) return;
+        const s = services().session;
+        const streetOpenNow = this._overlayChildren().some((c) => c.activeInHierarchy && c.name === STREET_LAYER_NODE);
+        s.observeOpeningStreetOpen(streetOpenNow);
+        if (shouldClearInviteRoute({ routeSet: s.openingInviteRouteSet(), streetOpenedSinceSet: s.openingStreetOpenedSinceSet(), streetOpenNow })) s.clearOpeningInviteRoute();
+    }
+
+    /** 開場邀約小卡的根節點；跳過、關閉或完成時由卡片清回 null（卡已 destroy，_openWindowIds 就不再佔格） */
+    private _inviteNode: Node | null = null;
+
+    /** 占位城市升級（路徑 2b）：大廳同步時，邀約已完成（OPENING_inviteDone）且還沒升級 → 寫 OPENING_upgrade。街道層開著時不寫（只在回大廳） */
+    private _syncPlaceholderUpgrade(): void {
+        if (!openingLetterFlagged()) return;
+        if (this._overlayChildren().some((c) => c.activeInHierarchy && c.name === STREET_LAYER_NODE)) return;
+        const s = services().session;
+        // 占位：只寫 seen 鍵，沒有升級全屏；之後換成天下大地圖的城市升級
+        if (nextAfterLobbySync(s.openingSeenDict(), true) === 'placeholder_upgrade') void s.markOpeningStorySeen(openingSeenId('upgrade'));
+    }
+
+    /** 占位城市升級（路徑 2a）：邀約在大廳被跳過、卡收掉之後寫；前往（進街）不寫。旗標開才跑 */
+    private _afterInviteClosed(): void {
+        if (!openingLetterFlagged()) return;
+        const s = services().session;
+        // 占位：只寫 seen 鍵，沒有升級全屏；之後換成天下大地圖的城市升級
+        if (nextAfterInviteClosed(s.openingSeenDict(), true, openingInviteVisit().skipped) === 'placeholder_upgrade') {
+            void s.markOpeningStorySeen(openingSeenId('upgrade'));
+        }
+    }
+
+    /** 有你的信小卡（PROG-2-12794）：非模態，只在 letterHintVisible 為真時掛；不進 hold 佇列，也不擋推進一季與前往 */
+    private _syncOpeningLetterHint(): void {
+        if (!openingLetterFlagged()) return;
+        // 自己的 id 不算擋住自己（blocked 已排除）；讀信頁開著也不掛
+        const pageOpen = this._letterPageHandle !== null;
+        const otherOpen = this._windows.blocked('opening_letter_hint') || pageOpen;
+        const canOperate = this.node?.isValid === true && this.node.active;
+        const visible = !this._letterHintDismissed && letterHintVisible(services().session.openingSeenDict(), true, otherOpen, canOperate);
+        const shown = this._letterHintNode?.isValid === true;
+        if (!visible) {
+            if (shown) this._letterHintNode!.destroy();
+            this._letterHintNode = null;
+            return;
+        }
+        if (shown) { relayoutOpeningLetterHintCard(this._letterHintNode!); return; }
+        const canvas = this.node.scene?.getComponentInChildren(Canvas)?.node;
+        if (!canvas?.isValid) return;
+        this._letterHintNode = openOpeningLetterHintCard(canvas, {
+            onOpen: () => this._openOpeningLetter(),
+            onClose: () => { this._letterHintDismissed = true; },
+        });
+    }
+
+    /** 有你的信小卡的根節點（卡自己收掉時 isValid 為 false）；只在可見時佔 _openWindowIds 的 opening_letter_hint */
+    private _letterHintNode: Node | null = null;
+    /** 本次大廳已按「稍後」收掉（不存檔；每次進大廳清回 false） */
+    private _letterHintDismissed = false;
+    /** 讀信頁（占位信文＋回一句選項）開著時的句柄；關閉時記 OPENING_letterRead */
+    private _letterPageHandle: OpeningLetterPageHandle | null = null;
+
+    /** 點「有你的信」：開讀信頁。信文與選項都是占位；關閉（不論有沒有選回一句）記 OPENING_letterRead */
+    private _openOpeningLetter(): void {
+        if (this._letterPageHandle !== null || !this.node?.isValid) return;
+        const s = services().session;
+        const heroineId = openingHeroineOf(s.clanUuid);
+        const name = this._roster.getAll().find((g) => g.id === heroineId)?.name ?? '';
+        this._letterPageHandle = mountOpeningLetterPage(this.node, {
+            title: name ? `${name}的來信` : '來信',
+            body: letterLineFor(heroineId),
+            button: services().i18n.tr('ui.opening.letter.close', '收下'),
+            reply: { options: LETTER_REPLY_OPTIONS, responseOf: letterReplyResponseOf },
+            // 占位信箋樣式（貼圖之後才套用）
+            paper: 'plum_petal_b',
+        }, () => {
+            this._letterPageHandle?.destroy();
+            this._letterPageHandle = null;
+            void s.markOpeningLetterRead();
+        });
+    }
+
     private _openWindowIds(): string[] {
         if (!this.node?.isValid) return [];
         const hosts: ReadonlyArray<readonly [string, { node: Node } | null | undefined]> = [
@@ -7855,6 +7969,9 @@ export class LobbyScene extends Component {
         if (this._lordInteractionHost?.panelVisible === true) ids.push('lord');
         if (this._childGrowthPopup?.isOpen === true) ids.push('childGrowth');
         if (this._seasonWrap.isOpen) ids.push('seasonWrap');
+        if (invitePopupOpen('shown', this._inviteNode?.isValid === true, this._inviteNode?.activeInHierarchy === true)) ids.push('opening_invite');
+        // 有你的信小卡：只在可見時佔位（非模態；收掉即釋放）
+        if (this._letterHintNode?.isValid === true && this._letterHintNode.activeInHierarchy) ids.push('opening_letter_hint');
         if (this._epiphanyCard?.asking === true) ids.push('epiphany');
         if (this._coreUx?.openDailyNode()) ids.push('daily');
         // 第一年時刻卡（歲末盤點等）開著：日報等自動窗排在它後面，不蓋上去
@@ -8238,6 +8355,8 @@ export class LobbyScene extends Component {
         this._resumeRolloverAfterEpiphany();
         this._retryLordVisit();
         this._offerIdleHint();
+        this._syncOpeningInvite();
+        this._syncOpeningLetterHint();
         const children = this._overlayChildren();
         this._syncSubpage(children);
         const panelOpen = isLobbyPanelOpen(children);
@@ -9967,6 +10086,8 @@ export class LobbyScene extends Component {
                 return grew;
             }, FAST_FORWARD_MAX_SEASONS, () => services().session.seasonGateStageId() !== null || this._isYearEndDefenseDue());
             this._fileFastForwardSheets(skipped);
+            // 快進至少推進一季才算換季成功；首季就丟（reason error、seasons 0）不清
+            this.onSeasonAdvanceSucceeded(result.seasons > 0);
             const where = result.last ? seasonText(result.last.advance.current) : seasonText(session.gameTime);
             const gate = result.reason === 'year-end-defense' ? session.seasonGateStageId() : null;
             const reason = gate
@@ -10184,6 +10305,11 @@ export class LobbyScene extends Component {
             UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] season-payroll 參數讀取失敗，本季略過發薪', error);
             return null;
         }
+    }
+
+    /** 換季推進成功的共用收尾：清本次邀約記憶（跳過旗標）。正常換季與快進換季都只走這裡 */
+    private onSeasonAdvanceSucceeded(ok: boolean): void {
+        if (shouldClearInviteVisitAfterAdvance({ ok })) resetOpeningInviteVisit();
     }
 
     /** 推進一季並府庫發薪（PROG-2-10651）：薪水扣府庫黃金與軍糧、轉蛋金不動；稅入、發薪、欠薪與警告合併成換季提示 */
@@ -10694,6 +10820,8 @@ export class LobbyScene extends Component {
             // 小報要比對換季前後的官階與名冊（PROG-2-10150）
             const newsBefore = { tier: services().session.officerState.currentTier, roster: [...services().session.roster] };
             const { advance, agingEvents, quarterlyReports, hallMissionReport, seasonReportSections, seasonIncome, storyEvents } = await this._advanceSeasonWithSalaries();
+            // 換季成功才清邀約跳過記憶（不在按鈕按下時清）；推進丟錯到不了這行。payload 無 ok 欄，成功即傳 ok: true
+            this.onSeasonAdvanceSucceeded(true);
             const died = agingEvents.filter((event) => event.type === 'died').length;
             const suffix = died > 0 ? services().i18n.tr('ui.lobby.toast.died_suffix', '（{0} 位武將離世）', String(died)) : '';
             services().event.emit('SHOW_TOAST', {

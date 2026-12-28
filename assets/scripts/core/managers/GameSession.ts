@@ -65,7 +65,8 @@ import { adaptRelationSeeds, type RelationSeedTable } from '../../shared/HeroRel
 import { lifeEnemyDeathsOfBattle, lifeKillersOfBattle } from '../systems/LifeProfileBattle';
 import { addTemplateCard, templateCardStarUpProgress } from '../systems/BloodlineFeatStages';
 import { autoDuplicateRoutes } from '../systems/FirstYearDuplicateRoutes';
-import { OPENING_STORY_STAGE_ID, nextOpeningEvent, openingActivitiesOf, openingHeroineOf, openingSeenId, openingStoryFlagged, setAbductedSource, openingFillsTownExp, openingLineVars, openingLineZh, type OpeningEvent } from '../systems/OpeningStory';
+import { INVITE_DONE_SEEN_ID, OPENING_STORY_STAGE_ID, inviteDoneFromSeen, letterReadSeenId, nextOpeningEvent, openingActivitiesOf, openingHeroineOf, openingLetterFlagged, openingSeenId, openingStoryFlagged, setAbductedSource, openingFillsTownExp, openingLineVars, openingLineZh, type OpeningEvent } from '../systems/OpeningStory';
+import { nextStreetOpenedSinceSet, shouldRecordTofuInviteDone, type InviteRoute } from '../systems/OpeningTofuCompletion';
 import type { NurtureRiteResult } from '../systems/EnrollmentRites';
 import { resolveRivalPlayerEvents } from '../systems/RivalPlayerEvents';
 import { formatNationFallen } from '../systems/RivalRulerLines';
@@ -3045,7 +3046,29 @@ export class GameSession implements AcademyRecordPort {
         // 庫存寫入不在這裡做：呼叫端經 services().api.cmd('item.grant') 寫入（共用 API 唯一寫入口）。
         const grant = planPracticeProductGrant(skillId, result.outcome);
         if (this._autoSave && this._save) this._saveQuietly();
+        this.runOpeningTofuHook(skillId);
         return { ...out, productGrant: grant.ok ? { itemId: grant.itemId, count: grant.count } : null };
+    }
+
+    /** 邀約路線（進店／街道豆腐）：大廳按前往時由 OpeningInviteCard 設定；預設 none，不寫入存檔 */
+    private _openingInviteRoute: InviteRoute = 'none';
+    public setOpeningInviteRoute(route: InviteRoute): void { this._openingInviteRoute = route; this._openingStreetOpenedSinceSet = false; }
+    /** 街道曾開過（自設路線後）；大廳同步用，不寫存檔 */
+    private _openingStreetOpenedSinceSet = false;
+    public openingInviteRouteSet(): boolean { return this._openingInviteRoute !== 'none'; }
+    public openingStreetOpenedSinceSet(): boolean { return this._openingStreetOpenedSinceSet; }
+    /** 大廳同步每次呼叫：記下街道有沒有開過（只升不降） */
+    public observeOpeningStreetOpen(streetOpenNow: boolean): void { this._openingStreetOpenedSinceSet = nextStreetOpenedSinceSet(this._openingStreetOpenedSinceSet, streetOpenNow); }
+    /** 清殘留進店／街道路線（離開街道且沒做完時由大廳同步呼叫） */
+    public clearOpeningInviteRoute(): void { this._openingInviteRoute = 'none'; this._openingStreetOpenedSinceSet = false; }
+
+    /** 第一封信旗標開：進店或街道路線的豆腐結算成功後才寫邀約完成；任何錯誤都吞掉，不影響結算 */
+    private runOpeningTofuHook(skillId: string): void {
+        if (!openingLetterFlagged()) return;
+        try {
+            const route = this._openingInviteRoute;
+            if (shouldRecordTofuInviteDone({ flagOn: true, skillId, settlementOk: true, inviteDone: this.openingInviteDone(), route })) void this.markOpeningInviteDone();
+        } catch { /* 掛鉤失敗不影響結算 */ }
     }
 
     /** 沒有對應技能的店面小玩法：與練習共用每季次數，扣到就回 true；用完回 false */
@@ -12741,6 +12764,26 @@ export class GameSession implements AcademyRecordPort {
 
     public async markOpeningStorySeen(seenId: string): Promise<void> {
         if (this._setStorySeen(seenId) && this._autoSave && this._save) await this.save();
+    }
+
+    /** 邀約按「前往」：寫入既有 seen 鍵（PROG-2-12792），讀檔後小卡不再出現 */
+    public async markOpeningInviteDone(): Promise<void> {
+        if (this._setStorySeen(INVITE_DONE_SEEN_ID, 'go') && this._autoSave && this._save) await this.save();
+    }
+
+    /** 讀完「有你的信」（PROG-2-12794）：寫既有 seen 鍵 OPENING_letterRead，之後小卡不再出現 */
+    public async markOpeningLetterRead(): Promise<void> {
+        if (this._setStorySeen(letterReadSeenId) && this._autoSave && this._save) await this.save();
+    }
+
+    /** 邀約已完成（讀存檔後的 storyMeta.seen 判定）；大廳據此不建卡 */
+    public openingInviteDone(): boolean {
+        return inviteDoneFromSeen(this._storyMeta.seen);
+    }
+
+    /** 劇情已看紀錄（唯讀；大廳邀約判定用 inviteVisibleFromStory） */
+    public openingSeenDict(): Record<string, unknown> {
+        return this._storyMeta.seen;
     }
 
     /** 試用傭兵出戰：deployedIds 內的試用傭兵寫入場數與勝場；結義或到期的傭兵不動，ongoing 不計。 */
