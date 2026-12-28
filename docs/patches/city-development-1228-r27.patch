@@ -1,0 +1,1350 @@
+diff --git a/assets/resources/data/city-exp.provisional.json b/assets/resources/data/city-exp.provisional.json
+new file mode 100644
+index 0000000000..b7ffb02cb8
+--- /dev/null
++++ b/assets/resources/data/city-exp.provisional.json
+@@ -0,0 +1,467 @@
++{
++  "schema": "city-exp.v1",
++  "provisional": true,
++  "note": "城市經驗與規模升級（全部暫定，待使用者與企劃裁決）。只在 ?cityTribute=1 下生效。經驗數值為目標節奏用的起點，不是既有數值的回寫。",
++  "scaleNames": {
++    "ruined": "殘破小鎮",
++    "small": "小城",
++    "middle": "中城",
++    "large": "大城",
++    "capital": "都城"
++  },
++  "tierToScale": {
++    "1": "small",
++    "2": "middle",
++    "3": "large",
++    "4": "large",
++    "5": "capital"
++  },
++  "legacyPopulation": {
++    "_note": "舊存檔沒有 cityDev 時，治所規模依當下人口一次推定（之後以 cityDev 為準，不再推）",
++    "ruinedBelow": 40000,
++    "middleAt": 100000,
++    "largeAt": 150000,
++    "capitalAt": 220000
++  },
++  "postCountByScale": {
++    "_note": "各規模開放的官職數（暫定）；本檔只提供給升級顯示，不改 officialPostsOfCity",
++    "ruined": 2,
++    "small": 4,
++    "middle": 7,
++    "large": 10,
++    "capital": 16
++  },
++  "steps": [
++    {
++      "from": "ruined",
++      "to": "small",
++      "exp": 30,
++      "largeType": false,
++      "primaryMin": 0,
++      "secondaryMin": 0,
++      "note": "首城前幾次活動即可達成（約 4 次玩家親自內政或出巡）"
++    },
++    {
++      "from": "small",
++      "to": "middle",
++      "exp": 270,
++      "largeType": false,
++      "primaryMin": 0,
++      "secondaryMin": 0,
++      "note": "只看經驗"
++    },
++    {
++      "from": "middle",
++      "to": "large",
++      "exp": 700,
++      "largeType": true,
++      "primaryMin": 0,
++      "secondaryMin": 0,
++      "note": "經驗加上所選大城類型的主產業值（primaryMin 依各類型 middleMin）"
++    },
++    {
++      "from": "large",
++      "to": "capital",
++      "exp": 1400,
++      "largeType": false,
++      "primaryMin": 80,
++      "secondaryMin": 60,
++      "note": "經驗加上類型主產業（較高）與另一項產業"
++    }
++  ],
++  "activities": [
++    {
++      "id": "dom_farming",
++      "actor": "general",
++      "label": "內政・農耕",
++      "source": "DomesticTasks.ts:22 farming",
++      "exp": 4,
++      "playerExp": 8,
++      "cap": 24,
++      "repeatMul": [
++        1,
++        0.5,
++        0.25
++      ]
++    },
++    {
++      "id": "dom_commerce",
++      "actor": "general",
++      "label": "內政・商業",
++      "source": "DomesticTasks.ts:22 commerce",
++      "exp": 4,
++      "playerExp": 8,
++      "cap": 24,
++      "repeatMul": [
++        1,
++        0.5,
++        0.25
++      ]
++    },
++    {
++      "id": "dom_diplomacy",
++      "actor": "general",
++      "label": "內政・外交",
++      "source": "DomesticTasks.ts:22 diplomacy",
++      "exp": 3,
++      "playerExp": 6,
++      "cap": 18,
++      "repeatMul": [
++        1,
++        0.5,
++        0.25
++      ]
++    },
++    {
++      "id": "dom_arms",
++      "actor": "general",
++      "label": "內政・軍備",
++      "source": "DomesticTasks.ts:22 arms",
++      "exp": 3,
++      "playerExp": 6,
++      "cap": 18,
++      "repeatMul": [
++        1,
++        0.5,
++        0.25
++      ]
++    },
++    {
++      "id": "dom_scouting",
++      "actor": "general",
++      "label": "內政・偵查",
++      "source": "DomesticTasks.ts:22 scouting",
++      "exp": 2,
++      "playerExp": 4,
++      "cap": 12,
++      "repeatMul": [
++        1,
++        0.5,
++        0.25
++      ]
++    },
++    {
++      "id": "outing_general",
++      "actor": "general",
++      "label": "武將出巡",
++      "source": "LobbyScene.ts:3193 commitOutingMorale（出巡結果）",
++      "exp": 3,
++      "playerExp": 6,
++      "cap": 18,
++      "repeatMul": [
++        1,
++        0.5
++      ]
++    },
++    {
++      "id": "season_product",
++      "actor": "general",
++      "label": "武將季末成品",
++      "source": "GeneralProductSeason.ts:75 planGeneralSeasonProducts",
++      "exp": 2,
++      "playerExp": 4,
++      "cap": 12,
++      "repeatMul": [
++        1
++      ]
++    },
++    {
++      "id": "outing_morale",
++      "actor": "citizen",
++      "label": "出巡民心",
++      "source": "CityEconomy.ts:131 applyOutingMoraleToEconomy",
++      "exp": 3,
++      "playerExp": 6,
++      "cap": 12,
++      "repeatMul": [
++        1,
++        0.5
++      ]
++    },
++    {
++      "id": "pop_growth",
++      "actor": "citizen",
++      "label": "季末人口成長",
++      "source": "CityEconomy.ts:83 advancePopulation（GameSession.ts:10415）",
++      "exp": 2,
++      "playerExp": 2,
++      "cap": 8,
++      "repeatMul": [
++        1
++      ]
++    },
++    {
++      "id": "market_sale",
++      "actor": "merchant",
++      "label": "市集售出",
++      "source": "GameSession.ts:1579 settleBoardListings",
++      "exp": 3,
++      "playerExp": 6,
++      "cap": 18,
++      "repeatMul": [
++        1,
++        0.5,
++        0.25
++      ]
++    },
++    {
++      "id": "caravan_trade",
++      "actor": "merchant",
++      "label": "商隊互市",
++      "source": "GameSession.ts:6692 tradeWithRival",
++      "exp": 4,
++      "playerExp": 8,
++      "cap": 16,
++      "repeatMul": [
++        1,
++        0.5
++      ]
++    },
++    {
++      "id": "life_market",
++      "actor": "merchant",
++      "label": "生活圈市場買賣",
++      "source": "LifeMarketRunner.ts runLifeMarketSlot；GeneralTradeDecision.ts",
++      "exp": 1,
++      "playerExp": 2,
++      "cap": 6,
++      "repeatMul": [
++        1,
++        0.5,
++        0.25
++      ]
++    },
++    {
++      "id": "locals_tax",
++      "actor": "locals",
++      "label": "當地季末上繳",
++      "source": "CityTribute.ts:228 cityTributeRowOf",
++      "exp": 2,
++      "playerExp": 2,
++      "cap": 8,
++      "repeatMul": [
++        1
++      ]
++    },
++    {
++      "id": "locals_pop",
++      "actor": "locals",
++      "label": "當地人口成長",
++      "source": "CityEconomy.ts:83 advancePopulation",
++      "exp": 2,
++      "playerExp": 2,
++      "cap": 8,
++      "repeatMul": [
++        1
++      ]
++    },
++    {
++      "id": "locals_admin",
++      "actor": "locals",
++      "label": "當地官吏代管",
++      "source": "OfficerPostSuggest.ts localClerkFit（OFFICIAL_NUMBERS）",
++      "exp": 2,
++      "playerExp": 2,
++      "cap": 8,
++      "repeatMul": [
++        1
++      ]
++    }
++  ],
++  "largeTypes": [
++    {
++      "id": "commerce",
++      "label": "商業",
++      "primary": "commerce",
++      "secondary": "catering",
++      "middleMin": 60,
++      "products": [
++        {
++          "id": "good_trading",
++          "name": "商路契書"
++        },
++        {
++          "id": "good_street_stall",
++          "name": "市集貨箱"
++        },
++        {
++          "id": "good_appraisal",
++          "name": "鑑寶放大鏡"
++        }
++      ],
++      "effects": [
++        {
++          "id": "salePrice",
++          "text": "市集售價提高（數值另訂）"
++        },
++        {
++          "id": "caravan",
++          "text": "商隊互市的收益與可派次數增加（數值另訂）"
++        }
++      ],
++      "source": "使用者指定"
++    },
++    {
++      "id": "industry",
++      "label": "工業",
++      "primary": "tool",
++      "secondary": "construction",
++      "middleMin": 60,
++      "products": [
++        {
++          "id": "good_rope",
++          "name": "結實麻繩"
++        },
++        {
++          "id": "good_carpentry",
++          "name": "軍用木件"
++        },
++        {
++          "id": "good_pottery",
++          "name": "精陶酒甕"
++        }
++      ],
++      "effects": [
++        {
++          "id": "processed",
++          "text": "產出加工品（繩索、木件、陶器），同樣原料換成加工品"
++        },
++        {
++          "id": "unlock",
++          "text": "解鎖一項工坊建造（內容另訂）"
++        }
++      ],
++      "source": "使用者指定"
++    },
++    {
++      "id": "farm",
++      "label": "農業",
++      "primary": "soil",
++      "secondary": "population",
++      "middleMin": 65,
++      "products": [
++        {
++          "id": "good_farming",
++          "name": "時蔬糧包"
++        },
++        {
++          "id": "good_pickling",
++          "name": "軍用醃菜"
++        },
++        {
++          "id": "good_beekeeping",
++          "name": "純淨蜂蜜"
++        }
++      ],
++      "effects": [
++        {
++          "id": "grain",
++          "text": "糧草產出提高（文字，數值另訂）"
++        },
++        {
++          "id": "storage",
++          "text": "糧倉上限提高（文字，數值另訂）"
++        }
++      ],
++      "source": "提案"
++    },
++    {
++      "id": "fishery",
++      "label": "漁業",
++      "primary": "fishing",
++      "secondary": "catering",
++      "middleMin": 50,
++      "products": [
++        {
++          "id": "good_fishing",
++          "name": "鮮魚肉"
++        },
++        {
++          "id": "good_tofu",
++          "name": "鮮製豆腐"
++        },
++        {
++          "id": "good_noodles",
++          "name": "手工乾麵"
++        }
++      ],
++      "effects": [
++        {
++          "id": "grain",
++          "text": "漁獲併入糧草的比重提高（文字）"
++        },
++        {
++          "id": "fleet",
++          "text": "可設漁船（文字，數值另訂）"
++        }
++      ],
++      "source": "提案"
++    },
++    {
++      "id": "culture",
++      "label": "文教",
++      "primary": "education",
++      "secondary": "commerce",
++      "middleMin": 60,
++      "products": [
++        {
++          "id": "good_poetry",
++          "name": "詩賦卷軸"
++        },
++        {
++          "id": "good_painting",
++          "name": "丹青畫軸"
++        },
++        {
++          "id": "good_singing",
++          "name": "曲譜抄本"
++        }
++      ],
++      "effects": [
++        {
++          "id": "education",
++          "text": "文士與學府的收益提高（文字）"
++        },
++        {
++          "id": "prestige",
++          "text": "名聲與民心的來源增加（文字）"
++        }
++      ],
++      "source": "提案"
++    },
++    {
++      "id": "garrison",
++      "label": "駐軍",
++      "primary": "security",
++      "secondary": "construction",
++      "middleMin": 55,
++      "products": [
++        {
++          "id": "good_archery",
++          "name": "精製羽箭"
++        },
++        {
++          "id": "good_spear_drill",
++          "name": "長槍槍頭"
++        },
++        {
++          "id": "good_drumming",
++          "name": "軍陣戰鼓"
++        }
++      ],
++      "effects": [
++        {
++          "id": "soldiers",
++          "text": "可招兵數提高（文字，數值另訂）"
++        },
++        {
++          "id": "safety",
++          "text": "治安穩定，盜匪風險降低（文字）"
++        }
++      ],
++      "source": "提案"
++    }
++  ],
++  "dominantRule": "城無玩家選擇時（敵方自動升級、legacy 大城預設類型）取主產業值最高的類型；同值依列表順序",
++  "pacingNote": "目標：治所中城 第 2～3 年、大城 第 5～6 年、都城 第 8～10 年。由 sim 驅動驗證，本檔不含模擬結果。"
++}
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 1b90a0aa4e..373a3356a4 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -31,8 +31,9 @@ import { applyEraShiftByCities } from '../systems/EraShiftByCities';
+ import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSurge } from '../systems/RivalGrowth';
+ import { isUnified, unificationSummary, type UnificationSummary } from '../systems/Unification';
+ import type { WorldState } from '../../shared/lords/WorldState';
+-import { cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome } from '../systems/CityTribute';
+-import { appointOfficer, applyOfficerMulToCities, autoAppointRealm, liveAppointments, officerCityIncomeOf, officerPostGeneralOf, removeOfficer, type OfficerCityIncome, type OfficerRosterInput } from '../systems/OfficerAppointModel';
++import { cityItemsOf, decodeCityDev, encodeCityDev, legacyCityDevEntry, type CityDevState } from '../systems/CityDevelopment';
++import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome } from '../systems/CityTribute';
++import { appointOfficer, applyOfficerMulToCities, autoAppointRealm, liveAppointments, officerCityIncomeOf, officerPostGeneralOf, removeOfficer, officerChangeCheck, appointmentChanges, type OfficerChangeResult, type OfficerCityIncome, type OfficerRosterInput } from '../systems/OfficerAppointModel';
+ import type { OfficerAppointments, OfficerPostCity, OfficerPostGeneral } from '../systems/OfficerPostSuggest';
+ import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
+ import { rumorEnemyFactorOf } from '../systems/IntelService';
+@@ -5762,6 +5763,7 @@ export class GameSession implements AcademyRecordPort {
+         this._magistrateUid = null;
+         this._territoryLevel = 1;
+         this._cityEconomy = { population: INITIAL_POPULATION, morale: INITIAL_MORALE };
++        this._cityDev = {};
+         this._pendingTerritoryLevel = null;
+         this._territories = defaultKeepTerritories();
+         this._journal = createEmptyJournal();
+@@ -8264,6 +8266,8 @@ export class GameSession implements AcademyRecordPort {
+     private _territoryLevel = 1;
+     /** 太守府的人口與民心（PROG-2-9138）：獨立存檔值，民心不再由名聲換算 */
+     private _cityEconomy: CityEconomyState = { population: INITIAL_POPULATION, morale: INITIAL_MORALE };
++    /** 城市規模與經驗（只寫有動過的城；未接入活動與季結算，見 CityDevelopment.ts） */
++    private _cityDev: CityDevState = {};
+     /** 季內行動累計（季報用，PROG-2-9155）；只放記憶體，換季後清空，讀檔後從空白重新累計 */
+     private _seasonActivity: SeasonActivityLog = emptySeasonActivity();
+     /** 上一次季結後的人口民心基準（季報算變化用）；沒有時以本次換季開頭的數值為基準，不存檔 */
+@@ -11671,14 +11675,22 @@ export class GameSession implements AcademyRecordPort {
+     }
+ 
+     /** 任命（或換人）一格；generalId 為 null ＝ 拿下，回到當地官吏。一人一職由 appointOfficer 處理 */
+-    public setOfficerAppointment(cityId: string, postId: string, generalId: string | null): void {
++    public setOfficerAppointment(cityId: string, postId: string, generalId: string | null): OfficerChangeResult {
+         const live = this.officerAppointments;
++        if (generalId !== null) {
++            const city = this.officerPostCities().find((c) => c.cityId === cityId);
++            const check = officerChangeCheck(city, postId, generalId, this.officerPostGenerals(), live);
++            if (!check.ok) return check;
++        }
+         this._officerAppointments = generalId === null ? removeOfficer(live, cityId, postId) : appointOfficer(live, cityId, postId, generalId);
++        return { ok: true };
+     }
+ 
+     /** 全境自動任命（一人一職） */
+-    public autoAppointOfficersRealm(): void {
++    public autoAppointOfficersRealm(): number {
++        const before = this.officerAppointments;
+         this._officerAppointments = autoAppointRealm(this.officerPostCities(), Array.from(this.officerPostGenerals().values()));
++        return appointmentChanges(before, this._officerAppointments);
+     }
+ 
+     /** 某城的收入（之前＝沒任命、之後＝目前任命；年數字，不計戰事） */
+@@ -13483,11 +13495,19 @@ export class GameSession implements AcademyRecordPort {
+     }
+ 
+     /** 領地治理欄位（PROG-2-0975）：只寫入非預設值，舊檔格式與預設狀態的快照不變。 */
+-    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'friendshipSeason' | 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'lifeStreetDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> {
+-        const fields: Pick<PlayerSaveSnapshot, 'friendshipSeason' | 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'lifeStreetDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> = {};
++    /** 舊存檔（沒有 cityDev）：治所規模依當下人口推定一次（CityDevelopment.legacyCityDevEntry） */
++    private legacyCityDevState(): CityDevState {
++        const home = homeCityId(this.playerHallMapSeat);
++        const city = cityTributeCityOf(home, cityTributeCatalog(this.cityTributeHome()));
++        return { [home]: legacyCityDevEntry(this._cityEconomy.population, cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint)) };
++    }
++
++    private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'friendshipSeason' | 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'cityDev' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'lifeStreetDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> {
++        const fields: Pick<PlayerSaveSnapshot, 'friendshipSeason' | 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'cityDev' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'lifeStreetDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> = {};
+         if (this._magistrateUid) fields.magistrateUid = this._magistrateUid;
+         if (this._territoryLevel > 1) fields.territoryLevel = this._territoryLevel;
+         fields.cityEconomy = { ...this._cityEconomy };
++        if (cityTributeFlagged()) fields.cityDev = encodeCityDev(this._cityDev);
+         if (this._pendingTerritoryLevel !== null) fields.territoryUpgradePending = this._pendingTerritoryLevel;
+         if (this._governance.length > 0) fields.governanceAssignments = this.governanceAssignments;
+         if (this._autoGovernance) fields.autoGovernance = true;
+@@ -13567,6 +13587,7 @@ export class GameSession implements AcademyRecordPort {
+         this._territoryLevel = normalizeTerritoryLevel(snapshot.territoryLevel);
+         // 舊檔沒有人口、民心：民心補 60，人口用舊算法（80000 + 1500 × 季數）的當下值
+         this._cityEconomy = normalizeCityEconomy(snapshot.cityEconomy, INITIAL_POPULATION + 1500 * Math.max(0, this._clock.state.totalSeasonsElapsed));
++        this._cityDev = snapshot.cityDev !== undefined ? decodeCityDev(snapshot.cityDev) : this.legacyCityDevState();
+         this._pendingTerritoryLevel = normalizePendingTerritoryLevel(snapshot.territoryUpgradePending) ?? null;
+         this._farewellLetters = normalizeFarewellLetters(snapshot.farewellLetters);
+         this._loginStreak = normalizeLoginStreak(snapshot.loginStreak);
+diff --git a/assets/scripts/core/services/PlayerSaveService.ts b/assets/scripts/core/services/PlayerSaveService.ts
+index eba2e03f06..dc4c601450 100644
+--- a/assets/scripts/core/services/PlayerSaveService.ts
++++ b/assets/scripts/core/services/PlayerSaveService.ts
+@@ -316,6 +316,8 @@ export interface PlayerSaveSnapshot {
+     territoryLevel?: number;
+     /** 城市人口與民心（PROG-2-9138）；舊檔沒有時民心補 60、人口用舊算法當下值；版號不升 */
+     cityEconomy?: { population: number; morale: number; outingSeason?: { y: number; s: number; m: number } };
++    /** 城市規模與經驗（CityDevelopment.encodeCityDev）；只在 ?cityTribute=1 時寫入；舊檔沒有時治所依人口推定一次；壞字串當預設；版號不升 */
++    cityDev?: string;
+     /** 待生效的太守府升級目標等級（PROG-2-0983）；季結後生效，舊檔沒有時沒有待生效升級；版號不升 */
+     territoryUpgradePending?: number;
+     /** 傭兵告別信收件匣（PROG-2-0985）；舊檔沒有時讀回空陣列；版號不升 */
+@@ -843,7 +845,7 @@ const KNOWN_SAVE_ROOTS: Record<keyof PlayerSaveSnapshot, true> = {
+     generalMind: true, legacyCount: true, legendaryMentoringUsedIds: true, firstMeetGeneralIds: true, itemMeta: true, rewardMeta: true, questState: true,
+     collectionState: true, storyMeta: true, occupancy: true, lifeSkills: true, groceryMarket: true, allyAid: true, familyState: true, officerState: true,
+     sandtableMarkersPlaced: true, sandtableMarkerTerritories: true, governanceAssignments: true, autoGovernance: true, magistrateUid: true,
+-    territories: true, journalEntries: true, territoryLevel: true, cityEconomy: true, territoryUpgradePending: true, farewellLetters: true,
++    territories: true, journalEntries: true, territoryLevel: true, cityEconomy: true, cityDev: true, territoryUpgradePending: true, farewellLetters: true,
+     loginStreak: true, sevenDayJourney: true, dailySubsidy: true, monthlyCard: true, officerTrial: true, paidFeatureQuota: true, openingOffers: true,
+     playerLogs: true, dailyNews: true, morningReport: true, streetEvent: true, generalDispatch: true, offlineBattleSnapshots: true, tournament: true,
+     wishPool: true, offlineInteractionLog: true, sandtableUnlockHistory: true, startingTalisman: true, lastBattleClaimId: true, firstYearRework: true, familySystemUnlocked: true,
+@@ -1038,6 +1040,7 @@ export function validatePlayerSaveSnapshot(raw: unknown): PlayerSaveSnapshot {
+         ...(snapshot.territories !== undefined ? { territories: normalizeKeepTerritories(snapshot.territories) } : {}),
+         ...(snapshot.journalEntries !== undefined ? { journalEntries: normalizeJournalEntries(snapshot.journalEntries) } : {}),
+         ...(snapshot.cityEconomy !== undefined ? { cityEconomy: normalizeCityEconomy(snapshot.cityEconomy, 0) } : {}),
++        ...(typeof snapshot.cityDev === 'string' ? { cityDev: snapshot.cityDev } : {}),
+         ...(snapshot.territoryLevel !== undefined ? { territoryLevel: normalizeTerritoryLevel(snapshot.territoryLevel) } : {}),
+         ...(snapshot.territoryUpgradePending !== undefined && normalizePendingTerritoryLevel(snapshot.territoryUpgradePending) !== undefined
+             ? { territoryUpgradePending: normalizePendingTerritoryLevel(snapshot.territoryUpgradePending) }
+diff --git a/assets/scripts/core/systems/CityContract.ts b/assets/scripts/core/systems/CityContract.ts
+index 41609c82fd..7166f5dfe8 100644
+--- a/assets/scripts/core/systems/CityContract.ts
++++ b/assets/scripts/core/systems/CityContract.ts
+@@ -129,8 +129,9 @@ export interface CityScreenApi {
+     officerPostsView(cityId: string): OfficerPostsView | null;
+     officerCandidates(cityId: string, postId: string): readonly OfficerCandidateView[];
+     /** generalId 為 null 表示拿下 */
+-    setOfficerAppointment(cityId: string, postId: string, generalId: string | null): void;
+-    autoAppointOfficersRealm(): void;
++    setOfficerAppointment(cityId: string, postId: string, generalId: string | null): { readonly ok: true } | { readonly ok: false; readonly reason: string };
++    /** 回傳任職者換了幾格 */
++    autoAppointOfficersRealm(): number;
+     cityExpView(cityId: string): CityExpView | null;
+     /** 玩家按下才升；不自動、不降級 */
+     applyCityUpgrade(cityId: string, largeType?: CityLargeType): CityUpgradeResult;
+diff --git a/assets/scripts/core/systems/CityDevelopment.ts b/assets/scripts/core/systems/CityDevelopment.ts
+new file mode 100644
+index 0000000000..4ff41d0715
+--- /dev/null
++++ b/assets/scripts/core/systems/CityDevelopment.ts
+@@ -0,0 +1,398 @@
++/**
++ * CityDevelopment — 城市規模與城市經驗（純函式；不依賴 cc，不讀不寫存檔，未接入任何活動或季結算）。
++ *
++ * 只有 ?cityTribute=1 才有意義（呼叫端負責判斷旗標；本檔不看 URL）。數值全在 assets/resources/data/city-exp.provisional.json（暫定）。
++ * - 規模：ruined（殘破小鎮）→ small → middle → large（需選類型）→ capital。只升不降；升級只在玩家按下時發生（applyUpgrade）。
++ * - 經驗：每城一個數字，是「距離下一階的進度」；升級時扣掉該階所需經驗，剩下的留著。
++ * - 活動計分：同一人＋同一活動、同一季內遞減（repeatMul）；每季每城每項活動有上限（cap）。計數器只在記憶體，不進存檔。
++ * - 歷史預設：由 cityTributeTierOf 推（1 小、2 中、3～4 大、5 都）；玩家的首城開局為殘破小鎮。
++ * - 舊存檔沒有 cityDev：治所規模依當下人口一次推定（legacyPopulation）。
++ * - 存檔字串 cityDev 只放「有寫入過」的城；空字串＝有存檔但沒有城資料（不再推舊檔）。
++ */
++import data from '../../../resources/data/city-exp.provisional.json';
++import { cityTributeTierOf, type CityTributeCity } from './CityTribute';
++import type { CityActorKind, CityExpSource, CityExpView, CityItemId, CityLargeType, CityScale, CityUpgradeGain, CityUpgradeItem, CityUpgradeResult } from './CityContract';
++
++export interface CityDevEntry {
++    readonly scale: CityScale;
++    /** 距離下一階的進度（升級時扣掉該階所需經驗） */
++    readonly exp: number;
++    /** 只有大城、都城有值 */
++    readonly largeType: CityLargeType | null;
++}
++
++/** 城 id → 有寫入過的城資料；沒有的城用 fallback（歷史預設或首城殘破） */
++export type CityDevState = Readonly<Record<string, CityDevEntry>>;
++
++/** 同季計數器：換季時整個丟掉（不跨季保留）。純資料，只在記憶體 */
++export interface CityDevCounters {
++    readonly season: number;
++    /** `${cityId}|${actor}|${personId}|${activityId}` → 次數；`${cityId}|${activityId}` → 本季已計經驗 */
++    readonly used: Readonly<Record<string, number>>;
++}
++
++export interface CityDevActivityInput {
++    readonly cityId: string;
++    readonly actor: CityActorKind;
++    readonly activityId: string;
++    /** 誰做的（武將 id、'player'、'locals'…）；同一人同一活動才遞減 */
++    readonly personId: string;
++    readonly byPlayer: boolean;
++    /** 絕對季序（totalSeasonsElapsed） */
++    readonly season: number;
++}
++
++export interface CityDevRecord {
++    readonly state: CityDevState;
++    readonly counters: CityDevCounters;
++    readonly gained: number;
++}
++
++export type CityItemValuesIn = Readonly<Partial<Record<CityItemId, number>>>;
++
++interface StepDef {
++    readonly from: CityScale;
++    readonly to: CityScale;
++    readonly exp: number;
++    readonly largeType: boolean;
++    readonly primaryMin: number;
++    readonly secondaryMin: number;
++}
++
++interface ActivityDef {
++    readonly id: string;
++    readonly actor: CityActorKind;
++    readonly label: string;
++    readonly source: string;
++    readonly exp: number;
++    readonly playerExp: number;
++    readonly cap: number;
++    readonly repeatMul: readonly number[];
++}
++
++interface LargeTypeDef {
++    readonly id: CityLargeType;
++    readonly label: string;
++    readonly primary: CityItemId;
++    readonly secondary: CityItemId;
++    readonly middleMin: number;
++    readonly products: readonly { readonly id: string; readonly name: string }[];
++    readonly effects: readonly { readonly id: string; readonly text: string }[];
++    readonly source: string;
++}
++
++interface CityDevFile {
++    readonly provisional: boolean;
++    readonly scaleNames: Readonly<Record<CityScale, string>>;
++    readonly tierToScale: Readonly<Record<string, CityScale>>;
++    readonly legacyPopulation: { readonly ruinedBelow: number; readonly middleAt: number; readonly largeAt: number; readonly capitalAt: number };
++    readonly postCountByScale: Readonly<Record<CityScale, number>>;
++    readonly steps: readonly StepDef[];
++    readonly activities: readonly ActivityDef[];
++    readonly largeTypes: readonly LargeTypeDef[];
++}
++
++export const CITY_DEV_TUNING = data as unknown as CityDevFile;
++
++const SCALE_ORDER: readonly CityScale[] = ['ruined', 'small', 'middle', 'large', 'capital'];
++const LARGE_TYPE_ORDER: readonly CityLargeType[] = ['commerce', 'industry', 'farm', 'fishery', 'culture', 'garrison'];
++const MAX_EXP = 999999;
++/** 存檔字串上限（超過就當成壞資料，整串丟掉） */
++export const CITY_DEV_MAX_CHARS = 8192;
++
++const ITEM_LABEL: Readonly<Record<CityItemId, string>> = {
++    security: '治安', commerce: '商業', construction: '建設', education: '教化', population: '人口',
++    soil: '土地', tool: '工具', fishing: '漁業', catering: '餐飲', herding: '畜牧',
++};
++
++export const CITY_DEV_REASON = {
++    capital: '已是都城',
++    exp: '城市經驗不足',
++    largeType: '請先選擇大城類型',
++    item: '所選類型的產業值不足',
++} as const;
++
++export function nextScaleOf(scale: CityScale): CityScale | null {
++    const i = SCALE_ORDER.indexOf(scale);
++    return i < 0 || i >= SCALE_ORDER.length - 1 ? null : SCALE_ORDER[i + 1];
++}
++
++/** 升到下一階所需經驗（都城為 0） */
++export function stepOf(scale: CityScale): StepDef | null {
++    return CITY_DEV_TUNING.steps.find((s) => s.from === scale) ?? null;
++}
++
++export function largeTypeDefOf(id: string): LargeTypeDef | null {
++    return CITY_DEV_TUNING.largeTypes.find((t) => t.id === id) ?? null;
++}
++
++export function scaleOfTier(tier: number): CityScale {
++    const t = Math.max(1, Math.min(5, Math.floor(tier)));
++    return CITY_DEV_TUNING.tierToScale[String(t)] ?? 'small';
++}
++
++function itemOf(items: CityItemValuesIn, id: CityItemId): number {
++    const v = items[id];
++    return typeof v === 'number' && Number.isFinite(v) ? v : 0;
++}
++
++/** 主產業值最高的大城類型（同值依列表順序）；城無玩家選擇時用 */
++export function dominantLargeType(items: CityItemValuesIn): CityLargeType {
++    let best: CityLargeType = LARGE_TYPE_ORDER[0];
++    let bestValue = -1;
++    for (const id of LARGE_TYPE_ORDER) {
++        const def = largeTypeDefOf(id);
++        const v = def ? itemOf(items, def.primary) : 0;
++        if (v > bestValue) { best = id; bestValue = v; }
++    }
++    return best;
++}
++
++/** 城的十項數值（CityTributeCity 欄位名對到 CityItemId：fertility→soil；population 用人口點數） */
++export function cityItemsOf(city: CityTributeCity, peoplePerPoint: number): CityItemValuesIn {
++    return {
++        security: city.security, commerce: city.commerce, construction: city.construction, education: city.education,
++        population: peoplePerPoint > 0 ? Math.round(city.population / peoplePerPoint) : 0,
++        soil: city.fertility, tool: city.tool, fishing: city.fishing, catering: city.catering, herding: city.herding,
++    };
++}
++
++/** 歷史預設：首城殘破；其他城由 cityTributeTierOf 推規模 */
++export function defaultCityDevEntry(city: CityTributeCity, items: CityItemValuesIn, firstCity: boolean): CityDevEntry {
++    if (firstCity) return { scale: 'ruined', exp: 0, largeType: null };
++    const scale = scaleOfTier(cityTributeTierOf(city));
++    return { scale, exp: 0, largeType: scale === 'large' || scale === 'capital' ? dominantLargeType(items) : null };
++}
++
++/** 舊存檔（沒有 cityDev）的治所規模：依當下人口一次推定 */
++export function legacyScaleOfPopulation(population: number): CityScale {
++    const p = CITY_DEV_TUNING.legacyPopulation;
++    if (!Number.isFinite(population) || population < p.ruinedBelow) return 'ruined';
++    if (population < p.middleAt) return 'small';
++    if (population < p.largeAt) return 'middle';
++    if (population < p.capitalAt) return 'large';
++    return 'capital';
++}
++
++export function legacyCityDevEntry(population: number, items: CityItemValuesIn): CityDevEntry {
++    const scale = legacyScaleOfPopulation(population);
++    return { scale, exp: 0, largeType: scale === 'large' || scale === 'capital' ? dominantLargeType(items) : null };
++}
++
++/** 取一城的目前資料：有寫入過用寫入的，沒有用 fallback */
++export function cityDevEntryOf(state: CityDevState, cityId: string, fallback: CityDevEntry): CityDevEntry {
++    return Object.prototype.hasOwnProperty.call(state, cityId) ? state[cityId] : fallback;
++}
++
++export function emptyCityDevCounters(season: number = -1): CityDevCounters {
++    return { season, used: {} };
++}
++
++function withEntry(state: CityDevState, cityId: string, entry: CityDevEntry): CityDevState {
++    const out: Record<string, CityDevEntry> = {};
++    for (const k of Object.keys(state)) out[k] = state[k];
++    out[cityId] = entry;
++    return out;
++}
++
++/**
++ * 記一次活動：回傳新城資料、新計數器與本次獲得經驗。不改輸入。
++ * 活動 id 不存在或 actor 對不上時不加經驗。換季時計數器先清空。
++ */
++export function recordActivity(state: CityDevState, counters: CityDevCounters, input: CityDevActivityInput, fallback: CityDevEntry): CityDevRecord {
++    const act = CITY_DEV_TUNING.activities.find((a) => a.id === input.activityId);
++    const base = cityDevEntryOf(state, input.cityId, fallback);
++    const fresh = counters.season === input.season ? counters : emptyCityDevCounters(input.season);
++    if (!act || act.actor !== input.actor) return { state, counters: fresh, gained: 0 };
++    const personKey = `${input.cityId}|${act.actor}|${input.personId}|${act.id}`;
++    const capKey = `${input.cityId}|${act.id}`;
++    const times = fresh.used[personKey] ?? 0;
++    const mul = times < act.repeatMul.length ? act.repeatMul[times] : 0;
++    const raw = Math.floor((input.byPlayer ? act.playerExp : act.exp) * mul + 1e-9);
++    const capLeft = Math.max(0, act.cap - (fresh.used[capKey] ?? 0));
++    const gained = Math.max(0, Math.min(raw, capLeft));
++    const used: Record<string, number> = {};
++    for (const k of Object.keys(fresh.used)) used[k] = fresh.used[k];
++    used[personKey] = times + 1;
++    used[capKey] = (fresh.used[capKey] ?? 0) + gained;
++    const counted: CityDevCounters = { season: input.season, used };
++    if (gained === 0) return { state, counters: counted, gained: 0 };
++    const exp = Math.min(MAX_EXP, base.exp + gained);
++    return { state: withEntry(state, input.cityId, { ...base, exp }), counters: counted, gained };
++}
++
++/** 沒有玩家的城：當季由當地累積（locals 三項活動，各自計上限） */
++export function localsSeasonGrowth(state: CityDevState, counters: CityDevCounters, cityId: string, season: number, fallback: CityDevEntry): CityDevRecord {
++    let cur: CityDevRecord = { state, counters, gained: 0 };
++    for (const a of CITY_DEV_TUNING.activities) {
++        if (a.actor !== 'locals') continue;
++        const r = recordActivity(cur.state, cur.counters, { cityId, actor: 'locals', activityId: a.id, personId: 'locals', byPlayer: false, season }, fallback);
++        cur = { state: r.state, counters: r.counters, gained: cur.gained + r.gained };
++    }
++    return cur;
++}
++
++export type CityUpgradeCheck = { readonly ok: true; readonly scale: CityScale; readonly largeType: CityLargeType | null; readonly spent: number } | { readonly ok: false; readonly reason: string };
++
++/** 能不能升：經驗、大城類型、產業值。只看、不改 */
++export function checkCityUpgrade(entry: CityDevEntry, items: CityItemValuesIn, largeType?: CityLargeType): CityUpgradeCheck {
++    const next = nextScaleOf(entry.scale);
++    const step = stepOf(entry.scale);
++    if (!next || !step) return { ok: false, reason: CITY_DEV_REASON.capital };
++    if (entry.exp < step.exp) return { ok: false, reason: CITY_DEV_REASON.exp };
++    if (step.largeType) {
++        if (!largeType) return { ok: false, reason: CITY_DEV_REASON.largeType };
++        const def = largeTypeDefOf(largeType);
++        if (!def || itemOf(items, def.primary) < def.middleMin) return { ok: false, reason: CITY_DEV_REASON.item };
++        return { ok: true, scale: next, largeType, spent: step.exp };
++    }
++    if (step.primaryMin > 0 || step.secondaryMin > 0) {
++        const def = entry.largeType ? largeTypeDefOf(entry.largeType) : null;
++        if (!def) return { ok: false, reason: CITY_DEV_REASON.largeType };
++        if (itemOf(items, def.primary) < step.primaryMin || itemOf(items, def.secondary) < step.secondaryMin) return { ok: false, reason: CITY_DEV_REASON.item };
++    }
++    return { ok: true, scale: next, largeType: entry.largeType, spent: step.exp };
++}
++
++export interface CityUpgradeOutcome {
++    readonly result: CityUpgradeResult;
++    readonly state: CityDevState;
++}
++
++/** 玩家按下才升一階；失敗時回傳原狀態。不降級 */
++export function applyCityUpgrade(state: CityDevState, cityId: string, fallback: CityDevEntry, items: CityItemValuesIn, largeType?: CityLargeType): CityUpgradeOutcome {
++    const entry = cityDevEntryOf(state, cityId, fallback);
++    const check = checkCityUpgrade(entry, items, largeType);
++    if (!check.ok) return { result: { ok: false, reason: check.reason }, state };
++    const next: CityDevEntry = { scale: check.scale, exp: entry.exp - check.spent, largeType: check.largeType };
++    return { result: { ok: true, scale: check.scale, largeType: check.largeType }, state: withEntry(state, cityId, next) };
++}
++
++/** 敵方（沒有玩家）的城：經驗夠且產業值夠就自動升一階；大城類型取主產業值最高且達標者 */
++export function enemyAutoUpgrade(state: CityDevState, cityId: string, fallback: CityDevEntry, items: CityItemValuesIn): CityUpgradeOutcome {
++    const entry = cityDevEntryOf(state, cityId, fallback);
++    const step = stepOf(entry.scale);
++    if (!step) return { result: { ok: false, reason: CITY_DEV_REASON.capital }, state };
++    let pick: CityLargeType | undefined;
++    if (step.largeType) {
++        let bestValue = -1;
++        for (const id of LARGE_TYPE_ORDER) {
++            const def = largeTypeDefOf(id);
++            if (!def || itemOf(items, def.primary) < def.middleMin) continue;
++            if (itemOf(items, def.primary) > bestValue) { pick = id; bestValue = itemOf(items, def.primary); }
++        }
++        if (!pick) return { result: { ok: false, reason: CITY_DEV_REASON.item }, state };
++    }
++    return applyCityUpgrade(state, cityId, fallback, items, pick);
++}
++
++/** 城況或經驗頁用的規模名（繁中） */
++export function scaleNameOf(scale: CityScale): string {
++    return CITY_DEV_TUNING.scaleNames[scale];
++}
++
++/** 各規模開放的官職數（暫定）；不改 officialPostsOfCity */
++export function postCountOfScale(scale: CityScale): number {
++    return CITY_DEV_TUNING.postCountByScale[scale];
++}
++
++/** 組畫面用的 CityExpView（純資料；字串已是繁中） */
++export function buildCityExpView(
++    cityId: string,
++    cityName: string,
++    entry: CityDevEntry,
++    items: CityItemValuesIn,
++    lastSeason: readonly CityExpSource[],
++    pickedType?: CityLargeType,
++): CityExpView {
++    const next = nextScaleOf(entry.scale);
++    const step = stepOf(entry.scale);
++    const have = entry.exp;
++    const needExp = step ? step.exp : 0;
++    const expItem: CityUpgradeItem = { id: 'exp', label: '城市經驗', need: needExp, have, met: have >= needExp };
++    const itemRows: CityUpgradeItem[] = [expItem];
++    const largeOptions: { id: CityLargeType; label: string; met: boolean }[] = [];
++    const gains: CityUpgradeGain[] = [];
++    if (step && next) {
++        const from = String(postCountOfScale(entry.scale));
++        const to = String(postCountOfScale(next));
++        gains.push({ id: 'officers', label: '官職數', from, to });
++    }
++    if (step && step.largeType) {
++        for (const id of LARGE_TYPE_ORDER) {
++            const def = largeTypeDefOf(id);
++            if (!def) continue;
++            const v = itemOf(items, def.primary);
++            largeOptions.push({ id, label: def.label, met: v >= def.middleMin });
++        }
++        const def = pickedType ? largeTypeDefOf(pickedType) : null;
++        if (def) {
++            itemRows.push({ id: def.primary, label: ITEM_LABEL[def.primary], need: def.middleMin, have: itemOf(items, def.primary), met: itemOf(items, def.primary) >= def.middleMin });
++            gains.push({ id: 'specialty', label: '特產', from: '—', to: def.products.map((p) => p.name).join('、') });
++            gains.push({ id: 'unlock', label: '類型效果', from: '—', to: def.effects.map((e) => e.text).join('；') });
++        }
++    } else if (step && (step.primaryMin > 0 || step.secondaryMin > 0)) {
++        const def = entry.largeType ? largeTypeDefOf(entry.largeType) : null;
++        if (def) {
++            itemRows.push({ id: def.primary, label: ITEM_LABEL[def.primary], need: step.primaryMin, have: itemOf(items, def.primary), met: itemOf(items, def.primary) >= step.primaryMin });
++            itemRows.push({ id: def.secondary, label: ITEM_LABEL[def.secondary], need: step.secondaryMin, have: itemOf(items, def.secondary), met: itemOf(items, def.secondary) >= step.secondaryMin });
++            gains.push({ id: 'specialty', label: '特產', from: def.label, to: `${def.label}（更高）` });
++        }
++    }
++    const check = checkCityUpgrade(entry, items, pickedType ?? (largeOptions.find((o) => o.met)?.id));
++    return {
++        cityId,
++        cityName,
++        currentTier: { id: entry.scale, name: scaleNameOf(entry.scale) },
++        nextTier: next ? { id: next, name: scaleNameOf(next) } : null,
++        exp: { have, need: needExp },
++        lastSeason,
++        items: itemRows,
++        gains,
++        largeTypeOptions: largeOptions,
++        canUpgrade: check.ok,
++    };
++}
++
++const SCALE_CODE: Readonly<Record<CityScale, string>> = { ruined: 'r', small: 's', middle: 'm', large: 'l', capital: 'c' };
++const LARGE_CODE: Readonly<Record<CityLargeType, string>> = { commerce: 'c', industry: 'i', farm: 'f', fishery: 'h', culture: 'u', garrison: 'g' };
++const CODE_SCALE: Readonly<Record<string, CityScale>> = { r: 'ruined', s: 'small', m: 'middle', l: 'large', c: 'capital' };
++const CODE_LARGE: Readonly<Record<string, CityLargeType>> = { c: 'commerce', i: 'industry', f: 'farm', h: 'fishery', u: 'culture', g: 'garrison' };
++const CITY_ID_RE = /^[a-z][a-z0-9_]{0,31}$/;
++
++/**
++ * 存檔字串：`cityId,scale,exp,large` 以 `;` 串接，依 cityId 排序。large 是 1 字母或 `-`。
++ * 空城表編成空字串（代表「有存檔、沒有城資料」）。
++ */
++export function encodeCityDev(state: CityDevState): string {
++    const ids = Object.keys(state).filter((id) => CITY_ID_RE.test(id)).sort();
++    const parts: string[] = [];
++    for (const id of ids) {
++        const e = state[id];
++        const exp = Math.max(0, Math.min(MAX_EXP, Math.floor(e.exp)));
++        const lt = e.largeType ? LARGE_CODE[e.largeType] : '-';
++        parts.push(`${id},${SCALE_CODE[e.scale]},${exp},${lt}`);
++    }
++    return parts.join(';');
++}
++
++/** 讀存檔字串：缺欄、型別不對、超長、格式壞的都當預設（不丟整份存檔；壞的那一筆丟掉） */
++export function decodeCityDev(raw: unknown): CityDevState {
++    if (typeof raw !== 'string' || raw.length > CITY_DEV_MAX_CHARS) return {};
++    const out: Record<string, CityDevEntry> = {};
++    if (raw.length === 0) return out;
++    for (const part of raw.split(';')) {
++        const f = part.split(',');
++        if (f.length !== 4 || !CITY_ID_RE.test(f[0]) || !Object.prototype.hasOwnProperty.call(CODE_SCALE, f[1])) continue;
++        if (!/^\d{1,6}$/.test(f[2])) continue;
++        const scale = CODE_SCALE[f[1]];
++        const large = f[3] === '-' ? null : Object.prototype.hasOwnProperty.call(CODE_LARGE, f[3]) ? CODE_LARGE[f[3]] : undefined;
++        if (large === undefined) continue;
++        if ((scale === 'large' || scale === 'capital') !== (large !== null)) continue;
++        if (Object.prototype.hasOwnProperty.call(out, f[0])) continue;
++        out[f[0]] = { scale, exp: Math.min(MAX_EXP, parseInt(f[2], 10)), largeType: large };
++    }
++    return out;
++}
++
++export { ITEM_LABEL as CITY_DEV_ITEM_LABEL, SCALE_ORDER as CITY_DEV_SCALE_ORDER, LARGE_TYPE_ORDER as CITY_DEV_LARGE_TYPE_ORDER };
+diff --git a/assets/scripts/core/systems/OfficerAppointModel.ts b/assets/scripts/core/systems/OfficerAppointModel.ts
+index 28798762ef..4af0b5aebd 100644
+--- a/assets/scripts/core/systems/OfficerAppointModel.ts
++++ b/assets/scripts/core/systems/OfficerAppointModel.ts
+@@ -230,3 +230,27 @@ export function appointmentCount(appointments: OfficerAppointments): number {
+ export function cityAppointmentCount(appointments: OfficerAppointments, cityId: string): number {
+     return Object.keys(appointments[cityId] ?? {}).length;
+ }
++
++/** 任命或拿下的結果；擋下時 reason 可直接顯示 */
++export type OfficerChangeResult = { readonly ok: true } | { readonly ok: false; readonly reason: string };
++
++/** 能不能把 generalId 任到這一格；城或官職不存在、武將不能任職或已任他職都擋下 */
++export function officerChangeCheck(city: OfficerPostCity | undefined, postId: string, generalId: string, generals: ReadonlyMap<string, OfficerPostGeneral>, appointments: OfficerAppointments, tuning: CityTributeTuning = CITY_TRIBUTE_TUNING): OfficerChangeResult {
++    if (!city) return { ok: false, reason: '這座城不在你手上' };
++    const post = officialPostsOfCity(city, tuning).find((p) => p.id === postId);
++    if (!post) return { ok: false, reason: '這座城還沒開放這個官職' };
++    const row = officerPickerRows(city, post, Array.from(generals.values()), appointments, tuning).find((r) => r.generalId === generalId);
++    if (!row) return { ok: false, reason: '找不到這位武將' };
++    return row.disabled ? { ok: false, reason: row.reason ?? OFFICER_UNAVAILABLE.other } : { ok: true };
++}
++
++/** 兩份任命表之間，任職者不同的格數 */
++export function appointmentChanges(before: OfficerAppointments, after: OfficerAppointments): number {
++    let n = 0;
++    for (const c of Object.keys({ ...before, ...after })) {
++        for (const p of Object.keys({ ...before[c], ...after[c] })) {
++            if (before[c]?.[p] !== after[c]?.[p]) n++;
++        }
++    }
++    return n;
++}
+diff --git a/tests/CityDevelopment.test.ts b/tests/CityDevelopment.test.ts
+new file mode 100644
+index 0000000000..a780773eee
+--- /dev/null
++++ b/tests/CityDevelopment.test.ts
+@@ -0,0 +1,273 @@
++/**
++ * CityDevelopment — 城市規模與城市經驗（純函式＋存讀檔欄位 cityDev）。
++ * 只有 ?cityTribute=1 寫入存檔；旗標關閉時快照不含 cityDev（位元組相同的部分由「不寫欄位」保證）。
++ */
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { LegacyService } from '../assets/scripts/core/services/LegacyService';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { cityTributeFlagged } from '../assets/scripts/core/systems/CityTribute';
++import {
++    applyCityUpgrade, buildCityExpView, checkCityUpgrade, CITY_DEV_MAX_CHARS, decodeCityDev, defaultCityDevEntry, emptyCityDevCounters, encodeCityDev,
++    enemyAutoUpgrade, legacyCityDevEntry, legacyScaleOfPopulation, localsSeasonGrowth, recordActivity, scaleOfTier, CITY_DEV_REASON,
++    type CityDevEntry, type CityDevState, type CityItemValuesIn,
++} from '../assets/scripts/core/systems/CityDevelopment';
++import { assert, TestSuite } from './TestRunner';
++
++const ITEMS_GOOD: CityItemValuesIn = { commerce: 70, tool: 70, soil: 85, fishing: 70, education: 70, security: 70, construction: 70, catering: 70, population: 50, herding: 20 };
++const ITEMS_WEAK: CityItemValuesIn = { commerce: 20, tool: 20, soil: 20, fishing: 20, education: 20, security: 20, construction: 20, catering: 20, population: 20, herding: 20 };
++const FALLBACK_RUINED: CityDevEntry = { scale: 'ruined', exp: 0, largeType: null };
++
++const ACT = (cityId: string, activityId: string, season: number, byPlayer = true, personId = 'player', actor: 'general' | 'citizen' | 'merchant' | 'locals' = 'general') =>
++    ({ cityId, actor, activityId, personId, byPlayer, season });
++
++function gen(id: string): GeneralConfig {
++    return { id, name: id, faction: 'shu', gender: '男', age: 30, hp: 1000, vitality: 100, maxVitality: 100, str: 70, int: 70, lea: 70, pol: 70, cha: 70, luk: 40, generalRank: 3, battleRecord: { wins: 0, losses: 0, draws: 0, merit: 0, kills: 0 } } as unknown as GeneralConfig;
++}
++
++async function withFlag<T>(on: boolean, run: () => Promise<T> | T): Promise<T> {
++    const g = globalThis as { location?: unknown };
++    const was = g.location;
++    g.location = { search: on ? '?cityTribute=1' : '' };
++    setPreviewUrlSwitches(true);
++    try { return await run(); } finally { g.location = was; setPreviewUrlSwitches(false); }
++}
++
++function makeSession(adapter: MemoryStorageAdapter): GameSession {
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore([gen('a')]));
++    session.setSaveService(new PlayerSaveService(adapter));
++    session.setLifecycle(new LegacyService(adapter));
++    session.setAutoSave(false);
++    return session;
++}
++
++/** 大量城：每城大城、經驗接近真實（1000～1500） */
++function bigState(n: number): CityDevState {
++    const out: Record<string, CityDevEntry> = {};
++    const types = ['commerce', 'industry', 'farm', 'fishery', 'culture', 'garrison'] as const;
++    for (let i = 0; i < n; i++) {
++        out[`city${i}_x`] = { scale: i % 5 === 0 ? 'capital' : 'large', exp: 1000 + ((i * 137) % 500), largeType: types[i % 6] };
++    }
++    return out;
++}
++
++export function createCityDevelopmentSuite(): TestSuite {
++    const suite = new TestSuite('CityDevelopment (城市規模與經驗)');
++
++    suite.test('編碼往返：規模、經驗、大城類型都保留；順序依 id 排序', () => {
++        const state: CityDevState = {
++            zeta: { scale: 'large', exp: 812, largeType: 'farm' },
++            alpha: { scale: 'middle', exp: 40, largeType: null },
++            beta: { scale: 'capital', exp: 1500, largeType: 'garrison' },
++        };
++        const raw = encodeCityDev(state);
++        assert.equals('alpha,m,40,-;beta,c,1500,g;zeta,l,812,f', raw);
++        assert.equals(JSON.stringify(state.alpha), JSON.stringify(decodeCityDev(raw).alpha));
++        assert.equals('garrison', decodeCityDev(raw).beta.largeType as string);
++        assert.equals(3, Object.keys(decodeCityDev(raw)).length);
++        assert.equals('', encodeCityDev({}));
++    });
++
++    suite.test('壞資料：非字串、超長、欄位錯、大城沒類型、重複 id 都被丟掉，不丟整份', () => {
++        assert.equals(0, Object.keys(decodeCityDev(undefined)).length);
++        assert.equals(0, Object.keys(decodeCityDev(42)).length);
++        assert.equals(0, Object.keys(decodeCityDev('x'.repeat(9000))).length);
++        assert.equals(0, Object.keys(decodeCityDev('')).length);
++        const raw = 'ok,l,100,c;bad id,l,1,c;two,q,1,c;three,m,-5,-;four,l,12,-;five,s,1,x;ok,s,3,-;six,m,999999,-;seven,s,7,-;eight,m,1234567,-';
++        const got = decodeCityDev(raw);
++        assert.equals('large', got.ok.scale);
++        assert.equals(undefined, got.two);
++        assert.equals(undefined, got.three);
++        assert.equals(undefined, got.four);
++        assert.equals(undefined, got.five);
++        assert.equals('large', got.ok.scale, 'duplicate id keeps first');
++        assert.equals(999999, got.six.exp);
++        assert.equals(undefined, got.eight);
++        assert.equals(7, got.seven.exp);
++    });
++
++    suite.test('歷史預設：首城殘破；其他城依 tier 1 小、2 中、3～4 大、5 都', () => {
++        assert.equals('ruined', defaultCityDevEntry({ cityId: 'x', tier: 'small', capital: false, specialties: [], terrainSkin: '', population: 0, commerce: 0, fertility: 0, construction: 0, security: 0, education: 0, tool: 0, fishing: 0, catering: 0, herding: 0 }, ITEMS_GOOD, true).scale);
++        assert.equals('small', scaleOfTier(1));
++        assert.equals('middle', scaleOfTier(2));
++        assert.equals('large', scaleOfTier(3));
++        assert.equals('large', scaleOfTier(4));
++        assert.equals('capital', scaleOfTier(5));
++        assert.equals('small', scaleOfTier(0));
++    });
++
++    suite.test('舊存檔：治所規模依人口推定一次；缺 cityDev 的讀檔走這條，壞字串當預設', () => {
++        assert.equals('ruined', legacyScaleOfPopulation(30000));
++        assert.equals('small', legacyScaleOfPopulation(80000));
++        assert.equals('middle', legacyScaleOfPopulation(120000));
++        assert.equals('large', legacyScaleOfPopulation(180000));
++        assert.equals('capital', legacyScaleOfPopulation(260000));
++        const legacy = legacyCityDevEntry(80000, ITEMS_GOOD);
++        assert.equals('small', legacy.scale);
++        assert.equals(null, legacy.largeType);
++        assert.equals('farm', legacyCityDevEntry(180000, ITEMS_GOOD).largeType as string, '主產業最高者：土地 85');
++    });
++
++    suite.test('首城殘破：前幾次活動（同季）就能達到小城，經驗 30', () => {
++        let state: CityDevState = {};
++        let counters = emptyCityDevCounters();
++        const seq: { act: string; actor: 'general' | 'merchant' }[] = [
++            { act: 'dom_farming', actor: 'general' }, { act: 'dom_commerce', actor: 'general' }, { act: 'outing_general', actor: 'general' },
++            { act: 'market_sale', actor: 'merchant' }, { act: 'caravan_trade', actor: 'merchant' },
++        ];
++        let total = 0;
++        for (const { act, actor } of seq) {
++            const r = recordActivity(state, counters, ACT('home', act, 0, true, 'player', actor), FALLBACK_RUINED);
++            state = r.state; counters = r.counters; total += r.gained;
++        }
++        assert.isTrue(total >= 30, `first-year exp ${total}`);
++        const up = applyCityUpgrade(state, 'home', FALLBACK_RUINED, ITEMS_WEAK);
++        assert.isTrue(up.result.ok);
++        assert.equals('small', (up.state.home).scale);
++        assert.equals(total - 30, (up.state.home).exp);
++    });
++
++    suite.test('活動計分：同人同活動同季遞減（8、4、2、0）；換季重置；本季上限 24；非玩家用 exp', () => {
++        let state: CityDevState = {};
++        let counters = emptyCityDevCounters();
++        const gains: number[] = [];
++        for (let i = 0; i < 4; i++) {
++            const r = recordActivity(state, counters, ACT('c1', 'dom_farming', 3), FALLBACK_RUINED);
++            gains.push(r.gained); state = r.state; counters = r.counters;
++        }
++        assert.equals('8,4,2,0', gains.join(','));
++        const other = recordActivity(state, counters, ACT('c1', 'dom_farming', 3, true, 'gen2'), FALLBACK_RUINED);
++        assert.equals(8, other.gained, '另一個人不遞減');
++        const next = recordActivity(other.state, other.counters, ACT('c1', 'dom_farming', 4), FALLBACK_RUINED);
++        assert.equals(8, next.gained, '換季重置');
++        const npc = recordActivity({}, emptyCityDevCounters(), ACT('c2', 'dom_farming', 3, false, 'npc'), FALLBACK_RUINED);
++        assert.equals(4, npc.gained, '非玩家用基礎經驗');
++        const wrongActor = recordActivity({}, emptyCityDevCounters(), ACT('c2', 'dom_farming', 3, true, 'p', 'merchant'), FALLBACK_RUINED);
++        assert.equals(0, wrongActor.gained);
++        const unknown = recordActivity({}, emptyCityDevCounters(), ACT('c2', 'nope', 3), FALLBACK_RUINED);
++        assert.equals(0, unknown.gained);
++        // 本季上限：三個人各做一次農耕（8+8+8=24），第四人再做才被上限擋
++        let s2: CityDevState = {};
++        let c2 = emptyCityDevCounters();
++        let capped = 0;
++        for (const p of ['a', 'b', 'c', 'd']) {
++            const r = recordActivity(s2, c2, ACT('cap', 'dom_farming', 9, true, p), FALLBACK_RUINED);
++            capped += r.gained; s2 = r.state; c2 = r.counters;
++        }
++        assert.equals(24, capped);
++    });
++
++    suite.test('升級只在按下時發生；經驗不足、缺類型、產業不足都不動；都城不再升、不降級', () => {
++        const small: CityDevState = { c: { scale: 'small', exp: 269, largeType: null } };
++        assert.equals(false, applyCityUpgrade(small, 'c', FALLBACK_RUINED, ITEMS_GOOD).result.ok);
++        const mid: CityDevState = { c: { scale: 'middle', exp: 700, largeType: null } };
++        assert.equals(CITY_DEV_REASON.largeType, (applyCityUpgrade(mid, 'c', FALLBACK_RUINED, ITEMS_GOOD).result as { reason: string }).reason);
++        assert.equals(CITY_DEV_REASON.item, (applyCityUpgrade(mid, 'c', FALLBACK_RUINED, ITEMS_WEAK, 'farm').result as { reason: string }).reason);
++        const ok = applyCityUpgrade(mid, 'c', FALLBACK_RUINED, ITEMS_GOOD, 'commerce');
++        assert.isTrue(ok.result.ok);
++        assert.equals('large', (ok.state.c).scale);
++        assert.equals('commerce', (ok.state.c).largeType as string);
++        assert.equals(0, (ok.state.c).exp);
++        const large: CityDevState = { c: { scale: 'large', exp: 1400, largeType: 'culture' } };
++        assert.equals(CITY_DEV_REASON.item, (applyCityUpgrade(large, 'c', FALLBACK_RUINED, { ...ITEMS_GOOD, education: 79 }).result as { reason: string }).reason);
++        const cap = applyCityUpgrade(large, 'c', FALLBACK_RUINED, { ...ITEMS_GOOD, education: 80, commerce: 60 });
++        assert.isTrue(cap.result.ok);
++        assert.equals('capital', (cap.state.c).scale);
++        const again = applyCityUpgrade(cap.state, 'c', FALLBACK_RUINED, ITEMS_GOOD, 'farm');
++        assert.equals(false, again.result.ok);
++        assert.equals('capital', (again.state.c).scale);
++        assert.equals(false, checkCityUpgrade({ scale: 'capital', exp: 9999, largeType: 'farm' }, ITEMS_GOOD).ok);
++    });
++
++    suite.test('敵方自動升級：取達標且主產業最高的類型；沒有達標就不升', () => {
++        const mid: CityDevState = { e: { scale: 'middle', exp: 800, largeType: null } };
++        const r = enemyAutoUpgrade(mid, 'e', FALLBACK_RUINED, ITEMS_GOOD);
++        assert.isTrue(r.result.ok);
++        assert.equals('farm', (r.state.e).largeType as string, '土地 85 最高');
++        const none = enemyAutoUpgrade(mid, 'e', FALLBACK_RUINED, ITEMS_WEAK);
++        assert.equals(false, none.result.ok);
++        assert.equals(mid, none.state);
++    });
++
++    suite.test('沒有玩家的城：當地季末累積經驗；同季重複呼叫有上限', () => {
++        let state: CityDevState = {};
++        let counters = emptyCityDevCounters();
++        const fallback: CityDevEntry = { scale: 'small', exp: 0, largeType: null };
++        let total = 0;
++        for (let s = 0; s < 3; s++) {
++            const r = localsSeasonGrowth(state, counters, 'far', s, fallback);
++            total += r.gained; state = r.state; counters = r.counters;
++        }
++        assert.equals(6 + 6 + 6, total, '每季 tax2+pop2+admin2 ×3 季');
++        const again = localsSeasonGrowth(state, counters, 'far', 2, fallback);
++        assert.equals(0, again.gained, '同季再跑：各項已用一次（遞減為 0）');
++    });
++
++    suite.test('CityExpView：中城列出六類型可選，缺經驗或產業時 canUpgrade 為 false；都城沒有下一階', () => {
++        const mid = buildCityExpView('c', '測試城', { scale: 'middle', exp: 700, largeType: null }, ITEMS_GOOD, []);
++        assert.equals('middle', mid.currentTier.id);
++        assert.equals('large', mid.nextTier?.id ?? '');
++        assert.equals(6, mid.largeTypeOptions.length);
++        assert.isTrue(mid.canUpgrade);
++        assert.equals(true, mid.largeTypeOptions.every((o) => o.met));
++        const weak = buildCityExpView('c', '測試城', { scale: 'middle', exp: 700, largeType: null }, ITEMS_WEAK, []);
++        assert.equals(false, weak.canUpgrade);
++        const low = buildCityExpView('c', '測試城', { scale: 'small', exp: 10, largeType: null }, ITEMS_GOOD, []);
++        assert.equals(false, low.canUpgrade);
++        assert.equals(270, low.exp.need);
++        const capital = buildCityExpView('c', '都', { scale: 'capital', exp: 0, largeType: 'farm' }, ITEMS_GOOD, []);
++        assert.equals(null, capital.nextTier);
++        assert.equals(false, capital.canUpgrade);
++        const picked = buildCityExpView('c', '測試城', { scale: 'middle', exp: 700, largeType: null }, ITEMS_GOOD, [], 'farm');
++        assert.isTrue(picked.gains.some((g) => g.id === 'specialty' && g.to.indexOf('時蔬糧包') >= 0));
++    });
++
++    suite.test('存讀檔：旗標開時寫 cityDev、讀回一致；舊檔沒有欄位依人口推定；壞字串當預設；旗標關時快照沒有 cityDev', async () => {
++        const adapter = new MemoryStorageAdapter();
++        await withFlag(true, async () => {
++            assert.isTrue(cityTributeFlagged());
++            const s1 = makeSession(adapter);
++            (s1 as unknown as { _cityDev: CityDevState })._cityDev = { home: { scale: 'middle', exp: 123, largeType: null } };
++            const snap = s1.createSnapshot(new Date(0));
++            assert.equals('home,m,123,-', snap.cityDev ?? '');
++            const s2 = makeSession(new MemoryStorageAdapter());
++            await s2.applySnapshot(snap);
++            assert.equals('middle', ((s2 as unknown as { _cityDev: CityDevState })._cityDev.home).scale);
++            assert.equals(123, ((s2 as unknown as { _cityDev: CityDevState })._cityDev.home).exp);
++            const bad = { ...snap, cityDev: '###' };
++            const s3 = makeSession(new MemoryStorageAdapter());
++            await s3.applySnapshot(bad as typeof snap);
++            assert.equals(0, Object.keys((s3 as unknown as { _cityDev: CityDevState })._cityDev).length);
++            const noField = { ...snap };
++            delete (noField as { cityDev?: string }).cityDev;
++            const s4 = makeSession(new MemoryStorageAdapter());
++            await s4.applySnapshot(noField as typeof snap);
++            const legacyState = (s4 as unknown as { _cityDev: CityDevState })._cityDev;
++            assert.equals(1, Object.keys(legacyState).length, '舊檔：治所一筆');
++            const only = Object.keys(legacyState)[0];
++            assert.equals(legacyScaleOfPopulation(snap.cityEconomy?.population ?? 0), legacyState[only].scale);
++        });
++        await withFlag(false, () => {
++            const s5 = makeSession(new MemoryStorageAdapter());
++            const snap = s5.createSnapshot(new Date(0));
++            assert.equals(false, Object.prototype.hasOwnProperty.call(snap, 'cityDev'));
++            assert.equals(false, JSON.stringify(snap).indexOf('cityDev') >= 0);
++        });
++    });
++
++    suite.test('存檔長度：34 城與 61 城、大城經驗 1000～1500（印出實際位元組）', () => {
++        const s34 = encodeCityDev(bigState(34));
++        const s61 = encodeCityDev(bigState(61));
++        console.log(`  cityDev bytes: 34 cities = ${s34.length} chars (${new TextEncoder().encode(s34).length} utf8), 61 cities = ${s61.length} chars (${new TextEncoder().encode(s61).length} utf8)`);
++        assert.isTrue(s34.length < 1024);
++        assert.isTrue(s61.length < CITY_DEV_MAX_CHARS);
++        assert.equals(34, Object.keys(decodeCityDev(s34)).length);
++        assert.equals(61, Object.keys(decodeCityDev(s61)).length);
++    });
++
++    return suite;
++}
++
+diff --git a/tests/OfficerAppointModel.test.ts b/tests/OfficerAppointModel.test.ts
+index 681e1b49bc..a40eb2b95a 100644
+--- a/tests/OfficerAppointModel.test.ts
++++ b/tests/OfficerAppointModel.test.ts
+@@ -26,6 +26,7 @@ import {
+     type OfficerRosterInput,
+ } from '../assets/scripts/core/systems/OfficerAppointModel';
+ import { officialPostsOfCity, officialIncomeMulOf, OFFICIAL_POSTS, type OfficerAppointments, type OfficerPostCity, type OfficerPostGeneral } from '../assets/scripts/core/systems/OfficerPostSuggest';
++import { officerChangeCheck, appointmentChanges } from '../assets/scripts/core/systems/OfficerAppointModel';
+ import { assert, TestSuite } from './TestRunner';
+ 
+ const config = payroll as unknown as SeasonPayrollConfig;
+@@ -64,6 +65,15 @@ const city = (id: string, tier: 'small' | 'large' = 'large'): OfficerPostCity =>
+ export function createOfficerAppointModelSuite(): TestSuite {
+     const suite = new TestSuite('官職任命畫面');
+ 
++    suite.test('任命檢查與換了幾格：城不在手上、官職未開放、找不到武將都附原因', () => {
++        const city = cityTributeCityOf('chengdu', cityTributeCatalog()) as OfficerPostCity;
++        const none = new Map<string, OfficerPostGeneral>();
++        assert.equals(false, officerChangeCheck(undefined, 'taishou', 'a', none, {}).ok);
++        assert.equals(false, officerChangeCheck(city, 'no-such', 'a', none, {}).ok);
++        assert.equals(false, officerChangeCheck(city, 'taishou', 'a', none, {}).ok);
++        assert.equals(0, appointmentChanges({ c: { p: 'a' } }, { c: { p: 'a' } }));
++        assert.equals(2, appointmentChanges({ c: { p: 'a' } }, { c: { q: 'a' } }));
++    });
+     suite.test('任命與換人：一人一職，換到別的官職時舊職回到當地官吏', () => {
+         let a: OfficerAppointments = appointOfficer({}, 'A', 'taishou', 'g1');
+         assert.equals(a.A.taishou, 'g1');

@@ -4,7 +4,7 @@
 
 ## 畫面要知道的
 - 只讀 View、只呼叫 `CityScreenApi`；全部在 `?cityTribute=1` 後。
-- 「去哪裡提升」：依 `CityUpgradeItem.id`（`exp` 或十項數值）與 `CityExpSource.activityId` 對應畫面。活動 id 清單下一版給。
+- 「去哪裡提升」：依 `CityUpgradeItem.id`（`exp` 或十項數值）與 `CityExpSource.activityId` 對應畫面。活動清單見下。
 - 條件 id 用 `construction`（建設）、`security`（治安）、`population`（人口）等數值 id；升級沒有花費條件。
 - 升級：小→中只看經驗；中→大：經驗＋一項專長；大→都：經驗＋專長更高＋另一項。
 - 開局玩家第一座城是「殘破小鎮」。
@@ -19,6 +19,27 @@
 - 「殘破小鎮」可開幾個官職（小城 4、中 7、大 10、都 16）。
 - 經驗數值、遞減與每季上限。
 - 任命存檔欄位未核准，`persisted` 為 false 時畫面顯示「重開後不保留」。
+
+## 活動 id 與「去哪裡提升」（數值暫定；**記分尚未接進遊戲**）
+| activityId | 誰 | 名稱 | 經驗（一般／玩家） | 每季上限 | 去哪裡 |
+|---|---|---|---|---|---|
+| `dom_farming` | 武將 | 內政・農耕 | 4／8 | 24 | 武將內政 |
+| `dom_commerce` | 武將 | 內政・商業 | 4／8 | 24 | 武將內政 |
+| `dom_diplomacy` | 武將 | 內政・外交 | 3／6 | 18 | 武將內政 |
+| `dom_arms` | 武將 | 內政・軍備 | 3／6 | 18 | 武將內政 |
+| `dom_scouting` | 武將 | 內政・偵查 | 2／4 | 12 | 武將內政 |
+| `outing_general` | 武將 | 武將出巡 | 3／6 | 18 | 出巡 |
+| `season_product` | 武將 | 武將季末成品 | 2／4 | 12 | 武將（季末成品） |
+| `outing_morale` | 市民 | 出巡民心 | 3／6 | 12 | 出巡 |
+| `pop_growth` | 市民 | 季末人口成長 | 2／2 | 8 | 季末結算（自動） |
+| `market_sale` | 商人 | 市集售出 | 3／6 | 18 | 市集 |
+| `caravan_trade` | 商人 | 商隊互市 | 4／8 | 16 | 世界互市 |
+| `life_market` | 商人 | 生活圈市場買賣 | 1／2 | 6 | 生活圈市場 |
+| `locals_tax` | 當地人 | 當地季末上繳 | 2／2 | 8 | 自動 |
+| `locals_pop` | 當地人 | 當地人口成長 | 2／2 | 8 | 自動 |
+| `locals_admin` | 當地人 | 當地官吏代管 | 2／2 | 8 | 自動 |
+
+十項數值條件（commerce、tool…）目前沒有對應的提升操作：成長公式（`CityItemGrowth.ts`）尚未接進遊戲，畫面可先寫「隨官員任命逐季成長（尚未開放）」。
 
 ## 型別
 ```ts
@@ -153,8 +174,9 @@ export interface CityScreenApi {
     officerPostsView(cityId: string): OfficerPostsView | null;
     officerCandidates(cityId: string, postId: string): readonly OfficerCandidateView[];
     /** generalId 為 null 表示拿下 */
-    setOfficerAppointment(cityId: string, postId: string, generalId: string | null): void;
-    autoAppointOfficersRealm(): void;
+    setOfficerAppointment(cityId: string, postId: string, generalId: string | null): { readonly ok: true } | { readonly ok: false; readonly reason: string };
+    /** 回傳任職者換了幾格 */
+    autoAppointOfficersRealm(): number;
     cityExpView(cityId: string): CityExpView | null;
     /** 玩家按下才升；不自動、不降級 */
     applyCityUpgrade(cityId: string, largeType?: CityLargeType): CityUpgradeResult;
