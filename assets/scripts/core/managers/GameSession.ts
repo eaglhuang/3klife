@@ -12417,6 +12417,7 @@ export class GameSession implements AcademyRecordPort {
             for (const id of result.departed) this._tallyHoldings = confiscateFrom(this._tallyHoldings, id).state;
             this._syncInventoryRecords();
             this._releaseGearOfInactiveGenerals();
+            this._vacateGonePosts();
         }
         // 武將自動上班的工錢：跟俸祿共用 lastSettledSeason 防重複，下面一起存檔
         const work = await this._grantWorkDishes(this._settleAutoWork(payees.filter((g) => !gone.has(g.id))), season);

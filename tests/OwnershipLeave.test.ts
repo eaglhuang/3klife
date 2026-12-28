@@ -1,5 +1,6 @@
 // @spec-source → 武將離開（陣亡、離隊、退役、改當教官）後不再佔主事、縣令、出征支援、官職
 import { TestSuite, assert } from './TestRunner';
+import payrollConfig from '../assets/resources/data/season-payroll.provisional.json';
 import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 import { LegacyService } from '../assets/scripts/core/services/LegacyService';
 import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
@@ -56,6 +57,21 @@ export function createOwnershipLeaveSuite(): TestSuite {
         await again.load();
         assert.equals(0, again.governanceAssignments.length);
         assert.equals(null, again.magistrateUid);
+    });
+
+    suite.test('欠薪離隊：卸任', async () => {
+        const s = build();
+        s.setAutoSave(false);
+        s._roster.replaceAll(s.roster.map((g: GeneralConfig) => ({ ...g, generalRank: 5 })));
+        // 下野判定依季序固定擲骰：府庫空著逐季發薪，直到 cao 離隊
+        for (let i = 0; i < 40 && s.roster.some((g: GeneralConfig) => g.id === 'cao'); i++) {
+            s._economy = { treasury: { gold: 0, grain: 0 }, personalGold: {} };
+            s._military = { ...s._military, food: 0 };
+            await s.settleSeasonPayroll(payrollConfig as never);
+            s._clock.advanceSeason();
+        }
+        assert.isFalse(s.roster.some((g: GeneralConfig) => g.id === 'cao'), '已離隊');
+        assertVacated(s);
     });
 
     return suite;
