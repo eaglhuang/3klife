@@ -1,0 +1,2953 @@
+{
+  "committed": {
+    "schemaVersion": 1,
+    "academyScheduleVersion": 2,
+    "clanUuid": "clan-rival-01",
+    "childId": "c1",
+    "academyId": "ACAD_YINGCHUAN",
+    "currentTurn": 36,
+    "energy": 48,
+    "controlMode": "MANUAL",
+    "prngSeedHex": "70414c58fc94fd5498ebe67d873cf8d8acd8695c4d934d025f82adecf06acc25",
+    "stepIndex": 95,
+    "inheritSeedHex": "c9cf943595f10176759c75586178f07ba7571a93f69dbbe4d6537dc42f778835",
+    "sessionCrashCounter": 0,
+    "stats": {
+      "str": 177,
+      "lea": 203,
+      "int": 500,
+      "pol": 295,
+      "cha": 199
+    },
+    "learnedTactics": [
+      "tactic-insp-heal",
+      "tactic-tpl-zhao-yun-immortal",
+      "TAC_QUHU_TUNLANG"
+    ],
+    "learnedTraits": [],
+    "gimmickStatePayload": {
+      "handCards": [
+        {
+          "id": "YC_SKY_2_15",
+          "name": "《論治亂盛衰之勢》",
+          "category": "SKY",
+          "star": 2,
+          "debatePower": 25
+        }
+      ],
+      "pendingCard": null,
+      "debatePointsPool": 287,
+      "masterEndorsements": [
+        "SEAL_SIMA_HUI_INSIGHT",
+        "SEAL_MINGSHI_RECOGNITION",
+        "SEAL_PANG_DEGONG"
+      ],
+      "triHarmonicCount": 1,
+      "inspirations": [
+        "TAC_QUHU_TUNLANG"
+      ],
+      "negativeTraits": [],
+      "debatePending": false,
+      "drawSerial": 15,
+      "categoryWeights": [
+        2,
+        1,
+        1
+      ],
+      "mentors": [
+        {
+          "generalId": "MENTOR_ANCESTOR_SUP_SIMA_HUI",
+          "name": "司馬徽",
+          "category": "PEOPLE",
+          "signatureTactic": "TAC_QUHU_TUNLANG",
+          "initialBond": 0,
+          "specialty": "int",
+          "rarity": "SSR",
+          "bond": 100,
+          "epiphanyDone": true
+        }
+      ],
+      "eventPending": null,
+      "eventsResolved": [
+        "EVT_SHUIJING_QUESTION",
+        "EVT_YINGSHUI_GATHERING",
+        "EVT_XUN_LIBRARY",
+        "EVT_FINAL_STRATEGY"
+      ],
+      "moralReputation": 0,
+      "fameEarned": 0
+    },
+    "chronicles": [
+      {
+        "turn": 1,
+        "kind": "SCHOOL_EVENT",
+        "title": "ui.academy.chronicle.kind.school_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.chronicle.tag.outing",
+          "ui.academy.mood_event.MOOD_OUTING_RAIN_TEA.line"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 3,
+        "kind": "SEASON_EVENT",
+        "title": "ui.academy.chronicle.kind.season_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.gamble.wall_climb.title",
+          "ui.academy.gamble.wall_climb.safe.label"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 3,
+        "kind": "YC_EVT_SHUIJING_QUESTION",
+        "title": "ui.academy.chronicle.kind.yc_evt_shuijing_question",
+        "description": "ui.academy.chronicle.desc.yc_evt_shuijing_a",
+        "highlightScore": 1
+      },
+      {
+        "turn": 3,
+        "kind": "MASTER_HINT",
+        "title": "ui.academy.chronicle.kind.master_hint",
+        "description": "ui.academy.chronicle.desc.master_hint",
+        "descArgs": [
+          "TACA_03",
+          1
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 3,
+        "kind": "RESONANCE",
+        "title": "ui.academy.chronicle.kind.resonance",
+        "description": "ui.academy.chronicle.desc.resonance",
+        "highlightScore": 3
+      },
+      {
+        "turn": 4,
+        "kind": "MASTER_HINT",
+        "title": "ui.academy.chronicle.kind.master_hint",
+        "description": "ui.academy.chronicle.desc.master_hint",
+        "descArgs": [
+          "TACA_03",
+          2
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 5,
+        "kind": "SEASON_EVENT",
+        "title": "ui.academy.chronicle.kind.season_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "後山懸崖上長了一株稀有藥草",
+          "爬上去採（五成大豐收，五成滑一嘴泥）"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 6,
+        "kind": "YC_MASTER_ENDORSEMENT",
+        "title": "ui.academy.chronicle.kind.yc_master_endorsement",
+        "description": "ui.academy.chronicle.desc.yc_master_endorsement",
+        "descArgs": [
+          60,
+          "ui.academy.chronicle.person.sima-hui"
+        ],
+        "highlightScore": 2
+      },
+      {
+        "turn": 6,
+        "kind": "YC_DEBATE",
+        "title": "ui.academy.chronicle.kind.yc_debate",
+        "description": "ui.academy.chronicle.desc.yc_debate_common",
+        "highlightScore": 1
+      },
+      {
+        "turn": 7,
+        "kind": "SCHOOL_EVENT",
+        "title": "ui.academy.chronicle.kind.school_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.campus.acad_07.title",
+          "ui.academy.campus.acad_07.str_fail"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 7,
+        "kind": "MASTER_HINT",
+        "title": "ui.academy.chronicle.kind.master_hint",
+        "description": "ui.academy.chronicle.desc.master_hint",
+        "descArgs": [
+          "TACA_03",
+          3
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 7,
+        "kind": "RESONANCE",
+        "title": "ui.academy.chronicle.kind.resonance",
+        "description": "ui.academy.chronicle.desc.resonance",
+        "highlightScore": 3
+      },
+      {
+        "turn": 10,
+        "kind": "OPPORTUNITY_GRANTED",
+        "title": "ui.academy.chronicle.kind.opportunity_granted",
+        "description": "ui.academy.chronicle.desc.opportunity_granted",
+        "descArgs": [
+          "tactic-insp-heal"
+        ],
+        "highlightScore": 2
+      },
+      {
+        "turn": 10,
+        "kind": "YC_EVT_YINGSHUI_GATHERING",
+        "title": "ui.academy.chronicle.kind.yc_evt_yingshui_gathering",
+        "description": "ui.academy.chronicle.desc.yc_evt_gathering_a",
+        "highlightScore": 1
+      },
+      {
+        "turn": 10,
+        "kind": "LINEAGE_BURST",
+        "title": "ui.academy.chronicle.kind.lineage_burst",
+        "description": "ui.academy.chronicle.desc.lineage_burst",
+        "descArgs": [
+          1,
+          9
+        ],
+        "highlightScore": 2
+      },
+      {
+        "turn": 10,
+        "kind": "SCHOOL_EVENT",
+        "title": "ui.academy.chronicle.kind.school_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.chronicle.tag.outing",
+          "ui.academy.mood_event.MOOD_OUTING_RAIN_TEA.line"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 11,
+        "kind": "MASTER_HINT",
+        "title": "ui.academy.chronicle.kind.master_hint",
+        "description": "ui.academy.chronicle.desc.master_hint",
+        "descArgs": [
+          "TACA_03",
+          4
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 11,
+        "kind": "TRAIN_SPRAIN",
+        "title": "ui.academy.chronicle.kind.train_sprain",
+        "description": "ui.academy.chronicle.desc.train_sprain",
+        "descArgs": [
+          "lea"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 11,
+        "kind": "RESONANCE",
+        "title": "ui.academy.chronicle.kind.resonance",
+        "description": "ui.academy.chronicle.desc.resonance",
+        "highlightScore": 3
+      },
+      {
+        "turn": 12,
+        "kind": "SEASON_EVENT",
+        "title": "ui.academy.chronicle.kind.season_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.gamble.sparring.title",
+          "ui.academy.gamble.sparring.safe.label"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 12,
+        "kind": "YC_EPIPHANY",
+        "title": "ui.academy.chronicle.kind.yc_epiphany",
+        "description": "ui.academy.chronicle.desc.yc_epiphany",
+        "descArgs": [
+          "司馬徽",
+          "TAC_QUHU_TUNLANG",
+          "pol",
+          15
+        ],
+        "highlightScore": 3
+      },
+      {
+        "turn": 12,
+        "kind": "YC_DEBATE",
+        "title": "ui.academy.chronicle.kind.yc_debate",
+        "description": "ui.academy.chronicle.desc.yc_debate_tri_harmonic",
+        "highlightScore": 2
+      },
+      {
+        "turn": 12,
+        "kind": "INJURY_HEALED",
+        "title": "ui.academy.chronicle.kind.injury_healed",
+        "description": "ui.academy.chronicle.desc.injury_healed_rest",
+        "highlightScore": 0
+      },
+      {
+        "turn": 14,
+        "kind": "SEASON_EVENT",
+        "title": "ui.academy.chronicle.kind.season_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.chain.noodle_1.title",
+          "ui.academy.chain.noodle_1.opt_a"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 15,
+        "kind": "YC_EVT_XUN_LIBRARY",
+        "title": "ui.academy.chronicle.kind.yc_evt_xun_library",
+        "description": "ui.academy.chronicle.desc.yc_evt_library_a",
+        "highlightScore": 1
+      },
+      {
+        "turn": 15,
+        "kind": "MASTER_HINT",
+        "title": "ui.academy.chronicle.kind.master_hint",
+        "description": "ui.academy.chronicle.desc.master_hint",
+        "descArgs": [
+          "TACA_03",
+          5
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 15,
+        "kind": "RESONANCE",
+        "title": "ui.academy.chronicle.kind.resonance",
+        "description": "ui.academy.chronicle.desc.resonance",
+        "highlightScore": 3
+      },
+      {
+        "turn": 16,
+        "kind": "SCHOOL_EVENT",
+        "title": "ui.academy.chronicle.kind.school_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.campus.acad_02.title",
+          "ui.academy.campus.acad_02.pol_ok"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 18,
+        "kind": "MASTER_HINT",
+        "title": "ui.academy.chronicle.kind.master_hint",
+        "description": "ui.academy.chronicle.desc.master_hint",
+        "descArgs": [
+          "tactic-insp-heal",
+          1
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 18,
+        "kind": "MIDTERM_MET",
+        "title": "ui.academy.chronicle.kind.midterm_met",
+        "description": "ui.academy.chronicle.desc.midterm_met",
+        "descArgs": [
+          600,
+          5
+        ],
+        "highlightScore": 2
+      },
+      {
+        "turn": 18,
+        "kind": "MIDTERM_CHOICE",
+        "title": "ui.academy.chronicle.kind.midterm_choice",
+        "description": "ui.academy.chronicle.desc.midterm_choice",
+        "descArgs": [
+          "STRENGTH"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 18,
+        "kind": "YC_MASTER_ENDORSEMENT",
+        "title": "ui.academy.chronicle.kind.yc_master_endorsement",
+        "description": "ui.academy.chronicle.desc.yc_master_endorsement",
+        "descArgs": [
+          100,
+          "ui.academy.chronicle.person.pang-degong"
+        ],
+        "highlightScore": 2
+      },
+      {
+        "turn": 18,
+        "kind": "YC_DEBATE",
+        "title": "ui.academy.chronicle.kind.yc_debate",
+        "description": "ui.academy.chronicle.desc.yc_debate_common",
+        "highlightScore": 1
+      },
+      {
+        "turn": 18,
+        "kind": "GODDESS_PRAYER",
+        "title": "ui.academy.chronicle.kind.goddess_prayer",
+        "description": "ui.academy.chronicle.desc.goddess_prayer",
+        "descArgs": [
+          1,
+          "C",
+          425
+        ],
+        "highlightScore": 2
+      },
+      {
+        "turn": 19,
+        "kind": "OPPORTUNITY_GRANTED",
+        "title": "ui.academy.chronicle.kind.opportunity_granted",
+        "description": "ui.academy.chronicle.desc.opportunity_granted",
+        "descArgs": [
+          "tactic-tpl-zhao-yun-immortal"
+        ],
+        "highlightScore": 2
+      },
+      {
+        "turn": 20,
+        "kind": "SCHOOL_EVENT",
+        "title": "ui.academy.chronicle.kind.school_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.chronicle.tag.mood_turn",
+          "ui.academy.mood_turn.UP_BOOK.line"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 21,
+        "kind": "SEASON_EVENT",
+        "title": "ui.academy.chronicle.kind.season_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.gamble.night_bell.title",
+          "ui.academy.gamble.night_bell.safe.label"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 22,
+        "kind": "SCHOOL_EVENT",
+        "title": "ui.academy.chronicle.kind.school_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.chronicle.tag.mood_turn",
+          "ui.academy.mood_turn.DOWN_PEN.line"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 23,
+        "kind": "SEASON_EVENT",
+        "title": "ui.academy.chronicle.kind.season_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "被同學拖去逛市集",
+          "直奔書肆，錢包發抖"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 24,
+        "kind": "YC_DEBATE",
+        "title": "ui.academy.chronicle.kind.yc_debate",
+        "description": "ui.academy.chronicle.desc.yc_debate_common",
+        "highlightScore": 1
+      },
+      {
+        "turn": 25,
+        "kind": "SCHOOL_EVENT",
+        "title": "ui.academy.chronicle.kind.school_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.campus.acad_05.title",
+          "ui.academy.campus.acad_05.pol_ok"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 27,
+        "kind": "COMING_OF_AGE",
+        "title": "ui.academy.chronicle.kind.coming_of_age",
+        "description": "ui.academy.chronicle.desc.coming_of_age_tactic",
+        "descArgs": [
+          "TAC_QUHU_TUNLANG"
+        ],
+        "highlightScore": 2
+      },
+      {
+        "turn": 27,
+        "kind": "TRAIN_SPRAIN",
+        "title": "ui.academy.chronicle.kind.train_sprain",
+        "description": "ui.academy.chronicle.desc.train_sprain",
+        "descArgs": [
+          "int"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 28,
+        "kind": "OPPORTUNITY_MISSED",
+        "title": "ui.academy.chronicle.kind.opportunity_missed",
+        "description": "ui.academy.chronicle.desc.opportunity_missed",
+        "descArgs": [
+          "tactic-insp-inspire"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 28,
+        "kind": "LINEAGE_BURST",
+        "title": "ui.academy.chronicle.kind.lineage_burst",
+        "description": "ui.academy.chronicle.desc.lineage_burst",
+        "descArgs": [
+          1,
+          10
+        ],
+        "highlightScore": 2
+      },
+      {
+        "turn": 28,
+        "kind": "SCHOOL_EVENT",
+        "title": "ui.academy.chronicle.kind.school_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.chronicle.tag.outing",
+          "ui.academy.mood_event.MOOD_OUTING_JUGGLER.line"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 29,
+        "kind": "TRAIN_FAILED",
+        "title": "ui.academy.chronicle.kind.train_failed",
+        "description": "ui.academy.chronicle.desc.train_failed",
+        "descArgs": [
+          "cha"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 29,
+        "kind": "INJURY_HEALED",
+        "title": "ui.academy.chronicle.kind.injury_healed",
+        "description": "ui.academy.chronicle.desc.injury_healed_time",
+        "highlightScore": 0
+      },
+      {
+        "turn": 30,
+        "kind": "SEASON_EVENT",
+        "title": "ui.academy.chronicle.kind.season_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.gamble.old_scroll.title",
+          "ui.academy.gamble.old_scroll.safe.label"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 30,
+        "kind": "YC_DEBATE",
+        "title": "ui.academy.chronicle.kind.yc_debate",
+        "description": "ui.academy.chronicle.desc.yc_debate_common",
+        "highlightScore": 1
+      },
+      {
+        "turn": 30,
+        "kind": "MASTER_HINT",
+        "title": "ui.academy.chronicle.kind.master_hint",
+        "description": "ui.academy.chronicle.desc.master_hint",
+        "descArgs": [
+          "TACA_03",
+          5
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 30,
+        "kind": "SCHOOL_EVENT",
+        "title": "ui.academy.chronicle.kind.school_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.chronicle.tag.mood_turn",
+          "ui.academy.mood_turn.DOWN_CALLED.line"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 32,
+        "kind": "SEASON_EVENT",
+        "title": "ui.academy.chronicle.kind.season_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.chain.noodle_2.title",
+          "ui.academy.chain.noodle_2.opt_a"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 33,
+        "kind": "YC_EVT_FINAL_STRATEGY",
+        "title": "ui.academy.chronicle.kind.yc_evt_final_strategy",
+        "description": "ui.academy.chronicle.desc.yc_evt_final_a",
+        "highlightScore": 1
+      },
+      {
+        "turn": 33,
+        "kind": "TRAIN_FAILED",
+        "title": "ui.academy.chronicle.kind.train_failed",
+        "description": "ui.academy.chronicle.desc.train_failed",
+        "descArgs": [
+          "pol"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 34,
+        "kind": "SCHOOL_EVENT",
+        "title": "ui.academy.chronicle.kind.school_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.campus.acad_30.title",
+          "ui.academy.campus.acad_30.cha_fail"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 34,
+        "kind": "MASTER_HINT",
+        "title": "ui.academy.chronicle.kind.master_hint",
+        "description": "ui.academy.chronicle.desc.master_hint",
+        "descArgs": [
+          "TACA_01",
+          1
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 34,
+        "kind": "SCHOOL_EVENT",
+        "title": "ui.academy.chronicle.kind.school_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.chronicle.tag.mood_turn",
+          "ui.academy.mood_turn.UP_BOOK.line"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 36,
+        "kind": "YC_DEBATE",
+        "title": "ui.academy.chronicle.kind.yc_debate",
+        "description": "ui.academy.chronicle.desc.yc_debate_common",
+        "highlightScore": 1
+      },
+      {
+        "turn": 36,
+        "kind": "GODDESS_PRAYER",
+        "title": "ui.academy.chronicle.kind.goddess_prayer",
+        "description": "ui.academy.chronicle.desc.goddess_prayer",
+        "descArgs": [
+          2,
+          "B",
+          585
+        ],
+        "highlightScore": 2
+      },
+      {
+        "turn": 36,
+        "kind": "SCHOOL_EVENT",
+        "title": "ui.academy.chronicle.kind.school_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.chronicle.tag.exam",
+          "exam.anecdote.yingchuan.3"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 36,
+        "kind": "MASTER_HINT",
+        "title": "ui.academy.chronicle.kind.master_hint",
+        "description": "ui.academy.chronicle.desc.master_hint",
+        "descArgs": [
+          "TAC_QUHU_TUNLANG",
+          1
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 36,
+        "kind": "MASTER_HINT",
+        "title": "ui.academy.chronicle.kind.master_hint",
+        "description": "ui.academy.chronicle.desc.master_hint",
+        "descArgs": [
+          "tactic-tpl-zhao-yun-immortal",
+          1
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 36,
+        "kind": "GRADUATION",
+        "title": "ui.academy.chronicle.kind.graduation",
+        "description": "ui.academy.chronicle.desc.graduation",
+        "highlightScore": 2
+      }
+    ],
+    "courseResidentBonds": {
+      "resident-xun-yu": 100,
+      "resident-lu-su": 100,
+      "resident-zhang-liao": 100,
+      "resident-dian-wei": 100
+    },
+    "pendingInterrupt": null,
+    "interruptOptions": [],
+    "midtermPolicy": "STRENGTH",
+    "resonanceLockTurns": 0,
+    "graduated": true,
+    "mood": 48,
+    "seasonEventsDrawn": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "seasonEventPending": null,
+    "seasonEventDoneIds": [
+      "SE_GAMBLE_CLIFF_HERB",
+      "SE_MARKET_TRIP"
+    ],
+    "eventChainTriggered": [
+      {
+        "segmentId": "NOODLE_1",
+        "seasonIndex": 1
+      },
+      {
+        "segmentId": "NOODLE_2",
+        "seasonIndex": 3
+      }
+    ],
+    "termThemeId": "term.calm_days",
+    "termThemeIds": [
+      "term.quiet_retreat",
+      "term.harsh_winter",
+      "term.open_gate",
+      "term.calm_days"
+    ],
+    "gambleBigWinCount": 0,
+    "gambleDoneIds": [
+      "wall_climb",
+      "sparring",
+      "night_bell",
+      "old_scroll"
+    ],
+    "gambleSeasonsDrawn": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "breakthroughCount": 0,
+    "hiddenEventSeenIds": [],
+    "hiddenEventLast": null,
+    "schoolEventsDrawn": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "schoolEventPending": null,
+    "schoolEventDoneIds": [
+      "acad_07",
+      "acad_02",
+      "acad_05",
+      "acad_30"
+    ],
+    "childOrigin": null,
+    "aptitude": {},
+    "aptitudeEnabled": false,
+    "childAge": 16,
+    "knowledgeLedger": {
+      "balance": 110,
+      "earned": 110,
+      "spent": 0,
+      "entries": [
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 20,
+          "balanceAfter": 20,
+          "refId": "starting-points"
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 2,
+          "balanceAfter": 22,
+          "turn": 2
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 23,
+          "turn": 3
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 24,
+          "turn": 4
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 3,
+          "balanceAfter": 27,
+          "turn": 5
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 28,
+          "turn": 6
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 2,
+          "balanceAfter": 30,
+          "turn": 7
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 31,
+          "turn": 9
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 32,
+          "turn": 11
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 33,
+          "turn": 13
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 3,
+          "balanceAfter": 36,
+          "turn": 14
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 37,
+          "turn": 14
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 38,
+          "turn": 15
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 2,
+          "balanceAfter": 40,
+          "turn": 17
+        },
+        {
+          "kind": "earn",
+          "category": "midterm",
+          "amount": 8,
+          "balanceAfter": 48,
+          "turn": 18
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 49,
+          "turn": 18
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 50,
+          "turn": 20
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 51,
+          "turn": 21
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 2,
+          "balanceAfter": 53,
+          "turn": 22
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 3,
+          "balanceAfter": 56,
+          "turn": 23
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 57,
+          "turn": 24
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 58,
+          "turn": 25
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 8,
+          "balanceAfter": 66,
+          "turn": 27
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 2,
+          "balanceAfter": 68,
+          "turn": 27
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 69,
+          "turn": 29
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 70,
+          "turn": 30
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 3,
+          "balanceAfter": 73,
+          "turn": 32
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 2,
+          "balanceAfter": 75,
+          "turn": 32
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 76,
+          "turn": 33
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 77,
+          "turn": 34
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 78,
+          "turn": 36
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 2,
+          "balanceAfter": 80,
+          "refId": "goddess-prayer"
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 30,
+          "balanceAfter": 110,
+          "turn": 36
+        }
+      ]
+    },
+    "academyPointsMigrated": true,
+    "academyHintCandidates": [
+      "TACA_01",
+      "TACA_03"
+    ],
+    "academyHintCounts": {
+      "TACA_03": 6,
+      "tactic-insp-heal": 1,
+      "TACA_01": 1,
+      "TAC_QUHU_TUNLANG": 1,
+      "tactic-tpl-zhao-yun-immortal": 1
+    },
+    "injury": {
+      "kind": "none",
+      "turnsLeft": 0
+    },
+    "yearTrainByStat": {},
+    "yearRingByStat": {},
+    "mentorSlots": 3,
+    "lineageBurst": {
+      "policy": "steady",
+      "contributors": [
+        {
+          "sourceId": "SUP_SIMA_HUI",
+          "role": "teacher",
+          "attr": "int",
+          "compatTotal": 0,
+          "hasSecret": false
+        }
+      ],
+      "saveSeed": 2568500621,
+      "childKey": "c1#0"
+    },
+    "lastTrainMentorEffect": {
+      "generalId": "resident-zhang-liao",
+      "name": "張遼",
+      "position": "lea",
+      "bondGain": 0,
+      "bondAfter": 100,
+      "resonance": true,
+      "bonusPct": 187
+    },
+    "lastTrainFx": {
+      "turn": 36,
+      "stat": "lea",
+      "gain": 36,
+      "rainbow": true,
+      "rainbowCount": 1,
+      "mentorIds": [
+        "resident-dian-wei",
+        "resident-zhang-liao"
+      ],
+      "failed": false,
+      "setback": false,
+      "bonusPct": 144,
+      "bondChanges": [
+        {
+          "id": "resident-dian-wei",
+          "before": 100,
+          "after": 100,
+          "unlockedRainbow": false
+        },
+        {
+          "id": "resident-zhang-liao",
+          "before": 100,
+          "after": 100,
+          "unlockedRainbow": false
+        }
+      ],
+      "resonance": false
+    },
+    "outingUsedSeasons": [
+      1,
+      2,
+      4
+    ],
+    "negativeStatuses": [],
+    "rivalRecords": {
+      "ACAD_YINGCHUAN": {
+        "bond": 0,
+        "hostility": 1,
+        "meetCount": 1
+      }
+    },
+    "lastOutingEvent": {
+      "turn": 28,
+      "titleKey": "ui.academy.outing.winter_10.title",
+      "lineKey": "ui.academy.outing.winter_10.line",
+      "placeKey": "ui.academy.outing.place.hill"
+    },
+    "turnTotalHistory": [
+      151,
+      184,
+      240,
+      262,
+      262,
+      320,
+      373,
+      373,
+      406,
+      436,
+      472,
+      622,
+      643,
+      668,
+      708,
+      710,
+      745,
+      957,
+      957,
+      973,
+      1015,
+      1041,
+      1046,
+      1087,
+      1118,
+      1118,
+      1152,
+      1163,
+      1163,
+      1184,
+      1184,
+      1244,
+      1244,
+      1256,
+      1256,
+      1374
+    ],
+    "trainStreakStat": "lea",
+    "trainStreakCount": 1,
+    "seasonTrainTurns": 0,
+    "seasonTrainByStat": {},
+    "academyFatigue": {
+      "consecutiveTraining": 1,
+      "settledLevel": "NONE"
+    },
+    "gambleEventPending": null,
+    "gambleLastResult": {
+      "eventId": "old_scroll",
+      "choice": "safe",
+      "outcome": "safe",
+      "resultKey": "ui.academy.gamble.old_scroll.safe.result"
+    },
+    "rainbowResonanceDoneIds": [
+      "resident-xun-yu",
+      "MENTOR_ANCESTOR_SUP_SIMA_HUI",
+      "resident-zhang-liao",
+      "resident-dian-wei"
+    ],
+    "rainbowLastTurn": {
+      "pol": 3,
+      "int": 32,
+      "lea": 36,
+      "str": 25
+    },
+    "rainbowTotalCount": 8,
+    "resonanceHitCount": 4,
+    "schoolMentorBond": {},
+    "talentAwaken": {
+      "awakened": false,
+      "awakenings": 0,
+      "level": 1
+    },
+    "opportunityTriggeredSeason": 3,
+    "opportunitySkill": {
+      "grantedSeasons": [
+        1,
+        2,
+        3
+      ]
+    },
+    "burstState": {
+      "done": [
+        10,
+        28
+      ],
+      "triggered": 2,
+      "rerolls": 0,
+      "history": [
+        {
+          "round": 10,
+          "hits": [
+            {
+              "sourceId": "SUP_SIMA_HUI",
+              "role": "teacher",
+              "attr": "int",
+              "stat": 9,
+              "hint": "skill"
+            }
+          ],
+          "rerolled": false
+        },
+        {
+          "round": 28,
+          "hits": [
+            {
+              "sourceId": "SUP_SIMA_HUI",
+              "role": "teacher",
+              "attr": "int",
+              "stat": 10,
+              "hint": "skill"
+            }
+          ],
+          "rerolled": false
+        }
+      ]
+    },
+    "goddessPrayer": {
+      "results": [
+        {
+          "year": 1,
+          "mainStat": "pol",
+          "overrideUsed": false,
+          "perStat": {
+            "str": {
+              "stat": "str",
+              "before": 74,
+              "base": 3.5,
+              "ringMul": 1.12,
+              "moodMul": 1.2,
+              "wave1": 5,
+              "mentor": 12,
+              "wave2": 17,
+              "isMain": false,
+              "compressionMul": 1,
+              "burst": 17,
+              "applied": 17,
+              "after": 91,
+              "overflow": 0,
+              "ringTier": "CYAN"
+            },
+            "lea": {
+              "stat": "lea",
+              "before": 90,
+              "base": 4,
+              "ringMul": 1.12,
+              "moodMul": 1.2,
+              "wave1": 5,
+              "mentor": 12,
+              "wave2": 17,
+              "isMain": false,
+              "compressionMul": 1,
+              "burst": 17,
+              "applied": 17,
+              "after": 107,
+              "overflow": 0,
+              "ringTier": "CYAN"
+            },
+            "int": {
+              "stat": "int",
+              "before": 316,
+              "base": 4.5,
+              "ringMul": 1.12,
+              "moodMul": 1.2,
+              "wave1": 6,
+              "mentor": 12,
+              "wave2": 18,
+              "isMain": false,
+              "compressionMul": 1,
+              "burst": 18,
+              "applied": 18,
+              "after": 334,
+              "overflow": 0,
+              "ringTier": "CYAN"
+            },
+            "pol": {
+              "stat": "pol",
+              "before": 243,
+              "base": 4.5,
+              "ringMul": 1.12,
+              "moodMul": 1.2,
+              "wave1": 6,
+              "mentor": 12,
+              "wave2": 18,
+              "isMain": true,
+              "compressionMul": 1,
+              "burst": 27,
+              "applied": 27,
+              "after": 270,
+              "overflow": 0,
+              "ringTier": "CYAN"
+            },
+            "cha": {
+              "stat": "cha",
+              "before": 133,
+              "base": 4.5,
+              "ringMul": 1,
+              "moodMul": 1.2,
+              "wave1": 5,
+              "mentor": 12,
+              "wave2": 17,
+              "isMain": false,
+              "compressionMul": 1,
+              "burst": 17,
+              "applied": 17,
+              "after": 150,
+              "overflow": 0,
+              "ringTier": "WHITE"
+            }
+          },
+          "statsAfter": {
+            "str": 91,
+            "lea": 107,
+            "int": 334,
+            "pol": 270,
+            "cha": 150
+          },
+          "totalBurst": 96,
+          "totalApplied": 96,
+          "overflowTotal": 0,
+          "overflowPoints": 0,
+          "achievements": [
+            {
+              "id": "FIVE_STAR_CHAIN",
+              "reward": {
+                "allStatBonus": 1
+              }
+            },
+            {
+              "id": "MENTOR_MOUNTAIN",
+              "reward": {
+                "bondBonus": 2
+              }
+            },
+            {
+              "id": "AUSPICIOUS",
+              "reward": {
+                "keepMoodTier": true
+              }
+            }
+          ],
+          "moodTierId": "BEST"
+        },
+        {
+          "year": 2,
+          "isFinalYear": true,
+          "mainStat": "str",
+          "overrideUsed": false,
+          "perStat": {
+            "str": {
+              "stat": "str",
+              "before": 150,
+              "base": 4.5,
+              "ringMul": 1.12,
+              "moodMul": 1,
+              "wave1": 5,
+              "mentor": 12,
+              "wave2": 17,
+              "isMain": true,
+              "compressionMul": 1,
+              "burst": 26,
+              "applied": 26,
+              "after": 176,
+              "overflow": 0,
+              "ringTier": "CYAN"
+            },
+            "lea": {
+              "stat": "lea",
+              "before": 185,
+              "base": 4,
+              "ringMul": 1.24,
+              "moodMul": 1,
+              "wave1": 5,
+              "mentor": 12,
+              "wave2": 17,
+              "isMain": false,
+              "compressionMul": 1,
+              "burst": 17,
+              "applied": 17,
+              "after": 202,
+              "overflow": 0,
+              "ringTier": "CYAN"
+            },
+            "int": {
+              "stat": "int",
+              "before": 500,
+              "base": 4.5,
+              "ringMul": 1.12,
+              "moodMul": 1,
+              "wave1": 5,
+              "mentor": 12,
+              "wave2": 17,
+              "isMain": false,
+              "compressionMul": 0.8,
+              "burst": 14,
+              "applied": 0,
+              "after": 500,
+              "overflow": 14,
+              "ringTier": "CYAN"
+            },
+            "pol": {
+              "stat": "pol",
+              "before": 278,
+              "base": 3.5,
+              "ringMul": 1,
+              "moodMul": 1,
+              "wave1": 4,
+              "mentor": 12,
+              "wave2": 16,
+              "isMain": false,
+              "compressionMul": 1,
+              "burst": 16,
+              "applied": 16,
+              "after": 294,
+              "overflow": 0,
+              "ringTier": "WHITE"
+            },
+            "cha": {
+              "stat": "cha",
+              "before": 181,
+              "base": 4.5,
+              "ringMul": 1,
+              "moodMul": 1,
+              "wave1": 5,
+              "mentor": 12,
+              "wave2": 17,
+              "isMain": false,
+              "compressionMul": 1,
+              "burst": 17,
+              "applied": 17,
+              "after": 198,
+              "overflow": 0,
+              "ringTier": "WHITE"
+            }
+          },
+          "statsAfter": {
+            "str": 176,
+            "lea": 202,
+            "int": 500,
+            "pol": 294,
+            "cha": 198
+          },
+          "totalBurst": 90,
+          "totalApplied": 76,
+          "overflowTotal": 14,
+          "overflowPoints": 2,
+          "achievements": [
+            {
+              "id": "FIVE_STAR_CHAIN",
+              "reward": {
+                "allStatBonus": 1
+              }
+            },
+            {
+              "id": "MENTOR_MOUNTAIN",
+              "reward": {
+                "bondBonus": 2
+              }
+            },
+            {
+              "id": "CROSS_PASS",
+              "stat": "lea",
+              "threshold": 200,
+              "titleId": "TITLE_CAIGAO",
+              "reward": {
+                "titleId": "TITLE_CAIGAO"
+              }
+            }
+          ],
+          "moodTierId": "NORMAL"
+        }
+      ]
+    },
+    "graduatedCareerMark": null
+  },
+  "before": {
+    "schemaVersion": 1,
+    "academyScheduleVersion": 2,
+    "clanUuid": "clan-rival-01",
+    "childId": "c1",
+    "academyId": "ACAD_YINGCHUAN",
+    "currentTurn": 36,
+    "energy": 48,
+    "controlMode": "MANUAL",
+    "prngSeedHex": "70414c58fc94fd5498ebe67d873cf8d8acd8695c4d934d025f82adecf06acc25",
+    "stepIndex": 95,
+    "inheritSeedHex": "c9cf943595f10176759c75586178f07ba7571a93f69dbbe4d6537dc42f778835",
+    "sessionCrashCounter": 0,
+    "stats": {
+      "str": 177,
+      "lea": 203,
+      "int": 500,
+      "pol": 295,
+      "cha": 199
+    },
+    "learnedTactics": [
+      "tactic-insp-heal",
+      "tactic-tpl-zhao-yun-immortal",
+      "TAC_QUHU_TUNLANG"
+    ],
+    "learnedTraits": [],
+    "gimmickStatePayload": {
+      "handCards": [
+        {
+          "id": "YC_SKY_2_15",
+          "name": "《論治亂盛衰之勢》",
+          "category": "SKY",
+          "star": 2,
+          "debatePower": 25
+        }
+      ],
+      "pendingCard": null,
+      "debatePointsPool": 287,
+      "masterEndorsements": [
+        "SEAL_SIMA_HUI_INSIGHT",
+        "SEAL_MINGSHI_RECOGNITION",
+        "SEAL_PANG_DEGONG"
+      ],
+      "triHarmonicCount": 1,
+      "inspirations": [
+        "TAC_QUHU_TUNLANG"
+      ],
+      "negativeTraits": [],
+      "debatePending": false,
+      "drawSerial": 15,
+      "categoryWeights": [
+        2,
+        1,
+        1
+      ],
+      "mentors": [
+        {
+          "generalId": "MENTOR_ANCESTOR_SUP_SIMA_HUI",
+          "name": "司馬徽",
+          "category": "PEOPLE",
+          "signatureTactic": "TAC_QUHU_TUNLANG",
+          "initialBond": 0,
+          "specialty": "int",
+          "rarity": "SSR",
+          "bond": 100,
+          "epiphanyDone": true
+        }
+      ],
+      "eventPending": null,
+      "eventsResolved": [
+        "EVT_SHUIJING_QUESTION",
+        "EVT_YINGSHUI_GATHERING",
+        "EVT_XUN_LIBRARY",
+        "EVT_FINAL_STRATEGY"
+      ],
+      "moralReputation": 0,
+      "fameEarned": 0
+    },
+    "chronicles": [
+      {
+        "turn": 1,
+        "kind": "SCHOOL_EVENT",
+        "title": "ui.academy.chronicle.kind.school_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.chronicle.tag.outing",
+          "ui.academy.mood_event.MOOD_OUTING_RAIN_TEA.line"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 3,
+        "kind": "SEASON_EVENT",
+        "title": "ui.academy.chronicle.kind.season_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.gamble.wall_climb.title",
+          "ui.academy.gamble.wall_climb.safe.label"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 3,
+        "kind": "YC_EVT_SHUIJING_QUESTION",
+        "title": "ui.academy.chronicle.kind.yc_evt_shuijing_question",
+        "description": "ui.academy.chronicle.desc.yc_evt_shuijing_a",
+        "highlightScore": 1
+      },
+      {
+        "turn": 3,
+        "kind": "MASTER_HINT",
+        "title": "ui.academy.chronicle.kind.master_hint",
+        "description": "ui.academy.chronicle.desc.master_hint",
+        "descArgs": [
+          "TACA_03",
+          1
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 3,
+        "kind": "RESONANCE",
+        "title": "ui.academy.chronicle.kind.resonance",
+        "description": "ui.academy.chronicle.desc.resonance",
+        "highlightScore": 3
+      },
+      {
+        "turn": 4,
+        "kind": "MASTER_HINT",
+        "title": "ui.academy.chronicle.kind.master_hint",
+        "description": "ui.academy.chronicle.desc.master_hint",
+        "descArgs": [
+          "TACA_03",
+          2
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 5,
+        "kind": "SEASON_EVENT",
+        "title": "ui.academy.chronicle.kind.season_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "後山懸崖上長了一株稀有藥草",
+          "爬上去採（五成大豐收，五成滑一嘴泥）"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 6,
+        "kind": "YC_MASTER_ENDORSEMENT",
+        "title": "ui.academy.chronicle.kind.yc_master_endorsement",
+        "description": "ui.academy.chronicle.desc.yc_master_endorsement",
+        "descArgs": [
+          60,
+          "ui.academy.chronicle.person.sima-hui"
+        ],
+        "highlightScore": 2
+      },
+      {
+        "turn": 6,
+        "kind": "YC_DEBATE",
+        "title": "ui.academy.chronicle.kind.yc_debate",
+        "description": "ui.academy.chronicle.desc.yc_debate_common",
+        "highlightScore": 1
+      },
+      {
+        "turn": 7,
+        "kind": "SCHOOL_EVENT",
+        "title": "ui.academy.chronicle.kind.school_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.campus.acad_07.title",
+          "ui.academy.campus.acad_07.str_fail"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 7,
+        "kind": "MASTER_HINT",
+        "title": "ui.academy.chronicle.kind.master_hint",
+        "description": "ui.academy.chronicle.desc.master_hint",
+        "descArgs": [
+          "TACA_03",
+          3
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 7,
+        "kind": "RESONANCE",
+        "title": "ui.academy.chronicle.kind.resonance",
+        "description": "ui.academy.chronicle.desc.resonance",
+        "highlightScore": 3
+      },
+      {
+        "turn": 10,
+        "kind": "OPPORTUNITY_GRANTED",
+        "title": "ui.academy.chronicle.kind.opportunity_granted",
+        "description": "ui.academy.chronicle.desc.opportunity_granted",
+        "descArgs": [
+          "tactic-insp-heal"
+        ],
+        "highlightScore": 2
+      },
+      {
+        "turn": 10,
+        "kind": "YC_EVT_YINGSHUI_GATHERING",
+        "title": "ui.academy.chronicle.kind.yc_evt_yingshui_gathering",
+        "description": "ui.academy.chronicle.desc.yc_evt_gathering_a",
+        "highlightScore": 1
+      },
+      {
+        "turn": 10,
+        "kind": "LINEAGE_BURST",
+        "title": "ui.academy.chronicle.kind.lineage_burst",
+        "description": "ui.academy.chronicle.desc.lineage_burst",
+        "descArgs": [
+          1,
+          9
+        ],
+        "highlightScore": 2
+      },
+      {
+        "turn": 10,
+        "kind": "SCHOOL_EVENT",
+        "title": "ui.academy.chronicle.kind.school_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.chronicle.tag.outing",
+          "ui.academy.mood_event.MOOD_OUTING_RAIN_TEA.line"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 11,
+        "kind": "MASTER_HINT",
+        "title": "ui.academy.chronicle.kind.master_hint",
+        "description": "ui.academy.chronicle.desc.master_hint",
+        "descArgs": [
+          "TACA_03",
+          4
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 11,
+        "kind": "TRAIN_SPRAIN",
+        "title": "ui.academy.chronicle.kind.train_sprain",
+        "description": "ui.academy.chronicle.desc.train_sprain",
+        "descArgs": [
+          "lea"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 11,
+        "kind": "RESONANCE",
+        "title": "ui.academy.chronicle.kind.resonance",
+        "description": "ui.academy.chronicle.desc.resonance",
+        "highlightScore": 3
+      },
+      {
+        "turn": 12,
+        "kind": "SEASON_EVENT",
+        "title": "ui.academy.chronicle.kind.season_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.gamble.sparring.title",
+          "ui.academy.gamble.sparring.safe.label"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 12,
+        "kind": "YC_EPIPHANY",
+        "title": "ui.academy.chronicle.kind.yc_epiphany",
+        "description": "ui.academy.chronicle.desc.yc_epiphany",
+        "descArgs": [
+          "司馬徽",
+          "TAC_QUHU_TUNLANG",
+          "pol",
+          15
+        ],
+        "highlightScore": 3
+      },
+      {
+        "turn": 12,
+        "kind": "YC_DEBATE",
+        "title": "ui.academy.chronicle.kind.yc_debate",
+        "description": "ui.academy.chronicle.desc.yc_debate_tri_harmonic",
+        "highlightScore": 2
+      },
+      {
+        "turn": 12,
+        "kind": "INJURY_HEALED",
+        "title": "ui.academy.chronicle.kind.injury_healed",
+        "description": "ui.academy.chronicle.desc.injury_healed_rest",
+        "highlightScore": 0
+      },
+      {
+        "turn": 14,
+        "kind": "SEASON_EVENT",
+        "title": "ui.academy.chronicle.kind.season_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.chain.noodle_1.title",
+          "ui.academy.chain.noodle_1.opt_a"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 15,
+        "kind": "YC_EVT_XUN_LIBRARY",
+        "title": "ui.academy.chronicle.kind.yc_evt_xun_library",
+        "description": "ui.academy.chronicle.desc.yc_evt_library_a",
+        "highlightScore": 1
+      },
+      {
+        "turn": 15,
+        "kind": "MASTER_HINT",
+        "title": "ui.academy.chronicle.kind.master_hint",
+        "description": "ui.academy.chronicle.desc.master_hint",
+        "descArgs": [
+          "TACA_03",
+          5
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 15,
+        "kind": "RESONANCE",
+        "title": "ui.academy.chronicle.kind.resonance",
+        "description": "ui.academy.chronicle.desc.resonance",
+        "highlightScore": 3
+      },
+      {
+        "turn": 16,
+        "kind": "SCHOOL_EVENT",
+        "title": "ui.academy.chronicle.kind.school_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.campus.acad_02.title",
+          "ui.academy.campus.acad_02.pol_ok"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 18,
+        "kind": "MASTER_HINT",
+        "title": "ui.academy.chronicle.kind.master_hint",
+        "description": "ui.academy.chronicle.desc.master_hint",
+        "descArgs": [
+          "tactic-insp-heal",
+          1
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 18,
+        "kind": "MIDTERM_MET",
+        "title": "ui.academy.chronicle.kind.midterm_met",
+        "description": "ui.academy.chronicle.desc.midterm_met",
+        "descArgs": [
+          600,
+          5
+        ],
+        "highlightScore": 2
+      },
+      {
+        "turn": 18,
+        "kind": "MIDTERM_CHOICE",
+        "title": "ui.academy.chronicle.kind.midterm_choice",
+        "description": "ui.academy.chronicle.desc.midterm_choice",
+        "descArgs": [
+          "STRENGTH"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 18,
+        "kind": "YC_MASTER_ENDORSEMENT",
+        "title": "ui.academy.chronicle.kind.yc_master_endorsement",
+        "description": "ui.academy.chronicle.desc.yc_master_endorsement",
+        "descArgs": [
+          100,
+          "ui.academy.chronicle.person.pang-degong"
+        ],
+        "highlightScore": 2
+      },
+      {
+        "turn": 18,
+        "kind": "YC_DEBATE",
+        "title": "ui.academy.chronicle.kind.yc_debate",
+        "description": "ui.academy.chronicle.desc.yc_debate_common",
+        "highlightScore": 1
+      },
+      {
+        "turn": 18,
+        "kind": "GODDESS_PRAYER",
+        "title": "ui.academy.chronicle.kind.goddess_prayer",
+        "description": "ui.academy.chronicle.desc.goddess_prayer",
+        "descArgs": [
+          1,
+          "C",
+          425
+        ],
+        "highlightScore": 2
+      },
+      {
+        "turn": 19,
+        "kind": "OPPORTUNITY_GRANTED",
+        "title": "ui.academy.chronicle.kind.opportunity_granted",
+        "description": "ui.academy.chronicle.desc.opportunity_granted",
+        "descArgs": [
+          "tactic-tpl-zhao-yun-immortal"
+        ],
+        "highlightScore": 2
+      },
+      {
+        "turn": 20,
+        "kind": "SCHOOL_EVENT",
+        "title": "ui.academy.chronicle.kind.school_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.chronicle.tag.mood_turn",
+          "ui.academy.mood_turn.UP_BOOK.line"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 21,
+        "kind": "SEASON_EVENT",
+        "title": "ui.academy.chronicle.kind.season_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.gamble.night_bell.title",
+          "ui.academy.gamble.night_bell.safe.label"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 22,
+        "kind": "SCHOOL_EVENT",
+        "title": "ui.academy.chronicle.kind.school_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.chronicle.tag.mood_turn",
+          "ui.academy.mood_turn.DOWN_PEN.line"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 23,
+        "kind": "SEASON_EVENT",
+        "title": "ui.academy.chronicle.kind.season_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "被同學拖去逛市集",
+          "直奔書肆，錢包發抖"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 24,
+        "kind": "YC_DEBATE",
+        "title": "ui.academy.chronicle.kind.yc_debate",
+        "description": "ui.academy.chronicle.desc.yc_debate_common",
+        "highlightScore": 1
+      },
+      {
+        "turn": 25,
+        "kind": "SCHOOL_EVENT",
+        "title": "ui.academy.chronicle.kind.school_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.campus.acad_05.title",
+          "ui.academy.campus.acad_05.pol_ok"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 27,
+        "kind": "COMING_OF_AGE",
+        "title": "ui.academy.chronicle.kind.coming_of_age",
+        "description": "ui.academy.chronicle.desc.coming_of_age_tactic",
+        "descArgs": [
+          "TAC_QUHU_TUNLANG"
+        ],
+        "highlightScore": 2
+      },
+      {
+        "turn": 27,
+        "kind": "TRAIN_SPRAIN",
+        "title": "ui.academy.chronicle.kind.train_sprain",
+        "description": "ui.academy.chronicle.desc.train_sprain",
+        "descArgs": [
+          "int"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 28,
+        "kind": "OPPORTUNITY_MISSED",
+        "title": "ui.academy.chronicle.kind.opportunity_missed",
+        "description": "ui.academy.chronicle.desc.opportunity_missed",
+        "descArgs": [
+          "tactic-insp-inspire"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 28,
+        "kind": "LINEAGE_BURST",
+        "title": "ui.academy.chronicle.kind.lineage_burst",
+        "description": "ui.academy.chronicle.desc.lineage_burst",
+        "descArgs": [
+          1,
+          10
+        ],
+        "highlightScore": 2
+      },
+      {
+        "turn": 28,
+        "kind": "SCHOOL_EVENT",
+        "title": "ui.academy.chronicle.kind.school_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.chronicle.tag.outing",
+          "ui.academy.mood_event.MOOD_OUTING_JUGGLER.line"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 29,
+        "kind": "TRAIN_FAILED",
+        "title": "ui.academy.chronicle.kind.train_failed",
+        "description": "ui.academy.chronicle.desc.train_failed",
+        "descArgs": [
+          "cha"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 29,
+        "kind": "INJURY_HEALED",
+        "title": "ui.academy.chronicle.kind.injury_healed",
+        "description": "ui.academy.chronicle.desc.injury_healed_time",
+        "highlightScore": 0
+      },
+      {
+        "turn": 30,
+        "kind": "SEASON_EVENT",
+        "title": "ui.academy.chronicle.kind.season_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.gamble.old_scroll.title",
+          "ui.academy.gamble.old_scroll.safe.label"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 30,
+        "kind": "YC_DEBATE",
+        "title": "ui.academy.chronicle.kind.yc_debate",
+        "description": "ui.academy.chronicle.desc.yc_debate_common",
+        "highlightScore": 1
+      },
+      {
+        "turn": 30,
+        "kind": "MASTER_HINT",
+        "title": "ui.academy.chronicle.kind.master_hint",
+        "description": "ui.academy.chronicle.desc.master_hint",
+        "descArgs": [
+          "TACA_03",
+          5
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 30,
+        "kind": "SCHOOL_EVENT",
+        "title": "ui.academy.chronicle.kind.school_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.chronicle.tag.mood_turn",
+          "ui.academy.mood_turn.DOWN_CALLED.line"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 32,
+        "kind": "SEASON_EVENT",
+        "title": "ui.academy.chronicle.kind.season_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.chain.noodle_2.title",
+          "ui.academy.chain.noodle_2.opt_a"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 33,
+        "kind": "YC_EVT_FINAL_STRATEGY",
+        "title": "ui.academy.chronicle.kind.yc_evt_final_strategy",
+        "description": "ui.academy.chronicle.desc.yc_evt_final_a",
+        "highlightScore": 1
+      },
+      {
+        "turn": 33,
+        "kind": "TRAIN_FAILED",
+        "title": "ui.academy.chronicle.kind.train_failed",
+        "description": "ui.academy.chronicle.desc.train_failed",
+        "descArgs": [
+          "pol"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 34,
+        "kind": "SCHOOL_EVENT",
+        "title": "ui.academy.chronicle.kind.school_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.campus.acad_30.title",
+          "ui.academy.campus.acad_30.cha_fail"
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 34,
+        "kind": "MASTER_HINT",
+        "title": "ui.academy.chronicle.kind.master_hint",
+        "description": "ui.academy.chronicle.desc.master_hint",
+        "descArgs": [
+          "TACA_01",
+          1
+        ],
+        "highlightScore": 1
+      },
+      {
+        "turn": 34,
+        "kind": "SCHOOL_EVENT",
+        "title": "ui.academy.chronicle.kind.school_event",
+        "description": "ui.academy.chronicle.desc.event_pair",
+        "descArgs": [
+          "ui.academy.chronicle.tag.mood_turn",
+          "ui.academy.mood_turn.UP_BOOK.line"
+        ],
+        "highlightScore": 0
+      },
+      {
+        "turn": 36,
+        "kind": "YC_DEBATE",
+        "title": "ui.academy.chronicle.kind.yc_debate",
+        "description": "ui.academy.chronicle.desc.yc_debate_common",
+        "highlightScore": 1
+      },
+      {
+        "turn": 36,
+        "kind": "GODDESS_PRAYER",
+        "title": "ui.academy.chronicle.kind.goddess_prayer",
+        "description": "ui.academy.chronicle.desc.goddess_prayer",
+        "descArgs": [
+          2,
+          "B",
+          585
+        ],
+        "highlightScore": 2
+      }
+    ],
+    "courseResidentBonds": {
+      "resident-xun-yu": 100,
+      "resident-lu-su": 100,
+      "resident-zhang-liao": 100,
+      "resident-dian-wei": 100
+    },
+    "pendingInterrupt": "GRADUATION",
+    "interruptOptions": [
+      "CONFIRM"
+    ],
+    "midtermPolicy": "STRENGTH",
+    "resonanceLockTurns": 0,
+    "graduated": false,
+    "mood": 48,
+    "seasonEventsDrawn": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "seasonEventPending": null,
+    "seasonEventDoneIds": [
+      "SE_GAMBLE_CLIFF_HERB",
+      "SE_MARKET_TRIP"
+    ],
+    "eventChainTriggered": [
+      {
+        "segmentId": "NOODLE_1",
+        "seasonIndex": 1
+      },
+      {
+        "segmentId": "NOODLE_2",
+        "seasonIndex": 3
+      }
+    ],
+    "termThemeId": "term.calm_days",
+    "termThemeIds": [
+      "term.quiet_retreat",
+      "term.harsh_winter",
+      "term.open_gate",
+      "term.calm_days"
+    ],
+    "gambleBigWinCount": 0,
+    "gambleDoneIds": [
+      "wall_climb",
+      "sparring",
+      "night_bell",
+      "old_scroll"
+    ],
+    "gambleSeasonsDrawn": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "breakthroughCount": 0,
+    "hiddenEventSeenIds": [],
+    "hiddenEventLast": null,
+    "schoolEventsDrawn": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "schoolEventPending": null,
+    "schoolEventDoneIds": [
+      "acad_07",
+      "acad_02",
+      "acad_05",
+      "acad_30"
+    ],
+    "childOrigin": null,
+    "aptitude": {},
+    "aptitudeEnabled": false,
+    "childAge": 16,
+    "knowledgeLedger": {
+      "balance": 80,
+      "earned": 80,
+      "spent": 0,
+      "entries": [
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 20,
+          "balanceAfter": 20,
+          "refId": "starting-points"
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 2,
+          "balanceAfter": 22,
+          "turn": 2
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 23,
+          "turn": 3
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 24,
+          "turn": 4
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 3,
+          "balanceAfter": 27,
+          "turn": 5
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 28,
+          "turn": 6
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 2,
+          "balanceAfter": 30,
+          "turn": 7
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 31,
+          "turn": 9
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 32,
+          "turn": 11
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 33,
+          "turn": 13
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 3,
+          "balanceAfter": 36,
+          "turn": 14
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 37,
+          "turn": 14
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 38,
+          "turn": 15
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 2,
+          "balanceAfter": 40,
+          "turn": 17
+        },
+        {
+          "kind": "earn",
+          "category": "midterm",
+          "amount": 8,
+          "balanceAfter": 48,
+          "turn": 18
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 49,
+          "turn": 18
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 50,
+          "turn": 20
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 51,
+          "turn": 21
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 2,
+          "balanceAfter": 53,
+          "turn": 22
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 3,
+          "balanceAfter": 56,
+          "turn": 23
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 57,
+          "turn": 24
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 58,
+          "turn": 25
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 8,
+          "balanceAfter": 66,
+          "turn": 27
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 2,
+          "balanceAfter": 68,
+          "turn": 27
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 69,
+          "turn": 29
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 70,
+          "turn": 30
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 3,
+          "balanceAfter": 73,
+          "turn": 32
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 2,
+          "balanceAfter": 75,
+          "turn": 32
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 76,
+          "turn": 33
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 77,
+          "turn": 34
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 1,
+          "balanceAfter": 78,
+          "turn": 36
+        },
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 2,
+          "balanceAfter": 80,
+          "refId": "goddess-prayer"
+        }
+      ]
+    },
+    "academyPointsMigrated": true,
+    "academyHintCandidates": [
+      "TACA_01",
+      "TACA_03"
+    ],
+    "academyHintCounts": {
+      "TACA_03": 6,
+      "tactic-insp-heal": 1,
+      "TACA_01": 1
+    },
+    "injury": {
+      "kind": "none",
+      "turnsLeft": 0
+    },
+    "yearTrainByStat": {},
+    "yearRingByStat": {},
+    "mentorSlots": 3,
+    "lineageBurst": {
+      "policy": "steady",
+      "contributors": [
+        {
+          "sourceId": "SUP_SIMA_HUI",
+          "role": "teacher",
+          "attr": "int",
+          "compatTotal": 0,
+          "hasSecret": false
+        }
+      ],
+      "saveSeed": 2568500621,
+      "childKey": "c1#0"
+    },
+    "lastTrainMentorEffect": {
+      "generalId": "resident-zhang-liao",
+      "name": "張遼",
+      "position": "lea",
+      "bondGain": 0,
+      "bondAfter": 100,
+      "resonance": true,
+      "bonusPct": 187
+    },
+    "lastTrainFx": {
+      "turn": 36,
+      "stat": "lea",
+      "gain": 36,
+      "rainbow": true,
+      "rainbowCount": 1,
+      "mentorIds": [
+        "resident-dian-wei",
+        "resident-zhang-liao"
+      ],
+      "failed": false,
+      "setback": false,
+      "bonusPct": 144,
+      "bondChanges": [
+        {
+          "id": "resident-dian-wei",
+          "before": 100,
+          "after": 100,
+          "unlockedRainbow": false
+        },
+        {
+          "id": "resident-zhang-liao",
+          "before": 100,
+          "after": 100,
+          "unlockedRainbow": false
+        }
+      ],
+      "resonance": false
+    },
+    "outingUsedSeasons": [
+      1,
+      2,
+      4
+    ],
+    "negativeStatuses": [],
+    "rivalRecords": {
+      "ACAD_YINGCHUAN": {
+        "bond": 0,
+        "hostility": 1,
+        "meetCount": 1
+      }
+    },
+    "lastOutingEvent": {
+      "turn": 28,
+      "titleKey": "ui.academy.outing.winter_10.title",
+      "lineKey": "ui.academy.outing.winter_10.line",
+      "placeKey": "ui.academy.outing.place.hill"
+    },
+    "turnTotalHistory": [
+      151,
+      184,
+      240,
+      262,
+      262,
+      320,
+      373,
+      373,
+      406,
+      436,
+      472,
+      622,
+      643,
+      668,
+      708,
+      710,
+      745,
+      957,
+      957,
+      973,
+      1015,
+      1041,
+      1046,
+      1087,
+      1118,
+      1118,
+      1152,
+      1163,
+      1163,
+      1184,
+      1184,
+      1244,
+      1244,
+      1256,
+      1256,
+      1374
+    ],
+    "trainStreakStat": "lea",
+    "trainStreakCount": 1,
+    "seasonTrainTurns": 0,
+    "seasonTrainByStat": {},
+    "academyFatigue": {
+      "consecutiveTraining": 1,
+      "settledLevel": "NONE"
+    },
+    "gambleEventPending": null,
+    "gambleLastResult": {
+      "eventId": "old_scroll",
+      "choice": "safe",
+      "outcome": "safe",
+      "resultKey": "ui.academy.gamble.old_scroll.safe.result"
+    },
+    "rainbowResonanceDoneIds": [
+      "resident-xun-yu",
+      "MENTOR_ANCESTOR_SUP_SIMA_HUI",
+      "resident-zhang-liao",
+      "resident-dian-wei"
+    ],
+    "rainbowLastTurn": {
+      "pol": 3,
+      "int": 32,
+      "lea": 36,
+      "str": 25
+    },
+    "rainbowTotalCount": 8,
+    "resonanceHitCount": 4,
+    "schoolMentorBond": {},
+    "talentAwaken": {
+      "awakened": false,
+      "awakenings": 0,
+      "level": 1
+    },
+    "opportunityTriggeredSeason": 3,
+    "opportunitySkill": {
+      "grantedSeasons": [
+        1,
+        2,
+        3
+      ]
+    },
+    "burstState": {
+      "done": [
+        10,
+        28
+      ],
+      "triggered": 2,
+      "rerolls": 0,
+      "history": [
+        {
+          "round": 10,
+          "hits": [
+            {
+              "sourceId": "SUP_SIMA_HUI",
+              "role": "teacher",
+              "attr": "int",
+              "stat": 9,
+              "hint": "skill"
+            }
+          ],
+          "rerolled": false
+        },
+        {
+          "round": 28,
+          "hits": [
+            {
+              "sourceId": "SUP_SIMA_HUI",
+              "role": "teacher",
+              "attr": "int",
+              "stat": 10,
+              "hint": "skill"
+            }
+          ],
+          "rerolled": false
+        }
+      ]
+    },
+    "goddessPrayer": {
+      "results": [
+        {
+          "year": 1,
+          "mainStat": "pol",
+          "overrideUsed": false,
+          "perStat": {
+            "str": {
+              "stat": "str",
+              "before": 74,
+              "base": 3.5,
+              "ringMul": 1.12,
+              "moodMul": 1.2,
+              "wave1": 5,
+              "mentor": 12,
+              "wave2": 17,
+              "isMain": false,
+              "compressionMul": 1,
+              "burst": 17,
+              "applied": 17,
+              "after": 91,
+              "overflow": 0,
+              "ringTier": "CYAN"
+            },
+            "lea": {
+              "stat": "lea",
+              "before": 90,
+              "base": 4,
+              "ringMul": 1.12,
+              "moodMul": 1.2,
+              "wave1": 5,
+              "mentor": 12,
+              "wave2": 17,
+              "isMain": false,
+              "compressionMul": 1,
+              "burst": 17,
+              "applied": 17,
+              "after": 107,
+              "overflow": 0,
+              "ringTier": "CYAN"
+            },
+            "int": {
+              "stat": "int",
+              "before": 316,
+              "base": 4.5,
+              "ringMul": 1.12,
+              "moodMul": 1.2,
+              "wave1": 6,
+              "mentor": 12,
+              "wave2": 18,
+              "isMain": false,
+              "compressionMul": 1,
+              "burst": 18,
+              "applied": 18,
+              "after": 334,
+              "overflow": 0,
+              "ringTier": "CYAN"
+            },
+            "pol": {
+              "stat": "pol",
+              "before": 243,
+              "base": 4.5,
+              "ringMul": 1.12,
+              "moodMul": 1.2,
+              "wave1": 6,
+              "mentor": 12,
+              "wave2": 18,
+              "isMain": true,
+              "compressionMul": 1,
+              "burst": 27,
+              "applied": 27,
+              "after": 270,
+              "overflow": 0,
+              "ringTier": "CYAN"
+            },
+            "cha": {
+              "stat": "cha",
+              "before": 133,
+              "base": 4.5,
+              "ringMul": 1,
+              "moodMul": 1.2,
+              "wave1": 5,
+              "mentor": 12,
+              "wave2": 17,
+              "isMain": false,
+              "compressionMul": 1,
+              "burst": 17,
+              "applied": 17,
+              "after": 150,
+              "overflow": 0,
+              "ringTier": "WHITE"
+            }
+          },
+          "statsAfter": {
+            "str": 91,
+            "lea": 107,
+            "int": 334,
+            "pol": 270,
+            "cha": 150
+          },
+          "totalBurst": 96,
+          "totalApplied": 96,
+          "overflowTotal": 0,
+          "overflowPoints": 0,
+          "achievements": [
+            {
+              "id": "FIVE_STAR_CHAIN",
+              "reward": {
+                "allStatBonus": 1
+              }
+            },
+            {
+              "id": "MENTOR_MOUNTAIN",
+              "reward": {
+                "bondBonus": 2
+              }
+            },
+            {
+              "id": "AUSPICIOUS",
+              "reward": {
+                "keepMoodTier": true
+              }
+            }
+          ],
+          "moodTierId": "BEST"
+        },
+        {
+          "year": 2,
+          "isFinalYear": true,
+          "mainStat": "str",
+          "overrideUsed": false,
+          "perStat": {
+            "str": {
+              "stat": "str",
+              "before": 150,
+              "base": 4.5,
+              "ringMul": 1.12,
+              "moodMul": 1,
+              "wave1": 5,
+              "mentor": 12,
+              "wave2": 17,
+              "isMain": true,
+              "compressionMul": 1,
+              "burst": 26,
+              "applied": 26,
+              "after": 176,
+              "overflow": 0,
+              "ringTier": "CYAN"
+            },
+            "lea": {
+              "stat": "lea",
+              "before": 185,
+              "base": 4,
+              "ringMul": 1.24,
+              "moodMul": 1,
+              "wave1": 5,
+              "mentor": 12,
+              "wave2": 17,
+              "isMain": false,
+              "compressionMul": 1,
+              "burst": 17,
+              "applied": 17,
+              "after": 202,
+              "overflow": 0,
+              "ringTier": "CYAN"
+            },
+            "int": {
+              "stat": "int",
+              "before": 500,
+              "base": 4.5,
+              "ringMul": 1.12,
+              "moodMul": 1,
+              "wave1": 5,
+              "mentor": 12,
+              "wave2": 17,
+              "isMain": false,
+              "compressionMul": 0.8,
+              "burst": 14,
+              "applied": 0,
+              "after": 500,
+              "overflow": 14,
+              "ringTier": "CYAN"
+            },
+            "pol": {
+              "stat": "pol",
+              "before": 278,
+              "base": 3.5,
+              "ringMul": 1,
+              "moodMul": 1,
+              "wave1": 4,
+              "mentor": 12,
+              "wave2": 16,
+              "isMain": false,
+              "compressionMul": 1,
+              "burst": 16,
+              "applied": 16,
+              "after": 294,
+              "overflow": 0,
+              "ringTier": "WHITE"
+            },
+            "cha": {
+              "stat": "cha",
+              "before": 181,
+              "base": 4.5,
+              "ringMul": 1,
+              "moodMul": 1,
+              "wave1": 5,
+              "mentor": 12,
+              "wave2": 17,
+              "isMain": false,
+              "compressionMul": 1,
+              "burst": 17,
+              "applied": 17,
+              "after": 198,
+              "overflow": 0,
+              "ringTier": "WHITE"
+            }
+          },
+          "statsAfter": {
+            "str": 176,
+            "lea": 202,
+            "int": 500,
+            "pol": 294,
+            "cha": 198
+          },
+          "totalBurst": 90,
+          "totalApplied": 76,
+          "overflowTotal": 14,
+          "overflowPoints": 2,
+          "achievements": [
+            {
+              "id": "FIVE_STAR_CHAIN",
+              "reward": {
+                "allStatBonus": 1
+              }
+            },
+            {
+              "id": "MENTOR_MOUNTAIN",
+              "reward": {
+                "bondBonus": 2
+              }
+            },
+            {
+              "id": "CROSS_PASS",
+              "stat": "lea",
+              "threshold": 200,
+              "titleId": "TITLE_CAIGAO",
+              "reward": {
+                "titleId": "TITLE_CAIGAO"
+              }
+            }
+          ],
+          "moodTierId": "NORMAL"
+        }
+      ]
+    }
+  },
+  "action": {
+    "actionType": "RESOLVE_INTERRUPT",
+    "selectedOptionId": "CONFIRM"
+  },
+  "acknowledged": true,
+  "frozenGameTime": {
+    "currentYear": 1,
+    "currentSeason": 1,
+    "totalSeasonsElapsed": 0,
+    "currentMode": "Governance"
+  },
+  "onboardingDone": [
+    "outing",
+    "train",
+    "midterm",
+    "rest",
+    "ledger",
+    "midtermbar",
+    "shop",
+    "summer"
+  ],
+  "borrowLedger": {
+    "schema": "academy.borrowLedger.v1",
+    "records": []
+  }
+}

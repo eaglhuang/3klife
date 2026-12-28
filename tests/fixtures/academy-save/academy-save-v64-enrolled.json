@@ -1,0 +1,142 @@
+{
+  "committed": {
+    "schemaVersion": 1,
+    "academyScheduleVersion": 2,
+    "clanUuid": "clan-rival-01",
+    "childId": "c1",
+    "academyId": "ACAD_YINGCHUAN",
+    "currentTurn": 1,
+    "energy": 100,
+    "controlMode": "MANUAL",
+    "prngSeedHex": "deb4754db834fa1c3910c3490dd8510ad4634d4f2829d54f32fa0b34f7889a65",
+    "stepIndex": 0,
+    "inheritSeedHex": "c9cf943595f10176759c75586178f07ba7571a93f69dbbe4d6537dc42f778835",
+    "sessionCrashCounter": 0,
+    "stats": {
+      "str": 30,
+      "lea": 30,
+      "int": 30,
+      "pol": 30,
+      "cha": 30
+    },
+    "learnedTactics": [],
+    "learnedTraits": [],
+    "gimmickStatePayload": {
+      "handCards": [],
+      "pendingCard": null,
+      "debatePointsPool": 0,
+      "masterEndorsements": [],
+      "triHarmonicCount": 0,
+      "inspirations": [],
+      "negativeTraits": [],
+      "debatePending": false,
+      "drawSerial": 0,
+      "categoryWeights": [
+        1,
+        1,
+        1
+      ],
+      "mentors": [
+        {
+          "generalId": "MENTOR_ANCESTOR_SUP_SIMA_HUI",
+          "name": "司馬徽",
+          "category": "PEOPLE",
+          "signatureTactic": "TAC_QUHU_TUNLANG",
+          "initialBond": 0,
+          "specialty": "int",
+          "rarity": "SSR",
+          "bond": 0,
+          "epiphanyDone": false
+        }
+      ],
+      "eventPending": null,
+      "eventsResolved": [],
+      "moralReputation": 0,
+      "fameEarned": 0
+    },
+    "chronicles": [],
+    "courseResidentBonds": {},
+    "pendingInterrupt": null,
+    "interruptOptions": [],
+    "midtermPolicy": null,
+    "resonanceLockTurns": 0,
+    "graduated": false,
+    "mood": 60,
+    "seasonEventsDrawn": [],
+    "seasonEventPending": null,
+    "seasonEventDoneIds": [],
+    "eventChainTriggered": [],
+    "termThemeId": "term.quiet_retreat",
+    "termThemeIds": [
+      "term.quiet_retreat"
+    ],
+    "gambleBigWinCount": 0,
+    "gambleDoneIds": [],
+    "gambleSeasonsDrawn": [],
+    "breakthroughCount": 0,
+    "hiddenEventSeenIds": [],
+    "hiddenEventLast": null,
+    "schoolEventsDrawn": [],
+    "schoolEventPending": null,
+    "schoolEventDoneIds": [],
+    "childOrigin": null,
+    "aptitude": {},
+    "aptitudeEnabled": false,
+    "childAge": 16,
+    "knowledgeLedger": {
+      "balance": 20,
+      "earned": 20,
+      "spent": 0,
+      "entries": [
+        {
+          "kind": "earn",
+          "category": "course",
+          "amount": 20,
+          "balanceAfter": 20,
+          "refId": "starting-points"
+        }
+      ]
+    },
+    "academyPointsMigrated": true,
+    "academyHintCandidates": [
+      "TACA_01",
+      "TACA_03"
+    ],
+    "academyHintCounts": {},
+    "injury": {
+      "kind": "none",
+      "turnsLeft": 0
+    },
+    "yearTrainByStat": {},
+    "yearRingByStat": {},
+    "mentorSlots": 3,
+    "lineageBurst": {
+      "policy": "steady",
+      "contributors": [
+        {
+          "sourceId": "SUP_SIMA_HUI",
+          "role": "teacher",
+          "attr": "int",
+          "compatTotal": 0,
+          "hasSecret": false
+        }
+      ],
+      "saveSeed": 2568500621,
+      "childKey": "c1#0"
+    }
+  },
+  "before": null,
+  "action": null,
+  "acknowledged": true,
+  "frozenGameTime": {
+    "currentYear": 1,
+    "currentSeason": 1,
+    "totalSeasonsElapsed": 0,
+    "currentMode": "Governance"
+  },
+  "onboardingDone": [],
+  "borrowLedger": {
+    "schema": "academy.borrowLedger.v1",
+    "records": []
+  }
+}
