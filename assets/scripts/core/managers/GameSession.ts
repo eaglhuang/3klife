@@ -8491,7 +8491,9 @@ export class GameSession implements AcademyRecordPort {
     public async recallInstructor(id: string): Promise<boolean | null> {
         if (!this.canRecallInstructor(id)) return null;
         this._recallAsked.set(id, this._clock.state.totalSeasonsElapsed);
-        if (this._random() * 100 >= POW_FOUR_TUNING.recallRate) return false;
+        // 成敗只看存檔擁有者 id＋累計季數＋武將代號：讀檔重來結果相同；好感只決定能不能開口、門檻多高
+        const roll = remarkRandomOf(`recall|${this.clanUuid}|${this._clock.state.totalSeasonsElapsed}|${id}`)() * 100;
+        if (roll >= POW_FOUR_TUNING.recallRate) return false;
         const kept = (this._saveExtra.livingInstructors ?? []).filter((x) => x !== id);
         this._saveExtra = { ...this._saveExtra, livingInstructors: kept.length > 0 ? kept : undefined };
         if (this._autoSave && this._save) await this.save();

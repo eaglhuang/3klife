@@ -209,13 +209,40 @@ export function createPowFourSuite(): TestSuite {
         const real = friends.get.bind(friends);
         friends.get = () => POW_FOUR_TUNING.recallFriendship;
         try {
-            session.setRandomSource(() => 0.99);
-            assert.equals(false, await session.recallInstructor('loyal'));
-            assert.equals(null, await session.recallInstructor('loyal'), '同季只一次');
-            await session.advanceSeason();
-            session.setRandomSource(() => 0.0);
-            assert.equals(true, await session.recallInstructor('loyal'));
+            let won = await session.recallInstructor('loyal');
+            if (!won) assert.equals(null, await session.recallInstructor('loyal'), '同季只一次');
+            for (let i = 0; i < 40 && !won; i += 1) {
+                await session.advanceSeason();
+                won = await session.recallInstructor('loyal');
+            }
+            assert.equals(true, won);
             assert.isFalse(session.isLivingInstructor('loyal'));
+        } finally { friends.get = real; }
+    }));
+
+    suite.test('勸活教官：讀檔重來同季同人結果相同，換亂數不重骰', () => withFlag(async (session, store) => {
+        const friends = FriendshipService.getInstance();
+        const real = friends.get.bind(friends);
+        const ids = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8'];
+        await session.addGenerals(ids.map((id) => person(id, 30)));
+        for (const id of ids) assert.isTrue(await session.makeLivingInstructor(id));
+        await session.save();
+        friends.get = () => POW_FOUR_TUNING.recallFriendship;
+        try {
+            const attempt = async (roll: number): Promise<string> => {
+                const loaded = new GameSession();
+                loaded.setRosterStore(new InMemoryRosterStore([]));
+                const copy = new MemoryStorageAdapter();
+                for (const [key, value] of (store as unknown as { _store: Map<string, unknown> })._store) await copy.set(key, value);
+                loaded.setSaveService(new PlayerSaveService(copy));
+                assert.isTrue(await loaded.load());
+                loaded.setRandomSource(() => roll);
+                const out: string[] = [];
+                for (const id of ids) out.push(`${id}:${await loaded.recallInstructor(id)}`);
+                return out.join();
+            };
+            const first = await attempt(0.0);
+            assert.equals(first, await attempt(0.99));
         } finally { friends.get = real; }
     }));
 
