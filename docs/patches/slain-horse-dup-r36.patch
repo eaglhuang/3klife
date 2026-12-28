@@ -1,0 +1,74 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 02825dd73a..0c493ea3fa 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -8620,16 +8620,23 @@ export class GameSession implements AcademyRecordPort {
+         this._pushMountNotice({ kind: 'got', source, k: offer.row.k });
+     }
+ 
+-    /** ?mount=1：斬首或陣上斬殺的敵將，坐騎牽回馬廄。只換持有人，牽過就找不到，不會重給；自家人同代號的不動 */
++    /** ?mount=1：斬首或陣上斬殺的敵將，坐騎牽回馬廄；我方已有同名的，那匹隨原主消失、不提示。牽過就找不到，不會重給；自家人同代號的不動 */
+     private _takeSlainMounts(personIds: readonly (string | null | undefined)[]): void {
+         const state = this.mountState;
+         if (!state) return;
+         const who = new Set(personIds.filter((id): id is string => !!id).map(mountPersonId).filter((id) => !this._mountOwnRiders.has(id)));
+         const taken = state.list.filter((r) => who.has(mountPersonId(r.h)));
+         if (taken.length === 0) return;
+-        setMountState(stableMountsOf(state, who));
++        const owned = new Set(state.list.filter((r) => r.h === STABLE_HOLDER || this._mountOwnRiders.has(mountPersonId(r.h))).map((r) => r.k));
++        const got: typeof taken = [];
++        const dropped = new Set<string>();
++        for (const row of taken) {
++            if (owned.has(row.k)) dropped.add(row.id);
++            else { owned.add(row.k); got.push(row); }
++        }
++        setMountState(stableMountsOf({ list: state.list.filter((r) => !dropped.has(r.id)) }, who));
+         this._syncMounts();
+-        for (const row of taken) this._pushMountNotice({ kind: 'got', source: 'slain', k: row.k });
++        for (const row of got) this._pushMountNotice({ kind: 'got', source: 'slain', k: row.k });
+     }
+ 
+     /** 勝仗裡單挑斬殺的敵將；條件同斬擒裝備。呼叫端要先過「這一場只結算一次」的判斷 */
+diff --git a/tests/MountSave.test.ts b/tests/MountSave.test.ts
+index 4361852bf6..e00602fde3 100644
+--- a/tests/MountSave.test.ts
++++ b/tests/MountSave.test.ts
+@@ -126,6 +126,7 @@ export function createMountSaveSuite(): TestSuite {
+             const duel = (cause: string, capturedFaction = 'enemy') => [{ capturedFaction: capturedFaction === 'enemy' ? Faction.Enemy : Faction.Player, capturedGeneralId: 'ma-chao', capturedTemplateId: null, captorGeneralId: null, captorTemplateId: null, cause: cause as 'troop', tutorial: false, turn: 1 }];
+             const holder = () => s.mountState!.list.find((r) => r.k === 'mount_susuang')!.h;
+             await s.recordBattle([], 'enemy-win', { battleClaimId: 'a', generalCaptures: duel('duel-slain') });
++            await s.recordBattle([], 'draw', { battleClaimId: 'a2', generalCaptures: duel('duel-slain') });
+             await s.recordBattle([], 'player-win', { battleClaimId: 'b', generalCaptures: duel('troop') });
+             await s.recordBattle([], 'player-win', { battleClaimId: 'c', generalCaptures: duel('duel-slain', 'player') });
+             assert.equals('ma-chao', holder());
+@@ -137,6 +138,30 @@ export function createMountSaveSuite(): TestSuite {
+         });
+     });
+ 
++    suite.test('斬殺敵將時我方已有同名坐騎：敵馬隨原主消失、不提示、讀檔不回來', async () => {
++        await withSearch('?mount=1', async () => {
++            setMountState(null);
++            const storage = memory();
++            const { s } = await open(storage, false);
++            const mine = row('h:city:a', 'common_1', STABLE_HOLDER, 5);
++            const enemy = (id: string, h: string) => row(id, 'common_1', h, 6);
++            setMountState({ list: [mine, enemy('h:city:b', 'ma-chao')] });
++            const duel = (id: string) => ({ capturedFaction: Faction.Enemy, capturedGeneralId: id, capturedTemplateId: null, captorGeneralId: null, captorTemplateId: null, cause: 'duel-slain' as const, tutorial: false, turn: 1 });
++            await s.recordBattle([], 'player-win', { battleClaimId: 'a', generalCaptures: [duel('ma-chao')] });
++            assert.equals('h:city:a', s.mountState!.list.map((r) => r.id).join());
++            assert.equals(undefined, s.peekMountNotice(false));
++            await s.save();
++            setMountState(null);
++            assert.equals('h:city:a', (await open(storage, true)).s.mountState!.list.map((r) => r.id).join());
++            // 同一場兩名敵將騎同名馬、我方沒有：只得一匹
++            setMountState({ list: [enemy('h:city:b', 'ma-chao'), enemy('h:city:c', 'lu-bu')] });
++            await s.recordBattle([], 'player-win', { battleClaimId: 'b', generalCaptures: [duel('ma-chao'), duel('lu-bu')] });
++            assert.equals(`h:city:b:${STABLE_HOLDER}`, s.mountState!.list.map((r) => `${r.id}:${r.h}`).join());
++            s.dropMountNotice(s.peekMountNotice(false)!);
++            assert.equals(undefined, s.peekMountNotice(false));
++        });
++    });
++
+     suite.test('開關關著期間離隊的人，再開讀檔時馬回廄；開局持有人的不動', async () => {
+         const storage = memory();
+         await withSearch('?mount=1', async () => {
