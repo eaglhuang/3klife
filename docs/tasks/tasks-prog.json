@@ -26952,12 +26952,63 @@
         "trace_artifacts": [],
         "metrics_summary": []
       }
+    },
+    {
+      "doc_id": "",
+      "id": "PROG-2-12787",
+      "title": "v66 存檔狀態列、備份頁、帳號頁",
+      "owner": "ClaudeCode_claude-haiku-5-5",
+      "priority": "P1",
+      "status": "in-progress",
+      "type": "implementation",
+      "phase": "M0",
+      "created": "2026-12-28",
+      "created_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "started_at": "2026-12-28T19:40:40+08:00",
+      "started_by_agent": "ClaudeCode_claude-haiku-5-5",
+      "chain_id": "",
+      "chain_step": "",
+      "sensor_triggered_by": "",
+      "description": "全部在預設關閉的開關後面；不動 SAVE_VERSION；驗收看手機截圖（390×844 與 375×812），對照試看檔 v7c 與拼圖路徑（驗收時補填實際路徑）。Scope：(1) 存檔狀態列（設定頁與大廳雲朵）。(2) 備份頁（最多保留 3 份）。(3) 帳號頁：引繼碼、Apple/Google 綁定，皆為開關後的繪製，不接雲端。",
+      "related": [],
+      "depends": [],
+      "acceptance": [
+        "全部在預設關閉的開關後面，開關關閉時畫面與現況一致",
+        "不動 SAVE_VERSION",
+        "手機截圖 390×844 與 375×812 各一張，並與試看檔 v7c 及拼圖路徑對照",
+        "存檔狀態列出現在設定頁與大廳雲朵",
+        "備份頁最多保留 3 份",
+        "帳號頁顯示引繼碼、Apple／Google 綁定（僅繪製，不接雲端）"
+      ],
+      "deliverables": [],
+      "notes": "2026-12-28 | 狀態: in-progress | 驗證: pending | 變更: 開卡 | 阻塞: 無",
+      "brief": {
+        "style": "classic",
+        "label": "",
+        "summary": "",
+        "position": "",
+        "prereq": ""
+      },
+      "contracts": {
+        "input": [],
+        "output": [],
+        "validation_cmd": "",
+        "rollback_hint": "",
+        "execution_steps": []
+      },
+      "harness_evidence": {
+        "artifact_paths": [],
+        "validation_evidence": [],
+        "handoff_diff_status": "",
+        "trace_artifacts": [],
+        "metrics_summary": []
+      }
     }
   ],
   "summary": {
-    "done": 425,
-    "in_progress": 36,
+    "done": 426,
+    "in_progress": 37,
     "open": 138,
-    "total": 599
+    "total": 601
   }
 }
