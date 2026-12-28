@@ -99,7 +99,7 @@ import { normalizeCountdownState, createCountdown, OPENING_TRAVEL_DURATION_MS, O
 import { createTravelCountdown, normalizeTravelCountdown, tickTravelCountdown, type TravelCountdown } from '../systems/TravelCountdown';
 import { AGE_PER_SEASON, ageGeneralsOneSeason, AgingEvent, GENERAL_STATUS_DEAD, isGeneralDead, RandomSource, RETIREMENT_AGE } from '../systems/GeneralAging';
 import { isYuedanCandidate } from '../systems/YuedanReview';
-import { applyWarInjury } from '../systems/WarInjury';
+import { applyWarInjury, isSevereWarInjury } from '../systems/WarInjury';
 import { settleStageSalvage } from '../systems/StageSalvageSettlement';
 import type { SalvageTotals } from '../systems/StrategistHud';
 import { applyActiveLifespanToRoster, ActiveLifespanResult, preLifespanBaseline } from '../systems/LifespanWiring';
@@ -421,6 +421,7 @@ import { type CampaignStageDef, enabledCampaignStages, getCampaignStage, isCampa
 import { phaseFactorColors, phaseForLevel, type UnlockPhase } from '../systems/UnlockPhase';
 import { protectedAfterLoss, CELLAR_PROTECTION } from '../systems/CellarProtection';
 import { applyNoviceLossProtection, splitLostTroops, troopLossRules } from '../systems/CommandSortieLoss';
+import { battleEventCues, noteEventCues } from '../dialogue/GeneralLineService';
 import { applySortieResult, FOOD_PER_SEASON, MilitaryReserve, normalizeMilitaryReserve, regenMilitaryOneSeason, STARTER_MILITARY } from '../systems/MilitaryReserve';
 import { buildGovernorSnapshot, type GovernorSnapshot } from '../systems/GovernorHallView';
 import { defenseOutcomeOf } from '../systems/DefenseBattle';
@@ -2552,6 +2553,7 @@ export class GameSession implements AcademyRecordPort {
         try { this.enrollGenerals([general]); } finally { this._enrollingSpouse = false; }
         this._family.addSpouse(general.id, this._clock.state.totalSeasonsElapsed, config, options.hallLevel ?? 1);
         this._noteLifeEvent([general.id], 'married');
+        this._noteWeddingLines([general.id, this._leadGeneralId ?? '']);
         this.reportYear1Goal({ type: 'spouse-count', count: this._family.spouseCount() });
         return { ok: true };
     }
@@ -2659,6 +2661,7 @@ export class GameSession implements AcademyRecordPort {
         }
         this._family.addSpouse(generalId, this._clock.state.totalSeasonsElapsed, config, hallLevel);
         this._noteLifeEvent([generalId], 'married');
+        this._noteWeddingLines([generalId, this._leadGeneralId ?? '']);
         this.reportYear1Goal({ type: 'spouse-count', count: this._family.spouseCount() });
         return { ok: true, generalId };
     }
@@ -3307,7 +3310,10 @@ export class GameSession implements AcademyRecordPort {
     /** 知己結親 */
     public marryLifeConfidants(aId: string, bId: string): { ok: boolean; reason?: LifeBondReason | 'notInRoster' } {
         const out = this._applyLifeBond(aId, bId, marryConfidants, true);
-        if (out.ok) this._noteLifeOath([aId, bId], 'married');
+        if (out.ok) {
+            this._noteLifeOath([aId, bId], 'married');
+            if (this._roster.getAll().some((g) => g.id === aId || g.id === bId)) this._noteWeddingLines([aId, bId]);
+        }
         return out;
     }
 
@@ -3938,6 +3944,7 @@ export class GameSession implements AcademyRecordPort {
             this._inventoryRecords = result.records;
             // 賞賜：替武將穿上裝備／寶物（PROG-2-9954）
             this.applyFriendshipAction(slotId === 'TREASURE' ? 'reward_grant_treasure' : 'reward_grant_equipment', generalUid);
+            noteEventCues(() => [{ kind: 'praised', speakers: [generalUid] }]);
             this._noteLordBond(generalUid, { kind: 'equip', target: gearDefId });
         }
         return result;
@@ -4337,6 +4344,16 @@ export class GameSession implements AcademyRecordPort {
     public noteLifeAward(generalIds: readonly string[]): void {
         const own = generalIds.filter((id) => this._roster.getAll().some((g) => g.id === id));
         this._noteLifeEvent(own, 'rewarded');
+        noteEventCues(() => own.map((id) => ({ kind: 'praised' as const, speakers: [id] })));
+    }
+
+    /** 成親道賀由旁人說：主將優先，再來是名冊上其他人；新人自己不說 */
+    private _noteWeddingLines(couple: readonly string[]): void {
+        noteEventCues(() => {
+            const lead = this._leadGeneralId ?? '';
+            const others = this._roster.getAll().map((g) => g.id).filter((id) => id !== lead);
+            return [{ kind: 'married', speakers: [lead, ...others].filter((id) => couple.indexOf(id) < 0) }];
+        });
     }
 
     /** 美女大會頒獎：有名望獎的名次才記；只收自家名冊的武將，同季重複呼叫不重記 */
@@ -4375,6 +4392,7 @@ export class GameSession implements AcademyRecordPort {
                 // 記錄失敗不影響玩法
             }
             this._noteLifeNewborn(birth.childId, [birth.parentA, birth.parentB]);
+            noteEventCues(() => [{ kind: 'child', speakers: [birth.parentA, birth.parentB] }]);
         }
     }
 
@@ -4543,6 +4561,7 @@ export class GameSession implements AcademyRecordPort {
         );
         this._familySystemUnlockedFlag = true;
         this._noteLifeNewborn(record.child.UID, [record.session.Father_UID, record.session.Mother_UID]);
+        noteEventCues(() => [{ kind: 'child', speakers: [record.session.Father_UID, record.session.Mother_UID] }]);
         this.recordPlayerLog('GENERAL_BORN');
         this._recordEventJournal('GENERAL_BORN', this._journalSubjects([record.session.Father_UID, record.session.Mother_UID]));
     }
@@ -8743,6 +8762,7 @@ export class GameSession implements AcademyRecordPort {
         if (sceneGambit) this._pendingSceneGambit = sceneGambit;
         this._awardGeneralFame(generalId, hallMissionFameGain(result.outcome));
         this._recordEventJournal(result.outcome.success ? 'DISPATCH_SUCCESS' : 'DISPATCH_FAIL', this._journalSubjects([generalId]));
+        noteEventCues(() => [{ kind: result.outcome.success ? 'praised' : 'blamed', speakers: [generalId] }]);
         this._recordMindTask({ taskId: `hall-task:${task.Task_ID}`, generalIds: [generalId], success: result.outcome.success, label: `${MIND_BOARD_LABEL[board]}差事`, tags: [board], difficulty: task.Difficulty });
         // 任務結束：同一任務若有未結算的委任紀錄，一併結清（PROG-2-1008）
         await this.settleHallAssign(task.Task_ID, result.outcome.success ? 'success' : 'failure', new Date().toISOString());
@@ -9105,6 +9125,7 @@ export class GameSession implements AcademyRecordPort {
         }
         this._missionSettleFriendship.set(info.missionId, friendGain);
         this._recordEventJournal(success ? 'DISPATCH_SUCCESS' : 'DISPATCH_FAIL', this._journalSubjects([info.generalId]));
+        noteEventCues(() => [{ kind: success ? 'praised' : 'blamed', speakers: [info.generalId] }]);
         const index = (HALL_MISSION_DIFFICULTIES as readonly string[]).indexOf(info.difficulty);
         this._mindWrite().onTaskSettled({
             taskId: info.missionId,
@@ -11697,6 +11718,7 @@ export class GameSession implements AcademyRecordPort {
         this._hallAssignLog = settled.log;
         for (const entry of settled.settled) {
             this._recordEventJournal(entry.success ? 'DISPATCH_SUCCESS' : 'DISPATCH_FAIL', this._journalSubjects([entry.generalId]));
+            noteEventCues(() => [{ kind: entry.success ? 'praised' : 'blamed', speakers: [entry.generalId] }]);
             this._recordMindTask({ taskId: `hall-assign:${entry.board ?? "any"}:${entry.difficulty ?? "x"}`, generalIds: [entry.generalId], success: entry.success, label: `${entry.board ? MIND_BOARD_LABEL[entry.board] : '委任'}差事`, tags: [entry.board ?? 'assign'], difficulty: entry.difficulty, delegated: true });
             this._incrementCareerStat(entry.generalId, entry.board === 'Expedition' ? 'diplomacyCount' : 'governanceSeasons', 1);
             if (entry.difficulty === undefined || entry.board === undefined) continue;
@@ -12100,6 +12122,17 @@ export class GameSession implements AcademyRecordPort {
         const spareRaid = freeRetry || (options.stageId === FIRST_YEAR_WINTER_RAID_ID && this.isReworkSave())
             // 天下戰事守城戰：輸了只扣軍糧，不扣民心、自家人不被擒不陣亡
             || !!options.lordWar;
+        // 戰後回大廳的台詞（?eventLines=1）：出戰的人依勝敗開口；被擒、單挑陣亡的不說
+        noteEventCues(() => {
+            const gone = new Set([
+                ...(options.generalCaptures ?? []).filter((c) => c.capturedFaction === Faction.Player).map((c) => c.capturedGeneralId),
+                ...(options.duelOutcomes ?? []).filter((e) => !spareRaid && e.killed && e.loser === Faction.Player).map((e) => e.loserGeneralId),
+            ]);
+            const support = options.sortie ? [this._sortieSupport.deputyUid, this._sortieSupport.strategistUid] : [];
+            const speakers = [...deployedIds, ...support.filter((id): id is string => !!id)].filter((id) => !gone.has(id));
+            const injured = new Set(spareRaid ? [] : speakers.filter((id) => isSevereWarInjury(options.hpRatioAfterBattle?.[id] ?? 1)));
+            return battleEventCues(result, speakers, injured);
+        });
         // 勝利才記通關；同一關重複通關不會重複記入
         const clearedBefore = this._clearedStageIds.length;
         const beforeRoster = this._roster.getAll();

@@ -592,6 +592,8 @@ import { buildDestinyOpeningResults } from '../core/DestinyOpeningResult';
 import type { DestinyPoolView, StarterYouthOption } from '../core/DestinyOpeningController';
 import { bindGachaActions, GACHA_ACTION_NODES } from '../core/GachaActionBindings';
 import { formatGeneralDisplayName } from '../../core/models/GeneralTitle';
+import { attachEventLines, generalLinePath } from '../../core/dialogue/GeneralLineService';
+import type { ResourceScope } from '../../core/systems/ResourceScope';
 import { buildMissionGeneralOptions } from '../../core/systems/MissionGeneralOptions';
 import { clanPerkVisible, treeGenerationVisible } from '../../core/systems/FamilyMilestone';
 import { isDevToolEnabled } from '../../core/dev/DevToolGate';
@@ -1615,6 +1617,7 @@ export class LobbyScene extends Component {
         // 載入遮罩完整關閉後再視條件開啟日報，避免日報浮在 loading progress 畫面上（Issue #2159）
         if (entryAction === 'openNow') this._openDailyReportIfPending();
         else if (entryAction === 'mailbox') this._quietDailyReport(); // 戰後靜默閘：日報收進信箱
+        this._attachEventLines();
         if (this._battleResumePending) void this._askBattleResume();
         // 1226-f：進大廳與切回分頁時比對版本；大廳忙就晚點再跳
         this._offBuildUpdate = installBuildUpdatePrompt(this.node, {
@@ -1782,9 +1785,32 @@ export class LobbyScene extends Component {
         installLeftoverCheck();
     }
 
+    /** 武將人生情境台詞（?eventLines=1，預設關）：大廳亮出後開始講，離開大廳清掉 */
+    private _detachEventLines: (() => void) | null = null;
+
+    private _attachEventLines(): void {
+        this._detachEventLines?.();
+        // 台詞檔借在自己的範圍裡，離開大廳一次還清；開關沒開就不會開範圍、不讀檔
+        let res: ResourceScope | null = null;
+        const detach = attachEventLines({
+            locale: () => services().i18n.currentLocale,
+            nameOf: (id) => services().session.roster.find((g) => g.id === id)?.name ?? null,
+            load: async (dir, id) => {
+                const path = generalLinePath(dir, id);
+                res ??= services().resource.scope('LobbyEventLines');
+                if (!res.has(path, 'json')) return null;
+                return (await res.load<unknown>(path, 'json').catch(() => null))?.asset ?? null;
+            },
+            say: (name, line) => { services().event.emit('SHOW_TOAST', { message: `${name}：${line}`, duration: 3, lobby: true }); },
+        });
+        this._detachEventLines = detach && (() => { detach(); res?.dispose(); });
+    }
+
     protected onDestroy(): void {
         this._seasonWrap.dispose();
         this._cancelMountScheduler();
+        this._detachEventLines?.();
+        this._detachEventLines = null;
         // 傳令播到一半就換場景：橫幅暫停要放掉
         if (this._guideSpeaking) { this._guideSpeaking = false; this._holdBanners('sortieHint', false); }
         sendHallBleed(null);
