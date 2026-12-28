@@ -31,7 +31,7 @@ import { applyEraShiftByCities } from '../systems/EraShiftByCities';
 import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSurge } from '../systems/RivalGrowth';
 import { isUnified, unificationSummary, type UnificationSummary } from '../systems/Unification';
 import type { WorldState } from '../../shared/lords/WorldState';
-import { cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine } from '../systems/CityTribute';
+import { cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot } from '../systems/CityTribute';
 import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
 import { rumorEnemyFactorOf } from '../systems/IntelService';
 import type { IntelMemo } from '../systems/IntelService';
@@ -11453,6 +11453,14 @@ export class GameSession implements AcademyRecordPort {
         }
     }
 
+    /** 最近一次季末入帳的各城上繳（?cityTribute=1 才有；只在記憶體，不存檔） */
+    private _cityTributeSnapshot: CityTributeSnapshot | null = null;
+
+    /** 各城收益總表用：最近一次季末的各城上繳（唯讀；沒開或還沒結算過回 null） */
+    public get cityTributeSnapshot(): CityTributeSnapshot | null {
+        return this._cityTributeSnapshot;
+    }
+
     public async settleSeasonPayroll(config: SeasonPayrollConfig): Promise<SeasonPayrollReport | null> {
         const season = this._clock.state.totalSeasonsElapsed;
         if (this._salaryLedger.lastSettledSeason === season) return null;
@@ -11471,9 +11479,12 @@ export class GameSession implements AcademyRecordPort {
         if (cityTributeFlagged() && worldTableOn()) {
             const catalog = cityTributeCatalog(this.playerHallMapSeat);
             const cities = this._playerCityList().map((id) => cityTributeCityOf(id, catalog));
-            const due = cityTributeLineOf(cityTributeOutlookOf(cities, this._worldSave.worldWars ?? [], season, undefined, catalog, endedSeasonOf(this._clock.state.currentSeason)).actual, this._military.food, this._military.foodCap);
+            const outlook = cityTributeOutlookOf(cities, this._worldSave.worldWars ?? [], season, undefined, catalog, endedSeasonOf(this._clock.state.currentSeason));
+            const due = cityTributeLineOf(outlook.actual, this._military.food, this._military.foodCap);
             this._military = { ...this._military, food: this._military.food + due.food };
             tribute = due;
+            // 只讀快照（不存檔）：各城總表與季報的數字就是這一刻入帳的那一份
+            this._cityTributeSnapshot = { season, outlook, line: due };
         }
         const mercenaryIds = new Set<string>();
         for (const merc of this._mercenaries.mercenaries) {

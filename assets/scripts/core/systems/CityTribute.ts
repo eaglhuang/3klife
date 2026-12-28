@@ -253,6 +253,13 @@ export function cityTributeOutlookOf(cities: readonly CityTributeCity[], wars: r
     };
 }
 
+/** 季末入帳時的快照（各城總表用）：本季實收、上季、下季預估，加上實際入庫的那一行 */
+export interface CityTributeSnapshot {
+    readonly season: number;
+    readonly outlook: CityTributeOutlook;
+    readonly line: CityTributeLine;
+}
+
 export type TributeArrow = 'up' | 'down' | 'flat';
 
 export interface CityTributeDelta {

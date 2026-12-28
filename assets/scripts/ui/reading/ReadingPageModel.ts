@@ -13,6 +13,8 @@ export interface ReadingRow {
     readonly head?: string;
     readonly name?: string;
     readonly text: string;
+    /** 有值時整列可點，點了送出這個 action（沒有就是純文字） */
+    readonly action?: string;
 }
 
 export interface ReadingColumn { readonly id: string; readonly label: string; readonly rows: readonly ReadingRow[] }

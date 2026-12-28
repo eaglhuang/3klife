@@ -10581,6 +10581,8 @@ export class LobbyScene extends Component {
                 reports: quarterlyReports ?? [],
                 hallMissionLines: hallLines,
                 sections: seasonReportSections ?? [],
+                // 各城上繳那一行的原文（?cityTribute=1 才有）：季報點它開各城收益總表
+                cityTributeLine: cityTributeReportLines(services().session.cityTributeSnapshot?.line, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args))[0],
                 rankPreviewLine: nextRankPreviewLine(services().session.officerState.currentTier),
                 bondRowLimit: flow.bondRowLimit,
                 onRequestClose: () => undefined,

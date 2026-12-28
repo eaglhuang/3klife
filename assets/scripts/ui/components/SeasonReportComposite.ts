@@ -11,7 +11,8 @@ import { bindPopupEscape } from '../core/PopupEscape';
 import { ensureTopmostPopupGuard } from './TopmostPopupGuard';
 import { services } from '../../core/managers/ServiceLoader';
 import { mountReadingPage, type ReadingPageHandle } from '../reading/ReadingPage';
-import { seasonReportReading } from '../reading/SeasonReportReading';
+import { CITY_TRIBUTE_ACTION, seasonReportReading } from '../reading/SeasonReportReading';
+import { openCityTributeTable } from '../city-tribute/CityTributePage';
 import type { SeasonReportSection } from '../../core/systems/SeasonReportSections';
 import type { QuarterlyBattleReportRow } from '../../core/systems/RetireReviewCopy';
 
@@ -30,6 +31,8 @@ export interface SeasonReportOpenPayload {
     sections?: readonly SeasonReportSection[];
     /** 結緣名單最多列幾位（首年前幾季精簡，PROG-2-10068）；沒給用預設 */
     bondRowLimit?: number;
+    /** 「各城上繳」那一行的原文；點了開各城收益總表（?cityTribute=1 才有） */
+    cityTributeLine?: string;
     onRequestClose?: () => void;
 }
 
@@ -59,7 +62,7 @@ export class SeasonReportComposite extends Component {
             data: () => seasonReportReading(this._payload, {
                 back: i18n.tr('ui.kit.back', '返回'), hall: i18n.tr('ui.season_report.hall', '大廳任務'), bond: i18n.tr('ui.season_report.bond', '結緣名單'),
             }, (name) => session.roster.find((g) => g.name === name)?.id, (key, ...args) => i18n.t(key, ...args)),
-            onAction: () => this._close(),
+            onAction: (action) => (action === CITY_TRIBUTE_ACTION ? this._openCityTribute() : this._close()),
         });
     }
 
@@ -84,6 +87,15 @@ export class SeasonReportComposite extends Component {
         const widget = this.node.getComponent(Widget) ?? this.node.addComponent(Widget);
         widget.isAlignLeft = widget.isAlignRight = widget.isAlignTop = widget.isAlignBottom = true;
         widget.left = widget.right = widget.top = widget.bottom = 0;
+    }
+
+    /** 季報的各城上繳行：開總表（快照沒有就不動作）；總表蓋在季報上面，關掉回到季報 */
+    private _openCityTribute(): void {
+        const snapshot = services().session.cityTributeSnapshot;
+        const host = this.node.parent;
+        if (!snapshot || !host) return;
+        const i18n = services().i18n;
+        openCityTributeTable(host, snapshot, (key, zhTW, ...args) => i18n.tr(key, zhTW, ...args));
     }
 
     private _close(): void {

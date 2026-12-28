@@ -12,7 +12,12 @@ export interface SeasonReportReadingInput {
     readonly rankPreviewLine?: string;
     readonly sections?: readonly SeasonReportSection[];
     readonly bondRowLimit?: number;
+    /** 季報「各城上繳」那一行的原文（點了開各城收益總表）；沒有就不可點 */
+    readonly cityTributeLine?: string;
 }
+
+/** 點各城上繳那一行送出的 action（SeasonReportComposite 認這個字串） */
+export const CITY_TRIBUTE_ACTION = 'cityTribute';
 
 export interface SeasonReportReadingWords { readonly back: string; readonly hall: string; readonly bond: string }
 
@@ -30,7 +35,7 @@ export function seasonReportReading(
             const name = section.id === 'voices' && at > 0 && at <= 8 ? line.slice(0, at) : '';
             rows.push(name
                 ? { id: `${section.id}${i}`, head: idOf(name), name, text: line.slice(at + 1) }
-                : { id: `${section.id}${i}`, text: line });
+                : { id: `${section.id}${i}`, text: line, ...(input.cityTributeLine !== undefined && line === input.cityTributeLine ? { action: CITY_TRIBUTE_ACTION } : {}) });
         });
     }
     const hall = input.hallMissionLines ?? [];
