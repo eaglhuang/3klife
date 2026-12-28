@@ -6,6 +6,8 @@
  * 點擊台詞：以角色 id 與點擊次數挑 i18n 鍵，不寫死文字。
  */
 
+import { avatarPlaceholderPath } from '../../core/systems/GeneralArtPaths';
+
 export const ACTOR_CHAT_LINE_COUNT = 4;
 
 /** 頭像貼圖候選路徑（優先序由前到後；resources 路徑，不含副檔名） */
@@ -32,6 +34,11 @@ export function faceCropOf(path: string, w: number, h: number): { x: number; y: 
 export function pickActorHeadPath(realId: string, exists: (path: string) => boolean): string | null {
     for (const p of actorHeadPaths(realId)) if (exists(p)) return p;
     return null;
+}
+
+/** 大頭退路：候選都缺時用頭像圓框（未知頭像，依性別男女版），回傳的圖一定存在 */
+export function bigHeadFallbackPath(realId: string, exists: (path: string) => boolean, female = false): string {
+    return pickActorHeadPath(realId, exists) ?? avatarPlaceholderPath(female ? '女' : '男');
 }
 
 /** 左側頭像欄（方形）用：立繪頭像優先，沒有才用 Q 頭 */

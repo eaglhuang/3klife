@@ -3728,7 +3728,7 @@ export class LifeProtoScene extends Component {
     /** 全身圖（既有做法）；沒有格圖、或格圖載失敗時走這裡 */
     private applyFullBodyFigure(a: Actor): void {
         if (!a.figure) return;
-        const headPath = this.isBigHeadStreet() ? bigHeadPathOf(this.realIdOfActor(a.id)) : null;
+        const headPath = this.isBigHeadStreet() ? bigHeadPathOf(this.realIdOfActor(a.id), this.candidateOf(a.id)?.gender === 'f') : null;
         const path = headPath ?? a.figure;
         const art = this.streetArt();
         resources.load(path, Texture2D, (err, tex) => {
