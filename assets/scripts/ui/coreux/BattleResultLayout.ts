@@ -18,7 +18,8 @@ const RESULT_ROW_PAINT = { fill: '#173b7a', edge: '#4d6fae', line: 2, radius: 12
 const REWARD_COLS = 4;
 const REWARD_ROWS_MAX = 2;
 
-type Screen = { frame: UxFrame; items: UxItem[] };
+/** list＝明細頁可捲動清單的範圍（邏輯座標），只有明細頁才有 */
+type Screen = { frame: UxFrame; items: UxItem[]; list?: UxRect };
 
 const sizes = (p: boolean) => ({
     pad: p ? 12 : 28, gap: p ? 8 : 16, btnH: p ? 62 : 126,
@@ -53,6 +54,7 @@ function buttons(f: UxFrame, out: UxItem[], r: UxRect, view: BattleResultView, t
     const list: { name: string; action: string; label: string; gold: boolean; disabled?: boolean; weight: number }[] = [
         { name: 'BtnResultReport', action: 'report', label: t('ui.bresult.btn.report'), gold: false, weight: 0.7 },
     ];
+    if (view.details.length > 0) list.push({ name: 'BtnResultDetails', action: 'details', label: view.detailsText.button, gold: false, weight: 0.7 });
     const retry = { name: 'BtnResultRetry', action: 'retry', label: t('ui.bresult.btn.retry'), gold: lose, disabled: !view.replayAllowed, weight: 1 };
     // 打贏的回大廳寫「繼續」；沒打贏寫「回大廳整備」（大廳可調整編隊，沒有直達編隊的路徑）
     const lobby = { name: 'BtnResultLobby', action: 'lobby', label: t(lose ? 'ui.bresult.btn.prepare' : 'ui.bresult.btn.continue'), gold: !lose, weight: 1.3 };
@@ -314,6 +316,17 @@ function mainLandscape(f: UxFrame, out: UxItem[], view: BattleResultView, t: Bat
     }
 }
 
+/** 明細頁：頁首加一整塊面板，清單由頁面放進面板裡捲動 */
+function detailsScreen(f: UxFrame, out: UxItem[], view: BattleResultView, t: BattleResultT): UxRect {
+    const z = sizes(f.portrait);
+    const top = uxHeader(f, out, { back: t('ui.bresult.report.back'), backName: 'BtnResultBack', title: view.detailsText.title, sub: '' });
+    const { x, y, w, h } = f.safe;
+    const bottom = y + h - (f.portrait ? 10 : 24);
+    const box = { x: x + z.pad, y: top, w: w - z.pad * 2, h: bottom - top };
+    out.push({ k: 'box', style: 'row', paint: RESULT_PANEL_PAINT, ...box });
+    return { x: box.x + z.pad, y: box.y + z.gap, w: box.w - z.pad * 2, h: box.h - z.gap * 2 };
+}
+
 function reportScreen(f: UxFrame, out: UxItem[], view: BattleResultView, t: BattleResultT): void {
     const p = f.portrait;
     const z = sizes(p);
@@ -381,6 +394,7 @@ export function battleResultScreen(width: number, height: number, view: BattleRe
     const out: UxItem[] = uxBackdrop(frame, BATTLE_RESULT_BG, view.mode === 'report' ? 0.3 : 0.5);
     // 排版會依空間減少經驗列，複製一份避免改到呼叫端的 view
     const v: BattleResultView = { ...view, exp: [...view.exp] };
+    if (view.mode === 'details') return { frame, items: out, list: detailsScreen(frame, out, v, t) };
     if (view.mode === 'report') reportScreen(frame, out, v, t);
     else if (frame.portrait) mainPortrait(frame, out, v, t);
     else mainLandscape(frame, out, v, t);

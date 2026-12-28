@@ -43,6 +43,7 @@ export interface WireSources {
     highlights: readonly { key: string; value: string }[] | null;
     /** setReplayAllowed（年終守城不可重打） */
     replayAllowed: boolean;
+    details?: readonly string[];
 }
 
 /** result 字串轉勝負；撤退判戰敗 */
@@ -97,6 +98,12 @@ export function mainReasonOf(outcome: ResultOutcome, show: WireShowResult, t: Ba
     return null;
 }
 
+/** 查不到翻譯就用繁中 */
+function tr(lookup: WireSources['lookup'], key: string, fallback: string): string {
+    const found = lookup?.(key);
+    return found && found !== key ? found : fallback;
+}
+
 export function battleResultInputOf(src: WireSources): BattleResultInput {
     const outcome = wireOutcome(src.show.result, src.show.retreated === true);
     const v = outcome === 'win' ? src.victory : null;
@@ -118,5 +125,10 @@ export function battleResultInputOf(src: WireSources): BattleResultInput {
         keep: [],
         report: { goals: v?.starGoals ?? [], highlight: null, stats: wireStats(src.highlights), why: line },
         replayAllowed: src.replayAllowed,
+        details: src.details ?? [],
+        detailsText: {
+            button: tr(src.lookup, 'ui.bresult.btn.details', '明細'),
+            title: tr(src.lookup, 'ui.bresult.details.title', '這場的明細'),
+        },
     };
 }

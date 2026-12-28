@@ -44,9 +44,13 @@ export interface BattleResultInput {
         why: string;
     };
     replayAllowed: boolean;
+    /** 結算算好的明細行（俘虜處置、獎懲、虎符、裝備、繳獲、教官券…）；沒有就不出「明細」鈕 */
+    details?: readonly string[];
+    /** 「明細」鈕與明細頁標題（由 BattleResultWire 翻好） */
+    detailsText?: { button: string; title: string };
 }
 
-export type ResultMode = 'main' | 'report';
+export type ResultMode = 'main' | 'report' | 'details';
 
 export interface ResultExpView { id: string; name: string; level: string; gain: string; badge: string; bar: number }
 export interface ResultRewardView { id: string; label: string; value: string; dest: string; destKind: RewardDest }
@@ -86,6 +90,8 @@ export interface BattleResultView {
     cardHead: string | null;
     cardLine: string | null;
     replayAllowed: boolean;
+    details: string[];
+    detailsText: { button: string; title: string };
 }
 
 /** 勝敗與這些字詞互相矛盾時，說明不能照用 */
@@ -163,5 +169,7 @@ export function battleResultView(input: BattleResultInput, mode: ResultMode, t: 
         whyLabel: t(outcome === 'win' ? 'ui.bresult.report.why.win' : outcome === 'lose' ? 'ui.bresult.report.why.lose' : 'ui.bresult.report.why.draw'),
         why: safeWhyLine(outcome, input.report.why, t),
         replayAllowed: input.replayAllowed,
+        details: (input.details ?? []).map((line) => line.trim()).filter((line) => line.length > 0),
+        detailsText: input.detailsText ?? { button: '明細', title: '這場的明細' },
     };
 }

@@ -658,6 +658,8 @@ export class ResultPopupComposite extends CompositePanel {
                 victory: this._victoryView,
                 highlights: this._highlights,
                 replayAllowed: this._replayAllowed,
+                // 開窗前已經追加的行一起帶上；之後追加的走 _writeDetails 轉給新頁
+                details: [...(details ? details.split('\n') : []), ...this._details.markShown()],
             });
             this._newPage ??= new BattleResultPage(this.node, {
                 onRetry: () => this._onClickReplay(),
@@ -859,6 +861,7 @@ export class ResultPopupComposite extends CompositePanel {
 
     private _writeDetails(lines: readonly string[]): void {
         if (lines.length === 0) return;
+        if (this._newPage?.node.active) { this._newPage.appendDetails(lines); return; }
         this._description = [this._description, ...lines].join('\n');
         this._renderDetails(this._description.split('\n').slice(1));
     }

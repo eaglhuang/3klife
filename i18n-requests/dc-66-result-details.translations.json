@@ -1,0 +1,9 @@
+{
+  "task": "dc-66-result-details",
+  "note": "戰果頁明細",
+  "translations": {
+    "zh-CN": { "ui.bresult.btn.details": "明细", "ui.bresult.details.title": "这场的明细" },
+    "en": { "ui.bresult.btn.details": "Details", "ui.bresult.details.title": "Battle details" },
+    "ja": { "ui.bresult.btn.details": "内訳", "ui.bresult.details.title": "この戦の内訳" }
+  }
+}
