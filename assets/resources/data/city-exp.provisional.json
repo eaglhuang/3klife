@@ -39,7 +39,7 @@
       "largeType": false,
       "primaryMin": 0,
       "secondaryMin": 0,
-      "note": "首城前幾次活動即可達成（約 4 次玩家親自內政或出巡）"
+      "note": "首城前幾次活動即可達成（約 4 次玩家親自活動，例如打鐵、打獵、茶、買賣）"
     },
     {
       "from": "small",
@@ -75,6 +75,7 @@
       "actor": "general",
       "label": "內政・農耕",
       "source": "DomesticTasks.ts:22 farming",
+      "recordPoint": "DomesticTasks.ts:22（未接線）",
       "exp": 4,
       "playerExp": 8,
       "cap": 24,
@@ -89,6 +90,7 @@
       "actor": "general",
       "label": "內政・商業",
       "source": "DomesticTasks.ts:22 commerce",
+      "recordPoint": "DomesticTasks.ts:22（未接線）",
       "exp": 4,
       "playerExp": 8,
       "cap": 24,
@@ -103,6 +105,7 @@
       "actor": "general",
       "label": "內政・外交",
       "source": "DomesticTasks.ts:22 diplomacy",
+      "recordPoint": "DomesticTasks.ts:22（未接線）",
       "exp": 3,
       "playerExp": 6,
       "cap": 18,
@@ -117,6 +120,7 @@
       "actor": "general",
       "label": "內政・軍備",
       "source": "DomesticTasks.ts:22 arms",
+      "recordPoint": "DomesticTasks.ts:22（未接線）",
       "exp": 3,
       "playerExp": 6,
       "cap": 18,
@@ -131,6 +135,7 @@
       "actor": "general",
       "label": "內政・偵查",
       "source": "DomesticTasks.ts:22 scouting",
+      "recordPoint": "DomesticTasks.ts:22（未接線）",
       "exp": 2,
       "playerExp": 4,
       "cap": 12,
@@ -141,60 +146,11 @@
       ]
     },
     {
-      "id": "outing_general",
+      "id": "fishing",
       "actor": "general",
-      "label": "武將出巡",
-      "source": "LobbyScene.ts:3193 commitOutingMorale（出巡結果）",
-      "exp": 3,
-      "playerExp": 6,
-      "cap": 18,
-      "repeatMul": [
-        1,
-        0.5
-      ]
-    },
-    {
-      "id": "season_product",
-      "actor": "general",
-      "label": "武將季末成品",
-      "source": "GeneralProductSeason.ts:75 planGeneralSeasonProducts",
-      "exp": 2,
-      "playerExp": 4,
-      "cap": 12,
-      "repeatMul": [
-        1
-      ]
-    },
-    {
-      "id": "outing_morale",
-      "actor": "citizen",
-      "label": "出巡民心",
-      "source": "CityEconomy.ts:131 applyOutingMoraleToEconomy",
-      "exp": 3,
-      "playerExp": 6,
-      "cap": 12,
-      "repeatMul": [
-        1,
-        0.5
-      ]
-    },
-    {
-      "id": "pop_growth",
-      "actor": "citizen",
-      "label": "季末人口成長",
-      "source": "CityEconomy.ts:83 advancePopulation（GameSession.ts:10415）",
-      "exp": 2,
-      "playerExp": 2,
-      "cap": 8,
-      "repeatMul": [
-        1
-      ]
-    },
-    {
-      "id": "market_sale",
-      "actor": "merchant",
-      "label": "市集售出",
-      "source": "GameSession.ts:1579 settleBoardListings",
+      "label": "釣魚",
+      "source": "inventory: fishing",
+      "recordPoint": "GameSession.ts:3002 applyLifeSkillPractice",
       "exp": 3,
       "playerExp": 6,
       "cap": 18,
@@ -205,23 +161,341 @@
       ]
     },
     {
-      "id": "caravan_trade",
+      "id": "smithing",
+      "actor": "general",
+      "label": "打鐵",
+      "source": "inventory: smithing（開場）",
+      "recordPoint": "GameSession.ts:3002 applyLifeSkillPractice",
+      "exp": 3,
+      "playerExp": 6,
+      "cap": 18,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "hunting",
+      "actor": "general",
+      "label": "打獵",
+      "source": "inventory: hunting（開場）",
+      "recordPoint": "GameSession.ts:3002 applyLifeSkillPractice",
+      "exp": 3,
+      "playerExp": 6,
+      "cap": 18,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "music_tea",
+      "actor": "general",
+      "label": "茶",
+      "source": "inventory: music_tea（茶樓開場）",
+      "recordPoint": "GameSession.ts:3002 applyLifeSkillPractice",
+      "exp": 3,
+      "playerExp": 6,
+      "cap": 18,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "ferrying",
+      "actor": "general",
+      "label": "擺渡",
+      "source": "inventory: ferrying",
+      "recordPoint": "GameSession.ts:3002 applyLifeSkillPractice",
+      "exp": 2,
+      "playerExp": 4,
+      "cap": 12,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "herbal",
+      "actor": "general",
+      "label": "採藥",
+      "source": "inventory: herbal",
+      "recordPoint": "GameSession.ts:3002 applyLifeSkillPractice",
+      "exp": 2,
+      "playerExp": 4,
+      "cap": 12,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "tea_roast",
+      "actor": "general",
+      "label": "烘茶",
+      "source": "inventory: tea_roast",
+      "recordPoint": "GameSession.ts:3002 applyLifeSkillPractice",
+      "exp": 2,
+      "playerExp": 4,
+      "cap": 12,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "weaving",
+      "actor": "general",
+      "label": "織",
+      "source": "inventory: weaving",
+      "recordPoint": "GameSession.ts:3002 applyLifeSkillPractice",
+      "exp": 2,
+      "playerExp": 4,
+      "cap": 12,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "pottery",
+      "actor": "general",
+      "label": "陶",
+      "source": "inventory: pottery",
+      "recordPoint": "GameSession.ts:3002 applyLifeSkillPractice",
+      "exp": 2,
+      "playerExp": 4,
+      "cap": 12,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "carpentry",
+      "actor": "general",
+      "label": "木工",
+      "source": "inventory: carpentry",
+      "recordPoint": "GameSession.ts:3002 applyLifeSkillPractice",
+      "exp": 2,
+      "playerExp": 4,
+      "cap": 12,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "wrestling",
+      "actor": "general",
+      "label": "比武（摔角類技能）",
+      "source": "inventory: wrestling",
+      "recordPoint": "GameSession.ts:3002 applyLifeSkillPractice",
+      "exp": 2,
+      "playerExp": 4,
+      "cap": 12,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "life_skill",
+      "actor": "general",
+      "label": "其他生活技能（未逐一列出的 46 種）",
+      "source": "inventory: 其餘技能共用 GameSession.ts:3002",
+      "recordPoint": "GameSession.ts:3002 applyLifeSkillPractice",
+      "exp": 2,
+      "playerExp": 4,
+      "cap": 24,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "cooking_brew",
+      "actor": "general",
+      "label": "烹飪",
+      "source": "inventory: cooking_brew",
+      "recordPoint": "LifeProtoScene.ts:6199 applyCookingReward",
+      "exp": 3,
+      "playerExp": 6,
+      "cap": 18,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "storytelling",
+      "actor": "general",
+      "label": "說書",
+      "source": "inventory: storytelling",
+      "recordPoint": "LifeProtoScene.ts:6157 listenStory",
+      "exp": 2,
+      "playerExp": 4,
+      "cap": 12,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "street_stall",
+      "actor": "general",
+      "label": "擺攤",
+      "source": "inventory: street_stall",
+      "recordPoint": "LifeProtoScene.ts:6268 settleShopGame",
+      "exp": 3,
+      "playerExp": 6,
+      "cap": 18,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "work",
+      "actor": "general",
+      "label": "打工",
+      "source": "inventory: work",
+      "recordPoint": "LifeWorkDesk.ts:121 commit（GameSession.commitLifeWork）",
+      "exp": 3,
+      "playerExp": 6,
+      "cap": 24,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "outing",
+      "actor": "general",
+      "label": "巡城（出巡）",
+      "source": "inventory: outing",
+      "recordPoint": "OutingFlow.ts:127 → LobbyScene.ts:3193 _applyOutingResult",
+      "exp": 3,
+      "playerExp": 6,
+      "cap": 18,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "trading",
       "actor": "merchant",
-      "label": "商隊互市",
-      "source": "GameSession.ts:6692 tradeWithRival",
+      "label": "買賣",
+      "source": "inventory: trading",
+      "recordPoint": "MarketTradeTick.ts:221",
       "exp": 4,
       "playerExp": 8,
       "cap": 16,
       "repeatMul": [
         1,
-        0.5
+        0.5,
+        0.25
       ]
     },
     {
-      "id": "life_market",
+      "id": "banquet",
+      "actor": "general",
+      "label": "宴飲（只加好感，無生活經驗）",
+      "source": "inventory: banquet",
+      "recordPoint": "GameSession.ts:2145（不接經驗）",
+      "exp": 0,
+      "playerExp": 0,
+      "cap": 0,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "sparring",
+      "actor": "general",
+      "label": "切磋（目前無經驗）",
+      "source": "inventory: sparring",
+      "recordPoint": "DuelSparLaunch.ts:131（不接經驗）",
+      "exp": 0,
+      "playerExp": 0,
+      "cap": 0,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "shop_open",
       "actor": "merchant",
-      "label": "生活圈市場買賣",
-      "source": "LifeMarketRunner.ts runLifeMarketSlot；GeneralTradeDecision.ts",
+      "label": "開店",
+      "source": "inventory: shop_open（無紀錄點）",
+      "recordPoint": null,
+      "exp": 3,
+      "playerExp": 6,
+      "cap": 12,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "academy_class",
+      "actor": "general",
+      "label": "上課（學府）",
+      "source": "inventory: academy_class（無紀錄點）",
+      "recordPoint": null,
+      "exp": 3,
+      "playerExp": 6,
+      "cap": 12,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "academy",
+      "actor": "general",
+      "label": "學堂",
+      "source": "inventory: academy（無紀錄點）",
+      "recordPoint": null,
+      "exp": 2,
+      "playerExp": 4,
+      "cap": 12,
+      "repeatMul": [
+        1,
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "id": "mishap_duel",
+      "actor": "general",
+      "label": "比武（武將間小劇場）",
+      "source": "inventory: mishap_duel（無紀錄點）",
+      "recordPoint": null,
       "exp": 1,
       "playerExp": 2,
       "cap": 6,
@@ -232,10 +506,24 @@
       ]
     },
     {
+      "id": "pop_growth",
+      "actor": "citizen",
+      "label": "季末人口成長",
+      "source": "CityEconomy.ts:83 advancePopulation（GameSession.ts:10415）",
+      "recordPoint": "CityEconomy.ts:83（既有，未接線）",
+      "exp": 2,
+      "playerExp": 2,
+      "cap": 8,
+      "repeatMul": [
+        1
+      ]
+    },
+    {
       "id": "locals_tax",
       "actor": "locals",
       "label": "當地季末上繳",
       "source": "CityTribute.ts:228 cityTributeRowOf",
+      "recordPoint": "CityTribute.ts:228（既有）",
       "exp": 2,
       "playerExp": 2,
       "cap": 8,
@@ -248,18 +536,7 @@
       "actor": "locals",
       "label": "當地人口成長",
       "source": "CityEconomy.ts:83 advancePopulation",
-      "exp": 2,
-      "playerExp": 2,
-      "cap": 8,
-      "repeatMul": [
-        1
-      ]
-    },
-    {
-      "id": "locals_admin",
-      "actor": "locals",
-      "label": "當地官吏代管",
-      "source": "OfficerPostSuggest.ts localClerkFit（OFFICIAL_NUMBERS）",
+      "recordPoint": "CityEconomy.ts:83（既有）",
       "exp": 2,
       "playerExp": 2,
       "cap": 8,

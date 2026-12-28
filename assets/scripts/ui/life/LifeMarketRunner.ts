@@ -6,6 +6,7 @@
  *   - runLifeSkillUpPraise：練習後技能升階時，路人可能稱讚一句；回傳台詞或 null。
  * 規則與數值全在 core/economy、core/dialogue 與 resources/data，本檔只組裝輸入。
  */
+import { cityTributeFlagged } from '../../core/systems/CityTribute';
 import { CONSIGN_SOLD_ZH } from './cocos/LifeSilverZh';
 import { services } from '../../core/managers/ServiceLoader';
 import { cityProfileOrFirst, parseCityProfileFile } from '../../core/city/CityProfile';
@@ -142,6 +143,8 @@ export function runLifeMarketSlot(input: {
     if (out.report.bought + out.report.listed > 0) {
         session.commitEconomySlice({ ...out.economy, marketListings: out.listings.filter((l) => l.sellerId !== PLAYER_SELLER_ID) });
         session.settleBoardListings(out.newRecords);
+        // 城市經驗（只在 ?cityTribute=1）：每筆完成的成交記一次買賣，歸玩家根據地
+        if (cityTributeFlagged()) for (const r of out.newRecords) session.recordCityActivity(null, 'merchant', 'trading', r.buyerId, r.buyerId === session.leadGeneralId);
     }
 
     // 玩家寄售在這個時段賣掉：稅後全額換成家族銀兩入帳，並講清楚得多少（優先於街頭稱讚）

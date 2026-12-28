@@ -31,7 +31,7 @@ import { applyEraShiftByCities } from '../systems/EraShiftByCities';
 import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSurge } from '../systems/RivalGrowth';
 import { isUnified, unificationSummary, type UnificationSummary } from '../systems/Unification';
 import type { WorldState } from '../../shared/lords/WorldState';
-import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, cityDevEntryOf, cityItemsOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, localsSeasonGrowth, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState } from '../systems/CityDevelopment';
+import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, cityDevEntryOf, cityItemsOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState } from '../systems/CityDevelopment';
 import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScreenApi, CityStatusView, CityUpgradeResult, OfficerCandidateView, OfficerPostsView } from '../systems/CityContract';
 import { buildCityStatusView, buildOfficerPostsView, officerCandidateViews } from '../systems/CityScreenViews';
 import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome, type CityTributeCity } from '../systems/CityTribute';
@@ -3003,7 +3003,7 @@ export class GameSession implements AcademyRecordPort {
     public get lifeSkills(): LifeSkillBook { return this._lifeSkills; }
 
     /** 生活技能最小練習結算寫回（PROG-2-10555）：經驗經 applyPracticeResult 寫入帳本，成功才自動存檔 */
-    public applyLifeSkillPractice(generalId: string, skillId: string, result: LifeSkillPracticeResult): ApplyPracticeWithGrant {
+    public applyLifeSkillPractice(generalId: string, skillId: string, result: LifeSkillPracticeResult, cityActivity?: string): ApplyPracticeWithGrant {
         // 技能 id 不存在就直接擋下，不要先扣掉季練習次數
         if (!findLifeSkillDef(DEFAULT_LIFE_SKILLS, skillId)) {
             return { ok: false, reason: 'invalidSkill', save: undefined, skillId, gained: 0, expBefore: 0, expAfter: 0, levelBefore: 0, levelAfter: 0, leveledUp: false, capped: false, productGrant: null };
@@ -3021,6 +3021,9 @@ export class GameSession implements AcademyRecordPort {
         if (!out.ok || !out.save) return { ...out, productGrant: null };
         this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
         this._practiceQuota = quota.state;
+        // 城市經驗（只在 ?cityTribute=1）：玩家的根據地；cityActivity 由呼叫端明講（烹飪、說書、擺攤），否則依 skill id
+        const life = lifeCityActivityOf(skillId, cityActivity);
+        this.recordCityActivity(null, life.actor, life.activityId, generalId, generalId === this._leadGeneralId);
         this.reportYear1Goal({ type: 'learn-skill' });
         if (result.outcome !== 'fail') this._reportFirstYearCraft();
         this._noteOpeningAction(result.outcome === 'fail' ? null : skillId);
@@ -3103,6 +3106,7 @@ export class GameSession implements AcademyRecordPort {
         const current = mergeLifeSkillsSave(this._lifeSkills.snapshot(), this._lifeWorks, this._practiceQuota, this._workQuota);
         const out = applyPracticeResult(current, generalId, skillId, { game: 'workshop', outcome: 'success', bonusRatio: 1, exp: effective });
         if (out.ok && out.save) this._lifeSkills = new LifeSkillBook(undefined, undefined, splitLifeSkillsSave(out.save).exp);
+        this.recordCityActivity(null, 'general', 'work', generalId, generalId === this._leadGeneralId);
         this._reportFirstYearCraft();
         if (this._autoSave && this._save) this._saveQuietly();
     }
@@ -11713,7 +11717,7 @@ export class GameSession implements AcademyRecordPort {
      * 記一次真正完成的活動（只在 ?cityTribute=1；旗標關閉不記）。cityId 為 null＝玩家根據地的生活圈。
      * 沒有玩家的城不在這裡記，由季末 cityDevSeasonEnd 當地累積。
      */
-    private recordCityActivity(cityId: string | null, actor: CityActorKind, activityId: string, personId: string, byPlayer: boolean): void {
+    public recordCityActivity(cityId: string | null, actor: CityActorKind, activityId: string, personId: string, byPlayer: boolean): void {
         if (!cityTributeFlagged()) return;
         const id = cityId ?? homeCityId(this.playerHallMapSeat);
         const r = recordActivity(this._cityDev, this._cityDevCounters, { cityId: id, actor, activityId, personId, byPlayer, season: this._clock.state.totalSeasonsElapsed }, this.cityDevFallbackOf(id));

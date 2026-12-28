@@ -4,7 +4,7 @@ import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
 import { openUnification } from '../coreux/UnificationPage';
 import { siegeReportLines } from '../../core/systems/SiegeText';
 import { openSiegeLost } from '../coreux/SiegeLostPopup';
-import { cityTributeReportLines } from '../../core/systems/CityTribute';
+import { cityTributeFlagged, cityTributeReportLines } from '../../core/systems/CityTribute';
 import { rumorOutcomeLine } from '../../core/systems/RumorOutcome';
 import { createSeasonMarkerFeed } from '../core/SeasonMarkerFeed';
 import { saveFailedHintText, showSeasonUnsaved } from '../components/SaveFailedNotice';
@@ -3211,6 +3211,8 @@ export class LobbyScene extends Component {
         // 先存檔成功才回 true（呼叫端才清進行中快照）；總結頁重整／關閉不會遺失
         const real = await session.commitOutingMorale(delta.morale ?? 0, season);
         if (real === null) return false;
+        // 城市經驗（只在 ?cityTribute=1；一趟出巡記一次，歸玩家根據地）
+        if (cityTributeFlagged()) session.recordCityActivity(null, 'general', 'outing', 'outing', true);
         // 民心不另跳 toast：數字只在統一領獎畫面出現一次
         // 統一領獎畫面：只顯示，入帳已在上面完成（民心可負、靈玉只在發放成功且有入帳時才有值）
         const plan = outingRewardPlan({ morale: real, gems, blindbox: boxes, eventMorale: eventPart });

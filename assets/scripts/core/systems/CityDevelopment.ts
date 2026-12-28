@@ -64,6 +64,8 @@ interface ActivityDef {
     readonly actor: CityActorKind;
     readonly label: string;
     readonly source: string;
+    /** 完成紀錄點（inventory 的檔案:行）；null＝目前沒有紀錄點、不接線 */
+    readonly recordPoint: string | null;
     readonly exp: number;
     readonly playerExp: number;
     readonly cap: number;
@@ -97,8 +99,8 @@ export const CITY_DEV_TUNING = data as unknown as CityDevFile;
 const SCALE_ORDER: readonly CityScale[] = ['ruined', 'small', 'middle', 'large', 'capital'];
 const LARGE_TYPE_ORDER: readonly CityLargeType[] = ['commerce', 'industry', 'farm', 'fishery', 'culture', 'garrison'];
 const MAX_EXP = 999999;
-/** 存檔字串上限（超過就當成壞資料，整串丟掉） */
-export const CITY_DEV_MAX_CHARS = 16384;
+/** 存檔字串上限（超過就當成壞資料，整串丟掉）。不可調高；超過時只丟本季計數器，城資料一律保留 */
+export const CITY_DEV_MAX_CHARS = 8192;
 
 const ITEM_LABEL: Readonly<Record<CityItemId, string>> = {
     security: '治安', commerce: '商業', construction: '建設', education: '教化', population: '人口',
@@ -284,6 +286,22 @@ export function enemyAutoUpgrade(state: CityDevState, cityId: string, fallback: 
         if (!pick) return { result: { ok: false, reason: CITY_DEV_REASON.item }, state };
     }
     return applyCityUpgrade(state, cityId, fallback, items, pick);
+}
+
+/** 生活技能練習 → 城市活動（只看 skill id 與明確指定的活動；不認得的 skill 落到 life_skill） */
+const SKILL_ACTIVITY: Readonly<Record<string, string>> = {
+    fishing: 'fishing', smithing: 'smithing', hunting: 'hunting', music_tea: 'music_tea', ferrying: 'ferrying', herbal: 'herbal',
+    tea_roast: 'tea_roast', weaving: 'weaving', pottery: 'pottery', carpentry: 'carpentry', wrestling: 'wrestling',
+};
+
+/**
+ * 技能練習要記到哪個城市活動：explicit（呼叫端明講，例如烹飪、說書、擺攤）優先，否則用 skill id 對照，最後落到 life_skill。
+ * 回傳活動 id 與它的 actor；活動不存在時 actor 為 general（recordActivity 會拒收）。
+ */
+export function lifeCityActivityOf(skillId: string, explicit?: string): { readonly activityId: string; readonly actor: CityActorKind } {
+    const activityId = explicit ?? SKILL_ACTIVITY[skillId] ?? 'life_skill';
+    const def = CITY_DEV_TUNING.activities.find((a) => a.id === activityId);
+    return { activityId, actor: def?.actor ?? 'general' };
 }
 
 /** 城況或經驗頁用的規模名（繁中） */

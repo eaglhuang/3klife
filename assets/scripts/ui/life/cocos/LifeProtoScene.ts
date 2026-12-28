@@ -6154,7 +6154,7 @@ export class LifeProtoScene extends Component {
         }
         // 先入帳；只有真的加到經驗才扣該季次數（失敗不扣）
         const tr = (k: string, zh: string): string => this.tOrZh(k, zh);
-        const out = services().session.applyLifeSkillPractice(this.realIdOfActor(a.id), rule.skillId, { game: 'storytelling', outcome: 'success', bonusRatio: 1, exp: rule.exp });
+        const out = services().session.applyLifeSkillPractice(this.realIdOfActor(a.id), rule.skillId, { game: 'storytelling', outcome: 'success', bonusRatio: 1, exp: rule.exp }, 'storytelling');
         const hint = practiceExpHint(out, tr);
         const after = listenCountsAfter(soFar, hint);
         if (after !== soFar) services().session.recordLifeStreetVisit(season, a.id, `listen:${venueId}`, after);
@@ -6196,7 +6196,7 @@ export class LifeProtoScene extends Component {
         const st = actorId ? this.states.find((s) => s.generalId === actorId) : undefined;
         if (st && reward.mood !== 0) st.mood = clampMood((st.mood ?? 0) + reward.mood);
         if (generalId && reward.exp > 0) {
-            services().session.applyLifeSkillPractice(generalId, 'cooking', { game: 'cooking', outcome: 'success', bonusRatio: 1, exp: reward.exp });
+            services().session.applyLifeSkillPractice(generalId, 'cooking', { game: 'cooking', outcome: 'success', bonusRatio: 1, exp: reward.exp }, 'cooking_brew');
         }
         this.refreshWalletHud();
         services().event.emit('SHOW_TOAST', {
@@ -6268,7 +6268,7 @@ export class LifeProtoScene extends Component {
             practice: async (gid, skillId, exp) => session.applyLifeSkillPractice(gid, skillId, {
                 // 帳本只讀 exp（skillId 另外傳入），game 欄位僅為型別相容
                 game: skillId as PracticeGameId, outcome: 'success', bonusRatio: 1, exp,
-            }),
+            }, 'street_stall'),
             claim: async (bundleId, grantKey, sourceRef) => {
                 const r = await claimShopReward(api, bundleId, grantKey, sourceRef);
                 if (r.ok) await session.save();

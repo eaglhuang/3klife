@@ -11,10 +11,11 @@ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl
 import { cityTributeFlagged } from '../assets/scripts/core/systems/CityTribute';
 import {
     applyCityUpgrade, buildCityExpView, checkCityUpgrade, CITY_DEV_MAX_CHARS, decodeCityDev, decodeCityDevFull, defaultCityDevEntry, emptyCityDevCounters, encodeCityDev, encodeCityDevFull,
-    enemyAutoUpgrade, legacyCityDevEntry, legacyScaleOfPopulation, localsSeasonGrowth, recordActivity, scaleOfTier, CITY_DEV_REASON,
+    enemyAutoUpgrade, legacyCityDevEntry, legacyScaleOfPopulation, localsSeasonGrowth, recordActivity, scaleOfTier, CITY_DEV_REASON, CITY_DEV_TUNING, lifeCityActivityOf,
     type CityDevCounters, type CityDevEntry, type CityDevState, type CityItemValuesIn,
 } from '../assets/scripts/core/systems/CityDevelopment';
 import { officialPostsOfScale } from '../assets/scripts/core/systems/OfficerPostSuggest';
+import type { CityActorKind } from '../assets/scripts/core/systems/CityContract';
 import { assert, TestSuite } from './TestRunner';
 
 function withFlagSync(on: boolean, run: () => void): void {
@@ -66,6 +67,34 @@ function bigState(n: number): CityDevState {
     }
     return out;
 }
+
+/** 全部有上限的活動（資料檔順序）與各自的 actor */
+const ACTS = CITY_DEV_TUNING.activities.filter((a) => a.cap > 0);
+function actorOfAct(id: string): CityActorKind {
+    return CITY_DEV_TUNING.activities.find((a) => a.id === id)?.actor ?? 'general';
+}
+const FALLBACK_LARGE: CityDevEntry = { scale: 'large', exp: 0, largeType: 'commerce' };
+
+/** 季內記一批：cities 城、每城 perCity 個活動；persons 決定每活動幾人做（locals 只有一人） */
+function runSeason(n: number, cityIds: readonly string[], acts: readonly string[], persons: readonly string[], base?: { state: CityDevState; counters: CityDevCounters }): { state: CityDevState; counters: CityDevCounters } {
+    let st = base?.state ?? bigState(n);
+    let c = base?.counters ?? emptyCityDevCounters();
+    for (const cityId of cityIds) {
+        for (const a of acts) {
+            const actor = actorOfAct(a);
+            const ps = actor === 'locals' ? ['locals'] : persons;
+            for (const p of ps) {
+                const r = recordActivity(st, c, { cityId, actor, activityId: a, personId: p, byPlayer: p === 'player', season: 12 }, FALLBACK_LARGE);
+                st = r.state; c = r.counters;
+            }
+        }
+    }
+    return { state: st, counters: c };
+}
+const cityIdsOf = (n: number): string[] => Array.from({ length: n }, (_, i) => `city${i}_x`);
+const ALL_ACT_IDS = ACTS.map((a) => a.id);
+const NON_LOCAL_IDS = ACTS.filter((a) => a.actor !== 'locals').map((a) => a.id);
+const LOCAL_IDS = ACTS.filter((a) => a.actor === 'locals').map((a) => a.id);
 
 export function createCityDevelopmentSuite(): TestSuite {
     const suite = new TestSuite('CityDevelopment (城市規模與經驗)');
@@ -128,8 +157,8 @@ export function createCityDevelopmentSuite(): TestSuite {
         let state: CityDevState = {};
         let counters = emptyCityDevCounters();
         const seq: { act: string; actor: 'general' | 'merchant' }[] = [
-            { act: 'dom_farming', actor: 'general' }, { act: 'dom_commerce', actor: 'general' }, { act: 'outing_general', actor: 'general' },
-            { act: 'market_sale', actor: 'merchant' }, { act: 'caravan_trade', actor: 'merchant' },
+            { act: 'smithing', actor: 'general' }, { act: 'hunting', actor: 'general' }, { act: 'music_tea', actor: 'general' },
+            { act: 'fishing', actor: 'general' }, { act: 'trading', actor: 'merchant' },
         ];
         let total = 0;
         for (const { act, actor } of seq) {
@@ -214,7 +243,7 @@ export function createCityDevelopmentSuite(): TestSuite {
             const r = localsSeasonGrowth(state, counters, 'far', s, fallback);
             total += r.gained; state = r.state; counters = r.counters;
         }
-        assert.equals(6 + 6 + 6, total, '每季 tax2+pop2+admin2 ×3 季');
+        assert.equals(4 + 4 + 4, total, '每季 locals_tax2+locals_pop2 ×3 季');
         const again = localsSeasonGrowth(state, counters, 'far', 2, fallback);
         assert.equals(0, again.gained, '同季再跑：各項已用一次（遞減為 0）');
     });
@@ -359,61 +388,70 @@ export function createCityDevelopmentSuite(): TestSuite {
         });
     });
 
-    suite.test('存檔長度（含計數器）：34 城與 61 城；實際季（每城三項當地活動＋玩家三人在兩城）與極端季（每城十五活動×三人）', () => {
-        const acts = ['dom_farming', 'dom_commerce', 'dom_diplomacy', 'dom_arms', 'dom_scouting', 'outing_general', 'season_product', 'outing_morale', 'pop_growth', 'market_sale', 'caravan_trade', 'life_market', 'locals_tax', 'locals_pop', 'locals_admin'];
-        const actorOf: Record<string, 'general' | 'citizen' | 'merchant' | 'locals'> = { dom_: 'general', outing_morale: 'citizen', pop_growth: 'citizen', market_sale: 'merchant', caravan_trade: 'merchant', life_market: 'merchant', locals_: 'locals' };
-        const build = (n: number): { state: CityDevState; counters: CityDevCounters } => {
-            let st = bigState(n);
-            let c = emptyCityDevCounters();
-            for (let i = 0; i < n; i++) {
-                const cityId = `city${i}_x`;
-                for (const a of acts) {
-                    const actor = a.startsWith('dom_') || a.startsWith('outing_general') || a.startsWith('season_') ? 'general' : (actorOf[a] ?? actorOf[a.split('_')[0] + '_'] ?? 'general');
-                    const persons = actor === 'locals' ? ['locals'] : ['gen_1', 'gen_22', 'player'];
-                    for (const p of persons) {
-                        const r = recordActivity(st, c, { cityId, actor, activityId: a, personId: p, byPlayer: p === 'player', season: 12 }, { scale: 'large', exp: 0, largeType: 'commerce' });
-                        st = r.state; c = r.counters;
-                    }
-                }
-            }
-            return { state: st, counters: c };
-        };
+    suite.test('存檔長度（含計數器）：34 城與 61 城；正常季（每城當地三項＋玩家三人在兩城）、重季（每城每項一人）、極端季（每城所有活動×三人）', () => {
         const bytes = (x: string) => new TextEncoder().encode(x).length;
-        const realistic = (n: number): { state: CityDevState; counters: CityDevCounters } => {
-            let st = bigState(n);
-            let c = emptyCityDevCounters();
-            for (let i = 0; i < n; i++) {
-                for (const a of ['locals_tax', 'locals_pop', 'locals_admin']) {
-                    const r = recordActivity(st, c, { cityId: `city${i}_x`, actor: 'locals', activityId: a, personId: 'locals', byPlayer: false, season: 12 }, { scale: 'large', exp: 0, largeType: 'commerce' });
-                    st = r.state; c = r.counters;
-                }
+        // 正常季：每城當地三項；玩家三人在兩城做非當地活動
+        const normal = (n: number) => runSeason(n, ['city0_x', 'city1_x'], NON_LOCAL_IDS, ['gen_1', 'gen_22', 'player'], runSeason(n, cityIdsOf(n), LOCAL_IDS, ['locals']));
+        const heavy = (n: number) => runSeason(n, cityIdsOf(n), NON_LOCAL_IDS, ['player']);
+        const extreme = (n: number) => runSeason(n, cityIdsOf(n), ALL_ACT_IDS, ['gen_1', 'gen_22', 'player']);
+        const rows: string[] = [];
+        for (const n of [34, 61]) {
+            for (const [label, run] of [['normal', normal], ['heavy', heavy], ['extreme', extreme]] as const) {
+                const r = run(n);
+                const full = encodeCityDevFull(r.state, r.counters);
+                rows.push(`${n} cities ${label}: city-only ${encodeCityDev(r.state).length} / with counters ${full.length} chars (${bytes(full)} utf8)`);
+                assert.isTrue(full.length <= CITY_DEV_MAX_CHARS, `${n} 城 ${label} 超過上限`);
+                assert.equals(n, Object.keys(decodeCityDevFull(full).state).length, `${n} 城 ${label} 城資料保留`);
             }
-            for (const cityId of ['city0_x', 'city1_x']) {
-                for (const a of acts) {
-                    if (a.startsWith('locals_')) continue;
-                    for (const p of ['gen_1', 'gen_22', 'player']) {
-                        const r = recordActivity(st, c, { cityId, actor: 'general', activityId: a, personId: p, byPlayer: p === 'player', season: 12 }, { scale: 'large', exp: 0, largeType: 'commerce' });
-                        st = r.state; c = r.counters;
-                    }
-                }
-            }
-            return { state: st, counters: c };
-        };
-        const r34 = realistic(34); const r61 = realistic(61);
-        const b34 = build(34);
-        const b61 = build(61);
-        const s34 = encodeCityDevFull(r34.state, r34.counters);
-        const s61 = encodeCityDevFull(r61.state, r61.counters);
-        const e34 = encodeCityDevFull(b34.state, b34.counters);
-        const e61 = encodeCityDevFull(b61.state, b61.counters);
-        console.log(`  cityDev bytes, realistic heavy season 12: 34 cities = ${s34.length} chars / ${bytes(s34)} utf8 (city only ${encodeCityDev(bigState(34)).length}); 61 cities = ${s61.length} chars / ${bytes(s61)} utf8 (city only ${encodeCityDev(bigState(61)).length})`);
-        console.log(`  cityDev bytes, extreme season 12 (15 acts x 3 people x every city): 34 cities = ${e34.length} chars / ${bytes(e34)} utf8; 61 cities = ${e61.length} chars / ${bytes(e61)} utf8 (cap ${CITY_DEV_MAX_CHARS})`);
-        assert.equals(34, Object.keys(decodeCityDevFull(s34).state).length);
-        assert.equals(61, Object.keys(decodeCityDevFull(s61).state).length);
-        assert.isTrue(s61.length <= CITY_DEV_MAX_CHARS, `61 城超過上限 ${CITY_DEV_MAX_CHARS}`);
-        assert.equals(61, Object.keys(decodeCityDevFull(e61).state).length, '極端季仍保住全部城資料');
-        assert.isTrue(Object.keys(decodeCityDevFull(e61).counters.used).length > 0, '極端季計數器保留一部分（預算內）');
-        assert.equals(sortedJson(r34.counters.used), sortedJson(decodeCityDevFull(s34).counters.used), '實際季計數器完整往返');
+        }
+        console.log('  cityDev bytes (cap 8192):\n    ' + rows.join('\n    '));
+        const e61 = extreme(61);
+        const raw = encodeCityDevFull(e61.state, e61.counters);
+        const back = decodeCityDevFull(raw);
+        assert.equals(JSON.stringify(decodeCityDev(encodeCityDev(e61.state))), JSON.stringify(back.state), '極端季：城資料與只寫城段的解碼完全一致');
+        assert.isTrue(Object.keys(back.counters.used).length < Object.keys(e61.counters.used).length, '極端季超過上限時確實丟了部分計數器（未超過則這條要改）');
+    });
+
+    suite.test('超過上限：整段超長時只丟計數器，61 城每城的規模、經驗、大城類型全保留', () => {
+        const r = runSeason(61, cityIdsOf(61), ALL_ACT_IDS, ['gen_1', 'gen_22', 'player']);
+        const raw = encodeCityDevFull(r.state, r.counters);
+        assert.isTrue(raw.length <= CITY_DEV_MAX_CHARS, '不超過 8192');
+        const back = decodeCityDevFull(raw);
+        for (const id of Object.keys(r.state)) {
+            const want = r.state[id];
+            const got = back.state[id];
+            assert.isTrue(got !== undefined, `城 ${id} 保留`);
+            assert.equals(want.scale, got.scale, `${id} 規模`);
+            assert.equals(want.exp, got.exp, `${id} 經驗`);
+            assert.equals(want.largeType, got.largeType, `${id} 大城類型`);
+        }
+        for (const k of Object.keys(back.counters.used)) {
+            assert.equals(r.counters.used[k], back.counters.used[k], `計數器 ${k} 值不變（只丟、不改）`);
+        }
+    });
+
+    suite.test('占比：內政＋人口＋稅（dom_*、pop_growth、locals_pop、locals_tax）不超過城每季經驗上限總和的 30%', () => {
+        const total = CITY_DEV_TUNING.activities.reduce((sum, a) => sum + a.cap, 0);
+        const share = CITY_DEV_TUNING.activities
+            .filter((a) => a.id.startsWith('dom_') || a.id === 'pop_growth' || a.id === 'locals_pop' || a.id === 'locals_tax')
+            .reduce((sum, a) => sum + a.cap, 0);
+        console.log(`  per-season cap total ${total}; domestic+population+tax ${share} (${((share / total) * 100).toFixed(1)}%)`);
+        assert.isTrue(share * 100 <= total * 30, `占比 ${share}/${total} 超過 30%`);
+    });
+
+    suite.test('生活圈活動：開場三種（打鐵、茶、打獵）都有紀錄點且可得經驗；無紀錄點的四種不接線；技能 id 對照與落點', () => {
+        const find = (id: string) => CITY_DEV_TUNING.activities.find((a) => a.id === id);
+        for (const id of ['smithing', 'music_tea', 'hunting']) {
+            const a = find(id);
+            assert.isTrue(a !== undefined && a.recordPoint !== null && a.exp > 0 && a.playerExp > 0, `${id} 可得經驗`);
+        }
+        for (const id of ['shop_open', 'academy_class', 'academy', 'mishap_duel']) {
+            assert.isTrue(find(id) !== undefined && find(id)?.recordPoint === null, `${id} 在資料中且沒有紀錄點（不接線）`);
+        }
+        assert.equals('smithing', lifeCityActivityOf('smithing').activityId);
+        assert.equals('life_skill', lifeCityActivityOf('no_such_skill').activityId, '不認得的技能落到 life_skill');
+        assert.equals('cooking_brew', lifeCityActivityOf('cooking', 'cooking_brew').activityId, '明講的活動優先');
+        assert.equals('merchant', lifeCityActivityOf('x', 'trading').actor);
     });
 
     suite.test('首城殘破、首年典型行動四季內達到小城（玩家按下升級）；官職開放數依規模，旗標關閉不變', async () => {
@@ -421,7 +459,7 @@ export function createCityDevelopmentSuite(): TestSuite {
             const s = makeSession(new MemoryStorageAdapter());
             s.startNewGame(11);
             const api = s as unknown as { recordCityActivity: (c: string | null, a: 'general' | 'merchant', act: string, p: string, pl: boolean) => void; _clock: { state: { totalSeasonsElapsed: number }; advanceSeason: () => unknown; restore: (st: { totalSeasonsElapsed: number }) => void }; _cityDev: CityDevState };
-            const acts: [('general' | 'merchant'), string][] = [['general', 'dom_farming'], ['general', 'dom_commerce'], ['general', 'dom_diplomacy'], ['general', 'season_product'], ['merchant', 'caravan_trade']];
+            const acts: [('general' | 'merchant'), string][] = [['general', 'smithing'], ['general', 'hunting'], ['general', 'music_tea'], ['general', 'fishing'], ['merchant', 'trading']];
             let seasons = 0;
             api._clock.restore({ ...api._clock.state, totalSeasonsElapsed: 0 });
             for (let q = 0; q < 4; q++) {
@@ -514,6 +552,28 @@ export function createCityDevelopmentSuite(): TestSuite {
             assert.equals(null, api.officerPostsView('x'), '旗標關：官職 null');
             assert.equals(null, api.cityExpView('x'), '旗標關：經驗 null');
             assert.equals(0, api.officerCandidates('x', 'taishou').length, '旗標關：無候選');
+        });
+    });
+
+    suite.test('接線：生活技能練習（旗標開）記入玩家根據地的城市經驗；旗標關：經驗不變、快照沒有 cityDev 欄位', async () => {
+        const cityOf = (s: GameSession) => (s as unknown as { _cityDev: CityDevState })._cityDev;
+        const play = (s: GameSession) => s.applyLifeSkillPractice('gen_life_x', 'smithing', { game: 'smithing', outcome: 'success', bonusRatio: 1, exp: 5 });
+        await withFlag(true, async () => {
+            const s = makeSession(new MemoryStorageAdapter());
+            s.startNewGame(9);
+            assert.equals(0, Object.keys(cityOf(s)).length, '新局沒有城資料');
+            assert.isTrue(play(s).ok, '練習成功');
+            const ids = Object.keys(cityOf(s));
+            assert.equals(1, ids.length, '玩家根據地記一筆');
+            assert.isTrue(cityOf(s)[ids[0]].exp > 0, '城市經驗增加');
+            assert.isTrue(s.createSnapshot(new Date(0)).cityDev !== undefined, '旗標開：快照寫 cityDev');
+        });
+        await withFlag(false, () => {
+            const s = makeSession(new MemoryStorageAdapter());
+            s.startNewGame(9);
+            assert.isTrue(play(s).ok, '練習成功');
+            assert.equals(0, Object.keys(cityOf(s)).length, '旗標關：城資料不動');
+            assert.equals(false, Object.prototype.hasOwnProperty.call(s.createSnapshot(new Date(0)), 'cityDev'), '旗標關：快照沒有 cityDev 欄位');
         });
     });
 
