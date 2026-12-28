@@ -142,6 +142,13 @@
       "note": "加分或扣分原因"
     },
     {
+      "key": "ui.command_rating.reason.troop_command",
+      "zhTW": "統軍歷練加成",
+      "screen": "sortie-setup",
+      "maxWidth": 14,
+      "note": "加分原因（?troopCommand=1 且權重大於 0 才出現）"
+    },
+    {
       "key": "ui.command_rating.reason.tally",
       "zhTW": "虎符助陣",
       "screen": "sortie-setup",

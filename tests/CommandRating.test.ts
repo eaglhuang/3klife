@@ -5,7 +5,7 @@ import { Label, Node, UITransform } from 'cc';
 import { assert, TestSuite } from './TestRunner';
 import { withNodes } from './UiKit.test';
 import {
-    COMMAND_GRADES, commandGradeOf, commandScore, rateCommand, type CommandTally,
+    COMMAND_GRADES, COMMAND_TROOPS, commandGradeOf, commandScore, rateCommand, type CommandTally,
 } from '../assets/scripts/core/systems/CommandRatingSource';
 import {
     COMMAND_REASON_ZH, commandChipSplit, commandChipText, commandDeckOf, commandRatingEnabled, commandReasonLine,
@@ -15,6 +15,7 @@ import { bindHeldTallyInstances, buildTallyCardCatalog } from '../assets/scripts
 import { screenCssScale } from '../assets/scripts/shared/ReadableFontSize';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 import { Weather } from '../assets/scripts/shared/CommonEnums';
+import { TROOP_COMMAND_CONFIG, TROOP_COMMAND_SOURCE_IDS, type TroopCommandConfig } from '../assets/scripts/core/systems/TroopCommandBonus';
 import generals from '../assets/resources/data/generals.json';
 import landscape from '../assets/resources/ui-spec/layouts/sortie-setup-main.json';
 import portrait from '../assets/resources/ui-spec/layouts/sortie-setup-main.portrait.json';
@@ -203,6 +204,78 @@ export function createCommandRatingSuite(): TestSuite {
             handle.close();
         }));
     }
+
+    const weighted = (coef: number): TroopCommandConfig => ({
+        status: 'test', totalCap: 0.3,
+        sources: Object.fromEntries(TROOP_COMMAND_SOURCE_IDS.map((id) => [id, { coef, cap: 0.3 }])) as TroopCommandConfig['sources'],
+    });
+    const sample = (): GeneralConfig => ({ ...(generals as unknown as GeneralConfig[])[0], generalFame: 1500, generalRank: 5 });
+
+    suite.test('統軍加成：正式權重全 0 時分數與原因逐位元不變', () => {
+        const g = sample();
+        for (const troop of COMMAND_TROOPS) {
+            assert.isTrue(Object.is(commandScore(g, troop), commandScore(g, troop, { troopCommand: TROOP_COMMAND_CONFIG })), troop);
+            assert.equals(JSON.stringify(rateCommand(g, troop)), JSON.stringify(rateCommand(g, troop, { troopCommand: TROOP_COMMAND_CONFIG })));
+        }
+    });
+
+    suite.test('統軍加成：權重調大後分數與等級往上、原因列得出；公式已算的來源不重複加', () => {
+        const g = sample();
+        const ctx = { troopCommand: weighted(1), troopInput: { academyGrade: 'S' } };
+        assert.isTrue(commandScore(g, 'infantry', ctx) > commandScore(g, 'infantry') * 1.29, '沒乘到總上限 0.3');
+        const before = rateCommand(g, 'infantry');
+        const after = rateCommand(g, 'infantry', ctx);
+        assert.isTrue(COMMAND_GRADES.indexOf(after.grade) < COMMAND_GRADES.indexOf(before.grade), `等級沒變 ${before.grade}→${after.grade}`);
+        assert.isTrue(after.reasons.some((r) => r.key === 'troop_command' && r.sign === 1));
+        const repeated = { troopCommand: weighted(1), troopInput: { stats: { str: 100 }, aptitude: 'S', tally: { quality: 'UR', star: 5 } } };
+        const bare = { ...g, generalFame: 0, generalRank: 0, tacticSlots: [], inheritedUltimates: [] };
+        assert.equals(commandScore(bare, 'infantry'), commandScore(bare, 'infantry', repeated));
+    });
+
+    suite.test('大廳接線：開關開著時出征編制掛上小牌、敵將顯示問號；沒有主將就收掉', () => withNodes(() => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const Module = require('module') as { _load: (request: string, ...rest: unknown[]) => unknown };
+        const load = Module._load;
+        const g = globalThis as { location?: { search?: string } };
+        const oldLocation = g.location;
+        const paths = [
+            require.resolve('../assets/scripts/ui/scenes/lobby/LobbySortieSetup'),
+            require.resolve('../assets/scripts/ui/components/CommandRatingPanel'),
+        ];
+        const cached = paths.map((p) => require.cache[p]);
+        try {
+            // 這兩個檔重新載入成預覽版（PREVIEW=true），其他模組不動
+            Module._load = function (this: unknown, request: string, ...rest: unknown[]) {
+                return request === 'cc/env' ? { DEV: false, EDITOR: false, PREVIEW: true } : load.call(this, request, ...rest);
+            };
+            paths.forEach((p) => { delete require.cache[p]; });
+            g.location = { search: '?commandRating=1&troopCommand=1' };
+            // eslint-disable-next-line @typescript-eslint/no-require-imports
+            const lobby = require(paths[0]) as { refreshCommandRating: (ctx: unknown) => void };
+            const host = new Node('Canvas'); host.addComponent(UITransform).setContentSize(1280, 720);
+            const stats = new Node('stats'); stats.parent = host; stats.addComponent(UITransform).setContentSize(810, 96); stats.setPosition(0, 200, 0);
+            const sub = new Node('sub').addComponent(Label); sub.string = '敵軍';
+            let commander: GeneralConfig | null = sample();
+            const ctx = {
+                sortieHost: { binder: { getNode: (n: string) => (n === 'sortieLeadStats' ? stats : null), getLabel: () => sub } },
+                sortie: { commander: () => commander, deckSlotCells: () => [] },
+                currentEncounter: () => ({ enemyGeneralId: 'x', terrain: undefined }),
+                encounterWeather: () => 'clear',
+            };
+            lobby.refreshCommandRating(ctx);
+            const chips = (node: Node): Node[] => node.children.reduce<Node[]>(
+                (out, c) => out.concat(c.name.startsWith('UiButton:') && c.active ? [c] : [], chips(c)), []);
+            assert.equals(1, chips(host).length, '小牌沒掛上');
+            assert.isTrue(sub.string.includes('？'), '敵將沒有顯示問號');
+            commander = null;
+            lobby.refreshCommandRating(ctx);
+            assert.equals(0, chips(host).length, '沒有主將時小牌沒收');
+        } finally {
+            Module._load = load;
+            g.location = oldLocation;
+            paths.forEach((p, i) => { if (cached[i]) require.cache[p] = cached[i]; else delete require.cache[p]; });
+        }
+    }));
 
     return suite;
 }

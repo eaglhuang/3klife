@@ -41,9 +41,11 @@ import type { DeckSelectController } from '../../core/DeckSelectController';
 import type { LeadSelectController } from '../../core/LeadSelectController';
 import type { ScreenButtonBinding } from './LobbyConstants';
 import { explainTactic, explainUltimate } from '../../../battle/shared/SkillExplainBuilder';
+import { PREVIEW } from 'cc/env';
 import { buildBattleHandLoadout } from '../../../battle/views/BattleSceneLoader';
 import { commandDeckOf, commandEnemyUnknownText, commandRatingEnabled, commandRows, commandShownTroop, createCommandRatingView, type CommandRatingViewHandle } from '../../components/CommandRatingPanel';
 import type { CommandTroop } from '../../../core/systems/CommandRatingSource';
+import { TROOP_COMMAND_CONFIG, troopCommandEnabled } from '../../../core/systems/TroopCommandBonus';
 import { openTallyOverview } from '../../components/TigerTallyComposite';
 import type { TallyOverviewPortraitView } from '../../components/TallyOverviewPortraitView';
 
@@ -437,7 +439,7 @@ let commandView: CommandRatingViewHandle | null = null;
 let commandPicked: CommandTroop | null = null;
 let commandDeckKey = '';
 
-function refreshCommandRating(ctx: LobbySortieSetupContext): void {
+export function refreshCommandRating(ctx: LobbySortieSetupContext): void {
     const binder = ctx.sortieHost?.binder;
     const sortie = ctx.sortie;
     const stats = binder?.getNode('sortieLeadStats');
@@ -462,6 +464,8 @@ function refreshCommandRating(ctx: LobbySortieSetupContext): void {
         strategist: strategist ? { int: strategist.int ?? strategist.stats?.int ?? 0, pol: strategist.pol ?? strategist.stats?.pol ?? 0 } : null,
         terrain: mainTerrainOf(encounter?.terrain),
         weather: encounter ? ctx.encounterWeather(encounter) : null,
+        // 統軍加成開關（?troopCommand=1）開著才套權重表
+        troopCommand: troopCommandEnabled(PREVIEW, (globalThis as { location?: { search?: string } }).location?.search) ? TROOP_COMMAND_CONFIG : null,
     });
     commandView.show(stats, { name: general.name, rows, current: commandShownTroop(rows, commandPicked, deck) });
 }

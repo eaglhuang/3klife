@@ -18,6 +18,7 @@ import {
 } from './BattlePowerRating';
 import { battleView } from './StatLayers';
 import { resolveTallyDeployMod, toTallyCommander } from './TallyDeployAffinity';
+import { calculateTroopCommandMultiplier, type TroopCommandConfig, type TroopCommandInput } from './TroopCommandBonus';
 
 export const COMMAND_GRADES = ['UR', 'SSS', 'SS', 'S', 'A', 'B', 'C', 'D', 'E', 'F'] as const;
 export type CommandGrade = typeof COMMAND_GRADES[number];
@@ -30,7 +31,7 @@ export type CommandReasonKey =
     | 'str_high' | 'str_low' | 'int_high' | 'int_low' | 'lea_high' | 'lea_low'
     | 'age_peak' | 'age_young' | 'age_old'
     | 'tally' | 'tally_resonance' | 'tally_fit' | 'tally_unfit'
-    | 'strategist' | 'terrain_good' | 'terrain_bad' | 'weather_good' | 'weather_bad' | 'reincarnation';
+    | 'troop_command' | 'strategist' | 'terrain_good' | 'terrain_bad' | 'weather_good' | 'weather_bad' | 'reincarnation';
 
 export interface CommandReason { key: CommandReasonKey; sign: 1 | -1 }
 export interface CommandRating { grade: CommandGrade; reasons: CommandReason[] }
@@ -48,6 +49,10 @@ export interface CommandContext {
     strategist?: { int: number; pol: number } | null;
     terrain?: string | null;
     weather?: string | null;
+    /** 統軍加成的權重表；沒給就不算（等同加成 0） */
+    troopCommand?: TroopCommandConfig | null;
+    /** 呼叫端知道、武將資料上沒有的來源（學府評級、裝備、戰功稱號…） */
+    troopInput?: TroopCommandInput;
 }
 
 /** 公式用的兵種代號（槍兵在公式裡叫 PIKE） */
@@ -93,9 +98,25 @@ function partsOf(source: GeneralConfig, troop: CommandTroop, ctx: CommandContext
     };
 }
 
+/**
+ * 統軍加成乘數。公式裡已經算過的（六圍、適性、虎符）不再餵，免得重複加。
+ * 係數全 0 時恰為 1，分數逐位元不變。
+ */
+function commandMultiplier(source: GeneralConfig, ctx: CommandContext): number {
+    if (!ctx.troopCommand) return 1;
+    return calculateTroopCommandMultiplier({
+        tacticCount: source.tacticSlots?.length,
+        ultimateCount: source.inheritedUltimates?.length,
+        fame: source.generalFame,
+        rank: source.generalRank,
+        ...ctx.troopInput,
+        stats: null, aptitude: null, tally: null,
+    }, ctx.troopCommand).multiplier;
+}
+
 /** 分數（只供分級與分布檢查，畫面不顯示） */
 export function commandScore(source: GeneralConfig, troop: CommandTroop, ctx: CommandContext = {}): number {
-    return power(partsOf(source, troop, ctx));
+    return power(partsOf(source, troop, ctx)) * commandMultiplier(source, ctx);
 }
 
 export function commandGradeOf(score: number): CommandGrade {
@@ -139,10 +160,14 @@ export function rateCommand(source: GeneralConfig, troop: CommandTroop, ctx: Com
     if (env.weatherAtkDefSum !== 0) weigh(env.weatherAtkDefSum > 0 ? 'weather_good' : 'weather_bad', { env: { ...env, weatherAtkDefSum: 0 } });
     if (general.reincarnation > 0) weigh('reincarnation', { general: { ...general, reincarnation: 0 } });
 
+    // 加成真的大於 0 才列；係數全 0 的來源不會出現
+    const multiplier = commandMultiplier(source, ctx);
+    if (multiplier > 1) found.push({ key: 'troop_command', delta: total * (multiplier - 1) });
+
     found.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
     const side = (sign: 1 | -1): CommandReason[] => found
         .filter((f) => Math.sign(f.delta) === sign)
         .slice(0, MAX_REASONS_PER_SIGN)
         .map((f) => ({ key: f.key, sign }));
-    return { grade: commandGradeOf(total), reasons: [...side(1), ...side(-1)] };
+    return { grade: commandGradeOf(total * multiplier), reasons: [...side(1), ...side(-1)] };
 }

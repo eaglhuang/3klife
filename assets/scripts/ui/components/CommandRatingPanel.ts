@@ -41,6 +41,7 @@ export const COMMAND_REASON_ZH: Readonly<Record<CommandReasonKey, string>> = {
     aptitude_top: '{0}適性極佳', aptitude_good: '{0}適性佳', aptitude_poor: '{0}適性不佳',
     str_high: '武力出眾', str_low: '武力偏弱', int_high: '智力出眾', int_low: '智力偏弱', lea_high: '統率出眾', lea_low: '統率偏弱',
     age_peak: '正值盛年', age_young: '年紀尚輕', age_old: '年事已高',
+    troop_command: '統軍歷練加成',
     tally: '虎符助陣', tally_resonance: '虎符相合', tally_fit: '虎符搭配得宜', tally_unfit: '虎符不合地形',
     strategist: '參謀官相助', terrain_good: '熟悉這裡的地形', terrain_bad: '不熟這裡的地形',
     weather_good: '擅長這種天氣', weather_bad: '不擅長這種天氣', reincarnation: '轉生歷練',
