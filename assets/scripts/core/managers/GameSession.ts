@@ -24,7 +24,7 @@
  */
 import { cityTributeFlagged, cityTributeOf, preemptedLords, type CityTributeLine } from '../systems/CityTribute';
 import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
-import { RUMOR_TUNING } from '../systems/IntelService';
+import { rumorEnemyFactorOf } from '../systems/IntelService';
 import type { IntelMemo } from '../systems/IntelService';
 import {
     SEASON_CAP_EXEMPT_REASONS, allowedSeasonDelta, emptySeasonFriendshipNet, isEmptySeasonFriendshipNet, normalizeSeasonFriendshipNet,
@@ -6473,8 +6473,7 @@ export class GameSession implements AcademyRecordPort {
 
     /** 出征時敵方戰力倍率（暫定值在 intel-purchase.json） */
     public rumorEnemyFactor(nationId: string): number {
-        const believed = this.rumorAftermathOf(nationId);
-        return believed === undefined ? 1 : believed ? RUMOR_TUNING.believedEnemyFactor : RUMOR_TUNING.exposedEnemyFactor;
+        return rumorEnemyFactorOf(this.rumorAftermathOf(nationId));
     }
 
     /**

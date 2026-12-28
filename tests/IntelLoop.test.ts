@@ -5,10 +5,13 @@ import { assert, TestSuite } from './TestRunner';
 import { GameSession, GAME_SESSION_EVENTS, type RivalSeasonEventsPayload } from '../assets/scripts/core/managers/GameSession';
 import { createRivalWorld, autoResolveBattle } from '../assets/scripts/core/systems/RivalNations';
 import { EMPTY_WORLD_STAGE_SAVE } from '../assets/scripts/core/systems/WorldStageTypes';
-import { buyIntel, RUMOR_TUNING } from '../assets/scripts/core/systems/IntelService';
+import { buyIntel, rumorEnemyFactorOf, RUMOR_TUNING } from '../assets/scripts/core/systems/IntelService';
 import { intelFollowup, rumorOutcomeLine } from '../assets/scripts/core/systems/RumorOutcome';
 import { validatePlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
-import { campaignBriefing } from '../assets/scripts/ui/scenes/lobby/LobbyRivalModel';
+import { campaignBriefing, campaignHostOf, type LobbyRivalContext } from '../assets/scripts/ui/scenes/lobby/LobbyRivalModel';
+import { sortie } from '../assets/scripts/ui/coreux/CampaignModel';
+import { falseIntelBody } from '../assets/scripts/ui/coreux/IntelShopPopups';
+import { falseIntelFlagged } from '../assets/scripts/ui/coreux/IntelPurchaseModel';
 import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
 import { runWorldLordSeason } from '../assets/scripts/core/world/WorldLordSeason';
 import { campaignBoard } from '../assets/scripts/ui/coreux/CampaignLayout';
@@ -36,6 +39,23 @@ async function season(session: GameSession): Promise<string[]> {
     } });
     try { await session.advanceSeason(); } finally { setWorldTableOnForTest(null); }
     return raiders;
+}
+
+/** 本季對魏放過假消息且對方信了：開出征頁的 host、畫出確認窗、打一場。
+ *  測試環境 PREVIEW=false，開旗標的情況照 campaignHostOf 的接法把 enemyFactor 掛上去 */
+async function campaignRun(flagged: boolean) {
+    const session = await hostile(true);
+    await season(session);
+    const ctx = { session: () => session, gold: () => 0, grantGold: () => {}, random: () => 0.5, nameOf: () => undefined, lookup: undefined } as unknown as LobbyRivalContext;
+    const real = campaignHostOf(ctx, () => {});
+    const host = flagged ? { ...real, enemyFactor: (id: string) => session.rumorEnemyFactor(id) } : real;
+    const troops = session.rivals.nations.find((n) => n.id === 'wei')!.troops;
+    let enemyStrength = -1;
+    const state = { nations: host.world().nations, leader: (id: string) => ({ id, name: '曹操' }), selected: 'wei', scroll: 0, gold: 0, squad: [{ id: 'a', name: '甲', str: 50, int: 50, lea: 50 }], left: null, wanted: null, confirming: true, note: '' };
+    const draw = (enemyFactor?: number) => campaignBoard(1920, 1080, { ...state, ...(enemyFactor === undefined ? {} : { enemyFactor }) }, rivalText()).items;
+    const items = draw(host.enemyFactor?.('wei'));
+    await sortie({ ...host, squad: () => state.squad, sortiesLeft: () => null, recordBattle: (_s, _id, b) => { enemyStrength = b.enemyStrength; }, setWorld: async () => {} }, 'wei');
+    return { host, troops, items, plain: draw(), enemyStrength, text: items.flatMap((d) => (d.k === 'text' ? [d.text] : [])).join('|') };
 }
 
 export function createIntelLoopSuite(): TestSuite {
@@ -194,7 +214,7 @@ function pinSili(session: GameSession): void {
                 session.setAutoSave(false);
                 await session.setRivals(createRivalWorld());
                 session.setRandomSource(() => 0.5);
-                session.falseIntel.set('wei', { nationId: 'wei', season: session.nextSeasonIndex, believed: true });
+                session.falseIntel.set('wei', { ok: true, nationId: 'wei', season: session.nextSeasonIndex, believed: true });
                 await session.advanceSeason();
                 assert.isTrue(session.rumorAftermathOf('wei') === true, '前提：信了');
                 session.consumeRumorOutcomes();
@@ -205,6 +225,28 @@ function pinSili(session: GameSession): void {
                 if (!sortied) assert.equals('時機過了，曹操重新戒備。', rumorOutcomeLine(lapsed[0], '曹操', tr, 'zh-TW'));
             }
         } finally { setWorldTableOnForTest(null); }
+    });
+
+    suite.test('預設關時沒有任何新行為：就算存檔裡有假消息下場，確認窗與結算和沒放過一樣', async () => {
+        assert.isFalse(falseIntelFlagged(true, ''));
+        assert.isFalse(falseIntelFlagged(true, '?intelForecast=1'));
+        assert.isFalse(falseIntelFlagged(false, '?falseIntel=1'));
+        const off = await campaignRun(false);
+        assert.isTrue(off.host.enemyFactor === undefined);
+        assert.equals(JSON.stringify(off.plain), JSON.stringify(off.items));
+        assert.isFalse(off.text.includes('有效兵力'));
+        assert.equals(off.troops, off.enemyStrength);
+    });
+
+    suite.test('旗標開：估算、按鈕說明、結算用同一個倍率（資料檔）', async () => {
+        const on = await campaignRun(true);
+        const expected = Math.round(on.troops * RUMOR_TUNING.believedEnemyFactor);
+        assert.equals(RUMOR_TUNING.believedEnemyFactor, on.host.enemyFactor?.('wei'));
+        assert.equals(expected, on.enemyStrength); // 亂數 0.5：浮動 1.0
+        assert.isTrue(on.text.includes(`敵方有效兵力約 ${expected.toLocaleString('en-US')}（假消息 ×${RUMOR_TUNING.believedEnemyFactor}）`), on.text);
+        assert.equals(1, rumorEnemyFactorOf(undefined));
+        const body = falseIntelBody('曹操') as { args: string[] };
+        assert.equals([RUMOR_TUNING.cost, '曹操', rumorEnemyFactorOf(true), rumorEnemyFactorOf(false)].join(), body.args.join());
     });
 
     suite.test('征伐畫面寫得出情報與假消息下場，各尺寸不出界', () => {

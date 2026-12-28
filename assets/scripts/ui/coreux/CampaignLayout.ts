@@ -1,6 +1,7 @@
 // @spec-source → 征伐新畫面（PROG-2-12424），設計圖 橫式／直式 09～11
 /** CampaignLayout — 征伐三頁的內容（純 TS）：選要打誰、出發前確認、打完的結果。選諸侯的版面在 RivalBoard。 */
 import { formatThousands as num } from '../../core/systems/FoodLabelText';
+import { enemyEffectiveTroops } from '../../core/systems/RivalNations';
 import { activeCampaign, relationAfterSortie, sortieBlock, WAR_RELATION, warBlock, type CampaignChange, type CampaignGeneral, type CampaignPick, type CampaignResult } from './CampaignModel';
 import { drawRivalActions, rivalBoard, rivalHeader, signed, type RivalBoard, type RivalBoardState, type RivalLeader, type RivalMain } from './RivalBoard';
 import type { RivalT } from './RivalText';
@@ -18,6 +19,8 @@ export interface CampaignBoardState extends RivalBoardState {
     note: string;
     /** 征伐畫面的提醒（打聽到的情報、假消息下場）；有的話取代剩餘次數那行 */
     briefing?: readonly string[];
+    /** 出征時敵方戰力倍率（與結算同一個來源）；沒給就不寫敵方有效兵力 */
+    enemyFactor?: number;
 }
 
 /** 一排頭像置中，最多三位；names 為 false 時只畫頭像 */
@@ -57,9 +60,13 @@ export function campaignBoard(width: number, height: number, s: CampaignBoardSta
         uxConfirm(f, items, { title: t('ui.rival.ux.war_ask', name), lines: [t('ui.rival.ux.war_cost', signed(WAR_RELATION)), ...ally], no: t('ui.rival.ux.think'), yes: t('ui.rival.ux.war_yes') }, 0, mainButton);
         return board;
     }
+    const factor = s.enemyFactor;
+    const troops = factor === undefined ? '' : num(Math.round(enemyEffectiveTroops(nation.troops, factor)));
+    const estimate = factor === undefined ? []
+        : [factor === 1 ? t('ui.rival.ux.sortie_enemy', troops) : t('ui.rival.ux.sortie_enemy_rumor', troops, String(factor))];
     const heads = uxConfirm(f, items, {
         title: t('ui.rival.ux.sortie_ask', name, String(s.squad.length)),
-        lines: [t(land ? 'ui.rival.ux.sortie_win_repel' : 'ui.rival.ux.sortie_win_gold'), t(nation.atWar ? 'ui.rival.ux.sortie_cost_war' : 'ui.rival.ux.sortie_cost', signed(relationAfterSortie(nation))), ...ally],
+        lines: [...estimate, t(land ? 'ui.rival.ux.sortie_win_repel' : 'ui.rival.ux.sortie_win_gold'), t(nation.atWar ? 'ui.rival.ux.sortie_cost_war' : 'ui.rival.ux.sortie_cost', signed(relationAfterSortie(nation))), ...ally],
         no: t('ui.rival.ux.think'), yes: t('ui.rival.ux.sortie_yes'),
     }, f.portrait ? 116 : 200, mainButton);
     drawSquad(f.portrait, items, heads, s.squad, true);

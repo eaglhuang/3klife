@@ -60,6 +60,13 @@ export function createCoreUxCampaignSuite(): TestSuite {
         assert.isTrue(words(draw(board(world('wei', { allied: true, relation: 80 }), { confirming: true, wanted: 'war' }))).includes('你們也不再是盟友。'));
     });
 
+    suite.test('給了敵方倍率才寫有效兵力；1 倍不提假消息', () => {
+        const ask = (enemyFactor?: number): string => words(draw(board(world(), { confirming: true, enemyFactor })));
+        assert.isFalse(ask().includes('有效兵力'));
+        assert.isTrue(ask(1).includes('敵方有效兵力約 9,000') && !ask(1).includes('假消息'));
+        assert.isTrue(ask(1.15).includes('敵方有效兵力約 10,350（假消息 ×1.15）'), ask(1.15));
+    });
+
     suite.test('出征：黃金入帳、先寫戰報再存檔，結果與實際存檔一致', async () => {
         const d = deps(world('wei', { relation: -30 }));
         const r = (await sortie(d, 'wei'))!;
@@ -106,7 +113,7 @@ export function createCoreUxCampaignSuite(): TestSuite {
         const at = { selected: 'gongsunzan', scroll: 9 };
         const errors = UX_TEST_SIZES.flatMap((size) => {
             const boards = [board(w, { ...at, left: 2 }), board(w, { ...at, left: 0, gold: 1234567 }), board(world('gongsunzan', { atWar: true }), { ...at, squad: [], note: '已經跟公孫瓚宣戰，交情變 −100。' })];
-            const open = [board(w, at), board(w, { ...at, squad: SQUAD.slice(0, 1) }), board(w, { ...at, wanted: 'war' })];
+            const open = [board(w, at), board(w, { ...at, squad: SQUAD.slice(0, 1) }), board(w, { ...at, wanted: 'war' }), board(w, { ...at, enemyFactor: 1 }), board(w, { ...at, enemyFactor: 1.15 })];
             return [
                 ...[...boards.map((s) => campaignBoard(size.w, size.h, s, t, size.insets)), ...[won, lost].map((r) => campaignResultScreen(size.w, size.h, r, leader('gongsunzan'), t, size.insets))]
                     .flatMap(({ frame, items }) => checkUxScreen(size, frame, items)),

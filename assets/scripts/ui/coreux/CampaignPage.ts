@@ -81,6 +81,7 @@ export class CampaignPage {
         const board = campaignBoard(width, height, {
             nations: host.world().nations, cityCounts: host.cityCounts?.(), leader: host.leader, selected: this._selected, scroll: this._drag.scroll, gold: host.gold(),
             squad: host.squad(), left: host.sortiesLeft(), wanted: this._wanted, confirming: this._confirming, note: this._note, briefing: host.briefing?.(this._selected),
+            enemyFactor: host.enemyFactor?.(this._selected),
         }, t, insets);
         // 確認窗開著時，後面的頭像列不能捲
         this._drag.setArea(this._confirming ? null : board.list, board.frame.scale);

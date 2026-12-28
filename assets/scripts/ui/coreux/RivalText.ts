@@ -5,6 +5,8 @@ import { uxText, type UxLookup, type UxT } from './UxText';
 /** 主翻譯檔還沒併入的鍵（名稱帶 PENDING，缺鍵掃描才認得是後備字） */
 const RIVAL_PENDING_TEXT = {
     'ui.rival.ux.ally_hint': '可以求盟、交情最好的是{0}。',
+    'ui.rival.ux.sortie_enemy': '敵方有效兵力約 {0}',
+    'ui.rival.ux.sortie_enemy_rumor': '敵方有效兵力約 {0}（假消息 ×{1}）',
 };
 
 export const RIVAL_TEXT = {

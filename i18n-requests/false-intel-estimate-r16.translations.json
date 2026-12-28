@@ -1,0 +1,21 @@
+{
+  "task": "false-intel-estimate-r16",
+  "note": "translations",
+  "translations": {
+    "zh-CN": {
+      "ui.rival.ux.sortie_enemy": "敌方有效兵力约 {0}",
+      "ui.rival.ux.sortie_enemy_rumor": "敌方有效兵力约 {0}（假消息 ×{1}）",
+      "ui.intel.false_body_factor": "花 {0} 银两放消息给{1}。信了，下一季冲着你的坏事落空，你下次打他时敌方战力 ×{2}；被识破则 ×{3}。"
+    },
+    "en": {
+      "ui.rival.ux.sortie_enemy": "Enemy effective troops: about {0}",
+      "ui.rival.ux.sortie_enemy_rumor": "Enemy effective troops: about {0} (rumor ×{1})",
+      "ui.intel.false_body_factor": "Pay {0} silver to lie to {1}. If believed, their plots against you fail and their strength is ×{2} when you next attack; if seen through, ×{3}."
+    },
+    "ja": {
+      "ui.rival.ux.sortie_enemy": "敵の実質兵力は約{0}",
+      "ui.rival.ux.sortie_enemy_rumor": "敵の実質兵力は約{0}（流言 ×{1}）",
+      "ui.intel.false_body_factor": "銀 {0} で{1}に偽情報を流す。信じれば次の季節の企みは空振り、次の出征で敵の戦力は ×{2}。見破られれば ×{3}。"
+    }
+  }
+}

@@ -216,6 +216,11 @@ export function buyIntel(input: IntelPreviewInput & { readonly nationId: string;
 /** 假消息的可調數值（intel-purchase.json 的 rumor；暫定） */
 export const RUMOR_TUNING: Readonly<{ cost: number; believeChance: number; believedEnemyFactor: number; exposedEnemyFactor: number }> = intelJson.rumor;
 
+/** 假消息下場換成出征時的敵方戰力倍率；沒放過（undefined）＝1。出征前估算、按鈕說明、實際結算都讀這一個 */
+export function rumorEnemyFactorOf(believed: boolean | undefined): number {
+    return believed === undefined ? 1 : believed ? RUMOR_TUNING.believedEnemyFactor : RUMOR_TUNING.exposedEnemyFactor;
+}
+
 /** 給 UI 用的檔位清單（已依價格排序） */
 export function listIntelTiers(purchase: IntelPurchaseData = loadIntelPurchase()): readonly IntelTier[] {
     return purchase.tiers;

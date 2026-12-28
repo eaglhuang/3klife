@@ -409,6 +409,28 @@ export interface AutoBattleResult {
     readonly lines: string[];
 }
 
+/** 出征分出勝負後對那一家的影響。自動結算與親自指揮共用，數值只在這裡。 */
+export function applySortieOutcome(world: RivalWorld, id: string, win: boolean): { world: RivalWorld; enemyLosses: number; goldReward: number; territoryGained: boolean } {
+    const nation = findNation(world, id);
+    const enemyLosses = Math.round(nation.troops * (win ? 0.3 : 0.1));
+    const territoryGained = win && nation.territories > 0;
+    const goldReward = win ? 500 + Math.round(enemyLosses / 10) : 0;
+    const next = updateNation(world, id, (n) => ({
+        ...n,
+        troops: Math.max(0, n.troops - enemyLosses),
+        territories: territoryGained ? n.territories - 1 : n.territories,
+        relation: clampRelation(n.relation - 50),
+        allied: false,
+        atWar: true,
+    }));
+    return { world: next, enemyLosses, goldReward, territoryGained };
+}
+
+/** 敵方有效兵力（浮動前）：自動結算與出征前估算共用 */
+export function enemyEffectiveTroops(troops: number, enemyFactor = 1): number {
+    return troops * enemyFactor;
+}
+
 /**
  * 自動模擬戰鬥：我方等效兵力 = Σ 武將戰力 × 80 × 浮動(0.8~1.2)，敵方 = 兵力 × 浮動(0.8~1.2)。
  * 我方較高則勝：敵方損失 30% 兵力、我方得黃金、奪 1 塊領地；敗則敵方只損失 10%。
@@ -426,19 +448,9 @@ export function autoResolveBattle(
     const name = nationDef(id)?.name ?? id;
     const power = generals.reduce((sum, g) => sum + generalPower(g), 0);
     const playerStrength = Math.round(power * TROOPS_PER_POWER * (0.8 + random() * 0.4));
-    const enemyStrength = Math.round(nation.troops * enemyFactor * (0.8 + random() * 0.4));
+    const enemyStrength = Math.round(enemyEffectiveTroops(nation.troops, enemyFactor) * (0.8 + random() * 0.4));
     const win = generals.length > 0 && playerStrength > enemyStrength;
-    const enemyLosses = Math.round(nation.troops * (win ? 0.3 : 0.1));
-    const territoryGained = win && nation.territories > 0;
-    const goldReward = win ? 500 + Math.round(enemyLosses / 10) : 0;
-    const next = updateNation(world, id, (n) => ({
-        ...n,
-        troops: Math.max(0, n.troops - enemyLosses),
-        territories: territoryGained ? n.territories - 1 : n.territories,
-        relation: clampRelation(n.relation - 50),
-        allied: false,
-        atWar: true,
-    }));
+    const { world: next, enemyLosses, goldReward, territoryGained } = applySortieOutcome(world, id, win);
     const lines = [
         `我方 ${generals.map((g) => g.name).join('、') || '無人出戰'}：等效兵力 ${playerStrength}`,
         `${name}：兵力 ${enemyStrength}`,
