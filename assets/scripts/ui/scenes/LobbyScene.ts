@@ -1,3 +1,4 @@
+import { createSeasonMarkerFeed } from '../core/SeasonMarkerFeed';
 import { saveFailedHintText, showSeasonUnsaved } from '../components/SaveFailedNotice';
 import { featureIntroLabel, featureIntroOpened } from '../shared/FeatureIntroUi';
 import { intelEchoes } from '../../core/systems/IntelEcho';
@@ -343,7 +344,7 @@ import { parseQaAcademyParams } from '../core/AcademyQaFastForward';
 import { fastForwardFamily, parseQaFamilyParams } from '../core/FamilyQaFastForward';
 import { AcademyApiClient } from '../core/AcademyApi';
 import { ancestralInheritToastText, newAncestralInheritViews } from '../core/AcademyInheritView';
-import { firstYearYouthVisitor } from '../core/FirstYearAcademy';
+import { firstYearYouthCandidates, firstYearYouthVisitor } from '../core/FirstYearAcademy';
 import { buildAcademyEmptyGuardViewState, sessionAcademyCandidateAges, type AcademyEmptyGuardViewState } from '../core/AcademyEmptyGuardView';
 import { academyEnrollRules } from '../../core/systems/nurture/AcademyEnrollRules';
 import { ClanShrineController } from '../core/ClanShrineController';
@@ -899,6 +900,7 @@ export class LobbyScene extends Component {
     private _hallWalkerState: WalkerPlanState = INITIAL_WALKER_STATE;
     /** 大廳通用導流隊列（PROG-2-9613）：晉升、媒人、年終典禮通用引導隊列 */
     private readonly _guideQueue: LobbyGuideQueue = new LobbyGuideQueue();
+    private _youthVisitorId: string | null = null;
     private _activeMatchmakerPresenter: MatchmakerDialogPresenter | null = null;
     /** 晉升解鎖大廳導流（PROG-2-9610）：晉升完成後若有新機能解鎖，由大廳武將頂金色驚嘆號引導並提供捷徑 */
     private _pendingPromotionGuide: PromotionHallGuide | null = null;
@@ -3253,10 +3255,14 @@ export class LobbyScene extends Component {
         if (week && week.id.startsWith('opening_roommates_')) entry.open(this.node, week);
     }
 
-    /** 改造第二年春天：交情最深的少年主動來找（不記存檔；入學前回大廳重建或換季時會再提） */
+    /** 改造第二年春天：交情最深的少年主動來找（不記存檔；春天內回大廳重建會再提，過季或已入學就撤卡） */
     private _offerFirstYearYouthVisit(): void {
         const youth = firstYearYouthVisitor(services().session, (id) => FriendshipService.getInstance().get(id));
-        if (!youth) return;
+        if (!youth) {
+            if (this._guideQueue.dequeue('first-year-youth-visit')) this._lobbyHall?.refreshStage(Date.now() / 1000);
+            return;
+        }
+        this._youthVisitorId = youth.id;
         const i18n = services().i18n;
         const close = (): void => {
             this._guideQueue.dequeue('first-year-youth-visit');
@@ -3274,6 +3280,15 @@ export class LobbyScene extends Component {
             onDecline: close,
         });
         this._lobbyHall?.refreshStage(Date.now() / 1000);
+    }
+
+    /** 來訪卡排最前時回傳來訪少年 id；他已不用來了（過季、從別的入口入學）就只撤掉這張卡 */
+    private _liveYouthVisitorId(): string | null {
+        if (this._guideQueue.peek()?.id !== 'first-year-youth-visit') return null;
+        const id = this._youthVisitorId;
+        if (id && firstYearYouthCandidates(services().session).some((g) => g.id === id)) return id;
+        this._guideQueue.dequeue('first-year-youth-visit');
+        return null;
     }
 
     /** 學府空狀態：不開空列表、不只跳 toast；排入大廳導流卡（說明還差幾季＋導引鈕，PROG-2-11284） */
@@ -7185,14 +7200,20 @@ export class LobbyScene extends Component {
             this._refreshHallMapOwners();
             // PROG-2-12560：大廳關閉期間累積的季事件留在總線上，重開時唯讀補一次城旁標記（不取走，讓演出端照常消費）
             this._lobbyHall?.refreshCityEvents(hallMapEventsOf(services().session.peekWorldEvents(), config));
-            this._sessionEventUnsubscribers.push(
-                services().event.on(GAME_SESSION_EVENTS.RivalSeasonEvents, (payload?: unknown) => {
-                    // 季事件總線（PROG-2-10480）是超集：優先取走，取不到才退回 payload（季演出 PROG-11256）
-                    const drained = services().session.drainWorldEvents();
-                    const events = drained.length > 0 ? drained : ((payload as RivalSeasonEventsPayload | undefined)?.events ?? []);
+            // 有他國來犯才有 RivalSeasonEvents；沒來犯的季度靠天下大勢季報補畫
+            const feed = createSeasonMarkerFeed({
+                season: () => services().session.gameTime.totalSeasonsElapsed,
+                drain: () => services().session.drainWorldEvents(),
+                refresh: (events) => {
                     this._refreshHallMapOwners?.();
                     this._lobbyHall?.refreshCityEvents(hallMapEventsOf(events, config));
+                },
+            });
+            this._sessionEventUnsubscribers.push(
+                services().event.on(GAME_SESSION_EVENTS.RivalSeasonEvents, (payload?: unknown) => {
+                    feed((payload as RivalSeasonEventsPayload | undefined)?.events as Parameters<typeof feed>[0]);
                 }),
+                services().event.on(GAME_SESSION_EVENTS.WorldSeasonReport, () => { feed(); }),
             );
         }
         // 殿內是背景才掛上來的，晚於季報／日報等彈窗；掛好後把已開的彈窗抬回殿內之上（PROG-2-11137）
@@ -7246,7 +7267,10 @@ export class LobbyScene extends Component {
             random: session.randomSource,
         });
         this._hallWalkerState = plan.state;
-        const generals: HallStageCast['generals'] = plan.ids.flatMap((id) => {
+        // 來訪的少年一定上場（加在最後，不擠掉自薦與舉手的人）；沒有大廳小人圖的人不在 owned 裡，加不進來
+        const visitorId = this._liveYouthVisitorId();
+        const castIds = visitorId && !plan.ids.includes(visitorId) && owned.some((c) => c.id === visitorId) ? [...plan.ids, visitorId] : plan.ids;
+        const generals: HallStageCast['generals'] = castIds.flatMap((id) => {
             const profile = session.hallStageProfile(id);
             if (!profile) return [];
             const title = displayTitleOf(profile.title, profile.name);
@@ -7257,6 +7281,8 @@ export class LobbyScene extends Component {
         // PROG-2-9610 / PROG-2-9613：大廳通用導流（晉升、媒人叩門等），挑一位在場走動的武將頭頂掛大金色「！」；
         // 已選的人還在場就沿用（輪替不換人，玩家看到的標記與點到的泡泡才是同一位）
         if (this._guideQueue.hasPending && generals.length > 0) {
+            // 「！」掛在來訪者本人頭上；他上不了場（沒有圖、人不在城裡）才由在場的人代為轉告
+            if (visitorId && generals.some((g) => g.id === visitorId)) this._guideQueue.setAnchorGeneralId(visitorId);
             const anchorId = this._guideQueue.bindAnchorGeneral(generals);
             if (anchorId) {
                 this._promotionGuideGeneralId = anchorId;
@@ -7283,8 +7309,11 @@ export class LobbyScene extends Component {
         const profile = session.hallStageProfile(generalId);
         if (!profile) return null;
         seeGeneralFirstMet({ session, source: services().dialogue.recruitLineSource(() => services().i18n.currentLocale), show: (text) => services().event.emit('SHOW_TOAST', { message: text, duration: 3 }), fallback: () => services().i18n.t('story.first_year_meet.fallback'), lookup: meetLookupFrom((k) => services().i18n.t(k)), isAlive: () => this.isValid }, generalId);
+        // 來訪卡只有一句旁白（不含成年內容），入學下限 15 歲低於孩童線 16 歲，所以掛標記者要先接到卡
+        this._liveYouthVisitorId();
+        const visitCard = this._guideQueue.peek()?.id === 'first-year-youth-visit' && generalId === this._guideQueue.anchorGeneralId;
         // 孩童（未滿 16 歲）不講成年台詞：任務自薦、心智記憶、中台成年句都跳過，走孩童版短句
-        if (isChildSpeaker(session.roster.find((g) => g.id === generalId)?.age)) {
+        if (!visitCard && isChildSpeaker(session.roster.find((g) => g.id === generalId)?.age)) {
             return { name: profile.name, text: pickChildLine(this._mindBarkTaps++, generalId === FIRST_YEAR_ENTRUSTED_CHILD.id) };
         }
         // 大廳通用導流隊列（PROG-2-9613）：若有待引導項（晉升、媒人叩門等），掛標記者優先出導流泡泡
