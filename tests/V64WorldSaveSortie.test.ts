@@ -1,7 +1,7 @@
 /**
  * V64WorldSaveSortie.test.ts — v64 存檔在 v65 出戰流程下的判定（無畫面）
  * (a) 不被判成新首年流程；(b) 可出戰名單；(c) 主將可出戰；
- * (d) 空 deck 出戰要有可顯示的原因（目前若靜默，此測試失敗，不放寬斷言）；
+ * (d) 沒虎符（deck 空）仍可出戰：進戰場入口剛好 1 次、沒有擋下的提示（退回 acb43b0e44 後的行為，與 v64 相同）；
  * (e) 一鍵最佳陣容補上 deck 後出戰能進戰場。
  * 存檔來源：tests/fixtures/v64-saves/（公開倉庫，只放已確認無個資的存檔）。
  */
@@ -133,9 +133,10 @@ export function createV64WorldSaveSortieSuite(): TestSuite {
             assert.isTrue(view.enabled.btnConfirmSortie === true, '出戰鈕應可按');
         }));
 
-        suite.test(`[${tag}] (d) 空 deck 按出戰：必須有可顯示的原因（目前行為記錄於回報）`, () => withFlag(true, async () => {
+        suite.test(`[${tag}] (d) 沒虎符仍可出戰：進戰場入口剛好 1 次、沒有擋下的提示`, () => withFlag(true, async () => {
             const session = await loadV64(file);
-            assert.equals(0, session.deck.length, '測試前提：deck 為空');
+            assert.equals(0, session.deck.length, '測試前提：虎符（deck）為空');
+            assert.isTrue(!!session.leadGeneralId, '測試前提：武將與主將有選');
             services().initialize();
             const ctrl = controllerFor(session);
             const { ctx, enters } = confirmCtx(session, ctrl);
@@ -144,9 +145,8 @@ export function createV64WorldSaveSortieSuite(): TestSuite {
             try {
                 confirmSortieSetup(ctx);
             } finally { off(); }
-            const notice = ctrl.getView().texts.sortieNotice;
-            const shown = toasts.length > 0 || notice.trim() !== '';
-            assert.isTrue(shown, `空 deck 出戰靜默：進戰場入口呼叫 ${enters()} 次、提示 ${toasts.length} 則、notice="${notice}"`);
+            assert.equals(1, enters(), '沒虎符仍應直接進戰場入口一次');
+            assert.equals(0, toasts.length, `沒虎符不該擋下出戰，卻跳出提示：${toasts.join(' | ')}`);
         }));
 
         suite.test(`[${tag}] (e) 一鍵最佳陣容補上 deck 後出戰能進戰場`, () => withFlag(true, async () => {

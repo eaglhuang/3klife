@@ -1,0 +1,2074 @@
+{
+  "schemaVersion": 1,
+  "saveVersion": "1.3.0",
+  "randomState": {
+    "algorithm": "mulberry32-v1",
+    "state": 20261227
+  },
+  "savedAt": "1970-01-01T00:00:00.000Z",
+  "gameTime": {
+    "currentYear": 1,
+    "currentSeason": 2,
+    "totalSeasonsElapsed": 1,
+    "currentMode": "Battle"
+  },
+  "roster": [
+    {
+      "id": "zhang-fei",
+      "name": "張飛",
+      "alias": [],
+      "faction": "shu",
+      "templateId": "GEN_SHU_ZHANG_FEI",
+      "title": "【燕人】",
+      "gender": "男",
+      "age": 28.25,
+      "hp": 1690,
+      "currentHp": 1690,
+      "maxSp": 100,
+      "initialSp": 40,
+      "currentSp": 40,
+      "vitality": 100,
+      "maxVitality": 100,
+      "role": "Combat",
+      "status": "Active",
+      "attackBonus": 0.1,
+      "str": 99,
+      "int": 52,
+      "lea": 88,
+      "pol": 38,
+      "cha": 74,
+      "luk": 76,
+      "stats": {
+        "str": 99,
+        "int": 52,
+        "lea": 88,
+        "pol": 38,
+        "cha": 74,
+        "luk": 76
+      },
+      "skillId": "zhang-fei-roar",
+      "battlePrimarySkillId": "zhang-fei-roar",
+      "preferredTerrain": "plain",
+      "terrainDefenseBonus": 0.05,
+      "source": "主線招募",
+      "notes": "高爆發前排武將，適合在平原或夜戰中切入敵將。",
+      "devNote": "可接大圖立繪、血統矩陣 modal、戰法卡列。",
+      "hiddenFlags": [
+        "完整父系譜",
+        "第 4、5 因子細節",
+        "覺醒前置條件"
+      ],
+      "ep": 76,
+      "epRating": "A+",
+      "rarityTier": "legendary",
+      "characterCategory": "famed",
+      "bloodlineId": "BL_SHU_YAN",
+      "parentsSummary": "父：🔒 未公開 / 母：🔒 未公開",
+      "ancestorsSummary": "已建立 14 人血統樹，前 3 代僅對內開放。",
+      "awakeningTitle": "萬人辟易",
+      "genes": [
+        {
+          "id": "gene_bravery",
+          "displayName": "豪膽",
+          "type": "戰鬥",
+          "level": 3,
+          "description": "提升前排衝陣與威嚇能力。"
+        },
+        {
+          "id": "gene_cavalry",
+          "displayName": "騎戰直覺",
+          "type": "兵種",
+          "level": 2,
+          "description": "騎兵衝鋒時額外獲得穩定性。"
+        },
+        {
+          "id": "gene_shout",
+          "displayName": "戰吼傳承",
+          "type": "戰法",
+          "level": 2,
+          "description": "提升控制型戰法的命中與士氣壓迫。"
+        },
+        {
+          "id": "gene_hidden_01",
+          "displayName": "隱藏因子 Alpha",
+          "isLocked": true,
+          "discoveryLevel": 18
+        },
+        {
+          "id": "gene_hidden_02",
+          "displayName": "隱藏因子 Beta",
+          "isLocked": true,
+          "discoveryLevel": 26
+        }
+      ],
+      "historicalAnecdote": "張飛（？—221年），字益德，東漢末年幽州涿郡（今河北省涿州市）人氏，漢末三國時期蜀漢名將，亦是劉備的主要親信之一，與關羽並稱“萬人敵”。\n",
+      "bloodlineRumor": "燕地酒坊流傳，張家封壇若遇雷夜，甕蓋會自己跳三下。張飛少年嫌麻煩，乾脆提著酒甕去屋外淋雨，回來時竟說聽見甕裡有人替他擊鼓。",
+      "crestHint": "燕人武聖，長坂一吼封神",
+      "crestState": "revealed",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "涿郡屠坊舉鼎"
+        },
+        {
+          "slot": "faction",
+          "text": "桃園怒笑同席"
+        },
+        {
+          "slot": "role",
+          "text": "一吼震散敵膽"
+        },
+        {
+          "slot": "awakening",
+          "text": "長坂橋頭獨立"
+        },
+        {
+          "slot": "bloodline",
+          "text": "燕地戰鼓入骨"
+        },
+        {
+          "slot": "future",
+          "text": "酒盞底仍有雷"
+        }
+      ],
+      "coreTags": [],
+      "generatorProfile": {},
+      "bloodlineProfile": {},
+      "learnedTactics": [
+        "震吼",
+        "突軍破陣",
+        "怒喝壓制"
+      ],
+      "inspiredTactics": [
+        "連環震懾",
+        "燕人追擊"
+      ],
+      "lockedTactics": [
+        "🔒 血脈覺醒技"
+      ],
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-zhang-fei-roar",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-cavalry-charge",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [
+        {
+          "slot": 1,
+          "ultimateId": "ult-zhang-fei-1",
+          "unlockReincarnation": 1,
+          "vitalityCostPct": 0.05,
+          "isExclusive": true
+        },
+        {
+          "slot": 2,
+          "ultimateId": "ult-zhang-fei-2",
+          "unlockReincarnation": 2,
+          "vitalityCostPct": 0.06,
+          "isExclusive": true
+        },
+        {
+          "slot": 3,
+          "ultimateId": "ult-zhang-fei-3",
+          "unlockReincarnation": 3,
+          "vitalityCostPct": 0.07,
+          "isExclusive": true
+        },
+        {
+          "slot": 4,
+          "ultimateId": "ult-zhang-fei-4",
+          "unlockReincarnation": 4,
+          "vitalityCostPct": 0.08,
+          "isExclusive": true
+        },
+        {
+          "slot": 5,
+          "ultimateId": "ult-zhang-fei-5",
+          "unlockReincarnation": 5,
+          "vitalityCostPct": 0.1,
+          "isExclusive": true
+        }
+      ],
+      "troopAptitude": {
+        "CAVALRY": "S",
+        "INFANTRY": "A",
+        "ARCHER": "C",
+        "SIEGE": "D"
+      },
+      "terrainAptitude": {
+        "PLAIN": "S",
+        "MOUNTAIN": "B",
+        "WATER": "D",
+        "FOREST": "C",
+        "DESERT": "B"
+      },
+      "weatherAptitude": {
+        "NIGHT": "A",
+        "SUNNY": "B",
+        "RAINY": "B",
+        "FOG": "C",
+        "WINDY": "B",
+        "THUNDER": "D"
+      },
+      "ancestor_chain": [
+        "VIRT_ZHANG_FEI_01",
+        "VIRT_ZHANG_FEI_02",
+        "VIRT_ZHANG_FEI_03",
+        "VIRT_ZHANG_FEI_04",
+        "VIRT_ZHANG_FEI_05",
+        "VIRT_ZHANG_FEI_06",
+        "VIRT_ZHANG_FEI_07",
+        "VIRT_ZHANG_FEI_08",
+        "VIRT_ZHANG_FEI_09",
+        "VIRT_ZHANG_FEI_10",
+        "VIRT_ZHANG_FEI_11",
+        "VIRT_ZHANG_FEI_12",
+        "VIRT_ZHANG_FEI_13",
+        "VIRT_ZHANG_FEI_14"
+      ],
+      "weapon": "spear",
+      "historicalQuip": "一聲大喝嚇退追兵，音量就是他的最強外掛。",
+      "isHistorical": true,
+      "maxLifespan": 60
+    },
+    {
+      "id": "wei-yan",
+      "name": "魏延",
+      "alias": [],
+      "faction": "shu",
+      "templateId": "GEN_SHU_WEI_YAN",
+      "title": "【魏延】",
+      "gender": "男",
+      "age": 30.25,
+      "hp": 1552,
+      "currentHp": 1552,
+      "maxSp": 100,
+      "initialSp": 40,
+      "currentSp": 40,
+      "vitality": 100,
+      "maxVitality": 100,
+      "role": "Combat",
+      "status": "Active",
+      "attackBonus": 0.14,
+      "str": 92,
+      "int": 70,
+      "lea": 82,
+      "pol": 58,
+      "cha": 72,
+      "luk": 59,
+      "stats": {
+        "str": 92,
+        "int": 70,
+        "lea": 82,
+        "pol": 58,
+        "cha": 72,
+        "luk": 59
+      },
+      "skillId": null,
+      "battlePrimarySkillId": null,
+      "preferredTerrain": "mountain",
+      "terrainDefenseBonus": 0.05,
+      "source": "資料中心 master build",
+      "notes": "",
+      "devNote": "由 master pipeline 自動同步生成。",
+      "hiddenFlags": [],
+      "ep": 74,
+      "epRating": "A",
+      "rarityTier": "epic",
+      "characterCategory": "famed",
+      "bloodlineId": "BL_SHU_WEI_YAN",
+      "parentsSummary": "父系 / 母系待後續考證。",
+      "ancestorsSummary": "已建檔 14 位祖脈節點。",
+      "awakeningTitle": "待覺醒",
+      "genes": [],
+      "historicalAnecdote": "魏延（2世紀—234年），字文長，荊州義陽郡人，三國時期蜀漢中期重要將領，作戰英勇、並有將略、屢立戰功，深得蜀主劉備信任、丞相諸葛亮重用。劉備時期任魏延鎮北將軍、漢中太守，於諸葛亮北伐時期出任前軍師，參與北伐時前線戰事之決策。建興十二年，諸葛亮病逝後，魏延因素來與長史楊儀不和，不願受其節制，於是在大軍撤退途中燒毀棧道，反攻楊儀，最終兵敗被殺，並夷滅三族。\n",
+      "bloodlineRumor": "漢中獵人傳聞，魏家舊鏡只能照出半張臉，另一半總落在陰影裡。魏延年少嫌晦氣把鏡砸了，碎片卻把同一張倔臉映成更多塊，看起來反而更像命。",
+      "crestHint": "魏延命紋線索已建檔，仍待正式美術與世界觀校描。",
+      "crestState": "rumored",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "漢中野骨難馴"
+        },
+        {
+          "slot": "faction",
+          "text": "從劉後屢建功"
+        },
+        {
+          "slot": "role",
+          "text": "奇兵專取險路"
+        },
+        {
+          "slot": "awakening",
+          "text": "子午一議成疤"
+        },
+        {
+          "slot": "bloodline",
+          "text": "鏡裡總缺半面"
+        },
+        {
+          "slot": "future",
+          "text": "背影仍朝北望"
+        }
+      ],
+      "coreTags": [],
+      "generatorProfile": {},
+      "bloodlineProfile": {},
+      "learnedTactics": [],
+      "inspiredTactics": [],
+      "lockedTactics": [],
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-guan-yu-slash",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-tpl-zhang-fei-roar",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [
+        {
+          "slot": 1,
+          "ultimateId": "ult-wei-yan-1",
+          "unlockReincarnation": 1,
+          "vitalityCostPct": 0.05,
+          "isExclusive": true
+        }
+      ],
+      "troopAptitude": {
+        "INFANTRY": "A",
+        "CAVALRY": "B",
+        "SIEGE": "B",
+        "ARCHER": "C",
+        "ENGINEER": "C",
+        "NAVY": "D"
+      },
+      "terrainAptitude": {
+        "MOUNTAIN": "A",
+        "PLAIN": "B",
+        "FOREST": "B",
+        "DESERT": "C",
+        "RIVER": "C",
+        "WATER": "D"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "THUNDER": "B",
+        "WINDY": "C",
+        "NIGHT": "C",
+        "FOG": "D",
+        "RAINY": "D"
+      },
+      "ancestor_chain": [
+        "VIRT_WEI_YAN_01",
+        "VIRT_WEI_YAN_02",
+        "VIRT_WEI_YAN_03",
+        "VIRT_WEI_YAN_04",
+        "VIRT_WEI_YAN_05",
+        "VIRT_WEI_YAN_06",
+        "VIRT_WEI_YAN_07",
+        "VIRT_WEI_YAN_08",
+        "VIRT_WEI_YAN_09",
+        "VIRT_WEI_YAN_10",
+        "VIRT_WEI_YAN_11",
+        "VIRT_WEI_YAN_12",
+        "VIRT_WEI_YAN_13",
+        "VIRT_WEI_YAN_14"
+      ],
+      "weapon": "blade",
+      "historicalQuip": "子午谷奇謀總被駁回，永遠是公司裡有想法卻沒人聽的那位。",
+      "isHistorical": true,
+      "maxLifespan": 73
+    },
+    {
+      "id": "xiahou-dun",
+      "name": "夏侯惇",
+      "alias": [],
+      "faction": "wei",
+      "templateId": "GEN_WEI_XIAHOU_DUN",
+      "title": "【夏侯惇】",
+      "gender": "男",
+      "age": 30.25,
+      "hp": 1576,
+      "currentHp": 1576,
+      "maxSp": 100,
+      "initialSp": 40,
+      "currentSp": 40,
+      "vitality": 100,
+      "maxVitality": 100,
+      "role": "Combat",
+      "status": "Active",
+      "attackBonus": 0.14,
+      "str": 90,
+      "int": 66,
+      "lea": 89,
+      "pol": 70,
+      "cha": 88,
+      "luk": 58,
+      "stats": {
+        "str": 90,
+        "int": 66,
+        "lea": 89,
+        "pol": 70,
+        "cha": 88,
+        "luk": 58
+      },
+      "skillId": null,
+      "battlePrimarySkillId": null,
+      "preferredTerrain": "plain",
+      "terrainDefenseBonus": 0.05,
+      "source": "資料中心 master build",
+      "notes": "",
+      "devNote": "由 master pipeline 自動同步生成。",
+      "hiddenFlags": [],
+      "ep": 74,
+      "epRating": "A",
+      "rarityTier": "epic",
+      "characterCategory": "famed",
+      "bloodlineId": "BL_WEI_XIAHOU_DUN",
+      "parentsSummary": "父系 / 母系待後續考證。",
+      "ancestorsSummary": "已建檔 14 位祖脈節點。",
+      "awakeningTitle": "待覺醒",
+      "genes": [],
+      "historicalAnecdote": "夏侯惇（2世紀—220年6月13日），字元讓，別名盲夏侯，沛國譙縣（今屬安徽省亳州市）人，曹操的族兄。漢朝開國功臣之一夏侯嬰的後代。東漢末年曹操部下大將，官至大將軍，封高安鄉侯。曹操死後數月夏侯惇也因病去世。諡為忠侯。\n",
+      "bloodlineRumor": "夏侯家祖墳旁的野鷹特別兇，卻從不掠過那口舊井。有人說那井裡照過一隻不肯閉上的眼。夏侯惇失目後再臨井邊，竟笑自己終於跟祖上對上了視線。",
+      "crestHint": "夏侯惇命紋線索已建檔，仍待正式美術與世界觀校描。",
+      "crestState": "rumored",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "宿將少年性烈"
+        },
+        {
+          "slot": "faction",
+          "text": "宗盟起兵同進"
+        },
+        {
+          "slot": "role",
+          "text": "失目更添狠勁"
+        },
+        {
+          "slot": "awakening",
+          "text": "拔矢吞睛鎮眾"
+        },
+        {
+          "slot": "bloodline",
+          "text": "井底仍照單眼"
+        },
+        {
+          "slot": "future",
+          "text": "餘威還壓前軍"
+        }
+      ],
+      "coreTags": [],
+      "generatorProfile": {},
+      "bloodlineProfile": {},
+      "learnedTactics": [],
+      "inspiredTactics": [],
+      "lockedTactics": [],
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-xiahou-dun-eye-devour",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-tpl-you-qi-counter",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [
+        {
+          "slot": 1,
+          "ultimateId": "ult-xiahou-dun-1",
+          "unlockReincarnation": 1,
+          "vitalityCostPct": 0.05,
+          "isExclusive": true
+        }
+      ],
+      "troopAptitude": {
+        "INFANTRY": "A",
+        "CAVALRY": "B",
+        "SIEGE": "B",
+        "ENGINEER": "C",
+        "ARCHER": "C",
+        "NAVY": "D"
+      },
+      "terrainAptitude": {
+        "PLAIN": "A",
+        "MOUNTAIN": "B",
+        "DESERT": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "WATER": "D"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "WINDY": "B",
+        "THUNDER": "C",
+        "NIGHT": "C",
+        "FOG": "D",
+        "RAINY": "D"
+      },
+      "ancestor_chain": [
+        "VIRT_XIAHOU_DUN_01",
+        "VIRT_XIAHOU_DUN_02",
+        "VIRT_XIAHOU_DUN_03",
+        "VIRT_XIAHOU_DUN_04",
+        "VIRT_XIAHOU_DUN_05",
+        "VIRT_XIAHOU_DUN_06",
+        "VIRT_XIAHOU_DUN_07",
+        "VIRT_XIAHOU_DUN_08",
+        "VIRT_XIAHOU_DUN_09",
+        "VIRT_XIAHOU_DUN_10",
+        "VIRT_XIAHOU_DUN_11",
+        "VIRT_XIAHOU_DUN_12",
+        "VIRT_XIAHOU_DUN_13",
+        "VIRT_XIAHOU_DUN_14"
+      ],
+      "weapon": "spear",
+      "historicalQuip": "拔矢啖睛的獨眼龍，說他勇猛就是想把眼睛當點心吃。",
+      "isHistorical": true,
+      "maxLifespan": 61
+    },
+    {
+      "id": "zhang-he",
+      "name": "張郃",
+      "alias": [],
+      "faction": "wei",
+      "templateId": "GEN_WEI_ZHANG_HE",
+      "title": "【張郃】",
+      "gender": "男",
+      "age": 30.25,
+      "hp": 1574,
+      "currentHp": 1574,
+      "maxSp": 100,
+      "initialSp": 40,
+      "currentSp": 40,
+      "vitality": 100,
+      "maxVitality": 100,
+      "role": "Combat",
+      "status": "Active",
+      "attackBonus": 0.14,
+      "str": 89,
+      "int": 70,
+      "lea": 89,
+      "pol": 72,
+      "cha": 74,
+      "luk": 58,
+      "stats": {
+        "str": 89,
+        "int": 70,
+        "lea": 89,
+        "pol": 72,
+        "cha": 74,
+        "luk": 58
+      },
+      "skillId": null,
+      "battlePrimarySkillId": null,
+      "preferredTerrain": "plain",
+      "terrainDefenseBonus": 0.05,
+      "source": "資料中心 master build",
+      "notes": "",
+      "devNote": "由 master pipeline 自動同步生成。",
+      "hiddenFlags": [],
+      "ep": 76,
+      "epRating": "A+",
+      "rarityTier": "epic",
+      "characterCategory": "famed",
+      "bloodlineId": "BL_WEI_ZHANG_HE",
+      "parentsSummary": "父系 / 母系待後續考證。",
+      "ancestorsSummary": "已建檔 14 位祖脈節點。",
+      "awakeningTitle": "待覺醒",
+      "genes": [],
+      "historicalAnecdote": "張郃（hé）（2世紀？—231年），字儁（jùn）乂（yì），河間國鄚縣（今河北省任丘市）人，三國時期曹魏名將，官至征西車騎將軍，封鄚侯；死後，追封諡曰壯侯。以“臨場巧變”見稱，先隨韓馥，後隨袁紹。在官渡之戰時遭到謀士郭圖的誣陷，所以轉投曹操。在曹魏帳下常立功勛。\n",
+      "bloodlineRumor": "張家舊甲掛久了也不生鏽，反倒在月下會泛一層像鳥羽的亮。軍中笑說那不是保養得好，是張郃祖脈不肯讓兵器忘記轉身與換翼的本事。",
+      "crestHint": "張郃命紋線索已建檔，仍待正式美術與世界觀校描。",
+      "crestState": "rumored",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "河北宿將轉營"
+        },
+        {
+          "slot": "faction",
+          "text": "投魏後更見巧"
+        },
+        {
+          "slot": "role",
+          "text": "善變陣如換羽"
+        },
+        {
+          "slot": "awakening",
+          "text": "木門雪夜追敵"
+        },
+        {
+          "slot": "bloodline",
+          "text": "羽光藏在鐵裡"
+        },
+        {
+          "slot": "future",
+          "text": "老將亦能轉身"
+        }
+      ],
+      "coreTags": [],
+      "generatorProfile": {},
+      "bloodlineProfile": {},
+      "learnedTactics": [],
+      "inspiredTactics": [],
+      "lockedTactics": [],
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-guan-yu-slash",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-tpl-you-qi-counter",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [
+        {
+          "slot": 1,
+          "ultimateId": "ult-zhang-he-1",
+          "unlockReincarnation": 1,
+          "vitalityCostPct": 0.05,
+          "isExclusive": true
+        }
+      ],
+      "troopAptitude": {
+        "INFANTRY": "A",
+        "CAVALRY": "B",
+        "SIEGE": "B",
+        "ENGINEER": "C",
+        "ARCHER": "C",
+        "NAVY": "D"
+      },
+      "terrainAptitude": {
+        "PLAIN": "A",
+        "MOUNTAIN": "B",
+        "DESERT": "B",
+        "FOREST": "C",
+        "RIVER": "C",
+        "WATER": "D"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "WINDY": "B",
+        "THUNDER": "C",
+        "NIGHT": "C",
+        "FOG": "D",
+        "RAINY": "D"
+      },
+      "ancestor_chain": [
+        "VIRT_ZHANG_HE_01",
+        "VIRT_ZHANG_HE_02",
+        "VIRT_ZHANG_HE_03",
+        "VIRT_ZHANG_HE_04",
+        "VIRT_ZHANG_HE_05",
+        "VIRT_ZHANG_HE_06",
+        "VIRT_ZHANG_HE_07",
+        "VIRT_ZHANG_HE_08",
+        "VIRT_ZHANG_HE_09",
+        "VIRT_ZHANG_HE_10",
+        "VIRT_ZHANG_HE_11",
+        "VIRT_ZHANG_HE_12",
+        "VIRT_ZHANG_HE_13",
+        "VIRT_ZHANG_HE_14"
+      ],
+      "weapon": "spear",
+      "historicalQuip": "巧變之將隨機應變，戰場上比誰都會看風向與臉色。",
+      "isHistorical": true,
+      "maxLifespan": 63
+    },
+    {
+      "id": "sun-ce",
+      "name": "孫策",
+      "alias": [],
+      "faction": "wu",
+      "templateId": "GEN_WU_SUN_CE",
+      "title": "【孫策】",
+      "gender": "男",
+      "age": 30.25,
+      "hp": 1620,
+      "currentHp": 1620,
+      "maxSp": 100,
+      "initialSp": 40,
+      "currentSp": 40,
+      "vitality": 100,
+      "maxVitality": 100,
+      "role": "Combat",
+      "status": "Active",
+      "attackBonus": 0.14,
+      "str": 98,
+      "int": 72,
+      "lea": 96,
+      "pol": 68,
+      "cha": 95,
+      "luk": 64,
+      "stats": {
+        "str": 98,
+        "int": 72,
+        "lea": 96,
+        "pol": 68,
+        "cha": 95,
+        "luk": 64
+      },
+      "skillId": null,
+      "battlePrimarySkillId": null,
+      "preferredTerrain": "water",
+      "terrainDefenseBonus": 0.05,
+      "source": "資料中心 master build",
+      "notes": "",
+      "devNote": "由 master pipeline 自動同步生成。",
+      "hiddenFlags": [],
+      "ep": 80,
+      "epRating": "S-",
+      "rarityTier": "epic",
+      "characterCategory": "famed",
+      "bloodlineId": "BL_WU_SUN_CE",
+      "parentsSummary": "父系 / 母系待後續考證。",
+      "ancestorsSummary": "已建檔 14 位祖脈節點。",
+      "awakeningTitle": "待覺醒",
+      "genes": [],
+      "historicalAnecdote": "孫策（175年7月—200年5月5日），字伯符，吳郡富春縣（今浙江杭州富陽區）人，孫策是長沙太守破虜將軍孫堅的長子、吳大帝孫權、偏將軍孫翊、烏程侯孫匡、孫夫人之長兄、南郡太守周瑜連襟義兄、丞相陸遜岳父，是孫吳勢力的奠定基礎者。\n",
+      "bloodlineRumor": "江東小兒夜啼，長輩常嚇一句：再哭，孫策騎風來。奇的是，這話對孩子真有用。像那一脈天生就帶著一股先聲奪人的勁，連傳說都跑得比馬快。",
+      "crestHint": "孫策命紋線索已建檔，仍待正式美術與世界觀校描。",
+      "crestState": "rumored",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "少年挾勇逐鹿"
+        },
+        {
+          "slot": "faction",
+          "text": "借父名起江東"
+        },
+        {
+          "slot": "role",
+          "text": "破城像擲短槍"
+        },
+        {
+          "slot": "awakening",
+          "text": "小霸王一戰定"
+        },
+        {
+          "slot": "bloodline",
+          "text": "風總先替他到"
+        },
+        {
+          "slot": "future",
+          "text": "英氣停在江面"
+        }
+      ],
+      "coreTags": [],
+      "generatorProfile": {},
+      "bloodlineProfile": {},
+      "learnedTactics": [],
+      "inspiredTactics": [],
+      "lockedTactics": [],
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-sun-ce-conqueror",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-insp-lance-thrust",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [
+        {
+          "slot": 1,
+          "ultimateId": "ult-sun-ce-1",
+          "unlockReincarnation": 1,
+          "vitalityCostPct": 0.05,
+          "isExclusive": true
+        }
+      ],
+      "troopAptitude": {
+        "INFANTRY": "A",
+        "NAVY": "A",
+        "CAVALRY": "B",
+        "SIEGE": "C",
+        "ARCHER": "C",
+        "ENGINEER": "D"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "MOUNTAIN": "B",
+        "DESERT": "B",
+        "WATER": "A",
+        "FOREST": "C",
+        "RIVER": "D"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "THUNDER": "B",
+        "WINDY": "C",
+        "NIGHT": "C",
+        "FOG": "D",
+        "RAINY": "D"
+      },
+      "ancestor_chain": [
+        "sun-jian",
+        "VIRT_SUN_CE_02",
+        "VIRT_SUN_CE_03",
+        "VIRT_SUN_CE_04",
+        "VIRT_SUN_CE_05",
+        "VIRT_SUN_CE_06",
+        "VIRT_SUN_CE_07",
+        "VIRT_SUN_CE_08",
+        "VIRT_SUN_CE_09",
+        "VIRT_SUN_CE_10",
+        "VIRT_SUN_CE_11",
+        "VIRT_SUN_CE_12",
+        "VIRT_SUN_CE_13",
+        "VIRT_SUN_CE_14"
+      ],
+      "weapon": "spear",
+      "historicalQuip": "小霸王一路打天下，帥氣有餘，只是出門沒帶保鏢。",
+      "isHistorical": true,
+      "maxLifespan": 60
+    },
+    {
+      "id": "gan-ning",
+      "name": "甘寧",
+      "alias": [],
+      "faction": "wu",
+      "templateId": "GEN_WU_GAN_NING",
+      "title": "【甘寧】",
+      "gender": "男",
+      "age": 30.25,
+      "hp": 1578,
+      "currentHp": 1578,
+      "maxSp": 100,
+      "initialSp": 40,
+      "currentSp": 40,
+      "vitality": 100,
+      "maxVitality": 100,
+      "role": "Combat",
+      "status": "Active",
+      "attackBonus": 0.14,
+      "str": 95,
+      "int": 76,
+      "lea": 87,
+      "pol": 60,
+      "cha": 76,
+      "luk": 67,
+      "stats": {
+        "str": 95,
+        "int": 76,
+        "lea": 87,
+        "pol": 60,
+        "cha": 76,
+        "luk": 67
+      },
+      "skillId": null,
+      "battlePrimarySkillId": null,
+      "preferredTerrain": "water",
+      "terrainDefenseBonus": 0.05,
+      "source": "資料中心 master build",
+      "notes": "",
+      "devNote": "由 master pipeline 自動同步生成。",
+      "hiddenFlags": [],
+      "ep": 74,
+      "epRating": "A",
+      "rarityTier": "epic",
+      "characterCategory": "famed",
+      "bloodlineId": "BL_WU_GAN_NING",
+      "parentsSummary": "父系 / 母系待後續考證。",
+      "ancestorsSummary": "已建檔 14 位祖脈節點。",
+      "awakeningTitle": "待覺醒",
+      "genes": [],
+      "historicalAnecdote": "甘寧（2世紀—217年以後），字興霸，益州巴郡臨江（今重慶市忠縣）人，東漢末年三國時期東吳將領，曾經歷仕於劉表和黃祖麾下不被重用，轉投孫權麾下受到周瑜、呂蒙的推舉，官至西陵太守、折沖將軍。其功勛主要在曹魏的戰役中表現顯赫，勸孫權攻荊州進益州，隨周瑜攻曹仁奪南郡，隨魯肅鎮益陽峙關羽，隨孫權攻皖城擒朱光，隨呂蒙守濡需戰曹魏，隨蔣欽攻合肥護孫權，率百騎夜襲曹營，斬得數十首級而回。孫權曾稱贊道：“孟德有張",
+      "bloodlineRumor": "巴郡漁火邊常有人說，甘家刀柄一沾夜露就會有鈴聲，像有人在黑水裡替他招手。甘寧嫌那聲太吵，後來乾脆把鈴掛自己身上，讓敵人先聽見恐懼。",
+      "crestHint": "甘寧命紋線索已建檔，仍待正式美術與世界觀校描。",
+      "crestState": "rumored",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "錦帆賊笑入江"
+        },
+        {
+          "slot": "faction",
+          "text": "歸吳後改浪名"
+        },
+        {
+          "slot": "role",
+          "text": "快襲像夜魚翻"
+        },
+        {
+          "slot": "awakening",
+          "text": "百騎劫營成戲"
+        },
+        {
+          "slot": "bloodline",
+          "text": "刀柄夜露有鈴"
+        },
+        {
+          "slot": "future",
+          "text": "江面還記狂笑"
+        }
+      ],
+      "coreTags": [],
+      "generatorProfile": {},
+      "bloodlineProfile": {},
+      "learnedTactics": [],
+      "inspiredTactics": [],
+      "lockedTactics": [],
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-tpl-sun-quan-tide",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-tpl-tally-hundred-steps",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [
+        {
+          "slot": 1,
+          "ultimateId": "ult-gan-ning-1",
+          "unlockReincarnation": 1,
+          "vitalityCostPct": 0.05,
+          "isExclusive": true
+        }
+      ],
+      "troopAptitude": {
+        "INFANTRY": "A",
+        "NAVY": "A",
+        "CAVALRY": "B",
+        "SIEGE": "C",
+        "ARCHER": "C",
+        "ENGINEER": "D"
+      },
+      "terrainAptitude": {
+        "PLAIN": "B",
+        "MOUNTAIN": "B",
+        "DESERT": "B",
+        "WATER": "A",
+        "FOREST": "C",
+        "RIVER": "D"
+      },
+      "weatherAptitude": {
+        "SUNNY": "B",
+        "THUNDER": "B",
+        "WINDY": "C",
+        "NIGHT": "C",
+        "FOG": "D",
+        "RAINY": "D"
+      },
+      "ancestor_chain": [
+        "VIRT_GAN_NING_01",
+        "VIRT_GAN_NING_02",
+        "VIRT_GAN_NING_03",
+        "VIRT_GAN_NING_04",
+        "VIRT_GAN_NING_05",
+        "VIRT_GAN_NING_06",
+        "VIRT_GAN_NING_07",
+        "VIRT_GAN_NING_08",
+        "VIRT_GAN_NING_09",
+        "VIRT_GAN_NING_10",
+        "VIRT_GAN_NING_11",
+        "VIRT_GAN_NING_12",
+        "VIRT_GAN_NING_13",
+        "VIRT_GAN_NING_14"
+      ],
+      "weapon": "blade",
+      "historicalQuip": "錦帆賊出身帶百騎夜襲，把闖蕩江湖變成正式公職履歷。",
+      "isHistorical": true,
+      "maxLifespan": 62
+    },
+    {
+      "id": "zhao-yun",
+      "name": "趙雲",
+      "alias": [],
+      "faction": "shu",
+      "templateId": "GEN_SHU_ZHAO_YUN",
+      "title": "【常山趙子龍】",
+      "gender": "男",
+      "age": 15.25,
+      "hp": 1292,
+      "currentHp": 1292,
+      "maxSp": 100,
+      "initialSp": 40,
+      "currentSp": 40,
+      "vitality": 100,
+      "maxVitality": 100,
+      "role": "Combat",
+      "status": "Active",
+      "attackBonus": 0.12,
+      "str": 79,
+      "int": 66,
+      "lea": 77,
+      "pol": 59,
+      "cha": 76,
+      "luk": 80,
+      "stats": {
+        "str": 79,
+        "int": 66,
+        "lea": 77,
+        "pol": 59,
+        "cha": 76,
+        "luk": 80
+      },
+      "skillId": "zhao-yun-pierce",
+      "battlePrimarySkillId": "zhao-yun-pierce",
+      "preferredTerrain": "plain",
+      "terrainDefenseBonus": 0.08,
+      "source": "初始加入",
+      "notes": "全能型前鋒，擁有極高的穩定性與絕境反擊能力。",
+      "devNote": "由 master pipeline 自動同步生成。",
+      "hiddenFlags": [
+        "常山系譜核心",
+        "龍魂覺醒條件"
+      ],
+      "ep": 76,
+      "epRating": "S",
+      "rarityTier": "legendary",
+      "characterCategory": "famed",
+      "bloodlineId": "BL_SHU_ZHAO",
+      "parentsSummary": "父：🔒 未公開 / 母：🔒 未公開",
+      "ancestorsSummary": "常山趙氏後裔，系譜記錄完整度 90%。",
+      "awakeningTitle": "一身是膽",
+      "genes": [
+        {
+          "id": "gene_courage",
+          "displayName": "膽量",
+          "type": "戰鬥",
+          "level": 4,
+          "description": "無視統率差值帶來的士氣壓制。"
+        },
+        {
+          "id": "gene_dash",
+          "displayName": "龍膽突破",
+          "type": "兵種",
+          "level": 3,
+          "description": "提升騎兵穿透力與追擊機率。"
+        },
+        {
+          "id": "gene_guard",
+          "displayName": "護主",
+          "type": "特質",
+          "level": 2,
+          "description": "當主帥體力低於 30% 時，提升 50% 防禦力。"
+        }
+      ],
+      "historicalAnecdote": "趙雲（153年？—229年），字子龍，是漢末三國時期的蜀漢武將，生於常山真定（今河北省正定縣），身高八尺（約185公分），姿顏雄偉。最初效忠公孫瓚，官渡之戰後效忠劉備、劉禪。歷任牙門將軍，偏將軍、領桂陽太守，翊軍將軍，領中護軍、征南將軍，封永昌亭侯，鎮東將軍。箕谷失利後貶為鎮軍將軍。後追諡曰順平侯，是為永昌亭順平侯。\n",
+      "bloodlineRumor": "常山獵戶說，趙家舊槍在月下不映人影，只映遠路。趙雲年少夜練時常見槍鋒替自己先走一步，像有位沉默祖先替他把險處都試過一次。",
+      "crestHint": "常山白龍，一身是膽護主到底",
+      "crestState": "revealed",
+      "storyStripCells": [
+        {
+          "slot": "origin",
+          "text": "常山白馬出塵"
+        },
+        {
+          "slot": "faction",
+          "text": "轉身護主歸心"
+        },
+        {
+          "slot": "role",
+          "text": "七進七出如雪"
+        },
+        {
+          "slot": "awakening",
+          "text": "漢水回槍定軍"
+        },
+        {
+          "slot": "bloodline",
+          "text": "銀甲映出古紋"
+        },
+        {
+          "slot": "future",
+          "text": "老將猶能照夜"
+        }
+      ],
+      "coreTags": [],
+      "generatorProfile": {},
+      "bloodlineProfile": {},
+      "learnedTactics": [
+        "龍膽旋風",
+        "孤軍救主",
+        "百鳥朝鳳"
+      ],
+      "inspiredTactics": [
+        "七進七出"
+      ],
+      "lockedTactics": [
+        "🔒 龍魂覺醒"
+      ],
+      "tacticSlots": [
+        {
+          "slotId": "slot-1",
+          "tacticId": "tactic-insp-dragon-gall",
+          "source": "inborn"
+        },
+        {
+          "slotId": "slot-2",
+          "tacticId": "tactic-tpl-zhao-yun-immortal",
+          "source": "inborn"
+        }
+      ],
+      "ultimateSlots": [
+        {
+          "slot": 1,
+          "ultimateId": "ult-zhao-yun-1",
+          "unlockReincarnation": 1,
+          "vitalityCostPct": 0.05,
+          "isExclusive": true
+        },
+        {
+          "slot": 2,
+          "ultimateId": "ult-zhao-yun-2",
+          "unlockReincarnation": 2,
+          "vitalityCostPct": 0.06,
+          "isExclusive": true
+        },
+        {
+          "slot": 3,
+          "ultimateId": "ult-zhao-yun-3",
+          "unlockReincarnation": 3,
+          "vitalityCostPct": 0.07,
+          "isExclusive": true
+        },
+        {
+          "slot": 4,
+          "ultimateId": "ult-zhao-yun-4",
+          "unlockReincarnation": 4,
+          "vitalityCostPct": 0.08,
+          "isExclusive": true
+        },
+        {
+          "slot": 5,
+          "ultimateId": "ult-zhao-yun-5",
+          "unlockReincarnation": 5,
+          "vitalityCostPct": 0.1,
+          "isExclusive": true
+        }
+      ],
+      "troopAptitude": {
+        "CAVALRY": "A",
+        "INFANTRY": "C",
+        "ARCHER": "C",
+        "SIEGE": "D"
+      },
+      "terrainAptitude": {
+        "MOUNTAIN": "B",
+        "PLAIN": "C",
+        "WATER": "D",
+        "FOREST": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "FOG": "B",
+        "NIGHT": "B",
+        "RAINY": "C",
+        "SUNNY": "C",
+        "WINDY": "C",
+        "THUNDER": "C"
+      },
+      "ancestor_chain": [
+        "VIRT_ZHAO_YUN_01",
+        "VIRT_ZHAO_YUN_02",
+        "VIRT_ZHAO_YUN_03",
+        "VIRT_ZHAO_YUN_04",
+        "VIRT_ZHAO_YUN_05",
+        "VIRT_ZHAO_YUN_06",
+        "VIRT_ZHAO_YUN_07",
+        "VIRT_ZHAO_YUN_08",
+        "VIRT_ZHAO_YUN_09",
+        "VIRT_ZHAO_YUN_10",
+        "VIRT_ZHAO_YUN_11",
+        "VIRT_ZHAO_YUN_12",
+        "VIRT_ZHAO_YUN_13",
+        "VIRT_ZHAO_YUN_14"
+      ],
+      "weapon": "spear",
+      "historicalQuip": "七進七出救主公之子，全身是膽的模範員工，還不鬧事。",
+      "isHistorical": true,
+      "youth": {
+        "enrollAge": 15,
+        "adultAge": 25
+      },
+      "maxLifespan": 62
+    },
+    {
+      "id": "child_starter_seedling",
+      "name": "張飛之少主",
+      "faction": "shu",
+      "gender": "男",
+      "age": 7.25,
+      "hp": 676,
+      "currentHp": 676,
+      "str": 21,
+      "int": 21,
+      "lea": 21,
+      "pol": 21,
+      "cha": 21,
+      "luk": 46,
+      "stats": {
+        "str": 21,
+        "int": 21,
+        "lea": 21,
+        "pol": 21,
+        "cha": 21,
+        "luk": 46
+      },
+      "troopAptitude": {
+        "CAVALRY": "A",
+        "INFANTRY": "B",
+        "ARCHER": "C",
+        "SIEGE": "D"
+      },
+      "terrainAptitude": {
+        "PLAIN": "A",
+        "MOUNTAIN": "C",
+        "WATER": "D",
+        "FOREST": "C",
+        "DESERT": "C"
+      },
+      "weatherAptitude": {
+        "NIGHT": "B",
+        "SUNNY": "C",
+        "RAINY": "C",
+        "FOG": "C",
+        "WINDY": "C",
+        "THUNDER": "D"
+      },
+      "vitality": 100,
+      "maxVitality": 100,
+      "ep": 65,
+      "epRating": "B",
+      "rarityTier": "rare",
+      "characterCategory": "general",
+      "bloodlineId": "BL_SHU_YAN",
+      "role": "Combat",
+      "parentsSummary": "父：張飛 / 宗室撫育",
+      "genes": [
+        {
+          "id": "gene_bravery",
+          "displayName": "豪膽",
+          "type": "戰鬥",
+          "level": 3,
+          "description": "提升前排衝陣與威嚇能力。",
+          "isLocked": true
+        },
+        {
+          "id": "gene_str",
+          "level": 1,
+          "isLocked": true
+        }
+      ],
+      "ancestor_chain": [
+        "zhang-fei"
+      ],
+      "hiddenFlags": [
+        "mystery-phase",
+        "seedling"
+      ],
+      "fatherId": "zhang-fei",
+      "breedingCount": 0,
+      "birthSeason": -28,
+      "maxLifespan": 71
+    }
+  ],
+  "deck": [],
+  "leadGeneralId": "zhang-fei",
+  "discoveryLevel": 1,
+  "discoveryExp": 0,
+  "inventory": {
+    "ITEM_ORACLE": 4,
+    "ITEM_TRIAL_TICKET": 2
+  },
+  "oracleCount": 0,
+  "clearedStageIds": [],
+  "tallyLoyalty": {},
+  "tallyHoldings": {},
+  "tallyCards": {},
+  "femaleSources": {},
+  "mercenaries": {
+    "mercenaries": [],
+    "upkeep": [],
+    "cooldowns": [],
+    "day": 1
+  },
+  "cityEconomy": {
+    "population": 80840,
+    "morale": 61
+  },
+  "journalEntries": [
+    {
+      "entryId": "SEASON-0",
+      "timestamp": "0001-01-01T00:00:00",
+      "category": "SYSTEM",
+      "relatedGeneralUids": [
+        "zhang-fei",
+        "wei-yan",
+        "xiahou-dun",
+        "zhang-he",
+        "sun-ce",
+        "gan-ning"
+      ],
+      "priority": 50,
+      "summary": "第 1 年 1 季結算。",
+      "visibility": "VISIBLE"
+    }
+  ],
+  "itemAcquisitionLog": [
+    {
+      "itemId": "ITEM_ORACLE",
+      "amount": 1,
+      "source": "EVENT"
+    }
+  ],
+  "idleProposals": {
+    "ledger": {
+      "season": 1,
+      "entries": [
+        {
+          "season": 1,
+          "generalId": "sun-ce",
+          "type": "pair",
+          "lineIdx": 1,
+          "status": "pending",
+          "sceneId": "mkt_tavern",
+          "skillId": "cooking_brew",
+          "partnerId": "zhang-fei"
+        },
+        {
+          "season": 1,
+          "generalId": "xiahou-dun",
+          "type": "practice",
+          "lineIdx": 0,
+          "status": "pending",
+          "sceneId": "out_bamboo",
+          "skillId": "music_tea"
+        },
+        {
+          "season": 1,
+          "generalId": "gan-ning",
+          "type": "visit",
+          "lineIdx": 1,
+          "status": "pending",
+          "partnerId": "zhang-fei"
+        }
+      ]
+    },
+    "energy": {}
+  },
+  "npcPlayerId": "npc-c29nv",
+  "npcMemory": {
+    "Player_ID": "npc-c29nv",
+    "SQLite_Vec_DB_Path": "save/npc_memory.db",
+    "Brain_Service_Profile": "offline-template",
+    "Persona_Card_Version": "npc-persona-v1",
+    "Recall_Context": [],
+    "Template_Slot_Values": {}
+  },
+  "generalMind": {
+    "v": 1,
+    "events": {
+      "zhang-fei": [
+        {
+          "id": "unwed-reminder:zhang-fei:0",
+          "season": 1,
+          "kind": "PASSED_OVER",
+          "tags": [
+            "marriage",
+            "unwed"
+          ],
+          "valence": -1,
+          "weight": 2,
+          "outcome": "FAIL",
+          "label": "適婚未結緣",
+          "reason": "UNWED_LONG"
+        }
+      ],
+      "wei-yan": [
+        {
+          "id": "unwed-reminder:wei-yan:0",
+          "season": 1,
+          "kind": "PASSED_OVER",
+          "tags": [
+            "marriage",
+            "unwed"
+          ],
+          "valence": -1,
+          "weight": 2,
+          "outcome": "FAIL",
+          "label": "適婚未結緣",
+          "reason": "UNWED_LONG"
+        }
+      ],
+      "xiahou-dun": [
+        {
+          "id": "unwed-reminder:xiahou-dun:0",
+          "season": 1,
+          "kind": "PASSED_OVER",
+          "tags": [
+            "marriage",
+            "unwed"
+          ],
+          "valence": -1,
+          "weight": 2,
+          "outcome": "FAIL",
+          "label": "適婚未結緣",
+          "reason": "UNWED_LONG"
+        }
+      ],
+      "zhang-he": [
+        {
+          "id": "unwed-reminder:zhang-he:0",
+          "season": 1,
+          "kind": "PASSED_OVER",
+          "tags": [
+            "marriage",
+            "unwed"
+          ],
+          "valence": -1,
+          "weight": 2,
+          "outcome": "FAIL",
+          "label": "適婚未結緣",
+          "reason": "UNWED_LONG"
+        }
+      ],
+      "sun-ce": [
+        {
+          "id": "unwed-reminder:sun-ce:0",
+          "season": 1,
+          "kind": "PASSED_OVER",
+          "tags": [
+            "marriage",
+            "unwed"
+          ],
+          "valence": -1,
+          "weight": 2,
+          "outcome": "FAIL",
+          "label": "適婚未結緣",
+          "reason": "UNWED_LONG"
+        }
+      ],
+      "gan-ning": [
+        {
+          "id": "unwed-reminder:gan-ning:0",
+          "season": 1,
+          "kind": "PASSED_OVER",
+          "tags": [
+            "marriage",
+            "unwed"
+          ],
+          "valence": -1,
+          "weight": 2,
+          "outcome": "FAIL",
+          "label": "適婚未結緣",
+          "reason": "UNWED_LONG"
+        }
+      ]
+    },
+    "ledger": {
+      "zhang-fei": {
+        "grudges": [],
+        "lastPraiseSeason": -1,
+        "seq": 1,
+        "lastActiveSeason": -1,
+        "idleSeasons": 0,
+        "byTag": {},
+        "partners": {}
+      },
+      "wei-yan": {
+        "grudges": [],
+        "lastPraiseSeason": -1,
+        "seq": 1,
+        "lastActiveSeason": -1,
+        "idleSeasons": 0,
+        "byTag": {},
+        "partners": {}
+      },
+      "xiahou-dun": {
+        "grudges": [],
+        "lastPraiseSeason": -1,
+        "seq": 1,
+        "lastActiveSeason": -1,
+        "idleSeasons": 0,
+        "byTag": {},
+        "partners": {}
+      },
+      "zhang-he": {
+        "grudges": [],
+        "lastPraiseSeason": -1,
+        "seq": 1,
+        "lastActiveSeason": -1,
+        "idleSeasons": 0,
+        "byTag": {},
+        "partners": {}
+      },
+      "sun-ce": {
+        "grudges": [],
+        "lastPraiseSeason": -1,
+        "seq": 1,
+        "lastActiveSeason": -1,
+        "idleSeasons": 0,
+        "byTag": {},
+        "partners": {}
+      },
+      "gan-ning": {
+        "grudges": [],
+        "lastPraiseSeason": -1,
+        "seq": 1,
+        "lastActiveSeason": -1,
+        "idleSeasons": 0,
+        "byTag": {},
+        "partners": {}
+      }
+    },
+    "lastSeasonSettled": 1,
+    "requests": [],
+    "cooldowns": {}
+  },
+  "lifeSkills": {
+    "zhang-fei": {
+      "cooking_brew": 120,
+      "smithing": 30
+    },
+    "wei-yan": {
+      "archery": 360,
+      "hunting": 120,
+      "horse_care": 120
+    },
+    "xiahou-dun": {
+      "archery": 360,
+      "horse_care": 120,
+      "hunting": 120
+    },
+    "zhang-he": {
+      "archery": 360,
+      "horse_care": 120,
+      "spear_drill": 120
+    },
+    "sun-ce": {
+      "cooking_brew": 30,
+      "smithing": 30
+    },
+    "gan-ning": {
+      "cooking_brew": 120,
+      "fishing": 30
+    }
+  },
+  "annualRanking": {
+    "ledger": {
+      "year": 1,
+      "metrics": {},
+      "highlights": {},
+      "snapshots": {}
+    },
+    "previousYearRanks": {},
+    "salaryClaimedYears": [],
+    "quarterlySalaryClaims": {}
+  },
+  "familyState": {
+    "v": 1,
+    "members": [
+      {
+        "personId": "zhao-yun",
+        "kind": "adopted",
+        "adoptSource": "starter",
+        "parentIds": [],
+        "branchId": null,
+        "joinedAt": 0
+      },
+      {
+        "personId": "child_starter_seedling",
+        "kind": "adopted",
+        "adoptSource": "starter",
+        "parentIds": [
+          "zhang-fei"
+        ],
+        "branchId": null,
+        "joinedAt": 0
+      }
+    ],
+    "branches": []
+  },
+  "military": {
+    "cityTroops": 3000,
+    "cityTroopsCap": 3000,
+    "recruitRegen": 750,
+    "food": 480,
+    "foodCap": 10000,
+    "woundedCamp": 0
+  },
+  "yearAgingEvents": [],
+  "resources": {
+    "fame": 0,
+    "scorePoints": 0,
+    "autoNurtureTickets": 0,
+    "mainlineNurtureClearedOnce": false,
+    "firstBattleCleared": false,
+    "openingRedFaceShown": false,
+    "mentorGuideDone": false,
+    "mentorUnlockPromptShown": false,
+    "yearEndCeremonySeen": false
+  },
+  "domestic": {
+    "lastSeason": null,
+    "lastTask": null
+  },
+  "seasonChronicle": {
+    "season": 1,
+    "trend": "袁紹坐擁河北四州，帳下謀士如雲，兵鋒直指黃河。",
+    "gossip": [
+      "三將軍昨夜在酒肆豪飲，與市井壯士角力，連震碎三張石几，圍觀者無不讚嘆。",
+      "夏侯惇於校場獨力舉起千斤石鼎，軍中士卒齊聲喝采。"
+    ],
+    "encounterId": null,
+    "encounterChoice": null,
+    "read": false
+  },
+  "lineage": {
+    "kaimeng": {},
+    "familyArt": {},
+    "kaimengByYear": {},
+    "teachLifetime": {},
+    "teachByYear": {}
+  },
+  "seasonPersonality": {
+    "season": 1,
+    "pending": [
+      {
+        "eventId": "DRILL_TRAINING",
+        "generalId": "wei-yan",
+        "generalName": "魏延"
+      }
+    ],
+    "farmMultiplier": 1,
+    "disasterImmune": false,
+    "usedYear": 0,
+    "usedInYear": [
+      "DRILL_TRAINING"
+    ]
+  },
+  "rivals": {
+    "nations": [
+      {
+        "id": "wei",
+        "troops": 9480,
+        "territories": 5,
+        "relation": -28,
+        "allied": false,
+        "atWar": false,
+        "resources": {
+          "food": 498,
+          "gold": 5000,
+          "fame": 0,
+          "intel": 0
+        },
+        "governedSeasons": 1,
+        "recruits": {
+          "S": 0,
+          "A": 0,
+          "B": 0,
+          "C": 0
+        },
+        "roster": [],
+        "bonds": []
+      },
+      {
+        "id": "shu",
+        "troops": 5100,
+        "territories": 3,
+        "relation": 18,
+        "allied": false,
+        "atWar": false,
+        "resources": {
+          "food": 520,
+          "gold": 5000,
+          "fame": 182,
+          "intel": 0
+        },
+        "governedSeasons": 1,
+        "recruits": {
+          "S": 0,
+          "A": 0,
+          "B": 0,
+          "C": 0
+        },
+        "roster": [],
+        "bonds": []
+      },
+      {
+        "id": "wu",
+        "troops": 7410,
+        "territories": 4,
+        "relation": 18,
+        "allied": false,
+        "atWar": false,
+        "resources": {
+          "food": 300,
+          "gold": 5000,
+          "fame": 0,
+          "intel": 0
+        },
+        "governedSeasons": 1,
+        "recruits": {
+          "S": 0,
+          "A": 0,
+          "B": 0,
+          "C": 0
+        },
+        "roster": [],
+        "bonds": []
+      },
+      {
+        "id": "lvbu",
+        "troops": 4400,
+        "territories": 1,
+        "relation": -28,
+        "allied": false,
+        "atWar": false,
+        "resources": {
+          "food": 520,
+          "gold": 5000,
+          "fame": 0,
+          "intel": 0
+        },
+        "governedSeasons": 1,
+        "recruits": {
+          "S": 0,
+          "A": 0,
+          "B": 0,
+          "C": 0
+        },
+        "roster": [],
+        "bonds": []
+      },
+      {
+        "id": "yuan",
+        "troops": 8520,
+        "territories": 4,
+        "relation": 0,
+        "allied": false,
+        "atWar": false,
+        "resources": {
+          "food": 520,
+          "gold": 5000,
+          "fame": 3,
+          "intel": 0
+        },
+        "governedSeasons": 1,
+        "recruits": {
+          "S": 0,
+          "A": 0,
+          "B": 0,
+          "C": 0
+        },
+        "roster": [],
+        "bonds": []
+      },
+      {
+        "id": "liuzhang",
+        "troops": 3060,
+        "territories": 2,
+        "relation": 0,
+        "allied": false,
+        "atWar": false,
+        "resources": {
+          "food": 542,
+          "gold": 5000,
+          "fame": 0,
+          "intel": 0
+        },
+        "governedSeasons": 1,
+        "recruits": {
+          "S": 0,
+          "A": 0,
+          "B": 0,
+          "C": 0
+        },
+        "roster": [],
+        "bonds": []
+      },
+      {
+        "id": "mateng",
+        "troops": 4320,
+        "territories": 2,
+        "relation": 0,
+        "allied": false,
+        "atWar": false,
+        "resources": {
+          "food": 520,
+          "gold": 5000,
+          "fame": 0,
+          "intel": 0
+        },
+        "governedSeasons": 1,
+        "recruits": {
+          "S": 0,
+          "A": 0,
+          "B": 0,
+          "C": 0
+        },
+        "roster": [],
+        "bonds": []
+      },
+      {
+        "id": "nanman",
+        "troops": 3805,
+        "territories": 2,
+        "relation": -11,
+        "allied": false,
+        "atWar": false,
+        "resources": {
+          "food": 520,
+          "gold": 5000,
+          "fame": 0,
+          "intel": 0
+        },
+        "governedSeasons": 1,
+        "recruits": {
+          "S": 0,
+          "A": 0,
+          "B": 0,
+          "C": 0
+        },
+        "roster": [],
+        "bonds": []
+      },
+      {
+        "id": "dongzhuo",
+        "troops": 7550,
+        "territories": 2,
+        "relation": -28,
+        "allied": false,
+        "atWar": false,
+        "resources": {
+          "food": 520,
+          "gold": 5000,
+          "fame": 0,
+          "intel": 0
+        },
+        "governedSeasons": 1,
+        "recruits": {
+          "S": 0,
+          "A": 0,
+          "B": 0,
+          "C": 0
+        },
+        "roster": [],
+        "bonds": []
+      },
+      {
+        "id": "sunjian",
+        "troops": 3760,
+        "territories": 1,
+        "relation": 0,
+        "allied": false,
+        "atWar": false,
+        "resources": {
+          "food": 498,
+          "gold": 5000,
+          "fame": 0,
+          "intel": 0
+        },
+        "governedSeasons": 1,
+        "recruits": {
+          "S": 0,
+          "A": 0,
+          "B": 0,
+          "C": 0
+        },
+        "roster": [],
+        "bonds": []
+      },
+      {
+        "id": "liubiao",
+        "troops": 4080,
+        "territories": 2,
+        "relation": 8,
+        "allied": false,
+        "atWar": false,
+        "resources": {
+          "food": 542,
+          "gold": 5000,
+          "fame": 0,
+          "intel": 0
+        },
+        "governedSeasons": 1,
+        "recruits": {
+          "S": 0,
+          "A": 0,
+          "B": 0,
+          "C": 0
+        },
+        "roster": [],
+        "bonds": []
+      },
+      {
+        "id": "gongsunzan",
+        "troops": 3880,
+        "territories": 1,
+        "relation": -8,
+        "allied": false,
+        "atWar": false,
+        "resources": {
+          "food": 498,
+          "gold": 5000,
+          "fame": 0,
+          "intel": 0
+        },
+        "governedSeasons": 1,
+        "recruits": {
+          "S": 0,
+          "A": 0,
+          "B": 0,
+          "C": 0
+        },
+        "roster": [],
+        "bonds": []
+      },
+      {
+        "id": "taoqian",
+        "troops": 2775,
+        "territories": 1,
+        "relation": 8,
+        "allied": false,
+        "atWar": false,
+        "resources": {
+          "food": 300,
+          "gold": 5000,
+          "fame": 0,
+          "intel": 0
+        },
+        "governedSeasons": 1,
+        "recruits": {
+          "S": 0,
+          "A": 0,
+          "B": 0,
+          "C": 0
+        },
+        "roster": [],
+        "bonds": []
+      },
+      {
+        "id": "kongrong",
+        "troops": 2040,
+        "territories": 1,
+        "relation": 8,
+        "allied": false,
+        "atWar": false,
+        "resources": {
+          "food": 520,
+          "gold": 5000,
+          "fame": 182,
+          "intel": 0
+        },
+        "governedSeasons": 1,
+        "recruits": {
+          "S": 0,
+          "A": 0,
+          "B": 0,
+          "C": 0
+        },
+        "roster": [],
+        "bonds": []
+      }
+    ]
+  },
+  "worldStage": {
+    "lastSeason": 1,
+    "kindLast": {
+      "war": 1,
+      "beauty_show": 1,
+      "scheme": 1,
+      "summit": 1,
+      "diplomacy": 1
+    },
+    "entryLast": {
+      "war_player_border_probe": 1,
+      "beauty_show_local_contest": 1,
+      "scheme_fake_letter": 1,
+      "summit_rival_shouting": 1,
+      "diplomacy_border_protest": 1,
+      "war_border_skirmish": 1
+    },
+    "deadGenerals": {}
+  },
+  "prison": {
+    "pending": [],
+    "prisoners": [],
+    "slots": 3,
+    "fame": 0,
+    "intel": 15,
+    "released": []
+  },
+  "onboarding": {
+    "nextIndex": 0
+  },
+  "year1Goals": {
+    "completed": [],
+    "claimed": [],
+    "titles": [],
+    "childFavorBonus": 0,
+    "counters": {
+      "childInteractionCountThisYear": 0,
+      "homeGiftOrNurtureCount": 0
+    },
+    "sprintRank": null
+  },
+  "todayThree": {
+    "unlocked": false,
+    "completed": [],
+    "collapsed": false
+  },
+  "openingLetter": {
+    "seen": false
+  },
+  "bondPoints": 0,
+  "friendBorrowLedger": {
+    "records": []
+  },
+  "soulFragments": {},
+  "clanTier": 0,
+  "milestoneStage": 1,
+  "customFactors": [],
+  "femaleSystem": {
+    "poolRefreshedAtMs": null,
+    "poolIds": [],
+    "rescueRefreshedAtMs": null,
+    "giftAffection": {},
+    "daughters": []
+  },
+  "sortiePresets": {},
+  "bloodlineChildLedger": {
+    "v": 1,
+    "favor": {
+      "child_starter_seedling": 30
+    },
+    "epithetFragments": 0,
+    "classmateFriends": {},
+    "talkYear": {},
+    "talkCount": {},
+    "interaction": {
+      "year": 0,
+      "count": 0
+    }
+  }
+}
