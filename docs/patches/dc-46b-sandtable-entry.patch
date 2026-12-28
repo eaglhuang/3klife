@@ -1,0 +1,103 @@
+diff --git a/assets/scripts/core/systems/SandtableEffects.ts b/assets/scripts/core/systems/SandtableEffects.ts
+index b612facf4..30a6dbcc0 100644
+--- a/assets/scripts/core/systems/SandtableEffects.ts
++++ b/assets/scripts/core/systems/SandtableEffects.ts
+@@ -63,3 +63,12 @@ export function sandtableBonus(markers: readonly string[], table: SandtableEffec
+ export function sandtableYearLocked(totalSeasonsElapsed: number, table: SandtableEffectTable | null = installed): boolean {
+     return !!table && Math.floor(totalSeasonsElapsed / 4) + 1 < table.unlockYearIndex;
+ }
++
++/** 大廳入口的狀態：第 1 年鎖著；開張後還有旗可插就亮點。沒安裝效果表回 null（照原本顯示） */
++export function sandtableEntryState(
++    totalSeasonsElapsed: number, flagsLeft: number, table: SandtableEffectTable | null = installed,
++): { locked: boolean; dot: boolean } | null {
++    if (!table) return null;
++    const locked = sandtableYearLocked(totalSeasonsElapsed, table);
++    return { locked, dot: !locked && flagsLeft > 0 };
++}
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index 54ff41a1b..9ea55fec7 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -395,7 +395,7 @@ import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_T
+ import type { MatchmakerOfferNotice } from '../../core/managers/GameSession';
+ import { installSageProgressTable } from '../../core/systems/SageFavor';
+ import { installSandtableTerritories, sandtableTerritories } from '../../core/systems/SandtableTerritories';
+-import { installSandtableEffects, parseSandtableEffects, sandtableEffectTable, sandtableYearLocked, type SandtableEffectTable } from '../../core/systems/SandtableEffects';
++import { installSandtableEffects, parseSandtableEffects, sandtableEffectTable, sandtableEntryState, sandtableYearLocked, type SandtableEffectTable } from '../../core/systems/SandtableEffects';
+ import { openSandtableFlagPage, openSandtableGuide, sandtableV2Enabled } from '../coreux/SandtableFlagPage';
+ import { OFFICER_PROMOTION_FREEZE_TIMING, officerPromotionFreezeTitles, officerPromotionNoticeOf, officerPromotionRewardTotal } from '../../core/systems/HallMissionSettlement';
+ import { playTitleFreeze } from '../core/TitleFreezeOverlay';
+@@ -3598,6 +3598,10 @@ export class LobbyScene extends Component {
+         const prisonView = this._prisonMenuView();
+         // 連線券湊滿十連時，商城與轉蛋項亮紅點（PROG-2-12389）
+         const mentorTenPullReady = this._localGachaService.getWalletSnapshot().mentorTickets >= MENTOR_TEN_PULL_TICKETS;
++        const sandtable = sandtableEntryState(session.gameTime.totalSeasonsElapsed, session.sandtableRemaining);
++        const sandtableBase = buildSandtableStatusLabel(session.sandtableStage, session.sandtableMarkersPlaced);
++        const sandtableLabel = sandtable?.locked ? services().i18n.tr('ui.sandflag.entry_locked', '天下沙盤・第二年開張')
++            : sandtable?.dot ? `${sandtableBase} ●` : sandtableBase;
+         const view = buildLobbyCityHubView({
+             ...cityHubCityInput(this._cityHubCityProfiles(), session.playerHallMapSeat, this._cityHubCityId),
+             leadName: session.roster.find((g) => g.id === leadId)?.name ?? services().i18n.tr('ui.lobby.lead.choose', '請選主將'),
+@@ -3620,14 +3624,14 @@ export class LobbyScene extends Component {
+             openCategory: this._cityHubCategory,
+             actionLabels: {
+                 mercenary: featureIntroLabel('sworn', services().i18n.tr('ui.lobby.action.mercenary', '傭兵結義')),
+-                sandtable: buildSandtableStatusLabel(session.sandtableStage, session.sandtableMarkersPlaced),
++                sandtable: sandtableLabel,
+                 prison: prisonView.dot ? `${lobbyActionName('prison', lobbyNameTr)} ●` : lobbyActionName('prison', lobbyNameTr),
+                 ...(mentorTenPullReady ? { gacha: `${this._academyText('ui.lobby.menu.gacha', '轉蛋')} ●` } : {}),
+                 academy: session.isAcademyActive ? this._academyText('ui.academy.flow.lobby.menu_resume', '學府修業中') : this._academyText('ui.academy.flow.lobby.menu', '學府'),
+             },
+             categoryBadges: {
+                 ...(session.isAcademyActive ? { nurture: ' ●' } : {}),
+-                ...(prisonView.dot ? { domestic: ' ●' } : {}),
++                ...(prisonView.dot || sandtable?.dot ? { domestic: ' ●' } : {}),
+                 ...(mentorTenPullReady ? { shop: ' ●' } : {}),
+             },
+             hiddenActions: prisonView.visible ? undefined : new Set<LobbyActionId>(['prison']),
+diff --git a/i18n-requests/dc-46-sandtable.json b/i18n-requests/dc-46-sandtable.json
+index f5c827631..9a37c606f 100644
+--- a/i18n-requests/dc-46-sandtable.json
++++ b/i18n-requests/dc-46-sandtable.json
+@@ -147,6 +147,13 @@
+       "screen": "lobby",
+       "maxWidth": 22,
+       "note": "第一年點天下沙盤的提示"
++    },
++    {
++      "key": "ui.sandflag.entry_locked",
++      "zhTW": "天下沙盤・第二年開張",
++      "screen": "lobby",
++      "maxWidth": 12,
++      "note": "第一年大廳入口狀態字"
+     }
+   ]
+ }
+diff --git a/tests/SandtableFlag.test.ts b/tests/SandtableFlag.test.ts
+index b503f4b22..da42d6f3c 100644
+--- a/tests/SandtableFlag.test.ts
++++ b/tests/SandtableFlag.test.ts
+@@ -4,7 +4,7 @@ import * as path from 'path';
+ import { Node, UITransform } from 'cc';
+ import { assert, TestSuite } from './TestRunner';
+ import { withNodes } from './UiKit.test';
+-import { installSandtableEffects, parseSandtableEffects, sandtableBonus, sandtableEffectTable, sandtableYearLocked } from '../assets/scripts/core/systems/SandtableEffects';
++import { installSandtableEffects, parseSandtableEffects, sandtableBonus, sandtableEffectTable, sandtableEntryState, sandtableYearLocked } from '../assets/scripts/core/systems/SandtableEffects';
+ import { sandtableTerritories } from '../assets/scripts/core/systems/SandtableTerritories';
+ import { openSandtableFlagPage, openSandtableGuide, sandtableEffectText, sandtableV2Enabled } from '../assets/scripts/ui/coreux/SandtableFlagPage';
+ 
+@@ -33,6 +33,13 @@ export function createSandtableFlagSuite(): TestSuite {
+         assert.isFalse(sandtableYearLocked(0, null));
+     });
+ 
++    suite.test('入口狀態：第 1 年鎖著不亮點；開張後有旗才亮', () => {
++        assert.isTrue(sandtableEntryState(0, 3, null) === null);
++        assert.equals('true,false', Object.values(sandtableEntryState(3, 3, table)!).join());
++        assert.equals('false,true', Object.values(sandtableEntryState(4, 1, table)!).join());
++        assert.equals('false,false', Object.values(sandtableEntryState(4, 0, table)!).join());
++    });
++
+     suite.test('好處相加、套上限、杯賽只在命中時算；沒安裝就沒效果', () => {
+         const all = sandtableTerritories().map((x) => x.id);
+         const full = sandtableBonus(all, table, '赤壁盃');
