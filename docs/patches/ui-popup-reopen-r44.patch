@@ -1,0 +1,197 @@
+diff --git a/assets/scripts/ui/city-tribute/CityTributePage.ts b/assets/scripts/ui/city-tribute/CityTributePage.ts
+index cc12359a5..8dc3cbc5e 100644
+--- a/assets/scripts/ui/city-tribute/CityTributePage.ts
++++ b/assets/scripts/ui/city-tribute/CityTributePage.ts
+@@ -59,9 +59,17 @@ const AUTO_APPOINT_W = 132;
+ const AUTO_APPOINT_H = 44;
+ 
+ /** 升級前的確認框（kit 彈窗＋確認／取消）：確認才回 true；取消或關掉都是 false，不呼叫 apply */
++/** 目前開著的升級確認框；同鍵重開時共用它，結果一起回給每一個等的人 */
++let openConfirm: { node: Node; waiters: Array<(ok: boolean) => void> } | null = null;
++
+ export function askCityUpgradeConfirm(parent: Node, view: CityExpView, largeType: CityLargeType | undefined, tr: CityTributeTr): Promise<boolean> {
++    if (openConfirm?.node.isValid) {
++        const shared = openConfirm;
++        return new Promise<boolean>((resolve) => { shared.waiters.push(resolve); });
++    }
+     return new Promise<boolean>((resolve) => {
+         let settled = false;
++        const waiters: Array<(ok: boolean) => void> = [resolve];
+         let confirmPopup: UiPopupHandle | null = null;
+         const message = cityUpgradeConfirmText(view, largeType, tr);
+         let textHost: Node | null = null;
+@@ -73,7 +81,8 @@ export function askCityUpgradeConfirm(parent: Node, view: CityExpView, largeType
+         const settle = (ok: boolean): void => {
+             if (settled) return;
+             settled = true;
+-            resolve(ok);
++            openConfirm = null;
++            for (const done of waiters) done(ok);
+             confirmPopup?.destroy();
+         };
+         confirmPopup = mountUiPopup(parent, {
+@@ -88,6 +97,7 @@ export function askCityUpgradeConfirm(parent: Node, view: CityExpView, largeType
+             else if (event.type === 'close') settle(false);
+             else if (event.type === 'relayout') drawConfirmText(event.width, event.height);
+         });
++        openConfirm = { node: confirmPopup.node, waiters };
+         textHost = uiNode(confirmPopup.content, 'UpgradeConfirmBody');
+         const size = confirmPopup.contentSize();
+         drawConfirmText(size.width, size.height);
+@@ -96,7 +106,11 @@ export function askCityUpgradeConfirm(parent: Node, view: CityExpView, largeType
+ }
+ 
+ /** 開總表；同鍵已開著時 kit 回傳原本那個。關閉時 destroy，列與捲動一起釋放 */
++/** 目前開著的總表；同鍵重開時直接回傳這張，不再多畫一份內容 */
++let openTable: UiPopupHandle | null = null;
++
+ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot, tr: CityTributeTr, actions?: CityTributeTableActions): UiPopupHandle {
++    if (openTable?.node.isValid) return openTable;
+     const model: CityTributeTableModel = cityTributeTableModel(snapshot.outlook, cityTributeNameOf(tr), tr);
+     const flat = tr('ui.city_tribute_table.flat', '持平');
+     const words = {
+@@ -273,9 +287,10 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
+         key: 'cityTributeTable', size: 'full', title: { key: 'ui.city_tribute_table.title', zhTW: '各城收益總表' },
+         close: { corner: true, mask: false }, back: false,
+     }, (event) => {
+-        if (event.type === 'close') { open = false; popup.destroy(); actions?.closed?.(); return; }
++        if (event.type === 'close') { open = false; openTable = null; popup.destroy(); actions?.closed?.(); return; }
+         if (event.type === 'relayout') { w = event.width; h = event.height; draw(); }
+     });
++    openTable = popup;
+     body = uiNode(popup.content, 'CityTributeBody');
+     ({ width: w, height: h } = popup.contentSize());
+     draw();
+diff --git a/assets/scripts/ui/components/CommandRatingPanel.ts b/assets/scripts/ui/components/CommandRatingPanel.ts
+index 404e341fd..1f0bc4727 100644
+--- a/assets/scripts/ui/components/CommandRatingPanel.ts
++++ b/assets/scripts/ui/components/CommandRatingPanel.ts
+@@ -131,12 +131,13 @@ export function createCommandRatingView(popupHost: (from: Node) => Node, onPick:
+     let popup: UiPopupHandle | null = null;
+     let model: CommandRatingModel | null = null;
+     const fullWidth = new WeakMap<Node, number>();
++    /** 目前畫在彈窗裡的小件；同鍵重開（彈窗沒關）時先拆掉，不重疊畫第二份 */
++    let parts: { destroy(): void }[] = [];
+ 
+     const close = (): void => { popup?.destroy(); popup = null; };
+ 
+     const open = (from: Node): void => {
+         if (!model) return;
+-        let parts: { destroy(): void }[] = [];
+         const draw = (): void => {
+             if (!popup || !model) return;
+             for (const part of parts) part.destroy();
+diff --git a/tests/PopupReopenTwice.test.ts b/tests/PopupReopenTwice.test.ts
+new file mode 100644
+index 000000000..f1004fc17
+--- /dev/null
++++ b/tests/PopupReopenTwice.test.ts
+@@ -0,0 +1,108 @@
++/**
++ * 連開兩次：收益總表、升級確認框（同鍵重開）、統兵評價（同鍵重開與關了再開）。
++ * 假引擎：真的跑 mountUiPopup / mountUiButton 與各頁的畫面程式，只數節點與看按下去的結果。
++ */
++import { Node, UITransform } from 'cc';
++import { assert, TestSuite } from './TestRunner';
++import { withNodes } from './UiKit.test';
++import { openCityTributeTable, askCityUpgradeConfirm } from '../assets/scripts/ui/city-tribute/CityTributePage';
++import { createCommandRatingView, commandRows } from '../assets/scripts/ui/components/CommandRatingPanel';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++/* eslint-disable @typescript-eslint/no-explicit-any */
++
++/** 只用微任務排空，不依賴 setTimeout（前面的測試可能動過計時器） */
++const settle = async (): Promise<void> => { for (let i = 0; i < 30; i++) await Promise.resolve(); };
++const tr = (_key: string, zh: string, ...args: string[]): string => args.reduce((s, a, i) => s.replace(`{${i}}`, a), zh);
++
++const find = (root: Node, name: string): Node | null =>
++    (root.name === name ? root : root.children.reduce<Node | null>((hit, c) => hit ?? find(c, name), null));
++const countNamed = (root: Node, name: string): number =>
++    (root.name === name ? 1 : 0) + root.children.reduce((n, c) => n + countNamed(c, name), 0);
++const tap = (node: Node): void => { node.emit(Node.EventType.TOUCH_START); node.emit(Node.EventType.TOUCH_END); };
++
++/** 假節點沒有 destroyAllChildren：只在這組測試期間補上，跑完還原 */
++async function withNodesFake(run: () => void | Promise<void>): Promise<void> {
++    const proto = Node.prototype as any;
++    const had = 'destroyAllChildren' in proto;
++    if (!had) proto.destroyAllChildren = function (this: any): void { for (const c of [...this.children]) c.destroy(); };
++    try {
++        await withNodes(run);
++    } finally {
++        if (!had) delete proto.destroyAllChildren;
++    }
++}
++
++const emptySnapshot = (): any => ({
++    season: 3,
++    outlook: {
++        actual: { rows: [], total: { gold: 0, grain: 0, soldiers: 0 } },
++        lastSeason: { rows: [], total: { gold: 0, grain: 0, soldiers: 0 } },
++        forecast: { gold: 0, grain: 0, soldiers: 0 },
++        lostCities: [],
++    },
++    line: { key: 'x', zhTW: '' },
++});
++
++const officer = (extra: Record<string, unknown> = {}): GeneralConfig => ({
++    id: 'g1', templateId: 'GEN_G1', name: '甲', gender: '男', age: 30, str: 60, int: 60, lea: 60, pol: 60, cha: 60, luk: 50, ...extra,
++} as unknown as GeneralConfig);
++const rider = officer({ str: 90, lea: 90, age: 45, troopAptitude: { CAVALRY: 'S', ARCHER: 'D' } });
++
++export function createPopupReopenTwiceSuite(): TestSuite {
++    const suite = new TestSuite('連開兩次：總表／升級確認／統兵評價');
++
++    suite.test('收益總表：同鍵重開（沒關）只留一份內容', () => withNodesFake(async () => {
++        const host = new Node('Canvas');
++        host.addComponent(UITransform).setContentSize(1280, 720);
++        const first = openCityTributeTable(host, emptySnapshot(), tr);
++        const second = openCityTributeTable(host, emptySnapshot(), tr);
++        await settle();
++        const popup = find(host, 'UiPopup:cityTributeTable')!;
++        const bodies = countNamed(popup, 'CityTributeBody');
++        // 測完收掉，免得全式彈窗佔住彈窗層，影響後面的測試
++        first.destroy();
++        assert.equals(1, bodies, `同鍵重開後，內容節點應只有一份（實際 ${bodies}）`);
++        assert.isTrue(first === second, '同鍵重開應回傳原本那張');
++    }));
++
++    suite.test('升級確認框：同鍵重開，兩次呼叫都要收到結果（按確認）', () => withNodesFake(async () => {
++        const host = new Node('Canvas');
++        host.addComponent(UITransform).setContentSize(1280, 720);
++        const view: any = {
++            cityId: 'c1', cityName: '甲城', currentTier: { id: 'small', name: '小城' }, nextTier: { id: 'mid', name: '中城' },
++            exp: { have: 10, need: 10 }, lastSeason: [], items: [], gains: [], largeTypeOptions: [], canUpgrade: true,
++        };
++        let first: boolean | undefined;
++        let second: boolean | undefined;
++        askCityUpgradeConfirm(host, view, undefined, tr).then((ok) => { first = ok; });
++        askCityUpgradeConfirm(host, view, undefined, tr).then((ok) => { second = ok; });
++        await settle();
++        const popup = find(host, 'UiPopup:cityTribute.upgradeConfirm')!;
++        tap(find(popup, 'UiButton:city_tribute.upgrade_confirm')!);
++        await settle();
++        assert.isTrue(first === true, `第一次呼叫應收到「確認」（實際 ${String(first)}）`);
++        assert.isTrue(second === true, `第二次呼叫應收到「確認」，不可懸空（實際 ${String(second)}）`);
++    }));
++
++    suite.test('統兵評價：同鍵重開（沒關）只留一組小牌與原因', () => withNodesFake(() => {
++        const host = new Node('Canvas');
++        host.addComponent(UITransform).setContentSize(1280, 720);
++        const panel = new Node('panel'); panel.parent = host; panel.addComponent(UITransform).setContentSize(1280, 720);
++        const stats = new Node('stats'); stats.parent = panel; stats.addComponent(UITransform).setContentSize(810, 96); stats.setPosition(0, 0, 0);
++        const handle = createCommandRatingView(() => host, () => undefined);
++        const rows = commandRows(rider, [], { weather: 'clear' });
++        handle.show(stats, { name: '甲', rows, current: 'cavalry' });
++        const chip = find(panel, 'UiButton:commandRating.chip')!;
++        tap(chip);
++        tap(chip);
++        const popup = find(host, 'UiPopup:sortie.commandRating')!;
++        assert.equals(1, countNamed(popup, 'Reasons'), `同鍵重開後，原因區應只有一份（實際 ${countNamed(popup, 'Reasons')}）`);
++        
++        assert.equals(1, countNamed(popup, 'UiButton:commandRating.troop_cavalry'), `兵種鈕應只有一組（實際 ${countNamed(popup, 'UiButton:commandRating.troop_cavalry')}）`);
++        assert.equals(1, countNamed(popup, 'Reasons'), `同鍵重開後，原因區應只有一份（實際 ${countNamed(popup, 'Reasons')}）`);
++        handle.close();
++    }));
++
++    return suite;
++}
