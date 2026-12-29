@@ -1,0 +1,180 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index bea031e8a..e41b58a98 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -7252,8 +7252,12 @@ export class GameSession implements AcademyRecordPort {
+     private _tickEraShift(world: RivalWorld): void {
+         const season = this._clock.state.totalSeasonsElapsed;
+         if (!v66On('eraCities') && !rivalGrowthFlagged() && !eraChaosOn()) {
++            const before = this._worldSave.worldCities;
+             this._rivals = applyEraShift(world, season, this._territories.length);
+-            if (this._rivals !== world) this._resetWorldTruth();
++            if (this._rivals !== world) {
++                this._resetWorldTruth();
++                if (worldTableOn() && before) this._keepExtraPlayerCities(before);
++            }
+             return;
+         }
+         const shift: EraShiftResult = applyEraShiftByCities(world, season, this._territories.length,
+@@ -7265,6 +7269,19 @@ export class GameSession implements AcademyRecordPort {
+         this._emit(GAME_SESSION_EVENTS.EraReshuffled, {});
+     }
+ 
++    /** DC-90：舊規則重排清空城表後，寫回玩家占、但開局 backfill 本來不給玩家的城（守軍照舊）；沒有多占城就一行都不動 */
++    private _keepExtraPlayerCities(before: Readonly<Record<string, WorldCity>>): void {
++        const seat = this.playerHallMapSeat;
++        const fresh = backfillWorldCities(seat, createRivalWorld().nations);
++        const extra = Object.keys(before).filter((id) => before[id].ownerId === PLAYER_LORD_ID && fresh[id]?.ownerId !== PLAYER_LORD_ID);
++        if (extra.length === 0) return;
++        const cities: Record<string, WorldCity> = { ...fresh };
++        for (const id of extra) cities[id] = { ownerId: PLAYER_LORD_ID, garrison: before[id].garrison };
++        this._worldSave = { ...this._worldSave, worldCities: cities };
++        setSavedWorldCities(cities);
++        this._rivals = syncWorldTerritories(this._withRivalOfficers(this._rivals), this._worldSave, seat);
++    }
++
+     /** 天下大亂門檻已連續達標幾季（不存檔，讀檔與新局歸零） */
+     private _eraStreak = 0;
+ 
+diff --git a/tests/EraShiftKeepPlayerCities.test.ts b/tests/EraShiftKeepPlayerCities.test.ts
+new file mode 100644
+index 000000000..9acc619bc
+--- /dev/null
++++ b/tests/EraShiftKeepPlayerCities.test.ts
+@@ -0,0 +1,136 @@
++/**
++ * EraShiftKeepPlayerCities — 舊規則（eraCities 關著）天下大亂重排時，玩家占的城要留住（DC-90）。
++ * 舊規則看「諸侯領土」對「玩家 _territories.length（開局固定領地）」，不看玩家實際占的城；
++ * 觸發後 _resetWorldTruth 清掉整張城表，玩家占的城跟著沒了。這裡走 advanceSeason 公開流程重現。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { GameSession, GAME_SESSION_EVENTS, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { LegacyService } from '../assets/scripts/core/services/LegacyService';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
++import { backfillWorldCities } from '../assets/scripts/core/world/WorldLordSeason';
++import { isUnified } from '../assets/scripts/core/systems/Unification';
++import type { WorldCity } from '../assets/scripts/shared/lords/WorldTruth';
++import { sys } from 'cc';
++
++const SEAT = 'sili';
++/** 第 4 季是年度評估季（前 3 季照常推進，第 4 次 advanceSeason 才會看天下大亂） */
++const PRE_SEASONS = 3;
++
++type Owners = (index: number, total: number) => string;
++type Inner = {
++    _worldSave: { worldCities: Record<string, WorldCity> };
++    _territories: unknown[];
++    _cityDev: Record<string, unknown>;
++    _officerAppointments: Record<string, Record<string, string>>;
++    _magistrateUid: string | null;
++    playerHallMapSeat: string;
++};
++
++const playerIds = (cities: Record<string, WorldCity>): string[] => Object.keys(cities).filter((id) => cities[id].ownerId === 'player').sort();
++
++function build(adapter: MemoryStorageAdapter): GameSession {
++    const s = new GameSession(17);
++    s.setRosterStore(new InMemoryRosterStore([]));
++    s.setLifecycle(new LegacyService(new MemoryStorageAdapter()));
++    s.setSaveService(new PlayerSaveService(adapter));
++    s.setAutoSave(false);
++    s.setRandomSource(() => 0.99);
++    return s;
++}
++
++function playerCount(cities: Record<string, WorldCity>): number {
++    return Object.values(cities).filter((c) => c.ownerId === 'player').length;
++}
++
++/** 開局推 3 季，把城表改成指定歸屬，再推第 4 季（年度評估），回傳前後數值 */
++async function runCase(label: string, owners: Owners) {
++    services().initialize();
++    sys.localStorage.removeItem('CLIENT_DEVICE_ID');
++    setWorldTableOnForTest(true);
++    try {
++        const s = build(new MemoryStorageAdapter());
++        s.startNewGame(31);
++        await s.setRivals(createRivalWorld());
++        for (let i = 0; i < PRE_SEASONS; i++) await s.advanceSeason();
++        const inner = s as unknown as Inner;
++        const fresh = backfillWorldCities(inner.playerHallMapSeat, createRivalWorld().nations);
++        const ids = Object.keys(fresh).sort();
++        const startPlayer = playerIds(fresh);
++        const table = Object.fromEntries(ids.map((id, i) => {
++            const ownerId = owners(i, ids.length);
++            return [id, { ownerId, garrison: ownerId === 'player' ? 9 : 7 }];
++        })) as Record<string, WorldCity>;
++        inner._worldSave = { ...inner._worldSave, worldCities: table };
++        const before = playerCount(table);
++        // 種子：玩家一座城有城建設與太守任命（看重排後會不會指向已失去的城）
++        const mine = ids.find((id) => table[id].ownerId === 'player');
++        if (mine) {
++            inner._cityDev = { [mine]: {} };
++            inner._officerAppointments = { [mine]: { taishou: 'seedGeneral' } };
++        }
++        const unifiedBefore = isUnified(table);
++        let resets = 0;
++        const resetOrig = (s as unknown as { _resetWorldTruth: () => void })._resetWorldTruth.bind(s);
++        (s as unknown as { _resetWorldTruth: () => void })._resetWorldTruth = () => { resets++; resetOrig(); };
++        let hints = 0;
++        const emitOrig = (s as unknown as { _emit(n: string, p: unknown): void })._emit.bind(s);
++        (s as unknown as { _emit(n: string, p: unknown): void })._emit = (n, p) => { if (n === GAME_SESSION_EVENTS.EraReshuffled) hints++; emitOrig(n, p); };
++        const playerTerritories = inner._territories.length;
++        await s.advanceSeason();
++        const after = inner._worldSave.worldCities;
++        const afterPlayer = playerCount(after);
++        const ownedNow = (id: string) => after[id]?.ownerId === 'player';
++        const cityDevStale = Object.keys(inner._cityDev).filter((id) => !ownedNow(id)).length;
++        const apptStale = Object.keys(inner._officerAppointments).filter((id) => !ownedNow(id)).length;
++        const unifiedAfter = s.pendingUnification() !== null;
++        console.log(`[EraKeep] ${label}: 玩家 _territories=${playerTerritories} 重排次數=${resets} 玩家城 ${before}→${afterPlayer} 提示事件=${hints} 城建設指向失城=${cityDevStale} 任命指向失城=${apptStale} 縣令=${inner._magistrateUid ?? '無'} 統一判定前=${unifiedBefore} 結局可看=${unifiedAfter}`);
++        const expected = resets > 0 ? Array.from(new Set([...playerIds(table), ...startPlayer])).sort() : playerIds(table);
++        return { s, before, afterPlayer, resets, hints, table, after, actual: playerIds(after), expected };
++    } finally {
++        setWorldTableOnForTest(null);
++    }
++}
++
++export function createEraShiftKeepPlayerCitiesSuite(): TestSuite {
++    const suite = new TestSuite('EraShiftKeepPlayerCities (舊規則重排留住玩家城 DC-90)');
++
++    suite.test('(a) 玩家占全部城：重排後玩家城不能歸零', async () => {
++        const r = await runCase('a 全部', () => 'player');
++        assert.equals(JSON.stringify(r.expected), JSON.stringify(r.actual), '重排後玩家城集合＝重排前玩家城 ∪ 開局玩家城');
++    });
++
++    suite.test('(b) 玩家占大部分、諸侯只剩 1 城：重排後玩家城不減', async () => {
++        const r = await runCase('b 大部分', (i, n) => (i < n - 1 ? 'player' : 'wu'));
++        assert.equals(0, r.resets, '未觸發（對照）');
++        assert.equals(JSON.stringify(r.expected), JSON.stringify(r.actual), '未重排：玩家城集合不變');
++    });
++
++    suite.test('(c) 一家諸侯占九成、玩家有 3 城：重排後玩家 3 城與守軍都在', async () => {
++        const r = await runCase('c 九成', (i, n) => (i < n - 3 ? 'wu' : 'player'));
++        assert.equals(3, r.before, '開局玩家城數');
++        assert.equals(JSON.stringify(r.expected), JSON.stringify(r.actual), '重排後玩家城集合＝重排前 ∪ 開局');
++        for (const id of Object.keys(r.table)) {
++            if (r.table[id].ownerId === 'player' && r.after[id]?.ownerId === 'player') assert.equals(9, r.after[id].garrison, `${id} 守軍`);
++        }
++    });
++
++    suite.test('讀檔：重排後城表存檔，新 Session 讀回來與重排後一致（玩家城保留）', async () => {
++        const r = await runCase('存讀檔 (a)', () => 'player');
++        // 重排後存檔，換新 Session 讀回（不呼叫 setRivals）
++        const inner = r.s as unknown as Inner;
++        const adapter = new MemoryStorageAdapter();
++        r.s.setSaveService(new PlayerSaveService(adapter));
++        await r.s.save();
++        const b = build(adapter);
++        assert.isTrue(await b.load(), '讀檔成功');
++        const loaded = (b as unknown as Inner)._worldSave.worldCities;
++        assert.equals(playerCount(inner._worldSave.worldCities), playerCount(loaded), '讀回的玩家城數＝重排後');
++        assert.equals(r.before, playerCount(loaded), '讀回的玩家城數不歸零');
++    });
++
++    return suite;
++}
