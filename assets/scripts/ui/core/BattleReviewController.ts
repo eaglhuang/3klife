@@ -94,7 +94,7 @@ export class BattleReviewController {
             reviewEmptyLabel: total === 0 ? '尚無自動結算的戰報' : '',
             btnCloseLabel: '關閉',
         };
-        const actives: Record<string, boolean> = { reviewEmptyLabel: total === 0 };
+        const actives: Record<string, boolean> = { reviewEmptyLabel: total === 0, reviewNavRow: total > 0 };
         for (let i = 0; i < BATTLE_REVIEW_PAGE_SIZE; i++) {
             texts[`reviewLine${i}`] = lines[i] ?? '';
             actives[`reviewLine${i}`] = lines[i] !== undefined;

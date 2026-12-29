@@ -54,6 +54,7 @@ export function createBattleReviewControllerSuite(): TestSuite {
         assert.isTrue(lines[0].includes('邊境來犯') && lines[0].endsWith('小敗'), lines[0]);
         assert.isTrue(lines[1].startsWith('OBS_0007') && lines[1].endsWith('大勝'), lines[1]);
         const view = controller.getFlowView();
+        assert.isTrue(view.actives.reviewNavRow);
         assert.isFalse(view.enabled.btnPrevPage);
         assert.isTrue(view.enabled.btnNextPage);
         assert.equals('第 1／2 頁・共 8 筆', view.texts.reviewPageLabel);
@@ -71,6 +72,7 @@ export function createBattleReviewControllerSuite(): TestSuite {
         assert.isTrue(view.actives.reviewEmptyLabel);
         assert.equals('', view.texts.reviewChainLabel);
         assert.isFalse(view.enabled.btnNextPage);
+        assert.equals(false, view.actives.reviewNavRow);
     });
 
     suite.test('保留段驗證：截斷後仍可驗；竄改指出第幾筆', () => {
