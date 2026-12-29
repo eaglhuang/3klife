@@ -49,3 +49,70 @@
 2. 武將日誌：郭嘉「預修水利」彈窗擋住，在存檔副本清掉彈窗後查看（走查進行中）。
 3. 譜牒「生平功業（EP）傳承」視圖與退役功業的畫面可見性（未查）。
 4. 結算等級假值：已 grep 確認無呼叫端傳入，但「結算畫面是否真的顯示等級數字」未在截圖中確認（結算截圖只見功業，未見等級欄）。
+
+## 五、怎麼接（每個斷點：a 最小做法、b 要不要新存檔欄位、c 會不會動戰鬥規則、d 影響檔案與預估行數）
+
+> 原則：本段只寫方向，不寫程式。行數為粗估（未實作），檔案路徑取自 b7e8e6c1d1 的 grep 結果。
+
+### 只補顯示、不動規則與存檔（可能趕得上 v66）
+
+**A. 功業顯示在武將詳情**
+- a) 名冊 ep 已存檔（GeneralUnit.ts:418 寫入）。在詳情總覽資料映射加一列「功業 n/100」，讀取 ep 與 CAREER_EP_MAX（CareerEp.ts:18）算比例。檔：ui/components/GeneralDetailOverviewMapper.ts（映射）、ui/components/general-detail/ 底下的總覽子元件（新增一列）。
+- b) 不需新欄位。
+- c) 不動戰鬥規則。
+- d) 約 30–60 行（映射 +5～10、子元件 +20～40、文字 key 1–2 個）。**文字 key 要走 i18n 申請流程**，T 規定不新增申請檔需先批准。
+
+**B. 升將階通知**
+- a) 事件 GameSession.ts:14139、14347 已帶 payload（含 rank）。在 BattleUIBridge 組 rankUpTitle，傳給 buildVictoryResultPresentation（BattleUIBridge.ts:2767）。Presenter 已有顯示分支（VictoryResultPresenter.ts:157-158）。
+- b) 不需新欄位。
+- c) 不動戰鬥規則（只讀升階結果）。
+- d) 約 15–30 行。文字 key `ui.result.victory.prestige.rankup` 已在 Presenter 引用，是否存在於 i18n 表**未確認**（需 grep zh-TW 與其他三語）。
+
+**G. 結算顯示原始「經驗」數字**
+- a) 結算資料 rewards.exp 已有 gained（記憶體內，VictoryRewardGrant.ts:45）。Presenter 目前用功業取代經驗列（VictoryResultPresenter.ts:123）；改成經驗與功業並列，只改 Presenter。
+- b) 不需新欄位（原始 gained 不存檔，只在結算顯示當場）。
+- c) 不動戰鬥規則。
+- d) 約 20–40 行。注意：這只能在結算當場看到，回首頁後看不到，T 需確認這樣是否可接受。
+
+### 要動寫入或規則（不能只補顯示，交總PM 決定）
+
+**C. 結算列出三個人（參謀、後勤）**——**不是只補顯示**
+- 查碼：BattleVictoryFacts.ts:33-35 只建主將一筆；BattleUIBridge.ts:3104 recordBattle 只記主將；BattleRoster.ts:398-409 非出戰武將只寫精力。參謀與後勤沒有寫入任何經驗或功業。
+- a) 要先決定參謀、後勤打完得到什麼（經驗？功業？），再寫入。
+- b) 若要存「每人累計」，名冊需新欄位（或沿用 ep，但規則待定）。
+- c) **會動到**成長規則。
+- d) 寫入 約 40–80 行；需總PM 決定數值。
+
+**D. 等級（假值）**
+- 查碼：commanderLevel 無呼叫端，固定 1 級（BattleVictoryFacts.ts:32）。名冊無等級欄（MercenaryGrowthSnapshot.ts:39）。
+- a) 若要真實等級，需先定義等級來源（由功業換算？由經驗累計？）。
+- b) **需要**新欄位或定義換算。
+- c) **會動到**規則。
+- d) 約 60–120 行。交總PM。
+
+**E. 戰法熟練（tacticExp）**
+- 正式戰鬥勝利無寫入（GameSession.ts:6834、13475 只在放走敵將與轉蛋／培育）。
+- a) 定義正式戰鬥勝利如何加熟練（哪個戰法、加多少）。
+- b) 沿用既有 tacticExp 欄位，不需新欄位。
+- c) **會動到**戰鬥結算規則。
+- d) 約 30–50 行。交總PM。
+
+**F. 兵種熟練**
+- 沒找到欄位（搜過 proficien、troopMastery 等）。最近線索是虎符（TigerTallyStar.ts:77），寫入點待追（tallyBattleOutcome，BattleController.ts:91）。
+- a) 先決定要不要做兵種熟練這個系統；若不做，名冊的「兵・適性」維持現狀。
+- b) **需要**新欄位。
+- c) **會動到**規則。
+- d) 大（不估行數）。交總PM。
+
+**H. 傳承奧義（inheritedFromGeneId）**
+- 只讀未寫（TroopCommandInputs.ts:93；型別 GeneralUnit.ts:24）。
+- a) 定義傳承流程（誰傳給誰、何時）。
+- b) 欄位已在型別中，可能不需新欄位，待定。
+- c) **會動到**規則。
+- d) 大。交總PM。
+
+## 六、給 T 的摘要
+
+- 只補顯示、可能趕 v66：**A（詳情功業）**、**B（升將階通知）**、**G（結算原始經驗）**。合計粗估 65–130 行，不動存檔與戰鬥規則。
+- **C（結算三人）不是只補顯示**：參謀與後勤沒有寫入，要先有規則。請勿列進 v66 只補顯示的範圍。
+- 其餘（D 等級、E 戰法熟練、F 兵種熟練、H 傳承奧義）會動規則或存檔，交總PM。
