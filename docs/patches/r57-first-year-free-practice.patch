@@ -1,0 +1,190 @@
+diff --git a/i18n-requests/PROG-r57-first-year-free-practice.json b/i18n-requests/PROG-r57-first-year-free-practice.json
+new file mode 100644
+index 0000000..4964240
+--- /dev/null
++++ b/i18n-requests/PROG-r57-first-year-free-practice.json
+@@ -0,0 +1,19 @@
++{
++  "task": "PROG-r57-first-year-free-practice",
++  "requests": [
++    {
++      "key": "year1.first.learn.errand_guild_v3",
++      "zhTW": "到公會打工，或到鐵匠鋪按「免費練習」練一次",
++      "screen": "year1",
++      "maxWidth": 22,
++      "note": "春季目標說明；店名取 life.scene.mkt_smithy zh-TW「鐵匠鋪」（只點名一家）；上限同 errand_guild_v2 的 22，實測 21 字；譯名待總PM 過目"
++    },
++    {
++      "key": "year1.first.work.summer_guild_v3",
++      "zhTW": "夏天到鐵匠鋪按「免費練習」練一次，或到公會打工",
++      "screen": "year1",
++      "maxWidth": 24,
++      "note": "夏季目標說明；店名取 life.scene.mkt_smithy zh-TW「鐵匠鋪」（只點名一家）；上限同 summer_guild_v2 的 24，實測 23 字；譯名待總PM 過目"
++    }
++  ]
++}
+diff --git a/i18n-requests/PROG-r57-first-year-free-practice.translations.json b/i18n-requests/PROG-r57-first-year-free-practice.translations.json
+new file mode 100644
+index 0000000..e7b5aa3
+--- /dev/null
++++ b/i18n-requests/PROG-r57-first-year-free-practice.translations.json
+@@ -0,0 +1,18 @@
++{
++  "task": "PROG-r57-first-year-free-practice",
++  "note": "譯名待總PM 過目。en/ja/zh-CN 為提議值；店名依 life.scene.mkt_smithy：en Smithy，ja 鍛冶屋，zh-CN 铁匠铺（只點名一家）。",
++  "translations": {
++    "en": {
++      "year1.first.learn.errand_guild_v3": "Guild job, or \"Free practice\" at Smithy",
++      "year1.first.work.summer_guild_v3": "Summer: Smithy \"Free practice\", or guild job"
++    },
++    "zh-CN": {
++      "year1.first.learn.errand_guild_v3": "到公会打工，或到铁匠铺按“免费练习”练一次",
++      "year1.first.work.summer_guild_v3": "夏天到铁匠铺按“免费练习”练一次，或到公会打工"
++    },
++    "ja": {
++      "year1.first.learn.errand_guild_v3": "ギルドで仕事か、鍛冶屋で「無料練習」を1回",
++      "year1.first.work.summer_guild_v3": "夏に鍛冶屋で「無料練習」1回か、ギルドで仕事"
++    }
++  }
++}
+diff --git a/assets/scripts/core/systems/FirstYearGoals.ts b/assets/scripts/core/systems/FirstYearGoals.ts
+index f20632358..3a2550cc2 100644
+--- a/assets/scripts/core/systems/FirstYearGoals.ts
++++ b/assets/scripts/core/systems/FirstYearGoals.ts
+@@ -47,13 +47,13 @@ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1G
+             ...settle, order: 1, season: 1, trigger: { type: 'learn-skill' }, nextAction: 'street',
+             // 這時還沒有孩子：原本的親子好感不給
+             reward: { silver: settle.reward.silver, bundleId: settle.reward.bundleId },
+-            ...keys('learn'), nameKey: 'year1.first.learn.name_v2', toastKey: 'year1.first.learn.toast_v2', actionKey: 'year1.first.learn.errand_guild_v2',
++            ...keys('learn'), nameKey: 'year1.first.learn.name_v2', toastKey: 'year1.first.learn.toast_v2', actionKey: 'year1.first.learn.errand_guild_v3',
+         },
+         {
+             ...added('y1_meet_youths', 'MEET_YOUTHS', 40), order: 2, season: 1,
+             trigger: { type: 'meet-youths', min: firstYearFlowConfig().youthIds.length }, nextAction: 'street', ...keys('meet'),
+         },
+-        { ...work, order: 3, season: 2, trigger: { type: 'help-neighbor' }, nextAction: 'street', ...keys('work'), toastKey: 'year1.first.work.toast_v2', actionKey: 'year1.first.work.summer_guild_v2' },
++        { ...work, order: 3, season: 2, trigger: { type: 'help-neighbor' }, nextAction: 'street', ...keys('work'), toastKey: 'year1.first.work.toast_v2', actionKey: 'year1.first.work.summer_guild_v3' },
+         {
+             ...added('y1_first_friend', 'FIRST_FRIEND', 40), order: 4, season: 2,
+             trigger: { type: 'friend', min: FIRST_YEAR_FRIEND_VALUE }, nextAction: 'street', ...keys('friend'), actionKey: 'year1.first.friend.action_v2',
+@@ -89,13 +89,13 @@ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1G
+ 
+ export const FIRST_YEAR_ZH: Readonly<Record<string, string>> = {
+     'year1.first.learn.name_v2': '找份活路',
+-    'year1.first.learn.errand_guild_v2': '到公會打工，或到店裡按「免費練習」練一次',
++    'year1.first.learn.errand_guild_v3': '到公會打工，或到鐵匠鋪按「免費練習」練一次',
+     'year1.first.learn.toast_v2': '有著落了！',
+     'year1.first.meet.name': '認識六少年',
+     'year1.first.meet.action': '上大街走走，認識六位少年',
+     'year1.first.meet.toast': '六位少年都認識了',
+     'year1.first.work.name': '打工練手藝',
+-    'year1.first.work.summer_guild_v2': '夏天到店裡按「免費練習」練一次，或到公會打工',
++    'year1.first.work.summer_guild_v3': '夏天到鐵匠鋪按「免費練習」練一次，或到公會打工',
+     'year1.first.work.toast_v2': '幫上忙了！管事記你一筆。',
+     'year1.first.friend.name': '交個熟人',
+     'year1.first.friend.action_v2': '多找一位少年聊天、送禮，交情到 20（熟人）',
+diff --git a/tests/FirstYearFinalText.test.ts b/tests/FirstYearFinalText.test.ts
+index e9505a51c..706533a97 100644
+--- a/tests/FirstYearFinalText.test.ts
++++ b/tests/FirstYearFinalText.test.ts
+@@ -39,10 +39,10 @@ export function createFirstYearFinalTextSuite(): TestSuite {
+         const zh = withFirstYearZh((key) => key);
+         const goals = firstYearGoalTable(getYear1GoalTable(), 4).goals;
+         const keys = goals.flatMap((g) => [g.nameKey, g.actionKey, g.toastKey]);
+-        assert.isTrue(keys.includes('year1.first.learn.errand_guild_v2'), 'year1.first.learn.errand_guild_v2');
+-        assert.equals('到公會打工，或到店裡按「免費練習」練一次', zh('year1.first.learn.errand_guild_v2'));
+-        assert.isTrue(keys.includes('year1.first.work.summer_guild_v2'), 'year1.first.work.summer_guild_v2');
+-        assert.equals('夏天到店裡按「免費練習」練一次，或到公會打工', zh('year1.first.work.summer_guild_v2'));
++        assert.isTrue(keys.includes('year1.first.learn.errand_guild_v3'), 'year1.first.learn.errand_guild_v3');
++        assert.equals('到公會打工，或到鐵匠鋪按「免費練習」練一次', zh('year1.first.learn.errand_guild_v3'));
++        assert.isTrue(keys.includes('year1.first.work.summer_guild_v3'), 'year1.first.work.summer_guild_v3');
++        assert.equals('夏天到鐵匠鋪按「免費練習」練一次，或到公會打工', zh('year1.first.work.summer_guild_v3'));
+     });
+ 
+     suite.test('18 打雜也算找到活路', () => {
+diff --git a/tests/FirstYearSeasonTask.test.ts b/tests/FirstYearSeasonTask.test.ts
+index 7d5fb6f9c..31cef374e 100644
+--- a/tests/FirstYearSeasonTask.test.ts
++++ b/tests/FirstYearSeasonTask.test.ts
+@@ -23,7 +23,7 @@ export function createFirstYearSeasonTaskSuite(): TestSuite {
+ 
+     suite.test('四季各指到本季那一件，前一季沒做也不卡住', () => {
+         const seen = [1, 2, 3, 4].map((s) => viewAt(s));
+-        assert.equals('year1.first.learn.errand_guild_v2,year1.first.work.summer_guild_v2,year1.first.defend.sortie_v2', seen.slice(0, 3).map((v) => v.nextActionText).join(','));
++        assert.equals('year1.first.learn.errand_guild_v3,year1.first.work.summer_guild_v3,year1.first.defend.sortie_v2', seen.slice(0, 3).map((v) => v.nextActionText).join(','));
+         assert.equals('street,street,battle,battle', seen.map((v) => v.nextAction).join(','));
+         assert.isTrue(seen.every((v) => v.progressText.startsWith('這一季的正事')));
+     });
+@@ -36,7 +36,7 @@ export function createFirstYearSeasonTaskSuite(): TestSuite {
+     });
+ 
+     suite.test('本季做完但之前欠的還在：補欠的', () => {
+-        assert.equals('year1.first.learn.errand_guild_v2', viewAt(2, ['y1_first_affairs', 'y1_first_friend']).nextActionText);
++        assert.equals('year1.first.learn.errand_guild_v3', viewAt(2, ['y1_first_affairs', 'y1_first_friend']).nextActionText);
+     });
+ 
+     suite.test('第二年春天只講入學，不追第一年沒做完的', () => {
+diff --git a/tests/FirstYearFreePracticeShops.test.ts b/tests/FirstYearFreePracticeShops.test.ts
+new file mode 100644
+index 000000000..0f533b7e1
+--- /dev/null
++++ b/tests/FirstYearFreePracticeShops.test.ts
+@@ -0,0 +1,58 @@
++/**
++ * 第一年春季／夏季目標文案：「免費練習」寫明店名（只點名鐵匠鋪）。
++ * 新鍵 year1.first.learn.errand_guild_v3 / year1.first.work.summer_guild_v3；FirstYearGoals 須引用新鍵。
++ */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++
++const read = (path: string): string => readFileSync(join(process.cwd(), path), 'utf-8');
++
++const NEW_ERRAND = 'year1.first.learn.errand_guild_v3';
++const NEW_SUMMER = 'year1.first.work.summer_guild_v3';
++const OLD_ERRAND = 'year1.first.learn.errand_guild_v2';
++const OLD_SUMMER = 'year1.first.work.summer_guild_v2';
++const SHOP = '鐵匠鋪';
++const OTHER_SHOPS = ['論道茶館', '雜貨鋪'];
++
++export function createFirstYearFreePracticeShopsSuite(): TestSuite {
++    const suite = new TestSuite('FirstYearFreePracticeShops');
++
++    const zhOf = (key: string): string => {
++        const req = JSON.parse(read('i18n-requests/PROG-r57-first-year-free-practice.json'));
++        const hit = req.requests.find((r: { key: string }) => r.key === key);
++        return hit ? hit.zhTW : '';
++    };
++
++    suite.test('春季 errand 新鍵 zh-TW 寫明鐵匠鋪（只點名一家）', () => {
++        const zh = zhOf(NEW_ERRAND);
++        assert.isTrue(zh.includes(SHOP), `${NEW_ERRAND} 缺「${SHOP}」：${zh}`);
++        for (const shop of OTHER_SHOPS) assert.isFalse(zh.includes(shop), `${NEW_ERRAND} 不應含「${shop}」`);
++    });
++
++    suite.test('夏季 summer 新鍵 zh-TW 寫明鐵匠鋪（只點名一家）', () => {
++        const zh = zhOf(NEW_SUMMER);
++        assert.isTrue(zh.includes(SHOP), `${NEW_SUMMER} 缺「${SHOP}」：${zh}`);
++        for (const shop of OTHER_SHOPS) assert.isFalse(zh.includes(shop), `${NEW_SUMMER} 不應含「${shop}」`);
++    });
++
++    suite.test('FIRST_YEAR_ZH 有 v3 兩鍵的中文後備，且不露鍵名', () => {
++        const { FIRST_YEAR_ZH } = require('../assets/scripts/core/systems/FirstYearGoals') as typeof import('../assets/scripts/core/systems/FirstYearGoals');
++        for (const key of [NEW_ERRAND, NEW_SUMMER]) {
++            const zh = FIRST_YEAR_ZH[key];
++            assert.isTrue(typeof zh === 'string' && zh.length > 0, `FIRST_YEAR_ZH 缺 ${key}`);
++            assert.isTrue(zh !== key, `${key} 後備等於鍵名`);
++            assert.equals(zhOf(key), zh, `${key} 後備與 PROG zh-TW 不一致`);
++        }
++    });
++
++    suite.test('FirstYearGoals 引用新鍵，不再引用舊鍵', () => {
++        const src = read('assets/scripts/core/systems/FirstYearGoals.ts');
++        assert.isTrue(src.includes(`'${NEW_ERRAND}'`), `缺 ${NEW_ERRAND}`);
++        assert.isTrue(src.includes(`'${NEW_SUMMER}'`), `缺 ${NEW_SUMMER}`);
++        assert.isFalse(src.includes(`actionKey: '${OLD_ERRAND}'`), `仍引用舊鍵 ${OLD_ERRAND}`);
++        assert.isFalse(src.includes(`actionKey: '${OLD_SUMMER}'`), `仍引用舊鍵 ${OLD_SUMMER}`);
++    });
++
++    return suite;
++}
