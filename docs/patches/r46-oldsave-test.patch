@@ -25,7 +25,7 @@ index 000000000..ec8220857
 + * CityExpR46OldSave.test.ts — r46 城市經驗：v65 舊存檔（沒有 cityExtra／cityDev／saveVersion）
 + * (1) 讀入新 session 不丟錯；
 + * (2) 讀入後 ?cityTribute=1 推 8 季、=0 推 8 季、=1 再推 8 季；
-+ * (3) 每季：不拋錯、金粮兵名聲為非負有限數、玩家城清單非空且不重複、cityDev 不含 NaN、家城 exp 為非負整數；
++ * (3) 每季：不拋錯、金糧兵名聲為非負有限數、玩家城清單非空且不重複、cityDev 不含 NaN、家城 exp 為非負整數；
 + * (4) 第 24 季後 createSnapshot → JSON 往返 → applySnapshot 再讀，玩家城清單與家城 exp 相同；
 + * (5) 反面對照：同一份舊存檔在旗標關閉時讀入也正常。
 + * 舊存檔由新開局的快照刪欄位模擬（不讀外部檔案）。
@@ -93,7 +93,7 @@ index 000000000..ec8220857
 +    return session;
 +}
 +
-+/** 玉家城清單（GameSession 私有方法，測試用讀取） */
++/** 玩家城清單（GameSession 私有方法，測試用讀取） */
 +function playerCities(session: GameSession): string[] {
 +    return (session as unknown as { _playerCityList(): string[] })._playerCityList();
 +}
@@ -126,7 +126,7 @@ index 000000000..ec8220857
 +function checkSeason(session: GameSession, label: string, failures: string[]): void {
 +    const values: Array<[string, number]> = [
 +        ['金', session.silverLedger.silverBalance()],
-+        ['粮', session.military.food],
++        ['糧', session.military.food],
 +        ['兵', session.military.cityTroops],
 +        ['名聲', session.fame],
 +    ];
@@ -242,7 +242,7 @@ index 000000000..ec8220857
 +        assert.isTrue(Number.isFinite(session!.fame), `讀入後名聲應為有限數（實際 ${session!.fame}）`);
 +    });
 +
-+    suite.test('(2)(3) 開 8 季：每季不拋錯、金粮兵名聲非負有限、玩家城非空不重複、cityDev 不 NaN、家城 exp 非負整數', async () => {
++    suite.test('(2)(3) 開 8 季：每季不拋錯、金糧兵名聲非負有限、玩家城非空不重複、cityDev 不 NaN、家城 exp 非負整數', async () => {
 +        const failures = await phase('開');
 +        assert.equals(0, failures.length, `開啟階段失敗 ${failures.length} 項：\n${failures.join('\n')}`);
 +    });
@@ -260,7 +260,7 @@ index 000000000..ec8220857
 +    suite.test('(4) 第 24 季後 createSnapshot → JSON 往返 → applySnapshot：玩家城清單與家城 exp 相同', async () => {
 +        const seq = await sequence();
 +        assert.equals('', seq.reloadError, `往返讀入拋錯：${seq.reloadError}`);
-+        assert.equals(JSON.stringify(seq.afterCities), JSON.stringify(seq.reloadCities), `玉家城清單不同：前 ${seq.afterCities.join(',')} ／ 後 ${seq.reloadCities.join(',')}`);
++        assert.equals(JSON.stringify(seq.afterCities), JSON.stringify(seq.reloadCities), `玩家城清單不同：前 ${seq.afterCities.join(',')} ／ 後 ${seq.reloadCities.join(',')}`);
 +        assert.equals(seq.afterHomeExp, seq.reloadHomeExp, `家城 exp 不同：前 ${seq.afterHomeExp} ／ 後 ${seq.reloadHomeExp}`);
 +    });
 +
