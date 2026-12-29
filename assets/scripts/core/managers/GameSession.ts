@@ -6169,6 +6169,15 @@ export class GameSession implements AcademyRecordPort {
         }
     }
 
+    /** 待處置俘虜與名冊同 id（讀檔或舊存檔留下）：人已是我方的，只註銷待處置牢籍，不判定、不扣城市兵／黃金／虎符。回傳是否已處理 */
+    private async _dropTwinCaptive(targetUid: string): Promise<boolean> {
+        const twin = this._roster.getAll().find((g) => g.id === targetUid);
+        if (!twin) return false;
+        this._releaseJoinedCaptives([twin]);
+        if (this._autoSave && this._save) await this.save();
+        return true;
+    }
+
     /** 舊存檔「名冊與大牢都有」：只清牢籍（不給錢、不動邦交） */
     private async _dropJoinedPrisoner(targetUid: string): Promise<boolean> {
         if (!this._roster.getAll().some((g) => g.id === targetUid)) return false;
@@ -6316,6 +6325,7 @@ export class GameSession implements AcademyRecordPort {
     public async giftPrisoner(targetUid: string, gold: number): Promise<PrisonerGiftResult | null> {
         const pending = this._prison.pending.find((p) => p.record.targetUid === targetUid);
         if (!pending || pending.target.gender !== '女' || pending.record.decision !== null) return null;
+        if (await this._dropTwinCaptive(targetUid)) return null;
         const affection = this.femaleSystemState.giftAffection[targetUid] ?? 0;
         // 本季好感已滿：不扣黃金；只剩一部分就照剩餘量算勸降成功率
         const room = this.seasonFriendshipRoom(targetUid);
@@ -6551,6 +6561,7 @@ export class GameSession implements AcademyRecordPort {
     public async giftCaptive(targetUid: string, gold: number): Promise<{ ok: boolean; reason?: 'GOLD_SHORT' | 'MAXED'; goldSpent: number; rate: number } | null> {
         const pending = this._prison.pending.find((p) => p.record.targetUid === targetUid);
         if (!powFourFlagged() || !pending || pending.record.decision !== null) return null;
+        if (await this._dropTwinCaptive(targetUid)) return null;
         const before = pending.record.options.persuadeRate;
         const price = POW_FOUR_TUNING.giftGold[pending.record.rarity];
         const rate = rateAfterCaptiveGift(before);
@@ -6623,6 +6634,7 @@ export class GameSession implements AcademyRecordPort {
     public async resolvePrisoner(targetUid: string, decision: PowDecision, options: { gold?: number; askEpiphany?: boolean } = {}): Promise<(PowResolution & { epiphany?: ReleaseEpiphanyTacticResult; epiphanyOffer?: { cost: number }; gearLines?: string[] }) | null> {
         const pending = this._prison.pending.find((p) => p.record.targetUid === targetUid);
         if (!pending) return null;
+        if (await this._dropTwinCaptive(targetUid)) return null;
         // ?powFour=1：沒有花錢必定招募，黃金改走送禮提高勸降成功率
         if (powFourFlagged() && decision === 'recruit') return null;
         const resolution = resolvePowDecision(this._releaseFameOnce(pending.record), decision, {
