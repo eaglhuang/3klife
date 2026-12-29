@@ -4,7 +4,7 @@
  */
 import { previewSearch } from './PreviewUrl';
 
-export type V66Switch = 'rumorHold' | 'eraCities' | 'tallyReclaim' | 'vacatePosts' | 'cityTribute' | 'siegeCityFall';
+export type V66Switch = 'rumorHold' | 'eraCities' | 'tallyReclaim' | 'vacateDeadPosts' | 'vacatePosts' | 'cityTribute' | 'siegeCityFall';
 
 export const V66_DEFAULTS: Readonly<Record<V66Switch, boolean>> = Object.freeze({
     /** 上了假消息當的勢力，這一季的來犯撲空 */
@@ -13,7 +13,9 @@ export const V66_DEFAULTS: Readonly<Record<V66Switch, boolean>> = Object.freeze(
     eraCities: false,
     /** 退役武將身上的虎符收回倉庫 */
     tallyReclaim: false,
-    /** 陣亡、離隊、退役、被擒的人卸下主事、縣令、出征支援與官職 */
+    /** 陣亡、退役、離隊（名冊沒有）、轉教官的人卸下主事、縣令、出征支援與官職；被擒者不動（總PM 2026-12-29 只同意這一半） */
+    vacateDeadPosts: true,
+    /** 陣亡、離隊、退役、被擒的人卸下主事、縣令、出征支援與官職（被擒也清，總PM 尚未裁） */
     vacatePosts: false,
     /** 各城收益總表、城市經驗、城市升級等城市系統（正式開關，預設關；網址 ?cityTribute=1 開、=0 關，網址優先） */
     cityTribute: false,

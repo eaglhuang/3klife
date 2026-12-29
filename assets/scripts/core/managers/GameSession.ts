@@ -12975,13 +12975,23 @@ export class GameSession implements AcademyRecordPort {
 
     /**
      * 離開的人（名冊沒有、陣亡、被俘、轉教官卡）不再掛主事、縣令、出征支援與官職。
-     * vacatePosts 關著時不動舊欄位；城池新玩法（cityTribute）開著仍清新官職，但被俘的人保留，等使用者決定。
+     * vacatePosts 關著時：城池新玩法（cityTribute）開著仍清新官職，被俘的人保留；cityTribute 關著時照 vacateDeadPosts（預設開）只清陣亡、退役、離隊、轉教官，被俘保留。
      */
     private _vacateGonePosts(): void {
         if (!v66On('vacatePosts')) {
-            if (!cityTributeFlagged()) return;
             const captive = new Set(this._roster.getAll().filter((g) => isCaptive(g) && !isGeneralDead(g)).map((g) => g.id));
-            this._dropAppointments((generalId) => !captive.has(generalId) && this._isLeadGone(generalId));
+            if (cityTributeFlagged()) {
+                this._dropAppointments((generalId) => !captive.has(generalId) && this._isLeadGone(generalId));
+                return;
+            }
+            // 公開版（vacateDeadPosts）：只清陣亡、退役、離隊、轉教官；被擒者不動
+            if (!v66On('vacateDeadPosts')) return;
+            const gone = (id: string | null): boolean => !!id && !captive.has(id) && this._isLeadGone(id);
+            this._governance = this._governance.filter((a) => !gone(a.generalUid));
+            if (gone(this._magistrateUid)) this._magistrateUid = null;
+            if (gone(this._sortieSupport.strategistUid)) this._sortieSupport = { ...this._sortieSupport, strategistUid: null };
+            if (gone(this._sortieSupport.deputyUid)) this._sortieSupport = { ...this._sortieSupport, deputyUid: null };
+            this._dropAppointments((generalId) => gone(generalId));
             return;
         }
         const keep = (id: string | null): string | null => (id && !this._isLeadGone(id) ? id : null);
