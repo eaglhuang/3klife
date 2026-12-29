@@ -5,7 +5,9 @@
   - ① 有 *.portrait.json 變體或 *Fit.ts，依方向改高度或字級／位置
   - ② 方向判斷在首次掛載當下可能還沒定（預設直式、看偏好而不是實際視窗）
   - ③ 切回橫式時沒有還原原值
-- 範圍：只讀碼，未實機。AcademyInterruptFit／AcademyInterruptView 別人在修，只列出不分析。
+- **全部只讀碼，未實機。** 所有分類、y 值與「會不會誤套」都是靜態推算，以實機為準。
+- 確定誤套只有 AcademyInterruptFit（T 表示已在 r59 修；本表未驗 r59）。
+- 範圍：AcademyInterruptFit／AcademyInterruptView 別人在修，只列出不分析。
 - 清單來源：`git ls-tree -r --name-only 447e590a…`，*.portrait.json 43 份、*Fit.ts 14 個。
 - 狀態：**未完成**。第二輪兩位 lite-reader 皆中途停止（A 報告 portrait 1–22 與 Fit 1–7 的大部分；B 報告 portrait 23–43 的 21 份，其中 9 份未細查，Fit 8–14 只查 TodayThreeCardFit 與 TodayThreeTasksCard）。未完成項目列在下方「未完成」段，不視為已驗。
 
@@ -103,7 +105,7 @@
 | Fit 檔:行 | 守門條件 | 橫式 json 也有該節點 | 誤套風險 |
 |---|---|---|---|
 | AcademyInterruptFit.ts:70–72（呼叫 LobbyScene.ts:2927、AcademyRotateRedraw.ts:51） | 節點存在 `find(host,'AcademyInterruptStroke')`，無方向判斷 | 是（橫、直 json 節點名集合相同，28 個） | **是（確定，即學府卡根因）** |
-| GachaFrameFit.ts:18–28 | 節點名比對，兩向都套 | PullTenOriginalCost 是；CostBalanceValue 在 gacha-ds3.json 無 | 低（不分方向，寬度收字） |
+| GachaFrameFit.ts:18–28 | 節點名比對，兩向都套 | PullTenOriginalCost 是；CostBalanceValue 在 gacha-ds3.json 無 | 低（不分方向，寬度收字）。實際會差多少未量測；玩家看不看得出來未驗，需實機 |
 | HallBackgroundFit.ts:14、:21 | peekOrientation() 於 LobbyHallScreenBinder.ts:630 取值 | — | 否 |
 | PortraitScaleFit.ts:26、:65 | 幾何 canvasW<1920；portraitAtMount 旗標（呼叫端傳入） | — | 否 |
 | PortraitFrameFit.ts:72、:178 | 無方向守門 | — | 否 |
@@ -116,7 +118,7 @@
 | WorldMapLabelFit.ts:94 | _portrait 旗標預設 false，由 WorldMapPanel.ts:896 setPortrait | — | 否（首次掛載呼叫順序未驗） |
 | WorldMapSpriteFit.ts:11 | 無守門 | — | 否 |
 
-Fit 結論：14 支中確定誤套 1 支（AcademyInterruptFit），低影響 1 支（GachaFrameFit）。
+Fit 結論：14 支中確定誤套 1 支（AcademyInterruptFit，已在 r59 修，本表未驗），低影響 1 支（GachaFrameFit，影響未量測，需實機）。
 
 ### 優先 15 項的確認鈕 y（橫式 json，首次橫屏取 `<id>.json`）
 
@@ -127,9 +129,9 @@ Fit 結論：14 支中確定誤套 1 支（AcademyInterruptFit），低影響 1 
 | onboarding-tutorial-main | btnNextTutorial | y 658、h 64 | 是（至 722） | y 1544、h 88 |
 | opening-intro-main | btnIntroNext | y 960、h 64 | 是（至 1024） | y 1712、h 88 |
 | quick-sortie-main | btnQuickReportClose（btnSortieCancel 同 y） | y 798、h 128 | 是（至 926） | y 1410、h 130 |
-| season-event-main | 無確認鈕，只有選項 btnEventOptionA／B（同 y） | A：y 688、h 48 | 是（至 736） | A：y 1238、h 88 |
+| season-event-main | 無確認鈕，靠選項離開（btnEventOptionA／B，同 y）。T 裁示：可接受 | A：y 688、h 48 | 是（至 736） | A：y 1238、h 88 |
 | season-chronicle-main | btnCloseChronicle | y 200、h 48 | 是（至 248） | y 306、h 128 |
-| result-popup-victory | 無單一確認鈕；候選 btnHome／btnAgain | **未精確**（ButtonRow 19%，依百分比估 y≈777、h≈196，引擎規則未驗） | 是（估） | 按鈕列 21% |
+| result-popup-victory | 無單一確認鈕；候選 btnHome／btnAgain | 不再估算。改列「實機看一眼」：B2／A3 走到戰鬥勝利時，確認「繼續」鈕是否在畫面內 | — | 按鈕列 21% |
 | sortie-setup-main | btnConfirmSortie | y 894、h 158 | 是（至 1052） | y 1766、h 146 |
 
 ### 3 條未確認 caller（已結案）
@@ -144,8 +146,8 @@ ConfirmPanel（prisonConfirmPanel）橫式 x870 y328 h400，範圍 328–728；�
 
 ### 未完成
 
-- result-popup-victory 的 ButtonRow 精確 y：引擎百分比堆疊規則未查，目前只是估算。
-- season-event-main 沒有獨立確認鈕，「確認鈕 y」以選項按鈕代替，需 T 確認這樣算是否可接受。
+- 實機看一眼（T 裁示，不再以讀碼估算）：result-popup-victory 的「繼續」鈕在首次橫屏勝利結算時是否在畫面內（B2／A3 走到戰鬥勝利時確認）。
+- season-event-main：T 裁示靠選項離開可接受，已結案。
 
 ## 未實機聲明
 
