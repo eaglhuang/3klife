@@ -3,7 +3,7 @@
  *
  * 頭像走 GeneralArtView 一張一張載，節點銷毀就歸還（不做圖集）。
  */
-import { Color, EventTouch, Graphics, Mask, Node, UITransform } from 'cc';
+import { Color, EventMouse, EventTouch, Graphics, Mask, Node, UITransform } from 'cc';
 import { GeneralArtView } from '../../components/GeneralArtView';
 import { uiPress } from '../../kit/UiKitNodes';
 import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
@@ -32,6 +32,7 @@ const DRAG_SLOP = 12;
 export class LifeCityPeopleList {
     public readonly root: Node;
     private closed = false;
+    private unbindWheel: () => void = () => undefined;
 
     public constructor(parent: Node, private readonly view: CityPeopleView) {
         const { w, h, people } = view;
@@ -75,6 +76,22 @@ export class LifeCityPeopleList {
         const max = Math.max(0, rows * rowH - listH);
         let scroll = 0;
         let moved = 0;
+        let wheelAcc = 0;
+        // 拖曳與滾輪共用同一段夾值
+        const setScroll = (next: number): void => {
+            scroll = Math.max(0, Math.min(max, next));
+            content.setPosition(baseX, baseY + scroll, 0);
+        };
+        // 滾輪：與 LifePanelView 同寫法，累積到 60 才捲一列；正值往上、負值往下
+        const onWheel = (e: EventMouse): void => {
+            wheelAcc += e.getScrollY();
+            if (Math.abs(wheelAcc) >= 60) {
+                setScroll(scroll + (wheelAcc > 0 ? -rowH : rowH));
+                wheelAcc = 0;
+            }
+        };
+        clip.on(Node.EventType.MOUSE_WHEEL, onWheel);
+        this.unbindWheel = () => clip.off(Node.EventType.MOUSE_WHEEL, onWheel);
         const faces: { node: Node; artId: string }[] = [];
         const cw = (pw - b * 2) / 2;
         const size = rowH * 0.82;
@@ -102,8 +119,7 @@ export class LifeCityPeopleList {
             cell.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => {
                 const dy = e.getUIDelta().y;
                 moved += Math.abs(dy);
-                scroll = Math.max(0, Math.min(max, scroll + dy));
-                content.setPosition(baseX, baseY + scroll, 0);
+                setScroll(scroll + dy);
             });
             this.tap(cell, () => {
                 if (moved > DRAG_SLOP * u) return;
@@ -124,6 +140,7 @@ export class LifeCityPeopleList {
     public close(): void {
         if (this.closed) return;
         this.closed = true;
+        this.unbindWheel();
         // 先停用：回呼裡判斷開著的頁面時不再算它
         this.root.active = false;
         this.root.destroy();
