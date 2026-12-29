@@ -1,5 +1,5 @@
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
-index bdff36b8..23363003 100644
+index ee1c80aa..acbe4e2c 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
 @@ -1963,7 +1963,7 @@ export class GameSession implements AcademyRecordPort {
@@ -76,16 +76,16 @@ index bdff36b8..23363003 100644
      /**
       * 納配偶入名冊（配偶是家眷武將：可出征、派遣、當太守；規格 3.1）。
       * 先檢查幕府等級的配偶上限與重複，過了才入名冊並寫家族紀錄；失敗不改狀態。
-@@ -2621,13 +2670,13 @@ export class GameSession implements AcademyRecordPort {
-         if (!isAdultAge(general.age)) return { ok: false, reason: 'not-eligible' };
+@@ -2622,13 +2671,13 @@ export class GameSession implements AcademyRecordPort {
          if (this._family.get(general.id) || this._rosterRead().some((g) => g.id === general.id)) return { ok: false, reason: 'duplicate' };
          if (!this.isAdultHousehold()) return { ok: false, reason: 'not-eligible' };
--        if (!this._family.canAddSpouse(config, options.hallLevel ?? 1)) return { ok: false, reason: 'cap-reached' };
-+        if (!this._family.canAddSpouse(this._capConfigWithDead(config, options.hallLevel ?? 1), options.hallLevel ?? 1)) return { ok: false, reason: 'cap-reached' };
+         const hallLevel = options.hallLevel ?? this._spouseCapLevel();
+-        if (!this._family.canAddSpouse(config, hallLevel)) return { ok: false, reason: 'cap-reached' };
++        if (!this._family.canAddSpouse(this._capConfigWithDead(config, hallLevel), hallLevel)) return { ok: false, reason: 'cap-reached' };
          this._enrollingSpouse = true;
          try { this.enrollGenerals([general]); } finally { this._enrollingSpouse = false; }
--        this._family.addSpouse(general.id, this._clock.state.totalSeasonsElapsed, config, options.hallLevel ?? 1);
-+        this._family.addSpouse(general.id, this._clock.state.totalSeasonsElapsed, this._capConfigWithDead(config, options.hallLevel ?? 1), options.hallLevel ?? 1);
+-        this._family.addSpouse(general.id, this._clock.state.totalSeasonsElapsed, config, hallLevel);
++        this._family.addSpouse(general.id, this._clock.state.totalSeasonsElapsed, this._capConfigWithDead(config, hallLevel), hallLevel);
          this._noteLifeEvent([general.id], 'married');
          this._noteWeddingLines([general.id, this._leadGeneralId ?? '']);
 -        this.reportYear1Goal({ type: 'spouse-count', count: this._family.spouseCount() });
@@ -93,10 +93,10 @@ index bdff36b8..23363003 100644
          return { ok: true };
      }
  
-@@ -2726,16 +2775,16 @@ export class GameSession implements AcademyRecordPort {
+@@ -2727,16 +2776,16 @@ export class GameSession implements AcademyRecordPort {
          if (!this.isAdultHousehold()) return { ok: false, reason: 'not-eligible' };
          if (!bondAffinityMet(this._bondAffinityOf(generalId), config)) return { ok: false, reason: 'affinity-low' };
-         const hallLevel = options.hallLevel ?? 1;
+         const hallLevel = options.hallLevel ?? this._spouseCapLevel();
 -        if (!this._family.canAddSpouse(config, hallLevel)) return { ok: false, reason: 'cap-reached' };
 +        if (!this._family.canAddSpouse(this._capConfigWithDead(config, hallLevel), hallLevel)) return { ok: false, reason: 'cap-reached' };
          if (rivalOrigin) {
@@ -113,16 +113,16 @@ index bdff36b8..23363003 100644
          return { ok: true, generalId };
      }
  
-@@ -5678,7 +5727,7 @@ export class GameSession implements AcademyRecordPort {
+@@ -5684,7 +5733,7 @@ export class GameSession implements AcademyRecordPort {
  
      /** 配偶名額已滿：提親只能婉拒 */
      public get spouseSlotsFull(): boolean {
--        return !!this._familyConfig && !this._family.canAddSpouse(this._familyConfig, 1);
-+        return !!this._familyConfig && !this._family.canAddSpouse(this._capConfigWithDead(this._familyConfig, 1), 1);
+-        return !!this._familyConfig && !this._family.canAddSpouse(this._familyConfig, this._spouseCapLevel());
++        return !!this._familyConfig && !this._family.canAddSpouse(this._capConfigWithDead(this._familyConfig, this._spouseCapLevel()), this._spouseCapLevel());
      }
  
      public get clanTier(): ClanTier {
-@@ -11558,7 +11607,7 @@ export class GameSession implements AcademyRecordPort {
+@@ -11544,7 +11593,7 @@ export class GameSession implements AcademyRecordPort {
              currentSeason: advance.current.currentSeason,
              isOpeningDone: this._openingPhase === null,
              firstVisitDone: this._matchmakerFirstVisitDone,
@@ -131,7 +131,7 @@ index bdff36b8..23363003 100644
              spouseCap,
              remainingOffers: offer.remaining,
          });
-@@ -14244,7 +14293,7 @@ export class GameSession implements AcademyRecordPort {
+@@ -14209,7 +14258,7 @@ export class GameSession implements AcademyRecordPort {
                  annualIncome: this._yearSilverIncome,
                  prestige: this._clanPrestige,
                  childCount: members.filter((m) => m.kind !== 'spouse').length,
@@ -142,7 +142,7 @@ index bdff36b8..23363003 100644
              context: { lastYearScore: this._lastCeremonyScore?.score ?? null, childInteractions: 0 },
 diff --git a/tests/DeadSpouseSlot.test.ts b/tests/DeadSpouseSlot.test.ts
 new file mode 100644
-index 00000000..839bf39b
+index 00000000..46db01eb
 --- /dev/null
 +++ b/tests/DeadSpouseSlot.test.ts
 @@ -0,0 +1,150 @@

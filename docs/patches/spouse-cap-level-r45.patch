@@ -1,0 +1,141 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 370f8311..ee1c80aa 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -2613,7 +2613,7 @@ export class GameSession implements AcademyRecordPort {
+     /**
+      * 納配偶入名冊（配偶是家眷武將：可出征、派遣、當太守；規格 3.1）。
+      * 先檢查幕府等級的配偶上限與重複，過了才入名冊並寫家族紀錄；失敗不改狀態。
+-     * hallLevel：幕府等級（目前遊戲內尚無此欄位，呼叫端傳入；預設 1）。
++     * hallLevel：配偶上限等級（預設＝領地等級，見 _spouseCapLevel；與滿額判定、導流 spouseCap 同源）。
+      */
+     public enrollSpouse(general: GeneralConfig, options: { hallLevel?: number } = {}): { ok: boolean; reason?: 'no-config' | 'duplicate' | 'cap-reached' | 'not-eligible' } {
+         const config = this._familyConfig;
+@@ -2621,10 +2621,11 @@ export class GameSession implements AcademyRecordPort {
+         if (!isAdultAge(general.age)) return { ok: false, reason: 'not-eligible' };
+         if (this._family.get(general.id) || this._rosterRead().some((g) => g.id === general.id)) return { ok: false, reason: 'duplicate' };
+         if (!this.isAdultHousehold()) return { ok: false, reason: 'not-eligible' };
+-        if (!this._family.canAddSpouse(config, options.hallLevel ?? 1)) return { ok: false, reason: 'cap-reached' };
++        const hallLevel = options.hallLevel ?? this._spouseCapLevel();
++        if (!this._family.canAddSpouse(config, hallLevel)) return { ok: false, reason: 'cap-reached' };
+         this._enrollingSpouse = true;
+         try { this.enrollGenerals([general]); } finally { this._enrollingSpouse = false; }
+-        this._family.addSpouse(general.id, this._clock.state.totalSeasonsElapsed, config, options.hallLevel ?? 1);
++        this._family.addSpouse(general.id, this._clock.state.totalSeasonsElapsed, config, hallLevel);
+         this._noteLifeEvent([general.id], 'married');
+         this._noteWeddingLines([general.id, this._leadGeneralId ?? '']);
+         this.reportYear1Goal({ type: 'spouse-count', count: this._family.spouseCount() });
+@@ -2725,7 +2726,7 @@ export class GameSession implements AcademyRecordPort {
+         if (this._family.get(generalId)) return { ok: false, reason: 'duplicate', generalId };
+         if (!this.isAdultHousehold()) return { ok: false, reason: 'not-eligible' };
+         if (!bondAffinityMet(this._bondAffinityOf(generalId), config)) return { ok: false, reason: 'affinity-low' };
+-        const hallLevel = options.hallLevel ?? 1;
++        const hallLevel = options.hallLevel ?? this._spouseCapLevel();
+         if (!this._family.canAddSpouse(config, hallLevel)) return { ok: false, reason: 'cap-reached' };
+         if (rivalOrigin) {
+             this._enrollingSpouse = true;
+@@ -5676,9 +5677,14 @@ export class GameSession implements AcademyRecordPort {
+         return this.isSpouse(generalId) || this._lifeKin(this._roster.getAll()).spouseOf(generalId).length > 0;
+     }
+ 
++    /** 配偶上限的等級來源（單一來源）：與換季媒人導流的 spouseCap 同用領地等級 */
++    private _spouseCapLevel(): number {
++        return this._territoryLevel;
++    }
++
+     /** 配偶名額已滿：提親只能婉拒 */
+     public get spouseSlotsFull(): boolean {
+-        return !!this._familyConfig && !this._family.canAddSpouse(this._familyConfig, 1);
++        return !!this._familyConfig && !this._family.canAddSpouse(this._familyConfig, this._spouseCapLevel());
+     }
+ 
+     public get clanTier(): ClanTier {
+@@ -11532,7 +11538,7 @@ export class GameSession implements AcademyRecordPort {
+         // 結緣媒人導流判定（PROG-2-9613）：開場教學後首次換季（紅娘叩門）與春季常規求親導流
+         let matchmakerOfferNotice: MatchmakerOfferNotice | undefined;
+         const offer = this.matchmakerOffer();
+-        const spouseCap = this._familyConfig ? spouseCapFor(this._familyConfig, this.territoryLevel) : 2;
++        const spouseCap = this._familyConfig ? spouseCapFor(this._familyConfig, this._spouseCapLevel()) : 2;
+         const mmTrigger = checkMatchmakerTrigger({
+             totalSeasonsElapsed: advance.current.totalSeasonsElapsed,
+             currentSeason: advance.current.currentSeason,
+diff --git a/tests/SpouseCapHallLevel.test.ts b/tests/SpouseCapHallLevel.test.ts
+new file mode 100644
+index 00000000..0dcdf8ba
+--- /dev/null
++++ b/tests/SpouseCapHallLevel.test.ts
+@@ -0,0 +1,74 @@
++/**
++ * SpouseCapHallLevel.test.ts — 配偶上限的等級來源必須一致（R45 spouseSlotsFull 寫死 hallLevel=1）
++ *
++ * 問題：spouseSlotsFull（提親彈窗用）與 enrollSpouse／enrollBondSpouse 的預設都寫死幕府等級 1，
++ * 但換季時媒人導流（spring-visit）的 spouseCap 用領地等級（territoryLevel）。
++ * 領地升到 3 時，導流說還有名額，提親彈窗卻說滿、納配偶也回 cap-reached。
++ */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { spouseCapFor, parseFamilyConfig } from '../assets/scripts/shared/family/FamilyConfig';
++
++const ROOT = join(__dirname, '..');
++const generals = JSON.parse(readFileSync(join(ROOT, 'assets/resources/data/generals.json'), 'utf8')) as GeneralConfig[];
++const readJson = (name: string): unknown => JSON.parse(readFileSync(join(ROOT, `assets/resources/data/${name}.json`), 'utf8'));
++
++async function createTestSession(territoryLevel: number): Promise<GameSession> {
++    const session = new GameSession(5);
++    session.setRosterStore(new InMemoryRosterStore());
++    session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++    session.setAutoSave(false);
++    session.setRandomSource(() => 0.5);
++    session.setGeneralTemplates(generals);
++    session.configureFamily(readJson('family-config') as Record<string, unknown>);
++    session.configureOccupancyMatrix(readJson('occupancy-matrix') as Record<string, unknown>);
++    await session.startNewGameWithStarters(5, generals, {});
++    (session as unknown as { _territoryLevel: number })._territoryLevel = territoryLevel;
++    return session;
++}
++
++/** 依序取未入族、成年的女性武將（每次呼叫取下一位） */
++function adultFemales(session: GameSession): GeneralConfig[] {
++    return generals.filter((g) => g.gender === '女' && (g.age ?? 0) >= 18 && !session.roster.some((r) => r.id === g.id));
++}
++
++export function createSpouseCapHallLevelSuite(): TestSuite {
++    const suite = new TestSuite('SpouseCapHallLevel (配偶上限等級來源一致)');
++
++    suite.test('領地 Lv3（上限 3）、已有 2 位配偶：導流說有名額時，提親彈窗不可說滿，納第三位也要成功', async () => {
++        const session = await createTestSession(3);
++        (session as unknown as { _matchmakerFirstVisitDone: boolean })._matchmakerFirstVisitDone = true;
++        const females = adultFemales(session);
++        assert.isTrue(session.enrollSpouse(females[0]).ok, '前提：第一位配偶納入');
++        assert.isTrue(session.enrollSpouse(females[1]).ok, '前提：第二位配偶納入（上限 Lv1＝2）');
++
++        // 推進到春季，直到導流判定為 spring-visit（spouseCap 取領地等級 3 > 已有 2 位）
++        let spring = false;
++        for (let i = 0; i < 6 && !spring; i++) {
++            const payload = await session.advanceSeason();
++            spring = payload.matchmakerOfferNotice?.promptType === 'spring-visit';
++        }
++        assert.isTrue(spring, '前提：應推進到 spring-visit 導流');
++
++        const cap = spouseCapFor(parseFamilyConfig(readJson('family-config')), session.territoryLevel);
++        assert.equals(3, cap, '前提：領地 Lv3 對應上限 3');
++        assert.isFalse(session.spouseSlotsFull, '導流有名額，提親彈窗不可顯示名額已滿');
++        assert.isTrue(session.enrollSpouse(females[2]).ok, '導流有名額，第三位配偶應納得進');
++    });
++
++    suite.test('領地 Lv1（上限 2）：滿額判定與納配偶一致（既有行為不變）', async () => {
++        const session = await createTestSession(1);
++        const females = adultFemales(session);
++        assert.isTrue(session.enrollSpouse(females[0]).ok);
++        assert.isTrue(session.enrollSpouse(females[1]).ok);
++        assert.isTrue(session.spouseSlotsFull, '上限 2 已滿');
++        assert.equals('cap-reached', session.enrollSpouse(females[2]).reason);
++    });
++
++    return suite;
++}
