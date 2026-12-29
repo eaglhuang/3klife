@@ -1,18 +1,15 @@
-# tab-05 榮譽牆頁（未驗）
+# tab-05 榮譽牆：未驗
 
-- 路徑：大廳 → 武將 → 第二層選單最右邊那顆
-- 兩尺寸：360×800 dpr 2、820×1180 dpr 2
-- 判定：
-  - 360×800：未驗（點「武將」後進到培育院場景，未出現武將第二層）
-  - 820×1180：未驗（點「武將」後展開的是「商城」第二層，未出現武將名冊／戰場）
-- 原因：大廳按鈕點擊落點錯位，點到別的分頁。未取得武將第二層，故未點最右邊那顆，無「能開／沒反應／被鎖」判定。
-- 已做：
-  - 存檔以 IndexedDB 寫入（store kv 為 inline key，寫入格式為 {key, value}）。
-  - 加入「暫緩」事件框排除，未出現該框。
-  - 第 2 輪點「武將名冊」，標籤未出現。
-- console：無 JS 錯誤。有 `ERR_CONNECTION_REFUSED` 資源錯誤一則，與本頁無關；另有 i18n 缺譯 warning 與 WebGL warning。
-- 截圖（目錄 /home/user/cloud-sim-work/ui-audit-tab/honor/）：
-  - 820x1180-step1-roster-menu.png（商城第二層，非武將第二層）
-  - 360x800-step1-roster-menu.png（培育院，非武將第二層）
-- 程式位置：未取得（未點到目標按鈕，未讀到榮譽牆 handler）。
-- 下一步建議：以大廳按鈕實際世界座標換算 CSS 像素重算（現行換算在 360 尺寸下偏移），再點「武將」、「武將名冊」，再點最右鈕。
+進大廳太快點會沒反應且沒提示，約 60 秒後正常（B2 254729a3）。
+
+- 已完成：存檔注入 IndexedDB 3KLifeData/kv（keyPath key，record player.save），重載後標題畫面正常，點「開始遊戲」可進入。
+- 阻塞：進大廳時 `GET http://127.0.0.1:8787/api/v1/auth/guest` 回 ERR_CONNECTION_REFUSED（8787 無服務監聽），畫面停在「正在準備大廳… 0%（0/100）」。
+- 8765（v65）未動。未啟動 8787 服務（不在派工範圍）。
+
+證據：/home/user/cloud-sim-work/ui-audit-tab/honor/blocked-lobby-guest-auth.png
+
+待辦：不再重試（依 T 裁示，見後續）。
+
+## 後續
+
+T 裁示：不再重試；此條依上述結果記錄，平板榮譽牆頁面內容尚未審圖。
