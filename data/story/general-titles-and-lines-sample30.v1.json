@@ -1,5 +1,5 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "generated_at": "2026-12-29",
   "author": "Antigravity",
   "description": "人物頁左側直書「稱號＋姓名」與氣勢台詞（審稿修訂30位＋補呂布＝31位，每人3句≤16字，附史書原話或自擬標註）",
@@ -10,8 +10,8 @@
       "id": "liubei",
       "faction": "蜀",
       "name": "劉備",
-      "title": "昭烈帝",
-      "title_source": "《三國志·先主傳》諡號",
+      "title": "仁德之主",
+      "title_source": "演義與民間通稱",
       "lines": [
         {
           "text": "勿以惡小而為之。",
@@ -63,7 +63,7 @@
       "lines": [
         {
           "text": "玉可碎而不可改其白。",
-          "origin_type": "演義原話",
+          "origin_type": "演義",
           "source": "《三國演義》"
         },
         {
@@ -87,7 +87,7 @@
       "lines": [
         {
           "text": "燕人張翼德在此，誰敢來戰！",
-          "origin_type": "演義原話",
+          "origin_type": "演義",
           "source": "《三國演義》當陽橋（對齊定稿圖）"
         },
         {
@@ -250,8 +250,8 @@
       "id": "caocao",
       "faction": "魏",
       "name": "曹操",
-      "title": "魏武",
-      "title_source": "《三國志·武帝紀》",
+      "title": "亂世奸雄",
+      "title_source": "演義與民間通稱（源自許劭評語化用）",
       "lines": [
         {
           "text": "寧我負人，毋人負我。",
@@ -274,12 +274,12 @@
       "id": "xiahoudun",
       "faction": "魏",
       "name": "夏侯惇",
-      "title": "獨目先鋒",
-      "title_source": "擬",
+      "title": "拔矢啖睛",
+      "title_source": "演義",
       "lines": [
         {
           "text": "父精母血，不可棄也！",
-          "origin_type": "演義原話",
+          "origin_type": "演義",
           "source": "《三國演義》拔矢啖睛"
         },
         {
@@ -735,7 +735,7 @@
       "lines": [
         {
           "text": "大丈夫豈能鬱鬱久居人下！",
-          "origin_type": "演義原話",
+          "origin_type": "演義",
           "source": "《三國演義》"
         },
         {

@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "generated_at": "2026-12-29",
   "author": "Antigravity",
   "description": "人物頁左側直書「稱號＋姓名」與氣勢台詞第二批（前三年最常遇到 60 位 × 3 句＝180 句，每句≤16字，附史書原話或自擬標註）",
@@ -562,8 +562,8 @@
       "id": "caopi",
       "faction": "魏",
       "name": "曹丕",
-      "title": "魏文帝",
-      "title_source": "《三國志·文帝紀》",
+      "title": "五官中郎",
+      "title_source": "《三國志·文帝紀》生前官職",
       "lines": [
         {
           "text": "文章經國之大業，不朽之盛事。",
@@ -831,7 +831,7 @@
       "lines": [
         {
           "text": "身在曹營，終身不設一謀。",
-          "origin_type": "演義原話",
+          "origin_type": "演義",
           "source": "《三國演義》意旨"
         },
         {
@@ -855,8 +855,8 @@
       "lines": [
         {
           "text": "一飯之德必償，睚眥之怨必報。",
-          "origin_type": "史書原話",
-          "source": "《三國志·法正傳》史評自述化"
+          "origin_type": "自擬",
+          "source": "自擬（化用《三國志·法正傳》史評）"
         },
         {
           "text": "定軍山一戰，正是取漢中之機！",
@@ -1090,13 +1090,13 @@
       "id": "liushan",
       "faction": "蜀",
       "name": "劉禪",
-      "title": "安樂後主",
+      "title": "蜀漢後主",
       "title_source": "《三國志·後主傳》",
       "lines": [
         {
           "text": "政由葛氏，祭則寡人。",
-          "origin_type": "史書原話",
-          "source": "《三國志·後主傳》史事化"
+          "origin_type": "自擬",
+          "source": "自擬（化用《三國志·後主傳》史事）"
         },
         {
           "text": "百姓能安居樂業，便是最好的。",
@@ -1354,8 +1354,8 @@
       "id": "dingfeng",
       "faction": "吳",
       "name": "丁奉",
-      "title": "雪中奮短兵",
-      "title_source": "《三國志·丁奉傳》東興之戰",
+      "title": "短兵突將",
+      "title_source": "《三國志·丁奉傳》雪中奮短兵",
       "lines": [
         {
           "text": "大雪紛飛，正宜短兵突襲！",
@@ -1426,8 +1426,8 @@
       "id": "bulianshi",
       "faction": "吳",
       "name": "步練師",
-      "title": "無冕皇后",
-      "title_source": "《三國志·步夫人傳》追諡皇后",
+      "title": "吳宮賢淑",
+      "title_source": "擬（《三國志·步夫人傳》）",
       "lines": [
         {
           "text": "溫厚待人，後宮和睦則國安。",
