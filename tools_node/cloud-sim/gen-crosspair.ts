@@ -8,7 +8,6 @@
  *   同上，--phase=B --seed=2 --name=xp-B
  * 只寫樣本，不做判定；做不到的欄位（官職、坐騎、打探、活教官、升級城）本腳本不寫，不偽造。
  */
-
 // 十年長跑：走 ServiceLoader＋GameSession 正式組裝與大廳換季順序（LobbyScene._advanceSeasonWithSalaries）
 const path = require('path'), fs = require('fs'); const repo = process.cwd(); const A = path.join(repo, 'assets/scripts');
 const arg = (k: string, d: string) => (process.argv.find((x: string) => x.startsWith('--' + k + '=')) || '=' + d).split('=').slice(1).join('=');
@@ -33,7 +32,14 @@ const { LocalGachaService } = require(A + '/core/services/LocalGachaService'); c
 const { MemoryStorageAdapter } = require(A + '/core/storage/MemoryStorageAdapter');
 const { parseSeasonPayrollConfig } = require(A + '/core/economy/SeasonPayrollRule'); const { DOMESTIC_TASK_IDS } = require(A + '/core/systems/DomesticTasks');
 const { isYearEndDefenseDue } = require(A + '/core/systems/YearEndDefense');
+if (process.argv.includes('--fast')) { const L = require(A + '/core/systems/LifespanSave'), J = require(A + '/core/systems/JournalLog'); L.normalizeJournalEntries = (raw: any) => { const ids = new Set(), o: any[] = []; if (!Array.isArray(raw)) return o; for (const x of raw) { if (!x || typeof x !== 'object' || ids.has(x.entryId)) continue; const r = J.appendJournalEntry({ entries: [] }, x); if (r.ok) { ids.add(x.entryId); o.push(r.state.entries[0]); } } return o; }; if (L.normalizeJournalEntries.length !== 1) throw 0; }
 const json = (p: string) => JSON.parse(fs.readFileSync(path.join(repo, 'assets/resources', p + '.json'), 'utf8'));
+const actErr: Record<string, number> = {}; const actOk: Record<string, number> = {};
+const actMs: Record<string, number> = {};
+const act = async (name: string, f: () => any) => { const q0 = performance.now(); try { const r = await f(); if (r && r.ok === false) { const k = name + ':拒 ' + (r.reason ?? r.code ?? ''); actErr[k] = (actErr[k] || 0) + 1; } else if (r !== undefined && r !== null && r !== false) actOk[name] = (actOk[name] || 0) + 1; return r; } catch (e) { const k = name + ':例外 ' + (e as Error).message.slice(0, 120) + ' @' + String((e as Error).stack).split('\n')[1]?.trim().slice(0, 140); actErr[k] = (actErr[k] || 0) + 1; } finally { actMs[name] = (actMs[name] || 0) + performance.now() - q0; } };
+const bad: string[] = [];
+const allowNeg = /delta|mod|offset|relation|affinity|favor|diplom|opinion|penalty|change|seed|state$|valence|birthSeason|lastPraiseSeason|patSeason|admission\.season/i;
+function scan(o: any, p: string, season: number) { if (typeof o === 'number') { if (!Number.isFinite(o)) bad.push(`S${season} 非有限 ${p}=${o}`); else if (o < 0 && !allowNeg.test(p)) bad.push(`S${season} 負數 ${p}=${o}`); } else if (o && typeof o === 'object') for (const k of Object.keys(o)) scan(o[k], p + '.' + k, season); else if (typeof o === 'string' && /\bNaN\b|undefined|\[object Object\]/.test(o)) bad.push(`S${season} 壞字串 ${p}=${o.slice(0, 80)}`); }
 
 (async () => {
   const phase = arg('phase', 'A'); const name = arg('name', phase === 'A' ? 'xp-A' : 'xp-B');
