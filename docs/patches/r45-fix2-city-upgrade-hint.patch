@@ -1,0 +1,82 @@
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index a00d21c3c..e70618976 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -275,6 +275,7 @@ import { skipRecruitIntros, startFunLobbyDirector, tellRecruitIntro } from '../f
+ import { SeasonNewsPopup, type SeasonNewsView } from '../components/SeasonNewsPopup';
+ import { settleEntrustedChild } from './lobby/FirstYearEntrust';
+ import { LobbyEventModals } from './lobby/LobbyEventModals';
++import { announceCityUpgradeFailure } from './lobby/LobbyCityUpgradeHint';
+ import { SeasonPopupSkipButton } from '../components/SeasonPopupSkipButton';
+ import { AUTO_POPUP_CAP, AutoPopupRun, SeasonPopupQueue, YEAR_CHANGE_POPUP_CAP, type AutoPopupStep, canOfferSkipAll, planSeasonFrontPopups, type SeasonPopupKind } from '../../core/systems/SeasonPopupQueue';
+ import {
+@@ -7782,7 +7783,9 @@ export class LobbyScene extends Component {
+     /** 劇情卡的「升級」：升完存檔，接著出升級那張卡 */
+     private async _upgradeStoryCity(cityId: string): Promise<void> {
+         const session = services().session;
+-        if (!session.applyCityUpgrade(cityId).ok) return;
++        const result = session.applyCityUpgrade(cityId);
++        // 失敗跳一句原因（經驗／產業值不足、未選大城類型、不是玩家的城），免得玩家以為沒反應
++        if (!result.ok) { announceCityUpgradeFailure(result, (message) => this._showToast(message), (key, zhTW) => services().i18n.tr(key, zhTW)); return; }
+         if (session.hasSaveService) await session.save();
+         if (this.node?.isValid) this._eventModals.story(session.pendingSeasonStories());
+     }
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyCityUpgradeHint.ts b/assets/scripts/ui/scenes/lobby/LobbyCityUpgradeHint.ts
+new file mode 100644
+index 000000000..bb97ccbd9
+--- /dev/null
++++ b/assets/scripts/ui/scenes/lobby/LobbyCityUpgradeHint.ts
+@@ -0,0 +1,38 @@
++/**
++ * 大廳城池升級失敗的原因提示（純函式，不碰 cc 節點）
++ *
++ * 只對玩家會遇到、可以處理的失敗跳字：經驗不足、產業值不足、未選大城類型、不是玩家的城。
++ * 功能未開（flag_off）與已是都城（max_tier）是正常不可用狀態，不跳。
++ */
++import type { CityUpgradeFailCode, CityUpgradeResult } from '../../../core/systems/CityContract';
++
++export interface CityUpgradeHintText {
++    readonly key: string;
++    readonly zhTW: string;
++}
++
++const HINTS: Partial<Record<CityUpgradeFailCode, CityUpgradeHintText>> = {
++    exp: { key: 'ui.lobby.toast.city_upgrade_exp_r45', zhTW: '城市經驗還不夠，還不能升級' },
++    item: { key: 'ui.lobby.toast.city_upgrade_item_r45', zhTW: '產業值還不夠，還不能升級' },
++    large_type_not_chosen: { key: 'ui.lobby.toast.city_upgrade_large_type_r45', zhTW: '這座大城還沒選定發展類型，暫時不能升級' },
++    not_player_city: { key: 'ui.lobby.toast.city_upgrade_not_player_r45', zhTW: '這座城已不在你手上，不能升級' },
++};
++
++/** 失敗結果要跳的原因文字；不該跳（成功、功能未開、已是都城、無代碼）回 null */
++export function cityUpgradeFailHint(result: CityUpgradeResult): CityUpgradeHintText | null {
++    if (result.ok) return null;
++    if (!result.code) return null;
++    return HINTS[result.code] ?? null;
++}
++
++/** 失敗時經 announce 跳原因；回傳是否有跳字 */
++export function announceCityUpgradeFailure(
++    result: CityUpgradeResult,
++    announce: (message: string) => void,
++    tr: (key: string, zhTW: string) => string,
++): boolean {
++    const hint = cityUpgradeFailHint(result);
++    if (!hint) return false;
++    announce(tr(hint.key, hint.zhTW));
++    return true;
++}
+diff --git a/i18n-requests/PROG-r45-city-upgrade.json b/i18n-requests/PROG-r45-city-upgrade.json
+new file mode 100644
+index 000000000..ccb0c6d73
+--- /dev/null
++++ b/i18n-requests/PROG-r45-city-upgrade.json
+@@ -0,0 +1,9 @@
++{
++  "task": "PROG-r45-city-upgrade",
++  "requests": [
++    { "key": "ui.lobby.toast.city_upgrade_exp_r45", "zhTW": "城市經驗還不夠，還不能升級", "screen": "大廳劇情卡（城池升級）", "maxWidth": 320, "note": "升級缺城市經驗，跳字說明原因" },
++    { "key": "ui.lobby.toast.city_upgrade_item_r45", "zhTW": "產業值還不夠，還不能升級", "screen": "大廳劇情卡（城池升級）", "maxWidth": 320, "note": "升級缺產業值，跳字說明原因" },
++    { "key": "ui.lobby.toast.city_upgrade_large_type_r45", "zhTW": "這座大城還沒選定發展類型，暫時不能升級", "screen": "大廳劇情卡（城池升級）", "maxWidth": 320, "note": "大城升級尚未選類型，跳字說明原因" },
++    { "key": "ui.lobby.toast.city_upgrade_not_player_r45", "zhTW": "這座城已不在你手上，不能升級", "screen": "大廳劇情卡（城池升級）", "maxWidth": 320, "note": "卡片上的城已不是玩家的城，跳字說明原因" }
++  ]
++}

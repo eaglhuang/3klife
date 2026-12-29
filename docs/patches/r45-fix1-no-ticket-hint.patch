@@ -1,0 +1,13 @@
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index a00d21c3c..4da01db35 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -5366,6 +5366,8 @@ export class LobbyScene extends Component {
+         const result = await services().session.hireTrialMercenary(`merc-${Date.now()}-${template.id}`, template);
+         // 未成年（含年齡不明）被擋：跳一句原因，免得玩家以為沒反應
+         if (!result.ok && result.reason === 'underage') this._showToast(services().i18n.tr(MERCENARY_UNDERAGE_KEY, MERCENARY_UNDERAGE_TEXT));
++        // 沒有試用券被擋：沿用面板既有鍵 oath.noteNoTicket，跳一句原因
++        if (!result.ok && result.reason === 'no-ticket') this._showToast(services().i18n.tr('oath.noteNoTicket', '試用券不足'));
+         return result.ok ? template.name : null;
+     }
+ 
