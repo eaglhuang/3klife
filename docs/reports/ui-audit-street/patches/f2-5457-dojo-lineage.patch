@@ -1,0 +1,234 @@
+diff --git a/assets/scripts/ui/components/lineage/LineageTreeCellLayout.ts b/assets/scripts/ui/components/lineage/LineageTreeCellLayout.ts
+index 3acab8b95..6a40c301a 100644
+--- a/assets/scripts/ui/components/lineage/LineageTreeCellLayout.ts
++++ b/assets/scripts/ui/components/lineage/LineageTreeCellLayout.ts
+@@ -69,2 +69,7 @@ export interface LineagePageMetrics {
+ 
++/** 直拿一排四格的寬（佔宿主寬）：留出外框邊距後四格仍不互蓋 */
++export const LINEAGE_PORTRAIT_CELL_W_FRAC = 0.22;
++/** 卡緣離外框的最小距離（設計像素）；傳承頁卡片中心會被夾回這條邊界內 */
++export const LINEAGE_CARD_EDGE_PAD = 12;
++
+ /** 直拿的最低字級（360 寬手機上 40 設計單位約 13～14px） */
+@@ -91,3 +96,3 @@ export function lineagePageMetrics(width: number, height: number, findRow = fals
+             pagerH: 180 * k,
+-            cell: { width: width * 0.232, height: Math.min(340, bodyH * 0.2), nameFont: 56, subFont: LINEAGE_PORTRAIT_MIN_FONT },
++            cell: { width: width * LINEAGE_PORTRAIT_CELL_W_FRAC, height: Math.min(340, bodyH * 0.2), nameFont: 56, subFont: LINEAGE_PORTRAIT_MIN_FONT },
+         };
+@@ -148 +153,43 @@ export function lineageHouseRows(
+ }
++
++/** 卡片中心夾回外框邊距內（卡不貼框）；卡比可用寬還寬時置中。 */
++export function lineageClampCardCenter(x: number, y: number, width: number, height: number, hostWidth: number, hostHeight: number): { x: number; y: number } {
++    const clamp = (v: number, size: number, span: number): number => {
++        const lo = -span / 2 + LINEAGE_CARD_EDGE_PAD + size / 2;
++        const hi = span / 2 - LINEAGE_CARD_EDGE_PAD - size / 2;
++        return lo > hi ? 0 : Math.min(hi, Math.max(lo, v));
++    };
++    return { x: clamp(x, width, hostWidth), y: clamp(y, height, hostHeight) };
++}
++
++/** 一張卡裡頭像與三行字的位置（卡中心為原點）；寬不小於高為橫式（頭像在左），否則直式（頭像在上）。 */
++export interface LineageCardArtLayout {
++    size: number;
++    avatarX: number;
++    avatarY: number;
++    textX: number;
++    textY: number;
++    textW: number;
++    textH: number;
++}
++
++export function lineageCardArtLayout(width: number, height: number): LineageCardArtLayout {
++    const pad = Math.min(width, height) * 0.06;
++    if (width >= height) {
++        const size = Math.max(0, Math.min(height - 2 * pad, width * 0.4));
++        const textL = -width / 2 + 2 * pad + size;
++        const textR = width / 2 - pad;
++        return {
++            size, avatarX: -width / 2 + pad + size / 2, avatarY: 0,
++            textX: (textL + textR) / 2, textY: 0, textW: Math.max(0, textR - textL), textH: Math.max(0, height - 2 * pad),
++        };
++    }
++    const size = Math.max(0, Math.min(width - 2 * pad, (height - 2 * pad) * 0.5));
++    const avatarY = height / 2 - pad - size / 2;
++    const textTop = height / 2 - 2 * pad - size;
++    const textBottom = -height / 2 + pad;
++    return {
++        size, avatarX: 0, avatarY,
++        textX: 0, textY: (textTop + textBottom) / 2, textW: Math.max(0, width - 2 * pad), textH: Math.max(0, textTop - textBottom),
++    };
++}
+diff --git a/assets/scripts/ui/components/lineage/LineageTreePageView.ts b/assets/scripts/ui/components/lineage/LineageTreePageView.ts
+index c23369a69..d5ae22e71 100644
+--- a/assets/scripts/ui/components/lineage/LineageTreePageView.ts
++++ b/assets/scripts/ui/components/lineage/LineageTreePageView.ts
+@@ -7,8 +7,11 @@
+  * 版面用宿主尺寸的錨點比例換算，不寫死橫式座標。性別框色：女粉紅、男淺藍。
+- * 頭像不在本檔載入（不新增圖檔）；缺頭像時格內只顯示名字。
++ * 頭像：有人的格放共用武將圖（GeneralArtView，缺圖自動回剪影＋名字）；未知格放未知剪影。卡片中心夾回外框邊距內。
+  */
+-import { Color, Graphics, Label, Node, UITransform } from 'cc';
++import { Color, Graphics, Label, Node, Sprite, UITransform } from 'cc';
+ import type { LineageTreeCell, LineageTreePageViewModel, LineageTreeText } from '../../../core/systems/LineageTreePageModel';
+ import { lifeColor } from '../../life/cocos/LifeLayerUi';
+-import { lineageCellCenter, lineageCellSize, type LineageCellSize } from './LineageTreeCellLayout';
++import { lineageCardArtLayout, lineageCellCenter, lineageCellSize, lineageClampCardCenter, type LineageCellSize } from './LineageTreeCellLayout';
++import { avatarPlaceholderPath } from '../../../core/systems/GeneralArtPaths';
++import { services } from '../../../core/managers/ServiceLoader';
++import { GeneralArtView } from '../GeneralArtView';
+ import { resolveMaterialScope, type MaterialKind } from '../../core/MaterialPlateLogic';
+@@ -96,2 +99,4 @@ export interface LineageCardContent {
+     summary: string;
++    /** 頭像：有 id 放共用武將圖；id 為 null（未知格）放性別未知剪影。沒有此欄位則不畫頭像（道場卡）。 */
++    art?: { id: string | null; gender: 'male' | 'female' };
+ }
+@@ -102,2 +107,3 @@ export function paintLineageCard(root: Node, nodeName: string, content: LineageC
+     const cellNode = addLineageNode(root, nodeName, x, y, width, height);
++    if (content.art) return paintArtCard(root, cellNode, content, size, content.art);
+     const frameColor = content.empty ? FRAME_EMPTY : content.gender === 'female' ? FRAME_FEMALE : FRAME_MALE;
+@@ -124,2 +130,38 @@ export function paintLineageCard(root: Node, nodeName: string, content: LineageC
+ 
++/** 有頭像的卡：頭像在左（橫卡）或上（直卡），三行字在剩下的區域。 */
++function paintArtCard(root: Node, cellNode: Node, content: LineageCardContent, size: LineageCellSize, art: NonNullable<LineageCardContent['art']>): Node {
++    const { width, height, nameFont, subFont } = size;
++    const frame = addLineageNode(cellNode, 'Frame', 0, 0, width, height);
++    const titan = resolveMaterialScope(root) === 'titan';
++    const frameColor = content.empty ? FRAME_EMPTY : content.gender === 'female' ? FRAME_FEMALE : FRAME_MALE;
++    drawLineageFrame(frame, width, height, titan ? CLEAR : content.empty ? EMPTY_FILL : CELL_FILL, frameColor);
++
++    const lay = lineageCardArtLayout(width, height);
++    const avatar = addLineageNode(cellNode, 'Art', lay.avatarX, lay.avatarY, lay.size, lay.size);
++    paintAvatar(avatar, art);
++
++    const rowH = lay.textH / 3;
++    const name = lineageLabel(cellNode, 'Name', lay.textX, lay.textY + rowH, lay.textW, rowH, nameFont, content.empty ? TEXT_EMPTY : TEXT_MAIN);
++    name.string = content.empty ? '' : content.name;
++    const title = lineageLabel(cellNode, 'Title', lay.textX, lay.textY, lay.textW, rowH, subFont, TEXT_TITLE);
++    title.string = content.title;
++    const summary = lineageLabel(cellNode, 'Summary', lay.textX, lay.textY - rowH, lay.textW, rowH, subFont, content.empty ? TEXT_EMPTY : TEXT_SUB);
++    summary.string = content.summary;
++    dressLineageTitan(cellNode, 'plate', ['Frame']);
++    return cellNode;
++}
++
++/** 頭像：有 id 走共用讀取器；無 id 放未知剪影（依性別挑男女版）。 */
++function paintAvatar(avatar: Node, art: NonNullable<LineageCardContent['art']>): void {
++    if (art.id) {
++        const view = avatar.getComponent(GeneralArtView) ?? avatar.addComponent(GeneralArtView);
++        void view.show(art.id, 'avatar');
++        return;
++    }
++    const sprite = avatar.getComponent(Sprite) ?? avatar.addComponent(Sprite);
++    void services().resource.loadSpriteFrame(avatarPlaceholderPath(art.gender)).then((frame) => {
++        if (frame && avatar.isValid) sprite.spriteFrame = frame;
++    }).catch(() => undefined);
++}
++
+ /** 傳承頁的一格 → 卡片內容。 */
+@@ -132,2 +174,3 @@ function paintCell(root: Node, cell: LineageTreeCell, x: number, y: number, size
+         summary: formatLineageText(cell.summary, translate),
++        art: { id: cell.id, gender: cell.gender },
+     }, x, y, size);
+@@ -146,3 +189,4 @@ export function paintLineageTreePage(host: Node, vm: LineageTreePageViewModel, t
+     for (const cell of vm.cells) {
+-        const { x, y } = lineageCellCenter(cell.xFrac, cell.yFrac, hostW, hostH, layout?.reserve);
++        const raw = lineageCellCenter(cell.xFrac, cell.yFrac, hostW, hostH, layout?.reserve);
++        const { x, y } = lineageClampCardCenter(raw.x, raw.y, size.width, size.height, hostW, hostH);
+         paintCell(root, cell, x, y, size, translate);
+diff --git a/tests/LineageTreeFaces5457.test.ts b/tests/LineageTreeFaces5457.test.ts
+new file mode 100644
+index 000000000..a1e00dc4a
+--- /dev/null
++++ b/tests/LineageTreeFaces5457.test.ts
+@@ -0,0 +1,90 @@
++/**
++ * LineageTreeFaces5457.test.ts — 傳承頁 7 格有頭像、未知格放剪影、卡片與外框留邊（issue 5457）
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { buildLineageTreePageViewModel } from '../assets/scripts/core/systems/LineageTreePageModel';
++import {
++    LINEAGE_CARD_EDGE_PAD, lineageCardArtLayout, lineageCellCenter, lineageCellSize, lineageClampCardCenter, lineagePageMetrics,
++} from '../assets/scripts/ui/components/lineage/LineageTreeCellLayout';
++import { TestSuite, assert } from './TestRunner';
++
++const read = (rel: string): string => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
++
++/** 宿主：橫 1280×720、直 390×844（遊戲設計尺寸）；傳承頁本體高 = 整頁高 − 分頁列 − 頁尾 */
++const HOSTS: ReadonlyArray<{ name: string; w: number; h: number }> = [
++    { name: '橫 1280×720', w: 1280, h: 720 },
++    { name: '直 390×844', w: 390, h: 844 },
++];
++
++function fullPage() {
++    return buildLineageTreePageViewModel({
++        self: { id: 's', name: '趙雲' },
++        mentors: [
++            { id: 'm1', name: '甲', predecessors: [{ id: 'p1', name: 'a' }, { id: 'p2', name: 'b' }] as const },
++            { id: 'm2', name: '乙', predecessors: [{ id: 'p3', name: 'c' }, { id: 'p4', name: 'd' }] as const },
++        ] as const,
++    });
++}
++
++export function createLineageTreeFaces5457Suite(): TestSuite {
++    const suite = new TestSuite('LineageTreeFaces5457');
++
++    suite.test('卡片有頭像：橫式頭像在左、文字在右，兩者不重疊且都在卡內', () => {
++        const w = 230, h = 120;
++        const lay = lineageCardArtLayout(w, h);
++        const artL = lay.avatarX - lay.size / 2, artR = lay.avatarX + lay.size / 2;
++        const textL = lay.textX - lay.textW / 2, textR = lay.textX + lay.textW / 2;
++        assert.isTrue(artL >= -w / 2 + LINEAGE_CARD_EDGE_PAD / 4, '頭像貼到左框');
++        assert.isTrue(artR <= textL, '頭像與文字重疊');
++        assert.isTrue(textR <= w / 2, '文字出框');
++        assert.isTrue(lay.size <= h, '頭像高於卡');
++    });
++
++    suite.test('卡片有頭像：直式（窄卡）頭像在上、文字在下，不重疊且在卡內', () => {
++        const w = 90, h = 200;
++        const lay = lineageCardArtLayout(w, h);
++        const artBottom = lay.avatarY - lay.size / 2;
++        const textTop = lay.textY + lay.textH / 2;
++        const textBottom = lay.textY - lay.textH / 2;
++        assert.isTrue(lay.avatarY + lay.size / 2 <= h / 2, '頭像出上框');
++        assert.isTrue(textTop <= artBottom, '頭像與文字重疊');
++        assert.isTrue(textBottom >= -h / 2, '文字出下框');
++        assert.isTrue(lay.size <= w, '頭像寬於卡');
++    });
++
++    suite.test('七格卡片與外框留邊：兩種宿主下中心被夾回，卡緣離外框至少 LINEAGE_CARD_EDGE_PAD', () => {
++        for (const host of HOSTS) {
++            const m = lineagePageMetrics(host.w, host.h);
++            const bodyH = host.h - m.tabH - m.footerH;
++            const size = lineageCellSize(host.w, bodyH);
++            const cell = { width: m.cell.width, height: m.cell.height };
++            for (const c of fullPage().cells) {
++                const raw = lineageCellCenter(c.xFrac, c.yFrac, host.w, bodyH, m.reserve);
++                const p = lineageClampCardCenter(raw.x, raw.y, cell.width, cell.height, host.w, bodyH);
++                const right = p.x + cell.width / 2, left = p.x - cell.width / 2;
++                const top = p.y + cell.height / 2, bottom = p.y - cell.height / 2;
++                assert.isTrue(right <= host.w / 2 - LINEAGE_CARD_EDGE_PAD + 1e-6, `${host.name} 第 ${c.slot} 格右緣貼框`);
++                assert.isTrue(left >= -host.w / 2 + LINEAGE_CARD_EDGE_PAD - 1e-6, `${host.name} 第 ${c.slot} 格左緣貼框`);
++                assert.isTrue(top <= bodyH / 2 - LINEAGE_CARD_EDGE_PAD + 1e-6, `${host.name} 第 ${c.slot} 格上緣貼框`);
++                assert.isTrue(bottom >= -bodyH / 2 + LINEAGE_CARD_EDGE_PAD - 1e-6, `${host.name} 第 ${c.slot} 格下緣貼框`);
++                assert.isTrue(size.width > 0);
++            }
++        }
++    });
++
++    suite.test('夾回不改變已在框內的卡（中央的本人格位置不動）', () => {
++        const p = lineageClampCardCenter(0, 100, 100, 80, 1000, 800);
++        assert.equals(0, p.x);
++        assert.equals(100, p.y);
++    });
++
++    suite.test('傳承頁畫卡時會放頭像：自己與傳承師用共用讀取器，未知格用未知剪影素材', () => {
++        const src = read('assets/scripts/ui/components/lineage/LineageTreePageView.ts');
++        assert.isFalse(src.includes('頭像不在本檔載入'), '舊註解仍說不放頭像');
++        assert.isTrue(src.includes('GeneralArtView'), '沒有接共用武將圖元件');
++        assert.isTrue(src.includes('avatarPlaceholderPath'), '未知格沒有用未知剪影路徑');
++    });
++
++    return suite;
++}
