@@ -1,54 +1,51 @@
 {
-  "version": "1.0",
-  "status": "sample-for-review",
+  "version": "1.1",
+  "status": "revised-sample-for-review",
   "generated_at": "2026-12-30",
   "author": "Antigravity",
-  "description": "紅顏書信主題表（5 位滿 18 歲樣本：黃月英、甄姬、貂蟬、蔡文姬、步練師；每人 5 關係階段 × 6 主題＝30 題，共 150 題）",
-  "age_policy": "strictly_18_plus_only",
+  "revision_notes": "依總PM 2026-12-30 01:59 審稿修訂：重寫 5 位之 Stage 4（信賴親近）與 Stage 5（知己深契），徹底區分五種性格反應；同一階段任兩人不共用句型；每人每階段至少 1/3（2/6）主題來自自身興趣與生活；態度越差字數越少；Stage 4～5 全面標註 minAge: 18；附 3 封完整書信樣本（80～150 字）。",
+  "age_policy": "stage_4_and_5_require_minAge_18",
   "content_policy": "no_explicit_content",
   "relationship_stages": [
     {
       "stage": 1,
       "key": "cold",
       "name": "冷淡疏離",
-      "focus": "self_interest",
-      "opening_line_max_chars": 24
+      "opening_line_max_chars": 22
     },
     {
       "stage": 2,
       "key": "acquaintance",
       "name": "初識客套",
-      "focus": "self_interest",
-      "opening_line_max_chars": 30
+      "opening_line_max_chars": 28
     },
     {
       "stage": 3,
       "key": "friendly",
       "name": "熟稔友善",
-      "focus": "balanced",
-      "opening_line_max_chars": 36
+      "opening_line_max_chars": 34
     },
     {
       "stage": 4,
       "key": "trusted",
       "name": "信賴親近",
-      "focus": "player_centered",
-      "opening_line_max_chars": 40
+      "opening_line_max_chars": 40,
+      "minAge": 18
     },
     {
       "stage": 5,
       "key": "devoted",
       "name": "知己深契",
-      "focus": "player_centered",
-      "opening_line_max_chars": 42
+      "opening_line_max_chars": 44,
+      "minAge": 18
     }
   ],
   "characters": [
     {
       "id": "huang_yueying",
       "name": "黃月英",
-      "age_note": "滿 18 歲（荊州名門才女）",
-      "personality": "務實好奇、專注木工機關與農具改良，說話直率有條理，不拐彎抹角",
+      "age_note": "開局約 15 歲同窗（僅友誼書信）；Stage 4～5 標註 minAge: 18",
+      "personality": "務實好奇、專注木工機關與農具改良，說話直率有條理，關心人靠動手做東西不說軟話",
       "interests": [
         "木工機關",
         "水車農具",
@@ -60,8 +57,8 @@
     {
       "id": "zhen_ji",
       "name": "甄姬",
-      "age_note": "滿 18 歲（河北中山世家才女）",
-      "personality": "端莊清雅、善詩賦與觀人微末，外柔內剛、言辭有分寸，重禮數與真心",
+      "age_note": "滿 18 歲（河北中山世家才女）；Stage 4～5 標註 minAge: 18",
+      "personality": "端莊清雅、善詩賦與觀人微末，外柔內剛；越在乎越講分寸，氣急時反而語氣變冷",
       "interests": [
         "詩賦詞章",
         "古琴音律",
@@ -73,8 +70,8 @@
     {
       "id": "diao_chan",
       "name": "貂蟬",
-      "age_note": "滿 18 歲（長安名伶／義女）",
-      "personality": "機敏善察、通音律舞樂與朝堂風聲，心思細膩、懂得進退，真情不輕易示人",
+      "age_note": "滿 18 歲（長安名伶／義女）；Stage 4～5 標註 minAge: 18",
+      "personality": "機敏善察、通音律舞樂與朝堂風聲，心思細膩、越擔心越愛拿玩笑遮掩",
       "interests": [
         "樂舞排練",
         "朝堂風聲",
@@ -86,8 +83,8 @@
     {
       "id": "cai_wenji",
       "name": "蔡文姬",
-      "age_note": "滿 18 歲（陳留名門才女）",
-      "personality": "博學溫潤、精通古籍音律與焦尾琴，感性細膩、珍視文化傳承與知音難覓",
+      "age_note": "開局約 15 歲同窗（僅友誼書信）；Stage 4～5 標註 minAge: 18",
+      "personality": "博學溫潤、精古籍音律與焦尾琴，感性真摯；勸人慣引經史古訓，重知音之情",
       "interests": [
         "校勘古籍",
         "焦尾古琴",
@@ -99,8 +96,8 @@
     {
       "id": "bu_lianshi",
       "name": "步練師",
-      "age_note": "滿 18 歲（江東臨淮名門）",
-      "personality": "溫婉大度、不爭不妒、善理內務與照料茶藥，處事周全體貼，令人如沐春風",
+      "age_note": "滿 18 歲（江東臨淮名門）；Stage 4～5 標註 minAge: 18",
+      "personality": "溫婉大度、不爭不妒、善理內務與茶藥養生，表達關懷務實細膩、條理分明",
       "interests": [
         "茶道養生",
         "針黹刺繡",
@@ -112,6 +109,7 @@
   ],
   "total_characters": 5,
   "total_topics": 150,
+  "total_full_letter_samples": 3,
   "items": [
     {
       "topic_id": "huang_yueying_s1_t1",
@@ -120,10 +118,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "久未回信",
       "topic_title": "自製木榫卡關",
-      "opening_line": "最近在削一組新木榫，沒空多聊，有事直說。"
+      "opening_line": "正削新木榫，沒空多聊。"
     },
     {
       "topic_id": "huang_yueying_s1_t2",
@@ -132,10 +130,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "普通公務往來",
       "topic_title": "修繕水車齒輪",
-      "opening_line": "城南水車的木齒我畫好了，圖紙放案上。"
+      "opening_line": "水車圖紙畫好了，放案上。"
     },
     {
       "topic_id": "huang_yueying_s1_t3",
@@ -144,10 +142,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "送了不合心意之禮",
       "topic_title": "婉拒無用擺件",
-      "opening_line": "那件玉擺件太佔地方，我正忙著校尺，先收著吧。"
+      "opening_line": "玉擺件太佔位，先收著吧。"
     },
     {
       "topic_id": "huang_yueying_s1_t4",
@@ -156,10 +154,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "前次對話冷場",
       "topic_title": "翻閱舊農書",
-      "opening_line": "翻到一本舊農書的灌田法，寫完這頁再說。"
+      "opening_line": "正抄灌田法，寫完再說。"
     },
     {
       "topic_id": "huang_yueying_s1_t5",
@@ -168,10 +166,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "偶遇街市擦肩",
       "topic_title": "採買桐油木材",
-      "opening_line": "剛去木行挑了批硬木，今日手頭很緊。"
+      "opening_line": "剛挑完硬木，今日手緊。"
     },
     {
       "topic_id": "huang_yueying_s1_t6",
@@ -180,10 +178,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "聽聞玩家小挫",
       "topic_title": "只談自家工坊",
-      "opening_line": "工坊漏雨正要補瓦，外頭的事我管不著。"
+      "opening_line": "工坊漏雨要補，外事不管。"
     },
     {
       "topic_id": "huang_yueying_s2_t1",
@@ -192,10 +190,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "剛贈送合適工具",
       "topic_title": "試用新木工鑿",
-      "opening_line": "你送的那套鐵鑿挺順手，今日削了三個軸心。"
+      "opening_line": "新鐵鑿挺順手，今日削了三個軸心。"
     },
     {
       "topic_id": "huang_yueying_s2_t2",
@@ -204,10 +202,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "shared",
       "recent_interaction": "請教農具改良",
       "topic_title": "回覆水車圖說",
-      "opening_line": "你要問的翻車圖樣，我標了三處受力點在裡頭。"
+      "opening_line": "翻車圖樣標了三處受力點，你看看。"
     },
     {
       "topic_id": "huang_yueying_s2_t3",
@@ -216,10 +214,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "共同巡視工坊",
       "topic_title": "整理工坊清單",
-      "opening_line": "昨日看過工坊的木料，我列了份堪用的清單。"
+      "opening_line": "昨日看過的木料，我列了堪用清單。"
     },
     {
       "topic_id": "huang_yueying_s2_t4",
@@ -228,10 +226,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "shared",
       "recent_interaction": "剛打完小勝仗",
       "topic_title": "客套祝賀與測距",
-      "opening_line": "聽說城外捷報傳來了，順手把測距規也校好了。"
+      "opening_line": "捷報傳來了，我也順手校好測距規。"
     },
     {
       "topic_id": "huang_yueying_s2_t5",
@@ -240,10 +238,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "久違互通書信",
       "topic_title": "分享新得圖譜",
-      "opening_line": "近來收了卷古算圖譜，你若有空也可翻翻看。"
+      "opening_line": "收了卷古算圖譜，有空可翻翻。"
     },
     {
       "topic_id": "huang_yueying_s2_t6",
@@ -252,10 +250,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "市集同路同行",
       "topic_title": "討論市集鐵器",
-      "opening_line": "昨日市集那家鐵匠打的鐵釘，倒比官造的結實。"
+      "opening_line": "市集那家鐵匠打的釘子比官造結實。"
     },
     {
       "topic_id": "huang_yueying_s3_t1",
@@ -264,10 +262,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "self_life",
       "recent_interaction": "剛贈送珍稀木料",
       "topic_title": "邀約共試新機關",
-      "opening_line": "你尋來的楠木真不錯，有空來看看我新裝的連弩架？"
+      "opening_line": "楠木質地極好，有空來試我新裝的連弩架？"
     },
     {
       "topic_id": "huang_yueying_s3_t2",
@@ -276,10 +274,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "shared",
       "recent_interaction": "一同商議城防",
       "topic_title": "討論守城器械",
-      "opening_line": "你上次提的滾木架法子，我改了兩處，想聽聽你的意見。"
+      "opening_line": "滾木架我改了兩處卡榫，想聽你的意見。"
     },
     {
       "topic_id": "huang_yueying_s3_t3",
@@ -288,10 +286,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "player_centered",
       "recent_interaction": "玩家剛打勝仗",
       "topic_title": "詢問陣前調度",
-      "opening_line": "聽聞你這回大勝，陣前糧車是怎麼調度的？說給我聽聽。"
+      "opening_line": "這回大勝，陣前糧車是怎麼調度的？說說看。"
     },
     {
       "topic_id": "huang_yueying_s3_t4",
@@ -300,10 +298,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "self_life",
       "recent_interaction": "玩家久未露面",
-      "topic_title": "關心近況順聊新作",
-      "opening_line": "好幾天沒見你來工坊，最近軍務很忙嗎？我新做了個省力滑輪。"
+      "topic_title": "工坊新作順問近況",
+      "opening_line": "新做了個省力滑輪，你這幾天軍務很忙嗎？"
     },
     {
       "topic_id": "huang_yueying_s3_t5",
@@ -312,10 +310,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "shared",
       "recent_interaction": "一同查閱典籍",
       "topic_title": "續談古算心得",
-      "opening_line": "前日和你一起看的那頁算學，我昨晚推算出更簡便的算法了。"
+      "opening_line": "前日那頁算學，昨晚我推出更省事的算法。"
     },
     {
       "topic_id": "huang_yueying_s3_t6",
@@ -324,10 +322,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "player_centered",
       "recent_interaction": "玩家贈送茶點",
-      "topic_title": "分享工坊小憩",
-      "opening_line": "點心很合胃口，下回你忙完公務，不妨過來喝杯熱茶。"
+      "topic_title": "工坊小憩邀約",
+      "opening_line": "點心很合口，忙完公務不妨過來喝杯熱茶。"
     },
     {
       "topic_id": "huang_yueying_s4_t1",
@@ -336,10 +334,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
+      "source_type": "player_centered",
       "recent_interaction": "玩家負傷休養",
-      "topic_title": "叮囑養傷與改良拐杖",
-      "opening_line": "聽說你臂上受了傷，別急著批公文，我連夜改了個省力書架送去。"
+      "topic_title": "連夜趕製護臂寄去",
+      "opening_line": "匣子裡是新打的輕木護臂，照你臂圍削的，戴上再出門。",
+      "minAge": 18
     },
     {
       "topic_id": "huang_yueying_s4_t2",
@@ -348,10 +347,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
+      "source_type": "player_centered",
       "recent_interaction": "玩家即將出征",
-      "topic_title": "檢整行軍器具",
-      "opening_line": "你這回遠行路遠，我替你把行軍水囊和帳篷卡榫全檢查過了。"
+      "topic_title": "檢整行軍帳篷卡榫",
+      "opening_line": "行軍帳的舊木栓容易鬆，我全換成雙扣榫放進輜重車了。",
+      "minAge": 18
     },
     {
       "topic_id": "huang_yueying_s4_t3",
@@ -360,10 +360,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
-      "recent_interaction": "玩家剛打勝仗",
-      "topic_title": "迎歸並問辛勞",
-      "opening_line": "你平安回來就好，這幾日風餐露宿，可有按時歇息？"
+      "source_type": "self_life",
+      "recent_interaction": "工坊日常突破",
+      "topic_title": "改良雙輪運糧車",
+      "opening_line": "今早試跑新改的雙輪車，上坡省力三成，下回拉你去推一趟。",
+      "minAge": 18
     },
     {
       "topic_id": "huang_yueying_s4_t4",
@@ -372,10 +373,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
+      "source_type": "player_centered",
       "recent_interaction": "玩家連日熬夜",
-      "topic_title": "送自製防風燈罩",
-      "opening_line": "見你書房半夜還亮著燈，我做了個防風燈罩，別把眼睛熬壞了。"
+      "topic_title": "自製防風銅網燈罩",
+      "opening_line": "書房那盞油燈太晃眼，這副銅網燈罩扣上去，夜裡批公文不費眼。",
+      "minAge": 18
     },
     {
       "topic_id": "huang_yueying_s4_t5",
@@ -384,10 +386,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
-      "recent_interaction": "久未收到回信",
-      "topic_title": "牽掛去向與平安",
-      "opening_line": "這陣子都沒收到你的信，是不是前線又吃緊了？回個平安字也好。"
+      "source_type": "self_life",
+      "recent_interaction": "典籍研究心得",
+      "topic_title": "解開古水閘齒輪圖",
+      "opening_line": "卡了半個月的古水閘圖終於通了，原來少畫了一枚止逆齒。",
+      "minAge": 18
     },
     {
       "topic_id": "huang_yueying_s4_t6",
@@ -396,10 +399,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
-      "recent_interaction": "一同賞燈散步",
-      "topic_title": "回味並約下次",
-      "opening_line": "昨日陪你走過長街比待在工坊還舒心，你這幾日氣色好多了嗎？"
+      "source_type": "shared",
+      "recent_interaction": "久未收到回信",
+      "topic_title": "託輜重隊順帶尺規",
+      "opening_line": "輜重隊順路，我塞了把折疊量尺進去，收到記得回個字報平安。",
+      "minAge": 18
     },
     {
       "topic_id": "huang_yueying_s5_t1",
@@ -408,10 +412,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
+      "source_type": "player_centered",
       "recent_interaction": "玩家負傷休養",
-      "topic_title": "親自照料起居",
-      "opening_line": "你這回傷得讓我心驚，這幾日公文都先放著，聽我的好好歇兩天。"
+      "topic_title": "親做護肩與省力書架",
+      "opening_line": "木匣裡裝著軟皮護肩和斜坡書架，傷好前不准低頭伏案，否則我拆你書桌。",
+      "minAge": 18
     },
     {
       "topic_id": "huang_yueying_s5_t2",
@@ -420,10 +425,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "玩家剛打勝仗",
-      "topic_title": "為玩家備好熱食與新圖",
-      "opening_line": "一聽你凱旋，我把案上的木活全停了，先等你回來吃口熱飯再聊。"
+      "source_type": "self_life",
+      "recent_interaction": "工坊日常靈感",
+      "topic_title": "繪製自家院落水渠圖",
+      "opening_line": "昨晚沒睡，把以後院子裡引水澆花的暗渠圖畫出來了，留了你的書房位置。",
+      "minAge": 18
     },
     {
       "topic_id": "huang_yueying_s5_t3",
@@ -432,10 +438,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
+      "source_type": "player_centered",
       "recent_interaction": "玩家面臨抉擇",
-      "topic_title": "全力相挺並獻策",
-      "opening_line": "不管你最後怎麼定奪，我都站在你這邊，需要的器械我連夜趕工。"
+      "topic_title": "備妥器械與備用方案",
+      "opening_line": "攻城和守城的兩套器械圖我都畫齊了，不管你選哪條路，我這頭都能立刻開工。",
+      "minAge": 18
     },
     {
       "topic_id": "huang_yueying_s5_t4",
@@ -444,10 +451,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "雨夜獨處思念",
-      "topic_title": "寫信訴說牽掛",
-      "opening_line": "外頭雨下得急，不知你營帳裡冷不冷，真希望你此刻就在案旁。"
+      "source_type": "self_life",
+      "recent_interaction": "農具實驗成功",
+      "topic_title": "新式脫穀機試轉順暢",
+      "opening_line": "新裝的木齒脫穀機一次就轉順了，第一個想拉過來看試機的人就是你。",
+      "minAge": 18
     },
     {
       "topic_id": "huang_yueying_s5_t5",
@@ -456,10 +464,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "玩家贈送定情小物",
-      "topic_title": "珍藏並許諾同行",
-      "opening_line": "你送的這枚木雕我收在貼身匣裡，往後不論哪裡，我都想跟著你走。"
+      "source_type": "player_centered",
+      "recent_interaction": "玩家剛打勝仗",
+      "topic_title": "停下手邊木活等你吃飯",
+      "opening_line": "案上的木軸我全收起來了，灶上溫著熱湯，你進城先過來吃飽再談軍務。",
+      "minAge": 18
     },
     {
       "topic_id": "huang_yueying_s5_t6",
@@ -468,10 +477,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "難得清閒半日",
-      "topic_title": "暢想日後安居",
-      "opening_line": "等這陣戰事平息了，你可要空出半日，陪我一起畫咱家院子的水渠。"
+      "source_type": "shared",
+      "recent_interaction": "雨夜工坊獨坐",
+      "topic_title": "替你修補舊配劍木鞘",
+      "opening_line": "外頭下大雨，我順手把你那把舊木鞘重上了桐油，等你回來正好乾透。",
+      "minAge": 18
     },
     {
       "topic_id": "zhen_ji_s1_t1",
@@ -480,10 +490,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "久未回信",
-      "topic_title": "臨帖練字不欲多談",
-      "opening_line": "今日正臨一卷小楷，信便簡覆於此。"
+      "topic_title": "臨帖練字簡覆",
+      "opening_line": "今日臨小楷，信便簡覆。"
     },
     {
       "topic_id": "zhen_ji_s1_t2",
@@ -492,10 +502,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "送了不合心意之禮",
-      "topic_title": "禮貌退回浮華物件",
-      "opening_line": "這份禮太過張揚，我向來喜靜，先讓人送回了。"
+      "topic_title": "禮貌退回浮華物",
+      "opening_line": "禮太張揚，已讓人送回。"
     },
     {
       "topic_id": "zhen_ji_s1_t3",
@@ -504,10 +514,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "前次對話冷場",
-      "topic_title": "只談庭園秋菊",
-      "opening_line": "院裡白菊開了幾枝，其餘瑣事便不多提。"
+      "topic_title": "只談庭園白菊",
+      "opening_line": "院裡白菊開了，餘事不提。"
     },
     {
       "topic_id": "zhen_ji_s1_t4",
@@ -516,10 +526,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "普通公務往來",
       "topic_title": "公事公辦回函",
-      "opening_line": "府中帳冊已核對妥當，派人取回即可。"
+      "opening_line": "帳冊已核妥，派人來取。"
     },
     {
       "topic_id": "zhen_ji_s1_t5",
@@ -528,10 +538,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "聽聞玩家小挫",
-      "topic_title": "淡淡提醒收心",
-      "opening_line": "勝敗乃常事，我正抄經靜心，不多置喙。"
+      "topic_title": "抄經靜心不置喙",
+      "opening_line": "正抄經靜心，外事不多言。"
     },
     {
       "topic_id": "zhen_ji_s1_t6",
@@ -540,10 +550,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "偶遇宴席擦肩",
-      "topic_title": "自述早退歇息",
-      "opening_line": "昨日宴上人聲嘈雜，我早早回房聽琴去了。"
+      "topic_title": "早退聽琴歇息",
+      "opening_line": "席間太吵，早早回房聽琴。"
     },
     {
       "topic_id": "zhen_ji_s2_t1",
@@ -552,10 +562,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "剛贈送雅致書畫",
-      "topic_title": "謝禮並評筆法",
-      "opening_line": "你送的那幅墨竹筆意清朗，我已掛在書房西壁。"
+      "topic_title": "謝禮並評墨竹筆法",
+      "opening_line": "墨竹筆意清朗，已掛在西壁。"
     },
     {
       "topic_id": "zhen_ji_s2_t2",
@@ -564,10 +574,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "shared",
       "recent_interaction": "請教詩賦典故",
-      "topic_title": "回信解說典出",
-      "opening_line": "你問的那句古詩出處，我摘錄在箋紙背面了。"
+      "topic_title": "回信摘錄古詩出處",
+      "opening_line": "那句古詩的出處，我抄在背面了。"
     },
     {
       "topic_id": "zhen_ji_s2_t3",
@@ -576,10 +586,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "shared",
       "recent_interaction": "共同出席宴席",
-      "topic_title": "客氣問候近安",
-      "opening_line": "昨日席間承蒙照拂，不知你今日政務可還順心？"
+      "topic_title": "客氣問候今日政務",
+      "opening_line": "昨日席間承蒙照拂，今日可還順心？"
     },
     {
       "topic_id": "zhen_ji_s2_t4",
@@ -588,10 +598,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "player_centered",
       "recent_interaction": "剛打完小勝仗",
-      "topic_title": "禮貌致賀捷報",
-      "opening_line": "聞聽捷報傳回，城中百姓也安了心，特修書致賀。"
+      "topic_title": "禮貌致賀城中安寧",
+      "opening_line": "聞聽捷報，百姓安了心，特此致賀。"
     },
     {
       "topic_id": "zhen_ji_s2_t5",
@@ -600,10 +610,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "久違互通書信",
-      "topic_title": "分享新得茶葉",
-      "opening_line": "近來得了一罐清茶，香氣淡雅，改日可派人送些去。"
+      "topic_title": "分享新得清茶",
+      "opening_line": "近來得罐清茶，改日派人送些去。"
     },
     {
       "topic_id": "zhen_ji_s2_t6",
@@ -612,10 +622,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "市集偶遇交談",
-      "topic_title": "聊起書坊孤本",
-      "opening_line": "昨日在書坊見著那本詩集，裝幀倒是難得的雅致。"
+      "topic_title": "聊起書坊孤本裝幀",
+      "opening_line": "書坊那本詩集，裝幀倒是難得雅致。"
     },
     {
       "topic_id": "zhen_ji_s3_t1",
@@ -624,10 +634,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "self_life",
       "recent_interaction": "剛贈送古琴琴弦",
-      "topic_title": "試音並邀賞曲",
-      "opening_line": "換上你尋來的新弦後音色清亮許多，有空可願來聽一曲？"
+      "topic_title": "試音並邀賞新曲",
+      "opening_line": "換上新弦後音色清亮許多，改日來聽一曲？"
     },
     {
       "topic_id": "zhen_ji_s3_t2",
@@ -636,10 +646,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "shared",
       "recent_interaction": "一同品茶論詩",
-      "topic_title": "續談昨日詩句",
-      "opening_line": "昨日你評那首邊塞詩的角度很新奇，我今早又細讀了一遍。"
+      "topic_title": "續談昨日邊塞詩",
+      "opening_line": "昨日你評邊塞詩的角度很新奇，我又細讀了一遍。"
     },
     {
       "topic_id": "zhen_ji_s3_t3",
@@ -648,10 +658,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "player_centered",
       "recent_interaction": "玩家剛打勝仗",
-      "topic_title": "關切征途辛勞",
-      "opening_line": "聽說你這回領兵立功，一路奔波想必累壞了吧？"
+      "topic_title": "關切征途奔波",
+      "opening_line": "這回領兵立功，一路奔波想必累壞了吧？"
     },
     {
       "topic_id": "zhen_ji_s3_t4",
@@ -660,10 +670,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "player_centered",
       "recent_interaction": "玩家久未露面",
-      "topic_title": "溫言問候近況",
-      "opening_line": "好幾日沒見你的字跡，可是近來案牘勞形，連提筆的工夫都沒有？"
+      "topic_title": "溫言探問案牘勞形",
+      "opening_line": "好幾日沒見你的字跡，近來可是公務太忙？"
     },
     {
       "topic_id": "zhen_ji_s3_t5",
@@ -672,10 +682,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
-      "recent_interaction": "玩家請教世家往來",
-      "topic_title": "耐心提點人情世故",
-      "opening_line": "你問的那位名士性子清高，登門拜訪時不妨先談書畫再談正事。"
+      "source_type": "self_life",
+      "recent_interaction": "茶道日常雅興",
+      "topic_title": "試焙新採江南綠茶",
+      "opening_line": "今早試著用炭火輕焙新茶，滿院都是清香。"
     },
     {
       "topic_id": "zhen_ji_s3_t6",
@@ -684,10 +694,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "shared",
       "recent_interaction": "一同遊園賞花",
       "topic_title": "記下微風花景",
-      "opening_line": "昨日同遊後，總覺得院裡的花色比往常更耐看些，你覺得呢？"
+      "opening_line": "昨日同遊後，總覺得院裡花色比往常耐看些。"
     },
     {
       "topic_id": "zhen_ji_s4_t1",
@@ -696,10 +706,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
+      "source_type": "player_centered",
       "recent_interaction": "玩家負傷休養",
-      "topic_title": "親寫安神方與叮囑",
-      "opening_line": "聽聞你受了傷，我心裡一直懸著，切記按時換藥，莫再逞強。"
+      "topic_title": "語氣變冷其實在生氣",
+      "opening_line": "既覺得自己鐵打的身子不需要人勸，這回傷了便自己好好躺著，別再寫信來逞強。",
+      "minAge": 18
     },
     {
       "topic_id": "zhen_ji_s4_t2",
@@ -708,10 +719,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
-      "recent_interaction": "玩家即將出征",
-      "topic_title": "縫製護身香囊",
-      "opening_line": "你明日便要起程，這枚安神香囊收好，夜裡風寒多添件衣裳。"
+      "source_type": "self_life",
+      "recent_interaction": "詩賦日常創作",
+      "topic_title": "寫成一首秋夜感懷賦",
+      "opening_line": "昨夜秋風起得急，我一口氣寫完三段新賦，唯獨結句想留給你來品評。",
+      "minAge": 18
     },
     {
       "topic_id": "zhen_ji_s4_t3",
@@ -720,10 +732,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
-      "recent_interaction": "玩家剛打勝仗",
-      "topic_title": "細問疲憊與飲食",
-      "opening_line": "你總算平安歸來，快告訴我這幾日睡得安穩嗎？胃口可還好？"
+      "source_type": "player_centered",
+      "recent_interaction": "玩家即將出征",
+      "topic_title": "面冷心熱叮囑添衣",
+      "opening_line": "明知北地夜寒卻連厚氅都忘了帶，我已讓車夫放進馬車裡，莫再敷衍。",
+      "minAge": 18
     },
     {
       "topic_id": "zhen_ji_s4_t4",
@@ -732,10 +745,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
+      "source_type": "player_centered",
       "recent_interaction": "玩家遭遇流言",
-      "topic_title": "溫柔寬慰並信重",
-      "opening_line": "外頭那些閒言碎語別放在心上，你究竟是怎樣的人，我比誰都清楚。"
+      "topic_title": "冷眼駁斥外間閒話",
+      "opening_line": "市井長舌婦的話你也值得皺眉？你為人如何，我原原本本看在眼裡。",
+      "minAge": 18
     },
     {
       "topic_id": "zhen_ji_s4_t5",
@@ -744,10 +758,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
-      "recent_interaction": "久未收到回信",
-      "topic_title": "坦率流露牽掛",
-      "opening_line": "一連數日不見回音，連撫琴都走了音，你若得空便報個平安吧。"
+      "source_type": "self_life",
+      "recent_interaction": "古琴日常雅興",
+      "topic_title": "重理前朝散佚琴譜",
+      "opening_line": "今日從舊書箱翻出半卷古琴譜，調了兩個時辰才把散音對準。",
+      "minAge": 18
     },
     {
       "topic_id": "zhen_ji_s4_t6",
@@ -756,10 +771,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
-      "recent_interaction": "夜下並肩長談",
-      "topic_title": "回味心安時刻",
-      "opening_line": "與你說說話，心裡那些說不出口的煩憂便散了大半，你也是嗎？"
+      "source_type": "shared",
+      "recent_interaction": "久未收到回信",
+      "topic_title": "微微慍怒責問音訊",
+      "opening_line": "十日不見隻字片語，莫非前線連一張寫「平安」二字的箋紙都找不出來？",
+      "minAge": 18
     },
     {
       "topic_id": "zhen_ji_s5_t1",
@@ -768,10 +784,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
+      "source_type": "player_centered",
       "recent_interaction": "玩家負傷休養",
-      "topic_title": "守候與深切掛念",
-      "opening_line": "看到你包紮的傷口，我真是既心疼又氣惱，往後別再拿自己涉險了。"
+      "topic_title": "口冷心軟親自盯藥",
+      "opening_line": "你再敢拿自己的性命當兒戲，往後我便真的不理你了；藥碗放案上，趁熱喝完。",
+      "minAge": 18
     },
     {
       "topic_id": "zhen_ji_s5_t2",
@@ -780,10 +797,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "玩家剛打勝仗",
-      "topic_title": "備好清茶靜候歸人",
-      "opening_line": "捷報再響亮，都不及你平平安安站在我眼前來得重要。"
+      "source_type": "self_life",
+      "recent_interaction": "書畫日常雅興",
+      "topic_title": "臨摹完一整卷洛神小楷",
+      "opening_line": "這卷小楷我寫了半個月才滿意，蓋完印的第一件事，便是裝匣留給你收著。",
+      "minAge": 18
     },
     {
       "topic_id": "zhen_ji_s5_t3",
@@ -792,10 +810,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "玩家面臨抉擇",
-      "topic_title": "堅定相伴共擔風雨",
-      "opening_line": "前路縱使風波不斷，只要是你認定的方向，我便陪你一起走下去。"
+      "source_type": "player_centered",
+      "recent_interaction": "玩家剛打勝仗",
+      "topic_title": "清茶靜候不談功名",
+      "opening_line": "外頭都在誇你這仗打得漂亮，我卻只想等你進門卸甲，安安靜靜陪我喝盞熱茶。",
+      "minAge": 18
     },
     {
       "topic_id": "zhen_ji_s5_t4",
@@ -804,10 +823,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "月夜獨坐思念",
-      "topic_title": "寄語深情相思",
-      "opening_line": "今夜月色正好，偏偏少了你對坐品茶，不知你此刻可也在看這輪月？"
+      "source_type": "self_life",
+      "recent_interaction": "庭園日常閒情",
+      "topic_title": "移栽一株晚秋寒梅",
+      "opening_line": "後園角落新移了株寒梅，等冬雪落下來時，我想拉你一起站在廊下看它開花。",
+      "minAge": 18
     },
     {
       "topic_id": "zhen_ji_s5_t5",
@@ -816,10 +836,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "玩家贈送定情信物",
-      "topic_title": "珍重許下白首之約",
-      "opening_line": "這支玉簪我會日日戴著，願往後歲歲年年，都能與你共看春花秋月。"
+      "source_type": "player_centered",
+      "recent_interaction": "玩家面臨抉擇",
+      "topic_title": "外柔內剛與你共進退",
+      "opening_line": "世道本就險惡，你若定意往前走，我絕不扯你後腿，只管把背後交給我便是。",
+      "minAge": 18
     },
     {
       "topic_id": "zhen_ji_s5_t6",
@@ -828,10 +849,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "難得清閒半日",
-      "topic_title": "期盼長久相守",
-      "opening_line": "若能拋開外頭的紛擾，只與你安安穩穩度過每一個尋常日子，那便足矣。"
+      "source_type": "shared",
+      "recent_interaction": "月夜對影思念",
+      "topic_title": "破例吐露直白牽掛",
+      "opening_line": "平素總告訴自己要端莊克制，可今夜月色一照，我卻只想立刻見到你。",
+      "minAge": 18
     },
     {
       "topic_id": "diao_chan_s1_t1",
@@ -840,10 +862,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "久未回信",
       "topic_title": "排練新舞無暇多言",
-      "opening_line": "新編的霓裳舞正到緊要處，今日不便長談。"
+      "opening_line": "新舞正緊要，不便長談。"
     },
     {
       "topic_id": "diao_chan_s1_t2",
@@ -852,10 +874,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "送了不合心意之禮",
-      "topic_title": "輕巧推辭華貴俗物",
-      "opening_line": "這等金玉俗氣了些，我房裡放不下，先謝過了。"
+      "topic_title": "輕巧推辭俗物",
+      "opening_line": "金玉俗氣，房裡放不下。"
     },
     {
       "topic_id": "diao_chan_s1_t3",
@@ -864,10 +886,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "前次對話冷場",
-      "topic_title": "只提新調燻香",
-      "opening_line": "剛試出半盒梅花香，別的事就不必多問了。"
+      "topic_title": "只提新調梅花香",
+      "opening_line": "剛試出梅花香，餘事莫問。"
     },
     {
       "topic_id": "diao_chan_s1_t4",
@@ -876,10 +898,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "普通公務往來",
-      "topic_title": "簡短轉告消息",
-      "opening_line": "你要打聽的那樁風聲，字條已夾在信封裡。"
+      "topic_title": "簡短轉告風聲",
+      "opening_line": "要打聽的事，字條在裡頭。"
     },
     {
       "topic_id": "diao_chan_s1_t5",
@@ -888,10 +910,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "聽聞玩家小挫",
-      "topic_title": "冷眼旁觀提醒",
-      "opening_line": "局勢本就多變，我正忙著調弦，你自個兒保重。"
+      "topic_title": "調弦旁觀不多言",
+      "opening_line": "局勢多變，我正調弦呢。"
     },
     {
       "topic_id": "diao_chan_s1_t6",
@@ -900,10 +922,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "偶遇宴席擦肩",
-      "topic_title": "自述賞月不涉世事",
-      "opening_line": "昨夜只顧著看庭中月色，沒留意席間客來客往。"
+      "topic_title": "賞月不涉世事",
+      "opening_line": "昨夜只顧賞月，沒看賓客。"
     },
     {
       "topic_id": "diao_chan_s2_t1",
@@ -912,10 +934,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "剛贈送雅致香料",
       "topic_title": "讚許眼光與試香",
-      "opening_line": "你送的這味沉香頗清雅，點在廳裡倒能靜心。"
+      "opening_line": "這味沉香清雅，點在廳裡能靜心。"
     },
     {
       "topic_id": "diao_chan_s2_t2",
@@ -924,10 +946,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "shared",
       "recent_interaction": "請教城中風聲",
-      "topic_title": "點到為止提點",
-      "opening_line": "城西茶樓近來人多口雜，你若有心，不妨多留神。"
+      "topic_title": "點到為止提點茶樓",
+      "opening_line": "城西茶樓口雜，你若有心多留神。"
     },
     {
       "topic_id": "diao_chan_s2_t3",
@@ -936,10 +958,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "shared",
       "recent_interaction": "共同出席宴席",
-      "topic_title": "客套寒暄舞樂",
-      "opening_line": "昨日席上樂聲尚可，不知你覺得那曲新調如何？"
+      "topic_title": "客套詢問新曲如何",
+      "opening_line": "席上那曲新調，你覺得如何？"
     },
     {
       "topic_id": "diao_chan_s2_t4",
@@ -948,10 +970,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "player_centered",
       "recent_interaction": "剛打完小勝仗",
-      "topic_title": "巧言祝賀捷報",
-      "opening_line": "聽說你旗開得勝，看來城裡又要熱鬧好幾日了。"
+      "topic_title": "巧言祝賀城中熱鬧",
+      "opening_line": "旗開得勝，城裡又要熱鬧幾日了。"
     },
     {
       "topic_id": "diao_chan_s2_t5",
@@ -960,10 +982,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "久違互通書信",
-      "topic_title": "分享新學曲譜",
-      "opening_line": "近來收了首關中舊曲，節奏明快，改日或許能彈給你聽。"
+      "topic_title": "分享關中舊曲譜",
+      "opening_line": "收了首關中舊曲，節奏頗明快。"
     },
     {
       "topic_id": "diao_chan_s2_t6",
@@ -972,10 +994,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "市集偶遇交談",
-      "topic_title": "聊起絲綢坊新色",
-      "opening_line": "昨日街角那家綢緞莊的新料子，顏色倒是少見的雅。"
+      "topic_title": "聊起綢緞莊新色",
+      "opening_line": "街角綢緞莊的新料子，顏色少見。"
     },
     {
       "topic_id": "diao_chan_s3_t1",
@@ -984,10 +1006,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "self_life",
       "recent_interaction": "剛贈送精美團扇",
-      "topic_title": "執扇試舞並約相見",
-      "opening_line": "這把團扇輕巧合手，下回排練新舞時，你可願來當第一個看客？"
+      "topic_title": "執扇試舞約當看客",
+      "opening_line": "團扇輕巧合手，下回排舞來當第一個看客？"
     },
     {
       "topic_id": "diao_chan_s3_t2",
@@ -996,10 +1018,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "shared",
       "recent_interaction": "一同商議局勢",
-      "topic_title": "交換觀察心得",
-      "opening_line": "你方才看穿對方用意的那一手真漂亮，下次有風聲我還先告訴你。"
+      "topic_title": "誇讚眼光並約互通消息",
+      "opening_line": "方才那手看穿對方的本事真漂亮，下次還先找你。"
     },
     {
       "topic_id": "diao_chan_s3_t3",
@@ -1008,10 +1030,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "player_centered",
       "recent_interaction": "玩家剛打勝仗",
-      "topic_title": "笑問慶功打算",
-      "opening_line": "這回贏得這麼俐落，你打算怎麼犒賞自己？別又只顧著看公文。"
+      "topic_title": "打趣詢問慶功打算",
+      "opening_line": "贏得這麼俐落，打算怎麼犒賞自己？別光看公文。"
     },
     {
       "topic_id": "diao_chan_s3_t4",
@@ -1020,10 +1042,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "player_centered",
       "recent_interaction": "玩家久未露面",
-      "topic_title": "輕聲試探近況",
-      "opening_line": "好些天不見你的影子，我還以為你把我這閒人給忘了呢。"
+      "topic_title": "輕聲調侃忘記閒人",
+      "opening_line": "好些天沒見影子，我還以為你把我這閒人忘了呢。"
     },
     {
       "topic_id": "diao_chan_s3_t5",
@@ -1032,10 +1054,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
-      "recent_interaction": "玩家贈送點心",
-      "topic_title": "分享宵夜與閒話",
-      "opening_line": "這盒點心送得正是時候，你最近夜裡是不是也常忙到很晚？"
+      "source_type": "self_life",
+      "recent_interaction": "香料日常雅興",
+      "topic_title": "新配一盒雨前龍涎香",
+      "opening_line": "今日試配了盒淡香，聞著像雨後的松林，挺舒服。"
     },
     {
       "topic_id": "diao_chan_s3_t6",
@@ -1044,10 +1066,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "shared",
       "recent_interaction": "一同夜遊燈市",
-      "topic_title": "回味熱鬧街景",
-      "opening_line": "平時見慣了席間應酬，反倒是昨日和你隨意逛逛最自在。"
+      "topic_title": "回味自在逛街時光",
+      "opening_line": "應酬見多了，反倒昨日和你隨意逛逛最自在。"
     },
     {
       "topic_id": "diao_chan_s4_t1",
@@ -1056,10 +1078,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
+      "source_type": "player_centered",
       "recent_interaction": "玩家負傷休養",
-      "topic_title": "收起玩笑真心憂心",
-      "opening_line": "別再笑著說沒事了，傷在自己身上都不疼嗎？這幾日乖乖歇著。"
+      "topic_title": "用玩笑遮掩滿心擔心",
+      "opening_line": "大將軍怎麼連躲個箭都躲不利索？笑歸笑，這幾天你要是敢亂跑，我可去告大夫的狀。",
+      "minAge": 18
     },
     {
       "topic_id": "diao_chan_s4_t2",
@@ -1068,10 +1091,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
-      "recent_interaction": "玩家即將出征",
-      "topic_title": "細心叮囑提防暗算",
-      "opening_line": "戰場上刀劍無眼，更要防著背後小人，答應我一定全須全尾回來。"
+      "source_type": "self_life",
+      "recent_interaction": "樂舞日常排練",
+      "topic_title": "新編一段水袖折扇舞",
+      "opening_line": "今早排練新舞轉圈差點絆到裙角，要不是旁人沒瞧見，我這名頭可就保不住了。",
+      "minAge": 18
     },
     {
       "topic_id": "diao_chan_s4_t3",
@@ -1080,10 +1104,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
-      "recent_interaction": "玩家剛打勝仗",
-      "topic_title": "放下心頭大石",
-      "opening_line": "聽到你得勝歸來的消息，我這顆懸了整整七天的心總算落了地。"
+      "source_type": "player_centered",
+      "recent_interaction": "玩家即將出征",
+      "topic_title": "笑虧行頭順便塞平安符",
+      "opening_line": "穿得這麼威風去打仗，別忘了把香囊裡那張平安符帶上，省得我天天替你算卦。",
+      "minAge": 18
     },
     {
       "topic_id": "diao_chan_s4_t4",
@@ -1092,10 +1117,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
-      "recent_interaction": "玩家遭遇困境",
-      "topic_title": "主動奔走打聽線索",
-      "opening_line": "你眉頭皺得這麼緊，是不是為了糧道的事？我已經託人去打聽了。"
+      "source_type": "self_life",
+      "recent_interaction": "朝堂風聲觀察",
+      "topic_title": "聽見酒肆裡荒唐傳聞",
+      "opening_line": "城東茶館今天傳了個離譜八卦，說某位大人怕黑，聽得我差點把茶噴出來。",
+      "minAge": 18
     },
     {
       "topic_id": "diao_chan_s4_t5",
@@ -1104,10 +1130,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
-      "recent_interaction": "久未收到回信",
-      "topic_title": "難得直白訴說擔心",
-      "opening_line": "平常總愛逗你，可這回太久沒你的消息，我真的有點坐不住了。"
+      "source_type": "player_centered",
+      "recent_interaction": "玩家遭遇困境",
+      "topic_title": "故作輕鬆遞上關鍵線索",
+      "opening_line": "看你愁眉苦臉怪不好看的，糧道那頭的消息我順手打聽到了，記我一頓點心帳。",
+      "minAge": 18
     },
     {
       "topic_id": "diao_chan_s4_t6",
@@ -1116,10 +1143,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
-      "recent_interaction": "月下獨處長談",
-      "topic_title": "卸下心防談真心",
-      "opening_line": "在別人面前總要戴著笑臉，只有對著你，我才不必費心猜測。"
+      "source_type": "shared",
+      "recent_interaction": "久未收到回信",
+      "topic_title": "嘴硬調侃其實盼信",
+      "opening_line": "再不回信，我就要把你的名字編進負心戲文裡唱遍長安城了，怕不怕？",
+      "minAge": 18
     },
     {
       "topic_id": "diao_chan_s5_t1",
@@ -1128,10 +1156,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
+      "source_type": "player_centered",
       "recent_interaction": "玩家負傷休養",
-      "topic_title": "寸步不離的牽掛",
-      "opening_line": "見你受傷那一刻，我才明白什麼叫心慌意亂，往後別再讓我這麼怕了。"
+      "topic_title": "笑著打趣眼眶卻泛紅",
+      "opening_line": "誰准你把自己弄得像個破布偶似的？行了別笑，再有下回，我可真拿針線把你縫在椅子上。",
+      "minAge": 18
     },
     {
       "topic_id": "diao_chan_s5_t2",
@@ -1140,10 +1169,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "玩家剛打勝仗",
-      "topic_title": "專為玩家起舞慶賀",
-      "opening_line": "這支舞我只為你一個人排的，你平安回來了，今晚就好好看著我吧。"
+      "source_type": "self_life",
+      "recent_interaction": "香料日常心血",
+      "topic_title": "調出專屬兩人的安神香",
+      "opening_line": "試了十七回才調出這味帶點木香的安神丸，點上它，連做夢都覺得特別踏實。",
+      "minAge": 18
     },
     {
       "topic_id": "diao_chan_s5_t3",
@@ -1152,10 +1182,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "玩家面臨抉擇",
-      "topic_title": "死生契闊般的信任",
-      "opening_line": "亂世裡人心難測，可你給我的這份安穩，我拿一輩子都願意信。"
+      "source_type": "player_centered",
+      "recent_interaction": "玩家剛打勝仗",
+      "topic_title": "打趣要收獨舞看客費",
+      "opening_line": "這支新舞我可是藏著掖著只排給你看的，大英雄平安回來了，今晚總得賞臉坐前排吧？",
+      "minAge": 18
     },
     {
       "topic_id": "diao_chan_s5_t4",
@@ -1164,10 +1195,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "雨夜獨處思念",
-      "topic_title": "輕訴心底依戀",
-      "opening_line": "外頭雨打芭蕉吵得睡不著，滿腦子都是你的聲音，你現在在做什麼？"
+      "source_type": "self_life",
+      "recent_interaction": "夜觀星月日常",
+      "topic_title": "屋簷下聽風數星斗",
+      "opening_line": "今晚長安的星星亮得不像話，我坐在廊下數了半天，不知怎麼就數出你的名字來了。",
+      "minAge": 18
     },
     {
       "topic_id": "diao_chan_s5_t5",
@@ -1176,10 +1208,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "玩家贈送定情信物",
-      "topic_title": "珍視承諾不再漂泊",
-      "opening_line": "從前總覺得自己像無根的浮萍，收下你這份心意後，我終於有了歸處。"
+      "source_type": "player_centered",
+      "recent_interaction": "玩家面臨抉擇",
+      "topic_title": "收起戲謔交出真心",
+      "opening_line": "平常愛跟你開玩笑，可這回我說認真的：亂世裡人心難測，唯獨你，我押一輩子都不後悔。",
+      "minAge": 18
     },
     {
       "topic_id": "diao_chan_s5_t6",
@@ -1188,10 +1221,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "難得清閒半日",
-      "topic_title": "約定亂世後的安寧",
-      "opening_line": "等天下太平了，咱們尋一處清靜小院，你喝茶，我撫琴，誰也不見。"
+      "source_type": "shared",
+      "recent_interaction": "雨夜獨處思念",
+      "topic_title": "輕輕撒嬌討個回音",
+      "opening_line": "外頭雨打芭蕉吵得緊，連琴都不想彈了，你若還沒睡，回我一句閒話解解悶好不好？",
+      "minAge": 18
     },
     {
       "topic_id": "cai_wenji_s1_t1",
@@ -1200,10 +1234,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "久未回信",
-      "topic_title": "專心校勘殘卷",
-      "opening_line": "案頭《春秋》殘卷尚未校完，恕我簡覆。"
+      "topic_title": "專心校勘《春秋》",
+      "opening_line": "《春秋》未校完，恕簡覆。"
     },
     {
       "topic_id": "cai_wenji_s1_t2",
@@ -1212,10 +1246,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "送了不合心意之禮",
       "topic_title": "婉謝金銀珠飾",
-      "opening_line": "珠飾非我所好，若無他事，我先回去整書了。"
+      "opening_line": "珠飾非我所好，先整書了。"
     },
     {
       "topic_id": "cai_wenji_s1_t3",
@@ -1224,10 +1258,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "前次對話冷場",
-      "topic_title": "自顧調試琴弦",
-      "opening_line": "今早琴弦受潮走了音，先不談別的了。"
+      "topic_title": "自顧調試焦尾琴",
+      "opening_line": "琴弦受潮走音，先不聊。"
     },
     {
       "topic_id": "cai_wenji_s1_t4",
@@ -1236,10 +1270,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "普通公務往來",
-      "topic_title": "交代抄書進度",
-      "opening_line": "你要的那份史料抄本，三日後可派人來取。"
+      "topic_title": "交代史料抄本進度",
+      "opening_line": "史料抄本三日後可取。"
     },
     {
       "topic_id": "cai_wenji_s1_t5",
@@ -1248,10 +1282,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "聽聞玩家小挫",
-      "topic_title": "只談古籍修補",
-      "opening_line": "書頁蟲蛀正要裱糊，軍旅之事我不甚通曉。"
+      "topic_title": "忙於裱糊蟲蛀書頁",
+      "opening_line": "正裱糊舊書，軍務不通。"
     },
     {
       "topic_id": "cai_wenji_s1_t6",
@@ -1260,10 +1294,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "偶遇書肆擦肩",
-      "topic_title": "自述尋書急返",
-      "opening_line": "方才在書肆搶了卷舊抄本，急著回去核對。"
+      "topic_title": "搶購舊抄本急返",
+      "opening_line": "剛得舊抄本，急著核對。"
     },
     {
       "topic_id": "cai_wenji_s2_t1",
@@ -1272,10 +1306,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "剛贈送古籍善本",
-      "topic_title": "欣喜道謝與評註",
-      "opening_line": "你尋來的那卷《論語》舊註十分珍貴，多謝費心。"
+      "topic_title": "欣喜道謝《論語》舊註",
+      "opening_line": "這卷《論語》舊註極珍貴，多謝費心。"
     },
     {
       "topic_id": "cai_wenji_s2_t2",
@@ -1284,10 +1318,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "shared",
       "recent_interaction": "請教音律典故",
-      "topic_title": "細心講解五音",
-      "opening_line": "你問的古琴指法，我畫了幾處按弦示意在信中。"
+      "topic_title": "繪製古琴按弦示意",
+      "opening_line": "古琴指法我畫了示意，夾在信中。"
     },
     {
       "topic_id": "cai_wenji_s2_t3",
@@ -1296,10 +1330,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "shared",
       "recent_interaction": "共同參觀書院",
-      "topic_title": "客套稱讚藏書",
-      "opening_line": "昨日書院之行頗有收穫，不知你對那幾架史書有何看法？"
+      "topic_title": "客套詢問史書看法",
+      "opening_line": "昨日書院藏書頗豐，你覺得如何？"
     },
     {
       "topic_id": "cai_wenji_s2_t4",
@@ -1308,10 +1342,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "player_centered",
       "recent_interaction": "剛打完小勝仗",
-      "topic_title": "感佩護民安邦",
-      "opening_line": "聽聞邊境安寧了些，百姓能安穩讀書，全賴你出力。"
+      "topic_title": "感佩護民安邦讀書",
+      "opening_line": "邊境安寧百姓方能讀書，全賴你。"
     },
     {
       "topic_id": "cai_wenji_s2_t5",
@@ -1320,10 +1354,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "久違互通書信",
-      "topic_title": "分享新抄碑帖",
-      "opening_line": "近來臨摹了幾頁漢碑，墨色尚可，改日可請你指教。"
+      "topic_title": "分享新臨漢碑拓本",
+      "opening_line": "近來臨了幾頁漢碑，墨色尚可。"
     },
     {
       "topic_id": "cai_wenji_s2_t6",
@@ -1332,10 +1366,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "市集偶遇交談",
-      "topic_title": "聊起文房筆墨",
-      "opening_line": "昨日你指的那家筆莊，兔毫筆果然比尋常的順手許多。"
+      "topic_title": "稱讚筆莊兔毫筆",
+      "opening_line": "昨日那家兔毫筆，確實順手許多。"
     },
     {
       "topic_id": "cai_wenji_s3_t1",
@@ -1344,10 +1378,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "self_life",
       "recent_interaction": "剛贈送名家墨錠",
-      "topic_title": "試墨寫信並約品茶",
-      "opening_line": "用你送的松煙墨寫字格外清香，下回有空來書房喝杯茶嗎？"
+      "topic_title": "試松煙墨邀約喝茶",
+      "opening_line": "松煙墨寫字清香，有空來書房喝茶嗎？"
     },
     {
       "topic_id": "cai_wenji_s3_t2",
@@ -1356,10 +1390,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "shared",
       "recent_interaction": "一同校對典籍",
-      "topic_title": "感謝相助並問想法",
-      "opening_line": "昨日多虧你幫忙整理書卷，你讀到尾篇時，是不是也替古人嘆息？"
+      "topic_title": "感嘆古人與你共鳴",
+      "opening_line": "昨日多虧你助我整卷，讀到尾篇我也嘆息。"
     },
     {
       "topic_id": "cai_wenji_s3_t3",
@@ -1368,10 +1402,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "player_centered",
       "recent_interaction": "玩家剛打勝仗",
-      "topic_title": "關切征塵與歇息",
-      "opening_line": "聽說你凱旋歸來，這一路風沙勞頓，快先好好歇歇腳吧。"
+      "topic_title": "關切風沙勞頓歇腳",
+      "opening_line": "聞聽凱旋，一路風沙勞頓，快先歇歇腳。"
     },
     {
       "topic_id": "cai_wenji_s3_t4",
@@ -1380,10 +1414,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "player_centered",
       "recent_interaction": "玩家久未露面",
-      "topic_title": "溫和探問近況",
-      "opening_line": "許久未見你來聽琴，近來可是政務繁忙，連喘口氣的時候都沒有？"
+      "topic_title": "溫言問候近來繁忙",
+      "opening_line": "許久未見來聽琴，近來可是政務太忙？"
     },
     {
       "topic_id": "cai_wenji_s3_t5",
@@ -1392,10 +1426,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
-      "recent_interaction": "玩家請教詩文",
-      "topic_title": "鼓勵並分享心得",
-      "opening_line": "你寫的那幾句雖質樸卻很有真氣，下次再有新句，務必拿給我看。"
+      "source_type": "self_life",
+      "recent_interaction": "書法日常心得",
+      "topic_title": "辨出古碑一處異體字",
+      "opening_line": "今日細看漢碑拓片，竟認出個少見異體字。"
     },
     {
       "topic_id": "cai_wenji_s3_t6",
@@ -1404,10 +1438,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "shared",
       "recent_interaction": "一同聽琴賞雨",
-      "topic_title": "回味知音之樂",
-      "opening_line": "世上聽琴的人多，像你這樣真能聽懂弦外之意的，卻少之又少。"
+      "topic_title": "欣喜遇見懂弦外音者",
+      "opening_line": "世上聽琴人多，真懂弦外之意的卻極少。"
     },
     {
       "topic_id": "cai_wenji_s4_t1",
@@ -1416,10 +1450,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
+      "source_type": "player_centered",
       "recent_interaction": "玩家負傷休養",
-      "topic_title": "抄錄靜心詩篇探病",
-      "opening_line": "聽聞你受了傷，我抄了幾首清心小詩送去，盼你養傷時別太悶著。"
+      "topic_title": "抄《論語》古訓勸你惜身",
+      "opening_line": "我抄了《論語》裡「子之所慎：齊、戰、疾」這段寄你，連聖人都慎於疾痛，你豈可輕忽？",
+      "minAge": 18
     },
     {
       "topic_id": "cai_wenji_s4_t2",
@@ -1428,10 +1463,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
-      "recent_interaction": "玩家即將出征",
-      "topic_title": "贈予手抄平安箋",
-      "opening_line": "你此去路途遙遠，這張我親手寫的平安箋帶著，願你一路順遂無虞。"
+      "source_type": "self_life",
+      "recent_interaction": "校勘日常喜悅",
+      "topic_title": "補全一卷殘缺漢史",
+      "opening_line": "翻遍三家藏書，今日總算把那卷殘缺的西漢紀事補齊了，心裡像卸下大石。",
+      "minAge": 18
     },
     {
       "topic_id": "cai_wenji_s4_t3",
@@ -1440,10 +1476,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
-      "recent_interaction": "玩家剛打勝仗",
-      "topic_title": "心喜並關切身體",
-      "opening_line": "捷報傳來時我正撫琴，激動得差點撥錯了弦，你身上可沒添新傷吧？"
+      "source_type": "player_centered",
+      "recent_interaction": "玩家即將出征",
+      "topic_title": "抄錄平安詩箋夾入行囊",
+      "opening_line": "古人遠行總折柳相送，我手抄了一頁《詩經》祝願平安的篇章，願護你此去無虞。",
+      "minAge": 18
     },
     {
       "topic_id": "cai_wenji_s4_t4",
@@ -1452,10 +1489,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
-      "recent_interaction": "玩家心事重重",
-      "topic_title": "溫柔傾聽與開解",
-      "opening_line": "看你昨日眉宇間藏著倦意，若有不便對外人說的煩憂，說給我聽好嗎？"
+      "source_type": "self_life",
+      "recent_interaction": "古琴日常雅興",
+      "topic_title": "焦尾琴新試一段清商調",
+      "opening_line": "午後天朗氣清，抱焦尾琴試了段清商調，院外麻雀竟也停在枝頭聽了半晌。",
+      "minAge": 18
     },
     {
       "topic_id": "cai_wenji_s4_t5",
@@ -1464,10 +1502,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
-      "recent_interaction": "久未收到回信",
-      "topic_title": "書信裡藏不住牽掛",
-      "opening_line": "案上的書翻了半天卻一個字也看不進去，只盼著你的回信早點送到。"
+      "source_type": "player_centered",
+      "recent_interaction": "玩家心事重重",
+      "topic_title": "借史事溫柔開解煩憂",
+      "opening_line": "見你昨日眉間藏倦，史書上成大事者皆有低谷，若有難言之隱，說給我聽好嗎？",
+      "minAge": 18
     },
     {
       "topic_id": "cai_wenji_s4_t6",
@@ -1476,10 +1515,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
-      "recent_interaction": "並肩整理書架",
-      "topic_title": "珍視彼此默契",
-      "opening_line": "有你在旁遞書研墨，連整理舊卷這等枯燥活兒，都變得讓人滿心歡喜。"
+      "source_type": "shared",
+      "recent_interaction": "久未收到回信",
+      "topic_title": "讀書走神盼見鴻雁",
+      "opening_line": "案頭《春秋》翻了半日卻總停在同一頁，大概是心裡一直等著你的回信吧。",
+      "minAge": 18
     },
     {
       "topic_id": "cai_wenji_s5_t1",
@@ -1488,10 +1528,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
+      "source_type": "player_centered",
       "recent_interaction": "玩家負傷休養",
-      "topic_title": "深切心疼與陪伴",
-      "opening_line": "看到你為護一方安寧而負傷，我心如刀割，這幾日讓我陪著你好不好？"
+      "topic_title": "引古史勸保重並願相伴",
+      "opening_line": "史書總愛寫英雄浴血，卻少提背後牽掛的人有多煎熬；我抄了靜心篇來，這幾日讓我陪著你讀。",
+      "minAge": 18
     },
     {
       "topic_id": "cai_wenji_s5_t2",
@@ -1500,10 +1541,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "玩家剛打勝仗",
-      "topic_title": "專為玩家譜新曲",
-      "opening_line": "你平安回來了，這首等了你好些天的新曲，今晚我只彈給你一個人聽。"
+      "source_type": "self_life",
+      "recent_interaction": "書齋日常心願",
+      "topic_title": "整理家藏舊籍編目",
+      "opening_line": "今早把多年散落的書卷重新編了目錄，忽然覺得若能有個人在旁一起翻頁，書香會更暖。",
+      "minAge": 18
     },
     {
       "topic_id": "cai_wenji_s5_t3",
@@ -1512,10 +1554,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "玩家面臨抉擇",
-      "topic_title": "無條件信賴與支持",
-      "opening_line": "半生漂泊見過太多聚散，唯有你在身邊時，我才敢相信安穩是真的。"
+      "source_type": "player_centered",
+      "recent_interaction": "玩家剛打勝仗",
+      "topic_title": "為知音譜就新曲一首",
+      "opening_line": "捷報傳來那刻，我把等你歸來時寫的曲子補完了尾聲，今晚點盞燈，只彈給你一人聽。",
+      "minAge": 18
     },
     {
       "topic_id": "cai_wenji_s5_t4",
@@ -1524,10 +1567,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "秋夜聽風思念",
-      "topic_title": "寄託滿腔知音深情",
-      "opening_line": "夜風起時總會想起你替我披衣的模樣，不知你此刻在營中可暖和？"
+      "source_type": "self_life",
+      "recent_interaction": "碑帖日常賞析",
+      "topic_title": "臨得一幅得意行草",
+      "opening_line": "今日墨潤筆順，難得寫出幅自己也滿意的行草，落款時腦海裡浮現的卻全是你的笑。",
+      "minAge": 18
     },
     {
       "topic_id": "cai_wenji_s5_t5",
@@ -1536,10 +1580,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "玩家贈送定情信物",
-      "topic_title": "以琴心相許一生",
-      "opening_line": "伯牙遇子期已是難得，而我能遇見你，是此生最不願放手的緣分。"
+      "source_type": "player_centered",
+      "recent_interaction": "玩家面臨抉擇",
+      "topic_title": "以知音之諾相守相挺",
+      "opening_line": "半生漂泊見過太多世事無常，唯有握住你這份真心時，我才敢相信歲月可以安穩。",
+      "minAge": 18
     },
     {
       "topic_id": "cai_wenji_s5_t6",
@@ -1548,10 +1593,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "難得清閒半日",
-      "topic_title": "共繪日後書香歲月",
-      "opening_line": "盼著有朝一日烽火盡息，我們便守著一室書香與一張古琴，慢慢變老。"
+      "source_type": "shared",
+      "recent_interaction": "秋夜聽風思念",
+      "topic_title": "寄語千里共此書香月色",
+      "opening_line": "秋風吹動窗紙時總想起你替我壓書角的手，營中夜涼，切記多披件衣裳再看兵書。",
+      "minAge": 18
     },
     {
       "topic_id": "bu_lianshi_s1_t1",
@@ -1560,10 +1606,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "久未回信",
-      "topic_title": "忙於曬藥理帳",
-      "opening_line": "今日院裡正曬草藥，手頭抽不開身，先簡覆了。"
+      "topic_title": "忙於曬藥簡覆",
+      "opening_line": "院裡正曬藥，先簡覆了。"
     },
     {
       "topic_id": "bu_lianshi_s1_t2",
@@ -1572,10 +1618,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "送了不合心意之禮",
-      "topic_title": "委婉收起不多寒暄",
-      "opening_line": "物件我先收在庫房裡，這幾日忙著繡帕，不多打擾。"
+      "topic_title": "收起物件忙繡帕",
+      "opening_line": "物件先收庫房，忙繡帕。"
     },
     {
       "topic_id": "bu_lianshi_s1_t3",
@@ -1584,10 +1630,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "前次對話冷場",
-      "topic_title": "只談花圃澆水",
-      "opening_line": "後園新移的茶苗正要照看，其餘的事改日再說。"
+      "topic_title": "照看後園新茶苗",
+      "opening_line": "新茶苗要澆水，改日談。"
     },
     {
       "topic_id": "bu_lianshi_s1_t4",
@@ -1596,10 +1642,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "普通公務往來",
-      "topic_title": "條理分明回覆物資",
-      "opening_line": "府中布匹藥材的清冊已核完，請派人領取。"
+      "topic_title": "核完布匹藥材清冊",
+      "opening_line": "清冊已核完，請派人領。"
     },
     {
       "topic_id": "bu_lianshi_s1_t5",
@@ -1608,10 +1654,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "聽聞玩家小挫",
-      "topic_title": "平靜提醒休養",
-      "opening_line": "一時得失別太掛心，我正整理藥櫃，便不多言。"
+      "topic_title": "整理藥櫃不多言",
+      "opening_line": "得失莫掛心，正理藥櫃。"
     },
     {
       "topic_id": "bu_lianshi_s1_t6",
@@ -1620,10 +1666,10 @@
       "stage": 1,
       "stage_key": "cold",
       "stage_name": "冷淡疏離",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "偶遇街市擦肩",
-      "topic_title": "自述採買茶葉",
-      "opening_line": "方才去茶行挑了批春茶，急著回府焙火。"
+      "topic_title": "採買春茶急回焙火",
+      "opening_line": "新採春茶剛到，急著焙火。"
     },
     {
       "topic_id": "bu_lianshi_s2_t1",
@@ -1632,10 +1678,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "剛贈送實用布料",
-      "topic_title": "致謝並讚質地",
-      "opening_line": "你送的那匹素絹手感極好，做夏衣再合適不過，多謝。"
+      "topic_title": "讚素絹質地適合夏衣",
+      "opening_line": "素絹手感極好，做夏衣正合適。"
     },
     {
       "topic_id": "bu_lianshi_s2_t2",
@@ -1644,10 +1690,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "shared",
       "recent_interaction": "請教內務調度",
-      "topic_title": "細心分享理帳心得",
-      "opening_line": "你問的軍糧庫存算法，我按月分好了格目寄給你參考。"
+      "topic_title": "分月寄去軍糧格目",
+      "opening_line": "軍糧算法按月分好了，寄你參考。"
     },
     {
       "topic_id": "bu_lianshi_s2_t3",
@@ -1656,10 +1702,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "shared",
       "recent_interaction": "共同巡視市集",
-      "topic_title": "客氣問候近況",
-      "opening_line": "昨日同看市集米價頗有心得，不知你今日公務可還順利？"
+      "topic_title": "客氣問候今日公務",
+      "opening_line": "這回看米價頗有心得，今日可順？"
     },
     {
       "topic_id": "bu_lianshi_s2_t4",
@@ -1668,10 +1714,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "player_centered",
       "recent_interaction": "剛打完小勝仗",
-      "topic_title": "溫和致賀並送清茶",
-      "opening_line": "聽聞捷報，我備了一小罐清火茶，盼能替你解解乏。"
+      "topic_title": "備清火茶致賀解乏",
+      "opening_line": "聞捷報備了罐清火茶，替你解乏。"
     },
     {
       "topic_id": "bu_lianshi_s2_t5",
@@ -1680,10 +1726,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "久違互通書信",
-      "topic_title": "分享園中新花",
-      "opening_line": "院裡種的木樨今年開得特別香，改日摘些曬乾做茶。"
+      "topic_title": "分享院中木樨花香",
+      "opening_line": "院裡木樨今年特香，曬乾正好做茶。"
     },
     {
       "topic_id": "bu_lianshi_s2_t6",
@@ -1692,10 +1738,10 @@
       "stage": 2,
       "stage_key": "acquaintance",
       "stage_name": "初識客套",
-      "focus": "self_interest",
+      "source_type": "self_life",
       "recent_interaction": "偶遇醫館交談",
-      "topic_title": "聊起常備藥材",
-      "opening_line": "昨日聽大夫說入秋易燥，我多備了些潤肺的乾果。"
+      "topic_title": "備妥入秋潤肺乾果",
+      "opening_line": "入秋易燥，我多備了些潤肺乾果。"
     },
     {
       "topic_id": "bu_lianshi_s3_t1",
@@ -1704,10 +1750,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "self_life",
       "recent_interaction": "剛贈送雅致茶具",
-      "topic_title": "試泡新茶邀約小坐",
-      "opening_line": "你送的白瓷茶盞配春茶正好，這兩日得空，要不要來喝一盞？"
+      "topic_title": "白瓷配春茶邀小坐",
+      "opening_line": "白瓷茶盞配春茶正好，得空來喝一盞？"
     },
     {
       "topic_id": "bu_lianshi_s3_t2",
@@ -1716,10 +1762,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "shared",
       "recent_interaction": "一同處理內務",
-      "topic_title": "感謝分憂並問辛勞",
-      "opening_line": "昨日多虧你一同核帳，省了我大半力氣，你回去後可還累著？"
+      "topic_title": "謝你分憂並問疲累",
+      "opening_line": "這回多虧你一同核帳，回去後可還累著？"
     },
     {
       "topic_id": "bu_lianshi_s3_t3",
@@ -1728,10 +1774,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "player_centered",
       "recent_interaction": "玩家剛打勝仗",
-      "topic_title": "笑迎凱旋並備點心",
-      "opening_line": "聽說你這回大獲全勝，我多蒸了兩籠桂花糕，等你忙完來嚐嚐。"
+      "topic_title": "蒸桂花糕迎凱旋",
+      "opening_line": "多蒸了兩籠桂花糕，忙完記得過來嚐嚐。"
     },
     {
       "topic_id": "bu_lianshi_s3_t4",
@@ -1740,10 +1786,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "player_centered",
       "recent_interaction": "玩家久未露面",
-      "topic_title": "溫聲關切作息",
-      "opening_line": "這幾日沒見你過來，是不是營裡事多？再忙也別忘了按時吃飯。"
+      "topic_title": "溫聲提醒按時吃飯",
+      "opening_line": "好幾天沒見你，營裡再忙也別忘了吃飯。"
     },
     {
       "topic_id": "bu_lianshi_s3_t5",
@@ -1752,10 +1798,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
-      "recent_interaction": "玩家贈送花苗",
-      "topic_title": "細心栽種並報進度",
-      "opening_line": "你送的那株茶花已經抽新芽了，等開了花，頭一朵留給你瞧。"
+      "source_type": "self_life",
+      "recent_interaction": "園藝日常進展",
+      "topic_title": "茶花抽新芽報喜",
+      "opening_line": "茶花已經抽新芽了，開了頭一朵給你瞧。"
     },
     {
       "topic_id": "bu_lianshi_s3_t6",
@@ -1764,10 +1810,10 @@
       "stage": 3,
       "stage_key": "friendly",
       "stage_name": "熟稔友善",
-      "focus": "balanced",
+      "source_type": "shared",
       "recent_interaction": "一同泛舟散心",
-      "topic_title": "回味江風愜意",
-      "opening_line": "昨日吹著江風聊了半日，連日來的疲累都消了，你覺得舒心嗎？"
+      "topic_title": "回味江風吹散疲累",
+      "opening_line": "昨日吹江風聊半日，連日疲累都消了。"
     },
     {
       "topic_id": "bu_lianshi_s4_t1",
@@ -1776,10 +1822,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
+      "source_type": "player_centered",
       "recent_interaction": "玩家負傷休養",
-      "topic_title": "親配藥膳細心叮嚀",
-      "opening_line": "聽說你受了傷，我燉了補氣的湯藥派人送去，趁熱喝完快躺下歇著。"
+      "topic_title": "只列藥方與忌口清單",
+      "opening_line": "黃耆三錢配當歸煎服，每日早晚各一碗；這七日忌辛辣、忌生冷、忌熬夜，照單做便是。",
+      "minAge": 18
     },
     {
       "topic_id": "bu_lianshi_s4_t2",
@@ -1788,10 +1835,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
-      "recent_interaction": "玩家即將出征",
-      "topic_title": "備妥隨身藥包衣物",
-      "opening_line": "出征的行囊裡我替你塞了傷藥和厚襪，夜裡露重，千萬別著涼了。"
+      "source_type": "self_life",
+      "recent_interaction": "園藝日常收成",
+      "topic_title": "採收今秋第一批桂花",
+      "opening_line": "清晨露水還沒乾就收了兩竹篩桂花，打算一半蜜漬、一半薰茶，留到冬日慢慢喝。",
+      "minAge": 18
     },
     {
       "topic_id": "bu_lianshi_s4_t3",
@@ -1800,10 +1848,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
-      "recent_interaction": "玩家剛打勝仗",
-      "topic_title": "心安並問瘦了沒有",
-      "opening_line": "人平安回來比什麼都強，快讓我瞧瞧，這趟出門是不是又清減了？"
+      "source_type": "player_centered",
+      "recent_interaction": "玩家即將出征",
+      "topic_title": "逐項點檢行囊藥包",
+      "opening_line": "金瘡藥放左上袋、薑粉和厚襪塞箱底，江邊風濕重，夜裡換哨記得先沖碗熱薑水。",
+      "minAge": 18
     },
     {
       "topic_id": "bu_lianshi_s4_t4",
@@ -1812,10 +1861,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
-      "recent_interaction": "玩家連日操勞",
-      "topic_title": "體貼勸歇與按時進膳",
-      "opening_line": "再鐵打的身子也經不住這麼熬，今晚早些收筆，好歹讓我放點心。"
+      "source_type": "self_life",
+      "recent_interaction": "內務日常巧思",
+      "topic_title": "重整府庫四季輪替帳",
+      "opening_line": "把府庫的布匹乾糧改按四季輪替造冊後，今日盤點竟省了足足兩個時辰的工夫。",
+      "minAge": 18
     },
     {
       "topic_id": "bu_lianshi_s4_t5",
@@ -1824,10 +1874,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
-      "recent_interaction": "久未收到回信",
-      "topic_title": "柔聲吐露惦記",
-      "opening_line": "知道你前線事務繁忙，可一連幾天沒信，我夜裡總忍不住起身看門。"
+      "source_type": "player_centered",
+      "recent_interaction": "玩家連日操勞",
+      "topic_title": "按時送去溫補小粥",
+      "opening_line": "聽侍從說你連著三晚沒好好用膳，這盅蓮子山藥粥放案角了，批完這本先喝半碗。",
+      "minAge": 18
     },
     {
       "topic_id": "bu_lianshi_s4_t6",
@@ -1836,10 +1887,11 @@
       "stage": 4,
       "stage_key": "trusted",
       "stage_name": "信賴親近",
-      "focus": "player_centered",
-      "recent_interaction": "府中晚飯小聚",
-      "topic_title": "珍惜尋常相伴時光",
-      "opening_line": "看著你安安穩穩吃下這碗熱飯，對我來說就是一整天最安心的事。"
+      "source_type": "shared",
+      "recent_interaction": "久未收到回信",
+      "topic_title": "託信使帶去潤喉蜜丸",
+      "opening_line": "入秋風乾易咳，託信使帶去一盒梨膏蜜丸，你若有空回信，順便報個體重可瘦了。",
+      "minAge": 18
     },
     {
       "topic_id": "bu_lianshi_s5_t1",
@@ -1848,10 +1900,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
+      "source_type": "player_centered",
       "recent_interaction": "玩家負傷休養",
-      "topic_title": "全心照料不離左右",
-      "opening_line": "傷在你身上，疼卻在我心裡，這幾日什麼都別操心，全都交給我照料。"
+      "topic_title": "細列三餐食譜與換藥表",
+      "opening_line": "傷口換藥辰時與酉時各一次，早膳喝小米粥、午膳禁油膩；其餘府務我全接手了，你安心養著。",
+      "minAge": 18
     },
     {
       "topic_id": "bu_lianshi_s5_t2",
@@ -1860,10 +1913,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "玩家剛打勝仗",
-      "topic_title": "備好熱水飯菜迎歸人",
-      "opening_line": "外頭都在賀你立功，我只盼著你快點進門，讓我親手替你卸下征塵。"
+      "source_type": "self_life",
+      "recent_interaction": "針黹日常心血",
+      "topic_title": "密縫一件防風夾棉內襯",
+      "opening_line": "這幾日趁晴天替夾棉內襯壓了雙道暗線，既輕便又擋風，穿在甲冑裡頭絕不磨肩。",
+      "minAge": 18
     },
     {
       "topic_id": "bu_lianshi_s5_t3",
@@ -1872,10 +1926,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "玩家面臨抉擇",
-      "topic_title": "寬容大度做最穩後盾",
-      "opening_line": "前頭的風雨你儘管放心去闖，家裡與後方有我守著，永遠都是你的退路。"
+      "source_type": "player_centered",
+      "recent_interaction": "玩家剛打勝仗",
+      "topic_title": "備妥熱湯與乾淨常服",
+      "opening_line": "灶上的老鴨湯煨了三個時辰，乾淨常服也薰過艾草放在偏廳，你一進門就能舒舒服服歇下。",
+      "minAge": 18
     },
     {
       "topic_id": "bu_lianshi_s5_t4",
@@ -1884,10 +1939,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "燈下縫衣思念",
-      "topic_title": "一針一線皆是牽掛",
-      "opening_line": "替你縫補披風時總會想著你的模樣，只願這針腳能替我護你一路平安。"
+      "source_type": "self_life",
+      "recent_interaction": "茶道日常閒情",
+      "topic_title": "存下一甕五年陳焙春茶",
+      "opening_line": "把前年和你一起挑的春茶重新封甕存好了，想著等哪年天下安泰，咱們再開甕細品。",
+      "minAge": 18
     },
     {
       "topic_id": "bu_lianshi_s5_t5",
@@ -1896,10 +1952,11 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "玩家贈送定情信物",
-      "topic_title": "溫柔許諾相守一生",
-      "opening_line": "這枚玉佩我會好好戴著，往後無論順境逆境，我都願陪你安穩走完這一生。"
+      "source_type": "player_centered",
+      "recent_interaction": "玩家面臨抉擇",
+      "topic_title": "穩守後方做最寬心後盾",
+      "opening_line": "前頭的局勢你只管放手去辦，府裡上下、糧草藥石都有我盯著，絕不讓你多操一份後顧之憂。",
+      "minAge": 18
     },
     {
       "topic_id": "bu_lianshi_s5_t6",
@@ -1908,10 +1965,46 @@
       "stage": 5,
       "stage_key": "devoted",
       "stage_name": "知己深契",
-      "focus": "player_centered",
-      "recent_interaction": "難得清閒半日",
-      "topic_title": "共度歲月靜好",
-      "opening_line": "能像這樣陪你喝杯熱茶、說些家常閒話，便是我心裡最珍貴的好光景。"
+      "source_type": "shared",
+      "recent_interaction": "燈下理帳思念",
+      "topic_title": "算完家常帳留一盞廊燈",
+      "opening_line": "核完最後一頁帳冊天已全黑，我讓廊下那盞暖燈多點半個時辰，好照著你回來的路。",
+      "minAge": 18
+    }
+  ],
+  "full_letter_samples": [
+    {
+      "sample_id": "sample_letter_1_yueying_s5",
+      "character_id": "huang_yueying",
+      "character_name": "黃月英",
+      "stage": 5,
+      "stage_name": "知己深契",
+      "minAge": 18,
+      "recent_interaction": "玩家負傷休養",
+      "topic_title": "親做護肩與省力書架",
+      "text": "聽說你右肩被流矢劃開了口子，這幾日還硬撐著伏案看軍報。木匣裡裝著一副軟皮襯底的輕木護肩，照你平時穿甲的肩寬削的，綁帶改成了單手也能扣緊的活扣；底下那組斜坡書架支起來，看公文不必低頭牽扯傷處。工坊裡新改的運糧車還差你幫我試推，傷好前乖乖歇兩天，別讓我白費這兩晚熬夜打磨的工夫。"
+    },
+    {
+      "sample_id": "sample_letter_2_zhenji_s4",
+      "character_id": "zhen_ji",
+      "character_name": "甄姬",
+      "stage": 4,
+      "stage_name": "信賴親近",
+      "minAge": 18,
+      "recent_interaction": "玩家負傷休養",
+      "topic_title": "語氣變冷其實在生氣",
+      "text": "既覺得自己是鐵打的身子，連親兵攔著都要衝在最前頭，這回受了傷便自己好好躺著，不必急著寫信來輕描淡寫地報平安。我昨日翻出舊琴譜，調了半晌卻連宮商都撥不準，白白浪費了一整個下午。藥包與換洗的素色中衣已讓人送去偏廳，這七日若再讓我聽見你帶傷巡營，往後你寫來的信我一封都不拆。"
+    },
+    {
+      "sample_id": "sample_letter_3_diaochan_s5",
+      "character_id": "diao_chan",
+      "character_name": "貂蟬",
+      "stage": 5,
+      "stage_name": "知己深契",
+      "minAge": 18,
+      "recent_interaction": "玩家負傷休養",
+      "topic_title": "笑著打趣眼眶卻泛紅",
+      "text": "堂堂大將軍，怎麼連躲個冷箭都躲得這麼狼狽，把自己包得像隻大白粽子？笑歸笑，聽見信使報你受傷那會兒，我手裡新排的團扇差點掉在地上。隨信附了兩丸我新調的安神木香，夜裡傷口發癢睡不著時點上最管用。你給我乖乖把傷養好，這支藏了好久的新舞我只留給全須全尾的你看，少一分精神我可不跳。"
     }
   ]
 }
