@@ -4,11 +4,12 @@
 // 用法：node shared-atlas-compare.js <改前建置目錄> <改後建置目錄> <輸出目錄>
 // 環境變數：CHROME_PATH（Chromium 執行檔，預設 /opt/pw-browsers/chromium）
 //           PLAYWRIGHT_MODULE（可選，playwright 套件目錄；未設則 require('playwright')）
-//           QA_QUERY（可選，遊戲網址的 QA 參數，預設 ?qaBattle=1&qaSeed=20261228）
-// 遊戲端需提供的契約（window.__battleQA，雲端未驗證，見交回報告）：
-//   phase() -> 'opening' | 'fight' | 'settle'
-//   soldiers() -> 數字（本場小兵數，須為 40）
-//   frame() -> 數字（可選，記幀號）；freeze() / resume()（可選，截圖前後凍結）
+//           QA_QUERY（可選，整段替換網址查詢字串；預設見 DEFAULT_QA_QUERY）
+//           QA_BASE_URL（可選，直接指定遊戲網址、不起本機伺服器；失敗路徑自測用）
+// 量測時點為固定秒數（不靠遊戲端階段名）。遊戲端讀數來源：
+//   window.__qaBattleUnits() -> 陣列，每筆含 id（武將單位 id 為 player-general-* / enemy-general-*）
+//   cc.director.getScene() 下須能找到 BattleScene 元件
+// 時點（battle-method 固定命名）：open、ult_start、ult_after、result、again
 // 輸出：result.json、compare-table.md、<建置>-<視窗>-<時點>.png
 // 本檔也被 selftest/run-selftest.js 匯入，用同一套掛鉤與統計。
 const fs = require('fs');
@@ -16,7 +17,7 @@ const path = require('path');
 const http = require('http');
 
 const SEED = 20261228;
-const STAGES = ['opening', 'fight', 'settle'];
+const STAGES = ['open', 'ult_start', 'ult_after', 'result', 'again'];
 const EXPECT_SOLDIERS = 40;
 const VIEWPORTS = [
   { name: 'portrait', width: 390, height: 844 },
@@ -24,11 +25,33 @@ const VIEWPORTS = [
 ];
 const SAMPLE_FRAMES = 60;
 const BOOT_TIMEOUT = 240000;
-const STAGE_TIMEOUT = 600000;
 const SAMPLE_TIMEOUT = 120000;
 const TOP_N = 10;
 const CHROME_ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'];
-const DEFAULT_QA_QUERY = '?qaBattle=1&qaSeed=' + SEED;
+// 固定秒數，來源見各行註解（battle-method.md 第 21～24 行；battle-standalone.js 行號）。
+const BOOT_WAIT_SEC = 90;        // 載入後等待 → open（md:21；standalone:117）
+const ULT_START_SEC = 2.5;       // 點戰法後等待 → ult_start（md:22；standalone:135）
+const ULT_AFTER_SEC = 12;        // ult_start 後再等待 → ult_after（md:22；standalone:135）
+const PROXY_CONFIRM_SEC = 1;     // 點代打後等待 → 點確認（md:23；standalone:136）
+const RESULT_WAIT_SEC = 120;     // 點確認後等待 → result（md:23；standalone:137）
+const AGAIN_WAIT_SEC = 60;       // 點再來一場後等待 → again（md:24；standalone:138）
+// 點擊目標（視窗座標，page.mouse.click）。來源：battle-method.md:22～24 與 battle-standalone.js:135～138。
+// 座標只對 390×844 直向版面（md:25 註明）；橫向 844×390 文件未給，故為 null → 該視窗點擊時點判失敗並寫原因。
+const CLICK = {
+  portrait: {
+    ult: { x: 125, y: 806 },     // 戰法鈕（md:22；standalone:135）
+    proxy: { x: 242, y: 27 },    // 代打（md:23；standalone:136）
+    confirm: { x: 296, y: 27 },  // 確認（md:23；standalone:136）
+    again: { x: 104, y: 787 },   // 再來一場（md:24；standalone:138）
+  },
+  landscape: { ult: null, proxy: null, confirm: null, again: null }, // 文件未給橫向座標
+};
+// battle-method.md:11 的頁面參數（qaPlayer、qaUltimate 同 battle-standalone.js:115）。
+const QA_PARAMS = { qaBattle: '1', qaPlayer: 'zhang-fei', qaUltimate: 'ult-zhang-fei-1' };
+const DEFAULT_QA_QUERY = '?' + new URLSearchParams(QA_PARAMS).toString();
+// 小兵口徑：__qaBattleUnits() 回傳只有 id／faction／lane／depth／currentHp／alive（BattleScene.ts:972～983，無 type、generalId），
+// 故武將改用 id 正規式過濾：id 不符此式者（武將單位）不計；兩方合計。
+const GENERAL_ID_RE = /^(player|enemy)-general-/;
 
 // ── 頁面內注入：固定亂數（mulberry32）+ WebGL 掛鉤 ──
 // 掛鉤記：每幀 draw 次數、貼圖位元組（含峰值）、斷批來源（新進的貼圖或程式）。
@@ -256,35 +279,65 @@ function serveDir(dir) {
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
 }
 
-async function runStage(page, stage, b, vp, outDir) {
-  const fail = (reason) => ({ stage, ok: false, reason });
+const sleep = (sec) => new Promise((r) => setTimeout(r, sec * 1000));
+const firstLine = (e) => String(e && e.message || e).split('\n')[0].slice(0, 200);
+
+// 讀小兵數：找不到 BattleScene 或 __qaBattleUnits 一律回 ok:false 與原因，不回 0
+async function readSoldiers(page) {
   try {
-    await page.waitForFunction((s) => { try { return window.__battleQA.phase() === s; } catch (e) { return false; } }, stage, { timeout: STAGE_TIMEOUT, polling: 200 });
-  } catch (e) { return fail(`時點 ${stage} 逾時未到（${STAGE_TIMEOUT / 1000} 秒）`); }
-  const soldiers = await page.evaluate(() => window.__battleQA.soldiers());
-  if (soldiers !== EXPECT_SOLDIERS) return { ...fail(`小兵數 ${soldiers}，應為 ${EXPECT_SOLDIERS}`), soldiers };
-  await page.evaluate(() => window.__qaTex.take()); // 清掉此時點之前的取樣
-  try {
-    await page.waitForFunction((n) => window.__qaTex.count() >= n, SAMPLE_FRAMES, { timeout: SAMPLE_TIMEOUT, polling: 100 });
+    return await page.evaluate((reSrc) => {
+      if (typeof cc === 'undefined' || !cc.director) return { ok: false, reason: '找不到 cc.director（遊戲未啟動）' };
+      let found = false;
+      const walk = (n) => { if (found || !n) return; if (n.getComponent && n.getComponent('BattleScene')) { found = true; return; } (n.children || []).forEach(walk); };
+      walk(cc.director.getScene());
+      if (!found) return { ok: false, reason: '找不到 BattleScene 元件（目前場景不是戰場）' };
+      if (typeof window.__qaBattleUnits !== 'function') return { ok: false, reason: '找不到 window.__qaBattleUnits（BattleScene 未掛讀數鉤，需 ?qaBattle=1）' };
+      const units = window.__qaBattleUnits();
+      if (!Array.isArray(units)) return { ok: false, reason: '__qaBattleUnits 回傳非陣列' };
+      const re = new RegExp(reSrc);
+      return { ok: true, count: units.filter((u) => !re.test(String(u && u.id))).length, total: units.length };
+    }, GENERAL_ID_RE.source);
   } catch (e) {
-    const c = await page.evaluate(() => window.__qaTex.count());
-    return { ...fail(`取樣不足：${c}/${SAMPLE_FRAMES} 幀`), soldiers };
+    return { ok: false, reason: '讀取部隊失敗：' + firstLine(e) };
   }
-  const t = await page.evaluate(() => window.__qaTex.take());
-  const phaseNow = await page.evaluate(() => window.__battleQA.phase());
-  const frame = await page.evaluate(() => (window.__battleQA.frame ? window.__battleQA.frame() : null));
-  const sum = summarize(t);
-  const res = { stage, soldiers, frame, ...sum };
-  if (!sum.ok) return { ...res, ok: false };
-  if (phaseNow !== stage) return { ...res, ok: false, reason: `取樣期間時點已跨越（現在 ${phaseNow}）` };
-  res.breakTop10 = sum.breaksRaw.slice(0, TOP_N).map(([s, n]) => ({ src: labelName(s, b.names), n }));
-  const shotName = `${b.key}-${vp.name}-${stage}.png`;
-  await page.evaluate(() => { const q = window.__battleQA; if (q.freeze) q.freeze(); });
-  await page.screenshot({ path: path.join(outDir, shotName) });
-  await page.evaluate(() => { const q = window.__battleQA; if (q.resume) q.resume(); });
-  res.shot = shotName;
-  delete res.breaksRaw;
-  return res;
+}
+
+// 量測一個時點：先驗小兵數，取樣 SAMPLE_FRAMES 幀，取樣後再驗一次小兵數
+async function measure(page, stage, b, vp, outDir) {
+  const fail = (reason, extra) => ({ stage, ok: false, reason, ...(extra || {}) });
+  try {
+    const s0 = await readSoldiers(page);
+    if (!s0.ok) return fail(s0.reason);
+    if (s0.count !== EXPECT_SOLDIERS) return fail(`小兵數 ${s0.count}，應為 ${EXPECT_SOLDIERS}（不採用）`, { soldiers: s0.count });
+    await page.evaluate(() => window.__qaTex.take()); // 清掉此時點之前的取樣
+    try {
+      await page.waitForFunction((n) => window.__qaTex.count() >= n, SAMPLE_FRAMES, { timeout: SAMPLE_TIMEOUT, polling: 100 });
+    } catch (e) {
+      const c = await page.evaluate(() => (window.__qaTex ? window.__qaTex.count() : -1)).catch(() => -1);
+      return fail(`取樣不足：${c}/${SAMPLE_FRAMES} 幀`, { soldiers: s0.count });
+    }
+    const t = await page.evaluate(() => window.__qaTex.take());
+    const s1 = await readSoldiers(page);
+    if (!s1.ok || s1.count !== EXPECT_SOLDIERS) return fail('取樣後小兵數複查失敗：' + (s1.ok ? '小兵數 ' + s1.count : s1.reason), { soldiers: s0.count });
+    const sum = summarize(t);
+    const res = { stage, soldiers: s0.count, ...sum };
+    if (!sum.ok) return { ...res, ok: false };
+    res.breakTop10 = sum.breaksRaw.slice(0, TOP_N).map(([s, n]) => ({ src: labelName(s, b.names), n }));
+    const shotName = `${b.key}-${vp.name}-${stage}.png`;
+    await page.screenshot({ path: path.join(outDir, shotName) });
+    res.shot = shotName;
+    delete res.breaksRaw;
+    return res;
+  } catch (e) {
+    return fail('量測例外：' + firstLine(e));
+  }
+}
+
+// 點擊一步；未設定目標或點擊失敗回傳原因字串，成功回 null
+async function clickStep(page, key, vp) {
+  const pt = CLICK[vp.name] && CLICK[vp.name][key];
+  if (!pt) return `未設定點擊目標 ${key}（${vp.name} 視窗；文件只給 390×844 直向座標）`;
+  try { await page.mouse.click(pt.x, pt.y); return null; } catch (e) { return `點擊失敗 ${key}：${firstLine(e)}`; }
 }
 
 async function runViewport(browser, b, vp, outDir) {
@@ -301,15 +354,36 @@ async function runViewport(browser, b, vp, outDir) {
       try { const c = await r.json(); for (const [k, v] of Object.entries(c.paths || {})) b.names[decUuid(c.uuids[k])] = c.name + '/' + v[0]; } catch (e) { /* 非 bundle 設定檔 */ }
     });
     const url = new URL(b.base); url.search = process.env.QA_QUERY || DEFAULT_QA_QUERY;
-    await page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: BOOT_TIMEOUT });
     try {
-      await page.waitForFunction(() => !!(window.__battleQA && typeof window.__battleQA.phase === 'function'), null, { timeout: BOOT_TIMEOUT, polling: 500 });
+      await page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: BOOT_TIMEOUT });
       res.boot = { ok: true };
     } catch (e) {
-      res.boot = { ok: false, reason: `戰場未載入：window.__battleQA 逾時（${BOOT_TIMEOUT / 1000} 秒）` };
+      res.boot = { ok: false, reason: '頁面載入失敗：' + firstLine(e) };
     }
-    for (const stage of STAGES) {
-      res.stages[stage] = res.boot.ok ? await runStage(page, stage, b, vp, outDir) : { stage, ok: false, reason: res.boot.reason };
+    const put = (name, r) => { res.stages[name] = r; return r; };
+    if (!res.boot.ok) {
+      for (const s of STAGES) put(s, { stage: s, ok: false, reason: res.boot.reason });
+    } else {
+      await sleep(BOOT_WAIT_SEC);
+      await measure(page, 'open', b, vp, outDir).then((r) => put('open', r));
+      // 戰法：點擊 → ult_start；固定秒數後 → ult_after
+      let err = await clickStep(page, 'ult', vp);
+      if (err) { put('ult_start', { stage: 'ult_start', ok: false, reason: err }); put('ult_after', { stage: 'ult_after', ok: false, reason: err }); }
+      else {
+        await sleep(ULT_START_SEC);
+        await measure(page, 'ult_start', b, vp, outDir).then((r) => put('ult_start', r));
+        await sleep(ULT_AFTER_SEC);
+        await measure(page, 'ult_after', b, vp, outDir).then((r) => put('ult_after', r));
+      }
+      // 代打 → 1 秒 → 確認 → 固定秒數後 → result
+      err = await clickStep(page, 'proxy', vp);
+      if (!err) { await sleep(PROXY_CONFIRM_SEC); err = await clickStep(page, 'confirm', vp); }
+      if (err) put('result', { stage: 'result', ok: false, reason: err });
+      else { await sleep(RESULT_WAIT_SEC); await measure(page, 'result', b, vp, outDir).then((r) => put('result', r)); }
+      // 再來一場 → 固定秒數後 → again
+      err = await clickStep(page, 'again', vp);
+      if (err) put('again', { stage: 'again', ok: false, reason: err });
+      else { await sleep(AGAIN_WAIT_SEC); await measure(page, 'again', b, vp, outDir).then((r) => put('again', r)); }
     }
   } finally {
     await context.close();
@@ -339,6 +413,8 @@ function buildTable(report) {
   const L = [];
   L.push(`# 小兵共用圖集 改前／改後 比較`);
   L.push(`種子 ${report.seed}（mulberry32）；小兵數應為 ${report.expectSoldiers}；Chromium：${report.chrome}`);
+  L.push(`時點為固定秒數（載入後等 ${BOOT_WAIT_SEC} 秒→open；點戰法後等 ${ULT_START_SEC} 秒→ult_start，再等 ${ULT_AFTER_SEC} 秒→ult_after；點代打後等 ${PROXY_CONFIRM_SEC} 秒點確認，再等 ${RESULT_WAIT_SEC} 秒→result；點再來一場後等 ${AGAIN_WAIT_SEC} 秒→again）。`);
+  L.push('截圖未凍結，像素差異含時序雜訊。');
   L.push('');
   L.push('| 視窗 | 時點 | 繪製中位/最高 改前 | 繪製中位/最高 改後 | 貼圖MB 改前 | 貼圖MB 改後 | 像素差異% | 狀態 |');
   L.push('|---|---|---|---|---|---|---|---|');
@@ -346,7 +422,7 @@ function buildTable(report) {
     for (const st of STAGES) {
       const a = report.runs.before[vp.name].stages[st], c = report.runs.after[vp.name].stages[st];
       const d = report.diffs.find((x) => x.vp === vp.name && x.stage === st);
-      const dv = d && d.pct != null ? d.pct + '%' + (d.frameSame ? '' : '（幀號不同，僅供參考）') : (d && d.error ? 'FAIL: ' + d.error : '—');
+      const dv = d && d.pct != null ? d.pct + '%' : (d && d.error ? 'FAIL: ' + d.error : '—');
       const reasons = [a.ok ? '' : '改前:' + (a.reason || ''), c.ok ? '' : '改後:' + (c.reason || '')].filter(Boolean).join('；');
       L.push(`| ${vp.name} | ${st} | ${fmtRun(a)} | ${fmtRun(c)} | ${a.ok ? a.texMB : 'FAIL'} | ${c.ok ? c.texMB : 'FAIL'} | ${dv} | ${reasons || 'OK'} |`);
     }
@@ -366,7 +442,8 @@ async function main() {
     console.error('用法：node shared-atlas-compare.js <改前建置目錄> <改後建置目錄> <輸出目錄>');
     process.exit(1);
   }
-  for (const d of [beforeDir, afterDir]) {
+  const useUrl = !!process.env.QA_BASE_URL; // 指定網址時不起本機伺服器（失敗路徑自測用）
+  if (!useUrl) for (const d of [beforeDir, afterDir]) {
     if (!fs.existsSync(path.join(d, 'index.html'))) { console.error('找不到 index.html：' + d); process.exit(1); }
   }
   let pw;
@@ -375,13 +452,13 @@ async function main() {
   if (!fs.existsSync(exe)) { console.error('找不到 Chromium：' + exe + '（請設 CHROME_PATH）'); process.exit(1); }
   fs.mkdirSync(outDir, { recursive: true });
   const builds = [{ key: 'before', dir: beforeDir, names: {} }, { key: 'after', dir: afterDir, names: {} }];
-  const report = { seed: SEED, stages: STAGES, expectSoldiers: EXPECT_SOLDIERS, chrome: exe, qaQuery: process.env.QA_QUERY || DEFAULT_QA_QUERY, runs: {}, diffs: [] };
+  const report = { seed: SEED, stages: STAGES, expectSoldiers: EXPECT_SOLDIERS, chrome: exe, qaQuery: process.env.QA_QUERY || DEFAULT_QA_QUERY, timing: { BOOT_WAIT_SEC, ULT_START_SEC, ULT_AFTER_SEC, PROXY_CONFIRM_SEC, RESULT_WAIT_SEC, AGAIN_WAIT_SEC }, runs: {}, diffs: [] };
   const servers = [];
   const browser = await pw.chromium.launch({ executablePath: exe, args: CHROME_ARGS });
   try {
     for (const b of builds) {
-      const srv = await serveDir(b.dir); servers.push(srv);
-      b.base = `http://127.0.0.1:${srv.address().port}/`;
+      if (useUrl) b.base = process.env.QA_BASE_URL;
+      else { const srv = await serveDir(b.dir); servers.push(srv); b.base = `http://127.0.0.1:${srv.address().port}/`; }
       report.runs[b.key] = {};
       for (const vp of VIEWPORTS) report.runs[b.key][vp.name] = await runViewport(browser, b, vp, outDir);
     }
@@ -391,7 +468,7 @@ async function main() {
       const a = report.runs.before[vp.name].stages[st], c = report.runs.after[vp.name].stages[st];
       if (!a.ok || !c.ok || !a.shot || !c.shot) { report.diffs.push({ vp: vp.name, stage: st, error: '兩邊未都成功，略過比對' }); continue; }
       const r = await pixelDiff(dp, path.join(outDir, a.shot), path.join(outDir, c.shot));
-      report.diffs.push({ vp: vp.name, stage: st, frameSame: a.frame === c.frame, ...r });
+      report.diffs.push({ vp: vp.name, stage: st, ...r });
     }
     await ctx.close();
   } finally {
