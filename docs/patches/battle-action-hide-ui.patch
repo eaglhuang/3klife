@@ -1,134 +1,59 @@
 diff --git a/assets/scripts/battle/views/BattleActionVeil.ts b/assets/scripts/battle/views/BattleActionVeil.ts
 new file mode 100644
-index 000000000..e360dc96c
+index 000000000..fa1a763dc
 --- /dev/null
 +++ b/assets/scripts/battle/views/BattleActionVeil.ts
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,44 @@
 +// @spec-source → issue 5456（行動演出藏操作介面：只藏清單上的節點，用 active 收，不用透明度）
 +/**
-+ * BattleActiveVeil — 行動演出時把清單上的操作 UI 節點 active 收起，還原時套用「最後一次想要的值」。
++ * BattleActiveVeil — 行動演出時把清單上的操作 UI 節點 active 收起；還原時寫回「最後一次想要的值」。
 + *
-+ * 做法：藏的時候對該節點實例用 Object.defineProperty 攔 'active'：
-+ * - get 回實際值（藏著時是 false，activeInHierarchy 等引擎內部不經過這裡，照常運作）；
-+ * - set 只記「想要的值」，不立刻套用。
-+ * 藏與還原都用原型上的原始 accessor 寫入；還原時 delete 實例屬性，再寫入想要的值。
-+ * 節點銷毀（isValid=false）時只解除攔截、不寫值。
++ * 不攔截 active（不用 defineProperty，節點上不會留下任何自訂屬性）：
++ * - hide（每幀、與換階段後都會呼叫）：節點若為 true，表示別人在行動中打開它，記 wanted=true；然後寫 false。
++ *   第一次藏時 wanted 取當下值。
++ * - show：每個攔過的節點寫回 wanted，清空名單。擁有者的重畫由 BattleUIBridge 在 show 之後另外呼叫。
 + *
-+ * - 只用 type import 的 cc，不需要引擎即可單元測試。
-+ * - 清單與父層認定在 BattleActionVeilPolicy（CANVAS_HIDE_NAMES、PHONE_BASE_HIDE_NAMES、HUD_HIDE_NAMES）。
++ * 已知限制：行動中別人把節點寫成 false，而先前已記 wanted=true，偵測不到，還原時會寫回 true。
++ * 這類節點（行動指令面板、戰報、資源條、輔助排、虎符列）在還原後由擁有者依目前狀態重畫，覆蓋掉過期值。
 + */
 +import type { Node } from 'cc';
-+import {
-+  CANVAS_HIDE_NAMES,
-+  CANVAS_PHONE_BASE_NODE_NAME,
-+  HUD_HIDE_NAMES,
-+  HUD_NODE_NAME,
-+  PHONE_BASE_HIDE_NAMES,
-+} from './BattleActionVeilPolicy';
++import { collectVeilTargets, type ActionVeilTarget } from './BattleActionVeilPolicy';
 +
-+interface ActiveAccessor {
-+  get: () => boolean;
-+  set: (v: boolean) => void;
-+}
++export class BattleActiveVeil implements ActionVeilTarget<Node> {
++  /** 攔過的節點 → 還原時要寫回的值 */
++  private readonly wanted = new Map<Node, boolean>();
 +
-+interface VeilHook {
-+  /** 行動中最後一次想要的值（開或關都只記這個） */
-+  desired: boolean;
-+  /** 原型上的原始 accessor，藏與還原都走它 */
-+  real: ActiveAccessor;
-+}
-+
-+function childNamed(parent: Node, name: string): Node | null {
-+  return parent.children.find((c) => c.name === name && c.isValid) ?? null;
-+}
-+
-+function allNamedDeep(root: Node, name: string, out: Node[] = []): Node[] {
-+  for (const c of root.children) {
-+    if (c.name === name && c.isValid) out.push(c);
-+    allNamedDeep(c, name, out);
-+  }
-+  return out;
-+}
-+
-+/** 從原型鏈找 'active' 的原始 accessor；找不到就不攔（不藏） */
-+function activeAccessorOf(node: Node): ActiveAccessor | null {
-+  let o: unknown = node;
-+  while (o) {
-+    const d = Object.getOwnPropertyDescriptor(o, 'active');
-+    if (d?.get && d.set) {
-+      const get = d.get;
-+      const set = d.set;
-+      return { get: () => get.call(node) as boolean, set: (v: boolean) => set.call(node, v) };
-+    }
-+    o = Object.getPrototypeOf(o);
-+  }
-+  return null;
-+}
-+
-+export class BattleActiveVeil {
-+  /** 我們攔截中的節點 → 攔截狀態 */
-+  private readonly owned = new Map<Node, VeilHook>();
-+
-+  /** 重複呼叫安全：新冒出來的清單節點會被攔；已攔的只更新由 setter 記值 */
++  /** 重複呼叫安全：每幀呼叫即可，新冒出來或被打開的清單節點會再被收起 */
 +  public hide(canvas: Node): void {
-+    if (!canvas?.isValid || !Array.isArray(canvas.children)) return;
-+    for (const target of this.targetsOf(canvas)) this.hideOne(target);
++    if (!canvas?.isValid) return;
++    for (const node of collectVeilTargets(canvas)) {
++      if (!this.wanted.has(node)) this.wanted.set(node, node.active);
++      else if (node.active) this.wanted.set(node, true);
++      node.active = false;
++    }
 +  }
 +
-+  /** 還原：解除所有攔截，套用各節點最後一次想要的值 */
++  /** 還原：寫回每個節點最後想要的值；單一節點失敗不擋其他節點 */
 +  public show(): void {
-+    for (const [node, hook] of this.owned) {
++    for (const [node, value] of Array.from(this.wanted)) {
 +      try {
-+        delete (node as unknown as Record<string, unknown>).active;
-+        if (node.isValid) hook.real.set(hook.desired);
++        if (node.isValid) node.active = value;
 +      } catch {
 +        // 單一節點失敗不擋其他節點還原
 +      }
 +    }
-+    this.owned.clear();
++    this.wanted.clear();
 +  }
 +
-+  /** 還原時是否仍有攔截中的節點（測試與除錯用） */
-+  public get hookedCount(): number { return this.owned.size; }
-+
-+  private targetsOf(canvas: Node): Node[] {
-+    const out: Node[] = [];
-+    for (const name of CANVAS_HIDE_NAMES) {
-+      const n = childNamed(canvas, name);
-+      if (n) out.push(n);
-+    }
-+    const hud = childNamed(canvas, HUD_NODE_NAME);
-+    if (hud) for (const name of HUD_HIDE_NAMES) allNamedDeep(hud, name, out);
-+    const phone = childNamed(canvas, CANVAS_PHONE_BASE_NODE_NAME);
-+    if (phone) for (const name of PHONE_BASE_HIDE_NAMES) {
-+      const n = childNamed(phone, name);
-+      if (n) out.push(n);
-+    }
-+    return out;
-+  }
-+
-+  private hideOne(node: Node): void {
-+    if (this.owned.has(node)) return;
-+    const real = activeAccessorOf(node);
-+    if (!real) return;
-+    const hook: VeilHook = { desired: real.get(), real };
-+    this.owned.set(node, hook);
-+    Object.defineProperty(node, 'active', {
-+      configurable: true,
-+      enumerable: true,
-+      get: () => real.get(),
-+      // 行動中別人開或關：只記想要的值，實際仍藏著
-+      set: (v: boolean) => { hook.desired = !!v; },
-+    });
-+    real.set(false);
-+  }
++  /** 目前攔過（藏著）的節點數（測試與除錯用） */
++  public get hookedCount(): number { return this.wanted.size; }
 +}
 diff --git a/assets/scripts/battle/views/BattleActionVeilPolicy.ts b/assets/scripts/battle/views/BattleActionVeilPolicy.ts
 new file mode 100644
-index 000000000..5d5362efb
+index 000000000..fd6bf07b0
 --- /dev/null
 +++ b/assets/scripts/battle/views/BattleActionVeilPolicy.ts
-@@ -0,0 +1,139 @@
+@@ -0,0 +1,197 @@
 +// @spec-source → issue 5456（戰場行動演出時藏操作介面）
 +/**
 + * BattleActionVeilPolicy — 行動演出期間「藏哪些、何時藏／還原」的純邏輯（不依賴 cc，可單元測試）。
@@ -155,13 +80,18 @@ index 000000000..5d5362efb
 +  battleEnded: boolean;
 +}
 +
-+/** 藏起來時淡回的秒數（一般還原用；重打、離場用 0）。現在是 active 開關，保留參數給驅動器介面用 */
-+export const ACTION_VEIL_FADE_BACK_SECONDS = 0.15;
++/** 畫布節點的最小形狀（Cocos Node 與測試假節點都符合） */
++export interface VeilNode {
++  readonly name: string;
++  active: boolean;
++  readonly isValid: boolean;
++  readonly children: readonly VeilNode[];
++}
 +
 +/**
 + * 畫布第一層（Canvas 直屬子節點）要藏的節點。
-+ * - ActionCommandPanel：行動指令面板（ActionCommandRoot：結束回合、奧義、兵法、單挑鈕）— ActionCommandComposite
-+ * - BattleLogPanel：戰報（內含加速 BtnSpeed、代打 BtnAuto 等戰報鈕）— BattleLogComposite
++ * - ActionCommandPanel：行動指令面板（結束回合、奧義、兵法、單挑鈕）— ActionCommandComposite；顯示值由 BattleScenePanel 依階段決定
++ * - BattleLogPanel：戰報（內含加速、代打等戰報鈕）— BattleLogComposite
 + * - DeployPanelHost：兵卡列（部署卡）— DeployComposite
 + * - BattlePhoneOverlay：手機版面板層（選單、戰況、將領等面板）— BattlePhoneHud._root('BattlePhoneOverlay')
 + */
@@ -182,7 +112,7 @@ index 000000000..5d5362efb
 +// 其內操作子節點未逐一核對，故整包不碰）、VideoTest、gridDebugLabel（測試用，預設關）、EventSystem、Camera、Popup（結算／確認）、
 +// BattleSettings（設定頁，玩家自己開）、TurnBanner、ComboDeployHint（只顯示）、EnemyIntentView（敵方預告）、BattleActionVeilSync（無版面）。
 +
-+/** 手機版常駐層（Canvas 直屬 BattlePhoneBase，BattlePhoneHud.ts:272）要藏的子節點；Bars、Officer、BattlePhonePlates 不在此列 */
++/** 手機版常駐層（Canvas 直屬 BattlePhoneBase，BattlePhoneHud.ts:272）要藏的子節點；Bars（我方血條格）、Officer（主將頭像）、BattlePhonePlates 不在此列 */
 +export const CANVAS_PHONE_BASE_NODE_NAME = 'BattlePhoneBase';
 +export const PHONE_BASE_HIDE_NAMES: readonly string[] = [
 +  'Status',   // 回合牌（回合、天候）— BattlePhoneHud.ts:276
@@ -194,21 +124,20 @@ index 000000000..5d5362efb
 +];
 +
 +/**
-+ * 橫屏（畫布 HUD 節點，BattleHUDComposite；layout 見 ui-spec/layouts/battle-hud-main.json）要藏的節點名。
-+ * 以名字在 HUD 子樹內找。保留：我方堡壘條（PlayerFortressBar／Frame／PlayerVitalityBar）、DefenseFortressBar、
-+ * 天候（SceneGambitBadgeDock、BattleEnvChip、BattleHoldChip）。
-+ * - 回合列：PlayerInfoPlate、CenterInfoPlate、EnemyInfoPlate、PlayerSide、EnemySide、PlayerTallySetLabel、TurnLabel
-+ * - 雙方戰力條（只藏敵方）：EnemyFortressBar、EnemyFortressTitle、VsLabel
-+ * - 軍師條：StrategistSummaryBand、BattleEnemyStrategistChip（BattleHUDComposite.ts:811）
++ * 橫屏（電腦／平板，畫布 HUD 節點，BattleHUDComposite；layout 見 assets/resources/ui-spec/layouts/battle-hud-main.json）要藏的節點名。
++ * 以名字在 HUD 子樹內找。
++ * 保留（我方）：PlayerInfoPlate 底板、PlayerSide 容器內的 PlayerPortrait（主將頭像）與 PlayerFortressLabel（血條數字）、
++ *   PlayerFortressTitle／PlayerFortressBar（血條格）、PlayerVitalityBar（氣力條）、DefenseFortressBar、FortressBarsPlate、天候三件。
++ * 藏（敵方與回合列）：PlayerName（我方名字，同在 PlayerSide 內，只藏名字不藏頭像）、CenterInfoPlate、EnemyInfoPlate、EnemySide、
++ *   PlayerTallySetLabel、TurnLabel、EnemyFortressBar、EnemyFortressTitle、VsLabel、StrategistSummaryBand、BattleEnemyStrategistChip（BattleHUDComposite.ts:811）。
 + */
 +export const HUD_NODE_NAME = 'HUD';
 +export const HUD_HIDE_NAMES: readonly string[] = [
-+  'PlayerInfoPlate',
++  'PlayerName',
++  'PlayerTallySetLabel',
 +  'CenterInfoPlate',
 +  'EnemyInfoPlate',
-+  'PlayerSide',
 +  'EnemySide',
-+  'PlayerTallySetLabel',
 +  'TurnLabel',
 +  'EnemyFortressBar',
 +  'EnemyFortressTitle',
@@ -217,7 +146,7 @@ index 000000000..5d5362efb
 +  'BattleEnemyStrategistChip',
 +];
 +
-+/** 行動中的藏起狀態，供其他程式（如手機版時限展開、主將頭像）讀取：行動中不開面板、不展開時限 */
++/** 行動中的藏起狀態，供其他程式（如手機版時限展開、將領面板）讀取：行動中不開面板、不展開時限 */
 +let actionVeiled = false;
 +export function setBattleActionVeiled(value: boolean): void { actionVeiled = value; }
 +export function isBattleActionVeiled(): boolean { return actionVeiled; }
@@ -228,22 +157,76 @@ index 000000000..5d5362efb
 +  return flags.advancing || flags.draining;
 +}
 +
++/**
++ * 找出這次要藏的節點（只回傳有效節點；名字不在清單就不碰）。
++ * 每幀呼叫一次：藏著的節點若被別人打開，下一幀會再收回。
++ */
++export function collectVeilTargets<N extends VeilNode>(canvas: N): N[] {
++  const out: N[] = [];
++  for (const name of CANVAS_HIDE_NAMES) {
++    const n = childNamed(canvas, name);
++    if (n) out.push(n);
++  }
++  const hud = childNamed(canvas, HUD_NODE_NAME);
++  if (hud) allNamedDeep(hud, HUD_HIDE_SET, out);
++  const phone = childNamed(canvas, CANVAS_PHONE_BASE_NODE_NAME);
++  if (phone) for (const name of PHONE_BASE_HIDE_NAMES) {
++    const n = childNamed(phone, name);
++    if (n) out.push(n);
++  }
++  return out;
++}
++
++const HUD_HIDE_SET: ReadonlySet<string> = new Set(HUD_HIDE_NAMES);
++
++function childNamed<N extends VeilNode>(parent: N, name: string): N | null {
++  for (const c of parent.children as readonly N[]) {
++    if (c.name === name && c.isValid) return c;
++  }
++  return null;
++}
++
++function allNamedDeep<N extends VeilNode>(root: N, names: ReadonlySet<string>, out: N[]): void {
++  for (const c of root.children as readonly N[]) {
++    if (names.has(c.name) && c.isValid) out.push(c);
++    allNamedDeep(c, names, out);
++  }
++}
++
 +/** 最小的藏／顯示介面（BattleActiveVeil 滿足它；測試用假物件） */
 +export interface ActionVeilTarget<N> {
 +  hide(canvas: N): void;
-+  show(seconds?: number): void;
++  /** 寫回攔過的節點，並請擁有者重畫（見 runVeilOwnerSettles） */
++  show(): void;
++}
++
++/**
++ * 還原後請各擁有者依目前狀態重畫（停掉半途的 tween、設終值）。
++ * 每一項各自 try／catch：一項丟錯不擋其他項。回傳成功執行的項數（測試用）。
++ */
++export function runVeilOwnerSettles(settles: ReadonlyArray<() => void>): number {
++  let ok = 0;
++  for (const settle of settles) {
++    try {
++      settle();
++      ok++;
++    } catch {
++      // 單一擁有者失敗不擋其他人重畫
++    }
++  }
++  return ok;
 +}
 +
 +/**
 + * 驅動器：每次同步依 flags 決定藏或還原。
-+ * - 要藏：每次都呼叫 hide（新冒出來的節點也會被藏）。
-+ * - 不要藏且之前藏著：呼叫一次 show 還原。
++ * - 要藏：每次都呼叫 hide（新冒出來的節點、別人打開的節點都會再收）。
++ * - 不要藏且之前藏著：呼叫一次 show 還原（含擁有者重畫）。
 + * - reset：立刻還原（重打、離場）。
 + */
 +export class ActionVeilDriver<N> {
 +  private _hidden = false;
 +
-+  constructor(private readonly veil: ActionVeilTarget<N>, private readonly fadeSeconds: number = ACTION_VEIL_FADE_BACK_SECONDS) {}
++  constructor(private readonly veil: ActionVeilTarget<N>) {}
 +
 +  get hidden(): boolean { return this._hidden; }
 +
@@ -259,13 +242,13 @@ index 000000000..5d5362efb
 +    setBattleActionVeiled(false);
 +    if (!this._hidden) return;
 +    this._hidden = false;
-+    this.veil.show(this.fadeSeconds);
++    this.veil.show();
 +  }
 +
 +  reset(): void {
 +    setBattleActionVeiled(false);
 +    this._hidden = false;
-+    this.veil.show(0);
++    this.veil.show();
 +  }
 +}
 diff --git a/assets/scripts/battle/views/BattleActionVeilSync.ts b/assets/scripts/battle/views/BattleActionVeilSync.ts
@@ -306,21 +289,47 @@ index 000000000..c79782f47
 +  }
 +}
 diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
-index 95fab7deb..d0ab5c563 100644
+index 95fab7deb..65edaf647 100644
 --- a/assets/scripts/battle/views/BattleUIBridge.ts
 +++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -81,7 +81,7 @@ import { factorAwakeningLines } from '../../core/systems/FactorAwakening';
+ import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
+ import { awaitWithTimeout } from "../../core/utils/AwaitGuard";
+ import type { TeachingSpiritInput } from '../../core/systems/TeachingSpiritTalisman';
+-import { BlockInputEvents, Button, Color, Component, EventKeyboard, EventMouse, EventTouch, Input, KeyCode, Node, UITransform, input, view } from 'cc';
++import { BlockInputEvents, Button, Color, Component, EventKeyboard, EventMouse, EventTouch, Input, KeyCode, Node, Tween, UITransform, input, view } from 'cc';
+ import { isBoardPanning } from '../shared/BattleBoardFocus';
+ import { decideTileBuffTap, isEmptyTerrainTap, pointInRect, TILE_BUFF_TAP_SLOP_PX, watchUiTaps } from './TileBuffInfoCard';
+ import { deployCellHint } from '../shared/DeployCellHint';
 @@ -119,7 +119,9 @@ import { GeneralUnit } from '../../core/models/GeneralUnit';
  import { BattleController } from '../controllers/BattleController';
  import { UltLandingFx } from './UltLandingFx';
  import { focusBoardCell } from '../shared/BattleBoardFocus';
 -import { BattleHudVeil } from './BattleHudVeil';
-+import { ActionVeilDriver } from './BattleActionVeilPolicy';
++import { ActionVeilDriver, runVeilOwnerSettles } from './BattleActionVeilPolicy';
 +import { BattleActiveVeil } from './BattleActionVeil';
 +import { BattleActionVeilSync } from './BattleActionVeilSync';
  import { playTurnBannerOn } from './TurnBannerPresenter';
  import { BATTLE_RESULT_BEAT, FINAL_BLOW_WAIT, battleResultBannerOf, shouldHoldBeforeResult, shouldPlayOutFinalBlow, type BannerTranslate } from '../shared/BattleResultBeat';
  import type { BattleResult } from '../BattleTypes';
-@@ -460,7 +462,15 @@ export class BattleUIBridge {
+@@ -382,6 +384,16 @@ export function quickViewSpeedFor(_unit: { readonly luk: number }): number | und
+ }
+ 
+ 
++/** 行動演出還原後要被呼叫的擁有者方法（結構型別；實體是 ui/components 的 component） */
++interface VeilSettleOwner {
++  settleAfterVeil?(): void;
++  syncActionCommandVisibility?(): void;
++}
++interface TallyOwner {
++  getCards(): unknown[];
++  setCards(cards: unknown[]): void;
++}
++
+ export class BattleUIBridge {
+   private duelCapture: {
+     hits: Array<{ faction: Faction; hp: number; damage?: number; attackerId?: string | null; isCrit?: boolean; wasDodged?: boolean }>;
+@@ -460,7 +472,15 @@ export class BattleUIBridge {
    /** 奧義漫畫分鏡 cut-in（Issue #2139）：一場戰鬥一個，「第二次施放走重播」以單場為界 */
    private readonly ultCutin = new UltCutinDirector();
    private readonly ultLanding = new UltLandingFx();
@@ -329,7 +338,7 @@ index 95fab7deb..d0ab5c563 100644
 +  private readonly actionVeilTarget = new BattleActiveVeil();
 +  private readonly actionVeil = new ActionVeilDriver<Node>({
 +    hide: (canvas) => this.actionVeilTarget.hide(canvas),
-+    show: () => this.actionVeilTarget.show(),
++    show: () => this.restoreActionVeil(),
 +  });
 +  private _actionVeilSync: BattleActionVeilSync | null = null;
 +  /** 首戰教學卡是否開著（開著就不藏，教學要能點） */
@@ -337,7 +346,7 @@ index 95fab7deb..d0ab5c563 100644
    /** 敵方奧義施放前的預告圈（戰場 UX 第 3 項）：一場一個，重用節點 */
    private readonly enemyUltTelegraph = new EnemyUltTelegraphFx();
    /** 一招打到多個目標時，同一聲只播一次（PROG-2-9435） */
-@@ -731,7 +741,7 @@ export class BattleUIBridge {
+@@ -731,7 +751,7 @@ export class BattleUIBridge {
      this.enemyUltTelegraph.stop();
      this.skillBanner.destroy();
      this.ultLanding.destroy();
@@ -346,7 +355,7 @@ index 95fab7deb..d0ab5c563 100644
      this.ultCutin.prefetch(this.ctx.pg?.id);
      this.ultCutin.prefetch(this.ctx.eg?.id);
      const svc = services();
-@@ -948,7 +958,7 @@ export class BattleUIBridge {
+@@ -948,7 +968,7 @@ export class BattleUIBridge {
      // 招式名橫幅：解掉全域仲裁器訂閱並釋放層，不等下一場才收（destroy 冪等）
      this.skillBanner.destroy();
      this.ultLanding.destroy();
@@ -355,7 +364,7 @@ index 95fab7deb..d0ab5c563 100644
      this._deputyCastOpen = false;
      this.onBoardPlacement = null;
      // PROG-2-10760：DOT 節流窗每場戰鬥重置（subscribeEvents 一開場也會先走這裡）
-@@ -1862,7 +1872,6 @@ export class BattleUIBridge {
+@@ -1862,7 +1882,6 @@ export class BattleUIBridge {
            const frozen = frozenUnitIds(unitIds, generalId ?? '', 'ultimate');
            if (frozen.length > 0) this.ctx.unitRenderer?.setUltFreezeIds(frozen);
            try {
@@ -363,7 +372,7 @@ index 95fab7deb..d0ab5c563 100644
              this.ctx.unitRenderer?.clearCastWords?.();
              // 直拿鏡頭趁特寫壓暗時先移到落點那一側；橫拿沒掛鏡頭，不受影響
              const landing = this._ultLandingSide(data.faction, skillId);
-@@ -1873,7 +1882,6 @@ export class BattleUIBridge {
+@@ -1873,7 +1892,6 @@ export class BattleUIBridge {
            } finally {
              // 連放時後面還排著特寫就不放旗標：放掉的話回合流程會在下一張特寫播放中往下推進
              this.ctx.isUltCutinActive = this.ctx.combatVisualQueue.some((t) => t.label.startsWith('ult-cutin:'));
@@ -371,7 +380,7 @@ index 95fab7deb..d0ab5c563 100644
              if (frozen.length > 0) this.ctx.unitRenderer?.setUltFreezeIds([]);
            }
            // cut-in 結束的第一幀：出手頓幀＋全場微震＋白閃，頓完才放傷害飄字（只延後畫面演出，不影響結算）
-@@ -3643,6 +3651,7 @@ export class BattleUIBridge {
+@@ -3643,6 +3661,7 @@ export class BattleUIBridge {
    }
  
    private _onTutorialCardOpen(open: boolean): void {
@@ -379,7 +388,7 @@ index 95fab7deb..d0ab5c563 100644
      const step = stepLaneBannerQueue(this._laneBannerQueue, { type: 'card', open });
      this._laneBannerQueue = step.state;
      if (step.show) this.ctx.deployRuntime?.showToast(step.show.text, step.show.duration);
-@@ -3708,11 +3717,49 @@ export class BattleUIBridge {
+@@ -3708,11 +3727,79 @@ export class BattleUIBridge {
        if (castBatchId != null) this._castBatchMark = { batchId: castBatchId, markTaskId: task.id };
      } else c.combatVisualQueue.push(task);
      UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] enqueue id=${task.id} label=${label} queue=${c.combatVisualQueue.length}`);
@@ -390,6 +399,36 @@ index 95fab7deb..d0ab5c563 100644
    }
  
 +  // ── 行動演出藏操作介面（issue 5456）──────────────────────
++
++  /**
++   * 還原：先寫回攔過的節點，再請擁有者依目前狀態重畫（停掉半途的 tween、設終值）。
++   * 擁有者以節點名找 component（與 BattleUIInitializer 同法，不 import ui/components，
++   * 免得測試型別檢查把那批 UI 檔拉進來）；找不到就略過。
++   */
++  private restoreActionVeil(): void {
++    this.actionVeilTarget.show();
++    const hud = this.ctx.hud?.node;
++    const canvas = hud?.isValid ? hud.parent : null;
++    if (!canvas?.isValid) return;
++    const owner = <T>(name: string, component: string): T | null => (canvas.getChildByName(name)?.getComponent(component) as unknown as T | null) ?? null;
++    runVeilOwnerSettles([
++      () => owner<VeilSettleOwner>('BattleLogPanel', 'BattleLogComposite')?.settleAfterVeil?.(),
++      () => owner<VeilSettleOwner>('ActionCommandPanel', 'ActionCommandComposite')?.settleAfterVeil?.(),
++      () => owner<VeilSettleOwner>('BattleScenePanel', 'BattleScenePanel')?.syncActionCommandVisibility?.(),
++      () => owner<VeilSettleOwner>('DeployPanelHost', 'DeployComposite')?.settleAfterVeil?.(),
++      () => owner<VeilSettleOwner>('SupportRow', 'BattleSupportRowComposite')?.settleAfterVeil?.(),
++      () => {
++        // 虎符列：只從外部呼叫既有方法（getCards／setCards 會整排重畫）；停掉旗標搖動的根節點縮放
++        const tallyNode = canvas.getChildByName('TigerTallyPanel');
++        const tally = owner<TallyOwner>('TigerTallyPanel', 'TigerTallyComposite');
++        if (!tallyNode || !tally) return;
++        const root = tallyNode.children[0] ?? tallyNode;
++        Tween.stopAllByTarget(root);
++        root.setScale(1, 1, 1);
++        tally.setCards(tally.getCards());
++      },
++    ]);
++  }
 +
 +  /** 依旗標藏或還原（推進中或動畫佇列在播就藏；單挑邀請、教學、結算不藏）。每幀由遮罩呼叫，也可手動呼叫 */
 +  public syncActionVeil(): void {
@@ -429,7 +468,7 @@ index 95fab7deb..d0ab5c563 100644
    private async _drainCombatVisualQueue(): Promise<void> {
      const c = this.ctx;
      UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] drain-start queue=${c.combatVisualQueue.length}`);
-@@ -3721,18 +3768,22 @@ export class BattleUIBridge {
+@@ -3721,18 +3808,22 @@ export class BattleUIBridge {
      await awaitWithTimeout(c.unitRenderer?.waitForMovementIdle?.(BATTLE_VISUAL_TIMING.movementIdleMaxWaitMs) ?? Promise.resolve(),
        BATTLE_VISUAL_TIMING.movementIdleMaxWaitMs + 1000, undefined, { label: 'combat-visual:movement-idle' });
  
@@ -474,6 +513,44 @@ index dea4c76c7..4a36cf4d9 100644
      // 回合推進一開始就收起 buff 格小卡（PROG-2-11116）：TurnPhaseChanged 要等敵方回合演完才發，不能等它
      this.bridge.hideTileBuffInfo?.();
      this._syncEndTurnLock();
+diff --git a/assets/scripts/ui/components/ActionCommandComposite.ts b/assets/scripts/ui/components/ActionCommandComposite.ts
+index 45ffa66c5..7e0846370 100644
+--- a/assets/scripts/ui/components/ActionCommandComposite.ts
++++ b/assets/scripts/ui/components/ActionCommandComposite.ts
+@@ -494,6 +494,11 @@ export class ActionCommandComposite extends CompositePanel {
+         return halo;
+     }
+ 
++    /** 行動演出藏起還原後：依目前 SP／可用狀態重畫奧義鈕、光環與灰階（脈衝是循環動畫，不需停） */
++    public settleAfterVeil(): void {
++        this._refreshUltimateState();
++    }
++
+     private _setReadyPulse(on: boolean): void {
+         this._readyWanted = on;
+         if (on) {
+diff --git a/assets/scripts/ui/components/BattleLogComposite.ts b/assets/scripts/ui/components/BattleLogComposite.ts
+index 0b436fb39..2f9bec3cb 100644
+--- a/assets/scripts/ui/components/BattleLogComposite.ts
++++ b/assets/scripts/ui/components/BattleLogComposite.ts
+@@ -427,7 +427,17 @@ export class BattleLogComposite extends CompositePanel {
+     /** 內文字級（設計單位） */
+     public get logFontSize(): number { return this.logLabel?.fontSize || 24; }
+ 
++    /** 行動演出藏起還原後：停掉收合淡入淡出的半途動畫、依目前收合狀態設終值，並重排戰報 */
++    public settleAfterVeil(): void {
++        const panel = this._logPanelNode;
++        const op = panel?.isValid ? panel.getComponent(UIOpacity) : null;
++        if (op?.isValid) Tween.stopAllByTarget(op);
++        this._applyCollapsedState(this._collapsed, false);
++        this._applyLogExpanded();
++    }
++
+     /** 手機版：由選單開關戰報（重複設同一個值不會動） */
++
+     public setLogOpen(open: boolean): void {
+         if (this._collapsed === !open) return;
+         this._collapsed = !open;
 diff --git a/assets/scripts/ui/components/BattlePhoneHud.ts b/assets/scripts/ui/components/BattlePhoneHud.ts
 index c956e059c..a39a1acb3 100644
 --- a/assets/scripts/ui/components/BattlePhoneHud.ts
@@ -505,16 +582,115 @@ index c956e059c..a39a1acb3 100644
              || (frame.layout.orientation === 'landscape' && isGuideCardOpen());
          const open = !!limit && this._limitLeftSec > 0 && !covered;
          const old = base.getChildByName('TimeLimit');
+diff --git a/assets/scripts/ui/components/BattleResourceBar.ts b/assets/scripts/ui/components/BattleResourceBar.ts
+index 8846e3eb0..a0f90c306 100644
+--- a/assets/scripts/ui/components/BattleResourceBar.ts
++++ b/assets/scripts/ui/components/BattleResourceBar.ts
+@@ -251,7 +251,18 @@ export class BattleResourceBar extends Component {
+         this.redrawBars();
+     }
+ 
++    /** 藏起還原後：數字直接跳到目標值（停在滾動中途的數字不留著），並重畫 */
++    public settle(): void {
++        for (const s of this.sections) {
++            s.shown = s.target;
++            s.value.string = fmt(s.target);
++        }
++        this.layout();
++        this.redrawBars();
++    }
++
+     /** 選中兵牌時標出派出後剩餘；null 取消 */
++
+     public setPreview(cost: { troopCost: number; foodCost: number } | null): void {
+         this.previewCost = cost;
+         this.redrawBars();
+diff --git a/assets/scripts/ui/components/BattleScenePanel.ts b/assets/scripts/ui/components/BattleScenePanel.ts
+index 80a4a59be..55ff0cb95 100644
+--- a/assets/scripts/ui/components/BattleScenePanel.ts
++++ b/assets/scripts/ui/components/BattleScenePanel.ts
+@@ -72,6 +72,8 @@ export class BattleScenePanel extends Component {
+     tigerTallyDetailComposite: TigerTallyDetailComposite | null = null;
+     battleLogComposite: BattleLogComposite | null = null;
+     actionCommandComposite: ActionCommandComposite | null = null;
++    /** 最近一次 TurnPhaseChanged 是否為玩家部署階段；null＝還沒收過階段事件 */
++    private _playerDeployPhase: boolean | null = null;
+ 
+     // ── 私有狀態 ─────────────────────────────────────────────
+     private readonly _unsubs: (() => void)[] = [];
+@@ -575,6 +577,12 @@ export class BattleScenePanel extends Component {
+         }
+     }
+ 
++    /** 行動指令面板的顯示值＝目前是否玩家部署階段；行動演出還原後由 BattleUIBridge 呼叫重設（issue 5456） */
++    public syncActionCommandVisibility(): void {
++        const actionCmd = this.actionCommandComposite;
++        if (actionCmd && this._playerDeployPhase !== null) actionCmd.node.active = this._playerDeployPhase;
++    }
++
+     /**
+      * TurnPhaseChanged handler：
+      *   - PlayerDeploy 階段：ActionCommand 互動啟用
+@@ -588,10 +596,8 @@ export class BattleScenePanel extends Component {
+         // → ActionCommandPanel 在每次 TurnPhaseChanged 後都被強制隱藏
+         const isPlayerTurn = data.phase === TurnPhase.PlayerDeploy;
+ 
+-        const actionCmd = this.actionCommandComposite;
+-        if (actionCmd) {
+-            actionCmd.node.active = isPlayerTurn;
+-        }
++        this._playerDeployPhase = isPlayerTurn;
++        this.syncActionCommandVisibility();
+ 
+         // 日誌補充：標示回合切換
+         const phaseKey = isPlayerTurn ? 'battle.log.phase_player' : 'battle.log.phase_waiting';
+diff --git a/assets/scripts/ui/components/BattleSupportRowComposite.ts b/assets/scripts/ui/components/BattleSupportRowComposite.ts
+index adbb07d66..afc2f2f91 100644
+--- a/assets/scripts/ui/components/BattleSupportRowComposite.ts
++++ b/assets/scripts/ui/components/BattleSupportRowComposite.ts
+@@ -133,6 +133,15 @@ export class BattleSupportRowComposite extends Component {
+     // ── 對外 ──────────────────────────────────────────────────────────────
+ 
+     /** 設定四槽內容（只傳有變的角色即可，沒傳的維持原值） */
++    /** 行動演出藏起還原後：每格冷卻環的呼吸透明度停在半途的，重設為 255 再整排重畫 */
++    public settleAfterVeil(): void {
++        for (const s of this._slots) {
++            Tween.stopAllByTarget(s.ringOpacity);
++            s.ringOpacity.opacity = 255;
++        }
++        this._refreshViews();
++    }
++
+     public setSlots(inputs: Partial<Record<SupportRole, SupportSlotInput>>): void {
+         this._inputs = { ...this._inputs, ...inputs };
+         this._refreshViews();
+diff --git a/assets/scripts/ui/components/DeployComposite.ts b/assets/scripts/ui/components/DeployComposite.ts
+index a7864c4ae..2caa17316 100644
+--- a/assets/scripts/ui/components/DeployComposite.ts
++++ b/assets/scripts/ui/components/DeployComposite.ts
+@@ -148,6 +148,11 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
+     this.refreshResources();
+   }
+ 
++  /** 行動演出藏起還原後：資源條的滾動數字停在中途時直接跳到目標值 */
++  public settleAfterVeil(): void {
++    this.resourceBar?.settle();
++  }
++
+   /** 常駐資源列重畫：軍勢（出征帳本）與糧草的目前值／總量；沒有出征帳本只顯示糧草（doc_spec_1341 §3.2） */
+   public refreshResources(): void {
+     const host = this.node.parent;
 diff --git a/tests/BattleActionVeil.test.ts b/tests/BattleActionVeil.test.ts
 new file mode 100644
-index 000000000..55534346b
+index 000000000..36f78a6d6
 --- /dev/null
 +++ b/tests/BattleActionVeil.test.ts
-@@ -0,0 +1,305 @@
+@@ -0,0 +1,416 @@
 +/**
 + * BattleActionVeil.test.ts — 戰場行動演出（回合推進＋戰鬥動畫佇列）期間只藏清單上的操作節點，
 + * 戰場、單位、戰鬥演出、TurnBanner、結算、教學、確認框一律不碰（issue 5456）。
 + * 假節點樹照真實父子層級：Canvas > HUD / BattlePhoneBase / BattlePhoneOverlay / ActionCommandPanel …
++ * 不攔截 active：藏與還原都只寫 active 本身，節點上不留自訂屬性。
 + */
 +import { assert, TestSuite } from './TestRunner';
 +import {
@@ -524,23 +700,26 @@ index 000000000..55534346b
 +    HUD_HIDE_NAMES,
 +    isBattleActionVeiled,
 +    PHONE_BASE_HIDE_NAMES,
++    runVeilOwnerSettles,
 +    type ActionVeilFlags,
 +} from '../assets/scripts/battle/views/BattleActionVeilPolicy';
 +import { BattleActiveVeil } from '../assets/scripts/battle/views/BattleActionVeil';
 +
 +const IDLE: ActionVeilFlags = { advancing: false, draining: false, duelInvitePending: false, tutorialOpen: false, battleEnded: false };
-+const ACTING: ActionVeilFlags = { ...IDLE, advancing: true, draining: true };
++/** 我軍行動：回合推進（玩家階段）＋動畫在播 */
++const PLAYER_ACTING: ActionVeilFlags = { ...IDLE, advancing: true, draining: true };
++/** 敵軍行動：只有動畫在播（敵方回合已結束推進旗標之後） */
++const ENEMY_ACTING: ActionVeilFlags = { ...IDLE, draining: true };
++const ACTING = PLAYER_ACTING;
 +
-+/** 假節點：active 是原型上的 accessor，與引擎 Node 相同形式（實例可被 defineProperty 攔截） */
++/** 假節點：active 是普通欄位（引擎 Node 亦為存取器），不做任何攔截 */
 +class FakeNode {
 +    public name: string;
 +    public isValid = true;
 +    public children: FakeNode[] = [];
 +    public parent: FakeNode | null = null;
-+    private _active: boolean;
-+    constructor(name: string, active: boolean) { this.name = name; this._active = active; }
-+    get active(): boolean { return this._active; }
-+    set active(v: boolean) { this._active = v; }
++    public active: boolean;
++    constructor(name: string, active: boolean) { this.name = name; this.active = active; }
 +}
 +
 +function node(name: string, kids: FakeNode[] = [], active = true): FakeNode {
@@ -632,20 +811,28 @@ index 000000000..55534346b
 +        assert.isTrue(find(canvas, 'FirstBattleOperationGuide').active);
 +    });
 +
-+    suite.test('橫屏：我方堡壘條保留、敵方條與回合列藏起；HUD 深層節點以名字找', () => {
++    suite.test('橫屏：我方血條格與主將頭像保留、敵方條與回合列藏起；HUD 深層節點以名字找', () => {
 +        const canvas = node('Canvas', [
 +            node('HUD', [node('BattleHUDRoot', [
-+                node('TopBar', [node('PlayerInfoPlate'), node('CenterInfo', [node('TurnLabel')])]),
-+                node('ProgressBars', [node('PlayerFortressBar'), node('EnemyFortressBar'), node('VsLabel')]),
++                node('TopBar', [
++                    node('PlayerInfoPlate'),
++                    node('PlayerSide', [node('PlayerPortrait'), node('PlayerName'), node('PlayerFortressLabel')]),
++                    node('CenterInfo', [node('TurnLabel')]),
++                ]),
++                node('ProgressBars', [node('PlayerFortressTitle'), node('PlayerFortressBar'), node('EnemyFortressBar'), node('VsLabel')]),
 +                node('StrategistSummaryBand'),
 +            ])]),
 +            node('ActionCommandPanel'),
 +        ]);
 +        new BattleActiveVeil().hide(canvas as any);
 +        assert.isTrue(find(canvas, 'PlayerFortressBar').active);
++        assert.isTrue(find(canvas, 'PlayerFortressTitle').active);
++        assert.isTrue(find(canvas, 'PlayerPortrait').active);
++        assert.isTrue(find(canvas, 'PlayerInfoPlate').active);
++        assert.isTrue(find(canvas, 'PlayerFortressLabel').active);
++        assert.isFalse(find(canvas, 'PlayerName').active);
 +        assert.isFalse(find(canvas, 'EnemyFortressBar').active);
 +        assert.isFalse(find(canvas, 'VsLabel').active);
-+        assert.isFalse(find(canvas, 'PlayerInfoPlate').active);
 +        assert.isFalse(find(canvas, 'TurnLabel').active);
 +        assert.isFalse(find(canvas, 'StrategistSummaryBand').active);
 +        assert.isFalse(find(canvas, 'ActionCommandPanel').active);
@@ -654,7 +841,7 @@ index 000000000..55534346b
 +    suite.test('行動中別的程式把 actionCommand 打開：仍藏著，結束後套用新值（開）', () => {
 +        const canvas = phoneCanvas();
 +        const veil = new BattleActiveVeil();
-+        const driver = new ActionVeilDriver<any>({ hide: (c) => veil.hide(c), show: () => veil.show() }, 0);
++        const driver = new ActionVeilDriver<any>({ hide: (c) => veil.hide(c), show: () => veil.show() });
 +        driver.sync(canvas, ACTING);
 +        find(canvas, 'ActionCommandPanel').active = true; // 換階段時別的程式打開
 +        driver.sync(canvas, ACTING);
@@ -666,11 +853,15 @@ index 000000000..55534346b
 +    suite.test('行動中別的程式把節點關掉：結束後仍是關的（以後改者為準）', () => {
 +        const canvas = phoneCanvas();
 +        const veil = new BattleActiveVeil();
++        let logCollapsed = false; // 擁有者（BattleLogComposite）的狀態：行動中由選單收合
 +        veil.hide(canvas as any);
 +        find(canvas, 'BattleLogPanel').active = false;
++        logCollapsed = true;
 +        veil.show();
++        // 還原後擁有者重畫（BattleLogComposite.settleAfterVeil 依 _collapsed 設 active）
++        runVeilOwnerSettles([() => { find(canvas, 'BattleLogPanel').active = !logCollapsed; }]);
 +        assert.isFalse(find(canvas, 'BattleLogPanel').active);
-+        assert.isTrue(find(canvas, 'ActionCommandPanel').active === false ? false : true);
++        assert.isTrue(find(canvas, 'ActionCommandPanel').active);
 +    });
 +
 +    suite.test('原本關著的清單節點，行動中被打開也要藏；還原後回到期望值', () => {
@@ -695,17 +886,18 @@ index 000000000..55534346b
 +    });
 +
 +    suite.test('行動中旗標：推進中或佇列在播要藏；閒置不藏；單挑邀請、教學、結算不藏', () => {
-+        assert.isTrue(actionVeilWanted(ACTING));
++        assert.isTrue(actionVeilWanted(PLAYER_ACTING));
++        assert.isTrue(actionVeilWanted(ENEMY_ACTING));
 +        assert.isFalse(actionVeilWanted(IDLE));
-+        assert.isFalse(actionVeilWanted({ ...ACTING, duelInvitePending: true }));
-+        assert.isFalse(actionVeilWanted({ ...ACTING, tutorialOpen: true }));
-+        assert.isFalse(actionVeilWanted({ ...ACTING, battleEnded: true }));
++        assert.isFalse(actionVeilWanted({ ...PLAYER_ACTING, duelInvitePending: true }));
++        assert.isFalse(actionVeilWanted({ ...PLAYER_ACTING, tutorialOpen: true }));
++        assert.isFalse(actionVeilWanted({ ...PLAYER_ACTING, battleEnded: true }));
 +    });
 +
 +    suite.test('驅動器設定行動旗標（給手機版主將頭像與時限展開讀）', () => {
 +        const canvas = phoneCanvas();
 +        const veil = new BattleActiveVeil();
-+        const driver = new ActionVeilDriver<any>({ hide: (c) => veil.hide(c), show: () => veil.show() }, 0);
++        const driver = new ActionVeilDriver<any>({ hide: (c) => veil.hide(c), show: () => veil.show() });
 +        driver.sync(canvas, ACTING);
 +        assert.isTrue(isBattleActionVeiled());
 +        driver.sync(canvas, IDLE);
@@ -720,30 +912,46 @@ index 000000000..55534346b
 +        find(canvas, 'ActionCommandPanel').active = false;
 +        assert.isFalse(find(canvas, 'ActionCommandPanel').active);
 +        veil.show();
++        // 限制：中間的 false 看不到，還原寫回最後一次觀察到的 true；ActionCommandPanel 由擁有者重設（見下一組測試）
++        assert.isTrue(find(canvas, 'ActionCommandPanel').active);
++    });
++
++    suite.test('擁有者在還原後重設：行動指令面板依階段值覆蓋過期的 wanted', () => {
++        const canvas = phoneCanvas();
++        const veil = new BattleActiveVeil();
++        const driver = new ActionVeilDriver<any>({ hide: (c) => veil.hide(c), show: () => veil.show() });
++        let playerPhase = true;
++        driver.sync(canvas, PLAYER_ACTING);
++        find(canvas, 'ActionCommandPanel').active = true;
++        playerPhase = false; // 行動中換成敵方階段，擁有者把它關掉（看不到，只能靠重設）
++        driver.sync(canvas, PLAYER_ACTING);
++        driver.sync(canvas, IDLE);
++        // 還原後的擁有者重設（BattleUIBridge.restoreActionVeil → BattleScenePanel.syncActionCommandVisibility）
++        runVeilOwnerSettles([() => { find(canvas, 'ActionCommandPanel').active = playerPhase; }]);
 +        assert.isFalse(find(canvas, 'ActionCommandPanel').active);
 +    });
 +
-+    suite.test('還原後解除攔截：實例上沒有 active 屬性，之後寫入直接生效', () => {
++    suite.test('還原後解除攔截：hide 不在節點上留自訂屬性（沒有 defineProperty），還原後寫入直接生效', () => {
 +        const canvas = phoneCanvas();
 +        const veil = new BattleActiveVeil();
 +        veil.hide(canvas as any);
 +        const panel = find(canvas, 'ActionCommandPanel');
-+        assert.isTrue(Object.prototype.hasOwnProperty.call(panel, 'active'));
++        // 不攔截：active 仍是資料欄位，沒有被換成存取器
++        assert.isTrue(Object.getOwnPropertyDescriptor(panel, 'active')?.get === undefined);
 +        veil.show();
-+        assert.isFalse(Object.prototype.hasOwnProperty.call(panel, 'active'));
 +        assert.equals(veil.hookedCount, 0);
 +        panel.active = false;
 +        assert.isFalse(panel.active);
 +    });
 +
-+    suite.test('節點已銷毀：還原只解除攔截、不丟例外、不寫值', () => {
++    suite.test('節點已銷毀：還原只跳過、不丟例外、不寫值', () => {
 +        const canvas = phoneCanvas();
 +        const veil = new BattleActiveVeil();
 +        veil.hide(canvas as any);
 +        const log = find(canvas, 'BattleLogPanel');
 +        log.isValid = false;
 +        veil.show();
-+        assert.isFalse(Object.prototype.hasOwnProperty.call(log, 'active'));
++        assert.isFalse(log.active);
 +        assert.equals(veil.hookedCount, 0);
 +    });
 +
@@ -779,7 +987,7 @@ index 000000000..55534346b
 +    suite.test('BattleScene 與掛計時器的節點永遠不在任何藏清單內（常數檢查）；假樹中它們與祖先行動中都 active', () => {
 +        const timerHosts = [
 +            'Canvas', 'BattleScene', 'TurnBanner', 'SkillBanner', 'DuelStageOverlay', 'Popup', 'BattleScenePanel',
-+            'ConfirmModal', 'BattleActionVeilSync', 'BattlePhoneBase', 'HUD', 'Camera', 'EventSystem',
++            'ConfirmModal', 'BattleActionVeilSync', 'BattlePhoneBase', 'Camera', 'EventSystem',
 +        ];
 +        const all = [...CANVAS_HIDE_NAMES, ...HUD_HIDE_NAMES, ...PHONE_BASE_HIDE_NAMES];
 +        for (const host of timerHosts) {
@@ -796,7 +1004,7 @@ index 000000000..55534346b
 +        for (const name of ['Canvas', 'BattleScene', 'TurnBanner', 'SkillBanner', 'Popup', 'ConfirmModal:end']) {
 +            assert.isTrue(find(canvas, name).active, `${name} 不應被藏`);
 +        }
-+        assert.isFalse(find(canvas, 'PlayerInfoPlate').active);
++        assert.isTrue(find(canvas, 'PlayerInfoPlate').active);
 +        assert.isFalse(find(canvas, 'Status').active);
 +    });
 +
@@ -806,12 +1014,90 @@ index 000000000..55534346b
 +        const driver = new ActionVeilDriver<any>({
 +            hide: () => { if (throwNext) { throwNext = false; throw new Error('boom'); } },
 +            show: () => { shows++; },
-+        }, 0);
++        });
 +        let threw = false;
 +        try { driver.sync({} as any, ACTING); } catch { threw = true; }
 +        assert.isTrue(threw);
 +        driver.sync({} as any, IDLE);
 +        assert.equals(shows, 1);
++    });
++
++    suite.test('我軍行動與敵軍行動都會藏；兩種旗標組合都進同一個藏狀態', () => {
++        for (const flags of [PLAYER_ACTING, ENEMY_ACTING]) {
++            const canvas = phoneCanvas();
++            const veil = new BattleActiveVeil();
++            const driver = new ActionVeilDriver<any>({ hide: (c) => veil.hide(c), show: () => veil.show() });
++            driver.sync(canvas, flags);
++            assert.isFalse(find(canvas, 'ActionCommandPanel').active);
++            assert.isFalse(find(canvas, 'BattleLogPanel').active);
++            assert.isTrue(driver.hidden);
++            driver.sync(canvas, IDLE);
++            assert.isTrue(find(canvas, 'ActionCommandPanel').active);
++            assert.isFalse(driver.hidden);
++        }
++    });
++
++    suite.test('連續行動不閃：推進與動畫交接之間不經過還原（show 次數為 0）', () => {
++        let shows = 0;
++        const canvas = phoneCanvas();
++        const veil = new BattleActiveVeil();
++        const driver = new ActionVeilDriver<any>({ hide: (c) => veil.hide(c), show: () => { shows++; veil.show(); } });
++        driver.sync(canvas, PLAYER_ACTING);
++        driver.sync(canvas, ENEMY_ACTING); // 推進旗標先結束、佇列接著在播
++        driver.sync(canvas, PLAYER_ACTING);
++        driver.sync(canvas, { ...IDLE, draining: true });
++        assert.equals(shows, 0);
++        assert.isFalse(find(canvas, 'ActionCommandPanel').active);
++        driver.sync(canvas, IDLE);
++        assert.equals(shows, 1);
++    });
++
++    suite.test('確認彈窗與單挑邀請不被藏：邀請等待中、結算、教學卡開著時整個不收', () => {
++        const blockers: ActionVeilFlags[] = [
++            { ...PLAYER_ACTING, duelInvitePending: true },
++            { ...PLAYER_ACTING, tutorialOpen: true },
++            { ...PLAYER_ACTING, battleEnded: true },
++        ];
++        for (const flags of blockers) {
++            const canvas = phoneCanvas();
++            find(canvas, 'ConfirmModal:end').active = true;
++            const veil = new BattleActiveVeil();
++            const driver = new ActionVeilDriver<any>({ hide: (c) => veil.hide(c), show: () => veil.show() });
++            driver.sync(canvas, flags);
++            assert.isTrue(find(canvas, 'ConfirmModal:end').active);
++            assert.isTrue(find(canvas, 'DuelStageOverlay').active);
++            assert.isTrue(find(canvas, 'ActionCommandPanel').active);
++            assert.isFalse(driver.hidden);
++        }
++    });
++
++    suite.test('還原後重畫被呼叫：每個擁有者 settle 在 show 之後各跑一次；行動中不重畫', () => {
++        const canvas = phoneCanvas();
++        const veil = new BattleActiveVeil();
++        const calls: string[] = [];
++        const settles = ['BattleLogPanel', 'ActionCommandPanel', 'DeployPanelHost', 'SupportRow', 'TigerTallyPanel']
++            .map((n) => () => { calls.push(`${n}:${find(canvas, n).active}`); });
++        const driver = new ActionVeilDriver<any>({
++            hide: (c) => veil.hide(c),
++            show: () => { veil.show(); runVeilOwnerSettles(settles); },
++        });
++        driver.sync(canvas, PLAYER_ACTING);
++        assert.equals(calls.length, 0);
++        driver.sync(canvas, IDLE);
++        assert.equals(calls.length, 5);
++        // 還原時節點已寫回原值，擁有者看到的是 settle 之前的值
++        assert.isTrue(find(canvas, 'ActionCommandPanel').active);
++    });
++
++    suite.test('重畫的一項丟錯不擋其他項；例外不會留下半途狀態', () => {
++        const ran: string[] = [];
++        const ok = runVeilOwnerSettles([
++            () => { ran.push('a'); },
++            () => { ran.push('b'); throw new Error('owner broke'); },
++            () => { ran.push('c'); },
++        ]);
++        assert.equals(ok, 2);
++        assert.equals(ran.join(','), 'a,b,c');
 +    });
 +
 +    return suite;
