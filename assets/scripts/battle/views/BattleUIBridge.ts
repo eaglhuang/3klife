@@ -376,6 +376,10 @@ export const DUEL_RESULT_BEAT_SECONDS = 0.6;
 export function duelResultBeatSeconds(winner: 0 | 1 | null, battleEnds: boolean): number {
   return winner !== null && !battleEnds ? DUEL_RESULT_BEAT_SECONDS : 0;
 }
+/** 快覽小窗的「🐎 速」來源：戰場上目前沒有速度數值，一律回傳 undefined（該列留白）；luk 是運氣，不可當速度 */
+export function quickViewSpeedFor(_unit: { readonly luk: number }): number | undefined {
+  return undefined;
+}
 
 
 export class BattleUIBridge {
@@ -3651,7 +3655,7 @@ export class BattleUIBridge {
       name: unit.name, title: req.isEnemy ? services().i18n.tr('battle.log.general_enemy', '敵方主將') : services().i18n.tr('battle.log.general_player', '我方主將'), generalId: unit.id,
       faction: req.isEnemy ? services().i18n.tr('battle.log.side_enemy', '敵方') : services().i18n.tr('battle.hud.player_default', '玩家'),
       hp: unit.currentHp, maxHp: unit.maxHp,
-      atk: Math.round(unit.str * 10), def: Math.round(unit.lea * 10), spd: unit.luk, int: unit.int,
+      atk: Math.round(unit.str * 10), def: Math.round(unit.lea * 10), spd: quickViewSpeedFor(unit), int: unit.int,
       skills: quickViewSkillLines(unit.skillId ? [unit.skillId] : [], req.isEnemy, this._revealedEnemySkills), isEnemy: req.isEnemy,
       buffs: this._generalBuffLabels(req.side),
     };

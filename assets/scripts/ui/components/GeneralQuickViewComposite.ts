@@ -97,8 +97,9 @@ export class GeneralQuickViewComposite extends CompositePanel {
             binder.setActives({ [ROOT_ID]: false });
             return;
         }
-        binder.setTexts(generalQuickViewTexts(this._data));
-        binder.setActives({ [ROOT_ID]: true });
+        const texts = generalQuickViewTexts(this._data);
+        binder.setTexts(texts);
+        binder.setActives({ [ROOT_ID]: true, gqSpd: texts.gqSpd !== '' });
         // 之後才建的面板會蓋在上面，顯示時把自己移到 Canvas 最上層
         const parent = this.node.parent;
         if (parent) this.node.setSiblingIndex(parent.children.length - 1);
