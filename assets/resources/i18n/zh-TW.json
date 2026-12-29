@@ -695,6 +695,7 @@
   "UI_SHOP_TAB_SCORE": "積分",
   "UI_NAV_FLOOD": "洪戰",
   "toast.sync_complete": "同步完成",
+  "toast.command_queue_large": "還有很多進度等著同步，連上網路或更新遊戲後會自動送出",
   "toast.save_synced_latest": "已同步為最新進度",
   "toast.offline_reminder": "您目前處於離線模式，請儘速連網以同步資料。",
   "toast.save_recovered_from_backup": "存檔損毀，已從上一份備份還原",

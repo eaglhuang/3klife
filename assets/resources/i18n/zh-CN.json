@@ -681,6 +681,7 @@
   "UI_DUEL_TITLE": "⚔ 武将单挑邀请",
   "UI_ULTIMATE_TITLE": "选择奥义",
   "toast.sync_complete": "同步完成",
+  "toast.command_queue_large": "还有很多进度等着同步，连上网络或更新游戏后会自动送出",
   "toast.save_synced_latest": "已同步为最新进度",
   "toast.offline_reminder": "您目前处于离线模式，请尽速连网以同步资料。",
   "toast.save_recovered_from_backup": "存档损毁，已从上一份备份还原",
