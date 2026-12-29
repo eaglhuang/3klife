@@ -1,9 +1,9 @@
 diff --git a/tests/RawIdNameGuard.test.ts b/tests/RawIdNameGuard.test.ts
 new file mode 100644
-index 000000000..e06b3d4dd
+index 000000000..289b2e5f7
 --- /dev/null
 +++ b/tests/RawIdNameGuard.test.ts
-@@ -0,0 +1,128 @@
+@@ -0,0 +1,133 @@
 +/**
 + * RawIdNameGuard.test.ts — 顯示名不得退回原始 id 的守門測試
 + *
@@ -71,25 +71,30 @@ index 000000000..e06b3d4dd
 +export function createRawIdNameGuardSuite(): TestSuite {
 +    const suite = new TestSuite('RawIdNameGuard (顯示名不退回 id)');
 +
-+    suite.test('道具：ITEM_DEFS 每筆四語系都有正式名（已知缺口除外）', () => {
++    suite.test('道具：ITEM_DEFS 每筆四語系都有正式名（清單內且仍全缺鍵者豁免，僅印提醒）', () => {
 +        const tables = Object.fromEntries(LOCALES.map((l) => [l, localeTable(l)])) as Record<string, Record<string, string>>;
 +        const bad: string[] = [];
 +        for (const def of ITEM_DEFS) {
-+            if (KNOWN_PROG_PENDING_ITEM_IDS.includes(def.id)) continue;
++            const key = `item.name.${def.id}`;
++            const missingEverywhere = LOCALES.every((l) => tables[l][key] === undefined);
++            if (KNOWN_PROG_PENDING_ITEM_IDS.includes(def.id) && missingEverywhere) {
++                console.log(`[提醒] 已知缺口仍缺鍵（不計失敗）：${def.id}`);
++                continue;
++            }
 +            const names: Record<string, string | undefined> = {};
-+            for (const l of LOCALES) names[l] = tables[l][`item.name.${def.id}`];
++            for (const l of LOCALES) names[l] = tables[l][key];
 +            collect(bad, '道具', def.id, names);
 +        }
 +        assert.isTrue(bad.length === 0, `道具退回 id／鍵名：\n${bad.join('\n')}`);
 +    });
 +
-+    suite.test('道具已知缺口：清單內的 id 仍缺鍵，且都存在於道具表', () => {
++    suite.test('道具已知缺口：清單內 id 都存在於道具表（仍缺鍵只印提醒）', () => {
 +        const defIds = new Set(ITEM_DEFS.map((d) => d.id));
 +        for (const id of KNOWN_PROG_PENDING_ITEM_IDS) {
 +            assert.isTrue(defIds.has(id), `已知缺口 ${id} 不在道具表`);
-+            for (const l of LOCALES) {
-+                const has = localeTable(l)[`item.name.${id}`] !== undefined;
-+                assert.isTrue(!has, `${id} 已入 ${l} 的 i18n，請從 KNOWN_PROG_PENDING_ITEM_IDS 移除`);
++            const stillMissing = LOCALES.filter((l) => localeTable(l)[`item.name.${id}`] === undefined);
++            if (stillMissing.length > 0) {
++                console.log(`[提醒] ${id} 仍缺鍵於：${stillMissing.join(', ')}（PROG 待合併，不計失敗）`);
 +            }
 +        }
 +    });
