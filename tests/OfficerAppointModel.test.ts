@@ -83,8 +83,8 @@ export function createOfficerAppointModelSuite(): TestSuite {
         assert.equals(officerUnavailableOf({}, { status: 'marching' }), OFFICER_UNAVAILABLE.marching);
         assert.equals(officerUnavailableOf({}, { status: 'wounded' }), OFFICER_UNAVAILABLE.wounded);
         assert.equals(officerUnavailableOf({}, { status: 'envoy' }), OFFICER_UNAVAILABLE.envoy);
-        assert.equals(officerUnavailableOf({ status: 'Active' }), null);
-        const input: OfficerRosterInput = { id: 'x', name: 'X', stats: stats(70) };
+        assert.equals(officerUnavailableOf({ status: 'Active', age: 30 }), null);
+        const input: OfficerRosterInput = { id: 'x', name: 'X', age: 30, stats: stats(70) };
         assert.equals(officerPostGeneralOf(input, { status: 'marching' }).unavailable, OFFICER_UNAVAILABLE.marching);
         assert.equals(officerPostGeneralOf(input).unavailable, null);
     });

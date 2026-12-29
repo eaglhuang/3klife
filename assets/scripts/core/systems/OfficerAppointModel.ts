@@ -8,6 +8,7 @@
  * - 收入：任命表經 officialIncomeMulOf 變成各城 goldOfficerMul／grainOfficerMul，GameSession 季末入帳與預估用同一份。
  */
 import { GENERAL_STATUS_DEAD } from './GeneralAging';
+import { isAdultAge } from '../../shared/rules/AgeGate';
 import type { WorldOfficer } from '../../shared/lords/WorldTruth';
 import { CITY_TRIBUTE_TUNING, cityTributeRowOf, type CityTributeCity, type CityTributeTuning } from './CityTribute';
 import {
@@ -32,9 +33,14 @@ export const OFFICER_UNAVAILABLE = {
     marching: '出征中',
     wounded: '受傷',
     envoy: '出使中',
+    underage: '未滿 18 歲，不能任官',
+    ageUnknown: '年齡不明，不能任官',
     otherCity: '已任他城',
     other: '不可任職',
 } as const;
+
+/** 旗標（cityTribute）關閉時任命與拿下的失敗原因 */
+export const OFFICER_CLOSED_REASON = '官職尚未開放';
 
 /** 畫面與模型之間的武將輸入（GameSession 從名冊轉出，避免模型依賴整個 GeneralConfig） */
 export interface OfficerRosterInput {
@@ -43,16 +49,20 @@ export interface OfficerRosterInput {
     readonly status?: string;
     /** 被敵國關押（GeneralUnit.captivity 有值） */
     readonly captive?: boolean;
+    /** 實際年齡（名冊那筆）；未滿 18 或沒有年齡不能任官 */
+    readonly age?: number;
     readonly stats: Readonly<Record<OfficialStat, number>>;
 }
 
 /** 武將的不能任職原因；world 是世界紀錄（worldOfficers[id]），沒有則 null */
-export function officerUnavailableOf(input: Pick<OfficerRosterInput, 'status' | 'captive'>, world?: WorldOfficer | null): string | null {
+export function officerUnavailableOf(input: Pick<OfficerRosterInput, 'status' | 'captive' | 'age'>, world?: WorldOfficer | null): string | null {
     if (input.status === GENERAL_STATUS_DEAD || world?.status === 'dead') return OFFICER_UNAVAILABLE.dead;
     if (input.captive === true || world?.status === 'captive') return OFFICER_UNAVAILABLE.captive;
     if (world?.status === 'marching') return OFFICER_UNAVAILABLE.marching;
     if (world?.status === 'wounded') return OFFICER_UNAVAILABLE.wounded;
     if (world?.status === 'envoy') return OFFICER_UNAVAILABLE.envoy;
+    // 18 歲起（含 18）才能任官；年齡不明不放行
+    if (!isAdultAge(input.age)) return typeof input.age === 'number' && Number.isFinite(input.age) ? OFFICER_UNAVAILABLE.underage : OFFICER_UNAVAILABLE.ageUnknown;
     return null;
 }
 

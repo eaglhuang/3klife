@@ -42,7 +42,7 @@ import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScoutPr
 import { cityZhFallback } from '../world/CityZhNames';
 import { buildCityStatusView, buildOfficerPostsView, officerCandidateViews } from '../systems/CityScreenViews';
 import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeRowOf, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome, type CityTributeCity } from '../systems/CityTribute';
-import { appointOfficer, appointmentOfGeneral, applyOfficerMulToCities, fillEmptyOfficerPosts, liveAppointments, officerCityIncomeOf, officerPickerRows, officerPostGeneralOf, removeOfficer, officerChangeCheck, appointmentChanges, type OfficerChangeResult, type OfficerBusyResult, type OfficerCityIncome, type OfficerRosterInput } from '../systems/OfficerAppointModel';
+import { appointOfficer, appointmentOfGeneral, applyOfficerMulToCities, fillEmptyOfficerPosts, liveAppointments, officerCityIncomeOf, officerPickerRows, officerPostGeneralOf, OFFICER_CLOSED_REASON, removeOfficer, officerChangeCheck, appointmentChanges, type OfficerChangeResult, type OfficerBusyResult, type OfficerCityIncome, type OfficerRosterInput } from '../systems/OfficerAppointModel';
 import { OFFICIAL_NUMBERS, officialFitOf, officialPostsOfCity, type OfficerAppointments, type OfficerPostCity, type OfficerPostGeneral } from '../systems/OfficerPostSuggest';
 import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
 import { buyIntel, intelText, listIntelTiers, rumorEnemyFactorOf } from '../systems/IntelService';
@@ -12538,7 +12538,7 @@ export class GameSession implements AcademyRecordPort {
         for (const g of this._roster.getAll()) {
             if ((g as { isMentorCard?: boolean }).isMentorCard) continue;
             const stats = { str: g.str ?? g.stats?.str ?? 0, int: g.int ?? g.stats?.int ?? 0, lea: g.lea ?? g.stats?.lea ?? 0, pol: g.pol ?? g.stats?.pol ?? 0, cha: g.cha ?? g.stats?.cha ?? 0 };
-            const input: OfficerRosterInput = { id: g.id, name: g.name, status: g.status, captive: !!g.captivity, stats };
+            const input: OfficerRosterInput = { id: g.id, name: g.name, status: g.status, captive: !!g.captivity, age: g.age, stats };
             out.set(g.id, officerPostGeneralOf(input, Object.prototype.hasOwnProperty.call(world, g.id) ? world[g.id] : null));
         }
         return out;
@@ -12551,10 +12551,29 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /**
+     * 未滿 18 或年齡不明的武將：在任表不算他（officerPostGenerals 已擋），但他原來的官職照樣留在記憶體表與存檔裡，不刪存檔資料。
+     * 不看 vacatePosts（那只管被擒）。那一格已派給別人、或城不是玩家的了就不留。
+     */
+    private _keepUnfitPosts(next: OfficerAppointments): OfficerAppointments {
+        const unfit = new Set(this._roster.getAll().filter((g) => !isAdultAge(g.age)).map((g) => g.id));
+        if (unfit.size === 0) return next;
+        const owned = new Set(this.officerPostCities().map((c) => c.cityId));
+        let out = next;
+        for (const [cityId, posts] of Object.entries(this._officerAppointments)) {
+            if (!owned.has(cityId)) continue;
+            for (const [postId, generalId] of Object.entries(posts)) {
+                if (unfit.has(generalId) && !out[cityId]?.[postId] && appointmentOfGeneral(out, generalId) === null) out = { ...out, [cityId]: { ...out[cityId], [postId]: generalId } };
+            }
+        }
+        return out;
+    }
+
+    /**
      * vacatePosts 關著：被擒要不要卸職還沒裁，寫回或存檔時把他原來的官職留著（在任表仍不算他）。
      * 那一格已派給別人、或城不是玩家的了就不留。
      */
     private _keepCaptivePosts(next: OfficerAppointments): OfficerAppointments {
+        next = this._keepUnfitPosts(next);
         if (v66On('vacatePosts')) return next;
         const captive = new Set(this._roster.getAll().filter((g) => isCaptive(g) && !isGeneralDead(g)).map((g) => g.id));
         if (captive.size === 0) return next;
@@ -12579,6 +12598,8 @@ export class GameSession implements AcademyRecordPort {
      * 此人已任他職：move 為 false 時回 busy（附他現在的城與官職）；move 為 true 時從舊職拿下再任到這裡。
      */
     public setOfficerAppointment(cityId: string, postId: string, generalId: string | null, move: boolean = false): OfficerChangeResult | OfficerBusyResult {
+        // 旗標關閉：不落檔，直接回失敗原因（原本回 ok 卻不寫）
+        if (!cityTributeFlagged()) return { ok: false, reason: OFFICER_CLOSED_REASON };
         const live = this.officerAppointments;
         if (generalId !== null) {
             const held = appointmentOfGeneral(live, generalId);
