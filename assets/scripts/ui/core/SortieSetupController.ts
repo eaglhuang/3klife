@@ -747,6 +747,7 @@ export class SortieSetupController {
         }
         const generals = this._deployable();
         const cards = prebattle.cards();
+        const pool = this._deckPool();
         const toCandidate = (g: GeneralConfig): PreBattleCommanderCandidate => ({
             id: g.id,
             str: statOf(g, 'str'),
@@ -764,7 +765,8 @@ export class SortieSetupController {
             commanders: commanderPool,
             strategists: generals.map(toCandidate),
             deputies: generals.map(toCandidate),
-            tallies: cards.map((c) => ({ cardId: c.cardId, unitType: c.unitType, rarity: c.rarity, pendingEffect: isTallyCardPendingEffect(c) })),
+            // 推薦只從玩家池挑（與手動選卡 _deckPool 同一個池：持有的可用卡＋預設四張），不從全目錄挑
+            tallies: cards.filter((c) => pool.has(c.cardId)).map((c) => ({ cardId: c.cardId, unitType: c.unitType, rarity: c.rarity, pendingEffect: isTallyCardPendingEffect(c) })),
         };
         const encounterId = prebattle.currentEncounterId();
         const rec: PreBattleRecommendation = encounterId
