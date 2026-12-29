@@ -1,0 +1,207 @@
+diff --git a/assets/scripts/core/systems/SeasonPass.ts b/assets/scripts/core/systems/SeasonPass.ts
+index a5ea13935..a5c36f37a 100644
+--- a/assets/scripts/core/systems/SeasonPass.ts
++++ b/assets/scripts/core/systems/SeasonPass.ts
+@@ -14,6 +14,8 @@ import { ITEM_ORACLE_TOKEN, ITEM_PREMIUM_VITALITY_PILL, ITEM_VITALITY_PILL } fro
+ export const SEASON_PASS_EXP_PER_LEVEL = 1000;
+ /** 裁決 11/09 第 12 題：Mock 只開到 30 級（規格滿級 50） */
+ export const SEASON_PASS_MOCK_MAX_LEVEL = 30;
++/** issue 5479：正式版收起通行證。關＝大廳／商會入口不露出、面板的試玩鈕與說明字不顯示；打開就全部回來。 */
++export const SEASON_PASS_OPEN = false;
+ 
+ export type SeasonPassTrack = 'free' | 'premium';
+ 
+diff --git a/assets/scripts/ui/core/LobbyCityHubController.ts b/assets/scripts/ui/core/LobbyCityHubController.ts
+index 82b2575a9..1abf5974f 100644
+--- a/assets/scripts/ui/core/LobbyCityHubController.ts
++++ b/assets/scripts/ui/core/LobbyCityHubController.ts
+@@ -14,6 +14,7 @@ import type { CityProfile } from '../../core/city/CityProfile';
+ import { homeCityId, homeCityName, provinceName } from '../../core/world/CityStartOwners';
+ import { resolveCityTravel, type TravelCityNode } from '../../core/city/CityTravelRange';
+ import { DOJO_ENTRY_ENABLED } from '../../core/api/dojo/DojoBrowseModel';
++import { SEASON_PASS_OPEN } from '../../core/systems/SeasonPass';
+ 
+ export type LobbyCategoryId = 'sortie' | 'generals' | 'domestic' | 'nurture' | 'shop';
+ 
+@@ -82,10 +83,15 @@ export function toggleCategory(open: LobbyCategoryId | null, clicked: LobbyCateg
+ /** 條件顯示的選單項目：沒達條件前整個不出現（例如監獄要抓到第一位俘虜後才出現，PROG-2-12385） */
+ export type HiddenLobbyActions = ReadonlySet<LobbyActionId>;
+ 
+-/** 某類別目前看得到的子功能（排除被隱藏的項目），順序不變 */
++/** 通行證入口（issue 5479）：SEASON_PASS_OPEN 關著時藏起「通行證」；open 參數給測試用 */
++export function seasonPassEntryHidden(id: LobbyActionId, open: boolean = SEASON_PASS_OPEN): boolean {
++    return id === 'seasonPass' && !open;
++}
++
++/** 某類別目前看得到的子功能（排除被隱藏的項目與通行證入口），順序不變 */
+ export function visibleCategoryItems(category: LobbyCategoryDef | undefined, hidden?: HiddenLobbyActions): readonly { readonly id: LobbyActionId; readonly label: string }[] {
+     if (!category) return [];
+-    return hidden && hidden.size > 0 ? category.items.filter(i => !hidden.has(i.id)) : category.items;
++    return category.items.filter(i => !seasonPassEntryHidden(i.id) && !(hidden && hidden.has(i.id)));
+ }
+ 
+ /** 子功能槽位 → 動作；空槽或沒展開回傳 null */
+diff --git a/assets/scripts/ui/core/SeasonPassController.ts b/assets/scripts/ui/core/SeasonPassController.ts
+index de2e76c9b..ca44403c5 100644
+--- a/assets/scripts/ui/core/SeasonPassController.ts
++++ b/assets/scripts/ui/core/SeasonPassController.ts
+@@ -8,6 +8,7 @@ import { tapGuard } from '../../core/systems/TapGuardCore';
+ import {
+     SEASON_PASS_EXP_PER_LEVEL,
+     SEASON_PASS_MOCK_MAX_LEVEL,
++    SEASON_PASS_OPEN,
+     seasonPassLevel,
+     seasonPassRewardStatus,
+     seasonPassTier,
+@@ -46,7 +47,8 @@ function hasClaimable(state: SeasonPassState): boolean {
+     return false;
+ }
+ 
+-export function seasonPassView(state: SeasonPassState, page: number): SeasonPassView {
++/** showMock：試玩鈕與說明字是否顯示（issue 5479：預設跟 SEASON_PASS_OPEN，關著就藏） */
++export function seasonPassView(state: SeasonPassState, page: number, showMock: boolean = SEASON_PASS_OPEN): SeasonPassView {
+     const level = seasonPassLevel(state);
+     const atMax = level >= SEASON_PASS_MOCK_MAX_LEVEL;
+     const remain = atMax ? 0 : SEASON_PASS_EXP_PER_LEVEL - (state.exp % SEASON_PASS_EXP_PER_LEVEL);
+@@ -65,7 +67,7 @@ export function seasonPassView(state: SeasonPassState, page: number): SeasonPass
+             mockPremiumLabel: state.premium ? '黃金戰令已解鎖' : '試玩解鎖黃金戰令',
+             closePassLabel: '關閉',
+         },
+-        actives: {},
++        actives: { passMockNote: showMock, btnMockPassLevel: showMock, btnMockPassPremium: showMock },
+         enabled: {
+             btnPrevPassTier: page > 1,
+             btnNextPassTier: page < SEASON_PASS_MOCK_MAX_LEVEL,
+diff --git a/assets/scripts/ui/coreux/ShopHomeModel.ts b/assets/scripts/ui/coreux/ShopHomeModel.ts
+index 333d6f53d..a647167b1 100644
+--- a/assets/scripts/ui/coreux/ShopHomeModel.ts
++++ b/assets/scripts/ui/coreux/ShopHomeModel.ts
+@@ -5,6 +5,7 @@
+  * 圖示用遊戲現有素材，換圖只改 SHOP_HOME_ICONS 一處；沒有圖時畫名字第一個字的色塊。
+  */
+ import type { ShopHomeT } from './ShopHomeText';
++import { SEASON_PASS_OPEN } from '../../core/systems/SeasonPass';
+ 
+ export type ShopHomeId = 'shop' | 'warehouse' | 'itemBag' | 'seasonPass';
+ 
+@@ -35,7 +36,7 @@ export interface ShopHomeEntry { id: ShopHomeId; label: string; icon: string | n
+ export interface ShopHomeView { title: string; entries: ShopHomeEntry[] }
+ 
+ export function shopHomeView(input: ShopHomeInput, t: ShopHomeT): ShopHomeView {
+-    const entries = ORDER.filter((o) => !input.hidden?.includes(o.id)).map((o) => {
++    const entries = ORDER.filter((o) => !(o.id === 'seasonPass' && !SEASON_PASS_OPEN) && !input.hidden?.includes(o.id)).map((o) => {
+         const label = t(o.key);
+         const icon = input.icons?.[o.id] ?? SHOP_HOME_ICONS[o.id];
+         return { id: o.id, label, icon: icon || null, glyph: [...label][0] ?? '', enabled: !input.disabled?.includes(o.id) };
+diff --git a/tests/CoreUxShopHome.test.ts b/tests/CoreUxShopHome.test.ts
+index 0a9b05286..c9914c934 100644
+--- a/tests/CoreUxShopHome.test.ts
++++ b/tests/CoreUxShopHome.test.ts
+@@ -12,11 +12,11 @@ const t = shopHomeText();
+ export function createCoreUxShopHomeSuite(): TestSuite {
+     const suite = new TestSuite('CoreUxShopHome（商城首頁 PROG-2-12464）');
+ 
+-    suite.test('四個大入口：商店、倉庫、背包、通行證，用現有圖示；開關預設關', () => {
++    suite.test('大入口：商店、倉庫、背包（通行證隨 SEASON_PASS_OPEN 收起）；開關預設關', () => {
+         const v = shopHomeView({}, t);
+         assert.equals('商會總覽', v.title);
+-        assert.equals('商店,倉庫,背包,通行證', v.entries.map((e) => e.label).join(','));
+-        assert.equals('shop,warehouse,itemBag,seasonPass', v.entries.map((e) => e.id).join(','));
++        assert.equals('商店,倉庫,背包', v.entries.map((e) => e.label).join(','));
++        assert.equals('shop,warehouse,itemBag', v.entries.map((e) => e.id).join(','));
+         for (const e of v.entries) assert.equals(SHOP_HOME_ICONS[e.id], e.icon);
+         assert.isFalse(SHOP_HOME_SWITCH.enabled);
+         const root = path.join(__dirname, '..', 'assets', 'resources');
+@@ -50,7 +50,7 @@ export function createCoreUxShopHomeSuite(): TestSuite {
+         for (const size of UX_TEST_SIZES.filter((z) => z.h > z.w)) {
+             const s = shopHomeScreen(size.w, size.h, view, t, size.insets);
+             const cells = s.items.filter((d) => d.k === 'button' && d.name.startsWith('BtnShopHome') && d.name !== 'BtnShopHomeBack');
+-            assert.equals(4, cells.length);
++            assert.equals(3, cells.length);
+             const bottom = Math.max(...cells.map((c) => c.y + c.h));
+             assert.isTrue(s.frame.safe.y + s.frame.safe.h - bottom <= 24, `${size.w}x${size.h}`);
+             const icon = s.items.find((d) => d.k === 'image' && d.path === SHOP_HOME_ICONS.shop)!;
+diff --git a/tests/LobbyCityHubController.test.ts b/tests/LobbyCityHubController.test.ts
+index 68e96219f..9dc75a5ec 100644
+--- a/tests/LobbyCityHubController.test.ts
++++ b/tests/LobbyCityHubController.test.ts
+@@ -62,7 +62,7 @@ export function createLobbyCityHubControllerSuite(): TestSuite {
+         const shop = buildLobbyCityHubView(input({ openCategory: 'shop' }));
+         assert.isTrue(shop.actives.btnSub2);
+         assert.isTrue(shop.actives.btnSub3, '商城第四項為背包（ITM-10）');
+-        assert.isTrue(shop.actives.btnSub4);
++        assert.isFalse(shop.actives.btnSub4, '通行證收起（SEASON_PASS_OPEN 關），商城只剩四項');
+     });
+ 
+     suite.test('子功能可帶動態文字（天下沙盤開放狀態）', () => {
+diff --git a/tests/SeasonPass.test.ts b/tests/SeasonPass.test.ts
+index 446ab08db..8a8daa51b 100644
+--- a/tests/SeasonPass.test.ts
++++ b/tests/SeasonPass.test.ts
+@@ -128,8 +128,8 @@ export function createSeasonPassSuite(): TestSuite {
+         assert.equals('沒有可領取的獎勵', toasts[toasts.length - 1]);
+     });
+ 
+-    suite.test('大廳入口：商城類別第 5 格是通行證', () => {
+-        assert.equals('seasonPass', actionAt('shop', 4));
++    suite.test('大廳入口：正式版（開關關）商城類別第 5 格為空，通行證不露出', () => {
++        assert.equals(null, actionAt('shop', 4));
+     });
+ 
+     return suite;
+diff --git a/tests/SeasonPassPublicHide.test.ts b/tests/SeasonPassPublicHide.test.ts
+new file mode 100644
+index 000000000..347e78f4c
+--- /dev/null
++++ b/tests/SeasonPassPublicHide.test.ts
+@@ -0,0 +1,50 @@
++// @spec-source → issue 5479：正式版收起季度通行證（入口、試玩鈕皆由 SEASON_PASS_OPEN 控制，預設關）
++import { assert, TestSuite } from './TestRunner';
++import { SEASON_PASS_OPEN, createSeasonPassState, mockSeasonPassLevelUp } from '../assets/scripts/core/systems/SeasonPass';
++import { seasonPassView } from '../assets/scripts/ui/core/SeasonPassController';
++import { LOBBY_CATEGORIES, actionAt, seasonPassEntryHidden, visibleCategoryItems } from '../assets/scripts/ui/core/LobbyCityHubController';
++import { shopHomeView } from '../assets/scripts/ui/coreux/ShopHomeModel';
++
++const t = (key: string): string => key;
++
++export function createSeasonPassPublicHideSuite(): TestSuite {
++    const suite = new TestSuite('SeasonPassPublicHide (通行證正式版收起)');
++
++    suite.test('開關常數預設關', () => {
++        assert.isFalse(SEASON_PASS_OPEN);
++    });
++
++    suite.test('大廳商城類：通行證不顯示，其餘四項順序不變，第 5 格為空', () => {
++        const shop = LOBBY_CATEGORIES.find((c) => c.id === 'shop');
++        const ids = visibleCategoryItems(shop).map((i) => i.id);
++        assert.equals('gacha,shop,warehouse,itemBag', ids.join(','));
++        assert.equals(null, actionAt('shop', 4));
++        assert.equals('warehouse', actionAt('shop', 2));
++    });
++
++    suite.test('入口判斷：關著時藏通行證；開著時不藏', () => {
++        assert.isTrue(seasonPassEntryHidden('seasonPass'));
++        assert.isTrue(seasonPassEntryHidden('seasonPass', false));
++        assert.isFalse(seasonPassEntryHidden('seasonPass', true));
++        assert.isFalse(seasonPassEntryHidden('shop'));
++    });
++
++    suite.test('商會首頁：通行證入口隨開關收起', () => {
++        const v = shopHomeView({}, t);
++        assert.equals('shop,warehouse,itemBag', v.entries.map((e) => e.id).join(','));
++    });
++
++    suite.test('面板：關著時兩顆試玩鈕與說明字不顯示；開著時照舊顯示', () => {
++        const state = mockSeasonPassLevelUp(createSeasonPassState());
++        const hidden = seasonPassView(state, 1).actives;
++        assert.isFalse(hidden.btnMockPassLevel);
++        assert.isFalse(hidden.btnMockPassPremium);
++        assert.isFalse(hidden.passMockNote);
++        const shown = seasonPassView(state, 1, true).actives;
++        assert.isTrue(shown.btnMockPassLevel);
++        assert.isTrue(shown.btnMockPassPremium);
++        assert.isTrue(shown.passMockNote);
++    });
++
++    return suite;
++}
