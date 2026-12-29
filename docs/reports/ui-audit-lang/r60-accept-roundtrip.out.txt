@@ -1,0 +1,129 @@
+# r60 驗收 roundtrip 輸出（各段 ROOT／HEAD／status 於啟動時印出；逐鍵比對為 cmp 摘要）
+
+== 段 r60 ROOT=/home/user/cloud-sim-work/r94-wt-r60
+HEAD=4285f195cdd07eb4c4d9a56bec9ad336ef5f5dcf
+status --porcelain：乾淨（啟動前 0 行；跑後 0 行）
+== 段 r59 ROOT=/home/user/cloud-sim-work/r94-wt-r59
+HEAD=c1282c30f80061fa4745c001a8025c6c51ad5afd
+status --porcelain：乾淨（啟動前 0 行；跑後 0 行）
+== 段 r58 ROOT=/home/user/cloud-sim-work/r94-wt-r58
+HEAD=447e590adcbc683c59f3b6e4c69f3d27c75580a8
+status --porcelain：乾淨（啟動前 0 行；跑後 0 行）
+
+################ 樣本：B2 第3年春真實存檔（288f7151 y3-spring-save.json）
+---- A1（A-1 r59 存）
+  判準一 讀入不報錯：綠（save.load 回傳快照）
+  判準一 讀入：綠
+  判準二 第1輪（僅 pristine 新增）：綠；commandOutbox 394→394；admission 不變
+  判準四 第2、3輪差異為 0：綠
+  判準五 bak 三條（三輪全部）：綠
+  讀入 S0→R1 差異：0 筆（新增 0、移除 0、改值 0）
+    判準二 S0→讀回（第1輪）：1 筆（新增 1、移除 0、改值 0）
+    第2輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+    第3輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+---- A2（A-2 r60 讀+存）
+  判準一 讀入不報錯：綠（save.load 回傳快照）
+  判準一 讀入：綠
+  判準二 第1輪（僅 pristine 新增）：綠；commandOutbox 394→394；admission 不變
+  判準四 第2、3輪差異為 0：綠
+  判準五 bak 三條（三輪全部）：綠
+  讀入 S0→R1 差異：0 筆（新增 0、移除 0、改值 0）
+    判準二 S0→讀回（第1輪）：0 筆（新增 0、移除 0、改值 0）
+    第2輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+    第3輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+---- A3（A-3 r59 讀(雙向回頭)）
+  判準一 讀入不報錯：綠（save.load 回傳快照）
+  判準一 讀入：綠
+  判準二 第1輪（僅 pristine 新增）：綠；commandOutbox 394→394；admission 不變
+  判準四 第2、3輪差異為 0：綠
+  判準五 bak 三條（三輪全部）：綠
+  讀入 S0→R1 差異：0 筆（新增 0、移除 0、改值 0）
+    判準二 S0→讀回（第1輪）：0 筆（新增 0、移除 0、改值 0）
+    第2輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+    第3輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+---- B1（B-1 r58 存）
+  判準一 讀入不報錯：綠（save.load 回傳快照）
+  判準一 讀入：綠
+  判準二 第1輪（僅 pristine 新增）：綠；commandOutbox 394→394；admission 不變
+  判準四 第2、3輪差異為 0：綠
+  判準五 bak 三條（三輪全部）：綠
+  讀入 S0→R1 差異：0 筆（新增 0、移除 0、改值 0）
+    判準二 S0→讀回（第1輪）：1 筆（新增 1、移除 0、改值 0）
+    第2輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+    第3輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+---- B2（B-2 r60 讀）
+  判準一 讀入不報錯：綠（save.load 回傳快照）
+  判準一 讀入：綠
+  判準二 第1輪（僅 pristine 新增）：綠；commandOutbox 394→394；admission 不變
+  判準四 第2、3輪差異為 0：綠
+  判準五 bak 三條（三輪全部）：綠
+  讀入 S0→R1 差異：0 筆（新增 0、移除 0、改值 0）
+    判準二 S0→讀回（第1輪）：0 筆（新增 0、移除 0、改值 0）
+    第2輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+    第3輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+---- 逐鍵比對（樣本→各段最終存檔；扣 savedAt、rev、commandOutbox 另列、progressSeq.at/n、bak*）
+  [A1] 差異(扣除規則)：1 筆；新增1(pristine) 移除0 改值0 非 pristine 差異：0（綠） commandOutbox 記錄逐筆相同：是；n=394→394；ackedSeq 0→0 卡組等主要鍵逐值相同：deck同 tallyHoldings同 tallyCards同 tallyLoyalty同 inventory同 roster同 mercenaries同 nurture同 startingTalisman同 lordSum同 bak 鍵：0（樣本 0） 
+  [A2] 差異(扣除規則)：1 筆；新增1(pristine) 移除0 改值0 非 pristine 差異：0（綠） commandOutbox 記錄逐筆相同：是；n=394→394；ackedSeq 0→0 卡組等主要鍵逐值相同：deck同 tallyHoldings同 tallyCards同 tallyLoyalty同 inventory同 roster同 mercenaries同 nurture同 startingTalisman同 lordSum同 bak 鍵：0（樣本 0） 
+  [A3] 差異(扣除規則)：1 筆；新增1(pristine) 移除0 改值0 非 pristine 差異：0（綠） commandOutbox 記錄逐筆相同：是；n=394→394；ackedSeq 0→0 卡組等主要鍵逐值相同：deck同 tallyHoldings同 tallyCards同 tallyLoyalty同 inventory同 roster同 mercenaries同 nurture同 startingTalisman同 lordSum同 bak 鍵：0（樣本 0） 
+  [B1] 差異(扣除規則)：1 筆；新增1(pristine) 移除0 改值0 非 pristine 差異：0（綠） commandOutbox 記錄逐筆相同：是；n=394→394；ackedSeq 0→0 卡組等主要鍵逐值相同：deck同 tallyHoldings同 tallyCards同 tallyLoyalty同 inventory同 roster同 mercenaries同 nurture同 startingTalisman同 lordSum同 bak 鍵：0（樣本 0） 
+  [B2] 差異(扣除規則)：1 筆；新增1(pristine) 移除0 改值0 非 pristine 差異：0（綠） commandOutbox 記錄逐筆相同：是；n=394→394；ackedSeq 0→0 卡組等主要鍵逐值相同：deck同 tallyHoldings同 tallyCards同 tallyLoyalty同 inventory同 roster同 mercenaries同 nurture同 startingTalisman同 lordSum同 bak 鍵：0（樣本 0） 
+
+################ 樣本：r59-sample2（服務層，非空卡組）
+---- A1（A-1 r59 存）
+  判準一 讀入不報錯：綠（save.load 回傳快照）
+  判準一 讀入：綠
+  判準二 第1輪（僅 pristine 新增）：綠；commandOutbox 1→1；admission 不變
+  判準四 第2、3輪差異為 0：綠
+  判準五 bak 三條（三輪全部）：綠
+  讀入 S0→R1 差異：0 筆（新增 0、移除 0、改值 0）
+    判準二 S0→讀回（第1輪）：0 筆（新增 0、移除 0、改值 0）
+    第2輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+    第3輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+---- A2（A-2 r60 讀+存）
+  判準一 讀入不報錯：綠（save.load 回傳快照）
+  判準一 讀入：綠
+  判準二 第1輪（僅 pristine 新增）：綠；commandOutbox 1→1；admission 不變
+  判準四 第2、3輪差異為 0：綠
+  判準五 bak 三條（三輪全部）：綠
+  讀入 S0→R1 差異：0 筆（新增 0、移除 0、改值 0）
+    判準二 S0→讀回（第1輪）：0 筆（新增 0、移除 0、改值 0）
+    第2輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+    第3輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+---- A3（A-3 r59 讀(雙向回頭)）
+  判準一 讀入不報錯：綠（save.load 回傳快照）
+  判準一 讀入：綠
+  判準二 第1輪（僅 pristine 新增）：綠；commandOutbox 1→1；admission 不變
+  判準四 第2、3輪差異為 0：綠
+  判準五 bak 三條（三輪全部）：綠
+  讀入 S0→R1 差異：0 筆（新增 0、移除 0、改值 0）
+    判準二 S0→讀回（第1輪）：0 筆（新增 0、移除 0、改值 0）
+    第2輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+    第3輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+---- B1（B-1 r58 存）
+  判準一 讀入不報錯：綠（save.load 回傳快照）
+  判準一 讀入：綠
+  判準二 第1輪（僅 pristine 新增）：綠；commandOutbox 1→1；admission 不變
+  判準四 第2、3輪差異為 0：綠
+  判準五 bak 三條（三輪全部）：綠
+  讀入 S0→R1 差異：0 筆（新增 0、移除 0、改值 0）
+    判準二 S0→讀回（第1輪）：0 筆（新增 0、移除 0、改值 0）
+    第2輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+    第3輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+---- B2（B-2 r60 讀）
+  判準一 讀入不報錯：綠（save.load 回傳快照）
+  判準一 讀入：綠
+  判準二 第1輪（僅 pristine 新增）：綠；commandOutbox 1→1；admission 不變
+  判準四 第2、3輪差異為 0：綠
+  判準五 bak 三條（三輪全部）：綠
+  讀入 S0→R1 差異：0 筆（新增 0、移除 0、改值 0）
+    判準二 S0→讀回（第1輪）：0 筆（新增 0、移除 0、改值 0）
+    第2輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+    第3輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+---- 逐鍵比對（樣本→各段最終存檔；扣 savedAt、rev、commandOutbox 另列、progressSeq.at/n、bak*）
+  [A1] 差異(扣除規則)：0 筆；新增0() 移除0 改值0 非 pristine 差異：0（綠） commandOutbox 記錄逐筆相同：是；n=1→1；ackedSeq 0→0 卡組等主要鍵逐值相同：deck同 tallyHoldings同 tallyCards同 tallyLoyalty同 stable同 academy同 inventory同 roster同 mercenaries同 nurture同 lordSum同 bak 鍵：0（樣本 0） 
+  [A2] 差異(扣除規則)：0 筆；新增0() 移除0 改值0 非 pristine 差異：0（綠） commandOutbox 記錄逐筆相同：是；n=1→1；ackedSeq 0→0 卡組等主要鍵逐值相同：deck同 tallyHoldings同 tallyCards同 tallyLoyalty同 stable同 academy同 inventory同 roster同 mercenaries同 nurture同 lordSum同 bak 鍵：0（樣本 0） 
+  [A3] 差異(扣除規則)：0 筆；新增0() 移除0 改值0 非 pristine 差異：0（綠） commandOutbox 記錄逐筆相同：是；n=1→1；ackedSeq 0→0 卡組等主要鍵逐值相同：deck同 tallyHoldings同 tallyCards同 tallyLoyalty同 stable同 academy同 inventory同 roster同 mercenaries同 nurture同 lordSum同 bak 鍵：0（樣本 0） 
+  [B1] 差異(扣除規則)：0 筆；新增0() 移除0 改值0 非 pristine 差異：0（綠） commandOutbox 記錄逐筆相同：是；n=1→1；ackedSeq 0→0 卡組等主要鍵逐值相同：deck同 tallyHoldings同 tallyCards同 tallyLoyalty同 stable同 academy同 inventory同 roster同 mercenaries同 nurture同 lordSum同 bak 鍵：0（樣本 0） 
+  [B2] 差異(扣除規則)：0 筆；新增0() 移除0 改值0 非 pristine 差異：0（綠） commandOutbox 記錄逐筆相同：是；n=1→1；ackedSeq 0→0 卡組等主要鍵逐值相同：deck同 tallyHoldings同 tallyCards同 tallyLoyalty同 stable同 academy同 inventory同 roster同 mercenaries同 nurture同 lordSum同 bak 鍵：0（樣本 0） 
+
+# 判準：bak 三條（最新 bak＝存前主檔／可解析／份數≤1）：上列 10 段皆綠（各段判準五）。
