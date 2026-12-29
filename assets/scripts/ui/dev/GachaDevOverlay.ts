@@ -1,6 +1,6 @@
 // @spec-source → 轉蛋系統.md (doc_spec_0042)；PROG-2-1429 依建檔紀錄補標出處
 import { relayoutIgnoringPlates } from '../core/PlateSafeLayout';
-import { BlockInputEvents, Button, Canvas, Color, Director, director, Label, Layout, Mask, Node, ScrollView, UITransform, Widget } from 'cc';
+import { BlockInputEvents, Button, Canvas, Color, Director, director, Label, Layout, Mask, Node, ScrollView, UITransform, Widget, view } from 'cc';
 import { DEV } from 'cc/env';
 import { isDevToolEnabled } from '../../core/dev/DevToolGate';
 import { installDevToolOverlay, registerDevToolLocalAction, setDevOverlayHidden, setDevToolChangeListener } from './DevToolOverlay';
@@ -159,7 +159,13 @@ function createButton(
 
 /** 紀錄／詳情視窗的尺寸（純資料在 core/gacha/GachaListModalSize.ts，版面測試共用） */
 function listModalSize(canvasHeight: number): GachaListModalSize {
-    return gachaListModalSize(peekOrientation() === 'portrait', canvasHeight);
+    return gachaListModalSize(peekOrientation() === 'portrait', canvasHeight, cssPerDesignUnit());
+}
+
+/** 每設計單位幾 CSS px；view.getScaleX() 含 devicePixelRatio，要除回來（同 ConfirmModal） */
+function cssPerDesignUnit(): number {
+    const dpr = (globalThis as { devicePixelRatio?: number }).devicePixelRatio || 1;
+    return (view.getScaleX() || 0) / dpr;
 }
 
 export { gachaListRowHeight };
@@ -350,7 +356,8 @@ function buildListModal(
     layout.paddingRight = 12;
     layout.resizeMode = Layout.ResizeMode.CONTAINER;
 
-    const rowHeights = items.map((item) => portrait ? gachaListRowHeight(item.title, item.detail, size.rowW, size.font) : 88);
+    // 橫屏字級放大後（size.font > 18）列高也要依字重算；1280×720 以上維持固定 88
+    const rowHeights = items.map((item) => portrait || size.font > 18 ? gachaListRowHeight(item.title, item.detail, size.rowW, size.font) : 88);
     if (items.length === 0) {
         createListRow(
             contentNode,
