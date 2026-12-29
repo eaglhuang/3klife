@@ -243,10 +243,9 @@ export function resolveHallLandscapeText(cfg: Readonly<HallLandscapeChromeConfig
     specs.push(box('span_53', 240, line, { font }));
 
     // Officer title and advance-season button
-    const nameW = title - 92 - 20;
-    specs.push(box('div_4', title, Math.max(84, 2 * line + 16), { alignLeft: 0 }), box('div_5', nameW, 2 * line, { alignLeft: 92 }), text('div_6', nameW), text('div_7', nameW));
-    // The avatar layer is widget-stretched with fixed margins: keep it 72 square at the left of the wider title box
-    specs.push({ name: 'skinLayer_LobbyHallScreen_img_1', width: 72, height: 72, right: title - 72 });
+    // 大廳不放主將頭像：名牌靠左（舊頭像 72 + 間距 20 讓出的 92 不留空洞），右緣仍是 title − 20
+    const nameW = title - 20;
+    specs.push(box('div_4', title, Math.max(84, 2 * line + 16), { alignLeft: 0 }), box('div_5', nameW, 2 * line, { alignLeft: 0 }), text('div_6', nameW), text('div_7', nameW));
     // 推進一季鈕單獨要求 advanceButtonCss（預設同 minButtonCss）；底距與 resolveHallStreetBottom 的 HALL_ADVANCE_BOTTOM 同值
     const advance = Math.ceil((t.advanceButtonCss ?? t.minButtonCss) / scale);
     specs.push(box('div_16', 200, advance, { bottom: HALL_ADVANCE_BOTTOM }), box('span_5', 200, advance, { font }));

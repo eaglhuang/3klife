@@ -17,8 +17,6 @@ import { Label, Layout, Node, Sprite, UITransform, Widget, view } from 'cc';
 import { services } from '../../core/managers/ServiceLoader';
 import { withTapSfx } from './UiTapSfx';
 import { borrowGeneralAvatar } from './GeneralAvatarLoader';
-import { borrowInto, dropBorrow } from './AvatarBorrows';
-import { bindAvatarTalk, unbindAvatarTalk } from './AvatarTalkBubble';
 import type { HallMapEvent } from '../../core/systems/HallMapFocusPlanner';
 import { hallBgLandscapeScale, hallBgPortraitRect } from '../../core/systems/HallBackgroundFit';
 import { HallBubbleState } from '../../core/systems/HallBubbleState';
@@ -61,7 +59,8 @@ import { WorldMapEntry } from '../world/WorldMapEntry';
 import { mountSeasonAutoShow } from '../world/SeasonCycleMount';
 import { GAME_SESSION_EVENTS } from '../../core/managers/GameSession';
 import { peekOrientation } from './OrientationManager';
-import { ensurePortraitAvatarSprite, fitLandscapeAvatar, mountPortraitHudIcons, placePortraitHallTime, setDockBadge, setPortraitAvatarFrame, type PortraitHudIconDeps } from './LobbyPortraitHud';
+import { mountPortraitHudIcons, placePortraitHallTime, removeLeadAvatarNodes, setDockBadge, type PortraitHudIconDeps } from './LobbyPortraitHud';
+import { homeCityName } from '../../core/world/CityStartOwners';
 
 /** 底部導覽列比按鈕多出的高度（版面原本 84 對 76） */
 const DOCK_ROW_PAD = 8;
@@ -438,7 +437,8 @@ export class LobbyHallScreenBinder {
         applyField('LobbyHallScreen_span_4', formatVal(view.troops ?? 0));
         if (view.officerSubtitle !== undefined) {
             if (view.portraitLeadName !== undefined && view.portraitOfficerLine !== undefined) {
-                applyField('LobbyHallScreen_div_6', view.portraitLeadName);
+                // 左上角寫都市名（玩家所在州的主城）；主將名不再放在左上角
+                applyField('LobbyHallScreen_div_6', homeCityName(services().session.playerHallMapSeat, (key) => services().i18n.t(key)));
                 applyField('LobbyHallScreen_div_7', view.portraitOfficerLine);
                 // 橫拿的兩行排法在 _stackNameplate（版面是置中錨點，不能套直屏的左上錨點）
                 if (peekOrientation() === 'portrait') this._stackPortraitNameplate();
@@ -490,40 +490,10 @@ export class LobbyHallScreenBinder {
         setDockBadge(findUcufNode(this._screenRoot, `lobby-hall-screen.dock-${dockId}`), count);
     }
 
-    private _leadAvatarId: string | null = null;
-
-    /** 左上角頭像：設計稿上是固定的張飛圖，改成跟著目前主將（頭像與「主將 xxx」同一人） */
+    /** 大廳不放主將頭像（直橫共用）：不載入、不顯示、不綁說話；舊頭像節點與設計稿頭像層一併收掉 */
     private _syncLeadAvatar(): void {
-        const leadId = services().session.leadGeneralId;
-        if (!leadId) { this._clearLeadAvatar(); return; }
-        if (leadId === this._leadAvatarId) return;
-        const portrait = peekOrientation() === 'portrait';
-        const node = this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1');
-        // 直屏：設計稿的頭像貼圖會被拉成橫向壓扁，改畫圓形頭像節點，原貼圖層關掉
-        const circle = ensurePortraitAvatarSprite(this._screenRoot);
-        if (circle && !portrait) fitLandscapeAvatar(this._screenRoot);
-        if (circle && node) node.active = false;
-        const sprite = circle ?? node?.getComponent(Sprite);
-        if (!sprite) return;
-        this._leadAvatarId = leadId;
-        bindAvatarTalk(sprite.node, leadId);
-        void borrowInto(sprite.node, () => borrowGeneralAvatar(leadId)).then((frame) => {
-            if (frame && leadId === this._leadAvatarId && sprite.isValid) {
-                if (circle) setPortraitAvatarFrame(sprite, frame); else sprite.spriteFrame = frame;
-            }
-        });
-    }
-
-    /** 沒有主將：收掉上一位主將的頭像，不讓名牌寫「請選主將」卻還掛著人 */
-    private _clearLeadAvatar(): void {
-        if (this._leadAvatarId === null) return;
-        this._leadAvatarId = null;
-        const portrait = peekOrientation() === 'portrait';
-        const sprite = ensurePortraitAvatarSprite(this._screenRoot)
-            ?? this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1')?.getComponent(Sprite);
-        if (sprite) sprite.spriteFrame = null;
-        dropBorrow(sprite?.node);
-        unbindAvatarTalk(sprite?.node);
+        const skinLayer = this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1');
+        removeLeadAvatarNodes(this._screenRoot, skinLayer);
     }
 
     private _runningBar: UiRunningBar | null = null;

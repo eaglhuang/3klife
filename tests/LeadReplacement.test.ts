@@ -117,26 +117,26 @@ export function createLeadReplacementSuite(): TestSuite {
         assert.isTrue(/onNameplate: \(\) => \{[\s\S]{0,200}_openSortieSetupFromLobby\(\)/.test(lobby));
     });
 
-    suite.test('沒有主將時，名牌旁不留上一位主將的頭像', () => {
+    suite.test('大廳不放主將頭像：同步時不碰頭像貼圖，也不綁說話', () => {
         const root = new Node('LobbyHallScreen');
         const node = new Node('skinLayer_LobbyHallScreen_img_1');
         const sprite = node.addComponent(Sprite);
-        sprite.spriteFrame = {} as never;
+        const stub = {} as never;
+        sprite.spriteFrame = stub;
         root.children.push(node);
         const binder = new LobbyHallScreenBinder(root, {
             themeConfig: null, fxConfig: null, onAdvanceSeason: () => undefined, onDock: () => undefined,
         });
-        binder._leadAvatarId = 'g-1';
         const original = ServiceLoader.getInstance;
-        ServiceLoader.getInstance = (() => ({ session: { leadGeneralId: null } })) as never;
+        ServiceLoader.getInstance = (() => ({ session: { leadGeneralId: 'g-1' } })) as never;
         try { binder._syncLeadAvatar(); } finally { ServiceLoader.getInstance = original; }
-        assert.isTrue(sprite.spriteFrame === null);
+        assert.isTrue(sprite.spriteFrame === stub);
     });
 
-    suite.test('主將頭像點了會說話；主將空缺時解除', () => {
+    suite.test('主將頭像已拿掉：同步段不再綁說話（說話綁定模組本身不變）', () => {
         const src = fs.readFileSync('assets/scripts/ui/core/LobbyHallScreenBinder.ts', 'utf8');
-        const sync = src.slice(src.indexOf('private _syncLeadAvatar('), src.indexOf('private _clearLeadAvatar('));
-        assert.isTrue(sync.includes('bindAvatarTalk(sprite.node, leadId);'));
+        const sync = src.slice(src.indexOf('private _syncLeadAvatar('), src.indexOf('private _runningBar'));
+        assert.isTrue(sync.includes('bindAvatarTalk(') === false);
         const node = new Node('face');
         bindAvatarTalk(node, 'g-1');
         unbindAvatarTalk(node);

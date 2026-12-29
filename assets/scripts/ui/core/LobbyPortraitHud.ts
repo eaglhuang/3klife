@@ -6,8 +6,7 @@
  *  3. 底欄「任務」件數紅點
  * 節點全部重用（有就更新、沒有才建），不每次重建，省手機記憶體。
  */
-import { peekOrientation } from './OrientationManager';
-import { Color, Graphics, Layout, Mask, Node, Sprite, SpriteFrame, UITransform, Widget } from 'cc';
+import { Color, Graphics, Layout, Node, UITransform, Widget } from 'cc';
 import { hexToColor, makeBox, makeLabel, newUiNode } from '../life/cocos/LifeUiKit';
 import { findUcufNode } from './UcufNodeLookup';
 
@@ -25,56 +24,14 @@ const GLAZE = hexToColor('2F7FA8');
 /** 圓徽直徑 */
 const MEDAL = 92;
 
-export const PORTRAIT_AVATAR_SIZE = 108;
-
-/** 建立（或取回）頂列圓形頭像的 Sprite；回傳要塞 SpriteFrame 的那個 Sprite */
-export function ensurePortraitAvatarSprite(screenRoot: Node): Sprite | null {
-    const topbar = findUcufNode(screenRoot, 'lobby-hall-screen.topbar');
-    if (!topbar) return null;
-    let holder = topbar.getChildByName(AVATAR_NODE);
-    if (!holder) {
-        holder = newUiNode(AVATAR_NODE, topbar);
-        put(holder, 0, 0, PORTRAIT_AVATAR_SIZE, PORTRAIT_AVATAR_SIZE);
-        const w = holder.addComponent(Widget);
-        w.isAlignLeft = true; w.left = 12;
-        w.isAlignTop = true; w.top = 8;
-        w.alignMode = Widget.AlignMode.ALWAYS;
-        // 金色外圈：比頭像大 6px 的圓；圓形用 Mask(ELLIPSE) 裁出
-        const ring = newUiNode('Ring', holder);
-        put(ring, 0, 0, PORTRAIT_AVATAR_SIZE + 8, PORTRAIT_AVATAR_SIZE + 8);
-        const ringMask = ring.addComponent(Mask);
-        ringMask.type = Mask.Type.GRAPHICS_ELLIPSE;
-        const ringFill = makeBox(ring, 'RingFill', GOLD);
-        put(ringFill, 0, 0, PORTRAIT_AVATAR_SIZE + 8, PORTRAIT_AVATAR_SIZE + 8);
-        const clip = newUiNode('Clip', holder);
-        put(clip, 0, 0, PORTRAIT_AVATAR_SIZE, PORTRAIT_AVATAR_SIZE);
-        const mask = clip.addComponent(Mask);
-        mask.type = Mask.Type.GRAPHICS_ELLIPSE;
-        const face = newUiNode('Face', clip);
-        put(face, 0, 0, PORTRAIT_AVATAR_SIZE, PORTRAIT_AVATAR_SIZE);
-        const sp = face.addComponent(Sprite);
-        sp.sizeMode = Sprite.SizeMode.CUSTOM;
-    }
-    holder.setSiblingIndex(topbar.children.length - 1);
-    return holder.getChildByName('Clip')?.getChildByName('Face')?.getComponent(Sprite) ?? null;
-}
-
-/** 橫拿頂列只有 84 高：頭像縮成 72，靠頂列左緣（名字欄從 92 起） */
-export function fitLandscapeAvatar(screenRoot: Node): void {
+/**
+ * 大廳不放主將頭像（直橫共用）：拆掉頂列的圓框頭像節點（外圈、遮罩、貼圖都在裡面），
+ * 並停用設計稿的頭像層；文字的左補位在版面 json（直）與 HallLandscapeChrome（橫）處理。
+ */
+export function removeLeadAvatarNodes(screenRoot: Node, skinLayer: Node | null): void {
     const holder = findUcufNode(screenRoot, 'lobby-hall-screen.topbar')?.getChildByName(AVATAR_NODE);
-    if (!holder) return;
-    const scale = 72 / PORTRAIT_AVATAR_SIZE;
-    holder.setScale(scale, scale, 1);
-    const widget = holder.getComponent(Widget);
-    if (widget) { widget.left = 0; widget.top = 6; }
-}
-
-export function setPortraitAvatarFrame(sprite: Sprite, frame: SpriteFrame): void {
-    sprite.spriteFrame = frame;
-    // 頭像貼圖常是半身，等比放大到把圓填滿、不變形
-    const size = frame.originalSize;
-    const scale = Math.max(PORTRAIT_AVATAR_SIZE / Math.max(1, size.width), PORTRAIT_AVATAR_SIZE / Math.max(1, size.height));
-    sprite.node.getComponent(UITransform)!.setContentSize(size.width * scale, size.height * scale);
+    if (holder) { holder.removeFromParent(); holder.destroy(); }
+    if (skinLayer) skinLayer.active = false;
 }
 
 export interface PortraitHudIconDeps {
