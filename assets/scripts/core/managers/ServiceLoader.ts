@@ -333,7 +333,9 @@ export class ServiceLoader {
         this.sync.setup(this.event, this.network);
         this.npcMemory.setup(this.event, this.npcDialogue, this.sync);
         this.dialogue.setup(this.event, this.session, this.npcDialogue, () => this.sync.getMemorySaveId(), (generalId, text) => {
-            const name = this.session.roster.find((g) => g.id === generalId)?.name ?? generalId;
+            const name = this.session.roster.find((g) => g.id === generalId)?.name
+                ?? this.session.adultTemplateOf(generalId)?.name
+                ?? this.i18n.tr('ui.general.ux.id_unknown', '未知');
             this.event.emit("SHOW_TOAST", { message: `${name}：${text}`, duration: 4 });
         });
 
