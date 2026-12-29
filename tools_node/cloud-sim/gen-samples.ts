@@ -18,7 +18,7 @@ const DISK = new Map<string, unknown>(); const LSM = new Map<string, string>();
   M.delete = async function (k: string) { DISK.delete(k); return d0.call(this, k); }; }
 { const lsx = require('cc').sys.localStorage; const si = lsx.setItem.bind(lsx), ri = lsx.removeItem.bind(lsx);
   lsx.setItem = (k: string, v: any) => { LSM.set(k, String(v)); si(k, v); }; lsx.removeItem = (k: string) => { LSM.delete(k); ri(k); }; }
-const dumpSample = (name: string, elapsed: number) => { fs.mkdirSync(OUTDIR, { recursive: true }); fs.writeFileSync(path.join(OUTDIR, name + '.json'), JSON.stringify({ name, note: 'seed=' + seed + ' elapsed=' + elapsed + ' 由 ' + process.env.SAMPLE_TAG + ' 之 PlayerSaveService 落盤', meta: { seed, elapsed, tag: process.env.SAMPLE_TAG }, store: [...DISK.entries()], ls: [...LSM.entries()] }, null, 1)); };
+const dumpSample = (name: string, elapsed: number) => { fs.mkdirSync(OUTDIR, { recursive: true }); const tgt = path.join(OUTDIR, name + '.json'); const dst = (name === 'fresh' && fs.existsSync(tgt)) ? path.join(OUTDIR, 'fresh.regen.json') : tgt; fs.writeFileSync(dst, JSON.stringify({ name, note: 'seed=' + seed + ' elapsed=' + elapsed + ' 由 ' + process.env.SAMPLE_TAG + ' 之 PlayerSaveService 落盤', meta: { seed, elapsed, tag: process.env.SAMPLE_TAG }, store: [...DISK.entries()], ls: [...LSM.entries()] }, null, 1)); };
 const log = console.log; const warns: Record<string, number> = {};
 const cap = (...a: any[]) => { const k = a.map(x => x instanceof Error ? x.message : typeof x === 'string' ? x : '').join(' ').slice(0, 160); warns[k] = (warns[k] || 0) + 1; };
 console.log = console.info = console.debug = () => {}; console.warn = console.error = cap;
