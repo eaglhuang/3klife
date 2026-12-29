@@ -275,6 +275,7 @@ import { skipRecruitIntros, startFunLobbyDirector, tellRecruitIntro } from '../f
 import { SeasonNewsPopup, type SeasonNewsView } from '../components/SeasonNewsPopup';
 import { settleEntrustedChild } from './lobby/FirstYearEntrust';
 import { LobbyEventModals } from './lobby/LobbyEventModals';
+import { announceCityUpgradeFailure } from './lobby/LobbyCityUpgradeHint';
 import { SeasonPopupSkipButton } from '../components/SeasonPopupSkipButton';
 import { AUTO_POPUP_CAP, AutoPopupRun, SeasonPopupQueue, YEAR_CHANGE_POPUP_CAP, type AutoPopupStep, canOfferSkipAll, planSeasonFrontPopups, type SeasonPopupKind } from '../../core/systems/SeasonPopupQueue';
 import {
@@ -7786,7 +7787,9 @@ export class LobbyScene extends Component {
     /** 劇情卡的「升級」：升完存檔，接著出升級那張卡 */
     private async _upgradeStoryCity(cityId: string): Promise<void> {
         const session = services().session;
-        if (!session.applyCityUpgrade(cityId).ok) return;
+        const result = session.applyCityUpgrade(cityId);
+        // 失敗跳一句原因（經驗／產業值不足、未選大城類型、不是玩家的城），免得玩家以為沒反應
+        if (!result.ok) { announceCityUpgradeFailure(result, (message) => this._showToast(message), (key, zhTW) => services().i18n.tr(key, zhTW)); return; }
         if (session.hasSaveService) await session.save();
         if (this.node?.isValid) this._eventModals.story(session.pendingSeasonStories());
     }

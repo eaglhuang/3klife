@@ -1,0 +1,9 @@
+{
+  "task": "PROG-r45-city-upgrade",
+  "requests": [
+    { "key": "ui.lobby.toast.city_upgrade_exp_r45", "zhTW": "城市經驗還不夠，還不能升級", "screen": "大廳劇情卡（城池升級）", "maxWidth": 320, "note": "升級缺城市經驗，跳字說明原因" },
+    { "key": "ui.lobby.toast.city_upgrade_item_r45", "zhTW": "產業值還不夠，還不能升級", "screen": "大廳劇情卡（城池升級）", "maxWidth": 320, "note": "升級缺產業值，跳字說明原因" },
+    { "key": "ui.lobby.toast.city_upgrade_large_type_r45", "zhTW": "這座大城還沒選定發展類型，暫時不能升級", "screen": "大廳劇情卡（城池升級）", "maxWidth": 320, "note": "大城升級尚未選類型，跳字說明原因" },
+    { "key": "ui.lobby.toast.city_upgrade_not_player_r45", "zhTW": "這座城已不在你手上，不能升級", "screen": "大廳劇情卡（城池升級）", "maxWidth": 320, "note": "卡片上的城已不是玩家的城，跳字說明原因" }
+  ]
+}
