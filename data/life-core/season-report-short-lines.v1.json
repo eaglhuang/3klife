@@ -1,0 +1,495 @@
+{
+  "version": "1.0",
+  "generated_at": "2026-12-30",
+  "author": "Antigravity",
+  "description": "季報短句庫（8 類 × 10 句＝80 句，每句 ≤30 字，使用 {城名}{諸侯}{武將} 變數，僅描述已發生事實、不含未結算推論）",
+  "variables": [
+    "{城名}",
+    "{諸侯}",
+    "{武將}"
+  ],
+  "total_categories": 8,
+  "total_lines": 80,
+  "items": [
+    {
+      "id": "season_city_captured_1",
+      "category": "city_captured",
+      "category_name": "城池換主",
+      "text": "{諸侯}大軍攻入{城名}，城頭已換上新旗。"
+    },
+    {
+      "id": "season_city_captured_2",
+      "category": "city_captured",
+      "category_name": "城池換主",
+      "text": "{武將}率部克復{城名}，{諸侯}正式接管城防。"
+    },
+    {
+      "id": "season_city_captured_3",
+      "category": "city_captured",
+      "category_name": "城池換主",
+      "text": "{城名}守軍開城歸降，已納入{諸侯}治下。"
+    },
+    {
+      "id": "season_city_captured_4",
+      "category": "city_captured",
+      "category_name": "城池換主",
+      "text": "{諸侯}麾下{武將}夜襲得手，{城名}易主。"
+    },
+    {
+      "id": "season_city_captured_5",
+      "category": "city_captured",
+      "category_name": "城池換主",
+      "text": "歷經數日激戰，{城名}已由{諸侯}兵馬進駐。"
+    },
+    {
+      "id": "season_city_captured_6",
+      "category": "city_captured",
+      "category_name": "城池換主",
+      "text": "{武將}領兵奪下{城名}，原守軍退出城外。"
+    },
+    {
+      "id": "season_city_captured_7",
+      "category": "city_captured",
+      "category_name": "城池換主",
+      "text": "{城名}府庫與城門皆已交割，歸入{諸侯}版圖。"
+    },
+    {
+      "id": "season_city_captured_8",
+      "category": "city_captured",
+      "category_name": "城池換主",
+      "text": "{諸侯}親率前鋒入主{城名}，張貼安民告示。"
+    },
+    {
+      "id": "season_city_captured_9",
+      "category": "city_captured",
+      "category_name": "城池換主",
+      "text": "{武將}攻破{城名}外郭，城內官吏已悉數歸附。"
+    },
+    {
+      "id": "season_city_captured_10",
+      "category": "city_captured",
+      "category_name": "城池換主",
+      "text": "{城名}戰火止息，現由{諸侯}派員接掌政務。"
+    },
+    {
+      "id": "season_war_declared_1",
+      "category": "war_declared",
+      "category_name": "宣戰",
+      "text": "{諸侯}正式發佈檄文，向{城名}方面宣戰。"
+    },
+    {
+      "id": "season_war_declared_2",
+      "category": "war_declared",
+      "category_name": "宣戰",
+      "text": "{諸侯}點齊兵馬，於{城名}校場誓師出征。"
+    },
+    {
+      "id": "season_war_declared_3",
+      "category": "war_declared",
+      "category_name": "宣戰",
+      "text": "{武將}奉{諸侯}之命掛帥，戰書已送達敵營。"
+    },
+    {
+      "id": "season_war_declared_4",
+      "category": "war_declared",
+      "category_name": "宣戰",
+      "text": "{諸侯}斷絕往來使節，宣布與敵方正式開戰。"
+    },
+    {
+      "id": "season_war_declared_5",
+      "category": "war_declared",
+      "category_name": "宣戰",
+      "text": "{城名}鼓角齊鳴，{諸侯}已下達全軍進討令。"
+    },
+    {
+      "id": "season_war_declared_6",
+      "category": "war_declared",
+      "category_name": "宣戰",
+      "text": "{諸侯}傳檄各郡，以{武將}為先鋒起兵伐敵。"
+    },
+    {
+      "id": "season_war_declared_7",
+      "category": "war_declared",
+      "category_name": "宣戰",
+      "text": "兩軍使者已撤回，{諸侯}正式對外宣告開戰。"
+    },
+    {
+      "id": "season_war_declared_8",
+      "category": "war_declared",
+      "category_name": "宣戰",
+      "text": "{諸侯}於{城名}祭旗誓師，大軍已拔營啟程。"
+    },
+    {
+      "id": "season_war_declared_9",
+      "category": "war_declared",
+      "category_name": "宣戰",
+      "text": "{武將}接過帥印，奉{諸侯}軍令正式揮師出境。"
+    },
+    {
+      "id": "season_war_declared_10",
+      "category": "war_declared",
+      "category_name": "宣戰",
+      "text": "{諸侯}布告天下，即日起與敵方進入戰時狀態。"
+    },
+    {
+      "id": "season_defense_success_1",
+      "category": "defense_success",
+      "category_name": "守城成功",
+      "text": "{武將}死守{城名}城頭，成功擊退來犯敵軍。"
+    },
+    {
+      "id": "season_defense_success_2",
+      "category": "defense_success",
+      "category_name": "守城成功",
+      "text": "{城名}守軍齊心禦敵，敵軍攻城未果已撤兵。"
+    },
+    {
+      "id": "season_defense_success_3",
+      "category": "defense_success",
+      "category_name": "守城成功",
+      "text": "{諸侯}調度有方，{城名}防線完好、敵兵退去。"
+    },
+    {
+      "id": "season_defense_success_4",
+      "category": "defense_success",
+      "category_name": "守城成功",
+      "text": "{武將}率兵出城反擊，解除了{城名}的圍困。"
+    },
+    {
+      "id": "season_defense_success_5",
+      "category": "defense_success",
+      "category_name": "守城成功",
+      "text": "敵軍連攻數日無功，{城名}城池安然無恙。"
+    },
+    {
+      "id": "season_defense_success_6",
+      "category": "defense_success",
+      "category_name": "守城成功",
+      "text": "{城名}箭樓火力猛烈，來犯之敵已棄營撤離。"
+    },
+    {
+      "id": "season_defense_success_7",
+      "category": "defense_success",
+      "category_name": "守城成功",
+      "text": "{武將}臨危不亂固守{城名}，保住城中百姓平安。"
+    },
+    {
+      "id": "season_defense_success_8",
+      "category": "defense_success",
+      "category_name": "守城成功",
+      "text": "{諸侯}麾下守軍奮戰不退，{城名}成功守住。"
+    },
+    {
+      "id": "season_defense_success_9",
+      "category": "defense_success",
+      "category_name": "守城成功",
+      "text": "夜襲敵軍遭{武將}識破，{城名}防務穩如磐石。"
+    },
+    {
+      "id": "season_defense_success_10",
+      "category": "defense_success",
+      "category_name": "守城成功",
+      "text": "圍城敵兵糧盡退去，{城名}重開城門恢復通行。"
+    },
+    {
+      "id": "season_alliance_formed_1",
+      "category": "alliance_formed",
+      "category_name": "結盟",
+      "text": "{諸侯}派{武將}赴約，雙方已正式締結盟約。"
+    },
+    {
+      "id": "season_alliance_formed_2",
+      "category": "alliance_formed",
+      "category_name": "結盟",
+      "text": "{城名}會盟禮成，{諸侯}與友邦約定互不侵犯。"
+    },
+    {
+      "id": "season_alliance_formed_3",
+      "category": "alliance_formed",
+      "category_name": "結盟",
+      "text": "{諸侯}簽署盟書，雙方已開啟通商與軍情互通。"
+    },
+    {
+      "id": "season_alliance_formed_4",
+      "category": "alliance_formed",
+      "category_name": "結盟",
+      "text": "{武將}代表{諸侯}立誓，兩方正式結為同盟。"
+    },
+    {
+      "id": "season_alliance_formed_5",
+      "category": "alliance_formed",
+      "category_name": "結盟",
+      "text": "雙方使節於{城名}互換信物，盟約即日生效。"
+    },
+    {
+      "id": "season_alliance_formed_6",
+      "category": "alliance_formed",
+      "category_name": "結盟",
+      "text": "{諸侯}設宴款待盟使，兩家正式約定守望相助。"
+    },
+    {
+      "id": "season_alliance_formed_7",
+      "category": "alliance_formed",
+      "category_name": "結盟",
+      "text": "{城名}城樓懸起雙旗，{諸侯}與鄰邦結盟成事。"
+    },
+    {
+      "id": "season_alliance_formed_8",
+      "category": "alliance_formed",
+      "category_name": "結盟",
+      "text": "{諸侯}與友軍握手言和，已簽訂共同防禦盟約。"
+    },
+    {
+      "id": "season_alliance_formed_9",
+      "category": "alliance_formed",
+      "category_name": "結盟",
+      "text": "{武將}促成和議，{諸侯}與鄰境正式化敵為友。"
+    },
+    {
+      "id": "season_alliance_formed_10",
+      "category": "alliance_formed",
+      "category_name": "結盟",
+      "text": "盟書已蓋妥大印，{諸侯}與盟邦即日起互通往來。"
+    },
+    {
+      "id": "season_disaster_1",
+      "category": "disaster",
+      "category_name": "災害",
+      "text": "{城名}連日暴雨成災，部分農田與屋舍受損。"
+    },
+    {
+      "id": "season_disaster_2",
+      "category": "disaster",
+      "category_name": "災害",
+      "text": "{城名}周邊遭遇蝗群過境，田間作物減產。"
+    },
+    {
+      "id": "season_disaster_3",
+      "category": "disaster",
+      "category_name": "災害",
+      "text": "入夏久旱不雨，{城名}河道水位明顯下降。"
+    },
+    {
+      "id": "season_disaster_4",
+      "category": "disaster",
+      "category_name": "災害",
+      "text": "{城名}夜半發生強震，數段城牆出現裂痕。"
+    },
+    {
+      "id": "season_disaster_5",
+      "category": "disaster",
+      "category_name": "災害",
+      "text": "寒潮突襲{城名}，早春新播秧苗多處受凍。"
+    },
+    {
+      "id": "season_disaster_6",
+      "category": "disaster",
+      "category_name": "災害",
+      "text": "{城名}城郊山火蔓延，林木與木料場遭焚毀。"
+    },
+    {
+      "id": "season_disaster_7",
+      "category": "disaster",
+      "category_name": "災害",
+      "text": "江水暴漲漫過堤防，{城名}低窪坊市積水。"
+    },
+    {
+      "id": "season_disaster_8",
+      "category": "disaster",
+      "category_name": "災害",
+      "text": "{城名}爆發行疫，{諸侯}已下令隔離並派醫施藥。"
+    },
+    {
+      "id": "season_disaster_9",
+      "category": "disaster",
+      "category_name": "災害",
+      "text": "大風冰雹襲擊{城名}，果園與棚架多處倒塌。"
+    },
+    {
+      "id": "season_disaster_10",
+      "category": "disaster",
+      "category_name": "災害",
+      "text": "{城名}糧倉失火，{武將}已領兵撲滅火勢。"
+    },
+    {
+      "id": "season_harvest_1",
+      "category": "harvest",
+      "category_name": "豐收",
+      "text": "{城名}今歲風調雨順，秋糧喜獲大豐收。"
+    },
+    {
+      "id": "season_harvest_2",
+      "category": "harvest",
+      "category_name": "豐收",
+      "text": "{城名}稻麥顆粒飽滿，官倉與民倉皆已裝滿。"
+    },
+    {
+      "id": "season_harvest_3",
+      "category": "harvest",
+      "category_name": "豐收",
+      "text": "{諸侯}治下{城名}農產豐登，米價平穩回落。"
+    },
+    {
+      "id": "season_harvest_4",
+      "category": "harvest",
+      "category_name": "豐收",
+      "text": "{城名}新修水渠見效，今年畝產較往年大增。"
+    },
+    {
+      "id": "season_harvest_5",
+      "category": "harvest",
+      "category_name": "豐收",
+      "text": "{城名}果園與桑田雙收，市集貨源充沛熱鬧。"
+    },
+    {
+      "id": "season_harvest_6",
+      "category": "harvest",
+      "category_name": "豐收",
+      "text": "{武將}督辦屯田有成，{城名}軍糧入庫豐足。"
+    },
+    {
+      "id": "season_harvest_7",
+      "category": "harvest",
+      "category_name": "豐收",
+      "text": "{城名}百姓歡慶豐年，街坊處處飄起新米香。"
+    },
+    {
+      "id": "season_harvest_8",
+      "category": "harvest",
+      "category_name": "豐收",
+      "text": "今冬雪潤麥田，{城名}春收收成遠超往昔。"
+    },
+    {
+      "id": "season_harvest_9",
+      "category": "harvest",
+      "category_name": "豐收",
+      "text": "{城名}茶山與稻田齊收，商旅絡繹不絕前來採買。"
+    },
+    {
+      "id": "season_harvest_10",
+      "category": "harvest",
+      "category_name": "豐收",
+      "text": "{諸侯}減免部分田賦，{城名}農戶喜迎豐收季。"
+    },
+    {
+      "id": "season_marriage_1",
+      "category": "marriage",
+      "category_name": "婚嫁",
+      "text": "{武將}於{城名}喜結良緣，府前張燈結綵。"
+    },
+    {
+      "id": "season_marriage_2",
+      "category": "marriage",
+      "category_name": "婚嫁",
+      "text": "{諸侯}主婚證盟，{武將}成親之禮圓滿禮成。"
+    },
+    {
+      "id": "season_marriage_3",
+      "category": "marriage",
+      "category_name": "婚嫁",
+      "text": "{城名}鼓樂齊鳴，{武將}迎親隊伍熱鬧過街。"
+    },
+    {
+      "id": "season_marriage_4",
+      "category": "marriage",
+      "category_name": "婚嫁",
+      "text": "{武將}與名門聯姻，{城名}賓客盈門共賀新婚。"
+    },
+    {
+      "id": "season_marriage_5",
+      "category": "marriage",
+      "category_name": "婚嫁",
+      "text": "{諸侯}賜下賀禮，祝賀{武將}於{城名}喜成家室。"
+    },
+    {
+      "id": "season_marriage_6",
+      "category": "marriage",
+      "category_name": "婚嫁",
+      "text": "{城名}今日本家辦喜事，{武將}拜堂禮成。"
+    },
+    {
+      "id": "season_marriage_7",
+      "category": "marriage",
+      "category_name": "婚嫁",
+      "text": "{武將}於{城名}設下喜宴，同僚親友齊聚道賀。"
+    },
+    {
+      "id": "season_marriage_8",
+      "category": "marriage",
+      "category_name": "婚嫁",
+      "text": "兩家於{城名}互換婚書，{武將}喜事正式定成。"
+    },
+    {
+      "id": "season_marriage_9",
+      "category": "marriage",
+      "category_name": "婚嫁",
+      "text": "{城名}紅綢高掛，{武將}新婚之喜傳遍全城。"
+    },
+    {
+      "id": "season_marriage_10",
+      "category": "marriage",
+      "category_name": "婚嫁",
+      "text": "{諸侯}親臨道賀，{武將}在{城名}完成大婚典禮。"
+    },
+    {
+      "id": "season_birth_1",
+      "category": "birth",
+      "category_name": "出生",
+      "text": "{武將}於{城名}喜獲麟兒，母子平安康健。"
+    },
+    {
+      "id": "season_birth_2",
+      "category": "birth",
+      "category_name": "出生",
+      "text": "{城名}府上傳出喜訊，{武將}家中添丁進口。"
+    },
+    {
+      "id": "season_birth_3",
+      "category": "birth",
+      "category_name": "出生",
+      "text": "{武將}得子滿月，於{城名}擺酒答謝親友。"
+    },
+    {
+      "id": "season_birth_4",
+      "category": "birth",
+      "category_name": "出生",
+      "text": "{諸侯}派人送去賀禮，恭賀{武將}喜得千金。"
+    },
+    {
+      "id": "season_birth_5",
+      "category": "birth",
+      "category_name": "出生",
+      "text": "{城名}傳來嬰啼聲，{武將}家族迎來新血脈。"
+    },
+    {
+      "id": "season_birth_6",
+      "category": "birth",
+      "category_name": "出生",
+      "text": "{武將}家中喜添新丁，{城名}同僚紛紛登門道賀。"
+    },
+    {
+      "id": "season_birth_7",
+      "category": "birth",
+      "category_name": "出生",
+      "text": "{武將}於{城名}喜得貴子，已取好乳名報喜。"
+    },
+    {
+      "id": "season_birth_8",
+      "category": "birth",
+      "category_name": "出生",
+      "text": "{城名}府邸掛起紅燈，慶賀{武將}喜添新成員。"
+    },
+    {
+      "id": "season_birth_9",
+      "category": "birth",
+      "category_name": "出生",
+      "text": "{武將}喜獲愛女，{諸侯}特賜錦緞以示祝賀。"
+    },
+    {
+      "id": "season_birth_10",
+      "category": "birth",
+      "category_name": "出生",
+      "text": "{城名}喜氣洋洋，{武將}家中順利迎來新生兒。"
+    }
+  ]
+}
