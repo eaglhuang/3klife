@@ -1,0 +1,9 @@
+再讀一次驗證（v66 十年 r60 · 3 局：gentry-s12、merchant-s4、soldier-s12）
+存讀年數合計=30；第1次存讀差異非0年數=9（與驅動原檢查比對用）
+第2、3次讀回與前次差異皆為0的年數=30；非0的年數=0；讀回失敗=0
+非0年份：無
+各局狀態:
+gentry seed12: 完成；存讀年數=10；stuck=none
+merchant seed4: 完成；存讀年數=10；stuck=none
+soldier seed12: 完成；存讀年數=10；stuck=none
+注：年末存讀由子行程內包裝 sess.save/sess.load 完成（RG_REREAD=3），預設行為未變；快照用驅動同樣的 stable 規則（略過 At/timestamp 欄）。
