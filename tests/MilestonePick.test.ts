@@ -12,11 +12,11 @@ import { AcademyId } from '../assets/scripts/core/systems/nurture/AcademyTypes';
 import { YINGCHUAN_GIMMICK } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
-const ME: MilestonePerson = { id: 'me', fatherId: 'dad', motherId: 'mom', nationId: 'wei' };
+const ME: MilestonePerson = { id: 'me', age: 30, fatherId: 'dad', motherId: 'mom', nationId: 'wei' };
 const PEOPLE: MilestonePerson[] = [
     ME,
-    { id: 'wife' }, { id: 'kid', fatherId: 'me' }, { id: 'dad' }, { id: 'sis', motherId: 'mom' }, { id: 'cousin' },
-    { id: 'bro' }, { id: 'pal' }, { id: 'mate' }, { id: 'old-mate' }, { id: 'foe' },
+    { id: 'wife', age: 28 }, { id: 'kid', fatherId: 'me' }, { id: 'dad' }, { id: 'sis', motherId: 'mom' }, { id: 'cousin' },
+    { id: 'bro' }, { id: 'pal', age: 35 }, { id: 'mate' }, { id: 'old-mate' }, { id: 'foe' },
     { id: 'dead', status: 'dead', fatherId: 'me' }, { id: 'jailed', fatherId: 'me', captivity: { nationId: 'wu', sinceSeason: 1 } },
     { id: 'w1', nationId: 'wu' }, { id: 'w2', nationId: 'wu' },
 ];
@@ -131,6 +131,21 @@ export function createMilestonePickSuite(): TestSuite {
         record.committed.graduated = true;
         session.setAcademyRecord(record);
         assert.isFalse(session.isAcademyStudent('child-a'));
+    });
+
+    suite.test('SPOUSE 未成年防線：動態配偶與家主配偶兩條路都要兩人皆滿 18 歲；成年對照仍挑得到', () => {
+        const adultMe: MilestonePerson = { ...ME, age: 25 };
+        const people: MilestonePerson[] = [adultMe, { id: 'youth', age: 16 }, { id: 'adult', age: 25 }];
+        const dyn = (b: string): DynamicRelation => ({ uidA: 'me', uidB: b, type: 'SPOUSE', intimacy: 30, createdSeason: 1, decayRate: 2 });
+        const dynamicTo = (b: string) => sources({ people, relationsOf: () => [dyn(b)] });
+        assert.equals('SELF', pick('SPOUSE', dynamicTo('youth'), adultMe).want, '動態配偶為未成年不可挑');
+        assert.equals('adult', pick('SPOUSE', dynamicTo('adult'), adultMe).personId, '成年對照應挑得到');
+        const lordTo = (spouse: string) => sources({ people, lordId: 'me', spouseIds: () => [spouse] });
+        assert.equals('SELF', pick('SPOUSE', lordTo('youth'), adultMe).want, '家主配偶為未成年不可挑');
+        assert.equals('adult', pick('SPOUSE', lordTo('adult'), adultMe).personId, '家主成年配偶應挑得到');
+        const minorMe: MilestonePerson = { ...ME, age: 16 };
+        assert.equals('SELF', pick('SPOUSE', dynamicTo('adult'), minorMe).want, '本人未成年，動態配偶也不可挑');
+        assert.equals('SELF', pick('SPOUSE', sources({ people, lordId: 'me', spouseIds: () => ['adult'] }), minorMe).want, '本人未成年，家主配偶也不可挑');
     });
 
     return suite;

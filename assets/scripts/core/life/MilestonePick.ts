@@ -67,10 +67,11 @@ function dynamicHas(me: string, x: string, src: MilestonePickSources, type: Dyna
 export const LIFE_SPOUSE_ADULT_AGE = ADULT_ONLY_AGE;
 const isAdult = (p: MilestonePerson): boolean => isAtLeast(p.age, LIFE_SPOUSE_ADULT_AGE);
 
-const isSpouse: Test = (me, x, src) => dynamicHas(me.id, x.id, src, 'SPOUSE')
-    || (src.lifeSpouseOf(me.id) === x.id && isAdult(me) && isAdult(x))
+// 未成年防線：配偶任一路徑都要兩人皆滿 18 歲（缺年齡不放行）
+const isSpouse: Test = (me, x, src) => isAdult(me) && isAdult(x) && (dynamicHas(me.id, x.id, src, 'SPOUSE')
+    || src.lifeSpouseOf(me.id) === x.id
     || (me.id === src.lordId && src.spouseIds().indexOf(x.id) >= 0)
-    || (x.id === src.lordId && src.spouseIds().indexOf(me.id) >= 0);
+    || (x.id === src.lordId && src.spouseIds().indexOf(me.id) >= 0));
 
 const historical = (me: MilestonePerson, x: MilestonePerson, src: MilestonePickSources): string | null =>
     src.historicalType(me.templateId || me.id, x.templateId || x.id);
