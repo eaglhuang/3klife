@@ -1,0 +1,2141 @@
+{
+  "schema": "prison-drama-batch1.v1",
+  "version": "1.0.0",
+  "counts": {
+    "prisonerStages": 108,
+    "actionReactions": 108,
+    "guardGossip": 20,
+    "total": 236,
+    "anomalyCount": 24
+  },
+  "items": [
+    {
+      "id": "pr_st_001",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "剛烈",
+      "stage": "嘴硬",
+      "line": "綁我就綁我，少在旁邊囉嗦！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_002",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "剛烈",
+      "stage": "嘴硬",
+      "line": "技不如人罷了，休想我低頭！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_003",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "剛烈",
+      "stage": "嘴硬",
+      "line": "有種放開繩子再戰三百回合！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_004",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "剛烈",
+      "stage": "嘴硬",
+      "line": "別拿好聽話哄我，沒用！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_005",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "剛烈",
+      "stage": "嘴硬",
+      "line": "落到你手裡算我倒楣，哼！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_006",
+      "type": "anomaly",
+      "section": "俘虜三段",
+      "personality": "剛烈",
+      "stage": "嘴硬",
+      "line": "牢裡沒訊號，想傳簡訊都不行！",
+      "anomaly": true,
+      "anomaly_word": "簡訊"
+    },
+    {
+      "id": "pr_st_007",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "剛烈",
+      "stage": "動搖",
+      "line": "哼，你倒還算講點規矩。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_008",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "剛烈",
+      "stage": "動搖",
+      "line": "沒苛待我，你到底圖什麼？",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_009",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "剛烈",
+      "stage": "動搖",
+      "line": "這牢飯居然還熱著，怪哉。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_010",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "剛烈",
+      "stage": "動搖",
+      "line": "你麾下兵士紀律倒不賴。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_011",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "剛烈",
+      "stage": "動搖",
+      "line": "別以為送點茶水就能收買我。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_012",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "剛烈",
+      "stage": "動搖",
+      "line": "看你眼神，倒不像尋常惡霸。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_013",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "剛烈",
+      "stage": "決定-寧死不屈",
+      "line": "我心意已決，絕不背棄舊主！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_014",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "剛烈",
+      "stage": "決定-寧死不屈",
+      "line": "要關便關，我斷不改志！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_015",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "剛烈",
+      "stage": "決定-寧死不屈",
+      "line": "佩服你為人，但恕難從命。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_016",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "剛烈",
+      "stage": "決定-寧死不屈",
+      "line": "寧可老死牢中，也不屈膝！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_017",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "剛烈",
+      "stage": "決定-寧死不屈",
+      "line": "來世若有緣，再與你交手。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_018",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "剛烈",
+      "stage": "決定-寧死不屈",
+      "line": "這關我過不去，絕不投降！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_019",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "重義氣",
+      "stage": "嘴硬",
+      "line": "要抓就抓我，別為難我弟兄！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_020",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "重義氣",
+      "stage": "嘴硬",
+      "line": "我答應過舊主，豈能輕易變節？",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_021",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "重義氣",
+      "stage": "嘴硬",
+      "line": "堂堂男兒，豈可背信棄義！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_022",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "重義氣",
+      "stage": "嘴硬",
+      "line": "你若傷我部下，我絕不干休！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_023",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "重義氣",
+      "stage": "嘴硬",
+      "line": "少費口舌，先報我弟兄平安！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_024",
+      "type": "anomaly",
+      "section": "俘虜三段",
+      "personality": "重義氣",
+      "stage": "嘴硬",
+      "line": "這牢房連個群組訊息都收不到！",
+      "anomaly": true,
+      "anomaly_word": "群組訊息"
+    },
+    {
+      "id": "pr_st_025",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "重義氣",
+      "stage": "動搖",
+      "line": "聽說你沒虧待我手下弟兄？",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_026",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "重義氣",
+      "stage": "動搖",
+      "line": "你真肯替我照看同鄉家眷？",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_027",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "重義氣",
+      "stage": "動搖",
+      "line": "這份氣度，倒讓我高看一眼。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_028",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "重義氣",
+      "stage": "動搖",
+      "line": "舊主早已棄我，是我太固執嗎？",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_029",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "重義氣",
+      "stage": "動搖",
+      "line": "你待俘虜尚且如此厚道。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_030",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "重義氣",
+      "stage": "動搖",
+      "line": "讓我再想一晚，別催我。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_031",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "重義氣",
+      "stage": "決定-歸順",
+      "line": "你講義氣，這條命今後歸你！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_032",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "重義氣",
+      "stage": "決定-歸順",
+      "line": "既蒙厚待，願為君效犬馬之勞！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_033",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "重義氣",
+      "stage": "決定-歸順",
+      "line": "弟兄們都安好，我便安心投效！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_034",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "重義氣",
+      "stage": "決定-歸順",
+      "line": "從今往後，赴湯蹈火絕不推辭！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_035",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "重義氣",
+      "stage": "決定-歸順",
+      "line": "遇上明主，算我這趟沒白來！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_036",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "重義氣",
+      "stage": "決定-歸順",
+      "line": "一言既出，此生絕不負君！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_037",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "愛才",
+      "stage": "嘴硬",
+      "line": "粗人也配談天下大勢？可笑！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_038",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "愛才",
+      "stage": "嘴硬",
+      "line": "滿腹經綸，豈能輕易低頭？",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_039",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "愛才",
+      "stage": "嘴硬",
+      "line": "若無過人見識，休想令我折服。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_040",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "愛才",
+      "stage": "嘴硬",
+      "line": "勝敗乃一時，謀略高低才見真章。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_041",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "愛才",
+      "stage": "嘴硬",
+      "line": "牢裡連卷好書都沒有，真悶。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_042",
+      "type": "anomaly",
+      "section": "俘虜三段",
+      "personality": "愛才",
+      "stage": "嘴硬",
+      "line": "沒手機查資料，這牢坐得真無聊。",
+      "anomaly": true,
+      "anomaly_word": "手機"
+    },
+    {
+      "id": "pr_st_043",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "愛才",
+      "stage": "動搖",
+      "line": "方才你那番見解，倒有幾分道理。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_044",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "愛才",
+      "stage": "動搖",
+      "line": "沒想到你帳下竟藏著這等奇才。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_045",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "愛才",
+      "stage": "動搖",
+      "line": "這局棋你竟破得如此巧妙？",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_046",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "愛才",
+      "stage": "動搖",
+      "line": "看來我先前確實小瞧了閣下。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_047",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "愛才",
+      "stage": "動搖",
+      "line": "若能與你共論治世，倒不枯燥。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_048",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "愛才",
+      "stage": "動搖",
+      "line": "你這份惜才之心，難得可貴。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_049",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "愛才",
+      "stage": "決定-歸順",
+      "line": "良禽擇木，願助閣下共圖大業。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_050",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "愛才",
+      "stage": "決定-歸順",
+      "line": "既遇知音，豈有坐困牢籠之理？",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_051",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "愛才",
+      "stage": "決定-歸順",
+      "line": "這副才能交給你，不致埋沒。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_052",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "愛才",
+      "stage": "決定-歸順",
+      "line": "請賜書案一張，明日便開始理事。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_053",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "愛才",
+      "stage": "決定-歸順",
+      "line": "願以畢生所學，報答知遇之恩。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_054",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "愛才",
+      "stage": "決定-歸順",
+      "line": "有你這般明主，天下可期！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_055",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "貪財",
+      "stage": "嘴硬",
+      "line": "沒銀子免談，白幹活我可不幹！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_056",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "貪財",
+      "stage": "嘴硬",
+      "line": "別跟我講大道理，能當飯吃嗎？",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_057",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "貪財",
+      "stage": "嘴硬",
+      "line": "想讓我點頭，先亮出誠意來！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_058",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "貪財",
+      "stage": "嘴硬",
+      "line": "這破牢房連張軟床都沒有。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_059",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "貪財",
+      "stage": "嘴硬",
+      "line": "舊主給的俸祿可比你厚多了！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_060",
+      "type": "anomaly",
+      "section": "俘虜三段",
+      "personality": "貪財",
+      "stage": "嘴硬",
+      "line": "這裡不能刷卡，帶銀票太麻煩。",
+      "anomaly": true,
+      "anomaly_word": "刷卡"
+    },
+    {
+      "id": "pr_st_061",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "貪財",
+      "stage": "動搖",
+      "line": "哦？你說每季俸祿還另加賞銀？",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_062",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "貪財",
+      "stage": "動搖",
+      "line": "聽說你城裡商路賺得盆滿缽滿？",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_063",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "貪財",
+      "stage": "動搖",
+      "line": "這盤菜油水挺足，你手筆不小。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_064",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "貪財",
+      "stage": "動搖",
+      "line": "要是待遇夠好，也不是不能談。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_065",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "貪財",
+      "stage": "動搖",
+      "line": "先把價碼寫清楚，咱再細聊。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_066",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "貪財",
+      "stage": "動搖",
+      "line": "跟著有錢的主公，好像挺划算。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_067",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "貪財",
+      "stage": "決定-歸順",
+      "line": "成交！只要準時發餉我一定拚命！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_068",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "貪財",
+      "stage": "決定-歸順",
+      "line": "哈哈，還是跟著財神爺有前途！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_069",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "貪財",
+      "stage": "決定-歸順",
+      "line": "契約立好了，銀兩可別少半文！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_070",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "貪財",
+      "stage": "決定-歸順",
+      "line": "從今天起，你的財路我幫你守！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_071",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "貪財",
+      "stage": "決定-歸順",
+      "line": "這買賣划算，我點頭歸順啦！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_072",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "貪財",
+      "stage": "決定-歸順",
+      "line": "快開門吧，我等不及領見面禮！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_073",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "膽小",
+      "stage": "嘴硬",
+      "line": "別、別過來，我只是路過的小官！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_074",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "膽小",
+      "stage": "嘴硬",
+      "line": "我什麼秘密都不知道，饒了我吧！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_075",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "膽小",
+      "stage": "嘴硬",
+      "line": "我上有老下有小，千萬別為難我！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_076",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "膽小",
+      "stage": "嘴硬",
+      "line": "剛才只是隨大流喊了兩嗓子啊！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_077",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "膽小",
+      "stage": "嘴硬",
+      "line": "我膽子小，禁不起嚇唬的！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_078",
+      "type": "anomaly",
+      "section": "俘虜三段",
+      "personality": "膽小",
+      "stage": "嘴硬",
+      "line": "好怕，真想按個暫停鍵逃出去！",
+      "anomaly": true,
+      "anomaly_word": "暫停鍵"
+    },
+    {
+      "id": "pr_st_079",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "膽小",
+      "stage": "動搖",
+      "line": "咦，你說話怎麼這麼和氣？",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_080",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "膽小",
+      "stage": "動搖",
+      "line": "真的不會為難我嗎？太好了。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_081",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "膽小",
+      "stage": "動搖",
+      "line": "這碗熱湯喝下去，手都不抖了。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_082",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "膽小",
+      "stage": "動搖",
+      "line": "原來你不是傳聞裡那種兇人。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_083",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "膽小",
+      "stage": "動搖",
+      "line": "若能平平安安回家就好了。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_084",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "膽小",
+      "stage": "動搖",
+      "line": "謝謝你，沒對我大聲吆喝。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_085",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "膽小",
+      "stage": "決定-被放走道別",
+      "line": "真、真的放我走？太感謝你了！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_086",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "膽小",
+      "stage": "決定-被放走道別",
+      "line": "這份恩情我記著，回家再不打仗！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_087",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "膽小",
+      "stage": "決定-被放走道別",
+      "line": "祝你長命百歲，我這就溜回家！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_088",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "膽小",
+      "stage": "決定-被放走道別",
+      "line": "日後若再相見，我定端茶謝恩！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_089",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "膽小",
+      "stage": "決定-被放走道別",
+      "line": "總算能見著老娘了，多謝大恩！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_090",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "膽小",
+      "stage": "決定-被放走道別",
+      "line": "我走啦，往後肯定替你說好話！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_091",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "沉默寡言",
+      "stage": "嘴硬",
+      "line": "……不必多問。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_092",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "沉默寡言",
+      "stage": "嘴硬",
+      "line": "成王敗寇，無話可說。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_093",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "沉默寡言",
+      "stage": "嘴硬",
+      "line": "關著便是。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_094",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "沉默寡言",
+      "stage": "嘴硬",
+      "line": "我不善言辭，免開尊口。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_095",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "沉默寡言",
+      "stage": "嘴硬",
+      "line": "隨你處置。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_096",
+      "type": "anomaly",
+      "section": "俘虜三段",
+      "personality": "沉默寡言",
+      "stage": "嘴硬",
+      "line": "麥克風拿開，我不想說話。",
+      "anomaly": true,
+      "anomaly_word": "麥克風"
+    },
+    {
+      "id": "pr_st_097",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "沉默寡言",
+      "stage": "動搖",
+      "line": "……你倒有耐心。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_098",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "沉默寡言",
+      "stage": "動搖",
+      "line": "多謝這碗茶。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_099",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "沉默寡言",
+      "stage": "動搖",
+      "line": "你與旁人不同。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_100",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "沉默寡言",
+      "stage": "動搖",
+      "line": "……我會考慮。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_101",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "沉默寡言",
+      "stage": "動搖",
+      "line": "外頭天色暗了，回去吧。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_102",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "沉默寡言",
+      "stage": "動搖",
+      "line": "你的話，我聽進去了。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_103",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "沉默寡言",
+      "stage": "決定-被放走道別",
+      "line": "此恩記下，後會有期。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_104",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "沉默寡言",
+      "stage": "決定-被放走道別",
+      "line": "多謝相放，保重。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_105",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "沉默寡言",
+      "stage": "決定-被放走道別",
+      "line": "他日沙場相逢，必退三舍。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_106",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "沉默寡言",
+      "stage": "決定-被放走道別",
+      "line": "這份情，我不會忘。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_107",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "沉默寡言",
+      "stage": "決定-被放走道別",
+      "line": "告辭。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_st_108",
+      "type": "normal",
+      "section": "俘虜三段",
+      "personality": "沉默寡言",
+      "stage": "決定-被放走道別",
+      "line": "珍重，有緣再見。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_001",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "探望",
+      "personality": "剛烈",
+      "line": "又來瞧我笑話？快滾！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_002",
+      "type": "anomaly",
+      "section": "做法反應",
+      "action": "探望",
+      "personality": "剛烈",
+      "line": "天天打卡來煩我，真夠閒的。",
+      "anomaly": true,
+      "anomaly_word": "打卡"
+    },
+    {
+      "id": "pr_ac_003",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "探望",
+      "personality": "剛烈",
+      "line": "有話直說，別轉彎抹角！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_004",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "探望",
+      "personality": "重義氣",
+      "line": "你親自來看我，倒算有禮。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_005",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "探望",
+      "personality": "重義氣",
+      "line": "我弟兄們可都安好？",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_006",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "探望",
+      "personality": "重義氣",
+      "line": "既肯登門，咱便說幾句。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_007",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "探望",
+      "personality": "愛才",
+      "line": "難得你有空來這冷清處。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_008",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "探望",
+      "personality": "愛才",
+      "line": "若想清談幾句，請坐。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_009",
+      "type": "anomaly",
+      "section": "做法反應",
+      "action": "探望",
+      "personality": "愛才",
+      "line": "看你氣色，城裡運轉挺流暢？",
+      "anomaly": true,
+      "anomaly_word": "流暢"
+    },
+    {
+      "id": "pr_ac_010",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "探望",
+      "personality": "貪財",
+      "line": "空手來探望，誠意不夠喔。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_011",
+      "type": "anomaly",
+      "section": "做法反應",
+      "action": "探望",
+      "personality": "貪財",
+      "line": "來都來了，帶紅包轉帳沒？",
+      "anomaly": true,
+      "anomaly_word": "轉帳"
+    },
+    {
+      "id": "pr_ac_012",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "探望",
+      "personality": "貪財",
+      "line": "只要談錢，天天來我都歡迎！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_013",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "探望",
+      "personality": "膽小",
+      "line": "啊，你來了，我今天很乖！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_014",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "探望",
+      "personality": "膽小",
+      "line": "別瞪我，我沒想越獄！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_015",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "探望",
+      "personality": "膽小",
+      "line": "謝謝你還記得來看我。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_016",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "探望",
+      "personality": "沉默寡言",
+      "line": "來了。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_017",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "探望",
+      "personality": "沉默寡言",
+      "line": "坐吧。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_018",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "探望",
+      "personality": "沉默寡言",
+      "line": "今日風大，少站著。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_019",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送飯菜",
+      "personality": "剛烈",
+      "line": "哼，吃飽了才有力氣罵你！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_020",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送飯菜",
+      "personality": "剛烈",
+      "line": "這肉倒還算鮮，算你厚道。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_021",
+      "type": "anomaly",
+      "section": "做法反應",
+      "action": "送飯菜",
+      "personality": "剛烈",
+      "line": "牢飯居然有外送水準，怪哉！",
+      "anomaly": true,
+      "anomaly_word": "外送"
+    },
+    {
+      "id": "pr_ac_022",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送飯菜",
+      "personality": "重義氣",
+      "line": "先分一碗給隔壁弟兄！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_023",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送飯菜",
+      "personality": "重義氣",
+      "line": "熱飯暖胃，多謝你的心意。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_024",
+      "type": "anomaly",
+      "section": "做法反應",
+      "action": "送飯菜",
+      "personality": "重義氣",
+      "line": "這湯有五星好評的水準！",
+      "anomaly": true,
+      "anomaly_word": "五星好評"
+    },
+    {
+      "id": "pr_ac_025",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送飯菜",
+      "personality": "愛才",
+      "line": "粗茶淡飯足矣，費心了。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_026",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送飯菜",
+      "personality": "愛才",
+      "line": "菜色清淡合口，多謝款待。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_027",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送飯菜",
+      "personality": "愛才",
+      "line": "能有熱湯配書，倒也愜意。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_028",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送飯菜",
+      "personality": "貪財",
+      "line": "哇，居然有雞腿，夠大方！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_029",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送飯菜",
+      "personality": "貪財",
+      "line": "這頓飯值不少銅錢吧？",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_030",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送飯菜",
+      "personality": "貪財",
+      "line": "要是天天這伙食，我多住兩天！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_031",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送飯菜",
+      "personality": "膽小",
+      "line": "哇，熱騰騰的，謝謝大人！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_032",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送飯菜",
+      "personality": "膽小",
+      "line": "我一口氣能吃兩大碗！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_033",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送飯菜",
+      "personality": "膽小",
+      "line": "這湯真香，我都不怕了。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_034",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送飯菜",
+      "personality": "沉默寡言",
+      "line": "多謝。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_035",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送飯菜",
+      "personality": "沉默寡言",
+      "line": "很香，我吃了。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_036",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送飯菜",
+      "personality": "沉默寡言",
+      "line": "這碗麵，比外頭好。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_037",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送禮物",
+      "personality": "剛烈",
+      "line": "少拿這玩意收買我！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_038",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送禮物",
+      "personality": "剛烈",
+      "line": "這件東西倒挺紮實，哼。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_039",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送禮物",
+      "personality": "剛烈",
+      "line": "放那兒吧，我可沒說答應。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_040",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送禮物",
+      "personality": "重義氣",
+      "line": "無功不受祿，你太客氣了。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_041",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送禮物",
+      "personality": "重義氣",
+      "line": "你竟記得我喜歡這物件？",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_042",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送禮物",
+      "personality": "重義氣",
+      "line": "這份情分重了，多謝。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_043",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送禮物",
+      "personality": "愛才",
+      "line": "好眼光，正是我心儀之物。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_044",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送禮物",
+      "personality": "愛才",
+      "line": "如此雅物，竟贈予階下囚？",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_045",
+      "type": "anomaly",
+      "section": "做法反應",
+      "action": "送禮物",
+      "personality": "愛才",
+      "line": "若配個條碼歸檔倒挺方便。",
+      "anomaly": true,
+      "anomaly_word": "條碼"
+    },
+    {
+      "id": "pr_ac_046",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送禮物",
+      "personality": "貪財",
+      "line": "哎唷，這物件肯定值大錢！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_047",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送禮物",
+      "personality": "貪財",
+      "line": "哈哈，你這人真上道！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_048",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送禮物",
+      "personality": "貪財",
+      "line": "收下了收下了，再談條件吧！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_049",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送禮物",
+      "personality": "膽小",
+      "line": "這、這真是送我的嗎？",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_050",
+      "type": "anomaly",
+      "section": "做法反應",
+      "action": "送禮物",
+      "personality": "膽小",
+      "line": "這禮物還包了氣泡紙嗎？",
+      "anomaly": true,
+      "anomaly_word": "氣泡紙"
+    },
+    {
+      "id": "pr_ac_051",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送禮物",
+      "personality": "膽小",
+      "line": "謝謝你，我一定好好收著！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_052",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送禮物",
+      "personality": "沉默寡言",
+      "line": "……太破費了。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_053",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送禮物",
+      "personality": "沉默寡言",
+      "line": "收下了，謝。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_054",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "送禮物",
+      "personality": "沉默寡言",
+      "line": "你很細心。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_055",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "談條件",
+      "personality": "剛烈",
+      "line": "條件再好，也不換我傲骨！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_056",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "談條件",
+      "personality": "剛烈",
+      "line": "少廢話，先放我出去再談！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_057",
+      "type": "anomaly",
+      "section": "做法反應",
+      "action": "談條件",
+      "personality": "剛烈",
+      "line": "你這條款像合約，我不簽！",
+      "anomaly": true,
+      "anomaly_word": "合約"
+    },
+    {
+      "id": "pr_ac_058",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "談條件",
+      "personality": "重義氣",
+      "line": "保我弟兄周全，其餘好說。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_059",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "談條件",
+      "personality": "重義氣",
+      "line": "只要不傷無辜，我便聽聽。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_060",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "談條件",
+      "personality": "重義氣",
+      "line": "你若守信，我也絕不食言。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_061",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "談條件",
+      "personality": "愛才",
+      "line": "若肯給我施展抱負，可談。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_062",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "談條件",
+      "personality": "愛才",
+      "line": "先說說你治國安民的章程。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_063",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "談條件",
+      "personality": "愛才",
+      "line": "這條件還算公道，容我想想。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_064",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "談條件",
+      "personality": "貪財",
+      "line": "俸祿再加三成，馬上點頭！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_065",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "談條件",
+      "personality": "貪財",
+      "line": "白紙黑字寫清楚，別賴帳！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_066",
+      "type": "anomaly",
+      "section": "做法反應",
+      "action": "談條件",
+      "personality": "貪財",
+      "line": "有分紅的話，現在就談妥！",
+      "anomaly": true,
+      "anomaly_word": "分紅"
+    },
+    {
+      "id": "pr_ac_067",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "談條件",
+      "personality": "膽小",
+      "line": "只要不打我，什麼都好說！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_068",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "談條件",
+      "personality": "膽小",
+      "line": "我可以幫忙抄寫文書嗎？",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_069",
+      "type": "anomaly",
+      "section": "做法反應",
+      "action": "談條件",
+      "personality": "膽小",
+      "line": "管飯又安全，我就入職！",
+      "anomaly": true,
+      "anomaly_word": "入職"
+    },
+    {
+      "id": "pr_ac_070",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "談條件",
+      "personality": "沉默寡言",
+      "line": "你說，我聽。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_071",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "談條件",
+      "personality": "沉默寡言",
+      "line": "條件尚可。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_072",
+      "type": "anomaly",
+      "section": "做法反應",
+      "action": "談條件",
+      "personality": "沉默寡言",
+      "line": "先存個檔，明日再答覆。",
+      "anomaly": true,
+      "anomaly_word": "存個檔"
+    },
+    {
+      "id": "pr_ac_073",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "同鄉來勸",
+      "personality": "剛烈",
+      "line": "連你也替他當說客？哼！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_074",
+      "type": "anomaly",
+      "section": "做法反應",
+      "action": "同鄉來勸",
+      "personality": "剛烈",
+      "line": "老鄉一場，別開直播勸我！",
+      "anomaly": true,
+      "anomaly_word": "直播"
+    },
+    {
+      "id": "pr_ac_075",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "同鄉來勸",
+      "personality": "剛烈",
+      "line": "……家鄉今年收成還好嗎？",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_076",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "同鄉來勸",
+      "personality": "重義氣",
+      "line": "老鄉見老鄉，心裡真暖。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_077",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "同鄉來勸",
+      "personality": "重義氣",
+      "line": "既然你也信他，我便信三分。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_078",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "同鄉來勸",
+      "personality": "重義氣",
+      "line": "家裡老小都托你照看啦！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_079",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "同鄉來勸",
+      "personality": "愛才",
+      "line": "故人來訪，甚慰平生。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_080",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "同鄉來勸",
+      "personality": "愛才",
+      "line": "聽君一席話，確實茅塞頓開。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_081",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "同鄉來勸",
+      "personality": "愛才",
+      "line": "沒想到你也已入他帳下。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_082",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "同鄉來勸",
+      "personality": "貪財",
+      "line": "老鄉，他這兒發餉準時嗎？",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_083",
+      "type": "anomaly",
+      "section": "做法反應",
+      "action": "同鄉來勸",
+      "personality": "貪財",
+      "line": "聽說他這兒績效獎金高？",
+      "anomaly": true,
+      "anomaly_word": "績效獎金"
+    },
+    {
+      "id": "pr_ac_084",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "同鄉來勸",
+      "personality": "貪財",
+      "line": "有老鄉罩著，那我放心了！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_085",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "同鄉來勸",
+      "personality": "膽小",
+      "line": "老鄉！看到你我差點哭出來！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_086",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "同鄉來勸",
+      "personality": "膽小",
+      "line": "你在這兒過得好，我就放心了。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_087",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "同鄉來勸",
+      "personality": "膽小",
+      "line": "那我聽你的，不害怕了。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_088",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "同鄉來勸",
+      "personality": "沉默寡言",
+      "line": "好久不見。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_089",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "同鄉來勸",
+      "personality": "沉默寡言",
+      "line": "家裡安好？",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_090",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "同鄉來勸",
+      "personality": "沉默寡言",
+      "line": "……我明白了。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_091",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "放走",
+      "personality": "剛烈",
+      "line": "竟真放我走？你膽子不小！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_092",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "放走",
+      "personality": "剛烈",
+      "line": "今日之恩，日後必當相報！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_093",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "放走",
+      "personality": "剛烈",
+      "line": "走便走，下次見面再比高下！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_094",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "放走",
+      "personality": "重義氣",
+      "line": "如此大度，我心服口服！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_095",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "放走",
+      "personality": "重義氣",
+      "line": "此去絕不再與君為敵！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_096",
+      "type": "anomaly",
+      "section": "做法反應",
+      "action": "放走",
+      "personality": "重義氣",
+      "line": "保持聯絡，改天發簡訊！",
+      "anomaly": true,
+      "anomaly_word": "發簡訊"
+    },
+    {
+      "id": "pr_ac_097",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "放走",
+      "personality": "愛才",
+      "line": "放虎歸山，閣下氣度非凡。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_098",
+      "type": "anomaly",
+      "section": "做法反應",
+      "action": "放走",
+      "personality": "愛才",
+      "line": "這份格局，值得給你按讚。",
+      "anomaly": true,
+      "anomaly_word": "按讚"
+    },
+    {
+      "id": "pr_ac_099",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "放走",
+      "personality": "愛才",
+      "line": "他日若需拙見，必當相助。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_100",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "放走",
+      "personality": "貪財",
+      "line": "真放我走？盤纏順便給點吧！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_101",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "放走",
+      "personality": "貪財",
+      "line": "哈哈，你這人真爽快，謝啦！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_102",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "放走",
+      "personality": "貪財",
+      "line": "改天做生意再來找你合作！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_103",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "放走",
+      "personality": "膽小",
+      "line": "太好了！我這就飛奔回家！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_104",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "放走",
+      "personality": "膽小",
+      "line": "大恩大德沒齒難忘！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_105",
+      "type": "anomaly",
+      "section": "做法反應",
+      "action": "放走",
+      "personality": "膽小",
+      "line": "謝謝大人不殺之恩，拜拜！",
+      "anomaly": true,
+      "anomaly_word": "拜拜"
+    },
+    {
+      "id": "pr_ac_106",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "放走",
+      "personality": "沉默寡言",
+      "line": "多謝。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_107",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "放走",
+      "personality": "沉默寡言",
+      "line": "後會有期。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_ac_108",
+      "type": "normal",
+      "section": "做法反應",
+      "action": "放走",
+      "personality": "沉默寡言",
+      "line": "保重。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_gd_001",
+      "type": "normal",
+      "section": "守獄小兵閒話",
+      "role": "守獄小兵",
+      "line": "東間那位硬漢，其實最愛吃熱肉包。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_gd_002",
+      "type": "normal",
+      "section": "守獄小兵閒話",
+      "role": "守獄小兵",
+      "line": "西邊那書生，送本舊書比送銀子管用。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_gd_003",
+      "type": "normal",
+      "section": "守獄小兵閒話",
+      "role": "守獄小兵",
+      "line": "角落那位愛財的，聽見銅錢響就笑。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_gd_004",
+      "type": "normal",
+      "section": "守獄小兵閒話",
+      "role": "守獄小兵",
+      "line": "膽小那位怕黑，晚上多點盞燈就乖了。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_gd_005",
+      "type": "normal",
+      "section": "守獄小兵閒話",
+      "role": "守獄小兵",
+      "line": "不說話那位，其實偷偷把熱茶喝光了。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_gd_006",
+      "type": "normal",
+      "section": "守獄小兵閒話",
+      "role": "守獄小兵",
+      "line": "重義氣那位，一提同鄉眼眶就紅。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_gd_007",
+      "type": "normal",
+      "section": "守獄小兵閒話",
+      "role": "守獄小兵",
+      "line": "剛烈那位嘴硬，昨晚卻誇伙房湯好喝。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_gd_008",
+      "type": "normal",
+      "section": "守獄小兵閒話",
+      "role": "守獄小兵",
+      "line": "送禮別亂送，愛才的嫌金銀太俗氣。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_gd_009",
+      "type": "normal",
+      "section": "守獄小兵閒話",
+      "role": "守獄小兵",
+      "line": "貪財那位每天都在數牆上有幾塊磚。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_gd_010",
+      "type": "normal",
+      "section": "守獄小兵閒話",
+      "role": "守獄小兵",
+      "line": "膽小那位連老鼠跑過都要跳三尺高。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_gd_011",
+      "type": "normal",
+      "section": "守獄小兵閒話",
+      "role": "守獄小兵",
+      "line": "沉默那位偶爾會對著窗外月亮發呆。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_gd_012",
+      "type": "normal",
+      "section": "守獄小兵閒話",
+      "role": "守獄小兵",
+      "line": "叫同鄉來勸，比咱們說破嘴都管用！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_gd_013",
+      "type": "anomaly",
+      "section": "守獄小兵閒話",
+      "role": "守獄小兵",
+      "line": "我剛才值班差點滑手機，嚇自己一跳！",
+      "anomaly": true,
+      "anomaly_word": "手機"
+    },
+    {
+      "id": "pr_gd_014",
+      "type": "normal",
+      "section": "守獄小兵閒話",
+      "role": "守獄小兵",
+      "line": "牢房通風挺好，待著比站城頭涼快。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_gd_015",
+      "type": "normal",
+      "section": "守獄小兵閒話",
+      "role": "守獄小兵",
+      "line": "聽說主公待俘虜厚道，好幾位都動心啦。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_gd_016",
+      "type": "normal",
+      "section": "守獄小兵閒話",
+      "role": "守獄小兵",
+      "line": "西間那位昨晚夢話還在背兵法呢。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_gd_017",
+      "type": "normal",
+      "section": "守獄小兵閒話",
+      "role": "守獄小兵",
+      "line": "給剛烈的送把好刀模，他眼睛都亮了。",
+      "anomaly": false
+    },
+    {
+      "id": "pr_gd_018",
+      "type": "anomaly",
+      "section": "守獄小兵閒話",
+      "role": "守獄小兵",
+      "line": "今天輪值加班沒補休，唉，真想睡覺。",
+      "anomaly": true,
+      "anomaly_word": "加班"
+    },
+    {
+      "id": "pr_gd_019",
+      "type": "normal",
+      "section": "守獄小兵閒話",
+      "role": "守獄小兵",
+      "line": "主公多來探望兩回，鐵石心腸也會軟！",
+      "anomaly": false
+    },
+    {
+      "id": "pr_gd_020",
+      "type": "normal",
+      "section": "守獄小兵閒話",
+      "role": "守獄小兵",
+      "line": "這群俘虜其實挺好相處，就是嘴硬了點。",
+      "anomaly": false
+    }
+  ]
+}
