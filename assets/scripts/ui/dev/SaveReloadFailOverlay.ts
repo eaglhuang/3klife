@@ -4,7 +4,8 @@
  * 規格見 core/services/SaveReloadFailPrompt.ts（RELOAD_FAIL_PROMPT）。純程式建節點，掛在場景 Canvas 最上層。
  */
 import { BlockInputEvents, Canvas, Color, director, js, Label, Node, UITransform, view, Widget } from 'cc';
-import { RELOAD_FAIL_PROMPT } from '../../core/services/SaveReloadFailPrompt';
+import { RELOAD_FAIL_PROMPT, ReloadWatchdog } from '../../core/services/SaveReloadFailPrompt';
+import { reloadApp } from '../../core/services/SaveRestartRunner';
 
 function paintSolid(node: Node, color: Color): void {
     const SolidBackgroundClass = js.getClassByName('SolidBackground') as (new () => { color: Color }) | null;
@@ -58,4 +59,16 @@ export function showSaveReloadFailOverlay(text: string): boolean {
     // 疊在最上層
     root.setSiblingIndex(host.children.length - 1);
     return true;
+}
+
+/**
+ * 重新載入遊戲並看門（PROG-2-12718）：先蓋「重新載入中」遮罩擋連點，重載失敗或 3 秒後頁面還在，就疊上「請重新開啟」遮罩。
+ * 三個入口（還原／重開、讀檔失敗放棄、另一分頁較新）都走這裡。
+ */
+export function reloadWithWatchdog(busyText: string, failText: string, engineRestart: () => void, onFail?: () => void): void {
+    new ReloadWatchdog({
+        showBusy: () => { showSaveReloadFailOverlay(busyText); },
+        showFail: () => { showSaveReloadFailOverlay(failText); onFail?.(); },
+        setTimer: (fn, ms) => { setTimeout(fn, ms); },
+    }).run(() => reloadApp((globalThis as { location?: { reload?: () => void } }).location, engineRestart));
 }

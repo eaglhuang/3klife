@@ -100,6 +100,8 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'matchmakerFirstVisitDone',
     'amiTutor',
     'openingPhase',
+    'lastBattleClaimId',
+    'firstYearRework',
     'enrollGrantDay',
     'itemAcquisitionLog',
     'aiAdaptiveStreak',
@@ -337,6 +339,8 @@ export const SYNC_ROOT_KEY_KINDS: Readonly<Record<string, SyncRootValueKind>> = 
     amiTutor: 'object',
     openingPhase: 'string',
     enrollGrantDay: 'string',
+    lastBattleClaimId: 'string',
+    firstYearRework: 'boolean',
     itemAcquisitionLog: 'array',
     aiAdaptiveStreak: 'object',
     clanPrestige: 'number',
@@ -431,10 +435,11 @@ export const SYNC_ROOT_KEY_KINDS: Readonly<Record<string, SyncRootValueKind>> = 
 
 /**
  * 頂層字串欄位的格式（PROG-2-12719）：不合格式就擋。
- * worldCityOwners：版本碼 "W1:" 加 61 字元（每座城一字元，共 64），不得含控制字元。
+ * worldCityOwners：版本碼 "W1:" 加 1～256 字元（每座城一字元），不得含控制字元。
+ * 以大地圖組 WorldCityOwnerCode 為準（總PM 12/28 13:00、12/30 01:58）：城只會往後加，短字串尾端照開局表，所以不鎖死城數。
  */
 const ROOT_STRING_FORMATS: Readonly<Record<string, (value: string) => boolean>> = {
-    worldCityOwners: (v) => v.length === 64 && v.startsWith('W1:') && !/[\u0000-\u001f\u007f]/.test(v),
+    worldCityOwners: (v) => v.startsWith('W1:') && v.length > 3 && v.length <= 3 + 256 && !/[\u0000-\u001f\u007f]/.test(v),
 };
 
 function rootFormatIssue(key: string, value: unknown): string | null {

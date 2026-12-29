@@ -23,3 +23,38 @@ export interface ReloadPlan {
 export function planAfterReload(reloaded: boolean): ReloadPlan {
     return { showOverlay: !reloaded, textKey: RELOAD_FAIL_PROMPT.textKey };
 }
+
+/** 重載後等這麼久頁面還在，就當重載失敗（PROG-2-12718，總PM 12/27 23:20） */
+export const RELOAD_WATCHDOG_MS = 3000;
+/** 重載進行中的遮罩文字 */
+export const RELOAD_BUSY_TEXT_KEY = 'save.reload.busy';
+
+export interface ReloadWatchdogPort {
+    /** 立刻蓋全螢幕遮罩（擋連點） */
+    showBusy(): void;
+    /** 顯示「請重新開啟」遮罩 */
+    showFail(): void;
+    setTimer(fn: () => void, ms: number): void;
+}
+
+/**
+ * 重載看門狗（PROG-2-12718）：先蓋遮罩再重載；重載失敗立刻提示，重載觸發了但 3 秒後頁面還在也提示。
+ * 網頁整頁重載成功時腳本會停，計時不會跑到；原生 restart 沒重跑腳本時才會跑到。
+ * 進行中再呼叫一次不會再觸發。
+ */
+export class ReloadWatchdog {
+    private _running = false;
+
+    public constructor(private readonly _port: ReloadWatchdogPort, private readonly _ms: number = RELOAD_WATCHDOG_MS) {}
+
+    public run(reload: () => boolean): void {
+        if (this._running) return;
+        this._running = true;
+        this._port.showBusy();
+        if (!reload()) {
+            this._port.showFail();
+            return;
+        }
+        this._port.setTimer(() => this._port.showFail(), this._ms);
+    }
+}

@@ -39,6 +39,7 @@ import type { PlayerSaveSnapshot } from "../services/PlayerSaveService";
 import { ApiSaveGateway } from "../api/localserver/ApiSaveGateway";
 import { createLocalApi, type LocalApiBundle } from "../api/localserver/createLocalApi";
 import { CommandOutbox } from "../api/outbox/CommandOutbox";
+import { OutboxSizeHint } from "../api/outbox/OutboxSizeHint";
 import { OutboxSaveStore } from "../api/outbox/OutboxSaveStore";
 import { readGameApiEnv, resolveGameApiBaseUrl } from "../api/remote/GameApiEndpoint";
 import { defaultKeyValueStore, ServerLink } from "../api/remote/ServerLink";
@@ -543,6 +544,11 @@ export class ServiceLoader {
         // 命令 outbox（PROG-2-11662）：B 級命令紀錄跟存檔同一次寫入；讀檔還原後紀錄序號接著往下編
         const outbox = new CommandOutbox();
         this.commandOutbox = outbox;
+        // 佇列太長時提示一次（PROG-2-12716）：不擋玩、不丟紀錄，只請玩家連線或更新
+        const sizeHint = new OutboxSizeHint(() => {
+            this.event.emit('SHOW_TOAST', { message: this.i18n.t('toast.command_queue_large'), duration: 4 });
+        });
+        outbox.onChange(() => sizeHint.check(outbox.size));
         const saveService = new PlayerSaveService(storageAdapter);
         this.saveService = saveService;
         // 封鎖中的分頁（讀檔失敗、另一分頁較新）：名冊快取、同步紀錄、附屬鍵一起停寫

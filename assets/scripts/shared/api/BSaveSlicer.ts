@@ -35,6 +35,8 @@ export const B_FIXED_SLICES: Readonly<Record<string, readonly string[]>> = Objec
     rivals: ['rivals'],
     // 每座城的主人（PROG-2-12719；總PM 12/28 02:00）
     world_city_owners: ['worldCityOwners'],
+    // 最後一場已結算戰鬥的編號（PROG-2-12715）
+    battle_claim: ['lastBattleClaimId'],
 });
 
 export const ROSTER_SLICE_PREFIX = 'roster:';
@@ -66,6 +68,7 @@ export const B_SLICE_OWNERSHIP: Readonly<Record<string, BSliceOwnership>> = Obje
     academy_year: 'mirror',
     rivals: 'mirror',
     world_city_owners: 'mirror',
+    battle_claim: 'mirror',
 });
 
 export interface BSlice {
