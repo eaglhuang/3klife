@@ -1,0 +1,89 @@
+--- out7/erawipe.tool4.ts	2026-12-29 09:32:07.655138399 +0000
++++ r47-long/tools_node/cloud-sim/scenarios/erawipe.ts	2026-12-29 09:33:53.378100895 +0000
+@@ -11,6 +11,7 @@
+ import { sortie } from '../../../assets/scripts/ui/coreux/CampaignModel';
+ import { campaignSortiesLeft } from '../../../assets/scripts/core/systems/RivalCampaignQuota';
+ import { worldTableView } from '../../../assets/scripts/core/world/CityStartOwners';
++import { backfillWorldCities } from '../../../assets/scripts/core/world/WorldLordSeason';
+ 
+ const ROOT = path.join(__dirname, '..', '..', '..');
+ const readJson = (rel: string): any => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+@@ -102,6 +103,7 @@
+         try {
+             const snap: any = s.createSnapshot(new Date(epoch));
+             if (DUMP_SEASONS.has(season)) {
++                cityDiffLog('快照季' + season);
+                 fs.mkdirSync(DUMP_DIR, { recursive: true });
+                 fs.writeFileSync(path.join(DUMP_DIR, `snap-季${season}.json`), JSON.stringify(snap));
+             }
+@@ -148,6 +150,7 @@
+         s._resetWorldTruth = () => {
+             resetSeason = session.gameTime.totalSeasonsElapsed;
+             resetPre = playerRows();
++            cityDiffLog('重置前');
+             const g0 = garrisonTotal();
+             const r = origReset();
+             hookStep('_resetWorldTruth', g0);
+@@ -156,8 +159,22 @@
+         const origRestore = s._restorePlayerCities.bind(s);
+         s._restorePlayerCities = (kept: any) => {
+             const g0 = garrisonTotal();
++            const wcNow: Record<string, any> = s._worldSave?.worldCities ?? {};
++            const baseIsBf = Object.keys(wcNow).length === 0;
++            const keptM: Record<string, any> = (kept as any) ?? {};
++            const bfNow = backfillWorldCities((s as any).playerHallMapSeat, session.rivals.nations);
++            const rivalizedIds = Object.entries(bfNow).filter(([id, c]) => c.ownerId === 'player' && !(id in keptM)).map(([id]) => id).sort();
++            const nonPlayerBf = Object.entries(bfNow).filter(([, c]) => c.ownerId !== 'player').reduce((a, [, c]) => a + (Number(c.garrison) || 0), 0);
++            hookOut(`RESTORE季${session.gameTime.totalSeasonsElapsed} 基底=${baseIsBf ? 'backfill' : '城表'} 基底城數=${baseIsBf ? Object.keys(bfNow).length : Object.keys(wcNow).length} 保留玩家城=${Object.keys(keptM).length} 基底為玩家但未保留=[${fmtIds(rivalizedIds)}] 非玩家守軍(backfill)合計=${nonPlayerBf}`);
+             const r = origRestore(kept);
+             hookStep('_restorePlayerCities', g0);
++            cityDiffLog('重置後');
++            const postW: Record<string, any> = s._worldSave?.worldCities ?? {};
++            const postNP = Object.values(postW).filter((c: any) => c?.ownerId !== 'player').reduce((a: number, c: any) => a + (Number(c?.garrison) || 0), 0);
++            const byOwner = (m: Record<string, any>) => { const o: Record<string, number> = {}; for (const [, c] of Object.entries(m)) o[(c as any).ownerId] = (o[(c as any).ownerId] ?? 0) + (Number((c as any).garrison) || 0); return JSON.stringify(o); };
++            hookOut(`RESTORE分主 backfill=${byOwner(bfNow)} 後=${byOwner(postW)}`);
++            hookOut(`RESTORE後 城表城數=${Object.keys(postW).length} 非玩家守軍合計=${postNP} 玩家守軍合計=${Object.values(postW).filter((c: any) => c?.ownerId === 'player').reduce((a: number, c: any) => a + (Number(c?.garrison) || 0), 0)} 諸侯troops=${JSON.stringify(session.rivals.nations.map((n: any) => [n.id, n.troops]))}`);
++            if (rivalizedIds.length) hookOut(`RESTORE改歸 ${rivalizedIds.map((id) => `${id}→${postW[id]?.ownerId ?? '無'}`).join(',')}`);
+             if (resetPre) {
+                 const pre: Record<string, HRow> = resetPre;
+                 const post = playerRows();
+@@ -176,6 +193,31 @@
+             s[name] = (...args: any[]) => { const g0 = garrisonTotal(); const r = orig(...args); hookStep(name, g0); return r; };
+         }
+     }
++    // ── 量測 B（僅 ERA_HOOK_RESET=1）：military 整包逐欄、城 id 差集 ──
++    let eraCalls = 0, eraChanged = 0;
++    const fmtIds = (ids: string[]) => ids.map((id) => `${id}(${cityName(id)})`).join(',');
++    const cityDiffLog = (tag: string) => {
++        if (!HOOK_RESET) return;
++        const wc: Record<string, any> = s._worldSave?.worldCities ?? {};
++        const A = Object.entries(cityOwner()).filter(([, o]) => o === 'player').map(([id]) => id).sort();
++        const B = Object.entries(wc).filter(([, c]: any) => c?.ownerId === 'player').map(([id]) => id).sort();
++        const a = new Set(A), b = new Set(B);
++        hookOut(`CITYSET ${tag} 季${session.gameTime.totalSeasonsElapsed} 世界表城主=${A.length} 城表城主=${B.length} 領地=${(s as any)._territories?.length ?? -1} 僅世界表=[${fmtIds(A.filter((x) => !b.has(x)))}] 僅城表=[${fmtIds(B.filter((x) => !a.has(x)))}]`);
++    };
++    if (HOOK_RESET) {
++        const milOf = (): any => JSON.parse(JSON.stringify((s as any)._military ?? null));
++        const origEra2 = (s as any)._tickEraShift.bind(s);
++        (s as any)._tickEraShift = (w: any) => {
++            const m0 = milOf();
++            const r = origEra2(w);
++            const m1 = milOf();
++            eraCalls += 1;
++            const keys = Array.from(new Set([...Object.keys(m0 ?? {}), ...Object.keys(m1 ?? {})]));
++            const d = keys.filter((k) => JSON.stringify(m0?.[k]) !== JSON.stringify(m1?.[k])).map((k) => `${k} ${JSON.stringify(m0?.[k])}→${JSON.stringify(m1?.[k])}`);
++            if (d.length) { eraChanged += 1; hookOut(`MIL季${session.gameTime.totalSeasonsElapsed} _tickEraShift 前後不同：${d.join('; ')}`); }
++            return r;
++        };
++    }
+     const pendingOut: string[] = [];
+     const flushOut = () => { for (const l of pendingOut.splice(0)) process.stdout.write(l + '\n'); };
+     const advanceLogged = async (epoch: number): Promise<string> => {
+@@ -275,6 +317,7 @@
+     if (advErr2) say(`觀察期丟錯：${advErr2}`);
+     if (resetPre) cmpRows.push(`RESET-CMP 季${resetSeason} 無寫回（重置後未見 _restorePlayerCities）`);
+     for (const r of cmpRows) process.stdout.write(r + '\n');
++    if (HOOK_RESET) { cityDiffLog('結束'); hookOut(`MIL總計 _tickEraShift 次數=${eraCalls} 有變=${eraChanged} 結束軍=${JSON.stringify((s as any)._military)}`); }
+     say(`總結 重置季=${JSON.stringify(resets)} 重排季=${JSON.stringify(reshuffles)} 最後 ${label(tally())}`);
+     fs.writeFileSync(OUT, lines.join('\n') + '\n');
+     process.stdout.write(lines.join('\n') + '\n');
