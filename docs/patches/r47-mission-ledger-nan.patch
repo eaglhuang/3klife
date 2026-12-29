@@ -18,4 +18,3 @@ index fe5ed2224..635712e6a 100644
                          const next = Math.max(0, Math.min(this._military.cityTroopsCap, this._military.cityTroops + e.amount));
                          mine.troops += next - this._military.cityTroops;
                          this._military = { ...this._military, cityTroops: next };
-@@ -10117,0 +10119,0 @@
