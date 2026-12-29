@@ -921,6 +921,15 @@
     "firstYear.zumaoChild.name_female",
     "life.ring.handshake",
     "world.war.stamp.win",
-    "life.passerby.glyph.songstress"
+    "life.passerby.glyph.songstress",
+    "ui.academy.ux.stat_name.cha",
+    "ui.academy.ceremony.stat.cha",
+    "ui.academy.prayer.stat.cha",
+    "ui.academy.ux.stat_name.lea",
+    "ui.academy.ux.stat_name.pol",
+    "ui.academy.ceremony.stat.lea",
+    "ui.academy.ceremony.stat.pol",
+    "ui.academy.prayer.stat.lea",
+    "ui.academy.prayer.stat.pol"
   ]
 }
