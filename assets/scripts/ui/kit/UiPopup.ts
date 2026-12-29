@@ -4,7 +4,7 @@
  * 外框管底板、標題、關閉、返回、按鈕列、安全區、轉向重排；內容由畫面自己掛在 content。
  * 按關閉只發事件，要不要關由畫面決定（呼叫 destroy）。
  */
-import { BlockInputEvents, Color, EventTouch, Graphics, Label, Node } from 'cc';
+import { BlockInputEvents, Color, Director, director, EventTouch, Graphics, Label, Node } from 'cc';
 import { MaterialPlate } from '../components/MaterialPlate';
 import { estimateTextWidth } from '../core/PremiumKitLogic';
 import { currentScreenCssScale } from '../core/ReadableText';
@@ -31,10 +31,75 @@ interface PopupExtra {
     onDestroyed?: () => void;
 }
 const openPopups = new Map<string, UiPopupHandle>();
+/** 同鍵已開著時的「底層檢查」（與 openPopups 同鍵；同鍵再開時用，只在底層蓋住時才提） */
+const openChecks = new Map<string, () => void>();
 
-/** 同鍵已開著時回傳原本那個，不會再開一層 */
+/**
+ * 大廳底層節點（節點名，皆為大廳宿主的直接子節點）：排到顯示中彈窗之上時，彈窗才提到它之上。
+ * 只列底層畫面與大廳常駐元件；子畫面、確認框、獎勵提示、設定、出戰編組、街道頁等刻意開在彈窗之上的一律不列。
+ * 盤點與查法見 out/ui-popup-ontop-notes-v2.md。
+ */
+export const HALL_BASE_LAYER_NODES: readonly string[] = [
+    'LobbyHallHost', 'LobbyMainHost', 'CityHubHost', 'Year1GoalsHost', 'Background',
+    'BtnMindMailbox', 'StreetEntryButton', 'HonorWallEntry', 'TreasuryStatusWidget',
+];
+
+/**
+ * 教學框、系統層與提示條：彈窗被提起時，這些節點永遠留在彈窗之上（節點名）。
+ * RotationCover 同 kit/UiRotationCover.ts 的 ROTATION_COVER_NAME（不在此 import，避免拉進 LifeUiKit）；
+ * SaveReloadFailOverlay 是 ui/dev/SaveReloadFailOverlay.ts 的根節點名；SeasonPopupSkipButton 是季報上的跳過鈕，須在季報之上。
+ */
+const POPUP_UNDER_NODES: readonly string[] = [
+    'OnboardingTutorialHost', 'RotationCover', 'SaveReloadFailOverlay', 'ToastContainer', 'SeasonPopupSkipButton',
+];
+
+/** 排在最上面、啟用中的大廳底層節點索引（沒有回 -1） */
+function topmostHallBaseIndex(list: readonly Node[]): number {
+    let top = -1;
+    for (let i = 0; i < list.length; i++) {
+        if (list[i].active && HALL_BASE_LAYER_NODES.includes(list[i].name)) top = i;
+    }
+    return top;
+}
+
+/** 底層節點是否排在這個顯示中彈窗之上（只看底層清單，子畫面與確認框不算） */
+function hallCovers(parent: Node, root: Node): boolean {
+    return topmostHallBaseIndex(parent.children) > parent.children.indexOf(root);
+}
+
+/**
+ * 底層蓋住彈窗時才呼叫：把位於最上面底層節點之下的顯示中彈窗，各自提到底層節點之上（保持彼此順序）；
+ * 底層之上的子畫面與確認框不動，仍在最上。提示條與教學框等再移到最上，留在彈窗之上。
+ */
+function raiseAboveHall(parent: Node): void {
+    const list = parent.children;
+    const top = topmostHallBaseIndex(list);
+    if (top < 0) return;
+    const base = list[top];
+    const below = list.filter((c, i) => i < top && c.active && c.name.startsWith('UiPopup:')).reverse();
+    for (const popup of below) popup.setSiblingIndex(base.getSiblingIndex());
+    for (const child of [...parent.children]) {
+        if (POPUP_UNDER_NODES.includes(child.name)) child.setSiblingIndex(parent.children.length - 1);
+    }
+}
+
+/** 彈窗剛開（排隊放行）：提到最上層，再把上述底下節點移到彈窗之上（保留它們彼此的順序） */
+function openOnTop(parent: Node, root: Node): void {
+    if (!parent.isValid || !root.isValid || !root.active) return;
+    root.setSiblingIndex(parent.children.length - 1);
+    for (const child of [...parent.children]) {
+        if (child !== root && POPUP_UNDER_NODES.includes(child.name)) child.setSiblingIndex(parent.children.length - 1);
+    }
+}
+
+/** 同鍵已開著時回傳原本那個（底層蓋住時才提回），不會再開一層 */
 export function mountUiPopup(parent: Node, view: UiPopupView, onEvent: (event: UiPopupEvent) => void): UiPopupHandle {
-    return openPopups.get(view.key) ?? mountPopup(parent, view, onEvent, { kind: 'popup' });
+    const open = openPopups.get(view.key);
+    if (open) {
+        openChecks.get(view.key)?.();
+        return open;
+    }
+    return mountPopup(parent, view, onEvent, { kind: 'popup' });
 }
 
 function mountPopup(parent: Node, first: UiPopupView, onEvent: (event: UiPopupEvent) => void, extra: PopupExtra): UiPopupHandle {
@@ -92,9 +157,19 @@ function mountPopup(parent: Node, first: UiPopupView, onEvent: (event: UiPopupEv
         size = { width: l.content.w, height: l.content.h };
         if (changed) emit({ type: 'relayout', ...size });
     };
+    // 底層（大廳主畫面、常駐元件等）排到彈窗之上時才提彈窗；子畫面、確認框等不搶
+    const checkHall = (): void => { if (alive && parent.isValid && root.isValid && root.active && hallCovers(parent, root)) raiseAboveHall(parent); };
+    const onChildAdded = (): void => checkHall();
+    // 底層提前（setSiblingIndex、顯示切換）不發事件（例：_raiseYear1Host、_bringNodeToFront）：每幀只看底層清單
+    const onFrame = (): void => checkHall();
+    parent.on(Node.EventType.CHILD_ADDED, onChildAdded, root);
+    director?.on?.(Director.EVENT_BEFORE_UPDATE, onFrame, root);
     const destroy = uiLifetime(parent, root, layout, () => {
         alive = false;
+        if (parent.isValid) parent.off(Node.EventType.CHILD_ADDED, onChildAdded, root);
+        director?.off?.(Director.EVENT_BEFORE_UPDATE, onFrame, root);
         openPopups.delete(first.key);
+        openChecks.delete(first.key);
         for (const button of [...buttons, back]) button.destroy();
         extra.onDestroyed?.();
         leaveGate?.();
@@ -105,11 +180,12 @@ function mountPopup(parent: Node, first: UiPopupView, onEvent: (event: UiPopupEv
         contentSize: () => size,
     };
     openPopups.set(first.key, handle);
+    openChecks.set(first.key, checkHall);
     rebuildButtons();
     layout();
     leaveGate = uiOverlayGate.request(extra.kind, () => {
         root.active = true;
-        root.setSiblingIndex(parent.children.length - 1);
+        openOnTop(parent, root);
         // 排隊期間可能轉過向
         layout();
     });
