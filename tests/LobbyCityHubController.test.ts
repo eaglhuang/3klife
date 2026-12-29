@@ -62,7 +62,7 @@ export function createLobbyCityHubControllerSuite(): TestSuite {
         const shop = buildLobbyCityHubView(input({ openCategory: 'shop' }));
         assert.isTrue(shop.actives.btnSub2);
         assert.isTrue(shop.actives.btnSub3, '商城第四項為背包（ITM-10）');
-        assert.isTrue(shop.actives.btnSub4);
+        assert.isFalse(shop.actives.btnSub4, '通行證收起（SEASON_PASS_OPEN 關），商城只剩四項');
     });
 
     suite.test('子功能可帶動態文字（天下沙盤開放狀態）', () => {

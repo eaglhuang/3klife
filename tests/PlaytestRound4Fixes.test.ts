@@ -120,7 +120,9 @@ export function createPlaytestRound4FixesSuite(): TestSuite {
         uit.setContentSize(900, 116);
         const view = buildLobbyCityHubView(createBaseCityHubInput('shop'));
         uit.setContentSize(computeSubMenuWidth(view.visibleSubCount), uit.height);
-        assert.equals(880, uit.width, '5 個子按鈕時 SubMenu 寬度應從 900 收合至 880');
+        assert.equals(4, view.visibleSubCount, '通行證收起後商城剩四項（issue 5479）');
+        assert.equals(708, uit.width, '4 個子按鈕時 SubMenu 寬度應從 900 收合至 708');
+        assert.equals(880, computeSubMenuWidth(5), '5 個子按鈕時收合至 880');
         assert.equals(116, uit.height, '高度應維持 116');
     });
 

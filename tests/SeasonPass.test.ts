@@ -128,8 +128,8 @@ export function createSeasonPassSuite(): TestSuite {
         assert.equals('沒有可領取的獎勵', toasts[toasts.length - 1]);
     });
 
-    suite.test('大廳入口：商城類別第 5 格是通行證', () => {
-        assert.equals('seasonPass', actionAt('shop', 4));
+    suite.test('大廳入口：正式版（開關關）商城類別第 5 格為空，通行證不露出', () => {
+        assert.equals(null, actionAt('shop', 4));
     });
 
     return suite;

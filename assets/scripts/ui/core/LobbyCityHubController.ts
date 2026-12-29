@@ -14,6 +14,7 @@ import type { CityProfile } from '../../core/city/CityProfile';
 import { homeCityId, homeCityName, provinceName } from '../../core/world/CityStartOwners';
 import { resolveCityTravel, type TravelCityNode } from '../../core/city/CityTravelRange';
 import { DOJO_ENTRY_ENABLED } from '../../core/api/dojo/DojoBrowseModel';
+import { SEASON_PASS_OPEN } from '../../core/systems/SeasonPass';
 
 export type LobbyCategoryId = 'sortie' | 'generals' | 'domestic' | 'nurture' | 'shop';
 
@@ -82,10 +83,15 @@ export function toggleCategory(open: LobbyCategoryId | null, clicked: LobbyCateg
 /** 條件顯示的選單項目：沒達條件前整個不出現（例如監獄要抓到第一位俘虜後才出現，PROG-2-12385） */
 export type HiddenLobbyActions = ReadonlySet<LobbyActionId>;
 
-/** 某類別目前看得到的子功能（排除被隱藏的項目），順序不變 */
+/** 通行證入口（issue 5479）：SEASON_PASS_OPEN 關著時藏起「通行證」；open 參數給測試用 */
+export function seasonPassEntryHidden(id: LobbyActionId, open: boolean = SEASON_PASS_OPEN): boolean {
+    return id === 'seasonPass' && !open;
+}
+
+/** 某類別目前看得到的子功能（排除被隱藏的項目與通行證入口），順序不變 */
 export function visibleCategoryItems(category: LobbyCategoryDef | undefined, hidden?: HiddenLobbyActions): readonly { readonly id: LobbyActionId; readonly label: string }[] {
     if (!category) return [];
-    return hidden && hidden.size > 0 ? category.items.filter(i => !hidden.has(i.id)) : category.items;
+    return category.items.filter(i => !seasonPassEntryHidden(i.id) && !(hidden && hidden.has(i.id)));
 }
 
 /** 子功能槽位 → 動作；空槽或沒展開回傳 null */

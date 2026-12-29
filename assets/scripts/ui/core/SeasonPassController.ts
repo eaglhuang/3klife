@@ -8,6 +8,7 @@ import { tapGuard } from '../../core/systems/TapGuardCore';
 import {
     SEASON_PASS_EXP_PER_LEVEL,
     SEASON_PASS_MOCK_MAX_LEVEL,
+    SEASON_PASS_OPEN,
     seasonPassLevel,
     seasonPassRewardStatus,
     seasonPassTier,
@@ -46,7 +47,8 @@ function hasClaimable(state: SeasonPassState): boolean {
     return false;
 }
 
-export function seasonPassView(state: SeasonPassState, page: number): SeasonPassView {
+/** showMock：試玩鈕與說明字是否顯示（issue 5479：預設跟 SEASON_PASS_OPEN，關著就藏） */
+export function seasonPassView(state: SeasonPassState, page: number, showMock: boolean = SEASON_PASS_OPEN): SeasonPassView {
     const level = seasonPassLevel(state);
     const atMax = level >= SEASON_PASS_MOCK_MAX_LEVEL;
     const remain = atMax ? 0 : SEASON_PASS_EXP_PER_LEVEL - (state.exp % SEASON_PASS_EXP_PER_LEVEL);
@@ -65,7 +67,7 @@ export function seasonPassView(state: SeasonPassState, page: number): SeasonPass
             mockPremiumLabel: state.premium ? '黃金戰令已解鎖' : '試玩解鎖黃金戰令',
             closePassLabel: '關閉',
         },
-        actives: {},
+        actives: { passMockNote: showMock, btnMockPassLevel: showMock, btnMockPassPremium: showMock },
         enabled: {
             btnPrevPassTier: page > 1,
             btnNextPassTier: page < SEASON_PASS_MOCK_MAX_LEVEL,

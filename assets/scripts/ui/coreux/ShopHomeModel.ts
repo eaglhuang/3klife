@@ -5,6 +5,7 @@
  * 圖示用遊戲現有素材，換圖只改 SHOP_HOME_ICONS 一處；沒有圖時畫名字第一個字的色塊。
  */
 import type { ShopHomeT } from './ShopHomeText';
+import { SEASON_PASS_OPEN } from '../../core/systems/SeasonPass';
 
 export type ShopHomeId = 'shop' | 'warehouse' | 'itemBag' | 'seasonPass';
 
@@ -35,7 +36,7 @@ export interface ShopHomeEntry { id: ShopHomeId; label: string; icon: string | n
 export interface ShopHomeView { title: string; entries: ShopHomeEntry[] }
 
 export function shopHomeView(input: ShopHomeInput, t: ShopHomeT): ShopHomeView {
-    const entries = ORDER.filter((o) => !input.hidden?.includes(o.id)).map((o) => {
+    const entries = ORDER.filter((o) => !(o.id === 'seasonPass' && !SEASON_PASS_OPEN) && !input.hidden?.includes(o.id)).map((o) => {
         const label = t(o.key);
         const icon = input.icons?.[o.id] ?? SHOP_HOME_ICONS[o.id];
         return { id: o.id, label, icon: icon || null, glyph: [...label][0] ?? '', enabled: !input.disabled?.includes(o.id) };

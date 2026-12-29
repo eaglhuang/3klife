@@ -14,6 +14,8 @@ import { ITEM_ORACLE_TOKEN, ITEM_PREMIUM_VITALITY_PILL, ITEM_VITALITY_PILL } fro
 export const SEASON_PASS_EXP_PER_LEVEL = 1000;
 /** 裁決 11/09 第 12 題：Mock 只開到 30 級（規格滿級 50） */
 export const SEASON_PASS_MOCK_MAX_LEVEL = 30;
+/** issue 5479：正式版收起通行證。關＝大廳／商會入口不露出、面板的試玩鈕與說明字不顯示；打開就全部回來。 */
+export const SEASON_PASS_OPEN = false;
 
 export type SeasonPassTrack = 'free' | 'premium';
 

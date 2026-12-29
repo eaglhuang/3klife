@@ -12,11 +12,11 @@ const t = shopHomeText();
 export function createCoreUxShopHomeSuite(): TestSuite {
     const suite = new TestSuite('CoreUxShopHome（商城首頁 PROG-2-12464）');
 
-    suite.test('四個大入口：商店、倉庫、背包、通行證，用現有圖示；開關預設關', () => {
+    suite.test('大入口：商店、倉庫、背包（通行證隨 SEASON_PASS_OPEN 收起）；開關預設關', () => {
         const v = shopHomeView({}, t);
         assert.equals('商會總覽', v.title);
-        assert.equals('商店,倉庫,背包,通行證', v.entries.map((e) => e.label).join(','));
-        assert.equals('shop,warehouse,itemBag,seasonPass', v.entries.map((e) => e.id).join(','));
+        assert.equals('商店,倉庫,背包', v.entries.map((e) => e.label).join(','));
+        assert.equals('shop,warehouse,itemBag', v.entries.map((e) => e.id).join(','));
         for (const e of v.entries) assert.equals(SHOP_HOME_ICONS[e.id], e.icon);
         assert.isFalse(SHOP_HOME_SWITCH.enabled);
         const root = path.join(__dirname, '..', 'assets', 'resources');
@@ -50,7 +50,7 @@ export function createCoreUxShopHomeSuite(): TestSuite {
         for (const size of UX_TEST_SIZES.filter((z) => z.h > z.w)) {
             const s = shopHomeScreen(size.w, size.h, view, t, size.insets);
             const cells = s.items.filter((d) => d.k === 'button' && d.name.startsWith('BtnShopHome') && d.name !== 'BtnShopHomeBack');
-            assert.equals(4, cells.length);
+            assert.equals(3, cells.length);
             const bottom = Math.max(...cells.map((c) => c.y + c.h));
             assert.isTrue(s.frame.safe.y + s.frame.safe.h - bottom <= 24, `${size.w}x${size.h}`);
             const icon = s.items.find((d) => d.k === 'image' && d.path === SHOP_HOME_ICONS.shop)!;
