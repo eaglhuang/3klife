@@ -44,6 +44,8 @@ export class LifeLettersPage extends LifePageBase {
     /** 目前畫面最下面那顆泡泡之後還有幾顆 */
     private newer: number[] = [];
     private busy = false;
+    /** 已關（返回、會面或回憶後關）；晚回來的回覆不再關頁、不再帶人去會面 */
+    private closed = false;
     /** 畫面上方的說明（送錢失敗原因等）；換人或動作後清空 */
     private notice = '';
     private readonly mailT: MailboxT;
@@ -58,7 +60,10 @@ export class LifeLettersPage extends LifePageBase {
         return new LifeLettersPage(parent, w, h, host);
     }
 
+    /** 只關一次：已關的頁再關會把場景上新開的那頁參照也清掉 */
     public close(): void {
+        if (this.closed) return;
+        this.closed = true;
         this.destroyPage();
         this.host.onClose();
     }
@@ -245,6 +250,7 @@ export class LifeLettersPage extends LifePageBase {
         this.button(`Reply_${i}_gift`, this.zh('life.letters.btn.gift_silver', String(LETTER_GIFT_SILVER)), x + bw + gap, y, bw, btnH, true, () => this.gift(b));
         this.button(`Reply_${i}_recall`, this.zh('life.letters.btn.recall'), x + (bw + gap) * 2, y, bw, btnH, false, () => {
             this.send(b, 'recall', () => {
+                if (this.closed) return;
                 this.close();
                 this.host.meet(b.speakerId);
             });
