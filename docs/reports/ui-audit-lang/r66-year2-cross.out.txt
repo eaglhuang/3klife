@@ -1,0 +1,22 @@
+r66 年二信跨版本補驗（服務層）輸出（數字與結果行）
+樣本：B2 第3年春（288f7151）
+r66 HEAD：9fb77914b6cb37ddd24006de9332071a2d4ed3e9（status 0 行）
+r65 HEAD：91ee303954606e800b0fb2f4f18e082df7130c89（status 0 行）
+
+[樣本基準] seen 1 鍵；itemAcquisitionLog 12；salaryLedger 3 鍵；queue 0；done 1
+[A r66 prime] sess.load=true；loadBloodlineRuleTables 回傳 undefined
+[A r66 prime] story.trigger YEAR2_LETTER_spring_a ok status=completed replayed=false
+[A r66 prime] story.trigger YEAR2_LETTER_summer_a ok status=completed replayed=false
+[A r66 prime] seen 3 鍵（含 YEAR2_LETTER_spring_a、YEAR2_LETTER_summer_a）；itemAcquisitionLog 12；salaryLedger 3 鍵；queue 0；done 3
+[B r65] sess.load=true；sess.save 完成；seen 3 鍵；itemAcquisitionLog 12；salaryLedger 3 鍵；queue 0；done 3
+[C r66 讀回] sess.load=true；讀入不改寫主檔；seen 3 鍵；itemAcquisitionLog 12；salaryLedger 3 鍵；queue 0；done 3
+[比對] seen A==B 完全相同（含 at/count/choice）=true；B==C=true；A==C=true
+[比對] itemAcquisitionLog A==B=true；B==C=true；與樣本逐項相同=true
+[比對] salaryLedger A==B==C=true（鍵 arrears、lastSettledSeason、warned）
+[比對] 獎勵計數 樣本 12 → A 12 → B 12 → C 12（未重發）
+[比對] r65 段無崩潰（load/save 皆完成）=true
+[對照 r66 control，無 loadBloodlineRuleTables] story.trigger YEAR2_LETTER_spring_a fail errorCode=E340 reason=STORY_NOT_FOUND
+[對照 r66 control] story.trigger YEAR2_LETTER_summer_a fail errorCode=E340 reason=STORY_NOT_FOUND
+[對照 r66 control] seen 1 鍵（兩筆皆未新增）；itemAcquisitionLog 12
+
+判準結果：全部綠（seen 三段相同且新增兩筆都在；獎勵計數 12 不變；r65 段不崩潰）
