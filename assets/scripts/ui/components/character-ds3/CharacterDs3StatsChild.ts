@@ -12,6 +12,7 @@ import { UCUFLogger, LogCategory } from '../../../core/utils/UCUFLogger';
 import { services } from '../../../core/managers/ServiceLoader';
 import { describeVitality } from '../../core/LifeVitalityPresenter';
 import { loyaltyGaugeOf, type LoyaltyTier } from '../../../core/systems/LoyaltyGauge';
+import { isLukVisible } from '../../../core/systems/LuckVisibility';
 import { placeDs3BarFill } from './Ds3BarFill';
 import { POWER_DISPLAY_CAP, innateStatOf, powerStatDisplay, powerStatOf, type LayeredStatKey } from '../../../core/systems/StatLayers';
 
@@ -95,6 +96,12 @@ export function buildDs3StatRow(level: GeneralTalentRevealLevel | undefined, tal
     default:
         return { talent: `${talent}`, prowess: prowess.toLocaleString(), max: `/${PROWESS_MAX}`, barRatio: clampedRatio, barColor: null };
     }
+}
+
+/** 深褐頁運氣列（LUK-08）：與藍底頁同一個 isLukVisible 判定；未設為可見時列文字為「未知」、條長歸零 */
+export function buildDs3LukView(isVisible: boolean | undefined, level: GeneralTalentRevealLevel | undefined, value: number, unknownText: string): Ds3StatRowView {
+    if (!isLukVisible({ isVisible })) return { talent: unknownText, prowess: unknownText, max: '', barRatio: 0, barColor: null };
+    return buildDs3StatRow(level, value, value);
 }
 
 /** 資料未提供評等時，由最高能力值推算；門檻待規格定案 */
@@ -373,7 +380,9 @@ export class CharacterDs3StatsChild extends ChildPanelBase {
             const current = Math.round((isLuk ? stat?.current ?? stat?.base ?? resolveStat(cfg, def.key) : innateStatOf(cfg, def.key as LayeredStatKey)) ?? 0);
             const prowess = isLuk ? current : powerStatOf(cfg, def.key as LayeredStatKey) ?? 0;
 
-            const view = buildDs3StatRow(stat?.revelationLevel, current, prowess);
+            const view = isLuk
+                ? buildDs3LukView(cfg.lukVisible, stat?.revelationLevel, current, this.t('ui.general.ux.id_unknown'))
+                : buildDs3StatRow(stat?.revelationLevel, current, prowess);
             binding.current.string = view.talent;
             binding.current.color = this._hexToColor(this._tokenColor(def.colorToken, '#8CCFC4'));
             // 超過戰場上限的項目標「戰場上限」（數值是真實值，條長仍 clamp 到 1）
