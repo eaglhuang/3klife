@@ -1,0 +1,554 @@
+diff --git a/assets/scripts/core/systems/AdultGate.ts b/assets/scripts/core/systems/AdultGate.ts
+index a5acc5def..ee0d0aa71 100644
+--- a/assets/scripts/core/systems/AdultGate.ts
++++ b/assets/scripts/core/systems/AdultGate.ts
+@@ -46,2 +46,7 @@ export const HOUSEHOLD_BREED_TEXT = '當家未滿 18 歲，還不能結緣生子
+ 
++/** 實際年齡（同一個來源）；沒掛或查不到回 undefined。取圖的未成年判定用這支。 */
++export function actualAgeOfId(generalId: string): number | undefined {
++    return actualAgeSource?.(generalId);
++}
++
+ export function isAdultId(generalId: string): boolean {
+diff --git a/assets/scripts/core/systems/MinorArt.ts b/assets/scripts/core/systems/MinorArt.ts
+new file mode 100644
+index 000000000..2d307f6fd
+--- /dev/null
++++ b/assets/scripts/core/systems/MinorArt.ts
+@@ -0,0 +1,47 @@
++// 總PM 裁定：實際年齡未滿 18 的武將，所有取圖處一律不取成年圖（少年圖或 Q 版，沒有就 null）。
++// 純邏輯，零 cc 依賴。年齡由呼叫端給（經 AdultGate 的實際年齡來源）；年齡查不到（undefined）不換。
++import { ADULT_ONLY_AGE } from '../../shared/rules/AgeGate';
++import { generalArtCandidates, type GeneralArtKind } from './GeneralArtPaths';
++import { isAdultArtPath, isYouthId, youthPortraitKinds } from './YouthPortraitArt';
++
++/** 未滿 18 才換圖；undefined／null／NaN 一律不換（回 false） */
++export function isMinorArtAge(age: number | null | undefined): boolean {
++    return typeof age === 'number' && Number.isFinite(age) && age < ADULT_ONLY_AGE;
++}
++
++/**
++ * 未滿 18 的 Q 版種類（依序）。六少年走 YouthPortraitArt 的對照（郭嘉、魯肅、孫尚香為空，留位置）；
++ * 其餘未滿 18 的武將預設 qhead 再 chibi。
++ */
++export function minorQKinds(id: string): readonly GeneralArtKind[] {
++    return isYouthId(id) ? youthPortraitKinds(id) : ['qhead', 'chibi'];
++}
++
++/** 這個種類要用哪些 Q 版種類（不含孩子圖）。頭像／半身不取全身 chibi（不裁臉不能用）。 */
++function kindsFor(id: string, kind: GeneralArtKind): readonly GeneralArtKind[] {
++    if (kind === 'student') return ['student'];
++    if (kind === 'qhead') return ['qhead'];
++    const q = minorQKinds(id);
++    if (kind === 'chibi') return q.filter((k) => k === 'chibi');
++    if (kind === 'avatar' || kind === 'bust') return q.filter((k) => k !== 'chibi');
++    return q;
++}
++
++/**
++ * 未滿 18 的路徑鏈（不載圖）：孩子圖（childPaths，呼叫端依名冊算好）→ 種類對應的 Q 版路徑。
++ * 排除成年立繪／頭像／半身／戰鬥路徑（防禦）。student 與 qhead 不接孩子圖。
++ */
++export function minorArtPaths(id: string, kind: GeneralArtKind, childPaths: readonly string[]): string[] {
++    const child = kind === 'student' || kind === 'qhead' ? [] : childPaths;
++    const own = kindsFor(id, kind).flatMap((k) => generalArtCandidates(id, k));
++    return [...child, ...own].filter((p) => !isAdultArtPath(p));
++}
++
++/**
++ * 呼叫端的單一入口：未滿 18 回少年路徑鏈；成年或年齡不明回 null（呼叫端照舊走原本路徑，成年圖一張不變）。
++ */
++export function minorPathsIfMinor(
++    age: number | null | undefined, id: string, kind: GeneralArtKind, childPaths: readonly string[],
++): string[] | null {
++    return isMinorArtAge(age) ? minorArtPaths(id, kind, childPaths) : null;
++}
+diff --git a/assets/scripts/core/systems/annual_ranking/CeremonyScriptAssembler.ts b/assets/scripts/core/systems/annual_ranking/CeremonyScriptAssembler.ts
+index d42419941..b7459b753 100644
+--- a/assets/scripts/core/systems/annual_ranking/CeremonyScriptAssembler.ts
++++ b/assets/scripts/core/systems/annual_ranking/CeremonyScriptAssembler.ts
+@@ -11,2 +11,5 @@ import { guideText } from '../GuideName';
+ import { BoardRankResult, RankingCandidate } from './AnnualRankingTypes';
++import { actualAgeOfId } from '../AdultGate';
++import { generalArtCandidates } from '../GeneralArtPaths';
++import { isMinorArtAge } from '../MinorArt';
+ 
+@@ -279,3 +282,3 @@ export class CeremonyScriptAssembler {
+         title: '上屆紅顏魅力魁首',
+-        avatarSpritePath: `sprites/generals/avatars/${previousHosts.charmHostId}`,
++        avatarSpritePath: hostAvatarPath(previousHosts.charmHostId),
+         isFirstYearHost: false
+@@ -286,3 +289,3 @@ export class CeremonyScriptAssembler {
+         title: '上屆年度新人王',
+-        avatarSpritePath: `sprites/generals/avatars/${previousHosts.rookieHostId}`,
++        avatarSpritePath: hostAvatarPath(previousHosts.rookieHostId),
+         isFirstYearHost: false
+@@ -355 +358,7 @@ export class CeremonyScriptAssembler {
+ }
++
++/** 上屆主持人的頭像：未滿 18（名冊實際年齡）改用 Q 版；成年或年齡查不到照原本的頭像路徑（成年圖不變） */
++function hostAvatarPath(id: string): string {
++  if (isMinorArtAge(actualAgeOfId(id))) return generalArtCandidates(id, 'qhead')[0];
++  return `sprites/generals/avatars/${id}`;
++}
+diff --git a/assets/scripts/ui/components/GeneralArtView.ts b/assets/scripts/ui/components/GeneralArtView.ts
+index 85cc370df..92728bf95 100644
+--- a/assets/scripts/ui/components/GeneralArtView.ts
++++ b/assets/scripts/ui/components/GeneralArtView.ts
+@@ -11,2 +11,4 @@ import { battleGeneralDisplayName } from '../../battle/shared/BattleLogLabel';
+ import { battleTr } from '../../core/managers/BattleTr';
++import { GAME_SESSION_EVENTS } from '../../core/managers/GameSession';
++import { services } from '../../core/managers/ServiceLoader';
+ import { placeBustFromFull, type BustHint } from '../../core/systems/GeneralBustCrop';
+@@ -15,2 +17,4 @@ import {
+ } from '../core/GeneralArt';
++import { isMinorGeneral } from '../core/GeneralAvatarLoader';
++import { clearYouthStandIn, mountYouthStandIn, resolveYouthName } from '../core/YouthStandIn';
+ 
+@@ -34,2 +38,9 @@ export class GeneralArtView extends Component {
+     private _hint: BustHint | null = null;
++    /** 最後一次要求的圖（換季時未滿 18 的要重刷） */
++    private _last: { id: string; kind: GeneralArtKind; opts?: GeneralArtOptions } | null = null;
++    private _unsubSeason: (() => void) | null = null;
++
++    protected onLoad(): void {
++        this._unsubSeason = services().event.on(GAME_SESSION_EVENTS.SeasonAdvanced, () => this._onSeasonAdvanced());
++    }
+ 
+@@ -49,2 +60,3 @@ export class GeneralArtView extends Component {
+         const key = `${id}|${kind}`;
++        this._last = { id, kind, opts };
+         // 換人的瞬間先藏舊圖，避免載入中顯示成上一位
+@@ -54,2 +66,12 @@ export class GeneralArtView extends Component {
+         if (!result || !this.node?.isValid) return;
++        if (result.isPlaceholder && isMinorGeneral(id)) {
++            // 未滿 18 沒有少年圖：畫寫名字的圓形暫代像，不畫剪影
++            this._hide();
++            const name = await resolveYouthName(id);
++            if (!this.node?.isValid || this._shownKey !== key) return;
++            const box = this.node.getComponent(UITransform);
++            mountYouthStandIn(this.node, box?.width ?? 100, box?.height ?? 100, name);
++            return;
++        }
++        clearYouthStandIn(this.node);
+         const crop = kind === 'bust' && result.sourceKind === 'full';
+@@ -76,2 +98,3 @@ export class GeneralArtView extends Component {
+         this._shownKey = '';
++        this._last = null;
+         this._slot.clear();
+@@ -81,3 +104,6 @@ export class GeneralArtView extends Component {
+     protected onDestroy(): void {
++        this._unsubSeason?.();
++        this._unsubSeason = null;
+         this._shownKey = '';
++        this._last = null;
+         this._slot.clear();
+@@ -85,2 +111,9 @@ export class GeneralArtView extends Component {
+ 
++    /** 換季：只有未滿 18 的要重刷（滿 18 就換成年圖）；成年的不動、不多發請求 */
++    private _onSeasonAdvanced(): void {
++        const last = this._last;
++        if (!last || !isMinorGeneral(last.id)) return;
++        void this.show(last.id, last.kind, last.opts);
++    }
++
+     private _hide(): void {
+@@ -91,2 +124,3 @@ export class GeneralArtView extends Component {
+         if (this._nameLabel) this._nameLabel.node.active = false;
++        if (this.node?.isValid) clearYouthStandIn(this.node);
+     }
+diff --git a/assets/scripts/ui/core/GeneralArt.ts b/assets/scripts/ui/core/GeneralArt.ts
+index 87e87f4d4..d0603b45f 100644
+--- a/assets/scripts/ui/core/GeneralArt.ts
++++ b/assets/scripts/ui/core/GeneralArt.ts
+@@ -21,3 +21,3 @@ import {
+ } from '../../core/systems/GeneralArtPaths';
+-import { ensureGeneralArtConfig, generalGenderOf, generalRawNameOf } from './GeneralAvatarLoader';
++import { ensureGeneralArtConfig, generalGenderOf, generalRawNameOf, minorPathsOf } from './GeneralAvatarLoader';
+ 
+@@ -66,3 +66,10 @@ export const GeneralArt = {
+         const artId = generalIdFromKey(id ?? '');
+-        if (artId) {
++        const minor = artId ? minorPathsOf(artId, kind) : null;
++        if (minor) {
++            // 未滿 18（實際年齡）：只借少年圖／Q 版，絕不退成年圖；沒有就落到下面的剪影
++            for (const path of minor) {
++                const frame = await loadFrame(path, path.indexOf('/qhead/') >= 0 ? 'qhead' : null, opts);
++                if (frame) return { frame, isPlaceholder: false, path };
++            }
++        } else if (artId) {
+             const manifest = await loadManifest();
+diff --git a/assets/scripts/ui/core/GeneralAvatarLoader.ts b/assets/scripts/ui/core/GeneralAvatarLoader.ts
+index 8dcd39532..1263a575e 100644
+--- a/assets/scripts/ui/core/GeneralAvatarLoader.ts
++++ b/assets/scripts/ui/core/GeneralAvatarLoader.ts
+@@ -9,2 +9,4 @@ import { BloodlineGraph } from '../../core/services/BloodlineGraph';
+ import { familyChildLookPaths } from '../../core/systems/ChildLook';
++import { actualAgeOfId } from '../../core/systems/AdultGate';
++import { isMinorArtAge, minorArtPaths } from '../../core/systems/MinorArt';
+ import {
+@@ -19,2 +21,3 @@ import {
+     portraitCandidates,
++    type GeneralArtKind,
+ } from '../../core/systems/GeneralArtPaths';
+@@ -60,2 +63,26 @@ function genderOf(id: string): Promise<string | undefined> {
+ 
++/** 未滿 18 的孩子圖（只認親生／託付的，名冊查得到才有）；查不到空陣列 */
++export function minorChildPaths(id: string): string[] {
++    try {
++        const session = services().session;
++        return familyChildLookPaths(id, session.roster, session.familyHost.service.get(id)?.kind);
++    } catch {
++        return [];
++    }
++}
++
++/**
++ * 未滿 18（實際年齡，名冊那筆）的少年路徑鏈：孩子圖 → Q 版。成年或年齡不明回 null（照原本路徑，成年圖不變）。
++ * 回 [] 表示未滿 18 但沒有任何少年圖：呼叫端回 null，絕不退回成年圖。
++ */
++export function minorPathsOf(id: string, kind: GeneralArtKind): string[] | null {
++    if (!isMinorArtAge(actualAgeOfId(id))) return null;
++    return minorArtPaths(id, kind, minorChildPaths(id));
++}
++
++/** 這位武將實際年齡未滿 18（名冊那筆）；年齡查不到不算。畫面層判斷要不要換暫代像用。 */
++export function isMinorGeneral(id: string): boolean {
++    return isMinorArtAge(actualAgeOfId(id));
++}
++
+ /** 只知道名字時找武將 id：先名冊、再武將索引（沒招募到的也查得到）。查不到回 undefined。 */
+@@ -107,2 +134,12 @@ async function firstBorrowable(paths: readonly string[]): Promise<BorrowedPortra
+ 
++/** 同 firstBorrowable，但回傳載到的那條路徑（裁臉要看路徑判斷是不是 chibi） */
++async function firstBorrowableAt(paths: readonly string[]): Promise<(BorrowedPortrait & { path: string }) | null> {
++    const res = services().resource;
++    for (const path of paths) {
++        const frame = await res.loadSpriteFrame(path).catch(() => null);
++        if (frame) return { frame, path, release: () => res.releaseSpriteFrame(path, frame) };
++    }
++    return null;
++}
++
+ const _chibiFaces = new WeakMap<SpriteFrame, SpriteFrame>();
+@@ -137,2 +174,4 @@ export async function loadGeneralAvatar(idOrPortraitKey: string, withPlaceholder
+     await ensureGeneralArtConfig();
++    const minor = minorPathsOf(generalIdFromKey(idOrPortraitKey), 'avatar');
++    if (minor) return firstLoadable(minor);
+     const frame = await firstLoadable(avatarCandidates(idOrPortraitKey));
+@@ -149,2 +188,4 @@ export async function borrowGeneralAvatar(idOrPortraitKey: string, withPlacehold
+     await ensureGeneralArtConfig();
++    const minor = minorPathsOf(generalIdFromKey(idOrPortraitKey), 'avatar');
++    if (minor) return firstBorrowable(minor);
+     const art = await firstBorrowable(avatarCandidates(idOrPortraitKey));
+@@ -160,2 +201,4 @@ export async function borrowFemaleStandIn(idOrPortraitKey: string): Promise<Borr
+     await ensureGeneralArtConfig();
++    const minor = minorPathsOf(generalIdFromKey(idOrPortraitKey), 'avatar');
++    if (minor) return firstBorrowable(minor);
+     const gender = await genderOf(generalIdFromKey(idOrPortraitKey));
+@@ -165,2 +208,4 @@ export async function borrowFemaleStandIn(idOrPortraitKey: string): Promise<Borr
+ export async function borrowGeneralChibi(id: string): Promise<(BorrowedPortrait & { path: string }) | null> {
++    const minor = minorPathsOf(id, 'chibi');
++    if (minor) return firstBorrowableAt(minor);
+     const path = actorHeadPaths(id)[2];
+@@ -182,2 +227,4 @@ export async function borrowGeneralBust(id: string): Promise<BorrowedPortrait |
+     await ensureGeneralArtConfig();
++    const minor = minorPathsOf(id, 'bust');
++    if (minor) return firstBorrowable(minor);
+     return firstBorrowable(bustCandidates(id));
+@@ -188,2 +235,4 @@ export async function loadFemaleStandIn(idOrPortraitKey: string): Promise<Sprite
+     await ensureGeneralArtConfig();
++    const minor = minorPathsOf(generalIdFromKey(idOrPortraitKey), 'avatar');
++    if (minor) return firstLoadable(minor);
+     const gender = await genderOf(generalIdFromKey(idOrPortraitKey));
+@@ -194,2 +243,10 @@ export async function loadFemaleStandIn(idOrPortraitKey: string): Promise<Sprite
+ export async function loadGeneralChibi(id: string): Promise<{ path: string; frame: SpriteFrame } | null> {
++    const minor = minorPathsOf(id, 'chibi');
++    if (minor) {
++        for (const path of minor) {
++            const frame = await services().resource.loadSpriteFrame(path).catch(() => null);
++            if (frame) return { path, frame };
++        }
++        return null;
++    }
+     const path = actorHeadPaths(id)[2];
+@@ -244,3 +301,3 @@ export async function loadGeneralPortrait(idOrPortraitKey: string): Promise<Spri
+     await ensureGeneralArtConfig();
+-    return firstLoadable(agedPortraitCandidates(idOrPortraitKey));
++    return firstLoadable(minorPathsOf(generalIdFromKey(idOrPortraitKey), 'full') ?? agedPortraitCandidates(idOrPortraitKey));
+ }
+@@ -266,3 +323,3 @@ export async function borrowGeneralPortrait(idOrPortraitKey: string): Promise<Bo
+     const res = services().resource;
+-    for (const path of agedPortraitCandidates(idOrPortraitKey)) {
++    for (const path of minorPathsOf(generalIdFromKey(idOrPortraitKey), 'full') ?? agedPortraitCandidates(idOrPortraitKey)) {
+         const frame = await res.loadSpriteFrame(path).catch(() => null);
+@@ -276,2 +333,4 @@ export async function generalHeadArtPaths(id: string): Promise<Array<{ path: str
+     await ensureGeneralArtConfig();
++    const minor = minorPathsOf(id, 'full');
++    if (minor) return minor.map((path) => ({ path, kind: 'portrait' as const }));
+     return [
+@@ -285,2 +344,4 @@ export async function loadGeneralBust(id: string): Promise<SpriteFrame | null> {
+     await ensureGeneralArtConfig();
++    const minor = minorPathsOf(id, 'bust');
++    if (minor) return firstLoadable(minor);
+     return firstLoadable(bustCandidates(id));
+diff --git a/assets/scripts/ui/life/LifeActorHead.ts b/assets/scripts/ui/life/LifeActorHead.ts
+index ef7feaeb6..7cb60a4a0 100644
+--- a/assets/scripts/ui/life/LifeActorHead.ts
++++ b/assets/scripts/ui/life/LifeActorHead.ts
+@@ -7,2 +7,3 @@
+  */
++import { isAdultArtPath } from '../../core/systems/YouthPortraitArt';
+ 
+@@ -53,3 +54,5 @@ export interface HeadPick { readonly path: string | null; readonly borrowed: boo
+  */
+-export function pickHeadWithParents(realId: string, parents: ActorParents | null, exists: (path: string) => boolean, female = false): HeadPick {
++export function pickHeadWithParents(realId: string, parents: ActorParents | null, existsRaw: (path: string) => boolean, female = false, minor = false): HeadPick {
++    // 未滿 18（實際年齡）：成年路徑一律當作不存在（自己與父母都一樣），只剩 Q 版
++    const exists = minor ? (p: string) => !isAdultArtPath(p) && existsRaw(p) : existsRaw;
+     const own = pickPortraitPath(realId, exists);
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index c87c7acbf..252358469 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -321,3 +321,3 @@ import { figureStoryPageEnabled } from '../LifeFigureStoryFlag';
+ import type { FigureStoryPlan } from './LifeFigureStoryPlan';
+-import { generalHeadArtPaths } from '../../core/GeneralAvatarLoader';
++import { generalHeadArtPaths, isMinorGeneral } from '../../core/GeneralAvatarLoader';
+ import { PREVIEW } from 'cc/env';
+@@ -6721,3 +6721,3 @@ export class LifeProtoScene extends Component {
+         try { female = female || isFemaleGender(BloodlineGraph.getInstance().getPerson(realId)?.gender); } catch { /* 血脈圖未就緒 */ }
+-        return pickHeadWithParents(realId, parents, (p) => resources.getInfoWithPath(p, Texture2D) !== null, female);
++        return pickHeadWithParents(realId, parents, (p) => resources.getInfoWithPath(p, Texture2D) !== null, female, isMinorGeneral(realId));
+     }
+diff --git a/tests/MinorArt.test.ts b/tests/MinorArt.test.ts
+new file mode 100644
+index 000000000..0c58d389e
+--- /dev/null
++++ b/tests/MinorArt.test.ts
+@@ -0,0 +1,100 @@
++/**
++ * MinorArt.test.ts — 未滿 18 的武將（實際年齡）不取成年圖（總PM 裁定，接在 issue 5478 少年補丁後）headless 測試
++ *
++ * 鎖住：年齡 < 18 才換圖；18 以上與年齡查不到（undefined）回 null＝走原本路徑；
++ * 未滿 18 的路徑鏈不含成年立繪／頭像／半身／戰鬥圖；頭像與半身不取全身 Q 版（不裁臉）；
++ * 玩家子女先用既有孩子圖；六少年沿用既有 Q 版對照（郭嘉、魯肅、孫尚香為空）。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { isAdultArtPath } from '../assets/scripts/core/systems/YouthPortraitArt';
++import { youthPortraitKinds } from '../assets/scripts/core/systems/YouthPortraitArt';
++import {
++    isMinorArtAge,
++    minorArtPaths,
++    minorPathsIfMinor,
++    minorQKinds,
++} from '../assets/scripts/core/systems/MinorArt';
++
++const SAMPLE_IDS = ['zhao-yun', 'huang-yue-ying', 'guo-jia', 'cai-yan', 'lu-su', 'sun-shang-xiang', 'guan-yu', 'some-teen'];
++const ALL_KINDS = ['full', 'battle', 'bust', 'avatar', 'chibi', 'qhead', 'student'] as const;
++const CHILD = ['sprites/generals/child-look/child_m_child'];
++
++export function createMinorArtSuite(): TestSuite {
++    const suite = new TestSuite('MinorArt (未滿 18 武將不取成年圖)');
++
++    suite.test('isMinorArtAge：17 為未成年；18、以上、undefined、null、NaN 都不算', () => {
++        assert.isTrue(isMinorArtAge(17) === true, '17 歲應為未成年');
++        assert.isTrue(isMinorArtAge(15) === true, '15 歲應為未成年');
++        assert.isTrue(isMinorArtAge(18) === false, '18 歲應為成年');
++        assert.isTrue(isMinorArtAge(40) === false, '40 歲應為成年');
++        assert.isTrue(isMinorArtAge(undefined) === false, '年齡查不到不換');
++        assert.isTrue(isMinorArtAge(null) === false, 'null 不換');
++        assert.isTrue(isMinorArtAge(Number.NaN) === false, 'NaN 不換');
++    });
++
++    suite.test('minorPathsIfMinor：成年與年齡不明回 null（呼叫端走原本路徑，成年圖一張不變）', () => {
++        for (const id of SAMPLE_IDS) {
++            for (const kind of ALL_KINDS) {
++                assert.isTrue(minorPathsIfMinor(18, id, kind, CHILD) === null, `18 歲 ${id}/${kind} 應回 null`);
++                assert.isTrue(minorPathsIfMinor(undefined, id, kind, CHILD) === null, `undefined ${id}/${kind} 應回 null`);
++            }
++        }
++        assert.isTrue(minorPathsIfMinor(16, 'guan-yu', 'avatar', []) !== null, '16 歲應回少年路徑（非 null）');
++    });
++
++    suite.test('未滿 18：所有種類、所有 id 的路徑都不含成年立繪／頭像／半身／戰鬥圖', () => {
++        for (const id of SAMPLE_IDS) {
++            for (const kind of ALL_KINDS) {
++                for (const p of minorArtPaths(id, kind, CHILD)) {
++                    assert.isTrue(!isAdultArtPath(p), `${id}/${kind} 不應含成年圖：${p}`);
++                }
++            }
++        }
++    });
++
++    suite.test('頭像與半身不取全身 Q 版（chibi 不裁臉就會整身塞進圓框）', () => {
++        for (const id of SAMPLE_IDS) {
++            for (const kind of ['avatar', 'bust'] as const) {
++                for (const p of minorArtPaths(id, kind, [])) {
++                    assert.isTrue(p.indexOf('/chibi/') < 0, `${id}/${kind} 不應含 chibi：${p}`);
++                }
++            }
++        }
++    });
++
++    suite.test('qhead 種類只給 qhead；student 種類只給 student（少年本來就是年輕人的圖）', () => {
++        for (const p of minorArtPaths('zhao-yun', 'qhead', [])) {
++            assert.isTrue(p.indexOf('/qhead/') >= 0, `qhead 種類只能是 qhead：${p}`);
++        }
++        for (const p of minorArtPaths('zhao-yun', 'student', CHILD)) {
++            assert.isTrue(p.indexOf('/students/') >= 0, `student 種類只能是 students：${p}`);
++        }
++    });
++
++    suite.test('玩家子女：既有孩子圖排在最前面，之後才是 Q 版', () => {
++        const paths = minorArtPaths('some-child', 'full', CHILD);
++        assert.isTrue(paths[0] === CHILD[0], `第一張應是孩子圖，實際：${paths[0]}`);
++        assert.isTrue(paths.slice(1).every((p) => p.indexOf('child-look') < 0), '孩子圖只放最前面一次');
++    });
++
++    suite.test('六少年沿用既有 Q 版對照：郭嘉、魯肅、孫尚香沒有 Q 版路徑（空）', () => {
++        for (const id of ['guo-jia', 'lu-su', 'sun-shang-xiang']) {
++            assert.isTrue(minorQKinds(id).length === 0, `${id} 應無 Q 版種類`);
++            assert.isTrue(minorArtPaths(id, 'full', []).length === 0, `${id} 無孩子圖時路徑應為空`);
++        }
++        assert.isTrue(minorQKinds('zhao-yun').join() === 'qhead', '趙雲用 qhead');
++        assert.isTrue(minorQKinds('cai-yan').join() === 'chibi', '蔡琰用 chibi');
++    });
++
++    suite.test('六少年的 Q 版種類與 YouthPortraitArt 對照表一致（不另寫一份）', () => {
++        for (const id of ['zhao-yun', 'huang-yue-ying', 'guo-jia', 'cai-yan', 'lu-su', 'sun-shang-xiang']) {
++            assert.isTrue(minorQKinds(id).join() === youthPortraitKinds(id).join(), `${id} 種類應與少年對照相同`);
++        }
++    });
++
++    suite.test('非六少年的未滿 18：Q 版預設為 qhead 再 chibi', () => {
++        assert.isTrue(minorQKinds('some-teen').join() === 'qhead,chibi', `預設應為 qhead,chibi，實際 ${minorQKinds('some-teen').join()}`);
++    });
++
++    return suite;
++}
+diff --git a/tests/MinorLoaderPaths.test.ts b/tests/MinorLoaderPaths.test.ts
+new file mode 100644
+index 000000000..0a2b71e8f
+--- /dev/null
++++ b/tests/MinorLoaderPaths.test.ts
+@@ -0,0 +1,119 @@
++/**
++ * MinorLoaderPaths.test.ts — 取圖咽喉（GeneralAvatarLoader／GeneralArt.load）在未滿 18 時的實際請求路徑（總PM 裁定）headless 測試
++ *
++ * 鎖住：成年 id 與年齡 undefined 的請求路徑與改前相同（先試的第一條就是原本的第一條）；
++ * 未滿 18 的請求路徑不含成年立繪／頭像／半身／戰鬥圖；沒有少年圖時回 null（不回成年圖）。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { setActualAgeSource } from '../assets/scripts/core/systems/AdultGate';
++import { avatarCandidates, bustCandidates, portraitCandidates, generalArtCandidates } from '../assets/scripts/core/systems/GeneralArtPaths';
++import { isAdultArtPath } from '../assets/scripts/core/systems/YouthPortraitArt';
++import { borrowGeneralAvatar, borrowGeneralBust, loadGeneralAvatar, loadGeneralPortrait } from '../assets/scripts/ui/core/GeneralAvatarLoader';
++import { GeneralArt } from '../assets/scripts/ui/core/GeneralArt';
++
++const ROOT = path.resolve(__dirname, '..');
++
++/** 換掉資源載入：existing 內的路徑載得到，其餘失敗；記下所有請求的路徑。跑完一定還原。 */
++async function withFakeLoads(existing: Set<string>, ages: Record<string, number | undefined>, run: (requested: string[]) => Promise<void>): Promise<void> {
++    const resource = services().resource as any;
++    const original = { json: resource.loadJson, frame: resource.loadSpriteFrame, release: resource.releaseAsset };
++    const requested: string[] = [];
++    resource.loadJson = async (p: string) => {
++        if (p === 'data/general-art-manifest') return null;
++        return JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/resources', `${p}.json`), 'utf8'));
++    };
++    resource.loadSpriteFrame = async (p: string) => {
++        requested.push(p);
++        if (!existing.has(p)) throw new Error(`missing ${p}`);
++        return { path: p, originalSize: { width: 10, height: 10 }, rect: null };
++    };
++    resource.releaseAsset = () => undefined;
++    setActualAgeSource((id) => ages[id]);
++    GeneralArt.resetForTest();
++    try {
++        await run(requested);
++    } finally {
++        setActualAgeSource(null);
++        resource.loadJson = original.json;
++        resource.loadSpriteFrame = original.frame;
++        resource.releaseAsset = original.release;
++        GeneralArt.resetForTest();
++    }
++}
++
++export function createMinorLoaderPathsSuite(): TestSuite {
++    const suite = new TestSuite('MinorLoaderPaths (取圖咽喉未滿 18 路徑)');
++
++    suite.test('成年 id：借頭像先試的第一條就是原本的第一條，路徑與改前相同', async () => {
++        const first = avatarCandidates('cao-cao')[0];
++        for (const ages of [{ 'cao-cao': 40 }, {}]) {
++            await withFakeLoads(new Set([first]), ages, async (requested) => {
++                const frame = await loadGeneralAvatar('cao-cao', false);
++                assert.isTrue(frame !== null, '應借到成年頭像（原路徑）');
++                assert.equals(first, requested[0], '第一個請求應是原本的第一條頭像路徑');
++                assert.equals(1, requested.length, '第一條就命中，不多試');
++            });
++        }
++    });
++
++    suite.test('成年 id：立繪先試的第一條就是原本的第一條（年齡 40 與 undefined 相同）', async () => {
++        const first = portraitCandidates('cao-cao')[0];
++        for (const ages of [{ 'cao-cao': 40 }, {}]) {
++            await withFakeLoads(new Set([first]), ages, async (requested) => {
++                await loadGeneralPortrait('cao-cao');
++                assert.equals(first, requested[0], '第一個請求應是原本的立繪路徑');
++            });
++        }
++    });
++
++    suite.test('年齡 undefined（查不到）：不換，照原本路徑借頭像', async () => {
++        const first = avatarCandidates('zhao-yun')[0];
++        await withFakeLoads(new Set([first]), {}, async (requested) => {
++            await borrowGeneralAvatar('zhao-yun', false);
++            assert.equals(first, requested[0], '年齡查不到不換');
++        });
++    });
++
++    suite.test('未滿 18：借頭像只試少年圖／Q 版，成年路徑一條都不請求', async () => {
++        const everything = new Set([...avatarCandidates('zhao-yun'), ...portraitCandidates('zhao-yun'), ...bustCandidates('zhao-yun'), ...generalArtCandidates('zhao-yun', 'qhead')]);
++        await withFakeLoads(everything, { 'zhao-yun': 15 }, async (requested) => {
++            const art = await borrowGeneralAvatar('zhao-yun', false);
++            assert.isTrue(requested.every((p) => !isAdultArtPath(p)), `不應請求成年路徑：${requested.join('、')}`);
++            assert.isTrue(art !== null && art.frame !== null, '趙雲有 Q 版，應借到');
++            art?.release();
++        });
++    });
++
++    suite.test('未滿 18 沒有少年圖（郭嘉）：回 null，且成年路徑一條都不請求', async () => {
++        const adult = new Set([...avatarCandidates('guo-jia'), ...portraitCandidates('guo-jia'), ...bustCandidates('guo-jia')]);
++        await withFakeLoads(adult, { 'guo-jia': 17 }, async (requested) => {
++            const frame = await loadGeneralAvatar('guo-jia', true);
++            assert.isTrue(frame === null, '沒有少年圖應回 null，絕不回成年圖');
++            assert.isTrue(requested.every((p) => !isAdultArtPath(p)), `不應請求成年路徑：${requested.join('、')}`);
++        });
++    });
++
++    suite.test('未滿 18：立繪與半身也只試少年路徑（成年立繪存在也不借）', async () => {
++        const adult = new Set([...portraitCandidates('lu-su'), ...bustCandidates('lu-su')]);
++        await withFakeLoads(adult, { 'lu-su': 16 }, async (requested) => {
++            const frame = await loadGeneralPortrait('lu-su');
++            const bust = await borrowGeneralBust('lu-su');
++            assert.isTrue(frame === null && bust === null, '魯肅無 Q 版，立繪與半身都回 null');
++            assert.isTrue(requested.every((p) => !isAdultArtPath(p)), `不應請求成年路徑：${requested.join('、')}`);
++        });
++    });
++
++    suite.test('未滿 18：GeneralArt.load 只借少年圖，沒有就回剪影（不是成年圖）', async () => {
++        const adult = new Set([...portraitCandidates('lu-su'), ...avatarCandidates('lu-su')]);
++        await withFakeLoads(adult, { 'lu-su': 15 }, async (requested) => {
++            const result = await GeneralArt.load('lu-su', 'full', { fallbackToFull: true });
++            assert.isTrue(result.isPlaceholder, '沒有少年圖應為剪影');
++            assert.isTrue(requested.every((p) => p.indexOf('unknown_avatar') >= 0 || !isAdultArtPath(p)), `不應請求成年路徑：${requested.join('、')}`);
++        });
++    });
++
++    return suite;
++}
