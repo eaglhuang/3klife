@@ -1,0 +1,36 @@
+{
+  "task": "PROG-r59-title-i18n",
+  "note": "標題畫面 8 個缺譯鍵（四語皆缺）。en／ja／zh-CN 為本次提議譯文，待總PM 過目後再入 i18n。按鈕首字大寫（Start Game）；日文用遊戲慣用語。",
+  "translations": {
+    "en": {
+      "auto.title-screen.title-screen-span-1": "Kingdom Legacy",
+      "auto.title-screen.title-screen-span-6": "THREE KINGDOMS · LEGACY",
+      "auto.title-screen.title-screen-span-8": "Start Game",
+      "auto.title-screen.title-screen-div-11": "Tap to Start",
+      "auto.title-screen.title-screen-div-23": "Version v0.1.0",
+      "auto.title-screen.title-screen-div-24": "Server: Local",
+      "auto.title-screen.title-screen-span-12": "12+",
+      "auto.title-screen.title-screen-div-26": "© 3KLife · Fiction, not historical"
+    },
+    "ja": {
+      "auto.title-screen.title-screen-span-1": "三國伝承",
+      "auto.title-screen.title-screen-span-6": "THREE KINGDOMS · LEGACY",
+      "auto.title-screen.title-screen-span-8": "ゲーム開始",
+      "auto.title-screen.title-screen-div-11": "タップしてスタート",
+      "auto.title-screen.title-screen-div-23": "バージョン v0.1.0",
+      "auto.title-screen.title-screen-div-24": "サーバー: ローカル",
+      "auto.title-screen.title-screen-span-12": "12+",
+      "auto.title-screen.title-screen-div-26": "© 3KLife 本作はフィクションです"
+    },
+    "zh-CN": {
+      "auto.title-screen.title-screen-span-1": "三国传承",
+      "auto.title-screen.title-screen-span-6": "THREE KINGDOMS · LEGACY",
+      "auto.title-screen.title-screen-span-8": "开始游戏",
+      "auto.title-screen.title-screen-div-11": "点击任意处进入",
+      "auto.title-screen.title-screen-div-23": "版本 v0.1.0",
+      "auto.title-screen.title-screen-div-24": "服务器 本机（单机）",
+      "auto.title-screen.title-screen-span-12": "12+",
+      "auto.title-screen.title-screen-div-26": "© 3KLife 本作品为虚构创作，与史实人物无涉"
+    }
+  }
+}

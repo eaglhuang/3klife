@@ -1,0 +1,63 @@
+{
+  "task": "PROG-r59-title-i18n",
+  "status": "待總PM 過目",
+  "note": "標題畫面（title-screen layout）8 個 textKey 在四語系主檔皆缺，切英文／日文後退回繁中。只收新鍵；譯文見 PROG-r59-title-i18n.translations.json。auto.title-screen.title-screen-div-9 已四語皆有，不重收。設定／帳號／公告／返回為layout 寫死文字、無 textKey，不在本申請內。",
+  "requests": [
+    {
+      "key": "auto.title-screen.title-screen-span-1",
+      "zhTW": "三國傳承",
+      "screen": "標題畫面 品牌大字（layouts/title-screen.json）",
+      "maxWidth": 8,
+      "note": "title-screen layout；PROG-r59"
+    },
+    {
+      "key": "auto.title-screen.title-screen-span-6",
+      "zhTW": "THREE KINGDOMS · LEGACY",
+      "screen": "標題畫面 品牌英文副標（layouts/title-screen.json）",
+      "maxWidth": 16,
+      "note": "title-screen layout；zh 原文即英文，四語同文"
+    },
+    {
+      "key": "auto.title-screen.title-screen-span-8",
+      "zhTW": "開始遊戲",
+      "screen": "標題畫面 開始鈕（layouts/title-screen.json）",
+      "maxWidth": 6,
+      "note": "title-screen layout；與既有 ui.start_game 字面相同，可改指向既有鍵（見回報）"
+    },
+    {
+      "key": "auto.title-screen.title-screen-div-11",
+      "zhTW": "點擊任意處進入",
+      "screen": "標題畫面 提示字（layouts/title-screen.json）",
+      "maxWidth": 9,
+      "note": "title-screen layout；設計稿提示"
+    },
+    {
+      "key": "auto.title-screen.title-screen-div-23",
+      "zhTW": "版本 v0.1.0",
+      "screen": "標題畫面 左下版本字（layouts/title-screen.json）",
+      "maxWidth": 9,
+      "note": "title-screen layout；版號若改，此鍵需同步"
+    },
+    {
+      "key": "auto.title-screen.title-screen-div-24",
+      "zhTW": "伺服器 本機（單機）",
+      "screen": "標題畫面 左下伺服器字（layouts/title-screen.json）",
+      "maxWidth": 10,
+      "note": "title-screen layout"
+    },
+    {
+      "key": "auto.title-screen.title-screen-span-12",
+      "zhTW": "12+",
+      "screen": "標題畫面 分級標示（layouts/title-screen.json）",
+      "maxWidth": 2,
+      "note": "title-screen layout；四語同文"
+    },
+    {
+      "key": "auto.title-screen.title-screen-div-26",
+      "zhTW": "© 3KLife 本作品為虛構創作，與史實人物無涉",
+      "screen": "標題畫面 版權聲明（layouts/title-screen.json）",
+      "maxWidth": 22,
+      "note": "title-screen layout；版權聲明"
+    }
+  ]
+}
