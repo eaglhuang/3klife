@@ -1,0 +1,55 @@
+diff --git a/assets/scripts/ui/components/GeneralPickerSheet.ts b/assets/scripts/ui/components/GeneralPickerSheet.ts
+index c1d1f45032..854c0fc0f1 100644
+--- a/assets/scripts/ui/components/GeneralPickerSheet.ts
++++ b/assets/scripts/ui/components/GeneralPickerSheet.ts
+@@ -13,6 +13,7 @@ import type { GeneralPickerHandlers, GeneralPickerRow, GeneralPickerView } from
+ import {
+     PickerLayout, PickerRect, pickerButtonRects, pickerContentWidth, pickerLayout, pickerPoolSize, pickerRevealOffset, pickerVisibleRange,
+ } from '../core/GeneralPickerLayout';
++import { services } from '../../core/managers/ServiceLoader';
+ import { GeneralRingAvatar } from './GeneralRingAvatar';
+ import { AvatarFrame } from './AvatarFrame';
+ import { isAvatarFramePickerEnabled, pickerCellAvatarKind, pickerCellFrameView, PickerCellAvatarKind } from '../core/AvatarFrameModel';
+@@ -91,7 +92,8 @@ export class GeneralPickerSheet {
+         this._bubble = this._child('Bubble', this._sheet).addComponent(Graphics);
+         this._bubble.node.on(Node.EventType.TOUCH_END, () => {
+             const id = this._view?.speech?.recommendId;
+-            if (id) this._handlers?.onSelect(id);
++            if (id) { this._handlers?.onSelect(id); return; }
++            services().event.emit('SHOW_TOAST', { message: services().i18n.t('ui.domestic.pick.noBetter'), duration: 2 });
+         });
+         this._speakerName = this._label('Name', this._bubble.node, 32, C.ink, 'left', true);
+         this._speakerRank = this._label('Rank', this._bubble.node, 26, C.rank, 'left');
+diff --git a/i18n-requests/r61c-picker-no-recommend.json b/i18n-requests/r61c-picker-no-recommend.json
+new file mode 100644
+index 0000000000..1287d1e8ed
+--- /dev/null
++++ b/i18n-requests/r61c-picker-no-recommend.json
+@@ -0,0 +1,6 @@
++{
++  "task": "r61c-picker-no-recommend",
++  "requests": [
++    { "key": "ui.domestic.pick.noBetter", "zhTW": "目前沒有更擅長的人選", "screen": "內政選人列：推薦對象為空時點對話框的提示 toast", "maxWidth": 320, "note": "點對話框但沒有更適合的人選時說明原因，不選人" }
++  ]
++}
+diff --git a/i18n-requests/r61c-picker-no-recommend.translations.json b/i18n-requests/r61c-picker-no-recommend.translations.json
+new file mode 100644
+index 0000000000..3611a6d148
+--- /dev/null
++++ b/i18n-requests/r61c-picker-no-recommend.translations.json
+@@ -0,0 +1,15 @@
++{
++  "task": "r61c-picker-no-recommend",
++  "note": "內政選人列無推薦對象提示",
++  "translations": {
++    "zh-CN": {
++      "ui.domestic.pick.noBetter": "目前没有更擅长的人选"
++    },
++    "en": {
++      "ui.domestic.pick.noBetter": "No one better suited for this right now."
++    },
++    "ja": {
++      "ui.domestic.pick.noBetter": "今のところ、もっと向いている人はいません。"
++    }
++  }
++}
