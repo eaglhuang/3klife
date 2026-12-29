@@ -104,6 +104,32 @@ export function buildDs3LukView(isVisible: boolean | undefined, level: GeneralTa
     return buildDs3StatRow(level, value, value);
 }
 
+/** 雷達軸順序：未揭曉時拿掉運氣軸（五角），不畫成 0（LUK-08）；揭曉時六軸照舊 */
+export function radarVisibleKeys(lukVisible: boolean | undefined): StatKey[] {
+    return STAT_DEFS.map((def) => def.key).filter((key) => key !== 'luk' || isLukVisible({ isVisible: lukVisible }));
+}
+
+/** 雷達單軸值：current/100 夾到 0..1 */
+export function radarAxisValue(current: number): number {
+    return Math.max(0, Math.min(1, current / 100));
+}
+
+/** 雷達底圖（六角 svg）來源：未揭曉時不讀取、不傳，改由繪圖依軸數畫格線（LUK-08） */
+export function radarSourceFor<T>(revealed: boolean, read: () => T | undefined): T | undefined {
+    return revealed ? read() : undefined;
+}
+
+/** 「X型」標籤取最高能力；未揭曉時運氣不參與，同分取先出現者 */
+export function pickTopStatKey<K extends string>(values: ReadonlyArray<{ key: K; value: number }>, lukVisible: boolean | undefined): K | undefined {
+    const visible = isLukVisible({ isVisible: lukVisible });
+    let top: { key: K; value: number } | undefined;
+    for (const item of values) {
+        if (item.key === 'luk' && !visible) continue;
+        if (!top || item.value > top.value) top = item;
+    }
+    return top?.key;
+}
+
 /** 資料未提供評等時，由最高能力值推算；門檻待規格定案 */
 export function deriveDs3Rank(rawRank: unknown, stats: number[]): string {
     if (typeof rawRank === 'string' && rawRank.trim().length > 0) return rawRank.trim().toUpperCase();
@@ -290,16 +316,18 @@ export class CharacterDs3StatsChild extends ChildPanelBase {
         const preferredLabelOffset = Math.round(this._metrics.radarAxisLabelRadiusOffset ?? 18);
         const radarSize = Math.max(72, Math.min(preferredRadarSize, Math.floor(availableSize * 0.41)));
         const axisLabelRadiusOffset = Math.max(16, preferredLabelOffset);
-        const sourceSvg = this._readRadarSourceSvg();
+        const sourceSvg = radarSourceFor(isLukVisible({ isVisible: cfg.lukVisible }), () => this._readRadarSourceSvg());
 
+        const visibleKeys = radarVisibleKeys(cfg.lukVisible);
+        const radarDefs = STAT_DEFS.filter((def) => visibleKeys.includes(def.key));
         const chartConfig: RadarChartConfig = {
-            axes: STAT_DEFS.map((def) => radarAxisName(def.key)),
+            axes: radarDefs.map((def) => radarAxisName(def.key)),
             layers: [
                 {
-                    values: STAT_DEFS.map((def) => {
+                    values: radarDefs.map((def) => {
                         const stat = cfg.dualLayerStats?.[def.key];
                         const current = stat?.current ?? stat?.base ?? resolveStat(cfg, def.key) ?? 0;
-                        return Math.max(0, Math.min(1, current / 100));
+                        return radarAxisValue(current);
                     }),
                     label: '當前屬性',
                     color: this._tokenColor('accent.jade.crest', '#8CCFC4'),
@@ -309,7 +337,7 @@ export class CharacterDs3StatsChild extends ChildPanelBase {
             size: radarSize,
             gridColor: this._tokenColor('gdv3RadarGrid', '#4D4635'),
             labelFontSize: 13,
-            axisLabelColors: STAT_DEFS.map((def) => this._tokenColor(def.colorToken, '#8CCFC4')),
+            axisLabelColors: radarDefs.map((def) => this._tokenColor(def.colorToken, '#8CCFC4')),
             axisLabelRadius: radarSize + axisLabelRadiusOffset,
             axisLabelOffsetY: Math.round(this._metrics.radarAxisLabelOffsetY ?? 5),
             showAxisLabels: true,
@@ -317,7 +345,7 @@ export class CharacterDs3StatsChild extends ChildPanelBase {
             gridLineWidth: this._metrics.radarGridLineWidth,
             axisLineWidth: this._metrics.radarAxisLineWidth,
             outlineWidth: this._metrics.radarOutlineWidth,
-            markerColors: STAT_DEFS.map((def) => this._tokenColor(def.colorToken, '#8CCFC4')),
+            markerColors: radarDefs.map((def) => this._tokenColor(def.colorToken, '#8CCFC4')),
             markerRadius: this._metrics.radarMarkerRadius,
             sourceSvg,
         };
@@ -482,7 +510,7 @@ export class CharacterDs3StatsChild extends ChildPanelBase {
         if (this._totalRankBadge) this._totalRankBadge.string = rank;
         if (this._totalRankText) this._totalRankText.string = this._describeRank(rank);
 
-        const topKey = STAT_DEFS[stats.indexOf(Math.max(...stats))].key;
+        const topKey = pickTopStatKey(STAT_DEFS.map((def, index) => ({ key: def.key, value: stats[index] })), cfg.lukVisible) ?? STAT_DEFS[0].key;
         const title = cfg.title?.replace(/[【】]/g, '').trim();
         if (this._roleComment) {
             this._roleComment.string = `${services().i18n.tr('ui.general.radar.type', '{0}型', radarAxisName(topKey))}${title ? ` · ${title}` : ''}`;
