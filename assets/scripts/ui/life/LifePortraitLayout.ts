@@ -46,3 +46,14 @@ export function topBarTextColumns(w: number, h: number, backRight: number): { ti
     const titleW = isPortrait(w, h) ? Math.max(0, moneyX - pad - titleX) : w * 0.4;
     return { titleX, titleW, moneyX, moneyW };
 }
+
+/**
+ * 說話頁文字欄（對話框、名字、按鈕）的水平位置。
+ * 有立繪：欄位在右側（立繪在左）；沒有立繪（街坊無全身圖）：欄位置中，兩顆鈕之間留較大的間距。
+ * x 為相對畫面中心的左緣（與 LifeTalkPage 的根節點座標相同）。
+ */
+export function talkColumn(w: number, hasPortrait: boolean): { x: number; cw: number; gap: number } {
+    if (hasPortrait) return { x: -w / 2 + w * 0.433, cw: w * 0.535, gap: w * 0.012 };
+    const cw = w * 0.7;
+    return { x: -cw / 2, cw, gap: w * 0.03 };
+}

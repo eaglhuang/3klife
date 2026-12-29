@@ -9,7 +9,7 @@
 import { Color, Label, Node, resources, Sprite, SpriteFrame, Texture2D } from 'cc';
 import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import { LifeStreetTopBar } from './LifeStreetTopBar';
-import { streetTopBarH } from '../LifePortraitLayout';
+import { streetTopBarH, talkColumn } from '../LifePortraitLayout';
 
 export interface TalkPageTexts {
     back: string;
@@ -89,8 +89,11 @@ export class LifeTalkPage {
         // 說話時不顯示金錢
         bar.refresh({ back: t.back, title: t.title, subtitle: t.subtitle, money: '' });
 
-        const x = left + w * 0.433;
-        const cw = w * 0.535;
+        // 沒有立繪（街坊無全身圖）時文字欄置中，鈕間距加大
+        const hasPortrait = this.opts.portraitPaths.some((p) => resources.getInfoWithPath(p, Texture2D) !== null);
+        const col = talkColumn(w, hasPortrait);
+        const x = col.x;
+        const cw = col.cw;
         const bodyTop = h / 2 - streetTopBarH(w, h);
         this.text(this.root, 'Name', t.name, x, bodyTop - h * 0.11, cw * 0.25, h * 0.08, h * 0.06, new Color(255, 244, 214, 255), 'left');
         if (this.opts.bond !== null) {
@@ -117,10 +120,10 @@ export class LifeTalkPage {
         this.lineLabel.verticalAlign = Label.VerticalAlign.TOP;
 
         const by = boxTop - boxH - h * 0.03 - h * 0.15;
-        const bw = (cw - w * 0.012) / 2;
+        const bw = (cw - col.gap) / 2;
         this.opts.buttons.forEach((b, n) => {
-            const col = n % 2, row = Math.floor(n / 2);
-            this.button(b.name, b.title, b.sub, x + col * (bw + w * 0.012), by - row * h * 0.165, bw, h * 0.15, !!b.primary, b.onTap);
+            const c = n % 2, row = Math.floor(n / 2);
+            this.button(b.name, b.title, b.sub, x + c * (bw + col.gap), by - row * h * 0.165, bw, h * 0.15, !!b.primary, b.onTap);
         });
     }
 
