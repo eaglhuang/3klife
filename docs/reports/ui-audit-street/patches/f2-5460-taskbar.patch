@@ -1,0 +1,153 @@
+diff --git a/assets/scripts/ui/life/LifeStreetFigure.ts b/assets/scripts/ui/life/LifeStreetFigure.ts
+index c490de757..f03035bac 100644
+--- a/assets/scripts/ui/life/LifeStreetFigure.ts
++++ b/assets/scripts/ui/life/LifeStreetFigure.ts
+@@ -206,2 +206,22 @@ export function progressChipLayout(text: string, w: number, h: number): Progress
+ 
++/** 螢幕座標的框（中心為原點、y 向上；x,y 為左下角） */
++export interface ChipRect { x: number; y: number; w: number; h: number }
++
++/** 任務條與店名牌之間的空隙 */
++const CHIP_PLATE_GAP = 4;
++
++/**
++ * 任務條避開店名牌：與牌子重疊就往下讓到牌子底下（只往下，最多走 plates.length 次）。
++ * 不重疊或沒有牌子時原框不動。
++ */
++export function chipClearOfPlates(chip: ChipRect, plates: readonly ChipRect[]): ChipRect {
++    const c: ChipRect = { x: chip.x, y: chip.y, w: chip.w, h: chip.h };
++    for (let i = 0; i < plates.length; i++) {
++        const hit = plates.filter((p) => c.x < p.x + p.w && p.x < c.x + c.w && c.y < p.y + p.h && p.y < c.y + c.h);
++        if (hit.length === 0) break;
++        c.y = Math.min(...hit.map((p) => p.y)) - CHIP_PLATE_GAP - c.h;
++    }
++    return c;
++}
++
+ /**
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 30934c1dd..2d3d71e71 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -3944,2 +3944,9 @@ export class LifeProtoScene extends Component {
+         this.worldNode.setPosition(this.panX, this.camY, 0);
++        this.hud?.setPlateRects(this.hudPlateRects());
++    }
++
++    /** 店名牌在畫面上的框（螢幕座標）：首訪任務條要避開 */
++    private hudPlateRects(): { x: number; y: number; w: number; h: number }[] {
++        const k = this.camK();
++        return (this.longArt?.plateRects() ?? []).map((r) => ({ x: this.panX + r.x * k, y: this.camY + r.y * k, w: r.w * k, h: r.h * k }));
+     }
+@@ -5427,3 +5434,3 @@ export class LifeProtoScene extends Component {
+         this.layoutPracticeSpots(ww, h);
+-        this.hud?.layout(w, h);
++        this.hud?.layout(w, h, this.hudPlateRects());
+         this.firstHint?.layout(w, h);
+diff --git a/assets/scripts/ui/life/cocos/StreetFirstVisitHud.ts b/assets/scripts/ui/life/cocos/StreetFirstVisitHud.ts
+index 8640b6ad2..f3839b55b 100644
+--- a/assets/scripts/ui/life/cocos/StreetFirstVisitHud.ts
++++ b/assets/scripts/ui/life/cocos/StreetFirstVisitHud.ts
+@@ -15,3 +15,4 @@ import type { Translate } from './LifePanelView';
+ import { uiUnitH } from '../LifePortraitLayout';
+-import { progressChipLayout } from '../LifeStreetFigure';
++import { chipClearOfPlates, progressChipLayout } from '../LifeStreetFigure';
++import type { ChipRect } from '../LifeStreetFigure';
+ 
+@@ -34,2 +35,3 @@ export class StreetFirstVisitHud {
+     private _rawProgress = '';
++    private _plates: ChipRect[] = [];
+ 
+@@ -51,5 +53,6 @@ export class StreetFirstVisitHud {
+     /** 版面變動時呼叫（以畫面中心為原點、寬高 w×h）：進度小標放左上、提示字放中上 */
+-    public layout(w: number, h: number): void {
++    public layout(w: number, h: number, plates: readonly ChipRect[] = this._plates): void {
+         this._w = w;
+         this._h = h;
++        this._plates = plates.slice();
+         this._applyChip();
+@@ -76,2 +79,8 @@ export class StreetFirstVisitHud {
+ 
++    /** 店名牌在畫面上的框變了（鏡頭平移）：任務條跟著避開 */
++    public setPlateRects(plates: readonly ChipRect[]): void {
++        this._plates = plates.slice();
++        this._applyChip();
++    }
++
+     /** 進度小標的字級、換行與底框：依目前畫面寬高（純算在 LifeStreetFigure.progressChipLayout） */
+@@ -86,3 +95,7 @@ export class StreetFirstVisitHud {
+         this._progress.string = L.text;
+-        placeBox(this._chip, -this._w / 2 + this._w * 0.015, this._h / 2 - L.topFrac * this._h - L.chipH, L.chipW, L.chipH);
++        const at = chipClearOfPlates(
++            { x: -this._w / 2 + this._w * 0.015, y: this._h / 2 - L.topFrac * this._h - L.chipH, w: L.chipW, h: L.chipH },
++            this._plates,
++        );
++        placeBox(this._chip, at.x, at.y, at.w, at.h);
+         placeBox(this._progress.node, 0, 0, L.chipW, L.chipH);
+diff --git a/tests/LifeStreetChipAvoidPlates.test.ts b/tests/LifeStreetChipAvoidPlates.test.ts
+new file mode 100644
+index 000000000..b68902886
+--- /dev/null
++++ b/tests/LifeStreetChipAvoidPlates.test.ts
+@@ -0,0 +1,61 @@
++/**
++ * LifeStreetChipAvoidPlates.test.ts — 市井大街首訪任務條不蓋店名牌（純邏輯）
++ * 鎖住：任務條與店名牌重疊時往下讓到牌子底下；不重疊不動；三種畫面尺寸都不與牌子重疊；
++ * 沒有牌子時位置不變。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { chipClearOfPlates, progressChipLayout } from '../assets/scripts/ui/life/LifeStreetFigure';
++import type { ChipRect } from '../assets/scripts/ui/life/LifeStreetFigure';
++
++function overlaps(a: ChipRect, b: ChipRect): boolean {
++    return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
++}
++
++export function createLifeStreetChipAvoidPlatesSuite(): TestSuite {
++    const suite = new TestSuite('LifeStreetChipAvoidPlates (任務條避開店名牌)');
++
++    suite.test('任務條與店名牌重疊：往下讓到牌子底下，不再重疊', () => {
++        const chip: ChipRect = { x: -600, y: 200, w: 400, h: 60 };
++        const plate: ChipRect = { x: -650, y: 230, w: 200, h: 80 };
++        const out = chipClearOfPlates(chip, [plate]);
++        assert.isFalse(overlaps(out, plate));
++        assert.isTrue(out.y < chip.y);
++        assert.equals(chip.w, out.w);
++        assert.equals(chip.h, out.h);
++        assert.equals(chip.x, out.x);
++    });
++
++    suite.test('不重疊：位置不動；沒有牌子也不動', () => {
++        const chip: ChipRect = { x: -600, y: 200, w: 400, h: 60 };
++        const far: ChipRect = { x: 300, y: 200, w: 200, h: 80 };
++        assert.equals(chip.y, chipClearOfPlates(chip, [far]).y);
++        assert.equals(chip.y, chipClearOfPlates(chip, []).y);
++    });
++
++    suite.test('連著兩排牌子也會一路讓到最底下，不與任何牌子重疊', () => {
++        const chip: ChipRect = { x: -600, y: 200, w: 400, h: 60 };
++        const plates: ChipRect[] = [
++            { x: -650, y: 230, w: 200, h: 80 },
++            { x: -650, y: 150, w: 200, h: 80 },
++        ];
++        const out = chipClearOfPlates(chip, plates);
++        for (const p of plates) assert.isFalse(overlaps(out, p));
++    });
++
++    suite.test('三種畫面尺寸（直屏、窄橫、寬橫）：任務條與店名牌都不重疊', () => {
++        const sizes: [number, number][] = [[750, 1334], [1280, 720], [1920, 1080]];
++        for (const [w, h] of sizes) {
++            const L = progressChipLayout('已找到 0/3　要找：甲、乙、丙', w, h);
++            const top = h / 2 - L.topFrac * h - L.chipH;
++            const chip: ChipRect = { x: -w / 2 + w * 0.015, y: top, w: L.chipW, h: L.chipH };
++            // 上排三塊店名牌，蓋在任務條原位
++            const plates: ChipRect[] = [0, 1, 2].map((i) => ({
++                x: -w / 2 + w * 0.02 + i * (w * 0.3), y: top - 4, w: w * 0.28, h: L.chipH * 1.5,
++            }));
++            const out = chipClearOfPlates(chip, plates);
++            for (const p of plates) assert.isFalse(overlaps(out, p));
++        }
++    });
++
++    return suite;
++}
