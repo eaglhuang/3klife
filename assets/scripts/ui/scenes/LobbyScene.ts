@@ -9690,7 +9690,8 @@ export class LobbyScene extends Component {
 
     private _refreshPrisonerPopup(): void {
         const binder = this._prisonerHost?.binder;
-        if (!binder || !this._prisoner) {
+        // 窗已關（節點停用）：關窗後的回呼不再畫、不再借底圖；下次開窗（_openPrisonerPopupIfPending）會重畫
+        if (!binder || !this._prisoner || !this._prisonerHost?.node.active) {
             return;
         }
         const view = this._prisoner.getView();
