@@ -1,0 +1,127 @@
+{
+  "schema": "letter-anomalies.v1",
+  "version": "1.0.0",
+  "sampleCount": 8,
+  "rules": {
+    "age": 15,
+    "friendshipOnly": true,
+    "noAlcohol": true,
+    "noAIWord": true,
+    "modernSlipOfTongue": true,
+    "fragmentMaxLength": 60
+  },
+  "anomalies": [
+    {
+      "id": "la_hyy_01",
+      "character": "黃月英",
+      "type": "現代用語",
+      "anomalyWord": "存個檔",
+      "letterSentence": "這套水車圖紙我剛改到最順手的地方，先存個檔，明天再接著把齒輪補完。",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "存個檔？圖紙要怎麼存檔？" },
+        { "id": "normal1", "isSuspect": false, "text": "那你今晚早點歇息，別太累。" },
+        { "id": "normal2", "isSuspect": false, "text": "明天畫完記得借我看看。" }
+      ],
+      "suspectReaction": "咦，我剛才寫了『存個檔』嗎？奇怪，我的意思是收進木匣歸檔，怎麼會順手寫出這三個字？",
+      "fragment": "黃月英在信裡脫口寫出「存個檔」，自己卻說不清這詞從哪學來，只覺腦中偶爾會浮出怪字眼。"
+    },
+    {
+      "id": "la_hyy_02",
+      "character": "黃月英",
+      "type": "現代用語",
+      "anomalyWord": "網路不好",
+      "letterSentence": "抱歉這封信晚了兩天才送到，這陣子城裡網路不好，訊息老是卡在半路。",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "網路不好？送信跟織網有什麼關係？" },
+        { "id": "normal1", "isSuspect": false, "text": "沒事，信有平安送到就好。" },
+        { "id": "normal2", "isSuspect": false, "text": "最近路上確實比較塞。" }
+      ],
+      "suspectReaction": "網路……我為什麼會把驛站送信說成『網路』？剛才提筆時明明覺得這說法再正常不過的。",
+      "fragment": "她把驛路延誤說成「網路不好」，回頭細看卻一頭霧水，彷彿舌尖殘留著別處的說話習慣。"
+    },
+    {
+      "id": "la_hyy_03",
+      "character": "黃月英",
+      "type": "現代用語",
+      "anomalyWord": "簡訊",
+      "letterSentence": "工坊裡木料正忙著點收，我先發封簡訊報個平安，等晚上閒了再寫長信。",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "簡訊？是竹簡短箋的意思嗎？" },
+        { "id": "normal1", "isSuspect": false, "text": "你先忙正事，晚點再聊。" },
+        { "id": "normal2", "isSuspect": false, "text": "收到平安就好，不用趕。" }
+      ],
+      "suspectReaction": "對呀，就是短箋……可我自己唸了一遍『簡訊』，總覺得它原本不是指竹簡，怪得很。",
+      "fragment": "黃月英隨手把短箋稱作「簡訊」，細想卻覺這詞透著陌生的俐落感，不像漢家書信舊稱。"
+    },
+    {
+      "id": "la_hyy_04",
+      "character": "黃月英",
+      "type": "現代事物",
+      "anomalyWord": "導航",
+      "letterSentence": "城西那條新修的小巷彎彎繞繞的，要不是我記性好，沒開導航差點就走錯路口。",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "開導航？是請船夫還是看地圖？" },
+        { "id": "normal1", "isSuspect": false, "text": "城西那邊確實很容易迷路。" },
+        { "id": "normal2", "isSuspect": false, "text": "下次我帶你走捷徑吧。" }
+      ],
+      "suspectReaction": "欸，陸上走路幹嘛叫『導航』？我說出口才愣住，腦子裡好像閃過一塊會指路的發光小板子。",
+      "fragment": "她在陸路迷途時脫口而出「開導航」，腦海裡竟一閃而過會指路的發光板子，卻抓不住全貌。"
+    },
+    {
+      "id": "la_ssx_01",
+      "character": "孫尚香",
+      "type": "現代事物",
+      "anomalyWord": "珍珠奶茶",
+      "letterSentence": "剛在校場射完一壺箭渴得要命，真想衝去街口買杯冰涼的珍珠奶茶，半糖少冰！",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "珍珠奶茶？茶裡怎麼放珍珠，還半糖？" },
+        { "id": "normal1", "isSuspect": false, "text": "練完箭喝碗涼茶確實解渴。" },
+        { "id": "normal2", "isSuspect": false, "text": "待會兒我也去茶館買一壺。" }
+      ],
+      "suspectReaction": "咦？對耶，珍珠明明是戴在頭上的，我怎麼會想拿來配茶喝？可我剛才居然覺得嚼起來QQ的！",
+      "fragment": "孫尚香喊著想喝「珍珠奶茶、半糖少冰」，自己卻答不出那是什麼茶飲，只覺嘴裡彷彿記得甜味。"
+    },
+    {
+      "id": "la_ssx_02",
+      "character": "孫尚香",
+      "type": "現代用語",
+      "anomalyWord": "按個讚",
+      "letterSentence": "聽說你昨天在街上幫老伯把翻倒的菜車扶起來，這件事我必須給你按個讚！",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "按個讚？要按在哪裡啊？" },
+        { "id": "normal1", "isSuspect": false, "text": "舉手之勞而已，沒什麼大不了。" },
+        { "id": "normal2", "isSuspect": false, "text": "哈哈，謝你誇獎啦。" }
+      ],
+      "suspectReaction": "對喔，讚是要怎麼『按』？我剛剛大拇指還真的往空中點了一下，奇怪，我哪來這毛病？",
+      "fragment": "她誇人時脫口說出「按個讚」，大拇指還下意識往虛空點去，像曾對著什麼看不見的東西點過。"
+    },
+    {
+      "id": "la_ssx_03",
+      "character": "孫尚香",
+      "type": "現代用語",
+      "anomalyWord": "先掛了",
+      "letterSentence": "馬廄那邊喊我去牽馬試新鞍，那我先掛了，等我跑完兩圈再回頭找你聊！",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "先掛了？你要把信掛在牆上嗎？" },
+        { "id": "normal1", "isSuspect": false, "text": "快去吧，騎馬小心點。" },
+        { "id": "normal2", "isSuspect": false, "text": "試完新鞍再跟我說好不好騎。" }
+      ],
+      "suspectReaction": "噗，寫信幹嘛說『先掛了』？我剛寫完這三個字，腦子裡竟然響起一聲『喀噠』，嚇我一跳。",
+      "fragment": "孫尚香在信末順口寫下「先掛了」，自己愣住之餘，耳邊竟隱約閃過一聲清脆的掛斷輕響。"
+    },
+    {
+      "id": "la_ssx_04",
+      "character": "孫尚香",
+      "type": "現代事物",
+      "anomalyWord": "計程車",
+      "letterSentence": "今天城裡人多得連馬都走不動，早知道就攔台計程車直接載我去校場了！",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "計程車？是計里鼓車嗎，路上還能隨手攔？" },
+        { "id": "normal1", "isSuspect": false, "text": "今天街上確實擠得很。" },
+        { "id": "normal2", "isSuspect": false, "text": "走過去當熱身也不錯啊。" }
+      ],
+      "suspectReaction": "對啊，路邊哪有寫著『計程』的車可以招手攔？奇怪，我剛才怎麼覺得車身還應該是亮黃色的？",
+      "fragment": "她抱怨塞車想攔「計程車」，甚至莫名覺得車身該是亮黃色的，這印象在漢末根本無從解釋。"
+    }
+  ]
+}

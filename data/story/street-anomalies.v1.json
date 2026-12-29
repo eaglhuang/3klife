@@ -1,0 +1,222 @@
+{
+  "schema": "street-anomalies.v1",
+  "version": "1.0.0",
+  "sampleCount": 16,
+  "plannedTotal": 60,
+  "roles": ["攤販", "店小二", "農夫", "士兵", "書生", "小孩", "老人", "工匠"],
+  "rules": {
+    "noRealBrands": true,
+    "noAIWord": true,
+    "childNoAlcoholOrRomance": true
+  },
+  "samples": [
+    {
+      "id": "sa_01",
+      "role": "攤販",
+      "line": "新鮮熱呼呼的肉包喔！今天買一送一，掃碼還打九折！",
+      "anomalyWord": "掃碼",
+      "difficulty": "明顯",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "掃碼？你要拿掃帚掃什麼碼？" },
+        { "id": "normal1", "isSuspect": false, "text": "來兩顆熱肉包吧。" },
+        { "id": "normal2", "isSuspect": false, "text": "今天生意真好啊。" }
+      ],
+      "suspectReaction": "咦？我剛才喊了『掃碼』嗎？咱這兒只收銅錢啦，我嘴瓢了、嘴瓢了！"
+    },
+    {
+      "id": "sa_02",
+      "role": "攤販",
+      "line": "客官放心買，我這批布匹絕對正品，七天內不滿意還能退貨喔。",
+      "anomalyWord": "七天內退貨",
+      "difficulty": "隱密",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "七天內退貨？市集哪有這種規矩？" },
+        { "id": "normal1", "isSuspect": false, "text": "這匹青布摸起來確實細緻。" },
+        { "id": "normal2", "isSuspect": false, "text": "價錢公道，我剪兩尺。" }
+      ],
+      "suspectReaction": "嘿，聽起來怪體貼的是吧？我也不曉得哪聽來的詞，脫口就喊出來了。"
+    },
+    {
+      "id": "sa_03",
+      "role": "店小二",
+      "line": "客官裡邊請！請問今日湯麵是要內用還是外帶？",
+      "anomalyWord": "內用還是外帶",
+      "difficulty": "明顯",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "內用外帶？這說法挺新鮮的啊。" },
+        { "id": "normal1", "isSuspect": false, "text": "就在靠窗這桌吃吧。" },
+        { "id": "normal2", "isSuspect": false, "text": "先來一碗熱湯麵。" }
+      ],
+      "suspectReaction": "哎呀，就是問您坐店裡吃還是包走嘛，不知怎地舌頭一滑就這麼問了。"
+    },
+    {
+      "id": "sa_04",
+      "role": "店小二",
+      "line": "菜馬上來！客官如果不介意，麻煩待會兒幫咱小店留個五星好評！",
+      "anomalyWord": "五星好評",
+      "difficulty": "明顯",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "五星好評？要拿筆畫五顆星嗎？" },
+        { "id": "normal1", "isSuspect": false, "text": "好吃我自然會替你們誇兩句。" },
+        { "id": "normal2", "isSuspect": false, "text": "先上菜吧，肚子餓了。" }
+      ],
+      "suspectReaction": "對喔，哪來的星星可以畫？我剛才腦子裡突然冒出五顆黃澄澄的小星，怪透了。"
+    },
+    {
+      "id": "sa_05",
+      "role": "農夫",
+      "line": "這兩天濕度這麼高，氣象預報說不定明兒就要下大雨，得趕緊收穀子。",
+      "anomalyWord": "氣象預報",
+      "difficulty": "普通",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "氣象預報？誰先報給你的？" },
+        { "id": "normal1", "isSuspect": false, "text": "看天色確實像要變天。" },
+        { "id": "normal2", "isSuspect": false, "text": "辛苦了，快把糧食遮好。" }
+      ],
+      "suspectReaction": "呃，沒人報啦，是我看螞蟻搬家猜的，怎麼嘴裡冒出個『預報』來？"
+    },
+    {
+      "id": "sa_06",
+      "role": "農夫",
+      "line": "今年這批菜全是純天然有機種植，沒灑半點農藥，放心買！",
+      "anomalyWord": "有機種植",
+      "difficulty": "隱密",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "有機種植？跟農藥又是什麼東西？" },
+        { "id": "normal1", "isSuspect": false, "text": "這青菜長得真水靈。" },
+        { "id": "normal2", "isSuspect": false, "text": "給我來兩把吧。" }
+      ],
+      "suspectReaction": "咦？咱莊稼人本來就不灑藥啊，我幹嘛特地強調這句？真怪。"
+    },
+    {
+      "id": "sa_07",
+      "role": "士兵",
+      "line": "唉，昨晚守城加班到三更，今天真想跟校尉請個特休補眠。",
+      "anomalyWord": "加班／特休",
+      "difficulty": "明顯",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "加班請特休？軍營裡還有這名目？" },
+        { "id": "normal1", "isSuspect": false, "text": "守夜辛苦了，換班記得多睡會兒。" },
+        { "id": "normal2", "isSuspect": false, "text": "城防要緊，撐著點。" }
+      ],
+      "suspectReaction": "噓！別讓校尉聽見！不對啊，軍中明明叫輪值休沐，我怎會說成請特休？"
+    },
+    {
+      "id": "sa_08",
+      "role": "士兵",
+      "line": "等會兒操練完我去巷口買兩手冰啤酒，大夥兒一起消消暑！",
+      "anomalyWord": "冰啤酒",
+      "difficulty": "明顯",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "啤酒？咱城裡不都只有米酒濁酒嗎？" },
+        { "id": "normal1", "isSuspect": false, "text": "當值期間可別貪杯啊。" },
+        { "id": "normal2", "isSuspect": false, "text": "操練辛苦了。" }
+      ],
+      "suspectReaction": "咦，對喔，啤酒是什麼酒？我剛才腦子裡居然浮出一堆白泡泡，真邪門。"
+    },
+    {
+      "id": "sa_09",
+      "role": "書生",
+      "line": "這篇策論我寫了整晚，差點忘了備份，萬一墨汁打翻可就白幹了。",
+      "anomalyWord": "備份",
+      "difficulty": "普通",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "備份？你是說多謄抄一份嗎？" },
+        { "id": "normal1", "isSuspect": false, "text": "寫文章確實得小心墨硯。" },
+        { "id": "normal2", "isSuspect": false, "text": "辛苦了，祝你考運亨通。" }
+      ],
+      "suspectReaction": "正是謄抄一份之意……可我方才為何會說成『備份』，這詞倒似非出於經傳。"
+    },
+    {
+      "id": "sa_10",
+      "role": "書生",
+      "line": "先生方才講的那段古義太深奧了，我得回去查查資料才能跟上進度。",
+      "anomalyWord": "查資料",
+      "difficulty": "隱密",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "查資料？你們讀書人不都說翻典籍嗎？" },
+        { "id": "normal1", "isSuspect": false, "text": "不懂就多查查，用功是好事。" },
+        { "id": "normal2", "isSuspect": false, "text": "讀書確實急不得。" }
+      ],
+      "suspectReaction": "咦，說得也是，我方才手竟還下意識做出敲桌的動作，真不知從何而來。"
+    },
+    {
+      "id": "sa_11",
+      "role": "小孩",
+      "line": "你看我新捏的泥人超帥的！等我滑一下，還有更厲害的給你看！",
+      "anomalyWord": "滑一下",
+      "difficulty": "明顯",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "滑一下？泥人要怎麼滑呀？" },
+        { "id": "normal1", "isSuspect": false, "text": "哇，你捏得真像個大將軍！" },
+        { "id": "normal2", "isSuspect": false, "text": "小心別弄髒衣袖喔。" }
+      ],
+      "suspectReaction": "嘻嘻，我也不知道，剛才手指頭就自己想往旁邊撥一下嘛！"
+    },
+    {
+      "id": "sa_12",
+      "role": "小孩",
+      "line": "我剛才跳房子差點贏了，不算不算，這局我重開一局！",
+      "anomalyWord": "重開一局",
+      "difficulty": "隱密",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "重開一局？聽起來像在玩什麼棋盤？" },
+        { "id": "normal1", "isSuspect": false, "text": "再跳一次加油喔！" },
+        { "id": "normal2", "isSuspect": false, "text": "玩得開心最重要。" }
+      ],
+      "suspectReaction": "對呀，重來一遍嘛！大人你怎麼表情跟見了鬼一樣？"
+    },
+    {
+      "id": "sa_13",
+      "role": "老人",
+      "line": "年紀大了記性差，出門老忘記帶鑰匙，還好沒被鎖在門外。",
+      "anomalyWord": "被鎖在門外",
+      "difficulty": "隱密",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "老伯，木門不都是從裡面插門閂嗎，怎麼會反鎖？" },
+        { "id": "normal1", "isSuspect": false, "text": "出門慢點走，別著急。" },
+        { "id": "normal2", "isSuspect": false, "text": "您身體看起來還很硬朗呢。" }
+      ],
+      "suspectReaction": "哎唷，你這麼一問老漢倒愣住了，咱家木門確實沒鎖頭啊，我胡說啥呢。"
+    },
+    {
+      "id": "sa_14",
+      "role": "老人",
+      "line": "現在年輕人走路都愛低頭看路，小心撞到電線桿喔！",
+      "anomalyWord": "電線桿",
+      "difficulty": "明顯",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "電線桿？街上哪有那種柱子？" },
+        { "id": "normal1", "isSuspect": false, "text": "走路確實該看前方。" },
+        { "id": "normal2", "isSuspect": false, "text": "老伯您自己也留神腳下。" }
+      ],
+      "suspectReaction": "啥？我剛說的是廊柱吧……奇怪，電線桿是什麼玩意，聽著怪耳熟的。"
+    },
+    {
+      "id": "sa_15",
+      "role": "工匠",
+      "line": "這架水車的軸承公差沒抓準，裝起來卡卡的，得重做一個規格。",
+      "anomalyWord": "軸承公差",
+      "difficulty": "普通",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "軸承公差？木工行話有這個詞嗎？" },
+        { "id": "normal1", "isSuspect": false, "text": "師傅您手藝真講究。" },
+        { "id": "normal2", "isSuspect": false, "text": "慢工出細活，別急。" }
+      ],
+      "suspectReaction": "咦，師父以前明明教我叫『榫縫鬆緊』，我怎麼忽然冒出這四個字？"
+    },
+    {
+      "id": "sa_16",
+      "role": "工匠",
+      "line": "這批鐵器剛出爐還燙手，客官別急，我先幫你包好防撞氣泡紙。",
+      "anomalyWord": "防撞氣泡紙",
+      "difficulty": "明顯",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "氣泡紙？那是什麼紙，捏起來會響嗎？" },
+        { "id": "normal1", "isSuspect": false, "text": "多謝師傅，拿稻草捆捆就行。" },
+        { "id": "normal2", "isSuspect": false, "text": "這鐵器打得真厚實。" }
+      ],
+      "suspectReaction": "哈哈哈，咱這兒哪來的氣泡紙，只有乾稻草跟麻布啦！我今兒肯定熱昏頭了。"
+    }
+  ]
+}
