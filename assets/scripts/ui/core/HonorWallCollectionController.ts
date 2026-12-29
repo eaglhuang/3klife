@@ -7,6 +7,7 @@
  *   - badgeUnlocked 一律透過注入之獎勵框架查詢鍵（badgeNameResolver）取得名稱與進度，不自建發獎或第二份徽章清單
  *   - 輸出之 texts / actives 與 honor-wall-panel-main.json 節點 id 對齊
  */
+import { services } from '../../core/managers/ServiceLoader';
 import {
     getHonorWallDisplayList,
     type HonorWallSaveSlice,
@@ -102,18 +103,24 @@ export class HonorWallCollectionController {
         const selected: HonorWallYearRecord | undefined =
             list.find((r) => r.year === this._selectedYear) ?? list[0];
 
+        // 前三名空值：進行中的預覽年（isPreview）顯示「還沒有」；已結算舊年份顯示「這一屆沒有」
+        const topThreeEmptyKey = selected && !selected.isPreview
+            ? 'ui.honor_wall.top_three_none'
+            : 'ui.honor_wall.top_three_empty';
+        const topThreeEmptyZh = topThreeEmptyKey === 'ui.honor_wall.top_three_none'
+            ? '這一屆沒有前三名紀錄。'
+            : '本屆還沒有前三名紀錄，年底結算後會在這裡列出。';
+
         const texts: Record<string, string> = {
             titleLabel: t('ui.honor_wall.title'),
             emptyNotice: this._slice.honorWallRecords.length === 0 ? t('ui.honor_wall.empty') : '',
-            detailHeader: selected
-                ? selected.isPreview
-                    ? yearText(t, 'ui.honor_wall.current_year_preview', selected)
-                    : yearText(t, 'ui.honor_wall.year_row', selected)
+            detailHeader: selected && !selected.isPreview
+                ? yearText(t, 'ui.honor_wall.year_row', selected)
                 : '',
             topThreeHeader: t('ui.honor_wall.top_three_label'),
             topThreeBody: selected && selected.topThree.length > 0
                 ? selected.topThree.map((e) => `#${e.rank} ${e.familyName} (${e.score})`).join(' ｜ ')
-                : '-',
+                : services().i18n.tr(topThreeEmptyKey, topThreeEmptyZh),
             speechSummary: selected?.speechSummaryKey
                 ? namedText(t, 'ui.honor_wall.speech_summary', { speech: t(selected.speechSummaryKey) })
                 : '',

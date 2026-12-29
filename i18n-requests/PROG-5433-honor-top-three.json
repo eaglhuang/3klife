@@ -1,0 +1,19 @@
+{
+  "task": "PROG-5433-honor-top-three",
+  "requests": [
+    {
+      "key": "ui.honor_wall.top_three_empty",
+      "zhTW": "本屆還沒有前三名紀錄，年底結算後會在這裡列出。",
+      "screen": "honor-wall",
+      "maxWidth": 30,
+      "note": "歷年榮譽牆詳情的「本屆前三名」區：該年沒有前三名資料時，代替原本單一「-」的說明句。語意：目前還沒有前三名，年底結算後才會列出。"
+    },
+    {
+      "key": "ui.honor_wall.top_three_none",
+      "zhTW": "這一屆沒有前三名紀錄。",
+      "screen": "honor-wall",
+      "maxWidth": 16,
+      "note": "歷年榮譽牆詳情的「前三名」區：選到已結算的舊年份且沒有前三名資料時顯示（非進行中的預覽年）。語意：該屆已結算，確定沒有前三名。"
+    }
+  ]
+}

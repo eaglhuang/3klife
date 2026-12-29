@@ -1,0 +1,18 @@
+{
+  "task": "PROG-5433-honor-top-three",
+  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-5433-honor-top-three.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "zh-CN": {
+      "ui.honor_wall.top_three_empty": "本届还没有前三名记录，年底结算后会在这里列出。",
+      "ui.honor_wall.top_three_none": "这一届没有前三名记录。"
+    },
+    "en": {
+      "ui.honor_wall.top_three_empty": "No top three have been recorded this term yet. They will be listed here after the year-end settlement.",
+      "ui.honor_wall.top_three_none": "There was no top three recorded for this term."
+    },
+    "ja": {
+      "ui.honor_wall.top_three_empty": "今期の上位3名はまだ記録されていません。年末集計の後にここに表示されます。",
+      "ui.honor_wall.top_three_none": "この期には上位3名の記録がありません。"
+    }
+  }
+}
