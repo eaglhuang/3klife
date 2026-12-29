@@ -124,14 +124,14 @@ export function collectVeilTargets<N extends VeilNode>(canvas: N): N[] {
 const HUD_HIDE_SET: ReadonlySet<string> = new Set(HUD_HIDE_NAMES);
 
 function childNamed<N extends VeilNode>(parent: N, name: string): N | null {
-  for (const c of parent.children as readonly N[]) {
+  for (const c of (parent.children ?? []) as readonly N[]) {
     if (c.name === name && c.isValid) return c;
   }
   return null;
 }
 
 function allNamedDeep<N extends VeilNode>(root: N, names: ReadonlySet<string>, out: N[]): void {
-  for (const c of root.children as readonly N[]) {
+  for (const c of (root.children ?? []) as readonly N[]) {
     if (names.has(c.name) && c.isValid) out.push(c);
     allNamedDeep(c, names, out);
   }

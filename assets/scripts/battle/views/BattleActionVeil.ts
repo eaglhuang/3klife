@@ -28,7 +28,8 @@ export class BattleActiveVeil implements ActionVeilTarget<Node> {
   }
 
   /** 還原：寫回每個節點最後想要的值；單一節點失敗不擋其他節點 */
-  public show(): void {
+  /** 還原（立即；參數與 BattleHudVeil.show(seconds) 對齊，目前一律立即，0 也是立即） */
+  public show(_seconds?: number): void {
     for (const [node, value] of Array.from(this.wanted)) {
       try {
         if (node.isValid) node.active = value;

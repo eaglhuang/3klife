@@ -493,9 +493,9 @@ export class BattleUIBridge {
   private readonly ultCutin = new UltCutinDirector();
   private readonly ultLanding = new UltLandingFx();
   /** 行動演出（推進中或動畫佇列在播）藏操作介面；兩者都結束才還原（issue 5456） */
-  private readonly actionVeilTarget = new BattleActiveVeil();
+  private readonly hudVeil = new BattleActiveVeil();
   private readonly actionVeil = new ActionVeilDriver<Node>({
-    hide: (canvas) => this.actionVeilTarget.hide(canvas),
+    hide: (canvas) => this.hudVeil.hide(canvas),
     show: () => this.restoreActionVeil(),
   });
   private _actionVeilSync: BattleActionVeilSync | null = null;
@@ -989,6 +989,7 @@ export class BattleUIBridge {
     this.skillBanner.destroy();
     this.ultLanding.destroy();
     this.disposeActionVeil();
+    this.hudVeil.show(0);
     this._deputyCastOpen = false;
     this.onBoardPlacement = null;
     // PROG-2-10760：DOT 節流窗每場戰鬥重置（subscribeEvents 一開場也會先走這裡）
@@ -3826,7 +3827,7 @@ export class BattleUIBridge {
    * 免得測試型別檢查把那批 UI 檔拉進來）；找不到就略過。
    */
   private restoreActionVeil(): void {
-    this.actionVeilTarget.show();
+    this.hudVeil.show();
     const hud = this.ctx.hud?.node;
     const canvas = hud?.isValid ? hud.parent : null;
     if (!canvas?.isValid) return;
