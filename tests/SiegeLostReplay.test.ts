@@ -8,6 +8,7 @@ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl
 import { setV66Switch } from '../assets/scripts/core/systems/V66Switches';
 import { setWorldTableOnForTest, homeCityId } from '../assets/scripts/core/world/CityStartOwners';
 import { citiesLostInSave } from '../assets/scripts/core/systems/PlayerSiegeLoss';
+import type { SavedCityLoss } from '../assets/scripts/core/systems/PlayerSiegeLoss';
 import { loadSiegeLostSeen, markSiegeLostSeen, unseenSiegeLost } from '../assets/scripts/core/world/WarShowSeen';
 import { assert, TestSuite } from './TestRunner';
 
@@ -20,7 +21,7 @@ async function withUrl<T>(run: () => Promise<T>): Promise<T> {
     g.location = { search: '' };
     setPreviewUrlSwitches(false);
     setWorldTableOnForTest(true);
-    setV66Switch('siegeCityFall', null);
+    setV66Switch('siegeCityFall', true);
     try { return await run(); } finally { g.location = was; setPreviewUrlSwitches(false); setWorldTableOnForTest(null); setV66Switch('siegeCityFall', null); }
 }
 
@@ -46,6 +47,17 @@ async function lostSave(): Promise<{ snap: Record<string, unknown>; target: stri
     });
 }
 
+/** 讀清單一律在圍城開關開著的夾具裡做（否則讀到的是預設關的空清單） */
+async function lostList(session: GameSession): Promise<SavedCityLoss[]> {
+    return withUrl(async () => session.peekSavedCitiesLost());
+}
+
+/** 強制關掉丟城開關（模擬預設關）跑一段，結束還原 */
+async function withSiegeOff<T>(run: () => Promise<T>): Promise<T> {
+    setV66Switch('siegeCityFall', false);
+    try { return await run(); } finally { setV66Switch('siegeCityFall', null); }
+}
+
 async function loadInto(snap: Record<string, unknown>): Promise<GameSession> {
     return withUrl(async () => {
         const session = await newSession();
@@ -67,7 +79,7 @@ export function createSiegeLostReplaySuite(): TestSuite {
         const store = memoryStorage();
         const session = await loadInto(snap);
         const season = session.gameTime.totalSeasonsElapsed;
-        const list = session.peekSavedCitiesLost();
+        const list = await lostList(session);
         assert.equals(1, list.length, '存檔推得一筆');
         assert.equals(target, list[0].cityId);
         assert.equals('wei', list[0].nationId);
@@ -75,7 +87,7 @@ export function createSiegeLostReplaySuite(): TestSuite {
         assert.equals(1, first.length, '第一次進場出一次');
         markSiegeLostSeen(store, session.clanUuid, season, first.map((c) => c.key));
         const again = await loadInto(snap);
-        const second = unseenSiegeLost(again.peekSavedCitiesLost(), loadSiegeLostSeen(store, again.clanUuid, again.gameTime.totalSeasonsElapsed));
+        const second = unseenSiegeLost(await lostList(again), loadSiegeLostSeen(store, again.clanUuid, again.gameTime.totalSeasonsElapsed));
         assert.equals(0, second.length, '看過不再出');
     });
 
@@ -84,9 +96,19 @@ export function createSiegeLostReplaySuite(): TestSuite {
         const store = memoryStorage();
         const session = await loadInto(snap);
         const season = session.gameTime.totalSeasonsElapsed;
-        markSiegeLostSeen(store, session.clanUuid, season, session.peekSavedCitiesLost().map((c) => c.key));
-        const unseen = unseenSiegeLost(session.peekSavedCitiesLost(), loadSiegeLostSeen(store, session.clanUuid, season));
+        markSiegeLostSeen(store, session.clanUuid, season, (await lostList(session)).map((c) => c.key));
+        const unseen = unseenSiegeLost(await lostList(session), loadSiegeLostSeen(store, session.clanUuid, season));
         assert.equals(0, unseen.length, '換季路徑已標記，進場不補彈');
+    });
+
+    suite.test('預設關時，讀舊存檔不補彈丟城通知', async () => {
+        const { snap } = await lostSave();
+        const session = await withSiegeOff(async () => {
+            const s = await newSession();
+            await s.applySnapshot(snap as never);
+            return s;
+        });
+        assert.equals(0, await withSiegeOff(async () => session.peekSavedCitiesLost().length), '預設關不補彈');
     });
 
     suite.test('奪回後不出：城已回到玩家手上就不列', async () => {
@@ -94,7 +116,7 @@ export function createSiegeLostReplaySuite(): TestSuite {
         const cities = (snap as unknown as Save).worldCities;
         cities[target] = { ...cities[target], ownerId: 'player' };
         const session = await loadInto(snap);
-        assert.equals(0, session.peekSavedCitiesLost().length, '奪回後不出');
+        assert.equals(0, (await lostList(session)).length, '奪回後不出');
     });
 
     suite.test('舊紀錄不出：丟城超過一季的不補彈（只補最近一季內）', async () => {

@@ -19,7 +19,7 @@ async function withUrl<T>(run: () => Promise<T>): Promise<T> {
     g.location = { search: '' };
     setPreviewUrlSwitches(false);
     setWorldTableOnForTest(true);
-    setV66Switch('siegeCityFall', null);
+    setV66Switch('siegeCityFall', true);
     try { return await run(); } finally { g.location = was; setPreviewUrlSwitches(false); setWorldTableOnForTest(null); setV66Switch('siegeCityFall', null); }
 }
 

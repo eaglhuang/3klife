@@ -59,9 +59,9 @@ async function siegeCountdown(session: GameSession, target: string, seasons: num
 export function createSiegeCityFallSuite(): TestSuite {
     const suite = new TestSuite('SiegeCityFall (siegeCityFall 獨立開關)');
 
-    suite.test('公開預設（不帶任何網址）：預設開；放著不應戰第 6 季丟城；倒數、丟城清單、可奪回都有值', () => withUrl(null, async () => {
-        assert.equals(true, V66_DEFAULTS.siegeCityFall, '預設開');
-        assert.isTrue(v66On('siegeCityFall', ''), '公開版讀預設');
+    suite.test('?siegeCityFall=1 開：放著不應戰第 6 季丟城；倒數、丟城清單、可奪回都有值', () => withUrl('?siegeCityFall=1', async () => {
+        assert.isFalse(V66_DEFAULTS.siegeCityFall, '預設關');
+        assert.isTrue(v66On('siegeCityFall'), '=1 開');
         const session = await newSession();
         const target = await besiege(session, 'outer');
         assert.isTrue(session.peekPlayerSieges().some((s) => s.cityId === target), '圍城倒數有值');
@@ -70,6 +70,17 @@ export function createSiegeCityFallSuite(): TestSuite {
         assert.equals('wei', owner, '第 6 季丟給圍城的諸侯');
         assert.equals(target, session.peekCitiesLost()[0]?.cityId, '丟城清單有值');
         assert.isTrue(session.citiesToRetake('wei').includes(target), '可奪回');
+    }));
+
+    suite.test('預設關時，不應戰不丟城（公開版不帶網址）', () => withUrl(null, async () => {
+        assert.isFalse(V66_DEFAULTS.siegeCityFall, '預設關');
+        assert.isFalse(v66On('siegeCityFall', ''), '公開版讀預設關');
+        const session = await newSession();
+        const target = await besiege(session, 'outer');
+        assert.equals(0, session.peekPlayerSieges().length, '沒有倒數');
+        const { owner } = await siegeCountdown(session, target, 6);
+        assert.equals('player', owner, '放著不應戰，城還是玩家的');
+        assert.equals(0, session.peekCitiesLost().length, '沒有丟城清單');
     }));
 
     suite.test('?siegeCityFall=0：同一局面不丟城，倒數與丟城清單都沒有', () => withUrl('?siegeCityFall=0', async () => {
@@ -99,7 +110,7 @@ export function createSiegeCityFallSuite(): TestSuite {
         assert.equals('wei', owner);
     }));
 
-    suite.test('rivalGrowth 沒開：丟城照跑，但兵糧不成長（無掛鉤）、沒有霸主新聞', () => withUrl(null, async () => {
+    suite.test('rivalGrowth 沒開：丟城照跑，但兵糧不成長（無掛鉤）、沒有霸主新聞', () => withUrl('?siegeCityFall=1', async () => {
         assert.isFalse(rivalGrowthFlagged(''));
         const session = await newSession();
         const target = await besiege(session, 'outer');
@@ -111,7 +122,7 @@ export function createSiegeCityFallSuite(): TestSuite {
         assert.isTrue(news.border === undefined, '沒有接壤彈窗');
     }));
 
-    suite.test('起始城（主城）不丟：公開預設放著不守，期滿仍是玩家的；最後一城也不丟', () => withUrl(null, async () => {
+    suite.test('起始城（主城）不丟：開著也放著不守，期滿仍是玩家的；最後一城也不丟', () => withUrl('?siegeCityFall=1', async () => {
         const session = await newSession();
         const home = await besiege(session, 'home');
         assert.isFalse(session.peekPlayerSieges().some((s) => s.cityId === home), '主城不列倒數');
@@ -130,7 +141,7 @@ export function createSiegeCityFallSuite(): TestSuite {
             raw.worldWars = raw.worldWars.map((w) => ({ ...w, startSeason: w.startSeason - startBack }));
             return { raw, t };
         });
-        return withUrl(null, async () => {
+        return withUrl('?siegeCityFall=1', async () => {
             const session = await newSession();
             await session.applySnapshot(snap.raw as unknown as Parameters<GameSession['applySnapshot']>[0]);
             const left: number[] = [];

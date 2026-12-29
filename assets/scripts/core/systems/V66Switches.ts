@@ -19,8 +19,8 @@ export const V66_DEFAULTS: Readonly<Record<V66Switch, boolean>> = Object.freeze(
     vacatePosts: false,
     /** 各城收益總表、城市經驗、城市升級等城市系統（正式開關，預設關；網址 ?cityTribute=1 開、=0 關，網址優先） */
     cityTribute: false,
-    /** 放著不應戰會丟城（總PM 2026-12-29 裁「不應戰會丟城」生效，預設開；網址 ?siegeCityFall=0 關、=1 開）。與 ?rivalGrowth=1 任一開即丟城；兵糧、霸主、占城新聞不受此開關影響 */
-    siegeCityFall: true,
+    /** 放著不應戰會丟城（總PM 2026-12-29 裁「不應戰會丟城」生效，預設關，總PM 未同意前不開；網址 ?siegeCityFall=1 開、=0 關）。與 ?rivalGrowth=1 任一開即丟城；兵糧、霸主、占城新聞不受此開關影響 */
+    siegeCityFall: false,
 });
 
 const forced: Partial<Record<V66Switch, boolean>> = {};

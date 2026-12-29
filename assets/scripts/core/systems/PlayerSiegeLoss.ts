@@ -2,7 +2,7 @@
  * PlayerSiegeLoss — 打玩家的圍城到期時怎麼收。
  * 現行：滿期一律收兵。?rivalGrowth=1：玩家從沒親自守過 → 丟城；親自守過（有回合紀錄）照舊保城，輸贏都一樣。
  * 最後一座城與主城預設不丟（rival-growth.provisional.json）。
- * 丟城開關：siegeCityFall（預設開）或 ?rivalGrowth=1 任一開即可，見 siegeCityFallOn。
+ * 丟城開關：siegeCityFall（預設關）或 ?rivalGrowth=1 任一開即可，見 siegeCityFallOn。
  */
 import data from '../../../resources/data/rival-growth.provisional.json';
 import { PLAYER_LORD_ID, type WorldState } from '../../shared/lords/WorldState';
