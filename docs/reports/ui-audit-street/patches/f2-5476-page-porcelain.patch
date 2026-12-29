@@ -1,0 +1,113 @@
+diff --git a/assets/scripts/ui/life/cocos/LifePageBase.ts b/assets/scripts/ui/life/cocos/LifePageBase.ts
+index c009593e3..0f909ade3 100644
+--- a/assets/scripts/ui/life/cocos/LifePageBase.ts
++++ b/assets/scripts/ui/life/cocos/LifePageBase.ts
+@@ -9,14 +9,17 @@ import type { Translate } from './LifePanelView';
+ 
+-export const C_PAPER = new Color(255, 247, 228, 255);
+-export const C_BG = new Color(38, 28, 22, 255);
+-export const C_EDGE = new Color(150, 115, 60, 255);
+-export const C_CARD = new Color(62, 45, 32, 255);
+-export const C_PICK_EDGE = new Color(255, 214, 120, 255);
+-export const C_PICK = new Color(104, 72, 36, 255);
+-export const C_GOLD_BTN = new Color(232, 188, 92, 255);
+-export const C_DARK_BTN = new Color(78, 54, 38, 255);
+-export const C_TEXT = new Color(255, 244, 214, 255);
+-export const C_SUB = new Color(225, 205, 170, 255);
+-export const C_TITLE = new Color(255, 222, 150, 255);
+-export const C_INK = new Color(52, 32, 12, 255);
++// 白瓷色值取自大廳主按鈕同一套材質（ui/core/LobbyMaterialSkin.ts 的 porcelain；
++// tools_node/bake-porcelain-atlas.py 的 secondary/primary 面；premium-kit-default.json 的 porcelain.inks）
++export const C_PAPER = new Color(255, 250, 240, 255);   // porcelain main ink #FFFAF0
++export const C_BG = new Color(244, 247, 241, 255);      // panel_porcelain 上緣 #f4f7f1
++export const C_EDGE = new Color(31, 111, 142, 255);     // primary 釉深端 #1f6f8e（字與邊框共用）
++export const C_CARD = new Color(220, 233, 227, 255);    // panel_porcelain 下緣 #dce9e3
++export const C_PICK_EDGE = new Color(31, 111, 142, 255); // #1f6f8e
++export const C_PICK = new Color(185, 208, 200, 255);    // secondary 下緣 #b9d0c8（選中）
++export const C_MAIN_BTN = new Color(31, 111, 142, 255); // 大廳主鈕（primary 釉深端 #1f6f8e）
++export const C_MAIN_INK = new Color(255, 250, 240, 255); // 大廳主鈕字 #FFFAF0
++export const C_SUB_BTN = new Color(220, 233, 227, 255); // 次鈕底 #dce9e3
++export const C_TEXT = new Color(23, 68, 90, 255);       // porcelain sub ink #17445A
++export const C_SUB = new Color(23, 68, 90, 255);        // #17445A
++export const C_TITLE = new Color(15, 66, 86, 255);      // porcelain main shadow #0F4256
++export const C_INK = new Color(23, 68, 90, 255);        // #17445A
+ 
+@@ -74,5 +77,5 @@ export abstract class LifePageBase {
+     protected button(name: string, title: string, x: number, y: number, w: number, h: number, primary: boolean, onTap: () => void): void {
+-        const btn = this.round(name, x, y, w, h, primary ? C_GOLD_BTN : C_DARK_BTN);
++        const btn = this.round(name, x, y, w, h, primary ? C_MAIN_BTN : C_SUB_BTN);
+         // 字級走 LifeButtonFont 規則（向上取整，字高 ≥ 按鈕高三成；舊版 Math.round 會低於三成）
+-        const lb = makeLabel(btn, 'Title', buttonFontSize(h, this.minFont()), primary ? C_INK : C_TEXT);
++        const lb = makeLabel(btn, 'Title', buttonFontSize(h, this.minFont()), primary ? C_MAIN_INK : C_INK);
+         lb.string = title;
+diff --git a/tests/LifePagePorcelainContrast.test.ts b/tests/LifePagePorcelainContrast.test.ts
+new file mode 100644
+index 000000000..a77a578ee
+--- /dev/null
++++ b/tests/LifePagePorcelainContrast.test.ts
+@@ -0,0 +1,65 @@
++/**
++ * LifePagePorcelainContrast — 生活圈子頁（LifePageBase 底）改成大廳藍白玉石後，每個字色對底色 WCAG 對比 ≥ 4.5（issue 5476）
++ * 做法：用 WCAG 相對亮度公式算 LifePageBase 匯出的色常數；字色 × 底色（頁面實際會疊的組合）全部要 ≥ 4.5。
++ */
++import { TestSuite, assert } from './TestRunner';
++import {
++    C_BG, C_CARD, C_PAPER, C_PICK, C_EDGE, C_TEXT, C_SUB, C_TITLE, C_INK, C_MAIN_BTN, C_MAIN_INK, C_SUB_BTN,
++} from '../assets/scripts/ui/life/cocos/LifePageBase';
++
++type Rgb = { r: number; g: number; b: number };
++
++function channel(v: number): number {
++    const s = v / 255;
++    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
++}
++
++/** WCAG 2.x 相對亮度 */
++export function relLuminance(c: Rgb): number {
++    return 0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b);
++}
++
++/** WCAG 對比比值 (L1+0.05)/(L2+0.05)，L1 為較亮者 */
++export function contrastRatio(a: Rgb, b: Rgb): number {
++    const la = relLuminance(a);
++    const lb = relLuminance(b);
++    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
++}
++
++const MIN_CONTRAST = 4.5;
++
++export function createLifePagePorcelainContrastSuite(): TestSuite {
++    const suite = new TestSuite('LifePagePorcelainContrast (生活圈子頁白瓷底字色對比 ≥ 4.5，issue 5476)');
++
++    suite.test('底色是淺色（相對亮度 > 0.7），不再是深褐', () => {
++        assert.isTrue(relLuminance(C_BG) > 0.7, `C_BG 相對亮度 ${relLuminance(C_BG).toFixed(3)} 太暗`);
++    });
++
++    const texts: Array<[string, Rgb]> = [['C_INK', C_INK], ['C_TEXT', C_TEXT], ['C_SUB', C_SUB], ['C_TITLE', C_TITLE]];
++    const surfaces: Array<[string, Rgb]> = [['C_BG', C_BG], ['C_CARD', C_CARD], ['C_PAPER', C_PAPER], ['C_PICK', C_PICK]];
++    for (const [tn, tc] of texts) {
++        for (const [sn, sc] of surfaces) {
++            suite.test(`${tn} 疊在 ${sn} 上 ≥ 4.5`, () => {
++                const ratio = contrastRatio(tc, sc);
++                assert.isTrue(ratio >= MIN_CONTRAST, `${tn} on ${sn} = ${ratio.toFixed(2)}`);
++            });
++        }
++    }
++
++    suite.test('C_EDGE 當字（回覆、對話框註記）疊在 C_BG、C_PAPER 上 ≥ 4.5', () => {
++        assert.isTrue(contrastRatio(C_EDGE, C_BG) >= MIN_CONTRAST, `C_EDGE on C_BG = ${contrastRatio(C_EDGE, C_BG).toFixed(2)}`);
++        assert.isTrue(contrastRatio(C_EDGE, C_PAPER) >= MIN_CONTRAST, `C_EDGE on C_PAPER = ${contrastRatio(C_EDGE, C_PAPER).toFixed(2)}`);
++    });
++
++    suite.test('主按鈕字（大廳主按鈕同色）疊在主按鈕底 ≥ 4.5', () => {
++        const ratio = contrastRatio(C_MAIN_INK, C_MAIN_BTN);
++        assert.isTrue(ratio >= MIN_CONTRAST, `C_MAIN_INK on C_MAIN_BTN = ${ratio.toFixed(2)}`);
++    });
++
++    suite.test('次按鈕字疊在次按鈕底 ≥ 4.5', () => {
++        const ratio = contrastRatio(C_INK, C_SUB_BTN);
++        assert.isTrue(ratio >= MIN_CONTRAST, `C_INK on C_SUB_BTN = ${ratio.toFixed(2)}`);
++    });
++
++    return suite;
++}
