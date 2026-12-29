@@ -1,0 +1,70 @@
+diff --git a/assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts b/assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts
+index 644d21dc4..2c45f2be0 100644
+--- a/assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts
++++ b/assets/scripts/ui/components/general-detail/GeneralDetailSkillsChild.ts
+@@ -15,7 +15,7 @@ import type { UITemplateBinder } from '../../core/UITemplateBinder';
+ import type { GeneralConfig, GeneralTacticSlotConfig, GeneralUltimateSlotConfig } from '../../../core/models/GeneralUnit';
+ import { ultimateProgressOfGeneral } from '../../../core/systems/UltimateProgress';
+ import { ultimateActionView } from '../../core/UltimateActionView';
+-import { announceUltimateAwakenFailure } from '../../core/UltimateAwakenHint';
++import { announceUltimateAwakenFailure, announceUltimateAwakenNotLoaded } from '../../core/UltimateAwakenHint';
+ import { starUpMaterialOf } from '../../../core/systems/StarUpMaterial';
+ import {
+     formatBulletList,
+@@ -155,7 +155,12 @@ export class GeneralDetailSkillsChild extends ChildPanelBase {
+     /** 點亮下一階（PROG-2-0720）：成功後用名冊上的最新資料重畫；失敗時維持目前畫面 */
+     private async _onAwakenClick(): Promise<void> {
+         const cfg = this._lastData;
+-        if (!cfg) return;
++        if (!cfg) {
++            announceUltimateAwakenNotLoaded((key) => this.t(key), (line) => {
++                services().event.emit('SHOW_TOAST', { message: line, duration: 3 });
++            });
++            return;
++        }
+         const result = await services().session.awakenBloodlineUltimate(cfg.id);
+         if (result.ok === false) {
+             UCUFLogger.info(LogCategory.LIFECYCLE, '[SkillsChild] 點亮奧義未成功', { reason: result.reason, generalId: cfg.id });
+diff --git a/assets/scripts/ui/core/UltimateAwakenHint.ts b/assets/scripts/ui/core/UltimateAwakenHint.ts
+index b7df28668..e1360f52c 100644
+--- a/assets/scripts/ui/core/UltimateAwakenHint.ts
++++ b/assets/scripts/ui/core/UltimateAwakenHint.ts
+@@ -27,6 +27,20 @@ export function ultimateAwakenHintLine(reason: UltimateAwakenReason | 'GENERAL_N
+     return ultimateText(lookup, 'ui.general.ultimate.summary', ultimateText(lookup, 'ui.general.ultimate.awaken_blocked'), next);
+ }
+ 
++/** 武將資料未載入（cfg 空）時的提示鍵（r48 新申請，見 i18n-requests/PROG-r48-ultimate-loading.json） */
++export const ULTIMATE_AWAKEN_LOADING_KEY = 'ui.general.ultimate.awaken_loading_r48';
++const ULTIMATE_AWAKEN_LOADING_FALLBACK = '武將資料還沒載入好，稍後再試';
++
++/** 武將資料未載入時呼叫 announce 跳一行；語系表沒有新鍵時退回 zh-TW 預設；回傳是否有跳 */
++export function announceUltimateAwakenNotLoaded(
++    lookup: UltimateTextLookup,
++    announce: (line: string) => void,
++): boolean {
++    const localized = lookup(ULTIMATE_AWAKEN_LOADING_KEY);
++    announce(localized === ULTIMATE_AWAKEN_LOADING_KEY ? ULTIMATE_AWAKEN_LOADING_FALLBACK : localized);
++    return true;
++}
++
+ /** 點亮失敗時呼叫 announce 跳一行；回傳是否有跳 */
+ export function announceUltimateAwakenFailure(
+     reason: UltimateAwakenReason | 'GENERAL_NOT_FOUND',
+diff --git a/i18n-requests/PROG-r48-ultimate-loading.json b/i18n-requests/PROG-r48-ultimate-loading.json
+new file mode 100644
+index 000000000..04aec1074
+--- /dev/null
++++ b/i18n-requests/PROG-r48-ultimate-loading.json
+@@ -0,0 +1,12 @@
++{
++  "task": "PROG-r48-ultimate-loading",
++  "requests": [
++    {
++      "key": "ui.general.ultimate.awaken_loading_r48",
++      "zhTW": "武將資料還沒載入好，稍後再試",
++      "screen": "general-detail-skills",
++      "maxWidth": 16,
++      "note": "武將詳情「技能」分頁點「奧義覺醒」時，武將資料尚未載入（cfg 空）：跳一行 toast。原本沒有任何回應（點了沒反應）。語系表未補前，程式以 zh-TW 預設句退回。"
++    }
++  ]
++}
