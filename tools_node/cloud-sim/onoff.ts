@@ -7,7 +7,10 @@
 // 起點：Y10S1.json（格式 {name, note, meta, store:[[k,v]...], ls:[[k,v]...]}，讀入方式同 swap.ts）。
 // 流程（同一進程、同一存檔身分延續，存檔寫回攔截的 store）：
 //   P1：cityTribute=false → load 樣本 → 節點 P1-load → 存（不推進）
-//   P2：cityTribute=true  → load → 節點 P2-load → advanceSeason ×2（各存檔 → 節點 P2-adv1／P2-adv2）
+//   P2：cityTribute=true  → load → 節點 P2-load → autoAppointOfficersRealm()（記格數）→ save → 節點 P2-appoint
+//        → 每季 advanceSeason + settleSeasonPayroll(payroll) ×2（各存檔 → 節點 P2-adv1／P2-adv2）
+//        settleSeasonPayroll 位置：同大廳 LobbyScene.ts:10215（advanceSeason）接 :10234-10235（settleSeasonPayroll）；
+//        季內防重：GameSession.ts:12577 lastSettledSeason===season 即回 null，腳本第二次呼叫須為 null
 //   P3：cityTribute=false → load → 節點 P3-load → advanceSeason ×2（各存檔 → 節點 P3-adv1／P3-adv2）
 //
 // 欄位與方法來源（grep 確認，路徑相對 r43-wt/assets/scripts/core/）：
@@ -29,6 +32,7 @@
 import { writeFileSync, readFileSync } from 'fs';
 import { createHash } from 'crypto';
 import { join } from 'path';
+import type { SeasonPayrollConfig } from '../assets/scripts/core/economy/SeasonPayrollRule';
 
 const NOW = Date.UTC(2026, 11, 28);
 const SAMPLE = process.env.ONOFF_SAMPLE || join(__dirname, 'samples', '131458dc39', 'Y10S1.json');
@@ -55,6 +59,7 @@ export async function run(outF: string): Promise<void> {
 
     const { setV66Switch, v66On } = require('../assets/scripts/core/systems/V66Switches');
     const { cityTributeFlagged } = require('../assets/scripts/core/systems/CityTribute');
+    const { saveExtraFieldsOf } = require('../assets/scripts/core/storage/SaveExtraFields');
     const { services } = require('../assets/scripts/core/managers/ServiceLoader');
     services().initialize();
     const s = services() as any;
@@ -82,7 +87,14 @@ export async function run(outF: string): Promise<void> {
         const savedOwned = Object.values(saved?.worldCities ?? {}).filter((c: any) => c?.ownerId === 'player').length;
         const t = session.cityTributeSnapshot ?? null;
         const cells = cellsOf(session.officerAppointments);
+        // 存檔裡的任命：磁碟格式 cityExtra[城].o（職位代碼）→ saveExtraFieldsOf 還原為 appointments（SaveExtraFields.ts:291、:179–189；寫出 :213–222）
+        // 寫入 GameSession.ts:8458-8463 saveExtraForSnapshot；讀入 :15040 appointmentsOfCityExtra
+        const savedAp: Record<string, Record<string, string>> = {};
+        const parsedExtra = saved ? (saveExtraFieldsOf(saved).cityExtra ?? {}) : {};
+        for (const [c, r] of Object.entries(parsedExtra)) savedAp[c] = (r as any)?.appointments ?? {};
+        const savedCells = cellsOf(savedAp);
         nodes.push({
+            savedCells,
             phase,
             cityTributeOn: cityTributeFlagged() === true,
             v66: v66On('cityTribute'),
@@ -106,25 +118,42 @@ export async function run(outF: string): Promise<void> {
 
     const thrown: string[] = [];
     const fatal: string[] = [];
+    const notes: string[] = [];
+    const payrollCfg = data('data/season-payroll.provisional') as SeasonPayrollConfig;
+    let appointed = 0;         // P2 自動任命新增格數
+    let secondSettleNull: boolean | null = null; // 同一季第二次 settleSeasonPayroll 應回 null
     try {
         // P1：關著、讀入樣本、存檔（不推進）
         setV66Switch('cityTribute', false);
         await load(); snap('P1-load');
         await save();
 
-        // P2：開著、讀入、推進 2 季、各存檔
+        // P2：開著、讀入、自動任命（推進季之前）、存檔，再推進 2 季（每季 advance 後 settle）
         setV66Switch('cityTribute', true);
         await load(); snap('P2-load');
+        appointed = session.autoAppointOfficersRealm();
+        await flush(); await save(); snap('P2-appoint');
         for (let i = 1; i <= 2; i++) {
-            try { await session.advanceSeason(NOW); } catch (e: any) { thrown.push(`P2-adv${i}: ${String(e?.message ?? e).slice(0, 120)}`); }
+            try {
+                await session.advanceSeason(NOW);
+                // 季末第 ③ 步（同大廳 LobbyScene.ts:10234-10235）：advance 之後呼叫 settleSeasonPayroll 才會入上繳
+                const rep = await session.settleSeasonPayroll(payrollCfg);
+                if (i === 1 && rep === null) notes.push('P2-adv1 settleSeasonPayroll 回 null（可能已結算過）');
+                // 同一季第二次呼叫必須回 null（GameSession.ts:12577 lastSettledSeason 守門）
+                const again = await session.settleSeasonPayroll(payrollCfg);
+                secondSettleNull = (secondSettleNull ?? true) && again === null;
+            } catch (e: any) { thrown.push(`P2-adv${i}: ${String(e?.message ?? e).slice(0, 120)}`); }
             await flush(); await save(); snap(`P2-adv${i}`);
         }
 
-        // P3：關掉、讀入、推進 2 季、各存檔
+        // P3：關掉、讀入、推進 2 季（每季 advance 後 settle；旗標關，不應寫上繳快照）、各存檔
         setV66Switch('cityTribute', false);
         await load(); snap('P3-load');
         for (let i = 1; i <= 2; i++) {
-            try { await session.advanceSeason(NOW); } catch (e: any) { thrown.push(`P3-adv${i}: ${String(e?.message ?? e).slice(0, 120)}`); }
+            try {
+                await session.advanceSeason(NOW);
+                await session.settleSeasonPayroll(payrollCfg);
+            } catch (e: any) { thrown.push(`P3-adv${i}: ${String(e?.message ?? e).slice(0, 120)}`); }
             await flush(); await save(); snap(`P3-adv${i}`);
         }
     } catch (e: any) {
@@ -133,18 +162,19 @@ export async function run(outF: string): Promise<void> {
 
     // 判定
     const red: string[] = [];
-    const notes: string[] = [];
     const by = (p: string) => nodes.find((n) => n.phase === p);
-    const p1 = by('P1-load'), p2l = by('P2-load'), p2e = by('P2-adv2'), p3l = by('P3-load');
+    const p1 = by('P1-load'), p2l = by('P2-load'), p2a = by('P2-appoint'), p2a1 = by('P2-adv1'), p2e = by('P2-adv2'), p3l = by('P3-load');
 
     if (fatal.length) red.push('流程中斷：' + fatal.join('；'));
     if (thrown.length) red.push('換季丟錯：' + thrown.join('；'));
+    if (secondSettleNull === false) red.push('同一季第二次 settleSeasonPayroll 非 null（會重複上繳／發薪）');
 
-    // 前提：起點府庫金 > 0、玩家城數 ≥ 2、官職格 > 0
+    // 前提：起點府庫金 > 0、玩家城數 ≥ 2、P2 任命格數 > 0、P2 推進後上繳快照非 null
     const pre: string[] = [];
     if (!p1 || p1.treasuryGold === null || !(p1.treasuryGold > 0)) pre.push(`府庫金=${p1?.treasuryGold ?? '無節點'}`);
     if (!p1 || p1.cityCount < 2) pre.push(`玩家城數=${p1?.cityCount ?? '無節點'}`);
-    if (!p1 || p1.officeCount <= 0) pre.push(`官職格數=${p1?.officeCount ?? '無節點'}`);
+    if (!(appointed > 0)) pre.push(`P2 任命格數=${appointed}`);
+    if (!p2a1?.tributeSnapshot || !p2e?.tributeSnapshot) pre.push(`P2 推進後上繳快照為 null（adv1=${p2a1?.tributeSnapshot ? '有' : 'null'}，adv2=${p2e?.tributeSnapshot ? '有' : 'null'}）`);
     if (pre.length) red.push('前提不成立：' + pre.join('；'));
 
     // 空燈防呆：金、官職、上繳任一項全程 0 或 null 即紅
@@ -181,21 +211,31 @@ export async function run(outF: string): Promise<void> {
     for (const g of grants) seasonCount.set(g.season, (seasonCount.get(g.season) ?? 0) + 1);
     for (const [season, c] of seasonCount) if (c > 1) red.push(`同一季上繳入帳 ${c} 次（季 ${season}）`);
 
-    // 官職不掉：P1 的官職格（城/職）必須都在 P2、P3 各節點內（不得少格）；武將換人只列差異
-    if (p1) {
-        const p1Keys = p1.officeCells.map(cellKey);
+    // 官職不掉：基準為 P2-appoint 的「存檔裡任命」格（savedCells）。之後每個節點的存檔任命都必須包含基準的每一格（子集）；
+    // 缺格即紅；換人、新增只列差異（換季自然變動），不算紅。P1 起點沒有任命（樣本旗標關），故不拿 P1 當基準。
+    if (p2a) {
+        // 基準改用 P2-appoint 的即時任命（cells）；存檔若為空（savedCells 為 0）而即時非空，直接判紅，不讓空基準通過
+        if (p2a.officeCells.length > 0 && p2a.savedCells.length === 0) red.push('官職存檔為空：P2-appoint 即時有任命但存檔 cityExtra 無 appointments（存檔寫入或讀取位置有問題，未判定）');
+        const baseKeys = p2a.officeCells.map(cellKey);
         for (const n of nodes) {
-            if (n.phase === 'P1-load') continue;
-            const have = new Set<string>(n.officeCells.map(cellKey));
-            const missing = p1Keys.filter((k: string) => !have.has(k));
-            if (missing.length) red.push(`${n.phase} 官職少格：${missing.join(',')}`);
+            if (n.phase === 'P1-load' || n.phase === 'P2-load' || n.phase === 'P2-appoint') continue;
+            const have = new Set<string>(n.savedCells.map(cellKey));
+            const missing = baseKeys.filter((k: string) => !have.has(k));
+            if (missing.length) red.push(`${n.phase} 官職少格（存檔任命）：${missing.join(',')}`);
             const gidOf = (cs: any[]) => new Map<string, string>(cs.map((c: any) => [cellKey(c), c.gid]));
-            const g1 = gidOf(p1.officeCells), gn = gidOf(n.officeCells);
-            const changed = [...g1.keys()].filter((k) => gn.has(k) && gn.get(k) !== g1.get(k)).map((k) => `${k}:${g1.get(k)}→${gn.get(k)}`);
-            const added = [...gn.keys()].filter((k) => !g1.has(k)).map((k) => `${k}=${gn.get(k)}`);
-            if (changed.length || added.length) notes.push(`${n.phase} 官職差異（換季自然變動）：換人 [${changed.join(', ')}] 新增 [${added.join(', ')}]`);
+            const g0 = gidOf(p2a.savedCells), gn = gidOf(n.savedCells);
+            const changed = [...g0.keys()].filter((k) => gn.has(k) && gn.get(k) !== g0.get(k)).map((k) => `${k}:${g0.get(k)}→${gn.get(k)}`);
+            const added = [...gn.keys()].filter((k) => !g0.has(k)).map((k) => `${k}=${gn.get(k)}`);
+            if (changed.length || added.length) notes.push(`${n.phase} 官職差異（換季自然變動，不算紅）：換人 [${changed.join(', ')}] 新增 [${added.join(', ')}]`);
         }
     }
+    // P3 上繳快照不得以旗標開的計算寫入：P3 各節點快照必須與 P2-adv2 相同（或 null）
+    if (p2e && p2e.tributeSnapshot) {
+        for (const n of nodes.filter((x) => x.phase.startsWith('P3-'))) {
+            if (n.tributeSnapshot && JSON.stringify(n.tributeSnapshot) !== JSON.stringify(p2e.tributeSnapshot)) red.push(`${n.phase} 關著推進後上繳快照被改寫（應不變）`);
+        }
+    }
+    if (p2a) notes.push(`P2 任命格（存檔）${p2a.savedCells.length} 格：${p2a.savedCells.map(cellStr).join(', ')}`);
 
     // cityDev：開著時出現；關掉後 hash 不變（不被刪、不被改）
     const ref = by('P2-adv2')?.cityDev ?? null;
@@ -211,4 +251,4 @@ export async function run(outF: string): Promise<void> {
     writeFileSync(outF, JSON.stringify({ sample: SAMPLE, nodes, verdict, errors: errors.slice(0, 5) }, null, 2));
 }
 
-if (require.main === module) run(process.argv[2]).catch((e) => { process.stderr.write(String(e?.stack ?? e) + "\n"); process.exit(1); });
+if (require.main === module) run(process.argv[2]).then(() => process.exit(0), (e) => { process.stderr.write(String(e?.stack ?? e) + "\n"); process.exit(1); });
