@@ -8,6 +8,7 @@
  *   同上，--phase=B --seed=2 --name=xp-B
  * 只寫樣本，不做判定；做不到的欄位（官職、坐騎、打探、活教官、升級城）本腳本不寫，不偽造。
  */
+
 // 十年長跑：走 ServiceLoader＋GameSession 正式組裝與大廳換季順序（LobbyScene._advanceSeasonWithSalaries）
 const path = require('path'), fs = require('fs'); const repo = process.cwd(); const A = path.join(repo, 'assets/scripts');
 const arg = (k: string, d: string) => (process.argv.find((x: string) => x.startsWith('--' + k + '=')) || '=' + d).split('=').slice(1).join('=');
