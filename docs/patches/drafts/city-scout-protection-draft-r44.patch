@@ -1,0 +1,490 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index bea031e8..c1141392 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -45,8 +45,8 @@ import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTribute
+ import { appointOfficer, appointmentOfGeneral, applyOfficerMulToCities, fillEmptyOfficerPosts, liveAppointments, officerCityIncomeOf, officerPickerRows, officerPostGeneralOf, removeOfficer, officerChangeCheck, appointmentChanges, type OfficerChangeResult, type OfficerBusyResult, type OfficerCityIncome, type OfficerRosterInput } from '../systems/OfficerAppointModel';
+ import { OFFICIAL_NUMBERS, officialFitOf, officialPostsOfCity, type OfficerAppointments, type OfficerPostCity, type OfficerPostGeneral } from '../systems/OfficerPostSuggest';
+ import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
+-import { buyIntel, intelText, listIntelTiers, rumorEnemyFactorOf } from '../systems/IntelService';
+-import type { IntelMemo } from '../systems/IntelService';
++import { addsIntel, buyIntel, intelText, listIntelTiers, rumorEnemyFactorOf } from '../systems/IntelService';
++import type { IntelMemo, IntelTier } from '../systems/IntelService';
+ import {
+     SEASON_CAP_EXEMPT_REASONS, allowedSeasonDelta, emptySeasonFriendshipNet, isEmptySeasonFriendshipNet, normalizeSeasonFriendshipNet,
+     recordSeasonDelta, seasonGainRoom, seasonNetOf, type SeasonFriendshipLedger, type SeasonFriendshipNet,
+@@ -8479,9 +8479,33 @@ export class GameSession implements AcademyRecordPort {
+         if (this._playerCityList().includes(cityId)) return 'city.scout.own';
+         if (this.cityScoutCount(cityId) >= CITY_SCOUT_TUNING.perCitySeason) return 'city.scout.limit';
+         if (level !== 1 && this._scoutNationOf(cityId) === null) return 'city.scout.level';
++        if (this._scoutIntelPlan(cityId, level).nothingNew) return 'city.scout.nothing_new';
+         return null;
+     }
+ 
++    /**
++     * 打探的情報判斷（cityScoutRefusal、cityScoutPrice、scoutCity 共用，只在檔位已驗過後呼叫）：
++     * nothingNew：這座城已打探過，且（無城主勢力，或持有檔位已 >= 所買，或新報告沒比持有的多）→ 不收、不記。沒打探過的城照收。
++     * downgrade：中級（direction）買到方向沒打聽到（moving）、本季對城主勢力沒持有情報 → 實扣與記錄都改成最低檔。
++     */
++    private _scoutIntelPlan(cityId: string, level: number): { nothingNew: boolean; downgrade: IntelTier | null } {
++        const scouted = isScouted(this._saveExtra.cityExtra, cityId);
++        const nation = this._scoutNationOf(cityId);
++        if (nation === null) return { nothingNew: scouted, downgrade: null };
++        const tiers = listIntelTiers();
++        const tier = tiers[level - 1];
++        const season = this.nextSeasonIndex;
++        const held = this.intelMemo.get(intelKey(season, nation));
++        const heldIndex = held ? tiers.findIndex((t) => t.id === held.tierId) : -1;
++        const bought = buyIntel({
++            nationId: nation, tierId: tier.id, wallet: { spend: () => true }, nextSeason: season, nations: this._rivals.nations, save: this._worldStage, raiders: this.previewLordRaiders(),
++        });
++        if (!bought.ok) return { nothingNew: false, downgrade: null };
++        const nothingNew = scouted && (heldIndex >= level - 1 || (!!held && !addsIntel(held.report, bought.report)));
++        const downgrade = !held && tier.detail === 'direction' && bought.report.direction === 'moving' ? tiers[0] : null;
++        return { nothingNew, downgrade };
++    }
++
+     /** 這座城的城主勢力（大地圖城主表，與畫面看到的一致）；玩家自己、無主、滅亡或不在諸侯名冊的都回 null */
+     private _scoutNationOf(cityId: string): string | null {
+         const fallen = new Set(this._rivals.nations.filter((n) => n.fallen).map((n) => n.id));
+@@ -8508,7 +8532,8 @@ export class GameSession implements AcademyRecordPort {
+         const key = nation === null ? null : intelKey(this.nextSeasonIndex, nation);
+         const held = key === null ? undefined : this.intelMemo.get(key);
+         const heldCost = held ? (tiers.find((t) => t.id === held.tierId)?.cost ?? 0) : 0;
+-        return { ok: true, amount: Math.max(tiers[0].cost, tiers[level - 1].cost - heldCost) };
++        const plan = this._scoutIntelPlan(cityId, level);
++        return { ok: true, amount: Math.max(tiers[0].cost, tiers[level - 1].cost - heldCost), ...(plan.downgrade ? { charge: plan.downgrade.cost } : {}) };
+     }
+ 
+     /** 記一次打探（不扣錢）：只在 scoutCity 通過檢查後用；回傳本季第幾次與檔位，同時記住「打探過」 */
+@@ -8536,14 +8561,18 @@ export class GameSession implements AcademyRecordPort {
+         const key = nation === null ? null : intelKey(season, nation);
+         const held = key === null ? undefined : this.intelMemo.get(key);
+         const heldIndex = held ? listIntelTiers().findIndex((t) => t.id === held.tierId) : -1;
++        const plan = this._scoutIntelPlan(cityId, level);
+         let memo: IntelMemo | null = null;
+         if (nation !== null && heldIndex < level - 1) {
+             const bought = buyIntel({
+                 nationId: nation, tierId: tier.id, wallet: { spend: () => true }, nextSeason: season, nations: this._rivals.nations, save: this._worldStage, raiders: this.previewLordRaiders(),
+             });
+             if (!bought.ok) return { ok: false, reasonKey: 'city.scout.unknown' };
+-            const built = text ? text(bought.report, tier) : { own: [intelText('intel.season').replace('{season}', String(season))], lines: [intelText('intel.season').replace('{season}', String(season))] };
+-            memo = { tierId: tier.id, own: built.own.slice(), lines: built.lines.slice(), report: bought.report };
++            // 中級沒方向：記成最低檔（與實扣一致）
++            const recTier = plan.downgrade ?? tier;
++            const report = plan.downgrade ? { ...bought.report, tierId: plan.downgrade.id } : bought.report;
++            const built = text ? text(report, recTier) : { own: [intelText('intel.season').replace('{season}', String(season))], lines: [intelText('intel.season').replace('{season}', String(season))] };
++            memo = { tierId: recTier.id, own: built.own.slice(), lines: built.lines.slice(), report };
+         }
+         const r = this.recordCityScout(cityId, level);
+         if (!r.ok) return r;
+diff --git a/assets/scripts/core/systems/CityContract.ts b/assets/scripts/core/systems/CityContract.ts
+index a3a55e0a..792f8e7d 100644
+--- a/assets/scripts/core/systems/CityContract.ts
++++ b/assets/scripts/core/systems/CityContract.ts
+@@ -199,7 +199,8 @@ export interface CityScreenApi {
+ }
+ 
+ /** 打探價結果：ok 時 amount 為實際扣款額；否則 reasonKey 與 scoutRefusal 相同 */
+-export type CityScoutPriceResult = { readonly ok: true; readonly amount: number } | { readonly ok: false; readonly reasonKey: string };
++/** charge 有值＝實扣額與牌價（amount）不同（中級沒方向只收最低檔價）；沒有就照 amount 扣 */
++export type CityScoutPriceResult = { readonly ok: true; readonly amount: number; readonly charge?: number } | { readonly ok: false; readonly reasonKey: string };
+ 
+ /** 打探結果（暫定規則見 city-exp.provisional.json 的 scout 與 intel-purchase.json 的檔位） */
+ export type CityScoutResult = { readonly ok: true; readonly count: number; readonly level: number } | { readonly ok: false; readonly reasonKey: string };
+diff --git a/assets/scripts/ui/city-tribute/CityTributeTableModel.ts b/assets/scripts/ui/city-tribute/CityTributeTableModel.ts
+index 108ae884..7967ca95 100644
+--- a/assets/scripts/ui/city-tribute/CityTributeTableModel.ts
++++ b/assets/scripts/ui/city-tribute/CityTributeTableModel.ts
+@@ -33,7 +33,7 @@ export async function purchaseCityScout(port: CityScoutPort, cityId: string, lev
+     scoutBusy.add(cityId);
+     const release = port.hold?.();
+     try {
+-        if (!(await port.pay(price.amount))) return { ok: false, reasonKey: 'no_silver' };
++        if (!(await port.pay(price.charge ?? price.amount))) return { ok: false, reasonKey: 'no_silver' };
+         return port.screen.scoutCity(cityId, level, port.text);
+     } finally {
+         scoutBusy.delete(cityId);
+diff --git a/i18n-requests/city-scout-nothing-new.json b/i18n-requests/city-scout-nothing-new.json
+new file mode 100644
+index 00000000..134b7421
+--- /dev/null
++++ b/i18n-requests/city-scout-nothing-new.json
+@@ -0,0 +1,6 @@
++{
++  "task": "city-scout-nothing-new",
++  "requests": [
++    { "key": "city.scout.nothing_new", "zhTW": "探子沒打聽到更多，這次不收錢。", "screen": "城打探", "maxWidth": 16, "note": "新增：這座城已打探過、再買也沒有新內容時的理由（不扣錢、不記次數）" }
++  ]
++}
+diff --git a/tests/CityDevelopment.test.ts b/tests/CityDevelopment.test.ts
+index 5b455481..77db42c2 100644
+--- a/tests/CityDevelopment.test.ts
++++ b/tests/CityDevelopment.test.ts
+@@ -9,7 +9,7 @@ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStora
+ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
+ import { cityTributeCatalog, cityTributeFlagged } from '../assets/scripts/core/systems/CityTribute';
+-import { clearScouts } from '../assets/scripts/core/systems/CityExtraSave';
++import { clearScouts, countScout } from '../assets/scripts/core/systems/CityExtraSave';
+ import type { CityExtra } from '../assets/scripts/core/storage/SaveExtraFields';
+ import {
+     applyCityUpgrade, buildCityExpView, checkCityUpgrade, CITY_DEV_MAX_CHARS, decodeCityDev, decodeCityDevFull, defaultCityDevEntry, emptyCityDevCounters, encodeCityDev, encodeCityDevFull,
+@@ -852,20 +852,29 @@ export function createCityDevelopmentSuite(): TestSuite {
+             assert.isTrue(r1.ok && r1.count === 1 && r1.level === 1, '第一次成功（1 檔）');
+             assert.equals(300 - tierCost(1), L.silverBalance(), '1 檔扣 25 銀');
+             assert.equals('full', s.cityScreen.cityStatusView(other)?.detail ?? '', '打探後看到詳細');
+-            const r2 = await purchaseCityScout(port, other) as { ok: boolean; count: number };
+-            assert.isTrue(r2.ok && r2.count === 2, '第二次');
+-            const r3 = await purchaseCityScout(port, other) as { ok: boolean; count: number };
+-            assert.isTrue(r3.ok && r3.count === 3, '第三次');
+-            assert.equals(300 - 3 * tierCost(1), L.silverBalance(), '三次共扣 75 銀');
++            // 同城再買 1 檔沒有新內容：nothing_new（見 CityScoutProtection），不扣、不記次數
++            const r2 = await purchaseCityScout(port, other) as { ok: boolean; reasonKey?: string };
++            assert.equals('city.scout.nothing_new', r2.reasonKey ?? '', '第二次：沒新內容 nothing_new');
++            assert.equals(1, s.cityScoutCount(other), '第二次不記次數');
++            assert.equals(300 - tierCost(1), L.silverBalance(), '第二次不扣錢');
++            // 次數記到 3（同 recordCityScout 的寫法），第四次才是已達上限
++            const sess0 = s as unknown as { _saveExtra: { cityExtra?: CityExtra } };
++            for (let i = 0; i < 2; i++) {
++                const c = countScout(sess0._saveExtra.cityExtra ?? {}, other);
++                sess0._saveExtra = { ...sess0._saveExtra, cityExtra: c.extra };
++            }
+             const callsBefore = calls.length;
+             assert.equals('city.scout.limit', (await purchaseCityScout(port, other) as { reasonKey: string }).reasonKey, '本季第四次：已達上限');
+             assert.equals(callsBefore, calls.length, '第四次不走扣款');
+-            assert.equals(300 - 3 * tierCost(1), L.silverBalance(), '第四次不扣錢');
++            assert.equals(300 - tierCost(1), L.silverBalance(), '第四次不扣錢');
+             const sess = s as unknown as { _saveExtra: { cityExtra?: CityExtra } };
+             sess._saveExtra = { ...sess._saveExtra, cityExtra: clearScouts(sess._saveExtra.cityExtra ?? {}) };
+             assert.equals(0, s.cityScoutCount(other), '換季：本季次數歸 0');
+             assert.equals('full', s.cityScreen.cityStatusView(other)?.detail ?? '', '換季後仍記得打探過（詳細）');
+-            assert.equals(1, (await purchaseCityScout(port, other) as { count: number }).count, '換季後再打探從 1 起算');
++            // 本測試沒推進季序號，本季同國情報（rumor）還在：沒有新內容就 nothing_new、不扣、不記（真正換季後季序號變了，持有失效才會再收）
++            const afterClear = await purchaseCityScout(port, other) as { reasonKey?: string };
++            assert.equals('city.scout.nothing_new', afterClear.reasonKey ?? '', '換季歸 0 後同季仍持有同檔：nothing_new');
++            assert.equals(0, s.cityScoutCount(other), 'nothing_new 不記次數');
+         });
+         await withFlag(false, async () => {
+             const s = makeSession(new MemoryStorageAdapter());
+diff --git a/tests/CityScoutProtection.test.ts b/tests/CityScoutProtection.test.ts
+new file mode 100644
+index 00000000..314f549e
+--- /dev/null
++++ b/tests/CityScoutProtection.test.ts
+@@ -0,0 +1,262 @@
++/**
++ * 打探保護（草稿，待裁、勿併）：外交頁兩個保護套到城打探。
++ * A. 中級（scout，60）買到「下一季有動靜、方向沒打聽到」（direction === 'moving'）：實扣最低檔價 25，情報記成最低檔（rumor）。
++ *    牌價（cityScoutPrice.amount）不變；實扣額放在 charge。只限中級、本季對城主勢力沒持有情報。
++ * B. 沒新內容不收：這座城已打探過，且（無城主勢力，或持有檔位已 >= 所買檔位，或新報告沒比持有的多）→ city.scout.nothing_new，不扣錢、不記次數。
++ *    沒打探過的城照舊收。price 與 scoutCity 用同一個判斷。
++ */
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { LegacyService } from '../assets/scripts/core/services/LegacyService';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { cityTributeCatalog } from '../assets/scripts/core/systems/CityTribute';
++import { clearScouts } from '../assets/scripts/core/systems/CityExtraSave';
++import type { CityExtra } from '../assets/scripts/core/storage/SaveExtraFields';
++import { addsIntel, buyIntel, listIntelTiers, type IntelReport } from '../assets/scripts/core/systems/IntelService';
++import { worldTableView } from '../assets/scripts/core/world/CityStartOwners';
++import { purchaseCityScout, type CityScoutPort } from '../assets/scripts/ui/city-tribute/CityTributeTableModel';
++import { cityScoutTextOf } from '../assets/scripts/ui/coreux/IntelPurchaseModel';
++import familyJson from '../assets/resources/data/family-config.json';
++import { assert, TestSuite } from './TestRunner';
++
++function gen(id: string): GeneralConfig {
++    return { id, name: id, faction: 'shu', gender: '男', age: 30, hp: 1000, vitality: 100, maxVitality: 100, str: 70, int: 70, lea: 70, pol: 70, cha: 70, luk: 40, generalRank: 3, battleRecord: { wins: 0, losses: 0, draws: 0, merit: 0, kills: 0 } } as unknown as GeneralConfig;
++}
++
++function makeSession(adapter: MemoryStorageAdapter): GameSession {
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore([gen('a')]));
++    session.setSaveService(new PlayerSaveService(adapter));
++    session.setLifecycle(new LegacyService(adapter));
++    session.setAutoSave(false);
++    return session;
++}
++
++async function withFlag<T>(on: boolean, run: () => Promise<T> | T): Promise<T> {
++    const g = globalThis as { location?: unknown };
++    const was = g.location;
++    g.location = { search: on ? '?cityTribute=1' : '' };
++    setPreviewUrlSwitches(true);
++    try { return await run(); } finally { g.location = was; setPreviewUrlSwitches(false); }
++}
++
++function scoutPort(s: GameSession, calls: number[]): CityScoutPort {
++    return {
++        screen: s.cityScreen,
++        pay: async (amount: number) => { calls.push(amount); return s.silverLedger.spendSilver(amount); },
++        text: cityScoutTextOf({ tr: (_key, zhTW) => zhTW, locale: () => 'zh-TW' }, {}),
++    };
++}
++
++function setSilver(s: GameSession, n: number): void {
++    const L = s.silverLedger;
++    const cur = L.silverBalance();
++    if (cur > 0) L.spendSilver(cur);
++    if (n > 0) L.creditSilver(n);
++}
++
++async function startSession(): Promise<GameSession> {
++    const s = makeSession(new MemoryStorageAdapter());
++    s.configureFamily(familyJson);
++    s.startNewGame(5);
++    return s;
++}
++
++function cityOwnersOf(s: GameSession): Array<{ cityId: string; nationId: string }> {
++    const fallen = new Set(s.rivals.nations.filter((n) => n.fallen).map((n) => n.id));
++    const owners = worldTableView(s.playerHallMapSeat, fallen)?.cityOwner ?? {};
++    const mine = (s as unknown as { _playerCityList: () => string[] })._playerCityList();
++    const catalog = cityTributeCatalog(s.cityTributeHome());
++    return Object.entries(owners)
++        .filter(([cityId, nationId]) => catalog.has(cityId) && !mine.includes(cityId) && nationId !== 'player' && s.rivals.nations.some((n) => n.id === nationId && !n.fallen))
++        .map(([cityId, nationId]) => ({ cityId, nationId }));
++}
++
++function markFallen(s: GameSession, nationId: string): void {
++    const nations = (s as unknown as { _rivals: { nations: Array<{ id: string; fallen?: boolean }> } })._rivals.nations;
++    const n = nations.find((x) => x.id === nationId);
++    assert.isTrue(!!n, '城主勢力在名冊');
++    if (n) n.fallen = true;
++}
++
++/** 與購買同一套 buyIntel（不扣款）的報告 */
++function reportOf(s: GameSession, nationId: string, tierId: string): IntelReport | null {
++    const r = buyIntel({
++        nationId, tierId, wallet: { spend: () => true }, nextSeason: s.nextSeasonIndex, nations: s.rivals.nations, save: s.worldStageSave, raiders: s.previewLordRaiders(),
++    });
++    return r.ok ? r.report : null;
++}
++
++const tiers = () => listIntelTiers();
++const RUMOR = () => tiers()[0].id;
++const SCOUT = () => tiers()[1].id;
++const SPY = () => tiers()[2].id;
++
++/** 找第一座城，其城主勢力的中級報告符合 want（'moving' 或非 moving） */
++function cityWithScoutDirection(s: GameSession, want: 'moving' | 'other'): { cityId: string; nationId: string } | null {
++    for (const o of cityOwnersOf(s)) {
++        const r = reportOf(s, o.nationId, SCOUT());
++        if (!r) continue;
++        if ((r.direction === 'moving') === (want === 'moving')) return o;
++    }
++    return null;
++}
++
++export function createCityScoutProtectionSuite(): TestSuite {
++    const suite = new TestSuite('CityScoutProtection (打探保護：中級沒方向只收 25；沒新內容不收)');
++
++    /* ── A：中級沒方向只收最低檔價 ── */
++
++    suite.test('A：中級買到方向沒打聽到（moving）→ 實扣 25、情報記成 rumor；牌價仍 60', async () => {
++        await withFlag(true, async () => {
++            const s = await startSession();
++            setSilver(s, 500);
++            const hit = cityWithScoutDirection(s, 'moving');
++            assert.isTrue(!!hit, '本局有一座城的中級報告是 moving（方向沒打聽到）');
++            if (!hit) return;
++            const shown = s.cityScoutPrice(hit.cityId, 2) as { ok: boolean; amount: number };
++            assert.isTrue(shown.ok && shown.amount === tiers()[1].cost, '牌價仍是 60（amount 不變）');
++            const calls: number[] = [];
++            const r = await purchaseCityScout(scoutPort(s, calls), hit.cityId, 2) as { ok: boolean; count: number };
++            assert.isTrue(r.ok && r.count === 1, '中級打探成功，第 1 次');
++            assert.equals(JSON.stringify([tiers()[0].cost]), JSON.stringify(calls), '實扣最低檔價 25（只扣一次）');
++            assert.equals(500 - tiers()[0].cost, s.silverLedger.silverBalance(), '餘額只少 25');
++            const memo = s.intelMemo.get(`${s.nextSeasonIndex}|${hit.nationId}`);
++            assert.equals(RUMOR(), memo?.tierId ?? '', '情報記成最低檔 rumor');
++            assert.equals(RUMOR(), (memo?.report as { tierId?: string } | undefined)?.tierId ?? '', '報告的檔位也是 rumor');
++        });
++    });
++
++    suite.test('A 反例：中級買到方向（非 moving）→ 照牌價 60 收，記成 scout', async () => {
++        await withFlag(true, async () => {
++            const s = await startSession();
++            setSilver(s, 500);
++            const hit = cityWithScoutDirection(s, 'other');
++            assert.isTrue(!!hit, '本局有一座城的中級報告不是 moving');
++            if (!hit) return;
++            const calls: number[] = [];
++            assert.isTrue((await purchaseCityScout(scoutPort(s, calls), hit.cityId, 2) as { ok: boolean }).ok, '中級打探成功');
++            assert.equals(JSON.stringify([tiers()[1].cost]), JSON.stringify(calls), '扣牌價 60');
++            assert.equals(SCOUT(), s.intelMemo.get(`${s.nextSeasonIndex}|${hit.nationId}`)?.tierId ?? '', '記成 scout');
++        });
++    });
++
++    suite.test('A 只限中級：moving 的城買 1 檔仍扣 25、買 3 檔仍扣 120', async () => {
++        await withFlag(true, async () => {
++            const s = await startSession();
++            setSilver(s, 500);
++            const hit = cityWithScoutDirection(s, 'moving');
++            assert.isTrue(!!hit, '本局有 moving 的城');
++            if (!hit) return;
++            const calls: number[] = [];
++            assert.isTrue((await purchaseCityScout(scoutPort(s, calls), hit.cityId, 3) as { ok: boolean }).ok, '3 檔打探成功');
++            assert.equals(JSON.stringify([tiers()[2].cost]), JSON.stringify(calls), '3 檔扣 120，不套用中級規則');
++            assert.equals(SPY(), s.intelMemo.get(`${s.nextSeasonIndex}|${hit.nationId}`)?.tierId ?? '', '3 檔記成 spy');
++        });
++    });
++
++    /* ── B：沒新內容不收 ── */
++
++    suite.test('B：同城已買過，再買較低檔（持有 ≥ 所買）→ nothing_new，不扣、不記次數', async () => {
++        await withFlag(true, async () => {
++            const s = await startSession();
++            setSilver(s, 500);
++            const { cityId } = cityOwnersOf(s)[0];
++            assert.isTrue((await purchaseCityScout(scoutPort(s, []), cityId, 2) as { ok: boolean }).ok, '先買 2 檔');
++            const before = s.silverLedger.silverBalance();
++            const calls: number[] = [];
++            const r = await purchaseCityScout(scoutPort(s, calls), cityId, 1) as { ok: boolean; reasonKey: string };
++            assert.equals('city.scout.nothing_new', r.reasonKey, '再買 1 檔：nothing_new');
++            assert.equals(0, calls.length, '不試扣');
++            assert.equals(before, s.silverLedger.silverBalance(), '餘額不變');
++            assert.equals(1, s.cityScoutCount(cityId), '次數不增');
++            assert.equals('city.scout.nothing_new', (s.cityScoutPrice(cityId, 1) as { reasonKey: string }).reasonKey, 'price 與購買同一判斷');
++            assert.equals('city.scout.nothing_new', (s.scoutCity(cityId, 1) as { reasonKey: string }).reasonKey, 'scoutCity 同樣擋下');
++        });
++    });
++
++    suite.test('B：同城已打探，城主已滅亡（無城主勢力）→ 再買 nothing_new', async () => {
++        await withFlag(true, async () => {
++            const s = await startSession();
++            setSilver(s, 500);
++            const { cityId, nationId } = cityOwnersOf(s)[0];
++            assert.isTrue((await purchaseCityScout(scoutPort(s, []), cityId, 1) as { ok: boolean }).ok, '先買 1 檔');
++            markFallen(s, nationId);
++            const calls: number[] = [];
++            const r = await purchaseCityScout(scoutPort(s, calls), cityId, 1) as { reasonKey: string };
++            assert.equals('city.scout.nothing_new', r.reasonKey, '無主、已打探過：nothing_new');
++            assert.equals(0, calls.length, '不扣錢');
++            assert.equals(1, s.cityScoutCount(cityId), '次數不增');
++        });
++    });
++
++    suite.test('B：上季打探過的無主城，換季後再買仍 nothing_new（打探過跨季記住，不扣、不記）', async () => {
++        await withFlag(true, async () => {
++            const s = await startSession();
++            setSilver(s, 500);
++            const { cityId, nationId } = cityOwnersOf(s)[0];
++            assert.isTrue((await purchaseCityScout(scoutPort(s, []), cityId, 1) as { ok: boolean }).ok, '上季先買 1 檔');
++            markFallen(s, nationId);
++            const sess = s as unknown as { _saveExtra: { cityExtra?: CityExtra } };
++            sess._saveExtra = { ...sess._saveExtra, cityExtra: clearScouts(sess._saveExtra.cityExtra ?? {}) };
++            assert.equals(0, s.cityScoutCount(cityId), '換季：本季次數歸 0');
++            const before = s.silverLedger.silverBalance();
++            const calls: number[] = [];
++            const r = await purchaseCityScout(scoutPort(s, calls), cityId, 1) as { reasonKey?: string };
++            assert.equals('city.scout.nothing_new', r.reasonKey ?? '', '換季後無主城：nothing_new');
++            assert.equals(0, calls.length, '不試扣');
++            assert.equals(before, s.silverLedger.silverBalance(), '餘額不變');
++            assert.equals(0, s.cityScoutCount(cityId), '次數不記');
++        });
++    });
++
++    suite.test('B：沒打探過的城照舊收（同國已持有較高檔，只收牌價差額，不擋）', async () => {
++        await withFlag(true, async () => {
++            const s = await startSession();
++            setSilver(s, 500);
++            const pair = (() => {
++                const owned = cityOwnersOf(s);
++                for (const a of owned) {
++                    const b = owned.find((o) => o.nationId === a.nationId && o.cityId !== a.cityId);
++                    if (b) return [a, b] as const;
++                }
++                return null;
++            })();
++            assert.isTrue(pair !== null, '有兩座同一國的城');
++            if (!pair) return;
++            const [a, b] = pair;
++            assert.isTrue((await purchaseCityScout(scoutPort(s, []), a.cityId, 3) as { ok: boolean }).ok, '先買 3 檔');
++            const calls: number[] = [];
++            const r = await purchaseCityScout(scoutPort(s, calls), b.cityId, 1) as { ok: boolean };
++            assert.isTrue(r.ok, '未打探的城 1 檔照舊可買');
++            assert.equals(JSON.stringify([tiers()[0].cost]), JSON.stringify(calls), '扣 max(25, 25−120) = 25');
++            assert.equals(1, s.cityScoutCount(b.cityId), 'b 次數 +1');
++        });
++    });
++
++    suite.test('B：已打探過、持有較低檔，新報告沒比持有多（!addsIntel）→ nothing_new；有多才收差額', async () => {
++        await withFlag(true, async () => {
++            const s = await startSession();
++            setSilver(s, 500);
++            const { cityId, nationId } = cityOwnersOf(s)[0];
++            assert.isTrue((await purchaseCityScout(scoutPort(s, []), cityId, 1) as { ok: boolean }).ok, '先買 1 檔（持有 rumor）');
++            const held = s.intelMemo.get(`${s.nextSeasonIndex}|${nationId}`);
++            const next = reportOf(s, nationId, SCOUT());
++            assert.isTrue(!!held && !!next, '有持有報告與新報告');
++            if (!held || !next) return;
++            const price = s.cityScoutPrice(cityId, 2) as { ok: boolean; amount?: number; reasonKey?: string };
++            if (addsIntel(held.report, next)) {
++                assert.isTrue(price.ok && price.amount === tiers()[1].cost - tiers()[0].cost, '新報告有多：收差額 35');
++            } else {
++                assert.equals('city.scout.nothing_new', price.reasonKey ?? '', '新報告沒多：nothing_new');
++                const calls: number[] = [];
++                assert.equals('city.scout.nothing_new', (await purchaseCityScout(scoutPort(s, calls), cityId, 2) as { reasonKey: string }).reasonKey, '購買同樣擋下');
++                assert.equals(0, calls.length, '不扣錢');
++            }
++        });
++    });
++
++    return suite;
++}
+diff --git a/tests/CityScoutTier.test.ts b/tests/CityScoutTier.test.ts
+index c950391e..14b9cea0 100644
+--- a/tests/CityScoutTier.test.ts
++++ b/tests/CityScoutTier.test.ts
+@@ -10,7 +10,7 @@ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStora
+ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
+ import { cityTributeCatalog } from '../assets/scripts/core/systems/CityTribute';
+-import { clearScouts } from '../assets/scripts/core/systems/CityExtraSave';
++import { clearScouts, countScout } from '../assets/scripts/core/systems/CityExtraSave';
+ import type { CityExtra } from '../assets/scripts/core/storage/SaveExtraFields';
+ import { buyIntel, listIntelTiers, type IntelReport } from '../assets/scripts/core/systems/IntelService';
+ import { worldTableView } from '../assets/scripts/core/world/CityStartOwners';
+@@ -225,7 +225,13 @@ export function createCityScoutTierSuite(): TestSuite {
+             const s = await startSession();
+             const { cityId, nationId } = cityOwnersOf(s)[0];
+             setSilver(s, 500);
+-            for (const level of [1, 2, 3]) assert.isTrue((await purchaseCityScout(scoutPort(s, []), cityId, level) as { ok: boolean }).ok, `第 ${level} 次成功`);
++            // 同城連買要有新內容才收（見 CityScoutProtection）：第 1 次買 3 檔，之後次數直接記到 3（同 recordCityScout 的寫法）
++            assert.isTrue((await purchaseCityScout(scoutPort(s, []), cityId, 3) as { ok: boolean }).ok, '第 1 次成功（3 檔）');
++            const sess0 = s as unknown as { _saveExtra: { cityExtra?: CityExtra } };
++            for (let i = 0; i < 2; i++) {
++                const c = countScout(sess0._saveExtra.cityExtra ?? {}, cityId);
++                sess0._saveExtra = { ...sess0._saveExtra, cityExtra: c.extra };
++            }
+             const calls: number[] = [];
+             const before = s.silverLedger.silverBalance();
+             assert.equals('city.scout.limit', (await purchaseCityScout(scoutPort(s, calls), cityId, 3) as { reasonKey: string }).reasonKey, '第 4 次：已達上限');
+@@ -245,16 +251,21 @@ export function createCityScoutTierSuite(): TestSuite {
+     suite.test('存檔往返：次數與城主情報都保留（同一欄位，不新增欄位）', async () => {
+         await withFlag(true, async () => {
+             const s = await startSession();
+-            const { cityId, nationId } = cityOwnersOf(s)[0];
++            const owned = cityOwnersOf(s);
++            const { cityId, nationId } = owned[0];
++            const other = owned.find((o) => o.nationId !== nationId)!;
+             setSilver(s, 300);
+             await purchaseCityScout(scoutPort(s, []), cityId, 2);
+-            await purchaseCityScout(scoutPort(s, []), cityId, 3);
++            await purchaseCityScout(scoutPort(s, []), other.cityId, 3);
+             const saved = roundTrip(s.createSnapshot(new Date(0)));
+             const again = makeSession(new MemoryStorageAdapter());
+             await again.applySnapshot(saved);
+-            assert.equals(2, again.cityScoutCount(cityId), '次數保留');
++            assert.equals(1, again.cityScoutCount(cityId), '次數保留');
++            assert.equals(1, again.cityScoutCount(other.cityId), '另一城次數保留');
+             const key = `${again.nextSeasonIndex}|${nationId}`;
+             assert.equals(JSON.stringify(s.intelMemo.get(key)), JSON.stringify(again.intelMemo.get(key)), '城主情報保留');
++            const key2 = `${again.nextSeasonIndex}|${other.nationId}`;
++            assert.equals(JSON.stringify(s.intelMemo.get(key2)), JSON.stringify(again.intelMemo.get(key2)), '另一國城主情報保留');
+             const sess = again as unknown as { _saveExtra: { cityExtra?: CityExtra } };
+             sess._saveExtra = { ...sess._saveExtra, cityExtra: clearScouts(sess._saveExtra.cityExtra ?? {}) };
+             assert.equals(0, again.cityScoutCount(cityId), '換季次數歸 0');

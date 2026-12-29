@@ -1,0 +1,107 @@
+diff --git a/assets/scripts/ui/coreux/IntelPurchaseModel.ts b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+index 80f1bc62..c8d1fcda 100644
+--- a/assets/scripts/ui/coreux/IntelPurchaseModel.ts
++++ b/assets/scripts/ui/coreux/IntelPurchaseModel.ts
+@@ -107,15 +107,25 @@ export function canPlant(port: IntelShopPort, nations: readonly NationState[], n
+     return !!plant(port, nations, nationId, () => 1);
+ }
+ 
++/** 假消息扣款中：同一本 planted、同一季同一家不收第二次（鍵＝季|勢力） */
++const plantingBusy = new WeakMap<object, Set<string>>();
++
+ export async function plantRumor(port: IntelShopPort, nations: readonly NationState[], nationId: string): Promise<'ok' | 'no_silver' | 'unavailable'> {
+     if (!canPlant(port, nations, nationId)) return 'unavailable';
++    const planted = port.falseIntel!.planted;
++    const key = `${port.nextSeason()}|${nationId}`;
++    const busy = plantingBusy.get(planted) ?? new Set<string>();
++    plantingBusy.set(planted, busy);
++    if (busy.has(key)) return 'unavailable';
++    busy.add(key);
+     const release = port.hold?.();
+     try {
+         if (!(await port.pay(FALSE_INTEL_TUNING.cost))) return 'no_silver';
+         const result = plant(port, nations, nationId, port.falseIntel!.random);
+-        if (result) port.falseIntel!.planted.set(nationId, result);
++        if (result) planted.set(nationId, result);
+         return 'ok';
+     } finally {
++        busy.delete(key);
+         await release?.();
+     }
+ }
+diff --git a/tests/PlantRumorBusy.test.ts b/tests/PlantRumorBusy.test.ts
+new file mode 100644
+index 00000000..bc1bb262
+--- /dev/null
++++ b/tests/PlantRumorBusy.test.ts
+@@ -0,0 +1,70 @@
++/**
++ * 放假消息「扣款中」防重：扣款還沒回來時再按同一家，不再扣第二次、不放第二筆；扣款結束（含扣不到）後可再試。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { normalizeWorldStageSave } from '../assets/scripts/core/systems/WorldStageDirector';
++import { plantRumor, FALSE_INTEL_TUNING, type IntelShopPort } from '../assets/scripts/ui/coreux/IntelPurchaseModel';
++
++const nations = createRivalWorld().nations;
++
++function deferred(): { promise: Promise<boolean>; resolve: (ok: boolean) => void } {
++    let resolve!: (ok: boolean) => void;
++    const promise = new Promise<boolean>((r) => { resolve = r; });
++    return { promise, resolve };
++}
++
++/** pay 用可控 Promise：每呼叫一次就記一筆，由測試決定何時回來 */
++function rig() {
++    const paid: number[] = [];
++    const gates: Array<{ resolve: (ok: boolean) => void }> = [];
++    const value: IntelShopPort = {
++        tr: (_key, zhTW, ...args) => args.reduce((s, a, i) => s.replace(`{${i}}`, a), zhTW),
++        bought: new Map(),
++        silver: async () => 9999,
++        pay: (amount) => {
++            const gate = deferred();
++            gates.push(gate);
++            return gate.promise.then((ok) => { if (ok) paid.push(amount); return ok; });
++        },
++        save: () => normalizeWorldStageSave(undefined),
++        nextSeason: () => 5,
++        locale: () => 'zh-TW',
++        falseIntel: { unlocks: () => ['false_intel_channel'], planted: new Map(), random: () => 0 },
++    };
++    return { value, paid, gates };
++}
++
++export function createPlantRumorBusySuite(): TestSuite {
++    const suite = new TestSuite('PlantRumorBusy（假消息扣款中防重）');
++
++    suite.test('扣款還沒回來時再按同一家：只扣一次、只放一筆、第二次回 unavailable', async () => {
++        const r = rig();
++        const first = plantRumor(r.value, nations, 'wu');
++        const second = plantRumor(r.value, nations, 'wu');
++        const payCalls = r.gates.length;
++        // 先全部放行，避免修前版本卡住；斷言在後面
++        for (const g of r.gates) g.resolve(true);
++        const [a, b] = await Promise.all([first, second]);
++        assert.equals(1, payCalls, '扣款中再按同一家，又去扣了一次');
++        assert.equals('ok', a, '第一次應成功');
++        assert.equals('unavailable', b, '第二次應回 unavailable');
++        assert.equals(String(FALSE_INTEL_TUNING.cost), r.paid.join(), '只應扣一次');
++        assert.equals(1, r.value.falseIntel!.planted.size, '只應放一筆');
++    });
++
++    suite.test('第一次扣款失敗（no_silver）結束後可再試', async () => {
++        const r = rig();
++        const first = plantRumor(r.value, nations, 'wu');
++        r.gates[0].resolve(false);
++        assert.equals('no_silver', await first);
++        const again = plantRumor(r.value, nations, 'wu');
++        assert.equals(2, r.gates.length, '扣款失敗後再試應該要再扣一次');
++        r.gates[1].resolve(true);
++        assert.equals('ok', await again);
++        assert.equals(String(FALSE_INTEL_TUNING.cost), r.paid.join());
++        assert.equals(1, r.value.falseIntel!.planted.size);
++    });
++
++    return suite;
++}

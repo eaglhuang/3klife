@@ -1,0 +1,82 @@
+diff --git a/assets/scripts/ui/coreux/IntelShopPopups.ts b/assets/scripts/ui/coreux/IntelShopPopups.ts
+index 3c2f9030..c69a93d0 100644
+--- a/assets/scripts/ui/coreux/IntelShopPopups.ts
++++ b/assets/scripts/ui/coreux/IntelShopPopups.ts
+@@ -108,8 +108,8 @@ function pickNext(parent: Node, title: UiText, body: UiText, actions: readonly I
+ /** 放假消息前的說明：花費與兩種下場的倍率都從資料檔帶入 */
+ export function falseIntelBody(leaderName: string): UiText {
+     return {
+-        key: 'ui.intel.false_body_factor',
+-        zhTW: '花 {0} 銀兩放消息給{1}。信了，下一季衝著你的壞事落空，你下次打他時敵方戰力 ×{2}；被識破則 ×{3}。',
++        key: 'ui.intel.false_body_command',
++        zhTW: '花 {0} 銀兩放消息給{1}。信了，下一季衝著你的壞事落空，你下次打他時敵方戰力 ×{2}；被識破則 ×{3}。親自指揮時敵方戰力不受影響。',
+         args: [String(FALSE_INTEL_TUNING.cost), leaderName, String(rumorEnemyFactorOf(true)), String(rumorEnemyFactorOf(false))],
+     };
+ }
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+index b91a8cf7..1c7bb730 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+@@ -151,7 +151,7 @@ export function campaignBriefing(session: Pick<GameSession, 'intelMemo' | 'nextS
+     const believed = session.rumorAftermathOf(nationId);
+     // 畫面只有一行：假消息的下場（影響這次出征）排前面
+     return [
+-        ...(believed === undefined ? [] : [believed ? tr('ui.campaign.rumor_believed', '他們信了假消息，防備鬆了。') : tr('ui.campaign.rumor_exposed', '他們識破假消息，嚴陣以待。')]),
++        ...(believed === undefined ? [] : [believed ? tr('ui.campaign.rumor_believed_auto', '他們信了假消息，防備鬆了（親自指揮不受影響）。') : tr('ui.campaign.rumor_exposed_auto', '他們識破假消息，嚴陣以待（親自指揮不受影響）。')]),
+         ...(heard.length ? [tr('ui.campaign.intel', '探子：{0}', heard.join('、'))] : []),
+     ];
+ }
+diff --git a/i18n-requests/rumor-command-note.json b/i18n-requests/rumor-command-note.json
+new file mode 100644
+index 00000000..40c9fb72
+--- /dev/null
++++ b/i18n-requests/rumor-command-note.json
+@@ -0,0 +1,27 @@
++{
++  "task": "rumor-command-note",
++  "note": "假消息只影響自動結算，親自指揮不受影響：說明與出征提示加註",
++  "requests": [
++    {
++      "key": "ui.intel.false_body_command",
++      "zhTW": "花 {0} 銀兩放消息給{1}。信了，下一季衝著你的壞事落空，你下次打他時敵方戰力 ×{2}；被識破則 ×{3}。親自指揮時敵方戰力不受影響。",
++      "screen": "lobby",
++      "maxWidth": 90,
++      "note": "假消息說明（親自指揮不受影響）"
++    },
++    {
++      "key": "ui.campaign.rumor_believed_auto",
++      "zhTW": "他們信了假消息，防備鬆了（親自指揮不受影響）。",
++      "screen": "lobby",
++      "maxWidth": 40,
++      "note": "出征提示（親自指揮不受影響）"
++    },
++    {
++      "key": "ui.campaign.rumor_exposed_auto",
++      "zhTW": "他們識破假消息，嚴陣以待（親自指揮不受影響）。",
++      "screen": "lobby",
++      "maxWidth": 40,
++      "note": "出征提示（親自指揮不受影響）"
++    }
++  ]
++}
+diff --git a/tests/IntelLoop.test.ts b/tests/IntelLoop.test.ts
+index 98a3bd7c..8a685e99 100644
+--- a/tests/IntelLoop.test.ts
++++ b/tests/IntelLoop.test.ts
+@@ -255,11 +255,15 @@ function pinSili(session: GameSession): void {
+         assert.equals(1, rumorEnemyFactorOf(undefined));
+         const body = falseIntelBody('曹操') as { args: string[] };
+         assert.equals([RUMOR_TUNING.cost, '曹操', rumorEnemyFactorOf(true), rumorEnemyFactorOf(false)].join(), body.args.join());
++        assert.equals('ui.intel.false_body_command', (falseIntelBody('曹操') as { key: string }).key);
++        assert.isTrue((falseIntelBody('曹操') as { zhTW: string }).zhTW.includes('親自指揮時敵方戰力不受影響。'));
+     });
+ 
+     suite.test('征伐畫面寫得出情報與假消息下場，各尺寸不出界', () => {
+         const lines = campaignBriefing({ nextSeasonIndex: 5, rumorAftermathOf: () => true, intelMemo: new Map([['5|wei', { tierId: 'scout', own: ['第5季', '怕是要找你的麻煩'], lines: [], report: { nationId: 'wei', season: 5, tierId: 'scout', reliable: true, direction: 'hostile' as const } }]]) }, 'wei', tr);
+-        assert.equals('他們信了假消息，防備鬆了。|探子：怕是要找你的麻煩', lines.join('|'));
++        assert.equals('他們信了假消息，防備鬆了（親自指揮不受影響）。|探子：怕是要找你的麻煩', lines.join('|'));
++        const exposed = campaignBriefing({ nextSeasonIndex: 5, rumorAftermathOf: () => false, intelMemo: new Map() }, 'wei', tr);
++        assert.equals('他們識破假消息，嚴陣以待（親自指揮不受影響）。', exposed.join('|'));
+         const t = rivalText();
+         for (const size of UX_TEST_SIZES) {
+             const board = campaignBoard(size.w, size.h, { nations: createRivalWorld().nations, leader: (id: string) => ({ id, name: '曹操' }), selected: 'wei', scroll: 0, gold: 100, squad: [{ id: 'a', name: '甲', str: 50, int: 50, lea: 50 }], left: 2, wanted: null, confirming: false, note: '', briefing: lines }, t, size.insets);
