@@ -38,6 +38,9 @@ export const GUEST_WINE_TEXT = '對方未滿 18 歲，不能喝酒。';
 /** 試用券招募被擋（未成年／年齡不明）時的提示：走 i18n 申請檔 PROG-v67-minor-mercenary.json */
 export const MERCENARY_UNDERAGE_KEY = 'ui.adult.mercenary_underage';
 export const MERCENARY_UNDERAGE_TEXT = '未滿 18 歲，不能招為傭兵。';
+/** 已故武將不能再招為傭兵（試用招募被擋的原因） */
+export const MERCENARY_DEAD_KEY = 'ui.mercenary.dead';
+export const MERCENARY_DEAD_TEXT = '已故的武將不能再招為傭兵。';
 export const HOUSEHOLD_BREED_KEY = 'ui.adult.household_breed';
 export const HOUSEHOLD_BREED_TEXT = '當家未滿 18 歲，還不能結緣生子';
 

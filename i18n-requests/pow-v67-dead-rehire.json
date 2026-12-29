@@ -1,0 +1,6 @@
+{
+  "task": "pow-v67-dead-rehire",
+  "requests": [
+    { "key": "ui.mercenary.dead", "zhTW": "已故的武將不能再招為傭兵。", "screen": "mercenary", "maxWidth": 16, "note": "使用者未看過。Toast when trial hire is refused because the general has died." }
+  ]
+}
