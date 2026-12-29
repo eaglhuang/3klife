@@ -1,0 +1,395 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 24f5d25dc..be0114f22 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -26,6 +26,7 @@ import { canBecomeLiveTutor, type LiveTutorSubject, LIVE_TUTOR_OFFICE_ID } from
+ import { cityCanFall, citiesLostInSave, lostCitiesTo, type SavedCityLoss, seasonsUntilFall, siegeCityFallOn, siegeLossRule } from '../systems/PlayerSiegeLoss';
+ import type { CityLost, PlayerSiege } from '../systems/SiegeText';
+ import { hegemonNews, NO_HEGEMON_NEWS, type HegemonNewsData } from '../systems/HegemonNews';
++import { clearSiegeLostSeen, siegeLostSeenStore } from '../world/WarShowSeen';
+ import geo from '../../../resources/data/world-geo.v1.json';
+ import lordBrainRules from '../../../resources/data/lord-brain.v1.json';
+ import { applyEraShiftByCities, eraChaosOn, type EraShiftResult } from '../systems/EraShiftByCities';
+@@ -458,7 +459,8 @@ import { buildGovernorSnapshot, type GovernorSnapshot } from '../systems/Governo
+ import { defenseOutcomeOf } from '../systems/DefenseBattle';
+ import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
+ import { lordDefenseFoodLoss, lordDefenseLines, pendingPlayerDefense, withQaLordWar, type LordDefenseResult, type LordWarBattle } from '../systems/LordWarDefense';
+-import { newLordAttackLogInputs } from '../world/LordAttackNotice';
++import { clearLordAttackNoticeSeen, lordAttackNoticeStore, newLordAttackLogInputs } from '../world/LordAttackNotice';
++import { clearAttackAlerts } from '../systems/LobbyAttackAlert';
+ import { isYearEndDefenseDue } from '../systems/YearEndDefense';
+ import { advancePopulation, applyOutingMoraleToEconomy, applyPopulationRout, clampMorale, commerceGoldBase, INITIAL_MORALE, INITIAL_POPULATION, MORALE_DELTA, normalizeCityEconomy, populationBonusAmount, populationCapOf, RELIEF_MISSION_TEMPLATE_ID, type CityEconomyState } from '../systems/CityEconomy';
+ import type { WorldCity } from '../../shared/lords/WorldTruth';
+@@ -5740,8 +5742,38 @@ export class GameSession implements AcademyRecordPort {
+         this._factorDictionary = mergeCustomFactors(this._baseFactorDictionary, custom);
+     }
+ 
+-        /** 開新局：時鐘與卡組歸零，名冊不動（由開場流程決定初始武將） */
++    /** 換局次數（開新局、讀別局才遞增；同一局重讀不變）：UI 用來判斷「這一局」，同一天換局也能重新歸檔 */
++    private _runSerial = 0;
++    public get runSerial(): number { return this._runSerial; }
++
++    /**
++     * 換局（開新局，或讀到別局的存檔）時清掉記憶體裡屬於上一局的暫存。只放不進存檔的東西；存檔內的欄位由各自的還原流程覆蓋。
++     * 同一局重讀不呼叫（呼叫端判斷 npcPlayerId）。_playerOriginId／_playerSeatId 不在此清：開局流程在 startNewGame 之前設定。
++     */
++    private _clearRunRuntime(): void {
++        this._runSerial += 1;
++        clearAttackAlerts();
++        this._rumorAftermath.clear();
++        this._rumorOutcomes = [];
++        this._pendingPartingClaims = [];
++        this._tallyNotices = [];
++        this._dualCardSettlements = [];
++        this._prisonerGearNotices = [];
++        this._tallyFoodDiscountArmed = false;
++        this._vacantLeadChecked = false;
++        this._recallAsked.clear();
++        this._streetEnergyRuntime = {};
++        this._cityTributeSnapshot = null;
++        this._hegemonNews = NO_HEGEMON_NEWS;
++        this._lastLifeBondBirths = [];
++        this._hallMapSavedOwners = {};
++        this._victoryEpiphanyClan = null;
++        this._victoryEpiphanyAskedKey = null;
++    }
++
++    /** 開新局：時鐘與卡組歸零，名冊不動（由開場流程決定初始武將） */
+     public startNewGame(seed: number = Math.floor(Math.random() * 4294967296)): void {
++        this._clearRunRuntime();
+         this._unificationSeen = false;
+         this._seeded = new SeededRandom(seed);
+         this._preLifespanRoster = null;
+@@ -5972,6 +6004,9 @@ export class GameSession implements AcademyRecordPort {
+         this._worldEvents = createWorldEventQueue();
+         this._pendingAlly = null;
+         this._allyDroppedNotice = null;
++        // 同種子開新局會撞同一個 clanUuid：丟城「看過」紀錄要跟著清掉，新局才會再跳
++        clearSiegeLostSeen(siegeLostSeenStore(), this.clanUuid);
++        clearLordAttackNoticeSeen(lordAttackNoticeStore(), this.clanUuid);
+     }
+ 
+     /**
+@@ -15017,6 +15052,8 @@ export class GameSession implements AcademyRecordPort {
+         const prevNpcPlayerId = this._npcPlayerId;
+         const incomingNpcPlayerId = normalizeNpcPlayerId(snapshot.npcPlayerId);
+         const sameGame = incomingNpcPlayerId !== null && incomingNpcPlayerId === prevNpcPlayerId;
++        // 換了別局：上一局的記憶體暫存全部清掉；同一局重讀保留
++        if (!sameGame) this._clearRunRuntime();
+         // 套用到一半丟錯就一直維持「不可落盤」，下次讀檔成功才解除
+         this._applying += 1;
+         // 換了一份進度：上一份還沒結束的戰鬥結算不再壓存檔
+diff --git a/assets/scripts/core/systems/LobbyAttackAlert.ts b/assets/scripts/core/systems/LobbyAttackAlert.ts
+index 56a1c3712..aa9c4f8c4 100644
+--- a/assets/scripts/core/systems/LobbyAttackAlert.ts
++++ b/assets/scripts/core/systems/LobbyAttackAlert.ts
+@@ -33,6 +33,12 @@ export function dismissAttackNotice(): void {
+     notice = null;
+ }
+ 
++/** 換局（開新局／讀別局）：紅點與提示條整個清掉，不靠 clanUuid 過濾（同種子會撞） */
++export function clearAttackAlerts(): void {
++    pending = null;
++    notice = null;
++}
++
+ export const ATTACK_TOAST_KEY = 'lobby.rival.attack_toast';
+ 
+ /** 翻譯鍵還沒進主翻譯檔時用內建中文 */
+diff --git a/assets/scripts/core/world/LordAttackNotice.ts b/assets/scripts/core/world/LordAttackNotice.ts
+index 1f6471d7b..971ab4a37 100644
+--- a/assets/scripts/core/world/LordAttackNotice.ts
++++ b/assets/scripts/core/world/LordAttackNotice.ts
+@@ -9,6 +9,7 @@ import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
+ import type { WorldWar } from '../../shared/lords/WorldTruth';
+ import type { WorldEventInput } from '../systems/RivalWorldEvents';
+ import type { SeenStorage } from './WarShowSeen';
++import { defaultKeyValueStore } from '../api/remote/ServerLink';
+ 
+ const keyOf = (clanUuid: string): string => `ucuf.lord-attack.notice.${clanUuid}`;
+ 
+@@ -22,6 +23,23 @@ export function lordAttackNoticeSeen(storage: SeenStorage, clanUuid: string, sea
+     }
+ }
+ 
++/** 拿不到本機儲存時的記憶體後備（同一行程內有效） */
++const lordAttackMemory = new Map<string, string>();
++const lordAttackMemoryStore: SeenStorage = {
++    getItem: (k) => lordAttackMemory.get(k) ?? null,
++    setItem: (k, v) => { lordAttackMemory.set(k, v); },
++};
++
++/** 來攻提示的已跳過紀錄存放：本機儲存優先，拿不到才退回記憶體 */
++export function lordAttackNoticeStore(local: SeenStorage | null = defaultKeyValueStore()): SeenStorage {
++    return local ?? lordAttackMemoryStore;
++}
++
++/** 開新局：清掉這個 clanUuid 的來攻已跳過紀錄（同種子會撞同一個 clanUuid，不清就漏跳） */
++export function clearLordAttackNoticeSeen(storage: SeenStorage, clanUuid: string): void {
++    try { storage.setItem(keyOf(clanUuid), 'null'); } catch { /* 寫不進去就維持原樣 */ }
++}
++
+ /** 記下這一季已經跳過來攻提示；寫不進去就下次再跳 */
+ export function markLordAttackNoticeSeen(storage: SeenStorage, clanUuid: string, season: number): void {
+     try { storage.setItem(keyOf(clanUuid), JSON.stringify({ season })); } catch { /* 寫不進去就下次再跳 */ }
+diff --git a/assets/scripts/core/world/WarShowSeen.ts b/assets/scripts/core/world/WarShowSeen.ts
+index d4b723a98..5dda88940 100644
+--- a/assets/scripts/core/world/WarShowSeen.ts
++++ b/assets/scripts/core/world/WarShowSeen.ts
+@@ -4,6 +4,8 @@
+  * 同一個家族重開新局（季號比記過的小）就整份丟掉。
+  * Unity 對照：PlayerPrefs 上的一小份清單。
+  */
++import { defaultKeyValueStore } from '../api/remote/ServerLink';
++
+ export interface SeenStorage {
+     getItem(key: string): string | null;
+     setItem(key: string, value: string): void;
+@@ -47,6 +49,23 @@ export function markSiegeLostSeen(storage: SeenStorage, clanUuid: string, season
+     writeKeys(storage, siegeLostKeyOf(clanUuid), season, [...readKeys(storage, siegeLostKeyOf(clanUuid), season), ...keys], WAR_SHOW_SEEN_MAX);
+ }
+ 
++/** 丟城通知的記憶體後備（拿不到本機儲存時用；同一個行程內有效） */
++const siegeLostMemory = new Map<string, string>();
++const siegeLostMemoryStore: SeenStorage = {
++    getItem: (k) => siegeLostMemory.get(k) ?? null,
++    setItem: (k, v) => { siegeLostMemory.set(k, v); },
++};
++
++/** 丟城通知的已看紀錄存放：本機儲存優先，拿不到才退回記憶體 */
++export function siegeLostSeenStore(local: SeenStorage | null = defaultKeyValueStore()): SeenStorage {
++    return local ?? siegeLostMemoryStore;
++}
++
++/** 開新局：清掉這個 clanUuid 的丟城「看過」紀錄（同種子會撞同一個 clanUuid，不清就漏掉新局的通知） */
++export function clearSiegeLostSeen(storage: SeenStorage, clanUuid: string): void {
++    try { storage.setItem(siegeLostKeyOf(clanUuid), 'null'); } catch { /* 寫不進去就維持原樣 */ }
++}
++
+ /** 還沒看過的（保持原順序） */
+ export function unseenSiegeLost<T extends { readonly key: string }>(list: readonly T[], seen: ReadonlySet<string>): T[] {
+     return list.filter((c) => !seen.has(c.key));
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index a7cf5dc56..203a61bed 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -7,7 +7,7 @@ import { openUnification } from '../coreux/UnificationPage';
+ import { allyDroppedReportLines, siegeDefenseBody, siegeReportLines } from '../../core/systems/SiegeText';
+ import { siegeCityFallOn } from '../../core/systems/PlayerSiegeLoss';
+ import { openSiegeLost } from '../coreux/SiegeLostPopup';
+-import { loadSiegeLostSeen, markSiegeLostSeen, unseenSiegeLost } from '../../core/world/WarShowSeen';
++import { loadSiegeLostSeen, markSiegeLostSeen, siegeLostSeenStore, unseenSiegeLost } from '../../core/world/WarShowSeen';
+ import { cityTributeFlagged, cityTributeReportLines } from '../../core/systems/CityTribute';
+ import { rumorOutcomeLine } from '../../core/systems/RumorOutcome';
+ import { createSeasonMarkerFeed } from '../core/SeasonMarkerFeed';
+@@ -171,11 +171,9 @@ import { GeneralListComposite } from '../components/GeneralListComposite';
+ import { showConfirmModal } from '../components/ConfirmModal';
+ import { academyLobbyTips } from '../core/AcademyLobbyTip';
+ import { defaultKeyValueStore } from '../../core/api/remote/ServerLink';
+-import { lordAttackNoticeSeen, markLordAttackNoticeSeen } from '../../core/world/LordAttackNotice';
++import { lordAttackNoticeSeen, lordAttackNoticeStore, markLordAttackNoticeSeen } from '../../core/world/LordAttackNotice';
+ import type { SeenStorage } from '../../core/world/WarShowSeen';
+ 
+-const lordAttackMemory = new Map<string, string>();
+-const siegeLostMemory = new Map<string, string>();
+ import { reloadApp } from '../../core/services/SaveRestartRunner';
+ import { warnVolatileSaveOnce } from '../components/VolatileSaveNotice';
+ import { installSavePausedHint } from '../components/SavePausedHint';
+@@ -4797,8 +4795,10 @@ export class LobbyScene extends Component {
+         const d = new Date();
+         const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+         // 沒看完的日報每次戰後回大廳都還在：同一天只收一次信箱，玩家把紀要清掉後不再冒出來（只記在這次執行，不進存檔）
+-        if (quietDailyFiled === dateKey) return;
+-        quietDailyFiled = dateKey;
++        // 歸檔記號含換局次數：同一天換了局（開新局或讀別局）新局也要歸檔一次
++        const filedKey = `${session.runSerial}|${dateKey}`;
++        if (quietDailyFiled === filedKey) return;
++        quietDailyFiled = filedKey;
+         if (session.fileSeasonDigest([buildDailyDigestNote(session.gameTime.totalSeasonsElapsed, dateKey)]) === 0) return;
+         void session.save().catch(() => undefined);
+         this._mindPanel?.refresh();
+@@ -10404,12 +10404,12 @@ export class LobbyScene extends Component {
+ 
+     /** 來攻提示的已看紀錄：本機存放；拿不到本機儲存時退回記憶體（同 WorldWarShowLayer） */
+     private _lordAttackStore(): SeenStorage {
+-        return defaultKeyValueStore() ?? { getItem: (k) => lordAttackMemory.get(k) ?? null, setItem: (k, v) => { lordAttackMemory.set(k, v); } };
++        return lordAttackNoticeStore();
+     }
+ 
+     /** 丟城通知的已看紀錄：本機存放；拿不到本機儲存時退回記憶體（同來攻提示） */
+     private _siegeLostStore(): SeenStorage {
+-        return defaultKeyValueStore() ?? { getItem: (k) => siegeLostMemory.get(k) ?? null, setItem: (k, v) => { siegeLostMemory.set(k, v); } };
++        return siegeLostSeenStore();
+     }
+ 
+     /** 大廳進場補彈：存檔裡最近一季丟的、還沒看過的，出一次並標記；別的窗還在跑就留到下次進場 */
+diff --git a/tests/NewGameCarryOver.test.ts b/tests/NewGameCarryOver.test.ts
+new file mode 100644
+index 000000000..069d480a2
+--- /dev/null
++++ b/tests/NewGameCarryOver.test.ts
+@@ -0,0 +1,164 @@
++/* eslint-disable @typescript-eslint/no-explicit-any */
++/**
++ * NewGameCarryOver.test.ts — 開新局（startNewGame）與讀另一份存檔（applySnapshot）不得帶過上一局的記憶體暫存。
++ * 同一局重讀（npcPlayerId 相同）保留記憶體，不在此套件的範圍。丟城「看過」紀錄隨開新局清掉（同種子 clanUuid 會撞）。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { NO_HEGEMON_NEWS } from '../assets/scripts/core/systems/HegemonNews';
++import { loadSiegeLostSeen, markSiegeLostSeen, siegeLostSeenStore } from '../assets/scripts/core/world/WarShowSeen';
++import { attackNoticeLines, noteSeasonAttacks, unseenAttackCount } from '../assets/scripts/core/systems/LobbyAttackAlert';
++import { lordAttackNoticeSeen, lordAttackNoticeStore, markLordAttackNoticeSeen } from '../assets/scripts/core/world/LordAttackNotice';
++
++type Loose = Record<string, any>;
++
++/** 模擬上一局玩到一半：把每個會帶過去的暫存都塞上非預設值 */
++function dirtyOldGame(session: GameSession): void {
++    const raw = session as unknown as Loose;
++    (raw._rumorAftermath as Map<string, unknown>).set('wei', { nationId: 'wei', season: 0, believed: true });
++    raw._rumorOutcomes = [{ nationId: 'wei', believed: true, foiled: [], followup: 'lapsed' }];
++    raw._pendingPartingClaims = [{ bundleId: 'old-bundle', grantKey: 'old-key', source: {} }];
++    raw._tallyNotices = [{ key: 'old.notice', args: [] }];
++    raw._dualCardSettlements = [{}];
++    raw._tallyFoodDiscountArmed = true;
++    raw._vacantLeadChecked = true;
++    (raw._recallAsked as Map<string, number>).set('old-general', 0);
++    raw._hallMapSavedOwners = { 'old-city': 'wei' };
++    raw._hegemonNews = { rises: [{ old: true }], destroyed: [] };
++    raw._cityTributeSnapshot = { season: 0, outlook: {}, line: {} };
++    raw._lastLifeBondBirths = [{ old: true }];
++    raw._prisonerGearNotices = [{ old: true }];
++    raw._victoryEpiphanyClan = session.clanUuid;
++    raw._victoryEpiphanyAskedKey = `${session.clanUuid}|0`;
++    session.setStreetEnergyRuntime({ 'old-general': 3 });
++}
++
++/** 上一局的暫存全部應該已經不見 */
++function assertCarryOverGone(session: GameSession, label: string): void {
++    const raw = session as unknown as Loose;
++    assert.equals(undefined, session.rumorAftermathOf('wei'), `${label}：假消息結算`);
++    assert.equals(0, (raw._rumorOutcomes as unknown[]).length, `${label}：謠言結果列`);
++    assert.equals(0, (raw._pendingPartingClaims as unknown[]).length, `${label}：待領離隊禮`);
++    assert.equals(0, session.consumeTallyNotices().length, `${label}：虎符提示`);
++    assert.equals(0, session.consumeDualCardSettlements().length, `${label}：雙卡結算`);
++    assert.equals(false, session.tallyFoodDiscountArmed, `${label}：缺糧折扣`);
++    assert.equals(false, raw._vacantLeadChecked, `${label}：缺主將檢查旗標`);
++    assert.equals(0, (raw._recallAsked as Map<string, number>).size, `${label}：勸上陣紀錄`);
++    assert.equals(JSON.stringify(NO_HEGEMON_NEWS), JSON.stringify(session.peekHegemonNews()), `${label}：天下大事`);
++    assert.equals(null, session.cityTributeSnapshot, `${label}：城池上繳快照`);
++    assert.equals(0, session.lastLifeBondBirths.length, `${label}：子嗣泡泡`);
++    assert.equals(0, session.consumePrisonerGearNotices().length, `${label}：俘虜裝備通知`);
++    assert.equals(false, session.victoryEpiphanyDue, `${label}：頓悟小卡`);
++    assert.equals(null, raw._victoryEpiphanyAskedKey, `${label}：頓悟已問過的鍵`);
++    assert.equals(0, Object.keys(session.streetEnergyRuntime).length, `${label}：街頭精力`);
++}
++
++export function createNewGameCarryOverSuite(): TestSuite {
++    const suite = new TestSuite('NewGameCarryOver (開新局／讀另一份存檔不帶上一局暫存)');
++
++    suite.test('開新局：上一局的暫存全部清掉', () => {
++        const session = new GameSession(4);
++        dirtyOldGame(session);
++        session.startNewGame(4);
++        assertCarryOverGone(session, '開新局');
++    });
++
++    suite.test('開新局：同種子（同 clanUuid）的頓悟與已問過鍵不可撞到新局', () => {
++        const session = new GameSession(11);
++        dirtyOldGame(session);
++        const raw = session as unknown as Loose;
++        assert.equals(session.clanUuid, raw._victoryEpiphanyClan, '前置：舊局頓悟綁在同一個 clanUuid');
++        session.startNewGame(11);
++        assert.equals(false, session.victoryEpiphanyDue, '同種子開新局不可把舊局頓悟露出來');
++        assert.equals(null, raw._victoryEpiphanyAskedKey, '同種子開新局不可沿用已問過的季');
++    });
++
++    suite.test('讀另一份存檔（applySnapshot，npcPlayerId 不同）：上一局的暫存全部清掉', async () => {
++        const session = new GameSession(4);
++        dirtyOldGame(session);
++        const other = new GameSession(999);
++        const snapshot = { ...other.createSnapshot(), npcPlayerId: 'npc-other-save' };
++        await session.applySnapshot(snapshot as any);
++        assertCarryOverGone(session, '讀另一份存檔');
++    });
++
++    suite.test('CloudSaveSync 取代（直接 applySnapshot）：同樣不帶上一局', async () => {
++        const session = new GameSession(5);
++        dirtyOldGame(session);
++        const cloud = new GameSession(6);
++        await session.applySnapshot(cloud.createSnapshot() as any);
++        assertCarryOverGone(session, '雲端取代');
++    });
++
++    suite.test('同一局重讀（npcPlayerId 相同）：不清記憶體（既有行為保留）', async () => {
++        const session = new GameSession(7);
++        dirtyOldGame(session);
++        await session.applySnapshot(session.createSnapshot() as any);
++        const raw = session as unknown as Loose;
++        assert.equals(session.clanUuid, raw._victoryEpiphanyClan, '同一局的頓悟提議要留著');
++        assert.isTrue(raw._vacantLeadChecked === true, '同一局的缺主將旗標要留著');
++    });
++
++    suite.test('開新局：丟城「看過」紀錄（同 clanUuid）清掉，新局同 key 是未看', () => {
++        const session = new GameSession(21);
++        session.startNewGame(21);
++        const store = siegeLostSeenStore();
++        const season = session.gameTime.totalSeasonsElapsed;
++        markSiegeLostSeen(store, session.clanUuid, season, ['wei|c1|siege']);
++        assert.isTrue(loadSiegeLostSeen(store, session.clanUuid, season).has('wei|c1|siege'), '前置：舊局已標記看過');
++        session.startNewGame(21);
++        assert.isFalse(loadSiegeLostSeen(store, session.clanUuid, session.gameTime.totalSeasonsElapsed).has('wei|c1|siege'), '同種子開新局同 key 應為未看');
++    });
++
++    suite.test('開新局：來攻紅點／提示條（只靠 clanUuid）清掉，同種子不帶到新局', () => {
++        const session = new GameSession(31);
++        noteSeasonAttacks(session.clanUuid, ['舊局來犯一句']);
++        assert.equals(1, unseenAttackCount(session.clanUuid), '前置：舊局有來攻紅點');
++        session.startNewGame(31);
++        assert.equals(0, unseenAttackCount(session.clanUuid), '開新局紅點要熄');
++        assert.equals(0, attackNoticeLines(session.clanUuid).length, '開新局提示條要收');
++    });
++
++    suite.test('讀別局：來攻紅點／提示條清掉', async () => {
++        const session = new GameSession(32);
++        const oldClan = session.clanUuid;
++        noteSeasonAttacks(oldClan, ['舊局來犯一句']);
++        await session.applySnapshot({ ...new GameSession(33).createSnapshot(), npcPlayerId: 'npc-other-save' } as any);
++        assert.equals(0, unseenAttackCount(oldClan), '讀別局紅點要熄');
++        assert.equals(0, attackNoticeLines(oldClan).length, '讀別局提示條要收');
++    });
++
++    suite.test('開新局：本季來攻提示的已跳過紀錄（同 clanUuid）清掉，新局同季會再跳', () => {
++        const session = new GameSession(41);
++        session.startNewGame(41);
++        const store = lordAttackNoticeStore();
++        const season = session.gameTime.totalSeasonsElapsed;
++        markLordAttackNoticeSeen(store, session.clanUuid, season);
++        assert.isTrue(lordAttackNoticeSeen(store, session.clanUuid, season), '前置：舊局已跳過');
++        session.startNewGame(41);
++        assert.isFalse(lordAttackNoticeSeen(store, session.clanUuid, session.gameTime.totalSeasonsElapsed), '同種子開新局同季應再跳');
++    });
++
++    suite.test('讀別局：不同 clanUuid 的來攻已跳過紀錄互不影響', async () => {
++        const session = new GameSession(51);
++        const store = lordAttackNoticeStore();
++        const season = session.gameTime.totalSeasonsElapsed;
++        markLordAttackNoticeSeen(store, 'npc-keep-me', season);
++        await session.applySnapshot({ ...new GameSession(52).createSnapshot(), npcPlayerId: 'npc-other-save' } as any);
++        assert.isTrue(lordAttackNoticeSeen(store, 'npc-keep-me', season), '別局的紀錄不該被清');
++    });
++
++    suite.test('runSerial：開新局與換局才遞增（每日摘要歸檔用，同一天換局也能再歸）', async () => {
++        const session = new GameSession(61);
++        const s0 = session.runSerial;
++        session.startNewGame(61);
++        const s1 = session.runSerial;
++        assert.isTrue(s1 > s0, '開新局要遞增');
++        await session.applySnapshot(session.createSnapshot() as any);
++        assert.equals(s1, session.runSerial, '同一局重讀不遞增');
++        await session.applySnapshot({ ...new GameSession(62).createSnapshot(), npcPlayerId: 'npc-other-save' } as any);
++        assert.isTrue(session.runSerial > s1, '讀別局要遞增');
++    });
++
++    return suite;
++}
