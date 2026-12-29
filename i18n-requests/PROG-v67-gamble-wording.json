@@ -1,0 +1,286 @@
+{
+  "task": "PROG-v67-gamble-wording",
+  "note": "學府「賭」字改「放手一搏」，只改字、玩法不動。既有鍵不可直接改（checker 會擋），故以 _v2 新鍵申請，待翻譯組加入分片後程式切換。",
+  "requests": [
+    {
+      "key": "ui.academy.affix.gambler_luck.name_v67",
+      "zhTW": "天降鴻運",
+      "screen": "學府詞綴（ACADAFFIX）",
+      "maxWidth": 4,
+      "note": "原鍵 ui.academy.affix.gambler_luck.name（現行「賭神附身」）改為新鍵，程式切換後舊鍵可刪。詞綴名，去掉賭神字樣。"
+    },
+    {
+      "key": "ui.academy.affix.gambler_luck.desc_v67",
+      "zhTW": "放手一搏大成功機率 +20%，但所有課程成長 -20%。",
+      "screen": "學府詞綴（ACADAFFIX）",
+      "maxWidth": 23,
+      "note": "原鍵 ui.academy.affix.gambler_luck.desc（現行「賭一把大成功機率 +20%，但所有課程成長 -20%。」）改為新鍵，程式切換後舊鍵可刪。「放手一搏」取代「賭一把」，數值不變。"
+    },
+    {
+      "key": "ui.academy.affix.risk_taker.desc_v67",
+      "zhTW": "放手一搏大成功機率 +20%，但受傷機率 +20%。",
+      "screen": "學府詞綴（ACADAFFIX）",
+      "maxWidth": 21,
+      "note": "原鍵 ui.academy.affix.risk_taker.desc（現行「賭一把大成功機率 +20%，但受傷機率 +20%。」）改為新鍵，程式切換後舊鍵可刪。「放手一搏」取代「賭一把」，數值不變。"
+    },
+    {
+      "key": "ui.academy.affix.careful_steps.desc_v67",
+      "zhTW": "受傷機率 -20%，但放手一搏大成功機率 -20%。",
+      "screen": "學府詞綴（ACADAFFIX）",
+      "maxWidth": 21,
+      "note": "原鍵 ui.academy.affix.careful_steps.desc（現行「受傷機率 -20%，但賭一把大成功機率 -20%。」）改為新鍵，程式切換後舊鍵可刪。「放手一搏」取代「賭一把」，數值不變。"
+    },
+    {
+      "key": "ui.academy.affix.gossip_week.desc_v67",
+      "zhTW": "放手一搏大成功機率 +20%，但休息回復 -20%。整週都在八卦，睡不好。",
+      "screen": "學府詞綴（ACADAFFIX）",
+      "maxWidth": 32,
+      "note": "原鍵 ui.academy.affix.gossip_week.desc（現行「賭一把大成功機率 +20%，但休息回復 -20%。整週都在八卦，睡不好。」）改為新鍵，程式切換後舊鍵可刪。「放手一搏」取代「賭一把」，數值不變。"
+    },
+    {
+      "key": "ui.academy.affix.chl_bad_luck.desc_v67",
+      "zhTW": "放手一搏大成功機率 -20%，受傷機率 +30%。",
+      "screen": "學府詞綴（ACADAFFIX）",
+      "maxWidth": 20,
+      "note": "原鍵 ui.academy.affix.chl_bad_luck.desc（現行「賭一把大成功機率 -20%，受傷機率 +30%。」）改為新鍵，程式切換後舊鍵可刪。「放手一搏」取代「賭一把」，數值不變。"
+    },
+    {
+      "key": "ui.academy.gamble.cricket.gamble.label_v67",
+      "zhTW": "讓蟋蟀上場一搏",
+      "screen": "學府小遊戲敘述（GAMBLE）",
+      "maxWidth": 7,
+      "note": "原鍵 ui.academy.gamble.cricket.gamble.label（現行「下注一把」）改為新鍵，程式切換後舊鍵可刪。選項標籤，去掉「下注」。"
+    },
+    {
+      "key": "ui.academy.gamble.cricket.gamble.bigSuccess_v67",
+      "zhTW": "你的蟋蟀一口咬贏，對方心服口服，把竹籠送給了你。",
+      "screen": "學府小遊戲敘述（GAMBLE）",
+      "maxWidth": 24,
+      "note": "原鍵 ui.academy.gamble.cricket.gamble.bigSuccess（現行「你的蟋蟀一口咬贏，對方把竹籠都輸給你了。」）改為新鍵，程式切換後舊鍵可刪。結果句：輸掉賭注改為主動送出。"
+    },
+    {
+      "key": "ui.academy.gamble.chess_bet.gamble.label_v67",
+      "zhTW": "全力進攻，殺到底",
+      "screen": "學府小遊戲敘述（GAMBLE）",
+      "maxWidth": 8,
+      "note": "原鍵 ui.academy.gamble.chess_bet.gamble.label（現行「下重注，殺到底」）改為新鍵，程式切換後舊鍵可刪。選項標籤，去掉「下重注」。"
+    },
+    {
+      "key": "ui.academy.gamble.rumor.gamble.label_v67",
+      "zhTW": "照學長的話猜題一把",
+      "screen": "學府小遊戲敘述（GAMBLE）",
+      "maxWidth": 9,
+      "note": "原鍵 ui.academy.gamble.rumor.gamble.label（現行「押題賭一把」）改為新鍵，程式切換後舊鍵可刪。選項標籤，去掉「押題賭」。"
+    },
+    {
+      "key": "ui.academy.gamble.narration.win.1_v67",
+      "zhTW": "成了！你的眼睛亮得像燈籠，旁邊的人都看呆了。",
+      "screen": "學府小遊戲敘述（GAMBLE）",
+      "maxWidth": 23,
+      "note": "原鍵 ui.academy.gamble.narration.win.1（現行「賭贏了！你的眼睛亮得像燈籠，旁邊的人都看呆了。」）改為新鍵，程式切換後舊鍵可刪。敘述勝利句，去掉「賭贏了」。"
+    },
+    {
+      "key": "ui.academy.gamble.narration.win.3_v67",
+      "zhTW": "場邊一片驚呼，你大步上前，笑得像個小財神。",
+      "screen": "學府小遊戲敘述（GAMBLE）",
+      "maxWidth": 25,
+      "note": "原鍵 ui.academy.gamble.narration.win.3（現行「賭桌上一片驚呼，你把賭注往前一推，笑得像個小財神。」）改為新鍵，程式切換後舊鍵可刪。去掉賭桌、賭注。"
+    },
+    {
+      "key": "ui.academy.gamble.narration.win.4_v67",
+      "zhTW": "運氣真好，像是從天上掉下來的，你偷笑到肚子疼。",
+      "screen": "學府小遊戲敘述（GAMBLE）",
+      "maxWidth": 25,
+      "note": "原鍵 ui.academy.gamble.narration.win.4（現行「手氣真好，運氣像是從天上掉下來的，你偷笑到肚子疼。」）改為新鍵，程式切換後舊鍵可刪。「手氣」改為「運氣」。"
+    },
+    {
+      "key": "ui.academy.gamble.narration.lose.1_v67",
+      "zhTW": "沒成。你摸摸口袋，只剩一顆鈕扣叮噹作響。",
+      "screen": "學府小遊戲敘述（GAMBLE）",
+      "maxWidth": 21,
+      "note": "原鍵 ui.academy.gamble.narration.lose.1（現行「賭輸了。你摸摸口袋，只剩一顆鈕扣叮噹作響。」）改為新鍵，程式切換後舊鍵可刪。去掉「賭輸了」。"
+    },
+    {
+      "key": "ui.academy.gamble.narration.lose.3_v67",
+      "zhTW": "你還來不及哀號，對方已經笑嘻嘻地把你的筆記本抱走了。",
+      "screen": "學府小遊戲敘述（GAMBLE）",
+      "maxWidth": 26,
+      "note": "原鍵 ui.academy.gamble.narration.lose.3（現行「你還來不及哀號，對方已經笑嘻嘻地把籌碼收走了。」）改為新鍵，程式切換後舊鍵可刪。去掉籌碼，改為筆記本。"
+    },
+    {
+      "key": "ui.academy.gamble.narration.lose.6_v67",
+      "zhTW": "對方拍拍你的肩說「下次再來」，你只能擠出一個苦笑。",
+      "screen": "學府小遊戲敘述（GAMBLE）",
+      "maxWidth": 25,
+      "note": "原鍵 ui.academy.gamble.narration.lose.6（現行「贏家拍拍你的肩說「下次再來」，你只能擠出一個苦笑。」）改為新鍵，程式切換後舊鍵可刪。「贏家」改為「對方」。"
+    },
+    {
+      "key": "ui.academy.gamble.cricket.title_v67",
+      "zhTW": "同窗邀你看蟋蟀",
+      "screen": "學府小遊戲敘述（GAMBLE）",
+      "maxWidth": 7,
+      "note": "原鍵 ui.academy.gamble.cricket.title（現行「同窗邀你鬥蟋蟀」）改為新鍵，程式切換後舊鍵可刪。「鬥」改「看」（待 T／總PM 確認）。"
+    },
+    {
+      "key": "ui.academy.gamble.chess_bet.line_v67",
+      "zhTW": "老棋士把棋盤推到你面前，笑咪咪地說：「下一盤，好好切磋一下。」",
+      "screen": "學府小遊戲敘述（GAMBLE）",
+      "maxWidth": 31,
+      "note": "原鍵 ui.academy.gamble.chess_bet.line（現行「老棋士把棋盤推到你面前，笑咪咪地說：「下一盤，輸的請喝茶。」」）改為新鍵，程式切換後舊鍵可刪。去掉「輸的請喝茶」。"
+    },
+    {
+      "key": "ui.academy.gamble.chess_bet.gamble.failure_v67",
+      "zhTW": "一步走錯，整盤棋被反將，只好陪老先生再下三盤。",
+      "screen": "學府小遊戲敘述（GAMBLE）",
+      "maxWidth": 23,
+      "note": "原鍵 ui.academy.gamble.chess_bet.gamble.failure（現行「一步走錯，整盤棋被反將，請老先生喝了三壺茶。」）改為新鍵，程式切換後舊鍵可刪。賭注後果改為加練三盤。"
+    },
+    {
+      "key": "ui.academy.gamble.narration.win.2_v67",
+      "zhTW": "這一局穩穩拿下，連老天爺都替你打雷鼓掌。",
+      "screen": "學府小遊戲敘述（GAMBLE）",
+      "maxWidth": 20,
+      "note": "原鍵 ui.academy.gamble.narration.win.2（現行「這把穩穩拿下，連老天爺都替你打雷鼓掌。」）改為新鍵，程式切換後舊鍵可刪。「這把」改「這一局」。"
+    },
+    {
+      "key": "ui.academy.gamble.narration.win.5_v67",
+      "zhTW": "一招翻盤，贏得乾淨俐落，連旁觀的師兄都想拜你為師。",
+      "screen": "學府小遊戲敘述（GAMBLE）",
+      "maxWidth": 25,
+      "note": "原鍵 ui.academy.gamble.narration.win.5（現行「一把翻盤，贏得乾淨俐落，連旁觀的師兄都想拜你為師。」）改為新鍵，程式切換後舊鍵可刪。「一把」改「一招」。"
+    },
+    {
+      "key": "ui.academy.gamble.narration.win.6_v67",
+      "zhTW": "得意到手軟，回宿舍的路上都在哼歌，腳步輕得像踩著雲。",
+      "screen": "學府小遊戲敘述（GAMBLE）",
+      "maxWidth": 26,
+      "note": "原鍵 ui.academy.gamble.narration.win.6（現行「贏到手軟，回宿舍的路上都在哼歌，腳步輕得像踩著雲。」）改為新鍵，程式切換後舊鍵可刪。「贏到手軟」改「得意到手軟」。"
+    },
+    {
+      "key": "ui.academy.gamble.narration.lose.2_v67",
+      "zhTW": "運氣像被狗叼走，這一回栽得連渣都不剩。",
+      "screen": "學府小遊戲敘述（GAMBLE）",
+      "maxWidth": 19,
+      "note": "原鍵 ui.academy.gamble.narration.lose.2（現行「運氣像被狗叼走，這一把輸得連渣都不剩。」）改為新鍵，程式切換後舊鍵可刪。「這一把輸」改「這一回栽」。"
+    },
+    {
+      "key": "ui.academy.gamble.narration.lose.4_v67",
+      "zhTW": "栽得很有風度，只是臉色比紙還白，走路都在飄。",
+      "screen": "學府小遊戲敘述（GAMBLE）",
+      "maxWidth": 22,
+      "note": "原鍵 ui.academy.gamble.narration.lose.4（現行「輸得很有風度，只是臉色比紙還白，走路都在飄。」）改為新鍵，程式切換後舊鍵可刪。「輸」改「栽」。"
+    },
+    {
+      "key": "ui.academy.gamble.narration.lose.5_v67",
+      "zhTW": "這一回栽得很慘，你默默告訴自己：下次一定，下次一定。",
+      "screen": "學府小遊戲敘述（GAMBLE）",
+      "maxWidth": 26,
+      "note": "原鍵 ui.academy.gamble.narration.lose.5（現行「一把輸光，你默默告訴自己：下次一定，下次一定。」）改為新鍵，程式切換後舊鍵可刪。「一把輸光」改「這一回栽得很慘」。"
+    },
+    {
+      "key": "ui.academy.challenge.tightrope.desc_v67",
+      "zhTW": "放手一搏大成功機率 -20%，受傷機率 +15%，膽子大才敢走。",
+      "screen": "挑戰詞綴（CHALLAFFIX）",
+      "maxWidth": 27,
+      "note": "原鍵 ui.academy.challenge.tightrope.desc（現行「賭一把大成功機率 -20%，受傷機率 +15%，膽子大才敢走。」）改為新鍵，程式切換後舊鍵可刪。「放手一搏」取代「賭一把」，數值不變。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_AUTUMN_KITE.opt_1_v67",
+      "zhTW": "放手一搏放高風箏（六成衝天，四成斷線）",
+      "screen": "學府季事件選項",
+      "maxWidth": 19,
+      "note": "原鍵 ui.academy.season_event.SE_AUTUMN_KITE.opt_1（現行「賭一把放高風箏（六成衝天，四成斷線）」）改為新鍵，程式切換後舊鍵可刪。選項，去掉「賭一把」。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_AUTUMN_HARVEST_DUTY.opt_1_v67",
+      "zhTW": "放手一搏扛下全部麻袋（七成變壯，三成閃到腰）",
+      "screen": "學府季事件選項",
+      "maxWidth": 22,
+      "note": "原鍵 ui.academy.season_event.SE_AUTUMN_HARVEST_DUTY.opt_1（現行「賭一把扛下全部麻袋（七成變壯，三成閃到腰）」）改為新鍵，程式切換後舊鍵可刪。選項，去掉「賭一把」。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_AUTUMN_CRAB_FEAST.opt_1_v67",
+      "zhTW": "放手一搏搶最大隻螃蟹（五成到手，五成被夾）",
+      "screen": "學府季事件選項",
+      "maxWidth": 21,
+      "note": "原鍵 ui.academy.season_event.SE_AUTUMN_CRAB_FEAST.opt_1（現行「賭一把搶最大隻螃蟹（五成到手，五成被夾）」）改為新鍵，程式切換後舊鍵可刪。選項，去掉「賭一把」。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_WINTER_SNOW_SHOVEL.opt_1_v67",
+      "zhTW": "放手一搏包下整條街的雪（六成大力士，四成累趴）",
+      "screen": "學府季事件選項",
+      "maxWidth": 23,
+      "note": "原鍵 ui.academy.season_event.SE_WINTER_SNOW_SHOVEL.opt_1（現行「賭一把包下整條街的雪（六成大力士，四成累趴）」）改為新鍵，程式切換後舊鍵可刪。選項，去掉「賭一把」。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_WINTER_FROZEN_INK.opt_1_v67",
+      "zhTW": "放手一搏用冰碴磨墨寫大字（五成神來之筆，五成滿手墨）",
+      "screen": "學府季事件選項",
+      "maxWidth": 26,
+      "note": "原鍵 ui.academy.season_event.SE_WINTER_FROZEN_INK.opt_1（現行「賭一把用冰碴磨墨寫大字（五成神來之筆，五成滿手墨）」）改為新鍵，程式切換後舊鍵可刪。選項，去掉「賭一把」。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_1_v67",
+      "zhTW": "放手一搏表演溜冰絕活（六成全場喝采，四成摔進冰窟）",
+      "screen": "學府季事件選項",
+      "maxWidth": 25,
+      "note": "原鍵 ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_1（現行「賭一把表演溜冰絕活（六成全場喝采，四成摔進冰窟）」）改為新鍵，程式切換後舊鍵可刪。選項，去掉「賭一把」。"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_AUTUMN_KITE.a_v67",
+      "zhTW": "放手一搏放高風箏（六成衝天，四成斷線）",
+      "screen": "學府季事件流程（flow.season）",
+      "maxWidth": 19,
+      "note": "原鍵 ui.academy.flow.season.SE_AUTUMN_KITE.a（現行「賭一把放高風箏（六成衝天，四成斷線）」）改為新鍵，程式切換後舊鍵可刪。同 season_event.SE_AUTUMN_KITE.opt_1。"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_AUTUMN_HARVEST_DUTY.a_v67",
+      "zhTW": "放手一搏扛下全部麻袋（七成變壯，三成閃到腰）",
+      "screen": "學府季事件流程（flow.season）",
+      "maxWidth": 22,
+      "note": "原鍵 ui.academy.flow.season.SE_AUTUMN_HARVEST_DUTY.a（現行「賭一把扛下全部麻袋（七成變壯，三成閃到腰）」）改為新鍵，程式切換後舊鍵可刪。同 season_event.SE_AUTUMN_HARVEST_DUTY.opt_1。"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_AUTUMN_CRAB_FEAST.a_v67",
+      "zhTW": "放手一搏搶最大隻螃蟹（五成到手，五成被夾）",
+      "screen": "學府季事件流程（flow.season）",
+      "maxWidth": 21,
+      "note": "原鍵 ui.academy.flow.season.SE_AUTUMN_CRAB_FEAST.a（現行「賭一把搶最大隻螃蟹（五成到手，五成被夾）」）改為新鍵，程式切換後舊鍵可刪。同 season_event.SE_AUTUMN_CRAB_FEAST.opt_1。"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_WINTER_SNOW_SHOVEL.a_v67",
+      "zhTW": "放手一搏包下整條街的雪（六成大力士，四成累趴）",
+      "screen": "學府季事件流程（flow.season）",
+      "maxWidth": 23,
+      "note": "原鍵 ui.academy.flow.season.SE_WINTER_SNOW_SHOVEL.a（現行「賭一把包下整條街的雪（六成大力士，四成累趴）」）改為新鍵，程式切換後舊鍵可刪。同 season_event.SE_WINTER_SNOW_SHOVEL.opt_1。"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_WINTER_FROZEN_INK.a_v67",
+      "zhTW": "放手一搏用冰碴磨墨寫大字（五成神來之筆，五成滿手墨）",
+      "screen": "學府季事件流程（flow.season）",
+      "maxWidth": 26,
+      "note": "原鍵 ui.academy.flow.season.SE_WINTER_FROZEN_INK.a（現行「賭一把用冰碴磨墨寫大字（五成神來之筆，五成滿手墨）」）改為新鍵，程式切換後舊鍵可刪。同 season_event.SE_WINTER_FROZEN_INK.opt_1。"
+    },
+    {
+      "key": "ui.academy.flow.season.SE_WINTER_ICE_SLIDE.a_v67",
+      "zhTW": "放手一搏表演溜冰絕活（六成全場喝采，四成摔進冰窟）",
+      "screen": "學府季事件流程（flow.season）",
+      "maxWidth": 25,
+      "note": "原鍵 ui.academy.flow.season.SE_WINTER_ICE_SLIDE.a（現行「賭一把表演溜冰絕活（六成全場喝采，四成摔進冰窟）」）改為新鍵，程式切換後舊鍵可刪。同 season_event.SE_WINTER_ICE_SLIDE.opt_1。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.title_v67",
+      "zhTW": "同學約你擲骰子，放手一搏搶一頓宵夜",
+      "screen": "學府季事件選項",
+      "maxWidth": 17,
+      "note": "原鍵 ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.title（現行「同學約你擲骰子，賭一頓宵夜」）改為新鍵，程式切換後舊鍵可刪。事件標題，去掉「賭一頓」。"
+    },
+    {
+      "key": "ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.opt_1_v67",
+      "zhTW": "放手一搏跟他比！（五成吃到撐，五成荷包見底）",
+      "screen": "學府季事件選項",
+      "maxWidth": 22,
+      "note": "原鍵 ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.opt_1（現行「跟他賭！（五成吃到撐，五成請到破產）」）改為新鍵，程式切換後舊鍵可刪。選項，去掉「賭一把」「請到破產」（賭注結果）。"
+    }
+  ]
+}
