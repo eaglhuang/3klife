@@ -1,3 +1,23 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index e5958c1bc..94869bfb5 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -14460,11 +14460,13 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /**
+      * 重開遊戲後能不能安全重送這一年的歲末賞賜：發放紀錄只留最近 REWARD_GRANT_LIMIT 筆，
+-     * 滿了之後「沒有鍵」不代表沒發過（重送會多發），所以只在紀錄沒滿時重送。
++     * 滿了之後「沒有鍵」不代表沒發過（重送會多發）。但發放紀錄是插入順序的 FIFO，前一年的年終鍵還在，
++     * 代表之後才寫入的本年鍵沒被擠掉（年終鍵只在次年寫入，順序不會反過來），所以本年鍵不在＝確實沒發過。
+      */
+     public canResendYearEndReward(year: number): boolean {
+         const grants = this._rewardMeta.grants;
+-        return grants.length < REWARD_GRANT_LIMIT && !grants.some((g) => g.key === yearEndGrantKey(year, 'rank'));
++        if (grants.some((g) => g.key === yearEndGrantKey(year, 'rank'))) return false;
++        return grants.length < REWARD_GRANT_LIMIT || grants.some((g) => g.key === yearEndGrantKey(year - 1, 'rank'));
+     }
+ 
+     public get lastCeremonyRecord(): LastCeremonyScore | null {
 diff --git a/assets/scripts/shared/reward/RewardRules.ts b/assets/scripts/shared/reward/RewardRules.ts
 index b9a280e57..fed652c87 100644
 --- a/assets/scripts/shared/reward/RewardRules.ts
@@ -426,6 +446,152 @@ index 000000000..bed5ef39b
 +        await runStreetVisit(s.api);
 +        const extra = s.session.silverLedger.silverBalance() - before;
 +        assert.equals(0, extra, `街道首訪多發 ${extra} 銀（應為 0）`);
++    });
++
++    return suite;
++}
+diff --git a/tests/RewardGrantLoginKeep.test.ts b/tests/RewardGrantLoginKeep.test.ts
+new file mode 100644
+index 000000000..b91094969
+--- /dev/null
++++ b/tests/RewardGrantLoginKeep.test.ts
+@@ -0,0 +1,140 @@
++/**
++ * RewardGrantLoginKeep.test.ts — 永久類超過 200 時：① 登入鍵仍留足補發；② 舊版 FIFO 200 筆舊檔不重發；③ 補發／年終守衛不誤擋。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { normalizeRewardMeta, REWARD_GRANT_LIMIT, trimGrants, type StoredGrant } from '../assets/scripts/shared/reward/RewardRules';
++import { loginMakeupClaims } from '../assets/scripts/core/systems/LoginMakeupSources';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++
++const grant = (key: string): StoredGrant => ({ key, kind: 'bundle', refId: 'x', result: {} });
++const storedOf = (raw: StoredGrant[]): StoredGrant[] => normalizeRewardMeta({ v: 1, seq: 0, rng: null, pity: {}, grants: raw }).grants;
++const days = (from: string, to: string): string[] => {
++    const out: string[] = [];
++    for (let t = Date.parse(`${from}T00:00:00Z`); t <= Date.parse(`${to}T00:00:00Z`); t += 86_400_000) out.push(new Date(t).toISOString().slice(0, 10));
++    return out;
++};
++/** 永久類鍵（三種前綴輪流）：redeem／support-exchange／outing-box，全部在 PINNED_PREFIXES 內 */
++const pinnedKey = (n: number): string => [`redeem:code-${n}`, `support-exchange:card-${n}`, `outing-box:${n}`][n % 3];
++/** 依時間順序的發放史：每天一把登入鍵（skipDay 漏發不寫）、穿插永久類與一般鍵；永久類 pinnedN 筆、可裁類（含登入鍵）counted 筆 */
++function history(firstDay: string, lastDay: string, pinnedN: number, counted: number, skipDay?: string): StoredGrant[] {
++    const ds = days(firstDay, lastDay);
++    const out: StoredGrant[] = [];
++    const loginN = ds.length - (skipDay ? 1 : 0);
++    const fillerN = counted - loginN;
++    let p = 0;
++    let f = 0;
++    ds.forEach((day, i) => {
++        const share = (total: number): number => Math.round((total * (i + 1)) / ds.length);
++        if (day !== skipDay) out.push(grant(`daily-jade:login:${day}`));
++        while (f < share(fillerN)) out.push(grant(`filler:${f++}`));
++        while (p < share(pinnedN)) out.push(grant(pinnedKey(p++)));
++    });
++    return out;
++}
++/** 舊版 trimGrants（447e590 原樣）：純 FIFO，只釘 AMI；用來重現「舊版裁過的檔」 */
++const oldFifo = (gs: StoredGrant[]): StoredGrant[] => {
++    let drop = gs.length - REWARD_GRANT_LIMIT;
++    return gs.filter((g) => drop-- <= 0);
++};
++const STREAK = { lastLoginDay: '2026-12-27', consecutiveDays: 7 };
++
++export function createLoginKeepPinnedSuite(): TestSuite {
++    const suite = new TestSuite('RewardGrantLoginKeep ① 永久類 500 + 可裁 250 不吃掉登入鍵');
++
++    suite.test('①：永久類 500 全留、可裁只裁最舊 50 筆，連登鍵仍留足，LoginMakeup 補得出漏發的 12-24', () => {
++        const hist = history('2026-10-01', '2026-12-27', 500, 250, '2026-12-24');
++        assert.equals(750, hist.length, '前置：永久類 500 + 可裁類 250');
++        const kept = trimGrants(hist);
++        const isPinned = (k: string): boolean => !k.startsWith('filler:') && !k.startsWith('daily-jade:login:');
++        assert.equals(500, kept.filter((g) => isPinned(g.key)).length, '永久類 500 筆全留');
++        assert.equals(201, kept.filter((g) => !isPinned(g.key)).length, '可裁類裁到上限 200，另加當前（家族最新）登入鍵 1 筆不計');
++        for (const d of days('2026-12-21', '2026-12-27')) {
++            if (d !== '2026-12-24') assert.isTrue(kept.some((g) => g.key === `daily-jade:login:${d}`), `連登鍵 ${d} 應保留`);
++        }
++        const claims = loginMakeupClaims(STREAK, kept);
++        assert.isTrue(claims.some((c) => c.grantKey === 'daily-jade:login:2026-12-24'), '應補 12-24');
++        assert.equals(1, claims.filter((c) => c.grantKey.startsWith('daily-jade:login:')).length, '其餘有鍵的連登日不補');
++    });
++
++    return suite;
++}
++
++export function createLegacyFifoFileSuite(): TestSuite {
++    const suite = new TestSuite('RewardGrantLoginKeep ② 舊版 FIFO 裁過的 200 筆舊檔不重發');
++
++    suite.test('②：舊檔（含永久類、缺登入鍵）讀入、commit 後，補發不重發任何已發過的鍵', () => {
++        const hist = history('2026-10-01', '2026-12-27', 60, 250, '2026-12-24');
++        const granted = new Set(hist.map((g) => g.key));
++        const file = storedOf(oldFifo(hist));
++        assert.equals(REWARD_GRANT_LIMIT, file.length, '前置：舊 FIFO 裁成 200 筆');
++        const committed = trimGrants([...file, grant('redeem:code-new')]);
++        const claims = loginMakeupClaims(STREAK, committed);
++        for (const c of claims) assert.isFalse(granted.has(c.grantKey), `${c.grantKey} 已發過，不應補`);
++        assert.isTrue(claims.some((c) => c.grantKey === 'daily-jade:login:2026-12-24'), '真正漏發的 12-24 仍應補');
++    });
++
++    suite.test('②-年終：舊檔裡 2025 年終鍵仍在、2026 從未發：重送 2026 放行；重送 2025 不放行', () => {
++        const hist = [...history('2026-10-01', '2026-12-27', 60, 250, '2026-12-24'), grant('yearEnd:2025:rank')];
++        const file = storedOf(oldFifo(hist));
++        assert.isTrue(file.some((g) => g.key === 'yearEnd:2025:rank'), '前置：2025 年終鍵沒被擠掉');
++        services().initialize();
++        const session = services().session as GameSession;
++        const raw = session as unknown as { _rewardMeta: { grants: StoredGrant[] } };
++        const original = raw._rewardMeta;
++        try {
++            raw._rewardMeta = { ...original, grants: file };
++            assert.isFalse(session.canResendYearEndReward(2025), '2025 已發過，不可重送');
++            assert.isTrue(session.canResendYearEndReward(2026), '2026 從未發，且 2025 鍵在，可重送');
++        } finally {
++            raw._rewardMeta = original;
++        }
++    });
++
++    suite.test('②-年終反例：舊檔 2025 年終鍵已被 FIFO 擠掉（發過）：重送 2025 不放行', () => {
++        const hist = [grant('yearEnd:2025:rank'), ...history('2026-10-01', '2026-12-27', 60, 250, '2026-12-24')];
++        const file = storedOf(oldFifo(hist));
++        assert.isFalse(file.some((g) => g.key === 'yearEnd:2025:rank'), '前置：2025 年終鍵已被裁');
++        services().initialize();
++        const session = services().session as GameSession;
++        const raw = session as unknown as { _rewardMeta: { grants: StoredGrant[] } };
++        const original = raw._rewardMeta;
++        try {
++            raw._rewardMeta = { ...original, grants: file };
++            assert.isFalse(session.canResendYearEndReward(2025), '發過又被擠掉的年終賞不可重送（會重發）');
++        } finally {
++            raw._rewardMeta = original;
++        }
++    });
++
++    return suite;
++}
++
++export function createGuardOverPinnedSuite(): TestSuite {
++    const suite = new TestSuite('RewardGrantLoginKeep ③ 守衛在總長因永久類 >200 時的行為');
++
++    suite.test('③-補發守衛（保守行為，刻意不放寬）：總長 >200 且登入鍵缺前段時，不補界線之前的日子', () => {
++        // 500 永久類 + 2 把登入鍵（12-25、12-26），12-24 漏發但在最舊登入鍵之前。
++        // trustedAfter 無法區分「沒發過」與「舊版 FIFO 擠掉」，所以以最舊登入鍵為界、界線前不補。
++        // 放寬成「總長>200 就信任」會讓舊版裁過的檔重發，故維持現行；這裡鎖住此行為。
++        const raw = [...history('2026-12-25', '2026-12-26', 500, 2)];
++        const kept = trimGrants(raw);
++        const claims = loginMakeupClaims({ lastLoginDay: '2026-12-26', consecutiveDays: 3 }, kept);
++        assert.isFalse(claims.some((c) => c.grantKey === 'daily-jade:login:2026-12-24'), '界線前的日子保守不補（見上方理由）');
++    });
++
++    suite.test('③-年終守衛（保守行為）：總長 >200、沒有前一年鍵作證、本年未發：不重送（無法確認是否被擠掉）', () => {
++        services().initialize();
++        const session = services().session as GameSession;
++        const raw = session as unknown as { _rewardMeta: { grants: StoredGrant[] } };
++        const original = raw._rewardMeta;
++        try {
++            raw._rewardMeta = { ...original, grants: storedOf([...Array.from({ length: 300 }, (_, i) => grant(pinnedKey(i))), ...[1, 2, 3].map((i) => grant(`filler:${i}`))]) };
++            assert.isFalse(session.canResendYearEndReward(2026), '沒有 2025 鍵作證時無法確認是否被擠掉，保守不重送');
++        } finally {
++            raw._rewardMeta = original;
++        }
 +    });
 +
 +    return suite;

@@ -1,24 +1,32 @@
 /* eslint-disable */
 /**
- * TwoYearWalk（由 TenYearPlayDriver 複製改寫）—   不開畫面、從新存檔一路玩 N 年（由 TenYearPlay.test.ts 以子行程啟動；也可直接跑）。
- * 環境變數：TEN_FY=0|1（firstYearRework）、TEN_YEARS（預設 1）、TEN_OUT（結果 JSON）、TEN_LOG=1（逐步輸出）。
+ * TwoYearWalk（r58 分支版）— 不開畫面、從新存檔一路玩 N 年（可直接跑）。
+ * 環境變數：TEN_FY=0|1（firstYearRework）、TEN_YEARS（預設 1）、TEN_OUT（結果 JSON）、TEN_LOG=1（逐步輸出）、
+ *          WALK_MODE=A|B、TEN_SEED（亂數種子，預設 20261227）。
+ *
+ * 做法：每季末存檔（X）後，從 X 分兩支推下一季：
+ *   分支 B：讀回 X → 把本季所有領獎入口重觸發一次 → 推下一季。
+ *   分支 A：讀回 X → 直接推下一季（主線，之後續跑它的結果）。
+ * 兩支都在推之前重設亂數與假時鐘、還原腳本端狀態（battleSeed、born、five…），兩支的 grant、貨幣、道具、糧、兵應相同。
  *
  * 走的真實流程：開局面板、大廳 _onClickAdvanceSeason（含年終守城、季節關卡）、出征入口 _chooseSortieMode、
- * BattleController 整場模擬＋GameSession.recordBattle、AcademyFlowController 入學到結業、各服務的真入口、session.save/load。
- * 不改遊戲狀態來跳過任何關卡。捷徑見 SHORTCUTS。
+ * BattleController 整場模擬＋GameSession.recordBattle、AcademyFlowController 入學到結業（結業卡 AcademyGraduationController 優先）、
+ * 各服務的真入口、session.save／createSnapshot／applySnapshot。不改遊戲狀態來跳過任何關卡。捷徑見 SHORTCUTS。
  */
 import { readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
 
 export const SHORTCUTS = [
-    '已移除（相對母驅動）：不再清空 scene._seasonFlowPending／_autoPopups；換季一律走 _onClickAdvanceSeason 正式流程。',
+    '相對母驅動：不清空 scene._seasonFlowPending／_autoPopups；換季一律走 _onClickAdvanceSeason 正式流程。',
     '走法 B：略過內政、行會雜差、手藝修習、金幣招募、券抽、媒人、結緣、任務派遣、領地升級、學府送人、主將改子嗣、非守城必要的新關出征。',
     '彈窗與畫面殼換成替身：確認框自動按主要鈕、獎勵/劇情卡只記錄、UxPage 自動按第一顆鈕、學府畫面 host 為空殼。',
     '戰鬥由 BattleController 委任代打（雙方 AI），不是真人操作；戰後照 BattleUIBridge 的欄位自己組 recordBattle（含 finishSortie 與勝利獎勵），未帶戰法表現、俘虜擒將、盟軍。',
     '年終守城編制頁的「確認」由腳本代按（直接呼叫 _launchYearEndDefense）。',
-    '內政、行會雜差、手藝修習、學府結業、結緣、金幣招募、媒人說親直接呼叫畫面背後的服務方法，沒有經過按鈕；修習固定判成功。',
-    '一季每類只做一次、主動出征只打一場（只打新關；子嗣能上陣時每年補一場重打），不代表玩家上限；金幣滿 500 就抽掉、招募券每季抽一張。',
-    '任務派遣、季事件、開獎、抓周／及冠、提親、領地升級、任務資料綁定同樣直接呼叫服務；年終典禮、結業演出、俘虜處置、頓悟小卡等彈窗沒有走。',
+    '內政、行會雜差、手藝修習、結緣、金幣招募、媒人說親直接呼叫畫面背後的服務方法，沒有經過按鈕；修習固定判成功。',
+    '學府：入學後 TRAIN／REST 輪替、事件固定選 A、辯論固定前三張；結業改走 AcademyGraduationController.show（宿主 graduate＝GameSession.graduateFromAcademy）；卡開不成才直接呼叫同一方法。已移除補結業 settlePendingGraduation。',
+    '分支：同一個 GameSession 單例以 applySnapshot 讀回（不是另建 new GameSession，因 services() 與場景都綁這個單例）；場景上的暫態旗標不還原。',
+    '一季每類只做一次、主動出征只打一場（只打新關；子嗣能上陣時每年補一場重打）；金幣滿 500 就抽掉、招募券每季抽一張。',
+    '任務派遣、季事件、開獎、抓周／及冠、提親、領地升級同樣直接呼叫服務；年終典禮、俘虜處置、頓悟小卡等彈窗沒有走。',
 ];
 
 const R = join(__dirname, '..', 'assets/resources');
@@ -40,20 +48,22 @@ function seeded(seed: number): () => number {
     };
 }
 
-// 固定亂數與時鐘（要在任何遊戲模組載入前）
-// TEN_SEED：換亂數種子（預設 20261227，行為同舊版）
-const rand = seeded(Number(process.env.TEN_SEED || 20261227));
+// 固定亂數與時鐘（要在任何遊戲模組載入前）。reseed 可在分支前重設，兩支才可比
+const rngBox: { f: () => number } = { f: seeded(Number(process.env.TEN_SEED || 20261227)) };
+const rand = (): number => rngBox.f();
+const reseed = (n: number): void => { rngBox.f = seeded(n); };
 Math.random = rand;
 const RealDate = Date;
-let tick = RealDate.UTC(2026, 11, 27, 0, 0, 0);
+const clock = { t: RealDate.UTC(2026, 11, 27, 0, 0, 0) };
 class FakeDate extends RealDate {
-    constructor(...a: any[]) { if (a.length) { super(...(a as [any])); } else { super(tick); } }
-    static now(): number { return tick += 1; }
+    constructor(...a: any[]) { if (a.length) { super(...(a as [any])); } else { super(clock.t); } }
+    static now(): number { return clock.t += 1; }
 }
 (global as any).Date = FakeDate;
 
 const flush = (n = 1) => new Promise<void>((r) => setTimeout(r, n));
 const errors: string[] = [];
+const stable = (o: any) => JSON.stringify(o, (k, v) => /savedAt|updatedAt|timestamp|lastSeen|At$/i.test(k) ? undefined : v);
 
 export async function playTwoYearWalk(): Promise<any> {
     const { services } = require('../assets/scripts/core/managers/ServiceLoader');
@@ -71,7 +81,6 @@ export async function playTwoYearWalk(): Promise<any> {
     const { isApiFail } = require('../assets/scripts/shared/api/ApiProtocol');
 
     configureFirstYearFlow({ firstYearRework: FY });
-    // TEN_MAP=1：只在本測試行程打開大地圖總開關（正式資料檔仍是 false）
     const MAP = process.env.TEN_MAP === '1';
     if (MAP) require('../assets/resources/data/world-city-start-owner.v1.json').worldTableOn = true;
     const zh = data('i18n/zh-TW');
@@ -106,7 +115,6 @@ export async function playTwoYearWalk(): Promise<any> {
     session.setGeneralTemplates(generals);
     session.configureFamily(familyConfig);
 
-    // TEN_MAP=1：記每次換季的來攻；TEN_REL=n 是測試注入（每季結算前把所有諸侯交情改成 n，不動 atWar）
     const invasions: any[] = [];
     let mapWarsOnPlayer = 0;
     if (MAP) {
@@ -118,7 +126,6 @@ export async function playTwoYearWalk(): Promise<any> {
             const before = session.rivals.nations.map((n: any) => ({ id: n.id, relation: n.relation, atWar: n.atWar }));
             const notices = session._rivalNotices.length;
             const battles = tickRivals();
-            // autoResolveBattle 打完會把該勢力記成交戰，逐一比對來攻名單用事件
             for (const e of lastAttacks.splice(0)) invasions.push({ y, s: q, kind: 'attack', ...before.find((n: any) => n.id === e.nationId) });
             for (const t of session._rivalNotices.slice(notices)) if (/入侵邊境/.test(t)) invasions.push({ y, s: q, kind: 'raid', id: 'raider', text: t });
             mapWarsOnPlayer += session.peekLordWorldEvents().filter((e: any) => e.kind === 'warDeclared' && e.targetLordId === 'player').length;
@@ -171,7 +178,6 @@ export async function playTwoYearWalk(): Promise<any> {
         const { BattleController } = require('../assets/scripts/battle/controllers/BattleController');
         const { Faction } = require('../assets/scripts/core/config/Constants');
         const { resolveAiDifficulty } = require('../assets/scripts/core/systems/AiSpCharge');
-        const { firstYearStageProtection } = require('../assets/scripts/core/systems/FirstYearFlow');
         const V = require('../assets/scripts/core/systems/VictoryRewardGrant');
         const seed = battleSeed++;
         session.setRandomSource(seeded(seed));
@@ -232,10 +238,8 @@ export async function playTwoYearWalk(): Promise<any> {
             try {
                 const build = require('../assets/scripts/core/systems/BattleVictoryFacts').buildVictoryBattleResult;
                 const compute = require('../assets/scripts/core/systems/BattleVictoryRewards').computeVictoryRewards;
-                {
-                    const rw = compute(build({ outcome: 'win', commanderId: pg.id, commanderAlive: !pgUnit?.isDead(), turn: turns, turnLimit: 60, enemyCommandersSlain: 0, lostTroopsRate: V.lostTroopsRateOf(sortie), bossOrInvasionWin: false, cityCaptured: false }), data('data/battle-victory-result'), { seed });
-                    victoryGrant = V.victoryGrantOf(V.payableRewards(rw, { teaching: false, commanderInRoster: true }));
-                }
+                const rw = compute(build({ outcome: 'win', commanderId: pg.id, commanderAlive: !pgUnit?.isDead(), turn: turns, turnLimit: 60, enemyCommandersSlain: 0, lostTroopsRate: V.lostTroopsRateOf(sortie), bossOrInvasionWin: false, cityCaptured: false }), data('data/battle-victory-result'), { seed });
+                victoryGrant = V.victoryGrantOf(V.payableRewards(rw, { teaching: false, commanderInRoster: true }));
             } catch (e: any) { errors.push('victoryReward ' + String(e.message).slice(0, 120)); }
         }
         const defense = ctrl.state.siegeDefender === Faction.Player
@@ -307,12 +311,20 @@ export async function playTwoYearWalk(): Promise<any> {
             }
             if (ok) idleFail = 0; else if (++idleFail > 5) break;
         }
-        if (!snap() && ctrl.mode === 'graduated') { if (ctrl._prayer) await ctrl.dismissPrayer(); await ctrl.confirm(); if (!snap()) ctrl.settlePendingGraduation(); await flush(20); }
+        if (!snap() && ctrl.mode === 'graduated') { if (ctrl._prayer) await ctrl.dismissPrayer(); await ctrl.confirm(); await flush(20); }
         const g = snap();
         if (g) {
             const before = session.gameTime.totalSeasonsElapsed;
-            const res = await session.graduateFromAcademy(g.childId, g);
+            // 正式流程：結業卡 AcademyGraduationController.show；它的 graduate 宿主即 GameSession.graduateFromAcademy。卡開不成才直接呼叫同一方法
+            let res: any = null; let viaCard = false;
+            try {
+                const { AcademyGraduationController } = require('../assets/scripts/ui/core/AcademyGraduationController');
+                const gc: any = new AcademyGraduationController({ mountHost: async () => ({ node: { active: true } }), graduate: (id: string, sn: any) => session.graduateFromAcademy(id, sn), view: () => ({ t: (k: string, ...a: string[]) => T(k, ...a) }), toast: (m: string) => notes.push(m) });
+                res = await gc.show(g.childId, g); viaCard = !!res;
+            } catch (e: any) { rec.events.push('結業卡未開：' + String(e.message).slice(0, 80)); }
+            if (!viaCard && !session.roster.find((x: any) => x.id === g.childId)?.graduationRating) res = await session.graduateFromAcademy(g.childId, g);
             rec.done.push(`結業:${child}${res?.grade ? '(' + res.grade + ')' : ''}`);
+            rec.academy = { child, viaCard, enrolledAt: rec.start ? `Y${rec.y}S${rec.s}` : '', grad: res?.grade ?? null };
             if (session.gameTime.totalSeasonsElapsed !== before) rec.events.push('結業推進 1 季');
         } else rec.stuckAcademy = `學府走不完：步數${steps} mode=${ctrl.mode} turn=${session.academyRecord?.committed?.currentTurn} notice=${ctrl._notice}`;
     };
@@ -346,7 +358,6 @@ export async function playTwoYearWalk(): Promise<any> {
     const isNextGen = (id: string) => born.includes(id) || id === 'child_starter_seedling' || id === 'child_first_year_entrusted';
     const heirBattles: any[] = [];
     const seasons: any[] = [];
-    const saveChecks: any[] = [];
     let stuck: string | null = null;
     const startIds = new Set(session.roster.map((g: any) => g.id));
     await services().prepareBreeding?.();
@@ -360,9 +371,11 @@ export async function playTwoYearWalk(): Promise<any> {
         while (storyQueue.length) await seer._recordStorySeen(storyQueue.shift());
         await flush();
     };
-    // ── r58 必做五項（A/B 都走）：①登入 ②街訪 ③年末 ④抽卡一次 ⑤兌換一次 ──
+    const grantsArr = (): any[] => { try { return (session as any).rewardAuthority().meta().grants ?? []; } catch (e: any) { return [{ key: 'ERR ' + e.message, kind: 'err', refId: '', result: {} }]; } };
+    // r58 必做項（A/B 都走）：①登入 ②街訪 ③年末 ④抽卡一次 ⑤兌換一次 ⑥付費抽（200 抽）
     // 每項記 grant 鍵增量與貨幣增量；抽卡鍵、兌換結果存起來，重觸發時用「同一鍵」重送，不另抽。
     const five: { rollArgs: any | null; rollIds: any; exchangeCard: string | null; paidKeys: string[] | null; firstErr?: string } = { rollArgs: null, rollIds: null, exchangeCard: null, paidKeys: null };
+    const pityQ = () => services().api.query('reward.pity', { poolId: 'POOL_SUPPORT' }).then((r: any) => r?.result?.tallies?.[0] ?? r?.reason ?? null, () => 'ERR');
     const fiveItems = async (tag: string, first: boolean): Promise<Record<string, any>> => {
         const out: Record<string, any> = {};
         const SE = require('../assets/scripts/ui/life/StreetEntry');
@@ -394,7 +407,6 @@ export async function playTwoYearWalk(): Promise<any> {
             });
         } else if (five.rollArgs) {
             await step('rollReplay(same key)', async () => {
-                // 重送前把獎池綁回（與 _rollDestinyRound 同法）；只為讓同鍵查得到原紀錄
                 const raw = data('data/gacha-reward-pools');
                 const { buildRewardPools } = require('../assets/scripts/shared/reward/RewardRoster');
                 services().setGachaRewardPools(buildRewardPools(raw, scene._compactRoster()));
@@ -403,7 +415,6 @@ export async function playTwoYearWalk(): Promise<any> {
             });
         }
         // ⑤ 兌換：正式 exchangeSupportCard；第一次取第一張卡，之後同卡再兌一次（應擋下，不扣點）
-        // 卡號取自資料檔（服務端 config 在腳本裡沒載入，見 notes）；先記 POOL_SUPPORT 額度，無額度就如實記 no-credit
         if (first && !five.exchangeCard) five.exchangeCard = (data('data/academy-support-cards').cards ?? [])[0]?.cardId ?? null;
         // 正式啟動流程（ServiceLoader L968 loadSafe SUPPORT_CARDS_JSON）：支援卡表沒載入時照載；教官池展開要帶 supportCardItemMembers（LobbyScene L13215）
         const bindPools = () => {
@@ -416,18 +427,15 @@ export async function playTwoYearWalk(): Promise<any> {
         };
         const unbindPools = () => { services().setGachaRewardPools(null); services().bindGeneralGrantHost(null); };
         bindPools();
-        out.exchangePity = await services().api.query('reward.pity', { poolId: 'POOL_SUPPORT' }).then((r: any) => r?.result?.tallies?.[0] ?? r?.reason ?? null, () => 'ERR');
-        // ⑥ 付費抽（正式路徑：RewardGachaPort.pull；先查餘額→reward.roll→wallet.spend，見 RewardGachaPull L215 起）
-        // 錢包權威照 ServiceLoader（bindWalletAuthority→GachaWalletPort）綁；券用替身補 200（開局禮包來源未驗）。
+        out.exchangePity = await pityQ();
+        // ⑥ 付費抽（正式路徑：RewardGachaPort.pull）；錢包權威照 ServiceLoader 綁；券用替身補 200（開局禮包來源未驗）
         const port = () => {
             const sl: any = services();
             const RG = require('../assets/scripts/core/gacha/RewardGachaPull');
-            const { legacyPoolIdsOf, currencyPoolIdsOf, buildRewardPools } = require('../assets/scripts/shared/reward/RewardRoster');
+            const { legacyPoolIdsOf, currencyPoolIdsOf } = require('../assets/scripts/shared/reward/RewardRoster');
             const raw = data('data/gacha-reward-pools');
-            const cards = sl.supportCardsConfig().cards;
             const { findSupportCard } = require('../assets/scripts/shared/support/SupportCardConfig');
             const host = { resolveGeneral: (id: string) => scene._cloneGeneralById(id), resolveSupportCard: (id: string) => findSupportCard(sl.supportCardsConfig(), id), holdActionSaves: () => sl.session.holdActionSaves(), afterPull: () => undefined };
-            void buildRewardPools; void cards;
             return new RG.RewardGachaPort(services().api, legacyPoolIdsOf(raw), host, Date.now, true).withCurrencyPools(currencyPoolIdsOf(raw));
         };
         const bindWallet = () => { const { GachaWalletPort } = require('../assets/scripts/core/api/localserver/GachaWalletPort'); services().bindWalletAuthority(new GachaWalletPort(scene._localGachaService)); };
@@ -448,7 +456,11 @@ export async function playTwoYearWalk(): Promise<any> {
         } else if (five.paidKeys?.length) {
             await step('paidReplay(same requestId walk199)', async () => { bindWallet(); await port().pull({ poolId: 'mentor-pool', count: 1, currency: 'mentorTickets' as any, cost: 1, requestId: 'walk199' }); return 'ok'; });
         }
-        if (five.exchangeCard) await step('exchange', () => SX.exchangeSupportCard(services().api, five.exchangeCard));
+        if (five.exchangeCard) {
+            const pb = await pityQ();
+            await step('exchange', () => SX.exchangeSupportCard(services().api, five.exchangeCard));
+            out.exchangePityDelta = [pb, await pityQ()];
+        }
         unbindPools();
         await services().session.save();
         return out;
@@ -459,6 +471,7 @@ export async function playTwoYearWalk(): Promise<any> {
     const playSeason = async () => {
         const { currentYear: Y, currentSeason: S } = session.gameTime;
         const rec: any = { y: Y, s: S, start: res(), can: [], done: [], blocked: [], events: [], battles: [] };
+        const gk0 = new Set(grantsArr().map((g: any) => g.key));
         seasons.push(rec);
         events.length = 0; toasts.length = 0; modals.length = 0;
         session.syncYear1Goals?.();
@@ -617,14 +630,14 @@ export async function playTwoYearWalk(): Promise<any> {
         if (session.getDeployableGenerals().length > 0 && S === 4 && session.yearEndDefenseYear < Y) can('年終守城');
 
         await seeStories();
-        // r58 五項（A/B 都做）：第一季真抽、真兌；之後各季只跑登入／街訪／年末，抽卡與兌換同鍵重送
+        // r58 必做項（A/B 都做）：第一季真抽、真兌；之後各季登入／街訪／年末，抽卡與兌換同鍵重送
         rec.fiveMain = await fiveItems('main', Y === 1 && S === 1);
         // 託付的孩子：每季記年齡、能不能送學府、能不能編隊出戰
         const h = heir();
         if (h) {
             const { ctrl } = await makeAcademy([]);
             const check = session.checkDeployable(h.id);
-            rec.heir = { why: check.reasons, vit: h.vitality ?? null, age: h.age, grad: !!(h.graduationRating || h.academyGradSettled), inEnrollList: ctrl.enrollChildren().some((c: any) => c.id === h.id), deployable: session.getDeployableGenerals().some((g: any) => g.id === h.id), lead: session.leadGeneralId === h.id };
+            rec.heir = { why: check.reasons, vit: h.vitality ?? null, age: h.age, grad: !!(h.graduationRing || h.graduationRating || h.academyGradSettled), inEnrollList: ctrl.enrollChildren().some((c: any) => c.id === h.id), deployable: session.getDeployableGenerals().some((g: any) => g.id === h.id), lead: session.leadGeneralId === h.id };
             heirLog.push(`Y${Y}S${S} ${h.name} age=${rec.heir.age} 名單=${rec.heir.inEnrollList} 可出戰=${rec.heir.deployable} 結業=${rec.heir.grad} 領隊=${rec.heir.lead}`);
         }
         // ── 換季（真入口；守城／季節關卡在裡面處理） ──
@@ -652,6 +665,8 @@ export async function playTwoYearWalk(): Promise<any> {
         rec.events.push(...events.filter((e) => !rec.events.includes(e)));
         rec.toasts = toasts.slice(0, 8);
         rec.end = res();
+        rec.end2 = { food: session.military.food, troops: session.military.cityTroops };
+        rec.grantsNew = grantsArr().filter((g: any) => !gk0.has(g.key)).map((g: any) => ({ key: g.key, kind: g.kind, refId: g.refId, result: stable(g.result ?? {}).slice(0, 160) }));
         rec.roster = session.roster.length;
         rec.deployable = session.getDeployableGenerals().length;
         log(`Y${Y}S${S}`, rec.can, rec.done, rec.blocked, rec.end);
@@ -660,73 +675,108 @@ export async function playTwoYearWalk(): Promise<any> {
         return null;
     };
 
-    const grantsArr = (): any[] => { try { return (session as any).rewardAuthority().meta().grants ?? []; } catch (e: any) { return [{ key: 'ERR ' + e.message, kind: 'err', refId: '', result: {} }]; } };
-    const grantsOf = () => JSON.stringify(grantsArr());
-    const retrig: any[] = [];
-    const stable = (o: any) => JSON.stringify(o, (k, v) => /savedAt|updatedAt|timestamp|lastSeen|At$/i.test(k) ? undefined : v);
+    // ── 分支：季末存檔 X → B（重觸發本季領獎入口 → 推下一季）與 A（直接推下一季） ──
+    const captureCtl = () => ({ tick: clock.t, battleSeed, lastBattle, born: [...born], heirBattles: [...heirBattles], enrolledYear, five: JSON.parse(JSON.stringify(five)) });
+    const restoreCtl = (c: any) => {
+        clock.t = c.tick; battleSeed = c.battleSeed; lastBattle = c.lastBattle;
+        born.length = 0; born.push(...c.born); heirBattles.length = 0; heirBattles.push(...c.heirBattles); enrolledYear = c.enrolledYear;
+        for (const k of Object.keys(five)) delete (five as any)[k];
+        Object.assign(five, JSON.parse(JSON.stringify(c.five)));
+    };
+    const snapOf = (): any => JSON.parse(JSON.stringify(session.createSnapshot(new Date(0))));
+    const restoreSnap = async (X: any, C: any) => { restoreCtl(C); await session.applySnapshot(JSON.parse(JSON.stringify(X))); session.setRandomSource(rand); };
+    const stateOf = () => {
+        const g = grantsArr().map((x: any) => ({ key: x.key, kind: x.kind, refId: x.refId, result: stable(x.result ?? {}) }));
+        const w: any = res();
+        return { grants: g, ...w, morale: session.cityMorale, food: session.military.food, troops: session.military.cityTroops, year: session.gameTime.currentYear, season: session.gameTime.currentSeason };
+    };
+    const diffState = (a: any, b: any): string[] => {
+        const out: string[] = [];
+        const ka = new Map(a.grants.map((g: any) => [g.key + '|' + g.kind, g]));
+        const kb = new Map(b.grants.map((g: any) => [g.key + '|' + g.kind, g]));
+        for (const k of ka.keys()) if (!kb.has(k)) out.push('只在 A 有 grant ' + k);
+        for (const k of kb.keys()) if (!ka.has(k)) out.push('只在 B 有 grant ' + k);
+        for (const k of ka.keys()) if (kb.has(k) && JSON.stringify(ka.get(k)) !== JSON.stringify(kb.get(k))) out.push('grant 內容不同 ' + k);
+        if (a.grants.length !== b.grants.length) out.push(`grant 筆數 ${a.grants.length} vs ${b.grants.length}`);
+        for (const k of Object.keys(a)) if (k !== 'grants' && JSON.stringify(a[k]) !== JSON.stringify(b[k])) out.push(`${k}: ${JSON.stringify(a[k])} vs ${JSON.stringify(b[k])}`);
+        return out;
+    };
+    const timedPlay = async (): Promise<string | null> => {
+        let timer: any;
+        const yy = session.gameTime.currentYear;
+        return await Promise.race([playSeason(), new Promise<string>((r) => { timer = setTimeout(() => r(`Y${yy} 單季超過 90 秒沒有回應`), 90000); })]).finally(() => clearTimeout(timer)) as any;
+    };
+    const retriggerAll = async (preG: any[]): Promise<Record<string, string>> => {
+        const trig: Record<string, string> = {};
+        const at = async (name: string, fn: () => any) => { try { const r = await fn(); trig[name] = r === undefined ? 'ok' : (JSON.stringify(r) ?? 'ok').slice(0, 100); } catch (e: any) { trig[name] = 'ERR ' + String(e.message ?? e).slice(0, 100); } await flush(); };
+        await at('dailySubsidy', () => session.claimDailySubsidy(Date.now(), res().gold, (n: number) => scene._localGachaService.grantCurrency('gold', n)));
+        await at('loginMakeup', () => (session as any)._claimLoginMakeup());
+        await at('firstBattleTickets', () => (session as any)._claimFirstBattleTickets());
+        await at('partingGifts', () => (session as any)._flushPartingGifts());
+        await at('milestoneNotes', () => (session as any)._claimMilestoneNotes([]));
+        await at('amiFinish', () => session.finishAmiLetters());
+        if (lastBattle) await at('battleReplay(same claimId)', () => session.recordBattle(lastBattle.ids, lastBattle.result, lastBattle.opts));
+        for (const g of preG.filter((x: any) => x.kind === 'bundle')) await at('replay:' + g.key, () => services().api.cmd('reward.claim', { bundleId: g.refId, grantKey: g.key, source: { kind: 'replay', ref: g.key } } as any));
+        for (const g of preG.filter((x: any) => x.kind === 'pool')) await at('replayPool:' + g.key, () => services().api.cmd('reward.roll', { poolId: g.refId, count: 1, grantKey: g.key, source: { kind: 'replay', ref: g.key } } as any));
+        await at('fiveReplay', () => fiveItems('re', false));
+        await at('storyAgain', seeStories);
+        return trig;
+    };
+    const forks: any[] = [];
+    const fork = async (): Promise<{ stA: string | null; stB: string | null }> => {
+        await session.save();
+        const X = snapOf(); const C = captureCtl();
+        const seedN = 5000 + forks.length * 7;
+        await restoreSnap(X, C);
+        const fidelity = stable(snapOf()) === stable(X);
+        const SX = stateOf();
+        // B：本季領獎入口全部重觸發 → 推下一季
+        // 「本季所有領獎入口」：只重送上一季（剛結束的那季）新增的 grant 鍵
+        const lastRec = seasons[seasons.length - 1];
+        const keysNow = new Set((lastRec?.grantsNew ?? []).map((g: any) => g.key));
+        const trigB = await retriggerAll(grantsArr().filter((g: any) => keysNow.has(g.key)));
+        const SXT = stateOf();
+        const trigDiff = diffState(SX, SXT);
+        const n0 = seasons.length;
+        reseed(seedN); session.setRandomSource(rand);
+        const stB = await timedPlay();
+        const EB = stateOf();
+        const recB = seasons.splice(n0)[0] ?? null;
+        // A：讀回 X → 直接推下一季（主線）
+        await restoreSnap(X, C);
+        reseed(seedN); session.setRandomSource(rand);
+        const stA = await timedPlay();
+        const EA = stateOf();
+        const recA = seasons[seasons.length - 1];
+        const diff = diffState(EA, EB);
+        forks.push({
+            at: `Y${recA?.y ?? '?'}S${recA?.s ?? '?'}`, restoreFidelity: fidelity, retriggerDiff: trigDiff, trigB, diff,
+            A: { stuck: stA, done: recA?.done ?? [], grantsNew: recA?.grantsNew ?? [], end: EA },
+            B: { stuck: stB, done: recB?.done ?? [], grantsNew: recB?.grantsNew ?? [], end: EB },
+        });
+        return { stA, stB };
+    };
+
     let guard = 0;
     try {
-        while (session.gameTime.currentYear <= YEARS && !stuck && guard++ < YEARS * 4 + 8) {
-            const year = session.gameTime.currentYear;
-            let timer: any;
-            const keysPre = grantsArr().map((g: any) => g.key);
-            stuck = await Promise.race([playSeason(), new Promise<string>((r) => { timer = setTimeout(() => r(`Y${year} 單季超過 90 秒沒有回應`), 90000); })]) as any;
-            clearTimeout(timer);
-            { const nk = grantsArr().filter((g: any) => !keysPre.includes(g.key)); if (seasons.length) seasons[seasons.length - 1].grantsNew = nk.map((g: any) => ({ key: g.key, kind: g.kind, refId: g.refId, result: JSON.stringify(g.result ?? {}).slice(0, 160) })); }
-            if (session.gameTime.currentYear <= YEARS) {
-                await session.save();
-                const a = session.createSnapshot(new Date(0));
-                const okLoad = await session.load();
-                const reAfterLoad = { grants: grantsOf(), res: res() };
-                await seeStories();
-                const reRetrig = { grants: grantsOf(), res: res() };
-                const b = session.createSnapshot(new Date(0));
-                const diff: string[] = [];
-                const walk = (x: any, y: any, path: string) => {
-                    if (diff.length >= 12 || stable(x) === stable(y)) return;
-                    if (x && y && typeof x === 'object' && typeof y === 'object') for (const k of Object.keys({ ...x, ...y })) walk(x[k], y[k], path + '.' + k);
-                    else diff.push(`${path}: ${stable(x)?.slice(0, 80)} -> ${stable(y)?.slice(0, 80)}`);
-                };
-                walk(a, b, 'save');
-                // 第二次讀檔：看 _settleStarUpStock 等讀檔結算是不是只第一次動
-                const c2 = session.createSnapshot(new Date(0)); await session.load(); const d2 = session.createSnapshot(new Date(0));
-                const n0 = diff.length; walk(c2, d2, 'load2'); const load2Diff = diff.splice(n0);
-                // 重觸發：同一個 session，再走一次正式領獎呼叫；記錄新增 grant 鍵與各貨幣變化
-                const preG = grantsArr(); const preR: any = res(); const preK = new Set(preG.map((g: any) => g.key));
-                const trig: Record<string, string> = {};
-                const at = async (name: string, fn: () => any) => { try { const r = await fn(); trig[name] = r === undefined ? 'ok' : (JSON.stringify(r) ?? 'ok').slice(0, 100); } catch (e: any) { trig[name] = 'ERR ' + String(e.message ?? e).slice(0, 100); } await flush(); };
-                await at('dailySubsidy', () => session.claimDailySubsidy(Date.now(), res().gold, (n: number) => scene._localGachaService.grantCurrency('gold', n)));
-                await at('loginMakeup', () => (session as any)._claimLoginMakeup());
-                await at('firstBattleTickets', () => (session as any)._claimFirstBattleTickets());
-                await at('partingGifts', () => (session as any)._flushPartingGifts());
-                await at('milestoneNotes', () => (session as any)._claimMilestoneNotes([]));
-                await at('amiFinish', () => session.finishAmiLetters());
-                if (lastBattle) await at('battleReplay(same claimId)', () => session.recordBattle(lastBattle.ids, lastBattle.result, lastBattle.opts));
-                // 修正舊腳本：pool 鍵不可用 reward.claim 傳 bundleId；pool 改走 reward.roll＋poolId（同鍵＝重送，應回 replayed）
-                for (const g of preG.filter((x: any) => x.kind === 'bundle').slice(0, 20)) await at('replay:' + g.key, () => services().api.cmd('reward.claim', { bundleId: g.refId, grantKey: g.key, source: { kind: 'replay', ref: g.key } } as any));
-                for (const g of preG.filter((x: any) => x.kind === 'pool').slice(0, 20)) await at('replayPool:' + g.key, () => services().api.cmd('reward.roll', { poolId: g.refId, count: 1, grantKey: g.key, source: { kind: 'replay', ref: g.key } } as any));
-                // r58 五項重觸發：讀檔後再走一次登入／街訪／年末，抽卡＋兌換同鍵重送
-                await at('fiveReplay', async () => { const o = await fiveItems('re', false); return o; });
-                await at('storyAgain', seeStories);
-                const postG = grantsArr(); const postR: any = res();
-                const newKeys = postG.filter((g: any) => !preK.has(g.key)).map((g: any) => ({ key: g.key, kind: g.kind, result: JSON.stringify(g.result ?? {}).slice(0, 120) }));
-                const resDelta: any = {}; for (const k of Object.keys(postR)) if (JSON.stringify(postR[k]) !== JSON.stringify(preR[k])) resDelta[k] = [preR[k], postR[k]];
-                retrig.push({ y: year, s: session.gameTime.currentSeason, calls: trig, newKeys, resDelta, grantCount: [preG.length, postG.length] });
-                saveChecks.push({ year, season: session.gameTime.currentSeason, loaded: okLoad, diff, load2Diff, reAfterLoad, reRetrig, grantsChanged: reAfterLoad.grants !== reRetrig.grants, moneyChanged: JSON.stringify(reAfterLoad.res) !== JSON.stringify(reRetrig.res) });
-            }
+        stuck = await timedPlay();
+        while (!stuck && session.gameTime.currentYear <= YEARS && guard++ < YEARS * 4 + 8) {
+            const f2 = await fork();
+            stuck = f2.stA ?? (f2.stB ? `分支B卡住：${f2.stB}` : null);
         }
     } catch (e: any) { stuck = `腳本例外 ${String(e.stack ?? e).slice(0, 600)}`; }
 
     const family = session.roster.filter((g: any) => isNextGen(g.id)).map((g: any) => ({ id: g.id, name: g.name, age: g.age, check: session.checkSortieDeployable(g.id), rating: g.graduationRating ?? null }));
     const map = MAP ? { on: require('../assets/scripts/core/world/CityStartOwners').worldTableOn(), invasions, warsOnPlayer: mapWarsOnPlayer, lordWars: session.peekLordWorldWars().length, rel: process.env.TEN_REL || null } : undefined;
 
-    return { retrig, mode: MODE, seed: process.env.TEN_SEED || '20261227', map, heirLog, fy: FY, years: YEARS, reached: { ...session.gameTime }, stuck, seasons, saveChecks, born: family, bornCount: born.length, heirBattles, newIds: session.roster.filter((g: any) => !startIds.has(g.id)).length, errors: errors.slice(0, 60), shortcuts: SHORTCUTS };
+    return { forks, mode: MODE, seed: process.env.TEN_SEED || '20261227', map, heirLog, fy: FY, years: YEARS, reached: { ...session.gameTime }, stuck, seasons, born: family, bornCount: born.length, heirBattles, newIds: session.roster.filter((g: any) => !startIds.has(g.id)).length, errors: errors.slice(0, 60), shortcuts: SHORTCUTS };
 }
 
 if (require.main === module) {
     playTwoYearWalk().then((r) => {
         if (OUT) writeFileSync(OUT, JSON.stringify(r));
-        process.stdout.write(`TEN fy=${r.fy} reached=Y${r.reached.currentYear}S${r.reached.currentSeason} seasons=${r.seasons.length} stuck=${r.stuck} born=${r.bornCount} heirBattles=${r.heirBattles.length} errors=${r.errors.length}\n`);
+        const bad = r.forks.filter((f: any) => f.diff.length || f.retriggerDiff.length || !f.restoreFidelity).length;
+        process.stdout.write(`TEN fy=${r.fy} reached=Y${r.reached.currentYear}S${r.reached.currentSeason} seasons=${r.seasons.length} forks=${r.forks.length} forkDiffs=${bad} stuck=${r.stuck} born=${r.bornCount} heirBattles=${r.heirBattles.length} errors=${r.errors.length}\n`);
         process.exit(0);
     }).catch((e) => { process.stderr.write(String(e.stack)); process.exit(1); });
 }

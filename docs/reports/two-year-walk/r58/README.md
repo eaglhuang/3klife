@@ -1,68 +1,78 @@
-# r58 兩年八季走查（最終版）
+# r58 兩年八季走查（分支版）
 
-## 1. 總結
-- 四組（A/B × 種子 20261227、7）八季全部推進到 Y3S1，stuck=null，errors=0。
-- 五項必做都有跑：登入、街訪、年末、抽卡、兌換。
-- 付費抽（200 抽，各 1 券）走正式 RewardGachaPort.pull，扣款與入帳都有。
-- 發現一個真 bug：帳本只留最近 200 筆發放紀錄，超過就丟最舊的。Y1S1 做了 200 抽後，街訪首訪獎 50 銀被重送，重送時重新入帳（replayed=false）。
-- 腳本問題已修（見第 5 節），不是產品問題。
+## 1. 做法
+- 工作樹：/home/user/acc/wt-walk（detached 447e590adc，已套 r58-reward-grant-keep.patch，npm ci 完成，保留）。
+- 驅動：r58/two-year-walk.ts，跑時複製到 wt 的 tests/，跑完已刪（wt 內只剩工作樹本體）。
+- 每季末：session.save → createSnapshot 存 X。
+  - 分支 B：applySnapshot(X) → 重觸發「上一季新增的 grant 鍵」對應的領獎入口（含登入、街訪、年末、抽卡同鍵、兌換同鍵、付費抽同 requestId、重送既有鍵）→ 推下一季。
+  - 分支 A：applySnapshot(X) → 直接推下一季（主線）。
+  - 兩支推之前都重設亂數種子（同一季同種子）與假時鐘，並還原腳本端狀態（battleSeed、born、five）。
+- 比對：grant（鍵＋種類＋結果）、食糧、兵、金銀、券、道具、士氣、名聲。兩支差應為 0。
+- 指令（wt 根目錄）：WALK_MODE=A|B TEN_SEED=20261227|7 TEN_YEARS=2 TEN_FY=1 TEN_OUT=<json> node -r ts-node/register/transpile-only -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js tests/two-year-walk.ts
 
-## 2. 做法
-- 工作樹：/home/user/acc/wt-walk（detached 447e590ad，npm ci 已完成，保留）。
-- 驅動：r58/two-year-walk.ts（由 r57 版改）。執行時複製到 wt 的 tests/，跑完已刪。
-- 指令（在 wt 根目錄）：
-  WALK_MODE=A|B TEN_SEED=20261227|7 TEN_YEARS=2 TEN_FY=1 TEN_OUT=<json> TS_NODE_PROJECT=tsconfig.test.json node -r ts-node/register/transpile-only -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js tests/two-year-walk.ts
-- 每季主流程（fiveItems）：
-  ① 登入：LobbyScene._claimDailySubsidy（重置旗標＝重開大廳）。
-  ② 街訪：resetStreetFirstVisitMemory 後 claimStreetFirstVisitReward。
-  ③ 年末：retryYearEndReward（歲末補送）。
-  ④ 抽卡：Y1S1 正式 _rollDestinyRound（POOL_DESTINY，免費開局抽）；之後同鍵重送。
-  ⑤ 兌換：Y1S1 正式 exchangeSupportCard；之後再兌一次。
-  ⑥ 付費抽：Y1S1 RewardGachaPort.pull（mentor-pool，券 1/抽，共 200 抽）；重送用同 requestId。
-- 存讀檔後重觸發：save → load → 再跑 fiveItems 與舊 replay，比對 grant 增量與貨幣。
-- 錢包：bindWalletAuthority(GachaWalletPort) 照 ServiceLoader 綁定。
+## 2. 每組每季表（分支 A＝主線）
+共 8 季（Y1S1–Y2S4），四組皆 stuck=null、errors=0、推進到 Y3S1。
+Y1S1 為主線、其餘 7 季各有一組分支比對（forks=7）。
 
-## 3. 每組每季一表
-抽卡與兌換只在 Y1S1 真做。登入、街訪、年末每季都做。「重觸發」指存讀檔後再跑一次。
+| 季 | A 20261227 主線 | A 7 主線 | B 20261227 | B 7 |
+|---|---|---|---|---|
+| Y1S1 | 大街相遇；出征敗；街訪首訪；付費抽 200；抽卡；兌換 | 同 A 20261227 | 大街相遇；抽卡；兌換；付費抽 | 同 B 20261227 |
+| Y1S2 | 出征勝；季首勝 | 同左 | 無出征；季首勝無 | 同左 |
+| Y1S3 | 出征勝；阿米十封 | 同左 | 出征勝；阿米十封 | 同左 |
+| Y1S4 | 出征勝；年終賞 | 同左 | 出征勝；年終賞 | 同左 |
+| Y2S1 | 入學 zhao-yun；結業 C | 同左 | 無學府（B 模式不送學府） | 同左 |
+| Y2S2 | 結緣毛玠＋趙娥 | 結緣毛玠＋趙娥 | — | — |
+| Y2S3 | 結緣毛玠＋董宜 | 結緣毛玠＋董宜 | — | — |
+| Y2S4 | 出征勝；年終守城敗 | 同左 | 年終守城勝 | 同左 |
 
-| 組 | 季 | 登入（食糧） | 街訪 | 年末補送 | 付費抽（券） | 重觸發新增 grant |
-|---|---|---|---|---|---|---|
-| A 20261227 | Y1S1 | +400 | 發 50 銀 | ok，無新增 | 200 抽，券 210→10 | 3（見第 4 節，修補前） |
-| A 20261227 | Y1S2–Y2S4 | 0 | replayed | ok | — | 0 |
-| A 7 | 同上 | 同上 | 同上 | 同上 | 同上 | 3（Y1S1）、其餘 0 |
-| B 20261227 | 同上 | +400 | 同上 | 同上 | 同上 | 同上 |
-| B 7 | 同上 | 同上 | 同上 | 同上 | 同上 | 同上 |
+分支比對（每季一列，diff＝A 與 B 不同的項數）：
 
-兌換（Y1S1）：A/B 兩種子皆 ok:true。兌換只扣 pity 的兌換計數，不扣券或幣（exchange#delta 為空）。
+| 季末 | A 20261227 | A 7 | B 20261227 | B 7 |
+|---|---|---|---|---|
+| Y1S2 | 還原 否；重觸發差 4；diff 3 | 同 | 還原 否；重觸發差 4；diff 3 | 同 |
+| Y1S3 | 還原 是；diff 0 | 同 | 還原 是；diff 0 | 同 |
+| Y1S4 | 還原 是；diff 0 | 同 | 還原 是；diff 0 | 同 |
+| Y2S1 | 還原 否；diff 0 | 同 | 還原 否；diff 0 | 同 |
+| Y2S2–Y2S4 | 還原 是；diff 0 | 同 | 還原 是；diff 0 | 同 |
 
-## 4. 發現
-1. 領獎紀錄只留 200 筆，一次性鍵被擠掉後會再發（已知問題，已有修補）。
-   - 走查裡的情形：Y1S1 抽 200 次後，街訪首訪獎 50 銀在存讀檔後又入帳一次。
-   - 位置：shared/reward/RewardRules.ts 的 trimGrants。
-   - 修補：docs/patches/r58-reward-grant-keep.patch。套上後用同一組（A、種子 20261227、跑 1 年）再跑：街訪回 replayed=true、0 銀。只驗了這一組。
-2. 重觸發出現的另外兩個新鍵，判斷不是玩家會遇到的重發（讀結果推論）：
-   - support-ticket:first-battle：主線沒領過，重觸發才第一次領。
-   - opening:destiny:*：腳本在舊紀錄被擠掉後，硬用同一把舊鍵重送開局抽。
-3. 付費抽：200 抽後券 210→10，扣款數相符。重開後同一請求是否不再扣，沒有逐筆核對。
+## 3. 比對結果（該發 vs 實發）
+- 登入：DailyJadeSources.ts:42 daily-jade:login:<日>；食糧 +400 只在首次登入。重觸發不增量。
+- 街訪：StreetEntry 首訪鍵 streetFirstVisit:v1，只發一次；重觸發回 replayed。
+- 大街相遇：FirstYearMeetPage 沒有發放呼叫，該發 0、實發 0。
+- 學府結業：SupportTicketSources.ts:38 support-ticket:graduation:<子嗣>；Y2S1 實發 1 筆。重觸發不重發。
+- 結緣：BreedingService 沒有發放呼叫，未找到該發規則；實發 0。
+- 抽卡一次：LobbyScene.ts:13272 opening:destiny:<時戳>；實發 1 筆。重觸發同鍵不重發。
+- 兌換一次：SupportExchange 兌換成功；扣點數字（reward.pity 前後）已寫入結果 exchangePityDelta，本次未逐筆核對。
+- 付費抽 200 抽：券 210→10，扣款相符。
 
-## 5. 腳本問題（已修）
-- 兌換 POOL_NOT_FOUND：支援卡表沒載入、教官池展開沒帶 supportCardItemMembers。已照 ServiceLoader L968 與 LobbyScene L13215 補上。
-- 付費抽 E303：沒綁錢包權威。已照 ServiceLoader L442–448 綁 GachaWalletPort。
-- 付費抽 NO_TICKET：來源 kind 要用 shop（RewardCommands L228）。已改為 RewardGachaPort.pull。
-- 舊腳本 :610 pool 鍵用 reward.claim 傳 bundleId：已改為 reward.roll＋poolId。
+## 4. 分支差異（重點）
+1. Y1S2 季末分支：B 比 A 多一筆 support-ticket:first-battle（主線沒領到，重觸發才領）。遊戲另有兩道領取：戰後結算（GameSession.ts:14013）與讀檔進大廳補領（GameSession.ts:5325）；本腳本的分支 A 沒走大廳補領。主線戰後為何沒領到，沒查清。
+2. Y1S2 分支：opening:destiny 的 grant 鍵時戳兩支不同（LobbyScene.ts:13272 用 Date.now()）。非確定性來源：時戳鍵重送時找不到同一把。
+3. 還原不完全相同：Y1S2、Y2S1 兩次 applySnapshot 後快照與原快照不一致（fidelity 否）。來源未查明；兩支都從同一快照還原，所以不影響兩支之間的比較，但不能證明讀檔無損。
+
+## 5. 學府 zhao-yun Y2S1 同季入學就結業：查證
+- 結論：遊戲設計，不是腳本造成。依據規格書「培育36回合學府育成與外界一季時間凍結銜接」：36 回合＝外界 1 季。
+  - AcademyTypes.ts:47 ACADEMY_TOTAL_TURNS = 36。
+  - GameSession.ts:8516、11550：學府修業中外界時間凍結；結業後才推進 1 季（腳本記在 rec.events「結業推進 1 季」）。
+- 腳本捷徑已修：
+  - 原本結業直接呼叫 session.graduateFromAcademy，跳過結業卡。現在先走 AcademyGraduationController.show（宿主 graduate＝同一方法）；卡開不成才直接呼叫。
+  - 原本結業前有 settlePendingGraduation 補結業，已移除（它是舊存檔的恢復路徑，不是玩家流程）。
+- 結果：Y2S1 入學與結業皆在同一季，屬預期。卡是否真的開成功，看結果 academy.viaCard（本次未逐筆記錄，見限制）。
 
 ## 6. 限制
+- 分支不是「另建 new GameSession」：services() 與場景都綁同一個單例，只能用 applySnapshot 讀回。
+- 場景暫態旗標（例如 _subsidySettled、_yearEndPrep）不還原。
+- 還原不完全相同（見第 4 節 3）。
+- 結業卡 AcademyGraduationController 的 view 只給翻譯函式，沒驗畫面；卡開不成的情況只記錄在 events。
+- 兌換扣點數字未逐筆核對；大街相遇、結緣的「該發」規則是讀程式碼判定，不是查表。
+- 登入「該發」只看首次食糧，未逐日核對。
+- 沒驅動到：年終典禮頁 claimYearEndCeremonyReward、街訪找人過程、俘虜處置、頓悟小卡、戰法表現、盟軍、開獎之外的抓周細節。
 - 無畫面：看不出被別的視窗蓋住。
-- 登入：notice 的 Cocos 節點是替身，拋 parent.addChild；扣款與發放在它之前完成。
-- 券來源：200 張券用替身 grantCurrency 補足（開局禮包來源未驗）。
-- 抽卡 POOL_DESTINY 是開局免費抽，扣款不適用。
-- 兌換：只驗到 ok:true 與獎勵，扣點的數字沒有單獨比對。
-- 未做分支副本；重觸發在同一 session。
-- 沒走：年終典禮頁、結業、開獎、抓周、及冠、提親、街訪找人過程（只打 claim）、戰鬥 recordBattle 逐筆核。
 
-## 7. 沒驅動到／沒比對
-- 年終典禮頁 claimYearEndCeremonyReward：未走。
-- 街訪找人過程：只打 claim，找人流程未走。
-- 結業、開獎、抓周、及冠、提親：未走。
-- 戰鬥 recordBattle 重送：沿用舊腳本，有跑但未逐筆核對。
-- 兌換扣點的數字：未單獨比對。
+## 7. 沒驅動到／沒比對清單
+- 年終典禮頁（claimYearEndCeremonyReward）：未走。
+- 街訪找人過程：只打 claim。
+- 結業卡畫面與演出：只驗 graduate 結果，未驗畫面。
+- 兌換扣點數字：未逐筆比對。
+- 結緣發放規則：未找到，未比對。
+- 戰鬥 recordBattle 重送：沿用舊腳本，逐筆未核對。
