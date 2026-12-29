@@ -1,0 +1,21 @@
+diff --git a/assets/scripts/ui/core/BattleReviewController.ts b/assets/scripts/ui/core/BattleReviewController.ts
+index 0a37c80cf..8ca54b201 100644
+--- a/assets/scripts/ui/core/BattleReviewController.ts
++++ b/assets/scripts/ui/core/BattleReviewController.ts
+@@ -96,3 +96,3 @@ export class BattleReviewController {
+         };
+-        const actives: Record<string, boolean> = { reviewEmptyLabel: total === 0 };
++        const actives: Record<string, boolean> = { reviewEmptyLabel: total === 0, reviewNavRow: total > 0 };
+         for (let i = 0; i < BATTLE_REVIEW_PAGE_SIZE; i++) {
+diff --git a/tests/BattleReviewController.test.ts b/tests/BattleReviewController.test.ts
+index 7dd6665c6..de1ef085c 100644
+--- a/tests/BattleReviewController.test.ts
++++ b/tests/BattleReviewController.test.ts
+@@ -56,2 +56,3 @@ export function createBattleReviewControllerSuite(): TestSuite {
+         const view = controller.getFlowView();
++        assert.isTrue(view.actives.reviewNavRow);
+         assert.isFalse(view.enabled.btnPrevPage);
+@@ -73,2 +74,3 @@ export function createBattleReviewControllerSuite(): TestSuite {
+         assert.isFalse(view.enabled.btnNextPage);
++        assert.equals(false, view.actives.reviewNavRow);
+     });
