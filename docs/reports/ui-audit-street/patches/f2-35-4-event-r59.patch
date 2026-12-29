@@ -1,0 +1,87 @@
+diff --git a/assets/scripts/ui/life/LifePortraitLayout.ts b/assets/scripts/ui/life/LifePortraitLayout.ts
+index 9865ceeb1..839eba4eb 100644
+--- a/assets/scripts/ui/life/LifePortraitLayout.ts
++++ b/assets/scripts/ui/life/LifePortraitLayout.ts
+@@ -48 +48,12 @@ export function topBarTextColumns(w: number, h: number, backRight: number): { ti
+ }
++
++/**
++ * 說話頁文字欄（對話框、名字、按鈕）的水平位置。
++ * 有立繪：欄位在右側（立繪在左）；沒有立繪（街坊無全身圖）：欄位置中，兩顆鈕之間留較大的間距。
++ * x 為相對畫面中心的左緣（與 LifeTalkPage 的根節點座標相同）。
++ */
++export function talkColumn(w: number, hasPortrait: boolean): { x: number; cw: number; gap: number } {
++    if (hasPortrait) return { x: -w / 2 + w * 0.433, cw: w * 0.535, gap: w * 0.012 };
++    const cw = w * 0.7;
++    return { x: -cw / 2, cw, gap: w * 0.03 };
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeTalkPage.ts b/assets/scripts/ui/life/cocos/LifeTalkPage.ts
+index 0115cf696..9a77a9962 100644
+--- a/assets/scripts/ui/life/cocos/LifeTalkPage.ts
++++ b/assets/scripts/ui/life/cocos/LifeTalkPage.ts
+@@ -11,3 +11,3 @@ import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+ import { LifeStreetTopBar } from './LifeStreetTopBar';
+-import { streetTopBarH } from '../LifePortraitLayout';
++import { streetTopBarH, talkColumn } from '../LifePortraitLayout';
+ 
+@@ -91,4 +91,7 @@ export class LifeTalkPage {
+ 
+-        const x = left + w * 0.433;
+-        const cw = w * 0.535;
++        // 沒有立繪（街坊無全身圖）時文字欄置中，鈕間距加大
++        const hasPortrait = this.opts.portraitPaths.some((p) => resources.getInfoWithPath(p, Texture2D) !== null);
++        const col = talkColumn(w, hasPortrait);
++        const x = col.x;
++        const cw = col.cw;
+         const bodyTop = h / 2 - streetTopBarH(w, h);
+@@ -119,6 +122,6 @@ export class LifeTalkPage {
+         const by = boxTop - boxH - h * 0.03 - h * 0.15;
+-        const bw = (cw - w * 0.012) / 2;
++        const bw = (cw - col.gap) / 2;
+         this.opts.buttons.forEach((b, n) => {
+-            const col = n % 2, row = Math.floor(n / 2);
+-            this.button(b.name, b.title, b.sub, x + col * (bw + w * 0.012), by - row * h * 0.165, bw, h * 0.15, !!b.primary, b.onTap);
++            const c = n % 2, row = Math.floor(n / 2);
++            this.button(b.name, b.title, b.sub, x + c * (bw + col.gap), by - row * h * 0.165, bw, h * 0.15, !!b.primary, b.onTap);
+         });
+diff --git a/tests/LifeTalkColumnCenter.test.ts b/tests/LifeTalkColumnCenter.test.ts
+new file mode 100644
+index 000000000..0aa9bbd4d
+--- /dev/null
++++ b/tests/LifeTalkColumnCenter.test.ts
+@@ -0,0 +1,35 @@
++/** LifeTalkColumn：沒有立繪時說話頁的對話框與鈕置中，兩顆鈕留間距；有立繪時版面不變 */
++import { TestSuite, assert } from './TestRunner';
++import { talkColumn } from '../assets/scripts/ui/life/LifePortraitLayout';
++
++export function createLifeTalkColumnCenterSuite(): TestSuite {
++    const suite = new TestSuite('LifeTalkColumn 無立繪置中（說話頁）');
++    const sizes: [number, number][] = [[1280, 720], [390, 844], [820, 1180]];
++    const near = (a: number, b: number): boolean => Math.abs(a - b) < 0.001;
++
++    suite.test('有立繪：欄位仍在右側（與舊版相同）', () => {
++        for (const [w] of sizes) {
++            const c = talkColumn(w, true);
++            assert.isTrue(near(c.x, -w / 2 + w * 0.433));
++            assert.isTrue(near(c.cw, w * 0.535));
++            assert.isTrue(near(c.gap, w * 0.012));
++        }
++    });
++
++    suite.test('無立繪：欄位水平置中', () => {
++        for (const [w] of sizes) {
++            const c = talkColumn(w, false);
++            assert.isTrue(near(c.x + c.cw / 2, 0), `${w} 中心偏移 ${c.x + c.cw / 2}`);
++        }
++    });
++
++    suite.test('無立繪：兩顆鈕之間有間距（大於有立繪時的間距）', () => {
++        for (const [w] of sizes) {
++            const none = talkColumn(w, false);
++            const withP = talkColumn(w, true);
++            assert.isTrue(none.gap > withP.gap, `${w} gap ${none.gap}`);
++            assert.isTrue(none.gap >= w * 0.03 - 0.001);
++        }
++    });
++    return suite;
++}
