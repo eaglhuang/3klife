@@ -9,6 +9,7 @@
  *  - 結果訊息用一行字，不彈窗。
  */
 import { tapGuard } from '../../../core/systems/TapGuardCore';
+import { services } from '../../../core/managers/ServiceLoader';
 import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
 import type { GroceryShopController, GroceryShopOutcome, GroceryBuyRow, GroceryWorkRow } from '../../../core/economy/GroceryShopController';
 import type { GroceryBuyFilter } from '../../../core/economy/GroceryShopModel';
@@ -216,6 +217,7 @@ export class GroceryShopPanel extends Component {
             setBoxColor(row.btn, r.sellable ? C_BTN : C_BTN_OFF);
             row.btn.off(Node.EventType.TOUCH_END);
             if (r.sellable) row.btn.on(Node.EventType.TOUCH_END, () => this.report(this.deps.controller.sell(r.uid)));
+            else row.btn.on(Node.EventType.TOUCH_END, () => services().event.emit('SHOW_TOAST', { message: t('life.grocery.unsellable_heirloom'), duration: 2.5 }));
         });
         this.hideRowsFrom(rows.length);
     }

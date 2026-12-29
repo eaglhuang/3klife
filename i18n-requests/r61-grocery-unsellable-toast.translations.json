@@ -1,0 +1,15 @@
+{
+  "task": "r61-grocery-unsellable-toast",
+  "note": "雜貨鋪不可賣傳家物點擊提示",
+  "translations": {
+    "zh-CN": {
+      "life.grocery.unsellable_heirloom": "传家宝是家里的宝贝，不能卖。"
+    },
+    "en": {
+      "life.grocery.unsellable_heirloom": "Heirlooms are family treasures and can't be sold."
+    },
+    "ja": {
+      "life.grocery.unsellable_heirloom": "家宝は家族の宝物なので、売れません。"
+    }
+  }
+}

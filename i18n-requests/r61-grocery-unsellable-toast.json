@@ -1,0 +1,6 @@
+{
+  "task": "r61-grocery-unsellable-toast",
+  "requests": [
+    { "key": "life.grocery.unsellable_heirloom", "zhTW": "傳家寶是家裡的寶貝，不能賣。", "screen": "生活圈雜貨鋪賣出頁（不可賣傳家物點擊提示 toast）", "maxWidth": 320, "note": "點到不可賣的傳家物列時說明原因" }
+  ]
+}
