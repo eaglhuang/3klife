@@ -4,6 +4,10 @@
 # 第 4 段的 a3／b／c 改讀 r45 固定樣本（samples/r45-scen/，只讀，本腳本不重產）；d 仍每次產生。
 # 結束碼：任一紅→1；無紅但有失敗／略過→2；全綠→0。
 # 產物：$WORK/r47-acc/<SHA前8碼>/（summary.md 與各段 log）。工作樹與暫存用後即移除（只移除本腳本所建）。
+# a3 拆兩組（r49 起）：(i) 預設關（不帶網址）→ 同一局推進一季城仍在（綠＝不丟城）；(ii) ?siegeCityFall=1 → r47 a3 ①②③ 原判準（不改）。
+# siegeCityFall 開關（SHA f233a3818407ad2e62db7b0577a1899f240f40c1）：預設 assets/scripts/core/systems/V66Switches.ts:23（siegeCityFall: false）；
+#   網址解析 V66Switches.ts:35-41 v66On；網址僅預覽版生效 PreviewUrl.ts:11-14；丟城總閘 PlayerSiegeLoss.ts:21-22 siegeCityFallOn（另 ?rivalGrowth=1 任一開；rivalGrowth 預設關）。
+# 注意：r48（27805ccf5b）預設為 true（V66Switches.ts:23 siegeCityFall: true），故 r48 上 (i) 預期為紅（預設即丟城）。
 set -u
 U=$(cd "$(dirname "$0")" && pwd)
 REPO=/home/user/cloud-sim-work/r43-wt
@@ -110,14 +114,18 @@ if [ $WTOK = 1 ]; then
     (cd "$WT" && SIEGE_BASE="$WT/assets/scripts" timeout 300 node "${EXEC_ARGS[@]}" tests/zzSiegeRt.ts "$FIX_A3" "$D/a3-rt" a3) > "$D/a3-rt.out" 2>>"$D/a3.log"
     if grep -q '"verdict":"綠"' "$D/a3-rt.out"; then a3c=0; elif grep -q '"verdict":"紅"' "$D/a3-rt.out"; then a3c=1; else a3c=2; fi
     sub "a3-rt 存讀往返（r45 剩1季快照，既有判準）" $a3c
-    # a3-1／a3-2（新增）：剩 1 季 → r47 推進一季城仍在（綠）→ 再推進一季城丟（綠）；公開 applySnapshot／advanceSeason
+    # a3 兩組（新增）：同一支 r47-fixed-a3.ts，以 --siege-flag 切換
+    #   (i) off：不帶網址（r49 預設關）→ 同一局推進一季，城仍在＝綠（輸出欄位 i1）
+    #   (ii) on：?siegeCityFall=1 → 沿用 r47 a3 ①②③ 原判準（輸出欄位 a1／a2／a3）
     cp "$U/r47-fixed-a3.ts" "$WT/tests/r47/zzFixedA3.ts"
-    (cd "$WT" && timeout 300 node "${EXEC_ARGS[@]}" tests/r47/zzFixedA3.ts "$FIX_A3" "$D/a3-adv.json") > "$D/a3-adv.out" 2>>"$D/a3.log"
-    read -r a31 a32 a33 < <(python3 -I -c 'import json,sys; m={"綠":0,"紅":1}; d=json.loads(open(sys.argv[1],encoding="utf8").read().splitlines()[-1]); print(m.get(d["a1"],2), m.get(d["a2"],2), m.get(d["a3"],2))' "$D/a3-adv.out" 2>/dev/null)
-    sub "a3-① 讀入後城仍為玩家、倒數 1、有應戰入口（新增）" ${a31:-2}
-    sub "a3-② 不應戰換一季後才丟、丟城清單有值（新增）" ${a32:-2}
-    sub "a3-③ 讀入後應戰守住，換季後城仍在（新增）" ${a33:-2}
-  else sub "a3-rt" 2; sub "a3-① 讀入後城仍為玩家、倒數 1、有應戰入口（新增）" 2; sub "a3-② 不應戰換一季後才丟（新增）" 2; sub "a3-③ 應戰守住換季後城仍在（新增）" 2; fi
+    pj() { python3 -I -c 'import json,sys; m={"綠":0,"紅":1}; d=json.loads(open(sys.argv[1],encoding="utf8").read().splitlines()[-1]); print(m.get(d[sys.argv[2]],2))' "$1" "$2" 2>/dev/null || echo 2; }
+    (cd "$WT" && timeout 300 node "${EXEC_ARGS[@]}" tests/r47/zzFixedA3.ts "$FIX_A3" "$D/a3-off.json" --siege-flag=off) > "$D/a3-off.out" 2>>"$D/a3.log"
+    sub "a3(i) 預設關（不帶網址）：同一局推進一季城仍在（不丟城）" $(pj "$D/a3-off.out" i1)
+    (cd "$WT" && timeout 300 node "${EXEC_ARGS[@]}" tests/r47/zzFixedA3.ts "$FIX_A3" "$D/a3-on.json" --siege-flag=on) > "$D/a3-on.out" 2>>"$D/a3.log"
+    sub "a3(ii)-① ?siegeCityFall=1：讀入後城仍為玩家、倒數 1、有應戰入口" $(pj "$D/a3-on.out" a1)
+    sub "a3(ii)-② ?siegeCityFall=1：不應戰換一季後才丟、丟城清單有值" $(pj "$D/a3-on.out" a2)
+    sub "a3(ii)-③ ?siegeCityFall=1：讀入後應戰守住，換季後城仍在" $(pj "$D/a3-on.out" a3)
+  else sub "a3-rt" 2; sub "a3(i) 預設關（不帶網址）：同一局推進一季城仍在（不丟城）" 2; sub "a3(ii)-① ?siegeCityFall=1：讀入後城仍為玩家、倒數 1、有應戰入口" 2; sub "a3(ii)-② ?siegeCityFall=1：不應戰換一季後才丟" 2; sub "a3(ii)-③ ?siegeCityFall=1：應戰守住換季後城仍在" 2; fi
   # b（樣本來源 r45）：固定 r45 守城前存檔 → r47 讀→存→再讀 → scen-r49-b.py 判定（讀入前＝固定樣本）
   mkdir -p "$D/b"
   if [ -s "$FIX_B" ] && swap_run "$WT" load "$FIX_B" "$D/b/save1.json" "$D/b.log" && swap_run "$WT" reload "$D/b/save1.json" "$D/b/save2.json" "$D/b.log"; then
