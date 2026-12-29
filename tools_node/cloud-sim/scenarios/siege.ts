@@ -1,10 +1,10 @@
 /**
- * 情境：siege（諸侯圍玩家城）× 公開預設（不開任何開關；worldTableOn 開）。
+ * 情境：siege（諸侯圍玩家城）× 公開預設（不開任何開關，worldTableOn 開）。
  * 全程走 GameSession 換季；宣戰、結算都是遊戲自己做（守城入口：pendingLordDefense／recordLordWorldDefense）。
  * 只直接寫 session 內部欄位：諸侯邦交 −30、兵糧、worldLordPlans 休整清掉、worldPacts 盟約（聯手用）、玩家城守軍與補城。
  * 每場圍城結束驗：無例外、無 NaN／負兵、起始城仍屬玩家、createSnapshot→validate→applySnapshot 後城表與戰事一致。
  * 注意：讀檔端（applySnapshot 的新 session）不呼叫 setRivals。
- * 結束碼：全部達標（≥5 場結束，三項各 ≥1，無檢查不過）為 0，否則 1。公開預設走不到「不應戰丟城」，預期為 1。
+ * 結束碼：全部達標（≥5 場結束，三項各 ≥1，無檢查不過）為 0，否則 1。
  */
 import { GameSession, InMemoryRosterStore } from '../../../assets/scripts/core/managers/GameSession';
 import { LegacyService } from '../../../assets/scripts/core/services/LegacyService';
@@ -13,8 +13,8 @@ import { MemoryStorageAdapter } from '../../../assets/scripts/core/storage/Memor
 import { createRivalWorld } from '../../../assets/scripts/core/systems/RivalNations';
 import { previewSearch, setPreviewUrlSwitches } from '../../../assets/scripts/core/systems/PreviewUrl';
 import { homeCityId, playerCityIds, worldTableOn } from '../../../assets/scripts/core/world/CityStartOwners';
-import { adjacentCityIds } from '../../../assets/scripts/core/world/WorldTable';
 import { PLAYER_LORD_ID } from '../../../assets/scripts/shared/lords/WorldState';
+import worldGeo from '../../../assets/resources/data/world-geo.v1.json';
 import type { GeneralConfig } from '../../../assets/scripts/core/models/GeneralUnit';
 
 interface WarLike {
@@ -28,7 +28,17 @@ interface SaveLike {
     worldCities: Record<string, CityLike>; worldWars: WarLike[]; worldPacts: PactLike[];
     worldLordPlans: Record<string, Record<string, unknown>>;
 }
-interface SiegeInfo { idx: number; decision: 'defend-win' | 'ignore' | 'defend-lose'; ally: boolean; homeHit: boolean; ended: boolean; lostUndefended: boolean; homeKept: boolean }
+interface SiegeInfo { idx: number; decision: 'defend-win' | 'ignore' | 'defend-lose'; ally: boolean; homeHit: boolean; ended: boolean; lostUndefended: boolean; homeKept: boolean; outcome?: string }
+const DECISION_LABEL: Record<SiegeInfo['decision'], string> = { 'defend-win': '應戰勝', ignore: '不應戰', 'defend-lose': '應戰敗' };
+/** 與某城相鄰、又不是玩家的諸侯（道路相連） */
+function roadOwnerOf(cityId: string, sv: SaveLike): string | null {
+    for (const r of worldGeo.roads) {
+        const other = r.from === cityId ? r.to : r.to === cityId ? r.from : null;
+        const o = other ? sv.worldCities[other]?.ownerId : undefined;
+        if (o && o !== PLAYER_LORD_ID) return o;
+    }
+    return null;
+}
 
 const failures: string[] = [];
 const log = (msg: string): void => console.log(msg);
@@ -84,7 +94,6 @@ function setPact(sv: SaveLike, a: string, b: string, patch: Partial<PactLike>): 
 
 const sieges = new Map<string, SiegeInfo>();
 let siegeCount = 0;
-let isolateLogged = false;
 /** 第一次看到的戰事登記；決定 應戰（勝）／不應戰／應戰（敗）輪流，好湊齊兩種 */
 function registerSiege(w: WarLike): SiegeInfo {
     const old = sieges.get(w.warId);
@@ -102,18 +111,17 @@ async function prep(s: GameSession): Promise<void> {
     const sv = saveOf(s);
     if (!sv?.worldCities || Object.keys(sv.worldCities).length === 0) return;
     const activeOn = (cityId: string): boolean => (sv.worldWars ?? []).some((w) => w.cityId === cityId && w.outcome === undefined);
-    const home = homeCityId(seat);
-    // 已登記 ≥3 場且起始城還沒被圍過：不補非起始城，非起始的玩家城改給接壤諸侯，讓起始城成為唯一目標
-    const isolate = sieges.size >= 3 && ![...sieges.values()].some((x) => x.homeHit);
     // 玩家補城：表上屬玩家的城（含起始城）若被奪走且沒有進行中的仗，補回玩家並給守軍
     let restored = 0;
+    const home = homeCityId(seat);
+    // 已登記 ≥3 場且起始城還沒被圍過：非起始的玩家城（沒有進行中戰事的）改給接壤諸侯，讓起始城成為唯一目標
+    const isolate = siegeCount >= 3 && ![...sieges.values()].some((x) => x.homeHit);
     for (const id of playerCityIds(seat)) {
         const c = sv.worldCities[id];
         if (!c) continue;
         if (isolate && id !== home) {
-            if (c.ownerId !== PLAYER_LORD_ID || activeOn(id)) continue;
-            const lord = adjacentCityIds(id).map((n) => sv.worldCities[n]?.ownerId).find((o) => !!o && o !== PLAYER_LORD_ID && s.rivals.nations.some((n) => n.id === o && !n.fallen));
-            if (lord) { c.ownerId = lord; if (!isolateLogged) { log(`  隔離：非起始城 ${id} 改給接壤諸侯 ${lord}`); isolateLogged = true; } }
+            const lord = c.ownerId === PLAYER_LORD_ID && !activeOn(id) ? roadOwnerOf(id, sv) : null;
+            if (lord) { c.ownerId = lord; log(`  隔離：${id} 改給接壤諸侯 ${lord}`); }
             continue;
         }
         if (c.ownerId !== PLAYER_LORD_ID && !activeOn(id)) { c.ownerId = PLAYER_LORD_ID; restored++; }
@@ -161,12 +169,10 @@ async function observe(s: GameSession, home: string): Promise<void> {
         if (w.cityId === home) info.homeHit = true;
         if (w.outcome !== undefined && !info.ended) {
             info.ended = true;
+            info.outcome = w.outcome;
             await endChecks(s, w, info, home);
             if (saveOf(s).worldCities[home]?.ownerId === PLAYER_LORD_ID) info.homeKept = true;
-            if (w.cityId === home) {
-                const name = { 'defend-win': '應戰勝', ignore: '不應戰', 'defend-lose': '應戰敗' }[info.decision];
-                log(`  起始城 ${w.warId}：決定=${name}，outcome=${w.outcome}，起始城仍屬玩家=${info.homeKept}`);
-            }
+            if (w.cityId === home) log(`  起始城 ${w.warId}：決定=${DECISION_LABEL[info.decision]}，outcome=${w.outcome}，起始城仍屬玩家=${info.homeKept}`);
         }
     }
 }
@@ -200,12 +206,12 @@ async function endChecks(s: GameSession, w: WarLike, info: SiegeInfo, home: stri
 
 async function main(): Promise<void> {
     // 第二輪：SIEGE_PREVIEW=1 只開預覽網址旗標 ?rivalGrowth=1，其餘同公開預設
-    const preview = process.env.SIEGE_PREVIEW === '1';
-    if (preview) {
+    if (process.env.SIEGE_PREVIEW === '1') {
         setPreviewUrlSwitches(true);
         (globalThis as { location?: { search: string } }).location = { search: '?rivalGrowth=1' };
     }
-    log(`模式：${preview ? '只開 rivalGrowth（?rivalGrowth=1）' : '公開預設'}（worldTableOn=${worldTableOn()}，預覽網址=${JSON.stringify(previewSearch())}）`);
+    const mode = process.env.SIEGE_PREVIEW === '1' ? '只開 rivalGrowth（?rivalGrowth=1）' : '公開預設（不開任何開關）';
+    log(`模式：${mode}（worldTableOn=${worldTableOn()}，預覽網址=${JSON.stringify(previewSearch())}）`);
     if (!worldTableOn()) { log('worldTableOn 未開，停'); process.exit(1); }
     const roster = [person('zhao', { faction: 'player' })];
     const adapter = new MemoryStorageAdapter();
@@ -227,10 +233,10 @@ async function main(): Promise<void> {
         decideDefense(s);
         await observe(s, home);
         const ended = [...sieges.values()].filter((x) => x.ended).length;
-        const goals = countGoals();
+        const goals = countGoals(home);
         if (ended >= 5 && goals.nowrong >= 1 && goals.ally >= 1 && goals.homeKept >= 1) break;
     }
-    const g = countGoals();
+    const g = countGoals(home);
     log('');
     log(`換季 ${season + 1} 次；對玩家圍城 ${sieges.size} 場，已結束 ${[...sieges.values()].filter((x) => x.ended).length} 場`);
     log(`不應戰丟城=${g.nowrong}，聯手圍城=${g.ally}，起始城不可丟=${g.homeKept}`);
@@ -240,13 +246,14 @@ async function main(): Promise<void> {
     process.exit(ok ? 0 : 1);
 }
 
-function countGoals(): { nowrong: number; ally: number; homeKept: number } {
+function countGoals(home: string): { nowrong: number; ally: number; homeKept: number } {
     let nowrong = 0; let ally = 0; let homeKept = 0;
     for (const info of sieges.values()) {
         if (info.lostUndefended) nowrong++;
         if (info.ally) ally++;
         if (info.homeHit && info.ended && info.homeKept) homeKept++;
     }
+    void home;
     return { nowrong, ally, homeKept };
 }
 
