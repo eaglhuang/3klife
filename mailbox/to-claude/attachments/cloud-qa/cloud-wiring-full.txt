@@ -1,0 +1,740 @@
+diff --git a/assets/scripts/core/economy/CityScoutService.ts b/assets/scripts/core/economy/CityScoutService.ts
+index 748cf76581..1df3e65c3c 100644
+--- a/assets/scripts/core/economy/CityScoutService.ts
++++ b/assets/scripts/core/economy/CityScoutService.ts
+@@ -50,12 +50,27 @@ export function isValidScoutLevel(level: number): boolean {
+     return Number.isInteger(level) && level >= 1 && level <= 3;
+ }
+ 
+-/** 雲端 stub：TODO(cloud-merge) 改接雲端 purchaseCityScout（r38）。現在沒有真函式，一律 not-available。 */
++/**
++ * 雲端轉接（依賴注入，同步）。本輪不注入（見 core/managers/CityCloudAdapter.ts 的 attachCityCloudSources 註解）；本檔不 import GameSession。
++ * 同步原因：scout() 是同步入口；我方 purchaseCityScout 是 async（扣款走 UI port），不能在這裡 await，
++ * 所以轉接層自己用同步的 spendSilver 扣款（見 CityCloudAdapter.ts），不經 purchaseCityScout。
++ */
++export interface CloudScoutAdapter {
++    scout(cityId: string, level: number): ScoutResult;
++}
++
++let cloudScoutAdapter: CloudScoutAdapter | null = null;
++
++/** 注入（或拔除：null）雲端轉接。 */
++export function setCloudScoutAdapter(adapter: CloudScoutAdapter | null): void {
++    cloudScoutAdapter = adapter;
++}
++
++/** 雲端來源：轉給注入的轉接；未注入回 not-available（畫面維持現行行為）。 */
+ export const cloudScoutSource: ScoutSource = {
+     kind: 'cloud',
+-    scout(_cityId: string, _level: number): ScoutResult {
+-        // TODO(cloud-merge): 呼叫雲端 purchaseCityScout，把它的 reason 對應到 ScoutReason
+-        return { ok: false, reason: 'not-available' };
++    scout(cityId: string, level: number): ScoutResult {
++        return cloudScoutAdapter ? cloudScoutAdapter.scout(cityId, level) : { ok: false, reason: 'not-available' };
+     },
+ };
+ 
+diff --git a/assets/scripts/core/economy/CityUpgradeService.ts b/assets/scripts/core/economy/CityUpgradeService.ts
+index 44b0789ce1..3c0dbecc63 100644
+--- a/assets/scripts/core/economy/CityUpgradeService.ts
++++ b/assets/scripts/core/economy/CityUpgradeService.ts
+@@ -97,14 +97,34 @@ export const FAKE_SOURCE: CityDataSource = {
+ };
+ 
+ /**
+- * 雲端來源 stub。TODO(cloud-merge)：正式合併時改接 origin/cloud/v66-r38 的
+- * assets/scripts/core/systems/CityDevelopment.ts，對應 nextScaleOf、scaleOfTier、
+- * checkCityUpgrade、applyCityUpgrade、cityDevEntryOf。本輪一律回 not-available。
++ * 雲端轉接（依賴注入）。正式由 core/managers/CityCloudAdapter.ts 的 attachCityCloudSources 注入，
++ * 本檔不 import GameSession。判斷與升級一律交給轉接層（我方 cityUpgradeCheck／applyCityUpgrade），
++ * 本檔不套 evaluate() 的門檻（我方首升 20、之後 270／700／1400，與 CityStatusFake 的 40／100／200／300 不同）。
++ * 沒注入時全部回 not-available（既有行為不變）。
++ */
++export interface CloudCityAdapter {
++    scale(cityId: string): ScaleResult;
++    /** 給畫面的 CityStatusFake 形狀；對不上的欄位回錯誤，不補假數字 */
++    load(cityId: string): LoadResult;
++    check(cityId: string, largeType?: string): CheckResult;
++    perform(cityId: string, largeType?: string): PerformResult;
++}
++
++let cloudAdapter: CloudCityAdapter | null = null;
++
++/** 注入（或拔除：null）雲端轉接。 */
++export function setCloudCityAdapter(adapter: CloudCityAdapter | null): void {
++    cloudAdapter = adapter;
++}
++
++/**
++ * 雲端來源。load 轉給注入的轉接；未注入回 not-available。
++ * apply 不用：雲端升級走 performUpgrade 的 cloud 分支（adapter.perform），不經 evaluate 也不經 apply。
+  */
+ export const CLOUD_SOURCE: CityDataSource = {
+     kind: 'cloud',
+-    load(): LoadResult {
+-        return { ok: false, reason: 'not-available' };
++    load(cityId: string): LoadResult {
++        return cloudAdapter ? cloudAdapter.load(cityId) : { ok: false, reason: 'not-available' };
+     },
+     apply(): ApplyResult {
+         return { ok: false, reason: 'not-available' };
+@@ -159,6 +179,7 @@ export function getCityScale(cityId: string): ScaleResult {
+     const src = dataSource();
+     const blocked = gate(src);
+     if (blocked) return { ok: false, reason: blocked };
++    if (src === CLOUD_SOURCE) return cloudAdapter ? cloudAdapter.scale(cityId) : { ok: false, reason: 'not-available' };
+     const loaded = src.load(cityId);
+     if (!loaded.ok) return { ok: false, reason: loaded.reason };
+     const info = infoOf(loaded.status.tier);
+@@ -186,10 +207,11 @@ function evaluate(s: CityStatusFake): CheckResult {
+ }
+ 
+ /** 檢查能不能升（只讀，不改狀態） */
+-export function checkUpgrade(cityId: string): CheckResult {
++export function checkUpgrade(cityId: string, largeType?: string): CheckResult {
+     const src = dataSource();
+     const blocked = gate(src);
+     if (blocked) return { ok: false, reason: blocked, reasons: [blocked] };
++    if (src === CLOUD_SOURCE) return cloudAdapter ? cloudAdapter.check(cityId, largeType) : { ok: false, reason: 'not-available', reasons: ['not-available'] };
+     const loaded = src.load(cityId);
+     if (!loaded.ok) return { ok: false, reason: loaded.reason, reasons: [loaded.reason] };
+     return evaluate(loaded.status);
+@@ -199,10 +221,11 @@ export function checkUpgrade(cityId: string): CheckResult {
+  * 執行升級：按下當刻重新 load＋重驗 checkUpgrade；ok 才 apply。
+  * 失敗不改狀態、不播動畫（呼叫端看 ok 再播）。
+  */
+-export function performUpgrade(cityId: string): PerformResult {
++export function performUpgrade(cityId: string, largeType?: string): PerformResult {
+     const src = dataSource();
+     const blocked = gate(src);
+     if (blocked) return { ok: false, reason: blocked, reasons: [blocked] };
++    if (src === CLOUD_SOURCE) return cloudAdapter ? cloudAdapter.perform(cityId, largeType) : { ok: false, reason: 'not-available', reasons: ['not-available'] };
+     const loaded = src.load(cityId);
+     if (!loaded.ok) return { ok: false, reason: loaded.reason, reasons: [loaded.reason] };
+     const check = evaluate(loaded.status);
+@@ -225,6 +248,10 @@ export function reasonZh(code: string): string {
+     }
+     switch (code) {
+         case 'exp-short': return '城市經驗不足';
++        case 'item-short': return '所選類型的產業值不足';
++        case 'large-type-missing': return '請先選擇大城類型';
++        case 'not-player-city': return '不是玩家的城';
++        case 'stat-unmapped': return '雲端數值尚未對應';
+         case 'besieged': return '城池被圍，暫停升級';
+         case 'order-low': return '治安太低，暫停升級';
+         case 'already-max': return '已是最高規模';
+diff --git a/assets/scripts/core/managers/CityCloudAdapter.ts b/assets/scripts/core/managers/CityCloudAdapter.ts
+new file mode 100644
+index 0000000000..3f8ba09105
+--- /dev/null
++++ b/assets/scripts/core/managers/CityCloudAdapter.ts
+@@ -0,0 +1,144 @@
++/**
++ * 城市升級的雲端轉接（GameSession 端）。把我方規則的函式映成 CityUpgradeService 的形狀。
++ *
++ * 原則：
++ * - 判斷與升級用我方現行規則（cityUpgradeCheck、applyCityUpgrade，見 GameSession）。
++ * - 不填假數字：對不上的欄位不補值；民生（livelihood）沒有對應，畫面資料整格省略（見 STAT_SOURCE），其餘八項照常回傳。
++ * - 升級不收費：cost 固定 0（我方規則不收費），畫面不顯示費用。
++ * - 圍城／治安暫停：我方規則沒有，不顯示。
++ * - 打探不經此檔（同步入口無法扣款，見 attachCityCloudSources）。
++ * - 本檔只 import 型別自 GameSession，執行時不依賴它（避免循環）。
++ */
++import type { GameSession } from './GameSession';
++import { cityTributeFlagged } from '../systems/CityTribute';
++import type { CityItemId, CityLargeType, CityScale } from '../systems/CityContract';
++import { TIER_NAME_ZH, TIER_ORDER, type CityTier, type CityStatusFake, type StatKey } from '../economy/CityStatusFake';
++import {
++    setCloudCityAdapter,
++    type CheckResult,
++    type CloudCityAdapter,
++    type CityScaleInfo,
++    type LoadResult,
++    type PerformResult,
++    type ScaleResult,
++} from '../economy/CityUpgradeService';
++import { setCloudScoutAdapter } from '../economy/CityScoutService';
++
++/** 我方規模 → 雲端規模（名稱不同：ruined→ruin、middle→mid） */
++const TIER_OF_SCALE: Readonly<Record<CityScale, CityTier>> = {
++    ruined: 'ruin', small: 'small', middle: 'mid', large: 'large', capital: 'capital',
++};
++
++/** 雲端九項 → 我方十項（只列有直接對應的）。民生（livelihood）沒有對應：null，load() 省略該格（不補 0、不回錯）。 */
++const STAT_SOURCE: Readonly<Record<StatKey, CityItemId | null>> = {
++    livelihood: null, construction: 'construction', order: 'security',
++    fertility: 'soil', fishing: 'fishing', livestock: 'herding',
++    commerce: 'commerce', dining: 'catering', tools: 'tool',
++};
++
++/** 我方升級失敗代碼 → 雲端 reason（代碼對照見 docs/design/cloud-wiring-compare-0620.md） */
++const UPGRADE_REASON: Readonly<Record<string, string>> = {
++    flag_off: 'flag-off',
++    not_player_city: 'not-player-city',
++    max_tier: 'already-max',
++    large_type_not_chosen: 'large-type-missing',
++    exp: 'exp-short',
++    item: 'item-short',
++};
++
++/** 我方逐項條件（未達標）→ 雲端 reason */
++function conditionReason(code: string): string {
++    if (code === 'exp') return 'exp-short';
++    if (code === 'large_type') return 'large-type-missing';
++    return 'item-short';
++}
++
++function infoOf(scale: CityScale): CityScaleInfo {
++    const tier = TIER_OF_SCALE[scale];
++    return { scale: tier, tier: TIER_ORDER.indexOf(tier), name: TIER_NAME_ZH[tier] };
++}
++
++function upgradeAdapterOf(s: GameSession): CloudCityAdapter {
++    return {
++        scale(cityId: string): ScaleResult {
++            if (!cityTributeFlagged()) return { ok: false, reason: 'flag-off' };
++            const v = s.cityStatusViewOf(cityId);
++            if (!v) return { ok: false, reason: 'city-not-found' };
++            const info = infoOf(v.scale.id);
++            return { ok: true, scale: info.scale, tier: info.tier, name: info.name };
++        },
++
++        load(cityId: string): LoadResult {
++            if (!cityTributeFlagged()) return { ok: false, reason: 'flag-off' };
++            const v = s.cityStatusViewOf(cityId);
++            if (!v) return { ok: false, reason: 'city-not-found' };
++            const value = (id: CityItemId | null): number | null => (id === null ? null : (v.items.find((i) => i.id === id)?.value ?? null));
++            const stats = {} as Record<StatKey, number>;
++            for (const key of Object.keys(STAT_SOURCE) as StatKey[]) {
++                const source = STAT_SOURCE[key];
++                // 沒有對應來源的格子整格省略（不補 0、不顯示假數字）；有來源卻取不到值才回 stat-unmapped
++                if (source === null) continue;
++                const got = value(source);
++                if (got === null) return { ok: false, reason: 'stat-unmapped' };
++                stats[key] = got;
++            }
++            const info = infoOf(v.scale.id);
++            const status: CityStatusFake = {
++                id: cityId,
++                name: v.cityName,
++                tier: info.scale,
++                pop: value('population') ?? 0,
++                besieged: false,
++                expCurrent: s.cityExpView(cityId)?.exp.have ?? 0,
++                seasonGain: [],
++                contributors: [],
++                stats,
++            };
++            return { ok: true, status };
++        },
++
++        check(cityId: string, largeType?: string): CheckResult {
++            const v = s.cityUpgradeCheck(cityId, largeType as CityLargeType | undefined);
++            const reason = UPGRADE_REASON[v.code] ?? v.code;
++            if (v.ok && v.nextTier) return { ok: true, next: infoOf(v.nextTier.id), cost: { silver: 0, grain: 0 } };
++            if (v.ok) return { ok: false, reason: 'already-max', reasons: ['already-max'] };
++            const unmet = v.conditions.filter((c) => !c.met).map((c) => conditionReason(c.code));
++            return { ok: false, reason, reasons: [reason, ...unmet.filter((r) => r !== reason)] };
++        },
++
++        perform(cityId: string, largeType?: string): PerformResult {
++            const r = s.applyCityUpgrade(cityId, largeType as CityLargeType | undefined);
++            if (!r.ok) {
++                const reason = UPGRADE_REASON[r.code ?? ''] ?? r.reason;
++                return { ok: false, reason, reasons: [reason] };
++            }
++            if (!r.before || !r.after) return { ok: false, reason: 'not-available', reasons: ['not-available'] };
++            return {
++                ok: true,
++                before: infoOf(r.before.tier),
++                after: infoOf(r.after.tier),
++                gained: (r.added ?? []).map((a) => a.code),
++            };
++        },
++    };
++}
++
++let attachedTo: GameSession | null = null;
++
++/**
++ * 把我方函式注入雲端轉接（同一個 session 只注入一次）。GameSession.cityScreen 取用時呼叫。
++ * 打探不注入 CityScoutService：同步入口無法扣款（扣款 API 只有 async 的 UI port），打探的真路徑是
++ * CityTributeTableModel.purchaseCityScout，它的 port.screen 就是 GameSession.cityScreen（我方真函式）。
++ */
++export function attachCityCloudSources(s: GameSession): void {
++    if (attachedTo === s) return;
++    attachedTo = s;
++    setCloudCityAdapter(upgradeAdapterOf(s));
++}
++
++/** 只給測試用：拔掉注入（回到 not-available）。 */
++export function detachCityCloudSourcesForTest(): void {
++    attachedTo = null;
++    setCloudCityAdapter(null);
++    setCloudScoutAdapter(null);
++}
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 187f47d50a..c11b741155 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -33,6 +33,7 @@ import { v66On } from '../systems/V66Switches';
+ import { RIVAL_GROWTH_TUNING, applyRivalSurge, rivalGrowthFlagged, type RivalSurge } from '../systems/RivalGrowth';
+ import { isUnified, unificationSummary, type UnificationSummary } from '../systems/Unification';
+ import type { WorldState } from '../../shared/lords/WorldState';
++import { attachCityCloudSources } from './CityCloudAdapter';
+ import { applyCityUpgrade as applyCityDevUpgrade, buildCityExpView, checkCityUpgrade, cityDevEntryOf, cityItemsOf, cityUpgradeCodeOf, cityUpgradeConditionsOf, nextScaleOf, postCountOfScale, scaleNameOf, stepOf, decodeCityDevFull, defaultCityDevEntry, encodeCityDevFull, emptyCityDevCounters, enemyAutoUpgrade, type CityUpgradePrompt, grantPlayerSeasonExp, legacyCityDevEntry, lifeCityActivityOf, localsSeasonGrowth, npcLocalsMultiplierOf, recordActivity, type CityDevCounters, type CityDevEntry, type CityDevState, CITY_SCOUT_TUNING, CITY_DEV_TUNING } from '../systems/CityDevelopment';
+ import { appointmentsOfCityExtra, cityExtraForSave, clearLostCityAppointments, clearScouts, countScout, grownCity, isScouted, lastSeasonFromStock, putSeasonStock, settleCityGrowthSeason } from '../systems/CityExtraSave';
+ import { normalizeFameClaimed, resetSaveExtraForNewWorld, saveExtraFieldsOf, saveExtraWriteFields, type SaveExtraFields, SAVE_EXTRA_LIMITS, type MountRecord } from '../storage/SaveExtraFields';
+@@ -12563,6 +12564,7 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 畫面用的入口（CityScreenApi）：全部轉給上面既有的方法，不另存狀態 */
+     public get cityScreen(): CityScreenApi {
++        attachCityCloudSources(this);
+         return {
+             cityStatusView: (cityId) => this.cityStatusViewOf(cityId),
+             officerPostsView: (cityId) => this.officerPostsViewOf(cityId),
+diff --git a/docs/design/cloud-wiring-compare-0620.md b/docs/design/cloud-wiring-compare-0620.md
+new file mode 100644
+index 0000000000..dec3d14215
+--- /dev/null
++++ b/docs/design/cloud-wiring-compare-0620.md
+@@ -0,0 +1,52 @@
++# 城市升級／打探雲端接線比對（0620）
++
++基準 a4132ea58f；r41 試合併 d07f168715；合併後基準樹 BASE10 = 029bae7a6a86e58132ad5defd87b920c841b1f17。
++合併衝突：GameSession 的 `_idleProposalHost.adults` 取 `isAdultAge(g.age) && !this.isLivingInstructor(g.id)`（兩條件都保留，r41 的 minAge 條件未採用）；LobbyScene 只留 attachMountCards 一行，OpeningStory 重複 import 刪除（已在 489 行）。
++
++## (a) 輸入形狀
++- 雲端 load／apply 用 CityStatusFake（九項＋經驗＋季內加成＋貢獻者）；我方用 cityStatusViewOf（十項 items、rough／full、yearly）。
++- 九項對應見 (d)：八項有對應，民生（livelihood）無對應 → load() 回 stat-unmapped，不補 0。
++- 季內加成、貢獻者：我方無對應，給空陣列，畫面不顯示。圍城：我方無，固定 false，不顯示。
++
++## (b) 費用與暫停
++- 雲端升級扣銀／糧（STAGE_RULES：300／800／2000／5000 銀），且圍城或治安低於 30 暫停；我方 applyCityUpgrade 不收費、無暫停。
++- 接線：CheckResult.cost 固定 0（我方規則不收費），畫面不顯示任何費用，不造數字。
++- 打探銀兩（25／60／120）是我方既有扣款（cityScoutPrice），不屬於升級費，照常顯示。
++
++## (c) async 與 sync
++- purchaseCityScout 是 async（扣款走 UI port 的 wallet.spend），不是純包裝（含價格、同城鎖、hold、pay），所以不改它。
++- 雲端 scoutCity 入口是同步，轉接層不能 await → 本輪不注入 CityScoutService（cloudScoutSource 維持 not-available）；打探真路徑是 purchaseCityScout + GameSession.cityScreen（我方真函式）。
++- 升級的 perform 是同步（applyCityUpgrade 同步），可直接接。
++
++## (d) 代碼對照
++| 雲端 | 我方 |
++|---|---|
++| exp-short | exp（條件 code `exp`） |
++| item-short | item（條件 code 為產業 id） |
++| cond-<stat> | 無（我方以產業門檻 item 表示） |
++| large-type-missing | large_type_not_chosen（條件 `large_type`） |
++| already-max | max_tier |
++| flag-off | flag_off（另有 cityPagesOn 閘門也回 flag-off） |
++| not-player-city | not_player_city（雲端原無，本輪新增） |
++| besieged／order-low | 無（我方無） |
++| not-available | 未注入轉接 |
++| 規模 ruin／small／mid／large／capital | ruined／small／middle／large／capital |
++| 民生 livelihood | 無 |
++| 建設 construction | construction |
++| 治安 order | security |
++| 土地肥沃 fertility | soil |
++| 漁業 fishing | fishing |
++| 畜牧打獵 livestock | herding |
++| 商業 commerce | commerce |
++| 餐飲 dining | catering |
++| 工具產業 tools | tool |
++| （雲端無） | education（我方有，不顯示於九項） |
++| 打探 no-silver | no_silver |
++| 打探 season-limit／own-city／unknown-city／bad-level／flag-off | city.scout.limit／own／unknown／level／off |
++| gained（字串） | added.code（代碼；畫面需 i18n，本輪未加鍵） |
++
++## (e) 首升門檻與其他門檻（以我方為準，本輪不改規則）
++- 首升：雲端 toSmall 經驗 40；我方 ruined→small 經驗 20（city-exp.provisional.json steps[0]）。不同。
++- 其餘雲端：toMid 100、toLarge 200 + 商業 70、toCapital 300 + 建設 75 + 民生 70；我方：small→middle 270、middle→large 700 + 大城類型、large→capital 1400 + 主產業 80 + 副產業 60。全部不同。
++- 因此接線路徑不走雲端 evaluate()（它會用假門檻判斷），改用我方 cityUpgradeCheck／applyCityUpgrade；evaluate() 只留給 FAKE 與 test 來源。
++- 開關：雲端閘門 cityPagesOn 與我方 ?cityTribute=1 各自獨立，兩者都要開。
+diff --git a/docs/design/cloud-wiring-v2-notes-0842.md b/docs/design/cloud-wiring-v2-notes-0842.md
+new file mode 100644
+index 0000000000..ae578ffea1
+--- /dev/null
++++ b/docs/design/cloud-wiring-v2-notes-0842.md
+@@ -0,0 +1,34 @@
++# 雲端接線 v2 筆記（PROG-0842）
++
++## 1. 畫面仍讀取民生、費用、暫停的位置（只列，未改）
++
++- `assets/scripts/ui/components/CityStatusPanel.ts`
++  - 249：費用「銀兩」`cl.costSilver`
++  - 250：費用「糧草」`cl.costGrain`
++  - 319–320：`paused` 分支，顯示「暫停成長」
++  - 7、311：註解提到「暫停成長」
++  - 民生沒有字面出現在此檔；九項列與條件列經 `CityStatusFake` 的 `STAT_ORDER`／`statRows`／`upgradeChecklist` 讀到 `livelihood`。
++- `assets/scripts/ui/components/CityUpgradeAnimation.ts`：未見民生、費用、暫停的字樣。
++- `assets/scripts/ui/components/CityUpgradeStage.ts`：未見民生、費用、暫停的字樣。
++- 非畫面檔、仍帶這些概念（本輪未改）：
++  - `assets/scripts/core/economy/CityStatusFake.ts`：16、22、32 民生標籤；38 `ORDER_PAUSE_BELOW`；74 `besieged`；104 民生條件；211 `paused` 判斷；252 假資料民生值。
++  - `assets/scripts/core/economy/CityUpgradeService.ts`：195–196 圍城／治安暫停（僅假資料 evaluate 路徑）；255–256 文案。
++- 注意：雲端 load 已省略民生，`statRows`、`statValue` 與 `upgradeChecklist` 讀到 `livelihood` 會得到 undefined；本輪不改，交由本地團隊。
++
++## 2. 獲得代碼與中文備援（performUpgrade 的 gained）
++
++| 代碼 | 翻譯鍵 | 中文備援 | 參數 |
++|---|---|---|---|
++| officers | ui.city_upgrade.gain_posts | 升級得到：官職格 {0}→{1} | 升級前／後官職格數 |
++| title | ui.city_upgrade.gain_title | 稱號：{0}→{1} | 升級前／後規模名 |
++
++- 兩鍵已在 `i18n-requests/PROG-city-upgrade-gains.json`，不需新增請求檔。
++- gained 只帶代碼，不帶數字；官職格數需由畫面用升級前後的 before／after 自行取得。
++
++## 3. 切換到真資料
++
++- 一行：`assets/scripts/core/economy/CityUpgradeService.ts` 第 163 行 `return overrideSource ?? FAKE_SOURCE;` 改為 `return overrideSource ?? CLOUD_SOURCE;`
++- 開關兩個：
++  - `cityPagesOn`：`assets/resources/data/world-city-start-owner.v1.json` 內改為 `true`，或預覽網址加 `?cityPagesOn=1`（目前為 false）。
++  - `cityTribute`：只有網址 `?cityTribute=1`，沒有資料檔開關（`CityTribute.ts` 的 `cityTributeFlagged`）。
++- 打探另需 `intelOn`：同一資料檔內改為 `true`，或網址 `?intelOn=1`（目前為 false）。
+diff --git a/tests/CityCloudWiring.test.ts b/tests/CityCloudWiring.test.ts
+new file mode 100644
+index 0000000000..30185358bb
+--- /dev/null
++++ b/tests/CityCloudWiring.test.ts
+@@ -0,0 +1,341 @@
++/**
++ * 城市升級／打探的雲端轉接（CityCloudAdapter）：用真的 GameSession 跑一遍。
++ * - 升級：performUpgrade 成功一次；失敗代碼各一次（exp-short、item-short、large-type-missing、already-max、flag-off、not-player-city）。
++ * - 打探：scoutCity（同步轉接）與 purchaseCityScout（UI 的 async 路）成功一次；失敗各一次（no-silver、own-city、season-limit、level 2／3 拒絕、unknown-city、bad-level、flag-off）。
++ * - 沒注入時回 not-available（既有行為不變）。
++ */
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { attachCityCloudSources, detachCityCloudSourcesForTest } from '../assets/scripts/core/managers/CityCloudAdapter';
++import { LegacyService } from '../assets/scripts/core/services/LegacyService';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { setIntelOnForTest, worldTableView } from '../assets/scripts/core/world/CityStartOwners';
++import { setCityPagesOnForTest } from '../assets/scripts/core/economy/CityPagesFlag';
++import { CLOUD_SOURCE, dataSource, getCityScale, performUpgrade, setDataSourceForTest, checkUpgrade, type CityDataSource } from '../assets/scripts/core/economy/CityUpgradeService';
++import { cloudScoutSource, scoutCity, setScoutSourceForTest } from '../assets/scripts/core/economy/CityScoutService';
++import { listIntelTiers } from '../assets/scripts/core/systems/IntelService';
++import { CITY_DEV_TUNING, CITY_SCOUT_TUNING, type CityDevEntry, type CityDevState } from '../assets/scripts/core/systems/CityDevelopment';
++import { purchaseCityScout, type CityScoutPort } from '../assets/scripts/ui/city-tribute/CityTributeTableModel';
++import type { CityLargeType } from '../assets/scripts/core/systems/CityContract';
++import familyJson from '../assets/resources/data/family-config.json';
++import { assert, TestSuite } from './TestRunner';
++
++function gen(id: string): GeneralConfig {
++    return { id, name: id, faction: 'shu', gender: '男', age: 30, hp: 1000, vitality: 100, maxVitality: 100, str: 70, int: 70, lea: 70, pol: 70, cha: 70, luk: 40, generalRank: 3, battleRecord: { wins: 0, losses: 0, draws: 0, merit: 0, kills: 0 } } as unknown as GeneralConfig;
++}
++
++async function startSession(): Promise<GameSession> {
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore([gen('a')]));
++    session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++    session.setLifecycle(new LegacyService(new MemoryStorageAdapter()));
++    session.setAutoSave(false);
++    session.configureFamily(familyJson);
++    session.startNewGame(5);
++    return session;
++}
++
++/** 開關：?cityTribute=1（我方升級與打探）、cityPagesOn（雲端升級閘門）、intelOn（雲端打探閘門） */
++async function withSwitches<T>(opts: { cityTribute: boolean; cityPages?: boolean; intel?: boolean }, run: () => Promise<T> | T): Promise<T> {
++    const g = globalThis as { location?: unknown };
++    const was = g.location;
++    g.location = { search: opts.cityTribute ? '?cityTribute=1' : '' };
++    setPreviewUrlSwitches(true);
++    setCityPagesOnForTest(opts.cityPages ?? true);
++    setIntelOnForTest(opts.intel ?? true);
++    try { return await run(); } finally {
++        g.location = was;
++        setPreviewUrlSwitches(false);
++        setCityPagesOnForTest(null);
++        setIntelOnForTest(null);
++        setDataSourceForTest(null);
++        setScoutSourceForTest(null);
++        detachCityCloudSourcesForTest();
++    }
++}
++
++/** 雲端升級來源：CLOUD_SOURCE（真的 dataSource 切換點，測試用注入） */
++function useCloudUpgrade(s: GameSession): CityDataSource {
++    attachCityCloudSources(s);
++    setDataSourceForTest(CLOUD_SOURCE);
++    return dataSource();
++}
++
++function setCityDev(s: GameSession, cityId: string, entry: CityDevEntry): void {
++    (s as unknown as { _cityDev: CityDevState })._cityDev = { [cityId]: entry };
++}
++
++function homeOf(s: GameSession): string {
++    return s.officerPostCities()[0]?.cityId ?? '';
++}
++
++function setSilver(s: GameSession, n: number): void {
++    const L = s.silverLedger;
++    const cur = L.silverBalance();
++    if (cur > 0) L.spendSilver(cur);
++    if (n > 0) L.creditSilver(n);
++}
++
++/** 別家的城（城主勢力還在、不是玩家的） */
++function rivalCityOf(s: GameSession): { cityId: string; nationId: string } {
++    const owners = cityOwnerTable(s);
++    const mine = s.officerPostCities().map((c) => c.cityId);
++    for (const [cityId, nationId] of Object.entries(owners)) {
++        if (nationId && nationId !== 'player' && !mine.includes(cityId) && s.rivals.nations.some((n) => n.id === nationId && !n.fallen)) {
++            return { cityId, nationId };
++        }
++    }
++    throw new Error('找不到別家的城');
++}
++
++function cityOwnerTable(s: GameSession): Record<string, string> {
++    // 與 CityScoutTier.test 相同的城主表來源（城主表，與畫面一致）
++    const fallen = new Set(s.rivals.nations.filter((n) => n.fallen).map((n) => n.id));
++    return (worldTableView(s.playerHallMapSeat, fallen)?.cityOwner ?? {}) as Record<string, string>;
++}
++
++function markFallen(s: GameSession, nationId: string): void {
++    const nations = (s as unknown as { _rivals: { nations: Array<{ id: string; fallen?: boolean }> } })._rivals.nations;
++    const n = nations.find((x) => x.id === nationId);
++    if (n) n.fallen = true;
++}
++
++/** UI port：扣款走家族銀兩帳本（與 wallet.spend 同一條銀兩帳）；情報文字用核心預設 */
++function scoutPort(s: GameSession): CityScoutPort {
++    return { screen: s.cityScreen, pay: async (amount: number) => s.silverLedger.spendSilver(amount) };
++}
++
++/** 失敗時的形狀（PerformResult 的失敗分支） */
++type Fail = { ok: boolean; reason: string; reasons: string[] };
++
++/** 讓某個城的規模與條件跑到指定狀態（測試用；正式只經由活動與季結算寫入） */
++function scaleEntry(scale: CityDevEntry['scale'], exp: number, largeType: CityLargeType | null = null): CityDevEntry {
++    return { scale, exp, largeType };
++}
++
++export function createCityCloudWiringSuite(): TestSuite {
++    const suite = new TestSuite('CityCloudWiring (城市雲端轉接)');
++
++    // ── 升級 ──────────────────────────────────────────────
++
++    suite.test('沒注入：CLOUD_SOURCE 回 not-available（既有行為不變）', () => withSwitches({ cityTribute: true }, async () => {
++        const s = await startSession();
++        const home = homeOf(s);
++        setDataSourceForTest(CLOUD_SOURCE);
++        assert.equals('not-available', (getCityScale(home) as { reason: string }).reason);
++        assert.equals('not-available', (performUpgrade(home) as Fail).reasons[0]);
++    }));
++
++    suite.test('升級成功一次：exp 20 殘破→小城，前後階與獲得項目來自我方 applyCityUpgrade', () => withSwitches({ cityTribute: true }, async () => {
++        const s = await startSession();
++        const home = homeOf(s);
++        setCityDev(s, home, scaleEntry('ruined', 20));
++        useCloudUpgrade(s);
++        const check = checkUpgrade(home);
++        assert.isTrue(check.ok, `檢查應通過：${JSON.stringify(check)}`);
++        const r = performUpgrade(home);
++        assert.isTrue(r.ok, `升級應成功：${JSON.stringify(r)}`);
++        if (!r.ok) return;
++        assert.equals('ruin', r.before.scale);
++        assert.equals('small', r.after.scale);
++        assert.equals(1, r.after.tier);
++        assert.isTrue(Array.isArray(r.gained), 'gained 為陣列');
++        assert.equals('small', (getCityScale(home) as { scale: string }).scale, '升完後我方規模為小城');
++    }));
++
++    suite.test('失敗 exp-short：exp 19 不升，reason 與 reasons 皆為 exp-short，規模不變', () => withSwitches({ cityTribute: true }, async () => {
++        const s = await startSession();
++        const home = homeOf(s);
++        setCityDev(s, home, scaleEntry('ruined', 19));
++        useCloudUpgrade(s);
++        const r = performUpgrade(home) as Fail;
++        assert.isFalse(r.ok, '經驗不足不能升');
++        assert.equals('exp-short', r.reason);
++        assert.equals('exp-short', r.reasons[0]);
++        assert.equals('ruined', (s.cityScreen.cityUpgradeCheck(home).currentTier?.id ?? ''), '失敗後規模不變');
++    }));
++
++    suite.test('失敗 item-short：大城→都城，所選類型的產業值不足（以我方條件判斷找一個會擋的類型）', () => withSwitches({ cityTribute: true }, async () => {
++        const s = await startSession();
++        const home = homeOf(s);
++        const types = CITY_DEV_TUNING.largeTypes.map((t) => t.id as CityLargeType);
++        let hit: CityLargeType | null = null;
++        for (const t of types) {
++            setCityDev(s, home, scaleEntry('large', 1400, t));
++            if (s.cityScreen.cityUpgradeCheck(home).code === 'item') { hit = t; break; }
++        }
++        assert.isTrue(hit !== null, '至少一個大城類型的產業值不足');
++        if (!hit) return;
++        setCityDev(s, home, scaleEntry('large', 1400, hit));
++        useCloudUpgrade(s);
++        const r = performUpgrade(home) as Fail;
++        assert.isFalse(r.ok);
++        assert.equals('item-short', r.reason);
++        assert.equals('item-short', r.reasons[0]);
++    }));
++
++    suite.test('失敗 large-type-missing：中城→大城，沒選大城類型', () => withSwitches({ cityTribute: true }, async () => {
++        const s = await startSession();
++        const home = homeOf(s);
++        setCityDev(s, home, scaleEntry('middle', 700, null));
++        useCloudUpgrade(s);
++        const r = performUpgrade(home) as Fail;
++        assert.isFalse(r.ok);
++        assert.equals('large-type-missing', r.reason);
++    }));
++
++    suite.test('失敗 already-max：都城不能再升', () => withSwitches({ cityTribute: true }, async () => {
++        const s = await startSession();
++        const home = homeOf(s);
++        setCityDev(s, home, scaleEntry('capital', 0, 'garrison'));
++        useCloudUpgrade(s);
++        const r = performUpgrade(home) as Fail;
++        assert.isFalse(r.ok);
++        assert.equals('already-max', r.reason);
++    }));
++
++    suite.test('失敗 flag-off：?cityTribute 關著，我方回 flag_off，轉成 flag-off', () => withSwitches({ cityTribute: false }, async () => {
++        const s = await startSession();
++        // 用 cityPagesOn 開著、cityTribute 關著：閘門放行，由我方 applyCityUpgrade 擋下
++        const home = homeOf(s);
++        useCloudUpgrade(s);
++        const r = performUpgrade(home) as Fail;
++        assert.isFalse(r.ok);
++        assert.equals('flag-off', r.reason);
++    }));
++
++    suite.test('失敗 not-player-city：不是玩家的城', () => withSwitches({ cityTribute: true }, async () => {
++        const s = await startSession();
++        useCloudUpgrade(s);
++        const r = performUpgrade('no-such-city-for-test') as Fail;
++        assert.isFalse(r.ok);
++        assert.equals('not-player-city', r.reason);
++    }));
++
++    suite.test('真 GameSession 雲端資料：load 省略民生、其餘八項照常；check 通過且不收費；perform 通過，獲得為 officers、title', () => withSwitches({ cityTribute: true }, async () => {
++        const s = await startSession();
++        const home = homeOf(s);
++        setCityDev(s, home, scaleEntry('ruined', 20));
++        useCloudUpgrade(s);
++        const loaded = dataSource().load(home);
++        assert.isTrue(loaded.ok, `load 應成功（民生省略、其餘八項照常）：${JSON.stringify(loaded)}`);
++        if (!loaded.ok) return;
++        const stats = loaded.status.stats as unknown as Record<string, number>;
++        assert.isFalse('livelihood' in stats, '畫面資料不含民生');
++        assert.equals(8, Object.keys(stats).length, '其餘八項照常回傳');
++        for (const k of ['construction', 'order', 'fertility', 'fishing', 'livestock', 'commerce', 'dining', 'tools']) {
++            assert.isTrue(typeof stats[k] === 'number', `${k} 為數字`);
++        }
++        const check = checkUpgrade(home);
++        assert.isTrue(check.ok, `check 應通過：${JSON.stringify(check)}`);
++        if (check.ok) {
++            assert.equals(0, check.cost.silver, '不收銀兩');
++            assert.equals(0, check.cost.grain, '不收糧草');
++        }
++        const r = performUpgrade(home);
++        assert.isTrue(r.ok, `perform 應成功：${JSON.stringify(r)}`);
++        if (!r.ok) return;
++        assert.equals('officers,title', r.gained.join(','), '獲得只有官職格與稱號');
++        const screenData = JSON.stringify({ status: loaded.status, gained: r.gained });
++        assert.isFalse(/livelihood|"fee"|"cost"|silver|grain/.test(screenData), '畫面資料不含民生與費用');
++    }));
++
++    // ── 打探（真路徑：purchaseCityScout 的 async port，port.screen 即 GameSession.cityScreen） ──
++
++    suite.test('打探同步入口未接線：CityScoutService.scoutCity 沒注入時 not-available（同步不能扣款）', () => withSwitches({ cityTribute: true }, async () => {
++        const s = await startSession();
++        const { cityId } = rivalCityOf(s);
++        setSilver(s, 500);
++        attachCityCloudSources(s);
++        setScoutSourceForTest(cloudScoutSource);
++        const r = scoutCity(cityId, 2);
++        assert.isFalse(r.ok);
++        assert.equals('not-available', (r as { reason: string }).reason);
++        assert.equals(500, s.silverLedger.silverBalance(), '不扣款');
++        assert.equals(0, s.cityScoutCount(cityId), '不記次數');
++    }));
++
++    suite.test('打探成功一次（purchaseCityScout → 我方 cityScoutPrice／scoutCity）：扣檔位價、記一次次數', async () => {
++        await withSwitches({ cityTribute: true }, async () => {
++            const s = await startSession();
++            const { cityId } = rivalCityOf(s);
++            setSilver(s, 500);
++            const before = s.silverLedger.silverBalance();
++            const r = await purchaseCityScout(scoutPort(s), cityId, 2);
++            assert.isTrue(r.ok, `purchaseCityScout 應成功：${JSON.stringify(r)}`);
++            if (!r.ok) return;
++            assert.equals(2, r.level);
++            assert.equals(1, r.count);
++            assert.equals(before - listIntelTiers()[1].cost, s.silverLedger.silverBalance(), '銀兩實際扣第 2 檔價');
++            assert.equals(1, s.cityScoutCount(cityId));
++        });
++    });
++
++    suite.test('打探失敗 no-silver：銀兩不足，扣款被拒，不記次數', async () => {
++        await withSwitches({ cityTribute: true }, async () => {
++            const s = await startSession();
++            const { cityId } = rivalCityOf(s);
++            setSilver(s, 0);
++            const r = await purchaseCityScout(scoutPort(s), cityId, 1);
++            assert.isFalse(r.ok);
++            assert.equals('no_silver', (r as { reasonKey: string }).reasonKey);
++            assert.equals(0, s.cityScoutCount(cityId), '扣款失敗不記次數');
++        });
++    });
++
++    suite.test('打探失敗 city.scout.own：不能打探自己的城', async () => {
++        await withSwitches({ cityTribute: true }, async () => {
++            const s = await startSession();
++            setSilver(s, 500);
++            const r = await purchaseCityScout(scoutPort(s), homeOf(s), 1);
++            assert.isFalse(r.ok);
++            assert.equals('city.scout.own', (r as { reasonKey: string }).reasonKey);
++        });
++    });
++
++    suite.test('打探失敗 city.scout.limit：同季次數用到上限後擋下', async () => {
++        await withSwitches({ cityTribute: true }, async () => {
++            const s = await startSession();
++            const { cityId } = rivalCityOf(s);
++            setSilver(s, 100000);
++            for (let i = 0; i < CITY_SCOUT_TUNING.perCitySeason; i++) {
++                assert.isTrue((await purchaseCityScout(scoutPort(s), cityId, 1)).ok, `第 ${i + 1} 次應成功`);
++            }
++            const r = await purchaseCityScout(scoutPort(s), cityId, 1);
++            assert.isFalse(r.ok);
++            assert.equals('city.scout.limit', (r as { reasonKey: string }).reasonKey);
++        });
++    });
++
++    suite.test('打探失敗 city.scout.level：諸侯滅亡後城主勢力沒了，只開 1 檔，2 檔被拒', async () => {
++        await withSwitches({ cityTribute: true }, async () => {
++            const s = await startSession();
++            const { cityId, nationId } = rivalCityOf(s);
++            markFallen(s, nationId);
++            setSilver(s, 500);
++            const r = await purchaseCityScout(scoutPort(s), cityId, 2);
++            assert.isFalse(r.ok);
++            assert.equals('city.scout.level', (r as { reasonKey: string }).reasonKey);
++        });
++    });
++
++    suite.test('打探失敗 city.scout.unknown／city.scout.level(4)／city.scout.off 各一次', async () => {
++        await withSwitches({ cityTribute: true }, async () => {
++            const s = await startSession();
++            const { cityId } = rivalCityOf(s);
++            setSilver(s, 500);
++            assert.equals('city.scout.unknown', (await purchaseCityScout(scoutPort(s), 'no-such-city-for-test', 1) as { reasonKey: string }).reasonKey);
++            assert.equals('city.scout.level', (await purchaseCityScout(scoutPort(s), cityId, 4) as { reasonKey: string }).reasonKey);
++        });
++        await withSwitches({ cityTribute: false }, async () => {
++            const s = await startSession();
++            const { cityId } = rivalCityOf(s);
++            setSilver(s, 500);
++            assert.equals('city.scout.off', (await purchaseCityScout(scoutPort(s), cityId, 1) as { reasonKey: string }).reasonKey, '?cityTribute 關著');
++        });
++    });
++
++    return suite;
++}
