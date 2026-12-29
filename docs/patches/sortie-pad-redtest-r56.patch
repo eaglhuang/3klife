@@ -1,0 +1,116 @@
+diff --git a/tests/SortiePadTroopsNotCharged.test.ts b/tests/SortiePadTroopsNotCharged.test.ts
+new file mode 100644
+index 000000000..53a8eae5b
+--- /dev/null
++++ b/tests/SortiePadTroopsNotCharged.test.ts
+@@ -0,0 +1,110 @@
++/**
++ * SortiePadTroopsNotCharged.test.ts — 首戰教學戰的出征保底兵不從城市兵源扣（真 GameSession.recordBattle）
++ *
++ * 情境：城市兵源 3000，出征軍勢保底墊到 5000（墊 2000，GAME_CONFIG.tutorialSortiePoolMin）。
++ * 假設（寫明）：戰損先扣保底那一份（pad-first，與 finishSortie 的 cityTroopsAfter 同一假設）；
++ *   超過保底的戰損才從城市兵源扣。第 1 年敗戰另有 30% 損兵上限（先套上限，再扣保底）。
++ * 三案：打贏（戰損 3000）、打輸（戰損 2400，上限 900 全被保底吃掉）、免費重打（輸不扣，再打贏戰損 3000）。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { GAME_CONFIG } from '../assets/scripts/core/config/Constants';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { configureFirstYearFlow } from '../assets/scripts/core/systems/FirstYearFlow';
++import { applyDeploy, createSortieState, finishSortie, retireUnit, SortieSummary } from '../assets/scripts/core/systems/SortieDeploy';
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { loadEncounter } from '../assets/scripts/battle/views/BattleSceneLoader';
++import { YELLOW_TURBAN } from './FirstYearAutoBattleSim';
++
++const ROOT = join(__dirname, '..');
++const readData = (path: string): any => JSON.parse(readFileSync(join(ROOT, 'assets/resources', `${path}.json`), 'utf8'));
++
++const CITY = 3000;
++const POOL = 5000;
++const PAD = POOL - CITY; // 2000
++const UNITS = 10;
++const INFANTRY_COST = 500;
++
++/** 開一份新存檔並把城市兵源設為 CITY；資料讀取結束後還原 */
++async function withGame(run: () => Promise<void>): Promise<void> {
++    configureFirstYearFlow({ firstYearRework: true });
++    services().initialize();
++    const resource = services().resource as any;
++    const originalLoad = resource.loadJson;
++    resource.loadJson = async (path: string) => readData(path);
++    try {
++        const session = services().session;
++        session.setRosterStore(new InMemoryRosterStore());
++        session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++        session.setAutoSave(false);
++        session.setGeneralTemplates(readData('data/generals'));
++        session.configureFamily(readData('data/family-config'));
++        await session.startNewGameWithStarters(5, readData('data/generals'));
++        const base = session.createSnapshot();
++        await session.applySnapshot({ ...base, military: { ...session.military, cityTroops: CITY } });
++        await run();
++    } finally {
++        resource.loadJson = originalLoad;
++        configureFirstYearFlow(null);
++    }
++}
++
++/**
++ * 用實際出征帳本算一場：首戰保底（GAME_CONFIG.tutorialSortiePoolMin）→ 派 10 隊步兵（共 5000）
++ * → 每隊戰損 lossPerUnit → finishSortie 結算。
++ */
++function sortieSummary(lossPerUnit: number, outcome: 'win' | 'lose'): SortieSummary {
++    let state = createSortieState({
++        commandCapacity: 99999,
++        cityTroops: CITY,
++        food: 999,
++        tutorialPoolMin: GAME_CONFIG.tutorialSortiePoolMin,
++    });
++    for (let i = 0; i < UNITS; i++) {
++        const r = applyDeploy(state, `u${i}`, { troopType: 'INFANTRY' });
++        assert.isTrue(r.ok, `派第 ${i + 1} 隊失敗`);
++        state = r.state;
++    }
++    for (const id of Object.keys(state.units)) {
++        state = retireUnit(state, id, INFANTRY_COST - lossPerUnit);
++    }
++    return finishSortie(state, CITY, 750, outcome);
++}
++
++export function createSortiePadTroopsNotChargedSuite(): TestSuite {
++    const suite = new TestSuite('SortiePadTroopsNotCharged');
++
++    suite.test('打贏：墊兵 2000 不扣；戰損 3000 只從城市扣 1000 → 城市 2000', () => withGame(async () => {
++        const summary = sortieSummary(300, 'win');
++        assert.equals(POOL, summary.poolMax);
++        assert.equals(3000, summary.lostTroops);
++        assert.equals(CITY - (summary.lostTroops - PAD), summary.cityTroopsAfter, '結算帳本的城市兵源變化');
++        await services().session.recordBattle(['zhao-yun'], 'player-win', { sortie: summary });
++        assert.equals(CITY - (summary.lostTroops - PAD), services().session.military.cityTroops, `實際入帳的城市兵源（墊兵不扣）實際=${services().session.military.cityTroops}`);
++    }));
++
++    suite.test('打輸（第 1 年）：損兵先套 30% 上限 900，全被保底吃掉 → 城市仍 3000', () => withGame(async () => {
++        const summary = sortieSummary(240, 'lose');
++        assert.equals(2400, summary.lostTroops);
++        assert.equals(CITY, services().session.military.cityTroops, '開場城市兵源');
++        assert.equals(1, services().session.currentYear, '本案假設第 1 年');
++        await services().session.recordBattle(['zhao-yun'], 'enemy-win', { sortie: summary });
++        assert.equals(CITY, services().session.military.cityTroops, `實際入帳的城市兵源（墊兵不扣）實際=${services().session.military.cityTroops}`);
++    }));
++
++    suite.test('免費重打：黃巾關輸不扣任何兵源；再打贏戰損 3000 → 城市 2000', () => withGame(async () => {
++        services().session.setStoryStage(await loadEncounter(YELLOW_TURBAN));
++
++        await services().session.recordBattle(['zhao-yun'], 'enemy-win', { sortie: sortieSummary(300, 'lose'), stageId: YELLOW_TURBAN });
++        assert.equals(CITY, services().session.military.cityTroops, `免費重打的敗場不扣城市兵源實際=${services().session.military.cityTroops}`);
++
++        const win = sortieSummary(300, 'win');
++        await services().session.recordBattle(['zhao-yun'], 'player-win', { sortie: win, stageId: YELLOW_TURBAN });
++        assert.equals(CITY - (win.lostTroops - PAD), services().session.military.cityTroops, `重打打贏後墊兵不扣實際=${services().session.military.cityTroops}`);
++    }));
++
++    return suite;
++}
