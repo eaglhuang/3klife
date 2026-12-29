@@ -1,0 +1,229 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 55f284d9c..9502a3cdc 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -502,7 +502,7 @@ import { withFamousClanBonus } from '../systems/FamousClan';
+ import { drawFemalePool, femalePoolRemainingMs, isFemalePoolRefreshDue, type PoolCandidate } from '../systems/FemalePoolRefresh';
+ import { resolvePrisonerGift, persuadeRateAfterGift, type PrisonerGiftResult } from '../systems/PrisonerGift';
+ import { POW_FOUR_TUNING, beheadBlockOf, powFourFlagged, rateAfterCaptiveGift, type BeheadBlock } from '../systems/PowFour';
+-import { IMPRISONED_PERSUADE_RELATION_PENALTY, IMPRISONED_RANSOM_RELATION_GAIN, IMPRISONED_RELEASE_RELATION_GAIN, relationAfterPersuade,imprisonedPersuadeFailLine, imprisonedPersuadeLine, imprisonedRansomLine, imprisonedRansomRefusedLine, imprisonedReleaseLine, imprisonedVisitLine, ransomPriceOf, relationAfterRansom, relationAfterRelease, visitRateBonusOf, needsVisitBeforePersuade, imprisonedPersuadeRoll, imprisonedAlreadyJoinedLine, type ImprisonedPersuadeResult, type ImprisonedRansomResult, type ImprisonedReleaseResult } from '../systems/ImprisonedPrisoner';
++import { IMPRISONED_PERSUADE_RELATION_PENALTY, IMPRISONED_RANSOM_RELATION_GAIN, IMPRISONED_RELEASE_RELATION_GAIN, relationAfterPersuade,imprisonedPersuadeFailLine, imprisonedPersuadeLine, imprisonedRansomLine, imprisonedRansomRefusedLine, imprisonedReleaseLine, imprisonedVisitLine, ransomPriceOf, relationAfterRansom, relationAfterRelease, visitRateBonusOf, needsVisitBeforePersuade, imprisonedPersuadeRoll, imprisonedAlreadyJoinedLine, type ImprisonedPersuadeResult, type ImprisonedRansomResult, type ImprisonedReleaseResult, type ImprisonedTr } from '../systems/ImprisonedPrisoner';
+ import { persuadeRate, type PowTarget } from '../systems/PrisonerOfWar';
+ import { checkEnrollmentBeauty, type EnrollmentBeautyResult } from '../systems/nurture/EnrollmentBeautyEvent';
+ import { isRescueRefreshDue, rollDungeonRescue, type RescueOutcome, buildRescuedGeneral, RESCUE_QUALITY, rescueRefreshRemainingMs } from '../systems/DungeonRescue';
+@@ -6426,7 +6426,7 @@ export class GameSession implements AcademyRecordPort {
+      * 釋放已關押俘虜（12/09 裁決）：離開監獄，原勢力（被俘當下記下的 factionId）邦交加 releaseRelationGain。
+      * 取不到原勢力時只放人、不加邦交。
+      */
+-    public async releaseImprisoned(targetUid: string): Promise<ImprisonedReleaseResult | null> {
++    public async releaseImprisoned(targetUid: string, tr?: ImprisonedTr): Promise<ImprisonedReleaseResult | null> {
+         const entry = this._prison.prisoners.find((p) => p.targetUid === targetUid);
+         if (!entry) return null;
+         const nation = entry.factionId ? this._rivals.nations.find((n) => n.id === entry.factionId) : undefined;
+@@ -6440,7 +6440,7 @@ export class GameSession implements AcademyRecordPort {
+         return {
+             nationId: nation?.id,
+             relationGain: nation ? IMPRISONED_RELEASE_RELATION_GAIN : 0,
+-            line: imprisonedReleaseLine(entry.targetName, nation ? nationDef(nation.id)?.name : undefined),
++            line: imprisonedReleaseLine(entry.targetName, nation ? nationDef(nation.id)?.name : undefined, tr),
+         };
+     }
+ 
+diff --git a/assets/scripts/core/systems/ImprisonedPrisoner.ts b/assets/scripts/core/systems/ImprisonedPrisoner.ts
+index e16ab82d1..41c43c89d 100644
+--- a/assets/scripts/core/systems/ImprisonedPrisoner.ts
++++ b/assets/scripts/core/systems/ImprisonedPrisoner.ts
+@@ -121,11 +121,17 @@ export function imprisonedVisitLine(name: string): string {
+     return `主公前往牢中探望 ${name}，${name} 神色稍緩。`;
+ }
+ 
+-/** 釋放白話；nationName 取不到時只說放人 */
+-export function imprisonedReleaseLine(name: string, nationName: string | undefined): string {
++/** 翻譯注入：key＋繁中後備＋參數（同 RumorOutcome 模式）；沒給就用繁中後備 */
++export type ImprisonedTr = (key: string, zhTW: string, ...args: (string | number)[]) => string;
++
++const fallbackTr: ImprisonedTr = (_key, zhTW, ...args) =>
++    zhTW.replace(/\{(\d+)\}/g, (_, i: string) => String(args[Number(i)] ?? ''));
++
++/** 釋放白話；nationName 取不到時只說放人。tr 未給則為繁中原文 */
++export function imprisonedReleaseLine(name: string, nationName: string | undefined, tr: ImprisonedTr = fallbackTr): string {
+     return nationName
+-        ? `主公義釋 ${name}，${nationName} 聞訊，對主公多了幾分好感。`
+-        : `主公義釋 ${name}，此恩必報！`;
++        ? tr('prison.releaseLine.withNation', '主公義釋 {0}，{1} 聞訊，對主公多了幾分好感。', name, nationName)
++        : tr('prison.releaseLine.plain', '主公義釋 {0}，此恩必報！', name);
+ }
+ 
+ /** 贖金收下後的白話 */
+diff --git a/assets/scripts/ui/core/PrisonCellController.ts b/assets/scripts/ui/core/PrisonCellController.ts
+index 596413c91..5d9154a48 100644
+--- a/assets/scripts/ui/core/PrisonCellController.ts
++++ b/assets/scripts/ui/core/PrisonCellController.ts
+@@ -10,7 +10,7 @@
+ import { buildPrisonCellRows, type PrisonCellRow } from '../../core/systems/PrisonCell';
+ import type { PrisonEntry, PrisonState } from '../../core/systems/PrisonerOfWar';
+ import { BEHEAD_BLOCK_TEXT, POW_FOUR_TUNING, powFourFlagged, type BeheadBlock } from '../../core/systems/PowFour';
+-import { needsVisitBeforePersuade, type ImprisonedPersuadeResult, ImprisonedRansomResult, ImprisonedReleaseResult } from '../../core/systems/ImprisonedPrisoner';
++import { needsVisitBeforePersuade, type ImprisonedPersuadeResult, ImprisonedRansomResult, ImprisonedReleaseResult, type ImprisonedTr } from '../../core/systems/ImprisonedPrisoner';
+ 
+ export const PRISON_PAGE_SIZE = 6;
+ 
+@@ -54,7 +54,7 @@ export interface PrisonCellSession {
+     readonly gameTime: { readonly totalSeasonsElapsed: number };
+     visitPrisoner(targetUid: string): Promise<{ visits: number; line: string } | null>;
+     persuadeImprisoned(targetUid: string): Promise<ImprisonedPersuadeResult | null>;
+-    releaseImprisoned(targetUid: string): Promise<ImprisonedReleaseResult | null>;
++    releaseImprisoned(targetUid: string, tr?: ImprisonedTr): Promise<ImprisonedReleaseResult | null>;
+     ransomOfferOf(targetUid: string): { gold: number; nationId: string; nationName: string | undefined } | null;
+     acceptRansom(targetUid: string, grantGold: (amount: number) => void): Promise<ImprisonedRansomResult | null>;
+     /** 以下兩支只有 ?powFour=1 會用到 */
+@@ -169,7 +169,10 @@ export class PrisonCellController {
+ 
+     /** 釋放：移出監獄，原勢力邦交提高（白話說明由 GameSession 結果的 line 提供）。回傳畫面通知 */
+     async release(targetUid: string): Promise<string> {
+-        const res = await this._deps.session.releaseImprisoned(targetUid);
++        // 白話走 i18n：查得到譯文用譯文，查無就用繁中原文（同 _text 規則），參數依序代入 {0}{1}
++        const tr: ImprisonedTr = (key, zhTW, ...args) =>
++            (this._deps.translate?.(key) || zhTW).replace(/\{(\d+)\}/g, (_, i: string) => String(args[Number(i)] ?? ''));
++        const res = await this._deps.session.releaseImprisoned(targetUid, tr);
+         this._notice = res ? res.line : this._text('notFound');
+         return this._notice;
+     }
+diff --git a/i18n-requests/prison-release-r45.json b/i18n-requests/prison-release-r45.json
+new file mode 100644
+index 000000000..a4050c685
+--- /dev/null
++++ b/i18n-requests/prison-release-r45.json
+@@ -0,0 +1,19 @@
++{
++  "task": "prison-release-r45",
++  "requests": [
++    {
++      "key": "prison.releaseLine.withNation",
++      "zhTW": "主公義釋 {0}，{1} 聞訊，對主公多了幾分好感。",
++      "screen": "prison",
++      "maxWidth": 28,
++      "note": "釋放已關押俘虜後的白話（原勢力還在）。{0} 為俘虜名，{1} 為原勢力名。旁白口吻，一句話。"
++    },
++    {
++      "key": "prison.releaseLine.plain",
++      "zhTW": "主公義釋 {0}，此恩必報！",
++      "screen": "prison",
++      "maxWidth": 16,
++      "note": "釋放已關押俘虜後的白話（原勢力已不在）。{0} 為俘虜名。俘虜感恩的口吻，一句話。"
++    }
++  ]
++}
+diff --git a/tests/PrisonReleaseI18n.test.ts b/tests/PrisonReleaseI18n.test.ts
+new file mode 100644
+index 000000000..f445c6c8f
+--- /dev/null
++++ b/tests/PrisonReleaseI18n.test.ts
+@@ -0,0 +1,107 @@
++/**
++ * PrisonReleaseI18n.test.ts — 監獄「釋放」白話改走翻譯鍵（版面不動）
++ *
++ * 鎖住：釋放白話（有原勢力／無原勢力）經 tr 注入組字；未注入時維持原繁中；
++ * PrisonCellController.release 把 translate 接到 releaseImprisoned；
++ * 新鍵的申請檔存在且 zhTW 與現行繁中原文逐字相同。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { imprisonedReleaseLine } from '../assets/scripts/core/systems/ImprisonedPrisoner';
++import { PrisonCellController } from '../assets/scripts/ui/core/PrisonCellController';
++import type { PrisonCellSession, PrisonCellDeps } from '../assets/scripts/ui/core/PrisonCellController';
++
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const fs = require('fs') as typeof import('fs');
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const path = require('path') as typeof import('path');
++
++const ROOT = path.join(__dirname, '..');
++const KEY_NATION = 'prison.releaseLine.withNation';
++const KEY_PLAIN = 'prison.releaseLine.plain';
++const ZH_NATION = '主公義釋 {0}，{1} 聞訊，對主公多了幾分好感。';
++const ZH_PLAIN = '主公義釋 {0}，此恩必報！';
++
++type Tr = (key: string, zhTW: string, ...args: (string | number)[]) => string;
++
++function fillArgs(tpl: string, args: (string | number)[]): string {
++    return tpl.replace(/\{(\d+)\}/g, (_, i: string) => String(args[Number(i)] ?? ''));
++}
++
++/** 記錄 tr 呼叫；譯文以 [key] 前綴標示，方便斷言走的是鍵 */
++function recordingTr(calls: Array<{ key: string; zh: string; args: (string | number)[] }>): Tr {
++    return (key, zh, ...args) => {
++        calls.push({ key, zh, args });
++        return `[${key}]` + fillArgs(zh, args);
++    };
++}
++
++function makeController(calls: Array<{ key: string; zh: string; args: (string | number)[] }>, translate?: PrisonCellDeps['translate']) {
++    const session: PrisonCellSession = {
++        prison: { prisoners: [] } as never,
++        gameTime: { totalSeasonsElapsed: 0 },
++        async visitPrisoner() { return null; },
++        async persuadeImprisoned() { return null; },
++        async releaseImprisoned(_uid: string, tr?: Tr) {
++            const line = tr
++                ? tr(KEY_PLAIN, ZH_PLAIN, '甲')
++                : imprisonedReleaseLine('甲', undefined);
++            calls.push({ key: KEY_PLAIN, zh: ZH_PLAIN, args: ['甲'] });
++            return { nationId: undefined, relationGain: 0, line };
++        },
++        ransomOfferOf() { return null; },
++        async acceptRansom() { return null; },
++    } as PrisonCellSession;
++    return new PrisonCellController({ session, grantGold: () => undefined, translate });
++}
++
++export function createPrisonReleaseI18nSuite(): TestSuite {
++    const suite = new TestSuite('PrisonReleaseI18n (監獄釋放白話翻譯鍵)');
++
++    suite.test('有原勢力：tr 走 prison.releaseLine.withNation，帶名字與勢力參數', () => {
++        const calls: Array<{ key: string; zh: string; args: (string | number)[] }> = [];
++        const out = imprisonedReleaseLine('甲', '魏', recordingTr(calls));
++        assert.equals(1, calls.length);
++        assert.equals(KEY_NATION, calls[0].key);
++        assert.equals(ZH_NATION, calls[0].zh);
++        assert.equals(JSON.stringify(['甲', '魏']), JSON.stringify(calls[0].args));
++        assert.equals(`[${KEY_NATION}]主公義釋 甲，魏 聞訊，對主公多了幾分好感。`, out);
++    });
++
++    suite.test('無原勢力：tr 走 prison.releaseLine.plain，只帶名字', () => {
++        const calls: Array<{ key: string; zh: string; args: (string | number)[] }> = [];
++        const out = imprisonedReleaseLine('甲', undefined, recordingTr(calls));
++        assert.equals(1, calls.length);
++        assert.equals(KEY_PLAIN, calls[0].key);
++        assert.equals(ZH_PLAIN, calls[0].zh);
++        assert.equals(`[${KEY_PLAIN}]主公義釋 甲，此恩必報！`, out);
++    });
++
++    suite.test('未注入 tr：兩種白話維持原繁中（逐字不變）', () => {
++        assert.equals('主公義釋 甲，魏 聞訊，對主公多了幾分好感。', imprisonedReleaseLine('甲', '魏'));
++        assert.equals('主公義釋 甲，此恩必報！', imprisonedReleaseLine('甲', undefined));
++    });
++
++    suite.test('PrisonCellController.release：把 translate 接到 releaseImprisoned 的白話', async () => {
++        const calls: Array<{ key: string; zh: string; args: (string | number)[] }> = [];
++        const translate = (key: string) => (key === KEY_PLAIN ? '譯：此恩必報' : undefined);
++        const notice = await makeController(calls, translate).release('a');
++        assert.equals('譯：此恩必報', notice);
++        const noTr = await makeController([]).release('a');
++        assert.equals('主公義釋 甲，此恩必報！', noTr);
++    });
++
++    suite.test('新鍵申請檔存在；zhTW 與現行繁中原文逐字相同', () => {
++        const dir = path.join(ROOT, 'i18n-requests');
++        const found: Record<string, { zhTW?: string; screen?: string }> = {};
++        for (const f of fs.readdirSync(dir)) {
++            if (!f.endsWith('.json') || f.startsWith('_')) continue;
++            const doc = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as { requests?: Array<{ key: string; zhTW: string; screen: string }> };
++            for (const r of doc.requests ?? []) if (r.key === KEY_NATION || r.key === KEY_PLAIN) found[r.key] = r;
++        }
++        assert.equals(ZH_NATION, found[KEY_NATION]?.zhTW ?? '');
++        assert.equals(ZH_PLAIN, found[KEY_PLAIN]?.zhTW ?? '');
++        assert.equals('prison', found[KEY_PLAIN]?.screen ?? '');
++    });
++
++    return suite;
++}
