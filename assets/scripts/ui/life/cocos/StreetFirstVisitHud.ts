@@ -13,7 +13,8 @@ import { DEFAULT_STREET_FIRST_VISIT_CONFIG, escortProgress } from '../StreetFirs
 import { fitLabel, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
 import type { Translate } from './LifePanelView';
 import { uiUnitH } from '../LifePortraitLayout';
-import { progressChipLayout } from '../LifeStreetFigure';
+import { chipClearOfPlates, progressChipLayout } from '../LifeStreetFigure';
+import type { ChipRect } from '../LifeStreetFigure';
 
 const TOAST_SECONDS = 3;
 
@@ -32,6 +33,7 @@ export class StreetFirstVisitHud {
     private _w = 0;
     private _h = 0;
     private _rawProgress = '';
+    private _plates: ChipRect[] = [];
 
     public constructor(
         parent: Node,
@@ -49,9 +51,10 @@ export class StreetFirstVisitHud {
     }
 
     /** 版面變動時呼叫（以畫面中心為原點、寬高 w×h）：進度小標放左上、提示字放中上 */
-    public layout(w: number, h: number): void {
+    public layout(w: number, h: number, plates: readonly ChipRect[] = this._plates): void {
         this._w = w;
         this._h = h;
+        this._plates = plates.slice();
         this._applyChip();
         const u = uiUnitH(w, h);
         const tw = Math.min(w * 0.7, 1100);
@@ -74,6 +77,12 @@ export class StreetFirstVisitHud {
         this._applyChip();
     }
 
+    /** 店名牌在畫面上的框變了（鏡頭平移）：任務條跟著避開 */
+    public setPlateRects(plates: readonly ChipRect[]): void {
+        this._plates = plates.slice();
+        this._applyChip();
+    }
+
     /** 進度小標的字級、換行與底框：依目前畫面寬高（純算在 LifeStreetFigure.progressChipLayout） */
     private _applyChip(): void {
         if (this._w <= 0) {
@@ -84,7 +93,11 @@ export class StreetFirstVisitHud {
         this._progress.fontSize = L.fontSize;
         this._progress.lineHeight = L.lineHeight;
         this._progress.string = L.text;
-        placeBox(this._chip, -this._w / 2 + this._w * 0.015, this._h / 2 - L.topFrac * this._h - L.chipH, L.chipW, L.chipH);
+        const at = chipClearOfPlates(
+            { x: -this._w / 2 + this._w * 0.015, y: this._h / 2 - L.topFrac * this._h - L.chipH, w: L.chipW, h: L.chipH },
+            this._plates,
+        );
+        placeBox(this._chip, at.x, at.y, at.w, at.h);
         placeBox(this._progress.node, 0, 0, L.chipW, L.chipH);
         fitLabel(this._progress, L.chipW, L.chipH, 12);
     }

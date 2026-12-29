@@ -204,6 +204,26 @@ export function progressChipLayout(text: string, w: number, h: number): Progress
     };
 }
 
+/** 螢幕座標的框（中心為原點、y 向上；x,y 為左下角） */
+export interface ChipRect { x: number; y: number; w: number; h: number }
+
+/** 任務條與店名牌之間的空隙 */
+const CHIP_PLATE_GAP = 4;
+
+/**
+ * 任務條避開店名牌：與牌子重疊就往下讓到牌子底下（只往下，最多走 plates.length 次）。
+ * 不重疊或沒有牌子時原框不動。
+ */
+export function chipClearOfPlates(chip: ChipRect, plates: readonly ChipRect[]): ChipRect {
+    const c: ChipRect = { x: chip.x, y: chip.y, w: chip.w, h: chip.h };
+    for (let i = 0; i < plates.length; i++) {
+        const hit = plates.filter((p) => c.x < p.x + p.w && p.x < c.x + c.w && c.y < p.y + p.h && p.y < c.y + c.h);
+        if (hit.length === 0) break;
+        c.y = Math.min(...hit.map((p) => p.y)) - CHIP_PLATE_GAP - c.h;
+    }
+    return c;
+}
+
 /**
  * 點到誰：點在身體範圍內的人裡，挑站得最靠近鏡頭（畫面上蓋住別人）的那位。
  * minHalfW（選填，預設 0）＝左右點選半寬的下限，遠處小人太小時用來放寬點選；不傳行為不變。

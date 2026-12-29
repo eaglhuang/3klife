@@ -3942,6 +3942,13 @@ export class LifeProtoScene extends Component {
         const k = this.camK();
         this.worldNode.setScale(k, k, 1);
         this.worldNode.setPosition(this.panX, this.camY, 0);
+        this.hud?.setPlateRects(this.hudPlateRects());
+    }
+
+    /** 店名牌在畫面上的框（螢幕座標）：首訪任務條要避開 */
+    private hudPlateRects(): { x: number; y: number; w: number; h: number }[] {
+        const k = this.camK();
+        return (this.longArt?.plateRects() ?? []).map((r) => ({ x: this.panX + r.x * k, y: this.camY + r.y * k, w: r.w * k, h: r.h * k }));
     }
 
     private motionField(): ReturnType<typeof streetMotionField> {
@@ -5425,7 +5432,7 @@ export class LifeProtoScene extends Component {
         this.sceneLineLabel.node.setPosition(0, lineY, 0);
         if (this.fadeBox) placeBox(this.fadeBox, -w / 2, -h / 2, w, h);
         this.layoutPracticeSpots(ww, h);
-        this.hud?.layout(w, h);
+        this.hud?.layout(w, h, this.hudPlateRects());
         this.firstHint?.layout(w, h);
         this.social?.layout(w, h);
         this.firstGuide?.layout(w, h);
