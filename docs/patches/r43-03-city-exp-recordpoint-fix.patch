@@ -1,0 +1,33 @@
+From 7c156a15a200e539e73e94c2d433dc98972c980a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 03:35:20 +0000
+Subject: [PATCH 3/4] =?UTF-8?q?fix(city-exp):=20academy=5Fclass=20?=
+ =?UTF-8?q?=E7=9A=84=20recordPoint=20=E6=94=B9=E6=8C=87=E5=90=91=E5=AF=A6?=
+ =?UTF-8?q?=E9=9A=9B=E5=87=BD=E5=BC=8F?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+設定檔註解寫 AcademyHostCommands.ts:lessonCompletedOf，該檔與函式都不存在。
+實際函式為 ui/core/AcademyFlowController.ts 的 academyLessonCompletedOf（由 LobbyScene 的上課完成流程呼叫）。
+僅修改字串引用，recordPoint 在程式中只作為型別欄位，不影響數值或行為。
+---
+ assets/resources/data/city-exp.provisional.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/assets/resources/data/city-exp.provisional.json b/assets/resources/data/city-exp.provisional.json
+index a5195e4b6..48015fc54 100644
+--- a/assets/resources/data/city-exp.provisional.json
++++ b/assets/resources/data/city-exp.provisional.json
+@@ -495,7 +495,7 @@
+       "actor": "general",
+       "label": "上課（學府）",
+       "source": "inventory: academy_class（無紀錄點）",
+-      "recordPoint": "AcademyHostCommands.ts:lessonCompletedOf（academy.step 落盤後，TRAIN 且回合前進）→ GameSession.recordAcademyLesson（子嗣|回合去重，記憶體）",
++      "recordPoint": "ui/core/AcademyFlowController.ts:academyLessonCompletedOf（academy.step 落盤後，TRAIN 且回合前進）→ GameSession.recordAcademyLesson（子嗣|回合去重，記憶體）",
+       "recordNote": "一堂課（TRAIN）落盤後記一次；自動上課與玩家主將上課都計；去重鍵只在記憶體，不進存檔。數值 3/6/12 暫定",
+       "exp": 3,
+       "playerExp": 6,
+-- 
+2.43.0
+

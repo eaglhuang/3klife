@@ -1,0 +1,40 @@
+From 1924a63d9c5a362a63b9c61c31644671b4dc19cc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 03:35:20 +0000
+Subject: [PATCH 2/4] =?UTF-8?q?test(city-exp):=20=E6=8E=A2=E6=B8=AC4=20?=
+ =?UTF-8?q?=E6=A0=BC=E5=BC=8F=E6=AA=A2=E6=9F=A5=E5=85=81=E8=A8=B1=E7=9B=B8?=
+ =?UTF-8?q?=E5=B0=8D=E8=B7=AF=E5=BE=91=EF=BC=8C=E4=B8=A6=E8=A6=81=E6=B1=82?=
+ =?UTF-8?q?=E8=B7=AF=E5=BE=91=E5=AF=A6=E9=9A=9B=E5=AD=98=E5=9C=A8?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+原正規表達式 [\w.-]+ 不含 /，無法接受 ui/core/AcademyFlowController.ts 這類路徑，會誤判為格式錯。
+改為允許 / 並以 assets/scripts 下的精確路徑檢查檔案存在，不再只比對檔名。
+函式名檢查不變。
+---
+ tests/CityExpR43Probe.test.ts | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/tests/CityExpR43Probe.test.ts b/tests/CityExpR43Probe.test.ts
+index 0abfc18ec..3aebeb21c 100644
+--- a/tests/CityExpR43Probe.test.ts
++++ b/tests/CityExpR43Probe.test.ts
+@@ -184,11 +184,12 @@ export function createCityExpR43ProbeSuite(): TestSuite {
+         const act = ACTS.find((a) => a.id === 'academy_class');
+         assert.isTrue(act !== undefined, '資料檔有 academy_class 活動');
+         const rp = act?.recordPoint ?? '';
+-        const m = /^([\w.-]+\.ts):([A-Za-z_$][\w$]*)/.exec(rp);
++        const m = /^([\w./-]+\.ts):([A-Za-z_$][\w$]*)/.exec(rp);
+         assert.isTrue(m !== null, `recordPoint 格式應為「檔名.ts:函式名」，實際：${JSON.stringify(rp)}`);
+         const [, fileName, fnName] = m!;
+         const srcRoot = path.join(process.cwd(), 'assets', 'scripts');
+-        const file = findFile(srcRoot, fileName);
++        const exact = path.join(srcRoot, fileName);
++        const file = fs.existsSync(exact) ? exact : null;
+         const problems: string[] = [];
+         if (!file) problems.push(`檔案 ${fileName} 不存在於 assets/scripts`);
+         else {
+-- 
+2.43.0
+

@@ -1,0 +1,251 @@
+From 01c49d9ad007c1c5c0d2491ec030e83ace8b6d9d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 03:33:30 +0000
+Subject: [PATCH 1/4] =?UTF-8?q?test(city-exp):=20r43=20=E5=9F=8E=E5=B8=82?=
+ =?UTF-8?q?=E7=B6=93=E9=A9=97=E6=8E=A2=E6=B8=AC=E6=B8=AC=E8=A9=A6=EF=BC=88?=
+ =?UTF-8?q?=E5=AD=B8=E5=BA=9C=E4=B8=8A=E8=AA=B2=E5=8E=BB=E9=87=8D=E8=B7=A8?=
+ =?UTF-8?q?=E8=AE=80=E6=AA=94=E3=80=81recordPoint=20=E5=BC=95=E7=94=A8?=
+ =?UTF-8?q?=EF=BC=8C=E9=A0=90=E6=9C=9F=E7=B4=85=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- 上限 battle_win / smithing 單城測試通過；存讀城市經驗一致通過；升級扣門檻（ruined→small、small→middle）通過。
+- 紅 1：學府上課去重只存在記憶體，讀檔後同一堂課重記會再加經驗（合計 3 → 4，期望不變）。
+- 紅 2：city-exp 設定 academy_class 的 recordPoint 指向不存在的 AcademyHostCommands.ts:lessonCompletedOf；實際函式為 ui/core/AcademyFlowController.ts 的 academyLessonCompletedOf。
+---
+ tests/CityExpR43Probe.test.ts | 222 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 222 insertions(+)
+ create mode 100644 tests/CityExpR43Probe.test.ts
+
+diff --git a/tests/CityExpR43Probe.test.ts b/tests/CityExpR43Probe.test.ts
+new file mode 100644
+index 000000000..0abfc18ec
+--- /dev/null
++++ b/tests/CityExpR43Probe.test.ts
+@@ -0,0 +1,222 @@
++/**
++ * CityExpR43Probe — 城市經驗的探測測試（R43）。
++ *
++ * 每一項都依「正確行為」撰寫；目前預期會紅（見各項錯誤訊息）。只探測，不修遊戲程式。
++ * 1. 上限：同城同季反覆記 battle_win／smithing，累計不超過該活動每季 cap。
++ * 2. 存讀：累積經驗後存檔→讀回，cityDev 各城經驗與級別一致。
++ * 3. 學府上課去重：記一堂課→存→讀→同一堂再記，不應再加經驗（去重鍵只在記憶體）。
++ * 4. 設定檔：academy_class.recordPoint 指向的檔案與函式應存在。
++ * 5. 升級扣門檻：升級後 exp = 升級前 exp − 該階門檻，且 scale 升一級。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { LegacyService } from '../assets/scripts/core/services/LegacyService';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { cityDevEntryOf, type CityDevEntry, type CityDevState } from '../assets/scripts/core/systems/CityDevelopment';
++import cityExpData from '../assets/resources/data/city-exp.provisional.json';
++
++interface ActivityRow { id: string; cap: number; recordPoint: string | null; }
++const ACTS = (cityExpData as unknown as { activities: ActivityRow[] }).activities;
++const SHARE = (cityExpData as unknown as { itemSeasonCapShare: number }).itemSeasonCapShare;
++
++/** 每季上限：min(活動自己的 cap, 全部 cap 總和 × share 向下取整)，直接由資料檔算，不呼叫被測函式 */
++function expectedCap(activityId: string): number {
++    const total = ACTS.reduce((n, a) => n + a.cap, 0);
++    const act = ACTS.find((a) => a.id === activityId);
++    if (!act) throw new Error(`資料檔沒有活動 ${activityId}`);
++    return Math.min(act.cap, Math.floor(total * SHARE + 1e-9));
++}
++
++function gen(id: string): GeneralConfig {
++    return { id, name: id, faction: 'shu', gender: '男', age: 30, hp: 1000, vitality: 100, maxVitality: 100, str: 70, int: 70, lea: 70, pol: 70, cha: 70, luk: 40, generalRank: 3, battleRecord: { wins: 0, losses: 0, draws: 0, merit: 0, kills: 0 } } as unknown as GeneralConfig;
++}
++
++async function withFlag<T>(on: boolean, run: () => Promise<T> | T): Promise<T> {
++    const g = globalThis as { location?: unknown };
++    const was = g.location;
++    g.location = { search: on ? '?cityTribute=1' : '' };
++    setPreviewUrlSwitches(true);
++    try { return await run(); } finally { g.location = was; setPreviewUrlSwitches(false); }
++}
++
++function makeSession(adapter: MemoryStorageAdapter): GameSession {
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore([gen('a')]));
++    session.setSaveService(new PlayerSaveService(adapter));
++    session.setLifecycle(new LegacyService(adapter));
++    session.setAutoSave(false);
++    return session;
++}
++
++/** 探測用的私有成員（只讀或以正式方法之外的入口驅動） */
++interface ProbeApi {
++    _cityDev: CityDevState;
++    _playerCityList: () => string[];
++    cityDevFallbackOf: (cityId: string) => CityDevEntry;
++    recordCityActivity: (cityId: string | null, actor: 'general' | 'merchant', activityId: string, personId: string, byPlayer: boolean) => void;
++    recordBattleWinCityExp: (o: { battleClaimId: string; teachingSpirit: boolean; offBoard: boolean }) => void;
++    recordAcademyLesson: (childId: string, completedTurn: number) => void;
++    cityDevSeasonEnd: (season: number) => void;
++}
++
++function apiOf(s: GameSession): ProbeApi {
++    return s as unknown as ProbeApi;
++}
++
++/** 某城目前經驗（沒寫入過的城用 fallback） */
++function cityExpOf(api: ProbeApi, cityId: string): number {
++    return cityDevEntryOf(api._cityDev, cityId, api.cityDevFallbackOf(cityId)).exp;
++}
++
++/** 全部寫入過的城經驗加總（上課用） */
++function totalExpOf(api: ProbeApi): number {
++    return Object.keys(api._cityDev).reduce((n, id) => n + api._cityDev[id].exp, 0);
++}
++
++/** 城資料逐城比對（經驗與級別），回傳不一致的描述列表 */
++function diffCityDev(before: CityDevState, after: CityDevState): string[] {
++    const ids = Array.from(new Set([...Object.keys(before), ...Object.keys(after)])).sort();
++    const out: string[] = [];
++    for (const id of ids) {
++        const a = before[id];
++        const b = after[id];
++        if (!a || !b) { out.push(`${id}：存前 ${a ? '有' : '無'}，讀回 ${b ? '有' : '無'}`); continue; }
++        if (a.exp !== b.exp || a.scale !== b.scale || a.largeType !== b.largeType) {
++            out.push(`${id}：存前 exp=${a.exp} scale=${a.scale}，讀回 exp=${b.exp} scale=${b.scale}`);
++        }
++    }
++    return out;
++}
++
++/** 在目錄樹中找第一個名為 fileName 的檔案（略過 node_modules） */
++function findFile(dir: string, fileName: string): string | null {
++    for (const name of fs.readdirSync(dir)) {
++        if (name === 'node_modules') continue;
++        const full = path.join(dir, name);
++        if (fs.statSync(full).isDirectory()) {
++            const hit = findFile(full, fileName);
++            if (hit) return hit;
++        } else if (name === fileName) {
++            return full;
++        }
++    }
++    return null;
++}
++
++export function createCityExpR43ProbeSuite(): TestSuite {
++    const suite = new TestSuite('CityExpR43Probe (城市經驗探測)');
++
++    suite.test('探測1 上限：同城同季反覆記 battle_win（正式入口 recordBattleWinCityExp），累計增量不超過 battle_win 每季 cap', async () => {
++        await withFlag(true, () => {
++            const s = makeSession(new MemoryStorageAdapter());
++            s.startNewGame(11);
++            const api = apiOf(s);
++            const city = api._playerCityList()[0];
++            const cap = expectedCap('battle_win');
++            const base = cityExpOf(api, city);
++            for (let i = 1; i <= 6; i++) {
++                api.recordBattleWinCityExp({ battleClaimId: `probe-win-${i}`, teachingSpirit: false, offBoard: false });
++                const total = cityExpOf(api, city) - base;
++                assert.isTrue(total <= cap, `battle_win 第 ${i} 場後，同城同季累計城經驗增量 ${total}，期望 ≤ 每季 cap ${cap}`);
++            }
++        });
++    });
++
++    suite.test('探測1b 上限：同城同季反覆記 smithing（不同人，各自不遞減），累計增量不超過 smithing 每季 cap', async () => {
++        await withFlag(true, () => {
++            const s = makeSession(new MemoryStorageAdapter());
++            s.startNewGame(11);
++            const api = apiOf(s);
++            const city = api._playerCityList()[0];
++            const cap = expectedCap('smithing');
++            const base = cityExpOf(api, city);
++            for (let i = 1; i <= 6; i++) {
++                api.recordCityActivity(city, 'general', 'smithing', `probe-p${i}`, true);
++                const total = cityExpOf(api, city) - base;
++                assert.isTrue(total <= cap, `smithing 第 ${i} 次後，同城同季累計城經驗增量 ${total}，期望 ≤ 每季 cap ${cap}`);
++            }
++        });
++    });
++
++    suite.test('探測2 存讀：累積經驗（正式入口＋季末）→ 存檔 → 讀回，cityDev 各城經驗與級別完全一致', async () => {
++        await withFlag(true, async () => {
++            const s1 = makeSession(new MemoryStorageAdapter());
++            s1.startNewGame(11);
++            const api1 = apiOf(s1);
++            api1.recordCityActivity(null, 'general', 'smithing', 'probe-lead', true);
++            api1.recordCityActivity(null, 'general', 'hunting', 'probe-lead', true);
++            api1.cityDevSeasonEnd(4);
++            const before = api1._cityDev;
++            assert.isTrue(Object.keys(before).length > 1, '前置：至少兩座城有經驗資料');
++            const disk = JSON.parse(JSON.stringify(s1.createSnapshot(new Date(0))));
++            const s2 = makeSession(new MemoryStorageAdapter());
++            await s2.applySnapshot(disk);
++            const diffs = diffCityDev(before, apiOf(s2)._cityDev);
++            assert.isTrue(diffs.length === 0, `讀檔後城資料不一致（${diffs.length} 城）：${diffs.join('；')}`);
++        });
++    });
++
++    suite.test('探測3 學府上課去重跨存讀：記一堂課 → 存 → 讀回 → 同一堂（子嗣＋回合）再記，不應再加經驗', async () => {
++        await withFlag(true, async () => {
++            const s1 = makeSession(new MemoryStorageAdapter());
++            s1.startNewGame(11);
++            const api1 = apiOf(s1);
++            api1.recordAcademyLesson('probe-child', 5);
++            const afterFirst = totalExpOf(api1);
++            assert.isTrue(afterFirst > 0, `前置：第一次上課應加經驗，實際城經驗合計 ${afterFirst}`);
++            const disk = JSON.parse(JSON.stringify(s1.createSnapshot(new Date(0))));
++            const s2 = makeSession(new MemoryStorageAdapter());
++            await s2.applySnapshot(disk);
++            const api2 = apiOf(s2);
++            const loaded = totalExpOf(api2);
++            api2.recordAcademyLesson('probe-child', 5);
++            const again = totalExpOf(api2);
++            assert.equals(loaded, again, `同一堂課（probe-child, 第 5 回合）讀檔後重記又加經驗：讀檔後合計 ${loaded}，重記後合計 ${again}，期望不變`);
++        });
++    });
++
++    suite.test('探測4 設定檔引用：academy_class.recordPoint 指向的檔案與函式存在（grep 源碼）', () => {
++        const act = ACTS.find((a) => a.id === 'academy_class');
++        assert.isTrue(act !== undefined, '資料檔有 academy_class 活動');
++        const rp = act?.recordPoint ?? '';
++        const m = /^([\w.-]+\.ts):([A-Za-z_$][\w$]*)/.exec(rp);
++        assert.isTrue(m !== null, `recordPoint 格式應為「檔名.ts:函式名」，實際：${JSON.stringify(rp)}`);
++        const [, fileName, fnName] = m!;
++        const srcRoot = path.join(process.cwd(), 'assets', 'scripts');
++        const file = findFile(srcRoot, fileName);
++        const problems: string[] = [];
++        if (!file) problems.push(`檔案 ${fileName} 不存在於 assets/scripts`);
++        else {
++            const src = fs.readFileSync(file, 'utf8');
++            const declared = new RegExp(`(?:function|const|let|var|class)\\s+${fnName}\\b|^\\s*(?:export\\s+)?(?:async\\s+)?${fnName}\\s*\\(`, 'm').test(src);
++            if (!declared) problems.push(`${fileName} 內沒有函式 ${fnName}`);
++        }
++        assert.isTrue(problems.length === 0, `recordPoint 寫「${rp}」；實際：${problems.join('；')}（同名函式 academyLessonCompletedOf 在 assets/scripts/ui/core/AcademyFlowController.ts）`);
++    });
++
++    suite.test('探測5 升級扣門檻：升級後 exp = 升級前 exp − 該階門檻，且 scale 升一級（ruined→small 門檻 20；small→middle 門檻 270）', async () => {
++        await withFlag(true, () => {
++            const s = makeSession(new MemoryStorageAdapter());
++            s.startNewGame(11);
++            const api = apiOf(s);
++            const home = api._playerCityList()[0];
++            api._cityDev = { ...api._cityDev, [home]: { scale: 'ruined', exp: 25, largeType: null } };
++            const up1 = s.applyCityUpgrade(home);
++            assert.isTrue(up1.ok, `前置：經驗 25 ≥ 門檻 20，應可升級，實際 ${JSON.stringify(up1)}`);
++            const e1 = api._cityDev[home];
++            assert.isTrue(e1.scale === 'small' && e1.exp === 5, `ruined(exp 25)→small：期望 scale=small、exp=5（25−20），實際 scale=${e1.scale}、exp=${e1.exp}`);
++            api._cityDev = { ...api._cityDev, [home]: { scale: 'small', exp: 300, largeType: null } };
++            const up2 = s.applyCityUpgrade(home);
++            assert.isTrue(up2.ok, `前置：經驗 300 ≥ 門檻 270，應可升級，實際 ${JSON.stringify(up2)}`);
++            const e2 = api._cityDev[home];
++            assert.isTrue(e2.scale === 'middle' && e2.exp === 30, `small(exp 300)→middle：期望 scale=middle、exp=30（300−270），實際 scale=${e2.scale}、exp=${e2.exp}`);
++        });
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
