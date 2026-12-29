@@ -1,0 +1,91 @@
+diff --git a/home/user/work/out5/erawipe.r47-v1.ts b/home/user/work/r47-long/tools_node/cloud-sim/scenarios/erawipe.ts
+index 4f2883c..f591011 100644
+--- a/home/user/work/out5/erawipe.r47-v1.ts
++++ b/home/user/work/r47-long/tools_node/cloud-sim/scenarios/erawipe.ts
+@@ -29,6 +29,17 @@ function rng(seed: number): () => number {
+ Math.random = rng((SEED ^ 0x5bd1e995) >>> 0);
+ const STOP_AT = Number(process.env.ERA_STOP_AT || 0); // 0 = 不啟用；玩家城 ≥ N 後停止出征，季推進照跑
+ const B_LINES = process.env.ERA_B !== '0';
++const T0 = Date.now();
++// A：快照傾印，逗號分隔季數；只在該季 B 量測點寫 JSON（用同一個 snap 物件，不多呼叫 createSnapshot）
++const DUMP_SEASONS = new Set((process.env.ERA_DUMP_SEASONS || '').split(',').map(Number).filter((n) => n > 0));
++const DUMP_DIR = process.env.ERA_DUMP_DIR || '/home/user/work/out5';
++// B：模式③，稼家完全不出征，季推進跑滿 ERA_SEASONS（不跑階段二的 8 季）
++const NO_ATTACK = process.env.ERA_NO_ATTACK === '1';
++// C2：稼家城占總城 ≥ KEEP_FRAC 即停手（0 = 不啟用）
++const KEEP_FRAC = Number(process.env.ERA_KEEP_FRAC || 0);
++// C2：>0 時，季推進到第一次重排後再推 N 季才結束（另設硬上限 RESHUFFLE_HARD_CAP 季）
++const AFTER_RESHUFFLE = Number(process.env.ERA_AFTER_RESHUFFLE || 0);
++const RESHUFFLE_HARD_CAP = 200;
+ 
+ async function main(): Promise<void> {
+     const lines: string[] = [];
+@@ -79,20 +90,26 @@ async function main(): Promise<void> {
+         return hits.length ? cities[hits[0]] : null;
+     };
+     let attacks = 0, wins = 0, losses = 0;
+-    let stopAttack = false;
+-    let stopReason = '';
++    let stopAttack = NO_ATTACK;
++    let stopReason = NO_ATTACK ? 'ERA_NO_ATTACK=1，稼家不出征' : '';
+     // B 量測：快照長度與頂層欄位大小，只寫 stdout（不進 OUT，避免秒數破壞 md5）
+     let lastB = Date.now();
+     const measureB = (season: number, epoch: number) => {
+-        if (!B_LINES || season % 10 !== 0) return;
++        if (season % 10 !== 0) return;
++        if (!B_LINES && !DUMP_SEASONS.has(season)) return;
+         try {
+             const snap: any = s.createSnapshot(new Date(epoch));
++            if (DUMP_SEASONS.has(season)) {
++                fs.mkdirSync(DUMP_DIR, { recursive: true });
++                fs.writeFileSync(path.join(DUMP_DIR, `snap-季${season}.json`), JSON.stringify(snap));
++            }
++            if (!B_LINES) return;
+             const len = JSON.stringify(snap).length;
+             const top = Object.entries(snap).map(([k, v]) => [k, JSON.stringify(v)?.length ?? 0] as [string, number]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+             const now = Date.now();
+             const sec = ((now - lastB) / 1000).toFixed(1);
+             lastB = now;
+-            process.stdout.write(`B 季=${season} 快照長度=${len} 頂層前5=[${top.map(([k, n]) => `${k}:${n}`).join(',')}] 本段秒數=${sec}\n`);
++            process.stdout.write(`B 季=${season} 快照長度=${len} 頂層前5=[${top.map(([k, n]) => `${k}:${n}`).join(',')}] 本段秒數=${sec} 累計秒數=${((now - T0) / 1000).toFixed(1)}\n`);
+         } catch (e: any) {
+             process.stdout.write(`B 季=${season} 量測失敗 ${String(e?.name ?? e)}\n`);
+         }
+@@ -100,7 +117,7 @@ async function main(): Promise<void> {
+     const seasonLog = (tag: string, pre: string) => {
+         const t = tally();
+         const season = session.gameTime.totalSeasonsElapsed;
+-        say(`${tag} 季${season} 年${session.gameTime.currentYear} ${pre} ${label(t)} 稼家領土=${s._territories.length} 諸侯領土 ${terr()} 真城表稼家=${truthPlayer()} 重置=${resets.includes(season) ? 'Y' : 'n'}${reshuffles.includes(season) ? ' [重排]' : ''}`);
++        say(`${tag} 季${season} 年${session.gameTime.currentYear} ${pre} ${label(t)} 稼家領土=${s._territories.length} 諸侯領土 ${terr()} 真城表稼家=${truthPlayer()} 重置=${resets.includes(season) ? 'Y' : 'n'}${reshuffles.includes(season) ? ' [重排]' : ''} 主城(${seat()})=${cityOwner()[seat()] ?? '未量'}`);
+     };
+ 
+     // 階段一：攻城直到只剩一家諸侯且城數落在 9～12
+@@ -111,6 +128,8 @@ async function main(): Promise<void> {
+             const t = tally();
+             if (STOP_AT > 0 && t.player >= STOP_AT) { stopAttack = true; stopReason = `玩家城 ${t.player} ≥ ${STOP_AT}，停止出征（季推進續跑）`; break; }
+             const alive = aliveLords(t);
++            const totalCities = Object.keys(cityOwner()).length;
++            if (KEEP_FRAC > 0 && totalCities > 0 && t.player / totalCities >= KEEP_FRAC) { stopAttack = true; stopReason = `玩家城 ${t.player}/${totalCities} ≥ ${KEEP_FRAC}，停止出征（季推進續跑）`; break; }
+             if (alive.length === 1 && alive[0][1] >= 9 && alive[0][1] <= 12) { stopAttack = true; stopReason = `只剩 ${alive[0][0]} ${alive[0][1]} 城，停手`; break; }
+             if (alive.length === 1 && alive[0][1] > 12) { /* 繼續攻到 12 */ }
+             if (campaignSortiesLeft(session.rivals, season) <= 0) break;
+@@ -148,7 +167,18 @@ async function main(): Promise<void> {
+ 
+     // 階段二：不再攻，至少推進 AFTER_SEASONS 季（每季觀察）
+     let advErr2 = '';
+-    for (let i = 0; i < AFTER_SEASONS; i++) {
++    if (AFTER_RESHUFFLE > 0) {
++        // C2：推到第一次重排後 N 季（重排已發生就直接算 重排季+N；未發生則推到硬上限）
++        for (;;) {
++            const cur = session.gameTime.totalSeasonsElapsed;
++            if (reshuffles.length > 0 && cur >= reshuffles[0] + AFTER_RESHUFFLE) break;
++            if (cur >= RESHUFFLE_HARD_CAP) { say(`重排後觀察：推到硬上限 ${RESHUFFLE_HARD_CAP} 季仍無重排`); break; }
++            const epoch2 = Date.UTC(2026, 0, 1) + cur * 86400000;
++            try { await session.advanceSeason(epoch2); } catch (e: any) { advErr2 = String(e?.name ?? e); break; }
++            seasonLog('觀察期', '');
++            measureB(session.gameTime.totalSeasonsElapsed, epoch2);
++        }
++    } else for (let i = 0; i < (NO_ATTACK ? 0 : AFTER_SEASONS); i++) {
+         const epoch2 = Date.UTC(2026, 0, 1) + session.gameTime.totalSeasonsElapsed * 86400000;
+         try { await session.advanceSeason(epoch2); } catch (e: any) { advErr2 = String(e?.name ?? e); break; }
+         seasonLog('觀察期', '');

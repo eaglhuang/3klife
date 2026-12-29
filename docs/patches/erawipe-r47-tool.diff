@@ -63,7 +63,7 @@ index 8f16dc0..4f2883c 100644
 +        try { await session.advanceSeason(epoch); } catch (e: any) { advErr = String(e?.name ?? e); }
          seasonLog('攻城期', `[進前 ${pre}]${advErr ? ' ERR=' + advErr : ''}`);
 +        measureB(session.gameTime.totalSeasonsElapsed, epoch);
-         if (advErr) { stopReason = '季推進丟錯 ' + advErr; stopAttack = true; break; }
+         if (advErr) { stopReason = 'advanceSeason 丟錯 ' + advErr; stopAttack = true; break; }
          const alive = aliveLords(tally());
          if (alive.length === 0) { stopReason = '諸侯全沒'; stopAttack = true; }
 @@ -125,8 +149,10 @@ async function main(): Promise<void> {
