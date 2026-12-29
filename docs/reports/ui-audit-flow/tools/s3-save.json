@@ -1,0 +1,4800 @@
+{
+ "schemaVersion": 1,
+ "saveVersion": "1.3.0",
+ "randomState": {
+  "algorithm": "mulberry32-v1",
+  "state": 1800666753
+ },
+ "savedAt": "2026-12-29T10:50:52.248Z",
+ "gameTime": {
+  "currentYear": 1,
+  "currentSeason": 3,
+  "totalSeasonsElapsed": 2,
+  "currentMode": "Nurture"
+ },
+ "roster": [
+  {
+   "id": "zhao-yun",
+   "name": "趙雲",
+   "faction": "shu",
+   "templateId": "GEN_SHU_ZHAO_YUN",
+   "title": "【常山趙子龍】",
+   "gender": "男",
+   "age": 15.5,
+   "hp": 1292,
+   "currentHp": 1292,
+   "maxSp": 100,
+   "initialSp": 40,
+   "currentSp": 40,
+   "vitality": 100,
+   "maxVitality": 100,
+   "role": "Combat",
+   "status": "Active",
+   "attackBonus": 0.12,
+   "str": 79,
+   "int": 66,
+   "lea": 77,
+   "pol": 59,
+   "cha": 76,
+   "luk": 80,
+   "skillId": "zhao-yun-pierce",
+   "battlePrimarySkillId": "zhao-yun-pierce",
+   "preferredTerrain": "plain",
+   "terrainDefenseBonus": 0.08,
+   "source": "初始加入",
+   "notes": "全能型前鋒，擁有極高的穩定性與絕境反擊能力。",
+   "devNote": "由 master pipeline 自動同步生成。",
+   "ep": 76,
+   "epRating": "S",
+   "rarityTier": "legendary",
+   "characterCategory": "famed",
+   "bloodlineId": "BL_SHU_ZHAO",
+   "parentsSummary": "父：🔒 未公開 / 母：🔒 未公開",
+   "ancestorsSummary": "常山趙氏後裔，系譜記錄完整度 90%。",
+   "awakeningTitle": "一身是膽",
+   "historicalAnecdote": "趙雲（153年？—229年），字子龍，是漢末三國時期的蜀漢武將，生於常山真定（今河北省正定縣），身高八尺（約185公分），姿顏雄偉。最初效忠公孫瓚，官渡之戰後效忠劉備、劉禪。歷任牙門將軍，偏將軍、領桂陽太守，翊軍將軍，領中護軍、征南將軍，封永昌亭侯，鎮東將軍。箕谷失利後貶為鎮軍將軍。後追諡曰順平侯，是為永昌亭順平侯。\n",
+   "bloodlineRumor": "常山獵戶說，趙家舊槍在月下不映人影，只映遠路。趙雲年少夜練時常見槍鋒替自己先走一步，像有位沉默祖先替他把險處都試過一次。",
+   "crestHint": "常山白龍，一身是膽護主到底",
+   "crestState": "revealed",
+   "weapon": "spear",
+   "historicalQuip": "七進七出救主公之子，全身是膽的模範員工，還不鬧事。",
+   "isHistorical": true,
+   "alias": [],
+   "stats": {
+    "str": 79,
+    "int": 66,
+    "lea": 77,
+    "pol": 59,
+    "cha": 76,
+    "luk": 80
+   },
+   "hiddenFlags": [
+    "常山系譜核心",
+    "龍魂覺醒條件",
+    "needs-academy"
+   ],
+   "genes": [
+    {
+     "id": "gene_courage",
+     "displayName": "膽量",
+     "type": "戰鬥",
+     "level": 4,
+     "description": "無視統率差值帶來的士氣壓制。"
+    },
+    {
+     "id": "gene_dash",
+     "displayName": "龍膽突破",
+     "type": "兵種",
+     "level": 3,
+     "description": "提升騎兵穿透力與追擊機率。"
+    },
+    {
+     "id": "gene_guard",
+     "displayName": "護主",
+     "type": "特質",
+     "level": 2,
+     "description": "當主帥體力低於 30% 時，提升 50% 防禦力。"
+    }
+   ],
+   "storyStripCells": [
+    {
+     "slot": "origin",
+     "text": "常山白馬出塵"
+    },
+    {
+     "slot": "faction",
+     "text": "轉身護主歸心"
+    },
+    {
+     "slot": "role",
+     "text": "七進七出如雪"
+    },
+    {
+     "slot": "awakening",
+     "text": "漢水回槍定軍"
+    },
+    {
+     "slot": "bloodline",
+     "text": "銀甲映出古紋"
+    },
+    {
+     "slot": "future",
+     "text": "老將猶能照夜"
+    }
+   ],
+   "coreTags": [],
+   "generatorProfile": {},
+   "bloodlineProfile": {},
+   "learnedTactics": [
+    "龍膽旋風",
+    "孤軍救主",
+    "百鳥朝鳳"
+   ],
+   "inspiredTactics": [
+    "七進七出"
+   ],
+   "lockedTactics": [
+    "🔒 龍魂覺醒"
+   ],
+   "tacticSlots": [
+    {
+     "slotId": "slot-1",
+     "tacticId": "tactic-insp-dragon-gall",
+     "source": "inborn"
+    },
+    {
+     "slotId": "slot-2",
+     "tacticId": "tactic-tpl-zhao-yun-immortal",
+     "source": "inborn"
+    }
+   ],
+   "ultimateSlots": [
+    {
+     "slot": 1,
+     "ultimateId": "ult-zhao-yun-1",
+     "unlockReincarnation": 1,
+     "vitalityCostPct": 0.05,
+     "isExclusive": true
+    },
+    {
+     "slot": 2,
+     "ultimateId": "ult-zhao-yun-2",
+     "unlockReincarnation": 2,
+     "vitalityCostPct": 0.06,
+     "isExclusive": true
+    },
+    {
+     "slot": 3,
+     "ultimateId": "ult-zhao-yun-3",
+     "unlockReincarnation": 3,
+     "vitalityCostPct": 0.07,
+     "isExclusive": true
+    },
+    {
+     "slot": 4,
+     "ultimateId": "ult-zhao-yun-4",
+     "unlockReincarnation": 4,
+     "vitalityCostPct": 0.08,
+     "isExclusive": true
+    },
+    {
+     "slot": 5,
+     "ultimateId": "ult-zhao-yun-5",
+     "unlockReincarnation": 5,
+     "vitalityCostPct": 0.1,
+     "isExclusive": true
+    }
+   ],
+   "troopAptitude": {
+    "CAVALRY": "A",
+    "INFANTRY": "C",
+    "ARCHER": "C",
+    "SIEGE": "D"
+   },
+   "terrainAptitude": {
+    "MOUNTAIN": "B",
+    "PLAIN": "C",
+    "WATER": "D",
+    "FOREST": "C",
+    "DESERT": "C"
+   },
+   "weatherAptitude": {
+    "FOG": "B",
+    "NIGHT": "B",
+    "RAINY": "C",
+    "SUNNY": "C",
+    "WINDY": "C",
+    "THUNDER": "C"
+   },
+   "ancestor_chain": [
+    "VIRT_ZHAO_YUN_01",
+    "VIRT_ZHAO_YUN_02",
+    "VIRT_ZHAO_YUN_03",
+    "VIRT_ZHAO_YUN_04",
+    "VIRT_ZHAO_YUN_05",
+    "VIRT_ZHAO_YUN_06",
+    "VIRT_ZHAO_YUN_07",
+    "VIRT_ZHAO_YUN_08",
+    "VIRT_ZHAO_YUN_09",
+    "VIRT_ZHAO_YUN_10",
+    "VIRT_ZHAO_YUN_11",
+    "VIRT_ZHAO_YUN_12",
+    "VIRT_ZHAO_YUN_13",
+    "VIRT_ZHAO_YUN_14"
+   ],
+   "youth": {
+    "enrollAge": 15,
+    "adultAge": 25
+   },
+   "maxLifespan": 62
+  },
+  {
+   "id": "huang-yue-ying",
+   "name": "黃月英",
+   "faction": "shu",
+   "templateId": "GEN_SHU_HUANG_YUE_YING",
+   "title": "【黃月英】",
+   "gender": "女",
+   "age": 15.5,
+   "hp": 948,
+   "currentHp": 948,
+   "maxSp": 120,
+   "initialSp": 66,
+   "currentSp": 66,
+   "vitality": 100,
+   "maxVitality": 100,
+   "role": "Mentor",
+   "status": "Active",
+   "attackBonus": 0.07,
+   "str": 22,
+   "int": 70,
+   "lea": 30,
+   "pol": 62,
+   "cha": 56,
+   "luk": 70,
+   "skillId": null,
+   "battlePrimarySkillId": null,
+   "preferredTerrain": "forest",
+   "terrainDefenseBonus": 0.05,
+   "source": "xgodgame 三國志14全武將資料 + AI 故事補寫",
+   "notes": "三國志14參考值：統37 / 武28 / 智88 / 政77 / 魅70。",
+   "devNote": "由 master pipeline 自動同步生成。",
+   "ep": 56,
+   "epRating": "A-",
+   "rarityTier": "epic",
+   "characterCategory": "famed",
+   "bloodlineId": "BL_SHU_HUANG_YUE_YING",
+   "parentsSummary": "黃承彥相關建議二批再補。",
+   "ancestorsSummary": "暫以荊襄士族與機巧形象處理。",
+   "awakeningTitle": "木牛流馬",
+   "historicalAnecdote": "黃月英最常被傳成『貌醜而慧』，但那句話其實遮住了她真正的分量。她熟機巧、懂農具、能與諸葛亮談局勢也談器械，木牛流馬之名不論真偽，至少反映出蜀漢內部確實把她視作能把奇想落成實用的人。",
+   "bloodlineRumor": "襄陽鄉里說，黃家工坊半夜常有木輪自轉，像有人不點燈也在試機。月英出閣前最後一次回房，桌上只留一張畫著齒輪與星位的草圖，至今仍無人能完全解透。",
+   "crestHint": "黃月英命紋線索已建檔，仍待正式美術與世界觀校描。",
+   "crestState": "rumored",
+   "weapon": "cast",
+   "historicalQuip": "妾身被說貌醜聰明，其實是懂機械農具的工程師，和孔明聊器械比聊八卦還來勁！",
+   "isHistorical": true,
+   "alias": [
+    "黃阿醜",
+    "月英"
+   ],
+   "stats": {
+    "str": 22,
+    "int": 70,
+    "lea": 30,
+    "pol": 62,
+    "cha": 56,
+    "luk": 70
+   },
+   "hiddenFlags": [
+    "needs-academy"
+   ],
+   "genes": [],
+   "storyStripCells": [
+    {
+     "slot": "origin",
+     "text": "黃家工坊伴星圖"
+    },
+    {
+     "slot": "faction",
+     "text": "嫁臥龍而議器政"
+    },
+    {
+     "slot": "role",
+     "text": "機巧能轉軍與農"
+    },
+    {
+     "slot": "awakening",
+     "text": "木牛流馬傳蜀道"
+    },
+    {
+     "slot": "bloodline",
+     "text": "木輪夜轉無人推"
+    },
+    {
+     "slot": "future",
+     "text": "圖紙殘頁待後生"
+    }
+   ],
+   "coreTags": [],
+   "generatorProfile": {},
+   "bloodlineProfile": {},
+   "learnedTactics": [],
+   "inspiredTactics": [],
+   "lockedTactics": [],
+   "tacticSlots": [
+    {
+     "slotId": "slot-1",
+     "tacticId": "tactic-tpl-sow-discord",
+     "source": "inborn"
+    },
+    {
+     "slotId": "slot-2",
+     "tacticId": "tactic-insp-shield",
+     "source": "inborn"
+    }
+   ],
+   "ultimateSlots": [
+    {
+     "slot": 1,
+     "ultimateId": "ult-tpl-diao-chan-charm",
+     "unlockReincarnation": 1,
+     "vitalityCostPct": 0.05,
+     "isExclusive": false
+    }
+   ],
+   "troopAptitude": {
+    "ENGINEER": "B",
+    "SIEGE": "C",
+    "ARCHER": "C",
+    "INFANTRY": "D"
+   },
+   "terrainAptitude": {
+    "FOREST": "B",
+    "MOUNTAIN": "C",
+    "PLAIN": "C",
+    "RIVER": "C",
+    "DESERT": "D"
+   },
+   "weatherAptitude": {
+    "FOG": "B",
+    "SUNNY": "C",
+    "RAINY": "C",
+    "WINDY": "C",
+    "NIGHT": "C",
+    "THUNDER": "D"
+   },
+   "ancestor_chain": [
+    "VIRT_HUANG_YUE_YING_01",
+    "VIRT_HUANG_YUE_YING_02",
+    "VIRT_HUANG_YUE_YING_03",
+    "VIRT_HUANG_YUE_YING_04",
+    "VIRT_HUANG_YUE_YING_05",
+    "VIRT_HUANG_YUE_YING_06",
+    "VIRT_HUANG_YUE_YING_07",
+    "VIRT_HUANG_YUE_YING_08",
+    "VIRT_HUANG_YUE_YING_09",
+    "VIRT_HUANG_YUE_YING_10",
+    "VIRT_HUANG_YUE_YING_11",
+    "VIRT_HUANG_YUE_YING_12",
+    "VIRT_HUANG_YUE_YING_13",
+    "VIRT_HUANG_YUE_YING_14"
+   ],
+   "youth": {
+    "enrollAge": 15,
+    "adultAge": 30
+   },
+   "maxLifespan": 64
+  },
+  {
+   "id": "guo-jia",
+   "name": "郭嘉",
+   "faction": "wei",
+   "templateId": "GEN_WEI_GUO_JIA",
+   "title": "【郭嘉】",
+   "gender": "男",
+   "age": 15.5,
+   "hp": 1181,
+   "currentHp": 1181,
+   "maxSp": 120,
+   "initialSp": 66,
+   "currentSp": 66,
+   "vitality": 100,
+   "maxVitality": 100,
+   "role": "Mentor",
+   "status": "Active",
+   "attackBonus": 0.07,
+   "str": 21,
+   "int": 79,
+   "lea": 67,
+   "pol": 78,
+   "cha": 64,
+   "luk": 50,
+   "skillId": "guo-jia-foresight",
+   "battlePrimarySkillId": "guo-jia-foresight",
+   "preferredTerrain": "forest",
+   "terrainDefenseBonus": 0.05,
+   "source": "資料中心 master build",
+   "notes": "",
+   "devNote": "由 master pipeline 自動同步生成。",
+   "ep": 66,
+   "epRating": "A+",
+   "rarityTier": "legendary",
+   "characterCategory": "famed",
+   "bloodlineId": "BL_WEI_GUO_JIA",
+   "parentsSummary": "父系 / 母系待後續考證。",
+   "ancestorsSummary": "已建檔 14 位祖脈節點。",
+   "awakeningTitle": "待覺醒",
+   "historicalAnecdote": "郭嘉（170年—207年），字奉孝，潁川陽翟人（今河南省禹州市），初為東漢末年群雄袁紹麾下，後成為曹操麾下重要謀士，任司空府軍師祭酒，封洧陽亭侯，諡號貞侯。\n",
+   "bloodlineRumor": "潁川士人說，郭家紙窗最怕病夜，因為每到半夢半醒之間，窗紗上總會先浮出棋盤格。郭嘉咳著笑過：不是天在提示，是我睡太淺，連局都先夢見了。",
+   "crestHint": "郭嘉命紋線索已建檔，仍待正式美術與世界觀校描。",
+   "crestState": "rumored",
+   "weapon": "cast",
+   "historicalQuip": "鬼才奉孝神機妙算，可惜愛熬夜，健康管理完全不及格。",
+   "isHistorical": true,
+   "alias": [],
+   "stats": {
+    "str": 21,
+    "int": 79,
+    "lea": 67,
+    "pol": 78,
+    "cha": 64,
+    "luk": 50
+   },
+   "hiddenFlags": [
+    "needs-academy"
+   ],
+   "genes": [],
+   "storyStripCells": [
+    {
+     "slot": "origin",
+     "text": "潁川病骨藏鋒"
+    },
+    {
+     "slot": "faction",
+     "text": "入曹幕後定機"
+    },
+    {
+     "slot": "role",
+     "text": "毒辣偏算人心"
+    },
+    {
+     "slot": "awakening",
+     "text": "北征南顧皆準"
+    },
+    {
+     "slot": "bloodline",
+     "text": "病夜窗上浮局"
+    },
+    {
+     "slot": "future",
+     "text": "早逝更添餘響"
+    }
+   ],
+   "coreTags": [],
+   "generatorProfile": {},
+   "bloodlineProfile": {},
+   "learnedTactics": [],
+   "inspiredTactics": [],
+   "lockedTactics": [],
+   "tacticSlots": [
+    {
+     "slotId": "slot-1",
+     "tacticId": "tactic-tpl-guo-jia-foresight",
+     "source": "inborn"
+    },
+    {
+     "slotId": "slot-2",
+     "tacticId": "tactic-tpl-sima-yi-shadow",
+     "source": "inborn"
+    }
+   ],
+   "ultimateSlots": [
+    {
+     "slot": 1,
+     "ultimateId": "ult-guo-jia-1",
+     "unlockReincarnation": 1,
+     "vitalityCostPct": 0.05,
+     "isExclusive": true
+    },
+    {
+     "slot": 2,
+     "ultimateId": "ult-guo-jia-2",
+     "unlockReincarnation": 2,
+     "vitalityCostPct": 0.06,
+     "isExclusive": true
+    },
+    {
+     "slot": 3,
+     "ultimateId": "ult-guo-jia-3",
+     "unlockReincarnation": 3,
+     "vitalityCostPct": 0.07,
+     "isExclusive": true
+    },
+    {
+     "slot": 4,
+     "ultimateId": "ult-guo-jia-4",
+     "unlockReincarnation": 4,
+     "vitalityCostPct": 0.08,
+     "isExclusive": true
+    },
+    {
+     "slot": 5,
+     "ultimateId": "ult-guo-jia-5",
+     "unlockReincarnation": 5,
+     "vitalityCostPct": 0.1,
+     "isExclusive": true
+    }
+   ],
+   "troopAptitude": {
+    "ENGINEER": "A",
+    "SIEGE": "C",
+    "ARCHER": "C",
+    "NAVY": "D",
+    "CAVALRY": "D",
+    "INFANTRY": "D"
+   },
+   "terrainAptitude": {
+    "PLAIN": "B",
+    "FOREST": "C",
+    "MOUNTAIN": "C",
+    "DESERT": "D",
+    "RIVER": "D",
+    "WATER": "D"
+   },
+   "weatherAptitude": {
+    "FOG": "B",
+    "NIGHT": "C",
+    "WINDY": "C",
+    "SUNNY": "D",
+    "THUNDER": "D",
+    "RAINY": "D"
+   },
+   "ancestor_chain": [
+    "VIRT_GUO_JIA_01",
+    "VIRT_GUO_JIA_02",
+    "VIRT_GUO_JIA_03",
+    "VIRT_GUO_JIA_04",
+    "VIRT_GUO_JIA_05",
+    "VIRT_GUO_JIA_06",
+    "VIRT_GUO_JIA_07",
+    "VIRT_GUO_JIA_08",
+    "VIRT_GUO_JIA_09",
+    "VIRT_GUO_JIA_10",
+    "VIRT_GUO_JIA_11",
+    "VIRT_GUO_JIA_12",
+    "VIRT_GUO_JIA_13",
+    "VIRT_GUO_JIA_14"
+   ],
+   "youth": {
+    "enrollAge": 15,
+    "adultAge": 30
+   },
+   "maxLifespan": 75
+  },
+  {
+   "id": "cai-yan",
+   "name": "蔡琰",
+   "faction": "enemy",
+   "templateId": "GEN_ENEMY_CAI_YAN",
+   "title": "【蔡琰】",
+   "gender": "女",
+   "age": 15.5,
+   "hp": 855,
+   "currentHp": 855,
+   "maxSp": 120,
+   "initialSp": 66,
+   "currentSp": 66,
+   "vitality": 100,
+   "maxVitality": 100,
+   "role": "Mentor",
+   "status": "Active",
+   "attackBonus": 0.07,
+   "str": 9,
+   "int": 61,
+   "lea": 10,
+   "pol": 64,
+   "cha": 68,
+   "luk": 71,
+   "skillId": null,
+   "battlePrimarySkillId": null,
+   "preferredTerrain": "forest",
+   "terrainDefenseBonus": 0.05,
+   "source": "xgodgame 三國志14全武將資料 + AI 故事補寫",
+   "notes": "通俗名蔡文姬；三國志14攻略頁以蔡琰列名。",
+   "devNote": "由 master pipeline 自動同步生成。",
+   "ep": 50,
+   "epRating": "B",
+   "rarityTier": "epic",
+   "characterCategory": "famed",
+   "bloodlineId": "BL_ENEMY_CAI_YAN",
+   "parentsSummary": "蔡邕之女的父系脈絡可於二批補進。",
+   "ancestorsSummary": "本批次先重點保留文脈與流離經歷。",
+   "awakeningTitle": "胡笳十八拍",
+   "historicalAnecdote": "蔡琰流離塞外多年，真正令人敬服的不是才名，而是她把破碎經歷整理成能傳後世的文字與樂聲。歸漢之後，她以《胡笳十八拍》般的哀音把亂離寫成可被記住的秩序，讓文脈沒有斷在兵荒馬亂裡。",
+   "bloodlineRumor": "洛陽書生相傳，蔡家藏書樓夜裡若傳出若有若無的胡笳聲，就表示又有人在夢中背起失傳篇章。蔡琰像把家學藏進了聲音，散了也還能被喚回。",
+   "crestHint": "蔡琰命紋線索已建檔，仍待正式美術與世界觀校描。",
+   "crestState": "rumored",
+   "weapon": "cast",
+   "historicalQuip": "妾身把顛沛流離寫成胡笳十八拍，等於把一段苦日子整理成永不過期的雲端備份呢。",
+   "isHistorical": true,
+   "alias": [
+    "蔡文姬"
+   ],
+   "stats": {
+    "str": 9,
+    "int": 61,
+    "lea": 10,
+    "pol": 64,
+    "cha": 68,
+    "luk": 71
+   },
+   "hiddenFlags": [
+    "needs-academy"
+   ],
+   "genes": [],
+   "storyStripCells": [
+    {
+     "slot": "origin",
+     "text": "名門書香兼通音"
+    },
+    {
+     "slot": "faction",
+     "text": "亂離塞外仍守文"
+    },
+    {
+     "slot": "role",
+     "text": "以詩以樂續殘經"
+    },
+    {
+     "slot": "awakening",
+     "text": "胡笳一拍驚故國"
+    },
+    {
+     "slot": "bloodline",
+     "text": "書樓夜半自生聲"
+    },
+    {
+     "slot": "future",
+     "text": "離歌盡處留文火"
+    }
+   ],
+   "coreTags": [],
+   "generatorProfile": {},
+   "bloodlineProfile": {},
+   "learnedTactics": [],
+   "inspiredTactics": [],
+   "lockedTactics": [],
+   "tacticSlots": [
+    {
+     "slotId": "slot-1",
+     "tacticId": "tactic-tpl-liu-bei-rally",
+     "source": "inborn"
+    },
+    {
+     "slotId": "slot-2",
+     "tacticId": "tactic-tpl-xiahou-dun-eye-devour",
+     "source": "inborn"
+    }
+   ],
+   "ultimateSlots": [
+    {
+     "slot": 1,
+     "ultimateId": "ult-tpl-zhao-yun-immortal",
+     "unlockReincarnation": 1,
+     "vitalityCostPct": 0.05,
+     "isExclusive": false
+    }
+   ],
+   "troopAptitude": {
+    "ARCHER": "C",
+    "INFANTRY": "D",
+    "SIEGE": "D",
+    "ENGINEER": "C"
+   },
+   "terrainAptitude": {
+    "PLAIN": "B",
+    "FOREST": "C",
+    "RIVER": "C",
+    "MOUNTAIN": "D",
+    "DESERT": "D"
+   },
+   "weatherAptitude": {
+    "SUNNY": "B",
+    "RAINY": "C",
+    "FOG": "C",
+    "WINDY": "C",
+    "NIGHT": "B",
+    "THUNDER": "D"
+   },
+   "ancestor_chain": [
+    "VIRT_CAI_YAN_01",
+    "VIRT_CAI_YAN_02",
+    "VIRT_CAI_YAN_03",
+    "VIRT_CAI_YAN_04",
+    "VIRT_CAI_YAN_05",
+    "VIRT_CAI_YAN_06",
+    "VIRT_CAI_YAN_07",
+    "VIRT_CAI_YAN_08",
+    "VIRT_CAI_YAN_09",
+    "VIRT_CAI_YAN_10",
+    "VIRT_CAI_YAN_11",
+    "VIRT_CAI_YAN_12",
+    "VIRT_CAI_YAN_13",
+    "VIRT_CAI_YAN_14"
+   ],
+   "youth": {
+    "enrollAge": 15,
+    "adultAge": 30
+   },
+   "maxLifespan": 73
+  },
+  {
+   "id": "lu-su",
+   "name": "魯肅",
+   "faction": "wu",
+   "templateId": "GEN_WU_LU_SU",
+   "title": "【魯肅】",
+   "gender": "男",
+   "age": 15.5,
+   "hp": 1089,
+   "currentHp": 1089,
+   "maxSp": 120,
+   "initialSp": 66,
+   "currentSp": 66,
+   "vitality": 100,
+   "maxVitality": 100,
+   "role": "Mentor",
+   "status": "Active",
+   "attackBonus": 0.07,
+   "str": 45,
+   "int": 77,
+   "lea": 64,
+   "pol": 76,
+   "cha": 74,
+   "luk": 54,
+   "skillId": null,
+   "battlePrimarySkillId": null,
+   "preferredTerrain": "forest",
+   "terrainDefenseBonus": 0.05,
+   "source": "資料中心 master build",
+   "notes": "",
+   "devNote": "由 master pipeline 自動同步生成。",
+   "ep": 66,
+   "epRating": "A+",
+   "rarityTier": "epic",
+   "characterCategory": "famed",
+   "bloodlineId": "BL_WU_LU_SU",
+   "parentsSummary": "父系 / 母系待後續考證。",
+   "ancestorsSummary": "已建檔 14 位祖脈節點。",
+   "awakeningTitle": "待覺醒",
+   "historicalAnecdote": "魯肅（172年—217年），字子敬，徐州臨淮郡東城縣（今安徽省定遠縣）人，東漢末年東吳將領、軍事家、戰略家、外交家、政治家，為孫權策劃未來戰略藍圖榻上策，在周瑜去世後接替其職務。十分積極提倡聯劉抗曹，與諸葛亮十分友好結成孫劉聯盟。現代人受三國演義影響，將周瑜、魯肅、呂蒙、陸遜合稱為四大都督，但事實上魯肅並沒有擔任過都督一職。\n",
+   "bloodlineRumor": "魯肅血脈：據說其出生時天現異象，後人認為乃命中注定的豪傑。",
+   "crestHint": "魯肅命紋線索已建檔，仍待正式美術與世界觀校描。",
+   "crestState": "rumored",
+   "weapon": "cast",
+   "historicalQuip": "米倉說送就送的慷慨富二代，連周瑜缺糧都來敲他家的門。",
+   "isHistorical": true,
+   "alias": [],
+   "stats": {
+    "str": 45,
+    "int": 77,
+    "lea": 64,
+    "pol": 76,
+    "cha": 74,
+    "luk": 54
+   },
+   "hiddenFlags": [
+    "needs-academy"
+   ],
+   "genes": [],
+   "storyStripCells": [
+    {
+     "slot": "origin",
+     "text": "魯肅年少時便展現過人才華，鄉里無不稱奇。"
+    },
+    {
+     "slot": "faction",
+     "text": "初入仕途，以一件奇事引起上位者注意，從此踏上征途。"
+    },
+    {
+     "slot": "role",
+     "text": "在一場關鍵之戰中，以智勇雙全之姿力挽狂瀾，奠定名聲。"
+    },
+    {
+     "slot": "awakening",
+     "text": "盛年之際，聲名遠播，四方豪傑紛紛前來投效。"
+    },
+    {
+     "slot": "bloodline",
+     "text": "晚年回望一生，深感亂世之悲，留下「寧教天下人負我」之嘆。"
+    },
+    {
+     "slot": "future",
+     "text": "身後，人們以詩文紀念其偉業，功績永銘史冊。"
+    }
+   ],
+   "coreTags": [],
+   "generatorProfile": {},
+   "bloodlineProfile": {},
+   "learnedTactics": [],
+   "inspiredTactics": [],
+   "lockedTactics": [],
+   "tacticSlots": [
+    {
+     "slotId": "slot-1",
+     "tacticId": "tactic-tpl-sun-quan-tide",
+     "source": "inborn"
+    },
+    {
+     "slotId": "slot-2",
+     "tacticId": "tactic-tpl-tally-link",
+     "source": "inborn"
+    }
+   ],
+   "ultimateSlots": [
+    {
+     "slot": 1,
+     "ultimateId": "ult-tpl-tally-fire-god-hunt",
+     "unlockReincarnation": 1,
+     "vitalityCostPct": 0.05,
+     "isExclusive": false
+    }
+   ],
+   "troopAptitude": {
+    "ENGINEER": "B",
+    "SIEGE": "C",
+    "NAVY": "B",
+    "ARCHER": "D",
+    "CAVALRY": "D",
+    "INFANTRY": "D"
+   },
+   "terrainAptitude": {
+    "PLAIN": "C",
+    "MOUNTAIN": "C",
+    "WATER": "B",
+    "FOREST": "D",
+    "RIVER": "D",
+    "DESERT": "D"
+   },
+   "weatherAptitude": {
+    "FOG": "C",
+    "NIGHT": "C",
+    "WINDY": "D",
+    "SUNNY": "D",
+    "RAINY": "D",
+    "THUNDER": "D"
+   },
+   "ancestor_chain": [
+    "VIRT_LU_SU_01",
+    "VIRT_LU_SU_02",
+    "VIRT_LU_SU_03",
+    "VIRT_LU_SU_04",
+    "VIRT_LU_SU_05",
+    "VIRT_LU_SU_06",
+    "VIRT_LU_SU_07",
+    "VIRT_LU_SU_08",
+    "VIRT_LU_SU_09",
+    "VIRT_LU_SU_10",
+    "VIRT_LU_SU_11",
+    "VIRT_LU_SU_12",
+    "VIRT_LU_SU_13",
+    "VIRT_LU_SU_14"
+   ],
+   "youth": {
+    "enrollAge": 15,
+    "adultAge": 30
+   },
+   "maxLifespan": 65
+  },
+  {
+   "id": "sun-shang-xiang",
+   "name": "孫尚香",
+   "faction": "wu",
+   "templateId": "GEN_WU_SUN_SHANG_XIANG",
+   "title": "【孫尚香】",
+   "gender": "女",
+   "age": 15.5,
+   "hp": 1086,
+   "currentHp": 1086,
+   "maxSp": 100,
+   "initialSp": 40,
+   "currentSp": 40,
+   "vitality": 100,
+   "maxVitality": 100,
+   "role": "Combat",
+   "status": "Active",
+   "attackBonus": 0.14,
+   "str": 56,
+   "int": 46,
+   "lea": 54,
+   "pol": 45,
+   "cha": 64,
+   "luk": 68,
+   "skillId": null,
+   "battlePrimarySkillId": null,
+   "preferredTerrain": "water",
+   "terrainDefenseBonus": 0.05,
+   "source": "xgodgame 三國志14全武將資料 + AI 故事補寫",
+   "notes": "三國志14參考值：統67 / 武70 / 智57 / 政56 / 魅80。",
+   "devNote": "由 master pipeline 自動同步生成。",
+   "ep": 59,
+   "epRating": "A-",
+   "rarityTier": "epic",
+   "characterCategory": "famed",
+   "bloodlineId": "BL_WU_SUN_SHANG_XIANG",
+   "parentsSummary": "孫堅系宗室，細項待與吳國宗親資料一併整理。",
+   "ancestorsSummary": "先用江東孫氏虎氣與宗室血脈脈絡處理。",
+   "awakeningTitle": "虎弓",
+   "historicalAnecdote": "孫尚香在江東宗室裡向來不是只會聯姻的名字。她喜帶侍衛、習騎射，連劉備入吳成親時都得顧忌她身邊那股帶兵味；後來她歸吳，留下的不是閨閣傳聞，而是亂世女性少見的自主與鋒性。",
+   "bloodlineRumor": "吳郡老卒傳說，孫尚香幼時試弓，箭還未出手，靶邊木屑便先裂一道。孫家子女多承虎氣，但她那股氣更像藏在弦上的風，一鬆手便不回頭。",
+   "crestHint": "孫尚香命紋線索已建檔，仍待正式美術與世界觀校描。",
+   "crestState": "rumored",
+   "weapon": "bow",
+   "historicalQuip": "人家出嫁也要帶一整隊侍衛，連劉備住進來都像去別人地盤報到，本姑娘就是這種氣場！",
+   "isHistorical": true,
+   "alias": [
+    "孫仁",
+    "弓腰姬"
+   ],
+   "stats": {
+    "str": 56,
+    "int": 46,
+    "lea": 54,
+    "pol": 45,
+    "cha": 64,
+    "luk": 68
+   },
+   "hiddenFlags": [
+    "needs-academy"
+   ],
+   "genes": [],
+   "storyStripCells": [
+    {
+     "slot": "origin",
+     "text": "孫門幼女先習弓"
+    },
+    {
+     "slot": "faction",
+     "text": "宗室姻盟亦握刃"
+    },
+    {
+     "slot": "role",
+     "text": "弓馬成性不居後"
+    },
+    {
+     "slot": "awakening",
+     "text": "嫁蜀返吳仍帶風"
+    },
+    {
+     "slot": "bloodline",
+     "text": "弓弦先裂木紋線"
+    },
+    {
+     "slot": "future",
+     "text": "江姬名在浪頭行"
+    }
+   ],
+   "coreTags": [],
+   "generatorProfile": {},
+   "bloodlineProfile": {},
+   "learnedTactics": [],
+   "inspiredTactics": [],
+   "lockedTactics": [],
+   "tacticSlots": [
+    {
+     "slotId": "slot-1",
+     "tacticId": "tactic-tpl-diao-chan-charm",
+     "source": "inborn"
+    },
+    {
+     "slotId": "slot-2",
+     "tacticId": "tactic-tpl-sow-discord",
+     "source": "inborn"
+    }
+   ],
+   "ultimateSlots": [
+    {
+     "slot": 1,
+     "ultimateId": "ult-tpl-zhao-yun-immortal",
+     "unlockReincarnation": 1,
+     "vitalityCostPct": 0.05,
+     "isExclusive": false
+    }
+   ],
+   "troopAptitude": {
+    "ARCHER": "B",
+    "CAVALRY": "C",
+    "INFANTRY": "C",
+    "SIEGE": "D"
+   },
+   "terrainAptitude": {
+    "PLAIN": "B",
+    "RIVER": "B",
+    "FOREST": "C",
+    "MOUNTAIN": "C",
+    "DESERT": "D"
+   },
+   "weatherAptitude": {
+    "SUNNY": "C",
+    "WINDY": "C",
+    "RAINY": "C",
+    "FOG": "C",
+    "NIGHT": "C",
+    "THUNDER": "D"
+   },
+   "ancestor_chain": [
+    "VIRT_SUN_SHANG_XIANG_01",
+    "VIRT_SUN_SHANG_XIANG_02",
+    "VIRT_SUN_SHANG_XIANG_03",
+    "VIRT_SUN_SHANG_XIANG_04",
+    "VIRT_SUN_SHANG_XIANG_05",
+    "VIRT_SUN_SHANG_XIANG_06",
+    "VIRT_SUN_SHANG_XIANG_07",
+    "VIRT_SUN_SHANG_XIANG_08",
+    "VIRT_SUN_SHANG_XIANG_09",
+    "VIRT_SUN_SHANG_XIANG_10",
+    "VIRT_SUN_SHANG_XIANG_11",
+    "VIRT_SUN_SHANG_XIANG_12",
+    "VIRT_SUN_SHANG_XIANG_13",
+    "VIRT_SUN_SHANG_XIANG_14"
+   ],
+   "youth": {
+    "enrollAge": 15,
+    "adultAge": 30
+   },
+   "maxLifespan": 61
+  }
+ ],
+ "commandOutbox": {
+  "v": 1,
+  "ackedSeq": 0,
+  "records": [
+   {
+    "seq": 1,
+    "name": "wallet.earn",
+    "args": {
+     "currency": "silver",
+     "amount": 150,
+     "reason": "origin-gift"
+    },
+    "idemKey": "wallet.earn:self:s10:n13",
+    "configVer": "cfg1-ebd2693a44d19f69",
+    "ruleVer": 49,
+    "clientTime": 1798541277345,
+    "localResultHash": "6d34c3476ca02e8b95b39c53394fc8453e726f2a829397e3c6efb75afb9f37ce"
+   },
+   {
+    "seq": 2,
+    "name": "item.grant",
+    "args": {
+     "itemId": "ITEM_BAMBOO_SLIP",
+     "qty": 1,
+     "source": "REWARD",
+     "sourceRef": "origin-gift"
+    },
+    "idemKey": "item.grant:self:s11:n15",
+    "configVer": "cfg1-ebd2693a44d19f69",
+    "ruleVer": 49,
+    "clientTime": 1798541277768
+   },
+   {
+    "seq": 3,
+    "name": "reward.claim",
+    "args": {
+     "bundleId": "BUNDLE_Y1_GOAL_MEET_YOUTHS",
+     "grantKey": "year1Goal:y1_meet_youths",
+     "source": {
+      "kind": "year1Goal",
+      "ref": "y1_meet_youths"
+     }
+    },
+    "idemKey": "reward.claim:self:s29:n34",
+    "configVer": "cfg1-ebd2693a44d19f69",
+    "ruleVer": 49,
+    "clientTime": 1798541296677
+   },
+   {
+    "seq": 4,
+    "name": "item.settlePeriodic",
+    "args": {
+     "ruleId": "academy_admission_season",
+     "nowIndex": 1
+    },
+    "idemKey": "item.settlePeriodic:self:s35:n40",
+    "configVer": "cfg1-ebd2693a44d19f69",
+    "ruleVer": 49,
+    "clientTime": 1798541301374
+   },
+   {
+    "seq": 5,
+    "name": "reward.claim",
+    "args": {
+     "bundleId": "BUNDLE_Y1_MOMENT_SPRING",
+     "grantKey": "firstYearMoment:spring",
+     "source": {
+      "kind": "firstYearMoment",
+      "ref": "spring"
+     }
+    },
+    "idemKey": "reward.claim:self:s37:n42",
+    "configVer": "cfg1-ebd2693a44d19f69",
+    "ruleVer": 49,
+    "clientTime": 1798541302062
+   },
+   {
+    "seq": 6,
+    "name": "item.grant",
+    "args": {
+     "holder": {
+      "kind": "general",
+      "id": "zhao-yun"
+     },
+     "itemId": "ITEM_GOOD_FISHING",
+     "qty": 1,
+     "source": "REWARD",
+     "sourceRef": "general-season:1:fishing"
+    },
+    "idemKey": "item.grant:self:s37:n43",
+    "configVer": "cfg1-ebd2693a44d19f69",
+    "ruleVer": 49,
+    "clientTime": 1798541302064
+   },
+   {
+    "seq": 7,
+    "name": "item.grant",
+    "args": {
+     "holder": {
+      "kind": "general",
+      "id": "huang-yue-ying"
+     },
+     "itemId": "ITEM_GOOD_SMITHING",
+     "qty": 1,
+     "source": "REWARD",
+     "sourceRef": "general-season:1:smithing"
+    },
+    "idemKey": "item.grant:self:s39:n44",
+    "configVer": "cfg1-ebd2693a44d19f69",
+    "ruleVer": 49,
+    "clientTime": 1798541302066
+   },
+   {
+    "seq": 8,
+    "name": "item.grant",
+    "args": {
+     "holder": {
+      "kind": "general",
+      "id": "guo-jia"
+     },
+     "itemId": "ITEM_GOOD_COOKING_BREW",
+     "qty": 1,
+     "source": "REWARD",
+     "sourceRef": "general-season:1:cooking_brew"
+    },
+    "idemKey": "item.grant:self:s40:n45",
+    "configVer": "cfg1-ebd2693a44d19f69",
+    "ruleVer": 49,
+    "clientTime": 1798541302067
+   },
+   {
+    "seq": 9,
+    "name": "item.grant",
+    "args": {
+     "holder": {
+      "kind": "general",
+      "id": "cai-yan"
+     },
+     "itemId": "ITEM_GOOD_MUSIC_TEA",
+     "qty": 1,
+     "source": "REWARD",
+     "sourceRef": "general-season:1:music_tea"
+    },
+    "idemKey": "item.grant:self:s41:n46",
+    "configVer": "cfg1-ebd2693a44d19f69",
+    "ruleVer": 49,
+    "clientTime": 1798541302068
+   },
+   {
+    "seq": 10,
+    "name": "item.grant",
+    "args": {
+     "holder": {
+      "kind": "general",
+      "id": "lu-su"
+     },
+     "itemId": "ITEM_GOOD_CHESS_ART",
+     "qty": 1,
+     "source": "REWARD",
+     "sourceRef": "general-season:1:chess_art"
+    },
+    "idemKey": "item.grant:self:s42:n47",
+    "configVer": "cfg1-ebd2693a44d19f69",
+    "ruleVer": 49,
+    "clientTime": 1798541302068
+   },
+   {
+    "seq": 11,
+    "name": "item.grant",
+    "args": {
+     "holder": {
+      "kind": "general",
+      "id": "sun-shang-xiang"
+     },
+     "itemId": "ITEM_GOOD_ARCHERY",
+     "qty": 1,
+     "source": "REWARD",
+     "sourceRef": "general-season:1:archery"
+    },
+    "idemKey": "item.grant:self:s43:n48",
+    "configVer": "cfg1-ebd2693a44d19f69",
+    "ruleVer": 49,
+    "clientTime": 1798541302068
+   },
+   {
+    "seq": 12,
+    "name": "reward.claim",
+    "args": {
+     "bundleId": "BUNDLE_Y1_MOMENT_SPRING",
+     "grantKey": "firstYearMoment:spring",
+     "source": {
+      "kind": "firstYearMoment",
+      "ref": "spring"
+     }
+    },
+    "idemKey": "reward.claim:self:s48:n4",
+    "configVer": "cfg1-ebd2693a44d19f69",
+    "ruleVer": 49,
+    "clientTime": 1798541359136
+   },
+   {
+    "seq": 13,
+    "name": "reward.claim",
+    "args": {
+     "bundleId": "BUNDLE_Y1_MOMENT_SPRING",
+     "grantKey": "firstYearMoment:spring",
+     "source": {
+      "kind": "firstYearMoment",
+      "ref": "spring"
+     }
+    },
+    "idemKey": "reward.claim:self:s49:n5",
+    "configVer": "cfg1-ebd2693a44d19f69",
+    "ruleVer": 49,
+    "clientTime": 1798541359204
+   },
+   {
+    "seq": 14,
+    "name": "reward.claim",
+    "args": {
+     "bundleId": "BUNDLE_Y1_MOMENT_SPRING",
+     "grantKey": "firstYearMoment:spring",
+     "source": {
+      "kind": "firstYearMoment",
+      "ref": "spring"
+     }
+    },
+    "idemKey": "reward.claim:self:s51:n3",
+    "configVer": "cfg1-ebd2693a44d19f69",
+    "ruleVer": 49,
+    "clientTime": 1798541445399
+   },
+   {
+    "seq": 15,
+    "name": "reward.claim",
+    "args": {
+     "bundleId": "BUNDLE_Y1_MOMENT_SPRING",
+     "grantKey": "firstYearMoment:spring",
+     "source": {
+      "kind": "firstYearMoment",
+      "ref": "spring"
+     }
+    },
+    "idemKey": "reward.claim:self:s52:n4",
+    "configVer": "cfg1-ebd2693a44d19f69",
+    "ruleVer": 49,
+    "clientTime": 1798541445471
+   },
+   {
+    "seq": 16,
+    "name": "item.settlePeriodic",
+    "args": {
+     "ruleId": "academy_admission_season",
+     "nowIndex": 2
+    },
+    "idemKey": "item.settlePeriodic:self:s53:n5",
+    "configVer": "cfg1-ebd2693a44d19f69",
+    "ruleVer": 49,
+    "clientTime": 1798541450391
+   },
+   {
+    "seq": 17,
+    "name": "item.grant",
+    "args": {
+     "holder": {
+      "kind": "general",
+      "id": "zhao-yun"
+     },
+     "itemId": "ITEM_GOOD_FISHING",
+     "qty": 1,
+     "source": "REWARD",
+     "sourceRef": "general-season:2:fishing"
+    },
+    "idemKey": "item.grant:self:s55:n7",
+    "configVer": "cfg1-ebd2693a44d19f69",
+    "ruleVer": 49,
+    "clientTime": 1798541451334
+   },
+   {
+    "seq": 18,
+    "name": "item.grant",
+    "args": {
+     "holder": {
+      "kind": "general",
+      "id": "huang-yue-ying"
+     },
+     "itemId": "ITEM_GOOD_SMITHING",
+     "qty": 1,
+     "source": "REWARD",
+     "sourceRef": "general-season:2:smithing"
+    },
+    "idemKey": "item.grant:self:s56:n8",
+    "configVer": "cfg1-ebd2693a44d19f69",
+    "ruleVer": 49,
+    "clientTime": 1798541451335
+   },
+   {
+    "seq": 19,
+    "name": "item.grant",
+    "args": {
+     "holder": {
+      "kind": "general",
+      "id": "guo-jia"
+     },
+     "itemId": "ITEM_GOOD_COOKING_BREW",
+     "qty": 1,
+     "source": "REWARD",
+     "sourceRef": "general-season:2:cooking_brew"
+    },
+    "idemKey": "item.grant:self:s57:n9",
+    "configVer": "cfg1-ebd2693a44d19f69",
+    "ruleVer": 49,
+    "clientTime": 1798541451336
+   },
+   {
+    "seq": 20,
+    "name": "item.grant",
+    "args": {
+     "holder": {
+      "kind": "general",
+      "id": "cai-yan"
+     },
+     "itemId": "ITEM_GOOD_MUSIC_TEA",
+     "qty": 1,
+     "source": "REWARD",
+     "sourceRef": "general-season:2:music_tea"
+    },
+    "idemKey": "item.grant:self:s58:n10",
+    "configVer": "cfg1-ebd2693a44d19f69",
+    "ruleVer": 49,
+    "clientTime": 1798541451337
+   },
+   {
+    "seq": 21,
+    "name": "item.grant",
+    "args": {
+     "holder": {
+      "kind": "general",
+      "id": "lu-su"
+     },
+     "itemId": "ITEM_GOOD_CHESS_ART",
+     "qty": 1,
+     "source": "REWARD",
+     "sourceRef": "general-season:2:chess_art"
+    },
+    "idemKey": "item.grant:self:s59:n11",
+    "configVer": "cfg1-ebd2693a44d19f69",
+    "ruleVer": 49,
+    "clientTime": 1798541451337
+   },
+   {
+    "seq": 22,
+    "name": "item.grant",
+    "args": {
+     "holder": {
+      "kind": "general",
+      "id": "sun-shang-xiang"
+     },
+     "itemId": "ITEM_GOOD_ARCHERY",
+     "qty": 1,
+     "source": "REWARD",
+     "sourceRef": "general-season:2:archery"
+    },
+    "idemKey": "item.grant:self:s60:n12",
+    "configVer": "cfg1-ebd2693a44d19f69",
+    "ruleVer": 49,
+    "clientTime": 1798541451338
+   }
+  ]
+ },
+ "nurture": {
+  "sessions": [],
+  "admission": {
+   "season": -1,
+   "used": 0
+  }
+ },
+ "deck": [],
+ "lifeSkills": {
+  "zhao-yun": {
+   "smithing": 30,
+   "fishing": 30,
+   "spear_drill": 4,
+   "dagger": 2
+  },
+  "huang-yue-ying": {
+   "smithing": 120,
+   "chess_art": 30,
+   "carpentry": 4,
+   "weaving": 2
+  },
+  "guo-jia": {
+   "cooking_brew": 120,
+   "chess_art": 30,
+   "divination": 4,
+   "storytelling": 2
+  },
+  "cai-yan": {
+   "music_tea": 362,
+   "poetry": 364,
+   "storytelling": 120
+  },
+  "lu-su": {
+   "chess_art": 126,
+   "trading": 120,
+   "storytelling": 30
+  },
+  "sun-shang-xiang": {
+   "archery": 364,
+   "horse_care": 120,
+   "hunting": 120,
+   "music_tea": 2
+  }
+ },
+ "leadGeneralId": "zhao-yun",
+ "discoveryLevel": 1,
+ "discoveryExp": 0,
+ "inventory": {
+  "ITEM_ORACLE": 5,
+  "ITEM_TRIAL_TICKET": 2,
+  "ITEM_BAMBOO_SLIP": 1,
+  "ITEM_ADMISSION_TOKEN": 2
+ },
+ "oracleCount": 0,
+ "military": {
+  "cityTroopsCap": 3000,
+  "cityTroops": 3000,
+  "recruitRegen": 750,
+  "foodCap": 10000,
+  "food": 1124,
+  "woundedCamp": 0
+ },
+ "economy": {
+  "treasury": {
+   "gold": 0,
+   "grain": 0
+  },
+  "personalGold": {
+   "zhao-yun": 32,
+   "huang-yue-ying": 32,
+   "guo-jia": 32,
+   "cai-yan": 32,
+   "lu-su": 32,
+   "sun-shang-xiang": 32
+  }
+ },
+ "marketListings": [
+  {
+   "id": "npc:mkt_carpenter:1:0",
+   "sellerId": "npc:mkt_carpenter",
+   "itemId": "ITEM_GOOD_CARPENTRY",
+   "count": 1,
+   "unitPriceGold": 30,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_carpenter:1:1",
+   "sellerId": "npc:mkt_carpenter",
+   "itemId": "ITEM_GOOD_FARMING",
+   "count": 1,
+   "unitPriceGold": 10,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_carpenter:1:2",
+   "sellerId": "npc:mkt_carpenter",
+   "itemId": "ITEM_GOOD_HUNTING",
+   "count": 1,
+   "unitPriceGold": 20,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_grocery:1:0",
+   "sellerId": "npc:mkt_grocery",
+   "itemId": "ITEM_GOOD_SNACKS",
+   "count": 1,
+   "unitPriceGold": 15,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_grocery:1:1",
+   "sellerId": "npc:mkt_grocery",
+   "itemId": "ITEM_GOOD_FARMING",
+   "count": 1,
+   "unitPriceGold": 10,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_grocery:1:2",
+   "sellerId": "npc:mkt_grocery",
+   "itemId": "ITEM_GOOD_FISHING",
+   "count": 1,
+   "unitPriceGold": 12,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_horse:1:0",
+   "sellerId": "npc:mkt_horse",
+   "itemId": "ITEM_GOOD_HORSE_CARE",
+   "count": 1,
+   "unitPriceGold": 26,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_horse:1:1",
+   "sellerId": "npc:mkt_horse",
+   "itemId": "ITEM_GOOD_ARCHERY",
+   "count": 1,
+   "unitPriceGold": 28,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_horse:1:2",
+   "sellerId": "npc:mkt_horse",
+   "itemId": "ITEM_GOOD_TRADING",
+   "count": 1,
+   "unitPriceGold": 25,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_horse:1:3",
+   "sellerId": "npc:mkt_horse",
+   "itemId": "ITEM_GOOD_HUNTING",
+   "count": 1,
+   "unitPriceGold": 20,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_horse:1:4",
+   "sellerId": "npc:mkt_horse",
+   "itemId": "ITEM_GOOD_SPEAR_DRILL",
+   "count": 1,
+   "unitPriceGold": 30,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_pharmacy:1:0",
+   "sellerId": "npc:mkt_pharmacy",
+   "itemId": "ITEM_GOOD_HERBAL",
+   "count": 1,
+   "unitPriceGold": 35,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_pharmacy:1:1",
+   "sellerId": "npc:mkt_pharmacy",
+   "itemId": "ITEM_GOOD_ACUPUNCTURE",
+   "count": 1,
+   "unitPriceGold": 32,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_pharmacy:1:2",
+   "sellerId": "npc:mkt_pharmacy",
+   "itemId": "ITEM_GOOD_COOKING_BREW",
+   "count": 1,
+   "unitPriceGold": 22,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_smithy:1:0",
+   "sellerId": "npc:mkt_smithy",
+   "itemId": "ITEM_GOOD_SMITHING",
+   "count": 1,
+   "unitPriceGold": 45,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_smithy:1:1",
+   "sellerId": "npc:mkt_smithy",
+   "itemId": "ITEM_GOOD_ARCHERY",
+   "count": 1,
+   "unitPriceGold": 28,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_smithy:1:2",
+   "sellerId": "npc:mkt_smithy",
+   "itemId": "ITEM_GOOD_SPEAR_DRILL",
+   "count": 1,
+   "unitPriceGold": 30,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_smithy:1:3",
+   "sellerId": "npc:mkt_smithy",
+   "itemId": "ITEM_GOOD_SWORD_DANCE",
+   "count": 1,
+   "unitPriceGold": 25,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_smithy:1:4",
+   "sellerId": "npc:mkt_smithy",
+   "itemId": "ITEM_GOOD_CARPENTRY",
+   "count": 1,
+   "unitPriceGold": 30,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_tailor:1:0",
+   "sellerId": "npc:mkt_tailor",
+   "itemId": "ITEM_GOOD_WEAVING",
+   "count": 1,
+   "unitPriceGold": 25,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_tailor:1:1",
+   "sellerId": "npc:mkt_tailor",
+   "itemId": "ITEM_GOOD_POETRY",
+   "count": 1,
+   "unitPriceGold": 18,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_tailor:1:2",
+   "sellerId": "npc:mkt_tailor",
+   "itemId": "ITEM_GOOD_DIVINATION",
+   "count": 1,
+   "unitPriceGold": 22,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_tailor:1:3",
+   "sellerId": "npc:mkt_tailor",
+   "itemId": "ITEM_GOOD_CHESS_ART",
+   "count": 1,
+   "unitPriceGold": 20,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_tavern:1:0",
+   "sellerId": "npc:mkt_tavern",
+   "itemId": "ITEM_GOOD_COOKING_BREW",
+   "count": 1,
+   "unitPriceGold": 22,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_tavern:1:1",
+   "sellerId": "npc:mkt_tavern",
+   "itemId": "ITEM_GOOD_MUSIC_TEA",
+   "count": 1,
+   "unitPriceGold": 24,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_tavern:1:2",
+   "sellerId": "npc:mkt_tavern",
+   "itemId": "ITEM_GOOD_SWORD_DANCE",
+   "count": 1,
+   "unitPriceGold": 25,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_teahouse:1:0",
+   "sellerId": "npc:mkt_teahouse",
+   "itemId": "ITEM_GOOD_MUSIC_TEA",
+   "count": 1,
+   "unitPriceGold": 24,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_teahouse:1:1",
+   "sellerId": "npc:mkt_teahouse",
+   "itemId": "ITEM_GOOD_SNACKS",
+   "count": 1,
+   "unitPriceGold": 15,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_teahouse:1:2",
+   "sellerId": "npc:mkt_teahouse",
+   "itemId": "ITEM_GOOD_CHESS_ART",
+   "count": 1,
+   "unitPriceGold": 20,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_teahouse:1:3",
+   "sellerId": "npc:mkt_teahouse",
+   "itemId": "ITEM_GOOD_POETRY",
+   "count": 1,
+   "unitPriceGold": 18,
+   "buyerId": null,
+   "createdSeason": 1,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_grocery:2:0",
+   "sellerId": "npc:mkt_grocery",
+   "itemId": "ITEM_GOOD_COOKING_BREW",
+   "count": 1,
+   "unitPriceGold": 22,
+   "buyerId": null,
+   "createdSeason": 2,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_grocery:2:1",
+   "sellerId": "npc:mkt_grocery",
+   "itemId": "ITEM_GOOD_HUNTING",
+   "count": 1,
+   "unitPriceGold": 20,
+   "buyerId": null,
+   "createdSeason": 2,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_pharmacy:2:0",
+   "sellerId": "npc:mkt_pharmacy",
+   "itemId": "ITEM_GOOD_DIVINATION",
+   "count": 1,
+   "unitPriceGold": 22,
+   "buyerId": null,
+   "createdSeason": 2,
+   "settledAt": null
+  },
+  {
+   "id": "npc:mkt_pharmacy:2:1",
+   "sellerId": "npc:mkt_pharmacy",
+   "itemId": "ITEM_GOOD_SNACKS",
+   "count": 1,
+   "unitPriceGold": 15,
+   "buyerId": null,
+   "createdSeason": 2,
+   "settledAt": null
+  }
+ ],
+ "generalProductStock": {
+  "zhao-yun": {
+   "ITEM_GOOD_FISHING": 2
+  },
+  "huang-yue-ying": {
+   "ITEM_GOOD_SMITHING": 2
+  },
+  "guo-jia": {
+   "ITEM_GOOD_COOKING_BREW": 2
+  },
+  "cai-yan": {
+   "ITEM_GOOD_MUSIC_TEA": 2
+  },
+  "lu-su": {
+   "ITEM_GOOD_CHESS_ART": 2
+  },
+  "sun-shang-xiang": {
+   "ITEM_GOOD_ARCHERY": 2
+  }
+ },
+ "generalSeasonProductSeason": 2,
+ "prison": {
+  "pending": [],
+  "prisoners": [],
+  "slots": 3,
+  "fame": 0,
+  "intel": 30,
+  "released": []
+ },
+ "clearedStageIds": [],
+ "tallyLoyalty": {},
+ "tallyHoldings": {},
+ "tallyCards": {},
+ "femaleSources": {},
+ "pendingLifespanDeaths": [],
+ "yearAgingEvents": [],
+ "resources": {
+  "fame": 0,
+  "scorePoints": 0,
+  "autoNurtureTickets": 0,
+  "mainlineNurtureClearedOnce": false,
+  "firstBattleCleared": false,
+  "openingRedFaceShown": false,
+  "mentorGuideDone": false,
+  "mentorUnlockPromptShown": false,
+  "yearEndCeremonySeen": false,
+  "yearSilverIncome": 190
+ },
+ "domestic": {
+  "lastSeason": null,
+  "lastTask": null
+ },
+ "seasonPersonality": {
+  "season": 2,
+  "pending": [
+   {
+    "eventId": "LEVEE_REPAIR",
+    "generalId": "guo-jia",
+    "generalName": "郭嘉"
+   }
+  ],
+  "farmMultiplier": 1,
+  "disasterImmune": false,
+  "usedYear": 0,
+  "usedInYear": [
+   "NEW_S06",
+   "LEVEE_REPAIR"
+  ]
+ },
+ "seasonChronicle": {
+  "season": 2,
+  "trend": "呂布據守下邳，赤兔嘶風，四方諸侯聞之皆心生忌憚。",
+  "gossip": [
+   "黃月英與城中名士對弈論道，一局終了，對手拱手稱服。",
+   "魯肅與城中名士對弈論道，一局終了，對手拱手稱服。"
+  ],
+  "encounterId": null,
+  "encounterChoice": null,
+  "read": false
+ },
+ "seasonChronicleArchive": [
+  {
+   "season": 1,
+   "trend": "董卓挾天子據守洛陽，西涼鐵騎橫行京畿，朝中大臣敢怒不敢言。",
+   "gossip": [
+    "魯肅閉門研讀兵書三日，出關時已將沙盤推演得滴水不漏。",
+    "蔡琰偷溜出府逛廟會，抱回一隻會學舌的鸚鵡，府中笑成一片。"
+   ],
+   "encounterId": null,
+   "encounterChoice": null,
+   "read": true
+  }
+ ],
+ "rivals": {
+  "nations": [
+   {
+    "id": "wei",
+    "troops": 10915,
+    "territories": 4,
+    "relation": -26,
+    "allied": false,
+    "atWar": false,
+    "resources": {
+     "food": 2701,
+     "gold": 1834,
+     "fame": 0,
+     "intel": 0
+    },
+    "governedSeasons": 2,
+    "recruits": {
+     "S": 0,
+     "A": 0,
+     "B": 0,
+     "C": 1
+    },
+    "roster": [
+     {
+      "id": "wei-2",
+      "quality": "C",
+      "recruitedSeason": 2
+     }
+    ],
+    "bonds": [],
+    "officerRoster": {
+     "officers": [
+      {
+       "generalId": "cao-cao",
+       "age": 36.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 82,
+        "int": 96,
+        "lea": 99,
+        "pol": 98,
+        "cha": 95
+       }
+      },
+      {
+       "generalId": "xiahou-dun",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 90,
+        "int": 66,
+        "lea": 89,
+        "pol": 70,
+        "cha": 88
+       }
+      },
+      {
+       "generalId": "xiahou-yuan",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 91,
+        "int": 66,
+        "lea": 92,
+        "pol": 66,
+        "cha": 79
+       }
+      },
+      {
+       "generalId": "zhang-liao",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 92,
+        "int": 78,
+        "lea": 95,
+        "pol": 66,
+        "cha": 74
+       }
+      },
+      {
+       "generalId": "xu-zhu",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 98,
+        "int": 55,
+        "lea": 80,
+        "pol": 46,
+        "cha": 74
+       }
+      },
+      {
+       "generalId": "cao-ren",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 87,
+        "int": 68,
+        "lea": 90,
+        "pol": 74,
+        "cha": 78
+       }
+      },
+      {
+       "generalId": "xun-yu",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 32,
+        "int": 98,
+        "lea": 76,
+        "pol": 100,
+        "cha": 94
+       }
+      }
+     ],
+     "tallies": [
+      {
+       "id": "wei-t1",
+       "quality": "R",
+       "troopType": "cavalry",
+       "star": 2,
+       "starExp": 0,
+       "equippedGeneralId": "cao-cao"
+      }
+     ]
+    },
+    "officerPower": 9984
+   },
+   {
+    "id": "shu",
+    "troops": 7954,
+    "territories": 1,
+    "relation": 16,
+    "allied": false,
+    "atWar": false,
+    "resources": {
+     "food": 1170,
+     "gold": 1000,
+     "fame": 364,
+     "intel": 0
+    },
+    "governedSeasons": 2,
+    "recruits": {
+     "S": 0,
+     "A": 0,
+     "B": 1,
+     "C": 0
+    },
+    "roster": [
+     {
+      "id": "shu-2",
+      "quality": "B",
+      "recruitedSeason": 2
+     }
+    ],
+    "bonds": [],
+    "officerRoster": {
+     "officers": [
+      {
+       "generalId": "liu-bei",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 78,
+        "int": 84,
+        "lea": 88,
+        "pol": 82,
+        "cha": 99
+       }
+      },
+      {
+       "generalId": "guan-yu",
+       "age": 31.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 99,
+        "int": 76,
+        "lea": 98,
+        "pol": 68,
+        "cha": 96
+       }
+      },
+      {
+       "generalId": "zhuge-liang",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 45,
+        "int": 100,
+        "lea": 99,
+        "pol": 99,
+        "cha": 98
+       }
+      },
+      {
+       "generalId": "huang-zhong",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 97,
+        "int": 64,
+        "lea": 87,
+        "pol": 60,
+        "cha": 74
+       }
+      },
+      {
+       "generalId": "ma-chao",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 99,
+        "int": 68,
+        "lea": 90,
+        "pol": 62,
+        "cha": 80
+       }
+      }
+     ],
+     "tallies": [
+      {
+       "id": "shu-t1",
+       "quality": "R",
+       "troopType": "infantry",
+       "star": 2,
+       "starExp": 0,
+       "equippedGeneralId": "ma-chao"
+      }
+     ]
+    },
+    "officerPower": 7252
+   },
+   {
+    "id": "wu",
+    "troops": 8847,
+    "territories": 5,
+    "relation": 16,
+    "allied": false,
+    "atWar": false,
+    "resources": {
+     "food": 1896,
+     "gold": 3467,
+     "fame": 0,
+     "intel": 0
+    },
+    "governedSeasons": 2,
+    "recruits": {
+     "S": 0,
+     "A": 0,
+     "B": 0,
+     "C": 1
+    },
+    "roster": [
+     {
+      "id": "wu-2",
+      "quality": "C",
+      "recruitedSeason": 2
+     }
+    ],
+    "bonds": [],
+    "proposal": {
+     "kind": "TRADE",
+     "giveGold": 300,
+     "askFood": 600
+    },
+    "officerRoster": {
+     "officers": [
+      {
+       "generalId": "sun-quan",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 76,
+        "int": 86,
+        "lea": 89,
+        "pol": 88,
+        "cha": 95
+       }
+      },
+      {
+       "generalId": "zhou-yu",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 74,
+        "int": 99,
+        "lea": 98,
+        "pol": 86,
+        "cha": 98
+       }
+      },
+      {
+       "generalId": "lu-xun",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 69,
+        "int": 98,
+        "lea": 98,
+        "pol": 93,
+        "cha": 95
+       }
+      },
+      {
+       "generalId": "gan-ning",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 95,
+        "int": 76,
+        "lea": 87,
+        "pol": 60,
+        "cha": 76
+       }
+      },
+      {
+       "generalId": "taishi-ci",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 97,
+        "int": 66,
+        "lea": 82,
+        "pol": 60,
+        "cha": 76
+       }
+      },
+      {
+       "generalId": "lu-meng",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 81,
+        "int": 82,
+        "lea": 80,
+        "pol": 74,
+        "cha": 76
+       }
+      }
+     ],
+     "tallies": [
+      {
+       "id": "wu-t1",
+       "quality": "R",
+       "troopType": "navy",
+       "star": 2,
+       "starExp": 0,
+       "equippedGeneralId": "zhou-yu"
+      }
+     ]
+    },
+    "officerPower": 8646
+   },
+   {
+    "id": "lvbu",
+    "troops": 11172,
+    "territories": 8,
+    "relation": -26,
+    "allied": false,
+    "atWar": false,
+    "resources": {
+     "food": 2473,
+     "gold": 800,
+     "fame": 0,
+     "intel": 0
+    },
+    "governedSeasons": 2,
+    "recruits": {
+     "S": 0,
+     "A": 1,
+     "B": 0,
+     "C": 0
+    },
+    "roster": [
+     {
+      "id": "lvbu-2",
+      "quality": "A",
+      "recruitedSeason": 2
+     }
+    ],
+    "bonds": [],
+    "officerRoster": {
+     "officers": [
+      {
+       "generalId": "lu-bu",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 100,
+        "int": 36,
+        "lea": 95,
+        "pol": 22,
+        "cha": 72
+       }
+      },
+      {
+       "generalId": "diao-chan",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 26,
+        "int": 81,
+        "lea": 20,
+        "pol": 65,
+        "cha": 100
+       }
+      }
+     ],
+     "tallies": [
+      {
+       "id": "lvbu-t1",
+       "quality": "R",
+       "troopType": "cavalry",
+       "star": 2,
+       "starExp": 0,
+       "equippedGeneralId": "lu-bu"
+      }
+     ]
+    },
+    "officerPower": 2797
+   },
+   {
+    "id": "yuan",
+    "troops": 9877,
+    "territories": 4,
+    "relation": 0,
+    "allied": false,
+    "atWar": false,
+    "resources": {
+     "food": 1975,
+     "gold": 2791,
+     "fame": 3,
+     "intel": 0
+    },
+    "governedSeasons": 2,
+    "recruits": {
+     "S": 0,
+     "A": 0,
+     "B": 0,
+     "C": 1
+    },
+    "roster": [
+     {
+      "id": "yuan-2",
+      "quality": "C",
+      "recruitedSeason": 2
+     }
+    ],
+    "bonds": [],
+    "officerRoster": {
+     "officers": [
+      {
+       "generalId": "yuan-shao",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 83,
+        "int": 70,
+        "lea": 81,
+        "pol": 73,
+        "cha": 92
+       }
+      },
+      {
+       "generalId": "yan-liang",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 93,
+        "int": 43,
+        "lea": 86,
+        "pol": 29,
+        "cha": 53
+       }
+      },
+      {
+       "generalId": "wen-chou",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 94,
+        "int": 42,
+        "lea": 85,
+        "pol": 27,
+        "cha": 57
+       }
+      },
+      {
+       "generalId": "tian-feng",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 29,
+        "int": 93,
+        "lea": 70,
+        "pol": 87,
+        "cha": 66
+       }
+      },
+      {
+       "generalId": "shen-pei",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 60,
+        "int": 83,
+        "lea": 82,
+        "pol": 75,
+        "cha": 70
+       }
+      }
+     ],
+     "tallies": [
+      {
+       "id": "yuan-t1",
+       "quality": "R",
+       "troopType": "archer",
+       "star": 2,
+       "starExp": 0,
+       "equippedGeneralId": "tian-feng"
+      }
+     ]
+    },
+    "officerPower": 6833
+   },
+   {
+    "id": "liuzhang",
+    "troops": 8098,
+    "territories": 6,
+    "relation": 0,
+    "allied": false,
+    "atWar": false,
+    "resources": {
+     "food": 2156,
+     "gold": 915,
+     "fame": 0,
+     "intel": 0
+    },
+    "governedSeasons": 2,
+    "recruits": {
+     "S": 0,
+     "A": 0,
+     "B": 1,
+     "C": 0
+    },
+    "roster": [
+     {
+      "id": "liuzhang-2",
+      "quality": "B",
+      "recruitedSeason": 2
+     }
+    ],
+    "bonds": [],
+    "officerRoster": {
+     "officers": [
+      {
+       "generalId": "liu-zhang",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 71,
+        "int": 61,
+        "lea": 68,
+        "pol": 71,
+        "cha": 68
+       }
+      },
+      {
+       "generalId": "huang-quan",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 59,
+        "int": 85,
+        "lea": 75,
+        "pol": 79,
+        "cha": 80
+       }
+      }
+     ],
+     "tallies": [
+      {
+       "id": "liuzhang-t1",
+       "quality": "R",
+       "troopType": "shield",
+       "star": 2,
+       "starExp": 0,
+       "equippedGeneralId": "huang-quan"
+      }
+     ]
+    },
+    "officerPower": 2849
+   },
+   {
+    "id": "mateng",
+    "troops": 5832,
+    "territories": 3,
+    "relation": 0,
+    "allied": false,
+    "atWar": false,
+    "resources": {
+     "food": 1369,
+     "gold": 1738,
+     "fame": 0,
+     "intel": 0
+    },
+    "governedSeasons": 2,
+    "recruits": {
+     "S": 0,
+     "A": 0,
+     "B": 1,
+     "C": 0
+    },
+    "roster": [
+     {
+      "id": "mateng-2",
+      "quality": "B",
+      "recruitedSeason": 2
+     }
+    ],
+    "bonds": [],
+    "officerRoster": {
+     "officers": [
+      {
+       "generalId": "ma-teng",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 80,
+        "int": 68,
+        "lea": 82,
+        "pol": 63,
+        "cha": 89
+       }
+      },
+      {
+       "generalId": "han-sui",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 76,
+        "int": 77,
+        "lea": 82,
+        "pol": 63,
+        "cha": 78
+       }
+      },
+      {
+       "generalId": "ma-dai",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 85,
+        "int": 70,
+        "lea": 78,
+        "pol": 62,
+        "cha": 70
+       }
+      },
+      {
+       "generalId": "pang-de",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 94,
+        "int": 71,
+        "lea": 81,
+        "pol": 44,
+        "cha": 70
+       }
+      }
+     ],
+     "tallies": [
+      {
+       "id": "mateng-t1",
+       "quality": "R",
+       "troopType": "cavalry",
+       "star": 2,
+       "starExp": 0,
+       "equippedGeneralId": "pang-de"
+      }
+     ]
+    },
+    "officerPower": 5631
+   },
+   {
+    "id": "nanman",
+    "troops": 7506,
+    "territories": 4,
+    "relation": -9,
+    "allied": false,
+    "atWar": false,
+    "resources": {
+     "food": 1812,
+     "gold": 1600,
+     "fame": 0,
+     "intel": 0
+    },
+    "governedSeasons": 2,
+    "recruits": {
+     "S": 0,
+     "A": 0,
+     "B": 0,
+     "C": 1
+    },
+    "roster": [
+     {
+      "id": "nanman-2",
+      "quality": "C",
+      "recruitedSeason": 2
+     }
+    ],
+    "bonds": [],
+    "officerRoster": {
+     "officers": [
+      {
+       "generalId": "meng-huo",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 87,
+        "int": 49,
+        "lea": 80,
+        "pol": 45,
+        "cha": 80
+       }
+      },
+      {
+       "generalId": "zhu-rong",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 83,
+        "int": 40,
+        "lea": 74,
+        "pol": 26,
+        "cha": 69
+       }
+      },
+      {
+       "generalId": "wu-tugu",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 84,
+        "int": 43,
+        "lea": 72,
+        "pol": 28,
+        "cha": 55
+       }
+      }
+     ],
+     "tallies": [
+      {
+       "id": "nanman-t1",
+       "quality": "R",
+       "troopType": "pikeman",
+       "star": 2,
+       "starExp": 0,
+       "equippedGeneralId": "meng-huo"
+      }
+     ]
+    },
+    "officerPower": 4047
+   },
+   {
+    "id": "dongzhuo",
+    "troops": 11177,
+    "territories": 6,
+    "relation": -26,
+    "allied": false,
+    "atWar": false,
+    "resources": {
+     "food": 1857,
+     "gold": 2200,
+     "fame": 0,
+     "intel": 0
+    },
+    "governedSeasons": 2,
+    "recruits": {
+     "S": 0,
+     "A": 0,
+     "B": 1,
+     "C": 0
+    },
+    "roster": [
+     {
+      "id": "dongzhuo-2",
+      "quality": "B",
+      "recruitedSeason": 2
+     }
+    ],
+    "bonds": [],
+    "officerRoster": {
+     "officers": [
+      {
+       "generalId": "dong-zhuo",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 85,
+        "int": 69,
+        "lea": 85,
+        "pol": 29,
+        "cha": 54
+       }
+      }
+     ],
+     "tallies": [
+      {
+       "id": "dongzhuo-t1",
+       "quality": "R",
+       "troopType": "cavalry",
+       "star": 2,
+       "starExp": 0,
+       "equippedGeneralId": "dong-zhuo"
+      }
+     ]
+    },
+    "officerPower": 1470
+   },
+   {
+    "id": "sunjian",
+    "troops": 6962,
+    "territories": 3,
+    "relation": 0,
+    "allied": false,
+    "atWar": false,
+    "resources": {
+     "food": 1561,
+     "gold": 1900,
+     "fame": 0,
+     "intel": 0
+    },
+    "governedSeasons": 2,
+    "recruits": {
+     "S": 0,
+     "A": 0,
+     "B": 1,
+     "C": 0
+    },
+    "roster": [
+     {
+      "id": "sunjian-2",
+      "quality": "B",
+      "recruitedSeason": 2
+     }
+    ],
+    "bonds": [],
+    "officerRoster": {
+     "officers": [
+      {
+       "generalId": "sun-jian",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 90,
+        "int": 77,
+        "lea": 94,
+        "pol": 72,
+        "cha": 90
+       }
+      },
+      {
+       "generalId": "huang-gai",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 83,
+        "int": 70,
+        "lea": 76,
+        "pol": 68,
+        "cha": 81
+       }
+      },
+      {
+       "generalId": "cheng-pu",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 76,
+        "int": 79,
+        "lea": 85,
+        "pol": 74,
+        "cha": 86
+       }
+      },
+      {
+       "generalId": "han-dang",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 85,
+        "int": 70,
+        "lea": 76,
+        "pol": 61,
+        "cha": 71
+       }
+      }
+     ],
+     "tallies": [
+      {
+       "id": "sunjian-t1",
+       "quality": "R",
+       "troopType": "infantry",
+       "star": 2,
+       "starExp": 0,
+       "equippedGeneralId": "sun-jian"
+      }
+     ]
+    },
+    "officerPower": 5726
+   },
+   {
+    "id": "liubiao",
+    "troops": 5172,
+    "territories": 5,
+    "relation": 6,
+    "allied": false,
+    "atWar": false,
+    "resources": {
+     "food": 2290,
+     "gold": 4938,
+     "fame": 0,
+     "intel": 0
+    },
+    "governedSeasons": 2,
+    "recruits": {
+     "S": 0,
+     "A": 1,
+     "B": 0,
+     "C": 0
+    },
+    "roster": [
+     {
+      "id": "liubiao-2",
+      "quality": "A",
+      "recruitedSeason": 2
+     }
+    ],
+    "bonds": [],
+    "proposal": {
+     "kind": "TRADE",
+     "giveGold": 300,
+     "askFood": 600
+    },
+    "officerRoster": {
+     "officers": [
+      {
+       "generalId": "liu-biao",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 44,
+        "int": 74,
+        "lea": 69,
+        "pol": 83,
+        "cha": 85
+       }
+      },
+      {
+       "generalId": "wen-pin",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 82,
+        "int": 65,
+        "lea": 83,
+        "pol": 65,
+        "cha": 70
+       }
+      }
+     ],
+     "tallies": [
+      {
+       "id": "liubiao-t1",
+       "quality": "R",
+       "troopType": "navy",
+       "star": 2,
+       "starExp": 0,
+       "equippedGeneralId": "wen-pin"
+      }
+     ]
+    },
+    "officerPower": 2818
+   },
+   {
+    "id": "gongsunzan",
+    "troops": 7054,
+    "territories": 5,
+    "relation": -6,
+    "allied": false,
+    "atWar": false,
+    "resources": {
+     "food": 3285,
+     "gold": 1359,
+     "fame": 0,
+     "intel": 0
+    },
+    "governedSeasons": 2,
+    "recruits": {
+     "S": 0,
+     "A": 1,
+     "B": 0,
+     "C": 0
+    },
+    "roster": [
+     {
+      "id": "gongsunzan-2",
+      "quality": "A",
+      "recruitedSeason": 2
+     }
+    ],
+    "bonds": [],
+    "officerRoster": {
+     "officers": [
+      {
+       "generalId": "gongsun-zan",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 83,
+        "int": 71,
+        "lea": 84,
+        "pol": 46,
+        "cha": 77
+       }
+      }
+     ],
+     "tallies": [
+      {
+       "id": "gongsunzan-t1",
+       "quality": "R",
+       "troopType": "cavalry",
+       "star": 2,
+       "starExp": 0,
+       "equippedGeneralId": "gongsun-zan"
+      }
+     ]
+    },
+    "officerPower": 1509
+   },
+   {
+    "id": "taoqian",
+    "troops": 5616,
+    "territories": 2,
+    "relation": 6,
+    "allied": false,
+    "atWar": false,
+    "resources": {
+     "food": 1241,
+     "gold": 1853,
+     "fame": 0,
+     "intel": 0
+    },
+    "governedSeasons": 2,
+    "recruits": {
+     "S": 0,
+     "A": 0,
+     "B": 1,
+     "C": 0
+    },
+    "roster": [
+     {
+      "id": "taoqian-2",
+      "quality": "B",
+      "recruitedSeason": 2
+     }
+    ],
+    "bonds": [],
+    "officerRoster": {
+     "officers": [
+      {
+       "generalId": "tao-qian",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 67,
+        "int": 69,
+        "lea": 68,
+        "pol": 68,
+        "cha": 77
+       }
+      },
+      {
+       "generalId": "mi-zhu",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 65,
+        "int": 73,
+        "lea": 67,
+        "pol": 83,
+        "cha": 84
+       }
+      }
+     ],
+     "tallies": [
+      {
+       "id": "taoqian-t1",
+       "quality": "R",
+       "troopType": "shield",
+       "star": 2,
+       "starExp": 0,
+       "equippedGeneralId": "tao-qian"
+      }
+     ]
+    },
+    "officerPower": 2851
+   },
+   {
+    "id": "kongrong",
+    "troops": 6649,
+    "territories": 3,
+    "relation": 6,
+    "allied": false,
+    "atWar": false,
+    "resources": {
+     "food": 1594,
+     "gold": 1113,
+     "fame": 364,
+     "intel": 0
+    },
+    "governedSeasons": 2,
+    "recruits": {
+     "S": 0,
+     "A": 0,
+     "B": 0,
+     "C": 1
+    },
+    "roster": [
+     {
+      "id": "kongrong-2",
+      "quality": "C",
+      "recruitedSeason": 2
+     }
+    ],
+    "bonds": [],
+    "officerRoster": {
+     "officers": [
+      {
+       "generalId": "kong-rong",
+       "age": 30.5,
+       "vitality": 100,
+       "baseStats": {
+        "str": 26,
+        "int": 79,
+        "lea": 48,
+        "pol": 82,
+        "cha": 76
+       }
+      }
+     ],
+     "tallies": [
+      {
+       "id": "kongrong-t1",
+       "quality": "R",
+       "troopType": "infantry",
+       "star": 2,
+       "starExp": 0,
+       "equippedGeneralId": "kong-rong"
+      }
+     ]
+    },
+    "officerPower": 1437
+   }
+  ]
+ },
+ "worldCities": {
+  "anding": {
+   "ownerId": "dongzhuo",
+   "garrison": 931
+  },
+  "beihai": {
+   "ownerId": "kongrong",
+   "garrison": 1108
+  },
+  "cangwu": {
+   "ownerId": "nanman",
+   "garrison": 938
+  },
+  "chaisang": {
+   "ownerId": "liubiao",
+   "garrison": 517
+  },
+  "changan": {
+   "ownerId": "dongzhuo",
+   "garrison": 625
+  },
+  "changsha": {
+   "ownerId": "liubiao",
+   "garrison": 458
+  },
+  "changzi": {
+   "ownerId": "lvbu",
+   "garrison": 698
+  },
+  "chen": {
+   "ownerId": "sunjian",
+   "garrison": 1160
+  },
+  "chengdu": {
+   "ownerId": "liuzhang",
+   "garrison": 674
+  },
+  "chenliu": {
+   "ownerId": "wei",
+   "garrison": 1250
+  },
+  "donglai": {
+   "ownerId": "kongrong",
+   "garrison": 408
+  },
+  "dongping": {
+   "ownerId": "wei",
+   "garrison": 1250
+  },
+  "guangling": {
+   "ownerId": "wu",
+   "garrison": 884
+  },
+  "hanzhong": {
+   "ownerId": "liuzhang",
+   "garrison": 306
+  },
+  "henei": {
+   "ownerId": "lvbu",
+   "garrison": 540
+  },
+  "hepu": {
+   "ownerId": "nanman",
+   "garrison": 571
+  },
+  "hongnong": {
+   "ownerId": "dongzhuo",
+   "garrison": 625
+  },
+  "hulao": {
+   "ownerId": "lvbu",
+   "garrison": 540
+  },
+  "jiangling": {
+   "ownerId": "liubiao",
+   "garrison": 458
+  },
+  "jianguan": {
+   "ownerId": "liuzhang",
+   "garrison": 306
+  },
+  "jiangzhou": {
+   "ownerId": "liuzhang",
+   "garrison": 306
+  },
+  "jianning": {
+   "ownerId": "liuzhang",
+   "garrison": 306
+  },
+  "jianye": {
+   "ownerId": "wu",
+   "garrison": 791
+  },
+  "jicheng": {
+   "ownerId": "gongsunzan",
+   "garrison": 705
+  },
+  "jincheng": {
+   "ownerId": "mateng",
+   "garrison": 972
+  },
+  "jinyang": {
+   "ownerId": "lvbu",
+   "garrison": 440
+  },
+  "julu": {
+   "ownerId": "yuan",
+   "garrison": 1115
+  },
+  "linzi": {
+   "ownerId": "kongrong",
+   "garrison": 408
+  },
+  "liucheng": {
+   "ownerId": "gongsunzan",
+   "garrison": 438
+  },
+  "longbian": {
+   "ownerId": "nanman",
+   "garrison": 571
+  },
+  "lujiang": {
+   "ownerId": "wu",
+   "garrison": 791
+  },
+  "luoyang": {
+   "ownerId": "dongzhuo",
+   "garrison": 625
+  },
+  "meixi": {
+   "ownerId": "lvbu",
+   "garrison": 440
+  },
+  "nanpi": {
+   "ownerId": "yuan",
+   "garrison": 1115
+  },
+  "nanzhai": {
+   "ownerId": "liuzhang",
+   "garrison": 306
+  },
+  "panyu": {
+   "ownerId": "nanman",
+   "garrison": 570
+  },
+  "pengcheng": {
+   "ownerId": "taoqian",
+   "garrison": 1335
+  },
+  "pingyang": {
+   "ownerId": "lvbu",
+   "garrison": 440
+  },
+  "puyang": {
+   "ownerId": "wei",
+   "garrison": 1250
+  },
+  "qiangying": {
+   "ownerId": "dongzhuo",
+   "garrison": 518
+  },
+  "qiao": {
+   "ownerId": "sunjian",
+   "garrison": 696
+  },
+  "rencheng": {
+   "ownerId": "wei",
+   "garrison": 1250
+  },
+  "runan": {
+   "ownerId": "player",
+   "garrison": 0
+  },
+  "shanyin": {
+   "ownerId": "wu",
+   "garrison": 791
+  },
+  "shanyuezhai": {
+   "ownerId": "wu",
+   "garrison": 791
+  },
+  "shouchun": {
+   "ownerId": "sunjian",
+   "garrison": 696
+  },
+  "tan": {
+   "ownerId": "taoqian",
+   "garrison": 743
+  },
+  "tianshui": {
+   "ownerId": "mateng",
+   "garrison": 518
+  },
+  "tongguan": {
+   "ownerId": "dongzhuo",
+   "garrison": 625
+  },
+  "wan": {
+   "ownerId": "liubiao",
+   "garrison": 458
+  },
+  "wuwei": {
+   "ownerId": "mateng",
+   "garrison": 518
+  },
+  "xianbeizhai": {
+   "ownerId": "lvbu",
+   "garrison": 440
+  },
+  "xiangping": {
+   "ownerId": "gongsunzan",
+   "garrison": 438
+  },
+  "xiangyang": {
+   "ownerId": "liubiao",
+   "garrison": 458
+  },
+  "xiapi": {
+   "ownerId": "shu",
+   "garrison": 3060
+  },
+  "xuchang": {
+   "ownerId": "player",
+   "garrison": 0
+  },
+  "yangle": {
+   "ownerId": "gongsunzan",
+   "garrison": 438
+  },
+  "yanmen": {
+   "ownerId": "lvbu",
+   "garrison": 440
+  },
+  "ye": {
+   "ownerId": "yuan",
+   "garrison": 1115
+  },
+  "zhongshan": {
+   "ownerId": "yuan",
+   "garrison": 1115
+  },
+  "zhuo": {
+   "ownerId": "gongsunzan",
+   "garrison": 438
+  }
+ },
+ "worldWars": [
+  {
+   "warId": "war-1-dongzhuo-anding",
+   "attackerId": "dongzhuo",
+   "defenderId": "mateng",
+   "cityId": "anding",
+   "startSeason": 1,
+   "attackerTroops": 0,
+   "officerIds": [
+    "dong-zhuo"
+   ],
+   "allies": [],
+   "rounds": [
+    {
+     "season": 1,
+     "attackerLoss": 362,
+     "defenderLoss": 329
+    }
+   ],
+   "endSeason": 1,
+   "outcome": "captured"
+  },
+  {
+   "warId": "war-1-lvbu-henei",
+   "attackerId": "lvbu",
+   "defenderId": "dongzhuo",
+   "cityId": "henei",
+   "startSeason": 1,
+   "attackerTroops": 0,
+   "officerIds": [
+    "lu-bu"
+   ],
+   "allies": [],
+   "rounds": [
+    {
+     "season": 1,
+     "attackerLoss": 211,
+     "defenderLoss": 227
+    }
+   ],
+   "endSeason": 1,
+   "outcome": "captured"
+  }
+ ],
+ "worldPacts": [
+  {
+   "a": "dongzhuo",
+   "b": "mateng",
+   "relation": -66,
+   "alliedUntil": 0,
+   "truceUntil": 0,
+   "grudgeA": 0,
+   "grudgeB": 60
+  },
+  {
+   "a": "dongzhuo",
+   "b": "yuan",
+   "relation": 6,
+   "alliedUntil": 0,
+   "truceUntil": 0,
+   "grudgeA": 0,
+   "grudgeB": 0
+  },
+  {
+   "a": "liubiao",
+   "b": "wu",
+   "relation": 5,
+   "alliedUntil": 0,
+   "truceUntil": 0,
+   "grudgeA": 0,
+   "grudgeB": 0
+  },
+  {
+   "a": "dongzhuo",
+   "b": "lvbu",
+   "relation": -80,
+   "alliedUntil": 0,
+   "truceUntil": 0,
+   "grudgeA": 60,
+   "grudgeB": 0
+  },
+  {
+   "a": "kongrong",
+   "b": "taoqian",
+   "relation": 2,
+   "alliedUntil": 0,
+   "truceUntil": 0,
+   "grudgeA": 0,
+   "grudgeB": 0
+  },
+  {
+   "a": "wei",
+   "b": "yuan",
+   "relation": -12,
+   "alliedUntil": 0,
+   "truceUntil": 0,
+   "grudgeA": 0,
+   "grudgeB": 0
+  },
+  {
+   "a": "shu",
+   "b": "wu",
+   "relation": -8,
+   "alliedUntil": 0,
+   "truceUntil": 0,
+   "grudgeA": 0,
+   "grudgeB": 0
+  },
+  {
+   "a": "shu",
+   "b": "taoqian",
+   "relation": -6,
+   "alliedUntil": 0,
+   "truceUntil": 0,
+   "grudgeA": 0,
+   "grudgeB": 0
+  },
+  {
+   "a": "lvbu",
+   "b": "wei",
+   "relation": -18,
+   "alliedUntil": 0,
+   "truceUntil": 0,
+   "grudgeA": 0,
+   "grudgeB": 0
+  },
+  {
+   "a": "lvbu",
+   "b": "yuan",
+   "relation": -16,
+   "alliedUntil": 0,
+   "truceUntil": 0,
+   "grudgeA": 0,
+   "grudgeB": 0
+  },
+  {
+   "a": "liuzhang",
+   "b": "mateng",
+   "relation": -6,
+   "alliedUntil": 0,
+   "truceUntil": 0,
+   "grudgeA": 0,
+   "grudgeB": 0
+  },
+  {
+   "a": "liuzhang",
+   "b": "nanman",
+   "relation": -10,
+   "alliedUntil": 0,
+   "truceUntil": 0,
+   "grudgeA": 0,
+   "grudgeB": 0
+  },
+  {
+   "a": "dongzhuo",
+   "b": "liuzhang",
+   "relation": -10,
+   "alliedUntil": 0,
+   "truceUntil": 0,
+   "grudgeA": 0,
+   "grudgeB": 0
+  },
+  {
+   "a": "dongzhuo",
+   "b": "liubiao",
+   "relation": -10,
+   "alliedUntil": 0,
+   "truceUntil": 0,
+   "grudgeA": 0,
+   "grudgeB": 0
+  },
+  {
+   "a": "sunjian",
+   "b": "wei",
+   "relation": -16,
+   "alliedUntil": 0,
+   "truceUntil": 0,
+   "grudgeA": 0,
+   "grudgeB": 0
+  },
+  {
+   "a": "sunjian",
+   "b": "wu",
+   "relation": -14,
+   "alliedUntil": 0,
+   "truceUntil": 0,
+   "grudgeA": 0,
+   "grudgeB": 0
+  },
+  {
+   "a": "sunjian",
+   "b": "taoqian",
+   "relation": -12,
+   "alliedUntil": 0,
+   "truceUntil": 0,
+   "grudgeA": 0,
+   "grudgeB": 0
+  },
+  {
+   "a": "liubiao",
+   "b": "liuzhang",
+   "relation": -2,
+   "alliedUntil": 0,
+   "truceUntil": 0,
+   "grudgeA": 0,
+   "grudgeB": 0
+  },
+  {
+   "a": "liubiao",
+   "b": "nanman",
+   "relation": -12,
+   "alliedUntil": 0,
+   "truceUntil": 0,
+   "grudgeA": 0,
+   "grudgeB": 0
+  },
+  {
+   "a": "gongsunzan",
+   "b": "yuan",
+   "relation": -9,
+   "alliedUntil": 0,
+   "truceUntil": 0,
+   "grudgeA": 0,
+   "grudgeB": 0
+  },
+  {
+   "a": "taoqian",
+   "b": "wei",
+   "relation": -10,
+   "alliedUntil": 0,
+   "truceUntil": 0,
+   "grudgeA": 0,
+   "grudgeB": 0
+  },
+  {
+   "a": "kongrong",
+   "b": "wei",
+   "relation": -10,
+   "alliedUntil": 0,
+   "truceUntil": 0,
+   "grudgeA": 0,
+   "grudgeB": 0
+  },
+  {
+   "a": "kongrong",
+   "b": "yuan",
+   "relation": -8,
+   "alliedUntil": 0,
+   "truceUntil": 0,
+   "grudgeA": 0,
+   "grudgeB": 0
+  }
+ ],
+ "worldLordPlans": {
+  "mateng": {
+   "policy": "prepare",
+   "lastOrders": [
+    {
+     "kind": "garrison",
+     "outcome": "done",
+     "targetCityId": "jincheng"
+    },
+    {
+     "kind": "recruit",
+     "outcome": "done",
+     "targetCityId": "jincheng"
+    },
+    {
+     "kind": "fortify",
+     "outcome": "done",
+     "targetCityId": "jincheng"
+    }
+   ],
+   "restUntil": 0,
+   "lastWarSeason": -1,
+   "fatigue": 0
+  },
+  "kongrong": {
+   "policy": "prepare",
+   "lastOrders": [
+    {
+     "kind": "garrison",
+     "outcome": "done",
+     "targetCityId": "beihai"
+    },
+    {
+     "kind": "recruit",
+     "outcome": "done",
+     "targetCityId": "beihai"
+    },
+    {
+     "kind": "seekTalent",
+     "outcome": "done",
+     "targetCityId": "beihai"
+    }
+   ],
+   "restUntil": 0,
+   "lastWarSeason": -1,
+   "fatigue": 0
+  },
+  "liubiao": {
+   "policy": "prepare",
+   "lastOrders": [
+    {
+     "kind": "garrison",
+     "outcome": "done",
+     "targetCityId": "chaisang"
+    },
+    {
+     "kind": "fortify",
+     "outcome": "done",
+     "targetCityId": "chaisang"
+    },
+    {
+     "kind": "reclaim",
+     "outcome": "done",
+     "targetCityId": "chaisang"
+    }
+   ],
+   "restUntil": 0,
+   "lastWarSeason": -1,
+   "fatigue": 0
+  },
+  "wei": {
+   "policy": "prepare",
+   "lastOrders": [
+    {
+     "kind": "reclaim",
+     "outcome": "done",
+     "targetCityId": "chenliu"
+    },
+    {
+     "kind": "seekTalent",
+     "outcome": "done",
+     "targetCityId": "chenliu"
+    },
+    {
+     "kind": "fortify",
+     "outcome": "done",
+     "targetCityId": "chenliu"
+    }
+   ],
+   "restUntil": 0,
+   "lastWarSeason": -1,
+   "fatigue": 0
+  },
+  "yuan": {
+   "policy": "prepare",
+   "lastOrders": [
+    {
+     "kind": "seekTalent",
+     "outcome": "done",
+     "targetCityId": "julu"
+    },
+    {
+     "kind": "reclaim",
+     "outcome": "done",
+     "targetCityId": "julu"
+    },
+    {
+     "kind": "gift",
+     "outcome": "done",
+     "targetLordId": "gongsunzan"
+    }
+   ],
+   "restUntil": 0,
+   "lastWarSeason": -1,
+   "fatigue": 0
+  },
+  "shu": {
+   "policy": "prepare",
+   "lastOrders": [
+    {
+     "kind": "seekTalent",
+     "outcome": "done",
+     "targetCityId": "xiapi"
+    },
+    {
+     "kind": "reclaim",
+     "outcome": "done",
+     "targetCityId": "xiapi"
+    },
+    {
+     "kind": "pacify",
+     "outcome": "done",
+     "targetCityId": "xiapi"
+    }
+   ],
+   "restUntil": 0,
+   "lastWarSeason": -1,
+   "fatigue": 0
+  },
+  "dongzhuo": {
+   "policy": "prepare",
+   "lastOrders": [
+    {
+     "kind": "recruit",
+     "outcome": "done",
+     "targetCityId": "anding"
+    },
+    {
+     "kind": "garrison",
+     "outcome": "done",
+     "targetCityId": "anding"
+    },
+    {
+     "kind": "seekTalent",
+     "outcome": "done",
+     "targetCityId": "anding"
+    }
+   ],
+   "restUntil": 7,
+   "lastWarSeason": 1,
+   "fatigue": 0
+  },
+  "gongsunzan": {
+   "policy": "prepare",
+   "lastOrders": [
+    {
+     "kind": "garrison",
+     "outcome": "done",
+     "targetCityId": "jicheng"
+    },
+    {
+     "kind": "recruit",
+     "outcome": "done",
+     "targetCityId": "jicheng"
+    },
+    {
+     "kind": "seekTalent",
+     "outcome": "done",
+     "targetCityId": "jicheng"
+    }
+   ],
+   "restUntil": 0,
+   "lastWarSeason": -1,
+   "fatigue": 0
+  },
+  "wu": {
+   "policy": "prepare",
+   "lastOrders": [
+    {
+     "kind": "garrison",
+     "outcome": "done",
+     "targetCityId": "guangling"
+    },
+    {
+     "kind": "gift",
+     "outcome": "done",
+     "targetLordId": "liubiao"
+    },
+    {
+     "kind": "reclaim",
+     "outcome": "done",
+     "targetCityId": "guangling"
+    }
+   ],
+   "restUntil": 0,
+   "lastWarSeason": -1,
+   "fatigue": 0
+  },
+  "liuzhang": {
+   "policy": "prepare",
+   "lastOrders": [
+    {
+     "kind": "garrison",
+     "outcome": "done",
+     "targetCityId": "chengdu"
+    },
+    {
+     "kind": "fortify",
+     "outcome": "done",
+     "targetCityId": "chengdu"
+    },
+    {
+     "kind": "recruit",
+     "outcome": "done",
+     "targetCityId": "chengdu"
+    }
+   ],
+   "restUntil": 0,
+   "lastWarSeason": -1,
+   "fatigue": 0
+  },
+  "lvbu": {
+   "policy": "prepare",
+   "lastOrders": [
+    {
+     "kind": "recruit",
+     "outcome": "done",
+     "targetCityId": "changzi"
+    },
+    {
+     "kind": "garrison",
+     "outcome": "done",
+     "targetCityId": "changzi"
+    },
+    {
+     "kind": "seekTalent",
+     "outcome": "done",
+     "targetCityId": "changzi"
+    }
+   ],
+   "restUntil": 7,
+   "lastWarSeason": 1,
+   "fatigue": 0
+  },
+  "taoqian": {
+   "policy": "prepare",
+   "lastOrders": [
+    {
+     "kind": "garrison",
+     "outcome": "done",
+     "targetCityId": "pengcheng"
+    },
+    {
+     "kind": "reclaim",
+     "outcome": "done",
+     "targetCityId": "pengcheng"
+    },
+    {
+     "kind": "recruit",
+     "outcome": "done",
+     "targetCityId": "pengcheng"
+    }
+   ],
+   "restUntil": 0,
+   "lastWarSeason": -1,
+   "fatigue": 0
+  },
+  "sunjian": {
+   "policy": "prepare",
+   "lastOrders": [
+    {
+     "kind": "garrison",
+     "outcome": "done",
+     "targetCityId": "chen"
+    },
+    {
+     "kind": "recruit",
+     "outcome": "done",
+     "targetCityId": "chen"
+    },
+    {
+     "kind": "seekTalent",
+     "outcome": "done",
+     "targetCityId": "chen"
+    }
+   ],
+   "restUntil": 0,
+   "lastWarSeason": -1,
+   "fatigue": 0
+  },
+  "nanman": {
+   "policy": "prepare",
+   "lastOrders": [
+    {
+     "kind": "garrison",
+     "outcome": "done",
+     "targetCityId": "cangwu"
+    },
+    {
+     "kind": "seekTalent",
+     "outcome": "done",
+     "targetCityId": "cangwu"
+    },
+    {
+     "kind": "pacify",
+     "outcome": "done",
+     "targetCityId": "cangwu"
+    }
+   ],
+   "restUntil": 0,
+   "lastWarSeason": -1,
+   "fatigue": 0
+  }
+ },
+ "worldOfficers": {},
+ "worldRulers": {
+  "wei": {
+   "rulerId": "cao-cao",
+   "successions": 0
+  },
+  "shu": {
+   "rulerId": "liu-bei",
+   "successions": 0
+  },
+  "wu": {
+   "rulerId": "sun-quan",
+   "successions": 0
+  },
+  "lvbu": {
+   "rulerId": "lu-bu",
+   "successions": 0
+  },
+  "yuan": {
+   "rulerId": "yuan-shao",
+   "successions": 0
+  },
+  "liuzhang": {
+   "rulerId": "liu-zhang",
+   "successions": 0
+  },
+  "mateng": {
+   "rulerId": "ma-teng",
+   "successions": 0
+  },
+  "nanman": {
+   "rulerId": "meng-huo",
+   "successions": 0
+  },
+  "dongzhuo": {
+   "rulerId": "dong-zhuo",
+   "successions": 0
+  },
+  "sunjian": {
+   "rulerId": "sun-jian",
+   "successions": 0
+  },
+  "liubiao": {
+   "rulerId": "liu-biao",
+   "successions": 0
+  },
+  "gongsunzan": {
+   "rulerId": "gongsun-zan",
+   "successions": 0
+  },
+  "taoqian": {
+   "rulerId": "tao-qian",
+   "successions": 0
+  },
+  "kongrong": {
+   "rulerId": "kong-rong",
+   "successions": 0
+  }
+ },
+ "pendingAcademyYearSeasons": 0,
+ "worldCityOwners": "W1:aaajajPPbbccccdeefggghhhhiiiiijjjjjjkkkaallllllmmmmmfbfffnnnn",
+ "worldStage": {
+  "lastSeason": 2,
+  "kindLast": {
+   "war": 2,
+   "beauty_show": 1,
+   "scheme": 1,
+   "summit": 2,
+   "diplomacy": 1,
+   "gift": 2,
+   "intel": 2
+  },
+  "entryLast": {
+   "war_player_border_probe": 1,
+   "beauty_show_local_contest": 1,
+   "scheme_fake_letter": 1,
+   "summit_rival_shouting": 1,
+   "diplomacy_border_protest": 1,
+   "war_border_skirmish": 1,
+   "summit_player_invite": 2,
+   "war_siege_small_town": 2,
+   "gift_wine_banquet": 2,
+   "intel_street_gossip": 2
+  },
+  "deadGenerals": {}
+ },
+ "playerOriginId": "gentry",
+ "playerSeatId": "yu",
+ "hallMapOwners": {
+  "yu": "player",
+  "sili": "dongzhuo",
+  "you": "gongsunzan",
+  "qing": "kongrong",
+  "jing": "liubiao",
+  "yi": "liuzhang",
+  "bing": "lvbu",
+  "liang": "mateng",
+  "jiao": "nanman",
+  "yan": "wei",
+  "yang": "wu",
+  "ji": "yuan",
+  "xu": "sunjian"
+ },
+ "mercenaries": {
+  "mercenaries": [],
+  "upkeep": [],
+  "cooldowns": [],
+  "day": 2
+ },
+ "onboarding": {
+  "nextIndex": 3,
+  "sortieHintPending": true
+ },
+ "year1Goals": {
+  "completed": [
+   "y1_meet_youths"
+  ],
+  "claimed": [
+   "y1_meet_youths"
+  ],
+  "titles": [],
+  "childFavorBonus": 0,
+  "counters": {
+   "childInteractionCountThisYear": 0,
+   "homeGiftOrNurtureCount": 0
+  },
+  "sprintRank": null
+ },
+ "todayThree": {
+  "unlocked": false,
+  "completed": [
+   "advance_season"
+  ],
+  "collapsed": false
+ },
+ "openingLetter": {
+  "seen": true
+ },
+ "bondPoints": 0,
+ "friendBorrowLedger": {
+  "records": []
+ },
+ "soulFragments": {},
+ "clanTier": 0,
+ "milestoneStage": 1,
+ "customFactors": [],
+ "femaleSystem": {
+  "poolRefreshedAtMs": null,
+  "poolIds": [],
+  "rescueRefreshedAtMs": null,
+  "giftAffection": {},
+  "daughters": []
+ },
+ "npcPlayerId": "npc-1sat9yi",
+ "npcMemory": {
+  "Player_ID": "npc-1sat9yi",
+  "SQLite_Vec_DB_Path": "save/npc_memory.db",
+  "Brain_Service_Profile": "offline-template",
+  "Persona_Card_Version": "npc-persona-v1",
+  "Recall_Context": [],
+  "Template_Slot_Values": {}
+ },
+ "journalEntries": [
+  {
+   "entryId": "SEASON-0",
+   "timestamp": "0001-01-01T00:00:00",
+   "category": "SYSTEM",
+   "relatedGeneralUids": [],
+   "priority": 50,
+   "summary": "第 1 年 1 季結算。",
+   "visibility": "VISIBLE"
+  },
+  {
+   "entryId": "SEVEN_DAY-2",
+   "timestamp": "0001-02-01T00:00:00",
+   "category": "SYSTEM",
+   "relatedGeneralUids": [],
+   "priority": 60,
+   "summary": "三國日報首次生成，今晚的報紙記下了你的第一天。",
+   "visibility": "VISIBLE"
+  },
+  {
+   "entryId": "SEASON-1",
+   "timestamp": "0001-02-01T00:00:00",
+   "category": "SYSTEM",
+   "relatedGeneralUids": [],
+   "priority": 50,
+   "summary": "第 1 年 2 季結算。",
+   "visibility": "VISIBLE"
+  }
+ ],
+ "cityEconomy": {
+  "population": 81729,
+  "morale": 62
+ },
+ "loginStreak": {
+  "lastLoginDay": "2026-12-29",
+  "consecutiveDays": 1
+ },
+ "sevenDayJourney": {
+  "firstLoginDay": "2026-12-29",
+  "firedIds": [
+   "DAY1_DAILY_NEWS"
+  ]
+ },
+ "dailySubsidy": {
+  "lastClaimDay": "2026-12-29",
+  "foodGranted": 400,
+  "goldGranted": 0,
+  "troopsGranted": 0
+ },
+ "dailyNews": {
+  "lastGeneratedDay": "2026-12-29",
+  "lastLoginMs": 1798541440407,
+  "recentTemplateIds": [
+   "A01"
+  ],
+  "worldNews": {
+   "season": 2,
+   "cursor": 0,
+   "events": [
+    {
+     "id": "ws-2-1-summit_player_invite",
+     "group": "diplomacy",
+     "headlineKey": "world.event.summit_player_invite.headline",
+     "message": "某位諸侯邀主公參加會談，地點在山上的涼亭。",
+     "involvesPlayer": true,
+     "headlineVars": {
+      "actor": "蜀"
+     }
+    },
+    {
+     "id": "ws-2-2-war_siege_small_town",
+     "group": "diplomacy",
+     "headlineKey": "world.event.war_siege_small_town.headline",
+     "message": "大軍把小城圍得水洩不通，城裡的人開始數米缸。",
+     "involvesPlayer": false,
+     "headlineVars": {
+      "actor": "公孫瓚軍"
+     }
+    },
+    {
+     "id": "ws-2-3-gift_wine_banquet",
+     "group": "diplomacy",
+     "headlineKey": "world.event.gift_wine_banquet.headline",
+     "message": "送上一罈好酒，說要一起喝個痛快。",
+     "involvesPlayer": false,
+     "headlineVars": {
+      "actor": "公孫瓚軍"
+     }
+    },
+    {
+     "id": "ws-2-4-intel_street_gossip",
+     "group": "intrigue",
+     "headlineKey": "world.event.intel_street_gossip.headline",
+     "message": "市井流傳一則八卦，說某位諸侯的鬍子是假的。",
+     "involvesPlayer": false,
+     "headlineVars": {
+      "actor": "陶謙軍"
+     }
+    }
+   ]
+  },
+  "news": [
+   {
+    "type": "AUTO_TASK",
+    "character": "趙雲",
+    "emotion": "得意",
+    "action": "自動幫你完成了「收取市稅」",
+    "result": "主公日理萬機，小事就交給我吧。",
+    "templateId": "A01",
+    "actionKey": "UI_DAILY_NEWS_POOL_A01_ACTION",
+    "actionArgs": [
+     "收取市稅"
+    ],
+    "resultKey": "UI_DAILY_NEWS_POOL_A01_RESULT",
+    "resultArgs": [],
+    "read": true
+   },
+   {
+    "type": "RUMOR",
+    "character": "市井",
+    "emotion": "好奇",
+    "action": "城南雜貨鋪今天茶葉特價，有人還聽說小溪鯽魚的價錢也跟著鬆了。",
+    "result": "街坊都說是真的。",
+    "read": true
+   }
+  ]
+ },
+ "morningReport": {
+  "journalMark": 2,
+  "items": [
+   {
+    "entryId": "SEVEN_DAY-2",
+    "summary": "三國日報首次生成，今晚的報紙記下了你的第一天。"
+   }
+  ],
+  "read": true,
+  "day": "2026-12-29"
+ },
+ "firstYearRework": true,
+ "itemAcquisitionLog": [
+  {
+   "itemId": "ITEM_BAMBOO_SLIP",
+   "amount": 1,
+   "source": "EVENT"
+  },
+  {
+   "itemId": "ITEM_ORACLE",
+   "amount": 1,
+   "source": "EVENT"
+  },
+  {
+   "itemId": "ITEM_ADMISSION_TOKEN",
+   "amount": 1,
+   "source": "EVENT"
+  },
+  {
+   "itemId": "ITEM_ORACLE",
+   "amount": 1,
+   "source": "EVENT"
+  },
+  {
+   "itemId": "ITEM_ADMISSION_TOKEN",
+   "amount": 1,
+   "source": "EVENT"
+  }
+ ],
+ "enrollGrantDay": "2026-12-29",
+ "salaryLedger": {
+  "arrears": {},
+  "lastSettledSeason": 2,
+  "warned": []
+ },
+ "grainDelist": {
+  "armed": true,
+  "lastFood": 1124
+ },
+ "idleProposals": {
+  "ledger": {
+   "season": 2,
+   "entries": []
+  },
+  "energy": {}
+ },
+ "missionSave": {
+  "version": 2,
+  "revision": 3,
+  "rng": {
+   "seed": 2959147552,
+   "serial": 12
+  },
+  "season": 2,
+  "missions": [
+   {
+    "id": "M0001",
+    "defId": "MIL_BEACON_PATROL",
+    "defVersion": 1,
+    "theme": "military",
+    "variant": "TRAITOR",
+    "spawnSeason": 0,
+    "expireSeason": 2,
+    "intel": 42,
+    "reconCount": 0,
+    "waited": false,
+    "status": "OPEN"
+   },
+   {
+    "id": "M0002",
+    "defId": "MIL_EASY_04",
+    "defVersion": 1,
+    "theme": "military",
+    "variant": "ONE",
+    "spawnSeason": 0,
+    "expireSeason": 2,
+    "intel": 48,
+    "reconCount": 0,
+    "waited": false,
+    "status": "OPEN"
+   },
+   {
+    "id": "M0003",
+    "defId": "MIL_RIVER_WATCH",
+    "defVersion": 1,
+    "theme": "military",
+    "variant": "DAY_WATCH",
+    "spawnSeason": 0,
+    "expireSeason": 2,
+    "intel": 24,
+    "reconCount": 0,
+    "waited": false,
+    "status": "OPEN"
+   },
+   {
+    "id": "M0004",
+    "defId": "MIL_EASY_03",
+    "defVersion": 1,
+    "theme": "military",
+    "variant": "ONE",
+    "spawnSeason": 0,
+    "expireSeason": 2,
+    "intel": 43,
+    "reconCount": 0,
+    "waited": false,
+    "status": "OPEN"
+   },
+   {
+    "id": "M0005",
+    "defId": "DOM_COMMERCE_02",
+    "defVersion": 1,
+    "theme": "domestic",
+    "variant": "ONE",
+    "spawnSeason": 0,
+    "expireSeason": 2,
+    "intel": 45,
+    "reconCount": 0,
+    "waited": false,
+    "status": "OPEN"
+   },
+   {
+    "id": "M0006",
+    "defId": "DOM_COMMERCE_01",
+    "defVersion": 1,
+    "theme": "domestic",
+    "variant": "ONE",
+    "spawnSeason": 0,
+    "expireSeason": 2,
+    "intel": 49,
+    "reconCount": 0,
+    "waited": false,
+    "status": "OPEN"
+   },
+   {
+    "id": "M0007",
+    "defId": "DOM_COMMERCE_03",
+    "defVersion": 1,
+    "theme": "domestic",
+    "variant": "ONE",
+    "spawnSeason": 0,
+    "expireSeason": 2,
+    "intel": 48,
+    "reconCount": 0,
+    "waited": false,
+    "status": "OPEN"
+   },
+   {
+    "id": "M0008",
+    "defId": "DOM_GRANARY_AUDIT",
+    "defVersion": 1,
+    "theme": "domestic",
+    "variant": "STRICT",
+    "spawnSeason": 0,
+    "expireSeason": 2,
+    "intel": 40,
+    "reconCount": 0,
+    "waited": false,
+    "status": "OPEN"
+   },
+   {
+    "id": "M0009",
+    "defId": "DIP_GRAIN_LOAN",
+    "defVersion": 1,
+    "theme": "diplomacy",
+    "variant": "PAY_IN_GOLD",
+    "spawnSeason": 0,
+    "expireSeason": 2,
+    "intel": 33,
+    "reconCount": 0,
+    "waited": false,
+    "status": "OPEN"
+   },
+   {
+    "id": "M0010",
+    "defId": "EXP_EASY_02",
+    "defVersion": 1,
+    "theme": "expedition",
+    "variant": "ONE",
+    "spawnSeason": 0,
+    "expireSeason": 2,
+    "intel": 36,
+    "reconCount": 0,
+    "waited": false,
+    "status": "OPEN"
+   },
+   {
+    "id": "M0011",
+    "defId": "DIP_TRADE_ENVOY",
+    "defVersion": 1,
+    "theme": "diplomacy",
+    "variant": "HAGGLE",
+    "spawnSeason": 0,
+    "expireSeason": 2,
+    "intel": 34,
+    "reconCount": 0,
+    "waited": false,
+    "status": "OPEN"
+   },
+   {
+    "id": "M0012",
+    "defId": "EXP_EASY_04",
+    "defVersion": 1,
+    "theme": "expedition",
+    "variant": "ONE",
+    "spawnSeason": 0,
+    "expireSeason": 2,
+    "intel": 51,
+    "reconCount": 0,
+    "waited": false,
+    "status": "OPEN"
+   }
+  ],
+  "history": [],
+  "flags": {},
+  "pending": [],
+  "generalStates": {},
+  "unlocks": []
+ },
+ "sortiePresets": {},
+ "itemMeta": {
+  "v": 1,
+  "periodic": {
+   "academy_admission_season": 2
+  },
+  "ledger": [
+   {
+    "itemId": "ITEM_BAMBOO_SLIP",
+    "holder": {
+     "kind": "household",
+     "id": "home"
+    },
+    "delta": 1,
+    "reason": "REWARD",
+    "overflowAmount": 0,
+    "seq": 1
+   },
+   {
+    "itemId": "ITEM_ADMISSION_TOKEN",
+    "holder": {
+     "kind": "household",
+     "id": "home"
+    },
+    "delta": 1,
+    "reason": "SEASON",
+    "overflowAmount": 0,
+    "seq": 2
+   },
+   {
+    "itemId": "ITEM_GOOD_FISHING",
+    "holder": {
+     "kind": "general",
+     "id": "zhao-yun"
+    },
+    "delta": 1,
+    "reason": "REWARD",
+    "overflowAmount": 0,
+    "seq": 3
+   },
+   {
+    "itemId": "ITEM_GOOD_SMITHING",
+    "holder": {
+     "kind": "general",
+     "id": "huang-yue-ying"
+    },
+    "delta": 1,
+    "reason": "REWARD",
+    "overflowAmount": 0,
+    "seq": 4
+   },
+   {
+    "itemId": "ITEM_GOOD_COOKING_BREW",
+    "holder": {
+     "kind": "general",
+     "id": "guo-jia"
+    },
+    "delta": 1,
+    "reason": "REWARD",
+    "overflowAmount": 0,
+    "seq": 5
+   },
+   {
+    "itemId": "ITEM_GOOD_MUSIC_TEA",
+    "holder": {
+     "kind": "general",
+     "id": "cai-yan"
+    },
+    "delta": 1,
+    "reason": "REWARD",
+    "overflowAmount": 0,
+    "seq": 6
+   },
+   {
+    "itemId": "ITEM_GOOD_CHESS_ART",
+    "holder": {
+     "kind": "general",
+     "id": "lu-su"
+    },
+    "delta": 1,
+    "reason": "REWARD",
+    "overflowAmount": 0,
+    "seq": 7
+   },
+   {
+    "itemId": "ITEM_GOOD_ARCHERY",
+    "holder": {
+     "kind": "general",
+     "id": "sun-shang-xiang"
+    },
+    "delta": 1,
+    "reason": "REWARD",
+    "overflowAmount": 0,
+    "seq": 8
+   },
+   {
+    "itemId": "ITEM_ADMISSION_TOKEN",
+    "holder": {
+     "kind": "household",
+     "id": "home"
+    },
+    "delta": 1,
+    "reason": "SEASON",
+    "overflowAmount": 0,
+    "seq": 9
+   },
+   {
+    "itemId": "ITEM_GOOD_FISHING",
+    "holder": {
+     "kind": "general",
+     "id": "zhao-yun"
+    },
+    "delta": 1,
+    "reason": "REWARD",
+    "overflowAmount": 0,
+    "seq": 10
+   },
+   {
+    "itemId": "ITEM_GOOD_SMITHING",
+    "holder": {
+     "kind": "general",
+     "id": "huang-yue-ying"
+    },
+    "delta": 1,
+    "reason": "REWARD",
+    "overflowAmount": 0,
+    "seq": 11
+   },
+   {
+    "itemId": "ITEM_GOOD_COOKING_BREW",
+    "holder": {
+     "kind": "general",
+     "id": "guo-jia"
+    },
+    "delta": 1,
+    "reason": "REWARD",
+    "overflowAmount": 0,
+    "seq": 12
+   },
+   {
+    "itemId": "ITEM_GOOD_MUSIC_TEA",
+    "holder": {
+     "kind": "general",
+     "id": "cai-yan"
+    },
+    "delta": 1,
+    "reason": "REWARD",
+    "overflowAmount": 0,
+    "seq": 13
+   },
+   {
+    "itemId": "ITEM_GOOD_CHESS_ART",
+    "holder": {
+     "kind": "general",
+     "id": "lu-su"
+    },
+    "delta": 1,
+    "reason": "REWARD",
+    "overflowAmount": 0,
+    "seq": 14
+   },
+   {
+    "itemId": "ITEM_GOOD_ARCHERY",
+    "holder": {
+     "kind": "general",
+     "id": "sun-shang-xiang"
+    },
+    "delta": 1,
+    "reason": "REWARD",
+    "overflowAmount": 0,
+    "seq": 15
+   }
+  ],
+  "seq": 15
+ },
+ "rewardMeta": {
+  "v": 1,
+  "seq": 2,
+  "rng": null,
+  "pity": {},
+  "grants": [
+   {
+    "key": "year1Goal:y1_meet_youths",
+    "kind": "bundle",
+    "refId": "BUNDLE_Y1_GOAL_MEET_YOUTHS",
+    "result": {
+     "grantId": "gr_1",
+     "grantKey": "year1Goal:y1_meet_youths",
+     "kind": "bundle",
+     "refId": "BUNDLE_Y1_GOAL_MEET_YOUTHS",
+     "plan": [
+      {
+       "entryId": "BUNDLE_Y1_GOAL_MEET_YOUTHS#0",
+       "tier": "reward",
+       "effect": {
+        "kind": "currency",
+        "id": "silver",
+        "amount": 40
+       },
+       "applied": {
+        "kind": "currency",
+        "id": "silver",
+        "amount": 40
+       },
+       "trace": []
+      }
+     ],
+     "settled": true,
+     "overflow": [],
+     "presentation": {
+      "type": "instant",
+      "args": {},
+      "skippable": true
+     },
+     "pity": null,
+     "replayed": false
+    }
+   },
+   {
+    "key": "firstYearMoment:spring",
+    "kind": "bundle",
+    "refId": "BUNDLE_Y1_MOMENT_SPRING",
+    "result": {
+     "grantId": "gr_2",
+     "grantKey": "firstYearMoment:spring",
+     "kind": "bundle",
+     "refId": "BUNDLE_Y1_MOMENT_SPRING",
+     "plan": [
+      {
+       "entryId": "BUNDLE_Y1_MOMENT_SPRING#0",
+       "tier": "reward",
+       "effect": {
+        "kind": "currency",
+        "id": "silver",
+        "amount": 20
+       },
+       "applied": {
+        "kind": "currency",
+        "id": "silver",
+        "amount": 20
+       },
+       "trace": []
+      }
+     ],
+     "settled": true,
+     "overflow": [],
+     "presentation": {
+      "type": "instant",
+      "args": {},
+      "skippable": true
+     },
+     "pity": null,
+     "replayed": false
+    }
+   }
+  ]
+ },
+ "seasonDigest": [
+  {
+   "id": "chronicle-1",
+   "season": 1,
+   "kind": "chronicle",
+   "args": [
+    "董卓挾天子據守洛陽，西涼鐵騎橫行京畿，朝中大臣敢怒不敢言。",
+    "",
+    ""
+   ],
+   "read": false
+  },
+  {
+   "id": "report-1",
+   "season": 1,
+   "kind": "report",
+   "args": [
+    "第 1 年 2 季",
+    "人口與民心\n人口：80,000 → 80,840（+840）\n民心：60 → 61（+1）\n本季行動\n軍師回報：情報 +15\n趙雲：「喊到嗓子發啞」口令喊了一上午，新兵是學會了，自己的喉嚨也快下班了。\n黃月英：「榫卯嚴絲合縫」不用一顆釘子就扣得牢牢的，輕拍一下木面，聲音清脆又紮實。\n郭嘉：「答案模稜兩可」說好是謹慎吉、說壞是小心凶，客人聽完一臉若有所思離去。"
+   ],
+   "read": false
+  },
+  {
+   "id": "news-1",
+   "season": 1,
+   "kind": "news",
+   "args": [
+    "第 1 年 1 季",
+    "市集賣油紙傘的小哥笑開懷，一場春雨抵得上平日三天。\n醫館門可羅雀，大夫閒到開始數藥材\n城門口的野狗今天特別安靜，大概也在放假"
+   ],
+   "read": false
+  },
+  {
+   "id": "chronicle-2",
+   "season": 2,
+   "kind": "chronicle",
+   "args": [
+    "呂布據守下邳，赤兔嘶風，四方諸侯聞之皆心生忌憚。",
+    "",
+    ""
+   ],
+   "read": false
+  },
+  {
+   "id": "report-2",
+   "season": 2,
+   "kind": "report",
+   "args": [
+    "第 1 年 3 季",
+    "人口與民心\n人口：80,840 → 81,729（+889）\n民心：61 → 62（+1）\n本季行動\n軍師回報：情報 +15\n趙雲：「喊到嗓子發啞」口令喊了一上午，新兵是學會了，自己的喉嚨也快下班了。\n黃月英：「刨花捲滿袖口」板子磨平了，桌面也乾淨了，只有衣領裡偷偷藏著幾捲木屑。\n郭嘉：「天候說得超準」隨口算出明日午後有陣雨，大家收好晾衣，果真沒淋濕一件。"
+   ],
+   "read": false
+  },
+  {
+   "id": "news-2",
+   "season": 2,
+   "kind": "news",
+   "args": [
+    "第 1 年 2 季",
+    "午後暑氣逼人，老槐樹下賣涼粉的粗碗瞬間被搶空。\n本季風平浪靜，據說連鵝都睡得特別香\n本季沒有大事，只有小事，而且都不方便上報"
+   ],
+   "read": false
+  }
+ ],
+ "familyState": {
+  "v": 1,
+  "members": [],
+  "branches": [],
+  "silver": 850
+ },
+ "firstMeetGeneralIds": [
+  "zhao-yun",
+  "street:zhao-yun",
+  "huang-yue-ying",
+  "street:huang-yue-ying",
+  "guo-jia",
+  "street:guo-jia",
+  "cai-yan",
+  "street:cai-yan",
+  "lu-su",
+  "street:lu-su",
+  "sun-shang-xiang",
+  "street:sun-shang-xiang"
+ ],
+ "annualRanking": {
+  "ledger": {
+   "year": 1,
+   "metrics": {},
+   "highlights": {},
+   "snapshots": {}
+  },
+  "previousYearRanks": {},
+  "salaryClaimedYears": [],
+  "quarterlySalaryClaims": {}
+ },
+ "friendships": {
+  "zhao-yun": 10,
+  "huang-yue-ying": 10,
+  "guo-jia": 10,
+  "cai-yan": 10,
+  "lu-su": 10,
+  "sun-shang-xiang": 10
+ }
+}
