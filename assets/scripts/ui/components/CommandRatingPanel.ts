@@ -182,7 +182,8 @@ export function createCommandRatingView(popupHost: (from: Node) => Node, onPick:
             parts = [...buttons, holder];
         };
         popup = mountUiPopup(popupHost(from), {
-            key: 'sortie.commandRating', size: 'full', close: { corner: true, mask: false },
+            // 返回一律在右上：右上的 × 即返回，不要左下的返回鈕（共用 kit 不動）
+            key: 'sortie.commandRating', size: 'full', close: { corner: true, mask: false }, back: false,
             title: { key: 'ui.command_rating.title', zhTW: '{0}的統兵評價', args: [model.name] },
         }, (event) => {
             if (event.type === 'relayout') draw();
