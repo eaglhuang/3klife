@@ -12,6 +12,7 @@ const WHEEL_EVENT = 'mouse-wheel';
 
 /**
  * 補齊測試用 cc 替身缺的方法（只在測試內打補丁，不改 stub 檔）。
+ * 節點方法一律換成本檔的版本：整套跑時別的測試可能已補過同名方法，行為不同。
  * 每個案例前打補丁、結束後還原：原本有值就還原原值，原本不存在就 delete（不污染後面的測試）。
  * 回傳還原函式。
  */
@@ -28,18 +29,18 @@ function patchStub(): () => void {
     const putIfMissing = (target: Fake, key: string, value: unknown): void => {
         if (!target[key]) put(target, key, value);
     };
-    if (!Node.EventType.MOUSE_WHEEL) putIfMissing(Node.EventType, 'MOUSE_WHEEL', WHEEL_EVENT);
+    put(Node.EventType, 'MOUSE_WHEEL', WHEEL_EVENT);
     if (!Node.EventType.TOUCH_MOVE) putIfMissing(Node.EventType, 'TOUCH_MOVE', 'touch-move');
-    putIfMissing(Node.prototype, 'setPosition', function setPosition(this: Fake, x: number, y: number) {
+    put(Node.prototype, 'setPosition', function setPosition(this: Fake, x: number, y: number) {
         this.pos = [x, y];
         this.position = { x, y, z: 0 };
     });
-    putIfMissing(Node.prototype, 'emit', function emit(this: Fake, name: string, payload?: unknown) {
+    put(Node.prototype, 'emit', function emit(this: Fake, name: string, payload?: unknown) {
         const list = (this._events as Map<string, Array<{ handler: Fake; target: unknown }>>).get(name) ?? [];
         for (const item of list.slice()) item.handler.call(item.target ?? this, payload);
     });
-    putIfMissing(Node.prototype, 'addChild', function addChild(this: Fake, n: Fake) { n.parent = this; this.children.push(n); });
-    putIfMissing(Node.prototype, 'destroy', function destroy(this: Fake) {
+    put(Node.prototype, 'addChild', function addChild(this: Fake, n: Fake) { n.parent = this; this.children.push(n); });
+    put(Node.prototype, 'destroy', function destroy(this: Fake) {
         const p = this.parent as Fake | null;
         if (p) p.children = p.children.filter((c: Fake) => c !== this);
         this.parent = null;
@@ -51,8 +52,8 @@ function patchStub(): () => void {
     if (cc.Sprite && !cc.Sprite.SizeMode) putIfMissing(cc.Sprite, 'SizeMode', { CUSTOM: 0 });
     if (cc.Mask && !cc.Mask.Type) putIfMissing(cc.Mask, 'Type', { GRAPHICS_RECT: 0 });
     const UiT = cc.UITransform as Fake;
-    putIfMissing(UiT.prototype, 'setAnchorPoint', function setAnchorPoint(this: Fake, x: number, y: number) { this.anchorX = x; this.anchorY = y; });
-    putIfMissing(Node.prototype, 'getChildByName', function getChildByName(this: Fake, name: string) {
+    put(UiT.prototype, 'setAnchorPoint', function setAnchorPoint(this: Fake, x: number, y: number) { this.anchorX = x; this.anchorY = y; });
+    put(Node.prototype, 'getChildByName', function getChildByName(this: Fake, name: string) {
         return this.children.find((c: Fake) => c.name === name) ?? null;
     });
     return () => { for (const u of undo.reverse()) u(); };
