@@ -1,0 +1,111 @@
+diff --git a/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts b/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts
+index 8bfd5b2e2..5ed74812d 100644
+--- a/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts
++++ b/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts
+@@ -34,6 +34,7 @@ import { UNNAMED_BLOODLINE, bloodlineDisplayName, playerFacingNote } from '../..
+ import { anyStatCapped, battleCapStarNote, innateStatOf, percentStatOf, powerStatDisplay, powerStatOf, type LayeredStatKey } from '../../core/systems/StatLayers';
+ import { FATE_LORE_FLAGS } from '../../core/config/FateLoreVisibility';
+ import { isLineBlockedFor } from '../../core/systems/AdultGate';
++import { CAREER_EP_MAX } from '../../core/systems/CareerEp';
+ 
+ /** 年齡加上器局巔峰曲線（培育武將才有，PROG-2-1822）；格子窄，只放曲線名 */
+ function ageWithPeakCurve(config: { age?: number }): string {
+@@ -50,6 +51,8 @@ export interface GeneralDetailOverviewData {
+     };
+     summary: {
+         epValue: string;
++        /** 功業列「功業 n / 100」（r52）：n 取名冊 ep 並夾到 CAREER_EP_MAX；沒有 ep 時為「EP 未定」 */
++        careerEpValue: string;
+         vitalityValue: string;
+     };
+     cards: {
+@@ -211,6 +214,7 @@ export const GENERAL_OVERVIEW_TEXT_ZH_TW: Readonly<Record<string, string>> = {
+     'ui.general.overview.personality.default': '豪烈直進 / 正面破敵',
+     'ui.general.overview.ep.epRating': 'EP 評級 {0}',
+     'ui.general.overview.ep.unknown': 'EP 未定',
++    'ui.general.overview.career.ep': '功業 {0} / {1}',
+     'ui.general.overview.vitality.unknown': '命力未定',
+     'ui.general.overview.modeBadge': '血脈總覽',
+     'ui.general.overview.coreStatsTitle': '核心屬性',
+@@ -333,6 +337,9 @@ export function buildGeneralDetailOverview(config: GeneralConfig, femaleSource:
+             epValue: config.ep !== undefined
+                 ? `${config.ep}${config.epRating ? ` / ${config.epRating}` : ''}`
+                 : ovText('ui.general.overview.ep.unknown'),
++            careerEpValue: config.ep !== undefined
++                ? ovText('ui.general.overview.career.ep', Math.max(0, Math.min(CAREER_EP_MAX, config.ep)), CAREER_EP_MAX)
++                : ovText('ui.general.overview.ep.unknown'),
+             vitalityValue: config.vitality !== undefined && config.maxVitality !== undefined
+                 ? `${config.vitality} / ${config.maxVitality}`
+                 : ovText('ui.general.overview.vitality.unknown'),
+diff --git a/i18n-requests/PROG-r52-career-ep-detail.json b/i18n-requests/PROG-r52-career-ep-detail.json
+new file mode 100644
+index 000000000..aca7b3e68
+--- /dev/null
++++ b/i18n-requests/PROG-r52-career-ep-detail.json
+@@ -0,0 +1,12 @@
++{
++  "task": "PROG-r52-career-ep-detail",
++  "requests": [
++    {
++      "key": "ui.general.overview.career.ep",
++      "zhTW": "功業 {0} / {1}",
++      "screen": "general-detail-overview",
++      "maxWidth": 16,
++      "note": "武將詳情總覽的功業列；{0} 為名冊 ep（夾到 0~100），{1} 為上限 100。只顯示既有 ep，不改寫入。"
++    }
++  ]
++}
+diff --git a/tests/GeneralCareerEpDetail.test.ts b/tests/GeneralCareerEpDetail.test.ts
+new file mode 100644
+index 000000000..f5864835d
+--- /dev/null
++++ b/tests/GeneralCareerEpDetail.test.ts
+@@ -0,0 +1,48 @@
++/**
++ * GeneralCareerEpDetail.test.ts — 武將詳情總覽顯示「功業 n / 100」（r52）
++ *
++ * 鎖住：n 取名冊 ep（不改來源）；超過 CAREER_EP_MAX 時夾到 100；沒有 ep 時顯示「未定」而非功業數字。
++ */
++import { assert, TestSuite } from './TestRunner';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { CAREER_EP_MAX } from '../assets/scripts/core/systems/CareerEp';
++import { buildGeneralDetailOverview } from '../assets/scripts/ui/components/GeneralDetailOverviewMapper';
++
++function general(fields: Record<string, unknown>): GeneralConfig {
++    return { id: 'g', name: '測試', faction: 'shu', role: 'Combat', ...fields } as unknown as GeneralConfig;
++}
++
++export function createGeneralCareerEpDetailSuite(): TestSuite {
++    const suite = new TestSuite('GeneralCareerEpDetail (r52 功業 n / 100)');
++
++    suite.test('上限常數為 100', () => {
++        assert.equals(100, CAREER_EP_MAX);
++    });
++
++    suite.test('功業列顯示名冊 ep，格式為「功業 n / 100」', () => {
++        const overview = buildGeneralDetailOverview(general({ ep: 37, epRating: 'C' }));
++        assert.equals('功業 37 / 100', overview.summary.careerEpValue);
++    });
++
++    suite.test('ep 超過上限時夾到 100', () => {
++        const overview = buildGeneralDetailOverview(general({ ep: 150 }));
++        assert.equals('功業 100 / 100', overview.summary.careerEpValue);
++    });
++
++    suite.test('ep 為 0 時顯示 0', () => {
++        const overview = buildGeneralDetailOverview(general({ ep: 0 }));
++        assert.equals('功業 0 / 100', overview.summary.careerEpValue);
++    });
++
++    suite.test('沒有 ep 時不顯示功業數字', () => {
++        const overview = buildGeneralDetailOverview(general({}));
++        assert.isTrue(!overview.summary.careerEpValue.includes('功業'), '沒有 ep 不可顯示功業');
++    });
++
++    suite.test('既有 epValue 不變（不改來源與舊顯示）', () => {
++        const overview = buildGeneralDetailOverview(general({ ep: 37, epRating: 'C' }));
++        assert.equals('37 / C', overview.summary.epValue);
++    });
++
++    return suite;
++}
