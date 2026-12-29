@@ -1,0 +1,171 @@
+diff --git a/i18n-requests/1229-b-siege-lost-ally.translations.json b/i18n-requests/1229-b-siege-lost-ally.translations.json
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/i18n-requests/1229-b-siege-lost-ally.translations.json
+@@ -0,0 +1,15 @@
++{
++  "task": "丟城作廢待命盟軍（r45）",
++  "note": "丟城作廢待命盟軍（r45）",
++  "translations": {
++    "zh-CN": {
++      "ui.siege.ally_dropped_report": "丢了城，答应来援的{0}（{1}）已撤回，这场不再出兵"
++    },
++    "en": {
++      "ui.siege.ally_dropped_report": "City lost: {0} ({1}) stands down, no aid."
++    },
++    "ja": {
++      "ui.siege.ally_dropped_report": "城を失ったため、援軍を約束していた{0}（{1}）は撤回され、この戦いへの出兵はない"
++    }
++  }
++}
+diff --git a/i18n-requests/PROG-r45-city-upgrade.translations.json b/i18n-requests/PROG-r45-city-upgrade.translations.json
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/i18n-requests/PROG-r45-city-upgrade.translations.json
+@@ -0,0 +1,24 @@
++{
++  "task": "PROG-r45-city-upgrade",
++  "note": "PROG-r45-city-upgrade",
++  "translations": {
++    "zh-CN": {
++      "ui.lobby.toast.city_upgrade_exp_r45": "城市经验还不够，还不能升级",
++      "ui.lobby.toast.city_upgrade_item_r45": "产业值还不够，还不能升级",
++      "ui.lobby.toast.city_upgrade_large_type_r45": "这座大城还没选定发展类型，暂时不能升级",
++      "ui.lobby.toast.city_upgrade_not_player_r45": "这座城已不在你手上，不能升级"
++    },
++    "en": {
++      "ui.lobby.toast.city_upgrade_exp_r45": "Not enough city XP yet; can't upgrade.",
++      "ui.lobby.toast.city_upgrade_item_r45": "Not enough industry yet; can't upgrade.",
++      "ui.lobby.toast.city_upgrade_large_type_r45": "This major city has no development type yet; can't upgrade.",
++      "ui.lobby.toast.city_upgrade_not_player_r45": "This city is no longer yours; can't upgrade."
++    },
++    "ja": {
++      "ui.lobby.toast.city_upgrade_exp_r45": "城の経験値がまだ足りず、強化できません",
++      "ui.lobby.toast.city_upgrade_item_r45": "産業値がまだ足りず、強化できません",
++      "ui.lobby.toast.city_upgrade_large_type_r45": "この大城はまだ発展の方向が決まっておらず、今は強化できません",
++      "ui.lobby.toast.city_upgrade_not_player_r45": "この城はもうあなたのものではないため、強化できません"
++    }
++  }
++}
+diff --git a/i18n-requests/PROG-r45-life-wish.translations.json b/i18n-requests/PROG-r45-life-wish.translations.json
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/i18n-requests/PROG-r45-life-wish.translations.json
+@@ -0,0 +1,18 @@
++{
++  "task": "PROG-r45-life-wish",
++  "note": "PROG-r45-life-wish",
++  "translations": {
++    "zh-CN": {
++      "life.wish.already_claimed_r45": "这位武将的心愿已经领过了。",
++      "life.wish.not_done_r45": "心愿条件还没达成，先把它完成再来领。"
++    },
++    "en": {
++      "life.wish.already_claimed_r45": "This officer's wish is already claimed.",
++      "life.wish.not_done_r45": "Wish condition not met yet. Complete it first."
++    },
++    "ja": {
++      "life.wish.already_claimed_r45": "この武将の心願は、すでに受け取り済みです。",
++      "life.wish.not_done_r45": "心願の条件がまだ満たされていません。先に達成してから受け取ってください。"
++    }
++  }
++}
+diff --git a/i18n-requests/PROG-r47-bond-spouse.translations.json b/i18n-requests/PROG-r47-bond-spouse.translations.json
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/i18n-requests/PROG-r47-bond-spouse.translations.json
+@@ -0,0 +1,15 @@
++{
++  "task": "PROG-r47-bond-spouse",
++  "note": "PROG-r47-bond-spouse",
++  "translations": {
++    "zh-CN": {
++      "ui.bonding.proposal.result.enrollAffinity_r47": "{0}点头了，但好感还不够，暂时不能纳入家眷"
++    },
++    "en": {
++      "ui.bonding.proposal.result.enrollAffinity_r47": "{0} agreed; affinity low."
++    },
++    "ja": {
++      "ui.bonding.proposal.result.enrollAffinity_r47": "{0}は承諾したが、好感度が足りず、今は家族に迎えられない"
++    }
++  }
++}
+diff --git a/i18n-requests/PROG-r47-governor-upgrade.translations.json b/i18n-requests/PROG-r47-governor-upgrade.translations.json
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/i18n-requests/PROG-r47-governor-upgrade.translations.json
+@@ -0,0 +1,21 @@
++{
++  "task": "PROG-r47-governor-upgrade",
++  "note": "PROG-r47-governor-upgrade",
++  "translations": {
++    "zh-CN": {
++      "ui.governor.upgrade.reject_max_level_r47": "已达最高等级",
++      "ui.governor.upgrade.reject_pending_r47": "已有待生效的升级",
++      "ui.governor.upgrade.reject_gold_r47": "黄金不足"
++    },
++    "en": {
++      "ui.governor.upgrade.reject_max_level_r47": "Max level",
++      "ui.governor.upgrade.reject_pending_r47": "Upgrade queued",
++      "ui.governor.upgrade.reject_gold_r47": "No gold"
++    },
++    "ja": {
++      "ui.governor.upgrade.reject_max_level_r47": "最高レベルに達しています",
++      "ui.governor.upgrade.reject_pending_r47": "強化はすでに予約されています",
++      "ui.governor.upgrade.reject_gold_r47": "金が不足"
++    }
++  }
++}
+diff --git a/i18n-requests/captive-same-id-notice-r45.translations.json b/i18n-requests/captive-same-id-notice-r45.translations.json
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/i18n-requests/captive-same-id-notice-r45.translations.json
+@@ -0,0 +1,18 @@
++{
++  "task": "captive-same-id-notice-r45",
++  "note": "captive-same-id-notice-r45",
++  "translations": {
++    "zh-CN": {
++      "prisoner.twin.alive": "此人已在你的名册中，不补偿。",
++      "prisoner.twin.dead": "此人已在你的名册中，且已阵亡，不补偿。"
++    },
++    "en": {
++      "prisoner.twin.alive": "Dupe; no pay",
++      "prisoner.twin.dead": "Dupe, fallen; no pay"
++    },
++    "ja": {
++      "prisoner.twin.alive": "この人物はすでに名簿にいるため、補償はありません。",
++      "prisoner.twin.dead": "この人物はすでに名簿にあり、しかも戦死済みのため、補償はありません。"
++    }
++  }
++}
+diff --git a/i18n-requests/prison-release-r45.translations.json b/i18n-requests/prison-release-r45.translations.json
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/i18n-requests/prison-release-r45.translations.json
+@@ -0,0 +1,18 @@
++{
++  "task": "prison-release-r45",
++  "note": "prison-release-r45",
++  "translations": {
++    "zh-CN": {
++      "prison.releaseLine.withNation": "主公义释 {0}，{1} 闻讯，对主公多了几分好感。",
++      "prison.releaseLine.plain": "主公义释 {0}，此恩必报！"
++    },
++    "en": {
++      "prison.releaseLine.withNation": "Lord freed {0}; {1} approves.",
++      "prison.releaseLine.plain": "{0}: I'll repay!"
++    },
++    "ja": {
++      "prison.releaseLine.withNation": "主君が{0}をお許しになった。{1}はその知らせを聞き、主君への好感が少し増した。",
++      "prison.releaseLine.plain": "主君が{0}をお許しくださった。このご恩は必ず返します！"
++    }
++  }
++}
