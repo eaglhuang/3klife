@@ -1,9 +1,22 @@
+diff --git a/tests/GovernorHallController.test.ts b/tests/GovernorHallController.test.ts
+index 7e4fde584..e99ddd3ba 100644
+--- a/tests/GovernorHallController.test.ts
++++ b/tests/GovernorHallController.test.ts
+@@ -127,7 +127,7 @@ export function createGovernorHallControllerSuite(): TestSuite {
+         }).getFlowView();
+         assert.equals('去內政牆接商業任務', flow.texts.govGoldHint);
+         assert.isTrue(flow.actives.govGoldHint);
+-        assert.equals('ui.governor.goldHint', keys[0]);
++        assert.isTrue(keys.includes('ui.governor.goldHint'));
+     });
+ 
+     suite.test('黃金基礎值為 0 且沒注入 t 時退回 zh-TW 預設文字', () => {
 diff --git a/tests/TerritoryUpgradeFailureHint.test.ts b/tests/TerritoryUpgradeFailureHint.test.ts
 new file mode 100644
-index 000000000..de6622e29
+index 000000000..c4809ca10
 --- /dev/null
 +++ b/tests/TerritoryUpgradeFailureHint.test.ts
-@@ -0,0 +1,65 @@
+@@ -0,0 +1,118 @@
 +// @spec-source → 領地治理系統.md；太守府升級（GOV-08，PROG-2-12441）；r46-e2
 +/**
 + * TerritoryUpgradeFailureHint.test.ts — 太守府升級下單被拒（ok:false）時，大廳要給一句提示，不靜默。
@@ -12,6 +25,11 @@ index 000000000..de6622e29
 + */
 +import { assert, TestSuite } from './TestRunner';
 +import { territoryUpgradeOf } from '../assets/scripts/ui/scenes/lobby/LobbyRivalUpgrade';
++import { GovernorHallController, UPGRADE_REJECT_KEY, UPGRADE_REJECT_TEXT } from '../assets/scripts/ui/core/GovernorHallController';
++import * as fs from 'fs';
++import * as path from 'path';
++
++const readJson = (rel: string): Record<string, string> => JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', rel), 'utf8'));
 +
 +type Reject = 'insufficient-gold' | 'insufficient-food' | 'max-level' | 'upgrade-pending';
 +
@@ -65,6 +83,54 @@ index 000000000..de6622e29
 +        const toasts: string[] = [];
 +        assert.isFalse(territoryUpgradeOf(session as never, () => true, (m) => toasts.push(m)));
 +        assert.equals(0, toasts.length);
++    });
++
++    suite.test('r47：四種原因各有鍵，鍵對應正確；zhTW 與原文逐字相同', () => {
++        const zh = { ...readJson('assets/resources/i18n/zh-TW.json') };
++        const reqFile = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'i18n-requests/PROG-r47-governor-upgrade.json'), 'utf8')) as { requests: Array<{ key: string; zhTW: string }> };
++        const req: Record<string, string> = Object.fromEntries(reqFile.requests.map((r) => [r.key, r.zhTW]));
++        const expected: Record<Reject, string> = {
++            'max-level': 'ui.governor.upgrade.reject_max_level_r47',
++            'upgrade-pending': 'ui.governor.upgrade.reject_pending_r47',
++            'insufficient-food': 'toast.no_grain',
++            'insufficient-gold': 'prisonerDisposal.blocked.gold',
++        };
++        for (const reason of Object.keys(expected) as Reject[]) {
++            assert.equals(expected[reason], UPGRADE_REJECT_KEY[reason], `鍵 ${reason}`);
++            const source = zh[expected[reason]] ?? req[expected[reason]];
++            assert.equals(UPGRADE_REJECT_TEXT[reason], source, `zhTW 原文 ${reason}`);
++        }
++    });
++
++    suite.test('r47：下單被拒時走 i18n（傳入的 tr 收到鍵與原文）', () => {
++        const { session } = fakeSession({ ok: false, reason: 'max-level' });
++        const calls: Array<[string, string]> = [];
++        const toasts: string[] = [];
++        const tr = (key: string, zh: string) => { calls.push([key, zh]); return zh; };
++        assert.isFalse(territoryUpgradeOf(session as never, () => true, (m) => toasts.push(m), tr));
++        assert.equals(JSON.stringify([['ui.governor.upgrade.reject_max_level_r47', '已達最高等級']]), JSON.stringify(calls));
++        assert.equals('已達最高等級', toasts.join('|'));
++    });
++
++    suite.test('r47：太守府按鈕文字走 deps.t；查不到鍵時退回原文', () => {
++        const info = (reason: Reject) => ({
++            level: 1, maxSlots: 2, pendingLevel: null,
++            plan: { ok: false as const, reason, targetLevel: 2, cost: { gold: 1, food: 1 } },
++        });
++        const asked: string[] = [];
++        const ctrlWithKeys = new GovernorHallController({
++            snapshot: (() => ({})) as never,
++            territory: () => info('max-level'),
++            t: (key: string) => { asked.push(key); return key === 'ui.governor.upgrade.reject_max_level_r47' ? '已達頂級' : key; },
++        });
++        assert.equals('已達頂級', ctrlWithKeys.territoryTexts().texts.btnUpgradeLabel);
++        assert.equals('ui.governor.upgrade.reject_max_level_r47', asked[0]);
++        const ctrlMissing = new GovernorHallController({
++            snapshot: (() => ({})) as never,
++            territory: () => info('upgrade-pending'),
++            t: (key: string) => key,
++        });
++        assert.equals('已有待生效的升級', ctrlMissing.territoryTexts().texts.btnUpgradeLabel);
 +    });
 +
 +    return suite;

@@ -1,8 +1,8 @@
 diff --git a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
-index 1c7bb730e..04e388dc4 100644
+index 1c7bb730e..b1d80da9f 100644
 --- a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
 +++ b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
-@@ -128,6 +128,18 @@ export function diplomacyHostOf(ctx: LobbyRivalContext, openCampaign: (nationId:
+@@ -128,6 +128,35 @@ export function diplomacyHostOf(ctx: LobbyRivalContext, openCampaign: (nationId:
      };
  }
  
@@ -12,21 +12,77 @@ index 1c7bb730e..04e388dc4 100644
 +    nationId: string,
 +    wallet: { gold: number; spend: (n: number) => void },
 +    announce: (message: string) => void = (message) => services().event.emit('SHOW_TOAST', { message, duration: 3 }),
++    tr: GiftTr = plainGiftTr,
 +): Promise<boolean> {
 +    const result = await session.sendRivalGiftWithLetter(nationId, wallet);
-+    if (!result.ok) announce(result.message);
++    if (!result.ok) announce(giftFailureText(result.message, tr));
 +    return result.ok;
++}
++
++/** 送禮失敗文案的翻譯函式（services().i18n.tr 形式；沒傳時只把 {0}{1} 填進 zhTW 原文） */
++type GiftTr = (key: string, zh: string, ...args: string[]) => string;
++const plainGiftTr: GiftTr = (_key, zh, ...args) => args.reduce((s, v, i) => s.split(`{${i}}`).join(v), zh);
++
++/** GameSession 只回字串，這裡依現行中文句型分到三類（＋沒錦囊）鍵；對不上就原文照說。 */
++export function giftFailureText(message: string, tr: GiftTr = plainGiftTr): string {
++    if (message === '沒有外交拜帖錦囊') return tr('ui.rival.ux.gift_no_letter_r47', '沒有外交拜帖錦囊');
++    const used = /^本季對 (.+) 已用過 (\d+) 次外交拜帖$/.exec(message);
++    if (used) return tr('ui.rival.ux.gift_letter_used_r47', '本季對 {0} 已用過 {1} 次外交拜帖', used[1], used[2]);
++    const refused = /^(.+) 視我方為宿敵，拒收禮物$/.exec(message);
++    if (refused) return tr('ui.rival.ux.gift_refused_r47', '{0} 視我方為宿敵，拒收禮物', refused[1]);
++    const gold = /^黃金不足，送禮需要 (\d+)$/.exec(message);
++    if (gold) return tr('ui.rival.ux.gift_gold_short_r47', '黃金不足，送禮需要 {0}', gold[1]);
++    return message;
 +}
 +
  function letterPortOf(ctx: LobbyRivalContext): NonNullable<DiplomacyDeps['letter']> {
      let sending = false;
      return {
-@@ -136,7 +148,7 @@ function letterPortOf(ctx: LobbyRivalContext): NonNullable<DiplomacyDeps['letter
+@@ -136,7 +165,7 @@ function letterPortOf(ctx: LobbyRivalContext): NonNullable<DiplomacyDeps['letter
              if (sending) return false;
              sending = true;
              try {
 -                return (await ctx.session().sendRivalGiftWithLetter(nationId, { gold: ctx.gold(), spend: (n) => { ctx.spendGold(n); } })).ok;
-+                return await sendLetterGiftHinted(ctx.session(), nationId, { gold: ctx.gold(), spend: (n) => { ctx.spendGold(n); } });
++                return await sendLetterGiftHinted(ctx.session(), nationId, { gold: ctx.gold(), spend: (n) => { ctx.spendGold(n); } }, undefined, (key, zh, ...args) => services().i18n.tr(key, zh, ...args));
              } finally {
                  sending = false;
              }
+diff --git a/i18n-requests/PROG-r47-rival-gift.json b/i18n-requests/PROG-r47-rival-gift.json
+new file mode 100644
+index 000000000..f45dfa4e2
+--- /dev/null
++++ b/i18n-requests/PROG-r47-rival-gift.json
+@@ -0,0 +1,33 @@
++{
++  "task": "PROG-r47-rival-gift",
++  "requests": [
++    {
++      "key": "ui.rival.ux.gift_no_letter_r47",
++      "zhTW": "沒有外交拜帖錦囊",
++      "screen": "lobby_rival",
++      "maxWidth": 14,
++      "note": "外交送禮附拜帖時，身上沒有外交拜帖錦囊的提示（SHOW_TOAST）。語氣平實，一句話。"
++    },
++    {
++      "key": "ui.rival.ux.gift_letter_used_r47",
++      "zhTW": "本季對 {0} 已用過 {1} 次外交拜帖",
++      "screen": "lobby_rival",
++      "maxWidth": 26,
++      "note": "本季對同一國的拜帖次數已用滿；{0}＝國名，{1}＝次數（2）。語氣平實。"
++    },
++    {
++      "key": "ui.rival.ux.gift_refused_r47",
++      "zhTW": "{0} 視我方為宿敵，拒收禮物",
++      "screen": "lobby_rival",
++      "maxWidth": 18,
++      "note": "對方邦交已到宿敵，拒收禮物；{0}＝國名。語氣平實。"
++    },
++    {
++      "key": "ui.rival.ux.gift_gold_short_r47",
++      "zhTW": "黃金不足，送禮需要 {0}",
++      "screen": "lobby_rival",
++      "maxWidth": 16,
++      "note": "黃金不夠送禮；{0}＝所需黃金（1000）。語氣平實。"
++    }
++  ]
++}

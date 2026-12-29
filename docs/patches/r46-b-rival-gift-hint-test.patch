@@ -1,9 +1,9 @@
 diff --git a/tests/RivalGiftFailureHint.test.ts b/tests/RivalGiftFailureHint.test.ts
 new file mode 100644
-index 000000000..ed697d29a
+index 000000000..da026118a
 --- /dev/null
 +++ b/tests/RivalGiftFailureHint.test.ts
-@@ -0,0 +1,56 @@
+@@ -0,0 +1,80 @@
 +/**
 + * RivalGiftFailureHint.test.ts — 外交附拜帖送禮失敗時，原因要說給玩家聽（R46-B）
 + */
@@ -56,6 +56,30 @@ index 000000000..ed697d29a
 +        const src = read('assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts');
 +        assert.isTrue(src.includes('return await sendLetterGiftHinted(ctx.session(), nationId'));
 +        assert.isTrue(src.includes("services().event.emit('SHOW_TOAST', { message, duration: 3 })"));
++    });
++
++    suite.test('r47：三種失敗原因各走一把鍵，參數帶名字與數字，zhTW 與現行中文逐字相同', async () => {
++        const req = JSON.parse(read('i18n-requests/PROG-r47-rival-gift.json')) as { requests: Array<{ key: string; zhTW: string }> };
++        const zhOf = Object.fromEntries(req.requests.map((r) => [r.key, r.zhTW]));
++        const cases: Array<[string, string, string[]]> = [
++            ['沒有外交拜帖錦囊', 'ui.rival.ux.gift_no_letter_r47', []],
++            ['本季對 魏 已用過 2 次外交拜帖', 'ui.rival.ux.gift_letter_used_r47', ['魏', '2']],
++            ['魏 視我方為宿敵，拒收禮物', 'ui.rival.ux.gift_refused_r47', ['魏']],
++            ['黃金不足，送禮需要 1000', 'ui.rival.ux.gift_gold_short_r47', ['1000']],
++        ];
++        for (const [message, key, args] of cases) {
++            const calls: string[] = [];
++            const tr = (k: string, zh: string, ...a: string[]) => { calls.push(`${k}|${a.join(',')}`); return a.reduce((s, v, i) => s.split(`{${i}}`).join(v), zh); };
++            const said: string[] = [];
++            await sendLetterGiftHinted(fakeSession({ ok: false, message }) as never, 'WEI', wallet, (m) => said.push(m), tr as never);
++            assert.equals(`${key}|${args.join(',')}`, calls[0], message);
++            assert.equals(message, said[0], `原文不變 ${message}`);
++            assert.isTrue(typeof zhOf[key] === 'string', `申請檔有鍵 ${key}`);
++        }
++        assert.equals('沒有外交拜帖錦囊', zhOf['ui.rival.ux.gift_no_letter_r47']);
++        assert.equals('本季對 {0} 已用過 {1} 次外交拜帖', zhOf['ui.rival.ux.gift_letter_used_r47']);
++        assert.equals('{0} 視我方為宿敵，拒收禮物', zhOf['ui.rival.ux.gift_refused_r47']);
++        assert.equals('黃金不足，送禮需要 {0}', zhOf['ui.rival.ux.gift_gold_short_r47']);
 +    });
 +
 +    return suite;
