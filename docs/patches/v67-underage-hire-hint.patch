@@ -32,6 +32,10 @@ diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/L
          return result.ok ? template.name : null;
      }
  
+diff --git a/i18n-requests/PROG-v67-minor-mercenary.json b/i18n-requests/PROG-v67-minor-mercenary.json
+new file mode 100644
+--- /dev/null
++++ b/i18n-requests/PROG-v67-minor-mercenary.json
 @@ -0,0 +1,12 @@
 +{
 +  "task": "PROG-v67-minor-mercenary",
@@ -45,7 +49,8 @@ diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/L
 +    }
 +  ]
 +}
- diff --git a/tests/MercenaryUnderageHint.test.ts b/tests/MercenaryUnderageHint.test.ts
++
+diff --git a/tests/MercenaryUnderageHint.test.ts b/tests/MercenaryUnderageHint.test.ts
 new file mode 100644
 --- /dev/null
 +++ b/tests/MercenaryUnderageHint.test.ts
