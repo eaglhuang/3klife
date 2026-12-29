@@ -1,0 +1,277 @@
+diff --git a/assets/scripts/ui/kit/UiPopup.ts b/assets/scripts/ui/kit/UiPopup.ts
+index b0ee37133..1210d0fbf 100644
+--- a/assets/scripts/ui/kit/UiPopup.ts
++++ b/assets/scripts/ui/kit/UiPopup.ts
+@@ -4,7 +4,7 @@
+  * 外框管底板、標題、關閉、返回、按鈕列、安全區、轉向重排；內容由畫面自己掛在 content。
+  * 按關閉只發事件，要不要關由畫面決定（呼叫 destroy）。
+  */
+-import { BlockInputEvents, Color, EventTouch, Graphics, Label, Node } from 'cc';
++import { BlockInputEvents, Color, Director, director, EventTouch, Graphics, Label, Node } from 'cc';
+ import { MaterialPlate } from '../components/MaterialPlate';
+ import { estimateTextWidth } from '../core/PremiumKitLogic';
+ import { currentScreenCssScale } from '../core/ReadableText';
+@@ -31,10 +31,45 @@ interface PopupExtra {
+     onDestroyed?: () => void;
+ }
+ const openPopups = new Map<string, UiPopupHandle>();
++/** 與 openPopups 同鍵：重新提到最前面（同鍵再開時用） */
++const openRaisers = new Map<string, () => void>();
+ 
+-/** 同鍵已開著時回傳原本那個，不會再開一層 */
++/**
++ * 教學框、系統層與提示條：彈窗永遠壓在它們之下（節點名）。
++ * RotationCover 同 kit/UiRotationCover.ts 的 ROTATION_COVER_NAME（不在此 import，避免拉進 LifeUiKit）；
++ * SaveReloadFailOverlay 是 ui/dev/SaveReloadFailOverlay.ts 的根節點名；SeasonPopupSkipButton 是季報上的跳過鈕，須在季報之上。
++ */
++const POPUP_UNDER_NODES: readonly string[] = [
++    'OnboardingTutorialHost', 'RotationCover', 'SaveReloadFailOverlay', 'ToastContainer', 'SeasonPopupSkipButton',
++];
++
++/** 把彈窗提到同父層最上層，再把上述節點移到彈窗之上（保留它們彼此的順序） */
++function raisePopup(parent: Node, root: Node): void {
++    if (!parent.isValid || !root.isValid || !root.active) return;
++    root.setSiblingIndex(parent.children.length - 1);
++    for (const child of [...parent.children]) {
++        if (child !== root && POPUP_UNDER_NODES.includes(child.name)) child.setSiblingIndex(parent.children.length - 1);
++    }
++}
++
++/** 只要還有「非彈窗、非必須壓在底下」的節點排在彈窗之上，就要再提一次（彈窗彼此不算，不然會互相搶來搶去） */
++function popupCovered(parent: Node, root: Node): boolean {
++    const list = parent.children;
++    for (let i = list.indexOf(root) + 1; i > 0 && i < list.length; i++) {
++        const child = list[i];
++        if (!child.name.startsWith('UiPopup:') && !POPUP_UNDER_NODES.includes(child.name)) return true;
++    }
++    return false;
++}
++
++/** 同鍵已開著時回傳原本那個（並重新提到最前面），不會再開一層 */
+ export function mountUiPopup(parent: Node, view: UiPopupView, onEvent: (event: UiPopupEvent) => void): UiPopupHandle {
+-    return openPopups.get(view.key) ?? mountPopup(parent, view, onEvent, { kind: 'popup' });
++    const open = openPopups.get(view.key);
++    if (open) {
++        openRaisers.get(view.key)?.();
++        return open;
++    }
++    return mountPopup(parent, view, onEvent, { kind: 'popup' });
+ }
+ 
+ function mountPopup(parent: Node, first: UiPopupView, onEvent: (event: UiPopupEvent) => void, extra: PopupExtra): UiPopupHandle {
+@@ -92,9 +127,19 @@ function mountPopup(parent: Node, first: UiPopupView, onEvent: (event: UiPopupEv
+         size = { width: l.content.w, height: l.content.h };
+         if (changed) emit({ type: 'relayout', ...size });
+     };
++    // 顯示中的彈窗一律壓在同父層的其他節點之上：之後才掛上或被提前的節點，會再把它提到最前面
++    const raise = (): void => raisePopup(parent, root);
++    const onChildAdded = (): void => { if (alive) raise(); };
++    // 提前（setSiblingIndex）不發事件：每幀檢查一次，有非彈窗節點壓上來就再提
++    const onFrame = (): void => { if (alive && root.isValid && root.active && popupCovered(parent, root)) raise(); };
++    parent.on(Node.EventType.CHILD_ADDED, onChildAdded, root);
++    director?.on?.(Director.EVENT_BEFORE_UPDATE, onFrame, root);
+     const destroy = uiLifetime(parent, root, layout, () => {
+         alive = false;
++        if (parent.isValid) parent.off(Node.EventType.CHILD_ADDED, onChildAdded, root);
++        director?.off?.(Director.EVENT_BEFORE_UPDATE, onFrame, root);
+         openPopups.delete(first.key);
++        openRaisers.delete(first.key);
+         for (const button of [...buttons, back]) button.destroy();
+         extra.onDestroyed?.();
+         leaveGate?.();
+@@ -105,11 +150,12 @@ function mountPopup(parent: Node, first: UiPopupView, onEvent: (event: UiPopupEv
+         contentSize: () => size,
+     };
+     openPopups.set(first.key, handle);
++    openRaisers.set(first.key, raise);
+     rebuildButtons();
+     layout();
+     leaveGate = uiOverlayGate.request(extra.kind, () => {
+         root.active = true;
+-        root.setSiblingIndex(parent.children.length - 1);
++        raise();
+         // 排隊期間可能轉過向
+         layout();
+     });
+diff --git a/tests/UiPopupStaysOnTop.test.ts b/tests/UiPopupStaysOnTop.test.ts
+new file mode 100644
+index 000000000..2c3603a3d
+--- /dev/null
++++ b/tests/UiPopupStaysOnTop.test.ts
+@@ -0,0 +1,176 @@
++/**
++ * UiPopupStaysOnTop.test.ts — 顯示中的 UiPopup 一律在同父層最上層（之後才掛上或被提前的大廳節點不能蓋住彈窗）。
++ * 教學框（OnboardingTutorialHost）與系統層（RotationCover、ToastContainer）例外：彈窗仍壓在它們之下。
++ */
++import type { UiPopupView } from '../assets/scripts/ui/kit/UiKitTypes';
++import { assert, TestSuite } from './TestRunner';
++
++type Loose = Record<string, any>;
++
++const CHILD_ADDED = 'child-added';
++
++/** 共用替身沒有真正的兄弟順序與子節點加入事件：只在這支測試裡補，跑完還原 */
++async function withTree(run: (cc: Loose) => void | Promise<void>): Promise<void> {
++    // eslint-disable-next-line @typescript-eslint/no-require-imports
++    const cc = require('cc') as Loose;
++    const undo: Array<() => void> = [];
++    const patch = (target: Loose, key: string, desc: PropertyDescriptor): void => {
++        const old = Object.getOwnPropertyDescriptor(target, key);
++        Object.defineProperty(target, key, { configurable: true, ...desc });
++        undo.push(() => { if (old) Object.defineProperty(target, key, old); else Reflect.deleteProperty(target, key); });
++    };
++    const method = (value: unknown): PropertyDescriptor => ({ value, writable: true });
++    const nothing = method(() => undefined);
++    const N = cc.Node.prototype as Loose;
++    if (cc.Node.EventType.CHILD_ADDED === undefined) patch(cc.Node.EventType as Loose, 'CHILD_ADDED', { value: CHILD_ADDED, writable: true });
++    patch(N, 'parent', {
++        get(this: Loose) { return this.__parent ?? null; },
++        set(this: Loose, next: Loose | null) {
++            const old = this.__parent as Loose | undefined;
++            if (old) old.children = old.children.filter((c: Loose) => c !== this);
++            this.__parent = next;
++            if (next) {
++                next.children.push(this);
++                next.emit(CHILD_ADDED, this);
++            }
++        },
++    });
++    patch(N, 'setSiblingIndex', method(function (this: Loose, index: number) {
++        const list = this.__parent.children as Loose[];
++        list.splice(list.indexOf(this), 1);
++        list.splice(index, 0, this);
++    }));
++    patch(N, 'getSiblingIndex', method(function (this: Loose) { return this.__parent.children.indexOf(this); }));
++    patch(N, 'setPosition', nothing);
++    patch(N, 'setScale', nothing);
++    patch(N, 'addChild', method(function (this: Loose, next: Loose) { next.parent = this; }));
++    patch(N, 'isValid', method(true));
++    patch(N, 'destroy', method(function (this: Loose) {
++        if (!this.isValid) return true;
++        this.isValid = false;
++        for (const c of [...this.children]) (c as Loose).destroy();
++        this.emit('node-destroyed');
++        this.parent = null;
++        return true;
++    }));
++    patch(cc.Color.prototype as Loose, 'fromHEX', method(function (this: object) { return this; }));
++    patch(cc.Graphics.prototype as Loose, 'clear', nothing);
++    patch(cc.Graphics.prototype as Loose, 'rect', nothing);
++    patch(cc.Graphics.prototype as Loose, 'fill', nothing);
++    patch(cc.Graphics.prototype as Loose, 'circle', nothing);
++    patch(cc.Graphics.prototype as Loose, 'stroke', nothing);
++    patch(cc.UITransform.prototype as Loose, 'setAnchorPoint', nothing);
++    try { await run(cc); } finally { undo.reverse().forEach((f) => f()); }
++}
++
++const popupView = (key: string): UiPopupView => ({ key, size: 'small', title: { literal: key }, close: { corner: true, mask: true } });
++
++/** 依名字找同父層的索引（找不到回 -1） */
++const indexOf = (parent: Loose, name: string): number => (parent.children as Loose[]).findIndex((c) => c.name === name);
++
++export function createUiPopupStaysOnTopSuite(): TestSuite {
++    const suite = new TestSuite('UiPopupStaysOnTop');
++
++    suite.test('彈窗開著後才掛上的大廳節點不能蓋住彈窗；彈窗仍可關閉', () => withTree((cc) => {
++        // eslint-disable-next-line @typescript-eslint/no-require-imports
++        const kit = require('../assets/scripts/ui/kit/UiPopup') as Loose;
++        const host = new cc.Node('LobbyHost');
++        host.addComponent(cc.UITransform).setContentSize(1080, 2338);
++        const popup = kit.mountUiPopup(host, popupView('ami_bag'), () => undefined);
++        const late = new cc.Node('LobbyHallScreen');
++        late.parent = host;
++        assert.isTrue(indexOf(host, popup.node.name) > indexOf(host, 'LobbyHallScreen'), '彈窗應在後掛的大廳節點之上');
++        popup.destroy();
++        assert.equals<number>(-1, indexOf(host, 'UiPopup:ami_bag'), '關閉後彈窗節點應移除');
++    }));
++
++    suite.test('後開的彈窗在上、先開的在下，兩者都在大廳節點之上', () => withTree((cc) => {
++        // eslint-disable-next-line @typescript-eslint/no-require-imports
++        const kit = require('../assets/scripts/ui/kit/UiPopup') as Loose;
++        const host = new cc.Node('LobbyHost');
++        host.addComponent(cc.UITransform).setContentSize(1080, 2338);
++        const first = kit.mountUiPopup(host, popupView('season_report'), () => undefined);
++        const second = kit.mountUiPopup(host, popupView('red_face_letter'), () => undefined);
++        const late = new cc.Node('LobbyHallScreen');
++        late.parent = host;
++        const a = indexOf(host, first.node.name);
++        const b = indexOf(host, second.node.name);
++        const l = indexOf(host, 'LobbyHallScreen');
++        assert.isTrue(l < a && a < b, `順序應為大廳 < 先開 < 後開，實際 ${l} ${a} ${b}`);
++        first.destroy();
++        second.destroy();
++    }));
++
++    suite.test('教學框與系統層仍壓在彈窗之上', () => withTree((cc) => {
++        // eslint-disable-next-line @typescript-eslint/no-require-imports
++        const kit = require('../assets/scripts/ui/kit/UiPopup') as Loose;
++        const host = new cc.Node('LobbyHost');
++        host.addComponent(cc.UITransform).setContentSize(1080, 2338);
++        const popup = kit.mountUiPopup(host, popupView('ami_bag'), () => undefined);
++        const tutorial = new cc.Node('OnboardingTutorialHost');
++        tutorial.parent = host;
++        const cover = new cc.Node('RotationCover');
++        cover.parent = host;
++        const late = new cc.Node('LobbyHallScreen');
++        late.parent = host;
++        const p = indexOf(host, popup.node.name);
++        assert.isTrue(p < indexOf(host, 'OnboardingTutorialHost'), '教學框應在彈窗之上');
++        assert.isTrue(p < indexOf(host, 'RotationCover'), '轉向遮罩應在彈窗之上');
++        assert.isTrue(indexOf(host, 'LobbyHallScreen') < p, '彈窗應在大廳節點之上');
++        popup.destroy();
++    }));
++
++    suite.test('保底：同鍵彈窗已開著時再開一次，會把它重新提到最前面', () => withTree((cc) => {
++        // eslint-disable-next-line @typescript-eslint/no-require-imports
++        const kit = require('../assets/scripts/ui/kit/UiPopup') as Loose;
++        const host = new cc.Node('LobbyHost');
++        host.addComponent(cc.UITransform).setContentSize(1080, 2338);
++        const popup = kit.mountUiPopup(host, popupView('ami_bag'), () => undefined);
++        const late = new cc.Node('LobbyHallScreen');
++        late.parent = host;
++        // 無事件的重排（例如直接 setSiblingIndex 提前大廳節點）
++        late.setSiblingIndex(host.children.length - 1);
++        const again = kit.mountUiPopup(host, popupView('ami_bag'), () => undefined);
++        assert.isTrue(again === popup, '同鍵應回傳原本那個');
++        assert.isTrue(indexOf(host, popup.node.name) > indexOf(host, 'LobbyHallScreen'), '再開一次後彈窗應回到大廳之上');
++        popup.destroy();
++    }));
++
++    suite.test('無事件的提前：下一幀會把彈窗拉回大廳節點之上（後開的彈窗仍在上）', () => withTree((cc) => {
++        // eslint-disable-next-line @typescript-eslint/no-require-imports
++        const kit = require('../assets/scripts/ui/kit/UiPopup') as Loose;
++        const frames: Array<() => void> = [];
++        const oldDirector = cc.director;
++        cc.director = {
++            on: (_event: unknown, fn: () => void) => { frames.push(fn); },
++            off: (_event: unknown, fn: () => void) => { const i = frames.indexOf(fn); if (i >= 0) frames.splice(i, 1); },
++            once: () => undefined,
++        };
++        try {
++            const host = new cc.Node('LobbyHost');
++            host.addComponent(cc.UITransform).setContentSize(1080, 2338);
++            const popup = kit.mountUiPopup(host, popupView('ami_bag'), () => undefined);
++            const late = new cc.Node('LobbyHallScreen');
++            late.parent = host;
++            late.setSiblingIndex(host.children.length - 1);
++            assert.isTrue(indexOf(host, 'LobbyHallScreen') > indexOf(host, popup.node.name), '前置條件：大廳節點應已被無事件提前');
++            for (const fn of [...frames]) fn();
++            assert.isTrue(indexOf(host, popup.node.name) > indexOf(host, 'LobbyHallScreen'), '下一幀後彈窗應回到大廳之上');
++            popup.destroy();
++            assert.equals<number>(0, frames.length, '關閉後應解除每幀檢查');
++        } finally {
++            cc.director = oldDirector;
++        }
++    }));
++
++    return suite;
++}
++
++if (require.main === module) {
++    void createUiPopupStaysOnTopSuite().run().then((results) => {
++        for (const r of results) console.log(`${r.passed ? 'PASS' : 'FAIL'} ${r.caseName}`);
++        const failed = results.filter((r) => !r.passed).length;
++        console.log(`${results.length - failed}/${results.length} passed`);
++        if (failed > 0) process.exitCode = 1;
++    });
++}
