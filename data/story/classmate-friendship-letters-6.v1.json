@@ -1,0 +1,379 @@
+{
+  "version": "1.0",
+  "generated_at": "2026-12-30",
+  "author": "Antigravity",
+  "description": "六位同學（約 15 歲：趙雲、郭嘉、魯肅、黃月英、蔡文姬、孫尚香）純同窗友情書信（每人 5 封＝30 封，只寫同窗友情、課業、志向、互相取笑，0 戀愛暗示、0 飲酒）",
+  "content_policy": "friendship_only_no_romance_no_alcohol",
+  "characters": [
+    {
+      "id": "zhao_yun",
+      "name": "趙雲",
+      "age_note": "約 15 歲（常山同窗）",
+      "personality": "認真踏實、自律守信、愛早起練槍，對課業一板一眼，偶爾被同窗取笑太正經"
+    },
+    {
+      "id": "guo_jia",
+      "name": "郭嘉",
+      "age_note": "約 15 歲（潁川同窗）",
+      "personality": "聰明跳脫、愛打盹卻總考高分、嘴上愛打趣同窗，課餘愛喝酸梅湯與推演棋局"
+    },
+    {
+      "id": "lu_su",
+      "name": "魯肅",
+      "age_note": "約 15 歲（臨淮同窗）",
+      "personality": "豪爽講義氣、寬厚大方、愛請同窗吃點心，課餘常談濟世志向與天下大勢"
+    },
+    {
+      "id": "huang_yueying",
+      "name": "黃月英",
+      "age_note": "約 15 歲（荊州同窗）",
+      "personality": "務實好奇、痴迷木工機關與算學，說話直率有條理；不用「哈哈」「咱們」、不提容貌"
+    },
+    {
+      "id": "cai_wenji",
+      "name": "蔡文姬",
+      "age_note": "約 15 歲（陳留同窗）",
+      "personality": "博學溫潤、愛讀《論語》《春秋》與彈焦尾琴，會認真幫同窗抓錯字與押韻"
+    },
+    {
+      "id": "sun_shangxiang",
+      "name": "孫尚香",
+      "age_note": "約 15 歲（江東同窗）",
+      "personality": "活潑直爽、愛刀劍弓馬與甜食，最討厭抄長篇經書，說話爽脆有朝氣；不談情、不提酒、不提容貌"
+    }
+  ],
+  "total_characters": 6,
+  "total_letters": 30,
+  "letters": [
+    {
+      "letter_id": "zhao_yun_friend_1",
+      "character_id": "zhao_yun",
+      "character_name": "趙雲",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "課業互助",
+      "title": "借你抄寫的《孫子兵法》筆記",
+      "char_count": 119,
+      "text": "前日教習講《孫子兵法》行軍篇時語速太快，我看你光顧著畫地形圖沒來得及記註解，便把自己謄清的筆記夾在書裡還你。我把幾處難懂的兵家術語都用紅筆劃了出來，明早卯時我照常在東院練槍，你若起來得早，咱們順道把這段背熟，免得午後抽考又被教習點名罰站。"
+    },
+    {
+      "letter_id": "zhao_yun_friend_2",
+      "character_id": "zhao_yun",
+      "character_name": "趙雲",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "校場趣事",
+      "title": "今早木槍把沙袋戳破了",
+      "char_count": 124,
+      "text": "今日辰時練完一百下直刺，原想再加練一組回馬槍，誰知用力過猛，一槍把校場角落那隻舊沙袋戳出個大洞，裡頭的細沙漏了一地。我趕緊拿針線縫了半個時辰才補好，差點誤了上午的算學課。下回對練時你可得提醒我收點力道，再弄壞教習的器物，這個月的點心錢怕是不夠賠了。"
+    },
+    {
+      "letter_id": "zhao_yun_friend_3",
+      "character_id": "zhao_yun",
+      "character_name": "趙雲",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "互相取笑",
+      "title": "別再說我像個老古板了",
+      "char_count": 117,
+      "text": "昨日聽見你跟郭嘉在廊下偷笑，說我連吃碗麵都要把筷子擺得像排兵布陣一樣整齊。我那只是習慣東西放在順手的地方，哪有你們說得那麼誇張！倒是你上次騎射課把箭壺背反了，抓了半天抓了個空，我可替你瞞著沒告訴教習，下回再取笑我，我就不幫你打掩護了。"
+    },
+    {
+      "letter_id": "zhao_yun_friend_4",
+      "character_id": "zhao_yun",
+      "character_name": "趙雲",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "志向暢談",
+      "title": "有朝一日要護一方安寧",
+      "char_count": 116,
+      "text": "昨晚讀史書看到先賢平定邊患的段落，心裡頭熱血沸騰，忍不住又去院裡揮了半個時辰木槍。常山老家這幾年不太平，我來學府苦練武藝和兵法，就是盼著日後能練出一身真本事，讓百姓不必再提心吊膽過日子。你將來想做什麼？改天課後咱們坐上屋簷好好聊聊。"
+    },
+    {
+      "letter_id": "zhao_yun_friend_5",
+      "character_id": "zhao_yun",
+      "character_name": "趙雲",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "放假約伴",
+      "title": "休沐日一起去城外試馬",
+      "char_count": 109,
+      "text": "後天便是學府休沐日，馬廄老伯答應借我們兩匹溫順的騮馬去城外河灘跑幾圈。魯肅說他要帶一籃剛出爐的燒餅當乾糧，我已經把兩副備用護腕擦乾淨放進包袱裡了。你別又賴床睡到日上三竿，辰時三刻我在學府大門口的石獅子旁等你，不見不散！"
+    },
+    {
+      "letter_id": "guo_jia_friend_1",
+      "character_id": "guo_jia",
+      "character_name": "郭嘉",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "課業互助",
+      "title": "這道算學題其實三步就能解",
+      "char_count": 121,
+      "text": "方才看見你在書案前抓耳撓腮算了半個時辰，差點把毛筆桿咬斷，我實在看不下去才寫這張條子。教習出的那道糧草調度題根本不必死算，把兩邊的損耗先抵消掉，三步就能得出答案。法子我寫在紙背了，下回別硬啃，請我喝一碗城南冰鎮酸梅湯，我把整套速算法都教給你。"
+    },
+    {
+      "letter_id": "guo_jia_friend_2",
+      "character_id": "guo_jia",
+      "character_name": "郭嘉",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "校場趣事",
+      "title": "在槐樹上打盹差點被抓包",
+      "char_count": 113,
+      "text": "上午禮儀課實在太催眠，我溜到後院大槐樹上吹風打盹，沒料到教習居然繞路過來巡堂。幸好樹葉夠密沒被瞧見，我屏住氣在枝椏上僵了一刻鐘，下來時兩條腿都麻得像木頭。你別告訴趙雲，不然那傢伙又要一本正經地對我念叨半個時辰「學子當守規矩」。"
+    },
+    {
+      "letter_id": "guo_jia_friend_3",
+      "character_id": "guo_jia",
+      "character_name": "郭嘉",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "互相取笑",
+      "title": "你的策論寫得像記流水帳",
+      "char_count": 115,
+      "text": "剛才偷瞄了一眼你交上去的策論，開頭氣勢洶洶像要平定天下，結果寫到第三段突然開始算軍營裡每天要買幾斤白菜，害我忍笑忍得肚子疼。不過說正經的，你那條精省輜重的點子其實挺妙，只是文采還得再磨磨，明天午休我幫你潤兩句，保證教習誇你開竅了。"
+    },
+    {
+      "letter_id": "guo_jia_friend_4",
+      "character_id": "guo_jia",
+      "character_name": "郭嘉",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "志向暢談",
+      "title": "想看遍天下奇局與明白人",
+      "char_count": 117,
+      "text": "別人進學府都想著日後當大官、穿錦袍，我倒覺得那些繁文縟節無趣得很。真讓我心動的，是遇上能把整片天下當棋盤來下的明白人，跟志同道合的夥伴一起拆解世上最難的奇局。你腦子轉得挺快，將來若真闖進大世局裡，記得留個位置給我當軍師，絕不讓你吃虧。"
+    },
+    {
+      "letter_id": "guo_jia_friend_5",
+      "character_id": "guo_jia",
+      "character_name": "郭嘉",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "放假約伴",
+      "title": "休沐日去茶樓聽說書吃點心",
+      "char_count": 110,
+      "text": "休沐日別又悶在書房裡背書了，城西茶樓新來了位講戰國合縱連橫的說書先生，聽說口才極佳。我已經託夥計留了二樓靠窗的位子，順便點好了冰鎮酸梅湯和兩碟核桃酥。咱們邊聽故事邊挑裡頭的兵法漏洞，比在學堂裡聽課有意思多了，午時初刻見！"
+    },
+    {
+      "letter_id": "lu_su_friend_1",
+      "character_id": "lu_su",
+      "character_name": "魯肅",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "課業互助",
+      "title": "幫你把各州物產表整理好了",
+      "char_count": 121,
+      "text": "聽你前日說背不熟各州郡的賦稅與物產，我昨晚趁燈亮按江北、江南、關中分門別類畫了張對照表，順手把糧道水路也標在旁邊。這類東西死背最容易混，照著商旅走水的路線記就清楚多了。表我放在你書箱最上頭，要是有哪裡看不懂，晚飯後過來找我，咱們邊吃栗子邊對。"
+    },
+    {
+      "letter_id": "lu_su_friend_2",
+      "character_id": "lu_su",
+      "character_name": "魯肅",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "校場趣事",
+      "title": "練騎射時馬兒偷啃我的點心袋",
+      "char_count": 113,
+      "text": "今日下午去馬場練騎射，我順手把剛買的一包芝麻餅塞在鞍袋裡，結果下馬歇息時沒留神，那匹棗紅馬居然自己用嘴拱開袋子，把大半包餅啃得乾乾淨淨，連碎屑都舔光了！害得我本來想分給大家的點心全沒了著落，明天我再去城東多買兩籠包子補給你們。"
+    },
+    {
+      "letter_id": "lu_su_friend_3",
+      "character_id": "lu_su",
+      "character_name": "魯肅",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "互相取笑",
+      "title": "別總跟我客氣算那幾文錢",
+      "char_count": 116,
+      "text": "前日一起去書肆買墨，你為了三文錢的零頭跟我推讓了半條街，引得賣糖人的大叔都笑咱們倆像在談什麼跨州大買賣。同窗一場哪用得著算得這麼清？下回你要是真過意不去，把你最拿手的劍法教我兩招就行，我這陣子練劍總覺得步法有點笨重，正缺個好師父呢！"
+    },
+    {
+      "letter_id": "lu_su_friend_4",
+      "character_id": "lu_su",
+      "character_name": "魯肅",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "志向暢談",
+      "title": "願天下百姓都能吃飽穿暖",
+      "char_count": 112,
+      "text": "我們家在臨淮有幾座糧倉，小時候我看見鬧荒年時流民排隊領粥的模樣，心裡就一直忘不掉。我讀書習武不是為了耀武揚威，只盼將來能有足夠的本事與眼光，讓治下百姓年年有飯吃、有衣穿。跟你和子龍他們一起在學府努力，我覺得這條路一定走得通。"
+    },
+    {
+      "letter_id": "lu_su_friend_5",
+      "character_id": "lu_su",
+      "character_name": "魯肅",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "放假約伴",
+      "title": "休沐日來我家莊園泛舟吃瓜",
+      "char_count": 110,
+      "text": "天氣漸熱，後天休沐我請大家去城郊我家的小莊園避暑！莊頭剛摘了一大筐冰在井水裡的甜瓜，還備好了兩條小木船，咱們可以去湖心划船吹風、順便烤幾條鮮魚。我已經約了趙雲和郭嘉，你可千萬別推辭，辰時我在學府後門備好馬車接大家一起走。"
+    },
+    {
+      "letter_id": "huang_yueying_friend_1",
+      "character_id": "huang_yueying",
+      "character_name": "黃月英",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "課業互助",
+      "title": "用木塊搭出算學立體題的模型",
+      "char_count": 108,
+      "text": "今日算學課教習講的圓錐與方倉容積題，光看紙上畫的線確實很難想像。回工坊後我用幾塊邊角木料削了個能拆開的模型，裡頭標好了刻度，明早帶去學堂借你看。動手拆兩遍比硬背公式管用多了，你看完若覺得有哪處不順手，再告訴我怎麼改。"
+    },
+    {
+      "letter_id": "huang_yueying_friend_2",
+      "character_id": "huang_yueying",
+      "character_name": "黃月英",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "校場趣事",
+      "title": "新做的自動發箭靶架卡住了",
+      "char_count": 117,
+      "text": "午後我把新裝的木齒轉動箭靶搬去校場試用，原本算好拉一次繩就能轉三圈，誰知第三圈時齒輪咬進一粒小石子，整個靶架卡死還把木栓彈飛出去，差點打到路過的校場看門大伯。我連夜把齒縫加了層木蓋，明天課後你幫我拉繩再測一次，這回應該不會再出洋相了。"
+    },
+    {
+      "letter_id": "huang_yueying_friend_3",
+      "character_id": "huang_yueying",
+      "character_name": "黃月英",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "互相取笑",
+      "title": "你畫的機關草圖連我都看不懂",
+      "char_count": 125,
+      "text": "前日你興沖沖拿給我那張改良水車草圖，我盯著研究了半刻鐘，實在分不清上面畫的圓圈是水輪還是你滴上去的墨點。想法倒是挺有意思，只是畫圖得講究比例和尺規，別隨手一撇就交差。明日午休帶上你的直尺來工坊，我教你怎麼畫三面視圖，免得將來工匠按你的圖做出個四不像。"
+    },
+    {
+      "letter_id": "huang_yueying_friend_4",
+      "character_id": "huang_yueying",
+      "character_name": "黃月英",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "志向暢談",
+      "title": "想造出讓農夫省一半力氣的器具",
+      "char_count": 118,
+      "text": "每次路過城外農田，看著農夫頂著大太陽彎腰車水、推獨輪車，我都覺得這些老器具還有太多能改良的地方。我留在學府讀算學與典籍，就是想把古人的巧思全融會貫通，日後造出既結實又省力的農具與運糧車。等你將來領兵或治郡時，我造的東西一定能派上大用場。"
+    },
+    {
+      "letter_id": "huang_yueying_friend_5",
+      "character_id": "huang_yueying",
+      "character_name": "黃月英",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "放假約伴",
+      "title": "休沐日一起去木行挑硬木料",
+      "char_count": 115,
+      "text": "聽說城西木行後天會到一批紋理細密的好楠木，我打算休沐日一早去挑幾塊拿來做新式計里鼓車模型。一個人搬大塊木料有點吃力，你若那天沒別的安排，能不能跟我去搭把手？挑完木料我請你吃巷口那家現蒸的紅豆米糕，那家手藝很紮實，不會讓你白跑一趟。"
+    },
+    {
+      "letter_id": "cai_wenji_friend_1",
+      "character_id": "cai_wenji",
+      "character_name": "蔡文姬",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "課業互助",
+      "title": "幫你把《春秋》考題的錯字改好了",
+      "char_count": 116,
+      "text": "昨日你託我看的《春秋》策論草稿我細讀了一遍，論點很有見地，只是裡頭有三處人名和地名寫岔了字，我用淡墨在頁邊輕輕標了出來。另外結尾引《論語》那句漏了兩個虛字，補上後氣勢會順暢許多。明早進學堂前我拿還給你，趁交卷前再謄一遍便十拿九穩了。"
+    },
+    {
+      "letter_id": "cai_wenji_friend_2",
+      "character_id": "cai_wenji",
+      "character_name": "蔡文姬",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "校場趣事",
+      "title": "在書庫找書時不小心被竹簡淹沒",
+      "char_count": 117,
+      "text": "今早去學府書庫最上層找一卷前漢樂譜，我踮起腳尖剛抽出一冊，沒料到旁邊堆得太高，整排竹簡嘩啦啦全滑了下來，把我圍在中間動彈不得。整理了足足兩刻鐘才全部歸位，連書庫管理伯伯都笑我像隻掉進書堆裡的小松鼠。下回找高處的書，我還是乖乖搬梯子吧。"
+    },
+    {
+      "letter_id": "cai_wenji_friend_3",
+      "character_id": "cai_wenji",
+      "character_name": "蔡文姬",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "互相取笑",
+      "title": "你的打油詩押韻全跑偏了",
+      "char_count": 119,
+      "text": "昨日音律課上你念的那首詠秋小詩，前兩句頗有豪氣，可第三句為了湊韻腳居然硬把「大雁」寫成「大鴨」，害我差點把剛喝進嘴的熱茶噴出來。我知道你平時練武忙，沒工夫細琢磨平仄，不過下回交詩課作業前，還是先拿給我瞧一眼吧，免得教習罰你抄三遍《詩經》。"
+    },
+    {
+      "letter_id": "cai_wenji_friend_4",
+      "character_id": "cai_wenji",
+      "character_name": "蔡文姬",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "志向暢談",
+      "title": "想把散落的古籍與琴譜都抄存下來",
+      "char_count": 126,
+      "text": "父親常說亂世裡最容易遺失的不是金銀，而是前人留下的書卷與樂譜，一旦燒毀便再也找不回來了。我在學府裡每天多抄幾頁舊籍、多記幾段古琴指法，就是盼著日後能建一座安穩的書樓，讓這些好文字代代傳下去。有你們這群志氣遠大的同窗在，我相信將來一定會有太平讀書的日子。"
+    },
+    {
+      "letter_id": "cai_wenji_friend_5",
+      "character_id": "cai_wenji",
+      "character_name": "蔡文姬",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "放假約伴",
+      "title": "休沐日去城北書肆淘舊拓本",
+      "char_count": 119,
+      "text": "聽書肆掌櫃說，後天休沐會新到一批漢碑拓本和幾卷前朝兵書殘本，我打算辰時過去翻翻看。順便告訴你，書肆隔壁新開了家賣杏仁茶和綠豆糕的鋪子，香氣飄得半條街都聞得到。你要是想找兵書順便解解饞，不如休沐日結伴同行，我也好請你幫我挑挑哪本兵書值得收。"
+    },
+    {
+      "letter_id": "sun_shangxiang_friend_1",
+      "character_id": "sun_shangxiang",
+      "character_name": "孫尚香",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "課業互助",
+      "title": "救命！這篇經義我實在背不下來",
+      "char_count": 118,
+      "text": "教習昨日佈置的那篇長文我背了整整一晚，結果背完後段就忘光前段，腦袋都快繞成毛線球了！我聽說你最擅長抓段落大意，今天午休能不能教我怎麼分段記？作為回報，午後射箭課我把江東快箭的連發訣竅傾囊相授，保證讓你一炷香內連中三靶，這筆交易很划算吧！"
+    },
+    {
+      "letter_id": "sun_shangxiang_friend_2",
+      "character_id": "sun_shangxiang",
+      "character_name": "孫尚香",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "校場趣事",
+      "title": "偷溜去校場練雙劍被教習堵在門口",
+      "char_count": 117,
+      "text": "上午書法課寫得我手腕發酸，趁著換墨水的空檔溜去校場舞了兩套雙劍，正練得痛快時，回頭一看教習居然背著手站在木門邊盯著我！結果被罰多抄五頁大字，幸好沒沒收我的木劍。下回我再去校場偷練，你可得替我在廊口把風，看見教習過來就學兩聲鳥叫提醒我！"
+    },
+    {
+      "letter_id": "sun_shangxiang_friend_3",
+      "character_id": "sun_shangxiang",
+      "character_name": "孫尚香",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "互相取笑",
+      "title": "你昨天拉滿弓手都在發抖呢",
+      "char_count": 116,
+      "text": "別以為我沒看見，昨日射箭課你非要搶著拉那張一石半的硬弓，結果拉到一半手臂直抖，箭飛出去差點扎進旁邊的草人屁股裡！要練臂力得循序漸進，明天一早跟我去校場舉半刻鐘石鎖，練上一個月包你穩如泰山。放心，這事我只拿來笑話你一個人，絕不往外說！"
+    },
+    {
+      "letter_id": "sun_shangxiang_friend_4",
+      "character_id": "sun_shangxiang",
+      "character_name": "孫尚香",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "志向暢談",
+      "title": "我要成為不輸兄長的江東女傑",
+      "char_count": 117,
+      "text": "家裡長輩總說女孩子該多學刺繡禮儀，可我就喜歡跨上戰馬、拉弓射箭，覺得那樣才痛快！兩位兄長在江東獨當一面，我來學府苦學兵法與武藝，就是想證明江東孫家女兒照樣能上陣護土、不讓鬚眉。將來咱們都在各自的地方闖出名堂，再找機會比比誰的箭術更準！"
+    },
+    {
+      "letter_id": "sun_shangxiang_friend_5",
+      "character_id": "sun_shangxiang",
+      "character_name": "孫尚香",
+      "age_context": "approx_15_classmate",
+      "category": "friendship_only",
+      "theme": "放假約伴",
+      "title": "休沐日去市集買桂花糕順便逛兵器鋪",
+      "char_count": 113,
+      "text": "後天休沐我早就計畫好了！先去城東老字號買兩包剛出爐的桂花糕和蜜漬梅子，再去西街那家鐵匠鋪看看新打的短弓與護手。我已經問過黃月英，她說沒空要待在工坊，那你可得陪我去參謀參謀！咱們卯時末在學府門口集合，晚到的人要請客買糖炒栗子喔！"
+    }
+  ]
+}
