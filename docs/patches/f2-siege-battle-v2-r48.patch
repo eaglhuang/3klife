@@ -165,3 +165,4 @@
 +    out.rosterIdsAfterLoad = session.roster.map((g: any) => g.id);
      out.pendingAfterLoad = session.pendingLordDefense()?.warId ?? null;
      out.warOutcomeAfterLoad = session.peekLordWorldWar(war.warId)?.outcome ?? null;
+ 
