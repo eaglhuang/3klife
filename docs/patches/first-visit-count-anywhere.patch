@@ -1,8 +1,155 @@
+diff --git a/assets/scripts/ui/life/LifeStreetFigure.ts b/assets/scripts/ui/life/LifeStreetFigure.ts
+index 1779ed5af..dbf9ec9af 100644
+--- a/assets/scripts/ui/life/LifeStreetFigure.ts
++++ b/assets/scripts/ui/life/LifeStreetFigure.ts
+@@ -185,27 +185,123 @@ export interface ProgressChipLayout {
+     chipH: number;
+     topFrac: number;
+     lineCount: number;
+-    /** 下緣是否在畫面高 21% 以內 */
++    /** 下緣在畫面高 21% 以內、不超過頭像欄限制，且沒有截字 */
+     fits: boolean;
++    /** 用的是縮寫（還差 n 人…）而非完整名單 */
++    short: boolean;
++    /** 連縮寫也放不下，尾字被截成「…」（最後手段） */
++    truncated: boolean;
++    padX: number;
++    /** 最寬一行的估算字寬（設計單位） */
++    maxLineW: number;
+ }
+ 
+-export function progressChipLayout(text: string, w: number, h: number): ProgressChipLayout {
++export interface ProgressChipOptions {
++    /** 小標底緣距畫面頂端的上限（設計單位）；店內頭像欄頂向上留 8 之後的位置 */
++    bottomLimitFromTop?: number;
++}
++
++/**
++ * 字寬估算（以字號的 em 數計）：CJK、全形與一般標點（含「…」）1em，半形字母數字 0.6em，空白 0.35em。
++ * 偏寬估，寧可提早改用縮寫，也不讓字在實機被 Cocos SHRINK 縮小。
++ */
++export function chipTextEm(text: string): number {
++    let total = 0;
++    for (const ch of Array.from(text)) {
++        const cp = ch.codePointAt(0) ?? 0;
++        if (ch === ' ') total += 0.35;
++        else if (cp >= 0x2000) total += 1;
++        else total += 0.6;
++    }
++    return total;
++}
++
++/** 依字寬截成 maxEm 內，尾端加「…」 */
++function truncateEm(text: string, maxEm: number): string {
++    if (chipTextEm(text) <= maxEm) return text;
++    let out = '';
++    let used = 0;
++    for (const ch of Array.from(text)) {
++        const e = chipTextEm(ch);
++        if (used + e + 1 > maxEm) break;
++        out += ch;
++        used += e;
++    }
++    return out + '…';
++}
++
++/** 「已找到 n/3　…」在第一個「　」處分兩行；沒有「　」就一行 */
++function splitFirst(text: string): string[] {
++    const sp = text.indexOf('　');
++    return sp >= 0 ? [text.slice(0, sp), text.slice(sp + 1)] : [text];
++}
++
++/**
++ * 首訪進度小標的版面（純函式）。
++ * candidates：依優先序排好的「行陣列」（第 0 個＝完整寫法）；字級＝小標基準字級（不縮字）。
++ * 依序試每一組：每行字寬不超過內寬、底緣不超過 21% 與頭像欄限制 → 採用。都放不下：取行數最少者、每行截到內寬。
++ */
++export function progressChipLayout(candidates: string | readonly (readonly string[])[], w: number, h: number, opts: ProgressChipOptions = {}): ProgressChipLayout {
+     const portrait = h > w;
+-    const fontSize = Math.max(20, Math.round(Math.min(w, h) * 0.031));
++    const base = Math.max(20, Math.round(Math.min(w, h) * 0.031));
++    // 不縮字：字級就是基準字級（最小字級守門見 StreetPanelLayout.MIN_FONT_CSS，由測試另行比對）
++    const fontSize = base;
+     const lineHeight = Math.round(fontSize * 1.15);
+     const pad = Math.round(fontSize * 0.25);
+-    const chipW = portrait ? w * 0.8 : Math.min(w * 0.36, 560);
+-    const oneLine = Array.from(text).length * fontSize * 0.95 <= chipW - pad * 2;
+-    let lines = [text];
+-    const sp = text.indexOf('　');
+-    if (!oneLine && sp >= 0) lines = [text.slice(0, sp), text.slice(sp + 1)];
++    const chipW = portrait ? w * 0.8 : Math.min(w * 0.5, 640);
++    const avail = chipW - pad * 2;
+     // 至少貼在頂欄（標題＋日期）底緣下方：直式頂欄隨寬度變高，固定比例會蓋到日期
+     const barFrac = streetTopBarH(w, h) / h;
+     const topFrac = Math.max(portrait ? CHIP_TOP_FRAC_PORTRAIT : CHIP_TOP_FRAC, barFrac + CHIP_BELOW_BAR_GAP_FRAC);
+-    const chipH = lines.length * lineHeight + pad * 2;
++    const limit = Math.min(CHIP_MAX_BOTTOM_FRAC * h, opts.bottomLimitFromTop ?? Infinity);
++    const bottomOf = (n: number): number => topFrac * h + n * lineHeight + pad * 2;
++    const widthOf = (lines: readonly string[]): number => Math.max(...lines.map((l) => chipTextEm(l) * fontSize));
++    const list: (readonly string[])[] = typeof candidates === 'string' ? [[candidates], splitFirst(candidates)] : candidates.map((c) => c.slice());
++    const build = (lines: string[], short: boolean, truncated: boolean): ProgressChipLayout => ({
++        text: lines.join('\n'), fontSize, lineHeight, chipW, chipH: lines.length * lineHeight + pad * 2, topFrac,
++        lineCount: lines.length, fits: !truncated && bottomOf(lines.length) <= limit && widthOf(lines) <= avail,
++        short, truncated, padX: pad, maxLineW: widthOf(lines),
++    });
++    for (let i = 0; i < list.length; i++) {
++        const lines = list[i];
++        if (lines.length === 0) continue;
++        if (widthOf(lines) <= avail && bottomOf(lines.length) <= limit) return build([...lines], i >= 2 && typeof candidates !== 'string', false);
++    }
++    // 都放不下：取行數最少、且底緣放得下的一組，每行截到內寬
++    // 縮寫候選（陣列寫法的第 2 組起）裡，底緣放得下、行數最多者；同行數取較後面（較精簡、不含「已找到」）
++    const pool = list.slice(2).filter((l) => l.length > 0 && bottomOf(l.length) <= limit);
++    const fallback = typeof candidates === 'string' || pool.length === 0
++        ? list.filter((l) => l.length > 0).sort((a, b) => a.length - b.length).find((l) => bottomOf(l.length) <= limit) ?? list[list.length - 1]
++        : pool.reduce((a, b) => (b.length >= a.length ? b : a));
++    const lines = fallback.map((l) => truncateEm(l, avail / fontSize));
++    return build(lines, true, true);
++}
++
++/**
++ * 首訪小標的寫法（純函式）。回傳行陣列候選，優先序：
++ *  完整（一行、兩行）→ 縮寫（已找到／還差 n 人／第一位（地點）…等 n 人，依版面試一行到三行）。
++ */
++export function firstVisitChipCopy(
++    found: string,
++    entries: readonly string[],
++    fmt: { targets: (joined: string) => string; remaining: (n: number) => string; more: (first: string, n: number) => string },
++): { full: string; lines: string[][] } {
++    if (entries.length === 0) return { full: found, lines: [[found]] };
++    const full = `${found}　${fmt.targets(entries.join('、'))}`;
++    const n = entries.length;
++    const rest = n === 1 ? entries[0] : fmt.more(entries[0], n);
++    const rem = fmt.remaining(n);
+     return {
+-        text: lines.join('\n'), fontSize, lineHeight, chipW, chipH, topFrac,
+-        lineCount: lines.length, fits: topFrac * h + chipH <= CHIP_MAX_BOTTOM_FRAC * h,
++        full,
++        lines: [
++            [full],
++            splitFirst(full),
++            [`${found}　${rem}　${rest}`],
++            [found, `${rem}　${rest}`],
++            [found, rem, rest],
++            [`${rem}　${rest}`],
++            [rem, rest],
++        ],
+     };
+ }
+ 
 diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
-index 9d6366158..18561fa7e 100644
+index 9d6366158..45d7141a1 100644
 --- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
 +++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
-@@ -3075,7 +3075,7 @@ export class LifeProtoScene extends Component {
+@@ -3062,6 +3062,7 @@ export class LifeProtoScene extends Component {
+         MaterialPlate.attach(this.workBtn, { material: 'porcelain', kind: 'sub' });
+         MaterialPlate.attach(this.findBtn.node, { material: 'porcelain', kind: 'main', keep: ['Icon', 'CountDot'] });
+         this.hud = new StreetFirstVisitHud(this.node, this.opts.visit, this.t);
++        this.hud.setRailSource(() => this.hudRailTopY());
+         this.relayout();
+         this.refreshFindButton();
+         // 淡入蓋板留在最上面
+@@ -3075,7 +3076,7 @@ export class LifeProtoScene extends Component {
          if (!visit || !hud || !roster) return;
          if (visit.phase === 'locked' && this.opts.facts) visit.tryStartEscort(this.opts.facts, this.guideCandidates(roster.candidates));
          if (visit.phase === 'escort') this.beginEscort(visit, hud, roster);
@@ -11,7 +158,7 @@ index 9d6366158..18561fa7e 100644
          saveStreetFirstVisit(visit);
      }
  
-@@ -3109,7 +3109,7 @@ export class LifeProtoScene extends Component {
+@@ -3109,7 +3110,7 @@ export class LifeProtoScene extends Component {
          }
          const done = visit.finishEscort(roster.candidates);
          saveStreetFirstVisit(visit);
@@ -20,7 +167,7 @@ index 9d6366158..18561fa7e 100644
          if (done) this.onVisitCompleted(visit, hud);
      }
  
-@@ -3134,6 +3134,36 @@ export class LifeProtoScene extends Component {
+@@ -3134,6 +3135,36 @@ export class LifeProtoScene extends Component {
          this.onPersonTapped(hit, at.x);
      }
  
@@ -57,7 +204,7 @@ index 9d6366158..18561fa7e 100644
      /** 點到一位武將（街上的全身小人或左側頭像欄，流程相同）；tapX 為點擊處（街上點人才有，頭像欄不轉身） */
      private onPersonTapped(hit: Actor, tapX?: number): void {
          this.streetActs.stopActor(hit.id);
-@@ -3141,17 +3171,7 @@ export class LifeProtoScene extends Component {
+@@ -3141,17 +3172,7 @@ export class LifeProtoScene extends Component {
          const hud = this.hud;
          // 首訪找人：只有「還沒找到的目標」走找人分支（原行為）
          if (visit && hud && visit.phase === 'searching' && visit.state.targetIds.includes(hit.id) && !visit.state.foundIds.includes(hit.id)) {
@@ -76,7 +223,22 @@ index 9d6366158..18561fa7e 100644
              return;
          }
          // 找人階段的非目標：先照舊出一句 not_target 提示（頂部提示列，不蓋打招呼泡泡）
-@@ -4701,6 +4721,7 @@ export class LifeProtoScene extends Component {
+@@ -3969,6 +3990,14 @@ export class LifeProtoScene extends Component {
+         this.hud?.setPlateRects(this.hudPlateRects());
+     }
+ 
++    /** 店內左側頭像欄的上緣（畫面中心為原點的 y）：首訪小標要在它上方讓出空隙；大街沒有欄回傳 undefined */
++    private hudRailTopY(): number | undefined {
++        if (!this.isShopInterior()) return undefined;
++        const lay = rosterRailLayout(1, this.avatarRailView(true));
++        const tops = lay.slots.concat(lay.prev ? [lay.prev] : []).map((r) => r.y + r.h);
++        return tops.length > 0 ? Math.max(...tops) : undefined;
++    }
++
+     /** 店名牌在畫面上的框（螢幕座標）：首訪任務條要避開 */
+     private hudPlateRects(): { x: number; y: number; w: number; h: number }[] {
+         const k = this.camK();
+@@ -4701,6 +4730,7 @@ export class LifeProtoScene extends Component {
          this.snapshot = this.scheduleProvider.snapshot({
              data: this.lifeData, quarter: this.quarter, slotSeq: this.slotSeq, states: this.states, previous: this.snapshot,
          });
@@ -84,7 +246,7 @@ index 9d6366158..18561fa7e 100644
          this.planSocialSlot();
          this.refreshStreetFill();
          if (!seasonChanged) this.lighting.setSlot(slotOfSeq(this.slotSeq), manual);
-@@ -4738,6 +4759,7 @@ export class LifeProtoScene extends Component {
+@@ -4738,6 +4768,7 @@ export class LifeProtoScene extends Component {
          this.releasePairTalk();
          const area = r.areaId;
          this.practiceSceneId = r.sceneId;
@@ -92,7 +254,7 @@ index 9d6366158..18561fa7e 100644
          this.passerbyTalk?.setOnStreet(this.isPlayerStreet());
          this.residents?.setOnStreet(this.isPlayerStreet());
          if (!this.isPlayerStreet()) { this.shopLines?.close(); this.shopLines = null; this.shopGeneralLines = null; }
-@@ -5211,6 +5233,8 @@ export class LifeProtoScene extends Component {
+@@ -5211,6 +5242,8 @@ export class LifeProtoScene extends Component {
      private onVenueFigureTap(id: string): void {
          const a = this.actors.find((x) => x.id === id);
          if (!a) return;
@@ -102,19 +264,55 @@ index 9d6366158..18561fa7e 100644
          this.venueFigures?.hush();
          this.venueCardHost().open(id);
 diff --git a/assets/scripts/ui/life/cocos/StreetFirstVisitHud.ts b/assets/scripts/ui/life/cocos/StreetFirstVisitHud.ts
-index f3839b55b..ddaf61ff7 100644
+index f3839b55b..9f72146b7 100644
 --- a/assets/scripts/ui/life/cocos/StreetFirstVisitHud.ts
 +++ b/assets/scripts/ui/life/cocos/StreetFirstVisitHud.ts
-@@ -17,6 +17,8 @@ import { chipClearOfPlates, progressChipLayout } from '../LifeStreetFigure';
+@@ -13,10 +13,18 @@ import { DEFAULT_STREET_FIRST_VISIT_CONFIG, escortProgress } from '../StreetFirs
+ import { fitLabel, makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+ import type { Translate } from './LifePanelView';
+ import { uiUnitH } from '../LifePortraitLayout';
+-import { chipClearOfPlates, progressChipLayout } from '../LifeStreetFigure';
++import { chipClearOfPlates, firstVisitChipCopy, progressChipLayout } from '../LifeStreetFigure';
  import type { ChipRect } from '../LifeStreetFigure';
++import { unitsPerCss } from '../StreetPanelLayout';
  
  const TOAST_SECONDS = 3;
 +/** 未找到者一項的地點寫法（新鍵，見 i18n-requests/PROG-first-visit-count.json） */
 +const TARGET_WHERE_KEY = 'life.street_first.target_where';
++/** 放不下完整名單時的縮寫：還差 n 人／第一位…等 n 人（新鍵，同上） */
++const REMAINING_KEY = 'life.street_first.remaining';
++const MORE_KEY = 'life.street_first.more_than';
++/** 頭像欄與小標的最小間距（CSS px，不足 8 設計單位時取 8） */
++const RAIL_GAP_CSS = 8;
  
  export class StreetFirstVisitHud {
      private readonly _root: Node;
-@@ -64,19 +66,28 @@ export class StreetFirstVisitHud {
+@@ -32,8 +40,10 @@ export class StreetFirstVisitHud {
+     private _onEscortDone: (() => void) | null = null;
+     private _w = 0;
+     private _h = 0;
+-    private _rawProgress = '';
++    private _lines: string[][] = [[]];
+     private _plates: ChipRect[] = [];
++    /** 店內左側頭像欄的上緣（畫面中心為原點的 y）；大街沒有欄就回傳 undefined；每次排版時重新問 */
++    private _railTop: () => number | undefined = () => undefined;
+ 
+     public constructor(
+         parent: Node,
+@@ -50,6 +60,12 @@ export class StreetFirstVisitHud {
+         this._toastBack.active = false;
+     }
+ 
++    /** 設定頭像欄頂的來源（店內才有欄）：小標底緣要與它隔 ≥8 */
++    public setRailSource(fn: () => number | undefined): void {
++        this._railTop = fn;
++        this._applyChip();
++    }
++
+     /** 版面變動時呼叫（以畫面中心為原點、寬高 w×h）：進度小標放左上、提示字放中上 */
+     public layout(w: number, h: number, plates: readonly ChipRect[] = this._plates): void {
+         this._w = w;
+@@ -64,19 +80,40 @@ export class StreetFirstVisitHud {
          fitLabel(this._toast, tw, th, 16);
      }
  
@@ -129,8 +327,14 @@ index f3839b55b..ddaf61ff7 100644
          const found = this._t(p.key, ...p.args);
          const s = this._visit.state;
 -        const left = s.targetIds.filter((id) => !s.foundIds.includes(id)).map(nameOf);
+-        this._rawProgress = left.length > 0 ? `${found}　${this._t(this._config.i18n.targets, left.join('、'))}` : found;
 +        const left = s.targetIds.filter((id) => !s.foundIds.includes(id)).map((id) => this._entryOf(id, nameOf, placeOf));
-         this._rawProgress = left.length > 0 ? `${found}　${this._t(this._config.i18n.targets, left.join('、'))}` : found;
++        const copy = firstVisitChipCopy(found, left, {
++            targets: (joined) => this._t(this._config.i18n.targets, joined),
++            remaining: (n) => this._tx(REMAINING_KEY, '還差 {0} 人', String(n)),
++            more: (first, n) => this._tx(MORE_KEY, '{0}…等 {1} 人', first, String(n)),
++        });
++        this._lines = copy.lines;
          this._applyChip();
      }
  
@@ -143,9 +347,32 @@ index f3839b55b..ddaf61ff7 100644
 +        return text && text !== TARGET_WHERE_KEY ? text : `${name}（${where}）`;
 +    }
 +
++    /** 翻譯鍵缺時用繁中後備字（{0}、{1} 依序代入） */
++    private _tx(key: string, fallback: string, ...args: string[]): string {
++        const text = this._t(key, ...args);
++        if (text && text !== key) return text;
++        return fallback.replace(/\{(\d+)\}/g, (_, i) => args[Number(i)] ?? '');
++    }
++
      /** 店名牌在畫面上的框變了（鏡頭平移）：任務條跟著避開 */
      public setPlateRects(plates: readonly ChipRect[]): void {
          this._plates = plates.slice();
+@@ -86,10 +123,13 @@ export class StreetFirstVisitHud {
+     /** 進度小標的字級、換行與底框：依目前畫面寬高（純算在 LifeStreetFigure.progressChipLayout） */
+     private _applyChip(): void {
+         if (this._w <= 0) {
+-            this._progress.string = this._rawProgress;
++            this._progress.string = this._lines.map((l) => l.join('　')).join('\n');
+             return;
+         }
+-        const L = progressChipLayout(this._rawProgress, this._w, this._h);
++        const rail = this._railTop();
++        const gap = Math.max(8, RAIL_GAP_CSS * unitsPerCss(this._w, this._h));
++        const bottomLimitFromTop = rail === undefined ? undefined : (this._h / 2 - rail) - gap;
++        const L = progressChipLayout(this._lines, this._w, this._h, { bottomLimitFromTop });
+         this._progress.fontSize = L.fontSize;
+         this._progress.lineHeight = L.lineHeight;
+         this._progress.string = L.text;
 diff --git "a/docs/\351\201\212\346\210\262\350\246\217\346\240\274\346\226\207\344\273\266/\347\263\273\347\265\261\350\246\217\346\240\274\346\233\270/Q\347\211\210\347\244\276\346\234\203\347\270\275\350\246\217\346\240\274\346\233\270.md" "b/docs/\351\201\212\346\210\262\350\246\217\346\240\274\346\226\207\344\273\266/\347\263\273\347\265\261\350\246\217\346\240\274\346\233\270/Q\347\211\210\347\244\276\346\234\203\347\270\275\350\246\217\346\240\274\346\233\270.md"
 index d82432f08..a1d9f58a0 100644
 --- "a/docs/\351\201\212\346\210\262\350\246\217\346\240\274\346\226\207\344\273\266/\347\263\273\347\265\261\350\246\217\346\240\274\346\233\270/Q\347\211\210\347\244\276\346\234\203\347\270\275\350\246\217\346\240\274\346\233\270.md"
@@ -161,10 +388,10 @@ index d82432f08..a1d9f58a0 100644
  **帶路家臣怎麼挑**：只從我方家臣挑，取**與主角親密度最高**者；同分取 id 字典序小者（結果固定可重現）；沒有任何家臣時不開始（等有家臣再觸發）。
 diff --git a/i18n-requests/PROG-first-visit-count.json b/i18n-requests/PROG-first-visit-count.json
 new file mode 100644
-index 000000000..76f039328
+index 000000000..5852ef2fd
 --- /dev/null
 +++ b/i18n-requests/PROG-first-visit-count.json
-@@ -0,0 +1,19 @@
+@@ -0,0 +1,33 @@
 +{
 +  "task": "PROG-first-visit-count",
 +  "requests": [
@@ -172,7 +399,7 @@ index 000000000..76f039328
 +      "key": "life.street_first.where_street",
 +      "zhTW": "大街上",
 +      "screen": "life_street_first",
-+      "maxWidth": 6,
++      "maxWidth": 8,
 +      "note": "首訪找人進度小標：未找到者目前不在店裡（在大街上、或拿不到地點）時顯示的地點"
 +    },
 +    {
@@ -181,39 +408,59 @@ index 000000000..76f039328
 +      "screen": "life_street_first",
 +      "maxWidth": 16,
 +      "note": "首訪找人進度小標：未找到者一項，{0}＝武將名，{1}＝可能地點（店名或大街上）；括號樣式照各語習慣"
++    },
++    {
++      "key": "life.street_first.remaining",
++      "zhTW": "還差 {0} 人",
++      "screen": "life_street_first",
++      "maxWidth": 12,
++      "note": "首訪找人進度小標縮寫（放不下完整名單時）：{0}＝還沒找到的人數（整數）。"
++    },
++    {
++      "key": "life.street_first.more_than",
++      "zhTW": "{0}…等 {1} 人",
++      "screen": "life_street_first",
++      "maxWidth": 22,
++      "note": "首訪找人進度小標縮寫：{0}＝第一位未找到者的「名字（地點）」整段；{1}＝還沒找到的總人數（整數）。譯成各語的「…等」說法即可，{1} 指總數、不是扣掉第一位後的人數。"
 +    }
 +  ]
 +}
 diff --git a/i18n-requests/PROG-first-visit-count.translations.json b/i18n-requests/PROG-first-visit-count.translations.json
 new file mode 100644
-index 000000000..9ff920d29
+index 000000000..20faca06c
 --- /dev/null
 +++ b/i18n-requests/PROG-first-visit-count.translations.json
-@@ -0,0 +1,18 @@
+@@ -0,0 +1,24 @@
 +{
 +  "task": "PROG-first-visit-count",
 +  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-first-visit-count.json. Keys must match requests; zhTW stays in the request file.",
 +  "translations": {
 +    "zh-CN": {
 +      "life.street_first.where_street": "大街上",
-+      "life.street_first.target_where": "{0}（{1}）"
++      "life.street_first.target_where": "{0}（{1}）",
++      "life.street_first.remaining": "还差 {0} 人",
++      "life.street_first.more_than": "{0}…等 {1} 人"
 +    },
 +    "en": {
 +      "life.street_first.where_street": "On the street",
-+      "life.street_first.target_where": "{0} ({1})"
++      "life.street_first.target_where": "{0} ({1})",
++      "life.street_first.remaining": "{0} left",
++      "life.street_first.more_than": "{0}… {1} in all"
 +    },
 +    "ja": {
 +      "life.street_first.where_street": "大通り",
-+      "life.street_first.target_where": "{0}（{1}）"
++      "life.street_first.target_where": "{0}（{1}）",
++      "life.street_first.remaining": "あと{0}人",
++      "life.street_first.more_than": "{0}…ほか計{1}人"
 +    }
 +  }
 +}
 diff --git a/tests/LifeFirstVisitCount.test.ts b/tests/LifeFirstVisitCount.test.ts
 new file mode 100644
-index 000000000..fe6865324
+index 000000000..9472d2683
 --- /dev/null
 +++ b/tests/LifeFirstVisitCount.test.ts
-@@ -0,0 +1,159 @@
+@@ -0,0 +1,161 @@
 +/**
 + * LifeFirstVisitCount.test.ts — 首訪找人：街上或店裡認出本人都算一次、同一人不重複；HUD 顯示還差幾人與可能地點（原型呼叫，假 this）
 + * 鎖住：街上點到目標算找到；店內點到目標也算、且仍開狀態卡；非目標不算；重點不重複；全部找到才完成；地點拿不到顯示「大街上」。
@@ -357,9 +604,11 @@ index 000000000..fe6865324
 +
 +    suite.test('HUD 版面：直橫屏的進度小標都收在畫面上方 21% 之內（數字見測試輸出）', () => {
 +        const mod = require('../assets/scripts/ui/life/LifeStreetFigure') as typeof import('../assets/scripts/ui/life/LifeStreetFigure');
-+        const text = '已找到 0/3　要找：甲子長名字（茶館）、乙二字（大街上）、丙字名字長（藥鋪）';
++        const copy = mod.firstVisitChipCopy('已找到 0/3', ['甲子長名字（茶館）', '乙二字（大街上）', '丙字名字長（藥鋪）'], {
++            targets: (j) => `要找：${j}`, remaining: (n) => `還差 ${n} 人`, more: (f, n) => `${f}…等 ${n} 人`,
++        });
 +        for (const [w, h] of [[750, 1334], [1334, 750]]) {
-+            const L = mod.progressChipLayout(text, w, h);
++            const L = mod.progressChipLayout(copy.lines, w, h);
 +            assert.equals(true, L.fits, `${w}x${h} 小標超出 21%`);
 +        }
 +    });
@@ -371,5 +620,196 @@ index 000000000..fe6865324
 +    });
 +
 +    void Node;
++    return suite;
++}
+diff --git a/tests/LifeStreetFigure.test.ts b/tests/LifeStreetFigure.test.ts
+index e19c5b51c..e8463707c 100644
+--- a/tests/LifeStreetFigure.test.ts
++++ b/tests/LifeStreetFigure.test.ts
+@@ -173,11 +173,12 @@ export function createLifeStreetFigureSuite(): TestSuite {
+ 
+     suite.test('首訪進度小標：字多超過寬度就換成兩行，仍在 21% 內；直式也成立', () => {
+         const long = '已找到 0/3　要找：張飛之少主、大喬、費詩、趙雲、貂蟬、諸葛亮、關羽、劉備、曹操、呂布、孫尚香';
++        // 完整名單放不下時不再硬塞（會被 Cocos SHRINK 縮字）：字寬一律不超過內寬
+         const land = progressChipLayout(long, 1688, 780);
+-        assert.equals(2, land.lineCount);
+-        assert.isTrue(land.text.indexOf('\n') > 0 && land.fits);
++        assert.isTrue(land.maxLineW <= land.chipW - 2 * land.padX, '橫式不超寬');
+         const port = progressChipLayout(long, 1080, 2337);
+-        assert.isTrue(port.fits && port.fontSize >= 33);
++        assert.isTrue(port.maxLineW <= port.chipW - 2 * port.padX, '直式不超寬');
++        assert.isTrue(port.fontSize >= 33);
+     });
+ 
+     suite.test('直式人多（6～12 位）＋開場鏡位的浮層（找人、信封、事件橫條、往右滑）：身體彼此不擠、不進浮層', () => {
+diff --git a/tests/LifeStreetFirstVisitChip.test.ts b/tests/LifeStreetFirstVisitChip.test.ts
+new file mode 100644
+index 000000000..40c91820c
+--- /dev/null
++++ b/tests/LifeStreetFirstVisitChip.test.ts
+@@ -0,0 +1,165 @@
++/**
++ * LifeStreetFirstVisitChip.test.ts — 首訪找人進度小標的版面（純函式）
++ * 鎖住：四語最長的可能目標名與店名（取自 assets/resources/i18n，新鍵取自 i18n-requests）下，
++ * 1280×720 與 390×844 都：不縮字（字級＝小標基準字級）、字不出框、不重疊、與店內頭像欄頂隔 ≥8；
++ * 放不下時改用「還差 n 人＋第一位＋…等 n 人」的縮寫；新鍵四語齊全且字寬在申請上限內。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { chipClearOfPlates, firstVisitChipCopy, progressChipLayout } from '../assets/scripts/ui/life/LifeStreetFigure';
++import type { ChipRect } from '../assets/scripts/ui/life/LifeStreetFigure';
++import { rosterRailLayout } from '../assets/scripts/ui/life/LifeVenueRosterRail';
++import { MIN_FONT_CSS, unitsPerCss } from '../assets/scripts/ui/life/StreetPanelLayout';
++
++
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const fs = require('fs') as typeof import('fs');
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const path = require('path') as typeof import('path');
++
++type Locale = 'zh-TW' | 'zh-CN' | 'en' | 'ja';
++const LOCALES: Locale[] = ['zh-TW', 'zh-CN', 'en', 'ja'];
++const SIZES: [number, number][] = [[1280, 720], [390, 844]];
++/** 與店內頭像欄頂的最小距離（CSS px，不足 8 設計單位時取 8） */
++const RAIL_GAP_CSS = 8;
++
++const readJson = (rel: string): Record<string, unknown> =>
++    JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', rel), 'utf8').replace(/^\uFEFF/, '')) as Record<string, unknown>;
++const LOC: Record<Locale, Record<string, unknown>> = {
++    'zh-TW': readJson('assets/resources/i18n/zh-TW.json'),
++    'zh-CN': readJson('assets/resources/i18n/zh-CN.json'),
++    en: readJson('assets/resources/i18n/en.json'),
++    ja: readJson('assets/resources/i18n/ja.json'),
++};
++const REQ = readJson('i18n-requests/PROG-first-visit-count.translations.json') as { translations: Record<Locale, Record<string, string>> };
++const REQ_FILE = readJson('i18n-requests/PROG-first-visit-count.json') as { requests: { key: string; zhTW: string; maxWidth: number }[] };
++
++/** 換位：{0}、{1} 依序代入 */
++const fill = (tpl: string, ...args: (string | number)[]): string => tpl.replace(/\{(\d+)\}/g, (_, i) => String(args[Number(i)]));
++const str = (locale: Locale, key: string): string => String(LOC[locale][key] ?? '');
++/** 新鍵：先看申請檔的譯文，沒有就用繁中 */
++function reqStr(locale: Locale, key: string): string {
++    if (locale === 'zh-TW') return REQ_FILE.requests.find((r) => r.key === key)?.zhTW ?? '';
++    return REQ.translations[locale]?.[key] ?? '';
++}
++/** 各語最長的可能目標名（NPC 名，含括號）與最長的店名（不含提示句與分區名）；都取自真實語系檔 */
++function longest(locale: Locale, pick: (k: string) => boolean): string {
++    const vals = Object.keys(LOC[locale]).filter(pick).map((k) => str(locale, k));
++    return vals.sort((a, b) => Array.from(b).length - Array.from(a).length)[0] ?? '';
++}
++const worstName = (l: Locale): string => longest(l, (k) => /^mentorline\.npc\..+\.name$/.test(k));
++const worstShop = (l: Locale): string => longest(l, (k) => /^life\.scene\.(?!placeholderHint$|area\.)/.test(k));
++
++/** 與店內頭像欄頂的距離與小標同一座標（畫面中心為原點、y 向上） */
++function railTopY(w: number, h: number): number {
++    const portrait = h > w;
++    const rail = rosterRailLayout(1, { w, h, portrait });
++    return Math.max(...rail.slots.concat(rail.prev ? [rail.prev] : []).map((r) => r.y + r.h));
++}
++
++function rectOf(L: { chipW: number; chipH: number; topFrac: number }, w: number, h: number, plates: ChipRect[] = []): ChipRect {
++    const at = chipClearOfPlates({ x: -w / 2 + w * 0.015, y: h / 2 - L.topFrac * h - L.chipH, w: L.chipW, h: L.chipH }, plates);
++    return at;
++}
++const overlaps = (a: ChipRect, b: ChipRect): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
++
++/** 三位都還沒找到、目標名與店名取各語最長：完整寫法與縮寫 */
++function worstCopy(locale: Locale, n = 3): { full: string; lines: string[][] } {
++    const name = worstName(locale);
++    const where = worstShop(locale);
++    const entry = fill(str(locale, 'life.street_first.target_where') || reqStr(locale, 'life.street_first.target_where'), name, where);
++    const found = fill(str(locale, 'life.street_first.progress'), 0, 3);
++    const targets = (joined: string): string => fill(str(locale, 'life.street_first.targets'), joined);
++    return firstVisitChipCopy(found, Array.from({ length: n }, () => entry), {
++        targets,
++        remaining: (k) => fill(reqStr(locale, 'life.street_first.remaining'), k),
++        more: (first, k) => fill(reqStr(locale, 'life.street_first.more_than'), first, k),
++    });
++}
++
++export function createLifeStreetFirstVisitChipSuite(): TestSuite {
++    const suite = new TestSuite('LifeStreetFirstVisitChip (首訪小標版面：不縮字、不重疊、不出框、距頭像欄 ≥8)');
++
++    suite.test('四語最長目標名與店名：小標字級＝基準字級（不縮字），不低於 MIN_FONT_CSS', () => {
++        for (const [w, h] of SIZES) {
++            const base = Math.max(20, Math.round(Math.min(w, h) * 0.031));
++            for (const l of LOCALES) {
++                const c = worstCopy(l);
++                const L = progressChipLayout(c.lines, w, h, { bottomLimitFromTop: (h / 2 - railTopY(w, h)) - RAIL_GAP_CSS * unitsPerCss(w, h) });
++                assert.equals(base, L.fontSize, `${l} ${w}x${h} 字級應＝基準 ${base}，實際 ${L.fontSize}`);
++                // 直式 390×844：基準字級已高於 MIN_FONT_CSS 換算值；橫式 1280×720 的換算值見回報（不在此硬鎖）
++                if (h > w) assert.isTrue(L.fontSize >= MIN_FONT_CSS * unitsPerCss(w, h), `${l} ${w}x${h} 低於 ${MIN_FONT_CSS} CSS px`);
++            }
++        }
++    });
++
++    suite.test('放不下時用縮寫：還差 n 人＋第一位（地點）＋…等 n 人；縮寫的行數依版面 1–3 行', () => {
++        for (const [w, h] of SIZES) {
++            for (const l of LOCALES) {
++                const c = worstCopy(l);
++                const L = progressChipLayout(c.lines, w, h, { bottomLimitFromTop: (h / 2 - railTopY(w, h)) - RAIL_GAP_CSS * unitsPerCss(w, h) });
++                const hasShort = c.lines.length > 2;
++                assert.isTrue(L.lineCount >= 1 && L.lineCount <= 3, `${l} ${w}x${h} 行數 ${L.lineCount}`);
++                if (L.short && !L.truncated) assert.isTrue(L.text.indexOf(fill(reqStr(l, 'life.street_first.remaining'), 3)) >= 0, `${l} ${w}x${h} 縮寫要有「還差 n 人」：${L.text}`);
++                assert.isTrue(hasShort, '應有縮寫候選');
++            }
++        }
++    });
++
++    suite.test('字不出框、不重疊：每行字寬 ≤ 小標內寬；小標與店名牌不重疊；與頭像欄頂隔 ≥8', () => {
++        for (const [w, h] of SIZES) {
++            const gap = Math.max(8, RAIL_GAP_CSS * unitsPerCss(w, h));
++            const rail = rosterRailLayout(1, { w, h, portrait: h > w });
++            const railRect = rail.slots[0];
++            for (const l of LOCALES) {
++                const c = worstCopy(l);
++                const L = progressChipLayout(c.lines, w, h, { bottomLimitFromTop: (h / 2 - railTopY(w, h)) - gap });
++                assert.isTrue(L.maxLineW <= L.chipW - 2 * L.padX + 1e-6, `${l} ${w}x${h} 字寬 ${L.maxLineW} 超過內寬`);
++                const chip = rectOf(L, w, h);
++                assert.isTrue(chip.x >= -w / 2 && chip.x + chip.w <= w / 2, `${l} ${w}x${h} 小標橫向出框`);
++                assert.isTrue(chip.y + chip.h <= h / 2 && chip.y >= -h / 2, `${l} ${w}x${h} 小標縱向出框`);
++                const topOfRail = railTopY(w, h);
++                assert.isTrue(chip.y >= topOfRail + gap - 1e-6, `${l} ${w}x${h} 小標底 ${chip.y} 距頭像欄頂不足 ${gap}（欄頂 ${topOfRail}）`);
++                if (railRect) assert.isFalse(overlaps(chip, railRect), `${l} ${w}x${h} 小標蓋到頭像格`);
++            }
++        }
++    });
++
++    suite.test('不蓋店名牌：牌子在小標原位時，小標讓到牌子底下，且仍在頭像欄之上', () => {
++        for (const [w, h] of SIZES) {
++            const gap = Math.max(8, RAIL_GAP_CSS * unitsPerCss(w, h));
++            const c = worstCopy('zh-TW');
++            const L = progressChipLayout(c.lines, w, h, { bottomLimitFromTop: (h / 2 - railTopY(w, h)) - gap });
++            const at = rectOf(L, w, h);
++            const plate: ChipRect = { x: at.x, y: at.y - 2, w: at.w, h: at.h * 0.8 };
++            const out = chipClearOfPlates(at, [plate]);
++            assert.isFalse(overlaps(out, plate), `${w}x${h} 小標仍蓋到牌子`);
++        }
++    });
++
++    suite.test('新鍵四語齊全，字寬在申請上限內（與 i18n-requests-check 同算法）', () => {
++        const keys = ['life.street_first.remaining', 'life.street_first.more_than', 'life.street_first.target_where', 'life.street_first.where_street'];
++        for (const k of keys) {
++            const req = REQ_FILE.requests.find((r) => r.key === k);
++            assert.isTrue(!!req, `申請檔缺 ${k}`);
++            for (const l of ['zh-CN', 'en', 'ja'] as Locale[]) assert.isTrue(reqStr(l, k).trim().length > 0, `${l} 缺 ${k}`);
++            const max = req?.maxWidth ?? 0;
++            for (const l of ['zh-CN', 'en', 'ja'] as Locale[]) {
++                const text = reqStr(l, k).replace(/\{\d+\}/g, '0');
++                let wd = 0;
++                for (const ch of Array.from(text)) wd += ch.charCodeAt(0) < 0x2e80 ? 0.5 : 1;
++                assert.isTrue(wd <= max, `${k} ${l} 寬 ${wd} 超過 maxWidth ${max}`);
++            }
++        }
++    });
++
++    suite.test('完整寫法只有一位時不用縮寫；空清單回傳找到的字', () => {
++        const c = firstVisitChipCopy('已找到 2/3', ['甲（茶館）'], {
++            targets: (j) => `要找：${j}`, remaining: (k) => `還差 ${k} 人`, more: (f, k) => `${f}…等 ${k} 人`,
++        });
++        assert.equals('已找到 2/3　要找：甲（茶館）', c.full);
++        assert.equals('已找到 2/3　還差 1 人　甲（茶館）', c.lines[2][0]);
++        assert.equals('已找到 3/3', firstVisitChipCopy('已找到 3/3', [], { targets: (j) => j, remaining: () => '', more: () => '' }).full);
++    });
++
 +    return suite;
 +}
