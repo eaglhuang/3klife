@@ -1,0 +1,40 @@
+{
+  "task": "r44 提親／統兵評價翻譯鍵（寫死中文改走翻譯鍵，繁中一字不變）",
+  "requests": [
+    {
+      "key": "ui.rumor.line",
+      "zhTW": "鄉評風聞：{0}｜顯著家風：{1}",
+      "screen": "提親／結親的鄉評風聞行",
+      "maxWidth": 24,
+      "note": "{0}總評、{1}顯著家風；保留「｜」分隔"
+    },
+    {
+      "key": "ui.rumor.route_all",
+      "zhTW": "不限",
+      "screen": "提親細查路線",
+      "maxWidth": 4,
+      "note": "篩選路線：不限；短詞"
+    },
+    {
+      "key": "ui.rumor.route_total",
+      "zhTW": "全才",
+      "screen": "提親細查路線",
+      "maxWidth": 4,
+      "note": "篩選路線：五維總和；短詞"
+    },
+    {
+      "key": "ui.probe.stat_unprobed",
+      "zhTW": "未查",
+      "screen": "提親細查箱",
+      "maxWidth": 4,
+      "note": "尚未細查的箱子狀態；短詞"
+    },
+    {
+      "key": "ui.probe.stat_box",
+      "zhTW": "細箱：",
+      "screen": "提親細查箱",
+      "maxWidth": 6,
+      "note": "細查箱列的前綴，後接路線名稱"
+    }
+  ]
+}

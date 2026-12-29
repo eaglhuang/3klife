@@ -17,6 +17,7 @@ import { CUSTOM_GOLD_ID_PREFIX } from './CustomGoldFactor';
 import { factorMaskView } from './FactorMask';
 import type { KinPurificationTarget } from './KinPurification';
 import { rumorRouteName, type RumorStatKey, type RumorStats } from './MatchRumor';
+import { zhOnly, type ZhTr } from '../../shared/ZhTr';
 
 export const PEDIGREE_PROBE_COST = 1;
 export const HIDDEN_LINEAGE_COST = 2;
@@ -80,9 +81,14 @@ export interface StatProbeSide {
     probed: boolean;
 }
 
-export function statProbeLine(stat: RumorStatKey, ...sides: readonly StatProbeSide[]): string {
-    const parts = sides.map((side) => `${side.name} ${side.probed ? statBoxLabel(side.stats[stat] ?? 0) : '未查'}`);
-    return `${rumorRouteName(stat)}細箱：${parts.join('｜')}`;
+/** tr 缺省時用繁中原文（現有呼叫端不變）；有翻譯鍵時繁中顯示一字不變 */
+export function statProbeLine(stat: RumorStatKey, ...sides: readonly StatProbeSide[]): string;
+export function statProbeLine(stat: RumorStatKey, tr: ZhTr | null, ...sides: readonly StatProbeSide[]): string;
+export function statProbeLine(stat: RumorStatKey, ...rest: unknown[]): string {
+    const tr: ZhTr = typeof rest[0] === 'function' ? (rest.shift() as ZhTr) : zhOnly;
+    const sides = rest as StatProbeSide[];
+    const parts = sides.map((side) => `${side.name} ${side.probed ? statBoxLabel(side.stats[stat] ?? 0) : tr('ui.probe.stat_unprobed', '未查')}`);
+    return `${rumorRouteName(stat, tr)}${tr('ui.probe.stat_box', '細箱：')}${parts.join('｜')}`;
 }
 
 /** 舊檔沒有此欄位；非字串略過 */

@@ -124,9 +124,9 @@ export class MarriageProposalPopupController {
                 mpNotice: this._notice || fullNotice,
                 acceptMpLabel: proposal ? marriageAcceptLabel(proposal, tr) : this._t('ui.marriage.mp.accept', '應允'),
                 declineMpLabel: this._t('ui.marriage.mp.decline', '婉拒'),
-                cycleMpStatLabel: this._t('ui.marriage.mp.probe_route', '細查維度：{0}', rumorRouteName(stat)),
+                cycleMpStatLabel: this._t('ui.marriage.mp.probe_route', '細查維度：{0}', rumorRouteName(stat, tr)),
                 probeMpStatLabel: probed ? this._t('ui.marriage.mp.probed', '已細查') : this._t('ui.marriage.mp.probe', '細查（{0} 券）', String(STAT_PROBE_COST)),
-                mpStatLine: proposal ? `${statProbeLine(stat, { name: proposal.suitor.name, stats: proposal.suitor, probed })}${this._t('ui.marriage.mp.stat_tail', '｜求籤令 ×{0}', String(tokens))}` : '',
+                mpStatLine: proposal ? `${statProbeLine(stat, tr, { name: proposal.suitor.name, stats: proposal.suitor, probed })}${this._t('ui.marriage.mp.stat_tail', '｜求籤令 ×{0}', String(tokens))}` : '',
             },
             actives: {
                 mpPanel: proposal !== null,

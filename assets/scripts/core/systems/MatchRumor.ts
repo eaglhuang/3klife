@@ -7,6 +7,7 @@
  * Unity 對照：像把數值區間映射成顯示字串的 ScriptableObject 查表。
  */
 import { surnameOf } from './VirtualAncestorGenerator';
+import { zhOnly, type ZhTr } from '../../shared/ZhTr';
 
 export type RumorStatKey = 'str' | 'int' | 'lea' | 'pol' | 'cha';
 export type RumorStats = Partial<Record<RumorStatKey, number>>;
@@ -68,9 +69,9 @@ export function sameSurnameNote(fatherName: string, motherName: string): string 
     return surname !== UNKNOWN_SURNAME && surname === surnameOf(motherName) ? `同宗同姓：皆為${surname}氏` : null;
 }
 
-/** UI_G1_MATCH_PREVIEW */
-export function matchRumorLine(stats: RumorStats): string {
-    return `鄉評風聞：${rumorTotalTitle(stats)}｜顯著家風：${rumorTopTrait(stats)}`;
+/** UI_G1_MATCH_PREVIEW；tr 缺省時用繁中原文 */
+export function matchRumorLine(stats: RumorStats, tr: ZhTr = zhOnly): string {
+    return tr('ui.rumor.line', '鄉評風聞：{0}｜顯著家風：{1}', rumorTotalTitle(stats), rumorTopTrait(stats));
 }
 
 /** G4 §F-2 Layer 1 的篩選路線；'total' 看五維總和，其餘看最高單項，null 為不限 */
@@ -84,10 +85,10 @@ export function nextRumorRoute(route: RumorRoute): RumorRoute {
     return ROUTE_ORDER[(ROUTE_ORDER.indexOf(route) + 1) % ROUTE_ORDER.length];
 }
 
-export function rumorRouteName(route: RumorRoute): string {
-    if (route === null) return '不限';
-    if (route === 'total') return '全才';
-    return RUMOR_STATS.find(([key]) => key === route)?.[1] ?? '不限';
+export function rumorRouteName(route: RumorRoute, tr: ZhTr = zhOnly): string {
+    if (route === null) return tr('ui.rumor.route_all', '不限');
+    if (route === 'total') return tr('ui.rumor.route_total', '全才');
+    return RUMOR_STATS.find(([key]) => key === route)?.[1] ?? tr('ui.rumor.route_all', '不限');
 }
 
 export function matchesRumorRoute(stats: RumorStats, route: RumorRoute): boolean {
