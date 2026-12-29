@@ -43,9 +43,9 @@
         "refuse": "life.grab.venue.mkt_tavern.refuse"
       },
       "hasLine": {
-        "enter": false,
+        "enter": true,
         "meet": false,
-        "refuse": false
+        "refuse": true
       }
     },
     "mkt_theater": {
@@ -73,9 +73,9 @@
         "refuse": "life.grab.venue.mkt_teahouse.refuse"
       },
       "hasLine": {
-        "enter": false,
+        "enter": true,
         "meet": false,
-        "refuse": false
+        "refuse": true
       }
     },
     "mkt_tailor": {
@@ -103,9 +103,9 @@
         "refuse": "life.grab.venue.mkt_smithy.refuse"
       },
       "hasLine": {
-        "enter": false,
+        "enter": true,
         "meet": false,
-        "refuse": false
+        "refuse": true
       }
     },
     "mkt_carpenter": {
@@ -133,9 +133,9 @@
         "refuse": "life.grab.venue.mkt_grocery.refuse"
       },
       "hasLine": {
-        "enter": false,
+        "enter": true,
         "meet": false,
-        "refuse": false
+        "refuse": true
       }
     },
     "mkt_pharmacy": {
@@ -148,9 +148,9 @@
         "refuse": "life.grab.venue.mkt_pharmacy.refuse"
       },
       "hasLine": {
-        "enter": false,
+        "enter": true,
         "meet": false,
-        "refuse": false
+        "refuse": true
       }
     },
     "mkt_clinic": {
