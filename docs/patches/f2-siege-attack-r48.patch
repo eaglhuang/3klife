@@ -1,0 +1,231 @@
+diff --git a/tools_node/cloud-sim/siege-attack.ts b/tools_node/cloud-sim/siege-attack.ts
+new file mode 100644
+index 000000000..a9bf4c644
+--- /dev/null
++++ b/tools_node/cloud-sim/siege-attack.ts
+@@ -0,0 +1,225 @@
++/**
++ * siege-attack.ts — 玩家親自指揮出征打諸侯城 headless 煙霧測試（一場一個程序）
++ *
++ * 用法：
++ *   node_modules/.bin/ts-node --transpile-only --project tsconfig.test.json -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js tools_node/cloud-sim/siege-attack.ts --seed 1 --mode win
++ * 輸出一行 `RESULT {json}`，之後 process.exit。
++ *
++ * 正式入口（真的）：
++ * - 大地圖「親自指揮」：GameSession.planPersonalSortie（與 LobbyRivalModel canCommand 同一個），
++ *   開關是網址 ?personalSortie=1（預覽模式，PreviewUrl），這裡用同一個 setPreviewUrlSwitches＋location 方式打開。
++ * - 戰鬥：真 BattleController（initBattle／applyBasicTroopRules／configureAiDifficulty／deployTroop／resolve*Turn）。
++ * - 結算：真 BattleUIBridge._settleRosterBattle → _writeBackBattle → 真 GameSession.recordBattle（personalSortie 欄位）。
++ * - 同一結算重送（第二次 _settleRosterBattle，同一 battleClaimId）應不入帳。
++ *
++ * 模式：win＝每路每回合都部署；lose＝不部署（敵軍自己推進，主將可能倒下）。
++ * 差分：開戰前後各取一次存檔快照（排除 savedAt），列出變動的頂層鍵；再做一次存讀比對。
++ */
++import { Faction, GAME_CONFIG } from '../../assets/scripts/core/config/Constants';
++import { BattleController } from '../../assets/scripts/battle/controllers/BattleController';
++import { services } from '../../assets/scripts/core/managers/ServiceLoader';
++import { ServiceLoader } from '../../assets/scripts/core/managers/ServiceLoader';
++import { GameSession, InMemoryRosterStore } from '../../assets/scripts/core/managers/GameSession';
++import { createGeneral, loadEnemyScale, setRuntimeEncounter } from '../../assets/scripts/battle/views/BattleSceneLoader';
++import { EMPTY_AI_ADAPTIVE_STREAK } from '../../assets/scripts/core/systems/AiAdaptiveDifficulty';
++import { setPreviewUrlSwitches } from '../../assets/scripts/core/systems/PreviewUrl';
++import { campaignSortiesUsed } from '../../assets/scripts/core/systems/RivalCampaignQuota';
++import { setWorldTableOnForTest } from '../../assets/scripts/core/world/CityStartOwners';
++import { buildRivalOfficerSetup } from '../../assets/scripts/core/systems/RivalOfficerSetup';
++import { rivalRulerIds } from '../../assets/scripts/core/systems/FallenOfficerMarket';
++import { TroopType } from '../../assets/scripts/shared/CommonEnums';
++import type { EncounterConfig } from '../../assets/scripts/shared/BattleEntryParams';
++import { realBundle } from '../../tests/mission/missionTestKit';
++import * as fs from 'fs';
++import * as path from 'path';
++
++const ROOT = path.join(__dirname, '..', '..');
++const MAX_TURNS = 60;
++const PLAYER_GENERAL_ID = 'zhang-fei';
++const NATION_ID = 'wei';
++const TROOPS = [TroopType.Infantry, TroopType.Cavalry, TroopType.Shield, TroopType.Archer, TroopType.Pikeman];
++
++function arg(name: string, fallback: string): string {
++    const i = process.argv.indexOf(`--${name}`);
++    return i >= 0 && process.argv[i + 1] !== undefined ? process.argv[i + 1] : fallback;
++}
++
++/** 種子 PRNG（mulberry32）：同一種子同一序列 */
++function mulberry32(seed: number): () => number {
++    let a = seed >>> 0;
++    return () => {
++        a = (a + 0x6d2b79f5) >>> 0;
++        let t = a;
++        t = Math.imul(t ^ (t >>> 15), t | 1);
++        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
++        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
++    };
++}
++
++/** 比較用：鍵排序後序列化；savedAt 不算 */
++function canon(v: unknown): string {
++    return JSON.stringify(v, (_k, x) => (x && typeof x === 'object' && !Array.isArray(x)
++        ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x));
++}
++function snapOf(session: GameSession): Record<string, unknown> {
++    const { savedAt: _ignored, ...rest } = JSON.parse(JSON.stringify(session.createSnapshot())) as Record<string, unknown>;
++    return rest;
++}
++function changedKeys(a: Record<string, unknown>, b: Record<string, unknown>): string[] {
++    return Object.keys({ ...a, ...b }).filter((k) => canon(a[k]) !== canon(b[k]));
++}
++
++/** 主將在名冊裡的欄位（傷、俘、亡、兵等）：鍵名含這些字的全列出 */
++function pickFields(x: Record<string, unknown>): Record<string, unknown> {
++    return Object.fromEntries(Object.entries(x).filter(([k]) => /hp|injur|wound|captiv|dead|death|state|status|troop|pris|fallen|vital/i.test(k)));
++}
++
++async function main(): Promise<void> {
++    const seed = Number(arg('seed', '1'));
++    const mode = arg('mode', 'win') as 'win' | 'lose';
++    const rng = mulberry32(seed);
++    const out: Record<string, unknown> = { seed, mode, error: null };
++
++    services().initialize();
++    const session = new GameSession(3);
++    const pgFields = (): unknown => (session.roster as unknown as Record<string, unknown>[]).filter((x) => x.id === PLAYER_GENERAL_ID).map(pickFields);
++    // 記憶體存檔（同 PersonalSortie 測試的存讀方式）
++    const disk: unknown[] = [];
++    session.setRosterStore(new InMemoryRosterStore([{ id: PLAYER_GENERAL_ID, faction: 'player' } as never]));
++    session.setSaveService({ load: async () => (disk.length ? disk[disk.length - 1] : null), save: async (snap: unknown) => { disk.push(JSON.parse(JSON.stringify(snap))); }, lastLoadRecoveredFromBackup: () => false } as never);
++    session.setRandomSource(rng);
++    await session.setRivals(session.rivals);
++
++    // 諸侯名冊（同 LobbyScene._setupRivalOfficers）
++    const dataDir = path.join(ROOT, 'assets', 'resources', 'data');
++    const readData = (name: string): any => JSON.parse(fs.readFileSync(path.join(dataDir, name), 'utf8'));
++    const rostersCfg = readData('rival-rosters.json');
++    const rosterSetup = buildRivalOfficerSetup({
++        rosters: rostersCfg, generals: readData('generals.json'), troops: readData('troops.json'),
++        difficultyTable: readData('ai-difficulty.json'), playerOwnedIds: new Set<string>(),
++    });
++    (session as any).setRivalOfficerContext(rosterSetup.rosters, rosterSetup.context, rivalRulerIds(rostersCfg));
++
++    // 黃金錢包：同大廳綁定（bindMissionData）；沒綁好的黃金會先記在 _unpaidBattleGold，不進存檔
++    let purse = 5000;
++    const wallet = { gold: () => purse, spend: (n: number) => { if (purse < n) return false; purse -= n; return true; }, grant: (n: number) => { purse += n; } };
++    session.bindMissionData(realBundle(), wallet);
++    setWorldTableOnForTest(true);
++    const season = session.gameTime.totalSeasonsElapsed;
++    out.season = season;
++
++    // 出征入口：?personalSortie=1（預覽旗標，同 PersonalSortie 測試的 withFlag）
++    const g = globalThis as any;
++    g.location = { search: '?personalSortie=1' };
++    setPreviewUrlSwitches(true);
++    try {
++        const nationBefore = session.rivals.nations.find((n) => n.id === NATION_ID);
++        out.nationBefore = nationBefore ? { troops: nationBefore.troops, territories: nationBefore.territories, relation: nationBefore.relation, fallen: nationBefore.fallen } : null;
++        out.campaignUsedBefore = campaignSortiesUsed(session.rivals, season);
++        const encounter: EncounterConfig | null = session.planPersonalSortie(NATION_ID);
++        if (!encounter || !encounter.personalSortie) throw new Error('planPersonalSortie 回 null（沒有可出征武將、次數用完或無城）');
++        const cityId = encounter.personalSortie.cityId;
++        out.encounterId = encounter.id;
++        out.cityId = cityId;
++        out.cityOwnerBefore = (session as any)._sortieCities()[cityId]?.ownerId ?? null;
++        out.enemyGeneralId = encounter.enemyGeneralId;
++
++        const beforeSnap = snapOf(session);
++        const goldBefore = purse;
++        out.goldBefore = goldBefore;
++        out.prisonersBefore = [...session.heldPrisonerIds()].sort();
++        out.militaryBefore = (beforeSnap as any).military ?? null;
++        out.rosterBefore = pgFields();
++
++        // 戰場：真 BattleController
++        setRuntimeEncounter(encounter);
++        const pg = await createGeneral(PLAYER_GENERAL_ID, Faction.Player);
++        const scale = await loadEnemyScale(encounter.id, encounter.difficulty as any, EMPTY_AI_ADAPTIVE_STREAK, 0, encounter.enemyGeneralId);
++        const eg = await createGeneral(encounter.enemyGeneralId, Faction.Enemy, scale);
++        const ctrl = new BattleController();
++        ctrl.initBattle(pg, eg, undefined, encounter.weather, encounter.battleTactic, encounter.difficulty as any, scale?.difficulty.difficultyBonus ?? 0);
++        ctrl.applyBasicTroopRules();
++        if (scale) ctrl.configureAiDifficulty(scale.difficulty);
++        ctrl.placeGeneralOnBoard(2, 2);
++
++        let result: string = 'ongoing';
++        let turns = 0;
++        let capped = false;
++        while (result === 'ongoing') {
++            if (turns >= MAX_TURNS) { capped = true; break; }
++            if (mode === 'win') {
++                for (let lane = 0; lane < GAME_CONFIG.GRID_LANES; lane++) {
++                    ctrl.deployTroop(TROOPS[(seed + turns + lane) % TROOPS.length], lane);
++                }
++            }
++            result = ctrl.resolvePlayerTurn();
++            if (result !== 'ongoing') break;
++            ctrl.resolveEnemyTurn();
++            result = ctrl.finalizeEnemyTurn();
++            turns += 1;
++        }
++        out.result = capped && result === 'ongoing' ? 'withdraw(cap)' : result;
++        out.turns = turns;
++        out.capped = capped;
++        out.playerGeneralDead = pg.isDead();
++        out.enemyGeneralDead = eg.isDead();
++        out.playerLeft = Array.from(ctrl.state.units.values()).filter((u: any) => u.faction === Faction.Player && !u.isDead()).length;
++        out.enemyLeft = Array.from(ctrl.state.units.values()).filter((u: any) => u.faction === Faction.Enemy && !u.isDead()).length;
++
++        // 結算：真 BattleUIBridge → 真 recordBattle（personalSortie）
++        const { BattleUIBridge, createBattleSceneContext } = require('../../assets/scripts/battle/views/BattleUIBridge');
++        const ctx = createBattleSceneContext();
++        Object.assign(ctx, { ctrl, pg, eg, encounterId: encounter.id, personalSortie: encounter.personalSortie });
++        const bridge = new BattleUIBridge(ctx, {});
++        bridge.battleRewardSeed = seed;
++        bridge._lastEndedPayload = { result, retreated: capped };
++        const loader = ServiceLoader.getInstance();
++        const original = ServiceLoader.getInstance;
++        const fake = Object.create(loader, {
++            session: { value: session },
++            resource: { value: { loadJson: async (p: string) => (p === 'data/generals' ? readData('generals.json') : p === 'data/capture-rules' ? { captureChancePercent: 100 } : { encounters: [] }) } },
++        });
++        ServiceLoader.getInstance = (() => fake) as never;
++        try {
++            out.settleLines = bridge._settleRosterBattle(result === 'player-win' || result === 'enemy-win' ? result : 'draw');
++            await new Promise<void>((r) => setTimeout(r, 40));
++            const afterSnap = snapOf(session);
++            out.changedKeys = changedKeys(beforeSnap, afterSnap);
++            out.cityOwnerAfter = (session as any)._sortieCities()[cityId]?.ownerId ?? null;
++            out.nationAfter = (() => { const n = session.rivals.nations.find((x) => x.id === NATION_ID); return n ? { troops: n.troops, territories: n.territories, relation: n.relation, fallen: n.fallen } : null; })();
++            out.goldAfter = purse;
++            out.goldDelta = purse - goldBefore;
++            out.prisonersAfter = [...session.heldPrisonerIds()].sort();
++            out.militaryAfter = (afterSnap as any).military ?? null;
++            out.campaignUsedAfter = campaignSortiesUsed(session.rivals, season);
++            out.rosterAfter = pgFields();
++            out.lastBattleClaimId = session.lastBattleClaimId ?? null;
++
++            // 同一結算重送：不可重複入帳
++            const settledSnap = canon(afterSnap);
++            bridge._settleRosterBattle(result === 'player-win' || result === 'enemy-win' ? result : 'draw');
++            await new Promise<void>((r) => setTimeout(r, 40));
++            out.resendSameSnapshot = canon(snapOf(session)) === settledSnap;
++
++            // 存讀一次
++            const pre = canon(snapOf(session));
++            await session.save();
++            await session.load();
++            out.saveRoundTripSame = canon(snapOf(session)) === pre;
++            if (!out.saveRoundTripSame) out.saveDiffKeys = changedKeys(JSON.parse(pre), snapOf(session));
++        } finally {
++            ServiceLoader.getInstance = original;
++            setRuntimeEncounter(undefined);
++        }
++    } finally {
++        setPreviewUrlSwitches(false);
++        setWorldTableOnForTest(null);
++        delete g.location;
++    }
++    console.log(`RESULT ${JSON.stringify(out)}`);
++}
++
++main().then(() => process.exit(0), (err) => {
++    console.log(`RESULT ${JSON.stringify({ error: String(err && (err as Error).stack || err) })}`);
++    process.exit(1);
++});

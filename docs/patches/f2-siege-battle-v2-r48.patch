@@ -1,0 +1,167 @@
+--- a/tools_node/cloud-sim/siege-battle.ts
++++ b/tools_node/cloud-sim/siege-battle.ts
+@@ -15,6 +15,7 @@
+  *
+  * 假設（見回報）：戰前部署是固定策略；獎勵 API 用空殼（同既有測試）；存檔用記憶體存取。
+  */
++import type { GeneralConfig } from '../../assets/scripts/core/models/GeneralUnit';
+ import { Faction } from '../../assets/scripts/core/config/Constants';
+ import { BattleController } from '../../assets/scripts/battle/controllers/BattleController';
+ import { GAME_CONFIG } from '../../assets/scripts/core/config/Constants';
+@@ -40,7 +41,8 @@
+ 
+ const ROOT = path.join(__dirname, '..', '..');
+ const MAX_TURNS = 60;
+-const PLAYER_GENERAL_ID = 'zhang-fei';
++const PLAYER_GENERAL_ID_DEFAULT = 'zhang-fei';
++const TALLY_TEMPLATE = 'tiger-tally-bai-ma';
+ const TROOPS = [TroopType.Infantry, TroopType.Cavalry, TroopType.Shield, TroopType.Archer, TroopType.Pikeman];
+ 
+ function arg(name: string, fallback: string): string {
+@@ -71,13 +73,16 @@
+     const session = services().session as GameSession & Record<string, any>;
+     // 記憶體存檔（同 BattleClaimDurable 測試）
+     const disk: unknown[] = [];
+-    session.setRosterStore(new InMemoryRosterStore([]));
++
+     session.setSaveService({ load: async () => (disk.length ? disk[disk.length - 1] : null), save: async (snap: unknown) => { disk.push(JSON.parse(JSON.stringify(snap))); }, lastLoadRecoveredFromBackup: () => false });
+     session.setRewardApi({ cmd: async () => ({ ok: true, result: {} }) } as never);
+     session.setRandomSource(rng);
+     // 諸侯名冊（同 LobbyScene._setupRivalOfficers 與 BeautyShowContest 測試）：沒有名冊就沒有可派武將（盟軍 no_general）
+     const dataDir = path.join(ROOT, 'assets', 'resources', 'data');
+     const readData = (name: string): any => JSON.parse(fs.readFileSync(path.join(dataDir, name), 'utf8'));
++    // 名冊：主將本人必須在名冊內（否則戰後處置、任命、俘虜都碰不到他）；同 TallyEquipBattleFlowE2E 的種名冊寫法
++    const mainCfg = readData('generals.json').find((g: any) => g.id === arg('general', PLAYER_GENERAL_ID_DEFAULT));
++    session.setRosterStore(new InMemoryRosterStore(mainCfg ? [{ ...mainCfg, status: 'alive' } as unknown as GeneralConfig] : []));
+     const rostersCfg = readData('rival-rosters.json');
+     const rosterSetup = buildRivalOfficerSetup({
+         rosters: rostersCfg, generals: readData('generals.json'), troops: readData('troops.json'),
+@@ -133,7 +138,24 @@
+     out.allyTaken = !!ally;
+ 
+     // 戰場：主將、敵將（同 AiPowerMatchFlow／BattleScene 的 loadEnemyScale＋createGeneral）
+-    const pg = await createGeneral(PLAYER_GENERAL_ID, Faction.Player);
++    const playerGeneralId = arg('general', PLAYER_GENERAL_ID_DEFAULT);
++    out.playerGeneralId = playerGeneralId;
++    // --firstYear 0：前置條件，假設年終守城已打過一次（_yearEndDefenseYear≠0），否則第一次年終守城不擒不斬（GameSession.ts:13876、14036 spareOwnLead）
++    if (arg('firstYear', '1') === '0') session._yearEndDefenseYear = session.gameTime.currentYear - 1;
++    // 戰前任命（--appoint 1）：開城市任命開關，正式 autoAppointOfficersRealm 排官職（含主將若在名冊內）
++    out.rosterHasPg = session.roster.some((g: any) => g.id === playerGeneralId);
++    if (arg('appoint', '0') === '1') {
++        setV66Switch('cityTribute', true);
++        // 任命：正式 setOfficerAppointment（同 CaptivePostKept 測試）；虎符：正式 registerTallyCards＋equipTally（同 TallyEquipBattleFlowE2E）
++        const cityList: string[] = session._playerCityList();
++        out.appointSet = session.setOfficerAppointment(cityList[0], 'taishou', playerGeneralId);
++        out.tallyEquip = null;
++        await session.registerTallyCards([{ uid: 'tally-1', templateId: TALLY_TEMPLATE, sourceGeneralUid: 'src', quality: 'SR', score: 0, source: 'reward', producedSeason: 1, troopType: 'cavalry' } as any]);
++        out.tallyEquip = !!(await session.equipTally('tally-1', playerGeneralId));
++        out.appointBefore = JSON.parse(JSON.stringify(session.officerAppointments ?? null));
++        out.tallyBefore = JSON.parse(JSON.stringify(session.tallyHoldings ?? null));
++    }
++    const pg = await createGeneral(playerGeneralId, Faction.Player);
+     const scale = await loadEnemyScale(encounter.id, difficulty, EMPTY_AI_ADAPTIVE_STREAK, 0, enemyGeneralId);
+     const eg = await createGeneral(enemyGeneralId, Faction.Enemy, scale);
+     const ctrl = new BattleController();
+@@ -142,9 +164,37 @@
+     ctrl.applyBasicTroopRules();
+     if (scale) ctrl.configureAiDifficulty(scale.difficulty);
+     if (ally) ctrl.configureAllyAid({ generalName: ally.generalName, troop: ally.troop as TroopType, ref: ally.ref });
+-    ctrl.placeGeneralOnBoard(2, 2);
++    // 主將出陣：正式流程先 startGeneralDuel（進入選格狀態），placeGeneralOnBoard 只有在選格狀態才會放上棋盤
++    out.sortie = ctrl.startGeneralDuel();
++    const gUnit: any = out.sortie === 'ok' ? ctrl.placeGeneralOnBoard(Number(arg('lane', '2')), Number(arg('depth', '0'))) : null;
++    out.playerOnBoard = !!gUnit;
++    // 主將在場斷言：開戰時棋盤上要有主將單位；出手（每回合 hasUnitMovedThisTurn 為真）或受傷任一成立才算參戰
++    const pgHpBefore = pg.currentHp;
++    let pgActTurns = 0;
+ 
+     // 回合迴圈（真 BattleController 的回合函式）；部署策略：每路每回合試出一隊，deployTroop 回 null 就跳過
++    // 橋要在戰中就掛上（真實流程如此）：GeneralCaptured 事件由橋收集；晚建會漏掉被擒紀錄
++    // 結算：真 BattleUIBridge（ctx 同 BattleReplayWaitsSave 測試）→ 真 recordBattle（含 lordWar）
++    const { BattleUIBridge, createBattleSceneContext } = require('../../assets/scripts/battle/views/BattleUIBridge');
++    const ctx = createBattleSceneContext();
++    // --lord 0：不以守城戰結算（非天下戰事），用來看四種處置；守城戰 lordWar 會讓自家主將不擒不死（GameSession.ts:13836-13838）
++    ctx.ctrl = ctrl; ctx.pg = pg; ctx.eg = eg; ctx.encounterId = encounter.id; ctx.lordWarId = arg('lord', '1') === '1' ? war.warId : undefined;
++    ctx.resultPopup = { node: null };
++    // 診斷：攔截 recordBattle 的回傳，看被擒處置的 notices（不改結果）
++    const origRecord = session.recordBattle.bind(session);
++    session.recordBattle = (...rec: any[]) => origRecord(...rec).then((r: any) => { out.captureNotices = JSON.parse(JSON.stringify(r?.captureNotices ?? null)); out.gcOptions = JSON.parse(JSON.stringify(rec[2]?.generalCaptures ?? null)); return r; });
++    const bridge = new BattleUIBridge(ctx, {});
++    bridge.subscribeEvents({} as any); // 真實場景會在開戰時訂閱（GeneralCaptured 由此收集被擒紀錄）
++    // 單挑：走正式的 offerDuelChoice／answerDuelChoice（同 TurnFlowManager 的自動代打路徑）。--duel auto＝照正式自動回覆；--duel duel＝一律應戰
++    const duelMode = arg('duel', 'auto');
++    const duelLog: unknown[] = [];
++    const maybeDuel = (): string => {
++        const req = ctrl.offerDuelChoice();
++        if (!req) { if (duelLog.length < 8) duelLog.push(['none', ctrl.estimateDuelOdds(Faction.Enemy, Faction.Enemy), ctrl.shouldEnemyInitiateDuel(), ctrl.isGeneralFacingEnemyGeneral(Faction.Player), ctrl.state.battleEndAnnounced ?? null]); return 'ongoing'; }
++        const reply = duelMode === 'duel' ? 'duel' : req.autoReply;
++        duelLog.push([req.initiator, req.playerGeneralName, req.enemyGeneralName, req.winPercent, reply]);
++        return ctrl.answerDuelChoice(req.id, reply);
++    };
+     let result: string = 'ongoing';
+     let turns = 0;
+     let capped = false;
+@@ -153,27 +203,35 @@
+         for (let lane = 0; lane < GAME_CONFIG.GRID_LANES; lane++) {
+             ctrl.deployTroop(TROOPS[(seed + turns + lane) % TROOPS.length], lane);
+         }
++        result = maybeDuel();
++        if (result !== 'ongoing') break;
+         result = ctrl.resolvePlayerTurn();
++        if (gUnit && (ctrl as any).turnManager?.hasUnitMovedThisTurn?.(gUnit.id)) pgActTurns += 1;
+         if (result !== 'ongoing') break;
+         ctrl.resolveEnemyTurn();
+         result = ctrl.finalizeEnemyTurn();
++        if (result === 'ongoing') result = maybeDuel();
+         turns += 1;
+     }
++    out.duels = duelLog;
+     out.result = result;
+     out.turns = services().battle.getSnapshot().turn;
+     out.capped = capped;
+     out.playerLeft = Array.from(ctrl.state.units.values()).filter((u) => u.faction === Faction.Player && !u.isDead()).length;
+     out.enemyLeft = Array.from(ctrl.state.units.values()).filter((u) => u.faction === Faction.Enemy && !u.isDead()).length;
++    out.fortress = [ctrl.state.playerFortressHp, ctrl.state.enemyFortressHp];
++    out.hp = [pg.currentHp, eg.currentHp];
++    out.captures = ctrl.getGeneralCaptures().map((c) => [c.capturedFaction, c.cause, c.turn]);
+     out.playerGeneralDead = pg.isDead();
+     out.enemyGeneralDead = eg.isDead();
+     out.ally = ally ? { ...ctrl.getAllyAidDebug(), report: ctrl.getAllyAidReport(), deadUnits: (ctrl as any).allyAidUnits.filter((u: any) => u.isDead()).length } : null;
+ 
+-    // 結算：真 BattleUIBridge（ctx 同 BattleReplayWaitsSave 測試）→ 真 recordBattle（含 lordWar）
+-    const { BattleUIBridge, createBattleSceneContext } = require('../../assets/scripts/battle/views/BattleUIBridge');
+-    const ctx = createBattleSceneContext();
+-    ctx.ctrl = ctrl; ctx.pg = pg; ctx.eg = eg; ctx.encounterId = encounter.id; ctx.lordWarId = war.warId;
+-    ctx.resultPopup = { node: null };
+-    const bridge = new BattleUIBridge(ctx, {});
++    const pgHpAfter = pg.currentHp;
++    const pgCaptured = out.captures && (out.captures as unknown[][]).some((c) => c[0] === Faction.Player);
++    out.pgIn = { onBoard: out.playerOnBoard, hpBefore: pgHpBefore, hpAfter: pgHpAfter, actTurns: pgActTurns };
++    out.pgParticipated = !!out.playerOnBoard && (pgActTurns > 0 || pgHpAfter < pgHpBefore);
++    out.pgNotParticipated = out.pgParticipated ? null : '未實際參戰';
++    out.pgCapturedOrDead = { captured: !!pgCaptured, dead: pg.isDead() };
+     const settleResult = result === 'player-win' || result === 'enemy-win' ? result : 'enemy-win';
+     bridge['_settleRosterBattle'](settleResult, undefined, false);
+     await bridge['_landing'];
+@@ -183,6 +241,12 @@
+     const warAfter = session.peekLordWorldWar(war.warId);
+     out.warOutcome = warAfter?.outcome ?? null;
+     out.cityOwnerAfter = session._worldSave.worldCities?.[war.cityId]?.ownerId ?? null;
++    const pgRow: any = session.roster.find((g: any) => g.id === playerGeneralId) ?? null;
++    out.tallyAfter = JSON.parse(JSON.stringify(session.tallyHoldings ?? null));
++    out.appointAfterSettle = JSON.parse(JSON.stringify(session.officerAppointments ?? null));
++    out.pgAfter = pgRow ? { status: pgRow.status, captivity: pgRow.captivity ?? null, dead: pgRow.dead ?? null } : null;
++    out.appointAfter = JSON.parse(JSON.stringify(session.officerAppointments ?? null));
++    out.prisonersAfter = Array.from(session.heldPrisonerIds()).length;
+     out.pendingAfter = session.pendingLordDefense()?.warId ?? null;
+     out.pendingAllyAfter = session.pendingAlly?.generalName ?? null;
+     out.allyHistoryLen = session._allyAid?.history?.length ?? null;
+@@ -205,6 +269,9 @@
+         const b = JSON.parse(after) as Record<string, unknown>;
+         out.saveDiffKeys = Object.keys({ ...a, ...b }).filter((k) => canon(a[k]) !== canon(b[k]));
+     }
++    const pgLoaded: any = session.roster.find((g: any) => g.id === playerGeneralId) ?? null;
++    out.pgAfterLoad = pgLoaded ? { status: pgLoaded.status, captivity: pgLoaded.captivity ?? null, dead: pgLoaded.dead ?? null } : null;
++    out.rosterIdsAfterLoad = session.roster.map((g: any) => g.id);
+     out.pendingAfterLoad = session.pendingLordDefense()?.warId ?? null;
+     out.warOutcomeAfterLoad = session.peekLordWorldWar(war.warId)?.outcome ?? null;

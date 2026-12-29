@@ -1,0 +1,171 @@
+diff --git a/tools_node/cloud-sim/siege-campaign.ts b/tools_node/cloud-sim/siege-campaign.ts
+new file mode 100644
+index 000000000..267da4f95
+--- /dev/null
++++ b/tools_node/cloud-sim/siege-campaign.ts
+@@ -0,0 +1,165 @@
++/**
++ * siege-campaign.ts — 公開版出征（無預覽旗標）打諸侯城 headless 煙霧測試（一場一個程序）
++ *
++ * 用法：
++ *   node_modules/.bin/ts-node --transpile-only --project tsconfig.test.json -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js tools_node/cloud-sim/siege-campaign.ts --seed 1 --mode win
++ * 輸出一行 `RESULT {json}`。
++ *
++ * 正式流程（真的）：
++ * - 征伐畫面 CampaignModel.sortie（真）← LobbyRivalModel.campaignHostOf（真，ctx 同 PersonalSortie 測試）。
++ * - 戰鬥：autoResolveBattle（公開版自動結算，無 BattleController）。
++ * - 黃金：host.grantGold → 真錢包（bindMissionData 綁定，同大廳）；畫面數字＝CampaignResult.gold。
++ * - 寫回：host.recordBattle → GameSession.recordRivalCampaign（攻城判定＋戰報）→ host.setWorld → GameSession.setRivals。
++ * - 次數：campaignSortiesLeft 每季一次；重送第二次 sortie 應回 null 且不入帳。
++ * 模式：win＝完整四將隊（rivalBattleSquad 取前三）；lose＝只帶一位最弱的武將。
++ */
++import { services } from '../../assets/scripts/core/managers/ServiceLoader';
++import { GameSession, InMemoryRosterStore } from '../../assets/scripts/core/managers/GameSession';
++import { campaignSortiesLeft, campaignSortiesUsed } from '../../assets/scripts/core/systems/RivalCampaignQuota';
++import { setWorldTableOnForTest } from '../../assets/scripts/core/world/CityStartOwners';
++import { buildRivalOfficerSetup } from '../../assets/scripts/core/systems/RivalOfficerSetup';
++import { rivalRulerIds } from '../../assets/scripts/core/systems/FallenOfficerMarket';
++import { sortie } from '../../assets/scripts/ui/coreux/CampaignModel';
++import { campaignHostOf, type LobbyRivalContext } from '../../assets/scripts/ui/scenes/lobby/LobbyRivalModel';
++import { realBundle } from '../../tests/mission/missionTestKit';
++import * as fs from 'fs';
++import * as path from 'path';
++
++const ROOT = path.join(__dirname, '..', '..');
++const NATION_ID = 'wei';
++const LEAD = 'zhang-fei';
++const CORE = ['zhang-fei', 'guan-yu', 'liu-bei'];
++
++function arg(name: string, fallback: string): string {
++    const i = process.argv.indexOf(`--${name}`);
++    return i >= 0 && process.argv[i + 1] !== undefined ? process.argv[i + 1] : fallback;
++}
++
++function mulberry32(seed: number): () => number {
++    let a = seed >>> 0;
++    return () => {
++        a = (a + 0x6d2b79f5) >>> 0;
++        let t = a;
++        t = Math.imul(t ^ (t >>> 15), t | 1);
++        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
++        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
++    };
++}
++
++function canon(v: unknown): string {
++    return JSON.stringify(v, (_k, x) => (x && typeof x === 'object' && !Array.isArray(x)
++        ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x));
++}
++function snapOf(session: GameSession): Record<string, unknown> {
++    const { savedAt: _ignored, ...rest } = JSON.parse(JSON.stringify(session.createSnapshot())) as Record<string, unknown>;
++    return rest;
++}
++function changedKeys(a: Record<string, unknown>, b: Record<string, unknown>): string[] {
++    return Object.keys({ ...a, ...b }).filter((k) => canon(a[k]) !== canon(b[k]));
++}
++
++/** 名冊逐將逐欄位差異：[武將id, 欄位, 前, 後]；缺將記為 <missing> */
++function rosterDiff(a: Record<string, any>, b: Record<string, any>): unknown[] {
++    const ga = new Map<string, any>((a.roster ?? []).map((g: any) => [g.id, g]));
++    const gb = new Map<string, any>((b.roster ?? []).map((g: any) => [g.id, g]));
++    const out: unknown[] = [];
++    for (const id of new Set([...ga.keys(), ...gb.keys()])) {
++        const x = ga.get(id), y = gb.get(id);
++        if (!x || !y) { out.push([id, '<presence>', !!x, !!y]); continue; }
++        for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) {
++            if (canon(x[k]) !== canon(y[k])) out.push([id, k, JSON.stringify(x[k] ?? '<missing>').slice(0, 80), JSON.stringify(y[k] ?? '<missing>').slice(0, 80)]);
++        }
++    }
++    return out;
++}
++
++async function main(): Promise<void> {
++    const seed = Number(arg('seed', '1'));
++    const mode = arg('mode', 'win') as 'win' | 'lose';
++    const rng = mulberry32(seed);
++    const out: Record<string, unknown> = { seed, mode, error: null };
++    const dataDir = path.join(ROOT, 'assets', 'resources', 'data');
++    const readData = (name: string): any => JSON.parse(fs.readFileSync(path.join(dataDir, name), 'utf8'));
++    const genCfg: any[] = readData('generals.json');
++    const pick = (id: string) => ({ ...genCfg.find((g) => g.id === id), faction: 'player' });
++
++    services().initialize();
++    const session = new GameSession(3);
++    const disk: unknown[] = [];
++    const roster = mode === 'win' && arg('roster', '3') === '3' ? CORE.map(pick) : [pick(LEAD)];
++    // --opening 1：公開版開局建立（startNewGameWithStarters＋預設真 store，即 PlayerRosterService），不用手塞名冊
++    if (arg('opening', '0') !== '1') session.setRosterStore(new InMemoryRosterStore(roster as never));
++    session.setSaveService({ load: async () => (disk.length ? disk[disk.length - 1] : null), save: async (snap: unknown) => { disk.push(JSON.parse(JSON.stringify(snap))); }, lastLoadRecoveredFromBackup: () => false } as never);
++    if (arg('opening', '0') === '1') await session.startNewGameWithStarters(20261105, genCfg as never);
++    await session.setRivals(session.rivals);
++    const rostersCfg = readData('rival-rosters.json');
++    const setup = buildRivalOfficerSetup({
++        rosters: rostersCfg, generals: genCfg, troops: readData('troops.json'),
++        difficultyTable: readData('ai-difficulty.json'), playerOwnedIds: new Set<string>(),
++    });
++    (session as any).setRivalOfficerContext(setup.rosters, setup.context, rivalRulerIds(rostersCfg));
++    // 黃金錢包：同大廳 bindMissionData（沒綁的黃金會先記在 _unpaidBattleGold，不進存檔）
++    let purse = 5000;
++    session.bindMissionData(realBundle(), { gold: () => purse, spend: (n: number) => { if (purse < n) return false; purse -= n; return true; }, grant: (n: number) => { purse += n; } });
++    setWorldTableOnForTest(true);
++    const season = session.gameTime.totalSeasonsElapsed;
++
++    // 征伐畫面的 host（與大廳同一組 ctx；不設 ?personalSortie，不設預覽旗標）
++    const ctx = {
++        node: null, session: () => session, lookup: (k: string) => k, bringToFront: () => undefined, nameOf: (id: string) => id,
++        gold: () => purse, spendGold: () => true, grantGold: (n: number) => { purse += n; }, random: rng,
++        openDomestic: () => undefined, refresh: () => undefined,
++    } as unknown as LobbyRivalContext;
++    const host = campaignHostOf(ctx, () => undefined);
++
++    const cities = (): Record<string, any> => JSON.parse(JSON.stringify((session as any)._sortieCities()));
++    const nat = (): any => { const n = session.rivals.nations.find((x) => x.id === NATION_ID)!; return { troops: n.troops, territories: n.territories, relation: n.relation, fallen: n.fallen }; };
++    const citiesBefore = cities();
++    const ownersBefore = Object.fromEntries(Object.entries(citiesBefore).map(([id, c]: [string, any]) => [id, c.ownerId]));
++    out.nationBefore = nat();
++    out.sortiesLeftBefore = campaignSortiesLeft(session.rivals, season);
++    out.squad = host.squad().map((g) => g.id);
++    out.goldBefore = purse;
++    out.militaryBefore = (snapOf(session) as any).military ?? null;
++    const beforeSnap = snapOf(session);
++
++    const r1 = arg('skip', '0') === '1' ? null : await sortie(host, NATION_ID);
++    await new Promise<void>((r) => setTimeout(r, 20));
++    out.result = r1 ? { win: r1.win, land: r1.land, gold: r1.gold, retaken: r1.retaken ?? null, troops: r1.troops, territories: r1.territories, relation: r1.relation, squad: r1.squad.map((g) => g.id) } : null;
++    const afterSnap = snapOf(session);
++    out.changedKeys = changedKeys(beforeSnap, afterSnap);
++    out.goldAfter = purse;
++    out.goldDelta = purse - (out.goldBefore as number);
++    out.nationAfter = nat();
++    const citiesAfter = cities();
++    out.cityOwnerChanges = Object.keys(citiesAfter).filter((id) => ownersBefore[id] !== citiesAfter[id].ownerId).map((id) => `${id}:${ownersBefore[id]}->${citiesAfter[id].ownerId}`);
++    out.sortiesLeftAfter = campaignSortiesLeft(session.rivals, season);
++    out.sortiesUsedAfter = campaignSortiesUsed(session.rivals, season);
++    out.militaryAfter = (afterSnap as any).military ?? null;
++    out.rosterChanged = canon((beforeSnap as any).roster) !== canon((afterSnap as any).roster);
++    out.prisonersAfter = [...session.heldPrisonerIds()].sort();
++
++    // 重送：同季第二次出征應被次數擋下，不入帳
++    const settled = canon(snapOf(session));
++    const goldMid = purse;
++    const r2 = await sortie(host, NATION_ID);
++    out.resendReturn = r2 === null ? 'null' : 'result';
++    out.resendNoChange = canon(snapOf(session)) === settled && purse === goldMid;
++
++    // 存讀一次
++    const pre = canon(snapOf(session));
++    await session.save();
++    await session.load();
++    out.saveRoundTripSame = canon(snapOf(session)) === pre;
++    if (!out.saveRoundTripSame) {
++        out.saveDiffKeys = changedKeys(JSON.parse(pre), snapOf(session));
++        out.rosterFieldDiffs = rosterDiff(JSON.parse(pre) as any, snapOf(session) as any);
++    }
++    setWorldTableOnForTest(null);
++    console.log(`RESULT ${JSON.stringify(out)}`);
++}
++
++main().then(() => process.exit(0), (err) => {
++    console.log(`RESULT ${JSON.stringify({ error: String(err && (err as Error).stack || err) })}`);
++    process.exit(1);
++});
