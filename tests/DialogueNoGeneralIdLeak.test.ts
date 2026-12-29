@@ -61,35 +61,54 @@ function captureToast(templates: Array<{ id: string; name: string }>): (generalI
     };
 }
 
+/**
+ * 每個測試用獨立的 ServiceLoader 單例：ServiceLoader.initialize() 只會跑一次，
+ * 若前面的測試已經初始化過，這裡的 dialogue.setup 就不會再被呼叫。
+ * 測完還原原本的單例，不影響後面的測試。
+ */
+function withIsolatedLoader<T>(body: () => T): T {
+    const cls = (require('../assets/scripts/core/managers/ServiceLoader') as typeof import('../assets/scripts/core/managers/ServiceLoader')).ServiceLoader as unknown as { instance: unknown };
+    const prev = cls.instance;
+    cls.instance = null;
+    try { return body(); } finally { cls.instance = prev; }
+}
+
+async function withIsolatedLoaderAsync<T>(body: () => Promise<T>): Promise<T> {
+    const cls = (require('../assets/scripts/core/managers/ServiceLoader') as typeof import('../assets/scripts/core/managers/ServiceLoader')).ServiceLoader as unknown as { instance: unknown };
+    const prev = cls.instance;
+    cls.instance = null;
+    try { return await body(); } finally { cls.instance = prev; }
+}
+
 export function createDialogueNoGeneralIdLeakSuite(): TestSuite {
     const suite = new TestSuite('DialogueNoGeneralIdLeak（對白不露武將 id）');
 
-    suite.test('名冊查不到、主檔有名字 → 用主檔名字，不露 id', () => {
+    suite.test('名冊查不到、主檔有名字 → 用主檔名字，不露 id', () => withIsolatedLoader(() => {
         const toast = captureToast([{ id: GHOST_ID, name: GHOST_NAME }]);
         const msg = toast(GHOST_ID, TEXT);
         assert.equals(`${GHOST_NAME}：${TEXT}`, msg);
-    });
+    }));
 
-    suite.test('名冊與主檔都沒有 → 顯示 id_unknown 譯文（未知），不露 id', () => {
+    suite.test('名冊與主檔都沒有 → 顯示 id_unknown 譯文（未知），不露 id', () => withIsolatedLoader(() => {
         const toast = captureToast([]);
         const msg = toast(GHOST_ID, TEXT);
         const unknown = loadLocale('zh-TW')[UNKNOWN_KEY];
         assert.equals(`${unknown}：${TEXT}`, msg);
         assert.equals('未知', unknown);
-    });
+    }));
 
-    suite.test('任何情況輸出都不含武將 id', () => {
+    suite.test('任何情況輸出都不含武將 id', () => withIsolatedLoader(() => {
         assert.isFalse(captureToast([{ id: GHOST_ID, name: GHOST_NAME }])(GHOST_ID, TEXT).includes(GHOST_ID));
         assert.isFalse(captureToast([])(GHOST_ID, TEXT).includes(GHOST_ID));
-    });
+    }));
 
-    suite.test('四語系「未知」譯文不含 小寫英文-小寫英文 形式', () => {
+    suite.test('四語系「未知」譯文不含 小寫英文-小寫英文 形式', () => withIsolatedLoader(() => {
         for (const locale of LOCALES) {
             const value = loadLocale(locale)[UNKNOWN_KEY];
             assert.isTrue(typeof value === 'string' && value.length > 0, `${locale} 缺 ${UNKNOWN_KEY}`);
             assert.isFalse(ID_SHAPE.test(`${value}：${TEXT}`), `${locale} 的「${value}」像 id`);
         }
-    });
+    }));
 
     return suite;
 }
@@ -117,7 +136,7 @@ function setRoster(generals: Array<{ id: string; name: string }>): void {
 export function createDialogueNameLocaleSuite(): TestSuite {
     const suite = new TestSuite('DialogueNameLocale（對白武將名走既有譯名，不印中文）');
 
-    suite.test('名冊路徑：英文語系下對白不含中文，且用英文譯名', async () => {
+    suite.test('名冊路徑：英文語系下對白不含中文，且用英文譯名', async () => withIsolatedLoaderAsync(async () => {
         try {
             await useLocale('en');
             const toast = captureToast([]);
@@ -129,9 +148,9 @@ export function createDialogueNameLocaleSuite(): TestSuite {
             setRoster([]);
             await useLocale('zh-TW');
         }
-    });
+    }));
 
-    suite.test('主檔路徑：英文語系下對白不含中文，且用英文譯名', async () => {
+    suite.test('主檔路徑：英文語系下對白不含中文，且用英文譯名', async () => withIsolatedLoaderAsync(async () => {
         try {
             await useLocale('en');
             const toast = captureToast([{ id: GUAN_ID, name: GUAN_ZH }]);
@@ -142,9 +161,9 @@ export function createDialogueNameLocaleSuite(): TestSuite {
         } finally {
             await useLocale('zh-TW');
         }
-    });
+    }));
 
-    suite.test('名冊與主檔路徑：日文、簡中語系用各自譯名', async () => {
+    suite.test('名冊與主檔路徑：日文、簡中語系用各自譯名', async () => withIsolatedLoaderAsync(async () => {
         try {
             for (const locale of ['ja', 'zh-CN'] as const) {
                 await useLocale(locale);
@@ -158,7 +177,7 @@ export function createDialogueNameLocaleSuite(): TestSuite {
             setRoster([]);
             await useLocale('zh-TW');
         }
-    });
+    }));
 
     return suite;
 }
