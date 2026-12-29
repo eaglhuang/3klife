@@ -1,24 +1,32 @@
 /**
  * LifePageBase — 生活圈整頁共用的底：全螢幕底色、頂列、框、字、鈕、圖（貼圖整頁只載一次，關頁放掉）
  */
-import { Color, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D } from 'cc';
+import { Color, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, Vec2 } from 'cc';
 import { makeBox, makeLabel, newUiNode, placeBox, cropFace } from './LifeUiKit';
 import { buttonFontSize } from '../LifeButtonFont';
 import { LifeStreetTopBar } from './LifeStreetTopBar';
 import type { Translate } from './LifePanelView';
+import { MaterialPlate } from '../../components/MaterialPlate';
+import { LOBBY_MATERIAL } from '../../core/LobbyMaterialSkin';
 
-export const C_PAPER = new Color(255, 247, 228, 255);
-export const C_BG = new Color(38, 28, 22, 255);
-export const C_EDGE = new Color(150, 115, 60, 255);
-export const C_CARD = new Color(62, 45, 32, 255);
-export const C_PICK_EDGE = new Color(255, 214, 120, 255);
-export const C_PICK = new Color(104, 72, 36, 255);
-export const C_GOLD_BTN = new Color(232, 188, 92, 255);
-export const C_DARK_BTN = new Color(78, 54, 38, 255);
-export const C_TEXT = new Color(255, 244, 214, 255);
-export const C_SUB = new Color(225, 205, 170, 255);
-export const C_TITLE = new Color(255, 222, 150, 255);
-export const C_INK = new Color(52, 32, 12, 255);
+// 白瓷色值：LobbyMaterialSkin.ts 只匯出材質 id（LOBBY_MATERIAL），沒有色值常數，故色值仍為字面值，出處如下：
+// assets/resources/ui-spec/skins/premium-kit-default.json:186（/kit/materials/porcelain，inks、panel 區）；
+// tools_node/bake-porcelain-atlas.py:112-113（primary 釉 #5cb3c9→#1f6f8e、secondary #eef3ec→#b9d0c8）
+export const C_PAPER = new Color(255, 250, 240, 255);   // porcelain main ink #FFFAF0
+export const C_BG = new Color(244, 247, 241, 255);      // panel_porcelain 上緣 #f4f7f1
+export const C_EDGE = new Color(31, 111, 142, 255);     // primary 釉深端 #1f6f8e（字與邊框共用）
+export const C_CARD = new Color(220, 233, 227, 255);    // panel_porcelain 下緣 #dce9e3
+export const C_PICK_EDGE = new Color(31, 111, 142, 255); // #1f6f8e
+export const C_PICK = new Color(185, 208, 200, 255);    // secondary 下緣 #b9d0c8（選中）
+export const C_MAIN_BTN = new Color(31, 111, 142, 255); // 大廳主鈕（primary 釉深端 #1f6f8e）
+export const C_MAIN_INK = new Color(255, 250, 240, 255); // 大廳主鈕字 #FFFAF0
+export const C_MAIN_RIM = new Color(15, 66, 86, 255);    // 大廳主鈕字描邊／陰影 #0F4256（porcelain main shadow）
+export const C_MAIN_FACE_MID = new Color(62, 145, 172, 255); // 大廳主鈕面中段：celadon 釉 #5cb3c9→#1f6f8e 線性 50%（#3e91ac）
+export const C_SUB_BTN = new Color(220, 233, 227, 255); // 次鈕底 #dce9e3
+export const C_TEXT = new Color(23, 68, 90, 255);       // porcelain sub ink #17445A
+export const C_SUB = new Color(23, 68, 90, 255);        // #17445A
+export const C_TITLE = new Color(15, 66, 86, 255);      // porcelain main shadow #0F4256
+export const C_INK = new Color(23, 68, 90, 255);        // #17445A
 
 export abstract class LifePageBase {
     public readonly root: Node;
@@ -29,6 +37,8 @@ export abstract class LifePageBase {
         this.root = newUiNode(name, parent);
         const bg = makeBox(this.root, 'Bg', C_BG);
         placeBox(bg, -w / 2, -h / 2, w, h);
+        // 底板套大廳 porcelain 的 panel 區（缺圖時保留上面的純色 C_BG）
+        MaterialPlate.attach(bg, { kind: 'panel', material: LOBBY_MATERIAL });
         // 吃掉點擊（不點到底下的大街）
         for (const type of [Node.EventType.TOUCH_START, Node.EventType.TOUCH_MOVE]) bg.on(type, () => undefined);
         bg.on(Node.EventType.TOUCH_END, (e?: unknown) => this.onBgTap(e));
@@ -72,13 +82,26 @@ export abstract class LifePageBase {
     }
 
     protected button(name: string, title: string, x: number, y: number, w: number, h: number, primary: boolean, onTap: () => void): void {
-        const btn = this.round(name, x, y, w, h, primary ? C_GOLD_BTN : C_DARK_BTN);
+        const btn = this.round(name, x, y, w, h, primary ? C_MAIN_BTN : C_SUB_BTN);
         // 字級走 LifeButtonFont 規則（向上取整，字高 ≥ 按鈕高三成；舊版 Math.round 會低於三成）
-        const lb = makeLabel(btn, 'Title', buttonFontSize(h, this.minFont()), primary ? C_INK : C_TEXT);
+        const lb = makeLabel(btn, 'Title', buttonFontSize(h, this.minFont()), primary ? C_MAIN_INK : C_INK);
         lb.string = title;
         lb.overflow = Label.Overflow.SHRINK;
         placeBox(lb.node, 0, 0, w, h);
+        if (primary) {
+            // 主鈕字照大廳 main 鈕（MaterialPlate._engrave，MaterialPlate.ts:198-209；RIM_WIDTH=3 於 :20）：粗體、描邊 #0F4256 寬 3、陰影 #0F4256 偏移 (0,2) 不模糊。缺圖也保留。
+            lb.isBold = true;
+            lb.enableOutline = true;
+            lb.outlineColor = C_MAIN_RIM;
+            lb.outlineWidth = 3;
+            lb.enableShadow = true;
+            lb.shadowColor = C_MAIN_RIM;
+            lb.shadowOffset = new Vec2(0, 2);
+            lb.shadowBlur = 0;
+        }
         btn.on(Node.EventType.TOUCH_END, onTap);
+        // 主鈕照搬大廳 main 鈕：porcelain 釉面＋字描邊／陰影（缺圖時留著上面的純色 C_MAIN_BTN）。先掛觸控，再換皮。
+        if (primary) MaterialPlate.attach(btn, { kind: 'main', material: LOBBY_MATERIAL });
     }
 
     /** 最小字級：手機直拿時約 12px（短邊的 3.1%） */
