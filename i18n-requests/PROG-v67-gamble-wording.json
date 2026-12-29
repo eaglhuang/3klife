@@ -185,90 +185,6 @@
       "note": "原鍵 ui.academy.challenge.tightrope.desc（現行「賭一把大成功機率 -20%，受傷機率 +15%，膽子大才敢走。」）改為新鍵，程式切換後舊鍵可刪。「放手一搏」取代「賭一把」，數值不變。"
     },
     {
-      "key": "ui.academy.season_event.SE_AUTUMN_KITE.opt_1_v67",
-      "zhTW": "放手一搏放高風箏（六成衝天，四成斷線）",
-      "screen": "學府季事件選項",
-      "maxWidth": 19,
-      "note": "原鍵 ui.academy.season_event.SE_AUTUMN_KITE.opt_1（現行「賭一把放高風箏（六成衝天，四成斷線）」）改為新鍵，程式切換後舊鍵可刪。選項，去掉「賭一把」。"
-    },
-    {
-      "key": "ui.academy.season_event.SE_AUTUMN_HARVEST_DUTY.opt_1_v67",
-      "zhTW": "放手一搏扛下全部麻袋（七成變壯，三成閃到腰）",
-      "screen": "學府季事件選項",
-      "maxWidth": 22,
-      "note": "原鍵 ui.academy.season_event.SE_AUTUMN_HARVEST_DUTY.opt_1（現行「賭一把扛下全部麻袋（七成變壯，三成閃到腰）」）改為新鍵，程式切換後舊鍵可刪。選項，去掉「賭一把」。"
-    },
-    {
-      "key": "ui.academy.season_event.SE_AUTUMN_CRAB_FEAST.opt_1_v67",
-      "zhTW": "放手一搏搶最大隻螃蟹（五成到手，五成被夾）",
-      "screen": "學府季事件選項",
-      "maxWidth": 21,
-      "note": "原鍵 ui.academy.season_event.SE_AUTUMN_CRAB_FEAST.opt_1（現行「賭一把搶最大隻螃蟹（五成到手，五成被夾）」）改為新鍵，程式切換後舊鍵可刪。選項，去掉「賭一把」。"
-    },
-    {
-      "key": "ui.academy.season_event.SE_WINTER_SNOW_SHOVEL.opt_1_v67",
-      "zhTW": "放手一搏包下整條街的雪（六成大力士，四成累趴）",
-      "screen": "學府季事件選項",
-      "maxWidth": 23,
-      "note": "原鍵 ui.academy.season_event.SE_WINTER_SNOW_SHOVEL.opt_1（現行「賭一把包下整條街的雪（六成大力士，四成累趴）」）改為新鍵，程式切換後舊鍵可刪。選項，去掉「賭一把」。"
-    },
-    {
-      "key": "ui.academy.season_event.SE_WINTER_FROZEN_INK.opt_1_v67",
-      "zhTW": "放手一搏用冰碴磨墨寫大字（五成神來之筆，五成滿手墨）",
-      "screen": "學府季事件選項",
-      "maxWidth": 26,
-      "note": "原鍵 ui.academy.season_event.SE_WINTER_FROZEN_INK.opt_1（現行「賭一把用冰碴磨墨寫大字（五成神來之筆，五成滿手墨）」）改為新鍵，程式切換後舊鍵可刪。選項，去掉「賭一把」。"
-    },
-    {
-      "key": "ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_1_v67",
-      "zhTW": "放手一搏表演溜冰絕活（六成全場喝采，四成摔進冰窟）",
-      "screen": "學府季事件選項",
-      "maxWidth": 25,
-      "note": "原鍵 ui.academy.season_event.SE_WINTER_ICE_SLIDE.opt_1（現行「賭一把表演溜冰絕活（六成全場喝采，四成摔進冰窟）」）改為新鍵，程式切換後舊鍵可刪。選項，去掉「賭一把」。"
-    },
-    {
-      "key": "ui.academy.flow.season.SE_AUTUMN_KITE.a_v67",
-      "zhTW": "放手一搏放高風箏（六成衝天，四成斷線）",
-      "screen": "學府季事件流程（flow.season）",
-      "maxWidth": 19,
-      "note": "原鍵 ui.academy.flow.season.SE_AUTUMN_KITE.a（現行「賭一把放高風箏（六成衝天，四成斷線）」）改為新鍵，程式切換後舊鍵可刪。同 season_event.SE_AUTUMN_KITE.opt_1。"
-    },
-    {
-      "key": "ui.academy.flow.season.SE_AUTUMN_HARVEST_DUTY.a_v67",
-      "zhTW": "放手一搏扛下全部麻袋（七成變壯，三成閃到腰）",
-      "screen": "學府季事件流程（flow.season）",
-      "maxWidth": 22,
-      "note": "原鍵 ui.academy.flow.season.SE_AUTUMN_HARVEST_DUTY.a（現行「賭一把扛下全部麻袋（七成變壯，三成閃到腰）」）改為新鍵，程式切換後舊鍵可刪。同 season_event.SE_AUTUMN_HARVEST_DUTY.opt_1。"
-    },
-    {
-      "key": "ui.academy.flow.season.SE_AUTUMN_CRAB_FEAST.a_v67",
-      "zhTW": "放手一搏搶最大隻螃蟹（五成到手，五成被夾）",
-      "screen": "學府季事件流程（flow.season）",
-      "maxWidth": 21,
-      "note": "原鍵 ui.academy.flow.season.SE_AUTUMN_CRAB_FEAST.a（現行「賭一把搶最大隻螃蟹（五成到手，五成被夾）」）改為新鍵，程式切換後舊鍵可刪。同 season_event.SE_AUTUMN_CRAB_FEAST.opt_1。"
-    },
-    {
-      "key": "ui.academy.flow.season.SE_WINTER_SNOW_SHOVEL.a_v67",
-      "zhTW": "放手一搏包下整條街的雪（六成大力士，四成累趴）",
-      "screen": "學府季事件流程（flow.season）",
-      "maxWidth": 23,
-      "note": "原鍵 ui.academy.flow.season.SE_WINTER_SNOW_SHOVEL.a（現行「賭一把包下整條街的雪（六成大力士，四成累趴）」）改為新鍵，程式切換後舊鍵可刪。同 season_event.SE_WINTER_SNOW_SHOVEL.opt_1。"
-    },
-    {
-      "key": "ui.academy.flow.season.SE_WINTER_FROZEN_INK.a_v67",
-      "zhTW": "放手一搏用冰碴磨墨寫大字（五成神來之筆，五成滿手墨）",
-      "screen": "學府季事件流程（flow.season）",
-      "maxWidth": 26,
-      "note": "原鍵 ui.academy.flow.season.SE_WINTER_FROZEN_INK.a（現行「賭一把用冰碴磨墨寫大字（五成神來之筆，五成滿手墨）」）改為新鍵，程式切換後舊鍵可刪。同 season_event.SE_WINTER_FROZEN_INK.opt_1。"
-    },
-    {
-      "key": "ui.academy.flow.season.SE_WINTER_ICE_SLIDE.a_v67",
-      "zhTW": "放手一搏表演溜冰絕活（六成全場喝采，四成摔進冰窟）",
-      "screen": "學府季事件流程（flow.season）",
-      "maxWidth": 25,
-      "note": "原鍵 ui.academy.flow.season.SE_WINTER_ICE_SLIDE.a（現行「賭一把表演溜冰絕活（六成全場喝采，四成摔進冰窟）」）改為新鍵，程式切換後舊鍵可刪。同 season_event.SE_WINTER_ICE_SLIDE.opt_1。"
-    },
-    {
       "key": "ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.title_v67",
       "zhTW": "同學約你擲骰子，放手一搏搶一頓宵夜",
       "screen": "學府季事件選項",
@@ -281,6 +197,20 @@
       "screen": "學府季事件選項",
       "maxWidth": 22,
       "note": "原鍵 ui.academy.season_event.SE_GAMBLE_DICE_SUPPER.opt_1（現行「跟他賭！（五成吃到撐，五成請到破產）」）改為新鍵，程式切換後舊鍵可刪。選項，去掉「賭一把」「請到破產」（賭注結果）。"
+    },
+    {
+      "key": "life.street_event.old_chess.b.label_v67",
+      "zhTW": "在旁陪看，領點酬金",
+      "screen": "生活街頭事件（life.street_event）",
+      "maxWidth": 9,
+      "note": "原鍵 life.street_event.old_chess.b.label（現行「下注賭一把」）改為新鍵。去掉「下注賭」，改為陪看領酬金；效果 silver:6 不變（固定、無成本、無隨機）。"
+    },
+    {
+      "key": "life.street_event.old_chess.b.reply_v67",
+      "zhTW": "你在一旁看得入神，老人一高興，塞給你一點酬金。",
+      "screen": "生活街頭事件（life.street_event）",
+      "maxWidth": 26,
+      "note": "原鍵 life.street_event.old_chess.b.reply（現行「你押中了一半，有輸有贏，最後小賺一點。」）改為新鍵。去掉有輸有贏，與固定 silver:6 相符；數值不變。"
     }
   ]
 }

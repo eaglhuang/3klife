@@ -1,0 +1,53 @@
+diff --git a/assets/scripts/ui/core/MercenaryPanelController.ts b/assets/scripts/ui/core/MercenaryPanelController.ts
+index dc9e81c14..eb37ac418 100644
+--- a/assets/scripts/ui/core/MercenaryPanelController.ts
++++ b/assets/scripts/ui/core/MercenaryPanelController.ts
+@@ -15,7 +15,8 @@ import type { BondPayPlan } from '../../core/systems/WineBanquet';
+ import { MercenaryState } from '../../core/systems/MercenaryBond';
+ import { buildMercenaryPanelView, MercenaryPanelView } from '../../core/systems/MercenaryPanelView';
+ import { femalePoolHireLabel } from '../../core/systems/FemalePoolRefresh';
+-import { oathText, oathWineText, type OathTextLookup } from '../../core/systems/MercenaryOath';
++import { oathText, oathWineText, OATH_TEXTS, OATH_WINE_TEXTS, type OathTextLookup } from '../../core/systems/MercenaryOath';
++import { MERCENARY_UNDERAGE_KEY, MERCENARY_UNDERAGE_TEXT } from '../../core/systems/AdultGate';
+ import { buildMercenaryNameplateRows, MERC_PANEL_MAX_ROWS } from './MercenaryNameplateRows';
+ 
+ export { MERC_PANEL_MAX_ROWS };
+@@ -31,6 +32,16 @@ export function fallenOwnerLabel(nationName: string | null): string {
+     return nationName ? `${nationName}舊部` : '原主未定';
+ }
+ 
++/**
++ * 結義失敗時跳出原因（r45）：未成年、點數不足、名酒不足有現成文案就跳；其餘原因面板已有提示（不可結義／結義失敗），不另跳。
++ * tr 沿用 i18n.tr(key, 原文)：有譯文用譯文，沒有用原文。
++ */
++export function announceBondFailure(reason: string | undefined, show: (message: string) => void, tr: (key: string, zhTWSource: string) => string): void {
++    if (reason === 'underage') show(tr(MERCENARY_UNDERAGE_KEY, MERCENARY_UNDERAGE_TEXT));
++    else if (reason === 'insufficient-points') show(tr('oath.noteNoPoints', OATH_TEXTS.noteNoPoints));
++    else if (reason === 'insufficient-wine') show(tr('oath.noteNoWine', OATH_WINE_TEXTS.noteNoWine));
++}
++
+ /** 呼叫端提供的武將顯示資料；原主與稀有度尚無正式來源時由呼叫端給預設值。 */
+ export interface MercenaryDisplayInfo {
+     originalOwnerName: string;
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index a00d21c3c..66a9e7795 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -430,7 +430,7 @@ import { playTitleFreeze } from '../core/TitleFreezeOverlay';
+ import type { LobbyHub } from '../../core/systems/LobbyHubSchema';
+ import { HALL_EMPTY_THEME_CATALOG, resolveHallTheme, type HallThemeFrame } from '../../core/systems/LobbyThemeResolver';
+ import type { HallBoardKey } from '../../core/systems/HallMissionBoard';
+-import { MercenaryPanelController, MERC_PANEL_MAX_ROWS, fallenOwnerLabel } from '../core/MercenaryPanelController';
++import { MercenaryPanelController, MERC_PANEL_MAX_ROWS, announceBondFailure, fallenOwnerLabel } from '../core/MercenaryPanelController';
+ import { OathHallController, OATH_HALL_MAX_ROWS, oathHallText } from '../core/OathHallController';
+ import { rivalRulerIds } from '../../core/systems/FallenOfficerMarket';
+ import { rarityOfTemplate } from '../../core/systems/MercenaryRoster';
+@@ -5254,6 +5254,8 @@ export class LobbyScene extends Component {
+                 const template = this._generals.find(g => g.id === state?.generalId);
+                 if (!template) return false;
+                 const result = await services().session.bondMercenaryToRoster(uid, template, allowWine);
++                // 失敗要說原因（未成年、點數不足、名酒不足），免得玩家以為按了沒反應（r45）
++                if (!result.ok) announceBondFailure(result.reason, (message) => this._showToast(message), (key, zhTWSource) => services().i18n.tr(key, zhTWSource));
+                 return result.ok;
+             },
+             trialTickets: () => services().session.itemCount(ITEM_TRIAL_TICKET),
