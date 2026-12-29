@@ -36,15 +36,17 @@ function measureGiftSub(w: number, h: number, lang: string): { sub: string; subW
         const b = diplomacyBoard(w, h, { nations, leader, selected: nations[0].id, scroll: 0, gold: 3000, season: 3, wanted: 'gift', note: '', intel: tb['ui.rival.ux.intel'] ?? '打聽消息' }, t);
         const btn = b.items.find((i: UxItem): i is Extract<UxItem, { k: 'button' }> => i.k === 'button' && i.name === 'BtnPickGift');
         if (!btn || btn.k !== 'button') throw new Error('找不到 BtnPickGift');
+        // subWrap 不在 UxButton 型別上（UxPainter／DiplomacyLayout 以交叉型別加上），這裡用同一個型別讀
+        const wrapBtn = btn as typeof btn & { subWrap?: boolean };
         const sub = btn.sub ?? '';
         const subSize = btn.subSize ?? (b.frame.portrait ? 13 : 29);
         const inner = uxButtonInnerW(btn.w, b.frame.portrait);
         const labelSize = btn.size ?? (b.frame.portrait ? 13 : 29);
         // 換行版：標籤一行（字級×1.25）加副字全部行高；單行版：只看寬
-        const need = btn.subWrap ? labelSize * 1.25 + uxLineCount(sub, subSize, inner) * subSize * UX_LINE : 0;
+        const need = wrapBtn.subWrap ? labelSize * 1.25 + uxLineCount(sub, subSize, inner) * subSize * UX_LINE : 0;
         return {
             sub, subW: uxTextWidth(sub, subSize), inner, subSize,
-            wrap: !!btn.subWrap, need, btnH: btn.h,
+            wrap: !!wrapBtn.subWrap, need, btnH: btn.h,
         };
     } finally {
         setV66Switch('cityTribute', null);
