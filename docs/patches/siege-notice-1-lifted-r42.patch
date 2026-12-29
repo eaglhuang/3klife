@@ -1,0 +1,228 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index d37a242a..4edab5de 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -6998,2 +6998,4 @@ export class GameSession implements AcademyRecordPort {
+         this._rivals = result.world;
++        // 答應使者結盟：圍城當場撤掉，不等換季（和自己求盟走 setRivals 同一步）
++        if (worldTableOn()) this._worldSave = endWarsWithAllies(this._worldSave, this._rivals.nations, this._clock.state.totalSeasonsElapsed);
+         this._releaseStaleHomeWars();
+@@ -7299,2 +7301,10 @@ export class GameSession implements AcademyRecordPort {
+ 
++    /** 正在攻打玩家城的諸侯（含幫忙攻打的盟軍）與城；只讀，戰事收掉就沒有 */
++    public peekPlayerBesiegers(): { cityId: string; nationId: string }[] {
++        const cities = this._worldSave.worldCities ?? {};
++        return this.peekLordWorldWars()
++            .filter((w) => w.outcome === undefined && w.defenderId === PLAYER_LORD_ID && cities[w.cityId]?.ownerId === PLAYER_LORD_ID)
++            .flatMap((w) => [w.attackerId, ...w.allies.filter((a) => a.side === 'attacker').map((a) => a.lordId)].map((nationId) => ({ cityId: w.cityId, nationId })));
++    }
++
+     /** 戰事紀錄（戰報查各回合折損用）；只讀 */
+diff --git a/assets/scripts/ui/coreux/DiplomacyLayout.ts b/assets/scripts/ui/coreux/DiplomacyLayout.ts
+index 61ad0198..00bc828d 100644
+--- a/assets/scripts/ui/coreux/DiplomacyLayout.ts
++++ b/assets/scripts/ui/coreux/DiplomacyLayout.ts
+@@ -72,2 +72,3 @@ export function alliedScene(width: number, height: number, v: AllianceFormed, le
+         buttons: [{ name: 'BtnRivalOthers', action: 'back', label: t('ui.rival.ux.others'), gold: true }],
++        ...(v.lifted?.length ? { notice: t('ui.rival.ux.siege_lifted', leader.name, v.lifted.join('、')) } : {}),
+     }, insets);
+diff --git a/assets/scripts/ui/coreux/DiplomacyModel.ts b/assets/scripts/ui/coreux/DiplomacyModel.ts
+index 8826fdce..37826c7e 100644
+--- a/assets/scripts/ui/coreux/DiplomacyModel.ts
++++ b/assets/scripts/ui/coreux/DiplomacyModel.ts
+@@ -30,2 +30,6 @@ export interface DiplomacyDeps {
+     respondProposal: (nationId: string, accept: boolean) => Promise<{ readonly ok: boolean }>;
++    /** 正在攻打玩家城的諸侯；沒給就當沒有圍城 */
++    sieges?: () => readonly Besieger[];
++    /** 城名（圍城提示用） */
++    cityName?: (cityId: string) => string;
+     /** 拜帖錦囊（?diploLetter=1 才給）；沒給就照舊直接送禮 */
+@@ -132,3 +136,16 @@ export async function giveGift(deps: DiplomacyDeps, id: string): Promise<number
+ 
+-export interface AllianceFormed { nationId: string; before: number; after: number; allies: number }
++export interface AllianceFormed {
++    nationId: string; before: number; after: number; allies: number;
++    /** 因為這次結盟而解圍的城名；沒有就不給 */
++    lifted?: readonly string[];
++}
++
++export interface Besieger { readonly cityId: string; readonly nationId: string }
++
++/** 那一家原本在圍、現在誰都沒在圍的城（還有別家在圍的不算解除） */
++function liftedBy(deps: DiplomacyDeps, before: readonly Besieger[], nationId: string): { lifted?: readonly string[] } {
++    const left = new Set((deps.sieges?.() ?? []).map((s) => s.cityId));
++    const ids = [...new Set(before.filter((s) => s.nationId === nationId && !left.has(s.cityId)).map((s) => s.cityId))];
++    return ids.length ? { lifted: ids.map((id) => deps.cityName?.(id) ?? id) } : {};
++}
+ 
+@@ -141,5 +158,6 @@ export async function askAlliance(deps: DiplomacyDeps, id: string): Promise<Alli
+     const next = fromTreatyWorld(world, result.world);
++    const sieges = deps.sieges?.() ?? [];
+     if (result.accepted) deps.recordAlliance?.(id, formatAllianceFormed(id, nationDef(id)?.name ?? id));
+     await deps.setWorld(next);
+-    return result.accepted ? formed(world, next, id) : 'refused';
++    return result.accepted ? { ...formed(world, next, id), ...liftedBy(deps, sieges, id) } : 'refused';
+ }
+@@ -176,5 +194,6 @@ export async function answerEnvoy(deps: DiplomacyDeps, envoy: EnvoyView, accept:
+     const before = deps.world();
++    const sieges = deps.sieges?.() ?? [];
+     const { ok } = await deps.respondProposal(envoy.nationId, accept);
+     if (!ok || !accept || envoy.trade) return { ok, formed: null };
+-    return { ok, formed: formed(before, deps.world(), envoy.nationId) };
++    return { ok, formed: { ...formed(before, deps.world(), envoy.nationId), ...liftedBy(deps, sieges, envoy.nationId) } };
+ }
+diff --git a/assets/scripts/ui/coreux/RivalBoard.ts b/assets/scripts/ui/coreux/RivalBoard.ts
+index 2c57c850..ec1e70a2 100644
+--- a/assets/scripts/ui/coreux/RivalBoard.ts
++++ b/assets/scripts/ui/coreux/RivalBoard.ts
+@@ -12,3 +12,3 @@ import type { RivalKey, RivalT } from './RivalText';
+ import { uxStock, uxStockWidth } from './UxConfirm';
+-import { uxBackdrop, uxFrame, uxHeader, uxHero, uxSay, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
++import { uxBackdrop, uxFrame, uxHeader, uxHero, uxLineCount, uxSay, uxTextWidth, UX_LINE, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
+ 
+@@ -193,2 +193,4 @@ export interface RivalScene {
+     rows: readonly RivalStock[]; note: string; buttons: readonly RivalSceneButton[];
++    /** 多一句要緊的事（可換行）；沒給版面不變 */
++    notice?: string;
+ }
+@@ -210,3 +212,5 @@ export function rivalScene(width: number, height: number, s: RivalScene, insets?
+     const tableH = s.rows.length ? s.rows.length * rowH + (p ? 12 : 24) : 0;
+-    const blockH = sayH + gap + (tableH ? tableH + gap : 0) + (noteH ? noteH + gap : 0) + buttonH;
++    const noticeSize = p ? 15 : 32;
++    const noticeH = s.notice ? Math.ceil(uxLineCount(s.notice, noticeSize, w - 16) * noticeSize * UX_LINE) + (p ? 8 : 16) : 0;
++    const blockH = sayH + gap + (tableH ? tableH + gap : 0) + (noteH ? noteH + gap : 0) + (noticeH ? noticeH + gap : 0) + buttonH;
+     const top = safe.y + (p ? 70 : 146);
+@@ -240,2 +244,7 @@ export function rivalScene(width: number, height: number, s: RivalScene, insets?
+     }
++    if (s.notice) {
++        if (!p) out.push({ k: 'box', style: 'panel', x, y, w, h: noticeH });
++        out.push({ k: 'text', text: s.notice, size: noticeSize, color: 'hi', bold: true, align: 'center', wrap: true, x: x + 8, y: y + (p ? 4 : 8), w: w - 16, h: noticeH - (p ? 8 : 16) });
++        y += noticeH + gap;
++    }
+     // 兩顆按鈕時，左邊是婉拒、窄一點
+diff --git a/assets/scripts/ui/coreux/RivalText.ts b/assets/scripts/ui/coreux/RivalText.ts
+index 75117de9..d26d2538 100644
+--- a/assets/scripts/ui/coreux/RivalText.ts
++++ b/assets/scripts/ui/coreux/RivalText.ts
+@@ -15,2 +15,3 @@ const RIVAL_PENDING_TEXT = {
+     'ui.rival.ux.won_retake': '奪回了{0}',
++    'ui.rival.ux.siege_lifted': '{0}退兵，{1}的圍城解除了',
+ };
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+index 69d1a694..b91a8cf7 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+@@ -109,2 +109,4 @@ export function diplomacyHostOf(ctx: LobbyRivalContext, openCampaign: (nationId:
+         setWorld: (world) => s().setRivals(world),
++        sieges: () => s().peekPlayerBesiegers(),
++        cityName: (cityId) => siegeCityName(cityId, (key, zh) => { const found = ctx.lookup?.(key); return found && found !== key ? found : zh; }),
+         gold: () => ctx.gold(),
+diff --git a/i18n-requests/PROG-siege-notice.json b/i18n-requests/PROG-siege-notice.json
+new file mode 100644
+index 00000000..ab5c3930
+--- /dev/null
++++ b/i18n-requests/PROG-siege-notice.json
+@@ -0,0 +1,13 @@
++{
++  "task": "PROG-siege-notice",
++  "note": "圍城提示：結盟解圍、外交頁標出圍城者",
++  "requests": [
++    {
++      "key": "ui.rival.ux.siege_lifted",
++      "zhTW": "{0}退兵，{1}的圍城解除了",
++      "screen": "diplomacy",
++      "maxWidth": 60,
++      "note": "結盟成功頁；{0}君主名、{1}城名（可多座，以、相連）"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/tests/CoreUxDiplomacy.test.ts b/tests/CoreUxDiplomacy.test.ts
+index d9ea403e..deaa4f2e 100644
+--- a/tests/CoreUxDiplomacy.test.ts
++++ b/tests/CoreUxDiplomacy.test.ts
+@@ -158,2 +158,33 @@ export function createCoreUxDiplomacySuite(): TestSuite {
+ 
++    suite.test('結盟解圍要說一聲：只列真的解除的城；沒圍城就沒有這句、版面不變', async () => {
++        let sieges = [{ cityId: 'wan', nationId: 'wu' }, { cityId: 'xiangyang', nationId: 'wu' }, { cityId: 'xiangyang', nationId: 'wei' }];
++        const d = deps(world('wu', { relation: 50 }), {
++            sieges: () => sieges, cityName: (id) => ({ wan: '宛', xiangyang: '襄陽' } as Record<string, string>)[id],
++            setWorld: async () => { sieges = sieges.filter((s) => s.nationId !== 'wu'); },
++        });
++        const formed = await askAlliance(d, 'wu');
++        assert.isTrue(!!formed && formed !== 'refused');
++        const texts = (v: unknown): string[] => alliedScene(1920, 1080, v as never, leader('wu'), t).items.flatMap((i) => (i.k === 'text' ? [i.text] : []));
++        assert.isTrue(texts(formed).includes('孫權退兵，宛的圍城解除了'), texts(formed).join('｜'));
++        const calm = await askAlliance(deps(world('wu', { relation: 50 }), { sieges: () => [] }), 'wu');
++        const plain = await askAlliance(deps(world('wu', { relation: 50 })), 'wu');
++        assert.isFalse(texts(calm).some((x) => x.includes('圍城')));
++        assert.equals(JSON.stringify(alliedScene(390, 844, plain as never, leader('wu'), t)), JSON.stringify(alliedScene(390, 844, calm as never, leader('wu'), t)));
++    });
++
++    suite.test('答應使者結盟也算解圍', async () => {
++        let sieges = [{ cityId: 'wan', nationId: 'wu' }];
++        const d = deps(world('wu', { relation: 50, proposal: { kind: 'ALLIANCE' } }), { sieges: () => sieges, cityName: () => '宛' });
++        const respond = d.respondProposal;
++        d.respondProposal = async (id, ok) => { const r = await respond(id, ok); sieges = []; return r; };
++        const answer = await answerEnvoy(d, envoyView(d.now(), 1850)!, true);
++        assert.equals('宛', answer.formed?.lifted?.join());
++    });
++
++    suite.test('解圍句在手機橫直屏放得下（三座城）', () => {
++        const v = { nationId: 'gongsunzan', before: 40, after: 70, allies: 1, lifted: ['虎牢關', '襄陽', '下邳'] };
++        const errors = UX_TEST_SIZES.flatMap((size) => { const s = alliedScene(size.w, size.h, v, leader('gongsunzan'), t, size.insets); return checkUxScreen(size, s.frame, s.items); });
++        assert.equals('', [...new Set(errors)].join('\n'));
++    });
++
+     suite.test('翻譯申請檔與備援表同值', () => {
+@@ -164,3 +195,3 @@ export function createCoreUxDiplomacySuite(): TestSuite {
+         const want = new Map(asked.map((r) => [r.key, r.zhTW]));
+-        for (const name of ['ally-hint-1228b', 'false-intel-estimate-r16', 'personal-sortie', 'PROG-retake-city-1228', '1228-f-diplo-letter-ui']) {
++        for (const name of ['ally-hint-1228b', 'false-intel-estimate-r16', 'personal-sortie', 'PROG-retake-city-1228', '1228-f-diplo-letter-ui', 'PROG-siege-notice']) {
+             const later = (JSON.parse(fs.readFileSync(path.join(root, `i18n-requests/${name}.json`), 'utf8')) as { requests: { key: string; zhTW: string }[] }).requests;
+diff --git a/tests/SiegeNotice.test.ts b/tests/SiegeNotice.test.ts
+new file mode 100644
+index 00000000..9c6c09d6
+--- /dev/null
++++ b/tests/SiegeNotice.test.ts
+@@ -0,0 +1,40 @@
++/** 圍城提示：遊戲狀態這一層（誰在圍、答應使者後當場撤掉） */
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { homeCityId, setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
++import { assert, TestSuite } from './TestRunner';
++
++export async function besiegedSession(): Promise<{ session: GameSession; city: string }> {
++    const session = new GameSession(1);
++    session.setAutoSave(false);
++    await session.setRivals(createRivalWorld());
++    session.setRandomSource(() => 0.5);
++    await session.advanceSeason();
++    const inner = session as unknown as { _worldSave: { worldCities: Record<string, { ownerId: string }>; worldWars?: unknown[] }; _playerCityList(): string[] };
++    const city = inner._playerCityList().find((id) => id !== homeCityId(session.playerHallMapSeat))!;
++    inner._worldSave = { ...inner._worldSave, worldWars: [{ warId: 'w', attackerId: 'wei', defenderId: 'player', cityId: city, startSeason: session.gameTime.totalSeasonsElapsed, attackerTroops: 3000, officerIds: [], allies: [], rounds: [] }] };
++    return { session, city };
++}
++
++export async function onWorldTable(run: () => Promise<void>): Promise<void> {
++    setPreviewUrlSwitches(true);
++    setWorldTableOnForTest(true);
++    try { await run(); } finally { setPreviewUrlSwitches(false); setWorldTableOnForTest(null); }
++}
++
++export function createSiegeNoticeSuite(): TestSuite {
++    const suite = new TestSuite('SiegeNotice（圍城提示）');
++
++    suite.test('正在圍的列得出；答應使者結盟當場撤掉，不等換季', () => onWorldTable(async () => {
++        const { session, city } = await besiegedSession();
++        assert.equals(`${city}:wei`, session.peekPlayerBesiegers().map((s) => `${s.cityId}:${s.nationId}`).join());
++        const rivals = session.rivals;
++        (session as unknown as { _rivals: unknown })._rivals = { nations: rivals.nations.map((n) => (n.id === 'wei' ? { ...n, relation: 50, proposal: { kind: 'ALLIANCE' } } : n)) };
++        assert.isTrue((await session.respondRivalProposal('wei', true, () => {})).ok);
++        assert.equals(0, session.peekPlayerBesiegers().length);
++        assert.equals('peace', session.peekLordWorldWars().find((w) => w.warId === 'w')?.outcome);
++    }));
++
++    return suite;
++}

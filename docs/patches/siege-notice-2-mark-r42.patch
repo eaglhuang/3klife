@@ -1,0 +1,156 @@
+diff --git a/assets/scripts/ui/coreux/DiplomacyLayout.ts b/assets/scripts/ui/coreux/DiplomacyLayout.ts
+index 00bc828d..b206d840 100644
+--- a/assets/scripts/ui/coreux/DiplomacyLayout.ts
++++ b/assets/scripts/ui/coreux/DiplomacyLayout.ts
+@@ -18,2 +18,10 @@ export interface DiplomacyBoardState extends RivalBoardState {
+     intel?: string;
++    /** 勢力 id → 它正在圍的玩家城名；沒有圍城不給 */
++    besieged?: Readonly<Record<string, readonly string[]>>;
++}
++
++/** 打開外交頁時的那一句：推薦到正在圍你的那家要講明；選著圍城者時留給圍城那一行 */
++export function openingNote(hint: string | null, selected: string, besieged: DiplomacyBoardState['besieged'], leaderName: (id: string) => string, t: RivalT): string {
++    if (hint && besieged?.[hint]) return t('ui.rival.ux.ally_hint_besieger', leaderName(hint));
++    return hint && !besieged?.[selected] ? t('ui.rival.ux.ally_hint', leaderName(hint)) : '';
+ }
+@@ -21,3 +29,5 @@ export interface DiplomacyBoardState extends RivalBoardState {
+ export function diplomacyBoard(width: number, height: number, s: DiplomacyBoardState, t: RivalT, insets?: UxInsets): RivalBoard {
+-    const board = rivalBoard(width, height, 'diplomacy', 'ui.rival.ux.diplomacy_sub', s, t, insets);
++    // 圍城標記蓋過打聽來的小標
++    const marks = s.besieged ? { ...s.marks, ...Object.fromEntries(Object.keys(s.besieged).map((id) => [id, t('ui.rival.ux.besieging_mark')])) } : s.marks;
++    const board = rivalBoard(width, height, 'diplomacy', 'ui.rival.ux.diplomacy_sub', { ...s, marks }, t, insets);
+     const nation = s.nations.find((n) => n.id === s.selected) ?? s.nations[0];
+@@ -33,3 +43,3 @@ export function diplomacyBoard(width: number, height: number, s: DiplomacyBoardS
+         { name: 'BtnPickAlliance', action: 'pick:alliance', label: t('ui.rival.ux.alliance'), sub: t('ui.rival.ux.alliance_sub'), block: alliance, on: pick === 'alliance' },
+-    ], s.note, main, t);
++    ], s.note || besiegeLine(s.besieged?.[nation.id], t), main, t);
+     if (s.intel && !nation.fallen) {
+@@ -43,2 +53,6 @@ export function diplomacyBoard(width: number, height: number, s: DiplomacyBoardS
+ 
++/** 一行放得下：超過三座只列前三座 */
++const besiegeLine = (cities: readonly string[] | undefined, t: RivalT): string =>
++    cities?.length ? t('ui.rival.ux.besieging', cities.slice(0, 3).join('、') + (cities.length > 3 ? '…' : '')) : '';
++
+ /** 送禮確認窗：只送禮或附上拜帖錦囊；附不了時那顆鈕寫原因 */
+diff --git a/assets/scripts/ui/coreux/DiplomacyModel.ts b/assets/scripts/ui/coreux/DiplomacyModel.ts
+index 37826c7e..e1feb3a4 100644
+--- a/assets/scripts/ui/coreux/DiplomacyModel.ts
++++ b/assets/scripts/ui/coreux/DiplomacyModel.ts
+@@ -144,2 +144,13 @@ export interface Besieger { readonly cityId: string; readonly nationId: string }
+ 
++/** 勢力 id → 它正在圍的城名；沒有圍城回 undefined */
++export function besiegedByNation(deps: DiplomacyDeps): Record<string, string[]> | undefined {
++    const out: Record<string, string[]> = {};
++    for (const { cityId, nationId } of deps.sieges?.() ?? []) {
++        const name = deps.cityName?.(cityId) ?? cityId;
++        const list = (out[nationId] ??= []);
++        if (!list.includes(name)) list.push(name);
++    }
++    return Object.keys(out).length ? out : undefined;
++}
++
+ /** 那一家原本在圍、現在誰都沒在圍的城（還有別家在圍的不算解除） */
+diff --git a/assets/scripts/ui/coreux/DiplomacyPage.ts b/assets/scripts/ui/coreux/DiplomacyPage.ts
+index 00b4eae2..96f871ea 100644
+--- a/assets/scripts/ui/coreux/DiplomacyPage.ts
++++ b/assets/scripts/ui/coreux/DiplomacyPage.ts
+@@ -17,4 +17,4 @@ import { formatThousands as num } from '../../core/systems/FoodLabelText';
+ import { LogCategory, UCUFLogger } from '../core/UCUFLogger';
+-import { alliedScene, diplomacyBoard, envoyScene, letterPopup } from './DiplomacyLayout';
+-import { allyHintNation, answerEnvoy, askAlliance, envoyView, giveGift, giveGiftWithLetter, letterOffer, type AllianceFormed, type DiplomacyDeps, type DiplomacyPick, type EnvoyView, type LetterOffer } from './DiplomacyModel';
++import { alliedScene, diplomacyBoard, envoyScene, letterPopup, openingNote } from './DiplomacyLayout';
++import { allyHintNation, answerEnvoy, askAlliance, besiegedByNation, envoyView, giveGift, giveGiftWithLetter, letterOffer, type AllianceFormed, type DiplomacyDeps, type DiplomacyPick, type EnvoyView, type LetterOffer } from './DiplomacyModel';
+ import { scrollTo, signed, type RivalLeader } from './RivalBoard';
+@@ -71,3 +71,3 @@ export class DiplomacyPage {
+         const hint = allyHintNation(this._host.world(), this._host.season());
+-        this._note = hint ? this._t('ui.rival.ux.ally_hint', this._host.leader(hint).name) : '';
++        this._note = openingNote(hint, this._selected, besiegedByNation(this._host), (id) => this._host.leader(id).name, this._t);
+         this._allied = null;
+@@ -97,3 +97,3 @@ export class DiplomacyPage {
+             nations: host.world().nations, cityCounts: host.cityCounts?.(), leader: host.leader, selected: this._selected, scroll: this._drag.scroll,
+-            gold: host.gold(), season: host.season(), wanted: this._wanted, note: this._note, marks: this._marks(), intel: host.intel ? featureIntroLabel('intel', uiString({ key: 'ui.rival.ux.intel', zhTW: '打聽消息' })) : undefined,
++            gold: host.gold(), season: host.season(), wanted: this._wanted, note: this._note, marks: this._marks(), besieged: besiegedByNation(host), intel: host.intel ? featureIntroLabel('intel', uiString({ key: 'ui.rival.ux.intel', zhTW: '打聽消息' })) : undefined,
+         }, t, insets);
+diff --git a/assets/scripts/ui/coreux/RivalText.ts b/assets/scripts/ui/coreux/RivalText.ts
+index d26d2538..86474771 100644
+--- a/assets/scripts/ui/coreux/RivalText.ts
++++ b/assets/scripts/ui/coreux/RivalText.ts
+@@ -16,2 +16,5 @@ const RIVAL_PENDING_TEXT = {
+     'ui.rival.ux.siege_lifted': '{0}退兵，{1}的圍城解除了',
++    'ui.rival.ux.besieging_mark': '圍你的城',
++    'ui.rival.ux.besieging': '正在圍攻你的城：{0}',
++    'ui.rival.ux.ally_hint_besieger': '{0}正在圍攻你，結盟成功就會退兵。',
+ };
+diff --git a/i18n-requests/PROG-siege-notice.json b/i18n-requests/PROG-siege-notice.json
+index ab5c3930..47db973a 100644
+--- a/i18n-requests/PROG-siege-notice.json
++++ b/i18n-requests/PROG-siege-notice.json
+@@ -10,2 +10,23 @@
+       "note": "結盟成功頁；{0}君主名、{1}城名（可多座，以、相連）"
++    },
++    {
++      "key": "ui.rival.ux.besieging_mark",
++      "zhTW": "圍你的城",
++      "screen": "diplomacy",
++      "maxWidth": 8,
++      "note": "諸侯頭像格上方小標；直屏格寬窄，最多四個中文字"
++    },
++    {
++      "key": "ui.rival.ux.besieging",
++      "zhTW": "正在圍攻你的城：{0}",
++      "screen": "diplomacy",
++      "maxWidth": 44,
++      "note": "選到圍城者時主按鈕上方一行；{0}城名最多三座"
++    },
++    {
++      "key": "ui.rival.ux.ally_hint_besieger",
++      "zhTW": "{0}正在圍攻你，結盟成功就會退兵。",
++      "screen": "diplomacy",
++      "maxWidth": 44,
++      "note": "求盟提示推薦到圍城者時用"
+     }
+diff --git a/tests/CoreUxDiplomacy.test.ts b/tests/CoreUxDiplomacy.test.ts
+index deaa4f2e..2ed401bd 100644
+--- a/tests/CoreUxDiplomacy.test.ts
++++ b/tests/CoreUxDiplomacy.test.ts
+@@ -5,4 +5,4 @@ import { createRivalWorld, NATION_DEFS, type NationState, type RivalWorld } from
+ import { respondToRivalProposal } from '../assets/scripts/core/systems/RivalProposals';
+-import { allianceLine, alliedScene, diplomacyBoard, envoyScene, type DiplomacyBoardState } from '../assets/scripts/ui/coreux/DiplomacyLayout';
+-import { allianceBlock, allyHintNation, answerEnvoy, askAlliance, envoyView, giftBlock, giveGift, rivalNation, type DiplomacyDeps } from '../assets/scripts/ui/coreux/DiplomacyModel';
++import { allianceLine, alliedScene, diplomacyBoard, envoyScene, openingNote, type DiplomacyBoardState } from '../assets/scripts/ui/coreux/DiplomacyLayout';
++import { allianceBlock, allyHintNation, answerEnvoy, askAlliance, besiegedByNation, envoyView, giftBlock, giveGift, rivalNation, type DiplomacyDeps } from '../assets/scripts/ui/coreux/DiplomacyModel';
+ import { scrollTo } from '../assets/scripts/ui/coreux/RivalBoard';
+@@ -189,2 +189,33 @@ export function createCoreUxDiplomacySuite(): TestSuite {
+ 
++    const texts = (items: UxItem[]): string[] => items.flatMap((i) => (i.k === 'text' ? [i.text] : []));
++
++    suite.test('圍你的那一家：格上有標、選到時寫是哪座城；講和後立刻消失', () => {
++        let sieges = [{ cityId: 'wan', nationId: 'wu' }];
++        const d = deps(world(), { sieges: () => sieges, cityName: () => '宛' });
++        const on = texts(draw(board(world(), { besieged: besiegedByNation(d) })));
++        assert.isTrue(on.includes('圍你的城') && on.includes('正在圍攻你的城：宛'), on.join('｜'));
++        const other = texts(draw(board(world(), { selected: 'shu', besieged: besiegedByNation(d), marks: { wu: '有敵意' } })));
++        assert.isTrue(other.includes('圍你的城') && !other.includes('有敵意') && !other.some((x) => x.startsWith('正在圍攻')), other.join('｜'));
++        sieges = [];
++        assert.equals(undefined, besiegedByNation(d));
++        assert.equals(JSON.stringify(draw(board(world()))), JSON.stringify(draw(board(world(), { besieged: besiegedByNation(d) }))));
++    });
++
++    suite.test('求盟提示推到圍城者時講明；選著圍城者時不被別的提示蓋掉', () => {
++        const name = (id: string): string => leader(id).name;
++        assert.equals('孫權正在圍攻你，結盟成功就會退兵。', openingNote('wu', 'shu', { wu: ['宛'] }, name, t));
++        assert.equals('', openingNote('shu', 'wu', { wu: ['宛'] }, name, t));
++        assert.equals('可以求盟、交情最好的是劉備。', openingNote('shu', 'wu', undefined, name, t));
++        assert.equals('', openingNote(null, 'wu', { wu: ['宛'] }, name, t));
++    });
++
++    suite.test('圍城標記與字句在各種螢幕放得下', () => {
++        const besieged = { wu: ['虎牢關', '襄陽', '下邳', '宛'], gongsunzan: ['宛'] };
++        const errors = UX_TEST_SIZES.flatMap((size) => [
++            board(world(), { besieged }), board(world('wu', { relation: 50 }), { besieged, intel: '打聽消息' }),
++            board(world(), { besieged, note: openingNote('gongsunzan', 'wu', besieged, (id) => leader(id).name, t) }),
++        ].flatMap((s) => { const { frame, items } = diplomacyBoard(size.w, size.h, s, t, size.insets); return checkUxScreen(size, frame, items); }));
++        assert.equals('', [...new Set(errors)].join('\n'));
++    });
++
+     suite.test('翻譯申請檔與備援表同值', () => {
