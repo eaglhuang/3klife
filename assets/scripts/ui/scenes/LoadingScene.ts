@@ -1833,7 +1833,7 @@ export class LoadingScene extends Component {
         // 預載入目標場景
         director.preloadScene(target.name, (completedCount, totalCount) => {
             SceneLoadProgress.report(completedCount, totalCount);
-            this._loadingProgressText = sceneLoadingProgressText(completedCount, totalCount);
+            this._loadingProgressText = sceneLoadingProgressText(completedCount, totalCount, (k, z, ...a) => services().i18n.tr(k, z, ...a));
             this._loadingRatio = totalCount > 0 ? completedCount / totalCount : 0;
             this._refreshSceneLoadingProgress();
         }, async (error) => {

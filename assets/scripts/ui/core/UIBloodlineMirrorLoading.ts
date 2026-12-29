@@ -88,9 +88,22 @@ export class MirrorLoadingCarousel {
     }
 }
 
+/**
+ * 翻譯函式（與 I18nSystem.tr 同介面）：查不到字典時回傳 zhTW 原文並填好參數，絕不回傳鍵名。
+ * 載入頁可能在字典載好前就出現，所以呼叫端一律用 tr，不直接用 t。
+ */
+export type LoadingTextTr = (key: string, zhTW: string, ...args: (string | number)[]) => string;
+
+const LOADING_TEXT_KEY = 'ui.loading';
+const LOADING_PROGRESS_KEY = 'ui.mingjing.loading.progress';
+
+/** 沒給翻譯函式時只回繁中原文（舊行為） */
+const zhOnlyTr: LoadingTextTr = (_key, zhTW, ...args) =>
+    zhTW.replace(/\{(\d+)\}/g, (m, i: string) => String(args[Number(i)] ?? m));
+
 /** 真實場景預載進度；未知總數不偽造百分比。 */
-export function sceneLoadingProgressText(completed: number, total: number): string {
-    if (!Number.isFinite(total) || total <= 0 || !Number.isFinite(completed)) return '載入中…';
+export function sceneLoadingProgressText(completed: number, total: number, tr: LoadingTextTr = zhOnlyTr): string {
+    if (!Number.isFinite(total) || total <= 0 || !Number.isFinite(completed)) return tr(LOADING_TEXT_KEY, '載入中…');
     const percent = Math.floor(Math.max(0, Math.min(1, completed / total)) * 100);
-    return `載入中 ${percent}%`;
+    return tr(LOADING_PROGRESS_KEY, '載入中 {0}%', percent);
 }
