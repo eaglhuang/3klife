@@ -1,0 +1,397 @@
+diff --git a/tests/BattleGreyCardDrag.test.ts b/tests/BattleGreyCardDrag.test.ts
+new file mode 100644
+index 000000000..116fc963a
+--- /dev/null
++++ b/tests/BattleGreyCardDrag.test.ts
+@@ -0,0 +1,54 @@
++/**
++ * BattleGreyCardDrag.test.ts — 戰場灰卡不可拖曳（r57 守門）
++ * ① 灰卡（軍勢／糧草不足、鎖定、殼戰法、停用）長拖不發 CardDragStart，改開說明面板（既有 CardShortTapped）
++ * ② 可用卡照常能拖（發 begin-drag → CardDragStart）
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { createSortieState, type SortieState, type SortieUnitRecord } from '../assets/scripts/core/systems/SortieDeploy';
++import { describeDeployShortfall } from '../assets/scripts/core/systems/SortieDeployScripts';
++import { resolveTallyDeployBadges, isTallyCardGreyed } from '../assets/scripts/core/systems/TallyCardDeployBadge';
++import { TallyCardPressController } from '../assets/scripts/core/systems/TallyCardPress';
++
++const read = (rel: string): string => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
++
++function unit(id: string, isElite: boolean): SortieUnitRecord {
++    return { unitId: id, troopCost: 10, currentTroops: 10, isElite, retired: false };
++}
++function stateWith(patch: Partial<SortieState>): SortieState {
++    return { ...createSortieState({ commandCapacity: 9000, cityTroops: 9000, food: 500 }), ...patch };
++}
++
++export function createBattleGreyCardDragSuite(): TestSuite {
++    const suite = new TestSuite('BattleGreyCardDrag (戰場灰卡不可拖曳 r57)');
++
++    suite.test('① 糧草不足的灰卡：判定為灰，長拖不可發 CardDragStart，改走說明面板', () => {
++        const sf = describeDeployShortfall(stateWith({ food: 0 }), { troopType: 'infantry' });
++        assert.equals(true, isTallyCardGreyed({ shortfall: sf }), '糧草不足要灰');
++        const src = read('assets/scripts/ui/components/TigerTallyComposite.ts');
++        const body = src.slice(src.indexOf('private _runPressActions('), src.indexOf('private _clearPressTimer('));
++        const gate = body.indexOf('isTallyCardGreyed(');
++        const drag = body.indexOf('UI_EVENTS.CardDragStart');
++        assert.equals(true, gate >= 0, '拖曳分支要先過灰卡判定');
++        assert.equals(true, gate < drag, '判定要在 CardDragStart 之前');
++        assert.equals(true, body.includes('UI_EVENTS.CardShortTapped'), '灰卡長拖要開說明面板');
++    });
++
++    suite.test('① 鎖定／停用／殼戰法的卡也灰，不可拖', () => {
++        assert.equals(true, isTallyCardGreyed({ lockReason: 'TALLY_UNEQUIPPED' }));
++        assert.equals(true, isTallyCardGreyed({ isDisabled: true }));
++        assert.equals(true, isTallyCardGreyed({ pendingEffect: true }));
++    });
++
++    suite.test('② 可用卡（資源足、未鎖）不灰，長拖照常發拖曳事件', () => {
++        const sf = describeDeployShortfall(stateWith({}), { troopType: 'infantry' });
++        assert.equals(false, resolveTallyDeployBadges({ shortfall: sf }).grayed, '資源足不灰');
++        const press = new TallyCardPressController(4);
++        press.down(0, 100, 100);
++        const actions = press.move(0, 100, 140);
++        assert.equals(true, actions.includes('begin-drag'), '可用卡拖曳事件照發');
++    });
++
++    return suite;
++}
+diff --git a/tests/BattleUiBatch1.test.ts b/tests/BattleUiBatch1.test.ts
+index f816fc4c8..47259ff3d 100644
+--- a/tests/BattleUiBatch1.test.ts
++++ b/tests/BattleUiBatch1.test.ts
+@@ -26,10 +26,10 @@ export function createBattleUiBatch1Suite(): TestSuite {
+     const suite = new TestSuite('BattleUiBatch1 (戰場 UI 第一批)');
+ 
+     suite.test('殼戰法判定：殼（pendingEffect）為待補；已實作戰法與無綁定卡不待補', () => {
+-        assert.isTrue(isTallyCardPendingEffect({ battleSkillId: 'tally-hu-chi' }), '殼戰法應待補');
++        assert.isTrue(isTallyCardPendingEffect({ battleSkillId: 'tally-nan-man-yong-shi' }), '殼戰法應待補');
+         assert.isFalse(isTallyCardPendingEffect({ battleSkillId: 'tally-charge' }), '已實作戰法不待補');
+         assert.isFalse(isTallyCardPendingEffect({}), '沒有綁定戰法不待補');
+-        assert.isTrue(resolveBattleSkillProfile('tally-hu-chi')?.pendingEffect === true);
++        assert.isTrue(resolveBattleSkillProfile('tally-nan-man-yong-shi')?.pendingEffect === true);
+         assert.isTrue(isBattleSkillImplemented("tally-charge"));
+     });
+ 
+diff --git a/tests/SortieTallyPending.test.ts b/tests/SortieTallyPending.test.ts
+index 50191ec71..81a738e50 100644
+--- a/tests/SortieTallyPending.test.ts
++++ b/tests/SortieTallyPending.test.ts
+@@ -13,8 +13,8 @@ import { buildTallyCardCatalog } from '../assets/scripts/core/config/TallyCardCa
+ import { isTallyCardPendingEffect } from '../assets/scripts/ui/shared/TallyPendingEffect';
+ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+ 
+-const SHELL_SSR = 'tiger-tally-dan-yang';      // 步兵 rare，殼（tally-dan-yang）
+-const SHELL_CAV = 'tiger-tally-tie-qi';        // 騎兵 epic，殼（tally-tie-qi）
++const SHELL_SSR = 'tiger-tally-nan-man-yong-shi'; // 步兵 rare，殼（tally-nan-man-yong-shi，裁定追加、無被動）
++const SHELL_CAV = 'tiger-tally-nan-man-bao-qi';    // 騎兵 rare，殼（tally-nan-man-bao-qi，裁定追加、無被動）
+ const USABLE_CAV = 'tiger-tally-cavalry-shock'; // 騎兵 normal，可用
+ const USABLE_CAV2 = 'tiger-tally-hu-bao';       // 騎兵 epic，可用
+ 
+diff --git a/tests/TallyBattleRowParity.test.ts b/tests/TallyBattleRowParity.test.ts
+new file mode 100644
+index 000000000..d5ce7929b
+--- /dev/null
++++ b/tests/TallyBattleRowParity.test.ts
+@@ -0,0 +1,136 @@
++/**
++ * TallyBattleRowParity — 戰場卡列與編制頁對同一張虎符的「出陣判定」與「蓋灰」必須一致（19 張）。
++ * 16 張已接被動：可出陣、不灰、不顯示原因。南蠻象兵／勇士／豹騎：擋、蓋灰、且兩頁都有說得出的原因文字。
++ *
++ * 呼叫端路徑（不改呼叫端）：
++ *  - 戰場卡列：TigerTallyComposite.setCards → buildTallyCardFaceB({ ...localizeTallyCard(data), pendingEffect: isTallyCardPendingEffect(data) })
++ *    資料形狀與開戰相同：BattleSceneLoader.buildTallyCards（目錄卡整筆，含 tacticId／battleSkillId）。
++ *  - 編制頁：SortieSetupController 的 SortieDeckCardInfo（cardId＝tacticId、battleSkillId，沒有 tacticId 欄位）。
++ * TigerTallyComposite 是 cc 元件、無法在純 Node 建實例，所以這裡重走它的判定與 face 建構那一段，不是實例化元件。
++ */
++import { TestSuite, assert } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { SortieSetupController, type SortieDeckCardInfo } from '../assets/scripts/ui/core/SortieSetupController';
++import { buildTallyCardCatalog } from '../assets/scripts/core/config/TallyCardCatalog';
++import { isTallyCardPendingEffect } from '../assets/scripts/ui/shared/TallyPendingEffect';
++import { buildTallyCardFaceB } from '../assets/scripts/core/systems/TallyCardStyle';
++import { localizeTallyCard } from '../assets/scripts/battle/shared/TallyCardLabel';
++import { buildTallyCards } from '../assets/scripts/battle/views/BattleSceneLoader';
++import type { TallyCardData } from '../assets/scripts/shared/TallyCardContract';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { parsePreBattleWeights, type PreBattleWeights } from '../assets/scripts/core/systems/PreBattleRecommend';
++import * as fs from 'fs';
++import * as path from 'path';
++
++/** 南蠻三張維持擋（與 TallyPendingEffect 的裁定表一致；此處是驗收基準，不得為了過測試而改） */
++const KEPT_BLOCKED = ['tiger-tally-nan-man', 'tiger-tally-nan-man-yong-shi', 'tiger-tally-nan-man-bao-qi'];
++/** 16 張已接被動（與 TallyPassiveEndToEnd.test.ts 的 CASES 同一批） */
++const PASSIVE_16 = [
++    'tiger-tally-dan-yang', 'tiger-tally-tie-qi', 'tiger-tally-changshan-nu', 'tiger-tally-teng-jia',
++    'tiger-tally-xian-deng', 'tiger-tally-jie-fan', 'tiger-tally-da-qiao', 'tiger-tally-wu-guo',
++    'tiger-tally-jin-fan', 'tiger-tally-bai-er', 'tiger-tally-yuan-rong', 'tiger-tally-long-dan',
++    'tiger-tally-hu-chi-fu', 'tiger-tally-e-lai-fu', 'tiger-tally-feng-xiao-fu', 'tiger-tally-lang-gu-fu',
++];
++/** 本次範圍：16 + 3 = 19 張（目錄全體 40 張，其餘不在本次判定範圍） */
++const SCOPE_19 = [...PASSIVE_16, ...KEPT_BLOCKED];
++
++function loadWeights(): PreBattleWeights {
++    const file = path.resolve(__dirname, '../assets/resources/data/prebattle-recommend-weights.json');
++    return parsePreBattleWeights(JSON.parse(fs.readFileSync(file, 'utf8')));
++}
++
++const officer = (id: string, name: string, extra: Partial<GeneralConfig> = {}): GeneralConfig => ({
++    id, name, faction: 'player', age: 25, hp: 1000, str: 60, int: 60, lea: 60, pol: 60, cha: 60, luk: 50, ...extra,
++} as unknown as GeneralConfig);
++
++async function session(): Promise<GameSession> {
++    const s = new GameSession(7);
++    s.setRosterStore(new InMemoryRosterStore([officer('cao-cao', '曹操', { lea: 95 })]));
++    assert.isTrue(await s.setLeadGeneral('cao-cao'));
++    return s;
++}
++
++function ownedView(s: GameSession, owned: string[]): GameSession {
++    const map = Object.fromEntries(owned.map((id, i) => [`u${i}`, { templateId: id }]));
++    return Object.create(s, { tallyCards: { get: () => map } }) as GameSession;
++}
++
++/** 戰場卡列的資料：開戰真實形狀（buildTallyCards 回傳目錄卡整筆） */
++function battlefieldData(tacticId: string): TallyCardData {
++    const card = buildTallyCards([tacticId])[0];
++    assert.isTrue(card !== undefined && card.tacticId === tacticId, `戰場資料形狀含 tacticId：${tacticId}`);
++    return card;
++}
++
++/** 編制頁的資料：SortieDeckCardInfo（與 SortieSetupController 的目錄來源同形狀；沒有 tacticId 欄位） */
++function editPageData(tacticId: string): SortieDeckCardInfo {
++    const c = buildTallyCardCatalog().get(tacticId)!;
++    return { cardId: c.tacticId ?? '', name: c.unitName, unitType: c.unitType, rarity: c.rarity, battleSkillId: c.battleSkillId };
++}
++
++/** 戰場卡列的 face：與 TigerTallyComposite 同一呼叫（pendingEffect 由 isTallyCardPendingEffect 給） */
++function battleRowFace(data: TallyCardData) {
++    return buildTallyCardFaceB({ ...localizeTallyCard(data), pendingEffect: isTallyCardPendingEffect(data) });
++}
++
++/** 編制頁判定：沿用 SortieSetupController 的 isTallyCardPendingEffect(c) 呼叫 */
++function editPageBlocked(c: SortieDeckCardInfo): boolean {
++    return isTallyCardPendingEffect(c);
++}
++
++export function createTallyBattleRowParitySuite(): TestSuite {
++    const suite = new TestSuite('TallyBattleRowParity（戰場卡列＝編制頁判定，19 張）');
++    const catalog = buildTallyCardCatalog();
++    const allIds = SCOPE_19;
++    const passiveIds = PASSIVE_16;
++
++    suite.test('範圍 19 張：16 張已接被動（目錄內）＋ 3 張南蠻仍擋（目錄內）', () => {
++        assert.equals(19, SCOPE_19.length, '範圍張數');
++        assert.equals(16, PASSIVE_16.length, '放行張數');
++        for (const id of SCOPE_19) assert.isTrue(catalog.has(id), `目錄有 ${id}`);
++    });
++
++    suite.test('戰場卡列：16 張可拖上場、不蓋灰、不顯示待補字', () => {
++        for (const id of passiveIds) {
++            const data = battlefieldData(id);
++            assert.isFalse(isTallyCardPendingEffect(data), `${id} 出陣判定放行`);
++            const face = battleRowFace(data);
++            assert.isFalse(face.grayed, `${id} 不蓋灰`);
++            assert.equals('', face.pendingText, `${id} 無待補字`);
++        }
++    });
++
++    suite.test('戰場卡列：3 張南蠻擋住、蓋灰，且有原因文字（待補字非空）', () => {
++        for (const id of KEPT_BLOCKED) {
++            const data = battlefieldData(id);
++            assert.isTrue(isTallyCardPendingEffect(data), `${id} 出陣判定擋`);
++            const face = battleRowFace(data);
++            assert.isTrue(face.grayed, `${id} 蓋灰`);
++            assert.isTrue(face.pendingText.length > 0, `${id} 卡面有原因字`);
++        }
++    });
++
++    suite.test('兩頁一致：19 張逐張，編制頁判定＝戰場卡列判定（擋與否、蓋灰）', () => {
++        for (const id of allIds) {
++            const row = isTallyCardPendingEffect(battlefieldData(id));
++            const edit = editPageBlocked(editPageData(id));
++            assert.equals(row, edit, `${id} 兩頁判定一致`);
++            assert.equals(row, battleRowFace(battlefieldData(id)).grayed, `${id} 戰場蓋灰與判定一致`);
++        }
++    });
++
++    suite.test('編制頁：3 張南蠻選取被擋，且提示文字非空（sortieNotice）', async () => {
++        const s = await session();
++        const ctrl = new SortieSetupController({
++            session: ownedView(s, KEPT_BLOCKED) as never,
++            prebattle: { weights: loadWeights(), encounters: () => [], currentEncounterId: () => null, cards: () => allIds.map((id) => editPageData(id)) },
++        });
++        for (const id of KEPT_BLOCKED) {
++            const outcome = await ctrl.toggleDeckPick(id);
++            assert.equals('pending', outcome, `${id} 手選被擋`);
++            assert.isTrue(ctrl.getView().texts.sortieNotice.length > 0, `${id} 編制頁有說明字`);
++        }
++    });
++
++    return suite;
++}
+diff --git a/tests/TallyPassiveEndToEnd.test.ts b/tests/TallyPassiveEndToEnd.test.ts
+new file mode 100644
+index 000000000..db2386a43
+--- /dev/null
++++ b/tests/TallyPassiveEndToEnd.test.ts
+@@ -0,0 +1,157 @@
++/**
++ * TallyPassiveEndToEnd.test.ts — 16 張已接被動的虎符：出陣→實際戰鬥→效果生效；並能被出陣判定放行。
++ * 綁定走正式路徑（BattleController.tryDeployTroop 帶 tally，內部 bindTallyAffinity）；不直接呼叫被動 helper。
++ * 對照組：同兵種、同戰場、不帶卡。南蠻象兵／勇士／豹騎三張維持擋。
++ */
++import { Faction, TroopType, TerrainType } from '../assets/scripts/core/config/Constants';
++import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
++import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
++import { buildTallyCardCatalog } from '../assets/scripts/core/config/TallyCardCatalog';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { tallyBattleInfoOf } from '../assets/scripts/core/systems/TigerTallyStar';
++import { isTallyCardPendingEffect } from '../assets/scripts/ui/shared/TallyPendingEffect';
++import { SeededRandom } from '../assets/scripts/core/systems/SeededRandom';
++import { TestSuite, assert } from './TestRunner';
++
++type Metric = 'enemyLost' | 'ownLost' | 'ownDepthGain' | 'defected';
++
++interface PassiveCase {
++    tacticId: string;
++    troop: TroopType;
++    quality: string;
++    /** 戰場地形（僅此格列，預設平原） */
++    terrain?: TerrainType;
++    enemy: TroopType;
++    /** 敵軍出生列（預設 3；金帆需貼身 1） */
++    spawnDepth?: number;
++    /** 比對方向：card 相對對照組 > 或 < */
++    metric: Metric;
++    op: '>' | '<';
++    /** 敵方血量比例（鷹視狼顧：殘兵才策反） */
++    enemyHpRatio?: number;
++}
++
++const CASES: readonly PassiveCase[] = [
++    { tacticId: 'tiger-tally-dan-yang', troop: TroopType.Infantry, quality: 'R', terrain: TerrainType.Mountain, enemy: TroopType.Infantry, metric: 'enemyLost', op: '>' },
++    { tacticId: 'tiger-tally-tie-qi', troop: TroopType.Cavalry, quality: 'SR', enemy: TroopType.Infantry, metric: 'enemyLost', op: '>' },
++    { tacticId: 'tiger-tally-changshan-nu', troop: TroopType.Cavalry, quality: 'R', enemy: TroopType.Infantry, metric: 'ownLost', op: '<' },
++    { tacticId: 'tiger-tally-teng-jia', troop: TroopType.Infantry, quality: 'R', enemy: TroopType.Infantry, metric: 'ownLost', op: '<' },
++    { tacticId: 'tiger-tally-xian-deng', troop: TroopType.Archer, quality: 'R', enemy: TroopType.Infantry, metric: 'ownLost', op: '<' },
++    { tacticId: 'tiger-tally-jie-fan', troop: TroopType.Infantry, quality: 'R', enemy: TroopType.Infantry, metric: 'ownDepthGain', op: '>' },
++    { tacticId: 'tiger-tally-da-qiao', troop: TroopType.Archer, quality: 'R', enemy: TroopType.Infantry, metric: 'ownLost', op: '<' },
++    { tacticId: 'tiger-tally-wu-guo', troop: TroopType.Navy, quality: 'SR', terrain: TerrainType.River, enemy: TroopType.Infantry, metric: 'ownDepthGain', op: '>' },
++    { tacticId: 'tiger-tally-jin-fan', troop: TroopType.Infantry, quality: 'SR', terrain: TerrainType.River, enemy: TroopType.Infantry, spawnDepth: 1, metric: 'ownLost', op: '<' },
++    { tacticId: 'tiger-tally-bai-er', troop: TroopType.Shield, quality: 'R', enemy: TroopType.Archer, metric: 'enemyLost', op: '>' },
++    { tacticId: 'tiger-tally-yuan-rong', troop: TroopType.Archer, quality: 'SR', enemy: TroopType.Infantry, metric: 'enemyLost', op: '>' },
++    { tacticId: 'tiger-tally-long-dan', troop: TroopType.Cavalry, quality: 'SR', enemy: TroopType.Infantry, metric: 'ownDepthGain', op: '>' },
++    { tacticId: 'tiger-tally-hu-chi-fu', troop: TroopType.Infantry, quality: 'SR', enemy: TroopType.Infantry, metric: 'enemyLost', op: '>' },
++    { tacticId: 'tiger-tally-e-lai-fu', troop: TroopType.Infantry, quality: 'SR', enemy: TroopType.Infantry, metric: 'ownLost', op: '<' },
++    { tacticId: 'tiger-tally-feng-xiao-fu', troop: TroopType.Archer, quality: 'SR', enemy: TroopType.Infantry, metric: 'enemyLost', op: '>' },
++    { tacticId: 'tiger-tally-lang-gu-fu', troop: TroopType.Archer, quality: 'SR', enemy: TroopType.Infantry, metric: 'defected', op: '>', enemyHpRatio: 0.2 },
++];
++
++/** 南蠻三張維持擋（象兵有被動但規格未定；勇士、豹騎為裁定追加、無被動） */
++const KEPT_BLOCKED = ['tiger-tally-nan-man', 'tiger-tally-nan-man-yong-shi', 'tiger-tally-nan-man-bao-qi'];
++
++const TURNS = 4;
++/** 固定亂數種子：戰鬥擲骰可重現，對照組每次一致 */
++const FIXED_SEED = 1;
++
++function hero(id: string, faction: Faction): GeneralUnit {
++    return new GeneralUnit({
++        id, name: id, faction, hp: 100000, maxSp: 100, initialSp: 0, str: 60, int: 60, lea: 60,
++        skillId: 'cao-cao-tactics', battlePrimarySkillId: 'cao-cao-tactics', tacticSlots: [], ultimateSlots: [], rebirthCount: 0,
++    } as unknown as ConstructorParameters<typeof GeneralUnit>[0]);
++}
++
++interface Outcome { enemyLost: number; ownLost: number; ownDepthGain: number; defected: boolean }
++
++/** 走正式綁定路徑出陣、跑幾回合戰鬥；tacticId 為 null 時是不帶卡的對照組 */
++function fight(c: PassiveCase, tacticId: string | null): Outcome {
++    services().initialize();
++    const sess = services().session as unknown as { _random: () => number };
++    const savedRandom = sess._random;
++    const rng = new SeededRandom(FIXED_SEED);
++    sess._random = () => rng.next();
++    try {
++        return fightWithSeed(c, tacticId);
++    } finally {
++        sess._random = savedRandom;
++    }
++}
++
++function fightWithSeed(c: PassiveCase, tacticId: string | null): Outcome {
++    const ctrl = new BattleController();
++    ctrl.initBattle(hero('p', Faction.Player), hero('e', Faction.Enemy));
++    ctrl.tallyInfoOf = (uid) => (tacticId ? tallyBattleInfoOf({ uid, templateId: tacticId, star: 1, quality: c.quality } as never) : null);
++    ctrl.placeGeneralOnBoard(2, 2);
++    if (c.terrain) for (let d = 0; d < 6; d++) { const cell = ctrl.state.getCell(2, d); if (cell) cell.terrain = c.terrain; }
++
++    const enemyId = ctrl.qaSpawnTroop(Faction.Enemy, c.enemy, 2, c.spawnDepth ?? 3);
++    assert.isTrue(enemyId !== null, '敵軍出生');
++    const enemy = ctrl.state.units.get(enemyId!)!;
++    if (c.enemyHpRatio !== undefined) enemy.currentHp = Math.max(1, Math.floor(enemy.maxHp * c.enemyHpRatio));
++    const enemyHp0 = enemy.currentHp;
++
++    const deployed = tacticId
++        ? ctrl.tryDeployTroop(c.troop, 2, undefined, { tally: { cardUid: 'card-1', templateId: tacticId, quality: c.quality } })
++        : ctrl.tryDeployTroop(c.troop, 2);
++    assert.isTrue(deployed.ok, '出陣：' + String(deployed.reason));
++    const unit = deployed.unit!;
++    const ownHp0 = unit.currentHp;
++    const depth0 = unit.depth;
++
++    let defected = false;
++    for (let t = 0; t < TURNS; t++) {
++        (ctrl as unknown as { turnManager: { enemyFood: number } }).turnManager.enemyFood = 100000;
++        ctrl.resolvePlayerTurn();
++        // 策反發生在己方回合開始；記下曾經轉為我方（之後可能陣亡，不能只看最後狀態）
++        if (enemy.faction === Faction.Player) defected = true;
++        ctrl.resolveEnemyTurn();
++        ctrl.finalizeEnemyTurn();
++    }
++    const enemyNow = ctrl.state.units.get(enemyId!);
++    const ownNow = ctrl.state.units.get(unit.id);
++    return {
++        enemyLost: enemyHp0 - (enemyNow?.currentHp ?? 0),
++        ownLost: ownHp0 - (ownNow?.currentHp ?? 0),
++        ownDepthGain: (ownNow?.depth ?? depth0) - depth0,
++        defected,
++    };
++}
++
++function metricValue(o: Outcome, m: Metric): number {
++    if (m === 'defected') return o.defected ? 1 : 0;
++    return o[m];
++}
++
++export function createTallyPassiveEndToEndSuite(): TestSuite {
++    const suite = new TestSuite('TallyPassiveEndToEnd (16 張已接被動：出陣→戰鬥生效；南蠻三張維持擋)');
++    const catalog = buildTallyCardCatalog();
++
++    for (const c of CASES) {
++        suite.test(`${c.tacticId}：出陣放行，戰鬥中效果生效（對照不帶卡）`, () => {
++            const entry = catalog.get(c.tacticId);
++            assert.isTrue(entry !== undefined, '目錄有此卡');
++            // 介面判定：有被動就放行（改之前這裡會擋住）
++            assert.isFalse(isTallyCardPendingEffect({ battleSkillId: entry!.battleSkillId }), '出陣判定放行');
++
++            const card = fight(c, c.tacticId);
++            const control = fight(c, null);
++            const cv = metricValue(card, c.metric);
++            const kv = metricValue(control, c.metric);
++            const ok = c.op === '>' ? cv > kv : cv < kv;
++            assert.isTrue(ok, `${c.tacticId} ${c.metric}：帶卡 ${cv} 應 ${c.op} 對照 ${kv}`);
++        });
++    }
++
++    suite.test('南蠻象兵、南蠻勇士、南蠻豹騎仍擋（不因有被動而放行）', () => {
++        for (const id of KEPT_BLOCKED) {
++            const entry = catalog.get(id);
++            assert.isTrue(entry !== undefined, `目錄有 ${id}`);
++            assert.isTrue(isTallyCardPendingEffect({ battleSkillId: entry!.battleSkillId }), `${id} 仍擋`);
++        }
++    });
++
++    return suite;
++}
