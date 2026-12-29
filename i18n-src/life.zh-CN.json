@@ -2446,5 +2446,6 @@
   "life.work.errand.pay": "{0}领到工钱 {1} 银两，收进家里",
   "life.work.errand.enter.left": "打工赚钱\n工钱{0}银两 剩{1}次",
   "life.work.errand.enter.nobody": "打工赚钱 工钱{0}银两\n要有家臣在店里",
-  "ui.mission.block.underage": "还不到能接的年纪"
+  "ui.mission.block.underage": "还不到能接的年纪",
+  "life.grocery.sell_drop_hint": "卖太多了，价格下跌，约 {0} 季恢复"
 }

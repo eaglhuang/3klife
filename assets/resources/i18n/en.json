@@ -9711,6 +9711,7 @@
   "life.work.errand.enter.left": "Work\n{0} silver · {1} left",
   "life.work.errand.enter.nobody": "Work · {0} silver\nNeeds a retainer here",
   "ui.mission.block.underage": "Not old enough yet",
+  "life.grocery.sell_drop_hint": "Sold too many. Price is down; recovers in about {0} season(s).",
   "ui.kaimeng.observer_name": "Academy Master",
   "ui.kaimeng.observer_note": "The Academy Master attends as witness; no partner bonus.",
   "ui.kaimeng.fail.observer_side": "The Academy Master only witnesses; can't be the mentor side.",

@@ -1,0 +1,12 @@
+{
+  "task": "v66-grocery-sell-drop",
+  "requests": [
+    {
+      "key": "life.grocery.sell_drop_hint",
+      "zhTW": "賣太多了，價格下跌，約 {0} 季恢復",
+      "screen": "life",
+      "maxWidth": 40,
+      "note": "雜貨賣太多跌價提示；{0}＝季數，須保留"
+    }
+  ]
+}

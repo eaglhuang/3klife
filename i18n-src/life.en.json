@@ -2446,5 +2446,6 @@
   "life.work.errand.pay": "{0} earned {1} silver for the house",
   "life.work.errand.enter.left": "Work\n{0} silver · {1} left",
   "life.work.errand.enter.nobody": "Work · {0} silver\nNeeds a retainer here",
-  "ui.mission.block.underage": "Not old enough yet"
+  "ui.mission.block.underage": "Not old enough yet",
+  "life.grocery.sell_drop_hint": "Sold too many. Price is down; recovers in about {0} season(s)."
 }

@@ -9711,6 +9711,7 @@
   "life.work.errand.enter.left": "働いて稼ぐ\n銀{0}・残り{1}回",
   "life.work.errand.enter.nobody": "働いて稼ぐ 銀{0}\n家臣が店に必要",
   "ui.mission.block.underage": "まだ年齢不足",
+  "life.grocery.sell_drop_hint": "売りすぎで値下がり中。約{0}季で回復します",
   "ui.kaimeng.observer_name": "学府の先生",
   "ui.kaimeng.observer_note": "学府の先生が代わりに立ち会います。仲間ボーナスはありません。",
   "ui.kaimeng.fail.observer_side": "学府の先生は立ち会いのみで、師事する側には選べません。",

@@ -1,0 +1,15 @@
+{
+  "task": "v66-grocery-sell-drop",
+  "note": "雜貨賣太多跌價提示",
+  "translations": {
+    "zh-CN": {
+      "life.grocery.sell_drop_hint": "卖太多了，价格下跌，约 {0} 季恢复"
+    },
+    "en": {
+      "life.grocery.sell_drop_hint": "Sold too many. Price is down; recovers in about {0} season(s)."
+    },
+    "ja": {
+      "life.grocery.sell_drop_hint": "売りすぎで値下がり中。約{0}季で回復します"
+    }
+  }
+}
