@@ -1,0 +1,255 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index b751735d..75f287db 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -42,7 +42,7 @@ import type { CityActorKind, CityExpView, CityItemId, CityLargeType, CityScoutPr
+ import { cityZhFallback } from '../world/CityZhNames';
+ import { buildCityStatusView, buildOfficerPostsView, officerCandidateViews } from '../systems/CityScreenViews';
+ import { CITY_TRIBUTE_TUNING, cityTributeCatalog, cityTributeCityOf, cityTributeFlagged, cityTributeRowOf, cityTributeLineOf, cityTributeOutlookOf, preemptedLords, type CityTributeLine, type CityTributeSnapshot, type CityTributeHome, type CityTributeCity } from '../systems/CityTribute';
+-import { appointOfficer, appointmentOfGeneral, applyOfficerMulToCities, fillEmptyOfficerPosts, liveAppointments, officerCityIncomeOf, officerPickerRows, officerPostGeneralOf, removeOfficer, officerChangeCheck, appointmentChanges, type OfficerChangeResult, type OfficerBusyResult, type OfficerCityIncome, type OfficerRosterInput } from '../systems/OfficerAppointModel';
++import { appointOfficer, appointmentOfGeneral, applyOfficerMulToCities, fillEmptyOfficerPosts, liveAppointments, officerCityIncomeOf, officerPickerRows, officerPostGeneralOf, OFFICER_CLOSED_REASON, removeOfficer, officerChangeCheck, appointmentChanges, type OfficerChangeResult, type OfficerBusyResult, type OfficerCityIncome, type OfficerRosterInput } from '../systems/OfficerAppointModel';
+ import { OFFICIAL_NUMBERS, officialFitOf, officialPostsOfCity, type OfficerAppointments, type OfficerPostCity, type OfficerPostGeneral } from '../systems/OfficerPostSuggest';
+ import { intelFollowup, rumorOutcomeLine, type RumorOutcome } from '../systems/RumorOutcome';
+ import { buyIntel, intelText, listIntelTiers, rumorEnemyFactorOf } from '../systems/IntelService';
+@@ -12465,7 +12465,7 @@ export class GameSession implements AcademyRecordPort {
+         for (const g of this._roster.getAll()) {
+             if ((g as { isMentorCard?: boolean }).isMentorCard) continue;
+             const stats = { str: g.str ?? g.stats?.str ?? 0, int: g.int ?? g.stats?.int ?? 0, lea: g.lea ?? g.stats?.lea ?? 0, pol: g.pol ?? g.stats?.pol ?? 0, cha: g.cha ?? g.stats?.cha ?? 0 };
+-            const input: OfficerRosterInput = { id: g.id, name: g.name, status: g.status, captive: !!g.captivity, stats };
++            const input: OfficerRosterInput = { id: g.id, name: g.name, status: g.status, captive: !!g.captivity, age: g.age, stats };
+             out.set(g.id, officerPostGeneralOf(input, Object.prototype.hasOwnProperty.call(world, g.id) ? world[g.id] : null));
+         }
+         return out;
+@@ -12477,11 +12477,30 @@ export class GameSession implements AcademyRecordPort {
+         return liveAppointments(this._officerAppointments, this.officerPostCities(), this.officerPostGenerals());
+     }
+ 
++    /**
++     * 未滿 18 或年齡不明的武將：在任表不算他（officerPostGenerals 已擋），但他原來的官職照樣留在記憶體表與存檔裡，不刪存檔資料。
++     * 不看 vacatePosts（那只管被擒）。那一格已派給別人、或城不是玩家的了就不留。
++     */
++    private _keepUnfitPosts(next: OfficerAppointments): OfficerAppointments {
++        const unfit = new Set(this._roster.getAll().filter((g) => !isAdultAge(g.age)).map((g) => g.id));
++        if (unfit.size === 0) return next;
++        const owned = new Set(this.officerPostCities().map((c) => c.cityId));
++        let out = next;
++        for (const [cityId, posts] of Object.entries(this._officerAppointments)) {
++            if (!owned.has(cityId)) continue;
++            for (const [postId, generalId] of Object.entries(posts)) {
++                if (unfit.has(generalId) && !out[cityId]?.[postId] && appointmentOfGeneral(out, generalId) === null) out = { ...out, [cityId]: { ...out[cityId], [postId]: generalId } };
++            }
++        }
++        return out;
++    }
++
+     /**
+      * vacatePosts 關著：被擒要不要卸職還沒裁，寫回或存檔時把他原來的官職留著（在任表仍不算他）。
+      * 那一格已派給別人、或城不是玩家的了就不留。
+      */
+     private _keepCaptivePosts(next: OfficerAppointments): OfficerAppointments {
++        next = this._keepUnfitPosts(next);
+         if (v66On('vacatePosts')) return next;
+         const captive = new Set(this._roster.getAll().filter((g) => isCaptive(g) && !isGeneralDead(g)).map((g) => g.id));
+         if (captive.size === 0) return next;
+@@ -12506,6 +12525,8 @@ export class GameSession implements AcademyRecordPort {
+      * 此人已任他職：move 為 false 時回 busy（附他現在的城與官職）；move 為 true 時從舊職拿下再任到這裡。
+      */
+     public setOfficerAppointment(cityId: string, postId: string, generalId: string | null, move: boolean = false): OfficerChangeResult | OfficerBusyResult {
++        // 旗標關閉：不落檔，直接回失敗原因（原本回 ok 卻不寫）
++        if (!cityTributeFlagged()) return { ok: false, reason: OFFICER_CLOSED_REASON };
+         const live = this.officerAppointments;
+         if (generalId !== null) {
+             const held = appointmentOfGeneral(live, generalId);
+diff --git a/assets/scripts/core/systems/OfficerAppointModel.ts b/assets/scripts/core/systems/OfficerAppointModel.ts
+index 37db1555..912570be 100644
+--- a/assets/scripts/core/systems/OfficerAppointModel.ts
++++ b/assets/scripts/core/systems/OfficerAppointModel.ts
+@@ -8,6 +8,7 @@
+  * - 收入：任命表經 officialIncomeMulOf 變成各城 goldOfficerMul／grainOfficerMul，GameSession 季末入帳與預估用同一份。
+  */
+ import { GENERAL_STATUS_DEAD } from './GeneralAging';
++import { isAdultAge } from '../../shared/rules/AgeGate';
+ import type { WorldOfficer } from '../../shared/lords/WorldTruth';
+ import { CITY_TRIBUTE_TUNING, cityTributeRowOf, type CityTributeCity, type CityTributeTuning } from './CityTribute';
+ import {
+@@ -32,10 +33,15 @@ export const OFFICER_UNAVAILABLE = {
+     marching: '出征中',
+     wounded: '受傷',
+     envoy: '出使中',
++    underage: '未滿 18 歲，不能任官',
++    ageUnknown: '年齡不明，不能任官',
+     otherCity: '已任他城',
+     other: '不可任職',
+ } as const;
+ 
++/** 旗標（cityTribute）關閉時任命與拿下的失敗原因 */
++export const OFFICER_CLOSED_REASON = '官職尚未開放';
++
+ /** 畫面與模型之間的武將輸入（GameSession 從名冊轉出，避免模型依賴整個 GeneralConfig） */
+ export interface OfficerRosterInput {
+     readonly id: string;
+@@ -43,16 +49,20 @@ export interface OfficerRosterInput {
+     readonly status?: string;
+     /** 被敵國關押（GeneralUnit.captivity 有值） */
+     readonly captive?: boolean;
++    /** 實際年齡（名冊那筆）；未滿 18 或沒有年齡不能任官 */
++    readonly age?: number;
+     readonly stats: Readonly<Record<OfficialStat, number>>;
+ }
+ 
+ /** 武將的不能任職原因；world 是世界紀錄（worldOfficers[id]），沒有則 null */
+-export function officerUnavailableOf(input: Pick<OfficerRosterInput, 'status' | 'captive'>, world?: WorldOfficer | null): string | null {
++export function officerUnavailableOf(input: Pick<OfficerRosterInput, 'status' | 'captive' | 'age'>, world?: WorldOfficer | null): string | null {
+     if (input.status === GENERAL_STATUS_DEAD || world?.status === 'dead') return OFFICER_UNAVAILABLE.dead;
+     if (input.captive === true || world?.status === 'captive') return OFFICER_UNAVAILABLE.captive;
+     if (world?.status === 'marching') return OFFICER_UNAVAILABLE.marching;
+     if (world?.status === 'wounded') return OFFICER_UNAVAILABLE.wounded;
+     if (world?.status === 'envoy') return OFFICER_UNAVAILABLE.envoy;
++    // 18 歲起（含 18）才能任官；年齡不明不放行
++    if (!isAdultAge(input.age)) return typeof input.age === 'number' && Number.isFinite(input.age) ? OFFICER_UNAVAILABLE.underage : OFFICER_UNAVAILABLE.ageUnknown;
+     return null;
+ }
+ 
+diff --git a/tests/OfficerAdultOnly.test.ts b/tests/OfficerAdultOnly.test.ts
+new file mode 100644
+index 00000000..ef00528a
+--- /dev/null
++++ b/tests/OfficerAdultOnly.test.ts
+@@ -0,0 +1,122 @@
++/**
++ * OfficerAdultOnly — 官職任命只給 18 歲起（含 18）的武將（?cityTribute=1）
++ *
++ * 鎖住：未滿 18 或年齡不明不能任命（回明確原因）；全部自動任命不派他們；
++ * 他們原來的官職留在存檔（不刪存檔資料），但在任判定不算他們；
++ * 旗標關閉時任命與拿下都回失敗原因、不落檔。
++ */
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
++import { OFFICER_UNAVAILABLE, OFFICER_CLOSED_REASON } from '../assets/scripts/core/systems/OfficerAppointModel';
++import generalsJson from '../assets/resources/data/generals.json';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { assert, TestSuite } from './TestRunner';
++
++async function withFlag<T>(on: boolean, run: () => Promise<T> | T): Promise<T> {
++    const g = globalThis as { location?: unknown };
++    const was = g.location;
++    g.location = { search: on ? '?cityTribute=1' : '' };
++    setPreviewUrlSwitches(true);
++    setWorldTableOnForTest(true);
++    try { return await run(); } finally { g.location = was; setPreviewUrlSwitches(false); setWorldTableOnForTest(null); }
++}
++
++async function sessionWithCities(n: number): Promise<GameSession> {
++    const session = new GameSession();
++    session.setAutoSave(false);
++    await session.setRivals(createRivalWorld());
++    session.setRandomSource(() => 0.5);
++    await session.advanceSeason();
++    const save = (session as unknown as { _worldSave: { worldCities: Record<string, { ownerId: string; garrison: number }>; worldWars?: unknown } })._worldSave;
++    const ids = Object.keys(save.worldCities);
++    ids.forEach((id, i) => { save.worldCities[id].ownerId = i < n ? 'player' : 'wei'; });
++    save.worldWars = [];
++    return session;
++}
++
++/** 名冊武將：原始資料複製一份，年齡照指定（undefined ＝ 年齡不明） */
++function rosterOf(ids: readonly string[], ages: Record<string, number | undefined>): InMemoryRosterStore {
++    const base = generalsJson as unknown as GeneralConfig[];
++    return new InMemoryRosterStore(ids.map((id) => {
++        const g = base.find((x) => x.id === id)!;
++        const copy: Record<string, unknown> = { ...g, faction: 'player' };
++        if (id in ages) copy.age = ages[id]; else copy.age = g.age;
++        if (ages[id] === undefined && id in ages) delete copy.age;
++        return copy as unknown as GeneralConfig;
++    }));
++}
++
++function flatAppointed(table: Record<string, Record<string, string>>): string[] {
++    const out: string[] = [];
++    for (const c of Object.keys(table)) for (const p of Object.keys(table[c])) out.push(table[c][p]);
++    return out;
++}
++
++export function createOfficerAdultOnlySuite(): TestSuite {
++    const suite = new TestSuite('官職任命只給成年人（18 歲起）');
++
++    suite.test('未滿 18 歲不能任命：回「未滿 18 歲」原因，表內沒有他', () => withFlag(true, async () => {
++        const s = await sessionWithCities(2);
++        s.setRosterStore(rosterOf(['zhang-fei', 'guan-yu'], { 'zhang-fei': 17 }));
++        const [a] = s.officerPostCities().map((c) => c.cityId);
++        const r = s.cityScreen!.setOfficerAppointment(a, 'taishou', 'zhang-fei');
++        assert.isFalse(r.ok, '17 歲不能任命');
++        assert.equals(OFFICER_UNAVAILABLE.underage, (r as { reason: string }).reason);
++        assert.equals(undefined, s.officerAppointments[a]?.taishou, '表內沒有他');
++    }));
++
++    suite.test('18 歲（含 18）可以任命', () => withFlag(true, async () => {
++        const s = await sessionWithCities(2);
++        s.setRosterStore(rosterOf(['zhang-fei'], { 'zhang-fei': 18 }));
++        const [a] = s.officerPostCities().map((c) => c.cityId);
++        assert.isTrue(s.cityScreen!.setOfficerAppointment(a, 'taishou', 'zhang-fei').ok, '18 歲可任');
++        assert.equals('zhang-fei', s.officerAppointments[a].taishou);
++    }));
++
++    suite.test('年齡不明不能任命：回「年齡不明」原因', () => withFlag(true, async () => {
++        const s = await sessionWithCities(2);
++        s.setRosterStore(rosterOf(['zhang-fei'], { 'zhang-fei': undefined }));
++        const [a] = s.officerPostCities().map((c) => c.cityId);
++        const r = s.cityScreen!.setOfficerAppointment(a, 'taishou', 'zhang-fei');
++        assert.isFalse(r.ok, '年齡不明不可任');
++        assert.equals(OFFICER_UNAVAILABLE.ageUnknown, (r as { reason: string }).reason);
++    }));
++
++    suite.test('全部自動任命不派未滿 18 與年齡不明的人', () => withFlag(true, async () => {
++        const s = await sessionWithCities(2);
++        s.setRosterStore(rosterOf(['zhang-fei', 'guan-yu', 'liu-bei'], { 'zhang-fei': 17, 'guan-yu': undefined, 'liu-bei': 30 }));
++        s.autoAppointOfficersRealm();
++        const picked = flatAppointed(s.officerAppointments);
++        assert.isFalse(picked.indexOf('zhang-fei') >= 0, '17 歲不派');
++        assert.isFalse(picked.indexOf('guan-yu') >= 0, '年齡不明不派');
++    }));
++
++    suite.test('存檔保留：未滿 18 的舊任命不刪（存檔欄位照寫），在任表不算他，自動任命也不覆蓋那一格', () => withFlag(true, async () => {
++        const s = await sessionWithCities(2);
++        s.setRosterStore(rosterOf(['zhang-fei', 'guan-yu'], { 'zhang-fei': 17 }));
++        const [a] = s.officerPostCities().map((c) => c.cityId);
++        const internal = s as unknown as { _officerAppointments: Record<string, Record<string, string>>; saveExtraForSnapshot: () => { cityExtra?: Record<string, { appointments?: Record<string, string> }> } };
++        internal._officerAppointments = { [a]: { taishou: 'zhang-fei' } };
++        assert.equals(undefined, s.officerAppointments[a]?.taishou, '在任判定不算他');
++        s.autoAppointOfficersRealm();
++        assert.equals('zhang-fei', internal._officerAppointments[a]?.taishou, '舊任命仍在記憶體表（不刪）');
++        assert.equals('zhang-fei', internal.saveExtraForSnapshot().cityExtra?.[a]?.appointments?.taishou, '存檔欄位照寫');
++    }));
++
++    suite.test('旗標關閉：任命與拿下都回失敗原因、不落檔', () => withFlag(false, async () => {
++        const s = await sessionWithCities(2);
++        s.setRosterStore(rosterOf(['zhang-fei'], { 'zhang-fei': 30 }));
++        const [a] = s.officerPostCities().map((c) => c.cityId);
++        const api = s.cityScreen!;
++        const r = api.setOfficerAppointment(a, 'taishou', 'zhang-fei');
++        assert.isFalse(r.ok, '旗標關不能任命');
++        assert.equals(OFFICER_CLOSED_REASON, (r as { reason: string }).reason);
++        assert.equals(undefined, s.officerAppointments[a]?.taishou, '沒有落檔');
++        const off = api.setOfficerAppointment(a, 'taishou', null);
++        assert.isFalse(off.ok, '旗標關拿下也回失敗');
++    }));
++
++    return suite;
++}
+diff --git a/tests/OfficerAppointModel.test.ts b/tests/OfficerAppointModel.test.ts
+index c2e78856..2ec3f82f 100644
+--- a/tests/OfficerAppointModel.test.ts
++++ b/tests/OfficerAppointModel.test.ts
+@@ -83,8 +83,8 @@ export function createOfficerAppointModelSuite(): TestSuite {
+         assert.equals(officerUnavailableOf({}, { status: 'marching' }), OFFICER_UNAVAILABLE.marching);
+         assert.equals(officerUnavailableOf({}, { status: 'wounded' }), OFFICER_UNAVAILABLE.wounded);
+         assert.equals(officerUnavailableOf({}, { status: 'envoy' }), OFFICER_UNAVAILABLE.envoy);
+-        assert.equals(officerUnavailableOf({ status: 'Active' }), null);
+-        const input: OfficerRosterInput = { id: 'x', name: 'X', stats: stats(70) };
++        assert.equals(officerUnavailableOf({ status: 'Active', age: 30 }), null);
++        const input: OfficerRosterInput = { id: 'x', name: 'X', age: 30, stats: stats(70) };
+         assert.equals(officerPostGeneralOf(input, { status: 'marching' }).unavailable, OFFICER_UNAVAILABLE.marching);
+         assert.equals(officerPostGeneralOf(input).unavailable, null);
+     });

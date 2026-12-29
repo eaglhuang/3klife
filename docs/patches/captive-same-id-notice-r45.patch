@@ -1,0 +1,302 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index b751735d..f49e870e 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -6167,6 +6167,14 @@ export class GameSession implements AcademyRecordPort {
+         }
+     }
+ 
++    /** 待處置俘虜的 id 同時在名冊：回 'alive' 或 'dead'（陣亡）；否則 null。只查、不改狀態 */
++    public pendingTwinStatus(targetUid: string): 'alive' | 'dead' | null {
++        if (!this._prison.pending.some((p) => p.record.targetUid === targetUid)) return null;
++        const twin = this._roster.getAll().find((g) => g.id === targetUid);
++        if (!twin) return null;
++        return isGeneralDead(twin) ? 'dead' : 'alive';
++    }
++
+     /** 待處置俘虜與名冊同 id（讀檔或舊存檔留下）：人已是我方的，只註銷待處置牢籍，不判定、不扣城市兵／黃金／虎符。回傳是否已處理 */
+     private async _dropTwinCaptive(targetUid: string): Promise<boolean> {
+         const twin = this._roster.getAll().find((g) => g.id === targetUid);
+diff --git a/assets/scripts/ui/core/PrisonerDisposalController.ts b/assets/scripts/ui/core/PrisonerDisposalController.ts
+index e23024ee..8e4650be 100644
+--- a/assets/scripts/ui/core/PrisonerDisposalController.ts
++++ b/assets/scripts/ui/core/PrisonerDisposalController.ts
+@@ -59,6 +59,8 @@ export interface PrisonerDisposalDeps {
+         readonly territoryLevel?: number;
+         resolvePrisoner(targetUid: string, decision: PowDecision, options?: { gold?: number; askEpiphany?: boolean }): Promise<(PowResolution & { epiphanyOffer?: { cost: number } }) | null>;
+         giftPrisoner(targetUid: string, gold: number): Promise<PrisonerGiftResult | null>;
++        /** 待處置俘虜的 id 同時在名冊：回 alive／dead，否則 null（只查） */
++        pendingTwinStatus?(targetUid: string): 'alive' | 'dead' | null;
+         /** 本季還能加多少好感（每季上限） */
+         seasonFriendshipRoom?(targetUid: string): number;
+         acceptReleaseEpiphany?(supplies: number): Promise<{ suppliesSpent: number } | null>;
+@@ -203,12 +205,16 @@ export class PrisonerDisposalController {
+         const decision = this._selected;
+         if (!this._optionState(current, decision).enabled) return null;
+         // 效果和扣款寫在同一筆
++        const twin = this._deps.session.pendingTwinStatus?.(current.record.targetUid) ?? null;
+         const resolution = await withSavesHeld(this._deps.session, async () => {
+             const done = await this._deps.session.resolvePrisoner(current.record.targetUid, decision, { gold: this._deps.wallet.gold(), askEpiphany: !!this._deps.askEpiphany });
+             if (done && done.goldSpent > 0) this._deps.wallet.spendGold(done.goldSpent);
+             return done;
+         });
+-        if (!resolution) return null;
++        if (!resolution) {
++            this._twinNotice(twin, current.record.targetUid);
++            return null;
++        }
+         this._tutorUid = resolution.joined && await this._deps.askInstructor?.(resolution.record.targetUid, resolution.record.targetName) ? resolution.record.targetUid : null;
+         const line = powResultLine(resolution);
+         if (resolution.ok) {
+@@ -261,12 +267,16 @@ export class PrisonerDisposalController {
+             return null;
+         }
+         this._partialAsked = null;
++        const twin = this._deps.session.pendingTwinStatus?.(current.record.targetUid) ?? null;
+         const result = await withSavesHeld(this._deps.session, async () => {
+             const done = await this._deps.session.giftPrisoner(current.record.targetUid, this._deps.wallet.gold());
+             if (done?.ok) this._deps.wallet.spendGold(done.goldSpent);
+             return done;
+         });
+-        if (!result) return null;
++        if (!result) {
++            this._twinNotice(twin, current.record.targetUid);
++            return null;
++        }
+         if (result.ok) {
+             this._speech = prisonerGiftLine(current.record.targetName, result.affectionGained);
+         } else {
+@@ -276,11 +286,13 @@ export class PrisonerDisposalController {
+     }
+ 
+     private async _giftCaptive(current: PendingPrisoner): Promise<null> {
++        const twin = this._deps.session.pendingTwinStatus?.(current.record.targetUid) ?? null;
+         const done = await withSavesHeld(this._deps.session, async () => {
+             const res = await this._deps.session.giftCaptive?.(current.record.targetUid, this._deps.wallet.gold());
+             if (res?.ok) this._deps.wallet.spendGold(res.goldSpent);
+             return res ?? null;
+         });
++        if (!done) this._twinNotice(twin, current.record.targetUid);
+         if (done) {
+             this._speech = done.ok ? this._t('prisonerDisposal.gift.done', '收下了。勸降成功率 {0}%', done.rate)
+                 : done.reason === 'GOLD_SHORT' ? this._t('prisonerDisposal.blocked.gold', '黃金不足')
+@@ -472,6 +484,14 @@ export class PrisonerDisposalController {
+         return this._t('prisonerDisposal.res.released_sub', '名聲 +{0}。', res.fameGained);
+     }
+ 
++    /** 同 id 被註銷牢籍（session 回 null）時，給一句提示；只在真的已從清單移除時才講 */
++    private _twinNotice(twin: 'alive' | 'dead' | null, uid: string): void {
++        if (!twin || this.pending().some((p) => p.record.targetUid === uid)) return;
++        this._speech = twin === 'alive'
++            ? this._t('prisoner.twin.alive', '此人已在你的名冊中，不補償。')
++            : this._t('prisoner.twin.dead', '此人已在你的名冊中，且已陣亡，不補償。');
++    }
++
+     private _t(key: string, fallback: string, ...args: (string | number)[]): string {
+         const base = this._deps.translate ? this._deps.translate(key, fallback, ...args) : fallback;
+         return base.replace(/\{(\d+)\}/g, (_m, i) => String(args[Number(i)] ?? ''));
+diff --git a/assets/scripts/ui/core/PrisonerPopupController.ts b/assets/scripts/ui/core/PrisonerPopupController.ts
+index e9fa51c7..6b91cb98 100644
+--- a/assets/scripts/ui/core/PrisonerPopupController.ts
++++ b/assets/scripts/ui/core/PrisonerPopupController.ts
+@@ -46,6 +46,8 @@ export interface PrisonerPopupDeps {
+         readonly territoryLevel?: number;
+         resolvePrisoner(targetUid: string, decision: PowDecision, options?: { gold?: number; askEpiphany?: boolean }): Promise<(PowResolution & { epiphanyOffer?: { cost: number } }) | null>;
+         giftPrisoner(targetUid: string, gold: number): Promise<PrisonerGiftResult | null>;
++        /** 待處置俘虜的 id 同時在名冊：回 alive／dead，否則 null（只查） */
++        pendingTwinStatus?(targetUid: string): 'alive' | 'dead' | null;
+         /** 本季還能加多少好感（每季上限） */
+         seasonFriendshipRoom?(targetUid: string): number;
+         acceptReleaseEpiphany?(supplies: number): Promise<{ suppliesSpent: number } | null>;
+@@ -58,6 +60,8 @@ export interface PrisonerPopupDeps {
+     /** 放走後的頓悟小卡：回 true＝按「學」；沒給就維持舊行為（直接頓悟扣款） */
+     askEpiphany?: (offer: { cost: number; gold: number }) => Promise<boolean>;
+     onEpiphanyNothing?: () => void;
++    /** i18n 查詢（key, fallback）；沒給就直接用 fallback */
++    translate?: (key: string, fallback: string) => string;
+ }
+ 
+ const RARITY_TEXT: Record<string, string> = { R: 'R', SR: 'SR', SSR: 'SSR' };
+@@ -98,13 +102,17 @@ export class PrisonerPopupController {
+     async decide(decision: PowDecision): Promise<PowResolution | null> {
+         const current = this._resolve();
+         if (!current) return null;
++        const twin = this._deps.session.pendingTwinStatus?.(current.record.targetUid) ?? null;
+         // 效果和扣款寫在同一筆
+         const resolution = await withSavesHeld(this._deps.session, async () => {
+             const done = await this._deps.session.resolvePrisoner(current.record.targetUid, decision, { gold: this._deps.wallet.gold(), askEpiphany: !!this._deps.askEpiphany });
+             if (done && done.goldSpent > 0) this._deps.wallet.spendGold(done.goldSpent);
+             return done;
+         });
+-        if (!resolution) return null;
++        if (!resolution) {
++            this._twinNotice(twin, current.record.targetUid);
++            return null;
++        }
+         await settleEpiphanyOffer(this._deps, resolution.epiphanyOffer);
+         this._notice = powResultLine(resolution);
+         // 處置完的俘虜會從清單移除，指標交給 _resolve 落到下一位
+@@ -122,12 +130,16 @@ export class PrisonerPopupController {
+             return null;
+         }
+         this._partialAsked = null;
++        const twin = this._deps.session.pendingTwinStatus?.(current.record.targetUid) ?? null;
+         const result = await withSavesHeld(this._deps.session, async () => {
+             const done = await this._deps.session.giftPrisoner(current.record.targetUid, this._deps.wallet.gold());
+             if (done?.ok) this._deps.wallet.spendGold(done.goldSpent);
+             return done;
+         });
+-        if (!result) return null;
++        if (!result) {
++            this._twinNotice(twin, current.record.targetUid);
++            return null;
++        }
+         if (result.ok) {
+             this._notice = prisonerGiftLine(current.record.targetName, result.affectionGained);
+         } else {
+@@ -136,6 +148,18 @@ export class PrisonerPopupController {
+         return result;
+     }
+ 
++    /** 同 id 被註銷牢籍（session 回 null）時，給一句提示；只在真的已從清單移除時才講 */
++    private _twinNotice(twin: 'alive' | 'dead' | null, uid: string): void {
++        if (!twin || this.pending().some((p) => p.record.targetUid === uid)) return;
++        this._notice = twin === 'alive'
++            ? this._t('prisoner.twin.alive', '此人已在你的名冊中，不補償。')
++            : this._t('prisoner.twin.dead', '此人已在你的名冊中，且已陣亡，不補償。');
++    }
++
++    private _t(key: string, fallback: string): string {
++        return this._deps.translate ? this._deps.translate(key, fallback) : fallback;
++    }
++
+     getView(): PrisonerPopupView {
+         const list = this.pending();
+         const current = this._resolve();
+diff --git a/i18n-requests/captive-same-id-notice-r45.json b/i18n-requests/captive-same-id-notice-r45.json
+new file mode 100644
+index 00000000..391a4d83
+--- /dev/null
++++ b/i18n-requests/captive-same-id-notice-r45.json
+@@ -0,0 +1,19 @@
++{
++  "task": "captive-same-id-notice-r45",
++  "requests": [
++    {
++      "key": "prisoner.twin.alive",
++      "zhTW": "此人已在你的名冊中，不補償。",
++      "screen": "prisoner",
++      "maxWidth": 16,
++      "note": "待處置俘虜與名冊同 id（活的）：處置被擋、牢籍已清，系統提示，不補償，不寫武將台詞。"
++    },
++    {
++      "key": "prisoner.twin.dead",
++      "zhTW": "此人已在你的名冊中，且已陣亡，不補償。",
++      "screen": "prisoner",
++      "maxWidth": 20,
++      "note": "待處置俘虜與名冊同 id（已陣亡）：處置被擋、牢籍已清，系統提示，不補償，不寫武將台詞。"
++    }
++  ]
++}
+diff --git a/tests/CaptiveSameIdNotice.test.ts b/tests/CaptiveSameIdNotice.test.ts
+new file mode 100644
+index 00000000..3174e965
+--- /dev/null
++++ b/tests/CaptiveSameIdNotice.test.ts
+@@ -0,0 +1,96 @@
++/**
++ * CaptiveSameIdNotice — 待處置俘虜與名冊同 id 時，兩個處置 controller 要給一句提示（不補償）。
++ * 活的、陣亡的各一句；session 已註銷牢籍，畫面不能什麼字都沒有。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { GENERAL_STATUS_DEAD } from '../assets/scripts/core/systems/GeneralAging';
++import { PrisonerPopupController } from '../assets/scripts/ui/core/PrisonerPopupController';
++import { PrisonerDisposalController } from '../assets/scripts/ui/core/PrisonerDisposalController';
++const TWIN = { alive: '此人已在你的名冊中，不補償。', dead: '此人已在你的名冊中，且已陣亡，不補償。' };
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++const captive = (id: string, gender = '男'): GeneralConfig =>
++    ({ id, name: id, gender, age: 25, faction: 'wei', hp: 1000, rarityTier: 'common', cha: 60, luk: 30, int: 70, pol: 50 }) as unknown as GeneralConfig;
++
++type Internals = {
++    _roster: { getAll(): GeneralConfig[]; replaceAll(g: GeneralConfig[]): void };
++    _military: { cityTroops: number };
++};
++
++/** 待處置 x 與名冊 x 並存（讀檔或舊存檔留下的狀態） */
++async function sameIdSession(twin: GeneralConfig): Promise<GameSession> {
++    const s = new GameSession(11);
++    s.setRosterStore(new InMemoryRosterStore([]));
++    s.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++    s.startNewGame(11);
++    s.setRandomSource(() => 0);
++    await s.capturePrisoner({ ...captive('x'), gender: '男' } as GeneralConfig);
++    const internals = s as unknown as Internals;
++    internals._roster.replaceAll([...internals._roster.getAll(), twin]);
++    internals._military = { ...internals._military, cityTroops: 5000 };
++    return s;
++}
++
++const wallet = (gold: number): { gold(): number; spendGold(n: number): boolean } => ({
++    gold: () => gold,
++    spendGold: () => true,
++});
++
++export function createCaptiveSameIdNoticeSuite(): TestSuite {
++    const suite = new TestSuite('CaptiveSameIdNotice（待處置與名冊同 id 的提示）');
++
++    suite.test('popup 活的同 id：招募被擋，畫面給活的那句提示', async () => {
++        const s = await sameIdSession(captive('x'));
++        const c = new PrisonerPopupController({ session: s, wallet: wallet(1_000_000) } as never);
++        c.open();
++        await c.decide('recruit');
++        assert.equals(TWIN.alive, c.getView().texts.powNotice, 'popup 要顯示活的提示');
++        assert.equals(0, s.prison.pending.length, '牢籍要清掉');
++    });
++
++    suite.test('popup 陣亡的同 id：勸降被擋，畫面給陣亡那句提示', async () => {
++        const s = await sameIdSession({ ...captive('x'), status: GENERAL_STATUS_DEAD } as unknown as GeneralConfig);
++        const c = new PrisonerPopupController({ session: s, wallet: wallet(0) } as never);
++        c.open();
++        await c.decide('persuade');
++        assert.equals(TWIN.dead, c.getView().texts.powNotice, 'popup 要顯示陣亡的提示');
++        assert.equals(0, s.prison.pending.length, '牢籍要清掉');
++    });
++
++    suite.test('disposal 活的同 id：確定處置被擋，畫面給活的那句提示', async () => {
++        const s = await sameIdSession(captive('x'));
++        const c = new PrisonerDisposalController({ session: s, wallet: wallet(1_000_000) } as never);
++        c.open();
++        assert.isTrue(c.select('recruit'), '前提：招募可選');
++        await c.confirm();
++        assert.equals(TWIN.alive, c.getView().texts.dispSpeech, 'disposal 要顯示活的提示');
++        assert.equals(0, s.prison.pending.length, '牢籍要清掉');
++    });
++
++    suite.test('disposal 陣亡的同 id：確定處置被擋，畫面給陣亡那句提示', async () => {
++        const s = await sameIdSession({ ...captive('x'), status: GENERAL_STATUS_DEAD } as unknown as GeneralConfig);
++        const c = new PrisonerDisposalController({ session: s, wallet: wallet(0) } as never);
++        c.open();
++        assert.isTrue(c.select('persuade'), '前提：勸降可選');
++        await c.confirm();
++        assert.equals(TWIN.dead, c.getView().texts.dispSpeech, 'disposal 要顯示陣亡的提示');
++        assert.equals(0, s.prison.pending.length, '牢籍要清掉');
++    });
++
++    suite.test('沒有同 id 的正常處置：不出現同 id 提示', async () => {
++        const s = new GameSession(11);
++        s.setRosterStore(new InMemoryRosterStore([]));
++        s.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++        s.startNewGame(11);
++        s.setRandomSource(() => 0);
++        await s.capturePrisoner({ ...captive('y'), gender: '男' } as GeneralConfig);
++        const c = new PrisonerPopupController({ session: s, wallet: wallet(0) } as never);
++        c.open();
++        assert.isFalse(/名冊/.test(c.getView().texts.powNotice ?? ''), '沒有同 id 不該出現名冊提示');
++    });
++
++    return suite;
++}
