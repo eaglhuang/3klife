@@ -221,8 +221,11 @@ export class GroceryShopPanel extends Component {
             row.btnLabel.string = t('life.grocery.sell_btn');
             setBoxColor(row.btn, r.sellable ? C_BTN : C_BTN_OFF);
             row.btn.off(Node.EventType.TOUCH_END);
-            if (r.sellable) row.btn.on(Node.EventType.TOUCH_END, () => this.report(this.deps.controller.sell(r.uid)));
-            else row.btn.on(Node.EventType.TOUCH_END, () => services().event.emit('SHOW_TOAST', { message: zhTrOf(t)(UNSELLABLE_HEIRLOOM_KEY, GROCERY_SHOP_ZH[UNSELLABLE_HEIRLOOM_KEY]), duration: 2.5 }));
+            // 可賣就賣；不可賣的傳家物給一句說明（同一個點擊處理）
+            row.btn.on(Node.EventType.TOUCH_END, () => {
+                if (r.sellable) { this.report(this.deps.controller.sell(r.uid)); return; }
+                services().event.emit('SHOW_TOAST', { message: zhTrOf(t)(UNSELLABLE_HEIRLOOM_KEY, GROCERY_SHOP_ZH[UNSELLABLE_HEIRLOOM_KEY]), duration: 2.5 });
+            });
         });
         this.hideRowsFrom(rows.length);
     }
