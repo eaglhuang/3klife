@@ -3,7 +3,7 @@
  * AiPowerEvaluation — AI 特殊兵種戰力與 AI 武將總戰力評估（純邏輯，不依賴 cc）
  *
  * 規格公式：
- * - 特殊兵種攻 = 兵種攻 × 品質 × (1 + 星 × 0.08) × (1 + 屬性修正) × 適性 × 共鳴；防禦的屬性修正取一半。
+ * - 特殊兵種攻 = 兵種攻 × 品質 × starStatMultiplier(星) × (1 + 屬性修正) × 適性 × 共鳴；防禦的屬性修正取一半。
  * - 屬性修正 = (主屬性 × 0.7 + 副屬性 × 0.3) / 1000，主副屬性依兵種對照（STAT_MAPPING）。
  * - AI 總戰力 = 六圍總和 + (特殊兵種攻 + 防) × 2 + 戰法 TP × 10 + 轉生 × 2000 + 年齡修正 × 1000。
  * - 難度匹配：|AI − 玩家| / 玩家 ≤ 0.2（NORMAL）。
@@ -16,6 +16,7 @@
  */
 import { BATTLE_POWER_CONSTANTS, type AgePhase, type AptitudeGrade, type TallyQuality } from './BattlePowerRating';
 import type { AiTroopCode } from './AiProfiles';
+import { starStatMultiplier } from './TigerTallyStar';
 
 export type AiStatKey = 'STR' | 'INT' | 'LEA' | 'POL' | 'CHA' | 'LUK';
 export type AiGeneralStats = Readonly<Record<AiStatKey, number>>;
@@ -74,7 +75,7 @@ export interface AiTroopPower {
 export function aiSpecialTroopPower(input: AiSpecialTroopInput): AiTroopPower {
     const C = BATTLE_POWER_CONSTANTS;
     const qualityMod = C.TALLY_QUALITY_MOD[input.quality];
-    const starMod = 1 + input.star * C.TALLY_STAR_MOD_PER_STAR;
+    const starMod = starStatMultiplier(input.star);
     const statBonus = aiGeneralStatBonus(input.stats, input.baseType);
     const aptitude = C.APTITUDE_EFFICIENCY[input.aptitude ?? AI_POWER_DEFAULT_APTITUDE];
     const resonanceMod = input.resonance ? C.TALLY_RESONANCE_MOD : 1;

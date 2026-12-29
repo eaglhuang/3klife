@@ -16,9 +16,17 @@ function tally(over: Partial<TallyStarState> = {}): TallyStarState {
 export function createTigerTallyStarSuite(): TestSuite {
     const suite = new TestSuite('TigerTallyStar (虎符 1~3★ 戰鬥經驗 TRP-10)');
 
-    suite.test('星級倍率 1★~5★ 為 1.08~1.40', () => {
+    suite.test('星級倍率 1★~5★ 為 1.08 / 1.16 / 1.24 / 1.40 / 1.56', () => {
         assert.equals(1.08, Number(starStatMultiplier(1).toFixed(2)));
-        assert.equals(1.4, Number(starStatMultiplier(5).toFixed(2)));
+        assert.equals(1.16, Number(starStatMultiplier(2).toFixed(2)));
+        assert.equals(1.24, Number(starStatMultiplier(3).toFixed(2)));
+        assert.equals(1.4, Number(starStatMultiplier(4).toFixed(2)));
+        assert.equals(1.56, Number(starStatMultiplier(5).toFixed(2)));
+    });
+
+    suite.test('星級倍率表外沿用舊公式 1 + 星 × 0.08（行為不變）', () => {
+        assert.equals(1, Number(starStatMultiplier(0).toFixed(2)));
+        assert.equals(1.48, Number(starStatMultiplier(6).toFixed(2)));
     });
 
     suite.test('戰鬥經驗：勝 +15、敗 +8、平 +10', () => {
