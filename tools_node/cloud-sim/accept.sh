@@ -1,10 +1,9 @@
 #!/bin/bash
-# accept.sh <SHA｜工作樹路徑>　換存檔驗收（①～⑤）。結束碼：0 無紅項；1 有紅項；2 執行失敗（缺 SHA、缺存檔、worktree 失敗）或有項目未執行
+# accept.sh <SHA｜工作樹路徑>　換存檔驗收（①～⑤）。結束碼：0 無紅項；1 有紅項；2 執行失敗（缺 SHA、缺存檔、worktree 失敗）
 # 環境變數：
 #   REPO        倉庫（預設：本腳本所在倉庫）
 #   OLD         舊版代理提交（預設 d485a21e5e，即 v65）
-#   GEN         固定種子樣本根目錄（預設 本目錄/samples）；內含 <版本>/fresh.json，Y3S1／Y10S1 由 gen-samples.ts 重產；xp/ 缺時自動重產
-#   XP_PRODUCER 換局樣本產生基底（預設 r42 559b4b5f87）
+#   GEN         固定種子樣本根目錄（預設 本目錄/samples）；內含 <版本>/fresh.json，Y3S1／Y10S1 由 gen-samples.ts 重產
 #   LONG_SAVES  既有真實存檔目錄（可省略；未提供則略過該組）
 #   UB_SAVES    既有真實存檔目錄（可省略）
 #   WORK        產物目錄（預設 倉庫的上一層/cloud-sim-work；不進版控）
