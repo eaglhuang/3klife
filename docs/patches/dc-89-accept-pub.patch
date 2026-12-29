@@ -1,0 +1,122 @@
+diff --git a/tools_node/cloud-sim/accept.sh b/tools_node/cloud-sim/accept.sh
+index 9060b66..207b73a 100644
+--- a/tools_node/cloud-sim/accept.sh
++++ b/tools_node/cloud-sim/accept.sh
+@@ -1,10 +1,11 @@
+ #!/bin/sh
+-# 十年驗收（一鍵）：20 個固定種子 × 10 年（40 季）× 兩種組態（開關全關／v66 開關全開）。
++# 十年驗收（一鍵）：固定種子 × 10 年（40 季）。組態 pub（公開預設原樣）／off（開關全關）／on（v66 開關全開），配法見下。
+ # 用法：sh accept.sh <工作樹路徑> [輸出目錄]      工作樹要能跑測試（有 node_modules）
+ # 中斷後用同一行重跑即可續跑（已完成的局不重跑）。結束碼：0 沒問題、1 有問題、2 有局沒跑出結果。
+-# 環境變數：JOBS（同時跑幾局，預設 min(4, 核心數)）、SEEDS、YEARS、CONFIGS（"off on"）。
+-# 耗時（4 核、JOBS=4）：見輸出的總表；全開每局約 8～10 分、全關約 4 分，40 局約 1～1.5 小時。
+-# 全開時種子 4、9、14、19 跑舊流程（第一年新流程關）。
++# 環境變數：JOBS（同時跑幾局，預設 min(4, 核心數)）、SEEDS、YEARS、CONFIGS（"pub off on"）。
++# 耗時（4 核、JOBS=4）：見輸出的總表；全開每局約 8～10 分，pub／off 約 4 分，40 局約 1～1.5 小時。
++# 主驗收 40 局：pub＝公開預設原樣（什麼開關都不動）種子 1～10；off＝舊路徑（開關全關、大地圖也關）種子 11～20；on＝全開 1～20。
++#   給了 CONFIGS 或 SEEDS 就改成兩者的全部組合。
+ # 加跑（結果另列一段、不併進主結論），共 8 局：
+ #   diplo＝全開＋外交打法（種子 1、2）；map＝全開＋諸侯交情壓成敵對（WAR_REL，預設 -30）逼出來攻與圍城（種子 1、2）；
+ #   tribute＝公開版預設＋只開 cityTribute（種子 1～4）。
+@@ -82,28 +83,36 @@ CORES=$(nproc); [ "$CORES" -gt 4 ] && CORES=4
+ JOBS=${JOBS:-$CORES}
+ export WT OUT YEARS="${YEARS:-10}" FLAGS_LINE="$(echo $FLAG_LIST)"
+ START=$(date +%s)
+-MAIN_CONFIGS=${CONFIGS:-off on}; [ "${MAIN:-1}" = 0 ] && MAIN_CONFIGS=" "
+-MAIN_SEEDS=${SEEDS:-$(seq -s ' ' 1 20)}; EXTRA=${EXTRA:-diplo map tribute}; export WAR_REL="${WAR_REL--30}"
++MAIN_PAIRS=
++if [ "${MAIN:-1}" = 0 ]; then :
++elif [ -z "$CONFIGS$SEEDS" ]; then
++    for s in $(seq 1 10); do MAIN_PAIRS="$MAIN_PAIRS pub:$s"; done
++    for s in $(seq 11 20); do MAIN_PAIRS="$MAIN_PAIRS off:$s"; done
++    for s in $(seq 1 20); do MAIN_PAIRS="$MAIN_PAIRS on:$s"; done
++else
++    for c in ${CONFIGS:-pub off on}; do for s in ${SEEDS:-$(seq 1 20)}; do MAIN_PAIRS="$MAIN_PAIRS $c:$s"; done; done
++fi
++EXTRA=${EXTRA:-diplo map tribute}; export WAR_REL="${WAR_REL--30}"
+ # 打錯字的組態會被當成全開跑，先擋
+-for c in $MAIN_CONFIGS; do case $c in off|on) ;; *) echo "CONFIGS 只能是 off、on：$c" >&2; exit 2;; esac; done
++for c in $CONFIGS; do case $c in off|on|pub) ;; *) echo "CONFIGS 只能是 off、on、pub：$c" >&2; exit 2;; esac; done
+ for c in $EXTRA; do case $c in diplo|map|tribute) ;; *) echo "EXTRA 只能是 diplo、map、tribute：$c" >&2; exit 2;; esac; done
+ PAIRS=
+ for c in $EXTRA; do d="1 2"; [ "$c" = tribute ] && d="1 2 3 4"; for s in ${EXTRA_SEEDS:-$d}; do PAIRS="$PAIRS $c:$s"; done; done
+-{ for c in $MAIN_CONFIGS; do for s in $MAIN_SEEDS; do echo "$c $s"; done; done
+-  for p in $PAIRS; do echo "${p%:*} ${p#*:}"; done; } |
++for p in $MAIN_PAIRS $PAIRS; do echo "${p%:*} ${p#*:}"; done |
+ xargs -r -P "$JOBS" -n 2 sh -c '
+ c=$0; s=$1; f="$OUT/$c-$s.json"
+ [ -s "$f" ] && { echo "$c 種子$s 已完成，略過"; exit 0; }
+-flags=1; case $c in off|tribute) flags=0;; esac
++flags=1; case $c in off|tribute|pub) flags=0;; esac
+ fy=1; [ $((s % 5)) = 4 ] && [ "$c" != off ] && fy=0
++pub=0; [ "$c" = pub ] && pub=1
+ diplo=0; [ "$c" = diplo ] && diplo=1
+ map=0; rel=; [ "$c" = map ] && { map=1; rel=$WAR_REL; }
+ tribute=0; [ "$c" = tribute ] && tribute=1
+ t=$(date +%s); cd "$WT" || exit 0
+-TS_NODE_PROJECT=tsconfig.test.json TEN_FLAG_LIST="$FLAGS_LINE" TEN_FLAGS=$flags TEN_FY=$fy TEN_DIPLO=$diplo TEN_MAP=$map TEN_REL=$rel TEN_TRIBUTE=$tribute TEN_YEARS=$YEARS TEN_SEED=$s TEN_OUT="$f.tmp" timeout 2400 node -r ts-node/register/transpile-only -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js tools_node/cloud-sim/all-flags-driver.ts > "$OUT/$c-$s.log" 2>&1
++TS_NODE_PROJECT=tsconfig.test.json TEN_FLAG_LIST="$FLAGS_LINE" TEN_FLAGS=$flags TEN_FY=$fy TEN_DIPLO=$diplo TEN_MAP=$map TEN_REL=$rel TEN_TRIBUTE=$tribute TEN_PUB=$pub TEN_YEARS=$YEARS TEN_SEED=$s TEN_OUT="$f.tmp" timeout 2400 node -r ts-node/register/transpile-only -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js tools_node/cloud-sim/all-flags-driver.ts > "$OUT/$c-$s.log" 2>&1
+ rc=$?
+ [ $rc = 0 ] && [ -s "$f.tmp" ] && mv "$f.tmp" "$f"
+ echo $(($(date +%s)-t)) > "$OUT/$c-$s.secs"
+ echo "$c 種子$s rc=$rc $(($(date +%s)-t))秒"'
+ echo $(( $(date +%s) - START + $(cat "$OUT/wall" 2>/dev/null || echo 0) )) > "$OUT/wall"
+-node "$HERE/summarize.js" "$OUT" "$WT" "$JOBS" "$MAIN_CONFIGS" "$MAIN_SEEDS" "$FLAGS_LINE" "$IGNORE" "$PAIRS"
++node "$HERE/summarize.js" "$OUT" "$WT" "$JOBS" "$MAIN_PAIRS" "$FLAGS_LINE" "$IGNORE" "$PAIRS"
+diff --git a/tools_node/cloud-sim/all-flags-driver.ts b/tools_node/cloud-sim/all-flags-driver.ts
+index b84fbf9..4435154 100644
+--- a/tools_node/cloud-sim/all-flags-driver.ts
++++ b/tools_node/cloud-sim/all-flags-driver.ts
+@@ -93,7 +93,7 @@ export async function playTenYears(): Promise<any> {
+     // 大地圖總開關資料檔預設是開：兩種組態都明確指定，才量得到「全關」
+     // TEN_TRIBUTE=1：公開版預設（大地圖照資料檔），只把 cityTribute 開起來
+     const TRIBUTE = process.env.TEN_TRIBUTE === '1';
+-    require('../../assets/scripts/core/world/CityStartOwners').setWorldTableOnForTest?.(TRIBUTE ? null : ALL_ON);
++    require('../../assets/scripts/core/world/CityStartOwners').setWorldTableOnForTest?.(TRIBUTE || process.env.TEN_PUB === '1' ? null : ALL_ON);
+     if (TRIBUTE) require('../../assets/scripts/core/systems/V66Switches').setV66Switch('cityTribute', true);
+     // TEN_MAP=1：只在本測試行程打開大地圖總開關（正式資料檔仍是 false）
+     const MAP = process.env.TEN_MAP === '1';
+diff --git a/tools_node/cloud-sim/summarize.js b/tools_node/cloud-sim/summarize.js
+index a15ba86..4edf85a 100644
+--- a/tools_node/cloud-sim/summarize.js
++++ b/tools_node/cloud-sim/summarize.js
+@@ -1,11 +1,11 @@
+ // 十年驗收總表：讀 accept.sh 的每局結果，寫 summary.md，回傳結束碼（0 沒問題、1 有問題、2 缺結果）
+ const fs = require('fs'), path = require('path');
+-const [out, wt, jobs, configs, seeds, flags, ignore, extraPairs = ''] = process.argv.slice(2);
++const [out, wt, jobs, mainPairs, flags, ignore, extraPairs = ''] = process.argv.slice(2);
+ const words = (s) => s.split(/\s+/).filter(Boolean);
+ const read = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
+ const secs = (k) => Number((() => { try { return fs.readFileSync(path.join(out, k + '.secs'), 'utf8'); } catch { return 0; } })());
+ const kinds = [['卡死', /^卡死/], ['例外', /例外|^推進|^warn |^practice /], ['NaN／∞', /NaN/], ['負數／數量異常', /負數|資源異常|數量異常|OUT_OF/i], ['重複', /重複/], ['消失', /消失/], ['存讀差異', /存讀差異/]];
+-const NAMES = { off: '全關', on: '全開', diplo: '全開＋外交打法', map: '全開＋敵對來攻', tribute: '公開版＋只開 cityTribute' };
++const NAMES = { off: '全關', on: '全開', pub: '公開預設原樣', diplo: '全開＋外交打法', map: '全開＋敵對來攻', tribute: '公開版＋只開 cityTribute' };
+ // 一局玩出來的內容（加跑和同種子主跑一樣＝加的東西沒生效）
+ const body = (r) => JSON.stringify([r.seasons, r.did, r.sizes, r.born]);
+ // 主驗收與加跑分開統計
+@@ -19,14 +19,14 @@ for (const [c, s] of pairs) {
+     const years = Number(process.env.YEARS || 10);
+     if (!r.stuck && (r.saveChecks || []).length < years) errs.push(`存讀差異 只做了 ${(r.saveChecks || []).length}／${years} 年的往返檢查`);
+     // 指定的模式沒有真的生效，等於沒驗
+-    if (r.flags !== (c !== 'off' && c !== 'tribute')) errs.push(`其他 開關組態不符：要 ${NAMES[c]}`);
++    if (r.flags !== (c !== 'off' && c !== 'tribute' && c !== 'pub')) errs.push(`其他 開關組態不符：要 ${NAMES[c]}`);
+     if (c === 'diplo' && !r.did?.['外交打法補黃金']) errs.push('其他 外交打法沒有生效');
+     const ev = r.evidence || {};
+     if (c === 'map' && !(r.map?.on && ev.attacks > 0)) errs.push('其他 諸侯來攻 0 次');
+     if (c === 'map' && !(ev.sieges > 0)) errs.push('其他 圍城 0 次');
+     if (c === 'tribute' && !(ev.tribute > 0)) errs.push('其他 cityTribute 沒有生效：上繳 0 季');
+     if (isExtra) {
+-        const same = ['on', 'off'].map((m) => [m, words(configs).includes(m) && words(seeds).includes(s) ? read(path.join(out, `${m}-${s}.json`)) : null]).filter(([, o]) => o);
++        const same = ['on', 'off', 'pub'].map((m) => [m, words(mainPairs).includes(`${m}:${s}`) ? read(path.join(out, `${m}-${s}.json`)) : null]).filter(([, o]) => o);
+         for (const [m, o] of same) if (body(o) === body(r)) errs.push(`重複 這局和主驗收 ${m}-${s} 內容完全相同，加的東西沒生效`);
+         if (!same.length && process.env.MAIN !== '0') errs.push(`其他 主驗收沒有種子 ${s}，無法比對是否重複`);
+     }
+@@ -45,7 +45,7 @@ for (const [c, s] of pairs) {
+ }
+ return { rows, classes, missing, bad };
+ };
+-const main = check(words(configs).flatMap((c) => words(seeds).map((s) => [c, s])), false);
++const main = check(words(mainPairs).map((p) => p.split(':')), false);
+ const extra2 = check(words(extraPairs).map((p) => p.split(':')), true);
+ // 清單外的開關：新版本多了網址開關時提醒
+ const found = new Set();
