@@ -1,0 +1,12 @@
+{
+  "task": "丟城作廢待命盟軍（r45）",
+  "requests": [
+    {
+      "key": "ui.siege.ally_dropped_report",
+      "zhTW": "丟了城，答應來援的{0}（{1}）已撤回，這場不再出兵",
+      "screen": "lobby",
+      "maxWidth": 40,
+      "note": "季報一句：丟城當季，待命的盟軍作廢（不記冷卻）。{0}＝武將名，{1}＝勢力名"
+    }
+  ]
+}

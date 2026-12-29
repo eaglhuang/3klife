@@ -4,7 +4,7 @@ import { isAbducted, openingStoryFlagged } from '../../core/systems/OpeningStory
 import { openHegemonBorder } from '../coreux/HegemonBorderPopup';
 import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
 import { openUnification } from '../coreux/UnificationPage';
-import { siegeDefenseBody, siegeReportLines } from '../../core/systems/SiegeText';
+import { allyDroppedReportLines, siegeDefenseBody, siegeReportLines } from '../../core/systems/SiegeText';
 import { siegeCityFallOn } from '../../core/systems/PlayerSiegeLoss';
 import { openSiegeLost } from '../coreux/SiegeLostPopup';
 import { loadSiegeLostSeen, markSiegeLostSeen, unseenSiegeLost } from '../../core/world/WarShowSeen';
@@ -10298,7 +10298,7 @@ export class LobbyScene extends Component {
             this.scheduleOnce(() => openSiegeLost(this.node, lost, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
                 lobbyActionLock('governorHall', session.officerState.currentTier).locked ? undefined : (nationId) => this._rivalUx().openCampaign(nationId)), 0);
         }
-        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...hegemonNewsLines(session.peekHegemonNews(), PLAYER_LORD_ID, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)), ...siegeReportLines(session.peekPlayerSieges(), session.peekCitiesLost(), (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)), ...warLines, ...cityTributeReportLines(report?.cityTribute, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)), ...npcBuyLines, ...payrollLines, ...workLines, ...listingLines, ...delistLines]) };
+        return { ...payload, seasonReportSections: mergePayrollIntoSeasonSections(payload.seasonReportSections ?? [], [...hegemonNewsLines(session.peekHegemonNews(), PLAYER_LORD_ID, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)), ...siegeReportLines(session.peekPlayerSieges(), session.peekCitiesLost(), (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)), ...allyDroppedReportLines(session.peekAllyDroppedNotice(), (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)), ...warLines, ...cityTributeReportLines(report?.cityTribute, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args)), ...npcBuyLines, ...payrollLines, ...workLines, ...listingLines, ...delistLines]) };
     }
 
     /** 今年的年終守城還沒打、而且守城遭遇資料有讀到（讀不到時不擋換季，PROG-2-9426） */

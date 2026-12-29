@@ -5973,6 +5973,7 @@ export class GameSession implements AcademyRecordPort {
         // 季事件佇列與諸侯答應暫存屬於上一局，不可帶進新局
         this._worldEvents = createWorldEventQueue();
         this._pendingAlly = null;
+        this._allyDroppedNotice = null;
     }
 
     /**
@@ -7369,6 +7370,13 @@ export class GameSession implements AcademyRecordPort {
     }
 
     private _lordWorldEvents: readonly LordWorldEvent[] = [];
+    /** 本季換季丟城而作廢的待命盟軍（只給季報說明一句；不存檔，每次諸侯 tick 重算） */
+    private _allyDroppedNotice: { nationId: string; generalName: string } | null = null;
+
+    /** 丟城作廢待命盟軍的說明（季報用）；沒有回 null */
+    public peekAllyDroppedNotice(): { nationId: string; generalName: string } | null {
+        return this._allyDroppedNotice;
+    }
 
     /** 最近一次換季諸侯之間真的發生的事（只讀、不存檔；讀檔後是空的）。季號＝換季後的 totalSeasonsElapsed */
     public peekLordWorldEvents(): readonly LordWorldEvent[] {
@@ -7520,6 +7528,12 @@ export class GameSession implements AcademyRecordPort {
         this._pushWorldEvents(newLordAttackLogInputs(this._clock.state.totalSeasonsElapsed, warsBefore, out.saved.worldWars ?? [], (id) => nationDef(id)?.name ?? id));
         this._announceLordFalls(world, out.world);
         this._lordWorldEvents = out.events;
+        // 丟了城：待命盟軍當下作廢（不寫冷卻、不寫次數）；說明留給季報
+        this._allyDroppedNotice = null;
+        if (out.events.some((e) => e.kind === 'cityCaptured' && e.targetLordId === PLAYER_LORD_ID) && this._pendingAlly) {
+            this._allyDroppedNotice = { nationId: this._pendingAlly.nationId, generalName: this._pendingAlly.generalName };
+            this._pendingAlly = null;
+        }
         if (rivalGrowthFlagged() && citiesBefore) {
             this._hegemonNews = hegemonNews(citiesBefore, out.saved.worldCities ?? {}, out.events, geo, PLAYER_LORD_ID, RIVAL_GROWTH_TUNING.newsThresholds);
             if (out.antiHegemonId) this._hegemonNews = { ...this._hegemonNews, alliance: out.antiHegemonId };
@@ -15235,6 +15249,7 @@ export class GameSession implements AcademyRecordPort {
         // 上一份存檔的季事件佇列與諸侯答應暫存不可留到這一份
         this._worldEvents = createWorldEventQueue();
         this._pendingAlly = null;
+        this._allyDroppedNotice = null;
         // 城主讀取順序：worldCities → 字串（worldCityOwners）→ 開局表
         const decodedOwners = decodeCityOwners(snapshot.worldCityOwners, startCityOwners(this.playerHallMapSeat));
         const loadedOwners = resolveCityOwnersOnLoad(this._worldSave, decodedOwners, (owners: CityOwnerMap) => materializeCityOwners(this.playerHallMapSeat, this._rivals.nations, owners), worldTableOn());

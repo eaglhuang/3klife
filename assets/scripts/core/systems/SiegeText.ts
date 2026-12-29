@@ -19,6 +19,11 @@ export function siegeReportLines(sieges: readonly PlayerSiege[], lost: readonly 
     ];
 }
 
+/** 丟城作廢待命盟軍的一句說明（季報）；沒有就空陣列 */
+export function allyDroppedReportLines(dropped: { readonly nationId: string; readonly generalName: string } | null, tr: SiegeTr): string[] {
+    return dropped ? [tr('ui.siege.ally_dropped_report', '丟了城，答應來援的{0}（{1}）已撤回，這場不再出兵', dropped.generalName, siegeLordName(dropped.nationId))] : [];
+}
+
 /** 城 id → 城卡要加的行 */
 export function siegeCardLines(sieges: readonly PlayerSiege[], lost: readonly CityLost[], tr: SiegeTr): Record<string, string[]> {
     const out: Record<string, string[]> = {};
