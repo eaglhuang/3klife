@@ -1,0 +1,165 @@
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 6524ecc9b..5ffc8e07a 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -473,7 +473,7 @@ export class BattleUIBridge {
+   private _lastWordsStage: EnemyLastWordsStage | null = null;
+   private _reinforceOverlay: FirstDefeatReinforcementOverlay | null = null;
+   /** 勝負已定、但還在等全屏演出播完才結算的戰果；結算開始即清空 */
+-  private _pendingSettle: { result: string; cause?: string; relieved?: boolean } | null = null;
++  private _pendingSettle: { result: string; cause?: string; relieved?: boolean; retreated?: boolean } | null = null;
+   /** 戰場世代：離場或再戰就加一，演出的非同步收尾發現世代不同就不再動作 */
+   private _battleEpoch = 0;
+   private duelStage: DuelStage | null = null;
+@@ -913,7 +913,7 @@ export class BattleUIBridge {
+     const relieved = pending.relieved === true || this._reinforceOverlay !== null;
+     const result = relieved ? 'player-win' : pending.result;
+     try {
+-      this._settleRosterBattle(result as BattleResult, pending.cause, relieved);
++      this._settleRosterBattle(result as BattleResult, pending.cause, relieved, pending.retreated === true);
+       this._feats?.settle(result, relieved, pending.cause);
+     } catch (error) { UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 離場結算寫回失敗', error); }
+     this._freeRetryActive = false;
+@@ -2518,7 +2518,7 @@ export class BattleUIBridge {
+       const reinforced = this._beginFirstDefeatReinforcement(data);
+       if (reinforced) {
+         const epoch = this._battleEpoch;
+-        this._pendingSettle = { result: data.result, cause: data.cause };
++        this._pendingSettle = { result: data.result, cause: data.cause, retreated: data.retreated };
+         void reinforced.then((relief) => {
+           if (epoch !== this._battleEpoch) return;
+           if (relief === null) this._presentBattleEnded(data, null);
+@@ -2802,7 +2802,7 @@ export class BattleUIBridge {
+       const outcome = enemyLastWordsOutcomeOf(data.result);
+       if (enemy && outcome && !enemy.isDead()) {
+         const epoch = this._battleEpoch;
+-        this._pendingSettle = { result: data.result, cause: data.cause, relieved: relief !== null };
++        this._pendingSettle = { result: data.result, cause: data.cause, relieved: relief !== null, retreated: data.retreated };
+         void this._playEnemyLastWords(enemy, outcome).then(() => {
+           if (epoch === this._battleEpoch) this._presentBattleEnded(data, relief, true);
+         });
+@@ -2827,7 +2827,7 @@ export class BattleUIBridge {
+     // 首戰要在結算寫回（會把 firstBattleCleared 設成 true）之前判定
+     const isFirstBattle = !services().session.firstBattleCleared;
+     let details: string[] = [];
+-    try { details = this._settleRosterBattle(data.result as BattleResult, data.cause, relief !== null); }
++    try { details = this._settleRosterBattle(data.result as BattleResult, data.cause, relief !== null, data.retreated === true); }
+     catch (error) { UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 戰後結算寫回失敗，仍顯示結果彈窗', error); }
+     // 回合用盡而獲勝（教學戰）：補一行說明，免得玩家不知道為什麼突然贏了
+     // 依戰果判定（PROG-2-9423）：寫出雙方戰果百分比，玩家才知道差多少
+@@ -3003,17 +3003,17 @@ export class BattleUIBridge {
+    * 戰鬥結束的寫回。沒走到入帳就離開（免費重打戰敗、缺主將、中途丟錯）時，這裡清掉中途暫存，
+    * 否則大廳會一直問要不要接回；有入帳的那條等 recordBattle 完成才清。
+    */
+-  private _settleRosterBattle(result: BattleResult, cause?: string, relieved = false): string[] {
++  private _settleRosterBattle(result: BattleResult, cause?: string, relieved = false, retreated = false): string[] {
+     let handedOff = false;
+     try {
+-      return this._writeBackBattle(result, cause, () => { handedOff = true; }, relieved);
++      return this._writeBackBattle(result, cause, () => { handedOff = true; }, relieved, retreated);
+     } finally {
+       // 別的分頁接手時 onBattleSettling 回 false，不清
+       if (!handedOff) { const done = this.onBattleSettling?.(); if (done) done(); }
+     }
+   }
+ 
+-  private _writeBackBattle(result: BattleResult, cause: string | undefined, onRecording: () => void, relieved: boolean): string[] {
++  private _writeBackBattle(result: BattleResult, cause: string | undefined, onRecording: () => void, relieved: boolean, retreated = false): string[] {
+     this._victoryRewards = null;
+     this._careerEpBefore = null;
+     this._gearOffer = null;
+@@ -3093,7 +3093,10 @@ export class BattleUIBridge {
+     // 必須同步放進 details：結算窗在 recordBattle 之前就會開，之後才 appendDetails 會被開窗時的 details 蓋掉（QA 12/13 項2）
+     const settleAlly = (): void => {
+       if (!allyRef || !this.ctx.ctrl) return;
+-      const allySettled = services().session.settleAllyAidFromBattle(allyRef, this.ctx.ctrl.getAllyAidReport(), result === 'player-win' ? 'win' : 'lose');
++      // 玩家自己撤退且盟軍已到場才扣交情（doc_spec_1596 §6）；回合用盡（time-up）不算撤退
++      const allyReport = this.ctx.ctrl.getAllyAidReport();
++      const playerRetreated = retreated && cause !== 'time-up' && allyReport.deployed;
++      const allySettled = services().session.settleAllyAidFromBattle(allyRef, allyReport, result === 'player-win' ? 'win' : 'lose', playerRetreated);
+       const allyAidSettleLine = formatAllyAidSettleLine(allyRef.generalName, allySettled, hlTranslate);
+       this.appendLog(allyAidSettleLine);
+       details.push(allyAidSettleLine);
+diff --git a/tests/AllyAidRetreatSettle.test.ts b/tests/AllyAidRetreatSettle.test.ts
+new file mode 100644
+index 000000000..2c5e4e926
+--- /dev/null
++++ b/tests/AllyAidRetreatSettle.test.ts
+@@ -0,0 +1,77 @@
++// @spec-source → doc_spec_1596 §6：玩家在援軍到場後自己撤退，交情另扣 5（待裁：「立刻」未定義回合數）；回合用盡、正常戰敗、盟軍未到場都不扣
++import { TestSuite, assert } from './TestRunner';
++import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
++import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
++import { Faction } from '../assets/scripts/core/config/Constants';
++import { setBattleResumeOverride } from '../assets/scripts/core/config/BattleResumeSwitch';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++const { BattleUIBridge, createBattleSceneContext } = require('../assets/scripts/battle/views/BattleUIBridge');
++
++/** 跑一次結算（invoke 收到 bridge），回傳 settleAllyAidFromBattle 收到的 playerRetreated（只記 === true） */
++async function settleFlags(deployed: boolean, invoke: (b: any, ctrl: BattleController) => void, resumeOn = false): Promise<boolean[]> {
++    services().initialize();
++    const ctrl = new BattleController();
++    const g = (id: string, faction: Faction) => new GeneralUnit({ id, name: id, faction, hp: 1000, str: 80, int: 80, lea: 80 });
++    ctrl.initBattle(g('p', Faction.Player), g('e', Faction.Enemy));
++    const ctx = createBattleSceneContext();
++    ctx.ctrl = ctrl;
++    ctx.pg = ctrl.state.playerGeneral;
++    ctx.resultPopup = { node: null };
++    const bridge = new BattleUIBridge(ctx, {});
++    const session = services().session as any;
++    const original = { record: session.recordBattle, ally: session.settleAllyAidFromBattle };
++    const seen: boolean[] = [];
++    session.recordBattle = () => new Promise(() => undefined);
++    session.settleAllyAidFromBattle = (_ref: unknown, _report: unknown, _result: unknown, playerRetreated?: unknown) => {
++        seen.push(playerRetreated === true);
++        return { relationDeltas: [] };
++    };
++    ctrl.getAllyAidRef = () => ({ battleId: 'b', nationId: 'n', generalId: 'g', generalName: '盟將' });
++    ctrl.getAllyAidReport = () => ({ deployed, status: 'intact' });
++    setBattleResumeOverride(resumeOn);
++    try {
++        invoke(bridge, ctrl);
++    } catch (error) {
++        // 結算窗之後的演出可能缺假元件而丟錯；只要結算已送出就不算失敗
++        if (seen.length === 0) throw error;
++    } finally {
++        setBattleResumeOverride(null);
++        session.recordBattle = original.record;
++        session.settleAllyAidFromBattle = original.ally;
++    }
++    return seen;
++}
++
++export function createAllyAidRetreatSettleSuite(): TestSuite {
++    const suite = new TestSuite('AllyAidRetreatSettle 盟軍到場後玩家撤退扣交情');
++
++    suite.test('玩家自己撤退且盟軍已到場：結算帶 playerRetreated（history outcome retreated，交情 −5）', async () => {
++        const seen = await settleFlags(true, (b) => b['_presentBattleEnded']({ result: 'enemy-win', retreated: true }, null, true));
++        assert.equals('true', String(seen));
++    });
++
++    suite.test('撤退但盟軍未到場：不扣', async () => {
++        const seen = await settleFlags(false, (b) => b['_presentBattleEnded']({ result: 'enemy-win', retreated: true }, null, true));
++        assert.equals('false', String(seen));
++    });
++
++    suite.test('回合用盡（帶 retreated 但 cause=time-up）：不算玩家撤退，不扣', async () => {
++        const seen = await settleFlags(true, (b) => b['_presentBattleEnded']({ result: 'enemy-win', retreated: true, timeUp: true, cause: 'time-up' }, null, true));
++        assert.equals('false', String(seen));
++    });
++
++    suite.test('正常戰敗（城寨被破）：不扣', async () => {
++        const seen = await settleFlags(true, (b) => b['_presentBattleEnded']({ result: 'enemy-win', cause: 'fortress' }, null, true));
++        assert.equals('false', String(seen));
++    });
++
++    suite.test('離場結算（演出中離場，_pendingSettle）：撤退旗標照樣帶到結算', async () => {
++        const seen = await settleFlags(true, (b) => {
++            b['_pendingSettle'] = { result: 'enemy-win', retreated: true };
++            b['_settleOnLeave']();
++        });
++        assert.equals('true', String(seen));
++    });
++
++    return suite;
++}
