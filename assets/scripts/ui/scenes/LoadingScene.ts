@@ -28,7 +28,7 @@ import { coverFitSize } from '../core/LoadingBackgroundFit';
 import { installAdaptiveResolution } from '../core/AdaptiveResolution';
 import { services } from '../../core/managers/ServiceLoader';
 import { UIScreenPreviewHost } from '../components/UIScreenPreviewHost';
-import { sceneLoadingProgressText } from '../core/UIBloodlineMirrorLoading';
+import { sceneLoadingProgressText, type LoadingTextTr } from '../core/UIBloodlineMirrorLoading';
 import { loadGachaLines } from '../core/GachaLines';
 import { LoadingHeroPage } from '../loading/LoadingHeroPage';
 import { loadingHasText, loadingHeroText, pickLoadingHint, type LoadingHeroText } from '../loading/LoadingHeroModel';
@@ -55,6 +55,9 @@ import { UCUFLogger, LogCategory } from '../../core/utils/UCUFLogger';
 import { prepareBattleGlobals } from './QaBattleEntryRunner';
 import { GachaFlowCoordinator, GACHA_SCREEN_ID, GACHA_PULL_RESULT_SCREEN_ID } from '../core/GachaFlowCoordinator';
 import { showGachaError, refreshCurrencyDisplay, attachCurrencyCheatPanel, detachCurrencyCheatPanel, detachRosterClearButton, ensureGlobalDevOverlay } from '../dev/GachaDevOverlay';
+
+/** 載入文字的翻譯：字典未載時 tr 退回繁中原文，不露鍵名 */
+const loadingTr: LoadingTextTr = (k, z, ...a) => services().i18n.tr(k, z, ...a);
 
 const { ccclass, property } = _decorator;
 
@@ -1764,6 +1767,8 @@ export class LoadingScene extends Component {
             };
             this._paintMirrorHero();
             prepare(0);
+            // 第一次進度回報前頁面就會顯示初值，這裡也走 i18n
+            this._loadingProgressText = sceneLoadingProgressText(0, 0, loadingTr);
             this._refreshSceneLoadingProgress();
             // the page shows its own progress; keep the shared web overlay as a corner bar
             SceneLoadProgress.minimize();
@@ -1833,7 +1838,7 @@ export class LoadingScene extends Component {
         // 預載入目標場景
         director.preloadScene(target.name, (completedCount, totalCount) => {
             SceneLoadProgress.report(completedCount, totalCount);
-            this._loadingProgressText = sceneLoadingProgressText(completedCount, totalCount, (k, z, ...a) => services().i18n.tr(k, z, ...a));
+            this._loadingProgressText = sceneLoadingProgressText(completedCount, totalCount, loadingTr);
             this._loadingRatio = totalCount > 0 ? completedCount / totalCount : 0;
             this._refreshSceneLoadingProgress();
         }, async (error) => {
