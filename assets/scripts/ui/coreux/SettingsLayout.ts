@@ -148,9 +148,7 @@ export function settingsBackupScreen(width: number, height: number, v: SettingsB
     const p = f.portrait;
     const out = uxBackdrop(f, SETTINGS_BG, 0.36);
     const top = uxHeader(f, out, { back: v.back, backName: 'BtnBackupBack', title: t('save.io.title'), sub: '' });
-    const { x, w } = f.safe;
-    const cw = p ? w - 24 : 1000;
-    const cx = x + (w - cw) / 2;
+    const { cx, cw } = backupColumn(f);
     const padX = p ? 16 : 40;
     const padY = p ? 14 : 24;
     const gap = p ? 14 : 24;
@@ -162,19 +160,55 @@ export function settingsBackupScreen(width: number, height: number, v: SettingsB
     y += body.height + padY * 2 + gap;
     out.push({ k: 'button', name: 'Export', action: 'export', style: 'gold', label: t('save.io.export'), sub: t('ui.settings.export.sub'), size: p ? 19 : 42, x: cx, y, w: cw, h: btnH });
     y += btnH + gap;
-    const noteSize = p ? 14 : 30;
     if (v.canImport) {
         const h = p ? 54 : 106;
         out.push({ k: 'button', name: 'Import', action: 'import', style: 'dark', label: t('save.io.import'), size: p ? 17 : 36, x: cx, y, w: cw, h });
         y += h + gap;
-    } else if (!v.status) {
-        out.push({ k: 'text', text: t('ui.settings.import.where'), size: noteSize, color: 'dim', align: 'center', x: cx, y, w: cw, h: p ? 24 : 48 });
     }
-    if (v.status) {
-        const fit = uxFitText(v.status, cw, p ? 90 : 132, p ? 16 : 34, p ? UX_MIN.portrait.font : UX_MIN.landscape.font);
-        out.push({ k: 'text', text: v.status, size: fit.size, color: 'hi', align: 'center', valign: 'top', wrap: true, x: cx, y, w: cw, h: fit.height });
+    const note = backupHintLayout(f, y, v.canImport, v.status);
+    if (note.hintBox) {
+        const b = note.hintBox;
+        out.push({ k: 'text', text: t('ui.settings.import.where'), size: note.hintSize, color: 'dim', align: 'center', x: b.x, y: b.y, w: b.w, h: b.h });
+    }
+    if (note.statusBox) {
+        const b = note.statusBox;
+        out.push({ k: 'text', text: v.status, size: note.statusSize, color: 'hi', align: 'center', valign: 'top', wrap: true, x: b.x, y: b.y, w: b.w, h: b.h });
     }
     return { frame: f, items: out };
+}
+
+/** 存檔備份頁的內容欄（橫屏固定 1000，直屏留邊 12） */
+function backupColumn(f: UxFrame): { cx: number; cw: number } {
+    const { x, w } = f.safe;
+    const cw = f.portrait ? w - 24 : 1000;
+    return { cx: x + (w - cw) / 2, cw };
+}
+
+export interface BackupHintLayout {
+    /** 沒有匯入鈕時才顯示「要讀回匯出的檔案，請到標題畫面」；不受狀態文字影響 */
+    hintVisible: boolean;
+    hintBox: UxRect | null;
+    hintSize: number;
+    statusBox: UxRect | null;
+    statusSize: number;
+}
+
+/** 提示與狀態文字的框：提示在 y 起，狀態文字接在提示下方（有提示才留間距），兩者互不相交。y 是匯出／匯入鈕之後的起點。 */
+export function backupHintLayout(f: UxFrame, y: number, canImport: boolean, statusText: string): BackupHintLayout {
+    const p = f.portrait;
+    const { cx, cw } = backupColumn(f);
+    const hintVisible = !canImport;
+    const hintH = p ? 24 : 48;
+    const hintBox = hintVisible ? { x: cx, y, w: cw, h: hintH } : null;
+    let statusBox: UxRect | null = null;
+    let statusSize = p ? 16 : 34;
+    if (statusText) {
+        const statusY = hintVisible ? y + hintH + (p ? 8 : 12) : y;
+        const fit = uxFitText(statusText, cw, p ? 90 : 132, p ? 16 : 34, p ? UX_MIN.portrait.font : UX_MIN.landscape.font);
+        statusBox = { x: cx, y: statusY, w: cw, h: fit.height };
+        statusSize = fit.size;
+    }
+    return { hintVisible, hintBox, hintSize: p ? 14 : 30, statusBox, statusSize };
 }
 
 function drawBrief(f: UxFrame, out: UxItem[], r: UxRect, lines: readonly [string, string, string, string]): void {
