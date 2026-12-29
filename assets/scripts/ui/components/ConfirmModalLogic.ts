@@ -115,8 +115,10 @@ export const CONFIRM_SKIN = {
     /** 面板與鈕的材質（同大廳彈窗：白瓷 porcelain） */
     material: 'porcelain',
     maxWidth: 560,
-    /** 面板寬約螢幕的 84%；橫屏再封頂 maxWidth */
+    /** 橫屏面板寬約螢幕的 84%，再封頂 maxWidth */
     widthRatio: 0.84,
+    /** 直屏面板寬約螢幕九成（5483） */
+    portraitWidthRatio: 0.9,
     /** 面板高上限：超過就縮到字級下限，仍放不下的內文改為框內收縮（不出框） */
     maxHeightRatio: 0.7,
     fallbackScreen: [390, 844] as const,
@@ -184,6 +186,19 @@ export function confirmSurface(material: string | null | undefined): { fill: Rgb
 
 export interface SkinBlock { y: number; w: number; h: number; font: number; lines: number }
 export interface SkinButton { x: number; y: number; w: number; h: number }
+/**
+ * 確認鈕高的下限（CSS px）。直屏：至少 88 設計單位（TouchTargetMath.MIN_TOUCH_TARGET，換成 CSS 為 88×css）；
+ * 橫屏維持 CONFIRM_SKIN.buttonMinH（44）。
+ */
+export function confirmButtonFloorCss(screenW: number, screenH: number, cssPerUnit: number): number {
+    const base = CONFIRM_SKIN.buttonMinH;
+    if (!(cssPerUnit > 0) || !(screenW > 0) || !(screenH > 0) || screenW > screenH) return base;
+    return Math.max(base, PORTRAIT_TOUCH_UNITS * cssPerUnit);
+}
+
+/** 直屏點擊下限（設計單位）；與 ui/core/TouchTargetMath.ts 的 MIN_TOUCH_TARGET 同值 */
+const PORTRAIT_TOUCH_UNITS = 88;
+
 export interface ConfirmSkinLayout {
     panelW: number;
     panelH: number;
@@ -211,11 +226,12 @@ export function confirmSkinLayout(
     title: string,
     body: string,
     buttonLabels: readonly string[] = [],
+    minButtonCss: number = CONFIRM_SKIN.buttonMinH,
 ): ConfirmSkinLayout {
     const sw = screenW > 0 ? screenW : CONFIRM_SKIN.fallbackScreen[0];
     const sh = screenH > 0 ? screenH : CONFIRM_SKIN.fallbackScreen[1];
     const wide = sw * CONFIRM_SKIN.widthRatio;
-    const panelW = sw > sh ? Math.min(CONFIRM_SKIN.maxWidth, wide) : wide;
+    const panelW = sw > sh ? Math.min(CONFIRM_SKIN.maxWidth, wide) : sw * CONFIRM_SKIN.portraitWidthRatio;
     const rim = CONFIRM_SKIN.rim;
     const contentW = panelW - rim * 2 - CONFIRM_SKIN.pad * 2;
     const count = Math.max(0, Math.floor(buttonCount));
@@ -237,7 +253,7 @@ export function confirmSkinLayout(
         const layout: ConfirmButtonLayout = rowFits ? 'row' : 'stack';
         const btnW = layout === 'row' ? eachW : contentW;
         const btnHs = Array.from({ length: count }, (_, i) => Math.max(
-            CONFIRM_SKIN.buttonMinH,
+            minButtonCss,
             estimateTextLines(labelOf(i), btnW - CONFIRM_SKIN.buttonPad, buttonFont) * buttonFont * CONFIRM_SKIN.buttonLead + 12,
         ));
         const btnsH = count === 0 ? 0 : layout === 'row' ? Math.max(...btnHs) : btnHs.reduce((a, b) => a + b, 0) + gap * (count - 1);
