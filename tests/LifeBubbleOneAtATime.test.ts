@@ -4,7 +4,7 @@
  * 沒有可出的就回 -1（不丟掉，留在佇列）。
  */
 import { assert, TestSuite } from './TestRunner';
-import { bigBubbleBusy, bubbleRectHitsAny, dropQueuedBubbles, isLiveBubble, liveBusyRects, pickNextFreeBubble } from '../assets/scripts/ui/life/cocos/LifeHeadBubble';
+import { BubbleClearWaiters, bigBubbleBusy, bubbleRectHitsAny, dropQueuedBubbles, isLiveBubble, liveBusyRects, pickNextFreeBubble } from '../assets/scripts/ui/life/cocos/LifeHeadBubble';
 import type { BubbleRect } from '../assets/scripts/ui/life/LifeBubblePlace';
 
 export function createLifeBubbleOneAtATimeSuite(): TestSuite {
@@ -65,6 +65,28 @@ export function createLifeBubbleOneAtATimeSuite(): TestSuite {
         ];
         assert.lengthEquals(1, liveBusyRects(entries, 'a'));
         assert.lengthEquals(2, liveBusyRects(entries));
+    });
+
+    suite.test('等待中離開：timer 清掉、浮字不冒、不拋錯', () => {
+        const timers: { fn: () => void; alive: boolean }[] = [];
+        const w = new BubbleClearWaiters((fn) => timers.push({ fn, alive: true }) - 1, (t) => { timers[t as number].alive = false; });
+        let shown = 0;
+        w.add(() => { shown++; }, 4000);
+        w.cancel();
+        assert.isFalse(timers[0].alive);
+        timers[0].fn();   // 就算 timer 仍被叫到也不能冒字
+        w.flush();
+        assert.equals(0, shown);
+    });
+
+    suite.test('等待：收完叫一次；之後 timer 到點不再叫第二次', () => {
+        const timers: (() => void)[] = [];
+        const w = new BubbleClearWaiters((fn) => timers.push(fn) - 1, () => undefined);
+        let shown = 0;
+        w.add(() => { shown++; }, 4000);
+        w.flush();
+        timers[0]();
+        assert.equals(1, shown);
     });
 
     return suite;

@@ -137,7 +137,7 @@ import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDr
 import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
 import { bubbleLocalCenter } from './LifeBubbleSpace';
 import { placeCornerBadge } from '../LifeBubblePlace';
-import { LIFE_HEAD_BUBBLE_SEC, anyLifeBubbleShown, hasLifeBubble, keepBubblesInView, removeLifeBubbles, removeLifeHeadBubble, setBubbleView, showLifeHeadBubble, whenLifeBubblesClear } from './LifeHeadBubble';
+import { LIFE_HEAD_BUBBLE_SEC, anyLifeBubbleShown, cancelLifeBubbleWaiters, hasLifeBubble, keepBubblesInView, removeLifeBubbles, removeLifeHeadBubble, setBubbleView, showLifeHeadBubble, whenLifeBubblesClear } from './LifeHeadBubble';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import type { EncounterSilverPort } from '../../../core/life/LifeEncounterSettlement';
@@ -6360,6 +6360,7 @@ export class LifeProtoScene extends Component {
         if (this.venueClosedNow(sceneId)) { this.showClosedLine(); return; }
         this.closeTalk();
         const r = this.service.switchTo(sceneId, { slot: slotOfSeq(this.slotSeq) - 1 });
+        if (r.ok && sceneId !== STREET_SCENE_ID) cancelLifeBubbleWaiters(); // 離開大街：等著的浮字丟掉
         if (r.ok) this.onSwitched(r);
         this.panel.refresh();
         if (r.ok && ENCOUNTER_SCENES.has(sceneId)) this.openEncounter(sceneId);

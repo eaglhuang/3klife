@@ -69,7 +69,6 @@ const painted: { anchor: Node; box: Node; rect: BubbleRect }[] = [];
 /** 街上大對白（帶 maxWidthFrac）：同一區一次一個；擋住的排隊；「好感」等浮字等它收掉（有保底時間，不會永遠不出） */
 const bigBoxes: { key: string; box: Node }[] = [];
 const bubbleQueue: { key: string; anchor: Node; rect: BubbleRect; run: () => void }[] = [];
-const clearWaiters: { cb: () => void; done: boolean }[] = [];
 const CLEAR_WAIT_MAX_MS = 4000;
 let pumping = false;
 
@@ -171,33 +170,58 @@ function pumpBubbleQueue(): void {
 }
 
 function flushClearWaiters(): void {
-    const list = clearWaiters.splice(0);
-    for (const w of list) {
-        if (w.done) continue;
-        w.done = true;
-        w.cb();
+    clearWaiters.flush();
+}
+
+/** 等「大對白收掉」的回呼：收完叫一次，最多等 maxWaitMs 也叫一次；cancel 後一律丟掉、timer 清掉 */
+export class BubbleClearWaiters {
+    private list: { cb: () => void; timer: unknown }[] = [];
+
+    public constructor(
+        private readonly set: (fn: () => void, ms: number) => unknown = (fn, ms) => setTimeout(fn, ms),
+        private readonly clear: (timer: unknown) => void = (timer) => clearTimeout(timer as ReturnType<typeof setTimeout>),
+    ) {}
+
+    public add(cb: () => void, maxWaitMs: number): void {
+        const w: { cb: () => void; timer: unknown } = { cb, timer: null };
+        this.list.push(w);
+        w.timer = this.set(() => {
+            const i = this.list.indexOf(w);
+            if (i < 0) return;
+            this.list.splice(i, 1);
+            w.cb();
+        }, maxWaitMs);
+    }
+
+    public flush(): void {
+        for (const w of this.list.splice(0)) { this.clear(w.timer); w.cb(); }
+    }
+
+    public cancel(): void {
+        for (const w of this.list.splice(0)) this.clear(w.timer);
     }
 }
 
-/** 大對白都收掉了才叫 cb（浮字用）；還有就排著，最多等 maxWaitMs 就照樣叫一次，不丟 */
+const clearWaiters = new BubbleClearWaiters();
+
+/** 大對白都收掉了才叫 cb（浮字用）；還有就排著，最多等 maxWaitMs 就照樣叫一次 */
 export function whenLifeBubblesClear(cb: () => void, maxWaitMs = CLEAR_WAIT_MAX_MS): void {
     if (!bigBusy()) { cb(); return; }
-    const w = { cb, done: false };
-    clearWaiters.push(w);
-    setTimeout(() => {
-        if (w.done) return;
-        w.done = true;
-        const i = clearWaiters.indexOf(w);
-        if (i >= 0) clearWaiters.splice(i, 1);
-        w.cb();
-    }, maxWaitMs);
+    clearWaiters.add(cb, maxWaitMs);
+}
+
+/** 離開大街／場景拆掉：等待中的浮字與排隊中的對白直接丟掉 */
+export function cancelLifeBubbleWaiters(): void {
+    clearWaiters.cancel();
+    bubbleQueue.length = 0;
+    bigBoxes.length = 0;
 }
 
 /** 由大街場景提供「畫面上看得到的範圍（街的座標）」；null＝不夾限 */
 export function setBubbleView(provider: (() => ScaledView) | null): void {
     viewProvider = provider;
     // 離開大街：泡泡池一併清掉
-    if (!provider) { painted.length = 0; shown.clear(); bubblePool.clear(); }
+    if (!provider) { cancelLifeBubbleWaiters(); painted.length = 0; shown.clear(); bubblePool.clear(); }
 }
 
 /** 泡泡掛在人身上：人走到畫面邊、或玩家滑街後，每幀把整個泡泡夾回可視範圍（說話的人還看得到時） */
