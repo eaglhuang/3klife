@@ -9,10 +9,11 @@ import { cityZhFallback } from '../../core/world/CityZhNames';
 import worldGeo from '../../../resources/data/world-geo.v1.json';
 import { uiInk, uiLabel, uiMaterial, uiNode, uiPlace, uiScroll, uiScrollSize, uiWrite } from '../kit/UiKitNodes';
 import { mountUiPopup, type UiPopupHandle } from '../kit/UiPopup';
+import { currentScreenCssScale } from '../core/ReadableText';
 import { mountUiButton } from '../kit/UiButton';
 import type { UiButtonView } from '../kit/UiKitTypes';
 import type { UiBox } from '../kit/UiKitLogic';
-import { cityTributeBandWidth, cityTributeDiffText, cityTributeReasonText, cityTributeRowSlots, cityTributeTableLayout, cityTributeTableModel, cityTributeToggleRow, cityUpgradeConfirmPress, cityUpgradeConfirmText, cityUpgradeHint, cityUpgradePickOf, type CityTributeBox, type CityTributeRowSlot, type CityTributeTableLayout, type CityTributeTableModel, type CityTributeTableRow, type CityTributeTr, type CityUpgradeBlock } from './CityTributeTableModel';
+import { cityTributeBandWidth, cityTributeDiffText, cityTributeReasonText, cityTributeRowSlots, cityTributeTableLayout, cityTributeTableLayoutAt, cityTributeTableModel, cityTributeToggleRow, cityUpgradeConfirmPress, cityUpgradeConfirmText, cityUpgradeHint, cityUpgradePickOf, type CityTributeBox, type CityTributeRowSlot, type CityTributeTableLayout, type CityTributeTableModel, type CityTributeTableRow, type CityTributeTr, type CityUpgradeBlock } from './CityTributeTableModel';
 import type { CityExpView, CityLargeType, CityUpgradeResult } from '../../core/systems/CityContract';
 import { scaleNameOf } from '../../core/systems/CityDevelopment';
 
@@ -211,7 +212,7 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
     const draw = (): void => {
         if (!body || w <= 0) return;
         body.destroyAllChildren();
-        const L = cityTributeTableLayout(w, h);
+        const L = cityTributeTableLayoutAt(w, h, currentScreenCssScale());
         const rw = L.list.w;
         // 欄位座標是相對內距（左右各 margin）的左邊；頂端是內容區的頂端
         const inner = (left: number, top: number, bw: number, bh: number): UiBox => centered(w, h, { left: left + L.margin, top, w: bw, h: bh });

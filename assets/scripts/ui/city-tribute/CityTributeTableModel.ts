@@ -368,6 +368,23 @@ export function cityTributeTableLayout(width: number, height: number): CityTribu
     };
 }
 
+/** 版面常數是 css px；畫面給的是設計 px（css = 設計 × 縮放，同 uiPx 的換算）。先用 css 排版，再把幾何換回設計 px。 */
+const NOT_GEOMETRY = new Set(['portrait', 'inline', 'visibleRows']);
+function toDesignPx<T>(value: T, k: number): T {
+    if (typeof value === 'number') return (value * k) as T;
+    if (value && typeof value === 'object') {
+        const out: Record<string, unknown> = {};
+        for (const [key, v] of Object.entries(value as Record<string, unknown>)) out[key] = NOT_GEOMETRY.has(key) ? v : toDesignPx(v, k);
+        return out as T;
+    }
+    return value;
+}
+
+export function cityTributeTableLayoutAt(width: number, height: number, cssScale: number): CityTributeTableLayout {
+    const s = Math.max(0.01, cssScale);
+    return toDesignPx(cityTributeTableLayout(width * s, height * s), 1 / s);
+}
+
 /* ───────── 升級提示（?cityTribute=1）─────────
  * 規則全在 CityDevelopment（checkCityUpgrade）；這裡只讀 CityExpView 算差距、排版、組按下的流程。
  * 展開的列底下：一行「離下一級：經驗差 X、產業差 Y」；中城升大城時列六類型（可選的是按鈕，不可選的灰掉並列各條件的差）；能升才有升級鈕。 */
