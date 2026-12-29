@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "_note": "奇怪點（v67 預做，純計算）。stageThresholds、clearPoints、stageSystems 為總PM 指定；pointsPerFlaw 為暫定（一個破綻 1 點，個別破綻可另給點數）。stageSystems 每階只列新增的系統，往上累加；all＝所有系統。",
+  "stageThresholds": [0, 10, 30, 60, 100],
+  "clearPoints": 150,
+  "pointsPerFlaw": 1,
+  "stageSystems": [
+    ["chat_letter", "life_skill"],
+    ["campaign", "conquest", "city_build", "governance"],
+    ["party"],
+    ["academy"],
+    ["all"]
+  ]
+}
