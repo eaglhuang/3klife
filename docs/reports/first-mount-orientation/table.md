@@ -93,7 +93,59 @@
 ## 會卡死的條目
 
 - 只讀碼，目前沒有可確認為「按不到且無出路」的條目。
-- 關鍵推論：只有「直式版面在橫屏視窗上」才會出界；讀碼未見此路徑，但未實機確認。
+- **更正（T 讀碼確認）**：學府那張卡的根因不是方向旗標。`AcademyInterruptFit.ts` 的 `applyInterruptCardFit` 註解寫「橫式版面沒有 AcademyInterruptStroke 這個節點，原樣不動」，但橫式 json 也有同名節點，所以橫式首次掛載也被套直式高度，卡被撐到 1887。
+- 因此要查的模式是：程式用「某節點存在與否」或「某欄位有沒有值」判斷直式，而橫式 json 也有同名節點。本表前面「只有直式版面在橫屏視窗上才會出界」的推論作廢。
+
+## 第三輪補完（只讀，未實機）
+
+### Fit 守門條件（14 支）
+
+| Fit 檔:行 | 守門條件 | 橫式 json 也有該節點 | 誤套風險 |
+|---|---|---|---|
+| AcademyInterruptFit.ts:70–72（呼叫 LobbyScene.ts:2927、AcademyRotateRedraw.ts:51） | 節點存在 `find(host,'AcademyInterruptStroke')`，無方向判斷 | 是（橫、直 json 節點名集合相同，28 個） | **是（確定，即學府卡根因）** |
+| GachaFrameFit.ts:18–28 | 節點名比對，兩向都套 | PullTenOriginalCost 是；CostBalanceValue 在 gacha-ds3.json 無 | 低（不分方向，寬度收字） |
+| HallBackgroundFit.ts:14、:21 | peekOrientation() 於 LobbyHallScreenBinder.ts:630 取值 | — | 否 |
+| PortraitScaleFit.ts:26、:65 | 幾何 canvasW<1920；portraitAtMount 旗標（呼叫端傳入） | — | 否 |
+| PortraitFrameFit.ts:72、:178 | 無方向守門 | — | 否 |
+| TallyCardNameFit.ts:38 | 無守門（TallyCardPainter 用 h>w 選框） | — | 否 |
+| TodayThreeCardFit.ts:93、:123 | input.portrait 旗標（來自 peekOrientation） | — | 否（注意 :219 收合狀態跨方向） |
+| Year1CardFit.ts:31–34 | cssScale<0.6 為 compact | — | 否 |
+| LoadingBackgroundFit.ts:11 | 只檢數值正負 | — | 否 |
+| LifeStreetTopBarFit.ts:28 | 無守門；全分支無 import 呼叫端（疑似未用） | — | 否 |
+| LifeSkillPracticeFit.ts:31、:60 | allowAbove 旗標＋幾何，無方向 | — | 否 |
+| WorldMapLabelFit.ts:94 | _portrait 旗標預設 false，由 WorldMapPanel.ts:896 setPortrait | — | 否（首次掛載呼叫順序未驗） |
+| WorldMapSpriteFit.ts:11 | 無守門 | — | 否 |
+
+Fit 結論：14 支中確定誤套 1 支（AcademyInterruptFit），低影響 1 支（GachaFrameFit）。
+
+### 優先 15 項的確認鈕 y（橫式 json，首次橫屏取 `<id>.json`）
+
+`OrientationRegions.ts:133–134` `pickLayoutId`：橫屏一律回 screen.layout；8 個 screen 皆宣告 layoutPortrait。
+
+| 版面 | 確認鈕 | 橫式絕對 y 與高 | 1080 內 | 直式對照 |
+|---|---|---|---|---|
+| onboarding-tutorial-main | btnNextTutorial | y 658、h 64 | 是（至 722） | y 1544、h 88 |
+| opening-intro-main | btnIntroNext | y 960、h 64 | 是（至 1024） | y 1712、h 88 |
+| quick-sortie-main | btnQuickReportClose（btnSortieCancel 同 y） | y 798、h 128 | 是（至 926） | y 1410、h 130 |
+| season-event-main | 無確認鈕，只有選項 btnEventOptionA／B（同 y） | A：y 688、h 48 | 是（至 736） | A：y 1238、h 88 |
+| season-chronicle-main | btnCloseChronicle | y 200、h 48 | 是（至 248） | y 306、h 128 |
+| result-popup-victory | 無單一確認鈕；候選 btnHome／btnAgain | **未精確**（ButtonRow 19%，依百分比估 y≈777、h≈196，引擎規則未驗） | 是（估） | 按鈕列 21% |
+| sortie-setup-main | btnConfirmSortie | y 894、h 158 | 是（至 1052） | y 1766、h 146 |
+
+### 3 條未確認 caller（已結案）
+
+- **SeasonChronicleLayout.ts:23** 的 portrait 參數 ← LobbySeasonPopups.ts:114 `peekOrientation()==='portrait'`。OrientationManager.ts:119–121：有控制器回其 orientation，無則 'landscape'。非寫死。另註：CHRONICLE_CLOSE_SIZE 200×128 是直屏尺寸，橫屏鈕實為 160×48，程式 closeButtonDesignCenter 與橫式 json 不一致。
+- **LobbyCityHubController.ts:191–192** SUB_MENU_BTN_W_PORTRAIT=192 為 TS 寫死常數；lobby-city-hub-main.portrait.json BtnSub0–6 寬皆 192，一致。使用點 LobbyScene.ts:3764。註：json 步距 200、程式 gap 12（步距 204）不同；橫式 json BtnSub5/6 超出 1080 寬，靠動態排版覆蓋。
+- **LifeVenueRosterRail.ts:42** view.portrait ← LifeProtoScene.ts:4078 `this.h > this.w`（執行期）。LifeSlotSkip.ts:207 同式；LifeStreetSpread.ts:53 寫死 false。
+
+### prison-choose-main 重疊（前提需更正）
+
+ConfirmPanel（prisonConfirmPanel）橫式 x870 y328 h400，範圍 328–728；確認鈕 btnPrisonPrimary x1130 y956 h100，範圍 956–1056。**重疊 0 px，不擋點擊。** json 無 block／zIndex 旗標，按鈕節點排在面板之後（畫在上層）。面板與按鈕只在確認態才顯示與啟用（PrisonChooseController.ts:138、196）。直式亦無重疊（面板 1134–1694，按鈕 1750–1880）。T 來信說「重疊」，讀碼不符，以此為準。
+
+### 未完成
+
+- result-popup-victory 的 ButtonRow 精確 y：引擎百分比堆疊規則未查，目前只是估算。
+- season-event-main 沒有獨立確認鈕，「確認鈕 y」以選項按鈕代替，需 T 確認這樣算是否可接受。
 
 ## 未實機聲明
 
