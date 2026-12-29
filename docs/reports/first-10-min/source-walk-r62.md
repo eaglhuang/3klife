@@ -23,7 +23,7 @@ issue 編號只列在 cloud/E-proto `docs/reports/ui-audit-flow/issue-status.md`
    地區步只寫「第 1 步，共 2 步．選你的根據地」（`ui/coreux/OriginPickLayout.ts:92`），沒說點地圖州名（預設豫州）。身分步的「露餡風險 ●○○○○」「本地多」（`OriginPickLayout.ts:200、220`）沒有解釋。「重選」只在左上角。v66 是否已修：未查。
 
 ## 更正（A/B 報告的 issue 對照）
-- **5471 不是「紅字兵力」**。issue-status 記的是「新玩家第一年直屏：換季框、偵查空白、軍勢 3000 vs 5000」，狀態「未修」（`issue-status.md:77`）。
+- **5471 含多點，不只換季框**。issue 標題是「新玩家第一年直屏：換季框、偵查空白、軍勢 3000 vs 5000」（`issue-status.md:77`，狀態「未修」）。其第 4 點才是紅字「敵軍兵力約是我方 2.0 倍，仍可出征」沒說該不該補兵（`issue-status.md:327`，「還沒人做」）。A/B 報告把第 4 點列為 5471 是對的，只是標題的描述不完整。
 - **5462 狀態是「部分修」**，不是「還沒人做」。第一點「開場五塊黑框」在 issue-status 裡寫著「草案不成立，先查 first-battle-guide 事件與 DefenseDeployGuide 橫幅的疊層來源」（`issue-status.md:152`）。
 - **5451 狀態是「進行中」**，不是「疑似」。
 
@@ -70,7 +70,7 @@ issue 編號只列在 cloud/E-proto `docs/reports/ui-audit-flow/issue-status.md`
 | D1 找人 | 「找人」「點一位，地圖上會指給你看」；按鈕「過去找人」「去這區看看」 | 列表 | **點後直接關閉＋換場，沒有指路** | ui/life/LifeFindPage.ts:89–90、209–210 | 仍在（讀碼） |
 | D2 首訪進度 | 「已找到 {0}/{1}」；「要找：{0}」；目標數 3 | 狀態列 | 計數只看點到本人，街上或店內皆可 | zh-TW.json:4469、4477；assets/resources/data/life-street-first-visit.json；ui/life/cocos/LifeProtoScene.ts:3143–3160；StreetFirstVisit.ts:147–155 | **已修（r61 起，讀碼）** |
 | D3 布莊 | 進店；無說明字 | 布莊 | 桌面原為深棕（空白感）；進店仍無說明字 | ui/life/cocos/LifeVenueFigureLayer.ts:46（桌面改木色）；ui/life/LifeVenueCardLayout.ts:188–191、LifeProtoScene.ts:5193（信封避讓返回鈕） | 桌面色：**已修（讀碼）**；信封避讓：已修（讀碼，實機未驗）；進店說明：未查 |
-| D4 陳伯餅攤 | 「陳伯餅攤」「吃胡麻餅」「回小院歇歇」 | 餅攤 | **吃完後同一彈窗立刻再開（連續彈窗，新發現）** | assets/scripts/core/life/FirstYearPancake.ts:9–15；ui/life/FirstYearPancakeEntry.ts（advance→show） | 連續彈窗：仍在（讀碼，新）；餅攤招牌避讓：已修（LifeProtoScene.ts:6985–6987，讀碼） |
+| D4 陳伯餅攤 | 「陳伯餅攤」「吃胡麻餅」「回小院歇歇」；第二個彈窗內文 `life.pancake.after`、按鈕 `life.pancake.home`（「回小院歇歇」） | 餅攤 | 吃完後有第二步（歇歇）：刻意設計的兩步流程，不是同一彈窗重開。玩家可能不知道還要再按一次。 | assets/scripts/core/life/FirstYearPancake.ts:9–15；ui/life/FirstYearPancakeEntry.ts:59–78（吃→歇兩步） | 兩步流程：設計如此（讀碼，已對照 T 的更正）；餅攤招牌避讓：已修（LifeProtoScene.ts:6985–6987，讀碼） |
 | D5 客棧綠格 | 綠格加「已安頓」；狀態列「客人要「{0}」的房（{1}／{2}）」 | 配房小遊戲 | 綠格意思 | ui/life/cocos/LifeShopGamePanel.ts:602；zh-TW.json:6048 | **已修（讀碼）** |
 
 ## 分岔（各一次）
@@ -93,7 +93,7 @@ issue 編號只列在 cloud/E-proto `docs/reports/ui-audit-flow/issue-status.md`
 | 5451 | 進行中 | 大廳英文混中文（A/C，主鈕與子選單） |
 | 5462 | 部分修 | 開場五塊黑框；守城段，非首戰（B 段附近） |
 | 5470 | 部分修 | 第 1 年秋「前往」「推進一季」點不動；不在前十分鐘範圍，僅列出 |
-| 5471 | 未修 | 換季框、偵查空白、軍勢 3000 vs 5000（見更正） |
+| 5471 | 未修 | 標題：換季框、偵查空白、軍勢 3000 vs 5000；第 4 點：紅字「敵軍兵力約是我方 2.0 倍，仍可出征」沒說補兵（見更正） |
 | 5472 | 部分修 | 新訪客前十分鐘直屏：木工、勝利章、諫言頭像、吵架 |
 | 5473 | 已修 | 學府期中三選一確認鈕超出畫面（不在前十分鐘範圍） |
 | 5474 | 未修 | 季報信箱蓋住出征子選單（B1 附近） |
@@ -190,3 +190,12 @@ issue 編號只列在 cloud/E-proto `docs/reports/ui-audit-flow/issue-status.md`
 1. **學手藝（第 2 點）**：依 T 指示未改。但我先前的結論是「客棧練習也算」（`Year1Goals.ts:324` 任一 `learn-skill` 都算）。T 說春季只有公會打工算，我尚未查到客棧練習在春季被排除的程式條件（`LifeSchedule.ts:219` 等未見季節限制）。**請 T 確認，若 T 的說法正確，須補查季節限制的位置，報告中第 2 點的描述需修正。**
 2. **建議字的口徑**：第 1 點「全年」或「本季」、第 5 點「本地多」的意思，都需要 T 定案。
 3. **改既有鍵的申請格式**：工具只收新鍵。若 T 要以新鍵方式替換，需另行決定鍵名（例如 `ui.origin.flow.step1_v2`）；本次未寫入。
+
+### 推測（讀碼推得，未對到內文鍵或未實機）
+
+- C5「一起上街去」「走，一起逛逛」：後備字，runtime 無此鍵；前往後接 meet 彈窗的實際順序**推測**，未實機。
+- D3 布莊「桌面原為深棕」：舊色是讀碼推得，**推測**。
+- A2 序章信「超過 3 句」：以讀碼估計的句數，**推測**。
+- B1「▲ 下方「出征」」：`ui.onboarding.growth.label` 為「下方「出征」」，「▲」是否由程式加上**推測**。
+- 所有「v66 已修」標記：只讀程式碼，未對 v65 實機，**推測**直到實機確認。
+- 陳伯餅攤：已更正為兩步流程（吃→歇歇），不是同一彈窗重開。
