@@ -1,0 +1,223 @@
+diff --git a/tools_node/cloud-sim/siege-battle.ts b/tools_node/cloud-sim/siege-battle.ts
+new file mode 100644
+index 000000000..4f874d3e9
+--- /dev/null
++++ b/tools_node/cloud-sim/siege-battle.ts
+@@ -0,0 +1,217 @@
++/**
++ * siege-battle.ts — 守城戰 headless 煙霧測試（一個種子一個程序）
++ *
++ * 用法（每場一個程序，避免狀態殘留）：
++ *   node_modules/.bin/ts-node --transpile-only --project tsconfig.test.json -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js tools_node/cloud-sim/siege-battle.ts --seed 1 --ally 1
++ * 輸出一行 `RESULT {json}`，之後 process.exit。
++ *
++ * 真的部分：
++ * - 戰鬥：真 BattleController（initBattle / configureSiegeDefender / configureAiDifficulty / configureAllyAid / deployTroop / resolve*Turn）。
++ * - 勝負：BattleController 回傳的 BattleResult（resolvePlayerTurn／finalizeEnemyTurn 的回傳）。
++ * - 結算參數：真 BattleUIBridge._settleRosterBattle → _writeBackBattle（組裝 lordWar／盟軍 settleAllyAidFromBattle），
++ *   最後真的 GameSession.recordBattle。
++ * - 守城入口：真 GameSession.pendingLordDefense、inviteAllyAid、takePendingAlly、withQaLordWar（塞戰事的純函式）。
++ * - 年終守城關卡：defense-battle.json 的 yearEndDefenseTierFor + encounters.json 的 battleKind=defense 關卡（同 LobbyScene._startLordDefense）。
++ *
++ * 假設（見回報）：戰前部署是固定策略；獎勵 API 用空殼（同既有測試）；存檔用記憶體存取。
++ */
++import { Faction } from '../../assets/scripts/core/config/Constants';
++import { BattleController } from '../../assets/scripts/battle/controllers/BattleController';
++import { GAME_CONFIG } from '../../assets/scripts/core/config/Constants';
++import { services } from '../../assets/scripts/core/managers/ServiceLoader';
++import { GameSession, InMemoryRosterStore } from '../../assets/scripts/core/managers/GameSession';
++import { createGeneral, loadEnemyScale, loadEncounter } from '../../assets/scripts/battle/views/BattleSceneLoader';
++import { EMPTY_AI_ADAPTIVE_STREAK } from '../../assets/scripts/core/systems/AiAdaptiveDifficulty';
++import { withQaLordWar } from '../../assets/scripts/core/systems/LordWarDefense';
++import { yearEndDefenseTierFor, parseYearEndDefenseConfig } from '../../assets/scripts/core/systems/YearEndDefense';
++import { backfillWorldCities } from '../../assets/scripts/core/world/WorldLordSeason';
++import { homeCityId, setWorldTableOnForTest } from '../../assets/scripts/core/world/CityStartOwners';
++import { setV66Switch } from '../../assets/scripts/core/systems/V66Switches';
++import { TroopType } from '../../assets/scripts/shared/CommonEnums';
++import { buildAllyAidAllies } from '../../assets/scripts/core/systems/diplomacy/AllyAidWorld';
++import { buildAllyAidRequestRows } from '../../assets/scripts/core/systems/diplomacy/AllyAidRequestPanel';
++import { loadAllyAidFlowTuning } from '../../assets/scripts/core/systems/diplomacy/AllyAidFlow';
++import type { AllyAidTuning } from '../../assets/scripts/core/systems/AllyAidDecision';
++import { buildRivalOfficerSetup } from '../../assets/scripts/core/systems/RivalOfficerSetup';
++import { rivalRulerIds } from '../../assets/scripts/core/systems/FallenOfficerMarket';
++import allyAidTuningData from '../../assets/resources/data/world-stage/ally-aid-tuning.json';
++import * as fs from 'fs';
++import * as path from 'path';
++
++const ROOT = path.join(__dirname, '..', '..');
++const MAX_TURNS = 60;
++const PLAYER_GENERAL_ID = 'zhang-fei';
++const TROOPS = [TroopType.Infantry, TroopType.Cavalry, TroopType.Shield, TroopType.Archer, TroopType.Pikeman];
++
++function arg(name: string, fallback: string): string {
++    const i = process.argv.indexOf(`--${name}`);
++    return i >= 0 && process.argv[i + 1] !== undefined ? process.argv[i + 1] : fallback;
++}
++
++/** 種子 PRNG（mulberry32）：同一種子同一序列 */
++function mulberry32(seed: number): () => number {
++    let a = seed >>> 0;
++    return () => {
++        a = (a + 0x6d2b79f5) >>> 0;
++        let t = a;
++        t = Math.imul(t ^ (t >>> 15), t | 1);
++        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
++        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
++    };
++}
++
++async function main(): Promise<void> {
++    const seed = Number(arg('seed', '1'));
++    const withAlly = arg('ally', '0') === '1';
++    const difficulty = arg('difficulty', 'normal') as 'normal';
++    const rng = mulberry32(seed);
++    const out: Record<string, unknown> = { seed, ally: withAlly, difficulty, error: null };
++
++    services().initialize();
++    const session = services().session as GameSession & Record<string, any>;
++    // 記憶體存檔（同 BattleClaimDurable 測試）
++    const disk: unknown[] = [];
++    session.setRosterStore(new InMemoryRosterStore([]));
++    session.setSaveService({ load: async () => (disk.length ? disk[disk.length - 1] : null), save: async (snap: unknown) => { disk.push(JSON.parse(JSON.stringify(snap))); }, lastLoadRecoveredFromBackup: () => false });
++    session.setRewardApi({ cmd: async () => ({ ok: true, result: {} }) } as never);
++    session.setRandomSource(rng);
++    // 諸侯名冊（同 LobbyScene._setupRivalOfficers 與 BeautyShowContest 測試）：沒有名冊就沒有可派武將（盟軍 no_general）
++    const dataDir = path.join(ROOT, 'assets', 'resources', 'data');
++    const readData = (name: string): any => JSON.parse(fs.readFileSync(path.join(dataDir, name), 'utf8'));
++    const rostersCfg = readData('rival-rosters.json');
++    const rosterSetup = buildRivalOfficerSetup({
++        rosters: rostersCfg, generals: readData('generals.json'), troops: readData('troops.json'),
++        difficultyTable: readData('ai-difficulty.json'), playerOwnedIds: new Set<string>(),
++    });
++    session.setRivalOfficerContext(rosterSetup.rosters, rosterSetup.context, rivalRulerIds(rostersCfg));
++
++    // 守城戰開關：天下大地圖＋丟城規則打開；塞一筆曹魏打玩家城的戰事（同 LobbyScene 的 qaLordWar 路徑，但不走 URL）
++    setWorldTableOnForTest(true);
++    setV66Switch('siegeCityFall', true);
++    const cities = session._worldSave.worldCities ?? backfillWorldCities(session.playerHallMapSeat, session._rivals.nations);
++    const season = session.gameTime.totalSeasonsElapsed;
++    session._worldSave = withQaLordWar(session._worldSave, cities, homeCityId(session.playerHallMapSeat), season);
++    const war = session.pendingLordDefense() as { warId: string; cityId: string; nationId: string; nationName: string; generalId: string } | null;
++    if (!war) throw new Error('pendingLordDefense 沒有守城戰');
++    out.warId = war.warId;
++    out.enemyNation = war.nationId;
++
++    // 盟軍：真的邀請（不重試超過 20 次；每次邀請都記事件，冷卻要到開戰 takePendingAlly 才寫）
++    let inviteStatus = 'skipped';
++    if (withAlly) {
++        // 預設世界沒有盟友（inviteAllyAid 會回 none）：把前兩個非敵國、未滅亡的勢力標為盟友（同 AllyAidWorld 的篩選條件）
++        const friends = (session._rivals.nations as Array<{ id: string; allied: boolean; fallen: boolean }>)
++            .filter((n) => n.id !== war.nationId && !n.fallen).slice(0, 2);
++        for (const n of friends) n.allied = true;
++        out.seededAllies = friends.map((n) => n.id);
++        // 診斷：與 inviteAllyAid 同一組輸入算出每位盟友的列（阻擋原因／答應機率）
++        const diagAllies = buildAllyAidAllies(session._rivals.nations, (id) => id, session.occupiedGeneralIds());
++        out.allyRows = buildAllyAidRequestRows(diagAllies, {
++            season: session.gameTime.totalSeasonsElapsed, cooldowns: session._allyAid.generalCooldowns,
++            aidTuning: allyAidTuningData as unknown as AllyAidTuning, flowTuning: loadAllyAidFlowTuning(),
++        }).map((r) => ({ id: r.nationId, status: r.status, block: r.blockKey ?? null, pct: r.chancePct }));
++        out.allyTroops = diagAllies.map((a) => [a.nationId, a.nation.troops, a.nation.relation]);
++        for (let i = 0; i < 20 && !session.pendingAlly; i++) {
++            const r = session.inviteAllyAid();
++            inviteStatus = r.status;
++            if (r.status === 'none') break;
++        }
++    }
++    out.inviteStatus = withAlly ? (session.pendingAlly ? 'accepted' : inviteStatus) : 'off';
++
++    // 關卡：年終守城三檔（同 LobbyScene._startLordDefense）
++    const defenseRaw = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/resources/data/defense-battle.json'), 'utf8'));
++    const tier = yearEndDefenseTierFor(session.gameTime.currentYear, parseYearEndDefenseConfig(defenseRaw));
++    const encounter: any = await loadEncounter(tier.encounterId);
++    if (!encounter) throw new Error(`讀不到守城關卡 ${tier.encounterId}`);
++    const enemyGeneralId = war.generalId;
++    out.encounterId = encounter.id;
++    out.enemyGeneralId = enemyGeneralId;
++
++    // 盟軍取走（真的 takePendingAlly：開戰才 commit 冷卻）
++    const ally = withAlly ? session.takePendingAlly(war.nationId) : null;
++    out.allyTaken = !!ally;
++
++    // 戰場：主將、敵將（同 AiPowerMatchFlow／BattleScene 的 loadEnemyScale＋createGeneral）
++    const pg = await createGeneral(PLAYER_GENERAL_ID, Faction.Player);
++    const scale = await loadEnemyScale(encounter.id, difficulty, EMPTY_AI_ADAPTIVE_STREAK, 0, enemyGeneralId);
++    const eg = await createGeneral(enemyGeneralId, Faction.Enemy, scale);
++    const ctrl = new BattleController();
++    ctrl.initBattle(pg, eg, undefined, encounter.weather, encounter.battleTactic, difficulty, scale?.difficulty.difficultyBonus ?? 0);
++    ctrl.configureSiegeDefender(Faction.Player);
++    ctrl.applyBasicTroopRules();
++    if (scale) ctrl.configureAiDifficulty(scale.difficulty);
++    if (ally) ctrl.configureAllyAid({ generalName: ally.generalName, troop: ally.troop as TroopType, ref: ally.ref });
++    ctrl.placeGeneralOnBoard(2, 2);
++
++    // 回合迴圈（真 BattleController 的回合函式）；部署策略：每路每回合試出一隊，deployTroop 回 null 就跳過
++    let result: string = 'ongoing';
++    let turns = 0;
++    let capped = false;
++    while (result === 'ongoing') {
++        if (turns >= MAX_TURNS) { capped = true; break; }
++        for (let lane = 0; lane < GAME_CONFIG.GRID_LANES; lane++) {
++            ctrl.deployTroop(TROOPS[(seed + turns + lane) % TROOPS.length], lane);
++        }
++        result = ctrl.resolvePlayerTurn();
++        if (result !== 'ongoing') break;
++        ctrl.resolveEnemyTurn();
++        result = ctrl.finalizeEnemyTurn();
++        turns += 1;
++    }
++    out.result = result;
++    out.turns = services().battle.getSnapshot().turn;
++    out.capped = capped;
++    out.playerLeft = Array.from(ctrl.state.units.values()).filter((u) => u.faction === Faction.Player && !u.isDead()).length;
++    out.enemyLeft = Array.from(ctrl.state.units.values()).filter((u) => u.faction === Faction.Enemy && !u.isDead()).length;
++    out.playerGeneralDead = pg.isDead();
++    out.enemyGeneralDead = eg.isDead();
++    out.ally = ally ? { ...ctrl.getAllyAidDebug(), report: ctrl.getAllyAidReport(), deadUnits: (ctrl as any).allyAidUnits.filter((u: any) => u.isDead()).length } : null;
++
++    // 結算：真 BattleUIBridge（ctx 同 BattleReplayWaitsSave 測試）→ 真 recordBattle（含 lordWar）
++    const { BattleUIBridge, createBattleSceneContext } = require('../../assets/scripts/battle/views/BattleUIBridge');
++    const ctx = createBattleSceneContext();
++    ctx.ctrl = ctrl; ctx.pg = pg; ctx.eg = eg; ctx.encounterId = encounter.id; ctx.lordWarId = war.warId;
++    ctx.resultPopup = { node: null };
++    const bridge = new BattleUIBridge(ctx, {});
++    const settleResult = result === 'player-win' || result === 'enemy-win' ? result : 'enemy-win';
++    bridge['_settleRosterBattle'](settleResult, undefined, false);
++    await bridge['_landing'];
++    out.settled = true;
++
++    // 結算後的天下狀態
++    const warAfter = session.peekLordWorldWar(war.warId);
++    out.warOutcome = warAfter?.outcome ?? null;
++    out.cityOwnerAfter = session._worldSave.worldCities?.[war.cityId]?.ownerId ?? null;
++    out.pendingAfter = session.pendingLordDefense()?.warId ?? null;
++    out.pendingAllyAfter = session.pendingAlly?.generalName ?? null;
++    out.allyHistoryLen = session._allyAid?.history?.length ?? null;
++    out.allyCooldowns = session._allyAid?.generalCooldowns ?? null;
++    out.allyLockAfter = session._allyAid?.lock ?? null;
++    out.allyHistoryKinds = (session._allyAid?.history ?? []).slice(-6).map((h: any) => JSON.stringify(h).slice(0, 120));
++
++    // 存讀一次：存檔快照要一致
++    // 比較用：鍵排序後序列化；savedAt 是存檔時間戳，不算資料差異
++    const canon = (v: unknown): string => JSON.stringify(v, (_k, x) => (x && typeof x === 'object' && !Array.isArray(x)
++        ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x));
++    const strip = (snap: Record<string, unknown>): Record<string, unknown> => { const { savedAt: _ignored, ...rest } = snap; return rest; };
++    const before = canon(strip(JSON.parse(JSON.stringify(session.createSnapshot()))));
++    await session.save();
++    await session.load();
++    const after = canon(strip(JSON.parse(JSON.stringify(session.createSnapshot()))));
++    out.saveRoundTripSame = before === after;
++    if (before !== after) {
++        const a = JSON.parse(before) as Record<string, unknown>;
++        const b = JSON.parse(after) as Record<string, unknown>;
++        out.saveDiffKeys = Object.keys({ ...a, ...b }).filter((k) => canon(a[k]) !== canon(b[k]));
++    }
++    out.pendingAfterLoad = session.pendingLordDefense()?.warId ?? null;
++    out.warOutcomeAfterLoad = session.peekLordWorldWar(war.warId)?.outcome ?? null;
++
++    console.log(`RESULT ${JSON.stringify(out)}`);
++}
++
++main().then(() => process.exit(0), (err) => {
++    console.log(`RESULT ${JSON.stringify({ error: String(err && (err as Error).stack || err) })}`);
++    process.exit(1);
++});
