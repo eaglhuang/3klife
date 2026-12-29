@@ -562,12 +562,16 @@ export class TurnFlowManager {
       autoPlay: this.bridge.isAutoPlayActive,
       battleEnded: ctrl.state?.battleEndAnnounced === true,
       advancing: c.isAdvancingTurn,
+      guideCardUp: this.bridge.isDefenseGuideUp === true,
     });
     if (visible === this._needDeployHintShown) return;
     this._needDeployHintShown = visible;
     c.deployRuntime?.setNeedDeployHintVisible?.(visible);
     if (visible) c.battleLogPanel?.append(services().i18n.t('ui.battle.end_turn.need_deploy'));
   }
+
+  /** 守城引導卡開合變了，重算常駐拖兵條（issue 5462） */
+  public syncNeedDeployHint(): void { this._syncNeedDeployHint(); }
 
   /** 結束回合前是否還有可做的事，決定第一次按下是否要二次確認（PROG-2-10878） */
   public hasPendingPlayerActions(): boolean {

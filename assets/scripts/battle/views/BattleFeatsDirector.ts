@@ -123,7 +123,7 @@ export class BattleFeatsDirector {
                 hasSkill: !!ctrl.getPlayerSeedTacticDescriptor?.(),
             });
             if (this.feats.length === 0) this.panel.hide();
-            else this.refresh(true);
+            else this.refresh(false); // 開戰收合，玩家點標籤才展開（issue 5462）；達成重畫不展開
         } catch (error) {
             UCUFLogger.warn(LogCategory.BATTLE, '[BattleFeats] 出題略過', error);
         }

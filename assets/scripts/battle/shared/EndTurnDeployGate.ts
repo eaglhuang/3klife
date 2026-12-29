@@ -33,8 +33,9 @@ export function endTurnNeedsDeploy<F>(units: Iterable<EndTurnUnitLike<F>>, playe
 export function needDeployHintVisible<F>(
     units: Iterable<EndTurnUnitLike<F>>,
     playerFaction: F,
-    state: { readonly autoPlay: boolean; readonly battleEnded: boolean; readonly advancing: boolean },
+    state: { readonly autoPlay: boolean; readonly battleEnded: boolean; readonly advancing: boolean; readonly guideCardUp?: boolean },
 ): boolean {
-    if (state.autoPlay || state.battleEnded || state.advancing) return false;
+    // 守城引導卡還在畫面上時讓位給卡片（issue 5462）；卡關掉後才常駐
+    if (state.autoPlay || state.battleEnded || state.advancing || state.guideCardUp === true) return false;
     return endTurnNeedsDeploy(units, playerFaction);
 }

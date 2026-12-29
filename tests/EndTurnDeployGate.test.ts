@@ -74,8 +74,8 @@ export function createEndTurnDeployGateSuite(): TestSuite {
         assert.contains(src, 'needDeployHintVisible(units ? units.values() : [], Faction.Player');
         assert.contains(src, 'c.deployRuntime?.setNeedDeployHintVisible?.(visible);');
         assert.contains(src, "if (visible) c.battleLogPanel?.append(services().i18n.t('ui.battle.end_turn.need_deploy'));");
-        // 接線點：onEndTurn 被擋、onEndTurn 推進開始、finalizeAdvance、onPlayerDeployed、武將出陣（doDeployRaycast）、規劃階段開始（onPlanningStart）各一次
-        assert.equals(6, src.split('this._syncNeedDeployHint();').length - 1);
+        // 接線點：onEndTurn 被擋、onEndTurn 推進開始、finalizeAdvance、onPlayerDeployed、武將出陣（doDeployRaycast）、規劃階段開始（onPlanningStart）各一次；守城引導卡開合變化（syncNeedDeployHint，issue 5462）一次
+        assert.equals(7, src.split('this._syncNeedDeployHint();').length - 1);
         // 被擋分支（閃卡之後、return 之前）必須同步常駐提示，否則全滅後第一次按結束回合不會更新提示
         const flashAt = src.indexOf('c.battleScenePanel?.flashTroopCards?.();');
         const returnAt = src.indexOf('return;', flashAt);

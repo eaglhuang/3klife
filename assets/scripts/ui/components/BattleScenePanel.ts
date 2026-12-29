@@ -95,6 +95,8 @@ export class BattleScenePanel extends Component {
     private _guideFallbackRect: CoachRect | null = null;
     /** 教學浮窗是否展開中（縮成頁籤或收起不算）；變動時通知 BattleUIBridge 排隊橫幅 */
     private _tutorialCardOpen = false;
+    /** 是否已回報過至少一次開合（第一次即使關著也要發事件） */
+    private _tutorialCardReported = false;
     /** 教學浮窗擺放資料（data/battle-coach-placement.json）；載入前／失敗時用內建預設 */
     private _coachConfig: CoachPlacementConfig = DEFAULT_COACH_PLACEMENT;
     private _coachConfigLoad: Promise<void> | null = null;
@@ -117,8 +119,10 @@ export class BattleScenePanel extends Component {
     }
 
     private _setTutorialCardOpen(open: boolean): void {
-        if (this._tutorialCardOpen === open) return;
+        // 第一次排版一定回報（就算是關著）：守城引導卡「從未開」時，BattleUIBridge 才知道可以放行拖兵條與進場 toast（issue 5462）
+        if (this._tutorialCardOpen === open && this._tutorialCardReported) return;
         this._tutorialCardOpen = open;
+        this._tutorialCardReported = true;
         services().event.emit('first-battle-guide-open', open);
     }
 
@@ -138,8 +142,8 @@ export class BattleScenePanel extends Component {
             this._guideMount = this._guideHost.showScreen('battle-operation-guide-screen');
         }
         try { await Promise.all([this._guideMount, this._loadCoachConfig()]); }
-        catch (error) { UCUFLogger.error(LogCategory.UI, '首戰操作提示載入失敗', error); return; }
-        if (!this.isValid || !this._guideHost.node?.isValid) return;
+        catch (error) { UCUFLogger.error(LogCategory.UI, '首戰操作提示載入失敗', error); services().event.emit('first-battle-guide-open', false); return; }
+        if (!this.isValid || !this._guideHost.node?.isValid) { services().event.emit('first-battle-guide-open', false); return; }
         const current = this._guideHint;
         this._guideHost.node.active = !!current;
         if (!current) return;

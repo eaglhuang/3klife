@@ -789,12 +789,21 @@ export class BattleScene extends Component {
       // 年終守城玩家引導（PROG-2-10019）：進場提示＋部署階段橫幅；未部署的開戰閘門在 TurnFlowManager／BattleUIBridge
       if (!battleParams.tutorial && this.ctrl?.state.siegeDefender === Faction.Player) {
         const lookup = withDefenseGuideFallback((key, ...args) => services().i18n.t(key, ...args));
-        this.deployRuntime?.showToast(lookup('ui.battle.defense.entry', String(this.ctrl.defenseBattle.turnLimit)), 5);
         // 保底兵（PROG-2-10023）：沒卡或糧草不足以部署任何兵種時發一張步兵卡，閘門才不會卡死
         if (this.ctrl.grantDefenseGuardInfantry()) {
           this.deployRuntime?.showToast(lookup('ui.battle.defense.guard_granted', services().i18n.t('ui.general.aptitude.troop_infantry')), 5);
           this.battleScenePanel?.setGuardTicket?.(TroopType.Infantry); // 能用券的卡面加「保」小標（PROG-2-10041）
           this.guardTicketHeld = true;
+        }
+        // 進場 toast（ui.battle.defense.entry）：有引導卡面板時先壓著，等卡實際關掉（或建立失敗回報關著）才補出一次（issue 5462）；無面板照舊立即出
+        const entryText = lookup('ui.battle.defense.entry', String(this.ctrl.defenseBattle.turnLimit));
+        const guideOnPanel = !!(this.battleUIBridge && this.battleScenePanel);
+        if (this.battleUIBridge && guideOnPanel) {
+          this.battleUIBridge.onGuideCardChanged = () => this.turnFlowManager?.syncNeedDeployHint();
+          this.battleUIBridge.markDefenseGuideArmed();
+          this.battleUIBridge.armDefenseEntryToast(entryText, 5);
+        } else {
+          this.deployRuntime?.showToast(entryText, 5);
         }
         this.defenseGuide = new DefenseDeployGuide(services().event, lookup, hint => services().event.emit('first-battle-guide', hint), 0);
       }
@@ -946,6 +955,7 @@ export class BattleScene extends Component {
     this.sceneContext.isDuelPanelActive = false;
     this.skillTargetingFlow?.cancelPendingSkillTargeting(false);
     this.battleUIBridge?.unsubscribeEvents();
+    this.battleUIBridge?.cancelDefenseEntryToast();
     this.defenseGuide?.dispose();
     this.defenseGuide = null;
     this.enemyIntentView?.dispose();

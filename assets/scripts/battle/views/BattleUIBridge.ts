@@ -398,6 +398,16 @@ export class BattleUIBridge {
   private _foodEmptyLogged = false;
   /** 教學浮窗與敵軍來襲橫幅排隊狀態（同畫面一次只一個提示，教學優先） */
   private _laneBannerQueue: LaneBannerQueueState = INITIAL_LANE_BANNER_QUEUE;
+  /** 守城引導卡（issue 5462）：是否已建立、目前是否展開；開合變化時通知回合流程重算拖兵條 */
+  private _defenseGuideArmed = false;
+  /** 收到第一次開合回報（面板排版完成）才算定案；定案前卡還在建立中 */
+  private _defenseGuideSettled = false;
+  private _defenseGuideUp = false;
+  public onGuideCardChanged: (() => void) | null = null;
+  /** 守城進場 toast（issue 5462）：引導卡在畫面上時先壓著，卡關掉後補出一次；一場只出一次 */
+  private _defenseEntryPending: { text: string; duration: number } | null = null;
+  private _defenseEntryDone = false;
+  private _defenseEntryCancelled = false;
   /** 推薦戰法檢核（PROG-2-1763）：每個關卡只查一次；缺口帶進軍師 HUD 的對策缺口欄 */
   private _loadoutCheckedFor: string | null = null;
   private _loadoutGaps: string[] = [];
@@ -798,7 +808,7 @@ export class BattleUIBridge {
       svc.event.on(EVENT_NAMES.ShowToast,               this._onShowToast.bind(this)),
       // 大廳那條 SHOW_TOAST 在戰場沒有人接：轉到戰場的提示條，否則「接著打上一場」「守軍被圍」等看不到
       svc.event.on('SHOW_TOAST',                        (e: { message?: string; duration?: number }) => this._onShowToast({ text: e?.message ?? '', duration: e?.duration, surviveOverlay: true })),
-      svc.event.on('first-battle-guide-open',           (open: boolean) => this._onTutorialCardOpen(!!open)),
+      svc.event.on('first-battle-guide-open',           (open: boolean) => { this._onGuideCardOpenEvent(!!open); this._onTutorialCardOpen(!!open); }),
       // 工兵攻城（PROG-2-1868）：堡壘血量原本只在除錯面板看得到，受損時寫進戰報
       svc.event.on(EVENT_NAMES.FortressDamaged,         this._onFortressDamaged.bind(this)),
       // Buff/Debuff 飄字（主戰場UI規格書 §3.2，PROG-2-1869）
@@ -2506,6 +2516,7 @@ export class BattleUIBridge {
    * 以前這裡立刻清空演出佇列，最後一擊玩家看不到。玩家撤退、極速決戰／略過（cause 'auto'）照舊立即結算。
    */
   private _onBattleEnded(data: { result: string; retreated?: boolean; timeUp?: boolean; cause?: string; timeUpVerdict?: TimeUpVerdict }): void {
+    this._defenseEntryPending = null; // 戰鬥結束後引導卡才關，不補進場 toast（issue 5462）
     this._hideTileBuffInfo();
     if (!this.duelCapture) {
       const c = this.ctx;
@@ -3640,6 +3651,49 @@ export class BattleUIBridge {
       return;
     }
     this.ctx.deployRuntime?.showToast(data.text, data.duration, data.surviveOverlay ? { surviveOverlay: true } : undefined);
+  }
+
+  /** 守城引導卡建立時呼叫（issue 5462）：建立中先讓位；實際開合回報到了才定案（開了就一直讓，關了才放行） */
+  public markDefenseGuideArmed(): void {
+    this._defenseGuideArmed = true;
+    this._defenseGuideSettled = false;
+    this._defenseGuideUp = false;
+    this.onGuideCardChanged?.();
+  }
+
+  /** 守城引導卡是否還在畫面上（含建立中）；非守城戰一律 false */
+  public get isDefenseGuideUp(): boolean {
+    if (this._defenseGuideArmed !== true) return false;
+    return this._defenseGuideSettled !== true || this._defenseGuideUp === true;
+  }
+
+  private _onGuideCardOpenEvent(open: boolean): void {
+    if (this._defenseGuideArmed !== true) return;
+    this._defenseGuideSettled = true;
+    this._defenseGuideUp = open;
+    this.onGuideCardChanged?.();
+    if (!open) this._flushDefenseEntryToast();
+  }
+
+  /** 守城進場 toast 改為等引導卡關掉再出（issue 5462）；呼叫端已確認有引導卡 */
+  public armDefenseEntryToast(text: string, duration: number): void {
+    if (this._defenseEntryDone || this._defenseEntryCancelled) return;
+    this._defenseEntryPending = { text, duration };
+  }
+
+  /** 戰場拆台（dispose）前呼叫：之後的卡片關閉不再補出進場 toast */
+  public cancelDefenseEntryToast(): void {
+    this._defenseEntryCancelled = true;
+    this._defenseEntryPending = null;
+  }
+
+  private _flushDefenseEntryToast(): void {
+    const pending = this._defenseEntryPending;
+    if (!pending) return;
+    this._defenseEntryPending = null;
+    if (this._defenseEntryDone || this._defenseEntryCancelled || this.ctx.ctrl?.state?.battleEndAnnounced === true) return;
+    this._defenseEntryDone = true;
+    this.ctx.deployRuntime?.showToast(pending.text, pending.duration);
   }
 
   private _onTutorialCardOpen(open: boolean): void {

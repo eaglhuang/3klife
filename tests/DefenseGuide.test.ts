@@ -132,7 +132,8 @@ export function createDefenseGuideSuite(): TestSuite {
         assert.isTrue(turn.includes("blockIfDefenseUndeployed?.('end_turn')"));
         assert.isFalse(bridge.includes("blockIfDefenseUndeployed('auto')"), '自動代打不可再被閘門擋');
         assert.isTrue(bridge.includes('this.autoPlay.active);'), '閘門讀取自動代打狀態');
-        assert.isTrue(scene.includes('new DefenseDeployGuide(') && scene.includes("'ui.battle.defense.entry'"));
+        assert.isTrue(scene.includes('new DefenseDeployGuide(') && scene.includes('markDefenseGuideArmed()'), '引導卡建立後掛起拖兵條讓位（issue 5462）');
+        assert.isTrue(scene.includes("'ui.battle.defense.entry'") && scene.includes('armDefenseEntryToast('), '進場 toast 原 key 保留，有引導卡時延後到卡關掉（issue 5462）');
         assert.isTrue(scene.includes('grantDefenseGuardInfantry()') && scene.includes("'ui.battle.defense.guard_granted'"));
     });
 
