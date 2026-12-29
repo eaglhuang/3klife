@@ -1,5 +1,5 @@
 diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
-index 042268940..ada9c9afd 100644
+index 042268940..5e19ebb6a 100644
 --- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
 +++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
 @@ -1478,5 +1478,11 @@ export class LifeProtoScene extends Component {
@@ -11,7 +11,7 @@ index 042268940..ada9c9afd 100644
 +            || !!this.social?.isPanelOpen() || panels.some((n) => this.node.getChildByName(n)?.active === true);
 +    }
 +
-+    /** 大街返回鈕專用的完整清單：暫停清單（anyOverlayOpen）＋ 4 項（商店入口、大街事件、名片、心境面板）。節慶／天氣／自動離街等暫停處不要用這個 */
++    /** 大街返回鈕專用的完整清單：暫停清單（anyOverlayOpen）＋ 4 項（進店卡、每日街頭事件、導覽卡、信箱）。節慶／天氣／自動離街等暫停處不要用這個 */
 +    private backOverlayOpen(): boolean {
 +        return this.anyOverlayOpen() || this.mindPanelOpen()
 +            || ['ShopEntry', 'LifeStreetEventPanel', HOWTO_CARD_NODE].some((n) => this.node.getChildByName(n)?.active === true);
