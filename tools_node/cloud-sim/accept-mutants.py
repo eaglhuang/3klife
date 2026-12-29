@@ -1,6 +1,7 @@
 # 驗收自查：故意弄壞遊戲一處，accept.sh 必須回非 0。在丟棄用的工作樹根目錄執行，跑完用 git checkout -- assets 還原。
-# 用法：python3 -I tools_node/cloud-sim/accept-mutants.py fame|throw|hole|act
+# 用法：python3 -I tools_node/cloud-sim/accept-mutants.py fame|throw|hole|act|noload|noyear|diplo|diplohang|maphang
 #       SEEDS=2 CONFIGS=off sh tools_node/cloud-sim/accept.sh . <新的輸出目錄>
+# noload／noyear 只有對應的那道檢查抓得到；diplo、diplohang 只弄壞外交打法走得到的地方
 import sys,re
 p='assets/scripts/core/managers/GameSession.ts'
 s=open(p,encoding='utf-8').read()
@@ -17,4 +18,16 @@ if m=='hole':   # 讀檔弄丟「鍵名以 at 結尾」的欄位
 if m=='act':    # 第 3 年夏「打探」拋錯
     a=re.search(r"\n    (public )?scoutCity\([^\n]*\{\n",s); assert a
     s=s[:a.end()]+"        if (this.gameTime.currentYear === 3 && this.gameTime.currentSeason === 2) throw new Error('MUTANT-ACT');\n"+s[a.end():]
+HANG = "await new Promise(() => {});"
+if m=='noload':   # 讀檔其實套用了，但回報沒讀到
+    rep("            resumeBackgroundSave();\n","            resumeBackgroundSave();\n            return false;\n")
+if m=='maphang':  # 第 3 年夏換季永遠不回來
+    rep("if (this.isAcademyActive) throw new AcademyFrozenError();","if (this.gameTime.currentYear === 3 && this.gameTime.currentSeason === 2) " + HANG + "\n        if (this.isAcademyActive) throw new AcademyFrozenError();")
 open(p,'w',encoding='utf-8').write(s)
+def other(path, a, b):
+    t=open(path,encoding='utf-8').read(); assert t.count(a)==1,(a,t.count(a))
+    open(path,'w',encoding='utf-8').write(t.replace(a,b))
+if m=='noyear':   # 年份永遠不前進（季照走）
+    other('assets/scripts/core/systems/GameClock.ts', "currentYear: yearEnded ? previous.currentYear + 1 : previous.currentYear,", "currentYear: previous.currentYear,")
+if m in ('diplo','diplohang'):   # 送禮拋錯／不回來
+    other('assets/scripts/ui/core/RivalDiplomacyController.ts', "public async gift(): Promise<void> {\n", "public async gift(): Promise<void> {\n        " + ("throw new Error('MUTANT-DIPLO');" if m=='diplo' else HANG) + "\n")

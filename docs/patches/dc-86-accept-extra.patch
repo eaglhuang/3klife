@@ -1,0 +1,127 @@
+diff --git a/tools_node/cloud-sim/accept.sh b/tools_node/cloud-sim/accept.sh
+index c9a4034e..c2c9c635 100644
+--- a/tools_node/cloud-sim/accept.sh
++++ b/tools_node/cloud-sim/accept.sh
+@@ -5,6 +5,8 @@
+ # 環境變數：JOBS（同時跑幾局，預設 min(4, 核心數)）、SEEDS、YEARS、CONFIGS（"off on"）。
+ # 耗時（4 核、JOBS=4）：見輸出的總表；全開每局約 8～10 分、全關約 4 分，40 局約 1～1.5 小時。
+ # 全開時種子 4、9、14、19 跑舊流程（第一年新流程關）。
++# 加跑（全開，結果另列一段、不併進主結論）：diplo＝外交打法、map＝大地圖來攻，各種子 1、2。
++#   EXTRA="diplo map"、EXTRA_SEEDS="1 2"；EXTRA=" " 不加跑；MAIN=0 只跑加跑。任一段紅，結束碼就非 0。
+ #
+ # v66 開關清單（全開組態用；一行一個。程式裡出現、清單沒有的開關會列在總表）
+ FLAG_LIST='
+@@ -74,17 +76,25 @@ CORES=$(nproc); [ "$CORES" -gt 4 ] && CORES=4
+ JOBS=${JOBS:-$CORES}
+ export WT OUT YEARS="${YEARS:-10}" FLAGS_LINE="$(echo $FLAG_LIST)"
+ START=$(date +%s)
+-for c in ${CONFIGS:-off on}; do for s in ${SEEDS:-$(seq 1 20)}; do echo "$c $s"; done; done |
++MAIN_CONFIGS=${CONFIGS:-off on}; [ "${MAIN:-1}" = 0 ] && MAIN_CONFIGS=" "
++MAIN_SEEDS=${SEEDS:-$(seq -s ' ' 1 20)}; EXTRA=${EXTRA:-diplo map}; EXTRA_SEEDS=${EXTRA_SEEDS:-1 2}
++# 打錯字的組態會被當成全開跑，先擋
++for c in $MAIN_CONFIGS; do case $c in off|on) ;; *) echo "CONFIGS 只能是 off、on：$c" >&2; exit 2;; esac; done
++for c in $EXTRA; do case $c in diplo|map) ;; *) echo "EXTRA 只能是 diplo、map：$c" >&2; exit 2;; esac; done
++{ for c in $MAIN_CONFIGS; do for s in $MAIN_SEEDS; do echo "$c $s"; done; done
++  for c in $EXTRA; do for s in $EXTRA_SEEDS; do echo "$c $s"; done; done; } |
+ xargs -r -P "$JOBS" -n 2 sh -c '
+ c=$0; s=$1; f="$OUT/$c-$s.json"
+ [ -s "$f" ] && { echo "$c 種子$s 已完成，略過"; exit 0; }
+ flags=1; [ "$c" = off ] && flags=0
+-fy=1; [ $((s % 5)) = 4 ] && [ "$c" = on ] && fy=0
++fy=1; [ $((s % 5)) = 4 ] && [ "$c" != off ] && fy=0
++diplo=0; [ "$c" = diplo ] && diplo=1
++map=0; [ "$c" = map ] && map=1
+ t=$(date +%s); cd "$WT" || exit 0
+-TS_NODE_PROJECT=tsconfig.test.json TEN_FLAG_LIST="$FLAGS_LINE" TEN_FLAGS=$flags TEN_FY=$fy TEN_YEARS=$YEARS TEN_SEED=$s TEN_OUT="$f.tmp" timeout 2400 node -r ts-node/register/transpile-only -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js tools_node/cloud-sim/all-flags-driver.ts > "$OUT/$c-$s.log" 2>&1
++TS_NODE_PROJECT=tsconfig.test.json TEN_FLAG_LIST="$FLAGS_LINE" TEN_FLAGS=$flags TEN_FY=$fy TEN_DIPLO=$diplo TEN_MAP=$map TEN_REL= TEN_YEARS=$YEARS TEN_SEED=$s TEN_OUT="$f.tmp" timeout 2400 node -r ts-node/register/transpile-only -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js tools_node/cloud-sim/all-flags-driver.ts > "$OUT/$c-$s.log" 2>&1
+ rc=$?
+ [ $rc = 0 ] && [ -s "$f.tmp" ] && mv "$f.tmp" "$f"
+ echo $(($(date +%s)-t)) > "$OUT/$c-$s.secs"
+ echo "$c 種子$s rc=$rc $(($(date +%s)-t))秒"'
+ echo $(( $(date +%s) - START + $(cat "$OUT/wall" 2>/dev/null || echo 0) )) > "$OUT/wall"
+-node "$HERE/summarize.js" "$OUT" "$WT" "$JOBS" "${CONFIGS:-off on}" "${SEEDS:-$(seq -s ' ' 1 20)}" "$FLAGS_LINE" "$IGNORE"
++node "$HERE/summarize.js" "$OUT" "$WT" "$JOBS" "$MAIN_CONFIGS" "$MAIN_SEEDS" "$FLAGS_LINE" "$IGNORE" "$EXTRA" "$EXTRA_SEEDS"
+diff --git a/tools_node/cloud-sim/all-flags-driver.ts b/tools_node/cloud-sim/all-flags-driver.ts
+index 50babe7e..5945decb 100644
+--- a/tools_node/cloud-sim/all-flags-driver.ts
++++ b/tools_node/cloud-sim/all-flags-driver.ts
+@@ -795,7 +795,7 @@ export async function playTenYears(): Promise<any> {
+             const year = session.gameTime.currentYear;
+             const errorsBefore = errors.length;
+             let timer: any;
+-            stuck = await Promise.race([playSeason(), new Promise<string>((r) => { timer = setTimeout(() => r(`Y${year} 單季超過 90 秒沒有回應`), 90000); })]) as any;
++            stuck = await Promise.race([playSeason(), new Promise<string>((r) => { timer = setTimeout(() => r(`${where} 單季超過 90 秒沒有回應`), 90000); })]) as any;
+             clearTimeout(timer);
+             for (const b of seasons[seasons.length - 1]?.blocked ?? []) if (crashLike.test(b)) errors.push(`例外[動作] ${b}`);
+             if (session.gameTime.currentYear !== year) {
+diff --git a/tools_node/cloud-sim/summarize.js b/tools_node/cloud-sim/summarize.js
+index fe934421..63f9ddc3 100644
+--- a/tools_node/cloud-sim/summarize.js
++++ b/tools_node/cloud-sim/summarize.js
+@@ -1,17 +1,24 @@
+ // 十年驗收總表：讀 accept.sh 的每局結果，寫 summary.md，回傳結束碼（0 沒問題、1 有問題、2 缺結果）
+ const fs = require('fs'), path = require('path');
+-const [out, wt, jobs, configs, seeds, flags, ignore] = process.argv.slice(2);
++const [out, wt, jobs, configs, seeds, flags, ignore, extraConfigs = '', extraSeeds = ''] = process.argv.slice(2);
+ const read = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
+ const secs = (k) => Number((() => { try { return fs.readFileSync(path.join(out, k + '.secs'), 'utf8'); } catch { return 0; } })());
+ const kinds = [['卡死', /^卡死/], ['例外', /例外|^推進|^warn |^practice /], ['NaN／∞', /NaN/], ['負數／數量異常', /負數|資源異常|數量異常|OUT_OF/i], ['重複', /重複/], ['消失', /消失/], ['存讀差異', /存讀差異/]];
++const NAMES = { off: '全關', on: '全開', diplo: '全開＋外交打法', map: '全開＋大地圖' };
++// 主驗收與加跑分開統計
++const check = (configs, seeds) => {
+ const rows = [], classes = new Map(); let missing = 0, bad = 0;
+ for (const c of configs.split(/\s+/).filter(Boolean)) for (const s of seeds.split(/\s+/).filter(Boolean)) {
+     const key = `${c}-${s}`, r = read(path.join(out, key + '.json'));
+-    if (!r) { missing++; rows.push(`| ${c === 'on' ? '全開' : '全關'} | ${s} | **沒有結果**（見 ${key}.log） | | | |`); continue; }
++    if (!r) { missing++; rows.push(`| ${NAMES[c]} | ${s} | **沒有結果**（見 ${key}.log） | | | |`); continue; }
+     const errs = [...(r.stuck ? [`卡死 ${String(r.stuck).split('\n').slice(0, 3).join(' ')}`] : []), ...r.errors];
+     if (!r.stuck && r.seasons.length < Number(process.env.YEARS || 10) * 4) errs.push(`卡死 只走了 ${r.seasons.length} 季`);
+     const years = Number(process.env.YEARS || 10);
+     if (!r.stuck && (r.saveChecks || []).length < years) errs.push(`存讀差異 只做了 ${(r.saveChecks || []).length}／${years} 年的往返檢查`);
++    // 指定的模式沒有真的生效，等於沒驗
++    if (r.flags !== (c !== 'off')) errs.push(`其他 開關組態不符：要 ${NAMES[c]}`);
++    if (c === 'diplo' && !r.did?.['外交打法補黃金']) errs.push('其他 外交打法沒有生效');
++    if (c === 'map' && !r.map?.on) errs.push('其他 大地圖模式沒有生效');
+     const count = {};
+     for (const e of errs) {
+         const k = (kinds.find(([, re]) => re.test(e)) || ['其他'])[0];
+@@ -22,8 +29,11 @@ for (const c of configs.split(/\s+/).filter(Boolean)) for (const s of seeds.spli
+     }
+     if (errs.length) bad++;
+     const m = (r.measures || []).filter((x) => x.year === Number(process.env.YEARS || 10))[0];
+-    rows.push(`| ${c === 'on' ? '全開' : '全關'} | ${s} | ${r.seasons.length} | ${Object.entries(count).map(([k, n]) => `${k} ${n}`).join('、') || '—'} | ${m ? `${Math.round(m.bytes / 1000)}／${Math.round(m.gzip / 1000)}` : '—'} | ${secs(key)} |`);
++    rows.push(`| ${NAMES[c]} | ${s} | ${r.seasons.length} | ${Object.entries(count).map(([k, n]) => `${k} ${n}`).join('、') || '—'} | ${m ? `${Math.round(m.bytes / 1000)}／${Math.round(m.gzip / 1000)}` : '—'} | ${secs(key)} |`);
+ }
++return { rows, classes, missing, bad };
++};
++const main = check(configs, seeds), extra2 = check(extraConfigs, extraSeeds);
+ // 清單外的開關：新版本多了網址開關時提醒
+ const found = new Set();
+ const scan = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+@@ -38,14 +48,21 @@ const known = new Set(`${flags} ${ignore}`.split(/\s+/));
+ const extra = [...found].filter((n) => !known.has(n)).sort();
+ const sha = fs.readFileSync(path.join(out, 'sha'), 'utf8').trim();
+ const wall = Number(fs.readFileSync(path.join(out, 'wall'), 'utf8'));
+-const code = missing || !rows.length ? 2 : bad ? 1 : 0;
++const missing = main.missing + extra2.missing, bad = main.bad + extra2.bad;
++// 主驗收一局都沒跑只有明講 MAIN=0 才放行
++const code = missing || (!main.rows.length && (process.env.MAIN !== '0' || !extra2.rows.length)) ? 2 : bad ? 1 : 0;
++const verdict = (r) => r.missing ? `${r.missing} 局沒有結果` : r.bad ? `${r.bad} 局有問題` : r.rows.length ? '通過' : '沒有跑';
++const section = (title, r) => [
++    `# ${title}：**${verdict(r)}**（${r.rows.length} 局）`, '',
++    '## 錯誤分類', '', ...(r.classes.size ? ['| 次數 | 局數 | 例 |', '|---|---|---|', ...[...r.classes.values()].sort((a, b) => b.games.size - a.games.size).slice(0, 15).map((x) => `| ${x.n} | ${x.games.size}（${[...x.games].slice(0, 4).join(' ')}） | ${x.sample.replace(/\|/g, '/').replace(/\n/g, ' ')} |`)] : ['無']),
++    ...(r.classes.size > 15 ? [`另有 ${r.classes.size - 15} 類，見各局 json 的 errors。`] : []), '',
++    '## 各局', '', '| 組態 | 種子 | 季數 | 問題 | 第10年存檔 KB（原／壓縮） | 秒 |', '|---|---|---|---|---|---|', ...r.rows, ''];
+ const text = [
+     `# 十年驗收總表：${sha}`, '',
+-    `結果：**${code === 0 ? '通過' : code === 1 ? `${bad} 局有問題` : missing ? `${missing} 局沒有結果` : '一局都沒有跑'}**（結束碼 ${code}）。共 ${rows.length} 局，同時 ${jobs} 局，累計耗時 ${Math.round(wall / 60)} 分鐘。`,
++    `結果：主驗收 **${verdict(main)}**；加跑 **${verdict(extra2)}**（結束碼 ${code}）。共 ${main.rows.length}＋${extra2.rows.length} 局，同時 ${jobs} 局，累計耗時 ${Math.round(wall / 60)} 分鐘。`,
+     `清單外的開關：${extra.join('、') || '無'}`, '',
+-    '## 錯誤分類', '', ...(classes.size ? ['| 次數 | 局數 | 例 |', '|---|---|---|', ...[...classes.values()].sort((a, b) => b.games.size - a.games.size).slice(0, 15).map((x) => `| ${x.n} | ${x.games.size}（${[...x.games].slice(0, 4).join(' ')}） | ${x.sample.replace(/\|/g, '/').replace(/\n/g, ' ')} |`)] : ['無']),
+-    ...(classes.size > 15 ? [`另有 ${classes.size - 15} 類，見各局 json 的 errors。`] : []), '',
+-    '## 各局', '', '| 組態 | 種子 | 季數 | 問題 | 第10年存檔 KB（原／壓縮） | 秒 |', '|---|---|---|---|---|---|', ...rows, '',
++    ...section('主驗收', main),
++    ...section('加跑（外交打法、大地圖；不併進主結論）', extra2),
+     '檢查範圍：卡死、例外、NaN、負數、武將／城重複或消失、背包數量、坐騎重複或消失、每年存讀往返（含重開）。同名卡讀檔自動升星按規則算過才比（已知差異）。裝備等可消耗物品的「消失」不檢查。畫面與戰場是替身，確認窗由腳本按。',
+ ].join('\n');
+ fs.writeFileSync(path.join(out, 'summary.md'), text + '\n');
