@@ -36,7 +36,18 @@
 | 任務結算 | quest:{id}:settle | QuestCommands.ts:225-232 | ② instance.result | 不會 |
 | 年度目標 | year1GoalGrantKey | Year1GoalsReward.ts:40-42 | ② claimed | 不會 |
 
-未查：story:{…}、heroWish:{year}、merc-parting、拜帖；兌換碼（客戶端找不到此功能，伺服器端未查）。
+
+## 補查四類（story、heroWish、拜帖、兌換碼）
+
+| 獎勵 | key | 給什麼 | 位置 | 判定 | 重發 |
+|---|---|---|---|---|---|
+| 故事選項（不可重複的故事） | story:{inst}:{node}:{idx} | 套件（內容未查） | StoryCommands.ts:140,224-241 | ② seen（不裁） | 不會 |
+| 故事選項（可重複的故事） | 同上 | 同上 | StoryRules.ts:122（done 只留 200） | ① 加 done 名單 | 不確定 |
+| 英雄心願 | heroWish:{year}:{id} | 無套件定義 | HeroWishes.ts:227 | 正式流程沒有呼叫端 | 目前不會發出 |
+| 傭兵離隊 | merc-parting:{uid}:{day} | 套件（內容未查，是否含靈玉不確定） | MercenaryParting.ts:23；GameSession.ts:2078,2195-2203 | ① | 大致不會（不確定） |
+| 年終拜帖 | diploLetter:yearEnd:{year} | 邦交錦囊道具×1（非靈玉、非抽卡券） | RivalProposals.ts:56-78 | ① | 大致不會（一年一次） |
+| 使節拜帖 | diploLetter:envoy:{year} | 同上 | RivalProposals.ts:67；GameSession.ts:11815-11824 | ① | 不確定（原註解自承只靠 200 筆紀錄） |
+| 兌換碼 | — | — | 搜 assets、server* 無此功能 | — | 不適用 |
 
 ## 最小修法建議（未動手，待裁）
 
