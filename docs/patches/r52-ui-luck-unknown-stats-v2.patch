@@ -1,0 +1,200 @@
+diff --git a/assets/scripts/core/systems/LuckVisibility.ts b/assets/scripts/core/systems/LuckVisibility.ts
+index 43e41e9af..a7b429eba 100644
+--- a/assets/scripts/core/systems/LuckVisibility.ts
++++ b/assets/scripts/core/systems/LuckVisibility.ts
+@@ -5,7 +5,7 @@
+  * 規格（運氣系統 §I Data Schema、UI 字串表）：
+  *   - LUK 是第六屬性，前期隱藏；Lv46 以上才可見（Phase 3 解鎖）。
+  *   - 資料欄位 Is_Visible 為 true 時直接顯示；缺值時依等級判定。
+- *   - 隱藏時顯示「???（Lv46 解鎖）」，顯示時顯示「天命（LUK）：{Value}」。
++ *   - 隱藏時顯示「未知」（沿用 ui.general.ux.id_unknown），顯示時顯示「天命（LUK）：{Value}」。
+  *
+  * Unity 對照：像一個 Attribute 的 Visibility 規則，欄位有值就尊重資料，沒有就套預設規則。
+  */
+@@ -34,6 +34,6 @@ export function normalizeLuk(value: number): number {
+ 
+ /** 畫面上 LUK 那一列的文字。隱藏時不洩漏數值。 */
+ export function lukDisplayText(value: number, visible: boolean): string {
+-    if (!visible) return `天命（LUK）：???（Lv${LUK_REVEAL_LEVEL} 解鎖）`;
++    if (!visible) return '天命（LUK）：未知';
+     return `天命（LUK）：${normalizeLuk(value)}`;
+ }
+diff --git a/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts b/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts
+index 8bfd5b2e2..7e71eae2a 100644
+--- a/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts
++++ b/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts
+@@ -243,6 +243,7 @@ export const GENERAL_OVERVIEW_TEXT_ZH_TW: Readonly<Record<string, string>> = {
+     'ui.academy.ux.stat_short.int': '智',
+     'ui.academy.ux.stat_short.pol': '政',
+     'ui.general.overview.stat.luk': '運',
++    'ui.general.ux.id_unknown': '未知',
+     'ui.general.overview.crestGlyph.suffix': '{0}命紋',
+ };
+ 
+@@ -344,7 +345,7 @@ export function buildGeneralDetailOverview(config: GeneralConfig, femaleSource:
+                 `${ovText('ui.academy.ux.stat_short.cha')} ${powerStatDisplay(config, 'cha', undefined, 'star') ?? formatStatValue(cha)}`,
+                 `${ovText('ui.academy.ux.stat_short.int')} ${powerStatDisplay(config, 'int', undefined, 'star') ?? formatStatValue(int)}`,
+                 `${ovText('ui.academy.ux.stat_short.pol')} ${powerStatDisplay(config, 'pol', undefined, 'star') ?? formatStatValue(pol)}`,
+-                `${ovText('ui.general.overview.stat.luk')} ${isLukVisible({ isVisible: config.lukVisible }) ? formatStatValue(luk) : '???'}`,
++                `${ovText('ui.general.overview.stat.luk')} ${isLukVisible({ isVisible: config.lukVisible }) ? formatStatValue(luk) : ovText('ui.general.ux.id_unknown')}`,
+             ].join(' / ') + (anyStatCapped([config]) ? `\n${battleCapStarNote((k) => ovText(k))}` : ''),
+             roleSummary: buildRoleSummary(str, int, lea),
+             traitSummary: buildTraitSummary(config, currentSp, maxSp),
+diff --git a/assets/scripts/ui/components/general-detail/GeneralDetailStatsChild.ts b/assets/scripts/ui/components/general-detail/GeneralDetailStatsChild.ts
+index ce0f70541..66aaa7e3b 100644
+--- a/assets/scripts/ui/components/general-detail/GeneralDetailStatsChild.ts
++++ b/assets/scripts/ui/components/general-detail/GeneralDetailStatsChild.ts
+@@ -300,9 +300,10 @@ export class GeneralDetailStatsChild extends ChildPanelBase {
+ 
+             this._setLabel(row.label, statName(def), this._tokenColor(def.colorToken));
+             this._setLabel(row.english, def.englishLabel, this._tokenColor('gdv3TextMetaDim'));
+-            // LUK 未設為可見時（LUK-08）不洩漏數值：列內改顯示「???」與解鎖提示，條長歸零
++            // LUK 未設為可見時（LUK-08）不洩漏數值：列內改顯示「未知」（id_unknown），條長歸零
+             const lukHidden = def.key === 'luk' && !isLukVisible({ isVisible: cfg.lukVisible });
+-            this._setLabel(row.talent, lukHidden ? '???' : talentCurrent === undefined ? '—' : `${Math.round(talentCurrent)}`, this._tokenColor('accent.gold.light'));
++            const lukHiddenLabel = lukHiddenText(withLuckFallback((key) => services().i18n.t(key)));
++            this._setLabel(row.talent, lukHidden ? lukHiddenLabel : talentCurrent === undefined ? '—' : `${Math.round(talentCurrent)}`, this._tokenColor('accent.gold.light'));
+             this._setLabel(row.arrow, '→', this._tokenColor('outline'));
+             this._setLabel(
+                 row.prowess,
+diff --git a/assets/scripts/ui/core/LuckTexts.ts b/assets/scripts/ui/core/LuckTexts.ts
+index 3e86d3131..12390ae70 100644
+--- a/assets/scripts/ui/core/LuckTexts.ts
++++ b/assets/scripts/ui/core/LuckTexts.ts
+@@ -12,13 +12,11 @@
+  *
+  * Unity 對照：和 RelationTexts 一樣是一張 Localization Table，找不到譯文時退回預設字串。
+  */
+-import { LUK_REVEAL_LEVEL } from '../../core/systems/LuckVisibility';
+-
+ export type LuckTextLookup = (key: string, ...args: string[]) => string;
+ 
+ export const LUCK_TEXT_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
+-    // {0}=RevealLevel（Lv46）
+-    'UI_LUK_HIDDEN': '???（Lv{0} 解鎖）',
++    // 隱藏時沿用 ui.general.ux.id_unknown（zh-TW「未知」），不露數值也不露解鎖等級
++    'ui.general.ux.id_unknown': '未知',
+     // {0}=Value
+     'UI_LUK_DISPLAY': '天命（LUK）：{0}',
+     // {0}=Value（已含正負號的 EP 修正）
+@@ -52,9 +50,9 @@ export function withLuckFallback(lookup: LuckTextLookup): LuckTextLookup {
+     };
+ }
+ 
+-/** 隱藏時的 LUK 列：「???（Lv46 解鎖）」，不洩漏數值 */
++/** 隱藏時的 LUK 列：「未知」（沿用 ui.general.ux.id_unknown），不洩漏數值 */
+ export function lukHiddenText(lookup: LuckTextLookup = fallbackLuckText): string {
+-    return lookup('UI_LUK_HIDDEN', String(LUK_REVEAL_LEVEL));
++    return lookup('ui.general.ux.id_unknown');
+ }
+ 
+ /** 顯示時的 LUK 列：「天命（LUK）：{Value}」；value 由呼叫端先經 normalizeLuk 夾限 */
+diff --git a/tests/LuckTexts.test.ts b/tests/LuckTexts.test.ts
+index 54808a2f9..b11d94f9f 100644
+--- a/tests/LuckTexts.test.ts
++++ b/tests/LuckTexts.test.ts
+@@ -1,7 +1,7 @@
+ /**
+  * LuckTexts.test.ts — 運氣 UI 字串與劇本文案（LUK-08，PROG-2-1252）headless 測試
+  *
+- * 鎖住：隱藏提示沿用 LUK_REVEAL_LEVEL、天命列與波動列的模板、四段劇本台詞依規格、
++ * 鎖住：隱藏提示為「未知」（r52 起沿用 id_unknown）、天命列與波動列的模板、四段劇本台詞依規格、
+  * 找不到 key 原樣回傳、語系表回傳 key 本身時退回預設、已有譯文時採用譯文。
+  */
+ import { assert, TestSuite } from './TestRunner';
+@@ -15,14 +15,12 @@ import {
+     lukWaveText,
+     withLuckFallback,
+ } from '../assets/scripts/ui/core/LuckTexts';
+-import { LUK_REVEAL_LEVEL } from '../assets/scripts/core/systems/LuckVisibility';
+ 
+ export function createLuckTextsSuite(): TestSuite {
+     const suite = new TestSuite('LuckTexts (運氣 UI 字串與劇本 LUK-08 PROG-2-1252)');
+ 
+-    suite.test('隱藏提示使用 LUK_REVEAL_LEVEL，不洩漏數值', () => {
+-        assert.equals(`???（Lv${LUK_REVEAL_LEVEL} 解鎖）`, lukHiddenText());
+-        assert.equals('???（Lv46 解鎖）', lukHiddenText());
++    suite.test('隱藏提示為「未知」（沿用 ui.general.ux.id_unknown），不洩漏數值與等級', () => {
++        assert.equals('未知', lukHiddenText());
+     });
+ 
+     suite.test('天命列、天命波動與天命事件依模板代入', () => {
+diff --git a/tests/LuckVisibility.test.ts b/tests/LuckVisibility.test.ts
+index 05ffc9e53..66f4ee231 100644
+--- a/tests/LuckVisibility.test.ts
++++ b/tests/LuckVisibility.test.ts
+@@ -32,8 +32,8 @@ export function createLuckVisibilitySuite(): TestSuite {
+         assert.equals(0, normalizeLuk(Number.POSITIVE_INFINITY));
+     });
+ 
+-    suite.test('隱藏時顯示「???（Lv46 解鎖）」且不洩漏數值，顯示時顯示數值', () => {
+-        assert.equals('天命（LUK）：???（Lv46 解鎖）', lukDisplayText(78, false));
++    suite.test('隱藏時顯示「未知」且不洩漏數值，顯示時顯示數值', () => {
++        assert.equals('天命（LUK）：未知', lukDisplayText(78, false));
+         assert.equals('天命（LUK）：78', lukDisplayText(78, true));
+     });
+ 
+diff --git a/tests/LukHiddenTextUnified.test.ts b/tests/LukHiddenTextUnified.test.ts
+new file mode 100644
+index 000000000..655c4621f
+--- /dev/null
++++ b/tests/LukHiddenTextUnified.test.ts
+@@ -0,0 +1,58 @@
++/**
++ * LukHiddenTextUnified.test.ts — 運氣（LUK）隱藏時的畫面文字統一為「未知」
++ *
++ * 鎖住：
++ *   (a) 武藝欄（詳情能力列）隱藏文字為「未知」，沿用 ui.general.ux.id_unknown；
++ *   (b) 總覽「運」字隱藏文字為「未知」（測的是 buildGeneralDetailOverview 輸出的字串）；
++ *   (c) 所有隱藏文字不含「???」與「Lv46」。
++ * 只改顯示文字，可見判定（isLukVisible）不在本測試範圍。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { lukHiddenText } from '../assets/scripts/ui/core/LuckTexts';
++import { lukDisplayText } from '../assets/scripts/core/systems/LuckVisibility';
++import { buildGeneralDetailOverview } from '../assets/scripts/ui/components/GeneralDetailOverviewMapper';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++const PROJECT_ROOT = path.resolve(__dirname, '..');
++
++function overviewLukSegment(lukVisible: boolean | undefined): string {
++    const config = { id: 'luk-test', name: '測試', lukVisible } as unknown as GeneralConfig;
++    const summary = buildGeneralDetailOverview(config).cards.coreStatsSummary;
++    const firstLine = summary.split('\n')[0];
++    return firstLine.split(' / ').pop() ?? '';
++}
++
++export function createLukHiddenTextUnifiedSuite(): TestSuite {
++    const suite = new TestSuite('LukHiddenTextUnified (運氣隱藏文字統一為未知)');
++
++    suite.test('(a) 武藝欄隱藏文字為「未知」（StatsChild 走 lukHiddenText）', () => {
++        assert.equals('未知', lukHiddenText());
++        const statsChild = fs.readFileSync(
++            path.join(PROJECT_ROOT, 'assets/scripts/ui/components/general-detail/GeneralDetailStatsChild.ts'),
++            'utf8',
++        );
++        assert.isFalse(statsChild.includes("'???'"), '武藝欄與天賦欄不可再寫死 ???');
++    });
++
++    suite.test('(b) 總覽「運」字隱藏時為「運 未知」，可見時仍顯示數值', () => {
++        assert.equals('運 未知', overviewLukSegment(false));
++        assert.equals('運 未知', overviewLukSegment(undefined));
++        assert.isFalse(overviewLukSegment(true).includes('未知'));
++    });
++
++    suite.test('(c) 所有 LUK 隱藏文字不含「???」與「Lv46」', () => {
++        const hiddenTexts = [
++            lukHiddenText(),
++            lukDisplayText(78, false),
++            overviewLukSegment(false),
++        ];
++        for (const text of hiddenTexts) {
++            assert.isFalse(text.includes('???'), `含 ???：${text}`);
++            assert.isFalse(text.includes('Lv46'), `含 Lv46：${text}`);
++        }
++    });
++
++    return suite;
++}
