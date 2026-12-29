@@ -2296,6 +2296,8 @@ export class GameSession implements AcademyRecordPort {
         if (!result.ok || !result.mercenary || !result.general || !result.cooldowns) {
             return result;
         }
+        // 未成年不可結義（點數與名酒路線都適用；年齡不明不放行）：扣點數、扣酒之前擋下，判準同 hireTrialMercenary（isAdultAge）
+        if (!isAdultAge(template.age ?? this.actualAgeOf(template.id))) return { ok: false, reason: 'underage', pointsSpent: 0 };
         if (plan && plan.ok && plan.path === 'wine') {
             // 名酒走共通物品 API 扣除（防繞過棘輪）；扣不到酒就不成立，狀態不動
             if (!await this._consumeViaItemApi(plan.itemId, plan.qty, 'OATH_BOND')) return { ok: false, reason: 'insufficient-wine', pointsSpent: 0 };
