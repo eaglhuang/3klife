@@ -5,6 +5,8 @@
  */
 import { assert, TestSuite } from './TestRunner';
 import { GameSession } from '../assets/scripts/core/managers/GameSession';
+import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
+import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
 import { NO_HEGEMON_NEWS } from '../assets/scripts/core/systems/HegemonNews';
 import { loadSiegeLostSeen, markSiegeLostSeen, siegeLostSeenStore } from '../assets/scripts/core/world/WarShowSeen';
 import { attackNoticeLines, noteSeasonAttacks, unseenAttackCount } from '../assets/scripts/core/systems/LobbyAttackAlert';
@@ -31,6 +33,19 @@ function dirtyOldGame(session: GameSession): void {
     raw._victoryEpiphanyClan = session.clanUuid;
     raw._victoryEpiphanyAskedKey = `${session.clanUuid}|0`;
     session.setStreetEnergyRuntime({ 'old-general': 3 });
+}
+
+/** 模擬舊版存檔：快照沒有 npcPlayerId（與 npcMemory） */
+function oldSaveSnapshot(seed: number): any {
+    const snap: any = new GameSession(seed).createSnapshot();
+    delete snap.npcPlayerId;
+    delete snap.npcMemory;
+    return snap;
+}
+
+/** 模擬雲端／備份讀回的新物件（內容相同、參照不同） */
+function cloneSnapshot(snap: any): any {
+    return JSON.parse(JSON.stringify(snap));
 }
 
 /** 上一局的暫存全部應該已經不見 */
@@ -97,6 +112,40 @@ export function createNewGameCarryOverSuite(): TestSuite {
         const raw = session as unknown as Loose;
         assert.equals(session.clanUuid, raw._victoryEpiphanyClan, '同一局的頓悟提議要留著');
         assert.isTrue(raw._vacantLeadChecked === true, '同一局的缺主將旗標要留著');
+    });
+
+    suite.test('舊檔（無 npcPlayerId）同一份快照重讀：同一局，保留離隊禮／缺糧折扣／缺主將旗標', async () => {
+        const session = new GameSession(51);
+        session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
+        await session.applySnapshot(oldSaveSnapshot(51));
+        dirtyOldGame(session);
+        await session.applySnapshot(cloneSnapshot(oldSaveSnapshot(51)));
+        const raw = session as unknown as Loose;
+        assert.equals(1, (raw._pendingPartingClaims as unknown[]).length, '同一局重讀：待領離隊禮要留著');
+        assert.isTrue(session.tallyFoodDiscountArmed, '同一局重讀：缺糧折扣要留著');
+        assert.isTrue(raw._vacantLeadChecked === true, '同一局重讀：缺主將旗標要留著');
+    });
+
+    suite.test('舊檔補產 id 後重存的快照重讀：同一局，保留離隊禮／缺糧折扣／缺主將旗標', async () => {
+        const session = new GameSession(52);
+        session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
+        await session.applySnapshot(oldSaveSnapshot(52));
+        dirtyOldGame(session);
+        const resaved = cloneSnapshot(session.createSnapshot());
+        assert.isTrue(typeof resaved.npcPlayerId === 'string' && resaved.npcPlayerId.length > 0, '前置：補產後重存的快照要有 npcPlayerId');
+        await session.applySnapshot(resaved);
+        const raw = session as unknown as Loose;
+        assert.equals(1, (raw._pendingPartingClaims as unknown[]).length, '補產後重讀：待領離隊禮要留著');
+        assert.isTrue(session.tallyFoodDiscountArmed, '補產後重讀：缺糧折扣要留著');
+        assert.isTrue(raw._vacantLeadChecked === true, '補產後重讀：缺主將旗標要留著');
+    });
+
+    suite.test('兩個明確不同的 npcPlayerId 才清：舊局 npc-a 讀入 npc-b', async () => {
+        const session = new GameSession(55);
+        await session.applySnapshot({ ...oldSaveSnapshot(55), npcPlayerId: 'npc-a' } as any);
+        dirtyOldGame(session);
+        await session.applySnapshot({ ...oldSaveSnapshot(55), npcPlayerId: 'npc-b' } as any);
+        assertCarryOverGone(session, '明確不同的識別');
     });
 
     suite.test('開新局：丟城「看過」紀錄（同 clanUuid）清掉，新局同 key 是未看', () => {

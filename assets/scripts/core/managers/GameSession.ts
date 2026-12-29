@@ -15102,7 +15102,9 @@ export class GameSession implements AcademyRecordPort {
         // 記憶體裡的進度是哪一局：同一局才沿用本次遊玩已達成的一次性旗標，換了別局就以讀入的存檔為準
         const prevNpcPlayerId = this._npcPlayerId;
         const incomingNpcPlayerId = normalizeNpcPlayerId(snapshot.npcPlayerId);
-        const sameGame = incomingNpcPlayerId !== null && incomingNpcPlayerId === prevNpcPlayerId;
+        // 只有兩邊都有識別且明確不同才算換局；舊檔沒有 npcPlayerId（incoming 為 null）無從判斷，當同一局。
+        // prev 一律有值（建構子或開局／讀檔補產），故實務上只比較 incoming 與 prev 兩個明確識別。
+        const sameGame = incomingNpcPlayerId === null || prevNpcPlayerId === null || incomingNpcPlayerId === prevNpcPlayerId;
         // 換了別局：上一局的記憶體暫存全部清掉；同一局重讀保留
         if (!sameGame) this._clearRunRuntime();
         // 套用到一半丟錯就一直維持「不可落盤」，下次讀檔成功才解除
