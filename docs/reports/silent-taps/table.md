@@ -15,6 +15,16 @@
 | 6 | `ui/world/WorldMapPanel.ts:1316–1317`（frontier 分支） | 點邊疆部族剪影，_openFrontierCard 回 false 時直接 break 收卡 | 無反應 | 開卡失敗時補一句 toast | **是**（ui/world/*） |
 | 7 | `ui/core/HallMissionActionRouter.ts:47–48`（case 'wait'） | 任務詳情「等待」鈕。planHallMissionAction 回 {kind:'wait'}，ui 內無消費者，可能是死碼；實際路徑在 LobbyScene.ts 約 7246（未讀） | 若實際走該路徑則無回饋 | 確認實際路徑後補一句 toast | 路由檔否；**LobbyScene 是** |
 
+## 續掃第一批：大街（底 c1282c30，唯讀）
+
+| # | 檔:行 | 什麼情況會碰到 | 玩家看到什麼 | 建議一句修法 | 碰禁改檔 |
+|---|---|---|---|---|---|
+| 8 | `ui/life/cocos/LifeProtoScene.ts:2504`（pickCityPerson 的 `if (!a) return;`） | 在「在城人」列表點一人，但 actors 裡找不到該 id（列表先 close() 才 onPick） | 列表關掉，什麼都沒發生 | 找不到時 toast 或重刷列表 | 否 |
+
+- 邊緣、已排除：`LifeProtoScene.ts:5783–5845`（onBuildingTap 的工坊／故事／交易分支，店內無在場武將時只剩離開鈕）。面板 body 已有台詞，依規則排除，僅供參考。
+- 已排除：5785 拖曳保護；5787–5789 打烊提示（有字）與面板已開防重入；LifeCityPeopleList 拖曳門檻；LifeFindButton（只轉發 onTap）。
+- `ui/coreux/CivilianStreetLayer.ts`、`StreetTalkLayout.ts`：無點擊處理，不適用。
+
 ## 已排除
 
 - `ui/mission/SandtableTerritoryComposite.ts:84`：列已有「已放置」等 StateLabel 回饋，不成立。
