@@ -1,0 +1,140 @@
+From c4b4d8b9ec4c5f5a14a69fb66fe7af79f06047aa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 06:02:52 +0000
+Subject: [PATCH] =?UTF-8?q?test(v67):=20=E5=AD=B8=E5=BA=9C=E4=B8=8A?=
+ =?UTF-8?q?=E8=AA=B2=E8=AE=80=E6=AA=94=E5=BE=8C=E5=8E=BB=E9=87=8D=E7=B4=85?=
+ =?UTF-8?q?=E6=B8=AC=E8=A9=A6=E8=88=87=E8=8D=89=E7=A8=BF=EF=BC=88=E6=9C=AA?=
+ =?UTF-8?q?=E6=A0=B8=E5=87=86=E4=BD=B5=E5=85=A5=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKVdTTrnfmcnpdgvZgv
+---
+ tests/AcademyR67Replay.test.ts | 115 +++++++++++++++++++++++++++++++++
+ 1 file changed, 115 insertions(+)
+ create mode 100644 tests/AcademyR67Replay.test.ts
+
+diff --git a/tests/AcademyR67Replay.test.ts b/tests/AcademyR67Replay.test.ts
+new file mode 100644
+index 000000000..0792773ea
+--- /dev/null
++++ b/tests/AcademyR67Replay.test.ts
+@@ -0,0 +1,115 @@
++/**
++ * AcademyR67Replay — v67「學府上課讀檔後可再記城市經驗」的回歸測試（?cityTribute=1）。
++ * 去重 Set `_academyLessonsCounted` 只在記憶體；讀檔換新 instance 後為空，同一堂會再記一次。
++ * 正確行為：同一堂（childId＋completedTurn）不論有沒有讀檔，城市經驗只記一次；換一堂照記。
++ * 本檔為「會紅的測試」草稿，修法未核准前不併入主線。
++ */
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import type { CityDevCounters } from '../assets/scripts/core/systems/CityDevelopment';
++import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
++import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
++import { assert, TestSuite } from './TestRunner';
++
++type Snap = ReturnType<GameSession['createSnapshot']>;
++
++async function withFlag<T>(on: boolean, run: () => Promise<T> | T): Promise<T> {
++    const g = globalThis as { location?: unknown };
++    const was = g.location;
++    g.location = { search: on ? '?cityTribute=1' : '' };
++    setPreviewUrlSwitches(true);
++    try { return await run(); } finally { g.location = was; setPreviewUrlSwitches(false); }
++}
++
++function gen(id: string): GeneralConfig {
++    return { id, name: id, faction: 'shu', gender: '男', age: 30, hp: 1000, vitality: 100, maxVitality: 100, str: 70, int: 70, lea: 70, pol: 70, cha: 70, luk: 40, generalRank: 3, battleRecord: { wins: 0, losses: 0, draws: 0, merit: 0, k: 0 } } as unknown as GeneralConfig;
++}
++
++async function wiredSessionWith(ids: string[]): Promise<GameSession> {
++    FriendshipService.resetInstance();
++    const session = new GameSession(3);
++    session.setRosterStore(new InMemoryRosterStore(ids.map((id) => gen(id))));
++    const store = new PlayerSaveService(new MemoryStorageAdapter());
++    const bundle = createLocalApi(store, { now: () => 1_000 });
++    bundle.setItemAuthority(session.itemAuthority());
++    session.setItemApi(bundle.api);
++    await session.setLeadGeneral(ids[0]);
++    return session;
++}
++
++/** 城市經驗的計數：cityDev 計次鍵 `${cityId}|general|${personId}|academy_class`，每記一次 +1 */
++function lessonRecords(s: GameSession, personId: string): number {
++    const used = (s as unknown as { _cityDevCounters: CityDevCounters })._cityDevCounters.used;
++    return Object.keys(used).filter((k) => k.endsWith(`|general|${personId}|academy_class`)).reduce((n, k) => n + used[k], 0);
++}
++
++/** 模擬落盤：JSON 來回一次，確保讀進新 instance 的是「存檔內容」而非記憶體物件 */
++function toDisk(snap: Snap): Snap {
++    return JSON.parse(JSON.stringify(snap)) as Snap;
++}
++
++/** 讀進新 instance（新 session）：同一套接線，再 applySnapshot */
++async function reloadInto(snap: Snap): Promise<GameSession> {
++    const s2 = await wiredSessionWith(['lead', 'b']);
++    await s2.applySnapshot(toDisk(snap));
++    return s2;
++}
++
++export function createAcademyR67ReplaySuite(): TestSuite {
++    const suite = new TestSuite('AcademyR67Replay (v67 學府上課讀檔後不可再記城市經驗)');
++
++    suite.test('(a) 同一堂課、同一 instance 內 recordAcademyLesson 兩次 → 城市經驗只增加一次（預期：綠）', async () => {
++        await withFlag(true, async () => {
++            const s = await wiredSessionWith(['lead', 'b']);
++            const before = lessonRecords(s, 'b');
++            s.recordAcademyLesson('b', 3);
++            s.recordAcademyLesson('b', 3);
++            assert.equals(before + 1, lessonRecords(s, 'b'), '預期：同一堂重複通知只記一次（城市經驗 +1）');
++        });
++    });
++
++    suite.test('(b) 同一堂課：存檔 → 讀進新 instance → 再 recordAcademyLesson 同一堂 → 城市經驗不增加（預期：紅，目前會再記 +1）', async () => {
++        await withFlag(true, async () => {
++            const s1 = await wiredSessionWith(['lead', 'b']);
++            s1.recordAcademyLesson('b', 3);
++            assert.equals(1, lessonRecords(s1, 'b'), '前置：第一次上課記 +1');
++            const snap = s1.createSnapshot(new Date(0));
++            const s2 = await reloadInto(snap);
++            const before = lessonRecords(s2, 'b');
++            s2.recordAcademyLesson('b', 3);
++            assert.equals(before, lessonRecords(s2, 'b'), '預期：讀檔後同一堂（childId b、completedTurn 3）已記過，不應再記；目前會再記 +1');
++        });
++    });
++
++    suite.test('(c) 換一堂課（不同 completedTurn）讀檔後再記 → 照記，增加正確量 +1（預期：綠）', async () => {
++        await withFlag(true, async () => {
++            const s1 = await wiredSessionWith(['lead', 'b']);
++            s1.recordAcademyLesson('b', 3);
++            const snap = s1.createSnapshot(new Date(0));
++            const s2 = await reloadInto(snap);
++            const before = lessonRecords(s2, 'b');
++            s2.recordAcademyLesson('b', 4);
++            assert.equals(before + 1, lessonRecords(s2, 'b'), '預期：不同回合是另一堂，讀檔後照記，城市經驗 +1');
++        });
++    });
++
++    suite.test('(d) 舊存檔（刪 cityExtra／cityDev 模擬沒有新欄位）：第一次記一次（預期：綠）；讀檔後同一堂不重複（預期：紅）', async () => {
++        await withFlag(true, async () => {
++            const s1 = await wiredSessionWith(['lead', 'b']);
++            s1.recordAcademyLesson('b', 3);
++            assert.equals(1, lessonRecords(s1, 'b'), '預期：舊存檔期間第一次上課記 +1');
++            const old = s1.createSnapshot(new Date(0)) as Snap & { cityExtra?: unknown; cityDev?: unknown };
++            delete old.cityExtra;
++            delete old.cityDev;
++            const s2 = await reloadInto(old);
++            const before = lessonRecords(s2, 'b');
++            s2.recordAcademyLesson('b', 3);
++            assert.equals(before, lessonRecords(s2, 'b'), '預期：舊存檔讀入後同一堂已記過，不應再記；目前會再記 +1（去重 Set 未落盤）');
++        });
++    });
++
++    return suite;
++}
+-- 
+2.43.0
