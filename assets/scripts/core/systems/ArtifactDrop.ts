@@ -119,3 +119,23 @@ export function computeArtifactDrop(input: ArtifactDropInput): ArtifactDropResul
     const index = Math.min(remaining.length - 1, Math.floor(r2 * remaining.length));
     return { ok: true, dropped: remaining[index], chance, luckMul, skillMul, reason: 'dropped' };
 }
+
+/** 神器名單（divine-artifacts-and-horses.v1）裡算神器的段落；套裝、名馬、記憶碎片不算 */
+const ROSTER_SECTIONS = ['weaponArtifacts', 'gearArtifacts'] as const;
+
+/**
+ * 從神器名單取出可掉的 id，照名單順序；只認 id，名稱與說明改了不影響。
+ * 名單由呼叫端傳入；缺段落、缺 id 或重複 id 的項目略過。
+ */
+export function artifactIdsFromRoster(roster: unknown): string[] {
+    const ids: string[] = [];
+    for (const section of ROSTER_SECTIONS) {
+        const rows = (roster as Record<string, unknown> | null | undefined)?.[section];
+        if (!Array.isArray(rows)) continue;
+        for (const row of rows) {
+            const id = (row as { id?: unknown } | null)?.id;
+            if (typeof id === 'string' && id && !ids.includes(id)) ids.push(id);
+        }
+    }
+    return ids;
+}

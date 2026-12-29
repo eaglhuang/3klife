@@ -8,7 +8,7 @@
 import { assert, TestSuite } from './TestRunner';
 import {
     artifactDropConfig,
-    computeArtifactDrop,
+    artifactIdsFromRoster, computeArtifactDrop,
     type ArtifactDropConfig,
     type ArtifactDropInput,
     type ArtifactDropMember,
@@ -157,6 +157,19 @@ export function createArtifactDropSuite(): TestSuite {
             if (r.ok && r.dropped !== null) hits2++;
         }
         assert.inRange(hits2, 3600, 4400, `滿配 4% 命中 ${hits2}`);
+    });
+
+    suite.test('名單只取神器的 id：兵器與防具飾品都算，套裝、名馬、碎片不算；改名不影響；壞資料略過', () => {
+        const roster = {
+            weaponArtifacts: [{ id: 'dw_01', name: '甲' }, { id: 'dw_02', name: '乙' }],
+            gearArtifacts: [{ id: 'da_01', name: '丙' }, { id: 'dw_01', name: '重複' }, { name: '沒有 id' }, null],
+            artifactSets: [{ id: 'set_01' }], famousHorses: [{ id: 'fh_01' }], memoryFragments: [{ id: 'mf_blade_01' }],
+        };
+        assert.equals('dw_01,dw_02,da_01', artifactIdsFromRoster(roster).join());
+        assert.equals('dw_01,dw_02,da_01', artifactIdsFromRoster({ ...roster, weaponArtifacts: roster.weaponArtifacts.map((w) => ({ ...w, name: '改名' })) }).join());
+        assert.equals(0, artifactIdsFromRoster(null).length + artifactIdsFromRoster({}).length + artifactIdsFromRoster({ weaponArtifacts: 'x' }).length);
+        const r = computeArtifactDrop(input({ party: [member('a')], candidates: artifactIdsFromRoster(roster), appeared: ['dw_01', 'dw_02'], rand: seq(0, 0) }));
+        assert.isTrue(r.ok && r.dropped === 'da_01', '出現過的不再掉');
     });
 
     return suite;
