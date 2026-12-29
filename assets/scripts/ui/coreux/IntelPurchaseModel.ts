@@ -107,15 +107,25 @@ export function canPlant(port: IntelShopPort, nations: readonly NationState[], n
     return !!plant(port, nations, nationId, () => 1);
 }
 
+/** 假消息扣款中：同一本 planted、同一季同一家不收第二次（鍵＝季|勢力） */
+const plantingBusy = new WeakMap<object, Set<string>>();
+
 export async function plantRumor(port: IntelShopPort, nations: readonly NationState[], nationId: string): Promise<'ok' | 'no_silver' | 'unavailable'> {
     if (!canPlant(port, nations, nationId)) return 'unavailable';
+    const planted = port.falseIntel!.planted;
+    const key = `${port.nextSeason()}|${nationId}`;
+    const busy = plantingBusy.get(planted) ?? new Set<string>();
+    plantingBusy.set(planted, busy);
+    if (busy.has(key)) return 'unavailable';
+    busy.add(key);
     const release = port.hold?.();
     try {
         if (!(await port.pay(FALSE_INTEL_TUNING.cost))) return 'no_silver';
         const result = plant(port, nations, nationId, port.falseIntel!.random);
-        if (result) port.falseIntel!.planted.set(nationId, result);
+        if (result) planted.set(nationId, result);
         return 'ok';
     } finally {
+        busy.delete(key);
         await release?.();
     }
 }
