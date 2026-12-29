@@ -1,0 +1,885 @@
+{
+ "seed": "1",
+ "origin": "gentry",
+ "seasons_covered": "0..19 (4..19 為本報告範圍；0..3 為第一年對照)",
+ "unrecorded": [
+  "天下事件",
+  "功能解鎖",
+  "典禮",
+  "日報"
+ ],
+ "note": "未輸出者為 null；季事件、正事清單等為驅動輸出之字串 id。",
+ "seasons": [
+  {
+   "seq": 0,
+   "year": 1,
+   "season": "春",
+   "baseline_year1": true,
+   "categories": {
+    "天下事件": null,
+    "季事件": [],
+    "書信": [],
+    "人物線": [],
+    "提親": [],
+    "功能解鎖": null,
+    "守城": [],
+    "典禮": null,
+    "正事清單": [
+     "大街相遇",
+     "內政:farming",
+     "行會雜差",
+     "手藝修習",
+     "招募:",
+     "券抽",
+     "任務:M0001",
+     "出征:encounter-001:勝"
+    ],
+    "學府": [],
+    "日報": null
+   },
+   "age_of_heir": null,
+   "can_actions": [
+    "大街相遇",
+    "內政",
+    "行會雜差",
+    "手藝修習",
+    "金幣招募",
+    "招募券抽卡",
+    "任務派遣",
+    "出征新關"
+   ],
+   "battles": [
+    "encounter-001:player-win"
+   ]
+  },
+  {
+   "seq": 1,
+   "year": 1,
+   "season": "夏",
+   "baseline_year1": true,
+   "categories": {
+    "天下事件": null,
+    "季事件": [
+     "季事件:LEVEE_REPAIR"
+    ],
+    "書信": [],
+    "人物線": [],
+    "提親": [],
+    "功能解鎖": null,
+    "守城": [],
+    "典禮": null,
+    "正事清單": [
+     "內政:farming",
+     "行會雜差",
+     "手藝修習",
+     "招募:",
+     "券抽",
+     "任務:M0002",
+     "出征:encounter-002:敗"
+    ],
+    "學府": [],
+    "日報": null
+   },
+   "age_of_heir": null,
+   "can_actions": [
+    "內政",
+    "行會雜差",
+    "手藝修習",
+    "金幣招募",
+    "招募券抽卡",
+    "季事件抉擇",
+    "任務派遣",
+    "出征新關"
+   ],
+   "battles": [
+    "encounter-002:enemy-win"
+   ]
+  },
+  {
+   "seq": 2,
+   "year": 1,
+   "season": "秋",
+   "baseline_year1": true,
+   "categories": {
+    "天下事件": null,
+    "季事件": [
+     "季事件:FEAST_REQUEST"
+    ],
+    "書信": [
+     "拆阿米名帖"
+    ],
+    "人物線": [],
+    "提親": [],
+    "功能解鎖": null,
+    "守城": [],
+    "典禮": null,
+    "正事清單": [
+     "內政:farming",
+     "手藝修習",
+     "券抽",
+     "任務:M0003",
+     "出征:yellow-turban-outskirts:勝"
+    ],
+    "學府": [],
+    "日報": null
+   },
+   "age_of_heir": null,
+   "can_actions": [
+    "內政",
+    "手藝修習",
+    "招募券抽卡",
+    "季事件抉擇",
+    "任務派遣",
+    "出征新關"
+   ],
+   "battles": [
+    "yellow-turban-outskirts:player-win"
+   ]
+  },
+  {
+   "seq": 3,
+   "year": 1,
+   "season": "冬",
+   "baseline_year1": true,
+   "categories": {
+    "天下事件": null,
+    "季事件": [
+     "季事件:NEW_S02"
+    ],
+    "書信": [],
+    "人物線": [
+     "child_first_year_entrusted:underage+not-graduated",
+     "劇情:first_year_zumao"
+    ],
+    "提親": [],
+    "功能解鎖": null,
+    "守城": [],
+    "典禮": null,
+    "正事清單": [
+     "內政:arms",
+     "手藝修習",
+     "券抽",
+     "任務:M0013",
+     "出征:first-year-winter-raid:勝"
+    ],
+    "學府": [],
+    "日報": null
+   },
+   "age_of_heir": 7,
+   "can_actions": [
+    "內政",
+    "手藝修習",
+    "招募券抽卡",
+    "季事件抉擇",
+    "任務派遣",
+    "出征新關",
+    "年終守城"
+   ],
+   "battles": [
+    "first-year-winter-raid:player-win"
+   ]
+  },
+  {
+   "seq": 4,
+   "year": 2,
+   "season": "春",
+   "baseline_year1": false,
+   "categories": {
+    "天下事件": null,
+    "季事件": [
+     "季事件:NEW_S03"
+    ],
+    "書信": [],
+    "人物線": [
+     "child_first_year_entrusted:underage+not-graduated"
+    ],
+    "提親": [],
+    "功能解鎖": null,
+    "守城": [],
+    "典禮": null,
+    "正事清單": [
+     "內政:arms",
+     "手藝修習",
+     "券抽",
+     "任務:M0014",
+     "出征:encounter-002:勝"
+    ],
+    "學府": [
+     "入學:zhao-yun",
+     "結業:zhao-yun(C)"
+    ],
+    "日報": null
+   },
+   "age_of_heir": 7.25,
+   "can_actions": [
+    "內政",
+    "手藝修習",
+    "招募券抽卡",
+    "季事件抉擇",
+    "送學府",
+    "任務派遣",
+    "出征新關"
+   ],
+   "battles": [
+    "encounter-002:player-win"
+   ]
+  },
+  {
+   "seq": 5,
+   "year": 2,
+   "season": "夏",
+   "baseline_year1": false,
+   "categories": {
+    "天下事件": null,
+    "季事件": [
+     "季事件:FEAST_REQUEST"
+    ],
+    "書信": [],
+    "人物線": [
+     "child_first_year_entrusted:underage+not-graduated",
+     "結緣:劉封+敬哀張皇后:conceived"
+    ],
+    "提親": [],
+    "功能解鎖": null,
+    "守城": [],
+    "典禮": null,
+    "正事清單": [
+     "內政:arms",
+     "手藝修習",
+     "券抽",
+     "任務:M0015",
+     "出征:theme-canyon-wakou:敗"
+    ],
+    "學府": [],
+    "日報": null
+   },
+   "age_of_heir": 7.5,
+   "can_actions": [
+    "內政",
+    "手藝修習",
+    "招募券抽卡",
+    "季事件抉擇",
+    "媒人說親",
+    "結緣",
+    "送學府",
+    "任務派遣",
+    "出征新關"
+   ],
+   "battles": [
+    "theme-canyon-wakou:enemy-win"
+   ]
+  },
+  {
+   "seq": 6,
+   "year": 2,
+   "season": "秋",
+   "baseline_year1": false,
+   "categories": {
+    "天下事件": null,
+    "季事件": [
+     "季事件:NEW_S03"
+    ],
+    "書信": [],
+    "人物線": [
+     "child_first_year_entrusted:underage+not-graduated",
+     "結緣:劉封+後張皇后:conceived"
+    ],
+    "提親": [],
+    "功能解鎖": null,
+    "守城": [],
+    "典禮": null,
+    "正事清單": [
+     "內政:arms",
+     "手藝修習",
+     "券抽",
+     "任務:M0025",
+     "出征:theme-canyon-wakou:敗"
+    ],
+    "學府": [],
+    "日報": null
+   },
+   "age_of_heir": 7.75,
+   "can_actions": [
+    "內政",
+    "手藝修習",
+    "招募券抽卡",
+    "季事件抉擇",
+    "媒人說親",
+    "結緣",
+    "送學府",
+    "任務派遣",
+    "出征新關"
+   ],
+   "battles": [
+    "theme-canyon-wakou:enemy-win"
+   ]
+  },
+  {
+   "seq": 7,
+   "year": 2,
+   "season": "冬",
+   "baseline_year1": false,
+   "categories": {
+    "天下事件": null,
+    "季事件": [
+     "季事件:ORPHAN_RELIEF"
+    ],
+    "書信": [],
+    "人物線": [
+     "child_first_year_entrusted:underage+not-graduated",
+     "結緣:劉封+嚴氏:conceived"
+    ],
+    "提親": [],
+    "功能解鎖": null,
+    "守城": [
+     "年終守城:defense-tier-1:敗"
+    ],
+    "典禮": null,
+    "正事清單": [
+     "內政:arms",
+     "手藝修習",
+     "券抽",
+     "任務:M0026",
+     "出征:theme-canyon-wakou:敗"
+    ],
+    "學府": [],
+    "日報": null
+   },
+   "age_of_heir": 8,
+   "can_actions": [
+    "內政",
+    "手藝修習",
+    "招募券抽卡",
+    "季事件抉擇",
+    "媒人說親",
+    "結緣",
+    "送學府",
+    "任務派遣",
+    "出征新關",
+    "年終守城"
+   ],
+   "battles": [
+    "theme-canyon-wakou:enemy-win",
+    "defense-tier-1:enemy-win"
+   ]
+  },
+  {
+   "seq": 8,
+   "year": 3,
+   "season": "春",
+   "baseline_year1": false,
+   "categories": {
+    "天下事件": null,
+    "季事件": [
+     "季事件:NEW_S03"
+    ],
+    "書信": [],
+    "人物線": [
+     "child_first_year_entrusted:underage+not-graduated",
+     "結緣:伊籍+花鬘:conceived"
+    ],
+    "提親": [],
+    "功能解鎖": null,
+    "守城": [],
+    "典禮": null,
+    "正事清單": [
+     "內政:arms",
+     "手藝修習",
+     "券抽",
+     "任務:M0027"
+    ],
+    "學府": [
+     "入學:huang-yue-ying",
+     "結業:huang-yue-ying(C)"
+    ],
+    "日報": null
+   },
+   "age_of_heir": 8.25,
+   "can_actions": [
+    "內政",
+    "手藝修習",
+    "招募券抽卡",
+    "季事件抉擇",
+    "媒人說親",
+    "結緣",
+    "送學府",
+    "任務派遣",
+    "重打舊關"
+   ],
+   "battles": []
+  },
+  {
+   "seq": 9,
+   "year": 3,
+   "season": "夏",
+   "baseline_year1": false,
+   "categories": {
+    "天下事件": null,
+    "季事件": [
+     "季事件:FEAST_REQUEST"
+    ],
+    "書信": [],
+    "人物線": [
+     "child_first_year_entrusted:underage+not-graduated"
+    ],
+    "提親": [],
+    "功能解鎖": null,
+    "守城": [],
+    "典禮": null,
+    "正事清單": [
+     "內政:arms",
+     "手藝修習",
+     "券抽",
+     "任務:M0035",
+     "出征:theme-canyon-wakou:勝"
+    ],
+    "學府": [],
+    "日報": null
+   },
+   "age_of_heir": 8.5,
+   "can_actions": [
+    "內政",
+    "手藝修習",
+    "招募券抽卡",
+    "季事件抉擇",
+    "媒人說親",
+    "結緣",
+    "送學府",
+    "任務派遣",
+    "出征新關"
+   ],
+   "battles": [
+    "theme-canyon-wakou:player-win"
+   ]
+  },
+  {
+   "seq": 10,
+   "year": 3,
+   "season": "秋",
+   "baseline_year1": false,
+   "categories": {
+    "天下事件": null,
+    "季事件": [
+     "季事件:ORPHAN_RELIEF"
+    ],
+    "書信": [],
+    "人物線": [
+     "child_first_year_entrusted:underage+not-graduated"
+    ],
+    "提親": [],
+    "功能解鎖": null,
+    "守城": [],
+    "典禮": null,
+    "正事清單": [
+     "內政:commerce",
+     "手藝修習",
+     "券抽",
+     "任務:M0038"
+    ],
+    "學府": [],
+    "日報": null
+   },
+   "age_of_heir": 8.75,
+   "can_actions": [
+    "內政",
+    "手藝修習",
+    "招募券抽卡",
+    "季事件抉擇",
+    "媒人說親",
+    "結緣",
+    "送學府",
+    "任務派遣",
+    "出征新關"
+   ],
+   "battles": []
+  },
+  {
+   "seq": 11,
+   "year": 3,
+   "season": "冬",
+   "baseline_year1": false,
+   "categories": {
+    "天下事件": null,
+    "季事件": [
+     "季事件:NEW_S01"
+    ],
+    "書信": [],
+    "人物線": [
+     "child_first_year_entrusted:underage+not-graduated"
+    ],
+    "提親": [],
+    "功能解鎖": null,
+    "守城": [
+     "年終守城:defense-tier-2:勝"
+    ],
+    "典禮": null,
+    "正事清單": [
+     "內政:commerce",
+     "手藝修習",
+     "招募:",
+     "券抽",
+     "任務:M0040"
+    ],
+    "學府": [],
+    "日報": null
+   },
+   "age_of_heir": 9,
+   "can_actions": [
+    "內政",
+    "手藝修習",
+    "金幣招募",
+    "招募券抽卡",
+    "季事件抉擇",
+    "媒人說親",
+    "結緣",
+    "送學府",
+    "任務派遣",
+    "出征新關",
+    "年終守城"
+   ],
+   "battles": [
+    "defense-tier-2:player-win"
+   ]
+  },
+  {
+   "seq": 12,
+   "year": 4,
+   "season": "春",
+   "baseline_year1": false,
+   "categories": {
+    "天下事件": null,
+    "季事件": [
+     "季事件:ORPHAN_RELIEF"
+    ],
+    "書信": [],
+    "人物線": [
+     "child_first_year_entrusted:underage+not-graduated"
+    ],
+    "提親": [],
+    "功能解鎖": null,
+    "守城": [],
+    "典禮": null,
+    "正事清單": [
+     "內政:arms",
+     "手藝修習",
+     "任務:M0048"
+    ],
+    "學府": [
+     "入學:guo-jia",
+     "結業:guo-jia(C)"
+    ],
+    "日報": null
+   },
+   "age_of_heir": 9.25,
+   "can_actions": [
+    "內政",
+    "手藝修習",
+    "季事件抉擇",
+    "媒人說親",
+    "結緣",
+    "送學府",
+    "任務派遣",
+    "重打舊關"
+   ],
+   "battles": []
+  },
+  {
+   "seq": 13,
+   "year": 4,
+   "season": "夏",
+   "baseline_year1": false,
+   "categories": {
+    "天下事件": null,
+    "季事件": [
+     "季事件:FEAST_REQUEST"
+    ],
+    "書信": [],
+    "人物線": [
+     "child_first_year_entrusted:underage+not-graduated"
+    ],
+    "提親": [],
+    "功能解鎖": null,
+    "守城": [],
+    "典禮": null,
+    "正事清單": [
+     "內政:commerce",
+     "手藝修習",
+     "任務:M0050"
+    ],
+    "學府": [],
+    "日報": null
+   },
+   "age_of_heir": 9.5,
+   "can_actions": [
+    "內政",
+    "手藝修習",
+    "季事件抉擇",
+    "媒人說親",
+    "結緣",
+    "送學府",
+    "任務派遣",
+    "出征新關"
+   ],
+   "battles": []
+  },
+  {
+   "seq": 14,
+   "year": 4,
+   "season": "秋",
+   "baseline_year1": false,
+   "categories": {
+    "天下事件": null,
+    "季事件": [
+     "季事件:LEVEE_REPAIR"
+    ],
+    "書信": [],
+    "人物線": [
+     "child_first_year_entrusted:underage+not-graduated"
+    ],
+    "提親": [],
+    "功能解鎖": null,
+    "守城": [],
+    "典禮": null,
+    "正事清單": [
+     "內政:commerce",
+     "手藝修習",
+     "任務:M0052"
+    ],
+    "學府": [],
+    "日報": null
+   },
+   "age_of_heir": 9.75,
+   "can_actions": [
+    "內政",
+    "手藝修習",
+    "季事件抉擇",
+    "媒人說親",
+    "結緣",
+    "送學府",
+    "任務派遣",
+    "出征新關"
+   ],
+   "battles": []
+  },
+  {
+   "seq": 15,
+   "year": 4,
+   "season": "冬",
+   "baseline_year1": false,
+   "categories": {
+    "天下事件": null,
+    "季事件": [
+     "季事件:NEW_S12"
+    ],
+    "書信": [],
+    "人物線": [
+     "child_first_year_entrusted:underage+not-graduated"
+    ],
+    "提親": [],
+    "功能解鎖": null,
+    "守城": [
+     "年終守城:defense-tier-2:勝"
+    ],
+    "典禮": null,
+    "正事清單": [
+     "內政:commerce",
+     "手藝修習",
+     "招募:",
+     "任務:M0060"
+    ],
+    "學府": [],
+    "日報": null
+   },
+   "age_of_heir": 10,
+   "can_actions": [
+    "內政",
+    "手藝修習",
+    "金幣招募",
+    "季事件抉擇",
+    "媒人說親",
+    "結緣",
+    "送學府",
+    "任務派遣",
+    "出征新關",
+    "年終守城"
+   ],
+   "battles": [
+    "defense-tier-2:player-win"
+   ]
+  },
+  {
+   "seq": 16,
+   "year": 5,
+   "season": "春",
+   "baseline_year1": false,
+   "categories": {
+    "天下事件": null,
+    "季事件": [
+     "季事件:FEAST_REQUEST"
+    ],
+    "書信": [],
+    "人物線": [
+     "child_first_year_entrusted:underage+not-graduated"
+    ],
+    "提親": [],
+    "功能解鎖": null,
+    "守城": [],
+    "典禮": null,
+    "正事清單": [
+     "內政:arms",
+     "手藝修習",
+     "任務:M0061"
+    ],
+    "學府": [
+     "入學:cai-yan",
+     "結業:cai-yan(C)"
+    ],
+    "日報": null
+   },
+   "age_of_heir": 10.25,
+   "can_actions": [
+    "內政",
+    "手藝修習",
+    "季事件抉擇",
+    "媒人說親",
+    "結緣",
+    "送學府",
+    "任務派遣",
+    "重打舊關"
+   ],
+   "battles": []
+  },
+  {
+   "seq": 17,
+   "year": 5,
+   "season": "夏",
+   "baseline_year1": false,
+   "categories": {
+    "天下事件": null,
+    "季事件": [
+     "季事件:ORPHAN_RELIEF"
+    ],
+    "書信": [],
+    "人物線": [
+     "child_first_year_entrusted:underage+not-graduated"
+    ],
+    "提親": [],
+    "功能解鎖": null,
+    "守城": [],
+    "典禮": null,
+    "正事清單": [
+     "內政:commerce",
+     "手藝修習",
+     "任務:M0064",
+     "出征:theme-flood-fancheng:勝"
+    ],
+    "學府": [],
+    "日報": null
+   },
+   "age_of_heir": 10.5,
+   "can_actions": [
+    "內政",
+    "手藝修習",
+    "季事件抉擇",
+    "媒人說親",
+    "結緣",
+    "送學府",
+    "任務派遣",
+    "出征新關"
+   ],
+   "battles": [
+    "theme-flood-fancheng:player-win"
+   ]
+  },
+  {
+   "seq": 18,
+   "year": 5,
+   "season": "秋",
+   "baseline_year1": false,
+   "categories": {
+    "天下事件": null,
+    "季事件": [
+     "季事件:NEW_S03"
+    ],
+    "書信": [],
+    "人物線": [
+     "child_first_year_entrusted:underage+not-graduated"
+    ],
+    "提親": [],
+    "功能解鎖": null,
+    "守城": [],
+    "典禮": null,
+    "正事清單": [
+     "內政:arms",
+     "手藝修習",
+     "任務:M0071",
+     "出征:theme-night-ruxu:勝"
+    ],
+    "學府": [],
+    "日報": null
+   },
+   "age_of_heir": 10.75,
+   "can_actions": [
+    "內政",
+    "手藝修習",
+    "季事件抉擇",
+    "媒人說親",
+    "結緣",
+    "送學府",
+    "任務派遣",
+    "出征新關"
+   ],
+   "battles": [
+    "theme-night-ruxu:player-win"
+   ]
+  },
+  {
+   "seq": 19,
+   "year": 5,
+   "season": "冬",
+   "baseline_year1": false,
+   "categories": {
+    "天下事件": null,
+    "季事件": [
+     "季事件:NEW_S01"
+    ],
+    "書信": [],
+    "人物線": [
+     "child_first_year_entrusted:underage+not-graduated"
+    ],
+    "提親": [],
+    "功能解鎖": null,
+    "守城": [
+     "年終守城:defense-tier-3:勝"
+    ],
+    "典禮": null,
+    "正事清單": [
+     "內政:commerce",
+     "手藝修習",
+     "招募:",
+     "任務:M0073",
+     "出征:theme-ambush-bowang:敗"
+    ],
+    "學府": [],
+    "日報": null
+   },
+   "age_of_heir": 11,
+   "can_actions": [
+    "內政",
+    "手藝修習",
+    "金幣招募",
+    "季事件抉擇",
+    "媒人說親",
+    "結緣",
+    "送學府",
+    "任務派遣",
+    "出征新關",
+    "年終守城"
+   ],
+   "battles": [
+    "theme-ambush-bowang:enemy-win",
+    "defense-tier-3:player-win"
+   ]
+  }
+ ]
+}
