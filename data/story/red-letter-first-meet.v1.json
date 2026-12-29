@@ -1,0 +1,261 @@
+{
+  "version": "1.0",
+  "generated_at": "2026-12-29",
+  "author": "Antigravity",
+  "description": "紅顏書信初識第一封句子池（黃月英、孫尚香各 12 句信件段落＋6 句玩家回應＝36 句，每句≤40字）",
+  "total_items": 36,
+  "items": [
+    {
+      "general": "黃月英",
+      "scene": "rescued_yellow_turban",
+      "part": "open",
+      "tone": "curious_grateful",
+      "text": "前日黃巾亂兵衝進村口，幸好有你及時出手解圍，家裡總算平安了。"
+    },
+    {
+      "general": "黃月英",
+      "scene": "rescued_yellow_turban",
+      "part": "open",
+      "tone": "curious_grateful",
+      "text": "昨日街市大亂，多虧你領兵擊退黃巾，我才沒被亂軍困在巷子裡。"
+    },
+    {
+      "general": "黃月英",
+      "scene": "rescued_yellow_turban",
+      "part": "mid",
+      "tone": "curious_grateful",
+      "text": "我照著你當時破陣的步法畫了張圖，越琢磨越覺得其中門道很有意思。"
+    },
+    {
+      "general": "黃月英",
+      "scene": "rescued_yellow_turban",
+      "part": "mid",
+      "tone": "curious_grateful",
+      "text": "慌亂時沒來得及細問，你那套陣前調度的法子，究竟是跟哪位高人學的？"
+    },
+    {
+      "general": "黃月英",
+      "scene": "rescued_yellow_turban",
+      "part": "end",
+      "tone": "curious_grateful",
+      "text": "這份救命恩情我記下了，改日若有空，請讓我當面道謝並請教幾句。"
+    },
+    {
+      "general": "黃月英",
+      "scene": "rescued_yellow_turban",
+      "part": "end",
+      "tone": "curious_grateful",
+      "text": "眼下我正修一批木件，等手頭忙完，定親手做個實用小物送你答謝。"
+    },
+    {
+      "general": "黃月英",
+      "scene": "academy_or_street_invite",
+      "part": "open",
+      "tone": "curious_craft",
+      "text": "上次在學府廊下聊過一回，沒想到你對木工榫卯也這麼有見解。"
+    },
+    {
+      "general": "黃月英",
+      "scene": "academy_or_street_invite",
+      "part": "open",
+      "tone": "curious_craft",
+      "text": "前日在街邊木鋪遇見你，聽你幾句點撥，我回去想了一整晚。"
+    },
+    {
+      "general": "黃月英",
+      "scene": "academy_or_street_invite",
+      "part": "mid",
+      "tone": "curious_craft",
+      "text": "我最近在修一具報時小木偶，裡頭的木齒總卡住，正缺個幫手一起試。"
+    },
+    {
+      "general": "黃月英",
+      "scene": "academy_or_street_invite",
+      "part": "mid",
+      "tone": "curious_craft",
+      "text": "院裡新刨好幾塊柏木板，我想做個省力的小機關，總覺得差了一點巧思。"
+    },
+    {
+      "general": "黃月英",
+      "scene": "academy_or_street_invite",
+      "part": "end",
+      "tone": "curious_craft",
+      "text": "這兩日午後若得空，要不要來工坊一趟？我把刨刀和墨斗都備好了。"
+    },
+    {
+      "general": "黃月英",
+      "scene": "academy_or_street_invite",
+      "part": "end",
+      "tone": "curious_craft",
+      "text": "你若也有興趣動手試試，回信定個時辰，我在院裡泡好清茶等你。"
+    },
+    {
+      "general": "黃月英",
+      "scene": "rescued_yellow_turban",
+      "part": "reply",
+      "tone": "warm",
+      "text": "舉手之勞罷了，能平安就好！你畫的陣圖我也很想看看，改日一定去。"
+    },
+    {
+      "general": "黃月英",
+      "scene": "academy_or_street_invite",
+      "part": "reply",
+      "tone": "warm",
+      "text": "修小機關聽起來太有趣了！明日午後我有空，這就去工坊找你幫忙。"
+    },
+    {
+      "general": "黃月英",
+      "scene": "rescued_yellow_turban",
+      "part": "reply",
+      "tone": "neutral",
+      "text": "擊退黃巾本是分內之事，不必掛心，日後有機會再細聊兵法。"
+    },
+    {
+      "general": "黃月英",
+      "scene": "academy_or_street_invite",
+      "part": "reply",
+      "tone": "neutral",
+      "text": "多謝相邀，這兩日我先把手頭雜務理順，有空再去工坊看看。"
+    },
+    {
+      "general": "黃月英",
+      "scene": "rescued_yellow_turban",
+      "part": "reply",
+      "tone": "cool",
+      "text": "不過順手解圍，無須多禮，答謝之事就不必麻煩了。"
+    },
+    {
+      "general": "黃月英",
+      "scene": "academy_or_street_invite",
+      "part": "reply",
+      "tone": "cool",
+      "text": "我近來軍務繁忙，沒空擺弄木工機關，你自己先忙吧。"
+    },
+    {
+      "general": "孫尚香",
+      "scene": "rescued_yellow_turban",
+      "part": "open",
+      "tone": "frank_competitive",
+      "text": "前日被那群黃巾賊圍住，算你來得及時，這回是我欠你一個人情。"
+    },
+    {
+      "general": "孫尚香",
+      "scene": "rescued_yellow_turban",
+      "part": "open",
+      "tone": "frank_competitive",
+      "text": "那天若不是你衝進陣裡接應，我差點就吃了黃巾賊的暗虧，謝啦！"
+    },
+    {
+      "general": "孫尚香",
+      "scene": "rescued_yellow_turban",
+      "part": "mid",
+      "tone": "frank_competitive",
+      "text": "先說清楚，當時是我箭矢用光了才落了下風，可不是打不過他們！"
+    },
+    {
+      "general": "孫尚香",
+      "scene": "rescued_yellow_turban",
+      "part": "mid",
+      "tone": "frank_competitive",
+      "text": "不過你那幾下身手倒真俐落，比城裡那些只會嘴上逞強的人強多了。"
+    },
+    {
+      "general": "孫尚香",
+      "scene": "rescued_yellow_turban",
+      "part": "end",
+      "tone": "frank_competitive",
+      "text": "江東兒女有恩必報，改天校場見，我帶上好弓，咱們好好切磋一回！"
+    },
+    {
+      "general": "孫尚香",
+      "scene": "rescued_yellow_turban",
+      "part": "end",
+      "tone": "frank_competitive",
+      "text": "這筆人情我記在帳上，下次換我替你壓陣，可不許推辭！"
+    },
+    {
+      "general": "孫尚香",
+      "scene": "academy_or_street_invite",
+      "part": "open",
+      "tone": "frank_competitive",
+      "text": "上次在學府比試完還沒分出高下，你該不會想就這樣溜了吧？"
+    },
+    {
+      "general": "孫尚香",
+      "scene": "academy_or_street_invite",
+      "part": "open",
+      "tone": "frank_competitive",
+      "text": "前日在街上聽你吹牛說自己箭術不差，我可記在心裡了！"
+    },
+    {
+      "general": "孫尚香",
+      "scene": "academy_or_street_invite",
+      "part": "mid",
+      "tone": "frank_competitive",
+      "text": "城外射場新立了百步靶，敢不敢來比一場，看誰先射中紅心？"
+    },
+    {
+      "general": "孫尚香",
+      "scene": "academy_or_street_invite",
+      "part": "mid",
+      "tone": "frank_competitive",
+      "text": "南岸河灣這兩天魚群多得很，我備好兩支竹竿，比比誰釣得多怎麼樣？"
+    },
+    {
+      "general": "孫尚香",
+      "scene": "academy_or_street_invite",
+      "part": "end",
+      "tone": "frank_competitive",
+      "text": "輸的人要請吃城南那家桂花糕，敢接戰帖就快點回信！"
+    },
+    {
+      "general": "孫尚香",
+      "scene": "academy_or_street_invite",
+      "part": "end",
+      "tone": "frank_competitive",
+      "text": "別找藉口躲在屋裡，明日上午城門外見，不來算你認輸！"
+    },
+    {
+      "general": "孫尚香",
+      "scene": "rescued_yellow_turban",
+      "part": "reply",
+      "tone": "warm",
+      "text": "哈哈，你那股衝勁我也佩服！改日校場切磋，我一定奉陪到底！"
+    },
+    {
+      "general": "孫尚香",
+      "scene": "academy_or_street_invite",
+      "part": "reply",
+      "tone": "warm",
+      "text": "戰帖我接下了！誰請桂花糕還不一定呢，明日城門外不見不散！"
+    },
+    {
+      "general": "孫尚香",
+      "scene": "rescued_yellow_turban",
+      "part": "reply",
+      "tone": "neutral",
+      "text": "戰場上互相照應是應該的，人情就不必記了，有空再切磋。"
+    },
+    {
+      "general": "孫尚香",
+      "scene": "academy_or_street_invite",
+      "part": "reply",
+      "tone": "neutral",
+      "text": "聽起來不錯，等我忙完這兩天雜事，再找個時間去比一場。"
+    },
+    {
+      "general": "孫尚香",
+      "scene": "rescued_yellow_turban",
+      "part": "reply",
+      "tone": "cool",
+      "text": "順手相救而已，下次出門記得多帶些箭，免得又陷進亂軍裡。"
+    },
+    {
+      "general": "孫尚香",
+      "scene": "academy_or_street_invite",
+      "part": "reply",
+      "tone": "cool",
+      "text": "我沒空陪你比試玩鬧，你自己去射箭釣魚吧。"
+    }
+  ]
+}
