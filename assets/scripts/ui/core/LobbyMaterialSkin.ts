@@ -162,3 +162,13 @@ function padChip(chip: Node, caption: Node, lead: Node): void {
     box.setContentSize(width, box.height);
     value.setPosition(left + side + CHIP_GAP + width * box.anchorX, middle, 0);
 }
+
+/** 商城橫屏內容區（shop-main-main 的 MainContainer）的底板：大廳白瓷 panel（issue 5466）。ShopMainHost 預設是 titan，這裡明確指定 porcelain。 */
+export const SHOP_MAIN_CONTENT_NODE = 'MainContainer';
+const SHOP_MAIN_KEEP_OFFERS = 'ShopOffers';
+
+export function dressShopMainContent(getNode: (name: string) => Node | null): MaterialPlate | null {
+    const content = getNode(SHOP_MAIN_CONTENT_NODE);
+    if (!content) return null;
+    return MaterialPlate.attach(content, { kind: 'panel', material: LOBBY_MATERIAL, keep: [SHOP_MAIN_KEEP_OFFERS] });
+}

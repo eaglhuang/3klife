@@ -12,6 +12,7 @@ import type { UIScreenPreviewHost } from '../../components/UIScreenPreviewHost';
 import { applyFlowView } from '../../core/NurtureFlowViewApplier';
 import { dressShopChoosePage } from '../../core/PremiumPageSkin';
 import { ShopMainController } from '../../core/ShopMainController';
+import { dressShopMainContent } from '../../core/LobbyMaterialSkin';
 import { ShopChooseController, shopChooseTranslator, SHOP_TABS, SHOP_TILE_SLOTS, type ShopChooseView } from '../../core/ShopChooseController';
 import { peekOrientation } from '../../core/OrientationManager';
 import type { ScreenButtonBinding } from './LobbyConstants';
@@ -52,6 +53,9 @@ export class LobbyShopPanels {
             { buttonId: 'btnClose', handler: () => { this.ctx.returnToLobbyHall(); } },
             ...ITEM_SHOP_OFFERS.map((_, i) => ({ buttonId: `shopRow${i}`, handler: () => { void this.onTapShopOffer(i); } })),
         ]);
+        // 內容區掛大廳白瓷底板（重掛安全）；直屏 shop-choose 不掛
+        const binder = this.shopMainHost.binder;
+        if (binder) dressShopMainContent((name) => binder.getNode(name));
     }
 
     private async _mountShopChoose(): Promise<void> {
