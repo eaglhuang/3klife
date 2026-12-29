@@ -1,0 +1,145 @@
+{
+  "task": "PROG-r57-city-map-names",
+  "requests": [
+    {
+      "key": "life.scene.gov_stargazing",
+      "zhTW": "觀星台",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "待總PM 過目（en/ja/zh-CN 譯名）。zh-TW 取地圖現名。生活地圖「官署區」場景名。"
+    },
+    {
+      "key": "life.scene.mkt_snack",
+      "zhTW": "小吃攤",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "待總PM 過目（en/ja/zh-CN 譯名）。zh-TW 取地圖現名。生活地圖「商店街」場景名。"
+    },
+    {
+      "key": "life.scene.mkt_fortune",
+      "zhTW": "算命攤",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "待總PM 過目（en/ja/zh-CN 譯名）。zh-TW 取地圖現名。生活地圖「商店街」場景名。"
+    },
+    {
+      "key": "life.scene.craft_workshop",
+      "zhTW": "工坊",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "待總PM 過目（en/ja/zh-CN 譯名）。zh-TW 取地圖現名。生活地圖「商店街」場景名。"
+    },
+    {
+      "key": "life.scene.craft_loom",
+      "zhTW": "織坊",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "待總PM 過目（en/ja/zh-CN 譯名）。zh-TW 取地圖現名。生活地圖「商店街」場景名。"
+    },
+    {
+      "key": "life.scene.mil_ground",
+      "zhTW": "校場",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "待總PM 過目（en/ja/zh-CN 譯名）。zh-TW 取地圖現名。生活地圖「軍營」場景名。注意：與現值 life.scene.mil_range（校場）相同，依 (C) 改為靶場後才不撞名。"
+    },
+    {
+      "key": "life.scene.mil_stable",
+      "zhTW": "軍馬廄",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "待總PM 過目（en/ja/zh-CN 譯名）。zh-TW 取地圖現名。生活地圖「軍營」場景名。"
+    },
+    {
+      "key": "life.scene.out_hunt",
+      "zhTW": "獵場",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "待總PM 過目（en/ja/zh-CN 譯名）。zh-TW 取地圖現名。生活地圖「郊外」場景名。"
+    },
+    {
+      "key": "life.citymap.district.gov",
+      "zhTW": "官府區（太守府）",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "待總PM 過目（en/ja/zh-CN 譯名）。城市地圖分區名 id=gov。鍵格式沿用 life.citymap.<kind>.<id>，不用 .zone（.zone.gov 已是「官署區」）。"
+    },
+    {
+      "key": "life.citymap.district.market",
+      "zhTW": "攤販區",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "待總PM 過目（en/ja/zh-CN 譯名）。城市地圖分區名 id=market。"
+    },
+    {
+      "key": "life.citymap.district.commerce",
+      "zhTW": "商業酒樓區",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "待總PM 過目（en/ja/zh-CN 譯名）。城市地圖分區名 id=commerce。"
+    },
+    {
+      "key": "life.citymap.district.slum",
+      "zhTW": "貧民區",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "待總PM 過目（en/ja/zh-CN 譯名）。城市地圖分區名 id=slum。"
+    },
+    {
+      "key": "life.citymap.district.mansion",
+      "zhTW": "豪宅區",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "待總PM 過目（en/ja/zh-CN 譯名）。城市地圖分區名 id=mansion。"
+    },
+    {
+      "key": "life.citymap.district.military",
+      "zhTW": "軍營區",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "待總PM 過目（en/ja/zh-CN 譯名）。城市地圖分區名 id=military。"
+    },
+    {
+      "key": "life.citymap.district.wall",
+      "zhTW": "城牆上",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "待總PM 過目（en/ja/zh-CN 譯名）。城市地圖分區名 id=wall。"
+    },
+    {
+      "key": "life.citymap.district.wild_water",
+      "zhTW": "河邊湖邊",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "待總PM 過目（en/ja/zh-CN 譯名）。城市地圖分區名 id=wild_water。"
+    },
+    {
+      "key": "life.citymap.district.wild_mountain",
+      "zhTW": "山邊",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "待總PM 過目（en/ja/zh-CN 譯名）。城市地圖分區名 id=wild_mountain。"
+    },
+    {
+      "key": "life.citymap.district.wild_ruins",
+      "zhTW": "懸崖洞窟遺跡",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "待總PM 過目（en/ja/zh-CN 譯名）。城市地圖分區名 id=wild_ruins。"
+    },
+    {
+      "key": "life.citymap.district.wild_forest",
+      "zhTW": "森林",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "待總PM 過目（en/ja/zh-CN 譯名）。城市地圖分區名 id=wild_forest。zh-TW 與 life.scene.out_forest 現值「森林」相同，CI 可能出警告。"
+    },
+    {
+      "key": "life.citymap.district.wild_road",
+      "zhTW": "沙漠官道",
+      "screen": "life",
+      "maxWidth": 9,
+      "note": "待總PM 過目（en/ja/zh-CN 譯名）。城市地圖分區名 id=wild_road。"
+    }
+  ]
+}
