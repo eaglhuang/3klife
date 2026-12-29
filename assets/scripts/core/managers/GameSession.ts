@@ -3472,7 +3472,7 @@ export class GameSession implements AcademyRecordPort {
     /** 同 captureFamousHorse，但回原因（ok／already_owned／not_found），供畫面給提示。規則與寫入方式不變。 */
     public captureFamousHorseReason(horseId: string, data: FamousHorseData): CaptureFamousHorseReason {
         const r = addFamousHorse(this._stable, horseId, data);
-        if (!r.ok) return r.reason === 'already_owned' ? 'already_owned' : 'not_found';
+        if (r.ok === false) return r.reason === 'already_owned' ? 'already_owned' : 'not_found';
         this._stable = r.save;
         if (this._autoSave && this._save) this._saveQuietly();
         return 'ok';
