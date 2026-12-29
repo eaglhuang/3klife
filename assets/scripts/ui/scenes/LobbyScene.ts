@@ -9214,11 +9214,20 @@ export class LobbyScene extends Component {
         }, offer).catch((error) => UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 戰勝頓悟失敗', error));
     }
 
+    /** 斬首確認窗開著時再按一次：不再開第二個窗，當沒確認（回 false） */
+    private _beheadConfirmOpen = false;
+
     /** 斬首不能反悔：先問一次，預設鈕是取消 */
     private async _confirmBehead(view: { title: string; body: string; confirm: string; cancel: string }): Promise<boolean> {
-        const root = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
-        const text = (literal: string): { literal: string } => ({ literal });
-        return await uiConfirm(root, { key: 'prisoner.behead', tone: 'danger', title: text(view.title), body: text(view.body), confirm: text(view.confirm), cancel: text(view.cancel) }) === 'confirm';
+        if (this._beheadConfirmOpen) return false;
+        this._beheadConfirmOpen = true;
+        try {
+            const root = this.node.scene?.getComponentInChildren(Canvas)?.node ?? this.node;
+            const text = (literal: string): { literal: string } => ({ literal });
+            return await uiConfirm(root, { key: 'prisoner.behead', tone: 'danger', title: text(view.title), body: text(view.body), confirm: text(view.confirm), cancel: text(view.cancel) }) === 'confirm';
+        } finally {
+            this._beheadConfirmOpen = false;
+        }
     }
 
     private async _mountPrisonerPopup(): Promise<void> {
