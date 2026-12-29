@@ -85,7 +85,7 @@ export function hasNewEnvoy(before: RivalWorld, after: RivalWorld): boolean {
 /** 第一個等待回覆的提議（依勢力順序）；外交畫面一次處理一件 */
 export function pendingRivalProposal(world: RivalWorld): PendingProposal | null {
     for (const nation of world.nations) {
-        if (nation.proposal) return { nationId: nation.id, proposal: nation.proposal };
+        if (nation.proposal && !nation.fallen) return { nationId: nation.id, proposal: nation.proposal };
     }
     return null;
 }
@@ -118,7 +118,7 @@ export function respondToRivalProposal(world: RivalWorld, nationId: string, acce
     const proposal = nation?.proposal;
     const name = nationDef(nationId)?.name ?? nationId;
     const fail = (message: string): ProposalResponse => ({ ok: false, world, foodSpent: 0, goldGained: 0, message });
-    if (!nation || !proposal) return fail(`${name} 沒有等待回覆的提議`);
+    if (!nation || nation.fallen || !proposal) return fail(`${name} 沒有等待回覆的提議`);
     const done = (next: NationState, message: string, foodSpent = 0, goldGained = 0): ProposalResponse => ({
         ok: true,
         world: { nations: world.nations.map((n) => (n.id === nationId ? next : n)) },
