@@ -33,13 +33,16 @@ export function createLifeRadialMenuSuite(): TestSuite {
     });
 
     suite.test('城市地圖開著時舊大街標題列藏起來，關掉再顯示', () => {
-        // cc 測試替身建不出整列，只掛一個 root 驗開關行為
+        // cc 測試替身建不出整列，只掛 root 與返回鈕層（backHost 建構時必定存在）驗開關行為
         const root = { active: true };
-        const bar = Object.assign(Object.create(LifeStreetTopBar.prototype), { root }) as LifeStreetTopBar;
+        const backHost = { active: true };
+        const bar = Object.assign(Object.create(LifeStreetTopBar.prototype), { root, backHost }) as LifeStreetTopBar;
         bar.setVisible(false);
         assert.isFalse(root.active);
+        assert.isFalse(backHost.active, '返回鈕層也要一起藏');
         bar.setVisible(true);
         assert.isTrue(root.active);
+        assert.isTrue(backHost.active, '返回鈕層也要一起顯示');
         const src = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/life/cocos/LifeProtoScene.ts'), 'utf8');
         assert.isTrue(src.indexOf('() => this.topBar?.setVisible(true));') >= 0);
         assert.isTrue(src.indexOf('this.topBar?.setVisible(false);') >= 0);
