@@ -23,7 +23,7 @@
  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
  */
 import { canBecomeLiveTutor, type LiveTutorSubject, LIVE_TUTOR_OFFICE_ID } from '../systems/LiveTutor';
-import { cityCanFall, lostCitiesTo, seasonsUntilFall, siegeCityFallOn, siegeLossRule } from '../systems/PlayerSiegeLoss';
+import { cityCanFall, citiesLostInSave, lostCitiesTo, type SavedCityLoss, seasonsUntilFall, siegeCityFallOn, siegeLossRule } from '../systems/PlayerSiegeLoss';
 import type { CityLost, PlayerSiege } from '../systems/SiegeText';
 import { hegemonNews, NO_HEGEMON_NEWS, type HegemonNewsData } from '../systems/HegemonNews';
 import geo from '../../../resources/data/world-geo.v1.json';
@@ -7493,6 +7493,12 @@ export class GameSession implements AcademyRecordPort {
         const elapsed = this._clock.state.totalSeasonsElapsed;
         return (this._worldSave.worldWars ?? []).filter((w) => cityCanFall(w, cities, home))
             .map((w) => ({ cityId: w.cityId, nationId: w.attackerId, seasonsLeft: seasonsUntilFall(w, elapsed, MAX_WAR_SEASONS) }));
+    }
+
+    /** 由存檔推：最近一季內丟掉、現在還沒奪回的城（大廳補彈用；看過沒由本機記，不存檔） */
+    public peekSavedCitiesLost(): SavedCityLoss[] {
+        if (!siegeCityFallOn()) return [];
+        return citiesLostInSave(this._worldSave.worldWars ?? [], this._worldSave.worldCities ?? {}, this._clock.state.totalSeasonsElapsed);
     }
 
     /** 最近一次換季丟掉、現在還沒奪回的城（不存檔） */

@@ -40,6 +40,16 @@ export function siegeLossRule(homeCity: string, tuning = SIEGE_LOSS_TUNING): (wa
     return (war, state) => cityCanFall(war, state.worldCities, homeCity, tuning);
 }
 
+/** 存檔裡丟掉、還沒奪回的城（只看最近一季內丟的，免得舊存檔把很久以前的全補彈）；key＝戰事代號@丟城季，供本機記「看過沒」 */
+export interface SavedCityLoss { readonly cityId: string; readonly nationId: string; readonly key: string }
+
+export function citiesLostInSave(wars: readonly WorldWar[], cities: Readonly<Record<string, { readonly ownerId: string }>>, elapsed: number): SavedCityLoss[] {
+    return wars
+        .filter((w) => w.defenderId === PLAYER_LORD_ID && w.outcome === 'captured' && w.endSeason !== undefined && w.endSeason >= elapsed - 1 && cities[w.cityId]?.ownerId === w.attackerId)
+        .sort((a, b) => (b.endSeason ?? 0) - (a.endSeason ?? 0))
+        .map((w) => ({ cityId: w.cityId, nationId: w.attackerId, key: `${w.warId}@${w.endSeason}` }));
+}
+
 /** 被這一家拿走、現在還在他手上的城（出征奪回時優先打） */
 export function lostCitiesTo(wars: readonly WorldWar[], cities: Readonly<Record<string, { readonly ownerId: string }>>, lordId: string): string[] {
     const lost = wars.filter((w) => w.attackerId === lordId && w.defenderId === PLAYER_LORD_ID && w.outcome === 'captured' && cities[w.cityId]?.ownerId === lordId);

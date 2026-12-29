@@ -7,6 +7,7 @@ import { openUnification } from '../coreux/UnificationPage';
 import { siegeDefenseBody, siegeReportLines } from '../../core/systems/SiegeText';
 import { siegeCityFallOn } from '../../core/systems/PlayerSiegeLoss';
 import { openSiegeLost } from '../coreux/SiegeLostPopup';
+import { loadSiegeLostSeen, markSiegeLostSeen, unseenSiegeLost } from '../../core/world/WarShowSeen';
 import { cityTributeFlagged, cityTributeReportLines } from '../../core/systems/CityTribute';
 import { rumorOutcomeLine } from '../../core/systems/RumorOutcome';
 import { createSeasonMarkerFeed } from '../core/SeasonMarkerFeed';
@@ -174,6 +175,7 @@ import { lordAttackNoticeSeen, markLordAttackNoticeSeen } from '../../core/world
 import type { SeenStorage } from '../../core/world/WarShowSeen';
 
 const lordAttackMemory = new Map<string, string>();
+const siegeLostMemory = new Map<string, string>();
 import { reloadApp } from '../../core/services/SaveRestartRunner';
 import { warnVolatileSaveOnce } from '../components/VolatileSaveNotice';
 import { installSavePausedHint } from '../components/SavePausedHint';
@@ -1623,6 +1625,7 @@ export class LobbyScene extends Component {
         if (!this.node?.isValid) return; // PROG-2-9196: scene already destroyed (switched away), stop quietly
 
         this._ready = true;
+        this._showUnseenSiegeLost();
         this._startLobbyWire();
         this._bindYearEndReward();
         void this._fillVacantLead();
@@ -10290,6 +10293,8 @@ export class LobbyScene extends Component {
         // 丟了城：彈一次，能直接去征伐奪回（征伐沒開放就只告知）
         const lost = session.peekCitiesLost();
         if (lost.length > 0) {
+            // 換季路徑彈過的一併記看過，進場補彈時不重複
+            markSiegeLostSeen(this._siegeLostStore(), session.clanUuid, session.gameTime.totalSeasonsElapsed, session.peekSavedCitiesLost().map((c) => c.key));
             this.scheduleOnce(() => openSiegeLost(this.node, lost, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
                 lobbyActionLock('governorHall', session.officerState.currentTier).locked ? undefined : (nationId) => this._rivalUx().openCampaign(nationId)), 0);
         }
@@ -10408,6 +10413,24 @@ export class LobbyScene extends Component {
     /** 來攻提示的已看紀錄：本機存放；拿不到本機儲存時退回記憶體（同 WorldWarShowLayer） */
     private _lordAttackStore(): SeenStorage {
         return defaultKeyValueStore() ?? { getItem: (k) => lordAttackMemory.get(k) ?? null, setItem: (k, v) => { lordAttackMemory.set(k, v); } };
+    }
+
+    /** 丟城通知的已看紀錄：本機存放；拿不到本機儲存時退回記憶體（同來攻提示） */
+    private _siegeLostStore(): SeenStorage {
+        return defaultKeyValueStore() ?? { getItem: (k) => siegeLostMemory.get(k) ?? null, setItem: (k, v) => { siegeLostMemory.set(k, v); } };
+    }
+
+    /** 大廳進場補彈：存檔裡最近一季丟的、還沒看過的，出一次並標記；別的窗還在跑就留到下次進場 */
+    private _showUnseenSiegeLost(): void {
+        if (this._seasonFlowPending || this._advancingSeason || this._autoPopups !== null) return;
+        const session = services().session;
+        const season = session.gameTime.totalSeasonsElapsed;
+        const store = this._siegeLostStore();
+        const todo = unseenSiegeLost(session.peekSavedCitiesLost(), loadSiegeLostSeen(store, session.clanUuid, season));
+        if (todo.length === 0) return;
+        markSiegeLostSeen(store, session.clanUuid, season, todo.map((c) => c.key));
+        this.scheduleOnce(() => openSiegeLost(this.node, todo, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
+            lobbyActionLock('governorHall', session.officerState.currentTier).locked ? undefined : (nationId) => this._rivalUx().openCampaign(nationId)), 0);
     }
 
     /** 換季提示開窗：先記下這一季已跳過，再用守城窗；先不理後接回自動跳窗佇列 */
