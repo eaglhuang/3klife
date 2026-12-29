@@ -1,17 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-require-imports */
-// 真實 GameSession 流程的玩家城升級量測（v2，只量不改遊戲程式）。
-// 玩家城＝homeCityId(playerHallMapSeat)（開局發展規模殘破）。
-// 升級判定不另寫：cityUpgradeCheck 判斷，code ok 才 applyCityUpgrade（玩家按下才升）。
-// 經驗只走正式入口：季末 settleSeasonPayroll（內含 grantPlayerSeasonExp）、recordBattle（出戰）、
-// recordCityActivity 不由本腳本手動呼叫。
-// 玩法（T 指定）：
+// 真實 GameSession 流程的玩家城升級量測（v3，只量不改遊戲程式）。
+// 玩家城＝homeCityId(playerHallMapSeat)。升級判定不另寫（cityUpgradeCheck，code ok 才 applyCityUpgrade）。
+// 經驗只走正式入口：季末 settleSeasonPayroll（內含 grantPlayerSeasonExp 與季末其他來源）、
+//   applyLifeSkillPractice（生活技能練習，每武將每季 3 次、主角 6 次，由方法本身擋）。
+// 玩法（T 指定，v3）：
 //   none       不派官：什麼都不按，只換季；到了就升級。
-//   occasional 偶爾派：第一季任命一次「全部自動任命」（autoAppointOfficersRealm），之後不動。
-//   full       全力經營：每季補空位（autoAppointOfficersRealm）、每季出戰一次（recordBattle）、有打探就打探（scoutCity）。
-// 季序：advanceSeason → 玩家動作（派官、出戰、打探）→ 升級檢查 → settleSeasonPayroll。
+//   occasional 偶爾派：第一季 autoAppointOfficersRealm 一次；每季 1 次日常活動（主將練一項生活技能）。
+//   full       全力經營：每季補空位（autoAppointOfficersRealm）；每季日常活動做到正式上限（每位武將練到方法擋下為止）。
+// 未納入（UI 層或需真實流程，腳本無法用正式入口呼叫）：outing、trading、sparring、dom_*、mishap_duel、
+//   academy_class（需真實上課）、academy（需修業結業）、banquet（需酒品資料，未接）、work（自動打工在季末結算內）。
+// 每筆經驗歸來源：activity id；cap 削減 = 名目（exp×mul，依同人同活動次數 1/0.5/0.25/0）−實際增量。
 // 執行：
 //   TS_NODE_TRANSPILE_ONLY=1 TS_NODE_PROJECT=tsconfig.test.json node -r ts-node/register -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js tools_node/cloud-sim/real-city-growth.ts
-// 環境變數：RUNS（20）、SEASONS（40）、DEBUG_SEED（若設，該種子逐季印除錯資訊，前 12 季）。
+// 環境變數：RUNS（20）、SEASONS（40）、DEBUG_SEED（該種子 full 玩法逐季印除錯，前 12 季）。
 
 import * as fs from 'fs';
 import * as path from 'path';
@@ -22,8 +23,6 @@ import { MemoryStorageAdapter } from '../../assets/scripts/core/storage/MemorySt
 import { setPreviewUrlSwitches } from '../../assets/scripts/core/systems/PreviewUrl';
 import { setWorldTableOnForTest, homeCityId } from '../../assets/scripts/core/world/CityStartOwners';
 import { parseSeasonPayrollConfig } from '../../assets/scripts/core/economy/SeasonPayrollRule';
-import { cityTributeCatalog, CITY_TRIBUTE_TUNING } from '../../assets/scripts/core/systems/CityTribute';
-import { cityItemsOf } from '../../assets/scripts/core/systems/CityDevelopment';
 
 const DATA = path.resolve(__dirname, '../../assets/resources/data');
 const readJson = (name: string): any => JSON.parse(fs.readFileSync(path.join(DATA, `${name}.json`), 'utf8'));
@@ -34,11 +33,14 @@ const DEBUG_SEED = process.env.DEBUG_SEED ? Number(process.env.DEBUG_SEED) : nul
 const STRATS = ['none', 'occasional', 'full'] as const;
 type Strat = typeof STRATS[number];
 const TIERS = ['small', 'middle', 'large', 'capital'] as const;
-const LARGE_TYPES: string[] = (readJson('city-exp.provisional').largeTypes ?? []).map((t: any) => t.id);
+const CITY_EXP = readJson('city-exp.provisional');
+const ACT_BY_ID: Record<string, any> = Object.fromEntries(CITY_EXP.activities.map((a: any) => [a.id, a]));
+const LARGE_TYPES: string[] = (CITY_EXP.largeTypes ?? []).map((t: any) => t.id);
 const PAYROLL = parseSeasonPayrollConfig(readJson('season-payroll.provisional'))!;
 const GENERALS = readJson('generals');
 const FAMILY = readJson('family-config');
-const TAISHOU = 'taishou';
+const PRACTICE_SKILLS = ['fishing', 'smithing', 'hunting', 'music_tea', 'ferrying', 'herbal', 'tea_roast', 'weaving', 'pottery', 'carpentry', 'wrestling'];
+const MULS = [1, 0.5, 0.25];
 
 (globalThis as { location?: unknown }).location = { search: '?cityTribute=1' };
 setPreviewUrlSwitches(true);
@@ -57,13 +59,6 @@ async function newSession(seed: number): Promise<GameSession> {
     return s;
 }
 
-interface RunResult {
-    firstSeason: Partial<Record<string, number>>;
-    finalTier: string;
-    upgrades: Array<{ season: number; scale: string }>;
-    actions: { appts: number; battles: number; scouts: number; scoutRefused: Record<string, number> };
-}
-
 function tryUpgrades(s: GameSession, cityId: string, season: number, out: Array<{ season: number; scale: string }>): void {
     for (let i = 0; i < 4; i++) {
         const chk = s.cityScreen.cityUpgradeCheck(cityId);
@@ -79,59 +74,91 @@ function tryUpgrades(s: GameSession, cityId: string, season: number, out: Array<
     }
 }
 
-const devOf = (s: GameSession, cityId: string): any => (s as any)._cityDev?.[cityId] ?? null;
+const expOf = (s: GameSession, cityId: string): number => Number((s as any)._cityDev?.[cityId]?.exp ?? 0);
+const scaleOf = (s: GameSession, cityId: string): string => String((s as any)._cityDev?.[cityId]?.scale ?? 'none');
+
+interface Src { n: number; nominal: number; actual: number }
+interface RunResult {
+    firstSeason: Partial<Record<string, number>>;
+    finalTier: string;
+    finalExp: number;
+    totalGained: number;
+    settleOther: number;
+    sources: Record<string, Src>;
+    actions: { appts: number; practiceOk: number; practiceRefused: number };
+}
 
 async function runOne(seed: number, strat: Strat, debug: boolean): Promise<RunResult> {
     const s = await newSession(seed);
     const cityId = homeCityId(s.playerHallMapSeat);
     const upgrades: Array<{ season: number; scale: string }> = [];
-    const actions = { appts: 0, battles: 0, scouts: 0, scoutRefused: {} as Record<string, number> };
+    const sources: Record<string, Src> = {};
+    const actions = { appts: 0, practiceOk: 0, practiceRefused: 0 };
     const lead = s.leadGeneralId ?? '';
-    const scoutTargets = Array.from(cityTributeCatalog().keys()).filter((id: string) => id !== cityId).slice(0, 6);
-    if (debug) console.log(`[seed ${seed}] home=${cityId} start dev=${JSON.stringify(devOf(s, cityId))} lead=${lead}`);
+    const pool = Array.from(s.officerPostGenerals().keys()) as string[];
+    const persons: string[] = [lead, ...pool.filter((id) => id !== lead).slice(0, 3)].filter(Boolean);
+    const count: Record<string, number> = {};
+    let totalGained = 0;
+    let settleOther = 0;
+    let skillIdx = 0;
+
+    const practice = (personId: string, skill: string): boolean => {
+        const beforeExp = expOf(s, cityId);
+        const beforeScale = scaleOf(s, cityId);
+        const r: any = s.applyLifeSkillPractice(personId, skill, { game: 'smithing', outcome: 'success', bonusRatio: 0, exp: 0 } as any, skill);
+        if (!r || r.ok === false) { actions.practiceRefused += 1; return false; }
+        actions.practiceOk += 1;
+        const afterExp = expOf(s, cityId);
+        const act = ACT_BY_ID[skill];
+        if (act && scaleOf(s, cityId) === beforeScale) {
+            const key = `${personId}|${skill}`;
+            const k = count[key] ?? 0;
+            const base = personId === lead ? act.playerExp : act.exp;
+            const nominal = Math.round(base * (MULS[k] ?? 0));
+            count[key] = k + 1;
+            const src = (sources[skill] ??= { n: 0, nominal: 0, actual: 0 });
+            src.n += 1; src.nominal += nominal; src.actual += afterExp - beforeExp;
+        }
+        return true;
+    };
 
     for (let q = 1; q <= SEASONS; q++) {
         if (q > 1) await s.advanceSeason();
-        const before = devOf(s, cityId);
-        // 1. 玩家動作（只走正式入口）
-        if (strat === 'occasional' && q === 1) actions.appts += s.autoAppointOfficersRealm();
+        for (const k of Object.keys(count)) delete count[k];
+        const seasonStartExp = expOf(s, cityId);
+        const seasonStartScale = scaleOf(s, cityId);
+
+        if (strat === 'occasional') {
+            if (q === 1) actions.appts += s.autoAppointOfficersRealm();
+            practice(lead, PRACTICE_SKILLS[skillIdx++ % PRACTICE_SKILLS.length]);
+        }
         if (strat === 'full') {
             actions.appts += s.autoAppointOfficersRealm();
-            const stage = 'yellow-turban-outskirts';
-            if (lead) {
-                try { s.recordBattle([lead], 'player-win', { stageId: stage } as any); actions.battles += 1; } catch (e) { actions.scoutRefused['battle:' + String((e as Error).message).slice(0, 40)] = (actions.scoutRefused['battle:' + String((e as Error).message).slice(0, 40)] ?? 0) + 1; }
-            }
-            for (const t of scoutTargets) {
-                const r: any = s.scoutCity(t, 1);
-                if (r?.ok) actions.scouts += 1; else { const k = String(r?.reasonKey ?? 'unknown'); actions.scoutRefused[k] = (actions.scoutRefused[k] ?? 0) + 1; }
+            for (const p of persons) {
+                for (let attempt = 0; attempt < 8; attempt++) {
+                    const sk = PRACTICE_SKILLS[skillIdx++ % PRACTICE_SKILLS.length];
+                    if (!practice(p, sk)) break;
+                }
             }
         }
-        const afterActions = devOf(s, cityId);
-        // 2. 升級（玩家按下才升，季末前）
+        const afterActions = expOf(s, cityId);
         tryUpgrades(s, cityId, q, upgrades);
-        const afterUpg = devOf(s, cityId);
-        // 3. 季末結算（內含 grantPlayerSeasonExp、產業成長）
+        const afterUpg = expOf(s, cityId);
         await s.settleSeasonPayroll(PAYROLL);
-        const after = devOf(s, cityId);
-        if (debug && q <= 12 && strat === 'none') {
+        const postSettle = expOf(s, cityId);
+        const settleDelta = postSettle - afterUpg;
+        if (scaleOf(s, cityId) === seasonStartScale) settleOther += settleDelta - CITY_EXP.playerSeasonExp;
+        totalGained += Math.max(0, afterActions - seasonStartExp) + Math.max(0, settleDelta) + Math.max(0, afterUpg - afterActions);
+        if (debug && q <= 12) {
             const chk: any = s.cityScreen.cityUpgradeCheck(cityId);
-            console.log(`Q${q} before=${JSON.stringify(before)} afterActions=${JSON.stringify(afterActions)} afterUpg=${JSON.stringify(afterUpg)} afterSettle=${JSON.stringify(after)} code=${chk.code} cond=${JSON.stringify((chk.conditions ?? []).map((c: any) => ({ k: c.key ?? c.code, v: c.value ?? c.current, need: c.required ?? c.min, met: c.met })))}`);
+            console.log(`Q${q} start(exp=${seasonStartExp},${seasonStartScale}) afterActions=${afterActions} afterUpg=${afterUpg}(${scaleOf(s, cityId)}) settle+${settleDelta} code=${chk.code}`);
         }
     }
     const finalChk: any = s.cityScreen.cityUpgradeCheck(cityId);
-    const finalTier = finalChk.currentTier?.id ?? '';
-    if (debug) {
-        const city: any = cityTributeCatalog().get(cityId);
-        const items = city ? cityItemsOf(city, CITY_TRIBUTE_TUNING.peoplePerPoint) : null;
-        const growth = (s as any)._saveExtra?.cityExtra?.[cityId]?.growth ?? null;
-        console.log(`FINAL ${JSON.stringify(finalChk).slice(0, 900)}`);
-        console.log(`ITEMS(catalog+cityItemsOf) ${JSON.stringify(items)}`);
-        console.log(`GROWTH(saved) ${JSON.stringify(growth)}`);
-        console.log(`LARGE_TYPES ${JSON.stringify(readJson('city-exp.provisional').largeTypes.map((t: any) => ({ id: t.id, primary: t.primary, secondary: t.secondary, middleMin: t.middleMin })))}`);
-    }
     const firstSeason: Partial<Record<string, number>> = {};
     for (const u of upgrades) if (firstSeason[u.scale] === undefined) firstSeason[u.scale] = u.season;
-    return { firstSeason, finalTier, upgrades, actions };
+    if (debug) console.log(`FINAL ${JSON.stringify(finalChk).slice(0, 700)}`);
+    return { firstSeason, finalTier: finalChk.currentTier?.id ?? '', finalExp: expOf(s, cityId), totalGained, settleOther, sources, actions };
 }
 
 const median = (xs: number[]): number => {
@@ -143,38 +170,42 @@ const median = (xs: number[]): number => {
 
 async function main(): Promise<void> {
     const t0 = Date.now();
-    console.log(`真實 GameSession 玩家城升級量測（v2）｜局數 ${RUNS}（seed 1..${RUNS}）｜季數 ${SEASONS}（${Math.ceil(SEASONS / 4)} 年）`);
-    console.log('玩家城＝homeCityId(playerHallMapSeat)；不手動灌經驗；經驗只走季末 settleSeasonPayroll 與 recordBattle');
+    console.log(`真實 GameSession 玩家城升級量測（v3）｜局數 ${RUNS}（seed 1..${RUNS}）｜季數 ${SEASONS}（${Math.ceil(SEASONS / 4)} 年）`);
+    console.log('玩家城＝homeCityId(playerHallMapSeat)；經驗只走季末 settleSeasonPayroll 與 applyLifeSkillPractice');
     console.log('');
     for (const strat of STRATS) {
         const results: RunResult[] = [];
         const skipped: Array<{ seed: number; reason: string }> = [];
         for (let seed = 1; seed <= RUNS; seed++) {
-            try {
-                results.push(await runOne(seed, strat, DEBUG_SEED === seed));
-            } catch (e) {
-                skipped.push({ seed, reason: String((e as Error)?.message ?? e) });
-            }
+            try { results.push(await runOne(seed, strat, DEBUG_SEED === seed && strat === 'full')); }
+            catch (e) { skipped.push({ seed, reason: String((e as Error)?.message ?? e) }); }
         }
         console.log(`== 玩法：${strat}（有效 ${results.length}/${RUNS} 局${skipped.length ? `，略過 ${skipped.length} 局：${skipped[0].reason}` : ''}）`);
         console.log('級別      | 達成 n/N | 未達標 | 中位季(年) | 最早季 | 最晚季');
         for (const tier of TIERS) {
             const seasons = results.map((r) => r.firstSeason[tier]).filter((x): x is number => x !== undefined);
             const n = seasons.length;
-            const med = median(seasons);
             const fmt = (x: number) => (Number.isNaN(x) ? '-' : `${x} (年${Math.ceil(x / 4)})`);
-            const min = n ? Math.min(...seasons) : NaN;
-            const max = n ? Math.max(...seasons) : NaN;
-            console.log(`${tier.padEnd(9)} | ${`${n}/${results.length}`.padEnd(8)} | ${String(results.length - n).padEnd(6)} | ${fmt(med).padEnd(10)} | ${fmt(min).padEnd(6)} | ${fmt(max)}`);
+            console.log(`${tier.padEnd(9)} | ${`${n}/${results.length}`.padEnd(8)} | ${String(results.length - n).padEnd(6)} | ${fmt(median(seasons)).padEnd(10)} | ${fmt(n ? Math.min(...seasons) : NaN).padEnd(6)} | ${fmt(n ? Math.max(...seasons) : NaN)}`);
         }
         const dist: Record<string, number> = {};
         for (const r of results) dist[r.finalTier] = (dist[r.finalTier] ?? 0) + 1;
+        const N = Math.max(1, results.length);
         console.log(`第 ${Math.ceil(SEASONS / 4)} 年結束城級分布：${JSON.stringify(dist)}`);
-        const avg = (f: (r: RunResult) => number) => (results.reduce((a, r) => a + f(r), 0) / Math.max(1, results.length)).toFixed(1);
-        console.log(`動作平均/局：任命 ${avg((r) => r.actions.appts)}、出戰 ${avg((r) => r.actions.battles)}、打探成功 ${avg((r) => r.actions.scouts)}`);
-        const refusedAll: Record<string, number> = {};
-        for (const r of results) for (const [k, v] of Object.entries(r.actions.scoutRefused)) refusedAll[k] = (refusedAll[k] ?? 0) + v;
-        if (strat === 'full') console.log(`拒絕原因（全局合計）：${JSON.stringify(refusedAll)}`);
+        console.log(`平均每季經驗（全部來源）：${(results.reduce((a, r) => a + r.totalGained, 0) / N / SEASONS).toFixed(1)}；季末其他來源（扣掉固定 ${CITY_EXP.playerSeasonExp}）每局合計 ${(results.reduce((a, r) => a + r.settleOther, 0) / N).toFixed(1)}`);
+        console.log(`動作平均/局：任命 ${(results.reduce((a, r) => a + r.actions.appts, 0) / N).toFixed(1)}、練習成功 ${(results.reduce((a, r) => a + r.actions.practiceOk, 0) / N).toFixed(1)}、練習被擋 ${(results.reduce((a, r) => a + r.actions.practiceRefused, 0) / N).toFixed(1)}`);
+        const agg: Record<string, Src> = {};
+        for (const r of results) for (const [k, v] of Object.entries(r.sources)) {
+            const a = (agg[k] ??= { n: 0, nominal: 0, actual: 0 });
+            a.n += v.n; a.nominal += v.nominal; a.actual += v.actual;
+        }
+        const totalActual = Object.values(agg).reduce((a, v) => a + v.actual, 0);
+        if (Object.keys(agg).length) {
+            console.log('經驗來源（20 局合計）：活動 | 次數 | 名目 | 實際 | 占比 | 上限削減');
+            for (const [k, v] of Object.entries(agg).sort((a, b) => b[1].actual - a[1].actual)) {
+                console.log(`  ${k.padEnd(14)} | ${String(v.n).padEnd(5)} | ${String(v.nominal).padEnd(5)} | ${String(v.actual).padEnd(5)} | ${(totalActual ? (100 * v.actual / totalActual) : 0).toFixed(1)}% | ${v.nominal - v.actual}`);
+            }
+        }
         console.log('');
     }
     console.log(`耗時 ${((Date.now() - t0) / 1000).toFixed(1)} 秒`);
