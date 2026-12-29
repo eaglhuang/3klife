@@ -18,6 +18,20 @@
 | city-upgrade-iface-0620 | cityUpgradeCheck、applyCityUpgrade 前後數值 | 已交 r38 底；待合 |
 | cloud-wiring-0620 / -v2 | 接 CityUpgradeService／CityScoutService 的真來源 | 草稿，未合、未推 feat |
 
+## 補丁底與套用順序（完整 SHA，接手用）
+| 補丁 | 底（完整 SHA） | 增量或整組 | 套用順序 |
+|---|---|---|---|
+| city-auto-appoint-1911 | cloud/v66-r36 `edeaea6abb885610b616d54c4ce7caedd9297078` | 未確認（待舊 C） | 待舊 C |
+| city-scout-intel-1940 | cloud/v66-r37 `e2b6ae75ec9cc95dc8a388f527179d3d054bd7aa` | 未確認（待舊 C） | 待舊 C |
+| city-upgrade-iface-0620 | cloud/v66-r38 `235f2a6e0945465e5c1c9f7d3ca085025b39fc77` | 未確認（待舊 C） | 待舊 C |
+| city-upgrade-hint-1449 / 1449b | 未標（待舊 C） | 未確認 | 待舊 C |
+| cloud-wiring-0620.patch（v1） | 整合分支 `a4132ea58f`（併 r41，私有、未推，公開不可取得） | 未確認（待舊 C） | 第 1 個 |
+| cloud-wiring-0620-v2.patch | 同上（v1 套完之後） | 增量，疊在 v1 上 | 第 2 個 |
+
+- 公開可取得的參考底：`cloud/v66-r41` = `d07f168715aa4546014518d46d51eb732055b6a3`（只用來跑聚焦測試，見下）。
+- cloud-wiring 的 v1、v2 不能只套在 r41 上：v1 需要 `CityScoutService.ts`、`CityUpgradeService.ts`；v2 需要 `CityCloudAdapter.ts`、`tests/CityCloudWiring.test.ts`，這些不在 r41。
+- 「已交 rNN 底」的補丁，表格上的 rNN 即為底；不清楚的一律問舊 C。
+
 ## 還沒做完或要注意
 - 打探價格的 5 項測試在併 r41 的底上失敗：需要套 merge-r38-followup（測試要加 `&intelOn=1`，IntelPurchaseModel 型別補 `purchase`）。
 - 打探按鈕目前不是由任何畫面呼叫；按鈕接上前 `CityScreenApi.scoutCity` 不應上線。
@@ -26,11 +40,44 @@
 - 上季資料 `lastSeason` 沒有來源，維持空陣列；升級費用與被圍、治安暫停不做（規則沒有）。
 - 規則指紋：共用規則已改動，RULE_VER 仍是 50，要總PM 決定是否升版（我沒動 RuleVersion）。
 
-## 怎麼跑測試
-- 型別：`npx tsc -p tsconfig.test.json --noEmit`（目前既有 1 個錯誤：IntelPurchaseModel.ts:203）。
-- 單套：`timeout 270 bash ../run.sh CityDevelopment.test CityScoutTier.test CityUpgradeInterface.test CityCloudWiring.test`
-- 守門：`node tools_node/check-resource-bypass.js`、`check-api-bypass.js`（基線 143）、`i18n-requests-check.js`、`rule-ver-fingerprint.js`（必須印「一致」）。
-- 不跑全套件。
+## 怎麼跑測試（不依賴 ../run.sh）
+在 repo 根目錄（或 `git worktree add --detach ../base <底的完整 SHA>`）：
+1. 裝依賴（只裝一次）：`npm ci --ignore-scripts --no-audit --no-fund`
+2. 型別：`npx tsc -p tsconfig.test.json --noEmit`（在 `d07f168715` 上 0 錯；舊寫的 IntelPurchaseModel.ts:203 是套了補丁後才出現）
+3. 聚焦測試：先建 `tests/_focus-run.ts`（內容見下，不要 commit 進來），再執行：
+   `FOCUS=CityDevelopment,CityScoutTier,CityUpgradeInterface,CityUpgradeCard,CityExtraSave npx ts-node --transpile-only -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js --project tsconfig.test.json tests/_focus-run.ts`
+   輸出最後一行 `FOCUS SUMMARY {...}`，看 failed 是否為 0。
+4. 不跑全套件。`CityCloudWiring` 要在有補丁的底上跑，同樣的方式把 FOCUS 改成 `CityCloudWiring`。
+
+`tests/_focus-run.ts`：
+```ts
+import { TestRunner } from './TestRunner';
+import { installReportGuard } from './run-report-guard';
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const path = require('path') as typeof import('path');
+const files = (process.env.FOCUS ?? '').split(',').filter(Boolean);
+(async () => {
+    const markReportDone = installReportGuard();
+    const runner = new TestRunner();
+    for (const f of files) {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const mod = require(path.join(__dirname, f + '.test.ts'));
+        const factories = Object.keys(mod).filter(k => /^create.*Suite$/.test(k) && typeof mod[k] === 'function');
+        if (factories.length === 0) { console.log('NO SUITE in', f); process.exit(2); }
+        for (const k of factories) runner.register(mod[k]());
+    }
+    const summary = await runner.runAll(undefined);
+    markReportDone();
+    console.log('FOCUS SUMMARY', JSON.stringify(summary));
+    process.exit(summary.failed > 0 ? 1 : 0);
+})();
+```
+
+### 驗證紀錄（底 `d07f168715`，接手者自測）
+- tsc：0 錯。
+- 聚焦：CityDevelopment 37/37、CityScoutTier 10/10、CityUpgradeInterface 14/14、CityUpgradeCard 5/5、CityExtraSave 16/16，合跑 82/82。
+- 基底無 cloud-wiring 補丁，所以 CityCloudWiring 16/16 未在公開底驗證；以整合底為準（隊長已在私有底驗 16/16）。
+- `npm ci` 約 3.4G（含 node_modules），磁碟充足。
 
 ## 踩過的坑
 - 補丁要對正確的底：先確認 `cloud/v66-rNN` 的 FETCH_HEAD 哈希，不要憑記憶。
