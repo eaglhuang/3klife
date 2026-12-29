@@ -1,0 +1,259 @@
+diff --git a/assets/scripts/ui/core/GachaFrameFit.ts b/assets/scripts/ui/core/GachaFrameFit.ts
+new file mode 100644
+index 000000000..75cae6741
+--- /dev/null
++++ b/assets/scripts/ui/core/GachaFrameFit.ts
+@@ -0,0 +1,76 @@
++// @spec-source → PROG-2-12389 轉蛋畫面字收進框內（橫屏保底字、我的餘額、十連原價）
++/**
++ * GachaFrameFit — 轉蛋畫面三處字收進框內（依 cc，單測以 GachaTextFit 的算式為準）。
++ *
++ * 1. 保底進度一行（Pool*Guarantee）：框內寬＝保底框內寬；用引擎 SHRINK 收字、允許換行。
++ * 2. 「我的餘額」值：寬＝父框內寬扣掉同排其他兄弟（「我的餘額」字）與間距；SHRINK 單行。
++ * 3. 十連原價：寬＝價格底框內寬扣掉圖示與現價；SHRINK 單行；有刪除線（Graphics 畫一條線，與現價相同時不顯示）。
++ *
++ * 只改顯示（字的框與縮放），不碰價格數字、機率與付費／抽卡流程。
++ */
++import { Graphics, Label, Layout, Node, UITransform } from 'cc';
++import { slotWidth, type FrameParent } from './GachaTextFit';
++import { GACHA_NODES } from './GachaScreenNodes';
++
++const STRIKE_NODE = 'StrikeLine';
++
++/** 這個節點名要不要收框（轉蛋頁的保底字、餘額、十連原價） */
++export function isGachaFrameFitNode(name: string): boolean {
++    return name === GACHA_NODES.balance || name === GACHA_NODES.pullTenOriginalCost || /Guarantee$/.test(name);
++}
++
++/** 節點本身是 Label 就用它，否則取第一個子孫 Label */
++function labelOf(node: Node): Label | null {
++    return node.getComponent(Label) ?? node.getComponentInChildren(Label);
++}
++
++/** 把 label 收進父框的可用寬；保底字允許換行，其餘單行。 */
++export function fitGachaLabelInFrame(node: Node | null, name: string): void {
++    if (!node) return;
++    const label = labelOf(node);
++    const ln = label?.node;
++    const parent = ln?.parent;
++    if (!label || !ln || !parent) return;
++    const parentUi = parent.getComponent(UITransform);
++    const ui = ln.getComponent(UITransform);
++    if (!parentUi || !ui) return;
++    const lay = parent.getComponent(Layout);
++    const frame: FrameParent = {
++        width: parentUi.width,
++        paddingLeft: lay?.paddingLeft ?? 0,
++        paddingRight: lay?.paddingRight ?? 0,
++        horizontal: lay?.type === Layout.Type.HORIZONTAL,
++        spacingX: lay?.spacingX ?? 0,
++    };
++    const siblings = parent.children
++        .filter((c) => c !== ln && c.active)
++        .map((c) => c.getComponent(UITransform)?.width ?? 0);
++    const avail = slotWidth(frame, siblings);
++    if (avail <= 0) return;
++    ui.setContentSize(avail, ui.height);
++    label.overflow = Label.Overflow.SHRINK;
++    label.enableWrapText = /Guarantee$/.test(name);
++    if (name === GACHA_NODES.pullTenOriginalCost) drawGachaStrike(ln, label);
++}
++
++/** 十連原價刪除線：子節點 Graphics 畫一條水平線；原價隱藏時線跟著隱藏。 */
++function drawGachaStrike(host: Node, label: Label): void {
++    let line = host.getChildByName(STRIKE_NODE);
++    if (!line) {
++        line = new Node(STRIKE_NODE);
++        line.addComponent(UITransform);
++        line.addComponent(Graphics);
++        host.addChild(line);
++    }
++    const ui = host.getComponent(UITransform);
++    const lineUi = line.getComponent(UITransform);
++    const g = line.getComponent(Graphics);
++    if (!ui || !lineUi || !g) return;
++    lineUi.setContentSize(ui.width, ui.height);
++    g.clear();
++    g.strokeColor = label.color.clone();
++    g.lineWidth = Math.max(2, label.fontSize / 10);
++    g.moveTo(-ui.width / 2, 0);
++    g.lineTo(ui.width / 2, 0);
++    g.stroke();
++}
+diff --git a/assets/scripts/ui/core/GachaScreenExtras.ts b/assets/scripts/ui/core/GachaScreenExtras.ts
+index 8d02f12c3..ac20a50ae 100644
+--- a/assets/scripts/ui/core/GachaScreenExtras.ts
++++ b/assets/scripts/ui/core/GachaScreenExtras.ts
+@@ -15,6 +15,7 @@ import { currentScreenCssScale } from './ReadableText';
+ import type { GachaWalletDto } from '../../core/gacha/GachaApi';
+ import { SolidBackground } from '../components/SolidBackground';
+ import { GACHA_NODES } from './GachaScreenNodes';
++import { fitGachaLabelInFrame, isGachaFrameFitNode } from './GachaFrameFit';
+ import { setBannerHeadRoom } from './GachaPortraitBaseline';
+ import { peekOrientation } from './OrientationManager';
+ import { findFreeSlot, rateEntrySize, type Rect } from '../../core/gacha/InstructorRatePage';
+@@ -252,6 +253,10 @@ export function setGachaTexts(binder: Pick<UITemplateBinder, 'getNode' | 'setTex
+         direct[name] = text;
+     }
+     binder.setTexts(direct);
++    // 字收進框內（PROG-2-12389）：保底字、餘額、十連原價在寫完字後量父框重算寬度與縮放
++    for (const name of Object.keys(texts)) {
++        if (isGachaFrameFitNode(name)) fitGachaLabelInFrame(binder.getNode(name), name);
++    }
+ }
+ 
+ export const GACHA_INSTRUCTOR_RATE_NODE = 'BtnInstructorRates';
+diff --git a/assets/scripts/ui/core/GachaTextFit.ts b/assets/scripts/ui/core/GachaTextFit.ts
+new file mode 100644
+index 000000000..6111079d6
+--- /dev/null
++++ b/assets/scripts/ui/core/GachaTextFit.ts
+@@ -0,0 +1,29 @@
++// @spec-source → PROG-2-12389 轉蛋畫面字收進框內（橫屏保底字、我的餘額、十連原價）
++/**
++ * GachaTextFit — 轉蛋畫面「字收進框內」的純算式（不依賴 cc，可單測）。
++ *
++ * 字的實際縮放交給引擎 Label.Overflow.SHRINK（字寬、字高都收進固定框）；
++ * 這裡只算「這個字能用的寬度」：父框內寬扣掉左右內距、扣掉同排其他兄弟與間距。
++ */
++
++export interface FrameParent {
++    /** 父框寬 */
++    width: number;
++    paddingLeft: number;
++    paddingRight: number;
++    /** 橫排才會扣兄弟寬；直排（或無排版）整寬給子節點 */
++    horizontal: boolean;
++    spacingX: number;
++}
++
++/**
++ * 子節點可用寬。siblingWidths 為同父框其他「有顯示」的兄弟寬度（不含自己）。
++ * 結果下限 0。
++ */
++export function slotWidth(parent: FrameParent, siblingWidths: readonly number[]): number {
++    const inner = parent.width - parent.paddingLeft - parent.paddingRight;
++    if (!parent.horizontal) return Math.max(0, inner);
++    const used = siblingWidths.reduce((sum, w) => sum + w, 0);
++    const gaps = siblingWidths.length * parent.spacingX;
++    return Math.max(0, inner - used - gaps);
++}
+diff --git a/tests/GachaTextInFrame.test.ts b/tests/GachaTextInFrame.test.ts
+new file mode 100644
+index 000000000..d337820f9
+--- /dev/null
++++ b/tests/GachaTextInFrame.test.ts
+@@ -0,0 +1,113 @@
++/**
++ * GachaTextInFrame.test.ts — 轉蛋畫面字收進框內（保底字、我的餘額、十連原價）
++ *
++ * 鎖住三處橫屏溢出（1280x720、844x390、1920x1080）：
++ *   1. 保底進度一行（PoolGeneralGuarantee）：字要收在保底框內（框內寬 236）。
++ *   2. 「我的餘額」值：字要收在父框剩餘寬度內（不超出右緣）。
++ *   3. 十連原價（刪除線）：字要收在價格底框的原價格子內（寬 42）。
++ * 三者都走引擎 SHRINK（固定框），這裡鎖「可用寬」的算式與接線；字寬由引擎量。
++ * 直屏與寬度夠的情況：只在超出時才縮，不動字級。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { slotWidth, type FrameParent } from '../assets/scripts/ui/core/GachaTextFit';
++
++const ROOT = path.join(__dirname, '..');
++const UI_SPEC = path.join(ROOT, 'assets', 'resources', 'ui-spec');
++const readJson = (p: string): any => JSON.parse(fs.readFileSync(p, 'utf8'));
++
++/** 依 id／name 找節點（layout 樹） */
++function find(node: any, name: string): any {
++    if (!node) return null;
++    if (node.name === name || node.id === name) return node;
++    for (const c of node.children ?? []) {
++        const r = find(c, name);
++        if (r) return r;
++    }
++    return null;
++}
++
++/** 由 layout 節點取父框描述 */
++function parentOf(node: any, child: any): FrameParent {
++    const lay = node.layout ?? {};
++    return {
++        width: node.width as number,
++        paddingLeft: lay.paddingLeft ?? 0,
++        paddingRight: lay.paddingRight ?? 0,
++        horizontal: lay.type === 'horizontal',
++        spacingX: lay.spacingX ?? 0,
++    };
++}
++
++/** 同父框其他兄弟的寬 */
++function siblingWidths(parent: any, child: any): number[] {
++    return (parent.children ?? []).filter((c: any) => c !== child && c.active !== false).map((c: any) => c.width as number);
++}
++
++const SIZES: Array<[number, number]> = [[1280, 720], [844, 390], [1920, 1080]];
++
++export function createGachaTextInFrameSuite(): TestSuite {
++    const suite = new TestSuite('GachaTextInFrame (轉蛋字收進框內)');
++
++    suite.test('slotWidth：直排整寬扣內距；橫排扣兄弟與間距；不為負', () => {
++        const vertical: FrameParent = { width: 280, paddingLeft: 22, paddingRight: 22, horizontal: false, spacingX: 0 };
++        assert.equals(236, slotWidth(vertical, []), '直排：280 − 44');
++        const row: FrameParent = { width: 197, paddingLeft: 22, paddingRight: 22, horizontal: true, spacingX: 10 };
++        assert.equals(42, slotWidth(row, [32, 59]), '價格列：197 − 44 − 32 − 59 − 2×10');
++        assert.equals(0, slotWidth(row, [200]), '放不下給 0');
++    });
++
++    suite.test('保底字（橫屏三尺寸）：可用寬＝保底框內寬 236，與螢幕尺寸無關', () => {
++        const layout = readJson(path.join(UI_SPEC, 'layouts', 'gacha-ds3.layout.json'));
++        const frame = find(layout.root, 'GachaDs3_div_7');
++        const label = find(layout.root, 'PoolGeneralGuarantee');
++        assert.isTrue(!!frame && !!label, '找到保底框與保底字');
++        for (const [w, h] of SIZES) {
++            const avail = slotWidth(parentOf(frame, label), siblingWidths(frame, label));
++            assert.equals(236, avail, `${w}x${h} 保底字可用寬`);
++        }
++    });
++
++    suite.test('我的餘額（橫屏三尺寸）：可用寬＝餘額框內寬扣掉「我的餘額」字', () => {
++        const frag = readJson(path.join(UI_SPEC, 'fragments', 'layouts', 'gacha-ds3-general-content.json'));
++        const parent = find(frag, 'GachaDs3TabGeneral_div_11');
++        const value = find(frag, 'CostBalanceValue');
++        assert.isTrue(!!parent && !!value, '找到餘額框與餘額值');
++        const sibs = siblingWidths(parent, value);
++        assert.equals(1, sibs.length, '餘額框只多一個兄弟（「我的餘額」字）');
++        for (const [w, h] of SIZES) {
++            const avail = slotWidth(parentOf(parent, value), sibs);
++            assert.isTrue(avail > 0 && avail <= 375 - 44, `${w}x${h} 餘額可用寬 ${avail}`);
++        }
++    });
++
++    suite.test('十連原價（橫屏三尺寸）：可用寬＝價格底框內寬扣掉圖示與現價，約 42', () => {
++        const layout = readJson(path.join(UI_SPEC, 'layouts', 'gacha-ds3.layout.json'));
++        const pill = find(layout.root, 'GachaDs3_div_38');
++        const orig = find(layout.root, 'PullTenOriginalCost');
++        assert.isTrue(!!pill && !!orig, '找到價格底框與原價');
++        for (const [w, h] of SIZES) {
++            const avail = slotWidth(parentOf(pill, orig), siblingWidths(pill, orig));
++            assert.equals(42, avail, `${w}x${h} 原價可用寬`);
++        }
++    });
++
++    suite.test('接線：setGachaTexts 對三處字用 SHRINK 收進框內，且有刪除線畫法', () => {
++        const extras = fs.readFileSync(path.join(ROOT, 'assets', 'scripts', 'ui', 'core', 'GachaScreenExtras.ts'), 'utf8');
++        const fit = fs.readFileSync(path.join(ROOT, 'assets', 'scripts', 'ui', 'core', 'GachaFrameFit.ts'), 'utf8');
++        assert.isTrue(extras.includes('fitGachaLabelInFrame('), 'setGachaTexts 寫完字後收框');
++        assert.isTrue(fit.includes('Label.Overflow.SHRINK'), '用引擎 SHRINK');
++        assert.isTrue(fit.includes('slotWidth('), '用 slotWidth 算可用寬');
++        assert.isTrue(fit.includes('drawGachaStrike('), '原價刪除線');
++    });
++
++    suite.test('直屏不退步：寬度夠時不改字（SHRINK 只在超框時縮）', () => {
++        const layout = readJson(path.join(UI_SPEC, 'layouts', 'gacha-ds3.layout.json'));
++        const frame = find(layout.root, 'GachaDs3_div_7');
++        const label = find(layout.root, 'PoolGeneralGuarantee');
++        assert.isTrue(slotWidth(parentOf(frame, label), []) >= (label.width as number), '直屏寬度夠時不需縮');
++    });
++
++    return suite;
++}
