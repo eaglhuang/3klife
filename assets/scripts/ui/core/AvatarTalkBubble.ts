@@ -20,6 +20,7 @@ import {
     AvatarTalkPicker,
     layoutAvatarBubble,
     rectsOverlap,
+    talkAvoidCap,
     type CenterRect,
     type AvatarTalkResult,
     type AvatarTalkSituation,
@@ -337,7 +338,8 @@ function centeredRect(root: Node, node: Node, info: CanvasInfo): CenterRect | nu
 
 /** 目前要避開的按鈕範圍（以畫面中心為原點） */
 function avoidRects(root: Node, anchor: Node | null, bubble: Node, info: CanvasInfo): CenterRect[] {
-    return collectButtonRects(root, anchor, bubble, info.w * 0.45, info.h * 0.45)
+    const cap = talkAvoidCap(info.w, info.h);
+    return collectButtonRects(root, anchor, bubble, cap.maxW, cap.maxH)
         .map((r) => ({ ...r, x: r.x - info.shift.x, y: r.y - info.shift.y }));
 }
 

@@ -180,6 +180,11 @@ export interface CenterRect {
     height: number;
 }
 
+/** 泡泡避讓按鈕的尺寸上限：寬不設限（畫面內的寬鈕要避），高不超過畫面 45%（擋掉大面積容器） */
+export function talkAvoidCap(canvasW: number, canvasH: number): { maxW: number; maxH: number } {
+    return { maxW: canvasW, maxH: canvasH * 0.45 };
+}
+
 /** 兩個中心矩形是否相交（泡泡擺位與事後檢查共用） */
 export function rectsOverlap(a: CenterRect, b: CenterRect): boolean {
     return overlapArea(a, b) > 0;
