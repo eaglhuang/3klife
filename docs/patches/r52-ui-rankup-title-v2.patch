@@ -1,0 +1,191 @@
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 6524ecc9b..62de4f1d1 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -31,7 +31,8 @@ import { battleCellLabel, battleDamageSourceLabel, battleEndLogLine } from '../s
+ import { formatTallyLine, type TallyTranslate } from '../../core/systems/TallyLineSpec';
+ import { type LineTranslate, fillTemplate } from '../../core/systems/LineTranslate';
+ import { BATTLE_AFTERMATH_TUNING, formatAftermathLines } from '../../core/systems/BattleAftermath';
+-import type { BattleRecordResult } from '../../core/managers/GameSession';
++import { GAME_SESSION_EVENTS, type BattleRecordResult } from '../../core/managers/GameSession';
++import { isPlayerRankUp, rankUpTitleFromPromotions } from '../../core/systems/GeneralRankProgress';
+ import { aptitudeToastPayload } from '../../core/systems/AptitudeDialogue';
+ import { isEnemyTurnPlaybackActive, setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback } from '../../core/systems/BattleTimeScale';
+ import { UltCutinDirector } from './UltCutinDirector';
+@@ -2738,17 +2739,17 @@ export class BattleUIBridge {
+   }
+ 
+   /** 入帳回來：把已開或待開的勝利畫面換成實際入帳值；已換下一場就不動 */
+-  private _refreshVictoryView(rewards: VictoryRewards | null, settlement: BattleRecordResult): void {
++  private _refreshVictoryView(rewards: VictoryRewards | null, settlement: BattleRecordResult, rankUpTitle?: string): void {
+     if (!rewards || rewards !== this._victoryRewards) return;
+     const granted = settlement.aftermath ? rewardsAsGranted(rewards, settlement.aftermath) : { rewards, capped: undefined };
+     const ep = services().session.roster.find((g) => g.id === this.ctx.pg?.id)?.ep ?? null;
+     const maxSlots = (victoryResultConfigJson as unknown as BattleVictoryResultConfig).loot.maxVisibleSlots;
+     const shown = rewardsWithExtras(granted.rewards, settlement, this.ctx.pg?.id ?? null, maxSlots);
+-    const view = this._presentVictory(shown, ep, granted.capped);
++    const view = this._presentVictory(shown, ep, granted.capped, rankUpTitle);
+     if (view) this.ctx.resultPopup?.updateVictoryView?.(view);
+   }
+ 
+-  private _presentVictory(rewards: VictoryRewards, epAfter: number | null, capped: ReadonlySet<string> | undefined): VictoryResultPresentation | null {
++  private _presentVictory(rewards: VictoryRewards, epAfter: number | null, capped: ReadonlySet<string> | undefined, rankUpTitle?: string): VictoryResultPresentation | null {
+     try {
+       const pg = this.ctx.pg;
+       const config = victoryResultConfigJson as unknown as BattleVictoryResultConfig;
+@@ -2764,7 +2765,7 @@ export class BattleUIBridge {
+       // 沒有功業資料的武將沒有可入帳的成長，經驗列不顯示
+       const before = this._careerEpBefore;
+       const careerEp = pg && before !== null && epAfter !== null ? { [pg.id]: { before, after: epAfter } } : {};
+-      return buildVictoryResultPresentation({ ...rewards, exp: rewards.exp.filter((e) => careerEp[e.generalId]) }, config, names, t, pg?.id ?? null, { careerEp, capped });
++      return buildVictoryResultPresentation({ ...rewards, exp: rewards.exp.filter((e) => careerEp[e.generalId]) }, config, names, t, pg?.id ?? null, { careerEp, capped, rankUpTitle });
+     } catch (error) {
+       UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 勝利結算資料組裝失敗，改走舊版結算', error);
+       return null;
+@@ -3101,7 +3102,10 @@ export class BattleUIBridge {
+     // 盟軍結算自己會存檔：戰鬥接續開著時排到入帳開始之後，併進同一次落盤（否則接回重結算會套兩次）
+     const holdAlly = battleResumeEnabled();
+     if (!holdAlly) settleAlly();
+-    const recording = services().session.recordBattle([pgId], result, battleOptions);
++    // 升將階提示：只讀結算途中發出的 GeneralRankPromoted（不改結算），結算回來時取本將最高一階
++    const promotions: Array<{ generalId: string; rank: number }> = [];
++    const offRankUp = services().event.on(GAME_SESSION_EVENTS.GeneralRankPromoted, (p: { generalId: string; rank: number }) => { if (isPlayerRankUp(p, [pgId])) promotions.push(p); });
++    const recording = services().session.recordBattle([pgId], result, battleOptions).finally(offRankUp);
+     onRecording();
+     const landing = recording.then(() => undefined, () => undefined);
+     this._landing = landing;
+@@ -3111,7 +3115,7 @@ export class BattleUIBridge {
+     void recording.then((settlement) => {
+       // 結算已寫進存檔（含場次編號）才清暫存：中途關頁還接得回來，不會重複入帳
+       if (!services().session.battleClaimUnsaved) settled?.();
+-      this._refreshVictoryView(victoryRewards, settlement);
++      this._refreshVictoryView(victoryRewards, settlement, rankUpTitleFromPromotions(promotions, pgId, (key) => hlTranslate(key, key)));
+       this._gearOffer = settlement.gearOffer ?? null;
+       this._presentGearOffer();
+       this._tellPrisonerGear();
+diff --git a/assets/scripts/core/systems/GeneralRankProgress.ts b/assets/scripts/core/systems/GeneralRankProgress.ts
+index d54788a9b..847c47cae 100644
+--- a/assets/scripts/core/systems/GeneralRankProgress.ts
++++ b/assets/scripts/core/systems/GeneralRankProgress.ts
+@@ -77,6 +77,22 @@ export function generalRankTitle(rank: number, t?: (key: string) => string): str
+     return value && value !== key ? value : GENERAL_RANK_TITLES[index];
+ }
+ 
++/** 升將階事件只收玩家自己的武將（敵將、他人的升階不進本場提示） */
++export function isPlayerRankUp(payload: { generalId: string }, playerGeneralIds: readonly string[]): boolean {
++    return playerGeneralIds.includes(payload.generalId);
++}
++
++/** 勝利結算升將階提示：只取指定武將本場升階中最高一階的將階名稱；沒有升階回 undefined */
++export function rankUpTitleFromPromotions(
++    promotions: ReadonlyArray<{ generalId: string; rank: number }>,
++    generalId: string,
++    t?: (key: string) => string,
++): string | undefined {
++    const ranks = promotions.filter((p) => p.generalId === generalId).map((p) => p.rank);
++    if (ranks.length === 0) return undefined;
++    return generalRankTitle(Math.max(...ranks), t);
++}
++
+ /** 入帳名聲並依門檻升階；將階只升不降，gain ≤ 0 時原樣回傳 */
+ export function gainGeneralFame<T extends GeneralFameHolder>(general: T, gain: number): GeneralFameGainResult<T> {
+     const amount = nonNegInt(gain);
+diff --git a/tests/VictoryRankUpTitle.test.ts b/tests/VictoryRankUpTitle.test.ts
+new file mode 100644
+index 000000000..88ae31dbc
+--- /dev/null
++++ b/tests/VictoryRankUpTitle.test.ts
+@@ -0,0 +1,93 @@
++// @spec-source → 勝利結算畫面規格書.md §4（聲望列將階提示）、PROG-2-1898（名聲達門檻升將階）
++/**
++ * VictoryRankUpTitle.test.ts — 勝利結算升將階提示接線（純邏輯，不跑 cc）。
++ * 驗證：升階事件轉成將階名稱（取本將最高一階、只認主將）；
++ * 有升階時 presentation.prestige.rankUpText 非空且含將階名；無升階時為 null。
++ */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import {
++    BattleVictoryResultConfig,
++    VictoryBattleResult,
++    VictoryParticipant,
++    computeVictoryRewards,
++} from '../assets/scripts/core/systems/BattleVictoryRewards';
++import { generalRankTitle, isPlayerRankUp, rankUpTitleFromPromotions } from '../assets/scripts/core/systems/GeneralRankProgress';
++import {
++    VictoryNameResolver,
++    VictoryTranslate,
++    buildVictoryResultPresentation,
++} from '../assets/scripts/ui/components/VictoryResultPresenter';
++
++const cfg = JSON.parse(readFileSync(join(__dirname, '..', 'assets/resources/data/battle-victory-result.json'), 'utf8')) as BattleVictoryResultConfig;
++
++function winRewards() {
++    const commander: VictoryParticipant = { generalId: 'g_zhao', role: 'commander', level: 12, expInLevel: 60 };
++    const battle: VictoryBattleResult = {
++        outcome: 'win',
++        participants: [commander],
++        ourAvgLevel: 10,
++        enemyAvgLevel: 10,
++        lostTroopsRate: 0.3,
++        commanderAlive: true,
++        roundsUsedRatio: 0.5,
++        generalsFallen: 0,
++        enemyCommandersSlain: 1,
++        cityCaptured: true,
++    };
++    return computeVictoryRewards(battle, cfg, { random: () => 0.99 });
++}
++
++/** 假翻譯：key 加參數值 */
++const t: VictoryTranslate = (key, params) => (params ? `${key}:${Object.values(params).join('|')}` : key);
++const names: VictoryNameResolver = {
++    general: (id) => `名_${id}`,
++    item: (id) => `物_${id}`,
++};
++
++export function createVictoryRankUpTitleSuite(): TestSuite {
++    const suite = new TestSuite('VictoryRankUpTitle 勝利結算升將階提示');
++
++    suite.test('升階事件：取主將本場最高一階的將階名稱', () => {
++        const title = rankUpTitleFromPromotions(
++            [{ generalId: 'g_zhao', rank: 1 }, { generalId: 'g_zhao', rank: 2 }],
++            'g_zhao',
++        );
++        assert.equals(generalRankTitle(2), title ?? '', '應取到第 2 階將階名稱');
++    });
++
++    suite.test('升階事件：他將的升階不顯示在主將的結算提示', () => {
++        const title = rankUpTitleFromPromotions([{ generalId: 'other', rank: 1 }], 'g_zhao');
++        assert.equals(undefined, title, '他將升階不應出現');
++    });
++
++    suite.test('有升階：presentation 的 rankUpText 非空且含將階名稱', () => {
++        const title = rankUpTitleFromPromotions([{ generalId: 'g_zhao', rank: 1 }], 'g_zhao');
++        const view = buildVictoryResultPresentation(winRewards(), cfg, names, t, 'g_zhao', { rankUpTitle: title });
++        const text = view.prestige.rankUpText ?? '';
++        assert.isTrue(text !== '', 'rankUpText 不可為空');
++        assert.isTrue(text.includes(generalRankTitle(1)), `rankUpText 應含將階名「${generalRankTitle(1)}」，實際：${text}`);
++    });
++
++    suite.test('訂閱過濾：敵將與非本場玩家武將的升階不進提示', () => {
++        assert.isFalse(isPlayerRankUp({ generalId: 'enemy_cao' }, ['g_zhao']), '敵將升階不可收');
++        assert.isFalse(isPlayerRankUp({ generalId: 'g_li' }, ['g_zhao']), '未出陣的玩家武將不可收');
++        assert.isTrue(isPlayerRankUp({ generalId: 'g_zhao' }, ['g_zhao']), '本場主將要收');
++    });
++
++    suite.test('連續兩場：第二場沒有升階時提示為空（不殘留第一場）', () => {
++        const first = rankUpTitleFromPromotions([{ generalId: 'g_zhao', rank: 1 }], 'g_zhao');
++        assert.equals(generalRankTitle(1), first ?? '');
++        const second = rankUpTitleFromPromotions([], 'g_zhao');
++        assert.equals(undefined, second, '第二場不可帶第一場的提示');
++    });
++
++    suite.test('無升階：presentation 的 rankUpText 為 null', () => {
++        const title = rankUpTitleFromPromotions([], 'g_zhao');
++        const view = buildVictoryResultPresentation(winRewards(), cfg, names, t, 'g_zhao', { rankUpTitle: title });
++        assert.equals(null, view.prestige.rankUpText);
++    });
++
++    return suite;
++}
