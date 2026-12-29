@@ -1,0 +1,68 @@
+diff --git a/assets/scripts/battle/views/BattleActionVeil.ts b/assets/scripts/battle/views/BattleActionVeil.ts
+index fa1a763dc..d81f3b631 100644
+--- a/assets/scripts/battle/views/BattleActionVeil.ts
++++ b/assets/scripts/battle/views/BattleActionVeil.ts
+@@ -28,7 +28,8 @@ export class BattleActiveVeil implements ActionVeilTarget<Node> {
+   }
+ 
+   /** 還原：寫回每個節點最後想要的值；單一節點失敗不擋其他節點 */
+-  public show(): void {
++  /** 還原（立即；參數與 BattleHudVeil.show(seconds) 對齊，目前一律立即，0 也是立即） */
++  public show(_seconds?: number): void {
+     for (const [node, value] of Array.from(this.wanted)) {
+       try {
+         if (node.isValid) node.active = value;
+diff --git a/assets/scripts/battle/views/BattleActionVeilPolicy.ts b/assets/scripts/battle/views/BattleActionVeilPolicy.ts
+index fd6bf07b0..85c6d5538 100644
+--- a/assets/scripts/battle/views/BattleActionVeilPolicy.ts
++++ b/assets/scripts/battle/views/BattleActionVeilPolicy.ts
+@@ -124,14 +124,14 @@ export function collectVeilTargets<N extends VeilNode>(canvas: N): N[] {
+ const HUD_HIDE_SET: ReadonlySet<string> = new Set(HUD_HIDE_NAMES);
+ 
+ function childNamed<N extends VeilNode>(parent: N, name: string): N | null {
+-  for (const c of parent.children as readonly N[]) {
++  for (const c of (parent.children ?? []) as readonly N[]) {
+     if (c.name === name && c.isValid) return c;
+   }
+   return null;
+ }
+ 
+ function allNamedDeep<N extends VeilNode>(root: N, names: ReadonlySet<string>, out: N[]): void {
+-  for (const c of root.children as readonly N[]) {
++  for (const c of (root.children ?? []) as readonly N[]) {
+     if (names.has(c.name) && c.isValid) out.push(c);
+     allNamedDeep(c, names, out);
+   }
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 2dc78c2c6..a917af4c1 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -473,9 +473,9 @@ export class BattleUIBridge {
+   private readonly ultCutin = new UltCutinDirector();
+   private readonly ultLanding = new UltLandingFx();
+   /** 行動演出（推進中或動畫佇列在播）藏操作介面；兩者都結束才還原（issue 5456） */
+-  private readonly actionVeilTarget = new BattleActiveVeil();
++  private readonly hudVeil = new BattleActiveVeil();
+   private readonly actionVeil = new ActionVeilDriver<Node>({
+-    hide: (canvas) => this.actionVeilTarget.hide(canvas),
++    hide: (canvas) => this.hudVeil.hide(canvas),
+     show: () => this.restoreActionVeil(),
+   });
+   private _actionVeilSync: BattleActionVeilSync | null = null;
+@@ -969,6 +969,7 @@ export class BattleUIBridge {
+     this.skillBanner.destroy();
+     this.ultLanding.destroy();
+     this.disposeActionVeil();
++    this.hudVeil.show(0);
+     this._deputyCastOpen = false;
+     this.onBoardPlacement = null;
+     // PROG-2-10760：DOT 節流窗每場戰鬥重置（subscribeEvents 一開場也會先走這裡）
+@@ -3741,7 +3742,7 @@ export class BattleUIBridge {
+    * 免得測試型別檢查把那批 UI 檔拉進來）；找不到就略過。
+    */
+   private restoreActionVeil(): void {
+-    this.actionVeilTarget.show();
++    this.hudVeil.show();
+     const hud = this.ctx.hud?.node;
+     const canvas = hud?.isValid ? hud.parent : null;
+     if (!canvas?.isValid) return;
