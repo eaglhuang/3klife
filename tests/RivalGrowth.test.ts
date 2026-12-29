@@ -114,7 +114,7 @@ export function createRivalGrowthSuite(): TestSuite {
     for (const [label, search, defended, falls] of [
         ['開著、放著不守：期滿丟城，收益、城數跟著走，奪回打的是那一座', '?rivalGrowth=1', false, true],
         ['開著、親自守輸：照舊保城', '?rivalGrowth=1', true, false],
-        ['關著、放著不守：照舊收兵不丟城', '', false, false],
+        ['關著（siegeCityFall=0 與 rivalGrowth 都關）、放著不守：照舊收兵不丟城', '?siegeCityFall=0', false, false],
     ] as const) {
         suite.test(label, () => withSearch(search, async () => {
             const session = await newSession();
@@ -146,7 +146,7 @@ export function createRivalGrowthSuite(): TestSuite {
     }
 
     suite.test('看得到：倒數逐季減、丟城後列出並可奪回；關著什麼都沒有', async () => {
-        for (const search of ['?rivalGrowth=1', '']) {
+        for (const search of ['?rivalGrowth=1', '?siegeCityFall=0']) {
             await withSearch(search, async () => {
                 const session = await newSession();
                 await session.advanceSeason();
@@ -155,7 +155,7 @@ export function createRivalGrowthSuite(): TestSuite {
                 const target = inner._playerCityList().find((id) => id !== homeCityId(session.playerHallMapSeat))!;
                 inner._worldSave = { ...inner._worldSave, worldWars: [war(target, { startSeason: session.gameTime.totalSeasonsElapsed, attackerTroops: 3000 })] };
                 const tr = (_k: string, zh: string, ...a: string[]) => a.reduce((s, v, i) => s.replace(`{${i}}`, v), zh);
-                if (!search) {
+                if (search === '?siegeCityFall=0') {
                     assert.equals(0, session.peekPlayerSieges().length + session.peekCitiesLost().length);
                     assert.equals('', siegeMapTitle(session.peekPlayerSieges(), tr));
                     return;

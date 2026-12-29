@@ -55,8 +55,13 @@ async function withSwitch(name: V66Switch, run: () => Promise<void>): Promise<vo
 export function createV66SwitchesSuite(): TestSuite {
     const suite = new TestSuite('V66Switches (併入前先關著的行為)');
 
-    suite.test('四個都預設關；網址只在預覽版有效', () => {
+    suite.test('四個都預設關（siegeCityFall 例外：預設開）；網址只在預覽版有效', () => {
         for (const name of Object.keys(V66_DEFAULTS) as V66Switch[]) {
+            if (name === 'siegeCityFall') {
+                assert.isTrue(v66On(name, ''), '預設開');
+                assert.isFalse(v66On(name, `?a=1&${name}=0`), '=0 關');
+                continue;
+            }
             assert.isFalse(v66On(name, ''), name);
             assert.isTrue(v66On(name, `?a=1&${name}=1`), name);
             assert.isFalse(v66On(name, `?${name}=10`), name);

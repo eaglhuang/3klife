@@ -2,10 +2,13 @@
  * PlayerSiegeLoss — 打玩家的圍城到期時怎麼收。
  * 現行：滿期一律收兵。?rivalGrowth=1：玩家從沒親自守過 → 丟城；親自守過（有回合紀錄）照舊保城，輸贏都一樣。
  * 最後一座城與主城預設不丟（rival-growth.provisional.json）。
+ * 丟城開關：siegeCityFall（預設開）或 ?rivalGrowth=1 任一開即可，見 siegeCityFallOn。
  */
 import data from '../../../resources/data/rival-growth.provisional.json';
 import { PLAYER_LORD_ID, type WorldState } from '../../shared/lords/WorldState';
 import type { WorldWar } from '../../shared/lords/WorldTruth';
+import { v66On } from './V66Switches';
+import { rivalGrowthFlagged } from './RivalGrowth';
 
 export interface SiegeLossTuning {
     readonly keepLastCity: boolean;
@@ -13,6 +16,11 @@ export interface SiegeLossTuning {
 }
 
 export const SIEGE_LOSS_TUNING: SiegeLossTuning = data;
+
+/** 放著不應戰會不會丟城（丟城、倒數、丟城清單、可奪回共用）：siegeCityFall 開或 rivalGrowth 開 */
+export function siegeCityFallOn(): boolean {
+    return v66On('siegeCityFall') || rivalGrowthFlagged();
+}
 
 /** 這座城會不會因為沒人去守而丟（不看還剩幾季） */
 export function cityCanFall(war: WorldWar, cities: Readonly<Record<string, { readonly ownerId: string }>>, homeCity: string, tuning = SIEGE_LOSS_TUNING): boolean {

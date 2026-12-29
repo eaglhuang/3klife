@@ -23,7 +23,7 @@
  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
  */
 import { canBecomeLiveTutor, type LiveTutorSubject, LIVE_TUTOR_OFFICE_ID } from '../systems/LiveTutor';
-import { cityCanFall, lostCitiesTo, seasonsUntilFall, siegeLossRule } from '../systems/PlayerSiegeLoss';
+import { cityCanFall, lostCitiesTo, seasonsUntilFall, siegeCityFallOn, siegeLossRule } from '../systems/PlayerSiegeLoss';
 import type { CityLost, PlayerSiege } from '../systems/SiegeText';
 import { hegemonNews, NO_HEGEMON_NEWS, type HegemonNewsData } from '../systems/HegemonNews';
 import geo from '../../../resources/data/world-geo.v1.json';
@@ -7204,9 +7204,9 @@ export class GameSession implements AcademyRecordPort {
         return out.cityId;
     }
 
-    /** 被那一家拿走、出征時優先奪回的城（?rivalGrowth=1） */
+    /** 被那一家拿走、出征時優先奪回的城（丟城開關開著才有） */
     public citiesToRetake(nationId: string): readonly string[] {
-        return rivalGrowthFlagged() ? lostCitiesTo(this._worldSave.worldWars ?? [], this._worldSave.worldCities ?? {}, nationId) : [];
+        return siegeCityFallOn() ? lostCitiesTo(this._worldSave.worldWars ?? [], this._worldSave.worldCities ?? {}, nationId) : [];
     }
 
     /** 現在的城主表：大地圖開關兩種情況都查得到 */
@@ -7475,9 +7475,9 @@ export class GameSession implements AcademyRecordPort {
         return rivalGrowthFlagged() ? (state) => applyRivalSurge(state, this.clanUuid) : undefined;
     }
 
-    /** 放著不應戰會丟城；沒開就不給 */
+    /** 放著不應戰會丟城；丟城開關沒開就不給 */
     private _siegeLoss(): ((war: WorldWar, state: WorldState) => boolean) | undefined {
-        return rivalGrowthFlagged() ? siegeLossRule(homeCityId(this.playerHallMapSeat)) : undefined;
+        return siegeCityFallOn() ? siegeLossRule(homeCityId(this.playerHallMapSeat)) : undefined;
     }
 
     /** 本季的天下大事（?rivalGrowth=1；不存檔） */
@@ -7485,9 +7485,9 @@ export class GameSession implements AcademyRecordPort {
 
     private _hegemonNews: HegemonNewsData = NO_HEGEMON_NEWS;
 
-    /** 正在圍玩家城、沒人守就會丟的仗（?rivalGrowth=1；只讀） */
+    /** 正在圍玩家城、沒人守就會丟的仗（丟城開關開著才有；只讀） */
     public peekPlayerSieges(): PlayerSiege[] {
-        if (!rivalGrowthFlagged() || !worldTableOn()) return [];
+        if (!siegeCityFallOn() || !worldTableOn()) return [];
         const cities = this._worldSave.worldCities ?? {};
         const home = homeCityId(this.playerHallMapSeat);
         const elapsed = this._clock.state.totalSeasonsElapsed;
@@ -7497,7 +7497,7 @@ export class GameSession implements AcademyRecordPort {
 
     /** 最近一次換季丟掉、現在還沒奪回的城（不存檔） */
     public peekCitiesLost(): CityLost[] {
-        if (!rivalGrowthFlagged()) return [];
+        if (!siegeCityFallOn()) return [];
         return this.peekLordWorldEvents()
             .filter((e) => e.kind === 'cityCaptured' && e.targetLordId === PLAYER_LORD_ID && !!e.cityId && this._worldSave.worldCities?.[e.cityId!]?.ownerId === e.lordId)
             .map((e) => ({ cityId: e.cityId!, nationId: e.lordId }));
