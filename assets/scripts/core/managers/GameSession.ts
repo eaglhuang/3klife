@@ -7333,14 +7333,19 @@ export class GameSession implements AcademyRecordPort {
     /** 天下大亂重排勢力：舊的城主、戰事、盟約、情報全部作廢；玩家手上的城（新城表裡）留著 */
     private _applyEraReshuffle(cities: Record<string, WorldCity> | undefined): void {
         this._resetWorldTruth();
-        this.intelMemo.clear();
-        this.falseIntel.clear();
-        this._rumorAftermath.clear();
-        this._pendingAlly = null;
+        this._forgetPriorRealm();
         if (!cities) return;
         this._worldSave = { ...this._worldSave, worldCities: cities };
         setSavedWorldCities(cities);
         this._rivals = syncWorldTerritories(this._withRivalOfficers(this._rivals), this._worldSave, this.playerHallMapSeat);
+    }
+
+    /** 天下大亂重排後舊勢力的情報、假消息、傳聞結果與待命盟軍全部作廢（新舊兩條分支共用） */
+    private _forgetPriorRealm(): void {
+        this.intelMemo.clear();
+        this.falseIntel.clear();
+        this._rumorAftermath.clear();
+        this._pendingAlly = null;
     }
 
     /** 年度天下大亂：eraCities（或諸侯成長、大亂開關）開著看真正的城數；都關著時和 v65 相同 */
@@ -7354,6 +7359,7 @@ export class GameSession implements AcademyRecordPort {
             this._rivals = applyEraShift(world, season, this._territories.length);
             if (this._rivals !== world) {
                 this._resetWorldTruth();
+                this._forgetPriorRealm();
                 this._restorePlayerCities(kept);
                 // 真的重排且城主表有變動才發（與新分支同一個事件，大廳顯示 ERA_SHIFT_TEXT）；讀檔不經這裡
                 if (this._ownerSnapshot(this._rivals) !== ownersBefore) this._emit(GAME_SESSION_EVENTS.EraReshuffled, {});
