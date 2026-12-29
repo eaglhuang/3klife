@@ -8,6 +8,27 @@
       "screen": "diplomacy",
       "maxWidth": 60,
       "note": "結盟成功頁；{0}君主名、{1}城名（可多座，以、相連）"
+    },
+    {
+      "key": "ui.rival.ux.besieging_mark",
+      "zhTW": "圍你的城",
+      "screen": "diplomacy",
+      "maxWidth": 8,
+      "note": "諸侯頭像格上方小標；直屏格寬窄，最多四個中文字"
+    },
+    {
+      "key": "ui.rival.ux.besieging",
+      "zhTW": "正在圍攻你的城：{0}",
+      "screen": "diplomacy",
+      "maxWidth": 44,
+      "note": "選到圍城者時主按鈕上方一行；{0}城名最多三座"
+    },
+    {
+      "key": "ui.rival.ux.ally_hint_besieger",
+      "zhTW": "{0}正在圍攻你，結盟成功就會退兵。",
+      "screen": "diplomacy",
+      "maxWidth": 44,
+      "note": "求盟提示推薦到圍城者時用"
     }
   ]
 }

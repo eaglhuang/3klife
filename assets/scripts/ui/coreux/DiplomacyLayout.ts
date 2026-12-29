@@ -16,10 +16,20 @@ export interface DiplomacyBoardState extends RivalBoardState {
     note: string;
     /** 打聽消息開著時給按鈕字，多一顆按鈕 */
     intel?: string;
+    /** 勢力 id → 它正在圍的玩家城名；沒有圍城不給 */
+    besieged?: Readonly<Record<string, readonly string[]>>;
+}
+
+/** 打開外交頁時的那一句：推薦到正在圍你的那家要講明；選著圍城者時留給圍城那一行 */
+export function openingNote(hint: string | null, selected: string, besieged: DiplomacyBoardState['besieged'], leaderName: (id: string) => string, t: RivalT): string {
+    if (hint && besieged?.[hint]) return t('ui.rival.ux.ally_hint_besieger', leaderName(hint));
+    return hint && !besieged?.[selected] ? t('ui.rival.ux.ally_hint', leaderName(hint)) : '';
 }
 
 export function diplomacyBoard(width: number, height: number, s: DiplomacyBoardState, t: RivalT, insets?: UxInsets): RivalBoard {
-    const board = rivalBoard(width, height, 'diplomacy', 'ui.rival.ux.diplomacy_sub', s, t, insets);
+    // 圍城標記蓋過打聽來的小標
+    const marks = s.besieged ? { ...s.marks, ...Object.fromEntries(Object.keys(s.besieged).map((id) => [id, t('ui.rival.ux.besieging_mark')])) } : s.marks;
+    const board = rivalBoard(width, height, 'diplomacy', 'ui.rival.ux.diplomacy_sub', { ...s, marks }, t, insets);
     const nation = s.nations.find((n) => n.id === s.selected) ?? s.nations[0];
     const { name } = s.leader(nation.id);
     const gift = giftBlock(nation, s.gold);
@@ -31,7 +41,7 @@ export function diplomacyBoard(width: number, height: number, s: DiplomacyBoardS
     drawRivalActions(board.frame, board.items, board.body, [
         { name: 'BtnPickGift', action: 'pick:gift', label: t('ui.rival.ux.gift'), sub: t('ui.rival.ux.gift_sub', num(GIFT_GOLD_COST), String(GIFT_RELATION_GAIN)), block: gift, on: pick === 'gift' },
         { name: 'BtnPickAlliance', action: 'pick:alliance', label: t('ui.rival.ux.alliance'), sub: t('ui.rival.ux.alliance_sub'), block: alliance, on: pick === 'alliance' },
-    ], s.note, main, t);
+    ], s.note || besiegeLine(s.besieged?.[nation.id], t), main, t);
     if (s.intel && !nation.fallen) {
         const { safe, portrait } = board.frame;
         const box = portrait ? { x: safe.x + safe.w - 148, y: safe.y + safe.h - 408 - 56, w: 136, h: 48 }
@@ -40,6 +50,10 @@ export function diplomacyBoard(width: number, height: number, s: DiplomacyBoardS
     }
     return board;
 }
+
+/** 一行放得下：超過三座只列前三座 */
+const besiegeLine = (cities: readonly string[] | undefined, t: RivalT): string =>
+    cities?.length ? t('ui.rival.ux.besieging', cities.slice(0, 3).join('、') + (cities.length > 3 ? '…' : '')) : '';
 
 /** 送禮確認窗：只送禮或附上拜帖錦囊；附不了時那顆鈕寫原因 */
 export function letterPopup(name: string, offer: LetterOffer, t: RivalT): { view: UiPopupView; body: string } {

@@ -142,6 +142,17 @@ export interface AllianceFormed {
 
 export interface Besieger { readonly cityId: string; readonly nationId: string }
 
+/** 勢力 id → 它正在圍的城名；沒有圍城回 undefined */
+export function besiegedByNation(deps: DiplomacyDeps): Record<string, string[]> | undefined {
+    const out: Record<string, string[]> = {};
+    for (const { cityId, nationId } of deps.sieges?.() ?? []) {
+        const name = deps.cityName?.(cityId) ?? cityId;
+        const list = (out[nationId] ??= []);
+        if (!list.includes(name)) list.push(name);
+    }
+    return Object.keys(out).length ? out : undefined;
+}
+
 /** 那一家原本在圍、現在誰都沒在圍的城（還有別家在圍的不算解除） */
 function liftedBy(deps: DiplomacyDeps, before: readonly Besieger[], nationId: string): { lifted?: readonly string[] } {
     const left = new Set((deps.sieges?.() ?? []).map((s) => s.cityId));

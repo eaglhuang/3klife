@@ -3,8 +3,8 @@ import * as path from 'path';
 import { assert, TestSuite } from './TestRunner';
 import { createRivalWorld, NATION_DEFS, type NationState, type RivalWorld } from '../assets/scripts/core/systems/RivalNations';
 import { respondToRivalProposal } from '../assets/scripts/core/systems/RivalProposals';
-import { allianceLine, alliedScene, diplomacyBoard, envoyScene, type DiplomacyBoardState } from '../assets/scripts/ui/coreux/DiplomacyLayout';
-import { allianceBlock, allyHintNation, answerEnvoy, askAlliance, envoyView, giftBlock, giveGift, rivalNation, type DiplomacyDeps } from '../assets/scripts/ui/coreux/DiplomacyModel';
+import { allianceLine, alliedScene, diplomacyBoard, envoyScene, openingNote, type DiplomacyBoardState } from '../assets/scripts/ui/coreux/DiplomacyLayout';
+import { allianceBlock, allyHintNation, answerEnvoy, askAlliance, besiegedByNation, envoyView, giftBlock, giveGift, rivalNation, type DiplomacyDeps } from '../assets/scripts/ui/coreux/DiplomacyModel';
 import { scrollTo } from '../assets/scripts/ui/coreux/RivalBoard';
 import { RIVAL_TEXT, rivalText } from '../assets/scripts/ui/coreux/RivalText';
 import type { UxItem } from '../assets/scripts/ui/coreux/UxDraw';
@@ -184,6 +184,37 @@ export function createCoreUxDiplomacySuite(): TestSuite {
     suite.test('解圍句在手機橫直屏放得下（三座城）', () => {
         const v = { nationId: 'gongsunzan', before: 40, after: 70, allies: 1, lifted: ['虎牢關', '襄陽', '下邳'] };
         const errors = UX_TEST_SIZES.flatMap((size) => { const s = alliedScene(size.w, size.h, v, leader('gongsunzan'), t, size.insets); return checkUxScreen(size, s.frame, s.items); });
+        assert.equals('', [...new Set(errors)].join('\n'));
+    });
+
+    const texts = (items: UxItem[]): string[] => items.flatMap((i) => (i.k === 'text' ? [i.text] : []));
+
+    suite.test('圍你的那一家：格上有標、選到時寫是哪座城；講和後立刻消失', () => {
+        let sieges = [{ cityId: 'wan', nationId: 'wu' }];
+        const d = deps(world(), { sieges: () => sieges, cityName: () => '宛' });
+        const on = texts(draw(board(world(), { besieged: besiegedByNation(d) })));
+        assert.isTrue(on.includes('圍你的城') && on.includes('正在圍攻你的城：宛'), on.join('｜'));
+        const other = texts(draw(board(world(), { selected: 'shu', besieged: besiegedByNation(d), marks: { wu: '有敵意' } })));
+        assert.isTrue(other.includes('圍你的城') && !other.includes('有敵意') && !other.some((x) => x.startsWith('正在圍攻')), other.join('｜'));
+        sieges = [];
+        assert.equals(undefined, besiegedByNation(d));
+        assert.equals(JSON.stringify(draw(board(world()))), JSON.stringify(draw(board(world(), { besieged: besiegedByNation(d) }))));
+    });
+
+    suite.test('求盟提示推到圍城者時講明；選著圍城者時不被別的提示蓋掉', () => {
+        const name = (id: string): string => leader(id).name;
+        assert.equals('孫權正在圍攻你，結盟成功就會退兵。', openingNote('wu', 'shu', { wu: ['宛'] }, name, t));
+        assert.equals('', openingNote('shu', 'wu', { wu: ['宛'] }, name, t));
+        assert.equals('可以求盟、交情最好的是劉備。', openingNote('shu', 'wu', undefined, name, t));
+        assert.equals('', openingNote(null, 'wu', { wu: ['宛'] }, name, t));
+    });
+
+    suite.test('圍城標記與字句在各種螢幕放得下', () => {
+        const besieged = { wu: ['虎牢關', '襄陽', '下邳', '宛'], gongsunzan: ['宛'] };
+        const errors = UX_TEST_SIZES.flatMap((size) => [
+            board(world(), { besieged }), board(world('wu', { relation: 50 }), { besieged, intel: '打聽消息' }),
+            board(world(), { besieged, note: openingNote('gongsunzan', 'wu', besieged, (id) => leader(id).name, t) }),
+        ].flatMap((s) => { const { frame, items } = diplomacyBoard(size.w, size.h, s, t, size.insets); return checkUxScreen(size, frame, items); }));
         assert.equals('', [...new Set(errors)].join('\n'));
     });
 

@@ -15,8 +15,8 @@ import { openIntelShop } from './IntelShopPopups';
 import { allianceTreatyTuning } from '../../core/systems/diplomacy/AllianceTreaty';
 import { formatThousands as num } from '../../core/systems/FoodLabelText';
 import { LogCategory, UCUFLogger } from '../core/UCUFLogger';
-import { alliedScene, diplomacyBoard, envoyScene, letterPopup } from './DiplomacyLayout';
-import { allyHintNation, answerEnvoy, askAlliance, envoyView, giveGift, giveGiftWithLetter, letterOffer, type AllianceFormed, type DiplomacyDeps, type DiplomacyPick, type EnvoyView, type LetterOffer } from './DiplomacyModel';
+import { alliedScene, diplomacyBoard, envoyScene, letterPopup, openingNote } from './DiplomacyLayout';
+import { allyHintNation, answerEnvoy, askAlliance, besiegedByNation, envoyView, giveGift, giveGiftWithLetter, letterOffer, type AllianceFormed, type DiplomacyDeps, type DiplomacyPick, type EnvoyView, type LetterOffer } from './DiplomacyModel';
 import { scrollTo, signed, type RivalLeader } from './RivalBoard';
 import { RivalListDrag } from './RivalListDrag';
 import { rivalText, type RivalT } from './RivalText';
@@ -69,7 +69,7 @@ export class DiplomacyPage {
         this._drag.scroll = scrollTo(this._host.world().nations, this._selected);
         this._wanted = null;
         const hint = allyHintNation(this._host.world(), this._host.season());
-        this._note = hint ? this._t('ui.rival.ux.ally_hint', this._host.leader(hint).name) : '';
+        this._note = openingNote(hint, this._selected, besiegedByNation(this._host), (id) => this._host.leader(id).name, this._t);
         this._allied = null;
         this._envoyLater = false;
         this._page.show();
@@ -95,7 +95,7 @@ export class DiplomacyPage {
         if (envoy) return envoyScene(width, height, envoy, host.leader(envoy.nationId), { gold: host.gold(), food: host.food() }, t, insets);
         const board = diplomacyBoard(width, height, {
             nations: host.world().nations, cityCounts: host.cityCounts?.(), leader: host.leader, selected: this._selected, scroll: this._drag.scroll,
-            gold: host.gold(), season: host.season(), wanted: this._wanted, note: this._note, marks: this._marks(), intel: host.intel ? featureIntroLabel('intel', uiString({ key: 'ui.rival.ux.intel', zhTW: '打聽消息' })) : undefined,
+            gold: host.gold(), season: host.season(), wanted: this._wanted, note: this._note, marks: this._marks(), besieged: besiegedByNation(host), intel: host.intel ? featureIntroLabel('intel', uiString({ key: 'ui.rival.ux.intel', zhTW: '打聽消息' })) : undefined,
         }, t, insets);
         this._drag.setArea(board.list, board.frame.scale);
         return board;
