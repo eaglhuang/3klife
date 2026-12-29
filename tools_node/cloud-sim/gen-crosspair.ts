@@ -1,0 +1,60 @@
+/* gen-crosspair.ts：產生「跨局配對」用的兩局存檔（換存檔驗收 ③ 用，不靠真實存檔）。
+ * 甲局（--phase=A）：開局後，走正式入口 GameSession.recordBattle(..., 'player-win') 打贏首戰並結算，再落盤。
+ * 乙局（--phase=B）：同一版程式、不同種子，開局後不打首戰，直接落盤。
+ * 甲、乙的 npcPlayerId 應不同（analyze.py 以此判斷換局）；腳本會印出來。
+ * 用法（於工作樹根目錄，複製成 tests/zzCross.ts 後執行）：
+ *   SAMPLE_OUT=<輸出目錄> SAMPLE_TAG=<版本> node -r <本目錄>/tscache.js -r ./tests/register-cc-test-stub.js \
+ *     -r ./tests/register-tsconfig-test-paths.js tests/zzCross.ts --phase=A --seed=1 --name=xp-A
+ *   同上，--phase=B --seed=2 --name=xp-B
+ * 只寫樣本，不做判定；做不到的欄位（官職、坐騎、打探、活教官、升級城）本腳本不寫，不偽造。
+ */
+
+// 十年長跑：走 ServiceLoader＋GameSession 正式組裝與大廳換季順序（LobbyScene._advanceSeasonWithSalaries）
+const path = require('path'), fs = require('fs'); const repo = process.cwd(); const A = path.join(repo, 'assets/scripts');
+const arg = (k: string, d: string) => (process.argv.find((x: string) => x.startsWith('--' + k + '=')) || '=' + d).split('=').slice(1).join('=');
+const seed = Number(arg('seed', '1')), N = Number(arg('seasons', '40')), out = arg('out', ''), mode = arg('mode', 'active');
+
+const OUTDIR = process.env.SAMPLE_OUT as string; const CK: Record<number, string> = { 8: 'Y3S1', 36: 'Y10S1' };
+const DISK = new Map<string, unknown>(); const LSM = new Map<string, string>();
+{ const M = require(path.join(repo, 'assets/scripts/core/storage/MemoryStorageAdapter')).MemoryStorageAdapter.prototype as any; const s0 = M.set, d0 = M.delete;
+  M.set = async function (k: string, v: unknown) { DISK.set(k, JSON.parse(JSON.stringify(v))); return s0.call(this, k, v); };
+  M.delete = async function (k: string) { DISK.delete(k); return d0.call(this, k); }; }
+{ const lsx = require('cc').sys.localStorage; const si = lsx.setItem.bind(lsx), ri = lsx.removeItem.bind(lsx);
+  lsx.setItem = (k: string, v: any) => { LSM.set(k, String(v)); si(k, v); }; lsx.removeItem = (k: string) => { LSM.delete(k); ri(k); }; }
+const dumpSample = (name: string, elapsed: number) => { fs.mkdirSync(OUTDIR, { recursive: true }); const tgt = path.join(OUTDIR, name + '.json'); const dst = (name === 'fresh' && fs.existsSync(tgt)) ? path.join(OUTDIR, 'fresh.regen.json') : tgt; fs.writeFileSync(dst, JSON.stringify({ name, note: 'seed=' + seed + ' elapsed=' + elapsed + ' 由 ' + process.env.SAMPLE_TAG + ' 之 PlayerSaveService 落盤', meta: { seed, elapsed, tag: process.env.SAMPLE_TAG }, store: [...DISK.entries()], ls: [...LSM.entries()] }, null, 1)); };
+const log = console.log; const warns: Record<string, number> = {};
+const cap = (...a: any[]) => { const k = a.map(x => x instanceof Error ? x.message : typeof x === 'string' ? x : '').join(' ').slice(0, 160); warns[k] = (warns[k] || 0) + 1; };
+console.log = console.info = console.debug = () => {}; console.warn = console.error = cap;
+let st = seed * 1103515245 + 12345; const rnd = () => { st = (Math.imul(st, 1664525) + 1013904223) | 0; return (st >>> 0) / 4294967296; };
+const pick = (a: any[]) => a[Math.floor(rnd() * a.length)];
+let clock = Date.UTC(2026, 11, 25, 4); const realNow = Date.now.bind(Date); Date.now = () => clock; Math.random = rnd;
+const { services } = require(A + '/core/managers/ServiceLoader'); const { GameSession, InMemoryRosterStore } = require(A + '/core/managers/GameSession');
+const { LocalGachaService } = require(A + '/core/services/LocalGachaService'); const { PlayerSaveService } = require(A + '/core/services/PlayerSaveService');
+const { MemoryStorageAdapter } = require(A + '/core/storage/MemoryStorageAdapter');
+const { parseSeasonPayrollConfig } = require(A + '/core/economy/SeasonPayrollRule'); const { DOMESTIC_TASK_IDS } = require(A + '/core/systems/DomesticTasks');
+const { isYearEndDefenseDue } = require(A + '/core/systems/YearEndDefense');
+const json = (p: string) => JSON.parse(fs.readFileSync(path.join(repo, 'assets/resources', p + '.json'), 'utf8'));
+
+(async () => {
+  const phase = arg('phase', 'A'); const name = arg('name', phase === 'A' ? 'xp-A' : 'xp-B');
+  const s = services(); s.initialize(); s.useEphemeralStorage();
+  s.resource.loadJson = async (p: string) => json(p);
+  const generals = json('data/generals'); const gens: any[] = Array.isArray(generals) ? generals : generals.generals ?? generals.data;
+  const S = s.session; S.setGeneralTemplates(gens);
+  await s.loadStarterYouthConfig(); await s.loadStarterSeedlingConfig(); await s.loadSeasonModifiers(); await s.prepareBreeding(); await s.loadRewardConfig();
+  const gacha = new LocalGachaService({ readPity: () => S.gachaPityBook, writePity: (b: any) => S.setGachaPityBook(b), readWallet: () => S.gachaWalletSave, writeWallet: (w: any) => S.setGachaWalletSave(w), revision: () => S.gachaRevision, enroll: () => [] });
+  const { GachaWalletPort } = require(A + '/' + arg('port', 'core/api/localserver/GachaWalletPort')); s.bindWalletAuthority(new GachaWalletPort(gacha));
+  await S.startNewGameWithStarters(seed, gens, {}); await s.prepareBreeding(); await S.save();
+  if (phase === 'A') {
+    const ids = S.roster.filter((g: any) => g.status !== 'dead').slice(0, 5).map((g: any) => g.id);
+    const stage = arg('stage', '');
+    const r: any = await S.recordBattle(ids, 'player-win', { battleClaimId: 'xp-first-win', ...(stage ? { stageId: stage } : {}) });
+    if (!S.firstBattleCleared) { process.stderr.write('FAIL 正式入口未設首戰旗標\n'); process.exit(3); }
+    process.stderr.write(`甲局：recordBattle ok=${r?.ok ?? 'n/a'} firstBattleCleared=${S.firstBattleCleared}\n`);
+  }
+  await S.save();
+  dumpSample(name, 0);
+  const npc = (DISK.get('player.save') as any)?.npcPlayerId;
+  process.stderr.write(`${name}：seed=${seed} phase=${phase} firstBattleCleared=${S.firstBattleCleared} npcPlayerId=${npc}\n`);
+  process.exit(0);
+})().catch(e => { process.stderr.write(String(e.stack).slice(0, 800) + '\n'); process.exit(2); });
