@@ -4,26 +4,31 @@
  *
  * - 標題、一句說明、1～2 顆鈕；點任一顆鈕就關閉視窗，再執行那顆鈕的回呼（只生效一次）。
  * - 同一個 key 的視窗已經開著時，直接回傳既有節點，不會疊兩層。
- * - 面板置中，寬度依畫面寬收斂（confirmPanelWidth），兩顆鈕放不下就上下排。
+ * - 面板底用玉石瓷（MaterialPlate，同大廳彈窗）＋細金框；材質沒載到時退回不透明底色。
+ * - 尺寸依視窗換算（confirmSkinLayout）：寬約 84%、直屏內文 17 CSS px（放不下縮到 15）、鈕高 ≥44 CSS px、總高封頂 70%。
+ * - 轉向（canvas-resize）一律重排，不分 touch 與否（rebuildOnResize）。
  *
- * 純邏輯（寬度、排版、防重複）在 ConfirmModalLogic.ts，這裡只管畫面。
+ * 純邏輯（寬度、字級、排版、防重複）在 ConfirmModalLogic.ts，這裡只管畫面。
  */
 import { BlockInputEvents, Button, Color, Label, Node, UITransform, view, isValid } from 'cc';
 import { SolidBackground } from './SolidBackground';
+import { MaterialPlate } from './MaterialPlate';
 import { nextFrameOnce } from '../core/NextFrameOnce';
+import { currentScreenCssScale } from '../core/ReadableText';
 import {
     ConfirmOnce,
-    confirmButtonLayout,
+    CONFIRM_SKIN,
     confirmModalNodeName,
-    confirmPanelWidth, confirmPanelScale,
-    confirmTouchMetrics,
-    CONFIRM_BUTTON_GAP,
+    confirmPanelScale,
+    confirmSkinLayout,
+    confirmSurface,
+    Rgba,
 } from './ConfirmModalLogic';
 
 export interface ConfirmModalButton {
     label: string;
     onClick?: () => void;
-    /** 亮色鈕（預設選項）；其餘為暗色鈕 */
+    /** 玉石主鈕（預設選項，同大廳主鈕，白字）；其餘為白玉石次鈕 */
     primary?: boolean;
 }
 
@@ -35,21 +40,15 @@ export interface ConfirmModalOptions {
     buttons: ConfirmModalButton[];
     /** 整個面板的放大倍率（預設 1）；會自動縮到不超出畫面 */
     scale?: number;
-    /** 放大成觸控版面（鈕至少 44 CSS px、內文留白），轉向時自動重排；目前只有存檔相關彈窗開 */
+    /** 觸控用途的舊旗標：版面一律走玉石瓷換算（鈕高 ≥44、內文 ≥15），此旗標保留給呼叫端不改 */
     touch?: boolean;
 }
 
-/** 每設計單位幾 CSS px；view.getScaleX() 含 devicePixelRatio，要除回來 */
-function cssPerUnit(): number {
-    const dpr = (globalThis as { devicePixelRatio?: number }).devicePixelRatio || 1;
-    return ((view as { getScaleX?: () => number }).getScaleX?.() ?? 0) / dpr;
-}
-
 const FALLBACK_SCREEN_SIZE = 4000;
-const PANEL_HEIGHT = 240;
-const BUTTON_HEIGHT = 56;
-const PRIMARY_COLOR = new Color(70, 110, 160, 255);
-const SECONDARY_COLOR = new Color(70, 78, 92, 255);
+
+function toColor(c: Rgba): Color {
+    return new Color(c[0], c[1], c[2], c[3]);
+}
 
 function box(parent: Node, name: string, w: number, h: number, color: Color | null): Node {
     const node = new Node(name);
@@ -60,12 +59,13 @@ function box(parent: Node, name: string, w: number, h: number, color: Color | nu
     return node;
 }
 
-function label(parent: Node, w: number, h: number, value: string, size: number): Label {
+function label(parent: Node, w: number, h: number, value: string, size: number, ink: Rgba): Label {
     const node = box(parent, 'Label', w, h, null);
     const text = node.addComponent(Label);
     text.string = value;
     text.fontSize = size;
-    text.lineHeight = size + 6;
+    text.lineHeight = Math.round(size * 1.4);
+    text.color = toColor(ink);
     text.horizontalAlign = Label.HorizontalAlign.CENTER;
     text.verticalAlign = Label.VerticalAlign.CENTER;
     text.overflow = Label.Overflow.SHRINK;
@@ -99,39 +99,52 @@ export function showConfirmModal(parent: Node, options: ConfirmModalOptions): No
     const screen = parent.getComponent(UITransform);
     const screenW = screen?.width || FALLBACK_SCREEN_SIZE;
     const screenH = screen?.height || FALLBACK_SCREEN_SIZE;
+    // 換算全在 CSS px 做，再除回設計單位（與 MaterialPlate 同一個換算）
+    const css = currentScreenCssScale() || 1;
+    const u = (v: number): number => v / css;
+    const count = options.buttons.length;
+    const L = confirmSkinLayout(
+        screenW * css, screenH * css, count, options.title, options.body,
+        options.buttons.map((b) => b.label),
+    );
+    const surface = confirmSurface(CONFIRM_SKIN.material);
 
     const root = box(parent, name, screenW, screenH, new Color(8, 12, 20, 210));
     root.addComponent(BlockInputEvents);
-    const touch = options.touch ? confirmTouchMetrics(screenW, screenH, cssPerUnit(), options.buttons.length) : null;
-    const panelW = touch?.panelW ?? confirmPanelWidth(screenW);
-    const layout = confirmButtonLayout(panelW, options.buttons.length);
-    const count = options.buttons.length;
-    // 並排一列；上下排時面板加高，每顆鈕各佔一列
-    const panelH = touch?.panelH ?? (layout === 'row' ? PANEL_HEIGHT : PANEL_HEIGHT + (count - 1) * (BUTTON_HEIGHT + 12));
-    const panel = box(root, 'Panel', panelW, panelH, new Color(24, 32, 46, 252));
+    const panelW = u(L.panelW);
+    const panelH = u(L.panelH);
+    // 外框＝細金線；內側＝玉石瓷（材質沒載到時是不透明的米白底）
+    const panel = box(root, 'Panel', panelW, panelH, toColor(surface.frame));
     panel.setPosition(0, 0, 0);
-    const scale = touch ? 1 : confirmPanelScale(options.scale, panelW, panelH, screenW, screenH);
+    const scale = confirmPanelScale(options.scale, panelW, panelH, screenW, screenH);
     if (scale !== 1) panel.setScale(scale, scale, 1);
 
-    const topY = panelH / 2;
-    label(panel, touch?.title.w ?? panelW - 40, touch?.title.h ?? 56, options.title, touch?.title.font ?? 30).node.setPosition(0, touch?.title.y ?? topY - 48, 0);
-    label(panel, touch?.body.w ?? panelW - 60, touch?.body.h ?? 80, options.body, touch?.body.font ?? 22).node.setPosition(0, touch?.body.y ?? topY - 128, 0);
+    const inner = box(panel, 'Inner', u(L.innerW), u(L.innerH), toColor(surface.fill));
+    inner.setPosition(0, 0, 0);
+    if (surface.skin) MaterialPlate.attach(inner, { kind: 'panel', material: surface.skin });
+
+    const ink = surface.ink;
+    const titleBlock = L.title;
+    label(inner, u(titleBlock.w), u(titleBlock.h), options.title, u(titleBlock.font), ink).node.setPosition(0, u(titleBlock.y), 0);
+    const bodyBlock = L.body;
+    label(inner, u(bodyBlock.w), u(bodyBlock.h), options.body, u(bodyBlock.font), ink).node.setPosition(0, u(bodyBlock.y), 0);
 
     // 連點保護：整個視窗的鈕共用一個 ConfirmOnce，第一下生效後其餘點擊全部忽略
     const once = new ConfirmOnce();
     // 按下任何一顆鈕就取消轉向排定的重建
     let cancelRebuild: () => void = () => undefined;
-    const rowY = -panelH / 2 + 50;
     options.buttons.forEach((spec, i) => {
-        const rect = touch?.buttons[i];
-        const width = rect?.w ?? (layout === 'row' ? (panelW - 40 - CONFIRM_BUTTON_GAP * (count - 1)) / count : panelW - 60);
-        const height = rect?.h ?? BUTTON_HEIGHT;
-        const x = rect?.x ?? (layout === 'row' ? -(panelW - 40) / 2 + width / 2 + i * (width + CONFIRM_BUTTON_GAP) : 0);
-        const y = rect?.y ?? (layout === 'row' ? rowY : rowY + (count - 1 - i) * (BUTTON_HEIGHT + 12));
-        const btn = box(panel, `Button${i}`, width, height, spec.primary ? PRIMARY_COLOR : SECONDARY_COLOR);
-        btn.setPosition(x, y, 0);
-        label(btn, width * 0.92, height - 8, spec.label, touch?.buttonFont ?? 24);
+        const rect = L.buttons[i];
+        const btn = box(panel, `Button${i}`, u(rect.w), u(rect.h), toColor(spec.primary ? CONFIRM_SKIN.primaryFill : CONFIRM_SKIN.secondaryFill));
+        btn.setPosition(u(rect.x), u(rect.y), 0);
+        label(btn, u(rect.w) - u(CONFIRM_SKIN.buttonPad), u(rect.h) - 8, spec.label, u(L.buttonFont), spec.primary ? CONFIRM_SKIN.primaryInk : ink);
         btn.addComponent(Button).transition = Button.Transition.NONE;
+        if (surface.skin) {
+            // 同大廳：主鈕 kind 'main'、次鈕 kind 'sub'，皆 porcelain、不染色（大廳「前往」「推進一季」見 LobbyMaterialSkin.ts）
+            MaterialPlate.attach(btn, spec.primary
+                ? { kind: 'main', material: surface.skin }
+                : { kind: 'sub', material: surface.skin });
+        }
         btn.on(Button.EventType.CLICK, () => {
             once.run(() => {
                 cancelRebuild();

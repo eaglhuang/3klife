@@ -106,3 +106,184 @@ export class ConfirmOnce {
         return this.fired;
     }
 }
+
+// ── 玉石瓷換算（方案 A）：以下皆為 CSS px；呼叫端用 currentScreenCssScale 換回設計單位 ──
+
+export type Rgba = [number, number, number, number];
+
+export const CONFIRM_SKIN = {
+    /** 面板與鈕的材質（同大廳彈窗：白瓷 porcelain） */
+    material: 'porcelain',
+    maxWidth: 560,
+    /** 面板寬約螢幕的 84%；橫屏再封頂 maxWidth */
+    widthRatio: 0.84,
+    /** 面板高上限：超過就縮到字級下限，仍放不下的內文改為框內收縮（不出框） */
+    maxHeightRatio: 0.7,
+    fallbackScreen: [390, 844] as const,
+    pad: 20,
+    /** 金框寬（外框露出的細金線） */
+    rim: 2,
+    titleGap: 8,
+    bodyPad: 8,
+    buttonsGap: 16,
+    buttonGap: 12,
+    buttonMinH: 44,
+    buttonPad: 16,
+    /** 並排時每顆鈕的最小寬；低於就上下排 */
+    buttonMinRowW: 120,
+    /** 直屏內文先用 17；長文放不下面板時才縮到 minBodyFont（15） */
+    portraitBodyFont: 17,
+    minBodyFont: 15,
+    /** 直屏標題固定 21（不隨內文變） */
+    portraitTitleFont: 21,
+    /** 直屏鈕字 16 */
+    portraitButtonFont: 16,
+    minTitleFont: 18,
+    minButtonFont: 16,
+    titleLead: 1.35,
+    bodyLead: 1.5,
+    buttonLead: 1.3,
+    frame: [201, 162, 86, 255] as Rgba,
+    fill: [246, 242, 234, 255] as Rgba,
+    ink: [43, 34, 26, 255] as Rgba,
+    /** 材質未載入時的退路色；大廳主鈕貼圖本身為深藍綠，這裡只當退路 */
+    primaryFill: [31, 78, 95, 255] as Rgba,
+    primaryInk: [255, 255, 255, 255] as Rgba,
+    /** 白玉石次鈕 */
+    secondaryFill: [250, 248, 243, 255] as Rgba,
+} as const;
+
+function clampN(v: number, lo: number, hi: number): number {
+    return Math.min(hi, Math.max(lo, v));
+}
+
+function isWideChar(cp: number): boolean {
+    return cp >= 0x2e80 && cp <= 0xffef;
+}
+
+/**
+ * 估行數（不量字，粗估）：中日韓與全形一字一個字級，其餘約 0.55 字級；
+ * 另乘 1.08 保留換詞浪費。換行符 \n 強制換行。至少 1 行。
+ */
+export function estimateTextLines(text: string, width: number, fontSize: number): number {
+    if (!(width > 0) || !(fontSize > 0)) return 1;
+    let lines = 0;
+    for (const seg of text.split('\n')) {
+        let units = 0;
+        for (const ch of seg) units += isWideChar(ch.codePointAt(0) ?? 0) ? fontSize : fontSize * 0.55;
+        lines += Math.max(1, Math.ceil((units * 1.08) / width));
+    }
+    return Math.max(1, lines);
+}
+
+/** 材質沒給或沒載到時：仍回傳不透明底色（skin＝null 表示不套材質，保留底色） */
+export function confirmSurface(material: string | null | undefined): { fill: Rgba; frame: Rgba; ink: Rgba; skin: string | null } {
+    const skin = typeof material === 'string' && material.length > 0 ? material : null;
+    return { fill: [...CONFIRM_SKIN.fill] as Rgba, frame: [...CONFIRM_SKIN.frame] as Rgba, ink: [...CONFIRM_SKIN.ink] as Rgba, skin };
+}
+
+export interface SkinBlock { y: number; w: number; h: number; font: number; lines: number }
+export interface SkinButton { x: number; y: number; w: number; h: number }
+export interface ConfirmSkinLayout {
+    panelW: number;
+    panelH: number;
+    innerW: number;
+    innerH: number;
+    rim: number;
+    title: SkinBlock;
+    body: SkinBlock;
+    buttons: SkinButton[];
+    buttonFont: number;
+    layout: ConfirmButtonLayout;
+    /** 內文超過螢幕 70%：面板已封頂，內文框縮到下限、其餘由框內收縮 */
+    clipped: boolean;
+}
+
+/**
+ * 玉石瓷版面（CSS px，原點在面板中心，y 向上）。
+ * 寬＝螢幕 84%（橫屏封頂 560）；直屏字級固定（內文 17、標題 21、鈕 16），內文放不下才縮到 15；橫屏字級隨寬度；
+ * 鈕高至少 44；內文依行數增高，總高封頂螢幕 70%。
+ */
+export function confirmSkinLayout(
+    screenW: number,
+    screenH: number,
+    buttonCount: number,
+    title: string,
+    body: string,
+    buttonLabels: readonly string[] = [],
+): ConfirmSkinLayout {
+    const sw = screenW > 0 ? screenW : CONFIRM_SKIN.fallbackScreen[0];
+    const sh = screenH > 0 ? screenH : CONFIRM_SKIN.fallbackScreen[1];
+    const wide = sw * CONFIRM_SKIN.widthRatio;
+    const panelW = sw > sh ? Math.min(CONFIRM_SKIN.maxWidth, wide) : wide;
+    const rim = CONFIRM_SKIN.rim;
+    const contentW = panelW - rim * 2 - CONFIRM_SKIN.pad * 2;
+    const count = Math.max(0, Math.floor(buttonCount));
+    const labelOf = (i: number): string => buttonLabels[i] ?? '';
+    const gap = CONFIRM_SKIN.buttonGap;
+    const maxH = sh * CONFIRM_SKIN.maxHeightRatio;
+    const portrait = sw <= sh;
+    // 直屏：內文先 17，放不下才縮到 15；橫屏維持原本依寬度換算的字級
+    const bodyCandidates = portrait
+        ? [CONFIRM_SKIN.portraitBodyFont, CONFIRM_SKIN.minBodyFont]
+        : [clampN(Math.round(sw / 26), CONFIRM_SKIN.minBodyFont, 18)];
+
+    const measure = (bodyFont: number) => {
+        const titleFont = portrait ? CONFIRM_SKIN.portraitTitleFont : clampN(bodyFont + 6, CONFIRM_SKIN.minTitleFont, 24);
+        const buttonFont = portrait ? CONFIRM_SKIN.portraitButtonFont : clampN(bodyFont + 1, CONFIRM_SKIN.minButtonFont, 20);
+        const eachW = count > 1 ? (contentW - gap * (count - 1)) / count : contentW;
+        const rowFits = count <= 1 || (eachW >= CONFIRM_SKIN.buttonMinRowW
+            && Array.from({ length: count }, (_, i) => estimateTextLines(labelOf(i), eachW - CONFIRM_SKIN.buttonPad, buttonFont)).every((n) => n <= 2));
+        const layout: ConfirmButtonLayout = rowFits ? 'row' : 'stack';
+        const btnW = layout === 'row' ? eachW : contentW;
+        const btnHs = Array.from({ length: count }, (_, i) => Math.max(
+            CONFIRM_SKIN.buttonMinH,
+            estimateTextLines(labelOf(i), btnW - CONFIRM_SKIN.buttonPad, buttonFont) * buttonFont * CONFIRM_SKIN.buttonLead + 12,
+        ));
+        const btnsH = count === 0 ? 0 : layout === 'row' ? Math.max(...btnHs) : btnHs.reduce((a, b) => a + b, 0) + gap * (count - 1);
+        const titleLines = estimateTextLines(title, contentW, titleFont);
+        const bodyLines = estimateTextLines(body, contentW, bodyFont);
+        const titleH = titleLines * titleFont * CONFIRM_SKIN.titleLead;
+        const bodyNeed = bodyLines * bodyFont * CONFIRM_SKIN.bodyLead + CONFIRM_SKIN.bodyPad;
+        const contentH = CONFIRM_SKIN.pad + titleH + CONFIRM_SKIN.titleGap + bodyNeed + (count > 0 ? CONFIRM_SKIN.buttonsGap + btnsH : 0) + CONFIRM_SKIN.pad;
+        const wantH = contentH + rim * 2;
+        return { bodyFont, titleFont, buttonFont, eachW, layout, btnHs, btnsH, titleLines, bodyLines, titleH, bodyNeed, wantH };
+    };
+    const picked = bodyCandidates.map(measure).find((m) => m.wantH <= maxH) ?? measure(bodyCandidates[bodyCandidates.length - 1]);
+    const { bodyFont, titleFont, buttonFont, eachW, layout, btnHs, btnsH, titleLines, bodyLines, titleH, bodyNeed, wantH } = picked;
+    const clipped = wantH > maxH;
+    const panelH = clipped ? maxH : wantH;
+    const bodyH = clipped ? Math.max(bodyFont * CONFIRM_SKIN.bodyLead, bodyNeed - (wantH - maxH)) : bodyNeed;
+
+    const titleTop = panelH / 2 - rim - CONFIRM_SKIN.pad;
+    const titleY = titleTop - titleH / 2;
+    const bodyTop = titleTop - titleH - CONFIRM_SKIN.titleGap;
+    const bodyY = bodyTop - bodyH / 2;
+    const bottom = -panelH / 2 + rim + CONFIRM_SKIN.pad;
+    const buttons: SkinButton[] = [];
+    if (layout === 'row') {
+        const y = bottom + btnsH / 2;
+        for (let i = 0; i < count; i++) {
+            buttons.push({ x: -contentW / 2 + eachW / 2 + i * (eachW + gap), y, w: eachW, h: btnsH });
+        }
+    } else {
+        let cursor = bottom + btnsH;
+        for (let i = 0; i < count; i++) {
+            buttons.push({ x: 0, y: cursor - btnHs[i] / 2, w: contentW, h: btnHs[i] });
+            cursor -= btnHs[i] + gap;
+        }
+    }
+    return {
+        panelW,
+        panelH,
+        innerW: panelW - rim * 2,
+        innerH: panelH - rim * 2,
+        rim,
+        title: { y: titleY, w: contentW, h: titleH, font: titleFont, lines: titleLines },
+        body: { y: bodyY, w: contentW, h: bodyH, font: bodyFont, lines: bodyLines },
+        buttons,
+        buttonFont,
+        layout,
+        clipped,
+    };
+}
