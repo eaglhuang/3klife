@@ -495,7 +495,7 @@
       "actor": "general",
       "label": "上課（學府）",
       "source": "inventory: academy_class（無紀錄點）",
-      "recordPoint": "AcademyHostCommands.ts:lessonCompletedOf（academy.step 落盤後，TRAIN 且回合前進）→ GameSession.recordAcademyLesson（子嗣|回合去重，記憶體）",
+      "recordPoint": "ui/core/AcademyFlowController.ts:academyLessonCompletedOf（academy.step 落盤後，TRAIN 且回合前進）→ GameSession.recordAcademyLesson（子嗣|回合去重，記憶體）",
       "recordNote": "一堂課（TRAIN）落盤後記一次；自動上課與玩家主將上課都計；去重鍵只在記憶體，不進存檔。數值 3/6/12 暫定",
       "exp": 3,
       "playerExp": 6,
