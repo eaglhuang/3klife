@@ -1,7 +1,8 @@
 # A 線（數值模擬室）交接
 
 ## 進度與最後提交
-- 分支 cloud/A-sim，最後提交 7596fdbd8e（量測腳本留存）。之後的報告與腳本都用 API 寫入，見下。
+- **底一律以 r41 為準（d07f168715）。** 分支 cloud/A-sim；量測腳本與報告以 API 寫入，見下。
+- 核對報告：docs/reports/a2-handoff-check-r41.md（r41 實跑結果）。
 - 主要產出：統軍加成（c9，r33 已併入六項）、城市升級（0158 採 rate 1.5、門檻 700／1400）、天下大亂／霸主、換季與換局對比、戰鬥回歸、heirCards／unificationSeen 測試。報告在 docs/reports/，補丁在 docs/patches/。
 
 ## 補丁狀態（底為完整 40 碼 SHA）
@@ -10,14 +11,15 @@
 | troop-command-c9-r32.patch | 9ad0ce550e351f3e48b6e4836f4dcaa7e2c16b76 | 增量 | 已併入 r33（六項），勿再套 |
 | troop-command-c9-r34.patch（運氣×0.5） | a3dc1db14b51b985ec7dd13d08487267f133ee88 | 增量 | **已退回**：亂數縮放有副作用，不採用 |
 | city-tune-r32.patch | 9ad0ce550e351f3e48b6e4836f4dcaa7e2c16b76 | 增量（資料檔） | 已被 0158 裁定取代，勿直接套 |
-| city-industry-precision-r34.patch | a3dc1db14b51b985ec7dd13d08487267f133ee88 | 增量 | 取整到十分之一＋係數搬資料檔；**進版狀態待確認** |
+| city-industry-precision-r34.patch | a3dc1db14b51b985ec7dd13d08487267f133ee88 | 增量 | 十分之一點精度與 rate 搬資料檔：**r41 已含**（CityItemGrowth／CityExtraSave 皆為十分之一點），勿再套 |
 | dc-79-harness-fix-r36.patch | edeaea6abb885610b616d54c4ce7caedd9297078 | 增量（已含 E 量具內容） | 單獨套用；不要與 E-proto 的 dc-79-cloud-sim.patch 同時套 |
 | heir-unification-tests-r41.patch | d07f168715aa4546014518d46d51eb732055b6a3 | 增量（只含測試檔） | 新測試 3 項全過；獨立 worktree 驗證可套 |
 | troop-command-1231a～d.patch | 舊底 | 增量 | 已不能套在 r31 以後（衝突）；保留參考 |
 | 其餘 *-1228a／b、*-1229a、*-1231a（如 growth-loop-test、qduel-spar） | 舊底 | 增量 | 未逐一核對，僅留存；先在目標底上重驗 |
 
 ## 還沒做完／要注意
-- 城市：「0158 採 rate 1.5、門檻 700／1400」，但現行版是否已含 city-industry 精度修正，需核對。都城結論依賴產業假設值；派官隨機人選偏弱。
+- 城市（r41 已核對）：rate 1.5、十分之一點精度都已在版內；產業已由 GameSession（`cityTributeFlagged() && worldTableOn()` 之內，GameSession.ts:12566）季結算接線，「未接入季結算」註解已過時。r41 都城派官 20/20，r34 底為 0/20，差異與 rate／接線相符，未做隔離實驗。派官隨機人選偏弱。
+- 城市量具 shop_open 已從活動清單移除（b3266f8a46，依 A2 要求；r41 無此活動）。
 - 天下大亂：eraCities 只在大地圖開時才看得出差異；霸主輪流只跑 5 家（吳、呂布未跑）；玩家統一率量不到（量具沒有玩家行為）。
 - 戰鬥回歸：守城、撤退、結算已覆蓋；俘虜未覆蓋；開關開的差異未驗。
 - 換局：傳家寶無正式入口（LifeWorks.markHeirloom 無呼叫端）；傳承卡需 60 歲，3 年內測不到。
@@ -28,7 +30,9 @@
 - 聚焦測試：`TS_NODE_PROJECT=tsconfig.test.json node -r ts-node/register/transpile-only -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js <測試檔>`
 - 全套：`npm run test:unit`（約 9 分，只跑一個、放背景）
 - 守門：`node tools_node/check-resource-bypass.js`、`node tools_node/check-api-bypass.js`；指紋 `node tools_node/rule-ver-fingerprint.js`
-- 城市模擬：`TS_NODE_TRANSPILE_ONLY=1 TS_NODE_PROJECT=tools_node/cloud-sim/tsconfig.city-growth.json CITY_ROOT=<worktree> STRATEGY=mid RUNS=20 node -r ts-node/register tools_node/cloud-sim/city-growth.ts`
+- 城市模擬（r41 實跑 exit 0，約 1–3 秒）：`TS_NODE_TRANSPILE_ONLY=1 TS_NODE_PROJECT=tools_node/cloud-sim/tsconfig.city-growth.json CITY_ROOT=<worktree> STRATEGY=mid RUNS=20 node -r ts-node/register tools_node/cloud-sim/city-growth.ts`（CITY_ROOT 為 r41 worktree 路徑；需 ts-node 與 node_modules）。
+- 城市模擬必要檔（r41 實測 require 閉包 119 檔）：腳本本身、tsconfig.city-growth.json、city-growth.activities.json，加 CITY_ROOT 下 assets/scripts/（102 個 .ts）與 assets/resources/data/（16 個 JSON）。
+- 實測結果（r41）：check-resource-bypass 通過（減少 19 處）；check-api-bypass 通過（減少 1 處）；rule-ver-fingerprint 一致；tsc 通過；npm run test:unit 25558 通過／1 失敗／5 略過。失敗為 I18n 政策檢查（zh-TW.json 分片鍵），比對基準為 origin/master，疑與本 commit 無關，未深查。
 - 戰鬥回歸：tools_node/cloud-sim/battle-regress-131458-235f2a6e09.ts（需設 ROSTER，見檔頭）
 - 換季對比：tools_node/cloud-sim/season-regress2-1231.ts；換局：tools_node/cloud-sim/restart-carry-driver-1231.ts
 - worktree 做法：`git worktree add --detach ../X <ref>`；`ln -sfn ../3klife/node_modules ../X/node_modules`；收尾先 `rm -f ../X/node_modules` 再 `git worktree remove --force ../X`。
