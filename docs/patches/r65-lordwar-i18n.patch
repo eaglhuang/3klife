@@ -1,0 +1,60 @@
+diff --git a/i18n-requests/1228-c-lord-war-defense.translations.json b/i18n-requests/1228-c-lord-war-defense.translations.json
+new file mode 100644
+index 000000000..6639fe829
+--- /dev/null
++++ b/i18n-requests/1228-c-lord-war-defense.translations.json
+@@ -0,0 +1,30 @@
++{
++  "task": "1228-c-lord-war-defense",
++  "note": "Translator-ready zh-CN/en/ja texts for the requests in 1228-c-lord-war-defense.json. Keys must match requests; zhTW stays in the request file.",
++  "translations": {
++    "zh-CN": {
++      "battle.lordwar.title": "{0}围城",
++      "battle.lordwar.body": "打赢敌军就退。输了城不会丢，只会被掠走一些军粮。不理会，敌军久了也会自己收兵。",
++      "battle.lordwar.fight": "迎战",
++      "battle.lordwar.later": "先不理",
++      "settle.lordwar.repelled": "敌军退兵，城守住了",
++      "settle.lordwar.raided": "敌军掠粮收兵，城没丢｜军粮 -{0}"
++    },
++    "en": {
++      "battle.lordwar.title": "{0} Siege",
++      "battle.lordwar.body": "Win and they withdraw. Losing costs no city, only some grain. Ignore them and they leave in time.",
++      "battle.lordwar.fight": "Fight",
++      "battle.lordwar.later": "Not now",
++      "settle.lordwar.repelled": "The enemy withdrew; the city held",
++      "settle.lordwar.raided": "Enemy took grain, left; city held | Grain -{0}"
++    },
++    "ja": {
++      "battle.lordwar.title": "{0}の包囲",
++      "battle.lordwar.body": "敵軍に勝てば兵を退く。負けても城は失わず、兵糧の一部を奪われるだけ。無視しても、やがて敵軍は自ら兵を退く。",
++      "battle.lordwar.fight": "迎撃",
++      "battle.lordwar.later": "今は無視",
++      "settle.lordwar.repelled": "敵軍が兵を退き、城は守り抜いた",
++      "settle.lordwar.raided": "敵軍が兵糧を奪って退き、城は失わず｜兵糧 -{0}"
++    }
++  }
++}
+diff --git a/i18n-requests/PROG-siege-text-1228.translations.json b/i18n-requests/PROG-siege-text-1228.translations.json
+new file mode 100644
+index 000000000..a8435595b
+--- /dev/null
++++ b/i18n-requests/PROG-siege-text-1228.translations.json
+@@ -0,0 +1,18 @@
++{
++  "task": "PROG-siege-text-1228",
++  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-siege-text-1228.json. Keys must match requests; zhTW stays in the request file.",
++  "translations": {
++    "zh-CN": {
++      "battle.lordwar.body_siege": "打赢敌军就退；打输不丢城，只被掠走一些军粮，敌军收兵。{0}须在 {1} 季内应战，到期没守会丢这座城。",
++      "battle.lordwar.body_siege_safe": "打赢敌军就退；打输不丢城，只被掠走一些军粮，敌军收兵。{0}是主城或最后一座城，不应战也不会丢，到期敌军自己收兵。"
++    },
++    "en": {
++      "battle.lordwar.body_siege": "Win and they withdraw. Losing won't cost the city; only some grain is seized and they pull back. {0} must be defended within {1} seasons, or the city is lost when time runs out.",
++      "battle.lordwar.body_siege_safe": "Win and they withdraw. Losing won't cost the city; only some grain is seized and they pull back. {0} is your capital or last city: no need to defend it, it won't be lost, and the enemy will withdraw on its own when time runs out."
++    },
++    "ja": {
++      "battle.lordwar.body_siege": "勝てば敵軍は退く。負けても城は失わず、兵糧の一部を奪われて敵軍は兵を退く。{0}は{1}季以内に応戦すること。期限までに守れなければ、この城を失う。",
++      "battle.lordwar.body_siege_safe": "勝てば敵軍は退く。負けても城は失わず、兵糧の一部を奪われて敵軍は兵を退く。{0}は本城か最後の一城。応戦は不要で失うこともなく、期限が来れば敵軍は自ら兵を退く。"
++    }
++  }
++}
