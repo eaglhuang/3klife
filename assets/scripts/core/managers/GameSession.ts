@@ -630,7 +630,7 @@ import type { WorldWar } from '../../shared/lords/WorldTruth';
 import { applyPersonalSortie, buildPersonalSortieEncounter, personalSortieFlagged, personalSortieOutcomeOf, type PersonalSortieBattle, type PersonalSortieResult } from '../systems/PersonalSortie';
 import { campaignSortiesLeft } from '../systems/RivalCampaignQuota';
 import type { EncounterConfig } from '../../shared/BattleEntryParams';
-import { backfillWorldCities, captureForPlayer, captureTargetCity, citiesOrBackfill, officerIdsOf, sortieGroundOf, defendForPlayer, endWarsWithAllies, markFallenByCities, runWorldLordSeason, syncWorldTerritories } from '../world/WorldLordSeason';
+import { backfillWorldCities, captureForPlayer, captureTargetCity, citiesOrBackfill, officerIdsOf, sortieGroundOf, defendForPlayer, endWarsOfFallen, endWarsWithAllies, markFallenByCities, runWorldLordSeason, syncWorldTerritories } from '../world/WorldLordSeason';
 import { clearedWorldSave, emptyWorldSave, normalizeWorldSaveFields, type WorldSaveFields } from '../world/WorldTruthSave';
 import { finishWorldStageSeason, loadWorldStageData, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
 import { applyFalseIntel } from '../systems/FalseIntelService';
@@ -7141,6 +7141,7 @@ export class GameSession implements AcademyRecordPort {
         if (!worldTableOn()) return world;
         const next = markFallenByCities(world, this._worldSave);
         if (next !== world) this._announceLordFalls(world, next);
+        this._worldSave = endWarsOfFallen(this._worldSave, next.nations, this._clock.state.totalSeasonsElapsed);
         return next;
     }
 

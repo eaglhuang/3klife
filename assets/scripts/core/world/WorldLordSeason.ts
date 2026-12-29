@@ -151,6 +151,24 @@ export function markFallenByCities(world: RivalWorld, saved: WorldSaveFields): R
     return { ...world, nations: world.nations.map((n): NationState => (n.fallen || !beaten.has(n.id) ? n : { ...n, fallen: true, troops: 0, territories: 0, atWar: false, allied: false })) };
 }
 
+/** 剛滅亡的勢力當場收兵：牠打人和打牠的仗作罷、牠派的援兵撤走（和換季時同一套）；沒有要改的就原樣回傳 */
+export function endWarsOfFallen(saved: WorldSaveFields, nations: readonly NationState[], season: number): WorldSaveFields {
+    const gone = new Set<string>(nations.filter((n) => n.fallen).map((n) => n.id));
+    const over = (w: WorldWar): boolean => w.outcome === undefined && (gone.has(w.attackerId) || gone.has(w.defenderId));
+    const helps = (w: WorldWar): boolean => w.outcome === undefined && w.allies.some((a) => gone.has(a.lordId));
+    const wars = saved.worldWars ?? [];
+    if (!wars.some((w) => over(w) || helps(w))) return saved;
+    const worldOfficers = { ...(saved.worldOfficers ?? {}) };
+    for (const w of wars) if (over(w)) for (const o of w.officerIds) if (worldOfficers[o]?.status === 'marching') delete worldOfficers[o];
+    return {
+        ...saved, worldOfficers,
+        worldWars: wars.map((w): WorldWar => {
+            if (over(w)) return { ...w, attackerTroops: 0, officerIds: [], allies: [], endSeason: season, outcome: 'lordFell' };
+            return helps(w) ? { ...w, allies: w.allies.filter((a) => !gone.has(a.lordId)) } : w;
+        }),
+    };
+}
+
 /**
  * 和玩家結盟的諸侯停止攻打玩家；沒有要改的就原樣回傳。
  * 主攻是盟友：整場以和議收場，出征武將歸隊。助攻是盟友：只有那一家撤兵，其他國照打。
