@@ -32,8 +32,8 @@ export function createLuckVisibilitySuite(): TestSuite {
         assert.equals(0, normalizeLuk(Number.POSITIVE_INFINITY));
     });
 
-    suite.test('隱藏時顯示「???（Lv46 解鎖）」且不洩漏數值，顯示時顯示數值', () => {
-        assert.equals('天命（LUK）：???（Lv46 解鎖）', lukDisplayText(78, false));
+    suite.test('隱藏時顯示「未知」且不洩漏數值，顯示時顯示數值', () => {
+        assert.equals('天命（LUK）：未知', lukDisplayText(78, false));
         assert.equals('天命（LUK）：78', lukDisplayText(78, true));
     });
 

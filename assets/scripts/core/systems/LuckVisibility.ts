@@ -5,7 +5,7 @@
  * 規格（運氣系統 §I Data Schema、UI 字串表）：
  *   - LUK 是第六屬性，前期隱藏；Lv46 以上才可見（Phase 3 解鎖）。
  *   - 資料欄位 Is_Visible 為 true 時直接顯示；缺值時依等級判定。
- *   - 隱藏時顯示「???（Lv46 解鎖）」，顯示時顯示「天命（LUK）：{Value}」。
+ *   - 隱藏時顯示「未知」（沿用 ui.general.ux.id_unknown），顯示時顯示「天命（LUK）：{Value}」。
  *
  * Unity 對照：像一個 Attribute 的 Visibility 規則，欄位有值就尊重資料，沒有就套預設規則。
  */
@@ -34,6 +34,6 @@ export function normalizeLuk(value: number): number {
 
 /** 畫面上 LUK 那一列的文字。隱藏時不洩漏數值。 */
 export function lukDisplayText(value: number, visible: boolean): string {
-    if (!visible) return `天命（LUK）：???（Lv${LUK_REVEAL_LEVEL} 解鎖）`;
+    if (!visible) return '天命（LUK）：未知';
     return `天命（LUK）：${normalizeLuk(value)}`;
 }

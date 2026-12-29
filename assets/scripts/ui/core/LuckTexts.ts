@@ -12,13 +12,11 @@
  *
  * Unity 對照：和 RelationTexts 一樣是一張 Localization Table，找不到譯文時退回預設字串。
  */
-import { LUK_REVEAL_LEVEL } from '../../core/systems/LuckVisibility';
-
 export type LuckTextLookup = (key: string, ...args: string[]) => string;
 
 export const LUCK_TEXT_FALLBACK_ZH_TW: Readonly<Record<string, string>> = {
-    // {0}=RevealLevel（Lv46）
-    'UI_LUK_HIDDEN': '???（Lv{0} 解鎖）',
+    // 隱藏時沿用 ui.general.ux.id_unknown（zh-TW「未知」），不露數值也不露解鎖等級
+    'ui.general.ux.id_unknown': '未知',
     // {0}=Value
     'UI_LUK_DISPLAY': '天命（LUK）：{0}',
     // {0}=Value（已含正負號的 EP 修正）
@@ -52,9 +50,9 @@ export function withLuckFallback(lookup: LuckTextLookup): LuckTextLookup {
     };
 }
 
-/** 隱藏時的 LUK 列：「???（Lv46 解鎖）」，不洩漏數值 */
+/** 隱藏時的 LUK 列：「未知」（沿用 ui.general.ux.id_unknown），不洩漏數值 */
 export function lukHiddenText(lookup: LuckTextLookup = fallbackLuckText): string {
-    return lookup('UI_LUK_HIDDEN', String(LUK_REVEAL_LEVEL));
+    return lookup('ui.general.ux.id_unknown');
 }
 
 /** 顯示時的 LUK 列：「天命（LUK）：{Value}」；value 由呼叫端先經 normalizeLuk 夾限 */

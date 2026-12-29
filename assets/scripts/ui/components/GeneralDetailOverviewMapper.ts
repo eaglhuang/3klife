@@ -243,6 +243,7 @@ export const GENERAL_OVERVIEW_TEXT_ZH_TW: Readonly<Record<string, string>> = {
     'ui.academy.ux.stat_short.int': '智',
     'ui.academy.ux.stat_short.pol': '政',
     'ui.general.overview.stat.luk': '運',
+    'ui.general.ux.id_unknown': '未知',
     'ui.general.overview.crestGlyph.suffix': '{0}命紋',
 };
 
@@ -344,7 +345,7 @@ export function buildGeneralDetailOverview(config: GeneralConfig, femaleSource: 
                 `${ovText('ui.academy.ux.stat_short.cha')} ${powerStatDisplay(config, 'cha', undefined, 'star') ?? formatStatValue(cha)}`,
                 `${ovText('ui.academy.ux.stat_short.int')} ${powerStatDisplay(config, 'int', undefined, 'star') ?? formatStatValue(int)}`,
                 `${ovText('ui.academy.ux.stat_short.pol')} ${powerStatDisplay(config, 'pol', undefined, 'star') ?? formatStatValue(pol)}`,
-                `${ovText('ui.general.overview.stat.luk')} ${isLukVisible({ isVisible: config.lukVisible }) ? formatStatValue(luk) : '???'}`,
+                `${ovText('ui.general.overview.stat.luk')} ${isLukVisible({ isVisible: config.lukVisible }) ? formatStatValue(luk) : ovText('ui.general.ux.id_unknown')}`,
             ].join(' / ') + (anyStatCapped([config]) ? `\n${battleCapStarNote((k) => ovText(k))}` : ''),
             roleSummary: buildRoleSummary(str, int, lea),
             traitSummary: buildTraitSummary(config, currentSp, maxSp),

@@ -1,7 +1,7 @@
 /**
  * LuckTexts.test.ts — 運氣 UI 字串與劇本文案（LUK-08，PROG-2-1252）headless 測試
  *
- * 鎖住：隱藏提示沿用 LUK_REVEAL_LEVEL、天命列與波動列的模板、四段劇本台詞依規格、
+ * 鎖住：隱藏提示為「未知」（r52 起沿用 id_unknown）、天命列與波動列的模板、四段劇本台詞依規格、
  * 找不到 key 原樣回傳、語系表回傳 key 本身時退回預設、已有譯文時採用譯文。
  */
 import { assert, TestSuite } from './TestRunner';
@@ -15,14 +15,12 @@ import {
     lukWaveText,
     withLuckFallback,
 } from '../assets/scripts/ui/core/LuckTexts';
-import { LUK_REVEAL_LEVEL } from '../assets/scripts/core/systems/LuckVisibility';
 
 export function createLuckTextsSuite(): TestSuite {
     const suite = new TestSuite('LuckTexts (運氣 UI 字串與劇本 LUK-08 PROG-2-1252)');
 
-    suite.test('隱藏提示使用 LUK_REVEAL_LEVEL，不洩漏數值', () => {
-        assert.equals(`???（Lv${LUK_REVEAL_LEVEL} 解鎖）`, lukHiddenText());
-        assert.equals('???（Lv46 解鎖）', lukHiddenText());
+    suite.test('隱藏提示為「未知」（沿用 ui.general.ux.id_unknown），不洩漏數值與等級', () => {
+        assert.equals('未知', lukHiddenText());
     });
 
     suite.test('天命列、天命波動與天命事件依模板代入', () => {

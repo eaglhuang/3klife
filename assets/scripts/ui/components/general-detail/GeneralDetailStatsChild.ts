@@ -300,9 +300,10 @@ export class GeneralDetailStatsChild extends ChildPanelBase {
 
             this._setLabel(row.label, statName(def), this._tokenColor(def.colorToken));
             this._setLabel(row.english, def.englishLabel, this._tokenColor('gdv3TextMetaDim'));
-            // LUK 未設為可見時（LUK-08）不洩漏數值：列內改顯示「???」與解鎖提示，條長歸零
+            // LUK 未設為可見時（LUK-08）不洩漏數值：列內改顯示「未知」（id_unknown），條長歸零
             const lukHidden = def.key === 'luk' && !isLukVisible({ isVisible: cfg.lukVisible });
-            this._setLabel(row.talent, lukHidden ? '???' : talentCurrent === undefined ? '—' : `${Math.round(talentCurrent)}`, this._tokenColor('accent.gold.light'));
+            const lukHiddenLabel = lukHiddenText(withLuckFallback((key) => services().i18n.t(key)));
+            this._setLabel(row.talent, lukHidden ? lukHiddenLabel : talentCurrent === undefined ? '—' : `${Math.round(talentCurrent)}`, this._tokenColor('accent.gold.light'));
             this._setLabel(row.arrow, '→', this._tokenColor('outline'));
             this._setLabel(
                 row.prowess,
