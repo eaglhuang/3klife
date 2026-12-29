@@ -1,0 +1,902 @@
+[
+  {
+    "id": "diao_chan-s1-01",
+    "speaker": "貂蟬",
+    "stage": "1-懷疑",
+    "attitude": "好",
+    "text": "你方才拿在手裡那個會發亮又會震的小方塊，是什麼法器？我看了半天還看不懂。你是從哪裡帶來的？",
+    "anomaly": true,
+    "word": "手機"
+  },
+  {
+    "id": "diao_chan-s1-02",
+    "speaker": "貂蟬",
+    "stage": "1-懷疑",
+    "attitude": "好",
+    "text": "你腕上那圈細針轉得飛快，嘀嗒作響。你是去修鐘錶了嗎？我聽說修鐘錶的人手要很穩。",
+    "anomaly": true,
+    "word": "鐘錶"
+  },
+  {
+    "id": "diao_chan-s1-03",
+    "speaker": "貂蟬",
+    "stage": "1-懷疑",
+    "attitude": "好",
+    "text": "你包我送的布料時，外面卻裹著一層又薄又亮的膜，摸起來冰冰的。這是哪裡的料子？我從沒見過。",
+    "anomaly": true,
+    "word": "塑膠膜"
+  },
+  {
+    "id": "diao_chan-s1-04",
+    "speaker": "貂蟬",
+    "stage": "1-懷疑",
+    "attitude": "好",
+    "text": "你說路邊攤遞給你一瓶冰啤酒，瓶蓋一拉就開，還發出嘶的一聲。這種開法我從沒聽過。",
+    "anomaly": true,
+    "word": "拉環"
+  },
+  {
+    "id": "diao_chan-s1-05",
+    "speaker": "貂蟬",
+    "stage": "1-懷疑",
+    "attitude": "好",
+    "text": "方才我彈琴時，你對著一根細長的杆子說話，聲音竟傳到屋外去。那是什麼法術？我想聽你解釋。",
+    "anomaly": true,
+    "word": "麥克風"
+  },
+  {
+    "id": "diao_chan-s1-06",
+    "speaker": "貂蟬",
+    "stage": "1-懷疑",
+    "attitude": "好",
+    "text": "你身上有股淡淡的味道，從小罐子裡噴出來，像一層薄霧。這香比我的香囊還特別。",
+    "anomaly": true,
+    "word": "噴霧罐"
+  },
+  {
+    "id": "diao_chan-s1-07",
+    "speaker": "貂蟬",
+    "stage": "1-懷疑",
+    "attitude": "好",
+    "text": "府裡的燈忽然全亮了，我找不到點火的地方。你是不是動了牆上那個方盒子？",
+    "anomaly": true,
+    "word": "電燈開關"
+  },
+  {
+    "id": "diao_chan-s1-08",
+    "speaker": "貂蟬",
+    "stage": "1-懷疑",
+    "attitude": "好",
+    "text": "你衣襟上有一條亮晶晶的細齒線，一拉就合起來。我想在我的衣裳上也試一試，你教我好嗎？",
+    "anomaly": true,
+    "word": "拉鍊"
+  },
+  {
+    "id": "diao_chan-s1-09",
+    "speaker": "貂蟬",
+    "stage": "1-懷疑",
+    "attitude": "好",
+    "text": "你手背上貼的那片透明薄紙，撕起來沙沙響。你說它是藥，我卻看不出是什麼藥。",
+    "anomaly": true,
+    "word": "膠帶"
+  },
+  {
+    "id": "diao_chan-s1-10",
+    "speaker": "貂蟬",
+    "stage": "1-懷疑",
+    "attitude": "好",
+    "text": "你方才明明在街上，眨個眼就到了府門口。那是騎的什麼車？我沒看見馬。",
+    "anomaly": true,
+    "word": "汽車"
+  },
+  {
+    "id": "diao_chan-s1-11",
+    "speaker": "貂蟬",
+    "stage": "1-懷疑",
+    "attitude": "冷淡",
+    "text": "你手上那塊發亮的薄板，別在我面前晃。我正在調琴弦，聽不得雜音。",
+    "anomaly": true,
+    "word": "平板"
+  },
+  {
+    "id": "diao_chan-s1-12",
+    "speaker": "貂蟬",
+    "stage": "1-懷疑",
+    "attitude": "冷淡",
+    "text": "你身上那股怪味是從塑膠盒裡來的吧。我的羽扇還在這裡，離我遠些。",
+    "anomaly": true,
+    "word": "塑膠"
+  },
+  {
+    "id": "diao_chan-s1-13",
+    "speaker": "貂蟬",
+    "stage": "1-懷疑",
+    "attitude": "冷淡",
+    "text": "你那會響的小盒子是什麼？我只問一次。我在看新送來的布料，沒空聽你講。",
+    "anomaly": true,
+    "word": "手機"
+  },
+  {
+    "id": "diao_chan-s1-14",
+    "speaker": "貂蟬",
+    "stage": "1-懷疑",
+    "attitude": "冷淡",
+    "text": "府裡的燈又自己亮了。我不管是不是你動的，別再碰那方盒子。我要靜一靜看布。",
+    "anomaly": true,
+    "word": "電燈開關"
+  },
+  {
+    "id": "diao_chan-s1-15",
+    "speaker": "貂蟬",
+    "stage": "1-懷疑",
+    "attitude": "冷淡",
+    "text": "你說的啤酒我不要，拉環那種東西我看不懂。我只喜歡琴和衣飾，其他的不必說。",
+    "anomaly": true,
+    "word": "拉環"
+  },
+  {
+    "id": "diao_chan-s1-16",
+    "speaker": "貂蟬",
+    "stage": "1-懷疑",
+    "attitude": "冷淡",
+    "text": "麥克風就放在那裡，我不用。我的琴聲不需要它傳遠，你也不必對它說話。",
+    "anomaly": true,
+    "word": "麥克風"
+  },
+  {
+    "id": "diao_chan-s1-17",
+    "speaker": "貂蟬",
+    "stage": "1-懷疑",
+    "attitude": "冷淡",
+    "text": "我的鐘錶壞了也不勞你修，你的手先去洗乾淨。我只想想今日要配哪一色衣。",
+    "anomaly": true,
+    "word": "鐘錶"
+  },
+  {
+    "id": "diao_chan-s1-18",
+    "speaker": "貂蟬",
+    "stage": "1-懷疑",
+    "attitude": "冷淡",
+    "text": "衣襟上的拉鍊別拉來拉去，吵得很。我只看布的紋路，你那些小齒我沒興趣。",
+    "anomaly": true,
+    "word": "拉鍊"
+  },
+  {
+    "id": "diao_chan-s1-19",
+    "speaker": "貂蟬",
+    "stage": "1-懷疑",
+    "attitude": "冷淡",
+    "text": "你貼在手上的膠帶是做什麼的？與我無關，別問。我正在練新曲，請別打擾。",
+    "anomaly": true,
+    "word": "膠帶"
+  },
+  {
+    "id": "diao_chan-s1-20",
+    "speaker": "貂蟬",
+    "stage": "1-懷疑",
+    "attitude": "冷淡",
+    "text": "我只看布料，你送來的那卷會發亮的薄膜，我看不出好壞。說完了就走吧。",
+    "anomaly": true,
+    "word": "塑膠膜"
+  },
+  {
+    "id": "diao_chan-s2-01",
+    "speaker": "貂蟬",
+    "stage": "2-發現",
+    "attitude": "好",
+    "text": "我翻了你桌上那盒小東西，它一按就亮，還能把我的話記下來。這是怎麼做的？你願意慢慢教我嗎？",
+    "anomaly": true,
+    "word": "手機"
+  },
+  {
+    "id": "diao_chan-s2-02",
+    "speaker": "貂蟬",
+    "stage": "2-發現",
+    "attitude": "好",
+    "text": "你修好的鐘錶，指針走得分毫不差。我用銅線試著拆了一根，裡面全是我沒見過的細齒。你的手真巧。",
+    "anomaly": true,
+    "word": "鐘錶"
+  },
+  {
+    "id": "diao_chan-s2-03",
+    "speaker": "貂蟬",
+    "stage": "2-發現",
+    "attitude": "好",
+    "text": "我在府門口撿到一個空罐，拉環還掛在上面。你說這叫啤酒，罐上的字卻是我不認得的。",
+    "anomaly": true,
+    "word": "拉環"
+  },
+  {
+    "id": "diao_chan-s2-04",
+    "speaker": "貂蟬",
+    "stage": "2-發現",
+    "attitude": "好",
+    "text": "我對著那根杆子唱了一句，竟從角落的小匣子裡傳回來。我差點以為屋裡藏了人，原來是你的法器。",
+    "anomaly": true,
+    "word": "麥克風"
+  },
+  {
+    "id": "diao_chan-s2-05",
+    "speaker": "貂蟬",
+    "stage": "2-發現",
+    "attitude": "好",
+    "text": "你的塑膠膜我收著了，摸起來沙沙的，卻不會破。布莊的老師傅也說沒見過這種料子，我很想再問你一次。",
+    "anomaly": true,
+    "word": "塑膠膜"
+  },
+  {
+    "id": "diao_chan-s2-06",
+    "speaker": "貂蟬",
+    "stage": "2-發現",
+    "attitude": "好",
+    "text": "府裡的電燈，我今早又看見你去拉那根線。它亮的時候，我竟不覺得刺眼，你說是怎麼做的？",
+    "anomaly": true,
+    "word": "電燈"
+  },
+  {
+    "id": "diao_chan-s2-07",
+    "speaker": "貂蟬",
+    "stage": "2-發現",
+    "attitude": "好",
+    "text": "噴霧罐裡的香味，跟我香囊裡的不同，噴一下就散得快。你是從哪裡買來的？我想帶回去給布莊看。",
+    "anomaly": true,
+    "word": "噴霧罐"
+  },
+  {
+    "id": "diao_chan-s2-08",
+    "speaker": "貂蟬",
+    "stage": "2-發現",
+    "attitude": "好",
+    "text": "你方才來的時候，身旁有股很重的油味。我站在街角，聽見一台汽車轟隆隆地過去，比馬快多了。",
+    "anomaly": true,
+    "word": "汽車"
+  },
+  {
+    "id": "diao_chan-s2-09",
+    "speaker": "貂蟬",
+    "stage": "2-發現",
+    "attitude": "好",
+    "text": "我試著把拉鍊拉上拉下，合的時候發出清脆的聲響。我的布衣若也能這樣合起來，該多好。",
+    "anomaly": true,
+    "word": "拉鍊"
+  },
+  {
+    "id": "diao_chan-s2-10",
+    "speaker": "貂蟬",
+    "stage": "2-發現",
+    "attitude": "好",
+    "text": "你貼在手背上的膠帶，我撕下一小條來看，黏得很牢。我想留一卷，帶回去給你看我做的花樣。",
+    "anomaly": true,
+    "word": "膠帶"
+  },
+  {
+    "id": "diao_chan-s2-11",
+    "speaker": "貂蟬",
+    "stage": "2-發現",
+    "attitude": "冷淡",
+    "text": "你桌上的平板亮了一下又暗了。我不問，你也不必解釋。我在描一幅布樣，別吵我。",
+    "anomaly": true,
+    "word": "平板"
+  },
+  {
+    "id": "diao_chan-s2-12",
+    "speaker": "貂蟬",
+    "stage": "2-發現",
+    "attitude": "冷淡",
+    "text": "塑膠盒子我已放回原處。我只看布，別的我不想管。你若要走，就走吧。",
+    "anomaly": true,
+    "word": "塑膠"
+  },
+  {
+    "id": "diao_chan-s2-13",
+    "speaker": "貂蟬",
+    "stage": "2-發現",
+    "attitude": "冷淡",
+    "text": "那部手機響了三聲，你接了。我在琴房練曲，不必讓我聽見你講話。",
+    "anomaly": true,
+    "word": "手機"
+  },
+  {
+    "id": "diao_chan-s2-14",
+    "speaker": "貂蟬",
+    "stage": "2-發現",
+    "attitude": "冷淡",
+    "text": "你若要拉那根燈繩，去別的屋子。我這裡不想見亮光，我要的是柔和的燭影。",
+    "anomaly": true,
+    "word": "電燈"
+  },
+  {
+    "id": "diao_chan-s2-15",
+    "speaker": "貂蟬",
+    "stage": "2-發現",
+    "attitude": "冷淡",
+    "text": "拉環那個罐子我不碰。你的啤酒你自己喝，我只喝清茶。",
+    "anomaly": true,
+    "word": "拉環"
+  },
+  {
+    "id": "diao_chan-s2-16",
+    "speaker": "貂蟬",
+    "stage": "2-發現",
+    "attitude": "冷淡",
+    "text": "麥克風的線從牆角拖過來，絆了我一下。收好它，我要靜心彈琴。",
+    "anomaly": true,
+    "word": "麥克風"
+  },
+  {
+    "id": "diao_chan-s2-17",
+    "speaker": "貂蟬",
+    "stage": "2-發現",
+    "attitude": "冷淡",
+    "text": "你的鐘錶今日慢了半刻，與我無關。我只在意這曲子的拍子準不準。",
+    "anomaly": true,
+    "word": "鐘錶"
+  },
+  {
+    "id": "diao_chan-s2-18",
+    "speaker": "貂蟬",
+    "stage": "2-發現",
+    "attitude": "冷淡",
+    "text": "汽車停在府門外，我不出去。我的羽扇要寫詩，別來打擾。",
+    "anomaly": true,
+    "word": "汽車"
+  },
+  {
+    "id": "diao_chan-s2-19",
+    "speaker": "貂蟬",
+    "stage": "2-發現",
+    "attitude": "冷淡",
+    "text": "香霧噴得滿屋子都是，我開了窗。我的衣香要的是清淡，不是這樣。",
+    "anomaly": true,
+    "word": "噴霧罐"
+  },
+  {
+    "id": "diao_chan-s2-20",
+    "speaker": "貂蟬",
+    "stage": "2-發現",
+    "attitude": "冷淡",
+    "text": "我的衣襟不必再繫拉鍊。針線就夠了，我要自己縫一條花邊。",
+    "anomaly": true,
+    "word": "拉鍊"
+  },
+  {
+    "id": "diao_chan-s3-01",
+    "speaker": "貂蟬",
+    "stage": "3-不相信",
+    "attitude": "好",
+    "text": "你說你是從很遠的時代來的，我不信。哪有人能把小盒子變出聲音來？不過你講的故事，我聽得很有趣。",
+    "anomaly": true,
+    "word": "手機"
+  },
+  {
+    "id": "diao_chan-s3-02",
+    "speaker": "貂蟬",
+    "stage": "3-不相信",
+    "attitude": "好",
+    "text": "鐘錶不過是齒輪推著走，你這樣說，我只當你在說笑。但你修過的那隻，確實走得準，我不得不承認。",
+    "anomaly": true,
+    "word": "鐘錶"
+  },
+  {
+    "id": "diao_chan-s3-03",
+    "speaker": "貂蟬",
+    "stage": "3-不相信",
+    "attitude": "好",
+    "text": "你說那罐啤酒是冷的，還自己會冒氣，我不信。若是真的，我請你喝茶賠罪，你說好不好？",
+    "anomaly": true,
+    "word": "拉環"
+  },
+  {
+    "id": "diao_chan-s3-04",
+    "speaker": "貂蟬",
+    "stage": "3-不相信",
+    "attitude": "好",
+    "text": "麥克風不過是鐵管子，傳不了那麼遠。你是拿什麼法術騙我？我的琴聲我最清楚。",
+    "anomaly": true,
+    "word": "麥克風"
+  },
+  {
+    "id": "diao_chan-s3-05",
+    "speaker": "貂蟬",
+    "stage": "3-不相信",
+    "attitude": "好",
+    "text": "你說塑膠膜是從遠方的工坊來的，我不信。哪有這樣的布？你若拿得出一卷，我便信你一半。",
+    "anomaly": true,
+    "word": "塑膠膜"
+  },
+  {
+    "id": "diao_chan-s3-06",
+    "speaker": "貂蟬",
+    "stage": "3-不相信",
+    "attitude": "好",
+    "text": "電燈沒有火，也沒有油，你卻說它是你家的。我實在不信，讓我再看一次，好不好？",
+    "anomaly": true,
+    "word": "電燈"
+  },
+  {
+    "id": "diao_chan-s3-07",
+    "speaker": "貂蟬",
+    "stage": "3-不相信",
+    "attitude": "好",
+    "text": "噴霧罐裡的香味，聞起來像雨後的花，卻不是花。你說它是人做的，我還是不信，你別怪我。",
+    "anomaly": true,
+    "word": "噴霧罐"
+  },
+  {
+    "id": "diao_chan-s3-08",
+    "speaker": "貂蟬",
+    "stage": "3-不相信",
+    "attitude": "好",
+    "text": "汽車不靠馬，也能跑，這話我聽了只當是你在講故事。你若真要我信，帶我坐一回。",
+    "anomaly": true,
+    "word": "汽車"
+  },
+  {
+    "id": "diao_chan-s3-09",
+    "speaker": "貂蟬",
+    "stage": "3-不相信",
+    "attitude": "好",
+    "text": "拉鍊一合就嚴，還不會卡住衣料。我說這話你不要笑，我不信這世上有這種東西。",
+    "anomaly": true,
+    "word": "拉鍊"
+  },
+  {
+    "id": "diao_chan-s3-10",
+    "speaker": "貂蟬",
+    "stage": "3-不相信",
+    "attitude": "好",
+    "text": "你撕下的膠帶，黏了三日仍不脫。我不信，你說是天下最好的膠？你看我的布，也黏不住。",
+    "anomaly": true,
+    "word": "膠帶"
+  },
+  {
+    "id": "diao_chan-s3-11",
+    "speaker": "貂蟬",
+    "stage": "3-不相信",
+    "attitude": "冷淡",
+    "text": "你說那塊板子能裝下整部書，我不信。我的布樣還沒描完，別在我面前說。",
+    "anomaly": true,
+    "word": "平板"
+  },
+  {
+    "id": "diao_chan-s3-12",
+    "speaker": "貂蟬",
+    "stage": "3-不相信",
+    "attitude": "冷淡",
+    "text": "手機那種東西我看不起。你愛玩，自己去玩，我只聽琴聲。",
+    "anomaly": true,
+    "word": "手機"
+  },
+  {
+    "id": "diao_chan-s3-13",
+    "speaker": "貂蟬",
+    "stage": "3-不相信",
+    "attitude": "冷淡",
+    "text": "鐘錶再準，也只是鐘錶。我不信你的話，我的拍子從不靠它。",
+    "anomaly": true,
+    "word": "鐘錶"
+  },
+  {
+    "id": "diao_chan-s3-14",
+    "speaker": "貂蟬",
+    "stage": "3-不相信",
+    "attitude": "冷淡",
+    "text": "啤酒我不喝，罐子我也不信是拉開的。我只配衣香，不配你那些怪東西。",
+    "anomaly": true,
+    "word": "拉環"
+  },
+  {
+    "id": "diao_chan-s3-15",
+    "speaker": "貂蟬",
+    "stage": "3-不相信",
+    "attitude": "冷淡",
+    "text": "麥克風，我沒見過，也不想見。我的琴只要一張好弦，夠了。",
+    "anomaly": true,
+    "word": "麥克風"
+  },
+  {
+    "id": "diao_chan-s3-16",
+    "speaker": "貂蟬",
+    "stage": "3-不相信",
+    "attitude": "冷淡",
+    "text": "塑膠這種東西，我不碰。布要真絲，才配我的衣裳。",
+    "anomaly": true,
+    "word": "塑膠"
+  },
+  {
+    "id": "diao_chan-s3-17",
+    "speaker": "貂蟬",
+    "stage": "3-不相信",
+    "attitude": "冷淡",
+    "text": "電燈我看不懂，也不想懂。我只看燈下的絹色，別的我不管。",
+    "anomaly": true,
+    "word": "電燈"
+  },
+  {
+    "id": "diao_chan-s3-18",
+    "speaker": "貂蟬",
+    "stage": "3-不相信",
+    "attitude": "冷淡",
+    "text": "汽車？你又說胡話了。我要練琴，別在這時候來。",
+    "anomaly": true,
+    "word": "汽車"
+  },
+  {
+    "id": "diao_chan-s3-19",
+    "speaker": "貂蟬",
+    "stage": "3-不相信",
+    "attitude": "冷淡",
+    "text": "噴霧罐我不要，香我自己配。我的羽扇只沾淡淡的檀香。",
+    "anomaly": true,
+    "word": "噴霧罐"
+  },
+  {
+    "id": "diao_chan-s3-20",
+    "speaker": "貂蟬",
+    "stage": "3-不相信",
+    "attitude": "冷淡",
+    "text": "拉鍊、膠帶，這些你自己留著。我不信，也不收，我只要我的針線。",
+    "anomaly": true,
+    "word": "膠帶"
+  },
+  {
+    "id": "diao_chan-s4-01",
+    "speaker": "貂蟬",
+    "stage": "4-半信半疑",
+    "attitude": "好",
+    "text": "你說你的手機能和遠方的人說話，我還是半信半疑。下次讓我聽一次，好不好？你也說說你那邊的事。",
+    "anomaly": true,
+    "word": "手機"
+  },
+  {
+    "id": "diao_chan-s4-02",
+    "speaker": "貂蟬",
+    "stage": "4-半信半疑",
+    "attitude": "好",
+    "text": "鐘錶你修好了，我今日算了算，果然比府裡的刻漏準。這讓我有點信了，你的手很巧。",
+    "anomaly": true,
+    "word": "鐘錶"
+  },
+  {
+    "id": "diao_chan-s4-03",
+    "speaker": "貂蟬",
+    "stage": "4-半信半疑",
+    "attitude": "好",
+    "text": "那罐啤酒我嘗了一口，涼得很，拉環一開，氣就冒出來。我還是不太懂，但它確實存在，我陪你一起看。",
+    "anomaly": true,
+    "word": "拉環"
+  },
+  {
+    "id": "diao_chan-s4-04",
+    "speaker": "貂蟬",
+    "stage": "4-半信半疑",
+    "attitude": "好",
+    "text": "麥克風裡說話，我聽見自己的聲音回到耳邊。這事我想了一整夜，仍半信半疑，你替我再說一遍原理。",
+    "anomaly": true,
+    "word": "麥克風"
+  },
+  {
+    "id": "diao_chan-s4-05",
+    "speaker": "貂蟬",
+    "stage": "4-半信半疑",
+    "attitude": "好",
+    "text": "塑膠膜我拿去布莊給師傅看，他摸了半天也說不出來歷。我有點信了，你的料子我想多要一些。",
+    "anomaly": true,
+    "word": "塑膠膜"
+  },
+  {
+    "id": "diao_chan-s4-06",
+    "speaker": "貂蟬",
+    "stage": "4-半信半疑",
+    "attitude": "好",
+    "text": "電燈開關果然一按就亮，府裡的人也都看見了。我沒法再說它是假的，你也別一直看我。",
+    "anomaly": true,
+    "word": "電燈"
+  },
+  {
+    "id": "diao_chan-s4-07",
+    "speaker": "貂蟬",
+    "stage": "4-半信半疑",
+    "attitude": "好",
+    "text": "噴霧罐的香味沒有散，我放在窗邊，隔了兩天還在。這倒是真的，你的東西我記下了。",
+    "anomaly": true,
+    "word": "噴霧罐"
+  },
+  {
+    "id": "diao_chan-s4-08",
+    "speaker": "貂蟬",
+    "stage": "4-半信半疑",
+    "attitude": "好",
+    "text": "汽車我沒坐過，但你說它比馬快。我半信半疑，改天你若帶我去看看，我不反對。",
+    "anomaly": true,
+    "word": "汽車"
+  },
+  {
+    "id": "diao_chan-s4-09",
+    "speaker": "貂蟬",
+    "stage": "4-半信半疑",
+    "attitude": "好",
+    "text": "拉鍊我試了三回，每次都合得整齊。我想，或許真有你說的那個時代，你是不是也很想家？",
+    "anomaly": true,
+    "word": "拉鍊"
+  },
+  {
+    "id": "diao_chan-s4-10",
+    "speaker": "貂蟬",
+    "stage": "4-半信半疑",
+    "attitude": "好",
+    "text": "膠帶黏得牢，我拿來貼了一小片布，三日都沒鬆。我雖不全信，也不能不信了，你說對不對？",
+    "anomaly": true,
+    "word": "膠帶"
+  },
+  {
+    "id": "diao_chan-s4-11",
+    "speaker": "貂蟬",
+    "stage": "4-半信半疑",
+    "attitude": "冷淡",
+    "text": "平板你說能記下我的字，我只當是小玩意。若真能，你別拿來看我的布樣。",
+    "anomaly": true,
+    "word": "平板"
+  },
+  {
+    "id": "diao_chan-s4-12",
+    "speaker": "貂蟬",
+    "stage": "4-半信半疑",
+    "attitude": "冷淡",
+    "text": "手機的事，我勉強信一半。其餘的，你說清楚再來，我現在要練曲。",
+    "anomaly": true,
+    "word": "手機"
+  },
+  {
+    "id": "diao_chan-s4-13",
+    "speaker": "貂蟬",
+    "stage": "4-半信半疑",
+    "attitude": "冷淡",
+    "text": "鐘錶準，這點我承認。其他的我還要觀察，我的拍子也要自己算。",
+    "anomaly": true,
+    "word": "鐘錶"
+  },
+  {
+    "id": "diao_chan-s4-14",
+    "speaker": "貂蟬",
+    "stage": "4-半信半疑",
+    "attitude": "冷淡",
+    "text": "啤酒我還是不喝。拉環我看過了，就這樣，我要的是清茶。",
+    "anomaly": true,
+    "word": "拉環"
+  },
+  {
+    "id": "diao_chan-s4-15",
+    "speaker": "貂蟬",
+    "stage": "4-半信半疑",
+    "attitude": "冷淡",
+    "text": "麥克風傳聲，我半信半疑。你不要再對著它說話了，我的琴聲會被蓋過。",
+    "anomaly": true,
+    "word": "麥克風"
+  },
+  {
+    "id": "diao_chan-s4-16",
+    "speaker": "貂蟬",
+    "stage": "4-半信半疑",
+    "attitude": "冷淡",
+    "text": "塑膠的東西，我勉強承認。別再拿來比布，我的絹不是那樣的。",
+    "anomaly": true,
+    "word": "塑膠"
+  },
+  {
+    "id": "diao_chan-s4-17",
+    "speaker": "貂蟬",
+    "stage": "4-半信半疑",
+    "attitude": "冷淡",
+    "text": "電燈亮了，我沒有話說。我只想靠窗看一會兒布色。",
+    "anomaly": true,
+    "word": "電燈"
+  },
+  {
+    "id": "diao_chan-s4-18",
+    "speaker": "貂蟬",
+    "stage": "4-半信半疑",
+    "attitude": "冷淡",
+    "text": "汽車那東西，若真能跑得那麼快，也是麻煩。我還是走路好，能看見花園。",
+    "anomaly": true,
+    "word": "汽車"
+  },
+  {
+    "id": "diao_chan-s4-19",
+    "speaker": "貂蟬",
+    "stage": "4-半信半疑",
+    "attitude": "冷淡",
+    "text": "噴霧罐的香，我留著。其他事不必來問我，我只想理我的羽扇。",
+    "anomaly": true,
+    "word": "噴霧罐"
+  },
+  {
+    "id": "diao_chan-s4-20",
+    "speaker": "貂蟬",
+    "stage": "4-半信半疑",
+    "attitude": "冷淡",
+    "text": "拉鍊，合得好，我會想想。這樣就夠了，我要回去縫衣。",
+    "anomaly": true,
+    "word": "拉鍊"
+  },
+  {
+    "id": "diao_chan-s5-01",
+    "speaker": "貂蟬",
+    "stage": "5-相信且很有興趣",
+    "attitude": "好",
+    "text": "我信你了。你的手機能記下我的話，我想學它的道理。下次教我怎麼開，你說好不好？",
+    "anomaly": true,
+    "word": "手機"
+  },
+  {
+    "id": "diao_chan-s5-02",
+    "speaker": "貂蟬",
+    "stage": "5-相信且很有興趣",
+    "attitude": "好",
+    "text": "你修鐘錶的樣子真好看，齒輪一咬一合，我看得入神。能教我拆一隻看看嗎？我可以在一旁幫你遞工具。",
+    "anomaly": true,
+    "word": "鐘錶"
+  },
+  {
+    "id": "diao_chan-s5-03",
+    "speaker": "貂蟬",
+    "stage": "5-相信且很有興趣",
+    "attitude": "好",
+    "text": "拉環那個罐子，我想帶去給布莊的人看。你說還有沒有別的新奇東西？我願意陪你一起去找。",
+    "anomaly": true,
+    "word": "拉環"
+  },
+  {
+    "id": "diao_chan-s5-04",
+    "speaker": "貂蟬",
+    "stage": "5-相信且很有興趣",
+    "attitude": "好",
+    "text": "麥克風讓我的琴聲傳得很遠，我想試著唱一段給你聽。你替我聽聽音準，好嗎？",
+    "anomaly": true,
+    "word": "麥克風"
+  },
+  {
+    "id": "diao_chan-s5-05",
+    "speaker": "貂蟬",
+    "stage": "5-相信且很有興趣",
+    "attitude": "好",
+    "text": "塑膠膜的布料，我想做一件衣裳。你說它怎麼裁？我想學，也想請你來看我的樣子。",
+    "anomaly": true,
+    "word": "塑膠膜"
+  },
+  {
+    "id": "diao_chan-s5-06",
+    "speaker": "貂蟬",
+    "stage": "5-相信且很有興趣",
+    "attitude": "好",
+    "text": "電燈的光很亮，我想在府裡的花園也掛一盞。你肯陪我去看看嗎？我想聽你講它的道理。",
+    "anomaly": true,
+    "word": "電燈"
+  },
+  {
+    "id": "diao_chan-s5-07",
+    "speaker": "貂蟬",
+    "stage": "5-相信且很有興趣",
+    "attitude": "好",
+    "text": "香霧噴出來的味道，我配了一小瓶，給你一瓶試試。你覺得如何？我想知道你喜歡哪一味。",
+    "anomaly": true,
+    "word": "噴霧罐"
+  },
+  {
+    "id": "diao_chan-s5-08",
+    "speaker": "貂蟬",
+    "stage": "5-相信且很有興趣",
+    "attitude": "好",
+    "text": "汽車我很想坐一次。你若是要去城外，記得帶我，我會替你備好茶。",
+    "anomaly": true,
+    "word": "汽車"
+  },
+  {
+    "id": "diao_chan-s5-09",
+    "speaker": "貂蟬",
+    "stage": "5-相信且很有興趣",
+    "attitude": "好",
+    "text": "拉鍊那種細齒，我想在我的香囊上試一試。你教我，好不好？我願意拿我最好的絹來換。",
+    "anomaly": true,
+    "word": "拉鍊"
+  },
+  {
+    "id": "diao_chan-s5-10",
+    "speaker": "貂蟬",
+    "stage": "5-相信且很有興趣",
+    "attitude": "好",
+    "text": "你撕下的膠帶，我留了一卷。你說還能拿來黏什麼？我想好好研究，也想跟你一起試。",
+    "anomaly": true,
+    "word": "膠帶"
+  },
+  {
+    "id": "diao_chan-s5-11",
+    "speaker": "貂蟬",
+    "stage": "5-相信且很有興趣",
+    "attitude": "冷淡",
+    "text": "平板我已看過一遍，字很密。你下次記得拿來給我，我要再看一次。",
+    "anomaly": true,
+    "word": "平板"
+  },
+  {
+    "id": "diao_chan-s5-12",
+    "speaker": "貂蟬",
+    "stage": "5-相信且很有興趣",
+    "attitude": "冷淡",
+    "text": "手機，我要的，你肯不肯給我？只說是或不是，我的時間不多。",
+    "anomaly": true,
+    "word": "手機"
+  },
+  {
+    "id": "diao_chan-s5-13",
+    "speaker": "貂蟬",
+    "stage": "5-相信且很有興趣",
+    "attitude": "冷淡",
+    "text": "鐘錶你留下。我要看它的齒輪，我的琴弦也該這樣調準。",
+    "anomaly": true,
+    "word": "鐘錶"
+  },
+  {
+    "id": "diao_chan-s5-14",
+    "speaker": "貂蟬",
+    "stage": "5-相信且很有興趣",
+    "attitude": "冷淡",
+    "text": "啤酒罐，我不喝。但拉環的道理，我要知道，你說清楚。",
+    "anomaly": true,
+    "word": "拉環"
+  },
+  {
+    "id": "diao_chan-s5-15",
+    "speaker": "貂蟬",
+    "stage": "5-相信且很有興趣",
+    "attitude": "冷淡",
+    "text": "麥克風，借我一天。不必說話，我只要聽它的聲音，我的新曲要用。",
+    "anomaly": true,
+    "word": "麥克風"
+  },
+  {
+    "id": "diao_chan-s5-16",
+    "speaker": "貂蟬",
+    "stage": "5-相信且很有興趣",
+    "attitude": "冷淡",
+    "text": "塑膠膜，你還有沒有？給我一卷，別多問。我要試它的光澤配我的綢。",
+    "anomaly": true,
+    "word": "塑膠膜"
+  },
+  {
+    "id": "diao_chan-s5-17",
+    "speaker": "貂蟬",
+    "stage": "5-相信且很有興趣",
+    "attitude": "冷淡",
+    "text": "電燈，我要看它怎麼亮。說明書拿來，我不喜歡猜。",
+    "anomaly": true,
+    "word": "電燈"
+  },
+  {
+    "id": "diao_chan-s5-18",
+    "speaker": "貂蟬",
+    "stage": "5-相信且很有興趣",
+    "attitude": "冷淡",
+    "text": "汽車，若你要帶我去，早點告訴我。我要挑一件好衣裳配著。",
+    "anomaly": true,
+    "word": "汽車"
+  },
+  {
+    "id": "diao_chan-s5-19",
+    "speaker": "貂蟬",
+    "stage": "5-相信且很有興趣",
+    "attitude": "冷淡",
+    "text": "噴霧罐，留一個給我。我的衣香要配得更淡些。",
+    "anomaly": true,
+    "word": "噴霧罐"
+  },
+  {
+    "id": "diao_chan-s5-20",
+    "speaker": "貂蟬",
+    "stage": "5-相信且很有興趣",
+    "attitude": "冷淡",
+    "text": "拉鍊，我要一條。越細越好，我要縫在新衣的袖口。",
+    "anomaly": true,
+    "word": "拉鍊"
+  }
+]
