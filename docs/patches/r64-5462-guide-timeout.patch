@@ -1,0 +1,210 @@
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index e2daa5a88..7e0495deb 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -300,6 +300,14 @@ function generalSideLabelOf(faction: Faction): string {
+   return faction === Faction.Player ? hlTranslate('battle.log.general_player', '我方主將') : hlTranslate('battle.log.general_enemy', '敵方主將');
+ }
+ 
++/** 守城引導卡保底時限（issue 5462 r64）：建立後這麼久仍未定案，視為沒有卡（可調） */
++export const DEFENSE_GUIDE_SETTLE_TIMEOUT_MS = 8000;
++/** 保底計時器的排程介面（預設 setTimeout；測試可換假時鐘） */
++export const defenseGuideClock: { set: (fn: () => void, ms: number) => unknown; clear: (handle: unknown) => void } = {
++  set: (fn, ms) => setTimeout(fn, ms),
++  clear: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
++};
++
+ /** 勝利結算新增文字的繁中備用（四語由翻譯管理員補） */
+ const VICTORY_TEXT_FALLBACK: Readonly<Record<string, string>> = {
+   'ui.result.victory.exp.career': '功業 {n}',
+@@ -403,6 +411,8 @@ export class BattleUIBridge {
+   /** 收到第一次開合回報（面板排版完成）才算定案；定案前卡還在建立中 */
+   private _defenseGuideSettled = false;
+   private _defenseGuideUp = false;
++  /** 保底計時器（issue 5462 r64）：建立後時限內未定案即視為沒有卡 */
++  private _defenseGuideTimer: unknown = null;
+   public onGuideCardChanged: (() => void) | null = null;
+   /** 守城進場 toast（issue 5462）：引導卡在畫面上時先壓著，卡關掉後補出一次；一場只出一次 */
+   private _defenseEntryPending: { text: string; duration: number } | null = null;
+@@ -3658,7 +3668,26 @@ export class BattleUIBridge {
+     this._defenseGuideArmed = true;
+     this._defenseGuideSettled = false;
+     this._defenseGuideUp = false;
++    this._clearDefenseGuideTimer();
++    this._defenseGuideTimer = defenseGuideClock.set(() => this._onDefenseGuideSettleTimeout(), DEFENSE_GUIDE_SETTLE_TIMEOUT_MS);
++    this.onGuideCardChanged?.();
++  }
++
++  private _clearDefenseGuideTimer(): void {
++    if (this._defenseGuideTimer == null) return;
++    defenseGuideClock.clear(this._defenseGuideTimer);
++    this._defenseGuideTimer = null;
++  }
++
++  /** 保底（issue 5462 r64）：時限內卡永遠沒定案就視為沒有卡，拖兵條放行、進場 toast 補出一次；卡遲到開啟照一般開合處理 */
++  private _onDefenseGuideSettleTimeout(): void {
++    this._defenseGuideTimer = null;
++    if (this._defenseGuideArmed !== true || this._defenseGuideSettled === true) return;
++    if (this._defenseEntryCancelled || this.ctx?.ctrl?.state?.battleEndAnnounced === true) return;
++    this._defenseGuideSettled = true;
++    this._defenseGuideUp = false;
+     this.onGuideCardChanged?.();
++    this._flushDefenseEntryToast();
+   }
+ 
+   /** 守城引導卡是否還在畫面上（含建立中）；非守城戰一律 false */
+@@ -3669,6 +3698,7 @@ export class BattleUIBridge {
+ 
+   private _onGuideCardOpenEvent(open: boolean): void {
+     if (this._defenseGuideArmed !== true) return;
++    this._clearDefenseGuideTimer();
+     this._defenseGuideSettled = true;
+     this._defenseGuideUp = open;
+     this.onGuideCardChanged?.();
+@@ -3683,6 +3713,7 @@ export class BattleUIBridge {
+ 
+   /** 戰場拆台（dispose）前呼叫：之後的卡片關閉不再補出進場 toast */
+   public cancelDefenseEntryToast(): void {
++    this._clearDefenseGuideTimer();
+     this._defenseEntryCancelled = true;
+     this._defenseEntryPending = null;
+   }
+diff --git a/tests/DefenseGuideDeployHint5462.test.ts b/tests/DefenseGuideDeployHint5462.test.ts
+index ef0cca7b7..37249bd49 100644
+--- a/tests/DefenseGuideDeployHint5462.test.ts
++++ b/tests/DefenseGuideDeployHint5462.test.ts
+@@ -6,7 +6,7 @@ import { EVENT_NAMES, Faction } from '../assets/scripts/core/config/Constants';
+ import { BattleFeatsDirector } from '../assets/scripts/battle/views/BattleFeatsDirector';
+ import { parseFeatConfig } from '../assets/scripts/core/systems/BattleFeats';
+ import { needDeployHintVisible } from '../assets/scripts/battle/shared/EndTurnDeployGate';
+-import { BattleUIBridge } from '../assets/scripts/battle/views/BattleUIBridge';
++import { BattleUIBridge, DEFENSE_GUIDE_SETTLE_TIMEOUT_MS, defenseGuideClock } from '../assets/scripts/battle/views/BattleUIBridge';
+ import { TurnFlowManager } from '../assets/scripts/battle/views/TurnFlowManager';
+ 
+ const RAW = (): unknown => JSON.parse(readFileSync('assets/resources/data/battle-feats.json', 'utf8'));
+@@ -151,9 +151,125 @@ export function createDefenseGuideDeployHint5462Suite(): TestSuite {
+         assert.equals(1, toasts.length, '只出一次');
+     });
+ 
++    suite.test('保底：預設常數 8000 ms', () => {
++        assert.equals(8000, DEFENSE_GUIDE_SETTLE_TIMEOUT_MS);
++    });
++
++    suite.test('保底：卡永遠建不完，超過時限視為沒有卡：拖兵條放行、進場 toast 補出一次', () => {
++        const clock = fakeClock();
++        try {
++            const { bridge, toasts } = toastBridge();
++            let changed = 0;
++            bridge.onGuideCardChanged = () => { changed += 1; };
++            bridge.markDefenseGuideArmed();
++            bridge.armDefenseEntryToast('守城文字', 5);
++            clock.advance(DEFENSE_GUIDE_SETTLE_TIMEOUT_MS - 1);
++            assert.isTrue(bridge.isDefenseGuideUp, '時限前仍視為卡在畫面上');
++            assert.equals(0, toasts.length, '時限前 toast 不出');
++            clock.advance(1);
++            assert.isFalse(bridge.isDefenseGuideUp, '超時放行拖兵條');
++            assert.equals(1, toasts.length, '超時補出進場 toast');
++            assert.equals('守城文字', toasts[0].text);
++            assert.isTrue(changed >= 2, '超時要通知回合流程重算拖兵條');
++            clock.advance(DEFENSE_GUIDE_SETTLE_TIMEOUT_MS * 3);
++            assert.equals(1, toasts.length, '只補一次');
++        } finally { clock.restore(); }
++    });
++
++    suite.test('保底：時限內已定案就取消計時，之後不再有超時動作', () => {
++        const clock = fakeClock();
++        try {
++            const { bridge, toasts } = toastBridge();
++            let changed = 0;
++            bridge.onGuideCardChanged = () => { changed += 1; };
++            bridge.markDefenseGuideArmed();
++            bridge.armDefenseEntryToast('守城文字', 5);
++            clock.advance(100);
++            bridge._onGuideCardOpenEvent(true);
++            const before = changed;
++            clock.advance(DEFENSE_GUIDE_SETTLE_TIMEOUT_MS * 2);
++            assert.isTrue(bridge.isDefenseGuideUp, '定案開著就維持開著');
++            assert.equals(before, changed, '定案後計時器不得再動');
++            assert.equals(0, toasts.length, '開著時 toast 仍壓著');
++            bridge._onGuideCardOpenEvent(false);
++            assert.equals(1, toasts.length, '正常關掉照舊補出一次');
++        } finally { clock.restore(); }
++    });
++
++    suite.test('保底：戰場拆台（dispose）取消計時，超過時限也不出', () => {
++        const clock = fakeClock();
++        try {
++            const { bridge, toasts } = toastBridge();
++            bridge.markDefenseGuideArmed();
++            bridge.armDefenseEntryToast('守城文字', 5);
++            bridge.cancelDefenseEntryToast();
++            clock.advance(DEFENSE_GUIDE_SETTLE_TIMEOUT_MS * 2);
++            assert.equals(0, toasts.length, 'dispose 後超時不出');
++        } finally { clock.restore(); }
++    });
++
++    suite.test('保底：戰鬥已結束時超時不出 toast', () => {
++        const clock = fakeClock();
++        try {
++            const { bridge, toasts, ctx } = toastBridge();
++            bridge.markDefenseGuideArmed();
++            bridge.armDefenseEntryToast('守城文字', 5);
++            ctx.ctrl.state.battleEndAnnounced = true;
++            clock.advance(DEFENSE_GUIDE_SETTLE_TIMEOUT_MS);
++            assert.equals(0, toasts.length, '結束後超時不出');
++        } finally { clock.restore(); }
++    });
++
++    suite.test('保底：超時後卡才遲到開啟，照一般開合處理，toast 不重出', () => {
++        const clock = fakeClock();
++        try {
++            const { bridge, toasts } = toastBridge();
++            bridge.markDefenseGuideArmed();
++            bridge.armDefenseEntryToast('守城文字', 5);
++            clock.advance(DEFENSE_GUIDE_SETTLE_TIMEOUT_MS);
++            assert.equals(1, toasts.length, '超時已補一次');
++            bridge._onGuideCardOpenEvent(true);
++            assert.isTrue(bridge.isDefenseGuideUp, '遲到開啟後又讓位');
++            bridge._onGuideCardOpenEvent(false);
++            assert.isFalse(bridge.isDefenseGuideUp, '遲到關閉後放行');
++            assert.equals(1, toasts.length, 'toast 不重出');
++        } finally { clock.restore(); }
++    });
++
+     return suite;
+ }
+ 
++/** 假時鐘：只接管 defenseGuideClock，advance 時依到期順序執行 */
++function fakeClock() {
++    const saved = { set: defenseGuideClock.set, clear: defenseGuideClock.clear };
++    let now = 0;
++    let seq = 0;
++    const queue: Array<{ at: number; id: number; fn: () => void; dead: boolean }> = [];
++    defenseGuideClock.set = (fn: () => void, ms: number) => {
++        const t = { at: now + ms, id: ++seq, fn, dead: false };
++        queue.push(t);
++        return t;
++    };
++    defenseGuideClock.clear = (h: unknown) => { if (h) (h as { dead: boolean }).dead = true; };
++    return {
++        advance(ms: number): void {
++            const end = now + ms;
++            for (;;) {
++                const next = queue.filter(t => !t.dead && t.at <= end).sort((a, b) => a.at - b.at || a.id - b.id)[0];
++                if (!next) break;
++                next.dead = true;
++                now = next.at;
++                next.fn();
++            }
++            now = end;
++        },
++        restore(): void {
++            defenseGuideClock.set = saved.set;
++            defenseGuideClock.clear = saved.clear;
++        },
++    };
++}
++
+ function toastBridge() {
+     const toasts: Array<{ text: string; duration: number }> = [];
+     const ctx: any = {
