@@ -74,8 +74,13 @@ export function battleGeneralDisplayName(generalId: string | undefined, rawName:
   const id = (generalId ?? '').replace(/-/g, '');
   if (id === '') return rawName;
   const key = `life.find.name.${id}`;
-  const translated = tr(key, rawName);
-  return translated === key ? rawName : translated;
+  const translated = tr(key, key);
+  if (translated !== key) return translated;
+  // 無譯名：原名缺、或呼叫端把 id 當原名傳入時，改回 id_unknown 譯文（不回傳 id）
+  const name = (rawName ?? '').trim();
+  const nameMissing = name === '' || name === generalId || name.replace(/-/g, '') === id;
+  if (!nameMissing) return rawName;
+  return tr('ui.general.ux.id_unknown', '未知');
 }
 
 const TILE_BUFF_RULE: Readonly<Record<string, readonly [string, string]>> = {
