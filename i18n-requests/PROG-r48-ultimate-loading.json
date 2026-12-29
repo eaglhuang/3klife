@@ -1,0 +1,12 @@
+{
+  "task": "PROG-r48-ultimate-loading",
+  "requests": [
+    {
+      "key": "ui.general.ultimate.awaken_loading_r48",
+      "zhTW": "武將資料還沒載入好，稍後再試",
+      "screen": "general-detail-skills",
+      "maxWidth": 16,
+      "note": "武將詳情「技能」分頁點「奧義覺醒」時，武將資料尚未載入（cfg 空）：跳一行 toast。原本沒有任何回應（點了沒反應）。語系表未補前，程式以 zh-TW 預設句退回。"
+    }
+  ]
+}

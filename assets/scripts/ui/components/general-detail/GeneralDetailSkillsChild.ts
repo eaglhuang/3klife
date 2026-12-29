@@ -15,7 +15,7 @@ import type { UITemplateBinder } from '../../core/UITemplateBinder';
 import type { GeneralConfig, GeneralTacticSlotConfig, GeneralUltimateSlotConfig } from '../../../core/models/GeneralUnit';
 import { ultimateProgressOfGeneral } from '../../../core/systems/UltimateProgress';
 import { ultimateActionView } from '../../core/UltimateActionView';
-import { announceUltimateAwakenFailure } from '../../core/UltimateAwakenHint';
+import { announceUltimateAwakenFailure, announceUltimateAwakenNotLoaded } from '../../core/UltimateAwakenHint';
 import { starUpMaterialOf } from '../../../core/systems/StarUpMaterial';
 import {
     formatBulletList,
@@ -155,7 +155,12 @@ export class GeneralDetailSkillsChild extends ChildPanelBase {
     /** 點亮下一階（PROG-2-0720）：成功後用名冊上的最新資料重畫；失敗時維持目前畫面 */
     private async _onAwakenClick(): Promise<void> {
         const cfg = this._lastData;
-        if (!cfg) return;
+        if (!cfg) {
+            announceUltimateAwakenNotLoaded((key) => this.t(key), (line) => {
+                services().event.emit('SHOW_TOAST', { message: line, duration: 3 });
+            });
+            return;
+        }
         const result = await services().session.awakenBloodlineUltimate(cfg.id);
         if (result.ok === false) {
             UCUFLogger.info(LogCategory.LIFECYCLE, '[SkillsChild] 點亮奧義未成功', { reason: result.reason, generalId: cfg.id });

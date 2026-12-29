@@ -27,6 +27,20 @@ export function ultimateAwakenHintLine(reason: UltimateAwakenReason | 'GENERAL_N
     return ultimateText(lookup, 'ui.general.ultimate.summary', ultimateText(lookup, 'ui.general.ultimate.awaken_blocked'), next);
 }
 
+/** 武將資料未載入（cfg 空）時的提示鍵（r48 新申請，見 i18n-requests/PROG-r48-ultimate-loading.json） */
+export const ULTIMATE_AWAKEN_LOADING_KEY = 'ui.general.ultimate.awaken_loading_r48';
+const ULTIMATE_AWAKEN_LOADING_FALLBACK = '武將資料還沒載入好，稍後再試';
+
+/** 武將資料未載入時呼叫 announce 跳一行；語系表沒有新鍵時退回 zh-TW 預設；回傳是否有跳 */
+export function announceUltimateAwakenNotLoaded(
+    lookup: UltimateTextLookup,
+    announce: (line: string) => void,
+): boolean {
+    const localized = lookup(ULTIMATE_AWAKEN_LOADING_KEY);
+    announce(localized === ULTIMATE_AWAKEN_LOADING_KEY ? ULTIMATE_AWAKEN_LOADING_FALLBACK : localized);
+    return true;
+}
+
 /** 點亮失敗時呼叫 announce 跳一行；回傳是否有跳 */
 export function announceUltimateAwakenFailure(
     reason: UltimateAwakenReason | 'GENERAL_NOT_FOUND',
