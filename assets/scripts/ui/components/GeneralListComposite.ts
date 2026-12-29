@@ -28,6 +28,7 @@ import { inferRarityTier } from '../../core/gacha/GachaRarity';
 import { generalRankTitle } from '../../core/systems/GeneralRankProgress';
 import { rosterFactionDisplayName } from '../core/FactionDisplay';
 import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
+import { isLukVisible } from '../../core/systems/LuckVisibility';
 import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
 import { sortGenerals } from '../core/GeneralListSort';
 import {
@@ -197,7 +198,13 @@ const CHIP_INK_ON = new Color(61, 38, 6, 255);
 const ROW_STATS: readonly string[] = ['Str', 'Int', 'Lea', 'Pol', 'Cha', 'Luk'];
 const LIST_PAD = 8;
 
+/** 名冊內是否有任一武將運氣揭曉；全無揭曉時「運氣」欄頭隱藏（排序鈕不可按）。只看 isLukVisible，空名單為 false。 */
+export function lukHeaderVisible(list: ReadonlyArray<{ lukVisible?: boolean }>): boolean {
+    return list.some(g => isLukVisible({ isVisible: g.lukVisible }));
+}
+
 @ccclass('GeneralListComposite')
+
 export class GeneralListComposite extends CompositePanel {
 
     public static readonly GENERAL_FILTER_ALL = 'all';
@@ -571,7 +578,13 @@ export class GeneralListComposite extends CompositePanel {
             set('Lea',     powerStatDisplay(g, 'lea', undefined, 'star') ?? 0);
             set('Pol',     powerStatDisplay(g, 'pol', undefined, 'star') ?? 0);
             set('Cha',     powerStatDisplay(g, 'cha', undefined, 'star') ?? 0);
-            set('Luk',     g.luk   ?? 0);
+            // 運氣未揭曉（LUK-08）：整欄不輸出；列是重用的，要把舊文字清掉
+            if (isLukVisible({ isVisible: g.lukVisible })) {
+                set('Luk', g.luk ?? 0);
+            } else {
+                const lukLbl = this._getRowLabel(row, 'Luk');
+                if (lukLbl) lukLbl.string = '';
+            }
             set('Troop',   this._bestTroop(g));
             set('Faction', rosterFactionDisplayName(g.faction));
             this._renderedRowsByGeneralId.set(g.id, row);
@@ -602,6 +615,7 @@ export class GeneralListComposite extends CompositePanel {
         this._syncBattleCapNote();
         if (!this._portrait) this._fitSortChips();
         this._updateHeaderLabels();
+        this._syncLukHeader(sorted);
         this._bindAvatarScroll();
         this._loadVisibleAvatars();
     }
@@ -862,6 +876,13 @@ export class GeneralListComposite extends CompositePanel {
         }
         contentTransform.setContentSize(listTransform.width, contentTransform.height);
         relayoutIgnoringPlates(contentNode.getComponent(Layout), true);
+    }
+
+    /** 橫屏「運氣」欄頭：名冊內無人揭曉時 active=false（不可按）；直屏版面沒有此節點，略過 */
+    private _syncLukHeader(list: GeneralConfig[]): void {
+        const headerRow = this.node.getChildByPath(this._mainPath(HEADER_ROW_REL_PATH));
+        const lukHdr = headerRow?.getChildByName('ColLuk');
+        if (lukHdr) lukHdr.active = lukHeaderVisible(list);
     }
 
     /** 更新欄頭文字顯示當前排序方向 */
