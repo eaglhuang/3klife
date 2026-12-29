@@ -8,7 +8,7 @@
   "academy.stat_delta.cap_aptitude": "適性の上限",
   "academy.stat_delta.cap_stat": "上限到達",
   "ui.academy.flow.canteen.short": "食堂",
-  "ui.academy.flow.canteen.effect_energy": "体力 +{0}",
+  "ui.academy.flow.canteen.effect_energy": "気力 +{0}",
   "ui.academy.flow.canteen.effect_mood": "気分 +{0}",
   "ui.academy.help.session.title": "修業の説明",
   "ui.academy.help.session.body": "訓練すると対応する五能力が上がり、数字バーも伸びます。気分で上昇量の割合が変わるため、低いときは先に休息を。友情訓練：同門の教官の絆が虹の輪（{0}）に達し、得意科目にいると、その科目の効果が {1} 倍。絆の輪：単輪（{2}、銀灰の細い輪）、双輪（{3}、金の二重輪）、虹輪（{0}、五色の輪）。単輪・双輪の訓練ボーナス：{4}。",
