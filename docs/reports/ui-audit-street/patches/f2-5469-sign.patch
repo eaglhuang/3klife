@@ -1,32 +1,43 @@
 diff --git a/assets/scripts/core/life/FirstYearPancake.ts b/assets/scripts/core/life/FirstYearPancake.ts
-index 174cc4084..2dcc6c421 100644
+index 174cc4084..59e3f9c45 100644
 --- a/assets/scripts/core/life/FirstYearPancake.ts
 +++ b/assets/scripts/core/life/FirstYearPancake.ts
-@@ -19,2 +19,14 @@ export type PancakeStep = 'eat' | 'rest' | 'done';
+@@ -19,2 +19,21 @@ export type PancakeStep = 'eat' | 'rest' | 'done';
  
 +/** 牌子（入口鈕）擺放：中心原點、以場景寬高比例算；街上泡泡要避開這塊 */
 +export const PANCAKE_SIGN = { dx: -130, yFrac: 0.18, w: 220, h: 76 } as const;
 +
 +export interface PancakeSignRect { x: number; y: number; w: number; h: number }
 +
-+/** 牌子在場景中心原點座標下的矩形（與 FirstYearPancakeEntry 擺放同一套數字） */
-+export function pancakeSignRect(w: number, h: number): PancakeSignRect {
++/** 入口鈕最小觸控高（css px，與 UiKitLogic 的 UI_KIT.touch 同值） */
++export const PANCAKE_TOUCH_CSS = 44;
++
++/**
++ * 牌子在場景中心原點座標下的矩形（與 FirstYearPancakeEntry 擺放同一套數字）。
++ * UiButton 的高度取 max(76, 觸控下限 css px 換成設計單位)，畫面縮小時高度會變大，寬度不變。
++ */
++export function pancakeSignRect(w: number, h: number, cssScale: number = 1): PancakeSignRect {
 +    const cx = w / 2 + PANCAKE_SIGN.dx;
 +    const cy = h * PANCAKE_SIGN.yFrac;
-+    return { x: cx - PANCAKE_SIGN.w / 2, y: cy - PANCAKE_SIGN.h / 2, w: PANCAKE_SIGN.w, h: PANCAKE_SIGN.h };
++    const sh = Math.max(PANCAKE_SIGN.h, PANCAKE_TOUCH_CSS / Math.max(0.01, cssScale));
++    return { x: cx - PANCAKE_SIGN.w / 2, y: cy - sh / 2, w: PANCAKE_SIGN.w, h: sh };
 +}
 +
  const ATE = 'year1_pancake';
 diff --git a/assets/scripts/ui/life/FirstYearPancakeEntry.ts b/assets/scripts/ui/life/FirstYearPancakeEntry.ts
-index 65728eae2..ce1e76222 100644
+index 65728eae2..98ec68409 100644
 --- a/assets/scripts/ui/life/FirstYearPancakeEntry.ts
 +++ b/assets/scripts/ui/life/FirstYearPancakeEntry.ts
 @@ -4,3 +4,3 @@
  import type { Node } from 'cc';
 -import { markPancakeStep, PANCAKE_ZH, pancakeStep, type PancakeStep } from '../../core/life/FirstYearPancake';
-+import { markPancakeStep, PANCAKE_SIGN, PANCAKE_ZH, pancakeSignRect, pancakeStep, type PancakeSignRect, type PancakeStep } from '../../core/life/FirstYearPancake';
++import { markPancakeStep, PANCAKE_ZH, pancakeSignRect, pancakeStep, type PancakeSignRect, type PancakeStep } from '../../core/life/FirstYearPancake';
  import { seasonKeyOf } from '../../core/life/LifeSkillPracticeQuota';
-@@ -16,2 +16,8 @@ export class FirstYearPancakeEntry {
+@@ -8,2 +8,3 @@ import { services } from '../../core/managers/ServiceLoader';
+ import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
++import { currentScreenCssScale } from '../core/ReadableText';
+ 
+@@ -16,2 +17,8 @@ export class FirstYearPancakeEntry {
      private placed = '';
 +    private rect: PancakeSignRect | null = null;
 +
@@ -35,12 +46,19 @@ index 65728eae2..ce1e76222 100644
 +        return this.button?.node.isValid && this.button.node.active ? this.rect : null;
 +    }
  
-@@ -34,3 +40,6 @@ export class FirstYearPancakeEntry {
+@@ -30,3 +37,4 @@ export class FirstYearPancakeEntry {
+         // 每幀呼叫：狀態或畫面尺寸變了才動
+-        const key = show ? `${w}x${h}` : '';
++        const scale = currentScreenCssScale();
++        const key = show ? `${w}x${h}@${scale}` : '';
+         if (key === this.placed) return;
+@@ -34,3 +42,7 @@ export class FirstYearPancakeEntry {
          this.button.node.active = show;
 -        if (show) this.button.place(w / 2 - 130, h * 0.18, 220, 76);
 +        if (show) {
-+            this.button.place(w / 2 + PANCAKE_SIGN.dx, h * PANCAKE_SIGN.yFrac, PANCAKE_SIGN.w, PANCAKE_SIGN.h);
-+            this.rect = pancakeSignRect(w, h);
++            const rect = pancakeSignRect(w, h, scale);
++            this.button.place(rect.x + rect.w / 2, rect.y + rect.h / 2, rect.w, rect.h);
++            this.rect = rect;
 +        } else this.rect = null;
      }
 diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
@@ -55,16 +73,22 @@ index c5b57db89..00466ceb9 100644
          return view;
 diff --git a/tests/FirstYearPancakeSign.test.ts b/tests/FirstYearPancakeSign.test.ts
 new file mode 100644
-index 000000000..e37f98b53
+index 000000000..4e2181e07
 --- /dev/null
 +++ b/tests/FirstYearPancakeSign.test.ts
-@@ -0,0 +1,33 @@
-+// 大街「陳伯餅攤」牌子：街上泡泡避開牌子（橫屏 1280x720）
+@@ -0,0 +1,63 @@
++// 大街「陳伯餅攤」牌子：街上泡泡避開牌子（1280x720、1920x1080、390x844）
 +import { assert, TestSuite } from './TestRunner';
-+import { pancakeSignRect } from '../assets/scripts/core/life/FirstYearPancake';
++import { PANCAKE_SIGN, pancakeSignRect, type PancakeSignRect } from '../assets/scripts/core/life/FirstYearPancake';
 +import { BUBBLE_MARGIN, placeBubbleClear, type BubbleRect } from '../assets/scripts/ui/life/LifeBubblePlace';
 +
 +const hit = (a: BubbleRect, b: BubbleRect): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
++const near = (a: number, b: number): boolean => Math.abs(a - b) < 0.01;
++
++/** 大街可視範圍（場景中心原點，相機未平移時） */
++const streetView = (w: number, h: number) => ({ l: -w / 2, r: w / 2, b: -h / 2, t: h * 0.36 });
++
++const SIZES: [number, number][] = [[1280, 720], [1920, 1080], [390, 844]];
 +
 +export function createFirstYearPancakeSignSuite(): TestSuite {
 +    const suite = new TestSuite('FirstYearPancakeSign（餅攤牌子不被泡泡蓋）');
@@ -72,22 +96,46 @@ index 000000000..e37f98b53
 +    suite.test('牌子矩形與入口鈕擺放一致（中心原點，寬 220、高 76）', () => {
 +        const r = pancakeSignRect(1280, 720);
 +        assert.isTrue(r.w === 220 && r.h === 76);
-+        assert.isTrue(Math.abs(r.x + r.w / 2 - (640 - 130)) < 0.01);
-+        assert.isTrue(Math.abs(r.y + r.h / 2 - 720 * 0.18) < 0.01);
++        assert.isTrue(near(r.x + r.w / 2, 640 - 130));
++        assert.isTrue(near(r.y + r.h / 2, 720 * 0.18));
 +    });
 +
-+    suite.test('大街橫屏：泡泡擺在牌子旁邊時不蓋牌子，也不出畫面', () => {
-+        const sign = pancakeSignRect(1280, 720);
-+        const view = { l: -640, r: 640, b: -360, t: 260 };
-+        const w = 280;
-+        const h = 90;
-+        // 說話的人在牌子左下方，泡泡原本會往右上延伸進牌子
-+        const at = placeBubbleClear(380, 60, w, h, view, [], [sign], 20);
-+        if (at === null) return; // 擺不下就不顯示，也不蓋牌子
-+        const box = { x: at.x, y: at.y, w: w * at.scale, h: h * at.scale };
-+        assert.isFalse(hit(box, sign));
-+        assert.isTrue(box.x >= view.l + BUBBLE_MARGIN && box.x + box.w <= view.r - BUBBLE_MARGIN);
-+        assert.isTrue(box.y + box.h <= view.t - BUBBLE_MARGIN);
++    for (const [w, h] of SIZES) {
++        suite.test(`${w}x${h}：牌子中心＝(w/2-130, h*0.18)，整塊在畫面內`, () => {
++            const r = pancakeSignRect(w, h);
++            assert.isTrue(near(r.x + r.w / 2, w / 2 - 130));
++            assert.isTrue(near(r.y + r.h / 2, h * 0.18));
++            assert.isTrue(r.x >= -w / 2 && r.x + r.w <= w / 2);
++            assert.isTrue(r.y >= -h / 2 && r.y + r.h <= h / 2);
++        });
++
++        suite.test(`${w}x${h}：泡泡擺在牌子旁邊時不蓋牌子，也不出畫面`, () => {
++            const sign: PancakeSignRect = pancakeSignRect(w, h);
++            const view = streetView(w, h);
++            const bw = 280;
++            const bh = 90;
++            // 說話的人在牌子左下方，泡泡原本會往右上延伸進牌子
++            const at = placeBubbleClear(sign.x + sign.w * 0.3, sign.y - 60, bw, bh, view, [], [sign], 20);
++            if (at === null) return; // 擺不下就不顯示，也不蓋牌子
++            const box = { x: at.x, y: at.y, w: bw * at.scale, h: bh * at.scale };
++            assert.isFalse(hit(box, sign));
++            assert.isTrue(box.x >= view.l + BUBBLE_MARGIN && box.x + box.w <= view.r - BUBBLE_MARGIN);
++            assert.isTrue(box.y + box.h <= view.t - BUBBLE_MARGIN);
++        });
++    }
++
++    suite.test('縮小的畫面：觸控下限撐高牌子，中心不變（1080x1920 直屏、cssScale 0.361）', () => {
++        const scale = 390 / 1080;
++        const r = pancakeSignRect(1080, 1920, scale);
++        assert.isTrue(near(r.h, 44 / scale));
++        assert.isTrue(r.w === PANCAKE_SIGN.w);
++        assert.isTrue(near(r.x + r.w / 2, 1080 / 2 - 130));
++        assert.isTrue(near(r.y + r.h / 2, 1920 * 0.18));
++    });
++
++    suite.test('不縮小的畫面：高度不低於 76（cssScale 1 或較大）', () => {
++        assert.isTrue(pancakeSignRect(1920, 1080, 1).h === 76);
++        assert.isTrue(pancakeSignRect(1280, 720, 720 / 1080).h === 76);
 +    });
 +
 +    return suite;
