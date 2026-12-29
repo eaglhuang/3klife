@@ -9,6 +9,7 @@ import { FriendshipService } from '../assets/scripts/core/services/FriendshipSer
 import { FIRST_YEAR_ENTRUSTED_CHILD as CHILD } from '../assets/scripts/core/systems/FirstYearFlow';
 import { dueYear2Letter, year2LetterStoryId, YEAR2_LETTER_TABLE } from '../assets/scripts/core/systems/Year2Letters';
 import { Year2LetterDesk, type LetterSurface } from '../assets/scripts/ui/scenes/lobby/Year2LetterDesk';
+import { YEAR2_LETTERS_ZH } from '../assets/scripts/ui/scenes/lobby/Year2LettersZh';
 import type { EventModalModel } from '../assets/scripts/ui/core/SeasonEventModalModel';
 import type { AcademyLetterDesk } from '../assets/scripts/ui/core/AcademyFlowController';
 
@@ -63,20 +64,20 @@ const seenIds = (session: any): string[] => Object.keys(session.storyAuthority()
 export function createYear2LettersSuite(): TestSuite {
     const suite = new TestSuite('Year2Letters');
 
-    suite.test('資料：旗標預設關；四封回合 2/11/20/29、每封兩個選項都有看過紀錄劇本', async () => {
-        assert.equals(false, YEAR2_LETTER_TABLE.enabled);
+    suite.test('資料：旗標已開；四封回合 2/11/20/29、每封兩個選項都有看過紀錄劇本', async () => {
+        assert.equals(true, YEAR2_LETTER_TABLE.enabled);
         assert.equals('2,11,20,29', YEAR2_LETTER_TABLE.letters.map((l) => l.turn).join());
         const config = require('../assets/resources/data/story-config.json') as { stories: Array<{ id: string; repeatable: boolean }> };
         for (const l of YEAR2_LETTER_TABLE.letters) {
             for (const o of ['a', 'b'] as const) assert.equals(false, config.stories.find((s) => s.id === year2LetterStoryId(l.id, o))?.repeatable);
         }
-        assert.equals(null, dueYear2Letter(YEAR2_LETTER_TABLE, 36, {}));
+        assert.equals('spring', dueYear2Letter(YEAR2_LETTER_TABLE, 36, {})?.id ?? '');
     });
 
     suite.test('旗標關：不彈、不記、不發', () => withFlag(true, async () => {
         const session = await game();
         const s = surface();
-        const h = await academy(new Year2LetterDesk(s));
+        const h = await academy(new Year2LetterDesk(s, { ...YEAR2_LETTER_TABLE, enabled: false }));
         await h.ctrl.qaFastForward(12);
         await clearAcademyBlocks(h);
         await flush();
@@ -176,8 +177,13 @@ export function createYear2LettersSuite(): TestSuite {
             assert.isTrue(desk.due(2));
         }
         fakeTexts(['ui.year2_letter.spring.ami_b']);
+        const zhKey = 'ui.year2_letter.spring.ami_b';
+        const zhAmi = YEAR2_LETTERS_ZH[zhKey];
+        delete (YEAR2_LETTERS_ZH as Record<string, string>)[zhKey]; // 後備表也要拿掉，缺字才會整封不出
         const s = surface();
-        assert.equals(null, await new Year2LetterDesk(s, ON).deliver(2));
+        const gone = await new Year2LetterDesk(s, ON).deliver(2);
+        (YEAR2_LETTERS_ZH as Record<string, string>)[zhKey] = zhAmi;
+        assert.equals(null, gone);
         assert.equals(0, s.shown.length);
         assert.equals(0, seenIds(session).length);
         assert.equals(0, friends().reduce((a, b) => a + b, 0));

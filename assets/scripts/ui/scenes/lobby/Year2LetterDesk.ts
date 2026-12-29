@@ -17,6 +17,7 @@ import {
     type Year2Letter, type Year2LetterTable,
 } from '../../../core/systems/Year2Letters';
 import { EventModalView } from '../../components/EventModalView';
+import { YEAR2_LETTERS_ZH } from './Year2LettersZh';
 import { UISkinResolver } from '../../core/UISkinResolver';
 import type { AcademyLetterDesk, AcademyLetterOutcome } from '../../core/AcademyFlowController';
 import type { EventModalModel, EventModalOption } from '../../core/SeasonEventModalModel';
@@ -53,7 +54,7 @@ function entrustedChild(): { id: string; name: string; female: boolean } | null 
 function textsOf(letter: Year2Letter): LetterTexts | null {
     const tr = (part: string): string => {
         const key = year2LetterKey(letter.id, part);
-        const text = services().i18n.tr(key, '');
+        const text = services().i18n.tr(key, YEAR2_LETTERS_ZH[key] ?? '');
         return text === key ? '' : text;
     };
     const kid = letter.childBody ? entrustedChild() : null;
