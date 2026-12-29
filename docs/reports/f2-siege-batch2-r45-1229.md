@@ -22,6 +22,6 @@
 - 攻城量測腳本：f2-siege-play-r45.patch。
 
 ## 未做
-- 盟軍讀檔後消失：需新存檔欄位，等裁。最小設計：選填欄 `pendingAlly?: { nationId, generalId }`；讀檔時武將名、兵種、兵力由現有資料重推，勢力非盟友或已滅就丟棄。
+- 盟軍讀檔後消失：需新存檔欄位，等裁。最小設計：選填欄 `pendingAlly?: { nationId, generalId, generalName, troop, nationTroops }`（與現有 `_pendingAlly` 相同）；沒有欄位＝沒有待命；讀檔時勢力已滅或非盟友就丟棄。現有 `allyAid` 正規化會丟多餘欄位、歷史上限 12，不能借放。
 - 真 BattleController 守城 20 場。
 - 任務卡上鎖：派工沒有 task-id，沒上鎖。
