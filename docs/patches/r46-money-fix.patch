@@ -1,0 +1,54 @@
+From ef29aeb85abf81d74f3d65af1f0ca87909d316f3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 04:57:39 +0000
+Subject: [PATCH] =?UTF-8?q?fix(r46):=20=E9=8C=A2=E7=B3=A7=E5=90=8D?=
+ =?UTF-8?q?=E8=81=B2=E5=85=A5=E5=B8=B3=E9=81=87=E5=88=B0=E9=9D=9E=E6=9C=89?=
+ =?UTF-8?q?=E9=99=90=E6=95=B8=EF=BC=88NaN=EF=BC=8FInfinity=EF=BC=89?=
+ =?UTF-8?q?=E6=99=82=E4=B8=8D=E5=AF=AB=E5=85=A5?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKVdTTrnfmcnpdgvZgv
+---
+ assets/scripts/core/managers/GameSession.ts | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 50a7be89e..d095862f7 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -7883,6 +7883,7 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 諸侯來訪互動的糧草增減（夾在 0～糧倉上限）；回傳調整後數值，不寫檔。 */
+     public adjustFood(delta: number): number {
++        if (!Number.isFinite(delta)) return this._military.food;
+         const value = Math.max(0, Math.min(this._military.foodCap, this._military.food + Math.trunc(delta)));
+         this._military = { ...this._military, food: value };
+         return value;
+@@ -7903,6 +7904,7 @@ export class GameSession implements AcademyRecordPort {
+     /** 糧草入帳（grain.grant 的宿主端）：府庫軍糧加上 amount，夾在 0～糧草上限；超出部分不入帳也不折金。不寫檔，由呼叫端存檔。 */
+     public creditMilitaryFood(amount: number): { applied: number; value: number } {
+         const before = this._military.food;
++        if (!Number.isFinite(amount)) return { applied: 0, value: before };
+         const value = Math.max(0, Math.min(this._military.foodCap, before + Math.trunc(amount)));
+         this._military = { ...this._military, food: value };
+         return { applied: value - before, value };
+@@ -7911,6 +7913,7 @@ export class GameSession implements AcademyRecordPort {
+     /** 名聲入帳（出巡盲盒、派遣獎勵）：名聲的共用寫入點，夾在 0～名聲上限，回實際入帳量。不寫檔 */
+     public creditFame(amount: number): number {
+         const before = this._fame;
++        if (!Number.isFinite(amount)) return 0;
+         this._fame = Math.max(0, Math.min(BASE_RESOURCE_CAPS.fame, before + Math.trunc(amount)));
+         return this._fame - before;
+     }
+@@ -7918,6 +7921,7 @@ export class GameSession implements AcademyRecordPort {
+     /** 城市兵源入帳（出巡盲盒）：夾在 0～兵源上限，回實際入帳量。不寫檔 */
+     public creditCityTroops(amount: number): number {
+         const before = this._military.cityTroops;
++        if (!Number.isFinite(amount)) return 0;
+         const value = Math.max(0, Math.min(this._military.cityTroopsCap, before + Math.trunc(amount)));
+         this._military = { ...this._military, cityTroops: value };
+         return value - before;
+-- 
+2.43.0

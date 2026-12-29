@@ -1,0 +1,13 @@
+diff --git a/assets/scripts/core/systems/CityDevelopment.ts b/assets/scripts/core/systems/CityDevelopment.ts
+index 67cd73ff1..47858ff9f 100644
+--- a/assets/scripts/core/systems/CityDevelopment.ts
++++ b/assets/scripts/core/systems/CityDevelopment.ts
+@@ -4,7 +4,7 @@
+  * 只有 ?cityTribute=1 才有意義（呼叫端負責判斷旗標；本檔不看 URL）。數值全在 assets/resources/data/city-exp.provisional.json（暫定）。
+  * - 規模：ruined（殘破小鎮）→ small → middle → large（需選類型）→ capital。只升不降；升級只在玩家按下時發生（applyUpgrade）。
+  * - 經驗：每城一個數字，是「距離下一階的進度」；升級時扣掉該階所需經驗，剩下的留著。
+- * - 活動計分：同一人＋同一活動、同一季內遞減（repeatMul）；每季每城每項活動有上限（cap）。計數器只在記憶體，不進存檔。
++ * - 活動計分：同一人＋同一活動、同一季內遞減（repeatMul）；每季每城每項活動有上限（cap）。計數器寫進存檔字串 cityDev 的 @ 段，只寫玩家根據地；字串超過 8192 字元時整組丟棄。
+  * - 歷史預設：由 cityTributeTierOf 推（1 小、2 中、3～4 大、5 都）；玩家的首城開局為殘破小鎮。
+  * - 舊存檔沒有 cityDev：治所規模依當下人口一次推定（legacyPopulation）。
+  * - 存檔字串 cityDev 只放「有寫入過」的城；空字串＝有存檔但沒有城資料（不再推舊檔）。
