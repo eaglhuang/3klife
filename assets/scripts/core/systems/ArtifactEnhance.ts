@@ -123,7 +123,7 @@ export function enhanceArtifact(
     config: ArtifactEnhanceConfig = ARTIFACT_ENHANCE_CONFIG,
 ): ArtifactEnhanceResult {
     const chance = enhanceChance(input, config);
-    if (!chance.ok) return chance;
+    if ('reason' in chance) return chance;
 
     const success = checkRoll(rng()) < chance.successRate;
     const crit = checkRoll(rng()) < chance.critRate;
