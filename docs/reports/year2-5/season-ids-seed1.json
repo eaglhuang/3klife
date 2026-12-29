@@ -2,13 +2,8 @@
  "seed": "1",
  "origin": "gentry",
  "seasons_covered": "0..19 (4..19 為本報告範圍；0..3 為第一年對照)",
- "unrecorded": [
-  "天下事件",
-  "功能解鎖",
-  "典禮",
-  "日報"
- ],
- "note": "未輸出者為 null；季事件、正事清單等為驅動輸出之字串 id。",
+ "unrecorded": [],
+ "note": "未輸出者為 null；季事件、正事清單等為驅動輸出之字串 id。；第二輪新增類別見 round2。",
  "seasons": [
   {
    "seq": 0,
@@ -185,7 +180,42 @@
    "season": "春",
    "baseline_year1": false,
    "categories": {
-    "天下事件": null,
+    "天下事件": [
+     "1:summit:diplomacy:ai:shu",
+     "2:intel:intrigue:ai:wei",
+     "3:unrest:world:ai:taoqian",
+     "4:marriage:diplomacy:ai:shu",
+     "5:marriage:diplomacy:ai:wu",
+     "6:marriage:diplomacy:ai:yuan",
+     "5:warDeclared:wei>sunjian@chen#war-5-wei-chen",
+     "5:work:wei>@chenliu#",
+     "5:envoy:wei>taoqian@#",
+     "5:warDeclared:lvbu>wei@chenliu#war-5-lvbu-chenliu",
+     "5:warEnded:dongzhuo>mateng@anding#war-1-dongzhuo-anding",
+     "5:work:taoqian>@pengcheng#",
+     "5:envoy:taoqian>kongrong@#",
+     "5:work:nanman>@cangwu#",
+     "5:work:liuzhang>@chengdu#",
+     "5:work:liubiao>@chaisang#",
+     "5:work:liubiao>@chaisang#",
+     "5:warDeclared:yuan>lvbu@changzi#war-5-yuan-changzi",
+     "5:work:yuan>@julu#",
+     "5:work:yuan>@julu#",
+     "5:work:gongsunzan>@jicheng#",
+     "5:work:wu>@guangling#",
+     "5:work:wu>@guangling#",
+     "5:work:sunjian>@chen#",
+     "5:envoy:shu>wu@#",
+     "5:stalemate:wei>sunjian@chen#war-5-wei-chen",
+     "5:battle:lvbu>wei@chenliu#war-5-lvbu-chenliu",
+     "5:cityCaptured:lvbu>wei@puyang#war-5-lvbu-chenliu",
+     "5:cityCaptured:lvbu>wei@chenliu#war-5-lvbu-chenliu",
+     "5:warEnded:lvbu>wei@chenliu#war-5-lvbu-chenliu",
+     "5:battle:yuan>lvbu@changzi#war-5-yuan-changzi",
+     "5:cityCaptured:yuan>lvbu@jinyang#war-5-yuan-changzi",
+     "5:cityCaptured:yuan>lvbu@changzi#war-5-yuan-changzi",
+     "5:warEnded:yuan>lvbu@changzi#war-5-yuan-changzi"
+    ],
     "季事件": [
      "季事件:NEW_S03"
     ],
@@ -194,9 +224,9 @@
      "child_first_year_entrusted:underage+not-graduated"
     ],
     "提親": [],
-    "功能解鎖": null,
+    "功能解鎖": [],
     "守城": [],
-    "典禮": null,
+    "典禮": [],
     "正事清單": [
      "內政:arms",
      "手藝修習",
@@ -208,7 +238,37 @@
      "入學:zhao-yun",
      "結業:zhao-yun(C)"
     ],
-    "日報": null
+    "日報": [],
+    "收信匣": [
+     "武將信箱:mind-req:5:meng-huo:COMPLAIN_IDLE",
+     "武將信箱:mind-req:5:mu-lu-da-wang:COMPLAIN_IDLE",
+     "武將信箱:mind-req:5:sun-hao:COMPLAIN_IDLE",
+     "武將信箱:mind-req:5:wang-shuang:COMPLAIN_IDLE",
+     "武將信箱:mind-req:5:zhang-yi-shu:COMPLAIN_IDLE",
+     "武將信箱:mind-req:5:zhu-bao:COMPLAIN_IDLE",
+     "季報:mission-4",
+     "季報:chronicle-4",
+     "季報:report-4",
+     "季報:news-4"
+    ],
+    "提親紀錄": [
+     "閒置提案:zhu-bao",
+     "閒置提案:mu-lu-da-wang",
+     "世界提親:4:marriage:diplomacy:ai:shu",
+     "世界提親:5:marriage:diplomacy:ai:wu",
+     "世界提親:6:marriage:diplomacy:ai:yuan"
+    ],
+    "目標": [
+     "完成:y1_enroll_academy"
+    ],
+    "宣戰拜訪": [
+     "5:warDeclared:wei>sunjian@chen#war-5-wei-chen",
+     "5:warDeclared:lvbu>wei@chenliu#war-5-lvbu-chenliu",
+     "5:warDeclared:yuan>lvbu@changzi#war-5-yuan-changzi",
+     "5:envoy:wei>taoqian@#",
+     "5:envoy:taoqian>kongrong@#",
+     "5:envoy:shu>wu@#"
+    ]
    },
    "age_of_heir": 7.25,
    "can_actions": [
@@ -230,7 +290,32 @@
    "season": "夏",
    "baseline_year1": false,
    "categories": {
-    "天下事件": null,
+    "天下事件": [
+     "7:war:diplomacy:ai:wei",
+     "8:diplomacy:diplomacy:ai:sunjian",
+     "9:gift:diplomacy:ai:wei",
+     "10:trade:diplomacy:ai:liuzhang",
+     "11:scheme:intrigue:ai:lvbu",
+     "12:domestic:world:ai:liubiao",
+     "6:warDeclared:wu>sunjian@shouchun#war-6-wu-shouchun",
+     "6:work:wu>@guangling#",
+     "6:work:wu>@guangling#",
+     "6:warDeclared:nanman>liubiao@changsha#war-6-nanman-changsha",
+     "6:warDeclared:gongsunzan>yuan@nanpi#war-6-gongsunzan-nanpi",
+     "6:envoy:dongzhuo>liubiao@#",
+     "6:work:taoqian>@pengcheng#",
+     "6:work:liubiao>@chaisang#",
+     "6:stalemate:wei>sunjian@chen#war-5-wei-chen",
+     "6:battle:wu>sunjian@shouchun#war-6-wu-shouchun",
+     "6:cityCaptured:wu>sunjian@qiao#war-6-wu-shouchun",
+     "6:cityCaptured:wu>sunjian@shouchun#war-6-wu-shouchun",
+     "6:warEnded:wu>sunjian@shouchun#war-6-wu-shouchun",
+     "6:battle:nanman>liubiao@changsha#war-6-nanman-changsha",
+     "6:battle:gongsunzan>yuan@nanpi#war-6-gongsunzan-nanpi",
+     "6:cityCaptured:gongsunzan>yuan@julu#war-6-gongsunzan-nanpi",
+     "6:cityCaptured:gongsunzan>yuan@nanpi#war-6-gongsunzan-nanpi",
+     "6:warEnded:gongsunzan>yuan@nanpi#war-6-gongsunzan-nanpi"
+    ],
     "季事件": [
      "季事件:FEAST_REQUEST"
     ],
@@ -240,9 +325,9 @@
      "結緣:劉封+敬哀張皇后:conceived"
     ],
     "提親": [],
-    "功能解鎖": null,
+    "功能解鎖": [],
     "守城": [],
-    "典禮": null,
+    "典禮": [],
     "正事清單": [
      "內政:arms",
      "手藝修習",
@@ -251,7 +336,26 @@
      "出征:theme-canyon-wakou:敗"
     ],
     "學府": [],
-    "日報": null
+    "日報": [],
+    "收信匣": [
+     "武將信箱:mind-req:6:gongsun-yuan:COMPLAIN_IDLE",
+     "武將信箱:mind-req:6:liu-feng:COMPLAIN_IDLE",
+     "武將信箱:mind-req:6:yi-ji:COMPLAIN_IDLE",
+     "季報:mission-5",
+     "季報:chronicle-5",
+     "季報:report-5",
+     "季報:news-5"
+    ],
+    "提親紀錄": [
+     "閒置提案:fei-guan"
+    ],
+    "目標": [],
+    "宣戰拜訪": [
+     "6:warDeclared:wu>sunjian@shouchun#war-6-wu-shouchun",
+     "6:warDeclared:nanman>liubiao@changsha#war-6-nanman-changsha",
+     "6:warDeclared:gongsunzan>yuan@nanpi#war-6-gongsunzan-nanpi",
+     "6:envoy:dongzhuo>liubiao@#"
+    ]
    },
    "age_of_heir": 7.5,
    "can_actions": [
@@ -275,7 +379,23 @@
    "season": "秋",
    "baseline_year1": false,
    "categories": {
-    "天下事件": null,
+    "天下事件": [
+     "13:trade:diplomacy:ai:mateng",
+     "14:disaster:world:ai:kongrong",
+     "15:intel:intrigue:ai:taoqian",
+     "16:unrest:world:ai:dongzhuo",
+     "17:trade:diplomacy:ai:gongsunzan",
+     "18:marriage:diplomacy:ai:liuzhang",
+     "19:marriage:diplomacy:ai:nanman",
+     "7:work:liuzhang>@chengdu#",
+     "7:envoy:wei>gongsunzan@#",
+     "7:work:gongsunzan>@jicheng#",
+     "7:work:liubiao>@chaisang#",
+     "7:envoy:taoqian>wu@#",
+     "7:work:wu>@guangling#",
+     "7:battle:wei>sunjian@chen#war-5-wei-chen",
+     "7:battle:nanman>liubiao@changsha#war-6-nanman-changsha"
+    ],
     "季事件": [
      "季事件:NEW_S03"
     ],
@@ -285,9 +405,9 @@
      "結緣:劉封+後張皇后:conceived"
     ],
     "提親": [],
-    "功能解鎖": null,
+    "功能解鎖": [],
     "守城": [],
-    "典禮": null,
+    "典禮": [],
     "正事清單": [
      "內政:arms",
      "手藝修習",
@@ -296,7 +416,26 @@
      "出征:theme-canyon-wakou:敗"
     ],
     "學府": [],
-    "日報": null
+    "日報": [],
+    "收信匣": [
+     "武將信箱:mind-req:7:ahui-nan:COMPLAIN_IDLE",
+     "武將信箱:mind-req:7:jing-ai-zhang:COMPLAIN_IDLE",
+     "季報:mission-6",
+     "季報:chronicle-6",
+     "季報:report-6",
+     "季報:news-6"
+    ],
+    "提親紀錄": [
+     "閒置提案:sun-hao",
+     "閒置提案:mu-lu-da-wang",
+     "世界提親:18:marriage:diplomacy:ai:liuzhang",
+     "世界提親:19:marriage:diplomacy:ai:nanman"
+    ],
+    "目標": [],
+    "宣戰拜訪": [
+     "7:envoy:wei>gongsunzan@#",
+     "7:envoy:taoqian>wu@#"
+    ]
    },
    "age_of_heir": 7.75,
    "can_actions": [
@@ -320,7 +459,27 @@
    "season": "冬",
    "baseline_year1": false,
    "categories": {
-    "天下事件": null,
+    "天下事件": [
+     "20:beauty_show:world:ai:shu",
+     "21:marriage:diplomacy:ai:mateng",
+     "22:disaster:world:ai:taoqian",
+     "23:diplomacy:diplomacy:ai:liubiao",
+     "24:domestic:world:ai:yuan",
+     "25:marriage:diplomacy:ai:liuzhang",
+     "26:marriage:diplomacy:ai:mateng",
+     "8:warDeclared:kongrong>wei@dongping#war-8-kongrong-dongping",
+     "8:work:liubiao>@chaisang#",
+     "8:envoy:shu>taoqian@#",
+     "8:warDeclared:taoqian>wei@rencheng#war-8-taoqian-rencheng",
+     "8:work:taoqian>@pengcheng#",
+     "8:work:wu>@guangling#",
+     "8:battle:wei>sunjian@chen#war-5-wei-chen",
+     "8:battle:nanman>liubiao@changsha#war-6-nanman-changsha",
+     "8:battle:kongrong>wei@dongping#war-8-kongrong-dongping",
+     "8:battle:taoqian>wei@rencheng#war-8-taoqian-rencheng",
+     "8:cityCaptured:taoqian>wei@rencheng#war-8-taoqian-rencheng",
+     "8:warEnded:taoqian>wei@rencheng#war-8-taoqian-rencheng"
+    ],
     "季事件": [
      "季事件:ORPHAN_RELIEF"
     ],
@@ -330,11 +489,13 @@
      "結緣:劉封+嚴氏:conceived"
     ],
     "提親": [],
-    "功能解鎖": null,
+    "功能解鎖": [],
     "守城": [
      "年終守城:defense-tier-1:敗"
     ],
-    "典禮": null,
+    "典禮": [
+     "年報:3"
+    ],
     "正事清單": [
      "內政:arms",
      "手藝修習",
@@ -343,7 +504,31 @@
      "出征:theme-canyon-wakou:敗"
     ],
     "學府": [],
-    "日報": null
+    "日報": [],
+    "收信匣": [
+     "武將信箱:mind-req:8:meng-huo:REDEEM",
+     "武將信箱:mind-req:8:mu-lu-da-wang:COMPLAIN_IDLE",
+     "武將信箱:mind-req:8:sun-hao:COMPLAIN_IDLE",
+     "武將信箱:mind-req:8:wang-shuang:COMPLAIN_IDLE",
+     "武將信箱:mind-req:8:zhao-yun:ADVISE",
+     "武將信箱:mind-req:8:zhu-bao:COMPLAIN_IDLE",
+     "季報:mission-7",
+     "季報:chronicle-7",
+     "季報:report-7",
+     "季報:news-7"
+    ],
+    "提親紀錄": [
+     "閒置提案:yi-ji",
+     "世界提親:21:marriage:diplomacy:ai:mateng",
+     "世界提親:25:marriage:diplomacy:ai:liuzhang",
+     "世界提親:26:marriage:diplomacy:ai:mateng"
+    ],
+    "目標": [],
+    "宣戰拜訪": [
+     "8:warDeclared:kongrong>wei@dongping#war-8-kongrong-dongping",
+     "8:warDeclared:taoqian>wei@rencheng#war-8-taoqian-rencheng",
+     "8:envoy:shu>taoqian@#"
+    ]
    },
    "age_of_heir": 8,
    "can_actions": [
@@ -369,7 +554,24 @@
    "season": "春",
    "baseline_year1": false,
    "categories": {
-    "天下事件": null,
+    "天下事件": [
+     "1:gift:diplomacy:ai:nanman",
+     "2:summit:diplomacy:ai:taoqian",
+     "3:barbarian:world:ai:nanman",
+     "4:beauty_show:world:ai:lvbu",
+     "5:assassination:intrigue:ai:lvbu",
+     "6:disaster:world:ai:shu",
+     "7:marriage:diplomacy:ai:shu",
+     "8:marriage:diplomacy:ai:nanman",
+     "9:work:taoqian>@pengcheng#",
+     "9:envoy:taoqian>kongrong@#",
+     "9:work:liuzhang>@chengdu#",
+     "9:envoy:liubiao>liuzhang@#",
+     "9:envoy:shu>wu@#",
+     "9:battle:wei>sunjian@chen#war-5-wei-chen",
+     "9:battle:nanman>liubiao@changsha#war-6-nanman-changsha",
+     "9:battle:kongrong>wei@dongping#war-8-kongrong-dongping"
+    ],
     "季事件": [
      "季事件:NEW_S03"
     ],
@@ -379,9 +581,9 @@
      "結緣:伊籍+花鬘:conceived"
     ],
     "提親": [],
-    "功能解鎖": null,
+    "功能解鎖": [],
     "守城": [],
-    "典禮": null,
+    "典禮": [],
     "正事清單": [
      "內政:arms",
      "手藝修習",
@@ -392,7 +594,28 @@
      "入學:huang-yue-ying",
      "結業:huang-yue-ying(C)"
     ],
-    "日報": null
+    "日報": [],
+    "收信匣": [
+     "武將信箱:mind-req:9:gongsun-yuan:COMPLAIN_IDLE",
+     "武將信箱:mind-req:9:liu-feng:COMPLAIN_IDLE",
+     "武將信箱:mind-req:9:yi-ji:COMPLAIN_IDLE",
+     "武將信箱:mind-req:9:zhang-yi-shu:COMPLAIN_IDLE",
+     "季報:mission-8",
+     "季報:chronicle-8",
+     "季報:report-8",
+     "季報:news-8"
+    ],
+    "提親紀錄": [
+     "閒置提案:gongsun-yuan",
+     "世界提親:7:marriage:diplomacy:ai:shu",
+     "世界提親:8:marriage:diplomacy:ai:nanman"
+    ],
+    "目標": [],
+    "宣戰拜訪": [
+     "9:envoy:taoqian>kongrong@#",
+     "9:envoy:liubiao>liuzhang@#",
+     "9:envoy:shu>wu@#"
+    ]
    },
    "age_of_heir": 8.25,
    "can_actions": [
@@ -414,7 +637,22 @@
    "season": "夏",
    "baseline_year1": false,
    "categories": {
-    "天下事件": null,
+    "天下事件": [
+     "9:attack:military:ai:wu",
+     "10:war:diplomacy:ai:liuzhang",
+     "11:intel:intrigue:ai:wu",
+     "12:unrest:world:ai:wei",
+     "13:diplomacy:diplomacy:ai:mateng",
+     "14:trade:diplomacy:ai:lvbu",
+     "15:marriage:diplomacy:ai:yuan",
+     "10:warDeclared:wu>player@runan#war-10-wu-runan",
+     "10:work:liuzhang>@chengdu#",
+     "10:work:liubiao>@chaisang#",
+     "10:envoy:liubiao>wu@#",
+     "10:battle:wei>sunjian@chen#war-5-wei-chen",
+     "10:battle:nanman>liubiao@changsha#war-6-nanman-changsha",
+     "10:battle:kongrong>wei@dongping#war-8-kongrong-dongping"
+    ],
     "季事件": [
      "季事件:FEAST_REQUEST"
     ],
@@ -423,9 +661,9 @@
      "child_first_year_entrusted:underage+not-graduated"
     ],
     "提親": [],
-    "功能解鎖": null,
+    "功能解鎖": [],
     "守城": [],
-    "典禮": null,
+    "典禮": [],
     "正事清單": [
      "內政:arms",
      "手藝修習",
@@ -434,7 +672,25 @@
      "出征:theme-canyon-wakou:勝"
     ],
     "學府": [],
-    "日報": null
+    "日報": [],
+    "收信匣": [
+     "武將信箱:mind-req:10:ahui-nan:COMPLAIN_IDLE",
+     "武將信箱:mind-req:10:meng-huo:COMPLAIN_IDLE",
+     "季報:mission-9",
+     "季報:chronicle-9",
+     "季報:report-9",
+     "季報:news-9"
+    ],
+    "提親紀錄": [
+     "閒置提案:meng-huo",
+     "閒置提案:wang-shuang",
+     "世界提親:15:marriage:diplomacy:ai:yuan"
+    ],
+    "目標": [],
+    "宣戰拜訪": [
+     "10:warDeclared:wu>player@runan#war-10-wu-runan",
+     "10:envoy:liubiao>wu@#"
+    ]
    },
    "age_of_heir": 8.5,
    "can_actions": [
@@ -458,7 +714,21 @@
    "season": "秋",
    "baseline_year1": false,
    "categories": {
-    "天下事件": null,
+    "天下事件": [
+     "16:intel:intrigue:ai:taoqian",
+     "17:unrest:world:ai:gongsunzan",
+     "18:gift:diplomacy:ai:taoqian",
+     "19:marriage:diplomacy:ai:wei",
+     "20:marriage:diplomacy:ai:shu",
+     "11:warEnded:nanman>liubiao@changsha#war-6-nanman-changsha",
+     "11:warDeclared:shu>wu@guangling#war-11-shu-guangling",
+     "11:work:taoqian>@pengcheng#",
+     "11:envoy:taoqian>wu@#",
+     "11:work:liuzhang>@chengdu#",
+     "11:warEnded:wei>sunjian@chen#war-5-wei-chen",
+     "11:battle:kongrong>wei@dongping#war-8-kongrong-dongping",
+     "11:stalemate:shu>wu@guangling#war-11-shu-guangling"
+    ],
     "季事件": [
      "季事件:ORPHAN_RELIEF"
     ],
@@ -467,9 +737,9 @@
      "child_first_year_entrusted:underage+not-graduated"
     ],
     "提親": [],
-    "功能解鎖": null,
+    "功能解鎖": [],
     "守城": [],
-    "典禮": null,
+    "典禮": [],
     "正事清單": [
      "內政:commerce",
      "手藝修習",
@@ -477,7 +747,29 @@
      "任務:M0038"
     ],
     "學府": [],
-    "日報": null
+    "日報": [],
+    "收信匣": [
+     "武將信箱:mind-req:11:jing-ai-zhang:COMPLAIN_IDLE",
+     "武將信箱:mind-req:11:meng-huo:REDEEM",
+     "武將信箱:mind-req:11:mu-lu-da-wang:COMPLAIN_IDLE",
+     "武將信箱:mind-req:11:sun-hao:COMPLAIN_IDLE",
+     "武將信箱:mind-req:11:wang-shuang:COMPLAIN_IDLE",
+     "武將信箱:mind-req:11:zhu-bao:COMPLAIN_IDLE",
+     "季報:chronicle-10",
+     "季報:report-10",
+     "季報:news-10",
+     "季報:waiting-lordAttack-10"
+    ],
+    "提親紀錄": [
+     "閒置提案:zhu-bao",
+     "世界提親:19:marriage:diplomacy:ai:wei",
+     "世界提親:20:marriage:diplomacy:ai:shu"
+    ],
+    "目標": [],
+    "宣戰拜訪": [
+     "11:warDeclared:shu>wu@guangling#war-11-shu-guangling",
+     "11:envoy:taoqian>wu@#"
+    ]
    },
    "age_of_heir": 8.75,
    "can_actions": [
@@ -499,7 +791,25 @@
    "season": "冬",
    "baseline_year1": false,
    "categories": {
-    "天下事件": null,
+    "天下事件": [
+     "21:war:diplomacy:ai:gongsunzan",
+     "22:summit:diplomacy:ai:sunjian",
+     "23:diplomacy:diplomacy:ai:liubiao",
+     "24:beauty_show:world:ai:yuan",
+     "25:diplomacy:diplomacy:ai:taoqian",
+     "26:marriage:diplomacy:ai:shu",
+     "27:marriage:diplomacy:ai:wu",
+     "12:work:taoqian>@pengcheng#",
+     "12:envoy:taoqian>shu@#",
+     "12:warDeclared:gongsunzan>kongrong@linzi#war-12-gongsunzan-linzi",
+     "12:work:liubiao>@chaisang#",
+     "12:battle:kongrong>wei@dongping#war-8-kongrong-dongping",
+     "12:stalemate:shu>wu@guangling#war-11-shu-guangling",
+     "12:battle:gongsunzan>kongrong@linzi#war-12-gongsunzan-linzi",
+     "12:cityCaptured:gongsunzan>kongrong@beihai#war-12-gongsunzan-linzi",
+     "12:cityCaptured:gongsunzan>kongrong@linzi#war-12-gongsunzan-linzi",
+     "12:warEnded:gongsunzan>kongrong@linzi#war-12-gongsunzan-linzi"
+    ],
     "季事件": [
      "季事件:NEW_S01"
     ],
@@ -508,11 +818,13 @@
      "child_first_year_entrusted:underage+not-graduated"
     ],
     "提親": [],
-    "功能解鎖": null,
+    "功能解鎖": [],
     "守城": [
      "年終守城:defense-tier-2:勝"
     ],
-    "典禮": null,
+    "典禮": [
+     "年報:4"
+    ],
     "正事清單": [
      "內政:commerce",
      "手藝修習",
@@ -521,7 +833,28 @@
      "任務:M0040"
     ],
     "學府": [],
-    "日報": null
+    "日報": [],
+    "收信匣": [
+     "武將信箱:mind-req:12:gongsun-yuan:COMPLAIN_IDLE",
+     "武將信箱:mind-req:12:yi-ji:COMPLAIN_IDLE",
+     "武將信箱:mind-req:12:zhang-yi-shu:COMPLAIN_IDLE",
+     "武將信箱:mind-req:12:zhao-yun:ASK_PROMOTE",
+     "季報:mission-11",
+     "季報:chronicle-11",
+     "季報:report-11",
+     "季報:news-11",
+     "季報:waiting-lordAttack-11"
+    ],
+    "提親紀錄": [
+     "閒置提案:ahui-nan",
+     "世界提親:26:marriage:diplomacy:ai:shu",
+     "世界提親:27:marriage:diplomacy:ai:wu"
+    ],
+    "目標": [],
+    "宣戰拜訪": [
+     "12:warDeclared:gongsunzan>kongrong@linzi#war-12-gongsunzan-linzi",
+     "12:envoy:taoqian>shu@#"
+    ]
    },
    "age_of_heir": 9,
    "can_actions": [
@@ -547,7 +880,25 @@
    "season": "春",
    "baseline_year1": false,
    "categories": {
-    "天下事件": null,
+    "天下事件": [
+     "1:gift:diplomacy:ai:kongrong",
+     "2:beauty_show:world:ai:dongzhuo",
+     "3:beauty_show:world:ai:yuan",
+     "4:summit:diplomacy:ai:liubiao",
+     "5:intel:intrigue:ai:taoqian",
+     "13:warEnded:kongrong>wei@dongping#war-8-kongrong-dongping",
+     "13:envoy:liubiao>liuzhang@#",
+     "13:warDeclared:mateng>dongzhuo@changan#war-13-mateng-changan",
+     "13:envoy:taoqian>gongsunzan@#",
+     "13:warDeclared:liuzhang>mateng@tianshui#war-13-liuzhang-tianshui",
+     "13:work:liuzhang>@chengdu#",
+     "13:battle:shu>wu@guangling#war-11-shu-guangling",
+     "13:battle:mateng>dongzhuo@changan#war-13-mateng-changan",
+     "13:battle:liuzhang>mateng@tianshui#war-13-liuzhang-tianshui",
+     "13:cityCaptured:liuzhang>mateng@anding#war-13-liuzhang-tianshui",
+     "13:cityCaptured:liuzhang>mateng@tianshui#war-13-liuzhang-tianshui",
+     "13:warEnded:liuzhang>mateng@tianshui#war-13-liuzhang-tianshui"
+    ],
     "季事件": [
      "季事件:ORPHAN_RELIEF"
     ],
@@ -556,9 +907,15 @@
      "child_first_year_entrusted:underage+not-graduated"
     ],
     "提親": [],
-    "功能解鎖": null,
+    "功能解鎖": [
+     "官職:tier:2->3",
+     "官職:questDifficultyCap:\"normal\"->\"elite\"",
+     "官職:sandtableStage:null->\"S1\"",
+     "官職:hotspotCount:2->3",
+     "沙盤:S1_CENTRAL"
+    ],
     "守城": [],
-    "典禮": null,
+    "典禮": [],
     "正事清單": [
      "內政:arms",
      "手藝修習",
@@ -568,7 +925,26 @@
      "入學:guo-jia",
      "結業:guo-jia(C)"
     ],
-    "日報": null
+    "日報": [],
+    "收信匣": [
+     "武將信箱:mind-req:13:hou-zhang-huanghou:COMPLAIN_IDLE",
+     "武將信箱:mind-req:13:hua-man:COMPLAIN_IDLE",
+     "季報:mission-12",
+     "季報:chronicle-12",
+     "季報:report-12",
+     "季報:news-12",
+     "季報:waiting-lordAttack-12"
+    ],
+    "提親紀錄": [
+     "閒置提案:e-huan"
+    ],
+    "目標": [],
+    "宣戰拜訪": [
+     "13:warDeclared:mateng>dongzhuo@changan#war-13-mateng-changan",
+     "13:warDeclared:liuzhang>mateng@tianshui#war-13-liuzhang-tianshui",
+     "13:envoy:liubiao>liuzhang@#",
+     "13:envoy:taoqian>gongsunzan@#"
+    ]
    },
    "age_of_heir": 9.25,
    "can_actions": [
@@ -589,7 +965,24 @@
    "season": "夏",
    "baseline_year1": false,
    "categories": {
-    "天下事件": null,
+    "天下事件": [
+     "6:occupy:military:ai:shu",
+     "7:domestic:world:ai:mateng",
+     "8:assassination:intrigue:ai:sunjian",
+     "9:barbarian:world:ai:wu",
+     "10:marriage:diplomacy:ai:wei",
+     "14:warDeclared:taoqian>shu@xiapi#war-14-taoqian-xiapi",
+     "14:work:taoqian>@pengcheng#",
+     "14:work:liubiao>@chaisang#",
+     "14:envoy:liubiao>wu@#",
+     "14:battle:shu>wu@guangling#war-11-shu-guangling",
+     "14:battle:mateng>dongzhuo@changan#war-13-mateng-changan",
+     "14:battle:taoqian>shu@xiapi#war-14-taoqian-xiapi",
+     "14:cityCaptured:taoqian>shu@xiapi#war-14-taoqian-xiapi",
+     "14:warEnded:taoqian>shu@xiapi#war-14-taoqian-xiapi",
+     "14:warEnded:shu>wu@guangling#war-11-shu-guangling",
+     "14:lordFell:shu>@#"
+    ],
     "季事件": [
      "季事件:FEAST_REQUEST"
     ],
@@ -598,16 +991,38 @@
      "child_first_year_entrusted:underage+not-graduated"
     ],
     "提親": [],
-    "功能解鎖": null,
+    "功能解鎖": [],
     "守城": [],
-    "典禮": null,
+    "典禮": [],
     "正事清單": [
      "內政:commerce",
      "手藝修習",
      "任務:M0050"
     ],
     "學府": [],
-    "日報": null
+    "日報": [],
+    "收信匣": [
+     "武將信箱:mind-req:14:jing-ai-zhang:COMPLAIN_IDLE",
+     "武將信箱:mind-req:14:meng-huo:COMPLAIN_IDLE",
+     "武將信箱:mind-req:14:mu-lu-da-wang:COMPLAIN_IDLE",
+     "武將信箱:mind-req:14:sun-hao:COMPLAIN_IDLE",
+     "武將信箱:mind-req:14:wang-shuang:COMPLAIN_IDLE",
+     "武將信箱:mind-req:14:zhu-bao:COMPLAIN_IDLE",
+     "季報:mission-13",
+     "季報:chronicle-13",
+     "季報:report-13",
+     "季報:news-13",
+     "季報:waiting-lordAttack-13"
+    ],
+    "提親紀錄": [
+     "閒置提案:zhang-yi-shu",
+     "世界提親:10:marriage:diplomacy:ai:wei"
+    ],
+    "目標": [],
+    "宣戰拜訪": [
+     "14:warDeclared:taoqian>shu@xiapi#war-14-taoqian-xiapi",
+     "14:envoy:liubiao>wu@#"
+    ]
    },
    "age_of_heir": 9.5,
    "can_actions": [
@@ -628,7 +1043,25 @@
    "season": "秋",
    "baseline_year1": false,
    "categories": {
-    "天下事件": null,
+    "天下事件": [
+     "11:scheme:intrigue:ai:dongzhuo",
+     "12:unrest:world:ai:wu",
+     "13:diplomacy:diplomacy:ai:wu",
+     "14:trade:diplomacy:ai:wei",
+     "15:warDeclared:dongzhuo>lvbu@henei#war-15-dongzhuo-henei",
+     "15:warEnded:mateng>dongzhuo@changan#war-13-mateng-changan",
+     "15:warDeclared:wu>sunjian@chen#war-15-wu-chen",
+     "15:work:liuzhang>@anding#",
+     "15:warDeclared:liubiao>dongzhuo@luoyang#war-15-liubiao-luoyang",
+     "15:work:liubiao>@chaisang#",
+     "15:envoy:taoqian>wu@#",
+     "15:battle:dongzhuo>lvbu@henei#war-15-dongzhuo-henei",
+     "15:battle:wu>sunjian@chen#war-15-wu-chen",
+     "15:battle:liubiao>dongzhuo@luoyang#war-15-liubiao-luoyang",
+     "15:cityCaptured:liubiao>dongzhuo@hongnong#war-15-liubiao-luoyang",
+     "15:cityCaptured:liubiao>dongzhuo@luoyang#war-15-liubiao-luoyang",
+     "15:warEnded:liubiao>dongzhuo@luoyang#war-15-liubiao-luoyang"
+    ],
     "季事件": [
      "季事件:LEVEE_REPAIR"
     ],
@@ -637,16 +1070,36 @@
      "child_first_year_entrusted:underage+not-graduated"
     ],
     "提親": [],
-    "功能解鎖": null,
+    "功能解鎖": [],
     "守城": [],
-    "典禮": null,
+    "典禮": [],
     "正事清單": [
      "內政:commerce",
      "手藝修習",
      "任務:M0052"
     ],
     "學府": [],
-    "日報": null
+    "日報": [],
+    "收信匣": [
+     "武將信箱:mind-req:15:gongsun-yuan:COMPLAIN_IDLE",
+     "武將信箱:mind-req:15:yi-ji:COMPLAIN_IDLE",
+     "武將信箱:mind-req:15:zhang-yi-shu:COMPLAIN_IDLE",
+     "武將信箱:mind-req:15:zhao-yun:ASK_PROMOTE",
+     "季報:chronicle-14",
+     "季報:report-14",
+     "季報:news-14",
+     "季報:waiting-lordAttack-14"
+    ],
+    "提親紀錄": [
+     "閒置提案:ahui-nan"
+    ],
+    "目標": [],
+    "宣戰拜訪": [
+     "15:warDeclared:dongzhuo>lvbu@henei#war-15-dongzhuo-henei",
+     "15:warDeclared:wu>sunjian@chen#war-15-wu-chen",
+     "15:warDeclared:liubiao>dongzhuo@luoyang#war-15-liubiao-luoyang",
+     "15:envoy:taoqian>wu@#"
+    ]
    },
    "age_of_heir": 9.75,
    "can_actions": [
@@ -667,7 +1120,25 @@
    "season": "冬",
    "baseline_year1": false,
    "categories": {
-    "天下事件": null,
+    "天下事件": [
+     "15:gift:diplomacy:ai:kongrong",
+     "16:gift:diplomacy:ai:dongzhuo",
+     "17:war:diplomacy:ai:mateng",
+     "18:marriage:diplomacy:ai:wu",
+     "19:marriage:diplomacy:ai:mateng",
+     "16:warDeclared:lvbu>yuan@changzi#war-16-lvbu-changzi",
+     "16:envoy:liubiao>lvbu@#",
+     "16:work:taoqian>@pengcheng#",
+     "16:warEnded:dongzhuo>lvbu@henei#war-15-dongzhuo-henei",
+     "16:work:liuzhang>@anding#",
+     "16:warDeclared:gongsunzan>yuan@ye#war-16-gongsunzan-ye",
+     "16:warEnded:wu>player@runan#war-10-wu-runan",
+     "16:battle:wu>sunjian@chen#war-15-wu-chen",
+     "16:battle:lvbu>yuan@changzi#war-16-lvbu-changzi",
+     "16:battle:gongsunzan>yuan@ye#war-16-gongsunzan-ye",
+     "16:cityCaptured:gongsunzan>yuan@ye#war-16-gongsunzan-ye",
+     "16:warEnded:gongsunzan>yuan@ye#war-16-gongsunzan-ye"
+    ],
     "季事件": [
      "季事件:NEW_S12"
     ],
@@ -676,11 +1147,13 @@
      "child_first_year_entrusted:underage+not-graduated"
     ],
     "提親": [],
-    "功能解鎖": null,
+    "功能解鎖": [],
     "守城": [
      "年終守城:defense-tier-2:勝"
     ],
-    "典禮": null,
+    "典禮": [
+     "年報:5"
+    ],
     "正事清單": [
      "內政:commerce",
      "手藝修習",
@@ -688,7 +1161,27 @@
      "任務:M0060"
     ],
     "學府": [],
-    "日報": null
+    "日報": [],
+    "收信匣": [
+     "武將信箱:mind-req:16:gan-ning:COMPLAIN_IDLE",
+     "武將信箱:mind-req:16:hua-man:COMPLAIN_IDLE",
+     "季報:mission-15",
+     "季報:chronicle-15",
+     "季報:report-15",
+     "季報:news-15",
+     "季報:waiting-lordAttack-15"
+    ],
+    "提親紀錄": [
+     "閒置提案:huang-yue-ying",
+     "世界提親:18:marriage:diplomacy:ai:wu",
+     "世界提親:19:marriage:diplomacy:ai:mateng"
+    ],
+    "目標": [],
+    "宣戰拜訪": [
+     "16:warDeclared:lvbu>yuan@changzi#war-16-lvbu-changzi",
+     "16:warDeclared:gongsunzan>yuan@ye#war-16-gongsunzan-ye",
+     "16:envoy:liubiao>lvbu@#"
+    ]
    },
    "age_of_heir": 10,
    "can_actions": [
@@ -713,7 +1206,20 @@
    "season": "春",
    "baseline_year1": false,
    "categories": {
-    "天下事件": null,
+    "天下事件": [
+     "1:intel:intrigue:ai:lvbu",
+     "2:intel:intrigue:ai:liubiao",
+     "3:disaster:world:ai:yuan",
+     "4:gift:diplomacy:ai:lvbu",
+     "5:trade:diplomacy:ai:liuzhang",
+     "6:marriage:diplomacy:ai:wu",
+     "7:marriage:diplomacy:ai:lvbu",
+     "17:work:liubiao>@chaisang#",
+     "17:envoy:liubiao>liuzhang@#",
+     "17:envoy:taoqian>gongsunzan@#",
+     "17:battle:wu>sunjian@chen#war-15-wu-chen",
+     "17:battle:lvbu>yuan@changzi#war-16-lvbu-changzi"
+    ],
     "季事件": [
      "季事件:FEAST_REQUEST"
     ],
@@ -722,9 +1228,9 @@
      "child_first_year_entrusted:underage+not-graduated"
     ],
     "提親": [],
-    "功能解鎖": null,
+    "功能解鎖": [],
     "守城": [],
-    "典禮": null,
+    "典禮": [],
     "正事清單": [
      "內政:arms",
      "手藝修習",
@@ -734,7 +1240,31 @@
      "入學:cai-yan",
      "結業:cai-yan(C)"
     ],
-    "日報": null
+    "日報": [],
+    "收信匣": [
+     "武將信箱:mind-req:17:bao-san-niang:COMPLAIN_IDLE",
+     "武將信箱:mind-req:17:e-huan:COMPLAIN_IDLE",
+     "武將信箱:mind-req:17:meng-huo:COMPLAIN_IDLE",
+     "武將信箱:mind-req:17:mu-lu-da-wang:COMPLAIN_IDLE",
+     "武將信箱:mind-req:17:wang-shuang:COMPLAIN_IDLE",
+     "武將信箱:mind-req:17:zhu-bao:COMPLAIN_IDLE",
+     "季報:mission-16",
+     "季報:chronicle-16",
+     "季報:report-16",
+     "季報:news-16"
+    ],
+    "提親紀錄": [
+     "閒置提案:zhang-chun-hua",
+     "閒置提案:gongsun-yuan",
+     "閒置提案:sun-hao",
+     "世界提親:6:marriage:diplomacy:ai:wu",
+     "世界提親:7:marriage:diplomacy:ai:lvbu"
+    ],
+    "目標": [],
+    "宣戰拜訪": [
+     "17:envoy:liubiao>liuzhang@#",
+     "17:envoy:taoqian>gongsunzan@#"
+    ]
    },
    "age_of_heir": 10.25,
    "can_actions": [
@@ -755,7 +1285,20 @@
    "season": "夏",
    "baseline_year1": false,
    "categories": {
-    "天下事件": null,
+    "天下事件": [
+     "8:war:diplomacy:ai:nanman",
+     "9:scheme:intrigue:ai:wei",
+     "10:war:diplomacy:ai:sunjian",
+     "11:intel:intrigue:ai:dongzhuo",
+     "12:war:diplomacy:ai:dongzhuo",
+     "13:assassination:intrigue:ai:wu",
+     "14:marriage:diplomacy:ai:mateng",
+     "18:work:taoqian>@pengcheng#",
+     "18:work:liuzhang>@anding#",
+     "18:envoy:liubiao>wu@#",
+     "18:battle:wu>sunjian@chen#war-15-wu-chen",
+     "18:battle:lvbu>yuan@changzi#war-16-lvbu-changzi"
+    ],
     "季事件": [
      "季事件:ORPHAN_RELIEF"
     ],
@@ -764,9 +1307,9 @@
      "child_first_year_entrusted:underage+not-graduated"
     ],
     "提親": [],
-    "功能解鎖": null,
+    "功能解鎖": [],
     "守城": [],
-    "典禮": null,
+    "典禮": [],
     "正事清單": [
      "內政:commerce",
      "手藝修習",
@@ -774,7 +1317,23 @@
      "出征:theme-flood-fancheng:勝"
     ],
     "學府": [],
-    "日報": null
+    "日報": [],
+    "收信匣": [
+     "武將信箱:mind-req:18:gongsun-yuan:COMPLAIN_IDLE",
+     "武將信箱:mind-req:18:jing-ai-zhang:COMPLAIN_IDLE",
+     "武將信箱:mind-req:18:meng-huo:REDEEM",
+     "武將信箱:mind-req:18:sun-hao:COMPLAIN_IDLE",
+     "季報:chronicle-17",
+     "季報:report-17",
+     "季報:news-17"
+    ],
+    "提親紀錄": [
+     "世界提親:14:marriage:diplomacy:ai:mateng"
+    ],
+    "目標": [],
+    "宣戰拜訪": [
+     "18:envoy:liubiao>wu@#"
+    ]
    },
    "age_of_heir": 10.5,
    "can_actions": [
@@ -797,7 +1356,23 @@
    "season": "秋",
    "baseline_year1": false,
    "categories": {
-    "天下事件": null,
+    "天下事件": [
+     "15:gift:diplomacy:ai:liubiao",
+     "16:unrest:world:ai:dongzhuo",
+     "17:war:diplomacy:ai:kongrong",
+     "18:unrest:world:ai:liubiao",
+     "19:warEnded:lvbu>yuan@changzi#war-16-lvbu-changzi",
+     "19:warDeclared:liubiao>nanman@cangwu#war-19-liubiao-cangwu",
+     "19:work:liubiao>@chaisang#",
+     "19:work:taoqian>@pengcheng#",
+     "19:warDeclared:liuzhang>nanman@longbian#war-19-liuzhang-longbian",
+     "19:battle:wu>sunjian@chen#war-15-wu-chen",
+     "19:battle:liubiao>nanman@cangwu#war-19-liubiao-cangwu",
+     "19:battle:liuzhang>nanman@longbian#war-19-liuzhang-longbian",
+     "19:cityCaptured:liuzhang>nanman@hepu#war-19-liuzhang-longbian",
+     "19:cityCaptured:liuzhang>nanman@longbian#war-19-liuzhang-longbian",
+     "19:warEnded:liuzhang>nanman@longbian#war-19-liuzhang-longbian"
+    ],
     "季事件": [
      "季事件:NEW_S03"
     ],
@@ -806,9 +1381,9 @@
      "child_first_year_entrusted:underage+not-graduated"
     ],
     "提親": [],
-    "功能解鎖": null,
+    "功能解鎖": [],
     "守城": [],
-    "典禮": null,
+    "典禮": [],
     "正事清單": [
      "內政:arms",
      "手藝修習",
@@ -816,7 +1391,23 @@
      "出征:theme-night-ruxu:勝"
     ],
     "學府": [],
-    "日報": null
+    "日報": [],
+    "收信匣": [
+     "武將信箱:mind-req:19:hua-man:COMPLAIN_IDLE",
+     "武將信箱:mind-req:19:zhang-yi-shu:COMPLAIN_IDLE",
+     "季報:mission-18",
+     "季報:chronicle-18",
+     "季報:report-18",
+     "季報:news-18"
+    ],
+    "提親紀錄": [
+     "閒置提案:yi-ji"
+    ],
+    "目標": [],
+    "宣戰拜訪": [
+     "19:warDeclared:liubiao>nanman@cangwu#war-19-liubiao-cangwu",
+     "19:warDeclared:liuzhang>nanman@longbian#war-19-liuzhang-longbian"
+    ]
    },
    "age_of_heir": 10.75,
    "can_actions": [
@@ -839,7 +1430,25 @@
    "season": "冬",
    "baseline_year1": false,
    "categories": {
-    "天下事件": null,
+    "天下事件": [
+     "19:trade:diplomacy:ai:taoqian",
+     "20:domestic:world:ai:mateng",
+     "21:domestic:world:ai:liuzhang",
+     "20:envoy:liubiao>lvbu@#",
+     "20:warDeclared:gongsunzan>yuan@changzi#war-20-gongsunzan-changzi",
+     "20:warDeclared:taoqian>gongsunzan@beihai#war-20-taoqian-beihai",
+     "20:work:liuzhang>@anding#",
+     "20:warEnded:wu>sunjian@chen#war-15-wu-chen",
+     "20:battle:liubiao>nanman@cangwu#war-19-liubiao-cangwu",
+     "20:battle:gongsunzan>yuan@changzi#war-20-gongsunzan-changzi",
+     "20:cityCaptured:gongsunzan>yuan@jinyang#war-20-gongsunzan-changzi",
+     "20:cityCaptured:gongsunzan>yuan@changzi#war-20-gongsunzan-changzi",
+     "20:warEnded:gongsunzan>yuan@changzi#war-20-gongsunzan-changzi",
+     "20:battle:taoqian>gongsunzan@beihai#war-20-taoqian-beihai",
+     "20:cityCaptured:taoqian>gongsunzan@linzi#war-20-taoqian-beihai",
+     "20:cityCaptured:taoqian>gongsunzan@beihai#war-20-taoqian-beihai",
+     "20:warEnded:taoqian>gongsunzan@beihai#war-20-taoqian-beihai"
+    ],
     "季事件": [
      "季事件:NEW_S01"
     ],
@@ -848,11 +1457,13 @@
      "child_first_year_entrusted:underage+not-graduated"
     ],
     "提親": [],
-    "功能解鎖": null,
+    "功能解鎖": [],
     "守城": [
      "年終守城:defense-tier-3:勝"
     ],
-    "典禮": null,
+    "典禮": [
+     "年報:6"
+    ],
     "正事清單": [
      "內政:commerce",
      "手藝修習",
@@ -861,7 +1472,28 @@
      "出征:theme-ambush-bowang:敗"
     ],
     "學府": [],
-    "日報": null
+    "日報": [],
+    "收信匣": [
+     "武將信箱:mind-req:20:e-huan:COMPLAIN_IDLE",
+     "武將信箱:mind-req:20:meng-huo:COMPLAIN_IDLE",
+     "武將信箱:mind-req:20:mu-lu-da-wang:COMPLAIN_IDLE",
+     "武將信箱:mind-req:20:wang-shuang:COMPLAIN_IDLE",
+     "武將信箱:mind-req:20:yi-ji:COMPLAIN_IDLE",
+     "武將信箱:mind-req:20:zhu-bao:COMPLAIN_IDLE",
+     "季報:chronicle-19",
+     "季報:report-19",
+     "季報:news-19"
+    ],
+    "提親紀錄": [
+     "閒置提案:sun-hao",
+     "閒置提案:bao-san-niang"
+    ],
+    "目標": [],
+    "宣戰拜訪": [
+     "20:warDeclared:gongsunzan>yuan@changzi#war-20-gongsunzan-changzi",
+     "20:warDeclared:taoqian>gongsunzan@beihai#war-20-taoqian-beihai",
+     "20:envoy:liubiao>lvbu@#"
+    ]
    },
    "age_of_heir": 11,
    "can_actions": [
@@ -881,5 +1513,6 @@
     "defense-tier-3:player-win"
    ]
   }
- ]
+ ],
+ "round2": "第二輪（補記錄點後）：天下事件、功能解鎖、典禮、日報、收信匣、提親紀錄、目標、宣戰拜訪 已記；季序 0～3 未補（為 null）。"
 }

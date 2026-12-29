@@ -164,3 +164,86 @@
 - raw/run-header.txt：開跑前的 ROOT、HEAD、status。
 
 推送範圍：season-log.md 與 season-ids-seed1～3.json。raw/ 只留本機，不推、不入版控。
+
+---
+
+# 第二輪補記錄點後（季序 4～19，三種子）
+
+- 底：cloud/v66-r64 = dba523706791a09c2ffb8588ffb7a08f096e9997。工作樹 r101-wt-r64（detach 於底，node_modules 以 cp -al 連結）。
+- 腳本：副本 ten-regression-r2.ts（放 scratchpad，不入庫）。相對第一輪副本的改動：ROOT、ts-node、tests 與 assets 的 require 全改絕對路徑；YEARS=5；TEN_MAP=1（大地圖總開關，只在測試行程）；加只讀記錄點。原檔與驅動未改。
+- 記錄點：包住 session.advanceSeason（回傳值原樣交回，不攔事件）與第 0 季開始時取基線。每次換季推進後讀 session 狀態，共 21 個快照（季序 0～20）。季 k 的前後差＝快照 k 到快照 k+1（含季 k 的動作與換入季 k+1 的結算）。
+- 年報（yearReport）只在冬季結束的推進回傳，所以「典禮」類的年報記在該冬季（季序 7、11、15、19）。
+- 執行：RG_CONCURRENCY=3、RG_SEEDS=1,2,3、RG_ORIGINS=gentry、TEN_FY=1、TEN_MAP=1。三種子皆完成，stuck=null，驅動 errors=0。讀不到的欄位：0 處，唯一例外是典禮榜單的件數（風雲榜只有物件，見 d）。
+- 開跑三段：raw/run-header.txt（ROOT=/home/user/cloud-sim-work/r101-wt-r64；HEAD=dba523706791a09c2ffb8588ffb7a08f096e9997；status 空）。注意：這一步覆寫了第一輪的 run-header.txt 內容。
+- 季序 4～19 每季、三種子都有記錄，無缺季。
+
+## 記錄點結果（a～h）
+
+| 項目 | 記錄來源（副本記錄點） | 結果 |
+|---|---|---|
+| a 天下事件 | peekWorldEvents（季事件總線）、peekLordWorldEvents（諸侯事件，TEN_MAP 下 worldTableOn=true） | 讀得到。4～19 季合計：種子1 世界 93／諸侯 182；種子2 93／176；種子3 93／190。 |
+| b 日報 | dailyNews.news（三國日報）、morningReport.items（晨報） | 讀得到，件數 0（三種子、各季皆空）。推測：驅動不登入，日報不生成（未驗）。 |
+| c 官階與解鎖 | unlockPhase、officerUnlocks、sandtableUnlockHistory | 階段一直是 1，未變。官職解鎖：種子1 第12季（4年春）5 項（階位 2→3、難度上限 normal→elite、沙盤 S1、熱點 2→3、沙盤 S1_CENTRAL）；種子2 第10季同 5 項；種子3 第4季 4 項（階位 1→2 等）與第11季 5 項。 |
+| d 典禮 | payload.yearReport、yearEndCeremonySeen、lastCeremonyRecord、AnnualRankingManager.serialize | 年報：每種子在季 7、11、15、19 各 1 次（共 4 次）。典禮本體未跑：seen=false、lastYear=0、lastCeremonyRecord=null（驅動不走典禮彈窗）。榜單：風雲榜只有 ledger／previousYearRanks 物件，件數讀不出，記「讀不到件數」。另有年度月旦評放榜句（進春季時出現於季 4、8、12、16、20，各 2 句，三種子相同），不是典禮榜單。 |
+| e 收信匣 | mindMailbox、farewellLetters、seasonDigest、pendingAmiLetters、pendingRivalProposal | 收信匣合計新增 126～131 件（三種子；武將信箱期末 30 件）；季報紀要期末 12 件；告別信 0；阿米名帖 0；外交拜帖 pending 恆為 wu，未變化。 |
+| f 提親 | marriageProposal、idleProposalIds、WorldEvent kind=marriage | 名門提親：三種子皆 0（全季 null）。世界提親（kind=marriage）：種子1 21、種子2 22、種子3 22 件。閒置提案：種子1 21、種子2 22、種子3 22 件。 |
+| g 目標 | year1Goals（completed／claimed／titles） | 只在季 4 有變（完成數期末 8）；領獎 0、稱號 0。之後無變化。 |
+| h 宣戰與拜訪（TEN_MAP 開） | lordEvents 的 warDeclared、envoy；lordWars | 諸侯間宣戰（不含玩家）：種子1 23、種子2 21、種子3 21。涉及玩家的宣戰：種子1 有 1 件（季 9，wu 宣戰玩家，runan 城）；種子2、3 為 0。拜訪（使節 envoy）：諸侯間 22／20／28；涉及玩家 0／0／0。 |
+
+### 各季件數（a 天下事件：世界／諸侯；c 解鎖；d 年報）
+
+| 季序 | 年季 | 種子1 世／諸 | 種子2 世／諸 | 種子3 世／諸 | 解鎖（種子1／2／3） | 年報（種子1／2／3） |
+|---|---|---|---|---|---|---|
+| 4 | 第2年春 | 6／25 | 6／25 | 6／21 | 0／0／4 | 無 |
+| 5 | 第2年夏 | 6／17 | 6／19 | 6／16 | 0／0／0 | 無 |
+| 6 | 第2年秋 | 7／8 | 7／7 | 7／13 | 0／0／0 | 無 |
+| 7 | 第2年冬 | 7／12 | 7／7 | 7／8 | 0／0／0 | 有 |
+| 8 | 第3年春 | 8／8 | 8／9 | 8／9 | 0／0／0 | 無 |
+| 9 | 第3年夏 | 7／7 | 6／9 | 6／8 | 0／0／0 | 無 |
+| 10 | 第3年秋 | 5／8 | 5／6 | 5／7 | 0／5／0 | 無 |
+| 11 | 第3年冬 | 7／10 | 7／8 | 8／19 | 0／0／5 | 有 |
+| 12 | 第4年春 | 5／12 | 5／7 | 5／12 | 5／0／0 | 無 |
+| 13 | 第4年夏 | 5／11 | 4／14 | 3／5 | 0／0／0 | 無 |
+| 14 | 第4年秋 | 4／13 | 4／10 | 4／7 | 0／0／0 | 無 |
+| 15 | 第4年冬 | 5／12 | 5／13 | 5／12 | 0／0／0 | 有 |
+| 16 | 第5年春 | 7／5 | 7／11 | 7／4 | 0／0／0 | 無 |
+| 17 | 第5年夏 | 7／5 | 8／11 | 8／17 | 0／0／0 | 無 |
+| 18 | 第5年秋 | 4／11 | 4／8 | 4／21 | 0／0／0 | 無 |
+| 19 | 第5年冬 | 3／14 | 4／7 | 4／5 | 0／0／0 | 有 |
+
+（解鎖格的 0 表示該季無解鎖變化。種子1 第12季 5 項、種子2 第10季 5 項、種子3 第4季 4 項與第11季 5 項，見 c。）
+
+## 對 T 的兩個問題
+
+### ① 「正事」與上一輪「正事清單 49.3%」
+
+- 上一輪的正事清單來源：驅動每季的 seasons[i].done 陣列（TenYearPlayDriver.ts:362 宣告；各項 push：內政 :382、行會雜差 :392、手藝修習 :400、招募 :406、券抽 :411、任務 :482、領地升級 :490、出征 :510 與 :540、接受提親 :514 等）。上一輪的分類程式已隨 r100 副本刪除，分類規則由 season-ids 內容反推（推斷）。
+- 第 3～5 年（季序 8～19）每季的內容（三種子合計件數）：內政 36（每季一項，:382）、手藝修習 36（每季，:400）、任務派遣 36（每季一張，:482）、券抽 12（:411）、招募 7（:406）、出征 16（theme-* 戰役，:510／:540）。例：季 8 為 內政:arms、手藝修習、券抽、任務:M0027；季 19 為 內政:commerce、手藝修習、招募、任務:M0073、出征:theme-ambush-bowang:敗。
+- 衝突與否：A3 說「沒有正事」，資料顯示每季都有 3～5 項日常動作。兩者定義不同：源走查的「空白季」是指「沒有這一年才有的內容」，且明說「固定可做事項的逐季細節未確認」（source-walk-r64.md ② 與 ③ 節）。所以不是數據衝突，是「正事」的定義不同。
+- 49.3% 已重算驗證：100／203（季 4～19、三種子、同季去年比對）。
+
+### ② 「人物線」與上一輪 62.9%
+
+- 上一輪人物線的兩個來源：
+  (a) 託付子嗣的 why 欄：rec.heir.why（TenYearPlayDriver.ts:522～523），字串 child_first_year_entrusted:underage+not-graduated，每季都有一筆。
+  (b) 結緣事件：rec.done.push 的「結緣:…」（TenYearPlayDriver.ts:441），由 services().breeding.breed 產生（BreedingService.ts:285、313～315；BreedingOutcome 定義於 BreedingSystem.ts:711）。
+- 62.9%（39／62）的重複幾乎全來自 (a)：託付 why 欄共 48 件、重複的 39 件都是它。扣掉託付 why 後，結緣的重複為 0／14＝0%。
+- 是不是 A3 說的「人物線」：repo 的 assets/scripts 與 docs 內 rg「人物線」無定義，無法確認 T 指的是哪個系統。
+  - 結緣（BreedingService）不讀 isLifeBondsEnabled 旗標（rg 無命中）。
+  - 婚育（結親、生子）由 isLifeBondsEnabled 控制（GameSession.ts:3403、3448），life-bonds.json 的 bondsEnabled 為 false。
+  - 所以上一輪的人物線（結緣）與婚育是不同系統。若 A3 的「人物線」指婚育，上一輪沒有記到它。這點不確定，需 T 確認定義。
+
+## 未完成與限制
+
+- 日報為 0 件，原因未驗（推測為驅動不登入）。
+- 典禮榜單件數讀不出（風雲榜只有物件）。典禮本體未跑。
+- 玩家相關的宣戰與拜訪：宣戰 1 件（種子1）、拜訪 0 件。
+- 本報告只列記錄與比對，不評平衡。
+
+## 原始輸出（raw/，只留本機，不推）
+
+- raw/result-gentry-s1-3-r2.json：第二輪合併結果（含 21 個快照）。
+- raw/analysis-r2.json、raw/analysis-r2-detail.json：逐季前後差。
+- raw/run-r2.log：執行日誌（EXIT=0）。
+- raw/run-header.txt：ROOT、HEAD、status（覆寫）。
+- season-ids-seed1～3.json：新增 天下事件、功能解鎖、典禮、日報、收信匣、提親紀錄、目標、宣戰拜訪（季 4～19）；round2 欄位說明；unrecorded 清空。
