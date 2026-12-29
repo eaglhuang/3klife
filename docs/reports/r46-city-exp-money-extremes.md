@@ -62,13 +62,13 @@ IterableSpreadGuard、I18nMissingKeys、UiSelfDrawGuard 皆 exit 0。`npx tsc -p
 | 7f46a67a1 | ① 壓力測試（含 b、c 兩項紅） |
 | ab648900a | ③ 舊存檔測試 |
 
-補丁檔（本地）sha256 前 16 碼：0001 03f8cc9ece351010、0002 3c8f83090ecd4257、0003 4c22f7d3868b2678、0004 b638246141534906。本次僅推送本報告；補丁全文（約 33KB）待 T 同意再放進 docs/patches/。
+補丁檔（本地）sha256 前 16 碼：0001 03f8cc9ece351010、0002 3c8f83090ecd4257、0003 4c22f7d3868b2678、0004 b638246141534906。本次僅推送本報告；補丁全文待 T 同意再放進 docs/patches/。
 
 ## 未做
 
 - 未實作：全城總上限、同季存讀計數器截斷（需存檔格式裁決）。
 - 未實作：季事件負名聲下限。
 - 未做：CLAUDE.md 任務卡上鎖（T 裁定雲端不需要）。
-- v67「學府上課讀檔後可再記城市經驗」尚未開始，排在本件之後。
+- v67「學府上課讀檔後可再記城市經驗」已完成草稿並推上 cloud/A-sim（docs/patches/drafts/v67-academy-replay.md），未核准併入。
 
-子代理：lite-reader 1 次、lite-writer 3 次、其他 0 次。
+子代理（R46 本件）：lite-reader 1 次、lite-writer 2 次、其他 0 次。（更正：先前寫為 lite-writer 3 次，誤；v67 的 lite-writer 不屬本件。）
