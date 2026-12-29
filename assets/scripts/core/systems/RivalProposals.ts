@@ -1,11 +1,12 @@
 // @spec-source → 治理模式他國AI系統.md (doc_spec_0020) E-5 外交決策與邦交變動、E-6 交易比率、§G-1 事件文案；PROG-2-1770
 /**
- * RivalProposals — 他國主動提出、等玩家回覆的求盟提議（商隊已砍，純邏輯，不依賴 cc）。
+ * RivalProposals — 他國主動提出、等玩家回覆的求盟與商隊提議（純邏輯，不依賴 cc）。
  *
  * 暫定（可逆）：
+ * - 規格沒寫商隊交易量；暫定 300 黃金換 600 糧草，比率照 E-6 的 2:1。
  * - 規格沒寫提議頻率；回覆後同一國 4 季內不再提議，避免條件成立時每季重複。
  * - 提議等到玩家回覆為止；開戰、結盟（求盟）或滅亡時自動取消。
- * - 拒絕求盟規格沒有邦交變動。
+ * - 拒絕求盟規格沒有邦交變動；拒絕商隊照 E-5 -5。
  *
  * Unity 對照：像存在世界狀態裡的待處理對話事件，UI 只負責顯示與回傳選擇。
  */
@@ -18,6 +19,7 @@ import { nationDef, type NationState, type RivalProposal, type RivalWorld } from
 import { RULER_LINES } from './RivalRulerLines';
 
 export const PROPOSAL_TUNING = Object.freeze({
+    tradeGiveGold: 300,
     tradeAskFood: 600,
     cooldownSeasons: 4,
 });
@@ -91,13 +93,18 @@ export function pendingRivalProposal(world: RivalWorld): PendingProposal | null 
 /** 提議的敘述句（不含「同意 / 拒絕」）。君主台詞原樣帶入，不翻譯 */
 export function formatRivalProposalBody(nationId: string, proposal: RivalProposal, tr: ZhTr = zhOnly): string {
     const name = nationDef(nationId)?.name ?? nationId;
+    if (proposal.kind === 'TRADE') {
+        return tr('ui.rival.proposal.trade', '{0} 商隊抵達：願以 {1} 黃金 換取 {2} 糧草。', name, String(proposal.giveGold), String(proposal.askFood));
+    }
     const line = RULER_LINES[nationId]?.alliance;
     return line ? tr('ui.rival.proposal.envoy_line', '{0} 派遣使者求盟：『{1}』', name, line) : tr('ui.rival.proposal.envoy', '{0} 派遣使者求盟。', name);
 }
 
-/** G-1 AI 結盟提議；沒有外交台詞的君主省略台詞段 */
+/** G-1 AI 結盟提議與貿易提議；沒有外交台詞的君主省略台詞段 */
 export function formatRivalProposal(nationId: string, proposal: RivalProposal, tr: ZhTr = zhOnly): string {
-    const ask = tr('ui.rival.proposal.envoy_ask', '接受 / 拒絕？');
+    const ask = proposal.kind === 'TRADE'
+        ? tr('ui.rival.proposal.trade_ask', '同意 / 拒絕？')
+        : tr('ui.rival.proposal.envoy_ask', '接受 / 拒絕？');
     return `${formatRivalProposalBody(nationId, proposal, tr)}${ask}`;
 }
 
@@ -106,7 +113,7 @@ function settle(nation: NationState, season: number): NationState {
     return { ...rest, proposalBlockedUntil: season + PROPOSAL_TUNING.cooldownSeasons };
 }
 
-export function respondToRivalProposal(world: RivalWorld, nationId: string, accept: boolean, _playerFood: number, season: number): ProposalResponse {
+export function respondToRivalProposal(world: RivalWorld, nationId: string, accept: boolean, playerFood: number, season: number): ProposalResponse {
     const nation = world.nations.find((n) => n.id === nationId);
     const proposal = nation?.proposal;
     const name = nationDef(nationId)?.name ?? nationId;
@@ -121,9 +128,26 @@ export function respondToRivalProposal(world: RivalWorld, nationId: string, acce
     });
     const answered = settle(nation, season);
 
-    // 商隊已砍：提議只剩求盟；使者上門也守盟友上限（自己求盟在 checkProposeAlliance 擋）
-    if (accept && world.nations.filter((n) => n.allied).length >= tuningJson.maxAllies) return fail(`盟友已滿 ${tuningJson.maxAllies} 個`);
-    return accept
-        ? done({ ...answered, allied: true, atWar: false, relation: applyRelationEvent(nation.relation, 'ALLIANCE') }, `已與 ${name} 結盟`)
-        : done(answered, `已婉拒 ${name} 的求盟`);
+    if (proposal.kind === 'ALLIANCE') {
+        // 使者上門也守盟友上限（自己求盟在 checkProposeAlliance 擋）
+        if (accept && world.nations.filter((n) => n.allied).length >= tuningJson.maxAllies) return fail(`盟友已滿 ${tuningJson.maxAllies} 個`);
+        return accept
+            ? done({ ...answered, allied: true, atWar: false, relation: applyRelationEvent(nation.relation, 'ALLIANCE') }, `已與 ${name} 結盟`)
+            : done(answered, `已婉拒 ${name} 的求盟`);
+    }
+    if (!accept) {
+        return done({ ...answered, relation: applyRelationEvent(nation.relation, 'REFUSE_TRADE') }, `已拒絕 ${name} 的商隊`);
+    }
+    if (playerFood < proposal.askFood) return fail(`糧草不足（需要 ${proposal.askFood}）`);
+    const resources = nation.resources && {
+        ...nation.resources,
+        gold: Math.max(0, nation.resources.gold - proposal.giveGold),
+        food: nation.resources.food + proposal.askFood,
+    };
+    return done(
+        { ...answered, relation: applyRelationEvent(nation.relation, 'TRADE'), ...(resources ? { resources } : {}) },
+        `與 ${name} 交易：付出 ${proposal.askFood} 糧草，收到 ${proposal.giveGold} 黃金`,
+        proposal.askFood,
+        proposal.giveGold,
+    );
 }

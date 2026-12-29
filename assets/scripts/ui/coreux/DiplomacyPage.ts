@@ -224,6 +224,8 @@ export class DiplomacyPage {
         this._drag.scroll = scrollTo(this._host.world().nations, this._selected);
         this._allied = formed;
         if (formed) this._note = '';
-        else this._note = this._t('ui.rival.ux.ally_refused', name);
+        else if (!envoy.trade) this._note = this._t('ui.rival.ux.ally_refused', name);
+        else if (accept) this._note = this._t('ui.rival.ux.traded', name, num(envoy.trade.giveGold));
+        else this._note = this._t('ui.rival.ux.trade_refused', name, signed(envoy.refused));
     }
 }

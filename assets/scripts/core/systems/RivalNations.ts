@@ -64,6 +64,7 @@ export const NATION_DEFS: readonly NationDef[] = [
 /** 他國等待玩家回覆的提議（PROG-2-1770） */
 export type RivalProposal =
     | { readonly kind: 'ALLIANCE' }
+    | { readonly kind: 'TRADE'; readonly giveGold: number; readonly askFood: number };
 
 export interface NationState {
     readonly id: string;
@@ -501,8 +502,11 @@ export function dropOwnedRivalOfficers(world: RivalWorld, ownedIds: ReadonlySet<
 /** 讀存檔：缺漏的勢力補初始值，未知勢力丟棄，數值夾在合法範圍 */
 function proposalFieldsOf(s: Partial<NationState>): Pick<NationState, 'proposal' | 'proposalBlockedUntil'> {
     const p = s.proposal;
-    // 商隊已砍：舊存檔裡的 TRADE 提議讀檔時丟掉（不留沒人回覆的提議或紅點）
-    const proposal: RivalProposal | undefined = p?.kind === 'ALLIANCE' ? { kind: 'ALLIANCE' } : undefined;
+    const proposal: RivalProposal | undefined = p?.kind === 'ALLIANCE'
+        ? { kind: 'ALLIANCE' }
+        : p?.kind === 'TRADE' && Number.isFinite(p.giveGold) && Number.isFinite(p.askFood)
+            ? { kind: 'TRADE', giveGold: p.giveGold, askFood: p.askFood }
+            : undefined;
     return {
         ...(proposal ? { proposal } : {}),
         ...(Number.isFinite(s.proposalBlockedUntil) ? { proposalBlockedUntil: s.proposalBlockedUntil } : {}),
