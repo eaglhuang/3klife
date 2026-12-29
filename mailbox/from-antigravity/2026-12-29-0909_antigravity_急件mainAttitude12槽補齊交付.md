@@ -1,0 +1,1 @@
+【急件交付】已補齊 `mainAttitude` 全部 **12 槽**（黃月英 6 槽＋孫尚香 6 槽，normal／friendly／close × open／close）並推至 `origin/planning/antigravity`（提交編號：`18af91b0c0`）：`data/life-core/red-letter-main-attitude-12slots.v1.json`。全項通過確定性驗證（12/12 單句單句末標點、0 表情 token、0 佔位、0 禁詞、0 戀愛字眼、黃月英 0「咱們」），可直接匯入並重跑 v66 audit。
