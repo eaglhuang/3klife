@@ -8,11 +8,11 @@
     },
     "en": {
       "ui.orientation.rotating": "Rotating, please wait",
-      "ui.preview_host.load_failed": "Can't open right now. Try again."
+      "ui.preview_host.load_failed": "Load failed. Retry."
     },
     "ja": {
       "ui.orientation.rotating": "回転中。お待ちください",
-      "ui.preview_host.load_failed": "今は開けません。もう一度お試しを"
+      "ui.preview_host.load_failed": "開けません。再試行を"
     }
   }
 }

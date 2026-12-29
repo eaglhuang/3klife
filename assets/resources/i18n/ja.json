@@ -7104,7 +7104,7 @@
   "common.reset": "リセット",
   "common.vitality": "気力",
   "ui.orientation.rotating": "回転中。お待ちください",
-  "ui.preview_host.load_failed": "今は開けません。もう一度お試しを",
+  "ui.preview_host.load_failed": "開けません。再試行を",
   "life.practice.result.workMade": "「{0}」を作品一覧に収めた",
   "life.practice.result.product": "成果品：{0} ×{1}",
   "life.practice.result.again": "もう一回",
@@ -17300,5 +17300,14 @@
   "life.passerby.songstress.shy.worried.idle.4": "弦は緩むし、お金も足りない。",
   "life.passerby.songstress.shy.worried.idle.5": "座長に稼ぎを聞かれたら…",
   "life.passerby.songstress.shy.worried.idle.6": "日が暮れそう。あと一曲だけ。",
-  "life.passerby.songstress.shy.worried.idle.7": "もっと澄んだ声で歌えたらな。"
+  "life.passerby.songstress.shy.worried.idle.7": "もっと澄んだ声で歌えたらな。",
+  "intel.err.silver": "銀が足りません。集めてから探りましょう",
+  "intel.err.unavailable": "この勢力は探れません（滅亡または不在）",
+  "intel.err.nothing_new": "新しい情報はありません",
+  "granary.err.quota-full": "今季の枠を使い切りました（金と兵糧の合計上限120）",
+  "granary.err.granary-full": "兵糧庫に入りきりません",
+  "granary.err.insufficient-gold": "金が足りません",
+  "granary.err.insufficient-food": "兵糧が足りません",
+  "granary.err.invalid-amount": "1に満たないので、もう少し増やしてください",
+  "granary.err.no-treasury": "府庫がまだ開いていません"
 }

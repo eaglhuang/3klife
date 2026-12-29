@@ -1,0 +1,8 @@
+{
+  "granary.err.quota-full": "今季の枠を使い切りました（金と兵糧の合計上限120）",
+  "granary.err.granary-full": "兵糧庫に入りきりません",
+  "granary.err.insufficient-gold": "金が足りません",
+  "granary.err.insufficient-food": "兵糧が足りません",
+  "granary.err.invalid-amount": "1に満たないので、もう少し増やしてください",
+  "granary.err.no-treasury": "府庫がまだ開いていません"
+}

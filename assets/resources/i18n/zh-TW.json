@@ -17300,5 +17300,14 @@
   "life.passerby.songstress.shy.worried.idle.4": "琴弦鬆了，可是錢還沒湊夠呢。",
   "life.passerby.songstress.shy.worried.idle.5": "班主若問起今日收成，該怎麼回呢？",
   "life.passerby.songstress.shy.worried.idle.6": "唉，天快暗了，我再唱一曲就好。",
-  "life.passerby.songstress.shy.worried.idle.7": "要是能唱得再亮些，該有多好啊。"
+  "life.passerby.songstress.shy.worried.idle.7": "要是能唱得再亮些，該有多好啊。",
+  "intel.err.silver": "銀兩不夠，先湊齊再打聽",
+  "intel.err.unavailable": "這家打聽不到（已滅亡或不在）",
+  "intel.err.nothing_new": "再看也沒有新消息",
+  "granary.err.quota-full": "本季糧倉額度用完了（金糧合計上限 120）",
+  "granary.err.granary-full": "糧倉裝不下這麼多",
+  "granary.err.insufficient-gold": "金不夠",
+  "granary.err.insufficient-food": "糧不夠",
+  "granary.err.invalid-amount": "換不到整數的金或糧，再加一點",
+  "granary.err.no-treasury": "府庫還沒開，不能換"
 }

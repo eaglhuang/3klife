@@ -1,0 +1,68 @@
+{
+  "task": "v66-granary-intel-errors",
+  "requests": [
+    {
+      "key": "intel.err.silver",
+      "zhTW": "銀兩不夠，先湊齊再打聽",
+      "screen": "intel",
+      "maxWidth": 22,
+      "note": "打聽與糧倉兌換的錯誤提示"
+    },
+    {
+      "key": "intel.err.unavailable",
+      "zhTW": "這家打聽不到（已滅亡或不在）",
+      "screen": "intel",
+      "maxWidth": 24,
+      "note": "打聽與糧倉兌換的錯誤提示"
+    },
+    {
+      "key": "intel.err.nothing_new",
+      "zhTW": "再看也沒有新消息",
+      "screen": "intel",
+      "maxWidth": 18,
+      "note": "打聽與糧倉兌換的錯誤提示"
+    },
+    {
+      "key": "granary.err.quota-full",
+      "zhTW": "本季糧倉額度用完了（金糧合計上限 120）",
+      "screen": "granary",
+      "maxWidth": 32,
+      "note": "打聽與糧倉兌換的錯誤提示"
+    },
+    {
+      "key": "granary.err.granary-full",
+      "zhTW": "糧倉裝不下這麼多",
+      "screen": "granary",
+      "maxWidth": 18,
+      "note": "打聽與糧倉兌換的錯誤提示"
+    },
+    {
+      "key": "granary.err.insufficient-gold",
+      "zhTW": "金不夠",
+      "screen": "granary",
+      "maxWidth": 10,
+      "note": "打聽與糧倉兌換的錯誤提示"
+    },
+    {
+      "key": "granary.err.insufficient-food",
+      "zhTW": "糧不夠",
+      "screen": "granary",
+      "maxWidth": 10,
+      "note": "打聽與糧倉兌換的錯誤提示"
+    },
+    {
+      "key": "granary.err.invalid-amount",
+      "zhTW": "換不到整數的金或糧，再加一點",
+      "screen": "granary",
+      "maxWidth": 24,
+      "note": "打聽與糧倉兌換的錯誤提示"
+    },
+    {
+      "key": "granary.err.no-treasury",
+      "zhTW": "府庫還沒開，不能換",
+      "screen": "granary",
+      "maxWidth": 18,
+      "note": "打聽與糧倉兌換的錯誤提示"
+    }
+  ]
+}

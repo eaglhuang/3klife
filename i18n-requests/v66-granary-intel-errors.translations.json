@@ -1,0 +1,37 @@
+{
+  "translations": {
+    "en": {
+      "intel.err.silver": "Not enough silver to ask around.",
+      "intel.err.unavailable": "No intel: fallen or gone.",
+      "intel.err.nothing_new": "Nothing new to learn.",
+      "granary.err.quota-full": "Season quota used up (gold + grain cap 120).",
+      "granary.err.granary-full": "The granary can't hold that much.",
+      "granary.err.insufficient-gold": "Not enough gold.",
+      "granary.err.insufficient-food": "Not enough grain.",
+      "granary.err.invalid-amount": "Less than 1 unit. Add more.",
+      "granary.err.no-treasury": "Treasury not open yet."
+    },
+    "ja": {
+      "intel.err.silver": "銀が足りません。集めてから探りましょう",
+      "intel.err.unavailable": "この勢力は探れません（滅亡または不在）",
+      "intel.err.nothing_new": "新しい情報はありません",
+      "granary.err.quota-full": "今季の枠を使い切りました（金と兵糧の合計上限120）",
+      "granary.err.granary-full": "兵糧庫に入りきりません",
+      "granary.err.insufficient-gold": "金が足りません",
+      "granary.err.insufficient-food": "兵糧が足りません",
+      "granary.err.invalid-amount": "1に満たないので、もう少し増やしてください",
+      "granary.err.no-treasury": "府庫がまだ開いていません"
+    },
+    "zh-CN": {
+      "intel.err.silver": "银两不够，先凑齐再打听",
+      "intel.err.unavailable": "这家打听不到（已灭亡或不在）",
+      "intel.err.nothing_new": "再看也没有新消息",
+      "granary.err.quota-full": "本季粮仓额度用完了（金粮合计上限 120）",
+      "granary.err.granary-full": "粮仓装不下这么多",
+      "granary.err.insufficient-gold": "金不够",
+      "granary.err.insufficient-food": "粮不够",
+      "granary.err.invalid-amount": "换不到整数的金或粮，再加一点",
+      "granary.err.no-treasury": "府库还没开，不能换"
+    }
+  }
+}

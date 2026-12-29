@@ -1,0 +1,8 @@
+{
+  "granary.err.quota-full": "Season quota used up (gold + grain cap 120).",
+  "granary.err.granary-full": "The granary can't hold that much.",
+  "granary.err.insufficient-gold": "Not enough gold.",
+  "granary.err.insufficient-food": "Not enough grain.",
+  "granary.err.invalid-amount": "Less than 1 unit. Add more.",
+  "granary.err.no-treasury": "Treasury not open yet."
+}

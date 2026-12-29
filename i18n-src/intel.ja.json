@@ -1,0 +1,5 @@
+{
+  "intel.err.silver": "銀が足りません。集めてから探りましょう",
+  "intel.err.unavailable": "この勢力は探れません（滅亡または不在）",
+  "intel.err.nothing_new": "新しい情報はありません"
+}

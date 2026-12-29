@@ -17300,5 +17300,14 @@
   "life.passerby.songstress.shy.worried.idle.4": "琴弦松了，可钱还没凑够呢。",
   "life.passerby.songstress.shy.worried.idle.5": "班主若问今天进账，该怎么回？",
   "life.passerby.songstress.shy.worried.idle.6": "唉，天快黑了，我再唱一曲就好。",
-  "life.passerby.songstress.shy.worried.idle.7": "要是能唱得再亮些，该多好啊。"
+  "life.passerby.songstress.shy.worried.idle.7": "要是能唱得再亮些，该多好啊。",
+  "intel.err.silver": "银两不够，先凑齐再打听",
+  "intel.err.unavailable": "这家打听不到（已灭亡或不在）",
+  "intel.err.nothing_new": "再看也没有新消息",
+  "granary.err.quota-full": "本季粮仓额度用完了（金粮合计上限 120）",
+  "granary.err.granary-full": "粮仓装不下这么多",
+  "granary.err.insufficient-gold": "金不够",
+  "granary.err.insufficient-food": "粮不够",
+  "granary.err.invalid-amount": "换不到整数的金或粮，再加一点",
+  "granary.err.no-treasury": "府库还没开，不能换"
 }

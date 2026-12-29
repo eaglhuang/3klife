@@ -7104,7 +7104,7 @@
   "common.reset": "Reset",
   "common.vitality": "Vitality",
   "ui.orientation.rotating": "Rotating, please wait",
-  "ui.preview_host.load_failed": "Can't open right now. Try again.",
+  "ui.preview_host.load_failed": "Load failed. Retry.",
   "life.practice.result.workMade": "\"{0}\" added to My Works",
   "life.practice.result.product": "Product: {0} ×{1}",
   "life.practice.result.again": "Again",
@@ -17300,5 +17300,14 @@
   "life.passerby.songstress.shy.worried.idle.4": "Slack string, short on coin.",
   "life.passerby.songstress.shy.worried.idle.5": "What if the boss asks my take?",
   "life.passerby.songstress.shy.worried.idle.6": "Nearly dark. One more song.",
-  "life.passerby.songstress.shy.worried.idle.7": "If only my voice rang bright."
+  "life.passerby.songstress.shy.worried.idle.7": "If only my voice rang bright.",
+  "intel.err.silver": "Not enough silver to ask around.",
+  "intel.err.unavailable": "No intel: fallen or gone.",
+  "intel.err.nothing_new": "Nothing new to learn.",
+  "granary.err.quota-full": "Season quota used up (gold + grain cap 120).",
+  "granary.err.granary-full": "The granary can't hold that much.",
+  "granary.err.insufficient-gold": "Not enough gold.",
+  "granary.err.insufficient-food": "Not enough grain.",
+  "granary.err.invalid-amount": "Less than 1 unit. Add more.",
+  "granary.err.no-treasury": "Treasury not open yet."
 }

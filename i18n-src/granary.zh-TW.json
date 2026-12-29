@@ -1,0 +1,8 @@
+{
+  "granary.err.quota-full": "本季糧倉額度用完了（金糧合計上限 120）",
+  "granary.err.granary-full": "糧倉裝不下這麼多",
+  "granary.err.insufficient-gold": "金不夠",
+  "granary.err.insufficient-food": "糧不夠",
+  "granary.err.invalid-amount": "換不到整數的金或糧，再加一點",
+  "granary.err.no-treasury": "府庫還沒開，不能換"
+}
