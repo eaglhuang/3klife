@@ -1,0 +1,39 @@
+{
+  "task": "1228-c-city-tribute-table",
+  "note": "Translator-ready zh-CN/en/ja texts for the requests in 1228-c-city-tribute-table.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "zh-CN": {
+      "ui.city_tribute_table.title": "各城收益总表",
+      "ui.city_tribute_table.col_city": "城",
+      "ui.city_tribute_table.col_gold": "黄金",
+      "ui.city_tribute_table.col_grain": "军粮",
+      "ui.city_tribute_table.col_soldiers": "可招兵（仅供参考）",
+      "ui.city_tribute_table.total": "合计",
+      "ui.city_tribute_table.flat": "持平",
+      "ui.city_tribute_table.empty": "本季没有城上缴",
+      "ui.city_tribute_table.lost": "上季有 {0} 座城本季已失守，不列入本表（上季合计仍含它们）"
+    },
+    "en": {
+      "ui.city_tribute_table.title": "City Revenue Table",
+      "ui.city_tribute_table.col_city": "City",
+      "ui.city_tribute_table.col_gold": "Gold",
+      "ui.city_tribute_table.col_grain": "Grain",
+      "ui.city_tribute_table.col_soldiers": "Recruitable (reference only)",
+      "ui.city_tribute_table.total": "Total",
+      "ui.city_tribute_table.flat": "Flat",
+      "ui.city_tribute_table.empty": "No city pays tribute this season",
+      "ui.city_tribute_table.lost": "Cities lost since last season ({0}) are not listed; last season's total still includes them."
+    },
+    "ja": {
+      "ui.city_tribute_table.title": "各城収益一覧",
+      "ui.city_tribute_table.col_city": "城",
+      "ui.city_tribute_table.col_gold": "黄金",
+      "ui.city_tribute_table.col_grain": "軍糧",
+      "ui.city_tribute_table.col_soldiers": "募兵可能数（参考）",
+      "ui.city_tribute_table.total": "合計",
+      "ui.city_tribute_table.flat": "横ばい",
+      "ui.city_tribute_table.empty": "今季は上納する城がない",
+      "ui.city_tribute_table.lost": "前季にあった城のうち{0}座は今季失陥したため、この表には載せない（前季合計には含む）。"
+    }
+  }
+}

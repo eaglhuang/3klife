@@ -1,0 +1,21 @@
+{
+  "task": "PROG-1911-auto-appoint",
+  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-1911-auto-appoint.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "zh-CN": {
+      "ui.city_tribute_table.auto_appoint": "全部自动任命",
+      "ui.city_tribute_table.auto_appoint.done": "全部自动任命完成：新任命 {0} 个官职",
+      "ui.city_tribute_table.auto_appoint.none": "没有可以任命的空缺官职"
+    },
+    "en": {
+      "ui.city_tribute_table.auto_appoint": "Auto",
+      "ui.city_tribute_table.auto_appoint.done": "Auto-appointed {0} new posts",
+      "ui.city_tribute_table.auto_appoint.none": "No vacant posts to fill"
+    },
+    "ja": {
+      "ui.city_tribute_table.auto_appoint": "全て自動任命",
+      "ui.city_tribute_table.auto_appoint.done": "全自動任命完了：新たに{0}つの官職を任命",
+      "ui.city_tribute_table.auto_appoint.none": "任命できる空きの官職がない"
+    }
+  }
+}

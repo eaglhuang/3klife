@@ -1,0 +1,18 @@
+{
+  "task": "prison-release-r45",
+  "note": "prison-release-r45",
+  "translations": {
+    "zh-CN": {
+      "prison.releaseLine.withNation": "主公义释 {0}，{1} 闻讯，对主公多了几分好感。",
+      "prison.releaseLine.plain": "主公义释 {0}，此恩必报！"
+    },
+    "en": {
+      "prison.releaseLine.withNation": "Lord freed {0}; {1} hears and thinks better of you.",
+      "prison.releaseLine.plain": "Lord freed {0}; I'll repay!"
+    },
+    "ja": {
+      "prison.releaseLine.withNation": "主君が{0}をお許しになった。{1}はその知らせを聞き、主君への好感が少し増した。",
+      "prison.releaseLine.plain": "主君が{0}をお許しくださった。このご恩は必ず返します！"
+    }
+  }
+}

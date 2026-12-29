@@ -1,0 +1,27 @@
+{
+  "task": "marriage-rumor-keys-r44",
+  "note": "Translator-ready zh-CN/en/ja texts for the requests in marriage-rumor-keys-r44.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "zh-CN": {
+      "ui.rumor.line": "乡评风闻：{0}｜显著家风：{1}",
+      "ui.rumor.route_all": "不限",
+      "ui.rumor.route_total": "全才",
+      "ui.probe.stat_unprobed": "未查",
+      "ui.probe.stat_box": "细箱："
+    },
+    "en": {
+      "ui.rumor.line": "Rumor: {0}｜Notable: {1}",
+      "ui.rumor.route_all": "Any",
+      "ui.rumor.route_total": "Total",
+      "ui.probe.stat_unprobed": "Unk.",
+      "ui.probe.stat_box": "Box: "
+    },
+    "ja": {
+      "ui.rumor.line": "郷評の噂：{0}｜目立つ家風：{1}",
+      "ui.rumor.route_all": "指定なし",
+      "ui.rumor.route_total": "総合",
+      "ui.probe.stat_unprobed": "未調査",
+      "ui.probe.stat_box": "細箱："
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "task": "captive-same-id-notice-r45",
+  "note": "captive-same-id-notice-r45",
+  "translations": {
+    "zh-CN": {
+      "prisoner.twin.alive": "此人已在你的名册中，不补偿。",
+      "prisoner.twin.dead": "此人已在你的名册中，且已阵亡，不补偿。"
+    },
+    "en": {
+      "prisoner.twin.alive": "Already serving you; no pay",
+      "prisoner.twin.dead": "Already on roster, fallen; no pay"
+    },
+    "ja": {
+      "prisoner.twin.alive": "この人物はすでに名簿にいるため、補償はありません。",
+      "prisoner.twin.dead": "この人物はすでに名簿にあり、しかも戦死済みのため、補償はありません。"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "task": "PROG-city-upgrade-gains",
+  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-city-upgrade-gains.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "zh-CN": {
+      "ui.city_upgrade.gain_posts": "升级得到：官职格 {0}→{1}",
+      "ui.city_upgrade.gain_title": "称号：{0}→{1}",
+      "ui.city_upgrade.gain_note": "人口、金粮不会马上变多",
+      "ui.city_upgrade.done_posts": "{0}升为{1}，官职格开到 {2} 格",
+      "ui.opening.town_ready_gain": "升级后官职格变多；人口、金粮不会马上变多"
+    },
+    "en": {
+      "ui.city_upgrade.gain_posts": "Slots {0}→{1}",
+      "ui.city_upgrade.gain_title": "Title: {0}→{1}",
+      "ui.city_upgrade.gain_note": "Pop/gold won't rise at once",
+      "ui.city_upgrade.done_posts": "{0}→{1}, slots {2}",
+      "ui.opening.town_ready_gain": "+slots; pop & gold won't rise at once"
+    },
+    "ja": {
+      "ui.city_upgrade.gain_posts": "官職枠 {0}→{1}",
+      "ui.city_upgrade.gain_title": "称号：{0}→{1}",
+      "ui.city_upgrade.gain_note": "人口・金糧はすぐには増えない",
+      "ui.city_upgrade.done_posts": "{0}が{1}に昇格、官職枠は{2}に",
+      "ui.opening.town_ready_gain": "官職枠が増える。人口・金糧はすぐには増えない"
+    }
+  }
+}

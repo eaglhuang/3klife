@@ -1,0 +1,30 @@
+{
+  "task": "PROG-1449-upgrade-hint",
+  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-1449-upgrade-hint.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "zh-CN": {
+      "ui.city_upgrade.gap": "离下一级：经验差 {0}、产业差 {1}",
+      "ui.city_upgrade.gap_max": "已是都城，没有下一级",
+      "ui.city_upgrade.pick_type": "选择大城类型",
+      "ui.city_upgrade.cond_met": "{0}：现有 {1}／需 {2}（达标）",
+      "ui.city_upgrade.cond_gap": "{0}：现有 {1}／需 {2}（差 {3}）",
+      "ui.city_upgrade.done": "{0}升为{1}"
+    },
+    "en": {
+      "ui.city_upgrade.gap": "Next: exp {0}, output {1}",
+      "ui.city_upgrade.gap_max": "Max tier",
+      "ui.city_upgrade.pick_type": "Pick one",
+      "ui.city_upgrade.cond_met": "{0}: have {1}/need {2} ✓",
+      "ui.city_upgrade.cond_gap": "{0}: have {1}/need {2}, -{3}",
+      "ui.city_upgrade.done": "{0} is now {1}"
+    },
+    "ja": {
+      "ui.city_upgrade.gap": "次の段階まで：経験あと{0}・産業あと{1}",
+      "ui.city_upgrade.gap_max": "都城のため次なし",
+      "ui.city_upgrade.pick_type": "大城の類型を選ぶ",
+      "ui.city_upgrade.cond_met": "{0}：現有{1}／必要{2}（達成）",
+      "ui.city_upgrade.cond_gap": "{0}：現有{1}／必要{2}（あと{3}）",
+      "ui.city_upgrade.done": "{0}が{1}に強化"
+    }
+  }
+}

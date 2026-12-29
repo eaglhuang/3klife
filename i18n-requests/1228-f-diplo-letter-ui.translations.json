@@ -1,0 +1,27 @@
+{
+  "task": "1228-f-diplo-letter-ui",
+  "note": "Translator-ready zh-CN/en/ja texts for the requests in 1228-f-diplo-letter-ui.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "zh-CN": {
+      "ui.rival.ux.letter_body": "送礼花黄金 {0}。拜帖锦囊剩 {1} 份，附上用 1 份。\n只送礼：交情 +{2}。附拜帖：交情 +{3}。",
+      "ui.rival.ux.letter_plain": "只送礼",
+      "ui.rival.ux.letter_yes": "附上拜帖锦囊",
+      "ui.rival.ux.letter_no_gold": "黄金不足，还差 {0}",
+      "ui.rival.ux.letter_used": "本季已附过 {0} 次"
+    },
+    "en": {
+      "ui.rival.ux.letter_body": "Gift costs {0} gold. {1} letter kits left; attaching uses 1.\nGift only: favor +{2}. With letter: favor +{3}.",
+      "ui.rival.ux.letter_plain": "Gift only",
+      "ui.rival.ux.letter_yes": "Attach letter kit",
+      "ui.rival.ux.letter_no_gold": "Short {0} gold",
+      "ui.rival.ux.letter_used": "Already attached {0}× this season"
+    },
+    "ja": {
+      "ui.rival.ux.letter_body": "贈り物に金{0}を使う。拝帖の錦囊は残り{1}通。添えると1通使う。\n贈り物のみ：好感度 +{2}。拝帖を添える：好感度 +{3}。",
+      "ui.rival.ux.letter_plain": "贈り物のみ",
+      "ui.rival.ux.letter_yes": "拝帖の錦囊を添える",
+      "ui.rival.ux.letter_no_gold": "金があと{0}足りない",
+      "ui.rival.ux.letter_used": "今季はすでに{0}回添付済み"
+    }
+  }
+}

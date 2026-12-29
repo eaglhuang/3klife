@@ -1,0 +1,24 @@
+{
+  "task": "PROG-siege-notice",
+  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-siege-notice.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "zh-CN": {
+      "ui.rival.ux.siege_lifted": "{0}退兵，{1}的围城解除了",
+      "ui.rival.ux.besieging_mark": "围你的城",
+      "ui.rival.ux.besieging": "正在围攻你的城：{0}",
+      "ui.rival.ux.ally_hint_besieger": "{0}正在围攻你，结盟成功就会退兵。"
+    },
+    "en": {
+      "ui.rival.ux.siege_lifted": "{0} withdrew; the siege of {1} is lifted.",
+      "ui.rival.ux.besieging_mark": "Sieging you",
+      "ui.rival.ux.besieging": "Besieging your cities: {0}",
+      "ui.rival.ux.ally_hint_besieger": "{0} is besieging you; an alliance lifts it."
+    },
+    "ja": {
+      "ui.rival.ux.siege_lifted": "{0}が兵を退き、{1}の包囲が解けた。",
+      "ui.rival.ux.besieging_mark": "包囲中",
+      "ui.rival.ux.besieging": "あなたの城を包囲中：{0}",
+      "ui.rival.ux.ally_hint_besieger": "{0}があなたを包囲中。同盟が成れば兵を退く。"
+    }
+  }
+}

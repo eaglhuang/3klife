@@ -1,0 +1,15 @@
+{
+  "task": "PROG-r47-bond-spouse",
+  "note": "PROG-r47-bond-spouse",
+  "translations": {
+    "zh-CN": {
+      "ui.bonding.proposal.result.enrollAffinity_r47": "{0}点头了，但好感还不够，暂时不能纳入家眷"
+    },
+    "en": {
+      "ui.bonding.proposal.result.enrollAffinity_r47": "{0} agreed; affinity low."
+    },
+    "ja": {
+      "ui.bonding.proposal.result.enrollAffinity_r47": "{0}は承諾したが、好感度が足りず、今は家族に迎えられない"
+    }
+  }
+}

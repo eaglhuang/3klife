@@ -1,0 +1,18 @@
+{
+  "task": "PROG-r45-life-wish",
+  "note": "PROG-r45-life-wish",
+  "translations": {
+    "zh-CN": {
+      "life.wish.already_claimed_r45": "这位武将的心愿已经领过了。",
+      "life.wish.not_done_r45": "心愿条件还没达成，先把它完成再来领。"
+    },
+    "en": {
+      "life.wish.already_claimed_r45": "This officer's wish is already claimed.",
+      "life.wish.not_done_r45": "Wish condition not met yet. Complete it first."
+    },
+    "ja": {
+      "life.wish.already_claimed_r45": "この武将の心願は、すでに受け取り済みです。",
+      "life.wish.not_done_r45": "心願の条件がまだ満たされていません。先に達成してから受け取ってください。"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "task": "PROG-r47-governor-upgrade",
+  "note": "PROG-r47-governor-upgrade",
+  "translations": {
+    "zh-CN": {
+      "ui.governor.upgrade.reject_max_level_r47": "已达最高等级",
+      "ui.governor.upgrade.reject_pending_r47": "已有待生效的升级",
+      "ui.governor.upgrade.reject_gold_r47": "黄金不足"
+    },
+    "en": {
+      "ui.governor.upgrade.reject_max_level_r47": "Max level",
+      "ui.governor.upgrade.reject_pending_r47": "Upgrade queued",
+      "ui.governor.upgrade.reject_gold_r47": "No gold"
+    },
+    "ja": {
+      "ui.governor.upgrade.reject_max_level_r47": "最高レベルに達しています",
+      "ui.governor.upgrade.reject_pending_r47": "強化はすでに予約されています",
+      "ui.governor.upgrade.reject_gold_r47": "金が不足"
+    }
+  }
+}

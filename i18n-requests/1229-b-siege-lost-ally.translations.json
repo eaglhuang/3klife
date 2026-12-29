@@ -1,0 +1,15 @@
+{
+  "task": "丟城作廢待命盟軍（r45）",
+  "note": "丟城作廢待命盟軍（r45）",
+  "translations": {
+    "zh-CN": {
+      "ui.siege.ally_dropped_report": "丢了城，答应来援的{0}（{1}）已撤回，这场不再出兵"
+    },
+    "en": {
+      "ui.siege.ally_dropped_report": "City lost: {0} ({1}) stands down, won't come."
+    },
+    "ja": {
+      "ui.siege.ally_dropped_report": "城を失ったため、援軍を約束していた{0}（{1}）は撤回され、この戦いへの出兵はない"
+    }
+  }
+}

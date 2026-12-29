@@ -1,0 +1,24 @@
+{
+  "task": "PROG-r45-city-upgrade",
+  "note": "PROG-r45-city-upgrade",
+  "translations": {
+    "zh-CN": {
+      "ui.lobby.toast.city_upgrade_exp_r45": "城市经验还不够，还不能升级",
+      "ui.lobby.toast.city_upgrade_item_r45": "产业值还不够，还不能升级",
+      "ui.lobby.toast.city_upgrade_large_type_r45": "这座大城还没选定发展类型，暂时不能升级",
+      "ui.lobby.toast.city_upgrade_not_player_r45": "这座城已不在你手上，不能升级"
+    },
+    "en": {
+      "ui.lobby.toast.city_upgrade_exp_r45": "Not enough city XP yet; can't upgrade.",
+      "ui.lobby.toast.city_upgrade_item_r45": "Not enough industry yet; can't upgrade.",
+      "ui.lobby.toast.city_upgrade_large_type_r45": "This major city has no development type yet; can't upgrade.",
+      "ui.lobby.toast.city_upgrade_not_player_r45": "This city is no longer yours; can't upgrade."
+    },
+    "ja": {
+      "ui.lobby.toast.city_upgrade_exp_r45": "城の経験値がまだ足りず、強化できません",
+      "ui.lobby.toast.city_upgrade_item_r45": "産業値がまだ足りず、強化できません",
+      "ui.lobby.toast.city_upgrade_large_type_r45": "この大城はまだ発展の方向が決まっておらず、今は強化できません",
+      "ui.lobby.toast.city_upgrade_not_player_r45": "この城はもうあなたのものではないため、強化できません"
+    }
+  }
+}

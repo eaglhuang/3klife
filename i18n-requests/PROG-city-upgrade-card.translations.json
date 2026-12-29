@@ -1,0 +1,15 @@
+{
+  "task": "PROG-city-upgrade-card",
+  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-city-upgrade-card.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "zh-CN": {
+      "ui.city_upgrade.ready_card": "{city}可以升成{tier}了"
+    },
+    "en": {
+      "ui.city_upgrade.ready_card": "{city} can become {tier}"
+    },
+    "ja": {
+      "ui.city_upgrade.ready_card": "{city}は{tier}に強化可能"
+    }
+  }
+}

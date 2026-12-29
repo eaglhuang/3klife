@@ -1,0 +1,30 @@
+{
+  "task": "PROG-1449b-upgrade-confirm",
+  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-1449b-upgrade-confirm.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "zh-CN": {
+      "ui.city_upgrade.pick_first": "先选类型",
+      "ui.city_upgrade.gap_steps": "离下一级：{0}",
+      "ui.city_upgrade.gap_item": "{0} 差 {1}",
+      "ui.city_upgrade.confirm_title": "确认升级",
+      "ui.city_upgrade.confirm_type": "升为{0}，类型选“{1}”之后不能再改，确定升级？",
+      "ui.city_upgrade.confirm_plain": "升为{0}，确定升级？"
+    },
+    "en": {
+      "ui.city_upgrade.pick_first": "Set type",
+      "ui.city_upgrade.gap_steps": "To next tier: {0}",
+      "ui.city_upgrade.gap_item": "{0} gap {1}",
+      "ui.city_upgrade.confirm_title": "Upgrade?",
+      "ui.city_upgrade.confirm_type": "Upgrade to {0} as {1}? No undo.",
+      "ui.city_upgrade.confirm_plain": "Upgrade to {0}?"
+    },
+    "ja": {
+      "ui.city_upgrade.pick_first": "先に類型を選択",
+      "ui.city_upgrade.gap_steps": "次の段階まで：{0}",
+      "ui.city_upgrade.gap_item": "{0}あと{1}",
+      "ui.city_upgrade.confirm_title": "強化の確認",
+      "ui.city_upgrade.confirm_type": "{0}に強化。類型「{1}」は後で変更できない。よろしいか？",
+      "ui.city_upgrade.confirm_plain": "{0}に強化しますか？"
+    }
+  }
+}
