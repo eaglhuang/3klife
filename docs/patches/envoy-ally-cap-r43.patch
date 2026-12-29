@@ -1,0 +1,87 @@
+diff --git a/assets/scripts/core/systems/RivalProposals.ts b/assets/scripts/core/systems/RivalProposals.ts
+index 56928bc5..69b840ac 100644
+--- a/assets/scripts/core/systems/RivalProposals.ts
++++ b/assets/scripts/core/systems/RivalProposals.ts
+@@ -129,6 +129,8 @@ export function respondToRivalProposal(world: RivalWorld, nationId: string, acce
+     const answered = settle(nation, season);
+ 
+     if (proposal.kind === 'ALLIANCE') {
++        // 使者上門也守盟友上限（自己求盟在 checkProposeAlliance 擋）
++        if (accept && world.nations.filter((n) => n.allied).length >= tuningJson.maxAllies) return fail(`盟友已滿 ${tuningJson.maxAllies} 個`);
+         return accept
+             ? done({ ...answered, allied: true, atWar: false, relation: applyRelationEvent(nation.relation, 'ALLIANCE') }, `已與 ${name} 結盟`)
+             : done(answered, `已婉拒 ${name} 的求盟`);
+diff --git a/assets/scripts/ui/coreux/DiplomacyLayout.ts b/assets/scripts/ui/coreux/DiplomacyLayout.ts
+index b206d840..8d53c33e 100644
+--- a/assets/scripts/ui/coreux/DiplomacyLayout.ts
++++ b/assets/scripts/ui/coreux/DiplomacyLayout.ts
+@@ -96,15 +96,17 @@ export function envoyScene(width: number, height: number, v: EnvoyView, leader:
+         leaderId: leader.id, speaker: t('ui.rival.ux.envoy_name', leader.name), note: '',
+     };
+     if (!trade) {
++        const max = allianceTreatyTuning().maxAllies;
++        const full = v.allies >= max;
+         return rivalScene(width, height, {
+             ...common, sub: t('ui.rival.ux.envoy_ally_sub', leader.name), say: t('ui.rival.ux.envoy_ally'),
+             rows: [
+                 { label: t('ui.rival.ux.relation'), value: t('ui.rival.ux.change', signed(v.relation), signed(v.accepted)) },
+-                { label: t('ui.rival.ux.allies'), value: t('ui.rival.ux.allies_value', String(v.allies), String(v.allies + 1)) },
++                { label: t('ui.rival.ux.allies'), value: t('ui.rival.ux.allies_value', String(v.allies), String(full ? v.allies : v.allies + 1)) },
+             ],
+             buttons: [
+                 { name: 'BtnEnvoyNo', action: 'no', label: t('ui.rival.ux.ally_no'), gold: false },
+-                { name: 'BtnEnvoyYes', action: 'yes', label: t('ui.rival.ux.ally_yes'), gold: true },
++                { name: 'BtnEnvoyYes', action: 'yes', label: t('ui.rival.ux.ally_yes'), sub: full ? t('ui.rival.ux.block.full', String(max)) : undefined, gold: true, disabled: full },
+             ],
+         }, insets);
+     }
+diff --git a/tests/EnvoyAllyCap.test.ts b/tests/EnvoyAllyCap.test.ts
+new file mode 100644
+index 00000000..2e5a18e0
+--- /dev/null
++++ b/tests/EnvoyAllyCap.test.ts
+@@ -0,0 +1,44 @@
++import { assert, TestSuite } from './TestRunner';
++import { createRivalWorld, type NationState, type RivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { respondToRivalProposal } from '../assets/scripts/core/systems/RivalProposals';
++import { envoyScene } from '../assets/scripts/ui/coreux/DiplomacyLayout';
++import { envoyView } from '../assets/scripts/ui/coreux/DiplomacyModel';
++import { rivalText } from '../assets/scripts/ui/coreux/RivalText';
++
++const t = rivalText();
++
++/** 前 count 家（不含 wu）已結盟，wu 上門求盟 */
++function world(count: number): RivalWorld {
++    const allied = createRivalWorld().nations.filter((n) => n.id !== 'wu').slice(0, count).map((n) => n.id);
++    return {
++        nations: createRivalWorld().nations.map((n): NationState => {
++            if (n.id === 'wu') return { ...n, proposal: { kind: 'ALLIANCE' } };
++            return allied.includes(n.id) ? { ...n, allied: true } : n;
++        }),
++    };
++}
++
++const yes = (w: RivalWorld) => envoyScene(1920, 1080, envoyView(w, 1850)!, { id: 'sun-quan', name: '孫權' }, { gold: 0, food: 1850 }, t)
++    .items.find((d) => d.k === 'button' && d.name === 'BtnEnvoyYes') as { disabled?: boolean; sub?: string };
++
++export function createEnvoyAllyCapSuite(): TestSuite {
++    const suite = new TestSuite('EnvoyAllyCap（使者求盟也守盟友上限）');
++
++    suite.test('盟友滿 3 家：答應使者不成立，仍可婉拒', () => {
++        const full = world(3);
++        const accept = respondToRivalProposal(full, 'wu', true, 0, 4);
++        assert.isFalse(accept.ok);
++        assert.equals(3, accept.world.nations.filter((n) => n.allied).length);
++        assert.isTrue(respondToRivalProposal(full, 'wu', false, 0, 4).ok);
++    });
++
++    suite.test('盟友滿 3 家：畫面上「結盟」變暗並寫原因；2 家時照常', () => {
++        const full = yes(world(3));
++        assert.isTrue(!!full.disabled);
++        assert.equals('盟友已經 3 位了', full.sub);
++        assert.isFalse(!!yes(world(2)).disabled);
++        assert.isTrue(respondToRivalProposal(world(2), 'wu', true, 0, 4).ok);
++    });
++
++    return suite;
++}

@@ -1,0 +1,49 @@
+diff --git a/assets/scripts/core/systems/RivalProposals.ts b/assets/scripts/core/systems/RivalProposals.ts
+index 69b840ac..53b51de1 100644
+--- a/assets/scripts/core/systems/RivalProposals.ts
++++ b/assets/scripts/core/systems/RivalProposals.ts
+@@ -85,7 +85,7 @@ export function hasNewEnvoy(before: RivalWorld, after: RivalWorld): boolean {
+ /** 第一個等待回覆的提議（依勢力順序）；外交畫面一次處理一件 */
+ export function pendingRivalProposal(world: RivalWorld): PendingProposal | null {
+     for (const nation of world.nations) {
+-        if (nation.proposal) return { nationId: nation.id, proposal: nation.proposal };
++        if (nation.proposal && !nation.fallen) return { nationId: nation.id, proposal: nation.proposal };
+     }
+     return null;
+ }
+@@ -118,7 +118,7 @@ export function respondToRivalProposal(world: RivalWorld, nationId: string, acce
+     const proposal = nation?.proposal;
+     const name = nationDef(nationId)?.name ?? nationId;
+     const fail = (message: string): ProposalResponse => ({ ok: false, world, foodSpent: 0, goldGained: 0, message });
+-    if (!nation || !proposal) return fail(`${name} 沒有等待回覆的提議`);
++    if (!nation || nation.fallen || !proposal) return fail(`${name} 沒有等待回覆的提議`);
+     const done = (next: NationState, message: string, foodSpent = 0, goldGained = 0): ProposalResponse => ({
+         ok: true,
+         world: { nations: world.nations.map((n) => (n.id === nationId ? next : n)) },
+diff --git a/tests/FallenEnvoy.test.ts b/tests/FallenEnvoy.test.ts
+new file mode 100644
+index 00000000..299d5867
+--- /dev/null
++++ b/tests/FallenEnvoy.test.ts
+@@ -0,0 +1,21 @@
++import { assert, TestSuite } from './TestRunner';
++import { createRivalWorld, type NationState, type RivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { pendingRivalProposal, respondToRivalProposal } from '../assets/scripts/core/systems/RivalProposals';
++
++/** wu 派了使者之後被打到滅亡；proposal 還留在勢力表上（舊存檔也可能如此） */
++const world = (): RivalWorld => ({
++    nations: createRivalWorld().nations.map((n): NationState => (n.id === 'wu' ? { ...n, fallen: true, troops: 0, territories: 0, proposal: { kind: 'ALLIANCE' } } : n)),
++});
++
++export function createFallenEnvoySuite(): TestSuite {
++    const suite = new TestSuite('FallenEnvoy（滅亡勢力的使者作廢）');
++
++    suite.test('滅亡勢力沒有等回覆的使者，也答應不了', () => {
++        assert.equals(null, pendingRivalProposal(world()));
++        const accept = respondToRivalProposal(world(), 'wu', true, 1000, 4);
++        assert.isFalse(accept.ok);
++        assert.isFalse(accept.world.nations.some((n) => n.allied));
++    });
++
++    return suite;
++}

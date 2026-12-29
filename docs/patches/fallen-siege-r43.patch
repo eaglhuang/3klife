@@ -1,0 +1,88 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 50a7be89..0a795a07 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -630,7 +630,7 @@ import type { WorldWar } from '../../shared/lords/WorldTruth';
+ import { applyPersonalSortie, buildPersonalSortieEncounter, personalSortieFlagged, personalSortieOutcomeOf, type PersonalSortieBattle, type PersonalSortieResult } from '../systems/PersonalSortie';
+ import { campaignSortiesLeft } from '../systems/RivalCampaignQuota';
+ import type { EncounterConfig } from '../../shared/BattleEntryParams';
+-import { backfillWorldCities, captureForPlayer, captureTargetCity, citiesOrBackfill, officerIdsOf, sortieGroundOf, defendForPlayer, endWarsWithAllies, markFallenByCities, runWorldLordSeason, syncWorldTerritories } from '../world/WorldLordSeason';
++import { backfillWorldCities, captureForPlayer, captureTargetCity, citiesOrBackfill, officerIdsOf, sortieGroundOf, defendForPlayer, endWarsOfFallen, endWarsWithAllies, markFallenByCities, runWorldLordSeason, syncWorldTerritories } from '../world/WorldLordSeason';
+ import { clearedWorldSave, emptyWorldSave, normalizeWorldSaveFields, type WorldSaveFields } from '../world/WorldTruthSave';
+ import { finishWorldStageSeason, loadWorldStageData, normalizeWorldStageSave, runWorldStageSeason } from '../systems/WorldStageDirector';
+ import { applyFalseIntel } from '../systems/FalseIntelService';
+@@ -7141,6 +7141,7 @@ export class GameSession implements AcademyRecordPort {
+         if (!worldTableOn()) return world;
+         const next = markFallenByCities(world, this._worldSave);
+         if (next !== world) this._announceLordFalls(world, next);
++        this._worldSave = endWarsOfFallen(this._worldSave, next.nations, this._clock.state.totalSeasonsElapsed);
+         return next;
+     }
+ 
+diff --git a/assets/scripts/core/world/WorldLordSeason.ts b/assets/scripts/core/world/WorldLordSeason.ts
+index 8ce40045..a08f2010 100644
+--- a/assets/scripts/core/world/WorldLordSeason.ts
++++ b/assets/scripts/core/world/WorldLordSeason.ts
+@@ -151,6 +151,24 @@ export function markFallenByCities(world: RivalWorld, saved: WorldSaveFields): R
+     return { ...world, nations: world.nations.map((n): NationState => (n.fallen || !beaten.has(n.id) ? n : { ...n, fallen: true, troops: 0, territories: 0, atWar: false, allied: false })) };
+ }
+ 
++/** 剛滅亡的勢力當場收兵：牠打人和打牠的仗作罷、牠派的援兵撤走（和換季時同一套）；沒有要改的就原樣回傳 */
++export function endWarsOfFallen(saved: WorldSaveFields, nations: readonly NationState[], season: number): WorldSaveFields {
++    const gone = new Set<string>(nations.filter((n) => n.fallen).map((n) => n.id));
++    const over = (w: WorldWar): boolean => w.outcome === undefined && (gone.has(w.attackerId) || gone.has(w.defenderId));
++    const helps = (w: WorldWar): boolean => w.outcome === undefined && w.allies.some((a) => gone.has(a.lordId));
++    const wars = saved.worldWars ?? [];
++    if (!wars.some((w) => over(w) || helps(w))) return saved;
++    const worldOfficers = { ...(saved.worldOfficers ?? {}) };
++    for (const w of wars) if (over(w)) for (const o of w.officerIds) if (worldOfficers[o]?.status === 'marching') delete worldOfficers[o];
++    return {
++        ...saved, worldOfficers,
++        worldWars: wars.map((w): WorldWar => {
++            if (over(w)) return { ...w, attackerTroops: 0, officerIds: [], allies: [], endSeason: season, outcome: 'lordFell' };
++            return helps(w) ? { ...w, allies: w.allies.filter((a) => !gone.has(a.lordId)) } : w;
++        }),
++    };
++}
++
+ /**
+  * 和玩家結盟的諸侯停止攻打玩家；沒有要改的就原樣回傳。
+  * 主攻是盟友：整場以和議收場，出征武將歸隊。助攻是盟友：只有那一家撤兵，其他國照打。
+diff --git a/tests/FallenSiege.test.ts b/tests/FallenSiege.test.ts
+new file mode 100644
+index 00000000..2354e430
+--- /dev/null
++++ b/tests/FallenSiege.test.ts
+@@ -0,0 +1,32 @@
++/** 諸侯被打到滅亡的當下，牠正在打玩家的仗就收掉，不等換季 */
++import { assert, TestSuite } from './TestRunner';
++import { besiegedSession, onWorldTable } from './SiegeNotice.test';
++
++interface Inner { _worldSave: { worldCities: Record<string, { ownerId: string; garrison: number }>; worldWars: Record<string, unknown>[] } }
++
++export function createFallenSiegeSuite(): TestSuite {
++    const suite = new TestSuite('FallenSiege（滅亡勢力的圍城當場解除）');
++
++    suite.test('打下圍城諸侯的最後一座城：守城戰、圍城提示、他派的援軍都撤掉', () => onWorldTable(async () => {
++        const { session, city } = await besiegedSession();
++        const inner = session as unknown as Inner;
++        const base = inner._worldSave.worldWars[0];
++        const cities = Object.fromEntries(Object.entries(inner._worldSave.worldCities).map(([id, c]) => [id, c.ownerId === 'wei' ? { ...c, ownerId: 'player' } : c]));
++        inner._worldSave = {
++            ...inner._worldSave,
++            worldCities: cities,
++            worldWars: [
++                base,
++                { ...base, warId: 'w2', attackerId: 'shu', allies: [{ lordId: 'wei', side: 'attacker', troops: 500 }] },
++                { ...base, warId: 'mine', attackerId: 'player', defenderId: 'wei', outcome: 'captured', endSeason: base.startSeason },
++            ],
++        };
++        await session.setRivals(session.rivals);
++        assert.isTrue(!!session.rivals.nations.find((n) => n.id === 'wei')?.fallen);
++        assert.equals('lordFell', session.peekLordWorldWars().find((w) => w.warId === 'w')?.outcome);
++        assert.equals(`${city}:shu`, session.peekPlayerBesiegers().map((s) => `${s.cityId}:${s.nationId}`).join());
++        assert.equals('w2', session.pendingLordDefense()?.warId);
++    }));
++
++    return suite;
++}
