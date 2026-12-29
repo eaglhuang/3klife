@@ -151,7 +151,7 @@ export function campaignBriefing(session: Pick<GameSession, 'intelMemo' | 'nextS
     const believed = session.rumorAftermathOf(nationId);
     // 畫面只有一行：假消息的下場（影響這次出征）排前面
     return [
-        ...(believed === undefined ? [] : [believed ? tr('ui.campaign.rumor_believed', '他們信了假消息，防備鬆了。') : tr('ui.campaign.rumor_exposed', '他們識破假消息，嚴陣以待。')]),
+        ...(believed === undefined ? [] : [believed ? tr('ui.campaign.rumor_believed_auto', '他們信了假消息，防備鬆了（親自指揮不受影響）。') : tr('ui.campaign.rumor_exposed_auto', '他們識破假消息，嚴陣以待（親自指揮不受影響）。')]),
         ...(heard.length ? [tr('ui.campaign.intel', '探子：{0}', heard.join('、'))] : []),
     ];
 }

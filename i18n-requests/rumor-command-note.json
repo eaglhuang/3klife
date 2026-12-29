@@ -1,0 +1,27 @@
+{
+  "task": "rumor-command-note",
+  "note": "假消息只影響自動結算，親自指揮不受影響：說明與出征提示加註",
+  "requests": [
+    {
+      "key": "ui.intel.false_body_command",
+      "zhTW": "花 {0} 銀兩放消息給{1}。信了，下一季衝著你的壞事落空，你下次打他時敵方戰力 ×{2}；被識破則 ×{3}。親自指揮時敵方戰力不受影響。",
+      "screen": "lobby",
+      "maxWidth": 90,
+      "note": "假消息說明（親自指揮不受影響）"
+    },
+    {
+      "key": "ui.campaign.rumor_believed_auto",
+      "zhTW": "他們信了假消息，防備鬆了（親自指揮不受影響）。",
+      "screen": "lobby",
+      "maxWidth": 40,
+      "note": "出征提示（親自指揮不受影響）"
+    },
+    {
+      "key": "ui.campaign.rumor_exposed_auto",
+      "zhTW": "他們識破假消息，嚴陣以待（親自指揮不受影響）。",
+      "screen": "lobby",
+      "maxWidth": 40,
+      "note": "出征提示（親自指揮不受影響）"
+    }
+  ]
+}

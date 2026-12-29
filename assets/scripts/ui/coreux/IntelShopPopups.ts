@@ -108,8 +108,8 @@ function pickNext(parent: Node, title: UiText, body: UiText, actions: readonly I
 /** 放假消息前的說明：花費與兩種下場的倍率都從資料檔帶入 */
 export function falseIntelBody(leaderName: string): UiText {
     return {
-        key: 'ui.intel.false_body_factor',
-        zhTW: '花 {0} 銀兩放消息給{1}。信了，下一季衝著你的壞事落空，你下次打他時敵方戰力 ×{2}；被識破則 ×{3}。',
+        key: 'ui.intel.false_body_command',
+        zhTW: '花 {0} 銀兩放消息給{1}。信了，下一季衝著你的壞事落空，你下次打他時敵方戰力 ×{2}；被識破則 ×{3}。親自指揮時敵方戰力不受影響。',
         args: [String(FALSE_INTEL_TUNING.cost), leaderName, String(rumorEnemyFactorOf(true)), String(rumorEnemyFactorOf(false))],
     };
 }

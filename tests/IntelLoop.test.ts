@@ -255,11 +255,15 @@ function pinSili(session: GameSession): void {
         assert.equals(1, rumorEnemyFactorOf(undefined));
         const body = falseIntelBody('曹操') as { args: string[] };
         assert.equals([RUMOR_TUNING.cost, '曹操', rumorEnemyFactorOf(true), rumorEnemyFactorOf(false)].join(), body.args.join());
+        assert.equals('ui.intel.false_body_command', (falseIntelBody('曹操') as { key: string }).key);
+        assert.isTrue((falseIntelBody('曹操') as { zhTW: string }).zhTW.includes('親自指揮時敵方戰力不受影響。'));
     });
 
     suite.test('征伐畫面寫得出情報與假消息下場，各尺寸不出界', () => {
         const lines = campaignBriefing({ nextSeasonIndex: 5, rumorAftermathOf: () => true, intelMemo: new Map([['5|wei', { tierId: 'scout', own: ['第5季', '怕是要找你的麻煩'], lines: [], report: { nationId: 'wei', season: 5, tierId: 'scout', reliable: true, direction: 'hostile' as const } }]]) }, 'wei', tr);
-        assert.equals('他們信了假消息，防備鬆了。|探子：怕是要找你的麻煩', lines.join('|'));
+        assert.equals('他們信了假消息，防備鬆了（親自指揮不受影響）。|探子：怕是要找你的麻煩', lines.join('|'));
+        const exposed = campaignBriefing({ nextSeasonIndex: 5, rumorAftermathOf: () => false, intelMemo: new Map() }, 'wei', tr);
+        assert.equals('他們識破假消息，嚴陣以待（親自指揮不受影響）。', exposed.join('|'));
         const t = rivalText();
         for (const size of UX_TEST_SIZES) {
             const board = campaignBoard(size.w, size.h, { nations: createRivalWorld().nations, leader: (id: string) => ({ id, name: '曹操' }), selected: 'wei', scroll: 0, gold: 100, squad: [{ id: 'a', name: '甲', str: 50, int: 50, lea: 50 }], left: 2, wanted: null, confirming: false, note: '', briefing: lines }, t, size.insets);
