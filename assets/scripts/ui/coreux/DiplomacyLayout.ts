@@ -42,7 +42,8 @@ export function diplomacyBoard(width: number, height: number, s: DiplomacyBoardS
         { name: 'BtnPickGift', action: 'pick:gift', label: t('ui.rival.ux.gift'), sub: t('ui.rival.ux.gift_sub', num(GIFT_GOLD_COST), String(GIFT_RELATION_GAIN)), block: gift, on: pick === 'gift' },
         { name: 'BtnPickAlliance', action: 'pick:alliance', label: t('ui.rival.ux.alliance'), sub: t('ui.rival.ux.alliance_sub'), block: alliance, on: pick === 'alliance' },
     ], s.note || besiegeLine(s.besieged?.[nation.id], t), main, t);
-    fitGiftSub(board.items, board.frame.portrait);
+    fitSub(board.items, 'BtnPickGift', board.frame.portrait);
+    fitSub(board.items, 'BtnPickAlliance', board.frame.portrait);
     if (s.intel && !nation.fallen) {
         const { safe, portrait } = board.frame;
         const box = portrait ? { x: safe.x + safe.w - 148, y: safe.y + safe.h - 408 - 56, w: 136, h: 48 }
@@ -52,9 +53,9 @@ export function diplomacyBoard(width: number, height: number, s: DiplomacyBoardS
     return board;
 }
 
-/** 送禮鈕副字（不換行、不縮字）：先縮到 UX_MIN 下限內放得下；都放不下才換行（UxPainter 讀 subWrap，標籤與副字合起來置中） */
-function fitGiftSub(items: UxItem[], portrait: boolean): void {
-    const btn = items.find((i): i is Extract<UxItem, { k: 'button' }> => i.k === 'button' && i.name === 'BtnPickGift');
+/** 送禮／結盟鈕副字（不縮到下限以下）：先縮到 UX_MIN 下限內放得下；都放不下才換行（UxPainter 讀 subWrap，標籤與副字合起來置中） */
+function fitSub(items: UxItem[], name: string, portrait: boolean): void {
+    const btn = items.find((i): i is Extract<UxItem, { k: 'button' }> => i.k === 'button' && i.name === name);
     if (!btn?.sub) return;
     const inner = uxButtonInnerW(btn.w, portrait);
     const size = btn.subSize ?? (portrait ? 13 : 29);
