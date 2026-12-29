@@ -7250,19 +7250,83 @@ export class GameSession implements AcademyRecordPort {
 
     /** 年度天下大亂：eraCities（或諸侯成長、大亂開關）開著看真正的城數；都關著時和 v65 相同 */
     private _tickEraShift(world: RivalWorld): void {
+        // 玩家統一天下（城表全是玩家；城表關著看字串城主）：任何重排路徑都不動，不清城表、戰事、諸侯，也不發重排事件
+        if (isUnified(this._eraCitiesNow(world))) return;
         const season = this._clock.state.totalSeasonsElapsed;
         if (!v66On('eraCities') && !rivalGrowthFlagged() && !eraChaosOn()) {
+            const kept = this._playerCitiesBeforeEra(world);
             this._rivals = applyEraShift(world, season, this._territories.length);
-            if (this._rivals !== world) this._resetWorldTruth();
+            if (this._rivals !== world) {
+                this._resetWorldTruth();
+                this._restorePlayerCities(kept);
+            }
             return;
         }
+        const kept = this._playerCitiesBeforeEra(world);
         const shift: EraShiftResult = applyEraShiftByCities(world, season, this._territories.length,
             worldTableOn() ? this._worldSave.worldCities : undefined, this.playerHallMapSeat, this._eraStreak);
         this._eraStreak = shift.streak;
         this._rivals = shift.world;
         if (!shift.reshuffled) return;
         this._applyEraReshuffle(shift.cities);
+        this._restorePlayerCities(kept);
         this._emit(GAME_SESSION_EVENTS.EraReshuffled, {});
+    }
+
+    /** 天下大亂評估用的城表：城表開著看城表（沒有城表用開局補的城），關著看字串城主 */
+    private _eraCitiesNow(world: RivalWorld): Readonly<Record<string, WorldCity>> {
+        const seat = this.playerHallMapSeat;
+        return worldTableOn()
+            ? citiesOrBackfill(this._worldSave, seat, world.nations)
+            : Object.fromEntries(Object.entries(this._cityOwnerCode ?? startCityOwners(seat)).map(([id, ownerId]) => [id, { ownerId, garrison: 0 }]));
+    }
+
+    /**
+     * 天下大亂重排前，玩家占的每一座城（城主＋守軍）。大地圖開著看城表（沒有城表用開局補的城），
+     * 關著看字串城主（_cityOwnerCode）。玩家一座城都沒有回 null。
+     */
+    private _playerCitiesBeforeEra(world: RivalWorld): Record<string, WorldCity> | null {
+        const cities = this._eraCitiesNow(world);
+        const mine: Record<string, WorldCity> = {};
+        for (const [id, city] of Object.entries(cities)) if (city.ownerId === PLAYER_LORD_ID) mine[id] = { ownerId: PLAYER_LORD_ID, garrison: city.garrison };
+        return Object.keys(mine).length > 0 ? mine : null;
+    }
+
+    /**
+     * 重排後寫回玩家重排前的城（城主＋守軍照舊）；其餘城維持重排結果。kept 為 null（沒有玩家城）就一行都不動。
+     * 大地圖開著寫城表；關著寫字串城主，只把這些城改回玩家。
+     */
+    private _restorePlayerCities(kept: Record<string, WorldCity> | null): void {
+        if (!kept) return;
+        const seat = this.playerHallMapSeat;
+        if (worldTableOn()) {
+            const base = this._worldSave.worldCities && Object.keys(this._worldSave.worldCities).length > 0
+                ? this._worldSave.worldCities : backfillWorldCities(seat, this._rivals.nations);
+            const cities = this._rivalizeExtraPlayerCities(base, kept);
+            this._worldSave = { ...this._worldSave, worldCities: cities };
+            setSavedWorldCities(cities);
+            this._rivals = syncWorldTerritories(this._withRivalOfficers(this._rivals), this._worldSave, seat);
+            return;
+        }
+        const base = this._cityOwnerCode ?? startCityOwners(seat);
+        const owned = this._rivalizeExtraPlayerCities(Object.fromEntries(Object.entries(base).map(([id, ownerId]) => [id, { ownerId, garrison: 0 }])), kept);
+        this._cityOwnerCode = Object.fromEntries(Object.entries(owned).map(([id, c]) => [id, c.ownerId]));
+    }
+
+    /**
+     * 重排後玩家的城數不增：重排前不是玩家的城（開局補城會把它給玩家）一律歸諸侯，歸城最多的那家（同數取先出現的）。
+     * 玩家城以 kept 為準。
+     */
+    private _rivalizeExtraPlayerCities(cities: Readonly<Record<string, WorldCity>>, kept: Readonly<Record<string, WorldCity>>): Record<string, WorldCity> {
+        const out: Record<string, WorldCity> = { ...cities, ...kept };
+        const held = new Map<string, number>();
+        for (const city of Object.values(out)) if (city.ownerId && city.ownerId !== PLAYER_LORD_ID) held.set(city.ownerId, (held.get(city.ownerId) ?? 0) + 1);
+        const heir = Array.from(held.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] ?? this._rivals.nations[0]?.id;
+        if (heir === undefined) return out;
+        for (const id of Object.keys(out)) {
+            if (out[id].ownerId === PLAYER_LORD_ID && !(id in kept)) out[id] = { ownerId: heir, garrison: out[id].garrison };
+        }
+        return out;
     }
 
     /** 天下大亂門檻已連續達標幾季（不存檔，讀檔與新局歸零） */
