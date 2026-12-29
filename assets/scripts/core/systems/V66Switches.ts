@@ -4,7 +4,7 @@
  */
 import { previewSearch } from './PreviewUrl';
 
-export type V66Switch = 'rumorHold' | 'eraCities' | 'tallyReclaim' | 'vacatePosts';
+export type V66Switch = 'rumorHold' | 'eraCities' | 'tallyReclaim' | 'vacatePosts' | 'cityTribute';
 
 export const V66_DEFAULTS: Readonly<Record<V66Switch, boolean>> = Object.freeze({
     /** 上了假消息當的勢力，這一季的來犯撲空 */
@@ -15,6 +15,8 @@ export const V66_DEFAULTS: Readonly<Record<V66Switch, boolean>> = Object.freeze(
     tallyReclaim: false,
     /** 陣亡、離隊、退役、被擒的人卸下主事、縣令、出征支援與官職 */
     vacatePosts: false,
+    /** 各城收益總表、城市經驗、城市升級等城市系統（正式開關，預設關；網址 ?cityTribute=1 開、=0 關，網址優先） */
+    cityTribute: false,
 });
 
 const forced: Partial<Record<V66Switch, boolean>> = {};
@@ -25,6 +27,11 @@ export function setV66Switch(name: V66Switch, on: boolean | null): void {
     else forced[name] = on;
 }
 
+/** 測試覆寫 > 網址（?名稱=1 開、?名稱=0 關，網址優先於預設）> 預設值 */
 export function v66On(name: V66Switch, search: string = previewSearch()): boolean {
-    return forced[name] ?? (V66_DEFAULTS[name] || new RegExp(`[?&]${name}=1(&|$)`).test(search));
+    const f = forced[name];
+    if (f !== undefined) return f;
+    const url = new RegExp(`[?&]${name}=([01])(&|$)`).exec(search);
+    if (url) return url[1] === '1';
+    return V66_DEFAULTS[name];
 }

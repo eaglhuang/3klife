@@ -10,6 +10,7 @@ import cityProfiles from '../../../resources/data/city-profiles.provisional.json
 import cityGarrison from '../../../resources/data/city-garrison-grain.provisional.json';
 import cityAttributes from '../../../resources/data/city-attributes.provisional.json';
 import worldGeo from '../../../resources/data/world-geo.v1.json';
+import { v66On } from './V66Switches';
 import { startCityOwners } from '../world/WorldCityOwnerCode';
 import type { WorldWar } from '../../shared/lords/WorldTruth';
 import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
@@ -74,8 +75,9 @@ export function cityTributeExpansionOrder(seat: string): string[] {
     return start.map((c) => c.id).concat(rest.map((c) => c.id));
 }
 
+/** 城市系統總開關（正式開關，V66Switches 的 cityTribute；預設關，網址 ?cityTribute=1 開、=0 關）。全專案都走這一支，不直接讀網址。 */
 export function cityTributeFlagged(search: string = previewSearch()): boolean {
-    return /[?&]cityTribute=1(&|$)/.test(search);
+    return v66On('cityTribute', search);
 }
 
 /** 算一城要的欄位（逐城資料；hasGovernor 沒有資料時不給） */
