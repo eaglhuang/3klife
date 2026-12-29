@@ -1,0 +1,261 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index e2e9de363..9cb9b3ada 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -1271,6 +1271,11 @@ const KNOWN_PRODUCT_ITEM_IDS: ReadonlySet<string> = knownProductItemIds(DEFAULT_
+ 
+ type NamableChild = { motherId?: string; fatherId?: string; namedByPlayer?: boolean; pregnancySeasonsLeft?: number };
+ 
++/** 比對用：去掉存檔時間戳後的 JSON */
++function stableSnapshotJson(snapshot: PlayerSaveSnapshot): string {
++    return JSON.stringify({ ...snapshot, savedAt: undefined });
++}
++
+ export class GameSession implements AcademyRecordPort {
+     /** 掛上 AdultGate 的實際年齡來源（欄位初始化即執行） */
+     private readonly _adultGateHook = setActualAgeSource((id) => this.actualAgeOf(id));
+@@ -15056,6 +15061,8 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** via＝改用指定的存檔出口（命令處理器內存檔時用，避免經佇列排隊死結；見 AcademyHost.persist） */
+     public async save(via?: Pick<SessionSaveService, 'save'>): Promise<PlayerSaveSnapshot> {
++        // 讀檔未完成：記憶體還不是玩家的進度，不可寫檔；只記下「要存」，讀完後再補一次（不 await，避免 load 內部等自己）
++        if (this._loading > 0) { this._loadSaveWanted = true; return stampSnapshot(this.createSnapshot()); }
+         const service = via ?? this._requireSave();
+         const snapshot = stampSnapshot(this.createSnapshot());
+         const held = this._savesHeld && !(via && this._viaPassHold === this._saveHoldSeq);
+@@ -15075,6 +15082,12 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 把快照套用的結果回報給存檔服務（同步衝突取代記憶體用）；失敗後禁止存檔 */
+     private _saveFailing = false;
++    /** 讀檔進行中（含等主檔讀取）；>0 時 save() 不寫檔，只記下 _loadSaveWanted */
++    private _loading = 0;
++    /** 讀檔期間有人要求存檔；讀完後只有套用完成之後狀態又有變（或沒有舊檔）才補存一次 */
++    private _loadSaveWanted = false;
++    /** 讀檔套用途中必須寫的一次（舊檔補 npcPlayerId 的回寫，既有行為）；讀完照寫 */
++    private _loadMustWrite = false;
+     /** 這局已有存檔（讀到或寫成功過）／讀檔套用中／換季或戰鬥結算中：切背景落盤只看這三個 */
+     private _hasDocument = false;
+     private _applying = 0;
+@@ -15106,7 +15119,11 @@ export class GameSession implements AcademyRecordPort {
+     public async load(): Promise<boolean> {
+         const save = this._requireSave();
+         this._applying += 1;
++        this._loading += 1;
+         this._hasDocument = false;
++        let baseline: string | null = null;
++        let loaded = false;
++        let failed = false;
+         try {
+             const snapshot = await save.load();
+             // 讀到了就先解除封鎖：套用途中舊檔補欄位會寫回一次
+@@ -15127,13 +15144,36 @@ export class GameSession implements AcademyRecordPort {
+             if (save.lastLoadRecoveredFromBackup()) {
+                 this._emit(GAME_SESSION_EVENTS.LoadRecoveredFromBackup, snapshot);
+             }
++            // 套用完成後的狀態當基準：之後有變才補寫（時間戳不算）
++            baseline = stableSnapshotJson(this.createSnapshot());
++            loaded = true;
+             return true;
+         } catch (error) {
++            failed = true;
+             this._hasDocument = false;
+             await save.reportSessionLoad?.(false);
+             throw error;
+         } finally {
+             this._applying -= 1;
++            this._loading -= 1;
++            // 讀完才補存（放在 try 外，補存失敗不會被當成讀檔失敗而封住存檔）；讀檔失敗時留著旗標，等下次讀檔成功再補
++            if (!failed) await this._flushLoadSaveWanted(baseline);
++        }
++    }
++
++    /** 讀檔期間被要求存過：讀到的檔案與現在記憶體一致就不寫；沒有舊檔或狀態有變才補寫一次 */
++    private async _flushLoadSaveWanted(baseline: string | null): Promise<void> {
++        if (this._loading > 0 || (!this._loadSaveWanted && !this._loadMustWrite)) return;
++        const wanted = this._loadSaveWanted;
++        const mustWrite = this._loadMustWrite;
++        this._loadSaveWanted = false;
++        this._loadMustWrite = false;
++        const changed = baseline === null || stableSnapshotJson(this.createSnapshot()) !== baseline;
++        if (!mustWrite && !(wanted && changed)) return;
++        try {
++            await this.save();
++        } catch (error) {
++            console.warn('[GameSession] 讀完後補存失敗', error);
+         }
+     }
+ 
+@@ -15366,7 +15406,9 @@ export class GameSession implements AcademyRecordPort {
+         // 舊存檔裡已退役仍持虎符：只在記憶體收回，等玩家下一次正常存檔才寫回
+         this._reclaimRetiredTallies();
+         if (npcIdBackfilled) {
+-            await this.save();
++            // 讀檔途中不可在這裡 await save（會被讀檔閘門記成等待）：改記成讀完必寫一次
++            if (this._loading > 0) this._loadMustWrite = true;
++            else await this.save();
+         }
+         this._applying -= 1;
+         this._emit(GAME_SESSION_EVENTS.Loaded, snapshot);
+diff --git a/tests/SaveDuringLoadGuard.test.ts b/tests/SaveDuringLoadGuard.test.ts
+new file mode 100644
+index 000000000..04135b384
+--- /dev/null
++++ b/tests/SaveDuringLoadGuard.test.ts
+@@ -0,0 +1,157 @@
++/**
++ * SaveDuringLoadGuard.test.ts — GameSession.load() 未完成前呼叫 save()：不可寫檔、也不可默默丟掉。
++ *
++ * 規則：讀檔期間的 save() 只記下「要存」並立刻回傳（不 await 讀檔，避免 load 內部自己 await 造成死結）；
++ * 讀完後若記憶體狀態和剛讀到的檔案不同（或根本沒有舊檔），就補存一次；狀態一樣就不寫。
++ * 讀檔失敗時照現行處理（PlayerSaveService 擋存檔、原檔不動），失敗不會讓之後的讀檔／存檔永遠被擋。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { PlayerSaveService, PLAYER_SAVE_KEY } from '../assets/scripts/core/services/PlayerSaveService';
++import { ApiSaveGateway } from '../assets/scripts/core/api/localserver/ApiSaveGateway';
++import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
++
++/** 可以卡住主檔讀取、也可以讓下一次主檔讀取失敗的假儲存；只算主檔鍵的寫入次數 */
++class GateStorage extends MemoryStorageAdapter {
++    public gate: Promise<void> | null = null;
++    public failNextRead = false;
++    public mainWrites = 0;
++    public override async get<T>(key: string): Promise<T | null> {
++        if (key === PLAYER_SAVE_KEY) {
++            if (this.gate) await this.gate;
++            if (this.failNextRead) { this.failNextRead = false; throw new Error('讀取失敗（測試）'); }
++        }
++        return super.get<T>(key);
++    }
++    public override async set<T>(key: string, value: T): Promise<void> {
++        if (key === PLAYER_SAVE_KEY) this.mainWrites += 1;
++        await super.set(key, value);
++    }
++}
++
++function rig(storage: GateStorage): GameSession {
++    const store = new PlayerSaveService(storage);
++    const bundle = createLocalApi(store, { now: () => 1_000 });
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore([]));
++    session.setSaveService(new ApiSaveGateway(bundle.api, store));
++    return session;
++}
++
++/** 先用一局正常存好一份舊檔（由 GameSession 自己寫，格式與遊戲一致） */
++async function seedOldSave(storage: GateStorage): Promise<string> {
++    await rig(storage).save();
++    const raw = await MemoryStorageAdapter.prototype.get.call(storage, PLAYER_SAVE_KEY);
++    assert.isTrue(raw !== null, '前提：舊檔已寫入');
++    storage.mainWrites = 0;
++    return JSON.stringify(raw);
++}
++
++/** 直接讀底層值，不經過讀取閘門（閘門關著時一般 get 會等到放行） */
++async function stored(storage: GateStorage): Promise<string> {
++    return JSON.stringify(await MemoryStorageAdapter.prototype.get.call(storage, PLAYER_SAVE_KEY));
++}
++
++/** 開始讀檔但先卡在主檔讀取上；回傳放行函式與讀檔 Promise */
++function holdLoad(storage: GateStorage, session: GameSession) {
++    let release!: () => void;
++    storage.gate = new Promise<void>((done) => { release = done; });
++    const loading = session.load();
++    const pending: Promise<unknown>[] = [];
++    const during = (): void => { pending.push(session.save().catch(() => undefined)); };
++    const open = (): void => { storage.gate = null; release(); };
++    return { loading, open, during, settle: () => Promise.all(pending) };
++}
++
++const tick = (): Promise<void> => new Promise((done) => setTimeout(done, 0));
++
++export function createSaveDuringLoadGuardSuite(): TestSuite {
++    const suite = new TestSuite('SaveDuringLoadGuard（讀檔未完成前的存檔：不寫、不丟，讀完補一次）');
++
++    suite.test('(1) 讀檔等待中 save：原存檔不變，讀完狀態沒變也不改寫', async () => {
++        const storage = new GateStorage();
++        const original = await seedOldSave(storage);
++        const session = rig(storage);
++        const { loading, open, during, settle } = holdLoad(storage, session);
++        await tick();
++        const writesBefore = storage.mainWrites;
++        during();
++        assert.equals(writesBefore, storage.mainWrites, '讀檔等待中不可寫主檔');
++        assert.equals(original, await stored(storage), '等待中原存檔不變');
++        open();
++        assert.isTrue(await loading);
++        await settle();
++        assert.equals(original, await stored(storage), '讀完狀態沒變，原存檔不變');
++    });
++
++    suite.test('(2) 讀檔失敗：原檔不被覆蓋；之後讀檔成功就能存', async () => {
++        const storage = new GateStorage();
++        const original = await seedOldSave(storage);
++        const session = rig(storage);
++        const { loading, open, during, settle } = holdLoad(storage, session);
++        await tick();
++        during();
++        storage.failNextRead = true;
++        open();
++        let failed = false;
++        try { await loading; } catch { failed = true; }
++        await settle();
++        assert.isTrue(failed, '前提：讀檔失敗');
++        assert.equals(original, await stored(storage), '讀檔失敗時原檔不可被覆蓋');
++        // 現行失敗處理：讀檔失敗後仍擋存檔，不會拿空白記憶體蓋舊檔
++        let blocked = false;
++        try { await session.save(); } catch { blocked = true; }
++        assert.isTrue(blocked, '現行處理：讀檔失敗後存檔仍被擋');
++        assert.equals(original, await stored(storage));
++        // 重新讀檔成功後，存檔照常可以寫
++        assert.isTrue(await session.load());
++        const before = storage.mainWrites;
++        await session.save();
++        assert.isTrue(storage.mainWrites > before, '讀檔成功後存檔確實寫入');
++    });
++
++    suite.test('(3) 新玩家（沒有舊檔）：讀檔期間 save，讀完後第一次存檔成功', async () => {
++        const storage = new GateStorage();
++        const session = rig(storage);
++        const { loading, open, during, settle } = holdLoad(storage, session);
++        await tick();
++        during();
++        assert.equals('null', await stored(storage), '讀檔期間不可寫第一份檔');
++        open();
++        assert.isFalse(await loading, '沒有舊檔時 load 回 false');
++        await settle();
++        assert.isTrue((await stored(storage)) !== 'null', '讀完後補存出第一份檔');
++        const before = storage.mainWrites;
++        await session.save();
++        assert.isTrue(storage.mainWrites > before, '之後的正常存檔也會寫');
++    });
++
++    suite.test('(4) 等待中多次 save：讀完只補寫一次', async () => {
++        const storage = new GateStorage();
++        const session = rig(storage);
++        const { loading, open, during, settle } = holdLoad(storage, session);
++        await tick();
++        during(); during(); during();
++        assert.equals(0, storage.mainWrites, '等待中零次寫入');
++        open();
++        await loading;
++        await settle();
++        assert.equals(1, storage.mainWrites, '連續三次 save 只補寫一次');
++    });
++
++    suite.test('(5) 讀完狀態沒變：不必多寫', async () => {
++        const storage = new GateStorage();
++        await seedOldSave(storage);
++        const session = rig(storage);
++        const { loading, open, during, settle } = holdLoad(storage, session);
++        await tick();
++        during();
++        open();
++        assert.isTrue(await loading);
++        await settle();
++        assert.equals(0, storage.mainWrites, '讀完與檔案一致時不寫');
++    });
++
++    return suite;
++}
