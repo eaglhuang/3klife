@@ -1,0 +1,158 @@
+diff --git a/assets/scripts/ui/core/SeasonChroniclePopupController.ts b/assets/scripts/ui/core/SeasonChroniclePopupController.ts
+index f53cb7918..2806c72b7 100644
+--- a/assets/scripts/ui/core/SeasonChroniclePopupController.ts
++++ b/assets/scripts/ui/core/SeasonChroniclePopupController.ts
+@@ -13,6 +13,7 @@ import { cityEncounterDef, encounterStockLine, type SeasonChronicleState } from
+ import type { MentorHoldingsButtonBinding, MentorHoldingsHostLike } from './MentorHoldingsController';
+ import { input, Input, EventKeyboard, KeyCode, Node, EventTouch } from 'cc';
+ import { makeChronicleDismiss } from './SeasonChronicleLayout';
++import { seasonResolveHint, type SeasonResolveHintTr } from './SeasonResolveHint';
+ 
+ /** 開場 FSM、信件與三段教學全部退場後，才放行季報；掛載途中也必須保持關閉。 */
+ export function canShowSeasonChronicle(context: {
+@@ -128,6 +129,8 @@ export interface SeasonChroniclePopupDeps<H extends MentorHoldingsHostLike> {
+     stock?(): { gold: number; food: number; wood: number };
+     resolve(optionIndex: 0 | 1): Promise<CityEncounterResolveResult>;
+     toast(message: string): void;
++    /** 提示句的 i18n 查表（tr：有譯文用譯文，沒有用 zh-TW 原文）；沒給時用原文 */
++    tr?: SeasonResolveHintTr;
+     /** 所有開窗入口共用的守衛；不允許時合併為一筆待開請求，不標記已讀。 */
+     canOpen?: () => boolean;
+     /** 延後開窗也需由宿主拉至最上層。 */
+@@ -252,8 +255,8 @@ export class SeasonChroniclePopupController<H extends MentorHoldingsHostLike> {
+         try {
+             const result = await this._deps.resolve(optionIndex);
+             if (!result.ok) {
+-                if (result.reason === 'shortfall') this._deps.toast(`${result.resource ?? '資源'}不足，無法執行`);
+-                else if (result.reason === 'no-target') this._deps.toast('府中無將可受此機緣');
++                const hint = seasonResolveHint(result, this._deps.tr);
++                if (hint !== null) this._deps.toast(hint);
+                 return;
+             }
+             this._resultLine = result.line;
+diff --git a/assets/scripts/ui/core/SeasonEventPopupController.ts b/assets/scripts/ui/core/SeasonEventPopupController.ts
+index 66e7ac7b1..3146a8c19 100644
+--- a/assets/scripts/ui/core/SeasonEventPopupController.ts
++++ b/assets/scripts/ui/core/SeasonEventPopupController.ts
+@@ -7,6 +7,7 @@
+  */
+ import { seasonEventDef, type SeasonEventInstance } from '../../core/systems/SeasonPersonalityEvents';
+ import type { MentorHoldingsButtonBinding, MentorHoldingsHostLike } from './MentorHoldingsController';
++import { seasonResolveHint, type SeasonResolveHintTr } from './SeasonResolveHint';
+ 
+ export interface SeasonEventView {
+     texts: Record<string, string>;
+@@ -64,6 +65,8 @@ export interface SeasonEventPopupDeps<H extends MentorHoldingsHostLike> {
+     toast(message: string): void;
+     /** 文字查表（i18n）；沒給時用 zh-TW 預設 */
+     lookup?: SeasonEventLookup;
++    /** 提示句的 i18n 查表（tr：有譯文用譯文，沒有用 zh-TW 原文）；沒給時用原文 */
++    tr?: SeasonResolveHintTr;
+ }
+ 
+ export class SeasonEventPopupController<H extends MentorHoldingsHostLike> {
+@@ -101,11 +104,14 @@ export class SeasonEventPopupController<H extends MentorHoldingsHostLike> {
+         this._busy = true;
+         try {
+             const result = await this._deps.resolve(optionIndex);
+-            if (!result.ok && result.reason === 'shortfall') {
+-                this._deps.toast(`${result.resource ?? '資源'}不足，無法執行`);
+-                return;
++            if (result.ok) {
++                this._deps.toast(result.line);
++            } else {
++                // 付不起：只提示、窗不關；none（已處理或已過季）：提示後照常換下一起或關窗
++                const hint = seasonResolveHint(result, this._deps.tr);
++                if (hint !== null) this._deps.toast(hint);
++                if (result.reason === 'shortfall') return;
+             }
+-            if (result.ok) this._deps.toast(result.line);
+             if (!this._show(this._deps.next()) && this._host) this._host.node.active = false;
+         } finally {
+             this._busy = false;
+diff --git a/assets/scripts/ui/core/SeasonResolveHint.ts b/assets/scripts/ui/core/SeasonResolveHint.ts
+new file mode 100644
+index 000000000..01a504723
+--- /dev/null
++++ b/assets/scripts/ui/core/SeasonResolveHint.ts
+@@ -0,0 +1,28 @@
++/**
++ * 季節事件（性格事件）與市井奇遇回應失敗時的提示句（PROG-r46）。
++ * 文字走 i18n 鍵；沒有譯文時用 zh-TW 原文後備（鍵的申請檔：i18n-requests/PROG-r46-season-event.json）。
++ */
++export type SeasonResolveHintTr = (key: string, zhTW: string, ...args: string[]) => string;
++
++export const SEASON_RESOLVE_HINT_KEY = {
++    shortfall: 'ui.season.hint.shortfall_r46',
++    noTarget: 'ui.season.hint.no_target_r46',
++    none: 'ui.season.hint.none_r46',
++} as const;
++
++export const SEASON_RESOLVE_HINT_FALLBACK = {
++    shortfall: '{0}不足，無法執行',
++    noTarget: '府中無將可受此機緣',
++    none: '此事已處理或已過季，無法再選',
++} as const;
++
++/** 回應失敗的提示句；成功回傳 null。tr 未給時用原文後備。 */
++export function seasonResolveHint(
++    result: { ok: boolean; line?: string; reason?: string; resource?: string },
++    tr: SeasonResolveHintTr = (_key, zhTW, ...args) => args.reduce((text, arg, i) => text.split(`{${i}}`).join(arg), zhTW),
++): string | null {
++    if (result.ok) return null;
++    if (result.reason === 'shortfall') return tr(SEASON_RESOLVE_HINT_KEY.shortfall, SEASON_RESOLVE_HINT_FALLBACK.shortfall, result.resource ?? '資源');
++    if (result.reason === 'no-target') return tr(SEASON_RESOLVE_HINT_KEY.noTarget, SEASON_RESOLVE_HINT_FALLBACK.noTarget);
++    return tr(SEASON_RESOLVE_HINT_KEY.none, SEASON_RESOLVE_HINT_FALLBACK.none);
++}
+diff --git a/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts b/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts
+index 8eb20d522..34418b4d3 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts
+@@ -73,6 +73,7 @@ export async function mountSeasonEventPopup(ctx: LobbySeasonPopupsContext): Prom
+         },
+         toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 3 }); },
+         lookup: (key, ...args) => services().i18n.t(key, ...args),
++        tr: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
+     });
+     await popup.mount();
+     ctx.seasonEventPopup = popup;
+@@ -127,6 +128,7 @@ export async function mountSeasonChroniclePopup(ctx: LobbySeasonPopupsContext):
+             return result;
+         },
+         toast: (message) => { services().event.emit('SHOW_TOAST', { message, duration: 3 }); },
++        tr: (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
+     });
+     await popup.mount();
+     ctx.seasonChroniclePopup = popup;
+diff --git a/i18n-requests/PROG-r46-season-event.json b/i18n-requests/PROG-r46-season-event.json
+new file mode 100644
+index 000000000..4f602ae1d
+--- /dev/null
++++ b/i18n-requests/PROG-r46-season-event.json
+@@ -0,0 +1,26 @@
++{
++  "task": "PROG-r46-season-event",
++  "requests": [
++    {
++      "key": "ui.season.hint.shortfall_r46",
++      "zhTW": "{0}不足，無法執行",
++      "screen": "season-event",
++      "maxWidth": 9,
++      "note": "季節事件與市井奇遇（三國季報）抉擇時付不起的提示 toast。{0} 為資源名（黃金、糧草、木材）。窗不關，玩家可改選。白話、簡短。"
++    },
++    {
++      "key": "ui.season.hint.no_target_r46",
++      "zhTW": "府中無將可受此機緣",
++      "screen": "season-event",
++      "maxWidth": 9,
++      "note": "市井奇遇需要一位在世武將承受，府中沒有人時的提示 toast。不使用 {0}。"
++    },
++    {
++      "key": "ui.season.hint.none_r46",
++      "zhTW": "此事已處理或已過季，無法再選",
++      "screen": "season-event",
++      "maxWidth": 14,
++      "note": "季節事件或市井奇遇已經答過、或已換季而無法再選的提示 toast。窗會接著換下一則或關閉。不使用 {0}。"
++    }
++  ]
++}

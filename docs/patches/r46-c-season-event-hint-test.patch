@@ -1,0 +1,81 @@
+diff --git a/tests/SeasonEventNoneHint.test.ts b/tests/SeasonEventNoneHint.test.ts
+new file mode 100644
+index 000000000..21fabedcc
+--- /dev/null
++++ b/tests/SeasonEventNoneHint.test.ts
+@@ -0,0 +1,75 @@
++/**
++ * SeasonEventNoneHint.test.ts — 季節事件／市井奇遇回應失敗（reason: none）時要有提示句（PROG-r46）
++ * 文字走 i18n 鍵（ui.season.hint.*_r46），沒譯文時用 zh-TW 原文後備。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { seasonResolveHint, SEASON_RESOLVE_HINT_FALLBACK, SEASON_RESOLVE_HINT_KEY, type SeasonResolveHintTr } from '../assets/scripts/ui/core/SeasonResolveHint';
++
++const eq = (a: unknown, b: unknown, msg?: string): void => assert.isTrue(a === b, msg ?? `${JSON.stringify(a)} !== ${JSON.stringify(b)}`);
++const read = (rel: string): string => fs.readFileSync(path.resolve(__dirname, '..', rel), 'utf8');
++
++/** 記錄呼叫並照 zh-TW 原文填參數（模擬缺譯文時的後備行為） */
++function recordingTr(): { tr: SeasonResolveHintTr; calls: Array<{ key: string; zhTW: string; args: string[] }> } {
++    const calls: Array<{ key: string; zhTW: string; args: string[] }> = [];
++    const tr: SeasonResolveHintTr = (key, zhTW, ...args) => {
++        calls.push({ key, zhTW, args });
++        return args.reduce((text, arg, i) => text.split(`{${i}}`).join(arg), zhTW);
++    };
++    return { tr, calls };
++}
++
++export function createSeasonEventNoneHintSuite(): TestSuite {
++    const suite = new TestSuite('SeasonEventNoneHint (季節回應無提示)');
++
++    suite.test('reason none：給提示句（季節事件與奇遇共用）', () => {
++        const { tr, calls } = recordingTr();
++        const line = seasonResolveHint({ ok: false, reason: 'none' }, tr);
++        assert.isTrue(typeof line === 'string' && line.length > 0, '不可為空');
++        eq(calls[0].key, SEASON_RESOLVE_HINT_KEY.none);
++        eq(line, SEASON_RESOLVE_HINT_FALLBACK.none);
++    });
++
++    suite.test('shortfall 與 no-target 文字不變（只是改走鍵，原文後備相同）', () => {
++        const { tr } = recordingTr();
++        eq(seasonResolveHint({ ok: false, reason: 'shortfall', resource: '黃金' }, tr), '黃金不足，無法執行');
++        eq(seasonResolveHint({ ok: false, reason: 'shortfall' }, tr), '資源不足，無法執行');
++        eq(seasonResolveHint({ ok: false, reason: 'no-target' }, tr), '府中無將可受此機緣');
++    });
++
++    suite.test('成功不出提示（交給各自的結果句）', () => {
++        const { tr, calls } = recordingTr();
++        assert.isTrue(seasonResolveHint({ ok: true, line: '某事' }, tr) === null);
++        eq(calls.length, 0);
++    });
++
++    suite.test('三種提示都有獨立鍵，且鍵帶 _r46 後綴', () => {
++        const keys = Object.values(SEASON_RESOLVE_HINT_KEY);
++        eq(new Set(keys).size, keys.length);
++        for (const k of keys) assert.isTrue(k.startsWith('ui.season.hint.') && k.endsWith('_r46'), k);
++    });
++
++    suite.test('申請檔含三把鍵，zhTW 與後備原文一致', () => {
++        const req = JSON.parse(read('i18n-requests/PROG-r46-season-event.json'));
++        const byKey = new Map<string, { zhTW: string }>(req.requests.map((r: { key: string; zhTW: string }) => [r.key, r]));
++        for (const name of ['shortfall', 'noTarget', 'none'] as const) {
++            const key = SEASON_RESOLVE_HINT_KEY[name];
++            assert.isTrue(byKey.has(key), key);
++            eq(byKey.get(key)!.zhTW, SEASON_RESOLVE_HINT_FALLBACK[name]);
++        }
++    });
++
++    suite.test('接線：兩個控制器改走共用提示，不再寫死中文', () => {
++        const event = read('assets/scripts/ui/core/SeasonEventPopupController.ts');
++        const chronicle = read('assets/scripts/ui/core/SeasonChroniclePopupController.ts');
++        const lobby = read('assets/scripts/ui/scenes/lobby/LobbySeasonPopups.ts');
++        assert.isTrue(event.includes('seasonResolveHint('), '季節事件控制器未呼叫共用提示');
++        assert.isTrue(chronicle.includes('seasonResolveHint('), '奇遇控制器未呼叫共用提示');
++        assert.isFalse(chronicle.includes('府中無將可受此機緣'), '奇遇控制器仍寫死中文');
++        assert.isFalse(event.includes('不足，無法執行'), '季節事件控制器仍寫死中文');
++        assert.isTrue(lobby.includes('services().i18n.tr('), '大廳未注入 i18n.tr');
++    });
++
++    return suite;
++}
