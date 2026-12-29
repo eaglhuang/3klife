@@ -136,7 +136,10 @@ import { isSocialBlocked, orderCityPeople } from '../LifeStreetSocialModel';
 import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDrawFallbackBubble, STREET_REACTION_SFX } from '../StreetBubbleEvents';
 import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
 import { bubbleLocalCenter } from './LifeBubbleSpace';
-import { placeCornerBadge } from '../LifeBubblePlace';
+import { placeCornerBadge, shopScreenWidth, streetFixedRects } from '../LifeBubblePlace';
+
+/** 鐵匠鋪（mkt_smithy）在長街地圖的寬（life-market-map.json） */
+const SMITHY_SHOP_MAP_W = 144;
 import { LIFE_HEAD_BUBBLE_SEC, anyLifeBubbleShown, cancelLifeBubbleWaiters, hasLifeBubble, keepBubblesInView, removeLifeBubbles, removeLifeHeadBubble, setBubbleView, showLifeHeadBubble, whenLifeBubblesClear } from './LifeHeadBubble';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
@@ -4019,6 +4022,12 @@ export class LifeProtoScene extends Component {
     }
 
     /** 大街世界層寬度（relayout 與換場景判斷共用） */
+    /** 直屏路人泡泡寬不大於鐵匠鋪店面寬（地圖寬 144，同 life-market-map.json 的 smithy）；橫屏不設 */
+    private chatterOpts(): { maxWidthPx: number } | undefined {
+        if (!this.isStreetPortrait()) return undefined;
+        return { maxWidthPx: shopScreenWidth(SMITHY_SHOP_MAP_W, this.streetWorldW(), this.h, this.camK()) };
+    }
+
     private streetWorldW(): number {
         const base = this.isStreetPortrait() ? portraitStreetWidth(this.w, this.h) : this.w;
         return this.isBigHeadStreet() && this.isPlayerStreet() ? longStreetWorldWidth(base, this.h) : base;
@@ -6982,9 +6991,9 @@ export class LifeProtoScene extends Component {
         if (this.w > this.h) for (const r of rail) view.l = Math.max(view.l, (r.x + r.w - px) / k);
         // 固定介面（角落鈕、底列、事件條、跳過鈕、名冊欄）泡泡都不蓋
         for (const r of this.ringKeepOut().concat(rail)) view.crowd.push(screenToWorldRect(r, px, py, k));
-        // 陳伯餅攤的牌子也是街上固定物：泡泡不蓋它
+        // 陳伯餅攤的牌子、長街的店名牌（世界座標）也是街上固定物：泡泡不蓋它們
         const sign = this.pancake?.signRect();
-        if (sign) view.crowd.push(screenToWorldRect(sign, px, py, k));
+        view.crowd.push(...streetFixedRects(sign ? screenToWorldRect(sign, px, py, k) : null, this.longArt?.plateRects() ?? []));
         return view;
     }
 
@@ -7398,7 +7407,7 @@ export class LifeProtoScene extends Component {
                 const anchor = inFigure ? this.venueFigures?.speechAnchor(actorId) : a?.view.root;
                 if (!anchor?.isValid || (!inFigure && !a)) return false;
                 if (this.venueFigures) { this.venueFigures.hush(); this.venueFigures.quiet = true; this.chatterQuiet = true; }
-                showLifeHeadBubble(anchor, 'life-chatter', text, inFigure || !a ? 4 : this.bodyH(a) + 4, undefined, onTap, seconds);
+                showLifeHeadBubble(anchor, 'life-chatter', text, inFigure || !a ? 4 : this.bodyH(a) + 4, undefined, onTap, seconds, this.chatterOpts());
                 return true;
             },
             hush: () => {

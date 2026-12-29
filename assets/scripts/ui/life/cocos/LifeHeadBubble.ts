@@ -9,7 +9,7 @@ import { sunBeamDeviceTier } from '../../../core/systems/HallWeather';
 import type { CityEmote } from '../LifeCityQHeadModel';
 import { paintCityEmote } from './LifeCityEmoteArt';
 import { layoutBubble } from '../LifeTextLayout';
-import { BUBBLE_MARGIN, placeBubble, placeBubbleClear } from '../LifeBubblePlace';
+import { BUBBLE_MARGIN, chatterBubbleMaxW, placeBubble, placeBubbleClear } from '../LifeBubblePlace';
 import type { BubbleRect, BubbleView } from '../LifeBubblePlace';
 import { PageNodePool } from '../../core/PageNodePool';
 import { fitLabel, hexToColor, makeLabel, newUiNode } from './LifeUiKit';
@@ -17,7 +17,7 @@ import { fitLabel, hexToColor, makeLabel, newUiNode } from './LifeUiKit';
 export const LIFE_HEAD_BUBBLE_SEC = 2.5;
 
 /** 可選排版限制：maxLines 行數上限（超出加…）；maxWidthFrac 最寬占畫面寬的比例 */
-export interface BubbleOpts { maxLines?: number; maxWidthFrac?: number }
+export interface BubbleOpts { maxLines?: number; maxWidthFrac?: number; /** 最寬（螢幕 px）；字級不縮，放不下一個字時取能放下的最小寬 */ maxWidthPx?: number }
 
 const BUBBLE_NODE_NAME = 'LifeHeadBubble';
 const FILL = hexToColor('FFF8E7');
@@ -344,6 +344,7 @@ export function showLifeHeadBubble(
         const v: ScaledView = viewProvider?.() ?? NO_LIMIT;
         maxW = Math.min(maxW, (v.r - v.l) * opts.maxWidthFrac * (v.zoom ?? 1));
     }
+    if (opts?.maxWidthPx) maxW = Math.min(maxW, chatterBubbleMaxW(opts.maxWidthPx, font + PAD_X * 2 + iconW, 0));
     const lay = layoutBubble(text, font, PAD_X, MIN_W, maxW - iconW, opts?.maxLines);
     const w = lay.w + iconW;
     if (opts?.maxWidthFrac) {

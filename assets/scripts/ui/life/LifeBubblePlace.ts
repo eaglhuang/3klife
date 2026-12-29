@@ -4,6 +4,8 @@
  * 整個泡泡夾在畫面內；旁邊已經有泡泡就一高一低（不互蓋、不同高）；尾巴指向說話者。
  * 座標都是街的座標（y 向上），x／y 是泡泡左下角。
  */
+import { longStreetFit } from './LifeStreetStyle';
+
 export interface BubbleRect { x: number; y: number; w: number; h: number }
 export interface BubbleView { l: number; r: number; b: number; t: number }
 
@@ -42,6 +44,21 @@ export function placeBubble(speakerX: number, headY: number, w: number, h: numbe
     }
     const tipX = Math.max(view.l + BUBBLE_MARGIN, Math.min(view.r - BUBBLE_MARGIN, speakerX));
     return { x, y, tipX, tipY: headY - 8 };
+}
+
+/** 街上不會動的店招（餅攤牌子、長街店名牌）：泡泡要避開，回傳的矩形與 view.crowd 同一座標系 */
+export function streetFixedRects(sign: BubbleRect | null, shops: readonly BubbleRect[]): BubbleRect[] {
+    return (sign ? [sign] : []).concat(shops.map((r) => ({ x: r.x, y: r.y, w: r.w, h: r.h })));
+}
+
+/** 長街上一家店（地圖單位寬）在螢幕上的寬：和長街底圖同一倍率（longStreetFit）乘世界層縮放 */
+export function shopScreenWidth(mapW: number, worldW: number, viewH: number, zoom: number): number {
+    return mapW * longStreetFit(worldW, viewH).k * zoom;
+}
+
+/** 直屏路人泡泡寬上限＝店面寬；但至少要放得下一個字（字級不縮）加左右內距 */
+export function chatterBubbleMaxW(shopW: number, font: number, padX: number): number {
+    return Math.max(shopW, font + padX * 2);
 }
 
 /** 擺不下時依序縮小的倍率 */
