@@ -29,7 +29,7 @@
 
 | # | 檔:行 | 什麼情況會碰到 | 玩家看到什麼 | 建議一句修法 | 碰禁改檔 |
 |---|---|---|---|---|---|
-| 9 | `ui/components/GeneralPickerSheet.ts:92–95`（對話框 TOUCH_END） | 只有 recommendId 有值才 onSelect；無推薦對象時點對話框 | 沒有反應、沒有提示 | 無 recommendId 時不掛監聽，或加提示 | 否（需確認：builder 未在範圍內，未驗 null 是否常見） |
+| 9 | `ui/components/GeneralPickerSheet.ts:92–95`（對話框 TOUCH_END）；呼叫端 `DomesticScreenBinder.ts:150`，recommendId 於 `DomesticMainModel.ts:342–345` 計算 | 選到灰圈不擅長者（tier 1），且名單中沒有未 blocked、tier 比他高的人（例如名冊只剩一人、或高圈者皆 child-only）。此時 recommendId 為 undefined，只回 alone 台詞（`DomesticGovernorView.ts:165–173`、`DomesticMainModel.ts:343`） | 點對話框沒有反應、沒有提示（GeneralPickerSheet.ts:92–95 的 `if (id)` 守衛） | 無推薦對象時點擊補一句提示，或不掛監聽 | 否。**常見**：正常流程即可碰到。未查：`_whoOutPicker` 分支（DomesticMainModel.ts:349 起）與 MissionDetailModel.ts:172 是否有同類邏輯 |
 | 10 | `ui/components/GeneralListComposite.ts:1165–1166` + `core/RetirementFlowController.ts:105–115`（退役「下一位」） | 只有一位可退役時，selectNext 循環回自己 | 畫面不變、無提示，還會清掉已選的媒介與接收 | 候選不足 2 人時按鈕標灰或 toast | 否 |
 
 - 邊緣、排除：`GeneralListComposite.ts:1171–1172` + `RetirementFlowController.ts:83–100`（「接收：無」「媒介：無」）。無子嗣時按下沒變化，但「無」字本身算說明，排除。
