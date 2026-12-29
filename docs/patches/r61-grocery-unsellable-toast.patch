@@ -1,0 +1,53 @@
+diff --git a/assets/scripts/ui/life/cocos/GroceryShopPanel.ts b/assets/scripts/ui/life/cocos/GroceryShopPanel.ts
+index c83d8795b1..5600cbb0ea 100644
+--- a/assets/scripts/ui/life/cocos/GroceryShopPanel.ts
++++ b/assets/scripts/ui/life/cocos/GroceryShopPanel.ts
+@@ -9,6 +9,7 @@
+  *  - 結果訊息用一行字，不彈窗。
+  */
+ import { tapGuard } from '../../../core/systems/TapGuardCore';
++import { services } from '../../../core/managers/ServiceLoader';
+ import { _decorator, Color, Component, Label, Node, UITransform } from 'cc';
+ import type { GroceryShopController, GroceryShopOutcome, GroceryBuyRow, GroceryWorkRow } from '../../../core/economy/GroceryShopController';
+ import type { GroceryBuyFilter } from '../../../core/economy/GroceryShopModel';
+@@ -216,6 +217,7 @@ export class GroceryShopPanel extends Component {
+             setBoxColor(row.btn, r.sellable ? C_BTN : C_BTN_OFF);
+             row.btn.off(Node.EventType.TOUCH_END);
+             if (r.sellable) row.btn.on(Node.EventType.TOUCH_END, () => this.report(this.deps.controller.sell(r.uid)));
++            else row.btn.on(Node.EventType.TOUCH_END, () => services().event.emit('SHOW_TOAST', { message: t('life.grocery.unsellable_heirloom'), duration: 2.5 }));
+         });
+         this.hideRowsFrom(rows.length);
+     }
+diff --git a/i18n-requests/r61-grocery-unsellable-toast.json b/i18n-requests/r61-grocery-unsellable-toast.json
+new file mode 100644
+index 0000000000..40db78619a
+--- /dev/null
++++ b/i18n-requests/r61-grocery-unsellable-toast.json
+@@ -0,0 +1,6 @@
++{
++  "task": "r61-grocery-unsellable-toast",
++  "requests": [
++    { "key": "life.grocery.unsellable_heirloom", "zhTW": "傳家寶是家裡的寶貝，不能賣。", "screen": "生活圈雜貨鋪賣出頁（不可賣傳家物點擊提示 toast）", "maxWidth": 320, "note": "點到不可賣的傳家物列時說明原因" }
++  ]
++}
+diff --git a/i18n-requests/r61-grocery-unsellable-toast.translations.json b/i18n-requests/r61-grocery-unsellable-toast.translations.json
+new file mode 100644
+index 0000000000..0c5d6c731c
+--- /dev/null
++++ b/i18n-requests/r61-grocery-unsellable-toast.translations.json
+@@ -0,0 +1,15 @@
++{
++  "task": "r61-grocery-unsellable-toast",
++  "note": "雜貨鋪不可賣傳家物點擊提示",
++  "translations": {
++    "zh-CN": {
++      "life.grocery.unsellable_heirloom": "传家宝是家里的宝贝，不能卖。"
++    },
++    "en": {
++      "life.grocery.unsellable_heirloom": "Heirlooms are family treasures and can't be sold."
++    },
++    "ja": {
++      "life.grocery.unsellable_heirloom": "家宝は家族の宝物なので、売れません。"
++    }
++  }
++}
