@@ -1,7 +1,7 @@
 // @spec-source → 學府手機版（使用者裁定 2026-12-23）；打斷彈窗卡片高度貼內容，派工 2026-12-24
 /**
  * AcademyInterruptFit — 直式打斷彈窗（academy-interrupt-main.portrait）依實際內容重排，卡片不留大片空白。
- * interruptCardFit 是純計算；applyInterruptCardFit 只在掛的是直式版面時改節點。
+ * interruptCardFit 是純計算；applyInterruptCardFit 只在掛的是直式版面時改節點，橫式（橫、直 json 都有 AcademyInterruptStroke）不動。
  */
 import { Node, UITransform, Widget } from 'cc';
 import type { AcademyFlowViewState } from './AcademyFlowView';
@@ -25,6 +25,11 @@ const CONFIRM_H = 177;
 const BOTTOM = 61;
 const STROKE_PAD = 34;
 const STROKE_MAX = 1911;
+
+/** 直式 Stroke 左右都對齊（拉伸）才是直式版面；橫式 Stroke 只有置中 */
+export function isPortraitStrokeLayout(alignLeft: boolean, alignRight: boolean): boolean {
+    return alignLeft && alignRight;
+}
 
 export interface InterruptCardFit {
     strokeHeight: number;
@@ -66,10 +71,14 @@ function find(node: Node, name: string): Node | null {
     return null;
 }
 
-/** 直式版面（有 AcademyInterruptStroke）才重排；橫式版面沒有這個節點，原樣不動 */
+/** 只有直式版面（Stroke 左右拉伸）才做直式重排；橫式版面（Stroke 置中、1624×1024）不動任何節點。
+ * 橫式原設計高 1024 已放得進設計高 1080，不需縮放；用容器尺寸縮放會遇到首次掛載時容器還沒撐開而縮到看不見的風險，故不做。
+ * 依掛上的版面本身判斷（不看全域方向旗標，首次掛載時方向可能還是預設值）。 */
 export function applyInterruptCardFit(host: Node, view: Readonly<AcademyFlowViewState>): void {
     const stroke = find(host, 'AcademyInterruptStroke');
     if (!stroke) return;
+    const widget = stroke.getComponent(Widget);
+    if (!isPortraitStrokeLayout(!!widget?.isAlignLeft, !!widget?.isAlignRight)) return;
     const fit = interruptCardFit(view);
     const set = (node: Node, height: number, top?: number): void => {
         const ui = node.getComponent(UITransform)!;
