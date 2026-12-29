@@ -1,8 +1,6 @@
 // 語言切換入口（記住、重開生效）與他國提議小卡
 import { TestSuite, assert } from './TestRunner';
 import { LOCALE_CHOICES, LOCALE_KEY, loadLocalePref, saveLocalePref } from '../assets/scripts/core/systems/LocalePref';
-import { PROPOSAL_REPLY_HINT } from '../assets/scripts/core/systems/RivalPlayerEvents';
-import { formatRivalProposal } from '../assets/scripts/core/systems/RivalProposals';
 import { rivalProposalCard } from '../assets/scripts/ui/core/RivalProposalCardModel';
 import { settingsMainScreen, type SettingsToggles } from '../assets/scripts/ui/coreux/SettingsLayout';
 import { settingsText } from '../assets/scripts/ui/coreux/SettingsText';
@@ -47,11 +45,10 @@ export function createLanguageAndCaravanSuite(): TestSuite {
         }
     });
 
-    suite.test('商隊提議小卡：前往／稍後兩顆鈕，內文不再叫玩家自己找外交畫面', () => {
-        const proposal = { kind: 'TRADE', giveGold: 300, askFood: 600 } as const;
-        const notice = `${formatRivalProposal('shu', proposal)}${PROPOSAL_REPLY_HINT}`;
-        const card = rivalProposalCard({ nationId: 'shu', proposal }, (_k, zh, ...args) => args.reduce((out, arg, i) => out.split(`{${i}}`).join(arg), zh));
-        assert.equals('蜀 商隊抵達：願以 300 黃金 換取 600 糧草。', card.line);
+    suite.test('使者求盟小卡：標題仍是使者求盟，前往／稍後兩顆鈕', () => {
+        const proposal = { kind: 'ALLIANCE' } as const;
+        const card = rivalProposalCard({ nationId: 'shu', proposal }, (_k, zh, ...args) => args.reduce((out, arg, i) => out.split('{' + i + '}').join(arg), zh));
+        assert.equals('使者求盟', card.heading);
         assert.equals('liu-bei', card.generalId);
         assert.equals('前往,稍後再說', card.options.map((o) => o.title).join());
         assert.equals(2, card.textOnly);

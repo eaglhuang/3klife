@@ -85,7 +85,7 @@ export function createRivalPlayerEventsSuite(): TestSuite {
         const axes = (greed: number, honor: number) => ({ aggression: 50, ambition: 50, greed, honor, cunning: 50, charm: 50, caution: 50 });
         const greedy = { shu: { rulerName: '劉備', axes: axes(90, 40) } } as unknown as Parameters<typeof resolveRivalPlayerEvents>[4];
         const neutral = { shu: { rulerName: '劉備', axes: axes(50, 50) } } as unknown as Parameters<typeof resolveRivalPlayerEvents>[4];
-        assert.equals('TRADE', nation(resolveRivalPlayerEvents(world, 1, rich, () => 0, greedy).world, 'shu').proposal?.kind);
+        assert.equals(undefined, nation(resolveRivalPlayerEvents(world, 1, rich, () => 0, greedy).world, 'shu').proposal);
         assert.equals('ALLIANCE', nation(resolveRivalPlayerEvents(world, 1, rich, () => 0, neutral).world, 'shu').proposal?.kind);
         assert.equals('ALLIANCE', nation(resolveRivalPlayerEvents(world, 1, rich, () => 0).world, 'shu').proposal?.kind);
         assert.isFalse(prefersTradeOverAlliance(undefined));
@@ -102,11 +102,11 @@ export function createRivalPlayerEventsSuite(): TestSuite {
         assert.isFalse(prefersTradeOverAlliance({ greed: 100, honor: 81 }));
     });
 
-    suite.test('只提議交易但玩家糧草不足（未達 600）時不產生提議；糧草足夠才提交易', () => {
+    suite.test('只提議交易時：糧草足夠（達 600）該季也不出提議（商隊已砍）', () => {
         const base = createRivalWorld();
         const world = withNation('shu', { relation: 10, resources: { ...(base.nations.find((n) => n.id === 'shu') as NationState).resources!, gold: 5000 } });
         assert.equals(undefined, nation(resolveRivalPlayerEvents(world, 1, { troops: 1000, food: 500 }, () => 0).world, 'shu').proposal);
-        assert.equals('TRADE', nation(resolveRivalPlayerEvents(world, 1, { troops: 1000, food: 600 }, () => 0).world, 'shu').proposal?.kind);
+        assert.equals(undefined, nation(resolveRivalPlayerEvents(world, 1, { troops: 1000, food: 600 }, () => 0).world, 'shu').proposal);
     });
 
     suite.test('南蠻掠奪季數邊界：第 0 季與非 6 倍數季不掠奪；滅亡的南蠻不掠奪', () => {

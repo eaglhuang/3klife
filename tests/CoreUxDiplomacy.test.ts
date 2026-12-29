@@ -107,15 +107,8 @@ export function createCoreUxDiplomacySuite(): TestSuite {
         assert.isTrue((await askAlliance(deps(world()), 'wu')) === null);
     });
 
-    suite.test('使者：換糧寫清楚給什麼拿什麼；糧不夠不能答應；求盟答應後回結盟資料', async () => {
-        const w = world('wu', { proposal: { kind: 'TRADE', giveGold: 300, askFood: 600 } });
+    suite.test('使者：求盟答應後回結盟資料；沒人來回時為 null', async () => {
         assert.equals(null, envoyView(world(), 0));
-        const trade = envoyView(w, 1850)!;
-        const items = envoyScene(1920, 1080, trade, leader('wu'), { gold: 3200, food: 1850 }, t).items;
-        assert.equals('交情 −5', button(items, 'BtnEnvoyNo')?.sub);
-        assert.isFalse(!!button(items, 'BtnEnvoyYes')?.disabled);
-        const short = button(envoyScene(1920, 1080, envoyView(w, 100)!, leader('wu'), { gold: 0, food: 100 }, t).items, 'BtnEnvoyYes');
-        assert.isTrue(!!short?.disabled && short.sub === '糧草還差 500');
         const d = deps(world('wu', { relation: 50, proposal: { kind: 'ALLIANCE' } }));
         const answer = await answerEnvoy(d, envoyView(d.now(), 1850)!, true);
         assert.equals(80, answer.formed?.after);
@@ -138,7 +131,7 @@ export function createCoreUxDiplomacySuite(): TestSuite {
             const screens = [
                 ...states.map((s) => diplomacyBoard(size.w, size.h, s, t, size.insets)),
                 alliedScene(size.w, size.h, allied, leader('gongsunzan'), t, size.insets),
-                ...[{ kind: 'TRADE' as const, giveGold: 300, askFood: 600 }, { kind: 'ALLIANCE' as const }].flatMap((proposal) => [0, 99999].map((food) =>
+                ...[{ kind: 'ALLIANCE' as const }].flatMap((proposal) => [0, 99999].map((food) =>
                     envoyScene(size.w, size.h, envoyView(world('gongsunzan', { proposal }), food)!, leader('gongsunzan'), { gold: 1234567, food }, t, size.insets))),
             ];
             return screens.flatMap(({ frame, items }) => checkUxScreen(size, frame, items));

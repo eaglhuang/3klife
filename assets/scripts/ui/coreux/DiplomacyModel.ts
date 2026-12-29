@@ -179,23 +179,20 @@ function formed(before: RivalWorld, after: RivalWorld, id: string): AllianceForm
 
 export interface EnvoyView {
     nationId: string;
-    trade: { giveGold: number; askFood: number; shortFood: number } | null;
     /** 現在的交情、答應後、拒絕後 */
     relation: number; accepted: number; refused: number;
     allies: number;
 }
 
 /** 正在等回覆的使者；沒有人來回 null */
-export function envoyView(world: RivalWorld, food: number): EnvoyView | null {
+export function envoyView(world: RivalWorld, _food: number): EnvoyView | null {
     const pending: PendingProposal | null = pendingRivalProposal(world);
     if (!pending) return null;
     const { relation } = rivalNation(world, pending.nationId)!;
-    const { proposal } = pending;
-    const trade = proposal.kind === 'TRADE' ? { giveGold: proposal.giveGold, askFood: proposal.askFood, shortFood: Math.max(0, proposal.askFood - food) } : null;
     return {
-        nationId: pending.nationId, trade, relation,
-        accepted: applyRelationEvent(relation, trade ? 'TRADE' : 'ALLIANCE'),
-        refused: trade ? applyRelationEvent(relation, 'REFUSE_TRADE') : relation,
+        nationId: pending.nationId, relation,
+        accepted: applyRelationEvent(relation, 'ALLIANCE'),
+        refused: relation,
         allies: playerAllyCount(toTreatyWorld(world)),
     };
 }
@@ -205,6 +202,6 @@ export async function answerEnvoy(deps: DiplomacyDeps, envoy: EnvoyView, accept:
     const before = deps.world();
     const sieges = deps.sieges?.() ?? [];
     const { ok } = await deps.respondProposal(envoy.nationId, accept);
-    if (!ok || !accept || envoy.trade) return { ok, formed: null };
+    if (!ok || !accept) return { ok, formed: null };
     return { ok, formed: { ...formed(before, deps.world(), envoy.nationId), ...liftedBy(deps, sieges, envoy.nationId) } };
 }

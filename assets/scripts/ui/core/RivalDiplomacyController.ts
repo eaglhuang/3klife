@@ -207,9 +207,7 @@ export class RivalDiplomacyController {
         if (left === 0) texts.campaignLimitLabel = campaignLimitText(campaignSortiesPerSeason(), this._deps.text);
         const pending = pendingRivalProposal(world);
         texts.proposalLabel = pending ? formatRivalProposal(pending.nationId, pending.proposal, this._tr) : '';
-        texts.btnProposalAcceptLabel = pending?.proposal.kind === 'TRADE'
-            ? this._tr('ui.rival.proposal.accept_trade', '同意')
-            : this._tr('ui.rival.proposal.accept_envoy', '接受');
+        texts.btnProposalAcceptLabel = this._tr('ui.rival.proposal.accept_envoy', '接受');
         const actives = { proposalGroup: !!pending };
         return { texts, actives, enabled };
     }

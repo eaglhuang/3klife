@@ -128,8 +128,6 @@ export const RIVAL_TEXT = {
     'ui.rival.ux.ally_yes': '好，結盟',
     'ui.rival.ux.relation_delta': '交情 {0}',
     'ui.rival.ux.food_short': '糧草還差 {0}',
-    'ui.rival.ux.traded': '跟{0}換好了，拿到黃金 {1}。',
-    'ui.rival.ux.trade_refused': '沒跟{0}換，交情變 {1}。',
     'ui.rival.ux.ally_refused': '你先不跟{0}結盟。',
     'ui.rival.ux.line.any': '好，以後有事互相幫忙！',
     'ui.rival.ux.line.wei': '好，先當朋友。以後誰比較厲害，以後再說。',

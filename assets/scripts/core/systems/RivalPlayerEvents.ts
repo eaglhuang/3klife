@@ -57,7 +57,7 @@ function strongestOf(nations: readonly NationState[]): NationState {
 }
 
 /**
- * 暫定（可逆）：同時可結盟又可交易時，貪婪明顯高於榮譽的諸侯改提交易（貪婪 - 榮譽 ≥ 門檻）。
+ * 暫定（可逆）：同時可結盟又可交易時，貪婪明顯高於榮譽的諸侯這一季不出提議（商隊已砍，只佔本季名額；貪婪 - 榮譽 ≥ 門檻）。
  * 缺性格或軸值 50／50 時差為 0，維持原本優先結盟。
  */
 export const PROPOSAL_CHOICE_TUNING = Object.freeze({ greedOverHonorMin: 20 });
@@ -68,13 +68,16 @@ export function prefersTradeOverAlliance(axes: Partial<Readonly<Record<LordAxis,
     return greed - honor >= PROPOSAL_CHOICE_TUNING.greedOverHonorMin;
 }
 
-function proposalFrom(kinds: readonly string[], player: RivalEventPlayer, axes?: Partial<Readonly<Record<LordAxis, number>>>): RivalProposal | null {
-    const tradeOk = kinds.includes('PROPOSE_TRADE') && player.food >= PROPOSAL_TUNING.tradeAskFood;
-    const trade: RivalProposal = { kind: 'TRADE', giveGold: PROPOSAL_TUNING.tradeGiveGold, askFood: PROPOSAL_TUNING.tradeAskFood };
+/**
+ * 本季這國的提議結果：求盟、'SKIP'（商隊已砍：原本輪到交易的那次不出提議，但仍佔本季名額）、或沒有提議。
+ * 條件與亂數順序同舊版，求盟出現的季別因此不變。
+ */
+function proposalFrom(kinds: readonly string[], player: RivalEventPlayer, axes?: Partial<Readonly<Record<LordAxis, number>>>): RivalProposal | 'SKIP' | null {
+    const tradeTurn = kinds.includes('PROPOSE_TRADE') && player.food >= PROPOSAL_TUNING.tradeAskFood;
     if (kinds.includes('PROPOSE_ALLIANCE')) {
-        return tradeOk && prefersTradeOverAlliance(axes) ? trade : { kind: 'ALLIANCE' };
+        return tradeTurn && prefersTradeOverAlliance(axes) ? 'SKIP' : { kind: 'ALLIANCE' };
     }
-    return tradeOk ? trade : null;
+    return tradeTurn ? 'SKIP' : null;
 }
 
 export function resolveRivalPlayerEvents(
@@ -107,6 +110,7 @@ export function resolveRivalPlayerEvents(
         const proposal = proposalFrom(intents.map((intent) => intent.kind), player, personalities?.[nation.id]?.axes);
         if (!proposal) return current;
         proposed = true;
+        if (proposal === 'SKIP') return { ...current, proposalBlockedUntil: season + PROPOSAL_TUNING.cooldownSeasons };
         notices.push(`${formatRivalProposal(current.id, proposal)}${PROPOSAL_REPLY_HINT}`);
         return { ...current, proposal };
     });

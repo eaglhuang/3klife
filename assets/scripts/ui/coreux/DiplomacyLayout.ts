@@ -105,37 +105,21 @@ export function alliedScene(width: number, height: number, v: AllianceFormed, le
 }
 
 export function envoyScene(width: number, height: number, v: EnvoyView, leader: RivalLeader, stock: { gold: number; food: number }, t: RivalT, insets?: UxInsets): { frame: UxFrame; items: UxItem[] } {
-    const { trade } = v;
-    const delta = (to: number): string => t('ui.rival.ux.relation_delta', to >= v.relation ? `+${to - v.relation}` : signed(to - v.relation));
     const common = {
         title: t('ui.rival.ux.envoy_title'), back: t('ui.rival.ux.back_diplomacy'), stock: rivalStock(stock.gold, t, stock.food),
         leaderId: leader.id, speaker: t('ui.rival.ux.envoy_name', leader.name), note: '',
     };
-    if (!trade) {
-        const max = allianceTreatyTuning().maxAllies;
-        const full = v.allies >= max;
-        return rivalScene(width, height, {
-            ...common, sub: t('ui.rival.ux.envoy_ally_sub', leader.name), say: t('ui.rival.ux.envoy_ally'),
-            rows: [
-                { label: t('ui.rival.ux.relation'), value: t('ui.rival.ux.change', signed(v.relation), signed(v.accepted)) },
-                { label: t('ui.rival.ux.allies'), value: t('ui.rival.ux.allies_value', String(v.allies), String(full ? v.allies : v.allies + 1)) },
-            ],
-            buttons: [
-                { name: 'BtnEnvoyNo', action: 'no', label: t('ui.rival.ux.ally_no'), gold: false },
-                { name: 'BtnEnvoyYes', action: 'yes', label: t('ui.rival.ux.ally_yes'), sub: full ? t('ui.rival.ux.block.full', String(max)) : undefined, gold: true, disabled: full },
-            ],
-        }, insets);
-    }
-    const short = trade.shortFood > 0;
+    const max = allianceTreatyTuning().maxAllies;
+    const full = v.allies >= max;
     return rivalScene(width, height, {
-        ...common, sub: t('ui.rival.ux.envoy_trade_sub', leader.name), say: t('ui.rival.ux.envoy_trade', num(trade.askFood), num(trade.giveGold)),
+        ...common, sub: t('ui.rival.ux.envoy_ally_sub', leader.name), say: t('ui.rival.ux.envoy_ally'),
         rows: [
-            { label: t('ui.rival.ux.give'), value: t('ui.rival.ux.amount', t('ui.domestic.res.food'), num(trade.askFood)) },
-            { label: t('ui.rival.ux.get'), value: t('ui.rival.ux.amount', t('ui.domestic.res.gold'), num(trade.giveGold)) },
+            { label: t('ui.rival.ux.relation'), value: t('ui.rival.ux.change', signed(v.relation), signed(v.accepted)) },
+            { label: t('ui.rival.ux.allies'), value: t('ui.rival.ux.allies_value', String(v.allies), String(full ? v.allies : v.allies + 1)) },
         ],
         buttons: [
-            { name: 'BtnEnvoyNo', action: 'no', label: t('ui.rival.ux.trade_no'), sub: delta(v.refused), gold: false },
-            { name: 'BtnEnvoyYes', action: 'yes', label: t('ui.rival.ux.trade_yes'), sub: short ? t('ui.rival.ux.food_short', num(trade.shortFood)) : delta(v.accepted), gold: true, disabled: short },
+            { name: 'BtnEnvoyNo', action: 'no', label: t('ui.rival.ux.ally_no'), gold: false },
+            { name: 'BtnEnvoyYes', action: 'yes', label: t('ui.rival.ux.ally_yes'), sub: full ? t('ui.rival.ux.block.full', String(max)) : undefined, gold: true, disabled: full },
         ],
     }, insets);
 }
