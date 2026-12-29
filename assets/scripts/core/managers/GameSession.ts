@@ -502,7 +502,7 @@ import { withFamousClanBonus } from '../systems/FamousClan';
 import { drawFemalePool, femalePoolRemainingMs, isFemalePoolRefreshDue, type PoolCandidate } from '../systems/FemalePoolRefresh';
 import { resolvePrisonerGift, persuadeRateAfterGift, type PrisonerGiftResult } from '../systems/PrisonerGift';
 import { POW_FOUR_TUNING, beheadBlockOf, powFourFlagged, rateAfterCaptiveGift, type BeheadBlock } from '../systems/PowFour';
-import { IMPRISONED_PERSUADE_RELATION_PENALTY, IMPRISONED_RANSOM_RELATION_GAIN, IMPRISONED_RELEASE_RELATION_GAIN, relationAfterPersuade,imprisonedPersuadeFailLine, imprisonedPersuadeLine, imprisonedRansomLine, imprisonedRansomRefusedLine, imprisonedReleaseLine, imprisonedVisitLine, ransomPriceOf, relationAfterRansom, relationAfterRelease, visitRateBonusOf, needsVisitBeforePersuade, imprisonedPersuadeRoll, imprisonedAlreadyJoinedLine, type ImprisonedPersuadeResult, type ImprisonedRansomResult, type ImprisonedReleaseResult } from '../systems/ImprisonedPrisoner';
+import { IMPRISONED_PERSUADE_RELATION_PENALTY, IMPRISONED_RANSOM_RELATION_GAIN, IMPRISONED_RELEASE_RELATION_GAIN, relationAfterPersuade,imprisonedPersuadeFailLine, imprisonedPersuadeLine, imprisonedRansomLine, imprisonedRansomRefusedLine, imprisonedReleaseLine, imprisonedVisitLine, ransomPriceOf, relationAfterRansom, relationAfterRelease, visitRateBonusOf, needsVisitBeforePersuade, imprisonedPersuadeRoll, imprisonedAlreadyJoinedLine, type ImprisonedPersuadeResult, type ImprisonedRansomResult, type ImprisonedReleaseResult, type ImprisonedTr } from '../systems/ImprisonedPrisoner';
 import { persuadeRate, type PowTarget } from '../systems/PrisonerOfWar';
 import { checkEnrollmentBeauty, type EnrollmentBeautyResult } from '../systems/nurture/EnrollmentBeautyEvent';
 import { isRescueRefreshDue, rollDungeonRescue, type RescueOutcome, buildRescuedGeneral, RESCUE_QUALITY, rescueRefreshRemainingMs } from '../systems/DungeonRescue';
@@ -6430,7 +6430,7 @@ export class GameSession implements AcademyRecordPort {
      * 釋放已關押俘虜（12/09 裁決）：離開監獄，原勢力（被俘當下記下的 factionId）邦交加 releaseRelationGain。
      * 取不到原勢力時只放人、不加邦交。
      */
-    public async releaseImprisoned(targetUid: string): Promise<ImprisonedReleaseResult | null> {
+    public async releaseImprisoned(targetUid: string, tr?: ImprisonedTr): Promise<ImprisonedReleaseResult | null> {
         const entry = this._prison.prisoners.find((p) => p.targetUid === targetUid);
         if (!entry) return null;
         const nation = entry.factionId ? this._rivals.nations.find((n) => n.id === entry.factionId) : undefined;
@@ -6444,7 +6444,7 @@ export class GameSession implements AcademyRecordPort {
         return {
             nationId: nation?.id,
             relationGain: nation ? IMPRISONED_RELEASE_RELATION_GAIN : 0,
-            line: imprisonedReleaseLine(entry.targetName, nation ? nationDef(nation.id)?.name : undefined),
+            line: imprisonedReleaseLine(entry.targetName, nation ? nationDef(nation.id)?.name : undefined, tr),
         };
     }
 

@@ -1,0 +1,19 @@
+{
+  "task": "prison-release-r45",
+  "requests": [
+    {
+      "key": "prison.releaseLine.withNation",
+      "zhTW": "主公義釋 {0}，{1} 聞訊，對主公多了幾分好感。",
+      "screen": "prison",
+      "maxWidth": 28,
+      "note": "釋放已關押俘虜後的白話（原勢力還在）。{0} 為俘虜名，{1} 為原勢力名。旁白口吻，一句話。"
+    },
+    {
+      "key": "prison.releaseLine.plain",
+      "zhTW": "主公義釋 {0}，此恩必報！",
+      "screen": "prison",
+      "maxWidth": 16,
+      "note": "釋放已關押俘虜後的白話（原勢力已不在）。{0} 為俘虜名。俘虜感恩的口吻，一句話。"
+    }
+  ]
+}

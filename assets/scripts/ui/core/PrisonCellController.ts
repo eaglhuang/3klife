@@ -10,7 +10,7 @@
 import { buildPrisonCellRows, type PrisonCellRow } from '../../core/systems/PrisonCell';
 import type { PrisonEntry, PrisonState } from '../../core/systems/PrisonerOfWar';
 import { BEHEAD_BLOCK_TEXT, POW_FOUR_TUNING, powFourFlagged, type BeheadBlock } from '../../core/systems/PowFour';
-import { needsVisitBeforePersuade, type ImprisonedPersuadeResult, ImprisonedRansomResult, ImprisonedReleaseResult } from '../../core/systems/ImprisonedPrisoner';
+import { needsVisitBeforePersuade, type ImprisonedPersuadeResult, ImprisonedRansomResult, ImprisonedReleaseResult, type ImprisonedTr } from '../../core/systems/ImprisonedPrisoner';
 
 export const PRISON_PAGE_SIZE = 6;
 
@@ -54,7 +54,7 @@ export interface PrisonCellSession {
     readonly gameTime: { readonly totalSeasonsElapsed: number };
     visitPrisoner(targetUid: string): Promise<{ visits: number; line: string } | null>;
     persuadeImprisoned(targetUid: string): Promise<ImprisonedPersuadeResult | null>;
-    releaseImprisoned(targetUid: string): Promise<ImprisonedReleaseResult | null>;
+    releaseImprisoned(targetUid: string, tr?: ImprisonedTr): Promise<ImprisonedReleaseResult | null>;
     ransomOfferOf(targetUid: string): { gold: number; nationId: string; nationName: string | undefined } | null;
     acceptRansom(targetUid: string, grantGold: (amount: number) => void): Promise<ImprisonedRansomResult | null>;
     /** 以下兩支只有 ?powFour=1 會用到 */
@@ -169,7 +169,10 @@ export class PrisonCellController {
 
     /** 釋放：移出監獄，原勢力邦交提高（白話說明由 GameSession 結果的 line 提供）。回傳畫面通知 */
     async release(targetUid: string): Promise<string> {
-        const res = await this._deps.session.releaseImprisoned(targetUid);
+        // 白話走 i18n：查得到譯文用譯文，查無就用繁中原文（同 _text 規則），參數依序代入 {0}{1}
+        const tr: ImprisonedTr = (key, zhTW, ...args) =>
+            (this._deps.translate?.(key) || zhTW).replace(/\{(\d+)\}/g, (_, i: string) => String(args[Number(i)] ?? ''));
+        const res = await this._deps.session.releaseImprisoned(targetUid, tr);
         this._notice = res ? res.line : this._text('notFound');
         return this._notice;
     }

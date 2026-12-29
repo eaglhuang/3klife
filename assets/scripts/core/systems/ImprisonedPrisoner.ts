@@ -121,11 +121,17 @@ export function imprisonedVisitLine(name: string): string {
     return `主公前往牢中探望 ${name}，${name} 神色稍緩。`;
 }
 
-/** 釋放白話；nationName 取不到時只說放人 */
-export function imprisonedReleaseLine(name: string, nationName: string | undefined): string {
+/** 翻譯注入：key＋繁中後備＋參數（同 RumorOutcome 模式）；沒給就用繁中後備 */
+export type ImprisonedTr = (key: string, zhTW: string, ...args: (string | number)[]) => string;
+
+const fallbackTr: ImprisonedTr = (_key, zhTW, ...args) =>
+    zhTW.replace(/\{(\d+)\}/g, (_, i: string) => String(args[Number(i)] ?? ''));
+
+/** 釋放白話；nationName 取不到時只說放人。tr 未給則為繁中原文 */
+export function imprisonedReleaseLine(name: string, nationName: string | undefined, tr: ImprisonedTr = fallbackTr): string {
     return nationName
-        ? `主公義釋 ${name}，${nationName} 聞訊，對主公多了幾分好感。`
-        : `主公義釋 ${name}，此恩必報！`;
+        ? tr('prison.releaseLine.withNation', '主公義釋 {0}，{1} 聞訊，對主公多了幾分好感。', name, nationName)
+        : tr('prison.releaseLine.plain', '主公義釋 {0}，此恩必報！', name);
 }
 
 /** 贖金收下後的白話 */
