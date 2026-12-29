@@ -7,6 +7,8 @@ const ZH: Record<string, string> = {
     "life.play.herbal2.hint": "照藥籤抓藥：把秤砣拖到錢數，再把藥拖上秤盤，秤桿持平就按「包起來」。劃叉的藥碰不得。",
     "life.play.herbal2.status": "已包 {0}/{1}　失誤 {2}/{3}",
     "life.play.herbal2.wrap": "包起來",
+    "life.play.smithing2.hint": "看右側火候表，進綠區、敲鈕亮起時按「敲」；太冷就按住「回爐」。",
+    "life.play.carpentry3.hint": "按住發亮的木件，拖進同形狀的榫眼；每裝好一塊，等游標走到綠區再按「敲槌」敲緊。",
     "life.play.carpentry2.hint": "把凳腳和橫檔拖進榫眼（點一下零件可轉向），游標走到綠區時按「敲槌」敲緊。",
     "life.play.carpentry2.status": "敲緊 {0}/3　失誤 {1}/{2}",
     "life.play.carpentry2.knock": "敲槌",

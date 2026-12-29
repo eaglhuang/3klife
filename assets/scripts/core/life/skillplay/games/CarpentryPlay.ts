@@ -40,7 +40,7 @@ const controls: PlayControl[] = [
 ];
 
 export const SAW_DEF: SkillPlayDef = {
-    skillId: 'carpentry', nameKey: 'life.play.carpentry.name', hintKey: 'life.play.carpentry2.hint',
+    skillId: 'carpentry', nameKey: 'life.play.carpentry.name', hintKey: 'life.play.carpentry3.hint',
     coreOp: '把榫頭拖進榫眼（點一下轉向），抓節拍敲緊',
     twist: '每局隨機零件方向與槌拍起點；裝錯或敲歪四次就散架',
     expGame: 'smithing', durationSec: 30, art, controls,
@@ -58,6 +58,8 @@ class CarpentryInstance implements SkillPlayInstance {
     private gx = 0;
     private gy = 0;
     private moved = false;
+    /** 第一次抓起零件後熄掉起點提示（開局三件都亮 gold，讓玩家知道要從哪裡抓） */
+    private grabbedOnce = false;
     private done: PlayResult | null = null;
 
     constructor(rng: () => number) {
@@ -96,6 +98,7 @@ class CarpentryInstance implements SkillPlayInstance {
             const i = [0, 1, 2].find((k) => this.at[k] === null && inside(JOINT_TRAY[k], d.x, d.y));
             this.grab = i ?? null;
             this.moved = false;
+            if (this.grab !== null) this.grabbedOnce = true;
         }
         if (this.grab === null) return;
         if (Math.hypot(d.x - d.startX, d.y - d.startY) > TAP_SLOP) this.moved = true;
@@ -131,7 +134,7 @@ class CarpentryInstance implements SkillPlayInstance {
             let dx = 0, dy = 0;
             if (slot !== null) { dx = JOINT_SLOTS[slot].x - home.x; dy = JOINT_SLOTS[slot].y - home.y; }
             else if (this.grab === i && this.moved) { dx = this.gx - home.x - home.w / 2; dy = this.gy - home.y - home.h / 2; }
-            return { id: `p${i}`, dx, dy, value: this.rot[i] / 4, value2: i < 2 ? 0 : 1, tint: this.tight[i] ? 'good' : slot !== null ? 'bad' : 'none' };
+            return { id: `p${i}`, dx, dy, value: this.rot[i] / 4, value2: i < 2 ? 0 : 1, tint: this.tight[i] ? 'good' : slot !== null ? 'bad' : this.grabbedOnce ? 'none' : 'gold' };
         });
         const n = this.tight.filter(Boolean).length;
         parts.push({ id: 'meter', value: this.knockAt(), visible: this.at.some((s, i) => s !== null && !this.tight[i]) });

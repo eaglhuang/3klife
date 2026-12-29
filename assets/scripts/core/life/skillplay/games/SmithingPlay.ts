@@ -23,6 +23,8 @@ const art: ArtPart[] = [
     { id: 'hammer', slot: 'tool', shape: 'hammer', source: 'vector', fx: 0.5, fy: 0.62, fw: 0.16, fh: 0.22, missingArt: '鐵錘（Q 版，握柄朝右上）' },
     { id: 'spark', slot: 'feedback', shape: 'spark', source: 'vector', fx: 0.4, fy: 0.5, fw: 0.24, fh: 0.2, missingArt: '敲擊火花（三幀）' },
     { id: 'gauge', slot: 'target', shape: 'heat_gauge', source: 'vector', fx: 0.78, fy: 0.3, fw: 0.1, fh: 0.5 },
+    // 敲鈕外圈：火候在綠區時顯示，離開綠區就收（不擋點擊）
+    { id: 'hitglow', slot: 'feedback', shape: 'move_glow', source: 'vector', fx: 0.27, fy: 0, fw: 0.36, fh: 0.26 },
 ];
 const controls: PlayControl[] = [
     { id: 'hit', labelKey: 'life.play.smithing.hit', kind: 'tap', shape: 'button', fx: 0.3, fy: 0.02, fw: 0.3, fh: 0.2, tint: 'gold' },
@@ -30,7 +32,7 @@ const controls: PlayControl[] = [
 ];
 
 export const SMITH_DEF: SkillPlayDef = {
-    skillId: 'smithing', nameKey: 'life.play.smithing.name', hintKey: 'life.play.smithing.hint',
+    skillId: 'smithing', nameKey: 'life.play.smithing.name', hintKey: 'life.play.smithing2.hint',
     coreOp: '鐵條通紅時按敲；冷了按住回爐加熱',
     twist: '隨機鐵料決定冷卻速度與要敲幾下；太冷會裂（兩裂失敗）；燒過頭燒壞',
     expGame: 'smithing', durationSec: 30, art, controls,
@@ -90,6 +92,7 @@ class SmithingInstance implements SkillPlayInstance {
             { id: 'hammer', dy: this.swing > 0 ? -0.1 : 0 },
             { id: 'spark', visible: this.spark > 0, value: this.spark / 0.3 },
             { id: 'furnace', value: this.reheating ? 1 : 0.4 },
+            { id: 'hitglow', visible: this.heat >= SMITH_GOOD_LO && this.heat <= SMITH_GOOD_HI },
         ];
         return {
             parts,

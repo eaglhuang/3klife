@@ -1,0 +1,15 @@
+{
+  "task": "a3-smithing-hint",
+  "note": "打鐵操作說明",
+  "translations": {
+    "zh-CN": {
+      "life.play.smithing2.hint": "看右侧火候表，进绿区、敲钮亮起时按「敲」；太冷就按住「回炉」。"
+    },
+    "en": {
+      "life.play.smithing2.hint": "Watch the heat gauge at right. Tap Hit when it glows; hold Reheat if cold."
+    },
+    "ja": {
+      "life.play.smithing2.hint": "右の火加減を見て、敲が光ったら押す。冷えたら回炉を押し続ける。"
+    }
+  }
+}

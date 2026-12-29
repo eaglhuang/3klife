@@ -1,0 +1,12 @@
+{
+  "task": "a3-smithing-hint",
+  "requests": [
+    {
+      "key": "life.play.smithing2.hint",
+      "zhTW": "看右側火候表，進綠區、敲鈕亮起時按「敲」；太冷就按住「回爐」。",
+      "screen": "life-skill-play",
+      "maxWidth": 40,
+      "note": "打鐵（趁熱打鐵）操作說明：指向右側火候表，敲鈕外圈亮起時敲；太冷按回爐"
+    }
+  ]
+}

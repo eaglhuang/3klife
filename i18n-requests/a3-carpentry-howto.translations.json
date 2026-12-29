@@ -1,0 +1,15 @@
+{
+  "task": "a3-carpentry-howto",
+  "note": "木匠榫卯拼裝操作說明",
+  "translations": {
+    "zh-CN": {
+      "life.play.carpentry3.hint": "按住发亮的木件，拖进同形状的榫眼；每装好一块，等光标走到绿区再按「敲槌」敲紧。"
+    },
+    "en": {
+      "life.play.carpentry3.hint": "Drag a glowing piece into its joint. Tap Mallet in the green zone."
+    },
+    "ja": {
+      "life.play.carpentry3.hint": "光る木片を同じ形の穴へ。緑の範囲で「槌」を押す"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "task": "a3-carpentry-howto",
+  "requests": [
+    { "key": "life.play.carpentry3.hint", "zhTW": "按住發亮的木件，拖進同形狀的榫眼；每裝好一塊，等游標走到綠區再按「敲槌」敲緊。", "screen": "life-skill-play", "maxWidth": 40, "note": "木匠榫卯拼裝的操作說明（開局怎麼玩卡）：從哪抓、放哪、何時敲" }
+  ]
+}
