@@ -144,5 +144,63 @@ export function createSortieTallyPendingSuite(): TestSuite {
         assert.isTrue(fallback.deckSlotCards().every((c) => c !== null && !isTallyCardPendingEffect({ battleSkillId: c.battleSkillId })));
     });
 
+    const WALL = 'tiger-tally-infantry-wall';   // 步兵 rare，可用（預設 4 張之一）
+    const SHIELD = 'tiger-tally-shield-line';    // 盾兵 legendary，可用（預設 4 張之一）
+    const ARCHER = 'tiger-tally-archer-volley';  // 弓兵 mythic，可用（預設 4 張之一）
+    const BAI_MA = 'tiger-tally-bai-ma';         // 騎兵 epic，可用，不在預設 4 張內
+
+    suite.test('補位只用玩家持有的：持有的可用卡夠四張時，不會從全目錄塞進未持有的卡', async () => {
+        const s = await session();
+        const cards = catalogCards();
+        const owned = [SHELL_SSR, USABLE_CAV, USABLE_CAV2, WALL, BAI_MA];
+        await s.setDeck([SHELL_SSR, USABLE_CAV], cards.map((c) => c.cardId));
+        const sess = ownedView(s, owned);
+        const ctrl = new SortieSetupController({ session: sess as never, prebattle: { weights, encounters: () => [], currentEncounterId: () => null, cards: () => cards } });
+        ctrl.open();
+        assert.equals(4, sess.deck.length);
+        assert.isTrue(sess.deck.includes(USABLE_CAV), '原本可用的卡要留著');
+        assert.isTrue(sess.deck.every((id) => [USABLE_CAV, USABLE_CAV2, WALL, BAI_MA].includes(id)), '補的卡都要是持有且可用的');
+        assert.isFalse(sess.deck.includes(SHELL_SSR), '殼不留在卡組');
+    });
+
+    suite.test('補位持有不足四張：先補持有的，不夠才用新玩家預設補，且預設不含未開放卡', async () => {
+        const s = await session();
+        const cards = catalogCards();
+        await s.setDeck([SHELL_SSR], cards.map((c) => c.cardId));
+        const sess = ownedView(s, [SHELL_SSR, USABLE_CAV2]);
+        const ctrl = new SortieSetupController({ session: sess as never, prebattle: { weights, encounters: () => [], currentEncounterId: () => null, cards: () => cards } });
+        ctrl.open();
+        assert.equals(4, sess.deck.length);
+        assert.isTrue(sess.deck.includes(USABLE_CAV2), '持有的可用卡要先補進來');
+        assert.equals([USABLE_CAV, WALL, SHIELD, USABLE_CAV2].slice().sort().join(','), sess.deck.slice().sort().join(','));
+        assert.isTrue(sess.deck.every((id) => !isTallyCardPendingEffect({ battleSkillId: cards.find((c) => c.cardId === id)?.battleSkillId })));
+    });
+
+    suite.test('完全沒持有兵符：補位結果等於新玩家的預設卡組（deckSlotCards 空卡組那一組）', async () => {
+        const s = await session();
+        const cards = catalogCards();
+        await s.setDeck([SHELL_SSR, SHELL_CAV], cards.map((c) => c.cardId));
+        const sess = ownedView(s, []);
+        const ctrl = new SortieSetupController({ session: sess as never, prebattle: { weights, encounters: () => [], currentEncounterId: () => null, cards: () => cards } });
+        ctrl.open();
+        const fresh = new SortieSetupController({ session: await session(), prebattle: { weights, encounters: () => [], currentEncounterId: () => null, cards: () => cards } });
+        const expected = fresh.deckSlotCards().map((c) => c?.cardId ?? '');
+        assert.equals(expected.join(','), sess.deck.join(','));
+        assert.equals([USABLE_CAV, WALL, SHIELD, ARCHER].join(','), sess.deck.join(','));
+    });
+
+    suite.test('原卡組可用的卡保留且順序不變：殼拿掉後，剩下的照原順序排在前面', async () => {
+        const s = await session();
+        const cards = catalogCards();
+        await s.setDeck([USABLE_CAV2, SHELL_CAV, USABLE_CAV, SHELL_SSR], cards.map((c) => c.cardId));
+        const sess = ownedView(s, [USABLE_CAV2, USABLE_CAV, SHELL_CAV, SHELL_SSR, WALL]);
+        const ctrl = new SortieSetupController({ session: sess as never, prebattle: { weights, encounters: () => [], currentEncounterId: () => null, cards: () => cards } });
+        ctrl.open();
+        assert.equals(4, sess.deck.length);
+        assert.equals([USABLE_CAV2, USABLE_CAV].join(','), sess.deck.slice(0, 2).join(','));
+        assert.isTrue(sess.deck.includes(WALL), '持有的 WALL 補進來');
+        assert.isFalse(sess.deck.some((id) => id === SHELL_CAV || id === SHELL_SSR));
+    });
+
     return suite;
 }

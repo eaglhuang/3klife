@@ -315,8 +315,12 @@ export class SortieSetupController {
         if (!deck.some((id) => pendingIds.has(id))) return;
         const kept = deck.filter((id) => !pendingIds.has(id));
         const weights = this._deps.prebattle?.weights;
-        const pool = cards.filter((c) => !pendingIds.has(c.cardId) && !kept.includes(c.cardId)).map((c) => ({ cardId: c.cardId, unitType: c.unitType, rarity: c.rarity, pendingEffect: false }));
-        const fill = weights ? recommendTally(pool, weights.tally).picks.map((p) => p.cardId) : [];
+        // 補位順序：先玩家持有且可用的（不碰原卡組裡的卡）；還不夠四張，才用新玩家本來就會拿到的預設（排除未開放）
+        const owned = this._ownedTallies().filter((c) => !c.pendingEffect && !kept.includes(c.cardId));
+        const ownedFill = weights ? recommendTally(owned, weights.tally).picks.map((p) => p.cardId) : owned.map((c) => c.cardId);
+        const used = new Set([...kept, ...ownedFill]);
+        const defaults = cards.filter((c) => !isTallyCardPendingEffect(c)).slice(0, PLAYER_DECK_MAX_SIZE).map((c) => c.cardId).filter((id) => !used.has(id));
+        const fill = [...ownedFill, ...defaults];
         void this._deps.session.setDeck([...kept, ...fill].slice(0, PLAYER_DECK_MAX_SIZE), cards.map((c) => c.cardId));
         this._notice = this._tr('sortie.tally.pending.replaced', '舊卡組裡的未開放兵符已換下，空位改由推薦補上');
     }
