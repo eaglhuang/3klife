@@ -1,0 +1,54 @@
+diff --git a/tests/IntelLoop.test.ts b/tests/IntelLoop.test.ts
+index 8fdfb7bdba..21ddd8b58d 100644
+--- a/tests/IntelLoop.test.ts
++++ b/tests/IntelLoop.test.ts
+@@ -3,6 +3,7 @@
+  */
+ import { assert, TestSuite } from './TestRunner';
+ import { GameSession, GAME_SESSION_EVENTS, type RivalSeasonEventsPayload } from '../assets/scripts/core/managers/GameSession';
++import { setIntelOnForTest } from '../assets/scripts/core/world/CityStartOwners';
+ import { createRivalWorld, autoResolveBattle } from '../assets/scripts/core/systems/RivalNations';
+ import { EMPTY_WORLD_STAGE_SAVE } from '../assets/scripts/core/systems/WorldStageTypes';
+ import { buyIntel, rumorEnemyFactorOf, RUMOR_TUNING } from '../assets/scripts/core/systems/IntelService';
+@@ -150,22 +151,25 @@ function pinSili(session: GameSession): void {
+     });
+ 
+     suite.test('要宣戰的諸侯：120 檔說得出開戰、60 檔只說敵意、25 檔只說有動靜', () => {
+-        const nations = createRivalWorld().nations;
+-        const buy = (tierId: string, season: number) => {
+-            const r = buyIntel({ nationId: 'wei', tierId, nextSeason: season, nations, save: EMPTY_WORLD_STAGE_SAVE, wallet: { spend: () => true }, raiders: new Set(['wei']) });
+-            if (!r.ok) throw new Error(r.reason);
+-            return r.report;
+-        };
+-        const spy = buy('spy', 5);
+-        assert.isTrue(spy.direction === 'hostile' && spy.kinds!.includes('war') && spy.actions!.some((a) => a.kind === 'war' && a.targetNationId === 'player'));
+-        let hostile = 0;
+-        for (let season = 1; season <= 40; season++) {
+-            const scout = buy('scout', season);
+-            assert.isTrue(scout.kinds === undefined && scout.actions === undefined);
+-            if (scout.direction === 'hostile') hostile++;
+-            assert.isTrue(['moving', 'unknown'].includes(buy('rumor', season).direction));
+-        }
+-        assert.isTrue(hostile > 25, '60 檔大多說得出敵意');
++        setIntelOnForTest(true); // 三檔新內容只在情報新制開著時生效
++        try {
++            const nations = createRivalWorld().nations;
++            const buy = (tierId: string, season: number) => {
++                const r = buyIntel({ nationId: 'wei', tierId, nextSeason: season, nations, save: EMPTY_WORLD_STAGE_SAVE, wallet: { spend: () => true }, raiders: new Set(['wei']) });
++                if (!r.ok) throw new Error(r.reason);
++                return r.report;
++            };
++            const spy = buy('spy', 5);
++            assert.isTrue(spy.direction === 'hostile' && spy.kinds!.includes('war') && spy.actions!.some((a) => a.kind === 'war' && a.targetNationId === 'player'));
++            let hostile = 0;
++            for (let season = 1; season <= 40; season++) {
++                const scout = buy('scout', season);
++                assert.isTrue(scout.kinds === undefined && scout.actions === undefined);
++                if (scout.direction === 'hostile') hostile++;
++                assert.isTrue(['moving', 'unknown'].includes(buy('rumor', season).direction));
++            }
++            assert.isTrue(hostile > 25, '60 檔大多說得出敵意');
++        } finally { setIntelOnForTest(null); }
+     });
+ 
+     suite.test('假消息結果進季報', async () => {
