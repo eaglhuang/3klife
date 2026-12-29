@@ -1,7 +1,8 @@
 # 驗收自查：故意弄壞遊戲一處，accept.sh 必須回非 0。在丟棄用的工作樹根目錄執行，跑完用 git checkout -- assets 還原。
-# 用法：python3 -I tools_node/cloud-sim/accept-mutants.py fame|throw|hole|act|noload|noyear|diplo|diplohang|maphang
-#       SEEDS=2 CONFIGS=off sh tools_node/cloud-sim/accept.sh . <新的輸出目錄>
-# noload／noyear 只有對應的那道檢查抓得到；diplo、diplohang 只弄壞外交打法走得到的地方
+# 用法：python3 -I tools_node/cloud-sim/accept-mutants.py fame|throw|hole|act|noload|noyear|diplo|diplohang|maphang|nowar|notribute
+#       SEEDS=2 CONFIGS=off EXTRA=' ' sh tools_node/cloud-sim/accept.sh . <新的輸出目錄>
+# noload／noyear 只有對應的那道檢查抓得到；diplo、diplohang 只弄壞外交打法走得到的地方。
+# 重複局的檢查不用改程式：WAR_REL= CONFIGS=on SEEDS=1 EXTRA=map EXTRA_SEEDS=1，map 局會和全開一模一樣。
 import sys,re
 p='assets/scripts/core/managers/GameSession.ts'
 s=open(p,encoding='utf-8').read()
@@ -31,3 +32,7 @@ if m=='noyear':   # 年份永遠不前進（季照走）
     other('assets/scripts/core/systems/GameClock.ts', "currentYear: yearEnded ? previous.currentYear + 1 : previous.currentYear,", "currentYear: previous.currentYear,")
 if m in ('diplo','diplohang'):   # 送禮拋錯／不回來
     other('assets/scripts/ui/core/RivalDiplomacyController.ts', "public async gift(): Promise<void> {\n", "public async gift(): Promise<void> {\n        " + ("throw new Error('MUTANT-DIPLO');" if m=='diplo' else HANG) + "\n")
+if m=='nowar':      # 諸侯永遠不向玩家宣戰
+    other('assets/scripts/shared/lords/PlayerWarPace.ts', "export function playerWarOpen(input: PlayerWarInput): boolean {\n", "export function playerWarOpen(input: PlayerWarInput): boolean {\n    return false;\n")
+if m=='notribute':  # cityTribute 怎麼開都是關的
+    other('assets/scripts/core/systems/V66Switches.ts', "    const f = forced[name];\n", "    if (name === 'cityTribute') return false;\n    const f = forced[name];\n")
