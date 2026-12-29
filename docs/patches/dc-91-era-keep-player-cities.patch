@@ -1,5 +1,5 @@
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
-index 370f8311e..039c5fd90 100644
+index 370f8311e..e9c33e9aa 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
 @@ -7250,21 +7250,85 @@ export class GameSession implements AcademyRecordPort {
@@ -78,7 +78,7 @@ index 370f8311e..039c5fd90 100644
 +        const out: Record<string, WorldCity> = { ...cities, ...kept };
 +        const held = new Map<string, number>();
 +        for (const city of Object.values(out)) if (city.ownerId && city.ownerId !== PLAYER_LORD_ID) held.set(city.ownerId, (held.get(city.ownerId) ?? 0) + 1);
-+        const heir = [...held.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? this._rivals.nations[0]?.id;
++        const heir = Array.from(held.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] ?? this._rivals.nations[0]?.id;
 +        if (heir === undefined) return out;
 +        for (const id of Object.keys(out)) {
 +            if (out[id].ownerId === PLAYER_LORD_ID && !(id in kept)) out[id] = { ownerId: heir, garrison: out[id].garrison };
