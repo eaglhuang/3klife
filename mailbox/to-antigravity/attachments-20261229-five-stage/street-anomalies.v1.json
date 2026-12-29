@@ -1,0 +1,339 @@
+{
+  "version": "v1",
+  "status": "sample-for-review",
+  "supersedes": "依身分分類的 16 句樣本（planning/antigravity f06faa2118）",
+  "spec_ref": "規格-1229/08 §5、04 §13",
+  "rules": {
+    "levels": 5,
+    "chat_lines_per_level": 12,
+    "gift_lines_total": 2,
+    "action_lines_total": 2,
+    "player_visible_marker": false,
+    "forbidden": [
+      "出現 AI 字樣",
+      "未滿 18 歲角色提酒或談感情",
+      "真實品牌名"
+    ],
+    "beer_only_for_adults": true,
+    "trigger_note": "大街與生活技能觸發都只是有機會 +1 奇怪點；不要求玩家選懷疑才給點。",
+    "life_skill_lines_per_level": 2,
+    "stage_axis": "圖鑑階段 1～5 對應題目第 1～5 級（08 §4、§6.1）",
+    "gift_action_note": "送禮 2 句、動作 2 句，不分級。",
+    "target_total": "大街 60 句（12×5）＋生活技能 10 句（2×5）；本次樣本見 samples"
+  },
+  "levels": [
+    {
+      "level": 1,
+      "name": "現代用語說溜嘴",
+      "tone": "好笑",
+      "chat_lines_target": 12,
+      "sample_count": 12
+    },
+    {
+      "level": 2,
+      "name": "同一句話，不同的人一字不差",
+      "tone": "微怪",
+      "chat_lines_target": 12,
+      "sample_count": 1
+    },
+    {
+      "level": 3,
+      "name": "記得沒發生過的事",
+      "tone": "微怪",
+      "chat_lines_target": 12,
+      "sample_count": 1
+    },
+    {
+      "level": 4,
+      "name": "出不了範圍，或日子重複",
+      "tone": "不安",
+      "chat_lines_target": 12,
+      "sample_count": 1
+    },
+    {
+      "level": 5,
+      "name": "直接懷疑這個世界",
+      "tone": "直白",
+      "chat_lines_target": 12,
+      "sample_count": 1
+    }
+  ],
+  "samples": [
+    {
+      "id": "SA-L1-01",
+      "level": 1,
+      "trigger": "chat",
+      "speaker_role": "攤販",
+      "line": "這點心 cp 值很高，買一送一啦。",
+      "anomaly_word": "cp 值",
+      "reaction_if_questioned": "cp 值就是划不划算嘛，你懂的。"
+    },
+    {
+      "id": "SA-L1-02",
+      "level": 1,
+      "trigger": "chat",
+      "speaker_role": "店小二",
+      "line": "客官稍等，我先去充個電，這爐子快沒電了。",
+      "anomaly_word": "充電",
+      "reaction_if_questioned": "充電啊，就是把電存進去。"
+    },
+    {
+      "id": "SA-L1-03",
+      "level": 1,
+      "trigger": "chat",
+      "speaker_role": "士兵",
+      "line": "昨晚加班到三更，今天想請特休。",
+      "anomaly_word": "特休",
+      "reaction_if_questioned": "特休就是放假，不然還能叫什麼？"
+    },
+    {
+      "id": "SA-L1-04",
+      "level": 1,
+      "trigger": "chat",
+      "speaker_role": "書生",
+      "line": "你家的網路好慢，我的訊號只剩一格。",
+      "anomaly_word": "訊號一格",
+      "reaction_if_questioned": "一格就是不太夠，你沒看過嗎？"
+    },
+    {
+      "id": "SA-L1-05",
+      "level": 1,
+      "trigger": "chat",
+      "speaker_role": "農夫",
+      "line": "別吵，我正在已讀不回你家那頭牛。",
+      "anomaly_word": "已讀不回",
+      "reaction_if_questioned": "就是看了沒回啊，牛也很會這招。"
+    },
+    {
+      "id": "SA-L1-06",
+      "level": 1,
+      "trigger": "chat",
+      "speaker_role": "小孩",
+      "line": "我的遊戲又當機了，大哥哥幫我重開機好不好？",
+      "anomaly_word": "當機、重開機",
+      "reaction_if_questioned": "當機就是卡住了，重開機就好啦。"
+    },
+    {
+      "id": "SA-L1-07",
+      "level": 1,
+      "trigger": "chat",
+      "speaker_role": "老人",
+      "line": "我孫子說要幫我的菜按個讚，我還不懂什麼叫讚。",
+      "anomaly_word": "按讚",
+      "reaction_if_questioned": "我也是聽孫子說的，他說按了就會很多人喜歡。"
+    },
+    {
+      "id": "SA-L1-08",
+      "level": 1,
+      "trigger": "chat",
+      "speaker_role": "工匠",
+      "line": "這把鐵鎚保固期到明年，壞了包換。",
+      "anomaly_word": "保固期",
+      "reaction_if_questioned": "保固期就是保證期限，這不是常識嗎？"
+    },
+    {
+      "id": "SA-L1-09",
+      "level": 1,
+      "trigger": "chat",
+      "speaker_role": "攤販",
+      "line": "今天限時五折，三十秒內結帳，我數到三喔。",
+      "anomaly_word": "限時",
+      "reaction_if_questioned": "限時就是現在買比較便宜，快點。"
+    },
+    {
+      "id": "SA-L1-10",
+      "level": 1,
+      "trigger": "chat",
+      "speaker_role": "書生",
+      "line": "你剛那句話太政治不正確了，別再說了。",
+      "anomaly_word": "政治不正確",
+      "reaction_if_questioned": "就是說話不得體，你不覺得嗎？"
+    },
+    {
+      "id": "SA-L1-11",
+      "level": 1,
+      "trigger": "chat",
+      "speaker_role": "路人",
+      "line": "等一下，我先拍照打卡，這個角度很美。",
+      "anomaly_word": "打卡",
+      "reaction_if_questioned": "打卡就是留個記錄，大家都這樣。"
+    },
+    {
+      "id": "SA-L1-12",
+      "level": 1,
+      "trigger": "chat",
+      "speaker_role": "士兵",
+      "line": "報告！敵軍的 KPI 達標了，我們要加快速度。",
+      "anomaly_word": "KPI",
+      "reaction_if_questioned": "KPI 就是……我也說不太清，長官都這樣說。"
+    },
+    {
+      "id": "SA-L2-01",
+      "level": 2,
+      "trigger": "chat",
+      "speaker_role": "攤販 / 書生（同一句，各說一次）",
+      "line": "你不覺得今天的風很熟悉嗎？",
+      "anomaly_word": "同一句話，一字不差",
+      "reaction_if_questioned": "熟悉？哪裡熟悉？我也說不上來。",
+      "note": "兩人說的字必須完全相同。"
+    },
+    {
+      "id": "SA-L3-01",
+      "level": 3,
+      "trigger": "chat",
+      "speaker_role": "店小二",
+      "line": "上次你不是才在這裡跟我借過一把傘嗎？",
+      "anomaly_word": "沒發生過的事",
+      "reaction_if_questioned": "是嗎？我怎麼記得是你借的……算了。",
+      "note": "玩家沒有借過傘。"
+    },
+    {
+      "id": "SA-L4-01",
+      "level": 4,
+      "trigger": "chat",
+      "speaker_role": "工匠",
+      "line": "我每天都往街尾走，不管怎麼走，都會走回這家店。",
+      "anomaly_word": "走不出去",
+      "reaction_if_questioned": "走不出去？你說什麼呢，街不就這麼長。"
+    },
+    {
+      "id": "SA-L5-01",
+      "level": 5,
+      "trigger": "chat",
+      "speaker_role": "書生",
+      "line": "你有沒有想過，我們可能只是被畫出來的人？",
+      "anomaly_word": "被畫出來",
+      "reaction_if_questioned": "我只是隨口說說，你別當真。"
+    },
+    {
+      "id": "SA-GIFT-01",
+      "level": 1,
+      "trigger": "gift",
+      "speaker_role": "小孩",
+      "line": "這糖葫蘆上面有寫『卡路里』，是什麼意思？",
+      "anomaly_word": "卡路里",
+      "reaction_if_questioned": "我也不知道，好像是吃了會胖的東西吧？"
+    },
+    {
+      "id": "SA-GIFT-02",
+      "level": 1,
+      "trigger": "gift",
+      "speaker_role": "工匠",
+      "line": "這布料的洗標寫著『不可烘乾』，烘乾機是什麼？",
+      "anomaly_word": "烘乾機",
+      "reaction_if_questioned": "烘乾機？你是不是在說笑。"
+    },
+    {
+      "id": "SA-ACT-01",
+      "level": 1,
+      "trigger": "action",
+      "speaker_role": "士兵",
+      "line": "你抬手那一下，像在按電梯的關門鍵。",
+      "anomaly_word": "電梯、關門鍵",
+      "reaction_if_questioned": "電梯是什麼？你又在說奇怪的話。"
+    },
+    {
+      "id": "SA-ACT-02",
+      "level": 1,
+      "trigger": "action",
+      "speaker_role": "老人",
+      "line": "你拍我肩膀三下，是要我存檔嗎？",
+      "anomaly_word": "存檔",
+      "reaction_if_questioned": "存什麼檔？我年紀大了，別跟我開玩笑。"
+    },
+    {
+      "id": "SA-LS-L1-01",
+      "level": 1,
+      "trigger": "life_skill",
+      "speaker_role": "漁夫",
+      "line": "這竿我拿來直播釣魚，粉絲都在看。",
+      "anomaly_word": "直播",
+      "reaction_if_questioned": "直播？就是讓很多人一起看我釣魚啊。"
+    },
+    {
+      "id": "SA-LS-L1-02",
+      "level": 1,
+      "trigger": "life_skill",
+      "speaker_role": "廚娘",
+      "line": "這鍋湯要燒到攝氏一百度才能起鍋。",
+      "anomaly_word": "攝氏",
+      "reaction_if_questioned": "攝氏就是……火大到一定程度，你別管那麼多。"
+    },
+    {
+      "id": "SA-LS-L2-01",
+      "level": 2,
+      "trigger": "life_skill",
+      "speaker_role": "鐵匠 / 廚娘（同一句，各說一次）",
+      "line": "火候差不多了，手感對了就停。",
+      "anomaly_word": "同一句話，一字不差",
+      "reaction_if_questioned": "手感？做久了自然就知道。",
+      "note": "兩人說的字必須完全相同。"
+    },
+    {
+      "id": "SA-LS-L2-02",
+      "level": 2,
+      "trigger": "life_skill",
+      "speaker_role": "漁夫 / 木匠（同一句，各說一次）",
+      "line": "網收到一半，不能停，停了就全散了。",
+      "anomaly_word": "同一句話，一字不差",
+      "reaction_if_questioned": "這是老規矩，做事都這樣。",
+      "note": "兩人說的字必須完全相同。"
+    },
+    {
+      "id": "SA-LS-L3-01",
+      "level": 3,
+      "trigger": "life_skill",
+      "speaker_role": "鐵匠",
+      "line": "上次你打的那把刀，我還留著，你不記得了？",
+      "anomaly_word": "沒發生過的事",
+      "reaction_if_questioned": "我看錯了吧……應該是別人打的。",
+      "note": "玩家沒打過這把刀。"
+    },
+    {
+      "id": "SA-LS-L3-02",
+      "level": 3,
+      "trigger": "life_skill",
+      "speaker_role": "廚娘",
+      "line": "你上回煮的那鍋湯，鹹得我到現在還記得。",
+      "anomaly_word": "沒發生過的事",
+      "reaction_if_questioned": "是嗎？我怎麼記得是別人煮的。",
+      "note": "玩家沒煮過這鍋湯。"
+    },
+    {
+      "id": "SA-LS-L4-01",
+      "level": 4,
+      "trigger": "life_skill",
+      "speaker_role": "漁夫",
+      "line": "每次收網都是同一天，今天又是初三。",
+      "anomaly_word": "日子重複",
+      "reaction_if_questioned": "初三就初三，你今天怎麼問這麼多？"
+    },
+    {
+      "id": "SA-LS-L4-02",
+      "level": 4,
+      "trigger": "life_skill",
+      "speaker_role": "木匠",
+      "line": "這爐子我已經燒了三次，每次火都長得一模一樣。",
+      "anomaly_word": "重複、出不去",
+      "reaction_if_questioned": "爐子就是這樣，燒來燒去不都一樣嗎？"
+    },
+    {
+      "id": "SA-LS-L5-01",
+      "level": 5,
+      "trigger": "life_skill",
+      "speaker_role": "鐵匠",
+      "line": "這鐵是從哪裡來的？我想不起來自己是在哪裡打出它的。",
+      "anomaly_word": "來源不明",
+      "reaction_if_questioned": "鐵就是鐵，哪有什麼來源，你別想太多。"
+    },
+    {
+      "id": "SA-LS-L5-02",
+      "level": 5,
+      "trigger": "life_skill",
+      "speaker_role": "漁夫",
+      "line": "這些魚是誰放進來的？好像只為了讓我們釣。",
+      "anomaly_word": "被安排的世界",
+      "reaction_if_questioned": "我隨口說說，你別當真。"
+    }
+  ]
+}
