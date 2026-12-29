@@ -1,0 +1,145 @@
+{
+  "task": "PROG-2-12645-deckux",
+  "requests": [
+    {
+      "key": "ui.academy.deckux.title",
+      "zhTW": "支援編組",
+      "screen": "academy-support-deck",
+      "maxWidth": 8,
+      "note": "學府支援編組新畫面：畫面標題。"
+    },
+    {
+      "key": "ui.academy.deckux.back",
+      "zhTW": "返回",
+      "screen": "academy-support-deck",
+      "maxWidth": 4,
+      "note": "學府支援編組新畫面：右上返回鈕。"
+    },
+    {
+      "key": "ui.academy.deckux.help",
+      "zhTW": "？",
+      "screen": "academy-support-deck",
+      "maxWidth": 2,
+      "note": "學府支援編組新畫面：標題列說明鈕。"
+    },
+    {
+      "key": "ui.academy.deckux.filter.all",
+      "zhTW": "全部",
+      "screen": "academy-support-deck",
+      "maxWidth": 4,
+      "note": "學府支援編組新畫面：屬性篩選：全部。"
+    },
+    {
+      "key": "ui.academy.deckux.dim.str",
+      "zhTW": "武",
+      "screen": "academy-support-deck",
+      "maxWidth": 2,
+      "note": "學府支援編組新畫面：屬性：武。"
+    },
+    {
+      "key": "ui.academy.deckux.dim.lea",
+      "zhTW": "統",
+      "screen": "academy-support-deck",
+      "maxWidth": 2,
+      "note": "學府支援編組新畫面：屬性：統。"
+    },
+    {
+      "key": "ui.academy.deckux.dim.int",
+      "zhTW": "智",
+      "screen": "academy-support-deck",
+      "maxWidth": 2,
+      "note": "學府支援編組新畫面：屬性：智。"
+    },
+    {
+      "key": "ui.academy.deckux.dim.pol",
+      "zhTW": "政",
+      "screen": "academy-support-deck",
+      "maxWidth": 2,
+      "note": "學府支援編組新畫面：屬性：政。"
+    },
+    {
+      "key": "ui.academy.deckux.dim.cha",
+      "zhTW": "魅",
+      "screen": "academy-support-deck",
+      "maxWidth": 2,
+      "note": "學府支援編組新畫面：屬性：魅。"
+    },
+    {
+      "key": "ui.academy.deckux.filterNow",
+      "zhTW": "篩選：{0}",
+      "screen": "academy-support-deck",
+      "maxWidth": 10,
+      "note": "學府支援編組新畫面：直屏循環篩選鈕；{0} 為目前屬性名。"
+    },
+    {
+      "key": "ui.academy.deckux.inDeck",
+      "zhTW": "已編入",
+      "screen": "academy-support-deck",
+      "maxWidth": 6,
+      "note": "學府支援編組新畫面：已放進支援編組的卡角標。"
+    },
+    {
+      "key": "ui.academy.deckux.level",
+      "zhTW": "Lv{0}",
+      "screen": "academy-support-deck",
+      "maxWidth": 6,
+      "note": "學府支援編組新畫面：卡片等級；{0} 為等級數字。"
+    },
+    {
+      "key": "ui.academy.deckux.emptySlot",
+      "zhTW": "空位",
+      "screen": "academy-support-deck",
+      "maxWidth": 4,
+      "note": "學府支援編組新畫面：編組空格。"
+    },
+    {
+      "key": "ui.academy.deckux.borrowFriend",
+      "zhTW": "借用好友",
+      "screen": "academy-support-deck",
+      "maxWidth": 8,
+      "note": "學府支援編組新畫面：編組第 6 格。"
+    },
+    {
+      "key": "ui.academy.deckux.bond",
+      "zhTW": "羈絆",
+      "screen": "academy-support-deck",
+      "maxWidth": 4,
+      "note": "學府支援編組新畫面：羈絆條標題。"
+    },
+    {
+      "key": "ui.academy.deckux.confirm",
+      "zhTW": "確定編組（{0}/5）",
+      "screen": "academy-support-deck",
+      "maxWidth": 12,
+      "note": "學府支援編組新畫面：確定鈕；{0} 為已編入張數。"
+    },
+    {
+      "key": "ui.academy.deckux.noCards",
+      "zhTW": "沒有可以編入的卡",
+      "screen": "academy-support-deck",
+      "maxWidth": 12,
+      "note": "學府支援編組新畫面：篩選後沒有卡。"
+    },
+    {
+      "key": "ui.academy.deckux.helpTitle",
+      "zhTW": "怎麼編組",
+      "screen": "academy-support-deck",
+      "maxWidth": 6,
+      "note": "學府支援編組新畫面：說明蓋層標題。"
+    },
+    {
+      "key": "ui.academy.deckux.helpBody",
+      "zhTW": "左邊點一張卡，就放進右邊的空位。\n右邊有 5 個空位，放幾張都可以。\n最右下的格子可以借用好友的卡。\n羈絆條越滿，支援的加成越多。\n編好後按「確定編組」。",
+      "screen": "academy-support-deck",
+      "maxWidth": 40,
+      "note": "學府支援編組新畫面：說明蓋層內文（白話、分行）。"
+    },
+    {
+      "key": "ui.academy.deckux.helpClose",
+      "zhTW": "知道了",
+      "screen": "academy-support-deck",
+      "maxWidth": 6,
+      "note": "學府支援編組新畫面：說明蓋層關閉鈕。"
+    }
+  ]
+}
