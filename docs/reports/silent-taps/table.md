@@ -35,6 +35,15 @@
 - 邊緣、排除：`GeneralListComposite.ts:1171–1172` + `RetirementFlowController.ts:83–100`（「接收：無」「媒介：無」）。無子嗣時按下沒變化，但「無」字本身算說明，排除。
 - 已看過、沒有新條目：MentorCardDetailController（純狀態，無點擊）、HallDetailActionStates（停用原因已有文字）、GeneralDetailChromePresenter 其餘分支、GPS 格子與關閉、GLC 排序與篩選鈕。
 
+## 續掃第三批：任務與出巡（底 c1282c30，唯讀）
+
+| # | 檔:行 | 什麼情況會碰到 | 玩家看到什麼 | 建議一句修法 | 碰禁改檔 |
+|---|---|---|---|---|---|
+| 11 | `ui/mission/MissionHallScreens.ts:53` 與 `:73`（openRunning 回 false）；呼叫端 `MissionBoardScreen.ts:132` 的榜上「進行中」列熱區 | 點榜上進行中列時，任務渲染後已非 ACTIVE，或 getDetail 失敗（`MissionBoardModel.ts:152` 回 null）；openRunning 回 false，呼叫端忽略回傳值。機率低 | 點了沒反應 | 回傳 false 時 toast，或改走 openDetail 後備 | 否 |
+
+- 已排除：TodayThreeTasksCard 列點擊（列只在 item 存在時 active）；MissionBoardScreen `_openTab`（有鎖頭圖示）；ExtremeTaskPanelController（c1282c30 無點擊綁定）；TodayThreeTopRow、MissionCardView、MissionBoardPresenter（無點擊綁定或無提早 return）；LobbyPortraitMissionList:126–127（會關閉並 onPick）；LobbySeasonPanels onTodayThreeItem（:190–206，有 toast 或 showLockReason）。
+- 掃描狀態：三批已完成。範圍內的候選檔已全部查過，未查的只剩 Lobby 與 world、禁改檔，以及 AcademyMobile* 等禁改檔。
+
 ## 已排除
 
 - `ui/mission/SandtableTerritoryComposite.ts:84`：列已有「已放置」等 StateLabel 回饋，不成立。
