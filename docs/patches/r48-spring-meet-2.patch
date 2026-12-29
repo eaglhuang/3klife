@@ -1,0 +1,11 @@
+--- a/assets/scripts/ui/coreux/FirstYearMeetPage.ts
++++ b/assets/scripts/ui/coreux/FirstYearMeetPage.ts
+@@ -76,6 +76,8 @@
+         });
+         page.node.once(Node.EventType.NODE_DESTROYED, () => resolve(false));
+         page.show();
++        // 放到大廳最上層，之後才開的窗不會蓋住它（r48）
++        page.node.setSiblingIndex(parent.children.length - 1);
+         page.render();
+     });
+     if (!accepted) return false;

@@ -1,0 +1,31 @@
+--- a/assets/scripts/ui/coreux/FirstYearMeetPage.ts
++++ b/assets/scripts/ui/coreux/FirstYearMeetPage.ts
+@@ -64,17 +64,26 @@
+     const people = due.map((id) => ({ id, name: s.session.roster.find((g) => g.id === id)?.name ?? id }));
+     lobbyPopupBudget.force('youthMeets');
+     const accepted = await new Promise<boolean>((resolve) => {
++        // 只結束一次：按鈕、銷毀、被 hide 誰先到都算數（r48）
++        let settled = false;
++        const finish = (ok: boolean): void => { if (settled) return; settled = true; resolve(ok); };
+         const page = new UxPage(parent, PAGE_NAME, ({ width, height, insets }) => youthMeetScreen(width, height, {
+             title: tr('story.first_year_meet.spring_title', '春末相遇'),
+             people,
+             note: tr('story.first_year_meet.group_note', '每人交情 +10', STREET_MEET_FRIENDSHIP),
+             okLabel: tr('story.first_year_meet.group_ok_v2', '走，一起逛逛'),
+         }, insets), () => {
++            finish(true);
+             page.hide();
+             page.node.destroy();
+-            resolve(true);
+         });
+-        page.node.once(Node.EventType.NODE_DESTROYED, () => resolve(false));
++        page.node.once(Node.EventType.NODE_DESTROYED, () => finish(false));
++        // 被 hide（active 變 false）也要結束等待；否則 _advancingSeason 永久卡住（r48）
++        page.node.on(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, () => {
++            if (settled || page.node.active) return;
++            finish(false);
++            if (page.node.isValid) page.node.destroy();
++        });
+         page.show();
+         // 放到大廳最上層，之後才開的窗不會蓋住它（r48）
+         page.node.setSiblingIndex(parent.children.length - 1);
