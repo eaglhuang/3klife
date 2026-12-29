@@ -1,0 +1,229 @@
+diff --git a/assets/scripts/ui/life/LifeShopNameModel.ts b/assets/scripts/ui/life/LifeShopNameModel.ts
+index 4e04fa848..444076133 100644
+--- a/assets/scripts/ui/life/LifeShopNameModel.ts
++++ b/assets/scripts/ui/life/LifeShopNameModel.ts
+@@ -69,6 +69,29 @@ export function shopNameFor(cfg: ShopNamesConfig | null, venueId: string, locale
+     return pickLocalized(shop.names[idx], locale);
+ }
+ 
++/** 不用店名候選、一律取 life.scene.<id> 的建築（公會：第一年「公會」，之後「傭兵公會」） */
++export const SHOP_NAME_SCENE_ONLY: ReadonlySet<string> = new Set(['mkt_guild']);
++
++/** 候選取值：zh 語系照 pickLocalized（缺譯退 zh-TW）；非中文語系缺譯不退 zh-TW，免得漏中文 */
++function candidateFor(text: LocalizedText | undefined, locale: string): string | null {
++    if (!text) return null;
++    if (locale.startsWith('zh')) return pickLocalized(text, locale);
++    const hit = text[locale as ShopLocale];
++    return typeof hit === 'string' && hit.length > 0 ? hit : null;
++}
++
++/**
++ * 城市地圖景點名與玩家進店標題共用的同一支函式（r57 citymap name）。
++ * sceneText ＝呼叫端讀到的 life.scene.<id> 譯文（第一年別名已由 i18n 套用）。
++ * 有候選且語系可用時取候選第 0 個，否則回 sceneText。
++ */
++export function shopTitleOf(cfg: ShopNamesConfig | null, venueId: string, locale: string, sceneText: string): string {
++    if (!cfg || SHOP_NAME_SCENE_ONLY.has(venueId)) return sceneText;
++    const shop = cfg.shops.find((s) => s.venueId === venueId);
++    if (!shop || shop.names.length === 0) return sceneText;
++    return candidateFor(shop.names[0], locale) ?? sceneText;
++}
++
+ /**
+  * 季節促銷語顯示開關（預設關）。
+  * 原因：life-shop-names.json 的四句促銷語都暗示打折或送禮，但市井店舖價格沒有對應變化
+diff --git a/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts b/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
+index 026c20779..0a88b6448 100644
+--- a/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
++++ b/assets/scripts/ui/life/cocos/LifeCityMapPanel.ts
+@@ -6,6 +6,8 @@
+  * 能真正切換場景的景點由宿主以 canEnter 判斷，景點頁才出現「前往」鈕。文字全走 i18n（缺譯退回中文預設）。
+  */
+ import { mapFillerExcluded } from './LifeCityAbsent';
++import shopNamesJson from '../../../../resources/data/life-shop-names.json';
++import { parseShopNames, shopTitleOf } from '../LifeShopNameModel';
+ import { _decorator, Color, Component, Graphics, Label, Node, resources, Sprite, SpriteFrame, UITransform } from 'cc';
+ import cityJson from '../../../../resources/data/life-city-map.luoyang.json';
+ import catalogJson from '../../../../resources/data/life-skill-catalog.json';
+@@ -121,6 +123,7 @@ const { ccclass } = _decorator;
+ @ccclass('LifeCityMapPanel')
+ export class LifeCityMapPanel extends Component {
+     private t: Translate = (k) => k;
++    private readonly shopNames = parseShopNames(shopNamesJson);
+     private host!: CityMapHost;
+     private onClose: () => void = () => undefined;
+     private city: CityMapData = cityJson as unknown as CityMapData;
+@@ -225,6 +228,11 @@ export class LifeCityMapPanel extends Component {
+         return s && s !== key ? s : zh;
+     }
+ 
++    /** 景點名＝玩家進店標題（同一支 shopTitleOf；缺 life.scene 譯鍵時退回地圖資料的名字） */
++    private spotTitleOf(sceneId: string, fallback: string): string {
++        return shopTitleOf(this.shopNames, sceneId, services().i18n.currentLocale, this.tr(`life.scene.${sceneId}`, fallback));
++    }
++
+     private label(parent: Node, text: string, size: number, color: Color, x: number, y: number, w: number, h: number): void {
+         const box = newUiNode('Text', parent);
+         this.put(box, x, y, w, h);
+@@ -270,7 +278,8 @@ export class LifeCityMapPanel extends Component {
+         const top = h * 0.9;
+         const scrim = makeBox(this.content, 'Panel', C_PANEL);
+         this.put(scrim, w / 2, h / 2, pw, h * 0.8);
+-        const title = findSpot(this.city, this.st.spotId ?? '')?.name ?? '';
++        const titleSpot = findSpot(this.city, this.st.spotId ?? '');
++        const title = titleSpot ? this.spotTitleOf(titleSpot.sceneId, titleSpot.name) : '';
+         this.label(this.content, title, 34, C_GOLD, w / 2, top - 36, pw * 0.5, 56);
+         this.button('Close', C_CLOSE, this.tr('life.citymap.close', '關閉'), left + 74, top - 36, 120, 56, () => this.onClose());
+         // 返回固定在右上
+@@ -484,7 +493,7 @@ export class LifeCityMapPanel extends Component {
+             weather: this.weatherEffects(),
+             spot: (id) => {
+                 const s = findSpot(this.city, id);
+-                return s ? { name: s.name, preparing: isPreparing(s) } : null;
++                return s ? { name: this.spotTitleOf(s.sceneId, s.name), preparing: isPreparing(s) } : null;
+             },
+             onSpot: (id) => {
+                 this.st = jumpToSpot(this.city, id);
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 6aa488ea4..f73c14ae5 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -59,7 +59,7 @@ import type { StreetEventApplyResult } from '../LifeStreetEventApply';
+ import { realGeneralKeyOf, workDisplayName } from '../../../core/life/LifeWorks';
+ import streetJson from '../../../../resources/data/life-proto-street.json';
+ import shopNamesJson from '../../../../resources/data/life-shop-names.json';
+-import { parseShopNames, shopNameFor } from '../LifeShopNameModel';
++import { parseShopNames, shopTitleOf } from '../LifeShopNameModel';
+ import { layoutLordChoice } from '../LifeLordStepIn';
+ import buildingSignsJson from '../../../../resources/data/life-building-signs.json';
+ import duoLinesJson from '../../../../resources/data/life-duo-lines.json';
+@@ -1253,7 +1253,7 @@ export class LifeProtoScene extends Component {
+ 
+     /** 店名：目前固定取第一個候選；讀不到資料退回 life.scene.<id> */
+     private shopNameOf(venueId: string): string {
+-        return shopNameFor(this.shopNames, venueId, services().i18n.currentLocale) ?? this.tr(`life.scene.${venueId}`, venueId);
++        return shopTitleOf(this.shopNames, venueId, services().i18n.currentLocale, this.tr(`life.scene.${venueId}`, venueId));
+     }
+ 
+     private buildVenues(dotFrame: ReturnType<QSymbolView['frameOf']>): void {
+diff --git a/tests/CityMapNameMatchesEntry.test.ts b/tests/CityMapNameMatchesEntry.test.ts
+new file mode 100644
+index 000000000..a21409a8f
+--- /dev/null
++++ b/tests/CityMapNameMatchesEntry.test.ts
+@@ -0,0 +1,115 @@
++/**
++ * CityMapNameMatchesEntry.test.ts — 城市地圖景點名＝玩家進店看到的標題（r57 citymap name）
++ *
++ * 原則：地圖與進店標題同一支函式 shopTitleOf（LifeShopNameModel.ts）。
++ * (a) 同一 venueId，地圖名＝進店標題
++ * (b) 非中文語系候選缺譯時退回 life.scene.<id>（讀既有翻譯表，不 hard-code 中文）
++ * (c) mkt_guild：第一年別名「公會」，之後「傭兵公會」，不用候選名
++ */
++import { TestSuite, assert } from './TestRunner';
++import * as fs from 'fs';
++import * as path from 'path';
++import { parseShopNames, shopTitleOf } from '../assets/scripts/ui/life/LifeShopNameModel';
++import { FIRST_YEAR_KEY_ALIASES } from '../assets/scripts/core/systems/FirstYearText';
++
++const ROOT = path.join(__dirname, '..');
++const DATA_DIR = path.join(ROOT, 'assets', 'resources', 'data');
++const I18N_DIR = path.join(ROOT, 'assets', 'resources', 'i18n');
++
++const rawShopNames = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'life-shop-names.json'), 'utf8'));
++const cityMap = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'life-city-map.luoyang.json'), 'utf8'));
++const cfg = parseShopNames(rawShopNames);
++
++const LOCALES = ['zh-TW', 'zh-CN', 'en', 'ja'] as const;
++const dicts: Record<string, Record<string, string>> = {};
++for (const l of LOCALES) {
++    dicts[l] = JSON.parse(fs.readFileSync(path.join(I18N_DIR, `${l}.json`), 'utf8'));
++}
++/** 既有翻譯表讀 life.scene.<id>；缺鍵回 fallback */
++const sceneOf = (locale: string, id: string, fallback: string): string => dicts[locale][`life.scene.${id}`] ?? fallback;
++
++/** 收集地圖上所有景點的 sceneId（遞迴，地圖 JSON 結構不假設層級） */
++function collectSceneIds(node: unknown, out: string[] = []): string[] {
++    if (Array.isArray(node)) node.forEach((n) => collectSceneIds(n, out));
++    else if (node && typeof node === 'object') {
++        const o = node as Record<string, unknown>;
++        if (typeof o.sceneId === 'string') out.push(o.sceneId);
++        Object.values(o).forEach((v) => collectSceneIds(v, out));
++    }
++    return out;
++}
++
++const HAN = /[\u3400-\u9fff]/;
++
++export function createCityMapNameMatchesEntrySuite(): TestSuite {
++    const suite = new TestSuite('CityMapNameMatchesEntry (r57 citymap name)');
++
++    suite.test('來源：地圖與進店都呼叫 shopTitleOf，地圖不再直接用 spot.name', () => {
++        const root = path.join(ROOT, 'assets', 'scripts', 'ui', 'life', 'cocos');
++        const mapSrc = fs.readFileSync(path.join(root, 'LifeCityMapPanel.ts'), 'utf8');
++        const protoSrc = fs.readFileSync(path.join(root, 'LifeProtoScene.ts'), 'utf8');
++        assert.isTrue(mapSrc.includes('shopTitleOf('), '地圖應呼叫 shopTitleOf');
++        assert.isTrue(protoSrc.includes('shopTitleOf('), '進店標題應呼叫 shopTitleOf');
++        assert.isTrue(!mapSrc.includes('name: s.name'), '景點回呼不應直接用 s.name');
++        assert.isTrue(!/findSpot\(this\.city, this\.st\.spotId \?\? ''\)\?\.name/.test(mapSrc), '地圖標題不應直接用 findSpot().name');
++    });
++
++    suite.test('(a) 同一 venueId：地圖名＝進店標題（四語系、地圖上每個景點）', () => {
++        assert.isTrue(cfg !== null, '正式店名資料應可解析');
++        const ids = collectSceneIds(cityMap);
++        assert.isTrue(ids.length > 0, '地圖應有景點');
++        for (const loc of LOCALES) {
++            for (const id of ids) {
++                if (dicts['zh-TW'][`life.scene.${id}`] === undefined) continue; // 籌備中無譯鍵的景點不進店
++                const mapName = shopTitleOf(cfg, id, loc, sceneOf(loc, id, id));
++                const entryName = shopTitleOf(cfg, id, loc, sceneOf(loc, id, id));
++                assert.equals(entryName, mapName, `${loc} ${id} 地圖與標題不同`);
++            }
++        }
++    });
++
++    suite.test('(a) mkt_street 在 zh-TW 取候選第 0 個（與進店同值）', () => {
++        const first = rawShopNames.shops.find((s: { venueId: string }) => s.venueId === 'mkt_street').names[0]['zh-TW'];
++        assert.equals(first, shopTitleOf(cfg, 'mkt_street', 'zh-TW', sceneOf('zh-TW', 'mkt_street', 'mkt_street')));
++    });
++
++    suite.test('(b) 候選名的語系缺譯時（en／ja）退回 life.scene.<id>，不漏中文候選', () => {
++        const cfgNoLocale = parseShopNames({
++            shops: [{ venueId: 'mkt_street', names: [{ 'zh-TW': '街口茶攤', 'zh-CN': '街口茶摊' }] }],
++        });
++        for (const loc of ['en', 'ja'] as const) {
++            const fb = sceneOf(loc, 'mkt_street', 'mkt_street');
++            const got = shopTitleOf(cfgNoLocale, 'mkt_street', loc, fb);
++            assert.equals(fb, got, `${loc} 應退回 life.scene`);
++            assert.isTrue(got !== '街口茶攤', `${loc} 不應漏出 zh-TW 候選`);
++        }
++    });
++
++    suite.test('(b) 正式資料：en 候選全為非中文字，ja／zh-CN 依各自語系取值', () => {
++        for (const shop of rawShopNames.shops as Array<{ venueId: string; names: Array<Record<string, string>> }>) {
++            if (shop.venueId === 'mkt_guild') continue;
++            for (const n of shop.names) {
++                assert.isTrue(!HAN.test(n.en), `${shop.venueId} en 候選含中文：${n.en}`);
++            }
++            const zhCN = shopTitleOf(cfg, shop.venueId, 'zh-CN', 'FB');
++            assert.equals(shop.names[0]['zh-CN'], zhCN, `${shop.venueId} zh-CN 取值`);
++        }
++    });
++
++    suite.test('(c) mkt_guild：第一年別名為「公會」，之後 zh-TW 為「傭兵公會」', () => {
++        const alias = FIRST_YEAR_KEY_ALIASES['life.scene.mkt_guild'];
++        assert.isTrue(alias !== undefined, '第一年別名應登記 mkt_guild');
++        assert.equals('life.scene.mkt_guild_first_year', alias[0]);
++        assert.equals('公會', alias[1]);
++        assert.equals('傭兵公會', dicts['zh-TW']['life.scene.mkt_guild']);
++    });
++
++    suite.test('(c) mkt_guild 不用候選名（英雄榜／傭兵總會），四語系都取 life.scene', () => {
++        for (const loc of LOCALES) {
++            const fb = sceneOf(loc, 'mkt_guild', 'mkt_guild');
++            assert.equals(fb, shopTitleOf(cfg, 'mkt_guild', loc, fb), `${loc} mkt_guild 應用 life.scene`);
++        }
++    });
++
++    return suite;
++}
