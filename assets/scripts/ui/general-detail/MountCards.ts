@@ -60,18 +60,19 @@ export async function acceptMountCard(notice: MountNotice, onPaid?: () => void):
 }
 
 /** 目前掛著的場景；只讓最後掛上的那個跳卡，避免彈到被蓋住的大廳 */
-const hosts: Node[] = [];
+const hosts: Array<{ node: Node; kick: () => void }> = [];
+
+/** 同一時間只有一張坐騎卡在跳：uiConfirm 以同鍵快取 pending，兩個 host 同時問會串到同一個答案（R57）。持有者被銷毀即釋放 */
+let drawing: Node | null = null;
 
 /** 掛在場景上：有卡就一張張跳。只有給 onPaid（付完黃金刷新頂欄）的場景接商隊。回傳解除訂閱 */
 export function attachMountCards(host: Node, onPaid?: () => void): () => void {
     if (!mountOn()) return () => {};
-    hosts.push(host);
-    let busy = false;
     const drain = async (): Promise<void> => {
-        if (busy) return;
-        busy = true;
+        if (drawing && drawing.isValid) return;
+        drawing = host;
         try {
-            while (host.isValid && host.activeInHierarchy && hosts[hosts.length - 1] === host) {
+            while (host.isValid && host.activeInHierarchy && hosts[hosts.length - 1]?.node === host) {
                 const notice = services().session.peekMountNotice(!!onPaid);
                 if (!notice) break;
                 const answer = await uiConfirm(host, viewOf(notice));
@@ -81,16 +82,20 @@ export function attachMountCards(host: Node, onPaid?: () => void): () => void {
                 if (answer === 'confirm') await acceptMountCard(notice, onPaid);
             }
         } finally {
-            busy = false;
+            if (drawing === host) drawing = null;
+            // 先前被占用而擋下的最後一個 host 接手
+            const top = hosts[hosts.length - 1];
+            if (top && top.node !== host) top.kick();
         }
     };
     // 等呼叫端這一輪做完（存檔、換場景）再跳
     const later = (): void => { setTimeout(() => void drain(), 0); };
+    hosts.push({ node: host, kick: later });
     later();
     const off = services().event.on(GAME_SESSION_EVENTS.MountNotice, later);
     return () => {
         off();
-        const at = hosts.lastIndexOf(host);
+        const at = hosts.map((h) => h.node).lastIndexOf(host);
         if (at >= 0) hosts.splice(at, 1);
     };
 }
