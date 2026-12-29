@@ -3140,30 +3140,31 @@ export class LifeProtoScene extends Component {
         this.streetActs.stopActor(hit.id);
         const visit = this.opts.visit;
         const hud = this.hud;
-        // 非首訪找人階段：點 Q 頭跳一句台詞泡泡（同一人連點換句）
-        if (!visit || !hud || visit.phase !== 'searching') {
-            this.firstGuide?.notify('actor_opened');
-            this.greetActor(hit, tapX);
-            const opened = this.openRing(hit);
-            // 劇情畫面開著時不顯示需求條（會蓋到對話框、頭像欄）；先用 fallback，storyFreeRect 暫不接
-            this.social?.showNeeds(hit.id);
-            this.showStoryWhy(hit);
-            if (opened) this.ring?.menu.root.setSiblingIndex(this.node.children.length - 1);
+        // 首訪找人：只有「還沒找到的目標」走找人分支（原行為）
+        if (visit && hud && visit.phase === 'searching' && visit.state.targetIds.includes(hit.id) && !visit.state.foundIds.includes(hit.id)) {
+            const name = this.nameOf(hit.id);
+            const res = visit.markFound(hit.id);
+            if (res.newlyFound) {
+                const gender = this.candidateOf(hit.id)?.gender ?? 'm';
+                hud.showLine(this.t(streetLineKey('life.street_first.found', gender), name));
+                hud.refresh((id) => this.nameOf(id));
+                this.flashActor(hit);
+                saveStreetFirstVisit(visit);
+                // 完成只更新 hud 文字與獎勵入帳，不開畫面，所以不擋劇情頁
+                if (res.completed) this.onVisitCompleted(visit, hud);
+            }
             return;
         }
-        const name = this.nameOf(hit.id);
-        const res = visit.markFound(hit.id);
-        if (!res.newlyFound) {
-            if (!visit.state.foundIds.includes(hit.id)) hud.showLine(this.t('life.street_first.not_target', name));
-        } else {
-            const gender = this.candidateOf(hit.id)?.gender ?? 'm';
-            hud.showLine(this.t(streetLineKey('life.street_first.found', gender), name));
-            hud.refresh((id) => this.nameOf(id));
-            this.flashActor(hit);
-            saveStreetFirstVisit(visit);
-            // 完成只更新 hud 文字與獎勵入帳，不開畫面，所以不擋劇情頁
-            if (res.completed) this.onVisitCompleted(visit, hud);
-        }
+        // 找人階段的非目標：先照舊出一句 not_target 提示（頂部提示列，不蓋打招呼泡泡）
+        if (visit && hud && visit.phase === 'searching' && !visit.state.foundIds.includes(hit.id)) hud.showLine(this.t('life.street_first.not_target', this.nameOf(hit.id)));
+        // 其餘（非首訪、已完成、非目標、已找到者）：點 Q 頭跳一句台詞泡泡（同一人連點換句），再開環形選單
+        this.firstGuide?.notify('actor_opened');
+        this.greetActor(hit, tapX);
+        const opened = this.openRing(hit);
+        // 劇情畫面開著時不顯示需求條（會蓋到對話框、頭像欄）；先用 fallback，storyFreeRect 暫不接
+        this.social?.showNeeds(hit.id);
+        this.showStoryWhy(hit);
+        if (opened) this.ring?.menu.root.setSiblingIndex(this.node.children.length - 1);
     }
 
     /** 劇情、送禮、打工、帶路中不開選單 */
@@ -3272,6 +3273,11 @@ export class LifeProtoScene extends Component {
         });
         if (this.courtship(realId).status === 'ready') actions.splice(Math.min(actions.length, RING_MAX - 1), 1, 'propose');
         if (swornEntryVisible(services().session.leadGeneralId, realId, isAdultId)) actions.splice(Math.min(actions.length, RING_MAX - 2), 1, 'sworn');
+        // 首訪找人階段不放送禮（只看 phase，不看 giftUnlocked）；店內頭像環與人物檔案送禮不受影響
+        if (this.opts.visit?.phase === 'searching') {
+            const gi = actions.indexOf('gift');
+            if (gi >= 0) actions.splice(gi, 1);
+        }
         const unit = cssUnit(this.w, this.h);
         const moved: Record<string, { x: number; y: number }> = Object.create(null);
         const others = this.actors.filter((x) => x !== a && x.view.root.active);

@@ -40,12 +40,12 @@ export function createLifeStreetTapStorySuite(): TestSuite {
     const suite = new TestSuite('LifeStreetTapStory (首訪找人點小人開劇情)');
     const tap = (self: Fake, a: { id: string }) => (LifeProtoScene.prototype as unknown as Fake).onPersonTapped.call(self, a);
 
-    suite.test('searching：點非目標的人不開頁，且不算找到', () => {
+    suite.test('searching：點非目標的人不算找到、不閃，照常開環形選單', () => {
         resetStreetFirstVisitMemory();
         const visit = searchingVisit();
         const { self, calls } = fakeScene(visit);
         tap(self, actor('x'));
-        assert.equals('', calls.join(','), '不開任何頁');
+        assert.equals('ring:x', calls.join(','), '非目標照常開環形選單（見 LifeRingWhileSearching）');
         assert.equals(0, visit.state.foundIds.length);
     });
 
@@ -67,7 +67,7 @@ export function createLifeStreetTapStorySuite(): TestSuite {
         tap(self, actor('t1'));
         calls.length = 0;
         tap(self, actor('t1'));
-        assert.equals('', calls.join(','));
+        assert.isFalse(calls.includes('flash'), '已找過的目標不重閃');
     });
 
     suite.test('searching：找齊最後一位時呼叫完成處理', () => {
