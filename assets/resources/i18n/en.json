@@ -7103,6 +7103,8 @@
   "common.done": "Done",
   "common.reset": "Reset",
   "common.vitality": "Vitality",
+  "ui.orientation.rotating": "Rotating, please wait",
+  "ui.preview_host.load_failed": "Can't open right now. Try again.",
   "life.practice.result.workMade": "\"{0}\" added to My Works",
   "life.practice.result.product": "Product: {0} ×{1}",
   "life.practice.result.again": "Again",

@@ -1,0 +1,18 @@
+{
+  "task": "v66-orientation-preview",
+  "note": "轉向蓋版與載入失敗提示",
+  "translations": {
+    "zh-CN": {
+      "ui.orientation.rotating": "画面转向中，请稍候",
+      "ui.preview_host.load_failed": "暂时打不开，请再试一次"
+    },
+    "en": {
+      "ui.orientation.rotating": "Rotating, please wait",
+      "ui.preview_host.load_failed": "Can't open right now. Try again."
+    },
+    "ja": {
+      "ui.orientation.rotating": "回転中。お待ちください",
+      "ui.preview_host.load_failed": "今は開けません。もう一度お試しを"
+    }
+  }
+}

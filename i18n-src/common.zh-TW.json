@@ -8,5 +8,7 @@
   "common.next": "下一步",
   "common.done": "完成",
   "common.reset": "重置",
-  "common.vitality": "精力"
+  "common.vitality": "精力",
+  "ui.orientation.rotating": "畫面轉向中，請稍候",
+  "ui.preview_host.load_failed": "暫時打不開，請再試一次"
 }

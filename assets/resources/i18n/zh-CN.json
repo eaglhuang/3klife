@@ -7103,6 +7103,8 @@
   "common.done": "完成",
   "common.reset": "重置",
   "common.vitality": "精力",
+  "ui.orientation.rotating": "画面转向中，请稍候",
+  "ui.preview_host.load_failed": "暂时打不开，请再试一次",
   "life.practice.result.workMade": "成品“{0}”已收进我的作品",
   "life.practice.result.product": "成品：{0} ×{1}",
   "life.practice.result.again": "再来一局",

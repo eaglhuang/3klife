@@ -7103,6 +7103,8 @@
   "common.done": "完了",
   "common.reset": "リセット",
   "common.vitality": "気力",
+  "ui.orientation.rotating": "回転中。お待ちください",
+  "ui.preview_host.load_failed": "今は開けません。もう一度お試しを",
   "life.practice.result.workMade": "「{0}」を作品一覧に収めた",
   "life.practice.result.product": "成果品：{0} ×{1}",
   "life.practice.result.again": "もう一回",

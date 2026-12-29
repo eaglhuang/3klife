@@ -8,5 +8,7 @@
   "common.next": "Next",
   "common.done": "Done",
   "common.reset": "Reset",
-  "common.vitality": "Vitality"
+  "common.vitality": "Vitality",
+  "ui.orientation.rotating": "Rotating, please wait",
+  "ui.preview_host.load_failed": "Can't open right now. Try again."
 }
