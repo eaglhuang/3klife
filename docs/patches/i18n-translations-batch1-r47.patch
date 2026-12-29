@@ -1,0 +1,294 @@
+diff --git a/i18n-requests/1228-c-city-tribute-table.translations.json b/i18n-requests/1228-c-city-tribute-table.translations.json
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/i18n-requests/1228-c-city-tribute-table.translations.json
+@@ -0,0 +1,39 @@
++{
++  "task": "1228-c-city-tribute-table",
++  "note": "Translator-ready zh-CN/en/ja texts for the requests in 1228-c-city-tribute-table.json. Keys must match requests; zhTW stays in the request file.",
++  "translations": {
++    "zh-CN": {
++      "ui.city_tribute_table.title": "各城收益总表",
++      "ui.city_tribute_table.col_city": "城",
++      "ui.city_tribute_table.col_gold": "黄金",
++      "ui.city_tribute_table.col_grain": "军粮",
++      "ui.city_tribute_table.col_soldiers": "可招兵（仅供参考）",
++      "ui.city_tribute_table.total": "合计",
++      "ui.city_tribute_table.flat": "持平",
++      "ui.city_tribute_table.empty": "本季没有城上缴",
++      "ui.city_tribute_table.lost": "上季有 {0} 座城本季已失守，不列入本表（上季合计仍含它们）"
++    },
++    "en": {
++      "ui.city_tribute_table.title": "City Revenue Table",
++      "ui.city_tribute_table.col_city": "City",
++      "ui.city_tribute_table.col_gold": "Gold",
++      "ui.city_tribute_table.col_grain": "Grain",
++      "ui.city_tribute_table.col_soldiers": "Recruitable (reference only)",
++      "ui.city_tribute_table.total": "Total",
++      "ui.city_tribute_table.flat": "Flat",
++      "ui.city_tribute_table.empty": "No city pays tribute this season",
++      "ui.city_tribute_table.lost": "Cities lost since last season ({0}) are not listed; last season's total still includes them."
++    },
++    "ja": {
++      "ui.city_tribute_table.title": "各城収益一覧",
++      "ui.city_tribute_table.col_city": "城",
++      "ui.city_tribute_table.col_gold": "黄金",
++      "ui.city_tribute_table.col_grain": "軍糧",
++      "ui.city_tribute_table.col_soldiers": "募兵可能数（参考）",
++      "ui.city_tribute_table.total": "合計",
++      "ui.city_tribute_table.flat": "横ばい",
++      "ui.city_tribute_table.empty": "今季は上納する城がない",
++      "ui.city_tribute_table.lost": "前季にあった城のうち{0}座は今季失陥したため、この表には載せない（前季合計には含む）。"
++    }
++  }
++}
+diff --git a/i18n-requests/1228-f-diplo-letter-ui.translations.json b/i18n-requests/1228-f-diplo-letter-ui.translations.json
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/i18n-requests/1228-f-diplo-letter-ui.translations.json
+@@ -0,0 +1,27 @@
++{
++  "task": "1228-f-diplo-letter-ui",
++  "note": "Translator-ready zh-CN/en/ja texts for the requests in 1228-f-diplo-letter-ui.json. Keys must match requests; zhTW stays in the request file.",
++  "translations": {
++    "zh-CN": {
++      "ui.rival.ux.letter_body": "送礼花黄金 {0}。拜帖锦囊剩 {1} 份，附上用 1 份。\n只送礼：交情 +{2}。附拜帖：交情 +{3}。",
++      "ui.rival.ux.letter_plain": "只送礼",
++      "ui.rival.ux.letter_yes": "附上拜帖锦囊",
++      "ui.rival.ux.letter_no_gold": "黄金不足，还差 {0}",
++      "ui.rival.ux.letter_used": "本季已附过 {0} 次"
++    },
++    "en": {
++      "ui.rival.ux.letter_body": "Gift costs {0} gold. {1} letter kits left; attaching uses 1.\nGift only: favor +{2}. With letter: favor +{3}.",
++      "ui.rival.ux.letter_plain": "Gift only",
++      "ui.rival.ux.letter_yes": "Attach letter kit",
++      "ui.rival.ux.letter_no_gold": "Short {0} gold",
++      "ui.rival.ux.letter_used": "Already attached {0}× this season"
++    },
++    "ja": {
++      "ui.rival.ux.letter_body": "贈り物に金{0}を使う。拝帖の錦囊は残り{1}通。添えると1通使う。\n贈り物のみ：好感度 +{2}。拝帖を添える：好感度 +{3}。",
++      "ui.rival.ux.letter_plain": "贈り物のみ",
++      "ui.rival.ux.letter_yes": "拝帖の錦囊を添える",
++      "ui.rival.ux.letter_no_gold": "金があと{0}足りない",
++      "ui.rival.ux.letter_used": "今季はすでに{0}回添付済み"
++    }
++  }
++}
+diff --git a/i18n-requests/PROG-1449-upgrade-hint.translations.json b/i18n-requests/PROG-1449-upgrade-hint.translations.json
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/i18n-requests/PROG-1449-upgrade-hint.translations.json
+@@ -0,0 +1,30 @@
++{
++  "task": "PROG-1449-upgrade-hint",
++  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-1449-upgrade-hint.json. Keys must match requests; zhTW stays in the request file.",
++  "translations": {
++    "zh-CN": {
++      "ui.city_upgrade.gap": "离下一级：经验差 {0}、产业差 {1}",
++      "ui.city_upgrade.gap_max": "已是都城，没有下一级",
++      "ui.city_upgrade.pick_type": "选择大城类型",
++      "ui.city_upgrade.cond_met": "{0}：现有 {1}／需 {2}（达标）",
++      "ui.city_upgrade.cond_gap": "{0}：现有 {1}／需 {2}（差 {3}）",
++      "ui.city_upgrade.done": "{0}升为{1}"
++    },
++    "en": {
++      "ui.city_upgrade.gap": "Next: exp {0}, output {1}",
++      "ui.city_upgrade.gap_max": "Max tier",
++      "ui.city_upgrade.pick_type": "Pick one",
++      "ui.city_upgrade.cond_met": "{0}: have {1}/need {2} ✓",
++      "ui.city_upgrade.cond_gap": "{0}: have {1}/need {2}, -{3}",
++      "ui.city_upgrade.done": "{0} is now {1}"
++    },
++    "ja": {
++      "ui.city_upgrade.gap": "次の段階まで：経験あと{0}・産業あと{1}",
++      "ui.city_upgrade.gap_max": "都城のため次なし",
++      "ui.city_upgrade.pick_type": "大城の類型を選ぶ",
++      "ui.city_upgrade.cond_met": "{0}：現有{1}／必要{2}（達成）",
++      "ui.city_upgrade.cond_gap": "{0}：現有{1}／必要{2}（あと{3}）",
++      "ui.city_upgrade.done": "{0}が{1}に昇格"
++    }
++  }
++}
+diff --git a/i18n-requests/PROG-1449b-upgrade-confirm.translations.json b/i18n-requests/PROG-1449b-upgrade-confirm.translations.json
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/i18n-requests/PROG-1449b-upgrade-confirm.translations.json
+@@ -0,0 +1,30 @@
++{
++  "task": "PROG-1449b-upgrade-confirm",
++  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-1449b-upgrade-confirm.json. Keys must match requests; zhTW stays in the request file.",
++  "translations": {
++    "zh-CN": {
++      "ui.city_upgrade.pick_first": "先选类型",
++      "ui.city_upgrade.gap_steps": "离下一级：{0}",
++      "ui.city_upgrade.gap_item": "{0} 差 {1}",
++      "ui.city_upgrade.confirm_title": "确认升级",
++      "ui.city_upgrade.confirm_type": "升为{0}，类型选“{1}”之后不能再改，确定升级？",
++      "ui.city_upgrade.confirm_plain": "升为{0}，确定升级？"
++    },
++    "en": {
++      "ui.city_upgrade.pick_first": "Set type",
++      "ui.city_upgrade.gap_steps": "To next tier: {0}",
++      "ui.city_upgrade.gap_item": "{0} gap {1}",
++      "ui.city_upgrade.confirm_title": "Upgrade?",
++      "ui.city_upgrade.confirm_type": "Upgrade to {0} as {1}? No undo.",
++      "ui.city_upgrade.confirm_plain": "Upgrade to {0}?"
++    },
++    "ja": {
++      "ui.city_upgrade.pick_first": "先に類型を選択",
++      "ui.city_upgrade.gap_steps": "次の段階まで：{0}",
++      "ui.city_upgrade.gap_item": "{0}あと{1}",
++      "ui.city_upgrade.confirm_title": "升級の確認",
++      "ui.city_upgrade.confirm_type": "{0}に昇格。類型「{1}」は後で変更できない。よろしいか？",
++      "ui.city_upgrade.confirm_plain": "{0}に昇格しますか？"
++    }
++  }
++}
+diff --git a/i18n-requests/PROG-1911-auto-appoint.translations.json b/i18n-requests/PROG-1911-auto-appoint.translations.json
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/i18n-requests/PROG-1911-auto-appoint.translations.json
+@@ -0,0 +1,21 @@
++{
++  "task": "PROG-1911-auto-appoint",
++  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-1911-auto-appoint.json. Keys must match requests; zhTW stays in the request file.",
++  "translations": {
++    "zh-CN": {
++      "ui.city_tribute_table.auto_appoint": "全部自动任命",
++      "ui.city_tribute_table.auto_appoint.done": "全部自动任命完成：新任命 {0} 个官职",
++      "ui.city_tribute_table.auto_appoint.none": "没有可以任命的空缺官职"
++    },
++    "en": {
++      "ui.city_tribute_table.auto_appoint": "Auto",
++      "ui.city_tribute_table.auto_appoint.done": "Auto-appointed {0} new posts",
++      "ui.city_tribute_table.auto_appoint.none": "No vacant posts to fill"
++    },
++    "ja": {
++      "ui.city_tribute_table.auto_appoint": "全て自動任命",
++      "ui.city_tribute_table.auto_appoint.done": "全自動任命完了：新たに{0}つの官職を任命",
++      "ui.city_tribute_table.auto_appoint.none": "任命できる空きの官職がない"
++    }
++  }
++}
+diff --git a/i18n-requests/PROG-city-upgrade-card.translations.json b/i18n-requests/PROG-city-upgrade-card.translations.json
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/i18n-requests/PROG-city-upgrade-card.translations.json
+@@ -0,0 +1,15 @@
++{
++  "task": "PROG-city-upgrade-card",
++  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-city-upgrade-card.json. Keys must match requests; zhTW stays in the request file.",
++  "translations": {
++    "zh-CN": {
++      "ui.city_upgrade.ready_card": "{city}可以升成{tier}了"
++    },
++    "en": {
++      "ui.city_upgrade.ready_card": "{city} can become {tier}"
++    },
++    "ja": {
++      "ui.city_upgrade.ready_card": "{city}は{tier}に昇格可能"
++    }
++  }
++}
+diff --git a/i18n-requests/PROG-city-upgrade-gains.translations.json b/i18n-requests/PROG-city-upgrade-gains.translations.json
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/i18n-requests/PROG-city-upgrade-gains.translations.json
+@@ -0,0 +1,27 @@
++{
++  "task": "PROG-city-upgrade-gains",
++  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-city-upgrade-gains.json. Keys must match requests; zhTW stays in the request file.",
++  "translations": {
++    "zh-CN": {
++      "ui.city_upgrade.gain_posts": "升级得到：官职格 {0}→{1}",
++      "ui.city_upgrade.gain_title": "称号：{0}→{1}",
++      "ui.city_upgrade.gain_note": "人口、金粮不会马上变多",
++      "ui.city_upgrade.done_posts": "{0}升为{1}，官职格开到 {2} 格",
++      "ui.opening.town_ready_gain": "升级后官职格变多；人口、金粮不会马上变多"
++    },
++    "en": {
++      "ui.city_upgrade.gain_posts": "Slots {0}→{1}",
++      "ui.city_upgrade.gain_title": "Title: {0}→{1}",
++      "ui.city_upgrade.gain_note": "Pop/gold later",
++      "ui.city_upgrade.done_posts": "{0}→{1}, slots {2}",
++      "ui.opening.town_ready_gain": "+slots; pop/gold later"
++    },
++    "ja": {
++      "ui.city_upgrade.gain_posts": "官職枠 {0}→{1}",
++      "ui.city_upgrade.gain_title": "称号：{0}→{1}",
++      "ui.city_upgrade.gain_note": "人口・金糧はすぐには増えない",
++      "ui.city_upgrade.done_posts": "{0}が{1}に昇格、官職枠は{2}に",
++      "ui.opening.town_ready_gain": "官職枠が増える。人口・金糧はすぐには増えない"
++    }
++  }
++}
+diff --git a/i18n-requests/PROG-siege-notice.translations.json b/i18n-requests/PROG-siege-notice.translations.json
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/i18n-requests/PROG-siege-notice.translations.json
+@@ -0,0 +1,24 @@
++{
++  "task": "PROG-siege-notice",
++  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-siege-notice.json. Keys must match requests; zhTW stays in the request file.",
++  "translations": {
++    "zh-CN": {
++      "ui.rival.ux.siege_lifted": "{0}退兵，{1}的围城解除了",
++      "ui.rival.ux.besieging_mark": "围你的城",
++      "ui.rival.ux.besieging": "正在围攻你的城：{0}",
++      "ui.rival.ux.ally_hint_besieger": "{0}正在围攻你，结盟成功就会退兵。"
++    },
++    "en": {
++      "ui.rival.ux.siege_lifted": "{0} withdrew; the siege of {1} is lifted.",
++      "ui.rival.ux.besieging_mark": "Besieger",
++      "ui.rival.ux.besieging": "Besieging your cities: {0}",
++      "ui.rival.ux.ally_hint_besieger": "{0} is besieging you; an alliance lifts it."
++    },
++    "ja": {
++      "ui.rival.ux.siege_lifted": "{0}が兵を退き、{1}の包囲が解けた。",
++      "ui.rival.ux.besieging_mark": "包囲中",
++      "ui.rival.ux.besieging": "あなたの城を包囲中：{0}",
++      "ui.rival.ux.ally_hint_besieger": "{0}があなたを包囲中。同盟が成れば兵を退く。"
++    }
++  }
++}
+diff --git a/i18n-requests/marriage-rumor-keys-r44.translations.json b/i18n-requests/marriage-rumor-keys-r44.translations.json
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/i18n-requests/marriage-rumor-keys-r44.translations.json
+@@ -0,0 +1,27 @@
++{
++  "task": "marriage-rumor-keys-r44",
++  "note": "Translator-ready zh-CN/en/ja texts for the requests in marriage-rumor-keys-r44.json. Keys must match requests; zhTW stays in the request file.",
++  "translations": {
++    "zh-CN": {
++      "ui.rumor.line": "乡评风闻：{0}｜显著家风：{1}",
++      "ui.rumor.route_all": "不限",
++      "ui.rumor.route_total": "全才",
++      "ui.probe.stat_unprobed": "未查",
++      "ui.probe.stat_box": "细箱："
++    },
++    "en": {
++      "ui.rumor.line": "Rumor: {0}｜Notable: {1}",
++      "ui.rumor.route_all": "Any",
++      "ui.rumor.route_total": "Sum",
++      "ui.probe.stat_unprobed": "Unk.",
++      "ui.probe.stat_box": "Box: "
++    },
++    "ja": {
++      "ui.rumor.line": "郷評の噂：{0}｜目立つ家風：{1}",
++      "ui.rumor.route_all": "指定なし",
++      "ui.rumor.route_total": "総合",
++      "ui.probe.stat_unprobed": "未調査",
++      "ui.probe.stat_box": "細箱："
++    }
++  }
++}
