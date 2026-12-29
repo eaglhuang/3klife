@@ -104,3 +104,18 @@
 | 假消息（計中計） | `FalseIntelService.ts:9` ENABLED | false | 計中計一次 |
 | 坐騎馴服 | `?mount=1` | 關 | 馴服一匹坐騎 |
 | 活教官、傳承奧義、俘虜斬首 | `?powFour=1`、`?heirArts=1` | 關 | 活教官一次、傳承奧義一次、斬首一名俘虜 |
+
+## 第六輪：四項未查收尾（定稿前）
+
+1. **盲盒 isPerfect 來源**：`OutingSession.ts:209` 為「每關都勝」才是 perfect（`perfect = log.length > 0 && wins === log.length`）；`MysteryBox.ts:66` `boxEarned(isPerfect, kind)` 只看 perfect 與 kind，不看年齡。出巡本身由 `LobbyScene.ts:3188` 的成人條件擋民間期。→ **4-1 可用**（第 4 年夏，出巡開局即開）。
+2. **間諜任務**：未見獨立間諜系統。派遣任務卡有 `spy` 標籤（`MissionBalance.ts:124`，scoutTags 含 spy）與 `espionage` 主題（`MissionBalance.ts:153`）。→ **排除**（屬派遣任務，與出巡／派遣重疊，無獨立入口）。
+3. **18 歲判定**：統一規則在 `core/systems/AdultGate.ts`：未滿 18 或年齡不明一律當未成年。已見的套用點：婚事（`LobbyScene.ts:5579-5580`，`isAdultGeneral`、`isAdultHousehold`）、酒禮（`GiftReactionService.ts:164`，未成年的酒禮當作不喜歡）、俘虜斬首（`PowFour.ts:44-46`）、出巡事件（`OutingRegionEvents.ts:538`）。**傭兵結義（`MercenaryPanelView.ts`、`OathConfig.ts`）未找到 isAdult 檢查**。→ 4-4 **只給成年角色這條規則目前沒有實作**。
+4. **SaveCompatTotal 頂層鍵比對**：以 `GameSession` 的 toJSON 鍵與 `CloudSaveSync.ts:29-40` 的 WORLD_OWNED_ROOTS 為準；`SaveCompatTotal` 不列 tally／mounts。完整 PlayerSaveSnapshot 介面逐鍵比對未做（約 326 行，超出本輪）。判定紀錄以現有鍵為準，不新增鍵。
+
+## 定稿決定
+
+- 4-4 傭兵結義：**移出 v67**（乙：做不到就不放）。同時移除候選表的「含酒作品」理由，只保留「未成年不能送含酒作品」（`GiftReactionService.ts:164`）。
+- 4-1 出巡滿分盲盒：**確認可用**。
+- 間諜任務：排除。
+- 18 歲判定以 `AdultGate.ts` 為統一規則；新目標若涉及婚事、酒、斬首，一律檢查此函式。
+- 練滿手藝（2-4）仍待查（記錄名未查，非本輪四項）。
