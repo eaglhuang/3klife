@@ -104,10 +104,12 @@ export class RetirementFlowController {
 
     selectNext(): void {
         if (this._busy) return;
+        // 候選不足 2 人時不循環、不清媒介與接收（否則只會原地重選自己並把已選的清掉）
+        if (this.candidates().length < 2) return;
         const selected = this.selected;
         const candidates = this.candidates();
         const index = candidates.findIndex(g => g.id === selected?.id);
-        this._selectedId = candidates.length ? candidates[(index + 1) % candidates.length].id : null;
+        this._selectedId = candidates[(index + 1) % candidates.length].id;
         this._catalystChildId = null;
         this._heirChildId = null;
         this.cancel();
