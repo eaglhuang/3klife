@@ -1,0 +1,82 @@
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 1ee1894b5..95fab7deb 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -376,6 +376,10 @@ export const DUEL_RESULT_BEAT_SECONDS = 0.6;
+ export function duelResultBeatSeconds(winner: 0 | 1 | null, battleEnds: boolean): number {
+   return winner !== null && !battleEnds ? DUEL_RESULT_BEAT_SECONDS : 0;
+ }
++/** 快覽小窗的「🐎 速」來源：戰場上目前沒有速度數值，一律回傳 undefined（該列留白）；luk 是運氣，不可當速度 */
++export function quickViewSpeedFor(_unit: { readonly luk: number }): number | undefined {
++  return undefined;
++}
+ 
+ 
+ export class BattleUIBridge {
+@@ -3651,7 +3655,7 @@ export class BattleUIBridge {
+       name: unit.name, title: req.isEnemy ? services().i18n.tr('battle.log.general_enemy', '敵方主將') : services().i18n.tr('battle.log.general_player', '我方主將'), generalId: unit.id,
+       faction: req.isEnemy ? services().i18n.tr('battle.log.side_enemy', '敵方') : services().i18n.tr('battle.hud.player_default', '玩家'),
+       hp: unit.currentHp, maxHp: unit.maxHp,
+-      atk: Math.round(unit.str * 10), def: Math.round(unit.lea * 10), spd: unit.luk, int: unit.int,
++      atk: Math.round(unit.str * 10), def: Math.round(unit.lea * 10), spd: quickViewSpeedFor(unit), int: unit.int,
+       skills: quickViewSkillLines(unit.skillId ? [unit.skillId] : [], req.isEnemy, this._revealedEnemySkills), isEnemy: req.isEnemy,
+       buffs: this._generalBuffLabels(req.side),
+     };
+diff --git a/assets/scripts/ui/components/GeneralQuickViewComposite.ts b/assets/scripts/ui/components/GeneralQuickViewComposite.ts
+index 4f9327f6e..db8e232ab 100644
+--- a/assets/scripts/ui/components/GeneralQuickViewComposite.ts
++++ b/assets/scripts/ui/components/GeneralQuickViewComposite.ts
+@@ -97,8 +97,9 @@ export class GeneralQuickViewComposite extends CompositePanel {
+             binder.setActives({ [ROOT_ID]: false });
+             return;
+         }
+-        binder.setTexts(generalQuickViewTexts(this._data));
+-        binder.setActives({ [ROOT_ID]: true });
++        const texts = generalQuickViewTexts(this._data);
++        binder.setTexts(texts);
++        binder.setActives({ [ROOT_ID]: true, gqSpd: texts.gqSpd !== '' });
+         // 之後才建的面板會蓋在上面，顯示時把自己移到 Canvas 最上層
+         const parent = this.node.parent;
+         if (parent) this.node.setSiblingIndex(parent.children.length - 1);
+diff --git a/tests/BattleQuickViewSpeedNoLuck.test.ts b/tests/BattleQuickViewSpeedNoLuck.test.ts
+new file mode 100644
+index 000000000..7185e7a27
+--- /dev/null
++++ b/tests/BattleQuickViewSpeedNoLuck.test.ts
+@@ -0,0 +1,36 @@
++// @spec-source → 主戰場UI規格補充_v3.md (doc_ui_0003) §v3-5 主將屬性戰法快覽小窗；PROG-2-1864
++/**
++ * BattleQuickViewSpeedNoLuck — 戰場快覽「🐎 速」列不可把武將運氣（luk）當速度顯示
++ *
++ * 速度欄目前沒有對應的戰場速度來源；沒有值時該列必須留白（敵我皆然），
++ * 不能拿 luk 填進去，也不能顯示成「🐎 速：???」。
++ */
++import { TestSuite, assert } from './TestRunner';
++import { generalQuickViewTexts } from '../assets/scripts/ui/components/GeneralQuickViewTexts';
++const { quickViewSpeedFor } = require('../assets/scripts/battle/views/BattleUIBridge');
++
++const base = { name: '關羽', title: '我方主將', faction: '玩家', hp: 1200, maxHp: 1500, atk: 970, def: 880 };
++
++export function createBattleQuickViewSpeedNoLuckSuite(): TestSuite {
++    const suite = new TestSuite('BattleQuickViewSpeedNoLuck (快覽速度不取運氣)');
++
++    suite.test('任何帶 luk 的單位，快覽速度來源都回傳 undefined', () => {
++        for (const luk of [0, 1, 50, 99]) {
++            assert.equals(undefined, quickViewSpeedFor({ luk }));
++        }
++    });
++
++    suite.test('我方：luk 不進「🐎 速」列，gqSpd 為空字串', () => {
++        const unit = { luk: 77 };
++        const t = generalQuickViewTexts({ ...base, spd: quickViewSpeedFor(unit), isEnemy: false });
++        assert.equals('', t.gqSpd);
++    });
++
++    suite.test('敵方：速度沒值時 gqSpd 為空字串，不剩「🐎 速：???」', () => {
++        const unit = { luk: 77 };
++        const t = generalQuickViewTexts({ ...base, name: '呂布', title: '敵方主將', faction: '敵方', spd: quickViewSpeedFor(unit), isEnemy: true });
++        assert.equals('', t.gqSpd);
++    });
++
++    return suite;
++}
