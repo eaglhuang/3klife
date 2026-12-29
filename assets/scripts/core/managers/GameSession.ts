@@ -13720,6 +13720,8 @@ export class GameSession implements AcademyRecordPort {
         if (result === 'player-win') this.recordBattleWinCityExp(options);
         // 年終守城打完（勝敗平都算）記下年份：不可重打，回到大廳後自動換年（PROG-2-9426）
         const defenseFought = Boolean(options.defense) && (result === 'player-win' || result === 'enemy-win' || result === 'draw');
+        // 要在寫入年份之前讀：0＝這個存檔從沒打過（或無人出戰而失守過）年終守城
+        const firstYearEndDefense = this._yearEndDefenseYear === 0;
         if (defenseFought) this._yearEndDefenseYear = this._clock.state.currentYear;
         const tallyChanged = this._settleTallyBattleExp(options.deployedTallyIds ?? [], result);
         // 戰功入帳官職經驗（官職系統 E-2，PROG-2-1619 暫定）：正式勝敗以「一般難度軍事任務」計，勝 19、敗 7
@@ -13817,8 +13819,9 @@ export class GameSession implements AcademyRecordPort {
             const entry = settlement.entries.find((e) => e.generalId === g.id);
             return entry ? awakenHiddenFactors(g, entry.newMilestones) : g;
         });
-        // 首年年終守城沒打贏（使用者 12/26 裁決）：主將不扣押、不斬首、不被招降，壽命上限與城中人口也不扣；民心等其餘懲罰照舊
-        const spareOwnLead = spareRaid || (!!options.defense && result !== 'player-win' && this._clock.state.currentYear === 1);
+        // 第一次年終守城沒打贏（總PM 12/29 裁決，不管落在第幾年）：主將不扣押、不斬首、不被招降，壽命上限不扣；民心、軍糧等其餘懲罰照舊。
+        // 人口另照下方 _applyDefenseDefeatEconomy 的年份判斷。
+        const spareOwnLead = spareRaid || (!!options.defense && result !== 'player-win' && firstYearEndDefense);
         // 戰傷減損（武將壽命系統 §E-1，PROG-2-1570）：重傷的出陣武將壽命上限扣 1 年
         const hpRatios = spareOwnLead ? undefined : options.hpRatioAfterBattle;
         if (hpRatios) {

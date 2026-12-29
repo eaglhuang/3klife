@@ -57,6 +57,7 @@ export function createYearEndDefenseSuite(): TestSuite {
             await session.setRivals(withNations(world, (n) => (n.id === 'lvbu' ? { relation: -30 } : {})));
             assert.isTrue(await session.setLeadGeneral('lead-1'));
             (session as unknown as { _clock: { _state: { currentYear: number } } })._clock._state.currentYear = year;
+            (session as unknown as { _yearEndDefenseYear: number })._yearEndDefenseYear = year - 1;
             assert.equals(year, session.gameTime.currentYear);
             const rolls = [0.5, 0.9, 0.9];
             let used = 0;
@@ -90,6 +91,7 @@ export function createYearEndDefenseSuite(): TestSuite {
             const session = makeSession(new MemoryStorageAdapter());
             assert.isTrue(await session.setLeadGeneral('lead-1'));
             (session as unknown as { _clock: { _state: { currentYear: number } } })._clock._state.currentYear = year;
+            (session as unknown as { _yearEndDefenseYear: number })._yearEndDefenseYear = year - 1;
             let used = 0;
             session.setRandomSource(() => { used++; return 0.99; });
             const population = session.cityPopulation;
@@ -112,6 +114,72 @@ export function createYearEndDefenseSuite(): TestSuite {
         assert.isTrue(second.lifespanLost);
         assert.equals(second.used, first.used);
         assert.isTrue((await run(1, false)).lifespanLost, '首年平時戰鬥照扣');
+    });
+
+    suite.test('第一次年終守城保護：不管第幾年；力竭、單挑被斬、單挑被擒三條路；第二次照常；讀檔後仍認得', async () => {
+        type Cause = 'troop' | 'duel-slain' | 'duel-escape-failed';
+        const open = async (adapter: MemoryStorageAdapter) => {
+            const session = makeSession(adapter);
+            session.setGeneralTemplates([{ id: 'lu-bu', name: 'lu-bu', cha: 90, luk: 80 } as unknown as GeneralConfig]);
+            await session.setRivals(withNations(createRivalWorld(), (n) => (n.id === 'lvbu' ? { relation: -30 } : {})));
+            assert.isTrue(await session.setLeadGeneral('lead-1'));
+            session.setRandomSource(() => 0.5);
+            return session;
+        };
+        const setYear = (session: GameSession, year: number) => {
+            (session as unknown as { _clock: { _state: { currentYear: number } } })._clock._state.currentYear = year;
+        };
+        const lose = async (session: GameSession, cause: Cause) => {
+            const killed = cause === 'duel-slain';
+            await session.recordBattle(['lead-1'], 'enemy-win', {
+                defense: { moraleOnVictory: 2, playerGeneralsDown: true },
+                generalCaptures: [{ capturedFaction: Faction.Player, capturedGeneralId: 'lead-1', capturedTemplateId: null,
+                    captorGeneralId: null, captorTemplateId: 'lu-bu', cause, tutorial: false, turn: 3 }],
+                ...(cause === 'troop' ? {} : { duelOutcomes: [{ winner: Faction.Enemy, loser: Faction.Player,
+                    winnerGeneralId: 'lu-bu', loserGeneralId: 'lead-1', killed, fled: !killed, tutorial: false }] }),
+            });
+        };
+        const safe = (session: GameSession) => {
+            const lead = session.roster.find((g) => g.id === 'lead-1') as { captivity?: unknown; status?: string } | undefined;
+            return !!lead && !lead.captivity && lead.status !== 'dead';
+        };
+        for (const cause of ['troop', 'duel-slain', 'duel-escape-failed'] as const) {
+            for (const year of [1, 2, 3, 7]) {
+                const session = await open(new MemoryStorageAdapter());
+                setYear(session, year);
+                const morale = session.cityMorale;
+                await lose(session, cause);
+                assert.isTrue(safe(session), `第 ${year} 年第一次守城要保護 ${cause}`);
+                assert.isTrue(session.cityMorale < morale, '民心照扣');
+                setYear(session, year + 1);
+                await lose(session, cause);
+                assert.isFalse(safe(session), `第二次守城照常 ${cause}（第 ${year + 1} 年）`);
+            }
+            const adapter = new MemoryStorageAdapter();
+            const first = await open(adapter);
+            setYear(first, 2);
+            await first.save();
+            // 讀檔用的 session 不可先呼叫會自動存檔的設定（setRivals 會蓋掉舊檔）
+            const reopen = async () => {
+                const session = makeSession(adapter);
+                session.setGeneralTemplates([{ id: 'lu-bu', name: 'lu-bu', cha: 90, luk: 80 } as unknown as GeneralConfig]);
+                assert.isTrue(await session.load());
+                session.setRandomSource(() => 0.5);
+                return session;
+            };
+            const before = await reopen();
+            assert.equals(0, before.yearEndDefenseYear);
+            assert.equals(2, before.gameTime.currentYear);
+            await lose(before, cause);
+            assert.isTrue(safe(before), `守城前讀檔：仍是第一次 ${cause}`);
+            await before.save();
+            const after = await reopen();
+            assert.equals(before.yearEndDefenseYear, after.yearEndDefenseYear);
+            assert.isTrue(after.yearEndDefenseYear > 0, '守過的年份有存下來');
+            setYear(after, 3);
+            await lose(after, cause);
+            assert.isFalse(safe(after), `守過後讀檔：不再保護 ${cause}`);
+        }
     });
 
     suite.test('設定檔：三檔依年度切換，起始第 1／3／5 年；壞檔用預設', () => {
