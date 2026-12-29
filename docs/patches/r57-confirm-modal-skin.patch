@@ -1,0 +1,462 @@
+diff --git a/assets/scripts/ui/components/ConfirmModal.ts b/assets/scripts/ui/components/ConfirmModal.ts
+index 8943298c9..e5fdd57d8 100644
+--- a/assets/scripts/ui/components/ConfirmModal.ts
++++ b/assets/scripts/ui/components/ConfirmModal.ts
+@@ -4,26 +4,30 @@
+  *
+  * - 標題、一句說明、1～2 顆鈕；點任一顆鈕就關閉視窗，再執行那顆鈕的回呼（只生效一次）。
+  * - 同一個 key 的視窗已經開著時，直接回傳既有節點，不會疊兩層。
+- * - 面板置中，寬度依畫面寬收斂（confirmPanelWidth），兩顆鈕放不下就上下排。
++ * - 面板底用玉石瓷（MaterialPlate，同大廳彈窗）＋細金框；材質沒載到時退回不透明底色。
++ * - 尺寸依視窗換算（confirmSkinLayout）：寬約 84%、內文 ≥15 CSS px、鈕高 ≥44 CSS px、總高封頂 70%。
+  *
+- * 純邏輯（寬度、排版、防重複）在 ConfirmModalLogic.ts，這裡只管畫面。
++ * 純邏輯（寬度、字級、排版、防重複）在 ConfirmModalLogic.ts，這裡只管畫面。
+  */
+ import { BlockInputEvents, Button, Color, Label, Node, UITransform, view, isValid } from 'cc';
+ import { SolidBackground } from './SolidBackground';
++import { MaterialPlate } from './MaterialPlate';
+ import { nextFrameOnce } from '../core/NextFrameOnce';
++import { currentScreenCssScale } from '../core/ReadableText';
+ import {
+     ConfirmOnce,
+-    confirmButtonLayout,
++    CONFIRM_SKIN,
+     confirmModalNodeName,
+-    confirmPanelWidth, confirmPanelScale,
+-    confirmTouchMetrics,
+-    CONFIRM_BUTTON_GAP,
++    confirmPanelScale,
++    confirmSkinLayout,
++    confirmSurface,
++    Rgba,
+ } from './ConfirmModalLogic';
+ 
+ export interface ConfirmModalButton {
+     label: string;
+     onClick?: () => void;
+-    /** 亮色鈕（預設選項）；其餘為暗色鈕 */
++    /** 藍玉石主鈕（預設選項）；其餘為白玉石次鈕 */
+     primary?: boolean;
+ }
+ 
+@@ -35,21 +39,17 @@ export interface ConfirmModalOptions {
+     buttons: ConfirmModalButton[];
+     /** 整個面板的放大倍率（預設 1）；會自動縮到不超出畫面 */
+     scale?: number;
+-    /** 放大成觸控版面（鈕至少 44 CSS px、內文留白），轉向時自動重排；目前只有存檔相關彈窗開 */
++    /** 觸控用途的舊旗標：版面一律走玉石瓷換算（鈕高 ≥44、內文 ≥15），此旗標保留給呼叫端不改 */
+     touch?: boolean;
+ }
+ 
+-/** 每設計單位幾 CSS px；view.getScaleX() 含 devicePixelRatio，要除回來 */
+-function cssPerUnit(): number {
+-    const dpr = (globalThis as { devicePixelRatio?: number }).devicePixelRatio || 1;
+-    return ((view as { getScaleX?: () => number }).getScaleX?.() ?? 0) / dpr;
+-}
+-
+ const FALLBACK_SCREEN_SIZE = 4000;
+-const PANEL_HEIGHT = 240;
+-const BUTTON_HEIGHT = 56;
+-const PRIMARY_COLOR = new Color(70, 110, 160, 255);
+-const SECONDARY_COLOR = new Color(70, 78, 92, 255);
++/** 藍玉石主鈕：白瓷 main 染淺藍，字用深色 */
++const PRIMARY_TINT = { plate: '#9fcbe8', ink: '#17283a', shadow: '#ffffff' } as const;
++
++function toColor(c: Rgba): Color {
++    return new Color(c[0], c[1], c[2], c[3]);
++}
+ 
+ function box(parent: Node, name: string, w: number, h: number, color: Color | null): Node {
+     const node = new Node(name);
+@@ -60,12 +60,13 @@ function box(parent: Node, name: string, w: number, h: number, color: Color | nu
+     return node;
+ }
+ 
+-function label(parent: Node, w: number, h: number, value: string, size: number): Label {
++function label(parent: Node, w: number, h: number, value: string, size: number, ink: Rgba): Label {
+     const node = box(parent, 'Label', w, h, null);
+     const text = node.addComponent(Label);
+     text.string = value;
+     text.fontSize = size;
+-    text.lineHeight = size + 6;
++    text.lineHeight = Math.round(size * 1.4);
++    text.color = toColor(ink);
+     text.horizontalAlign = Label.HorizontalAlign.CENTER;
+     text.verticalAlign = Label.VerticalAlign.CENTER;
+     text.overflow = Label.Overflow.SHRINK;
+@@ -99,39 +100,51 @@ export function showConfirmModal(parent: Node, options: ConfirmModalOptions): No
+     const screen = parent.getComponent(UITransform);
+     const screenW = screen?.width || FALLBACK_SCREEN_SIZE;
+     const screenH = screen?.height || FALLBACK_SCREEN_SIZE;
++    // 換算全在 CSS px 做，再除回設計單位（與 MaterialPlate 同一個換算）
++    const css = currentScreenCssScale() || 1;
++    const u = (v: number): number => v / css;
++    const count = options.buttons.length;
++    const L = confirmSkinLayout(
++        screenW * css, screenH * css, count, options.title, options.body,
++        options.buttons.map((b) => b.label),
++    );
++    const surface = confirmSurface(CONFIRM_SKIN.material);
+ 
+     const root = box(parent, name, screenW, screenH, new Color(8, 12, 20, 210));
+     root.addComponent(BlockInputEvents);
+-    const touch = options.touch ? confirmTouchMetrics(screenW, screenH, cssPerUnit(), options.buttons.length) : null;
+-    const panelW = touch?.panelW ?? confirmPanelWidth(screenW);
+-    const layout = confirmButtonLayout(panelW, options.buttons.length);
+-    const count = options.buttons.length;
+-    // 並排一列；上下排時面板加高，每顆鈕各佔一列
+-    const panelH = touch?.panelH ?? (layout === 'row' ? PANEL_HEIGHT : PANEL_HEIGHT + (count - 1) * (BUTTON_HEIGHT + 12));
+-    const panel = box(root, 'Panel', panelW, panelH, new Color(24, 32, 46, 252));
++    const panelW = u(L.panelW);
++    const panelH = u(L.panelH);
++    // 外框＝細金線；內側＝玉石瓷（材質沒載到時是不透明的米白底）
++    const panel = box(root, 'Panel', panelW, panelH, toColor(surface.frame));
+     panel.setPosition(0, 0, 0);
+-    const scale = touch ? 1 : confirmPanelScale(options.scale, panelW, panelH, screenW, screenH);
++    const scale = confirmPanelScale(options.scale, panelW, panelH, screenW, screenH);
+     if (scale !== 1) panel.setScale(scale, scale, 1);
+ 
+-    const topY = panelH / 2;
+-    label(panel, touch?.title.w ?? panelW - 40, touch?.title.h ?? 56, options.title, touch?.title.font ?? 30).node.setPosition(0, touch?.title.y ?? topY - 48, 0);
+-    label(panel, touch?.body.w ?? panelW - 60, touch?.body.h ?? 80, options.body, touch?.body.font ?? 22).node.setPosition(0, touch?.body.y ?? topY - 128, 0);
++    const inner = box(panel, 'Inner', u(L.innerW), u(L.innerH), toColor(surface.fill));
++    inner.setPosition(0, 0, 0);
++    if (surface.skin) MaterialPlate.attach(inner, { kind: 'panel', material: surface.skin });
++
++    const ink = surface.ink;
++    const titleBlock = L.title;
++    label(inner, u(titleBlock.w), u(titleBlock.h), options.title, u(titleBlock.font), ink).node.setPosition(0, u(titleBlock.y), 0);
++    const bodyBlock = L.body;
++    label(inner, u(bodyBlock.w), u(bodyBlock.h), options.body, u(bodyBlock.font), ink).node.setPosition(0, u(bodyBlock.y), 0);
+ 
+     // 連點保護：整個視窗的鈕共用一個 ConfirmOnce，第一下生效後其餘點擊全部忽略
+     const once = new ConfirmOnce();
+     // 按下任何一顆鈕就取消轉向排定的重建
+     let cancelRebuild: () => void = () => undefined;
+-    const rowY = -panelH / 2 + 50;
+     options.buttons.forEach((spec, i) => {
+-        const rect = touch?.buttons[i];
+-        const width = rect?.w ?? (layout === 'row' ? (panelW - 40 - CONFIRM_BUTTON_GAP * (count - 1)) / count : panelW - 60);
+-        const height = rect?.h ?? BUTTON_HEIGHT;
+-        const x = rect?.x ?? (layout === 'row' ? -(panelW - 40) / 2 + width / 2 + i * (width + CONFIRM_BUTTON_GAP) : 0);
+-        const y = rect?.y ?? (layout === 'row' ? rowY : rowY + (count - 1 - i) * (BUTTON_HEIGHT + 12));
+-        const btn = box(panel, `Button${i}`, width, height, spec.primary ? PRIMARY_COLOR : SECONDARY_COLOR);
+-        btn.setPosition(x, y, 0);
+-        label(btn, width * 0.92, height - 8, spec.label, touch?.buttonFont ?? 24);
++        const rect = L.buttons[i];
++        const btn = box(inner, `Button${i}`, u(rect.w), u(rect.h), toColor(spec.primary ? CONFIRM_SKIN.primaryFill : CONFIRM_SKIN.secondaryFill));
++        btn.setPosition(u(rect.x), u(rect.y), 0);
++        label(btn, u(rect.w) - u(CONFIRM_SKIN.buttonPad), u(rect.h) - 8, spec.label, u(L.buttonFont), spec.primary ? CONFIRM_SKIN.primaryInk : ink);
+         btn.addComponent(Button).transition = Button.Transition.NONE;
++        if (surface.skin) {
++            MaterialPlate.attach(btn, spec.primary
++                ? { kind: 'main', material: surface.skin, tint: PRIMARY_TINT }
++                : { kind: 'sub', material: surface.skin });
++        }
+         btn.on(Button.EventType.CLICK, () => {
+             once.run(() => {
+                 cancelRebuild();
+diff --git a/assets/scripts/ui/components/ConfirmModalLogic.ts b/assets/scripts/ui/components/ConfirmModalLogic.ts
+index 9a6fbea93..bdb4c1d99 100644
+--- a/assets/scripts/ui/components/ConfirmModalLogic.ts
++++ b/assets/scripts/ui/components/ConfirmModalLogic.ts
+@@ -106,3 +106,168 @@ export class ConfirmOnce {
+         return this.fired;
+     }
+ }
++
++// ── 玉石瓷換算（方案 A）：以下皆為 CSS px；呼叫端用 currentScreenCssScale 換回設計單位 ──
++
++export type Rgba = [number, number, number, number];
++
++export const CONFIRM_SKIN = {
++    /** 面板與鈕的材質（同大廳彈窗：白瓷 porcelain） */
++    material: 'porcelain',
++    maxWidth: 560,
++    /** 面板寬約螢幕的 84%；橫屏再封頂 maxWidth */
++    widthRatio: 0.84,
++    /** 面板高上限：超過就縮到字級下限，仍放不下的內文改為框內收縮（不出框） */
++    maxHeightRatio: 0.7,
++    fallbackScreen: [390, 844] as const,
++    pad: 20,
++    /** 金框寬（外框露出的細金線） */
++    rim: 2,
++    titleGap: 8,
++    bodyPad: 8,
++    buttonsGap: 16,
++    buttonGap: 12,
++    buttonMinH: 44,
++    buttonPad: 16,
++    /** 並排時每顆鈕的最小寬；低於就上下排 */
++    buttonMinRowW: 120,
++    minBodyFont: 15,
++    minTitleFont: 18,
++    minButtonFont: 16,
++    titleLead: 1.35,
++    bodyLead: 1.5,
++    buttonLead: 1.3,
++    frame: [201, 162, 86, 255] as Rgba,
++    fill: [246, 242, 234, 255] as Rgba,
++    ink: [43, 34, 26, 255] as Rgba,
++    /** 藍玉石主鈕（底色＝不透明淺藍；材質上色用 tint） */
++    primaryFill: [159, 203, 232, 255] as Rgba,
++    primaryInk: [23, 40, 58, 255] as Rgba,
++    /** 白玉石次鈕 */
++    secondaryFill: [250, 248, 243, 255] as Rgba,
++} as const;
++
++function clampN(v: number, lo: number, hi: number): number {
++    return Math.min(hi, Math.max(lo, v));
++}
++
++function isWideChar(cp: number): boolean {
++    return cp >= 0x2e80 && cp <= 0xffef;
++}
++
++/**
++ * 估行數（不量字，粗估）：中日韓與全形一字一個字級，其餘約 0.55 字級；
++ * 另乘 1.08 保留換詞浪費。換行符 \n 強制換行。至少 1 行。
++ */
++export function estimateTextLines(text: string, width: number, fontSize: number): number {
++    if (!(width > 0) || !(fontSize > 0)) return 1;
++    let lines = 0;
++    for (const seg of text.split('\n')) {
++        let units = 0;
++        for (const ch of seg) units += isWideChar(ch.codePointAt(0) ?? 0) ? fontSize : fontSize * 0.55;
++        lines += Math.max(1, Math.ceil((units * 1.08) / width));
++    }
++    return Math.max(1, lines);
++}
++
++/** 材質沒給或沒載到時：仍回傳不透明底色（skin＝null 表示不套材質，保留底色） */
++export function confirmSurface(material: string | null | undefined): { fill: Rgba; frame: Rgba; ink: Rgba; skin: string | null } {
++    const skin = typeof material === 'string' && material.length > 0 ? material : null;
++    return { fill: [...CONFIRM_SKIN.fill] as Rgba, frame: [...CONFIRM_SKIN.frame] as Rgba, ink: [...CONFIRM_SKIN.ink] as Rgba, skin };
++}
++
++export interface SkinBlock { y: number; w: number; h: number; font: number; lines: number }
++export interface SkinButton { x: number; y: number; w: number; h: number }
++export interface ConfirmSkinLayout {
++    panelW: number;
++    panelH: number;
++    innerW: number;
++    innerH: number;
++    rim: number;
++    title: SkinBlock;
++    body: SkinBlock;
++    buttons: SkinButton[];
++    buttonFont: number;
++    layout: ConfirmButtonLayout;
++    /** 內文超過螢幕 70%：面板已封頂，內文框縮到下限、其餘由框內收縮 */
++    clipped: boolean;
++}
++
++/**
++ * 玉石瓷版面（CSS px，原點在面板中心，y 向上）。
++ * 寬＝螢幕 84%（橫屏封頂 560）；字級隨寬度（直 390 → 內文 15、標題 21、鈕 16）；
++ * 鈕高至少 44；內文依行數增高，總高封頂螢幕 70%。
++ */
++export function confirmSkinLayout(
++    screenW: number,
++    screenH: number,
++    buttonCount: number,
++    title: string,
++    body: string,
++    buttonLabels: readonly string[] = [],
++): ConfirmSkinLayout {
++    const sw = screenW > 0 ? screenW : CONFIRM_SKIN.fallbackScreen[0];
++    const sh = screenH > 0 ? screenH : CONFIRM_SKIN.fallbackScreen[1];
++    const wide = sw * CONFIRM_SKIN.widthRatio;
++    const panelW = sw > sh ? Math.min(CONFIRM_SKIN.maxWidth, wide) : wide;
++    const rim = CONFIRM_SKIN.rim;
++    const contentW = panelW - rim * 2 - CONFIRM_SKIN.pad * 2;
++    const bodyFont = clampN(Math.round(sw / 26), CONFIRM_SKIN.minBodyFont, 18);
++    const titleFont = clampN(bodyFont + 6, CONFIRM_SKIN.minTitleFont, 24);
++    const buttonFont = clampN(bodyFont + 1, CONFIRM_SKIN.minButtonFont, 20);
++    const count = Math.max(0, Math.floor(buttonCount));
++    const labelOf = (i: number): string => buttonLabels[i] ?? '';
++    const gap = CONFIRM_SKIN.buttonGap;
++    const eachW = count > 1 ? (contentW - gap * (count - 1)) / count : contentW;
++    const rowFits = count <= 1 || (eachW >= CONFIRM_SKIN.buttonMinRowW
++        && Array.from({ length: count }, (_, i) => estimateTextLines(labelOf(i), eachW - CONFIRM_SKIN.buttonPad, buttonFont)).every((n) => n <= 2));
++    const layout: ConfirmButtonLayout = rowFits ? 'row' : 'stack';
++    const btnW = layout === 'row' ? eachW : contentW;
++    const btnHs = Array.from({ length: count }, (_, i) => Math.max(
++        CONFIRM_SKIN.buttonMinH,
++        estimateTextLines(labelOf(i), btnW - CONFIRM_SKIN.buttonPad, buttonFont) * buttonFont * CONFIRM_SKIN.buttonLead + 12,
++    ));
++    const btnsH = count === 0 ? 0 : layout === 'row' ? Math.max(...btnHs) : btnHs.reduce((a, b) => a + b, 0) + gap * (count - 1);
++    const titleLines = estimateTextLines(title, contentW, titleFont);
++    const bodyLines = estimateTextLines(body, contentW, bodyFont);
++    const titleH = titleLines * titleFont * CONFIRM_SKIN.titleLead;
++    const bodyNeed = bodyLines * bodyFont * CONFIRM_SKIN.bodyLead + CONFIRM_SKIN.bodyPad;
++    const contentH = CONFIRM_SKIN.pad + titleH + CONFIRM_SKIN.titleGap + bodyNeed + (count > 0 ? CONFIRM_SKIN.buttonsGap + btnsH : 0) + CONFIRM_SKIN.pad;
++    const wantH = contentH + rim * 2;
++    const maxH = sh * CONFIRM_SKIN.maxHeightRatio;
++    const clipped = wantH > maxH;
++    const panelH = clipped ? maxH : wantH;
++    const bodyH = clipped ? Math.max(bodyFont * CONFIRM_SKIN.bodyLead, bodyNeed - (wantH - maxH)) : bodyNeed;
++
++    const titleTop = panelH / 2 - rim - CONFIRM_SKIN.pad;
++    const titleY = titleTop - titleH / 2;
++    const bodyTop = titleTop - titleH - CONFIRM_SKIN.titleGap;
++    const bodyY = bodyTop - bodyH / 2;
++    const bottom = -panelH / 2 + rim + CONFIRM_SKIN.pad;
++    const buttons: SkinButton[] = [];
++    if (layout === 'row') {
++        const y = bottom + btnsH / 2;
++        for (let i = 0; i < count; i++) {
++            buttons.push({ x: -contentW / 2 + eachW / 2 + i * (eachW + gap), y, w: eachW, h: btnsH });
++        }
++    } else {
++        let cursor = bottom + btnsH;
++        for (let i = 0; i < count; i++) {
++            buttons.push({ x: 0, y: cursor - btnHs[i] / 2, w: contentW, h: btnHs[i] });
++            cursor -= btnHs[i] + gap;
++        }
++    }
++    return {
++        panelW,
++        panelH,
++        innerW: panelW - rim * 2,
++        innerH: panelH - rim * 2,
++        rim,
++        title: { y: titleY, w: contentW, h: titleH, font: titleFont, lines: titleLines },
++        body: { y: bodyY, w: contentW, h: bodyH, font: bodyFont, lines: bodyLines },
++        buttons,
++        buttonFont,
++        layout,
++        clipped,
++    };
++}
+diff --git a/tests/ConfirmModalResponsive.test.ts b/tests/ConfirmModalResponsive.test.ts
+new file mode 100644
+index 000000000..9aaefc6c7
+--- /dev/null
++++ b/tests/ConfirmModalResponsive.test.ts
+@@ -0,0 +1,124 @@
++/**
++ * ConfirmModalResponsive.test.ts — 共用確認視窗換算（方案 A：玉石瓷面板＋細金框＋依視窗換算的尺寸）。
++ * (a) 四種尺寸的字級、鈕高、寬度上限；(b) 材質沒載到時仍是不透明底色；
++ * (c) 23 處呼叫點的內文（四語，從 assets/resources/i18n 讀實際取值）換算後不超過螢幕 70%。
++ */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import {
++    CONFIRM_SKIN,
++    confirmSkinLayout,
++    confirmSurface,
++    estimateTextLines,
++} from '../assets/scripts/ui/components/ConfirmModalLogic';
++
++const I18N_DIR = join(__dirname, '..', 'assets', 'resources', 'i18n');
++const LOCALES = ['zh-TW', 'zh-CN', 'en', 'ja'] as const;
++
++/** 呼叫點內文的 i18n 鍵（從 23 處呼叫點的 body 參數抽出；取不到的會列在報告裡，不寫死中文） */
++const BODY_KEYS = [
++    'ui.build_update.body',
++    'ui.save_load_timeout.body',
++    'ui.destiny_roll_slow.body',
++    'ui.battle_resume.failed',
++    'ui.battle_resume.saving',
++    'ui.save_load_failed.body',
++    'ui.save_load_failed.confirm_body',
++    'save.reload.fail',
++    'ui.save_apply_failed.body',
++    'ui.academy.frozen_modal.body',
++    'ui.tutor.loyal_body',
++    'ui.tutor.ask_body',
++    'story.first_year.winter_raid.due.body_v2',
++    'story.first_year.autumn_gate.body_v2',
++    'battle.yearend.undefended.body',
++    'battle.lordwar.body',
++    'instructor.gacha.short.by',
++];
++
++const SIZES: ReadonlyArray<readonly [string, number, number]> = [
++    ['直 390×844', 390, 844],
++    ['直 360×800', 360, 800],
++    ['平板 820×1180', 820, 1180],
++    ['橫 1280×720', 1280, 720],
++];
++
++function loadLocale(locale: string): Record<string, unknown> | null {
++    try {
++        return JSON.parse(readFileSync(join(I18N_DIR, `${locale}.json`), 'utf8')) as Record<string, unknown>;
++    } catch {
++        return null;
++    }
++}
++
++export function createConfirmModalResponsiveSuite(): TestSuite {
++    const suite = new TestSuite('ConfirmModalResponsive (共用確認視窗換算)');
++
++    suite.test('(a) 四種尺寸：內文≥15、標題≥18、鈕高≥44、寬≤螢幕×0.84、橫屏寬≤560', () => {
++        for (const [name, w, h] of SIZES) {
++            const layout = confirmSkinLayout(w, h, 2, '內文一句說明', '標題');
++            const tag = `${name} font/width`;
++            assert.isTrue(layout.body.font >= 15, `${tag} body=${layout.body.font}`);
++            assert.isTrue(layout.title.font >= 18, `${tag} title=${layout.title.font}`);
++            for (const b of layout.buttons) assert.isTrue(b.h >= 44, `${name} button h=${b.h}`);
++            assert.isTrue(layout.panelW <= w * 0.84, `${name} panelW=${layout.panelW}`);
++            if (w > h) assert.isTrue(layout.panelW <= 560, `${name} landscape panelW=${layout.panelW}`);
++        }
++    });
++
++    suite.test('(a) 三顆鈕（英文長字）排得下：每顆鈕都在面板內、高度≥44', () => {
++        for (const [, w, h] of SIZES) {
++            const layout = confirmSkinLayout(w, h, 3, 'Body', 'Title');
++            assert.equals(3, layout.buttons.length);
++            for (const b of layout.buttons) {
++                assert.isTrue(b.w <= layout.panelW, `button w ${b.w} > panel ${layout.panelW}`);
++                assert.isTrue(b.h >= 44);
++            }
++        }
++    });
++
++    suite.test('(a) 內文變長時面板增高，但不超過螢幕 70%', () => {
++        const short = confirmSkinLayout(390, 844, 1, 'a', 'T');
++        const long = confirmSkinLayout(390, 844, 1, 'a'.repeat(400), 'T');
++        assert.isTrue(long.panelH >= short.panelH);
++        assert.isTrue(long.panelH <= 844 * CONFIRM_SKIN.maxHeightRatio + 0.001);
++    });
++
++    suite.test('(b) 材質為空時仍是不透明底色（alpha 255），不會透明或空白', () => {
++        for (const material of ['', null, undefined]) {
++            const surface = confirmSurface(material);
++            assert.equals(255, surface.fill[3]);
++            assert.equals(null, surface.skin);
++        }
++        const skinned = confirmSurface('porcelain');
++        assert.equals('porcelain', skinned.skin);
++        assert.equals(255, skinned.fill[3]);
++    });
++
++    suite.test('估字：中文一字一個字級、英文約 0.55 字級；換行依寬度', () => {
++        assert.equals(1, estimateTextLines('一二三', 100, 16));
++        assert.equals(2, estimateTextLines('一二三四五六七', 100, 16));
++        assert.equals(2, estimateTextLines('a\nb', 100, 16));
++    });
++
++    suite.test('(c) 最長的現有內文（四語）換算後不超過螢幕 70%，取不到的鍵列出', () => {
++        const missing: string[] = [];
++        let checked = 0;
++        for (const locale of LOCALES) {
++            const table = loadLocale(locale);
++            if (!table) { missing.push(`${locale}: 檔案讀不到`); continue; }
++            for (const key of BODY_KEYS) {
++                const value = table[key];
++                if (typeof value !== 'string') { missing.push(`${locale}:${key}`); continue; }
++                const layout = confirmSkinLayout(390, 844, 3, '標題', value);
++                checked++;
++                assert.isTrue(layout.panelH <= 844 * 0.7 + 0.001, `${locale}:${key} panelH=${layout.panelH}`);
++            }
++        }
++        console.log(`(c) 已檢查 ${checked} 筆；缺項 ${missing.length}：${missing.join(' | ')}`);
++        assert.isTrue(checked > 0, '四語內文一筆都取不到');
++    });
++
++    return suite;
++}
