@@ -1,0 +1,298 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index bdff36b8..23363003 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -1963,7 +1963,7 @@ export class GameSession implements AcademyRecordPort {
+         const done: Year1GoalDef[] = [];
+         if (this._firstBattleCleared) done.push(...this.reportYear1Goal({ type: 'battle-win' }));
+         if (this._clearedStageIds.includes(FIRST_YEAR_STORY_STAGE_ID)) done.push(...this.reportYear1Goal({ type: 'story-win' }));
+-        done.push(...this.reportYear1Goal({ type: 'spouse-count', count: this._family.spouseCount() }));
++        done.push(...this.reportYear1Goal({ type: 'spouse-count', count: this._liveSpouseCount() }));
+         if (!this.isReworkSave()) return done;
+         const { youthIds } = firstYearFlowConfig();
+         done.push(...this._reportYouthsMet());
+@@ -2507,7 +2507,7 @@ export class GameSession implements AcademyRecordPort {
+     private _grantClanStipend(): string | null {
+         const config = this._familyConfig;
+         if (!config) return null;
+-        const spouses = this._family.members('spouse').length;
++        const spouses = this._liveSpouseCount();
+         const amount = config.clanStipendBase + spouses * config.clanStipendPerSpouse;
+         if (amount <= 0) return null;
+         this._family.creditSilver(amount, config.startingSilver);
+@@ -2610,6 +2610,55 @@ export class GameSession implements AcademyRecordPort {
+         return this._family.get(generalId)?.kind === 'spouse';
+     }
+ 
++    /**
++     * 配偶是否已去世（不佔名額）：名冊上 status='dead' 才算，或存檔絕筆日誌能證明已死（見 _journalDeathIds）。
++     * 名冊外且無絕筆的不算死（可能是下野、被俘、尚未載入）。
++     */
++    private _isDeadSpouse(): (personId: string) => boolean {
++        const dead = new Set(this._roster.getAll().filter((g) => isGeneralDead(g)).map((g) => g.id));
++        for (const id of this._journalDeathIds()) dead.add(id);
++        return (personId: string) => dead.has(personId);
++    }
++
++    /** 本家（未分家）已死配偶數：仍在家族紀錄內、但不佔名額 */
++    private _deadSpouseCount(): number {
++        const dead = this._isDeadSpouse();
++        return this._family.members('spouse').filter((m) => m.branchId === null && dead(m.personId)).length;
++    }
++
++    /** 目前佔名額的配偶數（扣掉已死者）；顯示與計數都用這個 */
++    private _liveSpouseCount(): number {
++        return this._family.spouseCount() - this._deadSpouseCount();
++    }
++
++    /**
++     * 上限加上死者數的設定副本（原 config 不改）。FamilyService 內部數的是全部配偶紀錄，
++     * 所以「上限 + 死者數」等於「在世數 < 上限」。
++     */
++    private _capConfigWithDead(config: FamilyConfigV1, hallLevel: number): FamilyConfigV1 {
++        const level = String(Math.min(5, Math.max(1, Math.floor(hallLevel))));
++        const cap = spouseCapFor(config, hallLevel) + this._deadSpouseCount();
++        return { ...config, spouseCapByHallLevel: { ...config.spouseCapByHallLevel, [level]: cap } };
++    }
++
++    /**
++     * 存檔裡能證明「已死」的紀錄：季結老死與戰死寫的絕筆日誌（EPITAPH-，relatedGeneralUids 第一位是死者）。
++     * 只讀、不寫檔。退役絕筆（Retirement）文字不同，不算死；下野、被俘、放走都不寫絕筆，也不算死。
++     */
++    private _journalDeathIds(): string[] {
++        const tails = new Set<string>();
++        for (const gender of [undefined, '男', '女', 'male', 'female']) {
++            for (const type of ['ClanShrine', 'BattleDeath'] as const) tails.add(`絕筆：${epitaphTextOf(type, { gender })}`);
++        }
++        const out: string[] = [];
++        for (const entry of this._journal.entries) {
++            const id = entry.relatedGeneralUids[0];
++            if (!entry.entryId.startsWith('EPITAPH-') || id === undefined) continue;
++            if (Array.from(tails).some((tail) => entry.summary.endsWith(tail))) out.push(id);
++        }
++        return out;
++    }
++
+     /**
+      * 納配偶入名冊（配偶是家眷武將：可出征、派遣、當太守；規格 3.1）。
+      * 先檢查幕府等級的配偶上限與重複，過了才入名冊並寫家族紀錄；失敗不改狀態。
+@@ -2621,13 +2670,13 @@ export class GameSession implements AcademyRecordPort {
+         if (!isAdultAge(general.age)) return { ok: false, reason: 'not-eligible' };
+         if (this._family.get(general.id) || this._rosterRead().some((g) => g.id === general.id)) return { ok: false, reason: 'duplicate' };
+         if (!this.isAdultHousehold()) return { ok: false, reason: 'not-eligible' };
+-        if (!this._family.canAddSpouse(config, options.hallLevel ?? 1)) return { ok: false, reason: 'cap-reached' };
++        if (!this._family.canAddSpouse(this._capConfigWithDead(config, options.hallLevel ?? 1), options.hallLevel ?? 1)) return { ok: false, reason: 'cap-reached' };
+         this._enrollingSpouse = true;
+         try { this.enrollGenerals([general]); } finally { this._enrollingSpouse = false; }
+-        this._family.addSpouse(general.id, this._clock.state.totalSeasonsElapsed, config, options.hallLevel ?? 1);
++        this._family.addSpouse(general.id, this._clock.state.totalSeasonsElapsed, this._capConfigWithDead(config, options.hallLevel ?? 1), options.hallLevel ?? 1);
+         this._noteLifeEvent([general.id], 'married');
+         this._noteWeddingLines([general.id, this._leadGeneralId ?? '']);
+-        this.reportYear1Goal({ type: 'spouse-count', count: this._family.spouseCount() });
++        this.reportYear1Goal({ type: 'spouse-count', count: this._liveSpouseCount() });
+         return { ok: true };
+     }
+ 
+@@ -2726,16 +2775,16 @@ export class GameSession implements AcademyRecordPort {
+         if (!this.isAdultHousehold()) return { ok: false, reason: 'not-eligible' };
+         if (!bondAffinityMet(this._bondAffinityOf(generalId), config)) return { ok: false, reason: 'affinity-low' };
+         const hallLevel = options.hallLevel ?? 1;
+-        if (!this._family.canAddSpouse(config, hallLevel)) return { ok: false, reason: 'cap-reached' };
++        if (!this._family.canAddSpouse(this._capConfigWithDead(config, hallLevel), hallLevel)) return { ok: false, reason: 'cap-reached' };
+         if (rivalOrigin) {
+             this._enrollingSpouse = true;
+             try { this.enrollGenerals([{ ...general, homeNationId: rivalOrigin } as GeneralConfig]); } finally { this._enrollingSpouse = false; }
+             this._rivals = dropOwnedRivalOfficers(this._rivals, new Set([generalId]));
+         }
+-        this._family.addSpouse(generalId, this._clock.state.totalSeasonsElapsed, config, hallLevel);
++        this._family.addSpouse(generalId, this._clock.state.totalSeasonsElapsed, this._capConfigWithDead(config, hallLevel), hallLevel);
+         this._noteLifeEvent([generalId], 'married');
+         this._noteWeddingLines([generalId, this._leadGeneralId ?? '']);
+-        this.reportYear1Goal({ type: 'spouse-count', count: this._family.spouseCount() });
++        this.reportYear1Goal({ type: 'spouse-count', count: this._liveSpouseCount() });
+         return { ok: true, generalId };
+     }
+ 
+@@ -5678,7 +5727,7 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 配偶名額已滿：提親只能婉拒 */
+     public get spouseSlotsFull(): boolean {
+-        return !!this._familyConfig && !this._family.canAddSpouse(this._familyConfig, 1);
++        return !!this._familyConfig && !this._family.canAddSpouse(this._capConfigWithDead(this._familyConfig, 1), 1);
+     }
+ 
+     public get clanTier(): ClanTier {
+@@ -11558,7 +11607,7 @@ export class GameSession implements AcademyRecordPort {
+             currentSeason: advance.current.currentSeason,
+             isOpeningDone: this._openingPhase === null,
+             firstVisitDone: this._matchmakerFirstVisitDone,
+-            spouseCount: this._family.spouseCount(),
++            spouseCount: this._liveSpouseCount(),
+             spouseCap,
+             remainingOffers: offer.remaining,
+         });
+@@ -14244,7 +14293,7 @@ export class GameSession implements AcademyRecordPort {
+                 annualIncome: this._yearSilverIncome,
+                 prestige: this._clanPrestige,
+                 childCount: members.filter((m) => m.kind !== 'spouse').length,
+-                spouseCount: members.filter((m) => m.kind === 'spouse').length,
++                spouseCount: this._liveSpouseCount(),
+                 academyScore: academyScoreOfGrades(grades),
+             },
+             context: { lastYearScore: this._lastCeremonyScore?.score ?? null, childInteractions: 0 },
+diff --git a/tests/DeadSpouseSlot.test.ts b/tests/DeadSpouseSlot.test.ts
+new file mode 100644
+index 00000000..839bf39b
+--- /dev/null
++++ b/tests/DeadSpouseSlot.test.ts
+@@ -0,0 +1,150 @@
++/**
++ * DeadSpouseSlot.test.ts — 配偶陣亡／去世不再佔配偶名額（草稿）
++ *
++ * 涵蓋：名冊上 status='dead' 的配偶不計名額（可再納）；存讀後仍不計；舊存檔（名額已被死者佔滿）讀檔即可納；
++ * 活著的配偶照常佔名額；名冊外但非死亡（例如下野離開名冊）仍佔名額，不誤判為死。
++ */
++import { setAffection } from './AffectionRig';
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { LegacyService } from '../assets/scripts/core/services/LegacyService';
++
++const ROOT = join(__dirname, '..');
++const generals = JSON.parse(readFileSync(join(ROOT, 'assets/resources/data/generals.json'), 'utf8')) as GeneralConfig[];
++const readJson = (name: string): Record<string, unknown> => JSON.parse(readFileSync(join(ROOT, `assets/resources/data/${name}.json`), 'utf8')) as Record<string, unknown>;
++
++type RosterHost = { _roster: { getAll(): GeneralConfig[]; replaceAll(list: GeneralConfig[]): void } };
++
++/** 一級幕府上限壓到 1，讓兩位可結緣的女性（diao-chan、xiao-qiao）就能測滿額 */
++const CAP_ONE = { spouseCapByHallLevel: { '1': 1, '2': 1, '3': 1, '4': 1, '5': 1 } };
++
++async function newSession(): Promise<GameSession> {
++    const session = new GameSession(5);
++    session.setRosterStore(new InMemoryRosterStore());
++    session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++    session.setAutoSave(false);
++    session.setRandomSource(() => 0.5);
++    session.setGeneralTemplates(generals);
++    session.configureFamily({ ...readJson('family-config'), ...CAP_ONE });
++    session.configureOccupancyMatrix(readJson('occupancy-matrix'));
++    await session.startNewGameWithStarters(5, generals, {});
++    return session;
++}
++
++/** 讓名冊上有這位女性，並把好感拉到能結緣的門檻；回傳結緣結果 */
++function marry(session: GameSession, id: string): boolean {
++    if (!session.roster.some((g) => g.id === id)) session.enrollGenerals([generals.find((g) => g.id === id) as GeneralConfig]);
++    setAffection(session, id, 100);
++    return session.enrollBondSpouse(id).ok;
++}
++
++/** 把名冊上的武將標成陣亡（戰死、或換季前的死亡狀態）；名冊不動其他人 */
++function markDead(session: GameSession, id: string): void {
++    const host = session as unknown as RosterHost;
++    host._roster.replaceAll(host._roster.getAll().map((g) => (g.id === id ? { ...g, status: 'dead' } : g)));
++}
++
++/** 把武將移出名冊（下野／放走那一類：不是死亡） */
++function removeFromRoster(session: GameSession, id: string): void {
++    const host = session as unknown as RosterHost;
++    host._roster.replaceAll(host._roster.getAll().filter((g) => g.id !== id));
++}
++
++/** 存讀一次：快照經 JSON 往返再套回同一局 */
++async function saveAndLoad(session: GameSession): Promise<void> {
++    await session.applySnapshot(JSON.parse(JSON.stringify(session.createSnapshot())));
++}
++
++export function createDeadSpouseSlotSuite(): TestSuite {
++    const suite = new TestSuite('DeadSpouseSlot (配偶死亡不佔名額 草稿)');
++
++    suite.test('幕府一級上限 1：名冊上陣亡的配偶不計名額，可再納一位', async () => {
++        const session = await newSession();
++        assert.isTrue(marry(session, 'diao-chan'));
++        markDead(session, 'diao-chan');
++        assert.isTrue(marry(session, 'xiao-qiao'), '死者不佔名額，第二位應可納');
++        assert.equals(2, session.spouseIds().length, '婚姻紀錄兩筆都保留');
++    });
++
++    suite.test('存讀後死者仍不佔名額，且 spouseIds 保留死者（族譜不動）', async () => {
++        const session = await newSession();
++        marry(session, 'diao-chan');
++        markDead(session, 'diao-chan');
++        await saveAndLoad(session);
++        assert.isTrue(session.spouseIds().indexOf('diao-chan') >= 0, '婚姻紀錄保留');
++        assert.isTrue(marry(session, 'xiao-qiao'), '讀檔後死者仍不佔名額');
++    });
++
++    suite.test('舊存檔：名額已被死者佔滿，讀檔後可納', async () => {
++        const session = await newSession();
++        marry(session, 'diao-chan');
++        markDead(session, 'diao-chan');
++        const raw = JSON.parse(JSON.stringify(session.createSnapshot()));
++        const fresh = await newSession();
++        await fresh.applySnapshot(raw);
++        assert.isTrue(marry(fresh, 'xiao-qiao'), '舊檔名額被死者佔滿，讀檔後應自動恢復');
++    });
++
++    suite.test('活著的配偶照常佔名額：上限 1 時第二位被擋', async () => {
++        const session = await newSession();
++        marry(session, 'diao-chan');
++        assert.isTrue(!marry(session, 'xiao-qiao'), '在世配偶佔滿名額，第二位應被上限擋下');
++    });
++
++    suite.test('名冊外但非死亡（下野離開名冊）仍佔名額，不誤判為死', async () => {
++        const session = await newSession();
++        marry(session, 'diao-chan');
++        removeFromRoster(session, 'diao-chan');
++        assert.isTrue(!marry(session, 'xiao-qiao'), '名冊外不等於死，仍佔名額');
++    });
++
++    suite.test('真 LegacyService 換季：配偶老死（移出名冊）後不佔名額；存讀後仍不佔；在世者不受影響', async () => {
++        const adapter = new MemoryStorageAdapter();
++        const session = await newSession();
++        session.setSaveService(new PlayerSaveService(adapter));
++        session.setLifecycle(new LegacyService(adapter));
++        session.setRandomSource(() => 0);
++        // 年齡遠超壽命上限：換季增齡時必定老死（random 0 < 死亡機率）
++        session.enrollGenerals([{ ...(generals.find((g) => g.id === 'diao-chan') as GeneralConfig), age: 80, maxLifespan: 60 } as GeneralConfig]);
++        assert.isTrue(marry(session, 'diao-chan'));
++        await session.advanceSeason();
++        assert.isTrue(!session.roster.some((g) => g.id === 'diao-chan'), '季結後死者已移出名冊（前提）');
++        assert.isTrue(session.spouseIds().indexOf('diao-chan') >= 0, '婚姻紀錄保留');
++        await saveAndLoad(session);
++        assert.isTrue(marry(session, 'xiao-qiao'), '換季死者不佔名額，存讀後可納');
++    });
++
++    suite.test('退役配偶（留絕筆 Retirement）仍佔名額：退役不等於死亡', async () => {
++        const adapter = new MemoryStorageAdapter();
++        const session = await newSession();
++        session.setSaveService(new PlayerSaveService(adapter));
++        session.setLifecycle(new LegacyService(adapter));
++        session.enrollGenerals([{ ...(generals.find((g) => g.id === 'diao-chan') as GeneralConfig), age: 65, generalRank: 5 } as GeneralConfig]);
++        assert.isTrue(marry(session, 'diao-chan'));
++        await session.retireGeneral('diao-chan');
++        const retired = session.roster.find((g) => g.id === 'diao-chan');
++        assert.isTrue(retired !== undefined && retired.status !== 'dead', '退役後仍在名冊、不是陣亡');
++        const journal = (session as unknown as { _journal: { entries: Array<{ entryId: string; summary: string }> } })._journal.entries;
++        assert.isTrue(journal.some((e) => e.entryId.startsWith('EPITAPH-') && e.summary.indexOf('絕筆') >= 0), '前提：退役寫了絕筆日誌');
++        assert.isTrue(!marry(session, 'xiao-qiao'), '退役者仍佔名額，第二位應被擋');
++    });
++
++    suite.test('上限加死者數只用副本，原設定不改；顯示計數扣掉死者', async () => {
++        const session = await newSession();
++        marry(session, 'diao-chan');
++        markDead(session, 'diao-chan');
++        const host = session as unknown as { _familyConfig: { spouseCapByHallLevel: Record<string, number> }; _liveSpouseCount(): number };
++        assert.equals(1, host._familyConfig.spouseCapByHallLevel['1'], '原設定上限仍是 1');
++        assert.equals(0, host._liveSpouseCount(), '在世配偶數扣掉死者');
++        assert.isTrue(marry(session, 'xiao-qiao'));
++        assert.equals(1, host._liveSpouseCount(), '新配偶算在世');
++        assert.equals(1, host._familyConfig.spouseCapByHallLevel['1'], '納入後原設定仍不變');
++    });
++
++    return suite;
++}
