@@ -1,0 +1,83 @@
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 042268940..ada9c9afd 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -1478,5 +1478,11 @@ export class LifeProtoScene extends Component {
+         const panels = ['LifeCityPeople', 'LifeFindPage', 'LifeWorkSendPage', LIFE_PROFILE_PAGE, 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', LIFE_LETTERS_PAGE, 'ShopRoster', SHOP_PANEL, SHOP_GAME_PANEL,
+-            'GroceryShopPanel', 'CookingShopPanel', 'FigureStory', LIFE_WEEK_PAGE, HORSE_PANEL, STABLE_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL, 'LifeTea', 'ShopEntry', 'LifeStreetEventPanel', HOWTO_CARD_NODE];
++            'GroceryShopPanel', 'CookingShopPanel', 'FigureStory', LIFE_WEEK_PAGE, HORSE_PANEL, STABLE_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL, 'LifeTea'];
+         return !!this.marketBoard || !!this.streetGift || !!this.workReward || !!this.marriagePage || !!this.weddingGuest || !!this.streetEncounter?.busy
+-            || this.mindPanelOpen() || !!this.social?.isPanelOpen() || panels.some((n) => this.node.getChildByName(n)?.active === true);
++            || !!this.social?.isPanelOpen() || panels.some((n) => this.node.getChildByName(n)?.active === true);
++    }
++
++    /** 大街返回鈕專用的完整清單：暫停清單（anyOverlayOpen）＋ 4 項（商店入口、大街事件、名片、心境面板）。節慶／天氣／自動離街等暫停處不要用這個 */
++    private backOverlayOpen(): boolean {
++        return this.anyOverlayOpen() || this.mindPanelOpen()
++            || ['ShopEntry', 'LifeStreetEventPanel', HOWTO_CARD_NODE].some((n) => this.node.getChildByName(n)?.active === true);
+     }
+@@ -2745,3 +2751,3 @@ export class LifeProtoScene extends Component {
+         if (this.practiceSceneId !== STREET_SCENE_ID) { this.enterScene(STREET_SCENE_ID); return; }
+-        if (this.anyOverlayOpen() || this.backFlowBusy()) return;
++        if (this.backOverlayOpen() || this.backFlowBusy()) return;
+         this.onExit();
+diff --git a/tests/LifeBackOverlayGuard.test.ts b/tests/LifeBackOverlayGuard.test.ts
+index 45c945cce..1abaee05f 100644
+--- a/tests/LifeBackOverlayGuard.test.ts
++++ b/tests/LifeBackOverlayGuard.test.ts
+@@ -63,3 +63,3 @@ const FIELD_MARKS: Array<[string, string]> = [
+     ['this.streetEncounter?.busy', 'anyOverlayOpen'],
+-    ['this.mindPanelOpen()', 'anyOverlayOpen'],
++    ['this.mindPanelOpen()', 'backOverlayOpen'],
+     ['this.social?.isPanelOpen()', 'anyOverlayOpen'],
+@@ -112,3 +112,3 @@ export function createLifeBackOverlayGuardSuite(): TestSuite {
+         assert.isTrue(flowBody.length > 0, '找不到 backFlowBusy');
+-        const reg = anyBody + '\n' + flowBody;
++        const reg = anyBody + '\n' + bodyOf(src, 'private backOverlayOpen(): boolean {') + '\n' + flowBody;
+ 
+@@ -154,3 +154,3 @@ export function createLifeBackOverlayGuardSuite(): TestSuite {
+         const flowBody = bodyOf(src, 'private backFlowBusy(): boolean {');
+-        const reg = anyBody + '\n' + flowBody;
++        const reg = anyBody + '\n' + bodyOf(src, 'private backOverlayOpen(): boolean {') + '\n' + flowBody;
+         const missing: string[] = [];
+@@ -158,3 +158,3 @@ export function createLifeBackOverlayGuardSuite(): TestSuite {
+         for (const [mark, fn] of FIELD_MARKS) {
+-            const body = fn === 'backFlowBusy' ? flowBody : anyBody;
++            const body = fn === 'backFlowBusy' ? flowBody : fn === 'backOverlayOpen' ? bodyOf(src, 'private backOverlayOpen(): boolean {') : anyBody;
+             if (body.indexOf(mark) < 0) missing.push(`${mark}（應在 ${fn}）`);
+@@ -175,3 +175,3 @@ export function createLifeBackOverlayGuardSuite(): TestSuite {
+         assert.contains(onBack, 'this.closeTopPage()', '返回鈕要先 closeTopPage');
+-        assert.contains(onBack, 'this.anyOverlayOpen() || this.backFlowBusy()', '返回鈕離開大街前要同時看 anyOverlayOpen 與 backFlowBusy');
++        assert.contains(onBack, 'this.backOverlayOpen() || this.backFlowBusy()', '返回鈕離開大街前要同時看 backOverlayOpen 與 backFlowBusy');
+         assert.contains(onBack, 'this.onExit()', '沒有擋住時才離開');
+@@ -211,2 +211,30 @@ export function createLifeBackOverlayGuardSuite(): TestSuite {
+ 
++    suite.test('暫停清單（anyOverlayOpen）與 r52 相同：節點名逐一比對（r52 名單寫死在此）', () => {
++        const R52_PAUSE_NODES = ['LifeCityPeople', 'LifeFindPage', 'LifeWorkSendPage', 'LifeProfilePage', 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', 'LifeLettersPage', 'ShopRoster', 'LifeShopPanel', 'LifeShopGame', 'GroceryShopPanel', 'CookingShopPanel', 'FigureStory', 'LifeWeekStory', 'LifeHorseEvent', 'LifeStable', 'LifeMarketSell', 'LifeListingBoard', 'LifeEncounter', 'LifeTea'];
++        const src = fs.readFileSync(path.join(ROOT, SCENE), 'utf8');
++        const anyBody = bodyOf(src, 'private anyOverlayOpen(): boolean {');
++        const m = /const panels = \[([\s\S]*?)\];/.exec(anyBody);
++        assert.isTrue(m !== null, '找不到 panels 清單');
++        const consts: Record<string, string> = { LIFE_PROFILE_PAGE: 'LifeProfilePage', LIFE_WEEK_PAGE: 'LifeWeekStory' };
++        const constRe = /^const (\w+) = '([^']+)';/gm;
++        let cm: RegExpExecArray | null;
++        while ((cm = constRe.exec(src)) !== null) consts[cm[1]] = cm[2];
++        const got = (m as RegExpExecArray)[1].split(',').map((x) => x.trim()).filter((x) => x.length > 0).map((t) => {
++            const lit = /^'([^']+)'$/.exec(t);
++            return lit ? lit[1] : (consts[t] ?? t);
++        });
++        assert.isTrue(JSON.stringify(got) === JSON.stringify(R52_PAUSE_NODES), '暫停清單與 r52 不同: ' + got.join(', '));
++    });
++
++    suite.test('返回專用清單（backOverlayOpen）＝暫停清單＋4 項', () => {
++        const src = fs.readFileSync(path.join(ROOT, SCENE), 'utf8');
++        const backBody = bodyOf(src, 'private backOverlayOpen(): boolean {');
++        assert.isTrue(backBody.length > 0, '找不到 backOverlayOpen');
++        assert.contains(backBody, 'this.anyOverlayOpen()', '返回清單要包含暫停清單');
++        assert.contains(backBody, 'this.mindPanelOpen()', '返回清單要含心境面板');
++        for (const n of ['ShopEntry', 'LifeStreetEventPanel', 'HOWTO_CARD_NODE']) {
++            assert.contains(backBody, n, `返回清單缺 ${n}`);
++        }
++    });
++
+     return suite;
