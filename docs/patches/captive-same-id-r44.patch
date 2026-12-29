@@ -1,0 +1,150 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index bea031e8..02c7f8a8 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -6167,6 +6167,15 @@ export class GameSession implements AcademyRecordPort {
+         }
+     }
+ 
++    /** 待處置俘虜與名冊同 id（讀檔或舊存檔留下）：人已是我方的，只註銷待處置牢籍，不判定、不扣城市兵／黃金／虎符。回傳是否已處理 */
++    private async _dropTwinCaptive(targetUid: string): Promise<boolean> {
++        const twin = this._roster.getAll().find((g) => g.id === targetUid);
++        if (!twin) return false;
++        this._releaseJoinedCaptives([twin]);
++        if (this._autoSave && this._save) await this.save();
++        return true;
++    }
++
+     /** 舊存檔「名冊與大牢都有」：只清牢籍（不給錢、不動邦交） */
+     private async _dropJoinedPrisoner(targetUid: string): Promise<boolean> {
+         if (!this._roster.getAll().some((g) => g.id === targetUid)) return false;
+@@ -6314,6 +6323,7 @@ export class GameSession implements AcademyRecordPort {
+     public async giftPrisoner(targetUid: string, gold: number): Promise<PrisonerGiftResult | null> {
+         const pending = this._prison.pending.find((p) => p.record.targetUid === targetUid);
+         if (!pending || pending.target.gender !== '女' || pending.record.decision !== null) return null;
++        if (await this._dropTwinCaptive(targetUid)) return null;
+         const affection = this.femaleSystemState.giftAffection[targetUid] ?? 0;
+         // 本季好感已滿：不扣黃金；只剩一部分就照剩餘量算勸降成功率
+         const room = this.seasonFriendshipRoom(targetUid);
+@@ -6549,6 +6559,7 @@ export class GameSession implements AcademyRecordPort {
+     public async giftCaptive(targetUid: string, gold: number): Promise<{ ok: boolean; reason?: 'GOLD_SHORT' | 'MAXED'; goldSpent: number; rate: number } | null> {
+         const pending = this._prison.pending.find((p) => p.record.targetUid === targetUid);
+         if (!powFourFlagged() || !pending || pending.record.decision !== null) return null;
++        if (await this._dropTwinCaptive(targetUid)) return null;
+         const before = pending.record.options.persuadeRate;
+         const price = POW_FOUR_TUNING.giftGold[pending.record.rarity];
+         const rate = rateAfterCaptiveGift(before);
+@@ -6621,6 +6632,7 @@ export class GameSession implements AcademyRecordPort {
+     public async resolvePrisoner(targetUid: string, decision: PowDecision, options: { gold?: number; askEpiphany?: boolean } = {}): Promise<(PowResolution & { epiphany?: ReleaseEpiphanyTacticResult; epiphanyOffer?: { cost: number }; gearLines?: string[] }) | null> {
+         const pending = this._prison.pending.find((p) => p.record.targetUid === targetUid);
+         if (!pending) return null;
++        if (await this._dropTwinCaptive(targetUid)) return null;
+         // ?powFour=1：沒有花錢必定招募，黃金改走送禮提高勸降成功率
+         if (powFourFlagged() && decision === 'recruit') return null;
+         const resolution = resolvePowDecision(this._releaseFameOnce(pending.record), decision, {
+diff --git a/tests/CaptiveSameIdJoin.test.ts b/tests/CaptiveSameIdJoin.test.ts
+new file mode 100644
+index 00000000..e3d089ec
+--- /dev/null
++++ b/tests/CaptiveSameIdJoin.test.ts
+@@ -0,0 +1,100 @@
++/** 待處置俘虜與名冊同 id（讀檔或舊存檔造成）：處置時不扣城市兵、不把俘虜當成入冊成功，牢籍照清（比照 _dropJoinedPrisoner） */
++import { assert, TestSuite } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { GENERAL_STATUS_DEAD } from '../assets/scripts/core/systems/GeneralAging';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++
++const captive = (id: string): GeneralConfig =>
++    ({ id, name: id, gender: '男', age: 25, faction: 'wei', hp: 1000, rarityTier: 'common', cha: 60, luk: 30, int: 70, pol: 50 }) as unknown as GeneralConfig;
++
++type Internals = {
++    _roster: { getAll(): GeneralConfig[]; replaceAll(g: GeneralConfig[]): void };
++    _military: { cityTroops: number };
++};
++
++/** 造出「待處置 x」與「名冊已有 x」並存的狀態（讀檔或舊存檔會留下這種狀態） */
++async function sameIdState(twin: GeneralConfig, store?: MemoryStorageAdapter, gender: '男' | '女' = '男'): Promise<GameSession> {
++    const s = new GameSession(11);
++    s.setRosterStore(new InMemoryRosterStore([]));
++    s.setSaveService(new PlayerSaveService(store ?? new MemoryStorageAdapter()));
++    s.startNewGame(11);
++    s.setRandomSource(() => 0);
++    await s.capturePrisoner({ ...captive('x'), gender } as GeneralConfig);
++    const internals = s as unknown as Internals;
++    internals._roster.replaceAll([...internals._roster.getAll(), twin]);
++    internals._military = { ...internals._military, cityTroops: 5000 };
++    return s;
++}
++
++const troopsOf = (s: GameSession): number => (s as unknown as Internals)._military.cityTroops;
++
++export function createCaptiveSameIdJoinSuite(): TestSuite {
++    const suite = new TestSuite('CaptiveSameIdJoin（待處置俘虜與名冊同 id）');
++
++    suite.test('活的同 id：招募不扣城市兵、不算入冊，牢籍清掉', async () => {
++        const s = await sameIdState(captive('x'));
++        const r = await s.resolvePrisoner('x', 'recruit', { gold: 1_000_000 });
++        assert.isTrue(!r || !r.joined, '同 id 不應判定為招降／招募成功');
++        assert.equals(5000, troopsOf(s), '城市兵不扣');
++        assert.equals(0, s.prison.pending.length + s.prison.prisoners.length, '牢籍要清掉');
++        assert.equals(1, s.roster.filter((g) => g.id === 'x').length, '名冊只有一位 x');
++    });
++
++    suite.test('陣亡的同 id：招降不算入冊，名冊仍是那位陣亡者，牢籍清掉', async () => {
++        const s = await sameIdState({ ...captive('x'), status: GENERAL_STATUS_DEAD } as unknown as GeneralConfig);
++        const r = await s.resolvePrisoner('x', 'persuade');
++        assert.isTrue(!r || !r.joined, '同 id 不應判定為招降成功');
++        assert.equals(0, s.prison.pending.length, '牢籍要清掉');
++        const row = s.roster.filter((g) => g.id === 'x');
++        assert.equals(1, row.length, '名冊只有一位 x');
++        assert.equals(GENERAL_STATUS_DEAD, (row[0] as unknown as { status?: string }).status, '仍是陣亡');
++    });
++
++    suite.test('同 id 送禮（女俘虜）：回無事發生、不判定有禮，牢籍清掉', async () => {
++        const s = await sameIdState(captive('x'), undefined, '女');
++        const r = await s.giftPrisoner('x', 1_000_000);
++        assert.isTrue(!r || !r.ok, '同 id 送禮不應算成功（呼叫端不扣黃金）');
++        assert.equals(0, s.prison.pending.length, '牢籍要清掉');
++        assert.equals(1, s.roster.filter((g) => g.id === 'x').length, '名冊只有一位 x');
++    });
++
++    suite.test('同 id 送禮（powFour 四選一）：回無事發生、不判定有禮，牢籍清掉', async () => {
++        const host = globalThis as { location?: { search?: string } };
++        const old = host.location;
++        host.location = { search: '?powFour=1' };
++        setPreviewUrlSwitches(true);
++        try {
++            const s = await sameIdState(captive('x'));
++            const r = await s.giftCaptive('x', 1_000_000);
++            assert.isTrue(!r || !r.ok, '同 id 送禮不應算成功（呼叫端不扣黃金）');
++            assert.equals(0, s.prison.pending.length, '牢籍要清掉');
++            assert.equals(1, s.roster.filter((g) => g.id === 'x').length, '名冊只有一位 x');
++        } finally {
++            setPreviewUrlSwitches(false);
++            host.location = old;
++        }
++    });
++
++    suite.test('存檔→讀檔後：同 id 的處置行為不變', async () => {
++        const store = new MemoryStorageAdapter();
++        const a = await sameIdState(captive('x'), store);
++        a.setAutoSave(false);
++        await a.save();
++        const b = new GameSession(11);
++        b.setRosterStore(new InMemoryRosterStore([]));
++        b.setSaveService(new PlayerSaveService(store));
++        assert.isTrue(await b.load(), '前提：讀得到存檔');
++        b.setRandomSource(() => 0);
++        const before = troopsOf(b);
++        const r = await b.resolvePrisoner('x', 'recruit', { gold: 1_000_000 });
++        assert.isTrue(!r || !r.joined, '讀檔後同 id 不應判定為招募成功');
++        assert.equals(before, troopsOf(b), '讀檔後城市兵不扣');
++        assert.equals(0, b.prison.pending.length, '讀檔後牢籍要清掉');
++        assert.equals(1, b.roster.filter((g) => g.id === 'x').length, '讀檔後名冊只有一位 x');
++    });
++
++    return suite;
++}

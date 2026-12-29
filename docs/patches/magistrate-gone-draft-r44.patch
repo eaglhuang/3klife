@@ -1,0 +1,125 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index bea031e8..29ca3055 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -9385,7 +9385,14 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 擔任郡城縣令的子嗣 id；沒有時為 null */
+     public get magistrateUid(): string | null {
+-        return this._magistrateUid;
++        const uid = this._magistrateUid;
++        return uid && !this._isMagistrateGone(uid) ? uid : null;
++    }
++
++    /** 縣令離開名冊、陣亡或轉教官卡就不算數（不看 vacatePosts 開關；被俘照舊保留） */
++    private _isMagistrateGone(uid: string): boolean {
++        const g = this._roster.getAll().find((x) => x.id === uid) as (GeneralConfig & { isMentorCard?: boolean }) | undefined;
++        return !g || !!g.isMentorCard || isGeneralDead(g);
+     }
+ 
+     /** 指派或卸下郡城縣令；只有名冊中存活、滿 SORTIE_MIN_AGE 歲的子嗣可擔任，失敗時不改狀態 */
+@@ -9403,7 +9410,8 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 目前縣令的黃金產出加成比例（沒有縣令時為 0） */
+     public get magistrateGoldBonus(): number {
+-        const general = this._magistrateUid ? this._roster.getAll().find((g) => g.id === this._magistrateUid) : undefined;
++        const uid = this.magistrateUid;
++        const general = uid ? this._roster.getAll().find((g) => g.id === uid) : undefined;
+         return general ? magistrateGoldBonus(this.domesticStatsOf(general).pol) : 0;
+     }
+ 
+@@ -14587,7 +14595,7 @@ export class GameSession implements AcademyRecordPort {
+ 
+     private lifespanSaveFields(): Pick<PlayerSaveSnapshot, 'friendshipSeason' | 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'cityDev' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'lifeStreetDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> {
+         const fields: Pick<PlayerSaveSnapshot, 'friendshipSeason' | 'lifeProfile' | 'lordDict' | 'lordDeeds' | 'lordSum' | 'governanceAssignments' | 'autoGovernance' | 'magistrateUid' | 'territories' | 'journalEntries' | 'territoryLevel' | 'cityEconomy' | 'cityDev' | 'territoryUpgradePending' | 'farewellLetters' | 'loginStreak' | 'dailySubsidy' | 'monthlyCard' | 'officerTrial' | 'paidFeatureQuota' | 'openingOffers' | 'playerLogs' | 'dailyNews' | 'morningReport' | 'generalDispatch' | 'offlineBattleSnapshots' | 'tournament' | 'wishPool' | 'offlineInteractionLog' | 'sandtableUnlockHistory' | 'startingTalisman' | 'lastBattleClaimId' | 'firstYearRework' | 'familySystemUnlocked' | 'matchmakerFirstVisitDone' | 'amiTutor' | 'openingPhase' | 'enrollGrantDay' | 'aiAdaptiveStreak' | 'itemAcquisitionLog' | 'sevenDayJourney' | 'clanPrestige' | 'infusionRecords' | 'salaryLedger' | 'grainDelist' | 'extremeTask' | 'pendingSceneGambit' | 'shrineOfferingDay' | 'lifeStreetDay' | 'quickResolve' | 'seasonPass' | 'idleProposals' | 'stable' | 'lifeWishClaimed' | 'lifeBonds' | 'lifeChildren' | 'lifeStory' | 'lifeGossip'> = {};
+-        if (this._magistrateUid) fields.magistrateUid = this._magistrateUid;
++        if (this.magistrateUid) fields.magistrateUid = this.magistrateUid;
+         if (this._territoryLevel > 1) fields.territoryLevel = this._territoryLevel;
+         fields.cityEconomy = { ...this._cityEconomy };
+         // 旗標開：寫目前的城資料與同季計數器；旗標關：有存過 cityDev 的存檔原樣寫回，沒有的不寫欄位（位元組相同）
+diff --git a/tests/MagistrateGone.test.ts b/tests/MagistrateGone.test.ts
+new file mode 100644
+index 00000000..ebddb5b1
+--- /dev/null
++++ b/tests/MagistrateGone.test.ts
+@@ -0,0 +1,80 @@
++import { assert, TestSuite } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { LegacyService } from '../assets/scripts/core/services/LegacyService';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++function general(id: string, extra: Record<string, unknown> = {}): GeneralConfig {
++    return { id, name: id, faction: 'shu', gender: '男', age: 20, hp: 1000, maxLifespan: 70, ...extra } as unknown as GeneralConfig;
++}
++const child = (id: string, pol: number, extra: Record<string, unknown> = {}) => general(id, { fatherId: 'dad', pol, ...extra });
++
++function setup(roster: GeneralConfig[], adapter: MemoryStorageAdapter, retireFn?: (r: GeneralConfig[], id: string) => GeneralConfig[]): GameSession {
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore(roster));
++    session.setSaveService(new PlayerSaveService(adapter));
++    session.setAutoSave(false);
++    session.setLifecycle({
++        settleSeason: async (r: GeneralConfig[]) => ({ roster: r.filter((g) => g.status !== 'dead'), settlement: { spiritCards: [] } }),
++        retireGeneral: async (r: GeneralConfig[], id: string) => ({
++            roster: retireFn ? retireFn(r, id) : r.map((g) => (g.id === id ? { ...g, status: 'retired' } : g)),
++            card: { id: 'card-' + id, mentorRoute: null },
++        }),
++    } as never);
++    return session;
++}
++
++function setRoster(s: GameSession, fn: (g: GeneralConfig) => GeneralConfig): void {
++    const roster = (s as unknown as { _roster: { getAll(): GeneralConfig[]; replaceAll(r: GeneralConfig[]): void } })._roster;
++    roster.replaceAll(roster.getAll().map(fn));
++}
++
++function snap(s: GameSession, label: string): string {
++    const o = s as unknown as { _governance: unknown[]; _sortieSupport: { strategistUid: string | null; deputyUid: string | null }; _officerAppointments: Record<string, Record<string, string>> };
++    return [
++        label,
++        `uid=${s.magistrateUid}`,
++        `bonus=${s.magistrateGoldBonus}`,
++        `gov=${JSON.stringify(o._governance)}`,
++        `sortie=${JSON.stringify(o._sortieSupport)}`,
++        `appt=${JSON.stringify(o._officerAppointments)}`,
++    ].join(' | ');
++}
++
++export function createMagistrateGoneSuite(): TestSuite {
++    const suite = new TestSuite('縣令離任（戰死／退役）');
++
++    suite.test('戰死：縣令在死後仍是本人', async () => {
++        const adapter = new MemoryStorageAdapter();
++        const s = setup([general('founder', { pol: 90 }), child('kid', 50)], adapter);
++        s.startNewGame(3);
++        assert.isTrue(s.setMagistrate('kid'));
++        setRoster(s, (g) => (g.id === 'kid' ? { ...g, status: 'dead' } : g));
++        await s.save();
++        const back = setup([], adapter);
++        assert.isTrue(await back.load());
++        assert.equals(null, s.magistrateUid);
++        assert.equals(0, s.magistrateGoldBonus);
++        assert.equals(null, back.magistrateUid);
++        assert.equals(0, back.magistrateGoldBonus);
++    });
++
++    suite.test('退役：縣令在退役後仍是本人', async () => {
++        const adapter = new MemoryStorageAdapter();
++        const s = setup([general('founder', { pol: 90 }), child('kid', 50, { age: 60 })], adapter);
++        s.startNewGame(3);
++        s.setLifecycle(new LegacyService(new MemoryStorageAdapter()) as never);
++        assert.isTrue(s.setMagistrate('kid'));
++        await s.retireGeneral('kid');
++        await s.save();
++        const back = setup([], adapter);
++        assert.isTrue(await back.load());
++        assert.equals(null, s.magistrateUid);
++        assert.equals(0, s.magistrateGoldBonus);
++        assert.equals(null, back.magistrateUid);
++        assert.equals(0, back.magistrateGoldBonus);
++    });
++
++    return suite;
++}
