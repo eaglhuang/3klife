@@ -26,10 +26,10 @@ index 000000000..cf2b1f8c2
 +}
 diff --git a/assets/scripts/core/systems/YouthPortraitArt.ts b/assets/scripts/core/systems/YouthPortraitArt.ts
 new file mode 100644
-index 000000000..6def64c85
+index 000000000..423977783
 --- /dev/null
 +++ b/assets/scripts/core/systems/YouthPortraitArt.ts
-@@ -0,0 +1,127 @@
+@@ -0,0 +1,140 @@
 +// issue 5478（方案甲）：開場「六位少年」頁不可用成年立繪，改用現成 Q 版頭像；沒有就用非成年的暫代像。
 +// 純邏輯，不依賴 cc（載圖由呼叫端注入 YouthArtSource）。圖路徑規則與 data/general-art-paths.json 一致。
 +
@@ -41,20 +41,22 @@ index 000000000..6def64c85
 +export const YOUTH_FRAME_HEIGHT = 380;
 +
 +import { fitTextToBox } from './EventModalQueue';
++import { generalArtCandidates, type GeneralArtKind } from './GeneralArtPaths';
 +
 +/**
-+ * 每位的圖路徑鏈（只列非成年的 Q 版；空鏈 = 沒有可用 Q 版，呼叫端畫寫名字的暫代像）。
++ * 每位要借的武將圖種類（只列非成年的 Q 版；空 = 沒有可用 Q 版，呼叫端畫寫名字的暫代像）。
++ * 實際取圖一律經 GeneralArt（GeneralArtPaths 管路徑），不在這裡寫死路徑。
 + * - 趙雲、黃月英：現成 Q 版頭像（qhead）
 + * - 蔡琰：現成 Q 版全身（chibi，呼叫端要裁臉）
-+ * - 魯肅：qhead 是鬍鬚年長相，不用 → 空鏈
-+ * - 郭嘉、孫尚香：沒有 Q 版 → 空鏈
++ * - 魯肅：qhead 是鬍鬚年長相，不用 → 空
++ * - 郭嘉、孫尚香：沒有 Q 版 → 空
 + * 不再用剪影暫代圖。
 + */
-+const CHAINS: Readonly<Record<string, readonly string[]>> = {
-+    'zhao-yun': ['sprites/generals/qhead/zhao_yun_qhead'],
-+    'huang-yue-ying': ['sprites/generals/qhead/huang_yue_ying_qhead'],
++const CHAIN_KINDS: Readonly<Record<string, readonly GeneralArtKind[]>> = {
++    'zhao-yun': ['qhead'],
++    'huang-yue-ying': ['qhead'],
 +    'guo-jia': [],
-+    'cai-yan': ['sprites/generals/chibi/cai_yan_chibi'],
++    'cai-yan': ['chibi'],
 +    'lu-su': [],
 +    'sun-shang-xiang': [],
 +};
@@ -67,9 +69,14 @@ index 000000000..6def64c85
 +    return YOUTH_PORTRAIT_IDS.includes(id);
 +}
 +
-+/** 少年的圖路徑鏈（不含載圖）。未列名的 id 回空陣列，呼叫端照舊。 */
++/** 少年要借的圖種類（依序；不含載圖）。未列名的 id 回空陣列，呼叫端照舊。 */
++export function youthPortraitKinds(id: string): readonly GeneralArtKind[] {
++    return CHAIN_KINDS[id] ?? [];
++}
++
++/** 少年的圖路徑鏈（由種類經 GeneralArtPaths 算出，不含載圖）。未列名的 id 回空陣列。 */
 +export function youthPortraitChain(id: string): readonly string[] {
-+    return CHAINS[id] ?? [];
++    return youthPortraitKinds(id).flatMap((kind) => generalArtCandidates(id, kind));
 +}
 +
 +/** 這條路徑是不是成年立繪／頭像類（少年頁禁用） */
@@ -112,10 +119,16 @@ index 000000000..6def64c85
 +    return { width: imageWidth * scale, height: imageHeight * scale, x: 0, y: 0 };
 +}
 +
-+/** 載圖來源（cc 版由 YouthPortraitLoader 注入；測試用假的）。load 失敗回 null，不丟例外。 */
++/** 一張已借到的正式圖（frame 與它的資源路徑；歸還用路徑）。 */
++export interface LoadedYouthArt<F> {
++    readonly frame: F;
++    readonly path: string;
++}
++
++/** 載圖來源（cc 版由 YouthPortraitLoader 注入，經 GeneralArt；測試用假的）。缺圖回 null，不丟例外。 */
 +export interface YouthArtSource<F> {
-+    load(path: string): Promise<F | null>;
-+    release(path: string, frame: F): void;
++    load(id: string, kind: GeneralArtKind): Promise<LoadedYouthArt<F> | null>;
++    release(loaded: LoadedYouthArt<F>): void;
 +    /** 只有 chibi 會呼叫：從整張全身取臉（另做一份，不動原圖） */
 +    face(frame: F, path: string): F;
 +}
@@ -127,16 +140,16 @@ index 000000000..6def64c85
 +}
 +
 +/**
-+ * 依路徑鏈借一張少年 Q 版圖。載到第一張就停；全部失敗回 null（呼叫端畫寫名字的暫代像）。
-+ * 永不回成年圖：鏈裡本來就沒有成年路徑；未列名的 id 回 null。
++ * 依種類借一張少年 Q 版圖。載到第一張就停；全部失敗回 null（呼叫端畫寫名字的暫代像）。
++ * 永不回成年圖：種類只有 qhead／chibi；未列名的 id 回 null。
 + */
 +export async function borrowYouthArt<F>(id: string, source: YouthArtSource<F>): Promise<BorrowedYouthArt<F> | null> {
-+    for (const path of youthPortraitChain(id)) {
-+        if (isAdultArtPath(path)) continue; // 防禦：鏈若被改壞，仍不借成年圖
-+        const loaded = await source.load(path).catch(() => null);
++    for (const kind of youthPortraitKinds(id)) {
++        const loaded = await source.load(id, kind).catch(() => null);
 +        if (!loaded) continue;
-+        const shown = path.indexOf('/chibi/') >= 0 ? source.face(loaded, path) : loaded;
-+        return { path, frame: shown, release: () => source.release(path, loaded) };
++        if (isAdultArtPath(loaded.path)) { source.release(loaded); continue; } // 防禦：不借成年圖
++        const shown = loaded.path.indexOf('/chibi/') >= 0 ? source.face(loaded.frame, loaded.path) : loaded.frame;
++        return { path: loaded.path, frame: shown, release: () => source.release(loaded) };
 +    }
 +    return null;
 +}
@@ -297,12 +310,31 @@ index 45ce826a0..c7271d49b 100644
 +    dropHeads(headKey);
 +    if (generalId && headKey) loadHeadFor(generalId, youth, headKey);
      layoutBubble(root, bubble, anchorRect, text, avoidRects(root, anchor, bubble, info), info);
+diff --git a/assets/scripts/ui/core/GeneralArt.ts b/assets/scripts/ui/core/GeneralArt.ts
+index d4e96de1f..87e87f4d4 100644
+--- a/assets/scripts/ui/core/GeneralArt.ts
++++ b/assets/scripts/ui/core/GeneralArt.ts
+@@ -100,2 +100,14 @@ export const GeneralArt = {
+ 
++/**
++ * 只借這一種正式圖（開場少年的 Q 版用）：沒有就回 null，不退全身、不回剪影；借到的用 GeneralArt.release 還。
++ */
++export async function loadExactArt(id: string, kind: GeneralArtKind): Promise<GeneralArtResult | null> {
++    const result = await GeneralArt.load(id, kind);
++    if (result.isPlaceholder || !result.frame) {
++        GeneralArt.release(result);
++        return null;
++    }
++    return result;
++}
++
+ type GeneralArtLoader = Pick<typeof GeneralArt, 'load' | 'release'>;
 diff --git a/assets/scripts/ui/core/YouthPortraitLoader.ts b/assets/scripts/ui/core/YouthPortraitLoader.ts
 new file mode 100644
-index 000000000..850be1147
+index 000000000..5fe7806ad
 --- /dev/null
 +++ b/assets/scripts/ui/core/YouthPortraitLoader.ts
-@@ -0,0 +1,51 @@
+@@ -0,0 +1,56 @@
 +// @spec-source → issue 5478（開場六位少年不可用成年立繪）；純規則與測試在 core/systems/YouthPortraitArt.ts
 +/**
 + * YouthPortraitLoader — 開場少年畫面的取圖（cc 端）。
@@ -314,6 +346,7 @@ index 000000000..850be1147
 +import { isFirstYearReworkOn } from '../../core/systems/FirstYearFlow';
 +import { borrowYouthArt, isYouthId, youthFaceCrop, type YouthArtSource } from '../../core/systems/YouthPortraitArt';
 +import { borrowGeneralPortrait, type BorrowedPortrait } from './GeneralAvatarLoader';
++import { loadExactArt } from './GeneralArt';
 +
 +const _faces = new WeakMap<SpriteFrame, SpriteFrame>();
 +
@@ -333,9 +366,13 @@ index 000000000..850be1147
 +    return face;
 +}
 +
++/** 少年圖一律經 GeneralArt（只借指定種類；缺圖回 null，不退成年立繪或剪影） */
 +const source: YouthArtSource<SpriteFrame> = {
-+    load: (path) => services().resource.loadSpriteFrame(path).catch(() => null),
-+    release: (path, frame) => { services().resource.releaseSpriteFrame(path, frame); },
++    load: async (id, kind) => {
++        const hit = await loadExactArt(id, kind);
++        return hit?.frame && hit.path ? { frame: hit.frame, path: hit.path } : null;
++    },
++    release: (loaded) => { services().resource.releaseAsset(loaded.path); },
 +    face: cropFace,
 +};
 +
@@ -535,10 +572,10 @@ index 000000000..6179af339
 +}
 diff --git a/tests/YouthPortraitArt.test.ts b/tests/YouthPortraitArt.test.ts
 new file mode 100644
-index 000000000..3f9770756
+index 000000000..d6257035e
 --- /dev/null
 +++ b/tests/YouthPortraitArt.test.ts
-@@ -0,0 +1,204 @@
+@@ -0,0 +1,208 @@
 +/**
 + * YouthPortraitArt.test.ts — 開場「六位少年」頁不可用成年立繪（issue 5478，方案甲）headless 測試
 + *
@@ -549,6 +586,7 @@ index 000000000..3f9770756
 +import { existsSync } from 'fs';
 +import { join } from 'path';
 +import { assert, TestSuite } from './TestRunner';
++import { generalArtCandidates } from '../assets/scripts/core/systems/GeneralArtPaths';
 +import {
 +    YOUTH_PORTRAIT_IDS,
 +    isAdultArtPath,
@@ -577,8 +615,11 @@ index 000000000..3f9770756
 +/** 假的資源管理器：只有 loadable 裡的路徑載得到；frame 就是 `frame:路徑` 字串 */
 +function fakeSource(loadable: readonly string[], released: string[] = []): YouthArtSource<string> {
 +    return {
-+        load: async (path) => (loadable.includes(path) ? `frame:${path}` : null),
-+        release: (path) => { released.push(path); },
++        load: async (id, kind) => {
++            const path = generalArtCandidates(id, kind)[0];
++            return loadable.includes(path) ? { frame: `frame:${path}`, path } : null;
++        },
++        release: (loaded) => { released.push(loaded.path); },
 +        face: (frame, path) => `face:${path}:${frame}`,
 +    };
 +}
