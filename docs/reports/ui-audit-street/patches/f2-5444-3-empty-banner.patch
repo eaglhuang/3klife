@@ -1,0 +1,61 @@
+diff --git a/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts b/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
+index a35700e2f..4c96162e5 100644
+--- a/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
++++ b/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
+@@ -80,2 +80,10 @@ export interface VenueFigureRect { readonly x: number; readonly y: number; reado
+ 
++/** 空店說明框的位置與大小（純函式，好測）：水平置中的小條，貼近畫面下緣，不橫切中央 */
++export function hintBoxRect(rect: VenueFigureRect, text: string): { x: number; y: number; w: number; h: number } {
++    const font = Math.round(rect.h * 0.03);
++    const h = Math.round(font * 2.2);
++    const w = Math.min(rect.w * 0.6, Math.max(font * 8, Array.from(text).length * font + font * 2));
++    return { x: rect.x + rect.w / 2 - w / 2, y: rect.y + rect.h * 0.06, w, h };
++}
++
+ /** 已載入的小人：頭頂位置（泡泡用） */
+@@ -697,3 +705,3 @@ export class LifeVenueFigureLayer {
+ 
+-    /** 沒有人在店裡時的一句說明（畫在可見畫面中央，泡泡樣式）；hide 時一併收掉 */
++    /** 沒有人在店裡時的一句說明（畫在可見畫面底部小條，泡泡樣式）；hide 時一併收掉 */
+     public showHint(text: string, rect: VenueFigureRect): void {
+@@ -703,6 +711,5 @@ export class LifeVenueFigureLayer {
+         const font = Math.round(rect.h * 0.03);
+-        const h = Math.round(font * 2.2);
+-        const w = Math.min(rect.w * 0.8, Math.max(font * 8, Array.from(text).length * font + font * 2));
++        const { x, y, w, h } = hintBoxRect(rect, text);
+         const box = newUiNode('Hint', this.root);
+-        placeBox(box, rect.x + rect.w / 2 - w / 2, rect.y + rect.h * 0.5 - h / 2, w, h);
++        placeBox(box, x, y, w, h);
+         const g = box.addComponent(Graphics);
+diff --git a/tests/LifeVenueHintBanner.test.ts b/tests/LifeVenueHintBanner.test.ts
+new file mode 100644
+index 000000000..f03fe8b15
+--- /dev/null
++++ b/tests/LifeVenueHintBanner.test.ts
+@@ -0,0 +1,26 @@
++/**
++ * LifeVenueHintBanner — 空店說明框不跨畫面中央（5444 第 3 點）
++ * 由 run-cli.ts 自動蒐集 create*Suite()。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { hintBoxRect } from '../assets/scripts/ui/life/cocos/LifeVenueFigureLayer';
++
++export function createLifeVenueHintBannerSuite(): TestSuite {
++    const suite = new TestSuite('LifeVenueHintBanner (空店說明框)');
++    const text = '店裡暫時沒人，等會兒再來看看。';
++    const rect = { x: 0, y: 0, w: 390, h: 844 };
++
++    suite.test('空店說明框落在畫面下四分之一，不橫切中央', () => {
++        const b = hintBoxRect(rect, text);
++        assert.isTrue(b.y >= rect.y, '框不可低於畫面下緣');
++        assert.isTrue(b.y + b.h <= rect.y + rect.h * 0.25, '框頂應在下四分之一之內');
++    });
++
++    suite.test('空店說明框寬不超過畫面寬的 6 成，且水平置中', () => {
++        const b = hintBoxRect(rect, text);
++        assert.isTrue(b.w <= rect.w * 0.6, '框寬超過 0.6 × 畫面寬');
++        assert.equals(rect.x + rect.w / 2, b.x + b.w / 2, '框應水平置中');
++    });
++
++    return suite;
++}
