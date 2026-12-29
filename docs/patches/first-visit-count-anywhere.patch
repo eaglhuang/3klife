@@ -1,0 +1,375 @@
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 9d6366158..18561fa7e 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -3075,7 +3075,7 @@ export class LifeProtoScene extends Component {
+         if (!visit || !hud || !roster) return;
+         if (visit.phase === 'locked' && this.opts.facts) visit.tryStartEscort(this.opts.facts, this.guideCandidates(roster.candidates));
+         if (visit.phase === 'escort') this.beginEscort(visit, hud, roster);
+-        hud.refresh((id) => this.nameOf(id));
++        this.refreshFirstVisitHud();
+         saveStreetFirstVisit(visit);
+     }
+ 
+@@ -3109,7 +3109,7 @@ export class LifeProtoScene extends Component {
+         }
+         const done = visit.finishEscort(roster.candidates);
+         saveStreetFirstVisit(visit);
+-        hud.refresh((id) => this.nameOf(id));
++        this.refreshFirstVisitHud();
+         if (done) this.onVisitCompleted(visit, hud);
+     }
+ 
+@@ -3134,6 +3134,36 @@ export class LifeProtoScene extends Component {
+         this.onPersonTapped(hit, at.x);
+     }
+ 
++    /** 首訪找人：玩家在街上或店裡認出本人（點到）才算一次；同一人不重複。回傳是否新算到。完成時走共用獎勵流程。 */
++    private recordFirstVisitFound(id: string, a?: Actor): boolean {
++        const visit = this.opts.visit;
++        const hud = this.hud;
++        if (!visit || !hud || visit.phase !== 'searching' || !visit.state.targetIds.includes(id)) return false;
++        const res = visit.markFound(id);
++        if (!res.newlyFound) return false;
++        const gender = this.candidateOf(id)?.gender ?? 'm';
++        hud.showLine(this.t(streetLineKey('life.street_first.found', gender), this.nameOf(id)));
++        this.refreshFirstVisitHud();
++        // 店裡的人不在街上，閃光要畫在街的座標上，所以只在街上閃
++        if (a && !this.isShopInterior()) this.flashActor(a);
++        saveStreetFirstVisit(visit);
++        // 完成只更新 hud 文字與獎勵入帳，不開畫面，所以不擋劇情頁
++        if (res.completed) this.onVisitCompleted(visit, hud);
++        return true;
++    }
++
++    /** 首訪 HUD 刷新：還差幾人，每位未找到者附上可能地點（店名或「大街上」）。只在換店、換時段、找到人時呼叫，不每幀呼叫 */
++    private refreshFirstVisitHud(): void {
++        this.hud?.refresh((id) => this.nameOf(id), (id) => this.firstVisitPlaceOf(id));
++    }
++
++    /** 首訪目標的可能地點：有店（cfg.venues 內）給店名；在大街上、在家、拿不到都給「大街上」 */
++    private firstVisitPlaceOf(id: string): string {
++        const sceneId = this.venueChoiceOf(id, this.snapshot) ?? this.actors.find((x) => x.id === id)?.sceneId;
++        if (sceneId && this.cfg.venues.indexOf(sceneId) >= 0) return this.shopNameOf(sceneId);
++        return this.tr('life.street_first.where_street', '大街上');
++    }
++
+     /** 點到一位武將（街上的全身小人或左側頭像欄，流程相同）；tapX 為點擊處（街上點人才有，頭像欄不轉身） */
+     private onPersonTapped(hit: Actor, tapX?: number): void {
+         this.streetActs.stopActor(hit.id);
+@@ -3141,17 +3171,7 @@ export class LifeProtoScene extends Component {
+         const hud = this.hud;
+         // 首訪找人：只有「還沒找到的目標」走找人分支（原行為）
+         if (visit && hud && visit.phase === 'searching' && visit.state.targetIds.includes(hit.id) && !visit.state.foundIds.includes(hit.id)) {
+-            const name = this.nameOf(hit.id);
+-            const res = visit.markFound(hit.id);
+-            if (res.newlyFound) {
+-                const gender = this.candidateOf(hit.id)?.gender ?? 'm';
+-                hud.showLine(this.t(streetLineKey('life.street_first.found', gender), name));
+-                hud.refresh((id) => this.nameOf(id));
+-                this.flashActor(hit);
+-                saveStreetFirstVisit(visit);
+-                // 完成只更新 hud 文字與獎勵入帳，不開畫面，所以不擋劇情頁
+-                if (res.completed) this.onVisitCompleted(visit, hud);
+-            }
++            this.recordFirstVisitFound(hit.id, hit);
+             return;
+         }
+         // 找人階段的非目標：先照舊出一句 not_target 提示（頂部提示列，不蓋打招呼泡泡）
+@@ -4701,6 +4721,7 @@ export class LifeProtoScene extends Component {
+         this.snapshot = this.scheduleProvider.snapshot({
+             data: this.lifeData, quarter: this.quarter, slotSeq: this.slotSeq, states: this.states, previous: this.snapshot,
+         });
++        this.refreshFirstVisitHud(); // 時段換了，人可能換店
+         this.planSocialSlot();
+         this.refreshStreetFill();
+         if (!seasonChanged) this.lighting.setSlot(slotOfSeq(this.slotSeq), manual);
+@@ -4738,6 +4759,7 @@ export class LifeProtoScene extends Component {
+         this.releasePairTalk();
+         const area = r.areaId;
+         this.practiceSceneId = r.sceneId;
++        this.refreshFirstVisitHud(); // 換店後 HUD 的地點跟著更新
+         this.passerbyTalk?.setOnStreet(this.isPlayerStreet());
+         this.residents?.setOnStreet(this.isPlayerStreet());
+         if (!this.isPlayerStreet()) { this.shopLines?.close(); this.shopLines = null; this.shopGeneralLines = null; }
+@@ -5211,6 +5233,8 @@ export class LifeProtoScene extends Component {
+     private onVenueFigureTap(id: string): void {
+         const a = this.actors.find((x) => x.id === id);
+         if (!a) return;
++        // 首訪找人：店裡點到本人也算找到（之後照常開狀態卡）
++        this.recordFirstVisitFound(id, a);
+         // 一次一焦點：狀態卡出來就不冒泡
+         this.venueFigures?.hush();
+         this.venueCardHost().open(id);
+diff --git a/assets/scripts/ui/life/cocos/StreetFirstVisitHud.ts b/assets/scripts/ui/life/cocos/StreetFirstVisitHud.ts
+index f3839b55b..ddaf61ff7 100644
+--- a/assets/scripts/ui/life/cocos/StreetFirstVisitHud.ts
++++ b/assets/scripts/ui/life/cocos/StreetFirstVisitHud.ts
+@@ -17,6 +17,8 @@ import { chipClearOfPlates, progressChipLayout } from '../LifeStreetFigure';
+ import type { ChipRect } from '../LifeStreetFigure';
+ 
+ const TOAST_SECONDS = 3;
++/** 未找到者一項的地點寫法（新鍵，見 i18n-requests/PROG-first-visit-count.json） */
++const TARGET_WHERE_KEY = 'life.street_first.target_where';
+ 
+ export class StreetFirstVisitHud {
+     private readonly _root: Node;
+@@ -64,19 +66,28 @@ export class StreetFirstVisitHud {
+         fitLabel(this._toast, tw, th, 16);
+     }
+ 
+-    /** 進度文字與可見性依任務狀態刷新（找到一位就呼叫一次）；nameOf＝目標 id → 顯示名 */
+-    public refresh(nameOf: (id: string) => string = (id) => id): void {
++    /** 進度文字與可見性依任務狀態刷新（找到一位、換店、換時段時呼叫）；nameOf＝目標 id → 顯示名；placeOf＝目標 id → 可能地點（店名或「大街上」） */
++    public refresh(nameOf: (id: string) => string = (id) => id, placeOf?: (id: string) => string): void {
+         const searching = this._visit.phase === 'searching';
+         this._chip.active = searching;
+         if (!searching) return;
+         const p = this._visit.progressText();
+         const found = this._t(p.key, ...p.args);
+         const s = this._visit.state;
+-        const left = s.targetIds.filter((id) => !s.foundIds.includes(id)).map(nameOf);
++        const left = s.targetIds.filter((id) => !s.foundIds.includes(id)).map((id) => this._entryOf(id, nameOf, placeOf));
+         this._rawProgress = left.length > 0 ? `${found}　${this._t(this._config.i18n.targets, left.join('、'))}` : found;
+         this._applyChip();
+     }
+ 
++    /** 未找到者的一項：「名字（地點）」；翻譯鍵 life.street_first.target_where 缺時用繁中後備字 */
++    private _entryOf(id: string, nameOf: (id: string) => string, placeOf?: (id: string) => string): string {
++        const name = nameOf(id);
++        if (!placeOf) return name;
++        const where = placeOf(id);
++        const text = this._t(TARGET_WHERE_KEY, name, where);
++        return text && text !== TARGET_WHERE_KEY ? text : `${name}（${where}）`;
++    }
++
+     /** 店名牌在畫面上的框變了（鏡頭平移）：任務條跟著避開 */
+     public setPlateRects(plates: readonly ChipRect[]): void {
+         this._plates = plates.slice();
+diff --git "a/docs/\351\201\212\346\210\262\350\246\217\346\240\274\346\226\207\344\273\266/\347\263\273\347\265\261\350\246\217\346\240\274\346\233\270/Q\347\211\210\347\244\276\346\234\203\347\270\275\350\246\217\346\240\274\346\233\270.md" "b/docs/\351\201\212\346\210\262\350\246\217\346\240\274\346\226\207\344\273\266/\347\263\273\347\265\261\350\246\217\346\240\274\346\233\270/Q\347\211\210\347\244\276\346\234\203\347\270\275\350\246\217\346\240\274\346\233\270.md"
+index d82432f08..a1d9f58a0 100644
+--- "a/docs/\351\201\212\346\210\262\350\246\217\346\240\274\346\226\207\344\273\266/\347\263\273\347\265\261\350\246\217\346\240\274\346\233\270/Q\347\211\210\347\244\276\346\234\203\347\270\275\350\246\217\346\240\274\346\233\270.md"
++++ "b/docs/\351\201\212\346\210\262\350\246\217\346\240\274\346\226\207\344\273\266/\347\263\273\347\265\261\350\246\217\346\240\274\346\233\270/Q\347\211\210\347\244\276\346\234\203\347\270\275\350\246\217\346\240\274\346\233\270.md"
+@@ -308,7 +308,7 @@ v2 圖上可辨認的店面（照 v2 的密度與招牌）：客棧、酒館、
+ |---|---|---|
+ | 未開放 | 預設 | `isStreetOpen` 除「教學已播」外的條件（第一場戰鬥完成、季數 ≥ `openSeasonMin`）成立才進下一階段 |
+ | 帶路 | 條件成立且有家臣 | 由一位家臣帶主角逛一次，沿 `escort.stops`（預設酒樓、茶館、鐵匠鋪三站）走，每站 `secondsPerStop` 秒；演出只做簡單位移，不做逐幀；走完才算大街開放（`tutorialDone`） |
+-| 尋找中 | 帶路走完 | 開始小目標「找到 3 位家臣」，找到＝在大街看到他並看清他在做什麼（走 5.2 情報等級的看得到規則）；右上顯示「已找到 n/3」 |
++| 尋找中 | 帶路走完 | 開始小目標「找到 3 位家臣」，街上或店裡認出本人都算一次、同一人不重複，畫面顯示還差幾人與可能地點 |
+ | 完成 | 找滿目標 | 出完成提示、發獎勵、解鎖送禮 |
+ 
+ **帶路家臣怎麼挑**：只從我方家臣挑，取**與主角親密度最高**者；同分取 id 字典序小者（結果固定可重現）；沒有任何家臣時不開始（等有家臣再觸發）。
+diff --git a/i18n-requests/PROG-first-visit-count.json b/i18n-requests/PROG-first-visit-count.json
+new file mode 100644
+index 000000000..76f039328
+--- /dev/null
++++ b/i18n-requests/PROG-first-visit-count.json
+@@ -0,0 +1,19 @@
++{
++  "task": "PROG-first-visit-count",
++  "requests": [
++    {
++      "key": "life.street_first.where_street",
++      "zhTW": "大街上",
++      "screen": "life_street_first",
++      "maxWidth": 6,
++      "note": "首訪找人進度小標：未找到者目前不在店裡（在大街上、或拿不到地點）時顯示的地點"
++    },
++    {
++      "key": "life.street_first.target_where",
++      "zhTW": "{0}（{1}）",
++      "screen": "life_street_first",
++      "maxWidth": 16,
++      "note": "首訪找人進度小標：未找到者一項，{0}＝武將名，{1}＝可能地點（店名或大街上）；括號樣式照各語習慣"
++    }
++  ]
++}
+diff --git a/i18n-requests/PROG-first-visit-count.translations.json b/i18n-requests/PROG-first-visit-count.translations.json
+new file mode 100644
+index 000000000..9ff920d29
+--- /dev/null
++++ b/i18n-requests/PROG-first-visit-count.translations.json
+@@ -0,0 +1,18 @@
++{
++  "task": "PROG-first-visit-count",
++  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-first-visit-count.json. Keys must match requests; zhTW stays in the request file.",
++  "translations": {
++    "zh-CN": {
++      "life.street_first.where_street": "大街上",
++      "life.street_first.target_where": "{0}（{1}）"
++    },
++    "en": {
++      "life.street_first.where_street": "On the street",
++      "life.street_first.target_where": "{0} ({1})"
++    },
++    "ja": {
++      "life.street_first.where_street": "大通り",
++      "life.street_first.target_where": "{0}（{1}）"
++    }
++  }
++}
+diff --git a/tests/LifeFirstVisitCount.test.ts b/tests/LifeFirstVisitCount.test.ts
+new file mode 100644
+index 000000000..fe6865324
+--- /dev/null
++++ b/tests/LifeFirstVisitCount.test.ts
+@@ -0,0 +1,159 @@
++/**
++ * LifeFirstVisitCount.test.ts — 首訪找人：街上或店裡認出本人都算一次、同一人不重複；HUD 顯示還差幾人與可能地點（原型呼叫，假 this）
++ * 鎖住：街上點到目標算找到；店內點到目標也算、且仍開狀態卡；非目標不算；重點不重複；全部找到才完成；地點拿不到顯示「大街上」。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { LifeProtoScene } from '../assets/scripts/ui/life/cocos/LifeProtoScene';
++import { StreetFirstVisit } from '../assets/scripts/ui/life/StreetFirstVisit';
++import { resetStreetFirstVisitMemory } from '../assets/scripts/ui/life/StreetEntry';
++import { Node } from 'cc';
++
++type Fake = Record<string, any>;
++
++const actor = (id: string) => ({ id, view: { root: { active: true } }, walker: { x: 0, y: 0 } });
++
++const searchingVisit = (foundIds: string[] = []): StreetFirstVisit => new StreetFirstVisit(undefined, {
++    phase: 'searching', guideId: 'g', targetIds: ['t1', 't2', 't3'], foundIds,
++});
++
++/** 假的場景 this：街上與店內的點人路徑都只記錄呼叫 */
++function fakeScene(visit: StreetFirstVisit, shop: boolean): { self: Fake; calls: string[] } {
++    const calls: string[] = [];
++    const self: Fake = Object.create(LifeProtoScene.prototype);
++    self.opts = { visit };
++    self.cfg = { names: {}, venues: ['shop_a'] };
++    self.t = (k: string) => k;
++    self.tr = (k: string, fallback: string) => fallback;
++    self.nameOf = (id: string) => id;
++    self.candidateOf = () => null;
++    self.hud = {
++        showLine: (s: string) => { calls.push(`line:${s}`); },
++        refresh: () => { calls.push('hud:refresh'); },
++        showComplete: () => { calls.push('hud:complete'); },
++    };
++    self.actors = [actor('t1'), actor('t2'), actor('t3'), actor('x')];
++    self.isShopInterior = () => shop;
++    self.flashActor = () => { calls.push('flash'); };
++    self.greetActor = (a: { id: string }) => { calls.push(`greet:${a.id}`); };
++    self.openRing = (a: { id: string }) => { calls.push(`ring:${a.id}`); return false; };
++    self.showStoryWhy = () => undefined;
++    self.social = null;
++    self.firstGuide = null;
++    self.streetActs = { stopActor: () => undefined };
++    self.onVisitCompleted = () => { calls.push('done'); };
++    self.venueFigures = { hush: () => undefined };
++    self.venueCardHost = () => ({ open: (id: string) => { calls.push(`card:${id}`); } });
++    self.practiceSceneId = shop ? 'shop_a' : 'mkt_street';
++    return { self, calls };
++}
++
++const proto = LifeProtoScene.prototype as unknown as Fake;
++const streetTap = (self: Fake, id: string) => proto.onPersonTapped.call(self, self.actors.find((a: { id: string }) => a.id === id));
++const shopTap = (self: Fake, id: string) => proto.onVenueFigureTap.call(self, id);
++const count = (calls: string[], prefix: string) => calls.filter((c) => c.startsWith(prefix)).length;
++
++export function createLifeFirstVisitCountSuite(): TestSuite {
++    const suite = new TestSuite('LifeFirstVisitCount (首訪找人：街上或店裡認出都算一次；HUD 顯示還差幾人與地點)');
++
++    suite.test('街上點到目標：算找到一次，同一人再點不重複', () => {
++        resetStreetFirstVisitMemory();
++        const visit = searchingVisit();
++        const { self, calls } = fakeScene(visit, false);
++        streetTap(self, 't1');
++        assert.equals(true, visit.state.foundIds.includes('t1'));
++        assert.equals(1, count(calls, 'flash'), '街上找到要閃一下');
++        assert.equals(0, count(calls, 'ring:'), '未找到的目標仍不開選單');
++        streetTap(self, 't1');
++        assert.equals(1, visit.state.foundIds.length, '同一人只算一次');
++        assert.equals(1, count(calls, 'flash'), '已找到者不再閃');
++    });
++
++    suite.test('店內點到目標：算找到，且仍開狀態卡（不吞掉）、不閃街上的位置', () => {
++        resetStreetFirstVisitMemory();
++        const visit = searchingVisit();
++        const { self, calls } = fakeScene(visit, true);
++        shopTap(self, 't2');
++        assert.equals(true, visit.state.foundIds.includes('t2'), '店內點到目標要算找到');
++        assert.equals(1, count(calls, 'card:t2'), '店內點人仍要開狀態卡');
++        assert.equals(0, count(calls, 'flash'), '店內不閃街上位置');
++    });
++
++    suite.test('店內點到非目標：不算找到，照舊開狀態卡', () => {
++        resetStreetFirstVisitMemory();
++        const visit = searchingVisit();
++        const { self, calls } = fakeScene(visit, true);
++        shopTap(self, 'x');
++        assert.equals(0, visit.state.foundIds.length);
++        assert.equals(1, count(calls, 'card:x'));
++    });
++
++    suite.test('街上找到後到店裡再點同一人：不重複計數', () => {
++        resetStreetFirstVisitMemory();
++        const visit = searchingVisit();
++        const { self } = fakeScene(visit, true);
++        streetTap(self, 't3');
++        shopTap(self, 't3');
++        assert.equals(1, visit.state.foundIds.filter((id) => id === 't3').length);
++    });
++
++    suite.test('三人都在街上與店裡各找到：完成一次，且會刷新 HUD', () => {
++        resetStreetFirstVisitMemory();
++        const visit = searchingVisit();
++        const { self, calls } = fakeScene(visit, false);
++        streetTap(self, 't1');
++        shopTap(self, 't2');
++        streetTap(self, 't3');
++        assert.equals(3, visit.state.foundIds.length);
++        assert.equals(1, count(calls, 'done'), '完成獎勵流程只跑一次');
++        assert.equals(true, count(calls, 'hud:refresh') >= 3, '每次找到都要刷新 HUD');
++    });
++
++    suite.test('HUD 地點：在店裡取店名；在大街上或拿不到就顯示「大街上」翻譯鍵的後備字', () => {
++        const visit = searchingVisit();
++        const { self } = fakeScene(visit, false);
++        self.venueChoiceOf = (id: string) => (id === 't1' ? 'shop_a' : id === 't2' ? 'mkt_street' : undefined);
++        self.shopNameOf = (venue: string) => `店:${venue}`;
++        self.actors = [actor('t1'), actor('t2'), actor('t3')];
++        self.actors[2].sceneId = 'mkt_street';
++        assert.equals('店:shop_a', proto.firstVisitPlaceOf.call(self, 't1'));
++        assert.equals('大街上', proto.firstVisitPlaceOf.call(self, 't2'));
++        assert.equals('大街上', proto.firstVisitPlaceOf.call(self, 't3'));
++    });
++
++    suite.test('HUD 地點：只給人名與地點，不出現內部場景代號', () => {
++        const visit = searchingVisit();
++        const { self } = fakeScene(visit, false);
++        self.venueChoiceOf = () => 'mkt_street';
++        const text: string = proto.firstVisitPlaceOf.call(self, 't1');
++        assert.equals(false, /_|mkt|shop/.test(text), '不可顯示內部代號');
++    });
++
++    suite.test('HUD 刷新：有 hud 才刷新，傳入名字與地點函式', () => {
++        const visit = searchingVisit();
++        const { self } = fakeScene(visit, false);
++        let arg: unknown[] = [];
++        self.hud.refresh = (...a: unknown[]) => { arg = a; };
++        self.venueChoiceOf = () => 'mkt_street';
++        proto.refreshFirstVisitHud.call(self);
++        assert.equals(2, arg.length, 'refresh 要收到名字與地點兩個函式');
++        assert.equals('大街上', (arg[1] as (id: string) => string)('t1'));
++    });
++
++    suite.test('HUD 版面：直橫屏的進度小標都收在畫面上方 21% 之內（數字見測試輸出）', () => {
++        const mod = require('../assets/scripts/ui/life/LifeStreetFigure') as typeof import('../assets/scripts/ui/life/LifeStreetFigure');
++        const text = '已找到 0/3　要找：甲子長名字（茶館）、乙二字（大街上）、丙字名字長（藥鋪）';
++        for (const [w, h] of [[750, 1334], [1334, 750]]) {
++            const L = mod.progressChipLayout(text, w, h);
++            assert.equals(true, L.fits, `${w}x${h} 小標超出 21%`);
++        }
++    });
++
++    suite.test('店內 HUD 刷新：onSwitched 與時段換算後會刷新', () => {
++        const src = require('fs').readFileSync(require('path').resolve(__dirname, '../assets/scripts/ui/life/cocos/LifeProtoScene.ts'), 'utf8') as string;
++        const n = (src.match(/this\.refreshFirstVisitHud\(\)/g) ?? []).length;
++        assert.equals(true, n >= 5, `刷新呼叫點太少：${n}`);
++    });
++
++    void Node;
++    return suite;
++}
