@@ -40,6 +40,8 @@ export interface MarriageProposalPopupDeps {
     };
     translate?: (key: string, fallback: string) => string;
     grantGold: (amount: number) => void;
+    /** 按應允被未成年擋下時的一句說明（大廳接 toast） */
+    announce?: (text: string) => void;
 }
 
 const SPOUSE_FULL_TEXT = '配偶名額已滿，只能婉拒。';
@@ -67,11 +69,16 @@ export class MarriageProposalPopupController {
     async respond(accept: boolean): Promise<boolean> {
         const proposal = this._deps.session.marriageProposal;
         if (!proposal) return false;
+        // 應允被擋（當家未成年）：按鈕要有回應，說一句；只看應允，婉拒不講
+        const minorBlocked = accept && this._deps.session.isAdultHousehold?.() === false;
         const result = await this._deps.session.respondMarriageProposal(accept, this._deps.grantGold);
         if (result.ok) {
             this._notice = accept
                 ? this._t('ui.marriage.notice.accept', '{0} 入我門下，收下聘禮黃金 {1}。', proposal.suitor.name, String(proposal.giftGold))
                 : this._t('ui.marriage.notice.decline', '已婉拒{0}氏的提親。', proposal.family);
+        } else if (minorBlocked) {
+            const household = this._deps.session.householdMarriageNotice?.() ?? { key: HOUSEHOLD_MINOR_KEY, text: HOUSEHOLD_MINOR_TEXT };
+            this._deps.announce?.(this._t(household.key, household.text));
         }
         return result.ok;
     }

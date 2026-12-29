@@ -9031,6 +9031,7 @@ export class LobbyScene extends Component {
             translate: (key, fallback) => { const v = services().i18n.t(key); return v && v !== key ? v : fallback; },
             session: services().session,
             grantGold: (amount) => { gacha.grantCurrency('gold', amount); },
+            announce: (text) => this._showToast(text),
         });
         this._marriageProposal = controller;
         const respond = (accept: boolean): void => { void this._onClickMarriageProposal(accept); };
