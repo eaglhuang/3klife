@@ -5,9 +5,11 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
-import { UITransform, Widget } from 'cc';
+import { ResolutionPolicy, UITransform, Widget } from 'cc';
 import { assert, TestSuite } from './TestRunner';
 import { applyInterruptCardFit, interruptCardFit } from '../assets/scripts/ui/core/AcademyInterruptFit';
+import { pickResolutionPolicy } from '../assets/scripts/ui/core/AdaptiveResolution';
+import { LANDSCAPE_DESIGN } from '../assets/scripts/ui/core/OrientationCore';
 
 const LAYOUT_DIR = path.join(__dirname, '..', 'assets', 'resources', 'ui-spec', 'layouts');
 const LANDSCAPE_JSON = path.join(LAYOUT_DIR, 'academy-interrupt-main.json');
@@ -122,6 +124,58 @@ function weakCapView(): Parameters<typeof interruptCardFit>[0] {
     } as never;
 }
 
+interface Rect { x: number; y: number; w: number; h: number }
+
+/** 可見設計範圍（設計單位、原點左下）：沿用 OrientationManager.applyDesign 的同一條策略 pickResolutionPolicy，不寫死 1920×1080 */
+function visibleDesignRange(frameW: number, frameH: number): Rect & { policy: number } {
+    const d = LANDSCAPE_DESIGN;
+    const policy = pickResolutionPolicy(frameW, frameH, d.width, d.height);
+    if (policy === ResolutionPolicy.FIXED_WIDTH) return { x: 0, y: 0, w: d.width, h: (d.width * frameH) / frameW, policy };
+    return { x: 0, y: 0, w: (d.height * frameW) / frameH, h: d.height, policy };
+}
+
+/** 依節點 Widget 旗標把子框算到父框裡（只實作本版面用到的：左右／上下拉伸、單邊對齊、置中） */
+function place(node: FakeNode, parent: Rect): Rect {
+    const wg = node.widget;
+    let x = parent.x;
+    let y = parent.y;
+    let w = node.ui.width;
+    let h = node.ui.height;
+    if (wg) {
+        if (wg.isAlignLeft && wg.isAlignRight) { x = parent.x + wg.left; w = parent.w - wg.left - wg.right; }
+        else if (wg.isAlignLeft) x = parent.x + wg.left;
+        else if (wg.isAlignRight) x = parent.x + parent.w - wg.right - w;
+        else if (wg.isAlignHorizontalCenter) x = parent.x + (parent.w - w) / 2;
+        if (wg.isAlignBottom && wg.isAlignTop) { y = parent.y + wg.bottom; h = parent.h - wg.bottom - wg.top; }
+        else if (wg.isAlignBottom) y = parent.y + wg.bottom;
+        else if (wg.isAlignTop) y = parent.y + parent.h - wg.top - h;
+        else if (wg.isAlignVerticalCenter) y = parent.y + (parent.h - h) / 2;
+    }
+    return { x, y, w, h };
+}
+
+function inside(r: Rect, outer: Rect): boolean {
+    return r.x >= outer.x && r.y >= outer.y && r.x + r.w <= outer.x + outer.w && r.y + r.h <= outer.y + outer.h;
+}
+
+function fmtRect(r: Rect): string {
+    return `[x ${r.x.toFixed(1)}~${(r.x + r.w).toFixed(1)}, y ${r.y.toFixed(1)}~${(r.y + r.h).toFixed(1)}]`;
+}
+
+/** 五個橫屏尺寸；expect 為手算的可見設計範圍（對照用，實際值由 visibleDesignRange 推算） */
+const LANDSCAPE_SIZES: ReadonlyArray<{ w: number; h: number; expect: { w: number; h: number } }> = [
+    { w: 1280, h: 720, expect: { w: 1920, h: 1080 } },
+    { w: 1440, h: 900, expect: { w: 1920, h: 1200 } },
+    { w: 1920, h: 1080, expect: { w: 1920, h: 1080 } },
+    { w: 844, h: 390, expect: { w: (1080 * 844) / 390, h: 1080 } },
+    { w: 1180, h: 820, expect: { w: 1920, h: (1920 * 820) / 1180 } },
+];
+
+const CONTENTS: ReadonlyArray<{ name: string; view: () => Parameters<typeof interruptCardFit>[0] }> = [
+    { name: '期中三選項長文', view: midTermView },
+    { name: '弱冠禮', view: weakCapView },
+];
+
 export function createAcademyInterruptLandscapeFitSuite(): TestSuite {
     const suite = new TestSuite('AcademyInterruptLandscapeFit（橫式打斷彈窗不被直式重排）');
 
@@ -159,6 +213,34 @@ export function createAcademyInterruptLandscapeFitSuite(): TestSuite {
         assert.equals(fit.strokeHeight, stroke.ui.height);
         assert.equals(fit.rows.AcademyInterruptConfirm.top, confirm.widget!.top);
         assert.equals(1, stroke.scale);
+    });
+
+    // ---- 五種橫屏尺寸 × 兩種內容：確認鈕必須完整落在可見設計範圍內 ----
+
+    LANDSCAPE_SIZES.forEach((size) => {
+        CONTENTS.forEach((content) => {
+            suite.test(`橫屏 ${size.w}×${size.h}＋${content.name}：確認鈕與 Stroke 完整在可見範圍內`, () => {
+                const range = visibleDesignRange(size.w, size.h);
+                const host = loadHost(LANDSCAPE_JSON);
+                applyInterruptCardFit(host as never, content.view());
+                const canvas: Rect = { x: 0, y: 0, w: range.w, h: range.h };
+                const root = place(host, canvas);
+                const stroke = place(pick(host, 'AcademyInterruptStroke'), root);
+                const card = place(pick(host, 'AcademyInterruptCard'), stroke);
+                const confirm = place(pick(host, 'AcademyInterruptConfirm'), card);
+                const info = `視窗 ${size.w}×${size.h} 可見 ${fmtRect({ x: 0, y: 0, w: range.w, h: range.h })} Stroke ${fmtRect(stroke)} 確認鈕 ${fmtRect(confirm)}`;
+                assert.isTrue(inside(confirm, canvas), `確認鈕超出可見範圍：${info}`);
+                assert.isTrue(inside(stroke, canvas), `Stroke 超出可見範圍：${info}`);
+            });
+        });
+    });
+
+    suite.test('可見範圍依視窗比推算（不寫死 1920×1080）：1440×900 高為 1200，手機與平板依高或寬定尺寸', () => {
+        LANDSCAPE_SIZES.forEach((size) => {
+            const range = visibleDesignRange(size.w, size.h);
+            assert.inRange(range.w, size.expect.w - 0.5, size.expect.w + 0.5, `${size.w}×${size.h} 可見寬`);
+            assert.inRange(range.h, size.expect.h - 0.5, size.expect.h + 0.5, `${size.w}×${size.h} 可見高`);
+        });
     });
 
     return suite;
