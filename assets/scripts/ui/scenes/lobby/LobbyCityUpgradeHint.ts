@@ -21,7 +21,7 @@ const HINTS: Partial<Record<CityUpgradeFailCode, CityUpgradeHintText>> = {
 /** 失敗結果要跳的原因文字；不該跳（成功、功能未開、已是都城、無代碼）回 null */
 export function cityUpgradeFailHint(result: CityUpgradeResult): CityUpgradeHintText | null {
     if (result.ok) return null;
-    if (!result.code) return null;
+    if (!('code' in result) || !result.code) return null;
     return HINTS[result.code] ?? null;
 }
 
