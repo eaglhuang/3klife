@@ -1,0 +1,264 @@
+{
+  "tool": "tools/auto-playtester/run.js",
+  "startedAt": "2026-12-29T00:07:35.544Z",
+  "url": "https://eaglhuang.github.io/3klife-play/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "deviceScaleFactor": 3,
+    "isMobile": true,
+    "hasTouch": true
+  },
+  "input": "touch",
+  "browser": "chrome.exe",
+  "platform": "win32",
+  "node": "v24.12.0",
+  "plannedBattles": 3,
+  "version": {
+    "raw": {
+      "id": "eea8d83ea"
+    },
+    "label": "{\"id\":\"eea8d83ea\"}"
+  },
+  "load": {
+    "bootToLoginSec": 11.7
+  },
+  "checkpoints": [
+    {
+      "run": 0,
+      "label": "標題畫面",
+      "kind": "page",
+      "scene": "LoginScene",
+      "atSec": 13.9,
+      "stepSec": 13,
+      "heapUsedMB": 48.5,
+      "heapTotalMB": 79.3,
+      "procMB": 799.2,
+      "procCount": 11,
+      "nodes": 9,
+      "newErrors": 0,
+      "reloadsTotal": 0,
+      "screenshot": "shots/01-標題畫面.jpg"
+    },
+    {
+      "run": 0,
+      "label": "停在：標題→大廳",
+      "kind": "stuck",
+      "scene": "LoginScene",
+      "atSec": 90,
+      "stepSec": 76.1,
+      "heapUsedMB": 55.8,
+      "heapTotalMB": 70.8,
+      "procMB": 814.8,
+      "procCount": 11,
+      "nodes": 52,
+      "newErrors": 0,
+      "reloadsTotal": 0,
+      "screenshot": "shots/02-停在_標題_大廳.jpg"
+    }
+  ],
+  "battles": [],
+  "errors": [],
+  "reloads": [],
+  "crashes": [],
+  "outcome": "stuck",
+  "stoppedAt": {
+    "run": 0,
+    "step": "標題→大廳",
+    "reason": "標題：等進大廳：超過 60 秒沒有進展（場景 LoginScene；可按按鈕 TitleScreenHost、TitleScreen_div_10、TitleScreen_div_16、TitleScreen_div_19）",
+    "lastButtons": [
+      "TitleScreenHost",
+      "TitleScreen_div_10",
+      "TitleScreen_div_16",
+      "TitleScreen_div_19"
+    ],
+    "sceneNodes": [
+      "LoginScene",
+      "Main Light",
+      "Main Camera",
+      "Canvas",
+      "Camera",
+      "Background",
+      "TitleScreenHost",
+      "TitleScreen",
+      "TitleScreen_body",
+      "skinLayer_TitleScreen_div_1",
+      "__bgLayer_1",
+      "__bgLayer_0",
+      "skinLayer_TitleScreen_div_2",
+      "skinLayer_TitleScreen_div_3_TitleScreen_img_1",
+      "skinLayer_TitleScreen_div_3_TitleScreen_img_2",
+      "skinLayer_TitleScreen_div_4",
+      "TitleScreen_div_5",
+      "skinLayer_TitleScreen_div_8",
+      "TitleScreen_div_6",
+      "skinLayer_TitleScreen_span_3_CssShadow",
+      "TitleScreen_span_1",
+      "TitleScreen_span_3",
+      "TitleScreen_span_4",
+      "TitleScreen_div_7",
+      "TitleScreen_span_6",
+      "TitleScreen_div_9",
+      "TitleScreen_div_10",
+      "TitleScreen_span_8",
+      "TitleScreen_div_11",
+      "TitleScreen_div_12",
+      "TitleScreen_div_16",
+      "TitleScreen_div_17",
+      "TitleScreen_span_10",
+      "TitleScreen_div_18",
+      "TitleScreen_div_19",
+      "TitleScreen_div_20",
+      "TitleScreen_span_11",
+      "TitleScreen_div_21",
+      "TitleScreen_div_22",
+      "TitleScreen_div_23",
+      "TitleScreen_div_24",
+      "TitleScreen_div_25",
+      "TitleScreen_span_12",
+      "TitleScreen_div_26"
+    ],
+    "diag": {
+      "BtnAuto": {
+        "found": false
+      },
+      "TallyCard1": {
+        "found": false
+      },
+      "DeployLaneHint": {
+        "found": false
+      },
+      "EndTurnBtn": {
+        "found": false
+      }
+    },
+    "lastShot": "shots/02-停在_標題_大廳.jpg"
+  },
+  "note": "電腦上的 Chrome 模擬手機畫面；記憶體上限與真的 iPhone Safari 不同，只用來看趨勢與版本比較。",
+  "finishedAt": "2026-12-29T00:09:07.272Z",
+  "totalSec": 91.7,
+  "summary": {
+    "battlesPlanned": 3,
+    "battlesDone": 0,
+    "heapPeakMB": 55.8,
+    "procPeakMB": 814.8,
+    "heapFirstLobbyMB": null,
+    "heapLastLobbyMB": null,
+    "heapGrowthMB": null,
+    "procFirstLobbyMB": null,
+    "procLastLobbyMB": null,
+    "procGrowthMB": null,
+    "bootToLoginSec": 11.7,
+    "avgBattleSec": null,
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "requestFailed": 0,
+    "knownEnvErrors": 0,
+    "reloads": 0,
+    "crashes": 0,
+    "outcome": "stuck"
+  },
+  "comparison": {
+    "prevFile": "tools/auto-playtester/runs/_id_ae06a0145_-2026-12-27_20-42-30/report.json",
+    "prevVersion": "{\"id\":\"ae06a0145\"}",
+    "prevStartedAt": "2026-12-27T20:42:30.972Z",
+    "rows": [
+      {
+        "key": "battlesDone",
+        "label": "打完場數",
+        "prev": 3,
+        "cur": 0,
+        "delta": -3,
+        "worse": true
+      },
+      {
+        "key": "reloads",
+        "label": "自己重新載入",
+        "prev": 0,
+        "cur": 0,
+        "delta": 0,
+        "worse": false
+      },
+      {
+        "key": "crashes",
+        "label": "分頁崩潰",
+        "prev": 0,
+        "cur": 0,
+        "delta": 0,
+        "worse": false
+      },
+      {
+        "key": "pageErrors",
+        "label": "未捕捉例外",
+        "prev": 0,
+        "cur": 0,
+        "delta": 0,
+        "worse": false
+      },
+      {
+        "key": "consoleErrors",
+        "label": "主控台錯誤",
+        "prev": 0,
+        "cur": 0,
+        "delta": 0,
+        "worse": false
+      },
+      {
+        "key": "heapPeakMB",
+        "label": "JS 記憶體高峰 MB",
+        "prev": 182.9,
+        "cur": 55.8,
+        "delta": -127.1,
+        "worse": false
+      },
+      {
+        "key": "heapGrowthMB",
+        "label": "JS 記憶體三場累積 MB",
+        "prev": -28.3,
+        "cur": null,
+        "delta": null,
+        "worse": false
+      },
+      {
+        "key": "procPeakMB",
+        "label": "瀏覽器程序記憶體高峰 MB",
+        "prev": 2105.2,
+        "cur": 814.8,
+        "delta": -1290.4,
+        "worse": false
+      },
+      {
+        "key": "procGrowthMB",
+        "label": "瀏覽器程序三場累積 MB",
+        "prev": 245.6,
+        "cur": null,
+        "delta": null,
+        "worse": false
+      },
+      {
+        "key": "bootToLoginSec",
+        "label": "開機到標題秒數",
+        "prev": 11.2,
+        "cur": 11.7,
+        "delta": 0.5,
+        "worse": false
+      },
+      {
+        "key": "loginToLobbySec",
+        "label": "標題到大廳秒數",
+        "prev": 3.5,
+        "cur": null,
+        "delta": null,
+        "worse": false
+      },
+      {
+        "key": "avgBattleSec",
+        "label": "平均每場秒數",
+        "prev": 96.1,
+        "cur": null,
+        "delta": null,
+        "worse": false
+      }
+    ]
+  }
+}
