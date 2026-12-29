@@ -7,11 +7,15 @@
 #   LONG_SAVES  既有真實存檔目錄（可省略；未提供則略過該組）
 #   UB_SAVES    既有真實存檔目錄（可省略）
 #   WORK        產物目錄（預設 倉庫的上一層/cloud-sim-work；不進版控）
+#   CASE        情境（可用第二參數或環境變數）；未設＝現行行為；cityTribute＝只開 cityTribute 單開（V66_ONLY），總表尾端檢查 info.cityTributeOn
 set -u
 U=$(cd "$(dirname "$0")" && pwd)
 REPO=${REPO:-$(git -C "$U" rev-parse --show-toplevel)}; OLD=${OLD:-d485a21e5e}
 GEN=${GEN:-$U/samples}; WORK=${WORK:-$(dirname "$REPO")/cloud-sim-work}
-[ -n "${1:-}" ] || { echo "用法: accept.sh <SHA|工作樹路徑>"; exit 2; }
+[ -n "${1:-}" ] || { echo "用法: accept.sh <SHA|工作樹路徑> [CASE]"; exit 2; }
+CASE=${CASE:-${2:-}}
+case "$CASE" in ""|cityTribute) ;; *) echo "未知情境 CASE=$CASE（只支援 cityTribute）"; exit 2 ;; esac
+[ "$CASE" = cityTribute ] && export V66_ONLY=cityTribute
 XP_PRODUCER=${XP_PRODUCER:-559b4b5f87b259311893d02d81a6126ee9d3a983}  # 換局樣本的產生基底（固定 r42，兩個被測基底共用同一份樣本）
 SKIPPED=()
 regen_xp() { # 缺 $GEN/xp 換局樣本時，於 XP_PRODUCER 工作樹重產；成功回 0
@@ -26,6 +30,23 @@ regen_xp() { # 缺 $GEN/xp 換局樣本時，於 XP_PRODUCER 工作樹重產；�
   done
   git -C "$REPO" worktree remove --force "$PW" 2>/dev/null
   [ $rc = 0 ] && [ -f "$GEN/xp/xp-A.json" ] && [ -f "$GEN/xp/xp-B.json" ] || return 1
+}
+regen_samples() { # 缺 $GEN/<版本>/Y3S1.json 或 Y10S1.json 時，於該版工作樹以 gen-samples.ts 重產；失敗者記入 SKIPPED（結束碼 2）
+  local vt ver tag PW PSHA ok rc=0
+  for vt in "131458dc39 g131" "d485a21e5e gold"; do set -- $vt; ver=$1; tag=$2
+    [ -s "$GEN/$ver/Y3S1.json" ] && [ -s "$GEN/$ver/Y10S1.json" ] && continue
+    echo "缺 $GEN/$ver 的 Y3S1／Y10S1，於 $ver 自動重產（$tag）" >&2
+    PW="$TMP/gen-$ver"; PSHA=$(resolve "$ver") || PSHA=
+    [ -n "$PSHA" ] || { echo "重產失敗：找不到版本 $ver" >&2; SKIPPED+=("樣本 $tag-Y3S1／$tag-Y10S1（重產失敗：找不到 $ver）"); rc=1; continue; }
+    git -C "$REPO" worktree add --detach -q "$PW" "$PSHA" || { echo "重產失敗：無法建立 ${PSHA:0:10} 工作樹" >&2; SKIPPED+=("樣本 $tag-Y3S1／$tag-Y10S1（重產失敗：工作樹）"); rc=1; continue; }
+    ok=1; cp -al "$REPO/node_modules" "$PW/node_modules" && cp "$U/gen-samples.ts" "$PW/tests/zzGen.ts" || ok=0
+    if [ $ok = 1 ]; then mkdir -p "$GEN/$ver"
+      (cd "$PW" && SAMPLE_OUT="$GEN/$ver" SAMPLE_TAG="$ver" timeout 900 node -r "$U/tscache.js" -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js tests/zzGen.ts --seed=1 --seasons=36 --mode=active --port=core/api/localserver/GachaWalletPort) >>"$WORK/gensamples.log" 2>&1 || ok=0
+    fi
+    git -C "$REPO" worktree remove --force "$PW" 2>/dev/null
+    [ $ok = 1 ] && [ -s "$GEN/$ver/Y3S1.json" ] && [ -s "$GEN/$ver/Y10S1.json" ] || { echo "重產失敗：$tag（記錄見 $WORK/gensamples.log）" >&2; SKIPPED+=("樣本 $tag-Y3S1／$tag-Y10S1（重產失敗）"); rc=1; }
+  done
+  return $rc
 }
 T0=$(date +%s); mkdir -p "$WORK/jscache" "$WORK/runs"
 export JSCACHE_DIR="$WORK/jscache/"
@@ -58,6 +79,7 @@ OLDSHA=$(resolve "$OLD") || { echo "找不到舊版 $OLD，① 與 ④ 無法比
 if [ -n "$OLDSHA" ]; then OWT=$TMP/old; mkwt "$OLDSHA" "$OWT" || { echo "舊版 worktree 失敗"; OWT=; }; fi
 echo "目標 $NAME 舊版代理 ${OLDSHA:0:10}"
 regen_xp || SKIPPED+=("xp-A／xp-B（換局樣本缺且重產失敗）")
+regen_samples  # 缺的 g131／gold Y3S1、Y10S1 先重產（失敗已自行記入 SKIPPED）
 # ---- 語料：只用既有真實產物（不造假）；來源與年份記在 corpus.json ----
 python3 -I - "$RUN/corpus" "$RUN/corpus.json" "${LONG_SAVES:-/nonexistent}" "${UB_SAVES:-/nonexistent}" "$GEN" <<'PY'
 import json, shutil, sys, os
@@ -115,6 +137,26 @@ python3 -I "$U/analyze.py" "$RUN" "$WT" "${OWT:--}" > "$RUN/summary.md"; RC=$?
 if [ ${#SKIPPED[@]} -gt 0 ]; then # 有項目沒跑：總表列明，結束碼一律 2（不因綠燈而過關）
   { echo; echo "## 未執行項目（略過＝失敗）"; for s in "${SKIPPED[@]}"; do echo "- $s"; done; } >> "$RUN/summary.md"
   RC=2
+fi
+if [ "$CASE" = cityTribute ]; then # 情境檢查：每份 *-load.json 的 info.cityTributeOn 必須為 true；否則紅項（結束碼 1）
+  CT_OUT=$(python3 -I - "$RUN" <<'PY'
+import json, glob, sys, os
+fs = sorted(glob.glob(os.path.join(sys.argv[1], '*-load.json')))
+lines = ['', '## 情境：cityTribute 單開（V66_ONLY=cityTribute，其餘 v66 開關預設）', f'- 讀入 *-load.json：{len(fs)} 份']
+bad = False
+if not fs: lines.append('- 紅：沒真的打開 cityTribute（無 *-load.json 可查）'); bad = True
+for f in fs:
+    try: on = json.load(open(f)).get('info', {}).get('cityTributeOn') is True
+    except Exception: on = False
+    if not on:
+        lines.append(f"- 紅：{os.path.basename(f)[:-len('-load.json')]} 沒真的打開 cityTribute（info.cityTributeOn 不為 true）"); bad = True
+if not bad: lines.append(f'- 綠：{len(fs)} 份 info.cityTributeOn 皆為 true')
+print('\n'.join(lines))
+sys.exit(1 if bad else 0)
+PY
+  ); CT_RC=$?
+  echo "$CT_OUT" >> "$RUN/summary.md"
+  [ $CT_RC = 0 ] || RC=1
 fi
 cat "$RUN/summary.md"
 echo; echo "耗時 $(( $(date +%s) - T0 )) 秒；結束碼 $RC（$([ $RC = 0 ] && echo 無紅項 || echo 有紅項或略過)）"

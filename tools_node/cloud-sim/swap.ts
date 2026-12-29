@@ -26,6 +26,14 @@ export async function run(mode: string, inF: string, outF: string): Promise<void
     console.log = () => {}; console.info = () => {}; console.debug = () => {}; console.warn = () => {};
     console.error = (...x: any[]) => { errors.push(`${x[0]} ${x[1]?.message ?? x[1] ?? ''}`.slice(0, 160)); };
     const data = (n: string): any => JSON.parse(readFileSync(join(__dirname, '../assets/resources', n + '.json'), 'utf8'));
+    // cityTribute 單開（V66_ONLY=cityTribute）：服務建立前蓋過預設，其餘 v66 開關不動。舊版無此模組時記 false 並留錯誤字串。
+    let cityTributeOn = false; let cityTributeErr = '';
+    try {
+        const { setV66Switch } = require('../assets/scripts/core/systems/V66Switches');
+        const { cityTributeFlagged } = require('../assets/scripts/core/systems/CityTribute');
+        if (process.env.V66_ONLY === 'cityTribute') setV66Switch('cityTribute', true);
+        cityTributeOn = cityTributeFlagged() === true;
+    } catch (e: any) { cityTributeErr = String(e?.message ?? e).slice(0, 160); }
     const { services } = require('../assets/scripts/core/managers/ServiceLoader');
     services().initialize();
     const s = services() as any;
@@ -46,6 +54,7 @@ export async function run(mode: string, inF: string, outF: string): Promise<void
         return ms;
     };
     const info: any = { t: `Y${session.gameTime.currentYear}S${session.gameTime.currentSeason}` };
+    info.cityTributeOn = cityTributeOn; if (cityTributeErr) info.cityTributeErr = cityTributeErr;
     const probe = async () => {
         const flags: any = { isReworkSave: session.isReworkSave(), isCivilianYear: session.isCivilianYear(), _firstYearRework: (session as any)._firstYearRework, seasonGateStageId: session.seasonGateStageId(), hasMetAmi: session.hasMetAmi() };
         const lead = leadOf();

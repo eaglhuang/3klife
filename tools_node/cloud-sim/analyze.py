@@ -36,6 +36,10 @@ def bad_list(d, n):
     return J(f) if ex(f) else None
 runfail, new_red, known, off_red, off_known = [], [], [], [], []
 bad_items = set()
+# cityDev 缺→有：只在 V66_ONLY=cityTribute 時放行（預期欄位，只在開關打開時寫入），仍列細節、不計紅
+CITY_OK = os.environ.get('V66_ONLY') == 'cityTribute'
+CITY_RX = re.compile(r'^\S+ (讀存|再讀存|記憶體快照) cityDev: "<缺>" -> ')
+city_ok = []
 for c in CORPUS:
     n = c['n']
     if not (ex(f'{RUN}/{n}-load.json') and ex(f'{RUN}/{n}-reload.json')):
@@ -51,7 +55,9 @@ for c in CORPUS:
     oldkeys = {key(x) for x in (ob or [])}
     if ob is None: new_red += [f'{n} 舊版未跑，無法比對：' + x for x in nb[:3]]
     else:
-        new_red += [x for x in nb if key(x) not in oldkeys]
+        cand = [x for x in nb if key(x) not in oldkeys]
+        city_ok += [x for x in cand if CITY_OK and CITY_RX.match(x)]
+        new_red += [x for x in cand if not (CITY_OK and CITY_RX.match(x))]
         known += [x for x in nb if key(x) in oldkeys]
     if any(x.startswith(n + ' ') for x in new_red): bad_items.add(n)
     o = J(f'{RUN}/{n}-off.json') if ex(f'{RUN}/{n}-off.json') else None
@@ -75,6 +81,7 @@ if runfail: det.append('執行失敗：' + ','.join(runfail))
 if new_red: det.append('相對舊版新增的違規：' + ' | '.join(new_red))
 if off_red: det.append('關閉自動存檔相對舊版新增寫入：' + ' | '.join(off_red))
 det.append(f'已知（舊版同樣有，不計紅）：違規 {len(known)} 筆，型 ' + '、'.join(sorted({re.sub(r"^\S+ \S+ ", "", key(x)) for x in known})[:8]))
+if city_ok: det.append(f'cityDev 缺→有（V66_ONLY=cityTribute 放行，不計紅）：{len(city_ok)} 筆，如 ' + ' | '.join(city_ok[:3]))
 if off_known: det.append(f'關閉自動存檔仍寫名冊／離線紀錄（舊版亦然）：{len(off_known)} 份，鍵 ls:ucuf.player-roster／ls:OFFLINE_ACTION_LOGS')
 det.append('既定改名（不計違規）：fu-shou→fu-tong、傅肜→傅彤（FuMergeMigration.ts:18-19）')
 add('①舊存檔讀入', st, f'{tot - len(bad_items) - len(runfail)}/{tot} 份相對舊版無新增違規；關閉自動存檔相對舊版無新增寫入', '；'.join(det) + f'。樣本：{", ".join(cover)}。來源：{src_note}。查不到：v48、v49（倉庫無對應提交）。')
@@ -112,7 +119,7 @@ for A, B in PAIRS:
         hit = sorted({g for g, rx in GROUPS.items() for p, _, _ in o if re.search(rx, p)})
         same = npc_of(A) is not None and npc_of(A) == npc_of(B)
         msg = f"{A}→{B} 差{len(o)}處 觸及[{'、'.join(hit) or '其他'}] 如 {o[0][0][:70]}"
-        (seq_known if same else seq_bad).append(msg + ('（同局回溯，已知）' if same else ''))
+        (seq_bad).append(msg + ('（同局回溯：不再豁免，計紅）' if same else ''))  # T 裁：同局回溯差異不為 0 即紅
 pairs_n = len(PAIRS)
 add('③同機換局／換存檔／換帳號', '紅' if seq_bad else '綠', f'{pairs_n - len(seq_bad) - len(seq_known)}/{pairs_n} 組與單獨讀入相同（換局），同局回溯 {len(seq_known)} 組已知',
     ('換局差異：' + '；'.join(seq_bad) + '。' if seq_bad else '') + ('同局回溯（不計紅）：' + '；'.join(seq_known) + '。' if seq_known else '') + '檢查欄：' + '、'.join(GROUPS) + '（以讀入後的記憶體快照 mem 全欄比對）。換帳號以不同 ls/store 的存檔模擬，未走真實帳號 UI。')
