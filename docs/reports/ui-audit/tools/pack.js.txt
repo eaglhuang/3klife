@@ -1,0 +1,143 @@
+'use strict';
+// pack.js: annotated/*.png -> out_svg/NN-en-390x844.svg (webp q0.75 inside svg) + out_md/NN-en.md
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+const DIR = __dirname;
+const ANN = path.join(DIR, 'annotated');
+const OUT_SVG = path.join(DIR, 'out_svg');
+const OUT_MD = path.join(DIR, 'out_md');
+const EXEC = '/opt/pw-browsers/chromium';
+const MAX_SIDE = 1280;
+const QUALITY = 0.75;
+const LIMIT = 400 * 1024;
+
+const R48 = '未驗（v65 無對應標籤；27805ccf5b 只改 assets/scripts/core/managers/GameSession.ts，與本畫面無關）';
+const ITEMS = [
+  { nn: '01', en: 'debug-hud', src: '03-大廳除錯字-390x844.png',
+    title: '全畫面常駐除錯字（HUD）露出',
+    problem: '左上角常駐除錯字「繪製 / fps / 圖 / JS / 堆」在大廳等畫面可見，正式版不該出現。',
+    repro: ['開新遊戲，走完開場，進入大廳。', '看左上角小字。', '開「更多」、「設定」等畫面，字仍在。'],
+    sev: '難看（全畫面）',
+    group: '除錯／效能 HUD',
+    fix: '正式建置關閉 PerfHud，或只在開發旗標下顯示。',
+    code: 'assets/scripts/core/dev/PerfHud.ts:8',
+    r48: R48 },
+  { nn: '02', en: 'nurture-bubble-overlap', src: '04-培育氣泡-390x844.png',
+    title: '培育院學府兩個氣泡重疊',
+    problem: '「明年春天見！」與「明年春天開放」兩個氣泡上下重疊，後者蓋住前者下半。',
+    repro: ['大廳，底列「培育」（約 x121, y813）。', '看學府中段兩個對話氣泡。'],
+    sev: '難看',
+    group: '培育院對話氣泡',
+    fix: '氣泡錨點錯開，或依文字高度排版；兩個氣泡不要佔同一區。',
+    code: 'assets/scripts/ui/core/NurtureHubModel.ts:112（bubble 邏輯）',
+    r48: R48 },
+  { nn: '03', en: 'sortie-red-dot-covered', src: '05-出征蓋紅點-390x844.png',
+    title: '出征面板蓋住任務紅點',
+    problem: '出征面板開啟時，下緣蓋住底列「任務」按鈕的紅點「8」，只剩一截紅邊。',
+    repro: ['大廳，右下「出征」（約 x346, y813）。', '看底列「任務」按鈕頂端。'],
+    sev: '難看',
+    group: '底列 / 出征面板層級',
+    fix: '紅點提到面板之上（z 序），或面板高度避開底列按鈕頂端。',
+    code: 'assets/scripts/ui/core/LobbyCityHubController.ts:42（出征分組）；紅點層級未查到',
+    r48: R48 },
+  { nn: '04', en: 'wish-altar-subsidy-wrap', src: '06-許願斷字-390x844.png',
+    title: '許願祭壇補貼字詞中斷行',
+    problem: '每日補貼列斷在「黃｜金 600」，同一詞被拆行。',
+    repro: ['大廳，左側「祭」。', '看第二行補貼字。'],
+    sev: '難看',
+    group: '許願祭壇文字排版',
+    fix: '補貼字改固定換行點，或縮字寬、加寬標籤；避免詞中斷行。',
+    code: 'assets/resources/ui-spec/layouts/wish-altar-main.portrait.json:12（WaSubsidyLabel，寬 968、字級 36）',
+    r48: R48 },
+  { nn: '05', en: 'officer-menu-wrap', src: '07-武將斷字-390x844.png',
+    title: '武將子選單鈕文字斷在詞中',
+    problem: '「武將名冊」斷成「武將名｜冊」，「道場總覽」斷成「道場總｜覽」；「傭兵結義」三行擠在鈕內。',
+    repro: ['大廳，底列「武將」（約 x271, y813）。', '看上方六顆鈕。'],
+    sev: '難看',
+    group: '武將子選單鈕文字',
+    fix: '鈕寬或字級固定，名稱不在詞中斷行；狀態字（縣府佐官／開放）與名稱分層排版。',
+    code: 'assets/resources/data/officer-feature-unlocks.json:28、:22、:129；版面未查到',
+    r48: R48 },
+  { nn: '06', en: 'shop-menu-wrap', src: '08-商城通行證-390x844.png',
+    title: '商城子選單鈕文字三行擠壓',
+    problem: '「通行證／縣府佐官／🔒開放」三行擠在右上鈕內，字頂到鈕上緣。',
+    repro: ['大廳，底列「商城」（約 x46, y813）。', '看右上「通行證」鈕。'],
+    sev: '難看',
+    group: '商城子選單鈕文字',
+    fix: '鈕文字精簡或字級縮小，保留兩行內。',
+    code: 'assets/scripts/ui/coreux/ShopHomeModel.ts:19；i18n assets/resources/i18n/zh-TW.json:13865',
+    r48: R48 },
+  { nn: '07', en: 'sortie-button-wrap', src: '09-出征折行-390x844.png',
+    title: '出征面板鈕文字折成三行',
+    problem: '「外交・征伐」折成兩行加階級「郡守」再加鎖，三行擠；「洪戰」加階級「州牧」也折兩行。',
+    repro: ['大廳，右下「出征」（約 x346, y813）。', '看第二、三顆鈕。'],
+    sev: '難看（輕）',
+    group: '出征面板鈕文字',
+    fix: '功能名與階級分開排版，或加寬鈕。',
+    code: 'assets/scripts/ui/core/LobbyCityHubController.ts:42；assets/resources/data/officer-feature-unlocks.json:169（外交・征伐）、:185（洪戰）',
+    r48: R48 },
+  { nn: '08', en: 'honor-wall-duplicate', src: '10-榮譽牆重複-390x844.png',
+    title: '榮譽牆狀態列重複且中段空白',
+    problem: '「進行中：第1年（目前第1名・0分）」同一行出現兩次，中段大片黑底空白。',
+    repro: ['大廳，右上 ☰ →「紀錄」→「榮譽牆」。'],
+    sev: '難看',
+    group: '榮譽牆版面',
+    fix: '只留一處狀態列；無資料時中段區域縮起或放提示字。',
+    code: 'assets/resources/i18n/zh-TW.json:4554；assets/resources/ui-spec/layouts/honor-wall-panel-main.json:55；重複來源未查到',
+    r48: R48 },
+];
+
+function mdOf(it) {
+  const L = [];
+  L.push(`# ${it.nn} ${it.title}`, '');
+  L.push('- 版本：第65版（v65，本機建置，zh-TW，390x844 直屏）', '');
+  L.push('## 問題', it.problem, '');
+  L.push('## 重現步驟');
+  it.repro.forEach((s, i) => L.push(`${i + 1}. ${s}`));
+  L.push('');
+  L.push('## 嚴重度', it.sev, '');
+  L.push('## 建議歸組', it.group, '');
+  L.push('## 建議修法', it.fix, '');
+  L.push('## 原始碼檔:行', it.code, '');
+  L.push('## r48 是否已修', it.r48, '');
+  L.push('## 截圖', `shots/${it.nn}-${it.en}-390x844.svg`, '');
+  return L.join('\n');
+}
+
+async function main() {
+  fs.mkdirSync(OUT_SVG, { recursive: true });
+  fs.mkdirSync(OUT_MD, { recursive: true });
+  const browser = await chromium.launch({ executablePath: EXEC, headless: true, args: ['--no-sandbox'] });
+  const report = [];
+  try {
+    const page = await browser.newPage();
+    await page.setContent('<html><body></body></html>');
+    for (const it of ITEMS) {
+      const b64 = fs.readFileSync(path.join(ANN, it.src)).toString('base64');
+      const r = await page.evaluate(async ({ b64, maxSide, q }) => {
+        const img = new Image();
+        img.src = 'data:image/png;base64,' + b64;
+        await img.decode();
+        let w = img.naturalWidth, h = img.naturalHeight;
+        const s = Math.min(1, maxSide / Math.max(w, h));
+        w = Math.round(w * s); h = Math.round(h * s);
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        return { w, h, data: c.toDataURL('image/webp', q) };
+      }, { b64, maxSide: MAX_SIDE, q: QUALITY });
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${r.w}" height="${r.h}" viewBox="0 0 ${r.w} ${r.h}"><image width="${r.w}" height="${r.h}" href="${r.data}"/></svg>`;
+      const svgName = `${it.nn}-${it.en}-390x844.svg`;
+      fs.writeFileSync(path.join(OUT_SVG, svgName), svg);
+      fs.writeFileSync(path.join(OUT_MD, `${it.nn}-${it.en}.md`), mdOf(it) + '\n');
+      const size = Buffer.byteLength(svg);
+      report.push(`${svgName} ${r.w}x${r.h} ${(size / 1024).toFixed(1)}KB ${size <= LIMIT ? 'OK' : 'OVER400KB'}`);
+    }
+  } finally {
+    await browser.close();
+  }
+  console.log(report.join('\n'));
+}
+
+main().catch((e) => { console.error(String(e && e.stack || e)); process.exitCode = 1; });

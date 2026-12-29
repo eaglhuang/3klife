@@ -1,0 +1,121 @@
+'use strict';
+// sess.js: one browser session, runs steps from a JSON file. Read-only except mouse taps.
+// usage: node sess.js steps.json   (steps: {op:'tap',text} | {op:'wait',text} | {op:'list'} | {op:'shot',name} | {op:'audit',name} | {op:'sleep',ms})
+const path = require('path');
+const fs = require('fs');
+const { chromium } = require('playwright');
+const DIR = __dirname;
+const SHOTS = path.join(DIR, 'shots');
+const EXEC = '/opt/pw-browsers/chromium';
+const URL = 'http://127.0.0.1:8765/index.html?lang=zh-TW';
+const W = 390, H = 844, POLL = 200, MAXW = 30000;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const auditSrc = fs.readFileSync(path.join(DIR, 'ui-audit.js'), 'utf8');
+const AU = new Function('require', 'module', '__dirname', auditSrc.slice(0, auditSrc.indexOf('if (require.main')) + '\nreturn { pageCollect, analyze };')(require, {}, DIR);
+
+// engine + item collector (copied logic from ui-walk.js FETCH_HEAD)
+function pageAcquireEngine() {
+  if (window.__uiwCC && window.__uiwCC.director) return 'cached';
+  if (window.cc) { window.__uiwCC = window.cc; return 'window.cc'; }
+  return 'none';
+}
+function pageItems() {
+  const cc = window.__uiwCC;
+  if (!cc || !cc.director || !cc.director.getScene()) return { ready: false };
+  const scene = cc.director.getScene();
+  const canvas = document.querySelector('canvas');
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const cams = (cc.director.root && cc.director.root.cameraList) || [];
+  const camFor = (layer) => { let best = null; for (const c of cams) { if ((c.visibility & layer) !== 0 && (!best || c.priority > best.priority)) best = c; } return best; };
+  const toCss = (cam, wx, wy) => { const o = new cc.Vec3(); cam.worldToScreen(o, new cc.Vec3(wx, wy, 0)); return { x: +(rect.left + o.x / dpr).toFixed(1), y: +(rect.top + (canvas.height - o.y) / dpr).toFixed(1) }; };
+  const inCanvas = (p) => p.x >= rect.left && p.x <= rect.right && p.y >= rect.top && p.y <= rect.bottom;
+  const clickableOf = (n) => { for (let t = n; t; t = t.parent) { const bt = t.getComponent(cc.Button); if (bt && bt.enabled && bt.interactable !== false) return t; if (t.hasEventListener(cc.Node.EventType.TOUCH_END)) return t; } return null; };
+  const items = [];
+  const walk = (n) => {
+    if (!n.activeInHierarchy) return;
+    const rt = n.getComponent(cc.RichText); const lab = rt || n.getComponent(cc.Label);
+    if (lab && lab.string !== undefined && lab.string !== null && String(lab.string).length) {
+      const text = String(lab.string).replace(/<\/?[^>]+>/g, '');
+      const ut = n.getComponent(cc.UITransformComponent); let sp = null; let box = null;
+      if (ut) { const r = ut.getBoundingBoxToWorld(); box = [r.x, r.y, r.width, r.height]; const cam = camFor(n.layer); if (cam && r.width > 0 && r.height > 0) sp = toCss(cam, r.x + r.width / 2, r.y + r.height / 2); }
+      const tgt = clickableOf(n);
+      items.push({ text, node: n.name, clickable: !!tgt, visible: !!sp && inCanvas(sp), screen: sp, box, tgt: tgt ? tgt.name : null });
+    }
+    for (const c of n.children) walk(c);
+  };
+  walk(scene);
+  return { ready: true, scene: scene.name, items };
+}
+
+async function snap(page) { const s = await page.evaluate(pageItems); if (!s.ready) throw new Error('scene not ready'); return s; }
+function pick(items, text) {
+  const c = items.filter((i) => i.visible && i.clickable && i.text.includes(text));
+  c.sort((a, b) => (a.text === text ? 0 : 1) - (b.text === text ? 0 : 1));
+  return c[0] || null;
+}
+async function shot(page, name) {
+  const f = path.join(SHOTS, name + '.png');
+  await page.screenshot({ path: f, type: 'png' });
+  return f;
+}
+
+async function run() {
+  const steps = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+  const browser = await chromium.launch({ executablePath: EXEC, headless: true, args: ['--no-sandbox'] });
+  const log = [];
+  try {
+    const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, locale: 'zh-TW' });
+    const page = await ctx.newPage();
+    const perr = [];
+    page.on('pageerror', (e) => { if (perr.length < 5) perr.push(String(e).slice(0, 200)); });
+    await page.goto(URL, { waitUntil: 'load' });
+    await page.waitForFunction(() => window.cc && window.cc.director && window.cc.director.getScene(), null, { timeout: 60000, polling: 250 }).catch(() => {});
+    await page.evaluate(pageAcquireEngine);
+    for (const st of steps) {
+      const r = { op: st.op, arg: st.text || st.name || st.ms || (st.x !== undefined ? st.x + ',' + st.y : '') };
+      try {
+        if (st.op === 'sleep') { await sleep(st.ms); r.ok = true; }
+        else if (st.op === 'list') { const s = await snap(page); r.scene = s.scene; r.items = s.items.filter((i) => i.visible && i.clickable).slice(0, 30).map((i) => `${i.text}|${i.clickable ? 'C' : '-'}|${i.screen.x},${i.screen.y}`); r.ok = true; }
+        else if (st.op === 'shot') { r.file = await shot(page, st.name); r.ok = true; }
+        else if (st.op === 'audit') {
+          await page.evaluate(() => { window.__uiaCC = window.cc; });
+          const sn = await page.evaluate(AU.pageCollect);
+          const an = AU.analyze(sn);
+          const f = await shot(page, st.name);
+          r.file = f; r.scene = sn.scene; r.counts = an.counts;
+          r.findings = an.findings.map((x) => `${x.sev}|${x.rule}|${x.node}|${x.detail}`).slice(0, 5);
+          r.ok = true;
+        }
+        else if (st.op === 'wait') {
+          const t0 = Date.now(); let hit = null;
+          while (Date.now() - t0 < MAXW) { const s = await snap(page); hit = s.items.find((i) => i.visible && i.text.includes(st.text)) || (s.scene === st.text ? { text: s.scene } : null); if (hit) break; await sleep(POLL); }
+          r.ok = !!hit; r.ms = Date.now() - t0; r.scene = (await snap(page)).scene;
+        }
+        else if (st.op === 'tap') {
+          const t0 = Date.now(); let tg = null; let s = null;
+          while (Date.now() - t0 < MAXW) { s = await snap(page); tg = pick(s.items, st.text); if (tg) break; await sleep(POLL); }
+          if (!tg) { r.ok = false; r.err = '超時未出現可按：' + st.text; r.scene = s && s.scene; }
+          else {
+            const b = await shot(page, 'tmp-before');
+            const { x, y } = tg.screen;
+            await page.mouse.move(x, y); await sleep(100); await page.mouse.down(); await sleep(80); await page.mouse.up();
+            await sleep(st.settle || 1500);
+            const s2 = await snap(page);
+            r.ok = true; r.scene = s2.scene; r.node = tg.node; r.at = [x, y];
+            r.sceneBefore = s.scene;
+            r.visibleAfter = s2.items.filter((i) => i.visible && i.clickable).map((i) => i.text).slice(0, 12);
+          }
+        }
+        else if (st.op === 'xy') { await page.mouse.move(st.x, st.y); await sleep(100); await page.mouse.down(); await sleep(80); await page.mouse.up(); await sleep(st.settle || 1500); r.ok = true; r.at = [st.x, st.y]; }
+        else if (st.op === 'back') { const s = await snap(page); const hit = ['回大廳','✕','關閉','返回','回上一'].map((t) => pick(s.items, t)).find(Boolean); if (hit) { const { x, y } = hit.screen; await page.mouse.move(x, y); await sleep(100); await page.mouse.down(); await sleep(80); await page.mouse.up(); await sleep(1200); r.ok = true; r.hit = hit.text; } else { r.ok = true; r.hit = null; } }
+        else if (st.op === 'wheel') { await page.mouse.move(st.x, st.y); await page.mouse.wheel(0, st.dy); await sleep(st.settle || 1200); r.ok = true; }
+        else r.err = 'bad op';
+      } catch (e) { r.ok = false; r.err = String(e.message || e).slice(0, 300); }
+      log.push(r);
+      console.log(JSON.stringify(r));
+    }
+    if (perr.length) console.log(JSON.stringify({ pageErrors: perr }));
+  } finally { await browser.close(); }
+}
+run().catch((e) => { console.log(JSON.stringify({ fatal: String(e.message || e) })); process.exitCode = 1; });

@@ -1,0 +1,636 @@
+'use strict';
+// ui-audit.js: 畫面自動檢查器。
+// 場景節點讀取邏輯複製自 tools_node/ui-walk/ui-walk.js（origin cloud/C-resource, FETCH_HEAD）。
+// 未 require：該檔載入即執行 main()。
+// 用法:
+//   node ui-audit.js [--url URL] [--out DIR] [--sizes 390x844,430x932,844x390,820x1180]
+//                    [--langs zh-TW,en] [--lang-param lang] [--force] [--step-ms 30000]
+// 輸出: DIR/<size>_<lang>.json、DIR/<size>_<lang>.png、DIR/summary.json
+// 斷點續跑: 已有 status=done 的 json 會略過（--force 強制重跑）。
+// 每步有逾時；目標網址連不到時該組 status=unreachable，不產生假結果。
+
+const path = require('path');
+const fs = require('fs');
+
+const DEFAULT_URL = 'https://eaglhuang.github.io/3klife-play/';
+const DEFAULT_SIZES = ['390x844', '430x932', '844x390', '820x1180'];
+const DEFAULT_LANGS = ['zh-TW', 'en'];
+
+const MIN_FONT_CSS = 11;      // 實際字高下限（CSS px）
+const OVERLAP_RATIO = 0.2;    // 兩 Label 重疊面積 / 較小者 超過此值即判定
+const ASPECT_TOL = 0.08;      // 寬高比偏差容許
+const MAX_MAGNIFY = 1.5;      // Sprite 放大倍數上限
+const CENTER_TOL = 4;         // 水平置中容許 CSS px
+const EDGE_TOL = 2;           // 出界容許 CSS px
+const SAFE_SIDE = 44;         // 橫向安全區（landscape 左右）
+const SAFE_TOP = 44;          // 直向安全區（portrait 上）
+const SAFE_BOTTOM = 34;       // 直向安全區（portrait 下）
+const CORNER_INSET = 4;       // 命中採樣四角內縮 CSS px
+const LINE_FACTOR = 1.2;      // 估算行高係數
+const SPRITE_TYPE_SIMPLE = 0; // cc.Sprite.Type.SIMPLE（瀏覽器端仍會實際讀取）
+const OVERFLOW_SHRINK = 2;    // cc.Label.Overflow.SHRINK
+const OVERFLOW_RESIZE_H = 3;  // cc.Label.Overflow.RESIZE_HEIGHT
+
+const POPUP_RE = /popup|dialog|modal|window/i;
+const BACK_NAME_RE = /back|return/i;
+const BACK_TEXT_RE = /返回|回上一|上一頁|^back$/i;
+const PLACEHOLDER_RES = [
+  /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/i, // i18n 鍵樣式，如 ui.btn.start
+  /^[A-Z][A-Z0-9]*(_[A-Z0-9]+){2,}$/,       // 全大寫鍵，如 UI_BTN_START
+  /\{\{.*?\}\}|\$\{.*?\}|%s|%d/,            // 未替換的模板
+  /\bTODO\b/,
+  /\?\?\?/,
+  /^i18n:/i,
+];
+
+// ---------- 純函式（幾何與判斷，供 selftest 測）----------
+
+const area = (r) => Math.max(0, r.w) * Math.max(0, r.h);
+
+function interArea(a, b) {
+  const x = Math.max(a.x, b.x);
+  const y = Math.max(a.y, b.y);
+  const w = Math.min(a.x + a.w, b.x + b.w) - x;
+  const h = Math.min(a.y + a.h, b.y + b.h) - y;
+  return w > 0 && h > 0 ? w * h : 0;
+}
+
+function containsPoint(r, p) {
+  return p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+}
+
+// inner 超出 outer 的最大像素量（0 表示完全在內）
+function outsideBy(inner, outer) {
+  return Math.max(
+    outer.x - inner.x,
+    inner.x + inner.w - (outer.x + outer.w),
+    outer.y - inner.y,
+    inner.y + inner.h - (outer.y + outer.h),
+    0,
+  );
+}
+
+function centerOf(r) {
+  return { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+}
+
+function samplePoints(r, inset = CORNER_INSET) {
+  const i = Math.min(inset, r.w / 4, r.h / 4);
+  const c = centerOf(r);
+  return [
+    { k: 'center', x: c.x, y: c.y },
+    { k: 'tl', x: r.x + i, y: r.y + i },
+    { k: 'tr', x: r.x + r.w - i, y: r.y + i },
+    { k: 'bl', x: r.x + i, y: r.y + r.h - i },
+    { k: 'br', x: r.x + r.w - i, y: r.y + r.h - i },
+  ];
+}
+
+function safeRect(canvas) {
+  if (canvas.w >= canvas.h) {
+    return { x: canvas.x + SAFE_SIDE, y: canvas.y, w: canvas.w - 2 * SAFE_SIDE, h: canvas.h };
+  }
+  return { x: canvas.x, y: canvas.y + SAFE_TOP, w: canvas.w, h: canvas.h - SAFE_TOP - SAFE_BOTTOM };
+}
+
+function roundRect(r) {
+  return r ? { x: +r.x.toFixed(1), y: +r.y.toFixed(1), w: +r.w.toFixed(1), h: +r.h.toFixed(1) } : null;
+}
+
+function isDescendant(a, b) {
+  return a.anc.indexOf(b.id) >= 0;
+}
+
+function isPlaceholderText(t) {
+  return PLACEHOLDER_RES.some((re) => re.test(t));
+}
+
+// 準備 ctx：設定 live（有尺寸且 opacity>0）、onScreen（與畫布相交）
+function makeCtx(nodes, canvasIn) {
+  if (!canvasIn || !(canvasIn.w > 0) || !(canvasIn.h > 0)) throw new Error('canvas 尺寸無效');
+  const canvas = { x: canvasIn.x, y: canvasIn.y, w: canvasIn.w, h: canvasIn.h };
+  const byId = new Map();
+  for (const n of nodes) {
+    byId.set(n.id, n);
+    n.live = !!(n.rect && n.rect.w > 0 && n.rect.h > 0 && n.opacity > 0);
+    n.onScreen = n.live && interArea(n.rect, canvas) > 0;
+  }
+  return { nodes, byId, canvas, safe: safeRect(canvas) };
+}
+
+function clippedAt(n, p, byId) {
+  for (const aid of n.anc) {
+    const a = byId.get(aid);
+    if (a && a.mask && a.rect && !containsPoint(a.rect, p)) return true;
+  }
+  return false;
+}
+
+// 畫面上某點最上層可渲染節點（nodes 為 DFS 順序，後者畫在上層）
+function hitTopmost(ctx, p) {
+  let top = null;
+  for (const n of ctx.nodes) {
+    if (!n.live || !n.renderable) continue;
+    if (!containsPoint(n.rect, p)) continue;
+    if (clippedAt(n, p, ctx.byId)) continue;
+    top = n;
+  }
+  return top;
+}
+
+function fnd(rule, sev, n, detail) {
+  return { rule, sev, node: n ? n.name : null, path: n ? n.path : null, detail, rect: n ? roundRect(n.rect) : null };
+}
+
+// (1) Button 重疊：中心與四角命中的最上層不是自己（或其後代／祖先）
+function checkButtonOverlap(ctx) {
+  const out = [];
+  for (const b of ctx.nodes) {
+    if (!b.isButton || !b.onScreen) continue;
+    const hits = [];
+    for (const p of samplePoints(b.rect)) {
+      const t = hitTopmost(ctx, p);
+      if (!t || t === b || isDescendant(t, b) || isDescendant(b, t)) continue;
+      hits.push(`${p.k}<-${t.path}`);
+    }
+    if (hits.length) out.push(fnd('button_overlap', 'error', b, `命中被壓：${hits.join('; ')}`));
+  }
+  return out;
+}
+
+// (2) Label：超出父框、被遮罩裁切、字高過小、文字估算溢出
+function checkLabels(ctx) {
+  const out = [];
+  for (const l of ctx.nodes) {
+    if (!l.isLabel || !l.onScreen) continue;
+    const p = ctx.byId.get(l.parentId);
+    if (p && p.live && !p.isLabel) {
+      const over = outsideBy(l.rect, p.rect);
+      if (over > EDGE_TOL) out.push(fnd('label_overflow_parent', 'error', l, `超出父框 ${over.toFixed(1)}px（父：${p.name}）`));
+    }
+    for (const aid of l.anc) {
+      const a = ctx.byId.get(aid);
+      if (a && a.mask && a.live && outsideBy(l.rect, a.rect) > EDGE_TOL) {
+        out.push(fnd('label_clipped', 'error', l, `被遮罩「${a.name}」裁切`));
+        break;
+      }
+    }
+    if (l.fontCss > 0 && l.fontCss < MIN_FONT_CSS) {
+      out.push(fnd('font_too_small', 'error', l, `實際字高 ${l.fontCss}px < ${MIN_FONT_CSS}px`));
+    }
+    if (l.estW > 0 && l.fontCss > 0 && l.overflow !== OVERFLOW_SHRINK && l.overflow !== OVERFLOW_RESIZE_H) {
+      if (!l.wrap && l.estW > l.rect.w + 4) {
+        out.push(fnd('label_text_overflow_est', 'warn', l, `估算文字寬 ${l.estW.toFixed(0)} > 框寬 ${l.rect.w.toFixed(0)}（估算，未實量）`));
+      }
+      if (l.wrap) {
+        const lines = Math.max(l.lineCount || 1, Math.ceil(l.estW / Math.max(1, l.rect.w)));
+        const estH = lines * l.fontCss * LINE_FACTOR;
+        if (estH > l.rect.h + 4) {
+          out.push(fnd('label_text_overflow_est', 'warn', l, `估算文字高 ${estH.toFixed(0)} > 框高 ${l.rect.h.toFixed(0)}（估算，未實量）`));
+        }
+      }
+    }
+  }
+  return out;
+}
+
+// (2') Label 疊 Label（非父子關係）
+function checkLabelOverlap(ctx) {
+  const out = [];
+  const ls = ctx.nodes.filter((n) => n.isLabel && n.onScreen);
+  for (let i = 0; i < ls.length; i++) {
+    for (let j = i + 1; j < ls.length; j++) {
+      const a = ls[i];
+      const b = ls[j];
+      if (isDescendant(a, b) || isDescendant(b, a)) continue;
+      const ov = interArea(a.rect, b.rect);
+      if (!ov) continue;
+      const minA = Math.min(area(a.rect), area(b.rect));
+      if (ov / minA > OVERLAP_RATIO) {
+        out.push(fnd('label_overlap', 'error', a, `與「${b.text.slice(0, 20)}」(${b.path}) 重疊 ${(100 * ov / minA).toFixed(0)}%`));
+      }
+    }
+  }
+  return out;
+}
+
+// (4a) 文字含翻譯鍵樣式或 TODO / ???
+function checkText(ctx) {
+  const out = [];
+  for (const l of ctx.nodes) {
+    if (!l.isLabel || !l.onScreen) continue;
+    if (isPlaceholderText(l.text)) out.push(fnd('text_placeholder', 'error', l, `文字疑似翻譯鍵或佔位：「${l.text.slice(0, 40)}」`));
+  }
+  return out;
+}
+
+// (3a) 出畫面／壓安全區（僅 Button、Label）
+function checkBounds(ctx) {
+  const out = [];
+  for (const n of ctx.nodes) {
+    if (!(n.isButton || n.isLabel) || !n.live) continue;
+    let masked = false;
+    for (const aid of n.anc) {
+      const a = ctx.byId.get(aid);
+      if (a && a.mask) { masked = true; break; }
+    }
+    const offBy = outsideBy(n.rect, ctx.canvas);
+    if (!masked && offBy > EDGE_TOL) out.push(fnd('offscreen', 'error', n, `出畫面 ${offBy.toFixed(1)}px`));
+    if (n.onScreen && outsideBy(n.rect, ctx.safe) > EDGE_TOL) {
+      out.push(fnd('safe_area', 'warn', n, '壓到安全區（啟發式安全區，需人工確認）'));
+    }
+  }
+  return out;
+}
+
+// (3b) 水平置中偏差（Widget isAlignHorizontalCenter）
+function checkCentering(ctx) {
+  const out = [];
+  for (const n of ctx.nodes) {
+    if (!n.widgetCenterX || !n.live) continue;
+    const p = ctx.byId.get(n.parentId);
+    const ref = p && p.live ? p.rect : ctx.canvas;
+    const expect = (n.hcWorld || 0) * (n.cssPerWorldX || 1);
+    const dev = (n.rect.x + n.rect.w / 2) - (ref.x + ref.w / 2) - expect;
+    if (Math.abs(dev) > CENTER_TOL) out.push(fnd('center_offset', 'warn', n, `水平偏離置中 ${dev.toFixed(1)}px`));
+  }
+  return out;
+}
+
+// (4) Sprite：缺 spriteFrame、寬高比偏離、放大超過 1.5 倍
+function checkSprites(ctx) {
+  const out = [];
+  for (const n of ctx.nodes) {
+    if (!n.isSprite || !n.live || !n.sprite) continue;
+    const s = n.sprite;
+    if (!s.hasFrame) {
+      out.push(fnd('sprite_no_frame', 'error', n, '缺 spriteFrame'));
+      continue;
+    }
+    if (s.simple && s.origW > 0 && s.origH > 0 && s.localW > 0 && s.localH > 0) {
+      const dev = Math.abs((s.localW / s.localH) / (s.origW / s.origH) - 1);
+      if (dev > ASPECT_TOL) out.push(fnd('sprite_aspect', 'error', n, `寬高比偏離原圖 ${(dev * 100).toFixed(1)}%`));
+    }
+    if (s.origW > 0 && s.origH > 0 && s.worldW > 0 && s.worldH > 0) {
+      const mag = Math.max(s.worldW / s.origW, s.worldH / s.origH);
+      if (mag > MAX_MAGNIFY) out.push(fnd('sprite_magnified', 'error', n, `放大 ${mag.toFixed(2)} 倍 > ${MAX_MAGNIFY}`));
+    }
+  }
+  return out;
+}
+
+// (5) 彈窗：兩個以上頂層彈窗、下層按鈕仍可點、彈窗未置中
+function checkPopups(ctx) {
+  const out = [];
+  const cArea = area(ctx.canvas);
+  const pops = ctx.nodes.filter((n) => n.live && n.onScreen && POPUP_RE.test(n.name) && area(n.rect) >= 0.2 * cArea);
+  const top = pops.filter((p) => !pops.some((q) => q !== p && isDescendant(p, q)));
+  if (top.length >= 2) {
+    out.push(fnd('popup_stacked', 'error', top[1], `同時作用的頂層彈窗：${top.map((p) => p.name).join(', ')}`));
+  }
+  for (const p of top) {
+    const dev = (p.rect.x + p.rect.w / 2) - (ctx.canvas.x + ctx.canvas.w / 2);
+    if (Math.abs(dev) > CENTER_TOL) out.push(fnd('center_offset', 'warn', p, `彈窗水平偏離置中 ${dev.toFixed(1)}px`));
+  }
+  if (top.length) {
+    const front = top[top.length - 1];
+    for (const b of ctx.nodes) {
+      if (!b.isButton || !b.onScreen) continue;
+      if (b === front || isDescendant(b, front)) continue;
+      const c = centerOf(b.rect);
+      if (!containsPoint(front.rect, c)) continue;
+      const t = hitTopmost(ctx, c);
+      if (t && (t === b || isDescendant(t, b))) {
+        out.push(fnd('under_popup_clickable', 'error', b, `被彈窗「${front.name}」蓋住但中心仍可點`));
+      }
+    }
+  }
+  return out;
+}
+
+// (6) 返回鍵：名稱或文字命中者，中心須在右上象限（屏上，不含彈窗內）
+function checkBackButton(ctx) {
+  const out = [];
+  let found = 0;
+  for (const b of ctx.nodes) {
+    if (!b.isButton || !b.onScreen) continue;
+    const txt = ctx.nodes.filter((l) => l.isLabel && isDescendant(l, b)).map((l) => l.text).join(' ');
+    if (!BACK_NAME_RE.test(b.name) && !BACK_TEXT_RE.test(txt)) continue;
+    const inPopup = POPUP_RE.test(b.name) || b.anc.some((id) => {
+      const a = ctx.byId.get(id);
+      return a && POPUP_RE.test(a.name);
+    });
+    if (inPopup) continue;
+    found++;
+    const c = centerOf(b.rect);
+    const cv = ctx.canvas;
+    const topRight = c.x > cv.x + cv.w / 2 && c.y < cv.y + cv.h / 2;
+    if (!topRight) {
+      out.push(fnd('back_not_top_right', 'error', b, `返回鍵中心 (${c.x.toFixed(0)}, ${c.y.toFixed(0)}) 不在右上象限`));
+    }
+  }
+  if (!found) out.push({ rule: 'back_not_found', sev: 'info', node: null, path: null, detail: '畫面上找不到返回鍵（名稱含 back/return 或文字含 返回）', rect: null });
+  return out;
+}
+
+function analyze(snap) {
+  const ctx = makeCtx(snap.nodes, snap.canvas);
+  const F = [
+    ...checkButtonOverlap(ctx),
+    ...checkLabels(ctx),
+    ...checkLabelOverlap(ctx),
+    ...checkText(ctx),
+    ...checkBounds(ctx),
+    ...checkCentering(ctx),
+    ...checkSprites(ctx),
+    ...checkPopups(ctx),
+    ...checkBackButton(ctx),
+  ];
+  const counts = {};
+  for (const f of F) counts[f.rule] = (counts[f.rule] || 0) + 1;
+  return { findings: F, counts };
+}
+
+// ---------- 瀏覽器端（page.evaluate 序列化執行，勿引用模組外的變數）----------
+
+// 取得引擎，與 ui-walk.js 相同邏輯，但存到 window.__uiaCC
+async function pageAcquireEngine() {
+  if (window.__uiaCC && window.__uiaCC.director) return 'cached';
+  if (window.cc) { window.__uiaCC = window.cc; return 'window.cc'; }
+  if (window.System && System.import) {
+    try {
+      const m = await System.import('cc');
+      if (m && m.director) { window.__uiaCC = m; return 'System.import'; }
+    } catch (e) { return 'System.import failed: ' + String(e); }
+  }
+  return 'none';
+}
+
+// 唯讀走訪場景樹；座標已換算成頁面 CSS px。
+function pageCollect() {
+  const cc = window.__uiaCC;
+  if (!cc || !cc.director || !cc.director.getScene()) return { ready: false };
+  const UIT = cc.UITransform || cc.UITransformComponent;
+  const scene = cc.director.getScene();
+  const canvasEl = document.querySelector('canvas');
+  const rc = canvasEl.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const cams = (cc.director.root && cc.director.root.cameraList) || [];
+
+  // 同 ui-walk：node.layer 為 bitmask，直接以 visibility 判斷
+  const camFor = (layer) => {
+    let best = null;
+    for (const c of cams) {
+      if ((c.visibility & layer) !== 0 && (!best || c.priority > best.priority)) best = c;
+    }
+    return best;
+  };
+  const toCss = (cam, wx, wy) => {
+    const o = new cc.Vec3();
+    cam.worldToScreen(o, new cc.Vec3(wx, wy, 0));
+    return { x: rc.left + o.x / dpr, y: rc.top + (canvasEl.height - o.y) / dpr };
+  };
+  const cssRect = (ut, n) => {
+    const b = ut.getBoundingBoxToWorld();
+    if (!(b.width > 0 && b.height > 0)) return null;
+    const cam = camFor(n.layer);
+    if (!cam) return null;
+    const p1 = toCss(cam, b.x, b.y);
+    const p2 = toCss(cam, b.x + b.width, b.y + b.height);
+    return {
+      r: { x: Math.min(p1.x, p2.x), y: Math.min(p1.y, p2.y), w: Math.abs(p2.x - p1.x), h: Math.abs(p2.y - p1.y) },
+      cssPerWorldX: Math.abs(p2.x - p1.x) / b.width,
+      cssPerWorldY: Math.abs(p2.y - p1.y) / b.height,
+    };
+  };
+  const pathOf = (n) => {
+    const names = [];
+    for (let t = n, i = 0; t && i < 6; t = t.parent, i++) names.unshift(t.name);
+    return names.join('/');
+  };
+  const measureCtx = document.createElement('canvas').getContext('2d');
+  const nodes = [];
+  let seq = 0;
+
+  const walk = (n, parentId, anc, parentOp, depth) => {
+    if (!n.activeInHierarchy) return;
+    const id = seq++;
+    const uo = n.getComponent(cc.UIOpacity);
+    const op = parentOp * (uo ? uo.opacity / 255 : 1);
+    const ut = n.getComponent(UIT);
+    const cr = ut ? cssRect(ut, n) : null;
+    const ws = n.worldScale || n.scale;
+    const lab = n.getComponent(cc.RichText) || n.getComponent(cc.Label);
+    const bt = n.getComponent(cc.Button);
+    const sp = n.getComponent(cc.Sprite);
+    const mask = n.getComponent(cc.Mask);
+    const wg = n.getComponent(cc.Widget);
+    const touch = n.hasEventListener(cc.Node.EventType.TOUCH_END) || n.hasEventListener(cc.Node.EventType.TOUCH_START);
+    const rec = {
+      id, parentId, anc: anc.slice(), depth, name: n.name, path: pathOf(n),
+      opacity: op, rect: cr ? cr.r : null,
+      isButton: !!bt, isLabel: false, isSprite: !!sp, hasTouch: !!touch, mask: !!mask,
+      widgetCenterX: !!(wg && wg.isAlignHorizontalCenter), hcWorld: wg ? wg.horizontalCenter : 0,
+      cssPerWorldX: cr ? cr.cssPerWorldX : null,
+      text: '', kind: null, fontCss: null, estW: null, lineCount: 1, wrap: false, overflow: 0,
+      sprite: null, renderable: false,
+    };
+    if (lab && lab.string !== undefined && lab.string !== null && String(lab.string).length) {
+      rec.isLabel = true;
+      rec.kind = n.getComponent(cc.RichText) ? 'RichText' : 'Label';
+      rec.text = String(lab.string).replace(/<\/?[^>]+>/g, '');
+      const wsY = Math.abs(ws.y);
+      const cpy = cr ? cr.cssPerWorldY : 1;
+      rec.fontCss = +((Number(lab.fontSize) || 0) * wsY * cpy).toFixed(2);
+      rec.overflow = lab.overflow || 0;
+      rec.wrap = !!lab.enableWrapText;
+      const lines = rec.text.split('\n');
+      rec.lineCount = lines.length;
+      if (rec.kind === 'Label' && rec.fontCss > 0 && measureCtx) {
+        measureCtx.font = rec.fontCss + 'px sans-serif';
+        rec.estW = Math.max.apply(null, lines.map((s) => measureCtx.measureText(s).width));
+      }
+    }
+    if (sp) {
+      const fr = sp.spriteFrame;
+      const os = fr ? (fr.originalSize || fr.rect) : null;
+      rec.sprite = {
+        hasFrame: !!fr,
+        origW: os ? os.width : 0,
+        origH: os ? os.height : 0,
+        simple: sp.type === (cc.Sprite.Type ? cc.Sprite.Type.SIMPLE : 0),
+        localW: ut ? ut.width : 0,
+        localH: ut ? ut.height : 0,
+        worldW: ut && cr ? ut.width * Math.abs(ws.x) : 0,
+        worldH: ut && cr ? ut.height * Math.abs(ws.y) : 0,
+      };
+    }
+    rec.renderable = !!(
+      (rec.isLabel && rec.text) || rec.isButton || rec.hasTouch || (sp && rec.sprite.hasFrame)
+    );
+    nodes.push(rec);
+    const op2 = op;
+    const childAnc = anc.concat([id]);
+    for (const c of n.children) walk(c, id, childAnc, op2, depth + 1);
+  };
+  walk(scene, null, [], 1, 0);
+
+  return {
+    ready: true,
+    scene: scene.name,
+    dpr,
+    canvas: { x: rc.left, y: rc.top, w: rc.width, h: rc.height, physW: canvasEl.width, physH: canvasEl.height },
+    nodes,
+  };
+}
+
+// ---------- 執行層 ----------
+
+const msg = (e) => String(e && e.message ? e.message : e).slice(0, 400);
+
+function withStep(label, ms, fn) {
+  let timer = null;
+  const to = new Promise((_, rej) => {
+    timer = setTimeout(() => rej(new Error(`步驟逾時 ${label} ${ms}ms`)), ms);
+  });
+  return Promise.race([Promise.resolve().then(fn), to]).finally(() => clearTimeout(timer));
+}
+
+async function auditRun(browser, o, size, lang) {
+  const [W, H] = size.split('x').map(Number);
+  const tag = `${size}_${lang}`;
+  const res = { tag, size, lang, url: o.url, status: 'error', error: null, pageErrors: [] };
+  const t0 = Date.now();
+  let ctx = null;
+  try {
+    ctx = await withStep('newContext', o.stepMs, () => browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, locale: lang }));
+    const page = await withStep('newPage', o.stepMs, () => ctx.newPage());
+    page.on('pageerror', (e) => { if (res.pageErrors.length < 5) res.pageErrors.push(String(e).slice(0, 200)); });
+    const url = new URL(o.url);
+    if (o.langParam) url.searchParams.set(o.langParam, lang);
+    res.requestUrl = url.toString();
+    try {
+      await withStep('goto', o.stepMs, () => page.goto(url.toString(), { waitUntil: 'load' }));
+    } catch (e) {
+      res.status = 'unreachable';
+      res.error = 'goto: ' + msg(e);
+      return res;
+    }
+    const engine = await withStep('engine', o.stepMs, () => page.evaluate(pageAcquireEngine));
+    res.engine = engine;
+    if (!['window.cc', 'System.import', 'cached'].includes(engine)) {
+      res.status = 'no_engine';
+      res.error = '找不到引擎：' + engine;
+      return res;
+    }
+    await withStep('sceneReady', o.stepMs * 2, () => page.waitForFunction(
+      () => window.__uiaCC && window.__uiaCC.director && window.__uiaCC.director.getScene(),
+      null,
+      { timeout: o.stepMs * 2, polling: 250 },
+    ));
+    const snap = await withStep('collect', o.stepMs, () => page.evaluate(pageCollect));
+    if (!snap.ready) {
+      res.status = 'no_scene';
+      res.error = '場景未就緒';
+      return res;
+    }
+    const shotFile = path.join(o.out, tag + '.png');
+    await withStep('screenshot', o.stepMs, () => page.screenshot({ path: shotFile, type: 'png' }));
+    const an = analyze(snap);
+    Object.assign(res, {
+      status: 'done',
+      scene: snap.scene,
+      canvas: snap.canvas,
+      dpr: snap.dpr,
+      nodeCount: snap.nodes.length,
+      counts: an.counts,
+      findings: an.findings,
+      screenshot: shotFile,
+    });
+  } catch (e) {
+    res.status = 'error';
+    res.error = msg(e);
+  } finally {
+    if (ctx) await ctx.close().catch(() => {});
+    res.elapsedMs = Date.now() - t0;
+    res.finishedAt = new Date().toISOString();
+  }
+  return res;
+}
+
+function parseCli(argv) {
+  const o = {
+    url: DEFAULT_URL,
+    out: path.join(__dirname, 'out'),
+    sizes: DEFAULT_SIZES.slice(),
+    langs: DEFAULT_LANGS.slice(),
+    langParam: 'lang',
+    force: false,
+    stepMs: 30000,
+  };
+  const list = (s) => s.split(',').map((x) => x.trim()).filter(Boolean);
+  for (let i = 2; i < argv.length; i++) {
+    const a = argv[i];
+    const v = () => argv[++i];
+    if (a === '--url') o.url = v();
+    else if (a === '--out') o.out = path.resolve(v());
+    else if (a === '--sizes') o.sizes = list(v());
+    else if (a === '--langs') o.langs = list(v());
+    else if (a === '--lang-param') o.langParam = v();
+    else if (a === '--force') o.force = true;
+    else if (a === '--step-ms') o.stepMs = Number(v());
+    else throw new Error('未知參數：' + a);
+  }
+  for (const s of o.sizes) if (!/^\d+x\d+$/.test(s)) throw new Error('尺寸格式錯誤：' + s);
+  if (!(o.stepMs > 0)) throw new Error('--step-ms 無效');
+  return o;
+}
+
+async function main() {
+  const o = parseCli(process.argv);
+  const { chromium } = require('playwright');
+  fs.mkdirSync(o.out, { recursive: true });
+  const summary = { url: o.url, startedAt: new Date().toISOString(), runs: [] };
+  const browser = await withStep('launch', o.stepMs * 2, () => chromium.launch());
+  try {
+    for (const size of o.sizes) {
+      for (const lang of o.langs) {
+        const tag = `${size}_${lang}`;
+        const jf = path.join(o.out, tag + '.json');
+        if (!o.force && fs.existsSync(jf)) {
+          try {
+            const prev = JSON.parse(fs.readFileSync(jf, 'utf8'));
+            if (prev.status === 'done') {
+              summary.runs.push({ tag, status: 'done', resumed: true, counts: prev.counts });
+              continue;
+            }
+          } catch (_) { /* 壞檔案則重跑 */ }
+        }
+        const res = await auditRun(browser, o, size, lang);
+        fs.writeFileSync(jf, JSON.stringify(res, null, 2));
+        summary.runs.push({ tag, status: res.status, error: res.error, counts: res.counts || null });
+        console.error(`[${tag}] ${res.status}`);
+      }
+    }
+  } finally {
+    await browser.close().catch(() => {});
+  }
+  summary.finishedAt = new Date().toISOString();
+  fs.writeFileSync(path.join(o.out, 'summary.json'), JSON.stringify(summary, null, 2));
+  console.log(JSON.stringify(summary, null, 2));
+  if (summary.runs.some((r) => r.status !== 'done')) process.exitCode = 1;
+}
+
+module.exports = {
+  analyze, makeCtx, hitTopmost, samplePoints, safeRect, interArea, outsideBy, containsPoint,
+  isPlaceholderText, checkButtonOverlap, checkLabels, checkLabelOverlap, checkText, checkBounds,
+  checkCentering, checkSprites, checkPopups, checkBackButton, parseCli,
+  MIN_FONT_CSS, ASPECT_TOL, MAX_MAGNIFY, CENTER_TOL, EDGE_TOL,
+};
+
+if (require.main === module) {
+  main().catch((e) => {
+    console.log(JSON.stringify({ ok: false, error: msg(e) }));
+    process.exitCode = 1;
+  });
+}
