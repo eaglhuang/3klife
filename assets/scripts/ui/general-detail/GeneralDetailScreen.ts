@@ -31,7 +31,7 @@ import {
 import { buildAptitudeInfoView, buildCareerView, buildIdentityRows, buildLineageInfoView, infoTextOf, type InfoRow, loyaltyTagOf } from './GeneralDetailInfoModel';
 import type { BattleRecordLike } from '../../core/systems/BattleRecordStats';
 import {
-    buildBonds, buildHead, buildHeroInfo, buildLife, buildPower, buildSkills, buildStage, buildStarUp, buildStatCard, buildStats, buildStory, pageOf, starSummary,
+    buildBonds, buildHead, buildHeroInfo, buildLife, buildPower, buildSkills, buildStage, buildStarUp, buildStatCard, buildStats, buildStory, careerEpLineText, pageOf, starSummary,
     type ArtView, type BondRow, type GeneralDetailContext, type KeyValue, type MoveView, type StepTone,
 } from './GeneralDetailModel';
 import { GENERAL_DETAIL_TEXT, generalDetailText, type GeneralDetailTextId } from './GeneralDetailUxText';
@@ -1481,6 +1481,8 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout> 
         const half = { ...R.troops, w: R.troops.w / 2 - 12 };
         this._text('troops', view.troopsText ? t('troops_line', view.troopsText) : '', view.capNote ? half : R.troops, 32, K.text, 'left');
         this._text('statCapNote', view.capNote, { ...half, x: R.troops.x + half.w + 24 }, 30, K.sub, 'right');
+        const epLine = careerEpLineText(ctx.general.ep, t);
+        if (epLine) this._text('careerEp', epLine, { x: R.troops.x, y: R.troops.y + R.troops.h + 8, w: R.troops.w, h: 60 }, 32, K.sub, 'left');
     }
 
     private _renderLife(L: GeneralDetailLayout, ctx: GeneralDetailContext, t: (id: GeneralDetailTextId, ...args: Array<string | number>) => string): void {

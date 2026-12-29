@@ -125,6 +125,7 @@ export const GENERAL_DETAIL_TEXT = Object.freeze({
     rank_tag: '將階 {0}・{1}',
     rarity: '稀有度',
     troops_line: '兵種適性：{0}',
+    career_ep_line: '功業 {0}／{1}',
     bit_locked: '還沒解鎖',
     rumor: '聽說',
     bits: '小故事',

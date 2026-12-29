@@ -12,6 +12,7 @@ import { tacticLabelOrUnnamed } from '../../core/systems/TacticFallbackName';
 import affinityStages from '../../../resources/data/affinity-line-stages.json';
 import { affinityStageOf, type AffinityStageTable } from '../../core/dialogue/AffinityLineService';
 import type { GeneralConfig } from '../../core/models/GeneralUnit';
+import { CAREER_EP_MAX } from '../../core/systems/CareerEp';
 import type { LoyaltyGaugeView } from '../../core/systems/LoyaltyGauge';
 import { inferRarityTier } from '../../core/gacha/GachaRarity';
 import { isLukVisible } from '../../core/systems/LuckVisibility';
@@ -145,6 +146,13 @@ const TROOPS = [
     { id: 'CAVALRY', key: 'ui.apt.cavalry', zh: '騎兵' }, { id: 'INFANTRY', key: 'ui.apt.infantry', zh: '步兵' },
     { id: 'ARCHER', key: 'ui.apt.archer', zh: '弓兵' }, { id: 'SIEGE', key: 'ui.apt.siege', zh: '工兵' },
 ] as const;
+
+/** 藍底能力頁的功業一行：ep 缺值回空字串（不畫）；有值夾在 0～CAREER_EP_MAX */
+export function careerEpLineText(ep: unknown, t: (id: GeneralDetailTextId, ...args: Array<string | number>) => string): string {
+    if (typeof ep !== 'number' || !Number.isFinite(ep)) return '';
+    const n = Math.min(CAREER_EP_MAX, Math.max(0, Math.floor(ep)));
+    return t('career_ep_line', n, CAREER_EP_MAX);
+}
 
 /** 能力：六項；還沒看清的天賦與沒公開的運氣都寫「未知」，不露數字 */
 export function buildStats(ctx: GeneralDetailContext): StatsView {

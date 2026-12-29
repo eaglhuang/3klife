@@ -1,0 +1,12 @@
+{
+  "task": "PROG-r52-career-ep-detail",
+  "requests": [
+    {
+      "key": "ui.general.ux.career_ep_line",
+      "zhTW": "功業 {0}／{1}",
+      "screen": "general-detail",
+      "maxWidth": 12,
+      "note": "武將詳情藍底能力頁，兵種適性下方一行。{0} 為功業點數，{1} 為上限 100。語氣簡短，保留全形斜線。"
+    }
+  ]
+}
