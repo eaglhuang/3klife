@@ -93,7 +93,7 @@ export class GeneralPickerSheet {
         this._bubble.node.on(Node.EventType.TOUCH_END, () => {
             const id = this._view?.speech?.recommendId;
             if (id) { this._handlers?.onSelect(id); return; }
-            services().event.emit('SHOW_TOAST', { message: services().i18n.t('ui.domestic.pick.noBetter'), duration: 2 });
+            services().event.emit('SHOW_TOAST', { message: services().i18n.tr('ui.domestic.pick.noBetter', '目前沒有更擅長的人選'), duration: 2 });
         });
         this._speakerName = this._label('Name', this._bubble.node, 32, C.ink, 'left', true);
         this._speakerRank = this._label('Rank', this._bubble.node, 26, C.rank, 'left');

@@ -69,7 +69,7 @@ export function createGroceryShopUnsellableSuite(): TestSuite {
             btn.emit('touch-end');
             const toasts = emitted.filter((e) => e.name === 'SHOW_TOAST');
             assert.equals(1, toasts.length, '點不可賣列應發一則 SHOW_TOAST');
-            assert.equals('life.grocery.unsellable_heirloom', toasts[0]?.payload?.message, 'toast 文字應為不可賣說明鍵');
+            assert.equals('傳家寶是家裡的寶貝，不能賣。', toasts[0]?.payload?.message, '字典沒有鍵時 toast 應顯示中文，不露鍵名');
             assert.equals(0, sellCalls, '不可賣列點擊不得呼叫 sell');
         });
     });

@@ -87,6 +87,7 @@ export function createGeneralPickerNoRecommendSuite(): TestSuite {
         const toasts = await toastsDuring(services, () => bubble.emit(cc.Node.EventType.TOUCH_END));
         assert.equals(0, picked.length, '無推薦對象時不應選人');
         assert.equals(1, toasts.length, '無推薦對象時應發一則提示');
+        assert.equals('目前沒有更擅長的人選', toasts[0], '字典沒有鍵時提示應為中文，不露鍵名');
     });
 
     suite.test('recommendId 有值：點對話框跳到推薦的人，不發提示', async () => {

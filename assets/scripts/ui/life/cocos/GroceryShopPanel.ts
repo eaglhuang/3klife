@@ -17,6 +17,8 @@ import { PHONE_MIN_FONT, makeBox, makeLabel, newUiNode, onTapButton, placeBox, s
 import { makePager, type Pager } from './LifeListingBoardPanel';
 import { pageRange } from '../LifeListingBoardModel';
 import type { Translate } from './LifePanelView';
+import { zhTrOf } from '../../../shared/ZhTr';
+import { GROCERY_SHOP_ZH } from './LifeGroceryShopZh';
 
 const C_SCRIM = new Color(0, 0, 0, 150);
 const C_PANEL = new Color(28, 32, 44, 250);
@@ -45,6 +47,9 @@ export interface GroceryShopPanelDeps {
     /** 每筆成交後呼叫，讓錢包 HUD 等同步刷新 */
     readonly onChanged?: () => void;
 }
+
+/** 點不可賣的傳家物列的說明鍵（缺譯時用 LifeGroceryShopZh 的中文） */
+const UNSELLABLE_HEIRLOOM_KEY = 'life.grocery.unsellable_heirloom';
 
 interface RowNodes { root: Node; name: Label; info: Label; btn: Node; btnLabel: Label }
 
@@ -217,7 +222,7 @@ export class GroceryShopPanel extends Component {
             setBoxColor(row.btn, r.sellable ? C_BTN : C_BTN_OFF);
             row.btn.off(Node.EventType.TOUCH_END);
             if (r.sellable) row.btn.on(Node.EventType.TOUCH_END, () => this.report(this.deps.controller.sell(r.uid)));
-            else row.btn.on(Node.EventType.TOUCH_END, () => services().event.emit('SHOW_TOAST', { message: t('life.grocery.unsellable_heirloom'), duration: 2.5 }));
+            else row.btn.on(Node.EventType.TOUCH_END, () => services().event.emit('SHOW_TOAST', { message: zhTrOf(t)(UNSELLABLE_HEIRLOOM_KEY, GROCERY_SHOP_ZH[UNSELLABLE_HEIRLOOM_KEY]), duration: 2.5 }));
         });
         this.hideRowsFrom(rows.length);
     }
