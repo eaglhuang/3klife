@@ -17,7 +17,7 @@ import type { GeneralDetailOverviewContentState } from '../GeneralDetailOverview
 import type { HeirloomCardView, ItemSummaryView } from '../../../core/systems/HeirloomCardView';
 import { EQUIP_GEAR_NODE_PREFIX, EQUIP_ICON, EQUIP_ITEM_SUMMARY_NODE, buildDs3EquipCards, equipCellIconOf, equipIconY } from './EquipBindPathPolicy';
 import { SKIN } from '../../general-detail/GeneralDetailSkin';
-import { ds3Icon, ds3Label, ds3Reflow, ds3SetActive } from './Ds3NodeLookup';
+import { ds3Icon, ds3Label, ds3ReleaseIcons, ds3Reflow, ds3SetActive } from './Ds3NodeLookup';
 import { GearSlotPickController, type GearSlotPickFlowView, type GearSwapPlan } from '../../core/GearSlotPickController';
 import { GearPickPanelView, type GearPickClick } from './GearPickPanelView';
 import { uiConfirm } from '../../kit/UiPopup';
@@ -213,5 +213,7 @@ export class CharacterDs3EquipChild extends ChildPanelBase {
 
     public override onUnmount(): void {
         if (this._gearPickView instanceof GearPickPopupView) this._gearPickView.destroy();
+        // 關頁：整批歸還這一頁借的裝備圖（只有這一頁與選裝備彈窗用 CharacterDs3 標籤）
+        ds3ReleaseIcons(EQUIP_SLOTS.map((slot) => ds3Label(this.binder, this.hostNode, `EquipGlyph_${slot}`)?.node));
     }
 }

@@ -67,6 +67,15 @@ export function ds3Icon(host: Node, path: string | null, size: number, x: number
     }).catch(() => undefined);
 }
 
+/**
+ * 關頁時整批歸還裝備圖（tag CharacterDs3）。先把這些格的圖收起、忘掉要的路徑，
+ * 重開時才會重新借，不會拿到已經還掉的圖。引用計數規則不動，只是批次釋放。
+ */
+export function ds3ReleaseIcons(hosts: ReadonlyArray<Node | null | undefined>): void {
+    for (const host of hosts) if (host) ds3Icon(host, null, 0, 0, 0);
+    services().resource.releaseByTag('CharacterDs3');
+}
+
 export function ds3SetActive(binder: Ds3BinderLike, host: Node | null | undefined, name: string, active: boolean): void {
     const node = ds3Node(binder, host, name);
     if (!node) return;
