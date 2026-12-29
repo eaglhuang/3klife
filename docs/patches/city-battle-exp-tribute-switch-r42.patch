@@ -22,23 +22,27 @@ index 0210fc91a..c355660e6 100644
      }
    ],
    "largeTypes": [
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index d37a242a8..3d8db56bb 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
 @@ -12255,6 +12255,16 @@ export class GameSession implements AcademyRecordPort {
          this.commitCityDev(r.state, r.counters, undefined);
      }
  
 +    /**
-+     * 出戰勝利（正式結算 player-win）給一筆城市經驗，回玩家根據地（同 recordCityActivity 預設）。
++     * 出戰勝利（正式結算 player-win）：每座玩家擁有的城各記一筆，和季末固定經驗（grantPlayerSeasonExp）給的城一致。
 +     * 同一場只記一次靠 battleClaimId（_recordBattle 開頭的結算去重）；沒有場次號、教學戰、極速決戰不給；敗仗與平手不經此。
-+     * 每季上限是 battle_win 活動的 cap（靠既有 cityDev 計數器，不加欄位）。旗標關閉不記。
++     * 每城每季上限是 battle_win 活動的 cap（靠既有 cityDev 計數器，不加欄位）。旗標關閉不記。
 +     */
 +    private recordBattleWinCityExp(options: RecordBattleOptions): void {
 +        if (!options.battleClaimId || options.teachingSpirit || options.offBoard) return;
-+        this.recordCityActivity(null, 'general', 'battle_win', 'battle', false);
++        for (const cityId of this._playerCityList()) this.recordCityActivity(cityId, 'general', 'battle_win', 'battle', false);
 +    }
 +
      /**
       * 學府一堂課（TRAIN）真的完成（academy.step 已落盤）才記一次：同一堂（子嗣＋回合）重複通知不再記（去重只在這裡，記憶體）。
-      * 自動上課與積家主將上課都走這裡；byPlayer＝子嗣就是積家的主將。旗標關閉不記、不留鍵。
+      * 自動上課與玩家主將上課都走這裡；byPlayer＝子嗣就是玩家的主將。旗標關閉不記、不留鍵。
 @@ -13664,6 +13674,7 @@ export class GameSession implements AcademyRecordPort {
          if (result === 'player-win' && options.stageId === FIRST_YEAR_STORY_STAGE_ID) this.reportYear1Goal({ type: 'story-win' });
          if (result === 'player-win' && options.stageId === FIRST_YEAR_RAID_STAGE_ID) this.reportYear1Goal({ type: 'winter-raid' });
@@ -47,6 +51,10 @@ index 0210fc91a..c355660e6 100644
          // 年終守城打完（勝敗平都算）記下年份：不可重打，回到大廳後自動換年（PROG-2-9426）
          const defenseFought = Boolean(options.defense) && (result === 'player-win' || result === 'enemy-win' || result === 'draw');
          if (defenseFought) this._yearEndDefenseYear = this._clock.state.currentYear;
+diff --git a/assets/scripts/core/systems/CityTribute.ts b/assets/scripts/core/systems/CityTribute.ts
+index 65537d275..5b644aa6d 100644
+--- a/assets/scripts/core/systems/CityTribute.ts
++++ b/assets/scripts/core/systems/CityTribute.ts
 @@ -10,6 +10,7 @@ import cityProfiles from '../../../resources/data/city-profiles.provisional.json
  import cityGarrison from '../../../resources/data/city-garrison-grain.provisional.json';
  import cityAttributes from '../../../resources/data/city-attributes.provisional.json';
@@ -66,6 +74,10 @@ index 0210fc91a..c355660e6 100644
  }
  
  /** 算一城要的欄位（逐城資料；hasGovernor 沒有資料時不給） */
+diff --git a/assets/scripts/core/systems/V66Switches.ts b/assets/scripts/core/systems/V66Switches.ts
+index e632d814e..33131d134 100644
+--- a/assets/scripts/core/systems/V66Switches.ts
++++ b/assets/scripts/core/systems/V66Switches.ts
 @@ -4,7 +4,7 @@
   */
  import { previewSearch } from './PreviewUrl';
@@ -77,7 +89,7 @@ index 0210fc91a..c355660e6 100644
      /** 上了假消息當的勢力，這一季的來犯撲空 */
 @@ -15,6 +15,8 @@ export const V66_DEFAULTS: Readonly<Record<V66Switch, boolean>> = Object.freeze(
      tallyReclaim: false,
-     /** 陣亡、離隊、退役、被擒的人卸下主事、縣令、出征支援與官位 */
+     /** 陣亡、離隊、退役、被擒的人卸下主事、縣令、出征支援與官職 */
      vacatePosts: false,
 +    /** 各城收益總表、城市經驗、城市升級等城市系統（正式開關，預設關；網址 ?cityTribute=1 開、=0 關，網址優先） */
 +    cityTribute: false,
@@ -97,3 +109,220 @@ index 0210fc91a..c355660e6 100644
 +    if (url) return url[1] === '1';
 +    return V66_DEFAULTS[name];
  }
+diff --git a/tests/CityBattleWinExp.test.ts b/tests/CityBattleWinExp.test.ts
+new file mode 100644
+index 000000000..4e72b7611
+--- /dev/null
++++ b/tests/CityBattleWinExp.test.ts
+@@ -0,0 +1,142 @@
++/**
++ * 出戰勝利給城市經驗（總PM 1040 A）：只在 ?cityTribute=1；每座玩家擁有的城各一筆（和季末固定經驗同一批城）；
++ * 同一場只給一次；每城每季上限靠既有城計數器（cityDev 欄位，不加欄位）。
++ * 敗仗、平手、教學戰、極速決戰、沒有場次號的結算都不給；切磋不經 recordBattle，切磋後城市經驗不變。
++ */
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
++import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
++import { CITY_DEV_TUNING, type CityDevCounters, type CityDevState } from '../assets/scripts/core/systems/CityDevelopment';
++import { runSparFlow, SparFlowRunner, type SparFlowDeps, type SparFlowView } from '../assets/scripts/core/life/duel/DuelSparFlow';
++import { resetSparSettlements } from '../assets/scripts/core/life/duel/DuelSpar';
++import { assert, TestSuite } from './TestRunner';
++
++function gen(id: string): GeneralConfig {
++    return { id, name: id, faction: 'player', hp: 100, atk: 10, def: 10, speed: 5, troops: 100, level: 1, tags: [] } as unknown as GeneralConfig;
++}
++
++async function wiredSession(): Promise<GameSession> {
++    FriendshipService.resetInstance();
++    const session = new GameSession(3);
++    session.setRosterStore(new InMemoryRosterStore([gen('lead')]));
++    const bundle = createLocalApi(new PlayerSaveService(new MemoryStorageAdapter()), { now: () => 1_000 });
++    bundle.setItemAuthority(session.itemAuthority());
++    session.setItemApi(bundle.api);
++    await session.setLeadGeneral('lead');
++    return session;
++}
++
++async function withFlag<T>(search: string, run: () => Promise<T> | T): Promise<T> {
++    const g = globalThis as { location?: unknown };
++    const was = g.location;
++    g.location = { search };
++    setPreviewUrlSwitches(true);
++    try { return await run(); } finally { g.location = was; setPreviewUrlSwitches(false); }
++}
++
++/** 指定幾座玩家城（同 _playerCityList 的回傳；測試用，不動正式資料） */
++function ownCities(s: GameSession, ids: string[]): void {
++    (s as unknown as { _playerCityList: () => string[] })._playerCityList = () => ids;
++}
++
++const expOf = (s: GameSession, cityId: string): number =>
++    (s as unknown as { _cityDev: CityDevState })._cityDev[cityId]?.exp ?? 0;
++
++const totalExp = (s: GameSession): number =>
++    Object.values((s as unknown as { _cityDev: CityDevState })._cityDev).reduce((sum, e) => sum + e.exp, 0);
++
++const battleWinKeys = (s: GameSession): number =>
++    Object.keys((s as unknown as { _cityDevCounters: CityDevCounters })._cityDevCounters.used).filter((k) => k.endsWith('|battle_win')).length;
++
++const BATTLE_WIN = CITY_DEV_TUNING.activities.find((a) => a.id === 'battle_win');
++
++export function createCityBattleWinExpSuite(): TestSuite {
++    const suite = new TestSuite('CityBattleWinExp (出戰勝利給城市經驗)');
++
++    suite.test('數值存在；旗標開：勝仗每座玩家城各給一筆；同一場重複結算不再給', async () => {
++        await withFlag('?cityTribute=1', async () => {
++            const s = await wiredSession();
++            const per = BATTLE_WIN?.exp ?? 0;
++            assert.isTrue(per > 0, '出戰勝利有數值');
++            ownCities(s, ['xiangyang', 'fancheng']);
++            await s.recordBattle([], 'player-win', { battleClaimId: 'b-1' });
++            assert.equals(per, expOf(s, 'xiangyang'), '第一座城一筆');
++            assert.equals(per, expOf(s, 'fancheng'), '第二座城一筆');
++            await s.recordBattle([], 'player-win', { battleClaimId: 'b-1' });
++            assert.equals(per * 2, totalExp(s), '同一場只給一次');
++        });
++    });
++
++    suite.test('每城每季上限：各城各自到 battle_win 的 cap 為止；換季歸零', async () => {
++        await withFlag('?cityTribute=1', async () => {
++            const s = await wiredSession();
++            const cap = BATTLE_WIN?.cap ?? 0;
++            const per = BATTLE_WIN?.exp ?? 0;
++            assert.isTrue(cap > 0 && per > 0, '每季上限與每場經驗都有數值');
++            ownCities(s, ['xiangyang', 'fancheng']);
++            const wins = Math.ceil(cap / per);
++            for (let i = 1; i <= wins + 2; i++) await s.recordBattle([], 'player-win', { battleClaimId: `cap-${i}` });
++            assert.equals(cap, expOf(s, 'xiangyang'), '襄陽本季最多 cap');
++            assert.equals(cap, expOf(s, 'fancheng'), '樊城本季也最多 cap（每城各自算）');
++        });
++    });
++
++    suite.test('敗仗、平手、教學戰、極速決戰、沒有場次號的結算都不給', async () => {
++        await withFlag('?cityTribute=1', async () => {
++            const s = await wiredSession();
++            ownCities(s, ['xiangyang']);
++            await s.recordBattle([], 'enemy-win', { battleClaimId: 'lose-1' });
++            await s.recordBattle([], 'draw', { battleClaimId: 'draw-1' });
++            await s.recordBattle([], 'player-win', { battleClaimId: 'teach-1', teachingSpirit: {} as never }).catch(() => undefined);
++            await s.recordBattle([], 'player-win', { battleClaimId: 'off-1', offBoard: true });
++            await s.recordBattle([], 'player-win', {});
++            assert.equals(0, totalExp(s), '都不給');
++            assert.equals(0, battleWinKeys(s), '不產生計數鍵');
++        });
++    });
++
++    suite.test('切磋（不經 recordBattle）：完成的切磋後，城市經驗與 battle_win 計數都不變', async () => {
++        await withFlag('?cityTribute=1', async () => {
++            const s = await wiredSession();
++            ownCities(s, ['xiangyang']);
++            const fakeView: SparFlowView = {
++                pickMode: async () => 'serious',
++                pickOwn: async () => 'guanyu',
++                playStage: (_o, _p, done) => done(),
++                showText: async () => undefined,
++            };
++            const deps: SparFlowDeps = {
++                view: fakeView, runner: new SparFlowRunner(),
++                own: [{ name: '關羽', general: { id: 'guanyu', force: 97, intellect: 75 } }],
++                opp: { name: '呂布', general: { id: 'lvbu', force: 99, intellect: 20 } },
++                quota: { consume: () => 'free' as const },
++                quarter: 3, atArena: false, affinityOf: () => 100, seedFor: () => 4242,
++                t: (key: string) => key,
++                onCompleted: () => undefined,
++            };
++            resetSparSettlements();
++            const before = totalExp(s);
++            const done = await runSparFlow(deps);
++            assert.isTrue(done !== null && done.started && done.result !== null, '切磋確實完成');
++            assert.equals(before, totalExp(s), '切磋後城市經驗不變');
++            assert.equals(0, battleWinKeys(s), '切磋不產生 battle_win 計數');
++            resetSparSettlements();
++        });
++    });
++
++    suite.test('旗標關：勝仗不給，沒有任何城市經驗', async () => {
++        await withFlag('', async () => {
++            const s = await wiredSession();
++            ownCities(s, ['xiangyang']);
++            await s.recordBattle([], 'player-win', { battleClaimId: 'off-flag-1' });
++            await s.recordBattle([], 'player-win', { battleClaimId: 'off-flag-2' });
++            assert.equals(0, totalExp(s), '旗標關閉不給');
++        });
++    });
++
++    return suite;
++}
+diff --git a/tests/CityTributeSwitch.test.ts b/tests/CityTributeSwitch.test.ts
+new file mode 100644
+index 000000000..13fddf0b9
+--- /dev/null
++++ b/tests/CityTributeSwitch.test.ts
+@@ -0,0 +1,63 @@
++/**
++ * cityTribute 正式開關（V66Switches）：預設關；網址 ?cityTribute=1 開、=0 關，網址優先於預設；
++ * 全專案讀這個旗標只能走 cityTributeFlagged（靜態檢查守住，不准直接讀網址字串）。
++ */
++import fs from 'fs';
++import path from 'path';
++import { cityTributeFlagged } from '../assets/scripts/core/systems/CityTribute';
++import { setV66Switch, V66_DEFAULTS, v66On } from '../assets/scripts/core/systems/V66Switches';
++import { assert, TestSuite } from './TestRunner';
++
++const ALLOWED = new Set(['CityTribute.ts', 'V66Switches.ts']);
++
++/** 掃 assets/scripts：非註解行不得直接讀 cityTribute 網址參數（?cityTribute=、get('cityTribute') 之類），只能走 cityTributeFlagged／v66On */
++function directReadsOutside(dir: string, out: string[] = []): string[] {
++    for (const name of fs.readdirSync(dir)) {
++        const abs = path.join(dir, name);
++        if (fs.statSync(abs).isDirectory()) { directReadsOutside(abs, out); continue; }
++        if (!name.endsWith('.ts') || ALLOWED.has(name)) continue;
++        fs.readFileSync(abs, 'utf8').split('\n').forEach((line, i) => {
++            const code = line.trim();
++            if (code.startsWith('//') || code.startsWith('*') || code.startsWith('/*')) return;
++            if (/cityTribute=|[(,]\s*['"`]cityTribute['"`]/.test(code)) out.push(`${abs}:${i + 1}`);
++        });
++    }
++    return out;
++}
++
++export function createCityTributeSwitchSuite(): TestSuite {
++    const suite = new TestSuite('CityTributeSwitch (cityTribute 正式開關)');
++
++    suite.test('預設關：沒有網址參數時關；?cityTribute=1 開；?cityTribute=0 關（網址優先）', () => {
++        setV66Switch('cityTribute', null);
++        assert.equals(false, V66_DEFAULTS.cityTribute, '正式預設關');
++        assert.equals(false, cityTributeFlagged(''), '沒網址＝關');
++        assert.equals(true, cityTributeFlagged('?cityTribute=1'), '=1 開');
++        assert.equals(true, cityTributeFlagged('?x=1&cityTribute=1'), '多參數中的 =1 開');
++        assert.equals(false, cityTributeFlagged('?cityTribute=0'), '=0 關');
++        assert.equals(false, cityTributeFlagged('?cityTribute=10'), '不是 1 也不是 0 的值不算開');
++    });
++
++    suite.test('正式開關打開（覆寫）＝與網址 ?cityTribute=1 的結果相同；還原後回到預設', () => {
++        setV66Switch('cityTribute', true);
++        try {
++            assert.equals(true, cityTributeFlagged(''), '正式開關開＝開');
++            assert.equals(cityTributeFlagged('?cityTribute=1'), cityTributeFlagged(''), '與網址打開相同');
++        } finally { setV66Switch('cityTribute', null); }
++        assert.equals(false, cityTributeFlagged(''), '還原後關');
++    });
++
++    suite.test('與其他 v66 開關的語意不變：網址 =0 關、=1 開，預設仍是關', () => {
++        assert.equals(false, v66On('rumorHold', '?rumorHold=0'), '=0 等同關');
++        assert.equals(true, v66On('rumorHold', '?rumorHold=1'), '=1 仍開');
++        assert.equals(false, v66On('rumorHold', ''), '預設關');
++    });
++
++    suite.test('靜態守住：assets/scripts 內（非註解）沒有直接讀 cityTribute 網址或鍵名的地方，都走 cityTributeFlagged', () => {
++        const root = path.resolve(__dirname, '../assets/scripts');
++        const hits = directReadsOutside(root);
++        assert.equals(0, hits.length, `直接讀取處：${hits.join(', ')}`);
++    });
++
++    return suite;
++}

@@ -1,8 +1,9 @@
 # C 線交接（城市／官職／打探／升級）
 
 ## 進度與最後提交
-- 最後推送：`95e06dfd28`（cloud/C-resource，接線第二版草稿）。之前的重要提交：`0ec7103bea`（升級介面）、`a8b242c0cc`（打探價格）、`049d122a1a`（打探三級）、`ff1e632685`（全部自動任命）、`09dfed3bb9` 與 `f6a20fb05e`（升級提示）。
+- 最後推送：`ba34c40ea`（交接檔的補底說明）；本次新增補丁 `docs/patches/city-battle-exp-tribute-switch-r42.patch`。更早的：`95e06dfd28`（cloud/C-resource，接線第二版草稿）。之前的重要提交：`0ec7103bea`（升級介面）、`a8b242c0cc`（打探價格）、`049d122a1a`（打探三級）、`ff1e632685`（全部自動任命）、`09dfed3bb9` 與 `f6a20fb05e`（升級提示）。
 - 所有補丁都在 `docs/patches/`，格式是增量或整組（見下表）。
+- 出錯紀錄：`024624a63` 與 `f81a7f5d1` 是當時推壞的補丁（只含部分內容）。後面的提交已用完整檔覆寫同路徑，舊提交留在歷史，不要套用舊版。
 
 ## 補丁與狀態
 | 補丁 | 內容 | 狀態 |
@@ -17,6 +18,7 @@
 | city-scout-intel-1940 | 打探三級：城詳細＋該國同級情報，共用 buyIntel | 已交 r37 底；待總PM |
 | city-upgrade-iface-0620 | cityUpgradeCheck、applyCityUpgrade 前後數值 | 已交 r38 底；待合 |
 | cloud-wiring-0620 / -v2 | 接 CityUpgradeService／CityScoutService 的真來源 | 草稿，未合、未推 feat |
+| city-battle-exp-tribute-switch-r42 | A：出戰勝利每座玩家城各給一筆（battle_win，每場 4、每城每季 cap 12，同場只記一次；切磋、教學戰、極速決戰不給）；B：cityTribute 正式開關（預設關，網址 =1 開、=0 關，網址優先） | 底 cloud/v66-r42 `559b4b5f87b259311893d02d81a6126ee9d3a983`；增量（git diff，6 檔，328 行）；待合 |
 
 ## 補丁底與套用順序（完整 SHA，接手用）
 | 補丁 | 底（完整 SHA） | 增量或整組 | 套用順序 |
@@ -31,6 +33,8 @@
 - 公開可取得的參考底：`cloud/v66-r41` = `d07f168715aa4546014518d46d51eb732055b6a3`（只用來跑聚焦測試，見下）。
 - cloud-wiring 的 v1、v2 不能只套在 r41 上：v1 需要 `CityScoutService.ts`、`CityUpgradeService.ts`；v2 需要 `CityCloudAdapter.ts`、`tests/CityCloudWiring.test.ts`，這些不在 r41。
 - 「已交 rNN 底」的補丁，表格上的 rNN 即為底；不清楚的一律問舊 C。
+- 隊長裁定：r36～r38、1449／1449b、1940、0620 升級介面的內容都已進 `cloud/v66-r41`，之後一律以 r41（新補丁以 r42）為底，不必再套舊補丁。接線以 `mailbox/to-claude/attachments/cloud-qa/cloud-wiring-full.txt` 為準（底＝整合分支併 r41，已驗過）。
+- 更正：`a4132ea58f` 是公開分支 `feat/v66-integrate-r33` 的提交（`a4132ea58f62ac4571ecdd5ed574d5ac5ebb989d`），不是私有。
 
 ## 還沒做完或要注意
 - 打探價格的 5 項測試在併 r41 的底上失敗：需要套 merge-r38-followup（測試要加 `&intelOn=1`，IntelPurchaseModel 型別補 `purchase`）。
@@ -40,6 +44,20 @@
 - 上季資料 `lastSeason` 沒有來源，維持空陣列；升級費用與被圍、治安暫停不做（規則沒有）。
 - 規則指紋：共用規則已改動，RULE_VER 仍是 50，要總PM 決定是否升版（我沒動 RuleVersion）。
 
+## 子代理與派工規則（使用者規定，即刻生效）
+- 子代理一律只用 `lite-reader`（查、讀、摘要）與 `lite-writer`（小改動、跑指令、跑測試），叫的時候不要另外指定 model。
+- 要用其他種類（general-purpose、Explore、Plan、claude、fork 等）或 Workflow，必須先寄信向隊長申請：要用哪一種、做什麼、為什麼 lite 做不到、預計幾個；隊長同意才能用。
+- 同時最多 2 個子代理。
+- 正在跑的非 lite 子代理讓它做完，之後不再開。
+
+## 推檔腳本（push_files，本機用 curl 呼叫同一支 GitHub MCP）
+- 腳本放在 `scratchpad/push_files.py`（金鑰由環境代理加上，腳本裡沒有）。用法：`python3 push_files.py cloud/C-resource "提交訊息" 本機檔=倉庫路徑 [本機檔=倉庫路徑 ...]`。
+- 只允許 `cloud/C-resource`。推完要 fetch 回來，比對 sha256 一致才算數。
+- 被權限機制擋下就停，回報，不換方式。
+
+## 交補丁前固定跑的守門測試
+- `FOCUS=IterableSpreadGuard,I18nMissingKeys,UiSelfDrawGuard`（r42 上 11/11）。
+
 ## 怎麼跑測試（不依賴 ../run.sh）
 在 repo 根目錄（或 `git worktree add --detach ../base <底的完整 SHA>`）：
 1. 裝依賴（只裝一次）：`npm ci --ignore-scripts --no-audit --no-fund`
@@ -48,6 +66,7 @@
    `FOCUS=CityDevelopment,CityScoutTier,CityUpgradeInterface,CityUpgradeCard,CityExtraSave npx ts-node --transpile-only -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js --project tsconfig.test.json tests/_focus-run.ts`
    輸出最後一行 `FOCUS SUMMARY {...}`，看 failed 是否為 0。
 4. 不跑全套件。`CityCloudWiring` 要在有補丁的底上跑，同樣的方式把 FOCUS 改成 `CityCloudWiring`。
+5. 在 `cloud/v66-r42` 上另跑：`FOCUS=CityBattleWinExp,CityTributeSwitch`，與相關套件（BattleAftermath、BattleClaimDurable、BattleGearDrop、CityAcademyLesson、CityTribute、CityUpgradeCard、CityUpgradeInterface、CityExtraSave、CityDevelopment、CityScoutTier、OfficerAppointModel、V66Switches）合跑 179/179。
 
 `tests/_focus-run.ts`：
 ```ts
