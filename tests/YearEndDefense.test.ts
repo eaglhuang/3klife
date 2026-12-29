@@ -182,6 +182,53 @@ export function createYearEndDefenseSuite(): TestSuite {
         }
     });
 
+    suite.test('第一次年終守城大敗：人口不扣，不管第幾年；第二次大敗照扣人口；存讀後仍判得對', async () => {
+        const open = async (adapter: MemoryStorageAdapter) => {
+            const session = makeSession(adapter);
+            assert.isTrue(await session.setLeadGeneral('lead-1'));
+            session.setRandomSource(() => 0.99);
+            return session;
+        };
+        const setYear = (session: GameSession, year: number) => {
+            (session as unknown as { _clock: { _state: { currentYear: number } } })._clock._state.currentYear = year;
+        };
+        const rout = async (session: GameSession) => {
+            const population = session.cityPopulation;
+            await session.recordBattle(['lead-1'], 'enemy-win', {
+                defense: { moraleOnVictory: 2, playerGeneralsDown: true },
+                hpRatioAfterBattle: { 'lead-1': 0 },
+            });
+            return session.cityPopulation - population;
+        };
+        for (const year of [1, 2, 3, 7]) {
+            const session = await open(new MemoryStorageAdapter());
+            setYear(session, year);
+            assert.equals(0, await rout(session), `第 ${year} 年第一次大敗不扣人口`);
+            setYear(session, year + 1);
+            assert.isTrue((await rout(session)) < 0, `第 ${year + 1} 年第二次大敗照扣人口`);
+        }
+        for (const year of [2, 5]) {
+            const adapter = new MemoryStorageAdapter();
+            const first = await open(adapter);
+            setYear(first, year);
+            await first.save();
+            const reopen = async () => {
+                const session = makeSession(adapter);
+                assert.isTrue(await session.load());
+                session.setRandomSource(() => 0.99);
+                return session;
+            };
+            const before = await reopen();
+            assert.equals(0, before.yearEndDefenseYear);
+            assert.equals(0, await rout(before), `第 ${year} 年讀檔後仍是第一次大敗，不扣人口`);
+            await before.save();
+            const after = await reopen();
+            assert.isTrue(after.yearEndDefenseYear > 0, '守過的年份有存下來');
+            setYear(after, year + 1);
+            assert.isTrue((await rout(after)) < 0, `守過後讀檔：第 ${year + 1} 年大敗照扣人口`);
+        }
+    });
+
     suite.test('設定檔：三檔依年度切換，起始第 1／3／5 年；壞檔用預設', () => {
         const real = parseYearEndDefenseConfig(readData('year-end-defense.json'));
         assert.equals(3, real.tiers.length);

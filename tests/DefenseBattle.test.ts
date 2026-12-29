@@ -69,10 +69,11 @@ function newSession(): GameSession {
     return session;
 }
 
-/** 大敗扣人口是第 2 年起的規則（首年守城免扣，使用者 12/26 裁定） */
+/** 大敗扣人口是第二次年終守城起的規則（第一次守城免扣，不分年份）；這裡先標記「已守過第一次」（_yearEndDefenseYear = 1） */
 function laterYearSession(): GameSession {
     const session = newSession();
     (session as unknown as { _clock: { _state: { currentYear: number } } })._clock._state.currentYear = 2;
+    (session as unknown as { _yearEndDefenseYear: number })._yearEndDefenseYear = 1;
     return session;
 }
 

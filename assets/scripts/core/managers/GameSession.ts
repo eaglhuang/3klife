@@ -13918,7 +13918,7 @@ export class GameSession implements AcademyRecordPort {
             const early = this._applySortieCost(result, options, freeRetry);
             const earlyLordDefense = this._settleLordDefense(options.lordWar, result, early.lostTroopsApplied);
             const earlySortie = this._settlePersonalSortie(options.personalSortie, result);
-            const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, spareRaid, earlySortie?.gold ?? 0) : undefined;
+            const earlyAftermath = early.outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(early.outcomeKind, early.lostTroopsApplied, options.defense, early.sortieLoss, options.victoryGrant, spareRaid, earlySortie?.gold ?? 0, firstYearEndDefense) : undefined;
             const earlyGearOffer = this._grantBattleGear(result, options, stageReplay);
             this._grantCapturedEnemyGear(result, options);
             this._takeBattleSlainMounts(result, options);
@@ -13943,7 +13943,7 @@ export class GameSession implements AcademyRecordPort {
         }
 
         // 戰後獎懲（PROG-2-9149）：糧草、黃金、戰利品入帳，失敗扣民心；教學戰不結算
-        const aftermath = outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(outcomeKind, lostTroopsApplied, options.defense, sortieLoss, options.victoryGrant, spareRaid, personalSortie?.gold ?? 0) : undefined;
+        const aftermath = outcomeKind && !options.teachingSpirit ? this._applyBattleAftermath(outcomeKind, lostTroopsApplied, options.defense, sortieLoss, options.victoryGrant, spareRaid, personalSortie?.gold ?? 0, firstYearEndDefense) : undefined;
 
         const source = battleExpSource(result);
         const discovery = source ? this._applyDiscoveryExp(source) : undefined;
@@ -14084,7 +14084,7 @@ export class GameSession implements AcademyRecordPort {
      * 戰後獎懲入帳（PROG-2-9149）：糧草（不超過軍備上限）、黃金（走錢包、不超過太守府等級上限）、
      * 戰利品進背包、失敗扣民心；回傳帳本給結算畫面。錢包尚未綁定（沒進過大廳）時黃金不入帳也不提示。
      */
-    private _applyBattleAftermath(outcome: 'win' | 'draw' | 'loss', lostTroops: number, defense?: RecordBattleOptions['defense'], sortieLoss?: { reduced: number; woundedSent: number } | null, victoryGrant?: VictoryGrant | null, keepMorale = false, sortieGold = 0): BattleAftermathLedger {
+    private _applyBattleAftermath(outcome: 'win' | 'draw' | 'loss', lostTroops: number, defense?: RecordBattleOptions['defense'], sortieLoss?: { reduced: number; woundedSent: number } | null, victoryGrant?: VictoryGrant | null, keepMorale = false, sortieGold = 0, firstYearEndDefense = false): BattleAftermathLedger {
         const wallet = this._missionWallet;
         const ledger = planBattleAftermath(outcome, {
             food: this._military.food,
@@ -14110,8 +14110,8 @@ export class GameSession implements AcademyRecordPort {
         const defenseOutcome = defense ? defenseOutcomeOf(outcome === 'win' ? 'player-win' : outcome === 'loss' ? 'enemy-win' : 'draw', defense.playerGeneralsDown) : null;
         if (defenseOutcome === 'defeat' || defenseOutcome === 'rout') {
             const before = this._cityEconomy;
-            // 首年守城即使大敗也只扣民心，不扣人口
-            this._applyDefenseDefeatEconomy(defenseOutcome === 'rout' && this._clock.state.currentYear !== 1 ? 'rout' : 'defeat', defense ?? undefined);
+            // 第一次年終守城（不分年份）與首年守城即使大敗也只扣民心，不扣人口；第二次起照扣
+            this._applyDefenseDefeatEconomy(defenseOutcome === 'rout' && !firstYearEndDefense && this._clock.state.currentYear !== 1 ? 'rout' : 'defeat', defense ?? undefined);
             ledger.morale = this._cityEconomy.morale - before.morale;
             ledger.populationLost = before.population - this._cityEconomy.population;
         } else {
