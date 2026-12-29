@@ -13,8 +13,8 @@ import { buildTallyCardCatalog } from '../assets/scripts/core/config/TallyCardCa
 import { isTallyCardPendingEffect } from '../assets/scripts/ui/shared/TallyPendingEffect';
 import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
 
-const SHELL_SSR = 'tiger-tally-dan-yang';      // 步兵 rare，殼（tally-dan-yang）
-const SHELL_CAV = 'tiger-tally-tie-qi';        // 騎兵 epic，殼（tally-tie-qi）
+const SHELL_SSR = 'tiger-tally-nan-man-yong-shi'; // 步兵 rare，殼（tally-nan-man-yong-shi，裁定追加、無被動）
+const SHELL_CAV = 'tiger-tally-nan-man-bao-qi';    // 騎兵 rare，殼（tally-nan-man-bao-qi，裁定追加、無被動）
 const USABLE_CAV = 'tiger-tally-cavalry-shock'; // 騎兵 normal，可用
 const USABLE_CAV2 = 'tiger-tally-hu-bao';       // 騎兵 epic，可用
 
