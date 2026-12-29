@@ -1,0 +1,413 @@
+diff --git a/assets/scripts/battle/shared/EndTurnDeployGate.ts b/assets/scripts/battle/shared/EndTurnDeployGate.ts
+index 44b8969c1..7c3782452 100644
+--- a/assets/scripts/battle/shared/EndTurnDeployGate.ts
++++ b/assets/scripts/battle/shared/EndTurnDeployGate.ts
+@@ -33,8 +33,9 @@ export function endTurnNeedsDeploy<F>(units: Iterable<EndTurnUnitLike<F>>, playe
+ export function needDeployHintVisible<F>(
+     units: Iterable<EndTurnUnitLike<F>>,
+     playerFaction: F,
+-    state: { readonly autoPlay: boolean; readonly battleEnded: boolean; readonly advancing: boolean },
++    state: { readonly autoPlay: boolean; readonly battleEnded: boolean; readonly advancing: boolean; readonly guideCardUp?: boolean },
+ ): boolean {
+-    if (state.autoPlay || state.battleEnded || state.advancing) return false;
++    // 守城引導卡還在畫面上時讓位給卡片（issue 5462）；卡關掉後才常駐
++    if (state.autoPlay || state.battleEnded || state.advancing || state.guideCardUp === true) return false;
+     return endTurnNeedsDeploy(units, playerFaction);
+ }
+diff --git a/assets/scripts/battle/views/BattleFeatsDirector.ts b/assets/scripts/battle/views/BattleFeatsDirector.ts
+index e012a0348..193998a35 100644
+--- a/assets/scripts/battle/views/BattleFeatsDirector.ts
++++ b/assets/scripts/battle/views/BattleFeatsDirector.ts
+@@ -123,7 +123,7 @@ export class BattleFeatsDirector {
+                 hasSkill: !!ctrl.getPlayerSeedTacticDescriptor?.(),
+             });
+             if (this.feats.length === 0) this.panel.hide();
+-            else this.refresh(true);
++            else this.refresh(false); // 開戰收合，玩家點標籤才展開（issue 5462）；達成重畫不展開
+         } catch (error) {
+             UCUFLogger.warn(LogCategory.BATTLE, '[BattleFeats] 出題略過', error);
+         }
+diff --git a/assets/scripts/battle/views/BattleScene.ts b/assets/scripts/battle/views/BattleScene.ts
+index 478d248b1..38c39d705 100644
+--- a/assets/scripts/battle/views/BattleScene.ts
++++ b/assets/scripts/battle/views/BattleScene.ts
+@@ -789,13 +789,22 @@ export class BattleScene extends Component {
+       // 年終守城玩家引導（PROG-2-10019）：進場提示＋部署階段橫幅；未部署的開戰閘門在 TurnFlowManager／BattleUIBridge
+       if (!battleParams.tutorial && this.ctrl?.state.siegeDefender === Faction.Player) {
+         const lookup = withDefenseGuideFallback((key, ...args) => services().i18n.t(key, ...args));
+-        this.deployRuntime?.showToast(lookup('ui.battle.defense.entry', String(this.ctrl.defenseBattle.turnLimit)), 5);
+         // 保底兵（PROG-2-10023）：沒卡或糧草不足以部署任何兵種時發一張步兵卡，閘門才不會卡死
+         if (this.ctrl.grantDefenseGuardInfantry()) {
+           this.deployRuntime?.showToast(lookup('ui.battle.defense.guard_granted', services().i18n.t('ui.general.aptitude.troop_infantry')), 5);
+           this.battleScenePanel?.setGuardTicket?.(TroopType.Infantry); // 能用券的卡面加「保」小標（PROG-2-10041）
+           this.guardTicketHeld = true;
+         }
++        // 進場 toast（ui.battle.defense.entry）：有引導卡面板時先壓著，等卡實際關掉（或建立失敗回報關著）才補出一次（issue 5462）；無面板照舊立即出
++        const entryText = lookup('ui.battle.defense.entry', String(this.ctrl.defenseBattle.turnLimit));
++        const guideOnPanel = !!(this.battleUIBridge && this.battleScenePanel);
++        if (this.battleUIBridge && guideOnPanel) {
++          this.battleUIBridge.onGuideCardChanged = () => this.turnFlowManager?.syncNeedDeployHint();
++          this.battleUIBridge.markDefenseGuideArmed();
++          this.battleUIBridge.armDefenseEntryToast(entryText, 5);
++        } else {
++          this.deployRuntime?.showToast(entryText, 5);
++        }
+         this.defenseGuide = new DefenseDeployGuide(services().event, lookup, hint => services().event.emit('first-battle-guide', hint), 0);
+       }
+       // 盟軍援軍（PROG-2-12169）：第 2 回合自動到場；底部盟軍列只顯示、不可拖
+@@ -946,6 +955,7 @@ export class BattleScene extends Component {
+     this.sceneContext.isDuelPanelActive = false;
+     this.skillTargetingFlow?.cancelPendingSkillTargeting(false);
+     this.battleUIBridge?.unsubscribeEvents();
++    this.battleUIBridge?.cancelDefenseEntryToast();
+     this.defenseGuide?.dispose();
+     this.defenseGuide = null;
+     this.enemyIntentView?.dispose();
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 95fab7deb..e2daa5a88 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -398,6 +398,16 @@ export class BattleUIBridge {
+   private _foodEmptyLogged = false;
+   /** 教學浮窗與敵軍來襲橫幅排隊狀態（同畫面一次只一個提示，教學優先） */
+   private _laneBannerQueue: LaneBannerQueueState = INITIAL_LANE_BANNER_QUEUE;
++  /** 守城引導卡（issue 5462）：是否已建立、目前是否展開；開合變化時通知回合流程重算拖兵條 */
++  private _defenseGuideArmed = false;
++  /** 收到第一次開合回報（面板排版完成）才算定案；定案前卡還在建立中 */
++  private _defenseGuideSettled = false;
++  private _defenseGuideUp = false;
++  public onGuideCardChanged: (() => void) | null = null;
++  /** 守城進場 toast（issue 5462）：引導卡在畫面上時先壓著，卡關掉後補出一次；一場只出一次 */
++  private _defenseEntryPending: { text: string; duration: number } | null = null;
++  private _defenseEntryDone = false;
++  private _defenseEntryCancelled = false;
+   /** 推薦戰法檢核（PROG-2-1763）：每個關卡只查一次；缺口帶進軍師 HUD 的對策缺口欄 */
+   private _loadoutCheckedFor: string | null = null;
+   private _loadoutGaps: string[] = [];
+@@ -798,7 +808,7 @@ export class BattleUIBridge {
+       svc.event.on(EVENT_NAMES.ShowToast,               this._onShowToast.bind(this)),
+       // 大廳那條 SHOW_TOAST 在戰場沒有人接：轉到戰場的提示條，否則「接著打上一場」「守軍被圍」等看不到
+       svc.event.on('SHOW_TOAST',                        (e: { message?: string; duration?: number }) => this._onShowToast({ text: e?.message ?? '', duration: e?.duration, surviveOverlay: true })),
+-      svc.event.on('first-battle-guide-open',           (open: boolean) => this._onTutorialCardOpen(!!open)),
++      svc.event.on('first-battle-guide-open',           (open: boolean) => { this._onGuideCardOpenEvent(!!open); this._onTutorialCardOpen(!!open); }),
+       // 工兵攻城（PROG-2-1868）：堡壘血量原本只在除錯面板看得到，受損時寫進戰報
+       svc.event.on(EVENT_NAMES.FortressDamaged,         this._onFortressDamaged.bind(this)),
+       // Buff/Debuff 飄字（主戰場UI規格書 §3.2，PROG-2-1869）
+@@ -2506,6 +2516,7 @@ export class BattleUIBridge {
+    * 以前這裡立刻清空演出佇列，最後一擊玩家看不到。玩家撤退、極速決戰／略過（cause 'auto'）照舊立即結算。
+    */
+   private _onBattleEnded(data: { result: string; retreated?: boolean; timeUp?: boolean; cause?: string; timeUpVerdict?: TimeUpVerdict }): void {
++    this._defenseEntryPending = null; // 戰鬥結束後引導卡才關，不補進場 toast（issue 5462）
+     this._hideTileBuffInfo();
+     if (!this.duelCapture) {
+       const c = this.ctx;
+@@ -3642,6 +3653,49 @@ export class BattleUIBridge {
+     this.ctx.deployRuntime?.showToast(data.text, data.duration, data.surviveOverlay ? { surviveOverlay: true } : undefined);
+   }
+ 
++  /** 守城引導卡建立時呼叫（issue 5462）：建立中先讓位；實際開合回報到了才定案（開了就一直讓，關了才放行） */
++  public markDefenseGuideArmed(): void {
++    this._defenseGuideArmed = true;
++    this._defenseGuideSettled = false;
++    this._defenseGuideUp = false;
++    this.onGuideCardChanged?.();
++  }
++
++  /** 守城引導卡是否還在畫面上（含建立中）；非守城戰一律 false */
++  public get isDefenseGuideUp(): boolean {
++    if (this._defenseGuideArmed !== true) return false;
++    return this._defenseGuideSettled !== true || this._defenseGuideUp === true;
++  }
++
++  private _onGuideCardOpenEvent(open: boolean): void {
++    if (this._defenseGuideArmed !== true) return;
++    this._defenseGuideSettled = true;
++    this._defenseGuideUp = open;
++    this.onGuideCardChanged?.();
++    if (!open) this._flushDefenseEntryToast();
++  }
++
++  /** 守城進場 toast 改為等引導卡關掉再出（issue 5462）；呼叫端已確認有引導卡 */
++  public armDefenseEntryToast(text: string, duration: number): void {
++    if (this._defenseEntryDone || this._defenseEntryCancelled) return;
++    this._defenseEntryPending = { text, duration };
++  }
++
++  /** 戰場拆台（dispose）前呼叫：之後的卡片關閉不再補出進場 toast */
++  public cancelDefenseEntryToast(): void {
++    this._defenseEntryCancelled = true;
++    this._defenseEntryPending = null;
++  }
++
++  private _flushDefenseEntryToast(): void {
++    const pending = this._defenseEntryPending;
++    if (!pending) return;
++    this._defenseEntryPending = null;
++    if (this._defenseEntryDone || this._defenseEntryCancelled || this.ctx.ctrl?.state?.battleEndAnnounced === true) return;
++    this._defenseEntryDone = true;
++    this.ctx.deployRuntime?.showToast(pending.text, pending.duration);
++  }
++
+   private _onTutorialCardOpen(open: boolean): void {
+     const step = stepLaneBannerQueue(this._laneBannerQueue, { type: 'card', open });
+     this._laneBannerQueue = step.state;
+diff --git a/assets/scripts/battle/views/TurnFlowManager.ts b/assets/scripts/battle/views/TurnFlowManager.ts
+index dea4c76c7..71908840a 100644
+--- a/assets/scripts/battle/views/TurnFlowManager.ts
++++ b/assets/scripts/battle/views/TurnFlowManager.ts
+@@ -562,6 +562,7 @@ export class TurnFlowManager {
+       autoPlay: this.bridge.isAutoPlayActive,
+       battleEnded: ctrl.state?.battleEndAnnounced === true,
+       advancing: c.isAdvancingTurn,
++      guideCardUp: this.bridge.isDefenseGuideUp === true,
+     });
+     if (visible === this._needDeployHintShown) return;
+     this._needDeployHintShown = visible;
+@@ -569,6 +570,9 @@ export class TurnFlowManager {
+     if (visible) c.battleLogPanel?.append(services().i18n.t('ui.battle.end_turn.need_deploy'));
+   }
+ 
++  /** 守城引導卡開合變了，重算常駐拖兵條（issue 5462） */
++  public syncNeedDeployHint(): void { this._syncNeedDeployHint(); }
++
+   /** 結束回合前是否還有可做的事，決定第一次按下是否要二次確認（PROG-2-10878） */
+   public hasPendingPlayerActions(): boolean {
+     return this.ctx.ctrl?.hasPendingPlayerActions() ?? false;
+diff --git a/assets/scripts/ui/components/BattleScenePanel.ts b/assets/scripts/ui/components/BattleScenePanel.ts
+index 80a4a59be..f1e5064aa 100644
+--- a/assets/scripts/ui/components/BattleScenePanel.ts
++++ b/assets/scripts/ui/components/BattleScenePanel.ts
+@@ -95,6 +95,8 @@ export class BattleScenePanel extends Component {
+     private _guideFallbackRect: CoachRect | null = null;
+     /** 教學浮窗是否展開中（縮成頁籤或收起不算）；變動時通知 BattleUIBridge 排隊橫幅 */
+     private _tutorialCardOpen = false;
++    /** 是否已回報過至少一次開合（第一次即使關著也要發事件） */
++    private _tutorialCardReported = false;
+     /** 教學浮窗擺放資料（data/battle-coach-placement.json）；載入前／失敗時用內建預設 */
+     private _coachConfig: CoachPlacementConfig = DEFAULT_COACH_PLACEMENT;
+     private _coachConfigLoad: Promise<void> | null = null;
+@@ -117,8 +119,10 @@ export class BattleScenePanel extends Component {
+     }
+ 
+     private _setTutorialCardOpen(open: boolean): void {
+-        if (this._tutorialCardOpen === open) return;
++        // 第一次排版一定回報（就算是關著）：守城引導卡「從未開」時，BattleUIBridge 才知道可以放行拖兵條與進場 toast（issue 5462）
++        if (this._tutorialCardOpen === open && this._tutorialCardReported) return;
+         this._tutorialCardOpen = open;
++        this._tutorialCardReported = true;
+         services().event.emit('first-battle-guide-open', open);
+     }
+ 
+@@ -138,8 +142,8 @@ export class BattleScenePanel extends Component {
+             this._guideMount = this._guideHost.showScreen('battle-operation-guide-screen');
+         }
+         try { await Promise.all([this._guideMount, this._loadCoachConfig()]); }
+-        catch (error) { UCUFLogger.error(LogCategory.UI, '首戰操作提示載入失敗', error); return; }
+-        if (!this.isValid || !this._guideHost.node?.isValid) return;
++        catch (error) { UCUFLogger.error(LogCategory.UI, '首戰操作提示載入失敗', error); services().event.emit('first-battle-guide-open', false); return; }
++        if (!this.isValid || !this._guideHost.node?.isValid) { services().event.emit('first-battle-guide-open', false); return; }
+         const current = this._guideHint;
+         this._guideHost.node.active = !!current;
+         if (!current) return;
+diff --git a/tests/DefenseGuide.test.ts b/tests/DefenseGuide.test.ts
+index 03d895820..bda50b042 100644
+--- a/tests/DefenseGuide.test.ts
++++ b/tests/DefenseGuide.test.ts
+@@ -132,7 +132,8 @@ export function createDefenseGuideSuite(): TestSuite {
+         assert.isTrue(turn.includes("blockIfDefenseUndeployed?.('end_turn')"));
+         assert.isFalse(bridge.includes("blockIfDefenseUndeployed('auto')"), '自動代打不可再被閘門擋');
+         assert.isTrue(bridge.includes('this.autoPlay.active);'), '閘門讀取自動代打狀態');
+-        assert.isTrue(scene.includes('new DefenseDeployGuide(') && scene.includes("'ui.battle.defense.entry'"));
++        assert.isTrue(scene.includes('new DefenseDeployGuide(') && scene.includes('markDefenseGuideArmed()'), '引導卡建立後掛起拖兵條讓位（issue 5462）');
++        assert.isTrue(scene.includes("'ui.battle.defense.entry'") && scene.includes('armDefenseEntryToast('), '進場 toast 原 key 保留，有引導卡時延後到卡關掉（issue 5462）');
+         assert.isTrue(scene.includes('grantDefenseGuardInfantry()') && scene.includes("'ui.battle.defense.guard_granted'"));
+     });
+ 
+diff --git a/tests/DefenseGuideDeployHint5462.test.ts b/tests/DefenseGuideDeployHint5462.test.ts
+new file mode 100644
+index 000000000..ef0cca7b7
+--- /dev/null
++++ b/tests/DefenseGuideDeployHint5462.test.ts
+@@ -0,0 +1,167 @@
++// @spec-source → issue 5462 第 1 點（守城開場黑框疊成一堆：戰功清單預設收合；守城引導卡在時拖兵條與進場 toast 讓位）
++import { readFileSync } from 'fs';
++import { TestSuite, assert } from './TestRunner';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { EVENT_NAMES, Faction } from '../assets/scripts/core/config/Constants';
++import { BattleFeatsDirector } from '../assets/scripts/battle/views/BattleFeatsDirector';
++import { parseFeatConfig } from '../assets/scripts/core/systems/BattleFeats';
++import { needDeployHintVisible } from '../assets/scripts/battle/shared/EndTurnDeployGate';
++import { BattleUIBridge } from '../assets/scripts/battle/views/BattleUIBridge';
++import { TurnFlowManager } from '../assets/scripts/battle/views/TurnFlowManager';
++
++const RAW = (): unknown => JSON.parse(readFileSync('assets/resources/data/battle-feats.json', 'utf8'));
++const IDLE = { autoPlay: false, battleEnded: false, advancing: false };
++
++function feats() {
++    services().initialize();
++    const general = { maxHp: 100, currentHp: 100 };
++    const ctx = { hud: null, encounterId: 'e5462', ctrl: { playerGeneralUnitId: 'pg', tutorialBattle: false, state: { getGeneral: () => general, siegeDefender: Faction.Player, units: new Map() } } };
++    const director = new BattleFeatsDirector(ctx as never, {} as never);
++    (director as unknown as { config: unknown }).config = parseFeatConfig(RAW());
++    const shown: boolean[] = [];
++    (director as unknown as { panel: unknown }).panel = { show: (_l: unknown, _c: unknown, o: boolean) => { shown.push(o); }, hide: () => undefined };
++    return { director, shown };
++}
++
++export function createDefenseGuideDeployHint5462Suite(): TestSuite {
++    const suite = new TestSuite('DefenseGuideDeployHint5462 (守城開場黑框 issue 5462 第 1 點)');
++
++    suite.test('戰功清單開戰時預設收合；玩家點標籤或 QA 掛鉤仍可展開', () => {
++        const { director, shown } = feats();
++        director.sync();
++        assert.isTrue(shown.length > 0, '開戰應出題並顯示標籤');
++        assert.isFalse(shown[0], '開戰第一次顯示不得展開清單');
++        assert.isTrue(director.qaSetOpen(true));
++        assert.isTrue(shown[shown.length - 1], '展開仍要走得通');
++    });
++
++    suite.test('戰中事件重畫（達成提示）不會把清單打開', () => {
++        const { director, shown } = feats();
++        director.sync();
++        const handlers = new Map<string, (d: unknown) => void>();
++        director.attach((event: string, handler: (d: unknown) => void) => { handlers.set(event, handler); return () => undefined; });
++        handlers.get(EVENT_NAMES.UnitDeployed)!({ unitId: 'u1', faction: Faction.Player, type: 'archer' });
++        assert.isTrue(shown.length >= 2, '事件後應重畫');
++        assert.isTrue(shown.slice(1).every((o) => o === false), '事件重畫都不得展開');
++    });
++
++    suite.test('引導卡在：拖兵常駐條不出；卡關掉後出現；沒引導卡照舊', () => {
++        const dead = [{ faction: 'player', currentHp: 0 }] as const;
++        assert.isFalse(needDeployHintVisible<string>(dead, 'player', { ...IDLE, guideCardUp: true }), '引導卡在時拖兵條不出');
++        assert.isTrue(needDeployHintVisible<string>(dead, 'player', { ...IDLE, guideCardUp: false }), '引導卡關掉後拖兵條要出');
++        assert.isTrue(needDeployHintVisible<string>(dead, 'player', IDLE), '沒引導卡（舊行為）照出');
++        assert.isFalse(needDeployHintVisible<string>([{ faction: 'player', currentHp: 5 }], 'player', { ...IDLE, guideCardUp: false }), '有兵在場不出（不變）');
++    });
++
++    suite.test('TurnFlowManager：引導卡在時不下拖兵條；卡關掉後同步出現', () => {
++        services().initialize();
++        const shownCalls: boolean[] = [];
++        const ctx: any = {
++            ctrl: { state: { units: new Map(), battleEndAnnounced: false } },
++            isAdvancingTurn: false,
++            deployRuntime: { setNeedDeployHintVisible: (v: boolean) => { shownCalls.push(v); } },
++            battleLogPanel: { append: () => undefined },
++        };
++        const bridge: any = { isAutoPlayActive: false, isDefenseGuideUp: true };
++        const flow: any = new TurnFlowManager(ctx, {} as never, bridge);
++        flow._syncNeedDeployHint();
++        assert.equals(0, shownCalls.filter((v) => v).length, '引導卡在時不出拖兵條');
++        bridge.isDefenseGuideUp = false;
++        flow._syncNeedDeployHint();
++        assert.equals(true, shownCalls[shownCalls.length - 1], '引導卡關掉後拖兵條出現');
++    });
++
++    suite.test('BattleUIBridge：守城引導卡建立後才追蹤開合；卡關掉（含建立失敗回報 false）即放行', () => {
++        const bridge: any = Object.create(BattleUIBridge.prototype);
++        let changed = 0;
++        bridge.onGuideCardChanged = () => { changed += 1; };
++        bridge._onGuideCardOpenEvent(true);
++        assert.isFalse(bridge.isDefenseGuideUp, '非守城戰不追蹤');
++        bridge.markDefenseGuideArmed();
++        assert.isTrue(bridge.isDefenseGuideUp, '建立後先視為在畫面上');
++        bridge._onGuideCardOpenEvent(false);
++        assert.isFalse(bridge.isDefenseGuideUp, '卡關掉後放行');
++        assert.isTrue(changed >= 2, '開合變化要通知回合流程重算拖兵條');
++    });
++
++    suite.test('守城進場 toast：有引導卡時壓著，卡關掉後補出一次（原 key、原文字、5 秒）', () => {
++        const { bridge, toasts } = toastBridge();
++        bridge.markDefenseGuideArmed();
++        bridge.armDefenseEntryToast('守城文字', 5);
++        assert.equals(0, toasts.length, '引導卡在時不出 toast');
++        bridge._onGuideCardOpenEvent(false);
++        assert.equals(1, toasts.length, '卡關掉後補出');
++        assert.equals('守城文字', toasts[0].text);
++        assert.equals(5, toasts[0].duration);
++    });
++
++    suite.test('守城進場 toast：重開引導卡（部署後改開戰說明）不重出', () => {
++        const { bridge, toasts } = toastBridge();
++        bridge.markDefenseGuideArmed();
++        bridge.armDefenseEntryToast('守城文字', 5);
++        bridge._onGuideCardOpenEvent(false);
++        bridge._onGuideCardOpenEvent(true);
++        bridge._onGuideCardOpenEvent(false);
++        assert.equals(1, toasts.length, '一場只出一次');
++    });
++
++    suite.test('守城進場 toast：戰鬥已結束後引導卡關掉不出', () => {
++        const { bridge, toasts, ctx } = toastBridge();
++        bridge.markDefenseGuideArmed();
++        bridge.armDefenseEntryToast('守城文字', 5);
++        ctx.ctrl.state.battleEndAnnounced = true;
++        bridge._onGuideCardOpenEvent(false);
++        assert.equals(0, toasts.length, '結束後不出');
++    });
++
++    suite.test('守城進場 toast：dispose 後引導卡關掉不出', () => {
++        const { bridge, toasts } = toastBridge();
++        bridge.markDefenseGuideArmed();
++        bridge.armDefenseEntryToast('守城文字', 5);
++        bridge.cancelDefenseEntryToast();
++        bridge._onGuideCardOpenEvent(false);
++        assert.equals(0, toasts.length, 'dispose 後不出');
++    });
++
++    suite.test('卡從未開：面板第一次排版一定回報開合（關著也要說），否則拖兵條與進場 toast 永遠被壓住', () => {
++        const src = readFileSync('assets/scripts/ui/components/BattleScenePanel.ts', 'utf8');
++        assert.isTrue(/private _setTutorialCardOpen\(open: boolean\): void \{[\s\S]*?if \(this\._tutorialCardOpen === open && this\._tutorialCardReported\) return;/.test(src), '第一次回報不得因「沒變」被略過');
++        assert.isTrue(/this\._tutorialCardReported = true;\s*services\(\)\.event\.emit\('first-battle-guide-open', open\);/.test(src), '第一次回報照常發事件');
++    });
++
++    suite.test('卡建立中（尚無開合結果）：拖兵條與 toast 先壓住，不閃出', () => {
++        const { bridge, toasts } = toastBridge();
++        bridge.markDefenseGuideArmed();
++        bridge.armDefenseEntryToast('守城文字', 5);
++        assert.isTrue(bridge.isDefenseGuideUp, '建立中先當作在畫面上');
++        assert.equals(0, toasts.length, '建立中 toast 不出');
++    });
++
++    suite.test('卡從未開（面板回報關著）：拖兵條放行、toast 補出一次', () => {
++        const { bridge, toasts } = toastBridge();
++        let changed = 0;
++        bridge.onGuideCardChanged = () => { changed += 1; };
++        bridge.markDefenseGuideArmed();
++        bridge.armDefenseEntryToast('守城文字', 5);
++        bridge._onGuideCardOpenEvent(false);
++        assert.isFalse(bridge.isDefenseGuideUp, '回報關著即放行');
++        assert.equals(1, toasts.length, '進場 toast 補出');
++        assert.isTrue(changed >= 2, '要通知回合流程重算拖兵條');
++        bridge._onGuideCardOpenEvent(false);
++        assert.equals(1, toasts.length, '只出一次');
++    });
++
++    return suite;
++}
++
++function toastBridge() {
++    const toasts: Array<{ text: string; duration: number }> = [];
++    const ctx: any = {
++        deployRuntime: { showToast: (text: string, duration: number) => { toasts.push({ text, duration }); } },
++        ctrl: { state: { battleEndAnnounced: false } },
++    };
++    const bridge: any = Object.create(BattleUIBridge.prototype);
++    bridge.ctx = ctx;
++    bridge.onGuideCardChanged = null;
++    return { bridge, toasts, ctx };
++}
+diff --git a/tests/EndTurnDeployGate.test.ts b/tests/EndTurnDeployGate.test.ts
+index 536d737b6..a3b9afa70 100644
+--- a/tests/EndTurnDeployGate.test.ts
++++ b/tests/EndTurnDeployGate.test.ts
+@@ -74,8 +74,8 @@ export function createEndTurnDeployGateSuite(): TestSuite {
+         assert.contains(src, 'needDeployHintVisible(units ? units.values() : [], Faction.Player');
+         assert.contains(src, 'c.deployRuntime?.setNeedDeployHintVisible?.(visible);');
+         assert.contains(src, "if (visible) c.battleLogPanel?.append(services().i18n.t('ui.battle.end_turn.need_deploy'));");
+-        // 接線點：onEndTurn 被擋、onEndTurn 推進開始、finalizeAdvance、onPlayerDeployed、武將出陣（doDeployRaycast）、規劃階段開始（onPlanningStart）各一次
+-        assert.equals(6, src.split('this._syncNeedDeployHint();').length - 1);
++        // 接線點：onEndTurn 被擋、onEndTurn 推進開始、finalizeAdvance、onPlayerDeployed、武將出陣（doDeployRaycast）、規劃階段開始（onPlanningStart）各一次；守城引導卡開合變化（syncNeedDeployHint，issue 5462）一次
++        assert.equals(7, src.split('this._syncNeedDeployHint();').length - 1);
+         // 被擋分支（閃卡之後、return 之前）必須同步常駐提示，否則全滅後第一次按結束回合不會更新提示
+         const flashAt = src.indexOf('c.battleScenePanel?.flashTroopCards?.();');
+         const returnAt = src.indexOf('return;', flashAt);
