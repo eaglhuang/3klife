@@ -1,0 +1,111 @@
+diff --git a/assets/resources/data/encounters.json b/assets/resources/data/encounters.json
+index 3622c6feb..00911aae7 100644
+--- a/assets/resources/data/encounters.json
++++ b/assets/resources/data/encounters.json
+@@ -366,7 +366,7 @@
+       "sortieFoodFloor": 40,
+       "storyLeadId": "zhao-yun",
+       "storyMustFight": true,
+-      "protection": { "enemyGeneralHpRatio": 0.2, "turnLimit": 5, "enemyDeployByTurn": [0, 1] },
++      "protection": { "enemyGeneralHpRatio": 0.3, "turnLimit": 60, "enemyDeployByTurn": [0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4] },
+       "recommendedSlotCount": 1,
+       "name": "黃巾夜襲",
+       "nameKey": "battle.encounter.name.first_year_winter_raid",
+@@ -396,7 +396,7 @@
+       "firstYearStory": true,
+       "sortieFoodFloor": 40,
+       "storyMustFight": true,
+-      "protection": { "enemyGeneralHpRatio": 0.3, "turnLimit": 10, "enemyDeployByTurn": [0, 1, 1] },
++      "protection": { "enemyGeneralHpRatio": 0.3, "turnLimit": 60, "enemyDeployByTurn": [0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4] },
+       "recommendedSlotCount": 1,
+       "name": "黃巾城郊",
+       "nameKey": "battle.encounter.name.yellow_turban_outskirts",
+diff --git a/tests/FirstYearStageProtection.test.ts b/tests/FirstYearStageProtection.test.ts
+index 40ba66715..6ba851e86 100644
+--- a/tests/FirstYearStageProtection.test.ts
++++ b/tests/FirstYearStageProtection.test.ts
+@@ -84,7 +84,7 @@ function assertProtected(ctrl: BattleController): void {
+     assert.isFalse(ctrl.tutorialBattle, '不可開教學旗標');
+     assert.equals(player.maxSp, player.currentSp);
+     assert.equals(tactic.max, tactic.current);
+-    assert.equals(10, services().battle.getTurnLimit());
++    assert.equals(60, services().battle.getTurnLimit());
+     assert.equals(0, [...ctrl.state.units.values()].filter((u) => u.faction === Faction.Enemy && u.id !== 'zhang-ning').length, '敵方不開場布陣');
+ }
+ 
+@@ -151,7 +151,7 @@ export function createFirstYearStageProtectionSuite(): TestSuite {
+             for (let seed = 1; seed <= 4; seed++) {
+                 const r = await simulateStoryBattle({ seed, lead: 'zhao-yun', companions, tutorial: false, food: 0 });
+                 assert.equals('player-win', r.result, `${companions}#${seed}`);
+-                assert.isTrue(r.turns <= 10);
++                assert.isTrue(r.turns < 22, `大軍壓上前要打贏（${r.turns} 回合）`);
+             }
+         }
+     }));
+@@ -180,7 +180,7 @@ export function createFirstYearStageProtectionSuite(): TestSuite {
+         await withReplay(false, async () => {
+             const { ctrl } = await start(YELLOW_TURBAN);
+             assert.isFalse(ctrl.protectedRules);
+-            assert.isTrue(ctrl.state.enemyGeneral!.maxHp > 0 && services().battle.getTurnLimit() !== 10);
++            assert.isTrue(ctrl.state.enemyGeneral!.maxHp > 0 && services().battle.getTurnLimit() !== 60);
+         });
+     });
+ 
+diff --git a/tests/FirstYearWinterRaid.test.ts b/tests/FirstYearWinterRaid.test.ts
+index 943b2cd87..f68eecb0f 100644
+--- a/tests/FirstYearWinterRaid.test.ts
++++ b/tests/FirstYearWinterRaid.test.ts
+@@ -200,17 +200,18 @@ export function createFirstYearWinterRaidSuite(): TestSuite {
+         assert.equals(0, session.pendingSeasonStories().length);
+     }));
+ 
+-    suite.test('代打（軍糧 0）：固定種子打贏，5 回合內結束；敵軍比秋季少', () => withFlag(true, async () => {
++    suite.test('代打（軍糧 0）：固定種子打贏，大軍壓上前結束；敵軍比秋季少', () => withFlag(true, async () => {
+         for (const tutorial of [true, false]) {
+             for (let seed = 1; seed <= 5; seed++) {
+                 const r = await simulateStoryBattle({ seed, lead: 'zhao-yun', companions: ['cai-yan'], tutorial, food: 0, stageId: RAID });
+                 assert.equals('player-win', r.result);
+-                assert.isTrue(r.turns <= 5, `${r.turns} 回合`);
++                assert.isTrue(r.turns < 16, `${r.turns} 回合`);
+             }
+         }
+         const count = (id: string): number => {
+             const e = stages().find((s) => s.id === id)! as any;
+-            return e.enemyInitialDeployment.length + e.protection.enemyDeployByTurn.reduce((a: number, b: number) => a + b, 0);
++            // 只比大軍壓上前的前 10 回合（開場布陣在保護關不生效）
++            return e.protection.enemyDeployByTurn.slice(0, 10).reduce((a: number, b: number) => a + b, 0);
+         };
+         assert.isTrue(count(RAID) < count(YELLOW));
+     }));
+diff --git a/tests/TurbanHoldLabel.test.ts b/tests/TurbanHoldLabel.test.ts
+index 323e2bf40..f81e671c8 100644
+--- a/tests/TurbanHoldLabel.test.ts
++++ b/tests/TurbanHoldLabel.test.ts
+@@ -13,12 +13,12 @@ const read = (p: string): string => fs.readFileSync(path.join(__dirname, '..', p
+ export function createTurbanHoldLabelSuite(): TestSuite {
+     const suite = new TestSuite('TurbanHoldLabel（黃巾關守住提示）');
+ 
+-    suite.test('只有新流程的黃巾關拿得到回合數 10；舊存檔與其他關沒有', () => {
++    suite.test('只有新流程的黃巾關拿得到回合數 60；舊存檔與其他關沒有', () => {
+         const stages = JSON.parse(read('assets/resources/data/encounters.json')).encounters ?? [];
+         type Stage = { id: string; firstYearStory?: boolean; protection?: { turnLimit: number } };
+         const all: Stage[] = Array.isArray(stages) ? stages : Object.values(stages);
+         const turban = all.find((s) => s.id === 'yellow-turban-outskirts')!;
+-        assert.equals(10, firstYearStageProtection(turban, true)?.turnLimit);
++        assert.equals(60, firstYearStageProtection(turban, true)?.turnLimit);
+         assert.isTrue(!firstYearStageProtection(turban, false));
+         // 只有兩個第一年劇情關帶回合數：秋季黃巾與冬夜襲
+         assert.equals('first-year-winter-raid,yellow-turban-outskirts', all.filter((s) => !!firstYearStageProtection(s, true)?.turnLimit).map((s) => s.id).sort().join());
+@@ -28,10 +28,10 @@ export function createTurbanHoldLabelSuite(): TestSuite {
+         const stages = JSON.parse(read('assets/resources/data/encounters.json')).encounters;
+         const raid = stages.find((s: { id: string }) => s.id === 'first-year-winter-raid');
+         assert.equals(40, raid.sortieFoodFloor);
+-        assert.equals(5, firstYearStageProtection<{ turnLimit: number }>(raid, true)?.turnLimit);
++        assert.equals(60, firstYearStageProtection<{ turnLimit: number }>(raid, true)?.turnLimit);
+         const hud = Object.create(BattleHUDComposite.prototype);
+         hud.setHoldTurns(raid.protection.turnLimit, true);
+-        assert.equals('守到第 5 回合', hud._holdText());
++        assert.equals('守到第 60 回合', hud._holdText());
+         hud.setHoldTurns(7, true);
+         assert.equals('守到第 7 回合', hud._holdText());
+         hud.setHoldTurns(10);

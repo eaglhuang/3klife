@@ -1,0 +1,285 @@
+diff --git a/assets/scripts/battle/controllers/BattleController.ts b/assets/scripts/battle/controllers/BattleController.ts
+index 348c7f7f2..c38c1f9e0 100644
+--- a/assets/scripts/battle/controllers/BattleController.ts
++++ b/assets/scripts/battle/controllers/BattleController.ts
+@@ -86,7 +86,7 @@ import { buildAiTallyPool, allocateAiTallies } from '../../core/systems/AiTallyP
+ import { nativeTallyTacticOf } from '../../core/systems/EnemyNativeTally';
+ import { starStatMultiplier, tallyBattleOutcome } from '../../core/systems/TigerTallyStar';
+ import { tallyInfusionStatMultiplier } from '../../core/systems/TallyInfusionBonus';
+-import { applyTallyPassive } from '../shared/TallyPassive';
++import { applyTallyPassive, applyTallyRarityBonus } from '../shared/TallyPassive';
+ import { describeActiveTallySets, getActiveTallySets } from '../../core/systems/TigerTallySetBonus';
+ import type { TacticCondition } from '../../core/systems/TacticCondition';
+ import { SupportCooldownTracker, resolveSupportActiveSkill, pickMostInjuredAllyId, type SupportActiveSkillDef, type ActiveTacticDef } from '../../core/systems/SupportActiveSkill';
+@@ -605,6 +605,7 @@ export class BattleController {
+     unit.tallyStarMultiplier = starStatMultiplier(info?.star ?? 1) * tallyInfusionStatMultiplier(info?.infusionLevel);
+     unit.tallyTemplateId = info?.templateId ?? null;
+     applyTallyPassive(unit, unit.tallyTemplateId);
++    if (info) applyTallyRarityBonus(unit, ref.quality); // 只給玩家實際持有的虎符，預設卡組不吃
+     if (unit.tallyTemplateId) services().event.emit(EVENT_NAMES.TallyDeployed, unit.tallyTemplateId);
+     this._deployedTallyIds.add(ref.cardUid);
+     unit.commanderUid = commander?.uid ?? null;
+diff --git a/assets/scripts/battle/shared/TallyPassive.ts b/assets/scripts/battle/shared/TallyPassive.ts
+index 55da42e8f..c2dc7f5a1 100644
+--- a/assets/scripts/battle/shared/TallyPassive.ts
++++ b/assets/scripts/battle/shared/TallyPassive.ts
+@@ -8,6 +8,7 @@
+  *
+  * Unity 對照：ScriptableObject 上的被動欄位，部署時 Instantiate 後依資料套用到角色上。
+  */
++import { TALLY_RARITY_BONUS, tallyRarityMultiplier } from '../../core/systems/TallyRarityBonus';
+ import { Faction, GAME_CONFIG, TerrainType, TroopType } from '../../core/config/Constants';
+ import type { TroopUnit } from '../../core/models/TroopUnit';
+ import { resolveTallyTemplateId } from '../../core/config/TigerTallySpecTactics';
+@@ -171,7 +172,26 @@ function passiveByTemplate(templateId: string | null): TallyPassiveSpec | undefi
+ }
+ 
+ function passiveOf(unit: TroopUnit): TallyPassiveSpec | undefined {
+-  return passiveByTemplate(unit.tallyTemplateId);
++  const spec = passiveByTemplate(unit.tallyTemplateId);
++  const extra = unit.tallySpecialty;
++  if (!extra) return spec;
++  return {
++    ...spec,
++    ...(extra.chargeDamage ? { chargeDamage: extra.chargeDamage } : {}),
++    physicalDamageTaken: (spec?.physicalDamageTaken ?? 1) * (extra.physicalDamageTaken ?? 1),
++  };
++}
++
++/** 稀有度倍率與特長一（TallyRarityBonus）：部署玩家虎符時套一次；開關關著什麼都不做 */
++export function applyTallyRarityBonus(unit: TroopUnit, quality: string | undefined): void {
++  if (!TALLY_RARITY_BONUS.enabled) return;
++  const k = tallyRarityMultiplier(quality, passiveByTemplate(unit.tallyTemplateId) !== undefined);
++  unit.tallyStarMultiplier *= k;
++  (unit as { maxHp: number }).maxHp = Math.floor(unit.maxHp * k + 0.5); // 戰鬥邏輯不用 Math.round
++  unit.currentHp = unit.maxHp;
++  if (unit.type === TroopType.Archer) unit.attackRange += TALLY_RARITY_BONUS.archerRangeBonus;
++  else if (unit.type === TroopType.Cavalry) unit.tallySpecialty = { chargeDamage: TALLY_RARITY_BONUS.cavalryCharge };
++  else unit.tallySpecialty = { physicalDamageTaken: TALLY_RARITY_BONUS.meleePhysicalDamageTaken };
+ }
+ 
+ /** 虎符被動的攻擊乘數；不在指定地形或沒有此被動時為 1 */
+diff --git a/assets/scripts/core/models/TroopUnit.ts b/assets/scripts/core/models/TroopUnit.ts
+index b09cb3257..1e8dfec98 100644
+--- a/assets/scripts/core/models/TroopUnit.ts
++++ b/assets/scripts/core/models/TroopUnit.ts
+@@ -65,6 +65,8 @@ export class TroopUnit {
+   public tallyAffinity: ((lane: number, depth: number) => number) | null = null;
+   /** 虎符星級攻防乘數（1 + 星 × 0.08，PROG-2-0573）；沒有虎符時為 1，戰力不變 */
+   public tallyStarMultiplier = 1;
++  /** 特長一（TallyRarityBonus 開啟時的玩家虎符）；沒有時為 null */
++  public tallySpecialty: { chargeDamage?: { perCell: number; maxCells: number }; physicalDamageTaken?: number } | null = null;
+   /** 虎符卡的模板 id（陣容 Set 判定用，PROG-2-0574）；沒有虎符時為 null */
+   public tallyTemplateId: string | null = null;
+ 
+diff --git a/assets/scripts/core/systems/AiPowerEvaluation.ts b/assets/scripts/core/systems/AiPowerEvaluation.ts
+index f6d00edce..ef9dcc33b 100644
+--- a/assets/scripts/core/systems/AiPowerEvaluation.ts
++++ b/assets/scripts/core/systems/AiPowerEvaluation.ts
+@@ -14,6 +14,7 @@
+  *
+  * Unity 對照：像 AI 的 PowerEvaluator，給匹配系統與回合結算排序用的單一分數。
+  */
++import { ratingTallyMods } from './TallyRarityBonus';
+ import { BATTLE_POWER_CONSTANTS, type AgePhase, type AptitudeGrade, type TallyQuality } from './BattlePowerRating';
+ import type { AiTroopCode } from './AiProfiles';
+ 
+@@ -78,7 +79,7 @@ export function aiSpecialTroopPower(input: AiSpecialTroopInput): AiTroopPower {
+     const statBonus = aiGeneralStatBonus(input.stats, input.baseType);
+     const aptitude = C.APTITUDE_EFFICIENCY[input.aptitude ?? AI_POWER_DEFAULT_APTITUDE];
+     const resonanceMod = input.resonance ? C.TALLY_RESONANCE_MOD : 1;
+-    const common = qualityMod * starMod * aptitude * resonanceMod;
++    const common = ratingTallyMods(input.quality, input.star, qualityMod, starMod) * aptitude * resonanceMod;
+     return {
+         attack: Math.floor(input.troopAttack * common * (1 + statBonus)),
+         defense: Math.floor(input.troopDefense * common * (1 + statBonus * AI_DEFENSE_STAT_BONUS_RATE)),
+diff --git a/assets/scripts/core/systems/AiTallySelection.ts b/assets/scripts/core/systems/AiTallySelection.ts
+index 933d896e1..957b603cb 100644
+--- a/assets/scripts/core/systems/AiTallySelection.ts
++++ b/assets/scripts/core/systems/AiTallySelection.ts
+@@ -13,6 +13,7 @@
+  *
+  * Unity 對照：像 AI 的 Loadout Picker，從背包清單挑一張最適合自己的卡。
+  */
++import { ratingTallyMods } from './TallyRarityBonus';
+ import type { TigerTallyCard } from '../models/TigerTallyCard';
+ import { BATTLE_POWER_CONSTANTS, type AptitudeGrade } from './BattlePowerRating';
+ import { readCardStarState } from './TigerTallyStar';
+@@ -39,8 +40,9 @@ function aptitudeEfficiency(general: AiTallyGeneral, troopType: string | undefin
+ export function scoreTallyForAi(general: AiTallyGeneral, tally: TigerTallyCard): number {
+     const star = readCardStarState(tally).star;
+     return aptitudeEfficiency(general, tally.troopType)
+-        * BATTLE_POWER_CONSTANTS.TALLY_QUALITY_MOD[tally.quality]
+-        * (1 + star * BATTLE_POWER_CONSTANTS.TALLY_STAR_MOD_PER_STAR);
++        * ratingTallyMods(tally.quality, star,
++            BATTLE_POWER_CONSTANTS.TALLY_QUALITY_MOD[tally.quality],
++            1 + star * BATTLE_POWER_CONSTANTS.TALLY_STAR_MOD_PER_STAR);
+ }
+ 
+ /** 挑一張虎符；共鳴優先，否則取最高分；沒有可選時回 null */
+diff --git a/assets/scripts/core/systems/BattlePowerRating.ts b/assets/scripts/core/systems/BattlePowerRating.ts
+index 9062e8f8e..5b5d7880f 100644
+--- a/assets/scripts/core/systems/BattlePowerRating.ts
++++ b/assets/scripts/core/systems/BattlePowerRating.ts
+@@ -12,6 +12,8 @@
+  * Unity 對照：像 RPG 的 Combat Power 計算器，吃一組角色資料與加成，吐一個整數，不碰場景物件。
+  */
+ 
++import { ratingTallyMods } from './TallyRarityBonus';
++
+ export type AgePhase = 'Child' | 'Youth' | 'Prime' | 'Peak' | 'Elder' | 'Over';
+ export type AptitudeGrade = 'S' | 'A' | 'B' | 'C' | 'D';
+ export type TallyQuality = 'UR' | 'SSR' | 'SR' | 'R';
+@@ -91,7 +93,7 @@ export function calculateTallyPowerMod(tally: RatingTally | null, isSpecialTroop
+     const qualityMod = BATTLE_POWER_CONSTANTS.TALLY_QUALITY_MOD[tally.quality];
+     const starMod = 1 + tally.star * BATTLE_POWER_CONSTANTS.TALLY_STAR_MOD_PER_STAR;
+     const resonanceMod = tally.resonance ? BATTLE_POWER_CONSTANTS.TALLY_RESONANCE_MOD : 1;
+-    return qualityMod * starMod * resonanceMod * tally.affinityMod;
++    return ratingTallyMods(tally.quality, tally.star, qualityMod, starMod) * resonanceMod * tally.affinityMod;
+ }
+ 
+ /**
+diff --git a/assets/scripts/core/systems/SortieDeploy.ts b/assets/scripts/core/systems/SortieDeploy.ts
+index b017f781c..ed2b97df9 100644
+--- a/assets/scripts/core/systems/SortieDeploy.ts
++++ b/assets/scripts/core/systems/SortieDeploy.ts
+@@ -15,6 +15,7 @@
+  * Unity 對照：像 RTS 的 SupplyManager（ScriptableObject 存表、純 C# class 管帳），
+  * 戰場 MonoBehaviour 只呼叫 TryDeploy()/OnUnitDied()，不自己算資源。
+  */
++import { TALLY_RARITY_BONUS } from './TallyRarityBonus';
+ import { BASIC_DEPLOY_FOOD_COST, BASIC_MILITIA_FOOD_COST, BASIC_MILITIA_TROOP_COST, BASIC_UNIT_TROOP_COST, shownDeployCost } from './BasicTroopRules';
+ import { battleExpGain, type TallyBattleOutcome } from './TigerTallyStar';
+ import { type LineTranslate, ZH_LINE_TRANSLATE } from './LineTranslate';
+@@ -93,6 +94,12 @@ export const TALLY_SHORTAGE_FOOD_RATE = 0.8;
+  */
+ export const TALLY_TROOP_COST: Readonly<Record<string, number>> = { R: 1200, SR: 1300, SSR: 1400, UR: 1500 };
+ 
++/** 虎符出場軍勢；稀有度倍率開啟時 SSR／UR 與 SR 同價 */
++export function tallyTroopCostOf(quality: string): number {
++    if (TALLY_RARITY_BONUS.enabled && (quality === 'SSR' || quality === 'UR')) return TALLY_TROOP_COST.SR;
++    return TALLY_TROOP_COST[quality] ?? TALLY_TROOP_COST.R;
++}
++
+ /** 參謀官 / 後勤官上限（戰場部署 §F） */
+ export const STRATEGIST_TACTIC_CAP_MAX = 30;
+ export const STRATEGIST_TACTIC_START_MAX = 15;
+@@ -351,7 +358,7 @@ export function getDeployCost(request: DeployRequest, basicCost = false): Deploy
+     }
+     if (request.tally) {
+         return {
+-            troopCost: TALLY_TROOP_COST[request.tally.quality] ?? TALLY_TROOP_COST.R,
++            troopCost: tallyTroopCostOf(request.tally.quality),
+             foodCost: getTallyGrainCost(request.tally.quality, request.tally.star),
+             isElite: true,
+         };
+@@ -359,7 +366,7 @@ export function getDeployCost(request: DeployRequest, basicCost = false): Deploy
+     const code = troopCodeOf(request.troopType) ?? 'INFANTRY';
+     return {
+         troopCost: request.tallyTier
+-            ? TALLY_TROOP_COST[request.tallyTier] ?? TALLY_TROOP_COST.R
++            ? tallyTroopCostOf(request.tallyTier)
+             : troopTable[code] ?? troopTable.INFANTRY,
+         foodCost: foodTable[code] ?? foodTable.INFANTRY,
+         isElite: ELITE_BASE_TYPES.has(code),
+diff --git a/assets/scripts/core/systems/TallyRarityBonus.ts b/assets/scripts/core/systems/TallyRarityBonus.ts
+new file mode 100644
+index 000000000..6e109d59e
+--- /dev/null
++++ b/assets/scripts/core/systems/TallyRarityBonus.ts
+@@ -0,0 +1,29 @@
++// @spec-source → docs/reports/tally-final-1228b.md（稀有度倍率與特長一；開關預設關）
++/**
++ * TallyRarityBonus — 玩家虎符的稀有度倍率、特長一、SSR／UR 出場費（純資料，不依賴 cc）
++ * enabled=false 時所有行為與原本相同。倍率乘在攻、防、血上，疊在星級與灌注之後；敵軍原生虎符不吃。
++ */
++import { starStatMultiplier } from './TigerTallyStar';
++
++export const TALLY_RARITY_BONUS = {
++    enabled: false,
++    multiplier: { R: 1.75, SR: 1.72, SSR: 2.4, UR: 2.4 } as Record<string, number>,
++    /** 有戰鬥被動的 SSR */
++    passiveSsrMultiplier: 1.38,
++    cavalryCharge: { perCell: 0.25, maxCells: 4 },
++    archerRangeBonus: 1,
++    /** 步、盾、槍受到的物理傷害倍率 */
++    meleePhysicalDamageTaken: 0.5,
++};
++
++/** 品質缺漏或不認得視為 R */
++export function tallyRarityMultiplier(quality: string | undefined, hasPassive: boolean): number {
++    if (!TALLY_RARITY_BONUS.enabled) return 1;
++    if (quality === 'SSR' && hasPassive) return TALLY_RARITY_BONUS.passiveSsrMultiplier;
++    return TALLY_RARITY_BONUS.multiplier[quality ?? 'R'] ?? TALLY_RARITY_BONUS.multiplier.R;
++}
++
++/** 戰力評分用的品質與星級乘數：開關關著時回傳呼叫端原本的值；打開時與戰場同一來源 */
++export function ratingTallyMods(quality: string, star: number, qualityMod: number, starMod: number): number {
++    return TALLY_RARITY_BONUS.enabled ? tallyRarityMultiplier(quality, false) * starStatMultiplier(star) : qualityMod * starMod;
++}
+diff --git a/tests/TallyRarityBonus.test.ts b/tests/TallyRarityBonus.test.ts
+new file mode 100644
+index 000000000..4516c04b7
+--- /dev/null
++++ b/tests/TallyRarityBonus.test.ts
+@@ -0,0 +1,60 @@
++// 虎符稀有度倍率（開關預設關）
++import { TestSuite, assert } from './TestRunner';
++import { TroopUnit } from '../assets/scripts/core/models/TroopUnit';
++import { Faction, TroopType } from '../assets/scripts/core/config/Constants';
++import { TALLY_RARITY_BONUS, ratingTallyMods, tallyRarityMultiplier } from '../assets/scripts/core/systems/TallyRarityBonus';
++import { tallyTroopCostOf } from '../assets/scripts/core/systems/SortieDeploy';
++import { applyTallyRarityBonus, tallyChargeMultiplierOf } from '../assets/scripts/battle/shared/TallyPassive';
++
++const unit = (type: TroopType) => new TroopUnit('t', type, Faction.Player, { hp: 100, attack: 10, defense: 10, moveRange: 1, attackRange: type === TroopType.Archer ? 3 : 1 }, 't');
++function on(run: () => void): void {
++    TALLY_RARITY_BONUS.enabled = true;
++    try { run(); } finally { TALLY_RARITY_BONUS.enabled = false; }
++}
++
++export function createTallyRarityBonusSuite(): TestSuite {
++    const suite = new TestSuite('TallyRarityBonus');
++
++    suite.test('預設關：倍率 1、出場費照舊、部隊不變', () => {
++        assert.isFalse(TALLY_RARITY_BONUS.enabled);
++        assert.equals(1, tallyRarityMultiplier('UR', false));
++        assert.equals(1400, tallyTroopCostOf('SSR'));
++        assert.equals(1500, tallyTroopCostOf('UR'));
++        const u = unit(TroopType.Cavalry);
++        applyTallyRarityBonus(u, 'SSR');
++        assert.equals(100, u.maxHp);
++        assert.equals(1, u.tallyStarMultiplier);
++    });
++
++    suite.test('打開：各品質倍率、有被動的 SSR 另計、SSR／UR 同 SR 價', () => on(() => {
++        assert.equals(1.75, tallyRarityMultiplier(undefined, false));
++        assert.equals(1.72, tallyRarityMultiplier('SR', true));
++        assert.equals(2.4, tallyRarityMultiplier('SSR', false));
++        assert.equals(1.38, tallyRarityMultiplier('SSR', true));
++        assert.equals(1300, tallyTroopCostOf('SSR'));
++        assert.equals(1300, tallyTroopCostOf('UR'));
++        assert.equals(1200, tallyTroopCostOf('R'));
++    }));
++
++    suite.test('打開：血量乘倍率，特長依兵種', () => on(() => {
++        const cav = unit(TroopType.Cavalry);
++        applyTallyRarityBonus(cav, 'R');
++        assert.equals(175, cav.maxHp);
++        assert.equals(175, cav.currentHp);
++        cav.chargeCells = 4;
++        assert.equals(2, tallyChargeMultiplierOf(cav));
++        const bow = unit(TroopType.Archer);
++        applyTallyRarityBonus(bow, 'R');
++        assert.equals(4, bow.attackRange);
++        const foot = unit(TroopType.Infantry);
++        applyTallyRarityBonus(foot, 'R');
++        assert.equals(0.5, foot.tallySpecialty?.physicalDamageTaken);
++    }));
++
++    suite.test('戰力評分：關著照舊，打開改用戰場同一組倍率', () => {
++        assert.equals(1.15 * 1.32, ratingTallyMods('SR', 4, 1.15, 1.32));
++        on(() => assert.equals(1.72 * 1.4, ratingTallyMods('SR', 4, 1.15, 1.32)));
++    });
++
++    return suite;
++}
