@@ -129,6 +129,8 @@ export function respondToRivalProposal(world: RivalWorld, nationId: string, acce
     const answered = settle(nation, season);
 
     if (proposal.kind === 'ALLIANCE') {
+        // 使者上門也守盟友上限（自己求盟在 checkProposeAlliance 擋）
+        if (accept && world.nations.filter((n) => n.allied).length >= tuningJson.maxAllies) return fail(`盟友已滿 ${tuningJson.maxAllies} 個`);
         return accept
             ? done({ ...answered, allied: true, atWar: false, relation: applyRelationEvent(nation.relation, 'ALLIANCE') }, `已與 ${name} 結盟`)
             : done(answered, `已婉拒 ${name} 的求盟`);

@@ -96,15 +96,17 @@ export function envoyScene(width: number, height: number, v: EnvoyView, leader: 
         leaderId: leader.id, speaker: t('ui.rival.ux.envoy_name', leader.name), note: '',
     };
     if (!trade) {
+        const max = allianceTreatyTuning().maxAllies;
+        const full = v.allies >= max;
         return rivalScene(width, height, {
             ...common, sub: t('ui.rival.ux.envoy_ally_sub', leader.name), say: t('ui.rival.ux.envoy_ally'),
             rows: [
                 { label: t('ui.rival.ux.relation'), value: t('ui.rival.ux.change', signed(v.relation), signed(v.accepted)) },
-                { label: t('ui.rival.ux.allies'), value: t('ui.rival.ux.allies_value', String(v.allies), String(v.allies + 1)) },
+                { label: t('ui.rival.ux.allies'), value: t('ui.rival.ux.allies_value', String(v.allies), String(full ? v.allies : v.allies + 1)) },
             ],
             buttons: [
                 { name: 'BtnEnvoyNo', action: 'no', label: t('ui.rival.ux.ally_no'), gold: false },
-                { name: 'BtnEnvoyYes', action: 'yes', label: t('ui.rival.ux.ally_yes'), gold: true },
+                { name: 'BtnEnvoyYes', action: 'yes', label: t('ui.rival.ux.ally_yes'), sub: full ? t('ui.rival.ux.block.full', String(max)) : undefined, gold: true, disabled: full },
             ],
         }, insets);
     }
