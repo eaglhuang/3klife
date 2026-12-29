@@ -1,0 +1,107 @@
+{
+  "schema": "red-letter-lite-writer-batch.v1",
+  "version": "1.0.0",
+  "counts": {
+    "practiceMemory": 4,
+    "majorBattle": 8,
+    "attitude3Tiers": 36,
+    "coldShortLetters": 12,
+    "total": 60
+  },
+  "rulesChecked": {
+    "noGreetingOrQuestion": true,
+    "noForbiddenWords": ["吃", "痛快", "哈哈", "威風", "想你", "掛念你", "【待】", "TODO"],
+    "noStackedExclamation": true,
+    "singleEndPunctuationPerSentence": true,
+    "noRomance": true
+  },
+  "practiceMemory4": [
+    { "id": "seg.hyy.mem.p1", "tone": "calm", "text": "聽說{lastPractice}那回練得紮實，動作節奏拆解得很細。", "season": "any", "trustRange": [0, 100], "canFollowTones": ["calm", "warm"], "needs": "event", "event": "practice", "attitude": "friendly" },
+    { "id": "seg.hyy.mem.p2", "tone": "warm", "text": "聽聞{lastPractice}練完後器械磨損很少，看來力道拿捏得準。", "season": "any", "trustRange": [0, 100], "canFollowTones": ["calm", "warm"], "needs": "event", "event": "practice", "attitude": "close" },
+    { "id": "seg.ssx.mem.p1", "tone": "lively", "text": "聽說{lastPractice}練了一整輪都沒喊累，這股韌勁不錯。", "season": "any", "trustRange": [0, 100], "canFollowTones": ["lively", "warm"], "needs": "event", "event": "practice", "attitude": "friendly" },
+    { "id": "seg.ssx.mem.p2", "tone": "playful", "text": "聽聞{lastPractice}收招比從前俐落多了，下回切磋肯定更有看頭。", "season": "any", "trustRange": [0, 100], "canFollowTones": ["lively", "playful"], "needs": "event", "event": "practice", "attitude": "close" }
+  ],
+  "majorBattle8": [
+    { "id": "att.major.hyy.battle-win.1", "tone": "calm", "text": "聽說前線傳回捷報，這下城裡各處工坊都能安穩趕工了。", "season": "any", "trustRange": [0, 100], "canFollowTones": ["calm", "warm"], "needs": "event", "event": "battle", "attitude": "friendly" },
+    { "id": "att.major.hyy.battle-win.2", "tone": "warm", "text": "聽聞這仗打得章法分明，平日備妥的軍械總算沒白費。", "season": "any", "trustRange": [0, 100], "canFollowTones": ["calm", "warm"], "needs": "event", "event": "battle", "attitude": "close" },
+    { "id": "att.major.hyy.battle-lose.1", "tone": "calm", "text": "聽說戰事一時受挫，先把損耗清單理妥，日後再補齊短板。", "season": "any", "trustRange": [0, 100], "canFollowTones": ["calm", "gentle"], "needs": "event", "event": "battle", "attitude": "friendly" },
+    { "id": "att.major.hyy.battle-lose.2", "tone": "gentle", "text": "聽聞前線撤回修整，勝負本難常定，先保重身子才要緊。", "season": "any", "trustRange": [0, 100], "canFollowTones": ["calm", "gentle"], "needs": "event", "event": "battle", "attitude": "close" },
+    { "id": "att.major.ssx.battle-win.1", "tone": "lively", "text": "聽說前線打了場好仗，軍營裡士氣一下子都提起來了。", "season": "any", "trustRange": [0, 100], "canFollowTones": ["lively", "warm"], "needs": "event", "event": "battle", "attitude": "friendly" },
+    { "id": "att.major.ssx.battle-win.2", "tone": "warm", "text": "聽聞凱旋歸營的消息，我在校場多練了兩壺箭助興。", "season": "any", "trustRange": [0, 100], "canFollowTones": ["lively", "warm"], "needs": "event", "event": "battle", "attitude": "close" },
+    { "id": "att.major.ssx.battle-lose.1", "tone": "calm", "text": "聽說這回戰事不順，留得人馬在，養足氣力再打回來。", "season": "any", "trustRange": [0, 100], "canFollowTones": ["calm", "warm"], "needs": "event", "event": "battle", "attitude": "friendly" },
+    { "id": "att.major.ssx.battle-lose.2", "tone": "gentle", "text": "聽聞前線暫退修整，人平安最重要，先好好歇口氣。", "season": "any", "trustRange": [0, 100], "canFollowTones": ["calm", "gentle"], "needs": "event", "event": "battle", "attitude": "close" }
+  ],
+  "attitude3Tiers36": {
+    "huang_yueying": {
+      "normal": [
+        { "id": "seg.hyy.st.n1", "tone": "calm", "text": "這幾日在工坊核對新到的硬木料，尺寸還算齊整。", "season": "any", "trustRange": [0, 40], "canFollowTones": ["calm"], "needs": "none", "event": "work", "attitude": "normal" },
+        { "id": "seg.hyy.st.n2", "tone": "dry", "text": "昨日把舊水車的軸心拆開上油，轉動總算不再卡響。", "season": "any", "trustRange": [0, 40], "canFollowTones": ["calm", "dry"], "needs": "none", "event": "work", "attitude": "normal" },
+        { "id": "seg.hyy.st.n3", "tone": "calm", "text": "案頭新畫了兩張農具草圖，還得再算一遍耗料。", "season": "any", "trustRange": [0, 40], "canFollowTones": ["calm"], "needs": "none", "event": "work", "attitude": "normal" },
+        { "id": "seg.hyy.rp.n1", "tone": "calm", "text": "來信已讀過，裡頭提到的事我都記在冊子裡了。", "season": "any", "trustRange": [0, 40], "canFollowTones": ["calm"], "needs": "prev", "event": "work", "attitude": "normal" },
+        { "id": "seg.hyy.rp.n2", "tone": "dry", "text": "前封信的說法很有條理，省了我不少反覆推測的工夫。", "season": "any", "trustRange": [0, 40], "canFollowTones": ["calm", "dry"], "needs": "prev", "event": "work", "attitude": "normal" },
+        { "id": "seg.hyy.rp.n3", "tone": "calm", "text": "信裡的事我心裡有數了，往後按章法慢慢推進便好。", "season": "any", "trustRange": [0, 40], "canFollowTones": ["calm"], "needs": "prev", "event": "work", "attitude": "normal" }
+      ],
+      "friendly": [
+        { "id": "seg.hyy.st.f1", "tone": "warm", "text": "這陣子改了一架省力水車，齒輪咬合順暢，就是滿手松香。", "season": "any", "trustRange": [30, 75], "canFollowTones": ["calm", "warm"], "needs": "none", "event": "work", "attitude": "friendly" },
+        { "id": "seg.hyy.st.f2", "tone": "calm", "text": "剛把滑輪組縮小了兩寸，裝在搬運車上輕巧許多。", "season": "any", "trustRange": [30, 75], "canFollowTones": ["calm", "warm"], "needs": "none", "event": "work", "attitude": "friendly" },
+        { "id": "seg.hyy.st.f3", "tone": "warm", "text": "木工坊新收了一批細密樺木，正好適合刻小機關。", "season": "any", "trustRange": [30, 75], "canFollowTones": ["calm", "warm"], "needs": "none", "event": "work", "attitude": "friendly" },
+        { "id": "seg.hyy.rp.f1", "tone": "warm", "text": "讀完回信覺得思路敞亮不少，你的法子確實務實。", "season": "any", "trustRange": [30, 75], "canFollowTones": ["calm", "warm"], "needs": "prev", "event": "work", "attitude": "friendly" },
+        { "id": "seg.hyy.rp.f2", "tone": "calm", "text": "信裡提的改進點我驗算過了，照著調果然省料。", "season": "any", "trustRange": [30, 75], "canFollowTones": ["calm", "warm"], "needs": "prev", "event": "work", "attitude": "friendly" },
+        { "id": "seg.hyy.rp.f3", "tone": "warm", "text": "收到這封回信挺踏實的，往後有新圖樣再與你商量。", "season": "any", "trustRange": [30, 75], "canFollowTones": ["calm", "warm"], "needs": "prev", "event": "work", "attitude": "friendly" }
+      ],
+      "close": [
+        { "id": "seg.hyy.st.c1", "tone": "warm", "text": "剛畫完一張省力車軸草圖，特地在圖邊留了空位等你評點。", "season": "any", "trustRange": [70, 100], "canFollowTones": ["warm", "gentle"], "needs": "none", "event": "work", "attitude": "close" },
+        { "id": "seg.hyy.st.c2", "tone": "gentle", "text": "每次碰上算不平的棘手圖紙，總會先想起你理帳的章法。", "season": "any", "trustRange": [70, 100], "canFollowTones": ["warm", "gentle"], "needs": "none", "event": "work", "attitude": "close" },
+        { "id": "seg.hyy.st.c3", "tone": "warm", "text": "工坊裡多備了一副稱手的木尺，等你得空過來隨時能用。", "season": "any", "trustRange": [70, 100], "canFollowTones": ["warm", "gentle"], "needs": "none", "event": "work", "attitude": "close" },
+        { "id": "seg.hyy.rp.c1", "tone": "warm", "text": "看到你回信字跡平穩，我這顆懸著的心才真正放下來。", "season": "any", "trustRange": [70, 100], "canFollowTones": ["warm", "gentle"], "needs": "prev", "event": "work", "attitude": "close" },
+        { "id": "seg.hyy.rp.c2", "tone": "gentle", "text": "只有跟你聊這些奇巧木件，我才不必擔心被人說太古怪。", "season": "any", "trustRange": [70, 100], "canFollowTones": ["warm", "gentle"], "needs": "prev", "event": "work", "attitude": "close" },
+        { "id": "seg.hyy.rp.c3", "tone": "warm", "text": "你上回提的那個念頭我已經做成模型了，改日第一個給你看。", "season": "any", "trustRange": [70, 100], "canFollowTones": ["warm", "gentle"], "needs": "prev", "event": "work", "attitude": "close" }
+      ]
+    },
+    "sun_shangxiang": {
+      "normal": [
+        { "id": "seg.ssx.st.n1", "tone": "lively", "text": "這兩天在校場把舊弓弦全換了一遍，拉起來順手多了。", "season": "any", "trustRange": [0, 40], "canFollowTones": ["lively", "calm"], "needs": "none", "event": "work", "attitude": "normal" },
+        { "id": "seg.ssx.st.n2", "tone": "calm", "text": "昨日去馬廄替坐騎修剪馬鬃，順便跑了三圈熱身。", "season": "any", "trustRange": [0, 40], "canFollowTones": ["lively", "calm"], "needs": "none", "event": "work", "attitude": "normal" },
+        { "id": "seg.ssx.st.n3", "tone": "lively", "text": "城西箭坊新到一批白羽箭，箭桿筆直挺合用。", "season": "any", "trustRange": [0, 40], "canFollowTones": ["lively", "calm"], "needs": "none", "event": "work", "attitude": "normal" },
+        { "id": "seg.ssx.rp.n1", "tone": "calm", "text": "回信看過了，裡頭說的事我都記在心上。", "season": "any", "trustRange": [0, 40], "canFollowTones": ["calm", "lively"], "needs": "prev", "event": "work", "attitude": "normal" },
+        { "id": "seg.ssx.rp.n2", "tone": "lively", "text": "收到你的回信挺好的，有空再約著去校場走動。", "season": "any", "trustRange": [0, 40], "canFollowTones": ["calm", "lively"], "needs": "prev", "event": "work", "attitude": "normal" },
+        { "id": "seg.ssx.rp.n3", "tone": "calm", "text": "信裡的話明明白白，辦事就該這樣俐落乾脆。", "season": "any", "trustRange": [0, 40], "canFollowTones": ["calm", "lively"], "needs": "prev", "event": "work", "attitude": "normal" }
+      ],
+      "friendly": [
+        { "id": "seg.ssx.st.f1", "tone": "lively", "text": "今早五十步外連中三箭紅心，手勁比上回穩了不少。", "season": "any", "trustRange": [30, 75], "canFollowTones": ["lively", "warm"], "needs": "none", "event": "work", "attitude": "friendly" },
+        { "id": "seg.ssx.st.f2", "tone": "playful", "text": "市集新出爐的桂花點心香氣四溢，我順手買了兩盒備著。", "season": "any", "trustRange": [30, 75], "canFollowTones": ["lively", "playful"], "needs": "none", "event": "work", "attitude": "friendly" },
+        { "id": "seg.ssx.st.f3", "tone": "lively", "text": "剛在校場新立了三個移動草靶，練起騎射更有勁頭。", "season": "any", "trustRange": [30, 75], "canFollowTones": ["lively", "warm"], "needs": "none", "event": "work", "attitude": "friendly" },
+        { "id": "seg.ssx.rp.f1", "tone": "warm", "text": "一看到你的回信就覺得提氣，還是跟你說話最合拍。", "season": "any", "trustRange": [30, 75], "canFollowTones": ["lively", "warm"], "needs": "prev", "event": "work", "attitude": "friendly" },
+        { "id": "seg.ssx.rp.f2", "tone": "playful", "text": "你信裡那股不服輸的勁兒我最欣賞，下回咱們比一局。", "season": "any", "trustRange": [30, 75], "canFollowTones": ["lively", "playful"], "needs": "prev", "event": "work", "attitude": "friendly" },
+        { "id": "seg.ssx.rp.f3", "tone": "warm", "text": "回信寫得真實在，看來咱們同窗之間的默契越來越好。", "season": "any", "trustRange": [30, 75], "canFollowTones": ["lively", "warm"], "needs": "prev", "event": "work", "attitude": "friendly" }
+      ],
+      "close": [
+        { "id": "seg.ssx.st.c1", "tone": "warm", "text": "剛在校場挑了把最稱手的輕弓留著，就等你得空來試拉。", "season": "any", "trustRange": [70, 100], "canFollowTones": ["warm", "lively"], "needs": "none", "event": "work", "attitude": "close" },
+        { "id": "seg.ssx.st.c2", "tone": "playful", "text": "每次買到剛出爐的熱點心，總會習慣多包一份留給你。", "season": "any", "trustRange": [70, 100], "canFollowTones": ["warm", "playful"], "needs": "none", "event": "work", "attitude": "close" },
+        { "id": "seg.ssx.st.c3", "tone": "warm", "text": "平常在別人面前總要端著架子，只有跟你相處最自在。", "season": "any", "trustRange": [70, 100], "canFollowTones": ["warm", "gentle"], "needs": "none", "event": "work", "attitude": "close" },
+        { "id": "seg.ssx.rp.c1", "tone": "warm", "text": "你回信裡的每句話我都反覆讀了兩遍，心裡特別踏實。", "season": "any", "trustRange": [70, 100], "canFollowTones": ["warm", "lively"], "needs": "prev", "event": "work", "attitude": "close" },
+        { "id": "seg.ssx.rp.c2", "tone": "lively", "text": "知道你一切平順我就放心了，下回見面咱們騎馬跑個夠。", "season": "any", "trustRange": [70, 100], "canFollowTones": ["warm", "lively"], "needs": "prev", "event": "work", "attitude": "close" },
+        { "id": "seg.ssx.rp.c3", "tone": "warm", "text": "你上回教我的那招控韁法子真管用，改天跑給你看。", "season": "any", "trustRange": [70, 100], "canFollowTones": ["warm", "lively"], "needs": "prev", "event": "work", "attitude": "close" }
+      ]
+    }
+  },
+  "coldShortLetters12": {
+    "huang_yueying": [
+      "來信收到了。這幾日工坊正趕著修兩架水車，白天盯木料、晚上核尺寸，騰不出工夫閒聊。",
+      "信看過了。桌上的銅齒輪差了半毫咬不合，眼下正忙著重銼邊角，先寫到這兒。",
+      "來信已讀。新進一批老榆木要逐塊驗乾溼，工坊裡事務繁雜，暫不多談。",
+      "信收到了。這陣子在改一組省力滑輪，光畫圖紙就占滿整張案几，沒空多寫。",
+      "看過了。昨日拆開舊農具重算耗料，帳冊還沒對齊，先回工坊忙活了。",
+      "來信已知悉。手邊幾道木榫正待黏合定型，怕誤了時辰，先止筆於此。"
+    ],
+    "sun_shangxiang": [
+      "信看過了。這幾天每天泡在校場練硬弓，手臂痠得很，沒什麼多餘的話想聊。",
+      "來信收到了。剛換了一副新馬鞍正忙著試騎，眼下抽不出空多寫。",
+      "看過了。箭壺裡有十幾支箭羽磨損了，正趕著重黏羽片，先這樣。",
+      "信收到了。今日排了三場校場比試，忙著整理護腕與箭袋，暫不多說。",
+      "來信已讀。市集新出的桂花點心剛買回來，我還得趕去校場遛馬，先止筆。",
+      "信看過了。這陣子專心練五十步移動靶，天天早出晚歸，先不閒談了。"
+    ]
+  },
+  "majorEventsRefNote": "大事句（含 battle-win/city-lost/promotion/wedding/funeral/school-enter/school-grad）已於 data/life-core/confidante-missing-14items.v1.json（84句）與本檔 majorBattle8（含新增 battle-lose）完整提供。"
+}
