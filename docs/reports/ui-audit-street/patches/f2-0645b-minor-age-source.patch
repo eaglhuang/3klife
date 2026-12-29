@@ -1,0 +1,470 @@
+diff --git a/assets/scripts/ui/components/BattleHUD.ts b/assets/scripts/ui/components/BattleHUD.ts
+index 49da49eb3..a53a805aa 100644
+--- a/assets/scripts/ui/components/BattleHUD.ts
++++ b/assets/scripts/ui/components/BattleHUD.ts
+@@ -20,3 +20,3 @@ import { _decorator, Button, Color, Label, Node, Sprite, UITransform, Vec3 } fro
+ import { BATTLE_ART_TAG, portraitPathOf } from '../../core/systems/GeneralArtPaths';
+-import { borrowFemaleStandIn, borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowFemaleStandIn, borrowGeneralAvatar, isMinorGeneral } from '../core/GeneralAvatarLoader';
+ import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
+@@ -407,3 +407,5 @@ export class BattleHUD extends UIPreviewBuilder {
+ 
+-        const portraitPath = generalId ? this._buildPortraitPath(generalId) : fallbackPath;
++        // 未滿 18 絕不載成年立繪：直接用 placeholder（borrowFemaleStandIn 對未滿 18 只走少年路徑，已受控）
++        const minor = !!generalId && isMinorGeneral(generalId);
++        const portraitPath = generalId && !minor ? this._buildPortraitPath(generalId) : fallbackPath;
+         // 小頭像先用 256 頭像（約 0.25 MB），不再為了一個小圓框載 1024x1536 整張立繪（6.3 MB）
+diff --git a/assets/scripts/ui/components/GeneralDetailComposite.ts b/assets/scripts/ui/components/GeneralDetailComposite.ts
+index f95ede8b1..a490626a6 100644
+--- a/assets/scripts/ui/components/GeneralDetailComposite.ts
++++ b/assets/scripts/ui/components/GeneralDetailComposite.ts
+@@ -24,2 +24,3 @@ import { mountBackButton, type UiBackButtonHandle } from '../kit/UiBackButton';
+ import { attachArrearsBadgeBesideName, currentArrearsBadgeViews } from '../core/ArrearsBadgeController';
++import { clearYouthStandIn, mountYouthStandIn, resolveYouthName } from '../core/YouthStandIn';
+ 
+@@ -517,3 +518,19 @@ export class GeneralDetailComposite extends CompositePanel {
+     /** DS3 左欄：立繪與立繪下方稱號隨武將更換（PROG-2-1687） */
++    /** 未滿 18 且沒有少年圖（立繪路徑為空）：掛名字暫代像；換人先清，過期的非同步結果不掛 */
++    private _syncYouthStandIn(state: UnifiedOverviewContentState): void {
++        const holder = this._gdBinder?.getSprite('PortraitImage')?.node;
++        if (!holder) return;
++        clearYouthStandIn(holder);
++        const id = this._currentConfig?.id;
++        if (state.portraitResource.trim() !== '' || !id) return;
++        const box = holder.getComponent(UITransform);
++        void resolveYouthName(id).then((name) => {
++            if (holder.isValid && this._currentConfig?.id === id) {
++                mountYouthStandIn(holder, box?.width ?? 100, box?.height ?? 100, name);
++            }
++        });
++    }
++
+     private _applyDs3PortraitChrome(state: UnifiedOverviewContentState): void {
++        this._syncYouthStandIn(state);
+         void this._chrome.loadPortrait(state.portraitResource, state.portraitFallbackResources).catch(() => undefined);
+@@ -531,2 +548,3 @@ export class GeneralDetailComposite extends CompositePanel {
+         void this._chrome.loadBackground(state.backgroundResource);
++        this._syncYouthStandIn(state);
+         void this._chrome.loadPortrait(state.portraitResource, state.portraitFallbackResources);
+diff --git a/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts b/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts
+index 7e71eae2a..f92df32e7 100644
+--- a/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts
++++ b/assets/scripts/ui/components/GeneralDetailOverviewMapper.ts
+@@ -12,2 +12,10 @@ import type {
+ import { getUIRarityMarkLabel, normalizeUIRarityMarkLabel } from '../core/UIRarityMark';
++import { minorPathsOf } from '../core/GeneralAvatarLoader';
++
++/** 詳情立繪路徑：未滿 18 只給少年路徑（沒有就 primary 空，畫面掛 YouthStandIn）；成年與年齡不明照原解析 */
++function detailPortraitPaths(config: Parameters<typeof resolveGeneralPortraitResources>[0]): { primary: string; fallbacks: string[] } {
++    const minor = minorPathsOf(config.id, 'full');
++    if (minor) return { primary: minor[0] ?? '', fallbacks: minor.slice(1) };
++    return resolveGeneralPortraitResources(config);
++}
+ import { personalityBadgeOf, type PersonalityBadgeView } from '../core/UIPersonalityBadge';
+@@ -497,4 +505,4 @@ export function buildGeneralDetailOverviewContentState(
+         identity: buildGeneralDetailIdentity(config, readModel.generalFame.state === 'VALUE' ? readModel.generalFame.value : null),
+-        portraitResource: resolveGeneralPortraitResources(config).primary,
+-        portraitFallbackResources: resolveGeneralPortraitResources(config).fallbacks,
++        portraitResource: detailPortraitPaths(config).primary,
++        portraitFallbackResources: detailPortraitPaths(config).fallbacks,
+         lifeSkillSource: { generalId: config.id, stats: lifeStatsOf(config) },
+diff --git a/assets/scripts/ui/components/GeneralListComposite.ts b/assets/scripts/ui/components/GeneralListComposite.ts
+index 17864f9ad..37346c771 100644
+--- a/assets/scripts/ui/components/GeneralListComposite.ts
++++ b/assets/scripts/ui/components/GeneralListComposite.ts
+@@ -29,3 +29,4 @@ import { generalRankTitle } from '../../core/systems/GeneralRankProgress';
+ import { rosterFactionDisplayName } from '../core/FactionDisplay';
+-import { borrowGeneralAvatar } from '../core/GeneralAvatarLoader';
++import { borrowGeneralAvatar, isMinorGeneral } from '../core/GeneralAvatarLoader';
++import { clearYouthStandIn, mountYouthStandIn, resolveYouthName } from '../core/YouthStandIn';
+ import { isLukVisible } from '../../core/systems/LuckVisibility';
+@@ -708,4 +709,16 @@ export class GeneralListComposite extends CompositePanel {
+             bindAvatarTalk(sprite.node, entry.generalId);
+-            void borrowInto(sprite.node, () => borrowGeneralAvatar(entry.generalId)).then((frame) => {
+-                if (!frame || !sprite.isValid) return;
++            void borrowInto(sprite.node, () => borrowGeneralAvatar(entry.generalId)).then(async (frame) => {
++                if (!sprite.isValid) return;
++                if (!frame) {
++                    // 未滿 18 沒有少年圖：畫寫名字的暫代像，不留空白（成年或年齡不明不動）
++                    if (!isMinorGeneral(entry.generalId)) return;
++                    sprite.spriteFrame = null;
++                    dropBorrow(sprite.node);
++                    const name = await resolveYouthName(entry.generalId);
++                    if (!sprite.isValid || !entry.requested) return;
++                    const box = sprite.node.getComponent(UITransform);
++                    mountYouthStandIn(sprite.node, box?.width ?? 100, box?.height ?? 100, name);
++                    return;
++                }
++                clearYouthStandIn(sprite.node);
+                 sprite.trim = false;
+@@ -724,2 +737,3 @@ export class GeneralListComposite extends CompositePanel {
+         dropBorrow(sprite.node);
++        clearYouthStandIn(sprite.node);
+     }
+diff --git a/assets/scripts/ui/core/BattleArtController.ts b/assets/scripts/ui/core/BattleArtController.ts
+index 23bb74ed2..b8ea1fd72 100644
+--- a/assets/scripts/ui/core/BattleArtController.ts
++++ b/assets/scripts/ui/core/BattleArtController.ts
+@@ -3,3 +3,3 @@ import type { SpriteFrame } from 'cc';
+ import { battleCandidates, loadFirstAvailableArtCandidate, portraitPathOf } from '../../core/systems/GeneralArtPaths';
+-import { borrowFemaleStandIn, borrowGeneralAvatar } from './GeneralAvatarLoader';
++import { borrowFemaleStandIn, borrowGeneralAvatar, isMinorGeneral, minorPathsOf } from './GeneralAvatarLoader';
+ import { borrowInto, dropBorrow } from './AvatarBorrows';
+@@ -42,4 +42,7 @@ export class BattleArtController {
+     public loadTacticFlash(generalId: string): Promise<SpriteFrame | null> {
++        // 未滿 18 只用少年路徑鏈（沒有就 null），不碰成年戰鬥圖／立繪
++        const minor = minorPathsOf(generalId, 'battle');
++        const paths = minor ?? [...battleCandidates(generalId), portraitPathOf(generalId)];
+         return loadFirstAvailableArtCandidate(
+-            [...battleCandidates(generalId), portraitPathOf(generalId)],
++            paths,
+             (path) => services().resource.loadSpriteFrame(path, { tags: [BATTLE_ART_TAG] }).catch(() => null),
+@@ -61,2 +64,4 @@ export class BattleArtController {
+         let borrowed = false;
++        // 未滿 18 不載成年立繪（直載那條略過；女替身與 placeholder 仍受控）
++        const minor = !!generalId && isMinorGeneral(generalId);
+         if (generalId) {
+@@ -64,3 +69,3 @@ export class BattleArtController {
+             borrowed = !!spriteFrame;
+-            if (!spriteFrame) {
++            if (!spriteFrame && !minor) {
+                 spriteFrame = await resource.loadSpriteFrame(portraitPathOf(generalId), { tags: [BATTLE_ART_TAG] }).catch(() => null);
+diff --git a/assets/scripts/ui/panels/BloodlineTreePanel.ts b/assets/scripts/ui/panels/BloodlineTreePanel.ts
+index ea0457b51..4651f5aee 100644
+--- a/assets/scripts/ui/panels/BloodlineTreePanel.ts
++++ b/assets/scripts/ui/panels/BloodlineTreePanel.ts
+@@ -1,3 +1,3 @@
+ // @spec-source → DC-3-0004 | 資料中心架構規格書.md §2.3
+-import { _decorator, Button, Component, Label, Node, Sprite } from 'cc';
++import { _decorator, Button, Component, Label, Node, Sprite, UITransform } from 'cc';
+ import { BloodlineGraph, PEDIGREE_SLOTS, type Pedigree, type PedigreeSlot } from '../../core/services/BloodlineGraph';
+@@ -6,3 +6,4 @@ import { services } from '../../core/managers/ServiceLoader';
+ import { ancestorAvatarId, ancestorCardText, buildBloodlineTreeSlots, BloodlineTreeSlot, TREE_CARD_AVATAR, UNKNOWN_ANCESTOR_CARD_TEXT, sharedAncestorUids, TREE_CARD_KIN_FRAME } from '../../core/systems/BloodlineTreeSlots';
+-import { borrowGeneralAvatar, borrowSharedAncestorIcon } from '../core/GeneralAvatarLoader';
++import { borrowGeneralAvatar, borrowSharedAncestorIcon, isMinorGeneral } from '../core/GeneralAvatarLoader';
++import { clearYouthStandIn, mountYouthStandIn, resolveYouthName } from '../core/YouthStandIn';
+ import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
+@@ -210,10 +211,19 @@ export class BloodlineTreePanel extends Component {
+         if (!sprite) return;
+-        if (!id) { sprite.spriteFrame = null; dropBorrow(sprite.node); return; }
++        if (!id) { sprite.spriteFrame = null; dropBorrow(sprite.node); clearYouthStandIn(sprite.node); return; }
+         sprite.spriteFrame = null;
+         dropBorrow(sprite.node);
++        clearYouthStandIn(sprite.node);
+         bindAvatarTalk(holder, id);
+         const seq = this._avatarSeq;
+-        const load = borrowInto(sprite.node, () => (treeAvatarSource(row, person) === 'REAL' ? borrowGeneralAvatar(id) : borrowSharedAncestorIcon(id)));
+-        void load.then((frame) => {
+-            if (frame && seq === this._avatarSeq && sprite.isValid) sprite.spriteFrame = frame;
++        const real = treeAvatarSource(row, person) === 'REAL';
++        const load = borrowInto(sprite.node, () => (real ? borrowGeneralAvatar(id) : borrowSharedAncestorIcon(id)));
++        void load.then(async (frame) => {
++            if (seq !== this._avatarSeq || !sprite.isValid) return;
++            if (frame) { clearYouthStandIn(sprite.node); sprite.spriteFrame = frame; return; }
++            // 未滿 18 沒有少年圖：畫寫名字的暫代像（血統樹的孩子），不留空白
++            if (!real || !isMinorGeneral(id)) return;
++            const name = await resolveYouthName(id);
++            if (seq !== this._avatarSeq || !sprite.isValid) return;
++            const box = sprite.node.getComponent(UITransform);
++            mountYouthStandIn(sprite.node, box?.width ?? 100, box?.height ?? 100, name);
+         });
+diff --git a/tests/MinorBattlePortraitGuard.test.ts b/tests/MinorBattlePortraitGuard.test.ts
+new file mode 100644
+index 000000000..969bb77de
+--- /dev/null
++++ b/tests/MinorBattlePortraitGuard.test.ts
+@@ -0,0 +1,69 @@
++/**
++ * MinorBattlePortraitGuard.test.ts — 戰鬥頭像／立繪：未滿 18 不直接載成年立繪（源碼守門）
++ *
++ * 鎖住：BattleHUD、BattleArtController 的 portraitPathOf 直載路徑都在未成年判斷之後；
++ * 未成年改走少年路徑鏈（minorPathsOf）或跳過；凡呼叫 portraitPathOf 的檔都要有未成年判斷。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++
++const ROOT = path.resolve(__dirname, '..', 'assets', 'scripts');
++const read = (rel: string): string => fs.readFileSync(path.join(ROOT, rel), 'utf8');
++
++function listTs(dir: string): string[] {
++    const out: string[] = [];
++    for (const name of fs.readdirSync(dir)) {
++        const full = path.join(dir, name);
++        if (fs.statSync(full).isDirectory()) out.push(...listTs(full));
++        else if (name.endsWith('.ts')) out.push(full);
++    }
++    return out;
++}
++
++export function createMinorBattlePortraitGuardSuite(): TestSuite {
++    const suite = new TestSuite('戰鬥立繪未滿18不取成年圖（源碼守門）');
++
++    suite.test('BattleHUD：未滿 18 時 portraitPath 落到 fallback，不指向成年立繪', () => {
++        const src = read('ui/components/BattleHUD.ts');
++        assert.isTrue(/import \{[^}]*isMinorGeneral[^}]*\} from '\.\.\/core\/GeneralAvatarLoader'/.test(src), '需 import isMinorGeneral');
++        assert.isTrue(/const minor = !!generalId && isMinorGeneral\(generalId\);/.test(src), '需有未成年判斷');
++        assert.isTrue(
++            /const portraitPath = generalId && !minor \? this\._buildPortraitPath\(generalId\) : fallbackPath;/.test(src),
++            '未成年時 portraitPath 必須是 fallbackPath',
++        );
++    });
++
++    suite.test('BattleArtController：未滿 18 不退回 portraitPathOf（成年立繪）', () => {
++        const src = read('ui/core/BattleArtController.ts');
++        assert.isTrue(/import \{[^}]*isMinorGeneral[^}]*\} from '\.\/GeneralAvatarLoader'/.test(src), '需 import isMinorGeneral');
++        assert.isTrue(/const minor = !!generalId && isMinorGeneral\(generalId\);/.test(src), '需有未成年判斷');
++        assert.isTrue(
++            /if \(!spriteFrame && !minor\) \{\s*spriteFrame = await resource\.loadSpriteFrame\(portraitPathOf/.test(src),
++            'portraitPathOf 的直載必須在 !minor 之後',
++        );
++    });
++
++    suite.test('BattleArtController.loadTacticFlash：未滿 18 只用少年路徑鏈，不含 portraitPathOf', () => {
++        const src = read('ui/core/BattleArtController.ts');
++        assert.isTrue(/import \{[^}]*minorPathsOf[^}]*\} from '\.\/GeneralAvatarLoader'/.test(src), '需 import minorPathsOf');
++        assert.isTrue(
++            /const minor = minorPathsOf\(generalId, 'battle'\);\s*const paths = minor \?\? \[\.\.\.battleCandidates\(generalId\), portraitPathOf\(generalId\)\];/.test(src),
++            'loadTacticFlash 未滿 18 必須走 minorPathsOf，成年才用原本候選',
++        );
++    });
++
++    suite.test('凡呼叫 portraitPathOf 的 UI 檔，都有未成年判斷（防新增直載）', () => {
++        const offenders: string[] = [];
++        for (const file of listTs(ROOT)) {
++            const rel = path.relative(ROOT, file).split(path.sep).join('/');
++            if (rel === 'core/systems/GeneralArtPaths.ts') continue;
++            const src = fs.readFileSync(file, 'utf8');
++            if (!/portraitPathOf\(/.test(src)) continue;
++            if (!/isMinorGeneral|minorPathsOf|isMinorArtAge/.test(src)) offenders.push(rel);
++        }
++        assert.isTrue(offenders.length === 0, `呼叫 portraitPathOf 卻無未成年判斷：${offenders.join(', ')}`);
++    });
++
++    return suite;
++}
+diff --git a/tests/MinorDetailPortraitGuard.test.ts b/tests/MinorDetailPortraitGuard.test.ts
+new file mode 100644
+index 000000000..6e53f617f
+--- /dev/null
++++ b/tests/MinorDetailPortraitGuard.test.ts
+@@ -0,0 +1,39 @@
++/**
++ * MinorDetailPortraitGuard.test.ts — 武將詳情立繪：未滿 18 只給少年路徑，沒有就掛 YouthStandIn（源碼守門）
++ *
++ * 鎖住：詳情頁 portraitResource 經 detailPortraitPaths；未滿 18 走 minorPathsOf（不含成年 primary）；
++ * 成年與年齡不明仍走 resolveGeneralPortraitResources（不變）；空立繪時掛 YouthStandIn，換人先清。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++
++const ROOT = path.resolve(__dirname, '..', 'assets', 'scripts');
++const read = (rel: string): string => fs.readFileSync(path.join(ROOT, rel), 'utf8');
++
++export function createMinorDetailPortraitGuardSuite(): TestSuite {
++    const suite = new TestSuite('詳情立繪未滿18不給成年圖（源碼守門）');
++
++    suite.test('Mapper：詳情立繪改走 detailPortraitPaths，未滿 18 用 minorPathsOf', () => {
++        const src = read('ui/components/GeneralDetailOverviewMapper.ts');
++        assert.isTrue(/import \{ minorPathsOf \} from '\.\.\/core\/GeneralAvatarLoader'/.test(src), '需 import minorPathsOf');
++        assert.isTrue(/const minor = minorPathsOf\(config\.id, 'full'\);/.test(src), '未滿 18 必須用 minorPathsOf');
++        assert.isTrue(/return \{ primary: minor\[0\] \?\? '', fallbacks: minor\.slice\(1\) \};/.test(src), '未滿 18 沒有少年圖就空 primary');
++        assert.isTrue(/portraitResource: detailPortraitPaths\(config\)\.primary,/.test(src), 'portraitResource 必須經 detailPortraitPaths');
++        assert.isTrue(/portraitFallbackResources: detailPortraitPaths\(config\)\.fallbacks,/.test(src), 'fallbacks 必須經 detailPortraitPaths');
++        assert.isFalse(/portraitResource: resolveGeneralPortraitResources\(config\)/.test(src), '不得再直接用成年解析');
++        assert.isTrue(/return resolveGeneralPortraitResources\(config\);/.test(src), '成年與年齡不明仍走原解析');
++    });
++
++    suite.test('Composite：空立繪掛 YouthStandIn，換人先清，兩條套用路徑都呼叫', () => {
++        const src = read('ui/components/GeneralDetailComposite.ts');
++        assert.isTrue(/import \{ clearYouthStandIn, mountYouthStandIn, resolveYouthName \} from '\.\.\/core\/YouthStandIn'/.test(src), '需 import YouthStandIn');
++        assert.isTrue(/private _syncYouthStandIn\(state: UnifiedOverviewContentState\): void \{/.test(src), '需 _syncYouthStandIn');
++        assert.isTrue(/clearYouthStandIn\(holder\);/.test(src), '換人先清');
++        assert.isTrue(/if \(state\.portraitResource\.trim\(\) !== '' \|\| !id\) return;/.test(src), '只有空立繪才掛暫代像');
++        const calls = src.match(/this\._syncYouthStandIn\(state\);/g) ?? [];
++        assert.isTrue(calls.length >= 2, 'ds3 與 overview 兩條都要呼叫');
++    });
++
++    return suite;
++}
+diff --git a/tests/MinorListStandIn.test.ts b/tests/MinorListStandIn.test.ts
+new file mode 100644
+index 000000000..fcc22ae81
+--- /dev/null
++++ b/tests/MinorListStandIn.test.ts
+@@ -0,0 +1,65 @@
++/**
++ * MinorListStandIn.test.ts — 名冊列表：未滿 18 且沒有少年圖時畫寫名字的暫代像（派工 f2-0645b）。
++ *
++ * 鎖住：GeneralListComposite 的頭像載入在「沒有圖」且「未滿 18」時掛 YouthStandIn（不留空白、不畫剪影）；
++ * 有圖（成年或少年）時先清掉暫代像；列表重用格子（_dropRowAvatar）時一定清掉暫代像。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++
++const ROOT = path.resolve(__dirname, '..', 'assets', 'scripts');
++const read = (rel: string): string => fs.readFileSync(path.join(ROOT, rel), 'utf8');
++
++/** 取出某個方法本體（從簽名到下一個同層 private/public 成員之前） */
++function methodBody(src: string, signature: string): string {
++    const start = src.indexOf(signature);
++    assert.isTrue(start >= 0, `找不到 ${signature}`);
++    const rest = src.slice(start + signature.length);
++    const next = rest.search(/\n    (private|public|protected|get |set |\/\*\*)/);
++    return next < 0 ? rest : rest.slice(0, next);
++}
++
++export function createMinorListStandInSuite(): TestSuite {
++    const suite = new TestSuite('MinorListStandIn (名冊未滿18暫代像)');
++    const LIST = 'ui/components/GeneralListComposite.ts';
++
++    suite.test('列表頭像：沒圖且未滿 18 → 掛寫名字的暫代像（不留空白）', () => {
++        const body = methodBody(read(LIST), 'private _loadVisibleAvatars(): void {');
++        assert.isTrue(body.includes('isMinorGeneral(entry.generalId)'), '沒圖時要判斷未滿 18');
++        assert.isTrue(body.includes('resolveYouthName(entry.generalId)'), '名字走 resolveYouthName');
++        assert.isTrue(body.includes('mountYouthStandIn(sprite.node'), '掛在格子的頭像節點上');
++        assert.isFalse(body.includes('unknown_avatar'), '不用剪影');
++    });
++
++    suite.test('列表頭像：有圖（成年或少年）→ 先清掉暫代像再換圖', () => {
++        const body = methodBody(read(LIST), 'private _loadVisibleAvatars(): void {');
++        assert.isTrue(body.includes('clearYouthStandIn(sprite.node)'), '有圖時清暫代像，避免重疊');
++    });
++
++    suite.test('格子重用：_dropRowAvatar 一定清掉暫代像（換成年或換人時不殘留）', () => {
++        const body = methodBody(read(LIST), 'private _dropRowAvatar(entry: { row: Node; requested: boolean }): void {');
++        assert.isTrue(body.includes('clearYouthStandIn(sprite.node)'), '放掉頭像時清暫代像');
++    });
++
++    suite.test('暫代像掛上前會再確認：格子仍是同一位、仍在可見範圍（非過期回呼不掛）', () => {
++        const body = methodBody(read(LIST), 'private _loadVisibleAvatars(): void {');
++        assert.isTrue(body.includes('entry.requested'), '回呼要確認格子仍被要求中');
++        assert.isTrue(body.includes('sprite.isValid'), '節點銷毀不掛');
++    });
++
++    suite.test('血統樹卡片：未滿 18 沒有少年圖 → 暫代像；換人時清掉', () => {
++        const src = read('ui/panels/BloodlineTreePanel.ts');
++        assert.isTrue(src.includes('mountYouthStandIn(sprite.node'), '血統樹孩子卡掛暫代像');
++        assert.isTrue(src.includes('isMinorGeneral(id)'), '只對未滿 18 生效');
++        assert.isTrue(src.split('clearYouthStandIn(sprite.node)').length > 2, '換人與有圖時都要清暫代像');
++    });
++
++    suite.test('模組匯入只用 YouthStandIn 既有入口（不另寫節點）', () => {
++        const src = read(LIST);
++        assert.isTrue(src.includes("from '../core/YouthStandIn'"), '匯入 ui/core/YouthStandIn');
++        assert.isTrue(src.includes('isMinorGeneral'), '匯入 isMinorGeneral');
++    });
++
++    return suite;
++}
+diff --git a/tests/MinorRosterArtAge.test.ts b/tests/MinorRosterArtAge.test.ts
+new file mode 100644
+index 000000000..0572f65bf
+--- /dev/null
++++ b/tests/MinorRosterArtAge.test.ts
+@@ -0,0 +1,95 @@
++/**
++ * MinorRosterArtAge.test.ts — 名冊列表「畫面寫幾歲」與取圖用的年齡必須同一個來源（派工 f2-0645b）。
++ *
++ * 用真實存檔（tests/fixtures/minor-roster-y3-save.json，由 288f7151 的 y3-spring-save.json 精簡出名冊欄位）
++ * 載入 GameSession，逐人比對：列表顯示年齡（GeneralListComposite 的 Math.floor(g.age)）、取圖用的實際年齡
++ * （GameSession.actualAgeOf，經 AdultGate.actualAgeOfId），以及實際請求的路徑。
++ * 顯示未滿 18 → 請求路徑不含成年圖；顯示 18 以上 → 第一條路徑與改前相同。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
++import { ApiSaveGateway } from '../assets/scripts/core/api/localserver/ApiSaveGateway';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { avatarCandidates } from '../assets/scripts/core/systems/GeneralArtPaths';
++import { isAdultArtPath } from '../assets/scripts/core/systems/YouthPortraitArt';
++import { isMinorArtAge } from '../assets/scripts/core/systems/MinorArt';
++import { borrowGeneralAvatar } from '../assets/scripts/ui/core/GeneralAvatarLoader';
++import { GeneralArt } from '../assets/scripts/ui/core/GeneralArt';
++
++const ROOT = path.resolve(__dirname, '..');
++const FIXTURE = path.join(ROOT, 'tests/fixtures/minor-roster-y3-save.json');
++
++interface Row { id: string; name: string; display: number | null; actual: number | undefined; path: string; paths: string[]; ok: boolean }
++
++/** 換掉資源載入：記下所有請求路徑，全部載不到（只看請求）。跑完一定還原。 */
++async function recordRequests(run: (requested: string[]) => Promise<void>): Promise<void> {
++    const resource = services().resource as any;
++    const original = { json: resource.loadJson, frame: resource.loadSpriteFrame, release: resource.releaseAsset };
++    const requested: string[] = [];
++    resource.loadJson = async (p: string) => {
++        if (p === 'data/general-art-manifest') return null;
++        return JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/resources', `${p}.json`), 'utf8'));
++    };
++    resource.loadSpriteFrame = async (p: string) => { requested.push(p); throw new Error(`missing ${p}`); };
++    resource.releaseAsset = () => undefined;
++    GeneralArt.resetForTest();
++    try {
++        await run(requested);
++    } finally {
++        resource.loadJson = original.json;
++        resource.loadSpriteFrame = original.frame;
++        resource.releaseAsset = original.release;
++        GeneralArt.resetForTest();
++    }
++}
++
++async function loadedSession(): Promise<GameSession> {
++    // 先取 services()（它會建自己的 GameSession 並掛 AdultGate 年齡來源），再建這一場，讓掛的是這場的名冊
++    services();
++    const value = JSON.parse(fs.readFileSync(FIXTURE, 'utf8')).value;
++    const db = new MemoryStorageAdapter();
++    await db.set('player.save', value);
++    const service = new PlayerSaveService(db);
++    const session = new GameSession(5);
++    session.setSaveService(new ApiSaveGateway(createLocalApi(service).api, service));
++    session.setAutoSave(false);
++    await session.load();
++    return session;
++}
++
++export function createMinorRosterArtAgeSuite(): TestSuite {
++    const suite = new TestSuite('MinorRosterArtAge (名冊列表年齡＝取圖年齡)');
++
++    suite.test('名冊每人：列表顯示年齡、取圖年齡、請求路徑一致（<18 不見成年圖；≥18 與改前相同）', async () => {
++        const session = await loadedSession();
++        const rows: Row[] = [];
++        await recordRequests(async (requested) => {
++            for (const g of session.roster) {
++                requested.length = 0;
++                await borrowGeneralAvatar(g.id, false);
++                const paths = requested.slice();
++                const display = typeof g.age === 'number' ? Math.floor(g.age) : null;
++                const actual = session.actualAgeOf(g.id);
++                const minor = display !== null && isMinorArtAge(display);
++                const adultHit = paths.some((p) => isAdultArtPath(p));
++                const sameAsOld = paths.length > 0 && paths[0] === avatarCandidates(g.id)[0];
++                const ok = minor ? !adultHit : sameAsOld;
++                rows.push({ id: g.id, name: g.name, display, actual, path: paths[0] ?? '(none)', paths, ok });
++            }
++        });
++        const outFile = process.env.MINOR_TABLE_OUT;
++        if (outFile) fs.writeFileSync(outFile, JSON.stringify(rows, null, 2), 'utf8');
++        for (const r of rows) {
++            assert.isTrue(r.ok, `${r.name}（${r.id}）顯示 ${r.display} 歲，請求 ${r.path}`);
++            assert.equals(r.display === null ? undefined : r.display, r.actual === undefined ? undefined : Math.floor(r.actual));
++        }
++        assert.isTrue(rows.some((r) => r.display !== null && isMinorArtAge(r.display)), '前提：存檔有未滿 18 的武將');
++    });
++
++    return suite;
++}
+diff --git a/tests/fixtures/minor-roster-y3-save.json b/tests/fixtures/minor-roster-y3-save.json
+new file mode 100644
+index 000000000..efcdc5202
+--- /dev/null
++++ b/tests/fixtures/minor-roster-y3-save.json
+@@ -0,0 +1 @@
++{"key":"player.save","value":{"schemaVersion":1,"saveVersion":"1.3.0","gameTime":{"currentYear":3,"currentSeason":1,"totalSeasonsElapsed":8,"currentMode":"Nurture"},"leadGeneralId":"zhao-yun","roster":[{"id":"zhao-yun","name":"趙雲","faction":"shu","templateId":"GEN_SHU_ZHAO_YUN","gender":"男","age":26,"hp":1722,"currentHp":1722,"maxSp":100,"initialSp":40,"currentSp":40,"role":"Combat","status":"Active","str":164,"int":106,"lea":120,"pol":97,"cha":118,"luk":89,"stats":{"str":164,"int":106,"lea":120,"pol":97,"cha":118,"luk":89},"generalRank":0},{"id":"huang-yue-ying","name":"黃月英","faction":"shu","templateId":"GEN_SHU_HUANG_YUE_YING","gender":"女","age":17,"hp":948,"currentHp":948,"maxSp":120,"initialSp":66,"currentSp":66,"role":"Mentor","status":"Active","str":22,"int":70,"lea":30,"pol":62,"cha":56,"luk":70,"stats":{"str":22,"int":70,"lea":30,"pol":62,"cha":56,"luk":70},"youth":{"enrollAge":15,"adultAge":30}},{"id":"guo-jia","name":"郭嘉","faction":"wei","templateId":"GEN_WEI_GUO_JIA","gender":"男","age":17,"hp":1181,"currentHp":1181,"maxSp":120,"initialSp":66,"currentSp":66,"role":"Mentor","status":"Active","str":21,"int":79,"lea":67,"pol":78,"cha":64,"luk":50,"stats":{"str":21,"int":79,"lea":67,"pol":78,"cha":64,"luk":50},"youth":{"enrollAge":15,"adultAge":30}},{"id":"cai-yan","name":"蔡琰","faction":"enemy","templateId":"GEN_ENEMY_CAI_YAN","gender":"女","age":17,"hp":855,"currentHp":855,"maxSp":120,"initialSp":66,"currentSp":66,"role":"Mentor","status":"Active","str":9,"int":61,"lea":10,"pol":64,"cha":68,"luk":71,"stats":{"str":9,"int":61,"lea":10,"pol":64,"cha":68,"luk":71},"youth":{"enrollAge":15,"adultAge":30}},{"id":"lu-su","name":"魯肅","faction":"wu","templateId":"GEN_WU_LU_SU","gender":"男","age":17,"hp":1089,"currentHp":1089,"maxSp":120,"initialSp":66,"currentSp":66,"role":"Mentor","status":"Active","str":45,"int":77,"lea":64,"pol":76,"cha":74,"luk":54,"stats":{"str":45,"int":77,"lea":64,"pol":76,"cha":74,"luk":54},"youth":{"enrollAge":15,"adultAge":30}},{"id":"sun-shang-xiang","name":"孫尚香","faction":"wu","templateId":"GEN_WU_SUN_SHANG_XIANG","gender":"女","age":17,"hp":1086,"currentHp":1086,"maxSp":100,"initialSp":40,"currentSp":40,"role":"Combat","status":"Active","str":56,"int":46,"lea":54,"pol":45,"cha":64,"luk":68,"stats":{"str":56,"int":46,"lea":54,"pol":45,"cha":64,"luk":68},"youth":{"enrollAge":15,"adultAge":30}},{"id":"fei-shi","name":"費詩","faction":"shu","templateId":"GEN_SHU_FEI_SHI","gender":"男","age":31.5,"hp":1164,"currentHp":1164,"maxSp":120,"initialSp":66,"currentSp":66,"role":"Mentor","status":"Active","str":35,"int":76,"lea":38,"pol":72,"cha":68,"luk":50,"stats":{"str":35,"int":76,"lea":38,"pol":72,"cha":68,"luk":50}},{"id":"sun-yi","name":"孫翊","faction":"wu","templateId":"GEN_WU_SUN_YI","gender":"男","age":31.5,"hp":1364,"currentHp":1364,"maxSp":100,"initialSp":40,"currentSp":40,"role":"Combat","status":"Active","str":72,"int":55,"lea":65,"pol":50,"cha":62,"luk":48,"stats":{"str":72,"int":55,"lea":65,"pol":50,"cha":62,"luk":48}},{"id":"fei-guan","name":"費觀","faction":"shu","templateId":"GEN_SHU_FEI_GUAN","gender":"男","age":31.5,"hp":1292,"currentHp":1292,"maxSp":120,"initialSp":66,"currentSp":66,"role":"Mentor","status":"Active","str":64,"int":70,"lea":73,"pol":72,"cha":78,"luk":52,"stats":{"str":64,"int":70,"lea":73,"pol":72,"cha":78,"luk":52}},{"id":"sun-huan","name":"孫桓","faction":"wu","templateId":"GEN_WU_SUN_HUAN","gender":"男","age":31.5,"hp":1430,"currentHp":1430,"maxSp":100,"initialSp":40,"currentSp":40,"role":"Combat","status":"Active","str":73,"int":68,"lea":81,"pol":68,"cha":78,"luk":64,"stats":{"str":73,"int":68,"lea":81,"pol":68,"cha":78,"luk":64}},{"id":"ahui-nan","name":"阿會喃","faction":"enemy","templateId":"GEN_ENEMY_AHUI_NAN","gender":"男","age":31.5,"hp":1384,"currentHp":1384,"maxSp":100,"initialSp":40,"currentSp":40,"role":"Combat","status":"Active","str":76,"int":42,"lea":68,"pol":33,"cha":54,"luk":52,"stats":{"str":76,"int":42,"lea":68,"pol":33,"cha":54,"luk":52}},{"id":"zhang-yi-shu","name":"張翼（蜀）","faction":"shu","templateId":"GEN_SHU_ZHANG_YI_SHU","gender":"男","age":31.5,"hp":1404,"currentHp":1404,"maxSp":100,"initialSp":40,"currentSp":40,"role":"Combat","status":"Active","str":72,"int":72,"lea":75,"pol":72,"cha":70,"luk":55,"stats":{"str":72,"int":72,"lea":75,"pol":72,"cha":70,"luk":55}},{"id":"zhang-fei","name":"張飛","faction":"shu","templateId":"GEN_SHU_ZHANG_FEI","gender":"男","age":29.5,"hp":1690,"currentHp":1690,"maxSp":100,"initialSp":40,"currentSp":40,"role":"Combat","status":"Active","str":99,"int":52,"lea":88,"pol":38,"cha":74,"luk":76,"stats":{"str":99,"int":52,"lea":88,"pol":38,"cha":74,"luk":76}},{"id":"yan-liang","name":"顏良","faction":"enemy","templateId":"GEN_ENEMY_YAN_LIANG","gender":"男","age":31.5,"hp":1490,"currentHp":1490,"maxSp":100,"initialSp":40,"currentSp":40,"role":"Combat","status":"Active","str":93,"int":43,"lea":86,"pol":29,"cha":53,"luk":50,"stats":{"str":93,"int":43,"lea":86,"pol":29,"cha":53,"luk":50}},{"id":"guan-suo","name":"關索","faction":"shu","templateId":"GEN_SHU_GUAN_SUO","gender":"男","age":31.5,"hp":1428,"currentHp":1428,"maxSp":100,"initialSp":40,"currentSp":40,"role":"Combat","status":"Active","str":88,"int":50,"lea":73,"pol":45,"cha":72,"luk":52,"stats":{"str":88,"int":50,"lea":73,"pol":45,"cha":72,"luk":52}},{"id":"guo-tu","name":"郭圖","faction":"enemy","templateId":"GEN_ENEMY_GUO_TU","gender":"男","age":31.5,"hp":1264,"currentHp":1264,"maxSp":120,"initialSp":66,"currentSp":66,"role":"Mentor","status":"Active","str":50,"int":82,"lea":60,"pol":68,"cha":58,"luk":56,"stats":{"str":50,"int":82,"lea":60,"pol":68,"cha":58,"luk":56}},{"id":"child_first_year_entrusted","name":"祖念","faction":"player","gender":"男","age":8.25,"hp":40,"currentHp":40,"str":21,"int":19,"lea":24,"pol":29,"cha":24,"luk":58,"stats":{"str":21,"int":19,"lea":24,"pol":29,"cha":24,"luk":58},"role":"Combat"}],"commandOutbox":{"v":1,"ackedSeq":0,"records":[]},"savedAt":"2026-12-29T15:26:24.589Z"}}
+\ No newline at end of file
