@@ -1,0 +1,73 @@
+diff --git a/assets/scripts/core/life/skillplay/games/CarpentryPlay.ts b/assets/scripts/core/life/skillplay/games/CarpentryPlay.ts
+index a58218f763..85b09964f8 100644
+--- a/assets/scripts/core/life/skillplay/games/CarpentryPlay.ts
++++ b/assets/scripts/core/life/skillplay/games/CarpentryPlay.ts
+@@ -58,6 +58,8 @@ class CarpentryInstance implements SkillPlayInstance {
+     private gx = 0;
+     private gy = 0;
+     private moved = false;
++    /** 第一次抓起零件後熄掉起點提示（開局三件都亮 gold，讓玩家知道要從哪裡抓） */
++    private grabbedOnce = false;
+     private done: PlayResult | null = null;
+ 
+     constructor(rng: () => number) {
+@@ -96,6 +98,7 @@ class CarpentryInstance implements SkillPlayInstance {
+             const i = [0, 1, 2].find((k) => this.at[k] === null && inside(JOINT_TRAY[k], d.x, d.y));
+             this.grab = i ?? null;
+             this.moved = false;
++            if (this.grab !== null) this.grabbedOnce = true;
+         }
+         if (this.grab === null) return;
+         if (Math.hypot(d.x - d.startX, d.y - d.startY) > TAP_SLOP) this.moved = true;
+@@ -131,7 +134,7 @@ class CarpentryInstance implements SkillPlayInstance {
+             let dx = 0, dy = 0;
+             if (slot !== null) { dx = JOINT_SLOTS[slot].x - home.x; dy = JOINT_SLOTS[slot].y - home.y; }
+             else if (this.grab === i && this.moved) { dx = this.gx - home.x - home.w / 2; dy = this.gy - home.y - home.h / 2; }
+-            return { id: `p${i}`, dx, dy, value: this.rot[i] / 4, value2: i < 2 ? 0 : 1, tint: this.tight[i] ? 'good' : slot !== null ? 'bad' : 'none' };
++            return { id: `p${i}`, dx, dy, value: this.rot[i] / 4, value2: i < 2 ? 0 : 1, tint: this.tight[i] ? 'good' : slot !== null ? 'bad' : this.grabbedOnce ? 'none' : 'gold' };
+         });
+         const n = this.tight.filter(Boolean).length;
+         parts.push({ id: 'meter', value: this.knockAt(), visible: this.at.some((s, i) => s !== null && !this.tight[i]) });
+diff --git a/tests/LifeCarpentryGuide.test.ts b/tests/LifeCarpentryGuide.test.ts
+new file mode 100644
+index 0000000000..3a75620558
+--- /dev/null
++++ b/tests/LifeCarpentryGuide.test.ts
+@@ -0,0 +1,37 @@
++/**
++ * LifeCarpentryGuide.test.ts — 木匠「榫卯拼裝」起點提示（A 項）
++ * 開局還沒有抓過任何零件時，三個可拖零件要亮「金」提示；第一次抓起後提示熄掉。
++ */
++import { TestSuite, assert } from './TestRunner';
++import { makeRng } from '../assets/scripts/core/life/LifeSeedRng';
++import { findSkillPlay } from '../assets/scripts/core/life/skillplay/SkillPlayRegistry';
++import type { PartState, SkillPlayInstance } from '../assets/scripts/core/life/skillplay/SkillPlayTypes';
++import { JOINT_TRAY } from '../assets/scripts/core/life/skillplay/games/CarpentryPlay';
++
++function mk(seed: string): SkillPlayInstance {
++    return findSkillPlay('carpentry')!.create(makeRng(seed));
++}
++function part(inst: SkillPlayInstance, id: string): PartState {
++    return inst.view().parts.find((p) => p.id === id)!;
++}
++const mid = (b: { x: number; y: number; w: number; h: number }): [number, number] => [b.x + b.w / 2, b.y + b.h / 2];
++
++export function createLifeCarpentryGuideSuite(): TestSuite {
++    const suite = new TestSuite('LifeCarpentryGuide 木匠起點提示 (A)');
++
++    suite.test('木匠：開局未抓過時三個零件都亮起點提示（tint gold）', () => {
++        const inst = mk('cg-a');
++        for (const p of [0, 1, 2]) assert.equals('gold', part(inst, `p${p}`).tint, `零件 p${p} 開局要亮`);
++    });
++
++    suite.test('木匠：第一次抓起任一零件後提示熄掉，之後其他零件不再亮', () => {
++        const inst = mk('cg-b');
++        const [x, y] = mid(JOINT_TRAY[0]);
++        const base = { startX: x, startY: y, dx: 0, dy: 0 };
++        inst.drag!('bench', { ...base, phase: 'start', x, y });
++        inst.drag!('bench', { ...base, phase: 'cancel', x, y });
++        for (const p of [0, 1, 2]) assert.equals('none', part(inst, `p${p}`).tint, `抓過後 p${p} 不再亮`);
++    });
++
++    return suite;
++}
