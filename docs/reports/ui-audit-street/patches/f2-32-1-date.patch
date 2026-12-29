@@ -1,0 +1,49 @@
+diff --git a/assets/scripts/ui/life/LifeStreetFigure.ts b/assets/scripts/ui/life/LifeStreetFigure.ts
+index f03035bac..1779ed5af 100644
+--- a/assets/scripts/ui/life/LifeStreetFigure.ts
++++ b/assets/scripts/ui/life/LifeStreetFigure.ts
+@@ -10,2 +10,3 @@ import type { Rect, StreetLayout } from './LifeStreetModel';
+ import { LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PORTRAIT_WALK_BOTTOM, PORTRAIT_WALK_TOP } from './LifeStreetPortrait';
++import { streetTopBarH } from './LifePortraitLayout';
+ 
+@@ -175,2 +176,4 @@ export const CHIP_TOP_FRAC_PORTRAIT = 0.072;
+ export const CHIP_MAX_BOTTOM_FRAC = 0.21;
++/** 任務條頂緣與頂欄底緣的空隙（占畫面高） */
++export const CHIP_BELOW_BAR_GAP_FRAC = 0.004;
+ 
+@@ -198,3 +201,5 @@ export function progressChipLayout(text: string, w: number, h: number): Progress
+     if (!oneLine && sp >= 0) lines = [text.slice(0, sp), text.slice(sp + 1)];
+-    const topFrac = portrait ? CHIP_TOP_FRAC_PORTRAIT : CHIP_TOP_FRAC;
++    // 至少貼在頂欄（標題＋日期）底緣下方：直式頂欄隨寬度變高，固定比例會蓋到日期
++    const barFrac = streetTopBarH(w, h) / h;
++    const topFrac = Math.max(portrait ? CHIP_TOP_FRAC_PORTRAIT : CHIP_TOP_FRAC, barFrac + CHIP_BELOW_BAR_GAP_FRAC);
+     const chipH = lines.length * lineHeight + pad * 2;
+diff --git a/tests/LifeStreetChipBelowTopBar.test.ts b/tests/LifeStreetChipBelowTopBar.test.ts
+new file mode 100644
+index 000000000..ad7aa65f0
+--- /dev/null
++++ b/tests/LifeStreetChipBelowTopBar.test.ts
+@@ -0,0 +1,23 @@
++/**
++ * LifeStreetChipBelowTopBar.test.ts — 市井大街首訪任務條不蓋到頂欄（標題與日期列）
++ * 鎖住：三種畫面尺寸（橫 1280×720、直 390×844、平板直 820×1180）下，任務條頂緣都在頂欄底緣之下。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { progressChipLayout } from '../assets/scripts/ui/life/LifeStreetFigure';
++import { streetTopBarH } from '../assets/scripts/ui/life/LifePortraitLayout';
++
++export function createLifeStreetChipBelowTopBarSuite(): TestSuite {
++    const suite = new TestSuite('LifeStreetChipBelowTopBar (任務條避開頂欄)');
++
++    suite.test('三種尺寸（1280×720、390×844、820×1180）：任務條頂緣在頂欄底緣之下', () => {
++        const sizes: [number, number][] = [[1280, 720], [390, 844], [820, 1180]];
++        for (const [w, h] of sizes) {
++            const L = progressChipLayout('已找到 0/3　要找：甲、乙、丙', w, h);
++            const barBottomFromTop = streetTopBarH(w, h);
++            const chipTopFromTop = L.topFrac * h;
++            assert.isTrue(chipTopFromTop > barBottomFromTop + 2);
++        }
++    });
++
++    return suite;
++}
