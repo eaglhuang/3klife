@@ -1,24 +1,35 @@
 diff --git a/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts b/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
-index a35700e2f..4c96162e5 100644
+index a35700e2f..c4651a8be 100644
 --- a/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
 +++ b/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
-@@ -80,2 +80,10 @@ export interface VenueFigureRect { readonly x: number; readonly y: number; reado
+@@ -29,2 +29,3 @@ import { venueLiftDy } from '../LifeVenueCardLayout';
+ import { unitsPerCss } from '../StreetPanelLayout';
++import { layoutFindButton } from '../LifeFindButtonLayout';
+ import faceBoxJson from '../../../../resources/data/life-chibi-face-box.json';
+@@ -80,2 +81,17 @@ export interface VenueFigureRect { readonly x: number; readonly y: number; reado
  
-+/** 空店說明框的位置與大小（純函式，好測）：水平置中的小條，貼近畫面下緣，不橫切中央 */
++/** 空店說明框的位置與大小（純函式，好測）：水平置中的小條，貼近畫面下緣，不橫切中央；框底緣至少高於底列頂緣 8 */
 +export function hintBoxRect(rect: VenueFigureRect, text: string): { x: number; y: number; w: number; h: number } {
 +    const font = Math.round(rect.h * 0.03);
 +    const h = Math.round(font * 2.2);
 +    const w = Math.min(rect.w * 0.6, Math.max(font * 8, Array.from(text).length * font + font * 2));
-+    return { x: rect.x + rect.w / 2 - w / 2, y: rect.y + rect.h * 0.06, w, h };
++    // 底列＝店內找人鈕那一列（LifeFindButtonLayout.layoutFindButton，座標同本函式）；畫布寬用 viewW（直式 rect.w 是底圖寬）
++    const canvasW = rect.viewW ?? rect.w;
++    const bar = layoutFindButton(canvasW, rect.h, []);
++    const y = Math.max(rect.y + rect.h * 0.06, bar.y + bar.h + HINT_ABOVE_BAR_GAP);
++    return { x: rect.x + rect.w / 2 - w / 2, y, w, h };
 +}
 +
++/** 空店說明框底緣離底列頂緣的最小距離（設計單位） */
++export const HINT_ABOVE_BAR_GAP = 8;
++
  /** 已載入的小人：頭頂位置（泡泡用） */
-@@ -697,3 +705,3 @@ export class LifeVenueFigureLayer {
+@@ -697,3 +713,3 @@ export class LifeVenueFigureLayer {
  
 -    /** 沒有人在店裡時的一句說明（畫在可見畫面中央，泡泡樣式）；hide 時一併收掉 */
 +    /** 沒有人在店裡時的一句說明（畫在可見畫面底部小條，泡泡樣式）；hide 時一併收掉 */
      public showHint(text: string, rect: VenueFigureRect): void {
-@@ -703,6 +711,5 @@ export class LifeVenueFigureLayer {
+@@ -703,6 +719,5 @@ export class LifeVenueFigureLayer {
          const font = Math.round(rect.h * 0.03);
 -        const h = Math.round(font * 2.2);
 -        const w = Math.min(rect.w * 0.8, Math.max(font * 8, Array.from(text).length * font + font * 2));
@@ -29,21 +40,38 @@ index a35700e2f..4c96162e5 100644
          const g = box.addComponent(Graphics);
 diff --git a/tests/LifeVenueHintBanner.test.ts b/tests/LifeVenueHintBanner.test.ts
 new file mode 100644
-index 000000000..f03fe8b15
+index 000000000..69e0f9dbd
 --- /dev/null
 +++ b/tests/LifeVenueHintBanner.test.ts
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,43 @@
 +/**
 + * LifeVenueHintBanner — 空店說明框不跨畫面中央（5444 第 3 點）
 + * 由 run-cli.ts 自動蒐集 create*Suite()。
 + */
 +import { assert, TestSuite } from './TestRunner';
 +import { hintBoxRect } from '../assets/scripts/ui/life/cocos/LifeVenueFigureLayer';
++import { FIND_BUTTON_MIN_H_LANDSCAPE, FIND_BUTTON_MIN_H_PORTRAIT, layoutFindButton, unitOf } from '../assets/scripts/ui/life/LifeFindButtonLayout';
 +
 +export function createLifeVenueHintBannerSuite(): TestSuite {
 +    const suite = new TestSuite('LifeVenueHintBanner (空店說明框)');
 +    const text = '店裡暫時沒人，等會兒再來看看。';
 +    const rect = { x: 0, y: 0, w: 390, h: 844 };
++    // 遊戲實際設計尺寸（OrientationCore.ts:8-9 LANDSCAPE_DESIGN / PORTRAIT_DESIGN）；店內底圖 rect 為 LifeProtoScene.ts:4882-4883 的 venueArtRect，y 皆為 -h/2、h 為畫面高
++    const designs = [
++        { name: '橫式 1920×1080', w: 1920, h: 1080, minTouch: FIND_BUTTON_MIN_H_LANDSCAPE },
++        { name: '直式 1080×1920', w: 1080, h: 1920, minTouch: FIND_BUTTON_MIN_H_PORTRAIT },
++    ];
++    for (const d of designs) {
++        suite.test(`${d.name}：空店說明框底緣高於底列頂緣至少 8，且不出畫面`, () => {
++            const r = { x: -d.w / 2, y: -d.h / 2, w: d.w, h: d.h, viewW: d.w };
++            const b = hintBoxRect(r, text);
++            // 底列＝找人鈕那一列（LifeProtoScene.ts:2294 relayout；LifeFindButtonLayout.ts layoutFindButton），其他底鈕與它同 y、同高
++            const bar = layoutFindButton(d.w, d.h, []);
++            assert.isTrue(bar.h >= d.minTouch * unitOf(d.w, d.h), '底列高度低於觸控最小值');
++            assert.isTrue(b.y >= bar.y + bar.h + 8, '框底緣未高於底列頂緣至少 8');
++            assert.isTrue(b.y + b.h <= d.h / 2, '框超出畫面上緣');
++        });
++    }
 +
 +    suite.test('空店說明框落在畫面下四分之一，不橫切中央', () => {
 +        const b = hintBoxRect(rect, text);
