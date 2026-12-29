@@ -19,7 +19,7 @@
 | 教官券 firstBattleTickets | GameSession.ts:5300-5312、14002 | 道具入庫（reward.claim） | 戰報 BattleUIBridge.ts:3138-3141；勝利面板 VictoryRewardGrant.ts:84 | 接通 | |
 | 兵種熟練 | **沒找到**寫入。搜過 proficien、troopMastery、troop.exp、armExp、mastery、troop exp/xp/level；'arms' 只在 city-profiles.provisional.json 的 priceOffset | 無 | 名冊「兵・適性」只有適性字母（012 已見），**無熟練數值**；「兵種傾向：—」 | **沒找到**（不是斷線，是資料欄位不存在）。近似線索：虎符經驗 TigerTallyStar.ts:77 → GameSession.ts:4279-4292，戰報 BattleUIBridge.ts:3158-3160；tallyBattleOutcome（BattleController.ts:91）寫入點未追 | 玩家沒有兵種熟練的成長可言。 |
 | 傳承奧義 inheritedFromGeneId | **只讀未寫**：battle/shared/TroopCommandInputs.ts:93（filter）；型別 core/models/GeneralUnit.ts:24；其餘為測試假資料 | ultimateSlots（奧義槽） | 名冊奧義 1/5「龍膽・破軍」（008 已見） | 斷線（傳承欄位無寫入） | 產線「傳承」指學府支援卡重複升級（core/gacha/SupportExchange.ts:132、SupportCardGachaView.ts:24），與奧義無關。 |
-| 武將日誌 | — | — | 左側「武將日誌」按鈕（016 被彈窗擋住；待補查） | 待補（走查進行中） | |
+| 武將日誌 | — | — | 詳情左上「武將日誌」按鈕（49,107）點了兩次無變化；日誌內容為空，未見功業／經驗／等級／戰法／兵種熟練任何紀錄（seg4，014-tab-m-log-retry.png） | 沒有可見紀錄（入口無反應，原因未確認） | 子代理稱頁面上方有「（施工中）」字樣，但我核看的截圖未見該字，待另查；「版本圖鑑」「逸事」分頁未查。 |
 
 ## 二、「功業」的所有顯示處（grep 結果，只做 grep，未逐一確認畫面）
 
@@ -46,7 +46,7 @@
 ## 四、待補
 
 1. 兵種熟練的虎符經驗線索：tallyBattleOutcome（BattleController.ts:91）寫入點未追，待補。
-2. 武將日誌：郭嘉「預修水利」彈窗擋住，在存檔副本清掉彈窗後查看（走查進行中）。
+2. 武將日誌：已查，入口無反應、內容空（見上表）。原因未確認；「版本圖鑑」「逸事」等其他入口未查。
 3. 譜牒「生平功業（EP）傳承」視圖與退役功業的畫面可見性（未查）。
 4. 結算等級假值：已 grep 確認無呼叫端傳入，但「結算畫面是否真的顯示等級數字」未在截圖中確認（結算截圖只見功業，未見等級欄）。
 
