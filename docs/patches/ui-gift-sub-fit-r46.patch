@@ -1,0 +1,149 @@
+diff --git a/assets/scripts/ui/coreux/DiplomacyLayout.ts b/assets/scripts/ui/coreux/DiplomacyLayout.ts
+index b206d840a..c5cda0e20 100644
+--- a/assets/scripts/ui/coreux/DiplomacyLayout.ts
++++ b/assets/scripts/ui/coreux/DiplomacyLayout.ts
+@@ -7,7 +7,7 @@ import { activePick, allianceBlock, giftBlock, relationAfterGift, type AllianceF
+ import type { UiPopupView } from '../kit/UiKitTypes';
+ import { drawRivalActions, rivalBoard, rivalScene, rivalStock, signed, type RivalBoard, type RivalBoardState, type RivalLeader, type RivalMain } from './RivalBoard';
+ import { RIVAL_TEXT, type RivalKey, type RivalT } from './RivalText';
+-import type { UxFrame, UxInsets, UxItem } from './UxDraw';
++import { UX_MIN, uxButtonInnerW, uxTextWidth, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
+ 
+ export interface DiplomacyBoardState extends RivalBoardState {
+     season: number;
+@@ -42,6 +42,7 @@ export function diplomacyBoard(width: number, height: number, s: DiplomacyBoardS
+         { name: 'BtnPickGift', action: 'pick:gift', label: t('ui.rival.ux.gift'), sub: t('ui.rival.ux.gift_sub', num(GIFT_GOLD_COST), String(GIFT_RELATION_GAIN)), block: gift, on: pick === 'gift' },
+         { name: 'BtnPickAlliance', action: 'pick:alliance', label: t('ui.rival.ux.alliance'), sub: t('ui.rival.ux.alliance_sub'), block: alliance, on: pick === 'alliance' },
+     ], s.note || besiegeLine(s.besieged?.[nation.id], t), main, t);
++    fitGiftSub(board.items, board.frame.portrait);
+     if (s.intel && !nation.fallen) {
+         const { safe, portrait } = board.frame;
+         const box = portrait ? { x: safe.x + safe.w - 148, y: safe.y + safe.h - 408 - 56, w: 136, h: 48 }
+@@ -51,6 +52,20 @@ export function diplomacyBoard(width: number, height: number, s: DiplomacyBoardS
+     return board;
+ }
+ 
++/** 送禮鈕副字（不換行、不縮字）：先縮到 UX_MIN 下限內放得下；都放不下才換行（UxPainter 讀 subWrap，標籤與副字合起來置中） */
++function fitGiftSub(items: UxItem[], portrait: boolean): void {
++    const btn = items.find((i): i is Extract<UxItem, { k: 'button' }> => i.k === 'button' && i.name === 'BtnPickGift');
++    if (!btn?.sub) return;
++    const inner = uxButtonInnerW(btn.w, portrait);
++    const size = btn.subSize ?? (portrait ? 13 : 29);
++    const floor = UX_MIN[portrait ? 'portrait' : 'landscape'].font;
++    for (let s = size; s >= floor; s--) {
++        if (uxTextWidth(btn.sub, s) <= inner) { btn.subSize = s; return; }
++    }
++    btn.subSize = floor;
++    Object.assign(btn, { subWrap: true });
++}
++
+ /** 一行放得下：超過三座只列前三座 */
+ const besiegeLine = (cities: readonly string[] | undefined, t: RivalT): string =>
+     cities?.length ? t('ui.rival.ux.besieging', cities.slice(0, 3).join('、') + (cities.length > 3 ? '…' : '')) : '';
+diff --git a/assets/scripts/ui/coreux/UxPainter.ts b/assets/scripts/ui/coreux/UxPainter.ts
+index fb486def2..75430fd74 100644
+--- a/assets/scripts/ui/coreux/UxPainter.ts
++++ b/assets/scripts/ui/coreux/UxPainter.ts
+@@ -20,7 +20,7 @@ import type { Lease, ResourceScope } from '../../core/systems/ResourceScope';
+ import { faceCropOf } from '../life/LifeActorHead';
+ import { generalGenderOf, generalHeadArtPaths, borrowAvatarTalkHead, borrowGeneralAvatar, borrowGeneralChibi, borrowGeneralPortrait } from '../core/GeneralAvatarLoader';
+ import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
+-import { uxButtonInnerW, uxContain, uxCover, uxImageStem, uxMarkSize, uxTextRaster, uxTextWidth, UX_LINE, type UxBox, type UxButton, type UxButtonMark, type UxDot, type UxFrame, type UxHead, type UxIcon, type UxImage, type UxItem, type UxShape, type UxText } from './UxDraw';
++import { uxButtonInnerW, uxContain, uxCover, uxImageStem, uxMarkSize, uxTextRaster, uxLineCount, uxTextWidth, UX_LINE, type UxBox, type UxButton, type UxButtonMark, type UxDot, type UxFrame, type UxHead, type UxIcon, type UxImage, type UxItem, type UxShape, type UxText } from './UxDraw';
+ import { UX_BOX, UX_BUTTON, UX_DISABLED, UX_FRAME, UX_HEAD, UX_TEXT, type UxPaint } from './UxStyle';
+ import { GeneralArtView } from '../components/GeneralArtView';
+ import { storyBustCrop, storyBustPlace, storyHeadCropAdjust, type StoryHeadArtKind } from './FigureStoryLayout';
+@@ -807,11 +807,15 @@ export class UxPainter {
+             this._paintMark(slot.g, item.mark, -groupW / 2 + m / 2, m, text);
+         }
+         const subSize = item.subSize ?? (portrait ? 13 : 29);
+-        const lift = item.sub ? subSize * 0.65 : 0;
+         const inner = uxButtonInnerW(item.w, portrait) - Math.abs(shift) * 2;
++        // subWrap：副字縮到下限仍放不下時換行；標籤在上、副字在下，合起來置中（只有送禮鈕會設）
++        const subWrapH = (item as UxButton & { subWrap?: boolean }).subWrap && item.sub ? uxLineCount(item.sub, subSize, inner) * subSize * UX_LINE : 0;
++        const labelH = size * 1.25;
++        const lift = item.sub ? (subWrapH ? subWrapH / 2 : subSize * 0.65) : 0;
+         if (item.wrap) this._buttonLabel(slot.label, item.label ?? '', size, text, inner, shift, 0, true, item.h - 4);
+         else this._buttonLabel(slot.label, item.label ?? '', size, text, inner, shift, lift, true);
+-        this._buttonLabel(slot.sub, item.sub ?? '', subSize, item.disabled ? text : look.sub, inner, shift, -size * 0.65, false);
++        if (subWrapH) this._buttonLabel(slot.sub, item.sub ?? '', subSize, item.disabled ? text : look.sub, inner, shift, -labelH / 2, false, subWrapH);
++        else this._buttonLabel(slot.sub, item.sub ?? '', subSize, item.disabled ? text : look.sub, inner, shift, -size * 0.65, false);
+         // 九宮格（自訂材質表）的角寬要算進畫面單位的倍率
+         const nine = item.materialId ? { cssScale: currentScreenCssScale() * this._frame!.scale } : {};
+         if (item.material) MaterialPlate.attach(slot.node, { kind: item.material, material: item.materialId ?? 'porcelain', disabled: !!item.disabled || !!item.dim, tint: item.disabled ? undefined : item.materialTint, ...nine });
+diff --git a/tests/DiplomacyGiftSubFit.test.ts b/tests/DiplomacyGiftSubFit.test.ts
+new file mode 100644
+index 000000000..3ae1af8c7
+--- /dev/null
++++ b/tests/DiplomacyGiftSubFit.test.ts
+@@ -0,0 +1,70 @@
++/**
++ * DiplomacyGiftSubFit.test.ts — 外交送禮鈕（BtnPickGift）副字要放進按鈕內寬。
++ * 直屏 720×1280、橫屏 1280×720；zh-TW／zh-CN／en／ja。
++ * 斷言：副字估寬（UxDraw.uxTextWidth × 字級）≤ 按鈕內寬（uxButtonInnerW）。
++ * 副字不換行、不縮字（UxPainter._buttonLabel），所以超寬就會被切或溢出。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { diplomacyBoard } from '../assets/scripts/ui/coreux/DiplomacyLayout';
++import { createRivalWorld, nationDef } from '../assets/scripts/core/systems/RivalNations';
++import { uxTextWidth, uxButtonInnerW, uxLineCount, UX_LINE, type UxItem } from '../assets/scripts/ui/coreux/UxDraw';
++import { rivalText } from '../assets/scripts/ui/coreux/RivalText';
++import { setV66Switch } from '../assets/scripts/core/systems/V66Switches';
++
++const ROOT = path.join(__dirname, '..');
++const LANGS = ['zh-TW', 'zh-CN', 'en', 'ja'] as const;
++const DIRS = [{ name: '直屏', w: 720, h: 1280 }, { name: '橫屏', w: 1280, h: 720 }] as const;
++
++type Table = Record<string, string>;
++const table = (lang: string): Table => JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'resources', 'i18n', `${lang}.json`), 'utf8'));
++const fill = (s: string, args: unknown[]): string => s.replace(/\{(\d+)\}/g, (m, i: string) => (args[Number(i)] !== undefined ? String(args[Number(i)]) : m));
++const lookupOf = (tb: Table) => (key: string, ...args: string[]): string => {
++    const v = tb[key];
++    return typeof v === 'string' ? fill(v, args) : key;
++};
++
++/** 量一次 BtnPickGift 的副字：單行估寬、內寬、字級；換行時的行數與按鈕高（標籤高＋副字行高） */
++function measureGiftSub(w: number, h: number, lang: string): { sub: string; subW: number; inner: number; subSize: number; wrap: boolean; need: number; btnH: number } {
++    const tb = table(lang);
++    const t = rivalText(lookupOf(tb));
++    const nations = createRivalWorld().nations;
++    const leader = (id: string) => ({ id, name: nationDef(id)?.name ?? id });
++    setV66Switch('cityTribute', true);
++    try {
++        const b = diplomacyBoard(w, h, { nations, leader, selected: nations[0].id, scroll: 0, gold: 3000, season: 3, wanted: 'gift', note: '', intel: tb['ui.rival.ux.intel'] ?? '打聽消息' }, t);
++        const btn = b.items.find((i: UxItem): i is Extract<UxItem, { k: 'button' }> => i.k === 'button' && i.name === 'BtnPickGift');
++        if (!btn || btn.k !== 'button') throw new Error('找不到 BtnPickGift');
++        const sub = btn.sub ?? '';
++        const subSize = btn.subSize ?? (b.frame.portrait ? 13 : 29);
++        const inner = uxButtonInnerW(btn.w, b.frame.portrait);
++        const labelSize = btn.size ?? (b.frame.portrait ? 13 : 29);
++        // 換行版：標籤一行（字級×1.25）加副字全部行高；單行版：只看寬
++        const need = btn.subWrap ? labelSize * 1.25 + uxLineCount(sub, subSize, inner) * subSize * UX_LINE : 0;
++        return {
++            sub, subW: uxTextWidth(sub, subSize), inner, subSize,
++            wrap: !!btn.subWrap, need, btnH: btn.h,
++        };
++    } finally {
++        setV66Switch('cityTribute', null);
++    }
++}
++
++export function createDiplomacyGiftSubFitSuite(): TestSuite {
++    const suite = new TestSuite('DiplomacyGiftSubFit (送禮鈕副字放得進內寬)');
++    for (const dir of DIRS) for (const lang of LANGS) {
++        suite.test(`[G-sub] 外交送禮副字 ${dir.name}×${lang}`, () => {
++            const r = measureGiftSub(dir.w, dir.h, lang);
++            // 單行：副字估寬必須 ≤ 內寬；換行（縮到下限仍放不下才會）：標籤＋全部副字行高必須 ≤ 按鈕高
++            if (!r.wrap) {
++                const msg = `${dir.name}×${lang}：副字「${r.sub}」估寬 ${r.subW.toFixed(1)} > 內寬 ${r.inner.toFixed(1)}（字級 ${r.subSize}）`;
++                assert.equals(true, r.subW <= r.inner + 0.5, msg);
++            } else {
++                const msg = `${dir.name}×${lang}：副字「${r.sub}」換行後需高 ${r.need.toFixed(1)} > 按鈕高 ${r.btnH.toFixed(1)}`;
++                assert.equals(true, r.need <= r.btnH + 0.5, msg);
++            }
++        });
++    }
++    return suite;
++}
