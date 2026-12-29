@@ -1,0 +1,190 @@
+diff --git a/assets/scripts/ui/components/ConfirmModal.ts b/assets/scripts/ui/components/ConfirmModal.ts
+index e62db8836..ae412bd0f 100644
+--- a/assets/scripts/ui/components/ConfirmModal.ts
++++ b/assets/scripts/ui/components/ConfirmModal.ts
+@@ -5,7 +5,8 @@
+  * - 標題、一句說明、1～2 顆鈕；點任一顆鈕就關閉視窗，再執行那顆鈕的回呼（只生效一次）。
+  * - 同一個 key 的視窗已經開著時，直接回傳既有節點，不會疊兩層。
+  * - 面板底用玉石瓷（MaterialPlate，同大廳彈窗）＋細金框；材質沒載到時退回不透明底色。
+- * - 尺寸依視窗換算（confirmSkinLayout）：寬約 84%、直屏內文 17 CSS px（放不下縮到 15）、鈕高 ≥44 CSS px、總高封頂 70%。
++ * - 尺寸依視窗換算（confirmSkinLayout）：直屏寬約 90%、橫屏寬約 84%（封頂 560）；直屏內文 17 CSS px（放不下縮到 15）；
++ *   直屏鈕高 ≥ 88 設計單位（confirmButtonFloorCss），橫屏鈕高 ≥44 CSS px；總高封頂 70%。
+  * - 轉向（canvas-resize）一律重排，不分 touch 與否（rebuildOnResize）。
+  *
+  * 純邏輯（寬度、字級、排版、防重複）在 ConfirmModalLogic.ts，這裡只管畫面。
+@@ -18,6 +19,7 @@ import { currentScreenCssScale } from '../core/ReadableText';
+ import {
+     ConfirmOnce,
+     CONFIRM_SKIN,
++    confirmButtonFloorCss,
+     confirmModalNodeName,
+     confirmPanelScale,
+     confirmSkinLayout,
+@@ -106,6 +108,7 @@ export function showConfirmModal(parent: Node, options: ConfirmModalOptions): No
+     const L = confirmSkinLayout(
+         screenW * css, screenH * css, count, options.title, options.body,
+         options.buttons.map((b) => b.label),
++        confirmButtonFloorCss(screenW * css, screenH * css, css),
+     );
+     const surface = confirmSurface(CONFIRM_SKIN.material);
+ 
+diff --git a/assets/scripts/ui/components/ConfirmModalLogic.ts b/assets/scripts/ui/components/ConfirmModalLogic.ts
+index e951f57a3..fae3719c8 100644
+--- a/assets/scripts/ui/components/ConfirmModalLogic.ts
++++ b/assets/scripts/ui/components/ConfirmModalLogic.ts
+@@ -115,8 +115,10 @@ export const CONFIRM_SKIN = {
+     /** 面板與鈕的材質（同大廳彈窗：白瓷 porcelain） */
+     material: 'porcelain',
+     maxWidth: 560,
+-    /** 面板寬約螢幕的 84%；橫屏再封頂 maxWidth */
++    /** 橫屏面板寬約螢幕的 84%，再封頂 maxWidth */
+     widthRatio: 0.84,
++    /** 直屏面板寬約螢幕九成（5483） */
++    portraitWidthRatio: 0.9,
+     /** 面板高上限：超過就縮到字級下限，仍放不下的內文改為框內收縮（不出框） */
+     maxHeightRatio: 0.7,
+     fallbackScreen: [390, 844] as const,
+@@ -184,6 +186,19 @@ export function confirmSurface(material: string | null | undefined): { fill: Rgb
+ 
+ export interface SkinBlock { y: number; w: number; h: number; font: number; lines: number }
+ export interface SkinButton { x: number; y: number; w: number; h: number }
++/**
++ * 確認鈕高的下限（CSS px）。直屏：至少 88 設計單位（TouchTargetMath.MIN_TOUCH_TARGET，換成 CSS 為 88×css）；
++ * 橫屏維持 CONFIRM_SKIN.buttonMinH（44）。
++ */
++export function confirmButtonFloorCss(screenW: number, screenH: number, cssPerUnit: number): number {
++    const base = CONFIRM_SKIN.buttonMinH;
++    if (!(cssPerUnit > 0) || !(screenW > 0) || !(screenH > 0) || screenW > screenH) return base;
++    return Math.max(base, PORTRAIT_TOUCH_UNITS * cssPerUnit);
++}
++
++/** 直屏點擊下限（設計單位）；與 ui/core/TouchTargetMath.ts 的 MIN_TOUCH_TARGET 同值 */
++const PORTRAIT_TOUCH_UNITS = 88;
++
+ export interface ConfirmSkinLayout {
+     panelW: number;
+     panelH: number;
+@@ -211,11 +226,12 @@ export function confirmSkinLayout(
+     title: string,
+     body: string,
+     buttonLabels: readonly string[] = [],
++    minButtonCss: number = CONFIRM_SKIN.buttonMinH,
+ ): ConfirmSkinLayout {
+     const sw = screenW > 0 ? screenW : CONFIRM_SKIN.fallbackScreen[0];
+     const sh = screenH > 0 ? screenH : CONFIRM_SKIN.fallbackScreen[1];
+     const wide = sw * CONFIRM_SKIN.widthRatio;
+-    const panelW = sw > sh ? Math.min(CONFIRM_SKIN.maxWidth, wide) : wide;
++    const panelW = sw > sh ? Math.min(CONFIRM_SKIN.maxWidth, wide) : sw * CONFIRM_SKIN.portraitWidthRatio;
+     const rim = CONFIRM_SKIN.rim;
+     const contentW = panelW - rim * 2 - CONFIRM_SKIN.pad * 2;
+     const count = Math.max(0, Math.floor(buttonCount));
+@@ -237,7 +253,7 @@ export function confirmSkinLayout(
+         const layout: ConfirmButtonLayout = rowFits ? 'row' : 'stack';
+         const btnW = layout === 'row' ? eachW : contentW;
+         const btnHs = Array.from({ length: count }, (_, i) => Math.max(
+-            CONFIRM_SKIN.buttonMinH,
++            minButtonCss,
+             estimateTextLines(labelOf(i), btnW - CONFIRM_SKIN.buttonPad, buttonFont) * buttonFont * CONFIRM_SKIN.buttonLead + 12,
+         ));
+         const btnsH = count === 0 ? 0 : layout === 'row' ? Math.max(...btnHs) : btnHs.reduce((a, b) => a + b, 0) + gap * (count - 1);
+diff --git a/tests/ConfirmModalResponsive.test.ts b/tests/ConfirmModalResponsive.test.ts
+index 68b19fece..8dcd4afea 100644
+--- a/tests/ConfirmModalResponsive.test.ts
++++ b/tests/ConfirmModalResponsive.test.ts
+@@ -8,10 +8,17 @@ import { join } from 'path';
+ import { assert, TestSuite } from './TestRunner';
+ import {
+     CONFIRM_SKIN,
++    confirmButtonFloorCss,
+     confirmSkinLayout,
+     confirmSurface,
+     estimateTextLines,
+ } from '../assets/scripts/ui/components/ConfirmModalLogic';
++import { MIN_TOUCH_TARGET } from '../assets/scripts/ui/core/TouchTargetMath';
++
++const PORTRAIT_SIZES: ReadonlyArray<readonly [number, number]> = [[390, 844], [360, 800], [820, 1180]];
++const COMPONENT_SRC = join(__dirname, '..', 'assets', 'scripts', 'ui', 'components', 'ConfirmModal.ts');
++
++const near = (a: number, b: number): boolean => Math.abs(a - b) < 0.01;
+ 
+ const I18N_DIR = join(__dirname, '..', 'assets', 'resources', 'i18n');
+ const LOCALES = ['zh-TW', 'zh-CN', 'en', 'ja'] as const;
+@@ -62,7 +69,7 @@ export function createConfirmModalResponsiveSuite(): TestSuite {
+             assert.isTrue(layout.body.font >= 15, `${tag} body=${layout.body.font}`);
+             assert.isTrue(layout.title.font >= 18, `${tag} title=${layout.title.font}`);
+             for (const b of layout.buttons) assert.isTrue(b.h >= 44, `${name} button h=${b.h}`);
+-            assert.isTrue(layout.panelW <= w * 0.84, `${name} panelW=${layout.panelW}`);
++            assert.isTrue(layout.panelW <= w * (w > h ? 0.84 : 0.9) + 0.001, `${name} panelW=${layout.panelW}`);
+             if (w > h) assert.isTrue(layout.panelW <= 560, `${name} landscape panelW=${layout.panelW}`);
+         }
+     });
+@@ -157,5 +164,69 @@ export function createConfirmModalResponsiveSuite(): TestSuite {
+         assert.isTrue(ratio >= 4.5, `contrast=${ratio.toFixed(2)}`);
+     });
+ 
++    suite.test('(5483) 直屏面板寬約螢幕九成（0.9）；橫屏仍 0.84 封頂 560', () => {
++        for (const [w, h] of PORTRAIT_SIZES) {
++            const L = confirmSkinLayout(w, h, 2, '標題', '內文');
++            assert.isTrue(near(L.panelW, w * 0.9), `${w}×${h} panelW=${L.panelW}`);
++        }
++    });
++
++    suite.test('(5483) 直屏鈕高 ≥ 88 設計單位（TouchTargetMath）；橫屏下限仍 44 CSS', () => {
++        assert.equals(88, MIN_TOUCH_TARGET);
++        for (const css of [0.2, 0.36, 0.5, 0.76, 1]) {
++            for (const [w, h] of PORTRAIT_SIZES) {
++                const floor = confirmButtonFloorCss(w * css, h * css, css);
++                assert.isTrue(floor >= MIN_TOUCH_TARGET * css - 0.001, `${w}×${h} css=${css} floor=${floor}`);
++                const L = confirmSkinLayout(w, h, 2, '標題', '內文', ['A', 'B'], floor);
++                for (const b of L.buttons) assert.isTrue(b.h >= MIN_TOUCH_TARGET * css - 0.001, `${w}×${h} css=${css} h=${b.h}`);
++            }
++        }
++        assert.equals(44, confirmButtonFloorCss(1280, 720, 0.5));
++        assert.equals(44, confirmButtonFloorCss(844, 390, 0.5));
++    });
++
++    suite.test('(5483) 直屏長內文＋1／2／3 鈕：全部都在面板與畫面內', () => {
++        const long = '長內文，學府修業中外界時間靜止。'.repeat(40);
++        for (const css of [0.36, 1]) {
++            for (const [w, h] of PORTRAIT_SIZES) {
++                for (let n = 1; n <= 3; n++) {
++                    const labels = Array.from({ length: n }, (_, i) => `很長的按鈕文字第${i + 1}顆`);
++                    const floor = confirmButtonFloorCss(w * css, h * css, css);
++                    const L = confirmSkinLayout(w, h, n, '還在學府修業中', long, labels, floor);
++                    const tag = `${w}×${h} css=${css} n=${n}`;
++                    assert.isTrue(L.panelW <= w && L.panelH <= h * CONFIRM_SKIN.maxHeightRatio + 0.001 || L.clipped, `${tag} panel ${L.panelW}×${L.panelH}`);
++                    assert.equals(n, L.buttons.length);
++                    for (const b of L.buttons) {
++                        assert.isTrue(Math.abs(b.x) + b.w / 2 <= L.panelW / 2 + 0.001, `${tag} x out`);
++                        assert.isTrue(Math.abs(b.y) + b.h / 2 <= L.panelH / 2 + 0.001, `${tag} y out`);
++                    }
++                }
++            }
++        }
++    });
++
++    suite.test('(5483) 橫屏版面釘住：與改動前數值相同（寬 560、鈕高 44、字級 18/24/19）', () => {
++        const a = confirmSkinLayout(1280, 720, 1, '確認', '短內文', ['知道了']);
++        assert.isTrue(near(a.panelW, 560) && near(a.panelH, 179.4), `A ${a.panelW}×${a.panelH}`);
++        assert.isTrue(a.body.font === 18 && a.title.font === 24 && a.buttonFont === 19);
++        assert.isTrue(near(a.buttons[0].h, 44) && near(a.buttons[0].y, -45.7));
++
++        const b = confirmSkinLayout(844, 390, 2, '還在學府修業中', '學府修業中，外界時間靜止，念完這段時間才會往前走。\n精力偏低，記得休息', ['回學府繼續', '知道了']);
++        assert.isTrue(near(b.panelW, 560) && near(b.panelH, 206.4), `B ${b.panelW}×${b.panelH}`);
++        assert.isTrue(near(b.buttons[0].x, -132) && near(b.buttons[1].x, 132) && near(b.buttons[0].w, 252) && near(b.buttons[0].h, 44));
++        assert.isTrue(b.layout === 'row' && b.body.font === 18 && !b.clipped);
++
++        const c = confirmSkinLayout(1280, 720, 3, 'T', '內文'.repeat(60), ['A', 'B', 'C']);
++        assert.isTrue(near(c.panelH, 287.4) && near(c.buttons[0].w, 164) && c.layout === 'row');
++
++        const d = confirmSkinLayout(844, 390, 1, 'T', '內文'.repeat(200), ['知道了']);
++        assert.isTrue(near(d.panelH, 273) && d.clipped && d.body.font === 18);
++    });
++
++    suite.test('(5483) 元件接線：ConfirmModal.ts 有呼叫 confirmButtonFloorCss', () => {
++        const src = readFileSync(COMPONENT_SRC, 'utf8');
++        assert.isTrue(src.includes('confirmButtonFloorCss('), 'ConfirmModal.ts 未呼叫 confirmButtonFloorCss');
++    });
++
+     return suite;
+ }
