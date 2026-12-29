@@ -1,0 +1,9 @@
+{
+  "task": "r48-era-shift-notify",
+  "note": "天下大亂重排提示的 en／ja／zh-CN 譯文（逐字對應 ERA_SHIFT_TEXT）",
+  "translations": {
+    "zh-CN": { "ui.lobby.era_shift_toast": "天下大乱，诸侯版图重整，新的霸权竞逐再次开始。" },
+    "en": { "ui.lobby.era_shift_toast": "The realm is in chaos; the lords' lands are redrawn and the race for hegemony begins again." },
+    "ja": { "ui.lobby.era_shift_toast": "天下は大乱に。諸侯の版図は再編され、覇権をめぐる争いが再び始まった。" }
+  }
+}

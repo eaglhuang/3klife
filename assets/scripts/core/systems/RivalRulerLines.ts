@@ -65,6 +65,8 @@ export function formatRaid(food: number, troops: number): string {
 
 /** G-1 天下大亂文案（PROG-2-1708） */
 export const ERA_SHIFT_TEXT = '天下大亂，諸侯版圖重整，新的霸權競逐再次開始。';
+/** 上面那句的翻譯鍵（i18n-requests/r48-era-shift-notify.json 申請；缺鍵時回退 ERA_SHIFT_TEXT） */
+export const ERA_SHIFT_TEXT_KEY = 'ui.lobby.era_shift_toast';
 
 /** G-1 AI 稱霸：「{國名} 勢力空前強大！天下諸侯密謀結盟對抗霸主。」（PROG-2-1710） */
 export function formatHegemonRise(nationName: string): string {

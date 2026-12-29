@@ -7322,10 +7322,13 @@ export class GameSession implements AcademyRecordPort {
         const season = this._clock.state.totalSeasonsElapsed;
         if (!v66On('eraCities') && !rivalGrowthFlagged() && !eraChaosOn()) {
             const kept = this._playerCitiesBeforeEra(world);
+            const ownersBefore = this._ownerSnapshot(world);
             this._rivals = applyEraShift(world, season, this._territories.length);
             if (this._rivals !== world) {
                 this._resetWorldTruth();
                 this._restorePlayerCities(kept);
+                // 真的重排且城主表有變動才發（與新分支同一個事件，大廳顯示 ERA_SHIFT_TEXT）；讀檔不經這裡
+                if (this._ownerSnapshot(this._rivals) !== ownersBefore) this._emit(GAME_SESSION_EVENTS.EraReshuffled, {});
             }
             return;
         }
@@ -7346,6 +7349,11 @@ export class GameSession implements AcademyRecordPort {
         return worldTableOn()
             ? citiesOrBackfill(this._worldSave, seat, world.nations)
             : Object.fromEntries(Object.entries(this._cityOwnerCode ?? startCityOwners(seat)).map(([id, ownerId]) => [id, { ownerId, garrison: 0 }]));
+    }
+
+    /** 城主表快照（城 id → 城主，依 id 排序）：比對重排前後城主表有沒有動 */
+    private _ownerSnapshot(world: RivalWorld): string {
+        return JSON.stringify(Object.entries(this._eraCitiesNow(world)).map(([id, c]) => [id, c.ownerId]).sort(([a], [b]) => (String(a) < String(b) ? -1 : 1)));
     }
 
     /**
