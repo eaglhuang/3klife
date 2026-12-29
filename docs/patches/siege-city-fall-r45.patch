@@ -1,0 +1,312 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 370f8311e..c57f86a47 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -23,7 +23,7 @@
+  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
+  */
+ import { canBecomeLiveTutor, type LiveTutorSubject, LIVE_TUTOR_OFFICE_ID } from '../systems/LiveTutor';
+-import { cityCanFall, lostCitiesTo, seasonsUntilFall, siegeLossRule } from '../systems/PlayerSiegeLoss';
++import { cityCanFall, lostCitiesTo, seasonsUntilFall, siegeCityFallOn, siegeLossRule } from '../systems/PlayerSiegeLoss';
+ import type { CityLost, PlayerSiege } from '../systems/SiegeText';
+ import { hegemonNews, NO_HEGEMON_NEWS, type HegemonNewsData } from '../systems/HegemonNews';
+ import geo from '../../../resources/data/world-geo.v1.json';
+@@ -7175,9 +7175,9 @@ export class GameSession implements AcademyRecordPort {
+         return out.cityId;
+     }
+ 
+-    /** 被那一家拿走、出征時優先奪回的城（?rivalGrowth=1） */
++    /** 被那一家拿走、出征時優先奪回的城（丟城開關開著才有） */
+     public citiesToRetake(nationId: string): readonly string[] {
+-        return rivalGrowthFlagged() ? lostCitiesTo(this._worldSave.worldWars ?? [], this._worldSave.worldCities ?? {}, nationId) : [];
++        return siegeCityFallOn() ? lostCitiesTo(this._worldSave.worldWars ?? [], this._worldSave.worldCities ?? {}, nationId) : [];
+     }
+ 
+     /** 現在的城主表：大地圖開關兩種情況都查得到 */
+@@ -7382,9 +7382,9 @@ export class GameSession implements AcademyRecordPort {
+         return rivalGrowthFlagged() ? (state) => applyRivalSurge(state, this.clanUuid) : undefined;
+     }
+ 
+-    /** 放著不應戰會丟城；沒開就不給 */
++    /** 放著不應戰會丟城；丟城開關沒開就不給 */
+     private _siegeLoss(): ((war: WorldWar, state: WorldState) => boolean) | undefined {
+-        return rivalGrowthFlagged() ? siegeLossRule(homeCityId(this.playerHallMapSeat)) : undefined;
++        return siegeCityFallOn() ? siegeLossRule(homeCityId(this.playerHallMapSeat)) : undefined;
+     }
+ 
+     /** 本季的天下大事（?rivalGrowth=1；不存檔） */
+@@ -7392,9 +7392,9 @@ export class GameSession implements AcademyRecordPort {
+ 
+     private _hegemonNews: HegemonNewsData = NO_HEGEMON_NEWS;
+ 
+-    /** 正在圍玩家城、沒人守就會丟的仗（?rivalGrowth=1；只讀） */
++    /** 正在圍玩家城、沒人守就會丟的仗（丟城開關開著才有；只讀） */
+     public peekPlayerSieges(): PlayerSiege[] {
+-        if (!rivalGrowthFlagged() || !worldTableOn()) return [];
++        if (!siegeCityFallOn() || !worldTableOn()) return [];
+         const cities = this._worldSave.worldCities ?? {};
+         const home = homeCityId(this.playerHallMapSeat);
+         const elapsed = this._clock.state.totalSeasonsElapsed;
+@@ -7404,7 +7404,7 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 最近一次換季丟掉、現在還沒奪回的城（不存檔） */
+     public peekCitiesLost(): CityLost[] {
+-        if (!rivalGrowthFlagged()) return [];
++        if (!siegeCityFallOn()) return [];
+         return this.peekLordWorldEvents()
+             .filter((e) => e.kind === 'cityCaptured' && e.targetLordId === PLAYER_LORD_ID && !!e.cityId && this._worldSave.worldCities?.[e.cityId!]?.ownerId === e.lordId)
+             .map((e) => ({ cityId: e.cityId!, nationId: e.lordId }));
+diff --git a/assets/scripts/core/systems/PlayerSiegeLoss.ts b/assets/scripts/core/systems/PlayerSiegeLoss.ts
+index 5d0a7dfdc..e7608687c 100644
+--- a/assets/scripts/core/systems/PlayerSiegeLoss.ts
++++ b/assets/scripts/core/systems/PlayerSiegeLoss.ts
+@@ -2,10 +2,13 @@
+  * PlayerSiegeLoss — 打玩家的圍城到期時怎麼收。
+  * 現行：滿期一律收兵。?rivalGrowth=1：玩家從沒親自守過 → 丟城；親自守過（有回合紀錄）照舊保城，輸贏都一樣。
+  * 最後一座城與主城預設不丟（rival-growth.provisional.json）。
++ * 丟城開關：siegeCityFall（預設開）或 ?rivalGrowth=1 任一開即可，見 siegeCityFallOn。
+  */
+ import data from '../../../resources/data/rival-growth.provisional.json';
+ import { PLAYER_LORD_ID, type WorldState } from '../../shared/lords/WorldState';
+ import type { WorldWar } from '../../shared/lords/WorldTruth';
++import { v66On } from './V66Switches';
++import { rivalGrowthFlagged } from './RivalGrowth';
+ 
+ export interface SiegeLossTuning {
+     readonly keepLastCity: boolean;
+@@ -14,6 +17,11 @@ export interface SiegeLossTuning {
+ 
+ export const SIEGE_LOSS_TUNING: SiegeLossTuning = data;
+ 
++/** 放著不應戰會不會丟城（丟城、倒數、丟城清單、可奪回共用）：siegeCityFall 開或 rivalGrowth 開 */
++export function siegeCityFallOn(): boolean {
++    return v66On('siegeCityFall') || rivalGrowthFlagged();
++}
++
+ /** 這座城會不會因為沒人去守而丟（不看還剩幾季） */
+ export function cityCanFall(war: WorldWar, cities: Readonly<Record<string, { readonly ownerId: string }>>, homeCity: string, tuning = SIEGE_LOSS_TUNING): boolean {
+     if (war.defenderId !== PLAYER_LORD_ID || war.outcome !== undefined || war.rounds.length > 0) return false;
+diff --git a/assets/scripts/core/systems/V66Switches.ts b/assets/scripts/core/systems/V66Switches.ts
+index 33131d134..8987783e1 100644
+--- a/assets/scripts/core/systems/V66Switches.ts
++++ b/assets/scripts/core/systems/V66Switches.ts
+@@ -4,7 +4,7 @@
+  */
+ import { previewSearch } from './PreviewUrl';
+ 
+-export type V66Switch = 'rumorHold' | 'eraCities' | 'tallyReclaim' | 'vacatePosts' | 'cityTribute';
++export type V66Switch = 'rumorHold' | 'eraCities' | 'tallyReclaim' | 'vacatePosts' | 'cityTribute' | 'siegeCityFall';
+ 
+ export const V66_DEFAULTS: Readonly<Record<V66Switch, boolean>> = Object.freeze({
+     /** 上了假消息當的勢力，這一季的來犯撲空 */
+@@ -17,6 +17,8 @@ export const V66_DEFAULTS: Readonly<Record<V66Switch, boolean>> = Object.freeze(
+     vacatePosts: false,
+     /** 各城收益總表、城市經驗、城市升級等城市系統（正式開關，預設關；網址 ?cityTribute=1 開、=0 關，網址優先） */
+     cityTribute: false,
++    /** 放著不應戰會丟城（總PM 2026-12-29 裁「不應戰會丟城」生效，預設開；網址 ?siegeCityFall=0 關、=1 開）。與 ?rivalGrowth=1 任一開即丟城；兵糧、霸主、占城新聞不受此開關影響 */
++    siegeCityFall: true,
+ });
+ 
+ const forced: Partial<Record<V66Switch, boolean>> = {};
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index a00d21c3c..da6cf76d7 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -5,7 +5,7 @@ import { openHegemonBorder } from '../coreux/HegemonBorderPopup';
+ import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
+ import { openUnification } from '../coreux/UnificationPage';
+ import { siegeDefenseBody, siegeReportLines } from '../../core/systems/SiegeText';
+-import { rivalGrowthFlagged } from '../../core/systems/RivalGrowth';
++import { siegeCityFallOn } from '../../core/systems/PlayerSiegeLoss';
+ import { openSiegeLost } from '../coreux/SiegeLostPopup';
+ import { cityTributeFlagged, cityTributeReportLines } from '../../core/systems/CityTribute';
+ import { rumorOutcomeLine } from '../../core/systems/RumorOutcome';
+@@ -10373,7 +10373,7 @@ export class LobbyScene extends Component {
+         this._lordDefenseModal = showConfirmModal(this.node, {
+             key: 'lordwar.defense',
+             title: i18n.tr('battle.lordwar.title', '{0}圍城', war.nationName),
+-            body: rivalGrowthFlagged()
++            body: siegeCityFallOn()
+                 ? siegeDefenseBody(war, services().session.peekPlayerSieges(), tr)
+                 : i18n.tr('battle.lordwar.body', '打贏敵軍就退。輸了城不會丟，只會被掠走一些軍糧。不理會，敵軍久了也會自己收兵。'),
+             buttons: [
+diff --git a/tests/RivalGrowth.test.ts b/tests/RivalGrowth.test.ts
+index 4028f1bef..204e9e005 100644
+--- a/tests/RivalGrowth.test.ts
++++ b/tests/RivalGrowth.test.ts
+@@ -114,7 +114,7 @@ export function createRivalGrowthSuite(): TestSuite {
+     for (const [label, search, defended, falls] of [
+         ['開著、放著不守：期滿丟城，收益、城數跟著走，奪回打的是那一座', '?rivalGrowth=1', false, true],
+         ['開著、親自守輸：照舊保城', '?rivalGrowth=1', true, false],
+-        ['關著、放著不守：照舊收兵不丟城', '', false, false],
++        ['關著（siegeCityFall=0 與 rivalGrowth 都關）、放著不守：照舊收兵不丟城', '?siegeCityFall=0', false, false],
+     ] as const) {
+         suite.test(label, () => withSearch(search, async () => {
+             const session = await newSession();
+@@ -146,7 +146,7 @@ export function createRivalGrowthSuite(): TestSuite {
+     }
+ 
+     suite.test('看得到：倒數逐季減、丟城後列出並可奪回；關著什麼都沒有', async () => {
+-        for (const search of ['?rivalGrowth=1', '']) {
++        for (const search of ['?rivalGrowth=1', '?siegeCityFall=0']) {
+             await withSearch(search, async () => {
+                 const session = await newSession();
+                 await session.advanceSeason();
+@@ -155,7 +155,7 @@ export function createRivalGrowthSuite(): TestSuite {
+                 const target = inner._playerCityList().find((id) => id !== homeCityId(session.playerHallMapSeat))!;
+                 inner._worldSave = { ...inner._worldSave, worldWars: [war(target, { startSeason: session.gameTime.totalSeasonsElapsed, attackerTroops: 3000 })] };
+                 const tr = (_k: string, zh: string, ...a: string[]) => a.reduce((s, v, i) => s.replace(`{${i}}`, v), zh);
+-                if (!search) {
++                if (search === '?siegeCityFall=0') {
+                     assert.equals(0, session.peekPlayerSieges().length + session.peekCitiesLost().length);
+                     assert.equals('', siegeMapTitle(session.peekPlayerSieges(), tr));
+                     return;
+diff --git a/tests/SiegeCityFall.test.ts b/tests/SiegeCityFall.test.ts
+new file mode 100644
+index 000000000..a1dc24c23
+--- /dev/null
++++ b/tests/SiegeCityFall.test.ts
+@@ -0,0 +1,124 @@
++/**
++ * siegeCityFall 獨立開關（V66Switches）：放著不應戰會丟城。預設開；?siegeCityFall=0 關、=1 開。
++ * 條件是「siegeCityFall 開 或 rivalGrowth 開」；rivalGrowth 沒開時兵糧不成長、沒有霸主新聞。
++ */
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { rivalGrowthFlagged } from '../assets/scripts/core/systems/RivalGrowth';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { cityCanFall } from '../assets/scripts/core/systems/PlayerSiegeLoss';
++import { setV66Switch, V66_DEFAULTS, v66On } from '../assets/scripts/core/systems/V66Switches';
++import { setWorldTableOnForTest, homeCityId } from '../assets/scripts/core/world/CityStartOwners';
++import { assert, TestSuite } from './TestRunner';
++
++type Save = { worldCities: Record<string, { ownerId: string; garrison: number }>; worldWars?: unknown[] };
++
++/** null＝公開版（不帶任何網址、預覽關）；字串＝預覽版帶這串網址 */
++async function withUrl<T>(search: string | null, run: () => Promise<T>): Promise<T> {
++    const g = globalThis as { location?: unknown };
++    const was = g.location;
++    g.location = { search: search ?? '' };
++    setPreviewUrlSwitches(search !== null);
++    setWorldTableOnForTest(true);
++    setV66Switch('siegeCityFall', null);
++    try { return await run(); } finally { g.location = was; setPreviewUrlSwitches(false); setWorldTableOnForTest(null); setV66Switch('siegeCityFall', null); }
++}
++
++/** 固定種子開局，和 RivalGrowth 測試同一種寫法 */
++async function newSession(): Promise<GameSession> {
++    const session = new GameSession(1);
++    session.setAutoSave(false);
++    await session.setRivals(createRivalWorld());
++    session.setRandomSource(() => 0.5);
++    return session;
++}
++
++const war = (cityId: string, over = {}) => ({ warId: `w-${cityId}`, attackerId: 'wei', defenderId: 'player', cityId, startSeason: 10, attackerTroops: 500, officerIds: [], allies: [], rounds: [] as never[], ...over });
++
++/** 開一季後，從玩家城裡挑一座（outer＝非主城；home＝主城）直接放一場不應戰的圍城，從本季開始算 */
++async function besiege(session: GameSession, which: 'outer' | 'home'): Promise<string> {
++    await session.advanceSeason();
++    const inner = session as unknown as { _worldSave: Save; _playerCityList(): string[] };
++    const home = homeCityId(session.playerHallMapSeat);
++    const target = which === 'home' ? home : inner._playerCityList().find((id) => id !== home)!;
++    inner._worldSave = { ...inner._worldSave, worldWars: [war(target, { startSeason: session.gameTime.totalSeasonsElapsed, attackerTroops: 3000 })] };
++    return target;
++}
++
++/** 逐季記下倒數（每季換季前記一次），跑完回報最後的城主 */
++async function siegeCountdown(session: GameSession, target: string, seasons: number): Promise<{ owner: string; left: number[] }> {
++    const inner = session as unknown as { _worldSave: Save };
++    const left: number[] = [];
++    for (let q = 0; q < seasons; q++) {
++        left.push(session.peekPlayerSieges().find((s) => s.cityId === target)?.seasonsLeft ?? -1);
++        await session.advanceSeason();
++    }
++    return { owner: inner._worldSave.worldCities[target].ownerId, left };
++}
++
++export function createSiegeCityFallSuite(): TestSuite {
++    const suite = new TestSuite('SiegeCityFall (siegeCityFall 獨立開關)');
++
++    suite.test('公開預設（不帶任何網址）：預設開；放著不應戰第 6 季丟城；倒數、丟城清單、可奪回都有值', () => withUrl(null, async () => {
++        assert.equals(true, V66_DEFAULTS.siegeCityFall, '預設開');
++        assert.isTrue(v66On('siegeCityFall', ''), '公開版讀預設');
++        const session = await newSession();
++        const target = await besiege(session, 'outer');
++        assert.isTrue(session.peekPlayerSieges().some((s) => s.cityId === target), '圍城倒數有值');
++        const { owner, left } = await siegeCountdown(session, target, 6);
++        assert.equals('6,5,4,3,2,1', left.join());
++        assert.equals('wei', owner, '第 6 季丟給圍城的諸侯');
++        assert.equals(target, session.peekCitiesLost()[0]?.cityId, '丟城清單有值');
++        assert.isTrue(session.citiesToRetake('wei').includes(target), '可奪回');
++    }));
++
++    suite.test('?siegeCityFall=0：同一局面不丟城，倒數與丟城清單都沒有', () => withUrl('?siegeCityFall=0', async () => {
++        assert.isFalse(v66On('siegeCityFall'), '=0 關');
++        const session = await newSession();
++        const target = await besiege(session, 'outer');
++        assert.equals(0, session.peekPlayerSieges().length, '沒有倒數');
++        const { owner } = await siegeCountdown(session, target, 6);
++        assert.equals('player', owner, '城還在');
++        assert.equals(0, session.peekCitiesLost().length);
++        assert.equals(0, session.citiesToRetake('wei').length);
++    }));
++
++    suite.test('?siegeCityFall=1 在預覽版開（rivalGrowth 沒開也丟）', () => withUrl('?siegeCityFall=1', async () => {
++        assert.isTrue(v66On('siegeCityFall'), '=1 開');
++        const session = await newSession();
++        const target = await besiege(session, 'outer');
++        const { owner } = await siegeCountdown(session, target, 6);
++        assert.equals('wei', owner);
++    }));
++
++    suite.test('條件是 siegeCityFall 或 rivalGrowth：?siegeCityFall=0&rivalGrowth=1 仍丟城', () => withUrl('?siegeCityFall=0&rivalGrowth=1', async () => {
++        assert.isTrue(rivalGrowthFlagged('?siegeCityFall=0&rivalGrowth=1'));
++        const session = await newSession();
++        const target = await besiege(session, 'outer');
++        const { owner } = await siegeCountdown(session, target, 6);
++        assert.equals('wei', owner);
++    }));
++
++    suite.test('rivalGrowth 沒開：丟城照跑，但兵糧不成長（無掛鉤）、沒有霸主新聞', () => withUrl(null, async () => {
++        assert.isFalse(rivalGrowthFlagged(''));
++        const session = await newSession();
++        const target = await besiege(session, 'outer');
++        assert.isTrue((session as unknown as { _rivalSurge(): unknown })._rivalSurge() === undefined, '沒有兵糧掛鉤');
++        const { owner } = await siegeCountdown(session, target, 6);
++        assert.equals('wei', owner);
++        const news = session.peekHegemonNews();
++        assert.equals(0, news.rises.length + news.destroyed.length, '沒有占城新聞或滅國新聞');
++        assert.isTrue(news.border === undefined, '沒有接壤彈窗');
++    }));
++
++    suite.test('起始城（主城）不丟：公開預設放著不守，期滿仍是玩家的；最後一城也不丟', () => withUrl(null, async () => {
++        const session = await newSession();
++        const home = await besiege(session, 'home');
++        assert.isFalse(session.peekPlayerSieges().some((s) => s.cityId === home), '主城不列倒數');
++        const { owner } = await siegeCountdown(session, home, 6);
++        assert.equals('player', owner);
++        assert.isFalse(cityCanFall(war('a'), { a: { ownerId: 'player' } }, 'home'), '最後一城不丟');
++    }));
++
++    return suite;
++}
+diff --git a/tests/V66Switches.test.ts b/tests/V66Switches.test.ts
+index 4c5a2a1e9..8e2e8df3f 100644
+--- a/tests/V66Switches.test.ts
++++ b/tests/V66Switches.test.ts
+@@ -55,8 +55,13 @@ async function withSwitch(name: V66Switch, run: () => Promise<void>): Promise<vo
+ export function createV66SwitchesSuite(): TestSuite {
+     const suite = new TestSuite('V66Switches (併入前先關著的行為)');
+ 
+-    suite.test('四個都預設關；網址只在預覽版有效', () => {
++    suite.test('四個都預設關（siegeCityFall 例外：預設開）；網址只在預覽版有效', () => {
+         for (const name of Object.keys(V66_DEFAULTS) as V66Switch[]) {
++            if (name === 'siegeCityFall') {
++                assert.isTrue(v66On(name, ''), '預設開');
++                assert.isFalse(v66On(name, `?a=1&${name}=0`), '=0 關');
++                continue;
++            }
+             assert.isFalse(v66On(name, ''), name);
+             assert.isTrue(v66On(name, `?a=1&${name}=1`), name);
+             assert.isFalse(v66On(name, `?${name}=10`), name);

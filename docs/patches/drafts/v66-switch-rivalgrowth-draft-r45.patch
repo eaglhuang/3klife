@@ -1,0 +1,83 @@
+diff --git a/assets/scripts/core/systems/RivalGrowth.ts b/assets/scripts/core/systems/RivalGrowth.ts
+index df63c3137..4189e0a3c 100644
+--- a/assets/scripts/core/systems/RivalGrowth.ts
++++ b/assets/scripts/core/systems/RivalGrowth.ts
+@@ -9,6 +9,7 @@ import { lordHash } from '../../shared/lords/LordStamp';
+ import { type LordRules, type WorldState } from '../../shared/lords/WorldState';
+ import { nationDef } from './RivalNations';
+ import { previewSearch } from './PreviewUrl';
++import { v66On } from './V66Switches';
+ 
+ export interface CityGrowthTuning {
+     readonly troopsPerCity: number;
+@@ -49,7 +50,7 @@ export interface RivalGrowthTuning {
+ export const RIVAL_GROWTH_TUNING: RivalGrowthTuning = data;
+ 
+ export function rivalGrowthFlagged(search: string = previewSearch()): boolean {
+-    return /[?&]rivalGrowth=1(&|$)/.test(search);
++    return v66On('rivalGrowth', search);
+ }
+ 
+ export interface RivalSurge {
+diff --git a/assets/scripts/core/systems/V66Switches.ts b/assets/scripts/core/systems/V66Switches.ts
+index 33131d134..3bcbd73d3 100644
+--- a/assets/scripts/core/systems/V66Switches.ts
++++ b/assets/scripts/core/systems/V66Switches.ts
+@@ -4,7 +4,7 @@
+  */
+ import { previewSearch } from './PreviewUrl';
+ 
+-export type V66Switch = 'rumorHold' | 'eraCities' | 'tallyReclaim' | 'vacatePosts' | 'cityTribute';
++export type V66Switch = 'rumorHold' | 'eraCities' | 'tallyReclaim' | 'vacatePosts' | 'cityTribute' | 'rivalGrowth';
+ 
+ export const V66_DEFAULTS: Readonly<Record<V66Switch, boolean>> = Object.freeze({
+     /** 上了假消息當的勢力，這一季的來犯撲空 */
+@@ -17,6 +17,8 @@ export const V66_DEFAULTS: Readonly<Record<V66Switch, boolean>> = Object.freeze(
+     vacatePosts: false,
+     /** 各城收益總表、城市經驗、城市升級等城市系統（正式開關，預設關；網址 ?cityTribute=1 開、=0 關，網址優先） */
+     cityTribute: false,
++    /** 諸侯坐大：各家兵糧隨城數成長、霸主傾向、群雄反霸、守城丟城等（正式開關，預設關；網址 ?rivalGrowth=1 開、=0 關，網址優先） */
++    rivalGrowth: false,
+ });
+ 
+ const forced: Partial<Record<V66Switch, boolean>> = {};
+diff --git a/tests/V66Switches.test.ts b/tests/V66Switches.test.ts
+index 4c5a2a1e9..0da9a5c1b 100644
+--- a/tests/V66Switches.test.ts
++++ b/tests/V66Switches.test.ts
+@@ -6,6 +6,7 @@ import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveSer
+ import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
+ import { applyEraShift, createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
+ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { rivalGrowthFlagged } from '../assets/scripts/core/systems/RivalGrowth';
+ import { setV66Switch, v66On, V66_DEFAULTS, type V66Switch } from '../assets/scripts/core/systems/V66Switches';
+ import { setWorldTableOnForTest } from '../assets/scripts/core/world/CityStartOwners';
+ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+@@ -68,6 +69,27 @@ export function createV66SwitchesSuite(): TestSuite {
+         try { assert.isFalse(v66On('tallyReclaim')); } finally { host.location = old; }
+     });
+ 
++    suite.test('諸侯坐大正式開關：預設關；網址 1 開、0 關；公開版不吃網址', () => {
++        const host = globalThis as { location?: { search?: string } };
++        const old = host.location;
++        try {
++            assert.isFalse(v66On('rivalGrowth', ''));
++            assert.isTrue(v66On('rivalGrowth', '?rivalGrowth=1'));
++            assert.isFalse(v66On('rivalGrowth', '?rivalGrowth=0'));
++            assert.isFalse(v66On('rivalGrowth', '?rivalGrowth=10'));
++            assert.isFalse(rivalGrowthFlagged(''));
++            assert.isTrue(rivalGrowthFlagged('?rivalGrowth=1'));
++            assert.isFalse(rivalGrowthFlagged('?rivalGrowth=0'));
++            host.location = { search: '?rivalGrowth=1' };
++            setPreviewUrlSwitches(false);
++            assert.isFalse(rivalGrowthFlagged());
++            setPreviewUrlSwitches(true);
++            assert.isTrue(rivalGrowthFlagged());
++            host.location = { search: '?rivalGrowth=0' };
++            assert.isFalse(rivalGrowthFlagged());
++        } finally { setPreviewUrlSwitches(false); host.location = old; }
++    });
++
+     suite.test('關著：讀舊檔不收虎符、不清職務、不提示、不自動存檔', async () => {
+         const { s, saves } = await reload();
+         assert.equals('vet', s.tallyHoldings['t1']);
