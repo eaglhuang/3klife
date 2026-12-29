@@ -1,0 +1,621 @@
+diff --git a/assets/scripts/shared/reward/RewardRules.ts b/assets/scripts/shared/reward/RewardRules.ts
+index b9a280e57..fed652c87 100644
+--- a/assets/scripts/shared/reward/RewardRules.ts
++++ b/assets/scripts/shared/reward/RewardRules.ts
+@@ -12,15 +12,76 @@ import type {
+     RewardAmount, RewardBundleDef, RewardDrawSlotDef, RewardEffectDef, RewardEntryDef, RewardPityDef, RewardPitySoftDef, RewardPoolDef,
+ } from './RewardConfig';
+ 
+-/** 帳本保留的發放紀錄上限；超過丟最舊的（冪等只保證這個視窗內） */
++/** 帳本保留的「可裁類」發放紀錄上限；超過丟最舊的（冪等只保證這個視窗內）。受保護鍵不佔額度 */
+ export const REWARD_GRANT_LIMIT = 200;
+ /** 第一年阿米十封名帖的一次性紀錄鍵（FirstYearAmiLetters） */
+ export const AMI_TEN_GRANT_KEY = 'opening:ami-ten';
+ 
+-/** 超過上限丟最舊的；只能領一次、丟了就會重發的鍵（阿米十封）釘住不丟 */
++/**
++ * 永遠不裁的鍵前綴：一次性獎勵（丟了就會重發）與「不確定能否重發」的類別，寧可漏裁不可錯裁。
++ * 依據：docs/reports/ui-audit-street/reward-regrant.md；數量有限，不會無限長大。
++ */
++const PINNED_PREFIXES: readonly string[] = [
++    'support-ticket:term:', 'support-ticket:graduation:', 'support-ticket:first-battle',
++    'quickResolveWrit:bossFirstClear:', 'firstYearMoment:', 'streetFirstVisit:', 'yearEnd:',
++    'outing-box:', 'redeem:', 'support-exchange:', 'col:',
++];
++
++/** 帶日期／季／年的鍵前綴：同一「當天／當季／當年」的鍵不裁，過期的可裁；解析不出日期的一律不裁 */
++const DATED_PREFIXES: readonly string[] = [
++    'daily-jade:', 'support-ticket:login:', 'merc-parting:', 'quickResolveWrit:seasonFirstWin:',
++    'quickResolveWrit:yearEndDefense:', 'diploLetter:', 'heroWish:', 'battleFeat:',
++    // story:{storyId}:{refId}:{nodeId}:{index}；只有 refId 為純數字（季序）的才解得出，其餘不裁
++    'story:',
++];
++
++const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
++const pad = (n: string, w: number): string => n.padStart(w, '0');
++
++/**
++ * 只靠鍵本身的日期判斷：回傳「家族」與可排序的時點字串（同家族比大小）。
++ * 家族＝同一種日期的鍵（例如每日登入全部同一家族），「當前」＝家族內最新的時點。
++ */
++function datedOf(key: string): { family: string; at: string } | null {
++    let m: RegExpMatchArray | null;
++    if ((m = key.match(/^(daily-jade:(?:login|streak|outing)|support-ticket:login):(.+)$/)) && DAY_RE.test(m[2])) return { family: m[1], at: m[2] };
++    if ((m = key.match(/^merc-parting:.+:(.+)$/)) && DAY_RE.test(m[1])) return { family: 'merc-parting', at: m[1] };
++    if ((m = key.match(/^quickResolveWrit:seasonFirstWin:(\d+)-(\d+)$/))) return { family: 'seasonFirstWin', at: `${pad(m[1], 4)}-${pad(m[2], 3)}` };
++    if ((m = key.match(/^quickResolveWrit:yearEndDefense:(\d+)$/))) return { family: 'yearEndDefense', at: pad(m[1], 4) };
++    if ((m = key.match(/^diploLetter:(yearEnd|envoy):(\d+)$/))) return { family: `diploLetter:${m[1]}`, at: pad(m[2], 4) };
++    if ((m = key.match(/^heroWish:(\d+):/))) return { family: 'heroWish', at: pad(m[1], 4) };
++    if ((m = key.match(/^battleFeat:.+:(\d+)-(\d+):[^:]+$/))) return { family: 'battleFeat', at: `${pad(m[1], 4)}-${pad(m[2], 3)}` };
++    // storyId／nodeId 不含冒號時才可可靠切開；refId 必須是純數字季序，否則回 null（永不裁）
++    if ((m = key.match(/^story:([^:]+):(\d{1,12}):[^:]+:\d+$/))) return { family: `story:${m[1]}`, at: pad(m[2], 12) };
++    return null;
++}
++
++/**
++ * 超過上限時丟最舊的「可裁」鍵。不可裁（不計入上限）：永久釘住的鍵、阿米十封、當前（家族最新）的日期鍵、解析不出日期的日期鍵。
++ * 上限只算可裁類：可裁類超過 REWARD_GRANT_LIMIT 才從最舊開始裁，受保護筆數再多也不會把一般鍵裁光。
++ */
+ export function trimGrants<G extends { key: string }>(grants: readonly G[]): G[] {
+-    let drop = grants.length - REWARD_GRANT_LIMIT;
+-    return grants.filter((g) => g.key === AMI_TEN_GRANT_KEY || drop-- <= 0);
++    const dated = grants.map((g) => datedOf(g.key));
++    const latest = new Map<string, string>();
++    for (const d of dated) {
++        if (d && (latest.get(d.family) ?? '') < d.at) latest.set(d.family, d.at);
++    }
++    const counted: number[] = [];
++    for (let i = 0; i < grants.length; i++) {
++        const key = grants[i].key;
++        if (key === AMI_TEN_GRANT_KEY || PINNED_PREFIXES.some((p) => key.startsWith(p))) continue;
++        const d = dated[i];
++        if (d) {
++            if (d.at >= (latest.get(d.family) ?? '')) continue;
++        } else if (DATED_PREFIXES.some((p) => key.startsWith(p))) {
++            continue;
++        }
++        counted.push(i);
++    }
++    const drop = counted.length - REWARD_GRANT_LIMIT;
++    if (drop <= 0) return [...grants];
++    const removed = new Set(counted.slice(0, drop));
++    return grants.filter((_, i) => !removed.has(i));
+ }
+ 
+ /** 已套用的一行（效果＋實際入帳量＋稽核說明） */
+diff --git a/tests/FirstYearAmiTen.test.ts b/tests/FirstYearAmiTen.test.ts
+index 6b7cadae7..7282d31e9 100644
+--- a/tests/FirstYearAmiTen.test.ts
++++ b/tests/FirstYearAmiTen.test.ts
+@@ -146,7 +146,7 @@ export function createFirstYearAmiTenSuite(): TestSuite {
+         const meta = session.rewardAuthority().meta();
+         const filler = Array.from({ length: REWARD_GRANT_LIMIT + 50 }, (_, i) => ({ key: `k${i}`, kind: 'bundle' as const, refId: 'x', result: {} }));
+         const trimmed = normalizeRewardMeta({ ...meta, grants: [...meta.grants, ...filler] });
+-        assert.equals(REWARD_GRANT_LIMIT, trimmed.grants.length);
++        assert.equals(REWARD_GRANT_LIMIT + 1, trimmed.grants.length, '可裁類 200 + 阿米十封釘住 1');
+         assert.equals(AMI_TEN_GRANT_KEY, trimmed.grants[0].key);
+         assert.equals(`k${REWARD_GRANT_LIMIT + 49}`, trimmed.grants[trimmed.grants.length - 1].key);
+     }));
+diff --git a/tests/LoginMakeupOverProtected.test.ts b/tests/LoginMakeupOverProtected.test.ts
+new file mode 100644
+index 000000000..8ce812df6
+--- /dev/null
++++ b/tests/LoginMakeupOverProtected.test.ts
+@@ -0,0 +1,72 @@
++/**
++ * LoginMakeupOverProtected.test.ts — 永久釘住的鍵超過 200 時，登入補發仍能補；舊版 FIFO 裁過的 200 筆舊檔不多發。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { normalizeRewardMeta, REWARD_GRANT_LIMIT, type StoredGrant } from '../assets/scripts/shared/reward/RewardRules';
++import { loginMakeupClaims } from '../assets/scripts/core/systems/LoginMakeupSources';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++
++const grant = (key: string): StoredGrant => ({ key, kind: 'bundle', refId: 'x', result: {} });
++const pinnedKeys = (n: number): StoredGrant[] => Array.from({ length: n }, (_, i) => grant(`support-ticket:term:c:${i}`));
++const fillerKeys = (n: number): StoredGrant[] => Array.from({ length: n }, (_, i) => grant(`filler:${i}`));
++const login = (day: string): StoredGrant => grant(`daily-jade:login:${day}`);
++const storedOf = (raw: StoredGrant[]): StoredGrant[] => normalizeRewardMeta({ v: 1, seq: 0, rng: null, pity: {}, grants: raw }).grants;
++
++export function createLoginMakeupOverProtectedSuite(): TestSuite {
++    const suite = new TestSuite('LoginMakeupOverProtected (保護鍵超過上限時登入補發)');
++
++    suite.test('(a) 保護鍵 250 筆（>200）：讀檔後仍補 12-24（缺的那天），不因釘住鍵而回空', () => {
++        // 連登 12-22..12-25，今天 12-26；12-22、12-23、12-25 有鍵，12-24 漏發
++        const streak = { lastLoginDay: '2026-12-26', consecutiveDays: 5 };
++        const raw = [...pinnedKeys(250), login('2026-12-22'), login('2026-12-23'), login('2026-12-25'), ...fillerKeys(50)];
++        const stored = storedOf(raw);
++        const claims = loginMakeupClaims(streak, stored);
++        assert.isTrue(claims.some((c) => c.grantKey === 'daily-jade:login:2026-12-24'), '應補 12-24');
++        assert.isFalse(claims.some((c) => c.grantKey === 'daily-jade:login:2026-12-23'), '已有鍵的 12-23 不補');
++    });
++
++    suite.test('(a2) 保護鍵 >200 且過期登入鍵都在：不只補最新一天，舊的漏發也補', () => {
++        const streak = { lastLoginDay: '2026-12-26', consecutiveDays: 5 };
++        const raw = [...pinnedKeys(260), login('2026-12-23'), login('2026-12-25')];
++        const claims = loginMakeupClaims(streak, storedOf(raw));
++        assert.isTrue(claims.some((c) => c.grantKey === 'daily-jade:login:2026-12-24'), '應補 12-24');
++    });
++
++    suite.test('(b) 舊版 FIFO 裁過的 200 筆舊檔（含數筆保護類）：讀入後不多發補發，年終賞守衛仍不放行', () => {
++        // FIFO 已把 12-22 擠掉；保留的最舊登入鍵是 12-23，之前的日子不補
++        const streak = { lastLoginDay: '2026-12-26', consecutiveDays: 5 };
++        const raw = [...pinnedKeys(5), login('2026-12-23'), login('2026-12-25'), ...fillerKeys(REWARD_GRANT_LIMIT - 7)];
++        assert.equals(REWARD_GRANT_LIMIT, raw.length, '前置：剛好 200 筆');
++        const stored = storedOf(raw);
++        assert.equals(REWARD_GRANT_LIMIT, stored.length, '讀入後不應再裁（可裁類 193 未超額）');
++        const claims = loginMakeupClaims(streak, stored);
++        assert.isFalse(claims.some((c) => c.grantKey === 'daily-jade:login:2026-12-22'), '被擠掉的 12-22 早於保留的最舊登入鍵，不補');
++        assert.isFalse(claims.some((c) => c.grantKey === 'daily-jade:login:2026-12-23'), '已有鍵的 12-23 不補');
++        assert.isTrue(claims.some((c) => c.grantKey === 'daily-jade:login:2026-12-24'), '12-24 是保留鍵之後的漏發，應補');
++    });
++
++    suite.test('(b2) 年終賞守衛：紀錄 200 筆（含保護類）時 canResendYearEndReward 仍為 false', () => {
++        services().initialize();
++        const session = services().session as GameSession;
++        const raw = session as unknown as { _rewardMeta: { grants: StoredGrant[] } };
++        const original = raw._rewardMeta;
++        try {
++            raw._rewardMeta = { ...original, grants: storedOf([...pinnedKeys(5), ...fillerKeys(REWARD_GRANT_LIMIT - 5)]) };
++            assert.equals(REWARD_GRANT_LIMIT, raw._rewardMeta.grants.length, '前置：剛好 200 筆');
++            assert.isFalse(session.canResendYearEndReward(2026), '滿 200 不可重送年終賞');
++        } finally {
++            raw._rewardMeta = original;
++        }
++    });
++
++    suite.test('(c) 一般鍵仍裁到 200（保護鍵之外的筆數）', () => {
++        const stored = storedOf([...pinnedKeys(3), ...fillerKeys(REWARD_GRANT_LIMIT + 40)]);
++        const fillers = stored.filter((g) => g.key.startsWith('filler:'));
++        assert.equals(REWARD_GRANT_LIMIT, fillers.length, '一般鍵應裁到上限');
++        assert.equals('filler:40', fillers[0].key, '最舊的 40 筆被裁');
++        assert.equals(3, stored.filter((g) => g.key.startsWith('support-ticket:term:')).length, '保護鍵全保留');
++    });
++
++    return suite;
++}
+diff --git a/tests/RewardClaimTrimRegrant.test.ts b/tests/RewardClaimTrimRegrant.test.ts
+new file mode 100644
+index 000000000..bed5ef39b
+--- /dev/null
++++ b/tests/RewardClaimTrimRegrant.test.ts
+@@ -0,0 +1,250 @@
++/**
++ * RewardClaimTrimRegrant.test.ts — 一次性獎勵在 reward 紀錄 200 筆上限裁掉後，會不會重發
++ *
++ * 依據：docs/reports/ui-audit-street/reward-regrant.md（f1f54863，底 535ec419d）。它是待核對的資料，這裡以程式為準。
++ * 做法：先用正常入帳路徑領一次（reward.claim／戰鬥結算／學府紀錄寫入／大街首訪完成），
++ *      再用正常 reward.claim 寫入 200 筆別的紀錄把它擠掉，最後照原本的觸發路徑再來一次。
++ * 斷言「正確行為＝不重發」，所以有漏洞的案會紅；多發的張數寫在失敗訊息裡。
++ * 每案都有對照組（沒裁掉時再觸發，應該回 replayed、不入帳）。
++ *
++ * 注意：「重開遊戲」以清掉大街的同次遊玩記憶（resetStreetFirstVisitMemory）模擬，那是模組層狀態，不是真的重開程序。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
++import { SilverRoutedWallet } from '../assets/scripts/core/api/localserver/SilverWalletPort';
++import type { WalletAuthority } from '../assets/scripts/core/api/localserver/WalletCommands';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { ITEM_QUICK_RESOLVE_WRIT } from '../assets/scripts/core/systems/QuickResolveGate';
++import { bossFirstClearWritClaim, seasonFirstWinWritClaim } from '../assets/scripts/core/systems/QuickResolveWritSources';
++import { ACADEMY_MIDTERM_TURN } from '../assets/scripts/core/systems/nurture/AcademyTypes';
++import { SUPPORT_TICKET_BUNDLES, termTicketClaims } from '../assets/scripts/core/systems/SupportTicketSources';
++import { REWARD_GRANT_LIMIT } from '../assets/scripts/shared/reward/RewardRules';
++import { normalizeRewardConfig } from '../assets/scripts/shared/reward/RewardConfig';
++import { isApiFail } from '../assets/scripts/shared/api/ApiProtocol';
++import type { RealGeneral } from '../assets/scripts/ui/life/StreetEntry';
++import {
++    buildStreetRoster, claimStreetFirstVisitReward, openStreetFirstVisit, resetStreetFirstVisitMemory, saveStreetFirstVisit,
++    STREET_FIRST_VISIT_GRANT_KEY, type StreetRewardOutcome,
++} from '../assets/scripts/ui/life/StreetEntry';
++import { DEFAULT_STREET_FIRST_VISIT_CONFIG } from '../assets/scripts/ui/life/StreetFirstVisit';
++
++const ROOT = path.resolve(__dirname, '..');
++const readJson = <T>(rel: string): T => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8')) as T;
++const settle = async (): Promise<void> => { for (let i = 0; i < 30; i++) await new Promise((r) => setTimeout(r, 0)); };
++
++/** 測試專用的填充套件：只為了佔用紀錄筆數，入帳的是 bronze（錢包假物件不計）。 */
++const FILLER_BUNDLE = 'TEST_REGRANT_FILLER';
++
++/** 在真實獎勵表後面加一個填充套件（同 RewardSaveAtomic 的作法）。 */
++function rewardConfigWithFiller() {
++    const raw = readJson<any>('assets/resources/data/reward-config.json');
++    raw.bundles.push({
++        id: FILLER_BUNDLE, kind: 'reward', sources: [], presentation: { type: 'instant', args: {}, skippable: true },
++        effects: [{ kind: 'currency', id: 'bronze', amount: 1 }],
++    });
++    return normalizeRewardConfig(raw);
++}
++
++/** 用正常的 reward.claim 寫入 n 筆別的紀錄，把舊紀錄擠出上限。 */
++async function fillGrants(api: { cmd: (name: string, args: Record<string, unknown>) => Promise<unknown> }, n: number, prefix: string): Promise<void> {
++    for (let i = 0; i < n; i++) {
++        const res = await api.cmd('reward.claim', { bundleId: FILLER_BUNDLE, grantKey: `test-regrant:${prefix}:${i}`, source: { kind: 'test', ref: 'regrant' } }) as { ok: boolean; errorCode?: string };
++        if (isApiFail(res as never)) throw new Error(`填充第 ${i} 筆失敗 ${res.errorCode}`);
++    }
++}
++
++const hasGrant = (session: GameSession, key: string): boolean => session.rewardAuthority().meta().grants.some((g) => g.key === key);
++
++// ───────────────────────────── ① 學期連線券 ─────────────────────────────
++
++class FakeWallet implements WalletAuthority {
++    public bag: Record<string, number> = {};
++    public balance(c: string): number { return this.bag[c] ?? 0; }
++    public spend(c: string, a: number): boolean { if (this.balance(c) < a) return false; this.bag[c] = this.balance(c) - a; return true; }
++    public snapshot(): Record<string, number> { return { ...this.bag }; }
++    public credit(c: string, a: number): void { this.bag[c] = this.balance(c) + a; }
++}
++
++const TERM_TURN = ACADEMY_MIDTERM_TURN + 1;
++const TERM_KEY = termTicketClaims('child-a', TERM_TURN)[0].grantKey;
++
++async function rigTerm() {
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore([{ id: 'child-a', name: '少主', str: 30, lea: 30, int: 30, pol: 30, cha: 30 } as unknown as GeneralConfig]));
++    session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++    session.setRandomSource(() => 0.4);
++    await session.load();
++    const wallet = new FakeWallet();
++    const bundle = createLocalApi(new PlayerSaveService(new MemoryStorageAdapter()));
++    bundle.setWallet(wallet);
++    bundle.setItemAuthority(session.itemAuthority());
++    bundle.setRewardAuthority(session.rewardAuthority());
++    bundle.setRewardConfig(rewardConfigWithFiller());
++    session.setRewardApi(bundle.api);
++    // 學府紀錄的寫入口：與正式流程同一個 setAcademyRecord（內部走 _setAcademyRecord → 學期連線券）
++    const record = (turn: number): never => ({
++        committed: { childId: 'child-a', currentTurn: turn, graduated: false },
++        frozenGameTime: session.getAcademyRecord()?.frozenGameTime ?? ({} as never),
++    }) as never;
++    return { session, wallet, api: bundle.api, writeRecord: (turn: number) => session.setAcademyRecord(record(turn)) };
++}
++
++// ───────────────────────────── ② Boss 首通軍令狀 ─────────────────────────────
++
++const BOSS_STAGE = 'extreme-lu-bu';
++const BOSS_KEY = bossFirstClearWritClaim(BOSS_STAGE).grantKey;
++const SEASON_KEY_CURRENT = (year: number, season: number): string => seasonFirstWinWritClaim(year, season).grantKey;
++
++const hero = (): GeneralConfig => ({
++    id: 'hero', name: 'hero', faction: 'shu', gender: '男', age: 30, hp: 1000, vitality: 100, maxVitality: 100,
++    str: 80, int: 60, lea: 70, pol: 50, cha: 60, luk: 40, generalRank: 1,
++    battleRecord: { wins: 0, losses: 0, draws: 0, merit: 0, kills: 0 },
++}) as unknown as GeneralConfig;
++
++async function rigBoss() {
++    const session = new GameSession();
++    const store = new PlayerSaveService(new MemoryStorageAdapter());
++    session.setRosterStore(new InMemoryRosterStore([hero()]));
++    session.setSaveService(store);
++    session.setRandomSource(() => 0);
++    await session.load();
++    const bundle = createLocalApi(store, { now: () => 1_000 });
++    bundle.setItemAuthority(session.itemAuthority());
++    bundle.setRewardAuthority(session.rewardAuthority());
++    bundle.setWallet(new FakeWallet());
++    bundle.setRewardConfig(rewardConfigWithFiller());
++    session.setItemApi(bundle.api);
++    session.setRewardApi(bundle.api);
++    return { session, api: bundle.api };
++}
++
++// ───────────────────────────── ③ 街上找三個人（streetFirstVisit:v1） ─────────────────────────────
++
++const g = (id: string, name: string, gender = '男', faction = 'shu'): RealGeneral => ({ id, name, gender, faction });
++
++async function newStreetBundle() {
++    const adapter = new MemoryStorageAdapter();
++    const session = new GameSession(5);
++    session.setRosterStore(new InMemoryRosterStore());
++    session.setSaveService(new PlayerSaveService(adapter));
++    session.setAutoSave(false);
++    session.setRandomSource(() => 0.5);
++    const generals = readJson<GeneralConfig[]>('assets/resources/data/generals.json');
++    session.setGeneralTemplates(generals);
++    session.configureFamily(readJson('assets/resources/data/family-config.json'));
++    session.configureOccupancyMatrix(readJson('assets/resources/data/occupancy-matrix.json'));
++    await session.startNewGameWithStarters(5, generals, {});
++    const fakeGems: WalletAuthority = {
++        balance: () => 0, spend: () => false, credit: () => undefined, snapshot: () => ({}),
++    };
++    const local = createLocalApi(new PlayerSaveService(new MemoryStorageAdapter()), { now: () => 1_000 });
++    local.setWallet(new SilverRoutedWallet(fakeGems, session.silverLedger));
++    local.setItemAuthority(session.itemAuthority());
++    local.setRewardAuthority(session.rewardAuthority());
++    local.setRewardConfig(rewardConfigWithFiller());
++    return { session, api: local.api };
++}
++
++/** 照大街首訪流程走一遍（同 LifeProtoScene 的順序）：帶路 → 找齊 → 完成就呼叫正式的發獎函式。 */
++async function runStreetVisit(api: Parameters<typeof claimStreetFirstVisitReward>[0]): Promise<StreetRewardOutcome | null> {
++    const roster = buildStreetRoster({
++        retainers: [g('a', 'A'), g('b', 'B'), g('c', 'C'), g('d', 'D')], visitors: [], intimacyOf: () => 0, maxActors: 24, maxVisitors: 4,
++    });
++    const visit = openStreetFirstVisit();
++    visit.tryStartEscort({ firstBattleDone: true, seasonIndex: 1 }, roster.candidates);
++    visit.finishEscort(roster.candidates);
++    let completed = false;
++    for (const id of [...visit.state.targetIds]) {
++        if (visit.markFound(id).completed) completed = true;
++    }
++    saveStreetFirstVisit(visit);
++    if (!completed) return null;
++    return claimStreetFirstVisitReward(api, DEFAULT_STREET_FIRST_VISIT_CONFIG.rewardBundleId);
++}
++
++export function createRewardClaimTrimRegrantSuite(): TestSuite {
++    const suite = new TestSuite('RewardClaimTrimRegrant (一次性獎勵裁切後重發)');
++
++    // ── ① 學期連線券 ──
++    suite.test('① 學期連線券·對照：沒裁掉時，再寫一次學府紀錄不重發', async () => {
++        const r = await rigTerm();
++        r.writeRecord(TERM_TURN); await settle();
++        assert.equals(5, r.wallet.balance('mentorTickets'), '首次應領 5 張');
++        assert.isTrue(hasGrant(r.session, TERM_KEY), '前置：紀錄應在');
++        r.writeRecord(TERM_TURN); await settle();
++        assert.equals(5, r.wallet.balance('mentorTickets'), '未裁掉時應回 replayed');
++    });
++
++    suite.test('① 學期連線券：被 200 筆上限裁掉後，再寫一次學府紀錄不應重發', async () => {
++        const r = await rigTerm();
++        r.writeRecord(TERM_TURN); await settle();
++        assert.equals(5, r.wallet.balance('mentorTickets'), '首次應領 5 張');
++        await fillGrants(r.api, REWARD_GRANT_LIMIT, 'term');
++        await settle();
++        assert.equals(REWARD_GRANT_LIMIT + 1, r.session.rewardAuthority().meta().grants.length, '前置：紀錄達上限（可裁類 200 + 釘住 1，釘住鍵不佔額度）');
++        r.writeRecord(TERM_TURN); await settle();
++        const extra = r.wallet.balance('mentorTickets') - 5;
++        assert.equals(0, extra, `學期連線券多發 ${extra} 張（應為 0）`);
++    });
++
++    // ── ② Boss 首通 ──
++    suite.test('② Boss 首通·對照：沒裁掉時，同一 Boss 關再贏不重發', async () => {
++        const r = await rigBoss();
++        await r.session.recordBattle(['hero'], 'player-win', { stageId: BOSS_STAGE });
++        const first = r.session.itemCount(ITEM_QUICK_RESOLVE_WRIT);
++        assert.equals(2, first, '首勝應得 Boss 1 + 當季首勝 1');
++        await r.session.recordBattle(['hero'], 'player-win', { stageId: BOSS_STAGE });
++        assert.equals(first, r.session.itemCount(ITEM_QUICK_RESOLVE_WRIT), '未裁掉時應冪等');
++    });
++
++    suite.test('② Boss 首通：紀錄被 200 筆上限裁掉後，同一 Boss 關再贏不應重發', async () => {
++        const r = await rigBoss();
++        await r.session.recordBattle(['hero'], 'player-win', { stageId: BOSS_STAGE });
++        assert.equals(2, r.session.itemCount(ITEM_QUICK_RESOLVE_WRIT), '首勝應得 2 張');
++        await fillGrants(r.api, REWARD_GRANT_LIMIT, 'boss');
++        assert.isTrue(r.session.rewardAuthority().meta().grants.length >= REWARD_GRANT_LIMIT + 1, '前置：可裁類已達上限（另有釘住的 Boss 鍵與當季首勝鍵，不佔額度）');
++        const before = r.session.itemCount(ITEM_QUICK_RESOLVE_WRIT);
++        await r.session.recordBattle(['hero'], 'player-win', { stageId: BOSS_STAGE });
++        const extra = r.session.itemCount(ITEM_QUICK_RESOLVE_WRIT) - before;
++        const bossAgain = hasGrant(r.session, BOSS_KEY);
++        const seasonAgain = hasGrant(r.session, SEASON_KEY_CURRENT(
++            r.session.gameTime.currentYear, r.session.gameTime.currentSeason));
++        assert.equals(0, extra, `軍令狀多發 ${extra} 張（Boss 首通重發=${bossAgain}，當季首勝重發=${seasonAgain}）`);
++    });
++
++    // ── ③ 街上找三個人 ──
++    suite.test('③ 街上找三個人·對照：沒裁掉時，重跑首訪發獎回 replayed、不入帳', async () => {
++        resetStreetFirstVisitMemory();
++        const s = await newStreetBundle();
++        const first = await runStreetVisit(s.api);
++        assert.isTrue(first !== null && first.ok && !first.replayed, '首次應入帳');
++        assert.equals(50, first!.silver, '首次應得 50 銀');
++        resetStreetFirstVisitMemory();
++        const before = s.session.silverLedger.silverBalance();
++        const again = await runStreetVisit(s.api);
++        assert.isTrue(again !== null && again.replayed, '未裁掉時應 replayed');
++        assert.equals(before, s.session.silverLedger.silverBalance(), '未裁掉時不入帳');
++    });
++
++    suite.test('③ 街上找三個人：紀錄被 200 筆上限裁掉後，重跑首訪不應再發銀', async () => {
++        resetStreetFirstVisitMemory();
++        const s = await newStreetBundle();
++        const first = await runStreetVisit(s.api);
++        assert.isTrue(first !== null && first.ok, '首次應入帳');
++        await fillGrants(s.api, REWARD_GRANT_LIMIT, 'street');
++        assert.equals(REWARD_GRANT_LIMIT + 1, s.session.rewardAuthority().meta().grants.length, '前置：紀錄達上限（可裁類 200 + 釘住 1，釘住鍵不佔額度）');
++        // 模擬重開：同次遊玩記憶清掉，首訪從頭（鎖定→帶路→找人）再走一次
++        resetStreetFirstVisitMemory();
++        const before = s.session.silverLedger.silverBalance();
++        await runStreetVisit(s.api);
++        const extra = s.session.silverLedger.silverBalance() - before;
++        assert.equals(0, extra, `街道首訪多發 ${extra} 銀（應為 0）`);
++    });
++
++    return suite;
++}
+diff --git a/tests/RewardGrantTrimKeep.test.ts b/tests/RewardGrantTrimKeep.test.ts
+new file mode 100644
+index 000000000..d523f8f5b
+--- /dev/null
++++ b/tests/RewardGrantTrimKeep.test.ts
+@@ -0,0 +1,170 @@
++/**
++ * RewardGrantTrimKeep.test.ts — trimGrants 裁切挑選：哪些鍵永不裁、哪些日期鍵只裁過期、其餘裁最舊。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { REWARD_GRANT_LIMIT, normalizeRewardMeta, trimGrants, AMI_TEN_GRANT_KEY } from '../assets/scripts/shared/reward/RewardRules';
++
++type G = { key: string; kind: 'pool' | 'bundle'; refId: string; result: Record<string, unknown> };
++const grant = (key: string): G => ({ key, kind: 'bundle', refId: 'x', result: {} });
++const plain = (n: number, prefix = 'k'): G[] => Array.from({ length: n }, (_, i) => grant(`${prefix}${i}`));
++const keysOf = (gs: G[]): string[] => gs.map((g) => g.key);
++
++export function createRewardGrantTrimKeepSuite(): TestSuite {
++    const suite = new TestSuite('RewardGrantTrimKeep (裁切挑選規則)');
++
++    suite.test('一次性鍵永不裁：學期券、結業、Boss 首通、首次時刻、街道首訪、年終賞賜、阿米十封', () => {
++        const pinned = ['support-ticket:term:c:3', 'support-ticket:graduation:c', 'quickResolveWrit:bossFirstClear:s1',
++            'firstYearMoment:spring', 'streetFirstVisit:v1', 'yearEnd:2026:rank', AMI_TEN_GRANT_KEY, 'support-ticket:first-battle'];
++        const out = keysOf(trimGrants([...pinned.map(grant), ...plain(300)]));
++        assert.equals(REWARD_GRANT_LIMIT + pinned.length, out.length, '可裁類只留上限，受保護鍵另計不佔額度');
++        for (const k of pinned) assert.isTrue(out.includes(k), `應保留 ${k}`);
++    });
++
++    suite.test('季首勝：當季不裁，過去季可裁', () => {
++        const keys = ['quickResolveWrit:seasonFirstWin:2026-1', 'quickResolveWrit:seasonFirstWin:2026-2', 'quickResolveWrit:seasonFirstWin:2026-3', ...plain(300).map((g) => g.key)];
++        const out = keysOf(trimGrants(keys.map(grant)));
++        assert.isTrue(out.includes('quickResolveWrit:seasonFirstWin:2026-3'), '當季應保留');
++        assert.isFalse(out.includes('quickResolveWrit:seasonFirstWin:2026-1'), '過去季應可裁');
++        assert.isFalse(out.includes('quickResolveWrit:seasonFirstWin:2026-2'), '過去季應可裁');
++    });
++
++    suite.test('季首勝：年季比較正確（2026-10 比 2026-9 新）', () => {
++        const keys = ['quickResolveWrit:seasonFirstWin:2026-9', 'quickResolveWrit:seasonFirstWin:2026-10', ...plain(300).map((g) => g.key)];
++        const out = keysOf(trimGrants(keys.map(grant)));
++        assert.isTrue(out.includes('quickResolveWrit:seasonFirstWin:2026-10'), '最新季應保留');
++        assert.isFalse(out.includes('quickResolveWrit:seasonFirstWin:2026-9'), '舊季應可裁');
++    });
++
++    suite.test('守城軍令狀：當年不裁，過去年可裁', () => {
++        const keys = ['quickResolveWrit:yearEndDefense:2025', 'quickResolveWrit:yearEndDefense:2026', ...plain(300).map((g) => g.key)];
++        const out = keysOf(trimGrants(keys.map(grant)));
++        assert.isTrue(out.includes('quickResolveWrit:yearEndDefense:2026'), '當年應保留');
++        assert.isFalse(out.includes('quickResolveWrit:yearEndDefense:2025'), '過去年應可裁');
++    });
++
++    suite.test('戰鬥功績：當季不裁，過去季可裁（encounter 含冒號仍可解析）', () => {
++        const keys = ['battleFeat:stage:a:2026-1:f1', 'battleFeat:stage:b:2026-2:f1', 'battleFeat:field:2026-2:f2', ...plain(300).map((g) => g.key)];
++        const out = keysOf(trimGrants(keys.map(grant)));
++        assert.isTrue(out.includes('battleFeat:field:2026-2:f2'), '當季應保留');
++        assert.isFalse(out.includes('battleFeat:stage:a:2026-1:f1'), '過去季應可裁');
++    });
++
++    suite.test('每日鍵：當天不裁，過去日可裁；登入週券、出巡、傭兵離隊、年終拜帖同理', () => {
++        const keys = [
++            'daily-jade:login:2026-12-28', 'daily-jade:login:2026-12-29',
++            'support-ticket:login:2026-12-28', 'support-ticket:login:2026-12-29',
++            'merc-parting:u1:2026-12-28', 'merc-parting:u2:2026-12-29',
++            'daily-jade:outing:2026-12-28', 'daily-jade:outing:2026-12-29',
++            'diploLetter:yearEnd:2025', 'diploLetter:yearEnd:2026',
++            ...plain(300).map((g) => g.key),
++        ];
++        const out = keysOf(trimGrants(keys.map(grant)));
++        for (const k of ['daily-jade:login:2026-12-29', 'support-ticket:login:2026-12-29', 'merc-parting:u2:2026-12-29',
++            'daily-jade:outing:2026-12-29', 'diploLetter:yearEnd:2026']) assert.isTrue(out.includes(k), `當天／當年應保留 ${k}`);
++        for (const k of ['daily-jade:login:2026-12-28', 'support-ticket:login:2026-12-28', 'merc-parting:u1:2026-12-28', 'diploLetter:yearEnd:2025']) {
++            assert.isFalse(out.includes(k), `過期應可裁 ${k}`);
++        }
++    });
++
++    suite.test('無法解析日期的日期鍵不裁（寧可漏裁）', () => {
++        const keys = ['daily-jade:login:bogus', 'quickResolveWrit:seasonFirstWin:x-y', 'battleFeat:bad', ...plain(300).map((g) => g.key)];
++        const out = keysOf(trimGrants(keys.map(grant)));
++        assert.isTrue(out.includes('daily-jade:login:bogus'), '不可解析應保留');
++        assert.isTrue(out.includes('quickResolveWrit:seasonFirstWin:x-y'), '不可解析應保留');
++        assert.isTrue(out.includes('battleFeat:bad'), '不可解析應保留');
++    });
++
++    suite.test('不確定類別不裁：故事選項、出巡盲盒、兌換、收藏階梯', () => {
++        const pinned = ['story:i1:n1:0', 'outing-box:seed1', 'redeem:support-exchange:3', 'redeem:pool-a:r1', 'col:c1:2'];
++        const out = keysOf(trimGrants([...pinned.map(grant), ...plain(300).map((g) => g) ]));
++        for (const k of pinned) assert.isTrue(out.includes(k), `應保留 ${k}`);
++    });
++
++    suite.test('兌換保底鍵 support-exchange:{nth} 不裁', () => {
++        const out = keysOf(trimGrants([grant('support-exchange:3'), grant('support-exchange:4'), ...plain(300)]));
++        assert.isTrue(out.includes('support-exchange:3'), '應保留 support-exchange:3');
++        assert.isTrue(out.includes('support-exchange:4'), '應保留 support-exchange:4');
++    });
++
++    suite.test('一般鍵仍裁到上限，且裁最舊的', () => {
++        const out = trimGrants(plain(REWARD_GRANT_LIMIT + 50));
++        assert.equals(REWARD_GRANT_LIMIT, out.length, '應裁到上限');
++        assert.equals('k50', out[0].key, '最舊的 50 筆應被裁');
++    });
++
++    suite.test('受保護筆數超過上限時，一般鍵仍各自只算自己的上限（不被保護鍵擠光）', () => {
++        const pinned = Array.from({ length: REWARD_GRANT_LIMIT + 30 }, (_, i) => grant(`support-ticket:term:c:${i}`));
++        const out = trimGrants([...pinned, ...plain(10)]);
++        assert.equals(REWARD_GRANT_LIMIT + 30 + 10, out.length, '受保護全留，一般鍵 10 筆未超額、全留');
++        assert.isTrue(out.some((g) => g.key === 'k0'), '一般鍵未超額時不裁');
++    });
++
++    suite.test('舊存檔讀入不壞：超過上限、缺欄位、舊鍵混雜', () => {
++        const raw = {
++            v: 1, seq: 'bad', rng: null, pity: {},
++            grants: [
++                ...plain(260).map((g) => ({ key: g.key, refId: 'x', result: {} })),
++                { key: 'support-ticket:term:c:1', refId: 'x', result: {} },
++                { key: 'noRefId', result: {} },
++                { refId: 'x', result: {} },
++                { key: 'quickResolveWrit:seasonFirstWin:2025-1', refId: 'x', result: {} },
++            ],
++        };
++        const meta = normalizeRewardMeta(raw);
++        assert.isTrue(meta.grants.length <= REWARD_GRANT_LIMIT + 2, '讀入後可裁類不超過上限（另加受保護 1 + 當前日期鍵 1）');
++        assert.isTrue(meta.grants.some((g) => g.key === 'support-ticket:term:c:1'), '一次性鍵保留');
++        assert.isTrue(Number.isInteger(meta.seq) && meta.seq >= 0, 'seq 缺值時仍是合法整數');
++    });
++
++    suite.test('重複讀寫不遺失：trimGrants 冪等，反覆套用結果不變', () => {
++        const base = [...['daily-jade:login:2026-12-29', 'support-ticket:term:c:1'].map(grant), ...plain(400)];
++        const once = trimGrants(base);
++        const twice = trimGrants(once);
++        const thrice = trimGrants([...twice]);
++        assert.equals(keysOf(once).join('|'), keysOf(twice).join('|'), '第二次不應再裁');
++        assert.equals(keysOf(twice).join('|'), keysOf(thrice).join('|'), '第三次不應再裁');
++    });
++
++    suite.test('story 帶季鍵：同一 storyId 只保留最新季，舊季可裁（同季多節點都留）', () => {
++        const keys = ['story:s1:1:n1:0', 'story:s1:2:n1:0', 'story:s1:3:n1:0', 'story:s1:3:n2:0', ...plain(300).map((g) => g.key)];
++        const out = keysOf(trimGrants(keys.map(grant)));
++        assert.isTrue(out.includes('story:s1:3:n1:0') && out.includes('story:s1:3:n2:0'), '最新季所有節點應保留');
++        assert.isFalse(out.includes('story:s1:1:n1:0'), '舊季應可裁');
++        assert.isFalse(out.includes('story:s1:2:n1:0'), '舊季應可裁');
++    });
++
++    suite.test('story 帶季鍵：不同 storyId 各自保留最新季；季序按數字比（10 比 9 新）', () => {
++        const keys = ['story:a:1:n:0', 'story:a:4:n:0', 'story:b:2:n:0', 'story:b:3:n:0', 'story:c:9:n:0', 'story:c:10:n:0', ...plain(300).map((g) => g.key)];
++        const out = keysOf(trimGrants(keys.map(grant)));
++        for (const k of ['story:a:4:n:0', 'story:b:3:n:0', 'story:c:10:n:0']) assert.isTrue(out.includes(k), `最新季應保留 ${k}`);
++        for (const k of ['story:a:1:n:0', 'story:b:2:n:0', 'story:c:9:n:0']) assert.isFalse(out.includes(k), `舊季應可裁 ${k}`);
++    });
++
++    suite.test('story 非數字 refId（first-defeat）與空 refId 永不裁', () => {
++        const keys = ['story:s1:first-defeat:n1:0', 'story:s1::n1:0', 'story:s1:5:n1:0', ...plain(300).map((g) => g.key)];
++        const out = keysOf(trimGrants(keys.map(grant)));
++        assert.isTrue(out.includes('story:s1:first-defeat:n1:0'), 'first-defeat 應保留');
++        assert.isTrue(out.includes('story:s1::n1:0'), '空 refId 應保留');
++        assert.isTrue(out.includes('story:s1:5:n1:0'), '數字季的最新季應保留');
++    });
++
++    suite.test('story 特殊字元不誤裁：storyId／nodeId 含冒號時一律不裁；含點、括號、中文的 storyId 仍正確分組', () => {
++        const colonKeys = ['story:a:b:1:n:0', 'story:a:b:2:n:0', 'story:s9:1:n:x:0', 'story:s9:2:n:x:0'];
++        const dotKeys = ['story:a.b+(c)[1]:1:n1:0', 'story:a.b+(c)[1]:2:n1:0', 'story:劇本甲:1:n-ö.x:0', 'story:劇本甲:2:n-ö.x:0'];
++        const out = keysOf(trimGrants([...colonKeys, ...dotKeys].map(grant).concat(plain(300))));
++        for (const k of colonKeys) assert.isTrue(out.includes(k), `含冒號應保留 ${k}`);
++        assert.isTrue(out.includes('story:a.b+(c)[1]:2:n1:0'), '最新季應保留');
++        assert.isFalse(out.includes('story:a.b+(c)[1]:1:n1:0'), '特殊字元 storyId 的舊季應可裁');
++        assert.isTrue(out.includes('story:劇本甲:2:n-ö.x:0'), '中文 storyId 最新季應保留');
++        assert.isFalse(out.includes('story:劇本甲:1:n-ö.x:0'), '中文 storyId 舊季應可裁');
++    });
++
++    suite.test('story 分組不混淆：storyId 只差特殊字元（a.b 與 aXb）各自保留最新季', () => {
++        const keys = ['story:a.b:1:n:0', 'story:aXb:2:n:0', ...plain(300).map((g) => g.key)];
++        const out = keysOf(trimGrants(keys.map(grant)));
++        assert.isTrue(out.includes('story:a.b:1:n:0'), 'a.b 唯一一季應保留');
++        assert.isTrue(out.includes('story:aXb:2:n:0'), 'aXb 唯一一季應保留');
++    });
++
++    return suite;
++}
+diff --git a/tests/SupportExchange.test.ts b/tests/SupportExchange.test.ts
+index 30b2ae848..766071d09 100644
+--- a/tests/SupportExchange.test.ts
++++ b/tests/SupportExchange.test.ts
+@@ -187,7 +187,7 @@ export function createSupportExchangeSuite(): TestSuite {
+         for (let i = 0; i < REWARD_GRANT_LIMIT; i++) {
+             await back.bundle.api.cmd('reward.claim', { bundleId: 'BUNDLE_TEST_FILLER', grantKey: `filler:${i}`, source: { kind: 'shop', ref: 'filler' } });
+         }
+-        assert.isFalse(back.session.rewardAuthority().meta().grants.some((g) => g.key === 'support-exchange:1'), '原紀錄已被擠掉');
++        assert.equals(REWARD_GRANT_LIMIT + 1, back.session.rewardAuthority().meta().grants.length, '前置：可裁類已達上限 200，兌換鍵釘住不佔額度');
+         const out = await exchangeSupportCard(back.bundle.api, SIMA);
+         assert.equals('no-credit', out.ok === false ? out.reason : 'ok');
+         const count = await back.bundle.api.query<{ count: number }>('item.count', { itemId: SIMA_ITEM });
