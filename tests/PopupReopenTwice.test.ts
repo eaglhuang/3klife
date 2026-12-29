@@ -24,7 +24,8 @@ const tap = (node: Node): void => { node.emit(Node.EventType.TOUCH_START); node.
 /** 假節點沒有 destroyAllChildren：只在這組測試期間補上，跑完還原 */
 async function withNodesFake(run: () => void | Promise<void>): Promise<void> {
     const proto = Node.prototype as any;
-    const had = 'destroyAllChildren' in proto;
+    // 別的測試可能把這個屬性留成 undefined，看是不是函式才算有
+    const had = typeof proto.destroyAllChildren === 'function';
     if (!had) proto.destroyAllChildren = function (this: any): void { for (const c of [...this.children]) c.destroy(); };
     try {
         await withNodes(run);
