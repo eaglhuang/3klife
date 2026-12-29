@@ -1,0 +1,82 @@
+--- a/assets/scripts/ui/city-tribute/CityTributeTableModel.ts
++++ b/assets/scripts/ui/city-tribute/CityTributeTableModel.ts
+@@ -368,6 +368,23 @@
+     };
+ }
+ 
++/** 版面常數是 css px；畫面給的是設計 px（css = 設計 × 縮放，同 uiPx 的換算）。先用 css 排版，再把幾何換回設計 px。 */
++const NOT_GEOMETRY = new Set(['portrait', 'inline', 'visibleRows']);
++function toDesignPx<T>(value: T, k: number): T {
++    if (typeof value === 'number') return (value * k) as T;
++    if (value && typeof value === 'object') {
++        const out: Record<string, unknown> = {};
++        for (const [key, v] of Object.entries(value as Record<string, unknown>)) out[key] = NOT_GEOMETRY.has(key) ? v : toDesignPx(v, k);
++        return out as T;
++    }
++    return value;
++}
++
++export function cityTributeTableLayoutAt(width: number, height: number, cssScale: number): CityTributeTableLayout {
++    const s = Math.max(0.01, cssScale);
++    return toDesignPx(cityTributeTableLayout(width * s, height * s), 1 / s);
++}
++
+ /* ───────── 升級提示（?cityTribute=1）─────────
+  * 規則全在 CityDevelopment（checkCityUpgrade）；這裡只讀 CityExpView 算差距、排版、組按下的流程。
+  * 展開的列底下：一行「離下一級：經驗差 X、產業差 Y」；中城升大城時列六類型（可選的是按鈕，不可選的灰掉並列各條件的差）；能升才有升級鈕。 */
+--- a/assets/scripts/ui/city-tribute/CityTributePage.ts
++++ b/assets/scripts/ui/city-tribute/CityTributePage.ts
+@@ -9,10 +9,11 @@
+ import worldGeo from '../../../resources/data/world-geo.v1.json';
+ import { uiInk, uiLabel, uiMaterial, uiNode, uiPlace, uiScroll, uiScrollSize, uiWrite } from '../kit/UiKitNodes';
+ import { mountUiPopup, type UiPopupHandle } from '../kit/UiPopup';
++import { currentScreenCssScale } from '../core/ReadableText';
+ import { mountUiButton } from '../kit/UiButton';
+ import type { UiButtonView } from '../kit/UiKitTypes';
+ import type { UiBox } from '../kit/UiKitLogic';
+-import { cityTributeBandWidth, cityTributeDiffText, cityTributeReasonText, cityTributeRowSlots, cityTributeTableLayout, cityTributeTableModel, cityTributeToggleRow, cityUpgradeConfirmPress, cityUpgradeConfirmText, cityUpgradeHint, cityUpgradePickOf, type CityTributeBox, type CityTributeRowSlot, type CityTributeTableLayout, type CityTributeTableModel, type CityTributeTableRow, type CityTributeTr, type CityUpgradeBlock } from './CityTributeTableModel';
++import { cityTributeBandWidth, cityTributeDiffText, cityTributeReasonText, cityTributeRowSlots, cityTributeTableLayout, cityTributeTableLayoutAt, cityTributeTableModel, cityTributeToggleRow, cityUpgradeConfirmPress, cityUpgradeConfirmText, cityUpgradeHint, cityUpgradePickOf, type CityTributeBox, type CityTributeRowSlot, type CityTributeTableLayout, type CityTributeTableModel, type CityTributeTableRow, type CityTributeTr, type CityUpgradeBlock } from './CityTributeTableModel';
+ import type { CityExpView, CityLargeType, CityUpgradeResult } from '../../core/systems/CityContract';
+ import { scaleNameOf } from '../../core/systems/CityDevelopment';
+ 
+@@ -215,7 +216,7 @@
+     const draw = (): void => {
+         if (!body || w <= 0) return;
+         body.destroyAllChildren();
+-        const L = cityTributeTableLayout(w, h);
++        const L = cityTributeTableLayoutAt(w, h, currentScreenCssScale());
+         const rw = L.list.w;
+         // 欄位座標是相對內距（左右各 margin）的左邊；頂端是內容區的頂端
+         const inner = (left: number, top: number, bw: number, bh: number): UiBox => centered(w, h, { left: left + L.margin, top, w: bw, h: bh });
+--- /dev/null
++++ b/tests/CityTableLayoutScale.test.ts
+@@ -0,0 +1,29 @@
++/**
++ * 城池收益總表：版面常數是 css px，畫面給的是設計 px。縮放時每列點擊區不可小於 44 css（= 44/scale 設計 px），
++ * 相鄰列不可重疊。
++ */
++import { TestSuite, assert } from './TestRunner';
++import { cityTributeTableLayoutAt } from '../assets/scripts/ui/city-tribute/CityTributeTableModel';
++
++export function createCityTableLayoutScaleSuite(): TestSuite {
++    const suite = new TestSuite('城池收益總表版面隨縮放');
++
++    for (const [label, w, h] of [['直屏', 720, 1280], ['橫屏', 1280, 720]] as const) {
++        for (const s of [0.375, 0.5, 0.667]) {
++            suite.test(`${label} 縮放 ${s}：列高不小於 44 css（設計 px ${(44 / s).toFixed(1)}）`, () => {
++                const L = cityTributeTableLayoutAt(w / s, h / s, s);
++                const minTouch = 44 / s;
++                assert.isTrue(L.rowHeight >= minTouch - 0.001, `列高 ${L.rowHeight.toFixed(1)} < ${minTouch.toFixed(1)}`);
++            });
++        }
++    }
++
++    suite.test('縮放後的欄位與合計框仍在列內、數字框不超出列高', () => {
++        const s = 0.375;
++        const L = cityTributeTableLayoutAt(720 / s, 1280 / s, s);
++        assert.isTrue(L.cells.name.h <= L.rowHeight + 0.001 && L.cells.soldiers.h <= L.rowHeight + 0.001);
++        assert.isTrue(L.total.h >= 19 / s, `合計列太矮 ${L.total.h.toFixed(1)}`);
++    });
++
++    return suite;
++}
