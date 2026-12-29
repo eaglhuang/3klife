@@ -10,46 +10,52 @@ const W = 1280;
 const H = 720;
 const WHEEL_EVENT = 'mouse-wheel';
 
-/** 補齊測試用 cc 替身缺的方法（只在測試內打補丁，不改 stub 檔） */
-function patchStub(): void {
+/**
+ * 補齊測試用 cc 替身缺的方法（只在測試內打補丁，不改 stub 檔）。
+ * 每個案例前打補丁、結束後還原：原本有值就還原原值，原本不存在就 delete（不污染後面的測試）。
+ * 回傳還原函式。
+ */
+function patchStub(): () => void {
     const cc = require('cc') as Fake;
     const Node = cc.Node as Fake;
-    if (!Node.EventType.MOUSE_WHEEL) Node.EventType.MOUSE_WHEEL = WHEEL_EVENT;
-    if (!Node.EventType.TOUCH_MOVE) Node.EventType.TOUCH_MOVE = 'touch-move';
-    if (!Node.prototype.setPosition) {
-        Node.prototype.setPosition = function setPosition(x: number, y: number) { this.pos = [x, y]; };
-    }
-    if (!Node.prototype.emit) {
-        Node.prototype.emit = function emit(name: string, payload?: unknown) {
-            const list = (this._events as Map<string, Array<{ handler: Fake; target: unknown }>>).get(name) ?? [];
-            for (const item of list.slice()) item.handler.call(item.target ?? this, payload);
-        };
-    }
-    if (!Node.prototype.addChild) {
-        Node.prototype.addChild = function addChild(n: Fake) { n.parent = this; this.children.push(n); };
-    }
-    if (!Node.prototype.destroy) {
-        Node.prototype.destroy = function destroy() {
-            const p = this.parent as Fake | null;
-            if (p) p.children = p.children.filter((c: Fake) => c !== this);
-            this.parent = null;
-            return true;
-        };
-    }
+    const undo: Array<() => void> = [];
+    const put = (target: Fake, key: string, value: unknown): void => {
+        const had = Object.prototype.hasOwnProperty.call(target, key);
+        const prev = target[key];
+        undo.push(() => { if (had) target[key] = prev; else delete target[key]; });
+        target[key] = value;
+    };
+    const putIfMissing = (target: Fake, key: string, value: unknown): void => {
+        if (!target[key]) put(target, key, value);
+    };
+    if (!Node.EventType.MOUSE_WHEEL) putIfMissing(Node.EventType, 'MOUSE_WHEEL', WHEEL_EVENT);
+    if (!Node.EventType.TOUCH_MOVE) putIfMissing(Node.EventType, 'TOUCH_MOVE', 'touch-move');
+    putIfMissing(Node.prototype, 'setPosition', function setPosition(this: Fake, x: number, y: number) {
+        this.pos = [x, y];
+        this.position = { x, y, z: 0 };
+    });
+    putIfMissing(Node.prototype, 'emit', function emit(this: Fake, name: string, payload?: unknown) {
+        const list = (this._events as Map<string, Array<{ handler: Fake; target: unknown }>>).get(name) ?? [];
+        for (const item of list.slice()) item.handler.call(item.target ?? this, payload);
+    });
+    putIfMissing(Node.prototype, 'addChild', function addChild(this: Fake, n: Fake) { n.parent = this; this.children.push(n); });
+    putIfMissing(Node.prototype, 'destroy', function destroy(this: Fake) {
+        const p = this.parent as Fake | null;
+        if (p) p.children = p.children.filter((c: Fake) => c !== this);
+        this.parent = null;
+        return true;
+    });
     if (!cc.Texture2D?.PixelFormat) {
-        cc.Texture2D = class { static PixelFormat = { RGBA8888: 0 }; reset(): void { /* stub */ } uploadData(): void { /* stub */ } };
+        put(cc, 'Texture2D', class { static PixelFormat = { RGBA8888: 0 }; reset(): void { /* stub */ } uploadData(): void { /* stub */ } });
     }
-    if (cc.Sprite && !cc.Sprite.SizeMode) cc.Sprite.SizeMode = { CUSTOM: 0 };
-    if (cc.Mask && !cc.Mask.Type) cc.Mask.Type = { GRAPHICS_RECT: 0 };
+    if (cc.Sprite && !cc.Sprite.SizeMode) putIfMissing(cc.Sprite, 'SizeMode', { CUSTOM: 0 });
+    if (cc.Mask && !cc.Mask.Type) putIfMissing(cc.Mask, 'Type', { GRAPHICS_RECT: 0 });
     const UiT = cc.UITransform as Fake;
-    if (!UiT.prototype.setAnchorPoint) {
-        UiT.prototype.setAnchorPoint = function setAnchorPoint(x: number, y: number) { this.anchorX = x; this.anchorY = y; };
-    }
-    if (!Node.prototype.getChildByName) {
-        Node.prototype.getChildByName = function getChildByName(name: string) {
-            return this.children.find((c: Fake) => c.name === name) ?? null;
-        };
-    }
+    putIfMissing(UiT.prototype, 'setAnchorPoint', function setAnchorPoint(this: Fake, x: number, y: number) { this.anchorX = x; this.anchorY = y; });
+    putIfMissing(Node.prototype, 'getChildByName', function getChildByName(this: Fake, name: string) {
+        return this.children.find((c: Fake) => c.name === name) ?? null;
+    });
+    return () => { for (const u of undo.reverse()) u(); };
 }
 
 function people(n: number): CityPerson[] {
@@ -92,15 +98,21 @@ function build(n: number): { list: LifeCityPeopleList; root: Fake; clip: Fake; c
 
 export function createLifeCityPeopleListWheelSuite(): TestSuite {
     const suite = new TestSuite('在城名單滾輪');
-    patchStub();
+    // 每個案例自己打補丁、用 finally 還原，不讓補丁漏到後面的測試
+    const test = (name: string, body: () => void): void => {
+        suite.test(name, () => {
+            const restore = patchStub();
+            try { body(); } finally { restore(); }
+        });
+    };
 
-    suite.test('滾輪往下會捲動名單（原本只支援拖卡片）', () => {
+    test('滾輪往下會捲動名單（原本只支援拖卡片）', () => {
         const g = build(17);
         g.wheel(-120);
         assert.isTrue(g.scrollY() > 0, '滾輪往下後內容應往上移');
     });
 
-    suite.test('17 人滾到底能看到第 17 人，且不超界', () => {
+    test('17 人滾到底能看到第 17 人，且不超界', () => {
         const g = build(17);
         for (let i = 0; i < 60; i += 1) g.wheel(-120);
         const max = g.maxScroll();
@@ -111,14 +123,14 @@ export function createLifeCityPeopleListWheelSuite(): TestSuite {
         assert.isTrue(Math.abs(clipY) < 1e-6, `第 17 人應貼齊清單底，實際 ${clipY}`);
     });
 
-    suite.test('往上滾超過頂端會停在 0，不會變負', () => {
+    test('往上滾超過頂端會停在 0，不會變負', () => {
         const g = build(17);
         for (let i = 0; i < 60; i += 1) g.wheel(-120);
         for (let i = 0; i < 200; i += 1) g.wheel(120);
         assert.equals(0, g.scrollY(), '滾回頂端應為 0');
     });
 
-    suite.test('滾輪與拖曳共用同一段夾值：拖到底的位置等於滾到底', () => {
+    test('滾輪與拖曳共用同一段夾值：拖到底的位置等於滾到底', () => {
         const a = build(17);
         for (let i = 0; i < 60; i += 1) a.wheel(-120);
         const wheelBottom = a.scrollY();
@@ -128,7 +140,7 @@ export function createLifeCityPeopleListWheelSuite(): TestSuite {
         assert.isTrue(Math.abs(wheelBottom - b.scrollY()) < 1e-6, '拖曳與滾輪的上界應一致');
     });
 
-    suite.test('關閉後解除滾輪監聽：再滾不動，也不再重複關閉', () => {
+    test('關閉後解除滾輪監聽：再滾不動，也不再重複關閉', () => {
         const g = build(17);
         g.wheel(-120);
         const before = g.scrollY();
