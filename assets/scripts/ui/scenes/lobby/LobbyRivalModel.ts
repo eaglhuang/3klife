@@ -107,6 +107,8 @@ export function diplomacyHostOf(ctx: LobbyRivalContext, openCampaign: (nationId:
         world: () => s().rivals,
         cityCounts: () => worldTableCityCounts(s().playerHallMapSeat, s().rivals.nations),
         setWorld: (world) => s().setRivals(world),
+        sieges: () => s().peekPlayerBesiegers(),
+        cityName: (cityId) => siegeCityName(cityId, (key, zh) => { const found = ctx.lookup?.(key); return found && found !== key ? found : zh; }),
         gold: () => ctx.gold(),
         spendGold: (amount) => ctx.spendGold(amount),
         food: () => s().military.food,

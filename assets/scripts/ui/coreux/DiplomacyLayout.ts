@@ -70,6 +70,7 @@ export function alliedScene(width: number, height: number, v: AllianceFormed, le
         leaderId: leader.id, speaker: leader.name, say: allianceLine(v.nationId, leader.id, t), rows: [],
         note: t('ui.rival.ux.allied_note', signed(v.before), signed(v.after), String(allianceTreatyTuning().maxAllies), String(v.allies)),
         buttons: [{ name: 'BtnRivalOthers', action: 'back', label: t('ui.rival.ux.others'), gold: true }],
+        ...(v.lifted?.length ? { notice: t('ui.rival.ux.siege_lifted', leader.name, v.lifted.join('、')) } : {}),
     }, insets);
 }
 

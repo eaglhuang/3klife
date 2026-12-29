@@ -6996,6 +6996,8 @@ export class GameSession implements AcademyRecordPort {
         const result = respondToRivalProposal(this._rivals, nationId, accept, this._military.food, this._clock.state.totalSeasonsElapsed);
         if (!result.ok) return result;
         this._rivals = result.world;
+        // 答應使者結盟：圍城當場撤掉，不等換季（和自己求盟走 setRivals 同一步）
+        if (worldTableOn()) this._worldSave = endWarsWithAllies(this._worldSave, this._rivals.nations, this._clock.state.totalSeasonsElapsed);
         this._releaseStaleHomeWars();
         this._military = { ...this._military, food: this._military.food - result.foodSpent };
         if (result.goldGained > 0) grantGold(result.goldGained);
@@ -7295,6 +7297,14 @@ export class GameSession implements AcademyRecordPort {
     /** 全部戰事紀錄（天下圖查本季換手的城）；只讀 */
     public peekLordWorldWars(): readonly WorldWar[] {
         return worldTableOn() ? this._worldSave.worldWars ?? [] : [];
+    }
+
+    /** 正在攻打玩家城的諸侯（含幫忙攻打的盟軍）與城；只讀，戰事收掉就沒有 */
+    public peekPlayerBesiegers(): { cityId: string; nationId: string }[] {
+        const cities = this._worldSave.worldCities ?? {};
+        return this.peekLordWorldWars()
+            .filter((w) => w.outcome === undefined && w.defenderId === PLAYER_LORD_ID && cities[w.cityId]?.ownerId === PLAYER_LORD_ID)
+            .flatMap((w) => [w.attackerId, ...w.allies.filter((a) => a.side === 'attacker').map((a) => a.lordId)].map((nationId) => ({ cityId: w.cityId, nationId })));
     }
 
     /** 戰事紀錄（戰報查各回合折損用）；只讀 */

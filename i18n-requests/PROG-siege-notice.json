@@ -1,0 +1,13 @@
+{
+  "task": "PROG-siege-notice",
+  "note": "圍城提示：結盟解圍、外交頁標出圍城者",
+  "requests": [
+    {
+      "key": "ui.rival.ux.siege_lifted",
+      "zhTW": "{0}退兵，{1}的圍城解除了",
+      "screen": "diplomacy",
+      "maxWidth": 60,
+      "note": "結盟成功頁；{0}君主名、{1}城名（可多座，以、相連）"
+    }
+  ]
+}

@@ -10,7 +10,7 @@ import { relationTier, type NationState } from '../../core/systems/RivalNations'
 import type { RivalBlock } from './DiplomacyModel';
 import type { RivalKey, RivalT } from './RivalText';
 import { uxStock, uxStockWidth } from './UxConfirm';
-import { uxBackdrop, uxFrame, uxHeader, uxHero, uxSay, uxTextWidth, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
+import { uxBackdrop, uxFrame, uxHeader, uxHero, uxLineCount, uxSay, uxTextWidth, UX_LINE, type UxFrame, type UxInsets, type UxItem, type UxRect } from './UxDraw';
 
 export const RIVAL_BG = 'life/scenes/gov_hall';
 /** 交情可以是負的；用真正的負號，跟數字等寬 */
@@ -191,6 +191,8 @@ export interface RivalScene {
     title: string; sub: string; back: string; stock: readonly RivalStock[];
     leaderId: string; speaker: string; say: string;
     rows: readonly RivalStock[]; note: string; buttons: readonly RivalSceneButton[];
+    /** 多一句要緊的事（可換行）；沒給版面不變 */
+    notice?: string;
 }
 
 /** 一個人站在面前說一句話：結盟成功、使者來訪 */
@@ -208,7 +210,9 @@ export function rivalScene(width: number, height: number, s: RivalScene, insets?
     const sayH = p ? 88 : 200;
     const noteH = s.note ? (p ? 30 : 60) : 0;
     const tableH = s.rows.length ? s.rows.length * rowH + (p ? 12 : 24) : 0;
-    const blockH = sayH + gap + (tableH ? tableH + gap : 0) + (noteH ? noteH + gap : 0) + buttonH;
+    const noticeSize = p ? 15 : 32;
+    const noticeH = s.notice ? Math.ceil(uxLineCount(s.notice, noticeSize, w - 16) * noticeSize * UX_LINE) + (p ? 8 : 16) : 0;
+    const blockH = sayH + gap + (tableH ? tableH + gap : 0) + (noteH ? noteH + gap : 0) + (noticeH ? noticeH + gap : 0) + buttonH;
     const top = safe.y + (p ? 70 : 146);
     const bottom = safe.y + safe.h - (p ? 16 : 40);
     const sayY = p ? bottom - blockH : top + Math.max(0, (bottom - top - blockH) / 2);
@@ -237,6 +241,11 @@ export function rivalScene(width: number, height: number, s: RivalScene, insets?
         if (!p) out.push({ k: 'box', style: 'panel', x, y, w, h: noteH });
         out.push({ k: 'text', text: s.note, size: p ? 14 : 30, color: 'cream', align: 'center', x: x + 4, y, w: w - 8, h: noteH });
         y += noteH + gap;
+    }
+    if (s.notice) {
+        if (!p) out.push({ k: 'box', style: 'panel', x, y, w, h: noticeH });
+        out.push({ k: 'text', text: s.notice, size: noticeSize, color: 'hi', bold: true, align: 'center', wrap: true, x: x + 8, y: y + (p ? 4 : 8), w: w - 16, h: noticeH - (p ? 8 : 16) });
+        y += noticeH + gap;
     }
     // 兩顆按鈕時，左邊是婉拒、窄一點
     const share = s.buttons.length === 1 ? [1] : [0.4, 0.6];

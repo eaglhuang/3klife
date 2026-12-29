@@ -28,6 +28,10 @@ export interface DiplomacyDeps {
     recordAlliance?: (nationId: string, message: string) => void;
     /** 回覆他國提議並存檔（GameSession.respondRivalProposal） */
     respondProposal: (nationId: string, accept: boolean) => Promise<{ readonly ok: boolean }>;
+    /** 正在攻打玩家城的諸侯；沒給就當沒有圍城 */
+    sieges?: () => readonly Besieger[];
+    /** 城名（圍城提示用） */
+    cityName?: (cityId: string) => string;
     /** 拜帖錦囊（?diploLetter=1 才給）；沒給就照舊直接送禮 */
     letter?: {
         count: () => number;
@@ -130,7 +134,20 @@ export async function giveGift(deps: DiplomacyDeps, id: string): Promise<number 
     return rivalNation(result.world, id)!.relation;
 }
 
-export interface AllianceFormed { nationId: string; before: number; after: number; allies: number }
+export interface AllianceFormed {
+    nationId: string; before: number; after: number; allies: number;
+    /** 因為這次結盟而解圍的城名；沒有就不給 */
+    lifted?: readonly string[];
+}
+
+export interface Besieger { readonly cityId: string; readonly nationId: string }
+
+/** 那一家原本在圍、現在誰都沒在圍的城（還有別家在圍的不算解除） */
+function liftedBy(deps: DiplomacyDeps, before: readonly Besieger[], nationId: string): { lifted?: readonly string[] } {
+    const left = new Set((deps.sieges?.() ?? []).map((s) => s.cityId));
+    const ids = Array.from(new Set(before.filter((s) => s.nationId === nationId && !left.has(s.cityId)).map((s) => s.cityId)));
+    return ids.length ? { lifted: ids.map((id) => deps.cityName?.(id) ?? id) } : {};
+}
 
 /** 求盟：答應回結盟資料、沒答應回 'refused'、條件不符回 null */
 export async function askAlliance(deps: DiplomacyDeps, id: string): Promise<AllianceFormed | 'refused' | null> {
@@ -139,9 +156,10 @@ export async function askAlliance(deps: DiplomacyDeps, id: string): Promise<Alli
     const result = proposeAlliance(toTreatyWorld(world), id, context, deps.random);
     if (!result.ok) return null;
     const next = fromTreatyWorld(world, result.world);
+    const sieges = deps.sieges?.() ?? [];
     if (result.accepted) deps.recordAlliance?.(id, formatAllianceFormed(id, nationDef(id)?.name ?? id));
     await deps.setWorld(next);
-    return result.accepted ? formed(world, next, id) : 'refused';
+    return result.accepted ? { ...formed(world, next, id), ...liftedBy(deps, sieges, id) } : 'refused';
 }
 
 function formed(before: RivalWorld, after: RivalWorld, id: string): AllianceFormed {
@@ -174,7 +192,8 @@ export function envoyView(world: RivalWorld, food: number): EnvoyView | null {
 /** 回覆使者；答應結盟時回結盟資料 */
 export async function answerEnvoy(deps: DiplomacyDeps, envoy: EnvoyView, accept: boolean): Promise<{ ok: boolean; formed: AllianceFormed | null }> {
     const before = deps.world();
+    const sieges = deps.sieges?.() ?? [];
     const { ok } = await deps.respondProposal(envoy.nationId, accept);
     if (!ok || !accept || envoy.trade) return { ok, formed: null };
-    return { ok, formed: formed(before, deps.world(), envoy.nationId) };
+    return { ok, formed: { ...formed(before, deps.world(), envoy.nationId), ...liftedBy(deps, sieges, envoy.nationId) } };
 }

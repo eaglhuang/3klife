@@ -156,13 +156,44 @@ export function createCoreUxDiplomacySuite(): TestSuite {
         assert.equals(null, allyHintNation({ nations: w.nations.map((n) => ({ ...n, relation: 0 })) }, 4));
     });
 
+    suite.test('結盟解圍要說一聲：只列真的解除的城；沒圍城就沒有這句、版面不變', async () => {
+        let sieges = [{ cityId: 'wan', nationId: 'wu' }, { cityId: 'xiangyang', nationId: 'wu' }, { cityId: 'xiangyang', nationId: 'wei' }];
+        const d = deps(world('wu', { relation: 50 }), {
+            sieges: () => sieges, cityName: (id) => ({ wan: '宛', xiangyang: '襄陽' } as Record<string, string>)[id],
+            setWorld: async () => { sieges = sieges.filter((s) => s.nationId !== 'wu'); },
+        });
+        const formed = await askAlliance(d, 'wu');
+        assert.isTrue(!!formed && formed !== 'refused');
+        const texts = (v: unknown): string[] => alliedScene(1920, 1080, v as never, leader('wu'), t).items.flatMap((i) => (i.k === 'text' ? [i.text] : []));
+        assert.isTrue(texts(formed).includes('孫權退兵，宛的圍城解除了'), texts(formed).join('｜'));
+        const calm = await askAlliance(deps(world('wu', { relation: 50 }), { sieges: () => [] }), 'wu');
+        const plain = await askAlliance(deps(world('wu', { relation: 50 })), 'wu');
+        assert.isFalse(texts(calm).some((x) => x.includes('圍城')));
+        assert.equals(JSON.stringify(alliedScene(390, 844, plain as never, leader('wu'), t)), JSON.stringify(alliedScene(390, 844, calm as never, leader('wu'), t)));
+    });
+
+    suite.test('答應使者結盟也算解圍', async () => {
+        let sieges = [{ cityId: 'wan', nationId: 'wu' }];
+        const d = deps(world('wu', { relation: 50, proposal: { kind: 'ALLIANCE' } }), { sieges: () => sieges, cityName: () => '宛' });
+        const respond = d.respondProposal;
+        d.respondProposal = async (id, ok) => { const r = await respond(id, ok); sieges = []; return r; };
+        const answer = await answerEnvoy(d, envoyView(d.now(), 1850)!, true);
+        assert.equals('宛', answer.formed?.lifted?.join());
+    });
+
+    suite.test('解圍句在手機橫直屏放得下（三座城）', () => {
+        const v = { nationId: 'gongsunzan', before: 40, after: 70, allies: 1, lifted: ['虎牢關', '襄陽', '下邳'] };
+        const errors = UX_TEST_SIZES.flatMap((size) => { const s = alliedScene(size.w, size.h, v, leader('gongsunzan'), t, size.insets); return checkUxScreen(size, s.frame, s.items); });
+        assert.equals('', [...new Set(errors)].join('\n'));
+    });
+
     suite.test('翻譯申請檔與備援表同值', () => {
         const root = path.join(__dirname, '..');
         const asked = (JSON.parse(fs.readFileSync(path.join(root, 'i18n-requests/PROG-2-12424.json'), 'utf8')) as { requests: { key: string; zhTW: string }[] }).requests;
         // 主檔沒有的鍵看分檔（天下征戰 S0 的鍵放在 parts/CONQUEST）
         const known = Object.assign({}, ...['parts/CONQUEST.zh-TW.json', 'zh-TW.json'].map((f) => JSON.parse(fs.readFileSync(path.join(root, 'assets/resources/i18n', f), 'utf8')))) as Record<string, string>;
         const want = new Map(asked.map((r) => [r.key, r.zhTW]));
-        for (const name of ['ally-hint-1228b', 'false-intel-estimate-r16', 'personal-sortie', 'PROG-retake-city-1228', '1228-f-diplo-letter-ui']) {
+        for (const name of ['ally-hint-1228b', 'false-intel-estimate-r16', 'personal-sortie', 'PROG-retake-city-1228', '1228-f-diplo-letter-ui', 'PROG-siege-notice']) {
             const later = (JSON.parse(fs.readFileSync(path.join(root, `i18n-requests/${name}.json`), 'utf8')) as { requests: { key: string; zhTW: string }[] }).requests;
             for (const r of later) want.set(r.key, r.zhTW);
         }
