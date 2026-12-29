@@ -7,7 +7,7 @@ import { activePick, allianceBlock, giftBlock, relationAfterGift, type AllianceF
 import type { UiPopupView } from '../kit/UiKitTypes';
 import { drawRivalActions, rivalBoard, rivalScene, rivalStock, signed, type RivalBoard, type RivalBoardState, type RivalLeader, type RivalMain } from './RivalBoard';
 import { RIVAL_TEXT, type RivalKey, type RivalT } from './RivalText';
-import type { UxFrame, UxInsets, UxItem } from './UxDraw';
+import { UX_MIN, uxButtonInnerW, uxTextWidth, type UxFrame, type UxInsets, type UxItem } from './UxDraw';
 
 export interface DiplomacyBoardState extends RivalBoardState {
     season: number;
@@ -42,6 +42,7 @@ export function diplomacyBoard(width: number, height: number, s: DiplomacyBoardS
         { name: 'BtnPickGift', action: 'pick:gift', label: t('ui.rival.ux.gift'), sub: t('ui.rival.ux.gift_sub', num(GIFT_GOLD_COST), String(GIFT_RELATION_GAIN)), block: gift, on: pick === 'gift' },
         { name: 'BtnPickAlliance', action: 'pick:alliance', label: t('ui.rival.ux.alliance'), sub: t('ui.rival.ux.alliance_sub'), block: alliance, on: pick === 'alliance' },
     ], s.note || besiegeLine(s.besieged?.[nation.id], t), main, t);
+    fitGiftSub(board.items, board.frame.portrait);
     if (s.intel && !nation.fallen) {
         const { safe, portrait } = board.frame;
         const box = portrait ? { x: safe.x + safe.w - 148, y: safe.y + safe.h - 408 - 56, w: 136, h: 48 }
@@ -49,6 +50,20 @@ export function diplomacyBoard(width: number, height: number, s: DiplomacyBoardS
         board.items.push({ k: 'button', name: 'BtnIntel', action: 'intel', style: 'dark', label: s.intel, size: portrait ? 16 : 36, ...box });
     }
     return board;
+}
+
+/** 送禮鈕副字（不換行、不縮字）：先縮到 UX_MIN 下限內放得下；都放不下才換行（UxPainter 讀 subWrap，標籤與副字合起來置中） */
+function fitGiftSub(items: UxItem[], portrait: boolean): void {
+    const btn = items.find((i): i is Extract<UxItem, { k: 'button' }> => i.k === 'button' && i.name === 'BtnPickGift');
+    if (!btn?.sub) return;
+    const inner = uxButtonInnerW(btn.w, portrait);
+    const size = btn.subSize ?? (portrait ? 13 : 29);
+    const floor = UX_MIN[portrait ? 'portrait' : 'landscape'].font;
+    for (let s = size; s >= floor; s--) {
+        if (uxTextWidth(btn.sub, s) <= inner) { btn.subSize = s; return; }
+    }
+    btn.subSize = floor;
+    Object.assign(btn, { subWrap: true });
 }
 
 /** 一行放得下：超過三座只列前三座 */

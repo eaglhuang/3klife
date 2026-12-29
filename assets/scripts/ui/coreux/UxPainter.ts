@@ -20,7 +20,7 @@ import type { Lease, ResourceScope } from '../../core/systems/ResourceScope';
 import { faceCropOf } from '../life/LifeActorHead';
 import { generalGenderOf, generalHeadArtPaths, borrowAvatarTalkHead, borrowGeneralAvatar, borrowGeneralChibi, borrowGeneralPortrait } from '../core/GeneralAvatarLoader';
 import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
-import { uxButtonInnerW, uxContain, uxCover, uxImageStem, uxMarkSize, uxTextRaster, uxTextWidth, UX_LINE, type UxBox, type UxButton, type UxButtonMark, type UxDot, type UxFrame, type UxHead, type UxIcon, type UxImage, type UxItem, type UxShape, type UxText } from './UxDraw';
+import { uxButtonInnerW, uxContain, uxCover, uxImageStem, uxMarkSize, uxTextRaster, uxLineCount, uxTextWidth, UX_LINE, type UxBox, type UxButton, type UxButtonMark, type UxDot, type UxFrame, type UxHead, type UxIcon, type UxImage, type UxItem, type UxShape, type UxText } from './UxDraw';
 import { UX_BOX, UX_BUTTON, UX_DISABLED, UX_FRAME, UX_HEAD, UX_TEXT, type UxPaint } from './UxStyle';
 import { GeneralArtView } from '../components/GeneralArtView';
 import { storyBustCrop, storyBustPlace, storyHeadCropAdjust, type StoryHeadArtKind } from './FigureStoryLayout';
@@ -807,11 +807,15 @@ export class UxPainter {
             this._paintMark(slot.g, item.mark, -groupW / 2 + m / 2, m, text);
         }
         const subSize = item.subSize ?? (portrait ? 13 : 29);
-        const lift = item.sub ? subSize * 0.65 : 0;
         const inner = uxButtonInnerW(item.w, portrait) - Math.abs(shift) * 2;
+        // subWrap：副字縮到下限仍放不下時換行；標籤在上、副字在下，合起來置中（只有送禮鈕會設）
+        const subWrapH = (item as UxButton & { subWrap?: boolean }).subWrap && item.sub ? uxLineCount(item.sub, subSize, inner) * subSize * UX_LINE : 0;
+        const labelH = size * 1.25;
+        const lift = item.sub ? (subWrapH ? subWrapH / 2 : subSize * 0.65) : 0;
         if (item.wrap) this._buttonLabel(slot.label, item.label ?? '', size, text, inner, shift, 0, true, item.h - 4);
         else this._buttonLabel(slot.label, item.label ?? '', size, text, inner, shift, lift, true);
-        this._buttonLabel(slot.sub, item.sub ?? '', subSize, item.disabled ? text : look.sub, inner, shift, -size * 0.65, false);
+        if (subWrapH) this._buttonLabel(slot.sub, item.sub ?? '', subSize, item.disabled ? text : look.sub, inner, shift, -labelH / 2, false, subWrapH);
+        else this._buttonLabel(slot.sub, item.sub ?? '', subSize, item.disabled ? text : look.sub, inner, shift, -size * 0.65, false);
         // 九宮格（自訂材質表）的角寬要算進畫面單位的倍率
         const nine = item.materialId ? { cssScale: currentScreenCssScale() * this._frame!.scale } : {};
         if (item.material) MaterialPlate.attach(slot.node, { kind: item.material, material: item.materialId ?? 'porcelain', disabled: !!item.disabled || !!item.dim, tint: item.disabled ? undefined : item.materialTint, ...nine });
