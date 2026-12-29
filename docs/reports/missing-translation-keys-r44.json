@@ -1,0 +1,436 @@
+{
+  "source": "r44 第二輪缺譯核對（lite-reader 核對＋本機補查）",
+  "note": "本表只列，不新增申請檔。『request』為已申請的檔名；『未確認』表示本輪未找到。hardcoded_at 為寫死中文的位置。",
+  "keys": [
+    {
+      "key": "ui.rival.ux.besieging_mark",
+      "zhTW": "圍你的城",
+      "page": "外交（DiplomacyLayout）",
+      "request": "PROG-siege-notice.json",
+      "hardcoded_at": "ui/coreux/RivalText.ts:17（後備）"
+    },
+    {
+      "key": "ui.rival.ux.besieging",
+      "zhTW": "正在圍攻你的城：{0}",
+      "page": "外交（DiplomacyLayout）",
+      "request": "PROG-siege-notice.json",
+      "hardcoded_at": "ui/coreux/RivalText.ts:18（後備）"
+    },
+    {
+      "key": "ui.rival.ux.siege_lifted",
+      "zhTW": "{0}退兵，{1}的圍城解除了",
+      "page": "外交（DiplomacyLayout）",
+      "request": "PROG-siege-notice.json",
+      "hardcoded_at": "ui/coreux/RivalText.ts:16（後備）"
+    },
+    {
+      "key": "ui.rival.ux.ally_hint_besieger",
+      "zhTW": "（附帶）",
+      "page": "外交（DiplomacyLayout）",
+      "request": "PROG-siege-notice.json",
+      "hardcoded_at": "ui/coreux/RivalText.ts:19（後備）"
+    },
+    {
+      "key": "ui.rival.ux.ally_hint",
+      "zhTW": "（附帶）",
+      "page": "外交（DiplomacyLayout）",
+      "request": "ally-hint-1228b.json",
+      "hardcoded_at": "ui/coreux/RivalText.ts:7（後備）"
+    },
+    {
+      "key": "ui.command_rating.short.engineer",
+      "zhTW": "械",
+      "page": "統兵評價",
+      "request": "dc-61-command-rating.json",
+      "hardcoded_at": "CommandRatingPanel.ts:35"
+    },
+    {
+      "key": "ui.command_rating.chip",
+      "zhTW": "統{0} {1}",
+      "page": "統兵評價",
+      "request": "dc-61-command-rating.json",
+      "hardcoded_at": "CommandRatingPanel.ts:90"
+    },
+    {
+      "key": "ui.command_rating.reason.*（23 個，動態）",
+      "zhTW": "如「{0}適性極佳」「武力出眾」",
+      "page": "統兵評價",
+      "request": "dc-61-command-rating.json",
+      "hardcoded_at": "CommandRatingPanel.ts:40-48（COMMAND_REASON_ZH）、:95"
+    },
+    {
+      "key": "ui.command_rating.enemy_unknown",
+      "zhTW": "統兵 ？",
+      "page": "統兵評價",
+      "request": "dc-61-command-rating.json",
+      "hardcoded_at": "CommandRatingPanel.ts:99"
+    },
+    {
+      "key": "ui.command_rating.why",
+      "zhTW": "為什麼是這個評價（{0}）",
+      "page": "統兵評價",
+      "request": "dc-61-command-rating.json",
+      "hardcoded_at": "CommandRatingPanel.ts:163"
+    },
+    {
+      "key": "ui.command_rating.even",
+      "zhTW": "沒有特別加分或扣分",
+      "page": "統兵評價",
+      "request": "dc-61-command-rating.json",
+      "hardcoded_at": "CommandRatingPanel.ts:165"
+    },
+    {
+      "key": "ui.command_rating.with_tally",
+      "zhTW": "搭配虎符：{0}",
+      "page": "統兵評價",
+      "request": "dc-61-command-rating.json",
+      "hardcoded_at": "CommandRatingPanel.ts:167"
+    },
+    {
+      "key": "ui.command_rating.no_tally",
+      "zhTW": "卡組沒有這個兵種的虎符",
+      "page": "統兵評價",
+      "request": "dc-61-command-rating.json",
+      "hardcoded_at": "CommandRatingPanel.ts:168"
+    },
+    {
+      "key": "ui.command_rating.title",
+      "zhTW": "{0}的統兵評價",
+      "page": "統兵評價",
+      "request": "dc-61-command-rating.json",
+      "hardcoded_at": "CommandRatingPanel.ts:187"
+    },
+    {
+      "key": "ui.city_tribute_table.flat",
+      "zhTW": "持平",
+      "page": "城池收益總表",
+      "request": "1228-c-city-tribute-table.json",
+      "hardcoded_at": "CityTributePage.ts:116"
+    },
+    {
+      "key": "ui.city_tribute_table.col_city",
+      "zhTW": "城",
+      "page": "城池收益總表",
+      "request": "1228-c-city-tribute-table.json",
+      "hardcoded_at": "CityTributePage.ts:118"
+    },
+    {
+      "key": "ui.city_tribute_table.col_gold",
+      "zhTW": "黃金",
+      "page": "城池收益總表",
+      "request": "1228-c-city-tribute-table.json",
+      "hardcoded_at": "CityTributePage.ts:119"
+    },
+    {
+      "key": "ui.city_tribute_table.col_grain",
+      "zhTW": "軍糧",
+      "page": "城池收益總表",
+      "request": "1228-c-city-tribute-table.json",
+      "hardcoded_at": "CityTributePage.ts:120"
+    },
+    {
+      "key": "ui.city_tribute_table.col_soldiers",
+      "zhTW": "可招兵（僅供參考）",
+      "page": "城池收益總表",
+      "request": "1228-c-city-tribute-table.json",
+      "hardcoded_at": "CityTributePage.ts:121"
+    },
+    {
+      "key": "ui.city_tribute_table.total",
+      "zhTW": "合計",
+      "page": "城池收益總表",
+      "request": "1228-c-city-tribute-table.json",
+      "hardcoded_at": "CityTributePage.ts:122"
+    },
+    {
+      "key": "ui.city_tribute_table.empty",
+      "zhTW": "本季沒有城上繳",
+      "page": "城池收益總表",
+      "request": "1228-c-city-tribute-table.json",
+      "hardcoded_at": "CityTributePage.ts:123"
+    },
+    {
+      "key": "ui.city_tribute_table.title",
+      "zhTW": "各城收益總表",
+      "page": "城池收益總表",
+      "request": "1228-c-city-tribute-table.json",
+      "hardcoded_at": "CityTributePage.ts:288"
+    },
+    {
+      "key": "ui.city_tribute_table.lost",
+      "zhTW": "上季有 {0} 座城本季已失守，不列入本表（上季合計仍含它們）",
+      "page": "城池收益總表",
+      "request": "1228-c-city-tribute-table.json",
+      "hardcoded_at": "CityTributeTableModel.ts:119"
+    },
+    {
+      "key": "ui.city_tribute_table.auto_appoint",
+      "zhTW": "全部自動任命",
+      "page": "城池收益總表",
+      "request": "PROG-1911-auto-appoint.json",
+      "hardcoded_at": "CityTributePage.ts:271"
+    },
+    {
+      "key": "ui.city_tribute_table.auto_appoint.done",
+      "zhTW": "全部自動任命完成：新任命 {0} 個官職",
+      "page": "城池收益總表",
+      "request": "PROG-1911-auto-appoint.json",
+      "hardcoded_at": "CityTributePage.ts:279"
+    },
+    {
+      "key": "ui.city_tribute_table.auto_appoint.none",
+      "zhTW": "沒有可以任命的空缺官職",
+      "page": "城池收益總表",
+      "request": "PROG-1911-auto-appoint.json",
+      "hardcoded_at": "CityTributePage.ts:280"
+    },
+    {
+      "key": "ui.city_upgrade.confirm_title",
+      "zhTW": "確認升級",
+      "page": "升級確認框",
+      "request": "PROG-1449b-upgrade-confirm.json",
+      "hardcoded_at": "CityTributePage.ts:90"
+    },
+    {
+      "key": "ui.city_upgrade.done_posts",
+      "zhTW": "{0}升為{1}，官職格開到 {2} 格",
+      "page": "升級",
+      "request": "PROG-city-upgrade-gains.json",
+      "hardcoded_at": "CityTributePage.ts:156"
+    },
+    {
+      "key": "ui.city_upgrade.ready_card",
+      "zhTW": "未確認（原文待查，請對照升級小卡程式）",
+      "page": "升級小卡",
+      "request": "未確認是否已申請",
+      "hardcoded_at": "缺（en 露出中文「Anding可以升成中城了」）"
+    },
+    {
+      "key": "ui.governor.ux.yes",
+      "zhTW": "升級",
+      "page": "升級小卡按鈕",
+      "request": "已有 4 語；另申請 PROG-2-12409.json",
+      "hardcoded_at": "CityTributePage.ts:205"
+    },
+    {
+      "key": "ui.city_upgrade.gap_max",
+      "zhTW": "已是都城，沒有下一級",
+      "page": "升級",
+      "request": "PROG-1449-upgrade-hint.json",
+      "hardcoded_at": "CityTributeTableModel.ts:454"
+    },
+    {
+      "key": "ui.city_upgrade.gap",
+      "zhTW": "離下一級：經驗差 {0}、產業差 {1}",
+      "page": "升級",
+      "request": "PROG-1449-upgrade-hint.json",
+      "hardcoded_at": "CityTributeTableModel.ts:456"
+    },
+    {
+      "key": "ui.city_upgrade.gap_item",
+      "zhTW": "{0} 差 {1}",
+      "page": "升級",
+      "request": "PROG-1449b-upgrade-confirm.json",
+      "hardcoded_at": "CityTributeTableModel.ts:457"
+    },
+    {
+      "key": "ui.city_upgrade.gap_steps",
+      "zhTW": "離下一級：{0}",
+      "page": "升級",
+      "request": "PROG-1449b-upgrade-confirm.json",
+      "hardcoded_at": "CityTributeTableModel.ts:458"
+    },
+    {
+      "key": "ui.city_upgrade.cond_met",
+      "zhTW": "{0}：現有 {1}／需 {2}（達標）",
+      "page": "升級",
+      "request": "PROG-1449-upgrade-hint.json",
+      "hardcoded_at": "CityTributeTableModel.ts:466"
+    },
+    {
+      "key": "ui.city_upgrade.cond_gap",
+      "zhTW": "{0}：現有 {1}／需 {2}（差 {3}）",
+      "page": "升級",
+      "request": "PROG-1449-upgrade-hint.json",
+      "hardcoded_at": "CityTributeTableModel.ts:467"
+    },
+    {
+      "key": "ui.city_upgrade.gain_posts",
+      "zhTW": "升級得到：官職格 {0}→{1}",
+      "page": "升級",
+      "request": "PROG-city-upgrade-gains.json",
+      "hardcoded_at": "CityTributeTableModel.ts:477"
+    },
+    {
+      "key": "ui.city_upgrade.gain_title",
+      "zhTW": "稱號：{0}→{1}",
+      "page": "升級",
+      "request": "PROG-city-upgrade-gains.json",
+      "hardcoded_at": "CityTributeTableModel.ts:478"
+    },
+    {
+      "key": "ui.city_upgrade.gain_note",
+      "zhTW": "人口、金糧不會馬上變多",
+      "page": "升級",
+      "request": "PROG-city-upgrade-gains.json",
+      "hardcoded_at": "CityTributeTableModel.ts:479"
+    },
+    {
+      "key": "ui.city_upgrade.confirm_type",
+      "zhTW": "升為{0}，類型選「{1}」之後不能再改，確定升級？",
+      "page": "升級確認框",
+      "request": "PROG-1449b-upgrade-confirm.json",
+      "hardcoded_at": "CityTributeTableModel.ts:488"
+    },
+    {
+      "key": "ui.city_upgrade.confirm_plain",
+      "zhTW": "升為{0}，確定升級？",
+      "page": "升級確認框",
+      "request": "PROG-1449b-upgrade-confirm.json",
+      "hardcoded_at": "CityTributeTableModel.ts:489"
+    },
+    {
+      "key": "ui.city_upgrade.pick_type",
+      "zhTW": "選擇大城類型",
+      "page": "升級",
+      "request": "PROG-1449-upgrade-hint.json",
+      "hardcoded_at": "CityTributeTableModel.ts:518"
+    },
+    {
+      "key": "ui.marriage.notice.accept",
+      "zhTW": "{0} 入我門下，收下聘禮黃金 {1}。",
+      "page": "提親",
+      "request": "PROG-hardcoded-marriage-1230a.json",
+      "hardcoded_at": "MarriageProposalPopupController.ts:73"
+    },
+    {
+      "key": "ui.marriage.notice.decline",
+      "zhTW": "已婉拒{0}氏的提親。",
+      "page": "提親",
+      "request": "PROG-hardcoded-marriage-1230a.json",
+      "hardcoded_at": "MarriageProposalPopupController.ts:74"
+    },
+    {
+      "key": "ui.marriage.spouse_full",
+      "zhTW": "配偶名額已滿，只能婉拒。",
+      "page": "提親",
+      "request": "已有 4 語；另申請 marriage-keep-1226.json",
+      "hardcoded_at": "MarriageProposalPopupController.ts:112"
+    },
+    {
+      "key": "ui.marriage.household_minor",
+      "zhTW": "當家未滿 18 歲，還不能談婚事。",
+      "page": "提親",
+      "request": "已有 4 語；另申請 PROG-adult-household-1228b.json",
+      "hardcoded_at": "MarriageProposalPopupController.ts:111（HOUSEHOLD_MINOR_KEY，AdultGate.ts:26）"
+    },
+    {
+      "key": "ui.marriage.mp.title",
+      "zhTW": "名門求親",
+      "page": "提親",
+      "request": "PROG-1230a（1230a）",
+      "hardcoded_at": "MarriageProposalPopupController.ts:118"
+    },
+    {
+      "key": "ui.marriage.mp.later",
+      "zhTW": "稍後",
+      "page": "提親",
+      "request": "1230a",
+      "hardcoded_at": "MarriageProposalPopupController.ts:119"
+    },
+    {
+      "key": "ui.marriage.mp.empty",
+      "zhTW": "目前沒有上門提親的名門。",
+      "page": "提親",
+      "request": "1230a",
+      "hardcoded_at": "MarriageProposalPopupController.ts:120"
+    },
+    {
+      "key": "ui.marriage.mp.accept",
+      "zhTW": "應允",
+      "page": "提親",
+      "request": "1230a",
+      "hardcoded_at": "MarriageProposalPopupController.ts:125"
+    },
+    {
+      "key": "ui.marriage.mp.decline",
+      "zhTW": "婉拒",
+      "page": "提親",
+      "request": "1230a",
+      "hardcoded_at": "MarriageProposalPopupController.ts:126"
+    },
+    {
+      "key": "ui.marriage.mp.probe_route",
+      "zhTW": "細查維度：{0}",
+      "page": "提親",
+      "request": "1230a",
+      "hardcoded_at": "MarriageProposalPopupController.ts:127"
+    },
+    {
+      "key": "ui.marriage.mp.probed",
+      "zhTW": "已細查",
+      "page": "提親",
+      "request": "1230a",
+      "hardcoded_at": "MarriageProposalPopupController.ts:128"
+    },
+    {
+      "key": "ui.marriage.mp.probe",
+      "zhTW": "細查（{0} 券）",
+      "page": "提親",
+      "request": "1230a",
+      "hardcoded_at": "MarriageProposalPopupController.ts:128"
+    },
+    {
+      "key": "ui.marriage.mp.stat_tail",
+      "zhTW": "｜求籤令 ×{0}",
+      "page": "提親",
+      "request": "1230a",
+      "hardcoded_at": "MarriageProposalPopupController.ts:129"
+    },
+    {
+      "key": "ui.rumor.line",
+      "zhTW": "鄉評風聞：{0}｜顯著家風：{1}",
+      "page": "提親（本輪已自行申請，見下）",
+      "request": "marriage-rumor-keys-r44.json（本輪）",
+      "hardcoded_at": "MatchRumor.ts:73（後備，已改參數）"
+    },
+    {
+      "key": "ui.rumor.route_all",
+      "zhTW": "不限",
+      "page": "提親（本輪已自行申請）",
+      "request": "marriage-rumor-keys-r44.json（本輪）",
+      "hardcoded_at": "MatchRumor.ts:88、:90（後備）"
+    },
+    {
+      "key": "ui.rumor.route_total",
+      "zhTW": "全才",
+      "page": "提親（本輪已自行申請）",
+      "request": "marriage-rumor-keys-r44.json（本輪）",
+      "hardcoded_at": "MatchRumor.ts:89（後備）"
+    },
+    {
+      "key": "ui.probe.stat_unprobed",
+      "zhTW": "未查",
+      "page": "提親（本輪已自行申請）",
+      "request": "marriage-rumor-keys-r44.json（本輪）",
+      "hardcoded_at": "PedigreeProbe.ts:84（後備）"
+    },
+    {
+      "key": "ui.probe.stat_box",
+      "zhTW": "細箱：",
+      "page": "提親（本輪已自行申請）",
+      "request": "marriage-rumor-keys-r44.json（本輪）",
+      "hardcoded_at": "PedigreeProbe.ts:85（後備）"
+    }
+  ],
+  "not_covered": [
+    "RivalBoard ui.rival.ux.block.*",
+    "ui.domestic.res.*",
+    "CommandRatingPanel sortie.deck.troop.*",
+    "MarriageProposal.ts 內的 marriage 函式鍵",
+    "BondingSetupController 仍用缺省的 statProbeLine／matchRumorLine／rumorRouteName（未傳翻譯參數，繁中原文）"
+  ],
+  "hardcoded_not_keyed": [
+    "PedigreeProbe.ts:84-85、MatchRumor.ts:73、:88-90 的預設值仍是寫死中文，僅提親頁傳入翻譯參數"
+  ]
+}
