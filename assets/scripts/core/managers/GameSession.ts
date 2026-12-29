@@ -58,6 +58,7 @@ import { battleResumeEnabled } from '../config/BattleResumeSwitch';
 import { resumeBackgroundSave } from '../services/SaveGuard';
 import { settlePendingSupportExchange } from '../gacha/SupportExchange';
 import { InFlightLock } from '../systems/InFlightLock';
+import { isAtLeast } from '../../shared/rules/AgeGate';
 import { HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_UNSET_KEY, HOUSEHOLD_UNSET_TEXT, isAdultAge, setActualAgeSource, setHouseholdAdultSource, WINE_GIFT_TAG } from '../systems/AdultGate';
 import { setFirstYearLineSkipSource } from '../systems/FirstYearLineSkip';
 import { setFirstYearSaveSource } from '../systems/FirstYearText';
@@ -2934,7 +2935,7 @@ export class GameSession implements AcademyRecordPort {
             adults: () => {
                 const nurturing = this._nurturingIds();
                 return this._rosterRead()
-                    .filter((g) => (g.age ?? minAge) >= minAge && !this.isLivingInstructor(g.id) && checkDeployable(g, { nurturingIds: nurturing }).eligible)
+                    .filter((g) => isAtLeast(g.age, minAge) && !this.isLivingInstructor(g.id) && checkDeployable(g, { nurturingIds: nurturing }).eligible)
                     .map((g) => {
                         const raw = percentView(g) as unknown as Record<string, unknown>;
                         const stats: Record<string, number> = {};
