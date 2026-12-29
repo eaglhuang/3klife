@@ -1,0 +1,1450 @@
+{
+  "version": "1.0",
+  "generated_at": "2026-12-29",
+  "author": "Antigravity",
+  "description": "人物頁左側直書「稱號＋姓名」與氣勢台詞第二批（前三年最常遇到 60 位 × 3 句＝180 句，每句≤16字，附史書原話或自擬標註）",
+  "total_generals": 60,
+  "total_lines": 180,
+  "generals": [
+    {
+      "id": "zhangjiao",
+      "faction": "群",
+      "name": "張角",
+      "title": "天公將軍",
+      "title_source": "《後漢書·皇甫嵩傳》",
+      "lines": [
+        {
+          "text": "蒼天已死，黃天當立！",
+          "origin_type": "史書原話",
+          "source": "《後漢書》黃巾口號"
+        },
+        {
+          "text": "歲在甲子，天下大吉。",
+          "origin_type": "史書原話",
+          "source": "《後漢書》"
+        },
+        {
+          "text": "符水濟世，萬民同起！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "zhangbao",
+      "faction": "群",
+      "name": "張寶",
+      "title": "地公將軍",
+      "title_source": "《後漢書·皇甫嵩傳》",
+      "lines": [
+        {
+          "text": "地公在此，官軍休想前進一步！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "黃旗蔽日，正是改朝換代時。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "大兄所指，便是我劍鋒所向。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "zhangliang",
+      "faction": "群",
+      "name": "張梁",
+      "title": "人公將軍",
+      "title_source": "《後漢書·皇甫嵩傳》",
+      "lines": [
+        {
+          "text": "廣宗城下，與官軍決一死戰！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "百姓活不下去了，唯有揭竿！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "人公揮戈，萬眾齊心！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "dongzhuo",
+      "faction": "群",
+      "name": "董卓",
+      "title": "西涼魔王",
+      "title_source": "擬（亂漢太師）",
+      "lines": [
+        {
+          "text": "順我者昌，逆我者亡！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "洛陽城裡，誰敢不聽太師令！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "西涼兵馬在手，天下誰奈我何！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "huaxiong",
+      "faction": "群",
+      "name": "華雄",
+      "title": "汜水猛將",
+      "title_source": "擬（鎮守汜水關）",
+      "lines": [
+        {
+          "text": "汜水關前，誰敢來送死！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "關東諸侯，不過一群土雞瓦犬！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "大刀所過，不留活口！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "liru",
+      "faction": "群",
+      "name": "李儒",
+      "title": "毒士",
+      "title_source": "民間通稱",
+      "lines": [
+        {
+          "text": "非常之時，當行非常之計。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "仁慈誤事，斬草必除根。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "這步險棋，你可敢接？",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "jiaxu",
+      "faction": "群",
+      "name": "賈詡",
+      "title": "亂武毒士",
+      "title_source": "擬（《三國志》算無遺策）",
+      "lines": [
+        {
+          "text": "謀定而後動，絕不自陷危地。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "天下紛亂，先求自保再圖勝。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "此計一出，敵軍必自相傾軋。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "diaochan",
+      "faction": "群",
+      "name": "貂蟬",
+      "title": "閉月紅顏",
+      "title_source": "民間四大美女通稱",
+      "lines": [
+        {
+          "text": "小女子雖弱，亦有報恩之心。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "月下焚香，但願蒼生少些戰火。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "一曲琵琶，可解千軍殺氣。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "chengong",
+      "faction": "群",
+      "name": "陳宮",
+      "title": "剛直謀主",
+      "title_source": "擬",
+      "lines": [
+        {
+          "text": "請出就戮，以明軍法！",
+          "origin_type": "史書原話",
+          "source": "《三國志·呂布傳》裴注"
+        },
+        {
+          "text": "忠言逆耳，公可願細聽？",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "寧可玉碎，不事殘暴之主。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "gaoshun",
+      "faction": "群",
+      "name": "高順",
+      "title": "陷陣統帥",
+      "title_source": "《三國志·呂布傳》陷陣營",
+      "lines": [
+        {
+          "text": "陷陣之志，有死無生！",
+          "origin_type": "自擬",
+          "source": "自擬（依陷陣營史事）"
+        },
+        {
+          "text": "軍令如山，七百精銳足破萬軍。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "不飲酒、不受饋，唯知死戰。",
+          "origin_type": "自擬",
+          "source": "自擬（依《英雄記》）"
+        }
+      ]
+    },
+    {
+      "id": "zhangxiu",
+      "faction": "群",
+      "name": "張繡",
+      "title": "北地槍王",
+      "title_source": "民間與評書通稱",
+      "lines": [
+        {
+          "text": "宛城夜襲，教天下知我槍威！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "西涼槍法，豈容他人輕侮！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "大丈夫審時度勢，方能存身。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "yuanshao",
+      "faction": "群",
+      "name": "袁紹",
+      "title": "四世三公",
+      "title_source": "《三國志·袁紹傳》",
+      "lines": [
+        {
+          "text": "四世三公之威，天下莫不仰望。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "河北精兵十萬，何懼曹阿瞞！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "名門正統，自當為諸侯盟主。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "yanliang",
+      "faction": "群",
+      "name": "顏良",
+      "title": "河北上將",
+      "title_source": "擬（袁紹大將）",
+      "lines": [
+        {
+          "text": "河北顏良在此，誰敢出陣！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "大刀橫掃，三合之內定勝負！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "受袁公厚恩，定為先鋒破陣！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "wenchou",
+      "faction": "群",
+      "name": "文醜",
+      "title": "冀州驍將",
+      "title_source": "擬（袁紹大將）",
+      "lines": [
+        {
+          "text": "角弓良馬，陣前取爾首級！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "敢傷我弟兄，今日血債血償！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "河北男兒，從不畏戰！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "tianfeng",
+      "faction": "群",
+      "name": "田豐",
+      "title": "剛烈直臣",
+      "title_source": "擬（《三國志》剛而犯上）",
+      "lines": [
+        {
+          "text": "良藥苦口，主公切莫輕進！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "大丈夫既為謀臣，豈可阿諛！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "持久耗敵，方是萬全之策。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "jushou",
+      "faction": "群",
+      "name": "沮授",
+      "title": "冀州謀主",
+      "title_source": "擬",
+      "lines": [
+        {
+          "text": "挾天子而令諸侯，此乃上策。",
+          "origin_type": "史書原話",
+          "source": "《三國志·袁紹傳》意旨"
+        },
+        {
+          "text": "進退有度，切忌驕兵輕敵。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "身陷敵營，志猶在河北。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "yuanshu",
+      "faction": "群",
+      "name": "袁術",
+      "title": "仲氏偽帝",
+      "title_source": "擬（壽春稱帝）",
+      "lines": [
+        {
+          "text": "傳國玉璽在手，天命歸於袁氏！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "淮南富庶，何必屈居人下！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "朕乃名門嫡出，天下皆當臣服！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "jiling",
+      "faction": "群",
+      "name": "紀靈",
+      "title": "三尖猛將",
+      "title_source": "擬（善使三尖兩刃刀）",
+      "lines": [
+        {
+          "text": "五十斤大刀，專破敵軍先鋒！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "淮南大軍壓境，還不速降！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "主公有令，今日必取此城！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "gongsunzan",
+      "faction": "群",
+      "name": "公孫瓚",
+      "title": "白馬將軍",
+      "title_source": "《三國志·公孫瓚傳》白馬義從",
+      "lines": [
+        {
+          "text": "義之所至，生死相隨！",
+          "origin_type": "自擬",
+          "source": "自擬（白馬義從）"
+        },
+        {
+          "text": "白馬義從出動，胡虜皆膽寒！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "幽州邊境，寸土不讓！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "liubiao",
+      "faction": "群",
+      "name": "劉表",
+      "title": "荊州牧",
+      "title_source": "《三國志·劉表傳》",
+      "lines": [
+        {
+          "text": "單騎入荊州，以德服人。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "亂世之中，保境安民為上。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "興學重文，荊襄自成樂土。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "xiahouyuan",
+      "faction": "魏",
+      "name": "夏侯淵",
+      "title": "虎步關右",
+      "title_source": "《三國志·夏侯淵傳》",
+      "lines": [
+        {
+          "text": "三日五百，六日一千！",
+          "origin_type": "史書原話",
+          "source": "《三國志·夏侯淵傳》軍中語"
+        },
+        {
+          "text": "兵貴神速，不給敵軍喘息！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "關右之地，由我速戰平定！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "caoren",
+      "faction": "魏",
+      "name": "曹仁",
+      "title": "樊城鐵壁",
+      "title_source": "擬（堅守樊城）",
+      "lines": [
+        {
+          "text": "城在人在，寸步不退！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "奉法守令，軍紀勝過千軍。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "破圍救友，豈顧自身安危！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "caohong",
+      "faction": "魏",
+      "name": "曹洪",
+      "title": "驃騎悍將",
+      "title_source": "《三國志·曹洪傳》官職",
+      "lines": [
+        {
+          "text": "天下可無洪，不可無君！",
+          "origin_type": "史書原話",
+          "source": "《三國志·曹洪傳》滎陽讓馬"
+        },
+        {
+          "text": "死守潼關十日，絕不失職！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "誰敢動主公，先過我這關！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "caopi",
+      "faction": "魏",
+      "name": "曹丕",
+      "title": "魏文帝",
+      "title_source": "《三國志·文帝紀》",
+      "lines": [
+        {
+          "text": "文章經國之大業，不朽之盛事。",
+          "origin_type": "史書原話",
+          "source": "曹丕《典論·論文》"
+        },
+        {
+          "text": "帝王心術，豈容感情用事。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "受禪稱帝，自此開大魏新章。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "caozhi",
+      "faction": "魏",
+      "name": "曹植",
+      "title": "七步才子",
+      "title_source": "《世說新語》與民間通稱",
+      "lines": [
+        {
+          "text": "本是同根生，相煎何太急。",
+          "origin_type": "史書原話",
+          "source": "曹植《七步詩》"
+        },
+        {
+          "text": "才高八斗，願以詩文傳千古。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "捐軀赴國難，視死忽如歸。",
+          "origin_type": "史書原話",
+          "source": "曹植《白馬篇》"
+        }
+      ]
+    },
+    {
+      "id": "xuhuang",
+      "faction": "魏",
+      "name": "徐晃",
+      "title": "亞夫之風",
+      "title_source": "《三國志·徐晃傳》曹操評語",
+      "lines": [
+        {
+          "text": "治軍嚴整，不貪虛名財貨。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "長驅直入，今日必解樊城之圍！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "大斧所向，敵陣自潰！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "zhanghe",
+      "faction": "魏",
+      "name": "張郃",
+      "title": "巧變名將",
+      "title_source": "《三國志·張郃傳》識變數",
+      "lines": [
+        {
+          "text": "用兵之道，貴在因勢巧變。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "街亭斷水，蜀軍不戰自亂。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "進退有據，方為百戰良將。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "yujin",
+      "faction": "魏",
+      "name": "于禁",
+      "title": "毅重嚴將",
+      "title_source": "《三國志·于禁傳》毅重",
+      "lines": [
+        {
+          "text": "軍法無情，違令者斬！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "臨危不亂，先築營壘再迎敵。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "鐵律治軍，方能百戰不殆。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "yuejin",
+      "faction": "魏",
+      "name": "樂進",
+      "title": "每戰先登",
+      "title_source": "《三國志·樂進傳》原文",
+      "lines": [
+        {
+          "text": "身形雖小，破城必我先登！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "雲梯已架，隨我殺上城頭！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "驍果敢戰，從不居於人後！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "lidian",
+      "faction": "魏",
+      "name": "李典",
+      "title": "儒雅良將",
+      "title_source": "《三國志·李典傳》好學貴儒雅",
+      "lines": [
+        {
+          "text": "此國家大事，豈以私憾忘公義！",
+          "origin_type": "史書原話",
+          "source": "《三國志·李典傳》合肥語"
+        },
+        {
+          "text": "讀書明理，更知進退之道。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "慎防埋伏，不可輕進深林。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "chengyu",
+      "faction": "魏",
+      "name": "程昱",
+      "title": "膽略謀臣",
+      "title_source": "《三國志·程昱傳》剛戾有膽",
+      "lines": [
+        {
+          "text": "守住三城，便守住大魏根基。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "十面埋伏，教敵軍無路可逃。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "臨大難不懼，方為謀士本色。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "xizhicai",
+      "faction": "魏",
+      "name": "戲志才",
+      "title": "穎川奇士",
+      "title_source": "《三國志·荀彧傳》負俗之譏",
+      "lines": [
+        {
+          "text": "奇策藏於胸，何須拘泥俗禮。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "趁敵未備，一計可定大局。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "身雖多病，智謀未嘗減半分。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "manchong",
+      "faction": "魏",
+      "name": "滿寵",
+      "title": "執法鐵面",
+      "title_source": "《三國志·滿寵傳》守法嚴明",
+      "lines": [
+        {
+          "text": "法度之前，權貴亦不寬貸！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "沉白馬以誓，與樊城共存亡！",
+          "origin_type": "史書原話",
+          "source": "《三國志·滿寵傳》意旨"
+        },
+        {
+          "text": "守土安民，全憑律法嚴明。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "caiwenji",
+      "faction": "魏",
+      "name": "蔡文姬",
+      "title": "胡笳才女",
+      "title_source": "《後漢書》胡笳十八拍",
+      "lines": [
+        {
+          "text": "弦音寄懷，願世間再無離亂。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "家藏四百卷，皆記於我心中。",
+          "origin_type": "自擬",
+          "source": "自擬（依《後漢書》史事）"
+        },
+        {
+          "text": "胡笳聲遠，唯盼故土安寧。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "xushu",
+      "faction": "蜀",
+      "name": "徐庶",
+      "title": "身曹心漢",
+      "title_source": "《三國演義》民間通稱",
+      "lines": [
+        {
+          "text": "身在曹營，終身不設一謀。",
+          "origin_type": "演義原話",
+          "source": "《三國演義》意旨"
+        },
+        {
+          "text": "昔日擊劍任俠，今願佐明主。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "八門金鎖，一眼便見生門。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "fazheng",
+      "faction": "蜀",
+      "name": "法正",
+      "title": "蜀漢奇謀",
+      "title_source": "《三國志·法正傳》奇畫策算",
+      "lines": [
+        {
+          "text": "一飯之德必償，睚眥之怨必報。",
+          "origin_type": "史書原話",
+          "source": "《三國志·法正傳》史評自述化"
+        },
+        {
+          "text": "定軍山一戰，正是取漢中之機！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "兵行險著，往往一擊定乾坤。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "weiyan",
+      "faction": "蜀",
+      "name": "魏延",
+      "title": "子午奇將",
+      "title_source": "擬（子午谷奇謀）",
+      "lines": [
+        {
+          "text": "給我精兵五千，直取長安！",
+          "origin_type": "史書原話",
+          "source": "《三國志·魏延傳》子午谷策"
+        },
+        {
+          "text": "鎮守漢中十載，何曾失寸土！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "重刃在手，只求獨當一面！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "guanping",
+      "faction": "蜀",
+      "name": "關平",
+      "title": "忠孝少將",
+      "title_source": "擬",
+      "lines": [
+        {
+          "text": "隨父征戰四方，絕不墮家聲！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "前鋒交給我，請父親放心。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "大刀所指，必破敵軍陣腳！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "zhoucang",
+      "faction": "蜀",
+      "name": "周倉",
+      "title": "鐵腳猛將",
+      "title_source": "《三國演義》日行千里",
+      "lines": [
+        {
+          "text": "扛著青龍刀，日行千里不喘氣！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "水裡來火裡去，誓死追隨關公！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "別看我粗魯，力氣可大著呢！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "liaohua",
+      "faction": "蜀",
+      "name": "廖化",
+      "title": "蜀漢老鋒",
+      "title_source": "民間通稱（蜀中大將）",
+      "lines": [
+        {
+          "text": "從黃巾戰到北伐，老夫仍在！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "先鋒之職，我廖化當仁不讓！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "一腔熱血，至老未曾冷過。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "maliang",
+      "faction": "蜀",
+      "name": "馬良",
+      "title": "白眉賢士",
+      "title_source": "《三國志·馬良傳》馬氏五常",
+      "lines": [
+        {
+          "text": "出使東吳，自當不辱使命。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "以誠待人，方能化解兩國干戈。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "清白處世，不負白眉之名。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "masu",
+      "faction": "蜀",
+      "name": "馬謖",
+      "title": "攻心策士",
+      "title_source": "《三國志·馬謖傳》攻心為上",
+      "lines": [
+        {
+          "text": "用兵之道，攻心為上！",
+          "origin_type": "史書原話",
+          "source": "《三國志·馬謖傳》裴注"
+        },
+        {
+          "text": "兵法千卷，皆已爛熟於胸。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "置之死地而後生，豈無奇效？",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "mizhu",
+      "faction": "蜀",
+      "name": "糜竺",
+      "title": "傾家義商",
+      "title_source": "《三國志·糜竺傳》奴客萬人助備",
+      "lines": [
+        {
+          "text": "傾盡家財，只為助明主興漢！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "糧草銀錢我來籌，前線請安心。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "商道亦重信義，絕不背盟。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "sunqian",
+      "faction": "蜀",
+      "name": "孫乾",
+      "title": "雍容使臣",
+      "title_source": "《三國志·孫乾傳》",
+      "lines": [
+        {
+          "text": "南北奔走，只為促成同盟大業。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "三寸不爛之舌，亦可勝過萬軍。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "待人以禮，自然化敵為友。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "jianyong",
+      "faction": "蜀",
+      "name": "簡雍",
+      "title": "優游說客",
+      "title_source": "《三國志·簡雍傳》優游風議",
+      "lines": [
+        {
+          "text": "進城說降劉璋，交給我便是。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "一言點醒，何必大動干戈。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "隨性而為，心裡卻自有分寸。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "liushan",
+      "faction": "蜀",
+      "name": "劉禪",
+      "title": "安樂後主",
+      "title_source": "《三國志·後主傳》",
+      "lines": [
+        {
+          "text": "政由葛氏，祭則寡人。",
+          "origin_type": "史書原話",
+          "source": "《三國志·後主傳》史事化"
+        },
+        {
+          "text": "百姓能安居樂業，便是最好的。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "相父在，朕便可安心守成。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "guanyinping",
+      "faction": "蜀",
+      "name": "關銀屏",
+      "title": "虎女",
+      "title_source": "《三國志·關羽傳》虎女焉配犬子",
+      "lines": [
+        {
+          "text": "關家女兒，豈能只待在閨中！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "這柄青龍刀法，我也學了幾分！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "隨我上陣，別小看女子氣力！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "sunjian",
+      "faction": "吳",
+      "name": "孫堅",
+      "title": "江東猛虎",
+      "title_source": "《三國演義》民間通稱",
+      "lines": [
+        {
+          "text": "不斬董卓，無以見江東父老！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "猛虎下山，直破洛陽！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "赤幘迎風，誰敢擋我古錠刀！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "huanggai",
+      "faction": "吳",
+      "name": "黃蓋",
+      "title": "苦肉老將",
+      "title_source": "《三國演義》苦肉計",
+      "lines": [
+        {
+          "text": "受此百杖何妨，只求火燒赤壁！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "三朝老臣，誓死護江東！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "鐵鞭在手，老夫照樣衝鋒！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "chengpu",
+      "faction": "吳",
+      "name": "程普",
+      "title": "江東宿將",
+      "title_source": "《三國志·程普傳》最年長稱程公",
+      "lines": [
+        {
+          "text": "歷事三主，唯願江東長治久安。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "鐵脊蛇矛，伴我走過半生沙場。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "老將壓陣，軍心自穩。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "handang",
+      "faction": "吳",
+      "name": "韓當",
+      "title": "勤苦宿將",
+      "title_source": "《三國志·韓當傳》勤苦有功",
+      "lines": [
+        {
+          "text": "弓馬嫻熟，水陸皆可迎戰！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "不求虛名，只求戰功實打實。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "守好水寨，休讓敵船近岸！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "zhangzhao",
+      "faction": "吳",
+      "name": "張昭",
+      "title": "江東柱石",
+      "title_source": "《三國志·張昭傳》內事不決問張昭",
+      "lines": [
+        {
+          "text": "內政穩固，江東才有百年之基。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "老臣直言犯上，皆為社稷著想。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "禮法不可廢，治國當以穩為先。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "zhanghong",
+      "faction": "吳",
+      "name": "張紘",
+      "title": "二張名士",
+      "title_source": "《三國志·張紘傳》與張昭並稱二張",
+      "lines": [
+        {
+          "text": "文墨亦可安邦，不輸干戈。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "建業龍盤虎踞，實乃帝王之都。",
+          "origin_type": "自擬",
+          "source": "自擬（依建都建業策）"
+        },
+        {
+          "text": "筆下生風，胸中自有丘壑。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "zhugejin",
+      "faction": "吳",
+      "name": "諸葛瑾",
+      "title": "弘雅長史",
+      "title_source": "《三國志·諸葛瑾傳》弘緩雅量",
+      "lines": [
+        {
+          "text": "公私分明，絕不負主公信重。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "以和為貴，孫劉合則兩利。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "溫潤處世，自有化解之道。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "lingtong",
+      "faction": "吳",
+      "name": "凌統",
+      "title": "國士之風",
+      "title_source": "《三國志·凌統傳》親賢接士",
+      "lines": [
+        {
+          "text": "殺父之仇雖重，國事更在私怨前。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "逍遙津斷後，護主公渡橋！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "雙戟旋風，敵陣無人能近！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "xusheng",
+      "faction": "吳",
+      "name": "徐盛",
+      "title": "疑城名將",
+      "title_source": "《三國志·徐盛傳》疑城退曹丕",
+      "lines": [
+        {
+          "text": "長江岸邊築疑城，不戰退敵！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "江防有我在，北軍休想渡江！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "以智守江，勝過十萬大軍。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "dingfeng",
+      "faction": "吳",
+      "name": "丁奉",
+      "title": "雪中奮短兵",
+      "title_source": "《三國志·丁奉傳》東興之戰",
+      "lines": [
+        {
+          "text": "大雪紛飛，正宜短兵突襲！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "脫甲執刀，殺進敵營取首功！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "身經百戰，從未畏懼險地！",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "daqiao",
+      "faction": "吳",
+      "name": "大喬",
+      "title": "江東國色",
+      "title_source": "《三國志·周瑜傳》國色",
+      "lines": [
+        {
+          "text": "願得江東安穩，歲歲無戰事。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "外柔內剛，亦能撐起一方家業。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "清茶一盞，靜候歸人捷報。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "xiaoqiao",
+      "faction": "吳",
+      "name": "小喬",
+      "title": "皖城佳人",
+      "title_source": "《三國志·周瑜傳》皖城二喬",
+      "lines": [
+        {
+          "text": "琴聲清亮，能替將士解幾分憂。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "江東風光正好，別被戰雲遮了。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "笑看風浪，心裡自有一份從容。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    },
+    {
+      "id": "bulianshi",
+      "faction": "吳",
+      "name": "步練師",
+      "title": "無冕皇后",
+      "title_source": "《三國志·步夫人傳》追諡皇后",
+      "lines": [
+        {
+          "text": "溫厚待人，後宮和睦則國安。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "不爭虛名，唯願君臣同心。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        },
+        {
+          "text": "以德化人，勝過千言萬語。",
+          "origin_type": "自擬",
+          "source": "自擬"
+        }
+      ]
+    }
+  ]
+}
