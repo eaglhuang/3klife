@@ -1,0 +1,205 @@
+{
+  "source": "趙雲_戰場姿勢_v1.png",
+  "source_sha256": "f25e444983e78ce46dbcdd3f5284eea721bc44af7917de3e38e2feeff7f53d72",
+  "canvas": {
+    "width": 577,
+    "height": 1250
+  },
+  "origin": "top-left",
+  "scale": 1,
+  "draw_order": "back-to-front",
+  "pieces": [
+    {
+      "file": "pony.png",
+      "x": 10,
+      "y": 60,
+      "width": 557,
+      "height": 1185,
+      "visible_pixels": 143404,
+      "underlap_pixels": 7352,
+      "slot": "head / pony"
+    },
+    {
+      "file": "r_leg.png",
+      "x": 125,
+      "y": 909,
+      "width": 209,
+      "height": 341,
+      "visible_pixels": 32871,
+      "underlap_pixels": 2668,
+      "slot": "r_thigh (mesh)"
+    },
+    {
+      "file": "l_leg.png",
+      "x": 326,
+      "y": 905,
+      "width": 226,
+      "height": 345,
+      "visible_pixels": 31488,
+      "underlap_pixels": 3218,
+      "slot": "l_thigh (mesh)"
+    },
+    {
+      "file": "skirt.png",
+      "x": 148,
+      "y": 724,
+      "width": 357,
+      "height": 327,
+      "visible_pixels": 60246,
+      "underlap_pixels": 3056,
+      "slot": "skirt"
+    },
+    {
+      "file": "head.png",
+      "x": 183,
+      "y": 225,
+      "width": 381,
+      "height": 361,
+      "visible_pixels": 89472,
+      "underlap_pixels": 727,
+      "slot": "head"
+    },
+    {
+      "file": "torso.png",
+      "x": 241,
+      "y": 534,
+      "width": 229,
+      "height": 259,
+      "visible_pixels": 37343,
+      "underlap_pixels": 3154,
+      "slot": "torso"
+    },
+    {
+      "file": "r_upper.png",
+      "x": 121,
+      "y": 620,
+      "width": 135,
+      "height": 146,
+      "visible_pixels": 5808,
+      "underlap_pixels": 3913,
+      "slot": "r_upper"
+    },
+    {
+      "file": "l_upper.png",
+      "x": 429,
+      "y": 615,
+      "width": 98,
+      "height": 160,
+      "visible_pixels": 3961,
+      "underlap_pixels": 2830,
+      "slot": "l_upper"
+    },
+    {
+      "file": "r_hand.png",
+      "x": 93,
+      "y": 785,
+      "width": 81,
+      "height": 107,
+      "visible_pixels": 4628,
+      "underlap_pixels": 797,
+      "slot": "r_hand"
+    },
+    {
+      "file": "l_hand.png",
+      "x": 497,
+      "y": 796,
+      "width": 70,
+      "height": 99,
+      "visible_pixels": 3730,
+      "underlap_pixels": 342,
+      "slot": "l_upper"
+    },
+    {
+      "file": "r_bracer.png",
+      "x": 99,
+      "y": 709,
+      "width": 102,
+      "height": 123,
+      "visible_pixels": 6618,
+      "underlap_pixels": 0,
+      "slot": "r_bracer"
+    },
+    {
+      "file": "l_bracer.png",
+      "x": 473,
+      "y": 718,
+      "width": 87,
+      "height": 117,
+      "visible_pixels": 4452,
+      "underlap_pixels": 0,
+      "slot": "l_upper"
+    },
+    {
+      "file": "pauldron_r.png",
+      "x": 123,
+      "y": 525,
+      "width": 180,
+      "height": 160,
+      "visible_pixels": 15402,
+      "underlap_pixels": 0,
+      "slot": "pauldron_r"
+    },
+    {
+      "file": "pauldron_l.png",
+      "x": 398,
+      "y": 550,
+      "width": 112,
+      "height": 143,
+      "visible_pixels": 6442,
+      "underlap_pixels": 0,
+      "slot": "pauldron_l"
+    }
+  ],
+  "validation": {
+    "max_alpha_difference": 3,
+    "max_visible_rgb_difference": 3
+  },
+  "notes": [
+    "pony 含白披風，供既有 head slot 使用。",
+    "左右採角色視角，r 為畫面左。",
+    "關節下層延伸以鄰近像素補色，須由動畫組檢視旋轉效果。",
+    "張開手為原圖未提供的獨立補畫替換件；其餘來源件維持 1:1。",
+    "張開手為原圖未提供的獨立補畫替換件；其餘來源件維持 1:1。",
+    "張開手為原圖未提供的獨立補畫替換件；其餘來源件維持 1:1。"
+  ],
+  "alternates": [
+    {
+      "file": "替換/l_arm.png",
+      "x": 434,
+      "y": 620,
+      "width": 128,
+      "height": 270,
+      "replaces": [
+        "l_upper.png",
+        "l_bracer.png",
+        "l_hand.png"
+      ],
+      "slot": "l_upper (mesh)",
+      "origin": "source_1to1"
+    },
+    {
+      "file": "替換/r_open_hand.png",
+      "x": 61,
+      "y": 785,
+      "width": 109,
+      "height": 121,
+      "replaces": [
+        "r_hand.png"
+      ],
+      "slot": "r_hand",
+      "origin": "newly_painted_supplement"
+    },
+    {
+      "file": "替換/l_open_hand.png",
+      "x": 490,
+      "y": 796,
+      "width": 82,
+      "height": 91,
+      "replaces": [
+        "l_hand.png"
+      ],
+      "slot": "l_hand",
+      "origin": "newly_painted_supplement"
+    }
+  ]
+}
