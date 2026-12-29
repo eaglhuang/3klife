@@ -26,10 +26,10 @@ index 000000000..cf2b1f8c2
 +}
 diff --git a/assets/scripts/core/systems/YouthPortraitArt.ts b/assets/scripts/core/systems/YouthPortraitArt.ts
 new file mode 100644
-index 000000000..4030be7e6
+index 000000000..6def64c85
 --- /dev/null
 +++ b/assets/scripts/core/systems/YouthPortraitArt.ts
-@@ -0,0 +1,114 @@
+@@ -0,0 +1,127 @@
 +// issue 5478（方案甲）：開場「六位少年」頁不可用成年立繪，改用現成 Q 版頭像；沒有就用非成年的暫代像。
 +// 純邏輯，不依賴 cc（載圖由呼叫端注入 YouthArtSource）。圖路徑規則與 data/general-art-paths.json 一致。
 +
@@ -40,24 +40,23 @@ index 000000000..4030be7e6
 +export const YOUTH_FRAME_WIDTH = 280;
 +export const YOUTH_FRAME_HEIGHT = 380;
 +
-+const STAND_IN_PREFIX = 'sprites/ui_avatars/unknown_avatar_';
-+const STAND_IN_MALE = 'sprites/ui_avatars/unknown_avatar_m';
-+const STAND_IN_FEMALE = 'sprites/ui_avatars/unknown_avatar_f';
++import { fitTextToBox } from './EventModalQueue';
 +
 +/**
-+ * 每位的圖路徑鏈（依序嘗試，最後一個一定是非成年暫代像）。
++ * 每位的圖路徑鏈（只列非成年的 Q 版；空鏈 = 沒有可用 Q 版，呼叫端畫寫名字的暫代像）。
 + * - 趙雲、黃月英：現成 Q 版頭像（qhead）
 + * - 蔡琰：現成 Q 版全身（chibi，呼叫端要裁臉）
-+ * - 魯肅：qhead 是鬍鬚年長相，不用 → 暫代像
-+ * - 郭嘉、孫尚香：沒有 Q 版 → 暫代像（男、女各一）
++ * - 魯肅：qhead 是鬍鬚年長相，不用 → 空鏈
++ * - 郭嘉、孫尚香：沒有 Q 版 → 空鏈
++ * 不再用剪影暫代圖。
 + */
 +const CHAINS: Readonly<Record<string, readonly string[]>> = {
-+    'zhao-yun': ['sprites/generals/qhead/zhao_yun_qhead', STAND_IN_MALE],
-+    'huang-yue-ying': ['sprites/generals/qhead/huang_yue_ying_qhead', STAND_IN_FEMALE],
-+    'guo-jia': [STAND_IN_MALE],
-+    'cai-yan': ['sprites/generals/chibi/cai_yan_chibi', STAND_IN_FEMALE],
-+    'lu-su': [STAND_IN_MALE],
-+    'sun-shang-xiang': [STAND_IN_FEMALE],
++    'zhao-yun': ['sprites/generals/qhead/zhao_yun_qhead'],
++    'huang-yue-ying': ['sprites/generals/qhead/huang_yue_ying_qhead'],
++    'guo-jia': [],
++    'cai-yan': ['sprites/generals/chibi/cai_yan_chibi'],
++    'lu-su': [],
++    'sun-shang-xiang': [],
 +};
 +
 +/** 成年立繪／頭像／半身像／戰鬥圖的路徑特徵（少年頁一律不可取這些） */
@@ -75,21 +74,23 @@ index 000000000..4030be7e6
 +
 +/** 這條路徑是不是成年立繪／頭像類（少年頁禁用） */
 +export function isAdultArtPath(path: string): boolean {
-+    if (path.startsWith(STAND_IN_PREFIX)) return false; // 暫代像名字含 avatar，但不是成年圖
 +    return ADULT_PATTERN.test(path);
 +}
 +
 +/**
-+ * 取第一張存在的圖路徑。exists 由呼叫端供；全部失敗時回傳鏈尾的暫代像，
-+ * 不退回成年立繪。未列名的 id 回 null。
++ * 取第一張存在的 Q 版路徑。exists 由呼叫端供；全部失敗（或空鏈）回 null，
++ * 呼叫端改畫寫名字的暫代像。絕不退回成年立繪。
 + */
 +export function resolveYouthPortraitPath(id: string, exists: (path: string) => boolean): string | null {
-+    const chain = youthPortraitChain(id);
-+    if (chain.length === 0) return null;
-+    for (const path of chain) {
++    for (const path of youthPortraitChain(id)) {
 +        if (exists(path)) return path;
 +    }
-+    return chain[chain.length - 1];
++    return null;
++}
++
++/** 寫名字暫代像的字級：沿用 r62 季末事件的縮字規則（fitTextToBox），長名字縮到框寬內 */
++export function youthStandInFontPx(name: string, boxWidthPx: number, desiredPx: number): number {
++    return fitTextToBox(name, boxWidthPx, desiredPx).fontPx;
 +}
 +
 +/** Q 版全身（chibi）裁臉：上緣置中的正方形，邊長 = min(寬, 高×0.48)。不是 chibi 回 null。 */
@@ -126,7 +127,7 @@ index 000000000..4030be7e6
 +}
 +
 +/**
-+ * 依路徑鏈借一張少年圖。載到第一張就停；全部失敗回 null（鏈尾暫代像也載不到時）。
++ * 依路徑鏈借一張少年 Q 版圖。載到第一張就停；全部失敗回 null（呼叫端畫寫名字的暫代像）。
 + * 永不回成年圖：鏈裡本來就沒有成年路徑；未列名的 id 回 null。
 + */
 +export async function borrowYouthArt<F>(id: string, source: YouthArtSource<F>): Promise<BorrowedYouthArt<F> | null> {
@@ -144,26 +145,42 @@ index 000000000..4030be7e6
 +export function youthFrameFit(imageWidth: number, imageHeight: number): { width: number; height: number; x: number; y: number } {
 +    return fitContainToFrame(imageWidth, imageHeight, YOUTH_FRAME_WIDTH, YOUTH_FRAME_HEIGHT);
 +}
++
++/**
++ * 寫名字暫代像的名字：依序查各來源（roster、名將資料）；都沒有回空字串。
++ * 絕不回 id（內部代號不可印到畫面）；拿不到名字時只畫圓底。
++ */
++export function youthNameFrom(id: string, ...sources: ReadonlyArray<ReadonlyArray<{ readonly id: string; readonly name?: string }>>): string {
++    for (const list of sources) {
++        const hit = list.find((general) => general.id === id)?.name;
++        if (hit) return hit;
++    }
++    return '';
++}
 diff --git a/assets/scripts/ui/core/AvatarTalkBubble.ts b/assets/scripts/ui/core/AvatarTalkBubble.ts
-index 45ce826a0..a8c7d8aa2 100644
+index 45ce826a0..c7271d49b 100644
 --- a/assets/scripts/ui/core/AvatarTalkBubble.ts
 +++ b/assets/scripts/ui/core/AvatarTalkBubble.ts
-@@ -36,2 +36,4 @@ import { tryToddlerBarkTap } from '../fun/FunToddlerBarkView';
+@@ -36,2 +36,5 @@ import { tryToddlerBarkTap } from '../fun/FunToddlerBarkView';
  import { generalGenderOf, borrowAvatarTalkHead } from './GeneralAvatarLoader';
 +import { borrowYouthOpeningPortrait } from './YouthPortraitLoader';
++import { clearYouthStandIn, mountYouthStandIn, resolveYouthName } from './YouthStandIn';
 +import { avatarTalkHeadKey, loadAvatarTalkHead } from '../../core/systems/AvatarTalkHeadSource';
  import { avatarTalkFrameColor, avatarTalkHeadSize, avatarTalkLeadingPx } from '../../core/systems/AvatarTalkHead';
-@@ -59,3 +61,3 @@ const TEXT = new Color(250, 240, 214, 255);
+@@ -59,3 +62,3 @@ const TEXT = new Color(250, 240, 214, 255);
  /** 節點目前綁的武將；同一節點換人只改這裡 */
 -const _boundIds = new WeakMap<Node, string>();
 +const _boundIds = new WeakMap<Node, { id: string; youth: boolean }>();
  
-@@ -68,3 +70,3 @@ let _holdUntil = 0;
+@@ -68,5 +71,5 @@ let _holdUntil = 0;
  /** 目前這句泡泡的來源，版面變動（按鈕後來才顯示、頭像被收起）時用來重新擺位 */
 -let _current: { anchor: Node; text: string; anchorSig: string; generalId?: string } | null = null;
 +let _current: { anchor: Node; text: string; anchorSig: string; generalId?: string; headKey?: string } | null = null;
  /** 說話武將的小 Q 頭快取（id → 圖與框色）；frame 為 null 表示沒有任何可用頭像，泡泡不留頭像位 */
-@@ -146,2 +148,7 @@ function ensureProvider(): void {
+-interface HeadEntry { frame: SpriteFrame | null; color: Color; release?: () => void }
++interface HeadEntry { frame: SpriteFrame | null; color: Color; release?: () => void; /** 少年取不到 Q 版時畫寫名字的暫代像（issue 5478） */ standInName?: string }
+ const _headCache = new Map<string, HeadEntry>();
+@@ -146,2 +149,7 @@ function ensureProvider(): void {
  
 +/** 呼叫端明確帶入的頭像身分：youth 為 true 時小頭取少年圖（開場六位少年，issue 5478）；沒帶就是原本的成年頭像 */
 +export interface AvatarTalkBindOptions {
@@ -171,7 +188,7 @@ index 45ce826a0..a8c7d8aa2 100644
 +}
 +
  /**
-@@ -150,6 +157,7 @@ function ensureProvider(): void {
+@@ -150,6 +158,7 @@ function ensureProvider(): void {
   */
 -export function bindAvatarTalk(node: Node | null | undefined, generalId: string | null | undefined): void {
 +export function bindAvatarTalk(node: Node | null | undefined, generalId: string | null | undefined, opts: AvatarTalkBindOptions = {}): void {
@@ -181,38 +198,60 @@ index 45ce826a0..a8c7d8aa2 100644
 +    // 每次綁定都重寫身分旗標：換人或改綁成成年，不會沿用上一位的少年旗標
 +    _boundIds.set(node, { id: generalId, youth: opts.youth === true });
      if (!first) return;
-@@ -157,4 +165,4 @@ export function bindAvatarTalk(node: Node | null | undefined, generalId: string
+@@ -157,4 +166,4 @@ export function bindAvatarTalk(node: Node | null | undefined, generalId: string
      node.on(Node.EventType.TOUCH_END, () => {
 -        const id = _boundIds.get(node);
 -        if (id) showAvatarTalk(node, id);
 +        const bound = _boundIds.get(node);
 +        if (bound?.id) showAvatarTalk(node, bound.id, 'greet', { youth: bound.youth });
      });
-@@ -164,3 +172,3 @@ export function bindAvatarTalk(node: Node | null | undefined, generalId: string
+@@ -164,3 +173,3 @@ export function bindAvatarTalk(node: Node | null | undefined, generalId: string
  export function unbindAvatarTalk(node: Node | null | undefined): void {
 -    if (node && _boundIds.has(node)) _boundIds.set(node, '');
 +    if (node && _boundIds.has(node)) _boundIds.set(node, { id: '', youth: false });
  }
-@@ -168,3 +176,3 @@ export function unbindAvatarTalk(node: Node | null | undefined): void {
+@@ -168,3 +177,3 @@ export function unbindAvatarTalk(node: Node | null | undefined): void {
  /** 立即讓某位武將在頭像節點旁說一句（也供測試與其他入口呼叫）。回傳實際說的結果。 */
 -export function showAvatarTalk(anchor: Node, generalId: string, situation: AvatarTalkSituation = 'greet'): AvatarTalkResult {
 +export function showAvatarTalk(anchor: Node, generalId: string, situation: AvatarTalkSituation = 'greet', opts: AvatarTalkBindOptions = {}): AvatarTalkResult {
      // 未滿 5 歲的孩子：改出童言童語＋小動作（新手樂趣 FUN-01，PROG-2-10177），不走成人台詞
-@@ -183,3 +191,3 @@ export function showAvatarTalk(anchor: Node, generalId: string, situation: Avata
+@@ -183,3 +192,3 @@ export function showAvatarTalk(anchor: Node, generalId: string, situation: Avata
      const text = name ? services().i18n.t('ui.avatarTalk.format', name, result.text) : result.text;
 -    presentBubble(anchor, text, AVATAR_TALK_HOLD_SEC, generalId);
 +    presentBubble(anchor, text, AVATAR_TALK_HOLD_SEC, generalId, opts.youth === true);
      // AI 快取來的新台詞：沿用既有「有感而發」成就（同句、每日上限、友誼加成都在 recordInsightDialogue 裡判）
-@@ -351,5 +359,5 @@ function avoidRects(root: Node, anchor: Node | null, bubble: Node, info: CanvasI
+@@ -351,6 +360,6 @@ function avoidRects(root: Node, anchor: Node | null, bubble: Node, info: CanvasI
  function currentHead(): HeadEntry | null {
 -    const id = _current?.generalId;
 -    if (!id) return null;
 -    const entry = _headCache.get(id);
+-    return entry?.frame ? entry : null;
 +    const key = _current?.headKey;
 +    if (!key) return null;
 +    const entry = _headCache.get(key);
-     return entry?.frame ? entry : null;
-@@ -393,7 +401,8 @@ function frameColorOf(gender?: string | null): Color {
++    return entry?.frame || entry?.standInName !== undefined ? entry : null;
+ }
+@@ -369,3 +378,3 @@ function paintHead(bubble: Node, rect: { width: number }, head: HeadEntry | null
+     ringNode.active = !!head;
+-    if (!head?.frame) return;
++    if (!head) { clearYouthStandIn(headNode); return; }
+     const size = avatarTalkHeadSize(currentStyle().fontSize);
+@@ -375,4 +384,12 @@ function paintHead(bubble: Node, rect: { width: number }, head: HeadEntry | null
+     const spriteNode = headNode.getChildByName(HEAD_SPRITE_NODE)!;
+-    spriteNode.getComponent(UITransform)!.setContentSize(size, size);
+-    spriteNode.getComponent(Sprite)!.spriteFrame = head.frame;
++    if (head.frame) {
++        clearYouthStandIn(headNode);
++        spriteNode.active = true;
++        spriteNode.getComponent(UITransform)!.setContentSize(size, size);
++        spriteNode.getComponent(Sprite)!.spriteFrame = head.frame;
++    } else {
++        // 少年取不到 Q 版：寫名字的圓底暫代像（不留成年圖；名字太長在小頭裡縮字）
++        spriteNode.active = false;
++        mountYouthStandIn(headNode, size, size, head.standInName ?? '');
++    }
+     ringNode.setPosition(x, 0, 0);
+@@ -393,17 +410,21 @@ function frameColorOf(gender?: string | null): Color {
  /** 載入說話武將的小 Q 頭；載好後若還是同一位武將的泡泡，就重擺一次把頭像位留出來 */
 -function loadHeadFor(generalId: string): void {
 -    if (_headCache.has(generalId) || _headPending.has(generalId)) return;
@@ -222,16 +261,20 @@ index 45ce826a0..a8c7d8aa2 100644
 +    _headPending.add(key);
      const epoch = _headEpoch;
 -    Promise.all([borrowAvatarTalkHead(generalId), generalGenderOf(generalId)])
+-        .then(([art, gender]) => {
 +    // 呼叫端明確帶 youth（開場少年，issue 5478）才取少年圖；沒帶就取原本成年頭像。快取鍵已依身分分開。
-+    Promise.all([loadAvatarTalkHead(generalId, youth, { youth: borrowYouthOpeningPortrait, adult: borrowAvatarTalkHead }), generalGenderOf(generalId)])
-         .then(([art, gender]) => {
-@@ -401,9 +410,9 @@ function loadHeadFor(generalId: string): void {
++    Promise.all([loadAvatarTalkHead(generalId, youth, { youth: borrowYouthOpeningPortrait, adult: borrowAvatarTalkHead }), generalGenderOf(generalId), youth ? resolveYouthName(generalId) : Promise.resolve('')])
++        .then(([art, gender, name]) => {
+             // 泡泡已收掉：晚到的圖當場還
              if (epoch !== _headEpoch) { art?.release(); return; }
 -            _headCache.set(generalId, { frame: art?.frame ?? null, color: frameColorOf(gender), release: art?.release });
-+            _headCache.set(key, { frame: art?.frame ?? null, color: frameColorOf(gender), release: art?.release });
++            // 少年頁沒拿到 Q 版（art 為 null）：改畫寫名字的暫代像，絕不退回成年圖
++            // 名字拿不到就空字串（只畫圓底），絕不把 id 畫上去
++            const standInName = youth && !art ? name : undefined;
++            _headCache.set(key, { frame: art?.frame ?? null, color: frameColorOf(gender), release: art?.release, standInName });
          })
 -        .catch(() => { if (epoch === _headEpoch) _headCache.set(generalId, { frame: null, color: frameColorOf(undefined) }); })
-+        .catch(() => { if (epoch === _headEpoch) _headCache.set(key, { frame: null, color: frameColorOf(undefined) }); })
++        .catch(() => { if (epoch === _headEpoch) _headCache.set(key, { frame: null, color: frameColorOf(undefined), standInName: youth ? '' : undefined }); })
          .finally(() => {
              if (epoch !== _headEpoch) return;
 -            _headPending.delete(generalId);
@@ -239,12 +282,12 @@ index 45ce826a0..a8c7d8aa2 100644
 +            _headPending.delete(key);
 +            if (_current?.headKey === key) refreshBubble(true);
          });
-@@ -456,3 +465,3 @@ function anchorSignature(rect: CenterRect): string {
+@@ -456,3 +477,3 @@ function anchorSignature(rect: CenterRect): string {
  
 -function presentBubble(anchor: Node, text: string, holdSec: number = AVATAR_TALK_HOLD_SEC, generalId?: string): void {
 +function presentBubble(anchor: Node, text: string, holdSec: number = AVATAR_TALK_HOLD_SEC, generalId?: string, youth = false): void {
      const root = rootOf(anchor);
-@@ -462,5 +471,6 @@ function presentBubble(anchor: Node, text: string, holdSec: number = AVATAR_TALK
+@@ -462,5 +483,6 @@ function presentBubble(anchor: Node, text: string, holdSec: number = AVATAR_TALK
      const anchorRect = centeredRect(root, anchor, info)!;
 -    _current = { anchor, text, anchorSig: anchorSignature(anchorRect), generalId };
 -    dropHeads(generalId);
@@ -256,14 +299,14 @@ index 45ce826a0..a8c7d8aa2 100644
      layoutBubble(root, bubble, anchorRect, text, avoidRects(root, anchor, bubble, info), info);
 diff --git a/assets/scripts/ui/core/YouthPortraitLoader.ts b/assets/scripts/ui/core/YouthPortraitLoader.ts
 new file mode 100644
-index 000000000..08e9d7b55
+index 000000000..850be1147
 --- /dev/null
 +++ b/assets/scripts/ui/core/YouthPortraitLoader.ts
 @@ -0,0 +1,51 @@
 +// @spec-source → issue 5478（開場六位少年不可用成年立繪）；純規則與測試在 core/systems/YouthPortraitArt.ts
 +/**
 + * YouthPortraitLoader — 開場少年畫面的取圖（cc 端）。
-+ * 規則：Q 版（qhead／chibi 裁臉）→ 非成年暫代像 → null（呼叫端露出版面剪影）。絕不回成年立繪／頭像。
++ * 規則：Q 版（qhead／chibi 裁臉）→ null（呼叫端畫寫名字的暫代像，見 YouthStandIn）。絕不回成年立繪／頭像。
 + * 資源走 services().resource；借出的圖用 release() 還。
 + */
 +import { Rect, Size, SpriteFrame } from 'cc';
@@ -301,7 +344,7 @@ index 000000000..08e9d7b55
 +    return isFirstYearReworkOn() && isYouthId(id);
 +}
 +
-+/** 少年的 Q 版頭像（或裁臉、或暫代像）；都沒有回 null。不回成年圖。 */
++/** 少年的 Q 版頭像（或裁臉）；沒有回 null（呼叫端改畫寫名字的暫代像）。不回成年圖。 */
 +export async function borrowYouthOpeningPortrait(id: string): Promise<BorrowedPortrait | null> {
 +    const art = await borrowYouthArt(id, source);
 +    return art ? { frame: art.frame, release: art.release } : null;
@@ -310,6 +353,112 @@ index 000000000..08e9d7b55
 +/** 亮相頁（PortraitBorrows）用：開場少年走少年圖，其餘照原本的立繪。 */
 +export function borrowShowcasePortrait(id: string): Promise<BorrowedPortrait | null> {
 +    return isOpeningYouth(id) ? borrowYouthOpeningPortrait(id) : borrowGeneralPortrait(id);
++}
+diff --git a/assets/scripts/ui/core/YouthStandIn.ts b/assets/scripts/ui/core/YouthStandIn.ts
+new file mode 100644
+index 000000000..c9bfb7c70
+--- /dev/null
++++ b/assets/scripts/ui/core/YouthStandIn.ts
+@@ -0,0 +1,100 @@
++// @spec-source → issue 5478（開場少年取不到 Q 版時畫寫名字的暫代像；配色與版面同 r62 季末事件 EventModalView 的暫代像）
++/**
++ * YouthStandIn — 少年的寫名字暫代像（cc 端）。
++ * 用在：(a) 開場亮相框（280×380，等比、置中、不裁字）與小頭；(b) 帶 youth 旗標的冒泡小頭。
++ * 規則：Q 版有圖就畫圖；沒有就畫圓底＋武將名。絕不退回成年立繪。
++ * 節點：掛上前先清掉同名舊節點（不重複）；clearYouthStandIn 負責銷毀（關頁／換人時呼叫）。
++ */
++import { Color, Graphics, Label, Node, Sprite, UITransform } from 'cc';
++import { services } from '../../core/managers/ServiceLoader';
++import { YOUTH_FRAME_HEIGHT, YOUTH_FRAME_WIDTH, youthFrameFit, youthNameFrom, youthStandInFontPx } from '../../core/systems/YouthPortraitArt';
++import { borrowYouthOpeningPortrait } from './YouthPortraitLoader';
++
++export const YOUTH_STANDIN_NODE = 'YouthStandIn';
++const ART_NODE = 'YouthArt';
++const NAME_DESIRED_PX = 20;
++const PLATE = new Color(224, 184, 112, 255);
++const PLATE_EDGE = new Color(110, 72, 30, 255);
++const INK = new Color(48, 34, 20, 255);
++
++/**
++ * 武將名：先查 roster（同 AvatarTalkBubble），沒有再查名將資料 data/generals（開場六位還不在 roster 時靠這個）。
++ * 都沒有回空字串（只畫圓底）；絕不回 id。
++ */
++export async function resolveYouthName(id: string): Promise<string> {
++    const roster = services().session.roster;
++    const data = await services().resource.loadJson<Array<{ id: string; name?: string }>>('data/generals', { tags: ['LobbyScene'] }).catch(() => []);
++    return youthNameFrom(id, roster, data ?? []);
++}
++
++/** 銷毀寫名字暫代像（沒有就什麼都不做） */
++export function clearYouthStandIn(parent: Node | null | undefined): void {
++    if (!parent?.isValid) return;
++    const old = parent.getChildByName(YOUTH_STANDIN_NODE);
++    if (!old) return;
++    old.removeFromParent();
++    old.destroy();
++}
++
++/** 在 parent 內掛一張圓底（橢圓，不用圓角方底，過 B1 守門）寫名字的暫代像（置中，填滿 w×h）。先清掉舊的，不會重複。 */
++export function mountYouthStandIn(parent: Node, w: number, h: number, name: string): Node {
++    clearYouthStandIn(parent);
++    const node = new Node(YOUTH_STANDIN_NODE);
++    node.layer = parent.layer;
++    node.addComponent(UITransform).setContentSize(w, h);
++    const g = node.addComponent(Graphics);
++    g.fillColor = PLATE;
++    g.strokeColor = PLATE_EDGE;
++    g.lineWidth = 4;
++    g.ellipse(0, 0, w / 2, h / 2);
++    g.fill();
++    g.stroke();
++
++    const labelNode = new Node('Name');
++    labelNode.layer = parent.layer;
++    labelNode.addComponent(UITransform).setContentSize(w, h);
++    const label = labelNode.addComponent(Label);
++    label.color = INK;
++    label.isBold = true;
++    label.horizontalAlign = Label.HorizontalAlign.CENTER;
++    label.verticalAlign = Label.VerticalAlign.CENTER;
++    label.overflow = Label.Overflow.CLAMP;
++    label.enableWrapText = true;
++    const px = youthStandInFontPx(name, w, NAME_DESIRED_PX);
++    label.fontSize = px;
++    label.lineHeight = px + 4;
++    label.string = name;
++    node.addChild(labelNode);
++
++    parent.addChild(node);
++    return node;
++}
++
++/** 亮相框：有少年 Q 版就等比置中放進框（280×380）；沒有就掛寫名字的暫代像。回傳的 release 銷毀節點、還圖。 */
++export async function mountYouthShowcaseArt(holder: Node, id: string, name: string): Promise<{ release(): void }> {
++    holder.getChildByName(ART_NODE)?.destroy();
++    clearYouthStandIn(holder);
++    const art = await borrowYouthOpeningPortrait(id).catch(() => null);
++    if (!holder.isValid) { art?.release(); return { release: () => undefined }; }
++    if (!art) {
++        mountYouthStandIn(holder, YOUTH_FRAME_WIDTH, YOUTH_FRAME_HEIGHT, name);
++        return { release: () => clearYouthStandIn(holder) };
++    }
++    const node = new Node(ART_NODE);
++    node.layer = holder.layer;
++    const src = art.frame.originalSize;
++    const fit = youthFrameFit(src.width, src.height);
++    node.addComponent(UITransform).setContentSize(fit.width, fit.height);
++    node.setPosition(fit.x, fit.y, 0);
++    const sprite = node.addComponent(Sprite);
++    sprite.sizeMode = Sprite.SizeMode.CUSTOM;
++    sprite.spriteFrame = art.frame;
++    holder.addChild(node);
++    return {
++        release: () => {
++            node.removeFromParent();
++            node.destroy();
++            art.release();
++        },
++    };
 +}
 diff --git a/tests/AvatarTalkYouthHead.test.ts b/tests/AvatarTalkYouthHead.test.ts
 new file mode 100644
@@ -386,10 +535,10 @@ index 000000000..6179af339
 +}
 diff --git a/tests/YouthPortraitArt.test.ts b/tests/YouthPortraitArt.test.ts
 new file mode 100644
-index 000000000..dde9d9627
+index 000000000..3f9770756
 --- /dev/null
 +++ b/tests/YouthPortraitArt.test.ts
-@@ -0,0 +1,172 @@
+@@ -0,0 +1,204 @@
 +/**
 + * YouthPortraitArt.test.ts — 開場「六位少年」頁不可用成年立繪（issue 5478，方案甲）headless 測試
 + *
@@ -409,6 +558,8 @@ index 000000000..dde9d9627
 +    youthFaceCrop,
 +    fitContainToFrame,
 +    borrowYouthArt,
++    youthStandInFontPx,
++    youthNameFrom,
 +    type YouthArtSource,
 +} from '../assets/scripts/core/systems/YouthPortraitArt';
 +
@@ -462,17 +613,39 @@ index 000000000..dde9d9627
 +
 +    suite.test('六位逐一：有圖時取到的是 Q 版（非成年），全部載入失敗時取到非成年暫代像', () => {
 +        for (const id of YOUTH_PORTRAIT_IDS) {
-+            const loaded = mustPath(resolveYouthPortraitPath(id, onDisk), id);
++            const loaded = resolveYouthPortraitPath(id, onDisk);
++            if (loaded === null) { assert.equals(0, youthPortraitChain(id).length, `${id} 有鏈卻回 null`); continue; }
 +            assert.isFalse(isAdultArtPath(loaded), `${id} 正常載入取到成年圖：${loaded}`);
-+            const failed = mustPath(resolveYouthPortraitPath(id, noneLoads), id);
-+            assert.isFalse(isAdultArtPath(failed), `${id} 載入失敗退回成年圖：${failed}`);
-+            assert.isTrue(failed.startsWith('sprites/ui_avatars/unknown_avatar_'), `${id} 失敗時應是暫代像：${failed}`);
++            assert.equals(null, resolveYouthPortraitPath(id, noneLoads), `${id} 全部載不到應回 null（改畫寫名字的暫代像）`);
 +        }
++    });
++
++    suite.test('暫代像不再用 unknown_avatar 剪影：六位的路徑鏈都不含 unknown_avatar', () => {
++        for (const id of YOUTH_PORTRAIT_IDS) {
++            for (const path of youthPortraitChain(id)) {
++                assert.isFalse(path.includes('unknown_avatar'), `${id} 仍用剪影：${path}`);
++            }
++        }
++    });
++
++    suite.test('郭嘉、魯肅、孫尚香沒有可用 Q 版：路徑鏈為空，直接畫寫名字的暫代像', () => {
++        for (const id of ['guo-jia', 'lu-su', 'sun-shang-xiang']) {
++            assert.equals(0, youthPortraitChain(id).length, id);
++            assert.equals(null, resolveYouthPortraitPath(id, onDisk), id);
++        }
++    });
++
++    suite.test('寫名字暫代像的字級：長名字在小頭框裡縮得下，短名字不縮', () => {
++        const long = youthStandInFontPx('一二三四五六七八九十一二三四五六七八', 44, 20);
++        assert.isTrue(long < 20, `長名字應縮字：${long}`);
++        assert.isTrue(long >= 1, `字級不可為 0：${long}`);
++        assert.equals(20, youthStandInFontPx('孫尚香', 280, 20));
 +    });
 +
 +    suite.test('選到的 Q 版或暫代檔案都實際存在於 resources', () => {
 +        for (const id of YOUTH_PORTRAIT_IDS) {
-+            const path = mustPath(resolveYouthPortraitPath(id, onDisk), id);
++            const path = resolveYouthPortraitPath(id, onDisk);
++            if (path === null) continue;
 +            assert.isTrue(onDisk(path), `${id} 的圖檔不存在：${path}`);
 +        }
 +    });
@@ -484,13 +657,12 @@ index 000000000..dde9d9627
 +        assert.isTrue(isAdultArtPath('sprites/generals/bust/guo_jia_bust'));
 +        assert.isFalse(isAdultArtPath('sprites/generals/qhead/zhao_yun_qhead'));
 +        assert.isFalse(isAdultArtPath('sprites/generals/chibi/cai_yan_chibi'));
-+        assert.isFalse(isAdultArtPath('sprites/ui_avatars/unknown_avatar_m'));
 +    });
 +
-+    suite.test('魯肅的 Q 版（鬍鬚、年長相）不用，改暫代像', () => {
++    suite.test('魯肅的 Q 版（鬍鬚、年長相）不用，改寫名字的暫代像', () => {
 +        const chain = youthPortraitChain('lu-su');
 +        assert.isFalse(chain.includes('sprites/generals/qhead/lu_su_qhead'));
-+        assert.equals('sprites/ui_avatars/unknown_avatar_m', mustPath(resolveYouthPortraitPath('lu-su', noneLoads), 'lu-su'));
++        assert.equals(null, resolveYouthPortraitPath('lu-su', onDisk));
 +    });
 +
 +    suite.test('框比例（直屏 280×380）：Q 版 512×512 等比縮放，寬高比不變、不超框、置中（中心原點 0,0）', () => {
@@ -535,13 +707,12 @@ index 000000000..dde9d9627
 +        assert.equals('face:sprites/generals/chibi/cai_yan_chibi:frame:sprites/generals/chibi/cai_yan_chibi', art.frame);
 +    });
 +
-+    suite.test('borrowYouthArt：Q 版載不到 → 退暫代像（非成年）；暫代像也載不到 → null', async () => {
-+        const standIn = await borrowYouthArt('zhao-yun', fakeSource(['sprites/ui_avatars/unknown_avatar_m']));
-+        assert.isTrue(standIn !== null);
-+        if (standIn) assert.equals('frame:sprites/ui_avatars/unknown_avatar_m', standIn.frame);
++    suite.test('borrowYouthArt：Q 版載不到 → null（呼叫端畫名字暫代像，絕不取成年圖）', async () => {
 +        const none = await borrowYouthArt('zhao-yun', fakeSource([]));
 +        assert.isTrue(none === null);
-+        const unknownId = await borrowYouthArt('cao-cao', fakeSource(['sprites/ui_avatars/unknown_avatar_m']));
++        const adultOnly = await borrowYouthArt('zhao-yun', fakeSource([...ADULT_SAMPLES]));
++        assert.isTrue(adultOnly === null);
++        const unknownId = await borrowYouthArt('cao-cao', fakeSource(['sprites/generals/qhead/zhao_yun_qhead']));
 +        assert.isTrue(unknownId === null);
 +    });
 +
@@ -549,15 +720,99 @@ index 000000000..dde9d9627
 +        const everything = [...ADULT_SAMPLES, ...ADULT_SAMPLES.map((p) => p.replace('zhao_yun', 'guo_jia')), ...youthChainsAll()];
 +        for (const id of YOUTH_PORTRAIT_IDS) {
 +            const art = await borrowYouthArt(id, fakeSource(everything));
++            if (youthPortraitChain(id).length === 0) { assert.isTrue(art === null, id); continue; }
 +            assert.isTrue(art !== null, `${id} 應取到圖`);
 +            if (art) assert.isFalse(isAdultArtPath(art.path), `${id} 取到成年圖：${art.path}`);
 +        }
 +    });
 +
-+    suite.test('borrowYouthArt：魯肅 qhead 就算載得到也不用，取暫代像', async () => {
-+        const art = await borrowYouthArt('lu-su', fakeSource(['sprites/generals/qhead/lu_su_qhead', STAND_IN_M]));
-+        assert.isTrue(art !== null);
-+        if (art) assert.equals('frame:sprites/ui_avatars/unknown_avatar_m', art.frame);
++    suite.test('borrowYouthArt：魯肅 qhead 就算載得到也不用，回 null 改畫名字暫代像', async () => {
++        const art = await borrowYouthArt('lu-su', fakeSource(['sprites/generals/qhead/lu_su_qhead']));
++        assert.isTrue(art === null);
++    });
++
++    suite.test('名字來源：roster 沒有該人（開場六位常態）→ 退到名將資料；都沒有 → 空字串，絕不回 id', () => {
++        const data = [{ id: 'lu-su', name: '魯肅' }];
++        assert.equals('魯肅', youthNameFrom('lu-su', [], data), 'roster 空時用名將資料');
++        assert.equals('魯肅', youthNameFrom('lu-su', [{ id: 'other', name: '他' }], data), 'roster 沒有該人時用名將資料');
++        assert.equals('', youthNameFrom('lu-su', [], []), '都沒有就空字串');
++        assert.equals('', youthNameFrom('lu-su'), '沒有來源也不回 id');
++        assert.isTrue(youthNameFrom('sun-shang-xiang') !== 'sun-shang-xiang', '不可把內部 id 當名字');
++        assert.equals('趙雲', youthNameFrom('zhao-yun', [{ id: 'zhao-yun', name: '趙雲' }], [{ id: 'zhao-yun', name: '別名' }]), 'roster 優先');
++    });
++
++    return suite;
++}
+diff --git a/tests/YouthStandIn.test.ts b/tests/YouthStandIn.test.ts
+new file mode 100644
+index 000000000..710ab8db6
+--- /dev/null
++++ b/tests/YouthStandIn.test.ts
+@@ -0,0 +1,68 @@
++/**
++ * YouthStandIn.test.ts — 少年寫名字的暫代像（issue 5478）守門
++ *
++ * 鎖住：亮相框與冒泡小頭共用 ui/core/YouthStandIn.ts；名字走武將名單（不寫死、不新增翻譯鍵）；
++ * 每次掛上前先清掉舊節點（不重複）；提供釋放（destroy）；暫代像路徑不走成年立繪。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++
++const ROOT = path.resolve(__dirname, '..', 'assets', 'scripts');
++const read = (rel: string): string => fs.readFileSync(path.join(ROOT, rel), 'utf8');
++
++export function createYouthStandInSuite(): TestSuite {
++    const suite = new TestSuite('YouthStandIn (少年寫名字暫代像 issue 5478)');
++
++    suite.test('模組存在且匯出掛載／清除／亮相框三個入口', () => {
++        const src = read('ui/core/YouthStandIn.ts');
++        assert.isTrue(src.includes('export function mountYouthStandIn'), 'mountYouthStandIn');
++        assert.isTrue(src.includes('export function clearYouthStandIn'), 'clearYouthStandIn');
++        assert.isTrue(src.includes('export async function mountYouthShowcaseArt'), 'mountYouthShowcaseArt');
++    });
++
++    suite.test('名字走既有武將名單，不寫死六位名字、不新增翻譯鍵', () => {
++        const src = read('ui/core/YouthStandIn.ts');
++        assert.isTrue(src.includes('services().session.roster'), '應走 roster 名字');
++        assert.isTrue(src.includes("'data/generals'"), 'roster 沒有時退到名將資料（開場六位常態）');
++        assert.isFalse(/\?\?\s*id\b/.test(src), '不可把內部 id 當名字退回（?? id）');
++        for (const name of ['趙雲', '黃月英', '郭嘉', '蔡琰', '魯肅', '孫尚香']) {
++            assert.isFalse(src.includes(name), `模組不可寫死名字：${name}`);
++        }
++        assert.isFalse(src.includes('i18n.t('), '不新增翻譯鍵呼叫');
++    });
++
++    suite.test('亮相框與小頭都接受呼叫端給的名字（轉交用 entry.name）', () => {
++        const src = read('ui/core/YouthStandIn.ts');
++        assert.isTrue(src.includes('mountYouthShowcaseArt(holder: Node, id: string, name: string)'), '亮相框要收呼叫端名字');
++    });
++
++    suite.test('絕不退回成年立繪：模組不呼叫成年取圖', () => {
++        const src = read('ui/core/YouthStandIn.ts');
++        for (const banned of ['borrowGeneralPortrait', 'borrowGeneralBust', 'borrowGeneralAvatar', 'borrowAvatarTalkHead']) {
++            assert.isFalse(src.includes(banned), `禁用：${banned}`);
++        }
++    });
++
++    suite.test('不再用 unknown_avatar 剪影（模組與少年取圖模組都不含）', () => {
++        assert.isFalse(read('ui/core/YouthStandIn.ts').includes('unknown_avatar'));
++        assert.isFalse(read('ui/core/YouthPortraitLoader.ts').includes('unknown_avatar'));
++        assert.isFalse(read('core/systems/YouthPortraitArt.ts').includes('unknown_avatar'));
++    });
++
++    suite.test('不重複：掛上前先移除同名舊節點；釋放時 destroy', () => {
++        const src = read('ui/core/YouthStandIn.ts');
++        assert.isTrue(src.includes('getChildByName(YOUTH_STANDIN_NODE)'), '掛上前要找舊節點');
++        assert.isTrue(src.includes('.destroy()'), '釋放要 destroy');
++        assert.isTrue(src.includes('removeChild') || src.includes('.parent = null') || src.includes('.destroy()'), '節點要從父層拿掉');
++    });
++
++    suite.test('冒泡頭：帶 youth 旗標、取不到圖時改掛寫名字暫代像；泡泡不留全域判定', () => {
++        const src = read('ui/core/AvatarTalkBubble.ts');
++        assert.isTrue(src.includes('mountYouthStandIn'), '泡泡小頭要掛暫代像');
++        assert.isTrue(src.includes('resolveYouthName'), '泡泡暫代像要用武將名');
++        assert.isFalse(src.includes('isFirstYearReworkOn') || src.includes('isOpeningYouth'), '不可全域判定');
 +    });
 +
 +    return suite;

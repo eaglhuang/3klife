@@ -82,3 +82,24 @@ import { fitContainToFrame } from '../../core/systems/YouthPortraitArt';
 - 8522 之後 `sprite.enabled = true` 露出的場景預設剪影是不是成年樣子（未查場景檔）。
 - LobbyScene 改法未套、未編譯。
 - 13437、8556 的呼叫端未查。
+
+## 三、r41 更新（寫名字暫代像，取代剪影）
+
+- 郭嘉、魯肅、孫尚香：`core/systems/YouthPortraitArt.ts` 的路徑鏈改空，取圖回 null，改畫寫名字的圓底暫代像。不再用 unknown_avatar 剪影。
+- 新模組 `assets/scripts/ui/core/YouthStandIn.ts`：`mountYouthStandIn`（橢圓圓底＋武將名，字級用 `youthStandInFontPx`）、`clearYouthStandIn`（銷毀）、`mountYouthShowcaseArt(holder, id)`（280×380 等比置中，無 Q 版就掛暫代像；回傳 `{release}`）、`resolveYouthName`（先查 `session.roster`，再查 `data/generals`；都沒有回空字串，絕不回 id）。`mountYouthShowcaseArt(holder, id, name)` 收呼叫端名字，不自己查。
+- 泡泡小頭（AvatarTalkBubble.ts）：少年取不到圖時掛名字暫代像（`paintHead`，`loadHeadFor` 的 standInName）。
+- 用橢圓不用 roundRect：roundRect 會被 UiSelfDrawGuard 的 B1 擋。
+
+### LobbyScene 還要改（未進補丁，未驗證）
+
+1. :992 `private readonly _showcaseArt = new PortraitBorrows(borrowGeneralPortrait);` 改為 `borrowShowcasePortrait`（YouthPortraitLoader 仍導出）。
+   注意：若只換這行，郭嘉等三位取不到圖會落到 `_applyFramePortraits`（:8491 起）的 `borrowInto(... borrowGeneralAvatar(key))`，這是成年頭像，必須擋。
+2. :6745–6747 亮相框：少年（`isOpeningYouth(id)`）改走 `mountYouthShowcaseArt(holder, id, entry.name)`（名字用 `youthShowcaseEntries` 已給的 `entry.name`），直接 return，不進 `_applyFramePortraits` 的成年 fallback。
+   holder 的 Mask 是 GRAPHICS_RECT，若小於 280×380 會裁字。這點沒有實機驗。
+3. :~8509 `bindAvatarTalk(holder, key.replace(...))` 改帶 `{ youth: prefix === 'showcase' && isOpeningYouth(talkId) }`（同第一節原文）。
+
+### 名字來源（r41 補）
+
+- 開場六位不一定在 roster。暫代像名字順序：roster → `data/generals`（LobbyScene 已有 `_loadGenerals`）→ 空字串（只畫圓底）。絕不把 id 畫上去。
+- 亮相框用呼叫端給的 `entry.name`。
+- LobbyScene 需修：`_youthShowcaseEntries()` 內 `(id) => generals.find((g) => g.id === id)?.name ?? id`（實際 :6708）的 `?? id` 會把 id 送進 entry.name，改成 `?? ''`。`core/systems/InitialGeneralShowcase.ts` 的 `youthShowcaseEntries` 本身不動。
