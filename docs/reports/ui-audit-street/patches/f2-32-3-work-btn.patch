@@ -1,0 +1,158 @@
+diff --git a/assets/scripts/ui/coreux/ShopRosterLayout.ts b/assets/scripts/ui/coreux/ShopRosterLayout.ts
+index b04a32ee1..a6152a8d8 100644
+--- a/assets/scripts/ui/coreux/ShopRosterLayout.ts
++++ b/assets/scripts/ui/coreux/ShopRosterLayout.ts
+@@ -12,3 +12,3 @@ export interface ShopRosterRow { id: string; name: string; activity: string | nu
+ /** 店門頁底部直接放的大按鈕：play＝進店玩一次，look＝進店看看（兩顆左右；只有一顆時寬滿）。 */
+-export interface ShopRosterDirect { action: string; label: string; /** 有值＝大按鈕（上方放示意圖：玩法圖示或店景）；沒有＝其他入口小按鈕（與關閉並排在最下一列） */ icon?: string }
++export interface ShopRosterDirect { action: string; label: string; /** 有值＝大按鈕（上方放示意圖：玩法圖示或店景）；沒有＝其他入口小按鈕（與關閉並排在最下一列） */ icon?: string; /** 灰階不能按（例：店裡沒有家臣，打工鈕） */ disabled?: boolean }
+ 
+@@ -197,3 +197,3 @@ export function shopRosterScreen(width: number, height: number, view: ShopRoster
+             out.push({ k: 'image', framed: true, path: d.icon ?? view.bg, bright: 1, fit, action: d.action, x: tx, y: ty, w: tw, h: tileImgH });
+-            out.push({ k: 'button', name: `BtnRosterTile${i}`, action: d.action, style: i === 0 ? 'gold' : 'dark', label: d.label, size: tileFont, wrap: true, x: tx, y: ty + tileImgH + css(4), w: tw, h: tileBtnH });
++            out.push({ k: 'button', name: `BtnRosterTile${i}`, action: d.action, style: i === 0 && !d.disabled ? 'gold' : 'dark', label: d.label, size: tileFont, wrap: true, disabled: d.disabled, x: tx, y: ty + tileImgH + css(4), w: tw, h: tileBtnH });
+         });
+@@ -214,3 +214,3 @@ export function shopRosterScreen(width: number, height: number, view: ShopRoster
+             const two = d.label.indexOf('\n') >= 0; // 兩行字（打工鈕）縮小並換行
+-            out.push({ k: 'button', name: `BtnRosterHero${i}`, action: d.action, style: 'gold', label: d.label, size: two ? uxFitText(d.label, uxButtonInnerW(hbw, p), btnH - 6, css(16), min).size : css(18), wrap: two, x, y: btnY, w: hbw, h: btnH });
++            out.push({ k: 'button', name: `BtnRosterHero${i}`, action: d.action, style: 'gold', label: d.label, disabled: d.disabled, size: two ? uxFitText(d.label, uxButtonInnerW(hbw, p), btnH - 6, css(16), min).size : css(18), wrap: two, x, y: btnY, w: hbw, h: btnH });
+         });
+diff --git a/assets/scripts/ui/life/LifeWorkButtonPlan.ts b/assets/scripts/ui/life/LifeWorkButtonPlan.ts
+index 215eb741b..f40c6a2a3 100644
+--- a/assets/scripts/ui/life/LifeWorkButtonPlan.ts
++++ b/assets/scripts/ui/life/LifeWorkButtonPlan.ts
+@@ -61,3 +61,3 @@ export function workEnterText(venueId: string, left: number | null, text: WorkTe
+     return left === null
+-        ? text(`${head}.nobody`).replace('{0}', wage)
++        ? text(`${head}.need_hand`).replace('{0}', wage)
+         : text(`${head}.left`).replace('{0}', wage).replace('{1}', String(left));
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index bdf0ad628..d58a59ebe 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -1365,2 +1365,4 @@ export class LifeProtoScene extends Component {
+         if (workLabel && lookAt >= 0) labels[lookAt] = workLabel;
++        // 打工鈕寫「要先派一位家臣進店」時灰階（店裡沒有自家家臣）
++        const workNoHand = !!workLabel && !this.workEnterHand(venueId);
+         const iconOf = (i: number): string => {
+@@ -1370,3 +1372,3 @@ export class LifeProtoScene extends Component {
+         };
+-        const tilesOf = (pg: number[]): ShopRosterDirect[] => pg.map((i) => ({ action: `entry:${i}`, label: labels[i], icon: iconOf(i) }));
++        const tilesOf = (pg: number[]): ShopRosterDirect[] => pg.map((i) => ({ action: `entry:${i}`, label: labels[i], icon: iconOf(i), disabled: workNoHand && kinds[i] === 'look' }));
+         let pagedPages: number[][] = [];
+@@ -1383,3 +1385,3 @@ export class LifeProtoScene extends Component {
+             const acts: ShopRosterDirect[] = [
+-                ...heroes.map(({ k, i }) => ({ action: `entry:${i}`, label: single && !workLabel ? view.enterLabel : labels[i], icon: k === 'play' ? (shopRosterPlayIcon(venueId) ?? view.bg) : view.bg })),
++                ...heroes.map(({ k, i }) => ({ action: `entry:${i}`, label: single && !workLabel ? view.enterLabel : labels[i], icon: k === 'play' ? (shopRosterPlayIcon(venueId) ?? view.bg) : view.bg, disabled: workNoHand && k === 'look' })),
+                 ...extras.map(({ i }) => ({ action: `entry:${i}`, label: labels[i] })),
+@@ -5926,6 +5928,3 @@ export class LifeProtoScene extends Component {
+         if (!this.opts.visit || !this.workOpenAt(venueId)) return null;
+-        const owned = ownedLivingGenerals(services().session.roster);
+-        const realId = this.actors.filter((x) => x.arrived && x.sceneId === venueId)
+-            .map((x) => this.realIdOfActor(x.id))
+-            .find((id) => owned.some((g) => g.id === id));
++        const realId = this.workEnterHand(venueId);
+         const t = services().session.gameTime;
+@@ -5936,2 +5935,10 @@ export class LifeProtoScene extends Component {
+ 
++    /** 店裡第一位自家家臣的真實 id；沒有回 null */
++    private workEnterHand(venueId: string): string | null {
++        const owned = ownedLivingGenerals(services().session.roster);
++        return this.actors.filter((x) => x.arrived && x.sceneId === venueId)
++            .map((x) => this.realIdOfActor(x.id))
++            .find((id) => owned.some((g) => g.id === id)) ?? null;
++    }
++
+     private errandSilver(): number | null {
+diff --git a/assets/scripts/ui/life/cocos/LifeWorkZh.ts b/assets/scripts/ui/life/cocos/LifeWorkZh.ts
+index f625d7c01..9bbdb6762 100644
+--- a/assets/scripts/ui/life/cocos/LifeWorkZh.ts
++++ b/assets/scripts/ui/life/cocos/LifeWorkZh.ts
+@@ -43,3 +43,5 @@ export const LIFE_WORK_ENTER_ZH: Readonly<Record<string, string>> = {
+     'life.work.enter.nobody': '打工賺錢 工錢{0}金\n要有家臣在店裡',
++    'life.work.enter.need_hand': '打工賺錢 工錢{0}金\n要先派一位家臣進店',
+     'life.work.errand.enter.left': '打工賺錢\n工錢{0}銀兩 剩{1}次',
++    'life.work.errand.enter.need_hand': '打工賺錢 工錢{0}銀兩\n要先派一位家臣進店',
+     'life.work.errand.enter.nobody': '打工賺錢 工錢{0}銀兩\n要有家臣在店裡',
+diff --git a/i18n-requests/R56-work-enter-need-hand.json b/i18n-requests/R56-work-enter-need-hand.json
+new file mode 100644
+index 000000000..64046c271
+--- /dev/null
++++ b/i18n-requests/R56-work-enter-need-hand.json
+@@ -0,0 +1,19 @@
++{
++  "task": "R56-work-enter-need-hand",
++  "requests": [
++    {
++      "key": "life.work.enter.need_hand",
++      "zhTW": "打工賺錢 工錢{0}金\n要先派一位家臣進店",
++      "screen": "life",
++      "maxWidth": 28,
++      "note": "店門頁打工鈕，店裡沒有自家家臣時（灰階，不能按）。{0}＝工錢。說明缺的是「先派人進店」。"
++    },
++    {
++      "key": "life.work.errand.enter.need_hand",
++      "zhTW": "打工賺錢 工錢{0}銀兩\n要先派一位家臣進店",
++      "screen": "life",
++      "maxWidth": 28,
++      "note": "行會雜差門頁打工鈕，店裡沒有自家家臣時（灰階）。{0}＝銀兩數。"
++    }
++  ]
++}
+diff --git a/tests/LifeWork.test.ts b/tests/LifeWork.test.ts
+index 622799eb4..99c6d6ed4 100644
+--- a/tests/LifeWork.test.ts
++++ b/tests/LifeWork.test.ts
+@@ -96,3 +96,3 @@ export function createLifeWorkSuite(): TestSuite {
+         assert.equals(workEnterText('out_ferry', 3, zh), '打工賺錢\n工錢4～18金 剩3次');
+-        assert.equals(workEnterText('mkt_smithy', null, zh), '打工賺錢 工錢4～18金\n要有家臣在店裡');
++        assert.equals(workEnterText('mkt_smithy', null, zh), '打工賺錢 工錢4～18金\n要先派一位家臣進店');
+         for (const r of enterRequestJson.requests) assert.equals(r.zhTW, LIFE_WORK_ENTER_ZH[r.key]);
+diff --git a/tests/LifeWorkEnterHand.test.ts b/tests/LifeWorkEnterHand.test.ts
+new file mode 100644
+index 000000000..84ad1ac4b
+--- /dev/null
++++ b/tests/LifeWorkEnterHand.test.ts
+@@ -0,0 +1,42 @@
++/**
++ * 店門頁打工鈕：店裡沒有自家家臣時，字要說清缺什麼（要先派一位家臣進店），鈕灰階。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { workEnterText } from '../assets/scripts/ui/life/LifeWorkButtonPlan';
++
++const ROOT = path.join(__dirname, '..');
++const ZH = (k: string): string => ({
++    'life.work.enter.need_hand': '打工賺錢 工錢{0}金\n要先派一位家臣進店',
++    'life.work.errand.enter.need_hand': '打工賺錢 工錢{0}銀兩\n要先派一位家臣進店',
++} as Record<string, string>)[k] ?? k;
++
++export function createLifeWorkEnterHandSuite(): TestSuite {
++    const suite = new TestSuite('LifeWorkEnterHand 打工鈕沒家臣時說清缺什麼、灰階');
++
++    suite.test('沒家臣：一般打工店與行會雜差都改用「要先派一位家臣進店」', () => {
++        assert.equals('打工賺錢 工錢4～18金\n要先派一位家臣進店', workEnterText('mkt_smithy', null, ZH));
++        assert.equals('打工賺錢 工錢30銀兩\n要先派一位家臣進店', workEnterText('mkt_guild', null, ZH, 30));
++    });
++
++    suite.test('翻譯請求檔存在，新鍵與繁中字正確（仿既有格式）', () => {
++        const dir = path.join(ROOT, 'i18n-requests');
++        const files = fs.readdirSync(dir).filter((f) => /^R56-work-enter/.test(f) && f.endsWith('.json'));
++        assert.equals(1, files.length, '應有一個 R56 打工鈕請求檔');
++        const doc = JSON.parse(fs.readFileSync(path.join(dir, files[0]), 'utf8')) as { requests: { key: string; zhTW: string }[] };
++        const keys = doc.requests.map((r) => r.key).sort();
++        assert.equals('life.work.enter.need_hand,life.work.errand.enter.need_hand', keys.join(','));
++        for (const r of doc.requests) assert.equals(ZH(r.key), r.zhTW, r.key);
++    });
++
++    suite.test('LifeProtoScene：沒家臣時打工鈕（進店那顆）灰階；ShopRoster 直排與分頁鈕吃 disabled', () => {
++        const scene = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/life/cocos/LifeProtoScene.ts'), 'utf8');
++        assert.isTrue(scene.indexOf('workNoHand') >= 0, '應有沒家臣旗標');
++        const layout = fs.readFileSync(path.join(ROOT, 'assets/scripts/ui/coreux/ShopRosterLayout.ts'), 'utf8');
++        assert.isTrue(layout.indexOf('disabled?: boolean') >= 0, 'ShopRosterDirect 應有 disabled');
++        assert.isTrue(layout.indexOf('BtnRosterHero${i}') >= 0 && layout.indexOf('disabled: d.disabled') >= 0, '大按鈕應帶 disabled');
++    });
++
++    return suite;
++}

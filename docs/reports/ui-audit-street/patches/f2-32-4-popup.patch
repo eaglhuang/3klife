@@ -1,0 +1,94 @@
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index d58a59ebe..6aa488ea4 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -158,2 +158,3 @@ import { setMaterialScope } from '../../core/MaterialPlateLogic';
+ import { mountUiButton, type UiButtonHandle } from '../../kit/UiButton';
++import { currentScreenCssScale } from '../../core/ReadableText';
+ import type { UiButtonId, UiButtonView } from '../../kit/UiKitTypes';
+@@ -2663,2 +2664,11 @@ export class LifeProtoScene extends Component {
+         this.mailUi.update(this.mailView(unread));
++        this.readableButtonCaption(this.mailUi);
++    }
++
++    /** kit 按鈕字級偏小（平板約 12px）：放大到至少 18 CSS px；kit 每次 draw 會重設，所以 place／update 後都要重套 */
++    private readableButtonCaption(handle: UiButtonHandle): void {
++        const cap = handle.node.getChildByName('Caption')?.getComponent(Label);
++        if (!cap) return;
++        cap.fontSize = Math.ceil(18 / Math.max(0.01, currentScreenCssScale()));
++        cap.lineHeight = Math.ceil(cap.fontSize * 1.3);
+     }
+@@ -2684,2 +2694,3 @@ export class LifeProtoScene extends Component {
+             this.mailUi?.place(box.x + box.w / 2, box.y + box.h / 2, box.w, box.h);
++            if (this.mailUi) this.readableButtonCaption(this.mailUi);
+         }
+@@ -4932,2 +4943,14 @@ export class LifeProtoScene extends Component {
+         title.string = this.tr('life.venue_hotspot.what_here', LIFE_VENUE_HOTSPOT_ZH['life.venue_hotspot.what_here']);
++        // 右上關閉鈕（卡的座標原點在左下；鈕的錨點在中心）；按了走同一個 close
++        const cardW = S.panel.w - edge * 2;
++        const cardH = S.panel.h - edge * 2;
++        const closeW = Math.round(96 * u);
++        const closeH = Math.round(44 * u);
++        const closeMargin = Math.round(10 * u);
++        const closeBtn = mountUiButton(card, { id: 'life.venue_spot.close', role: 'secondary', text: { key: 'ui.close', zhTW: '關閉' } }, (ev) => {
++            if (ev.type === 'press') close();
++        });
++        closeBtn.place(cardW - closeMargin - closeW / 2, cardH - closeMargin - closeH / 2, closeW, closeH);
++        // 項目字：kit 預設 14 css px 在平板上太小，放大到 18 css px（超出框仍由 SHRINK 收）
++        const capFont = Math.ceil(18 / Math.max(0.01, currentScreenCssScale()));
+         // 項目放在可視窗裡：clip 只露出可視窗，content 的中心在可視窗中心，超過時拖曳上下捲
+@@ -4956,2 +4979,4 @@ export class LifeProtoScene extends Component {
+             btn.place(r.x + r.w / 2 - S.view.x - cx, r.y + r.h / 2 - S.view.y - cy, r.w, r.h);
++            const cap = btn.node.getChildByName('Caption')?.getComponent(Label);
++            if (cap) { cap.fontSize = capFont; cap.lineHeight = Math.ceil(capFont * 1.3); }
+         };
+diff --git a/tests/LifeVenueSpotPopup.test.ts b/tests/LifeVenueSpotPopup.test.ts
+new file mode 100644
+index 000000000..7c6bcf1ef
+--- /dev/null
++++ b/tests/LifeVenueSpotPopup.test.ts
+@@ -0,0 +1,44 @@
++/**
++ * LifeVenueSpotPopup.test.ts — 店內「這裡能做什麼」彈窗（源碼掃描）
++ * 鎖住：彈窗有右上關閉鈕（走既有 close）；三顆項目鈕的字放大到可讀字級（不靠 kit 預設 14）。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++
++const SCENE = path.resolve(__dirname, '../assets/scripts/ui/life/cocos/LifeProtoScene.ts');
++
++function openSpotListBody(): string {
++    const src = fs.readFileSync(SCENE, 'utf8');
++    const start = src.indexOf('private openSpotList(): void {');
++    const end = src.indexOf('private hideSpotList(): void {', start);
++    assert.isTrue(start >= 0 && end > start);
++    return src.slice(start, end);
++}
++
++export function createLifeVenueSpotPopupSuite(): TestSuite {
++    const suite = new TestSuite('LifeVenueSpotPopup (這裡能做什麼彈窗)');
++
++    suite.test('彈窗有右上關閉鈕，走既有 close', () => {
++        const body = openSpotListBody();
++        assert.isTrue(body.includes("id: 'life.venue_spot.close'"));
++        assert.isTrue(body.includes("zhTW: '關閉'") || body.includes("key: 'ui.close'"));
++    });
++
++    suite.test('項目鈕字放大：Caption 字級不靠 kit 預設', () => {
++        const body = openSpotListBody();
++        assert.isTrue(body.includes("getChildByName('Caption')"));
++        assert.isTrue(body.includes('currentScreenCssScale()'));
++    });
++
++    suite.test('信箱鈕字放大：place 與 update 後都重套字級', () => {
++        const src = fs.readFileSync(SCENE, 'utf8');
++        const m = src.indexOf('private syncMailEntry(): void {');
++        const r = src.indexOf('private refreshMailEntry(): void {');
++        assert.isTrue(m >= 0 && r >= 0);
++        assert.isTrue(src.slice(m, src.indexOf('private ', m + 10)).includes('this.readableButtonCaption(this.mailUi)'));
++        assert.isTrue(src.slice(r, src.indexOf('private mailView', r)).includes('this.readableButtonCaption(this.mailUi)'));
++    });
++
++    return suite;
++}
