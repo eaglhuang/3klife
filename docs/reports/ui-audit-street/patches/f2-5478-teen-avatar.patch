@@ -1,3 +1,29 @@
+diff --git a/assets/scripts/core/systems/AvatarTalkHeadSource.ts b/assets/scripts/core/systems/AvatarTalkHeadSource.ts
+new file mode 100644
+index 000000000..cf2b1f8c2
+--- /dev/null
++++ b/assets/scripts/core/systems/AvatarTalkHeadSource.ts
+@@ -0,0 +1,20 @@
++// @spec-source → issue 5478（點頭像說話的小 Q 頭：少年身分由呼叫端明確帶入，不做全域判定）
++/**
++ * AvatarTalkHeadSource — 點頭像說話泡泡的小頭來源（純邏輯，不依賴 cc）。
++ * youth=true 才取少年圖；沒帶就取原本的成年頭像。快取鍵依身分分開，少年與成年不串用。
++ */
++
++export interface AvatarTalkHeadLoaders<F> {
++    youth(id: string): Promise<F | null>;
++    adult(id: string): Promise<F | null>;
++}
++
++/** 快取鍵：同一武將的少年圖與成年圖分開存 */
++export function avatarTalkHeadKey(id: string, youth: boolean): string {
++    return youth ? `youth:${id}` : `adult:${id}`;
++}
++
++/** 依呼叫端帶入的身分取頭像：youth 為 true 取少年來源，否則取原本成年來源 */
++export function loadAvatarTalkHead<F>(id: string, youth: boolean, loaders: AvatarTalkHeadLoaders<F>): Promise<F | null> {
++    return youth ? loaders.youth(id) : loaders.adult(id);
++}
 diff --git a/assets/scripts/core/systems/YouthPortraitArt.ts b/assets/scripts/core/systems/YouthPortraitArt.ts
 new file mode 100644
 index 000000000..4030be7e6
@@ -119,19 +145,115 @@ index 000000000..4030be7e6
 +    return fitContainToFrame(imageWidth, imageHeight, YOUTH_FRAME_WIDTH, YOUTH_FRAME_HEIGHT);
 +}
 diff --git a/assets/scripts/ui/core/AvatarTalkBubble.ts b/assets/scripts/ui/core/AvatarTalkBubble.ts
-index 45ce826a0..bc30cbf6e 100644
+index 45ce826a0..a8c7d8aa2 100644
 --- a/assets/scripts/ui/core/AvatarTalkBubble.ts
 +++ b/assets/scripts/ui/core/AvatarTalkBubble.ts
-@@ -36,2 +36,3 @@ import { tryToddlerBarkTap } from '../fun/FunToddlerBarkView';
+@@ -36,2 +36,4 @@ import { tryToddlerBarkTap } from '../fun/FunToddlerBarkView';
  import { generalGenderOf, borrowAvatarTalkHead } from './GeneralAvatarLoader';
-+import { isOpeningYouth, borrowYouthOpeningPortrait } from './YouthPortraitLoader';
++import { borrowYouthOpeningPortrait } from './YouthPortraitLoader';
++import { avatarTalkHeadKey, loadAvatarTalkHead } from '../../core/systems/AvatarTalkHeadSource';
  import { avatarTalkFrameColor, avatarTalkHeadSize, avatarTalkLeadingPx } from '../../core/systems/AvatarTalkHead';
-@@ -397,3 +398,4 @@ function loadHeadFor(generalId: string): void {
+@@ -59,3 +61,3 @@ const TEXT = new Color(250, 240, 214, 255);
+ /** 節點目前綁的武將；同一節點換人只改這裡 */
+-const _boundIds = new WeakMap<Node, string>();
++const _boundIds = new WeakMap<Node, { id: string; youth: boolean }>();
+ 
+@@ -68,3 +70,3 @@ let _holdUntil = 0;
+ /** 目前這句泡泡的來源，版面變動（按鈕後來才顯示、頭像被收起）時用來重新擺位 */
+-let _current: { anchor: Node; text: string; anchorSig: string; generalId?: string } | null = null;
++let _current: { anchor: Node; text: string; anchorSig: string; generalId?: string; headKey?: string } | null = null;
+ /** 說話武將的小 Q 頭快取（id → 圖與框色）；frame 為 null 表示沒有任何可用頭像，泡泡不留頭像位 */
+@@ -146,2 +148,7 @@ function ensureProvider(): void {
+ 
++/** 呼叫端明確帶入的頭像身分：youth 為 true 時小頭取少年圖（開場六位少年，issue 5478）；沒帶就是原本的成年頭像 */
++export interface AvatarTalkBindOptions {
++    readonly youth?: boolean;
++}
++
+ /**
+@@ -150,6 +157,7 @@ function ensureProvider(): void {
+  */
+-export function bindAvatarTalk(node: Node | null | undefined, generalId: string | null | undefined): void {
++export function bindAvatarTalk(node: Node | null | undefined, generalId: string | null | undefined, opts: AvatarTalkBindOptions = {}): void {
+     if (!node || !node.isValid || !generalId) return;
+     const first = !_boundIds.has(node);
+-    _boundIds.set(node, generalId);
++    // 每次綁定都重寫身分旗標：換人或改綁成成年，不會沿用上一位的少年旗標
++    _boundIds.set(node, { id: generalId, youth: opts.youth === true });
+     if (!first) return;
+@@ -157,4 +165,4 @@ export function bindAvatarTalk(node: Node | null | undefined, generalId: string
+     node.on(Node.EventType.TOUCH_END, () => {
+-        const id = _boundIds.get(node);
+-        if (id) showAvatarTalk(node, id);
++        const bound = _boundIds.get(node);
++        if (bound?.id) showAvatarTalk(node, bound.id, 'greet', { youth: bound.youth });
+     });
+@@ -164,3 +172,3 @@ export function bindAvatarTalk(node: Node | null | undefined, generalId: string
+ export function unbindAvatarTalk(node: Node | null | undefined): void {
+-    if (node && _boundIds.has(node)) _boundIds.set(node, '');
++    if (node && _boundIds.has(node)) _boundIds.set(node, { id: '', youth: false });
+ }
+@@ -168,3 +176,3 @@ export function unbindAvatarTalk(node: Node | null | undefined): void {
+ /** 立即讓某位武將在頭像節點旁說一句（也供測試與其他入口呼叫）。回傳實際說的結果。 */
+-export function showAvatarTalk(anchor: Node, generalId: string, situation: AvatarTalkSituation = 'greet'): AvatarTalkResult {
++export function showAvatarTalk(anchor: Node, generalId: string, situation: AvatarTalkSituation = 'greet', opts: AvatarTalkBindOptions = {}): AvatarTalkResult {
+     // 未滿 5 歲的孩子：改出童言童語＋小動作（新手樂趣 FUN-01，PROG-2-10177），不走成人台詞
+@@ -183,3 +191,3 @@ export function showAvatarTalk(anchor: Node, generalId: string, situation: Avata
+     const text = name ? services().i18n.t('ui.avatarTalk.format', name, result.text) : result.text;
+-    presentBubble(anchor, text, AVATAR_TALK_HOLD_SEC, generalId);
++    presentBubble(anchor, text, AVATAR_TALK_HOLD_SEC, generalId, opts.youth === true);
+     // AI 快取來的新台詞：沿用既有「有感而發」成就（同句、每日上限、友誼加成都在 recordInsightDialogue 裡判）
+@@ -351,5 +359,5 @@ function avoidRects(root: Node, anchor: Node | null, bubble: Node, info: CanvasI
+ function currentHead(): HeadEntry | null {
+-    const id = _current?.generalId;
+-    if (!id) return null;
+-    const entry = _headCache.get(id);
++    const key = _current?.headKey;
++    if (!key) return null;
++    const entry = _headCache.get(key);
+     return entry?.frame ? entry : null;
+@@ -393,7 +401,8 @@ function frameColorOf(gender?: string | null): Color {
+ /** 載入說話武將的小 Q 頭；載好後若還是同一位武將的泡泡，就重擺一次把頭像位留出來 */
+-function loadHeadFor(generalId: string): void {
+-    if (_headCache.has(generalId) || _headPending.has(generalId)) return;
+-    _headPending.add(generalId);
++function loadHeadFor(generalId: string, youth: boolean, key: string): void {
++    if (_headCache.has(key) || _headPending.has(key)) return;
++    _headPending.add(key);
      const epoch = _headEpoch;
 -    Promise.all([borrowAvatarTalkHead(generalId), generalGenderOf(generalId)])
-+    // 開場少年（issue 5478）：只取少年圖（Q 頭／裁臉／暫代像），取不到就沒有頭，不退回成年頭像
-+    Promise.all([isOpeningYouth(generalId) ? borrowYouthOpeningPortrait(generalId) : borrowAvatarTalkHead(generalId), generalGenderOf(generalId)])
++    // 呼叫端明確帶 youth（開場少年，issue 5478）才取少年圖；沒帶就取原本成年頭像。快取鍵已依身分分開。
++    Promise.all([loadAvatarTalkHead(generalId, youth, { youth: borrowYouthOpeningPortrait, adult: borrowAvatarTalkHead }), generalGenderOf(generalId)])
          .then(([art, gender]) => {
+@@ -401,9 +410,9 @@ function loadHeadFor(generalId: string): void {
+             if (epoch !== _headEpoch) { art?.release(); return; }
+-            _headCache.set(generalId, { frame: art?.frame ?? null, color: frameColorOf(gender), release: art?.release });
++            _headCache.set(key, { frame: art?.frame ?? null, color: frameColorOf(gender), release: art?.release });
+         })
+-        .catch(() => { if (epoch === _headEpoch) _headCache.set(generalId, { frame: null, color: frameColorOf(undefined) }); })
++        .catch(() => { if (epoch === _headEpoch) _headCache.set(key, { frame: null, color: frameColorOf(undefined) }); })
+         .finally(() => {
+             if (epoch !== _headEpoch) return;
+-            _headPending.delete(generalId);
+-            if (_current?.generalId === generalId) refreshBubble(true);
++            _headPending.delete(key);
++            if (_current?.headKey === key) refreshBubble(true);
+         });
+@@ -456,3 +465,3 @@ function anchorSignature(rect: CenterRect): string {
+ 
+-function presentBubble(anchor: Node, text: string, holdSec: number = AVATAR_TALK_HOLD_SEC, generalId?: string): void {
++function presentBubble(anchor: Node, text: string, holdSec: number = AVATAR_TALK_HOLD_SEC, generalId?: string, youth = false): void {
+     const root = rootOf(anchor);
+@@ -462,5 +471,6 @@ function presentBubble(anchor: Node, text: string, holdSec: number = AVATAR_TALK
+     const anchorRect = centeredRect(root, anchor, info)!;
+-    _current = { anchor, text, anchorSig: anchorSignature(anchorRect), generalId };
+-    dropHeads(generalId);
+-    if (generalId) loadHeadFor(generalId);
++    const headKey = generalId ? avatarTalkHeadKey(generalId, youth) : undefined;
++    _current = { anchor, text, anchorSig: anchorSignature(anchorRect), generalId, headKey };
++    dropHeads(headKey);
++    if (generalId && headKey) loadHeadFor(generalId, youth, headKey);
+     layoutBubble(root, bubble, anchorRect, text, avoidRects(root, anchor, bubble, info), info);
 diff --git a/assets/scripts/ui/core/YouthPortraitLoader.ts b/assets/scripts/ui/core/YouthPortraitLoader.ts
 new file mode 100644
 index 000000000..08e9d7b55
@@ -188,6 +310,79 @@ index 000000000..08e9d7b55
 +/** 亮相頁（PortraitBorrows）用：開場少年走少年圖，其餘照原本的立繪。 */
 +export function borrowShowcasePortrait(id: string): Promise<BorrowedPortrait | null> {
 +    return isOpeningYouth(id) ? borrowYouthOpeningPortrait(id) : borrowGeneralPortrait(id);
++}
+diff --git a/tests/AvatarTalkYouthHead.test.ts b/tests/AvatarTalkYouthHead.test.ts
+new file mode 100644
+index 000000000..6179af339
+--- /dev/null
++++ b/tests/AvatarTalkYouthHead.test.ts
+@@ -0,0 +1,67 @@
++/**
++ * AvatarTalkYouthHead.test.ts — 點頭像說話的小 Q 頭：少年身分由呼叫端明確帶入（issue 5478）
++ *
++ * 鎖住：帶 youth 旗標取少年圖、沒帶取原圖（成年）；同一位武將先帶後不帶，快取不串用；
++ * 泡泡與頭像來源檔不再用全域判定（isFirstYearReworkOn）決定換圖。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { avatarTalkHeadKey, loadAvatarTalkHead } from '../assets/scripts/core/systems/AvatarTalkHeadSource';
++
++export function createAvatarTalkYouthHeadSuite(): TestSuite {
++    const suite = new TestSuite('AvatarTalkYouthHead (點頭像少年圖 issue 5478)');
++
++    const calls: string[] = [];
++    const loaders = {
++        youth: async (id: string) => { calls.push(`youth:${id}`); return `Y-${id}`; },
++        adult: async (id: string) => { calls.push(`adult:${id}`); return `A-${id}`; },
++    };
++
++    suite.test('帶少年旗標 → 取少年圖，不取成年圖', async () => {
++        calls.length = 0;
++        const frame = await loadAvatarTalkHead('zhao-yun', true, loaders);
++        assert.equals('Y-zhao-yun', frame);
++        assert.equals('youth:zhao-yun', calls.join(','));
++    });
++
++    suite.test('沒帶旗標 → 取原本成年頭像（行為與原來相同）', async () => {
++        calls.length = 0;
++        const frame = await loadAvatarTalkHead('zhao-yun', false, loaders);
++        assert.equals('A-zhao-yun', frame);
++        assert.equals('adult:zhao-yun', calls.join(','));
++    });
++
++    suite.test('非少年武將帶旗標也照樣交給少年來源（由少年來源自己回 null）', async () => {
++        calls.length = 0;
++        await loadAvatarTalkHead('lu-bu', true, loaders);
++        assert.equals('youth:lu-bu', calls.join(','));
++    });
++
++    suite.test('快取鍵：同一武將少年與成年分開，不串用', () => {
++        assert.isTrue(avatarTalkHeadKey('zhao-yun', true) !== avatarTalkHeadKey('zhao-yun', false), '少年與成年的快取鍵必須不同');
++        assert.equals(avatarTalkHeadKey('zhao-yun', false), avatarTalkHeadKey('zhao-yun', false), '同身分鍵要穩定');
++    });
++
++    suite.test('先帶後不帶：快取只保留對應身分，後者仍取成年圖', async () => {
++        const cache = new Map<string, string>();
++        const get = async (id: string, youth: boolean): Promise<string | null> => {
++            const key = avatarTalkHeadKey(id, youth);
++            if (cache.has(key)) return cache.get(key) ?? null;
++            const frame = await loadAvatarTalkHead(id, youth, loaders);
++            if (frame) cache.set(key, frame);
++            return frame;
++        };
++        assert.equals('Y-guo-jia', await get('guo-jia', true));
++        assert.equals('A-guo-jia', await get('guo-jia', false), '先帶少年後，不帶旗標仍要拿成年圖');
++        assert.equals('Y-guo-jia', await get('guo-jia', true), '少年快取仍在');
++    });
++
++    suite.test('泡泡與頭像來源不再有全域少年判定', () => {
++        const src = fs.readFileSync(path.resolve(__dirname, '../assets/scripts/ui/core/AvatarTalkBubble.ts'), 'utf8');
++        assert.isTrue(!src.includes('isFirstYearReworkOn') && !src.includes('isOpeningYouth'), '泡泡不應再用全域判定換少年圖');
++        assert.isTrue(src.includes('loadAvatarTalkHead(generalId, youth') && src.includes('youth: borrowYouthOpeningPortrait'), '泡泡應依呼叫端帶入的 youth 取少年圖');
++    });
++
++    return suite;
 +}
 diff --git a/tests/YouthPortraitArt.test.ts b/tests/YouthPortraitArt.test.ts
 new file mode 100644
