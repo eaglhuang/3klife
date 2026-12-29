@@ -1,0 +1,73 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index fe5ed2224..635712e6a 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -10088,6 +10088,7 @@ export class GameSession implements AcademyRecordPort {
+             switch (e.kind) {
+                 case 'resource': {
+                     if (e.res === 'grain') {
++                        if (!Number.isFinite(e.amount)) break; // NaN 不入帳，免得糧草變 NaN
+                         const next = Math.max(0, Math.min(Math.min(caps.grain, this._military.foodCap), this._military.food + e.amount));
+                         mine.grain += next - this._military.food;
+                         this._military = { ...this._military, food: next };
+@@ -10100,6 +10101,7 @@ export class GameSession implements AcademyRecordPort {
+                         else if (e.amount < 0) { const lost = Math.min(-e.amount, this.silverLedger.silverBalance()); if (lost > 0 && this.silverLedger.spendSilver(lost)) mine.silver -= lost; }
+                     } else {
+                         // 上限看太守府等級，不用任務配表的固定值（否則高等級入帳會把兵削回 3000）
++                        if (!Number.isFinite(e.amount)) break; // NaN 不入帳，免得兵源變 NaN
+                         const next = Math.max(0, Math.min(this._military.cityTroopsCap, this._military.cityTroops + e.amount));
+                         mine.troops += next - this._military.cityTroops;
+                         this._military = { ...this._military, cityTroops: next };
+diff --git a/tests/MissionLedgerNanGuard.test.ts b/tests/MissionLedgerNanGuard.test.ts
+new file mode 100644
+index 000000000..2c87fc2e8
+--- /dev/null
++++ b/tests/MissionLedgerNanGuard.test.ts
+@@ -0,0 +1,47 @@
++/** 任務帳本糝／兵入帳：非有限數（NaN）不得寫進糧草、兵源；正常數值不變。 */
++import { assert, TestSuite } from './TestRunner';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++
++type LedgerHost = { _applyMissionLedger(entries: unknown[], info: unknown): void };
++
++export function createMissionLedgerNanGuardSuite(): TestSuite {
++    const suite = new TestSuite('MissionLedgerNanGuard（任務帳本糝兵 NaN 防護）');
++    const fresh = (): GameSession => new GameSession(3);
++    const apply = (session: GameSession, res: 'grain' | 'troops', amount: number): void =>
++        (session as unknown as LedgerHost)._applyMissionLedger([{ kind: 'resource', res, amount }], {});
++
++    suite.test('糧 NaN 入帳：糧草不變、仍為有限數', () => {
++        const session = fresh();
++        const before = session.military.food;
++        apply(session, 'grain', NaN);
++        assert.isTrue(Number.isFinite(session.military.food), `food=${session.military.food}`);
++        assert.equals(before, session.military.food);
++    });
++
++    suite.test('兵 NaN 入帳：兵源不變、仍為有限數', () => {
++        const session = fresh();
++        const before = session.military.cityTroops;
++        apply(session, 'troops', NaN);
++        assert.isTrue(Number.isFinite(session.military.cityTroops), `troops=${session.military.cityTroops}`);
++        assert.equals(before, session.military.cityTroops);
++    });
++
++    suite.test('兵 Infinity 入帳：夹在兵源上限內，仍為有限數', () => {
++        const session = fresh();
++        apply(session, 'troops', Infinity);
++        assert.isTrue(Number.isFinite(session.military.cityTroops));
++        assert.isTrue(session.military.cityTroops <= session.military.cityTroopsCap);
++    });
++
++    suite.test('正常數值不變：糧 +100、兵 −30 照舊入帳', () => {
++        const session = fresh();
++        const food0 = session.military.food;
++        const troops0 = session.military.cityTroops;
++        apply(session, 'grain', 100);
++        apply(session, 'troops', -30);
++        assert.equals(Math.min(food0 + 100, session.military.foodCap), session.military.food);
++        assert.equals(troops0 - 30, session.military.cityTroops);
++    });
++
++    return suite;
++}
