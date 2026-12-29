@@ -1,8 +1,11 @@
 diff --git a/assets/scripts/ui/life/cocos/LifePageBase.ts b/assets/scripts/ui/life/cocos/LifePageBase.ts
-index c009593e3..0f909ade3 100644
+index c009593e3..2a1c1a482 100644
 --- a/assets/scripts/ui/life/cocos/LifePageBase.ts
 +++ b/assets/scripts/ui/life/cocos/LifePageBase.ts
-@@ -9,14 +9,17 @@ import type { Translate } from './LifePanelView';
+@@ -8,15 +8,21 @@ import { LifeStreetTopBar } from './LifeStreetTopBar';
+ import type { Translate } from './LifePanelView';
++import { MaterialPlate } from '../../components/MaterialPlate';
++import { LOBBY_MATERIAL } from '../../core/LobbyMaterialSkin';
  
 -export const C_PAPER = new Color(255, 247, 228, 255);
 -export const C_BG = new Color(38, 28, 22, 255);
@@ -16,8 +19,9 @@ index c009593e3..0f909ade3 100644
 -export const C_SUB = new Color(225, 205, 170, 255);
 -export const C_TITLE = new Color(255, 222, 150, 255);
 -export const C_INK = new Color(52, 32, 12, 255);
-+// 白瓷色值取自大廳主按鈕同一套材質（ui/core/LobbyMaterialSkin.ts 的 porcelain；
-+// tools_node/bake-porcelain-atlas.py 的 secondary/primary 面；premium-kit-default.json 的 porcelain.inks）
++// 白瓷色值：LobbyMaterialSkin.ts 只匯出材質 id（LOBBY_MATERIAL），沒有色值常數，故色值仍為字面值，出處如下：
++// assets/resources/ui-spec/skins/premium-kit-default.json:186（/kit/materials/porcelain，inks、panel 區）；
++// tools_node/bake-porcelain-atlas.py:112-113（primary 釉 #5cb3c9→#1f6f8e、secondary #eef3ec→#b9d0c8）
 +export const C_PAPER = new Color(255, 250, 240, 255);   // porcelain main ink #FFFAF0
 +export const C_BG = new Color(244, 247, 241, 255);      // panel_porcelain 上緣 #f4f7f1
 +export const C_EDGE = new Color(31, 111, 142, 255);     // primary 釉深端 #1f6f8e（字與邊框共用）
@@ -32,7 +36,12 @@ index c009593e3..0f909ade3 100644
 +export const C_TITLE = new Color(15, 66, 86, 255);      // porcelain main shadow #0F4256
 +export const C_INK = new Color(23, 68, 90, 255);        // #17445A
  
-@@ -74,5 +77,5 @@ export abstract class LifePageBase {
+@@ -31,2 +37,4 @@ export abstract class LifePageBase {
+         placeBox(bg, -w / 2, -h / 2, w, h);
++        // 底板套大廳 porcelain 的 panel 區（缺圖時保留上面的純色 C_BG）
++        MaterialPlate.attach(bg, { kind: 'panel', material: LOBBY_MATERIAL });
+         // 吃掉點擊（不點到底下的大街）
+@@ -74,5 +82,5 @@ export abstract class LifePageBase {
      protected button(name: string, title: string, x: number, y: number, w: number, h: number, primary: boolean, onTap: () => void): void {
 -        const btn = this.round(name, x, y, w, h, primary ? C_GOLD_BTN : C_DARK_BTN);
 +        const btn = this.round(name, x, y, w, h, primary ? C_MAIN_BTN : C_SUB_BTN);
@@ -42,14 +51,16 @@ index c009593e3..0f909ade3 100644
          lb.string = title;
 diff --git a/tests/LifePagePorcelainContrast.test.ts b/tests/LifePagePorcelainContrast.test.ts
 new file mode 100644
-index 000000000..a77a578ee
+index 000000000..e980e42db
 --- /dev/null
 +++ b/tests/LifePagePorcelainContrast.test.ts
-@@ -0,0 +1,65 @@
+@@ -0,0 +1,73 @@
 +/**
 + * LifePagePorcelainContrast — 生活圈子頁（LifePageBase 底）改成大廳藍白玉石後，每個字色對底色 WCAG 對比 ≥ 4.5（issue 5476）
 + * 做法：用 WCAG 相對亮度公式算 LifePageBase 匯出的色常數；字色 × 底色（頁面實際會疊的組合）全部要 ≥ 4.5。
 + */
++import * as fs from 'fs';
++import * as path from 'path';
 +import { TestSuite, assert } from './TestRunner';
 +import {
 +    C_BG, C_CARD, C_PAPER, C_PICK, C_EDGE, C_TEXT, C_SUB, C_TITLE, C_INK, C_MAIN_BTN, C_MAIN_INK, C_SUB_BTN,
@@ -107,6 +118,12 @@ index 000000000..a77a578ee
 +    suite.test('次按鈕字疊在次按鈕底 ≥ 4.5', () => {
 +        const ratio = contrastRatio(C_INK, C_SUB_BTN);
 +        assert.isTrue(ratio >= MIN_CONTRAST, `C_INK on C_SUB_BTN = ${ratio.toFixed(2)}`);
++    });
++
++    suite.test('LifePageBase 底板用 MaterialPlate porcelain（kind panel），材質 id 取 LOBBY_MATERIAL', () => {
++        const src = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/life/cocos/LifePageBase.ts'), 'utf8');
++        assert.isTrue(/MaterialPlate\.attach\(bg,\s*\{\s*kind:\s*'panel'/.test(src), '底板缺 MaterialPlate.attach(bg, { kind: \'panel\' ... })');
++        assert.isTrue(/import \{[^}]*LOBBY_MATERIAL[^}]*\} from '\.\.\/\.\.\/core\/LobbyMaterialSkin'/.test(src), '缺 LOBBY_MATERIAL 匯入');
 +    });
 +
 +    return suite;
