@@ -1,0 +1,19 @@
+{
+  "task": "PROG-r51-tally-pending",
+  "requests": [
+    {
+      "key": "sortie.tally.pending",
+      "zhTW": "這張兵符還沒開放，先換別張",
+      "screen": "sortie-setup-deck",
+      "maxWidth": 24,
+      "note": "出戰編制選卡面板：點了效果未實作（殼）的虎符，擋下不加入卡組時的說明。"
+    },
+    {
+      "key": "sortie.tally.pending.replaced",
+      "zhTW": "舊卡組裡的未開放兵符已換下，空位改由推薦補上",
+      "screen": "sortie-setup-notice",
+      "maxWidth": 30,
+      "note": "進出征編制頁時，舊存檔卡組含殼卡：拿掉殼，空位由推薦補上的通知。"
+    }
+  ]
+}

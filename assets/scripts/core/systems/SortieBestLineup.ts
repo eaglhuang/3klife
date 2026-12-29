@@ -364,7 +364,7 @@ export function buildBestSortieLineup(input: SortieLineupInput, weights: PreBatt
     }
 
     // 4) 虎符卡組：先補剋制主力兵種者，再補不重複兵種與稀有度
-    const tallyPool = Array.from(new Map(input.tallies.map((t) => [t.cardId, t] as const)).values()).sort((a, b) => (a.cardId < b.cardId ? -1 : a.cardId > b.cardId ? 1 : 0));
+    const tallyPool = Array.from(new Map(input.tallies.filter((t) => !t.pendingEffect).map((t) => [t.cardId, t] as const)).values()).sort((a, b) => (a.cardId < b.cardId ? -1 : a.cardId > b.cardId ? 1 : 0));
     const tallyCards: SortieLineupTallyPick[] = [];
     const usedTypes = new Set<string>();
     const remaining = [...tallyPool];

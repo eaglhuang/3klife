@@ -29,6 +29,8 @@ export interface PreBattleTallyCandidate {
     cardId: string;
     unitType: string;
     rarity: string;
+    /** 殼（效果未實作、不能出陣）：推薦一律不挑 */
+    pendingEffect?: boolean;
 }
 
 export interface PreBattleRosterInput {
@@ -204,11 +206,11 @@ function dedupeTallies(tallies: readonly PreBattleTallyCandidate[]): PreBattleTa
     return out;
 }
 
-function recommendTally(
+export function recommendTally(
     tallies: readonly PreBattleTallyCandidate[],
     weights: PreBattleWeights['tally'],
 ): { picks: PreBattleTallyPick[]; shortfall: number } {
-    const pool = dedupeTallies(tallies).sort((a, b) => (a.cardId < b.cardId ? -1 : a.cardId > b.cardId ? 1 : 0));
+    const pool = dedupeTallies(tallies).filter((t) => !t.pendingEffect).sort((a, b) => (a.cardId < b.cardId ? -1 : a.cardId > b.cardId ? 1 : 0));
     const picks: PreBattleTallyPick[] = [];
     const usedTypes = new Set<string>();
     const remaining = [...pool];

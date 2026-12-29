@@ -36,6 +36,7 @@ import { hasUsablePreset, normalizePresetV2, resolvePreset, resolvePresetDeck, r
 import {
     recommendForEncounter,
     recommendPreBattleLoadout,
+    recommendTally,
     type PreBattleCommanderCandidate,
     type PreBattleEncounterRef,
     type PreBattleRecommendation,
@@ -43,6 +44,7 @@ import {
     type PreBattleWeights,
 } from '../../core/systems/PreBattleRecommend';
 import { PLAYER_DECK_MAX_SIZE, toggleDeckCard } from '../../core/services/PlayerDeckRules';
+import { isTallyCardPendingEffect } from '../shared/TallyPendingEffect';
 import { judgeTallies, type TallyMatch, type TallyMatchField } from '../../core/systems/TallyMatchup';
 import type { TallyAffinityProfile } from '../../shared/TallyCardContract';
 import { pickStartingLead } from '../../core/services/StarterRosterService';
@@ -97,6 +99,8 @@ export interface SortieDeckCardInfo {
     unitType: string;
     rarity: PreBattleRosterInput['tallies'][number]['rarity'];
     affinity?: TallyAffinityProfile;
+    /** 綁定的戰法 id；殼（效果未實作）判定用 */
+    battleSkillId?: string;
 }
 
 /** 出戰卡組與選卡面板的一張卡；reason 是一行原因（沒有特別有利或不利時為空） */
@@ -300,6 +304,21 @@ export class SortieSetupController {
     open(): void {
         this._notice = '';
         this._reasonLines = [];
+        this._refreshDeckOnOpen();
+    }
+
+    /** 進編制頁：卡組裡有殼（舊存檔）就拿掉，空位由推薦補上；不動主將與參謀、後勤 */
+    private _refreshDeckOnOpen(): void {
+        const cards = this._deps.prebattle?.cards() ?? [];
+        const pendingIds = new Set(cards.filter((c) => isTallyCardPendingEffect(c)).map((c) => c.cardId));
+        const deck = this._deps.session.deck;
+        if (!deck.some((id) => pendingIds.has(id))) return;
+        const kept = deck.filter((id) => !pendingIds.has(id));
+        const weights = this._deps.prebattle?.weights;
+        const pool = cards.filter((c) => !pendingIds.has(c.cardId) && !kept.includes(c.cardId)).map((c) => ({ cardId: c.cardId, unitType: c.unitType, rarity: c.rarity, pendingEffect: false }));
+        const fill = weights ? recommendTally(pool, weights.tally).picks.map((p) => p.cardId) : [];
+        void this._deps.session.setDeck([...kept, ...fill].slice(0, PLAYER_DECK_MAX_SIZE), cards.map((c) => c.cardId));
+        this._notice = this._tr('sortie.tally.pending.replaced', '舊卡組裡的未開放兵符已換下，空位改由推薦補上');
     }
 
     /** 主將（必須仍可出戰），沒有指定或不能出戰時回傳 null */
@@ -586,7 +605,7 @@ export class SortieSetupController {
     deckSlotCards(): Array<SortieDeckCardInfo | null> {
         const cards = this._deps.prebattle?.cards() ?? [];
         const manual = this._deps.session.deck;
-        const ids = manual.length === 0 ? cards.slice(0, PLAYER_DECK_MAX_SIZE).map((c) => c.cardId) : manual;
+        const ids = manual.length === 0 ? cards.filter((c) => !isTallyCardPendingEffect(c)).slice(0, PLAYER_DECK_MAX_SIZE).map((c) => c.cardId) : manual;
         return Array.from({ length: PLAYER_DECK_MAX_SIZE }, (_, slot) => cards.find((c) => c.cardId === ids[slot]) ?? null);
     }
 
@@ -646,8 +665,14 @@ export class SortieSetupController {
     }
 
     /** 選卡面板點一張卡：放進或拿出卡組；還在用預設卡組時，從預設那幾張開始改 */
-    async toggleDeckPick(cardId: string): Promise<'added' | 'removed' | 'full' | 'unknown'> {
+    async toggleDeckPick(cardId: string): Promise<'added' | 'removed' | 'full' | 'unknown' | 'pending'> {
         const cards = this._deps.prebattle?.cards() ?? [];
+        // 殼卡不能選：已在卡組的可以拿掉，沒在的擋下並跳說明
+        const shell = cards.find((c) => c.cardId === cardId);
+        if (shell && isTallyCardPendingEffect(shell) && !this.deckSlotCards().some((c) => c?.cardId === cardId)) {
+            this._notice = this._tr('sortie.tally.pending', '這張兵符還沒開放，先換別張');
+            return 'pending';
+        }
         const current = this.deckSlotCards().filter((c) => c !== null).map((c) => c!.cardId);
         const { deck, outcome } = toggleDeckCard(current, cardId, Array.from(this._deckPool()));
         if (outcome !== 'added' && outcome !== 'removed') return outcome;
@@ -735,7 +760,7 @@ export class SortieSetupController {
             commanders: commanderPool,
             strategists: generals.map(toCandidate),
             deputies: generals.map(toCandidate),
-            tallies: cards.map((c) => ({ cardId: c.cardId, unitType: c.unitType, rarity: c.rarity })),
+            tallies: cards.map((c) => ({ cardId: c.cardId, unitType: c.unitType, rarity: c.rarity, pendingEffect: isTallyCardPendingEffect(c) })),
         };
         const encounterId = prebattle.currentEncounterId();
         const rec: PreBattleRecommendation = encounterId
@@ -768,6 +793,10 @@ export class SortieSetupController {
         const check = this._deps.session.setSortieSupport(strategist?.id ?? null, deputy?.id ?? null, commanderId);
         if (strategist) this._reasonLines.push(line(t('prebattle.role.strategist'), nameOf(strategist.id), strategist.reasonKey));
         if (deputy) this._reasonLines.push(line(t('prebattle.role.deputy'), nameOf(deputy.id), deputy.reasonKey));
+        // 推薦沒有可用卡可補（留空）時，舊卡組裡的殼也要拿掉
+        if (rec.tallyCards.length === 0 && this._deps.session.deck.some((id) => cards.some((c) => c.cardId === id && isTallyCardPendingEffect(c)))) {
+            await this._deps.session.setDeck([], cards.map((c) => c.cardId));
+        }
         if (rec.tallyCards.length > 0) {
             const names = rec.tallyCards.map((p) => cards.find((c) => c.cardId === p.cardId)?.name ?? p.cardId);
             await this._deps.session.setDeck(rec.tallyCards.map((p) => p.cardId), cards.map((c) => c.cardId));
@@ -836,11 +865,11 @@ export class SortieSetupController {
     }
 
     /** 玩家持有、且在虎符目錄內的卡（不是全目錄） */
-    private _ownedTallies(): Array<{ cardId: string; unitType: string; rarity: string }> {
+    private _ownedTallies(): Array<{ cardId: string; unitType: string; rarity: string; pendingEffect?: boolean }> {
         const owned = new Set(Object.values(this._deps.session.tallyCards ?? {}).map((card) => card.templateId));
         return (this._deps.prebattle?.cards() ?? [])
             .filter((card) => owned.has(card.cardId))
-            .map((card) => ({ cardId: card.cardId, unitType: card.unitType, rarity: card.rarity }));
+            .map((card) => ({ cardId: card.cardId, unitType: card.unitType, rarity: card.rarity, pendingEffect: isTallyCardPendingEffect(card) }));
     }
 
     /** 敵方特徵：優先用注入的；否則由守方敵將的兵種適性推得（S／A 等權，無資料時沒有主力兵種） */
@@ -983,7 +1012,7 @@ export class SortieSetupController {
         const resolved = resolvePreset(entry, commander.id, deployableIds);
         const owned = new Set(Object.values(this._deps.session.tallyCards ?? {}).map((card) => card.templateId));
         const catalog = this._deps.prebattle?.cards();
-        const usableCards = new Set((catalog ? catalog.map((c) => c.cardId) : Array.from(owned)).filter((id) => owned.has(id)));
+        const usableCards = new Set((catalog ? catalog.filter((c) => !isTallyCardPendingEffect(c)).map((c) => c.cardId) : Array.from(owned)).filter((id) => owned.has(id)));
         const deckResult = resolvePresetDeck(entry?.deck, usableCards);
         this.lastAppliedSlotLeaders = resolveSlotLeaders(entry?.slotLeaders, commander.id, deployableIds);
         if (!hasUsablePreset(resolved) && deckResult.deck.length === 0) {

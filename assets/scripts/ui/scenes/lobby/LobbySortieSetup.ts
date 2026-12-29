@@ -101,6 +101,7 @@ async function buildSortieSetup(ctx: LobbySortieSetupContext): Promise<void> {
         unitType: card.unitType,
         rarity: card.rarity,
         affinity: card.affinity,
+        battleSkillId: card.battleSkillId,
     }));
     // 副將可施放招式提示用的戰法與奧義定義（與戰場同一份 JSON）
     const [castTactics, castUltimates] = await Promise.all([loadTacticDefinitionMap(), loadUltimateDefinitionMap()]);
@@ -589,7 +590,7 @@ function openDeckSheet(ctx: LobbySortieSetupContext): void {
         deckSheet = new SortieDeckSheet(card, DECK_FILTERS, {
             onToggle: (cell) => {
                 void sortie.toggleDeckPick(cell.cardId).then((outcome) => {
-                    deckHint = outcome === 'full' ? services().i18n.tr('sortie.deck.full', '卡組滿了，先點一張已選的拿出來') : deckReason(cell);
+                    deckHint = outcome === 'full' ? services().i18n.tr('sortie.deck.full', '卡組滿了，先點一張已選的拿出來') : outcome === 'pending' ? services().i18n.tr('sortie.tally.pending', '這張兵符還沒開放，先換別張') : deckReason(cell);
                     refreshSortieSetup(ctx);
                 }).catch((error) => { UCUFLogger.warn(LogCategory.DATA, '[LobbyScene] 卡組存檔失敗', error); });
             },
