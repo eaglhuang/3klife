@@ -1,0 +1,142 @@
+diff --git a/tools_node/cloud-sim/real-city-growth.ts b/tools_node/cloud-sim/real-city-growth.ts
+index ca4078bc2..7da7837e9 100644
+--- a/tools_node/cloud-sim/real-city-growth.ts
++++ b/tools_node/cloud-sim/real-city-growth.ts
+@@ -274,20 +274,19 @@ async function runOne(seed: number, strat: Strat): Promise<RunResult> {
+     return { firstSeason, yearly, endConds, endScale: scaleOf(s, cityId), endLargeType: endLargeType || null, finalTier: scaleOf(s, cityId), gross: endExp - startExp + spent, startExp, endExp, spent, ctx };
+ }
+ 
+-/** 學府開放：依年底名聲與城數逐年判定（開了不回收）。回傳每級首次開放年（未開為 null）與卡住原因。 */
+-function academyOfRun(r: RunResult): { openYear: Array<number | null>; errors: string[]; stuckPerLevel: Array<string | null> } {
++/** 學府開放（逐年，開了不回收）：輸入每年（聲望, 城數）。回傳每級首次開放年，與未開時以年末數值逐級比對的卡住原因。 */
++function academyOfYearly(yearly: Array<{ year: number; fame: number; cities: number }>): { openYear: Array<number | null>; errors: string[]; stuckPerLevel: Array<string | null> } {
+     const max = ACADEMY_OPEN_GATE_CONFIG.maxLevel;
+     const openYear: Array<number | null> = Array.from({ length: max }, () => null);
+     const errors: string[] = [];
+     let level = 0;
+-    for (const y of r.yearly) {
++    for (const y of yearly) {
+         const res = evaluateAcademyOpenGate({ reputation: y.fame, ownedCities: y.cities, currentLevel: level });
+         if (!res.ok) { errors.push(`第 ${y.year} 年判定失敗：${res.message}`); continue; }
+         for (const k of res.newlyOpened) if (openYear[k - 1] === null) openYear[k - 1] = y.year;
+         level = res.level;
+     }
+-    // 每級以「年末最終數值」對該級自己的門檻判定（依序開放，高級另受低級牽制）
+-    const last = r.yearly[r.yearly.length - 1];
++    const last = yearly[yearly.length - 1];
+     const stuckPerLevel: Array<string | null> = openYear.map((y, i) => {
+         if (y !== null || !last) return null;
+         const repShort = ACADEMY_OPEN_GATE_CONFIG.reputation[i] - last.fame > 0;
+@@ -297,37 +296,63 @@ function academyOfRun(r: RunResult): { openYear: Array<number | null>; errors: s
+     return { openYear, errors, stuckPerLevel };
+ }
+ 
++/** 城數條件（聲望視為足夠，只看城數） */
++const CITY_ONLY_FAME = 1e9;
++/** 聲望假設：每年增加量，第 y 年底聲望 = rate × y（僅為假設輸入，不是學府聲望來源） */
++const FAME_RATES = [10, 20, 30, 40, 50];
++
++const fmtYear = (y: number): string => `第 ${y} 年`;
++
+ function academySection(strat: Strat, results: RunResult[]): string[] {
+     const lines: string[] = [];
+     const out = (line = ''): void => { lines.push(line); };
+     const N = results.length;
+     out(`## ${STRAT_NAME[strat]}`);
+     out('');
+-    out(`有效 ${N} 局。名聲來源：GameSession.fame（來源待裁）。城數：_playerCityList().length。`);
++    out(`### ① 真實十年流程，只看每年底城數（聲望視為足夠）`);
+     out('');
+-    out('| 學府 | 開放 n/N | 中位年 | 最早 | 最晚 | 十年內未開 | 未開時卡在 |');
+-    out('|---|---|---|---|---|---|---|');
+-    const runs = results.map(academyOfRun);
++    out('| 學府 | 城數條件開放 n/N | 中位年 | 最早 | 最晚 | 十年內未開 |');
++    out('|---|---|---|---|---|---|');
++    const cityRuns = results.map((r) => academyOfYearly(r.yearly.map((y) => ({ year: y.year, fame: CITY_ONLY_FAME, cities: y.cities }))));
+     for (let k = 0; k < ACADEMY_OPEN_GATE_CONFIG.maxLevel; k++) {
+-        const years = runs.map((x) => x.openYear[k]).filter((y): y is number => y !== null);
+-        const notOpen = runs.filter((x) => x.openYear[k] === null);
+-        const stuckCount: Record<string, number> = {};
+-        for (const x of notOpen) { const st = x.stuckPerLevel[k]; if (st) stuckCount[st] = (stuckCount[st] ?? 0) + 1; }
+-        const stuckText = Object.keys(stuckCount).length ? Object.entries(stuckCount).map(([a, b]) => `${a}×${b}`).join('、') : '-';
++        const years = cityRuns.map((x) => x.openYear[k]).filter((y): y is number => y !== null);
+         const med = years.length ? median(years) : NaN;
+-        const fmtY = (y: number) => `第 ${y} 年`;
+-        out(`| 第 ${k + 1} 級 | ${years.length}/${N} | ${Number.isNaN(med) ? '-' : fmtY(med)} | ${years.length ? fmtY(Math.min(...years)) : '-'} | ${years.length ? fmtY(Math.max(...years)) : '-'} | ${notOpen.length ? `十年內未開 ×${notOpen.length}` : '0'} | ${notOpen.length ? stuckText : '-'} |`);
++        out(`| 第 ${k + 1} 間（需城 ${ACADEMY_OPEN_GATE_CONFIG.cities[k]}） | ${years.length}/${N} | ${Number.isNaN(med) ? '-' : fmtYear(med)} | ${years.length ? fmtYear(Math.min(...years)) : '-'} | ${years.length ? fmtYear(Math.max(...years)) : '-'} | ${N - years.length ? `十年內未開 ×${N - years.length}（卡城數）` : '0'} |`);
+     }
+-    const fameEnd = results.map((r) => r.yearly[r.yearly.length - 1]?.fame ?? 0);
+-    const citiesEnd = results.map((r) => r.yearly[r.yearly.length - 1]?.cities ?? 0);
+-    out(`第 10 年末：名聲 中位 ${median(fameEnd)}、最高 ${Math.max(...fameEnd)}；玩家城數 中位 ${median(citiesEnd)}、最高 ${Math.max(...citiesEnd)}。`);
+-    const errs = runs.flatMap((x) => x.errors);
+     out('');
+-    out(`判定錯誤：${errs.length} 筆${errs.length ? `（首例：${errs[0]}）` : ''}`);
++    out(`### ② 聲望假設（每年 +X，與真實城數合併）`);
++    out('');
++    out('| 聲望每年 +X | 第 1 間 | 第 2 間 | 第 3 間 | 第 4 間 | 第 5 間 |');
++    out('|---|---|---|---|---|---|');
++    for (const rate of FAME_RATES) {
++        const runs = results.map((r) => academyOfYearly(r.yearly.map((y) => ({ year: y.year, fame: rate * y.year, cities: y.cities }))));
++        const cells = ACADEMY_OPEN_GATE_CONFIG.reputation.map((_, k) => {
++            const years = runs.map((x) => x.openYear[k]).filter((y): y is number => y !== null);
++            if (years.length === N) return `${fmtYear(median(years))}（${N}/${N}）`;
++            const stuck: Record<string, number> = {};
++            for (const x of runs) { const st = x.stuckPerLevel[k]; if (st && x.openYear[k] === null) stuck[st] = (stuck[st] ?? 0) + 1; }
++            const txt = Object.entries(stuck).map(([a, b]) => `${a}×${b}`).join('、');
++            return years.length ? `${fmtYear(median(years))}（${years.length}/${N}；未開 ${txt}）` : `十年內未開（${txt || '-'}）`;
++        });
++        out(`| ${rate} | ${cells.join(' | ')} |`);
++    }
++    out('');
++    const endCities = results.map((r) => r.yearly[r.yearly.length - 1]?.cities ?? 0);
++    out(`城數：第 10 年末中位 ${median(endCities)}、最高 ${Math.max(...endCities)}。`);
+     out('');
+     return lines;
+ }
+ 
++/** 學府結論（一句）：全局、不分玩法。依學府門檻與量測到的第 10 年末城數推算 */
++function academyConclusion(all: RunResult[]): string {
++    const maxRep = ACADEMY_OPEN_GATE_CONFIG.reputation[ACADEMY_OPEN_GATE_CONFIG.maxLevel - 1];
++    const needCities = ACADEMY_OPEN_GATE_CONFIG.cities[ACADEMY_OPEN_GATE_CONFIG.maxLevel - 1];
++    const needRate = Math.ceil(maxRep / 10);
++    const maxObserved = Math.max(0, ...all.map((r) => r.yearly[r.yearly.length - 1]?.cities ?? 0));
++    const cityOk = maxObserved >= needCities;
++    return `結論：要在第 10 年內開滿五間，聲望每年至少 ${needRate}（第 10 年底達 ${maxRep}），且城數至少 ${needCities} 座（量測到的第 10 年末最高城數 ${maxObserved}，${cityOk ? '已達' : '未達，城數是卡點'}）；城數達標的年份須在第 10 年底前。`;
++}
++
+ /** 都城條件表（全力經營）：第 10 年底（第 40 季結算後）每項條件現值中位／最高對門檻，與是否達標局數 */
+ function capitalSection(results: RunResult[]): string[] {
+     const lines: string[] = [];
+@@ -368,12 +393,13 @@ async function main(): Promise<void> {
+     const t0 = Date.now();
+     const lines: string[] = [];
+     const out = (line = ''): void => { lines.push(line); console.log(line); };
+-    const acad: string[] = [`# r43+v67 學府開放年份（與城市成長量測同一輪）`, '', `局數 ${RUNS}（seed 1..${RUNS}）｜季數 ${SEASONS}（${SEASONS / 4} 年）｜年底判定 evaluateAcademyOpenGate（cloud/v67-pure-1）`, ''];
++    const acad: string[] = [`# r43+v67 學府開放年份（與城市成長量測同一輪）`, '', `局數 ${RUNS}（seed 1..${RUNS}）｜季數 ${SEASONS}（${SEASONS / 4} 年）｜年底判定 evaluateAcademyOpenGate（cloud/v67-pure-1）。①城數條件（真實流程）②聲望假設（每年 +10/20/30/40/50）`, ''];
+     out(`# r43 玩家城升級量測（v4）`);
+     out('');
+     out(`局數 ${RUNS}（seed 1..${RUNS}）｜季數 ${SEASONS}（${SEASONS / 4} 年）｜玩家城＝homeCityId(playerHallMapSeat)`);
+     out('');
+     const capital: string[] = [];
++    const allRuns: RunResult[] = [];
+     for (const strat of STRATS) {
+         const results: RunResult[] = [];
+         const skipped: Array<{ seed: number; reason: string }> = [];
+@@ -383,6 +409,9 @@ async function main(): Promise<void> {
+         }
+         const N = Math.max(1, results.length);
+         acad.push(...academySection(strat, results));
++        allRuns.push(...results);
++        const fameEnd = results.map((r) => r.yearly[r.yearly.length - 1]?.fame ?? 0);
++        acad.push(`附錄（僅供參考，非學府聲望；模擬 fame 第 10 年末：中位 ${median(fameEnd)}、最高 ${Math.max(...fameEnd)}）`, '');
+         if (strat === 'full') capital.push(...capitalSection(results));
+         out(`## ${STRAT_NAME[strat]}`);
+         out('');
+@@ -446,6 +475,7 @@ async function main(): Promise<void> {
+         out('');
+     }
+     fs.writeFileSync(OUT_CAPITAL, capital.join('\n') + '\n');
++    acad.push(academyConclusion(allRuns), '');
+     out(`耗時 ${((Date.now() - t0) / 1000).toFixed(1)} 秒`);
+     fs.mkdirSync(path.dirname(OUT), { recursive: true });
+     fs.writeFileSync(OUT, lines.join('\n') + '\n');
