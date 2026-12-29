@@ -1,0 +1,146 @@
+diff --git a/assets/scripts/ui/coreux/SettingsLayout.ts b/assets/scripts/ui/coreux/SettingsLayout.ts
+index 07d59fce1..217573902 100644
+--- a/assets/scripts/ui/coreux/SettingsLayout.ts
++++ b/assets/scripts/ui/coreux/SettingsLayout.ts
+@@ -148,9 +148,7 @@ export function settingsBackupScreen(width: number, height: number, v: SettingsB
+     const p = f.portrait;
+     const out = uxBackdrop(f, SETTINGS_BG, 0.36);
+     const top = uxHeader(f, out, { back: v.back, backName: 'BtnBackupBack', title: t('save.io.title'), sub: '' });
+-    const { x, w } = f.safe;
+-    const cw = p ? w - 24 : 1000;
+-    const cx = x + (w - cw) / 2;
++    const { cx, cw } = backupColumn(f);
+     const padX = p ? 16 : 40;
+     const padY = p ? 14 : 24;
+     const gap = p ? 14 : 24;
+@@ -162,21 +160,57 @@ export function settingsBackupScreen(width: number, height: number, v: SettingsB
+     y += body.height + padY * 2 + gap;
+     out.push({ k: 'button', name: 'Export', action: 'export', style: 'gold', label: t('save.io.export'), sub: t('ui.settings.export.sub'), size: p ? 19 : 42, x: cx, y, w: cw, h: btnH });
+     y += btnH + gap;
+-    const noteSize = p ? 14 : 30;
+     if (v.canImport) {
+         const h = p ? 54 : 106;
+         out.push({ k: 'button', name: 'Import', action: 'import', style: 'dark', label: t('save.io.import'), size: p ? 17 : 36, x: cx, y, w: cw, h });
+         y += h + gap;
+-    } else if (!v.status) {
+-        out.push({ k: 'text', text: t('ui.settings.import.where'), size: noteSize, color: 'dim', align: 'center', x: cx, y, w: cw, h: p ? 24 : 48 });
+     }
+-    if (v.status) {
+-        const fit = uxFitText(v.status, cw, p ? 90 : 132, p ? 16 : 34, p ? UX_MIN.portrait.font : UX_MIN.landscape.font);
+-        out.push({ k: 'text', text: v.status, size: fit.size, color: 'hi', align: 'center', valign: 'top', wrap: true, x: cx, y, w: cw, h: fit.height });
++    const note = backupHintLayout(f, y, v.canImport, v.status);
++    if (note.hintBox) {
++        const b = note.hintBox;
++        out.push({ k: 'text', text: t('ui.settings.import.where'), size: note.hintSize, color: 'dim', align: 'center', x: b.x, y: b.y, w: b.w, h: b.h });
++    }
++    if (note.statusBox) {
++        const b = note.statusBox;
++        out.push({ k: 'text', text: v.status, size: note.statusSize, color: 'hi', align: 'center', valign: 'top', wrap: true, x: b.x, y: b.y, w: b.w, h: b.h });
+     }
+     return { frame: f, items: out };
+ }
+ 
++/** 存檔備份頁的內容欄（橫屏固定 1000，直屏留邊 12） */
++function backupColumn(f: UxFrame): { cx: number; cw: number } {
++    const { x, w } = f.safe;
++    const cw = f.portrait ? w - 24 : 1000;
++    return { cx: x + (w - cw) / 2, cw };
++}
++
++export interface BackupHintLayout {
++    /** 沒有匯入鈕時才顯示「要讀回匯出的檔案，請到標題畫面」；不受狀態文字影響 */
++    hintVisible: boolean;
++    hintBox: UxRect | null;
++    hintSize: number;
++    statusBox: UxRect | null;
++    statusSize: number;
++}
++
++/** 提示與狀態文字的框：提示在 y 起，狀態文字接在提示下方（有提示才留間距），兩者互不相交。y 是匯出／匯入鈕之後的起點。 */
++export function backupHintLayout(f: UxFrame, y: number, canImport: boolean, statusText: string): BackupHintLayout {
++    const p = f.portrait;
++    const { cx, cw } = backupColumn(f);
++    const hintVisible = !canImport;
++    const hintH = p ? 24 : 48;
++    const hintBox = hintVisible ? { x: cx, y, w: cw, h: hintH } : null;
++    let statusBox: UxRect | null = null;
++    let statusSize = p ? 16 : 34;
++    if (statusText) {
++        const statusY = hintVisible ? y + hintH + (p ? 8 : 12) : y;
++        const fit = uxFitText(statusText, cw, p ? 90 : 132, p ? 16 : 34, p ? UX_MIN.portrait.font : UX_MIN.landscape.font);
++        statusBox = { x: cx, y: statusY, w: cw, h: fit.height };
++        statusSize = fit.size;
++    }
++    return { hintVisible, hintBox, hintSize: p ? 14 : 30, statusBox, statusSize };
++}
++
+ function drawBrief(f: UxFrame, out: UxItem[], r: UxRect, lines: readonly [string, string, string, string]): void {
+     const p = f.portrait;
+     out.push({ k: 'box', style: 'row', ...r });
+diff --git a/tests/SettingsBackupHintAlwaysVisible.test.ts b/tests/SettingsBackupHintAlwaysVisible.test.ts
+new file mode 100644
+index 000000000..34959dc38
+--- /dev/null
++++ b/tests/SettingsBackupHintAlwaysVisible.test.ts
+@@ -0,0 +1,61 @@
++/** SettingsBackupHintAlwaysVisible.test.ts — 存檔備份頁：「要讀回匯出的檔案，請到標題畫面」不受匯出後狀態文字影響，且與狀態文字不相交。 */
++import { assert, TestSuite } from './TestRunner';
++import { backupHintLayout, settingsBackupScreen } from '../assets/scripts/ui/coreux/SettingsLayout';
++import { SETTINGS_TEXT, settingsText } from '../assets/scripts/ui/coreux/SettingsText';
++import { uxFrame, type UxItem, type UxRect } from '../assets/scripts/ui/coreux/UxDraw';
++
++const t = settingsText();
++const HINT = SETTINGS_TEXT['ui.settings.import.where'];
++const STATUS = '已匯出存檔，請妥善保管。';
++const PHONE = { w: 390, h: 844 };
++const LANDSCAPE = { w: 844, h: 390 };
++
++const overlaps = (a: UxRect, b: UxRect): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
++const textBoxes = (items: readonly UxItem[]): { text: string; box: UxRect }[] => items.flatMap((d) => (d.k === 'text' ? [{ text: d.text, box: { x: d.x, y: d.y, w: d.w, h: d.h } }] : []));
++
++export function createSettingsBackupHintAlwaysVisibleSuite(): TestSuite {
++    const suite = new TestSuite('SettingsBackupHintAlwaysVisible（備份頁提示常駐）');
++
++    suite.test('匯出後有狀態文字：提示仍顯示（手機 390×844 與橫屏 844×390）', () => {
++        for (const v of [PHONE, LANDSCAPE]) {
++            const f = uxFrame(v.w, v.h);
++            const layout = backupHintLayout(f, 300, false, STATUS);
++            assert.isTrue(layout.hintVisible);
++            assert.isTrue(layout.statusBox !== null);
++        }
++    });
++
++    suite.test('提示與狀態文字互不相交（多個起點 y，兩種視埠）', () => {
++        for (const v of [PHONE, LANDSCAPE]) {
++            const f = uxFrame(v.w, v.h);
++            for (const y of [0, 120, 300, 520]) {
++                const layout = backupHintLayout(f, y, false, STATUS);
++                assert.isTrue(layout.hintBox !== null && layout.statusBox !== null);
++                assert.isFalse(overlaps(layout.hintBox as UxRect, layout.statusBox as UxRect));
++                assert.isTrue((layout.statusBox as UxRect).y >= (layout.hintBox as UxRect).y + (layout.hintBox as UxRect).h);
++            }
++        }
++    });
++
++    suite.test('可匯入時不畫提示；沒有狀態文字時只有提示', () => {
++        const f = uxFrame(PHONE.w, PHONE.h);
++        assert.isFalse(backupHintLayout(f, 300, true, '').hintVisible);
++        const onlyHint = backupHintLayout(f, 300, false, '');
++        assert.isTrue(onlyHint.hintVisible);
++        assert.isTrue(onlyHint.statusBox === null);
++    });
++
++    suite.test('整頁渲染：有狀態文字時提示與狀態都在，且不重疊（手機與橫屏）', () => {
++        for (const v of [PHONE, LANDSCAPE]) {
++            const items = settingsBackupScreen(v.w, v.h, { back: '回標題', canImport: false, status: STATUS }, t).items;
++            const boxes = textBoxes(items);
++            const hint = boxes.find((b) => b.text === HINT);
++            const status = boxes.find((b) => b.text === STATUS);
++            assert.isTrue(hint !== undefined);
++            assert.isTrue(status !== undefined);
++            assert.isFalse(overlaps((hint as { box: UxRect }).box, (status as { box: UxRect }).box));
++        }
++    });
++
++    return suite;
++}
