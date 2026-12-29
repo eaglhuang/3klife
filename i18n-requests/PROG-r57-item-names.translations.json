@@ -1,0 +1,24 @@
+{
+  "task": "PROG-r57-item-names",
+  "note": "4 個道具缺正式名（item.name.<id>）。中文沿用 ItemDef 現有名稱（祈風令／祈雨符／鹽／米）；zh-CN、en、ja 為本次提議譯名，待總PM 過目後再入 i18n。",
+  "translations": {
+    "en": {
+      "item.name.item-weather-wind": "Wind Prayer Token",
+      "item.name.item-weather-rain": "Rain Prayer Talisman",
+      "item.name.salt": "Salt",
+      "item.name.rice": "Rice"
+    },
+    "ja": {
+      "item.name.item-weather-wind": "祈風令",
+      "item.name.item-weather-rain": "祈雨符",
+      "item.name.salt": "塩",
+      "item.name.rice": "米"
+    },
+    "zh-CN": {
+      "item.name.item-weather-wind": "祈风令",
+      "item.name.item-weather-rain": "祈雨符",
+      "item.name.salt": "盐",
+      "item.name.rice": "米"
+    }
+  }
+}

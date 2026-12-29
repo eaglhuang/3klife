@@ -1,0 +1,35 @@
+{
+  "task": "PROG-r57-item-names",
+  "status": "待總PM 過目",
+  "note": "4 個道具缺正式名（item.name.<id>）。中文沿用 ItemDef 現有名稱（祈風令／祈雨符／鹽／米）；zh-CN、en、ja 為本次提議譯名，待總PM 過目後再入 i18n。",
+  "requests": [
+    {
+      "key": "item.name.item-weather-wind",
+      "zhTW": "祈風令",
+      "screen": "道具名（戰場天氣道具，改為大風）",
+      "maxWidth": 8,
+      "note": "ItemDef ITEM_WEATHER_WIND；PROG-2-0932"
+    },
+    {
+      "key": "item.name.item-weather-rain",
+      "zhTW": "祈雨符",
+      "screen": "道具名（戰場天氣道具，改為雨天）",
+      "maxWidth": 8,
+      "note": "ItemDef ITEM_WEATHER_RAIN；PROG-2-0932"
+    },
+    {
+      "key": "item.name.salt",
+      "zhTW": "鹽",
+      "screen": "道具名（雜貨鋪）",
+      "maxWidth": 4,
+      "note": "ItemDef id salt（grocery-shop.json）"
+    },
+    {
+      "key": "item.name.rice",
+      "zhTW": "米",
+      "screen": "道具名（雜貨鋪）",
+      "maxWidth": 4,
+      "note": "ItemDef id rice（grocery-shop.json）"
+    }
+  ]
+}
