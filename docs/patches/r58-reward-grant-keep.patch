@@ -116,6 +116,190 @@ index 6b7cadae7..7282d31e9 100644
          assert.equals(AMI_TEN_GRANT_KEY, trimmed.grants[0].key);
          assert.equals(`k${REWARD_GRANT_LIMIT + 49}`, trimmed.grants[trimmed.grants.length - 1].key);
      }));
+diff --git a/tests/GradMarriageReplay.test.ts b/tests/GradMarriageReplay.test.ts
+new file mode 100644
+index 000000000..6418755aa
+--- /dev/null
++++ b/tests/GradMarriageReplay.test.ts
+@@ -0,0 +1,178 @@
++/**
++ * GradMarriageReplay.test.ts — 學府結業與婚配的 A/B 讀檔重觸發比對。
++ *
++ * A：存檔後直接讀入（全新 GameSession）。
++ * B：另讀一份相同存檔（全新 GameSession），再觸發同一入口一次（結業重呼叫／同一提親再回應）。
++ * 比較：名冊、配偶、名聲、糧兵、道具、獎勵發放鍵、錢包（連線券）、聘禮金。差應為 0。
++ *
++ * 錢包與聘禮金不在 GameSession 存檔內（正式版是伺服器／錢包權威），這裡視為外部狀態：
++ * 存檔當下複製一份，A、B 各拿一份，與存檔一起讀入。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { createLocalApi } from '../assets/scripts/core/api/localserver/createLocalApi';
++import type { WalletAuthority } from '../assets/scripts/core/api/localserver/WalletCommands';
++import { normalizeRewardConfig } from '../assets/scripts/shared/reward/RewardConfig';
++import { rollMarriageProposal, type MarriageProposal } from '../assets/scripts/core/systems/MarriageProposal';
++import { SUPPORT_TICKET_BUNDLES } from '../assets/scripts/core/systems/SupportTicketSources';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import type { AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
++
++const rewardConfig = normalizeRewardConfig(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'resources', 'data', 'reward-config.json'), 'utf8')));
++
++const CHILD = { id: 'child-a', name: '少主', str: 30, lea: 30, int: 30, pol: 30, cha: 30, learnedTraits: ['TRT_OLD'] } as unknown as GeneralConfig;
++const snap = (): AcademyStateSnapshot => ({
++    graduated: true, childId: 'child-a',
++    stats: { str: 210, lea: 180, int: 150, pol: 120, cha: 140 },
++    learnedTactics: ['TAC_LIAODI_JIXIAN'], learnedTraits: ['TRT_GANGYI_GUOGAN'],
++} as unknown as AcademyStateSnapshot);
++
++/** 外部狀態：錢包（連線券等）與聘禮金；隨存檔一起複製給 A、B */
++interface External { wallet: Record<string, number>; gold: number }
++
++class FakeWallet implements WalletAuthority {
++    public bag: Record<string, number> = {};
++    public balance(c: string): number { return this.bag[c] ?? 0; }
++    public spend(c: string, a: number): boolean { if (this.balance(c) < a) return false; this.bag[c] = this.balance(c) - a; return true; }
++    public snapshot(): Record<string, number> { return { ...this.bag }; }
++    public credit(c: string, a: number): void { this.bag[c] = this.balance(c) + a; }
++}
++
++type Store = { _store: Map<string, unknown> };
++/** 複製一份記憶體存檔（值逐一 JSON 複製，兩份互不影響） */
++function copyAdapter(src: MemoryStorageAdapter): MemoryStorageAdapter {
++    const out = new MemoryStorageAdapter();
++    const from = (src as unknown as Store)._store;
++    (out as unknown as Store)._store = new Map([...from].map(([k, v]) => [k, JSON.parse(JSON.stringify(v ?? null))]));
++    return out;
++}
++
++/** 全新 GameSession 讀檔（不綁領獎 API） */
++async function loadFresh(adapter: MemoryStorageAdapter): Promise<GameSession> {
++    const s = new GameSession();
++    s.setRosterStore(new InMemoryRosterStore([]));
++    s.setSaveService(new PlayerSaveService(adapter));
++    s.setRandomSource(() => 0.4);
++    assert.isTrue(await s.load(), '讀入存檔');
++    return s;
++}
++
++/** 全新 GameSession 讀檔並綁好領獎 API（錢包來自外部狀態副本） */
++async function loadWithRewards(adapter: MemoryStorageAdapter, ext: External): Promise<{ session: GameSession; wallet: FakeWallet }> {
++    const session = await loadFresh(adapter);
++    const wallet = new FakeWallet();
++    wallet.bag = { ...ext.wallet };
++    const bundle = createLocalApi(new PlayerSaveService(new MemoryStorageAdapter()));
++    bundle.setWallet(wallet);
++    bundle.setItemAuthority(session.itemAuthority());
++    bundle.setRewardAuthority(session.rewardAuthority());
++    bundle.setRewardConfig(rewardConfig);
++    session.setRewardApi(bundle.api);
++    return { session, wallet };
++}
++
++/** 可比較的狀態摘要 */
++function digest(s: GameSession, ext: External): string {
++    const roster = s.roster
++        .map((g) => {
++            const x = g as unknown as Record<string, unknown>;
++            return { id: x.id, name: x.name, str: x.str, lea: x.lea, int: x.int, pol: x.pol, cha: x.cha, tactics: x.learnedTactics, traits: x.learnedTraits, rating: x.graduationRating, spouse: x.spouse };
++        })
++        .sort((a, b) => String(a.id).localeCompare(String(b.id)));
++    const grants = (s as unknown as { _rewardMeta: { grants: { key: string }[] } })._rewardMeta.grants.map((g) => g.key);
++    return JSON.stringify({
++        roster,
++        roster2: s.roster.map((g) => g.id).sort(),
++        spouses: [...s.spouseIds()].sort(),
++        fame: s.fame,
++        military: s.military,
++        inventory: s.inventory,
++        proposal: s.marriageProposal?.id ?? null,
++        grants,
++        wallet: ext.wallet,
++        gold: ext.gold,
++    });
++}
++
++export function createGradMarriageReplaySuite(): TestSuite {
++    const suite = new TestSuite('GradMarriageReplay (學府結業／婚配 A/B 讀檔重觸發比對)');
++
++    suite.test('結業：首次領獎入帳，存檔後 A 直接讀、B 讀後再觸發結業入口，券／貨幣／道具／獎勵紀錄差為 0', async () => {
++        const adapter = new MemoryStorageAdapter();
++        const wallet = new FakeWallet();
++        const first = new GameSession();
++        first.setRosterStore(new InMemoryRosterStore([{ ...CHILD }]));
++        first.setSaveService(new PlayerSaveService(adapter));
++        first.setRandomSource(() => 0.4);
++        const bundle = createLocalApi(new PlayerSaveService(new MemoryStorageAdapter()));
++        bundle.setWallet(wallet);
++        bundle.setItemAuthority(first.itemAuthority());
++        bundle.setRewardAuthority(first.rewardAuthority());
++        bundle.setRewardConfig(rewardConfig);
++        first.setRewardApi(bundle.api);
++
++        const before = wallet.balance('mentorTickets');
++        const r = await first.graduateFromAcademy('child-a', snap());
++        assert.isTrue(r !== null, '結業成功');
++        const expected = r && (r as unknown as { grade?: string }).grade === 'S' ? 15 : 10;
++        assert.equals(before + expected, wallet.balance('mentorTickets'), '首次結業連線券 +N（B 級 10、S 級 15）');
++        assert.isTrue(!!(await first.save()), '結業後存檔');
++        const ext: External = { wallet: wallet.snapshot(), gold: 0 };
++
++        const A = await loadWithRewards(copyAdapter(adapter), { ...ext, wallet: { ...ext.wallet } });
++        const B = await loadWithRewards(copyAdapter(adapter), { ...ext, wallet: { ...ext.wallet } });
++        const dA0 = digest(A.session, ext);
++        const b0 = B.wallet.balance('mentorTickets');
++        assert.equals(before + expected, b0, 'B 讀入的錢包與首次一致');
++
++        // B 再觸發結業入口一次（同一學員、同一紀錄）
++        await B.session.graduateFromAcademy('child-a', snap());
++        assert.equals(b0, B.wallet.balance('mentorTickets'), 'B 重觸發後券差為 0');
++        assert.equals(dA0, digest(B.session, { wallet: B.wallet.snapshot(), gold: 0 }), 'A、B 名冊／獎勵紀錄／錢包差為 0');
++        console.log('      [A]', dA0);
++    });
++
++    suite.test('婚配：正式產生的提親應允一次，存檔後 A 直接讀、B 讀後同一提親再回應，配偶／名聲／貨幣／道具／糧兵差為 0', async () => {
++        const adapter = new MemoryStorageAdapter();
++        const roster = [
++            { id: 'a', name: '趙a', faction: 'player', gender: '男', age: 20, ep: 50, role: 'Combat', fatherId: 'founder' },
++            { id: 'lead', name: '趙lead', faction: 'player', gender: '男', age: 30, ep: 10, role: 'Combat', fatherId: 'founder' },
++        ] as unknown as GeneralConfig[];
++        const first = new GameSession();
++        first.setRosterStore(new InMemoryRosterStore(roster.map((g) => ({ ...g }))));
++        first.setSaveService(new PlayerSaveService(adapter));
++        first.setRandomSource(() => 0);
++        const fi = first as unknown as { _clanTier: number; _leadGeneralId: string | null; _marriageProposal: MarriageProposal | null };
++        fi._clanTier = 2;
++        fi._leadGeneralId = 'lead';
++        // 提親用正式的擲法產生（與季末擲親同一函式），這裡直接掛上當前提親
++        fi._marriageProposal = rollMarriageProposal([roster[0]], 2, 'suitor-1', () => 0) as MarriageProposal;
++        assert.isTrue(fi._marriageProposal !== null, '提親產生');
++
++        let gold = 0;
++        const ok = await first.respondMarriageProposal(true, (amt) => { gold += amt; });
++        assert.isTrue(ok.ok, '成年當家應允成功');
++        assert.equals(1, first.roster.filter((g) => g.id === 'suitor-1').length, '成功後配偶入名冊 +1（無家族設定時配偶走 enrollGenerals）');
++        assert.isTrue(!!(await first.save()), '婚配後存檔');
++        const ext: External = { wallet: {}, gold };
++
++        const A = await loadFresh(copyAdapter(adapter));
++        const B = await loadFresh(copyAdapter(adapter));
++        const dA = digest(A, ext);
++        assert.equals(dA, digest(B, ext), '讀檔後 A、B 起點相同');
++
++        // B 對同一提親再回應一次（提親已在存檔中清除，不應再入帳）
++        const bGold = { gold: ext.gold };
++        const again = await B.respondMarriageProposal(true, (amt) => { bGold.gold += amt; });
++        assert.isFalse(again.ok, '同一提親再回應：不成功');
++        assert.equals(ext.gold, bGold.gold, '聘禮金不重複入帳');
++        assert.equals(dA, digest(B, { wallet: {}, gold: bGold.gold }), 'A、B 配偶／名聲／貨幣／道具／糧兵差為 0');
++        console.log('      [A]', dA);
++    });
++
++    return suite;
++}
 diff --git a/tests/LoginMakeupOverProtected.test.ts b/tests/LoginMakeupOverProtected.test.ts
 new file mode 100644
 index 000000000..8ce812df6
@@ -446,6 +630,185 @@ index 000000000..bed5ef39b
 +        await runStreetVisit(s.api);
 +        const extra = s.session.silverLedger.silverBalance() - before;
 +        assert.equals(0, extra, `街道首訪多發 ${extra} 銀（應為 0）`);
++    });
++
++    return suite;
++}
+diff --git a/tests/RewardGrantGuard300.test.ts b/tests/RewardGrantGuard300.test.ts
+new file mode 100644
+index 000000000..7dda34c80
+--- /dev/null
++++ b/tests/RewardGrantGuard300.test.ts
+@@ -0,0 +1,173 @@
++/**
++ * RewardGrantGuard300.test.ts — 紀錄 500 筆（永久類 300 + 可裁類 200，真實鍵格式、依遊玩順序）經正式 trimGrants 後：
++ * (a) 登入補發能補出哪幾天；(b) 年終守衛（有／無前一年鍵、第一年）照現行為；(c) 「只算可裁類<200」的守衛改法在本案例解不了；
++ * 極端：可裁類 200 筆完全沒有登入鍵時，補發是否全擋。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { normalizeRewardMeta, REWARD_GRANT_LIMIT, type StoredGrant } from '../assets/scripts/shared/reward/RewardRules';
++import { loginMakeupClaims, DAILY_JADE_SINCE, LOGIN_TICKET_SINCE } from '../assets/scripts/core/systems/LoginMakeupSources';
++import { dailyJadeClaims } from '../assets/scripts/core/systems/DailyJadeSources';
++import { loginTicketClaim } from '../assets/scripts/core/systems/SupportTicketSources';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++
++const PINNED_N = 300;
++const TRIMMABLE_N = REWARD_GRANT_LIMIT;
++/** 測試端自己列的永久類前綴（與 RewardRules 的 PINNED_PREFIXES 一致，用來分類計數，不直接讀私有常數） */
++const PINNED_HEADS = ['redeem:', 'support-exchange:', 'outing-box:', 'support-ticket:term:', 'support-ticket:graduation:', 'yearEnd:'];
++const isPinnedKey = (k: string): boolean => PINNED_HEADS.some((p) => k.startsWith(p));
++
++const grant = (key: string): StoredGrant => ({ key, kind: 'bundle', refId: 'x', result: {} });
++const storedOf = (raw: StoredGrant[]): StoredGrant[] => normalizeRewardMeta({ v: 1, seq: 0, rng: null, pity: {}, grants: raw }).grants;
++const days = (from: string, to: string): string[] => {
++    const out: string[] = [];
++    for (let t = Date.parse(`${from}T00:00:00Z`); t <= Date.parse(`${to}T00:00:00Z`); t += 86_400_000) out.push(new Date(t).toISOString().slice(0, 10));
++    return out;
++};
++
++/** 連登區段 12-01..12-27（今天 12-27，連續 27 天，第 d 天的連登序號＝d）；漏發的鍵由 MISSING_DAYS 指定 */
++const STREAK = { lastLoginDay: '2026-12-27', consecutiveDays: 27 };
++const DAYS_27 = days('2026-12-01', '2026-12-27');
++/** 漏發的日子：12-21（連線券週期日）與 12-23（每日靈玉起算日）的真實應有鍵都不寫入；12-20 真實規則下本來沒有鍵，不算漏發 */
++const MISSING_DAYS = new Set(['2026-12-21', '2026-12-23']);
++/** 這些日子的所有「真實應有鍵」（依 dailyJadeClaims／loginTicketClaim 同式產生）即為漏發目標 */
++function realLoginKeys(index: number, day: string): string[] {
++    const out = day >= DAILY_JADE_SINCE ? dailyJadeClaims(index, day).map((c) => c.grantKey) : [];
++    const t = day >= LOGIN_TICKET_SINCE ? loginTicketClaim(index, day) : null;
++    if (t) out.push(t.grantKey);
++    return out;
++}
++
++/** 永久類 300 筆：五種永久前綴輪流（全在 PINNED 內），另在 2025 年終鍵之外不含其他年終鍵 */
++function pinnedList(withPrevYearEnd: boolean): StoredGrant[] {
++    const out: StoredGrant[] = [];
++    for (let n = 0; n < PINNED_N; n++) {
++        if (n === 0 && withPrevYearEnd) out.push(grant('yearEnd:2025:rank'));
++        else out.push(grant([`redeem:code-${n}`, `support-exchange:card-${n}`, `outing-box:${n}`, `support-ticket:term:c:${n}`, `support-ticket:graduation:c${n}`][n % 5]));
++    }
++    return out;
++}
++
++/** 可裁類 200 筆（真實鍵格式）：每天先寫登入鍵（jade／ticket，缺的略過），再寫一般鍵 merc-parting；依日序，像實際遊玩 */
++function trimmableWithLogins(): StoredGrant[] {
++    const buckets: StoredGrant[][] = DAYS_27.map((day, i) => {
++        const b: StoredGrant[] = [];
++        // 真實登入鍵：只有功能起算日之後、且該日真實會產生的鍵才寫入；漏發日略過
++        if (!MISSING_DAYS.has(day)) for (const k of realLoginKeys(i + 1, day)) b.push(grant(k));
++        return b;
++    });
++    const loginN = buckets.reduce((s, b) => s + b.length, 0);
++    for (let g = 0; g < TRIMMABLE_N - loginN; g++) buckets[g % DAYS_27.length].push(grant(`merc-parting:c${g}:${DAYS_27[g % DAYS_27.length]}`));
++    return buckets.flat();
++}
++
++/** 預期補發清單：漏發日真實應有的登入鍵（起算日之後才算） */
++const EXPECTED_MAKEUP = DAYS_27.flatMap((day, i) => (MISSING_DAYS.has(day) ? realLoginKeys(i + 1, day) : [])).sort();
++
++/** 可裁類 200 筆但完全沒有登入鍵（極端情況） */
++function trimmableNoLogin(): StoredGrant[] {
++    return Array.from({ length: TRIMMABLE_N }, (_, g) => grant(`merc-parting:c${g}:${DAYS_27[g % DAYS_27.length]}`));
++}
++
++/** 交錯：可裁鍵依序，永久鍵均勻穿插（實際遊玩順序） */
++function interleave(trim: StoredGrant[], pinned: StoredGrant[]): StoredGrant[] {
++    const out: StoredGrant[] = [];
++    let p = 0;
++    trim.forEach((t, j) => {
++        out.push(t);
++        const share = Math.round(((j + 1) * pinned.length) / trim.length);
++        while (p < share) out.push(pinned[p++]);
++    });
++    while (p < pinned.length) out.push(pinned[p++]);
++    return out;
++}
++
++/** 500 筆紀錄，經正式 normalizeRewardMeta（內含 trimGrants）讀入 */
++function recordOf(trim: StoredGrant[], withPrevYearEnd: boolean): StoredGrant[] {
++    const raw = interleave(trim, pinnedList(withPrevYearEnd));
++    assertLen(raw, PINNED_N + TRIMMABLE_N, '前置：原始 500 筆');
++    return storedOf(raw);
++}
++
++function assertLen(list: StoredGrant[], n: number, msg: string): void {
++    assert.equals(n, list.length, msg);
++}
++
++/** 純函式：只算可裁類筆數（非永久類、非 AMI 鍵）；守衛改法用 */
++const trimmableCount = (gs: readonly StoredGrant[]): number => gs.filter((g) => !isPinnedKey(g.key) && g.key !== 'opening:ami-ten').length;
++
++/** 守衛的現行判斷（與 GameSession.canResendYearEndReward 同式），用於 (c) 的對照 */
++const alternativeGuard = (gs: readonly StoredGrant[], year: number): boolean => {
++    if (gs.some((g) => g.key === `yearEnd:${year}:rank`)) return false;
++    return trimmableCount(gs) < REWARD_GRANT_LIMIT || gs.some((g) => g.key === `yearEnd:${year - 1}:rank`);
++};
++
++function sessionWith(grants: StoredGrant[]): GameSession {
++    services().initialize();
++    const session = services().session as GameSession;
++    const raw = session as unknown as { _rewardMeta: { grants: StoredGrant[] } };
++    raw._rewardMeta = { ...raw._rewardMeta, grants };
++    return session;
++}
++
++export function createRewardGrantGuard300Suite(): TestSuite {
++    const suite = new TestSuite('RewardGrantGuard300 (永久 300 + 可裁 200 的補發與年終守衛)');
++
++    suite.test('前置：500 筆經正式 trimGrants 後沒有被裁（可裁類 ≤200 不超額）', () => {
++        const stored = recordOf(trimmableWithLogins(), true);
++        assert.equals(PINNED_N + TRIMMABLE_N, stored.length, '讀入後仍 500 筆');
++        assert.equals(TRIMMABLE_N, trimmableCount(stored), '可裁類筆數 200（含登入鍵與一般鍵）');
++    });
++
++    suite.test('(a) 登入補發：連登 12-01..12-27 中漏發的 12-21、12-23 會被補出（精確等於真實應有鍵）', () => {
++        const stored = recordOf(trimmableWithLogins(), true);
++        const claims = loginMakeupClaims(STREAK, stored);
++        const keys = claims.map((c) => c.grantKey).sort();
++        console.log('      [a] 補發 grantKey：', keys.join(', '));
++        assert.isTrue(keys.length > 0, '補發清單非空');
++        assert.isTrue(keys.includes('daily-jade:login:2026-12-23'), '應補 12-23 每日靈玉登入鍵');
++        assert.isTrue(keys.includes('support-ticket:login:2026-12-21'), '應補 12-21 連線券登入鍵');
++        assert.isFalse(keys.some((k) => k.endsWith(':2026-12-22')), '12-22 有鍵，不補');
++        assert.isFalse(keys.some((k) => k.endsWith(':2026-12-19')), '12-19 有鍵，不補');
++        assert.equals(EXPECTED_MAKEUP.join('|'), keys.join('|'), '補發清單恰為漏發日的真實應有鍵');
++        const days = new Set(keys.map((k) => k.slice(-10)));
++        assert.equals(2, days.size, '補出的日子恰為 12-21 與 12-23');
++    });
++
++    suite.test('(b1) 年終：有前一年鍵 yearEnd:2025:rank → canResendYearEndReward(2026) 為 true（可重送）', () => {
++        const session = sessionWith(recordOf(trimmableWithLogins(), true));
++        assert.isTrue(session.canResendYearEndReward(2026), '有前一年鍵，可重送');
++    });
++
++    suite.test('(b2) 年終：沒有前一年鍵 → canResendYearEndReward(2026) 為 false（照現行為斷言：500 筆≥200 且無前一年鍵即擋）', () => {
++        // 現行行為：紀錄 ≥200 且沒有 yearEnd:2025:rank → 擋；這裡照現行為斷言，不代表是正確行為
++        const session = sessionWith(recordOf(trimmableWithLogins(), false));
++        assert.isFalse(session.canResendYearEndReward(2026), '現行：無前一年鍵且紀錄滿 → 擋');
++    });
++
++    suite.test('(b3) 年終：第一年（year-1 不存在，沒有任何前一年鍵）→ 同 (b2)，被擋（照現行為斷言）', () => {
++        // 第一年：紀錄內沒有任何 yearEnd:* 鍵；year=2026 視為遊戲第一年
++        const session = sessionWith(recordOf(trimmableWithLogins(), false));
++        assert.isFalse(session.canResendYearEndReward(2026), '第一年無前一年鍵 → 擋');
++    });
++
++    suite.test('(c) 守衛改法「只算可裁類筆數<200」在本案例解不了：可裁類 = 200，判定仍為擋', () => {
++        const stored = recordOf(trimmableWithLogins(), false);
++        const cnt = trimmableCount(stored);
++        assert.equals(200, cnt, '前置：可裁類 200');
++        assert.isFalse(cnt < REWARD_GRANT_LIMIT, '可裁類 200 < 200 為 false');
++        assert.isFalse(alternativeGuard(stored, 2026), '改法在無前一年鍵時仍擋');
++        const session = sessionWith(stored);
++        assert.isFalse(session.canResendYearEndReward(2026), '現行守衛同樣擋（與改法結果一致）');
++    });
++
++    suite.test('極端：可裁類 200 筆完全沒有登入鍵時，登入補發全擋（照實斷言）', () => {
++        const stored = recordOf(trimmableNoLogin(), true);
++        assert.equals(0, stored.filter((g) => g.key.startsWith('daily-jade:login:') || g.key.startsWith('support-ticket:login:')).length, '前置：無任何登入鍵');
++        const claims = loginMakeupClaims(STREAK, stored);
++        assert.equals(0, claims.length, '無登入鍵時 trustedAfter 為 null，漏發日全都不補（全擋）');
++        assert.isTrue(EXPECTED_MAKEUP.length > 0, '前置：確實有漏發的真實應有鍵');
 +    });
 +
 +    return suite;
