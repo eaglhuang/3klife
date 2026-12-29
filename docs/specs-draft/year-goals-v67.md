@@ -169,3 +169,9 @@
 ## 草案狀態
 
 - 此檔停在草案，等 D2 開關總表與總PM決定開哪些；「若打開就加入」的項目將替換「許願 N 次」、「插旗 N 枚」這類湊數目標。
+
+## 更正：傭兵結義有未成年檢查（取代上文「移出 v67」）
+
+- 已對碼確認：`GameSession.ts:2330` 附近，`isAdultAge(template.age ?? actualAgeOf(...))`，未成年或年齡不明回 `underage`，在扣點數與扣酒之前擋下；點數與名酒兩條路都適用。測試：AdultPaths、MercenaryOath。
+- 因此 4-4「傭兵結義一次（好感 60 以上，只給成年角色）」**放回 v67 候選**，狀態：可用。
+- 先前「未找到 isAdult 檢查」的判斷是查錯檔（只查了 MercenaryPanelView／OathConfig，沒查 GameSession），以本段為準。
