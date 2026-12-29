@@ -1,0 +1,114 @@
+diff --git a/assets/scripts/core/managers/CityCloudAdapter.ts b/assets/scripts/core/managers/CityCloudAdapter.ts
+index 3cca525bc0..3f8ba09105 100644
+--- a/assets/scripts/core/managers/CityCloudAdapter.ts
++++ b/assets/scripts/core/managers/CityCloudAdapter.ts
+@@ -3,7 +3,7 @@
+  *
+  * 原則：
+  * - 判斷與升級用我方現行規則（cityUpgradeCheck、applyCityUpgrade，見 GameSession）。
+- * - 不填假數字：對不上的欄位不補值；民生（livelihood）沒有對應，load() 回 stat-unmapped（見 STAT_SOURCE）。
++ * - 不填假數字：對不上的欄位不補值；民生（livelihood）沒有對應，畫面資料整格省略（見 STAT_SOURCE），其餘八項照常回傳。
+  * - 升級不收費：cost 固定 0（我方規則不收費），畫面不顯示費用。
+  * - 圍城／治安暫停：我方規則沒有，不顯示。
+  * - 打探不經此檔（同步入口無法扣款，見 attachCityCloudSources）。
+@@ -29,7 +29,7 @@ const TIER_OF_SCALE: Readonly<Record<CityScale, CityTier>> = {
+     ruined: 'ruin', small: 'small', middle: 'mid', large: 'large', capital: 'capital',
+ };
+ 
+-/** 雲端九項 → 我方十項（只列有直接對應的）。民生（livelihood）沒有對應：null，load() 因此回 stat-unmapped。 */
++/** 雲端九項 → 我方十項（只列有直接對應的）。民生（livelihood）沒有對應：null，load() 省略該格（不補 0、不回錯）。 */
+ const STAT_SOURCE: Readonly<Record<StatKey, CityItemId | null>> = {
+     livelihood: null, construction: 'construction', order: 'security',
+     fertility: 'soil', fishing: 'fishing', livestock: 'herding',
+@@ -75,8 +75,10 @@ function upgradeAdapterOf(s: GameSession): CloudCityAdapter {
+             const value = (id: CityItemId | null): number | null => (id === null ? null : (v.items.find((i) => i.id === id)?.value ?? null));
+             const stats = {} as Record<StatKey, number>;
+             for (const key of Object.keys(STAT_SOURCE) as StatKey[]) {
+-                const got = value(STAT_SOURCE[key]);
+-                // 沒有對應來源的數值不補 0：整體回 stat-unmapped，畫面不顯示假數字
++                const source = STAT_SOURCE[key];
++                // 沒有對應來源的格子整格省略（不補 0、不顯示假數字）；有來源卻取不到值才回 stat-unmapped
++                if (source === null) continue;
++                const got = value(source);
+                 if (got === null) return { ok: false, reason: 'stat-unmapped' };
+                 stats[key] = got;
+             }
+diff --git a/docs/design/cloud-wiring-v2-notes-0842.md b/docs/design/cloud-wiring-v2-notes-0842.md
+new file mode 100644
+index 0000000000..ae578ffea1
+--- /dev/null
++++ b/docs/design/cloud-wiring-v2-notes-0842.md
+@@ -0,0 +1,34 @@
++# 雲端接線 v2 筆記（PROG-0842）
++
++## 1. 畫面仍讀取民生、費用、暫停的位置（只列，未改）
++
++- `assets/scripts/ui/components/CityStatusPanel.ts`
++  - 249：費用「銀兩」`cl.costSilver`
++  - 250：費用「糧草」`cl.costGrain`
++  - 319–320：`paused` 分支，顯示「暫停成長」
++  - 7、311：註解提到「暫停成長」
++  - 民生沒有字面出現在此檔；九項列與條件列經 `CityStatusFake` 的 `STAT_ORDER`／`statRows`／`upgradeChecklist` 讀到 `livelihood`。
++- `assets/scripts/ui/components/CityUpgradeAnimation.ts`：未見民生、費用、暫停的字樣。
++- `assets/scripts/ui/components/CityUpgradeStage.ts`：未見民生、費用、暫停的字樣。
++- 非畫面檔、仍帶這些概念（本輪未改）：
++  - `assets/scripts/core/economy/CityStatusFake.ts`：16、22、32 民生標籤；38 `ORDER_PAUSE_BELOW`；74 `besieged`；104 民生條件；211 `paused` 判斷；252 假資料民生值。
++  - `assets/scripts/core/economy/CityUpgradeService.ts`：195–196 圍城／治安暫停（僅假資料 evaluate 路徑）；255–256 文案。
++- 注意：雲端 load 已省略民生，`statRows`、`statValue` 與 `upgradeChecklist` 讀到 `livelihood` 會得到 undefined；本輪不改，交由本地團隊。
++
++## 2. 獲得代碼與中文備援（performUpgrade 的 gained）
++
++| 代碼 | 翻譯鍵 | 中文備援 | 參數 |
++|---|---|---|---|
++| officers | ui.city_upgrade.gain_posts | 升級得到：官職格 {0}→{1} | 升級前／後官職格數 |
++| title | ui.city_upgrade.gain_title | 稱號：{0}→{1} | 升級前／後規模名 |
++
++- 兩鍵已在 `i18n-requests/PROG-city-upgrade-gains.json`，不需新增請求檔。
++- gained 只帶代碼，不帶數字；官職格數需由畫面用升級前後的 before／after 自行取得。
++
++## 3. 切換到真資料
++
++- 一行：`assets/scripts/core/economy/CityUpgradeService.ts` 第 163 行 `return overrideSource ?? FAKE_SOURCE;` 改為 `return overrideSource ?? CLOUD_SOURCE;`
++- 開關兩個：
++  - `cityPagesOn`：`assets/resources/data/world-city-start-owner.v1.json` 內改為 `true`，或預覽網址加 `?cityPagesOn=1`（目前為 false）。
++  - `cityTribute`：只有網址 `?cityTribute=1`，沒有資料檔開關（`CityTribute.ts` 的 `cityTributeFlagged`）。
++- 打探另需 `intelOn`：同一資料檔內改為 `true`，或網址 `?intelOn=1`（目前為 false）。
+diff --git a/tests/CityCloudWiring.test.ts b/tests/CityCloudWiring.test.ts
+index be8897cb72..30185358bb 100644
+--- a/tests/CityCloudWiring.test.ts
++++ b/tests/CityCloudWiring.test.ts
+@@ -214,6 +214,34 @@ export function createCityCloudWiringSuite(): TestSuite {
+         assert.equals('not-player-city', r.reason);
+     }));
+ 
++    suite.test('真 GameSession 雲端資料：load 省略民生、其餘八項照常；check 通過且不收費；perform 通過，獲得為 officers、title', () => withSwitches({ cityTribute: true }, async () => {
++        const s = await startSession();
++        const home = homeOf(s);
++        setCityDev(s, home, scaleEntry('ruined', 20));
++        useCloudUpgrade(s);
++        const loaded = dataSource().load(home);
++        assert.isTrue(loaded.ok, `load 應成功（民生省略、其餘八項照常）：${JSON.stringify(loaded)}`);
++        if (!loaded.ok) return;
++        const stats = loaded.status.stats as unknown as Record<string, number>;
++        assert.isFalse('livelihood' in stats, '畫面資料不含民生');
++        assert.equals(8, Object.keys(stats).length, '其餘八項照常回傳');
++        for (const k of ['construction', 'order', 'fertility', 'fishing', 'livestock', 'commerce', 'dining', 'tools']) {
++            assert.isTrue(typeof stats[k] === 'number', `${k} 為數字`);
++        }
++        const check = checkUpgrade(home);
++        assert.isTrue(check.ok, `check 應通過：${JSON.stringify(check)}`);
++        if (check.ok) {
++            assert.equals(0, check.cost.silver, '不收銀兩');
++            assert.equals(0, check.cost.grain, '不收糧草');
++        }
++        const r = performUpgrade(home);
++        assert.isTrue(r.ok, `perform 應成功：${JSON.stringify(r)}`);
++        if (!r.ok) return;
++        assert.equals('officers,title', r.gained.join(','), '獲得只有官職格與稱號');
++        const screenData = JSON.stringify({ status: loaded.status, gained: r.gained });
++        assert.isFalse(/livelihood|"fee"|"cost"|silver|grain/.test(screenData), '畫面資料不含民生與費用');
++    }));
++
+     // ── 打探（真路徑：purchaseCityScout 的 async port，port.screen 即 GameSession.cityScreen） ──
+ 
+     suite.test('打探同步入口未接線：CityScoutService.scoutCity 沒注入時 not-available（同步不能扣款）', () => withSwitches({ cityTribute: true }, async () => {
