@@ -93,3 +93,72 @@ export function createDialogueNoGeneralIdLeakSuite(): TestSuite {
 
     return suite;
 }
+
+const CJK = /[\u4e00-\u9fff]/;
+const GUAN_ID = 'guanyu';
+const GUAN_ZH = '關羽';
+const NAME_KEY = 'life.find.name.guanyu';
+const EN_TEXT = 'Come on';
+
+/** 切換 ServiceLoader 的 i18n 語系（讀本機檔，不碰 cc resources）。結束後由呼叫端還原 zh-TW。 */
+async function useLocale(locale: 'zh-TW' | 'zh-CN' | 'en' | 'ja'): Promise<void> {
+    const { ServiceLoader } = require('../assets/scripts/core/managers/ServiceLoader') as typeof import('../assets/scripts/core/managers/ServiceLoader');
+    const i18n = ServiceLoader.getInstance().i18n as unknown as { loadJson: unknown; loadFont: unknown; setLocale: (l: string) => Promise<void> };
+    i18n.loadJson = async (p: string) => loadLocale(p.replace('i18n/', ''));
+    i18n.loadFont = async () => { throw new Error('no font'); };
+    await i18n.setLocale(locale);
+}
+
+function setRoster(generals: Array<{ id: string; name: string }>): void {
+    const { ServiceLoader } = require('../assets/scripts/core/managers/ServiceLoader') as typeof import('../assets/scripts/core/managers/ServiceLoader');
+    (ServiceLoader.getInstance().session as unknown as { _roster: { replaceAll: (g: unknown[]) => void } })._roster.replaceAll(generals);
+}
+
+export function createDialogueNameLocaleSuite(): TestSuite {
+    const suite = new TestSuite('DialogueNameLocale（對白武將名走既有譯名，不印中文）');
+
+    suite.test('名冊路徑：英文語系下對白不含中文，且用英文譯名', async () => {
+        try {
+            await useLocale('en');
+            const toast = captureToast([]);
+            setRoster([{ id: GUAN_ID, name: GUAN_ZH }]);
+            const msg = toast(GUAN_ID, EN_TEXT);
+            assert.isFalse(CJK.test(msg), `英文語系對白含中文：${msg}`);
+            assert.equals(`${loadLocale('en')[NAME_KEY]}：${EN_TEXT}`, msg);
+        } finally {
+            setRoster([]);
+            await useLocale('zh-TW');
+        }
+    });
+
+    suite.test('主檔路徑：英文語系下對白不含中文，且用英文譯名', async () => {
+        try {
+            await useLocale('en');
+            const toast = captureToast([{ id: GUAN_ID, name: GUAN_ZH }]);
+            setRoster([]);
+            const msg = toast(GUAN_ID, EN_TEXT);
+            assert.isFalse(CJK.test(msg), `英文語系對白含中文：${msg}`);
+            assert.equals(`${loadLocale('en')[NAME_KEY]}：${EN_TEXT}`, msg);
+        } finally {
+            await useLocale('zh-TW');
+        }
+    });
+
+    suite.test('名冊與主檔路徑：日文、簡中語系用各自譯名', async () => {
+        try {
+            for (const locale of ['ja', 'zh-CN'] as const) {
+                await useLocale(locale);
+                const toast = captureToast([{ id: GUAN_ID, name: GUAN_ZH }]);
+                setRoster([{ id: GUAN_ID, name: GUAN_ZH }]);
+                assert.equals(`${loadLocale(locale)[NAME_KEY]}：${EN_TEXT}`, toast(GUAN_ID, EN_TEXT), `${locale} 名冊路徑`);
+                setRoster([]);
+                assert.equals(`${loadLocale(locale)[NAME_KEY]}：${EN_TEXT}`, toast(GUAN_ID, EN_TEXT), `${locale} 主檔路徑`);
+            }
+        } finally {
+            setRoster([]);
+            await useLocale('zh-TW');
+        }
+    });
+
+    return suite;
+}

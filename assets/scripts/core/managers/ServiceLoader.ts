@@ -124,6 +124,7 @@ import { FRIENDSHIP_ACTION_WEIGHTS_JSON } from "../systems/FriendshipActionEngin
 import { DEFAULT_STORY_CONFIG, normalizeStoryConfig, STORY_CONFIG_JSON, type StoryConfigV1 } from "../../shared/story/StoryConfig";
 import { ITEM_CONFIG_JSON, normalizeItemConfig, DEFAULT_ITEM_CONFIG, type ItemConfigV1 } from "../../shared/item/ItemConfig";
 import { setBattleSkillNameTranslator } from "../../shared/BattleSkillPresentation";
+import { battleGeneralDisplayName } from "../../battle/shared/BattleLogLabel";
 import { DEFAULT_SUPPORT_CARDS_CONFIG, normalizeSupportCards, SUPPORT_CARDS_JSON, type SupportCardsConfigV1 } from "../../shared/support/SupportCardConfig";
 import { DEFAULT_SUPPORT_RULES, normalizeSupportRules, SUPPORT_RULES_JSON, withSupportItems, type SupportRulesV1 } from "../../shared/support/SupportRules";
 import { ACADEMY_INHERIT_MARKS_JSON, configureAcademyInheritMarks, type AcademyInheritMarksConfig } from "../systems/nurture/AcademyInheritAndMarks";
@@ -333,9 +334,11 @@ export class ServiceLoader {
         this.sync.setup(this.event, this.network);
         this.npcMemory.setup(this.event, this.npcDialogue, this.sync);
         this.dialogue.setup(this.event, this.session, this.npcDialogue, () => this.sync.getMemorySaveId(), (generalId, text) => {
-            const name = this.session.roster.find((g) => g.id === generalId)?.name
-                ?? this.session.adultTemplateOf(generalId)?.name
-                ?? this.i18n.tr('ui.general.ux.id_unknown', '未知');
+            const rawName = this.session.roster.find((g) => g.id === generalId)?.name
+                ?? this.session.adultTemplateOf(generalId)?.name;
+            const name = rawName !== undefined
+                ? battleGeneralDisplayName(generalId, rawName, (key, zh) => this.i18n.tr(key, zh))
+                : this.i18n.tr('ui.general.ux.id_unknown', '未知');
             this.event.emit("SHOW_TOAST", { message: `${name}：${text}`, duration: 4 });
         });
 
