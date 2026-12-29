@@ -11,10 +11,10 @@ import { services } from '../../core/managers/ServiceLoader';
 import { PlayerRosterService } from '../../core/services/PlayerRosterService';
 import { isApiFail } from '../../shared/api/ApiProtocol';
 import type { SaveRestartInfoResult } from '../../shared/api/ApiCommands';
-import { reloadApp, runRestartJob } from '../../core/services/SaveRestartRunner';
-import { planAfterReload } from '../../core/services/SaveReloadFailPrompt';
+import { runRestartJob } from '../../core/services/SaveRestartRunner';
+import { RELOAD_BUSY_TEXT_KEY, RELOAD_FAIL_PROMPT } from '../../core/services/SaveReloadFailPrompt';
 import { SAVE_RESTART_FALLBACK, failureKey } from '../../core/services/SaveRestartText';
-import { showSaveReloadFailOverlay } from './SaveReloadFailOverlay';
+import { reloadWithWatchdog } from './SaveReloadFailOverlay';
 
 function t(key: string): string {
     const text = services().i18n.t(key);
@@ -42,13 +42,8 @@ export async function runRestartAndReload(kind: RestartKind, onStatus: (text: st
         if (kind === 'restart') PlayerRosterService.clear();
         onStatus(t(`save.${kind}.done`));
         setTimeout(() => {
-            const reloaded = reloadApp((globalThis as { location?: { reload?: () => void } }).location, () => { game.restart(); });
-            const plan = planAfterReload(reloaded);
-            if (plan.showOverlay) {
-                const message = t(plan.textKey);
-                onStatus(message);
-                showSaveReloadFailOverlay(message);
-            }
+            const failText = t(RELOAD_FAIL_PROMPT.textKey);
+            reloadWithWatchdog(t(RELOAD_BUSY_TEXT_KEY), failText, () => { game.restart(); }, () => onStatus(failText));
         }, 600);
         return true;
     } catch {
