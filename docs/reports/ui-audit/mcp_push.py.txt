@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+# 推送多個文字檔到 eaglhuang/3klife 分支 cloud/B-intel（經 GitHub MCP push_files）。
+import json
+import os
+import posixpath
+import re
+import shutil
+import subprocess
+import sys
+
+URL = "https://api.githubcopilot.com/mcp/"
+OWNER = "eaglhuang"
+REPO = "3klife"
+BRANCH = "cloud/B-intel"
+ALLOWED_PREFIXES = ("docs/reports/", "docs/patches/")
+SCRATCH = "/tmp/claude-0/s/378172317350/scratchpad"
+PROTO = "2025-03-26"
+USAGE = ("用法: python3 -I mcp_push.py --message-file M [--dry-run] "
+         "本機路徑:倉庫路徑 ...")
+
+
+def die(msg, code=1):
+    print(msg, file=sys.stderr)
+    sys.exit(code)
+
+
+def parse_args(argv):
+    msg_file = None
+    dry = False
+    pairs = []
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--message-file":
+            i += 1
+            if i >= len(argv):
+                die("缺 --message-file 的值\n" + USAGE, 2)
+            msg_file = argv[i]
+        elif a == "--dry-run":
+            dry = True
+        elif a in ("-h", "--help"):
+            print(USAGE)
+            sys.exit(0)
+        else:
+            pairs.append(a)
+        i += 1
+    if not msg_file:
+        die("缺 --message-file\n" + USAGE, 2)
+    if not pairs:
+        die("缺檔案對應\n" + USAGE, 2)
+
+    files = []
+    for p in pairs:
+        if ":" not in p:
+            die("格式錯誤（需 本機路徑:倉庫路徑）: " + p, 2)
+        local, repo_path = p.rsplit(":", 1)
+        if not repo_path or posixpath.isabs(repo_path):
+            die("倉庫路徑不合法: " + repo_path, 2)
+        if ".." in repo_path.split("/") or posixpath.normpath(repo_path) != repo_path:
+            die("倉庫路徑不可含 .. 或非正規化: " + repo_path, 2)
+        if not repo_path.startswith(ALLOWED_PREFIXES):
+            die("倉庫路徑必須以 docs/reports/ 或 docs/patches/ 開頭: " + repo_path, 2)
+        if not os.path.isfile(local):
+            die("本機檔案不存在: " + local, 2)
+        files.append((local, repo_path))
+    return msg_file, dry, files
+
+
+def read_text(path):
+    with open(path, "rb") as f:
+        raw = f.read()
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        die("非 UTF-8 文字檔，拒絕推送: " + path, 2)
+
+
+def post(session_id, payload, tmpdir, tag):
+    body_path = os.path.join(tmpdir, "req_%s.json" % tag)
+    hdr_path = os.path.join(tmpdir, "hdr_%s.txt" % tag)
+    out_path = os.path.join(tmpdir, "out_%s.txt" % tag)
+    with open(body_path, "wb") as f:
+        f.write(json.dumps(payload, ensure_ascii=False).encode("utf-8"))
+    cmd = [
+        "curl", "-sS", "-X", "POST", URL,
+        "-H", "Content-Type: application/json",
+        "-H", "Accept: application/json, text/event-stream",
+        "-H", "Authorization: Bearer dummy",
+        "-H", "MCP-Protocol-Version: " + PROTO,
+    ]
+    if session_id:
+        cmd += ["-H", "Mcp-Session-Id: " + session_id]
+    cmd += ["--data-binary", "@" + body_path,
+            "-D", hdr_path, "-o", out_path, "-w", "%{http_code}"]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        die("curl 失敗(%d): %s" % (r.returncode, r.stderr.strip()))
+    try:
+        code = int(r.stdout.strip())
+    except ValueError:
+        die("無法解析 HTTP 狀態碼: " + r.stdout)
+    with open(hdr_path, encoding="utf-8", errors="replace") as f:
+        header_text = f.read()
+    blocks = [b for b in re.split(r"\r?\n\r?\n", header_text)
+              if b.strip().startswith("HTTP/")]
+    sid = None
+    if blocks:
+        m = re.search(r"^mcp-session-id:\s*(\S+)", blocks[-1], re.I | re.M)
+        if m:
+            sid = m.group(1)
+    with open(out_path, "rb") as f:
+        body = f.read().decode("utf-8", errors="replace")
+    return code, sid, body
+
+
+def fail(code, body):
+    print("失敗 HTTP %s" % code, file=sys.stderr)
+    print(body, file=sys.stderr)
+    sys.exit(1)
+
+
+def parse_rpc(body, want_id):
+    s = body.strip()
+    msgs = []
+    try:
+        if s.startswith("{") or s.startswith("["):
+            msgs = [json.loads(s)]
+        else:
+            for line in body.splitlines():
+                if line.startswith("data:"):
+                    d = line[5:].strip()
+                    if d:
+                        msgs.append(json.loads(d))
+    except ValueError:
+        return "BAD", body
+    for m in msgs:
+        if isinstance(m, dict) and m.get("id") == want_id:
+            return m, None
+    return None, body
+
+
+def main():
+    msg_file, dry, files = parse_args(sys.argv[1:])
+    message = read_text(msg_file)
+    contents = []
+    for local, repo_path in files:
+        contents.append({"path": repo_path, "content": read_text(local)})
+
+    if dry:
+        print("[dry-run] 分支 %s，倉庫 %s/%s" % (BRANCH, OWNER, REPO))
+        print("[dry-run] commit message 位元組: %d" % len(message.encode("utf-8")))
+        total = 0
+        for (local, repo_path), item in zip(files, contents):
+            size = len(item["content"].encode("utf-8"))
+            total += size
+            print("%s -> %s (%d bytes)" % (local, repo_path, size))
+        print("[dry-run] 共 %d 個檔案，%d bytes。未推送。" % (len(contents), total))
+        return
+
+    base = SCRATCH if os.path.isdir(SCRATCH) else None
+    tmpdir = os.path.join(base or "/tmp", "mcp_push_tmp_%d" % os.getpid())
+    os.makedirs(tmpdir, exist_ok=True)
+    try:
+        init = {"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                "params": {"protocolVersion": PROTO, "capabilities": {},
+                           "clientInfo": {"name": "mcp_push", "version": "1.0"}}}
+        code, sid, body = post(None, init, tmpdir, "init")
+        if not 200 <= code < 300:
+            fail(code, body)
+        r, raw = parse_rpc(body, 1)
+        if r is None or r == "BAD" or "error" in r:
+            fail(code, raw if raw is not None else body)
+
+        note = {"jsonrpc": "2.0", "method": "notifications/initialized"}
+        code, _, body = post(sid, note, tmpdir, "inited")
+        if not 200 <= code < 300:
+            fail(code, body)
+
+        call = {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+                "params": {"name": "push_files",
+                           "arguments": {"owner": OWNER, "repo": REPO,
+                                         "branch": BRANCH, "message": message,
+                                         "files": contents}}}
+        code, _, body = post(sid, call, tmpdir, "call")
+        if not 200 <= code < 300:
+            fail(code, body)
+        r, raw = parse_rpc(body, 2)
+        if r is None or r == "BAD" or "error" in r:
+            fail(code, raw if raw is not None else body)
+        res = r.get("result", {})
+        if res.get("isError"):
+            fail(code, json.dumps(res, ensure_ascii=False))
+
+        text = json.dumps(res, ensure_ascii=False)
+        m = re.search(r"\b[0-9a-f]{40}\b", text)
+        print("推送結果原文: " + text)
+        if m:
+            print("提交 sha: " + m.group(0))
+        else:
+            print("未在回應中找到 sha")
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    main()
