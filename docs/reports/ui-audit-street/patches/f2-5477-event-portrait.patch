@@ -1,0 +1,187 @@
+diff --git a/assets/scripts/ui/components/EventModalView.ts b/assets/scripts/ui/components/EventModalView.ts
+index 41278f6e2..52a187aaf 100644
+--- a/assets/scripts/ui/components/EventModalView.ts
++++ b/assets/scripts/ui/components/EventModalView.ts
+@@ -11,3 +11,3 @@ import { borrowGeneralAvatar, borrowGeneralBust } from '../core/GeneralAvatarLoa
+ import { borrowInto } from '../core/AvatarBorrows';
+-import { eventModalLayout, type EventModalLayout, type ModalBox } from '../core/EventModalLayout';
++import { eventModalLayout, OPTION_BENEFIT_VALIGN, type EventModalLayout, type ModalBox } from '../core/EventModalLayout';
+ import type { EventModalModel, EventModalOption } from '../core/SeasonEventModalModel';
+@@ -77,3 +77,3 @@ export class EventModalView {
+     refresh(model: EventModalModel): void {
+-        const rebuild = this._model?.generalId !== model.generalId || this._model?.textOnly !== model.textOnly;
++        const rebuild = this._model?.generalId !== model.generalId || this._model?.standInName !== model.standInName || this._model?.textOnly !== model.textOnly;
+         this._model = model;
+@@ -149,2 +149,10 @@ export class EventModalView {
+ 
++        // 暫代像先畫、立繪後畫蓋在上面：沒有立繪、載入中、載入失敗都留著暫代像；載到圖才隱藏它
++        let stand: Node | null = null;
++        if (model.standInName) {
++            stand = this._node(card, 'PortraitStandIn', layout.portrait);
++            this._plate(stand, layout.portrait.w, layout.portrait.h, 16, PLATE, PLATE_EDGE);
++            const name = this._label(stand, 'Name', { x: 0, y: 0, w: layout.portrait.w, h: layout.portrait.h }, INK, true);
++            this._write(name, model.standInName, { x: 0, y: 0, w: layout.portrait.w, h: layout.portrait.h }, HEADING_PX);
++        }
+         if (model.generalId) {
+@@ -152,9 +160,6 @@ export class EventModalView {
+             const generalId = model.generalId;
++            const under = stand;
+             this._picture(portrait, layout.portrait,
+-                borrowInto(portrait, async () => (await borrowGeneralBust(generalId)) ?? borrowGeneralAvatar(generalId)));
+-        } else if (model.standInName) {
+-            const stand = this._node(card, 'PortraitStandIn', layout.portrait);
+-            this._plate(stand, layout.portrait.w, layout.portrait.h, 16, PLATE, PLATE_EDGE);
+-            const name = this._label(stand, 'Name', { x: 0, y: 0, w: layout.portrait.w, h: layout.portrait.h }, INK, true);
+-            this._write(name, model.standInName, { x: 0, y: 0, w: layout.portrait.w, h: layout.portrait.h }, HEADING_PX);
++                borrowInto(portrait, async () => (await borrowGeneralBust(generalId)) ?? borrowGeneralAvatar(generalId)),
++                () => { if (under?.isValid) under.active = false; });
+         }
+@@ -183,2 +188,4 @@ export class EventModalView {
+             if (!textOnly) this._picture(this._node(node, 'Icon', layout.icon), layout.icon, loadIcon(model.options[index].icon));
++            const benefit = this._label(node, 'Benefit', layout.benefit, INK, false);
++            if (OPTION_BENEFIT_VALIGN === 'top') benefit.verticalAlign = Label.VerticalAlign.TOP;
+             return {
+@@ -186,3 +193,3 @@ export class EventModalView {
+                 cost: this._label(node, 'Cost', layout.cost, RED_INK, true),
+-                benefit: this._label(node, 'Benefit', layout.benefit, INK, false),
++                benefit,
+             };
+@@ -246,4 +253,4 @@ export class EventModalView {
+ 
+-    /** Fits the frame into the box keeping its aspect; a missing picture leaves the space empty */
+-    private _picture(node: Node, r: ModalBox, frame: Promise<SpriteFrame | null>): void {
++    /** Fits the frame into the box keeping its aspect; a missing or failed picture leaves the stand-in under it; onLoaded hides the stand-in */
++    private _picture(node: Node, r: ModalBox, frame: Promise<SpriteFrame | null>, onLoaded?: () => void): void {
+         void frame.then((loaded) => {
+@@ -256,2 +263,3 @@ export class EventModalView {
+             node.getComponent(UITransform)!.setContentSize((source.width || r.w) * scale, (source.height || r.h) * scale);
++            onLoaded?.();
+         }).catch(() => undefined);
+diff --git a/assets/scripts/ui/core/EventModalLayout.ts b/assets/scripts/ui/core/EventModalLayout.ts
+index 2679707d4..6673e9a46 100644
+--- a/assets/scripts/ui/core/EventModalLayout.ts
++++ b/assets/scripts/ui/core/EventModalLayout.ts
+@@ -36,2 +36,5 @@ const box = (x: number, y: number, w: number, h: number): ModalBox => ({ x, y, w
+ 
++/** 說明文字貼齊花費下方：頂端對齊（置中會讓短說明漂在框中間，跟花費之間空一大段） */
++export const OPTION_BENEFIT_VALIGN = 'top' as const;
++
+ const TALL: Omit<EventModalLayout, 'scale'> = {
+diff --git a/assets/scripts/ui/core/SeasonEventModalModel.ts b/assets/scripts/ui/core/SeasonEventModalModel.ts
+index c886ae34b..bfd203827 100644
+--- a/assets/scripts/ui/core/SeasonEventModalModel.ts
++++ b/assets/scripts/ui/core/SeasonEventModalModel.ts
+@@ -19,3 +19,3 @@ export interface EventModalModel {
+     readonly generalId: string;
+-    /** 沒有武將圖的劇情人物：立繪位置畫寫名字的暫代像（generalId 留空） */
++    /** 立繪位置的暫代像名字：沒有立繪、載入中、載入失敗時畫它；劇情人物沒有 generalId 時就是唯一的立繪 */
+     readonly standInName?: string;
+@@ -69,2 +69,3 @@ export function seasonEventModalModel(instance: SeasonEventInstance, view: Seaso
+         generalId: instance.generalId,
++        standInName: instance.generalName || undefined,
+         heading: t.eventTitle,
+diff --git a/tests/EventModalOptionGap.test.ts b/tests/EventModalOptionGap.test.ts
+new file mode 100644
+index 000000000..cc6d42788
+--- /dev/null
++++ b/tests/EventModalOptionGap.test.ts
+@@ -0,0 +1,48 @@
++/**
++ * EventModalOptionGap.test.ts — 選項卡裡「花費」與「說明」要靠攏：兩者之間只留一小段距離，說明不能落到按鈕底部。
++ * 純版面測試（EventModalLayout 無 cc 依賴）。橫屏 1280×720 走 WIDE，直屏走 TALL。
++ */
++import { assert, TestSuite } from './TestRunner';
++
++const { eventModalLayout, OPTION_BENEFIT_VALIGN } = require('../assets/scripts/ui/core/EventModalLayout');
++
++const MAX_GAP = 8;
++
++function gapOf(hostW: number, hostH: number): { gap: number; benefitBottom: number; buttonBottom: number } {
++    const layout = eventModalLayout(hostW, hostH, 1);
++    const btn = layout.buttons[0];
++    const costBottom = layout.cost.y - layout.cost.h / 2;
++    const benefitTop = layout.benefit.y + layout.benefit.h / 2;
++    return {
++        gap: costBottom - benefitTop,
++        benefitBottom: layout.benefit.y - layout.benefit.h / 2,
++        buttonBottom: -btn.h / 2,
++    };
++}
++
++export function createEventModalOptionGapSuite(): TestSuite {
++    const suite = new TestSuite('EventModalOptionGap');
++
++    suite.test('橫屏 1280×720（WIDE）：花費框與說明框之間距離 0 到 8', () => {
++        const g = gapOf(1280, 720);
++        assert.equals(true, g.gap >= 0 && g.gap <= MAX_GAP, `gap=${g.gap}`);
++    });
++
++    suite.test('直屏 390×844（TALL）：花費框與說明框之間距離 0 到 8', () => {
++        const g = gapOf(390, 844);
++        assert.equals(true, g.gap >= 0 && g.gap <= MAX_GAP, `gap=${g.gap}`);
++    });
++
++    suite.test('說明文字貼齊花費下方（頂端對齊），不在高框中間漂浮', () => {
++        assert.equals('top', OPTION_BENEFIT_VALIGN);
++    });
++
++    suite.test('說明收在按鈕之內（不落到按鈕底部外）', () => {
++        for (const [w, h] of [[1280, 720], [390, 844]] as const) {
++            const g = gapOf(w, h);
++            assert.equals(true, g.benefitBottom >= g.buttonBottom, `${w}x${h} benefitBottom=${g.benefitBottom}`);
++        }
++    });
++
++    return suite;
++}
+diff --git a/tests/SeasonEventModalPortrait.test.ts b/tests/SeasonEventModalPortrait.test.ts
+new file mode 100644
+index 000000000..7536f2d1c
+--- /dev/null
++++ b/tests/SeasonEventModalPortrait.test.ts
+@@ -0,0 +1,45 @@
++/**
++ * SeasonEventModalPortrait.test.ts — 季末事件視窗的立繪位置：有 generalId 也要帶暫代像名字（載入中／沒圖／載入失敗時退回）。
++ * 列出三種事件各自的 generalId 與走的路：有圖走 picture（失敗退 stand-in），名字一律帶著。
++ */
++import { assert, TestSuite } from './TestRunner';
++
++const { seasonEventModalModel } = require('../assets/scripts/ui/core/SeasonEventModalModel');
++
++const texts = {
++    eventTitle: '【軍中索酒】孫翊',
++    eventDesc: '稟報',
++    eventOptionALabel: '撥款犒賞',
++    eventOptionBLabel: '嚴詞拒絕',
++    eventNoteA: '忠誠 +10',
++    eventNoteB: '沒有損失',
++};
++const view = { texts, actives: {}, enabled: {} } as any;
++const tr = (_key: string, zhTW: string) => zhTW;
++
++const CASES = [
++    { eventId: 'FEAST_REQUEST', generalId: 'sun-yi', generalName: '孫翊' },
++    { eventId: 'LEVEE_REPAIR', generalId: 'zhuge-liang', generalName: '諸葛亮' },
++    { eventId: 'DRILL_TRAINING', generalId: 'zhang-fei', generalName: '張飛' },
++    { eventId: 'ORPHAN_RELIEF', generalId: 'lu-xun', generalName: '陸遜' },
++] as const;
++
++export function createSeasonEventModalPortraitSuite(): TestSuite {
++    const suite = new TestSuite('SeasonEventModalPortrait');
++
++    for (const c of CASES) {
++        suite.test(`${c.eventId}（generalId=${c.generalId}）：立繪 id 保留，暫代像名字帶 ${c.generalName}`, () => {
++            const model = seasonEventModalModel(c, view, tr);
++            assert.equals(c.generalId, model.generalId, '立繪仍以 generalId 去載圖');
++            assert.equals(c.generalName, model.standInName, '有 generalId 也要有暫代像名字，載入中／失敗時才有東西可畫');
++        });
++    }
++
++    suite.test('模型不改事件文字與選項（只補暫代像名字）', () => {
++        const model = seasonEventModalModel(CASES[0], view, tr);
++        assert.equals('【軍中索酒】孫翊', model.heading);
++        assert.equals('撥款犒賞', model.options[0].title);
++    });
++
++    return suite;
++}
