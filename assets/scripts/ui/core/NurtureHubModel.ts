@@ -84,6 +84,9 @@ function sectionOf(spec: SectionSpec, input: NurtureHubInput, bottomBar: number)
     const later = spec.action === 'academy' && !!input.academyNextYear;
     const locked = later || !!rank;
     const spots = spec.people.length > 1 ? L.duo : L.solo;
+    // 同一時間只顯示一句：段上有狀態條或鎖定說明，就不帶 NPC 氣泡（兩者同處頭頂，會互疊）
+    const state = locked ? {} : stateOf(spec.action, input);
+    const strip = locked || !!state.status;
     return {
         id: spec.action,
         title: spec.title,
@@ -95,7 +98,7 @@ function sectionOf(spec: SectionSpec, input: NurtureHubInput, bottomBar: number)
             hit: { portrait: L.hit, landscape: L.hit },
             sign: { portrait: { x: 0.5, y: sign.portrait }, landscape: { x: 0.5, y: sign.landscape } },
             inert: spec.action === 'coming' || undefined,
-            ...(locked ? {} : stateOf(spec.action, input)),
+            ...(locked ? {} : state),
         }],
         props: (spec.props ?? []).map((path) => ({
             id: path,
@@ -109,7 +112,7 @@ function sectionOf(spec: SectionSpec, input: NurtureHubInput, bottomBar: number)
             height: L.personHeight / tall,
             at: { portrait: { x: spots[i], y: feet.portrait }, landscape: { x: spots[i], y: feet.landscape } },
             facing: i > 0 ? 'left' : 'right',
-            bubble: i > 0 ? undefined : later ? text('academy_next_year_line', '明年春天見！') : locked ? text('locked_line', '升了官再來找我') : spec.line,
+            bubble: i > 0 || strip ? undefined : spec.line,
         })),
     };
 }

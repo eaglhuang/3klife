@@ -73,7 +73,8 @@ export function createNurtureHubModelSuite(): TestSuite {
 
     suite.test('每段都有人物與一句話；段高一律 312，頂尾留白走 edge', () => {
         const view = buildNurtureHubView(input(), 0);
-        for (const s of view.sections) assert.isTrue((s.people ?? []).some((p) => !!p.bubble), s.id);
+        // 同一時間只一句：有狀態條或鎖定說明的段不帶氣泡，其餘段一定有一句話
+        for (const s of view.sections) assert.isTrue((s.people ?? []).some((p) => !!p.bubble) || !!s.gate || s.entrances.some((e) => !!e.status), s.id);
         const height = (i: number): number => Math.round(375 / view.sections[i].art.portrait.aspect);
         assert.equals('312,312,312', [height(0), height(1), height(5)].join());
         assert.equals(96, view.edge?.lead);
