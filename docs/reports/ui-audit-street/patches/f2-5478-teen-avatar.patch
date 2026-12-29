@@ -331,22 +331,21 @@ index d4e96de1f..87e87f4d4 100644
  type GeneralArtLoader = Pick<typeof GeneralArt, 'load' | 'release'>;
 diff --git a/assets/scripts/ui/core/YouthPortraitLoader.ts b/assets/scripts/ui/core/YouthPortraitLoader.ts
 new file mode 100644
-index 000000000..5fe7806ad
+index 000000000..6e85fd4ad
 --- /dev/null
 +++ b/assets/scripts/ui/core/YouthPortraitLoader.ts
-@@ -0,0 +1,56 @@
+@@ -0,0 +1,55 @@
 +// @spec-source → issue 5478（開場六位少年不可用成年立繪）；純規則與測試在 core/systems/YouthPortraitArt.ts
 +/**
 + * YouthPortraitLoader — 開場少年畫面的取圖（cc 端）。
 + * 規則：Q 版（qhead／chibi 裁臉）→ null（呼叫端畫寫名字的暫代像，見 YouthStandIn）。絕不回成年立繪／頭像。
-+ * 資源走 services().resource；借出的圖用 release() 還。
++ * 資源經 GeneralArt（借：loadExactArt；還：GeneralArt.release）；借出的圖用 release() 還。
 + */
 +import { Rect, Size, SpriteFrame } from 'cc';
-+import { services } from '../../core/managers/ServiceLoader';
 +import { isFirstYearReworkOn } from '../../core/systems/FirstYearFlow';
 +import { borrowYouthArt, isYouthId, youthFaceCrop, type YouthArtSource } from '../../core/systems/YouthPortraitArt';
 +import { borrowGeneralPortrait, type BorrowedPortrait } from './GeneralAvatarLoader';
-+import { loadExactArt } from './GeneralArt';
++import { GeneralArt, loadExactArt } from './GeneralArt';
 +
 +const _faces = new WeakMap<SpriteFrame, SpriteFrame>();
 +
@@ -372,7 +371,7 @@ index 000000000..5fe7806ad
 +        const hit = await loadExactArt(id, kind);
 +        return hit?.frame && hit.path ? { frame: hit.frame, path: hit.path } : null;
 +    },
-+    release: (loaded) => { services().resource.releaseAsset(loaded.path); },
++    release: (loaded) => GeneralArt.release({ frame: loaded.frame, isPlaceholder: false, path: loaded.path }),
 +    face: cropFace,
 +};
 +
@@ -786,10 +785,10 @@ index 000000000..d6257035e
 +}
 diff --git a/tests/YouthStandIn.test.ts b/tests/YouthStandIn.test.ts
 new file mode 100644
-index 000000000..710ab8db6
+index 000000000..41fd8cdc9
 --- /dev/null
 +++ b/tests/YouthStandIn.test.ts
-@@ -0,0 +1,68 @@
+@@ -0,0 +1,75 @@
 +/**
 + * YouthStandIn.test.ts — 少年寫名字的暫代像（issue 5478）守門
 + *
@@ -840,6 +839,13 @@ index 000000000..710ab8db6
 +        assert.isFalse(read('ui/core/YouthStandIn.ts').includes('unknown_avatar'));
 +        assert.isFalse(read('ui/core/YouthPortraitLoader.ts').includes('unknown_avatar'));
 +        assert.isFalse(read('core/systems/YouthPortraitArt.ts').includes('unknown_avatar'));
++    });
++
++    suite.test('少年取圖的歸還走 GeneralArt.release（借：loadExactArt），不直接呼叫資源層釋放', () => {
++        const src = read('ui/core/YouthPortraitLoader.ts');
++        assert.isTrue(src.includes('release: (loaded) => GeneralArt.release('), '借出的圖要經 GeneralArt.release 還');
++        assert.isTrue(src.includes('loadExactArt(id, kind)'), '借圖只走 loadExactArt');
++        assert.isFalse(/\.\s*releaseAsset\s*\??\.?\s*\(/.test(src), '不可直接呼叫 releaseAsset');
 +    });
 +
 +    suite.test('不重複：掛上前先移除同名舊節點；釋放時 destroy', () => {
