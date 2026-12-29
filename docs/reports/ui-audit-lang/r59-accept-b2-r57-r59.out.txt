@@ -1,0 +1,110 @@
+# r59 換存檔驗收（T 裁示）：b2-r57-r59 雙向／單向 roundtrip 原始輸出
+# 底 cloud/v66-r59 = c1282c30f80061fa4745c001a8025c6c51ad5afd；r58 = 447e590adc；r57 = 17e50a1d1b
+# 腳本：r59-b2-roundtrip-svc.ts（未改）；ROOT 工作樹 r87-wt-r57／r87-wt-r58／r87-wt-r59（detached）
+# 注意：腳本檔頭樣本文字寫死為 B2 樣本；svc 組的輸出亦顯示 B2 字樣，實際來源以 R_IN 為準
+
+=================== 段：b2-r57-s （R_ROOT 見下）
+工作樹：/home/user/cloud-sim-work/r86-wt-r58
+[B2 第3年春 讀存 roundtrip，ServiceLoader 組好的 store 路徑]
+樣本：288f7151 y3-spring-save.json（/dev/shm/b2y3.json）；工作樹：/home/user/cloud-sim-work/r86-wt-r58（447e590a）
+樣本 commandOutbox：n=394 seq 1..394 連續=true ackedSeq=0
+樣本 nurture.sessions：[]；nurture.admission：{"season":-1,"used":0}
+[ok] ServiceLoader.initialize()
+判準一 讀入不報錯：綠（save.load 回傳快照）
+讀入後 快照 commandOutbox：n=0 seq NaN..NaN 連續=true ackedSeq=undefined
+讀入後 outbox 記憶體（store 還原）：n=394 seq 1..394 連續=true ackedSeq=0
+讀入後 快照 nurture.sessions：[]；nurture.admission：{"season":-1,"used":0}
+讀入後 快照含 commandOutbox 欄位：否（已拿掉，正常）
+讀入 S0→R1 差異：0 筆（新增 0、移除 0、改值 0）
+
+── 第 1 輪：存前主檔 → 存 → 讀回 ──
+  存檔：ok；存前主檔有值：true；存前 bak 份數 0；存後 bak 份數 1
+  bak 最新＝存前主檔：綠；bak 可解析：綠；份數≤1：綠
+  存後主檔 commandOutbox（adapter 原始值）：n=394 seq 1..394 連續=true ackedSeq=0
+  讀回後 outbox 記憶體（store 還原）：n=394 seq 1..394 連續=true ackedSeq=0
+  存後 records 與樣本逐筆相同：是
+  讀回 nurture.sessions：[]；nurture.admission：{"season":-1,"used":0}
+  判準二 S0→讀回（第1輪）：1 筆（新增 1、移除 0、改值 0）
+  ADDED pristine
+    僅允許 pristine 新增：綠
+    commandOutbox 筆數 S0=394 → 讀回=394：不變
+    nurture.sessions：S0=[] → 讀回=[]：不變
+    nurture.admission：S0={"season":-1,"used":0} → 讀回={"season":-1,"used":0}：不變
+  第1輪 R1→讀回：1 筆（新增 1、移除 0、改值 0）
+  ADDED pristine
+
+── 第 2 輪：存前主檔 → 存 → 讀回 ──
+  存檔：ok；存前主檔有值：true；存前 bak 份數 1；存後 bak 份數 1
+  bak 最新＝存前主檔：綠；bak 可解析：綠；份數≤1：綠
+  存後主檔 commandOutbox（adapter 原始值）：n=394 seq 1..394 連續=true ackedSeq=0
+  讀回後 outbox 記憶體（store 還原）：n=394 seq 1..394 連續=true ackedSeq=0
+  讀回 nurture.sessions：[]；nurture.admission：{"season":-1,"used":0}
+  第2輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+
+── 第 3 輪：存前主檔 → 存 → 讀回 ──
+  存檔：ok；存前主檔有值：true；存前 bak 份數 1；存後 bak 份數 1
+  bak 最新＝存前主檔：綠；bak 可解析：綠；份數≤1：綠
+  存後主檔 commandOutbox（adapter 原始值）：n=394 seq 1..394 連續=true ackedSeq=0
+  讀回後 outbox 記憶體（store 還原）：n=394 seq 1..394 連續=true ackedSeq=0
+  讀回 nurture.sessions：[]；nurture.admission：{"season":-1,"used":0}
+  第3輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+
+── 判準摘要 ──
+判準一 讀入：綠
+判準二 第1輪（僅 pristine 新增）：綠；commandOutbox 394→394；admission 不變
+判準四 第2、3輪差異為 0：綠
+判準五 bak 三條（三輪全部）：綠
+
+=================== 段：b2-x-r57s-r59 （R_ROOT 見下）
+工作樹：/home/user/cloud-sim-work/r86-wt-r58
+[B2 第3年春 讀存 roundtrip，ServiceLoader 組好的 store 路徑]
+樣本：288f7151 y3-spring-save.json（/dev/shm/b2y3.json）；工作樹：/home/user/cloud-sim-work/r86-wt-r58（447e590a）
+樣本 commandOutbox：n=394 seq 1..394 連續=true ackedSeq=0
+樣本 nurture.sessions：[]；nurture.admission：{"season":-1,"used":0}
+[ok] ServiceLoader.initialize()
+判準一 讀入不報錯：綠（save.load 回傳快照）
+讀入後 快照 commandOutbox：n=0 seq NaN..NaN 連續=true ackedSeq=undefined
+讀入後 outbox 記憶體（store 還原）：n=394 seq 1..394 連續=true ackedSeq=0
+讀入後 快照 nurture.sessions：[]；nurture.admission：{"season":-1,"used":0}
+讀入後 快照含 commandOutbox 欄位：否（已拿掉，正常）
+讀入 S0→R1 差異：0 筆（新增 0、移除 0、改值 0）
+
+── 第 1 輪：存前主檔 → 存 → 讀回 ──
+  存檔：ok；存前主檔有值：true；存前 bak 份數 0；存後 bak 份數 1
+  bak 最新＝存前主檔：綠；bak 可解析：綠；份數≤1：綠
+  存後主檔 commandOutbox（adapter 原始值）：n=394 seq 1..394 連續=true ackedSeq=0
+  讀回後 outbox 記憶體（store 還原）：n=394 seq 1..394 連續=true ackedSeq=0
+  存後 records 與樣本逐筆相同：是
+  讀回 nurture.sessions：[]；nurture.admission：{"season":-1,"used":0}
+  判準二 S0→讀回（第1輪）：0 筆（新增 0、移除 0、改值 0）
+    僅允許 pristine 新增：綠
+    commandOutbox 筆數 S0=394 → 讀回=394：不變
+    nurture.sessions：S0=[] → 讀回=[]：不變
+    nurture.admission：S0={"season":-1,"used":0} → 讀回={"season":-1,"used":0}：不變
+  第1輪 R1→讀回：0 筆（新增 0、移除 0、改值 0）
+
+── 第 2 輪：存前主檔 → 存 → 讀回 ──
+  存檔：ok；存前主檔有值：true；存前 bak 份數 1；存後 bak 份數 1
+  bak 最新＝存前主檔：綠；bak 可解析：綠；份數≤1：綠
+  存後主檔 commandOutbox（adapter 原始值）：n=394 seq 1..394 連續=true ackedSeq=0
+  讀回後 outbox 記憶體（store 還原）：n=394 seq 1..394 連續=true ackedSeq=0
+  讀回 nurture.sessions：[]；nurture.admission：{"season":-1,"used":0}
+  第2輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+
+── 第 3 輪：存前主檔 → 存 → 讀回 ──
+  存檔：ok；存前主檔有值：true；存前 bak 份數 1；存後 bak 份數 1
+  bak 最新＝存前主檔：綠；bak 可解析：綠；份數≤1：綠
+  存後主檔 commandOutbox（adapter 原始值）：n=394 seq 1..394 連續=true ackedSeq=0
+  讀回後 outbox 記憶體（store 還原）：n=394 seq 1..394 連續=true ackedSeq=0
+  讀回 nurture.sessions：[]；nurture.admission：{"season":-1,"used":0}
+  第3輪 前一讀→讀回：0 筆（新增 0、移除 0、改值 0）（應為 0）
+
+── 判準摘要 ──
+判準一 讀入：綠
+判準二 第1輪（僅 pristine 新增）：綠；commandOutbox 394→394；admission 不變
+判準四 第2、3輪差異為 0：綠
+判準五 bak 三條（三輪全部）：綠
+
+=================== 逐鍵比對（同上）
+[cmp b2-r57-s vs b2-x-r57s-r59]
+keys a=782 b=782; excluded-diff: added=0 [] removed=0 changed=0 []
