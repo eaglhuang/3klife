@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>WebGL 量測自測頁</title>
+<canvas id="c" width="64" height="64"></canvas>
+<script>
+// 已知值（由 run-selftest.js 傳入，預設與 KNOWN 相同）：
+//   n = 每幀 drawElements 次數；f = 幀數；tw×th = 大貼圖（RGBA8）；固定小貼圖 32×32 RGBA8
+// 每幀 n 次 draw，貼圖交替綁定 A、B，故每幀斷批 n-1 次。
+(function () {
+  var q = new URLSearchParams(location.search);
+  var N = +q.get('n') || 7, F = +q.get('f') || 5, TW = +q.get('tw') || 128, TH = +q.get('th') || 64;
+  var gl = document.getElementById('c').getContext('webgl');
+  function sh(t, src) { var s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+  var pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p; void main(){ gl_Position = vec4(p,0.0,1.0); }'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float; uniform sampler2D s; void main(){ gl_FragColor = texture2D(s, vec2(0.5)); }'));
+  gl.linkProgram(pr); gl.useProgram(pr);
+  var vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 0, 1]), gl.STATIC_DRAW);
+  var loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  var ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([0, 1, 2]), gl.STATIC_DRAW);
+  var A = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, A);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, TW, TH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  var B = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, B);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 32, 32, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(32 * 32 * 4));
+  var tex = [A, B], k = 0;
+  function frame() {
+    if (k >= F) { window.__selftestDone = true; return; }
+    for (var i = 0; i < N; i++) {
+      gl.bindTexture(gl.TEXTURE_2D, tex[i % 2]);
+      gl.drawElements(gl.TRIANGLES, 3, gl.UNSIGNED_SHORT, 0);
+    }
+    k++;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
