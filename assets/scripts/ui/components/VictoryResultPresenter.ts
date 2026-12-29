@@ -34,6 +34,25 @@ export interface VictoryPresentationContext {
     careerEp?: Readonly<Record<string, { before: number; after: number }>>;
     /** 被倉庫上限截掉的貨幣 id，數量後面加「（已滿）」 */
     capped?: ReadonlySet<string>;
+    /** 結算三人區段（主將、參謀官、後勤官）；沒有就不傳。精力只在拿得到戰前值時傳，沒有就只列職務 */
+    trio?: ReadonlyArray<VictoryTrioInput>;
+}
+
+export type VictoryTrioRole = 'commander' | 'staff' | 'logistics';
+
+export interface VictoryTrioInput {
+    generalId: string;
+    role: VictoryTrioRole;
+    /** 參謀官、後勤官的精力戰前／戰後值（主將不用，主將看功業） */
+    vitality?: { before: number; after: number };
+}
+
+export interface VictoryTrioCellView {
+    generalId: string;
+    name: string;
+    roleText: string;
+    /** 主將：功業變化；參謀、後勤：精力變化；沒有可用的數值為 null */
+    lineText: string | null;
 }
 
 export const VICTORY_EXP_VISIBLE_MAX = 4;
@@ -90,6 +109,7 @@ export interface VictoryResultPresentation {
     heroName: string | null;
     exp: VictoryExpCellView[];
     expMoreText: string | null;
+    trio: VictoryTrioCellView[];
     loot: VictoryLootCellView[];
     /** 「全部」格文字（超過可見格數時才顯示） */
     lootAllText: string | null;
@@ -179,6 +199,53 @@ function buildPrestige(
  * @param heroGeneralId 主將（左欄立繪）；沒有就傳 null
  * @param context    可選的將階、城池、勢力資訊
  */
+const TRIO_ROLE_KEY: Record<VictoryTrioRole, string> = {
+    commander: 'prebattle.role.commander',
+    staff: 'battle.support.role.staff',
+    logistics: 'battle.support.role.logistics',
+};
+
+/** 三人區段：只用已有的數值；主將列功業變化，參謀與後勤只列精力變化，拿不到值就只列職務 */
+function buildTrio(
+    members: ReadonlyArray<VictoryTrioInput>,
+    names: VictoryNameResolver,
+    t: VictoryTranslate,
+    careerEp: VictoryPresentationContext['careerEp'],
+): VictoryTrioCellView[] {
+    return members.map((m): VictoryTrioCellView => {
+        let lineText: string | null = null;
+        // 參謀、後勤只列職務，不寫精力（r52 決定）；vitality 欄位保留給之後需要時用
+        if (m.role === 'commander') {
+            const ep = careerEp?.[m.generalId];
+            if (ep) lineText = t('ui.result.victory.exp.career_gain', { n: ep.after - ep.before });
+        }
+        return { generalId: m.generalId, name: names.general(m.generalId), roleText: t(TRIO_ROLE_KEY[m.role]), lineText };
+    });
+}
+
+/** 經驗區的一格：武將經驗格（照舊），或只列職務的參謀、後勤格 */
+export interface VictoryExpSlotView extends VictoryExpCellView {
+    roleOnly: boolean;
+}
+
+/**
+ * 經驗區的格子順序：先是武將經驗格，再接上參謀、後勤（已在經驗格裡的不重複）；最多 VICTORY_EXP_VISIBLE_MAX 格。
+ * 參謀、後勤格 roleOnly＝true：只寫名字與職務，沒有精力、沒有進度條。
+ */
+export function expSlotsWithTrio(view: VictoryResultPresentation): VictoryExpSlotView[] {
+    const slots: VictoryExpSlotView[] = view.exp.map((c) => ({ ...c, roleOnly: false }));
+    const seen = new Set(slots.map((s) => s.generalId));
+    for (const m of view.trio) {
+        if (seen.has(m.generalId)) continue;
+        seen.add(m.generalId);
+        slots.push({
+            generalId: m.generalId, name: m.name, levelText: m.roleText, gainText: '', barRatio: 0,
+            mvpText: null, levelUpText: null, nearText: null, roleOnly: true,
+        });
+    }
+    return slots.slice(0, VICTORY_EXP_VISIBLE_MAX);
+}
+
 export function buildVictoryResultPresentation(
     rewards: VictoryRewards,
     config: BattleVictoryResultConfig,
@@ -207,6 +274,7 @@ export function buildVictoryResultPresentation(
         heroName: heroGeneralId ? names.general(heroGeneralId) : null,
         exp,
         expMoreText: expMore > 0 ? t('ui.result.victory.exp.more', { n: expMore }) : null,
+        trio: buildTrio(context.trio ?? [], names, t, context.careerEp),
         loot: visibleLoot.map((drop) => {
             const name = names.item(drop.id);
             return {

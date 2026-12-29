@@ -15,7 +15,7 @@ import type { UITemplateBinder } from '../core/UITemplateBinder';
 import { borrowGeneralAvatar, borrowGeneralPortrait } from '../core/GeneralAvatarLoader';
 import { borrowInto, dropBorrow } from '../core/AvatarBorrows';
 import type { VictoryResultPresentation } from './VictoryResultPresenter';
-import { planVictoryReportPanel, VICTORY_EXP_VISIBLE_MAX } from './VictoryResultPresenter';
+import { expSlotsWithTrio, planVictoryReportPanel, VICTORY_EXP_VISIBLE_MAX } from './VictoryResultPresenter';
 import { loadReduceMotionPref } from '../../core/systems/BattleSettingsView';
 import { planVictoryCelebration, type VictoryConfettiConfig, type VictoryPosePlan } from '../../core/systems/VictoryCelebrationPlan';
 import victoryResultConfigJson from '../../../resources/data/battle-victory-result.json';
@@ -234,8 +234,9 @@ export class VictoryResultComposite extends CompositePanel {
         this._applyReport();
         this.fitSafeArea();
 
+        const slots = expSlotsWithTrio(view);
         for (let i = 0; i < VICTORY_EXP_VISIBLE_MAX; i++) {
-            const cell = view.exp[i];
+            const cell = slots[i];
             this._setActive(`expCell${i}`, cell !== undefined);
             if (!cell) continue;
             const note = cell.levelUpText ?? cell.nearText;
@@ -250,8 +251,12 @@ export class VictoryResultComposite extends CompositePanel {
             this._setActive(`expNote${i}`, note !== null);
             const noteLabel = binder.getLabel(`expNote${i}`);
             if (noteLabel) noteLabel.color = hexColor(cell.levelUpText !== null ? NOTE_LEVEL_UP : NOTE_NEAR);
-            this._setFillRatio(`expBarFill${i}`, `expBarTrack${i}`, cell.barRatio);
-            void dressResultBar(binder.getNode(`expBarTrack${i}`), binder.getNode(`expBarFill${i}`), cell.barRatio);
+            // 參謀、後勤只列職務：沒有進度條
+            this._setActive(`expBarTrack${i}`, !cell.roleOnly);
+            if (!cell.roleOnly) {
+                this._setFillRatio(`expBarFill${i}`, `expBarTrack${i}`, cell.barRatio);
+                void dressResultBar(binder.getNode(`expBarTrack${i}`), binder.getNode(`expBarFill${i}`), cell.barRatio);
+            }
             this._setAvatar(`expAvatar${i}`, cell.generalId, seq, cell.name);
         }
 
@@ -298,7 +303,7 @@ export class VictoryResultComposite extends CompositePanel {
         const portrait = false;
         const plan = planVictorySections({
             portrait,
-            hasExp: view.exp.length > 0 || !!view.expMoreText,
+            hasExp: expSlotsWithTrio(view).length > 0 || !!view.expMoreText,
             hasPrestige: [view.prestige.fameText, view.prestige.rankUpText, view.prestige.cityText, view.prestige.factionText, view.prestige.worldText].some((t) => t !== null),
             exp: base(exp), loot: base(loot), prestige: base(prestige), pose: base(pose), center: base(center),
             spacing: row.getComponent(Layout)?.[portrait ? 'spacingY' : 'spacingX'] ?? 0,
@@ -333,7 +338,7 @@ export class VictoryResultComposite extends CompositePanel {
             mainH: base(row).h,
             buttonRowH: buttons ? base(buttons).h : 0,
             spacing: row.getComponent(Layout)?.spacingY ?? 0,
-            expCells: Math.min(view.exp.length, VICTORY_EXP_VISIBLE_MAX),
+            expCells: expSlotsWithTrio(view).length,
             lootSlots: Math.min(view.loot.length, LOOT_SLOT_COUNT),
             lootEmpty: view.lootEmptyText !== null,
             prestigeLines: lines,

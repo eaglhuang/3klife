@@ -139,7 +139,7 @@ import { lostTroopsRateOf, newBattleRewardSeed, payableRewards, rewardsAsGranted
 import { CAREER_EP_MAX, CAREER_EP_PER_WIN } from '../../core/systems/CareerEp';
 import { nextStepFactsFromDefeat, nextStepFactsFromRewards, resolveNextStepHint, type NextStepFacts } from '../../core/systems/VictoryNextStepHint';
 import { buildVictoryBattleResult } from '../../core/systems/BattleVictoryFacts';
-import { buildVictoryResultPresentation, resolveItemDisplayName, type VictoryResultPresentation } from '../../ui/components/VictoryResultPresenter';
+import { buildVictoryResultPresentation, resolveItemDisplayName, type VictoryResultPresentation, type VictoryTrioInput } from '../../ui/components/VictoryResultPresenter';
 import { itemDefOf } from '../../core/systems/ItemDef';
 
 import { isHeavyHit, BATTLE_TURN_FLOW_TIMING, BATTLE_VISUAL_TIMING } from './BattlePresentationTiming';
@@ -422,6 +422,8 @@ export class BattleUIBridge {
   public onFreeRetryStarted: (() => void) | null = null;
   public restoreFreeRetry(): void { this._freeRetryActive = true; }
   private _careerEpBefore: number | null = null;
+  /** 結算三人區段：參謀官、後勤官的 id 與精力戰前／戰後值（戰前拿不到就不記） */
+  private _sortieTrio: { staff: string | null; logistics: string | null; vitality: Record<string, { before: number; after: number }> } = { staff: null, logistics: null, vitality: {} };
   /** 這一場是不是阿米的免費重打（PROG-2-10322）：戰敗不扣體力資源、不記統計；打贏照常結算 */
   private _freeRetryActive = false;
   /** 本場是否已提示過「剛部署的部隊下回合才行動」（PROG-2-9302，只提示一次避免洗版） */
@@ -2717,6 +2719,14 @@ export class BattleUIBridge {
       const battle = services().battle;
       const roster = services().session.roster.find((g) => g.id === pg?.id);
       this._careerEpBefore = typeof roster?.ep === 'number' ? roster.ep : null;
+      // 結算三人區段：參謀官（strategist）、後勤官（deputy）；精力戰後值取自戰場副將寫回表，沒寫回就與戰前相同
+      const support = pg ? services().session.getSortieSupportSummary(pg.id) : null;
+      const deputyAfter = this.ctx.ctrl?.getDeputyVitalityAfterBattle() ?? {};
+      this._sortieTrio = { staff: support?.strategist?.id ?? null, logistics: support?.deputy?.id ?? null, vitality: {} };
+      for (const id of [this._sortieTrio.staff, this._sortieTrio.logistics]) {
+        const before = id ? services().session.roster.find((g) => g.id === id)?.vitality : undefined;
+        if (id && typeof before === 'number') this._sortieTrio.vitality[id] = { before, after: deputyAfter[id] ?? before };
+      }
       const facts = buildVictoryBattleResult({
         outcome: 'win',
         commanderId: pg?.id,
@@ -2765,7 +2775,11 @@ export class BattleUIBridge {
       // 沒有功業資料的武將沒有可入帳的成長，經驗列不顯示
       const before = this._careerEpBefore;
       const careerEp = pg && before !== null && epAfter !== null ? { [pg.id]: { before, after: epAfter } } : {};
-      return buildVictoryResultPresentation({ ...rewards, exp: rewards.exp.filter((e) => careerEp[e.generalId]) }, config, names, t, pg?.id ?? null, { careerEp, capped, rankUpTitle });
+      const trio: VictoryTrioInput[] = pg ? [{ generalId: pg.id, role: 'commander' }] : [];
+      const sup = this._sortieTrio;
+      if (sup.staff) trio.push({ generalId: sup.staff, role: 'staff', vitality: sup.vitality[sup.staff] });
+      if (sup.logistics) trio.push({ generalId: sup.logistics, role: 'logistics', vitality: sup.vitality[sup.logistics] });
+      return buildVictoryResultPresentation({ ...rewards, exp: rewards.exp.filter((e) => careerEp[e.generalId]) }, config, names, t, pg?.id ?? null, { careerEp, capped, rankUpTitle, trio });
     } catch (error) {
       UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 勝利結算資料組裝失敗，改走舊版結算', error);
       return null;
