@@ -1,0 +1,77 @@
+diff --git a/assets/scripts/ui/life/StreetFirstVisit.ts b/assets/scripts/ui/life/StreetFirstVisit.ts
+index 611fdce3c..973c76780 100644
+--- a/assets/scripts/ui/life/StreetFirstVisit.ts
++++ b/assets/scripts/ui/life/StreetFirstVisit.ts
+@@ -173 +173,7 @@ export class StreetFirstVisit {
+ }
++
++/** 店裡和目標開始對話也算找到（同一套 markFound：同一人只計一次、獎勵只發一次）；城市地圖點名牌不呼叫這裡 */
++export function findOnTalkStart(visit: StreetFirstVisit, id: string, inShop: boolean): FindResult {
++    if (!inShop) return { newlyFound: false, found: visit.progress.found, required: visit.progress.required, completed: false, rewardBundleId: null };
++    return visit.markFound(id);
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 8e032260d..3cb7c14cc 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -325,3 +325,3 @@ import { SpriteTintTargetBox } from './LifeTintTargets';
+ import { StreetFirstVisitHud } from './StreetFirstVisitHud';
+-import { DEFAULT_STREET_FIRST_VISIT_CONFIG, streetLineKey } from '../StreetFirstVisit';
++import { DEFAULT_STREET_FIRST_VISIT_CONFIG, findOnTalkStart, streetLineKey } from '../StreetFirstVisit';
+ import type { StreetFirstVisit, StreetCandidate } from '../StreetFirstVisit';
+@@ -3097,2 +3097,18 @@ export class LifeProtoScene extends Component {
+ 
++    /** 店裡和目標開始對話也算「找到」（同一人只計一次；城市地圖點名牌不走這裡） */
++    private countTalkFind(a: Actor): void {
++        const visit = this.opts.visit;
++        const hud = this.hud;
++        if (!visit || !hud) return;
++        const res = findOnTalkStart(visit, a.id, true);
++        if (!res.newlyFound) return;
++        const name = this.nameOf(a.id);
++        const gender = this.candidateOf(a.id)?.gender ?? 'm';
++        hud.showLine(this.t(streetLineKey('life.street_first.found', gender), name));
++        hud.refresh((id) => this.nameOf(id));
++        this.flashActor(a);
++        saveStreetFirstVisit(visit);
++        if (res.completed) this.onVisitCompleted(visit, hud);
++    }
++
+     /** 點到大街上的武將：目標且還沒找到的算「找到」，其他只顯示一句提示 */
+@@ -5205,3 +5221,3 @@ export class LifeProtoScene extends Component {
+                 const who = this.actors.find((x) => x.id === id);
+-                if (who && this.isShopInterior()) this.openFigureStory(who, this.practiceSceneId, line);
++                if (who && this.isShopInterior()) { this.countTalkFind(who); this.openFigureStory(who, this.practiceSceneId, line); }
+             },
+diff --git a/tests/StreetFirstVisit.test.ts b/tests/StreetFirstVisit.test.ts
+index 04d0cd4d5..d9c748c26 100644
+--- a/tests/StreetFirstVisit.test.ts
++++ b/tests/StreetFirstVisit.test.ts
+@@ -9,3 +9,3 @@ import { assert, TestSuite } from './TestRunner';
+ import {
+-    DEFAULT_STREET_FIRST_VISIT_CONFIG, StreetFirstVisit, escortProgress, pickGuide, pickTargets, streetLineKey,
++    DEFAULT_STREET_FIRST_VISIT_CONFIG, StreetFirstVisit, escortProgress, findOnTalkStart, pickGuide, pickTargets, streetLineKey,
+ } from '../assets/scripts/ui/life/StreetFirstVisit';
+@@ -147,2 +147,22 @@ export function createStreetFirstVisitSuite(): TestSuite {
+ 
++    suite.test('店裡開始對話也算找到：只在店裡計；城市地圖不計；同一人只計一次；獎勵只發一次', () => {
++        const v = new StreetFirstVisit();
++        const list = [c('g', 'retainer', 90), c('r1', 'retainer', 50), c('r2', 'retainer', 40), c('v1', 'visitor', 10)];
++        v.tryStartEscort(FACTS, list);
++        v.finishEscort(list);
++        assert.isFalse(findOnTalkStart(v, 'r1', false).newlyFound, '城市地圖點名牌不計');
++        assert.equals(0, v.progress.found);
++        const first = findOnTalkStart(v, 'r1', true);
++        assert.isTrue(first.newlyFound, '店裡對話計一次');
++        assert.equals(1, v.progress.found);
++        assert.isFalse(findOnTalkStart(v, 'r1', true).newlyFound, '同一人不重複計');
++        assert.isFalse(findOnTalkStart(v, 'g', true).newlyFound, '帶路者不是目標');
++        v.markFound('r2');
++        const done = findOnTalkStart(v, 'v1', true);
++        assert.isTrue(done.completed);
++        assert.equals('BUNDLE_STREET_FIRST_VISIT', done.rewardBundleId);
++        assert.isFalse(findOnTalkStart(v, 'v1', true).completed, '獎勵只發一次');
++        assert.equals(null, findOnTalkStart(v, 'v1', true).rewardBundleId);
++    });
++
+     return suite;
