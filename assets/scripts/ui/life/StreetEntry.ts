@@ -202,17 +202,32 @@ export async function claimStreetFirstVisitReward(
 
 // ───────────────────────────── 同次遊玩內保存首訪狀態 ─────────────────────────────
 
-let savedState: StreetFirstVisitState | null = null;
+let firstVisitStore: StreetFirstVisitState | null = null;
 let rewardClaimed = false;
+
+/** 讀首訪狀態的唯一入口：回副本，呼叫端改不到保存值。接本機存檔時只改這兩個入口。 */
+export function readStreetFirstVisitState(): StreetFirstVisitState | null {
+    const s = firstVisitStore;
+    if (s === null) return null;
+    return { phase: s.phase, guideId: s.guideId, targetIds: Array.from(s.targetIds), foundIds: Array.from(s.foundIds) };
+}
+
+/** 寫首訪狀態的唯一入口：存副本；傳 null 清空。接本機存檔時只改這兩個入口。 */
+export function writeStreetFirstVisitState(state: StreetFirstVisitState | null): void {
+    if (state === null) {
+        firstVisitStore = null;
+        return;
+    }
+    firstVisitStore = { phase: state.phase, guideId: state.guideId, targetIds: Array.from(state.targetIds), foundIds: Array.from(state.foundIds) };
+}
 
 /** 取得首訪任務物件：同次遊玩內離開大街再進來，沿用上次狀態 */
 export function openStreetFirstVisit(config: StreetFirstVisitConfig = DEFAULT_STREET_FIRST_VISIT_CONFIG): StreetFirstVisit {
-    return new StreetFirstVisit(config, savedState ?? undefined);
+    return new StreetFirstVisit(config, readStreetFirstVisitState() ?? undefined);
 }
 
 export function saveStreetFirstVisit(visit: StreetFirstVisit): void {
-    const s = visit.state;
-    savedState = { phase: s.phase, guideId: s.guideId, targetIds: [...s.targetIds], foundIds: [...s.foundIds] };
+    writeStreetFirstVisitState(visit.state);
 }
 
 export function isStreetRewardClaimed(): boolean { return rewardClaimed; }
@@ -220,6 +235,6 @@ export function markStreetRewardClaimed(): void { rewardClaimed = true; }
 
 /** 測試用：清掉同次遊玩的保存 */
 export function resetStreetFirstVisitMemory(): void {
-    savedState = null;
+    writeStreetFirstVisitState(null);
     rewardClaimed = false;
 }
