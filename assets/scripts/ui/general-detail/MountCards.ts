@@ -97,5 +97,7 @@ export function attachMountCards(host: Node, onPaid?: () => void): () => void {
         off();
         const at = hosts.map((h) => h.node).lastIndexOf(host);
         if (at >= 0) hosts.splice(at, 1);
+        // 持有者離開後無人持鎖：最上層的 host 補跳一次（R60b）
+        if (!drawing?.isValid) hosts[hosts.length - 1]?.kick();
     };
 }

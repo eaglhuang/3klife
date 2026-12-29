@@ -42,6 +42,8 @@ function rig(queue: any[]): Rig {
     const r: Rig = {
         queue, shown: [], open: [], byKey: new Map(), takes: [], spends: [],
         restore: () => {
+            // 收尾：仍開著的卡以 dismissed 結束，免得持鎖的 host 把下一個測試的 drawing 鎖住
+            for (const p of r.open.splice(0)) { byKey.delete(p.key); p.resolve('dismissed'); }
             ui.uiConfirm = origUi;
             l.session = origSession;
             delete l.api;
@@ -138,6 +140,51 @@ export function createMountCardDualHostSuite(): TestSuite {
                 await flush();
                 assert.equals(r.takes.join(','), 'horse-a', `大街的 horse-b 被 A 的答案接走了（takes=${r.takes.join(',')}）`);
                 assert.isTrue(r.open.some((p) => p.k === 'horse-b'), '大街的 horse-b 應自己跳卡等答案');
+            } finally {
+                off.forEach((f) => f());
+                r.restore();
+            }
+        })
+        .test('③（R60b）持有者（最上層）關掉卡後 off()：仍有 notice 的下層 host 須被叫起來跳卡，且只跳一次', async () => {
+            const r = rig([encounter('horse-b', 2)]);
+            const off: Array<() => void> = [];
+            try {
+                off.push(attach().attachMountCards(host('life')));
+                off.push(attach().attachMountCards(host('lobby'), () => {}));
+                await flush();
+                assert.equals(r.open.length, 1, `最上層 lobby 應先開出卡 (open=${r.open.length} shown=${r.shown.join('/')} q=${r.queue.length})`);
+                answer(r, 0, 'dismissed'); // 關掉，notice 留在佇列
+                await flush();
+                assert.equals(r.open.length, 0, '關掉後 life 不應搶跳');
+                off.pop()?.(); // 持有者解除掛載
+                await flush();
+                assert.equals(r.shown.length, 2, `uiConfirm 呼叫 ${r.shown.length} 次（應為 2：lobby 一次、life 一次）`);
+                assert.equals(r.open.length, 1, 'life 應被叫起來跳卡');
+                assert.equals(r.open[0].k, 'horse-b', 'life 應跳出同一張 horse-b');
+            } finally {
+                off.forEach((f) => f());
+                r.restore();
+            }
+        })
+        .test('④（R60b）持有者 isValid=false、popup 已結束（同鍵快取已清）後才 off()：下一個 host 接手，答案可用', async () => {
+            const r = rig([encounter('horse-b', 2)]);
+            const off: Array<() => void> = [];
+            const lobby = host('lobby');
+            try {
+                off.push(attach().attachMountCards(host('life')));
+                off.push(attach().attachMountCards(lobby, () => {}));
+                await flush();
+                assert.equals(r.open.length, 1, '最上層 lobby 應先開出卡');
+                lobby.isValid = false;
+                answer(r, 0, 'dismissed'); // 銷毀時 popup 以 dismissed 結束（同 UiPopup.ts onDestroyed）
+                await flush();
+                assert.equals(r.open.length, 0, '持有者銷毀後、尚未 off 前不應搶跳');
+                off.pop()?.(); // 之後才由 unmount 呼叫 off
+                await flush();
+                assert.equals(r.open.length, 1, 'life 應接手跳卡');
+                answer(r, 0, 'confirm');
+                await flush();
+                assert.equals(r.takes.join(','), 'horse-b', `接手後答案應可用（takes=${r.takes.join(',')}）`);
             } finally {
                 off.forEach((f) => f());
                 r.restore();
