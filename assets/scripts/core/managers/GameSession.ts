@@ -10159,6 +10159,7 @@ export class GameSession implements AcademyRecordPort {
             switch (e.kind) {
                 case 'resource': {
                     if (e.res === 'grain') {
+                        if (!Number.isFinite(e.amount)) break; // NaN 不入帳，免得糧草變 NaN
                         const next = Math.max(0, Math.min(Math.min(caps.grain, this._military.foodCap), this._military.food + e.amount));
                         mine.grain += next - this._military.food;
                         this._military = { ...this._military, food: next };
@@ -10171,6 +10172,7 @@ export class GameSession implements AcademyRecordPort {
                         else if (e.amount < 0) { const lost = Math.min(-e.amount, this.silverLedger.silverBalance()); if (lost > 0 && this.silverLedger.spendSilver(lost)) mine.silver -= lost; }
                     } else {
                         // 上限看太守府等級，不用任務配表的固定值（否則高等級入帳會把兵削回 3000）
+                        if (!Number.isFinite(e.amount)) break; // NaN 不入帳，免得兵源變 NaN
                         const next = Math.max(0, Math.min(this._military.cityTroopsCap, this._military.cityTroops + e.amount));
                         mine.troops += next - this._military.cityTroops;
                         this._military = { ...this._military, cityTroops: next };
