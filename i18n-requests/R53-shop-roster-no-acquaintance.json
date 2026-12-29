@@ -1,0 +1,6 @@
+{
+  "task": "R53",
+  "requests": [
+    { "key": "life.shop_roster.no_acquaintance", "zhTW": "沒有熟人在店裡", "screen": "生活圈店門清單", "maxWidth": 8, "note": "店門頁副標：這家店現在沒有認識的人在裡面（只講熟人，不講店裡有沒有人；店主那句另說店主在忙什麼）。取代「店裡沒人」，避免與店主正在搗藥矛盾" }
+  ]
+}

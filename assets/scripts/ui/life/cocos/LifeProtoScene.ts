@@ -1334,7 +1334,7 @@ export class LifeProtoScene extends Component {
         const view: ShopRosterView = {
             bg: `life/scenes/${venueId}`,
             shopName,
-            sub: rows.length > 0 ? this.tr('life.shop_roster.count', '店裡有 {0} 位', String(rows.length)) : this.tr('life.shop_roster.empty', '店裡沒人'),
+            sub: rows.length > 0 ? this.tr('life.shop_roster.count', '店裡有 {0} 位', String(rows.length)) : this.tr('life.shop_roster.no_acquaintance', '沒有熟人在店裡'),
             rows: rows.map((r) => ({ id: r.id, name: r.name, activity: r.activity })),
             keeperLine: this.tr(`life.shop_roster.keeper_busy.${venueId}`, shopKeeperBusyFallback(venueId)),
             keeperSurname: shopKeeperSurname(this.tr(`life.scene.${venueId}`, venueId)),
