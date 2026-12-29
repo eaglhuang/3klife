@@ -1,0 +1,19 @@
+{
+  "task": "PROG-r57-first-year-free-practice",
+  "requests": [
+    {
+      "key": "year1.first.learn.errand_guild_v3",
+      "zhTW": "到公會打工，或到鐵匠鋪按「免費練習」練一次",
+      "screen": "year1",
+      "maxWidth": 22,
+      "note": "春季目標說明；店名取 life.scene.mkt_smithy zh-TW「鐵匠鋪」（只點名一家）；上限同 errand_guild_v2 的 22，實測 21 字；譯名待總PM 過目"
+    },
+    {
+      "key": "year1.first.work.summer_guild_v3",
+      "zhTW": "夏天到鐵匠鋪按「免費練習」練一次，或到公會打工",
+      "screen": "year1",
+      "maxWidth": 24,
+      "note": "夏季目標說明；店名取 life.scene.mkt_smithy zh-TW「鐵匠鋪」（只點名一家）；上限同 summer_guild_v2 的 24，實測 23 字；譯名待總PM 過目"
+    }
+  ]
+}

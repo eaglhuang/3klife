@@ -47,13 +47,13 @@ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1G
             ...settle, order: 1, season: 1, trigger: { type: 'learn-skill' }, nextAction: 'street',
             // 這時還沒有孩子：原本的親子好感不給
             reward: { silver: settle.reward.silver, bundleId: settle.reward.bundleId },
-            ...keys('learn'), nameKey: 'year1.first.learn.name_v2', toastKey: 'year1.first.learn.toast_v2', actionKey: 'year1.first.learn.errand_guild_v2',
+            ...keys('learn'), nameKey: 'year1.first.learn.name_v2', toastKey: 'year1.first.learn.toast_v2', actionKey: 'year1.first.learn.errand_guild_v3',
         },
         {
             ...added('y1_meet_youths', 'MEET_YOUTHS', 40), order: 2, season: 1,
             trigger: { type: 'meet-youths', min: firstYearFlowConfig().youthIds.length }, nextAction: 'street', ...keys('meet'),
         },
-        { ...work, order: 3, season: 2, trigger: { type: 'help-neighbor' }, nextAction: 'street', ...keys('work'), toastKey: 'year1.first.work.toast_v2', actionKey: 'year1.first.work.summer_guild_v2' },
+        { ...work, order: 3, season: 2, trigger: { type: 'help-neighbor' }, nextAction: 'street', ...keys('work'), toastKey: 'year1.first.work.toast_v2', actionKey: 'year1.first.work.summer_guild_v3' },
         {
             ...added('y1_first_friend', 'FIRST_FRIEND', 40), order: 4, season: 2,
             trigger: { type: 'friend', min: FIRST_YEAR_FRIEND_VALUE }, nextAction: 'street', ...keys('friend'), actionKey: 'year1.first.friend.action_v2',
@@ -89,13 +89,13 @@ export function firstYearGoalTable(base: Year1GoalTable, season: number): Year1G
 
 export const FIRST_YEAR_ZH: Readonly<Record<string, string>> = {
     'year1.first.learn.name_v2': '找份活路',
-    'year1.first.learn.errand_guild_v2': '到公會打工，或到店裡按「免費練習」練一次',
+    'year1.first.learn.errand_guild_v3': '到公會打工，或到鐵匠鋪按「免費練習」練一次',
     'year1.first.learn.toast_v2': '有著落了！',
     'year1.first.meet.name': '認識六少年',
     'year1.first.meet.action': '上大街走走，認識六位少年',
     'year1.first.meet.toast': '六位少年都認識了',
     'year1.first.work.name': '打工練手藝',
-    'year1.first.work.summer_guild_v2': '夏天到店裡按「免費練習」練一次，或到公會打工',
+    'year1.first.work.summer_guild_v3': '夏天到鐵匠鋪按「免費練習」練一次，或到公會打工',
     'year1.first.work.toast_v2': '幫上忙了！管事記你一筆。',
     'year1.first.friend.name': '交個熟人',
     'year1.first.friend.action_v2': '多找一位少年聊天、送禮，交情到 20（熟人）',

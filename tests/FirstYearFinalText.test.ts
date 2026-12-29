@@ -39,10 +39,10 @@ export function createFirstYearFinalTextSuite(): TestSuite {
         const zh = withFirstYearZh((key) => key);
         const goals = firstYearGoalTable(getYear1GoalTable(), 4).goals;
         const keys = goals.flatMap((g) => [g.nameKey, g.actionKey, g.toastKey]);
-        assert.isTrue(keys.includes('year1.first.learn.errand_guild_v2'), 'year1.first.learn.errand_guild_v2');
-        assert.equals('到公會打工，或到店裡按「免費練習」練一次', zh('year1.first.learn.errand_guild_v2'));
-        assert.isTrue(keys.includes('year1.first.work.summer_guild_v2'), 'year1.first.work.summer_guild_v2');
-        assert.equals('夏天到店裡按「免費練習」練一次，或到公會打工', zh('year1.first.work.summer_guild_v2'));
+        assert.isTrue(keys.includes('year1.first.learn.errand_guild_v3'), 'year1.first.learn.errand_guild_v3');
+        assert.equals('到公會打工，或到鐵匠鋪按「免費練習」練一次', zh('year1.first.learn.errand_guild_v3'));
+        assert.isTrue(keys.includes('year1.first.work.summer_guild_v3'), 'year1.first.work.summer_guild_v3');
+        assert.equals('夏天到鐵匠鋪按「免費練習」練一次，或到公會打工', zh('year1.first.work.summer_guild_v3'));
     });
 
     suite.test('18 打雜也算找到活路', () => {
