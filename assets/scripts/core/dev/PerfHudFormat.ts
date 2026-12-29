@@ -104,3 +104,11 @@ export function perfHudEnabled(search: string | null | undefined, defaultOn: boo
     if (m) return m[1] !== '0';
     return defaultOn;
 }
+
+/**
+ * r55：正式版（isRelease = true）預設關；開發版預設開（原預設）。
+ * 網址 ?perf=1 仍可開，?perf=0 關。
+ */
+export function perfHudEnabledForBuild(search: string | null | undefined, isRelease: boolean): boolean {
+    return perfHudEnabled(search, !isRelease);
+}

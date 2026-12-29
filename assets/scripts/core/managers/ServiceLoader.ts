@@ -45,6 +45,7 @@ import type { RosterStore, HallMissionWallet } from "./GameSession";
 import { loadMissionDataBundle } from "../mission/MissionLoader";
 import type { IMissionService } from "../mission/service/IMissionService";
 import { startPerfHud } from '../dev/PerfHud';
+import { perfHudEnabledForBuild } from '../dev/PerfHudFormat';
 import { PlayerSaveService } from "../services/PlayerSaveService";
 import type { PlayerSaveSnapshot } from "../services/PlayerSaveService";
 import { ApiSaveGateway } from "../api/localserver/ApiSaveGateway";
@@ -305,7 +306,9 @@ export class ServiceLoader {
             return;
         }
 
-        startPerfHud(); // 效能觀察 HUD（左下角，?perf=0 關）；只在首次初始化接一次
+        // 效能觀察 HUD（左下角）：正式版預設關，?perf=1 開、?perf=0 關；只在首次初始化接一次
+        const hudSearch = typeof location !== 'undefined' ? location.search : null;
+        if (perfHudEnabledForBuild(hudSearch, !DEV)) startPerfHud();
         this.battle.setEventSystem(this.event);
         this.game.setEventSystem(this.event);
         // 戰場招式名走 i18n（battle.skill_name.<id>）；語系切換後 t() 即時反映
