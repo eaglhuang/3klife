@@ -1,0 +1,30 @@
+{
+  "task": "1228-c-lord-war-defense",
+  "note": "Translator-ready zh-CN/en/ja texts for the requests in 1228-c-lord-war-defense.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "zh-CN": {
+      "battle.lordwar.title": "{0}围城",
+      "battle.lordwar.body": "打赢敌军就退。输了城不会丢，只会被掠走一些军粮。不理会，敌军久了也会自己收兵。",
+      "battle.lordwar.fight": "迎战",
+      "battle.lordwar.later": "先不理",
+      "settle.lordwar.repelled": "敌军退兵，城守住了",
+      "settle.lordwar.raided": "敌军掠粮收兵，城没丢｜军粮 -{0}"
+    },
+    "en": {
+      "battle.lordwar.title": "{0} Siege",
+      "battle.lordwar.body": "Win and they withdraw. Losing costs no city, only some grain. Ignore them and they leave in time.",
+      "battle.lordwar.fight": "Fight",
+      "battle.lordwar.later": "Not now",
+      "settle.lordwar.repelled": "The enemy withdrew; the city held",
+      "settle.lordwar.raided": "Enemy took grain, left; city held | Grain -{0}"
+    },
+    "ja": {
+      "battle.lordwar.title": "{0}の包囲",
+      "battle.lordwar.body": "敵軍に勝てば兵を退く。負けても城は失わず、兵糧の一部を奪われるだけ。無視しても、やがて敵軍は自ら兵を退く。",
+      "battle.lordwar.fight": "迎撃",
+      "battle.lordwar.later": "今は無視",
+      "settle.lordwar.repelled": "敵軍が兵を退き、城は守り抜いた",
+      "settle.lordwar.raided": "敵軍が兵糧を奪って退き、城は失わず｜兵糧 -{0}"
+    }
+  }
+}
