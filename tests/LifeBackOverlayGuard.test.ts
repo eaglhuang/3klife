@@ -61,7 +61,7 @@ const FIELD_MARKS: Array<[string, string]> = [
     ['!!this.marriagePage', 'anyOverlayOpen'],
     ['!!this.weddingGuest', 'anyOverlayOpen'],
     ['this.streetEncounter?.busy', 'anyOverlayOpen'],
-    ['this.mindPanelOpen()', 'anyOverlayOpen'],
+    ['this.mindPanelOpen()', 'backOverlayOpen'],
     ['this.social?.isPanelOpen()', 'anyOverlayOpen'],
 ];
 
@@ -110,7 +110,7 @@ export function createLifeBackOverlayGuardSuite(): TestSuite {
         const flowBody = bodyOf(src, 'private backFlowBusy(): boolean {');
         assert.isTrue(anyBody.length > 0, '找不到 anyOverlayOpen');
         assert.isTrue(flowBody.length > 0, '找不到 backFlowBusy');
-        const reg = anyBody + '\n' + flowBody;
+        const reg = anyBody + '\n' + bodyOf(src, 'private backOverlayOpen(): boolean {') + '\n' + flowBody;
 
         const consts: Record<string, string> = {};
         const constRe = /^const (\w+) = '([^']+)';/gm;
@@ -152,11 +152,11 @@ export function createLifeBackOverlayGuardSuite(): TestSuite {
         const src = fs.readFileSync(path.join(ROOT, SCENE), 'utf8');
         const anyBody = bodyOf(src, 'private anyOverlayOpen(): boolean {');
         const flowBody = bodyOf(src, 'private backFlowBusy(): boolean {');
-        const reg = anyBody + '\n' + flowBody;
+        const reg = anyBody + '\n' + bodyOf(src, 'private backOverlayOpen(): boolean {') + '\n' + flowBody;
         const missing: string[] = [];
 
         for (const [mark, fn] of FIELD_MARKS) {
-            const body = fn === 'backFlowBusy' ? flowBody : anyBody;
+            const body = fn === 'backFlowBusy' ? flowBody : fn === 'backOverlayOpen' ? bodyOf(src, 'private backOverlayOpen(): boolean {') : anyBody;
             if (body.indexOf(mark) < 0) missing.push(`${mark}（應在 ${fn}）`);
         }
 
@@ -173,7 +173,7 @@ export function createLifeBackOverlayGuardSuite(): TestSuite {
         const src = fs.readFileSync(path.join(ROOT, SCENE), 'utf8');
         const onBack = bodyOf(src, 'private onStreetTopBack(): void {');
         assert.contains(onBack, 'this.closeTopPage()', '返回鈕要先 closeTopPage');
-        assert.contains(onBack, 'this.anyOverlayOpen() || this.backFlowBusy()', '返回鈕離開大街前要同時看 anyOverlayOpen 與 backFlowBusy');
+        assert.contains(onBack, 'this.backOverlayOpen() || this.backFlowBusy()', '返回鈕離開大街前要同時看 backOverlayOpen 與 backFlowBusy');
         assert.contains(onBack, 'this.onExit()', '沒有擋住時才離開');
     });
 
@@ -207,6 +207,34 @@ export function createLifeBackOverlayGuardSuite(): TestSuite {
             if (!has) missing.push(key);
         }
         assert.isTrue(missing.length === 0, '清單裡沒關閉函式也沒豁免: ' + missing.join(', '));
+    });
+
+    suite.test('暫停清單（anyOverlayOpen）與 r52 相同：節點名逐一比對（r52 名單寫死在此）', () => {
+        const R52_PAUSE_NODES = ['LifeCityPeople', 'LifeFindPage', 'LifeWorkSendPage', 'LifeProfilePage', 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', 'LifeLettersPage', 'ShopRoster', 'LifeShopPanel', 'LifeShopGame', 'GroceryShopPanel', 'CookingShopPanel', 'FigureStory', 'LifeWeekStory', 'LifeHorseEvent', 'LifeStable', 'LifeMarketSell', 'LifeListingBoard', 'LifeEncounter', 'LifeTea'];
+        const src = fs.readFileSync(path.join(ROOT, SCENE), 'utf8');
+        const anyBody = bodyOf(src, 'private anyOverlayOpen(): boolean {');
+        const m = /const panels = \[([\s\S]*?)\];/.exec(anyBody);
+        assert.isTrue(m !== null, '找不到 panels 清單');
+        const consts: Record<string, string> = { LIFE_PROFILE_PAGE: 'LifeProfilePage', LIFE_WEEK_PAGE: 'LifeWeekStory' };
+        const constRe = /^const (\w+) = '([^']+)';/gm;
+        let cm: RegExpExecArray | null;
+        while ((cm = constRe.exec(src)) !== null) consts[cm[1]] = cm[2];
+        const got = (m as RegExpExecArray)[1].split(',').map((x) => x.trim()).filter((x) => x.length > 0).map((t) => {
+            const lit = /^'([^']+)'$/.exec(t);
+            return lit ? lit[1] : (consts[t] ?? t);
+        });
+        assert.isTrue(JSON.stringify(got) === JSON.stringify(R52_PAUSE_NODES), '暫停清單與 r52 不同: ' + got.join(', '));
+    });
+
+    suite.test('返回專用清單（backOverlayOpen）＝暫停清單＋4 項', () => {
+        const src = fs.readFileSync(path.join(ROOT, SCENE), 'utf8');
+        const backBody = bodyOf(src, 'private backOverlayOpen(): boolean {');
+        assert.isTrue(backBody.length > 0, '找不到 backOverlayOpen');
+        assert.contains(backBody, 'this.anyOverlayOpen()', '返回清單要包含暫停清單');
+        assert.contains(backBody, 'this.mindPanelOpen()', '返回清單要含心境面板');
+        for (const n of ['ShopEntry', 'LifeStreetEventPanel', 'HOWTO_CARD_NODE']) {
+            assert.contains(backBody, n, `返回清單缺 ${n}`);
+        }
     });
 
     return suite;

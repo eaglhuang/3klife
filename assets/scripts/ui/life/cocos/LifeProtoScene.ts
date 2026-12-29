@@ -1476,9 +1476,15 @@ export class LifeProtoScene extends Component {
     /** 有面板、對話、結親、劇情等疊層開著（開著時不把人趕回大街） */
     private anyOverlayOpen(): boolean {
         const panels = ['LifeCityPeople', 'LifeFindPage', 'LifeWorkSendPage', LIFE_PROFILE_PAGE, 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', LIFE_LETTERS_PAGE, 'ShopRoster', SHOP_PANEL, SHOP_GAME_PANEL,
-            'GroceryShopPanel', 'CookingShopPanel', 'FigureStory', LIFE_WEEK_PAGE, HORSE_PANEL, STABLE_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL, 'LifeTea', 'ShopEntry', 'LifeStreetEventPanel', HOWTO_CARD_NODE];
+            'GroceryShopPanel', 'CookingShopPanel', 'FigureStory', LIFE_WEEK_PAGE, HORSE_PANEL, STABLE_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL, 'LifeTea'];
         return !!this.marketBoard || !!this.streetGift || !!this.workReward || !!this.marriagePage || !!this.weddingGuest || !!this.streetEncounter?.busy
-            || this.mindPanelOpen() || !!this.social?.isPanelOpen() || panels.some((n) => this.node.getChildByName(n)?.active === true);
+            || !!this.social?.isPanelOpen() || panels.some((n) => this.node.getChildByName(n)?.active === true);
+    }
+
+    /** 大街返回鈕專用的完整清單：暫停清單（anyOverlayOpen）＋ 4 項（進店卡、每日街頭事件、導覽卡、信箱）。節慶／天氣／自動離街等暫停處不要用這個 */
+    private backOverlayOpen(): boolean {
+        return this.anyOverlayOpen() || this.mindPanelOpen()
+            || ['ShopEntry', 'LifeStreetEventPanel', HOWTO_CARD_NODE].some((n) => this.node.getChildByName(n)?.active === true);
     }
 
     /** 返回鈕不離開大街、也不關的進行中流程（不進 anyOverlayOpen，免得改到找人鈕等別處）：節慶小遊戲（中途關會丟掉這局，無現成確認文字故不問）、轉盤選單、名片、劇情演出與跳過確認、確認框 */
@@ -2743,7 +2749,7 @@ export class LifeProtoScene extends Component {
     private onStreetTopBack(): void {
         if (this.closeTopPage()) return;
         if (this.practiceSceneId !== STREET_SCENE_ID) { this.enterScene(STREET_SCENE_ID); return; }
-        if (this.anyOverlayOpen() || this.backFlowBusy()) return;
+        if (this.backOverlayOpen() || this.backFlowBusy()) return;
         this.onExit();
     }
 
