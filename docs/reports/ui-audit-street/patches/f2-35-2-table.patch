@@ -1,0 +1,85 @@
+diff --git a/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts b/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
+index a35700e2f..b4826da5e 100644
+--- a/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
++++ b/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
+@@ -44,2 +44,4 @@ const BUBBLE_SEC = 2.2;
+ const BUBBLE_GAP_SEC = 3.5;
++/** 店內桌子色：桌面＝生活套木邊色（lifeWoodColor）；金線＝UiTokens 金色；桌身、深色桌沿沿用示意圖配色，桌身比示意圖亮一階 */
++export const TABLE_HEX = { top: '#d9aa6a', body: '#7a4f2e', edge: '#4a2e1a', gold: String(tokens.colors.accentGold) } as const;
+ const SHADOW = new Color(0, 0, 0, 95);
+@@ -366,8 +368,8 @@ export class LifeVenueFigureLayer {
+         const w = side * 1.15;
+-        g.fillColor = hexToColor(String(tokens.colors.surfaceMidGray));
++        g.fillColor = hexToColor(TABLE_HEX.body);
+         g.roundRect(-w * 0.36, 0, w * 0.72, h * 0.8, h * 0.12);
+         g.fill();
+-        g.fillColor = hexToColor(String(tokens.colors.surfaceControl));
+-        g.strokeColor = hexToColor(String(tokens.colors.textMidGray));
+-        g.lineWidth = 2;
++        g.fillColor = hexToColor(TABLE_HEX.top);
++        g.strokeColor = hexToColor(TABLE_HEX.edge);
++        g.lineWidth = 3;
+         g.roundRect(-w / 2, h * 0.68, w, h * 0.32, h * 0.12);
+@@ -375,2 +377,16 @@ export class LifeVenueFigureLayer {
+         g.stroke();
++        g.strokeColor = hexToColor(TABLE_HEX.gold);
++        g.lineWidth = 1.5;
++        // 金線：桌面內側一圈細線（只描邊、不算自畫底；圓角用 quadraticCurveTo 畫）
++        const gx0 = -w / 2 + 3, gx1 = w / 2 - 3, gy0 = h * 0.68 + 3, gy1 = h - 3, gr = h * 0.1;
++        g.moveTo(gx0 + gr, gy0);
++        g.lineTo(gx1 - gr, gy0);
++        g.quadraticCurveTo(gx1, gy0, gx1, gy0 + gr);
++        g.lineTo(gx1, gy1 - gr);
++        g.quadraticCurveTo(gx1, gy1, gx1 - gr, gy1);
++        g.lineTo(gx0 + gr, gy1);
++        g.quadraticCurveTo(gx0, gy1, gx0, gy1 - gr);
++        g.lineTo(gx0, gy0 + gr);
++        g.quadraticCurveTo(gx0, gy0, gx0 + gr, gy0);
++        g.stroke();
+     }
+diff --git a/tests/LifeVenueTable.test.ts b/tests/LifeVenueTable.test.ts
+new file mode 100644
+index 000000000..b3a2128e7
+--- /dev/null
++++ b/tests/LifeVenueTable.test.ts
+@@ -0,0 +1,40 @@
++/**
++ * LifeVenueTable — 店內桌子配色測試（木色桌面＋深色桌沿＋細金線；桌身比示意圖亮一階、偏暖木色）
++ * 由 run-cli.ts 自動蒐集 create*Suite()。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { TABLE_HEX } from '../assets/scripts/ui/life/cocos/LifeVenueFigureLayer';
++import { lifeWoodColor } from '../assets/scripts/ui/life/cocos/LifeLayerUi';
++import tokens from '../assets/resources/ui-spec/ui-design-tokens.json';
++
++const rgb = (hex: string): number[] => {
++    const h = hex.replace('#', '');
++    return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
++};
++const sum = (hex: string): number => rgb(hex).reduce((a, b) => a + b, 0);
++/** 示意圖裡的舊深棕桌身（取樣值）：新桌身要比它亮一階 */
++const MOCK_BODY = '#3a2418';
++
++export function createLifeVenueTableSuite(): TestSuite {
++    const suite = new TestSuite('LifeVenueTable (店內木桌配色)');
++
++    suite.test('金線用 UiTokens 金色；桌面用生活套的木邊色', () => {
++        assert.equals(TABLE_HEX.gold.toLowerCase(), String(tokens.colors.accentGold).toLowerCase());
++        const top = lifeWoodColor();
++        assert.equals(rgb(TABLE_HEX.top).join(','), [top.r, top.g, top.b].join(','));
++    });
++
++    suite.test('桌身比示意圖深棕亮一階，且偏暖木色、不偏黑', () => {
++        const [r, g, b] = rgb(TABLE_HEX.body);
++        assert.isTrue(sum(TABLE_HEX.body) > sum(MOCK_BODY) + 60);
++        assert.isTrue(r > g && g > b);
++        assert.isTrue(r - b >= 60);
++    });
++
++    suite.test('明度次序：桌面最亮、桌身居中、桌沿最暗', () => {
++        assert.isTrue(sum(TABLE_HEX.top) > sum(TABLE_HEX.body));
++        assert.isTrue(sum(TABLE_HEX.body) > sum(TABLE_HEX.edge));
++    });
++
++    return suite;
++}
