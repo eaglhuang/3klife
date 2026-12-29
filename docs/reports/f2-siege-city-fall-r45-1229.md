@@ -2,7 +2,7 @@
 
 ## 結論：拆開
 `rivalGrowth` 除丟城外還帶很多未定案內容，所以新增 `siegeCityFall`（預設開），`rivalGrowth` 維持原樣、預設關。
-補丁：`docs/patches/siege-city-fall-r45.patch`（sha256 347b145b616e05095d81437d8a3901e3389f081d536eaeba27a99da5c4fffc74）。
+補丁：`docs/patches/siege-city-fall-r45.patch`（sha256 8679d8582df41f8e42c8e0986061760aebff58a27b543515dbd702cff19319a0）。
 
 ## rivalGrowth 的影響（r45 行號）
 | 位置 | 玩家感受到的差別 | 定案 | 依據 |
@@ -27,6 +27,7 @@
 - `tests/SiegeCityFall.test.ts`：修前 3 紅，修後綠。
 - 改了既有測試：`RivalGrowth` 三處「關著」改用 `?siegeCityFall=0`；`V66Switches`「都預設關」拆出本開關。
 - 型別 0 錯，三支守門綠。全套 25627 過、5 略過、1 紅（I18nPermission 基線）。
+- 推上去的補丁與跑過測試的版本只差兩處測試訊息用字（「掛勾／掛鉤」），已確認可套用在乾淨的 r45。
 
 ## 開關草稿（前一任務，不併）
 `docs/patches/drafts/v66-switch-rivalgrowth-draft-r45.patch`：把 `rivalGrowth` 納入 `V66Switches`（預設關）。改預設開：`V66Switches.ts` 的 `rivalGrowth: false` 改 `true`。和本補丁改同幾行，要用需重套。
