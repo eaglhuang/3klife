@@ -1,0 +1,140 @@
+diff --git a/assets/scripts/core/services/NurtureService.ts b/assets/scripts/core/services/NurtureService.ts
+index ad6c43768c..18ff8d786f 100644
+--- a/assets/scripts/core/services/NurtureService.ts
++++ b/assets/scripts/core/services/NurtureService.ts
+@@ -630,7 +630,7 @@ export class NurtureService {
+             // doc_spec_0340 §2.1（使用者 2026-11-07 裁決改用新公式）：保底 5% + 等級 × 5%，上限 80%。
+             // 培育流程尚無雙親親密度來源，先帶 0（不給 +10%），接上親密度後再傳入。
+             if (!(this._rng()() < childUltimateAwakenProbability(candidate.greenGeneLevel, 0))) continue;
+-            owned = unlockInheritedUltimate(owned, candidate.ultimateId, candidate.sourceParentUid).list;
++            owned = unlockInheritedUltimate(owned, candidate.ultimateId, candidate.sourceParentUid, 'awaken-nurture').list;
+             awakened.push({ ultimateId: candidate.ultimateId, fromFather: candidate.sourceParentUid === child.fatherId });
+         }
+         if (awakened.length === 0) return awakened;
+diff --git a/assets/scripts/core/systems/ChildUltimateAwaken.ts b/assets/scripts/core/systems/ChildUltimateAwaken.ts
+index e66bb19e9e..bfac11a49c 100644
+--- a/assets/scripts/core/systems/ChildUltimateAwaken.ts
++++ b/assets/scripts/core/systems/ChildUltimateAwaken.ts
+@@ -22,6 +22,8 @@ export interface InheritedUltimate {
+     level: 1;
+     isInherited: true;
+     sourceParentUid: string;
++    /** 草稿（待核准）：來源種類。awaken-*＝自己覺醒（不算家傳）；heir-art／gift＝父母傳下（算） */
++    via?: 'awaken-nurture' | 'awaken-academy' | 'heir-art' | 'gift';
+ }
+ 
+ /** 綠色因子等級 × 0.05，夾在 [0, 1] */
+@@ -87,11 +89,12 @@ export function unlockInheritedUltimate(
+     owned: readonly InheritedUltimate[],
+     ultimateId: string,
+     sourceParentUid: string,
++    via?: InheritedUltimate['via'],
+ ): { list: InheritedUltimate[]; added: boolean } {
+     if (owned.some((u) => u.ultimateId === ultimateId)) {
+         return { list: [...owned], added: false };
+     }
+-    const entry: InheritedUltimate = { ultimateId, level: 1, isInherited: true, sourceParentUid };
++    const entry: InheritedUltimate = { ultimateId, level: 1, isInherited: true, sourceParentUid, ...(via ? { via } : {}) };
+     return { list: [...owned, entry], added: true };
+ }
+ 
+diff --git a/assets/scripts/core/systems/HeirArts.ts b/assets/scripts/core/systems/HeirArts.ts
+index 09a7930492..6eb5cf886f 100644
+--- a/assets/scripts/core/systems/HeirArts.ts
++++ b/assets/scripts/core/systems/HeirArts.ts
+@@ -31,7 +31,7 @@ export interface HeirArtsGeneral {
+ export function withFamilyArt<T extends object>(general: T, record: FamilyArtRecord | undefined): T {
+     if (!record?.activated) return general;
+     const owned = (general as HeirArtsGeneral).inheritedUltimates ?? [];
+-    const { list, added } = unlockInheritedUltimate(owned, record.artId, record.fromParentIds[0] ?? '');
++    const { list, added } = unlockInheritedUltimate(owned, record.artId, record.fromParentIds[0] ?? '', 'heir-art');
+     return added ? { ...general, inheritedUltimates: list } : general;
+ }
+ 
+@@ -73,7 +73,7 @@ export function academyHeirArts(
+     for (const c of candidates) {
+         if (owned.some((u) => u.ultimateId === c.ultimateId)) continue;
+         if (!(createSeededRng(`heir-academy|${child.id}|${c.ultimateId}`)() < academyAwakenProbability(c.greenGeneLevel))) continue;
+-        owned = unlockInheritedUltimate(owned, c.ultimateId, c.sourceParentUid).list;
++        owned = unlockInheritedUltimate(owned, c.ultimateId, c.sourceParentUid, 'awaken-academy').list;
+         awakened.push({ ultimateId: c.ultimateId, fromFather: c.sourceParentUid === child.fatherId });
+     }
+     let giftUltimateId: string | null = null;
+@@ -84,7 +84,7 @@ export function academyHeirArts(
+             .sort((a, b) => a.order - b.order);
+         const gift = pool.find((x) => !owned.some((u) => u.ultimateId === x.id));
+         if (gift) {
+-            owned = unlockInheritedUltimate(owned, gift.id, gift.from).list;
++            owned = unlockInheritedUltimate(owned, gift.id, gift.from, 'gift').list;
+             giftUltimateId = gift.id;
+         }
+     }
+diff --git a/assets/scripts/core/systems/UltimateSlotUnlock.ts b/assets/scripts/core/systems/UltimateSlotUnlock.ts
+index 7390061f4d..460f5a228a 100644
+--- a/assets/scripts/core/systems/UltimateSlotUnlock.ts
++++ b/assets/scripts/core/systems/UltimateSlotUnlock.ts
+@@ -69,18 +69,22 @@ export function grantNextExclusiveUltimate(
+  */
+ export function withInheritedUltimates(
+     slots: readonly GeneralUltimateSlotConfig[] | undefined,
+-    inherited: readonly { ultimateId: string; level?: number }[] | undefined,
++    inherited: readonly { ultimateId: string; level?: number; sourceParentUid?: string; via?: 'awaken-nurture' | 'awaken-academy' | 'heir-art' | 'gift' }[] | undefined,
+ ): GeneralUltimateSlotConfig[] {
+     const merged = [...(slots ?? [])];
+     for (const entry of inherited ?? []) {
+         if (!entry?.ultimateId) continue;
++        // 父母傳下的打標記（統軍「家傳奧義」只數有標記的）；沒記來源父母的不算
++        // 只有父母傳下的（家學／贈送）才算家傳；自己覺醒的、沒記來源的（舊檔）不算
++        const passed = entry.via === 'heir-art' || entry.via === 'gift';
++        const mark = passed && entry.sourceParentUid ? { inheritedFromGeneId: entry.sourceParentUid } : {};
+         const own = merged.findIndex((slot) => slot.ultimateId === entry.ultimateId);
+         if (own >= 0) {
+-            if (merged[own].isUnlocked !== true) merged[own] = { ...merged[own], isUnlocked: true };
++            if (merged[own].isUnlocked !== true || passed) merged[own] = { ...merged[own], ...mark, isUnlocked: true };
+             continue;
+         }
+         const slot = merged.reduce((max, s) => Math.max(max, s.slot), 0) + 1;
+-        merged.push({ slot, ultimateId: entry.ultimateId, unlockReincarnation: 1, isUnlocked: true, ultLevel: entry.level ?? 1 });
++        merged.push({ slot, ultimateId: entry.ultimateId, unlockReincarnation: 1, isUnlocked: true, ultLevel: entry.level ?? 1, ...mark });
+     }
+     return merged;
+ }
+diff --git a/tests/HeirUltimateCount.test.ts b/tests/HeirUltimateCount.test.ts
+new file mode 100644
+index 0000000000..5ba2b9ff63
+--- /dev/null
++++ b/tests/HeirUltimateCount.test.ts
+@@ -0,0 +1,33 @@
++import { GeneralUnit, type GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { troopCommandInputOfGeneral } from '../assets/scripts/battle/shared/TroopCommandInputs';
++import { unlockInheritedUltimate } from '../assets/scripts/core/systems/ChildUltimateAwaken';
++import { assert, TestSuite } from './TestRunner';
++
++const unit = (extra: Partial<GeneralConfig>) => new GeneralUnit({ id: 'kid', name: 'kid', faction: 'player', str: 60, int: 60, lea: 60, pol: 60, cha: 60, luk: 30, hp: 800, ...extra } as GeneralConfig);
++const count = (extra: Partial<GeneralConfig>) => troopCommandInputOfGeneral(unit(extra)).ultimateCount;
++const own = [{ slot: 1, ultimateId: 'ULT_OWN', unlockReincarnation: 0 }];
++
++export function createHeirUltimateCountSuite(): TestSuite {
++    const suite = new TestSuite('HeirUltimateCount');
++
++    suite.test('只數父母傳下的；自己的不算', () => {
++        assert.equals(0, count({ ultimateSlots: own } as Partial<GeneralConfig>));
++        const passed = unlockInheritedUltimate(unlockInheritedUltimate([], 'ULT_A', 'dad', 'heir-art').list, 'ULT_B', 'mom', 'gift').list;
++        assert.equals(2, count({ ultimateSlots: own, inheritedUltimates: passed } as Partial<GeneralConfig>));
++    });
++
++    suite.test('自己覺醒來的（培育、學府）不算；沒標來源的舊資料也不算', () => {
++        const self = unlockInheritedUltimate(unlockInheritedUltimate([], 'ULT_A', 'dad', 'awaken-nurture').list, 'ULT_B', 'mom', 'awaken-academy').list;
++        assert.equals(0, count({ ultimateSlots: own, inheritedUltimates: self } as Partial<GeneralConfig>));
++        assert.equals(0, count({ ultimateSlots: own, inheritedUltimates: [{ ultimateId: 'ULT_C', level: 1, isInherited: true, sourceParentUid: 'dad' }] } as unknown as Partial<GeneralConfig>));
++    });
++
++    suite.test('自己本來就有、父母也傳的那一招算一次；原設定不被改', () => {
++        const passed = unlockInheritedUltimate([], 'ULT_OWN', 'dad', 'heir-art').list;
++        const config = { ultimateSlots: own, inheritedUltimates: passed } as Partial<GeneralConfig>;
++        assert.equals(1, count(config));
++        assert.isTrue(!('inheritedFromGeneId' in own[0]));
++    });
++
++    return suite;
++}
