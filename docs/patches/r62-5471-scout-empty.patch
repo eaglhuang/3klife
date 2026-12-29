@@ -1,0 +1,81 @@
+diff --git a/assets/scripts/ui/core/ScoutPanelController.ts b/assets/scripts/ui/core/ScoutPanelController.ts
+index eb932779a..1c2a163bc 100644
+--- a/assets/scripts/ui/core/ScoutPanelController.ts
++++ b/assets/scripts/ui/core/ScoutPanelController.ts
+@@ -355,18 +355,24 @@ export class ScoutPanelController {
+         const state = scout?.hasRecommendation ? intel?.loadoutState ?? null : null;
+         const tx = (key: keyof typeof SCOUT_PANEL_TEXTS): string => this._text(key);
+         const autofill = this._autofillView();
+-        const slotLine = this._slotLine(scout?.slots);
++        // 沒推薦對策就不列槽位提示（與「未指定」行一起收起）
++        const slotLine = scout?.hasRecommendation ? this._slotLine(scout.slots) : '';
+         const ratio = scoutTroopRatio(this._troops);
++        // 核心機制與風險都沒資料（沒情報）：兩欄收起，「尚未偵查」只說一次（接在敵首後）
++        const noColumns = (intel?.coreMechanics.length ?? 0) === 0 && (intel?.riskTags.length ?? 0) === 0;
++        const noIntelLine = noColumns ? '' : tx('noIntel');
+         return {
+             texts: {
+                 scoutTitle: tx('title'),
+                 scoutEnemyHeading: tx('enemyHeading'),
+-                scoutEnemyBody: intel?.enemyLeader ? enemyText(intel.enemyLeader) : tx('noIntel'),
++                scoutEnemyBody: intel?.enemyLeader
++                    ? (noColumns ? `${enemyText(intel.enemyLeader)}\n${tx('noIntel')}` : enemyText(intel.enemyLeader))
++                    : tx('noIntel'),
+                 // 本場天氣接在標題後同一行（沿用既有欄位，不動版面；機制內文已經很長，放內文會被縮到看不清）
+                 scoutMechanicHeading: scout?.weatherLine ? `${tx('mechanicHeading')}　${scout.weatherLine}` : tx('mechanicHeading'),
+-                scoutMechanicBody: intel && intel.coreMechanics.length > 0 ? intel.coreMechanics.join('、') : tx('noIntel'),
++                scoutMechanicBody: intel && intel.coreMechanics.length > 0 ? intel.coreMechanics.join('、') : noIntelLine,
+                 scoutRiskHeading: tx('riskHeading'),
+-                scoutRiskBody: intel && intel.riskTags.length > 0 ? intel.riskTags.map((tag) => `【${tag}】`).join(' ') : tx('noIntel'),
++                scoutRiskBody: intel && intel.riskTags.length > 0 ? intel.riskTags.map((tag) => `【${tag}】`).join(' ') : noIntelLine,
+                 // 槽位提示接在標題後同一行（沿用既有欄位，不動版面）
+                 scoutLoadoutHeading: slotLine ? `${tx('loadoutHeading')}　${slotLine}` : tx('loadoutHeading'),
+                 scoutLoadoutHelp: this._loadoutHelpText(intel, scout),
+@@ -385,8 +391,11 @@ export class ScoutPanelController {
+                 scoutLoadoutReady: state === 'ready',
+                 scoutLoadoutMissing: state === 'missing',
+                 scoutLoadoutRisk: state === 'high-risk',
+-                scoutLoadoutNone: state === null,
++                // 本關未指定推薦對策：收起這一行（不是玩家能處理的資訊）
++                scoutLoadoutNone: false,
+                 scoutTroopWarn: ratio !== null,
++                scoutMechanicBlock: !noColumns,
++                scoutRiskBlock: !noColumns,
+                 btnScoutQuick: this._quick?.allowed === true,
+                 btnScoutAutofill: autofill.show,
+             },
+diff --git a/tests/ScoutPanel.test.ts b/tests/ScoutPanel.test.ts
+index 71b918853..2f50a7dc7 100644
+--- a/tests/ScoutPanel.test.ts
++++ b/tests/ScoutPanel.test.ts
+@@ -94,7 +94,29 @@ export function createScoutPanelSuite(): TestSuite {
+         assert.equals('攻城戰', view.texts.scoutMechanicBody);
+         assert.equals('【騎兵衝擊】', view.texts.scoutRiskBody);
+         assert.equals(SCOUT_PANEL_TEXTS.noIntel, view.texts.scoutEnemyBody);
+-        assert.isTrue(view.actives.scoutLoadoutNone);
++        assert.isFalse(view.actives.scoutLoadoutNone);
++    });
++
++    suite.test('沒情報：「尚未偵查」整頁只出現一次；核心機制與風險兩欄收起；無推薦對策時不列槽位與未指定行', () => {
++        const bare = { ...SIEGE, theme: undefined, battleKind: undefined, requiredLoadout: [], highlyRecommendedLoadout: [], riskTags: [], recommendedSlotCount: 1 } as EncounterConfig;
++        const countNoIntel = (texts: Record<string, string>): number => Object.values(texts).filter((t) => t.includes(SCOUT_PANEL_TEXTS.noIntel)).length;
++
++        const none = new ScoutPanelController();
++        void none.ask(buildLobbyScout(bare, null, [], TAGS, undefined, 3));
++        const v1 = none.getView();
++        assert.equals(1, countNoIntel(v1.texts));
++        assert.equals(SCOUT_PANEL_TEXTS.noIntel, v1.texts.scoutEnemyBody);
++        assert.isFalse(v1.actives.scoutMechanicBlock);
++        assert.isFalse(v1.actives.scoutRiskBlock);
++        assert.isFalse(v1.actives.scoutLoadoutNone);
++        assert.equals(SCOUT_PANEL_TEXTS.loadoutHeading, v1.texts.scoutLoadoutHeading);
++
++        const withEnemy = new ScoutPanelController();
++        void withEnemy.ask(buildLobbyScout(bare, LU_BU, [], TAGS, undefined, 3));
++        const v2 = withEnemy.getView();
++        assert.equals(1, countNoIntel(v2.texts));
++        assert.equals(`呂布・飛將\n${SCOUT_PANEL_TEXTS.noIntel}`, v2.texts.scoutEnemyBody);
++        assert.isFalse(v2.actives.scoutMechanicBlock || v2.actives.scoutRiskBlock);
+     });
+ 
+     suite.test('已具備或缺少：按出征直接出發', async () => {
