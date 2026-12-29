@@ -1,0 +1,59 @@
+diff --git a/assets/scripts/core/life/MilestonePick.ts b/assets/scripts/core/life/MilestonePick.ts
+index f033c7732..6f6ae6eca 100644
+--- a/assets/scripts/core/life/MilestonePick.ts
++++ b/assets/scripts/core/life/MilestonePick.ts
+@@ -67,10 +67,11 @@ function dynamicHas(me: string, x: string, src: MilestonePickSources, type: Dyna
+ export const LIFE_SPOUSE_ADULT_AGE = ADULT_ONLY_AGE;
+ const isAdult = (p: MilestonePerson): boolean => isAtLeast(p.age, LIFE_SPOUSE_ADULT_AGE);
+ 
+-const isSpouse: Test = (me, x, src) => dynamicHas(me.id, x.id, src, 'SPOUSE')
+-    || (src.lifeSpouseOf(me.id) === x.id && isAdult(me) && isAdult(x))
++// 未成年防線：配偶任一路徑都要兩人皆滿 18 歲（缺年齡不放行）
++const isSpouse: Test = (me, x, src) => isAdult(me) && isAdult(x) && (dynamicHas(me.id, x.id, src, 'SPOUSE')
++    || src.lifeSpouseOf(me.id) === x.id
+     || (me.id === src.lordId && src.spouseIds().indexOf(x.id) >= 0)
+-    || (x.id === src.lordId && src.spouseIds().indexOf(me.id) >= 0);
++    || (x.id === src.lordId && src.spouseIds().indexOf(me.id) >= 0));
+ 
+ const historical = (me: MilestonePerson, x: MilestonePerson, src: MilestonePickSources): string | null =>
+     src.historicalType(me.templateId || me.id, x.templateId || x.id);
+diff --git a/tests/MilestonePick.test.ts b/tests/MilestonePick.test.ts
+index 6d87eb3da..5826a7998 100644
+--- a/tests/MilestonePick.test.ts
++++ b/tests/MilestonePick.test.ts
+@@ -12,11 +12,11 @@ import { AcademyId } from '../assets/scripts/core/systems/nurture/AcademyTypes';
+ import { YINGCHUAN_GIMMICK } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
+ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+ 
+-const ME: MilestonePerson = { id: 'me', fatherId: 'dad', motherId: 'mom', nationId: 'wei' };
++const ME: MilestonePerson = { id: 'me', age: 30, fatherId: 'dad', motherId: 'mom', nationId: 'wei' };
+ const PEOPLE: MilestonePerson[] = [
+     ME,
+-    { id: 'wife' }, { id: 'kid', fatherId: 'me' }, { id: 'dad' }, { id: 'sis', motherId: 'mom' }, { id: 'cousin' },
+-    { id: 'bro' }, { id: 'pal' }, { id: 'mate' }, { id: 'old-mate' }, { id: 'foe' },
++    { id: 'wife', age: 28 }, { id: 'kid', fatherId: 'me' }, { id: 'dad' }, { id: 'sis', motherId: 'mom' }, { id: 'cousin' },
++    { id: 'bro' }, { id: 'pal', age: 35 }, { id: 'mate' }, { id: 'old-mate' }, { id: 'foe' },
+     { id: 'dead', status: 'dead', fatherId: 'me' }, { id: 'jailed', fatherId: 'me', captivity: { nationId: 'wu', sinceSeason: 1 } },
+     { id: 'w1', nationId: 'wu' }, { id: 'w2', nationId: 'wu' },
+ ];
+@@ -133,5 +133,20 @@ export function createMilestonePickSuite(): TestSuite {
+         assert.isFalse(session.isAcademyStudent('child-a'));
+     });
+ 
++    suite.test('SPOUSE 未成年防線：動態配偶與家主配偶兩條路都要兩人皆滿 18 歲；成年對照仍挑得到', () => {
++        const adultMe: MilestonePerson = { ...ME, age: 25 };
++        const people: MilestonePerson[] = [adultMe, { id: 'youth', age: 16 }, { id: 'adult', age: 25 }];
++        const dyn = (b: string): DynamicRelation => ({ uidA: 'me', uidB: b, type: 'SPOUSE', intimacy: 30, createdSeason: 1, decayRate: 2 });
++        const dynamicTo = (b: string) => sources({ people, relationsOf: () => [dyn(b)] });
++        assert.equals('SELF', pick('SPOUSE', dynamicTo('youth'), adultMe).want, '動態配偶為未成年不可挑');
++        assert.equals('adult', pick('SPOUSE', dynamicTo('adult'), adultMe).personId, '成年對照應挑得到');
++        const lordTo = (spouse: string) => sources({ people, lordId: 'me', spouseIds: () => [spouse] });
++        assert.equals('SELF', pick('SPOUSE', lordTo('youth'), adultMe).want, '家主配偶為未成年不可挑');
++        assert.equals('adult', pick('SPOUSE', lordTo('adult'), adultMe).personId, '家主成年配偶應挑得到');
++        const minorMe: MilestonePerson = { ...ME, age: 16 };
++        assert.equals('SELF', pick('SPOUSE', dynamicTo('adult'), minorMe).want, '本人未成年，動態配偶也不可挑');
++        assert.equals('SELF', pick('SPOUSE', sources({ people, lordId: 'me', spouseIds: () => ['adult'] }), minorMe).want, '本人未成年，家主配偶也不可挑');
++    });
++
+     return suite;
+ }
