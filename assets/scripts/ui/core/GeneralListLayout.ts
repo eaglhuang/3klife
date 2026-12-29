@@ -12,7 +12,8 @@ export interface GeneralListTops {
 }
 
 const LANDSCAPE_TOPS: GeneralListTops = { header: 0, list: 134 };
-const PORTRAIT_TOPS: GeneralListTops = { header: 16, list: 154 };
+// 直屏返回鈕貼右上（安全區上 47 css＋6＋高 44 css），最窄 360 寬返回鈕底約在設計 291；欄頭絕對位置 300（=162+138）在其下
+const PORTRAIT_TOPS: GeneralListTops = { header: 138, list: 276 };
 const DEV_TOOLBAR_TOPS: GeneralListTops = { header: 134, list: 268 };
 
 /** 依方向與開發工具列是否顯示，回傳欄頭列與名冊的 top（設計單位） */

@@ -88,7 +88,7 @@
                 "type": "container",
                 "name": "SortButtonBacks",
                 "widget": {
-                  "top": 16,
+                  "top": 138,
                   "left": 19,
                   "right": 19
                 },
@@ -153,7 +153,7 @@
                 "type": "container",
                 "name": "ColumnHeaderRow",
                 "widget": {
-                  "top": 16,
+                  "top": 138,
                   "left": 19,
                   "right": 19
                 },
@@ -232,7 +232,7 @@
                 "type": "scroll-list",
                 "name": "DataList",
                 "widget": {
-                  "top": 154,
+                  "top": 276,
                   "left": 0,
                   "right": 0,
                   "bottom": 20
