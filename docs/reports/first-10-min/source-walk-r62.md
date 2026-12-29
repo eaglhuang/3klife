@@ -106,3 +106,87 @@ issue 編號只列在 cloud/E-proto `docs/reports/ui-audit-flow/issue-status.md`
 - 時段（夜／午）、大街「!」標記、前往鈕位置、實機截圖：未查。
 - 布莊進店說明字、陳伯餅攤的實機順序：未查。
 - README 17 步沒有涵蓋段落 B（學府與首戰未走到）。
+
+## 補充：最該先修的 1、3、4、5 點　現在的字 → 建議的字
+
+說明：
+- 「建議的字」每句 20 字內；名詞第一次出現時括號解釋一次。
+- i18n 申請工具（`tools_node/i18n-requests-check.js`，schema `i18n-request.schema.json`）**只收新鍵**（key 必須不存在於任何語言檔）。沒有「改既有鍵」的格式，所以下列都只是**列表，未寫進 i18n-requests/，也未改主翻譯檔**。若要改既有鍵，需 T 另外決定格式。
+- 「LobbyScene」欄：該字串是否在大廳畫面出現（LobbyScene.ts 有掛載或引用）。是的，就寫轉交說明。
+
+### 第 1 點：目標列計數（全年 9 件，卻寫「這一季」）
+
+| 項目 | 內容 |
+|---|---|
+| 現在的字 | 「這一季的正事　第 {0}／{1} 步」 |
+| 建議的字 | 「全年正事（共 {1} 件）　第 {0} 步」 |
+| 翻譯鍵 | `year1.first.season_step`（zh-TW.json:15923） |
+| 檔:行 | `ui/core/Year1GoalsController.ts:137`（取字）；總數 `core/systems/Year1ProgressHint.ts:32` |
+| 改字就好還是動程式 | **改字就好**，前提是接受「全年 9 件」的計數（含次年入學）。若要「本季幾件」，須動程式（`Year1ProgressHint.ts:32` 改成只算本季）。 |
+| LobbyScene | **是**。`LobbyScene.ts:555、779` 掛載 `Year1GoalsController`。**轉交**：大廳負責人確認計數口徑（全年或本季）。 |
+
+### 第 3 點：首戰戰前（規則與字句）
+
+規則確認（以程式為準）：
+- 守滿 10 回合就贏，或打垮敵寨就贏。回合用盡時判我方勝（`core/config/Constants.ts:161` `TUTORIAL_TURN_LIMIT: 10`；`battle/controllers/BattleController.ts:2861` 以 `'player-win'` 設定回合用盡結果；`battle/runtime/BattleVictoryResolver.ts:72、95–96` 回合用盡且雙方都未倒時，`enemyBroken` 判玩家勝）。
+- 主將倒下或我方城寨被破則輸（同檔 `:57–62`）。
+- 「優勢」**不是兵力**。實際的優勢是**敵軍補兵有限**：敵軍波次表 `tutorialEnemyDeployByTurn: [0, 1, 1, 1, 1, 1, 1]`（`Constants.ts:124`，`battle/runtime/phases/BattleEnemyDeployPhase.ts:48–51`）；我方每回合派兵上限 2（`Constants.ts:133`，`BattleController.ts:2857`）。
+- 文案 `battle.tutorial.turn_limit`（zh-TW.json:428）已寫「撐過 {0} 回合就贏，敵人會撤退」，與程式一致。
+
+| 項目 | 內容 |
+|---|---|
+| 現在的字 | 「首戰教學戰：我軍佔盡優勢，放手去打」 |
+| 建議的字 | 「首戰教學戰：敵軍補兵有限，放手去打」 |
+| 翻譯鍵 | `sortie.predict.tutorial`（zh-TW.json:2035） |
+| 檔:行 | `ui/scenes/lobby/LobbySortieSetup.ts:301`；後備字 `ui/core/SortieSetupController.ts:584` |
+| 改字就好還是動程式 | **改字就好**。 |
+| LobbyScene | **是**。`LobbyScene.ts:559` 引用 `lobby/LobbySortieSetup`。**轉交**：編成視窗負責人。 |
+
+| 項目 | 內容 |
+|---|---|
+| 現在的字 | 「守住 10 回合就算贏！」 |
+| 建議的字 | 「守住 10 回合或打垮敵寨就算贏！」（可選） |
+| 翻譯鍵 | `sortie.predict.tutorial_goal`（zh-TW.json:447） |
+| 檔:行 | 同上 |
+| 改字就好還是動程式 | **改字就好**。現句已正確（T 已查過），可不改；若要補「打垮敵寨」，只是多一個條件的說明。 |
+| LobbyScene | **是**（同上，轉交編成視窗負責人）。 |
+
+術語（戰前引導，未解釋）：
+
+| 現在的字（鍵） | 建議的字 | 檔:行 | 改字就好還是動程式 |
+|---|---|---|---|
+| 「① 從下方選張兵卡，拖上綠格！」（`battle.guide.step.deploy_portrait`，zh-TW.json:10390） | 「① 選一張兵卡，拖到亮起的綠格（出兵處）！」 | `battle/.../FirstBattleOperationGuide.ts:6–9` | 改字就好 |
+| 「打倒敵人會集 SP，集滿就能放奧義！」（`battle.tutorial.sp_hint_unknown`，zh-TW.json:457） | 「打倒敵人集 SP（奧義能量），集滿放奧義」 | `battle/shared/AutoEndTurnHint.ts` 之類提示；`FirstBattleOperationGuide.ts:11、14` | 改字就好 |
+| 「⑥ 格子倍數：紫為減益（÷）、綠為增益（×）…」（`battle.guide.step.tile`，zh-TW.json:605） | 字句已解釋，不改 | — | — |
+
+註：`battle.guide.step.deploy_landscape`（zh-TW.json:10394）同樣有「綠格」，橫屏同步改。LobbyScene 不直接顯示這些戰鬥引導（屬戰鬥場景）。
+
+### 第 4 點：找人頁不指路（字與行為不一致）
+
+| 項目 | 內容 |
+|---|---|
+| 現在的字 | 「點一位，地圖上會指給你看」 |
+| 建議的字（改字版，誠實） | 「點一位，會帶你去他所在的街區」 |
+| 翻譯鍵 | `life.find.page.subtitle`（zh-TW.json:12372） |
+| 檔:行 | `ui/life/cocos/LifeFindPage.ts:89–90`（字）；`:209–210`（按鈕） |
+| 改字就好還是動程式 | **改字就好**可以消除「承諾了卻沒做到」的問題，但玩家仍找不到人。若要真的「指給你看」，須動程式：點後在街上標出目標位置（`LifeFindPage.ts` 點後直接 close＋`host.go` 換場，沒有指路）。 |
+| 按鈕 | 「過去找人」（`life.find.page.go`，zh-TW.json:12376）、「去這區看看」（`life.find.page.go_area`，:12377）可保留。 |
+| LobbyScene | **否**（在 `ui/life/cocos/`）。不需轉交。 |
+
+### 第 5 點：開場地區與身分（說明與名詞）
+
+| 項目 | 現在的字 | 建議的字 | 翻譯鍵（zh-TW.json 行） | 檔:行 | 改字就好還是動程式 |
+|---|---|---|---|---|---|
+| 地區步 | 「第 1 步，共 2 步．選你的根據地」 | 「第 1 步，共 2 步．點地圖選你的根據地」 | `ui.origin.flow.step1`（:13408） | `ui/coreux/OriginPickLayout.ts:92` | 改字就好 |
+| 露餡風險 | 「露餡風險 {0}」 | 「露餡風險（被看穿的機率） {0}」 | `ui.origin.flow.cover`（:13415） | `OriginPickLayout.ts:200` | 改字就好 |
+| 本地多 | 「本地多」 | 「本地多（人脈廣）」 | `ui.origin.flow.local`（:13412） | `OriginPickLayout.ts:220` | 改字就好。**意思需 T 確認**：此標籤掛在出身的家鄉格上，程式只知道它是「在地」標記，「人脈廣」是我推測的說明，未查到定義。 |
+
+| 項目 | 內容 |
+|---|---|
+| LobbyScene | **是**。`LobbyScene.ts:935` 掛 `OriginPickPage`。**轉交**：開場流程負責人。 |
+
+### 未決／需 T 確認的事
+
+1. **學手藝（第 2 點）**：依 T 指示未改。但我先前的結論是「客棧練習也算」（`Year1Goals.ts:324` 任一 `learn-skill` 都算）。T 說春季只有公會打工算，我尚未查到客棧練習在春季被排除的程式條件（`LifeSchedule.ts:219` 等未見季節限制）。**請 T 確認，若 T 的說法正確，須補查季節限制的位置，報告中第 2 點的描述需修正。**
+2. **建議字的口徑**：第 1 點「全年」或「本季」、第 5 點「本地多」的意思，都需要 T 定案。
+3. **改既有鍵的申請格式**：工具只收新鍵。若 T 要以新鍵方式替換，需另行決定鍵名（例如 `ui.origin.flow.step1_v2`）；本次未寫入。
