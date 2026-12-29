@@ -81,3 +81,47 @@
 - 非 bak 差異：兩段「首次讀入原檔」各 11 項，r57、r56 結果相同。項目為 roster、tallyLoyalty.fu-shou.*、tallyLoyalty.fu-tong.*、rewardMeta.grants、pristine，屬原 kv 匯出首次升版補欄。按「應為空」判準，這兩段不過。
 - 跨版本讀再存（reload）兩段非 bak 差異皆為 0。
 - 結論：bak 三條斷言雙向綠。整體仍以非 bak 判準為準：首次讀入段紅（11 項），reload 段綠。
+
+## 步驟 4 首次讀入 11 項分類
+
+來源：`refs/remotes/origin/cloud/B-intel:docs/reports/first-year/stuck-save.json`（390581 bytes，`3KLifeData.stores.kv` 內 `player.save`）。
+方法：pinned SHA `17e50a1d1b` 的獨立工作樹，走 `validatePlayerSaveSnapshot`（PlayerSaveService.ts:946），以 `player.save` 原值與讀入後值逐鍵比對（ts-node 暫存腳本，cc 模組以 stub 代替）。
+注意：派工單指名的 `carryover-r77-stuck.ts`／`carryover-r78-stuck-bak.ts` 在 pinned SHA 與 cloud/B-intel 皆不存在，改直接用讀入函式。
+
+| # | 鍵路徑 | 前值摘要 | 後值摘要 | 分類 |
+|---|---|---|---|---|
+| 1 | roster[id=fu-shou] | 傅肜，hp 1352，str 72，ep 59，epRating B，tacticSlots 含 tactic-tpl-*，learnedTactics [] | 整筆消失 | 刪改 |
+| 2 | roster[id=fu-tong] | 不存在 | 傅彤，hp 1368，str 74，ep 61，epRating B+，tacticSlots 換為 tactic-insp-*，learnedTactics 2 筆，ancestor_chain 改為 VIRT_FU_TONG_* | 刪改（#1 的改名併入） |
+| 3 | tallyLoyalty.fu-shou | {loyalty 100, isGachaHero true, consecutiveSeasons 0} | 鍵消失 | 刪改 |
+| 4 | tallyLoyalty.fu-tong | 不存在 | 同上數值（loyalty 100） | 刪改（#3 的改名併入） |
+| 5 | rewardMeta.grants[opening:ami-ten].result.letters | 10 筆，含 id fu-shou | 10 筆，同位置 id 改為 fu-tong | 刪改 |
+
+其餘：roster 其他 15 位武將逐欄相同；rewardMeta.grants 其餘 6 筆相同（7→7 筆）；tallyLoyalty 其他鍵數字相同；player.save 頂層鍵無增減。
+
+分類計數（本次逐鍵比對）：補預設值 0、陣列重排 0、去重 0、刪改 5（上表 #1–#5）。
+注意：本次比對得到的是 5 個鍵級差異，與派工單所寫「11 項」數量對不上，無法重現 11 項的計法，請 T 確認。
+
+刪改的程式來源（pinned SHA `17e50a1d1b`）：
+- PlayerSaveService.ts:951 `migratePlayerSaveRaw` → PlayerSaveMigrations.ts:192 `migrateFuMerge(...)`
+- FuMergeMigration.ts:571 `migrateFuMerge`；:364 `mergeRoster`（fu-shou 轉 fu-tong，:375–384 合併 tacticSlots）
+- FuMergeMigration.ts:53 `renameText`（FROM→TO、FU_SHOU→FU_TONG、傅肜→傅彤），用於 grants 內 letters（#5）
+- FuMergeMigration.ts:117 鍵排序／改名迴圈，用於 tallyLoyalty 鍵（#3、#4）；程式為改名併入，屬推定位置
+- 此為既有的「傅肜併入傅彤」讀檔轉換（FU_MERGE_ENABLED 旗標見 FuMergeMigration.ts:16），不屬於 T 定義的正規化。
+
+_backupKey 位置：PlayerSaveService.ts:2286（getter，回傳 `${_key}.bak`）；後綴常數 PlayerSaveService.ts:192。
+
+結論：紅。有刪改（fu-shou→fu-tong 的名冊武將數值與技能欄位變動、tallyLoyalty 鍵改名、grants letters 改 id）；非純補值。
+
+## 步驟 4 證據補齊（逐葉腳本）
+
+- 腳本：`docs/reports/ui-audit-lang/r57-stuck-leafdiff.mjs`；輸出：`docs/reports/ui-audit-lang/r57-stuck-leafdiff.out.txt`。
+- 樣本：`refs/remotes/origin/cloud/B-intel:docs/reports/first-year/stuck-save.json`，取 `3KLifeData.stores.kv` 中 key=`player.save` 的 value.value 作讀入前。
+- 讀入流程：指定 SHA `17e50a1d1b` 的 `PlayerSaveService.ts` `validatePlayerSaveSnapshot`（:946）→ `migratePlayerSaveRaw`（PlayerSaveMigrations.ts:192）→ `migrateFuMerge`（FuMergeMigration.ts:571）→ `mergeRoster`（:364）。在 node 內以 ts-node（transpile-only）直接執行，`cc` 引擎模組以桩替代；未另做 JSON 層比對。
+- 計法（檔頭註解）：JSON 展開為葉節點（非物件非陣列值；空物件／空陣列整片當葉）；陣列元素有字串 id 者以 `[id=xxx]` 對齊；只在後檔為新增、只在前檔為刪除、兩邊值不同為改值。
+- 總差異數（主計法）：249（新增 125、刪除 124、改值 0）。傅肜→傅彤 是改名，id 對齊下記為刪除＋新增；同筆記錄內對照為新增 6、刪除 5、改值 43。位置對齊（陣列用索引）對照為 440，但因 roster 順序位移，不採用為主數。
+- 差異分類：本輪主計法的差異全落在 `roster[id=fu-shou]`／`roster[id=fu-tong]` 與 `tallyLoyalty.fu-shou`／`fu-tong`，其餘武將與鍵無差異。
+- 武將數：讀入前 16 人，讀入後 16 人（fu-shou 改名為 fu-tong，移到名冊末位）。
+- 傅肜／傅彤數據（前 → 後）：hp 1352 → 1368；currentHp 1352 → 1368；ep 59 → 61；epRating B → B+；str 72 → 74、int 48 → 50、lea 62 → 65、pol 40 → 42、cha 63 → 60、luk 45 → 48。記錄中無 level／exp 欄位；tacticExp 前後皆為 {}。
+- mergeRoster 規則（FuMergeMigration.ts:370）：名冊內無 fu-tong 時，取傅肜整筆為底、改 id／名稱為傅彤，數值依 :38–39 的 SHOU_BASE→TONG_BASE 加上固定差值平移（asTong :340–349）；已有傅彤時以在世者為底（:366–369）。戰法格中 tactic-tpl-tally-hundred-steps、tactic-tpl-you-qi-counter 改為 inborn 對應 id，並併入 learnedTactics。
+- 既有資料遺失問題：本樣本無。玩家只有傅肜，傅肜數值即 SHOU_BASE 初始值（ep 59 等），轉後為 TONG_BASE 初始值，平移不丟養成增量；不列為遺失。此判定不影響 r57 判定。
+- 與上文「刪改 5」的關係：上文是鍵級比對；本段是葉級比對，葉級數量較多，兩者計法不同，皆以本段為準的葉級證據。
