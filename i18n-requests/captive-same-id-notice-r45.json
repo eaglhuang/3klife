@@ -1,0 +1,19 @@
+{
+  "task": "captive-same-id-notice-r45",
+  "requests": [
+    {
+      "key": "prisoner.twin.alive",
+      "zhTW": "此人已在你的名冊中，不補償。",
+      "screen": "prisoner",
+      "maxWidth": 16,
+      "note": "待處置俘虜與名冊同 id（活的）：處置被擋、牢籍已清，系統提示，不補償，不寫武將台詞。"
+    },
+    {
+      "key": "prisoner.twin.dead",
+      "zhTW": "此人已在你的名冊中，且已陣亡，不補償。",
+      "screen": "prisoner",
+      "maxWidth": 20,
+      "note": "待處置俘虜與名冊同 id（已陣亡）：處置被擋、牢籍已清，系統提示，不補償，不寫武將台詞。"
+    }
+  ]
+}

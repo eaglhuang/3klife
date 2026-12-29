@@ -59,6 +59,8 @@ export interface PrisonerDisposalDeps {
         readonly territoryLevel?: number;
         resolvePrisoner(targetUid: string, decision: PowDecision, options?: { gold?: number; askEpiphany?: boolean }): Promise<(PowResolution & { epiphanyOffer?: { cost: number } }) | null>;
         giftPrisoner(targetUid: string, gold: number): Promise<PrisonerGiftResult | null>;
+        /** 待處置俘虜的 id 同時在名冊：回 alive／dead，否則 null（只查） */
+        pendingTwinStatus?(targetUid: string): 'alive' | 'dead' | null;
         /** 本季還能加多少好感（每季上限） */
         seasonFriendshipRoom?(targetUid: string): number;
         acceptReleaseEpiphany?(supplies: number): Promise<{ suppliesSpent: number } | null>;
@@ -203,12 +205,16 @@ export class PrisonerDisposalController {
         const decision = this._selected;
         if (!this._optionState(current, decision).enabled) return null;
         // 效果和扣款寫在同一筆
+        const twin = this._deps.session.pendingTwinStatus?.(current.record.targetUid) ?? null;
         const resolution = await withSavesHeld(this._deps.session, async () => {
             const done = await this._deps.session.resolvePrisoner(current.record.targetUid, decision, { gold: this._deps.wallet.gold(), askEpiphany: !!this._deps.askEpiphany });
             if (done && done.goldSpent > 0) this._deps.wallet.spendGold(done.goldSpent);
             return done;
         });
-        if (!resolution) return null;
+        if (!resolution) {
+            this._twinNotice(twin, current.record.targetUid);
+            return null;
+        }
         this._tutorUid = resolution.joined && await this._deps.askInstructor?.(resolution.record.targetUid, resolution.record.targetName) ? resolution.record.targetUid : null;
         const line = powResultLine(resolution);
         if (resolution.ok) {
@@ -261,12 +267,16 @@ export class PrisonerDisposalController {
             return null;
         }
         this._partialAsked = null;
+        const twin = this._deps.session.pendingTwinStatus?.(current.record.targetUid) ?? null;
         const result = await withSavesHeld(this._deps.session, async () => {
             const done = await this._deps.session.giftPrisoner(current.record.targetUid, this._deps.wallet.gold());
             if (done?.ok) this._deps.wallet.spendGold(done.goldSpent);
             return done;
         });
-        if (!result) return null;
+        if (!result) {
+            this._twinNotice(twin, current.record.targetUid);
+            return null;
+        }
         if (result.ok) {
             this._speech = prisonerGiftLine(current.record.targetName, result.affectionGained);
         } else {
@@ -276,11 +286,13 @@ export class PrisonerDisposalController {
     }
 
     private async _giftCaptive(current: PendingPrisoner): Promise<null> {
+        const twin = this._deps.session.pendingTwinStatus?.(current.record.targetUid) ?? null;
         const done = await withSavesHeld(this._deps.session, async () => {
             const res = await this._deps.session.giftCaptive?.(current.record.targetUid, this._deps.wallet.gold());
             if (res?.ok) this._deps.wallet.spendGold(res.goldSpent);
             return res ?? null;
         });
+        if (!done) this._twinNotice(twin, current.record.targetUid);
         if (done) {
             this._speech = done.ok ? this._t('prisonerDisposal.gift.done', '收下了。勸降成功率 {0}%', done.rate)
                 : done.reason === 'GOLD_SHORT' ? this._t('prisonerDisposal.blocked.gold', '黃金不足')
@@ -470,6 +482,14 @@ export class PrisonerDisposalController {
             ? this._t('prisonerDisposal.res.beheaded_sub', '他的親友從此恨你。')
             : this._t('prisonerDisposal.res.beheaded_sub_nogrudge', '名聲與邦交下降了。'), ...((res as { gearLines?: string[] }).gearLines ?? [])].join('\n');
         return this._t('prisonerDisposal.res.released_sub', '名聲 +{0}。', res.fameGained);
+    }
+
+    /** 同 id 被註銷牢籍（session 回 null）時，給一句提示；只在真的已從清單移除時才講 */
+    private _twinNotice(twin: 'alive' | 'dead' | null, uid: string): void {
+        if (!twin || this.pending().some((p) => p.record.targetUid === uid)) return;
+        this._speech = twin === 'alive'
+            ? this._t('prisoner.twin.alive', '此人已在你的名冊中，不補償。')
+            : this._t('prisoner.twin.dead', '此人已在你的名冊中，且已陣亡，不補償。');
     }
 
     private _t(key: string, fallback: string, ...args: (string | number)[]): string {

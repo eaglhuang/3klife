@@ -6174,6 +6174,14 @@ export class GameSession implements AcademyRecordPort {
         }
     }
 
+    /** 待處置俘虜的 id 同時在名冊：回 'alive' 或 'dead'（陣亡）；否則 null。只查、不改狀態 */
+    public pendingTwinStatus(targetUid: string): 'alive' | 'dead' | null {
+        if (!this._prison.pending.some((p) => p.record.targetUid === targetUid)) return null;
+        const twin = this._roster.getAll().find((g) => g.id === targetUid);
+        if (!twin) return null;
+        return isGeneralDead(twin) ? 'dead' : 'alive';
+    }
+
     /** 待處置俘虜與名冊同 id（讀檔或舊存檔留下）：人已是我方的，只註銷待處置牢籍，不判定、不扣城市兵／黃金／虎符。回傳是否已處理 */
     private async _dropTwinCaptive(targetUid: string): Promise<boolean> {
         const twin = this._roster.getAll().find((g) => g.id === targetUid);

@@ -46,6 +46,8 @@ export interface PrisonerPopupDeps {
         readonly territoryLevel?: number;
         resolvePrisoner(targetUid: string, decision: PowDecision, options?: { gold?: number; askEpiphany?: boolean }): Promise<(PowResolution & { epiphanyOffer?: { cost: number } }) | null>;
         giftPrisoner(targetUid: string, gold: number): Promise<PrisonerGiftResult | null>;
+        /** 待處置俘虜的 id 同時在名冊：回 alive／dead，否則 null（只查） */
+        pendingTwinStatus?(targetUid: string): 'alive' | 'dead' | null;
         /** 本季還能加多少好感（每季上限） */
         seasonFriendshipRoom?(targetUid: string): number;
         acceptReleaseEpiphany?(supplies: number): Promise<{ suppliesSpent: number } | null>;
@@ -58,6 +60,8 @@ export interface PrisonerPopupDeps {
     /** 放走後的頓悟小卡：回 true＝按「學」；沒給就維持舊行為（直接頓悟扣款） */
     askEpiphany?: (offer: { cost: number; gold: number }) => Promise<boolean>;
     onEpiphanyNothing?: () => void;
+    /** i18n 查詢（key, fallback）；沒給就直接用 fallback */
+    translate?: (key: string, fallback: string) => string;
 }
 
 const RARITY_TEXT: Record<string, string> = { R: 'R', SR: 'SR', SSR: 'SSR' };
@@ -98,13 +102,17 @@ export class PrisonerPopupController {
     async decide(decision: PowDecision): Promise<PowResolution | null> {
         const current = this._resolve();
         if (!current) return null;
+        const twin = this._deps.session.pendingTwinStatus?.(current.record.targetUid) ?? null;
         // 效果和扣款寫在同一筆
         const resolution = await withSavesHeld(this._deps.session, async () => {
             const done = await this._deps.session.resolvePrisoner(current.record.targetUid, decision, { gold: this._deps.wallet.gold(), askEpiphany: !!this._deps.askEpiphany });
             if (done && done.goldSpent > 0) this._deps.wallet.spendGold(done.goldSpent);
             return done;
         });
-        if (!resolution) return null;
+        if (!resolution) {
+            this._twinNotice(twin, current.record.targetUid);
+            return null;
+        }
         await settleEpiphanyOffer(this._deps, resolution.epiphanyOffer);
         this._notice = powResultLine(resolution);
         // 處置完的俘虜會從清單移除，指標交給 _resolve 落到下一位
@@ -122,18 +130,34 @@ export class PrisonerPopupController {
             return null;
         }
         this._partialAsked = null;
+        const twin = this._deps.session.pendingTwinStatus?.(current.record.targetUid) ?? null;
         const result = await withSavesHeld(this._deps.session, async () => {
             const done = await this._deps.session.giftPrisoner(current.record.targetUid, this._deps.wallet.gold());
             if (done?.ok) this._deps.wallet.spendGold(done.goldSpent);
             return done;
         });
-        if (!result) return null;
+        if (!result) {
+            this._twinNotice(twin, current.record.targetUid);
+            return null;
+        }
         if (result.ok) {
             this._notice = prisonerGiftLine(current.record.targetName, result.affectionGained);
         } else {
             this._notice = result.reason === 'SEASON_FULL' ? seasonFullGiftLine() : result.reason === 'GOLD_SHORT' ? POW_FAIL_TEXT.GOLD_SHORT : prisonerGiftFailLine(current.record.targetName);
         }
         return result;
+    }
+
+    /** 同 id 被註銷牢籍（session 回 null）時，給一句提示；只在真的已從清單移除時才講 */
+    private _twinNotice(twin: 'alive' | 'dead' | null, uid: string): void {
+        if (!twin || this.pending().some((p) => p.record.targetUid === uid)) return;
+        this._notice = twin === 'alive'
+            ? this._t('prisoner.twin.alive', '此人已在你的名冊中，不補償。')
+            : this._t('prisoner.twin.dead', '此人已在你的名冊中，且已陣亡，不補償。');
+    }
+
+    private _t(key: string, fallback: string): string {
+        return this._deps.translate ? this._deps.translate(key, fallback) : fallback;
     }
 
     getView(): PrisonerPopupView {
