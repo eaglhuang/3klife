@@ -31,7 +31,8 @@ import { battleCellLabel, battleDamageSourceLabel, battleEndLogLine } from '../s
 import { formatTallyLine, type TallyTranslate } from '../../core/systems/TallyLineSpec';
 import { type LineTranslate, fillTemplate } from '../../core/systems/LineTranslate';
 import { BATTLE_AFTERMATH_TUNING, formatAftermathLines } from '../../core/systems/BattleAftermath';
-import type { BattleRecordResult } from '../../core/managers/GameSession';
+import { GAME_SESSION_EVENTS, type BattleRecordResult } from '../../core/managers/GameSession';
+import { RankUpSubscription } from '../../core/systems/RankUpSubscription';
 import { aptitudeToastPayload } from '../../core/systems/AptitudeDialogue';
 import { isEnemyTurnPlaybackActive, setBattlePaused, setBattleTimeScale, setEnemyTurnPlayback } from '../../core/systems/BattleTimeScale';
 import { UltCutinDirector } from './UltCutinDirector';
@@ -2738,17 +2739,17 @@ export class BattleUIBridge {
   }
 
   /** 入帳回來：把已開或待開的勝利畫面換成實際入帳值；已換下一場就不動 */
-  private _refreshVictoryView(rewards: VictoryRewards | null, settlement: BattleRecordResult): void {
+  private _refreshVictoryView(rewards: VictoryRewards | null, settlement: BattleRecordResult, rankUpTitle?: string): void {
     if (!rewards || rewards !== this._victoryRewards) return;
     const granted = settlement.aftermath ? rewardsAsGranted(rewards, settlement.aftermath) : { rewards, capped: undefined };
     const ep = services().session.roster.find((g) => g.id === this.ctx.pg?.id)?.ep ?? null;
     const maxSlots = (victoryResultConfigJson as unknown as BattleVictoryResultConfig).loot.maxVisibleSlots;
     const shown = rewardsWithExtras(granted.rewards, settlement, this.ctx.pg?.id ?? null, maxSlots);
-    const view = this._presentVictory(shown, ep, granted.capped);
+    const view = this._presentVictory(shown, ep, granted.capped, rankUpTitle);
     if (view) this.ctx.resultPopup?.updateVictoryView?.(view);
   }
 
-  private _presentVictory(rewards: VictoryRewards, epAfter: number | null, capped: ReadonlySet<string> | undefined): VictoryResultPresentation | null {
+  private _presentVictory(rewards: VictoryRewards, epAfter: number | null, capped: ReadonlySet<string> | undefined, rankUpTitle?: string): VictoryResultPresentation | null {
     try {
       const pg = this.ctx.pg;
       const config = victoryResultConfigJson as unknown as BattleVictoryResultConfig;
@@ -2764,7 +2765,7 @@ export class BattleUIBridge {
       // 沒有功業資料的武將沒有可入帳的成長，經驗列不顯示
       const before = this._careerEpBefore;
       const careerEp = pg && before !== null && epAfter !== null ? { [pg.id]: { before, after: epAfter } } : {};
-      return buildVictoryResultPresentation({ ...rewards, exp: rewards.exp.filter((e) => careerEp[e.generalId]) }, config, names, t, pg?.id ?? null, { careerEp, capped });
+      return buildVictoryResultPresentation({ ...rewards, exp: rewards.exp.filter((e) => careerEp[e.generalId]) }, config, names, t, pg?.id ?? null, { careerEp, capped, rankUpTitle });
     } catch (error) {
       UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 勝利結算資料組裝失敗，改走舊版結算', error);
       return null;
@@ -3101,7 +3102,16 @@ export class BattleUIBridge {
     // 盟軍結算自己會存檔：戰鬥接續開著時排到入帳開始之後，併進同一次落盤（否則接回重結算會套兩次）
     const holdAlly = battleResumeEnabled();
     if (!holdAlly) settleAlly();
-    const recording = services().session.recordBattle([pgId], result, battleOptions);
+    // 升將階提示：只讀結算途中發出的 GeneralRankPromoted（不改結算），結算回來時取本場最高一階
+    const rankUp = new RankUpSubscription([pgId], `battle-${this._battleRewardSeed}`);
+    rankUp.start();
+    const offRankUp = services().event.on(GAME_SESSION_EVENTS.GeneralRankPromoted, (p: { generalId: string; rank: number }) => rankUp.feed(p));
+    let rankUpTitle: string | undefined;
+    const recording = services().session.recordBattle([pgId], result, battleOptions).finally(() => {
+      offRankUp();
+      rankUpTitle = rankUp.text((key) => hlTranslate(key, key));
+      rankUp.stop();
+    });
     onRecording();
     const landing = recording.then(() => undefined, () => undefined);
     this._landing = landing;
@@ -3111,7 +3121,7 @@ export class BattleUIBridge {
     void recording.then((settlement) => {
       // 結算已寫進存檔（含場次編號）才清暫存：中途關頁還接得回來，不會重複入帳
       if (!services().session.battleClaimUnsaved) settled?.();
-      this._refreshVictoryView(victoryRewards, settlement);
+      this._refreshVictoryView(victoryRewards, settlement, rankUpTitle);
       this._gearOffer = settlement.gearOffer ?? null;
       this._presentGearOffer();
       this._tellPrisonerGear();

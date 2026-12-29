@@ -77,6 +77,22 @@ export function generalRankTitle(rank: number, t?: (key: string) => string): str
     return value && value !== key ? value : GENERAL_RANK_TITLES[index];
 }
 
+/** 升將階事件只收玩家自己的武將（敵將、他人的升階不進本場提示） */
+export function isPlayerRankUp(payload: { generalId: string }, playerGeneralIds: readonly string[]): boolean {
+    return playerGeneralIds.includes(payload.generalId);
+}
+
+/** 勝利結算升將階提示：只取指定武將本場升階中最高一階的將階名稱；沒有升階回 undefined */
+export function rankUpTitleFromPromotions(
+    promotions: ReadonlyArray<{ generalId: string; rank: number }>,
+    generalId: string,
+    t?: (key: string) => string,
+): string | undefined {
+    const ranks = promotions.filter((p) => p.generalId === generalId).map((p) => p.rank);
+    if (ranks.length === 0) return undefined;
+    return generalRankTitle(Math.max(...ranks), t);
+}
+
 /** 入帳名聲並依門檻升階；將階只升不降，gain ≤ 0 時原樣回傳 */
 export function gainGeneralFame<T extends GeneralFameHolder>(general: T, gain: number): GeneralFameGainResult<T> {
     const amount = nonNegInt(gain);
