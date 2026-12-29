@@ -1,0 +1,44 @@
+# 商隊四城路線：各 2000 趟。公式＝E 線 v67-trade-caravan.md 草案；價目、特產、道路＝v66 r43 資料檔
+import json,collections,random,sys,math
+d=sys.argv[1]+'/assets/resources/data/'
+G={x['id']:x for x in json.load(open(d+'market-goods-provisional.json'))['goods']}
+C={x['cityId']:x for x in json.load(open(d+'city-profiles.provisional.json'))['cities']}
+adj=collections.defaultdict(list)
+for r in json.load(open(d+'world-geo.v1.json'))['roads']: adj[r['from']].append(r['to']); adj[r['to']].append(r['from'])
+def dist(a,b):
+    q=collections.deque([(a,0)]);s={a}
+    while q:
+        x,n=q.popleft()
+        if x==b:return n
+        for y in adj[x]:
+            if y not in s:s.add(y);q.append((y,n+1))
+    raise SystemExit(f'no road {a} {b}')
+R={'1 河西絲綢':['luoyang','changan','wuwei'],'2 蜀道鹽錦':['chengdu','hanzhong','changan','luoyang'],'3 江南運河':['jianye','shanyin','shouchun','xiapi','luoyang'],'4 荊襄漢水':['jiangling','xiangyang','wan','xuchang'],'5 河北鹽鐵':['beihai','ye','jicheng','xianbeizhai'],'6 嶺南珍貨':['changsha','longbian','jiangling','jianye']}
+CAP,N=8,2000
+sp=lambda c:C[c]['specialties']+([C[c]['rareSpecialty']] if RARE and C[c].get('rareSpecialty') in G else [])
+def buy(g): return G[g]['basePrice']*.8*1.08
+def sell(g,a,b): return G[g]['basePrice']*(.8 if g in sp(b) else min(1.5,.92+.045*dist(a,b)))*.92
+SAT=sum(max(.8,1-.015*i) for i in range(CAP))
+def best(a,b): return max(((sell(g,a,b)*SAT-buy(g)*CAP,g) for g in sp(a)),default=(0,None))
+def trip(path,guards,smart,rng):
+    p=0.;cost=0.;seasons=0
+    for a,b in zip(path,path[1:]):
+        n=dist(a,b);seasons+=math.ceil(n/4);m,g=best(a,b)
+        if g is None or (smart and m<=0): continue
+        c=buy(g)*CAP;rev=sell(g,a,b)*SAT*(1+rng.uniform(-.03,.03))
+        if rng.random()<min(.3,.03*n)*(.7**guards): rev*=1-rng.uniform(0,.3)
+        p+=rev-c;cost+=c
+    return p-guards*3*seasons,cost,seasons
+for RARE in (False,True):
+  print('\n###','含稀有特產' if RARE else '只用常見特產')
+  print('|路線|走法|段數|幾季|保鑣|平均淨利|中位|最差5%|最好5%|虧錢比例|貨本|\n|'+'---|'*11)
+  for name,p in R.items():
+    for way,path in (('單程',p),('來回',p+p[-2::-1])):
+      for smart in (0,1):
+        for gd in (0,2):
+          if way=='單程' and gd: continue
+          rng=random.Random(20261229);x=[trip(path,gd,smart,rng) for _ in range(N)];v=sorted(i[0] for i in x)
+          print(f"|{name}|{way}{'·只買會賺的' if smart else '·每站滿載'}|{sum(dist(a,b) for a,b in zip(path,path[1:]))}|{x[0][2]}|{gd}|{sum(v)/N:.1f}|{v[N//2]:.1f}|{v[N//20]:.1f}|{v[-N//20]:.1f}|{sum(i<0 for i in v)/N*100:.0f}%|{x[0][1]:.0f}|")
+print('\n每段最好的貨（只用常見特產）');RARE=False
+for name,p in R.items():
+  q=p+p[-2::-1]; print(name,'；'.join(f"{C[a]['name']}→{C[b]['name']} {dist(a,b)}段 "+(f"{G[best(a,b)[1]]['name']['zh-TW']} {best(a,b)[0]:+.0f}" if best(a,b)[1] else '無特產') for a,b in zip(q,q[1:])))
