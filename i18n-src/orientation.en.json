@@ -4,5 +4,6 @@
   "orientation.demo.landscape": "Landscape",
   "orientation.demo.portrait": "Portrait",
   "orientation.demo.info": "Now: {0}  Design {1}×{2}",
-  "orientation.demo.content": "Center content (resize only, no rebuild)"
+  "orientation.demo.content": "Center content (resize only, no rebuild)",
+  "ui.orientation.rotating": "Rotating, please wait"
 }

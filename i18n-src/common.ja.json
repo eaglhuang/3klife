@@ -8,7 +8,5 @@
   "common.next": "次へ",
   "common.done": "完了",
   "common.reset": "リセット",
-  "common.vitality": "気力",
-  "ui.orientation.rotating": "回転中。お待ちください",
-  "ui.preview_host.load_failed": "今は開けません。もう一度お試しを"
+  "common.vitality": "気力"
 }

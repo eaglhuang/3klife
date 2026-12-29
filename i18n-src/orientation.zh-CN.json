@@ -4,5 +4,6 @@
   "orientation.demo.landscape": "横屏",
   "orientation.demo.portrait": "直屏",
   "orientation.demo.info": "目前：{0}　设计 {1}×{2}",
-  "orientation.demo.content": "中央内容区（只改尺寸位置，不重建节点）"
+  "orientation.demo.content": "中央内容区（只改尺寸位置，不重建节点）",
+  "ui.orientation.rotating": "画面转向中，请稍候"
 }

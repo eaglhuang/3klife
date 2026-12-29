@@ -4,14 +4,14 @@
     {
       "key": "ui.orientation.rotating",
       "zhTW": "畫面轉向中，請稍候",
-      "screen": "common",
+      "screen": "orientation",
       "maxWidth": 20,
       "note": "手機轉向時蓋版提示"
     },
     {
       "key": "ui.preview_host.load_failed",
       "zhTW": "暫時打不開，請再試一次",
-      "screen": "common",
+      "screen": "preview-host",
       "maxWidth": 24,
       "note": "畫面載入失敗提示"
     }

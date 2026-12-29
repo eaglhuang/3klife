@@ -4,5 +4,6 @@
   "orientation.demo.landscape": "横画面",
   "orientation.demo.portrait": "縦画面",
   "orientation.demo.info": "現在：{0}　設計 {1}×{2}",
-  "orientation.demo.content": "中央コンテンツ（サイズ位置のみ変更、再構築なし）"
+  "orientation.demo.content": "中央コンテンツ（サイズ位置のみ変更、再構築なし）",
+  "ui.orientation.rotating": "回転中。お待ちください"
 }
