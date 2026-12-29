@@ -9,7 +9,7 @@ import { BlockInputEvents, Button, Color, director, Director, Graphics, Label, N
 import { fitTextToBox } from '../../core/systems/EventModalQueue';
 import { borrowGeneralAvatar, borrowGeneralBust } from '../core/GeneralAvatarLoader';
 import { borrowInto } from '../core/AvatarBorrows';
-import { eventModalLayout, type EventModalLayout, type ModalBox } from '../core/EventModalLayout';
+import { eventModalLayout, OPTION_BENEFIT_VALIGN, type EventModalLayout, type ModalBox } from '../core/EventModalLayout';
 import type { EventModalModel, EventModalOption } from '../core/SeasonEventModalModel';
 import type { UISkinResolver } from '../core/UISkinResolver';
 import { loadIcon } from '../mission/MissionScreenBase';
@@ -75,7 +75,7 @@ export class EventModalView {
 
     /** New texts on an open modal (language switch or the next event) */
     refresh(model: EventModalModel): void {
-        const rebuild = this._model?.generalId !== model.generalId || this._model?.textOnly !== model.textOnly;
+        const rebuild = this._model?.generalId !== model.generalId || this._model?.standInName !== model.standInName || this._model?.textOnly !== model.textOnly;
         this._model = model;
         if (!this._resolve) return;
         if (rebuild) this._queueBuild();
@@ -147,16 +147,21 @@ export class EventModalView {
         card.setScale(layout.scale, layout.scale, 1);
         this._plate(card, layout.card.w, layout.card.h, 20, PAPER, PAPER_EDGE);
 
-        if (model.generalId) {
-            const portrait = this._node(card, 'Portrait', layout.portrait);
-            const generalId = model.generalId;
-            this._picture(portrait, layout.portrait,
-                borrowInto(portrait, async () => (await borrowGeneralBust(generalId)) ?? borrowGeneralAvatar(generalId)));
-        } else if (model.standInName) {
-            const stand = this._node(card, 'PortraitStandIn', layout.portrait);
+        // 暫代像先畫、立繪後畫蓋在上面：沒有立繪、載入中、載入失敗都留著暫代像；載到圖才隱藏它
+        let stand: Node | null = null;
+        if (model.standInName) {
+            stand = this._node(card, 'PortraitStandIn', layout.portrait);
             this._plate(stand, layout.portrait.w, layout.portrait.h, 16, PLATE, PLATE_EDGE);
             const name = this._label(stand, 'Name', { x: 0, y: 0, w: layout.portrait.w, h: layout.portrait.h }, INK, true);
             this._write(name, model.standInName, { x: 0, y: 0, w: layout.portrait.w, h: layout.portrait.h }, HEADING_PX);
+        }
+        if (model.generalId) {
+            const portrait = this._node(card, 'Portrait', layout.portrait);
+            const generalId = model.generalId;
+            const under = stand;
+            this._picture(portrait, layout.portrait,
+                borrowInto(portrait, async () => (await borrowGeneralBust(generalId)) ?? borrowGeneralAvatar(generalId)),
+                () => { if (under?.isValid) under.active = false; });
         }
         const heading = this._label(card, 'Heading', layout.heading, RED_INK, true);
         const textOnly = model.textOnly;
@@ -181,10 +186,12 @@ export class EventModalView {
             node.on(Node.EventType.TOUCH_END, () => { if (!this._buildQueued) this._close(index); });
             void this._applySkin(node, plate, r);
             if (!textOnly) this._picture(this._node(node, 'Icon', layout.icon), layout.icon, loadIcon(model.options[index].icon));
+            const benefit = this._label(node, 'Benefit', layout.benefit, INK, false);
+            if (OPTION_BENEFIT_VALIGN === 'top') benefit.verticalAlign = Label.VerticalAlign.TOP;
             return {
                 title: this._label(node, 'Title', textOnly ? { ...layout.title, y: 0 } : layout.title, INK, true),
                 cost: this._label(node, 'Cost', layout.cost, RED_INK, true),
-                benefit: this._label(node, 'Benefit', layout.benefit, INK, false),
+                benefit,
             };
         });
         this._root = root;
@@ -244,8 +251,8 @@ export class EventModalView {
         return label;
     }
 
-    /** Fits the frame into the box keeping its aspect; a missing picture leaves the space empty */
-    private _picture(node: Node, r: ModalBox, frame: Promise<SpriteFrame | null>): void {
+    /** Fits the frame into the box keeping its aspect; a missing or failed picture leaves the stand-in under it; onLoaded hides the stand-in */
+    private _picture(node: Node, r: ModalBox, frame: Promise<SpriteFrame | null>, onLoaded?: () => void): void {
         void frame.then((loaded) => {
             if (!loaded || !node.isValid) return;
             const sprite = node.addComponent(Sprite);
@@ -254,6 +261,7 @@ export class EventModalView {
             const source = loaded.originalSize;
             const scale = Math.min(r.w / (source.width || r.w), r.h / (source.height || r.h));
             node.getComponent(UITransform)!.setContentSize((source.width || r.w) * scale, (source.height || r.h) * scale);
+            onLoaded?.();
         }).catch(() => undefined);
     }
 

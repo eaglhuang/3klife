@@ -17,7 +17,7 @@ export interface EventModalOption {
 
 export interface EventModalModel {
     readonly generalId: string;
-    /** 沒有武將圖的劇情人物：立繪位置畫寫名字的暫代像（generalId 留空） */
+    /** 立繪位置的暫代像名字：沒有立繪、載入中、載入失敗時畫它；劇情人物沒有 generalId 時就是唯一的立繪 */
     readonly standInName?: string;
     readonly heading: string;
     /** The one thing the general says */
@@ -67,6 +67,7 @@ export function seasonEventModalModel(instance: SeasonEventInstance, view: Seaso
     const t = view.texts;
     return {
         generalId: instance.generalId,
+        standInName: instance.generalName || undefined,
         heading: t.eventTitle,
         line: t.eventDesc,
         options: [option(0, t.eventOptionALabel, t.eventNoteA), option(1, t.eventOptionBLabel, t.eventNoteB)],

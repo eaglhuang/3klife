@@ -34,6 +34,9 @@ export interface EventModalLayout {
 
 const box = (x: number, y: number, w: number, h: number): ModalBox => ({ x, y, w, h });
 
+/** 說明文字貼齊花費下方：頂端對齊（置中會讓短說明漂在框中間，跟花費之間空一大段） */
+export const OPTION_BENEFIT_VALIGN = 'top' as const;
+
 const TALL: Omit<EventModalLayout, 'scale'> = {
     card: box(0, 0, 360, 600),
     portrait: box(0, 208, 160, 160),
