@@ -1,21 +1,31 @@
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 77718a070..388f1af51 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -5207,3 +5207,3 @@ export class LifeProtoScene extends Component {
+         if (!this.actors.some((a) => a.sceneId === this.practiceSceneId)) {
+-            layer.showHint(this.tr('life.shop.empty_hint', LIFE_SHOP_SCENE_ZH['life.shop.empty_hint']), art);
++            layer.showHint(this.tr('life.shop.empty_hint', LIFE_SHOP_SCENE_ZH['life.shop.empty_hint']), art, this.findAvoid);
+         }
 diff --git a/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts b/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
-index a35700e2f..c4651a8be 100644
+index a35700e2f..37d2e2b5d 100644
 --- a/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
 +++ b/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
 @@ -29,2 +29,3 @@ import { venueLiftDy } from '../LifeVenueCardLayout';
  import { unitsPerCss } from '../StreetPanelLayout';
-+import { layoutFindButton } from '../LifeFindButtonLayout';
++import { layoutFindButton, type Rect as FindRect } from '../LifeFindButtonLayout';
  import faceBoxJson from '../../../../resources/data/life-chibi-face-box.json';
-@@ -80,2 +81,17 @@ export interface VenueFigureRect { readonly x: number; readonly y: number; reado
+@@ -80,2 +81,18 @@ export interface VenueFigureRect { readonly x: number; readonly y: number; reado
  
 +/** 空店說明框的位置與大小（純函式，好測）：水平置中的小條，貼近畫面下緣，不橫切中央；框底緣至少高於底列頂緣 8 */
-+export function hintBoxRect(rect: VenueFigureRect, text: string): { x: number; y: number; w: number; h: number } {
++export function hintBoxRect(rect: VenueFigureRect, text: string, avoid: readonly FindRect[] = []): { x: number; y: number; w: number; h: number } {
 +    const font = Math.round(rect.h * 0.03);
 +    const h = Math.round(font * 2.2);
 +    const w = Math.min(rect.w * 0.6, Math.max(font * 8, Array.from(text).length * font + font * 2));
 +    // 底列＝店內找人鈕那一列（LifeFindButtonLayout.layoutFindButton，座標同本函式）；畫布寬用 viewW（直式 rect.w 是底圖寬）
++    // avoid 與場景 findAvoid 同座標（中心為原點），找人鈕被推上去時框跟著上移
 +    const canvasW = rect.viewW ?? rect.w;
-+    const bar = layoutFindButton(canvasW, rect.h, []);
++    const bar = layoutFindButton(canvasW, rect.h, avoid);
 +    const y = Math.max(rect.y + rect.h * 0.06, bar.y + bar.h + HINT_ABOVE_BAR_GAP);
 +    return { x: rect.x + rect.w / 2 - w / 2, y, w, h };
 +}
@@ -24,26 +34,28 @@ index a35700e2f..c4651a8be 100644
 +export const HINT_ABOVE_BAR_GAP = 8;
 +
  /** 已載入的小人：頭頂位置（泡泡用） */
-@@ -697,3 +713,3 @@ export class LifeVenueFigureLayer {
+@@ -697,4 +714,4 @@ export class LifeVenueFigureLayer {
  
 -    /** 沒有人在店裡時的一句說明（畫在可見畫面中央，泡泡樣式）；hide 時一併收掉 */
+-    public showHint(text: string, rect: VenueFigureRect): void {
 +    /** 沒有人在店裡時的一句說明（畫在可見畫面底部小條，泡泡樣式）；hide 時一併收掉 */
-     public showHint(text: string, rect: VenueFigureRect): void {
-@@ -703,6 +719,5 @@ export class LifeVenueFigureLayer {
++    public showHint(text: string, rect: VenueFigureRect, avoid: readonly FindRect[] = []): void {
+         this.hide();
+@@ -703,6 +720,5 @@ export class LifeVenueFigureLayer {
          const font = Math.round(rect.h * 0.03);
 -        const h = Math.round(font * 2.2);
 -        const w = Math.min(rect.w * 0.8, Math.max(font * 8, Array.from(text).length * font + font * 2));
-+        const { x, y, w, h } = hintBoxRect(rect, text);
++        const { x, y, w, h } = hintBoxRect(rect, text, avoid);
          const box = newUiNode('Hint', this.root);
 -        placeBox(box, rect.x + rect.w / 2 - w / 2, rect.y + rect.h * 0.5 - h / 2, w, h);
 +        placeBox(box, x, y, w, h);
          const g = box.addComponent(Graphics);
 diff --git a/tests/LifeVenueHintBanner.test.ts b/tests/LifeVenueHintBanner.test.ts
 new file mode 100644
-index 000000000..69e0f9dbd
+index 000000000..1256d8664
 --- /dev/null
 +++ b/tests/LifeVenueHintBanner.test.ts
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,53 @@
 +/**
 + * LifeVenueHintBanner — 空店說明框不跨畫面中央（5444 第 3 點）
 + * 由 run-cli.ts 自動蒐集 create*Suite()。
@@ -83,6 +95,16 @@ index 000000000..69e0f9dbd
 +        const b = hintBoxRect(rect, text);
 +        assert.isTrue(b.w <= rect.w * 0.6, '框寬超過 0.6 × 畫面寬');
 +        assert.equals(rect.x + rect.w / 2, b.x + b.w / 2, '框應水平置中');
++    });
++
++    suite.test('找人鈕被 avoid 推上去時，空店說明框跟著上移（同一個 avoid）', () => {
++        const r = { x: -960, y: -540, w: 1920, h: 1080, viewW: 1920 };
++        const bar0 = layoutFindButton(1920, 1080, []);
++        const avoid = [{ x: bar0.x, y: bar0.y, w: bar0.w, h: bar0.h }];
++        const bar1 = layoutFindButton(1920, 1080, avoid);
++        assert.isTrue(bar1.y > bar0.y, '前提：avoid 應把找人鈕往上推');
++        const b = hintBoxRect(r, text, avoid);
++        assert.isTrue(b.y >= bar1.y + bar1.h + 8, '框底緣未高於被推上去的找人鈕頂緣至少 8');
 +    });
 +
 +    return suite;
