@@ -44,3 +44,23 @@
 - 排除：其餘（共 13 項，理由在表中）。
 
 目前可直接用的候選只有約 7 項。要達到每年 4～6 件，還要先查完待查項的入口、記錄與獎勵（約 13 項，多數是讀碼就能查的）。
+
+## 第三輪修正（存檔欄位與開關重驗；dba52370）
+
+- **城市系列全部關閉**：`V66_DEFAULTS.cityTribute=false`（`V66Switches.ts`，註解：城市收益總表、城市經驗、城市升級等城市系統預設關，網址 `?cityTribute=1` 開）。因此：城市建設（#5、目標 3-1、5-1）、城升一級（#29）、派人打探他家城（#31）、太守自動任命，全部排除。
+- **派人打探**：`GameSession.ts:8730` 的 `scoutCity` 也走 `?cityTribute=1`，排除。
+- **玩家首次宣戰（#30）：改為可用（官階 3 起）**。征伐頁 `ui/coreux/CampaignPage.ts:3` 寫「出征或宣戰都先問一次」；大廳 `LobbyScene.ts:4752-4756` 的「征伐」由 `governorHall` 解鎖，對應官階 3（`officer-feature-unlocks.json`）。宣戰規則從 season 4（第二年春）起（`WorldStageTypes.ts:115`）。原先判「入口未找到」是錯的。
+- **活教官、傳承奧義、師生仇**：確認為網址預覽（`PowFour.ts:31-32` 的 `?powFour=1`；`HeirArtsSwitch.ts:1-18` 的 `?heirArts=1`），維持排除。
+- **第二位入學**：程式中找不到相關實作（`core` 無 secondEnroll／secondYouth 字樣），維持排除。
+- **學府結業紀錄（#4）**：存檔有 `graduationRating`、`graduatedSeason`（`NurtureService.ts:183`，`GameSession.ts:2379-2400`），可以用來判定「第一位門生結業」與結業評級。
+- **大街食肆／茶館**：存檔 `lifeStreetDay`（`LifeStreetDay.ts`，`GameSession.ts:1626-1703`）記每季次數與心情。呼叫入口（UI 哪個按鈕呼叫 `withStreetVisit`）未查，待查。
+- **太守派任**：`DomesticSessionDeps.ts:41-42`；太守府入口由 `governorHall` 解鎖（官階 3）。自動任命屬 cityTribute，不算；手動派任待查。
+
+## 六項未確認（第三輪結果）
+
+1. 城市建設開關：已查，**關**（cityTribute=false）。
+2. 出征勝場記錄：未找到（`HeroWishes.ts` 有 winCount 字樣，但屬許願，不是戰績）。
+3. 招募人數：未找到。
+4. 沙盤獎勵檔：未找到檔:行（`SandtableEffects.ts` 存在，獎勵內容未查）。
+5. 守城獎勵檔：未找到（`year-end-defense.json` 只有 encounterId 對應 tier）。
+6. 出巡／城市獎勵：盲盒類型見 `MysteryBox.ts:84`；城市獎勵因 cityTribute 關閉，不列。
