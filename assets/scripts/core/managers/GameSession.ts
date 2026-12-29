@@ -3525,7 +3525,7 @@ export class GameSession implements AcademyRecordPort {
      * 一場只來一位：已有待命盟軍時不再邀請（回 already）。
      */
     public inviteAllyAid(): { status: 'none' | 'already' | 'declined' | 'accepted'; nationName?: string; generalName?: string } {
-        this._dropFallenPendingAlly();
+        this._dropStalePendingAlly();
         if (this._pendingAlly) return { status: 'already', nationName: nationDef(this._pendingAlly.nationId)?.name, generalName: this._pendingAlly.generalName };
         const allies = buildAllyAidAllies(this._rivals.nations, (id) => nationDef(id)?.name ?? id, this.occupiedGeneralIds());
         if (allies.length === 0) return { status: 'none' };
@@ -3548,10 +3548,15 @@ export class GameSession implements AcademyRecordPort {
         return { status: 'accepted', nationName: nationDef(nationId)?.name ?? nationId, generalName };
     }
 
-    /** 邀到之後那一家滅亡了（換季併吞等）：待命盟軍作廢 */
-    private _dropFallenPendingAlly(): void {
+    /**
+     * 待命盟軍已不再是盟友（滅亡、背盟、解盟、宣戰等）：作廢。判定同 buildAllyAidAllies（已結盟且未滅亡）。
+     * 邀請不扣資源、冷卻與次數只在 commitAllyAid 才寫，所以作廢不退款、不寫任何東西。
+     */
+    private _dropStalePendingAlly(): void {
         const id = this._pendingAlly?.nationId;
-        if (id && this._rivals.nations.some((n) => n.id === id && n.fallen)) this._pendingAlly = null;
+        if (!id) return;
+        const nation = this._rivals.nations.find((n) => n.id === id);
+        if (!nation || nation.fallen || !nation.allied) this._pendingAlly = null;
     }
 
     /**
@@ -3559,7 +3564,7 @@ export class GameSession implements AcademyRecordPort {
      * 回傳戰場入口參數（一場只一位，取走後清空）；沒有待命盟軍回 null。
      */
     public takePendingAlly(enemyNationId?: string): { generalName: string; nationName: string; troop: string; ref: { battleId: string; nationId: string; generalId: string; enemyNationId?: string } } | null {
-        this._dropFallenPendingAlly();
+        this._dropStalePendingAlly();
         const pending = this._pendingAlly;
         if (!pending) return null;
         this._pendingAlly = null;
@@ -6919,6 +6924,7 @@ export class GameSession implements AcademyRecordPort {
     /** 外交指令或出征結算後寫回勢力狀態並存檔 */
     public async setRivals(world: RivalWorld): Promise<void> {
         this._rivals = this._applyCityFalls(normalizeRivalWorld(world));
+        this._dropStalePendingAlly();
         // 剛結盟的諸侯撤掉圍城
         if (worldTableOn()) this._worldSave = endWarsWithAllies(this._worldSave, this._rivals.nations, this._clock.state.totalSeasonsElapsed);
         this._releaseStaleHomeWars();
@@ -7136,6 +7142,7 @@ export class GameSession implements AcademyRecordPort {
         this._tickEraShift(world);
         const events = resolveRivalPlayerEvents(this._rivals, this._clock.state.totalSeasonsElapsed, { troops: this._military.cityTroops, food: this._military.food }, this._random, loadWorldStageData().personalities);
         this._rivals = events.world;
+        this._dropStalePendingAlly();
         this._releaseStaleHomeWars();
         this._military = { ...this._military, food: this._military.food - events.foodLost, cityTroops: this._military.cityTroops - events.troopsLost };
         this._rivalNotices.push(...events.notices);
