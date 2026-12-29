@@ -1,0 +1,90 @@
+--- /home/user/work/out5/erawipe.r47-v2.ts
++++ /home/user/work/r47-long/tools_node/cloud-sim/scenarios/erawipe.ts
+@@ -95,15 +95,15 @@
+     // B 量測：快照長度與頂層欄位大小，只寫 stdout（不進 OUT，避免秒數破壞 md5）
+     let lastB = Date.now();
+     const measureB = (season: number, epoch: number) => {
+-        if (season % 10 !== 0) return;
+-        if (!B_LINES && !DUMP_SEASONS.has(season)) return;
++        const isB = season % 10 === 0; // B 表只取 10 季倍數；傾印季不受此限（r47 工具3）
++        if (!DUMP_SEASONS.has(season) && (!isB || !B_LINES)) return;
+         try {
+             const snap: any = s.createSnapshot(new Date(epoch));
+             if (DUMP_SEASONS.has(season)) {
+                 fs.mkdirSync(DUMP_DIR, { recursive: true });
+                 fs.writeFileSync(path.join(DUMP_DIR, `snap-季${season}.json`), JSON.stringify(snap));
+             }
+-            if (!B_LINES) return;
++            if (!isB || !B_LINES) return;
+             const len = JSON.stringify(snap).length;
+             const top = Object.entries(snap).map(([k, v]) => [k, JSON.stringify(v)?.length ?? 0] as [string, number]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+             const now = Date.now();
+@@ -114,10 +114,39 @@
+             process.stdout.write(`B 季=${season} 量測失敗 ${String(e?.name ?? e)}\n`);
+         }
+     };
++    // 城級記錄（r47 工具3，只寫 stdout，不進 OUT）：季推進前後比城主表；圍城數 = worldWars 中 defenderId=玩家 且 outcome 未定
++    const cityName = (id: string): string => String(geo.cities.find((c: any) => c.id === id)?.nameKey ?? '');
++    const openWarsOnPlayer = (): { n: number; ids: Set<string> } => {
++        const open = (s._worldSave?.worldWars ?? []).filter((w: any) => w.defenderId === 'player' && w.outcome === undefined);
++        return { n: open.length, ids: new Set<string>(open.map((w: any) => String(w.warId))) };
++    };
++    let prevWarN = 0;
++    let prevWarIds = new Set<string>();
++    const pendingOut: string[] = [];
++    const flushOut = () => { for (const l of pendingOut.splice(0)) process.stdout.write(l + '\n'); };
++    const advanceLogged = async (epoch: number): Promise<string> => {
++        const before = cityOwner();
++        let err = '';
++        try { await session.advanceSeason(epoch); } catch (e: any) { err = String(e?.name ?? e); }
++        const after = cityOwner();
++        const sn = session.gameTime.totalSeasonsElapsed;
++        for (const id of Object.keys({ ...before, ...after })) {
++            const a = before[id], b = after[id];
++            if (a === 'player' && b !== 'player') pendingOut.push(`城失 季${sn} 城id=${id} 名=${cityName(id)} 給=${b ?? '無'}`);
++            else if (a !== 'player' && b === 'player') pendingOut.push(`城得 季${sn} 城id=${id} 來自=${a ?? '無'}`);
++        }
++        const w = openWarsOnPlayer();
++        const newIds = [...w.ids].filter((x) => !prevWarIds.has(x)).length;
++        pendingOut.push(`圍城 季${sn} 數=${w.n} 新宣告=${w.n - prevWarN} 新warId=${newIds}`);
++        prevWarN = w.n;
++        prevWarIds = w.ids;
++        return err;
++    };
+     const seasonLog = (tag: string, pre: string) => {
+         const t = tally();
+         const season = session.gameTime.totalSeasonsElapsed;
+         say(`${tag} 季${season} 年${session.gameTime.currentYear} ${pre} ${label(t)} 玩家領土=${s._territories.length} 諸侯領土 ${terr()} 真城表玩家=${truthPlayer()} 重置=${resets.includes(season) ? 'Y' : 'n'}${reshuffles.includes(season) ? ' [重排]' : ''} 主城(${seat()})=${cityOwner()[seat()] ?? '未量'}`);
++        flushOut(); // 城級行接在本季 seasonLog 之後
+     };
+ 
+     // 階段一：攻城直到只剩一家諸侯且城數落在 9～12
+@@ -156,7 +185,7 @@
+         const pre = label(tally());
+         let advErr = '';
+         const epoch = Date.UTC(2026, 0, 1) + session.gameTime.totalSeasonsElapsed * 86400000; // 每季固定加一天
+-        try { await session.advanceSeason(epoch); } catch (e: any) { advErr = String(e?.name ?? e); }
++        advErr = await advanceLogged(epoch);
+         seasonLog('攻城期', `[進前 ${pre}]${advErr ? ' ERR=' + advErr : ''}`);
+         measureB(session.gameTime.totalSeasonsElapsed, epoch);
+         if (advErr) { stopReason = 'advanceSeason 丟錯 ' + advErr; stopAttack = true; break; }
+@@ -174,16 +203,17 @@
+             if (reshuffles.length > 0 && cur >= reshuffles[0] + AFTER_RESHUFFLE) break;
+             if (cur >= RESHUFFLE_HARD_CAP) { say(`重排後觀察：推到硬上限 ${RESHUFFLE_HARD_CAP} 季仍無重排`); break; }
+             const epoch2 = Date.UTC(2026, 0, 1) + cur * 86400000;
+-            try { await session.advanceSeason(epoch2); } catch (e: any) { advErr2 = String(e?.name ?? e); break; }
++            advErr2 = await advanceLogged(epoch2); if (advErr2) break;
+             seasonLog('觀察期', '');
+             measureB(session.gameTime.totalSeasonsElapsed, epoch2);
+         }
+     } else for (let i = 0; i < (NO_ATTACK ? 0 : AFTER_SEASONS); i++) {
+         const epoch2 = Date.UTC(2026, 0, 1) + session.gameTime.totalSeasonsElapsed * 86400000;
+-        try { await session.advanceSeason(epoch2); } catch (e: any) { advErr2 = String(e?.name ?? e); break; }
++        advErr2 = await advanceLogged(epoch2); if (advErr2) break;
+         seasonLog('觀察期', '');
+         measureB(session.gameTime.totalSeasonsElapsed, epoch2);
+     }
++    flushOut();
+     if (advErr2) say(`觀察期丟錯：${advErr2}`);
+     say(`總結 重置季=${JSON.stringify(resets)} 重排季=${JSON.stringify(reshuffles)} 最後 ${label(tally())}`);
+     fs.writeFileSync(OUT, lines.join('\n') + '\n');
