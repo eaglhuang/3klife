@@ -2,10 +2,11 @@
  * FirstYearPancakeEntry — 大街上的「陳伯餅攤」鈕：點開吃胡麻餅，再回小院歇歇。面板用場景現成的資訊面板。
  */
 import type { Node } from 'cc';
-import { markPancakeStep, PANCAKE_ZH, pancakeStep, type PancakeStep } from '../../core/life/FirstYearPancake';
+import { markPancakeStep, PANCAKE_ZH, pancakeSignRect, pancakeStep, type PancakeSignRect, type PancakeStep } from '../../core/life/FirstYearPancake';
 import { seasonKeyOf } from '../../core/life/LifeSkillPracticeQuota';
 import { services } from '../../core/managers/ServiceLoader';
 import { mountUiButton, type UiButtonHandle } from '../kit/UiButton';
+import { currentScreenCssScale } from '../core/ReadableText';
 
 export interface PancakePanel {
     title: string; body: string; buttons: { label: string; onTap?: () => void }[];
@@ -14,6 +15,12 @@ export interface PancakePanel {
 export class FirstYearPancakeEntry {
     private button: UiButtonHandle | null = null;
     private placed = '';
+    private rect: PancakeSignRect | null = null;
+
+    /** 牌子現在蓋住的範圍（場景中心原點）；沒顯示＝null。街上泡泡要避開它 */
+    signRect(): PancakeSignRect | null {
+        return this.button?.node.isValid && this.button.node.active ? this.rect : null;
+    }
 
     constructor(private readonly parent: Node, private readonly open: (panel: PancakePanel) => void) {}
 
@@ -28,11 +35,16 @@ export class FirstYearPancakeEntry {
         }
         if (!this.button?.node.isValid) return;
         // 每幀呼叫：狀態或畫面尺寸變了才動
-        const key = show ? `${w}x${h}` : '';
+        const scale = currentScreenCssScale();
+        const key = show ? `${w}x${h}@${scale}` : '';
         if (key === this.placed) return;
         this.placed = key;
         this.button.node.active = show;
-        if (show) this.button.place(w / 2 - 130, h * 0.18, 220, 76);
+        if (show) {
+            const rect = pancakeSignRect(w, h, scale);
+            this.button.place(rect.x + rect.w / 2, rect.y + rect.h / 2, rect.w, rect.h);
+            this.rect = rect;
+        } else this.rect = null;
     }
 
     private step(): PancakeStep | null {

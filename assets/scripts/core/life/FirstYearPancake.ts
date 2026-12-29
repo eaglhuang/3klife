@@ -17,6 +17,25 @@ export const PANCAKE_ZH: Readonly<Record<string, string>> = {
 
 export type PancakeStep = 'eat' | 'rest' | 'done';
 
+/** 牌子（入口鈕）擺放：中心原點、以場景寬高比例算；街上泡泡要避開這塊 */
+export const PANCAKE_SIGN = { dx: -130, yFrac: 0.18, w: 220, h: 76 } as const;
+
+export interface PancakeSignRect { x: number; y: number; w: number; h: number }
+
+/** 入口鈕最小觸控高（css px，與 UiKitLogic 的 UI_KIT.touch 同值） */
+export const PANCAKE_TOUCH_CSS = 44;
+
+/**
+ * 牌子在場景中心原點座標下的矩形（與 FirstYearPancakeEntry 擺放同一套數字）。
+ * UiButton 的高度取 max(76, 觸控下限 css px 換成設計單位)，畫面縮小時高度會變大，寬度不變。
+ */
+export function pancakeSignRect(w: number, h: number, cssScale: number = 1): PancakeSignRect {
+    const cx = w / 2 + PANCAKE_SIGN.dx;
+    const cy = h * PANCAKE_SIGN.yFrac;
+    const sh = Math.max(PANCAKE_SIGN.h, PANCAKE_TOUCH_CSS / Math.max(0.01, cssScale));
+    return { x: cx - PANCAKE_SIGN.w / 2, y: cy - sh / 2, w: PANCAKE_SIGN.w, h: sh };
+}
+
 const ATE = 'year1_pancake';
 const RESTED = 'year1_home';
 const ONCE = { perGeneralPerSeason: 1, protagonistPerSeason: 1 };

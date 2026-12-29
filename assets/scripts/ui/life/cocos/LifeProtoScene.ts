@@ -6982,6 +6982,9 @@ export class LifeProtoScene extends Component {
         if (this.w > this.h) for (const r of rail) view.l = Math.max(view.l, (r.x + r.w - px) / k);
         // 固定介面（角落鈕、底列、事件條、跳過鈕、名冊欄）泡泡都不蓋
         for (const r of this.ringKeepOut().concat(rail)) view.crowd.push(screenToWorldRect(r, px, py, k));
+        // 陳伯餅攤的牌子也是街上固定物：泡泡不蓋它
+        const sign = this.pancake?.signRect();
+        if (sign) view.crowd.push(screenToWorldRect(sign, px, py, k));
         return view;
     }
 
