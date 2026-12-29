@@ -5236,7 +5236,7 @@ export class LifeProtoScene extends Component {
         if (shown.length >= 2) this.shopMiniIn = 3;
         // 店裡沒人：給一句說明（有人但沒全身圖的，人在左側頭像欄，不算沒人）
         if (!this.actors.some((a) => a.sceneId === this.practiceSceneId)) {
-            layer.showHint(this.tr('life.shop.empty_hint', LIFE_SHOP_SCENE_ZH['life.shop.empty_hint']), art);
+            layer.showHint(this.tr('life.shop.empty_hint', LIFE_SHOP_SCENE_ZH['life.shop.empty_hint']), art, this.findAvoid);
         }
     }
 

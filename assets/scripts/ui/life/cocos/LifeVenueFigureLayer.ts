@@ -27,6 +27,7 @@ import { drawNameTag, TAG_FS } from './LifeStreetBigHead';
 import { STREET_NAME_CSS } from '../LifeStreetStyle';
 import { venueLiftDy } from '../LifeVenueCardLayout';
 import { unitsPerCss } from '../StreetPanelLayout';
+import { layoutFindButton, type Rect as FindRect } from '../LifeFindButtonLayout';
 import faceBoxJson from '../../../../resources/data/life-chibi-face-box.json';
 import { pickVenueHit, venueFaceRect, venueHitBox, venueHitReserves, type VenueFaceData, type VenueHitBox, type VenueHitEntry } from '../LifeVenueFigureHit';
 import type { ShopScenePlan, ShopSceneTalk } from '../LifeShopScene';
@@ -79,6 +80,22 @@ export interface VenueFigureEntry {
 }
 
 export interface VenueFigureRect { readonly x: number; readonly y: number; readonly w: number; readonly h: number; /** 可見畫面寬（venueArtRect 會給）；直式要有它才用直式站位 */ readonly viewW?: number }
+
+/** 空店說明框的位置與大小（純函式，好測）：水平置中的小條，貼近畫面下緣，不橫切中央；框底緣至少高於底列頂緣 8 */
+export function hintBoxRect(rect: VenueFigureRect, text: string, avoid: readonly FindRect[] = []): { x: number; y: number; w: number; h: number } {
+    const font = Math.round(rect.h * 0.03);
+    const h = Math.round(font * 2.2);
+    const w = Math.min(rect.w * 0.6, Math.max(font * 8, Array.from(text).length * font + font * 2));
+    // 底列＝店內找人鈕那一列（LifeFindButtonLayout.layoutFindButton，座標同本函式）；畫布寬用 viewW（直式 rect.w 是底圖寬）
+    // avoid 與場景 findAvoid 同座標（中心為原點），找人鈕被推上去時框跟著上移
+    const canvasW = rect.viewW ?? rect.w;
+    const bar = layoutFindButton(canvasW, rect.h, avoid);
+    const y = Math.max(rect.y + rect.h * 0.06, bar.y + bar.h + HINT_ABOVE_BAR_GAP);
+    return { x: rect.x + rect.w / 2 - w / 2, y, w, h };
+}
+
+/** 空店說明框底緣離底列頂緣的最小距離（設計單位） */
+export const HINT_ABOVE_BAR_GAP = 8;
 
 /** 已載入的小人：頭頂位置（泡泡用） */
 interface ShownFigure { readonly cx: number; readonly headY: number; readonly unit: number }
@@ -711,16 +728,15 @@ export class LifeVenueFigureLayer {
         tween(root).delay(TALK_START_SEC).call(() => step(0)).start();
     }
 
-    /** 沒有人在店裡時的一句說明（畫在可見畫面中央，泡泡樣式）；hide 時一併收掉 */
-    public showHint(text: string, rect: VenueFigureRect): void {
+    /** 沒有人在店裡時的一句說明（畫在可見畫面底部小條，泡泡樣式）；hide 時一併收掉 */
+    public showHint(text: string, rect: VenueFigureRect, avoid: readonly FindRect[] = []): void {
         this.hide();
         if (!text) return;
         this.root.active = true;
         const font = Math.round(rect.h * 0.03);
-        const h = Math.round(font * 2.2);
-        const w = Math.min(rect.w * 0.8, Math.max(font * 8, Array.from(text).length * font + font * 2));
+        const { x, y, w, h } = hintBoxRect(rect, text, avoid);
         const box = newUiNode('Hint', this.root);
-        placeBox(box, rect.x + rect.w / 2 - w / 2, rect.y + rect.h * 0.5 - h / 2, w, h);
+        placeBox(box, x, y, w, h);
         const g = box.addComponent(Graphics);
         g.fillColor = BUBBLE_FILL;
         g.strokeColor = BUBBLE_EDGE;
