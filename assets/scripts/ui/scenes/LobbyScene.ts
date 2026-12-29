@@ -419,7 +419,7 @@ import { LobbyGuideQueue, type LobbyGuideItem } from '../core/LobbyGuideQueue';
 import { MATCHMAKER_FIRST_VISIT_SPEECH, MATCHMAKER_SPRING_VISIT_SPEECH } from '../../core/systems/MatchmakerGuideManager';
 import { MatchmakerDialogPresenter } from '../family/MatchmakerDialogPresenter';
 import { openMatchmakerDialog } from '../family/MatchmakerDialog';
-import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT } from '../../core/systems/AdultGate';
+import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT, MERCENARY_UNDERAGE_KEY, MERCENARY_UNDERAGE_TEXT } from '../../core/systems/AdultGate';
 import type { MatchmakerOfferNotice } from '../../core/managers/GameSession';
 import { installSageProgressTable } from '../../core/systems/SageFavor';
 import { installSandtableTerritories, sandtableTerritories } from '../../core/systems/SandtableTerritories';
@@ -5364,6 +5364,8 @@ export class LobbyScene extends Component {
         const template = this._generals.find(g => g.id === pool[Math.floor(Math.random() * pool.length)]);
         if (!template) return null;
         const result = await services().session.hireTrialMercenary(`merc-${Date.now()}-${template.id}`, template);
+        // 未成年（含年齡不明）被擋：跳一句原因，免得玩家以為沒反應
+        if (!result.ok && result.reason === 'underage') this._showToast(services().i18n.tr(MERCENARY_UNDERAGE_KEY, MERCENARY_UNDERAGE_TEXT));
         return result.ok ? template.name : null;
     }
 

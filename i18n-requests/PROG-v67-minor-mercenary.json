@@ -1,0 +1,12 @@
+{
+  "task": "PROG-v67-minor-mercenary",
+  "requests": [
+    {
+      "key": "ui.adult.mercenary_underage",
+      "zhTW": "未滿 18 歲，不能招為傭兵。",
+      "screen": "大廳傭兵招募提示",
+      "maxWidth": 16,
+      "note": "試用券招募時，候選武將未滿 18 歲或年齡不明而被擋，跳出一句提示；說明原因即可，不加責備語氣。"
+    }
+  ]
+}
