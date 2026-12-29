@@ -73,7 +73,7 @@ export function createLifeStreetTopBarFitSuite(): TestSuite {
 
     suite.test('接線守衛：LifeStreetTopBar 用共用返回鈕（右上角），金錢讓到鈕左邊', () => {
         const src = fs.readFileSync(path.join(ROOT, TOPBAR), 'utf8');
-        assert.isTrue(src.indexOf('mountBackButton(this.root, this.onBack)') >= 0, '共用返回鈕');
+        assert.isTrue(src.indexOf('mountBackButton(this.backHost, this.onBack)') >= 0, '共用返回鈕');
         assert.isTrue(src.indexOf('moneyRight - col.moneyW') >= 0, '金錢左移');
     });
 

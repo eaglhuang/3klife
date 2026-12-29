@@ -7,6 +7,7 @@
  */
 import { rectsOverlap, unitOf, type Rect } from './LifeFindButtonLayout';
 import { RADIAL_ACTIONS, RADIAL_D_CSS, type RadialLayout } from './LifeRadialMenuModel';
+import type { UiInsets, UiSize } from '../kit/UiKitLogic';
 
 const MARGIN = 14;
 const GAP = 8;
@@ -163,4 +164,53 @@ function leastCovered(r: Rect, faces: readonly Rect[], avoid: readonly Rect[], w
         if (v < cost) { best = c; cost = v; }
     }
     return best;
+}
+
+// ── 大街右上返回鈕：位置、信封避讓、視窗與找人鈕層級（純函式，不依賴 cc）──
+// 返回鈕的算法與 ui/kit/UiBackButton.ts 的 backButtonCenter 相同（常數由守衛測試比對）。
+export const BACK_BUTTON_CSS = 44;
+export const BACK_BUTTON_EDGE_CSS = 8;
+export const BACK_TOP_PORTRAIT_CSS = 6;
+
+/** 右上返回鈕的矩形；cssScale 同 uiPx：v / cssScale */
+export function backButtonBox(host: UiSize, insets: UiInsets, cssScale: number): Rect {
+    const px = (v: number): number => v / Math.max(0.01, cssScale);
+    const landscape = host.width > host.height;
+    const size = px(BACK_BUTTON_CSS);
+    const half = size / 2;
+    const top = px(landscape ? BACK_BUTTON_EDGE_CSS : BACK_TOP_PORTRAIT_CSS);
+    const cx = host.width / 2 - insets.right - px(BACK_BUTTON_EDGE_CSS) - half;
+    const cy = host.height / 2 - insets.top - top - half;
+    return { x: cx - half, y: cy - half, w: size, h: size };
+}
+
+/** 店內信封：表頭最下緣與返回鈕下緣取較低者，信封落在返回鈕正下方；avoid 與返回鈕都避開 */
+export function venueEnvelopeClearOfBack(w: number, h: number, headerBottom: number, avoid: readonly Rect[], skip: Rect | null, back: Rect | null): Rect {
+    const bottom = back ? Math.min(headerBottom, back.y) : headerBottom;
+    return venueEnvelopeRect(w, h, bottom, back ? [...avoid, back] : avoid, skip);
+}
+
+/**
+ * 返回鈕要關的視窗：子節點層序裡最上面、且 isOpen（真的開著、可見）、有關閉函式的那一個。
+ * childNames 只列真的子節點，所以沒有節點的舊登錄不會被選到；沒有就回 null。
+ */
+export function topPageToClose(childNames: readonly string[], isOpen: (name: string) => boolean, closerKeys: readonly string[]): string | null {
+    let top: string | null = null;
+    for (let i = 0; i < childNames.length; i++) {
+        const n = childNames[i];
+        if (closerKeys.indexOf(n) >= 0 && isOpen(n)) top = n;
+    }
+    return top;
+}
+
+/**
+ * 找人鈕該放的子節點索引：第一個開著的頁面（pageNames）正下方。
+ * childNames 裡未開的節點請傳空字串；沒有開著的頁面回 null（照常放最上面）。
+ */
+export function findLayerTarget(childNames: readonly string[], selfIndex: number, pageNames: readonly string[]): number | null {
+    for (let i = 0; i < childNames.length; i++) {
+        if (i === selfIndex) continue;
+        if (pageNames.indexOf(childNames[i]) >= 0) return selfIndex < i ? i - 1 : i;
+    }
+    return null;
 }

@@ -789,6 +789,11 @@ export class LifeSkillPracticePanel extends Component {
     }
 
     /** 離開（開局前、玩法中、結算頁都可按）：只生效一次；玩法中離開＝不結算（不扣次數、不寫熟練度） */
+    /** 返回鈕用：同面板自己的關閉鈕（leave） */
+    public close(): void {
+        this.leave();
+    }
+
     private leave(): void {
         if (this.leaving) return;
         this.leaving = true;

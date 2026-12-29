@@ -24,7 +24,7 @@ import { LifeFirstVisitHintView } from './LifeFirstVisitHintView';
 import { LifeTeahouseOpeningView } from './LifeTeahouseOpeningView';
 import { LifeFirstGuideView } from './LifeFirstGuideView';
 import { streetFirstVisitBlocksGuide } from '../LifeFirstGuide';
-import { HOWTO_CARD_NODE } from './LifeHowToCard';
+import { HOWTO_CARD_NODE, closeOpenHowToCards } from './LifeHowToCard';
 import { LifeTreasuryBar } from './LifeTreasuryBar';
 import { LifeStreetTopBar } from './LifeStreetTopBar';
 import { rotateStreetPages, streetHoldsRotation } from '../StreetPanelsRotate';
@@ -213,7 +213,7 @@ import { DEFAULT_LIFE_CATALOG } from '../../../core/life/LifeSkillCatalog';
 import { workJobOf } from '../../../core/life/work/LifeWork';
 import { layoutBottomRow, layoutFindButton, unitOf, type Rect as FindRect } from '../LifeFindButtonLayout';
 import { layoutMailEnvelope } from '../LifeMailEnvelopeLayout';
-import { venueCardLeftFor, venueEnvelopeRect, type VenueCardLayout } from '../LifeVenueCardLayout';
+import { findLayerTarget, topPageToClose, venueCardLeftFor, venueEnvelopeClearOfBack, type VenueCardLayout } from '../LifeVenueCardLayout';
 import { rosterRailLayout } from '../LifeVenueRosterRail';
 import { MindRequestPanel } from '../../components/mind/MindRequestPanel';
 import { LifeLettersPage } from './LifeLettersPage';
@@ -1199,7 +1199,8 @@ export class LifeProtoScene extends Component {
         this.firstGuide.layout(this.w, this.h);
         // 每天第一次進生活圈：市井大街小事（三選一；同一天不重抽）
         if (!this.opts.visit) {
-            LifeStreetEventPanel.openToday(this.node, {
+            this.pageClosers['LifeStreetEventPanel'] = () => eventPanel?.node.destroy();
+            const eventPanel = LifeStreetEventPanel.openToday(this.node, {
                 t: this.t,
                 store: this.streetEventStore(),
                 silverBalance: () => this.encounterSilverPort().silverBalance(),
@@ -1304,6 +1305,7 @@ export class LifeProtoScene extends Component {
             actions: data.actions,
             leaveLabel: this.tr('life.shop_roster.leave', '離開'),
         };
+        this.pageClosers['ShopEntry'] = () => { page.hide(); page.node.destroy(); };
         const page = new UxPage(this.node, 'ShopEntry', ({ width, height, insets }) => shopEntryScreen(width, height, view, insets), (action) => this.onShopEntryAction(action, page));
         page.show();
         page.render();
@@ -1387,6 +1389,7 @@ export class LifeProtoScene extends Component {
                 view.closeLabel = this.t('life.street_shop.close');
             }
         }
+        this.pageClosers['ShopRoster'] = () => { page.hide(); page.node.destroy(); };
         const page = new UxPage(this.node, 'ShopRoster', ({ width, height, insets }) => shopRosterScreen(width, height, view, insets), (action) => {
             // 換頁：不關頁，只換 tiles 重畫（UxPainter 會放掉上一頁沒用到的圖）
             if (action === 'more' && view.paged) {
@@ -1473,9 +1476,16 @@ export class LifeProtoScene extends Component {
     /** 有面板、對話、結親、劇情等疊層開著（開著時不把人趕回大街） */
     private anyOverlayOpen(): boolean {
         const panels = ['LifeCityPeople', 'LifeFindPage', 'LifeWorkSendPage', LIFE_PROFILE_PAGE, 'LifeWorksPanel', 'LifeCityMapPanel', 'LifeSkillPractice', LIFE_LETTERS_PAGE, 'ShopRoster', SHOP_PANEL, SHOP_GAME_PANEL,
-            'GroceryShopPanel', 'CookingShopPanel', 'FigureStory', LIFE_WEEK_PAGE, HORSE_PANEL, STABLE_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL, 'LifeTea'];
+            'GroceryShopPanel', 'CookingShopPanel', 'FigureStory', LIFE_WEEK_PAGE, HORSE_PANEL, STABLE_PANEL, MARKET_SELL_PANEL, LISTING_BOARD_PANEL, ENCOUNTER_PANEL, 'LifeTea', 'ShopEntry', 'LifeStreetEventPanel', HOWTO_CARD_NODE];
         return !!this.marketBoard || !!this.streetGift || !!this.workReward || !!this.marriagePage || !!this.weddingGuest || !!this.streetEncounter?.busy
-            || !!this.social?.isPanelOpen() || panels.some((n) => this.node.getChildByName(n)?.active === true);
+            || this.mindPanelOpen() || !!this.social?.isPanelOpen() || panels.some((n) => this.node.getChildByName(n)?.active === true);
+    }
+
+    /** 返回鈕不離開大街、也不關的進行中流程（不進 anyOverlayOpen，免得改到找人鈕等別處）：節慶小遊戲（中途關會丟掉這局，無現成確認文字故不問）、轉盤選單、名片、劇情演出與跳過確認、確認框 */
+    private backFlowBusy(): boolean {
+        return this.festivalGame.busy || !!this.ring || !!this.ringAct || !!this.ringReply?.isValid || !!this.workActing || !!this.venueCard?.cardShown
+            || !!this.storyZoom || !!this.story?.isPerforming() || this.slotSkipConfirmOpen()
+            || this.node.children.some((c) => c.active && c.name.indexOf('UiPopup:') === 0);
     }
 
     /** 進店：店主說一句（沒有店主的店不說）；同一店主不重複最近 3 句 */
@@ -1962,6 +1972,7 @@ export class LifeProtoScene extends Component {
         if (!week || !a) return;
         const u = unitOf(this.w, this.h);
         this.lifeWeekBadge = theaterBadge(a.view.root, this.tOrZh('ui.life_week.badge', LIFE_WEEK_ZH_TEXT['ui.life_week.badge']), this.bodyH(a) + 27 * u, u, () => {
+            this.pageClosers[LIFE_WEEK_PAGE] = () => this.lifeWeek.close();
             this.lifeWeek.open(this.node, week);
             this.refreshFindButton();
         }, STREET_BADGE_SCALE);
@@ -2440,6 +2451,12 @@ export class LifeProtoScene extends Component {
         return this.opts.visit?.phase === 'searching';
     }
 
+    /** 練習面板的返回：同面板自己的關閉鈕（leave），照常結算 */
+    private registerPractice(panel: LifeSkillPracticePanel): LifeSkillPracticePanel {
+        this.pageClosers['LifeSkillPractice'] = () => panel.close();
+        return panel;
+    }
+
     /** 找人鈕點開的名單：有故事／有戲／有事找你／首訪要找的人排最前並標記 */
     private openCityPeople(): void {
         if (this.node.getChildByName('LifeCityPeople')) return;
@@ -2457,7 +2474,8 @@ export class LifeProtoScene extends Component {
             const hp = this.headPickOf(a.id);
             return { id: a.id, name: this.nameOf(a.id), artId: hp.sourceId ?? this.realIdOfActor(a.id), badge: hp.borrowed ? this.tr('life.rail.child_badge', '子') : undefined, mark };
         });
-        new LifeCityPeopleList(this.node, {
+        this.pageClosers['LifeCityPeople'] = () => cityList?.close();
+        const cityList: LifeCityPeopleList | null = new LifeCityPeopleList(this.node, {
             w: this.w, h: this.h, people,
             title: this.tr('life.find.city.count', '在城 {0} 人').replace('{0}', String(people.length)),
             footer: this.isSearching() ? undefined : { text: this.tr('life.find.city.map', '地圖找人'), onTap: () => this.openFind() },
@@ -2501,7 +2519,8 @@ export class LifeProtoScene extends Component {
         const resolver = new FindPersonResolver(this.registry);
         // 行程只在開頁時算一次；搜尋每打一字都用這一份
         const roster = this.findRoster(true);
-        LifeFindPage.open(this.node, this.w, this.h, {
+        this.pageClosers['LifeFindPage'] = () => findPage?.close();
+        const findPage = LifeFindPage.open(this.node, this.w, this.h, {
             t: this.t,
             search: (q) => resolver.search(roster, q, this.opts.find?.intel() ?? this.cfg.intel, (k) => this.t(k)),
             realIdOf: (id) => this.realIdOfActor(id),
@@ -2648,7 +2667,7 @@ export class LifeProtoScene extends Component {
         const bar = this.streetEncounter?.barRect() ?? null;
         const shop = this.isShopInterior();
         const box = shop ? { ...this.venueEnvelope(), fits: true }
-            : layoutMailEnvelope(this.w, this.h, find, bar ? [...this.findAvoid, bar] : this.findAvoid);
+            : layoutMailEnvelope(this.w, this.h, find, [...this.findAvoid, ...(bar ? [bar] : []), ...this.topRightAvoid()]);
         const show = this.findShown && box.fits && !this.mindPanelOpen() && !this.festivalGame.busy;
         const key = `${box.x}|${box.y}|${box.w}`;
         if (key !== this.mailKey) {
@@ -2720,6 +2739,41 @@ export class LifeProtoScene extends Component {
             || this.slotSkipConfirmOpen() || this.grab.phase !== 'idle' || !!this.grabbedActor || !!this.workReward;
     }
 
+    /** 大街右上返回鈕：有視窗開著就先關最上層（大街、室內都一樣）；沒有才照舊返回 */
+    private onStreetTopBack(): void {
+        if (this.closeTopPage()) return;
+        if (this.practiceSceneId !== STREET_SCENE_ID) { this.enterScene(STREET_SCENE_ID); return; }
+        if (this.anyOverlayOpen() || this.backFlowBusy()) return;
+        this.onExit();
+    }
+
+    /** 關掉最上層的視窗；有關閉函式才算關掉（回傳是否關了一層） */
+    private closeTopPage(): boolean {
+        if (this.closeSpotList) { this.closeSpotList(); return true; }
+        if (closeOpenHowToCards(this.node)) return true;
+        const name = topPageToClose(this.node.children.map((c) => c.name), (n) => this.node.getChildByName(n)?.activeInHierarchy === true, Object.keys(this.pageClosers));
+        if (!name) return false;
+        const close = this.pageClosers[name];
+        delete this.pageClosers[name];
+        if (!close) return false;
+        close();
+        return true;
+    }
+
+    /** 返回鈕以外、信封要避開的右上返回鈕矩形（沒有頂列就不避） */
+    private topRightAvoid(): FindRect[] {
+        const b = this.topBar?.backRect();
+        return b ? [b] : [];
+    }
+
+    /** 找人鈕的層：降到第一個開著的頁面正下方，不蓋在視窗上；沒有視窗就放最上面 */
+    private placeFindLayer(node: Node): void {
+        const kids = this.node.children;
+        const names = kids.map((c) => (c.active ? c.name : ''));
+        const at = findLayerTarget(names, node.getSiblingIndex(), FIND_BUTTON_SHOW_PAGES) ?? kids.length - 1;
+        if (node.getSiblingIndex() !== at) node.setSiblingIndex(at);
+    }
+
     /** 每幀依目前開著的頁面決定找人鈕顯示；顯示時移到最上層（蓋在要放的頁面上） */
     private refreshFindButton(): void {
         const btn = this.findBtn;
@@ -2736,7 +2790,7 @@ export class LifeProtoScene extends Component {
             btn.setVisible(shown);
         }
         if (shown) {
-            btn.toFront();
+            this.placeFindLayer(btn.node);
             this.refreshFindCount();
             const avoid: FindRect[] = [];
             this.openPageNames().forEach((n) => {
@@ -2974,10 +3028,7 @@ export class LifeProtoScene extends Component {
     /** 回大廳鈕與首訪 HUD（只有從大廳進來才有） */
     private buildStreetExtras(): void {
         if (!this.opts.visit) return;
-        this.topBar = new LifeStreetTopBar(this.node, () => {
-            if (this.practiceSceneId === STREET_SCENE_ID) this.onExit();
-            else this.enterScene(STREET_SCENE_ID);
-        });
+        this.topBar = new LifeStreetTopBar(this.node, () => this.onStreetTopBack());
         this.findBtn = LifeFindButton.mount(this.node, this.w, this.h, { t: this.t, onTap: () => this.openCityPeople() });
         this.buildMailEntry();
         this.workBtn = makeBox(this.node, 'LifeWorkButton', new Color(150, 100, 50, 245));
@@ -3652,7 +3703,7 @@ export class LifeProtoScene extends Component {
         const game: PracticeGameId = spots.find((sp) => sp.skillId === skillId)?.game ?? 'timing';
         const generalId = this.pickStandInGeneral()?.id ?? PROTAGONIST_PRACTICE_ID;
         const levelBefore = services().session.lifeSkills.levels(generalId)[skillId] ?? 0;
-        LifeSkillPracticePanel.open(this.node, this.t, (practiced) => this.onPracticeClosed(generalId, skillId, levelBefore, practiced), { generalId, game, skillId, storage: lifeHintStorage() });
+        this.registerPractice(LifeSkillPracticePanel.open(this.node, this.t, (practiced) => this.onPracticeClosed(generalId, skillId, levelBefore, practiced), { generalId, game, skillId, storage: lifeHintStorage() }));
     }
 
     private closeStreetGift(): void {
@@ -3916,7 +3967,7 @@ export class LifeProtoScene extends Component {
         out.push({ x: find.x, y: find.y, w: find.w, h: find.h });
         const bar = this.streetEncounter?.barRect() ?? null;
         if (bar) out.push({ x: bar.x, y: bar.y, w: bar.w, h: bar.h });
-        const box = layoutMailEnvelope(this.w, this.h, find, bar ? [...this.findAvoid, bar] : this.findAvoid);
+        const box = layoutMailEnvelope(this.w, this.h, find, [...this.findAvoid, ...(bar ? [bar] : []), ...this.topRightAvoid()]);
         if (box.fits) out.push({ x: box.x, y: box.y, w: box.w, h: box.h });
         if (this.swipeHintRect) out.push(this.swipeHintRect);
         return out;
@@ -5054,7 +5105,7 @@ export class LifeProtoScene extends Component {
         const d = at?.radial.d ?? 0;
         const avoid: FindRect[] = at ? at.radial.buttons.map((b) => ({ x: b.x - d / 2, y: b.y - d / 2, w: d, h: d })) : [];
         for (const r of [this.festivalGame.entryRect(), this.streetEncounter?.barRect() ?? null]) if (r) avoid.push(r);
-        return venueEnvelopeRect(this.w, this.h, bottom, avoid, skip ? { x: skip.x - this.w / 2, y: skip.y - this.h / 2, w: skip.w, h: skip.h } : null);
+        return venueEnvelopeClearOfBack(this.w, this.h, bottom, avoid, skip ? { x: skip.x - this.w / 2, y: skip.y - this.h / 2, w: skip.w, h: skip.h } : null, this.topBar?.backRect() ?? null);
     }
 
     /** 目前真的站在店裡的人（其餘列在左側頭像欄） */
@@ -5611,7 +5662,7 @@ export class LifeProtoScene extends Component {
         // 沒有武將在場時，提示條說清楚這次是誰在練、經驗記給誰
         if (!present) this.showHintLine(stand ? this.t('life.practice.standIn', stand.name ?? stand.id) : this.t('life.practice.soloHint'));
         const levelBefore = services().session.lifeSkills.levels(generalId)[spot.skillId] ?? 0;
-        LifeSkillPracticePanel.open(this.node, this.t, (practiced) => this.onPracticeClosed(generalId, spot.skillId, levelBefore, practiced), { generalId, game: spot.game, skillId: spot.skillId, storage: lifeHintStorage() });
+        this.registerPractice(LifeSkillPracticePanel.open(this.node, this.t, (practiced) => this.onPracticeClosed(generalId, spot.skillId, levelBefore, practiced), { generalId, game: spot.game, skillId: spot.skillId, storage: lifeHintStorage() }));
     }
 
     /** 場景無人時代練的武將：名冊中第一位「沒死、沒被出征／傳承／學府等占用」的；都不行回 null（交給主角） */
@@ -6191,6 +6242,7 @@ export class LifeProtoScene extends Component {
         const present = this.actors.find((a) => a.arrived && a.sceneId === venueId);
         const generalId = present ? this.realIdOfActor(present.id) : (this.pickStandInGeneral()?.id ?? PROTAGONIST_PRACTICE_ID);
         const find = this.opts.visit ? { t: this.t, onTap: () => this.openFindFromCooking() } : undefined;
+        this.pageClosers['CookingShopPanel'] = () => this.cookingPanel?.close();
         this.cookingPanel = LifeCookingShopPanel.open(this.node, this.w, this.h, cfg, (k, fb) => this.tOrZh(k, fb), (result) => {
             this.cookingPanel = null;
             if (!result) return;
@@ -6309,6 +6361,7 @@ export class LifeProtoScene extends Component {
     private openHorsePanel(): void {
         if (this.node.getChildByName(HORSE_PANEL)) return;
         const root = newUiNode(HORSE_PANEL, this.node);
+        this.pageClosers[HORSE_PANEL] = () => { if (root.isValid) root.destroy(); };
         root.getComponent(UITransform)!.setContentSize(this.w, this.h);
         root.setPosition(-this.w / 2, -this.h / 2, 0); // 場景根節點原點在中心，面板自己以左下為原點
         let tier = 0;
@@ -6470,6 +6523,7 @@ export class LifeProtoScene extends Component {
         const w = this.w;
         const h = this.h;
         const panel = newUiNode(name, this.node);
+        this.pageClosers[name] = () => { if (panel.isValid) panel.destroy(); };
         const scrim = makeBox(panel, 'Scrim', new Color(0, 0, 0, 150));
         placeBox(scrim, -w / 2, -h / 2, w, h);
         scrim.on(Node.EventType.TOUCH_START, () => undefined);
@@ -6616,6 +6670,7 @@ export class LifeProtoScene extends Component {
 
     public update(dt: number): void {
         this.refreshFindButton();
+        this.topBar?.raiseBack();
         this.mailAcc += dt;
         if (this.mailAcc >= 1) { this.mailAcc = 0; this.refreshMailEntry(); }
         this.syncStreetFigures();

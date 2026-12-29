@@ -34,6 +34,9 @@ export interface HowToCardOpts {
     centered?: boolean;
 }
 
+/** 每張說明卡的關閉函式（返回鈕用，同卡片自己的關閉流程） */
+const cardClosers = new WeakMap<Node, () => void>();
+
 /** 每個父節點目前掛著的尺寸監聽；關卡片或重開時拆掉 */
 const resizeDetachers = new WeakMap<Node, () => void>();
 
@@ -73,6 +76,7 @@ function buildHowToCard(parent: Node, w: number, h: number, opts: HowToCardOpts)
         opts.onClose?.();
     };
     onTapButton(dim, close);
+    cardClosers.set(root, close);
     const cw = Math.min(w * 0.86, 760);
     const ch = Math.min(h * 0.7, 520);
     const card = makeBox(root, 'Card', hexToColor('FFF6E0', 250));
@@ -116,4 +120,22 @@ export function makeHowToHelpButton(parent: Node, x: number, y: number, label: s
     lb.string = label;
     fitLabel(lb, size, size);
     return btn;
+}
+
+function findOpenHowTo(node: Node): Node | null {
+    if (node.name === HOWTO_CARD_NODE && node.isValid && node.activeInHierarchy) return node;
+    for (const c of node.children) {
+        const hit = findOpenHowTo(c);
+        if (hit) return hit;
+    }
+    return null;
+}
+
+/** 返回鈕：關掉子樹裡開著的說明卡（走卡片自己的 close，會呼叫 onClose）；沒有就回 false */
+export function closeOpenHowToCards(root: Node): boolean {
+    const card = findOpenHowTo(root);
+    const close = card ? cardClosers.get(card) : undefined;
+    if (!close) return false;
+    close();
+    return true;
 }
