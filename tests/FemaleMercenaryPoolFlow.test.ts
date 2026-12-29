@@ -11,7 +11,7 @@ const HOUR = 60 * 60 * 1000;
 const T0 = 1_000_000_000;
 
 const general = (id: string, gender: string, rarityTier: string) =>
-    ({ id, name: id, gender, rarityTier, str: 50, int: 50, lea: 50, luk: 50 }) as unknown as GeneralConfig;
+    ({ id, name: id, gender, rarityTier, age: 25, str: 50, int: 50, lea: 50, luk: 50 }) as unknown as GeneralConfig;
 
 const GENERALS = [
     general('f1', '女', 'common'), general('f2', '女', 'rare'), general('f3', '女', 'rare'),

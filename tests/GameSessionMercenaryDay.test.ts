@@ -97,11 +97,25 @@ export function createGameSessionMercenaryDaySuite(): TestSuite {
         assert.equals(false, rows[0].canTeach);
     });
 
+    suite.test('未成年不可當傭兵：試用券招募拒收 17 歲與年齡不明的範本，券不扣、名冊不加', async () => {
+        const session = new GameSession(1);
+        const start = session.itemCount(ITEM_TRIAL_TICKET);
+        const base = { id: 'gen-minor', str: 50, int: 40, lea: 30, luk: 20, rarityTier: 'rare' };
+        const minor = await session.hireTrialMercenary('merc-minor', { ...base, age: 17 } as unknown as GeneralConfig);
+        assert.equals(false, minor.ok, '17 歲不可招募');
+        const unknown = await session.hireTrialMercenary('merc-unknown', base as unknown as GeneralConfig);
+        assert.equals(false, unknown.ok, '年齡不明不可招募');
+        assert.equals(start, session.itemCount(ITEM_TRIAL_TICKET), '被拒不扣券');
+        assert.equals(0, session.mercenaries.mercenaries.length, '被拒不入名冊');
+        const adult = await session.hireTrialMercenary('merc-adult', { ...base, age: 18 } as unknown as GeneralConfig);
+        assert.equals(true, adult.ok, '18 歲對照應可招募');
+    });
+
     suite.test('試用券招募：消耗 1 張券、加入 Trial 傭兵並建立薪水紀錄', async () => {
         const session = new GameSession(1);
         const start = session.itemCount(ITEM_TRIAL_TICKET);
         assert.equals(2, start, '新局起始背包有 2 張試用券（PROG-2-1152）');
-        const template = { id: 'gen-9', str: 50, int: 40, lea: 30, luk: 20, rarityTier: 'rare' } as GeneralConfig;
+        const template = { id: 'gen-9', age: 25, str: 50, int: 40, lea: 30, luk: 20, rarityTier: 'rare' } as GeneralConfig;
         const result = await session.hireTrialMercenary('merc-9', template);
         assert.equals(true, result.ok);
         assert.equals(start - 1, session.itemCount(ITEM_TRIAL_TICKET));
@@ -113,7 +127,7 @@ export function createGameSessionMercenaryDaySuite(): TestSuite {
 
     suite.test('試用券招募：無券或 uid 重複時拒絕，且不扣券、不改傭兵包', async () => {
         const session = new GameSession(1);
-        const template = { id: 'gen-9', str: 50, int: 40, lea: 30, luk: 20 } as GeneralConfig;
+        const template = { id: 'gen-9', age: 25, str: 50, int: 40, lea: 30, luk: 20 } as GeneralConfig;
         const start = session.itemCount(ITEM_TRIAL_TICKET);
         for (let i = 0; i < start; i++) await session.hireTrialMercenary(`merc-s${i}`, template);
         const noTicket = await session.hireTrialMercenary('merc-9', template);
@@ -130,7 +144,7 @@ export function createGameSessionMercenaryDaySuite(): TestSuite {
 
     suite.test('暫定一季＝傭兵一日：推進季度會推進傭兵日，期滿未結義者離隊並列在季度結果（PROG-2-1154）', async () => {
         const session = new GameSession(1);
-        const template = { id: 'gen-9', str: 50, int: 40, lea: 30, luk: 20, rarityTier: 'rare' } as GeneralConfig;
+        const template = { id: 'gen-9', age: 25, str: 50, int: 40, lea: 30, luk: 20, rarityTier: 'rare' } as GeneralConfig;
         await session.hireTrialMercenary('merc-9', template);
         const first = await session.advanceSeason();
         assert.equals(1, session.mercenaryDay);

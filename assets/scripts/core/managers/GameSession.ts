@@ -1162,7 +1162,7 @@ function toSortieMember(source: GeneralConfig): SortieMember {
 
 
 /** 試用券招募結果：沿用 TrialTicketResult，另加上 uid 重複的拒絕原因。 */
-export type HireTrialResult = Omit<TrialTicketResult, 'reason'> & { reason?: TrialTicketRejectReason | 'uid-taken' };
+export type HireTrialResult = Omit<TrialTicketResult, 'reason'> & { reason?: TrialTicketRejectReason | 'uid-taken' | 'underage' };
 
 /** 義叔贈禮通知內容（文字由大廳以 i18n 組） */
 export interface OathGiftGivenPayload {
@@ -3964,6 +3964,8 @@ export class GameSession implements AcademyRecordPort {
         if (this._mercenaries.mercenaries.some((m) => m.uid === uid)) {
             return { ok: false, reason: 'uid-taken', wallet };
         }
+        // 未成年不可當傭兵（年齡不明不放行）：在扣券之前擋下
+        if (!isAdultAge(template.age)) return { ok: false, reason: 'underage', wallet };
         const result = useTrialTicket(wallet, uid, statsOfTemplate(template), template.id);
         if (!result.ok || !result.mercenary) {
             return result;
