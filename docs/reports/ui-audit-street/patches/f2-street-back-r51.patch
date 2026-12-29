@@ -1,0 +1,316 @@
+diff --git a/assets/scripts/ui/life/LifeVenueCardLayout.ts b/assets/scripts/ui/life/LifeVenueCardLayout.ts
+index e31899043..413422412 100644
+--- a/assets/scripts/ui/life/LifeVenueCardLayout.ts
++++ b/assets/scripts/ui/life/LifeVenueCardLayout.ts
+@@ -9,2 +9,3 @@ import { rectsOverlap, unitOf, type Rect } from './LifeFindButtonLayout';
+ import { RADIAL_ACTIONS, RADIAL_D_CSS, type RadialLayout } from './LifeRadialMenuModel';
++import type { UiInsets, UiSize } from '../kit/UiKitLogic';
+ 
+@@ -166 +167,50 @@ function leastCovered(r: Rect, faces: readonly Rect[], avoid: readonly Rect[], w
+ }
++
++// ── 大街右上返回鈕：位置、信封避讓、視窗與找人鈕層級（純函式，不依賴 cc）──
++// 返回鈕的算法與 ui/kit/UiBackButton.ts 的 backButtonCenter 相同（常數由守衛測試比對）。
++export const BACK_BUTTON_CSS = 44;
++export const BACK_BUTTON_EDGE_CSS = 8;
++export const BACK_TOP_PORTRAIT_CSS = 6;
++
++/** 右上返回鈕的矩形；cssScale 同 uiPx：v / cssScale */
++export function backButtonBox(host: UiSize, insets: UiInsets, cssScale: number): Rect {
++    const px = (v: number): number => v / Math.max(0.01, cssScale);
++    const landscape = host.width > host.height;
++    const size = px(BACK_BUTTON_CSS);
++    const half = size / 2;
++    const top = px(landscape ? BACK_BUTTON_EDGE_CSS : BACK_TOP_PORTRAIT_CSS);
++    const cx = host.width / 2 - insets.right - px(BACK_BUTTON_EDGE_CSS) - half;
++    const cy = host.height / 2 - insets.top - top - half;
++    return { x: cx - half, y: cy - half, w: size, h: size };
++}
++
++/** 店內信封：表頭最下緣與返回鈕下緣取較低者，信封落在返回鈕正下方；avoid 與返回鈕都避開 */
++export function venueEnvelopeClearOfBack(w: number, h: number, headerBottom: number, avoid: readonly Rect[], skip: Rect | null, back: Rect | null): Rect {
++    const bottom = back ? Math.min(headerBottom, back.y) : headerBottom;
++    return venueEnvelopeRect(w, h, bottom, back ? [...avoid, back] : avoid, skip);
++}
++
++/**
++ * 返回鈕要關的視窗：子節點層序裡最上面、且 isOpen（真的開著、可見）、有關閉函式的那一個。
++ * childNames 只列真的子節點，所以沒有節點的舊登錄不會被選到；沒有就回 null。
++ */
++export function topPageToClose(childNames: readonly string[], isOpen: (name: string) => boolean, closerKeys: readonly string[]): string | null {
++    let top: string | null = null;
++    for (let i = 0; i < childNames.length; i++) {
++        const n = childNames[i];
++        if (closerKeys.indexOf(n) >= 0 && isOpen(n)) top = n;
++    }
++    return top;
++}
++
++/**
++ * 找人鈕該放的子節點索引：第一個開著的頁面（pageNames）正下方。
++ * childNames 裡未開的節點請傳空字串；沒有開著的頁面回 null（照常放最上面）。
++ */
++export function findLayerTarget(childNames: readonly string[], selfIndex: number, pageNames: readonly string[]): number | null {
++    for (let i = 0; i < childNames.length; i++) {
++        if (i === selfIndex) continue;
++        if (pageNames.indexOf(childNames[i]) >= 0) return selfIndex < i ? i - 1 : i;
++    }
++    return null;
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 9e46180f5..a439f2178 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -215,3 +215,3 @@ import { layoutBottomRow, layoutFindButton, unitOf, type Rect as FindRect } from
+ import { layoutMailEnvelope } from '../LifeMailEnvelopeLayout';
+-import { venueCardLeftFor, venueEnvelopeRect, type VenueCardLayout } from '../LifeVenueCardLayout';
++import { findLayerTarget, topPageToClose, venueCardLeftFor, venueEnvelopeClearOfBack, type VenueCardLayout } from '../LifeVenueCardLayout';
+ import { rosterRailLayout } from '../LifeVenueRosterRail';
+@@ -2650,3 +2650,3 @@ export class LifeProtoScene extends Component {
+         const box = shop ? { ...this.venueEnvelope(), fits: true }
+-            : layoutMailEnvelope(this.w, this.h, find, bar ? [...this.findAvoid, bar] : this.findAvoid);
++            : layoutMailEnvelope(this.w, this.h, find, [...this.findAvoid, ...(bar ? [bar] : []), ...this.topRightAvoid()]);
+         const show = this.findShown && box.fits && !this.mindPanelOpen() && !this.festivalGame.busy;
+@@ -2722,2 +2722,36 @@ export class LifeProtoScene extends Component {
+ 
++    /** 大街右上返回鈕：有視窗開著就先關最上層（大街、室內都一樣）；沒有才照舊返回 */
++    private onStreetTopBack(): void {
++        if (this.closeTopPage()) return;
++        if (this.practiceSceneId !== STREET_SCENE_ID) { this.enterScene(STREET_SCENE_ID); return; }
++        if (this.anyOverlayOpen()) return;
++        this.onExit();
++    }
++
++    /** 關掉最上層的視窗；有關閉函式才算關掉（回傳是否關了一層） */
++    private closeTopPage(): boolean {
++        if (this.closeSpotList) { this.closeSpotList(); return true; }
++        const name = topPageToClose(this.node.children.map((c) => c.name), (n) => this.node.getChildByName(n)?.activeInHierarchy === true, Object.keys(this.pageClosers));
++        if (!name) return false;
++        const close = this.pageClosers[name];
++        delete this.pageClosers[name];
++        if (!close) return false;
++        close();
++        return true;
++    }
++
++    /** 返回鈕以外、信封要避開的右上返回鈕矩形（沒有頂列就不避） */
++    private topRightAvoid(): FindRect[] {
++        const b = this.topBar?.backRect();
++        return b ? [b] : [];
++    }
++
++    /** 找人鈕的層：降到第一個開著的頁面正下方，不蓋在視窗上；沒有視窗就放最上面 */
++    private placeFindLayer(node: Node): void {
++        const kids = this.node.children;
++        const names = kids.map((c) => (c.active ? c.name : ''));
++        const at = findLayerTarget(names, node.getSiblingIndex(), FIND_BUTTON_SHOW_PAGES) ?? kids.length - 1;
++        if (node.getSiblingIndex() !== at) node.setSiblingIndex(at);
++    }
++
+     /** 每幀依目前開著的頁面決定找人鈕顯示；顯示時移到最上層（蓋在要放的頁面上） */
+@@ -2738,3 +2772,3 @@ export class LifeProtoScene extends Component {
+         if (shown) {
+-            btn.toFront();
++            this.placeFindLayer(btn.node);
+             this.refreshFindCount();
+@@ -2976,6 +3010,3 @@ export class LifeProtoScene extends Component {
+         if (!this.opts.visit) return;
+-        this.topBar = new LifeStreetTopBar(this.node, () => {
+-            if (this.practiceSceneId === STREET_SCENE_ID) this.onExit();
+-            else this.enterScene(STREET_SCENE_ID);
+-        });
++        this.topBar = new LifeStreetTopBar(this.node, () => this.onStreetTopBack());
+         this.findBtn = LifeFindButton.mount(this.node, this.w, this.h, { t: this.t, onTap: () => this.openCityPeople() });
+@@ -3918,3 +3949,3 @@ export class LifeProtoScene extends Component {
+         if (bar) out.push({ x: bar.x, y: bar.y, w: bar.w, h: bar.h });
+-        const box = layoutMailEnvelope(this.w, this.h, find, bar ? [...this.findAvoid, bar] : this.findAvoid);
++        const box = layoutMailEnvelope(this.w, this.h, find, [...this.findAvoid, ...(bar ? [bar] : []), ...this.topRightAvoid()]);
+         if (box.fits) out.push({ x: box.x, y: box.y, w: box.w, h: box.h });
+@@ -5056,3 +5087,3 @@ export class LifeProtoScene extends Component {
+         for (const r of [this.festivalGame.entryRect(), this.streetEncounter?.barRect() ?? null]) if (r) avoid.push(r);
+-        return venueEnvelopeRect(this.w, this.h, bottom, avoid, skip ? { x: skip.x - this.w / 2, y: skip.y - this.h / 2, w: skip.w, h: skip.h } : null);
++        return venueEnvelopeClearOfBack(this.w, this.h, bottom, avoid, skip ? { x: skip.x - this.w / 2, y: skip.y - this.h / 2, w: skip.w, h: skip.h } : null, this.topBar?.backRect() ?? null);
+     }
+@@ -6618,2 +6649,3 @@ export class LifeProtoScene extends Component {
+         this.refreshFindButton();
++        this.topBar?.raiseBack();
+         this.mailAcc += dt;
+diff --git a/assets/scripts/ui/life/cocos/LifeStreetTopBar.ts b/assets/scripts/ui/life/cocos/LifeStreetTopBar.ts
+index 8f28fdd9b..b8afeff74 100644
+--- a/assets/scripts/ui/life/cocos/LifeStreetTopBar.ts
++++ b/assets/scripts/ui/life/cocos/LifeStreetTopBar.ts
+@@ -12,2 +12,5 @@ import { makeBox, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+ import { streetTopBarH, topBarTextColumns } from '../LifePortraitLayout';
++import { backButtonBox } from '../LifeVenueCardLayout';
++import type { Rect } from '../LifeFindButtonLayout';
++import { currentScreenCssScale } from '../../core/ReadableText';
+ 
+@@ -22,2 +25,4 @@ export class LifeStreetTopBar {
+     private readonly root: Node;
++    /** 返回鈕單獨一層（與頂列同尺寸），可以提到最上面，蓋過開著的頁面與信封 */
++    private readonly backHost: Node;
+     private readonly bg: Node;
+@@ -31,2 +36,3 @@ export class LifeStreetTopBar {
+         this.root = newUiNode('LifeStreetTopBar', parent);
++        this.backHost = newUiNode('LifeStreetTopBarBack', parent);
+         this.bg = makeBox(this.root, 'Bg', new Color(248, 250, 248, 245));
+@@ -48,6 +54,7 @@ export class LifeStreetTopBar {
+         (this.root.getComponent(UITransform) ?? this.root.addComponent(UITransform)).setContentSize(w, h);
++        (this.backHost.getComponent(UITransform) ?? this.backHost.addComponent(UITransform)).setContentSize(w, h);
+         this.backBtn?.destroy();
+-        this.backBtn = mountBackButton(this.root, this.onBack);
+-        const size = uiHostSize(this.root);
+-        const backLeft = backButtonCenter(size, uiHostInsets(this.root)).x - uiPx(BACK_BUTTON_CSS) / 2;
++        this.backBtn = mountBackButton(this.backHost, this.onBack);
++        const size = uiHostSize(this.backHost);
++        const backLeft = backButtonCenter(size, uiHostInsets(this.backHost)).x - uiPx(BACK_BUTTON_CSS) / 2;
+         // 金錢左移到返回鈕左邊，地名靠左
+@@ -65,2 +72,16 @@ export class LifeStreetTopBar {
+         this.root.active = on;
++        this.backHost.active = on;
++    }
++
++    /** 返回鈕的矩形（畫布座標，中心為原點）；信封、頁面避讓用 */
++    public backRect(): Rect {
++        return backButtonBox(uiHostSize(this.backHost), uiHostInsets(this.backHost), currentScreenCssScale());
++    }
++
++    /** 每幀呼叫：返回鈕永遠在同層最上面（開著的頁面、信箱都在它下面） */
++    public raiseBack(): void {
++        const p = this.backHost.parent;
++        if (!p || !this.backHost.isValid) return;
++        const last = p.children.length - 1;
++        if (this.backHost.getSiblingIndex() !== last) this.backHost.setSiblingIndex(last);
+     }
+diff --git a/tests/LifeStreetTopBarFit.test.ts b/tests/LifeStreetTopBarFit.test.ts
+index 319121aac..ead99d921 100644
+--- a/tests/LifeStreetTopBarFit.test.ts
++++ b/tests/LifeStreetTopBarFit.test.ts
+@@ -75,3 +75,3 @@ export function createLifeStreetTopBarFitSuite(): TestSuite {
+         const src = fs.readFileSync(path.join(ROOT, TOPBAR), 'utf8');
+-        assert.isTrue(src.indexOf('mountBackButton(this.root, this.onBack)') >= 0, '共用返回鈕');
++        assert.isTrue(src.indexOf('mountBackButton(this.backHost, this.onBack)') >= 0, '共用返回鈕');
+         assert.isTrue(src.indexOf('moneyRight - col.moneyW') >= 0, '金錢左移');
+diff --git a/tests/LifeTopRightLayout.test.ts b/tests/LifeTopRightLayout.test.ts
+new file mode 100644
+index 000000000..91814b4ec
+--- /dev/null
++++ b/tests/LifeTopRightLayout.test.ts
+@@ -0,0 +1,117 @@
++/**
++ * LifeTopRightLayout.test.ts — 大街右上「返回」鈕：信箱不壓返回、返回在最上層、開著的視窗按返回先關最上層
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { backButtonBox, findLayerTarget, topPageToClose, venueEnvelopeClearOfBack, venueEnvelopeRect } from '../assets/scripts/ui/life/LifeVenueCardLayout';
++import { layoutFindButton, rectsOverlap, type Rect } from '../assets/scripts/ui/life/LifeFindButtonLayout';
++import { layoutMailEnvelope } from '../assets/scripts/ui/life/LifeMailEnvelopeLayout';
++
++const ROOT = path.resolve(__dirname, '..');
++const read = (rel: string): string => fs.readFileSync(path.join(ROOT, rel), 'utf8');
++
++const SIZES = [
++    { w: 1280, h: 720 },
++    { w: 390, h: 844 },
++    { w: 820, h: 1180 },
++];
++const INSETS = [
++    { left: 0, right: 0, top: 0, bottom: 0 },
++    { left: 0, right: 0, top: 47, bottom: 34 },   // 直式瀏海＋底部安全區
++    { left: 44, right: 44, top: 0, bottom: 21 },  // 橫式左右缺口
++];
++const SCALES = [1, 2];
++
++function inside(r: Rect, w: number, h: number): boolean {
++    return r.x >= -w / 2 && r.y >= -h / 2 && r.x + r.w <= w / 2 && r.y + r.h <= h / 2;
++}
++
++export function createLifeTopRightLayoutSuite(): TestSuite {
++    const suite = new TestSuite('LifeTopRightLayout（大街右上返回鈕）');
++
++    suite.test('返回鈕常數與 UiBackButton 一致（守衛：兩邊不走樣）', () => {
++        const src = read('assets/scripts/ui/kit/UiBackButton.ts');
++        const num = (name: string): number => {
++            const m = src.match(new RegExp(`const ${name} = (\\d+);`));
++            assert.isTrue(!!m, `找不到 ${name}`);
++            return Number(m![1]);
++        };
++        assert.isTrue(num('BACK_BUTTON_CSS') === 44, 'BACK_BUTTON_CSS');
++        assert.isTrue(num('BACK_BUTTON_EDGE_CSS') === 8, 'BACK_BUTTON_EDGE_CSS');
++        assert.isTrue(num('BACK_TOP_PORTRAIT_CSS') === 6, 'BACK_TOP_PORTRAIT_CSS');
++    });
++
++    suite.test('返回鈕在右上角、整顆在畫面內（三種尺寸×安全區×縮放）', () => {
++        for (const s of SIZES) for (const ins of INSETS) for (const k of SCALES) {
++            const b = backButtonBox({ width: s.w, height: s.h }, ins, k);
++            assert.isTrue(inside(b, s.w, s.h), `${s.w}x${s.h} 出界`);
++            assert.isTrue(b.x + b.w > s.w / 2 - s.w * 0.2, `${s.w}x${s.h} 沒靠右`);
++            assert.isTrue(b.y + b.h > s.h / 2 - s.h * 0.2, `${s.w}x${s.h} 沒靠上`);
++        }
++    });
++
++    suite.test('舊算法會壓到返回（場景還原：表頭最下緣在返回鈕中段）', () => {
++        let hit = 0;
++        for (const s of SIZES) for (const ins of INSETS) {
++            const b = backButtonBox({ width: s.w, height: s.h }, ins, 1);
++            const old = venueEnvelopeRect(s.w, s.h, b.y + b.h * 0.5, [], null);
++            if (rectsOverlap(old, b)) hit++;
++        }
++        assert.isTrue(hit > 0, '測試情境應能重現舊的重疊');
++    });
++
++    suite.test('店內信封：任何表頭高度都不壓返回鈕（三種尺寸×安全區×縮放）', () => {
++        for (const s of SIZES) for (const ins of INSETS) for (const k of SCALES) {
++            const b = backButtonBox({ width: s.w, height: s.h }, ins, k);
++            for (const f of [0.1, 0.25, 0.5, 0.9]) {
++                for (const skip of [null, { x: b.x - b.w, y: b.y - b.h * 0.5, w: b.w, h: b.h }] as (Rect | null)[]) {
++                    const env = venueEnvelopeClearOfBack(s.w, s.h, b.y + b.h * f, [], skip, b);
++                    assert.isTrue(!rectsOverlap(env, b), `${s.w}x${s.h} f=${f} 信封壓到返回`);
++                    assert.isTrue(inside(env, s.w, s.h), `${s.w}x${s.h} f=${f} 信封出界`);
++                }
++            }
++        }
++    });
++
++    suite.test('街上信箱：避開返回鈕後不壓返回（放得下時）', () => {
++        for (const s of SIZES) for (const ins of INSETS) {
++            const b = backButtonBox({ width: s.w, height: s.h }, ins, 1);
++            const find = layoutFindButton(s.w, s.h, []);
++            const box = layoutMailEnvelope(s.w, s.h, find, [b]);
++            if (box.fits) assert.isTrue(!rectsOverlap(box, b), `${s.w}x${s.h} 信箱壓到返回`);
++        }
++    });
++
++    suite.test('返回鈕先關最上層視窗（依子節點層序取最上面開著的）', () => {
++        const kids = ['Scene', 'GroceryShopPanel', 'Find', 'LifeListingBoard'];
++        const keys = ['GroceryShopPanel', 'LifeListingBoard'];
++        assert.isTrue(topPageToClose(kids, () => true, keys) === 'LifeListingBoard', '應先關最上面的市集看板');
++        assert.isTrue(topPageToClose(kids, (n) => n !== 'LifeListingBoard', keys) === 'GroceryShopPanel', '看板關了就關雜貨鋪');
++        assert.isTrue(topPageToClose(['Scene'], () => true, []) === null, '沒有視窗回 null');
++        assert.isTrue(topPageToClose(['Scene', 'Find'], () => true, ['GroceryShopPanel']) === null, '舊登錄沒有節點就略過，不關');
++        assert.isTrue(topPageToClose(['Scene', 'GroceryShopPanel'], () => false, ['GroceryShopPanel']) === null, '節點在但沒開著就略過');
++    });
++
++    suite.test('找人鈕層級：開著的頁面之下；沒有頁面就照常放最上面', () => {
++        const pages = ['GroceryShopPanel', 'LifeListingBoard'];
++        assert.isTrue(findLayerTarget(['Find', 'A', 'LifeListingBoard'], 0, pages) === 1, '找人在前、頁面在後');
++        assert.isTrue(findLayerTarget(['A', 'LifeListingBoard', 'Find'], 2, pages) === 1, '找人在上：降到頁面正下方');
++        assert.isTrue(findLayerTarget(['LifeListingBoard', 'Find'], 1, pages) === 0, '找人在頁面之上：降到頁面正下方');
++        assert.isTrue(findLayerTarget(['Find', '', 'LifeListingBoard'], 0, pages) === 1, '未開的頁面（空名）不算');
++        assert.isTrue(findLayerTarget(['Find', 'A'], 0, pages) === null, '沒有頁面回 null');
++    });
++
++    suite.test('場景接線：返回鈕層、信封避讓、找人鈕不 toFront 壓頁面', () => {
++        const scene = read('assets/scripts/ui/life/cocos/LifeProtoScene.ts');
++        const top = read('assets/scripts/ui/life/cocos/LifeStreetTopBar.ts');
++        assert.isTrue(scene.indexOf('venueEnvelopeClearOfBack(') >= 0, '店內信封沒走避讓返回的算法');
++        assert.isTrue(scene.indexOf('onStreetTopBack') >= 0, '返回沒接到先關視窗');
++        assert.isTrue(scene.indexOf('closeTopPage(') >= 0, '沒有關最上層頁面');
++        assert.isTrue(scene.indexOf('raiseBack()') >= 0, '返回沒每幀提到最上層');
++        assert.isTrue(scene.indexOf('btn.toFront();') < 0, '找人鈕仍無條件 toFront');
++        assert.isTrue(top.indexOf('raiseBack()') >= 0 && top.indexOf('backRect()') >= 0, '頂列缺 raiseBack／backRect');
++    });
++
++    return suite;
++}
