@@ -133,6 +133,15 @@ export class BattleSupportRowComposite extends Component {
     // ── 對外 ──────────────────────────────────────────────────────────────
 
     /** 設定四槽內容（只傳有變的角色即可，沒傳的維持原值） */
+    /** 行動演出藏起還原後：每格冷卻環的呼吸透明度停在半途的，重設為 255 再整排重畫 */
+    public settleAfterVeil(): void {
+        for (const s of this._slots) {
+            Tween.stopAllByTarget(s.ringOpacity);
+            s.ringOpacity.opacity = 255;
+        }
+        this._refreshViews();
+    }
+
     public setSlots(inputs: Partial<Record<SupportRole, SupportSlotInput>>): void {
         this._inputs = { ...this._inputs, ...inputs };
         this._refreshViews();

@@ -148,6 +148,11 @@ export class DeployComposite extends CompositePanel implements IDeployRuntimeLik
     this.refreshResources();
   }
 
+  /** 行動演出藏起還原後：資源條的滾動數字停在中途時直接跳到目標值 */
+  public settleAfterVeil(): void {
+    this.resourceBar?.settle();
+  }
+
   /** 常駐資源列重畫：軍勢（出征帳本）與糧草的目前值／總量；沒有出征帳本只顯示糧草（doc_spec_1341 §3.2） */
   public refreshResources(): void {
     const host = this.node.parent;

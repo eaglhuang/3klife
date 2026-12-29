@@ -494,6 +494,11 @@ export class ActionCommandComposite extends CompositePanel {
         return halo;
     }
 
+    /** 行動演出藏起還原後：依目前 SP／可用狀態重畫奧義鈕、光環與灰階（脈衝是循環動畫，不需停） */
+    public settleAfterVeil(): void {
+        this._refreshUltimateState();
+    }
+
     private _setReadyPulse(on: boolean): void {
         this._readyWanted = on;
         if (on) {

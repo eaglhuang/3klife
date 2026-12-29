@@ -36,6 +36,7 @@ import { drawBattleStatusPanel, type BattleStatusView } from './BattlePhoneStatu
 import type { BattleStatusGoal } from '../../core/systems/BattleStatusModel';
 import { StrategistHudComposite } from './StrategistHudComposite';
 import { UnitInfoComposite } from './UnitInfoComposite';
+import { isBattleActionVeiled } from '../../battle/views/BattleActionVeilPolicy';
 
 const { ccclass } = _decorator;
 
@@ -282,7 +283,8 @@ export class BattlePhoneHud extends Component {
             () => this._toggle('menu'), battleTr('battle.phone.menu', '選單'));
         const officer = this._officerBtn = this._node('Officer', base, frame, buttons.officer!);
         officer.addComponent(Button).transition = Button.Transition.NONE;
-        officer.on(Button.EventType.CLICK, () => this._later(() => { if (this._officers().length > 0) this._toggle('officer'); }), this);
+        // 行動演出中（回合推進或動畫在播）不開將領面板（issue 5456）
+        officer.on(Button.EventType.CLICK, () => this._later(() => { if (this._officers().length > 0 && !isBattleActionVeiled()) this._toggle('officer'); }), this);
 
         if (buttons.home) {
             this._homeBtn = this._button('Home', base, frame, buttons.home, { variant: 'secondary', captionKey: 'battle.phone.home' },
@@ -404,7 +406,7 @@ export class BattlePhoneHud extends Component {
         else if (this._limitTurn !== turn) this._limitLeftSec = TIME_LIMIT_OPEN_SEC;
         this._limitTurn = turn;
         // 奧義演出藏起介面、說明卡或面板開著：先不展開，等看得到再開始倒數
-        const covered = this._panel !== 'none' || (base.getComponent(UIOpacity)?.opacity ?? 255) < 255 || this._find(UnitInfoComposite)?.isVisible === true
+        const covered = this._panel !== 'none' || isBattleActionVeiled() || (base.getComponent(UIOpacity)?.opacity ?? 255) < 255 || this._find(UnitInfoComposite)?.isVisible === true
             || (frame.layout.orientation === 'landscape' && isGuideCardOpen());
         const open = !!limit && this._limitLeftSec > 0 && !covered;
         const old = base.getChildByName('TimeLimit');
@@ -648,6 +650,12 @@ export class BattlePhoneHud extends Component {
 
     private _officers(): SupportSlotView[] {
         return (this._find(BattleSupportRowComposite)?.views ?? []).filter((v) => v.state !== 'empty' && !!v.generalId);
+    }
+
+    /** 行動演出藏起還原後：覆蓋層顯示依 _panel 重算（與 _openPanel 同規則：戰報不走覆蓋層） */
+    public settleAfterVeil(): void {
+        const overlay = this._overlay;
+        if (overlay?.isValid) overlay.active = this._panel !== 'none' && this._panel !== 'log';
     }
 
     private _toggle(id: PanelId): void { this._openPanel(this._panel === id ? 'none' : id); }

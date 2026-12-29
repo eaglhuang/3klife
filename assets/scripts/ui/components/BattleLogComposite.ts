@@ -427,7 +427,17 @@ export class BattleLogComposite extends CompositePanel {
     /** 內文字級（設計單位） */
     public get logFontSize(): number { return this.logLabel?.fontSize || 24; }
 
+    /** 行動演出藏起還原後：停掉收合淡入淡出的半途動畫、依目前收合狀態設終值，並重排戰報 */
+    public settleAfterVeil(): void {
+        const panel = this._logPanelNode;
+        const op = panel?.isValid ? panel.getComponent(UIOpacity) : null;
+        if (op?.isValid) Tween.stopAllByTarget(op);
+        this._applyCollapsedState(this._collapsed, false);
+        this._applyLogExpanded();
+    }
+
     /** 手機版：由選單開關戰報（重複設同一個值不會動） */
+
     public setLogOpen(open: boolean): void {
         if (this._collapsed === !open) return;
         this._collapsed = !open;

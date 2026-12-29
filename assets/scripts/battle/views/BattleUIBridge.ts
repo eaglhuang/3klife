@@ -81,7 +81,7 @@ import { factorAwakeningLines } from '../../core/systems/FactorAwakening';
 import { UCUFLogger, LogCategory } from "../../core/utils/UCUFLogger";
 import { awaitWithTimeout } from "../../core/utils/AwaitGuard";
 import type { TeachingSpiritInput } from '../../core/systems/TeachingSpiritTalisman';
-import { BlockInputEvents, Button, Color, Component, EventKeyboard, EventMouse, EventTouch, Input, KeyCode, Node, UITransform, input, view } from 'cc';
+import { BlockInputEvents, Button, Color, Component, EventKeyboard, EventMouse, EventTouch, Input, KeyCode, Node, Tween, UITransform, input, view } from 'cc';
 import { isBoardPanning } from '../shared/BattleBoardFocus';
 import { decideTileBuffTap, isEmptyTerrainTap, pointInRect, TILE_BUFF_TAP_SLOP_PX, watchUiTaps } from './TileBuffInfoCard';
 import { deployCellHint } from '../shared/DeployCellHint';
@@ -119,7 +119,9 @@ import { GeneralUnit } from '../../core/models/GeneralUnit';
 import { BattleController } from '../controllers/BattleController';
 import { UltLandingFx } from './UltLandingFx';
 import { focusBoardCell } from '../shared/BattleBoardFocus';
-import { BattleHudVeil } from './BattleHudVeil';
+import { ActionVeilDriver, runVeilOwnerSettles } from './BattleActionVeilPolicy';
+import { BattleActiveVeil } from './BattleActionVeil';
+import { BattleActionVeilSync } from './BattleActionVeilSync';
 import { playTurnBannerOn } from './TurnBannerPresenter';
 import { BATTLE_RESULT_BEAT, FINAL_BLOW_WAIT, battleResultBannerOf, shouldHoldBeforeResult, shouldPlayOutFinalBlow, type BannerTranslate } from '../shared/BattleResultBeat';
 import type { BattleResult } from '../BattleTypes';
@@ -390,6 +392,16 @@ export function quickViewSpeedFor(_unit: { readonly luk: number }): number | und
 }
 
 
+/** 行動演出還原後要被呼叫的擁有者方法（結構型別；實體是 ui/components 的 component） */
+interface VeilSettleOwner {
+  settleAfterVeil?(): void;
+  syncActionCommandVisibility?(): void;
+}
+interface TallyOwner {
+  getCards(): unknown[];
+  setCards(cards: unknown[]): void;
+}
+
 export class BattleUIBridge {
   private duelCapture: {
     hits: Array<{ faction: Faction; hp: number; damage?: number; attackerId?: string | null; isCrit?: boolean; wasDodged?: boolean }>;
@@ -480,7 +492,15 @@ export class BattleUIBridge {
   /** 奧義漫畫分鏡 cut-in（Issue #2139）：一場戰鬥一個，「第二次施放走重播」以單場為界 */
   private readonly ultCutin = new UltCutinDirector();
   private readonly ultLanding = new UltLandingFx();
-  private readonly hudVeil = new BattleHudVeil();
+  /** 行動演出（推進中或動畫佇列在播）藏操作介面；兩者都結束才還原（issue 5456） */
+  private readonly actionVeilTarget = new BattleActiveVeil();
+  private readonly actionVeil = new ActionVeilDriver<Node>({
+    hide: (canvas) => this.actionVeilTarget.hide(canvas),
+    show: () => this.restoreActionVeil(),
+  });
+  private _actionVeilSync: BattleActionVeilSync | null = null;
+  /** 首戰教學卡是否開著（開著就不藏，教學要能點） */
+  private _tutorialCardOpen = false;
   /** 敵方奧義施放前的預告圈（戰場 UX 第 3 項）：一場一個，重用節點 */
   private readonly enemyUltTelegraph = new EnemyUltTelegraphFx();
   /** 一招打到多個目標時，同一聲只播一次（PROG-2-9435） */
@@ -751,7 +771,7 @@ export class BattleUIBridge {
     this.enemyUltTelegraph.stop();
     this.skillBanner.destroy();
     this.ultLanding.destroy();
-    this.hudVeil.show(0);
+    this.resetActionVeil();
     this.ultCutin.prefetch(this.ctx.pg?.id);
     this.ultCutin.prefetch(this.ctx.eg?.id);
     const svc = services();
@@ -968,7 +988,7 @@ export class BattleUIBridge {
     // 招式名橫幅：解掉全域仲裁器訂閱並釋放層，不等下一場才收（destroy 冪等）
     this.skillBanner.destroy();
     this.ultLanding.destroy();
-    this.hudVeil.show(0);
+    this.disposeActionVeil();
     this._deputyCastOpen = false;
     this.onBoardPlacement = null;
     // PROG-2-10760：DOT 節流窗每場戰鬥重置（subscribeEvents 一開場也會先走這裡）
@@ -1882,7 +1902,6 @@ export class BattleUIBridge {
           const frozen = frozenUnitIds(unitIds, generalId ?? '', 'ultimate');
           if (frozen.length > 0) this.ctx.unitRenderer?.setUltFreezeIds(frozen);
           try {
-            this.hudVeil.hide(parent);
             this.ctx.unitRenderer?.clearCastWords?.();
             // 直拿鏡頭趁特寫壓暗時先移到落點那一側；橫拿沒掛鏡頭，不受影響
             const landing = this._ultLandingSide(data.faction, skillId);
@@ -1893,7 +1912,6 @@ export class BattleUIBridge {
           } finally {
             // 連放時後面還排著特寫就不放旗標：放掉的話回合流程會在下一張特寫播放中往下推進
             this.ctx.isUltCutinActive = this.ctx.combatVisualQueue.some((t) => t.label.startsWith('ult-cutin:'));
-            this.hudVeil.show();
             if (frozen.length > 0) this.ctx.unitRenderer?.setUltFreezeIds([]);
           }
           // cut-in 結束的第一幀：出手頓幀＋全場微震＋白閃，頓完才放傷害飄字（只延後畫面演出，不影響結算）
@@ -3728,6 +3746,7 @@ export class BattleUIBridge {
   }
 
   private _onTutorialCardOpen(open: boolean): void {
+    this._tutorialCardOpen = !!open;
     const step = stepLaneBannerQueue(this._laneBannerQueue, { type: 'card', open });
     this._laneBannerQueue = step.state;
     if (step.show) this.ctx.deployRuntime?.showToast(step.show.text, step.show.duration);
@@ -3793,9 +3812,80 @@ export class BattleUIBridge {
       if (castBatchId != null) this._castBatchMark = { batchId: castBatchId, markTaskId: task.id };
     } else c.combatVisualQueue.push(task);
     UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] enqueue id=${task.id} label=${label} queue=${c.combatVisualQueue.length}`);
+    this.syncActionVeil();
     if (c.isDrainingCombatVisual) return;
     c.isDrainingCombatVisual = true;
     void this._drainCombatVisualQueue();
+  }
+
+  // ── 行動演出藏操作介面（issue 5456）──────────────────────
+
+  /**
+   * 還原：先寫回攔過的節點，再請擁有者依目前狀態重畫（停掉半途的 tween、設終值）。
+   * 擁有者以節點名找 component（與 BattleUIInitializer 同法，不 import ui/components，
+   * 免得測試型別檢查把那批 UI 檔拉進來）；找不到就略過。
+   */
+  private restoreActionVeil(): void {
+    this.actionVeilTarget.show();
+    const hud = this.ctx.hud?.node;
+    const canvas = hud?.isValid ? hud.parent : null;
+    if (!canvas?.isValid) return;
+    const owner = <T>(name: string, component: string): T | null => (canvas.getChildByName(name)?.getComponent(component) as unknown as T | null) ?? null;
+    runVeilOwnerSettles([
+      () => owner<VeilSettleOwner>('BattleLogPanel', 'BattleLogComposite')?.settleAfterVeil?.(),
+      () => owner<VeilSettleOwner>('ActionCommandPanel', 'ActionCommandComposite')?.settleAfterVeil?.(),
+      () => owner<VeilSettleOwner>('BattleScenePanel', 'BattleScenePanel')?.syncActionCommandVisibility?.(),
+      () => owner<VeilSettleOwner>('DeployPanelHost', 'DeployComposite')?.settleAfterVeil?.(),
+      () => owner<VeilSettleOwner>('SupportRow', 'BattleSupportRowComposite')?.settleAfterVeil?.(),
+      () => owner<VeilSettleOwner>('UnitInfoPanel', 'UnitInfoComposite')?.settleAfterVeil?.(),
+      () => owner<VeilSettleOwner>('TigerTallyDetailPanel', 'TigerTallyDetailComposite')?.settleAfterVeil?.(),
+      () => (canvas.getComponent('BattlePhoneHud') as unknown as VeilSettleOwner | null)?.settleAfterVeil?.(),
+      () => {
+        // 虎符列：只從外部呼叫既有方法（getCards／setCards 會整排重畫）；停掉旗標搖動的根節點縮放
+        const tallyNode = canvas.getChildByName('TigerTallyPanel');
+        const tally = owner<TallyOwner>('TigerTallyPanel', 'TigerTallyComposite');
+        if (!tallyNode || !tally) return;
+        const root = tallyNode.children[0] ?? tallyNode;
+        Tween.stopAllByTarget(root);
+        root.setScale(1, 1, 1);
+        tally.setCards(tally.getCards());
+      },
+    ]);
+  }
+
+  /** 依旗標藏或還原（推進中或動畫佇列在播就藏；單挑邀請、教學、結算不藏）。每幀由遮罩呼叫，也可手動呼叫 */
+  public syncActionVeil(): void {
+    this._ensureActionVeilGate();
+    const c = this.ctx;
+    const hud = c.hud?.node;
+    const canvas = hud?.isValid ? (hud.parent?.isValid ? hud.parent : null) : null;
+    this.actionVeil.sync(canvas, {
+      advancing: !!c.isAdvancingTurn,
+      draining: !!c.isDrainingCombatVisual || c.combatVisualQueue.length > 0,
+      duelInvitePending: !!c.isDuelPanelActive && !this.duelStage,
+      tutorialOpen: this._tutorialCardOpen,
+      battleEnded: !!c.ctrl?.state?.battleEndAnnounced,
+    });
+  }
+
+  private _ensureActionVeilGate(): void {
+    if (this._actionVeilSync?.node?.isValid) return;
+    const hud = this.ctx.hud?.node;
+    const canvas = hud?.isValid ? hud.parent : null;
+    if (!canvas?.isValid) return;
+    this._actionVeilSync = BattleActionVeilSync.attach(canvas);
+    this._actionVeilSync.onFrame = () => this.syncActionVeil();
+  }
+
+  /** 立刻還原（重打、離場）：不淡、不擋 */
+  private resetActionVeil(): void {
+    this.actionVeil.reset();
+  }
+
+  private disposeActionVeil(): void {
+    this.resetActionVeil();
+    this._actionVeilSync?.release();
+    this._actionVeilSync = null;
   }
 
   private async _drainCombatVisualQueue(): Promise<void> {
@@ -3806,18 +3896,22 @@ export class BattleUIBridge {
     await awaitWithTimeout(c.unitRenderer?.waitForMovementIdle?.(BATTLE_VISUAL_TIMING.movementIdleMaxWaitMs) ?? Promise.resolve(),
       BATTLE_VISUAL_TIMING.movementIdleMaxWaitMs + 1000, undefined, { label: 'combat-visual:movement-idle' });
 
-    while (c.combatVisualQueue.length > 0) {
-      const task = c.combatVisualQueue.shift();
-      if (!task) {
-        break;
+    try {
+      while (c.combatVisualQueue.length > 0) {
+        const task = c.combatVisualQueue.shift();
+        if (!task) {
+          break;
+        }
+
+        UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] action-start id=${task.id} label=${task.label}`);
+        await this._runCombatVisualTask(task);
+        UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] action-end id=${task.id} label=${task.label} remaining=${c.combatVisualQueue.length}`);
       }
-
-      UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] action-start id=${task.id} label=${task.label}`);
-      await this._runCombatVisualTask(task);
-      UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] action-end id=${task.id} label=${task.label} remaining=${c.combatVisualQueue.length}`);
+    } finally {
+      // 任一演出丟錯也要放掉佇列旗標，行動遮罩才會還原（issue 5456）
+      c.isDrainingCombatVisual = false;
+      this.syncActionVeil();
     }
-
-    c.isDrainingCombatVisual = false;
     c.unitRenderer?.releaseNameplateFade?.(); // 保底：任何一個演出沒成對結束，名牌也會淡回
     // 佇列已清空：不會再有排隊中的奧義 cut-in。任務逾時被略過時它的 finally 可能沒跑，旗標在這裡保底放掉。
     c.isUltCutinActive = false;

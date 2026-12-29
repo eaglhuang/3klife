@@ -72,6 +72,8 @@ export class BattleScenePanel extends Component {
     tigerTallyDetailComposite: TigerTallyDetailComposite | null = null;
     battleLogComposite: BattleLogComposite | null = null;
     actionCommandComposite: ActionCommandComposite | null = null;
+    /** 最近一次 TurnPhaseChanged 是否為玩家部署階段；null＝還沒收過階段事件 */
+    private _playerDeployPhase: boolean | null = null;
 
     // ── 私有狀態 ─────────────────────────────────────────────
     private readonly _unsubs: (() => void)[] = [];
@@ -579,6 +581,12 @@ export class BattleScenePanel extends Component {
         }
     }
 
+    /** 行動指令面板的顯示值＝目前是否玩家部署階段；行動演出還原後由 BattleUIBridge 呼叫重設（issue 5456） */
+    public syncActionCommandVisibility(): void {
+        const actionCmd = this.actionCommandComposite;
+        if (actionCmd && this._playerDeployPhase !== null) actionCmd.node.active = this._playerDeployPhase;
+    }
+
     /**
      * TurnPhaseChanged handler：
      *   - PlayerDeploy 階段：ActionCommand 互動啟用
@@ -592,10 +600,8 @@ export class BattleScenePanel extends Component {
         // → ActionCommandPanel 在每次 TurnPhaseChanged 後都被強制隱藏
         const isPlayerTurn = data.phase === TurnPhase.PlayerDeploy;
 
-        const actionCmd = this.actionCommandComposite;
-        if (actionCmd) {
-            actionCmd.node.active = isPlayerTurn;
-        }
+        this._playerDeployPhase = isPlayerTurn;
+        this.syncActionCommandVisibility();
 
         // 日誌補充：標示回合切換
         const phaseKey = isPlayerTurn ? 'battle.log.phase_player' : 'battle.log.phase_waiting';

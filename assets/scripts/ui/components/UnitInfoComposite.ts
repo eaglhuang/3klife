@@ -167,6 +167,11 @@ export class UnitInfoComposite extends CompositePanel {
     /** 面板是否目前可見 */
     public get isVisible(): boolean { return this._visible; }
 
+    /** 行動演出藏起還原後：節點顯示依自身 _visible 重算（行動中關掉的不重現） */
+    public settleAfterVeil(): void {
+        this.node.active = this._visible;
+    }
+
     /** 面板目前是否正在顯示這張卡 */
     public isShowing(data: TallyCardData): boolean {
         return this._visible && this._shownKey === unitInfoKey(data);

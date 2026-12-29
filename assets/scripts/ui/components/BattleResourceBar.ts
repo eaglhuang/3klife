@@ -251,7 +251,18 @@ export class BattleResourceBar extends Component {
         this.redrawBars();
     }
 
+    /** 藏起還原後：數字直接跳到目標值（停在滾動中途的數字不留著），並重畫 */
+    public settle(): void {
+        for (const s of this.sections) {
+            s.shown = s.target;
+            s.value.string = fmt(s.target);
+        }
+        this.layout();
+        this.redrawBars();
+    }
+
     /** 選中兵牌時標出派出後剩餘；null 取消 */
+
     public setPreview(cost: { troopCost: number; foodCost: number } | null): void {
         this.previewCost = cost;
         this.redrawBars();

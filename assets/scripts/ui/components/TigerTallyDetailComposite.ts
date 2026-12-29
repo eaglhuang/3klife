@@ -93,6 +93,11 @@ export class TigerTallyDetailComposite extends CompositePanel {
 
     public get isVisible(): boolean { return this._visible; }
 
+    /** 行動演出藏起還原後：節點顯示依自身狀態重算（直向面板開著時本節點不顯示） */
+    public settleAfterVeil(): void {
+        this.node.active = this._visible && this._portrait == null;
+    }
+
     protected override _onAfterBuildReady(binder: UITemplateBinder): void {
         this._binder = binder;
         this._typeIcon = binder.getSprite('TypeIcon');
