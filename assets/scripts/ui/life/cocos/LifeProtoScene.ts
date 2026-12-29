@@ -137,7 +137,7 @@ import { buildLineBubblePayload, emitLineBubble, hasLineBubbleListener, shouldDr
 import { ACTOR_CHAT_LINE_COUNT } from '../LifeActorHead';
 import { bubbleLocalCenter } from './LifeBubbleSpace';
 import { placeCornerBadge } from '../LifeBubblePlace';
-import { LIFE_HEAD_BUBBLE_SEC, anyLifeBubbleShown, hasLifeBubble, keepBubblesInView, removeLifeBubbles, removeLifeHeadBubble, setBubbleView, showLifeHeadBubble } from './LifeHeadBubble';
+import { LIFE_HEAD_BUBBLE_SEC, anyLifeBubbleShown, hasLifeBubble, keepBubblesInView, removeLifeBubbles, removeLifeHeadBubble, setBubbleView, showLifeHeadBubble, whenLifeBubblesClear } from './LifeHeadBubble';
 import { isApiFail } from '../../../shared/api/ApiProtocol';
 import type { WalletBalanceResult } from '../../../shared/api/ApiCommands';
 import type { EncounterSilverPort } from '../../../core/life/LifeEncounterSettlement';
@@ -4122,7 +4122,8 @@ export class LifeProtoScene extends Component {
         const tierFallback: Record<string, string> = { stranger: '陌生', acquaintance: '認識', friend: '朋友', sworn_close: '至交', golden_orchid: '金蘭' };
         const tierName = this.tr(`life.friend.tier.${tier}`, tierFallback[tier]);
         const sign = fr.delta > 0 ? '+' : '';
-        services().event.emit('SHOW_TOAST', { message: this.tr('life.friend.gain', '友誼 {0}（{1}）', `${sign}${fr.delta}`, tierName), duration: 2.5 });
+        // 大對白收掉再出，不疊在對白上
+        whenLifeBubblesClear(() => services().event.emit('SHOW_TOAST', { message: this.tr('life.friend.gain', '友誼 {0}（{1}）', `${sign}${fr.delta}`, tierName), duration: 2.5 }));
     }
 
     private flashActor(a: Actor): void {

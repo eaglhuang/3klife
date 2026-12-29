@@ -38,10 +38,12 @@ const bubblePool = new PageNodePool(() => newUiNode(BUBBLE_NODE_NAME, null));
 /** 收掉一個泡泡：池裡的歸還，其他（劇情泡泡）照舊銷毀；同時清掉指向它的紀錄 */
 function discardBubble(box: Node): void {
     for (let i = painted.length - 1; i >= 0; i--) if (painted[i].box === box) painted.splice(i, 1);
+    dropBig(box);
     shown.forEach((value, key) => { if (value === box) shown.delete(key); });
-    if (bubblePool.owns(box)) { bubblePool.release(box); return; }
+    if (bubblePool.owns(box)) { bubblePool.release(box); pumpBubbleQueue(); return; }
     Tween.stopAllByTarget(box);
     if (box.isValid) { box.removeFromParent(); box.destroy(); }
+    pumpBubbleQueue();
 }
 
 /** 同畫面最多幾個泡泡；弱機（沿用大廳特效的效能分級）減半 */
@@ -63,6 +65,133 @@ export type ScaledView = BubbleView & { zoom?: number; font?: number; crowd?: re
 const NO_LIMIT: ScaledView = { l: -1e6, r: 1e6, b: -1e6, t: 1e6 };
 let viewProvider: (() => ScaledView) | null = null;
 const painted: { anchor: Node; box: Node; rect: BubbleRect }[] = [];
+
+/** 街上大對白（帶 maxWidthFrac）：同一區一次一個；擋住的排隊；「好感」等浮字等它收掉（有保底時間，不會永遠不出） */
+const bigBoxes: { key: string; box: Node }[] = [];
+const bubbleQueue: { key: string; anchor: Node; rect: BubbleRect; run: () => void }[] = [];
+const clearWaiters: { cb: () => void; done: boolean }[] = [];
+const CLEAR_WAIT_MAX_MS = 4000;
+let pumping = false;
+
+/** 矩形是否與任一框重疊（只是邊碰邊不算） */
+export function bubbleRectHitsAny(r: BubbleRect, rects: readonly BubbleRect[]): boolean {
+    return rects.some((o) => r.x < o.x + o.w && o.x < r.x + r.w && r.y < o.y + o.h && o.y < r.y + r.h);
+}
+
+/** 佇列裡取下一則能出的（活著、且不與畫面上對白重疊）；沒有回 -1，留在佇列 */
+export function pickNextFreeBubble(queue: readonly { rect: BubbleRect; alive: boolean }[], busy: readonly BubbleRect[]): number {
+    for (let i = 0; i < queue.length; i++) {
+        if (queue[i].alive && !bubbleRectHitsAny(queue[i].rect, busy)) return i;
+    }
+    return -1;
+}
+
+/** 泡泡還活著：節點沒銷毀、也沒被關掉 */
+export function isLiveBubble(box: { isValid: boolean; activeInHierarchy?: boolean }): boolean {
+    return box.isValid && box.activeInHierarchy !== false;
+}
+
+/** 從佇列拿掉符合 key 或 anchor 的項，其他留著（回新陣列） */
+export function dropQueuedBubbles<T extends { key: string; anchor: unknown }>(queue: readonly T[], match: { key?: string; anchor?: unknown }): T[] {
+    return queue.filter((q) => !((match.key !== undefined && q.key === match.key) || (match.anchor !== undefined && q.anchor === match.anchor)));
+}
+
+/** 畫面上還有沒有活的大對白、或還有排隊且 anchor 還活著 */
+export function bigBubbleBusy(boxes: readonly { box: { isValid: boolean; activeInHierarchy?: boolean } }[], queue: readonly { anchor: { isValid: boolean } }[]): boolean {
+    return boxes.some((b) => isLiveBubble(b.box)) || queue.some((q) => q.anchor.isValid);
+}
+
+/** 活著的大對白框（排除 exceptKey 那則自己的舊框，免得同 key 被自己擋住） */
+export function liveBusyRects(entries: readonly { key: string; box: { isValid: boolean; activeInHierarchy?: boolean }; rect: BubbleRect | null }[], exceptKey?: string): BubbleRect[] {
+    const out: BubbleRect[] = [];
+    for (const e of entries) {
+        if (e.key === exceptKey || e.rect === null || !isLiveBubble(e.box)) continue;
+        out.push(e.rect);
+    }
+    return out;
+}
+
+/** 大對白在父層座標的框：以武將為中心、泡泡底邊在 topY */
+function bigCandRect(anchor: Node, topY: number, w: number, h: number): BubbleRect {
+    return { x: (anchor.position?.x ?? 0) - w / 2, y: (anchor.position?.y ?? 0) + topY, w, h };
+}
+
+function rectOfBox(box: Node): BubbleRect | null {
+    const p = painted.find((v) => v.box === box);
+    return p ? p.rect : null;
+}
+
+/** 畫面上現在的大對白框（exceptKey 那則不算） */
+function busyBigRects(exceptKey?: string): BubbleRect[] {
+    return liveBusyRects(bigBoxes.map((e) => ({ key: e.key, box: e.box, rect: rectOfBox(e.box) })), exceptKey);
+}
+
+/** 清掉已失效的大對白與排隊（節點被換場景、角色銷毀時不會經過 discardBubble） */
+function pruneBig(): void {
+    for (let i = bigBoxes.length - 1; i >= 0; i--) if (!isLiveBubble(bigBoxes[i].box)) bigBoxes.splice(i, 1);
+    const kept = bubbleQueue.filter((q) => q.anchor.isValid);
+    bubbleQueue.length = 0;
+    bubbleQueue.push(...kept);
+}
+
+function dropBig(box: Node): void {
+    const i = bigBoxes.findIndex((e) => e.box === box);
+    if (i >= 0) bigBoxes.splice(i, 1);
+}
+
+function dropQueued(match: { key?: string; anchor?: Node }): void {
+    const kept = dropQueuedBubbles(bubbleQueue, match);
+    bubbleQueue.length = 0;
+    bubbleQueue.push(...kept);
+}
+
+/** 有大對白在畫或還在排隊：浮字要等 */
+function bigBusy(): boolean {
+    pruneBig();
+    return bigBubbleBusy(bigBoxes, bubbleQueue);
+}
+
+/** 對白收掉後：依序放出排隊的；全部收完就叫等候中的浮字 */
+function pumpBubbleQueue(): void {
+    if (pumping) return;
+    pumping = true;
+    try {
+        for (;;) {
+            pruneBig();
+            const items = bubbleQueue.map((q) => ({ rect: q.rect, alive: q.anchor.isValid }));
+            const i = pickNextFreeBubble(items, busyBigRects());
+            if (i < 0) break;
+            const q = bubbleQueue.splice(i, 1)[0];
+            q.run();
+        }
+    } finally {
+        pumping = false;
+    }
+    if (!bigBusy()) flushClearWaiters();
+}
+
+function flushClearWaiters(): void {
+    const list = clearWaiters.splice(0);
+    for (const w of list) {
+        if (w.done) continue;
+        w.done = true;
+        w.cb();
+    }
+}
+
+/** 大對白都收掉了才叫 cb（浮字用）；還有就排著，最多等 maxWaitMs 就照樣叫一次，不丟 */
+export function whenLifeBubblesClear(cb: () => void, maxWaitMs = CLEAR_WAIT_MAX_MS): void {
+    if (!bigBusy()) { cb(); return; }
+    const w = { cb, done: false };
+    clearWaiters.push(w);
+    setTimeout(() => {
+        if (w.done) return;
+        w.done = true;
+        const i = clearWaiters.indexOf(w);
+        if (i >= 0) clearWaiters.splice(i, 1);
+        w.cb();
+    }, maxWaitMs);
+}
 
 /** 由大街場景提供「畫面上看得到的範圍（街的座標）」；null＝不夾限 */
 export function setBubbleView(provider: (() => ScaledView) | null): void {
@@ -157,6 +286,7 @@ export function anyLifeBubbleShown(): boolean {
 
 /** 收掉掛在 anchor 上的頭上泡泡與劇情泡泡 */
 export function removeLifeBubbles(anchor: Node): void {
+    dropQueued({ anchor });
     for (const name of [BUBBLE_NODE_NAME, 'LifeStoryBubble']) {
         const node = anchor.getChildByName?.(name);
         if (node?.isValid) discardBubble(node);
@@ -164,9 +294,10 @@ export function removeLifeBubbles(anchor: Node): void {
 }
 
 export function removeLifeHeadBubble(key: string): void {
+    dropQueued({ key });
+    for (const e of bigBoxes.filter((x) => x.key === key)) discardBubble(e.box);
     const old = shown.get(key);
-    if (!old) return;
-    discardBubble(old);
+    if (old) discardBubble(old);
 }
 
 /**
@@ -191,6 +322,14 @@ export function showLifeHeadBubble(
     }
     const lay = layoutBubble(text, font, PAD_X, MIN_W, maxW - iconW, opts?.maxLines);
     const w = lay.w + iconW;
+    if (opts?.maxWidthFrac) {
+        const rect = bigCandRect(anchor, topY, w, lay.h);
+        if (bubbleRectHitsAny(rect, busyBigRects())) {
+            for (let i = bubbleQueue.length - 1; i >= 0; i--) if (bubbleQueue[i].key === key) bubbleQueue.splice(i, 1);
+            bubbleQueue.push({ key, anchor, rect, run: () => showLifeHeadBubble(anchor, key, text, topY, emote, onTap, seconds, opts) });
+            return;
+        }
+    }
     const box = paintBubble(anchor, BUBBLE_NODE_NAME, w, lay.h, topY, FILL, EDGE, !!onTap, bubblePool.acquire(anchor));
 
     const lb: Label = box.getChildByName('Text')?.getComponent(Label) ?? makeLabel(box, 'Text', font, TEXT);
@@ -217,6 +356,7 @@ export function showLifeHeadBubble(
     }
 
     shown.set(key, box);
+    if (opts?.maxWidthFrac && box.active) bigBoxes.push({ key, box });
     tween(box)
         .delay(seconds)
         .call(() => discardBubble(box))
