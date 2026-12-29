@@ -252,7 +252,7 @@
   "ui.battle_resume.ask_body": "前の戦いは途中です。続けますか？（{0}ターン目で中断）",
   "ui.battle_resume.resume": "再開",
   "ui.battle_resume.abandon": "放棄",
-  "ui.battle_resume.abandon_title": "この戦いを放棄？",
+  "ui.battle_resume.abandon_title": "放棄する？",
   "ui.battle_resume.abandon_body": "撤退扱いで精算し、出征の損失は反映されます。再開はできません。",
   "ui.battle_resume.back": "戻る",
   "ui.battle_resume.waiting": "戦場へ戻っています…",

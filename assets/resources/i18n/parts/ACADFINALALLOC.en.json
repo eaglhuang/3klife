@@ -1,5 +1,5 @@
 {
-  "ui.academy.finalalloc.title": "Final Stat Allocation",
+  "ui.academy.finalalloc.title": "Final Points",
   "ui.academy.finalalloc.remaining": "{remaining}/{total} pts left",
   "ui.academy.finalalloc.ougi.innate_upgrade": "Innate skill upgraded: {skillId}",
   "ui.academy.finalalloc.ougi.exclusive_skill": "Exclusive skill learned: {skillId}",

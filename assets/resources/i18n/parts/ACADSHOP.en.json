@@ -2,7 +2,7 @@
   "ui.academy.shop.title": "Study Pts Shop",
   "ui.academy.shop.balance": "Study points: {0}",
   "ui.academy.shop.tab_tactic": "Learn Tactics",
-  "ui.academy.shop.tab_facility": "Upgrade School Hall",
+  "ui.academy.shop.tab_facility": "Upgrade Hall",
   "ui.academy.shop.tab_spend": "Spending",
   "ui.academy.shop.season_discount": "Season discount {0}% (hall level {1})",
   "ui.academy.shop.season_spent": "Spent this season: {0}/{1}",
