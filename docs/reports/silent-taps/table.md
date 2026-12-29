@@ -25,6 +25,16 @@
 - 已排除：5785 拖曳保護；5787–5789 打烊提示（有字）與面板已開防重入；LifeCityPeopleList 拖曳門檻；LifeFindButton（只轉發 onTap）。
 - `ui/coreux/CivilianStreetLayer.ts`、`StreetTalkLayout.ts`：無點擊處理，不適用。
 
+## 續掃第二批：武將頁與人物檔案（底 c1282c30，唯讀）
+
+| # | 檔:行 | 什麼情況會碰到 | 玩家看到什麼 | 建議一句修法 | 碰禁改檔 |
+|---|---|---|---|---|---|
+| 9 | `ui/components/GeneralPickerSheet.ts:92–95`（對話框 TOUCH_END） | 只有 recommendId 有值才 onSelect；無推薦對象時點對話框 | 沒有反應、沒有提示 | 無 recommendId 時不掛監聽，或加提示 | 否（需確認：builder 未在範圍內，未驗 null 是否常見） |
+| 10 | `ui/components/GeneralListComposite.ts:1165–1166` + `core/RetirementFlowController.ts:105–115`（退役「下一位」） | 只有一位可退役時，selectNext 循環回自己 | 畫面不變、無提示，還會清掉已選的媒介與接收 | 候選不足 2 人時按鈕標灰或 toast | 否 |
+
+- 邊緣、排除：`GeneralListComposite.ts:1171–1172` + `RetirementFlowController.ts:83–100`（「接收：無」「媒介：無」）。無子嗣時按下沒變化，但「無」字本身算說明，排除。
+- 已看過、沒有新條目：MentorCardDetailController（純狀態，無點擊）、HallDetailActionStates（停用原因已有文字）、GeneralDetailChromePresenter 其餘分支、GPS 格子與關閉、GLC 排序與篩選鈕。
+
 ## 已排除
 
 - `ui/mission/SandtableTerritoryComposite.ts:84`：列已有「已放置」等 StateLabel 回饋，不成立。
