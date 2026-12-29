@@ -51,6 +51,7 @@ import { encounterTimeOfDay } from '../../../core/life/StreetEncounterPlay';
 import { homeCityId, homeCityName } from '../../../core/world/CityStartOwners';
 import { sceneArtPath } from '../../../core/life/LifeSceneArt';
 import { greetMoodKeyOf, greetMoodOf, greetStoryFlagsOf, pickGreetText, usableGreetText } from '../../../core/life/LifeGreetLine';
+import { bondSpouseSuccessLine } from '../../../core/life/BondSpouseEnrollHint';
 import type { GreetMood } from '../../../core/life/LifeGreetLine';
 import { PROTAGONIST_PRACTICE_ID } from '../../../core/life/LifeSkills';
 import { applyStreetEventOutcome } from '../LifeStreetEventApply';
@@ -3505,7 +3506,8 @@ export class LifeProtoScene extends Component {
                     sent = true;
                     const res = BondingSuccessService.attemptBondingProposal(state, { ...when, compatibilityK: 0, matchmakerBonus: bonus, rollPercent: Math.floor(Math.random() * 100) });
                     runtime.commitProposal(realId, res.nextState);
-                    const joined = res.success && session.enrollBondSpouse(realId).ok;
+                    const enroll = res.success ? session.enrollBondSpouse(realId) : null;
+                    const joined = enroll?.ok === true;
                     if (!res.success && !res.isMatchmakerFallback) session.giftFemale(realId, bondingConfig.rejectFavorDelta);
                     if (joined && session.hasSaveService) void session.save().catch(() => undefined);
                     const weddingLines = banquetLines((k: string): string | undefined => this.tr(k, '') || undefined);
@@ -3532,7 +3534,7 @@ export class LifeProtoScene extends Component {
                         subtitle: this.tr('life.marriage.not_yet', '這次沒成'),
                         speaker: name,
                         line: res.success
-                            ? this.tr('life.marriage.no_room', '家裡現在住不下，改天再說吧。')
+                            ? bondSpouseSuccessLine(enroll?.reason, name, (k, f, ...a) => this.tr(k, f, ...a), this.tr('life.marriage.no_room', '家裡現在住不下，改天再說吧。'))
                             : this.tr('life.marriage.declined', '我還想再看看。下次可別又空著手來！'),
                         notes: res.success || res.isMatchmakerFallback ? [] : [this.tr('life.marriage.lost', '交情少了 {0}', String(-bondingConfig.rejectFavorDelta))],
                         primary: { title: this.tr('life.marriage.ok', '知道了'), onTap: close },

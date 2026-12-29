@@ -1,0 +1,12 @@
+{
+  "task": "PROG-r47-bond-spouse",
+  "requests": [
+    {
+      "key": "ui.bonding.proposal.result.enrollAffinity_r47",
+      "zhTW": "{0}點頭了，但好感還不夠，暫時不能納入家眷",
+      "screen": "life_proto_bond",
+      "maxWidth": 24,
+      "note": "結緣提親成功但好感不足、未納入家眷時的結果頁主句；只講好感，不提家族名額。名額已滿仍用 life.marriage.no_room（家裡現在住不下）。{0} 為對象名字。"
+    }
+  ]
+}
