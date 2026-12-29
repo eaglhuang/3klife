@@ -96,10 +96,36 @@ export function createLifePagePorcelainContrastSuite(): TestSuite {
         assert.isTrue(rim >= 3 && mid >= 3, `rim ${rim.toFixed(2)} mid ${mid.toFixed(2)}`);
     });
 
-    suite.test('LifePageBase 主鈕字照大廳加描邊（enableOutline，寬 3，色 C_MAIN_RIM）與陰影（enableShadow，offset 0,2，blur 0）；次鈕不加', () => {
+    suite.test('LifeProfilePage 主膠囊鈕（primary）不再用青綠 lifeTeal 底，底色取 C_MAIN_BTN（缺圖退路）', () => {
+        const src = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/life/cocos/LifeProfilePage.ts'), 'utf8');
+        const block = src.slice(src.indexOf('private pill('), src.indexOf('private whyArrow('));
+        assert.isTrue(/color\(primary \? 'lifeTeal'/.test(block) === false, 'primary 膠囊仍用 lifeTeal 底');
+        assert.isTrue(/primary \? C_MAIN_BTN : /.test(block), 'primary 膠囊底色未取 C_MAIN_BTN');
+    });
+
+    suite.test('LifeProfilePage 主膠囊字色 C_MAIN_INK，字照大廳主鈕加描邊／陰影（共用 LifePageBase 同一段）', () => {
+        const src = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/life/cocos/LifeProfilePage.ts'), 'utf8');
+        const block = src.slice(src.indexOf('private pill('), src.indexOf('private whyArrow('));
+        assert.isTrue(/primary \? C_MAIN_INK : /.test(block), 'primary 膠囊字色未取 C_MAIN_INK');
+        assert.isTrue(/if \(primary\) engraveMainLabel\(lb\);/.test(block), 'primary 膠囊字未呼叫共用的 engraveMainLabel');
+        assert.isTrue(/import \{[^}]*engraveMainLabel[^}]*\} from '\.\/LifePageBase'/.test(src), 'LifeProfilePage 缺 engraveMainLabel 匯入');
+    });
+
+    suite.test('LifeProfilePage 主膠囊套 MaterialPlate kind main（LOBBY_MATERIAL），且在掛觸控之後換皮', () => {
+        const src = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/life/cocos/LifeProfilePage.ts'), 'utf8');
+        const block = src.slice(src.indexOf('private pill('), src.indexOf('private whyArrow('));
+        assert.isTrue(/import \{[^}]*LOBBY_MATERIAL[^}]*\} from '\.\.\/\.\.\/core\/LobbyMaterialSkin'/.test(src), 'LifeProfilePage 缺 LOBBY_MATERIAL 匯入');
+        const touch = block.indexOf('btn.on(Node.EventType.TOUCH_END, onTap)');
+        const plate = block.indexOf("MaterialPlate.attach(btn, { kind: 'main', material: LOBBY_MATERIAL })");
+        assert.isTrue(touch >= 0 && plate > touch, 'pill 缺 MaterialPlate kind main，或換皮早於掛觸控');
+    });
+
+    suite.test('LifePageBase 主鈕字描邊／陰影抽成 engraveMainLabel，主鈕照用；次鈕不加', () => {
         const src = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/life/cocos/LifePageBase.ts'), 'utf8');
+        const helper = src.slice(src.indexOf('export function engraveMainLabel('), src.indexOf('export abstract class LifePageBase'));
+        assert.isTrue(/lb\.enableOutline = true[^}]*lb\.outlineColor = C_MAIN_RIM[^}]*lb\.outlineWidth = 3[^}]*lb\.enableShadow = true[^}]*lb\.shadowColor = C_MAIN_RIM[^}]*lb\.shadowOffset = new Vec2\(0, 2\)/.test(helper), 'engraveMainLabel 缺大廳描邊／陰影設定');
         const block = src.slice(src.indexOf('protected button('), src.indexOf('/** 最小字級'));
-        assert.isTrue(/if \(primary\) \{[^}]*lb\.enableOutline = true[^}]*lb\.outlineColor = C_MAIN_RIM[^}]*lb\.outlineWidth = 3[^}]*lb\.enableShadow = true[^}]*lb\.shadowColor = C_MAIN_RIM[^}]*lb\.shadowOffset = new Vec2\(0, 2\)/.test(block), '主鈕字缺大廳描邊／陰影設定');
+        assert.isTrue(/if \(primary\) engraveMainLabel\(lb\);/.test(block), 'button 主鈕未呼叫 engraveMainLabel');
     });
 
     return suite;

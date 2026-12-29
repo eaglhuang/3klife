@@ -16,7 +16,9 @@ import { gridWindow } from '../LifeWorksListModel';
 import type { CityEmote } from '../LifeCityQHeadModel';
 import { paintCityEmote } from './LifeCityEmoteArt';
 import { lifeColor, qHeadPath, type LifeColorName } from './LifeLayerUi';
-import { C_INK, LifePageBase } from './LifePageBase';
+import { C_INK, C_MAIN_BTN, C_MAIN_INK, engraveMainLabel, LifePageBase } from './LifePageBase';
+import { MaterialPlate } from '../../components/MaterialPlate';
+import { LOBBY_MATERIAL } from '../../core/LobbyMaterialSkin';
 import { LIFE_EVENT_ZH, lifeEventLine } from '../../../shared/LifeProfileEventLine';
 import { LIFE_PROFILE_ZH } from './LifeProfileZh';
 import { LIFE_ROUTINE_ZH, routineWhyKey, whyArrowPoints } from './LifeRoutineText';
@@ -170,14 +172,18 @@ export class LifeProfilePage extends LifePageBase {
     }
 
     private pill(name: string, title: string, x: number, y: number, w: number, h: number, primary: boolean, onTap: () => void, emote?: CityEmote): void {
-        const btn = this.panel(name, x, y, w, h, color(primary ? 'lifeTeal' : 'lifeWhite'), color(primary ? 'lifeWhite' : 'lifeTeal'), h / 2, true);
-        const lb = makeLabel(btn, 'Title', Math.round(Math.max(h * 0.38, this.minFont())), color(primary ? 'lifeWhite' : 'lifeTealDeep'));
+        // 主膠囊照搬大廳 main 鈕（同 LifePageBase.button）：C_MAIN_BTN 底＋porcelain 釉面，字 C_MAIN_INK 加描邊／陰影；次膠囊維持白底青綠邊
+        const btn = this.panel(name, x, y, w, h, primary ? C_MAIN_BTN : color('lifeWhite'), primary ? null : color('lifeTeal'), h / 2, true);
+        const lb = makeLabel(btn, 'Title', Math.round(Math.max(h * 0.38, this.minFont())), primary ? C_MAIN_INK : color('lifeTealDeep'));
         lb.string = title;
         lb.overflow = Label.Overflow.SHRINK;
         const inset = emote ? h * 0.8 : h * 0.2;
         placeBox(lb.node, inset, 0, w - inset - h * 0.2, h);
+        if (primary) engraveMainLabel(lb);
         if (emote) this.badge(`${name}Emote`, emote, x + h * 0.6, y + h / 2, h * 0.3, color('lifeMist'));
         btn.on(Node.EventType.TOUCH_END, onTap);
+        // 先掛觸控再換皮（同 LifePageBase.button）；缺圖時留著上面的純色 C_MAIN_BTN
+        if (primary) MaterialPlate.attach(btn, { kind: 'main', material: LOBBY_MATERIAL });
     }
 
     private whyArrow(cx: number, cy: number, r: number): void {

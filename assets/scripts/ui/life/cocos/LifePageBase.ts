@@ -28,6 +28,18 @@ export const C_SUB = new Color(23, 68, 90, 255);        // #17445A
 export const C_TITLE = new Color(15, 66, 86, 255);      // porcelain main shadow #0F4256
 export const C_INK = new Color(23, 68, 90, 255);        // #17445A
 
+/** 主鈕字照大廳 main 鈕（MaterialPlate._engrave，MaterialPlate.ts:198-209；RIM_WIDTH=3 於 :20）：粗體、描邊 #0F4256 寬 3、陰影 #0F4256 偏移 (0,2) 不模糊。缺圖也保留。LifePageBase.button 與 LifeProfilePage 膠囊共用。 */
+export function engraveMainLabel(lb: Label): void {
+    lb.isBold = true;
+    lb.enableOutline = true;
+    lb.outlineColor = C_MAIN_RIM;
+    lb.outlineWidth = 3;
+    lb.enableShadow = true;
+    lb.shadowColor = C_MAIN_RIM;
+    lb.shadowOffset = new Vec2(0, 2);
+    lb.shadowBlur = 0;
+}
+
 export abstract class LifePageBase {
     public readonly root: Node;
     protected content: Node | null = null;
@@ -88,17 +100,7 @@ export abstract class LifePageBase {
         lb.string = title;
         lb.overflow = Label.Overflow.SHRINK;
         placeBox(lb.node, 0, 0, w, h);
-        if (primary) {
-            // 主鈕字照大廳 main 鈕（MaterialPlate._engrave，MaterialPlate.ts:198-209；RIM_WIDTH=3 於 :20）：粗體、描邊 #0F4256 寬 3、陰影 #0F4256 偏移 (0,2) 不模糊。缺圖也保留。
-            lb.isBold = true;
-            lb.enableOutline = true;
-            lb.outlineColor = C_MAIN_RIM;
-            lb.outlineWidth = 3;
-            lb.enableShadow = true;
-            lb.shadowColor = C_MAIN_RIM;
-            lb.shadowOffset = new Vec2(0, 2);
-            lb.shadowBlur = 0;
-        }
+        if (primary) engraveMainLabel(lb);
         btn.on(Node.EventType.TOUCH_END, onTap);
         // 主鈕照搬大廳 main 鈕：porcelain 釉面＋字描邊／陰影（缺圖時留著上面的純色 C_MAIN_BTN）。先掛觸控，再換皮。
         if (primary) MaterialPlate.attach(btn, { kind: 'main', material: LOBBY_MATERIAL });
