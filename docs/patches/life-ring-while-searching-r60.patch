@@ -1,0 +1,170 @@
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index c5b57db89..2192ad0b4 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -3139,30 +3139,31 @@ export class LifeProtoScene extends Component {
+         this.streetActs.stopActor(hit.id);
+         const visit = this.opts.visit;
+         const hud = this.hud;
+-        // 非首訪找人階段：點 Q 頭跳一句台詞泡泡（同一人連點換句）
+-        if (!visit || !hud || visit.phase !== 'searching') {
+-            this.firstGuide?.notify('actor_opened');
+-            this.greetActor(hit, tapX);
+-            const opened = this.openRing(hit);
+-            // 劇情畫面開著時不顯示需求條（會蓋到對話框、頭像欄）；先用 fallback，storyFreeRect 暫不接
+-            this.social?.showNeeds(hit.id);
+-            this.showStoryWhy(hit);
+-            if (opened) this.ring?.menu.root.setSiblingIndex(this.node.children.length - 1);
++        // 首訪找人：只有「還沒找到的目標」走找人分支（原行為）
++        if (visit && hud && visit.phase === 'searching' && visit.state.targetIds.includes(hit.id) && !visit.state.foundIds.includes(hit.id)) {
++            const name = this.nameOf(hit.id);
++            const res = visit.markFound(hit.id);
++            if (res.newlyFound) {
++                const gender = this.candidateOf(hit.id)?.gender ?? 'm';
++                hud.showLine(this.t(streetLineKey('life.street_first.found', gender), name));
++                hud.refresh((id) => this.nameOf(id));
++                this.flashActor(hit);
++                saveStreetFirstVisit(visit);
++                // 完成只更新 hud 文字與獎勵入帳，不開畫面，所以不擋劇情頁
++                if (res.completed) this.onVisitCompleted(visit, hud);
++            }
+             return;
+         }
+-        const name = this.nameOf(hit.id);
+-        const res = visit.markFound(hit.id);
+-        if (!res.newlyFound) {
+-            if (!visit.state.foundIds.includes(hit.id)) hud.showLine(this.t('life.street_first.not_target', name));
+-        } else {
+-            const gender = this.candidateOf(hit.id)?.gender ?? 'm';
+-            hud.showLine(this.t(streetLineKey('life.street_first.found', gender), name));
+-            hud.refresh((id) => this.nameOf(id));
+-            this.flashActor(hit);
+-            saveStreetFirstVisit(visit);
+-            // 完成只更新 hud 文字與獎勵入帳，不開畫面，所以不擋劇情頁
+-            if (res.completed) this.onVisitCompleted(visit, hud);
+-        }
++        // 找人階段的非目標：先照舊出一句 not_target 提示（頂部提示列，不蓋打招呼泡泡）
++        if (visit && hud && visit.phase === 'searching' && !visit.state.foundIds.includes(hit.id)) hud.showLine(this.t('life.street_first.not_target', this.nameOf(hit.id)));
++        // 其餘（非首訪、已完成、非目標、已找到者）：點 Q 頭跳一句台詞泡泡（同一人連點換句），再開環形選單
++        this.firstGuide?.notify('actor_opened');
++        this.greetActor(hit, tapX);
++        const opened = this.openRing(hit);
++        // 劇情畫面開著時不顯示需求條（會蓋到對話框、頭像欄）；先用 fallback，storyFreeRect 暫不接
++        this.social?.showNeeds(hit.id);
++        this.showStoryWhy(hit);
++        if (opened) this.ring?.menu.root.setSiblingIndex(this.node.children.length - 1);
+     }
+ 
+     /** 劇情、送禮、打工、帶路中不開選單 */
+diff --git a/tests/LifeRingWhileSearching.test.ts b/tests/LifeRingWhileSearching.test.ts
+new file mode 100644
+index 000000000..ef18fdca3
+--- /dev/null
++++ b/tests/LifeRingWhileSearching.test.ts
+@@ -0,0 +1,78 @@
++/**
++ * LifeRingWhileSearching.test.ts — 首訪找人階段：非目標與已找到的人也能打招呼、開環形選單（原型呼叫，假 this）
++ * 鎖住：未找到的目標仍只走找人分支（閃、不開選單）；非目標先出 not_target 提示再打招呼＋開選單；已找到者打招呼＋開選單、不重閃。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { LifeProtoScene } from '../assets/scripts/ui/life/cocos/LifeProtoScene';
++import { StreetFirstVisit } from '../assets/scripts/ui/life/StreetFirstVisit';
++import { resetStreetFirstVisitMemory } from '../assets/scripts/ui/life/StreetEntry';
++
++type Fake = Record<string, any>;
++
++/** 假的場景 this：只放 onPersonTapped 會碰到的欄位；提示、打招呼、開選單都記錄呼叫 */
++function fakeScene(visit: StreetFirstVisit): { self: Fake; calls: string[] } {
++    const calls: string[] = [];
++    const self: Fake = Object.create(LifeProtoScene.prototype);
++    self.opts = { visit };
++    self.cfg = { names: {} };
++    self.t = (k: string) => k;
++    self.hud = {
++        showLine: (s: string) => { calls.push(`line:${s}`); },
++        refresh: () => undefined,
++        showComplete: () => undefined,
++    };
++    self.flashActor = () => { calls.push('flash'); };
++    self.greetActor = (a: { id: string }) => { calls.push(`greet:${a.id}`); };
++    self.openRing = (a: { id: string }) => { calls.push(`ring:${a.id}`); return false; };
++    self.showStoryWhy = () => undefined;
++    self.social = null;
++    self.firstGuide = null;
++    self.streetActs = { stopActor: () => undefined };
++    self.onVisitCompleted = () => { calls.push('done'); };
++    return { self, calls };
++}
++
++const actor = (id: string) => ({ id, view: { root: { active: true } }, walker: { x: 0, y: 0 } });
++
++const searchingVisit = (foundIds: string[] = []): StreetFirstVisit => new StreetFirstVisit(undefined, {
++    phase: 'searching', guideId: 'g', targetIds: ['t1', 't2', 't3'], foundIds,
++});
++
++export function createLifeRingWhileSearchingSuite(): TestSuite {
++    const suite = new TestSuite('LifeRingWhileSearching (首訪找人階段非目標與已找到者也開選單)');
++    const tap = (self: Fake, a: { id: string }) => (LifeProtoScene.prototype as unknown as Fake).onPersonTapped.call(self, a);
++
++    suite.test('searching：非目標先出 not_target 提示，再打招呼、開選單，且不算找到、不閃', () => {
++        resetStreetFirstVisitMemory();
++        const visit = searchingVisit();
++        const { self, calls } = fakeScene(visit);
++        tap(self, actor('x'));
++        assert.equals(
++            'line:life.street_first.not_target,greet:x,ring:x',
++            calls.join(','),
++            '非目標：提示、打招呼、開選單依序',
++        );
++        assert.equals(0, visit.state.foundIds.length, '非目標不記為找到');
++    });
++
++    suite.test('searching：未找到的目標仍走找人分支（閃、記找到），不打招呼、不開選單', () => {
++        resetStreetFirstVisitMemory();
++        const visit = searchingVisit();
++        const { self, calls } = fakeScene(visit);
++        tap(self, actor('t1'));
++        assert.isTrue(calls.includes('flash'), '找到要閃');
++        assert.isTrue(visit.state.foundIds.includes('t1'), '目標記為找到');
++        assert.isFalse(calls.some((c) => c.startsWith('greet:') || c.startsWith('ring:')), '找人分支不開選單');
++    });
++
++    suite.test('searching：已找到的目標打招呼、開選單，不重閃、不再出提示', () => {
++        resetStreetFirstVisitMemory();
++        const visit = searchingVisit(['t1']);
++        const { self, calls } = fakeScene(visit);
++        tap(self, actor('t1'));
++        assert.equals('greet:t1,ring:t1', calls.join(','), '已找到者：打招呼＋開選單');
++        assert.isFalse(calls.includes('flash'), '不重閃');
++    });
++
++    return suite;
++}
+diff --git a/tests/LifeStreetTapStory.test.ts b/tests/LifeStreetTapStory.test.ts
+index 0f91a6e14..64b92871e 100644
+--- a/tests/LifeStreetTapStory.test.ts
++++ b/tests/LifeStreetTapStory.test.ts
+@@ -40,12 +40,12 @@ export function createLifeStreetTapStorySuite(): TestSuite {
+     const suite = new TestSuite('LifeStreetTapStory (首訪找人點小人開劇情)');
+     const tap = (self: Fake, a: { id: string }) => (LifeProtoScene.prototype as unknown as Fake).onPersonTapped.call(self, a);
+ 
+-    suite.test('searching：點非目標的人不開頁，且不算找到', () => {
++    suite.test('searching：點非目標的人不算找到、不閃，照常開環形選單', () => {
+         resetStreetFirstVisitMemory();
+         const visit = searchingVisit();
+         const { self, calls } = fakeScene(visit);
+         tap(self, actor('x'));
+-        assert.equals('', calls.join(','), '不開任何頁');
++        assert.equals('ring:x', calls.join(','), '非目標照常開環形選單（見 LifeRingWhileSearching）');
+         assert.equals(0, visit.state.foundIds.length);
+     });
+ 
+@@ -67,7 +67,7 @@ export function createLifeStreetTapStorySuite(): TestSuite {
+         tap(self, actor('t1'));
+         calls.length = 0;
+         tap(self, actor('t1'));
+-        assert.equals('', calls.join(','));
++        assert.isFalse(calls.includes('flash'), '已找過的目標不重閃');
+     });
+ 
+     suite.test('searching：找齊最後一位時呼叫完成處理', () => {
