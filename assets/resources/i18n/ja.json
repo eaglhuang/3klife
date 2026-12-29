@@ -11783,6 +11783,8 @@
   "ui.lords.say.alone": "天下に残るはわが家だけ。静かだね。",
   "ui.lords.say.cities": "あなたは{0}位。前の{1}は城が{2}つ多い！",
   "ui.lords.say.army": "あなたは{0}位。前の{1}は兵と武将が多くて有利！",
+  "ui.lords.block.locked": "🔒{0}で解放",
+  "ui.lords.block.stage": "官職がまだ足りません",
   "ui.settings.sub": "変更は自動で保存されます",
   "ui.settings.back": "設定へ戻る",
   "ui.settings.backTitle": "タイトルへ戻る",

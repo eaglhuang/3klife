@@ -1,0 +1,19 @@
+{
+  "task": "v66-lords-block",
+  "requests": [
+    {
+      "key": "ui.lords.block.locked",
+      "zhTW": "🔒{0}開放",
+      "screen": "lords",
+      "maxWidth": 10,
+      "note": "諸侯榜去天下沙盤按鈕下方副字；{0}＝官職名，須保留"
+    },
+    {
+      "key": "ui.lords.block.stage",
+      "zhTW": "官職未達沙盤階段",
+      "screen": "lords",
+      "maxWidth": 10,
+      "note": "諸侯榜去天下沙盤按鈕下方副字（官職未達）"
+    }
+  ]
+}

@@ -20,5 +20,7 @@
   "ui.lords.say.top": "你排第 1！{0}就在後面追，別太放鬆喔。",
   "ui.lords.say.alone": "天下只剩我們一家了，好安靜喔。",
   "ui.lords.say.cities": "你排第 {0}，前面的{1}多你 {2} 座城！",
-  "ui.lords.say.army": "你排第 {0}，前面的{1}贏在兵和武將比較多！"
+  "ui.lords.say.army": "你排第 {0}，前面的{1}贏在兵和武將比較多！",
+  "ui.lords.block.locked": "🔒{0}開放",
+  "ui.lords.block.stage": "官職未達沙盤階段"
 }

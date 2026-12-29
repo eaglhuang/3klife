@@ -1,0 +1,18 @@
+{
+  "task": "v66-lords-block",
+  "note": "諸侯榜去天下沙盤按鈕下方副字",
+  "translations": {
+    "zh-CN": {
+      "ui.lords.block.locked": "🔒{0}开放",
+      "ui.lords.block.stage": "官职未达沙盘阶段"
+    },
+    "en": {
+      "ui.lords.block.locked": "🔒 At {0}",
+      "ui.lords.block.stage": "Rank too low"
+    },
+    "ja": {
+      "ui.lords.block.locked": "🔒{0}で解放",
+      "ui.lords.block.stage": "官職がまだ足りません"
+    }
+  }
+}

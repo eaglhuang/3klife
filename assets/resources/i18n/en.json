@@ -11783,6 +11783,8 @@
   "ui.lords.say.alone": "Only our house is left. So quiet.",
   "ui.lords.say.cities": "You're #{0}. {1} ahead has {2} more cities!",
   "ui.lords.say.army": "You're #{0}. {1} ahead wins with more troops and generals!",
+  "ui.lords.block.locked": "🔒 At {0}",
+  "ui.lords.block.stage": "Rank too low",
   "ui.settings.sub": "Changes are saved",
   "ui.settings.back": "Back to Settings",
   "ui.settings.backTitle": "Back to Title",
