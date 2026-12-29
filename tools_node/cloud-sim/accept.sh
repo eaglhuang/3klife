@@ -3,7 +3,7 @@
 # 環境變數：
 #   REPO        倉庫（預設：本腳本所在倉庫）
 #   OLD         舊版代理提交（預設 d485a21e5e，即 v65）
-#   GEN         固定種子樣本根目錄（預設 本目錄/samples）；內含 <版本>/fresh.json，Y3S1／Y10S1 由 gen-samples.ts 重產；換局樣本 xp/xp-A.json、xp/xp-B.json 由 gen-crosspair.ts 產生
+#   GEN         固定種子樣本根目錄（預設 本目錄/samples）；內含 <版本>/fresh.json，Y3S1／Y10S1 由 gen-samples.ts 重產
 #   LONG_SAVES  既有真實存檔目錄（可省略；未提供則略過該組）
 #   UB_SAVES    既有真實存檔目錄（可省略）
 #   WORK        產物目錄（預設 倉庫的上一層/cloud-sim-work；不進版控）
