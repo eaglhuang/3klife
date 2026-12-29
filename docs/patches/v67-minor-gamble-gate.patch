@@ -1,0 +1,200 @@
+diff --git a/assets/scripts/core/systems/nurture/AcademyTrainingEngine.ts b/assets/scripts/core/systems/nurture/AcademyTrainingEngine.ts
+index d1519cc11..540a57935 100644
+--- a/assets/scripts/core/systems/nurture/AcademyTrainingEngine.ts
++++ b/assets/scripts/core/systems/nurture/AcademyTrainingEngine.ts
+@@ -606,7 +606,7 @@ function mountOutingChainSegment(state: AcademyStateSnapshot): void {
+     if (!segment) return;
+     state.seasonEventPending = id;
+     state.pendingInterrupt = 'SEASON_EVENT';
+-    state.interruptOptions = segment.options.map((o) => o.id);
++    state.interruptOptions = offerableOptionIds(state, segment.options);
+ }
+ 
+ // ---- 受傷／夏訓掛接（PROG-2-11471）：state.injury、state.summerCamp 缺值時全部不啟動 ----
+@@ -1383,7 +1383,7 @@ function drawGambleEvent(state: AcademyStateSnapshot, season: number, rng: IDete
+     const event = pool[rng.pickWeighted(pool.map(() => 1), `gamble-event-${season}`)];
+     state.gambleEventPending = event.id;
+     state.pendingInterrupt = 'GAMBLE_EVENT';
+-    state.interruptOptions = ['safe', 'gamble'];
++    state.interruptOptions = isAdultAge(state.childAge) ? ['safe', 'gamble'] : ['safe'];
+     return true;
+ }
+ 
+@@ -1398,8 +1398,14 @@ function applyGambleEffects(state: AcademyStateSnapshot, fx: GambleEffects): voi
+     }
+ }
+ 
++/** 未成年（含年齡不明）不開放賭注選項（option.gamble）；成年照常 */
++function offerableOptionIds(state: Readonly<AcademyStateSnapshot>, options: readonly { readonly id: string; readonly gamble?: unknown }[]): string[] {
++    return options.filter((o) => !(o.gamble && !isAdultAge(state.childAge))).map((o) => o.id);
++}
++
+ /** 賭一把選項結算：safe 固定結果；gamble 用確定性種子開獎，大成功記進 gambleBigWinCount */
+ function applyGambleOption(state: AcademyStateSnapshot, optionId: string): void {
++    if (optionId === 'gamble' && !isAdultAge(state.childAge)) throw new AcademyActionError('未成年不可賭一把');
+     const event = getGambleEvent(state.gambleEventPending ?? '');
+     if (optionId === 'safe') {
+         applyGambleEffects(state, event.safe.effects);
+@@ -1426,7 +1432,7 @@ function drawGraduationEvent(state: AcademyStateSnapshot, rng: IDeterministicRng
+     const event = ACADEMY_GRADUATION_EVENTS[rng.pickWeighted(ACADEMY_GRADUATION_EVENTS.map(() => 1), 'graduation-event')];
+     state.seasonEventPending = event.id;
+     state.pendingInterrupt = 'SEASON_EVENT';
+-    state.interruptOptions = event.options.map((o) => o.id);
++    state.interruptOptions = offerableOptionIds(state, event.options);
+     return true;
+ }
+ 
+@@ -1439,7 +1445,7 @@ function drawSeasonEvent(state: AcademyStateSnapshot, season: number, rng: IDete
+         state.eventChainTriggered = [...(state.eventChainTriggered ?? []), { segmentId: chain.id, seasonIndex: season }];
+         state.seasonEventPending = chain.id;
+         state.pendingInterrupt = 'SEASON_EVENT';
+-        state.interruptOptions = chain.options.map((o) => o.id);
++        state.interruptOptions = offerableOptionIds(state, chain.options);
+         return true;
+     }
+     const done = state.seasonEventDoneIds ?? [];
+@@ -1462,7 +1468,7 @@ function drawSeasonEvent(state: AcademyStateSnapshot, season: number, rng: IDete
+     }
+     state.seasonEventPending = event.id;
+     state.pendingInterrupt = 'SEASON_EVENT';
+-    state.interruptOptions = event.options.map((o) => o.id);
++    state.interruptOptions = offerableOptionIds(state, event.options);
+     return true;
+ }
+ 
+@@ -1530,6 +1536,7 @@ function applySeasonEventOption(state: AcademyStateSnapshot, optionId: string, r
+     const event = ACADEMY_GROWTH_RULES.seasonEvent.pool.find((e) => e.id === state.seasonEventPending);
+     const option = event?.options.find((o) => o.id === optionId);
+     if (!event || !option) throw new AcademyActionError(`季事件 ${state.seasonEventPending} 找不到選項 ${optionId}`);
++    if (option.gamble && !isAdultAge(state.childAge)) throw new AcademyActionError('未成年不可賭注');
+     // 賭注選項：依機率決定套成功（option 本身的數值）或失敗結果；同種子同回合結果固定，防 SL
+     const failed = option.gamble !== undefined && !rng.chance(option.gamble.successPercent, 100, `season-gamble-${state.currentTurn}`);
+     const effect = failed && option.gamble ? option.gamble.failure : option;
+diff --git a/tests/AcademyGambleWire.test.ts b/tests/AcademyGambleWire.test.ts
+index 8aaa63360..2ddefc472 100644
+--- a/tests/AcademyGambleWire.test.ts
++++ b/tests/AcademyGambleWire.test.ts
+@@ -9,7 +9,7 @@ import { YINGCHUAN_GIMMICK } from '../assets/scripts/core/systems/nurture/Yingch
+ function fresh(seed: string, gamble: boolean): AcademyStateSnapshot {
+     return createAcademySnapshot({
+         worldSeed: seed, clanUuid: 'clan', childId: 'kid', academyId: AcademyId.YINGCHUAN, admissionTurn: 60,
+-        initialStats: { str: 20, lea: 40, int: 60, pol: 55, cha: 40 }, controlMode: AcademyControlMode.MANUAL, gamble,
++        initialStats: { str: 20, lea: 40, int: 60, pol: 55, cha: 40 }, controlMode: AcademyControlMode.MANUAL, gamble, childAge: 18,
+     }, YINGCHUAN_GIMMICK);
+ }
+ 
+diff --git a/tests/AcademyMinorGamble.test.ts b/tests/AcademyMinorGamble.test.ts
+new file mode 100644
+index 000000000..f6b2af77d
+--- /dev/null
++++ b/tests/AcademyMinorGamble.test.ts
+@@ -0,0 +1,96 @@
++/**
++ * AcademyMinorGamble — 未成年不可賭博（學府賭注）
++ * 驗收：未滿 18（或年齡不明）的學子不開放賭注選項、選了也不結算；成年對照仍可賭。
++ * 涵蓋兩條路：季事件的賭注選項（option.gamble）、賭一把（GAMBLE_EVENT 的 gamble 選項）。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { ACADEMY_GROWTH_RULES } from '../assets/scripts/core/systems/nurture/AcademyGrowthRules';
++import { listGambleEvents } from '../assets/scripts/core/systems/nurture/AcademyGambleOption';
++import { createAcademySnapshot, resolveAcademyAction } from '../assets/scripts/core/systems/nurture/AcademyTrainingEngine';
++import { AcademyControlMode, AcademyId, type AcademyStateSnapshot } from '../assets/scripts/core/systems/nurture/AcademyTypes';
++import { YINGCHUAN_GIMMICK } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
++
++const SEASON_GAMBLE_EVENT = 'SE_GAMBLE_DICE_SUPPER';
++
++function fresh(childAge: number | undefined, gamble: boolean): AcademyStateSnapshot {
++    return createAcademySnapshot({
++        worldSeed: 'world-minor-gamble', clanUuid: 'clan', childId: 'kid', academyId: AcademyId.YINGCHUAN, admissionTurn: 60,
++        initialStats: { str: 20, lea: 40, int: 60, pol: 55, cha: 40 }, controlMode: AcademyControlMode.MANUAL, gamble,
++        ...(childAge === undefined ? {} : { childAge }),
++    }, YINGCHUAN_GIMMICK);
++}
++
++function seasonPending(childAge: number | undefined): AcademyStateSnapshot {
++    return {
++        ...fresh(childAge, false),
++        currentTurn: 5,
++        pendingInterrupt: 'SEASON_EVENT',
++        seasonEventPending: SEASON_GAMBLE_EVENT,
++        interruptOptions: ['A', 'B'],
++        seasonEventsDrawn: [0],
++        mood: 50,
++    };
++}
++
++function gamblePending(childAge: number | undefined): AcademyStateSnapshot {
++    return {
++        ...fresh(childAge, true),
++        pendingInterrupt: 'GAMBLE_EVENT',
++        gambleEventPending: listGambleEvents()[0].id,
++        interruptOptions: ['safe', 'gamble'],
++    };
++}
++
++/** 逐步推到結業，蒐集每次呈現的選項；回傳所有曾經提供給學子的賭注選項 id */
++function offeredGambleOptions(start: AcademyStateSnapshot): { offeredGamble: string[]; visitedGamble: number } {
++    const gambleSeasonIds = new Set(ACADEMY_GROWTH_RULES.seasonEvent.pool.flatMap((e) => e.options.filter((o) => o.gamble).map((o) => o.id + '@' + e.id)));
++    const offeredGamble: string[] = [];
++    let visitedGamble = 0;
++    let s = start;
++    for (let i = 0; i < 400 && !s.graduated; i++) {
++        if (s.pendingInterrupt === 'GAMBLE_EVENT') {
++            visitedGamble++;
++            for (const id of s.interruptOptions) if (id === 'gamble') offeredGamble.push('賭一把:' + id);
++            s = resolveAcademyAction(s, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: 'safe' }, YINGCHUAN_GIMMICK);
++        } else if (s.pendingInterrupt === 'SEASON_EVENT') {
++            for (const id of s.interruptOptions) if (gambleSeasonIds.has(id + '@' + (s.seasonEventPending ?? ''))) { offeredGamble.push(id + '@' + s.seasonEventPending); visitedGamble++; }
++            s = resolveAcademyAction(s, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: s.interruptOptions[0] }, YINGCHUAN_GIMMICK);
++        } else if (s.pendingInterrupt) {
++            s = resolveAcademyAction(s, { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: s.interruptOptions[0] }, YINGCHUAN_GIMMICK);
++        } else if (YINGCHUAN_GIMMICK.blockingInteraction?.(s) && YINGCHUAN_GIMMICK.autoInteraction) {
++            s = resolveAcademyAction(s, { actionType: 'GIMMICK_INTERACT', selectedOptionId: YINGCHUAN_GIMMICK.autoInteraction(s) }, YINGCHUAN_GIMMICK);
++        } else {
++            s = resolveAcademyAction({ ...s, energy: 90 }, { actionType: 'TRAIN', targetStat: 'int' }, YINGCHUAN_GIMMICK);
++        }
++    }
++    return { offeredGamble, visitedGamble };
++}
++
++export function createAcademyMinorGambleSuite(): TestSuite {
++    const suite = new TestSuite('AcademyMinorGamble (未成年不可賭博)');
++
++    suite.test('季事件賭注：未滿 18 選賭注選項會被拒（不結算）；成年可賭', () => {
++        assert.throws(() => resolveAcademyAction(seasonPending(15), { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: 'A' }, YINGCHUAN_GIMMICK), '15 歲學子不可賭');
++        const adult = resolveAcademyAction(seasonPending(18), { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: 'A' }, YINGCHUAN_GIMMICK);
++        assert.equals(null, adult.seasonEventPending ?? null, '18 歲對照應可正常結算');
++    });
++
++    suite.test('賭一把：未滿 18 選 gamble 會被拒；成年可賭（gambleLastResult 記 gamble）', () => {
++        assert.throws(() => resolveAcademyAction(gamblePending(17), { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: 'gamble' }, YINGCHUAN_GIMMICK), '17 歲學子不可賭一把');
++        const adult = resolveAcademyAction(gamblePending(18), { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: 'gamble' }, YINGCHUAN_GIMMICK);
++        assert.equals('gamble', adult.gambleLastResult?.choice, '18 歲對照應記為 gamble');
++    });
++
++    suite.test('年齡不明不放行：childAge 缺值視為未成年，賭注選項不得提供', () => {
++        assert.throws(() => resolveAcademyAction(gamblePending(undefined), { actionType: 'RESOLVE_INTERRUPT', selectedOptionId: 'gamble' }, YINGCHUAN_GIMMICK), '年齡不明不可賭一把');
++    });
++
++    suite.test('提供面：未成年全程不會被提供任何賭注選項；成年對照確實遇到過賭注（證明掃描有效）', () => {
++        const minor = offeredGambleOptions(fresh(15, true));
++        assert.equals(0, minor.offeredGamble.length, `未成年仍被提供：${minor.offeredGamble.join('、')}`);
++        const adult = offeredGambleOptions(fresh(18, true));
++        assert.isTrue(adult.visitedGamble > 0, '成年對照應至少遇到一次賭注');
++    });
++
++    return suite;
++}
+diff --git a/tests/AcademySeasonGamble.test.ts b/tests/AcademySeasonGamble.test.ts
+index f3635d22b..dfa59772a 100644
+--- a/tests/AcademySeasonGamble.test.ts
++++ b/tests/AcademySeasonGamble.test.ts
+@@ -23,7 +23,7 @@ const gambleOptions = pool.flatMap((e) => e.options.filter((o) => o.gamble).map(
+ 
+ function settle(childId: string, eventId: string, optionId: string): AcademyStateSnapshot {
+     const pending: AcademyStateSnapshot = {
+-        ...createAcademySnapshot({ ...ADMISSION, childId }),
++        ...createAcademySnapshot({ ...ADMISSION, childId, childAge: 18 }),
+         currentTurn: 5,
+         pendingInterrupt: 'SEASON_EVENT',
+         seasonEventPending: eventId,
