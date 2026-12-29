@@ -23,24 +23,33 @@
 | `docs/patches/save-guard-r18.patch` | r18 | 已由隊長整合 |
 | `docs/patches/heir-arts-r13.patch` | `fbad04cdd935c3573ea206fd77100ba054623615`（r13） | 預設關閉（`?heirArts=1`） |
 
-## 換存檔驗收：已知缺漏（D2 重跑所得）
-- 乾淨 r41 與套補丁後，accept.sh 皆結束碼 0、無紅項。交接檔預期乾淨 r41 的 ③ 應紅，本次未重現。
-- 原因：③ 只跑到同局配對（`g131-fresh↔Y10S1`、`gold-fresh↔Y10S1`）。跨局配對需要真實存檔，而真實存檔不在倉庫：
-  - LONG_SAVES（y01/y05/y10，9 份，約 8.4MB，797ab87c35 產出）位於舊 D 的 scratchpad `out/long/saves`。
-  - UB_SAVES（v64/v65，約 8.0MB）位於舊 D 的 scratchpad `out/u66b/saves`。
-  - 舊 D 建議只推 y05-101、y01-101、v65-start 三份（各約 1MB，待確認大小）。待隊長決定是否推。
-- 修補的有效性目前只靠 `tests/StreetUnlockAfterFirstBattle.test.ts` 的修前紅測試，驗收腳本本身不能區分。
-- 建議作法（待隊長裁定）：在驗收中加入不靠真實存檔的跨局配對，例如一份「已過首戰」（firstBattleCleared=true）的存檔換到 fresh.json。目前無此樣本，不可以造假。
-- 不能直接執行：`tools_node/cloud-sim/accept.sh` 在倉庫為 100644。請用 `bash tools_node/cloud-sim/accept.sh <SHA 或工作樹路徑>`，或改為 755。
-- `gen-samples.ts` 會覆寫已追蹤的 `samples/*/fresh.json`。重產後請 `git checkout -- tools_node/cloud-sim/samples`，或改寫到 GEN 指定的另一目錄。
-- 第 3 年、第 10 年樣本（Y3S1、Y10S1）不入庫，用 `gen-troops`：`gen-samples.ts`（seed=1、36 季、mode=active）重產，每版約 40 秒。大小：Y3S1 約 0.8–0.9MB，Y10S1 約 2.7–2.8MB。
+## 換存檔驗收：現況（底 r42）
+- 目前底：`cloud/v66-r42` = `559b4b5f87b259311893d02d81a6126ee9d3a983`。
+- 結果：r41（`d07f168715…`）結束碼 1，③ 紅（xp-A→xp-B 差 2 處，`mem.resources.firstBattleCleared`，即首戰旗標殘留）。r42（`559b4b5f87…`）結束碼 0，①～⑤ 全綠。
+- 跨局配對 `xp-A`／`xp-B` 不靠真實存檔：由 `gen-crosspair.ts` 產生（不入庫）。
+  - 甲局（phase=A）：走正式入口打首戰，再補任命官職、購買打探（外城、level 1）、活教官（makeLivingInstructor）、坐騎（商隊邀約→收下→配馬）。
+  - 甲局未做：教官卡（retireGeneral 需滿 60 歲，開局武將約 30 歲，未快轉）；招降俘虜成活教官（powFour 下 resolvePrisoner 的 recruit 回 null，見 GameSession 約 6613，忠誠路徑需俘虜，未踩）；購買打探未經錢包扣款（UI 扣款沒走）。
+  - 乙局（phase=B）：只開同樣旗標，不補內容。
+  - 旗標：預覽網址 `cityTribute=1&powFour=1&mount=1`，腳本以 `setPreviewUrlSwitches(true)` 注入，甲乙相同。
+- 缺樣本時 `accept.sh` 自動於 `XP_PRODUCER`（預設 r42）重產；重產失敗或任何項目未跑，總表列出「未執行項目」，結束碼 2（不因其他綠燈而過關）。
+- 手動重產 xp（於 `<目錄>` 建 r42 工作樹，node_modules 用 `cp -al`）：
+  ```
+  git worktree add --detach <目錄> 559b4b5f87b259311893d02d81a6126ee9d3a983
+  cp -al node_modules <目錄>/node_modules && cp tools_node/cloud-sim/gen-crosspair.ts <目錄>/tests/zzCross.ts
+  cd <目錄> && for ph in "A 1 xp-A" "B 2 xp-B"; do set -- $ph; SAMPLE_OUT=<GEN>/xp SAMPLE_TAG=559b4b5f87 node -r <倉庫>/tools_node/cloud-sim/tscache.js -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js tests/zzCross.ts --phase=$1 --seed=$2 --name=$3; done
+  ```
+- Y3S1、Y10S1 重產（不入庫）：同上工作樹，複製 `gen-samples.ts` 為 `tests/zzGen.ts`，`SAMPLE_OUT=<GEN>/<版本> SAMPLE_TAG=<版本> node -r ... tests/zzGen.ts --seed=1 --seasons=36 --mode=active --port=core/api/localserver/GachaWalletPort`，每版約 40 秒。大小：Y3S1 約 0.8–0.9MB，Y10S1 約 2.7–2.8MB。
+  - `gen-samples.ts` 不再覆寫已追蹤的 `fresh.json`，同名重產寫成 `fresh.regen.json`。
+- 缺口（待隊長決定）：LONG_SAVES（y01/y05/y10）與 UB_SAVES（v64/v65）真實存檔不在倉庫，③ 不含真實存檔的跨局配對；只靠 xp 配對。舊 D 建議推 y05-101、y01-101、v65-start 三份（各約 1MB），待決定。
+- 修補的有效性：r41 上 ③ 已能區分（紅）；修補後由 r42 驗收為綠。
+- `accept.sh` 在倉庫為 100644。請用 `bash tools_node/cloud-sim/accept.sh <SHA 或工作樹路徑>`，或改為 755。
 - 「1229-rc9」在 origin 查不到；`d485a21e5e` 為 v66/save.md 記載的 v65（子代理依文件判定，未獨立確認）。
 - accept.sh 的 `OLD` 預設 `d485a21e5e`，需要先 `git fetch origin <完整 40 碼>`（短碼 fetch 會失敗）。
 
 ## 測試怎麼跑
-- 型別檢查：`npx tsc -p tsconfig.test.json --noEmit`（主 tsconfig 不跑測試）。r41 工作樹為 0 錯。
+- 型別檢查：`npx tsc -p tsconfig.test.json --noEmit`（主 tsconfig 不跑測試）。r41、r42 工作樹皆為 0 錯。
 - 全套（一次一個，約 10 分鐘）：先 `pgrep -af TestRunner` 確認沒有在跑，再 `I18N_BASE_REF=<底的完整 SHA> timeout 1200 npm run -s test:unit`。
-- 換存檔驗收：`bash tools_node/cloud-sim/accept.sh <SHA 或工作樹路徑>`。結束碼 0 無紅、1 有紅、2 執行失敗。總表寫在「倉庫上一層/cloud-sim-work/runs/<編號>/summary.md」。
+- 換存檔驗收：`bash tools_node/cloud-sim/accept.sh <SHA 或工作樹路徑>`。結束碼 0 無紅、1 有紅、2 執行失敗或有項目未執行。總表寫在「倉庫上一層/cloud-sim-work/runs/<編號>/summary.md」。
   - 需要：`node_modules` 用 `cp -al` 硬連結複製到 REPO（禁 symlink，見 CLAUDE.md:68）；舊版代理預設 `d485a21e5e`（v65）。
   - 樣本：`tools_node/cloud-sim/samples/{d485a21e5e,131458dc39}/fresh.json`（開局）。Y3S1、Y10S1 見上。
 - 全域檢查腳本沒有通過時，先確認是否為 base 既有的紅（例如 `tests/scene-smoke/run.ts` 的 import、部分 ESLint 警告）。
