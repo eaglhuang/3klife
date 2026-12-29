@@ -1,5 +1,5 @@
 diff --git a/assets/scripts/ui/core/GovernorHallController.ts b/assets/scripts/ui/core/GovernorHallController.ts
-index a7582dbfd..38b6b15f3 100644
+index a7582dbfd..949b9f11e 100644
 --- a/assets/scripts/ui/core/GovernorHallController.ts
 +++ b/assets/scripts/ui/core/GovernorHallController.ts
 @@ -41,13 +41,26 @@ export const GOLD_HINT_KEY = 'ui.governor.goldHint';
@@ -19,7 +19,7 @@ index a7582dbfd..38b6b15f3 100644
 +    'max-level': 'ui.governor.upgrade.reject_max_level_r47',
 +    'upgrade-pending': 'ui.governor.upgrade.reject_pending_r47',
 +    'insufficient-food': 'toast.no_grain',
-+    'insufficient-gold': 'prisonerDisposal.blocked.gold',
++    'insufficient-gold': 'ui.governor.upgrade.reject_gold_r47',
 +};
 +
 +/** 取升級被拒原因的文字：先查鍵，查不到（回傳鍵本身或空）就退回原文。 */
@@ -42,6 +42,19 @@ index a7582dbfd..38b6b15f3 100644
              if (!owned) return base;
              if (reason === 'insufficient-food') return `${base}（需 ${plan.cost.food}，現有 ${owned.food}）`;
              if (reason === 'insufficient-gold') return `${base}（需 ${plan.cost.gold}，現有 ${owned.gold}）`;
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+index 1c7bb730e..ecb3dcf2c 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+@@ -226,7 +226,7 @@ export function governorHostOf(ctx: LobbyRivalContext, openCampaign: () => void)
+     return {
+         state: () => governorStateOf(ctx.session(), ctx.gold(), ctx.lookup),
+         // 黃金由大廳錢包扣，糧草與待生效狀態由 GameSession 處理；成功才存檔
+-        upgrade: () => { territoryUpgradeOf(ctx.session(), (amount) => ctx.spendGold(amount)); },
++        upgrade: () => { territoryUpgradeOf(ctx.session(), (amount) => ctx.spendGold(amount), (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); }, (key, zh) => services().i18n.tr(key, zh)); },
+         openDomestic: () => ctx.openDomestic(),
+         openCampaign,
+         lookup: ctx.lookup,
 diff --git a/assets/scripts/ui/scenes/lobby/LobbyRivalUpgrade.ts b/assets/scripts/ui/scenes/lobby/LobbyRivalUpgrade.ts
 index d9c3896ab..353c7634d 100644
 --- a/assets/scripts/ui/scenes/lobby/LobbyRivalUpgrade.ts
@@ -71,25 +84,12 @@ index d9c3896ab..353c7634d 100644
 +    if (text) onRejected?.(text);
 +    return false;
  }
-diff --git a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
-index 1c7bb730e..b1d80da9f 100644
---- a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
-+++ b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
-@@ -226,7 +255,7 @@ export function governorHostOf(ctx: LobbyRivalContext, openCampaign: () => void)
-     return {
-         state: () => governorStateOf(ctx.session(), ctx.gold(), ctx.lookup),
-         // 黃金由大廳錢包扣，糧草與待生效狀態由 GameSession 處理；成功才存檔
--        upgrade: () => { territoryUpgradeOf(ctx.session(), (amount) => ctx.spendGold(amount)); },
-+        upgrade: () => { territoryUpgradeOf(ctx.session(), (amount) => ctx.spendGold(amount), (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); }, (key, zh) => services().i18n.tr(key, zh)); },
-         openDomestic: () => ctx.openDomestic(),
-         openCampaign,
-         lookup: ctx.lookup,
 diff --git a/i18n-requests/PROG-r47-governor-upgrade.json b/i18n-requests/PROG-r47-governor-upgrade.json
 new file mode 100644
-index 000000000..67201534b
+index 000000000..0bbd5e1a8
 --- /dev/null
 +++ b/i18n-requests/PROG-r47-governor-upgrade.json
-@@ -0,0 +1,19 @@
+@@ -0,0 +1,26 @@
 +{
 +  "task": "PROG-r47-governor-upgrade",
 +  "requests": [
@@ -106,6 +106,13 @@ index 000000000..67201534b
 +      "screen": "governor_hall",
 +      "maxWidth": 14,
 +      "note": "太守府升級按鈕的停用原因；已有升級排在季結生效時顯示。語氣平實，說明要等換季才能再升。"
++    },
++    {
++      "key": "ui.governor.upgrade.reject_gold_r47",
++      "zhTW": "黃金不足",
++      "screen": "governor_hall",
++      "maxWidth": 6,
++      "note": "太守府升級按鈕的停用原因；黃金不夠升級時顯示（後接「需 X，現有 Y」）。與俘虜域的 prisonerDisposal.blocked.gold 同字但獨立，不共用鍵。"
 +    }
 +  ]
 +}

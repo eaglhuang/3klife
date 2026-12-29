@@ -13,10 +13,10 @@ index 7e4fde584..e99ddd3ba 100644
      suite.test('黃金基礎值為 0 且沒注入 t 時退回 zh-TW 預設文字', () => {
 diff --git a/tests/TerritoryUpgradeFailureHint.test.ts b/tests/TerritoryUpgradeFailureHint.test.ts
 new file mode 100644
-index 000000000..c4809ca10
+index 000000000..5a47d6a1e
 --- /dev/null
 +++ b/tests/TerritoryUpgradeFailureHint.test.ts
-@@ -0,0 +1,118 @@
+@@ -0,0 +1,128 @@
 +// @spec-source → 領地治理系統.md；太守府升級（GOV-08，PROG-2-12441）；r46-e2
 +/**
 + * TerritoryUpgradeFailureHint.test.ts — 太守府升級下單被拒（ok:false）時，大廳要給一句提示，不靜默。
@@ -93,13 +93,23 @@ index 000000000..c4809ca10
 +            'max-level': 'ui.governor.upgrade.reject_max_level_r47',
 +            'upgrade-pending': 'ui.governor.upgrade.reject_pending_r47',
 +            'insufficient-food': 'toast.no_grain',
-+            'insufficient-gold': 'prisonerDisposal.blocked.gold',
++            'insufficient-gold': 'ui.governor.upgrade.reject_gold_r47',
 +        };
 +        for (const reason of Object.keys(expected) as Reject[]) {
 +            assert.equals(expected[reason], UPGRADE_REJECT_KEY[reason], `鍵 ${reason}`);
 +            const source = zh[expected[reason]] ?? req[expected[reason]];
 +            assert.equals(UPGRADE_REJECT_TEXT[reason], source, `zhTW 原文 ${reason}`);
 +        }
++    });
++
++    suite.test('r47：黃金不足不得用俘虜域的 prisonerDisposal 鍵，走太守府自己的獨立新鍵', () => {
++        const key = UPGRADE_REJECT_KEY['insufficient-gold'];
++        assert.isFalse(key.startsWith('prisonerDisposal.'), `黃金不足鍵不可為俘虜域：${key}`);
++        assert.equals('ui.governor.upgrade.reject_gold_r47', key);
++        const reqFile = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'i18n-requests/PROG-r47-governor-upgrade.json'), 'utf8')) as { requests: Array<{ key: string; zhTW: string }> };
++        const hit = reqFile.requests.find((r) => r.key === key);
++        assert.isTrue(hit !== undefined, '新鍵必須在申請檔 PROG-r47-governor-upgrade.json 內');
++        assert.equals('黃金不足', hit?.zhTW ?? '');
 +    });
 +
 +    suite.test('r47：下單被拒時走 i18n（傳入的 tr 收到鍵與原文）', () => {

@@ -1,19 +1,19 @@
 diff --git a/assets/scripts/core/life/BondSpouseEnrollHint.ts b/assets/scripts/core/life/BondSpouseEnrollHint.ts
 new file mode 100644
-index 000000000..39dbc8475
+index 000000000..5a54f6e1b
 --- /dev/null
 +++ b/assets/scripts/core/life/BondSpouseEnrollHint.ts
 @@ -0,0 +1,23 @@
 +/**
 + * BondSpouseEnrollHint.ts — 結緣提親成功後，結果頁主句依「納入家眷」的原因決定（r46-d / r47）
 + *
-+ * 好感不足（affinity-low）：主句改用既有鍵 ui.bonding.proposal.result.enrollBlocked（「好感或家族名額未達標」），不說「住不下」。
++ * 好感不足（affinity-low）：主句改用新鍵 ui.bonding.proposal.result.enrollAffinity_r47（只講好感，「好感還不夠」），不提家族名額、不說「住不下」（r47）。
 + * 名額已滿（cap-reached）及其餘原因：沿用呼叫端既有主句（「家裡現在住不下，改天再說吧。」），不改。
-+ * 文字沿用既有鍵，不新增。
++ * 好感句為 r47 新鍵，申請檔 i18n-requests/PROG-r47-bond-spouse.json。
 + */
 +
-+export const BOND_SPOUSE_AFFINITY_LINE_KEY = 'ui.bonding.proposal.result.enrollBlocked';
-+export const BOND_SPOUSE_AFFINITY_LINE_FALLBACK = '{0}點頭了，但目前還不能納入家眷（好感或家族名額未達標）';
++export const BOND_SPOUSE_AFFINITY_LINE_KEY = 'ui.bonding.proposal.result.enrollAffinity_r47';
++export const BOND_SPOUSE_AFFINITY_LINE_FALLBACK = '{0}點頭了，但好感還不夠，暫時不能納入家眷';
 +
 +export type BondSpouseEnrollTr = (key: string, fallback: string, ...args: string[]) => string;
 +
@@ -58,3 +58,21 @@ index 1ec5ee93d..9e46180f5 100644
                              : this.tr('life.marriage.declined', '我還想再看看。下次可別又空著手來！'),
                          notes: res.success || res.isMatchmakerFallback ? [] : [this.tr('life.marriage.lost', '交情少了 {0}', String(-bondingConfig.rejectFavorDelta))],
                          primary: { title: this.tr('life.marriage.ok', '知道了'), onTap: close },
+diff --git a/i18n-requests/PROG-r47-bond-spouse.json b/i18n-requests/PROG-r47-bond-spouse.json
+new file mode 100644
+index 000000000..ee0cc0bb4
+--- /dev/null
++++ b/i18n-requests/PROG-r47-bond-spouse.json
+@@ -0,0 +1,12 @@
++{
++  "task": "PROG-r47-bond-spouse",
++  "requests": [
++    {
++      "key": "ui.bonding.proposal.result.enrollAffinity_r47",
++      "zhTW": "{0}點頭了，但好感還不夠，暫時不能納入家眷",
++      "screen": "life_proto_bond",
++      "maxWidth": 24,
++      "note": "結緣提親成功但好感不足、未納入家眷時的結果頁主句；只講好感，不提家族名額。名額已滿仍用 life.marriage.no_room（家裡現在住不下）。{0} 為對象名字。"
++    }
++  ]
++}
