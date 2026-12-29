@@ -1,0 +1,14 @@
+{
+  "schema": "artifact-drop.v1",
+  "_comment": "神器掉落數值（v67 預做，純邏輯）。標 provisional 者為暫定，待總 PM 裁定。",
+  "baseChance": 0.01,
+  "maxChance": 0.04,
+  "luckMaxPoint": 100,
+  "luckMulMax": 2,
+  "_comment_luck": "provisional：全隊（只算活人）平均運氣 luk／luckMaxPoint 加成為乘數 1+x，上限 luckMulMax。",
+  "specialSkillMinLevel": 4,
+  "skillMulPerLevelAbove": 0.25,
+  "skillMulMax": 2,
+  "_comment_skill": "provisional：specialSkills 內每一種技能取隊上（活人）最高等級 L；L >= specialSkillMinLevel 時乘 1 + skillMulPerLevelAbove × (L − (specialSkillMinLevel − 1))；全部技能相乘後上限 skillMulMax。哪幾種技能算特殊為 provisional，目前暫定全部六種。",
+  "specialSkills": ["smithing", "cooking_brew", "fishing", "chess_art", "herbal", "music_tea"]
+}
