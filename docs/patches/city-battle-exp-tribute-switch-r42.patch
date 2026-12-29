@@ -22,3 +22,78 @@ index 0210fc91a..c355660e6 100644
      }
    ],
    "largeTypes": [
+@@ -12255,6 +12255,16 @@ export class GameSession implements AcademyRecordPort {
+         this.commitCityDev(r.state, r.counters, undefined);
+     }
+ 
++    /**
++     * 出戰勝利（正式結算 player-win）給一筆城市經驗，回玩家根據地（同 recordCityActivity 預設）。
++     * 同一場只記一次靠 battleClaimId（_recordBattle 開頭的結算去重）；沒有場次號、教學戰、極速決戰不給；敗仗與平手不經此。
++     * 每季上限是 battle_win 活動的 cap（靠既有 cityDev 計數器，不加欄位）。旗標關閉不記。
++     */
++    private recordBattleWinCityExp(options: RecordBattleOptions): void {
++        if (!options.battleClaimId || options.teachingSpirit || options.offBoard) return;
++        this.recordCityActivity(null, 'general', 'battle_win', 'battle', false);
++    }
++
+     /**
+      * 學府一堂課（TRAIN）真的完成（academy.step 已落盤）才記一次：同一堂（子嗣＋回合）重複通知不再記（去重只在這裡，記憶體）。
+      * 自動上課與積家主將上課都走這裡；byPlayer＝子嗣就是積家的主將。旗標關閉不記、不留鍵。
+@@ -13664,6 +13674,7 @@ export class GameSession implements AcademyRecordPort {
+         if (result === 'player-win' && options.stageId === FIRST_YEAR_STORY_STAGE_ID) this.reportYear1Goal({ type: 'story-win' });
+         if (result === 'player-win' && options.stageId === FIRST_YEAR_RAID_STAGE_ID) this.reportYear1Goal({ type: 'winter-raid' });
+         if (result === 'player-win') this.reportTodayThree({ type: 'battle-win' });
++        if (result === 'player-win') this.recordBattleWinCityExp(options);
+         // 年終守城打完（勝敗平都算）記下年份：不可重打，回到大廳後自動換年（PROG-2-9426）
+         const defenseFought = Boolean(options.defense) && (result === 'player-win' || result === 'enemy-win' || result === 'draw');
+         if (defenseFought) this._yearEndDefenseYear = this._clock.state.currentYear;
+@@ -10,6 +10,7 @@ import cityProfiles from '../../../resources/data/city-profiles.provisional.json
+ import cityGarrison from '../../../resources/data/city-garrison-grain.provisional.json';
+ import cityAttributes from '../../../resources/data/city-attributes.provisional.json';
+ import worldGeo from '../../../resources/data/world-geo.v1.json';
++import { v66On } from './V66Switches';
+ import { startCityOwners } from '../world/WorldCityOwnerCode';
+ import type { WorldWar } from '../../shared/lords/WorldTruth';
+ import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
+@@ -74,8 +75,9 @@ export function cityTributeExpansionOrder(seat: string): string[] {
+     return start.map((c) => c.id).concat(rest.map((c) => c.id));
+ }
+ 
++/** 城市系統總開關（正式開關，V66Switches 的 cityTribute；預設關，網址 ?cityTribute=1 開、=0 關）。全專案都走這一支，不直接讀網址。 */
+ export function cityTributeFlagged(search: string = previewSearch()): boolean {
+-    return /[?&]cityTribute=1(&|$)/.test(search);
++    return v66On('cityTribute', search);
+ }
+ 
+ /** 算一城要的欄位（逐城資料；hasGovernor 沒有資料時不給） */
+@@ -4,7 +4,7 @@
+  */
+ import { previewSearch } from './PreviewUrl';
+ 
+-export type V66Switch = 'rumorHold' | 'eraCities' | 'tallyReclaim' | 'vacatePosts';
++export type V66Switch = 'rumorHold' | 'eraCities' | 'tallyReclaim' | 'vacatePosts' | 'cityTribute';
+ 
+ export const V66_DEFAULTS: Readonly<Record<V66Switch, boolean>> = Object.freeze({
+     /** 上了假消息當的勢力，這一季的來犯撲空 */
+@@ -15,6 +15,8 @@ export const V66_DEFAULTS: Readonly<Record<V66Switch, boolean>> = Object.freeze(
+     tallyReclaim: false,
+     /** 陣亡、離隊、退役、被擒的人卸下主事、縣令、出征支援與官位 */
+     vacatePosts: false,
++    /** 各城收益總表、城市經驗、城市升級等城市系統（正式開關，預設關；網址 ?cityTribute=1 開、=0 關，網址優先） */
++    cityTribute: false,
+ });
+ 
+ const forced: Partial<Record<V66Switch, boolean>> = {};
+@@ -25,6 +27,11 @@ export function setV66Switch(name: V66Switch, on: boolean | null): void {
+     else forced[name] = on;
+ }
+ 
++/** 測試覆寫 > 網址（?名稱=1 開、?名稱=0 關，網址優先於預設）> 預設值 */
+ export function v66On(name: V66Switch, search: string = previewSearch()): boolean {
+-    return forced[name] ?? (V66_DEFAULTS[name] || new RegExp(`[?&]${name}=1(&|$)`).test(search));
++    const f = forced[name];
++    if (f !== undefined) return f;
++    const url = new RegExp(`[?&]${name}=([01])(&|$)`).exec(search);
++    if (url) return url[1] === '1';
++    return V66_DEFAULTS[name];
+ }
