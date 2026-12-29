@@ -1,0 +1,263 @@
+diff --git a/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json b/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json
+index 505a79796..a430a29af 100644
+--- a/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json
++++ b/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json
+@@ -82,3 +82,3 @@
+                   "paddingBottom": 2,
+-                  "paddingLeft": 140
++                  "paddingLeft": 12
+                 },
+diff --git a/assets/scripts/core/systems/HallLandscapeChrome.ts b/assets/scripts/core/systems/HallLandscapeChrome.ts
+index 73daa1a50..99a662f59 100644
+--- a/assets/scripts/core/systems/HallLandscapeChrome.ts
++++ b/assets/scripts/core/systems/HallLandscapeChrome.ts
+@@ -245,6 +245,5 @@ export function resolveHallLandscapeText(cfg: Readonly<HallLandscapeChromeConfig
+     // Officer title and advance-season button
+-    const nameW = title - 92 - 20;
+-    specs.push(box('div_4', title, Math.max(84, 2 * line + 16), { alignLeft: 0 }), box('div_5', nameW, 2 * line, { alignLeft: 92 }), text('div_6', nameW), text('div_7', nameW));
+-    // The avatar layer is widget-stretched with fixed margins: keep it 72 square at the left of the wider title box
+-    specs.push({ name: 'skinLayer_LobbyHallScreen_img_1', width: 72, height: 72, right: title - 72 });
++    // 大廳不放主將頭像：名牌靠左（舊頭像 72 + 間距 20 讓出的 92 不留空洞），右緣仍是 title − 20
++    const nameW = title - 20;
++    specs.push(box('div_4', title, Math.max(84, 2 * line + 16), { alignLeft: 0 }), box('div_5', nameW, 2 * line, { alignLeft: 0 }), text('div_6', nameW), text('div_7', nameW));
+     // 推進一季鈕單獨要求 advanceButtonCss（預設同 minButtonCss）；底距與 resolveHallStreetBottom 的 HALL_ADVANCE_BOTTOM 同值
+diff --git a/assets/scripts/ui/core/LobbyHallScreenBinder.ts b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+index 85cc53b5f..d8eebb3fd 100644
+--- a/assets/scripts/ui/core/LobbyHallScreenBinder.ts
++++ b/assets/scripts/ui/core/LobbyHallScreenBinder.ts
+@@ -19,4 +19,2 @@ import { withTapSfx } from './UiTapSfx';
+ import { borrowGeneralAvatar } from './GeneralAvatarLoader';
+-import { borrowInto, dropBorrow } from './AvatarBorrows';
+-import { bindAvatarTalk, unbindAvatarTalk } from './AvatarTalkBubble';
+ import type { HallMapEvent } from '../../core/systems/HallMapFocusPlanner';
+@@ -63,3 +61,4 @@ import { GAME_SESSION_EVENTS } from '../../core/managers/GameSession';
+ import { peekOrientation } from './OrientationManager';
+-import { ensurePortraitAvatarSprite, fitLandscapeAvatar, mountPortraitHudIcons, placePortraitHallTime, setDockBadge, setPortraitAvatarFrame, type PortraitHudIconDeps } from './LobbyPortraitHud';
++import { mountPortraitHudIcons, placePortraitHallTime, removeLeadAvatarNodes, setDockBadge, type PortraitHudIconDeps } from './LobbyPortraitHud';
++import { homeCityName } from '../../core/world/CityStartOwners';
+ 
+@@ -440,3 +439,4 @@ export class LobbyHallScreenBinder {
+             if (view.portraitLeadName !== undefined && view.portraitOfficerLine !== undefined) {
+-                applyField('LobbyHallScreen_div_6', view.portraitLeadName);
++                // 左上角寫都市名（玩家所在州的主城）；主將名不再放在左上角
++                applyField('LobbyHallScreen_div_6', homeCityName(services().session.playerHallMapSeat, (key) => services().i18n.t(key)));
+                 applyField('LobbyHallScreen_div_7', view.portraitOfficerLine);
+@@ -492,36 +492,6 @@ export class LobbyHallScreenBinder {
+ 
+-    private _leadAvatarId: string | null = null;
+-
+-    /** 左上角頭像：設計稿上是固定的張飛圖，改成跟著目前主將（頭像與「主將 xxx」同一人） */
++    /** 大廳不放主將頭像（直橫共用）：不載入、不顯示、不綁說話；舊頭像節點與設計稿頭像層一併收掉 */
+     private _syncLeadAvatar(): void {
+-        const leadId = services().session.leadGeneralId;
+-        if (!leadId) { this._clearLeadAvatar(); return; }
+-        if (leadId === this._leadAvatarId) return;
+-        const portrait = peekOrientation() === 'portrait';
+-        const node = this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1');
+-        // 直屏：設計稿的頭像貼圖會被拉成橫向壓扁，改畫圓形頭像節點，原貼圖層關掉
+-        const circle = ensurePortraitAvatarSprite(this._screenRoot);
+-        if (circle && !portrait) fitLandscapeAvatar(this._screenRoot);
+-        if (circle && node) node.active = false;
+-        const sprite = circle ?? node?.getComponent(Sprite);
+-        if (!sprite) return;
+-        this._leadAvatarId = leadId;
+-        bindAvatarTalk(sprite.node, leadId);
+-        void borrowInto(sprite.node, () => borrowGeneralAvatar(leadId)).then((frame) => {
+-            if (frame && leadId === this._leadAvatarId && sprite.isValid) {
+-                if (circle) setPortraitAvatarFrame(sprite, frame); else sprite.spriteFrame = frame;
+-            }
+-        });
+-    }
+-
+-    /** 沒有主將：收掉上一位主將的頭像，不讓名牌寫「請選主將」卻還掛著人 */
+-    private _clearLeadAvatar(): void {
+-        if (this._leadAvatarId === null) return;
+-        this._leadAvatarId = null;
+-        const portrait = peekOrientation() === 'portrait';
+-        const sprite = ensurePortraitAvatarSprite(this._screenRoot)
+-            ?? this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1')?.getComponent(Sprite);
+-        if (sprite) sprite.spriteFrame = null;
+-        dropBorrow(sprite?.node);
+-        unbindAvatarTalk(sprite?.node);
++        const skinLayer = this._findDescendantByName(this._screenRoot, 'skinLayer_LobbyHallScreen_img_1');
++        removeLeadAvatarNodes(this._screenRoot, skinLayer);
+     }
+diff --git a/assets/scripts/ui/core/LobbyPortraitHud.ts b/assets/scripts/ui/core/LobbyPortraitHud.ts
+index 46c642632..8653d9ff9 100644
+--- a/assets/scripts/ui/core/LobbyPortraitHud.ts
++++ b/assets/scripts/ui/core/LobbyPortraitHud.ts
+@@ -8,4 +8,3 @@
+  */
+-import { peekOrientation } from './OrientationManager';
+-import { Color, Graphics, Layout, Mask, Node, Sprite, SpriteFrame, UITransform, Widget } from 'cc';
++import { Color, Graphics, Layout, Node, UITransform, Widget } from 'cc';
+ import { hexToColor, makeBox, makeLabel, newUiNode } from '../life/cocos/LifeUiKit';
+@@ -27,52 +26,10 @@ const MEDAL = 92;
+ 
+-export const PORTRAIT_AVATAR_SIZE = 108;
+-
+-/** 建立（或取回）頂列圓形頭像的 Sprite；回傳要塞 SpriteFrame 的那個 Sprite */
+-export function ensurePortraitAvatarSprite(screenRoot: Node): Sprite | null {
+-    const topbar = findUcufNode(screenRoot, 'lobby-hall-screen.topbar');
+-    if (!topbar) return null;
+-    let holder = topbar.getChildByName(AVATAR_NODE);
+-    if (!holder) {
+-        holder = newUiNode(AVATAR_NODE, topbar);
+-        put(holder, 0, 0, PORTRAIT_AVATAR_SIZE, PORTRAIT_AVATAR_SIZE);
+-        const w = holder.addComponent(Widget);
+-        w.isAlignLeft = true; w.left = 12;
+-        w.isAlignTop = true; w.top = 8;
+-        w.alignMode = Widget.AlignMode.ALWAYS;
+-        // 金色外圈：比頭像大 6px 的圓；圓形用 Mask(ELLIPSE) 裁出
+-        const ring = newUiNode('Ring', holder);
+-        put(ring, 0, 0, PORTRAIT_AVATAR_SIZE + 8, PORTRAIT_AVATAR_SIZE + 8);
+-        const ringMask = ring.addComponent(Mask);
+-        ringMask.type = Mask.Type.GRAPHICS_ELLIPSE;
+-        const ringFill = makeBox(ring, 'RingFill', GOLD);
+-        put(ringFill, 0, 0, PORTRAIT_AVATAR_SIZE + 8, PORTRAIT_AVATAR_SIZE + 8);
+-        const clip = newUiNode('Clip', holder);
+-        put(clip, 0, 0, PORTRAIT_AVATAR_SIZE, PORTRAIT_AVATAR_SIZE);
+-        const mask = clip.addComponent(Mask);
+-        mask.type = Mask.Type.GRAPHICS_ELLIPSE;
+-        const face = newUiNode('Face', clip);
+-        put(face, 0, 0, PORTRAIT_AVATAR_SIZE, PORTRAIT_AVATAR_SIZE);
+-        const sp = face.addComponent(Sprite);
+-        sp.sizeMode = Sprite.SizeMode.CUSTOM;
+-    }
+-    holder.setSiblingIndex(topbar.children.length - 1);
+-    return holder.getChildByName('Clip')?.getChildByName('Face')?.getComponent(Sprite) ?? null;
+-}
+-
+-/** 橫拿頂列只有 84 高：頭像縮成 72，靠頂列左緣（名字欄從 92 起） */
+-export function fitLandscapeAvatar(screenRoot: Node): void {
++/**
++ * 大廳不放主將頭像（直橫共用）：拆掉頂列的圓框頭像節點（外圈、遮罩、貼圖都在裡面），
++ * 並停用設計稿的頭像層；文字的左補位在版面 json（直）與 HallLandscapeChrome（橫）處理。
++ */
++export function removeLeadAvatarNodes(screenRoot: Node, skinLayer: Node | null): void {
+     const holder = findUcufNode(screenRoot, 'lobby-hall-screen.topbar')?.getChildByName(AVATAR_NODE);
+-    if (!holder) return;
+-    const scale = 72 / PORTRAIT_AVATAR_SIZE;
+-    holder.setScale(scale, scale, 1);
+-    const widget = holder.getComponent(Widget);
+-    if (widget) { widget.left = 0; widget.top = 6; }
+-}
+-
+-export function setPortraitAvatarFrame(sprite: Sprite, frame: SpriteFrame): void {
+-    sprite.spriteFrame = frame;
+-    // 頭像貼圖常是半身，等比放大到把圓填滿、不變形
+-    const size = frame.originalSize;
+-    const scale = Math.max(PORTRAIT_AVATAR_SIZE / Math.max(1, size.width), PORTRAIT_AVATAR_SIZE / Math.max(1, size.height));
+-    sprite.node.getComponent(UITransform)!.setContentSize(size.width * scale, size.height * scale);
++    if (holder) { holder.removeFromParent(); holder.destroy(); }
++    if (skinLayer) skinLayer.active = false;
+ }
+diff --git a/tests/LeadReplacement.test.ts b/tests/LeadReplacement.test.ts
+index c09b29bae..6495c8607 100644
+--- a/tests/LeadReplacement.test.ts
++++ b/tests/LeadReplacement.test.ts
+@@ -119,3 +119,3 @@ export function createLeadReplacementSuite(): TestSuite {
+ 
+-    suite.test('沒有主將時，名牌旁不留上一位主將的頭像', () => {
++    suite.test('大廳不放主將頭像：同步時不碰頭像貼圖，也不綁說話', () => {
+         const root = new Node('LobbyHallScreen');
+@@ -123,3 +123,4 @@ export function createLeadReplacementSuite(): TestSuite {
+         const sprite = node.addComponent(Sprite);
+-        sprite.spriteFrame = {} as never;
++        const stub = {} as never;
++        sprite.spriteFrame = stub;
+         root.children.push(node);
+@@ -128,13 +129,12 @@ export function createLeadReplacementSuite(): TestSuite {
+         });
+-        binder._leadAvatarId = 'g-1';
+         const original = ServiceLoader.getInstance;
+-        ServiceLoader.getInstance = (() => ({ session: { leadGeneralId: null } })) as never;
++        ServiceLoader.getInstance = (() => ({ session: { leadGeneralId: 'g-1' } })) as never;
+         try { binder._syncLeadAvatar(); } finally { ServiceLoader.getInstance = original; }
+-        assert.isTrue(sprite.spriteFrame === null);
++        assert.isTrue(sprite.spriteFrame === stub);
+     });
+ 
+-    suite.test('主將頭像點了會說話；主將空缺時解除', () => {
++    suite.test('主將頭像已拿掉：同步段不再綁說話（說話綁定模組本身不變）', () => {
+         const src = fs.readFileSync('assets/scripts/ui/core/LobbyHallScreenBinder.ts', 'utf8');
+-        const sync = src.slice(src.indexOf('private _syncLeadAvatar('), src.indexOf('private _clearLeadAvatar('));
+-        assert.isTrue(sync.includes('bindAvatarTalk(sprite.node, leadId);'));
++        const sync = src.slice(src.indexOf('private _syncLeadAvatar('), src.indexOf('private _runningBar'));
++        assert.isTrue(sync.includes('bindAvatarTalk(') === false);
+         const node = new Node('face');
+diff --git a/tests/LobbyCityNameNoAvatar.test.ts b/tests/LobbyCityNameNoAvatar.test.ts
+new file mode 100644
+index 000000000..dbfabd94e
+--- /dev/null
++++ b/tests/LobbyCityNameNoAvatar.test.ts
+@@ -0,0 +1,69 @@
++// @spec-source → 大廳左上角：不放主將頭像，改寫都市名；文字往左補位
++import * as fs from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { homeCityName } from '../assets/scripts/core/world/CityStartOwners';
++
++const ROOT = join(__dirname, '..');
++const read = (p: string): string => fs.readFileSync(join(ROOT, p), 'utf8');
++const noKey = (key: string): string => key;
++
++/** 舊頭像尺寸與間距（直屏圓框 108、橫屏 72；文字與頭像間距 20） */
++const PORTRAIT_AVATAR = 108;
++const LANDSCAPE_AVATAR = 72;
++const AVATAR_GAP = 20;
++
++/** 在任意 JSON 樹裡找第一個 name 相符的物件 */
++function findByName(node: unknown, name: string): Record<string, unknown> | null {
++    if (node === null || typeof node !== 'object') return null;
++    if (!Array.isArray(node) && (node as Record<string, unknown>).name === name) return node as Record<string, unknown>;
++    for (const v of Object.values(node as Record<string, unknown>)) {
++        const hit = findByName(v, name);
++        if (hit) return hit;
++    }
++    return null;
++}
++
++export function createLobbyCityNameNoAvatarSuite(): TestSuite {
++    const suite = new TestSuite('LobbyCityNameNoAvatar (大廳左上角寫都市名)');
++
++    suite.test('直屏：文字左緣 = 舊 140 − (頭像 108 + 間距 20) = 12，不留空洞', () => {
++        const layout = JSON.parse(read('assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json'));
++        const row = findByName(layout, 'LobbyHallScreen_div_4') as { layout: { paddingLeft: number } } | null;
++        assert.isTrue(row !== null);
++        assert.equals(140 - (PORTRAIT_AVATAR + AVATAR_GAP), row!.layout.paddingLeft);
++    });
++
++    suite.test('橫屏：文字左緣 = 舊 92 − (頭像 72 + 間距 20) = 0；右緣仍是 title − 20', () => {
++        const src = read('assets/scripts/core/systems/HallLandscapeChrome.ts');
++        assert.isTrue(src.includes('const nameW = title - 92 - 20;') === false);
++        assert.isTrue(src.includes('const nameW = title - 20;'));
++        assert.isTrue(src.includes("box('div_5', nameW, 2 * line, { alignLeft: 0 })"));
++        assert.equals(0, 92 - (LANDSCAPE_AVATAR + AVATAR_GAP));
++    });
++
++    suite.test('橫屏：舊頭像層（skinLayer_LobbyHallScreen_img_1）不再排版', () => {
++        const src = read('assets/scripts/core/systems/HallLandscapeChrome.ts');
++        assert.isTrue(src.includes('skinLayer_LobbyHallScreen_img_1') === false);
++    });
++
++    suite.test('頭像節點與圓框不再建、不載入、不綁說話', () => {
++        const binder = read('assets/scripts/ui/core/LobbyHallScreenBinder.ts');
++        const sync = binder.slice(binder.indexOf('private _syncLeadAvatar('), binder.indexOf('private _runningBar'));
++        assert.isTrue(sync.includes('ensurePortraitAvatarSprite') === false);
++        assert.isTrue(sync.includes('borrowGeneralAvatar') === false);
++        assert.isTrue(sync.includes('bindAvatarTalk') === false);
++        assert.isTrue(sync.includes('removeLeadAvatarNodes('));
++        const hud = read('assets/scripts/ui/core/LobbyPortraitHud.ts');
++        assert.isTrue(hud.includes('export function ensurePortraitAvatarSprite') === false);
++        assert.isTrue(hud.includes('export function removeLeadAvatarNodes('));
++    });
++
++    suite.test('左上角寫都市名：homeCityName(玩家所在州)，益州是成都、不空', () => {
++        const binder = read('assets/scripts/ui/core/LobbyHallScreenBinder.ts');
++        assert.isTrue(binder.includes("applyField('LobbyHallScreen_div_6', homeCityName(services().session.playerHallMapSeat"));
++        assert.equals('成都', homeCityName('yi', noKey));
++    });
++
++    return suite;
++}
