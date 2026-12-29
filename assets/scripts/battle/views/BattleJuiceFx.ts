@@ -33,6 +33,15 @@ interface Slot {
   prof: CastProfile;
   /** 死亡碎光：true 為武將（較大一團）。 */
   big: boolean;
+  /** 放招爆發的外觀覆寫（虎符部署爆發用）；null ＝沿用放招profile原本的色與大小。 */
+  style: BurstStyle | null;
+}
+
+/** 爆發外觀覆寫：色、整體大小倍率、光芒數（缺項沿用原值）。 */
+export interface BurstStyle {
+  tint?: Rgb;
+  scale?: number;
+  rays?: number;
 }
 
 /** 槽位池：平常 24 格；奧義（衝擊波＋速度線）期間擴到 40 格（PROG-2-11068），仍受各類 maxActive 上限約束。 */
@@ -72,7 +81,7 @@ export class BattleJuiceFx {
   private readonly gather: GatherSample = { radius: 0, alpha: 0, core: 0 };
 
   constructor(private readonly getParent: () => Node | null, private readonly layer: () => number) {
-    for (let i = 0; i < JUICE_FX_SLOTS_ULT; i++) this.slots.push({ active: false, kind: FxKind.Ring, x: 0, y: 0, dir: 1, t: 0, dur: 1, hit: 'normal', seed: 0, prof: 'single', big: false });
+    for (let i = 0; i < JUICE_FX_SLOTS_ULT; i++) this.slots.push({ active: false, kind: FxKind.Ring, x: 0, y: 0, dir: 1, t: 0, dur: 1, hit: 'normal', seed: 0, prof: 'single', big: false, style: null });
   }
 
   /** 蓄力光環收束（PROG-2-10317）：sec 秒內由大收束到施放者身上；dir +1 往右看、-1 往左。 */
@@ -85,11 +94,11 @@ export class BattleJuiceFx {
   }
 
   /** 放招瞬間爆發：閃白星芒＋衝擊環（單體再加朝前光束；輔助改柔和上升環）。 */
-  public playBurst(x: number, y: number, dir: number, prof: CastProfile): boolean {
+  public playBurst(x: number, y: number, dir: number, prof: CastProfile, style: BurstStyle | null = null): boolean {
     const c = getBattleJuice().cast;
     if (!c.enabled) return false;
     const spec = castProfileSpecFor(prof);
-    if (!this.spawn(FxKind.Burst, x, y, dir, Math.max(spec.flashSec, spec.ringSec * 1.15), 'normal', c.maxActive, false, prof)) return false;
+    if (!this.spawn(FxKind.Burst, x, y, dir, Math.max(spec.flashSec, spec.ringSec * 1.15), 'normal', c.maxActive, false, prof, 0, style)) return false;
     juiceFxStats.burst++;
     return true;
   }
@@ -237,7 +246,7 @@ export class BattleJuiceFx {
     this.activeCount = 0;
   }
 
-  private spawn(kind: FxKind, x: number, y: number, dir: number, dur: number, hit: HitKind, maxActive: number, big = false, prof: CastProfile = 'single', t0 = 0): boolean {
+  private spawn(kind: FxKind, x: number, y: number, dir: number, dur: number, hit: HitKind, maxActive: number, big = false, prof: CastProfile = 'single', t0 = 0, style: BurstStyle | null = null): boolean {
     // 減少動態：純裝飾粒子不生成；放招閃白（Burst，閃白已 ×0.4）與光暈（Glow，凍結為靜態）保留
     if (!decorativeFxEnabled(loadReduceMotionPref()) && kind !== FxKind.Burst && kind !== FxKind.Glow) return false;
     let used = 0;
@@ -247,7 +256,7 @@ export class BattleJuiceFx {
       if (s.active) { if (s.kind === kind) used++; } else if (!free && i < this.poolLimit) free = s;
     }
     if (!free || used >= maxActive) return false;
-    free.active = true; free.kind = kind; free.x = x; free.y = y; free.dir = dir; free.t = t0; free.dur = dur; free.hit = hit; free.big = big; free.seed = this.seedCounter++ * 7.13; free.prof = prof;
+    free.active = true; free.kind = kind; free.x = x; free.y = y; free.dir = dir; free.t = t0; free.dur = dur; free.hit = hit; free.big = big; free.seed = this.seedCounter++ * 7.13; free.prof = prof; free.style = style;
     this.activeCount++;
     return true;
   }
@@ -345,18 +354,20 @@ export class BattleJuiceFx {
   private drawBurst(g: Graphics, s: Slot): void {
     const spec = castProfileSpecFor(s.prof);
     const t = s.t;
-    const fc = spec.flashColor;
-    const gc = spec.gatherColor;
+    const st = s.style;
+    const k = st?.scale ?? 1;
+    const fc = st?.tint ?? spec.flashColor;
+    const gc = st?.tint ?? spec.gatherColor;
     if (t < spec.flashSec) {
       const fu = t / spec.flashSec;
       const fade = Math.pow(1 - fu, 1.2);
-      const R = spec.flashRadiusPx * (0.8 + 0.5 * easeValue('quadOut', fu));
+      const R = spec.flashRadiusPx * k * (0.8 + 0.5 * easeValue('quadOut', fu));
       if (spec.rays > 0) {
         this.color.set(fc[0], fc[1], fc[2], 255 * fade * this.flashK);
         g.fillColor = this.color;
         const rot = s.prof === 'single' ? Math.PI / 2 : s.seed;
         // 減少動態：光芒數量減半（PROG-2-12105），至少留 1 道
-        const rays = calmParticleCount(spec.rays, loadReduceMotionPref());
+        const rays = calmParticleCount(st?.rays ?? spec.rays, loadReduceMotionPref());
         for (let i = 0; i < rays; i++) {
           const a = rot + i * Math.PI * 2 / rays;
           const len = R * (s.prof === 'single' ? (i & 1 ? 1.3 : 2.6) : (i & 1 ? 1.4 : 2.2));
@@ -398,7 +409,7 @@ export class BattleJuiceFx {
         const delay = p * spec.ringSec * 0.22;
         const ru = (t - delay) / (spec.ringSec - delay);
         if (ru <= 0 || ru >= 1) continue;
-        const rr = spec.ringRadiusPx * (p === 0 ? 1 : 0.72) * (0.2 + 0.8 * easeValue('quadOut', ru));
+        const rr = spec.ringRadiusPx * k * (p === 0 ? 1 : 0.72) * (0.2 + 0.8 * easeValue('quadOut', ru));
         const a = Math.pow(1 - ru, 1.4) * (p === 0 ? 1 : 0.6);
         const lift = s.prof === 'support' ? ru * 34 : 0;
         const w = Math.max(0.5, spec.ringWidthPx * (1 - 0.7 * ru));
