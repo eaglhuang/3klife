@@ -307,13 +307,15 @@ export class SortieSetupController {
         this._refreshDeckOnOpen();
     }
 
-    /** 進編制頁：卡組裡有殼（舊存檔）就拿掉，空位由推薦補上；不動主將與參謀、後勤 */
+    /** 進編制頁：卡組裡有殼（舊存檔）或選卡視窗看不到的卡（未持有）就拿掉，空位由推薦補上；不動主將與參謀、後勤 */
     private _refreshDeckOnOpen(): void {
         const cards = this._deps.prebattle?.cards() ?? [];
         const pendingIds = new Set(cards.filter((c) => isTallyCardPendingEffect(c)).map((c) => c.cardId));
+        const visible = this._deckPool();
         const deck = this._deps.session.deck;
-        if (!deck.some((id) => pendingIds.has(id))) return;
-        const kept = deck.filter((id) => !pendingIds.has(id));
+        const isBad = (id: string): boolean => pendingIds.has(id) || !visible.has(id);
+        if (!deck.some(isBad)) return;
+        const kept = deck.filter((id) => !isBad(id));
         const weights = this._deps.prebattle?.weights;
         // 補位順序：先玩家持有且可用的（不碰原卡組裡的卡）；還不夠四張，才用新玩家本來就會拿到的預設（排除未開放）
         const owned = this._ownedTallies().filter((c) => !c.pendingEffect && !kept.includes(c.cardId));
