@@ -9,6 +9,7 @@ import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
 import type { WorldWar } from '../../shared/lords/WorldTruth';
 import type { WorldEventInput } from '../systems/RivalWorldEvents';
 import type { SeenStorage } from './WarShowSeen';
+import { defaultKeyValueStore } from '../api/remote/ServerLink';
 
 const keyOf = (clanUuid: string): string => `ucuf.lord-attack.notice.${clanUuid}`;
 
@@ -20,6 +21,23 @@ export function lordAttackNoticeSeen(storage: SeenStorage, clanUuid: string, sea
     } catch {
         return false;
     }
+}
+
+/** 拿不到本機儲存時的記憶體後備（同一行程內有效） */
+const lordAttackMemory = new Map<string, string>();
+const lordAttackMemoryStore: SeenStorage = {
+    getItem: (k) => lordAttackMemory.get(k) ?? null,
+    setItem: (k, v) => { lordAttackMemory.set(k, v); },
+};
+
+/** 來攻提示的已跳過紀錄存放：本機儲存優先，拿不到才退回記憶體 */
+export function lordAttackNoticeStore(local: SeenStorage | null = defaultKeyValueStore()): SeenStorage {
+    return local ?? lordAttackMemoryStore;
+}
+
+/** 開新局：清掉這個 clanUuid 的來攻已跳過紀錄（同種子會撞同一個 clanUuid，不清就漏跳） */
+export function clearLordAttackNoticeSeen(storage: SeenStorage, clanUuid: string): void {
+    try { storage.setItem(keyOf(clanUuid), 'null'); } catch { /* 寫不進去就維持原樣 */ }
 }
 
 /** 記下這一季已經跳過來攻提示；寫不進去就下次再跳 */

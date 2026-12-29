@@ -4,6 +4,8 @@
  * 同一個家族重開新局（季號比記過的小）就整份丟掉。
  * Unity 對照：PlayerPrefs 上的一小份清單。
  */
+import { defaultKeyValueStore } from '../api/remote/ServerLink';
+
 export interface SeenStorage {
     getItem(key: string): string | null;
     setItem(key: string, value: string): void;
@@ -45,6 +47,23 @@ export function loadSiegeLostSeen(storage: SeenStorage, clanUuid: string, season
 
 export function markSiegeLostSeen(storage: SeenStorage, clanUuid: string, season: number, keys: readonly string[]): void {
     writeKeys(storage, siegeLostKeyOf(clanUuid), season, [...readKeys(storage, siegeLostKeyOf(clanUuid), season), ...keys], WAR_SHOW_SEEN_MAX);
+}
+
+/** 丟城通知的記憶體後備（拿不到本機儲存時用；同一個行程內有效） */
+const siegeLostMemory = new Map<string, string>();
+const siegeLostMemoryStore: SeenStorage = {
+    getItem: (k) => siegeLostMemory.get(k) ?? null,
+    setItem: (k, v) => { siegeLostMemory.set(k, v); },
+};
+
+/** 丟城通知的已看紀錄存放：本機儲存優先，拿不到才退回記憶體 */
+export function siegeLostSeenStore(local: SeenStorage | null = defaultKeyValueStore()): SeenStorage {
+    return local ?? siegeLostMemoryStore;
+}
+
+/** 開新局：清掉這個 clanUuid 的丟城「看過」紀錄（同種子會撞同一個 clanUuid，不清就漏掉新局的通知） */
+export function clearSiegeLostSeen(storage: SeenStorage, clanUuid: string): void {
+    try { storage.setItem(siegeLostKeyOf(clanUuid), 'null'); } catch { /* 寫不進去就維持原樣 */ }
 }
 
 /** 還沒看過的（保持原順序） */

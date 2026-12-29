@@ -33,6 +33,12 @@ export function dismissAttackNotice(): void {
     notice = null;
 }
 
+/** 換局（開新局／讀別局）：紅點與提示條整個清掉，不靠 clanUuid 過濾（同種子會撞） */
+export function clearAttackAlerts(): void {
+    pending = null;
+    notice = null;
+}
+
 export const ATTACK_TOAST_KEY = 'lobby.rival.attack_toast';
 
 /** 翻譯鍵還沒進主翻譯檔時用內建中文 */

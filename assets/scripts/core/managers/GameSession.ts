@@ -26,6 +26,7 @@ import { canBecomeLiveTutor, type LiveTutorSubject, LIVE_TUTOR_OFFICE_ID } from 
 import { cityCanFall, citiesLostInSave, lostCitiesTo, type SavedCityLoss, seasonsUntilFall, siegeCityFallOn, siegeLossRule } from '../systems/PlayerSiegeLoss';
 import type { CityLost, PlayerSiege } from '../systems/SiegeText';
 import { hegemonNews, NO_HEGEMON_NEWS, type HegemonNewsData } from '../systems/HegemonNews';
+import { clearSiegeLostSeen, siegeLostSeenStore } from '../world/WarShowSeen';
 import geo from '../../../resources/data/world-geo.v1.json';
 import lordBrainRules from '../../../resources/data/lord-brain.v1.json';
 import { applyEraShiftByCities, eraChaosOn, type EraShiftResult } from '../systems/EraShiftByCities';
@@ -458,7 +459,8 @@ import { buildGovernorSnapshot, type GovernorSnapshot } from '../systems/Governo
 import { defenseOutcomeOf } from '../systems/DefenseBattle';
 import { PLAYER_LORD_ID } from '../../shared/lords/WorldState';
 import { lordDefenseFoodLoss, lordDefenseLines, pendingPlayerDefense, withQaLordWar, type LordDefenseResult, type LordWarBattle } from '../systems/LordWarDefense';
-import { newLordAttackLogInputs } from '../world/LordAttackNotice';
+import { clearLordAttackNoticeSeen, lordAttackNoticeStore, newLordAttackLogInputs } from '../world/LordAttackNotice';
+import { clearAttackAlerts } from '../systems/LobbyAttackAlert';
 import { isYearEndDefenseDue } from '../systems/YearEndDefense';
 import { advancePopulation, applyOutingMoraleToEconomy, applyPopulationRout, clampMorale, commerceGoldBase, INITIAL_MORALE, INITIAL_POPULATION, MORALE_DELTA, normalizeCityEconomy, populationBonusAmount, populationCapOf, RELIEF_MISSION_TEMPLATE_ID, type CityEconomyState } from '../systems/CityEconomy';
 import type { WorldCity } from '../../shared/lords/WorldTruth';
@@ -5742,8 +5744,38 @@ export class GameSession implements AcademyRecordPort {
         this._factorDictionary = mergeCustomFactors(this._baseFactorDictionary, custom);
     }
 
-        /** 開新局：時鐘與卡組歸零，名冊不動（由開場流程決定初始武將） */
+    /** 換局次數（開新局、讀別局才遞增；同一局重讀不變）：UI 用來判斷「這一局」，同一天換局也能重新歸檔 */
+    private _runSerial = 0;
+    public get runSerial(): number { return this._runSerial; }
+
+    /**
+     * 換局（開新局，或讀到別局的存檔）時清掉記憶體裡屬於上一局的暫存。只放不進存檔的東西；存檔內的欄位由各自的還原流程覆蓋。
+     * 同一局重讀不呼叫（呼叫端判斷 npcPlayerId）。_playerOriginId／_playerSeatId 不在此清：開局流程在 startNewGame 之前設定。
+     */
+    private _clearRunRuntime(): void {
+        this._runSerial += 1;
+        clearAttackAlerts();
+        this._rumorAftermath.clear();
+        this._rumorOutcomes = [];
+        this._pendingPartingClaims = [];
+        this._tallyNotices = [];
+        this._dualCardSettlements = [];
+        this._prisonerGearNotices = [];
+        this._tallyFoodDiscountArmed = false;
+        this._vacantLeadChecked = false;
+        this._recallAsked.clear();
+        this._streetEnergyRuntime = {};
+        this._cityTributeSnapshot = null;
+        this._hegemonNews = NO_HEGEMON_NEWS;
+        this._lastLifeBondBirths = [];
+        this._hallMapSavedOwners = {};
+        this._victoryEpiphanyClan = null;
+        this._victoryEpiphanyAskedKey = null;
+    }
+
+    /** 開新局：時鐘與卡組歸零，名冊不動（由開場流程決定初始武將） */
     public startNewGame(seed: number = Math.floor(Math.random() * 4294967296)): void {
+        this._clearRunRuntime();
         this._unificationSeen = false;
         this._seeded = new SeededRandom(seed);
         this._preLifespanRoster = null;
@@ -5974,6 +6006,9 @@ export class GameSession implements AcademyRecordPort {
         this._worldEvents = createWorldEventQueue();
         this._pendingAlly = null;
         this._allyDroppedNotice = null;
+        // 同種子開新局會撞同一個 clanUuid：丟城「看過」紀錄要跟著清掉，新局才會再跳
+        clearSiegeLostSeen(siegeLostSeenStore(), this.clanUuid);
+        clearLordAttackNoticeSeen(lordAttackNoticeStore(), this.clanUuid);
     }
 
     /**
@@ -15068,6 +15103,8 @@ export class GameSession implements AcademyRecordPort {
         const prevNpcPlayerId = this._npcPlayerId;
         const incomingNpcPlayerId = normalizeNpcPlayerId(snapshot.npcPlayerId);
         const sameGame = incomingNpcPlayerId !== null && incomingNpcPlayerId === prevNpcPlayerId;
+        // 換了別局：上一局的記憶體暫存全部清掉；同一局重讀保留
+        if (!sameGame) this._clearRunRuntime();
         // 套用到一半丟錯就一直維持「不可落盤」，下次讀檔成功才解除
         this._applying += 1;
         // 換了一份進度：上一份還沒結束的戰鬥結算不再壓存檔

@@ -7,7 +7,7 @@ import { openUnification } from '../coreux/UnificationPage';
 import { allyDroppedReportLines, siegeDefenseBody, siegeReportLines } from '../../core/systems/SiegeText';
 import { siegeCityFallOn } from '../../core/systems/PlayerSiegeLoss';
 import { openSiegeLost } from '../coreux/SiegeLostPopup';
-import { loadSiegeLostSeen, markSiegeLostSeen, unseenSiegeLost } from '../../core/world/WarShowSeen';
+import { loadSiegeLostSeen, markSiegeLostSeen, siegeLostSeenStore, unseenSiegeLost } from '../../core/world/WarShowSeen';
 import { cityTributeFlagged, cityTributeReportLines } from '../../core/systems/CityTribute';
 import { rumorOutcomeLine } from '../../core/systems/RumorOutcome';
 import { createSeasonMarkerFeed } from '../core/SeasonMarkerFeed';
@@ -171,11 +171,9 @@ import { GeneralListComposite } from '../components/GeneralListComposite';
 import { showConfirmModal } from '../components/ConfirmModal';
 import { academyLobbyTips } from '../core/AcademyLobbyTip';
 import { defaultKeyValueStore } from '../../core/api/remote/ServerLink';
-import { lordAttackNoticeSeen, markLordAttackNoticeSeen } from '../../core/world/LordAttackNotice';
+import { lordAttackNoticeSeen, lordAttackNoticeStore, markLordAttackNoticeSeen } from '../../core/world/LordAttackNotice';
 import type { SeenStorage } from '../../core/world/WarShowSeen';
 
-const lordAttackMemory = new Map<string, string>();
-const siegeLostMemory = new Map<string, string>();
 import { reloadApp } from '../../core/services/SaveRestartRunner';
 import { warnVolatileSaveOnce } from '../components/VolatileSaveNotice';
 import { installSavePausedHint } from '../components/SavePausedHint';
@@ -4798,8 +4796,10 @@ export class LobbyScene extends Component {
         const d = new Date();
         const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         // 沒看完的日報每次戰後回大廳都還在：同一天只收一次信箱，玩家把紀要清掉後不再冒出來（只記在這次執行，不進存檔）
-        if (quietDailyFiled === dateKey) return;
-        quietDailyFiled = dateKey;
+        // 歸檔記號含換局次數：同一天換了局（開新局或讀別局）新局也要歸檔一次
+        const filedKey = `${session.runSerial}|${dateKey}`;
+        if (quietDailyFiled === filedKey) return;
+        quietDailyFiled = filedKey;
         if (session.fileSeasonDigest([buildDailyDigestNote(session.gameTime.totalSeasonsElapsed, dateKey)]) === 0) return;
         void session.save().catch(() => undefined);
         this._mindPanel?.refresh();
@@ -10412,12 +10412,12 @@ export class LobbyScene extends Component {
 
     /** 來攻提示的已看紀錄：本機存放；拿不到本機儲存時退回記憶體（同 WorldWarShowLayer） */
     private _lordAttackStore(): SeenStorage {
-        return defaultKeyValueStore() ?? { getItem: (k) => lordAttackMemory.get(k) ?? null, setItem: (k, v) => { lordAttackMemory.set(k, v); } };
+        return lordAttackNoticeStore();
     }
 
     /** 丟城通知的已看紀錄：本機存放；拿不到本機儲存時退回記憶體（同來攻提示） */
     private _siegeLostStore(): SeenStorage {
-        return defaultKeyValueStore() ?? { getItem: (k) => siegeLostMemory.get(k) ?? null, setItem: (k, v) => { siegeLostMemory.set(k, v); } };
+        return siegeLostSeenStore();
     }
 
     /** 大廳進場補彈：存檔裡最近一季丟的、還沒看過的，出一次並標記；別的窗還在跑就留到下次進場 */
