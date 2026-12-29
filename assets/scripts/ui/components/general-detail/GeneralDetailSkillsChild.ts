@@ -15,6 +15,7 @@ import type { UITemplateBinder } from '../../core/UITemplateBinder';
 import type { GeneralConfig, GeneralTacticSlotConfig, GeneralUltimateSlotConfig } from '../../../core/models/GeneralUnit';
 import { ultimateProgressOfGeneral } from '../../../core/systems/UltimateProgress';
 import { ultimateActionView } from '../../core/UltimateActionView';
+import { announceUltimateAwakenFailure } from '../../core/UltimateAwakenHint';
 import { starUpMaterialOf } from '../../../core/systems/StarUpMaterial';
 import {
     formatBulletList,
@@ -158,6 +159,9 @@ export class GeneralDetailSkillsChild extends ChildPanelBase {
         const result = await services().session.awakenBloodlineUltimate(cfg.id);
         if (result.ok === false) {
             UCUFLogger.info(LogCategory.LIFECYCLE, '[SkillsChild] 點亮奧義未成功', { reason: result.reason, generalId: cfg.id });
+            announceUltimateAwakenFailure(result.reason, (key) => this.t(key), (line) => {
+                services().event.emit('SHOW_TOAST', { message: line, duration: 3 });
+            });
             this.onDataUpdate(cfg);
             return;
         }
