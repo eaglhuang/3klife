@@ -11658,10 +11658,13 @@ export class GameSession implements AcademyRecordPort {
             this._recordGain(beforeTreasure, 'DROP');
         }
         // 放走俘虜的未來來投（5%）：依 uid 查配置以初始狀態入冊；查不到配置就略過並記警告
+        await this._syncLocalDeadIds();
         const futureReturns = rollFutureReturns(this._prison, advance.current.totalSeasonsElapsed, this._random);
         this._prison = futureReturns.state;
         const returning: GeneralConfig[] = [];
         for (const entry of futureReturns.returned) {
+            // 待歸隊期間已故（老死、陣亡）：不復活；紀錄已由 rollFutureReturns 移除，不發通知與好感
+            if (this.isLocallyDead(entry.targetUid)) continue;
             const template = this._generalTemplates.find((general) => general.id === entry.targetUid);
             if (template) returning.push({ ...template });
             else console.warn(`[prison] 來投武將 ${entry.targetUid} 查無配置，略過`);
