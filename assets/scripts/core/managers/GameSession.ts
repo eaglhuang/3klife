@@ -8450,7 +8450,7 @@ export class GameSession implements AcademyRecordPort {
         if (!cityTributeFlagged()) return this._saveExtra;
         // 沒有武將資料（尚未載入）時不改寫任命，免得把有效任命誤清
         if (this._roster.getAll().length === 0) return this._saveExtra;
-        return { ...this._saveExtra, cityExtra: cityExtraForSave(this._saveExtra.cityExtra ?? {}, this.officerAppointments) };
+        return { ...this._saveExtra, cityExtra: cityExtraForSave(this._saveExtra.cityExtra ?? {}, this._keepCaptivePosts(this.officerAppointments)) };
     }
 
     /** 易主偵測（?cityTribute=1）：上次看到是玩家的、現在不是了，任命清掉；成長與金糧保留 */
@@ -12455,6 +12455,25 @@ export class GameSession implements AcademyRecordPort {
         return liveAppointments(this._officerAppointments, this.officerPostCities(), this.officerPostGenerals());
     }
 
+    /**
+     * vacatePosts 關著：被擒要不要卸職還沒裁，寫回或存檔時把他原來的官職留著（在任表仍不算他）。
+     * 那一格已派給別人、或城不是玩家的了就不留。
+     */
+    private _keepCaptivePosts(next: OfficerAppointments): OfficerAppointments {
+        if (v66On('vacatePosts')) return next;
+        const captive = new Set(this._roster.getAll().filter((g) => isCaptive(g) && !isGeneralDead(g)).map((g) => g.id));
+        if (captive.size === 0) return next;
+        const owned = new Set(this.officerPostCities().map((c) => c.cityId));
+        let out = next;
+        for (const [cityId, posts] of Object.entries(this._officerAppointments)) {
+            if (!owned.has(cityId)) continue;
+            for (const [postId, generalId] of Object.entries(posts)) {
+                if (captive.has(generalId) && !out[cityId]?.[postId]) out = { ...out, [cityId]: { ...out[cityId], [postId]: generalId } };
+            }
+        }
+        return out;
+    }
+
     /** 活教官只能任文學掾 */
     private _dropTutorOffices(): void {
         this._dropAppointments((generalId, postId) => postId !== LIVE_TUTOR_OFFICE_ID && this.isLivingInstructor(generalId));
@@ -12478,7 +12497,7 @@ export class GameSession implements AcademyRecordPort {
             const check = officerChangeCheck(city, postId, generalId, this.officerPostGenerals(), live, CITY_TRIBUTE_TUNING, (id) => this.isLivingInstructor(id), move);
             if (!check.ok) return check;
         }
-        this._officerAppointments = generalId === null ? removeOfficer(live, cityId, postId) : appointOfficer(live, cityId, postId, generalId);
+        this._officerAppointments = this._keepCaptivePosts(generalId === null ? removeOfficer(live, cityId, postId) : appointOfficer(live, cityId, postId, generalId));
         return { ok: true };
     }
 
@@ -12561,8 +12580,8 @@ export class GameSession implements AcademyRecordPort {
         if (!cityTributeFlagged()) return 0;
         const before = this.officerAppointments;
         const r = fillEmptyOfficerPosts(this.officerPostCities(), Array.from(this.officerPostGenerals().values()), before, CITY_TRIBUTE_TUNING, (id) => this.isLivingInstructor(id));
-        this._officerAppointments = r.appointments;
-        return appointmentChanges(before, this._officerAppointments);
+        this._officerAppointments = this._keepCaptivePosts(r.appointments);
+        return appointmentChanges(before, r.appointments);
     }
 
     /** 某城的收入（之前＝沒任命、之後＝目前任命；年數字，不計戰事） */
@@ -12593,8 +12612,9 @@ export class GameSession implements AcademyRecordPort {
             this.syncCityOwnership();
             const generals = this.officerPostGenerals();
             this._dropTutorOffices();
-            this._officerAppointments = liveAppointments(this._officerAppointments, plainCities, generals);
-            const cities = applyOfficerMulToCities(plainCities, this._officerAppointments, generals);
+            const live = liveAppointments(this._officerAppointments, plainCities, generals);
+            this._officerAppointments = this._keepCaptivePosts(live);
+            const cities = applyOfficerMulToCities(plainCities, live, generals);
             // 季報的「上季」讀城記錄的 p（上季實收），不重算；沒有 p 的城照舊重算
             const outlook = lastSeasonFromStock(cityTributeOutlookOf(cities, this._worldSave.worldWars ?? [], season, undefined, catalog, endedSeasonOf(this._clock.state.currentSeason)), this._saveExtra.cityExtra ?? {});
             const due = cityTributeLineOf(outlook.actual, this._military.food, this._military.foodCap);
@@ -12605,7 +12625,7 @@ export class GameSession implements AcademyRecordPort {
             // 城記錄換季（只在旗標開啟時；同一季只會走到這裡一次，見 settleSeasonPayroll 開頭的 lastSettledSeason）
             const owned = this._playerCityList();
             let extra = putSeasonStock(this._saveExtra.cityExtra ?? {}, outlook.actual, owned);
-            extra = settleCityGrowthSeason(extra, catalog, owned, this._officerAppointments, generals);
+            extra = settleCityGrowthSeason(extra, catalog, owned, live, generals);
             this._saveExtra = { ...this._saveExtra, cityExtra: clearScouts(extra) };
         }
         this.cityDevSeasonEnd(season);
