@@ -1271,6 +1271,11 @@ const KNOWN_PRODUCT_ITEM_IDS: ReadonlySet<string> = knownProductItemIds(DEFAULT_
 
 type NamableChild = { motherId?: string; fatherId?: string; namedByPlayer?: boolean; pregnancySeasonsLeft?: number };
 
+/** 比對用：去掉存檔時間戳後的 JSON */
+function stableSnapshotJson(snapshot: PlayerSaveSnapshot): string {
+    return JSON.stringify({ ...snapshot, savedAt: undefined });
+}
+
 export class GameSession implements AcademyRecordPort {
     /** 掛上 AdultGate 的實際年齡來源（欄位初始化即執行） */
     private readonly _adultGateHook = setActualAgeSource((id) => this.actualAgeOf(id));
@@ -15062,6 +15067,8 @@ export class GameSession implements AcademyRecordPort {
 
     /** via＝改用指定的存檔出口（命令處理器內存檔時用，避免經佇列排隊死結；見 AcademyHost.persist） */
     public async save(via?: Pick<SessionSaveService, 'save'>): Promise<PlayerSaveSnapshot> {
+        // 讀檔未完成：記憶體還不是玩家的進度，不可寫檔；只記下「要存」，讀完後再補一次（不 await，避免 load 內部等自己）
+        if (this._loading > 0) { this._loadSaveWanted = true; return stampSnapshot(this.createSnapshot()); }
         const service = via ?? this._requireSave();
         const snapshot = stampSnapshot(this.createSnapshot());
         const held = this._savesHeld && !(via && this._viaPassHold === this._saveHoldSeq);
@@ -15081,6 +15088,12 @@ export class GameSession implements AcademyRecordPort {
 
     /** 把快照套用的結果回報給存檔服務（同步衝突取代記憶體用）；失敗後禁止存檔 */
     private _saveFailing = false;
+    /** 讀檔進行中（含等主檔讀取）；>0 時 save() 不寫檔，只記下 _loadSaveWanted */
+    private _loading = 0;
+    /** 讀檔期間有人要求存檔；讀完後只有套用完成之後狀態又有變（或沒有舊檔）才補存一次 */
+    private _loadSaveWanted = false;
+    /** 讀檔套用途中必須寫的一次（舊檔補 npcPlayerId 的回寫，既有行為）；讀完照寫 */
+    private _loadMustWrite = false;
     /** 這局已有存檔（讀到或寫成功過）／讀檔套用中／換季或戰鬥結算中：切背景落盤只看這三個 */
     private _hasDocument = false;
     private _applying = 0;
@@ -15112,7 +15125,11 @@ export class GameSession implements AcademyRecordPort {
     public async load(): Promise<boolean> {
         const save = this._requireSave();
         this._applying += 1;
+        this._loading += 1;
         this._hasDocument = false;
+        let baseline: string | null = null;
+        let loaded = false;
+        let failed = false;
         try {
             const snapshot = await save.load();
             // 讀到了就先解除封鎖：套用途中舊檔補欄位會寫回一次
@@ -15133,13 +15150,36 @@ export class GameSession implements AcademyRecordPort {
             if (save.lastLoadRecoveredFromBackup()) {
                 this._emit(GAME_SESSION_EVENTS.LoadRecoveredFromBackup, snapshot);
             }
+            // 套用完成後的狀態當基準：之後有變才補寫（時間戳不算）
+            baseline = stableSnapshotJson(this.createSnapshot());
+            loaded = true;
             return true;
         } catch (error) {
+            failed = true;
             this._hasDocument = false;
             await save.reportSessionLoad?.(false);
             throw error;
         } finally {
             this._applying -= 1;
+            this._loading -= 1;
+            // 讀完才補存（放在 try 外，補存失敗不會被當成讀檔失敗而封住存檔）；讀檔失敗時留著旗標，等下次讀檔成功再補
+            if (!failed) await this._flushLoadSaveWanted(baseline);
+        }
+    }
+
+    /** 讀檔期間被要求存過：讀到的檔案與現在記憶體一致就不寫；沒有舊檔或狀態有變才補寫一次 */
+    private async _flushLoadSaveWanted(baseline: string | null): Promise<void> {
+        if (this._loading > 0 || (!this._loadSaveWanted && !this._loadMustWrite)) return;
+        const wanted = this._loadSaveWanted;
+        const mustWrite = this._loadMustWrite;
+        this._loadSaveWanted = false;
+        this._loadMustWrite = false;
+        const changed = baseline === null || stableSnapshotJson(this.createSnapshot()) !== baseline;
+        if (!mustWrite && !(wanted && changed)) return;
+        try {
+            await this.save();
+        } catch (error) {
+            console.warn('[GameSession] 讀完後補存失敗', error);
         }
     }
 
@@ -15372,7 +15412,9 @@ export class GameSession implements AcademyRecordPort {
         // 舊存檔裡已退役仍持虎符：只在記憶體收回，等玩家下一次正常存檔才寫回
         this._reclaimRetiredTallies();
         if (npcIdBackfilled) {
-            await this.save();
+            // 讀檔途中不可在這裡 await save（會被讀檔閘門記成等待）：改記成讀完必寫一次
+            if (this._loading > 0) this._loadMustWrite = true;
+            else await this.save();
         }
         this._applying -= 1;
         this._emit(GAME_SESSION_EVENTS.Loaded, snapshot);
