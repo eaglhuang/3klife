@@ -127,7 +127,7 @@ export function createGovernorHallControllerSuite(): TestSuite {
         }).getFlowView();
         assert.equals('去內政牆接商業任務', flow.texts.govGoldHint);
         assert.isTrue(flow.actives.govGoldHint);
-        assert.equals('ui.governor.goldHint', keys[0]);
+        assert.isTrue(keys.includes('ui.governor.goldHint'));
     });
 
     suite.test('黃金基礎值為 0 且沒注入 t 時退回 zh-TW 預設文字', () => {

@@ -226,7 +226,7 @@ export function governorHostOf(ctx: LobbyRivalContext, openCampaign: () => void)
     return {
         state: () => governorStateOf(ctx.session(), ctx.gold(), ctx.lookup),
         // 黃金由大廳錢包扣，糧草與待生效狀態由 GameSession 處理；成功才存檔
-        upgrade: () => { territoryUpgradeOf(ctx.session(), (amount) => ctx.spendGold(amount)); },
+        upgrade: () => { territoryUpgradeOf(ctx.session(), (amount) => ctx.spendGold(amount), (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); }, (key, zh) => services().i18n.tr(key, zh)); },
         openDomestic: () => ctx.openDomestic(),
         openCampaign,
         lookup: ctx.lookup,

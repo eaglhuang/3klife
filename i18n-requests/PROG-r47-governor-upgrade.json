@@ -1,0 +1,26 @@
+{
+  "task": "PROG-r47-governor-upgrade",
+  "requests": [
+    {
+      "key": "ui.governor.upgrade.reject_max_level_r47",
+      "zhTW": "已達最高等級",
+      "screen": "governor_hall",
+      "maxWidth": 10,
+      "note": "太守府升級按鈕的停用原因；領地已是最高等級時顯示。語氣平實，一句話說明為何不能升。"
+    },
+    {
+      "key": "ui.governor.upgrade.reject_pending_r47",
+      "zhTW": "已有待生效的升級",
+      "screen": "governor_hall",
+      "maxWidth": 14,
+      "note": "太守府升級按鈕的停用原因；已有升級排在季結生效時顯示。語氣平實，說明要等換季才能再升。"
+    },
+    {
+      "key": "ui.governor.upgrade.reject_gold_r47",
+      "zhTW": "黃金不足",
+      "screen": "governor_hall",
+      "maxWidth": 6,
+      "note": "太守府升級按鈕的停用原因；黃金不夠升級時顯示（後接「需 X，現有 Y」）。與俘虜域的 prisonerDisposal.blocked.gold 同字但獨立，不共用鍵。"
+    }
+  ]
+}

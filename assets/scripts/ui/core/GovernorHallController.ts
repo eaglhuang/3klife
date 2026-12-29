@@ -41,12 +41,25 @@ export const GOLD_HINT_KEY = 'ui.governor.goldHint';
 /** 語系表未載入或沒有該 key 時的 zh-TW 預設 */
 export const GOLD_HINT_FALLBACK = '城庫空空如也？去內政牆接個商業任務，錢就進來啦！';
 
-const UPGRADE_REJECT_TEXT: Record<TerritoryUpgradeRejectReason, string> = {
+export const UPGRADE_REJECT_TEXT: Record<TerritoryUpgradeRejectReason, string> = {
     'max-level': '已達最高等級',
     'upgrade-pending': '已有待生效的升級',
     'insufficient-food': '糧草不足',
     'insufficient-gold': '黃金不足',
 };
+
+/** 升級被拒原因的翻譯鍵（r47）；糧草／黃金沿用既有鍵。 */
+export const UPGRADE_REJECT_KEY: Record<TerritoryUpgradeRejectReason, string> = {
+    'max-level': 'ui.governor.upgrade.reject_max_level_r47',
+    'upgrade-pending': 'ui.governor.upgrade.reject_pending_r47',
+    'insufficient-food': 'toast.no_grain',
+    'insufficient-gold': 'ui.governor.upgrade.reject_gold_r47',
+};
+
+/** 取升級被拒原因的文字：先查鍵，查不到（回傳鍵本身或空）就退回原文。 */
+export function upgradeRejectText(reason: TerritoryUpgradeRejectReason, tr: (key: string, zh: string) => string = (_k, zh) => zh): string {
+    return tr(UPGRADE_REJECT_KEY[reason], UPGRADE_REJECT_TEXT[reason]);
+}
 
 /** 未傳入等級資訊時的預設：Lv1、2 格、無待生效升級，升級按鈕不可按。 */
 const DEFAULT_TERRITORY: GovernorTerritoryInfo = {
@@ -67,7 +80,10 @@ export class GovernorHallController {
         const owned = info.owned;
         // 不足提示附上所需與現有，玩家才知道還差多少。
         const shortageText = (reason: TerritoryUpgradeRejectReason): string => {
-            const base = UPGRADE_REJECT_TEXT[reason];
+            const base = upgradeRejectText(reason, (key, zh) => {
+                const text = this._deps.t?.(key);
+                return text && text !== key ? text : zh;
+            });
             if (!owned) return base;
             if (reason === 'insufficient-food') return `${base}（需 ${plan.cost.food}，現有 ${owned.food}）`;
             if (reason === 'insufficient-gold') return `${base}（需 ${plan.cost.gold}，現有 ${owned.gold}）`;
