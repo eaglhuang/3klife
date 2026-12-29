@@ -94,7 +94,7 @@ export function createLifeWorkSuite(): TestSuite {
         assert.equals(workWageText('mkt_smithy'), '4～18');
         const zh = (k: string): string => LIFE_WORK_ENTER_ZH[k];
         assert.equals(workEnterText('out_ferry', 3, zh), '打工賺錢\n工錢4～18金 剩3次');
-        assert.equals(workEnterText('mkt_smithy', null, zh), '打工賺錢 工錢4～18金\n要有家臣在店裡');
+        assert.equals(workEnterText('mkt_smithy', null, zh), '打工賺錢 工錢4～18金\n要先派一位家臣進店');
         for (const r of enterRequestJson.requests) assert.equals(r.zhTW, LIFE_WORK_ENTER_ZH[r.key]);
     });
 

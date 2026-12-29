@@ -1363,12 +1363,14 @@ export class LifeProtoScene extends Component {
         const workLabel = this.workEnterLabel(venueId);
         const lookAt = kinds.indexOf('look');
         if (workLabel && lookAt >= 0) labels[lookAt] = workLabel;
+        // 打工鈕寫「要先派一位家臣進店」時灰階（店裡沒有自家家臣）
+        const workNoHand = !!workLabel && !this.workEnterHand(venueId);
         const iconOf = (i: number): string => {
             const e = list?.[i];
             if (e?.kind === 'play') return shopRosterPlayIcon(venueId) ?? view.bg;
             return (e?.id ? shopEntryIconOf(e.id) : null) ?? view.bg;
         };
-        const tilesOf = (pg: number[]): ShopRosterDirect[] => pg.map((i) => ({ action: `entry:${i}`, label: labels[i], icon: iconOf(i) }));
+        const tilesOf = (pg: number[]): ShopRosterDirect[] => pg.map((i) => ({ action: `entry:${i}`, label: labels[i], icon: iconOf(i), disabled: workNoHand && kinds[i] === 'look' }));
         let pagedPages: number[][] = [];
         let pagedNo = 0;
         const routeDirect = this.shopRosterRouteOf(venueId, entries, hasArt) === 'direct';
@@ -1381,7 +1383,7 @@ export class LifeProtoScene extends Component {
             const extras = kinds.map((k, i) => ({ k, i })).filter((x) => x.k === 'extra');
             const single = heroes.length === 1 && extras.length === 0;
             const acts: ShopRosterDirect[] = [
-                ...heroes.map(({ k, i }) => ({ action: `entry:${i}`, label: single && !workLabel ? view.enterLabel : labels[i], icon: k === 'play' ? (shopRosterPlayIcon(venueId) ?? view.bg) : view.bg })),
+                ...heroes.map(({ k, i }) => ({ action: `entry:${i}`, label: single && !workLabel ? view.enterLabel : labels[i], icon: k === 'play' ? (shopRosterPlayIcon(venueId) ?? view.bg) : view.bg, disabled: workNoHand && k === 'look' })),
                 ...extras.map(({ i }) => ({ action: `entry:${i}`, label: labels[i] })),
             ];
             if (acts.length > 0) {
@@ -5924,14 +5926,19 @@ export class LifeProtoScene extends Component {
     /** 店門頁打工鈕文字；不是打工店（或不是可打工的大街）回 null。次數看店裡第一位自家家臣 */
     private workEnterLabel(venueId: string): string | null {
         if (!this.opts.visit || !this.workOpenAt(venueId)) return null;
-        const owned = ownedLivingGenerals(services().session.roster);
-        const realId = this.actors.filter((x) => x.arrived && x.sceneId === venueId)
-            .map((x) => this.realIdOfActor(x.id))
-            .find((id) => owned.some((g) => g.id === id));
+        const realId = this.workEnterHand(venueId);
         const t = services().session.gameTime;
         const left = realId ? this.workDesk().left(realId, seasonKeyOf(t.currentYear, t.currentSeason), venueId) : null;
         const fixed = venueId === GUILD_VENUE_ID ? this.errandSilver() ?? undefined : undefined;
         return workEnterText(venueId, left, (k) => this.tOrZh(k, LIFE_WORK_ENTER_ZH[k] ?? k), fixed);
+    }
+
+    /** 店裡第一位自家家臣的真實 id；沒有回 null */
+    private workEnterHand(venueId: string): string | null {
+        const owned = ownedLivingGenerals(services().session.roster);
+        return this.actors.filter((x) => x.arrived && x.sceneId === venueId)
+            .map((x) => this.realIdOfActor(x.id))
+            .find((id) => owned.some((g) => g.id === id)) ?? null;
     }
 
     private errandSilver(): number | null {

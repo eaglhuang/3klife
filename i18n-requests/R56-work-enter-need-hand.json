@@ -1,0 +1,19 @@
+{
+  "task": "R56-work-enter-need-hand",
+  "requests": [
+    {
+      "key": "life.work.enter.need_hand",
+      "zhTW": "打工賺錢 工錢{0}金\n要先派一位家臣進店",
+      "screen": "life",
+      "maxWidth": 28,
+      "note": "店門頁打工鈕，店裡沒有自家家臣時（灰階，不能按）。{0}＝工錢。說明缺的是「先派人進店」。"
+    },
+    {
+      "key": "life.work.errand.enter.need_hand",
+      "zhTW": "打工賺錢 工錢{0}銀兩\n要先派一位家臣進店",
+      "screen": "life",
+      "maxWidth": 28,
+      "note": "行會雜差門頁打工鈕，店裡沒有自家家臣時（灰階）。{0}＝銀兩數。"
+    }
+  ]
+}

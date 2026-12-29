@@ -59,7 +59,7 @@ export function workEnterText(venueId: string, left: number | null, text: WorkTe
     // 固定工錢＝行會雜差，付的是家族銀兩
     const head = fixedWage === undefined ? 'life.work.enter' : 'life.work.errand.enter';
     return left === null
-        ? text(`${head}.nobody`).replace('{0}', wage)
+        ? text(`${head}.need_hand`).replace('{0}', wage)
         : text(`${head}.left`).replace('{0}', wage).replace('{1}', String(left));
 }
 

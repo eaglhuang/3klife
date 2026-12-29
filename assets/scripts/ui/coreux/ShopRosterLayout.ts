@@ -10,7 +10,7 @@ import { UX_LINE, UX_MIN, uxButtonInnerW, uxFitText, uxFrame, uxLineCount, type 
 export interface ShopRosterRow { id: string; name: string; activity: string | null }
 
 /** 店門頁底部直接放的大按鈕：play＝進店玩一次，look＝進店看看（兩顆左右；只有一顆時寬滿）。 */
-export interface ShopRosterDirect { action: string; label: string; /** 有值＝大按鈕（上方放示意圖：玩法圖示或店景）；沒有＝其他入口小按鈕（與關閉並排在最下一列） */ icon?: string }
+export interface ShopRosterDirect { action: string; label: string; /** 有值＝大按鈕（上方放示意圖：玩法圖示或店景）；沒有＝其他入口小按鈕（與關閉並排在最下一列） */ icon?: string; /** 灰階不能按（例：店裡沒有家臣，打工鈕） */ disabled?: boolean }
 
 /** 玩一次的示意圖：有對應玩法圖示的店用圖示，沒有的（裁切內景）回傳 null，由呼叫端退回店景圖 */
 export const SHOP_ROSTER_PLAY_ICON: Record<string, string> = {
@@ -195,7 +195,7 @@ export function shopRosterScreen(width: number, height: number, view: ShopRoster
             const ty = gridTop + r * (tileImgH + css(4) + tileBtnH + rowGap);
             const fit = (d.icon ?? '').indexOf('life/skill-art/') === 0 ? 'contain' : 'cover';
             out.push({ k: 'image', framed: true, path: d.icon ?? view.bg, bright: 1, fit, action: d.action, x: tx, y: ty, w: tw, h: tileImgH });
-            out.push({ k: 'button', name: `BtnRosterTile${i}`, action: d.action, style: i === 0 ? 'gold' : 'dark', label: d.label, size: tileFont, wrap: true, x: tx, y: ty + tileImgH + css(4), w: tw, h: tileBtnH });
+            out.push({ k: 'button', name: `BtnRosterTile${i}`, action: d.action, style: i === 0 && !d.disabled ? 'gold' : 'dark', label: d.label, size: tileFont, wrap: true, disabled: d.disabled, x: tx, y: ty + tileImgH + css(4), w: tw, h: tileBtnH });
         });
         const bottomRow: { name: string; action: string; label: string }[] = [];
         if (paged.pages > 1) bottomRow.push({ name: 'BtnRosterMore', action: 'more', label: paged.moreLabel });
@@ -212,7 +212,7 @@ export function shopRosterScreen(width: number, height: number, view: ShopRoster
             const fit = (d.icon ?? '').indexOf('life/skill-art/') === 0 ? 'contain' : 'cover';
             out.push({ k: 'image', framed: true, path: d.icon ?? view.bg, bright: 1, fit, action: d.action, x, y: iconY, w: hbw, h: iconH });
             const two = d.label.indexOf('\n') >= 0; // 兩行字（打工鈕）縮小並換行
-            out.push({ k: 'button', name: `BtnRosterHero${i}`, action: d.action, style: 'gold', label: d.label, size: two ? uxFitText(d.label, uxButtonInnerW(hbw, p), btnH - 6, css(16), min).size : css(18), wrap: two, x, y: btnY, w: hbw, h: btnH });
+            out.push({ k: 'button', name: `BtnRosterHero${i}`, action: d.action, style: 'gold', label: d.label, disabled: d.disabled, size: two ? uxFitText(d.label, uxButtonInnerW(hbw, p), btnH - 6, css(16), min).size : css(18), wrap: two, x, y: btnY, w: hbw, h: btnH });
         });
         const row: { name: string; action: string; label: string; style: 'dark' | 'gold' }[] = [
             ...extras.map((d, i) => ({ name: `BtnRosterExtra${i}`, action: d.action, label: d.label, style: 'dark' as const })),

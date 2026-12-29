@@ -41,7 +41,9 @@ export const LIFE_WORK_ZH: Readonly<Record<string, string>> = {
 export const LIFE_WORK_ENTER_ZH: Readonly<Record<string, string>> = {
     'life.work.enter.left': '打工賺錢\n工錢{0}金 剩{1}次',
     'life.work.enter.nobody': '打工賺錢 工錢{0}金\n要有家臣在店裡',
+    'life.work.enter.need_hand': '打工賺錢 工錢{0}金\n要先派一位家臣進店',
     'life.work.errand.enter.left': '打工賺錢\n工錢{0}銀兩 剩{1}次',
+    'life.work.errand.enter.need_hand': '打工賺錢 工錢{0}銀兩\n要先派一位家臣進店',
     'life.work.errand.enter.nobody': '打工賺錢 工錢{0}銀兩\n要有家臣在店裡',
 };
 
