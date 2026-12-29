@@ -579,6 +579,19 @@
       "repeatMul": [
         1
       ]
+    },
+    {
+      "id": "battle_win",
+      "code": 33,
+      "actor": "general",
+      "label": "出戰勝利（正式結算）",
+      "source": "inventory: battle_win（cityTribute 開著才記）",
+      "recordPoint": "GameSession._recordBattle（player-win、有場次號、非教學戰、非極速決戰）→ 每座玩家擁有的城各一筆（和季末固定經驗同一批城）",
+      "recordNote": "每場勝仗一筆；同一場只記一次（場次號 battleClaimId 去重）。數值暫定：battleWinExp＝exp＝playerExp＝4；battleWinSeasonCap＝cap＝12（每季約 3 場，超過不給，換季歸零，靠既有 cityDev 計數器，不加欄位）。",
+      "exp": 4,
+      "playerExp": 4,
+      "cap": 12,
+      "repeatMul": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
     }
   ],
   "largeTypes": [

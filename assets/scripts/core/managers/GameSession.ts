@@ -12266,6 +12266,16 @@ export class GameSession implements AcademyRecordPort {
     }
 
     /**
+     * 出戰勝利（正式結算 player-win）：每座玩家擁有的城各記一筆，和季末固定經驗（grantPlayerSeasonExp）給的城一致。
+     * 同一場只記一次靠 battleClaimId（_recordBattle 開頭的結算去重）；沒有場次號、教學戰、極速決戰不給；敗仗與平手不經此。
+     * 每城每季上限是 battle_win 活動的 cap（靠既有 cityDev 計數器，不加欄位）。旗標關閉不記。
+     */
+    private recordBattleWinCityExp(options: RecordBattleOptions): void {
+        if (!options.battleClaimId || options.teachingSpirit || options.offBoard) return;
+        for (const cityId of this._playerCityList()) this.recordCityActivity(cityId, 'general', 'battle_win', 'battle', false);
+    }
+
+    /**
      * 學府一堂課（TRAIN）真的完成（academy.step 已落盤）才記一次：同一堂（子嗣＋回合）重複通知不再記（去重只在這裡，記憶體）。
      * 自動上課與玩家主將上課都走這裡；byPlayer＝子嗣就是玩家的主將。旗標關閉不記、不留鍵。
      */
@@ -13674,6 +13684,7 @@ export class GameSession implements AcademyRecordPort {
         if (result === 'player-win' && options.stageId === FIRST_YEAR_STORY_STAGE_ID) this.reportYear1Goal({ type: 'story-win' });
         if (result === 'player-win' && options.stageId === FIRST_YEAR_RAID_STAGE_ID) this.reportYear1Goal({ type: 'winter-raid' });
         if (result === 'player-win') this.reportTodayThree({ type: 'battle-win' });
+        if (result === 'player-win') this.recordBattleWinCityExp(options);
         // 年終守城打完（勝敗平都算）記下年份：不可重打，回到大廳後自動換年（PROG-2-9426）
         const defenseFought = Boolean(options.defense) && (result === 'player-win' || result === 'enemy-win' || result === 'draw');
         if (defenseFought) this._yearEndDefenseYear = this._clock.state.currentYear;
