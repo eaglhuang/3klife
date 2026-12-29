@@ -1,0 +1,27 @@
+{
+  "task": "PROG-academy-open-gate",
+  "note": "學府選擇畫面改用 AcademyOpenGate（聲望＋城數，五級依序開）後的缺口文字。主翻譯檔暫不改，由翻譯流程併入。舊鍵 ui.academy.schoolselect.gap.year、gap.fame、gap.graduated 在刪掉舊規則後可從主翻譯檔移除。",
+  "requests": [
+    {
+      "key": "ui.academy.schoolselect.gap.reputation",
+      "zhTW": "學府聲望需達 {0}（還差 {1}）",
+      "screen": "academy-school-select（學府選擇畫面，未開放學府的缺口列）",
+      "maxWidth": 40,
+      "note": "{0}＝需要的聲望，{1}＝還差的聲望（正整數）。（建議英文：Academy reputation must reach {0} (short by {1})；日文：学府の評判が {0} 必要（あと {1}））"
+    },
+    {
+      "key": "ui.academy.schoolselect.gap.cities",
+      "zhTW": "需擁有 {0} 座城（還差 {1} 座）",
+      "screen": "academy-school-select（學府選擇畫面，未開放學府的缺口列）",
+      "maxWidth": 40,
+      "note": "{0}＝需要的城數，{1}＝還差的城數（正整數）。（建議英文：Must own {0} cities (short by {1})；日文：城を {0} 座保有する必要（あと {1} 座））"
+    },
+    {
+      "key": "ui.academy.schoolselect.gap.previous",
+      "zhTW": "需先開放前一所學府",
+      "screen": "academy-school-select（學府選擇畫面，未開放學府的缺口列）",
+      "maxWidth": 40,
+      "note": "沒有數字參數。兩項門檻都夠、只因前一所未開而鎖住時才顯示（現行門檻表單調遞增，實際上很少出現）。（建議英文：The previous academy must be opened first；日文：前の学府を先に開放する必要がある）"
+    }
+  ]
+}
