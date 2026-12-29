@@ -47,6 +47,8 @@ export interface CommandOutboxOptions {
     /** 待送筆數超過這個數才嘗試合併；不會因此丟紀錄 */
     compactThreshold?: number;
     rules?: CompactRule[];
+    /** 合併時前面保留不動的筆數（PROG-2-12720，預設一批 COMMAND_BATCH_MAX）：正要送出的那批不能改 */
+    keepHead?: number;
 }
 
 export const DEFAULT_COMPACT_THRESHOLD = 500;
@@ -64,11 +66,13 @@ export class CommandOutbox {
     private _records: CommandRecord[] = [];
     private _ackedSeq = 0;
     private readonly _threshold: number;
+    private readonly _keepHead: number;
     private readonly _rules = new Map<string, CompactRule>();
     private readonly _listeners: Array<() => void> = [];
 
     public constructor(opts: CommandOutboxOptions = {}) {
         this._threshold = Math.max(1, Math.floor(opts.compactThreshold ?? DEFAULT_COMPACT_THRESHOLD));
+        this._keepHead = Math.max(0, Math.floor(opts.keepHead ?? COMMAND_BATCH_MAX));
         for (const rule of opts.rules ?? [WALLET_EARN_COMPACT_RULE]) this._rules.set(rule.name, rule);
     }
 
@@ -120,10 +124,12 @@ export class CommandOutbox {
      * 並記下首筆序號、首筆冪等鍵與筆數（`merged`），伺服器重演時以整段為單位冪等。
      */
     public compact(): number {
-        const out: CommandRecord[] = [];
+        // 前一批（下一次要送、可能已送出等確認）原封不動，只合併後面的（PROG-2-12720）
+        const out: CommandRecord[] = this._records.slice(0, this._keepHead);
+        const headLen = out.length;
         let merged = 0;
-        for (const next of this._records) {
-            const prev = out[out.length - 1];
+        for (const next of this._records.slice(this._keepHead)) {
+            const prev = out.length > headLen ? out[out.length - 1] : undefined;
             const rule = prev && prev.name === next.name ? this._rules.get(next.name) : undefined;
             if (prev && rule && !prev.seedRef && !next.seedRef && prev.configVer === next.configVer
                 && prev.ruleVer === next.ruleVer && rule.canMerge(prev, next)) {

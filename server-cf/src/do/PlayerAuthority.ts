@@ -392,7 +392,9 @@ export class PlayerAuthority extends DurableObject<Env> {
             if (c?.name === 'reward.roll' && !bundles.has(ver)) bundles.set(ver, await loadServerConfig(this.env, ver));
         }
         const tierContextOf = (r: CommandRecord) => rewardTierContext(() => bundles.get(r.configVer)?.reward ?? null);
-        const judged = judgeBatch({ commands: commands as CommandRecord[], ackedSeq, credit, policy, serverNow: now, configStatus: v => decideConfigVer(v, configRows), tierContextOf });
+        // 新帳號對齊（PROG-2-12720）：水位 0、還沒有任何命令紀錄時，從第一筆的序號對齊
+        const rebaseIfEmpty = ackedSeq === 0 && sql.exec<{ n: number }>('SELECT COUNT(*) AS n FROM command_log').one().n === 0;
+        const judged = judgeBatch({ commands: commands as CommandRecord[], ackedSeq, credit, policy, serverNow: now, configStatus: v => decideConfigVer(v, configRows), tierContextOf, rebaseIfEmpty });
         if (judged.errorCode === API_ERRORS.INVALID_SCHEMA.code) return fail(API_ERRORS.INVALID_SCHEMA, '命令格式錯誤或序號不連續');
 
         const hour = Math.floor(now / 3_600_000) * 3_600_000;

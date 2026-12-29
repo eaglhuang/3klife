@@ -79,6 +79,11 @@ export interface JudgeInput {
     configStatus?: (configVer: string) => 'ok' | 'expired' | 'unchecked';
     /** 依命令的配表版本查級別（獎池幣別等，PROG-2-12525）；不給時 reward.roll 視為 A 級被拒 */
     tierContextOf?: (record: CommandRecord) => TierContext;
+    /**
+     * 新帳號對齊（PROG-2-12720）：水位 0 且伺服器還沒有任何命令紀錄時為 true；
+     * 此時從第一筆的起始序號對齊（記 CMD_SEQ_REBASED），之後照舊要連號。
+     */
+    rebaseIfEmpty?: boolean;
 }
 
 export interface JudgeOutput {
@@ -112,20 +117,38 @@ function isRecord(raw: unknown): raw is CommandRecord {
         && r.idemKey.length > 0 && typeof r.configVer === 'string' && Number.isInteger(r.ruleVer) && typeof r.clientTime === 'number';
 }
 
+/** 紀錄涵蓋的起始序號：一般紀錄就是 seq；合併紀錄要筆數與範圍對得上，不然回 undefined */
+function startSeqOf(r: CommandRecord): number | undefined {
+    const m = r.merged;
+    if (m === undefined) return r.seq;
+    if (!m || !Number.isInteger(m.fromSeq) || !Number.isInteger(m.count) || m.fromSeq < 1 || m.fromSeq > r.seq) return undefined;
+    return m.count === r.seq - m.fromSeq + 1 ? m.fromSeq : undefined;
+}
+
 export function judgeBatch(input: JudgeInput): JudgeOutput {
     const { policy } = input;
     const credit: Record<string, number> = { ...input.credit };
     const out: JudgeOutput = { rows: [], ackSeq: input.ackedSeq, adjusted: [], anomalies: [], credit, accepted: {} };
 
     // 格式與連號：重送的（seq ≤ 已確認）略過，其餘必須從 ackedSeq+1 連續
+    // 合併過的紀錄（客戶端 outbox.compact）涵蓋 merged.fromSeq..seq，用起始序號算連號（PROG-2-12720）
     const fresh: CommandRecord[] = [];
     let expect = input.ackedSeq + 1;
+    let rebased = false;
     for (const raw of input.commands) {
         if (!isRecord(raw)) return { ...out, errorCode: API_ERRORS.INVALID_SCHEMA.code };
+        const start = startSeqOf(raw);
+        if (start === undefined) return { ...out, errorCode: API_ERRORS.INVALID_SCHEMA.code };
         if (raw.seq <= input.ackedSeq) continue;
-        if (raw.seq !== expect) return { ...out, errorCode: API_ERRORS.INVALID_SCHEMA.code };
+        if (start <= input.ackedSeq) return { ...out, errorCode: API_ERRORS.INVALID_SCHEMA.code };
+        if (input.rebaseIfEmpty && input.ackedSeq === 0 && fresh.length === 0 && !rebased && start > expect) {
+            out.anomalies.push({ code: 'CMD_SEQ_REBASED', detail: { fromSeq: start } });
+            expect = start;
+            rebased = true;
+        }
+        if (start !== expect) return { ...out, errorCode: API_ERRORS.INVALID_SCHEMA.code };
         fresh.push(raw);
-        expect += 1;
+        expect = raw.seq + 1;
     }
 
     const kept = keptRuleVers(policy.serverRuleVer);
