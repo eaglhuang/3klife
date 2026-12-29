@@ -149,6 +149,17 @@ if [ $WTOK = 1 ]; then
 else sub "全部" 2; fi
 seg "4 四情境（a3／b／c／d）" $r4 $(( $(date +%s) - t ))
 
+# ---- 6. 舊存檔（拿掉 npcPlayerId）同一程序內判定（改：同一 session，不跨程序）----
+# 判準在 carryover-r48.ts（複製為工作樹 tests/zzCarryOverR48.ts 執行）：(a) 塞待領離隊禮＋缺主將旗標；(b) 同一局拿掉 npcPlayerId 的快照 applySnapshot → 兩者保留；(c) 明確不同 npcPlayerId → 待領禮清空、旗標回 false。
+t=$(date +%s); r6=0; D6=$OUT/seg6; mkdir -p "$D6"
+if [ $WTOK = 1 ]; then
+  cp "$U/carryover-r48.ts" "$WT/tests/zzCarryOverR48.ts" && (cd "$WT" && timeout 300 node "${EXEC_ARGS[@]}" tests/zzCarryOverR48.ts) > "$D6/items.out" 2>&1; c6=$?
+  rm -f "$WT/tests/zzCarryOverR48.ts"
+  cat "$D6/items.out" | grep -v '^\[mem\]' | tee -a "$SUM"
+  if [ $c6 = 0 ]; then r6=0; else r6=1; fi
+else r6=2; fi
+seg "6 同一程序內（拿掉 npcPlayerId 重讀／明確不同 npcPlayerId）" $r6 $(( $(date +%s) - t ))
+
 # ---- 5. 彙總 ----
 wt_rm "$WT"; WT=
 TOTAL=$(( $(date +%s) - T0 )); RC=0
