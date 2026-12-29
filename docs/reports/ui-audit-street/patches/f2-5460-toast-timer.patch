@@ -1,0 +1,123 @@
+diff --git a/assets/scripts/ui/life/cocos/LifeHeadBubble.ts b/assets/scripts/ui/life/cocos/LifeHeadBubble.ts
+index aef0fa440..d13ac24ed 100644
+--- a/assets/scripts/ui/life/cocos/LifeHeadBubble.ts
++++ b/assets/scripts/ui/life/cocos/LifeHeadBubble.ts
+@@ -71,3 +71,2 @@ const bigBoxes: { key: string; box: Node }[] = [];
+ const bubbleQueue: { key: string; anchor: Node; rect: BubbleRect; run: () => void }[] = [];
+-const clearWaiters: { cb: () => void; done: boolean }[] = [];
+ const CLEAR_WAIT_MAX_MS = 4000;
+@@ -173,7 +172,31 @@ function pumpBubbleQueue(): void {
+ function flushClearWaiters(): void {
+-    const list = clearWaiters.splice(0);
+-    for (const w of list) {
+-        if (w.done) continue;
+-        w.done = true;
+-        w.cb();
++    clearWaiters.flush();
++}
++
++/** 等「大對白收掉」的回呼：收完叫一次，最多等 maxWaitMs 也叫一次；cancel 後一律丟掉、timer 清掉 */
++export class BubbleClearWaiters {
++    private list: { cb: () => void; timer: unknown }[] = [];
++
++    public constructor(
++        private readonly set: (fn: () => void, ms: number) => unknown = (fn, ms) => setTimeout(fn, ms),
++        private readonly clear: (timer: unknown) => void = (timer) => clearTimeout(timer as ReturnType<typeof setTimeout>),
++    ) {}
++
++    public add(cb: () => void, maxWaitMs: number): void {
++        const w: { cb: () => void; timer: unknown } = { cb, timer: null };
++        this.list.push(w);
++        w.timer = this.set(() => {
++            const i = this.list.indexOf(w);
++            if (i < 0) return;
++            this.list.splice(i, 1);
++            w.cb();
++        }, maxWaitMs);
++    }
++
++    public flush(): void {
++        for (const w of this.list.splice(0)) { this.clear(w.timer); w.cb(); }
++    }
++
++    public cancel(): void {
++        for (const w of this.list.splice(0)) this.clear(w.timer);
+     }
+@@ -181,14 +204,15 @@ function flushClearWaiters(): void {
+ 
+-/** 大對白都收掉了才叫 cb（浮字用）；還有就排著，最多等 maxWaitMs 就照樣叫一次，不丟 */
++const clearWaiters = new BubbleClearWaiters();
++
++/** 大對白都收掉了才叫 cb（浮字用）；還有就排著，最多等 maxWaitMs 就照樣叫一次 */
+ export function whenLifeBubblesClear(cb: () => void, maxWaitMs = CLEAR_WAIT_MAX_MS): void {
+     if (!bigBusy()) { cb(); return; }
+-    const w = { cb, done: false };
+-    clearWaiters.push(w);
+-    setTimeout(() => {
+-        if (w.done) return;
+-        w.done = true;
+-        const i = clearWaiters.indexOf(w);
+-        if (i >= 0) clearWaiters.splice(i, 1);
+-        w.cb();
+-    }, maxWaitMs);
++    clearWaiters.add(cb, maxWaitMs);
++}
++
++/** 離開大街／場景拆掉：等待中的浮字與排隊中的對白直接丟掉 */
++export function cancelLifeBubbleWaiters(): void {
++    clearWaiters.cancel();
++    bubbleQueue.length = 0;
++    bigBoxes.length = 0;
+ }
+@@ -199,3 +223,3 @@ export function setBubbleView(provider: (() => ScaledView) | null): void {
+     // 離開大街：泡泡池一併清掉
+-    if (!provider) { painted.length = 0; shown.clear(); bubblePool.clear(); }
++    if (!provider) { cancelLifeBubbleWaiters(); painted.length = 0; shown.clear(); bubblePool.clear(); }
+ }
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 8ebb95e9e..8e032260d 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -139,3 +139,3 @@ import { bubbleLocalCenter } from './LifeBubbleSpace';
+ import { placeCornerBadge } from '../LifeBubblePlace';
+-import { LIFE_HEAD_BUBBLE_SEC, anyLifeBubbleShown, hasLifeBubble, keepBubblesInView, removeLifeBubbles, removeLifeHeadBubble, setBubbleView, showLifeHeadBubble, whenLifeBubblesClear } from './LifeHeadBubble';
++import { LIFE_HEAD_BUBBLE_SEC, anyLifeBubbleShown, cancelLifeBubbleWaiters, hasLifeBubble, keepBubblesInView, removeLifeBubbles, removeLifeHeadBubble, setBubbleView, showLifeHeadBubble, whenLifeBubblesClear } from './LifeHeadBubble';
+ import { isApiFail } from '../../../shared/api/ApiProtocol';
+@@ -6362,2 +6362,3 @@ export class LifeProtoScene extends Component {
+         const r = this.service.switchTo(sceneId, { slot: slotOfSeq(this.slotSeq) - 1 });
++        if (r.ok && sceneId !== STREET_SCENE_ID) cancelLifeBubbleWaiters(); // 離開大街：等著的浮字丟掉
+         if (r.ok) this.onSwitched(r);
+diff --git a/tests/LifeBubbleOneAtATime.test.ts b/tests/LifeBubbleOneAtATime.test.ts
+index b3f882e13..0ec2c6e30 100644
+--- a/tests/LifeBubbleOneAtATime.test.ts
++++ b/tests/LifeBubbleOneAtATime.test.ts
+@@ -6,3 +6,3 @@
+ import { assert, TestSuite } from './TestRunner';
+-import { bigBubbleBusy, bubbleRectHitsAny, dropQueuedBubbles, isLiveBubble, liveBusyRects, pickNextFreeBubble } from '../assets/scripts/ui/life/cocos/LifeHeadBubble';
++import { BubbleClearWaiters, bigBubbleBusy, bubbleRectHitsAny, dropQueuedBubbles, isLiveBubble, liveBusyRects, pickNextFreeBubble } from '../assets/scripts/ui/life/cocos/LifeHeadBubble';
+ import type { BubbleRect } from '../assets/scripts/ui/life/LifeBubblePlace';
+@@ -69,2 +69,24 @@ export function createLifeBubbleOneAtATimeSuite(): TestSuite {
+ 
++    suite.test('等待中離開：timer 清掉、浮字不冒、不拋錯', () => {
++        const timers: { fn: () => void; alive: boolean }[] = [];
++        const w = new BubbleClearWaiters((fn) => timers.push({ fn, alive: true }) - 1, (t) => { timers[t as number].alive = false; });
++        let shown = 0;
++        w.add(() => { shown++; }, 4000);
++        w.cancel();
++        assert.isFalse(timers[0].alive);
++        timers[0].fn();   // 就算 timer 仍被叫到也不能冒字
++        w.flush();
++        assert.equals(0, shown);
++    });
++
++    suite.test('等待：收完叫一次；之後 timer 到點不再叫第二次', () => {
++        const timers: (() => void)[] = [];
++        const w = new BubbleClearWaiters((fn) => timers.push(fn) - 1, () => undefined);
++        let shown = 0;
++        w.add(() => { shown++; }, 4000);
++        w.flush();
++        timers[0]();
++        assert.equals(1, shown);
++    });
++
+     return suite;
