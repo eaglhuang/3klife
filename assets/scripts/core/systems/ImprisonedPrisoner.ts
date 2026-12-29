@@ -14,6 +14,7 @@
  * Unity 對照：像一張小型數值表加幾個純函式，存檔與扣款由 GameSession 負責。
  */
 import tuning from '../../../resources/data/prison-imprisoned-tuning.json';
+import { makeRng } from '../life/LifeSeedRng';
 
 export const IMPRISONED_VISIT_RATE_PER_VISIT: number = tuning.visitRatePerVisit;
 export const IMPRISONED_VISIT_RATE_CAP: number = tuning.visitRateCap;
@@ -56,6 +57,15 @@ export interface ImprisonedRansomResult {
 /** 勸降失敗會把探望次數寫成 0；沒勸過的人沒有這個值，第一次不必先探望 */
 export function needsVisitBeforePersuade(visits: number | undefined): boolean {
     return visits === 0;
+}
+
+/**
+ * 招降擲點（0～100，精度 0.1）：由鍵（存檔種子＋俘虜＋季數）固定算出，不走存檔亂數。
+ * 同季重勸、讀舊備份重勸、讀檔後先做別的事再勸，擲點都相同；換季才會換一個新擲點。
+ * 機率仍是均勻分布，與舊的 Math.round(random()*1000)/10 同分布。
+ */
+export function imprisonedPersuadeRoll(key: string): number {
+    return Math.round(makeRng(key)() * 1000) / 10;
 }
 
 /** 探望加成（百分點）；次數為負或非數字視為 0，超過上限不再加 */

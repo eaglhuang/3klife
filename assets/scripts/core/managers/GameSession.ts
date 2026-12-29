@@ -502,7 +502,7 @@ import { withFamousClanBonus } from '../systems/FamousClan';
 import { drawFemalePool, femalePoolRemainingMs, isFemalePoolRefreshDue, type PoolCandidate } from '../systems/FemalePoolRefresh';
 import { resolvePrisonerGift, persuadeRateAfterGift, type PrisonerGiftResult } from '../systems/PrisonerGift';
 import { POW_FOUR_TUNING, beheadBlockOf, powFourFlagged, rateAfterCaptiveGift, type BeheadBlock } from '../systems/PowFour';
-import { IMPRISONED_PERSUADE_RELATION_PENALTY, IMPRISONED_RANSOM_RELATION_GAIN, IMPRISONED_RELEASE_RELATION_GAIN, relationAfterPersuade,imprisonedPersuadeFailLine, imprisonedPersuadeLine, imprisonedRansomLine, imprisonedRansomRefusedLine, imprisonedReleaseLine, imprisonedVisitLine, ransomPriceOf, relationAfterRansom, relationAfterRelease, visitRateBonusOf, needsVisitBeforePersuade, imprisonedAlreadyJoinedLine, type ImprisonedPersuadeResult, type ImprisonedRansomResult, type ImprisonedReleaseResult } from '../systems/ImprisonedPrisoner';
+import { IMPRISONED_PERSUADE_RELATION_PENALTY, IMPRISONED_RANSOM_RELATION_GAIN, IMPRISONED_RELEASE_RELATION_GAIN, relationAfterPersuade,imprisonedPersuadeFailLine, imprisonedPersuadeLine, imprisonedRansomLine, imprisonedRansomRefusedLine, imprisonedReleaseLine, imprisonedVisitLine, ransomPriceOf, relationAfterRansom, relationAfterRelease, visitRateBonusOf, needsVisitBeforePersuade, imprisonedPersuadeRoll, imprisonedAlreadyJoinedLine, type ImprisonedPersuadeResult, type ImprisonedRansomResult, type ImprisonedReleaseResult } from '../systems/ImprisonedPrisoner';
 import { persuadeRate, type PowTarget } from '../systems/PrisonerOfWar';
 import { checkEnrollmentBeauty, type EnrollmentBeautyResult } from '../systems/nurture/EnrollmentBeautyEvent';
 import { isRescueRefreshDue, rollDungeonRescue, type RescueOutcome, buildRescuedGeneral, RESCUE_QUALITY, rescueRefreshRemainingMs } from '../systems/DungeonRescue';
@@ -6369,7 +6369,8 @@ export class GameSession implements AcademyRecordPort {
             visitRateBonusOf(entry.visits),
         );
         const hostile = powFourFlagged() && this.holdsGrudgeAgainstPlayer(targetUid);
-        const roll = hostile ? 100 : Math.round(this._random() * 1000) / 10;
+        // 擲點固定（存檔種子＋俘虜＋季數）：同季重勸、讀舊備份重勸都不會白拿一次新擲點
+        const roll = hostile ? 100 : imprisonedPersuadeRoll(`prison-persuade|${this.clanUuid}|${targetUid}|${this._clock.state.totalSeasonsElapsed}`);
         if (roll < rate) {
             const before = this._prison;
             this._prison = { ...this._prison, prisoners: this._prison.prisoners.filter((p) => p.targetUid !== targetUid) };

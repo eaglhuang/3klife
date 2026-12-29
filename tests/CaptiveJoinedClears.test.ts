@@ -11,7 +11,7 @@ const captive = (id: string, gender: '男' | '女' = '男'): GeneralConfig =>
     ({ id, name: id, gender, age: 25, faction: 'wei', hp: 1000, rarityTier: 'common', cha: 60, luk: 30, int: 70, pol: 50 }) as unknown as GeneralConfig;
 
 async function held(target: GeneralConfig, where: '大牢' | '待處置', random = 0.99): Promise<GameSession> {
-    const s = new GameSession();
+    const s = new GameSession(11); // 固定種子：勸降擲點由種子決定，測試須可重現
     s.setRosterStore(new InMemoryRosterStore([]));
     s.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
     s.startNewGame(11);
@@ -57,9 +57,18 @@ export function createCaptiveJoinedClearsSuite(): TestSuite {
         });
     }
     suite.test('勸降成功與俘虜當場招降照舊', async () => {
-        const jailed = await held(captive('p'), '大牢', 0);
-        assert.isTrue((await jailed.persuadeImprisoned('p'))!.ok);
-        cleared(jailed, 'p');
+        // 擲點由 id 固定：逐一找一位首勸即成功的俘虜（成功即離監，不重骰）
+        let jailed: GameSession | null = null;
+        let jailedId = '';
+        for (let i = 0; i < 80 && !jailed; i++) {
+            const id = `p${i}`;
+            // 低 cha、低忠誠：基礎率約 20%，探望加成才有作用
+            const s = await held({ ...captive(id), cha: 0, loyalty: 0 } as unknown as GeneralConfig, '大牢', 0);
+            for (let v = 0; v < 5; v++) await s.visitPrisoner(id);
+            if ((await s.persuadeImprisoned(id))!.ok) { jailed = s; jailedId = id; }
+        }
+        assert.isTrue(jailed !== null, '前提：找得到首勸成功的俘虜');
+        cleared(jailed!, jailedId);
         const fresh = await held(captive('q'), '待處置', 0);
         assert.isTrue((await fresh.resolvePrisoner('q', 'persuade'))!.joined, '前提：招降成功');
         cleared(fresh, 'q');
