@@ -226,7 +226,7 @@ export function createGeneralDetailModelSuite(): TestSuite {
     });
 
     suite.test('翻譯申請檔（兩份合起來）和畫面備援文字同值，不多不少', () => {
-        const files = ['PROG-2-12426.json', 'PROG-2-12473.json', 'PROG-2-12783.json'].map((name) => JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n-requests', name), 'utf8')) as { requests: Array<{ key: string; zhTW: string }> });
+        const files = ['PROG-2-12426.json', 'PROG-2-12473.json', 'PROG-2-12783.json', 'PROG-r52-career-ep-detail.json'].map((name) => JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n-requests', name), 'utf8')) as { requests: Array<{ key: string; zhTW: string }> });
         const requests = new Map(files.flatMap((file) => file.requests).map((r) => [r.key, r.zhTW] as const));
         const ids = Object.keys(GENERAL_DETAIL_TEXT) as GeneralDetailTextId[];
         assert.equals(ids.length, requests.size, '鍵數不同');
