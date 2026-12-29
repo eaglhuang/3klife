@@ -1,8 +1,13 @@
 diff --git a/assets/scripts/ui/life/cocos/LifePageBase.ts b/assets/scripts/ui/life/cocos/LifePageBase.ts
-index c009593e3..2a1c1a482 100644
+index c009593e3..8508ece2d 100644
 --- a/assets/scripts/ui/life/cocos/LifePageBase.ts
 +++ b/assets/scripts/ui/life/cocos/LifePageBase.ts
-@@ -8,15 +8,21 @@ import { LifeStreetTopBar } from './LifeStreetTopBar';
+@@ -3,3 +3,3 @@
+  */
+-import { Color, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D } from 'cc';
++import { Color, Graphics, Label, Node, resources, Sprite, SpriteFrame, Texture2D, Vec2 } from 'cc';
+ import { makeBox, makeLabel, newUiNode, placeBox, cropFace } from './LifeUiKit';
+@@ -8,15 +8,23 @@ import { LifeStreetTopBar } from './LifeStreetTopBar';
  import type { Translate } from './LifePanelView';
 +import { MaterialPlate } from '../../components/MaterialPlate';
 +import { LOBBY_MATERIAL } from '../../core/LobbyMaterialSkin';
@@ -30,18 +35,20 @@ index c009593e3..2a1c1a482 100644
 +export const C_PICK = new Color(185, 208, 200, 255);    // secondary 下緣 #b9d0c8（選中）
 +export const C_MAIN_BTN = new Color(31, 111, 142, 255); // 大廳主鈕（primary 釉深端 #1f6f8e）
 +export const C_MAIN_INK = new Color(255, 250, 240, 255); // 大廳主鈕字 #FFFAF0
++export const C_MAIN_RIM = new Color(15, 66, 86, 255);    // 大廳主鈕字描邊／陰影 #0F4256（porcelain main shadow）
++export const C_MAIN_FACE_MID = new Color(62, 145, 172, 255); // 大廳主鈕面中段：celadon 釉 #5cb3c9→#1f6f8e 線性 50%（#3e91ac）
 +export const C_SUB_BTN = new Color(220, 233, 227, 255); // 次鈕底 #dce9e3
 +export const C_TEXT = new Color(23, 68, 90, 255);       // porcelain sub ink #17445A
 +export const C_SUB = new Color(23, 68, 90, 255);        // #17445A
 +export const C_TITLE = new Color(15, 66, 86, 255);      // porcelain main shadow #0F4256
 +export const C_INK = new Color(23, 68, 90, 255);        // #17445A
  
-@@ -31,2 +37,4 @@ export abstract class LifePageBase {
+@@ -31,2 +39,4 @@ export abstract class LifePageBase {
          placeBox(bg, -w / 2, -h / 2, w, h);
 +        // 底板套大廳 porcelain 的 panel 區（缺圖時保留上面的純色 C_BG）
 +        MaterialPlate.attach(bg, { kind: 'panel', material: LOBBY_MATERIAL });
          // 吃掉點擊（不點到底下的大街）
-@@ -74,5 +82,5 @@ export abstract class LifePageBase {
+@@ -74,5 +84,5 @@ export abstract class LifePageBase {
      protected button(name: string, title: string, x: number, y: number, w: number, h: number, primary: boolean, onTap: () => void): void {
 -        const btn = this.round(name, x, y, w, h, primary ? C_GOLD_BTN : C_DARK_BTN);
 +        const btn = this.round(name, x, y, w, h, primary ? C_MAIN_BTN : C_SUB_BTN);
@@ -49,12 +56,101 @@ index c009593e3..2a1c1a482 100644
 -        const lb = makeLabel(btn, 'Title', buttonFontSize(h, this.minFont()), primary ? C_INK : C_TEXT);
 +        const lb = makeLabel(btn, 'Title', buttonFontSize(h, this.minFont()), primary ? C_MAIN_INK : C_INK);
          lb.string = title;
+@@ -80,3 +90,16 @@ export abstract class LifePageBase {
+         placeBox(lb.node, 0, 0, w, h);
++        if (primary) {
++            // 主鈕字照大廳 main 鈕（MaterialPlate._engrave，MaterialPlate.ts:198-209；RIM_WIDTH=3 於 :20）：粗體、描邊 #0F4256 寬 3、陰影 #0F4256 偏移 (0,2) 不模糊。缺圖也保留。
++            lb.isBold = true;
++            lb.enableOutline = true;
++            lb.outlineColor = C_MAIN_RIM;
++            lb.outlineWidth = 3;
++            lb.enableShadow = true;
++            lb.shadowColor = C_MAIN_RIM;
++            lb.shadowOffset = new Vec2(0, 2);
++            lb.shadowBlur = 0;
++        }
+         btn.on(Node.EventType.TOUCH_END, onTap);
++        // 主鈕照搬大廳 main 鈕：porcelain 釉面＋字描邊／陰影（缺圖時留著上面的純色 C_MAIN_BTN）。先掛觸控，再換皮。
++        if (primary) MaterialPlate.attach(btn, { kind: 'main', material: LOBBY_MATERIAL });
+     }
+diff --git a/assets/scripts/ui/life/cocos/LifeProfilePage.ts b/assets/scripts/ui/life/cocos/LifeProfilePage.ts
+index 3444306fd..9cc0a3f63 100644
+--- a/assets/scripts/ui/life/cocos/LifeProfilePage.ts
++++ b/assets/scripts/ui/life/cocos/LifeProfilePage.ts
+@@ -18,3 +18,3 @@ import { paintCityEmote } from './LifeCityEmoteArt';
+ import { lifeColor, qHeadPath, type LifeColorName } from './LifeLayerUi';
+-import { LifePageBase } from './LifePageBase';
++import { C_INK, LifePageBase } from './LifePageBase';
+ import { LIFE_EVENT_ZH, lifeEventLine } from '../../../shared/LifeProfileEventLine';
+@@ -23,3 +23,3 @@ import { LIFE_ROUTINE_ZH, routineWhyKey, whyArrowPoints } from './LifeRoutineTex
+ import type { Translate } from './LifePanelView';
+-import { cropFace, makeLabel, newUiNode, placeBox, setBoxColor } from './LifeUiKit';
++import { cropFace, makeLabel, newUiNode, placeBox } from './LifeUiKit';
+ 
+@@ -95,3 +95,2 @@ export class LifeProfilePage extends LifePageBase {
+         super(parent, LIFE_PROFILE_PAGE, w, h, host.t);
+-        setBoxColor(this.root.getChildByName('Bg')!, color('lifeMist'));
+         this.render();
+@@ -378,3 +377,3 @@ export class LifeProfilePage extends LifePageBase {
+         if (need) {
+-            this.line('TodayNeed', this.needText(need), x + cw * 0.36, headY, cw * 0.61, height * 0.22, height * 0.13, color('lifeGrayDeep'));
++            this.line('TodayNeed', this.needText(need), x + cw * 0.36, headY, cw * 0.61, height * 0.22, height * 0.13, C_INK);
+         } else if (sel && !sel.past && go) {
+@@ -390,3 +389,3 @@ export class LifeProfilePage extends LifePageBase {
+             this.line('TodayDoing', this.tr(shown.activityKey, LIFE_ROUTINE_ZH[shown.activityKey] ?? d.activityZh?.[shown.activityKey] ?? ''),
+-                x + cw * 0.28 + arrowW, headY, doingW - arrowW, height * 0.22, height * 0.11, color('lifeGrayDeep'));
++                x + cw * 0.28 + arrowW, headY, doingW - arrowW, height * 0.22, height * 0.11, C_INK);
+             // 整列可點（高度夠手指）：有原因的行才展開／收合
+@@ -409,7 +408,7 @@ export class LifeProfilePage extends LifePageBase {
+             if (icon) this.picture(`${icon}/texture`, sx + sw / 2 - r * 0.68, cy - r * 0.68, r * 1.36);
+-            else this.line(`SlotHide${i}`, '?', sx, cy - r, sw, r * 2, r, color('lifeGrayDeep'));
+-            const ink = color(hidden || s.past ? 'lifeGrayDeep' : 'lifeInk');
++            else this.line(`SlotHide${i}`, '?', sx, cy - r, sw, r * 2, r, C_INK);
++            const ink = (hidden || s.past ? C_INK : color('lifeInk'));
+             if (!hidden) this.line(`SlotPlace${i}`, s.sceneName, sx + 1, y + height * 0.17, sw - 2, height * 0.15, height * 0.11, ink);
+             const when = s.current ? this.zh('life.file.now') : this.zh(`life.file.slot.${s.slot}`);
+-            this.line(`SlotWhen${i}`, when, sx + 1, y + height * 0.03, sw - 2, height * 0.13, height * 0.1, s.current ? color('lifeTealDeep') : color('lifeGrayDeep'));
++            this.line(`SlotWhen${i}`, when, sx + 1, y + height * 0.03, sw - 2, height * 0.13, height * 0.1, s.current ? color('lifeTealDeep') : C_INK);
+             // 走過或看不到的時段不點
+@@ -428,3 +427,3 @@ export class LifeProfilePage extends LifePageBase {
+         if (d.events.length === 0) {
+-            this.line('NoEvent', this.zh('life.file.events.none'), x, y + 4, cw, body, titleH * 0.66, color('lifeGrayDeep'));
++            this.line('NoEvent', this.zh('life.file.events.none'), x, y + 4, cw, body, titleH * 0.66, C_INK);
+             return y;
+@@ -451,3 +450,3 @@ export class LifeProfilePage extends LifePageBase {
+             this.panel(`Event${i}Ghost`, tx, y + h * 0.3, w * 0.3, h * 0.4, color('lifeGray'), null, h * 0.2);
+-            this.line(`Event${i}Need`, this.needText(d.eventsNeed), x + w * 0.5, y, w * 0.47, h, h * 0.42, color('lifeGrayDeep'));
++            this.line(`Event${i}Need`, this.needText(d.eventsNeed), x + w * 0.5, y, w * 0.47, h, h * 0.42, C_INK);
+             return;
+@@ -509,5 +508,5 @@ export class LifeProfilePage extends LifePageBase {
+         this.panel(name, x, y, w, h, color('lifeWhite'), color(accent), undefined, true);
+-        this.line(`${name}Title`, this.zh(titleKey), x, y + h * 0.76, w, h * 0.2, h * 0.14, color(accent));
++        this.line(`${name}Title`, this.zh(titleKey), x, y + h * 0.76, w, h * 0.2, h * 0.14, C_INK);
+         if (!bond) {
+-            this.line(`${name}None`, this.zh('life.file.none'), x, y + 4, w, h * 0.7, h * 0.13, color('lifeGrayDeep'));
++            this.line(`${name}None`, this.zh('life.file.none'), x, y + 4, w, h * 0.7, h * 0.13, C_INK);
+             return;
+@@ -518,3 +517,3 @@ export class LifeProfilePage extends LifePageBase {
+             this.shadowHead(bond.target, x + (w - d2 * 0.86) / 2, y + h * 0.24 + d2 * 0.07, d2 * 0.86);
+-            this.line(`${name}Need`, this.needText(need), x + 6, y + h * 0.04, w - 12, h * 0.17, h * 0.11, color('lifeGrayDeep'));
++            this.line(`${name}Need`, this.needText(need), x + 6, y + h * 0.04, w - 12, h * 0.17, h * 0.11, C_INK);
+             return;
+@@ -527,3 +526,3 @@ export class LifeProfilePage extends LifePageBase {
+         this.line(`${name}Name`, bond.name, x + 4, y + h * 0.17, w - 8, h * 0.16, h * 0.12);
+-        this.line(`${name}Why`, this.zh(bond.reasonKey), x + 4, y + 3, w - 8, h * 0.14, h * 0.11, color('lifeGrayDeep'));
++        this.line(`${name}Why`, this.zh(bond.reasonKey), x + 4, y + 3, w - 8, h * 0.14, h * 0.11, C_INK);
+         this.tap(`${name}Hit`, x, y, w, h, () => this.host.openOther(bond.target));
+@@ -535,3 +534,3 @@ export class LifeProfilePage extends LifePageBase {
+         if (!path) {
+-            this.line('Unknown', '?', x, y, size, size, size * 0.6, color('lifeGrayDeep'));
++            this.line('Unknown', '?', x, y, size, size, size * 0.6, C_INK);
+             return;
 diff --git a/tests/LifePagePorcelainContrast.test.ts b/tests/LifePagePorcelainContrast.test.ts
 new file mode 100644
-index 000000000..e980e42db
+index 000000000..2c8880b67
 --- /dev/null
 +++ b/tests/LifePagePorcelainContrast.test.ts
-@@ -0,0 +1,73 @@
+@@ -0,0 +1,106 @@
 +/**
 + * LifePagePorcelainContrast — 生活圈子頁（LifePageBase 底）改成大廳藍白玉石後，每個字色對底色 WCAG 對比 ≥ 4.5（issue 5476）
 + * 做法：用 WCAG 相對亮度公式算 LifePageBase 匯出的色常數；字色 × 底色（頁面實際會疊的組合）全部要 ≥ 4.5。
@@ -63,7 +159,7 @@ index 000000000..e980e42db
 +import * as path from 'path';
 +import { TestSuite, assert } from './TestRunner';
 +import {
-+    C_BG, C_CARD, C_PAPER, C_PICK, C_EDGE, C_TEXT, C_SUB, C_TITLE, C_INK, C_MAIN_BTN, C_MAIN_INK, C_SUB_BTN,
++    C_BG, C_CARD, C_PAPER, C_PICK, C_EDGE, C_TEXT, C_SUB, C_TITLE, C_INK, C_MAIN_BTN, C_MAIN_INK, C_MAIN_RIM, C_MAIN_FACE_MID, C_SUB_BTN,
 +} from '../assets/scripts/ui/life/cocos/LifePageBase';
 +
 +type Rgb = { r: number; g: number; b: number };
@@ -124,6 +220,39 @@ index 000000000..e980e42db
 +        const src = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/life/cocos/LifePageBase.ts'), 'utf8');
 +        assert.isTrue(/MaterialPlate\.attach\(bg,\s*\{\s*kind:\s*'panel'/.test(src), '底板缺 MaterialPlate.attach(bg, { kind: \'panel\' ... })');
 +        assert.isTrue(/import \{[^}]*LOBBY_MATERIAL[^}]*\} from '\.\.\/\.\.\/core\/LobbyMaterialSkin'/.test(src), '缺 LOBBY_MATERIAL 匯入');
++    });
++
++    suite.test('LifePageBase 主鈕照搬大廳：MaterialPlate kind main（porcelain 釉面＋描邊），缺圖時退回 C_MAIN_BTN 純色', () => {
++        const src = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/life/cocos/LifePageBase.ts'), 'utf8');
++        assert.isTrue(/MaterialPlate\.attach\(btn,\s*\{\s*kind:\s*'main',\s*material:\s*LOBBY_MATERIAL/.test(src), '主鈕缺 MaterialPlate.attach(btn, { kind: \'main\', material: LOBBY_MATERIAL })');
++    });
++
++    suite.test('LifeProfilePage 底板不再 setBoxColor(lifeMist)（貼圖載入後蓋住，無作用）', () => {
++        const src = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/life/cocos/LifeProfilePage.ts'), 'utf8');
++        assert.isTrue(!/setBoxColor\(this\.root\.getChildByName\('Bg'\)!,\s*color\('lifeMist'\)\)/.test(src), 'LifeProfilePage 仍在畫 lifeMist 淺霧底');
++    });
++
++    suite.test('LifeProfilePage 字不用 lifeGrayDeep（白瓷底對比 < 4.5）與彩色 accent 當字', () => {
++        const src = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/life/cocos/LifeProfilePage.ts'), 'utf8');
++        assert.isTrue(!/'lifeGrayDeep'/.test(src), '仍有 lifeGrayDeep 當字色');
++        assert.isTrue(!/Title`, this\.zh\(titleKey\)[^;]*color\(accent\)\)/.test(src), '區塊標題仍用 accent 彩色當字');
++    });
++
++    suite.test('人物檔案深字 C_INK 對白卡 #ffffff ≥ 4.5、對淺底 C_BG ≥ 4.5', () => {
++        assert.isTrue(contrastRatio(C_INK, { r: 255, g: 255, b: 255 }) >= MIN_CONTRAST, 'C_INK on white');
++        assert.isTrue(contrastRatio(C_INK, C_BG) >= MIN_CONTRAST, 'C_INK on C_BG');
++    });
++
++    suite.test('主鈕照搬大廳後：字對描邊 #0F4256 ≥ 3、字對面中段 #3e91ac ≥ 3（採用）', () => {
++        const rim = contrastRatio(C_MAIN_INK, C_MAIN_RIM);
++        const mid = contrastRatio(C_MAIN_INK, C_MAIN_FACE_MID);
++        assert.isTrue(rim >= 3 && mid >= 3, `rim ${rim.toFixed(2)} mid ${mid.toFixed(2)}`);
++    });
++
++    suite.test('LifePageBase 主鈕字照大廳加描邊（enableOutline，寬 3，色 C_MAIN_RIM）與陰影（enableShadow，offset 0,2，blur 0）；次鈕不加', () => {
++        const src = fs.readFileSync(path.join(__dirname, '..', 'assets/scripts/ui/life/cocos/LifePageBase.ts'), 'utf8');
++        const block = src.slice(src.indexOf('protected button('), src.indexOf('/** 最小字級'));
++        assert.isTrue(/if \(primary\) \{[^}]*lb\.enableOutline = true[^}]*lb\.outlineColor = C_MAIN_RIM[^}]*lb\.outlineWidth = 3[^}]*lb\.enableShadow = true[^}]*lb\.shadowColor = C_MAIN_RIM[^}]*lb\.shadowOffset = new Vec2\(0, 2\)/.test(block), '主鈕字缺大廳描邊／陰影設定');
 +    });
 +
 +    return suite;
