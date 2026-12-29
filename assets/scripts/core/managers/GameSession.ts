@@ -1165,7 +1165,7 @@ function toSortieMember(source: GeneralConfig): SortieMember {
 
 
 /** 試用券招募結果：沿用 TrialTicketResult，另加上 uid 重複的拒絕原因。 */
-export type HireTrialResult = Omit<TrialTicketResult, 'reason'> & { reason?: TrialTicketRejectReason | 'uid-taken' | 'underage' };
+export type HireTrialResult = Omit<TrialTicketResult, 'reason'> & { reason?: TrialTicketRejectReason | 'uid-taken' | 'underage' | 'dead' };
 
 /** 義叔贈禮通知內容（文字由大廳以 i18n 組） */
 export interface OathGiftGivenPayload {
@@ -2227,7 +2227,31 @@ export class GameSession implements AcademyRecordPort {
 
     /** 傭兵池可出現的武將：過濾掉 30 天冷卻中的武將 id，保留原順序。 */
     public availablePoolGeneralIds(generalIds: readonly string[]): string[] {
-        return filterPoolGeneralIds(generalIds, this.mercenaryDay, this._mercenaries.cooldowns);
+        return filterPoolGeneralIds(generalIds, this.mercenaryDay, this._mercenaries.cooldowns).filter((id) => !this.isLocallyDead(id));
+    }
+
+    /** 本局英靈卡記下的陣亡者 id（老死、戰死）；只讀靈卡快取，換季／戰死歸檔後與讀檔後重算 */
+    private _localDeadIds: Set<string> | null = null;
+
+    /** 本局已陣亡（有老死或戰死的英靈卡）：死者不回招募池、不能再試用招募。快取未建好時不擋 */
+    public isLocallyDead(generalId: string): boolean {
+        return this._localDeadIds?.has(generalId) ?? false;
+    }
+
+    /** 從英靈卡重算陣亡快取；卡上帶來源局的只認本局，沒帶來源的卡本機清單即本局（重新開始會清掉） */
+    private async _syncLocalDeadIds(): Promise<void> {
+        const archiver = this._lifecycle?.getArchiver?.();
+        if (!archiver) return;
+        const owner = this._npcPlayerId;
+        const cards = await archiver.getAllSpiritCards();
+        this._localDeadIds = new Set(cards
+            .filter((card) => {
+                const cause = card.deathContext?.cause;
+                if (cause !== 'age' && cause !== 'battle') return false;
+                const source = (card as { sourceGameId?: string }).sourceGameId;
+                return source === undefined || source === owner;
+            })
+            .map((card) => card.uid));
     }
 
     /** 試用招募池：名將池加滅亡國殘餘武將，扣掉已擁有、已是傭兵與冷卻中的武將（PROG-2-1848） */
@@ -3984,6 +4008,9 @@ export class GameSession implements AcademyRecordPort {
         }
         // 未成年不可當傭兵（年齡不明不放行）：在扣券之前擋下
         if (!isAdultAge(template.age)) return { ok: false, reason: 'underage', wallet };
+        // 陣亡者不能再被試用招募（靈卡查得到就擋；快取要先重算，免得換季後才剛歸檔）
+        await this._syncLocalDeadIds();
+        if (this.isLocallyDead(template.id)) return { ok: false, reason: 'dead', wallet };
         const result = useTrialTicket(wallet, uid, statsOfTemplate(template), template.id);
         if (!result.ok || !result.mercenary) {
             return result;
@@ -4643,6 +4670,7 @@ export class GameSession implements AcademyRecordPort {
         const { currentSeason, currentYear } = this._clock.state;
         try {
             await this._lifecycle.archiveFallen(after, ids, currentSeason, currentYear);
+            await this._syncLocalDeadIds();
         } catch (error) {
             console.warn('[GameSession] 戰死歸檔失敗', error);
         }
@@ -11556,6 +11584,7 @@ export class GameSession implements AcademyRecordPort {
             const settled = await this._lifecycle.settleSeason(roster, advance, agingEvents);
             roster = settled.roster;
             lifecycle = settled.settlement;
+            await this._syncLocalDeadIds();
         }
         this._roster.replaceAll(roster);
         this._lineage = recordNewbornFamilyArts(this._lineage, this._roster.getAll(), bred.pregnancyEnded, advance.current.currentYear);
@@ -15082,6 +15111,7 @@ export class GameSession implements AcademyRecordPort {
             }
             this._streetEnergyRuntime = {};
             await this.applySnapshot(snapshot);
+            await this._syncLocalDeadIds();
             this._settleStarUpStock();
             this._pruneLivingInstructors();
             if (this._roster.getAll().length > 0) this._vacateGonePosts();
