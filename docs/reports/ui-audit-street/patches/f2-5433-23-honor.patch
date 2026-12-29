@@ -1,0 +1,51 @@
+diff --git a/assets/scripts/ui/core/HonorWallCollectionController.ts b/assets/scripts/ui/core/HonorWallCollectionController.ts
+index 9da3bb471..66bde19ca 100644
+--- a/assets/scripts/ui/core/HonorWallCollectionController.ts
++++ b/assets/scripts/ui/core/HonorWallCollectionController.ts
+@@ -107,6 +107,4 @@ export class HonorWallCollectionController {
+             emptyNotice: this._slice.honorWallRecords.length === 0 ? t('ui.honor_wall.empty') : '',
+-            detailHeader: selected
+-                ? selected.isPreview
+-                    ? yearText(t, 'ui.honor_wall.current_year_preview', selected)
+-                    : yearText(t, 'ui.honor_wall.year_row', selected)
++            detailHeader: selected && !selected.isPreview
++                ? yearText(t, 'ui.honor_wall.year_row', selected)
+                 : '',
+@@ -115,3 +113,3 @@ export class HonorWallCollectionController {
+                 ? selected.topThree.map((e) => `#${e.rank} ${e.familyName} (${e.score})`).join(' ｜ ')
+-                : '-',
++                : '',
+             speechSummary: selected?.speechSummaryKey
+diff --git a/tests/HonorWallCollectionController.test.ts b/tests/HonorWallCollectionController.test.ts
+index 7078c8dab..5e6f5f1f1 100644
+--- a/tests/HonorWallCollectionController.test.ts
++++ b/tests/HonorWallCollectionController.test.ts
+@@ -83,2 +83,28 @@ export function createHonorWallCollectionControllerSuite(): TestSuite {
+     });
++    suite.test('5433 第 2、3 點：預覽年詳情不重複年卡文字；無前三名時不露出單一「-」', () => {
++        const mockT = (key: string, ...args: string[]): string => `${key}:${args.join(',')}`;
++
++        // 第 2 點：首年預覽卡同時出現在詳情標頭與年卡，只留年卡那一處
++        const ctrl = new HonorWallCollectionController();
++        ctrl.open(migrateHonorWallSaveSlice(null), 1, (id) => id);
++        const previewView = ctrl.getView(mockT);
++        assert.equal(previewView.actives.yearCard0, true);
++        assert.equal(previewView.texts.detailHeader, '');
++        assert.notEqual(previewView.texts.detailHeader, previewView.texts.yearCard0Label);
++
++        // 第 3 點：已歸檔但沒有前三名資料時，不回單一「-」
++        const archived = archiveYearEndHonorRecord(migrateHonorWallSaveSlice(null), {
++            year: 1,
++            playerRank: 3,
++            playerScore: 900,
++            topThree: [],
++            badgeUnlocked: null,
++            speechSummaryKey: '',
++        });
++        const noTop = new HonorWallCollectionController();
++        noTop.open(archived, 2, (id) => id);
++        noTop.selectYear(1);
++        assert.notEqual(noTop.getView(mockT).texts.topThreeBody, '-');
++        assert.equal(noTop.getView(mockT).texts.topThreeBody, '');
++    });
+     return suite;
