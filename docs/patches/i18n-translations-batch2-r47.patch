@@ -12,7 +12,7 @@ index 0000000..1111111
 +      "ui.siege.ally_dropped_report": "丢了城，答应来援的{0}（{1}）已撤回，这场不再出兵"
 +    },
 +    "en": {
-+      "ui.siege.ally_dropped_report": "City lost: {0} ({1}) stands down, no aid."
++      "ui.siege.ally_dropped_report": "City lost: {0} ({1}) stands down, won't come."
 +    },
 +    "ja": {
 +      "ui.siege.ally_dropped_report": "城を失ったため、援軍を約束していた{0}（{1}）は撤回され、この戦いへの出兵はない"
@@ -136,8 +136,8 @@ index 0000000..1111111
 +      "prisoner.twin.dead": "此人已在你的名册中，且已阵亡，不补偿。"
 +    },
 +    "en": {
-+      "prisoner.twin.alive": "Dupe; no pay",
-+      "prisoner.twin.dead": "Dupe, fallen; no pay"
++      "prisoner.twin.alive": "Already serving you; no pay",
++      "prisoner.twin.dead": "Already on roster, fallen; no pay"
 +    },
 +    "ja": {
 +      "prisoner.twin.alive": "この人物はすでに名簿にいるため、補償はありません。",
@@ -160,8 +160,8 @@ index 0000000..1111111
 +      "prison.releaseLine.plain": "主公义释 {0}，此恩必报！"
 +    },
 +    "en": {
-+      "prison.releaseLine.withNation": "Lord freed {0}; {1} approves.",
-+      "prison.releaseLine.plain": "{0}: I'll repay!"
++      "prison.releaseLine.withNation": "Lord freed {0}; {1} hears and thinks better of you.",
++      "prison.releaseLine.plain": "Lord freed {0}; I'll repay!"
 +    },
 +    "ja": {
 +      "prison.releaseLine.withNation": "主君が{0}をお許しになった。{1}はその知らせを聞き、主君への好感が少し増した。",

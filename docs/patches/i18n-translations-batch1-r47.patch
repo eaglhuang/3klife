@@ -108,7 +108,7 @@ index 0000000..1111111
 +      "ui.city_upgrade.pick_type": "大城の類型を選ぶ",
 +      "ui.city_upgrade.cond_met": "{0}：現有{1}／必要{2}（達成）",
 +      "ui.city_upgrade.cond_gap": "{0}：現有{1}／必要{2}（あと{3}）",
-+      "ui.city_upgrade.done": "{0}が{1}に昇格"
++      "ui.city_upgrade.done": "{0}が{1}に強化"
 +    }
 +  }
 +}
@@ -142,9 +142,9 @@ index 0000000..1111111
 +      "ui.city_upgrade.pick_first": "先に類型を選択",
 +      "ui.city_upgrade.gap_steps": "次の段階まで：{0}",
 +      "ui.city_upgrade.gap_item": "{0}あと{1}",
-+      "ui.city_upgrade.confirm_title": "升級の確認",
-+      "ui.city_upgrade.confirm_type": "{0}に昇格。類型「{1}」は後で変更できない。よろしいか？",
-+      "ui.city_upgrade.confirm_plain": "{0}に昇格しますか？"
++      "ui.city_upgrade.confirm_title": "強化の確認",
++      "ui.city_upgrade.confirm_type": "{0}に強化。類型「{1}」は後で変更できない。よろしいか？",
++      "ui.city_upgrade.confirm_plain": "{0}に強化しますか？"
 +    }
 +  }
 +}
@@ -192,7 +192,7 @@ index 0000000..1111111
 +      "ui.city_upgrade.ready_card": "{city} can become {tier}"
 +    },
 +    "ja": {
-+      "ui.city_upgrade.ready_card": "{city}は{tier}に昇格可能"
++      "ui.city_upgrade.ready_card": "{city}は{tier}に強化可能"
 +    }
 +  }
 +}
@@ -216,9 +216,9 @@ index 0000000..1111111
 +    "en": {
 +      "ui.city_upgrade.gain_posts": "Slots {0}→{1}",
 +      "ui.city_upgrade.gain_title": "Title: {0}→{1}",
-+      "ui.city_upgrade.gain_note": "Pop/gold later",
++      "ui.city_upgrade.gain_note": "Pop/gold won't rise at once",
 +      "ui.city_upgrade.done_posts": "{0}→{1}, slots {2}",
-+      "ui.opening.town_ready_gain": "+slots; pop/gold later"
++      "ui.opening.town_ready_gain": "+slots; pop & gold won't rise at once"
 +    },
 +    "ja": {
 +      "ui.city_upgrade.gain_posts": "官職枠 {0}→{1}",
@@ -247,7 +247,7 @@ index 0000000..1111111
 +    },
 +    "en": {
 +      "ui.rival.ux.siege_lifted": "{0} withdrew; the siege of {1} is lifted.",
-+      "ui.rival.ux.besieging_mark": "Besieger",
++      "ui.rival.ux.besieging_mark": "Sieging you",
 +      "ui.rival.ux.besieging": "Besieging your cities: {0}",
 +      "ui.rival.ux.ally_hint_besieger": "{0} is besieging you; an alliance lifts it."
 +    },
@@ -279,7 +279,7 @@ index 0000000..1111111
 +    "en": {
 +      "ui.rumor.line": "Rumor: {0}｜Notable: {1}",
 +      "ui.rumor.route_all": "Any",
-+      "ui.rumor.route_total": "Sum",
++      "ui.rumor.route_total": "Total",
 +      "ui.probe.stat_unprobed": "Unk.",
 +      "ui.probe.stat_box": "Box: "
 +    },
