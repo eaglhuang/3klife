@@ -1,0 +1,46 @@
+# 年度目標候選表（附件，v67；dba52370，只讀）
+
+狀態欄：**可用**＝已讀碼、開著、玩家找得到、有完成記錄；**待查**＝還缺一項（記錄、獎勵或入口）；**排除**＝關著、只是網址預覽、未實作，或未成年不可（理由寫在後面）。
+
+| # | 候選 | 系統（檔:行） | 開關 | 玩家怎麼找到 | 完成判定（現成紀錄） | 季年限制 | 獎勵（檔:行） | 未成年 | 狀態 |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 沙盤插第一枚旗 | 天下沙盤 `SandtableEffects.ts:63-64` | 2 年起開 | 大廳沙盤 | `sandtableMarkersPlaced`（`GameSession.ts:8379`） | 2 年起 | 沙盤插旗效果（檔未找到） | 無 | 可用（獎勵待查） |
+| 2 | 沙盤階段升到 S2 | `OfficerSnapshot.ts:51-57`（階位 4） | 無 | 同上 | `sandtableStage`（`GameSession.ts:8634` 附近） | 無 | 同上 | 無 | 可用 |
+| 3 | 官階升到 2／3／5 | `officer-tiers.json`（100／260／520／920 經驗） | 無 | 大廳官職 | `officerState.currentTier`（`GameSession.ts:8187`） | 無 | 階位解鎖（已有） | 無 | 可用（門檻類，每年最多 1） |
+| 4 | 學府第一位門生結業 | `GameSession.ts:2375-2430` | 無 | 學府（春季） | 修業紀錄 `graduated`（`AcademyHostCommands.ts:132`） | 2 年春起 | 連線券 `GameSession.ts:2426`（面額未查） | 少年轉成年版，`GameSession.ts:2417` | 可用（面額待查） |
+| 5 | 城市建設：建設值達門檻 | `CityDevelopment.ts:16-45` | 未見開關（`CITY_DEV_TUNING` 有載入，無 enabled 欄） | 城市建設入口（未驗） | `CityDevState`（建設值） | 每季有活動上限（`:219`） | 建設效果（檔未找到） | 無 | 待查（入口與獎勵） |
+| 6 | 許願祭壇：許願 N 次 | `LobbyScene.ts:4826`；`LobbyPortraitHud.ts:5` | 無（依 host 掛上） | 直屏左側「許願」鈕（實機看到） | 存檔 `wishPool`（`PlayerSaveService.ts:902`） | 無 | 領取數 `LobbyStorageModel.ts:41`（面額未確認） | 無 | 可用（面額待查） |
+| 7 | 名將挑戰賽參賽 | `LobbyScene.ts:4546-4549`；`TournamentSeason.ts:13-21` | 未見 v66 開關 | 晨報派遣板（暫放入口） | `session.tournamentStatus`（`LobbyScene.ts:4552`） | 14 天一季，前 7 天準備 | `TOURNAMENT_SEASON_REWARD_GOLD`（`TournamentLocal.ts:134`） | 未查 | 可用 |
+| 8 | 戰後俘虜處置（四選一） | `BattleUIBridge.ts:3245`；`LobbyScene.ts:9134`（監獄入口） | 無 | 抓到第一位俘虜後，監獄入口出現 | 俘虜狀態 `prison.pending`／`prisoners` | 無 | 處置獎勵未找到 | 未查（戰鬥情節） | 待查（獎勵） |
+| 9 | 出巡滿分盲盒 | `MysteryBox.ts:65-68`；`GameSession.ts:5435` | 無 | 出巡面板 | 出巡結算 `isPerfect`（檔行未查） | 出巡任務板，需先有成人（`LobbyScene.ts:3188`） | 盲盒類型 grain／gold／fame／troops／officerExp／generalExp；每日上限 3（`mystery-box.json:4-5`） | 未查 | 待查（出巡在 2 年是否可達） |
+| 10 | 練滿某手藝（生活技能 lv5） | `life-skills-config.json:3`（maxLevel 5，lv5 加成 1.25） | 無 | 手藝修習（內政，每季可做） | 技能等級（記錄名未查） | 無 | 加成（同檔） | 未查 | 待查（記錄名） |
+| 11 | 傭兵結義（好感 60） | `LobbyScene.ts:6088-6102`；`oath-config.json` | 無 | 傭兵・結義面板（實機看到） | 好感 ≥60（`affinityThreshold`） | 無 | parting 階梯 `BUNDLE_MERC_PARTING_1..4` | **排除**：涉及酒（`LobbyScene.ts:6102`），未成年角色不可 | 待查（只給成年角色） |
+| 12 | 作品：全服首發留名 | `LifeRecipes.ts:138` | 無 | 作品（生活技能） | 全服首發記錄 | 無 | 留名＋小稱號（稱號未找到） | 含酒作品未成年不可（`GameSession.ts:3894`） | 待查（獎勵） |
+| 13 | 市井大街店面小玩法 | `life-shop-games.json` | 無（未見） | 大街（出去逛逛） | 未查 | 無 | `bundleId`（`reward-config.json`） | 未查 | 待查（判定） |
+| 14 | 兵符 BOSS 弱點 | `TallyBossTags.ts:45-58`（×1.5） | 相關 `tallyReclaim` 預設 false（只管收回，不是 gate） | 未確認 | 未查 | 未查 | 未查 | 未查 | 待查 |
+| 15 | 培育院抽籤（籤筒） | `NurtureHubModel.ts:47,122` | 未查 | 培育院（實機看到） | 未查 | 未查 | 未查 | 未查 | 待查 |
+| 16 | 美女大會 | `BeautyShowContest.ts:117`（季名比對） | 未查 | 未查 | 未查 | 每年一季（推測秋） | 未查 | 未查 | 待查 |
+| 17 | 太守派任 | `DomesticSessionDeps.ts:41-42`；`GameSession.ts:9550` | 無 | 太守府（入口未驗） | 未查 | 無 | 無 | 未查 | 待查（入口） |
+| 18 | 太守府升級 Lv2 | `GameSession.ts:9730`（GOV-08） | 無 | 入口未驗 | 存檔 `GameSession.ts:8648` | 無 | 無 | 未查 | 待查（入口） |
+| 19 | 坐騎馴服 | `MountStable.ts`、`MountData.ts` | 未查 | 未查 | 未查 | 未查 | 不加屬性（`EquipmentBonus.ts:7`，暫定） | 未查 | 待查 |
+| 20 | 傳家寶（留一件） | `LifeWorks.ts:364-373`；`LifeWorksPanel.ts:137`（提示） | 無 | 作品面板有提示 | heirloom 標記 | 無 | 無（不賣不送不分解） | 未查 | 排除（無獎勵） |
+| 21 | 食物店烹飪 | `life-cooking-shop.json:4-5` | **關**（enabled=false） | — | — | — | — | — | 排除 |
+| 22 | 市場買賣 | `life-market-trade.json:4` | **關** | — | — | — | — | — | 排除 |
+| 23 | 結親、生子 | `life-bonds.json:8` bondsEnabled=false | **關** | — | — | — | — | 涉及戀愛，未成年排除 | 排除 |
+| 24 | 活教官 | `PowFour.ts:31` | URL `?powFour=1`，預設關 | 無 UI | — | — | — | 成年才可（`LiveTutor.ts:16`） | 排除（網址預覽） |
+| 25 | 傳承奧義（學府版） | `HeirArtsSwitch.ts:1-18` | URL `?heirArts=1`，預設關 | 無 UI | — | — | — | — | 排除（網址預覽） |
+| 26 | 師生仇（斬首） | `PowFour.ts:21-26,43-47` | 同 powFour，預設關 | 無 | — | — | — | 君主與未滿 18 不可斬 | 排除 |
+| 27 | 第二位入學 | `shard-e.md:41` | 無 | — | — | — | — | — | 排除（未實作，稽核缺口 #3） |
+| 28 | 期末名次 | `Year1Goals.ts:18,334,362` | 無 | 首年目標 | 年末名次（`GameSession.ts:2002`） | 只第 1 年 | — | — | 排除（只第 1 年） |
+| 29 | 城升一級 | `LobbyScene.ts:7800`；`GameSession.ts:7221` | URL `?cityTribute=1` | 測試參數 | 升級前後數字（`GameSession.ts:12549`） | 無 | 未查 | 未查 | 排除（測試參數） |
+| 30 | 玩家首次宣戰 | `RivalNations.ts:250-255`；`WorldStageTypes.ts:115`（2 年春起） | 無 | UI 入口未找到 | 未查 | 2 年春起 | 無 | 未查 | 排除（入口未找到） |
+| 31 | 派人打探（天下） | 未找到 | — | — | — | — | — | — | 排除（未實作） |
+| 32 | 年終守城（已有） | `YearEndDefense.ts:30-38`；`year-end-defense.json` | 無 | 冬季 | 守城結果（D 實跑） | 冬季 | 獎勵檔未找到（只找到 encounterId） | 未查 | 可用（冬季已有，不用再加） |
+
+## 統計
+
+- 可用：沙盤插旗、沙盤 S2、官階（2／3／5）、學府結業、許願祭壇、名將挑戰賽（共 6 組，7 項，獎勵面額有幾項未確認）。
+- 待查：城市建設、俘虜處置、出巡盲盒、練滿手藝、傭兵結義（成年）、作品首發、大街小玩法、兵符、培育抽籤、美女大會、太守派任、太守府升級、坐騎（共 13 項）。
+- 排除：其餘（共 13 項，理由在表中）。
+
+目前可直接用的候選只有約 7 項。要達到每年 4～6 件，還要先查完待查項的入口、記錄與獎勵（約 13 項，多數是讀碼就能查的）。
