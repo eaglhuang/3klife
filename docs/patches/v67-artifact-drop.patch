@@ -1,0 +1,316 @@
+diff --git a/assets/resources/data/artifact-drop-config.json b/assets/resources/data/artifact-drop-config.json
+new file mode 100644
+index 000000000..e4577029d
+--- /dev/null
++++ b/assets/resources/data/artifact-drop-config.json
+@@ -0,0 +1,14 @@
++{
++  "schema": "artifact-drop.v1",
++  "_comment": "神器掉落數值（v67 預做，純邏輯）。標 provisional 者為暫定，待總 PM 裁定。",
++  "baseChance": 0.01,
++  "maxChance": 0.04,
++  "luckMaxPoint": 100,
++  "luckMulMax": 2,
++  "_comment_luck": "provisional：全隊（只算活人）平均運氣 luk／luckMaxPoint 加成為乘數 1+x，上限 luckMulMax。",
++  "specialSkillMinLevel": 4,
++  "skillMulPerLevelAbove": 0.25,
++  "skillMulMax": 2,
++  "_comment_skill": "provisional：specialSkills 內每一種技能取隊上（活人）最高等級 L；L >= specialSkillMinLevel 時乘 1 + skillMulPerLevelAbove × (L − (specialSkillMinLevel − 1))；全部技能相乘後上限 skillMulMax。哪幾種技能算特殊為 provisional，目前暫定全部六種。",
++  "specialSkills": ["smithing", "cooking_brew", "fishing", "chess_art", "herbal", "music_tea"]
++}
+diff --git a/assets/scripts/core/systems/ArtifactDrop.ts b/assets/scripts/core/systems/ArtifactDrop.ts
+new file mode 100644
+index 000000000..1c05123ac
+--- /dev/null
++++ b/assets/scripts/core/systems/ArtifactDrop.ts
+@@ -0,0 +1,121 @@
++// @spec-source → v67 預做：神器掉落計算（總 PM 1040 派工；純邏輯，不接畫面、不加存檔欄位、不動現有機率）
++/**
++ * 神器掉落（Boss 倒下時判定）。
++ *
++ * 規則：
++ * - 基礎機率 baseChance（1%）。
++ * - 全隊運氣乘數：只算 Boss 倒下時還活著的隊員；平均運氣換成乘數，上限 luckMulMax（×2）。【provisional】
++ * - 特殊生活技能乘數：每一種特殊技能取隊上（活人）最高的一位；等級 >= specialSkillMinLevel（4 級）才算；全部相乘，上限 skillMulMax（×2）。【provisional】
++ * - 總機率上限 maxChance（4%）；沒有保底。
++ * - 同一件神器天下只能出現一次：已出現清單由呼叫端傳入；全部出完就不掉。
++ * - 同時可掉的多件神器：目前暫定由候選清單（有序）中以亂數均勻挑一件。【provisional】
++ * - 亂數由呼叫端傳入（rand 回 [0, 1)），結果可重現。
++ *
++ * 數字放在 assets/resources/data/artifact-drop-config.json。
++ * 本檔不套用掉落效果，只回傳結果；入帳與存檔由呼叫端決定。
++ */
++
++import cfgJson from '../../../resources/data/artifact-drop-config.json';
++
++export interface ArtifactDropConfig {
++    readonly baseChance: number;
++    readonly maxChance: number;
++    readonly luckMaxPoint: number;
++    readonly luckMulMax: number;
++    readonly specialSkillMinLevel: number;
++    readonly skillMulPerLevelAbove: number;
++    readonly skillMulMax: number;
++    readonly specialSkills: readonly string[];
++}
++
++const CONFIG = cfgJson as unknown as ArtifactDropConfig;
++
++/** 生活技能等級上限（與 life-skills-config.json 的 maxLevel 一致） */
++export const ARTIFACT_DROP_MAX_SKILL_LEVEL = 5;
++/** 運氣上限（LUK_MAX，見 LuckThresholds.ts） */
++export const ARTIFACT_DROP_MAX_LUK = 100;
++
++export function artifactDropConfig(): ArtifactDropConfig {
++    return CONFIG;
++}
++
++export interface ArtifactDropMember {
++    readonly id: string;
++    readonly alive: boolean;
++    readonly luk: number;
++    /** 生活技能等級，鍵為技能 id（如 smithing）；缺的鍵視為 0 */
++    readonly lifeSkills: Readonly<Record<string, number>>;
++}
++
++export interface ArtifactDropInput {
++    readonly party: readonly ArtifactDropMember[];
++    /** 本 Boss 可掉的神器 id，依序（挑選時照此順序） */
++    readonly candidates: readonly string[];
++    /** 已出現過的神器 id（不再掉） */
++    readonly appeared: readonly string[];
++    /** 呼叫端提供的亂數，每次回 [0, 1) */
++    readonly rand: () => number;
++    /** 可選：替換設定（測試用）；預設為設定檔 */
++    readonly config?: ArtifactDropConfig;
++}
++
++export type ArtifactDropReason = 'dropped' | 'roll-miss' | 'no-living' | 'exhausted';
++
++export type ArtifactDropResult =
++    | { readonly ok: true; readonly dropped: string | null; readonly chance: number; readonly luckMul: number; readonly skillMul: number; readonly reason: ArtifactDropReason }
++    | { readonly ok: false; readonly reason: string };
++
++function illegal(reason: string): ArtifactDropResult {
++    return { ok: false, reason };
++}
++
++/** 計算並判定本次 Boss 倒下是否掉神器。非法輸入回 { ok: false }，不丟例外。 */
++export function computeArtifactDrop(input: ArtifactDropInput): ArtifactDropResult {
++    const cfg = input.config ?? CONFIG;
++    if (typeof input.rand !== 'function') return illegal('rand 必須是函式');
++    const seen = new Set<string>();
++    for (const c of input.candidates) {
++        if (typeof c !== 'string' || c === '') return illegal('候選神器 id 不合法');
++        if (seen.has(c)) return illegal(`候選神器重複：${c}`);
++        seen.add(c);
++    }
++    for (const m of input.party) {
++        if (typeof m.alive !== 'boolean') return illegal(`隊員 ${m.id} 的 alive 不是布林值`);
++        if (typeof m.luk !== 'number' || !Number.isFinite(m.luk) || m.luk < 0 || m.luk > ARTIFACT_DROP_MAX_LUK) {
++            return illegal(`隊員 ${m.id} 運氣不合法：${m.luk}`);
++        }
++        for (const [skill, lv] of Object.entries(m.lifeSkills)) {
++            if (!Number.isInteger(lv) || lv < 0 || lv > ARTIFACT_DROP_MAX_SKILL_LEVEL) {
++                return illegal(`隊員 ${m.id} 的技能 ${skill} 等級不合法：${lv}`);
++            }
++        }
++    }
++
++    const living = input.party.filter((m) => m.alive);
++    if (living.length === 0) return { ok: true, dropped: null, chance: 0, luckMul: 1, skillMul: 1, reason: 'no-living' };
++    const remaining = input.candidates.filter((c) => !input.appeared.includes(c));
++    if (remaining.length === 0) return { ok: true, dropped: null, chance: 0, luckMul: 1, skillMul: 1, reason: 'exhausted' };
++
++    const avgLuk = living.reduce((sum, m) => sum + m.luk, 0) / living.length;
++    const luckMul = Math.min(cfg.luckMulMax, 1 + avgLuk / cfg.luckMaxPoint);
++
++    let skillMul = 1;
++    for (const skill of cfg.specialSkills) {
++        const top = Math.max(0, ...living.map((m) => m.lifeSkills[skill] ?? 0));
++        if (top >= cfg.specialSkillMinLevel) {
++            skillMul *= 1 + cfg.skillMulPerLevelAbove * (top - (cfg.specialSkillMinLevel - 1));
++        }
++    }
++    skillMul = Math.min(cfg.skillMulMax, skillMul);
++
++    const chance = Math.min(cfg.maxChance, cfg.baseChance * luckMul * skillMul);
++
++    const r1 = input.rand();
++    if (typeof r1 !== 'number' || !(r1 >= 0 && r1 < 1)) return illegal('rand 回傳值必須在 [0, 1)');
++    if (r1 >= chance) return { ok: true, dropped: null, chance, luckMul, skillMul, reason: 'roll-miss' };
++
++    const r2 = input.rand();
++    if (typeof r2 !== 'number' || !(r2 >= 0 && r2 < 1)) return illegal('rand 回傳值必須在 [0, 1)');
++    const index = Math.min(remaining.length - 1, Math.floor(r2 * remaining.length));
++    return { ok: true, dropped: remaining[index], chance, luckMul, skillMul, reason: 'dropped' };
++}
+diff --git a/tests/ArtifactDrop.test.ts b/tests/ArtifactDrop.test.ts
+new file mode 100644
+index 000000000..09640edc9
+--- /dev/null
++++ b/tests/ArtifactDrop.test.ts
+@@ -0,0 +1,163 @@
++/**
++ * ArtifactDrop.test.ts — 神器掉落計算（v67 預做，純邏輯）
++ *
++ * 檢查：基礎 1%、運氣乘數（上限 ×2）、特殊生活技能（4 級起算、每種取隊上最高、上限 ×2）、
++ * 總上限 4%、只算活人、全陣亡、已出現不再掉、非法輸入、大量抽樣（固定種子）。
++ * 數值為暫定（provisional），測試以設定檔為準；換數字時請同步更新期望值。
++ */
++import { assert, TestSuite } from './TestRunner';
++import {
++    artifactDropConfig,
++    computeArtifactDrop,
++    type ArtifactDropConfig,
++    type ArtifactDropInput,
++    type ArtifactDropMember,
++} from '../assets/scripts/core/systems/ArtifactDrop';
++
++const CFG = artifactDropConfig();
++
++function member(id: string, opts: { alive?: boolean; luk?: number; skills?: Record<string, number> } = {}): ArtifactDropMember {
++    return { id, alive: opts.alive ?? true, luk: opts.luk ?? 0, lifeSkills: opts.skills ?? {} };
++}
++
++/** 依序回傳固定亂數，用完後回 0 */
++function seq(...values: number[]): () => number {
++    let i = 0;
++    return () => (i < values.length ? values[i++] : 0);
++}
++
++function input(over: Partial<ArtifactDropInput> & { party: ArtifactDropMember[] }): ArtifactDropInput {
++    return { candidates: ['sword', 'mirror', 'bell'], appeared: [], rand: seq(0, 0), ...over };
++}
++
++/** 固定種子 LCG，供大量抽樣用（可重現） */
++function lcg(seed: number): () => number {
++    let s = seed >>> 0;
++    return () => {
++        s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
++        return s / 4294967296;
++    };
++}
++
++function near(expected: number, actual: number, eps = 1e-12): boolean {
++    return Math.abs(expected - actual) <= eps;
++}
++
++export function createArtifactDropSuite(): TestSuite {
++    const suite = new TestSuite('ArtifactDrop');
++
++    suite.test('基礎機率 1%：無運氣、無技能時 chance = 0.01；亂數 0 會掉，亂數 0.0099 會掉，0.01 不掉', () => {
++        const base = computeArtifactDrop(input({ party: [member('a')], rand: seq(0.0099, 0) }));
++        assert.isTrue(base.ok && near(0.01, base.chance), '基礎機率應為 0.01');
++        assert.isTrue(base.ok && base.dropped === 'sword', '0.0099 < 0.01 應掉第一件');
++        const miss = computeArtifactDrop(input({ party: [member('a')], rand: seq(0.01) }));
++        assert.isTrue(miss.ok && miss.dropped === null && miss.reason === 'roll-miss', '0.01 不小於 0.01 應不掉');
++    });
++
++    suite.test('總上限剛好 4%：全隊運氣 100（×2）且 6 種特殊技能都到 5 級（×2 封頂）時，chance = 0.04，不超過', () => {
++        const maxSkills = Object.fromEntries(CFG.specialSkills.map((s) => [s, 5]));
++        const r = computeArtifactDrop(input({ party: [member('a', { luk: 100, skills: maxSkills })] }));
++        assert.isTrue(r.ok && near(0.04, r.chance), `應為 0.04，實際 ${r.ok ? r.chance : r.reason}`);
++        assert.isTrue(r.ok && near(2, r.luckMul) && near(2, r.skillMul), '運氣與技能乘數各封頂 ×2');
++        const huge: ArtifactDropConfig = { ...CFG, baseChance: 0.5 };
++        const capped = computeArtifactDrop(input({ party: [member('a')], config: huge }));
++        assert.isTrue(capped.ok && near(CFG.maxChance, capped.chance), '即使基礎機率很大，也不超過總上限');
++    });
++
++    suite.test('運氣乘數：平均運氣 50 → ×1.5；只算活人（死人運氣不計）', () => {
++        const r = computeArtifactDrop(input({ party: [member('a', { luk: 100 }), member('b', { luk: 0 })] }));
++        assert.isTrue(r.ok && near(1.5, r.luckMul), `平均 50 應為 ×1.5，實際 ${r.ok ? r.luckMul : r.reason}`);
++        const dead = computeArtifactDrop(input({ party: [member('a', { luk: 100 }), member('b', { luk: 0, alive: false })] }));
++        assert.isTrue(dead.ok && near(2, dead.luckMul), '死人的 0 運氣不該拉低平均，應為 ×2');
++    });
++
++    suite.test('沒有活人：不掉，chance 0，reason no-living（即使亂數 0）', () => {
++        const r = computeArtifactDrop(input({ party: [member('a', { alive: false, luk: 100 })] }));
++        assert.isTrue(r.ok && r.dropped === null && r.chance === 0 && r.reason === 'no-living', '全陣亡應不掉');
++        const empty = computeArtifactDrop(input({ party: [] }));
++        assert.isTrue(empty.ok && empty.dropped === null && empty.reason === 'no-living', '空隊伍應不掉');
++    });
++
++    suite.test('特殊技能邊界：3 級不計，4 級起算（×1.25），5 級 ×1.5', () => {
++        const lv3 = computeArtifactDrop(input({ party: [member('a', { skills: { smithing: 3 } })] }));
++        assert.isTrue(lv3.ok && near(1, lv3.skillMul), '3 級不應乘');
++        const lv4 = computeArtifactDrop(input({ party: [member('a', { skills: { smithing: 4 } })] }));
++        assert.isTrue(lv4.ok && near(1.25, lv4.skillMul), '4 級應為 ×1.25');
++        const lv5 = computeArtifactDrop(input({ party: [member('a', { skills: { smithing: 5 } })] }));
++        assert.isTrue(lv5.ok && near(1.5, lv5.skillMul), '5 級應為 ×1.5');
++    });
++
++    suite.test('同一技能多人只取最高一位：一人 4 級、另一人 5 級，只乘 ×1.5（不是 1.25×1.5）', () => {
++        const r = computeArtifactDrop(input({ party: [member('a', { skills: { chess_art: 4 } }), member('b', { skills: { chess_art: 5 } })] }));
++        assert.isTrue(r.ok && near(1.5, r.skillMul), `應為 ×1.5，實際 ${r.ok ? r.skillMul : r.reason}`);
++    });
++
++    suite.test('死人的技能不計：唯一 5 級的人已陣亡，技能乘數為 1', () => {
++        const r = computeArtifactDrop(input({ party: [member('a', { skills: { smithing: 5 } }), member('b', { alive: false, skills: { fishing: 5 } })] }));
++        assert.isTrue(r.ok && near(1.5, r.skillMul), '只有活人的 smithing 5 級應計，死人的 fishing 不計');
++        const onlyDead = computeArtifactDrop(input({ party: [member('a'), member('b', { alive: false, skills: { fishing: 5 } })] }));
++        assert.isTrue(onlyDead.ok && near(1, onlyDead.skillMul), '死人的技能不應乘');
++    });
++
++    suite.test('非特殊技能不計：設定檔外的技能即使高等級也不乘', () => {
++        const r = computeArtifactDrop(input({ party: [member('a', { skills: { unknown_art: 5 } })] }));
++        assert.isTrue(r.ok && near(1, r.skillMul), '設定檔外的技能不應乘');
++    });
++
++    suite.test('已出現的神器不再掉：candidates [a,b,c]、appeared [a,b]，亂數落在任何位置都只會掉 c', () => {
++        const r = computeArtifactDrop(input({ party: [member('a')], candidates: ['sword', 'mirror', 'bell'], appeared: ['sword', 'mirror'], rand: seq(0, 0.999) }));
++        assert.isTrue(r.ok && r.dropped === 'bell', '只剩 bell 可掉');
++    });
++
++    suite.test('全部出完就不掉：reason exhausted，chance 0（即使亂數 0）', () => {
++        const r = computeArtifactDrop(input({ party: [member('a', { luk: 100 })], candidates: ['sword'], appeared: ['sword'] }));
++        assert.isTrue(r.ok && r.dropped === null && r.chance === 0 && r.reason === 'exhausted', '出完後應不掉');
++    });
++
++    suite.test('挑選：掉落時以第二個亂數均勻挑候選（0.99 → 最後一件；0 → 第一件）', () => {
++        const last = computeArtifactDrop(input({ party: [member('a')], candidates: ['sword', 'mirror', 'bell'], rand: seq(0, 0.99) }));
++        assert.isTrue(last.ok && last.dropped === 'bell', '0.99 × 3 應落到最後一件');
++        const first = computeArtifactDrop(input({ party: [member('a')], candidates: ['sword', 'mirror', 'bell'], rand: seq(0, 0) }));
++        assert.isTrue(first.ok && first.dropped === 'sword', '0 應落到第一件');
++    });
++
++    suite.test('非法輸入：NaN／負數／超過 100 的運氣、非整數或超出 5 級的技能、重複候選、非法亂數、alive 非布林，都回 ok:false', () => {
++        const cases: Array<[string, ArtifactDropInput]> = [
++            ['運氣 NaN', input({ party: [member('a', { luk: Number.NaN })] })],
++            ['運氣負數', input({ party: [member('a', { luk: -1 })] })],
++            ['運氣超過 100', input({ party: [member('a', { luk: 101 })] })],
++            ['技能 6 級', input({ party: [member('a', { skills: { smithing: 6 } })] })],
++            ['技能 2.5 級', input({ party: [member('a', { skills: { smithing: 2.5 } })] })],
++            ['候選重複', input({ party: [member('a')], candidates: ['sword', 'sword'] })],
++            ['候選空字串', input({ party: [member('a')], candidates: [''] })],
++            ['亂數回 1', input({ party: [member('a')], rand: () => 1 })],
++            ['亂數回 NaN', input({ party: [member('a')], rand: () => Number.NaN })],
++            ['alive 非布林', input({ party: [{ id: 'a', alive: 1 as unknown as boolean, luk: 0, lifeSkills: {} }] })],
++        ];
++        for (const [label, bad] of cases) {
++            const r = computeArtifactDrop(bad);
++            assert.isFalse(r.ok, `${label} 應回 ok:false`);
++        }
++    });
++
++    suite.test('大量抽樣（固定種子）：基礎 1% 時 10 萬次約 1000 次，誤差在 ±10% 內；全隊滿配 4% 時約 4000 次', () => {
++        const rng = lcg(20261229);
++        let hits = 0;
++        for (let i = 0; i < 100000; i++) {
++            const r = computeArtifactDrop({ party: [member('a')], candidates: ['sword'], appeared: [], rand: rng });
++            if (r.ok && r.dropped !== null) hits++;
++        }
++        assert.inRange(hits, 900, 1100, `基礎 1% 命中 ${hits}`);
++
++        const rng2 = lcg(7);
++        const maxSkills = Object.fromEntries(CFG.specialSkills.map((s) => [s, 5]));
++        let hits2 = 0;
++        for (let i = 0; i < 100000; i++) {
++            const r = computeArtifactDrop({ party: [member('a', { luk: 100, skills: maxSkills })], candidates: ['sword'], appeared: [], rand: rng2 });
++            if (r.ok && r.dropped !== null) hits2++;
++        }
++        assert.inRange(hits2, 3600, 4400, `滿配 4% 命中 ${hits2}`);
++    });
++
++    return suite;
++}
