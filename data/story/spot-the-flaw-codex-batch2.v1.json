@@ -1,0 +1,2802 @@
+{
+  "schema": "spot-the-flaw-codex-batch2.v1",
+  "version": "1.0.0",
+  "counts": {
+    "anomaly": 150,
+    "normal": 120,
+    "reply": 60,
+    "total": 330
+  },
+  "items": [
+    {
+      "id": "codex_a_001",
+      "type": "anomaly",
+      "level": 1,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "今天肉包剛出籠，客官直接掃碼付款就行！",
+      "anomaly_word": "掃碼"
+    },
+    {
+      "id": "codex_a_002",
+      "type": "anomaly",
+      "level": 1,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "客官裡邊請，請問這碗熱湯麵要內用還是包走？",
+      "anomaly_word": "內用"
+    },
+    {
+      "id": "codex_a_003",
+      "type": "anomaly",
+      "level": 1,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "昨晚守城加班到三更，今早兩條腿重得像灌鉛。",
+      "anomaly_word": "加班"
+    },
+    {
+      "id": "codex_a_004",
+      "type": "anomaly",
+      "level": 1,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "操練完收工，待會兒咱們去巷口買兩壺冰啤酒解渴！",
+      "anomaly_word": "冰啤酒"
+    },
+    {
+      "id": "codex_a_005",
+      "type": "anomaly",
+      "level": 1,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "新鮮甜瓜大特價，今天買一送一，錯過等明年！",
+      "anomaly_word": "買一送一"
+    },
+    {
+      "id": "codex_a_006",
+      "type": "anomaly",
+      "level": 1,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "客官若覺得小店麵湯好喝，記得幫咱留個五星好評！",
+      "anomaly_word": "五星好評"
+    },
+    {
+      "id": "codex_a_007",
+      "type": "anomaly",
+      "level": 1,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "氣象預報說入夜要變天，得趕緊把曬場的穀子收進倉。",
+      "anomaly_word": "氣象預報"
+    },
+    {
+      "id": "codex_a_008",
+      "type": "anomaly",
+      "level": 1,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "這篇策論寫了半宿，我得先做份備份免得打翻墨硯。",
+      "anomaly_word": "備份"
+    },
+    {
+      "id": "codex_a_009",
+      "type": "anomaly",
+      "level": 1,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "你看我捏的泥人超帥，等我滑一下還有更厲害的！",
+      "anomaly_word": "滑一下"
+    },
+    {
+      "id": "codex_a_010",
+      "type": "anomaly",
+      "level": 1,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "年輕人走路老愛低頭看路，小心一頭撞上電線桿！",
+      "anomaly_word": "電線桿"
+    },
+    {
+      "id": "codex_a_011",
+      "type": "anomaly",
+      "level": 1,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "剛出爐的瓷碗怕摔，客官稍等我拿氣泡紙幫您包好。",
+      "anomaly_word": "氣泡紙"
+    },
+    {
+      "id": "codex_a_012",
+      "type": "anomaly",
+      "level": 1,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "這匹蜀錦價錢公道，客官想付碎銀還是直接刷卡？",
+      "anomaly_word": "刷卡"
+    },
+    {
+      "id": "codex_a_013",
+      "type": "anomaly",
+      "level": 1,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "進城這幾條岔路彎彎繞繞，沒開導航差點迷路。",
+      "anomaly_word": "導航"
+    },
+    {
+      "id": "codex_a_014",
+      "type": "anomaly",
+      "level": 1,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "後廚正忙著裝盒，這三籠湯包馬上就要外送到東街。",
+      "anomaly_word": "外送"
+    },
+    {
+      "id": "codex_a_015",
+      "type": "anomaly",
+      "level": 1,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "找您三文銅錢，客官請問發票要存載具還是拿紙本？",
+      "anomaly_word": "發票"
+    },
+    {
+      "id": "codex_a_016",
+      "type": "anomaly",
+      "level": 1,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "方才我已發了封簡訊給同窗，約他申時在書坊見面。",
+      "anomaly_word": "簡訊"
+    },
+    {
+      "id": "codex_a_017",
+      "type": "anomaly",
+      "level": 1,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "連站了十天城頭，明天說什麼也要跟校尉請個特休。",
+      "anomaly_word": "特休"
+    },
+    {
+      "id": "codex_a_018",
+      "type": "anomaly",
+      "level": 1,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "我家這畦青菜全是有機種植，客官放心買回家煮！",
+      "anomaly_word": "有機種植"
+    },
+    {
+      "id": "codex_a_019",
+      "type": "anomaly",
+      "level": 1,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "大哥哥剛才踢毽子好厲害，我一定要幫你按讚！",
+      "anomaly_word": "按讚"
+    },
+    {
+      "id": "codex_a_020",
+      "type": "anomaly",
+      "level": 1,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "學徒快把螺絲起子遞給我，這塊木板差一點就鎖緊了。",
+      "anomaly_word": "螺絲起子"
+    },
+    {
+      "id": "codex_a_021",
+      "type": "anomaly",
+      "level": 1,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "客官常來光顧，要不要順手辦張會員卡集點換茶？",
+      "anomaly_word": "會員卡"
+    },
+    {
+      "id": "codex_a_022",
+      "type": "anomaly",
+      "level": 1,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "城裡馬車全被包光了，早知道在城門就先攔台計程車。",
+      "anomaly_word": "計程車"
+    },
+    {
+      "id": "codex_a_023",
+      "type": "anomaly",
+      "level": 1,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "今兒天熱，客官要不要來杯冰涼的珍珠奶茶消暑？",
+      "anomaly_word": "珍珠奶茶"
+    },
+    {
+      "id": "codex_a_024",
+      "type": "anomaly",
+      "level": 1,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "橘子裝好囉，客官需不需要多加一個塑膠袋提著？",
+      "anomaly_word": "塑膠袋"
+    },
+    {
+      "id": "codex_a_025",
+      "type": "anomaly",
+      "level": 1,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "這卷孤本借閱期限太短，真想直接拿去書坊影印一份。",
+      "anomaly_word": "影印"
+    },
+    {
+      "id": "codex_a_026",
+      "type": "anomaly",
+      "level": 1,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "今年三伏天熱得要命，屋裡沒開冷氣根本睡不著覺。",
+      "anomaly_word": "冷氣"
+    },
+    {
+      "id": "codex_a_027",
+      "type": "anomaly",
+      "level": 1,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "這組水車齒輪的公差沒抓準，裝上去轉著卡卡的。",
+      "anomaly_word": "公差"
+    },
+    {
+      "id": "codex_a_028",
+      "type": "anomaly",
+      "level": 1,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "快跑快跑，鼓聲馬上就停了，遲到沒打卡要扣餉的！",
+      "anomaly_word": "打卡"
+    },
+    {
+      "id": "codex_a_029",
+      "type": "anomaly",
+      "level": 1,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "這盤燒雞涼了一點，我端進後廚幫客官微波一下就熱。",
+      "anomaly_word": "微波"
+    },
+    {
+      "id": "codex_a_030",
+      "type": "anomaly",
+      "level": 1,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "今晚後院設了酒席，大夥兒喝完茶再去雅間歡唱一番！",
+      "anomaly_word": "歡唱"
+    },
+    {
+      "id": "codex_a_031",
+      "type": "anomaly",
+      "level": 2,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "這批甜棗每一顆都過了品管，壞掉的早挑出來了。",
+      "anomaly_word": "品管"
+    },
+    {
+      "id": "codex_a_032",
+      "type": "anomaly",
+      "level": 2,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "老師傅說這批車輪必須規格對齊，差一分都不行。",
+      "anomaly_word": "規格對齊"
+    },
+    {
+      "id": "codex_a_033",
+      "type": "anomaly",
+      "level": 2,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "換了新算盤之後，咱店裡結帳的效能高出整整三成。",
+      "anomaly_word": "效能"
+    },
+    {
+      "id": "codex_a_034",
+      "type": "anomaly",
+      "level": 2,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "校尉交代今天跑完十圈就算達標，大夥兒撐住！",
+      "anomaly_word": "達標"
+    },
+    {
+      "id": "codex_a_035",
+      "type": "anomaly",
+      "level": 2,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "今年新開兩道水渠，秋收的產能肯定比去年翻倍。",
+      "anomaly_word": "產能"
+    },
+    {
+      "id": "codex_a_036",
+      "type": "anomaly",
+      "level": 2,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "這卷春秋我背到一半，感覺腦子裡的進度條卡住了。",
+      "anomaly_word": "進度條"
+    },
+    {
+      "id": "codex_a_037",
+      "type": "anomaly",
+      "level": 2,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "掌櫃天天盯著午市翻桌率，催我收碗快得像打仗。",
+      "anomaly_word": "翻桌率"
+    },
+    {
+      "id": "codex_a_038",
+      "type": "anomaly",
+      "level": 2,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "我出門前特地背熟了這座城的美食攻略，絕不踩雷。",
+      "anomaly_word": "攻略"
+    },
+    {
+      "id": "codex_a_039",
+      "type": "anomaly",
+      "level": 2,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "喂，東巷的小胖約咱們下午去河邊組隊抓泥鰍！",
+      "anomaly_word": "組隊"
+    },
+    {
+      "id": "codex_a_040",
+      "type": "anomaly",
+      "level": 2,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "大夫幫我開了份養生菜單，叫我少鹽少油多散步。",
+      "anomaly_word": "養生菜單"
+    },
+    {
+      "id": "codex_a_041",
+      "type": "anomaly",
+      "level": 2,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "趁著廟會這波促銷檔期，我把壓箱底的布匹全擺出來。",
+      "anomaly_word": "促銷檔期"
+    },
+    {
+      "id": "codex_a_042",
+      "type": "anomaly",
+      "level": 2,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "客官放心，咱鋪子打的鋤頭包一年售後服務，壞了免費修。",
+      "anomaly_word": "售後服務"
+    },
+    {
+      "id": "codex_a_043",
+      "type": "anomaly",
+      "level": 2,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "月底得關門半天做庫存盤點，免得帳目對不上。",
+      "anomaly_word": "庫存盤點"
+    },
+    {
+      "id": "codex_a_044",
+      "type": "anomaly",
+      "level": 2,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "巡城換班照標準流程走，誰偷懶漏步驟就罰掃馬廄。",
+      "anomaly_word": "標準流程"
+    },
+    {
+      "id": "codex_a_045",
+      "type": "anomaly",
+      "level": 2,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "今年收成好，就怕山路泥濘耽誤了糧食往城裡的物流。",
+      "anomaly_word": "物流"
+    },
+    {
+      "id": "codex_a_046",
+      "type": "anomaly",
+      "level": 2,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "考前我幫同窗做了三頁重點整理，背完肯定過關。",
+      "anomaly_word": "重點整理"
+    },
+    {
+      "id": "codex_a_047",
+      "type": "anomaly",
+      "level": 2,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "剛才那桌湯鹹了一點，差點吃一單客訴，嚇死我了。",
+      "anomaly_word": "客訴"
+    },
+    {
+      "id": "codex_a_048",
+      "type": "anomaly",
+      "level": 2,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "照我排的行程表，酉時前得趕到西市買完土產。",
+      "anomaly_word": "行程表"
+    },
+    {
+      "id": "codex_a_049",
+      "type": "anomaly",
+      "level": 2,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "我跳房子連跳十格沒踩線，今天終於破關啦！",
+      "anomaly_word": "破關"
+    },
+    {
+      "id": "codex_a_050",
+      "type": "anomaly",
+      "level": 2,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "老漢幹了一輩子木匠，現在就靠點積蓄當退休金過日子。",
+      "anomaly_word": "退休金"
+    },
+    {
+      "id": "codex_a_051",
+      "type": "anomaly",
+      "level": 2,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "咱這煎餅靠的是口碑行銷，吃過的街坊都會帶人來。",
+      "anomaly_word": "口碑行銷"
+    },
+    {
+      "id": "codex_a_052",
+      "type": "anomaly",
+      "level": 2,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "這張新椅子得先做一張打樣，掌櫃點頭了才大量做。",
+      "anomaly_word": "打樣"
+    },
+    {
+      "id": "codex_a_053",
+      "type": "anomaly",
+      "level": 2,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "做買賣最怕銀兩壓在貨裡，現金流一斷就麻煩了。",
+      "anomaly_word": "現金流"
+    },
+    {
+      "id": "codex_a_054",
+      "type": "anomaly",
+      "level": 2,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "聽說這季巡防抓賊算績效，表現好的能多領兩斗米。",
+      "anomaly_word": "績效"
+    },
+    {
+      "id": "codex_a_055",
+      "type": "anomaly",
+      "level": 2,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "荔枝摘下來容易壞，要是能有冷鏈運進中原就發財了。",
+      "anomaly_word": "冷鏈"
+    },
+    {
+      "id": "codex_a_056",
+      "type": "anomaly",
+      "level": 2,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "明天堂上講策論，我得把竹簡理順當作簡報來講。",
+      "anomaly_word": "簡報"
+    },
+    {
+      "id": "codex_a_057",
+      "type": "anomaly",
+      "level": 2,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "掌櫃剛貼出下月排班表，我居然連上五天晚班！",
+      "anomaly_word": "排班表"
+    },
+    {
+      "id": "codex_a_058",
+      "type": "anomaly",
+      "level": 2,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "這回我沒跟商隊，自己一個人背著包袱出來自由行。",
+      "anomaly_word": "自由行"
+    },
+    {
+      "id": "codex_a_059",
+      "type": "anomaly",
+      "level": 2,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "我新換了根大彈弓，裝備升級後打果子百發百中！",
+      "anomaly_word": "升級"
+    },
+    {
+      "id": "codex_a_060",
+      "type": "anomaly",
+      "level": 2,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "前兒去醫館做完年度體檢，大夫說我身子骨還硬朗。",
+      "anomaly_word": "體檢"
+    },
+    {
+      "id": "codex_a_061",
+      "type": "anomaly",
+      "level": 3,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "這句古詩我怎麼想不起來下聯，真想用搜尋引擎查一下。",
+      "anomaly_word": "搜尋引擎"
+    },
+    {
+      "id": "codex_a_062",
+      "type": "anomaly",
+      "level": 3,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "人這麼多，我站在木箱上喊價簡直像在直播帶貨一樣。",
+      "anomaly_word": "直播帶貨"
+    },
+    {
+      "id": "codex_a_063",
+      "type": "anomaly",
+      "level": 3,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "昨晚巡夜我總覺得牆外有動靜，可惜營裡沒架雷達。",
+      "anomaly_word": "雷達"
+    },
+    {
+      "id": "codex_a_064",
+      "type": "anomaly",
+      "level": 3,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "我記得這座水車有存過電子藍圖檔，怎麼翻箱倒櫃只剩竹簡？",
+      "anomaly_word": "藍圖檔"
+    },
+    {
+      "id": "codex_a_065",
+      "type": "anomaly",
+      "level": 3,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "午市客人多到記不住菜名，真想在門口擺台點餐機。",
+      "anomaly_word": "點餐機"
+    },
+    {
+      "id": "codex_a_066",
+      "type": "anomaly",
+      "level": 3,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "聽說這座城樓是遠近馳名的打卡景點，我特地繞路來看。",
+      "anomaly_word": "打卡景點"
+    },
+    {
+      "id": "codex_a_067",
+      "type": "anomaly",
+      "level": 3,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "天旱水渠乾了，要是有台抽水馬達就能把河水抽上田。",
+      "anomaly_word": "抽水馬達"
+    },
+    {
+      "id": "codex_a_068",
+      "type": "anomaly",
+      "level": 3,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "皮影戲好好看喔，好像我以前看過的那種彩色動畫片！",
+      "anomaly_word": "動畫片"
+    },
+    {
+      "id": "codex_a_069",
+      "type": "anomaly",
+      "level": 3,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "瞧你這張臉好眼熟，像我壓在箱底那疊泛黃老照片裡的人。",
+      "anomaly_word": "老照片"
+    },
+    {
+      "id": "codex_a_070",
+      "type": "anomaly",
+      "level": 3,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "這筆大帳算得我頭昏，要是有台計算機按兩下就出來了。",
+      "anomaly_word": "計算機"
+    },
+    {
+      "id": "codex_a_071",
+      "type": "anomaly",
+      "level": 3,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "先生講課語速太快，沒帶錄音筆根本記不全他的原話。",
+      "anomaly_word": "錄音筆"
+    },
+    {
+      "id": "codex_a_072",
+      "type": "anomaly",
+      "level": 3,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "這桿木秤老晃個不停，還是電子秤跳數字看得清楚。",
+      "anomaly_word": "電子秤"
+    },
+    {
+      "id": "codex_a_073",
+      "type": "anomaly",
+      "level": 3,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "敵軍弓箭手太密集了，出陣要能穿件防彈衣就安心多了。",
+      "anomaly_word": "防彈衣"
+    },
+    {
+      "id": "codex_a_074",
+      "type": "anomaly",
+      "level": 3,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "硬木鑽孔鑽得我手起泡，真懷念一按就轉的電鑽。",
+      "anomaly_word": "電鑽"
+    },
+    {
+      "id": "codex_a_075",
+      "type": "anomaly",
+      "level": 3,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "宴席散了堆成山的油碗，要是後廚有洗碗機該多好。",
+      "anomaly_word": "洗碗機"
+    },
+    {
+      "id": "codex_a_076",
+      "type": "anomaly",
+      "level": 3,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "從長安走到洛陽走了半個月，搭高鐵明明兩三個時辰就到。",
+      "anomaly_word": "高鐵"
+    },
+    {
+      "id": "codex_a_077",
+      "type": "anomaly",
+      "level": 3,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "這十畝麥子割到腰快斷了，要是有台收割機半天就搞定。",
+      "anomaly_word": "收割機"
+    },
+    {
+      "id": "codex_a_078",
+      "type": "anomaly",
+      "level": 3,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "我做的木頭小車推一下就停，要是能變成遙控車就帥呆了！",
+      "anomaly_word": "遙控車"
+    },
+    {
+      "id": "codex_a_079",
+      "type": "anomaly",
+      "level": 3,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "年紀大耳朵背，沒戴助聽器根本聽不清街坊在聊什麼。",
+      "anomaly_word": "助聽器"
+    },
+    {
+      "id": "codex_a_080",
+      "type": "anomaly",
+      "level": 3,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "庫房昨晚少了兩匹布，要是樑上裝了監視器立刻抓到賊。",
+      "anomaly_word": "監視器"
+    },
+    {
+      "id": "codex_a_081",
+      "type": "anomaly",
+      "level": 3,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "出門遊學背一箱竹簡重死了，還是筆記本電腦輕便。",
+      "anomaly_word": "筆記本電腦"
+    },
+    {
+      "id": "codex_a_082",
+      "type": "anomaly",
+      "level": 3,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "喊了一整天嗓子都沒力了，真想給自己接顆行動電源。",
+      "anomaly_word": "行動電源"
+    },
+    {
+      "id": "codex_a_083",
+      "type": "anomaly",
+      "level": 3,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "東門跟西門隔這麼遠，沒有對講機傳軍情全靠跑斷腿。",
+      "anomaly_word": "對講機"
+    },
+    {
+      "id": "codex_a_084",
+      "type": "anomaly",
+      "level": 3,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "砌這道磚牆怕砌歪，要是有雷射水平儀照一條紅線就準了。",
+      "anomaly_word": "雷射水平儀"
+    },
+    {
+      "id": "codex_a_085",
+      "type": "anomaly",
+      "level": 3,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "後廚炒菜煙燻得我直咳嗽，掌櫃也不裝台抽油煙機。",
+      "anomaly_word": "抽油煙機"
+    },
+    {
+      "id": "codex_a_086",
+      "type": "anomaly",
+      "level": 3,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "過關盤查比從前嚴多了，我差點從懷裡掏出護照給守兵看。",
+      "anomaly_word": "護照"
+    },
+    {
+      "id": "codex_a_087",
+      "type": "anomaly",
+      "level": 3,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "冬天想種出新鮮瓜果，非得搭座溫室大棚不可。",
+      "anomaly_word": "溫室大棚"
+    },
+    {
+      "id": "codex_a_088",
+      "type": "anomaly",
+      "level": 3,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "市集抽籤筒真好玩，轉起來像商店街口那台扭蛋機！",
+      "anomaly_word": "扭蛋機"
+    },
+    {
+      "id": "codex_a_089",
+      "type": "anomaly",
+      "level": 3,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "今早起來頭有點暈，正想找個血壓計量量高不高。",
+      "anomaly_word": "血壓計"
+    },
+    {
+      "id": "codex_a_090",
+      "type": "anomaly",
+      "level": 3,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "進了三百件雜貨要一件件抄帳，真想拿條碼機嗶過去。",
+      "anomaly_word": "條碼機"
+    },
+    {
+      "id": "codex_a_091",
+      "type": "anomaly",
+      "level": 4,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "這三天我總覺得自己在寫同一篇破題，像掉進了死循環。",
+      "anomaly_word": "死循環"
+    },
+    {
+      "id": "codex_a_092",
+      "type": "anomaly",
+      "level": 4,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "昨晚追逃兵追到城外十里，前面明明沒東西卻撞上一道空氣牆。",
+      "anomaly_word": "空氣牆"
+    },
+    {
+      "id": "codex_a_093",
+      "type": "anomaly",
+      "level": 4,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "剛才那位客人挑瓜的動作跟一炷香前一模一樣，像重新讀檔。",
+      "anomaly_word": "讀檔"
+    },
+    {
+      "id": "codex_a_094",
+      "type": "anomaly",
+      "level": 4,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "剛剛大堂裡整排客人同時停住筷子一息，畫面整個卡頓了一下。",
+      "anomaly_word": "卡頓"
+    },
+    {
+      "id": "codex_a_095",
+      "type": "anomaly",
+      "level": 4,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "昨天明明劈裂的木樑，今早來一看竟然自動重置成完好無損。",
+      "anomaly_word": "重置"
+    },
+    {
+      "id": "codex_a_096",
+      "type": "anomaly",
+      "level": 4,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "遠處那座山頭怎麼走近看還是平平的，像畫在牆上的貼圖？",
+      "anomaly_word": "貼圖"
+    },
+    {
+      "id": "codex_a_097",
+      "type": "anomaly",
+      "level": 4,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "你看那隻小狗跑太快，尾巴剛剛好像直接穿模過了木柵欄！",
+      "anomaly_word": "穿模"
+    },
+    {
+      "id": "codex_a_098",
+      "type": "anomaly",
+      "level": 4,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "街口說書人今天講的笑話跟昨天連咳嗽聲都一樣，像在重播。",
+      "anomaly_word": "重播"
+    },
+    {
+      "id": "codex_a_099",
+      "type": "anomaly",
+      "level": 4,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "往西走到那片白霧就再也跨不過去，好像撞上地圖邊界了。",
+      "anomaly_word": "地圖邊界"
+    },
+    {
+      "id": "codex_a_100",
+      "type": "anomaly",
+      "level": 4,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "怪了，方才收進錢櫃的銀錠一轉眼又回到桌上，時間回溯了嗎？",
+      "anomaly_word": "回溯"
+    },
+    {
+      "id": "codex_a_101",
+      "type": "anomaly",
+      "level": 4,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "我翻開這卷舊書最後一頁，墨字竟全扭成看不懂的亂碼。",
+      "anomaly_word": "亂碼"
+    },
+    {
+      "id": "codex_a_102",
+      "type": "anomaly",
+      "level": 4,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "東門外那群流民剛走過去，轉角又刷新出一模一樣的三個人。",
+      "anomaly_word": "刷新"
+    },
+    {
+      "id": "codex_a_103",
+      "type": "anomaly",
+      "level": 4,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "你剛才走過我攤前時怎麼像跳幀似的，一步就跨了兩丈遠？",
+      "anomaly_word": "跳幀"
+    },
+    {
+      "id": "codex_a_104",
+      "type": "anomaly",
+      "level": 4,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "奇怪，我明明想換句話招呼客人，嘴裡卻自動吐出重複台詞。",
+      "anomaly_word": "重複台詞"
+    },
+    {
+      "id": "codex_a_105",
+      "type": "anomaly",
+      "level": 4,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "這根柱子底端跟地面沒接實，湊近看簡直像模型穿幫。",
+      "anomaly_word": "模型穿幫"
+    },
+    {
+      "id": "codex_a_106",
+      "type": "anomaly",
+      "level": 4,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "清晨大霧散得慢吞吞的，遠處田埂好像還卡在載入中。",
+      "anomaly_word": "載入中"
+    },
+    {
+      "id": "codex_a_107",
+      "type": "anomaly",
+      "level": 4,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "剛才屋簷上那群麻雀飛到一半突然定格不動，嚇我一跳！",
+      "anomaly_word": "定格"
+    },
+    {
+      "id": "codex_a_108",
+      "type": "anomaly",
+      "level": 4,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "今天日頭從東邊跑到西邊快得邪門，像誰按了快轉鍵。",
+      "anomaly_word": "快轉"
+    },
+    {
+      "id": "codex_a_109",
+      "type": "anomaly",
+      "level": 4,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "每次走進那條死胡同再轉身，我就莫名穿過傳送門回到城門口。",
+      "anomaly_word": "傳送門"
+    },
+    {
+      "id": "codex_a_110",
+      "type": "anomaly",
+      "level": 4,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "夥計站在算盤前瞪著眼一動不動足足十息，整個人像當機了。",
+      "anomaly_word": "當機"
+    },
+    {
+      "id": "codex_a_111",
+      "type": "anomaly",
+      "level": 4,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "我明明還沒把這首詩寫出來，腦裡卻像有個草稿箱早存好了。",
+      "anomaly_word": "草稿箱"
+    },
+    {
+      "id": "codex_a_112",
+      "type": "anomaly",
+      "level": 4,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "我今天故意想改走南巷，雙腳卻不受控制照著舊巡邏路徑走。",
+      "anomaly_word": "巡邏路徑"
+    },
+    {
+      "id": "codex_a_113",
+      "type": "anomaly",
+      "level": 4,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "籃子裡的梨子賣空一轉頭又滿了，這攤子自帶補貨機制嗎？",
+      "anomaly_word": "補貨機制"
+    },
+    {
+      "id": "codex_a_114",
+      "type": "anomaly",
+      "level": 4,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "剛剛還是大晴天，一眨眼無縫切換成黃昏晚霞，連雲都沒飄。",
+      "anomaly_word": "無縫切換"
+    },
+    {
+      "id": "codex_a_115",
+      "type": "anomaly",
+      "level": 4,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "我擺磚頭時手老不由自主把每塊磚排得嚴絲合縫，像在對齊網格。",
+      "anomaly_word": "對齊網格"
+    },
+    {
+      "id": "codex_a_116",
+      "type": "anomaly",
+      "level": 4,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "鋤頭揮到半空時周圍蟲鳴全靜了一息，彷彿時間暫停了。",
+      "anomaly_word": "時間暫停"
+    },
+    {
+      "id": "codex_a_117",
+      "type": "anomaly",
+      "level": 4,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "我的風箏飛到城牆外就不動了，好像撞在天上的隱形邊界。",
+      "anomaly_word": "隱形邊界"
+    },
+    {
+      "id": "codex_a_118",
+      "type": "anomaly",
+      "level": 4,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "剛才落在地上的枯葉居然飄回樹枝上，老漢眼花看到倒帶了？",
+      "anomaly_word": "倒帶"
+    },
+    {
+      "id": "codex_a_119",
+      "type": "anomaly",
+      "level": 4,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "通往下一郡的官道被白霧封死，怎麼看都像還沒開放的迷霧鎖區。",
+      "anomaly_word": "迷霧鎖區"
+    },
+    {
+      "id": "codex_a_120",
+      "type": "anomaly",
+      "level": 4,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "連著三天開門進來的第一位客人都長同一張臉，像卡在重複存檔。",
+      "anomaly_word": "重複存檔"
+    },
+    {
+      "id": "codex_a_121",
+      "type": "anomaly",
+      "level": 5,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "我有時候覺得，我們這輩子的悲歡離合是不是早寫在劇本裡了？",
+      "anomaly_word": "劇本"
+    },
+    {
+      "id": "codex_a_122",
+      "type": "anomaly",
+      "level": 5,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "站在城樓往下看，這整座城與百姓怎麼越看越像誰擺弄的沙盤？",
+      "anomaly_word": "沙盤"
+    },
+    {
+      "id": "codex_a_123",
+      "type": "anomaly",
+      "level": 5,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "連磚縫與雲影都如此規整，這天地的造物主手藝未免太過精細。",
+      "anomaly_word": "造物主"
+    },
+    {
+      "id": "codex_a_124",
+      "type": "anomaly",
+      "level": 5,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "走遍九州卻總覺四周有看不見的布幕，難道天下只是一座大舞台？",
+      "anomaly_word": "舞台"
+    },
+    {
+      "id": "codex_a_125",
+      "type": "anomaly",
+      "level": 5,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "每天奉命巡城打仗、死了又重來，咱們該不會真是別人手裡的棋子？",
+      "anomaly_word": "棋子"
+    },
+    {
+      "id": "codex_a_126",
+      "type": "anomaly",
+      "level": 5,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "算了一輩子銀兩，今早摸著銅錢卻突然覺得這一切輕飄飄的好虛擬。",
+      "anomaly_word": "虛擬"
+    },
+    {
+      "id": "codex_a_127",
+      "type": "anomaly",
+      "level": 5,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "我跑了十年堂卻連自己姓什麼都模糊，難道我生來只是個配角？",
+      "anomaly_word": "配角"
+    },
+    {
+      "id": "codex_a_128",
+      "type": "anomaly",
+      "level": 5,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "這塊地不論乾旱水澇收成都一模一樣，簡直像早就設定好的。",
+      "anomaly_word": "設定好的"
+    },
+    {
+      "id": "codex_a_129",
+      "type": "anomaly",
+      "level": 5,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "抬頭看雲層裂開那條縫時，我總覺得天外有塊發光的大螢幕在看我們。",
+      "anomaly_word": "大螢幕"
+    },
+    {
+      "id": "codex_a_130",
+      "type": "anomaly",
+      "level": 5,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "客官，全城就你一個從沒變老也沒換過眼神，你就是那個玩家吧？",
+      "anomaly_word": "玩家"
+    },
+    {
+      "id": "codex_a_131",
+      "type": "anomaly",
+      "level": 5,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "我讀遍史書卻發現各地年號互相矛盾，彷彿這套世界觀是拼出來的。",
+      "anomaly_word": "世界觀"
+    },
+    {
+      "id": "codex_a_132",
+      "type": "anomaly",
+      "level": 5,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "亂世打了這麼多年又回到黃巾初起，老天爺是不是又在重開新局？",
+      "anomaly_word": "重開新局"
+    },
+    {
+      "id": "codex_a_133",
+      "type": "anomaly",
+      "level": 5,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "我敲開地磚聽見底下空蕩蕩的回響，這世界到底是什麼底層構造？",
+      "anomaly_word": "底層構造"
+    },
+    {
+      "id": "codex_a_134",
+      "type": "anomaly",
+      "level": 5,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "不管往哪條路走最後都繞回亂世，我們是不是被關在輪迴箱庭裡？",
+      "anomaly_word": "輪迴箱庭"
+    },
+    {
+      "id": "codex_a_135",
+      "type": "anomaly",
+      "level": 5,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "打完這座城又出現下一座一模一樣的敵營，這仗簡直像闖不完的關卡。",
+      "anomaly_word": "關卡"
+    },
+    {
+      "id": "codex_a_136",
+      "type": "anomaly",
+      "level": 5,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "我昨天盯著帳本發呆，竟覺得街坊的喜怒哀樂全能換成一排數值。",
+      "anomaly_word": "數值"
+    },
+    {
+      "id": "codex_a_137",
+      "type": "anomaly",
+      "level": 5,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "每次貴客談完大事走掉，大堂就瞬間安靜，我們就像配合演出的背景板。",
+      "anomaly_word": "背景板"
+    },
+    {
+      "id": "codex_a_138",
+      "type": "anomaly",
+      "level": 5,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "鋤地時腦海閃過十幾回不同的豐收與饑荒，難道我留著輪迴記憶？",
+      "anomaly_word": "輪迴記憶"
+    },
+    {
+      "id": "codex_a_139",
+      "type": "anomaly",
+      "level": 5,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "大人們每天走同一條路說同一句話，看起來好像戲班的提線木偶喔。",
+      "anomaly_word": "提線木偶"
+    },
+    {
+      "id": "codex_a_140",
+      "type": "anomaly",
+      "level": 5,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "只要你一進這條街，原本安靜的市集就突然出事，你在走主線劇情嗎？",
+      "anomaly_word": "主線劇情"
+    },
+    {
+      "id": "codex_a_141",
+      "type": "anomaly",
+      "level": 5,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "若這亂世真是一卷反覆重抄的書，你留下來就是為了幫我們改寫結局吧？",
+      "anomaly_word": "改寫結局"
+    },
+    {
+      "id": "codex_a_142",
+      "type": "anomaly",
+      "level": 5,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "歲月帶走了所有故人，唯獨你始終站在一旁看著，你是天外的觀察者嗎？",
+      "anomaly_word": "觀察者"
+    },
+    {
+      "id": "codex_a_143",
+      "type": "anomaly",
+      "level": 5,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "天上的日月星辰轉得比我做的水車還準，整座天下本身就是精密機關吧。",
+      "anomaly_word": "精密機關"
+    },
+    {
+      "id": "codex_a_144",
+      "type": "anomaly",
+      "level": 5,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "我在別處聽說過完全不同的三國結局，難道這裡只是其中一個平行世界？",
+      "anomaly_word": "平行世界"
+    },
+    {
+      "id": "codex_a_145",
+      "type": "anomaly",
+      "level": 5,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "前兒陣亡的弟兄怎麼隔季又出現在新兵營裡，這世道有復活機制嗎？",
+      "anomaly_word": "復活機制"
+    },
+    {
+      "id": "codex_a_146",
+      "type": "anomaly",
+      "level": 5,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "全城銀兩不論怎麼花，月底總會奇蹟似地平衡，這經濟循環太完美了。",
+      "anomaly_word": "經濟循環"
+    },
+    {
+      "id": "codex_a_147",
+      "type": "anomaly",
+      "level": 5,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "不知為何，只要你走進店裡，我就覺得有無形的鏡頭正對著咱倆。",
+      "anomaly_word": "鏡頭"
+    },
+    {
+      "id": "codex_a_148",
+      "type": "anomaly",
+      "level": 5,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "立春一到樹葉一夕全綠、立冬一到瞬間落雪，像誰啪地按了季節開關。",
+      "anomaly_word": "季節開關"
+    },
+    {
+      "id": "codex_a_149",
+      "type": "anomaly",
+      "level": 5,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "阿爺說如果把天上的夢境泡泡戳破，咱們是不是就會去到外頭的世界？",
+      "anomaly_word": "夢境泡泡"
+    },
+    {
+      "id": "codex_a_150",
+      "type": "anomaly",
+      "level": 5,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "雷谷那邊的霧越來越薄了，我覺得再過不久，真相門扉就要打開了。",
+      "anomaly_word": "真相門扉"
+    },
+    {
+      "id": "codex_n_001",
+      "type": "normal",
+      "level": 0,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "剛出籠的肉包子皮薄餡多，客官趁熱買兩顆墊墊肚子吧！"
+    },
+    {
+      "id": "codex_n_002",
+      "type": "normal",
+      "level": 0,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "今早從城南菜園摘的鮮韭菜，還帶著露水呢，便宜賣囉！"
+    },
+    {
+      "id": "codex_n_003",
+      "type": "normal",
+      "level": 0,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "上好的新麥麵粉，揉出來的湯餅又香又筋道，買一袋回去吧！"
+    },
+    {
+      "id": "codex_n_004",
+      "type": "normal",
+      "level": 0,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "山裡採來的野核桃跟紅棗，冬天熬粥最補身子，客官嚐一顆？"
+    },
+    {
+      "id": "codex_n_005",
+      "type": "normal",
+      "level": 0,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "這批青布是織坊剛染好的，下水不褪色，裁夏衣正好！"
+    },
+    {
+      "id": "codex_n_006",
+      "type": "normal",
+      "level": 0,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "剛炒好的糖炒栗子香噴噴的，十文錢一包，晚來就賣光囉！"
+    },
+    {
+      "id": "codex_n_007",
+      "type": "normal",
+      "level": 0,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "自家醃的酸蘿蔔脆爽開胃，配白粥吃最合適，來一罐吧！"
+    },
+    {
+      "id": "codex_n_008",
+      "type": "normal",
+      "level": 0,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "新編的竹簍結實耐用，挑菜裝糧都不怕壓壞，客官瞧瞧！"
+    },
+    {
+      "id": "codex_n_009",
+      "type": "normal",
+      "level": 0,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "剛打上來的活鯉魚還在木盆裡撲騰呢，買回去燉魚湯鮮得很！"
+    },
+    {
+      "id": "codex_n_010",
+      "type": "normal",
+      "level": 0,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "城外果園熟透的蜜梨，咬一口滿嘴甜汁，三文錢一顆！"
+    },
+    {
+      "id": "codex_n_011",
+      "type": "normal",
+      "level": 0,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "這把油紙傘糊了三層桐油，下再大的雨都淋不濕衣裳！"
+    },
+    {
+      "id": "codex_n_012",
+      "type": "normal",
+      "level": 0,
+      "role": "攤販",
+      "trigger": "chat",
+      "line": "手工納的千層底布鞋耐走不磨腳，行遠路最合適了！"
+    },
+    {
+      "id": "codex_n_013",
+      "type": "normal",
+      "level": 0,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "客官裡邊請，靠窗那張雅座剛擦乾淨，風吹進來最涼快！"
+    },
+    {
+      "id": "codex_n_014",
+      "type": "normal",
+      "level": 0,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "今兒後廚新燉了一大鍋羊肉湯，配兩張胡餅暖胃得很！"
+    },
+    {
+      "id": "codex_n_015",
+      "type": "normal",
+      "level": 0,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "客官稍候，茶壺裡的熱水馬上滾開，這就給您沏上新茶！"
+    },
+    {
+      "id": "codex_n_016",
+      "type": "normal",
+      "level": 0,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "咱店裡老字號的蔥油拌麵，天天午市都賣得一碗不剩！"
+    },
+    {
+      "id": "codex_n_017",
+      "type": "normal",
+      "level": 0,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "大夥兒慢用，這盤醬牛肉是掌櫃今早親自滷的，入味極了！"
+    },
+    {
+      "id": "codex_n_018",
+      "type": "normal",
+      "level": 0,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "客官遠道而來辛苦了，要不要先打盆熱水洗把臉歇歇腳？"
+    },
+    {
+      "id": "codex_n_019",
+      "type": "normal",
+      "level": 0,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "今晚酒肆裡有說書先生講前朝舊事，客官不妨多坐一會兒！"
+    },
+    {
+      "id": "codex_n_020",
+      "type": "normal",
+      "level": 0,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "這壇陳年黃酒溫得剛剛好，配一碟茴香豆最是解乏！"
+    },
+    {
+      "id": "codex_n_021",
+      "type": "normal",
+      "level": 0,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "客官別急，您的清蒸鱸魚正在灶上收汁，眨眼就端上來！"
+    },
+    {
+      "id": "codex_n_022",
+      "type": "normal",
+      "level": 0,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "剛出鍋的棗泥酥甜而不膩，許多小姐公子都愛點這道茶點！"
+    },
+    {
+      "id": "codex_n_023",
+      "type": "normal",
+      "level": 0,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "夜裡風涼，我幫客官把窗欞關小一點，免得吹著涼了！"
+    },
+    {
+      "id": "codex_n_024",
+      "type": "normal",
+      "level": 0,
+      "role": "店小二",
+      "trigger": "chat",
+      "line": "客官慢走，東西都拿齊了嗎？歡迎下回順路再來光顧！"
+    },
+    {
+      "id": "codex_n_025",
+      "type": "normal",
+      "level": 0,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "今年雨水調順，田裡的冬麥長得齊腰高，看來是個豐收年！"
+    },
+    {
+      "id": "codex_n_026",
+      "type": "normal",
+      "level": 0,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "趁著天剛亮涼快，我得趕緊把東頭那兩畝地犁完。"
+    },
+    {
+      "id": "codex_n_027",
+      "type": "normal",
+      "level": 0,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "村口那道灌溉水渠修好後，再也不用愁夏旱沒水澆田了。"
+    },
+    {
+      "id": "codex_n_028",
+      "type": "normal",
+      "level": 0,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "這頭老黃牛跟我耕了六年地，脾氣溫順又肯賣力氣。"
+    },
+    {
+      "id": "codex_n_029",
+      "type": "normal",
+      "level": 0,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "秋收完把新穀曬乾入倉，全家人過冬的口糧就穩當了。"
+    },
+    {
+      "id": "codex_n_030",
+      "type": "normal",
+      "level": 0,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "田埂上雜草長得太快，過兩天得喊兒子一塊兒來除草。"
+    },
+    {
+      "id": "codex_n_031",
+      "type": "normal",
+      "level": 0,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "今年菜園裡種的豆角結得密密麻麻，吃不完拿去集市換鹽。"
+    },
+    {
+      "id": "codex_n_032",
+      "type": "normal",
+      "level": 0,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "聽老輩人說看雲識天氣，西邊泛紅雲明兒準是大晴天。"
+    },
+    {
+      "id": "codex_n_033",
+      "type": "normal",
+      "level": 0,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "剛去鐵匠鋪把缺了口的鋤頭修好，明天翻土肯定省力多了。"
+    },
+    {
+      "id": "codex_n_034",
+      "type": "normal",
+      "level": 0,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "家裡母雞最近天天下蛋，攢了一籃子正好拿進城賣個好價。"
+    },
+    {
+      "id": "codex_n_035",
+      "type": "normal",
+      "level": 0,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "鄰村借了我兩斗好麥種，等秋收打完糧得加倍還人家。"
+    },
+    {
+      "id": "codex_n_036",
+      "type": "normal",
+      "level": 0,
+      "role": "農夫",
+      "trigger": "chat",
+      "line": "收工回家喝碗熱粥、聽孩子念兩句書，日子平靜就是福。"
+    },
+    {
+      "id": "codex_n_037",
+      "type": "normal",
+      "level": 0,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "今早五更就起床操練長槍，校尉說陣型整齊才能保命。"
+    },
+    {
+      "id": "codex_n_038",
+      "type": "normal",
+      "level": 0,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "城牆西角那段箭樓剛補好磚，夜裡站崗暖和多了。"
+    },
+    {
+      "id": "codex_n_039",
+      "type": "normal",
+      "level": 0,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "剛領了這季的軍糧跟新草鞋，得省著點穿才能撐過行軍。"
+    },
+    {
+      "id": "codex_n_040",
+      "type": "normal",
+      "level": 0,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "巡城時眼睛得放亮，城門入夜前一定要逐車查驗通行木牌。"
+    },
+    {
+      "id": "codex_n_041",
+      "type": "normal",
+      "level": 0,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "同營的老趙箭法最準，五十步外射草靶十箭能中九箭。"
+    },
+    {
+      "id": "codex_n_042",
+      "type": "normal",
+      "level": 0,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "昨晚輪值守夜沒出什麼亂子，百姓安穩咱們心裡也踏實。"
+    },
+    {
+      "id": "codex_n_043",
+      "type": "normal",
+      "level": 0,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "伙房今天燉了大鍋菜配厚麵餅，操練完吃兩大碗才夠勁！"
+    },
+    {
+      "id": "codex_n_044",
+      "type": "normal",
+      "level": 0,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "明天大將軍要來校場閱兵，大夥兒今晚都在擦拭甲冑與長矛。"
+    },
+    {
+      "id": "codex_n_045",
+      "type": "normal",
+      "level": 0,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "進城商隊越來越多，城門排得長長的，可得維持好秩序。"
+    },
+    {
+      "id": "codex_n_046",
+      "type": "normal",
+      "level": 0,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "聽說北邊邊關最近平靜了些，盼著今年別再起大戰事。"
+    },
+    {
+      "id": "codex_n_047",
+      "type": "normal",
+      "level": 0,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "刀鋒要天天磨、馬鞍要天天查，上了戰場才不會出岔子。"
+    },
+    {
+      "id": "codex_n_048",
+      "type": "normal",
+      "level": 0,
+      "role": "士兵",
+      "trigger": "chat",
+      "line": "換班時間到了，弟兄辛苦，剩下的半夜交給我來盯著！"
+    },
+    {
+      "id": "codex_n_049",
+      "type": "normal",
+      "level": 0,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "這卷《春秋》注疏字字珠璣，讀了三遍仍有新領悟。"
+    },
+    {
+      "id": "codex_n_050",
+      "type": "normal",
+      "level": 0,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "昨日在書坊淘到一本舊抄本詩集，紙頁雖黃卻字跡工整。"
+    },
+    {
+      "id": "codex_n_051",
+      "type": "normal",
+      "level": 0,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "學堂先生說寫策論貴在切合時務，不可只堆砌華麗辭藻。"
+    },
+    {
+      "id": "codex_n_052",
+      "type": "normal",
+      "level": 0,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "硯台裡這塊松煙墨研磨起來清香細膩，寫小楷最稱手。"
+    },
+    {
+      "id": "codex_n_053",
+      "type": "normal",
+      "level": 0,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "同窗約我申時在涼亭對詩品茶，順道請教幾句經義難題。"
+    },
+    {
+      "id": "codex_n_054",
+      "type": "normal",
+      "level": 0,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "讀萬卷書不如行萬里路，等明年春暖我也想出郡遊學一番。"
+    },
+    {
+      "id": "codex_n_055",
+      "type": "normal",
+      "level": 0,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "城裡新開了間書肆，竹簡與麻紙價錢都比從前公道許多。"
+    },
+    {
+      "id": "codex_n_056",
+      "type": "normal",
+      "level": 0,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "燈下抄書雖然費眼，可一筆一畫寫完心裡格外靜定。"
+    },
+    {
+      "id": "codex_n_057",
+      "type": "normal",
+      "level": 0,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "聽說本郡太守重視文教，今年鄉學招收的寒門子弟多了不少。"
+    },
+    {
+      "id": "codex_n_058",
+      "type": "normal",
+      "level": 0,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "古人云民為邦本，讀書人若不知民間疾苦，讀再多書也枉然。"
+    },
+    {
+      "id": "codex_n_059",
+      "type": "normal",
+      "level": 0,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "剛寫完一篇賦請先生斧正，先生誇我起承轉合比上月穩重了。"
+    },
+    {
+      "id": "codex_n_060",
+      "type": "normal",
+      "level": 0,
+      "role": "書生",
+      "trigger": "chat",
+      "line": "雨打芭蕉的午後最適合泡壺清茶，靜靜翻看前朝史傳。"
+    },
+    {
+      "id": "codex_n_061",
+      "type": "normal",
+      "level": 0,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "大哥哥你看，我用柳條編的小蚱蜢是不是活靈活現的？"
+    },
+    {
+      "id": "codex_n_062",
+      "type": "normal",
+      "level": 0,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "今天學堂先生誇我背三字歌背得最響亮，還賞了我一枝毛筆！"
+    },
+    {
+      "id": "codex_n_063",
+      "type": "normal",
+      "level": 0,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "阿娘說只要我乖乖幫著掃院子，晚上就給我煮甜湯圓！"
+    },
+    {
+      "id": "codex_n_064",
+      "type": "normal",
+      "level": 0,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "城東草坡風最大，下午我要跟鄰居小虎去放紙鳶！"
+    },
+    {
+      "id": "codex_n_065",
+      "type": "normal",
+      "level": 0,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "剛才巷口雜耍班噴火好厲害，我拍手拍得手掌都紅了！"
+    },
+    {
+      "id": "codex_n_066",
+      "type": "normal",
+      "level": 0,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "我在河邊撿到一顆圓溜溜的白石子，準備拿來當彈珠玩！"
+    },
+    {
+      "id": "codex_n_067",
+      "type": "normal",
+      "level": 0,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "我長大以後也要當個大將軍，騎大馬保護全城街坊！"
+    },
+    {
+      "id": "codex_n_068",
+      "type": "normal",
+      "level": 0,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "糖畫老伯幫我畫了一隻威風的大老虎，我都捨不得咬下去！"
+    },
+    {
+      "id": "codex_n_069",
+      "type": "normal",
+      "level": 0,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "院裡老槐樹上來了兩隻喜鵲築巢，阿爺說今年會有好運氣！"
+    },
+    {
+      "id": "codex_n_070",
+      "type": "normal",
+      "level": 0,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "小花狗剛才追著自己的尾巴轉了十圈，逗得大夥兒哈哈笑！"
+    },
+    {
+      "id": "codex_n_071",
+      "type": "normal",
+      "level": 0,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "今天跟夥伴踢毽子我一口氣踢了三十下，破了我自己的紀錄！"
+    },
+    {
+      "id": "codex_n_072",
+      "type": "normal",
+      "level": 0,
+      "role": "小孩",
+      "trigger": "chat",
+      "line": "天快黑了，阿娘在巷口喊我回家吃晚飯，明天再一起玩喔！"
+    },
+    {
+      "id": "codex_n_073",
+      "type": "normal",
+      "level": 0,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "老漢活了七十載，見過最安穩的光景就是街坊笑臉相迎。"
+    },
+    {
+      "id": "codex_n_074",
+      "type": "normal",
+      "level": 0,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "早起去城南茶館聽兩段評書，再慢悠悠散步回家，舒坦！"
+    },
+    {
+      "id": "codex_n_075",
+      "type": "normal",
+      "level": 0,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "天冷了膝蓋容易發痠，出門記得多添件夾襖別凍著。"
+    },
+    {
+      "id": "codex_n_076",
+      "type": "normal",
+      "level": 0,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "這棵城門老榕樹我小時候就這麼粗了，替多少旅人遮過涼。"
+    },
+    {
+      "id": "codex_n_077",
+      "type": "normal",
+      "level": 0,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "如今天下雖亂，咱們這座城治理得井井有條，真是百姓之福。"
+    },
+    {
+      "id": "codex_n_078",
+      "type": "normal",
+      "level": 0,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "年輕時我也跟著商隊走過關中，那兒的羊肉泡饃至今難忘。"
+    },
+    {
+      "id": "codex_n_079",
+      "type": "normal",
+      "level": 0,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "家裡孫兒剛進學堂念書，每天回來奶聲奶氣念詩給我聽。"
+    },
+    {
+      "id": "codex_n_080",
+      "type": "normal",
+      "level": 0,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "做人吶，吃虧是福、厚道長久，急功近利反倒容易栽跟頭。"
+    },
+    {
+      "id": "codex_n_081",
+      "type": "normal",
+      "level": 0,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "院裡種的菊花開得正旺，剪兩枝插在陶瓶裡滿屋清香。"
+    },
+    {
+      "id": "codex_n_082",
+      "type": "normal",
+      "level": 0,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "前陣子官府修好了石板路，下雨天老漢出門再也不怕滑倒。"
+    },
+    {
+      "id": "codex_n_083",
+      "type": "normal",
+      "level": 0,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "傍晚坐廊下搖著蒲扇乘涼，看孩子們追逐打鬧最開心了。"
+    },
+    {
+      "id": "codex_n_084",
+      "type": "normal",
+      "level": 0,
+      "role": "老人",
+      "trigger": "chat",
+      "line": "老了牙口不好，最愛喝街口王大娘熬得軟糯噴香的雜糧粥。"
+    },
+    {
+      "id": "codex_n_085",
+      "type": "normal",
+      "level": 0,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "打鐵講究火候，燒到櫻桃紅再落錘，鋼口才又韌又利。"
+    },
+    {
+      "id": "codex_n_086",
+      "type": "normal",
+      "level": 0,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "這批老榆木陰乾了整整三年，拿來做車軸絕對不會開裂。"
+    },
+    {
+      "id": "codex_n_087",
+      "type": "normal",
+      "level": 0,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "木工最看重榫卯嚴密，不靠一根鐵釘也能撐上幾十年。"
+    },
+    {
+      "id": "codex_n_088",
+      "type": "normal",
+      "level": 0,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "剛幫農戶修好三把舊犁頭，趕在春耕前交貨才不誤農時。"
+    },
+    {
+      "id": "codex_n_089",
+      "type": "normal",
+      "level": 0,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "學徒手藝進步很快，刨出來的木板摸上去已經平滑如鏡。"
+    },
+    {
+      "id": "codex_n_090",
+      "type": "normal",
+      "level": 0,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "城西水車換了新硬木齒輪，今年澆灌農田能省一半人力。"
+    },
+    {
+      "id": "codex_n_091",
+      "type": "normal",
+      "level": 0,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "做弓要選上好牛角配桑木，上膠壓緊晾足日子才拉得滿。"
+    },
+    {
+      "id": "codex_n_092",
+      "type": "normal",
+      "level": 0,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "這口青銅鼎的模子雕了半個月，明早開爐澆鑄可得全神貫注。"
+    },
+    {
+      "id": "codex_n_093",
+      "type": "normal",
+      "level": 0,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "鋪子裡新進了兩塊細磨石，磨出來的菜刀切絲薄得透光。"
+    },
+    {
+      "id": "codex_n_094",
+      "type": "normal",
+      "level": 0,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "客官您這張椅子腿鬆了，我重新補個木楔子，保準穩當十年。"
+    },
+    {
+      "id": "codex_n_095",
+      "type": "normal",
+      "level": 0,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "幹咱們這行不怕辛苦，就怕偷工減料砸了祖師爺的招牌。"
+    },
+    {
+      "id": "codex_n_096",
+      "type": "normal",
+      "level": 0,
+      "role": "工匠",
+      "trigger": "chat",
+      "line": "天暗了把爐火封好，明早雞鳴再開風箱趕製這批長槍頭。"
+    },
+    {
+      "id": "codex_n_097",
+      "type": "normal",
+      "level": 0,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "今日市集人潮旺，咱布莊半天就賣出十幾匹細麻布！"
+    },
+    {
+      "id": "codex_n_098",
+      "type": "normal",
+      "level": 0,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "做生意講究童叟無欺，尺碼足、斤兩夠，客人自然回頭。"
+    },
+    {
+      "id": "codex_n_099",
+      "type": "normal",
+      "level": 0,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "剛收到南邊商隊捎來的信，下月會運一批上等茶葉進城。"
+    },
+    {
+      "id": "codex_n_100",
+      "type": "normal",
+      "level": 0,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "月底把帳冊一筆筆核清楚，盈餘留三成備著擴建貨棧。"
+    },
+    {
+      "id": "codex_n_101",
+      "type": "normal",
+      "level": 0,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "客官若要大量採買糧草，咱行裡可以給您按批發價算。"
+    },
+    {
+      "id": "codex_n_102",
+      "type": "normal",
+      "level": 0,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "前陣子城裡治安變好，連外郡富商都敢帶著重金來談買賣。"
+    },
+    {
+      "id": "codex_n_103",
+      "type": "normal",
+      "level": 0,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "店裡新招了兩個機靈夥計，手腳勤快算盤也打得響亮。"
+    },
+    {
+      "id": "codex_n_104",
+      "type": "normal",
+      "level": 0,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "過節前得早點囤好紅紙、蠟燭跟瓜子，免得到時候斷貨。"
+    },
+    {
+      "id": "codex_n_105",
+      "type": "normal",
+      "level": 0,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "這批陶瓷碗釉色溫潤，擺在櫃檯最前頭肯定吸引過路客。"
+    },
+    {
+      "id": "codex_n_106",
+      "type": "normal",
+      "level": 0,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "茶館裡消息最靈通，各路行商聊天常能打聽到各地行情。"
+    },
+    {
+      "id": "codex_n_107",
+      "type": "normal",
+      "level": 0,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "銀錢流通得快，整座城的工坊與農戶才能跟著一起富起來。"
+    },
+    {
+      "id": "codex_n_108",
+      "type": "normal",
+      "level": 0,
+      "role": "掌櫃",
+      "trigger": "chat",
+      "line": "客官慢看，看中哪件貨儘管開口，價錢好商量！"
+    },
+    {
+      "id": "codex_n_109",
+      "type": "normal",
+      "level": 0,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "走過七八座城池，就屬貴城街道最整潔、百姓最有精神。"
+    },
+    {
+      "id": "codex_n_110",
+      "type": "normal",
+      "level": 0,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "官道兩旁新種的柳樹長起來了，趕路累了正好在樹下乘涼。"
+    },
+    {
+      "id": "codex_n_111",
+      "type": "normal",
+      "level": 0,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "聽說此地特產的茶葉遠近聞名，我特地買了兩罐帶回老家。"
+    },
+    {
+      "id": "codex_n_112",
+      "type": "normal",
+      "level": 0,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "山路雖然險峻，但沿途驛站都有熱水跟草料，方便許多。"
+    },
+    {
+      "id": "codex_n_113",
+      "type": "normal",
+      "level": 0,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "昨夜在客棧遇見一位老畫師，聽他講了半宿江南山水奇景。"
+    },
+    {
+      "id": "codex_n_114",
+      "type": "normal",
+      "level": 0,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "出門在外全靠一雙結實草鞋跟一顆平常心，走哪都能安身。"
+    },
+    {
+      "id": "codex_n_115",
+      "type": "normal",
+      "level": 0,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "渡口船夫手藝真穩，江浪這麼大也把咱們平平安安送到對岸。"
+    },
+    {
+      "id": "codex_n_116",
+      "type": "normal",
+      "level": 0,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "剛在集市聽見好幾種外地口音，看來這裡真是四方通衢。"
+    },
+    {
+      "id": "codex_n_117",
+      "type": "normal",
+      "level": 0,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "行囊裡裝滿各地見聞筆記，等老了拿出來講給晚輩聽。"
+    },
+    {
+      "id": "codex_n_118",
+      "type": "normal",
+      "level": 0,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "進城時見守軍盤查有禮有節，不像別處那樣刁難過路商旅。"
+    },
+    {
+      "id": "codex_n_119",
+      "type": "normal",
+      "level": 0,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "前面那座古橋石獅子雕得真生動，忍不住停下來多看了幾眼。"
+    },
+    {
+      "id": "codex_n_120",
+      "type": "normal",
+      "level": 0,
+      "role": "旅人",
+      "trigger": "chat",
+      "line": "歇足力氣明早繼續啟程，盼望天下早日太平、商路暢通！"
+    },
+    {
+      "id": "codex_r_001",
+      "type": "reply",
+      "level": 0,
+      "role": "攤販",
+      "trigger": "wrong_suspect",
+      "line": "客官您別瞪著我包子瞧啦，裡頭包的是正經豬肉，沒藏暗號！"
+    },
+    {
+      "id": "codex_r_002",
+      "type": "reply",
+      "level": 0,
+      "role": "攤販",
+      "trigger": "wrong_suspect",
+      "line": "啥？我這叫賣聲祖傳三代了，哪裡奇怪啦，您該不會沒睡醒？"
+    },
+    {
+      "id": "codex_r_003",
+      "type": "reply",
+      "level": 0,
+      "role": "攤販",
+      "trigger": "wrong_suspect",
+      "line": "客官您聽錯了吧，我說的是十文錢，不是什麼天書秘語！"
+    },
+    {
+      "id": "codex_r_004",
+      "type": "reply",
+      "level": 0,
+      "role": "攤販",
+      "trigger": "wrong_suspect",
+      "line": "哎唷，買菜就買菜，您幹嘛像審犯人似的盯著我這把蔥？"
+    },
+    {
+      "id": "codex_r_005",
+      "type": "reply",
+      "level": 0,
+      "role": "攤販",
+      "trigger": "wrong_suspect",
+      "line": "這瓜保甜不騙人，您懷疑瓜不甜可以敲兩下，別懷疑我本人呀！"
+    },
+    {
+      "id": "codex_r_006",
+      "type": "reply",
+      "level": 0,
+      "role": "攤販",
+      "trigger": "wrong_suspect",
+      "line": "我一個賣燒餅的能有啥秘密？最大的秘密就是麵團多揉兩下！"
+    },
+    {
+      "id": "codex_r_007",
+      "type": "reply",
+      "level": 0,
+      "role": "店小二",
+      "trigger": "wrong_suspect",
+      "line": "客官，咱這兒真是正經湯麵館，您別把菜單當成兵法密函看啦！"
+    },
+    {
+      "id": "codex_r_008",
+      "type": "reply",
+      "level": 0,
+      "role": "店小二",
+      "trigger": "wrong_suspect",
+      "line": "我剛才就問您要不要加蔥花，您表情怎麼像抓到細作一樣？"
+    },
+    {
+      "id": "codex_r_009",
+      "type": "reply",
+      "level": 0,
+      "role": "店小二",
+      "trigger": "wrong_suspect",
+      "line": "客官您多慮了，茶壺裡泡的是茶葉，絕不會冒出什麼怪東西！"
+    },
+    {
+      "id": "codex_r_010",
+      "type": "reply",
+      "level": 0,
+      "role": "店小二",
+      "trigger": "wrong_suspect",
+      "line": "哎呀，小店每天都這麼招呼客人，您頭一回上館子嗎？"
+    },
+    {
+      "id": "codex_r_011",
+      "type": "reply",
+      "level": 0,
+      "role": "店小二",
+      "trigger": "wrong_suspect",
+      "line": "您再這麼盯著我瞧，我都懷疑自己臉上沾了鍋底灰啦！"
+    },
+    {
+      "id": "codex_r_012",
+      "type": "reply",
+      "level": 0,
+      "role": "店小二",
+      "trigger": "wrong_suspect",
+      "line": "客官放心吃，我剛說的每句話都是大白話，半個字沒藏玄機！"
+    },
+    {
+      "id": "codex_r_013",
+      "type": "reply",
+      "level": 0,
+      "role": "農夫",
+      "trigger": "wrong_suspect",
+      "line": "客官您是不是城裡待久了，連老漢講種麥子都覺得稀奇？"
+    },
+    {
+      "id": "codex_r_014",
+      "type": "reply",
+      "level": 0,
+      "role": "農夫",
+      "trigger": "wrong_suspect",
+      "line": "咱莊稼人講的都是土話，哪來什麼古怪，您別嚇唬老實人呀！"
+    },
+    {
+      "id": "codex_r_015",
+      "type": "reply",
+      "level": 0,
+      "role": "農夫",
+      "trigger": "wrong_suspect",
+      "line": "啥奇怪點？這頭牛耕了六年地，牠可比我還正常呢！"
+    },
+    {
+      "id": "codex_r_016",
+      "type": "reply",
+      "level": 0,
+      "role": "農夫",
+      "trigger": "wrong_suspect",
+      "line": "您盯著我鋤頭看了半天，這真是鐵打的，不是什麼神仙法寶！"
+    },
+    {
+      "id": "codex_r_017",
+      "type": "reply",
+      "level": 0,
+      "role": "農夫",
+      "trigger": "wrong_suspect",
+      "line": "天旱澆水、雨大排水，這道理三歲娃都懂，哪裡不對勁啦？"
+    },
+    {
+      "id": "codex_r_018",
+      "type": "reply",
+      "level": 0,
+      "role": "農夫",
+      "trigger": "wrong_suspect",
+      "line": "客官您要是閒著沒事，不如幫老漢挑兩擔水，保證清醒！"
+    },
+    {
+      "id": "codex_r_019",
+      "type": "reply",
+      "level": 0,
+      "role": "士兵",
+      "trigger": "wrong_suspect",
+      "line": "喂！我剛才就說今天輪值守城，你幹嘛一臉發現敵情的樣子？"
+    },
+    {
+      "id": "codex_r_020",
+      "type": "reply",
+      "level": 0,
+      "role": "士兵",
+      "trigger": "wrong_suspect",
+      "line": "軍營裡天天都這麼操練，你懷疑我偷懶可以，別懷疑我說怪話！"
+    },
+    {
+      "id": "codex_r_021",
+      "type": "reply",
+      "level": 0,
+      "role": "士兵",
+      "trigger": "wrong_suspect",
+      "line": "這長矛是官府發的制式兵器，我剛說的也是正經軍話，沒毛病啊！"
+    },
+    {
+      "id": "codex_r_022",
+      "type": "reply",
+      "level": 0,
+      "role": "士兵",
+      "trigger": "wrong_suspect",
+      "line": "兄弟，你是不是巡夜太累產生幻聽了？我一個怪字都沒說！"
+    },
+    {
+      "id": "codex_r_023",
+      "type": "reply",
+      "level": 0,
+      "role": "士兵",
+      "trigger": "wrong_suspect",
+      "line": "站崗站得好好的突然被你盤問，害我差點以為自己帽盔戴反了！"
+    },
+    {
+      "id": "codex_r_024",
+      "type": "reply",
+      "level": 0,
+      "role": "士兵",
+      "trigger": "wrong_suspect",
+      "line": "我真沒說漏嘴，這就是咱營裡平常聊天的口氣，別緊張啦！"
+    },
+    {
+      "id": "codex_r_025",
+      "type": "reply",
+      "level": 0,
+      "role": "書生",
+      "trigger": "wrong_suspect",
+      "line": "閣下何出此言？在下所引句句出自聖賢典籍，並無半字差池！"
+    },
+    {
+      "id": "codex_r_026",
+      "type": "reply",
+      "level": 0,
+      "role": "書生",
+      "trigger": "wrong_suspect",
+      "line": "兄台莫非最近讀書太用功，連尋常寒暄都疑神疑鬼起來？"
+    },
+    {
+      "id": "codex_r_027",
+      "type": "reply",
+      "level": 0,
+      "role": "書生",
+      "trigger": "wrong_suspect",
+      "line": "這不過是文人慣用語氣，閣下怎麼一副抓到錯別字的模樣？"
+    },
+    {
+      "id": "codex_r_028",
+      "type": "reply",
+      "level": 0,
+      "role": "書生",
+      "trigger": "wrong_suspect",
+      "line": "在下字斟句酌說得明明白白，閣下倒把我問得一頭霧水了。"
+    },
+    {
+      "id": "codex_r_029",
+      "type": "reply",
+      "level": 0,
+      "role": "書生",
+      "trigger": "wrong_suspect",
+      "line": "哈哈，閣下若想考較學問儘管出題，不必懷疑在下的日常白話！"
+    },
+    {
+      "id": "codex_r_030",
+      "type": "reply",
+      "level": 0,
+      "role": "書生",
+      "trigger": "wrong_suspect",
+      "line": "墨香紙味皆是尋常，兄台莫不是把某卷志怪小說記混了？"
+    },
+    {
+      "id": "codex_r_031",
+      "type": "reply",
+      "level": 0,
+      "role": "小孩",
+      "trigger": "wrong_suspect",
+      "line": "大人你好怪喔，我明明在講跳房子，你幹嘛一臉緊張呀？"
+    },
+    {
+      "id": "codex_r_032",
+      "type": "reply",
+      "level": 0,
+      "role": "小孩",
+      "trigger": "wrong_suspect",
+      "line": "嘻嘻，猜錯囉！我剛才說的話一點也不奇怪，是你自己想太多！"
+    },
+    {
+      "id": "codex_r_033",
+      "type": "reply",
+      "level": 0,
+      "role": "小孩",
+      "trigger": "wrong_suspect",
+      "line": "阿娘說大人偶爾會發呆聽錯話，大哥哥你現在就是這樣對吧？"
+    },
+    {
+      "id": "codex_r_034",
+      "type": "reply",
+      "level": 0,
+      "role": "小孩",
+      "trigger": "wrong_suspect",
+      "line": "哪有怪詞啦！那是我跟小虎玩遊戲的規矩，才不是秘密呢！"
+    },
+    {
+      "id": "codex_r_035",
+      "type": "reply",
+      "level": 0,
+      "role": "小孩",
+      "trigger": "wrong_suspect",
+      "line": "大哥哥你表情好嚴肅喔，害我以為我又把泥巴甩到你衣服上了！"
+    },
+    {
+      "id": "codex_r_036",
+      "type": "reply",
+      "level": 0,
+      "role": "小孩",
+      "trigger": "wrong_suspect",
+      "line": "略略略，抓錯啦！我乖得很，今天一個怪字都沒亂講！"
+    },
+    {
+      "id": "codex_r_037",
+      "type": "reply",
+      "level": 0,
+      "role": "老人",
+      "trigger": "wrong_suspect",
+      "line": "年輕人耳朵是不是沒掏乾淨？老漢說的都是老祖宗傳下來的話！"
+    },
+    {
+      "id": "codex_r_038",
+      "type": "reply",
+      "level": 0,
+      "role": "老人",
+      "trigger": "wrong_suspect",
+      "line": "呵呵，你這娃兒神經繃太緊啦，老頭子聊個天你也大驚小怪！"
+    },
+    {
+      "id": "codex_r_039",
+      "type": "reply",
+      "level": 0,
+      "role": "老人",
+      "trigger": "wrong_suspect",
+      "line": "我活了七十年天天這麼講話，怎麼到你這兒就變奇怪了？"
+    },
+    {
+      "id": "codex_r_040",
+      "type": "reply",
+      "level": 0,
+      "role": "老人",
+      "trigger": "wrong_suspect",
+      "line": "哎唷，別嚇老漢心臟呀，我剛才就提醒你天涼添衣而已！"
+    },
+    {
+      "id": "codex_r_041",
+      "type": "reply",
+      "level": 0,
+      "role": "老人",
+      "trigger": "wrong_suspect",
+      "line": "你這神情像極了找丟失銀兩的縣老爺，可惜老漢真沒藏啥線索！"
+    },
+    {
+      "id": "codex_r_042",
+      "type": "reply",
+      "level": 0,
+      "role": "老人",
+      "trigger": "wrong_suspect",
+      "line": "快坐下喝口熱茶定定神吧，老漢剛才講的再尋常不過囉！"
+    },
+    {
+      "id": "codex_r_043",
+      "type": "reply",
+      "level": 0,
+      "role": "工匠",
+      "trigger": "wrong_suspect",
+      "line": "客官，榫卯火候都是咱工匠正經行話，可不是什麼天外奇談！"
+    },
+    {
+      "id": "codex_r_044",
+      "type": "reply",
+      "level": 0,
+      "role": "工匠",
+      "trigger": "wrong_suspect",
+      "line": "你盯著我鐵錘看啥呢？我打鐵三十年，一句怪詞都沒冒過！"
+    },
+    {
+      "id": "codex_r_045",
+      "type": "reply",
+      "level": 0,
+      "role": "工匠",
+      "trigger": "wrong_suspect",
+      "line": "這話哪裡不對勁啦？難道你以為水車是用嘴巴吹著轉的？"
+    },
+    {
+      "id": "codex_r_046",
+      "type": "reply",
+      "level": 0,
+      "role": "工匠",
+      "trigger": "wrong_suspect",
+      "line": "客官別鬧，我這兒只修木頭跟鐵器，不負責解謎呀！"
+    },
+    {
+      "id": "codex_r_047",
+      "type": "reply",
+      "level": 0,
+      "role": "工匠",
+      "trigger": "wrong_suspect",
+      "line": "師父教我這麼說我就這麼說，你懷疑我不如去問問咱祖師爺！"
+    },
+    {
+      "id": "codex_r_048",
+      "type": "reply",
+      "level": 0,
+      "role": "工匠",
+      "trigger": "wrong_suspect",
+      "line": "嘿，找碴找到我鐵匠鋪來了？我這把鋤頭可是百分百正宗漢鐵！"
+    },
+    {
+      "id": "codex_r_049",
+      "type": "reply",
+      "level": 0,
+      "role": "掌櫃",
+      "trigger": "wrong_suspect",
+      "line": "客官，咱這兒童叟無欺，您別把算盤聲聽成什麼奇怪暗號啦！"
+    },
+    {
+      "id": "codex_r_050",
+      "type": "reply",
+      "level": 0,
+      "role": "掌櫃",
+      "trigger": "wrong_suspect",
+      "line": "做買賣講價錢天經地義，您幹嘛一臉抓到破綻的表情？"
+    },
+    {
+      "id": "codex_r_051",
+      "type": "reply",
+      "level": 0,
+      "role": "掌櫃",
+      "trigger": "wrong_suspect",
+      "line": "我剛才就報了個布價，您要是嫌貴可以砍價，別懷疑我來歷呀！"
+    },
+    {
+      "id": "codex_r_052",
+      "type": "reply",
+      "level": 0,
+      "role": "掌櫃",
+      "trigger": "wrong_suspect",
+      "line": "客官您眼力太銳利了，銳利到連正常帳目都看出花來了！"
+    },
+    {
+      "id": "codex_r_053",
+      "type": "reply",
+      "level": 0,
+      "role": "掌櫃",
+      "trigger": "wrong_suspect",
+      "line": "咱店裡清清白白，半件來路不明的貨都沒有，您放一百個心！"
+    },
+    {
+      "id": "codex_r_054",
+      "type": "reply",
+      "level": 0,
+      "role": "掌櫃",
+      "trigger": "wrong_suspect",
+      "line": "哈哈，您這副神探架勢，倒把我家夥計嚇得差點打翻茶碗！"
+    },
+    {
+      "id": "codex_r_055",
+      "type": "reply",
+      "level": 0,
+      "role": "旅人",
+      "trigger": "wrong_suspect",
+      "line": "兄台別誤會，我走南闖北口音雜了點，可句句都是正經中原話！"
+    },
+    {
+      "id": "codex_r_056",
+      "type": "reply",
+      "level": 0,
+      "role": "旅人",
+      "trigger": "wrong_suspect",
+      "line": "我剛才就誇貴城風景好，這也能惹您起疑，未免太謹慎了吧？"
+    },
+    {
+      "id": "codex_r_057",
+      "type": "reply",
+      "level": 0,
+      "role": "旅人",
+      "trigger": "wrong_suspect",
+      "line": "出門在外聊幾句路況再平常不過，您怎麼像在盤查逃犯似的？"
+    },
+    {
+      "id": "codex_r_058",
+      "type": "reply",
+      "level": 0,
+      "role": "旅人",
+      "trigger": "wrong_suspect",
+      "line": "這雙草鞋是我上個月在鄰縣買的，可沒什麼古怪來頭喔！"
+    },
+    {
+      "id": "codex_r_059",
+      "type": "reply",
+      "level": 0,
+      "role": "旅人",
+      "trigger": "wrong_suspect",
+      "line": "兄台想像力真豐富，我一個普通行商哪來那麼多玄機！"
+    },
+    {
+      "id": "codex_r_060",
+      "type": "reply",
+      "level": 0,
+      "role": "旅人",
+      "trigger": "wrong_suspect",
+      "line": "行了行了，您猜錯啦，我真就是個路過歇腳的尋常旅人！"
+    }
+  ]
+}
