@@ -1,0 +1,369 @@
+diff --git a/assets/scripts/core/systems/YouthPortraitArt.ts b/assets/scripts/core/systems/YouthPortraitArt.ts
+new file mode 100644
+index 000000000..4030be7e6
+--- /dev/null
++++ b/assets/scripts/core/systems/YouthPortraitArt.ts
+@@ -0,0 +1,114 @@
++// issue 5478（方案甲）：開場「六位少年」頁不可用成年立繪，改用現成 Q 版頭像；沒有就用非成年的暫代像。
++// 純邏輯，不依賴 cc（載圖由呼叫端注入 YouthArtSource）。圖路徑規則與 data/general-art-paths.json 一致。
++
++/** 六位少年（順序同 data/first-year-flow.json 的 youthIds） */
++export const YOUTH_PORTRAIT_IDS: readonly string[] = ['zhao-yun', 'huang-yue-ying', 'guo-jia', 'cai-yan', 'lu-su', 'sun-shang-xiang'];
++
++/** 少年頁的框（直屏，同 SHOWCASE_ROW_PORTRAIT_SPEC） */
++export const YOUTH_FRAME_WIDTH = 280;
++export const YOUTH_FRAME_HEIGHT = 380;
++
++const STAND_IN_PREFIX = 'sprites/ui_avatars/unknown_avatar_';
++const STAND_IN_MALE = 'sprites/ui_avatars/unknown_avatar_m';
++const STAND_IN_FEMALE = 'sprites/ui_avatars/unknown_avatar_f';
++
++/**
++ * 每位的圖路徑鏈（依序嘗試，最後一個一定是非成年暫代像）。
++ * - 趙雲、黃月英：現成 Q 版頭像（qhead）
++ * - 蔡琰：現成 Q 版全身（chibi，呼叫端要裁臉）
++ * - 魯肅：qhead 是鬍鬚年長相，不用 → 暫代像
++ * - 郭嘉、孫尚香：沒有 Q 版 → 暫代像（男、女各一）
++ */
++const CHAINS: Readonly<Record<string, readonly string[]>> = {
++    'zhao-yun': ['sprites/generals/qhead/zhao_yun_qhead', STAND_IN_MALE],
++    'huang-yue-ying': ['sprites/generals/qhead/huang_yue_ying_qhead', STAND_IN_FEMALE],
++    'guo-jia': [STAND_IN_MALE],
++    'cai-yan': ['sprites/generals/chibi/cai_yan_chibi', STAND_IN_FEMALE],
++    'lu-su': [STAND_IN_MALE],
++    'sun-shang-xiang': [STAND_IN_FEMALE],
++};
++
++/** 成年立繪／頭像／半身像／戰鬥圖的路徑特徵（少年頁一律不可取這些） */
++const ADULT_PATTERN = /_portrait|\/avatars\/|_avatar|\/cropped\/|_bust|\/bust\/|_battle/;
++
++/** 是不是六位少年之一 */
++export function isYouthId(id: string): boolean {
++    return YOUTH_PORTRAIT_IDS.includes(id);
++}
++
++/** 少年的圖路徑鏈（不含載圖）。未列名的 id 回空陣列，呼叫端照舊。 */
++export function youthPortraitChain(id: string): readonly string[] {
++    return CHAINS[id] ?? [];
++}
++
++/** 這條路徑是不是成年立繪／頭像類（少年頁禁用） */
++export function isAdultArtPath(path: string): boolean {
++    if (path.startsWith(STAND_IN_PREFIX)) return false; // 暫代像名字含 avatar，但不是成年圖
++    return ADULT_PATTERN.test(path);
++}
++
++/**
++ * 取第一張存在的圖路徑。exists 由呼叫端供；全部失敗時回傳鏈尾的暫代像，
++ * 不退回成年立繪。未列名的 id 回 null。
++ */
++export function resolveYouthPortraitPath(id: string, exists: (path: string) => boolean): string | null {
++    const chain = youthPortraitChain(id);
++    if (chain.length === 0) return null;
++    for (const path of chain) {
++        if (exists(path)) return path;
++    }
++    return chain[chain.length - 1];
++}
++
++/** Q 版全身（chibi）裁臉：上緣置中的正方形，邊長 = min(寬, 高×0.48)。不是 chibi 回 null。 */
++export function youthFaceCrop(path: string, width: number, height: number): { x: number; y: number; size: number } | null {
++    if (path.indexOf('/chibi/') < 0) return null;
++    const size = Math.round(Math.min(width, height * 0.48));
++    return { x: Math.floor((width - size) / 2), y: 0, size };
++}
++
++/**
++ * contain 縮放：等比縮到框內。回傳的 x,y 是相對框中心的位置（節點錨點在中心，0,0 即置中）。
++ * 寬高比不變、不超框、不裁頭、不拉長。
++ */
++export function fitContainToFrame(
++    imageWidth: number, imageHeight: number, frameWidth: number, frameHeight: number,
++): { width: number; height: number; x: number; y: number } {
++    if (imageWidth <= 0 || imageHeight <= 0) return { width: frameWidth, height: frameHeight, x: 0, y: 0 };
++    const scale = Math.min(frameWidth / imageWidth, frameHeight / imageHeight);
++    return { width: imageWidth * scale, height: imageHeight * scale, x: 0, y: 0 };
++}
++
++/** 載圖來源（cc 版由 YouthPortraitLoader 注入；測試用假的）。load 失敗回 null，不丟例外。 */
++export interface YouthArtSource<F> {
++    load(path: string): Promise<F | null>;
++    release(path: string, frame: F): void;
++    /** 只有 chibi 會呼叫：從整張全身取臉（另做一份，不動原圖） */
++    face(frame: F, path: string): F;
++}
++
++export interface BorrowedYouthArt<F> {
++    readonly path: string;
++    readonly frame: F;
++    release(): void;
++}
++
++/**
++ * 依路徑鏈借一張少年圖。載到第一張就停；全部失敗回 null（鏈尾暫代像也載不到時）。
++ * 永不回成年圖：鏈裡本來就沒有成年路徑；未列名的 id 回 null。
++ */
++export async function borrowYouthArt<F>(id: string, source: YouthArtSource<F>): Promise<BorrowedYouthArt<F> | null> {
++    for (const path of youthPortraitChain(id)) {
++        if (isAdultArtPath(path)) continue; // 防禦：鏈若被改壞，仍不借成年圖
++        const loaded = await source.load(path).catch(() => null);
++        if (!loaded) continue;
++        const shown = path.indexOf('/chibi/') >= 0 ? source.face(loaded, path) : loaded;
++        return { path, frame: shown, release: () => source.release(path, loaded) };
++    }
++    return null;
++}
++
++/** 少年頁直屏框（280×380）的 contain 位置與大小 */
++export function youthFrameFit(imageWidth: number, imageHeight: number): { width: number; height: number; x: number; y: number } {
++    return fitContainToFrame(imageWidth, imageHeight, YOUTH_FRAME_WIDTH, YOUTH_FRAME_HEIGHT);
++}
+diff --git a/assets/scripts/ui/core/AvatarTalkBubble.ts b/assets/scripts/ui/core/AvatarTalkBubble.ts
+index 45ce826a0..bc30cbf6e 100644
+--- a/assets/scripts/ui/core/AvatarTalkBubble.ts
++++ b/assets/scripts/ui/core/AvatarTalkBubble.ts
+@@ -36,2 +36,3 @@ import { tryToddlerBarkTap } from '../fun/FunToddlerBarkView';
+ import { generalGenderOf, borrowAvatarTalkHead } from './GeneralAvatarLoader';
++import { isOpeningYouth, borrowYouthOpeningPortrait } from './YouthPortraitLoader';
+ import { avatarTalkFrameColor, avatarTalkHeadSize, avatarTalkLeadingPx } from '../../core/systems/AvatarTalkHead';
+@@ -397,3 +398,4 @@ function loadHeadFor(generalId: string): void {
+     const epoch = _headEpoch;
+-    Promise.all([borrowAvatarTalkHead(generalId), generalGenderOf(generalId)])
++    // 開場少年（issue 5478）：只取少年圖（Q 頭／裁臉／暫代像），取不到就沒有頭，不退回成年頭像
++    Promise.all([isOpeningYouth(generalId) ? borrowYouthOpeningPortrait(generalId) : borrowAvatarTalkHead(generalId), generalGenderOf(generalId)])
+         .then(([art, gender]) => {
+diff --git a/assets/scripts/ui/core/YouthPortraitLoader.ts b/assets/scripts/ui/core/YouthPortraitLoader.ts
+new file mode 100644
+index 000000000..08e9d7b55
+--- /dev/null
++++ b/assets/scripts/ui/core/YouthPortraitLoader.ts
+@@ -0,0 +1,51 @@
++// @spec-source → issue 5478（開場六位少年不可用成年立繪）；純規則與測試在 core/systems/YouthPortraitArt.ts
++/**
++ * YouthPortraitLoader — 開場少年畫面的取圖（cc 端）。
++ * 規則：Q 版（qhead／chibi 裁臉）→ 非成年暫代像 → null（呼叫端露出版面剪影）。絕不回成年立繪／頭像。
++ * 資源走 services().resource；借出的圖用 release() 還。
++ */
++import { Rect, Size, SpriteFrame } from 'cc';
++import { services } from '../../core/managers/ServiceLoader';
++import { isFirstYearReworkOn } from '../../core/systems/FirstYearFlow';
++import { borrowYouthArt, isYouthId, youthFaceCrop, type YouthArtSource } from '../../core/systems/YouthPortraitArt';
++import { borrowGeneralPortrait, type BorrowedPortrait } from './GeneralAvatarLoader';
++
++const _faces = new WeakMap<SpriteFrame, SpriteFrame>();
++
++/** chibi 裁臉：另做一張 SpriteFrame 共用同一張貼圖（與原圖同一份，借用者要借著原圖） */
++function cropFace(frame: SpriteFrame, path: string): SpriteFrame {
++    const cached = _faces.get(frame);
++    if (cached) return cached;
++    const whole = frame.rect;
++    const crop = whole ? youthFaceCrop(path, whole.width, whole.height) : null;
++    if (!crop) return frame;
++    const face = new SpriteFrame();
++    face.packable = false;
++    face.texture = frame.texture;
++    face.rect = new Rect(whole.x + crop.x, whole.y + crop.y, crop.size, crop.size);
++    face.originalSize = new Size(crop.size, crop.size);
++    _faces.set(frame, face);
++    return face;
++}
++
++const source: YouthArtSource<SpriteFrame> = {
++    load: (path) => services().resource.loadSpriteFrame(path).catch(() => null),
++    release: (path, frame) => { services().resource.releaseSpriteFrame(path, frame); },
++    face: cropFace,
++};
++
++/** 這位是不是開場少年（改造開關開著 ∧ 六少年名單）。只有這種情境才換圖。 */
++export function isOpeningYouth(id: string): boolean {
++    return isFirstYearReworkOn() && isYouthId(id);
++}
++
++/** 少年的 Q 版頭像（或裁臉、或暫代像）；都沒有回 null。不回成年圖。 */
++export async function borrowYouthOpeningPortrait(id: string): Promise<BorrowedPortrait | null> {
++    const art = await borrowYouthArt(id, source);
++    return art ? { frame: art.frame, release: art.release } : null;
++}
++
++/** 亮相頁（PortraitBorrows）用：開場少年走少年圖，其餘照原本的立繪。 */
++export function borrowShowcasePortrait(id: string): Promise<BorrowedPortrait | null> {
++    return isOpeningYouth(id) ? borrowYouthOpeningPortrait(id) : borrowGeneralPortrait(id);
++}
+diff --git a/tests/YouthPortraitArt.test.ts b/tests/YouthPortraitArt.test.ts
+new file mode 100644
+index 000000000..dde9d9627
+--- /dev/null
++++ b/tests/YouthPortraitArt.test.ts
+@@ -0,0 +1,172 @@
++/**
++ * YouthPortraitArt.test.ts — 開場「六位少年」頁不可用成年立繪（issue 5478，方案甲）headless 測試
++ *
++ * 鎖住：六位各自的圖路徑鏈都不含成年立繪（_portrait／_avatar／bust／battle／cropped）；
++ * 載入全部失敗時仍落在非成年的暫代像或 null，絕不回成年圖；選到的 Q 版檔真的存在；
++ * 框比例以 contain 計算，寬高比不變、不超框、置中；蔡琰 Q 版全身裁臉。
++ */
++import { existsSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import {
++    YOUTH_PORTRAIT_IDS,
++    isAdultArtPath,
++    isYouthId,
++    resolveYouthPortraitPath,
++    youthPortraitChain,
++    youthFaceCrop,
++    fitContainToFrame,
++    borrowYouthArt,
++    type YouthArtSource,
++} from '../assets/scripts/core/systems/YouthPortraitArt';
++
++const RESOURCES = join(__dirname, '..', 'assets', 'resources');
++const onDisk = (path: string): boolean => existsSync(join(RESOURCES, `${path}.png`));
++const noneLoads = (): boolean => false;
++const mustPath = (path: string | null, id: string): string => {
++    if (path === null) throw new Error(`${id} 沒有圖路徑鏈`);
++    return path;
++};
++
++const STAND_IN_M = 'sprites/ui_avatars/unknown_avatar_m';
++const youthChainsAll = (): string[] => YOUTH_PORTRAIT_IDS.flatMap((id) => [...youthPortraitChain(id)]);
++
++/** 假的資源管理器：只有 loadable 裡的路徑載得到；frame 就是 `frame:路徑` 字串 */
++function fakeSource(loadable: readonly string[], released: string[] = []): YouthArtSource<string> {
++    return {
++        load: async (path) => (loadable.includes(path) ? `frame:${path}` : null),
++        release: (path) => { released.push(path); },
++        face: (frame, path) => `face:${path}:${frame}`,
++    };
++}
++const ADULT_SAMPLES = [
++    'sprites/generals/zhao_yun_portrait', 'sprites/generals/avatars/zhao_yun_avatar',
++    'sprites/ui_avatars/cropped/zhao_yun_avatar', 'sprites/generals/bust/zhao_yun_bust',
++    'sprites/generals/zhao_yun_battle',
++];
++
++export function createYouthPortraitArtSuite(): TestSuite {
++    const suite = new TestSuite('YouthPortraitArt (六位少年 Q 版頭像 issue 5478)');
++
++    suite.test('六位少年都在名單內，順序與 first-year-flow youthIds 相同', () => {
++        assert.equals(6, YOUTH_PORTRAIT_IDS.length);
++        assert.equals('zhao-yun', YOUTH_PORTRAIT_IDS[0]);
++        assert.equals('sun-shang-xiang', YOUTH_PORTRAIT_IDS[5]);
++    });
++
++    suite.test('isYouthId：六位為真，成年武將為假', () => {
++        for (const id of YOUTH_PORTRAIT_IDS) assert.isTrue(isYouthId(id), id);
++        assert.isFalse(isYouthId('cao-cao'));
++        assert.isFalse(isYouthId(''));
++    });
++
++    suite.test('每位的圖路徑鏈都不含成年立繪（含退路）', () => {
++        for (const id of YOUTH_PORTRAIT_IDS) {
++            for (const path of youthPortraitChain(id)) {
++                assert.isFalse(isAdultArtPath(path), `${id} 的路徑鏈含成年圖：${path}`);
++            }
++        }
++    });
++
++    suite.test('六位逐一：有圖時取到的是 Q 版（非成年），全部載入失敗時取到非成年暫代像', () => {
++        for (const id of YOUTH_PORTRAIT_IDS) {
++            const loaded = mustPath(resolveYouthPortraitPath(id, onDisk), id);
++            assert.isFalse(isAdultArtPath(loaded), `${id} 正常載入取到成年圖：${loaded}`);
++            const failed = mustPath(resolveYouthPortraitPath(id, noneLoads), id);
++            assert.isFalse(isAdultArtPath(failed), `${id} 載入失敗退回成年圖：${failed}`);
++            assert.isTrue(failed.startsWith('sprites/ui_avatars/unknown_avatar_'), `${id} 失敗時應是暫代像：${failed}`);
++        }
++    });
++
++    suite.test('選到的 Q 版或暫代檔案都實際存在於 resources', () => {
++        for (const id of YOUTH_PORTRAIT_IDS) {
++            const path = mustPath(resolveYouthPortraitPath(id, onDisk), id);
++            assert.isTrue(onDisk(path), `${id} 的圖檔不存在：${path}`);
++        }
++    });
++
++    suite.test('路徑判定：成年立繪／頭像／半身像都要擋下，Q 版與暫代像放行', () => {
++        assert.isTrue(isAdultArtPath('sprites/generals/zhao_yun_portrait'));
++        assert.isTrue(isAdultArtPath('sprites/generals/avatars/guo_jia_avatar'));
++        assert.isTrue(isAdultArtPath('sprites/ui_avatars/cropped/guo_jia_avatar'));
++        assert.isTrue(isAdultArtPath('sprites/generals/bust/guo_jia_bust'));
++        assert.isFalse(isAdultArtPath('sprites/generals/qhead/zhao_yun_qhead'));
++        assert.isFalse(isAdultArtPath('sprites/generals/chibi/cai_yan_chibi'));
++        assert.isFalse(isAdultArtPath('sprites/ui_avatars/unknown_avatar_m'));
++    });
++
++    suite.test('魯肅的 Q 版（鬍鬚、年長相）不用，改暫代像', () => {
++        const chain = youthPortraitChain('lu-su');
++        assert.isFalse(chain.includes('sprites/generals/qhead/lu_su_qhead'));
++        assert.equals('sprites/ui_avatars/unknown_avatar_m', mustPath(resolveYouthPortraitPath('lu-su', noneLoads), 'lu-su'));
++    });
++
++    suite.test('框比例（直屏 280×380）：Q 版 512×512 等比縮放，寬高比不變、不超框、置中（中心原點 0,0）', () => {
++        const p = fitContainToFrame(512, 512, 280, 380);
++        assert.equals(280, p.width);
++        assert.equals(280, p.height);
++        assert.equals(0, p.x);
++        assert.equals(0, p.y);
++    });
++
++    suite.test('框比例（直屏 280×380）：cai-yan 全身 Q 版 283×512 等比縮放，寬高比不變、不超框', () => {
++        const p = fitContainToFrame(283, 512, 280, 380);
++        assert.equals(380, Math.round(p.height));
++        assert.inRange(Math.abs(p.width / p.height - 283 / 512), 0, 0.001);
++        assert.isTrue(p.width <= 280 + 1e-9);
++    });
++
++    suite.test('蔡琰全身 Q 版裁臉：正方形、置頂、水平置中，不超出原圖', () => {
++        const crop = youthFaceCrop('sprites/generals/chibi/cai_yan_chibi', 283, 512);
++        assert.isTrue(crop !== null);
++        if (!crop) return;
++        assert.equals(crop.size, Math.min(283, Math.round(512 * 0.48)));
++        assert.equals(0, crop.y);
++        assert.isTrue(crop.x >= 0 && crop.x + crop.size <= 283);
++        assert.isTrue(youthFaceCrop('sprites/generals/qhead/zhao_yun_qhead', 512, 512) === null);
++    });
++
++    suite.test('borrowYouthArt：趙雲 qhead 載得到就用 qhead，釋放時還同一路徑', async () => {
++        const released: string[] = [];
++        const art = await borrowYouthArt('zhao-yun', fakeSource(['sprites/generals/qhead/zhao_yun_qhead'], released));
++        assert.isTrue(art !== null);
++        if (!art) return;
++        assert.equals('frame:sprites/generals/qhead/zhao_yun_qhead', art.frame);
++        art.release();
++        assert.equals('sprites/generals/qhead/zhao_yun_qhead', released[0]);
++    });
++
++    suite.test('borrowYouthArt：蔡琰 chibi 載得到就裁臉（不回整張全身）', async () => {
++        const art = await borrowYouthArt('cai-yan', fakeSource(['sprites/generals/chibi/cai_yan_chibi']));
++        assert.isTrue(art !== null);
++        if (!art) return;
++        assert.equals('face:sprites/generals/chibi/cai_yan_chibi:frame:sprites/generals/chibi/cai_yan_chibi', art.frame);
++    });
++
++    suite.test('borrowYouthArt：Q 版載不到 → 退暫代像（非成年）；暫代像也載不到 → null', async () => {
++        const standIn = await borrowYouthArt('zhao-yun', fakeSource(['sprites/ui_avatars/unknown_avatar_m']));
++        assert.isTrue(standIn !== null);
++        if (standIn) assert.equals('frame:sprites/ui_avatars/unknown_avatar_m', standIn.frame);
++        const none = await borrowYouthArt('zhao-yun', fakeSource([]));
++        assert.isTrue(none === null);
++        const unknownId = await borrowYouthArt('cao-cao', fakeSource(['sprites/ui_avatars/unknown_avatar_m']));
++        assert.isTrue(unknownId === null);
++    });
++
++    suite.test('borrowYouthArt：就算成年圖全部載得到，六位也絕不取到成年圖', async () => {
++        const everything = [...ADULT_SAMPLES, ...ADULT_SAMPLES.map((p) => p.replace('zhao_yun', 'guo_jia')), ...youthChainsAll()];
++        for (const id of YOUTH_PORTRAIT_IDS) {
++            const art = await borrowYouthArt(id, fakeSource(everything));
++            assert.isTrue(art !== null, `${id} 應取到圖`);
++            if (art) assert.isFalse(isAdultArtPath(art.path), `${id} 取到成年圖：${art.path}`);
++        }
++    });
++
++    suite.test('borrowYouthArt：魯肅 qhead 就算載得到也不用，取暫代像', async () => {
++        const art = await borrowYouthArt('lu-su', fakeSource(['sprites/generals/qhead/lu_su_qhead', STAND_IN_M]));
++        assert.isTrue(art !== null);
++        if (art) assert.equals('frame:sprites/ui_avatars/unknown_avatar_m', art.frame);
++    });
++
++    return suite;
++}
