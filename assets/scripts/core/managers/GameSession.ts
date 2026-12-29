@@ -672,7 +672,7 @@ import { commitAidStart, loadAllyAidFlowTuning, settleAid, type AidAllyStatus, t
 import { createDefaultAllyAidSave, isAllyAidSaveEmpty, normalizeAllyAidSave, type AllyAidSave, type AllyAidTuning } from '../systems/AllyAidDecision';
 import allyAidTuningData from '../../../resources/data/world-stage/ally-aid-tuning.json';
 import { EMPTY_GROCERY_MARKET, normalizeGroceryMarket, type GroceryMarketSave } from '../economy/GroceryShopModel';
-import { EMPTY_STABLE, addFamousHorse, isEmptyStable, normalizeStableSave, type StableSave } from '../systems/riding/HorseStable';
+import { EMPTY_STABLE, addFamousHorse, isEmptyStable, normalizeStableSave, type CaptureFamousHorseReason, type StableSave } from '../systems/riding/HorseStable';
 import type { FamousHorseData } from '../systems/riding/FamousHorseEvents';
 import { addPercentBonus, battleStatOf, battleView, percentStatOf, percentView, statLayerOf, type LayeredStatKey } from '../systems/StatLayers';
 
@@ -3466,11 +3466,16 @@ export class GameSession implements AcademyRecordPort {
 
     /** 收服名駒寫進馬廄：已擁有或資料表沒有此馬回 false；新收進且有自動存檔就存一次。 */
     public captureFamousHorse(horseId: string, data: FamousHorseData): boolean {
+        return this.captureFamousHorseReason(horseId, data) === 'ok';
+    }
+
+    /** 同 captureFamousHorse，但回原因（ok／already_owned／not_found），供畫面給提示。規則與寫入方式不變。 */
+    public captureFamousHorseReason(horseId: string, data: FamousHorseData): CaptureFamousHorseReason {
         const r = addFamousHorse(this._stable, horseId, data);
-        if (!r.ok) return false;
+        if (!r.ok) return r.reason === 'already_owned' ? 'already_owned' : 'not_found';
         this._stable = r.save;
         if (this._autoSave && this._save) this._saveQuietly();
-        return true;
+        return 'ok';
     }
 
     /** 雜貨鋪市場狀態（季價、近期成交紀錄）：存檔欄位 groceryMarket，舊檔缺值讀回空市場 */

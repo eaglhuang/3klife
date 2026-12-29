@@ -34,6 +34,9 @@ export function isEmptyStable(s: StableSave): boolean {
     return s.famousHorseIds.length === 0;
 }
 
+/** 收服結果原因：ok 新收進；already_owned 已擁有；not_found 資料表沒有此馬 */
+export type CaptureFamousHorseReason = 'ok' | 'already_owned' | 'not_found';
+
 export type AddFamousHorseResult =
     | { ok: true; save: StableSave }
     | { ok: false; reason: 'already_owned' | 'unknown_horse' };

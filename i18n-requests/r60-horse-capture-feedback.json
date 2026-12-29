@@ -1,0 +1,7 @@
+{
+  "task": "r60-horse-capture-feedback",
+  "requests": [
+    { "key": "life.horse.capture_owned", "zhTW": "這匹名駒已在馬廄裡，不必再收。", "screen": "生活圈馬市名駒面板（收服提示 toast）", "maxWidth": 320, "note": "已擁有的名駒再次收服" },
+    { "key": "life.horse.capture_missing", "zhTW": "這次沒能把牠收進馬廄。", "screen": "生活圈馬市名駒面板（收服提示 toast）", "maxWidth": 320, "note": "收服失敗：資料表沒有此馬" }
+  ]
+}

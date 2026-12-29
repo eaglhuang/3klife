@@ -1,0 +1,18 @@
+{
+  "task": "r60-horse-capture-feedback",
+  "note": "馬市名駒收服失敗提示",
+  "translations": {
+    "zh-CN": {
+      "life.horse.capture_owned": "这匹名驹已在马厩里，不必再收。",
+      "life.horse.capture_missing": "这次没能把它收进马厩。"
+    },
+    "en": {
+      "life.horse.capture_owned": "This famous steed is already in your stable.",
+      "life.horse.capture_missing": "Couldn't bring this steed into the stable this time."
+    },
+    "ja": {
+      "life.horse.capture_owned": "この名馬はすでに厩舎にいます。",
+      "life.horse.capture_missing": "今回は、この馬を厩舎に迎えられませんでした。"
+    }
+  }
+}
