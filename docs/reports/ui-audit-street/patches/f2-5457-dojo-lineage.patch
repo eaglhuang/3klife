@@ -1,5 +1,51 @@
+diff --git a/assets/scripts/ui/components/lineage/LineagePagesView.ts b/assets/scripts/ui/components/lineage/LineagePagesView.ts
+index e8ddb9808..4ea6151b9 100644
+--- a/assets/scripts/ui/components/lineage/LineagePagesView.ts
++++ b/assets/scripts/ui/components/lineage/LineagePagesView.ts
+@@ -26,3 +26,4 @@ import { readTeacherGratitude } from '../../../core/systems/nurture/AcademyTeach
+ import { buildHousePageLayout, HOUSE_CARD_NAMES, type HousePager } from './LineageHousePageLayout';
+-import { lineageCellCenter, lineageHouseRows, lineagePageMetrics, type LineageCellSize, type LineagePageMetrics } from './LineageTreeCellLayout';
++import { lineageCellCenter, lineageFooterButtons, lineageHouseRows, lineagePageMetrics, type LineageCellSize, type LineagePageMetrics } from './LineageTreeCellLayout';
++import { PHONE_MIN_FONT } from '../../life/cocos/LifeUiKit';
+ import { resolveMaterialScope } from '../../core/MaterialPlateLogic';
+@@ -171,3 +172,3 @@ function ensureButton(parent: Node, name: string, onClick: () => void): Node {
+ 
+-function paintButton(node: Node, text: string, x: number, y: number, width: number, height: number, selected: boolean): void {
++function paintButton(node: Node, text: string, x: number, y: number, width: number, height: number, selected: boolean, font?: number): void {
+     node.setPosition(x, y, 0);
+@@ -175,3 +176,3 @@ function paintButton(node: Node, text: string, x: number, y: number, width: numb
+     drawLineageFrame(node, width, height, selected ? TAB_FILL_ON : TAB_FILL_OFF, selected ? TAB_BORDER_ON : TAB_BORDER_OFF);
+-    const label = lineageLabel(node, 'Text', 0, 0, width - 12, height - 6, Math.round(Math.min(height * 0.45, 60)), selected ? TEXT_ON : TEXT_OFF);
++    const label = lineageLabel(node, 'Text', 0, 0, width - 12, height - 6, font ?? Math.round(Math.min(height * 0.45, 60)), selected ? TEXT_ON : TEXT_OFF);
+     label.string = text;
+@@ -580,2 +581,5 @@ function render(root: Node): void {
+     const buttonW = portrait ? third : width * (findShown ? 0.16 : 0.22);
++    // 直拿三鈕：依字數分配鈕寬（返回最窄），三鈕同一字級，字級不低於 PHONE_MIN_FONT
++    const pRow = portrait ? lineageFooterButtons([translate('common.back'), drawEntry.label, translate('lineage.dojo.browse')], width, 60, PHONE_MIN_FONT) : null;
++    const pFont = pRow?.font;
+     // 找人鈕固定在右下角：橫拿時另外兩顆往左讓位
+@@ -583,10 +587,12 @@ function render(root: Node): void {
+     const beside = findShown && !portrait;
+-    const browseX = beside ? width / 2 - 14 * unitOf(width, height) - find.w - 16 - buttonW / 2 : portrait ? third + 16 : width * 0.36;
+-    const drawX = beside ? browseX - buttonW - 16 : portrait ? 0 : width * 0.12;
+-    const backW = portrait ? third : width * 0.16;
+-    const backX = portrait ? -third - 16 : -width / 2 + 24 + backW / 2;
+-    if (backButton.active) paintButton(backButton, translate('common.back'), backX, footerY, backW, metrics.footerButtonH, false);
+-    if (showBrowse) paintButton(browseButton, translate('lineage.dojo.browse'), browseX, footerY, buttonW, metrics.footerButtonH, false);
++    const browseW = pRow ? pRow.widths[2] : buttonW;
++    const drawW = pRow ? pRow.widths[1] : buttonW;
++    const browseX = beside ? width / 2 - 14 * unitOf(width, height) - find.w - 16 - buttonW / 2 : pRow ? pRow.xs[2] : width * 0.36;
++    const drawX = beside ? browseX - buttonW - 16 : pRow ? pRow.xs[1] : width * 0.12;
++    const backW = pRow ? pRow.widths[0] : width * 0.16;
++    const backX = pRow ? pRow.xs[0] : -width / 2 + 24 + backW / 2;
++    if (backButton.active) paintButton(backButton, translate('common.back'), backX, footerY, backW, metrics.footerButtonH, false, pFont);
++    if (showBrowse) paintButton(browseButton, translate('lineage.dojo.browse'), browseX, footerY, browseW, metrics.footerButtonH, false, pFont);
+     // 抽傳承卡在「看其他道場」左邊，避免重疊
+-    if (drawEntry.visible) paintButton(drawNode, drawEntry.label, drawX, footerY, buttonW, metrics.footerButtonH, false);
++    if (drawEntry.visible) paintButton(drawNode, drawEntry.label, drawX, footerY, drawW, metrics.footerButtonH, false, pFont);
+     // 找人切磋：橫拿放在抽傳承卡左邊，直拿放在頁尾上一列（三顆已佔滿頁尾）
 diff --git a/assets/scripts/ui/components/lineage/LineageTreeCellLayout.ts b/assets/scripts/ui/components/lineage/LineageTreeCellLayout.ts
-index 3acab8b95..6a40c301a 100644
+index 3acab8b95..65c31db65 100644
 --- a/assets/scripts/ui/components/lineage/LineageTreeCellLayout.ts
 +++ b/assets/scripts/ui/components/lineage/LineageTreeCellLayout.ts
 @@ -69,2 +69,7 @@ export interface LineagePageMetrics {
@@ -15,7 +61,7 @@ index 3acab8b95..6a40c301a 100644
 -            cell: { width: width * 0.232, height: Math.min(340, bodyH * 0.2), nameFont: 56, subFont: LINEAGE_PORTRAIT_MIN_FONT },
 +            cell: { width: width * LINEAGE_PORTRAIT_CELL_W_FRAC, height: Math.min(340, bodyH * 0.2), nameFont: 56, subFont: LINEAGE_PORTRAIT_MIN_FONT },
          };
-@@ -148 +153,43 @@ export function lineageHouseRows(
+@@ -148 +153,90 @@ export function lineageHouseRows(
  }
 +
 +/** 卡片中心夾回外框邊距內（卡不貼框）；卡比可用寬還寬時置中。 */
@@ -58,6 +104,53 @@ index 3acab8b95..6a40c301a 100644
 +        size, avatarX: 0, avatarY,
 +        textX: 0, textY: (textTop + textBottom) / 2, textW: Math.max(0, width - 2 * pad), textH: Math.max(0, textTop - textBottom),
 +    };
++}
++
++/** 字寬估算（em）：ASCII 字母數字 0.55、空白 0.3、其餘（CJK、假名、全形）1.0；純字元計數，不依賴字型量測。 */
++export function lineageTextEm(text: string): number {
++    let em = 0;
++    for (let i = 0; i < text.length; i++) {
++        const code = text.charCodeAt(i);
++        if (code === 0x20) em += 0.3;
++        else if (code < 0x80) em += 0.55;
++        else em += 1;
++    }
++    return em;
++}
++
++/** 直拿頁尾一列鈕的排法：鈕寬、中心 x（相對宿主中心）與共用字級。 */
++export interface LineageFooterButtonRow {
++    widths: number[];
++    xs: number[];
++    font: number;
++    /** 每顆字都放得進鈕（字級不低於 minFont） */
++    fits: boolean;
++}
++
++/**
++ * 直拿頁尾一列鈕：鈕寬依各鈕字串的字寬（lineageTextEm）比例分配，字多的鈕較寬；鈕距 gap、離框 edge。
++ * 三鈕共用一個字級：取「基準字級」與「最窄放得下的字級」較小者；放不下時不低於 minFont，fits 回傳 false。
++ * pad 為鈕內左右總留白（與 paintButton 的 label 寬 −12 一致）。
++ */
++export function lineageFooterButtons(
++    labels: readonly string[], hostWidth: number, baseFont: number, minFont: number,
++    edge: number = 24, gap: number = 16, pad: number = 12,
++): LineageFooterButtonRow {
++    const n = labels.length;
++    const avail = Math.max(0, hostWidth - 2 * edge - (n - 1) * gap);
++    const em = labels.map((s) => Math.max(0.01, lineageTextEm(s)));
++    const sum = em.reduce((a, b) => a + b, 0);
++    const widths = em.map((e) => (sum > 0 ? avail * e / sum : 0));
++    let maxFont = Infinity;
++    for (let i = 0; i < n; i++) maxFont = Math.min(maxFont, (widths[i] - pad) / em[i]);
++    const font = Math.max(minFont, Math.min(baseFont, Math.floor(maxFont)));
++    const xs: number[] = [];
++    let left = -hostWidth / 2 + edge;
++    for (let i = 0; i < n; i++) {
++        xs.push(left + widths[i] / 2);
++        left += widths[i] + gap;
++    }
++    return { widths, xs, font, fits: n === 0 || maxFont >= minFont };
 +}
 diff --git a/assets/scripts/ui/components/lineage/LineageTreePageView.ts b/assets/scripts/ui/components/lineage/LineageTreePageView.ts
 index c23369a69..d5ae22e71 100644
@@ -136,6 +229,140 @@ index c23369a69..d5ae22e71 100644
 +        const raw = lineageCellCenter(cell.xFrac, cell.yFrac, hostW, hostH, layout?.reserve);
 +        const { x, y } = lineageClampCardCenter(raw.x, raw.y, size.width, size.height, hostW, hostH);
          paintCell(root, cell, x, y, size, translate);
+diff --git a/tests/LineageDojoFooterFit.test.ts b/tests/LineageDojoFooterFit.test.ts
+new file mode 100644
+index 000000000..893815e71
+--- /dev/null
++++ b/tests/LineageDojoFooterFit.test.ts
+@@ -0,0 +1,128 @@
++/**
++ * LineageDojoFooterFit.test.ts — 傳承頁直拿頁尾三鈕（返回／抽傳承卡／看其他道場）依字數分配鈕寬，
++ * 同一字級、不超框、鈕距留邊；道場頁四格（0.22 寬）直式不超框。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import {
++    LINEAGE_CARD_EDGE_PAD, LINEAGE_PORTRAIT_CELL_W_FRAC, lineageCardArtLayout, lineageCellCenter, lineageFooterButtons,
++    lineagePageMetrics, lineageTextEm,
++} from '../assets/scripts/ui/components/lineage/LineageTreeCellLayout';
++import { TestSuite, assert } from './TestRunner';
++
++const read = (rel: string): string => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
++
++/** 直拿設計寬 1080；高取 1920（設計直式）與 2338（390×844 等比放大到寬 1080） */
++const PORTRAIT_HOSTS: ReadonlyArray<{ name: string; w: number; h: number }> = [
++    { name: '直 1080×1920', w: 1080, h: 1920 },
++    { name: '直 1080×2338（390×844 等比）', w: 1080, h: 2338 },
++];
++
++/** PHONE_MIN_FONT 原值（assets/scripts/ui/life/cocos/LifeUiKit.ts:83）；純函式不 import cc，測試帶入同值 */
++const PHONE_MIN_FONT = 34;
++/** 直拿頁尾鈕的基準字級（LineagePagesView 的 paintButton 預設：min(鈕高×0.45, 60)，直拿鈕高 180） */
++const BASE_FONT = 60;
++
++const LABEL_SETS: ReadonlyArray<{ name: string; labels: readonly string[] }> = [
++    { name: 'zh-TW', labels: ['返回', '抽傳承卡', '看其他道場'] },
++    { name: 'en', labels: ['Back', 'Draw Lineage', 'Other Dojos'] },
++    { name: 'ja', labels: ['戻る', '伝承カードを引く', '他の道場'] },
++    { name: 'en 長字串', labels: ['Back', 'Draw lineage card', 'Browse other dojos'] },
++    { name: 'ja 長字串', labels: ['戻る', '伝承カードを引く', '他の道場を見る'] },
++];
++
++const EPS = 1e-6;
++
++export function createLineageDojoFooterFitSuite(): TestSuite {
++    const suite = new TestSuite('LineageDojoFooterFit');
++
++    suite.test('lineageTextEm：CJK 1 em、拉丁較窄、空白最窄', () => {
++        assert.equals(2, lineageTextEm('返回'));
++        assert.equals(4 * 0.55, lineageTextEm('Back'));
++        assert.isTrue(lineageTextEm(' ') < lineageTextEm('a'));
++    });
++
++    suite.test('三鈕鈕寬依字數：返回最窄；zh-TW 看其他道場最寬', () => {
++        for (const host of PORTRAIT_HOSTS) {
++            for (const set of LABEL_SETS) {
++                const r = lineageFooterButtons(set.labels, host.w, BASE_FONT, PHONE_MIN_FONT);
++                const [back, draw, browse] = r.widths;
++                assert.isTrue(back < draw && back < browse, `${host.name} ${set.name} 返回應最窄`);
++            }
++            const zh = lineageFooterButtons(LABEL_SETS[0].labels, host.w, BASE_FONT, PHONE_MIN_FONT);
++            assert.isTrue(zh.widths[2] > zh.widths[1] && zh.widths[1] > zh.widths[0], `${host.name} zh 寬度順序`);
++            const long = lineageFooterButtons(LABEL_SETS[3].labels, host.w, BASE_FONT, PHONE_MIN_FONT);
++            assert.isTrue(long.widths[2] > long.widths[0], `${host.name} 長字串 browse 應寬於 back`);
++        }
++    });
++
++    suite.test('三鈕同一字級；字級不低於 PHONE_MIN_FONT 且不超過基準', () => {
++        for (const host of PORTRAIT_HOSTS) {
++            for (const set of LABEL_SETS) {
++                const r = lineageFooterButtons(set.labels, host.w, BASE_FONT, PHONE_MIN_FONT);
++                assert.isTrue(r.font >= PHONE_MIN_FONT && r.font <= BASE_FONT, `${host.name} ${set.name} font=${r.font}`);
++                assert.isTrue(Number.isInteger(r.font), `${host.name} ${set.name} 字級應為整數`);
++            }
++        }
++    });
++
++    suite.test('四語（含長字串）字都放得下鈕內：字寬 + 內距 ≤ 鈕寬，且 fits 為真', () => {
++        for (const host of PORTRAIT_HOSTS) {
++            for (const set of LABEL_SETS) {
++                const r = lineageFooterButtons(set.labels, host.w, BASE_FONT, PHONE_MIN_FONT);
++                assert.isTrue(r.fits, `${host.name} ${set.name} 放不下`);
++                set.labels.forEach((label, i) => {
++                    const textW = lineageTextEm(label) * r.font;
++                    assert.isTrue(textW + 12 <= r.widths[i] + EPS, `${host.name} ${set.name} "${label}" 超框 ${textW} > ${r.widths[i]}`);
++                });
++            }
++        }
++    });
++
++    suite.test('鈕都在外框內、鈕距 16、離框留 24', () => {
++        for (const host of PORTRAIT_HOSTS) {
++            for (const set of LABEL_SETS) {
++                const r = lineageFooterButtons(set.labels, host.w, BASE_FONT, PHONE_MIN_FONT);
++                const left = r.xs[0] - r.widths[0] / 2;
++                const right = r.xs[2] + r.widths[2] / 2;
++                assert.isTrue(Math.abs(left - (-host.w / 2 + 24)) < EPS, `${host.name} ${set.name} 左留邊`);
++                assert.isTrue(Math.abs(right - (host.w / 2 - 24)) < EPS, `${host.name} ${set.name} 右留邊`);
++                for (let i = 0; i < 2; i++) {
++                    const gap = (r.xs[i + 1] - r.widths[i + 1] / 2) - (r.xs[i] + r.widths[i] / 2);
++                    assert.isTrue(Math.abs(gap - 16) < EPS, `${host.name} ${set.name} 鈕距 ${gap}`);
++                }
++            }
++        }
++    });
++
++    suite.test('道場頁四格（0.22 寬）直式不超框、相鄰不重疊', () => {
++        assert.equals(0.22, LINEAGE_PORTRAIT_CELL_W_FRAC);
++        // 四格錨點：LineageTreePageModel.ts 的 SLOT_ANCHORS（predecessor 四格 xFrac）
++        const anchors = [0.125, 0.375, 0.625, 0.875];
++        for (const host of PORTRAIT_HOSTS) {
++            const metrics = lineagePageMetrics(host.w, host.h, true);
++            assert.isTrue(metrics.portrait, `${host.name} 應為直式`);
++            const cw = metrics.cell.width;
++            assert.isTrue(Math.abs(cw - host.w * 0.22) < EPS, `${host.name} 格寬`);
++            const centers = anchors.map((a) => lineageCellCenter(a, 0.2, host.w, host.h, metrics.reserve).x);
++            const limit = host.w / 2 - LINEAGE_CARD_EDGE_PAD;
++            for (const x of centers) {
++                assert.isTrue(Math.abs(x) + cw / 2 <= limit + EPS, `${host.name} 格超框 x=${x}`);
++            }
++            for (let i = 0; i < centers.length - 1; i++) {
++                assert.isTrue(centers[i + 1] - centers[i] > cw, `${host.name} 相鄰格重疊`);
++            }
++            // 字不被切：格內文字寬需容得下 nameFont 的 2 個全形字（最短可辨識名）
++            const art = lineageCardArtLayout(cw, metrics.cell.height);
++            assert.isTrue(art.textW >= 2 * metrics.cell.nameFont, `${host.name} 格內文字寬 ${art.textW} < 2 字 ${2 * metrics.cell.nameFont}`);
++        }
++    });
++
++    suite.test('LineagePagesView 直拿頁尾改用 lineageFooterButtons，橫拿分支不動', () => {
++        const src = read('assets/scripts/ui/components/lineage/LineagePagesView.ts');
++        assert.isTrue(src.includes('lineageFooterButtons('), '未接上純函式');
++        assert.isTrue(src.includes('PHONE_MIN_FONT'), '未帶入 PHONE_MIN_FONT');
++    });
++
++    return suite;
++}
 diff --git a/tests/LineageTreeFaces5457.test.ts b/tests/LineageTreeFaces5457.test.ts
 new file mode 100644
 index 000000000..a1e00dc4a
