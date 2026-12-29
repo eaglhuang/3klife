@@ -1,7 +1,16 @@
 diff --git a/assets/resources/ui-spec/layouts/bonding-setup-main.json b/assets/resources/ui-spec/layouts/bonding-setup-main.json
-index d7b9692f0..fbb246b25 100644
+index d7b9692f0..04aaf0ff0 100644
 --- a/assets/resources/ui-spec/layouts/bonding-setup-main.json
 +++ b/assets/resources/ui-spec/layouts/bonding-setup-main.json
+@@ -2620,7 +2620,7 @@
+                 "name": "PedigreeProbeLine",
+                 "id": "pedigreeProbeLine",
+                 "widget": {
+-                  "bottom": 6,
++                  "bottom": 60,
+                   "left": 252
+                 },
+                 "width": 520,
 @@ -2635,13 +2635,13 @@
              "name": "OracleTokenLabel",
              "id": "oracleTokenLabel",
@@ -42,10 +51,10 @@ index b95b6089d..74abce606 100644
        "font": "fonts/notosans_tc/notosans_tc",
 diff --git a/tests/BondingOracleBottomRow.test.ts b/tests/BondingOracleBottomRow.test.ts
 new file mode 100644
-index 000000000..317ccb415
+index 000000000..7382ea2fa
 --- /dev/null
 +++ b/tests/BondingOracleBottomRow.test.ts
-@@ -0,0 +1,167 @@
+@@ -0,0 +1,180 @@
 +/**
 + * BondingOracleBottomRow.test.ts — 結緣配置底列：名士占卜、提親機率、求籤令 ×N 同一排，由右到左
 + *
@@ -54,7 +63,8 @@ index 000000000..317ccb415
 + * 橫屏用 bonding-setup-main.json（設計高 1080，寬度依畫面延伸）；
 + * 直屏用 bonding-setup-main.portrait.json（設計寬 1080，高度依畫面延伸）。
 + *
-+ * 沒涵蓋：引擎實際字寬（以 每字 1em 的保守估算）、pedigreeProbeLine（譜牒密考結果列）。
++ * pedigreeProbeLine（譜牒密考結果列）不得與底列三者、MotherTree、hiddenLineageLine 相交。
++ * 沒涵蓋：引擎實際字寬（以 每字 1em 的保守估算）。
 + */
 +import * as fs from 'fs';
 +import * as path from 'path';
@@ -159,6 +169,18 @@ index 000000000..317ccb415
 +                    const o = rectOf(idx, other);
 +                    assert.isTrue(!intersects(r, o), `${k}${fmt(r)} 與 ${other}${fmt(o)} 相交`);
 +                }
++            }
++        });
++    }
++
++    for (const [label, layout, vw, vh] of views) {
++        suite.test(`${label}：pedigreeProbeLine 不與底列三者、MotherTree、hiddenLineageLine 相交`, () => {
++            const { W, H } = canvasFor(layout, vw, vh);
++            const idx = absoluteIndex(layout, W, H);
++            const probe = rectOf(idx, '#pedigreeProbeLine');
++            for (const other of [...ROW, '@MotherTree', '#hiddenLineageLine']) {
++                const o = rectOf(idx, other);
++                assert.isTrue(!intersects(probe, o), `pedigreeProbeLine${fmt(probe)} 與 ${other}${fmt(o)} 相交`);
 +            }
 +        });
 +    }
