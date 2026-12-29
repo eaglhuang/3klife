@@ -1,0 +1,103 @@
+--- out7/erawipe.before.ts	2026-12-29 09:25:36.610458133 +0000
++++ r47-long/tools_node/cloud-sim/scenarios/erawipe.ts	2026-12-29 09:26:22.890139653 +0000
+@@ -40,6 +40,8 @@
+ // C2：>0 時，季推進到第一次重排後再推 N 季才結束（另設硬上限 RESHUFFLE_HARD_CAP 季）
+ const AFTER_RESHUFFLE = Number(process.env.ERA_AFTER_RESHUFFLE || 0);
+ const RESHUFFLE_HARD_CAP = 200;
++// 重置 hook：ERA_HOOK_RESET=1 才啟用；只包一層讀取與 stdout 輸出，不改遊戲規則
++const HOOK_RESET = process.env.ERA_HOOK_RESET === '1';
+ 
+ async function main(): Promise<void> {
+     const lines: string[] = [];
+@@ -122,12 +124,66 @@
+     };
+     let prevWarN = 0;
+     let prevWarIds = new Set<string>();
++    // ── 重置 hook（僅 ERA_HOOK_RESET=1）──
++    const hookOut = (x: string) => { if (HOOK_RESET) process.stdout.write(x + '\n'); };
++    const garrisonTotal = (): number => Object.values(s._worldSave?.worldCities ?? {}).reduce((a: number, c: any) => a + (Number(c?.garrison) || 0), 0);
++    const hookStep = (step: string, g0: number) => {
++        if (!HOOK_RESET) return;
++        const g1 = garrisonTotal();
++        if (g1 !== g0) hookOut(`HOOK步驟 季${session.gameTime.totalSeasonsElapsed} ${step} 守軍總數 ${g0}→${g1} (${g1 - g0 > 0 ? '+' : ''}${g1 - g0})`);
++    };
++    type HRow = { owner: string; ownerSave: string; garrison: number | undefined };
++    const playerRows = (): Record<string, HRow> => {
++        const wc: Record<string, any> = s._worldSave?.worldCities ?? {};
++        const out: Record<string, HRow> = {};
++        for (const [id, o] of Object.entries(cityOwner())) if (o === 'player') out[id] = { owner: o, ownerSave: String(wc[id]?.ownerId ?? '無'), garrison: wc[id]?.garrison };
++        return out;
++    };
++    let resetPre: Record<string, HRow> | null = null;
++    let resetSeason = -1;
++    const cmpRows: string[] = [];
++    if (HOOK_RESET) {
++        // 重置前一刻 / 寫回後一刻：_resetWorldTruth 進入時取前，_restorePlayerCities 離開時取後
++        const origReset = s._resetWorldTruth.bind(s);
++        s._resetWorldTruth = () => {
++            resetSeason = session.gameTime.totalSeasonsElapsed;
++            resetPre = playerRows();
++            const g0 = garrisonTotal();
++            const r = origReset();
++            hookStep('_resetWorldTruth', g0);
++            return r;
++        };
++        const origRestore = s._restorePlayerCities.bind(s);
++        s._restorePlayerCities = (kept: any) => {
++            const g0 = garrisonTotal();
++            const r = origRestore(kept);
++            hookStep('_restorePlayerCities', g0);
++            if (resetPre) {
++                const pre: Record<string, HRow> = resetPre;
++                const post = playerRows();
++                const ids = Array.from(new Set([...Object.keys(pre), ...Object.keys(post)])).sort();
++                for (const id of ids) {
++                    const a = pre[id], b = post[id];
++                    const same = !!a && !!b && a.owner === b.owner && a.ownerSave === b.ownerSave && a.garrison === b.garrison;
++                    cmpRows.push(`RESET-CMP 季${resetSeason} 城id=${id} 名=${cityName(id)} 城主前=${a?.owner ?? '無'} 城主後=${b?.owner ?? '無'} 守軍前=${a?.garrison ?? '無'} 守軍後=${b?.garrison ?? '無'} 相同=${same ? 'Y' : 'N'}`);
++                }
++                resetPre = null;
++            }
++            return r;
++        };
++        for (const name of ['_applyCityFalls', '_tickWorldLords', '_tickEraShift', '_runWorldStage', '_applyEraReshuffle']) {
++            const orig = s[name].bind(s);
++            s[name] = (...args: any[]) => { const g0 = garrisonTotal(); const r = orig(...args); hookStep(name, g0); return r; };
++        }
++    }
+     const pendingOut: string[] = [];
+     const flushOut = () => { for (const l of pendingOut.splice(0)) process.stdout.write(l + '\n'); };
+     const advanceLogged = async (epoch: number): Promise<string> => {
+         const before = cityOwner();
+         let err = '';
++        const gA0 = garrisonTotal();
+         try { await session.advanceSeason(epoch); } catch (e: any) { err = String(e?.name ?? e); }
++        hookStep('advanceSeason(整季)', gA0);
+         const after = cityOwner();
+         const sn = session.gameTime.totalSeasonsElapsed;
+         for (const id of Object.keys({ ...before, ...after })) {
+@@ -164,6 +220,7 @@
+             if (campaignSortiesLeft(session.rivals, season) <= 0) break;
+             const nationId = pickTarget();
+             if (!nationId) { say(`  季${season} 無相鄰可攻目標`); break; }
++            const gS0 = garrisonTotal();
+             const res = await sortie({
+                 world: () => session.rivals,
+                 setWorld: (w) => session.setRivals(w),
+@@ -177,6 +234,7 @@
+                 recordWar: () => undefined,
+                 lostCities: () => [],
+             } as never, nationId);
++            hookStep(`出征 ${nationId}`, gS0);
+             if (!res) { say(`  季${season} 出征被擋 target=${nationId}`); break; }
+             attacks += 1;
+             res.win ? (wins += 1) : (losses += 1);
+@@ -215,6 +273,8 @@
+     }
+     flushOut();
+     if (advErr2) say(`觀察期丟錯：${advErr2}`);
++    if (resetPre) cmpRows.push(`RESET-CMP 季${resetSeason} 無寫回（重置後未見 _restorePlayerCities）`);
++    for (const r of cmpRows) process.stdout.write(r + '\n');
+     say(`總結 重置季=${JSON.stringify(resets)} 重排季=${JSON.stringify(reshuffles)} 最後 ${label(tally())}`);
+     fs.writeFileSync(OUT, lines.join('\n') + '\n');
+     process.stdout.write(lines.join('\n') + '\n');
