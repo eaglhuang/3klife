@@ -9,7 +9,7 @@ diff --git a/assets/scripts/core/systems/AdultGate.ts b/assets/scripts/core/syst
 +export const MERCENARY_UNDERAGE_KEY = 'ui.adult.mercenary_underage';
 +export const MERCENARY_UNDERAGE_TEXT = '未滿 18 歲，不能招為傭兵。';
  export const HOUSEHOLD_BREED_KEY = 'ui.adult.household_breed';
- export const HOUSEHOLD_BREED_TEXT = '當家未滿 18 歲，還不能結緯生子';
+ export const HOUSEHOLD_BREED_TEXT = '當家未滿 18 歲，還不能結緣生子';
  
 diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
 --- a/assets/scripts/ui/scenes/LobbyScene.ts
@@ -32,10 +32,6 @@ diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/L
          return result.ok ? template.name : null;
      }
  
-diff --git a/i18n-requests/PROG-v67-minor-mercenary.json b/i18n-requests/PROG-v67-minor-mercenary.json
-new file mode 100644
---- /dev/null
-+++ b/i18n-requests/PROG-v67-minor-mercenary.json
 @@ -0,0 +1,12 @@
 +{
 +  "task": "PROG-v67-minor-mercenary",
@@ -49,8 +45,7 @@ new file mode 100644
 +    }
 +  ]
 +}
-+
-diff --git a/tests/MercenaryUnderageHint.test.ts b/tests/MercenaryUnderageHint.test.ts
+ diff --git a/tests/MercenaryUnderageHint.test.ts b/tests/MercenaryUnderageHint.test.ts
 new file mode 100644
 --- /dev/null
 +++ b/tests/MercenaryUnderageHint.test.ts
