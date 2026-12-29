@@ -1,9 +1,13 @@
 diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
-index 370f8311e..ae4bbda08 100644
+index 370f8311e..039c5fd90 100644
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
-@@ -7252,19 +7252,60 @@ export class GameSession implements AcademyRecordPort {
+@@ -7250,21 +7250,85 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 年度天下大亂：eraCities（或諸侯成長、大亂開關）開著看真正的城數；都關著時和 v65 相同 */
      private _tickEraShift(world: RivalWorld): void {
++        // 玩家統一天下（城表全是玩家；城表關著看字串城主）：任何重排路徑都不動，不清城表、戰事、諸侯，也不發重排事件
++        if (isUnified(this._eraCitiesNow(world))) return;
          const season = this._clock.state.totalSeasonsElapsed;
          if (!v66On('eraCities') && !rivalGrowthFlagged() && !eraChaosOn()) {
 +            const kept = this._playerCitiesBeforeEra(world);
@@ -26,15 +30,20 @@ index 370f8311e..ae4bbda08 100644
          this._emit(GAME_SESSION_EVENTS.EraReshuffled, {});
      }
  
++    /** 天下大亂評估用的城表：城表開著看城表（沒有城表用開局補的城），關著看字串城主 */
++    private _eraCitiesNow(world: RivalWorld): Readonly<Record<string, WorldCity>> {
++        const seat = this.playerHallMapSeat;
++        return worldTableOn()
++            ? citiesOrBackfill(this._worldSave, seat, world.nations)
++            : Object.fromEntries(Object.entries(this._cityOwnerCode ?? startCityOwners(seat)).map(([id, ownerId]) => [id, { ownerId, garrison: 0 }]));
++    }
++
 +    /**
 +     * 天下大亂重排前，玩家占的每一座城（城主＋守軍）。大地圖開著看城表（沒有城表用開局補的城），
 +     * 關著看字串城主（_cityOwnerCode）。玩家一座城都沒有回 null。
 +     */
 +    private _playerCitiesBeforeEra(world: RivalWorld): Record<string, WorldCity> | null {
-+        const seat = this.playerHallMapSeat;
-+        const cities: Readonly<Record<string, WorldCity>> = worldTableOn()
-+            ? citiesOrBackfill(this._worldSave, seat, world.nations)
-+            : Object.fromEntries(Object.entries(this._cityOwnerCode ?? startCityOwners(seat)).map(([id, ownerId]) => [id, { ownerId, garrison: 0 }]));
++        const cities = this._eraCitiesNow(world);
 +        const mine: Record<string, WorldCity> = {};
 +        for (const [id, city] of Object.entries(cities)) if (city.ownerId === PLAYER_LORD_ID) mine[id] = { ownerId: PLAYER_LORD_ID, garrison: city.garrison };
 +        return Object.keys(mine).length > 0 ? mine : null;
@@ -50,15 +59,31 @@ index 370f8311e..ae4bbda08 100644
 +        if (worldTableOn()) {
 +            const base = this._worldSave.worldCities && Object.keys(this._worldSave.worldCities).length > 0
 +                ? this._worldSave.worldCities : backfillWorldCities(seat, this._rivals.nations);
-+            const cities: Record<string, WorldCity> = { ...base, ...kept };
++            const cities = this._rivalizeExtraPlayerCities(base, kept);
 +            this._worldSave = { ...this._worldSave, worldCities: cities };
 +            setSavedWorldCities(cities);
 +            this._rivals = syncWorldTerritories(this._withRivalOfficers(this._rivals), this._worldSave, seat);
 +            return;
 +        }
-+        const owners: CityOwnerMap = { ...(this._cityOwnerCode ?? startCityOwners(seat)) };
-+        for (const id of Object.keys(kept)) owners[id] = PLAYER_LORD_ID;
-+        this._cityOwnerCode = owners;
++        const base = this._cityOwnerCode ?? startCityOwners(seat);
++        const owned = this._rivalizeExtraPlayerCities(Object.fromEntries(Object.entries(base).map(([id, ownerId]) => [id, { ownerId, garrison: 0 }])), kept);
++        this._cityOwnerCode = Object.fromEntries(Object.entries(owned).map(([id, c]) => [id, c.ownerId]));
++    }
++
++    /**
++     * 重排後玩家的城數不增：重排前不是玩家的城（開局補城會把它給玩家）一律歸諸侯，歸城最多的那家（同數取先出現的）。
++     * 玩家城以 kept 為準。
++     */
++    private _rivalizeExtraPlayerCities(cities: Readonly<Record<string, WorldCity>>, kept: Readonly<Record<string, WorldCity>>): Record<string, WorldCity> {
++        const out: Record<string, WorldCity> = { ...cities, ...kept };
++        const held = new Map<string, number>();
++        for (const city of Object.values(out)) if (city.ownerId && city.ownerId !== PLAYER_LORD_ID) held.set(city.ownerId, (held.get(city.ownerId) ?? 0) + 1);
++        const heir = [...held.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? this._rivals.nations[0]?.id;
++        if (heir === undefined) return out;
++        for (const id of Object.keys(out)) {
++            if (out[id].ownerId === PLAYER_LORD_ID && !(id in kept)) out[id] = { ownerId: heir, garrison: out[id].garrison };
++        }
++        return out;
 +    }
 +
      /** 天下大亂門檻已連續達標幾季（不存檔，讀檔與新局歸零） */
@@ -66,18 +91,25 @@ index 370f8311e..ae4bbda08 100644
  
 diff --git a/tests/EraShiftKeepPlayerCities.test.ts b/tests/EraShiftKeepPlayerCities.test.ts
 new file mode 100644
-index 000000000..d7cf10f7b
+index 000000000..e2cc27996
 --- /dev/null
 +++ b/tests/EraShiftKeepPlayerCities.test.ts
-@@ -0,0 +1,215 @@
+@@ -0,0 +1,328 @@
 +/**
-+ * EraShiftKeepPlayerCities — 天下大亂重排時，玩家占的城一律不動（DC-90）。
-+ * 規則：eraCities 開或關、所有重排路徑（A 舊規則／B 城表規則／eraChaos／rivalGrowth／城表關著）都一樣；
-+ * 城主、守軍、城建設、官職任命、太守／縣令、稅收上繳都不變。重排前玩家沒有的城照舊重排。
-+ * 每條路徑：開局推 3 季、佈置玩家城與各項資料，推第 4 季（年度評估）觸發重排，再存檔、新 Session 讀檔比對。
++ * EraShiftKeepPlayerCities — 天下大亂重排時，玩家占的城一律不動（DC-90／DC-91）。
++ *
++ * 三種玩家城數：
++ *   61 城（玩家統一天下）：任何重排路徑都不重排（不清城表、不清戰事、不換諸侯、不發 EraReshuffled）；
++ *       換季後結局待看狀態出現一次（pendingUnification），看過後存讀檔、再換 4 季都不再出現。
++ *   3 城、1 城：諸侯占九成（城表上其餘 58／60 城都是 'wu'），走 B 路徑真的重排（resets > 0、EraReshuffled 恰一次）；
++ *       玩家城的城主、守軍、城建設、任命、縣令、主事、民心都不動。
++ * 每條路徑：開局推 3 季、佈置玩家城與各項資料，推第 4 季（年度評估）觸發換季，存檔後新 Session（不呼叫 setRivals）讀檔比對，
++ *   再於讀檔後的 Session 換 4 季，玩家城數不得減少。
++ * 「一般攻城失城」排除法：整個測試固定亂數（setRandomSource 0.99，諸侯不擲到出征）；
++ *   若仍有失城，視為測試失敗而不是放寬斷言。
 + */
 +import { assert, TestSuite } from './TestRunner';
-+import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { GameSession, GAME_SESSION_EVENTS, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
 +import { LegacyService } from '../assets/scripts/core/services/LegacyService';
 +import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
 +import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
@@ -95,11 +127,15 @@ index 000000000..d7cf10f7b
 +const SEAT = 'sili';
 +/** 第 4 季是年度評估季：前 3 季照常推進，第 4 次 advanceSeason 才會看天下大亂 */
 +const PRE_SEASONS = 3;
-+/** 玩家占的城（城表上最後三座）；守軍給 9，其他城 7，讓守軍值可比對 */
-+const PLAYER_TAIL = 3;
++/** 讀檔後再換的季數 */
++const POST_SEASONS = 4;
++/** 整座城表的城數（統一＝全部城都是玩家） */
++const ALL_CITIES = 61;
++/** 諸侯（非玩家）的城主代碼：城表上其餘城全歸他 → 占九成以上 */
++const RIVAL = 'wu';
 +
 +type Inner = {
-+    _worldSave: { worldCities?: Record<string, WorldCity> };
++    _worldSave: { worldCities?: Record<string, WorldCity>; worldWars?: unknown[] };
 +    _cityOwnerCode: Record<string, string> | null;
 +    _cityDev: Record<string, unknown>;
 +    _officerAppointments: Record<string, Record<string, string>>;
@@ -112,29 +148,28 @@ index 000000000..d7cf10f7b
 +
 +interface Scenario {
 +    readonly label: string;
++    /** 玩家占的城數：61＝統一；3、1＝諸侯占九成，應該重排 */
++    readonly playerCount: number;
 +    /** 城表（worldTableOn）開著 */
 +    readonly tableOn: boolean;
-+    /** eraCities 開關 */
++    /** eraCities 開關（開著走 B 路徑：城表算占城比例） */
 +    readonly eraCities: boolean;
 +    /** 天下大亂新開關（eraChaos）；開著走 B 路徑，門檻 0.6 */
 +    readonly chaos: boolean;
 +    /** rivalGrowth 旗標（?rivalGrowth=1）；開著走 B 路徑 */
 +    readonly rivalGrowth: boolean;
-+    /** 對照組：不觸發重排，只換季；玩家城與各項資料都應該不變 */
-+    readonly control?: boolean;
 +}
 +
-+/** 玩家占的城 id → 城主 'player' 的城表（表上最後三座歸玩家，其餘一家諸侯占九成以上，門檻才會到） */
-+function seededCities(seat: string, split = false): Record<string, WorldCity> {
++/**
++ * 城表：玩家占 playerCount 座（主城必在內，其餘從表尾取），其餘全給諸侯 RIVAL。
++ * 玩家城守軍 9、諸侯城守軍 7，守軍值可比對。
++ */
++function seededCities(seat: string, playerCount: number): Record<string, WorldCity> {
 +    const ids = [...CITY_ORDER];
-+    const home = homeCityId(seat);
++    const mine = new Set<string>([homeCityId(seat)]);
++    for (let i = ids.length - 1; i >= 0 && mine.size < playerCount; i--) mine.add(ids[i]);
 +    const out: Record<string, WorldCity> = {};
-+    ids.forEach((id, i) => {
-+        // 主城一定是玩家的：存檔只存主城的城建設
-+        const mine = i >= ids.length - PLAYER_TAIL || id === home;
-+        // 對照組：非玩家城平分給兩家，沒有一家過門檻，不會重排
-+        out[id] = { ownerId: mine ? 'player' : split && i % 2 === 1 ? 'wei' : 'wu', garrison: mine ? 9 : 7 };
-+    });
++    for (const id of ids) out[id] = mine.has(id) ? { ownerId: 'player', garrison: 9 } : { ownerId: RIVAL, garrison: 7 };
 +    return out;
 +}
 +
@@ -156,6 +191,7 @@ index 000000000..d7cf10f7b
 +    s.setLifecycle(new LegacyService(new MemoryStorageAdapter()));
 +    s.setSaveService(new PlayerSaveService(adapter));
 +    s.setAutoSave(false);
++    // 固定亂數：諸侯不擲到出征，也不會因隨機攻城失城（一般攻城失城不在本測試範圍）
 +    s.setRandomSource(() => 0.99);
 +    return s;
 +}
@@ -168,13 +204,13 @@ index 000000000..d7cf10f7b
 +    return Object.fromEntries(Object.entries(owners).map(([id, ownerId]) => [id, { ownerId, garrison: 0 }]));
 +}
 +
-+/** 玩家城以外的欄位（城建設、任命、縣令、主事）：重排前後必須相等 */
 +/** 物件鍵依字母序，比對的是值不是寫入順序 */
 +function stable(v: unknown): string {
 +    return JSON.stringify(v, (_k, x: unknown) => (x && typeof x === 'object' && !Array.isArray(x)
 +        ? Object.fromEntries(Object.entries(x as Record<string, unknown>).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
 +}
 +
++/** 玩家城以外、但重排不准動的欄位：城建設、任命、縣令、主事、治理（民心見 tickAround） */
 +function playerFields(s: GameSession): Record<string, string> {
 +    const inner = s as unknown as Inner;
 +    return {
@@ -194,6 +230,46 @@ index 000000000..d7cf10f7b
 +    return { nations: world.nations.map((n) => (n.id === 'wei' ? { ...n, territories: 400 } : n)) };
 +}
 +
++/** 計數換季重排：_resetWorldTruth（重排清天下）與 EraReshuffled 事件各幾次 */
++function watch(s: GameSession): { resets: number; reshuffled: number } {
++    const inner = s as unknown as Inner;
++    const c = { resets: 0, reshuffled: 0 };
++    const resetOrig = inner._resetWorldTruth.bind(s);
++    inner._resetWorldTruth = () => { c.resets++; resetOrig(); };
++    const emitOrig = inner._emit.bind(s);
++    inner._emit = (name: string, payload: unknown) => {
++        if (name === GAME_SESSION_EVENTS.EraReshuffled) c.reshuffled++;
++        emitOrig(name, payload);
++    };
++    return c;
++}
++
++/** 換季評估那一段（_tickEraShift）前後：民心與玩家城守軍是否照舊。民心每季會自然漲跌，只比重排那一段 */
++type TickAround = { moraleSame: boolean; garrisonSame: boolean; calls: number };
++function watchTick(s: GameSession, mine: () => string[]): TickAround {
++    const inner = s as unknown as Inner & { _tickEraShift: (w: RivalWorld) => void };
++    const out: TickAround = { moraleSame: true, garrisonSame: true, calls: 0 };
++    const garrisonOf = (): string => { const c = citiesOf(s); return stable(mine().map((id) => [id, c[id]?.garrison])); };
++    const orig = inner._tickEraShift.bind(s);
++    inner._tickEraShift = (w: RivalWorld) => {
++        out.calls++;
++        const m0 = s.cityMorale;
++        const g0 = garrisonOf();
++        orig(w);
++        if (s.cityMorale !== m0) out.moraleSame = false;
++        if (garrisonOf() !== g0) out.garrisonSame = false;
++    };
++    return out;
++}
++
++function ownerMap(cities: Readonly<Record<string, WorldCity>>): string {
++    return stable(Object.fromEntries(Object.entries(cities).map(([id, c]) => [id, c.ownerId])));
++}
++
++function isUnifiedScenario(sc: Scenario): boolean {
++    return sc.playerCount >= ALL_CITIES;
++}
++
 +async function runCase(sc: Scenario) {
 +    services().initialize();
 +    sys.localStorage.removeItem('CLIENT_DEVICE_ID');
@@ -210,9 +286,10 @@ index 000000000..d7cf10f7b
 +        await s.setRivals(createRivalWorld());
 +        for (let i = 0; i < PRE_SEASONS; i++) await s.advanceSeason();
 +        const inner = s as unknown as Inner;
-+        // 佈置：玩家城（含開局城）、城建設、任命、縣令、主事
-+        const table = seededCities(inner.playerHallMapSeat, sc.control === true);
-+        const mine = playerOwned(table);
++        // 佈置：玩家城（含開局城）、城建設、任命、縣令、主事、民心
++        const table = seededCities(inner.playerHallMapSeat, sc.playerCount);
++        // 清掉開局前留下的進行中戰事（一般攻城失城不在本測試範圍，見檔頭）
++        inner._worldSave = { ...inner._worldSave, worldWars: [] };
 +        if (sc.tableOn) inner._worldSave = { ...inner._worldSave, worldCities: table };
 +        else inner._cityOwnerCode = Object.fromEntries(Object.entries(table).map(([id, c]) => [id, c.ownerId]));
 +        inner._cityDev = { [homeCityId(inner.playerHallMapSeat)]: { scale: 'middle', exp: 7, largeType: null } };
@@ -220,25 +297,49 @@ index 000000000..d7cf10f7b
 +        inner._officerAppointments = { [homeCityId(inner.playerHallMapSeat)]: { taishou: 'cao' } };
 +        inner._magistrateUid = 'cao';
 +        inner._governance = [{ generalUid: 'zhao', task: 'commerce' }];
-+        if (!sc.control) await s.setRivals(dominantWei());
++        s.adjustCityMorale(-9);
++        await s.setRivals(dominantWei());
 +        const before = citiesOf(s);
 +        const beforeMine = playerOwned(before);
 +        const beforeFields = playerFields(s);
-+        let resets = 0;
-+        const resetOrig = inner._resetWorldTruth.bind(s);
-+        inner._resetWorldTruth = () => { resets++; resetOrig(); };
++        const c1 = watch(s);
++        const tick = watchTick(s, () => beforeMine);
 +
 +        await s.advanceSeason();
 +
 +        const after = citiesOf(s);
 +        const afterMine = playerOwned(after);
 +        const afterFields = playerFields(s);
++        const afterWatch = { resets: c1.resets, reshuffled: c1.reshuffled };
++
 +        // 存檔 → 新 Session 讀檔（讀檔端不呼叫 setRivals）
++        const pendingAtSeason = s.pendingUnification();
++        if (isUnifiedScenario(sc) && sc.tableOn) {
++            assert.isTrue(pendingAtSeason !== null, `${sc.label} 統一後換季應出現結局待看`);
++            await s.markUnificationSeen();
++        }
++        const morale0 = s.cityMorale;
 +        await s.save();
 +        const b = build(adapter);
 +        assert.isTrue(await b.load(), `${sc.label} 讀檔成功`);
++        const loadedMorale = b.cityMorale;
 +        const loaded = citiesOf(b);
-+        return { s, sc, resets, before, after, loaded, beforeMine, afterMine, loadedMine: playerOwned(loaded), beforeFields, afterFields, loadedFields: playerFields(b) };
++        const loadedFields = playerFields(b);
++        const loadedPending = b.pendingUnification();
++
++        // 讀檔後再換 4 季（不呼叫 setRivals）：玩家城數不得減少
++        const c2 = watch(b);
++        const counts: number[] = [];
++        let pendingAfterLoad = 0;
++        for (let i = 0; i < POST_SEASONS; i++) {
++            await b.advanceSeason();
++            counts.push(playerOwned(citiesOf(b)).length);
++            if (b.pendingUnification() !== null) pendingAfterLoad++;
++        }
++        return {
++            sc, before, after, loaded, beforeMine, afterMine, loadedMine: playerOwned(loaded), beforeFields, afterFields, loadedFields,
++            afterWatch, tick, postWatch: c2, morale0, loadedMorale, pendingAtSeason, loadedPending, counts, pendingAfterLoad,
++        };
 +    } finally {
 +        setWorldTableOnForTest(null);
 +        setV66Switch('eraCities', null);
@@ -247,39 +348,76 @@ index 000000000..d7cf10f7b
 +    }
 +}
 +
-+function assertKept(r: Awaited<ReturnType<typeof runCase>>, tag: string): void {
-+    if (r.sc.control) assert.equals(0, r.resets, `${tag} 對照組不該觸發重排`);
-+    else assert.isTrue(r.resets > 0, `${tag} 有觸發重排`);
-+    // 重排前玩家的城一座都不能丟；重排前玩家沒有的城照舊重排（可能多出開局城），不算違規
-+    assert.isTrue(r.beforeMine.every((id) => r.afterMine.includes(id)), `${tag} 重排後玩家城不減 前=${r.beforeMine.join(',')} 後=${r.afterMine.join(',')}`);
-+    assert.isTrue(r.beforeMine.every((id) => r.loadedMine.includes(id)), `${tag} 讀檔後玩家城不減 前=${r.beforeMine.join(',')} 讀=${r.loadedMine.join(',')}`);
-+    if (r.sc.tableOn) {
-+        for (const id of r.beforeMine) {
-+            assert.equals(r.before[id].garrison, r.after[id].garrison, `${tag} ${id} 守軍（重排後）`);
-+            assert.equals(r.before[id].garrison, r.loaded[id].garrison, `${tag} ${id} 守軍（讀檔後）`);
++function assertKept(r: Awaited<ReturnType<typeof runCase>>): void {
++    const tag = r.sc.label;
++    const n = r.sc.playerCount;
++    // 玩家城數符合情境（61＝統一；3、1＝諸侯占九成）
++    assert.equals(n, r.beforeMine.length, `${tag} 佈置的玩家城數`);
++    if (isUnifiedScenario(r.sc)) {
++        // 統一：任何重排路徑都不重排
++        assert.equals(0, r.afterWatch.resets, `${tag} 統一不清天下（resets）`);
++        assert.equals(0, r.afterWatch.reshuffled, `${tag} 統一不發重排事件`);
++        assert.equals(ALL_CITIES, r.afterMine.length, `${tag} 統一後仍是 61 城`);
++        assert.equals(ownerMap(r.before), ownerMap(r.after), `${tag} 統一後城主表不變`);
++        assert.equals(ownerMap(r.before), ownerMap(r.loaded), `${tag} 統一讀檔後城主表不變`);
++        if (r.sc.tableOn) {
++            assert.isTrue(r.pendingAtSeason !== null, `${tag} 統一結局待看出現`);
++            assert.isTrue(r.loadedPending === null, `${tag} 看過結局存檔後讀檔不再出現`);
++            assert.equals(0, r.pendingAfterLoad, `${tag} 讀檔後再換季結局不重複出現`);
 +        }
++    } else {
++        // 諸侯占九成：重排要真的發生，而且恰一次
++        assert.isTrue(r.afterWatch.resets > 0, `${tag} 有觸發重排`);
++        assert.equals(1, r.afterWatch.reshuffled, `${tag} 重排事件恰一次`);
 +    }
++    // 玩家的城一座都不能丟、城主不能換（重排前玩家的城＝重排後玩家的城）
++    assert.equals(r.beforeMine.join(','), r.afterMine.join(','), `${tag} 重排後玩家城不變`);
++    assert.equals(r.beforeMine.join(','), r.loadedMine.join(','), `${tag} 讀檔後玩家城不變`);
++    for (const id of r.beforeMine) {
++        assert.equals(r.before[id].garrison, r.after[id].garrison, `${tag} ${id} 守軍（重排後）`);
++        assert.equals(r.before[id].garrison, r.loaded[id].garrison, `${tag} ${id} 守軍（讀檔後）`);
++    }
++    assert.isTrue(r.tick.calls > 0, `${tag} 換季有走天下大亂評估`);
++    assert.isTrue(r.tick.moraleSame, `${tag} 換季評估段內民心不變`);
++    assert.isTrue(r.tick.garrisonSame, `${tag} 換季評估段內玩家城守軍不變`);
 +    assertFieldsEqual(r.beforeFields, r.afterFields, `${tag} 重排後不變`);
 +    assertFieldsEqual(r.beforeFields, r.loadedFields, `${tag} 讀檔後不變`);
++    assert.equals(r.morale0, r.loadedMorale, `${tag} 讀檔後民心與存檔前一致`);
++    // 讀檔後再換 4 季：玩家城數不得因重排而少（攻城失城已由固定亂數排除）
++    for (const c of r.counts) assert.isTrue(c >= n, `${tag} 讀檔後再換季玩家城不減 counts=${r.counts.join(',')}`);
++    if (isUnifiedScenario(r.sc)) {
++        assert.equals(0, r.postWatch.resets, `${tag} 讀檔後統一不清天下`);
++        assert.equals(0, r.postWatch.reshuffled, `${tag} 讀檔後統一不發重排事件`);
++    }
 +}
 +
 +const SCENARIOS: readonly Scenario[] = [
-+    { label: 'A 舊規則 eraCities 關 城表開', tableOn: true, eraCities: false, chaos: false, rivalGrowth: false },
-+    { label: 'B 城表規則 eraCities 開 城表開', tableOn: true, eraCities: true, chaos: false, rivalGrowth: false },
-+    { label: 'B eraChaos 開 eraCities 關 城表開', tableOn: true, eraCities: false, chaos: true, rivalGrowth: false },
-+    { label: 'A 舊規則 eraCities 關 城表關（E）', tableOn: false, eraCities: false, chaos: false, rivalGrowth: false },
-+    { label: 'B 城表規則 eraCities 開 城表關（E）', tableOn: false, eraCities: true, chaos: false, rivalGrowth: false },
-+    { label: 'B rivalGrowth 開 eraCities 關 城表開', tableOn: true, eraCities: false, chaos: false, rivalGrowth: true },
-+    { label: '對照：不重排換季 城表開', tableOn: true, eraCities: false, chaos: false, rivalGrowth: false, control: true },
++    // 61 城：統一，各路徑都不重排
++    { label: '61 城 A 舊規則 eraCities 關 城表開', playerCount: 61, tableOn: true, eraCities: false, chaos: false, rivalGrowth: false },
++    { label: '61 城 B eraCities 開 城表開', playerCount: 61, tableOn: true, eraCities: true, chaos: false, rivalGrowth: false },
++    { label: '61 城 B eraChaos 開 城表開', playerCount: 61, tableOn: true, eraCities: false, chaos: true, rivalGrowth: false },
++    { label: '61 城 B rivalGrowth 開 城表開', playerCount: 61, tableOn: true, eraCities: false, chaos: false, rivalGrowth: true },
++    { label: '61 城 B eraCities 開 城表關（E）', playerCount: 61, tableOn: false, eraCities: true, chaos: false, rivalGrowth: false },
++    // 3 城、1 城：諸侯占九成，真的重排，玩家城不動
++    { label: '3 城 B eraCities 開 城表開', playerCount: 3, tableOn: true, eraCities: true, chaos: false, rivalGrowth: false },
++    { label: '3 城 B eraChaos 開 城表開', playerCount: 3, tableOn: true, eraCities: false, chaos: true, rivalGrowth: false },
++    { label: '3 城 B eraCities 開 城表關（E）', playerCount: 3, tableOn: false, eraCities: true, chaos: false, rivalGrowth: false },
++    { label: '1 城 B eraCities 開 城表開', playerCount: 1, tableOn: true, eraCities: true, chaos: false, rivalGrowth: false },
++    { label: '1 城 B eraChaos 開 城表開', playerCount: 1, tableOn: true, eraCities: false, chaos: true, rivalGrowth: false },
++    { label: '1 城 B eraCities 開 城表關（E）', playerCount: 1, tableOn: false, eraCities: true, chaos: false, rivalGrowth: false },
 +];
 +
 +export function createEraShiftKeepPlayerCitiesSuite(): TestSuite {
-+    const suite = new TestSuite('EraShiftKeepPlayerCities (天下大亂重排留住玩家城 DC-90)');
++    const suite = new TestSuite('EraShiftKeepPlayerCities (天下大亂重排留住玩家城 DC-90／DC-91)');
++
++    suite.test('城表共 61 座（情境前提）', () => {
++        assert.equals(ALL_CITIES, CITY_ORDER.length, 'CITY_ORDER 長度');
++    });
 +
 +    for (const sc of SCENARIOS) {
-+        suite.test(`${sc.label}：玩家城城主與守軍不動，城建設／任命／縣令／主事不變，存讀檔一致`, async () => {
++        suite.test(`${sc.label}：玩家城城主與守軍不動，城建設／任命／縣令／主事／民心不變，存讀檔一致，再換 4 季不少城`, async () => {
 +            const r = await runCase(sc);
-+            assertKept(r, sc.label);
++            assertKept(r);
 +        });
 +    }
 +
