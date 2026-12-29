@@ -1,0 +1,275 @@
+diff --git a/assets/resources/data/year2-letters.json b/assets/resources/data/year2-letters.json
+index f117b7a79..b39aaa3c6 100644
+--- a/assets/resources/data/year2-letters.json
++++ b/assets/resources/data/year2-letters.json
+@@ -1,7 +1,7 @@
+ {
+-  "_note": "第二年學府四封劇情信。enabled=false 為獨立總開關：關著完全不觸發、不寫紀錄、不發獎；句子核准並進翻譯表前維持 false。turn 是學府回合。friendshipIds 是街坊代號（life-town-residents.json；npc_02 阿米）。兩個回信選項獎勵相同。文字鍵 ui.year2_letter.<id>.*，不寫在本檔。加一封時要在 story-config.json 加 YEAR2_LETTER_<id>_a／_b（測試會擋）。",
++  "_note": "第二年學府四封劇情信。enabled=false 為獨立總開關：關著完全不觸發、不寫紀錄、不發獎；句子已核准；中文後備在 ui/scenes/lobby/Year2LettersZh.ts（主翻譯檔未收）。turn 是學府回合。friendshipIds 是街坊代號（life-town-residents.json；npc_02 阿米）。兩個回信選項獎勵相同。文字鍵 ui.year2_letter.<id>.*，不寫在本檔。加一封時要在 story-config.json 加 YEAR2_LETTER_<id>_a／_b（測試會擋）。",
+   "schemaVersion": 1,
+-  "enabled": false,
++  "enabled": true,
+   "messengerId": "npc_02",
+   "letters": [
+     { "id": "spring", "turn": 2, "friendshipIds": ["npc_02", "npc_01"], "friendship": 8, "energy": 0, "childFavor": 0 },
+diff --git a/assets/scripts/ui/scenes/lobby/Year2LetterDesk.ts b/assets/scripts/ui/scenes/lobby/Year2LetterDesk.ts
+index 7976b3d47..492962dc5 100644
+--- a/assets/scripts/ui/scenes/lobby/Year2LetterDesk.ts
++++ b/assets/scripts/ui/scenes/lobby/Year2LetterDesk.ts
+@@ -17,6 +17,7 @@ import {
+     type Year2Letter, type Year2LetterTable,
+ } from '../../../core/systems/Year2Letters';
+ import { EventModalView } from '../../components/EventModalView';
++import { YEAR2_LETTERS_ZH } from './Year2LettersZh';
+ import { UISkinResolver } from '../../core/UISkinResolver';
+ import type { AcademyLetterDesk, AcademyLetterOutcome } from '../../core/AcademyFlowController';
+ import type { EventModalModel, EventModalOption } from '../../core/SeasonEventModalModel';
+@@ -53,7 +54,7 @@ function entrustedChild(): { id: string; name: string; female: boolean } | null
+ function textsOf(letter: Year2Letter): LetterTexts | null {
+     const tr = (part: string): string => {
+         const key = year2LetterKey(letter.id, part);
+-        const text = services().i18n.tr(key, '');
++        const text = services().i18n.tr(key, YEAR2_LETTERS_ZH[key] ?? '');
+         return text === key ? '' : text;
+     };
+     const kid = letter.childBody ? entrustedChild() : null;
+diff --git a/assets/scripts/ui/scenes/lobby/Year2LettersZh.ts b/assets/scripts/ui/scenes/lobby/Year2LettersZh.ts
+new file mode 100644
+index 000000000..8cfc29351
+--- /dev/null
++++ b/assets/scripts/ui/scenes/lobby/Year2LettersZh.ts
+@@ -0,0 +1,31 @@
++/**
++ * Year2LettersZh — 第二年四封劇情信的中文後備（鍵見 i18n-requests/PROG-story-lines-1229b.json，總PM 核准的 25 句，一字不改）。
++ * 主翻譯檔有鍵就用主翻譯；沒有才用這裡。Year2LetterDesk 取字時以這張表當後備。
++ */
++export const YEAR2_LETTERS_ZH: Readonly<Record<string, string>> = {
++    'ui.year2_letter.spring.title': '陳伯烤焦了第一鍋春餅',
++    'ui.year2_letter.spring.body': '開春第一鍋餅，我顧著跟人閒聊，烤焦了。\n黑的我自己吃，白的那幾張給你包上了。\n學府的飯合不合胃口？吃不慣就寫信回來。\n阿米說她要親自送，攔都攔不住。\n別只顧著用功，天涼記得加件衣裳。',
++    'ui.year2_letter.spring.reply_a': '焦的也想吃，留兩張給我。',
++    'ui.year2_letter.spring.reply_b': '學府都好，您顧火別顧聊天。',
++    'ui.year2_letter.spring.ami_a': '我就知道！焦的我幫你收著。',
++    'ui.year2_letter.spring.ami_b': '這話我一定原樣唸給他聽。',
++    'ui.year2_letter.summer.title': '叮嚀包裹',
++    'ui.year2_letter.summer.body': '天熱了，包裹裡是消暑的藥草，煮水喝。\n林嫂說汗濕的衣裳要換，別穿著睡。\n羅藥師交代，藥草一次抓一小把就夠。\n許婆縫了個香袋，掛在床頭趕蚊子。\n練得再勤，日頭最毒時也要躲一躲。',
++    'ui.year2_letter.summer.reply_a': '藥草收到了，今晚就煮一壺分大家。',
++    'ui.year2_letter.summer.reply_b': '請許婆放心，香袋已經掛好了。',
++    'ui.year2_letter.summer.ami_a': '分給同窗呀？那我下回多帶一包。',
++    'ui.year2_letter.summer.ami_b': '許婆聽了，準要笑得合不攏嘴。',
++    'ui.year2_letter.autumn.title': '老城修好門閂',
++    'ui.year2_letter.autumn.body': '老城門那根舊門閂，總算換新的了。\n周鐵匠打了鐵箍，敲得半條街都聽見。\n宋木匠挑的料，說能再撐二十年。\n鄭倉管把帳算了三遍，一文錢也沒多花。\n城裡都好，你只管安心讀書。',
++    'ui.year2_letter.autumn.reply_a': '放假回去，我要親手推一推那扇門。',
++    'ui.year2_letter.autumn.reply_b': '辛苦三位了，等我回去請喝熱湯。',
++    'ui.year2_letter.autumn.ami_a': '推不動可別說是門的問題喔。',
++    'ui.year2_letter.autumn.ami_b': '熱湯是吧？我幫你記在牆上了。',
++    'ui.year2_letter.winter.title': '全城的冬日包裹',
++    'ui.year2_letter.winter.body_child': '天冷了，街坊湊了一包東西給你。\n有陳伯的乾餅、許婆的厚襪子。\n何管事塞了炭錢的收條，說房裡別省火。\n梁老伯只說一句：路滑，走慢些。\n{0}硬要塞一張畫，打開時叫上{0}一起看吧。',
++    'ui.year2_letter.winter.body': '天冷了，街坊湊了一包東西給你。\n有陳伯的乾餅、許婆的厚襪子。\n何管事塞了炭錢的收條，說房裡別省火。\n梁老伯只說一句：路滑，走慢些。\n吃完了就捎個信，我們再給你寄。',
++    'ui.year2_letter.winter.reply_a': '襪子穿上了，腳暖，心也暖。',
++    'ui.year2_letter.winter.reply_b': '請大家保重，過年我一定回去。',
++    'ui.year2_letter.winter.ami_a': '腳暖了就好，可別穿到破才換。',
++    'ui.year2_letter.winter.ami_b': '說好了喔，我每天去路口等。',
++};
+diff --git a/tests/Year2Letters.test.ts b/tests/Year2Letters.test.ts
+index ce3c220de..601be4baa 100644
+--- a/tests/Year2Letters.test.ts
++++ b/tests/Year2Letters.test.ts
+@@ -9,6 +9,7 @@ import { FriendshipService } from '../assets/scripts/core/services/FriendshipSer
+ import { FIRST_YEAR_ENTRUSTED_CHILD as CHILD } from '../assets/scripts/core/systems/FirstYearFlow';
+ import { dueYear2Letter, year2LetterStoryId, YEAR2_LETTER_TABLE } from '../assets/scripts/core/systems/Year2Letters';
+ import { Year2LetterDesk, type LetterSurface } from '../assets/scripts/ui/scenes/lobby/Year2LetterDesk';
++import { YEAR2_LETTERS_ZH } from '../assets/scripts/ui/scenes/lobby/Year2LettersZh';
+ import type { EventModalModel } from '../assets/scripts/ui/core/SeasonEventModalModel';
+ import type { AcademyLetterDesk } from '../assets/scripts/ui/core/AcademyFlowController';
+ 
+@@ -63,20 +64,20 @@ const seenIds = (session: any): string[] => Object.keys(session.storyAuthority()
+ export function createYear2LettersSuite(): TestSuite {
+     const suite = new TestSuite('Year2Letters');
+ 
+-    suite.test('資料：旗標預設關；四封回合 2/11/20/29、每封兩個選項都有看過紀錄劇本', async () => {
+-        assert.equals(false, YEAR2_LETTER_TABLE.enabled);
++    suite.test('資料：旗標已開；四封回合 2/11/20/29、每封兩個選項都有看過紀錄劇本', async () => {
++        assert.equals(true, YEAR2_LETTER_TABLE.enabled);
+         assert.equals('2,11,20,29', YEAR2_LETTER_TABLE.letters.map((l) => l.turn).join());
+         const config = require('../assets/resources/data/story-config.json') as { stories: Array<{ id: string; repeatable: boolean }> };
+         for (const l of YEAR2_LETTER_TABLE.letters) {
+             for (const o of ['a', 'b'] as const) assert.equals(false, config.stories.find((s) => s.id === year2LetterStoryId(l.id, o))?.repeatable);
+         }
+-        assert.equals(null, dueYear2Letter(YEAR2_LETTER_TABLE, 36, {}));
++        assert.equals('spring', dueYear2Letter(YEAR2_LETTER_TABLE, 36, {})?.id ?? '');
+     });
+ 
+     suite.test('旗標關：不彈、不記、不發', () => withFlag(true, async () => {
+         const session = await game();
+         const s = surface();
+-        const h = await academy(new Year2LetterDesk(s));
++        const h = await academy(new Year2LetterDesk(s, { ...YEAR2_LETTER_TABLE, enabled: false }));
+         await h.ctrl.qaFastForward(12);
+         await clearAcademyBlocks(h);
+         await flush();
+@@ -176,8 +177,13 @@ export function createYear2LettersSuite(): TestSuite {
+             assert.isTrue(desk.due(2));
+         }
+         fakeTexts(['ui.year2_letter.spring.ami_b']);
++        const zhKey = 'ui.year2_letter.spring.ami_b';
++        const zhAmi = YEAR2_LETTERS_ZH[zhKey];
++        delete (YEAR2_LETTERS_ZH as Record<string, string>)[zhKey]; // 後備表也要拿掉，缺字才會整封不出
+         const s = surface();
+-        assert.equals(null, await new Year2LetterDesk(s, ON).deliver(2));
++        const gone = await new Year2LetterDesk(s, ON).deliver(2);
++        (YEAR2_LETTERS_ZH as Record<string, string>)[zhKey] = zhAmi;
++        assert.equals(null, gone);
+         assert.equals(0, s.shown.length);
+         assert.equals(0, seenIds(session).length);
+         assert.equals(0, friends().reduce((a, b) => a + b, 0));
+diff --git a/tests/Year2LettersWalk.test.ts b/tests/Year2LettersWalk.test.ts
+new file mode 100644
+index 000000000..bb9f675e4
+--- /dev/null
++++ b/tests/Year2LettersWalk.test.ts
+@@ -0,0 +1,145 @@
++/**
++ * Year2LettersWalk.test.ts — 第二年四封劇情信（真資料、真文字）：從第 1 年走到第 2 年，
++ * 春夏秋冬各一封都送到、標題與內文非空且不是鍵名、可回信、獎勵只發一次、存檔→讀檔後不重發。
++ * 不用假句：文字走 I18nSystem.tr 的中文後備（Year2LettersZh.ts），主翻譯檔沒有這些鍵。
++ */
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { newGame, withFlag } from './FirstYearSpringStreet.test';
++import { academyFlowBugRig, clearAcademyBlocks } from './AcademyFlowBugRig';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
++import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
++import { YEAR2_LETTER_TABLE } from '../assets/scripts/core/systems/Year2Letters';
++import { Year2LetterDesk, type LetterSurface } from '../assets/scripts/ui/scenes/lobby/Year2LetterDesk';
++import { YEAR2_LETTERS_ZH } from '../assets/scripts/ui/scenes/lobby/Year2LettersZh';
++import type { EventModalModel } from '../assets/scripts/ui/core/SeasonEventModalModel';
++
++const flush = async (): Promise<void> => { for (let i = 0; i < 30; i++) await new Promise<void>((r) => setTimeout(r, 0)); };
++const LETTER_TURNS: Record<string, number> = { spring: 2, summer: 11, autumn: 20, winter: 29 };
++
++/** 清掉本程序裡其他測試可能塞進來的假句，讓這支測試吃真文字 */
++function clearYear2Cache(): void {
++    const i18n = services().i18n as unknown as { cache: Map<string, { strings: Record<string, string> }> };
++    i18n.cache.forEach((entry) => {
++        for (const k of Object.keys(entry.strings)) if (k.startsWith('ui.year2_letter.')) delete entry.strings[k];
++    });
++}
++
++/** 讀信畫面：回信兩顆（textOnly 2）依 choose 選；其餘一律按第一顆 */
++function surface(choose: 0 | 1): LetterSurface & { shown: EventModalModel[] } {
++    const shown: EventModalModel[] = [];
++    return { shown, show: async (m) => { shown.push(m); return m.textOnly === 2 ? choose : 0; }, dismiss: () => undefined };
++}
++
++const isKey = (text: string): boolean => text === '' || /^(ui|story|copy|season_show)\./.test(text);
++const zh = (key: string): string => YEAR2_LETTERS_ZH[key];
++
++/** 真資料推算的街坊交情總和（每封一次） */
++function expectedFriendship(): Record<string, number> {
++    const out: Record<string, number> = {};
++    for (const l of YEAR2_LETTER_TABLE.letters) for (const id of l.friendshipIds) out[id] = (out[id] ?? 0) + l.friendship;
++    return out;
++}
++
++async function walkFirstToSecondYear(choose: 0 | 1): Promise<{ session: any; s: ReturnType<typeof surface>; turnOf: Array<{ letter: string; turn: number }>; base: Record<string, number>; h: any }> {
++    const session = await newGame();
++    FriendshipService.getInstance().loadSnapshot({});
++    clearYear2Cache();
++    const base: Record<string, number> = {};
++    for (const id of Object.keys(expectedFriendship())) base[id] = FriendshipService.getInstance().get(id);
++    const s = surface(choose);
++    const h = await academyFlowBugRig();
++    (h.ctrl as any)._deps.letters = new Year2LetterDesk(s, YEAR2_LETTER_TABLE);
++    assert.isTrue(await h.ctrl.enroll());
++    await flush();
++    const turnOf: Array<{ letter: string; turn: number }> = [];
++    let seen = 0;
++    const replyTitle = services().i18n.tr('season_show.action.reply', '回信');
++    for (let i = 0; i < 40; i++) {
++        const snap = (h.ctrl as any)._snapshot();
++        if (!snap || snap.graduated || snap.currentTurn >= 36) break;
++        await h.ctrl.act({ actionType: 'REST' });
++        await flush();
++        await h.ctrl.confirm();
++        await clearAcademyBlocks(h);
++        // 第 2 年開頭的女神祈禱面板會擋住學府回合的停點，玩家會按掉
++        if ((h.ctrl as any)._prayer) await h.ctrl.dismissPrayer();
++        // 夏訓事件彈窗（第 2 年回合 20 前後會開）玩家按確定收掉
++        if (h.ctrl.summerEventOpen) h.ctrl.closeSummerEvent();
++        // 夏訓窗口（第 19～23 回合）每回合自動跳出方針選擇（_maybePromptSummerCamp）；玩家不選就按收起
++        if ((h.ctrl as any)._summerSelectOpen) h.ctrl.closeSummerSelect();
++        await flush();
++        const now = (h.ctrl as any)._snapshot()?.currentTurn ?? 0;
++        for (const m of s.shown.slice(seen)) {
++            if (m.textOnly !== 1 || m.options[0].title !== replyTitle) continue; // 只計讀信那一張
++            const letter = ['spring', 'summer', 'autumn', 'winter'].find((l) => m.heading === zh(`ui.year2_letter.${l}.title`));
++            if (letter) turnOf.push({ letter, turn: now });
++        }
++        seen = s.shown.length;
++    }
++    return { session, s, turnOf, base, h };
++}
++
++export function createYear2LettersWalkSuite(): TestSuite {
++    const suite = new TestSuite('Year2LettersWalk (第二年四封信・真資料真文字)');
++
++    suite.test('資料：旗標已開；四封回合 2/11/20/29；每封的鍵在後備表裡都有字（女孩版本文除外，回落男版）', () => {
++        assert.equals(true, YEAR2_LETTER_TABLE.enabled);
++        assert.equals('2,11,20,29', YEAR2_LETTER_TABLE.letters.map((l) => l.turn).join());
++        for (const l of YEAR2_LETTER_TABLE.letters) {
++            const parts = ['title', 'reply_a', 'reply_b', 'ami_a', 'ami_b', l.childBody ? 'body_child' : 'body'];
++            if (l.id === 'winter') parts.push('body');
++            for (const p of parts) assert.isTrue(zh(`ui.year2_letter.${l.id}.${p}`) !== undefined && zh(`ui.year2_letter.${l.id}.${p}`) !== '', `${l.id}.${p} 沒有後備字`);
++        }
++    });
++
++    suite.test('後備表＝總監核准檔 PROG-story-lines-1229b 的 25 句，一字不改', () => {
++        const req = JSON.parse(readFileSync(join(__dirname, '..', 'i18n-requests', 'PROG-story-lines-1229b.json'), 'utf8')) as { requests: Array<{ key: string; zhTW: string }> };
++        const rows = req.requests.filter((r) => r.key.startsWith('ui.year2_letter.'));
++        assert.equals(25, rows.length);
++        assert.equals(25, Object.keys(YEAR2_LETTERS_ZH).length);
++        for (const r of rows) assert.equals(r.zhTW, zh(r.key), r.key);
++    });
++
++    suite.test('從第 1 年走到第 2 年：春(2)夏(11)秋(20)冬(29) 各一封，標題與內文都是真句子', () => withFlag(true, async () => {
++        const { turnOf, s, h } = await walkFirstToSecondYear(0);
++        assert.equals('spring:2,summer:11,autumn:20,winter:29', turnOf.map((t) => `${t.letter}:${t.turn}`).join());
++        assert.equals(12, s.shown.length, '每封三次彈窗：讀信、回信、阿米回話');
++        for (const m of s.shown) {
++            assert.isFalse(isKey(m.heading), `標題是鍵名：${m.heading}`);
++            assert.isFalse(isKey(m.line), `內文是鍵名或空：${m.line.slice(0, 20)}`);
++        }
++        assert.equals(zh('ui.year2_letter.winter.body'), s.shown[9].line, '沒有託付孩子時冬信用一般本文');
++    }));
++
++    suite.test('可回信：兩顆選項是真字；選第二顆也送阿米回話；獎勵每封只發一次（交情依真資料加總）', () => withFlag(true, async () => {
++        const { session, s, base } = await walkFirstToSecondYear(1);
++        const reply = s.shown.filter((m) => m.textOnly === 2);
++        assert.equals(4, reply.length);
++        assert.equals(zh('ui.year2_letter.spring.reply_b'), reply[0].options[1].title);
++        assert.equals(zh('ui.year2_letter.winter.reply_a'), reply[3].options[0].title);
++        assert.equals(zh('ui.year2_letter.spring.ami_b'), s.shown[2].line);
++        const seenKeys = Object.keys(session.storyAuthority().meta().seen).filter((k) => k.startsWith('YEAR2_'));
++        assert.equals('YEAR2_LETTER_autumn_b,YEAR2_LETTER_spring_b,YEAR2_LETTER_summer_b,YEAR2_LETTER_winter_b', seenKeys.sort().join());
++        for (const [id, add] of Object.entries(expectedFriendship())) {
++            assert.equals(base[id] + add, FriendshipService.getInstance().get(id), `${id} 交情`);
++        }
++    }));
++
++    suite.test('存檔→讀檔後不重發：紀錄與交情不變，再進學府也不再彈信', () => withFlag(true, async () => {
++        const { session, s, base, h } = await walkFirstToSecondYear(0);
++        const before = s.shown.length;
++        const friends = (): string => Object.keys(expectedFriendship()).map((id) => FriendshipService.getInstance().get(id)).join();
++        const got = friends();
++        await session.applySnapshot(session.createSnapshot());
++        assert.equals(got, friends(), '交情隨存檔還原');
++        await h.ctrl.openFromMenu();
++        await flush();
++        assert.equals(before, s.shown.length, '讀檔後不重發');
++        assert.isFalse(new Year2LetterDesk(s, YEAR2_LETTER_TABLE).due(36));
++        assert.equals(base[Object.keys(base)[0]] + expectedFriendship()[Object.keys(base)[0]], FriendshipService.getInstance().get(Object.keys(base)[0]));
++    }));
++
++    return suite;
++}
