@@ -1,0 +1,488 @@
+diff --git a/assets/scripts/core/systems/RivalNations.ts b/assets/scripts/core/systems/RivalNations.ts
+index 100d58bf8..1b28e14e6 100644
+--- a/assets/scripts/core/systems/RivalNations.ts
++++ b/assets/scripts/core/systems/RivalNations.ts
+@@ -66,3 +66,2 @@ export type RivalProposal =
+     | { readonly kind: 'ALLIANCE' }
+-    | { readonly kind: 'TRADE'; readonly giveGold: number; readonly askFood: number };
+ 
+@@ -504,7 +503,4 @@ function proposalFieldsOf(s: Partial<NationState>): Pick<NationState, 'proposal'
+     const p = s.proposal;
+-    const proposal: RivalProposal | undefined = p?.kind === 'ALLIANCE'
+-        ? { kind: 'ALLIANCE' }
+-        : p?.kind === 'TRADE' && Number.isFinite(p.giveGold) && Number.isFinite(p.askFood)
+-            ? { kind: 'TRADE', giveGold: p.giveGold, askFood: p.askFood }
+-            : undefined;
++    // 商隊已砍：舊存檔裡的 TRADE 提議讀檔時丟掉（不留沒人回覆的提議或紅點）
++    const proposal: RivalProposal | undefined = p?.kind === 'ALLIANCE' ? { kind: 'ALLIANCE' } : undefined;
+     return {
+diff --git a/assets/scripts/core/systems/RivalPlayerEvents.ts b/assets/scripts/core/systems/RivalPlayerEvents.ts
+index 246b06b7d..ba5856d22 100644
+--- a/assets/scripts/core/systems/RivalPlayerEvents.ts
++++ b/assets/scripts/core/systems/RivalPlayerEvents.ts
+@@ -59,3 +59,3 @@ function strongestOf(nations: readonly NationState[]): NationState {
+ /**
+- * 暫定（可逆）：同時可結盟又可交易時，貪婪明顯高於榮譽的諸侯改提交易（貪婪 - 榮譽 ≥ 門檻）。
++ * 暫定（可逆）：同時可結盟又可交易時，貪婪明顯高於榮譽的諸侯這一季不出提議（商隊已砍，只佔本季名額；貪婪 - 榮譽 ≥ 門檻）。
+  * 缺性格或軸值 50／50 時差為 0，維持原本優先結盟。
+@@ -70,9 +70,12 @@ export function prefersTradeOverAlliance(axes: Partial<Readonly<Record<LordAxis,
+ 
+-function proposalFrom(kinds: readonly string[], player: RivalEventPlayer, axes?: Partial<Readonly<Record<LordAxis, number>>>): RivalProposal | null {
+-    const tradeOk = kinds.includes('PROPOSE_TRADE') && player.food >= PROPOSAL_TUNING.tradeAskFood;
+-    const trade: RivalProposal = { kind: 'TRADE', giveGold: PROPOSAL_TUNING.tradeGiveGold, askFood: PROPOSAL_TUNING.tradeAskFood };
++/**
++ * 本季這國的提議結果：求盟、'SKIP'（商隊已砍：原本輪到交易的那次不出提議，但仍佔本季名額）、或沒有提議。
++ * 條件與亂數順序同舊版，求盟出現的季別因此不變。
++ */
++function proposalFrom(kinds: readonly string[], player: RivalEventPlayer, axes?: Partial<Readonly<Record<LordAxis, number>>>): RivalProposal | 'SKIP' | null {
++    const tradeTurn = kinds.includes('PROPOSE_TRADE') && player.food >= PROPOSAL_TUNING.tradeAskFood;
+     if (kinds.includes('PROPOSE_ALLIANCE')) {
+-        return tradeOk && prefersTradeOverAlliance(axes) ? trade : { kind: 'ALLIANCE' };
++        return tradeTurn && prefersTradeOverAlliance(axes) ? 'SKIP' : { kind: 'ALLIANCE' };
+     }
+-    return tradeOk ? trade : null;
++    return tradeTurn ? 'SKIP' : null;
+ }
+@@ -109,2 +112,3 @@ export function resolveRivalPlayerEvents(
+         proposed = true;
++        if (proposal === 'SKIP') return { ...current, proposalBlockedUntil: season + PROPOSAL_TUNING.cooldownSeasons };
+         notices.push(`${formatRivalProposal(current.id, proposal)}${PROPOSAL_REPLY_HINT}`);
+diff --git a/assets/scripts/core/systems/RivalProposals.ts b/assets/scripts/core/systems/RivalProposals.ts
+index 53b51de11..5c028f17f 100644
+--- a/assets/scripts/core/systems/RivalProposals.ts
++++ b/assets/scripts/core/systems/RivalProposals.ts
+@@ -2,9 +2,8 @@
+ /**
+- * RivalProposals — 他國主動提出、等玩家回覆的求盟與商隊提議（純邏輯，不依賴 cc）。
++ * RivalProposals — 他國主動提出、等玩家回覆的求盟提議（商隊已砍，純邏輯，不依賴 cc）。
+  *
+  * 暫定（可逆）：
+- * - 規格沒寫商隊交易量；暫定 300 黃金換 600 糧草，比率照 E-6 的 2:1。
+  * - 規格沒寫提議頻率；回覆後同一國 4 季內不再提議，避免條件成立時每季重複。
+  * - 提議等到玩家回覆為止；開戰、結盟（求盟）或滅亡時自動取消。
+- * - 拒絕求盟規格沒有邦交變動；拒絕商隊照 E-5 -5。
++ * - 拒絕求盟規格沒有邦交變動。
+  *
+@@ -21,3 +20,2 @@ import { RULER_LINES } from './RivalRulerLines';
+ export const PROPOSAL_TUNING = Object.freeze({
+-    tradeGiveGold: 300,
+     tradeAskFood: 600,
+@@ -95,5 +93,2 @@ export function formatRivalProposalBody(nationId: string, proposal: RivalProposa
+     const name = nationDef(nationId)?.name ?? nationId;
+-    if (proposal.kind === 'TRADE') {
+-        return tr('ui.rival.proposal.trade', '{0} 商隊抵達：願以 {1} 黃金 換取 {2} 糧草。', name, String(proposal.giveGold), String(proposal.askFood));
+-    }
+     const line = RULER_LINES[nationId]?.alliance;
+@@ -102,7 +97,5 @@ export function formatRivalProposalBody(nationId: string, proposal: RivalProposa
+ 
+-/** G-1 AI 結盟提議與貿易提議；沒有外交台詞的君主省略台詞段 */
++/** G-1 AI 結盟提議；沒有外交台詞的君主省略台詞段 */
+ export function formatRivalProposal(nationId: string, proposal: RivalProposal, tr: ZhTr = zhOnly): string {
+-    const ask = proposal.kind === 'TRADE'
+-        ? tr('ui.rival.proposal.trade_ask', '同意 / 拒絕？')
+-        : tr('ui.rival.proposal.envoy_ask', '接受 / 拒絕？');
++    const ask = tr('ui.rival.proposal.envoy_ask', '接受 / 拒絕？');
+     return `${formatRivalProposalBody(nationId, proposal, tr)}${ask}`;
+@@ -115,3 +108,3 @@ function settle(nation: NationState, season: number): NationState {
+ 
+-export function respondToRivalProposal(world: RivalWorld, nationId: string, accept: boolean, playerFood: number, season: number): ProposalResponse {
++export function respondToRivalProposal(world: RivalWorld, nationId: string, accept: boolean, _playerFood: number, season: number): ProposalResponse {
+     const nation = world.nations.find((n) => n.id === nationId);
+@@ -130,24 +123,7 @@ export function respondToRivalProposal(world: RivalWorld, nationId: string, acce
+ 
+-    if (proposal.kind === 'ALLIANCE') {
+-        // 使者上門也守盟友上限（自己求盟在 checkProposeAlliance 擋）
+-        if (accept && world.nations.filter((n) => n.allied).length >= tuningJson.maxAllies) return fail(`盟友已滿 ${tuningJson.maxAllies} 個`);
+-        return accept
+-            ? done({ ...answered, allied: true, atWar: false, relation: applyRelationEvent(nation.relation, 'ALLIANCE') }, `已與 ${name} 結盟`)
+-            : done(answered, `已婉拒 ${name} 的求盟`);
+-    }
+-    if (!accept) {
+-        return done({ ...answered, relation: applyRelationEvent(nation.relation, 'REFUSE_TRADE') }, `已拒絕 ${name} 的商隊`);
+-    }
+-    if (playerFood < proposal.askFood) return fail(`糧草不足（需要 ${proposal.askFood}）`);
+-    const resources = nation.resources && {
+-        ...nation.resources,
+-        gold: Math.max(0, nation.resources.gold - proposal.giveGold),
+-        food: nation.resources.food + proposal.askFood,
+-    };
+-    return done(
+-        { ...answered, relation: applyRelationEvent(nation.relation, 'TRADE'), ...(resources ? { resources } : {}) },
+-        `與 ${name} 交易：付出 ${proposal.askFood} 糧草，收到 ${proposal.giveGold} 黃金`,
+-        proposal.askFood,
+-        proposal.giveGold,
+-    );
++    // 商隊已砍：提議只剩求盟；使者上門也守盟友上限（自己求盟在 checkProposeAlliance 擋）
++    if (accept && world.nations.filter((n) => n.allied).length >= tuningJson.maxAllies) return fail(`盟友已滿 ${tuningJson.maxAllies} 個`);
++    return accept
++        ? done({ ...answered, allied: true, atWar: false, relation: applyRelationEvent(nation.relation, 'ALLIANCE') }, `已與 ${name} 結盟`)
++        : done(answered, `已婉拒 ${name} 的求盟`);
+ }
+diff --git a/assets/scripts/ui/core/RivalDiplomacyController.ts b/assets/scripts/ui/core/RivalDiplomacyController.ts
+index b7bb1b824..559a5fc90 100644
+--- a/assets/scripts/ui/core/RivalDiplomacyController.ts
++++ b/assets/scripts/ui/core/RivalDiplomacyController.ts
+@@ -209,5 +209,3 @@ export class RivalDiplomacyController {
+         texts.proposalLabel = pending ? formatRivalProposal(pending.nationId, pending.proposal, this._tr) : '';
+-        texts.btnProposalAcceptLabel = pending?.proposal.kind === 'TRADE'
+-            ? this._tr('ui.rival.proposal.accept_trade', '同意')
+-            : this._tr('ui.rival.proposal.accept_envoy', '接受');
++        texts.btnProposalAcceptLabel = this._tr('ui.rival.proposal.accept_envoy', '接受');
+         const actives = { proposalGroup: !!pending };
+diff --git a/assets/scripts/ui/core/RivalProposalCardModel.ts b/assets/scripts/ui/core/RivalProposalCardModel.ts
+index ce9301967..5ee9d0a2c 100644
+--- a/assets/scripts/ui/core/RivalProposalCardModel.ts
++++ b/assets/scripts/ui/core/RivalProposalCardModel.ts
+@@ -1,3 +1,3 @@
+ /**
+- * RivalProposalCardModel — 他國提議（商隊、求盟）→ 共用事件彈窗內容：「前往」去外交畫面回覆、「稍後再說」收起。
++ * RivalProposalCardModel — 他國提議（求盟）→ 共用事件彈窗內容：「前往」去外交畫面回覆、「稍後再說」收起。
+  * 純資料，不依賴 cc。
+@@ -10,6 +10,5 @@ export function rivalProposalCard(pending: PendingProposal, tr: EventModalTr): E
+     const option = (title: string): EventModalOption => ({ icon: 'time', title, cost: '', benefit: '' });
+-    const trade = pending.proposal.kind === 'TRADE';
+     return {
+         generalId: nationDef(pending.nationId)?.leaderId ?? '',
+-        heading: trade ? tr('ui.rival.notice.trade_title', '商隊抵達') : tr('ui.rival.notice.envoy_title', '使者求盟'),
++        heading: tr('ui.rival.notice.envoy_title', '使者求盟'),
+         line: formatRivalProposalBody(pending.nationId, pending.proposal, tr),
+diff --git a/assets/scripts/ui/coreux/DiplomacyLayout.ts b/assets/scripts/ui/coreux/DiplomacyLayout.ts
+index 55d83304f..0590b4621 100644
+--- a/assets/scripts/ui/coreux/DiplomacyLayout.ts
++++ b/assets/scripts/ui/coreux/DiplomacyLayout.ts
+@@ -107,4 +107,2 @@ export function alliedScene(width: number, height: number, v: AllianceFormed, le
+ export function envoyScene(width: number, height: number, v: EnvoyView, leader: RivalLeader, stock: { gold: number; food: number }, t: RivalT, insets?: UxInsets): { frame: UxFrame; items: UxItem[] } {
+-    const { trade } = v;
+-    const delta = (to: number): string => t('ui.rival.ux.relation_delta', to >= v.relation ? `+${to - v.relation}` : signed(to - v.relation));
+     const common = {
+@@ -113,27 +111,13 @@ export function envoyScene(width: number, height: number, v: EnvoyView, leader:
+     };
+-    if (!trade) {
+-        const max = allianceTreatyTuning().maxAllies;
+-        const full = v.allies >= max;
+-        return rivalScene(width, height, {
+-            ...common, sub: t('ui.rival.ux.envoy_ally_sub', leader.name), say: t('ui.rival.ux.envoy_ally'),
+-            rows: [
+-                { label: t('ui.rival.ux.relation'), value: t('ui.rival.ux.change', signed(v.relation), signed(v.accepted)) },
+-                { label: t('ui.rival.ux.allies'), value: t('ui.rival.ux.allies_value', String(v.allies), String(full ? v.allies : v.allies + 1)) },
+-            ],
+-            buttons: [
+-                { name: 'BtnEnvoyNo', action: 'no', label: t('ui.rival.ux.ally_no'), gold: false },
+-                { name: 'BtnEnvoyYes', action: 'yes', label: t('ui.rival.ux.ally_yes'), sub: full ? t('ui.rival.ux.block.full', String(max)) : undefined, gold: true, disabled: full },
+-            ],
+-        }, insets);
+-    }
+-    const short = trade.shortFood > 0;
++    const max = allianceTreatyTuning().maxAllies;
++    const full = v.allies >= max;
+     return rivalScene(width, height, {
+-        ...common, sub: t('ui.rival.ux.envoy_trade_sub', leader.name), say: t('ui.rival.ux.envoy_trade', num(trade.askFood), num(trade.giveGold)),
++        ...common, sub: t('ui.rival.ux.envoy_ally_sub', leader.name), say: t('ui.rival.ux.envoy_ally'),
+         rows: [
+-            { label: t('ui.rival.ux.give'), value: t('ui.rival.ux.amount', t('ui.domestic.res.food'), num(trade.askFood)) },
+-            { label: t('ui.rival.ux.get'), value: t('ui.rival.ux.amount', t('ui.domestic.res.gold'), num(trade.giveGold)) },
++            { label: t('ui.rival.ux.relation'), value: t('ui.rival.ux.change', signed(v.relation), signed(v.accepted)) },
++            { label: t('ui.rival.ux.allies'), value: t('ui.rival.ux.allies_value', String(v.allies), String(full ? v.allies : v.allies + 1)) },
+         ],
+         buttons: [
+-            { name: 'BtnEnvoyNo', action: 'no', label: t('ui.rival.ux.trade_no'), sub: delta(v.refused), gold: false },
+-            { name: 'BtnEnvoyYes', action: 'yes', label: t('ui.rival.ux.trade_yes'), sub: short ? t('ui.rival.ux.food_short', num(trade.shortFood)) : delta(v.accepted), gold: true, disabled: short },
++            { name: 'BtnEnvoyNo', action: 'no', label: t('ui.rival.ux.ally_no'), gold: false },
++            { name: 'BtnEnvoyYes', action: 'yes', label: t('ui.rival.ux.ally_yes'), sub: full ? t('ui.rival.ux.block.full', String(max)) : undefined, gold: true, disabled: full },
+         ],
+diff --git a/assets/scripts/ui/coreux/DiplomacyModel.ts b/assets/scripts/ui/coreux/DiplomacyModel.ts
+index 038a1a74c..c959cd92c 100644
+--- a/assets/scripts/ui/coreux/DiplomacyModel.ts
++++ b/assets/scripts/ui/coreux/DiplomacyModel.ts
+@@ -181,3 +181,2 @@ export interface EnvoyView {
+     nationId: string;
+-    trade: { giveGold: number; askFood: number; shortFood: number } | null;
+     /** 現在的交情、答應後、拒絕後 */
+@@ -188,3 +187,3 @@ export interface EnvoyView {
+ /** 正在等回覆的使者；沒有人來回 null */
+-export function envoyView(world: RivalWorld, food: number): EnvoyView | null {
++export function envoyView(world: RivalWorld, _food: number): EnvoyView | null {
+     const pending: PendingProposal | null = pendingRivalProposal(world);
+@@ -192,8 +191,6 @@ export function envoyView(world: RivalWorld, food: number): EnvoyView | null {
+     const { relation } = rivalNation(world, pending.nationId)!;
+-    const { proposal } = pending;
+-    const trade = proposal.kind === 'TRADE' ? { giveGold: proposal.giveGold, askFood: proposal.askFood, shortFood: Math.max(0, proposal.askFood - food) } : null;
+     return {
+-        nationId: pending.nationId, trade, relation,
+-        accepted: applyRelationEvent(relation, trade ? 'TRADE' : 'ALLIANCE'),
+-        refused: trade ? applyRelationEvent(relation, 'REFUSE_TRADE') : relation,
++        nationId: pending.nationId, relation,
++        accepted: applyRelationEvent(relation, 'ALLIANCE'),
++        refused: relation,
+         allies: playerAllyCount(toTreatyWorld(world)),
+@@ -207,3 +204,3 @@ export async function answerEnvoy(deps: DiplomacyDeps, envoy: EnvoyView, accept:
+     const { ok } = await deps.respondProposal(envoy.nationId, accept);
+-    if (!ok || !accept || envoy.trade) return { ok, formed: null };
++    if (!ok || !accept) return { ok, formed: null };
+     return { ok, formed: { ...formed(before, deps.world(), envoy.nationId), ...liftedBy(deps, sieges, envoy.nationId) } };
+diff --git a/assets/scripts/ui/coreux/DiplomacyPage.ts b/assets/scripts/ui/coreux/DiplomacyPage.ts
+index 96f871ea2..51dedf2e5 100644
+--- a/assets/scripts/ui/coreux/DiplomacyPage.ts
++++ b/assets/scripts/ui/coreux/DiplomacyPage.ts
+@@ -226,5 +226,3 @@ export class DiplomacyPage {
+         if (formed) this._note = '';
+-        else if (!envoy.trade) this._note = this._t('ui.rival.ux.ally_refused', name);
+-        else if (accept) this._note = this._t('ui.rival.ux.traded', name, num(envoy.trade.giveGold));
+-        else this._note = this._t('ui.rival.ux.trade_refused', name, signed(envoy.refused));
++        else this._note = this._t('ui.rival.ux.ally_refused', name);
+     }
+diff --git a/assets/scripts/ui/coreux/RivalText.ts b/assets/scripts/ui/coreux/RivalText.ts
+index 864747710..c10c223ee 100644
+--- a/assets/scripts/ui/coreux/RivalText.ts
++++ b/assets/scripts/ui/coreux/RivalText.ts
+@@ -130,4 +130,2 @@ export const RIVAL_TEXT = {
+     'ui.rival.ux.food_short': '糧草還差 {0}',
+-    'ui.rival.ux.traded': '跟{0}換好了，拿到黃金 {1}。',
+-    'ui.rival.ux.trade_refused': '沒跟{0}換，交情變 {1}。',
+     'ui.rival.ux.ally_refused': '你先不跟{0}結盟。',
+diff --git a/tests/CoreUxDiplomacy.test.ts b/tests/CoreUxDiplomacy.test.ts
+index 2ed401bd5..be609629f 100644
+--- a/tests/CoreUxDiplomacy.test.ts
++++ b/tests/CoreUxDiplomacy.test.ts
+@@ -109,11 +109,4 @@ export function createCoreUxDiplomacySuite(): TestSuite {
+ 
+-    suite.test('使者：換糧寫清楚給什麼拿什麼；糧不夠不能答應；求盟答應後回結盟資料', async () => {
+-        const w = world('wu', { proposal: { kind: 'TRADE', giveGold: 300, askFood: 600 } });
++    suite.test('使者：求盟答應後回結盟資料；沒人來回時為 null', async () => {
+         assert.equals(null, envoyView(world(), 0));
+-        const trade = envoyView(w, 1850)!;
+-        const items = envoyScene(1920, 1080, trade, leader('wu'), { gold: 3200, food: 1850 }, t).items;
+-        assert.equals('交情 −5', button(items, 'BtnEnvoyNo')?.sub);
+-        assert.isFalse(!!button(items, 'BtnEnvoyYes')?.disabled);
+-        const short = button(envoyScene(1920, 1080, envoyView(w, 100)!, leader('wu'), { gold: 0, food: 100 }, t).items, 'BtnEnvoyYes');
+-        assert.isTrue(!!short?.disabled && short.sub === '糧草還差 500');
+         const d = deps(world('wu', { relation: 50, proposal: { kind: 'ALLIANCE' } }));
+@@ -140,3 +133,3 @@ export function createCoreUxDiplomacySuite(): TestSuite {
+                 alliedScene(size.w, size.h, allied, leader('gongsunzan'), t, size.insets),
+-                ...[{ kind: 'TRADE' as const, giveGold: 300, askFood: 600 }, { kind: 'ALLIANCE' as const }].flatMap((proposal) => [0, 99999].map((food) =>
++                ...[{ kind: 'ALLIANCE' as const }].flatMap((proposal) => [0, 99999].map((food) =>
+                     envoyScene(size.w, size.h, envoyView(world('gongsunzan', { proposal }), food)!, leader('gongsunzan'), { gold: 1234567, food }, t, size.insets))),
+diff --git a/tests/HardcodedZhKeys.test.ts b/tests/HardcodedZhKeys.test.ts
+index 01fa38260..e93b25be8 100644
+--- a/tests/HardcodedZhKeys.test.ts
++++ b/tests/HardcodedZhKeys.test.ts
+@@ -16,3 +16,2 @@ export function createHardcodedZhKeysSuite(): TestSuite {
+     const state = { currentTier: 3, officerExp: 312 } as unknown as OfficerState;
+-    const trade = { kind: 'TRADE', giveGold: 300, askFood: 600 } as const;
+     const alliance = { kind: 'ALLIANCE' } as const;
+@@ -24,6 +23,6 @@ export function createHardcodedZhKeysSuite(): TestSuite {
+             hallTimeLabelText(missing, { currentYear: 1, currentSeason: 1 }, false), formatJournalSeason('0184-01-01T00:00:00', tr),
+-            formatRivalProposal('shu', trade, tr), formatRivalProposal('lvbu', alliance, tr)];
++            formatRivalProposal('lvbu', alliance, tr)];
+         const plain = officerDisplayOf(state);
+         const want = ['官職', '郡守', plain.expLabel, '第 1 年 1 季 · 晝', '184年春',
+-            '蜀 商隊抵達：願以 300 黃金 換取 600 糧草。同意 / 拒絕？', '呂布軍 派遣使者求盟。接受 / 拒絕？'];
++            '呂布軍 派遣使者求盟。接受 / 拒絕？'];
+         got.forEach((line, i) => { if (line !== want[i]) throw new Error(`第 ${i} 句：「${line}」≠「${want[i]}」`); });
+@@ -34,3 +33,2 @@ export function createHardcodedZhKeysSuite(): TestSuite {
+         if (officer.rankName !== 'ui.officer.tier_3.title()' || !officer.expLabel.startsWith('ui.officer.exp_line(312|')) throw new Error(officer.rankName + officer.expLabel);
+-        if (formatRivalProposalBody('shu', trade, keyed) !== 'ui.rival.proposal.trade(蜀|300|600)') throw new Error('商隊沒走鍵');
+         if (formatJournalSeason('0184-01-01T00:00:00', keyed) !== 'ui.journal.season_stamp(184|battle.env.season.1())') throw new Error('年季沒走鍵');
+diff --git a/tests/LanguageAndCaravan.test.ts b/tests/LanguageAndCaravan.test.ts
+index db8665379..424532a79 100644
+--- a/tests/LanguageAndCaravan.test.ts
++++ b/tests/LanguageAndCaravan.test.ts
+@@ -3,4 +3,2 @@ import { TestSuite, assert } from './TestRunner';
+ import { LOCALE_CHOICES, LOCALE_KEY, loadLocalePref, saveLocalePref } from '../assets/scripts/core/systems/LocalePref';
+-import { PROPOSAL_REPLY_HINT } from '../assets/scripts/core/systems/RivalPlayerEvents';
+-import { formatRivalProposal } from '../assets/scripts/core/systems/RivalProposals';
+ import { rivalProposalCard } from '../assets/scripts/ui/core/RivalProposalCardModel';
+@@ -49,7 +47,6 @@ export function createLanguageAndCaravanSuite(): TestSuite {
+ 
+-    suite.test('商隊提議小卡：前往／稍後兩顆鈕，內文不再叫玩家自己找外交畫面', () => {
+-        const proposal = { kind: 'TRADE', giveGold: 300, askFood: 600 } as const;
+-        const notice = `${formatRivalProposal('shu', proposal)}${PROPOSAL_REPLY_HINT}`;
+-        const card = rivalProposalCard({ nationId: 'shu', proposal }, (_k, zh, ...args) => args.reduce((out, arg, i) => out.split(`{${i}}`).join(arg), zh));
+-        assert.equals('蜀 商隊抵達：願以 300 黃金 換取 600 糧草。', card.line);
++    suite.test('使者求盟小卡：標題仍是使者求盟，前往／稍後兩顆鈕', () => {
++        const proposal = { kind: 'ALLIANCE' } as const;
++        const card = rivalProposalCard({ nationId: 'shu', proposal }, (_k, zh, ...args) => args.reduce((out, arg, i) => out.split('{' + i + '}').join(arg), zh));
++        assert.equals('使者求盟', card.heading);
+         assert.equals('liu-bei', card.generalId);
+diff --git a/tests/RivalCaravanRhythm.test.ts b/tests/RivalCaravanRhythm.test.ts
+new file mode 100644
+index 000000000..11d3acdb3
+--- /dev/null
++++ b/tests/RivalCaravanRhythm.test.ts
+@@ -0,0 +1,53 @@
++import { TestSuite, assert } from './TestRunner';
++import { createRivalWorld, type NationState, type RivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { resolveRivalPlayerEvents } from '../assets/scripts/core/systems/RivalPlayerEvents';
++import { respondToRivalProposal } from '../assets/scripts/core/systems/RivalProposals';
++
++/** 舊版（HEAD 27805ccf5，含商隊）同一流程跑出的求盟季別基準：每季有提議就立刻回覆，求盟婉拒、交易拒絕（邦交固定回 40） */
++const ALLIANCE_BASELINE = '1:shu:ALLIANCE,5:shu:ALLIANCE,10:shu:ALLIANCE,20:shu:ALLIANCE,31:shu:ALLIANCE';
++
++/** 固定亂數（LCG）：同一種子每次跑出相同序列 */
++function lcg(seed: number): () => number {
++    let s = seed;
++    return () => {
++        s = (s * 1103515245 + 12345) % 2147483648;
++        return s / 2147483648;
++    };
++}
++
++/** 跨季帶著同一個 world 跑 40 季（不每季重建，冷卻會留下）；諸侯一半貪婪一半中性；每季有提議就立刻回覆 */
++export function rhythmLog(): string[] {
++    const random = lcg(20260101);
++    const base = createRivalWorld();
++    const axes = (greed: number, honor: number) => ({ aggression: 50, ambition: 50, greed, honor, cunning: 50, charm: 50, caution: 50 });
++    const personalities: Record<string, unknown> = {};
++    base.nations.forEach((n, i) => { personalities[n.id] = { rulerName: n.id, axes: i % 2 === 0 ? axes(90, 40) : axes(50, 50) }; });
++    let world: RivalWorld = { nations: base.nations.map((n) => ({ ...n, relation: 40, allied: false, atWar: false })) };
++    const log: string[] = [];
++    for (let season = 1; season <= 40; season++) {
++        world = { nations: world.nations.map((n, i) => ({ ...n, resources: { ...n.resources, gold: (season + i) % 3 === 0 ? 5000 : 0 } as NationState['resources'] })) };
++        const result = resolveRivalPlayerEvents(world, season, { troops: 1000, food: 700 }, random, personalities as never);
++        world = result.world;
++        for (const n of result.world.nations) {
++            if (!n.proposal) continue;
++            log.push(`${season}:${n.id}:${n.proposal.kind}`);
++            const answered = respondToRivalProposal(world, n.id, false, 700, season);
++            world = { nations: answered.world.nations.map((m) => (m.id === n.id ? { ...m, relation: 40 } : m)) };
++        }
++    }
++    return log;
++}
++
++export function createRivalCaravanRhythmSuite(): TestSuite {
++    const suite = new TestSuite('RivalCaravanRhythm（商隊已砍，求盟節奏不變）');
++
++    suite.test('固定亂數下新版不產生商隊（TRADE）提議', () => {
++        assert.equals('', rhythmLog().filter((l) => l.endsWith(':TRADE')).join(','));
++    });
++
++    suite.test('固定亂數、跨季回覆流程下求盟（ALLIANCE）的季別與舊版基準完全相同', () => {
++        assert.equals(ALLIANCE_BASELINE, rhythmLog().filter((l) => l.endsWith(':ALLIANCE')).join(','));
++    });
++
++    return suite;
++}
+diff --git a/tests/RivalPlayerEvents.test.ts b/tests/RivalPlayerEvents.test.ts
+index 4fc1b5891..65f54f0b3 100644
+--- a/tests/RivalPlayerEvents.test.ts
++++ b/tests/RivalPlayerEvents.test.ts
+@@ -87,3 +87,3 @@ export function createRivalPlayerEventsSuite(): TestSuite {
+         const neutral = { shu: { rulerName: '劉備', axes: axes(50, 50) } } as unknown as Parameters<typeof resolveRivalPlayerEvents>[4];
+-        assert.equals('TRADE', nation(resolveRivalPlayerEvents(world, 1, rich, () => 0, greedy).world, 'shu').proposal?.kind);
++        assert.equals(undefined, nation(resolveRivalPlayerEvents(world, 1, rich, () => 0, greedy).world, 'shu').proposal);
+         assert.equals('ALLIANCE', nation(resolveRivalPlayerEvents(world, 1, rich, () => 0, neutral).world, 'shu').proposal?.kind);
+@@ -104,3 +104,3 @@ export function createRivalPlayerEventsSuite(): TestSuite {
+ 
+-    suite.test('只提議交易但玩家糧草不足（未達 600）時不產生提議；糧草足夠才提交易', () => {
++    suite.test('只提議交易時：糧草足夠（達 600）該季也不出提議（商隊已砍）', () => {
+         const base = createRivalWorld();
+@@ -108,3 +108,3 @@ export function createRivalPlayerEventsSuite(): TestSuite {
+         assert.equals(undefined, nation(resolveRivalPlayerEvents(world, 1, { troops: 1000, food: 500 }, () => 0).world, 'shu').proposal);
+-        assert.equals('TRADE', nation(resolveRivalPlayerEvents(world, 1, { troops: 1000, food: 600 }, () => 0).world, 'shu').proposal?.kind);
++        assert.equals(undefined, nation(resolveRivalPlayerEvents(world, 1, { troops: 1000, food: 600 }, () => 0).world, 'shu').proposal);
+     });
+diff --git a/tests/RivalProposals.test.ts b/tests/RivalProposals.test.ts
+index fc49b3d3a..e9a19f88d 100644
+--- a/tests/RivalProposals.test.ts
++++ b/tests/RivalProposals.test.ts
+@@ -6,4 +6,2 @@ import { RivalDiplomacyController } from '../assets/scripts/ui/core/RivalDiploma
+ 
+-const TRADE = { kind: 'TRADE' as const, giveGold: 300, askFood: 600 };
+-
+ /** 除了指定國家，其他國家都不符合提議條件（邦交 0、沒有黃金） */
+@@ -37,3 +35,3 @@ export function createRivalProposalsSuite(): TestSuite {
+ 
+-    suite.test('他國金多且玩家糧少時商隊提議；玩家糧不夠交易就不提', () => {
++    suite.test('商隊已砍：他國金多、玩家糧足也不提交易', () => {
+         const base = worldWith('wu', {});
+@@ -41,9 +39,7 @@ export function createRivalProposalsSuite(): TestSuite {
+         const result = resolveRivalPlayerEvents(world, 1, { troops: 1000, food: 1000 }, () => 0.99);
+-        assert.equals('TRADE', nation(result.world, 'wu').proposal?.kind);
+-        assert.equals('吳 商隊抵達：願以 300 黃金 換取 600 糧草。同意 / 拒絕？（請到外交畫面回覆）', result.notices.join());
+-        const poor = resolveRivalPlayerEvents(world, 1, { troops: 1000, food: 100 }, () => 0.99);
+-        assert.isTrue(nation(poor.world, 'wu').proposal === undefined);
++        assert.isTrue(nation(result.world, 'wu').proposal === undefined);
++        assert.equals('', result.notices.join());
+     });
+ 
+-    suite.test('一季最多一件新提議，等待中與冷卻中不再提', () => {
++    suite.test('交易回合也佔一季名額但不出提議；冷卻中不再提', () => {
+         const base = worldWith('wu', {});
+@@ -55,4 +51,4 @@ export function createRivalProposalsSuite(): TestSuite {
+         const first = resolveRivalPlayerEvents(twoRich, 1, { troops: 1000, food: 1000 }, () => 0.99);
+-        assert.equals(1, first.world.nations.filter((n) => n.proposal).length);
+-        assert.equals(1, first.notices.length);
++        assert.equals(0, first.world.nations.filter((n) => n.proposal).length);
++        assert.equals(0, first.notices.length);
+         const blocked = {
+@@ -61,3 +57,3 @@ export function createRivalProposalsSuite(): TestSuite {
+         assert.equals(0, resolveRivalPlayerEvents(blocked, 4, { troops: 1000, food: 1000 }, () => 0.99).notices.length);
+-        assert.equals(1, resolveRivalPlayerEvents(blocked, 5, { troops: 1000, food: 1000 }, () => 0.99).notices.length);
++        assert.equals(0, resolveRivalPlayerEvents(blocked, 5, { troops: 1000, food: 1000 }, () => 0.99).notices.length);
+     });
+@@ -87,24 +83,2 @@ export function createRivalProposalsSuite(): TestSuite {
+ 
+-    suite.test('同意商隊：交換資源、邦交 +5；糧草不足時失敗且提議保留', () => {
+-        const base = worldWith('wu', {});
+-        const world = worldWith('wu', { relation: 10, proposal: TRADE, resources: richResources(base, 'wu') });
+-        const foodBefore = nation(world, 'wu').resources?.food ?? 0;
+-        const result = respondToRivalProposal(world, 'wu', true, 700, 1);
+-        assert.equals(600, result.foodSpent);
+-        assert.equals(300, result.goldGained);
+-        assert.equals(15, nation(result.world, 'wu').relation);
+-        assert.equals(4700, nation(result.world, 'wu').resources?.gold);
+-        assert.equals(foodBefore + 600, nation(result.world, 'wu').resources?.food);
+-        const short = respondToRivalProposal(world, 'wu', true, 100, 1);
+-        assert.isFalse(short.ok);
+-        assert.equals('TRADE', nation(short.world, 'wu').proposal?.kind);
+-    });
+-
+-    suite.test('拒絕商隊：邦交 -5，資源不動', () => {
+-        const result = respondToRivalProposal(worldWith('wu', { relation: 10, proposal: TRADE }), 'wu', false, 700, 1);
+-        assert.equals(5, nation(result.world, 'wu').relation);
+-        assert.equals(0, result.foodSpent);
+-        assert.equals(0, result.goldGained);
+-    });
+-
+     suite.test('沒有提議時回覆失敗', () => {
+@@ -114,8 +88,8 @@ export function createRivalProposalsSuite(): TestSuite {
+     suite.test('提議與冷卻可存讀檔，壞資料被丟棄', () => {
+-        const world = worldWith('wu', { proposal: TRADE, proposalBlockedUntil: 9 });
++        const world = worldWith('wu', { proposal: { kind: 'ALLIANCE' }, proposalBlockedUntil: 9 });
+         const loaded = normalizeRivalWorld(JSON.parse(JSON.stringify(world)));
+-        assert.equals(600, (nation(loaded, 'wu').proposal as typeof TRADE).askFood);
++        assert.equals('ALLIANCE', nation(loaded, 'wu').proposal?.kind);
+         assert.equals(9, nation(loaded, 'wu').proposalBlockedUntil);
+         const broken = JSON.parse(JSON.stringify(world));
+-        broken.nations.find((n: NationState) => n.id === 'wu').proposal = { kind: 'TRADE', giveGold: 'x' };
++        broken.nations.find((n: NationState) => n.id === 'wu').proposal = { kind: 'BOGUS' };
+         assert.isTrue(nation(normalizeRivalWorld(broken), 'wu').proposal === undefined);
+@@ -123,2 +97,10 @@ export function createRivalProposalsSuite(): TestSuite {
+ 
++    suite.test('舊存檔的未回覆商隊提議讀檔後丟掉：無待回覆、無紅點', () => {
++        const old = JSON.parse(JSON.stringify(worldWith('wu', { relation: 10 })));
++        old.nations.find((n: NationState) => n.id === 'wu').proposal = { kind: 'TRADE', giveGold: 300, askFood: 600 };
++        const loaded = normalizeRivalWorld(old);
++        assert.isTrue(nation(loaded, 'wu').proposal === undefined);
++        assert.isTrue(pendingRivalProposal(loaded) === null);
++    });
++
+     suite.test('沒有外交台詞的君主省略台詞段', () => {
+@@ -128,3 +110,3 @@ export function createRivalProposalsSuite(): TestSuite {
+     suite.test('外交畫面：有提議才顯示按鈕，回覆後收起', async () => {
+-        let world = worldWith('wu', { relation: 10, proposal: TRADE });
++        let world = worldWith('wu', { relation: 10, proposal: { kind: 'ALLIANCE' } });
+         const controller = new RivalDiplomacyController({
+@@ -145,4 +127,4 @@ export function createRivalProposalsSuite(): TestSuite {
+         assert.isTrue(before.actives.proposalGroup);
+-        assert.equals('同意', before.texts.btnProposalAcceptLabel);
+-        assert.isTrue(before.texts.proposalLabel.startsWith('吳 商隊抵達'));
++        assert.equals('接受', before.texts.btnProposalAcceptLabel);
++        assert.isTrue(before.texts.proposalLabel.startsWith('吳 派遣使者求盟'));
+         await controller.respondProposal(false);
+@@ -150,3 +132,3 @@ export function createRivalProposalsSuite(): TestSuite {
+         assert.isFalse(after.actives.proposalGroup);
+-        assert.equals('已拒絕 吳 的商隊', after.texts.resultLabel);
++        assert.equals('已婉拒 吳 的求盟', after.texts.resultLabel);
+     });
