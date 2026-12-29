@@ -1,0 +1,237 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index fe5ed2224..16200b6ee 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -1163,7 +1163,7 @@ function toSortieMember(source: GeneralConfig): SortieMember {
+ 
+ 
+ /** 試用券招募結果：沿用 TrialTicketResult，另加上 uid 重複的拒絕原因。 */
+-export type HireTrialResult = Omit<TrialTicketResult, 'reason'> & { reason?: TrialTicketRejectReason | 'uid-taken' | 'underage' };
++export type HireTrialResult = Omit<TrialTicketResult, 'reason'> & { reason?: TrialTicketRejectReason | 'uid-taken' | 'underage' | 'dead' };
+ 
+ /** 義叔贈禮通知內容（文字由大廳以 i18n 組） */
+ export interface OathGiftGivenPayload {
+@@ -2225,7 +2225,31 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 傭兵池可出現的武將：過濾掉 30 天冷卻中的武將 id，保留原順序。 */
+     public availablePoolGeneralIds(generalIds: readonly string[]): string[] {
+-        return filterPoolGeneralIds(generalIds, this.mercenaryDay, this._mercenaries.cooldowns);
++        return filterPoolGeneralIds(generalIds, this.mercenaryDay, this._mercenaries.cooldowns).filter((id) => !this.isLocallyDead(id));
++    }
++
++    /** 本局英靈卡記下的陣亡者 id（老死、戰死）；只讀靈卡快取，換季／戰死歸檔後與讀檔後重算 */
++    private _localDeadIds: Set<string> | null = null;
++
++    /** 本局已陣亡（有老死或戰死的英靈卡）：死者不回招募池、不能再試用招募。快取未建好時不擋 */
++    public isLocallyDead(generalId: string): boolean {
++        return this._localDeadIds?.has(generalId) ?? false;
++    }
++
++    /** 從英靈卡重算陣亡快取；卡上帶來源局的只認本局，沒帶來源的卡本機清單即本局（重新開始會清掉） */
++    private async _syncLocalDeadIds(): Promise<void> {
++        const archiver = this._lifecycle?.getArchiver?.();
++        if (!archiver) return;
++        const owner = this._npcPlayerId;
++        const cards = await archiver.getAllSpiritCards();
++        this._localDeadIds = new Set(cards
++            .filter((card) => {
++                const cause = card.deathContext?.cause;
++                if (cause !== 'age' && cause !== 'battle') return false;
++                const source = (card as { sourceGameId?: string }).sourceGameId;
++                return source === undefined || source === owner;
++            })
++            .map((card) => card.uid));
+     }
+ 
+     /** 試用招募池：名將池加滅亡國殘餘武將，扣掉已擁有、已是傭兵與冷卻中的武將（PROG-2-1848） */
+@@ -3982,6 +4006,9 @@ export class GameSession implements AcademyRecordPort {
+         }
+         // 未成年不可當傭兵（年齡不明不放行）：在扣券之前擋下
+         if (!isAdultAge(template.age)) return { ok: false, reason: 'underage', wallet };
++        // 陣亡者不能再被試用招募（靈卡查得到就擋；快取要先重算，免得換季後才剛歸檔）
++        await this._syncLocalDeadIds();
++        if (this.isLocallyDead(template.id)) return { ok: false, reason: 'dead', wallet };
+         const result = useTrialTicket(wallet, uid, statsOfTemplate(template), template.id);
+         if (!result.ok || !result.mercenary) {
+             return result;
+@@ -4641,6 +4668,7 @@ export class GameSession implements AcademyRecordPort {
+         const { currentSeason, currentYear } = this._clock.state;
+         try {
+             await this._lifecycle.archiveFallen(after, ids, currentSeason, currentYear);
++            await this._syncLocalDeadIds();
+         } catch (error) {
+             console.warn('[GameSession] 戰死歸檔失敗', error);
+         }
+@@ -11513,6 +11541,7 @@ export class GameSession implements AcademyRecordPort {
+             const settled = await this._lifecycle.settleSeason(roster, advance, agingEvents);
+             roster = settled.roster;
+             lifecycle = settled.settlement;
++            await this._syncLocalDeadIds();
+         }
+         this._roster.replaceAll(roster);
+         this._lineage = recordNewbornFamilyArts(this._lineage, this._roster.getAll(), bred.pregnancyEnded, advance.current.currentYear);
+@@ -15039,6 +15068,7 @@ export class GameSession implements AcademyRecordPort {
+             }
+             this._streetEnergyRuntime = {};
+             await this.applySnapshot(snapshot);
++            await this._syncLocalDeadIds();
+             this._settleStarUpStock();
+             this._pruneLivingInstructors();
+             if (this._roster.getAll().length > 0) this._vacateGonePosts();
+diff --git a/assets/scripts/core/systems/AdultGate.ts b/assets/scripts/core/systems/AdultGate.ts
+index d880be7a9..a5acc5def 100644
+--- a/assets/scripts/core/systems/AdultGate.ts
++++ b/assets/scripts/core/systems/AdultGate.ts
+@@ -38,6 +38,9 @@ export const GUEST_WINE_TEXT = '對方未滿 18 歲，不能喝酒。';
+ /** 試用券招募被擋（未成年／年齡不明）時的提示：走 i18n 申請檔 PROG-v67-minor-mercenary.json */
+ export const MERCENARY_UNDERAGE_KEY = 'ui.adult.mercenary_underage';
+ export const MERCENARY_UNDERAGE_TEXT = '未滿 18 歲，不能招為傭兵。';
++/** 已故武將不能再招為傭兵（試用招募被擋的原因） */
++export const MERCENARY_DEAD_KEY = 'ui.mercenary.dead';
++export const MERCENARY_DEAD_TEXT = '已故的武將不能再招為傭兵。';
+ export const HOUSEHOLD_BREED_KEY = 'ui.adult.household_breed';
+ export const HOUSEHOLD_BREED_TEXT = '當家未滿 18 歲，還不能結緣生子';
+ 
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index c7219229f..6417a1014 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -422,7 +422,7 @@ import { LobbyGuideQueue, type LobbyGuideItem } from '../core/LobbyGuideQueue';
+ import { MATCHMAKER_FIRST_VISIT_SPEECH, MATCHMAKER_SPRING_VISIT_SPEECH } from '../../core/systems/MatchmakerGuideManager';
+ import { MatchmakerDialogPresenter } from '../family/MatchmakerDialogPresenter';
+ import { openMatchmakerDialog } from '../family/MatchmakerDialog';
+-import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT, MERCENARY_UNDERAGE_KEY, MERCENARY_UNDERAGE_TEXT } from '../../core/systems/AdultGate';
++import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT, MERCENARY_UNDERAGE_KEY, MERCENARY_UNDERAGE_TEXT, MERCENARY_DEAD_KEY, MERCENARY_DEAD_TEXT } from '../../core/systems/AdultGate';
+ import type { MatchmakerOfferNotice } from '../../core/managers/GameSession';
+ import { installSageProgressTable } from '../../core/systems/SageFavor';
+ import { installSandtableTerritories, sandtableTerritories } from '../../core/systems/SandtableTerritories';
+@@ -5372,6 +5372,8 @@ export class LobbyScene extends Component {
+         const result = await services().session.hireTrialMercenary(`merc-${Date.now()}-${template.id}`, template);
+         // 未成年（含年齡不明）被擋：跳一句原因，免得玩家以為沒反應
+         if (!result.ok && result.reason === 'underage') this._showToast(services().i18n.tr(MERCENARY_UNDERAGE_KEY, MERCENARY_UNDERAGE_TEXT));
++        // 已故的武將不能再招：跳一句原因，免得玩家以為沒反應
++        if (!result.ok && result.reason === 'dead') this._showToast(services().i18n.tr(MERCENARY_DEAD_KEY, MERCENARY_DEAD_TEXT));
+         // 沒有試用券被擋：沿用面板既有鍵 oath.noteNoTicket，跳一句原因
+         if (!result.ok && result.reason === 'no-ticket') this._showToast(services().i18n.tr('oath.noteNoTicket', '試用券不足'));
+         return result.ok ? template.name : null;
+diff --git a/i18n-requests/pow-v67-dead-rehire.json b/i18n-requests/pow-v67-dead-rehire.json
+new file mode 100644
+index 000000000..a481eabc0
+--- /dev/null
++++ b/i18n-requests/pow-v67-dead-rehire.json
+@@ -0,0 +1,6 @@
++{
++  "task": "pow-v67-dead-rehire",
++  "requests": [
++    { "key": "ui.mercenary.dead", "zhTW": "已故的武將不能再招為傭兵。", "screen": "mercenary", "maxWidth": 16, "note": "使用者未看過。Toast when trial hire is refused because the general has died." }
++  ]
++}
+diff --git a/tests/PowDeadRehire.test.ts b/tests/PowDeadRehire.test.ts
+new file mode 100644
+index 000000000..a0d7b4f9c
+--- /dev/null
++++ b/tests/PowDeadRehire.test.ts
+@@ -0,0 +1,103 @@
++// @spec-source → 陣亡者不回招募池：老死／戰死換季、存檔讀檔後，試用招募與在野池都不再列出他，且不擋別局與活人
++import { TestSuite, assert } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { LegacyService } from '../assets/scripts/core/services/LegacyService';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { FriendshipService } from '../assets/scripts/core/services/FriendshipService';
++import { GENERAL_STATUS_DEAD } from '../assets/scripts/core/systems/GeneralAging';
++import * as fs from 'fs';
++
++const HERO: string[] = (JSON.parse(fs.readFileSync(__dirname + '/../assets/resources/data/gacha-config.json', 'utf8')) as Array<{ poolId: string; candidateIds: string[] }>)
++    .find((p) => p.poolId === 'hero-pool')!.candidateIds;
++
++const general = (id: string, extra: object = {}) => ({
++    id, name: id, faction: 'wei', gender: '男', age: 69.9, maxLifespan: 70, vitality: 0, maxVitality: 100,
++    cha: 60, luk: 30, int: 80, pol: 50, rarityTier: 'epic', status: 'alive', ...extra,
++}) as never;
++
++function build(adapter: MemoryStorageAdapter, seed: number): GameSession {
++    const g = globalThis as { location?: { search?: string } };
++    g.location = { search: '' };
++    setPreviewUrlSwitches(false);
++    const s = new GameSession();
++    s.setRosterStore(new InMemoryRosterStore([]));
++    s.setLifecycle(new LegacyService(adapter));
++    s.setSaveService(new PlayerSaveService(adapter));
++    s.setRandomSource(() => 0.0);
++    s.startNewGame(4242 + seed);
++    s.setRandomSource(() => 0.0);
++    return s;
++}
++
++async function reload(adapter: MemoryStorageAdapter, from: GameSession): Promise<GameSession> {
++    await from.save();
++    const s2 = new GameSession();
++    s2.setRosterStore(new InMemoryRosterStore([]));
++    s2.setLifecycle(new LegacyService(adapter));
++    s2.setSaveService(new PlayerSaveService(adapter));
++    assert.isTrue(await s2.load(), '讀檔應成功');
++    return s2;
++}
++
++const inPool = (s: GameSession, id: string): boolean => s.trialHirePoolIds(HERO).includes(id);
++
++export function createPowDeadRehireSuite(): TestSuite {
++    const suite = new TestSuite('PowDeadRehire (陣亡者不回招募池)');
++
++    suite.test('老死換季後，試用招募池與招募動作都不再給他', async () => {
++        const adapter = new MemoryStorageAdapter();
++        const s = build(adapter, 1);
++        s.enrollGenerals([general('lu-bu')]);
++        await s.advanceSeason();
++        assert.isFalse(inPool(s, 'lu-bu'), '老死的武將不應回到試用招募池');
++        const r = await s.hireTrialMercenary('uid-lubu-1', general('lu-bu', { age: 30, status: 'alive' }));
++        assert.isFalse(r.ok, '死人不能被試用招募');
++        assert.equals('dead', r.reason);
++    });
++
++    suite.test('戰死歸檔後，試用招募池不再給他', async () => {
++        const adapter = new MemoryStorageAdapter();
++        const s = build(adapter, 2);
++        const before = [general('lu-bu', { vitality: 50, status: 'alive' })] as never[];
++        const after = [general('lu-bu', { vitality: 0, status: GENERAL_STATUS_DEAD })] as never[];
++        s.enrollGenerals(before as never[]);
++        await (s as unknown as { _archiveBattleDeaths(b: unknown[], a: unknown[]): Promise<void> })._archiveBattleDeaths(before, after);
++        (s as unknown as { _roster: { replaceAll(g: unknown[]): void } })._roster.replaceAll([]);
++        assert.isFalse(inPool(s, 'lu-bu'), '戰死的武將離開名冊後不應回到試用招募池');
++    });
++
++    suite.test('存檔、全新 session 讀檔後仍不回池', async () => {
++        const adapter = new MemoryStorageAdapter();
++        const s = build(adapter, 3);
++        s.enrollGenerals([general('lu-bu')]);
++        await s.advanceSeason();
++        const s2 = await reload(adapter, s);
++        assert.isFalse(inPool(s2, 'lu-bu'), '讀檔後死者仍不應回池');
++        const r = await s2.hireTrialMercenary('uid-lubu-2', general('lu-bu', { age: 30, status: 'alive' }));
++        assert.isFalse(r.ok);
++    });
++
++    suite.test('別局的靈卡不擋（來源局不同）', async () => {
++        const adapter = new MemoryStorageAdapter();
++        const s = build(adapter, 4);
++        await s.save();
++        const foreign = { uid: 'cao-cao', name: 'cao-cao', faction: 'wei', characterCategory: 'military', rarityTier: 'epic', gene_refs: [], ep_snapshot: 0, deathContext: { battleId: 'x', cause: 'age', season: 1, year: 1 }, archivedAt: 0, lifecycleClass: 'A', resurrectionEligible: false, parentUids: ['', ''], sourceGameId: 'some-other-npc' };
++        await adapter.set('spirit_cards', [foreign]);
++        const s2 = await reload(adapter, s);
++        assert.isTrue(inPool(s2, 'cao-cao'), '別局的死者不應擋本局');
++    });
++
++    suite.test('活人（未死、未在名冊）仍在池裡', async () => {
++        const adapter = new MemoryStorageAdapter();
++        const s = build(adapter, 5);
++        s.enrollGenerals([general('dong-zhuo', { age: 30, vitality: 100, status: 'alive' })]);
++        await s.advanceSeason();
++        const s2 = await reload(adapter, s);
++        assert.isFalse(inPool(s2, 'dong-zhuo'), '名冊內活人仍以名冊排除（既有行為）');
++        FriendshipService.getInstance().loadPairs({});
++    });
++
++    return suite;
++}

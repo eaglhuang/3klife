@@ -1,0 +1,128 @@
+diff --git a/assets/scripts/ui/core/AcademyFlowController.ts b/assets/scripts/ui/core/AcademyFlowController.ts
+index bff243542..40bef8ef3 100644
+--- a/assets/scripts/ui/core/AcademyFlowController.ts
++++ b/assets/scripts/ui/core/AcademyFlowController.ts
+@@ -504,6 +504,9 @@ async function presentRivalPage(
+     }
+ }
+ 
++/** 活教官臨時教官卡的 uid 前綴（GameSession.livingInstructorCards 產生） */
++const LIVING_INSTRUCTOR_UID_PREFIX = 'tutor-';
++
+ export class AcademyFlowController<H extends AcademyHostLike> {
+     private _enrollHost: H | null = null;
+     /** mount() 完成前不畫修業頁 */
+@@ -1236,7 +1239,8 @@ export class AcademyFlowController<H extends AcademyHostLike> {
+         // 專長課取武將最高屬性、稀有度取支援卡（PROG-2-11258）
+         const traits = { specialty: topTwoLegacyStats(card.generalSnapshot)[0], rarity: academyMentorRarityOf(card.support?.rarity) };
+         const def = legendaryMentorToYingchuan(legend);
+-        if (def) return { ...def, ...traits };
++        // 活教官還活著，名字不加「（先祖）」（extractLegendaryMentor 一律加後綴，這裡在呼叫端還原本名）
++        if (def) return { ...def, ...traits, ...(card.uid.startsWith(LIVING_INSTRUCTOR_UID_PREFIX) ? { name: card.name } : {}) };
+         const fallback = YINGCHUAN_MENTOR_CATALOG[index % YINGCHUAN_MENTOR_CATALOG.length];
+         return { generalId: legend.mentorId, name: card.name, category: fallback.category, signatureTactic: fallback.signatureTactic, initialBond: legend.initialAffinity, ...traits };
+     }
+diff --git a/tests/AcademyLivingMentorName.test.ts b/tests/AcademyLivingMentorName.test.ts
+new file mode 100644
+index 000000000..94771b8bc
+--- /dev/null
++++ b/tests/AcademyLivingMentorName.test.ts
+@@ -0,0 +1,98 @@
++// @spec-source → 活教官進學府：教官名不帶「（先祖）」，mentorId 與加成不變（?powFour=1）
++import { TestSuite, assert } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import type { MentorCard } from '../assets/scripts/core/models/MentorCard';
++import generals from '../assets/resources/data/generals.json';
++import { AcademyFlowController, type AcademyChildLike, type AcademyFlowDeps } from '../assets/scripts/ui/core/AcademyFlowController';
++import { standaloneAcademyRig } from './AcademyApiRig';
++import { isAcademyRecordActive, type AcademyRecordPort, type PersistedAcademyRecord } from '../assets/scripts/core/services/GameAcademySaveStore';
++import { GameClock } from '../assets/scripts/core/systems/GameClock';
++import { sessionClickers } from './AcademySessionClickers';
++import { yingchuanStateOf } from '../assets/scripts/core/systems/nurture/YingchuanAcademy';
++
++type Host = { location?: { search?: string } };
++async function flagged<T>(search: string, body: () => Promise<T>): Promise<T> {
++    const host = globalThis as Host, old = host.location;
++    host.location = { search };
++    setPreviewUrlSwitches(true);
++    try { return await body(); } finally { setPreviewUrlSwitches(false); host.location = old; }
++}
++
++async function livingCard(): Promise<MentorCard> {
++    return flagged('?powFour=1', async () => {
++        const session = new GameSession();
++        session.setRosterStore(new InMemoryRosterStore([]));
++        session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++        await session.startNewGameWithStarters(20261105, generals as unknown as GeneralConfig[]);
++        const adult = (generals as unknown as GeneralConfig[]).find((g) => (g.age ?? 0) >= 30 && !session.roster.some((r) => r.id === g.id))!;
++        await session.addGenerals([{ ...adult }]);
++        assert.isTrue(await session.makeLivingInstructor(adult.id));
++        return session.livingInstructorCards()[0];
++    });
++}
++
++class FakePort implements AcademyRecordPort {
++    record: PersistedAcademyRecord | null = null;
++    readonly gameTime = new GameClock().state;
++    getAcademyRecord(): PersistedAcademyRecord | null { return this.record; }
++    setAcademyRecord(record: PersistedAcademyRecord | null): void { this.record = record; }
++}
++interface FakeHost { node: { active: boolean }; last: unknown }
++
++/** 入學後回傳潁川教官名單（名、mentorId）與學生 int 訓練後數值 */
++async function enrollWith(mentors: MentorCard[]): Promise<{ names: string[]; ids: string[]; int: number }> {
++    const port = new FakePort();
++    const rig = standaloneAcademyRig(port);
++    const host = (): FakeHost => ({ node: { active: true }, last: null });
++    const enroll = host(), session = host();
++    let tokens = 3;
++    const child: AcademyChildLike = { id: 'c1', name: '少主', age: 16, fate: { choice: 'accept' }, str: 30, lea: 30, int: 30, pol: 30, cha: 30 };
++    const clickers: Record<string, () => void> = {};
++    const deps: AcademyFlowDeps<FakeHost> = {
++        mountEnrollHost: async (b) => { b.forEach((x) => { clickers[x.buttonId] = x.handler; }); return enroll; },
++        renderSession: () => { session.node.active = true; },
++        onSessionClosed: () => { session.node.active = false; },
++        tacticName: () => undefined,
++        apply: (h, view) => { h.last = view; },
++        bringToFront: (h) => { h.node.active = true; },
++        lookup: () => (key: string) => key,
++        toast: () => undefined,
++        roster: () => [child] as unknown as never,
++        nurtureBlockReasons: () => [],
++        loadMentorCards: async () => mentors,
++        lockedMentorIds: () => [],
++        tokensLeft: () => tokens,
++        consumeToken: () => { if (tokens <= 0) return false; tokens -= 1; return true; },
++        refundToken: () => { tokens += 1; },
++        clanUuid: () => 'clan-test',
++        clanPrestigeTier: () => 0,
++        admissionTurn: () => 0,
++        api: rig.api,
++        isActive: () => isAcademyRecordActive(port.record),
++    };
++    const ctrl = new AcademyFlowController<FakeHost>(deps);
++    await ctrl.mount();
++    Object.assign(clickers, sessionClickers(ctrl));
++    await ctrl.openEnroll();
++    assert.isTrue(await ctrl.enroll(), '入學成功');
++    const list = yingchuanStateOf(port.record!.committed).mentors;
++    await ctrl.act({ actionType: 'TRAIN', targetStat: 'int' } as never);
++    const after = port.record!.committed.stats as unknown as Record<string, number>;
++    return { names: list.map((m) => m.name), ids: list.map((m) => m.generalId), int: after.int };
++}
++
++export function createAcademyLivingMentorNameSuite(): TestSuite {
++    const suite = new TestSuite('AcademyLivingMentorName (活教官學府名)');
++    suite.test('活教官卡進學府：教官名是本名，不加「（先祖）」；mentorId 與訓練加成不變', async () => {
++        const card = await livingCard();
++        const r = await enrollWith([card]);
++        assert.equals(card.name, r.names[0]);
++        assert.equals(`MENTOR_ANCESTOR_${card.sourceGeneralId}`, r.ids[0]);
++        assert.equals(66, r.int);
++    });
++    return suite;
++}
