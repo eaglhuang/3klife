@@ -1,0 +1,35 @@
+diff --git a/assets/resources/ui-spec/layouts/shop-main-main.json b/assets/resources/ui-spec/layouts/shop-main-main.json
+index 8a1ba5844..d1b01cda2 100644
+--- a/assets/resources/ui-spec/layouts/shop-main-main.json
++++ b/assets/resources/ui-spec/layouts/shop-main-main.json
+@@ -157,6 +157,7 @@
+           "right": 40,
+           "bottom": 40
+         },
++        "skinSlot": "shop.content.carrier",
+         "$ref": "fragments/layouts/parchment-panel",
+         "children": [
+           {
+diff --git a/tests/ShopMainController.test.ts b/tests/ShopMainController.test.ts
+index 72bdc1c98..14be5368b 100644
+--- a/tests/ShopMainController.test.ts
++++ b/tests/ShopMainController.test.ts
+@@ -142,5 +142,18 @@ export function createShopMainControllerSuite(): TestSuite {
+         }
+     });
+ 
++
++    suite.test('直屏外的橫屏商城：MainContainer 掛羊皮紙面板底槽位（shop.content.carrier），槽位在皮膚裡是純色矩形', () => {
++        const layout = JSON.parse(fs.readFileSync(path.join(UI_SPEC, 'layouts/shop-main-main.json'), 'utf8')) as { root: SpecNode & { name?: string; skinSlot?: string } };
++        const walkNamed = (n: any, name: string): any => {
++            if (n.name === name) return n;
++            for (const c of n.children ?? []) { const hit = walkNamed(c, name); if (hit) return hit; }
++            return undefined;
++        };
++        const container = walkNamed(layout.root, 'MainContainer');
++        assert.equals('shop.content.carrier', container?.skinSlot ?? '');
++        const skin = JSON.parse(fs.readFileSync(path.join(UI_SPEC, 'skins/shop-main-default.json'), 'utf8')) as { slots: Record<string, { kind?: string }> };
++        assert.equals('color-rect', skin.slots['shop.content.carrier']?.kind ?? '');
++    });
+     return suite;
+ }
