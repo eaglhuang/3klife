@@ -1,0 +1,102 @@
+diff --git a/assets/resources/data/last-lord-envoy.provisional.json b/assets/resources/data/last-lord-envoy.provisional.json
+new file mode 100644
+index 0000000000..59f268e2ca
+--- /dev/null
++++ b/assets/resources/data/last-lord-envoy.provisional.json
+@@ -0,0 +1,6 @@
++{
++  "schema": "last-lord-envoy.v1",
++  "provisional": true,
++  "_comment": "只剩一家諸侯時，該家當季派使者向玩家求結盟（用既有的使者與拒絕冷卻）。預設關；冷卻沿用 PROPOSAL_TUNING.cooldownSeasons（4 季）。數值暫定。",
++  "enabled": false
++}
+diff --git a/assets/scripts/core/systems/RivalPlayerEvents.ts b/assets/scripts/core/systems/RivalPlayerEvents.ts
+index 246b06b7d3..89ffd1ee38 100644
+--- a/assets/scripts/core/systems/RivalPlayerEvents.ts
++++ b/assets/scripts/core/systems/RivalPlayerEvents.ts
+@@ -14,6 +14,18 @@ import { nationDef, type NationState, type RivalProposal, type RivalWorld } from
+ import { PROPOSAL_TUNING, formatRivalProposal } from './RivalProposals';
+ import { formatNationFallen, formatNationBetrayal, formatRaid } from './RivalRulerLines';
+ import type { LordAxis, LordPersonality } from './WorldStageTypes';
++import lastLordData from '../../../resources/data/last-lord-envoy.provisional.json';
++
++/** 只剩一家諸侯時求結盟（資料檔，預設關）；測試可直接改 enabled */
++export const LAST_LORD_ENVOY = { enabled: (lastLordData as { enabled?: boolean }).enabled === true };
++
++/** 只剩一家活著、沒和玩家結盟、沒在打仗：這家當季派使者求結盟 */
++export function lastLordEnvoyDue(world: RivalWorld, nationId: string): boolean {
++    if (!LAST_LORD_ENVOY.enabled) return false;
++    const alive = world.nations.filter((n) => !n.fallen && n.territories > 0);
++    const only = alive.length === 1 ? alive[0] : undefined;
++    return only !== undefined && only.id === nationId && !only.allied && !only.atWar;
++}
+ 
+ /** 提議通知的結尾；大廳認這個結尾改開有按鈕的小卡 */
+ export const PROPOSAL_REPLY_HINT = '（請到外交畫面回覆）';
+@@ -104,7 +116,7 @@ export function resolveRivalPlayerEvents(
+         }
+         const current = nation.allied && nation.proposal?.kind === 'ALLIANCE' ? withoutProposal(nation) : nation;
+         if (proposed || current.proposal || season < (current.proposalBlockedUntil ?? 0)) return current;
+-        const proposal = proposalFrom(intents.map((intent) => intent.kind), player, personalities?.[nation.id]?.axes);
++        const proposal: RivalProposal | null = lastLordEnvoyDue(world, nation.id) ? { kind: 'ALLIANCE' } : proposalFrom(intents.map((intent) => intent.kind), player, personalities?.[nation.id]?.axes);
+         if (!proposal) return current;
+         proposed = true;
+         notices.push(`${formatRivalProposal(current.id, proposal)}${PROPOSAL_REPLY_HINT}`);
+diff --git a/tests/LastLordEnvoy.test.ts b/tests/LastLordEnvoy.test.ts
+new file mode 100644
+index 0000000000..1e8ee28b70
+--- /dev/null
++++ b/tests/LastLordEnvoy.test.ts
+@@ -0,0 +1,52 @@
++import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { lastLordEnvoyDue, resolveRivalPlayerEvents, LAST_LORD_ENVOY } from '../assets/scripts/core/systems/RivalPlayerEvents';
++import { respondToRivalProposal } from '../assets/scripts/core/systems/RivalProposals';
++import { assert, TestSuite } from './TestRunner';
++
++const lone = (base = createRivalWorld()) => {
++    const keep = base.nations[0].id;
++    return { ...base, nations: base.nations.map((n) => (n.id === keep ? { ...n, allied: false, atWar: false, territories: Math.max(1, n.territories), proposal: undefined } : { ...n, fallen: true, territories: 0, proposal: undefined })) };
++};
++const player = { troops: 1000, food: 0 };
++const rnd = () => 0.5;
++
++export function createLastLordEnvoySuite(): TestSuite {
++    const suite = new TestSuite('LastLordEnvoy');
++    const withFlag = <T>(on: boolean, run: () => T): T => { const old = LAST_LORD_ENVOY.enabled; LAST_LORD_ENVOY.enabled = on; try { return run(); } finally { LAST_LORD_ENVOY.enabled = old; } };
++
++    suite.test('預設關：只剩一家也不派使者（不改現況）', () => {
++        withFlag(false, () => {
++            const world = lone();
++            assert.isTrue(!lastLordEnvoyDue(world, world.nations[0].id));
++        });
++    });
++
++    suite.test('開著：只剩一家派一次使者；同季重跑不重複；存讀不重複', () => {
++        withFlag(true, () => {
++            const world = lone();
++            const id = world.nations[0].id;
++            assert.isTrue(lastLordEnvoyDue(world, id));
++            const once = resolveRivalPlayerEvents(world, 10, player, rnd).world;
++            const first = once.nations.find((n) => n.id === id)!.proposal;
++            assert.equals('ALLIANCE', first?.kind);
++            const again = resolveRivalPlayerEvents(JSON.parse(JSON.stringify(once)), 10, player, rnd).world;
++            assert.equals(1, again.nations.filter((n) => n.proposal).length);
++        });
++    });
++
++    suite.test('拒絕後冷卻沿用既有 4 季，之後再來', () => {
++        withFlag(true, () => {
++            const id = lone().nations[0].id;
++            const pending = resolveRivalPlayerEvents(lone(), 10, player, rnd).world;
++            const answered = respondToRivalProposal(pending, id, false, 0, 10);
++            assert.isTrue(answered.ok);
++            const blocked = resolveRivalPlayerEvents(answered.world, 11, player, rnd).world;
++            assert.isTrue(!blocked.nations.find((n) => n.id === id)!.proposal, '冷卻中不再來');
++            const back = resolveRivalPlayerEvents(answered.world, 14, player, rnd).world;
++            assert.equals('ALLIANCE', back.nations.find((n) => n.id === id)!.proposal?.kind);
++        });
++    });
++
++    return suite;
++}
++

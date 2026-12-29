@@ -1,0 +1,58 @@
+diff --git a/assets/resources/data/rival-growth.provisional.json b/assets/resources/data/rival-growth.provisional.json
+index ef6997a553..af8b00093d 100644
+--- a/assets/resources/data/rival-growth.provisional.json
++++ b/assets/resources/data/rival-growth.provisional.json
+@@ -6,6 +6,7 @@
+   "tendency": {
+     "candidates": [],
+     "drawEachGame": false,
++    "weights": { "wei": 40, "yuan": 20, "wu": 15, "shu": 10 },
+     "strength": "",
+     "pick": "seed",
+     "startSeason": 8,
+diff --git a/assets/scripts/core/systems/RivalGrowth.ts b/assets/scripts/core/systems/RivalGrowth.ts
+index df63c31377..5f997f39b8 100644
+--- a/assets/scripts/core/systems/RivalGrowth.ts
++++ b/assets/scripts/core/systems/RivalGrowth.ts
+@@ -33,6 +33,8 @@ export interface TendencyTuning {
+     readonly capRatio: number;
+     /** 候選空白時，每局從全部諸侯裡依家族代號抽一家 */
+     readonly drawEachGame?: boolean;
++    /** 每局抽的權重（諸侯 id → 權重；沒列或 0 ＝不抽）；空白＝所有諸侯平均 */
++    readonly weights?: Readonly<Record<string, number>>;
+     /** strengths 裡的一檔；空白＝照 tendency 本身的值 */
+     readonly strength?: string;
+ }
+@@ -67,6 +69,14 @@ export function tendencyOf(tuning: RivalGrowthTuning = RIVAL_GROWTH_TUNING): Ten
+ 
+ /** 照資料挑一家；他滅了就換名單上的下一家。名單空白回 undefined */
+ export function hegemonCandidate(state: WorldState, saveKey: string, tuning: TendencyTuning = tendencyOf()): string | undefined {
++    if (tuning.candidates.length === 0 && tuning.drawEachGame && tuning.weights) {
++        const pool = Object.entries(tuning.weights).filter(([id, w]) => w > 0 && state.lords[id] && !state.lords[id].fallen);
++        const total = pool.reduce((sum, [, w]) => sum + w, 0);
++        if (total <= 0) return undefined;
++        let at = lordHash(saveKey) % total;
++        for (const [id, w] of pool) { if (at < w) return id; at -= w; }
++        return undefined;
++    }
+     const candidates = tuning.candidates.length === 0 && tuning.drawEachGame ? Object.keys(state.lords).sort() : tuning.candidates;
+     const n = candidates.length;
+     if (n === 0) return undefined;
+diff --git a/tests/AntiHegemon.test.ts b/tests/AntiHegemon.test.ts
+index a4db812b2e..67d1da8c0a 100644
+--- a/tests/AntiHegemon.test.ts
++++ b/tests/AntiHegemon.test.ts
+@@ -61,6 +61,13 @@ export function createAntiHegemonSuite(): TestSuite {
+         const picked = new Set(['a', 'b', 'c', 'd', 'e', 'f'].map((k) => hegemonCandidate(state, k, draw)));
+         assert.isTrue(picked.size > 1 && !picked.has(undefined));
+         assert.isTrue(hegemonCandidate(state, 'a') === undefined);
++        const weighted = { ...RIVAL_GROWTH_TUNING.tendency, drawEachGame: true, weights: { wei: 40, wu: 0, shu: 0, yuan: 0 } };
++        const weightedState = { lords: { wei: { id: 'wei' }, wu: { id: 'wu' } } } as unknown as Parameters<typeof hegemonCandidate>[0];
++        assert.equals('wei', hegemonCandidate(weightedState, 'x', weighted));
++        const fourState = { lords: { wei: { id: 'wei' }, yuan: { id: 'yuan' }, wu: { id: 'wu' }, shu: { id: 'shu' } } } as unknown as Parameters<typeof hegemonCandidate>[0];
++        const tally: Record<string, number> = {};
++        for (let i = 0; i < 400; i++) { const id = hegemonCandidate(fourState, `save-${i}`, { ...draw, weights: { wei: 40, yuan: 20, wu: 15, shu: 10 } }) ?? '-'; tally[id] = (tally[id] ?? 0) + 1; }
++        assert.isTrue((tally.wei ?? 0) > (tally.yuan ?? 0) && (tally.yuan ?? 0) > (tally.wu ?? 0) && (tally.wu ?? 0) > (tally.shu ?? 0));
+         const of = (strength: string) => tendencyOf({ ...RIVAL_GROWTH_TUNING, tendency: { ...RIVAL_GROWTH_TUNING.tendency, strength } });
+         assert.equals(RIVAL_GROWTH_TUNING.tendency.troopsPerCity, of('').troopsPerCity);
+         assert.equals(RIVAL_GROWTH_TUNING.tendency.troopsPerCity, of('medium').troopsPerCity);

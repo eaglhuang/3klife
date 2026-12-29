@@ -1,0 +1,133 @@
+diff --git a/assets/resources/data/stat-merge.provisional.json b/assets/resources/data/stat-merge.provisional.json
+new file mode 100644
+index 0000000000..09bcabb2ef
+--- /dev/null
++++ b/assets/resources/data/stat-merge.provisional.json
+@@ -0,0 +1,18 @@
++{
++  "schema": "stat-merge.v1",
++  "provisional": true,
++  "_comment": "?statMerge=1 的學府換算除數（各項自己的）。目標：結業生戰場平均略低於歷史武將平均（歷史 56/70/60/64/72 × 0.9）。力的培育值本身已高於目標，學府不再往上拉（除數 40 ＝ 幾乎不加）。數值暫定。 parentGradeBonus：遺傳時父母（結業生）最近一次評等的加成，每項都加，上限 120。數值暫定。",
++  "academyDivisor": {
++    "str": 40,
++    "int": 8.96,
++    "lea": 11.03,
++    "pol": 7.73,
++    "cha": 3.17
++  },
++  "parentGradeBonus": {
++    "S": 8,
++    "A": 5,
++    "B": 3,
++    "C": 1
++  }
++}
+diff --git a/assets/scripts/core/systems/StatLayers.ts b/assets/scripts/core/systems/StatLayers.ts
+index b592b04804..8ea874e3d5 100644
+--- a/assets/scripts/core/systems/StatLayers.ts
++++ b/assets/scripts/core/systems/StatLayers.ts
+@@ -18,7 +18,7 @@
+  *
+  * Unity 對照：像一個靜態的 StatConverter，ScriptableObject 裡的原始值不動，讀的人一律經過它。
+  */
+-import { mergeAcademyRaw, statMergeFlagged } from './StatMerge';
++import { academyDivisorOf, birthTalentFlagged, mergeAcademyRaw, parentGradeBonusOf, statMergeFlagged } from './StatMerge';
+ import type { GeneralConfig } from '../models/GeneralUnit';
+ 
+ /** 學府實力值 → 戰鬥值的除數；名將百分制 → 畫面實力值的乘數 */
+@@ -150,12 +150,12 @@ function rawPercentStat(g: Loose, key: LayeredStatKey, layer: StatLayer): number
+     return Math.max(root - APTITUDE_FLOOR_SLACK, value);
+ }
+ 
+-/** ?statMerge=1：培育／學府結業生遺傳給下一代的是出生天賦；沒開、不是結業生、沒有天賦紀錄回 undefined */
++/** ?birthTalent=1：培育／學府結業生遺傳給下一代的是出生天賦；沒開、不是結業生、沒有天賦紀錄回 undefined */
+ export function birthTalentOf(general: object, key: LayeredStatKey): number | undefined {
+-    if (!statMergeFlagged() || statLayerOf(general) === 'percent') return undefined;
++    if (!birthTalentFlagged() || statLayerOf(general) === 'percent') return undefined;
+     const layer = loose(general).dualLayerStats?.[key];
+     const innate = num(layer?.current) ?? num(layer?.base);
+-    return innate === undefined ? undefined : Math.min(BATTLE_STAT_CAP, innate);
++    return innate === undefined ? undefined : Math.min(BATTLE_STAT_CAP, innate + parentGradeBonusOf(general));
+ }
+ 
+ /**
+@@ -167,7 +167,7 @@ export function battleStatOf(general: object, key: LayeredStatKey, multiplier =
+     let raw = rawBattleStat(loose(general), key, layer);
+     if (raw === undefined) return undefined;
+     if (layer === 'nurture' && loose(general).academyGradSettled === true && statMergeFlagged()) {
+-        raw = mergeAcademyRaw(raw, storedOf(loose(general), key), POWER_PER_BATTLE_STAT);
++        raw = mergeAcademyRaw(raw, storedOf(loose(general), key), academyDivisorOf(key, POWER_PER_BATTLE_STAT));
+     }
+     const scaled = layer === 'academy' || (layer === 'nurture' && num(loose(general).prowess?.[key]) !== undefined);
+     // 先截頂再乘巔峰倍率，超過上限的武將過峰後一樣會下降
+diff --git a/assets/scripts/core/systems/StatMerge.ts b/assets/scripts/core/systems/StatMerge.ts
+index 143832e8c1..3345ceeb38 100644
+--- a/assets/scripts/core/systems/StatMerge.ts
++++ b/assets/scripts/core/systems/StatMerge.ts
+@@ -3,11 +3,34 @@
+  * 只在讀取時合併，存檔不寫合併後的值。Unity 對照：純函式。
+  */
+ import { previewSearch } from './PreviewUrl';
++import data from '../../../resources/data/stat-merge.provisional.json';
+ 
+ export function statMergeFlagged(search: string = previewSearch()): boolean {
+     return /[?&]statMerge=1(&|$)/.test(search);
+ }
+ 
++/** ?birthTalent=1：培育／學府結業生遺傳給下一代的是出生天賦（與 ?statMerge=1 分開裁） */
++export function birthTalentFlagged(search: string = previewSearch()): boolean {
++    return /[?&]birthTalent=1(&|$)/.test(search);
++}
++
++/** 父母評等的遺傳加成表（預設來自資料檔；測試與掃描可覆寫） */
++export const PARENT_GRADE_BONUS: Record<string, number> = { ...((data as { parentGradeBonus?: Record<string, number> }).parentGradeBonus ?? {}) };
++
++/** 父母最近一次學府評等的遺傳加成；沒有紀錄或評等不在表上＝0（不猜） */
++export function parentGradeBonusOf(general: object): number {
++    const hist = (general as { academyGraduateHistory?: unknown }).academyGraduateHistory;
++    if (!Array.isArray(hist) || hist.length === 0) return 0;
++    const grade = (hist[hist.length - 1] as { grade?: unknown })?.grade;
++    return typeof grade === 'string' && typeof PARENT_GRADE_BONUS[grade] === 'number' ? PARENT_GRADE_BONUS[grade] : 0;
++}
++
++/** 各項自己的學府換算除數（資料檔）；缺項退回 fallback */
++export function academyDivisorOf(key: string, fallback: number): number {
++    const d = (data.academyDivisor as Record<string, number>)[key];
++    return typeof d === 'number' && d > 0 ? d : fallback;
++}
++
+ /** nurtureRaw、回傳值都是未截頂的戰鬥值；academyStored 是名冊上的學府大數值 */
+ export function mergeAcademyRaw(nurtureRaw: number, academyStored: number | undefined, powerPerBattleStat: number): number {
+     return academyStored === undefined ? nurtureRaw : Math.max(nurtureRaw, academyStored / powerPerBattleStat);
+diff --git a/tests/StatMerge.test.ts b/tests/StatMerge.test.ts
+index e7994c22c0..3b3219467b 100644
+--- a/tests/StatMerge.test.ts
++++ b/tests/StatMerge.test.ts
+@@ -46,9 +46,25 @@ export function createStatMergeSuite(): TestSuite {
+     suite.test('遺傳：開著讀出生天賦；沒有天賦紀錄或沒開照舊', () => {
+         const man = { ...graduate(), dualLayerStats: { int: { base: 56, current: 56 } } } as unknown as GeneralConfig;
+         const off = withSearch('', () => statOf(man, 'int'));
+-        assert.equals(56, withSearch('?statMerge=1', () => statOf(man, 'int')));
++        assert.equals(56, withSearch('?birthTalent=1', () => statOf(man, 'int')));
++        assert.equals(off, withSearch('?statMerge=1', () => statOf(man, 'int')), '只開戰場合併不影響遺傳');
+         assert.isTrue(off !== 56);
+-        assert.equals(withSearch('', () => statOf(man, 'str')), withSearch('?statMerge=1', () => statOf(man, 'str')));
++        assert.equals(withSearch('', () => statOf(man, 'str')), withSearch('?birthTalent=1', () => statOf(man, 'str')));
++    });
++
++    suite.test('遺傳：父母評等有加成（S＞A＞B＞C＞無），上限 120；沒開 birthTalent 不加', () => {
++        const base = { ...graduate(), dualLayerStats: { int: { base: 56, current: 56 } } } as unknown as GeneralConfig;
++        const grade = (g: string) => ({ ...base, academyGraduateHistory: [{ grade: g }] }) as unknown as GeneralConfig;
++        const on = (g: GeneralConfig) => withSearch('?birthTalent=1', () => statOf(g, 'int'));
++        assert.equals(56, withSearch('?birthTalent=1', () => statOf(base, 'int')));
++        assert.equals(64, on(grade('S')));
++        assert.equals(61, on(grade('A')));
++        assert.equals(59, on(grade('B')));
++        assert.equals(57, on(grade('C')));
++        assert.equals(56, on(grade('D')));
++        const top = { ...base, dualLayerStats: { int: { base: 118, current: 118 } }, academyGraduateHistory: [{ grade: 'S' }] } as unknown as GeneralConfig;
++        assert.equals(120, on(top));
++        assert.equals(withSearch('', () => statOf(base, 'int')), withSearch('', () => statOf(grade('S'), 'int')), '沒開 birthTalent 時評等不影響');
+     });
+ 
+     return suite;
