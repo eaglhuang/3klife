@@ -1,9 +1,10 @@
 #!/bin/bash
-# accept.sh <SHA｜工作樹路徑>　換存檔驗收（①～⑤）。結束碼：0 無紅項；1 有紅項；2 執行失敗（缺 SHA、缺存檔、worktree 失敗）
+# accept.sh <SHA｜工作樹路徑>　換存檔驗收（①～⑤）。結束碼：0 無紅項；1 有紅項；2 執行失敗（缺 SHA、缺存檔、worktree 失敗）或有項目未執行
 # 環境變數：
 #   REPO        倉庫（預設：本腳本所在倉庫）
 #   OLD         舊版代理提交（預設 d485a21e5e，即 v65）
-#   GEN         固定種子樣本根目錄（預設 本目錄/samples）；內含 <版本>/fresh.json，Y3S1／Y10S1 由 gen-samples.ts 重產
+#   GEN         固定種子樣本根目錄（預設 本目錄/samples）；內含 <版本>/fresh.json，Y3S1／Y10S1 由 gen-samples.ts 重產；xp/ 缺時自動重產
+#   XP_PRODUCER 換局樣本產生基底（預設 r42 559b4b5f87）
 #   LONG_SAVES  既有真實存檔目錄（可省略；未提供則略過該組）
 #   UB_SAVES    既有真實存檔目錄（可省略）
 #   WORK        產物目錄（預設 倉庫的上一層/cloud-sim-work；不進版控）
@@ -12,7 +13,21 @@ U=$(cd "$(dirname "$0")" && pwd)
 REPO=${REPO:-$(git -C "$U" rev-parse --show-toplevel)}; OLD=${OLD:-d485a21e5e}
 GEN=${GEN:-$U/samples}; WORK=${WORK:-$(dirname "$REPO")/cloud-sim-work}
 [ -n "${1:-}" ] || { echo "用法: accept.sh <SHA|工作樹路徑>"; exit 2; }
-[ -f "$GEN/xp/xp-A.json" ] && [ -f "$GEN/xp/xp-B.json" ] || echo "注意：缺 $GEN/xp 換局樣本（xp-A、xp-B），③ 的換局配對會略過；先用 gen-crosspair.ts 產生" >&2
+XP_PRODUCER=${XP_PRODUCER:-559b4b5f87b259311893d02d81a6126ee9d3a983}  # 換局樣本的產生基底（固定 r42，兩個被測基底共用同一份樣本）
+SKIPPED=()
+regen_xp() { # 缺 $GEN/xp 換局樣本時，於 XP_PRODUCER 工作樹重產；成功回 0
+  [ -f "$GEN/xp/xp-A.json" ] && [ -f "$GEN/xp/xp-B.json" ] && return 0
+  echo "缺 $GEN/xp 換局樣本，於 ${XP_PRODUCER:0:10} 自動重產" >&2
+  local PW="$TMP/xpwt" PSHA; PSHA=$(resolve "$XP_PRODUCER") || { echo "重產失敗：找不到基底 $XP_PRODUCER" >&2; return 1; }
+  git -C "$REPO" worktree add --detach -q "$PW" "$PSHA" || { echo "重產失敗：無法建立 ${PSHA:0:10} 工作樹" >&2; return 1; }
+  cp -al "$REPO/node_modules" "$PW/node_modules" && cp "$U/gen-crosspair.ts" "$PW/tests/zzCross.ts" || { echo "重產失敗：掛載套件或腳本失敗" >&2; git -C "$REPO" worktree remove --force "$PW"; return 1; }
+  mkdir -p "$GEN/xp"; local rc=0
+  for ph in "A 1 xp-A" "B 2 xp-B"; do set -- $ph
+    (cd "$PW" && SAMPLE_OUT="$GEN/xp" SAMPLE_TAG="${PSHA:0:10}" timeout 300 node -r "$U/tscache.js" -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js tests/zzCross.ts --phase=$1 --seed=$2 --name=$3) >>"$WORK/xpgen.log" 2>&1 || { echo "重產失敗：phase=$1（記錄見 $WORK/xpgen.log）" >&2; rc=1; }
+  done
+  git -C "$REPO" worktree remove --force "$PW" 2>/dev/null
+  [ $rc = 0 ] && [ -f "$GEN/xp/xp-A.json" ] && [ -f "$GEN/xp/xp-B.json" ] || return 1
+}
 T0=$(date +%s); mkdir -p "$WORK/jscache" "$WORK/runs"
 export JSCACHE_DIR="$WORK/jscache/"
 pgrep -af TestRunner && echo "注意：已有 TestRunner 在跑（本腳本不跑全套，僅提醒）" >&2
@@ -43,6 +58,7 @@ RUN=$WORK/runs/$NAME; rm -rf "$RUN"; mkdir -p "$RUN/corpus" "$RUN/old"
 OLDSHA=$(resolve "$OLD") || { echo "找不到舊版 $OLD，① 與 ④ 無法比對"; OLDSHA=; }
 if [ -n "$OLDSHA" ]; then OWT=$TMP/old; mkwt "$OLDSHA" "$OWT" || { echo "舊版 worktree 失敗"; OWT=; }; fi
 echo "目標 $NAME 舊版代理 ${OLDSHA:0:10}"
+regen_xp || SKIPPED+=("xp-A／xp-B（換局樣本缺且重產失敗）")
 # ---- 語料：只用既有真實產物（不造假）；來源與年份記在 corpus.json ----
 python3 -I - "$RUN/corpus" "$RUN/corpus.json" "${LONG_SAVES:-/nonexistent}" "${UB_SAVES:-/nonexistent}" "$GEN" <<'PY'
 import json, shutil, sys, os
@@ -65,6 +81,14 @@ python3 -I -c "
 import json;c=json.load(open('$RUN/corpus.json'));names={i['n'] for i in c}
 pairs=[['y01-101','y10-101'],['y10-101','y01-101'],['v65-start','y05-101'],['y05-101','v65-start'],['y05-101','gold-fresh'],['g131-Y10S1','g131-fresh'],['g131-fresh','g131-Y10S1'],['gold-Y10S1','gold-fresh'],['gold-fresh','gold-Y10S1'],['v65-start','g131-Y10S1'],['xp-A','xp-B'],['xp-B','xp-A']]
 json.dump([p for p in pairs if all(x in names for x in p)], open('$RUN/pairs.json','w'))"
+# 必要項目（倉庫內產生的樣本）：缺一項就算「略過」，結束碼 2，總表列出
+for n in g131-fresh g131-Y3S1 g131-Y10S1 gold-fresh gold-Y3S1 gold-Y10S1 xp-A xp-B; do
+  [ -f "$RUN/corpus/$n.json" ] || SKIPPED+=("樣本 $n 未進語料")
+done
+for p in "g131-Y10S1 g131-fresh" "g131-fresh g131-Y10S1" "gold-Y10S1 gold-fresh" "gold-fresh gold-Y10S1" "xp-A xp-B" "xp-B xp-A"; do
+  set -- $p; a=$1; b=$2
+  python3 -I -c "import json,sys;p=json.load(open('$RUN/pairs.json'));sys.exit(0 if ['$a','$b'] in p else 1)" || SKIPPED+=("配對 $a→$b 未跑（缺樣本）")
+done
 NODE_RUN() { # <工作樹> <模式> <輸入> <輸出>
   (cd "$1" && timeout 200 node -r "$U/tscache.js" -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js -e "require('./tests/zzSwap.ts').run(process.argv[1],process.argv[2],process.argv[3]).then(()=>process.exit(0)).catch(e=>{process.stderr.write(String(e.stack).slice(0,800)+'\n');process.exit(1)})" "$2" "$3" "$4")
 }
@@ -89,7 +113,11 @@ if [ -n "$OWT" ]; then # 舊版：同一批語料的 load／reload／off（①�
 fi
 echo "node 執行完畢（失敗旗標 $FAIL；記錄見 $RUN/node.log）"
 python3 -I "$U/analyze.py" "$RUN" "$WT" "${OWT:--}" > "$RUN/summary.md"; RC=$?
+if [ ${#SKIPPED[@]} -gt 0 ]; then # 有項目沒跑：總表列明，結束碼一律 2（不因綠燈而過關）
+  { echo; echo "## 未執行項目（略過＝失敗）"; for s in "${SKIPPED[@]}"; do echo "- $s"; done; } >> "$RUN/summary.md"
+  RC=2
+fi
 cat "$RUN/summary.md"
-echo; echo "耗時 $(( $(date +%s) - T0 )) 秒；結束碼 $RC（$([ $RC = 0 ] && echo 無紅項 || echo 有紅項）)"
+echo; echo "耗時 $(( $(date +%s) - T0 )) 秒；結束碼 $RC（$([ $RC = 0 ] && echo 無紅項 || echo 有紅項或略過)）"
 [ $FAIL = 1 ] && [ $RC = 0 ] && RC=2
 exit $RC
