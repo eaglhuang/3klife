@@ -49,7 +49,7 @@ new file mode 100644
 +    }
 +  ]
 +}
- diff --git a/tests/MercenaryUnderageHint.test.ts b/tests/MercenaryUnderageHint.test.ts
++diff --git a/tests/MercenaryUnderageHint.test.ts b/tests/MercenaryUnderageHint.test.ts
 new file mode 100644
 --- /dev/null
 +++ b/tests/MercenaryUnderageHint.test.ts
