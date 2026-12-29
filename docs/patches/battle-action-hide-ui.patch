@@ -1,3 +1,19 @@
+issue 5456：雙方行動中收操作 UI，留我方血條格＋主將頭像。底 07517b2378（r63）。
+結束後寫回藏之前的值；行動中有人會改 active 的節點，另由擁有者重算（行號為 07517b2378）：
+
+節點 | 行動中誰改 active | 還原後
+ActionCommandPanel | BattleScenePanel.ts:593（換階段） | syncActionCommandVisibility
+BattleLogPanel | BattleLogComposite.ts:457-468（收合 tween 回呼） | settleAfterVeil
+UnitInfoPanel | UnitInfoComposite.ts:145/163（玩家點；部署後收合 BattleScenePanel.ts:499，觸發點未確認） | settleAfterVeil
+TigerTallyDetailPanel | TigerTallyDetailComposite.ts:62-104（hide 呼叫者未找到） | settleAfterVeil
+BattlePhoneOverlay | BattlePhoneHud.ts:666 開面板（battle-ultimate-help 發出者未查） | settleAfterVeil
+Home、TimeLimit | BattlePhoneHud.ts:226、411（每拍） | 下一拍自動重算
+DeployPanelHost、StrategistHud、SupportRow、GeneralQuickView、TigerTallyPanel | 頂層行動中無人改 | 不需要
+BattleEnemyStrategistChip、PlayerName、CenterInfoPlate、EnemyInfoPlate、EnemySide、VsLabel | 行動中無人改 | 不需要
+EnemyFortressTitle、EnemyFortressBar、StrategistSummaryBand、TurnLabel、PlayerTallySetLabel | 行動中無人改 | 不需要
+Status、Menu、SpBar、LogShade | 行動中無人改 | 不需要
+未進引擎實測；DeployPanelHost 與 BattleSceneFlow.ts:139 的 deployRuntime.node 是否同一節點未確認。
+
 diff --git a/assets/scripts/battle/views/BattleActionVeil.ts b/assets/scripts/battle/views/BattleActionVeil.ts
 new file mode 100644
 index 000000000..fa1a763dc
@@ -289,7 +305,7 @@ index 000000000..c79782f47
 +  }
 +}
 diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
-index 95fab7deb..65edaf647 100644
+index 95fab7deb..2dc78c2c6 100644
 --- a/assets/scripts/battle/views/BattleUIBridge.ts
 +++ b/assets/scripts/battle/views/BattleUIBridge.ts
 @@ -81,7 +81,7 @@ import { factorAwakeningLines } from '../../core/systems/FactorAwakening';
@@ -388,7 +404,7 @@ index 95fab7deb..65edaf647 100644
      const step = stepLaneBannerQueue(this._laneBannerQueue, { type: 'card', open });
      this._laneBannerQueue = step.state;
      if (step.show) this.ctx.deployRuntime?.showToast(step.show.text, step.show.duration);
-@@ -3708,11 +3727,79 @@ export class BattleUIBridge {
+@@ -3708,11 +3727,82 @@ export class BattleUIBridge {
        if (castBatchId != null) this._castBatchMark = { batchId: castBatchId, markTaskId: task.id };
      } else c.combatVisualQueue.push(task);
      UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] enqueue id=${task.id} label=${label} queue=${c.combatVisualQueue.length}`);
@@ -417,6 +433,9 @@ index 95fab7deb..65edaf647 100644
 +      () => owner<VeilSettleOwner>('BattleScenePanel', 'BattleScenePanel')?.syncActionCommandVisibility?.(),
 +      () => owner<VeilSettleOwner>('DeployPanelHost', 'DeployComposite')?.settleAfterVeil?.(),
 +      () => owner<VeilSettleOwner>('SupportRow', 'BattleSupportRowComposite')?.settleAfterVeil?.(),
++      () => owner<VeilSettleOwner>('UnitInfoPanel', 'UnitInfoComposite')?.settleAfterVeil?.(),
++      () => owner<VeilSettleOwner>('TigerTallyDetailPanel', 'TigerTallyDetailComposite')?.settleAfterVeil?.(),
++      () => (canvas.getComponent('BattlePhoneHud') as unknown as VeilSettleOwner | null)?.settleAfterVeil?.(),
 +      () => {
 +        // 虎符列：只從外部呼叫既有方法（getCards／setCards 會整排重畫）；停掉旗標搖動的根節點縮放
 +        const tallyNode = canvas.getChildByName('TigerTallyPanel');
@@ -468,7 +487,7 @@ index 95fab7deb..65edaf647 100644
    private async _drainCombatVisualQueue(): Promise<void> {
      const c = this.ctx;
      UCUFLogger.debug(LogCategory.LIFECYCLE, `[BattleUIBridge][CombatVisual] drain-start queue=${c.combatVisualQueue.length}`);
-@@ -3721,18 +3808,22 @@ export class BattleUIBridge {
+@@ -3721,18 +3811,22 @@ export class BattleUIBridge {
      await awaitWithTimeout(c.unitRenderer?.waitForMovementIdle?.(BATTLE_VISUAL_TIMING.movementIdleMaxWaitMs) ?? Promise.resolve(),
        BATTLE_VISUAL_TIMING.movementIdleMaxWaitMs + 1000, undefined, { label: 'combat-visual:movement-idle' });
  
@@ -552,7 +571,7 @@ index 0b436fb39..2f9bec3cb 100644
          if (this._collapsed === !open) return;
          this._collapsed = !open;
 diff --git a/assets/scripts/ui/components/BattlePhoneHud.ts b/assets/scripts/ui/components/BattlePhoneHud.ts
-index c956e059c..a39a1acb3 100644
+index c956e059c..477b82672 100644
 --- a/assets/scripts/ui/components/BattlePhoneHud.ts
 +++ b/assets/scripts/ui/components/BattlePhoneHud.ts
 @@ -36,6 +36,7 @@ import { drawBattleStatusPanel, type BattleStatusView } from './BattlePhoneStatu
@@ -582,6 +601,19 @@ index c956e059c..a39a1acb3 100644
              || (frame.layout.orientation === 'landscape' && isGuideCardOpen());
          const open = !!limit && this._limitLeftSec > 0 && !covered;
          const old = base.getChildByName('TimeLimit');
+@@ -650,6 +652,12 @@ export class BattlePhoneHud extends Component {
+         return (this._find(BattleSupportRowComposite)?.views ?? []).filter((v) => v.state !== 'empty' && !!v.generalId);
+     }
+ 
++    /** 行動演出藏起還原後：覆蓋層顯示依 _panel 重算（與 _openPanel 同規則：戰報不走覆蓋層） */
++    public settleAfterVeil(): void {
++        const overlay = this._overlay;
++        if (overlay?.isValid) overlay.active = this._panel !== 'none' && this._panel !== 'log';
++    }
++
+     private _toggle(id: PanelId): void { this._openPanel(this._panel === id ? 'none' : id); }
+ 
+     /** 同時只開一個；開著時教學卡先讓開，關掉後自己回來 */
 diff --git a/assets/scripts/ui/components/BattleResourceBar.ts b/assets/scripts/ui/components/BattleResourceBar.ts
 index 8846e3eb0..a0f90c306 100644
 --- a/assets/scripts/ui/components/BattleResourceBar.ts
@@ -680,6 +712,38 @@ index a7864c4ae..2caa17316 100644
    /** 常駐資源列重畫：軍勢（出征帳本）與糧草的目前值／總量；沒有出征帳本只顯示糧草（doc_spec_1341 §3.2） */
    public refreshResources(): void {
      const host = this.node.parent;
+diff --git a/assets/scripts/ui/components/TigerTallyDetailComposite.ts b/assets/scripts/ui/components/TigerTallyDetailComposite.ts
+index 6ad0a5048..c1ac99bc1 100644
+--- a/assets/scripts/ui/components/TigerTallyDetailComposite.ts
++++ b/assets/scripts/ui/components/TigerTallyDetailComposite.ts
+@@ -93,6 +93,11 @@ export class TigerTallyDetailComposite extends CompositePanel {
+ 
+     public get isVisible(): boolean { return this._visible; }
+ 
++    /** 行動演出藏起還原後：節點顯示依自身狀態重算（直向面板開著時本節點不顯示） */
++    public settleAfterVeil(): void {
++        this.node.active = this._visible && this._portrait == null;
++    }
++
+     protected override _onAfterBuildReady(binder: UITemplateBinder): void {
+         this._binder = binder;
+         this._typeIcon = binder.getSprite('TypeIcon');
+diff --git a/assets/scripts/ui/components/UnitInfoComposite.ts b/assets/scripts/ui/components/UnitInfoComposite.ts
+index 37a7ac303..8e4f68f84 100644
+--- a/assets/scripts/ui/components/UnitInfoComposite.ts
++++ b/assets/scripts/ui/components/UnitInfoComposite.ts
+@@ -167,6 +167,11 @@ export class UnitInfoComposite extends CompositePanel {
+     /** 面板是否目前可見 */
+     public get isVisible(): boolean { return this._visible; }
+ 
++    /** 行動演出藏起還原後：節點顯示依自身 _visible 重算（行動中關掉的不重現） */
++    public settleAfterVeil(): void {
++        this.node.active = this._visible;
++    }
++
+     /** 面板目前是否正在顯示這張卡 */
+     public isShowing(data: TallyCardData): boolean {
+         return this._visible && this._shownKey === unitInfoKey(data);
 diff --git a/tests/BattleActionVeil.test.ts b/tests/BattleActionVeil.test.ts
 new file mode 100644
 index 000000000..36f78a6d6
@@ -1098,6 +1162,86 @@ index 000000000..36f78a6d6
 +        ]);
 +        assert.equals(ok, 2);
 +        assert.equals(ran.join(','), 'a,b,c');
++    });
++
++    return suite;
++}
+diff --git a/tests/BattleActionVeilOwnerSettle.test.ts b/tests/BattleActionVeilOwnerSettle.test.ts
+new file mode 100644
+index 000000000..af9f233cd
+--- /dev/null
++++ b/tests/BattleActionVeilOwnerSettle.test.ts
+@@ -0,0 +1,74 @@
++// @spec-source → issue 5456（行動演出藏操作介面：還原後由擁有者依自身狀態重算 active）
++/**
++ * BattleActionVeilOwnerSettle.test.ts — 行動中擁有者把面板關掉（或沒關），還原後結果要對。
++ * 每塊一個測試：
++ *   ① UnitInfoPanel：行動中關掉 → 還原後仍關；沒關的仍開。
++ *   ② TigerTallyDetailPanel：同上；手機直向（_portrait 開著）時本節點不顯示。
++ *   ③ BattlePhoneOverlay：依 BattlePhoneHud._panel（none／log 不顯示其餘面板）重算。
++ * 用原型方法 + 假 self（同 UnitInfoDeployAutoClose.test.ts 的作法），不 import ui/components 的型別。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++const { UnitInfoComposite } = require('../assets/scripts/ui/components/UnitInfoComposite');
++const { TigerTallyDetailComposite } = require('../assets/scripts/ui/components/TigerTallyDetailComposite');
++const { BattlePhoneHud } = require('../assets/scripts/ui/components/BattlePhoneHud');
++
++export function createBattleActionVeilOwnerSettleSuite(): TestSuite {
++    const suite = new TestSuite('BattleActionVeilOwnerSettle');
++    const src = (rel: string) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
++
++    suite.test('UnitInfoPanel：行動中關掉，還原後仍關；沒關的仍開', () => {
++        // 還原（BattleActiveVeil.show）會把 active 寫回行動前的 true；擁有者此時 _visible=false
++        const closed: any = { _visible: false, node: { active: true } };
++        UnitInfoComposite.prototype.settleAfterVeil.call(closed);
++        assert.isFalse(closed.node.active, '行動中關掉的面板不可因還原而重現');
++
++        const open: any = { _visible: true, node: { active: false } };
++        UnitInfoComposite.prototype.settleAfterVeil.call(open);
++        assert.isTrue(open.node.active, '沒關的面板還原後要開著');
++
++        const bridge = src('assets/scripts/battle/views/BattleUIBridge.ts');
++        assert.contains(bridge, "'UnitInfoPanel', 'UnitInfoComposite'");
++    });
++
++    suite.test('TigerTallyDetailPanel：行動中關掉，還原後仍關；沒關的仍開；直向面板開著時本節點不顯示', () => {
++        const closed: any = { _visible: false, _portrait: null, node: { active: true } };
++        TigerTallyDetailComposite.prototype.settleAfterVeil.call(closed);
++        assert.isFalse(closed.node.active, '行動中關掉的虎符詳情不可因還原而重現');
++
++        const open: any = { _visible: true, _portrait: null, node: { active: false } };
++        TigerTallyDetailComposite.prototype.settleAfterVeil.call(open);
++        assert.isTrue(open.node.active, '沒關的虎符詳情還原後要開著');
++
++        const portrait: any = { _visible: true, _portrait: { close() {} }, node: { active: true } };
++        TigerTallyDetailComposite.prototype.settleAfterVeil.call(portrait);
++        assert.isFalse(portrait.node.active, '直向面板開著時，本節點仍應收著');
++
++        const bridge = src('assets/scripts/battle/views/BattleUIBridge.ts');
++        assert.contains(bridge, "'TigerTallyDetailPanel', 'TigerTallyDetailComposite'");
++    });
++
++    suite.test('BattlePhoneOverlay：依 _panel 重算；none／log 不顯示覆蓋層，其餘面板顯示', () => {
++        const none: any = { _panel: 'none', _overlay: { isValid: true, active: true } };
++        BattlePhoneHud.prototype.settleAfterVeil.call(none);
++        assert.isFalse(none._overlay.active, '沒有面板開著時覆蓋層不可因還原而重現');
++
++        const log: any = { _panel: 'log', _overlay: { isValid: true, active: true } };
++        BattlePhoneHud.prototype.settleAfterVeil.call(log);
++        assert.isFalse(log._overlay.active, '戰報不走覆蓋層');
++
++        const menu: any = { _panel: 'menu', _overlay: { isValid: true, active: false } };
++        BattlePhoneHud.prototype.settleAfterVeil.call(menu);
++        assert.isTrue(menu._overlay.active, '選單開著時還原後覆蓋層要開著');
++
++        const dropped: any = { _panel: 'menu', _overlay: { isValid: false, active: false } };
++        BattlePhoneHud.prototype.settleAfterVeil.call(dropped);
++        assert.isFalse(dropped._overlay.active, '已銷毀的覆蓋層不碰');
++
++        const bridge = src('assets/scripts/battle/views/BattleUIBridge.ts');
++        assert.contains(bridge, "canvas.getComponent('BattlePhoneHud')");
 +    });
 +
 +    return suite;
