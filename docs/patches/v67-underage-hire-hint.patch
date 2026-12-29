@@ -1,0 +1,88 @@
+diff --git a/assets/scripts/core/systems/AdultGate.ts b/assets/scripts/core/systems/AdultGate.ts
+--- a/assets/scripts/core/systems/AdultGate.ts
++++ b/assets/scripts/core/systems/AdultGate.ts
+@@ -35,6 +35,9 @@
+ export const HOUSEHOLD_WINE_TEXT = '當家未滿 18 歲，不能碰酒。';
+ export const GUEST_WINE_KEY = 'ui.adult.guest_wine';
+ export const GUEST_WINE_TEXT = '對方未滿 18 歲，不能喝酒。';
++/** 試用券招募被擋（未成年／年齡不明）時的提示：走 i18n 申請檔 PROG-v67-minor-mercenary.json */
++export const MERCENARY_UNDERAGE_KEY = 'ui.adult.mercenary_underage';
++export const MERCENARY_UNDERAGE_TEXT = '未滿 18 歲，不能招為傭兵。';
+ export const HOUSEHOLD_BREED_KEY = 'ui.adult.household_breed';
+ export const HOUSEHOLD_BREED_TEXT = '當家未滿 18 歲，還不能結緯生子';
+ 
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -419,7 +419,7 @@
+ import { MATCHMAKER_FIRST_VISIT_SPEECH, MATCHMAKER_SPRING_VISIT_SPEECH } from '../../core/systems/MatchmakerGuideManager';
+ import { MatchmakerDialogPresenter } from '../family/MatchmakerDialogPresenter';
+ import { openMatchmakerDialog } from '../family/MatchmakerDialog';
+-import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT } from '../../core/systems/AdultGate';
++import { GUEST_WINE_KEY, GUEST_WINE_TEXT, HOUSEHOLD_MINOR_KEY, HOUSEHOLD_MINOR_TEXT, HOUSEHOLD_WINE_KEY, HOUSEHOLD_WINE_TEXT, MERCENARY_UNDERAGE_KEY, MERCENARY_UNDERAGE_TEXT } from '../../core/systems/AdultGate';
+ import type { MatchmakerOfferNotice } from '../../core/managers/GameSession';
+ import { installSageProgressTable } from '../../core/systems/SageFavor';
+ import { installSandtableTerritories, sandtableTerritories } from '../../core/systems/SandtableTerritories';
+@@ -5364,6 +5364,8 @@
+         const template = this._generals.find(g => g.id === pool[Math.floor(Math.random() * pool.length)]);
+         if (!template) return null;
+         const result = await services().session.hireTrialMercenary(`merc-${Date.now()}-${template.id}`, template);
++        // 未成年（含年齡不明）被擋：跳一句原因，免得玩家以為沒反應
++        if (!result.ok && result.reason === 'underage') this._showToast(services().i18n.tr(MERCENARY_UNDERAGE_KEY, MERCENARY_UNDERAGE_TEXT));
+         return result.ok ? template.name : null;
+     }
+ 
+diff --git a/i18n-requests/PROG-v67-minor-mercenary.json b/i18n-requests/PROG-v67-minor-mercenary.json
+new file mode 100644
+--- /dev/null
++++ b/i18n-requests/PROG-v67-minor-mercenary.json
+@@ -0,0 +1,12 @@
++{
++  "task": "PROG-v67-minor-mercenary",
++  "requests": [
++    {
++      "key": "ui.adult.mercenary_underage",
++      "zhTW": "未滿 18 歲，不能招為傭兵。",
++      "screen": "大廳傭兵招募提示",
++      "maxWidth": 16,
++      "note": "試用券招募時，候選武將未滿 18 歲或年齡不明而被擋，跳出一句提示；說明原因即可，不加責備語氣。"
++    }
++  ]
++}
++
+diff --git a/tests/MercenaryUnderageHint.test.ts b/tests/MercenaryUnderageHint.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/MercenaryUnderageHint.test.ts
+@@ -0,0 +1,31 @@
++/**
++ * MercenaryUnderageHint.test.ts — 試用券招募被擋（未成年）時，玩家看得到原因（v67 A 補）
++ * 驗收：文案常數存在、與 i18n 申請檔的鍵與原文一致（走申請檔，不直接改四語系檔）。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { MERCENARY_UNDERAGE_KEY, MERCENARY_UNDERAGE_TEXT } from '../assets/scripts/core/systems/AdultGate';
++
++const REQUEST_FILE = path.join(__dirname, '..', 'i18n-requests', 'PROG-v67-minor-mercenary.json');
++
++export function createMercenaryUnderageHintSuite(): TestSuite {
++    const suite = new TestSuite('MercenaryUnderageHint (未成年招募被擋要有提示)');
++
++    suite.test('文案常數：鍵為 ui.adult.* 格式、原文非空、帶一句原因', () => {
++        assert.equals('ui.adult.mercenary_underage', MERCENARY_UNDERAGE_KEY);
++        assert.isTrue(MERCENARY_UNDERAGE_TEXT.length > 0);
++        assert.isTrue(MERCENARY_UNDERAGE_TEXT.includes('18'), '原文要說明 18 歲');
++    });
++
++    suite.test('i18n 申請檔：有同一個鍵，zhTW 與常數原文完全相同，maxWidth 足夠', () => {
++        assert.isTrue(fs.existsSync(REQUEST_FILE), '申請檔須存在：i18n-requests/PROG-v67-minor-mercenary.json');
++        const doc = JSON.parse(fs.readFileSync(REQUEST_FILE, 'utf8'));
++        const req = (doc.requests as Array<{ key: string; zhTW: string; maxWidth: number }>).find((r) => r.key === MERCENARY_UNDERAGE_KEY);
++        assert.isTrue(req !== undefined, '申請檔缺少該鍵');
++        assert.equals(MERCENARY_UNDERAGE_TEXT, req!.zhTW);
++        assert.isTrue(req!.maxWidth >= 16, 'maxWidth 須容得下原文（全形 16 格）');
++    });
++
++    return suite;
++}
