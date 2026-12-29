@@ -1,0 +1,287 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index a64553cc3..83c3df9b5 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -23,7 +23,7 @@
+  * 每季呼叫一次 AdvanceSeason()，再用 C# event 通知 UI 更新「第 N 年 M 季」。
+  */
+ import { canBecomeLiveTutor, type LiveTutorSubject, LIVE_TUTOR_OFFICE_ID } from '../systems/LiveTutor';
+-import { cityCanFall, lostCitiesTo, seasonsUntilFall, siegeCityFallOn, siegeLossRule } from '../systems/PlayerSiegeLoss';
++import { cityCanFall, citiesLostInSave, lostCitiesTo, type SavedCityLoss, seasonsUntilFall, siegeCityFallOn, siegeLossRule } from '../systems/PlayerSiegeLoss';
+ import type { CityLost, PlayerSiege } from '../systems/SiegeText';
+ import { hegemonNews, NO_HEGEMON_NEWS, type HegemonNewsData } from '../systems/HegemonNews';
+ import geo from '../../../resources/data/world-geo.v1.json';
+@@ -7409,6 +7409,12 @@ export class GameSession implements AcademyRecordPort {
+             .map((w) => ({ cityId: w.cityId, nationId: w.attackerId, seasonsLeft: seasonsUntilFall(w, elapsed, MAX_WAR_SEASONS) }));
+     }
+ 
++    /** 由存檔推：最近一季內丟掉、現在還沒奪回的城（大廳補彈用；看過沒由本機記，不存檔） */
++    public peekSavedCitiesLost(): SavedCityLoss[] {
++        if (!siegeCityFallOn()) return [];
++        return citiesLostInSave(this._worldSave.worldWars ?? [], this._worldSave.worldCities ?? {}, this._clock.state.totalSeasonsElapsed);
++    }
++
+     /** 最近一次換季丟掉、現在還沒奪回的城（不存檔） */
+     public peekCitiesLost(): CityLost[] {
+         if (!siegeCityFallOn()) return [];
+diff --git a/assets/scripts/core/systems/PlayerSiegeLoss.ts b/assets/scripts/core/systems/PlayerSiegeLoss.ts
+index e7608687c..9c7bd12a2 100644
+--- a/assets/scripts/core/systems/PlayerSiegeLoss.ts
++++ b/assets/scripts/core/systems/PlayerSiegeLoss.ts
+@@ -40,6 +40,16 @@ export function siegeLossRule(homeCity: string, tuning = SIEGE_LOSS_TUNING): (wa
+     return (war, state) => cityCanFall(war, state.worldCities, homeCity, tuning);
+ }
+ 
++/** 存檔裡丟掉、還沒奪回的城（只看最近一季內丟的，免得舊存檔把很久以前的全補彈）；key＝戰事代號@丟城季，供本機記「看過沒」 */
++export interface SavedCityLoss { readonly cityId: string; readonly nationId: string; readonly key: string }
++
++export function citiesLostInSave(wars: readonly WorldWar[], cities: Readonly<Record<string, { readonly ownerId: string }>>, elapsed: number): SavedCityLoss[] {
++    return wars
++        .filter((w) => w.defenderId === PLAYER_LORD_ID && w.outcome === 'captured' && w.endSeason !== undefined && w.endSeason >= elapsed - 1 && cities[w.cityId]?.ownerId === w.attackerId)
++        .sort((a, b) => (b.endSeason ?? 0) - (a.endSeason ?? 0))
++        .map((w) => ({ cityId: w.cityId, nationId: w.attackerId, key: `${w.warId}@${w.endSeason}` }));
++}
++
+ /** 被這一家拿走、現在還在他手上的城（出征奪回時優先打） */
+ export function lostCitiesTo(wars: readonly WorldWar[], cities: Readonly<Record<string, { readonly ownerId: string }>>, lordId: string): string[] {
+     const lost = wars.filter((w) => w.attackerId === lordId && w.defenderId === PLAYER_LORD_ID && w.outcome === 'captured' && cities[w.cityId]?.ownerId === lordId);
+diff --git a/assets/scripts/core/world/WarShowSeen.ts b/assets/scripts/core/world/WarShowSeen.ts
+index 2f00ad776..d4b723a98 100644
+--- a/assets/scripts/core/world/WarShowSeen.ts
++++ b/assets/scripts/core/world/WarShowSeen.ts
+@@ -1,5 +1,6 @@
+ /**
+- * WarShowSeen — 哪些天下戰事已經演過（純邏輯）。記在本機，不是存檔欄位：換裝置會再演一次。
++ * WarShowSeen — 本機「看過沒」清單（純邏輯）。記在本機，不是存檔欄位：換裝置會再演一次。
++ * 兩種共用同一套讀寫：天下戰事演過哪些（WarShowSeen）、丟城通知看過哪些（SiegeLostSeen）。
+  * 同一個家族重開新局（季號比記過的小）就整份丟掉。
+  * Unity 對照：PlayerPrefs 上的一小份清單。
+  */
+@@ -10,10 +11,11 @@ export interface SeenStorage {
+ 
+ export const WAR_SHOW_SEEN_MAX = 200;
+ const keyOf = (clanUuid: string): string => `ucuf.world-war.seen.${clanUuid}`;
++const siegeLostKeyOf = (clanUuid: string): string => `ucuf.siege-lost.seen.${clanUuid}`;
+ 
+-function read(storage: SeenStorage, clanUuid: string, season: number): string[] {
++function readKeys(storage: SeenStorage, key: string, season: number): string[] {
+     try {
+-        const raw = JSON.parse(storage.getItem(keyOf(clanUuid)) ?? 'null') as { season?: unknown; keys?: unknown } | null;
++        const raw = JSON.parse(storage.getItem(key) ?? 'null') as { season?: unknown; keys?: unknown } | null;
+         if (!raw || typeof raw.season !== 'number' || raw.season > season || !Array.isArray(raw.keys)) return [];
+         return raw.keys.filter((k): k is string => typeof k === 'string');
+     } catch {
+@@ -21,12 +23,31 @@ function read(storage: SeenStorage, clanUuid: string, season: number): string[]
+     }
+ }
+ 
++function writeKeys(storage: SeenStorage, key: string, season: number, keys: readonly string[], max: number): void {
++    const all = Array.from(new Set(keys)).slice(-max);
++    try { storage.setItem(key, JSON.stringify({ season, keys: all })); } catch { /* 寫不進去就下次再演／再跳 */ }
++}
++
+ /** season＝已過季數；交給 buildWarPlan 的 seen */
+ export function loadWarShowSeen(storage: SeenStorage, clanUuid: string, season: number): Set<string> {
+-    return new Set(read(storage, clanUuid, season));
++    return new Set(readKeys(storage, keyOf(clanUuid), season));
+ }
+ 
+ export function markWarShowSeen(storage: SeenStorage, clanUuid: string, season: number, keys: readonly string[]): void {
+-    const all = Array.from(new Set([...read(storage, clanUuid, season), ...keys])).slice(-WAR_SHOW_SEEN_MAX);
+-    try { storage.setItem(keyOf(clanUuid), JSON.stringify({ season, keys: all })); } catch { /* 寫不進去就下次再演 */ }
++    writeKeys(storage, keyOf(clanUuid), season, [...readKeys(storage, keyOf(clanUuid), season), ...keys], WAR_SHOW_SEEN_MAX);
++}
++
++// ---- 丟城通知（乙）：season＝總季數；分局用家族 clanUuid ----
++
++export function loadSiegeLostSeen(storage: SeenStorage, clanUuid: string, season: number): Set<string> {
++    return new Set(readKeys(storage, siegeLostKeyOf(clanUuid), season));
++}
++
++export function markSiegeLostSeen(storage: SeenStorage, clanUuid: string, season: number, keys: readonly string[]): void {
++    writeKeys(storage, siegeLostKeyOf(clanUuid), season, [...readKeys(storage, siegeLostKeyOf(clanUuid), season), ...keys], WAR_SHOW_SEEN_MAX);
++}
++
++/** 還沒看過的（保持原順序） */
++export function unseenSiegeLost<T extends { readonly key: string }>(list: readonly T[], seen: ReadonlySet<string>): T[] {
++    return list.filter((c) => !seen.has(c.key));
+ }
+diff --git a/assets/scripts/ui/scenes/LobbyScene.ts b/assets/scripts/ui/scenes/LobbyScene.ts
+index da6cf76d7..766a779de 100644
+--- a/assets/scripts/ui/scenes/LobbyScene.ts
++++ b/assets/scripts/ui/scenes/LobbyScene.ts
+@@ -7,6 +7,7 @@ import { openUnification } from '../coreux/UnificationPage';
+ import { siegeDefenseBody, siegeReportLines } from '../../core/systems/SiegeText';
+ import { siegeCityFallOn } from '../../core/systems/PlayerSiegeLoss';
+ import { openSiegeLost } from '../coreux/SiegeLostPopup';
++import { loadSiegeLostSeen, markSiegeLostSeen, unseenSiegeLost } from '../../core/world/WarShowSeen';
+ import { cityTributeFlagged, cityTributeReportLines } from '../../core/systems/CityTribute';
+ import { rumorOutcomeLine } from '../../core/systems/RumorOutcome';
+ import { createSeasonMarkerFeed } from '../core/SeasonMarkerFeed';
+@@ -174,6 +175,7 @@ import { lordAttackNoticeSeen, markLordAttackNoticeSeen } from '../../core/world
+ import type { SeenStorage } from '../../core/world/WarShowSeen';
+ 
+ const lordAttackMemory = new Map<string, string>();
++const siegeLostMemory = new Map<string, string>();
+ import { reloadApp } from '../../core/services/SaveRestartRunner';
+ import { warnVolatileSaveOnce } from '../components/VolatileSaveNotice';
+ import { installSavePausedHint } from '../components/SavePausedHint';
+@@ -1622,6 +1624,7 @@ export class LobbyScene extends Component {
+         if (!this.node?.isValid) return; // PROG-2-9196: scene already destroyed (switched away), stop quietly
+ 
+         this._ready = true;
++        this._showUnseenSiegeLost();
+         this._startLobbyWire();
+         this._bindYearEndReward();
+         void this._fillVacantLead();
+@@ -10282,6 +10285,8 @@ export class LobbyScene extends Component {
+         // 丟了城：彈一次，能直接去征伐奪回（征伐沒開放就只告知）
+         const lost = session.peekCitiesLost();
+         if (lost.length > 0) {
++            // 換季路徑彈過的一併記看過，進場補彈時不重複
++            markSiegeLostSeen(this._siegeLostStore(), session.clanUuid, session.gameTime.totalSeasonsElapsed, session.peekSavedCitiesLost().map((c) => c.key));
+             this.scheduleOnce(() => openSiegeLost(this.node, lost, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
+                 lobbyActionLock('governorHall', session.officerState.currentTier).locked ? undefined : (nationId) => this._rivalUx().openCampaign(nationId)), 0);
+         }
+@@ -10402,6 +10407,24 @@ export class LobbyScene extends Component {
+         return defaultKeyValueStore() ?? { getItem: (k) => lordAttackMemory.get(k) ?? null, setItem: (k, v) => { lordAttackMemory.set(k, v); } };
+     }
+ 
++    /** 丟城通知的已看紀錄：本機存放；拿不到本機儲存時退回記憶體（同來攻提示） */
++    private _siegeLostStore(): SeenStorage {
++        return defaultKeyValueStore() ?? { getItem: (k) => siegeLostMemory.get(k) ?? null, setItem: (k, v) => { siegeLostMemory.set(k, v); } };
++    }
++
++    /** 大廳進場補彈：存檔裡最近一季丟的、還沒看過的，出一次並標記；別的窗還在跑就留到下次進場 */
++    private _showUnseenSiegeLost(): void {
++        if (this._seasonFlowPending || this._advancingSeason || this._autoPopups !== null) return;
++        const session = services().session;
++        const season = session.gameTime.totalSeasonsElapsed;
++        const store = this._siegeLostStore();
++        const todo = unseenSiegeLost(session.peekSavedCitiesLost(), loadSiegeLostSeen(store, session.clanUuid, season));
++        if (todo.length === 0) return;
++        markSiegeLostSeen(store, session.clanUuid, season, todo.map((c) => c.key));
++        this.scheduleOnce(() => openSiegeLost(this.node, todo, (key, zhTW, ...args) => services().i18n.tr(key, zhTW, ...args),
++            lobbyActionLock('governorHall', session.officerState.currentTier).locked ? undefined : (nationId) => this._rivalUx().openCampaign(nationId)), 0);
++    }
++
+     /** 換季提示開窗：先記下這一季已跳過，再用守城窗；先不理後接回自動跳窗佇列 */
+     private _openLordAttackNotice(): void {
+         const session = services().session;
+diff --git a/tests/SiegeLostReplay.test.ts b/tests/SiegeLostReplay.test.ts
+new file mode 100644
+index 000000000..df1c8e386
+--- /dev/null
++++ b/tests/SiegeLostReplay.test.ts
+@@ -0,0 +1,111 @@
++/**
++ * 丟城通知補彈（乙）：丟城事件原本只在記憶體，看到前關遊戲就沒通知。
++ * 現在由存檔推「最近一季內丟、還沒奪回的城」，本機記「看過沒」，大廳進場補彈一次。
++ */
++import { GameSession } from '../assets/scripts/core/managers/GameSession';
++import { createRivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { setV66Switch } from '../assets/scripts/core/systems/V66Switches';
++import { setWorldTableOnForTest, homeCityId } from '../assets/scripts/core/world/CityStartOwners';
++import { citiesLostInSave } from '../assets/scripts/core/systems/PlayerSiegeLoss';
++import { loadSiegeLostSeen, markSiegeLostSeen, unseenSiegeLost } from '../assets/scripts/core/world/WarShowSeen';
++import { assert, TestSuite } from './TestRunner';
++
++type Save = { worldCities: Record<string, { ownerId: string; garrison: number }>; worldWars?: { startSeason: number; endSeason?: number; cityId: string }[] };
++type Storage = { getItem(k: string): string | null; setItem(k: string, v: string): void };
++
++async function withUrl<T>(run: () => Promise<T>): Promise<T> {
++    const g = globalThis as { location?: unknown };
++    const was = g.location;
++    g.location = { search: '' };
++    setPreviewUrlSwitches(false);
++    setWorldTableOnForTest(true);
++    setV66Switch('siegeCityFall', null);
++    try { return await run(); } finally { g.location = was; setPreviewUrlSwitches(false); setWorldTableOnForTest(null); setV66Switch('siegeCityFall', null); }
++}
++
++async function newSession(): Promise<GameSession> {
++    const session = new GameSession(1);
++    session.setAutoSave(false);
++    await session.setRivals(createRivalWorld());
++    session.setRandomSource(() => 0.5);
++    return session;
++}
++
++/** 開一季後放一場玩家非主城的圍城，不守，跑滿 6 季讓城丟掉，回傳存檔與被丟的城 */
++async function lostSave(): Promise<{ snap: Record<string, unknown>; target: string }> {
++    return withUrl(async () => {
++        const session = await newSession();
++        await session.advanceSeason();
++        const inner = session as unknown as { _worldSave: Save; _playerCityList(): string[] };
++        const home = homeCityId(session.playerHallMapSeat);
++        const target = inner._playerCityList().find((id) => id !== home)!;
++        inner._worldSave = { ...inner._worldSave, worldWars: [{ warId: `w-${target}`, attackerId: 'wei', defenderId: 'player', cityId: target, startSeason: session.gameTime.totalSeasonsElapsed, attackerTroops: 3000, officerIds: [], allies: [], rounds: [] } as never] };
++        for (let i = 0; i < 6; i++) await session.advanceSeason();
++        return { snap: JSON.parse(JSON.stringify(session.createSnapshot())) as Record<string, unknown>, target };
++    });
++}
++
++async function loadInto(snap: Record<string, unknown>): Promise<GameSession> {
++    return withUrl(async () => {
++        const session = await newSession();
++        await session.applySnapshot(snap as never);
++        return session;
++    });
++}
++
++function memoryStorage(): Storage {
++    const m = new Map<string, string>();
++    return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); } };
++}
++
++export function createSiegeLostReplaySuite(): TestSuite {
++    const suite = new TestSuite('SiegeLostReplay (丟城通知補彈)');
++
++    suite.test('存讀後仍出一次：讀檔後由存檔推得到丟的城；本機沒記就算未看，看過後再讀不再出', async () => {
++        const { snap, target } = await lostSave();
++        const store = memoryStorage();
++        const session = await loadInto(snap);
++        const season = session.gameTime.totalSeasonsElapsed;
++        const list = session.peekSavedCitiesLost();
++        assert.equals(1, list.length, '存檔推得一筆');
++        assert.equals(target, list[0].cityId);
++        assert.equals('wei', list[0].nationId);
++        const first = unseenSiegeLost(list, loadSiegeLostSeen(store, session.clanUuid, season));
++        assert.equals(1, first.length, '第一次進場出一次');
++        markSiegeLostSeen(store, session.clanUuid, season, first.map((c) => c.key));
++        const again = await loadInto(snap);
++        const second = unseenSiegeLost(again.peekSavedCitiesLost(), loadSiegeLostSeen(store, again.clanUuid, again.gameTime.totalSeasonsElapsed));
++        assert.equals(0, second.length, '看過不再出');
++    });
++
++    suite.test('換季路徑彈過也標記：換季當下記下的看過，之後讀檔進場不重複', async () => {
++        const { snap } = await lostSave();
++        const store = memoryStorage();
++        const session = await loadInto(snap);
++        const season = session.gameTime.totalSeasonsElapsed;
++        markSiegeLostSeen(store, session.clanUuid, season, session.peekSavedCitiesLost().map((c) => c.key));
++        const unseen = unseenSiegeLost(session.peekSavedCitiesLost(), loadSiegeLostSeen(store, session.clanUuid, season));
++        assert.equals(0, unseen.length, '換季路徑已標記，進場不補彈');
++    });
++
++    suite.test('奪回後不出：城已回到玩家手上就不列', async () => {
++        const { snap, target } = await lostSave();
++        const cities = (snap as unknown as Save).worldCities;
++        cities[target] = { ...cities[target], ownerId: 'player' };
++        const session = await loadInto(snap);
++        assert.equals(0, session.peekSavedCitiesLost().length, '奪回後不出');
++    });
++
++    suite.test('舊紀錄不出：丟城超過一季的不補彈（只補最近一季內）', async () => {
++        const { snap, target } = await lostSave();
++        const wars = (snap as unknown as Save).worldWars!;
++        const session = await loadInto(snap);
++        const elapsed = session.gameTime.totalSeasonsElapsed;
++        const old = wars.map((w) => (w.cityId === target ? { ...w, endSeason: elapsed - 3 } : w));
++        assert.equals(0, citiesLostInSave(old as never, { [target]: { ownerId: 'wei' } }, elapsed).length, '丟城超過一季不補');
++        assert.equals(1, citiesLostInSave(wars as never, { [target]: { ownerId: 'wei' } }, elapsed).length, '最近一季內要補（對照）');
++    });
++
++    return suite;
++}
