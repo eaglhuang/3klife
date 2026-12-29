@@ -27,7 +27,7 @@ const lookupOf = (tb: Table) => (key: string, ...args: string[]): string => {
 
 /** 結盟鈕副字會依狀態換成：未擋時「對方可能不答應」，被擋時是 blockText（如「再等 N 季才能問」）。逐一量。 */
 type Nation = ReturnType<typeof createRivalWorld>['nations'][number];
-const STATES: Array<[string, Partial<Nation> & { wait?: number }]> = [
+const STATES: Array<[string, Partial<Nation> & { wait?: number; refusesAlliance?: boolean }]> = [
     ['open', { relation: 100 }],
     ['relation', { relation: 0 }],
     ['war', { relation: 100, atWar: true }],
@@ -53,10 +53,10 @@ function measureAllianceSub(w: number, h: number, lang: string, over: Partial<Na
         const inner = uxButtonInnerW(btn.w, b.frame.portrait);
         const labelSize = btn.size ?? (b.frame.portrait ? 13 : 29);
         // 換行版：標籤一行（字級×1.25）加副字全部行高；單行版：只看寬
-        const need = btn.subWrap ? labelSize * 1.25 + uxLineCount(sub, subSize, inner) * subSize * UX_LINE : 0;
+        const need = (btn as { subWrap?: boolean }).subWrap ? labelSize * 1.25 + uxLineCount(sub, subSize, inner) * subSize * UX_LINE : 0;
         return {
             sub, subW: uxTextWidth(sub, subSize), inner, subSize,
-            wrap: !!btn.subWrap, need, btnH: btn.h,
+            wrap: !!(btn as { subWrap?: boolean }).subWrap, need, btnH: btn.h,
         };
     } finally {
         setV66Switch('cityTribute', null);
