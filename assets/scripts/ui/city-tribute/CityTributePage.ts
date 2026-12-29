@@ -58,8 +58,12 @@ export interface CityTributeTableActions {
 const AUTO_APPOINT_W = 132;
 const AUTO_APPOINT_H = 44;
 
-/** 升級前的確認框（kit 彈窗＋確認／取消）：確認才回 true；取消或關掉都是 false，不呼叫 apply */
+/** 目前開著的升級確認框 */
+let openConfirm: Node | null = null;
+
+/** 升級前的確認框（kit 彈窗＋確認／取消）：確認才回 true；取消或關掉都是 false，不呼叫 apply。已有一張開著時直接回 false：一次確認只算一次、只算那座城 */
 export function askCityUpgradeConfirm(parent: Node, view: CityExpView, largeType: CityLargeType | undefined, tr: CityTributeTr): Promise<boolean> {
+    if (openConfirm?.isValid) return Promise.resolve(false);
     return new Promise<boolean>((resolve) => {
         let settled = false;
         let confirmPopup: UiPopupHandle | null = null;
@@ -73,6 +77,7 @@ export function askCityUpgradeConfirm(parent: Node, view: CityExpView, largeType
         const settle = (ok: boolean): void => {
             if (settled) return;
             settled = true;
+            openConfirm = null;
             resolve(ok);
             confirmPopup?.destroy();
         };
@@ -88,6 +93,7 @@ export function askCityUpgradeConfirm(parent: Node, view: CityExpView, largeType
             else if (event.type === 'close') settle(false);
             else if (event.type === 'relayout') drawConfirmText(event.width, event.height);
         });
+        openConfirm = confirmPopup.node;
         textHost = uiNode(confirmPopup.content, 'UpgradeConfirmBody');
         const size = confirmPopup.contentSize();
         drawConfirmText(size.width, size.height);
@@ -96,7 +102,11 @@ export function askCityUpgradeConfirm(parent: Node, view: CityExpView, largeType
 }
 
 /** 開總表；同鍵已開著時 kit 回傳原本那個。關閉時 destroy，列與捲動一起釋放 */
+/** 目前開著的總表；同鍵重開時直接回傳這張，不再多畫一份內容 */
+let openTable: UiPopupHandle | null = null;
+
 export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot, tr: CityTributeTr, actions?: CityTributeTableActions): UiPopupHandle {
+    if (openTable?.node.isValid) return openTable;
     const model: CityTributeTableModel = cityTributeTableModel(snapshot.outlook, cityTributeNameOf(tr), tr);
     const flat = tr('ui.city_tribute_table.flat', '持平');
     const words = {
@@ -273,9 +283,10 @@ export function openCityTributeTable(parent: Node, snapshot: CityTributeSnapshot
         key: 'cityTributeTable', size: 'full', title: { key: 'ui.city_tribute_table.title', zhTW: '各城收益總表' },
         close: { corner: true, mask: false }, back: false,
     }, (event) => {
-        if (event.type === 'close') { open = false; popup.destroy(); actions?.closed?.(); return; }
+        if (event.type === 'close') { open = false; openTable = null; popup.destroy(); actions?.closed?.(); return; }
         if (event.type === 'relayout') { w = event.width; h = event.height; draw(); }
     });
+    openTable = popup;
     body = uiNode(popup.content, 'CityTributeBody');
     ({ width: w, height: h } = popup.contentSize());
     draw();

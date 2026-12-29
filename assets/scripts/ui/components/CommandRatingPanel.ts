@@ -131,12 +131,13 @@ export function createCommandRatingView(popupHost: (from: Node) => Node, onPick:
     let popup: UiPopupHandle | null = null;
     let model: CommandRatingModel | null = null;
     const fullWidth = new WeakMap<Node, number>();
+    /** 目前畫在彈窗裡的小件；同鍵重開（彈窗沒關）時先拆掉，不重疊畫第二份 */
+    let parts: { destroy(): void }[] = [];
 
     const close = (): void => { popup?.destroy(); popup = null; };
 
     const open = (from: Node): void => {
         if (!model) return;
-        let parts: { destroy(): void }[] = [];
         const draw = (): void => {
             if (!popup || !model) return;
             for (const part of parts) part.destroy();
