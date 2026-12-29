@@ -1,0 +1,120 @@
+diff --git a/assets/scripts/core/systems/TallyCardDeployBadge.ts b/assets/scripts/core/systems/TallyCardDeployBadge.ts
+index 0d3d43983..a421e1fa1 100644
+--- a/assets/scripts/core/systems/TallyCardDeployBadge.ts
++++ b/assets/scripts/core/systems/TallyCardDeployBadge.ts
+@@ -88,3 +88,12 @@ export function resolveTallyDeployBadges(input: TallyDeployBadgeInput): TallyDep
+     const grayed = blocked && !(state === 'Downgrade');
+     return { state, reasonCode, tags, grayed };
+ }
++
++/**
++ * 卡面是否灰（＝不可拖曳）的單一判定：卡列灰遮罩、編制頁灰、拖曳守門都走這裡。
++ * 灰 = 停用（isDisabled）、殼戰法待補（pendingEffect），或 resolveTallyDeployBadges 判灰（鎖定、糧草不足、精銳滿且不降級）。
++ */
++export function isTallyCardGreyed(input: TallyDeployBadgeInput & { isDisabled?: boolean; pendingEffect?: boolean }): boolean {
++    if (input.isDisabled || input.pendingEffect) return true;
++    return resolveTallyDeployBadges(input).grayed;
++}
+diff --git a/assets/scripts/ui/components/TigerTallyComposite.ts b/assets/scripts/ui/components/TigerTallyComposite.ts
+index 1525dc706..4ce9143c1 100644
+--- a/assets/scripts/ui/components/TigerTallyComposite.ts
++++ b/assets/scripts/ui/components/TigerTallyComposite.ts
+@@ -45,7 +45,7 @@ import {
+     withTallyCardTextFallback,
+     Rgba,
+ } from '../../core/systems/TallyCardStyle';
+-import { resolveTallyDeployBadges, type TallyBadgeTone } from '../../core/systems/TallyCardDeployBadge';
++import { isTallyCardGreyed, resolveTallyDeployBadges, type TallyBadgeTone } from '../../core/systems/TallyCardDeployBadge';
+ import { isTallyCardPendingEffect } from '../shared/TallyPendingEffect';
+ import { battleUnitLabel } from '../../battle/shared/BattleLogLabel';
+ import { localizeTallyCard } from '../../battle/shared/TallyCardLabel';
+@@ -927,6 +927,18 @@ export class TigerTallyComposite extends CompositePanel {
+             if (action === 'show-peek') this._showPeek(cardNode, data);
+             else if (action === 'hide-peek') this._hidePeek();
+             else if (ev) {
++                // 灰卡不可拖（與卡面灰遮罩同一判定）：不發拖曳事件，改開說明面板（與點灰卡同一條路）
++                if (isTallyCardGreyed({
++                    shortfall: this._statusOf(data),
++                    downgradeAllowed: this._downgradeAllowed,
++                    setActive: !!data.tallyTemplateId && this._setActiveTemplateIds.has(data.tallyTemplateId),
++                    lockReason: data.deployLock ?? null,
++                    isDisabled: data.isDisabled,
++                    pendingEffect: isTallyCardPendingEffect(data),
++                })) {
++                    services().event.emit(UI_EVENTS.CardShortTapped, { index: i, data });
++                    continue;
++                }
+                 // begin-drag：交給 DeployComposite 啟動拖曳殘影（全場只重用一個殘影節點）
+                 emitDeployDragDebug('TigerTallyComposite', 'emit-card-drag-start', { index: i, unitType: data.unitType });
+                 // 拖曳中的卡不搬：先把這張卡的文字搬回卡上，放手（TOUCH_END／CANCEL）時再搬回文字層
+diff --git a/assets/scripts/ui/shared/TallyPendingEffect.ts b/assets/scripts/ui/shared/TallyPendingEffect.ts
+index 85a7b085a..12be47c8e 100644
+--- a/assets/scripts/ui/shared/TallyPendingEffect.ts
++++ b/assets/scripts/ui/shared/TallyPendingEffect.ts
+@@ -1,12 +1,30 @@
+ // 虎符殼戰法判定（PROG-2-10436）：UI 層唯一的判定入口，判定依據只來自 BattleSkillProfiles.pendingEffect，不在 UI 內另列清單。
+ import { battleTr } from '../../core/managers/BattleTr';
+ import { isBattleSkillImplemented, resolveBattleSkillProfile } from '../../core/systems/BattleSkillProfiles';
+-import { RULED_EXTRA_TALLIES, resolveTallyTemplateId } from '../../core/config/TigerTallySpecTactics';
++import { RULED_EXTRA_TALLIES, TIGER_TALLY_SPEC_TACTICS, resolveTallyTemplateId } from '../../core/config/TigerTallySpecTactics';
+ import { RESILIENCE_TRAIT, TALLY_PASSIVE_BY_TEMPLATE } from '../../battle/shared/TallyPassive';
+ 
+-/** 綁定的虎符戰法尚未實作效果（殼，TRP-15）：沒有綁定或已實作都回 false */
+-export function isTallyCardPendingEffect(data: { battleSkillId?: string }): boolean {
+-    return !!data.battleSkillId && !isBattleSkillImplemented(data.battleSkillId);
++/**
++ * 仍維持擋的虎符模板（使用者裁定）：南蠻象兵有被動但規格未定；南蠻勇士、南蠻豹騎為裁定追加、無被動。
++ * 有被動但端到端不生效的卡不列在這裡，直接放行（見 tests/TallyPassiveEndToEnd.test.ts）。
++ */
++const TALLY_KEPT_BLOCKED_TEMPLATES: readonly string[] = ['tiger-tally-nan-man', 'tiger-tally-nan-man-yong-shi', 'tiger-tally-nan-man-bao-qi'];
++
++/** battleSkillId → 虎符模板 id（反查規格表與裁定追加表） */
++const TALLY_TEMPLATE_BY_SKILL_ID: Readonly<Record<string, string>> = Object.fromEntries(
++    [...TIGER_TALLY_SPEC_TACTICS, ...RULED_EXTRA_TALLIES].map((t) => [t.battleSkillId, t.tacticId]),
++);
++
++/**
++ * 出陣擋（殼）判定：綁定的戰法沒有實作，且這張卡也沒有生效的被動就擋。
++ * 有被動（被動表）就放行，即使戰法殼還沒實作；南蠻三張維持擋。沒有綁定或已實作都回 false。
++ */
++export function isTallyCardPendingEffect(data: { battleSkillId?: string; tacticId?: string }): boolean {
++    if (!data.battleSkillId || isBattleSkillImplemented(data.battleSkillId)) return false;
++    const tacticId = data.tacticId ?? TALLY_TEMPLATE_BY_SKILL_ID[data.battleSkillId];
++    if (tacticId && TALLY_KEPT_BLOCKED_TEMPLATES.includes(tacticId)) return true;
++    if (tacticId && TALLY_PASSIVE_BY_TEMPLATE[resolveTallyTemplateId(tacticId)]) return false;
++    return true;
+ }
+ 
+ /** 虎符卡主動招有沒有放招路徑（triggerTigerTallySkill 有沒有呼叫端）。接上時改 true；測試會比對原始碼，忘了改會紅 */
+diff --git a/tests/BattleUiBatch1.test.ts b/tests/BattleUiBatch1.test.ts
+index f816fc4c8..47259ff3d 100644
+--- a/tests/BattleUiBatch1.test.ts
++++ b/tests/BattleUiBatch1.test.ts
+@@ -26,10 +26,10 @@ export function createBattleUiBatch1Suite(): TestSuite {
+     const suite = new TestSuite('BattleUiBatch1 (戰場 UI 第一批)');
+ 
+     suite.test('殼戰法判定：殼（pendingEffect）為待補；已實作戰法與無綁定卡不待補', () => {
+-        assert.isTrue(isTallyCardPendingEffect({ battleSkillId: 'tally-hu-chi' }), '殼戰法應待補');
++        assert.isTrue(isTallyCardPendingEffect({ battleSkillId: 'tally-nan-man-yong-shi' }), '殼戰法應待補');
+         assert.isFalse(isTallyCardPendingEffect({ battleSkillId: 'tally-charge' }), '已實作戰法不待補');
+         assert.isFalse(isTallyCardPendingEffect({}), '沒有綁定戰法不待補');
+-        assert.isTrue(resolveBattleSkillProfile('tally-hu-chi')?.pendingEffect === true);
++        assert.isTrue(resolveBattleSkillProfile('tally-nan-man-yong-shi')?.pendingEffect === true);
+         assert.isTrue(isBattleSkillImplemented("tally-charge"));
+     });
+ 
+diff --git a/tests/SortieTallyPending.test.ts b/tests/SortieTallyPending.test.ts
+index 50191ec71..81a738e50 100644
+--- a/tests/SortieTallyPending.test.ts
++++ b/tests/SortieTallyPending.test.ts
+@@ -13,8 +13,8 @@ import { buildTallyCardCatalog } from '../assets/scripts/core/config/TallyCardCa
+ import { isTallyCardPendingEffect } from '../assets/scripts/ui/shared/TallyPendingEffect';
+ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+ 
+-const SHELL_SSR = 'tiger-tally-dan-yang';      // 步兵 rare，殼（tally-dan-yang）
+-const SHELL_CAV = 'tiger-tally-tie-qi';        // 騎兵 epic，殼（tally-tie-qi）
++const SHELL_SSR = 'tiger-tally-nan-man-yong-shi'; // 步兵 rare，殼（tally-nan-man-yong-shi，裁定追加、無被動）
++const SHELL_CAV = 'tiger-tally-nan-man-bao-qi';    // 騎兵 rare，殼（tally-nan-man-bao-qi，裁定追加、無被動）
+ const USABLE_CAV = 'tiger-tally-cavalry-shock'; // 騎兵 normal，可用
+ const USABLE_CAV2 = 'tiger-tally-hu-bao';       // 騎兵 epic，可用
+ 
