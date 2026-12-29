@@ -1,0 +1,90 @@
+diff --git a/assets/scripts/ui/life/FirstYearPancakeEntry.ts b/assets/scripts/ui/life/FirstYearPancakeEntry.ts
+index 98ec68409..c1047b7f3 100644
+--- a/assets/scripts/ui/life/FirstYearPancakeEntry.ts
++++ b/assets/scripts/ui/life/FirstYearPancakeEntry.ts
+@@ -76,3 +76,4 @@ export class FirstYearPancakeEntry {
+         session.commitLifeQuota(markPancakeStep(step, session.lifeWorkQuota, seasonKeyOf(t.currentYear, t.currentSeason)));
+-        if (step === 'eat') { this.show(); return; }
++        // 吃完：彈窗已由點擊關掉，不再自動開下一步；要等當天再點牌子才開「回小院歇歇」
++        if (step === 'eat') return;
+         services().event.emit('SHOW_TOAST', { message: services().i18n.tr('life.pancake.rested', PANCAKE_ZH['life.pancake.rested']), duration: 2.5 });
+diff --git a/tests/FirstYearPancakeReopen.test.ts b/tests/FirstYearPancakeReopen.test.ts
+new file mode 100644
+index 000000000..2bb486b86
+--- /dev/null
++++ b/tests/FirstYearPancakeReopen.test.ts
+@@ -0,0 +1,74 @@
++// 陳伯餅攤：吃完一次後同一彈窗不可立刻再開；當天（同季）再點牌子才開「回小院歇歇」那一步
++import { Node, UITransform } from 'cc';
++import { assert, TestSuite } from './TestRunner';
++import { withNodes } from './UiKit.test';
++import { FirstYearPancakeEntry, type PancakePanel } from '../assets/scripts/ui/life/FirstYearPancakeEntry';
++import { PANCAKE_ZH } from '../assets/scripts/core/life/FirstYearPancake';
++import { emptyPracticeQuota, type PracticeQuotaState } from '../assets/scripts/core/life/LifeSkillPracticeQuota';
++import { ServiceLoader } from '../assets/scripts/core/managers/ServiceLoader';
++
++/* eslint-disable @typescript-eslint/no-explicit-any */
++
++/** 暫時換掉 ServiceLoader 的 session／i18n／event，跑完還原 */
++async function withFakeServices(run: (fake: { quota: () => PracticeQuotaState; toasts: string[] }) => void | Promise<void>): Promise<void> {
++    const svc = ServiceLoader.getInstance() as any;
++    const saved = { session: svc.session, i18n: svc.i18n, event: svc.event };
++    let quota: PracticeQuotaState = emptyPracticeQuota();
++    const toasts: string[] = [];
++    svc.session = {
++        gameTime: { currentSeason: 1, currentYear: 1 },
++        isCivilianYear: () => true,
++        get lifeWorkQuota() { return quota; },
++        commitLifeQuota: (q: PracticeQuotaState) => { quota = q; },
++    };
++    // 只換 tr（取中文後備）；其餘（字型、語系監聽）沿用真的 i18n
++    svc.i18n = Object.assign(Object.create(saved.i18n), { tr: (_key: string, zh: string) => zh });
++    svc.event = { emit: (_name: string, payload: { message: string }) => { toasts.push(payload.message); } };
++    try {
++        await run({ quota: () => quota, toasts });
++    } finally {
++        svc.session = saved.session;
++        svc.i18n = saved.i18n;
++        svc.event = saved.event;
++    }
++}
++
++/** 按牌子（與真實點擊同一條路：TOUCH_START＋TOUCH_END） */
++function pressSign(entry: FirstYearPancakeEntry): void {
++    const node: Node = (entry as any).button.node;
++    node.emit(Node.EventType.TOUCH_START);
++    node.emit(Node.EventType.TOUCH_END);
++}
++
++export function createFirstYearPancakeReopenSuite(): TestSuite {
++    const suite = new TestSuite('FirstYearPancakeReopen（吃完不連開；當天再點才開）');
++
++    suite.test('吃完一次：彈窗關掉、不自動再開；牌子還在；再點一次才開「回小院歇歇」', () => withNodes(() => withFakeServices(({ quota }) => {
++        const host = new Node('Canvas');
++        host.addComponent(UITransform).setContentSize(1280, 720);
++        const panels: PancakePanel[] = [];
++        const entry = new FirstYearPancakeEntry(host, (p) => panels.push(p));
++
++        entry.sync(true, 1280, 720);
++        assert.isTrue(entry.signRect() !== null, '春季大街應該看得到牌子');
++
++        // 第一次點牌子：開「吃胡麻餅」
++        pressSign(entry);
++        assert.equals(1, panels.length);
++        assert.equals(PANCAKE_ZH['life.pancake.eat'], panels[0].buttons[0].label);
++
++        // 點「吃胡麻餅」：彈窗（真實畫面會先銷毀）已關；這一下不能自動再開
++        panels[0].buttons[0].onTap?.();
++        assert.isTrue((quota().counts['year1_pancake'] ?? 0) > 0, '吃完應記在次數表');
++        assert.equals(1, panels.length, '吃完後同一彈窗不可立刻再開');
++        assert.isTrue(entry.signRect() !== null, '還沒回小院，牌子要留著');
++
++        // 同季再點牌子：才開「回小院歇歇」那一步
++        pressSign(entry);
++        assert.equals(2, panels.length);
++        assert.equals(PANCAKE_ZH['life.pancake.home'], panels[1].buttons[0].label);
++        assert.equals(PANCAKE_ZH['life.pancake.after'], panels[1].body);
++    })));
++
++    return suite;
++}
