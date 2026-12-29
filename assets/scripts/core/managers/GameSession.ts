@@ -3522,6 +3522,7 @@ export class GameSession implements AcademyRecordPort {
      * 一場只來一位：已有待命盟軍時不再邀請（回 already）。
      */
     public inviteAllyAid(): { status: 'none' | 'already' | 'declined' | 'accepted'; nationName?: string; generalName?: string } {
+        this._dropFallenPendingAlly();
         if (this._pendingAlly) return { status: 'already', nationName: nationDef(this._pendingAlly.nationId)?.name, generalName: this._pendingAlly.generalName };
         const allies = buildAllyAidAllies(this._rivals.nations, (id) => nationDef(id)?.name ?? id, this.occupiedGeneralIds());
         if (allies.length === 0) return { status: 'none' };
@@ -3544,11 +3545,18 @@ export class GameSession implements AcademyRecordPort {
         return { status: 'accepted', nationName: nationDef(nationId)?.name ?? nationId, generalName };
     }
 
+    /** 邀到之後那一家滅亡了（換季併吞等）：待命盟軍作廢 */
+    private _dropFallenPendingAlly(): void {
+        const id = this._pendingAlly?.nationId;
+        if (id && this._rivals.nations.some((n) => n.id === id && n.fallen)) this._pendingAlly = null;
+    }
+
     /**
      * 開戰時取走待命盟軍：此時才 commitAllyAid（寫冷卻、記答應事件）；冷卻或兵力不足則放棄。
      * 回傳戰場入口參數（一場只一位，取走後清空）；沒有待命盟軍回 null。
      */
     public takePendingAlly(enemyNationId?: string): { generalName: string; nationName: string; troop: string; ref: { battleId: string; nationId: string; generalId: string; enemyNationId?: string } } | null {
+        this._dropFallenPendingAlly();
         const pending = this._pendingAlly;
         if (!pending) return null;
         this._pendingAlly = null;
