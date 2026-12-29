@@ -1,0 +1,167 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index 728d9a35c..5e549a9e8 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -299,7 +299,7 @@ import { parseOccupancyMatrix, type OccupancyMatrixV1 } from '../../shared/occup
+ import { parseFamilyConfig, spouseCapFor, type FamilyConfigV1 } from '../../shared/family/FamilyConfig';
+ import { checkMatchmakerTrigger, type MatchmakerPromptType } from '../systems/MatchmakerGuideManager';
+ import { FamilyService } from '../../shared/family/FamilyService';
+-import { isEmptyFamilyState, type NursingMethod } from '../../shared/family/FamilyTypes';
++import { isEmptyFamilyState, type FamilyMemberRecord, type NursingMethod } from '../../shared/family/FamilyTypes';
+ import type { OccupancyKind, OccupancyRecord } from '../../shared/occupancy/OccupancyTypes';
+ import type { SkillLearnAuthority } from '../../shared/skill/SkillTypes';
+ import { GeneralSkillStore } from '../systems/skill/GeneralSkillStore';
+@@ -2613,7 +2613,20 @@ export class GameSession implements AcademyRecordPort {
+     }
+ 
+     /** 靈卡快照：名冊外的死者才查這裡（名冊上以 status 為準）。讀取是非同步，換季／戰死／讀檔後刷新。 */
+-    private _spiritDeadIds: Set<string> = new Set();
++    private _spiritDeadIds: Map<string, number> = new Map();
++
++    /**
++     * 靈卡死亡時點換成「累計季」（與 FamilyMemberRecord.joinedAt 同刻度）。
++     * deathContext.year 從 1 起、season 為 1..SEASONS_PER_YEAR（見 GameClock）；換算不了就回 null（當活著）。
++     */
++    private static _deathSeasonIndex(ctx: { season?: unknown; year?: unknown } | undefined): number | null {
++        const { season, year } = ctx ?? {};
++        if (!Number.isInteger(season) || !Number.isInteger(year)) return null;
++        const s = season as number;
++        const y = year as number;
++        if (s < 1 || s > SEASONS_PER_YEAR || y < 1) return null;
++        return (y - 1) * SEASONS_PER_YEAR + (s - 1);
++    }
+ 
+     /**
+      * 從 LegacyService 的 spirit_cards 讀出「本局」已死者 uid：cause 只認 age（季結老死）與 battle（戰死）。
+@@ -2624,23 +2637,25 @@ export class GameSession implements AcademyRecordPort {
+     private async _refreshSpiritDeadIds(): Promise<void> {
+         const archiver = this._lifecycle?.getArchiver?.();
+         if (!archiver) {
+-            this._spiritDeadIds = new Set();
++            this._spiritDeadIds = new Map();
+             return;
+         }
+         try {
+             const cards = await archiver.getAllSpiritCards();
+             const fresh = archiver.freshlyArchivedUids();
+-            this._spiritDeadIds = new Set(cards
+-                .filter((c) => {
+-                    const owner = (c as { sourceGameId?: unknown }).sourceGameId;
+-                    if (owner === undefined) return fresh.has(c.uid);
+-                    return owner === this._npcPlayerId;
+-                })
+-                .filter((c) => c.deathContext?.cause === 'age' || c.deathContext?.cause === 'battle')
+-                .map((c) => c.uid));
++            const dead = new Map<string, number>();
++            for (const c of cards) {
++                const owner = (c as { sourceGameId?: unknown }).sourceGameId;
++                const local = owner === undefined ? fresh.has(c.uid) : owner === this._npcPlayerId;
++                if (!local) continue;
++                if (c.deathContext?.cause !== 'age' && c.deathContext?.cause !== 'battle') continue;
++                const at = GameSession._deathSeasonIndex(c.deathContext);
++                if (at !== null) dead.set(c.uid, at);
++            }
++            this._spiritDeadIds = dead;
+         } catch (error) {
+             console.warn('[GameSession] 讀取英靈卡失敗，名冊外死者暫不計為已死', error);
+-            this._spiritDeadIds = new Set();
++            this._spiritDeadIds = new Map();
+         }
+     }
+ 
+@@ -2648,19 +2663,23 @@ export class GameSession implements AcademyRecordPort {
+      * 配偶是否已去世：名冊上有此人就只看 status（名冊上非陣亡＝在世，即使靈卡有舊紀錄）；
+      * 名冊外才看本局靈卡快照。下野、被俘、退役都不寫靈卡、名冊上也不是 dead，所以都算在世。
+      */
+-    private _isDeadSpouse(): (personId: string) => boolean {
++    private _isDeadSpouse(): (member: FamilyMemberRecord) => boolean {
+         const onRoster = new Map(this._roster.getAll().map((g) => [g.id, g] as const));
+-        return (personId: string) => {
+-            const general = onRoster.get(personId);
++        const now = this._clock.state.totalSeasonsElapsed;
++        return (member: FamilyMemberRecord) => {
++            const general = onRoster.get(member.personId);
+             if (general) return isGeneralDead(general);
+-            return this._spiritDeadIds.has(personId);
++            // 名冊外：靈卡死亡時點必須落在 [成婚, 現在] 才算死；換算不確定或時點對不上就當活著（寧可漏判）
++            const at = this._spiritDeadIds.get(member.personId);
++            if (at === undefined) return false;
++            return Number.isFinite(member.joinedAt) && member.joinedAt <= at && at <= now;
+         };
+     }
+ 
+     /** 本家（未分家）已死配偶數：只影響名額上限（規格：分家者不佔本家名額，名額計數維持原本的 spouseCount()） */
+     private _deadSpouseCount(): number {
+         const dead = this._isDeadSpouse();
+-        return this._family.members('spouse').filter((m) => m.branchId === null && dead(m.personId)).length;
++        return this._family.members('spouse').filter((m) => m.branchId === null && dead(m)).length;
+     }
+ 
+     /** 目前佔名額的配偶數（扣掉未分家死者）；顯示與年度開局計數都用這個 */
+@@ -2671,7 +2690,7 @@ export class GameSession implements AcademyRecordPort {
+     /** 宗族月俸與年度評分用：含分家者（原本 members('spouse')），只扣已死者 */
+     private _liveSpouseCountWithBranched(): number {
+         const dead = this._isDeadSpouse();
+-        return this._family.members('spouse').filter((m) => !dead(m.personId)).length;
++        return this._family.members('spouse').filter((m) => !dead(m)).length;
+     }
+ 
+     /**
+@@ -5818,7 +5837,7 @@ export class GameSession implements AcademyRecordPort {
+         /** 開新局：時鐘與卡組歸零，名冊不動（由開場流程決定初始武將） */
+     public startNewGame(seed: number = Math.floor(Math.random() * 4294967296)): void {
+         this._unificationSeen = false;
+-        this._spiritDeadIds = new Set();
++        this._spiritDeadIds = new Map();
+         this._lifecycle?.getArchiver?.()?.forgetFreshArchives();
+         this._seeded = new SeededRandom(seed);
+         this._preLifespanRoster = null;
+diff --git a/tests/DeadSpouseSlot.test.ts b/tests/DeadSpouseSlot.test.ts
+index f9b33dc89..f743c7cd6 100644
+--- a/tests/DeadSpouseSlot.test.ts
++++ b/tests/DeadSpouseSlot.test.ts
+@@ -172,7 +172,7 @@ export function createDeadSpouseSlotSuite(): TestSuite {
+         const host = session as unknown as { _npcPlayerId: string; _refreshSpiritDeadIds(): Promise<void>; _liveSpouseCount(): number };
+         assert.isTrue(marry(session, 'diao-chan'));
+         removeFromRoster(session, 'diao-chan');
+-        const card = (owner: string | undefined, cause: string) => ({ uid: 'diao-chan', ...(owner === undefined ? {} : { sourceGameId: owner }), deathContext: { cause } });
++        const card = (owner: string | undefined, cause: string) => ({ uid: 'diao-chan', ...(owner === undefined ? {} : { sourceGameId: owner }), deathContext: { cause, season: 1, year: 1 } });
+         await adapter.set('spirit_cards', [card('npc-other-game', 'age')]);
+         await host._refreshSpiritDeadIds();
+         assert.equals(1, host._liveSpouseCount(), '別局的卡不算本局死者，仍佔名額');
+@@ -314,5 +314,35 @@ export function createDeadSpouseSlotSuite(): TestSuite {
+         assert.equals(1, (s2 as unknown as { _liveSpouseCount(): number })._liveSpouseCount(), '存檔裡還活著，未存檔的死亡不算');
+     });
+ 
++    /** 舊局殘留：本機 spirit_cards 裡沒有 sourceGameId 的卡（別局留下、未標來源） */
++    async function plantUntaggedCard(adapter: MemoryStorageAdapter, uid: string, deathContext: { season: number; year: number }): Promise<void> {
++        const local = (await adapter.get<unknown[]>('spirit_cards')) ?? [];
++        await adapter.set('spirit_cards', [...local, { uid, name: uid, faction: 'x', deathContext: { battleId: '', cause: 'age', ...deathContext } }]);
++    }
++
++    // 紅測試（r45 修法前必紅）：未標舊卡 → 存檔（claimCards 會標上本局）→ 全新 session 讀檔，同 id 在世配偶不可被判死
++    const LEFTOVER_CASES = [
++        { label: '死亡時點早於成婚', seasonsBeforeMarry: 2, deathContext: { season: 1, year: 1 } },
++        { label: '死亡時點晚於現在', seasonsBeforeMarry: 0, deathContext: { season: 1, year: 5 } },
++    ] as const;
++    for (const c of LEFTOVER_CASES) {
++        suite.test(`舊局殘留未標卡（${c.label}）＋同 id 在世配偶不在名冊：存讀（全新 session）後仍佔名額`, async () => {
++            const A = new MemoryStorageAdapter();
++            const s1 = await newSession();
++            s1.setSaveService(new PlayerSaveService(A));
++            s1.setLifecycle(new LegacyService(A));
++            s1.setAutoSave(false);
++            for (let i = 0; i < c.seasonsBeforeMarry; i++) await s1.advanceSeason();
++            assert.isTrue(marry(s1, 'diao-chan'));
++            removeFromRoster(s1, 'diao-chan');
++            await plantUntaggedCard(A, 'diao-chan', c.deathContext);
++            await s1.save();
++            const s2 = await reopenSame(A);
++            const h2 = s2 as unknown as { _liveSpouseCount(): number; _deadSpouseCount(): number };
++            assert.equals(0, h2._deadSpouseCount(), '在世配偶不可被舊殘卡判死');
++            assert.equals(1, h2._liveSpouseCount(), '在世配偶仍佔名額');
++        });
++    }
++
+     return suite;
+ }
