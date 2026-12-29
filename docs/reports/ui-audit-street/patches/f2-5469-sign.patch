@@ -1,0 +1,94 @@
+diff --git a/assets/scripts/core/life/FirstYearPancake.ts b/assets/scripts/core/life/FirstYearPancake.ts
+index 174cc4084..2dcc6c421 100644
+--- a/assets/scripts/core/life/FirstYearPancake.ts
++++ b/assets/scripts/core/life/FirstYearPancake.ts
+@@ -19,2 +19,14 @@ export type PancakeStep = 'eat' | 'rest' | 'done';
+ 
++/** 牌子（入口鈕）擺放：中心原點、以場景寬高比例算；街上泡泡要避開這塊 */
++export const PANCAKE_SIGN = { dx: -130, yFrac: 0.18, w: 220, h: 76 } as const;
++
++export interface PancakeSignRect { x: number; y: number; w: number; h: number }
++
++/** 牌子在場景中心原點座標下的矩形（與 FirstYearPancakeEntry 擺放同一套數字） */
++export function pancakeSignRect(w: number, h: number): PancakeSignRect {
++    const cx = w / 2 + PANCAKE_SIGN.dx;
++    const cy = h * PANCAKE_SIGN.yFrac;
++    return { x: cx - PANCAKE_SIGN.w / 2, y: cy - PANCAKE_SIGN.h / 2, w: PANCAKE_SIGN.w, h: PANCAKE_SIGN.h };
++}
++
+ const ATE = 'year1_pancake';
+diff --git a/assets/scripts/ui/life/FirstYearPancakeEntry.ts b/assets/scripts/ui/life/FirstYearPancakeEntry.ts
+index 65728eae2..ce1e76222 100644
+--- a/assets/scripts/ui/life/FirstYearPancakeEntry.ts
++++ b/assets/scripts/ui/life/FirstYearPancakeEntry.ts
+@@ -4,3 +4,3 @@
+ import type { Node } from 'cc';
+-import { markPancakeStep, PANCAKE_ZH, pancakeStep, type PancakeStep } from '../../core/life/FirstYearPancake';
++import { markPancakeStep, PANCAKE_SIGN, PANCAKE_ZH, pancakeSignRect, pancakeStep, type PancakeSignRect, type PancakeStep } from '../../core/life/FirstYearPancake';
+ import { seasonKeyOf } from '../../core/life/LifeSkillPracticeQuota';
+@@ -16,2 +16,8 @@ export class FirstYearPancakeEntry {
+     private placed = '';
++    private rect: PancakeSignRect | null = null;
++
++    /** 牌子現在蓋住的範圍（場景中心原點）；沒顯示＝null。街上泡泡要避開它 */
++    signRect(): PancakeSignRect | null {
++        return this.button?.node.isValid && this.button.node.active ? this.rect : null;
++    }
+ 
+@@ -34,3 +40,6 @@ export class FirstYearPancakeEntry {
+         this.button.node.active = show;
+-        if (show) this.button.place(w / 2 - 130, h * 0.18, 220, 76);
++        if (show) {
++            this.button.place(w / 2 + PANCAKE_SIGN.dx, h * PANCAKE_SIGN.yFrac, PANCAKE_SIGN.w, PANCAKE_SIGN.h);
++            this.rect = pancakeSignRect(w, h);
++        } else this.rect = null;
+     }
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index c5b57db89..00466ceb9 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -6936,2 +6936,5 @@ export class LifeProtoScene extends Component {
+         for (const r of this.ringKeepOut().concat(rail)) view.crowd.push(screenToWorldRect(r, px, py, k));
++        // 陳伯餅攤的牌子也是街上固定物：泡泡不蓋它
++        const sign = this.pancake?.signRect();
++        if (sign) view.crowd.push(screenToWorldRect(sign, px, py, k));
+         return view;
+diff --git a/tests/FirstYearPancakeSign.test.ts b/tests/FirstYearPancakeSign.test.ts
+new file mode 100644
+index 000000000..e37f98b53
+--- /dev/null
++++ b/tests/FirstYearPancakeSign.test.ts
+@@ -0,0 +1,33 @@
++// 大街「陳伯餅攤」牌子：街上泡泡避開牌子（橫屏 1280x720）
++import { assert, TestSuite } from './TestRunner';
++import { pancakeSignRect } from '../assets/scripts/core/life/FirstYearPancake';
++import { BUBBLE_MARGIN, placeBubbleClear, type BubbleRect } from '../assets/scripts/ui/life/LifeBubblePlace';
++
++const hit = (a: BubbleRect, b: BubbleRect): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
++
++export function createFirstYearPancakeSignSuite(): TestSuite {
++    const suite = new TestSuite('FirstYearPancakeSign（餅攤牌子不被泡泡蓋）');
++
++    suite.test('牌子矩形與入口鈕擺放一致（中心原點，寬 220、高 76）', () => {
++        const r = pancakeSignRect(1280, 720);
++        assert.isTrue(r.w === 220 && r.h === 76);
++        assert.isTrue(Math.abs(r.x + r.w / 2 - (640 - 130)) < 0.01);
++        assert.isTrue(Math.abs(r.y + r.h / 2 - 720 * 0.18) < 0.01);
++    });
++
++    suite.test('大街橫屏：泡泡擺在牌子旁邊時不蓋牌子，也不出畫面', () => {
++        const sign = pancakeSignRect(1280, 720);
++        const view = { l: -640, r: 640, b: -360, t: 260 };
++        const w = 280;
++        const h = 90;
++        // 說話的人在牌子左下方，泡泡原本會往右上延伸進牌子
++        const at = placeBubbleClear(380, 60, w, h, view, [], [sign], 20);
++        if (at === null) return; // 擺不下就不顯示，也不蓋牌子
++        const box = { x: at.x, y: at.y, w: w * at.scale, h: h * at.scale };
++        assert.isFalse(hit(box, sign));
++        assert.isTrue(box.x >= view.l + BUBBLE_MARGIN && box.x + box.w <= view.r - BUBBLE_MARGIN);
++        assert.isTrue(box.y + box.h <= view.t - BUBBLE_MARGIN);
++    });
++
++    return suite;
++}
