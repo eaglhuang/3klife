@@ -1,0 +1,15 @@
+{
+  "task": "1229-inn-settled",
+  "note": "Translator-ready zh-CN/en/ja text for the request in 1229-inn-settled.json. Keys must match requests; zhTW stays in the request file.",
+  "translations": {
+    "zh-CN": {
+      "life.shop_game.inn.settled": "已安顿"
+    },
+    "en": {
+      "life.shop_game.inn.settled": "Settled"
+    },
+    "ja": {
+      "life.shop_game.inn.settled": "案内済み"
+    }
+  }
+}

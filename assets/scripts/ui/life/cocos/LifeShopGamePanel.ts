@@ -599,6 +599,7 @@ export class LifeShopGamePanel extends Component {
             this.matchK++;
             this.tileOn[i] = false;
             setBoxColor(this.tiles[i], C_TILE_DONE);
+            this.tileLbs[i].string = `${room.name}\n${room.tags.map((tg) => this.tagName(tg)).join('・')}\n${this.tf('life.shop_game.inn.settled', '已安頓')}`;
             if (this.matchK >= rounds) {
                 this.finish(innTier(this.matchCorrect, rounds, this.matchWrong));
                 return;

@@ -1,0 +1,12 @@
+{
+  "task": "1229-inn-settled",
+  "requests": [
+    {
+      "key": "life.shop_game.inn.settled",
+      "zhTW": "已安頓",
+      "screen": "life",
+      "maxWidth": 6,
+      "note": "客棧排房小玩法：配對成功的綠格第三行（房名／特徵／已安頓）；只有客棧排房用"
+    }
+  ]
+}
