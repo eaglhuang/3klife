@@ -40,7 +40,7 @@ export function createCopyLetterStringsSuite(): TestSuite {
 
     suite.test('開場信件標題定稿，四語系不再是暫定（裁決修正令 COPY-01）', () => {
         const expected: Record<string, string> = {
-            'zh-TW': '致你的一封信', 'zh-CN': '致你的一封信', en: 'A letter for you', ja: 'あなたへの一通の手紙',
+            'zh-TW': '醒來', 'zh-CN': '醒来', en: 'Awakening', ja: '目覚め',
         };
         for (const locale of LOCALES) {
             assert.equals(expected[locale], loadLocale(locale)['copy.letter.opening.title'], locale);
