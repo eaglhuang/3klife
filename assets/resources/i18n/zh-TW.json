@@ -1552,7 +1552,7 @@
   "ui.academy.flow.sess.mood.GOOD": "良好",
   "ui.academy.flow.sess.mood.NORMAL": "普通",
   "ui.academy.flow.sess.mood.LOW": "低落",
-  "ui.academy.flow.sess.mood.VERY_LOW": "絕不調",
+  "ui.academy.flow.sess.mood.VERY_LOW": "極低",
   "ui.academy.flow.sess.stat": "{0} {1}",
   "ui.academy.flow.sess.train": "訓練{0}",
   "ui.academy.flow.sess.aptitude": "適性 {0}",
