@@ -69,6 +69,29 @@ export function shopNameFor(cfg: ShopNamesConfig | null, venueId: string, locale
     return pickLocalized(shop.names[idx], locale);
 }
 
+/** 不用店名候選、一律取 life.scene.<id> 的建築（公會：第一年「公會」，之後「傭兵公會」） */
+export const SHOP_NAME_SCENE_ONLY: ReadonlySet<string> = new Set(['mkt_guild']);
+
+/** 候選取值：zh 語系照 pickLocalized（缺譯退 zh-TW）；非中文語系缺譯不退 zh-TW，免得漏中文 */
+function candidateFor(text: LocalizedText | undefined, locale: string): string | null {
+    if (!text) return null;
+    if (locale.startsWith('zh')) return pickLocalized(text, locale);
+    const hit = text[locale as ShopLocale];
+    return typeof hit === 'string' && hit.length > 0 ? hit : null;
+}
+
+/**
+ * 城市地圖景點名與玩家進店標題共用的同一支函式（r57 citymap name）。
+ * sceneText ＝呼叫端讀到的 life.scene.<id> 譯文（第一年別名已由 i18n 套用）。
+ * 有候選且語系可用時取候選第 0 個，否則回 sceneText。
+ */
+export function shopTitleOf(cfg: ShopNamesConfig | null, venueId: string, locale: string, sceneText: string): string {
+    if (!cfg || SHOP_NAME_SCENE_ONLY.has(venueId)) return sceneText;
+    const shop = cfg.shops.find((s) => s.venueId === venueId);
+    if (!shop || shop.names.length === 0) return sceneText;
+    return candidateFor(shop.names[0], locale) ?? sceneText;
+}
+
 /**
  * 季節促銷語顯示開關（預設關）。
  * 原因：life-shop-names.json 的四句促銷語都暗示打折或送禮，但市井店舖價格沒有對應變化

@@ -6,6 +6,8 @@
  * 能真正切換場景的景點由宿主以 canEnter 判斷，景點頁才出現「前往」鈕。文字全走 i18n（缺譯退回中文預設）。
  */
 import { mapFillerExcluded } from './LifeCityAbsent';
+import shopNamesJson from '../../../../resources/data/life-shop-names.json';
+import { parseShopNames, shopTitleOf } from '../LifeShopNameModel';
 import { _decorator, Color, Component, Graphics, Label, Node, resources, Sprite, SpriteFrame, UITransform } from 'cc';
 import cityJson from '../../../../resources/data/life-city-map.luoyang.json';
 import catalogJson from '../../../../resources/data/life-skill-catalog.json';
@@ -121,6 +123,7 @@ const { ccclass } = _decorator;
 @ccclass('LifeCityMapPanel')
 export class LifeCityMapPanel extends Component {
     private t: Translate = (k) => k;
+    private readonly shopNames = parseShopNames(shopNamesJson);
     private host!: CityMapHost;
     private onClose: () => void = () => undefined;
     private city: CityMapData = cityJson as unknown as CityMapData;
@@ -225,6 +228,16 @@ export class LifeCityMapPanel extends Component {
         return s && s !== key ? s : zh;
     }
 
+    /** 景點名＝玩家進店標題（同一支 shopTitleOf；缺 life.scene 譯鍵時退回地圖資料的名字） */
+    private spotTitleOf(sceneId: string, fallback: string): string {
+        return shopTitleOf(this.shopNames, sceneId, services().i18n.currentLocale, this.tr(`life.scene.${sceneId}`, fallback));
+    }
+
+    /** 分區名走翻譯鍵 life.citymap.district.<id>；缺鍵或空字串退回城市地圖 json 的 name */
+    private districtTitleOf(d: { id: string; name: string }): string {
+        return this.tr(`life.citymap.district.${d.id}`, d.name);
+    }
+
     private label(parent: Node, text: string, size: number, color: Color, x: number, y: number, w: number, h: number): void {
         const box = newUiNode('Text', parent);
         this.put(box, x, y, w, h);
@@ -270,7 +283,8 @@ export class LifeCityMapPanel extends Component {
         const top = h * 0.9;
         const scrim = makeBox(this.content, 'Panel', C_PANEL);
         this.put(scrim, w / 2, h / 2, pw, h * 0.8);
-        const title = findSpot(this.city, this.st.spotId ?? '')?.name ?? '';
+        const titleSpot = findSpot(this.city, this.st.spotId ?? '');
+        const title = titleSpot ? this.spotTitleOf(titleSpot.sceneId, titleSpot.name) : '';
         this.label(this.content, title, 34, C_GOLD, w / 2, top - 36, pw * 0.5, 56);
         this.button('Close', C_CLOSE, this.tr('life.citymap.close', '關閉'), left + 74, top - 36, 120, 56, () => this.onClose());
         // 返回固定在右上
@@ -484,7 +498,7 @@ export class LifeCityMapPanel extends Component {
             weather: this.weatherEffects(),
             spot: (id) => {
                 const s = findSpot(this.city, id);
-                return s ? { name: s.name, preparing: isPreparing(s) } : null;
+                return s ? { name: this.spotTitleOf(s.sceneId, s.name), preparing: isPreparing(s) } : null;
             },
             onSpot: (id) => {
                 this.st = jumpToSpot(this.city, id);
@@ -669,7 +683,7 @@ export class LifeCityMapPanel extends Component {
         const district = this.city.districts.find(d => d.id === s.district);
         let y = artY - artH / 2 - 28;
         const status = isPreparing(s) ? this.tr('life.citymap.preparing', '籌備中') : '';
-        this.label(this.content, `${district ? district.name : ''}${status ? '　' + status : ''}`, 24, C_GOLD, cx, y, a.r - a.l, 40);
+        this.label(this.content, `${district ? this.districtTitleOf(district) : ''}${status ? '　' + status : ''}`, 24, C_GOLD, cx, y, a.r - a.l, 40);
         y -= 40;
         if (isPreparing(s)) {
             this.label(this.content, this.tr('life.citymap.preparingHint', '這裡還在整修，之後再來看看。'), 22, C_TEXT, cx, y, a.r - a.l, 36);

@@ -59,7 +59,7 @@ import type { StreetEventApplyResult } from '../LifeStreetEventApply';
 import { realGeneralKeyOf, workDisplayName } from '../../../core/life/LifeWorks';
 import streetJson from '../../../../resources/data/life-proto-street.json';
 import shopNamesJson from '../../../../resources/data/life-shop-names.json';
-import { parseShopNames, shopNameFor } from '../LifeShopNameModel';
+import { parseShopNames, shopTitleOf } from '../LifeShopNameModel';
 import { layoutLordChoice } from '../LifeLordStepIn';
 import buildingSignsJson from '../../../../resources/data/life-building-signs.json';
 import duoLinesJson from '../../../../resources/data/life-duo-lines.json';
@@ -1258,7 +1258,7 @@ export class LifeProtoScene extends Component {
 
     /** 店名：目前固定取第一個候選；讀不到資料退回 life.scene.<id> */
     private shopNameOf(venueId: string): string {
-        return shopNameFor(this.shopNames, venueId, services().i18n.currentLocale) ?? this.tr(`life.scene.${venueId}`, venueId);
+        return shopTitleOf(this.shopNames, venueId, services().i18n.currentLocale, this.tr(`life.scene.${venueId}`, venueId));
     }
 
     private buildVenues(dotFrame: ReturnType<QSymbolView['frameOf']>): void {
