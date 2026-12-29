@@ -18,3 +18,24 @@ diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/m
                      .map((g) => {
                          const raw = percentView(g) as unknown as Record<string, unknown>;
                          const stats: Record<string, number> = {};
+@@ -257,5 +257,20 @@
+         assert.equals('阿明練習了武藝', quiet[0].lines[0]);
+     });
+ 
++    suite.test('TC-IDLE-09 年齡不明不放行：舉手名單只收已知年齡 ≥16 的武將；年齡不明者不舉手，15 歲不舉手（抽籤時）、16 歲以上照常', async () => {
++        // 季初會先長一歲再抽籤：14 歲抽籤時是 15 歲，應不舉手；每次用新局（不同種子）各推一季
++        const gen = (id: string, age?: number) => ({ id, name: `武將${id}`, faction: 'player', gender: '男', ...(age === undefined ? {} : { age }), hp: 1000, ep: 99, str: 60, int: 60, lea: 60, pol: 60, cha: 60, luk: 60, status: 'alive' }) as unknown as import('../assets/scripts/core/models/GeneralUnit').GeneralConfig;
++        const seen = new Set<string>();
++        for (let i = 0; i < 10; i++) {
++            const session = new GameSession(i + 1);
++            session.setRosterStore(new InMemoryRosterStore([gen('noage'), gen('kid14', 14), gen('adult30', 30), gen('teen16', 16)]));
++            await session.advanceSeason(0);
++            for (const id of session.idleProposalIds()) seen.add(id);
++        }
++        assert.isFalse(seen.has('noage'), '年齡不明的武將不可舉手');
++        assert.isFalse(seen.has('kid14'), '抽籤時 15 歲不在舉手名單（minAge 16）');
++        assert.isTrue(seen.has('teen16') || seen.has('adult30'), '已知年齡 ≥16 的武將仍會舉手（對照）');
++    });
++
+     return suite;
+ }
