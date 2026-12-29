@@ -1,6 +1,6 @@
 diff --git a/i18n-requests/PROG-r57-life-find-name.json b/i18n-requests/PROG-r57-life-find-name.json
 new file mode 100644
-index 0000000..bdbfc86
+index 0000000..640052d
 --- /dev/null
 +++ b/i18n-requests/PROG-r57-life-find-name.json
 @@ -0,0 +1,96 @@
@@ -82,7 +82,7 @@ index 0000000..bdbfc86
 +      "zhTW": "花鬘",
 +      "screen": "life",
 +      "maxWidth": 7,
-+      "note": "待總PM 過目。單名武將，無姓。英文 Huaman 與遊戲既有寫法一致。"
++      "note": "待總PM 過目。單名武將，無姓。英文改為 Hua Man（花為姓、鬘為名，依 T 指示），不沿用既有 Huaman 寫法。"
 +    },
 +    {
 +      "key": "life.find.name.xiahoushi",
@@ -102,7 +102,7 @@ index 0000000..bdbfc86
 +}
 diff --git a/i18n-requests/PROG-r57-life-find-name.translations.json b/i18n-requests/PROG-r57-life-find-name.translations.json
 new file mode 100644
-index 0000000..b4b1f52
+index 0000000..310d9ea
 --- /dev/null
 +++ b/i18n-requests/PROG-r57-life-find-name.translations.json
 @@ -0,0 +1,51 @@
@@ -121,7 +121,7 @@ index 0000000..b4b1f52
 +      "life.find.name.mayunlu": "Ma Yunlu",
 +      "life.find.name.wangyuanji": "Wang Yuanji",
 +      "life.find.name.baosanniang": "Bao Sanniang",
-+      "life.find.name.huaman": "Huaman",
++      "life.find.name.huaman": "Hua Man",
 +      "life.find.name.xiahoushi": "Lady Xiahou",
 +      "life.find.name.zhurongfuren": "Lady Zhurong"
 +    },
@@ -157,3 +157,4 @@ index 0000000..b4b1f52
 +    }
 +  }
 +}
+\ No newline at end of file
