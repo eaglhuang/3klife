@@ -76,3 +76,31 @@
 - **寄售「玩家上架」入口**：未找到。
 - **#9 出巡：開局即開**（第 1 年第 1 季），不需要成人條件。所以出巡滿分盲盒可用，且 4-1 的「2 年後是否可達」已解決：可達。
 - **#7 名將挑戰賽**：入口在手冊與更多選單；季以真實時間計（C2）。與先前的「14 天一季」說法需對齊；以 C2 為準，原 `TournamentSeason.ts:13-21` 的日數待確認。
+
+## 第五輪：併入 C 報告（cloud/C-resource 的 docs/reports/year-goals/systems-c2.md）
+
+- **兵符（#14）**：裝上、忠誠、技能都有入口與存檔欄位。技能收回受 `GameSession.ts:4230` 的 `v66On('tallyReclaim')` 功能開關控制，預設 false（`V66Switches.ts:15`）。因此「收回」不可達，**技能可達性待查**。
+- **坐騎（#19）**：排除（預設關，需 `?mount=1`，`MountData.ts:10-12`）。
+- **裝備（#16）**：換裝、分解可用（預設開，`GameSession.ts:4075`、`:4137`）。打造與神器在碼中找不到。傳家寶只見作品旗標，無獎勵。
+- **俘虜（#8）**：一般四格：勸降、招募、關押、放走（`PrisonerDisposalController.ts:35`）。名聲獎勵 R100／SR300／SSR500（`PrisonerOfWar.ts:74`）。斬首只在 `?powFour=1`，且未滿 18 與君主不可斬（`PowFour.ts:44-46`）。贖金是關押後獨立選項（`GameSession.ts:6528`），需原勢力仍在名冊。
+- **結盟**：入口在內政→外交（`LobbyScene.ts:4404`），邦交 ≥40、盟友 ≤3、未交戰（`AllianceTreaty.ts:195-210`）。起始季未查。
+- **玩家宣戰（#30）**：入口征伐頁 `CampaignPage.ts:168` → `RivalNations.ts:251`。`warBlock` 未讀。諸侯 AI 宣戰 2 年春起（`WorldStageTypes.ts:115`）。**宣戰年限仍待查**，不可直接寫「第 2 年春起」。
+- **打下諸侯城（#？）**：出征開；「搶先」效果需 cityTribute，預設關（`V66Switches.ts:21`）。
+- **情報購買**：預設關，只在 `?intelForecast=1` 預覽（`IntelPurchaseModel.ts:11-15`）。假消息 `FalseIntelService.ts:9` ENABLED=false，排除。
+- **出巡（#9）**：開局即開（`officer-feature-unlocks.json:15-19`，tier1），第 1 年第 1 季可進。民間期若無阿米會顯示等待成年提示（`LobbyScene.ts:3188`）。盲盒每日上限 3（`mystery-box.json:6-11`）。事件濾掉 adultOnly（`OutingRegionEvents.ts:538`）。
+- **名將挑戰賽（#7）**：入口在手冊（`LobbyScene.ts:4458`）與更多選單（`:8302`），不是晨報派遣板。**季以真實時間計，14 天一季，前 7 天培育**（`TournamentLocal.ts:218-226`）。賽季金 100～1500（`TournamentLocal.ts:134-141`）。
+- **行會雜差（新增，取代「公會升段」）**：大街行會店「來打工」（`LifeProtoScene.ts:6014-6022`），第 1 年季 1、2，需店內有自家家臣。家族銀兩 15／20（`GuildErrand.ts:14,17-18`）。**只限第 1 年，不列入 2～5 年目標。**
+- **作品全服首發（#12）**：大街「我的作品」（`LifeProtoScene.ts:2886-2890`），無年季限制。**獎勵只有本機首發 `BUNDLE_LIFE_FIRST_FIND`（`reward-config.json:573`）；全服獎勵單機不發（`LifeRecipes.ts:306-309`）。** 因此 4-3 的「留名」在單機上沒有全服獎勵，需改寫成「本機首發」。
+- **「含酒」限制**：`GameSession.ts:3894` 只擋送禮，不擋製作。製作端酒的未成年 gate 未查（`PlayWorkOutput.ts:33` 為推測）。
+- **寄售（#？）**：「玩家上架」入口未找到（`LifePlayerListPanel` 無開啟呼叫）。排除。
+
+## 若 v67 打開就加入（T 的要求：關著的功能不直接排除）
+
+| 功能 | 開關 | 預設 | 若打開可用的目標 |
+|---|---|---|---|
+| 城市系列（建設、城升級、派人打探、搶先打城、太守自動任命） | `cityTribute`（`V66Switches.ts:21`） | false | 3 夏、5 夏的城市建設目標；派人打探他家城 |
+| 兵符收回技能 | `tallyReclaim`（`V66Switches.ts:15`） | false | 兵符收回一次 |
+| 情報購買 | `?intelForecast=1` | 關 | 購買一次情報 |
+| 假消息（計中計） | `FalseIntelService.ts:9` ENABLED | false | 計中計一次 |
+| 坐騎馴服 | `?mount=1` | 關 | 馴服一匹坐騎 |
+| 活教官、傳承奧義、俘虜斬首 | `?powFour=1`、`?heirArts=1` | 關 | 活教官一次、傳承奧義一次、斬首一名俘虜 |
