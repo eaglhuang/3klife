@@ -11,8 +11,7 @@ import * as path from 'path';
 import { LifeCityMapPanel } from '../assets/scripts/ui/life/cocos/LifeCityMapPanel';
 
 const ROOT = path.join(__dirname, '..');
-const PROG_PATH = process.env.PROG_R57_JSON
-    || '/tmp/claude-0/s/016821230907/scratchpad/prog-tmp2/i18n-requests/PROG-r57-city-map-names.json';
+const PROG_PATH = path.join(ROOT, 'i18n-requests', 'PROG-r57-city-map-names.json');
 const PROG = JSON.parse(fs.readFileSync(PROG_PATH, 'utf8')) as { requests: Array<{ key: string; zhTW: string }> };
 const ZH_TW: Record<string, string> = {};
 for (const r of PROG.requests) {
