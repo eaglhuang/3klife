@@ -12,9 +12,14 @@
 
 export type WishClaimFailReason = 'noWish' | 'alreadyClaimed' | 'notDone';
 
-const HINT_ZH: Record<'alreadyClaimed' | 'notDone', { key: string; zh: string }> = {
-    alreadyClaimed: { key: 'life.wish.already_claimed_r45', zh: '這位武將的心願已經領過了。' },
-    notDone: { key: 'life.wish.not_done_r45', zh: '心願條件還沒達成，先把它完成再來領。' },
+import wishesJson from '../../../resources/data/life-wishes.json';
+
+/** 中文後備字串集中在 life-wishes.json 的 hintZh（key 對照；沒有譯文前照這個顯示） */
+const HINT_ZH: Record<string, string> = (wishesJson as { hintZh: Record<string, string> }).hintZh;
+
+const HINT_KEY: Record<'alreadyClaimed' | 'notDone', string> = {
+    alreadyClaimed: 'life.wish.already_claimed_r45',
+    notDone: 'life.wish.not_done_r45',
 };
 
 /** 回傳要顯示的說明；不需要說明的原因（noWish、成功、未知）回 null */
@@ -23,8 +28,8 @@ export function wishClaimHintFor(
     tr: (key: string, zh: string) => string,
 ): string | null {
     if (reason !== 'alreadyClaimed' && reason !== 'notDone') return null;
-    const hint = HINT_ZH[reason];
-    return tr(hint.key, hint.zh);
+    const key = HINT_KEY[reason];
+    return tr(key, HINT_ZH[key]);
 }
 
 /** 失敗且需要說明時呼叫 announce 一次；其餘情況不呼叫 */
