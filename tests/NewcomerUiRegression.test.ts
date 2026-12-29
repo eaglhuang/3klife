@@ -16,7 +16,8 @@ export function createNewcomerUiRegressionSuite(): TestSuite {
     });
     suite.test('真載入不使用範例 42% 與繼續觀測，輪播後也要重套進度', () => {
         const src = read('assets/scripts/ui/scenes/LoadingScene.ts');
-        assert.contains(src, 'sceneLoadingProgressText(completedCount, totalCount)');
+        assert.isTrue(/sceneLoadingProgressText\(completedCount, totalCount, loadingTr\)/.test(src), '真進度必須傳入 loadingTr 翻譯函式');
+        assert.isFalse(/sceneLoadingProgressText\(\s*42\b/.test(src), '不可用範例 42%');
         assert.contains(src, 'this._refreshSceneLoadingProgress();');
         assert.contains(src, 'this.schedule(');
         assert.isFalse(src.includes('BLOODLINE_MIRROR_LOADING_SCREEN_ID'), '載入頁不再借命鏡版型');
