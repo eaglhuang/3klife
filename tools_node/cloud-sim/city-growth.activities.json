@@ -24,7 +24,6 @@
       { "activityId": "banquet", "count": 2 },
       { "activityId": "pop_growth", "count": 2 },
       { "activityId": "trading", "count": 3 },
-      { "activityId": "shop_open", "count": 2 },
       { "activityId": "street_stall", "count": 1 }
     ],
     "mid": [
@@ -34,8 +33,7 @@
       { "activityId": "outing", "count": 2 },
       { "activityId": "work", "count": 1 },
       { "activityId": "banquet", "count": 1 },
-      { "activityId": "trading", "count": 2 },
-      { "activityId": "shop_open", "count": 1 }
+      { "activityId": "trading", "count": 2 }
     ],
     "weak": [
       { "activityId": "dom_farming", "count": 1 },
