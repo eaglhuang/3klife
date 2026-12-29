@@ -1,0 +1,254 @@
+From 7f46a67a1f0e1ebc9fe5a888fd796cbca462c657 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 05:02:04 +0000
+Subject: [PATCH] =?UTF-8?q?test(r46):=20=E5=9F=8E=E5=B8=82=E7=B6=93?=
+ =?UTF-8?q?=E9=A9=97=E4=B8=8A=E9=99=90=E6=A5=B5=E7=AB=AF=E5=80=BC=EF=BC=88?=
+ =?UTF-8?q?=E5=96=AE=E6=B4=BB=E5=8B=95=E3=80=81=E5=85=A8=E5=9F=8E=E7=B8=BD?=
+ =?UTF-8?q?=E9=87=8F=E3=80=81=E5=90=8C=E5=AD=A3=E5=AD=98=E8=AE=80=E3=80=81?=
+ =?UTF-8?q?=E8=B7=A8=E5=AD=A3=E3=80=8130=20=E5=9F=8E=EF=BC=89=EF=BC=9B?=
+ =?UTF-8?q?=E5=85=A8=E5=9F=8E=E7=B8=BD=E9=87=8F=E8=88=87=E5=90=8C=E5=AD=A3?=
+ =?UTF-8?q?=E5=AD=98=E8=AE=80=E7=82=BA=E7=B4=85?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKVdTTrnfmcnpdgvZgv
+---
+ tests/CityExpR46Stress.test.ts | 228 +++++++++++++++++++++++++++++++++
+ 1 file changed, 228 insertions(+)
+ create mode 100644 tests/CityExpR46Stress.test.ts
+
+diff --git a/tests/CityExpR46Stress.test.ts b/tests/CityExpR46Stress.test.ts
+new file mode 100644
+index 000000000..6d23d1069
+--- /dev/null
++++ b/tests/CityExpR46Stress.test.ts
+@@ -0,0 +1,228 @@
++/**
++ * CityExpR46Stress — 城市經驗壓力測試（R46）。
++ *
++ * 每一項依「正確行為」撰寫；預期可能紅。只探測，不修遊戲程式。
++ * (a) 單活動每季上限：每個活動在同一季灌到超過 cap，增量 ≤ seasonCapOfActivity。
++ * (b) 每季總上限：所有活動各灌到上限，全城該季增量 ≤ Σcap × itemSeasonCapShare；CITY_DEV_TUNING 與資料一致。
++ * (c) 同季存讀：灌到上限 → createSnapshot → applySnapshot 到新 session，同季再灌，增量仍為 0。
++ * (d) 跨季：推進一季後，同活動可再加到上限。
++ * (e) 30 座城：玩家城 30 座（經 _worldSave.worldCities 的真實 _playerCityList 路e徑），(a)(b) 仍成立、無 NaN。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { LegacyService } from '../assets/scripts/core/services/LegacyService';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { cityTributeCatalog } from '../assets/scripts/core/systems/CityTribute';
++import { CITY_DEV_TUNING, seasonCapOfActivity, type CityDevState } from '../assets/scripts/core/systems/CityDevelopment';
++import type { CityActorKind } from '../assets/scripts/core/systems/CityContract';
++import cityExpData from '../assets/resources/data/city-exp.provisional.json';
++
++interface DataActivity { id: string; code: number; actor: string; cap: number; exp: number; playerExp: number; recordPoint: string | null; repeatMul: number[]; }
++interface DataFile { activities: DataActivity[]; itemSeasonCapShare: number; playerSeasonExp?: number; }
++const DATA = cityExpData as unknown as DataFile;
++const ACTS = DATA.activities;
++const SHARE = DATA.itemSeasonCapShare;
++const TOTAL_CAP = ACTS.reduce((n, a) => n + a.cap, 0);
++/** 全城每季上限（資料算出，不呼叫被測函式）：Σcap × share */
++const CITY_BOUND = TOTAL_CAP * SHARE;
++
++/** 單活動每季上限：min(自己 cap, floor(Σcap × share))，直接由資料算 */
++function expectedCap(activityId: string): number {
++    const act = ACTS.find((a) => a.id === activityId);
++    if (!act) throw new Error(`資料檔沒有活動 ${activityId}`);
++    return Math.min(act.cap, Math.floor(TOTAL_CAP * SHARE + 1e-9));
++}
++
++function gen(id: string): GeneralConfig {
++    return { id, name: id, faction: 'shu', gender: '男', age: 30, hp: 1000, vitality: 100, maxVitality: 100, str: 70, int: 70, lea: 70, pol: 70, cha: 70, luk: 40, generalRank: 3, battleRecord: { wins: 0, losses: 0, draws: 0, merit: 0, kills: 0 } } as unknown as GeneralConfig;
++}
++
++async function withFlag<T>(on: boolean, run: () => Promise<T> | T): Promise<T> {
++    const g = globalThis as { location?: unknown };
++    const was = g.location;
++    g.location = { search: on ? '?cityTribute=1' : '' };
++    setPreviewUrlSwitches(true);
++    try { return await run(); } finally { g.location = was; setPreviewUrlSwitches(false); }
++}
++
++function makeSession(adapter: MemoryStorageAdapter): GameSession {
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore([gen('a')]));
++    session.setSaveService(new PlayerSaveService(adapter));
++    session.setLifecycle(new LegacyService(adapter));
++    session.setAutoSave(false);
++    return session;
++}
++
++interface StressApi {
++    _cityDev: CityDevState;
++    _playerCityList: () => string[];
++    _worldSave: Record<string, unknown>;
++    _clock: { advanceSeason: () => unknown };
++    cityDevFallbackOf: (cityId: string) => { scale: string; exp: number; largeType: null };
++    recordCityActivity: (cityId: string | null, actor: CityActorKind, activityId: string, personId: string, byPlayer: boolean) => void;
++}
++
++function apiOf(s: GameSession): StressApi {
++    return s as unknown as StressApi;
++}
++
++/** 某城目前經驗（沒寫入過的城用 fallback） */
++function cityExpOf(api: StressApi, cityId: string): number {
++    const e = api._cityDev[cityId];
++    return e ? e.exp : api.cityDevFallbackOf(cityId).exp;
++}
++
++/**
++ * 把某活動在某城灌到超過 cap：每次用新的 personId（mul 恖為 1），單數次走 playerExp、雙數次走 exp。
++ * 回傳本次呼叫期間的經驗增量。
++ */
++function fillActivity(api: StressApi, cityId: string, act: DataActivity, tag: string): number {
++    const before = cityExpOf(api, cityId);
++    const cap = expectedCap(act.id);
++    for (let i = 0; i < cap + 8; i++) {
++        api.recordCityActivity(cityId, act.actor as CityActorKind, act.id, `${tag}-${act.id}-${i}`, i % 2 === 0);
++    }
++    return cityExpOf(api, cityId) - before;
++}
++
++/** 玩家城（真實 _playerCityList）第一座；沒有就報錯 */
++function firstPlayerCity(api: StressApi): string {
++    const list = api._playerCityList();
++    if (list.length === 0) throw new Error('沒有玩家城');
++    return list[0];
++}
++
++export function createCityExpR46StressSuite(): TestSuite {
++    const suite = new TestSuite('CityExpR46Stress (城市經驗壓力)');
++
++    suite.test('(a) 單活動每季上限：每個活動灌超過 cap，同季增量 ≤ seasonCapOfActivity', async () => {
++        await withFlag(true, () => {
++            const s = makeSession(new MemoryStorageAdapter());
++            s.startNewGame(11);
++            const api = apiOf(s);
++            const city = firstPlayerCity(api);
++            const fails: string[] = [];
++            for (const act of ACTS) {
++                const cap = seasonCapOfActivity(act as never);
++                const gained = fillActivity(api, city, act, 'a');
++                if (!Number.isFinite(gained)) fails.push(`${act.id}：增量非有限數 ${gained}`);
++                else if (gained > cap) fails.push(`${act.id}：同季增量 ${gained} > 上限 ${cap}`);
++                else if (gained <= 0) fails.push(`${act.id}：同季增量 ${gained}，應 > 0（上限本身不為 0）`);
++            }
++            assert.isTrue(fails.length === 0, `單活動上限不成立（${fails.length} 項）：\n  ${fails.join('\n  ')}`);
++        });
++    });
++
++    suite.test('(b) 每季總上限：所有活動各灌到上限，全城增量 ≤ Σcap × share；CITY_DEV_TUNING 與資料一致', async () => {
++        await withFlag(true, () => {
++            // 一致性：執行期 TUNING 與資料檔逐項相同
++            assert.equals(SHARE, CITY_DEV_TUNING.itemSeasonCapShare, 'itemSeasonCapShare：TUNING 與資料檔不同');
++            assert.equals(ACTS.length, CITY_DEV_TUNING.activities.length, '活動數：TUNING 與資料檔不同');
++            for (const a of ACTS) {
++                const t = CITY_DEV_TUNING.activities.find((x) => x.id === a.id);
++                assert.isTrue(!!t, `TUNING 缺活動 ${a.id}`);
++                assert.equals(a.cap, t!.cap, `${a.id} cap：TUNING 與資料檔不同`);
++                assert.equals(a.exp, t!.exp, `${a.id} exp：TUNING 與資料檔不同`);
++                assert.equals(a.playerExp, t!.playerExp, `${a.id} playerExp：TUNING 與資料檔不同`);
++            }
++            const s = makeSession(new MemoryStorageAdapter());
++            s.startNewGame(11);
++            const api = apiOf(s);
++            const city = firstPlayerCity(api);
++            const base = cityExpOf(api, city);
++            for (const act of ACTS) fillActivity(api, city, act, 'b');
++            const total = cityExpOf(api, city) - base;
++            assert.isTrue(Number.isFinite(total), `全城增量非有限數：${total}`);
++            assert.isTrue(total <= CITY_BOUND + 1e-9,
++                `全城同季總增量 ${total} > Σcap(${TOTAL_CAP}) × share(${SHARE}) = ${CITY_BOUND}；現行 recordActivity 只逐活動計上限，沒有全城總量計數`);
++        });
++    });
++
++    suite.test('(c) 同季存讀：灌到上限 → 存 → 讀到新 session，同季再灌增量仍為 0', async () => {
++        await withFlag(true, async () => {
++            const s = makeSession(new MemoryStorageAdapter());
++            s.startNewGame(11);
++            const api = apiOf(s);
++            const city = firstPlayerCity(api);
++            for (const act of ACTS) fillActivity(api, city, act, 'c1');
++            const expBefore = cityExpOf(api, city);
++            const snap = s.createSnapshot();
++
++            const s2 = makeSession(new MemoryStorageAdapter());
++            s2.startNewGame(11);
++            await s2.applySnapshot(snap);
++            const api2 = apiOf(s2);
++            assert.equals(expBefore, cityExpOf(api2, city), '讀回後城經驗應與存前相同');
++            const fails: string[] = [];
++            for (const act of ACTS) {
++                const gained = fillActivity(api2, city, act, 'c2');
++                if (gained !== 0) fails.push(`${act.id}：同季讀回後又加 ${gained}`);
++            }
++            assert.isTrue(fails.length === 0, `同季存讀後上限被重置（${fails.length} 項）：\n  ${fails.join('\n  ')}`);
++        });
++    });
++
++    suite.test('(d) 跨季：推進一季後，同活動可再加到上限', async () => {
++        await withFlag(true, () => {
++            const s = makeSession(new MemoryStorageAdapter());
++            s.startNewGame(11);
++            const api = apiOf(s);
++            const city = firstPlayerCity(api);
++            for (const act of ACTS) fillActivity(api, city, act, 'd1');
++            api._clock.advanceSeason();
++            const fails: string[] = [];
++            for (const act of ACTS) {
++                const cap = expectedCap(act.id);
++                const gained = fillActivity(api, city, act, 'd2');
++                if (gained !== cap) fails.push(`${act.id}：下一季增量 ${gained}，應為上限 ${cap}`);
++            }
++            assert.isTrue(fails.length === 0, `跨季上限未重置（${fails.length} 項）：\n  ${fails.join('\n  ')}`);
++        });
++    });
++
++    suite.test('(e) 30 座城：玩家城 30 座時，(a)(b) 仍成立且無 NaN', async () => {
++        await withFlag(true, () => {
++            const s = makeSession(new MemoryStorageAdapter());
++            s.startNewGame(11);
++            const api = apiOf(s);
++            // 真實入口：_playerCityList 讀 _worldSave.worldCities 的 ownerId === 'player'
++            const ids = Array.from(cityTributeCatalog().keys()).slice(0, 30);
++            assert.equals(30, ids.length, '城目錄不足 30 座');
++            const cities: Record<string, { ownerId: string }> = {};
++            for (const id of ids) cities[id] = { ownerId: 'player' };
++            api._worldSave = { ...api._worldSave, worldCities: cities };
++            const owned = api._playerCityList();
++            assert.equals(30, owned.length, `_playerCityList 應為 30 座，實得 ${owned.length}`);
++
++            const aFails: string[] = [];
++            const bFails: string[] = [];
++            for (const city of owned) {
++                const base = cityExpOf(api, city);
++                for (const act of ACTS) {
++                    const cap = seasonCapOfActivity(act as never);
++                    const gained = fillActivity(api, city, act, `e-${city}`);
++                    if (!Number.isFinite(gained) || gained > cap) aFails.push(`${city}/${act.id}：增量 ${gained}，上限 ${cap}`);
++                }
++                const total = cityExpOf(api, city) - base;
++                if (!Number.isFinite(total) || total > CITY_BOUND + 1e-9) bFails.push(`${city}：全城總增量 ${total} > ${CITY_BOUND}`);
++            }
++            const nan = owned.filter((c) => !Number.isFinite(cityExpOf(api, c)));
++            assert.isTrue(nan.length === 0, `出現 NaN／非有限經驗：${nan.join(', ')}`);
++            assert.isTrue(aFails.length === 0, `30 座城單活動上限不成立（${aFails.length} 項）：\n  ${aFails.slice(0, 20).join('\n  ')}`);
++            assert.isTrue(bFails.length === 0, `30 座城每季總上限不成立（${bFails.length} 項）：\n  ${bFails.slice(0, 20).join('\n  ')}`);
++        });
++    });
++
++    return suite;
++}
++
++if (require.main === module) {
++    createCityExpR46StressSuite().run().then((results) => {
++        const failed = results.filter((r) => !r.passed).length;
++        process.exitCode = failed > 0 ? 1 : 0;
++    });
++}
