@@ -1,0 +1,105 @@
+diff --git a/assets/scripts/ui/general-detail/GeneralDetailModel.ts b/assets/scripts/ui/general-detail/GeneralDetailModel.ts
+index 37b8eee03..7362b2505 100644
+--- a/assets/scripts/ui/general-detail/GeneralDetailModel.ts
++++ b/assets/scripts/ui/general-detail/GeneralDetailModel.ts
+@@ -12,6 +12,7 @@ import { tacticLabelOrUnnamed } from '../../core/systems/TacticFallbackName';
+ import affinityStages from '../../../resources/data/affinity-line-stages.json';
+ import { affinityStageOf, type AffinityStageTable } from '../../core/dialogue/AffinityLineService';
+ import type { GeneralConfig } from '../../core/models/GeneralUnit';
++import { CAREER_EP_MAX } from '../../core/systems/CareerEp';
+ import type { LoyaltyGaugeView } from '../../core/systems/LoyaltyGauge';
+ import { inferRarityTier } from '../../core/gacha/GachaRarity';
+ import { isLukVisible } from '../../core/systems/LuckVisibility';
+@@ -146,6 +147,13 @@ const TROOPS = [
+     { id: 'ARCHER', key: 'ui.apt.archer', zh: '弓兵' }, { id: 'SIEGE', key: 'ui.apt.siege', zh: '工兵' },
+ ] as const;
+ 
++/** 藍底能力頁的功業一行：ep 缺值回空字串（不畫）；有值夾在 0～CAREER_EP_MAX */
++export function careerEpLineText(ep: unknown, t: (id: GeneralDetailTextId, ...args: Array<string | number>) => string): string {
++    if (typeof ep !== 'number' || !Number.isFinite(ep)) return '';
++    const n = Math.min(CAREER_EP_MAX, Math.max(0, Math.floor(ep)));
++    return t('career_ep_line', n, CAREER_EP_MAX);
++}
++
+ /** 能力：六項；還沒看清的天賦與沒公開的運氣都寫「未知」，不露數字 */
+ export function buildStats(ctx: GeneralDetailContext): StatsView {
+     const general = ctx.general;
+diff --git a/assets/scripts/ui/general-detail/GeneralDetailScreen.ts b/assets/scripts/ui/general-detail/GeneralDetailScreen.ts
+index 7e056d985..aecd9da06 100644
+--- a/assets/scripts/ui/general-detail/GeneralDetailScreen.ts
++++ b/assets/scripts/ui/general-detail/GeneralDetailScreen.ts
+@@ -31,7 +31,7 @@ import {
+ import { buildAptitudeInfoView, buildCareerView, buildIdentityRows, buildLineageInfoView, infoTextOf, type InfoRow, loyaltyTagOf } from './GeneralDetailInfoModel';
+ import type { BattleRecordLike } from '../../core/systems/BattleRecordStats';
+ import {
+-    buildBonds, buildHead, buildHeroInfo, buildLife, buildPower, buildSkills, buildStage, buildStarUp, buildStatCard, buildStats, buildStory, pageOf, starSummary,
++    buildBonds, buildHead, buildHeroInfo, buildLife, buildPower, buildSkills, buildStage, buildStarUp, buildStatCard, buildStats, buildStory, careerEpLineText, pageOf, starSummary,
+     type ArtView, type BondRow, type GeneralDetailContext, type KeyValue, type MoveView, type StepTone,
+ } from './GeneralDetailModel';
+ import { GENERAL_DETAIL_TEXT, generalDetailText, type GeneralDetailTextId } from './GeneralDetailUxText';
+@@ -1481,6 +1481,8 @@ export class GeneralDetailScreen extends MissionScreenBase<GeneralDetailLayout>
+         const half = { ...R.troops, w: R.troops.w / 2 - 12 };
+         this._text('troops', view.troopsText ? t('troops_line', view.troopsText) : '', view.capNote ? half : R.troops, 32, K.text, 'left');
+         this._text('statCapNote', view.capNote, { ...half, x: R.troops.x + half.w + 24 }, 30, K.sub, 'right');
++        const epLine = careerEpLineText(ctx.general.ep, t);
++        if (epLine) this._text('careerEp', epLine, { x: R.troops.x, y: R.troops.y + R.troops.h + 8, w: R.troops.w, h: 60 }, 32, K.sub, 'left');
+     }
+ 
+     private _renderLife(L: GeneralDetailLayout, ctx: GeneralDetailContext, t: (id: GeneralDetailTextId, ...args: Array<string | number>) => string): void {
+diff --git a/assets/scripts/ui/general-detail/GeneralDetailUxText.ts b/assets/scripts/ui/general-detail/GeneralDetailUxText.ts
+index 299db93e4..00abfd1dd 100644
+--- a/assets/scripts/ui/general-detail/GeneralDetailUxText.ts
++++ b/assets/scripts/ui/general-detail/GeneralDetailUxText.ts
+@@ -125,6 +125,7 @@ export const GENERAL_DETAIL_TEXT = Object.freeze({
+     rank_tag: '將階 {0}・{1}',
+     rarity: '稀有度',
+     troops_line: '兵種適性：{0}',
++    career_ep_line: '功業 {0}／{1}',
+     bit_locked: '還沒解鎖',
+     rumor: '聽說',
+     bits: '小故事',
+diff --git a/i18n-requests/PROG-r52-career-ep-detail.json b/i18n-requests/PROG-r52-career-ep-detail.json
+new file mode 100644
+index 000000000..43cb2da3f
+--- /dev/null
++++ b/i18n-requests/PROG-r52-career-ep-detail.json
+@@ -0,0 +1,12 @@
++{
++  "task": "PROG-r52-career-ep-detail",
++  "requests": [
++    {
++      "key": "ui.general.ux.career_ep_line",
++      "zhTW": "功業 {0}／{1}",
++      "screen": "general-detail",
++      "maxWidth": 12,
++      "note": "武將詳情藍底能力頁，兵種適性下方一行。{0} 為功業點數，{1} 為上限 100。語氣簡短，保留全形斜線。"
++    }
++  ]
++}
+diff --git a/tests/GeneralDetailCareerEpLine.test.ts b/tests/GeneralDetailCareerEpLine.test.ts
+new file mode 100644
+index 000000000..11e307a82
+--- /dev/null
++++ b/tests/GeneralDetailCareerEpLine.test.ts
+@@ -0,0 +1,21 @@
++import { TestSuite, assert } from './TestRunner';
++import { careerEpLineText } from '../assets/scripts/ui/general-detail/GeneralDetailModel';
++import { generalDetailText, type GeneralDetailTextId } from '../assets/scripts/ui/general-detail/GeneralDetailUxText';
++
++const t = (id: GeneralDetailTextId, ...args: Array<string | number>): string => generalDetailText(undefined, id, ...args);
++
++export function createGeneralDetailCareerEpLineSuite(): TestSuite {
++    const suite = new TestSuite('GeneralDetailCareerEpLine');
++
++    suite.test('藍底能力頁有功業 n／100 一行（ep=37）', () => {
++        const line = careerEpLineText(37, t);
++        assert.isTrue(line.includes('功業 37／100'), `實際為「${line}」`);
++    });
++
++    suite.test('ep 缺值時不畫功業行', () => {
++        const line = careerEpLineText(undefined, t);
++        assert.isFalse(line.includes('功業'), `實際為「${line}」`);
++    });
++
++    return suite;
++}
