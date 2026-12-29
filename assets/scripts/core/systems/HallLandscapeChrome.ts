@@ -126,9 +126,10 @@ export function hallMoreButtonSize(cfg: Readonly<HallLandscapeChromeConfig>, sca
 
 /** 「出去逛逛」（與排在它左邊的季報信箱）右側要讓出的寬：手機橫拿讓開 ☰（右緣 24）並留 streetGapCss */
 export function hallStreetRightInset(cfg: Readonly<HallLandscapeChromeConfig>, scale: number, sideInset: number): number {
-    const t = cfg.text;
-    if (!t || !(scale > 0) || scale >= t.maxScale) return sideInset;
-    return Math.max(sideInset, 24 + hallMoreButtonSize(cfg, scale).width + Math.ceil((t.streetGapCss ?? 8) / scale));
+    if (!(scale > 0) || !Number.isFinite(scale)) return sideInset;
+    // 不分放大門檻：☰ 在任何橫屏尺寸都靠右下，逛逛鈕一定要讓出它的寬度（1920x1080、1366x768、1280x720 原本會蓋住）
+    const gap = Math.ceil((cfg.text?.streetGapCss ?? 8) / scale);
+    return Math.max(sideInset, 24 + hallMoreButtonSize(cfg, scale).width + gap);
 }
 
 /** 目前橫屏的榮譽牆與逛逛鈕間距（設計單位）；binder 寫、LobbyEntryButtons 讀 */
