@@ -15,6 +15,7 @@ import { currentScreenCssScale } from './ReadableText';
 import type { GachaWalletDto } from '../../core/gacha/GachaApi';
 import { SolidBackground } from '../components/SolidBackground';
 import { GACHA_NODES } from './GachaScreenNodes';
+import { fitGachaLabelInFrame, isGachaFrameFitNode } from './GachaFrameFit';
 import { setBannerHeadRoom } from './GachaPortraitBaseline';
 import { peekOrientation } from './OrientationManager';
 import { findFreeSlot, rateEntrySize, type Rect } from '../../core/gacha/InstructorRatePage';
@@ -252,6 +253,10 @@ export function setGachaTexts(binder: Pick<UITemplateBinder, 'getNode' | 'setTex
         direct[name] = text;
     }
     binder.setTexts(direct);
+    // 字收進框內（PROG-2-12389）：保底字、餘額、十連原價在寫完字後量父框重算寬度與縮放
+    for (const name of Object.keys(texts)) {
+        if (isGachaFrameFitNode(name)) fitGachaLabelInFrame(binder.getNode(name), name);
+    }
 }
 
 export const GACHA_INSTRUCTOR_RATE_NODE = 'BtnInstructorRates';
