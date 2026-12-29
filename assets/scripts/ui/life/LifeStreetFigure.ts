@@ -8,6 +8,7 @@
  */
 import type { Rect, StreetLayout } from './LifeStreetModel';
 import { LANDSCAPE_WALK_BOTTOM, LANDSCAPE_WALK_TOP, PORTRAIT_WALK_BOTTOM, PORTRAIT_WALK_TOP } from './LifeStreetPortrait';
+import { streetTopBarH } from './LifePortraitLayout';
 
 /** 小人高度占畫面高的比例：站在走動帶最遠處／最近處（大街透視明顯，遠處約為近處的三分之一）（12/24 放大 15%） */
 export const STREET_FIGURE_FRAC = {
@@ -173,6 +174,8 @@ export const CHIP_TOP_FRAC = 0.122;
 /** 直式頂欄較矮，提示貼著頂欄下緣，下面還要排頭像欄 */
 export const CHIP_TOP_FRAC_PORTRAIT = 0.072;
 export const CHIP_MAX_BOTTOM_FRAC = 0.21;
+/** 任務條頂緣與頂欄底緣的空隙（占畫面高） */
+export const CHIP_BELOW_BAR_GAP_FRAC = 0.004;
 
 export interface ProgressChipLayout {
     text: string;
@@ -196,7 +199,9 @@ export function progressChipLayout(text: string, w: number, h: number): Progress
     let lines = [text];
     const sp = text.indexOf('　');
     if (!oneLine && sp >= 0) lines = [text.slice(0, sp), text.slice(sp + 1)];
-    const topFrac = portrait ? CHIP_TOP_FRAC_PORTRAIT : CHIP_TOP_FRAC;
+    // 至少貼在頂欄（標題＋日期）底緣下方：直式頂欄隨寬度變高，固定比例會蓋到日期
+    const barFrac = streetTopBarH(w, h) / h;
+    const topFrac = Math.max(portrait ? CHIP_TOP_FRAC_PORTRAIT : CHIP_TOP_FRAC, barFrac + CHIP_BELOW_BAR_GAP_FRAC);
     const chipH = lines.length * lineHeight + pad * 2;
     return {
         text: lines.join('\n'), fontSize, lineHeight, chipW, chipH, topFrac,
