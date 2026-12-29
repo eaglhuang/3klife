@@ -39,7 +39,7 @@ export const STARTER_MILITARY: Readonly<MilitaryReserve> = {
 };
 
 function intOr(value: unknown, fallback: number): number {
-    return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? Math.floor(value) : fallback;
+    return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER ? Math.floor(value) : fallback;
 }
 
 /** 舊存檔沒有這個欄位、或欄位壞掉時補起始值；目前值不超過上限 */
