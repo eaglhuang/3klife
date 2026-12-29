@@ -1,0 +1,128 @@
+diff --git a/assets/scripts/core/systems/CityTruceGarrison.ts b/assets/scripts/core/systems/CityTruceGarrison.ts
+new file mode 100644
+index 000000000..84d0457c1
+--- /dev/null
++++ b/assets/scripts/core/systems/CityTruceGarrison.ts
+@@ -0,0 +1,76 @@
++/**
++ * 城池「停戰」與「駐守」純邏輯（第一版，功能開關預設關閉）。
++ *
++ * 只含純函式，不寫入 worldCityOwners、不碰 GameSession 存檔組裝與 _captureCity。
++ * 存檔欄位（若日後接入）建議只存：
++ *   - truceUntil: Record<cityId, number>   停戰到期的回合／季度序號
++ *   - garrison:   Record<cityId, number>   駐守兵力（人數）
++ * 這兩欄目前未寫入任何存檔，接點見下方 TRUCE_GARRISON_WIRING_POINTS。
++ */
++
++export const CITY_TRUCE_GARRISON_FLAG_DEFAULT = false;
++
++export interface TruceGarrisonState {
++    truceUntil: Record<string, number>;
++    garrison: Record<string, number>;
++}
++
++export interface TruceRequest {
++    cityId: string;
++    /** 目前序號（回合或季度） */
++    now: number;
++    /** 停戰持續長度（單位同 now） */
++    durationTurns: number;
++}
++
++export type TruceResult =
++    | { ok: true; state: TruceGarrisonState; until: number }
++    | { ok: false; reason: 'flag_off' | 'bad_duration' | 'already_truced' };
++
++export const TRUCE_GARRISON_WIRING_POINTS = [
++    'worldCityOwners 寫入處：攻城結算後若該城有停戰，攻擊行為應被擋下（尚未接）',
++    'GameSession 存檔組裝：把 truceUntil / garrison 併入存檔（尚未接，欄位僅於檔頭註解）',
++    '_captureCity：占領時可清除該城駐守（尚未接，只列接點）',
++] as const;
++
++export function emptyTruceGarrisonState(): TruceGarrisonState {
++    return { truceUntil: {}, garrison: {} };
++}
++
++export function isTruceActive(state: TruceGarrisonState, cityId: string, now: number): boolean {
++    const until = state.truceUntil[cityId];
++    return typeof until === 'number' && now < until;
++}
++
++/** 開啟停戰；flagOn 為 false 時完全不動狀態。 */
++export function startTruce(
++    state: TruceGarrisonState,
++    req: TruceRequest,
++    flagOn: boolean = CITY_TRUCE_GARRISON_FLAG_DEFAULT,
++): TruceResult {
++    if (!flagOn) return { ok: false, reason: 'flag_off' };
++    if (!(req.durationTurns > 0)) return { ok: false, reason: 'bad_duration' };
++    if (isTruceActive(state, req.cityId, req.now)) return { ok: false, reason: 'already_truced' };
++    const until = req.now + req.durationTurns;
++    return {
++        ok: true,
++        until,
++        state: { ...state, truceUntil: { ...state.truceUntil, [req.cityId]: until } },
++    };
++}
++
++/** 設定駐守兵力；負數或非有限數視為 0。flagOn 為 false 時回傳原狀態。 */
++export function setGarrison(
++    state: TruceGarrisonState,
++    cityId: string,
++    troops: number,
++    flagOn: boolean = CITY_TRUCE_GARRISON_FLAG_DEFAULT,
++): TruceGarrisonState {
++    if (!flagOn) return state;
++    const n = Number.isFinite(troops) && troops > 0 ? Math.floor(troops) : 0;
++    return { ...state, garrison: { ...state.garrison, [cityId]: n } };
++}
++
++export function getGarrison(state: TruceGarrisonState, cityId: string): number {
++    return state.garrison[cityId] ?? 0;
++}
+diff --git a/tests/CityTruceGarrison.test.ts b/tests/CityTruceGarrison.test.ts
+new file mode 100644
+index 000000000..da31e8310
+--- /dev/null
++++ b/tests/CityTruceGarrison.test.ts
+@@ -0,0 +1,40 @@
++import { assert, TestSuite } from './TestRunner';
++import {
++    emptyTruceGarrisonState, getGarrison, isTruceActive, setGarrison, startTruce,
++} from '../assets/scripts/core/systems/CityTruceGarrison';
++
++export function createCityTruceGarrisonSuite(): TestSuite {
++    const suite = new TestSuite('CityTruceGarrison（城池停戰與駐守純邏輯）');
++
++    suite.test('開關預設關：startTruce 不動狀態', () => {
++        const r = startTruce(emptyTruceGarrisonState(), { cityId: 'a', now: 1, durationTurns: 3 });
++        assert.equals(false, r.ok);
++        assert.equals('flag_off', (r as { reason: string }).reason);
++    });
++
++    suite.test('開啟後停戰在到期前有效，到期即失效', () => {
++        const r = startTruce(emptyTruceGarrisonState(), { cityId: 'a', now: 1, durationTurns: 3 }, true);
++        assert.equals(true, r.ok);
++        if (!r.ok) return;
++        assert.equals(true, isTruceActive(r.state, 'a', 3));
++        assert.equals(false, isTruceActive(r.state, 'a', 4));
++    });
++
++    suite.test('重複停戰與非正長度被拒', () => {
++        const s0 = emptyTruceGarrisonState();
++        const r1 = startTruce(s0, { cityId: 'a', now: 0, durationTurns: 2 }, true);
++        if (!r1.ok) throw new Error('setup');
++        assert.equals('already_truced', (startTruce(r1.state, { cityId: 'a', now: 1, durationTurns: 2 }, true) as { reason: string }).reason);
++        assert.equals('bad_duration', (startTruce(s0, { cityId: 'b', now: 0, durationTurns: 0 }, true) as { reason: string }).reason);
++    });
++
++    suite.test('駐守：負數與非有限數視為 0，小數取整，旗標關閉不寫入', () => {
++        const s0 = emptyTruceGarrisonState();
++        assert.equals(0, getGarrison(setGarrison(s0, 'a', -5, true), 'a'));
++        assert.equals(0, getGarrison(setGarrison(s0, 'a', NaN, true), 'a'));
++        assert.equals(1200, getGarrison(setGarrison(s0, 'a', 1200.9, true), 'a'));
++        assert.equals(0, getGarrison(setGarrison(s0, 'a', 500, false), 'a'));
++    });
++
++    return suite;
++}
