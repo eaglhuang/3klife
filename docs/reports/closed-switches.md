@@ -4,7 +4,7 @@
 
 ## 白話結論（一頁）
 
-這一輪共找到 **77 個已做好但預設關著的開關**：程式內大寫常數 37 個、資料檔 enabled/open/bondsEnabled 等 33 項、V66 總開關 7 個（另有網址參數約 144 處，只列代表項）。多數是「做好了，等總PM 裁」或「等素材、等伺服器」。
+這一輪共找到 **72 個已做好但預設關著的開關**（不重複計算）：程式內大寫常數 32 個、資料檔 enabled/open/bondsEnabled 等 33 項、V66 總開關 7 個（另有網址參數約 144 處，只列代表項）。上一版寫 77、常數 37，是計算錯誤（V66 七項在表一與表二重複計入），已更正。多數是「做好了，等總PM 裁」或「等素材、等伺服器」。
 
 **初步排序（按「打開後玩家得到最多」，僅依功能名與註解判斷，未逐一核對玩家實得的量，順序不定）：**
 
@@ -34,7 +34,7 @@
 
 5 列全部與原始碼一致。
 
-## 一、程式內大寫常數（預設 false，共 37 項）
+## 一、程式內大寫常數（預設 false，共 32 項；V66 七項見第二節）
 
 | 檔:行（相對 assets/scripts/） | 常數 | 功能（白話） | 註解摘要 |
 |---|---|---|---|
@@ -70,12 +70,6 @@
 | ui/core/GeneralRosterFilter.ts:20 | ROSTER_CHIP_FILTER_DEFAULT_ON | 名冊篩選列 | 關時與原版相同 |
 | ui/core/AcademyPopupWire.ts:21 | ACADEMY_EVENT_POPUP_ENABLED | 學府季事件三選項彈窗 | 關則走原打斷彈窗 |
 | ui/core/AcademyPopupWire.ts:23 | ACADEMY_MIDTERM_SCREEN_ENABLED | 學府期中專用畫面 | 關則走原打斷彈窗 |
-| core/systems/V66Switches.ts:11 | rumorHold | 上假消息者本季來犯撲空 | v66 併入前先關 |
-| core/systems/V66Switches.ts:13 | eraCities | 天下大亂城數與重排留城 | 同上 |
-| core/systems/V66Switches.ts:15 | tallyReclaim | 退役武將虎符收回 | 同上 |
-| core/systems/V66Switches.ts:19 | vacatePosts | 陣亡等卸職（含被擒） | 總PM 尚未裁 |
-| core/systems/V66Switches.ts:21 | cityTribute | 城市收益總表與城市系統 | 正式開關，?cityTribute=1 開 |
-| core/systems/V66Switches.ts:23 | siegeCityFall | 放著不應戰會丟城 | 總PM 未同意前不開 |
 
 ## 二、V66 總開關（V66Switches.ts 預設表）
 
