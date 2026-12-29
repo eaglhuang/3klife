@@ -1,0 +1,168 @@
+diff --git a/assets/scripts/ui/core/SaveRecoveryNotice.ts b/assets/scripts/ui/core/SaveRecoveryNotice.ts
+index 2a5d2cca3..166d3157a 100644
+--- a/assets/scripts/ui/core/SaveRecoveryNotice.ts
++++ b/assets/scripts/ui/core/SaveRecoveryNotice.ts
+@@ -118,15 +118,19 @@ function pickTextFile(): Promise<string | null> {
+         const input = document.createElement('input');
+         input.type = 'file';
+         input.accept = '.json,application/json,text/plain';
++        input.style.display = 'none';
++        // 一定要先掛到 DOM：有些手機瀏覽器會回收沒掛載的 input，選檔結果就丟了（onchange 永遠不來）
++        document.body.appendChild(input);
++        const done = (value: string | null): void => { input.remove(); resolve(value); };
+         input.onchange = () => {
+             const file = input.files && input.files[0];
+-            if (!file) { resolve(null); return; }
++            if (!file) { done(null); return; }
+             const reader = new FileReader();
+-            reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+-            reader.onerror = () => resolve('');
++            reader.onload = () => done(typeof reader.result === 'string' ? reader.result : '');
++            reader.onerror = () => done('');
+             reader.readAsText(file);
+         };
+-        input.oncancel = () => resolve(null);
++        input.oncancel = () => done(null);
+         input.click();
+     });
+ }
+diff --git a/tests/SaveImportPicker.test.ts b/tests/SaveImportPicker.test.ts
+new file mode 100644
+index 000000000..50c0e84c6
+--- /dev/null
++++ b/tests/SaveImportPicker.test.ts
+@@ -0,0 +1,134 @@
++/**
++ * SaveImportPicker.test.ts — 設定→存檔備份→匯入存檔 的選檔流程（PROG-2-11150）
++ *
++ * 模擬瀏覽器選檔：假 document／假 input／假 FileReader。
++ * 「分離的 input（沒掛到 DOM）」模擬某些手機瀏覽器會丟掉選檔結果（input 被回收）：
++ * 這時 onchange 不會觸發、Promise 永遠不結束，玩家看到「沒有任何訊息」。
++ * 注意：這是模擬，不是真機結果；真機行為需另外驗證。
++ */
++import { TestSuite, assert } from './TestRunner';
++import { ServiceLoader } from '../assets/scripts/core/managers/ServiceLoader';
++import { importSaveFromFile, IMPORT_FAILURE_TEXT } from '../assets/scripts/ui/core/SaveRecoveryNotice';
++import { encodeSaveExport, type SaveExportPort } from '../assets/scripts/core/services/PlayerSaveExport';
++import { createPlayerSaveSnapshot } from '../assets/scripts/core/services/PlayerSaveService';
++import { createInitialGameTimeState } from '../assets/scripts/core/systems/GameClock';
++
++const TIMEOUT = '__TIMEOUT__';
++const OK_TEXT = '匯入完成，按「開始遊戲」就會從這份存檔繼續。';
++
++function validExportText(): string {
++    const snap = createPlayerSaveSnapshot(createInitialGameTimeState(), [], new Date(0), undefined, [], null, 1, undefined, 0, undefined, 0, ['encounter-007']);
++    return encodeSaveExport(snap);
++}
++
++function fakePort(saves: unknown[]): SaveExportPort {
++    return {
++        load: async () => ({ snapshot: null, recoveredFromBackup: false }),
++        save: async (snapshot) => { saves.push(snapshot); },
++    };
++}
++
++/** mode：file＝選到檔案；cancel＝按取消 */
++function installFakeBrowser(mode: 'file' | 'cancel', content: string): () => void {
++    const g = globalThis as unknown as Record<string, unknown>;
++    const prev = { document: g.document, FileReader: g.FileReader };
++    const body = {
++        children: [] as unknown[],
++        appendChild(n: unknown) { this.children.push(n); return n; },
++    };
++    const makeInput = (): Record<string, unknown> => {
++        const input: Record<string, unknown> = {
++            files: null,
++            style: {},
++            onchange: null,
++            oncancel: null,
++            click() {
++                // 模擬系統選檔：只有掛在 DOM 上的 input 才收得到結果
++                setTimeout(() => {
++                    if (!body.children.includes(input)) return;
++                    if (mode === 'cancel') { (input.oncancel as () => void)?.(); return; }
++                    input.files = [{ text: content }];
++                    (input.onchange as () => void)?.();
++                }, 0);
++            },
++            remove() { body.children = body.children.filter((c) => c !== input); },
++        };
++        return input;
++    };
++    g.document = {
++        createElement: (tag: string) => (tag === 'input' ? makeInput() : {}),
++        body,
++    };
++    g.FileReader = class {
++        result: unknown = null;
++        onload: (() => void) | null = null;
++        onerror: (() => void) | null = null;
++        readAsText(file: { text: string }) { setTimeout(() => { this.result = file.text; this.onload?.(); }, 0); }
++    };
++    return () => { g.document = prev.document; g.FileReader = prev.FileReader; };
++}
++
++export function createSaveImportPickerSuite(): TestSuite {
++    const suite = new TestSuite('SaveImportPicker (匯入選檔流程 PROG-2-11150)');
++    const SL = ServiceLoader as unknown as { getInstance: () => unknown };
++    const realGetInstance = SL.getInstance;
++    SL.getInstance = () => ({ i18n: { t: (key: string) => key } });
++
++    /** 跑一次匯入，最多等 300ms；超時回傳 TIMEOUT（代表選檔結果沒送到） */
++    async function runPick(mode: 'file' | 'cancel', content: string, saves: unknown[]): Promise<string> {
++        const restore = installFakeBrowser(mode, content);
++        try {
++            return await Promise.race([
++                importSaveFromFile(fakePort(saves)),
++                new Promise<string>((resolve) => setTimeout(() => resolve(TIMEOUT), 300)),
++            ]);
++        } finally {
++            restore();
++        }
++    }
++
++    suite.test('選到有效存檔：有寫入、有成功訊息', async () => {
++        const saves: unknown[] = [];
++        const out = await runPick('file', validExportText(), saves);
++        assert.isTrue(out !== TIMEOUT);
++        assert.equals(OK_TEXT, out);
++        assert.equals(1, saves.length);
++    });
++
++    suite.test('選到非存檔內容：顯示原因且不寫入', async () => {
++        const saves: unknown[] = [];
++        const out = await runPick('file', 'not json', saves);
++        assert.isTrue(out !== TIMEOUT);
++        assert.equals(IMPORT_FAILURE_TEXT.NOT_JSON, out);
++        assert.equals(0, saves.length);
++    });
++
++    suite.test('按取消：回空字串、不寫入', async () => {
++        const saves: unknown[] = [];
++        const out = await runPick('cancel', '', saves);
++        assert.isTrue(out !== TIMEOUT);
++        assert.equals('', out);
++        assert.equals(0, saves.length);
++    });
++
++    suite.test('選檔視窗結束後不留下暫存 input 在 DOM', async () => {
++        const saves: unknown[] = [];
++        const g = globalThis as unknown as { document?: { body: { children: unknown[] } } };
++        let bodyRef: { children: unknown[] } | null = null;
++        const restore = installFakeBrowser('file', validExportText());
++        try {
++            bodyRef = (g.document as { body: { children: unknown[] } }).body;
++            await Promise.race([importSaveFromFile(fakePort(saves)), new Promise((r) => setTimeout(r, 300))]);
++        } finally {
++            restore();
++        }
++        assert.equals(0, bodyRef ? bodyRef.children.length : -1);
++    });
++
++    suite.test('teardown: 還原 ServiceLoader', () => {
++        SL.getInstance = realGetInstance;
++        assert.isTrue(true);
++    });
++
++    return suite;
++}
