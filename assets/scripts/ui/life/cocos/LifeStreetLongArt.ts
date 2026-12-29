@@ -4,7 +4,7 @@
  *  - art 節點墊在最底下；plates 節點由呼叫端放在小人下面。
  *  - 店名牌只做點擊轉交，進不進店由宿主判斷；打烊的店牌子變灰。
  */
-import { Color, EventTouch, Graphics, Node, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
+import { Color, EventTouch, Graphics, LabelOutline, Node, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
 import { services } from '../../../core/managers/ServiceLoader';
 import type { Lease, ResourceScope } from '../../../core/systems/ResourceScope';
 import mapJson from '../../../../resources/data/life-market-street.json';
@@ -22,6 +22,11 @@ export interface LongArtHost {
     nameOf(spot: string): string | null;
     closedText(): string;
     onTap(spot: string, e: EventTouch): void;
+}
+
+/** 店招牌字樣：打烊的字放大（不超過 1.3 倍）、加深色外框，灰底上看得清；營業中不變 */
+export function closedSignStyle(base: number, closed: boolean): { fontSize: number; outlineWidth: number } {
+    return closed ? { fontSize: Math.round(base * 1.2), outlineWidth: 3 } : { fontSize: base, outlineWidth: 0 };
 }
 
 export class LifeStreetLongArt {
@@ -139,6 +144,12 @@ export class LifeStreetLongArt {
         it.g.fill();
         it.g.stroke();
         it.label.string = it.closed ? `${it.text}・${this.host.closedText()}` : it.text;
+        const st = closedSignStyle(SIGN_FONT, it.closed);
+        it.label.fontSize = st.fontSize;
+        it.label.lineHeight = st.fontSize;
+        const outline = it.label.node.getComponent(LabelOutline) ?? it.label.node.addComponent(LabelOutline);
+        outline.color = lifeColor('lifeInk');
+        outline.width = st.outlineWidth;
     }
 
     private picture(x: number, w: number): void {
