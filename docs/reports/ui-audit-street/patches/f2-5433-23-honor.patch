@@ -1,8 +1,12 @@
 diff --git a/assets/scripts/ui/core/HonorWallCollectionController.ts b/assets/scripts/ui/core/HonorWallCollectionController.ts
-index 9da3bb471..66bde19ca 100644
+index 9da3bb471..312123a72 100644
 --- a/assets/scripts/ui/core/HonorWallCollectionController.ts
 +++ b/assets/scripts/ui/core/HonorWallCollectionController.ts
-@@ -107,6 +107,4 @@ export class HonorWallCollectionController {
+@@ -9,2 +9,3 @@
+  */
++import { services } from '../../core/managers/ServiceLoader';
+ import {
+@@ -107,6 +108,4 @@ export class HonorWallCollectionController {
              emptyNotice: this._slice.honorWallRecords.length === 0 ? t('ui.honor_wall.empty') : '',
 -            detailHeader: selected
 -                ? selected.isPreview
@@ -11,16 +15,59 @@ index 9da3bb471..66bde19ca 100644
 +            detailHeader: selected && !selected.isPreview
 +                ? yearText(t, 'ui.honor_wall.year_row', selected)
                  : '',
-@@ -115,3 +113,3 @@ export class HonorWallCollectionController {
+@@ -115,3 +114,3 @@ export class HonorWallCollectionController {
                  ? selected.topThree.map((e) => `#${e.rank} ${e.familyName} (${e.score})`).join(' ｜ ')
 -                : '-',
-+                : '',
++                : services().i18n.tr('ui.honor_wall.top_three_empty', '本屆還沒有前三名紀錄，年底結算後會在這裡列出。'),
              speechSummary: selected?.speechSummaryKey
+diff --git a/i18n-requests/PROG-5433-honor-top-three.json b/i18n-requests/PROG-5433-honor-top-three.json
+new file mode 100644
+index 000000000..c2acb426e
+--- /dev/null
++++ b/i18n-requests/PROG-5433-honor-top-three.json
+@@ -0,0 +1,12 @@
++{
++  "task": "PROG-5433-honor-top-three",
++  "requests": [
++    {
++      "key": "ui.honor_wall.top_three_empty",
++      "zhTW": "本屆還沒有前三名紀錄，年底結算後會在這裡列出。",
++      "screen": "honor-wall",
++      "maxWidth": 30,
++      "note": "歷年榮譽牆詳情的「本屆前三名」區：該年沒有前三名資料時，代替原本單一「-」的說明句。語意：目前還沒有前三名，年底結算後才會列出。"
++    }
++  ]
++}
+diff --git a/i18n-requests/PROG-5433-honor-top-three.translations.json b/i18n-requests/PROG-5433-honor-top-three.translations.json
+new file mode 100644
+index 000000000..198fb65d1
+--- /dev/null
++++ b/i18n-requests/PROG-5433-honor-top-three.translations.json
+@@ -0,0 +1,15 @@
++{
++  "task": "PROG-5433-honor-top-three",
++  "note": "Translator-ready zh-CN/en/ja texts for the requests in PROG-5433-honor-top-three.json. Keys must match requests; zhTW stays in the request file.",
++  "translations": {
++    "zh-CN": {
++      "ui.honor_wall.top_three_empty": "本届还没有前三名记录，年底结算后会在这里列出。"
++    },
++    "en": {
++      "ui.honor_wall.top_three_empty": "No top three have been recorded this term yet. They will be listed here after the year-end settlement."
++    },
++    "ja": {
++      "ui.honor_wall.top_three_empty": "今期の上位3名はまだ記録されていません。年末集計の後にここに表示されます。"
++    }
++  }
++}
 diff --git a/tests/HonorWallCollectionController.test.ts b/tests/HonorWallCollectionController.test.ts
-index 7078c8dab..5e6f5f1f1 100644
+index 7078c8dab..4c6728f1a 100644
 --- a/tests/HonorWallCollectionController.test.ts
 +++ b/tests/HonorWallCollectionController.test.ts
-@@ -83,2 +83,28 @@ export function createHonorWallCollectionControllerSuite(): TestSuite {
+@@ -4,2 +4,3 @@ import { join } from 'node:path';
+ import { fillI18nArgs } from '../assets/scripts/core/systems/I18nSystem';
++import { services } from '../assets/scripts/core/managers/ServiceLoader';
+ import {
+@@ -83,2 +84,37 @@ export function createHonorWallCollectionControllerSuite(): TestSuite {
      });
 +    suite.test('5433 第 2、3 點：預覽年詳情不重複年卡文字；無前三名時不露出單一「-」', () => {
 +        const mockT = (key: string, ...args: string[]): string => `${key}:${args.join(',')}`;
@@ -45,7 +92,16 @@ index 7078c8dab..5e6f5f1f1 100644
 +        const noTop = new HonorWallCollectionController();
 +        noTop.open(archived, 2, (id) => id);
 +        noTop.selectYear(1);
-+        assert.notEqual(noTop.getView(mockT).texts.topThreeBody, '-');
-+        assert.equal(noTop.getView(mockT).texts.topThreeBody, '');
++        // 無前三名時改顯示說明句（經 services().i18n.tr，缺譯不露鍵名）；此處換掉 i18n，跑完還原
++        const loader = services() as any;
++        const oldI18n = Object.getOwnPropertyDescriptor(loader, 'i18n');
++        Object.defineProperty(loader, 'i18n', { configurable: true, get: () => ({ tr: (key: string) => `[tr]${key}` }) });
++        try {
++            assert.notEqual(noTop.getView(mockT).texts.topThreeBody, '-');
++            assert.equal(noTop.getView(mockT).texts.topThreeBody, '[tr]ui.honor_wall.top_three_empty');
++        } finally {
++            if (oldI18n) Object.defineProperty(loader, 'i18n', oldI18n);
++            else Reflect.deleteProperty(loader, 'i18n');
++        }
 +    });
      return suite;
