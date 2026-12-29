@@ -185,27 +185,123 @@ export interface ProgressChipLayout {
     chipH: number;
     topFrac: number;
     lineCount: number;
-    /** 下緣是否在畫面高 21% 以內 */
+    /** 下緣在畫面高 21% 以內、不超過頭像欄限制，且沒有截字 */
     fits: boolean;
+    /** 用的是縮寫（還差 n 人…）而非完整名單 */
+    short: boolean;
+    /** 連縮寫也放不下，尾字被截成「…」（最後手段） */
+    truncated: boolean;
+    padX: number;
+    /** 最寬一行的估算字寬（設計單位） */
+    maxLineW: number;
 }
 
-export function progressChipLayout(text: string, w: number, h: number): ProgressChipLayout {
+export interface ProgressChipOptions {
+    /** 小標底緣距畫面頂端的上限（設計單位）；店內頭像欄頂向上留 8 之後的位置 */
+    bottomLimitFromTop?: number;
+}
+
+/**
+ * 字寬估算（以字號的 em 數計）：CJK、全形與一般標點（含「…」）1em，半形字母數字 0.6em，空白 0.35em。
+ * 偏寬估，寧可提早改用縮寫，也不讓字在實機被 Cocos SHRINK 縮小。
+ */
+export function chipTextEm(text: string): number {
+    let total = 0;
+    for (const ch of Array.from(text)) {
+        const cp = ch.codePointAt(0) ?? 0;
+        if (ch === ' ') total += 0.35;
+        else if (cp >= 0x2000) total += 1;
+        else total += 0.6;
+    }
+    return total;
+}
+
+/** 依字寬截成 maxEm 內，尾端加「…」 */
+function truncateEm(text: string, maxEm: number): string {
+    if (chipTextEm(text) <= maxEm) return text;
+    let out = '';
+    let used = 0;
+    for (const ch of Array.from(text)) {
+        const e = chipTextEm(ch);
+        if (used + e + 1 > maxEm) break;
+        out += ch;
+        used += e;
+    }
+    return out + '…';
+}
+
+/** 「已找到 n/3　…」在第一個「　」處分兩行；沒有「　」就一行 */
+function splitFirst(text: string): string[] {
+    const sp = text.indexOf('　');
+    return sp >= 0 ? [text.slice(0, sp), text.slice(sp + 1)] : [text];
+}
+
+/**
+ * 首訪進度小標的版面（純函式）。
+ * candidates：依優先序排好的「行陣列」（第 0 個＝完整寫法）；字級＝小標基準字級（不縮字）。
+ * 依序試每一組：每行字寬不超過內寬、底緣不超過 21% 與頭像欄限制 → 採用。都放不下：取行數最少者、每行截到內寬。
+ */
+export function progressChipLayout(candidates: string | readonly (readonly string[])[], w: number, h: number, opts: ProgressChipOptions = {}): ProgressChipLayout {
     const portrait = h > w;
-    const fontSize = Math.max(20, Math.round(Math.min(w, h) * 0.031));
+    const base = Math.max(20, Math.round(Math.min(w, h) * 0.031));
+    // 不縮字：字級就是基準字級（最小字級守門見 StreetPanelLayout.MIN_FONT_CSS，由測試另行比對）
+    const fontSize = base;
     const lineHeight = Math.round(fontSize * 1.15);
     const pad = Math.round(fontSize * 0.25);
-    const chipW = portrait ? w * 0.8 : Math.min(w * 0.36, 560);
-    const oneLine = Array.from(text).length * fontSize * 0.95 <= chipW - pad * 2;
-    let lines = [text];
-    const sp = text.indexOf('　');
-    if (!oneLine && sp >= 0) lines = [text.slice(0, sp), text.slice(sp + 1)];
+    const chipW = portrait ? w * 0.8 : Math.min(w * 0.5, 640);
+    const avail = chipW - pad * 2;
     // 至少貼在頂欄（標題＋日期）底緣下方：直式頂欄隨寬度變高，固定比例會蓋到日期
     const barFrac = streetTopBarH(w, h) / h;
     const topFrac = Math.max(portrait ? CHIP_TOP_FRAC_PORTRAIT : CHIP_TOP_FRAC, barFrac + CHIP_BELOW_BAR_GAP_FRAC);
-    const chipH = lines.length * lineHeight + pad * 2;
+    const limit = Math.min(CHIP_MAX_BOTTOM_FRAC * h, opts.bottomLimitFromTop ?? Infinity);
+    const bottomOf = (n: number): number => topFrac * h + n * lineHeight + pad * 2;
+    const widthOf = (lines: readonly string[]): number => Math.max(...lines.map((l) => chipTextEm(l) * fontSize));
+    const list: (readonly string[])[] = typeof candidates === 'string' ? [[candidates], splitFirst(candidates)] : candidates.map((c) => c.slice());
+    const build = (lines: string[], short: boolean, truncated: boolean): ProgressChipLayout => ({
+        text: lines.join('\n'), fontSize, lineHeight, chipW, chipH: lines.length * lineHeight + pad * 2, topFrac,
+        lineCount: lines.length, fits: !truncated && bottomOf(lines.length) <= limit && widthOf(lines) <= avail,
+        short, truncated, padX: pad, maxLineW: widthOf(lines),
+    });
+    for (let i = 0; i < list.length; i++) {
+        const lines = list[i];
+        if (lines.length === 0) continue;
+        if (widthOf(lines) <= avail && bottomOf(lines.length) <= limit) return build([...lines], i >= 2 && typeof candidates !== 'string', false);
+    }
+    // 都放不下：取行數最少、且底緣放得下的一組，每行截到內寬
+    // 縮寫候選（陣列寫法的第 2 組起）裡，底緣放得下、行數最多者；同行數取較後面（較精簡、不含「已找到」）
+    const pool = list.slice(2).filter((l) => l.length > 0 && bottomOf(l.length) <= limit);
+    const fallback = typeof candidates === 'string' || pool.length === 0
+        ? list.filter((l) => l.length > 0).sort((a, b) => a.length - b.length).find((l) => bottomOf(l.length) <= limit) ?? list[list.length - 1]
+        : pool.reduce((a, b) => (b.length >= a.length ? b : a));
+    const lines = fallback.map((l) => truncateEm(l, avail / fontSize));
+    return build(lines, true, true);
+}
+
+/**
+ * 首訪小標的寫法（純函式）。回傳行陣列候選，優先序：
+ *  完整（一行、兩行）→ 縮寫（已找到／還差 n 人／第一位（地點）…等 n 人，依版面試一行到三行）。
+ */
+export function firstVisitChipCopy(
+    found: string,
+    entries: readonly string[],
+    fmt: { targets: (joined: string) => string; remaining: (n: number) => string; more: (first: string, n: number) => string },
+): { full: string; lines: string[][] } {
+    if (entries.length === 0) return { full: found, lines: [[found]] };
+    const full = `${found}　${fmt.targets(entries.join('、'))}`;
+    const n = entries.length;
+    const rest = n === 1 ? entries[0] : fmt.more(entries[0], n);
+    const rem = fmt.remaining(n);
     return {
-        text: lines.join('\n'), fontSize, lineHeight, chipW, chipH, topFrac,
-        lineCount: lines.length, fits: topFrac * h + chipH <= CHIP_MAX_BOTTOM_FRAC * h,
+        full,
+        lines: [
+            [full],
+            splitFirst(full),
+            [`${found}　${rem}　${rest}`],
+            [found, `${rem}　${rest}`],
+            [found, rem, rest],
+            [`${rem}　${rest}`],
+            [rem, rest],
+        ],
     };
 }
 

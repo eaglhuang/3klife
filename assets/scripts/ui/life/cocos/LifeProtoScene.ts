@@ -3064,6 +3064,7 @@ export class LifeProtoScene extends Component {
         MaterialPlate.attach(this.workBtn, { material: 'porcelain', kind: 'sub' });
         MaterialPlate.attach(this.findBtn.node, { material: 'porcelain', kind: 'main', keep: ['Icon', 'CountDot'] });
         this.hud = new StreetFirstVisitHud(this.node, this.opts.visit, this.t);
+        this.hud.setRailSource(() => this.hudRailTopY());
         this.relayout();
         this.refreshFindButton();
         // 淡入蓋板留在最上面
@@ -3077,7 +3078,7 @@ export class LifeProtoScene extends Component {
         if (!visit || !hud || !roster) return;
         if (visit.phase === 'locked' && this.opts.facts) visit.tryStartEscort(this.opts.facts, this.guideCandidates(roster.candidates));
         if (visit.phase === 'escort') this.beginEscort(visit, hud, roster);
-        hud.refresh((id) => this.nameOf(id));
+        this.refreshFirstVisitHud();
         saveStreetFirstVisit(visit);
     }
 
@@ -3111,7 +3112,7 @@ export class LifeProtoScene extends Component {
         }
         const done = visit.finishEscort(roster.candidates);
         saveStreetFirstVisit(visit);
-        hud.refresh((id) => this.nameOf(id));
+        this.refreshFirstVisitHud();
         if (done) this.onVisitCompleted(visit, hud);
     }
 
@@ -3136,6 +3137,36 @@ export class LifeProtoScene extends Component {
         this.onPersonTapped(hit, at.x);
     }
 
+    /** 首訪找人：玩家在街上或店裡認出本人（點到）才算一次；同一人不重複。回傳是否新算到。完成時走共用獎勵流程。 */
+    private recordFirstVisitFound(id: string, a?: Actor): boolean {
+        const visit = this.opts.visit;
+        const hud = this.hud;
+        if (!visit || !hud || visit.phase !== 'searching' || !visit.state.targetIds.includes(id)) return false;
+        const res = visit.markFound(id);
+        if (!res.newlyFound) return false;
+        const gender = this.candidateOf(id)?.gender ?? 'm';
+        hud.showLine(this.t(streetLineKey('life.street_first.found', gender), this.nameOf(id)));
+        this.refreshFirstVisitHud();
+        // 店裡的人不在街上，閃光要畫在街的座標上，所以只在街上閃
+        if (a && !this.isShopInterior()) this.flashActor(a);
+        saveStreetFirstVisit(visit);
+        // 完成只更新 hud 文字與獎勵入帳，不開畫面，所以不擋劇情頁
+        if (res.completed) this.onVisitCompleted(visit, hud);
+        return true;
+    }
+
+    /** 首訪 HUD 刷新：還差幾人，每位未找到者附上可能地點（店名或「大街上」）。只在換店、換時段、找到人時呼叫，不每幀呼叫 */
+    private refreshFirstVisitHud(): void {
+        this.hud?.refresh((id) => this.nameOf(id), (id) => this.firstVisitPlaceOf(id));
+    }
+
+    /** 首訪目標的可能地點：有店（cfg.venues 內）給店名；在大街上、在家、拿不到都給「大街上」 */
+    private firstVisitPlaceOf(id: string): string {
+        const sceneId = this.venueChoiceOf(id, this.snapshot) ?? this.actors.find((x) => x.id === id)?.sceneId;
+        if (sceneId && this.cfg.venues.indexOf(sceneId) >= 0) return this.shopNameOf(sceneId);
+        return this.tr('life.street_first.where_street', '大街上');
+    }
+
     /** 點到一位武將（街上的全身小人或左側頭像欄，流程相同）；tapX 為點擊處（街上點人才有，頭像欄不轉身） */
     private onPersonTapped(hit: Actor, tapX?: number): void {
         this.streetActs.stopActor(hit.id);
@@ -3143,17 +3174,7 @@ export class LifeProtoScene extends Component {
         const hud = this.hud;
         // 首訪找人：只有「還沒找到的目標」走找人分支（原行為）
         if (visit && hud && visit.phase === 'searching' && visit.state.targetIds.includes(hit.id) && !visit.state.foundIds.includes(hit.id)) {
-            const name = this.nameOf(hit.id);
-            const res = visit.markFound(hit.id);
-            if (res.newlyFound) {
-                const gender = this.candidateOf(hit.id)?.gender ?? 'm';
-                hud.showLine(this.t(streetLineKey('life.street_first.found', gender), name));
-                hud.refresh((id) => this.nameOf(id));
-                this.flashActor(hit);
-                saveStreetFirstVisit(visit);
-                // 完成只更新 hud 文字與獎勵入帳，不開畫面，所以不擋劇情頁
-                if (res.completed) this.onVisitCompleted(visit, hud);
-            }
+            this.recordFirstVisitFound(hit.id, hit);
             return;
         }
         // 找人階段的非目標：先照舊出一句 not_target 提示（頂部提示列，不蓋打招呼泡泡）
@@ -3971,6 +3992,14 @@ export class LifeProtoScene extends Component {
         this.hud?.setPlateRects(this.hudPlateRects());
     }
 
+    /** 店內左側頭像欄的上緣（畫面中心為原點的 y）：首訪小標要在它上方讓出空隙；大街沒有欄回傳 undefined */
+    private hudRailTopY(): number | undefined {
+        if (!this.isShopInterior()) return undefined;
+        const lay = rosterRailLayout(1, this.avatarRailView(true));
+        const tops = lay.slots.concat(lay.prev ? [lay.prev] : []).map((r) => r.y + r.h);
+        return tops.length > 0 ? Math.max(...tops) : undefined;
+    }
+
     /** 店名牌在畫面上的框（螢幕座標）：首訪任務條要避開 */
     private hudPlateRects(): { x: number; y: number; w: number; h: number }[] {
         const k = this.camK();
@@ -4703,6 +4732,7 @@ export class LifeProtoScene extends Component {
         this.snapshot = this.scheduleProvider.snapshot({
             data: this.lifeData, quarter: this.quarter, slotSeq: this.slotSeq, states: this.states, previous: this.snapshot,
         });
+        this.refreshFirstVisitHud(); // 時段換了，人可能換店
         this.planSocialSlot();
         this.refreshStreetFill();
         if (!seasonChanged) this.lighting.setSlot(slotOfSeq(this.slotSeq), manual);
@@ -4740,6 +4770,7 @@ export class LifeProtoScene extends Component {
         this.releasePairTalk();
         const area = r.areaId;
         this.practiceSceneId = r.sceneId;
+        this.refreshFirstVisitHud(); // 換店後 HUD 的地點跟著更新
         this.passerbyTalk?.setOnStreet(this.isPlayerStreet());
         this.residents?.setOnStreet(this.isPlayerStreet());
         if (!this.isPlayerStreet()) { this.shopLines?.close(); this.shopLines = null; this.shopGeneralLines = null; }
@@ -5213,6 +5244,8 @@ export class LifeProtoScene extends Component {
     private onVenueFigureTap(id: string): void {
         const a = this.actors.find((x) => x.id === id);
         if (!a) return;
+        // 首訪找人：店裡點到本人也算找到（之後照常開狀態卡）
+        this.recordFirstVisitFound(id, a);
         // 一次一焦點：狀態卡出來就不冒泡
         this.venueFigures?.hush();
         this.venueCardHost().open(id);

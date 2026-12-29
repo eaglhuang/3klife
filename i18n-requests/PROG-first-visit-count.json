@@ -1,0 +1,33 @@
+{
+  "task": "PROG-first-visit-count",
+  "requests": [
+    {
+      "key": "life.street_first.where_street",
+      "zhTW": "大街上",
+      "screen": "life_street_first",
+      "maxWidth": 8,
+      "note": "首訪找人進度小標：未找到者目前不在店裡（在大街上、或拿不到地點）時顯示的地點"
+    },
+    {
+      "key": "life.street_first.target_where",
+      "zhTW": "{0}（{1}）",
+      "screen": "life_street_first",
+      "maxWidth": 16,
+      "note": "首訪找人進度小標：未找到者一項，{0}＝武將名，{1}＝可能地點（店名或大街上）；括號樣式照各語習慣"
+    },
+    {
+      "key": "life.street_first.remaining",
+      "zhTW": "還差 {0} 人",
+      "screen": "life_street_first",
+      "maxWidth": 12,
+      "note": "首訪找人進度小標縮寫（放不下完整名單時）：{0}＝還沒找到的人數（整數）。"
+    },
+    {
+      "key": "life.street_first.more_than",
+      "zhTW": "{0}…等 {1} 人",
+      "screen": "life_street_first",
+      "maxWidth": 22,
+      "note": "首訪找人進度小標縮寫：{0}＝第一位未找到者的「名字（地點）」整段；{1}＝還沒找到的總人數（整數）。譯成各語的「…等」說法即可，{1} 指總數、不是扣掉第一位後的人數。"
+    }
+  ]
+}

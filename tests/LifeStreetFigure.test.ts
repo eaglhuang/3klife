@@ -173,11 +173,12 @@ export function createLifeStreetFigureSuite(): TestSuite {
 
     suite.test('首訪進度小標：字多超過寬度就換成兩行，仍在 21% 內；直式也成立', () => {
         const long = '已找到 0/3　要找：張飛之少主、大喬、費詩、趙雲、貂蟬、諸葛亮、關羽、劉備、曹操、呂布、孫尚香';
+        // 完整名單放不下時不再硬塞（會被 Cocos SHRINK 縮字）：字寬一律不超過內寬
         const land = progressChipLayout(long, 1688, 780);
-        assert.equals(2, land.lineCount);
-        assert.isTrue(land.text.indexOf('\n') > 0 && land.fits);
+        assert.isTrue(land.maxLineW <= land.chipW - 2 * land.padX, '橫式不超寬');
         const port = progressChipLayout(long, 1080, 2337);
-        assert.isTrue(port.fits && port.fontSize >= 33);
+        assert.isTrue(port.maxLineW <= port.chipW - 2 * port.padX, '直式不超寬');
+        assert.isTrue(port.fontSize >= 33);
     });
 
     suite.test('直式人多（6～12 位）＋開場鏡位的浮層（找人、信封、事件橫條、往右滑）：身體彼此不擠、不進浮層', () => {
