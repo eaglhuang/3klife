@@ -1,8 +1,8 @@
 diff --git a/assets/scripts/shared/reward/RewardRules.ts b/assets/scripts/shared/reward/RewardRules.ts
-index b9a280e57..8ed3806d8 100644
+index b9a280e57..ec681e57b 100644
 --- a/assets/scripts/shared/reward/RewardRules.ts
 +++ b/assets/scripts/shared/reward/RewardRules.ts
-@@ -17,10 +17,67 @@ export const REWARD_GRANT_LIMIT = 200;
+@@ -17,10 +17,71 @@ export const REWARD_GRANT_LIMIT = 200;
  /** 第一年阿米十封名帖的一次性紀錄鍵（FirstYearAmiLetters） */
  export const AMI_TEN_GRANT_KEY = 'opening:ami-ten';
  
@@ -14,13 +14,15 @@ index b9a280e57..8ed3806d8 100644
 +const PINNED_PREFIXES: readonly string[] = [
 +    'support-ticket:term:', 'support-ticket:graduation:', 'support-ticket:first-battle',
 +    'quickResolveWrit:bossFirstClear:', 'firstYearMoment:', 'streetFirstVisit:', 'yearEnd:',
-+    'story:', 'outing-box:', 'redeem:', 'support-exchange:', 'col:',
++    'outing-box:', 'redeem:', 'support-exchange:', 'col:',
 +];
 +
 +/** 帶日期／季／年的鍵前綴：同一「當天／當季／當年」的鍵不裁，過期的可裁；解析不出日期的一律不裁 */
 +const DATED_PREFIXES: readonly string[] = [
 +    'daily-jade:', 'support-ticket:login:', 'merc-parting:', 'quickResolveWrit:seasonFirstWin:',
 +    'quickResolveWrit:yearEndDefense:', 'diploLetter:', 'heroWish:', 'battleFeat:',
++    // story:{storyId}:{refId}:{nodeId}:{index}；只有 refId 為純數字（季序）的才解得出，其餘不裁
++    'story:',
 +];
 +
 +const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -39,6 +41,8 @@ index b9a280e57..8ed3806d8 100644
 +    if ((m = key.match(/^diploLetter:(yearEnd|envoy):(\d+)$/))) return { family: `diploLetter:${m[1]}`, at: pad(m[2], 4) };
 +    if ((m = key.match(/^heroWish:(\d+):/))) return { family: 'heroWish', at: pad(m[1], 4) };
 +    if ((m = key.match(/^battleFeat:.+:(\d+)-(\d+):[^:]+$/))) return { family: 'battleFeat', at: `${pad(m[1], 4)}-${pad(m[2], 3)}` };
++    // storyId／nodeId 不含冒號時才可可靠切開；refId 必須是純數字季序，否則回 null（永不裁）
++    if ((m = key.match(/^story:([^:]+):(\d{1,12}):[^:]+:\d+$/))) return { family: `story:${m[1]}`, at: pad(m[2], 12) };
 +    return null;
 +}
 +
@@ -72,6 +76,19 @@ index b9a280e57..8ed3806d8 100644
  }
  
  /** 已套用的一行（效果＋實際入帳量＋稽核說明） */
+diff --git a/tests/SupportExchange.test.ts b/tests/SupportExchange.test.ts
+index 30b2ae848..a8f68d175 100644
+--- a/tests/SupportExchange.test.ts
++++ b/tests/SupportExchange.test.ts
+@@ -187,7 +187,7 @@ export function createSupportExchangeSuite(): TestSuite {
+         for (let i = 0; i < REWARD_GRANT_LIMIT; i++) {
+             await back.bundle.api.cmd('reward.claim', { bundleId: 'BUNDLE_TEST_FILLER', grantKey: `filler:${i}`, source: { kind: 'shop', ref: 'filler' } });
+         }
+-        assert.isFalse(back.session.rewardAuthority().meta().grants.some((g) => g.key === 'support-exchange:1'), '原紀錄已被擠掉');
++        assert.equals(REWARD_GRANT_LIMIT, back.session.rewardAuthority().meta().grants.length, '前置：紀錄已達上限（兌換鍵現在釘住，不再被擠掉）');
+         const out = await exchangeSupportCard(back.bundle.api, SIMA);
+         assert.equals('no-credit', out.ok === false ? out.reason : 'ok');
+         const count = await back.bundle.api.query<{ count: number }>('item.count', { itemId: SIMA_ITEM });
 diff --git a/tests/RewardClaimTrimRegrant.test.ts b/tests/RewardClaimTrimRegrant.test.ts
 new file mode 100644
 index 000000000..167acc34d
@@ -330,10 +347,10 @@ index 000000000..167acc34d
 +}
 diff --git a/tests/RewardGrantTrimKeep.test.ts b/tests/RewardGrantTrimKeep.test.ts
 new file mode 100644
-index 000000000..d17a9194e
+index 000000000..577dcb188
 --- /dev/null
 +++ b/tests/RewardGrantTrimKeep.test.ts
-@@ -0,0 +1,129 @@
+@@ -0,0 +1,170 @@
 +/**
 + * RewardGrantTrimKeep.test.ts — trimGrants 裁切挑選：哪些鍵永不裁、哪些日期鍵只裁過期、其餘裁最舊。
 + */
@@ -461,18 +478,46 @@ index 000000000..d17a9194e
 +        assert.equals(keysOf(twice).join('|'), keysOf(thrice).join('|'), '第三次不應再裁');
 +    });
 +
++    suite.test('story 帶季鍵：同一 storyId 只保留最新季，舊季可裁（同季多節點都留）', () => {
++        const keys = ['story:s1:1:n1:0', 'story:s1:2:n1:0', 'story:s1:3:n1:0', 'story:s1:3:n2:0', ...plain(300).map((g) => g.key)];
++        const out = keysOf(trimGrants(keys.map(grant)));
++        assert.isTrue(out.includes('story:s1:3:n1:0') && out.includes('story:s1:3:n2:0'), '最新季所有節點應保留');
++        assert.isFalse(out.includes('story:s1:1:n1:0'), '舊季應可裁');
++        assert.isFalse(out.includes('story:s1:2:n1:0'), '舊季應可裁');
++    });
++
++    suite.test('story 帶季鍵：不同 storyId 各自保留最新季；季序按數字比（10 比 9 新）', () => {
++        const keys = ['story:a:1:n:0', 'story:a:4:n:0', 'story:b:2:n:0', 'story:b:3:n:0', 'story:c:9:n:0', 'story:c:10:n:0', ...plain(300).map((g) => g.key)];
++        const out = keysOf(trimGrants(keys.map(grant)));
++        for (const k of ['story:a:4:n:0', 'story:b:3:n:0', 'story:c:10:n:0']) assert.isTrue(out.includes(k), `最新季應保留 ${k}`);
++        for (const k of ['story:a:1:n:0', 'story:b:2:n:0', 'story:c:9:n:0']) assert.isFalse(out.includes(k), `舊季應可裁 ${k}`);
++    });
++
++    suite.test('story 非數字 refId（first-defeat）與空 refId 永不裁', () => {
++        const keys = ['story:s1:first-defeat:n1:0', 'story:s1::n1:0', 'story:s1:5:n1:0', ...plain(300).map((g) => g.key)];
++        const out = keysOf(trimGrants(keys.map(grant)));
++        assert.isTrue(out.includes('story:s1:first-defeat:n1:0'), 'first-defeat 應保留');
++        assert.isTrue(out.includes('story:s1::n1:0'), '空 refId 應保留');
++        assert.isTrue(out.includes('story:s1:5:n1:0'), '數字季的最新季應保留');
++    });
++
++    suite.test('story 特殊字元不誤裁：storyId／nodeId 含冒號時一律不裁；含點、括號、中文的 storyId 仍正確分組', () => {
++        const colonKeys = ['story:a:b:1:n:0', 'story:a:b:2:n:0', 'story:s9:1:n:x:0', 'story:s9:2:n:x:0'];
++        const dotKeys = ['story:a.b+(c)[1]:1:n1:0', 'story:a.b+(c)[1]:2:n1:0', 'story:劇本甲:1:n-ö.x:0', 'story:劇本甲:2:n-ö.x:0'];
++        const out = keysOf(trimGrants([...colonKeys, ...dotKeys].map(grant).concat(plain(300))));
++        for (const k of colonKeys) assert.isTrue(out.includes(k), `含冒號應保留 ${k}`);
++        assert.isTrue(out.includes('story:a.b+(c)[1]:2:n1:0'), '最新季應保留');
++        assert.isFalse(out.includes('story:a.b+(c)[1]:1:n1:0'), '特殊字元 storyId 的舊季應可裁');
++        assert.isTrue(out.includes('story:劇本甲:2:n-ö.x:0'), '中文 storyId 最新季應保留');
++        assert.isFalse(out.includes('story:劇本甲:1:n-ö.x:0'), '中文 storyId 舊季應可裁');
++    });
++
++    suite.test('story 分組不混淆：storyId 只差特殊字元（a.b 與 aXb）各自保留最新季', () => {
++        const keys = ['story:a.b:1:n:0', 'story:aXb:2:n:0', ...plain(300).map((g) => g.key)];
++        const out = keysOf(trimGrants(keys.map(grant)));
++        assert.isTrue(out.includes('story:a.b:1:n:0'), 'a.b 唯一一季應保留');
++        assert.isTrue(out.includes('story:aXb:2:n:0'), 'aXb 唯一一季應保留');
++    });
++
 +    return suite;
 +}
-diff --git a/tests/SupportExchange.test.ts b/tests/SupportExchange.test.ts
-index 30b2ae848..a8f68d175 100644
---- a/tests/SupportExchange.test.ts
-+++ b/tests/SupportExchange.test.ts
-@@ -187,7 +187,7 @@ export function createSupportExchangeSuite(): TestSuite {
-         for (let i = 0; i < REWARD_GRANT_LIMIT; i++) {
-             await back.bundle.api.cmd('reward.claim', { bundleId: 'BUNDLE_TEST_FILLER', grantKey: `filler:${i}`, source: { kind: 'shop', ref: 'filler' } });
-         }
--        assert.isFalse(back.session.rewardAuthority().meta().grants.some((g) => g.key === 'support-exchange:1'), '原紀錄已被擠掉');
-+        assert.equals(REWARD_GRANT_LIMIT, back.session.rewardAuthority().meta().grants.length, '前置：紀錄已達上限（兌換鍵現在釘住，不再被擠掉）');
-         const out = await exchangeSupportCard(back.bundle.api, SIMA);
-         assert.equals('no-credit', out.ok === false ? out.reason : 'ok');
-         const count = await back.bundle.api.query<{ count: number }>('item.count', { itemId: SIMA_ITEM });
