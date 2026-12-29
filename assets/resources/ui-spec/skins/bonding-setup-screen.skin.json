@@ -116,6 +116,15 @@
       "color": "lifeInk",
       "overflow": "SHRINK"
     },
+    "bonding.label.oracle": {
+      "kind": "label-style",
+      "font": "fonts/notosans_tc/notosans_tc",
+      "fontSize": 18,
+      "lineHeight": 24,
+      "color": "lifeInk",
+      "overflow": "SHRINK",
+      "horizontalAlign": "RIGHT"
+    },
     "bonding.label.body": {
       "kind": "label-style",
       "font": "fonts/notosans_tc/notosans_tc",

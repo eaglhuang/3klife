@@ -2620,7 +2620,7 @@
                 "name": "PedigreeProbeLine",
                 "id": "pedigreeProbeLine",
                 "widget": {
-                  "bottom": 6,
+                  "bottom": 60,
                   "left": 252
                 },
                 "width": 520,
@@ -2635,13 +2635,13 @@
             "name": "OracleTokenLabel",
             "id": "oracleTokenLabel",
             "widget": {
-              "bottom": 18,
-              "right": 220
+              "bottom": 16,
+              "right": 408
             },
-            "width": 180,
+            "width": 130,
             "height": 40,
             "text": "求籤令 ×0",
-            "styleSlot": "bonding.label.meta"
+            "styleSlot": "bonding.label.oracle"
           },
           {
             "type": "container",
