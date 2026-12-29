@@ -1,0 +1,96 @@
+{
+  "task": "PROG-r57-life-find-name",
+  "requests": [
+    {
+      "key": "life.find.name.chengyu",
+      "zhTW": "程昱",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "待總PM 過目。武將全名，姓與名分寫，用於 life 找人清單。英文為漢語拼音，首字大寫。"
+    },
+    {
+      "key": "life.find.name.wangyi",
+      "zhTW": "王異",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "待總PM 過目。武將全名，姓與名分寫，用於 life 找人清單。英文為漢語拼音，首字大寫。"
+    },
+    {
+      "key": "life.find.name.guanyinping",
+      "zhTW": "關銀屏",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "待總PM 過目。武將全名，姓與名分寫，用於 life 找人清單。英文為漢語拼音，首字大寫。"
+    },
+    {
+      "key": "life.find.name.zhangchunhua",
+      "zhTW": "張春華",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "待總PM 過目。武將全名，姓與名分寫，用於 life 找人清單。英文為漢語拼音，首字大寫。"
+    },
+    {
+      "key": "life.find.name.xinxianying",
+      "zhTW": "辛憲英",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "待總PM 過目。武將全名，姓與名分寫，用於 life 找人清單。英文為漢語拼音，首字大寫。"
+    },
+    {
+      "key": "life.find.name.bulianshi",
+      "zhTW": "步練師",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "待總PM 過目。武將全名，姓與名分寫，用於 life 找人清單。英文為漢語拼音，首字大寫。"
+    },
+    {
+      "key": "life.find.name.lulingqi",
+      "zhTW": "呂玲綺",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "待總PM 過目。武將全名，姓與名分寫，用於 life 找人清單。英文為漢語拼音，首字大寫。"
+    },
+    {
+      "key": "life.find.name.mayunlu",
+      "zhTW": "馬雲騄",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "待總PM 過目。武將全名，姓與名分寫，用於 life 找人清單。英文為漢語拼音，首字大寫。"
+    },
+    {
+      "key": "life.find.name.wangyuanji",
+      "zhTW": "王元姬",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "待總PM 過目。武將全名，姓與名分寫，用於 life 找人清單。英文為漢語拼音，首字大寫。"
+    },
+    {
+      "key": "life.find.name.baosanniang",
+      "zhTW": "鮑三娘",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "待總PM 過目。武將全名，姓與名分寫，用於 life 找人清單。英文為漢語拼音，首字大寫。"
+    },
+    {
+      "key": "life.find.name.huaman",
+      "zhTW": "花鬘",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "待總PM 過目。單名武將，無姓。英文改為 Hua Man（花為姓、鬘為名，依 T 指示），不沿用既有 Huaman 寫法。"
+    },
+    {
+      "key": "life.find.name.xiahoushi",
+      "zhTW": "夏侯氏",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "請總PM 選。英文先填為 Lady Xiahou，其餘語系照全名規則。待總PM 過目。"
+    },
+    {
+      "key": "life.find.name.zhurongfuren",
+      "zhTW": "祝融夫人",
+      "screen": "life",
+      "maxWidth": 7,
+      "note": "請總PM 選。英文先填為 Lady Zhurong，其餘語系照全名規則。待總PM 過目。"
+    }
+  ]
+}

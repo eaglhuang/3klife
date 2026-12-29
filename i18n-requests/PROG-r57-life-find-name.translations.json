@@ -1,0 +1,51 @@
+{
+  "task": "PROG-r57-life-find-name",
+  "note": "待總PM 過目",
+  "translations": {
+    "en": {
+      "life.find.name.chengyu": "Cheng Yu",
+      "life.find.name.wangyi": "Wang Yi",
+      "life.find.name.guanyinping": "Guan Yinping",
+      "life.find.name.zhangchunhua": "Zhang Chunhua",
+      "life.find.name.xinxianying": "Xin Xianying",
+      "life.find.name.bulianshi": "Bu Lianshi",
+      "life.find.name.lulingqi": "Lu Lingqi",
+      "life.find.name.mayunlu": "Ma Yunlu",
+      "life.find.name.wangyuanji": "Wang Yuanji",
+      "life.find.name.baosanniang": "Bao Sanniang",
+      "life.find.name.huaman": "Hua Man",
+      "life.find.name.xiahoushi": "Lady Xiahou",
+      "life.find.name.zhurongfuren": "Lady Zhurong"
+    },
+    "ja": {
+      "life.find.name.chengyu": "程昱",
+      "life.find.name.wangyi": "王異",
+      "life.find.name.guanyinping": "関銀屏",
+      "life.find.name.zhangchunhua": "張春華",
+      "life.find.name.xinxianying": "辛憲英",
+      "life.find.name.bulianshi": "歩練師",
+      "life.find.name.lulingqi": "呂玲綺",
+      "life.find.name.mayunlu": "馬雲騄",
+      "life.find.name.wangyuanji": "王元姫",
+      "life.find.name.baosanniang": "鮑三娘",
+      "life.find.name.huaman": "花鬘",
+      "life.find.name.xiahoushi": "夏侯氏",
+      "life.find.name.zhurongfuren": "祝融夫人"
+    },
+    "zh-CN": {
+      "life.find.name.chengyu": "程昱",
+      "life.find.name.wangyi": "王异",
+      "life.find.name.guanyinping": "关银屏",
+      "life.find.name.zhangchunhua": "张春华",
+      "life.find.name.xinxianying": "辛宪英",
+      "life.find.name.bulianshi": "步练师",
+      "life.find.name.lulingqi": "吕玲绮",
+      "life.find.name.mayunlu": "马云騄",
+      "life.find.name.wangyuanji": "王元姬",
+      "life.find.name.baosanniang": "鲍三娘",
+      "life.find.name.huaman": "花鬘",
+      "life.find.name.xiahoushi": "夏侯氏",
+      "life.find.name.zhurongfuren": "祝融夫人"
+    }
+  }
+}
