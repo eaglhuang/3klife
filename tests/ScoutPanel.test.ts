@@ -94,7 +94,94 @@ export function createScoutPanelSuite(): TestSuite {
         assert.equals('攻城戰', view.texts.scoutMechanicBody);
         assert.equals('【騎兵衝擊】', view.texts.scoutRiskBody);
         assert.equals(SCOUT_PANEL_TEXTS.noIntel, view.texts.scoutEnemyBody);
-        assert.isTrue(view.actives.scoutLoadoutNone);
+        assert.isFalse(view.actives.scoutLoadoutNone);
+    });
+
+    suite.test('沒情報：「尚未偵查」整頁只出現一次；核心機制與風險兩欄收起；無推薦對策時不列槽位與未指定行', () => {
+        const bare = { ...SIEGE, theme: undefined, battleKind: undefined, requiredLoadout: [], highlyRecommendedLoadout: [], riskTags: [], recommendedSlotCount: 1 } as EncounterConfig;
+        const countNoIntel = (texts: Record<string, string>): number => Object.values(texts).filter((t) => t.includes(SCOUT_PANEL_TEXTS.noIntel)).length;
+
+        const none = new ScoutPanelController();
+        void none.ask(buildLobbyScout(bare, null, [], TAGS, undefined, 3));
+        const v1 = none.getView();
+        assert.equals(1, countNoIntel(v1.texts));
+        assert.equals('', v1.texts.scoutEnemyBody);
+        assert.equals(SCOUT_PANEL_TEXTS.noIntel, v1.texts.scoutNoIntelBody);
+        assert.isFalse(v1.actives.scoutMechanicBlock);
+        assert.isFalse(v1.actives.scoutRiskBlock);
+        assert.isFalse(v1.actives.scoutLoadoutNone);
+        assert.equals(SCOUT_PANEL_TEXTS.loadoutHeading, v1.texts.scoutLoadoutHeading);
+
+        const withEnemy = new ScoutPanelController();
+        void withEnemy.ask(buildLobbyScout(bare, LU_BU, [], TAGS, undefined, 3));
+        const v2 = withEnemy.getView();
+        assert.equals(1, countNoIntel(v2.texts));
+        assert.equals('呂布・飛將', v2.texts.scoutEnemyBody);
+        assert.isFalse(v2.actives.scoutMechanicBlock || v2.actives.scoutRiskBlock);
+    });
+
+    suite.test('直式版面：沒情報時整頁沒有超過 160px 的空段；有情報零差異；沒情報→有情報切換可還原位置', () => {
+        const portrait = JSON.parse(fs.readFileSync(path.join(UI_SPEC, 'layouts/scout-panel-main.portrait.json'), 'utf8')).root as any;
+        const card = (portrait.children as any[]).find((n) => n.name === 'ScoutPanelCard');
+        const cardH = card.height as number;
+        const rectOf = (n: any): { top: number; bottom: number } => {
+            const top = n.widget.top ?? cardH - n.widget.bottom - n.height;
+            return { top, bottom: top + n.height };
+        };
+        // 直屏可見區塊：active 為 false 的收起；label 沒文字就不佔位（與畫面一致）
+        const visible = (view: { texts: Record<string, string>; actives: Record<string, boolean> }): Array<{ name: string; top: number; bottom: number }> => {
+            const out: Array<{ name: string; top: number; bottom: number }> = [];
+            for (const n of card.children as any[]) {
+                const id: string | undefined = n.id;
+                if (id && view.actives[id] === false) continue;
+                if (n.type === 'label') {
+                    const text = (id && view.texts[id] !== undefined ? view.texts[id] : n.text) ?? '';
+                    if (text === '' && !(id && view.actives[id] === true)) continue;
+                }
+                out.push({ name: n.name, ...rectOf(n) });
+            }
+            return out.sort((a, b) => a.top - b.top);
+        };
+        const maxGap = (blocks: Array<{ name: string; top: number; bottom: number }>): { gap: number; after: string } => {
+            let cursor = 0;
+            let worst = { gap: 0, after: '' };
+            for (const b of blocks) {
+                if (b.top - cursor > worst.gap) worst = { gap: b.top - cursor, after: b.name };
+                cursor = Math.max(cursor, b.bottom);
+            }
+            return worst;
+        };
+        const ask = (intel: EncounterConfig | null, enemy: any): ReturnType<ScoutPanelController['getView']> => {
+            const c = new ScoutPanelController();
+            void c.ask(buildLobbyScout(intel ?? SIEGE, enemy, [], TAGS, undefined, 3));
+            return c.getView();
+        };
+        const bare = { ...SIEGE, theme: undefined, battleKind: undefined, requiredLoadout: [], highlyRecommendedLoadout: [], riskTags: [], recommendedSlotCount: 1 } as EncounterConfig;
+
+        // 整頁：沒情報時所有可見區塊之間（含底部推薦說明到按鈕）不超過 160px
+        const noIntel = visible(ask(bare, null));
+        const gap = maxGap(noIntel);
+        assert.isTrue(gap.gap <= 160, `沒情報整頁空段 ${gap.gap}px（之後是 ${gap.after}）`);
+
+        // 有情報：機制、風險、推薦檢核仍在原座標，中段置中區不出現
+        const full = ask(SIEGE, LU_BU);
+        const withIntel = visible(full);
+        assert.isTrue(withIntel.some((b) => b.name === 'ScoutMechanicBlock'));
+        assert.isFalse(full.actives.scoutNoIntelBlock);
+        const at = (blocks: typeof withIntel, name: string): { top: number; bottom: number } => blocks.find((b) => b.name === name)!;
+        assert.equals(354, at(withIntel, 'ScoutMechanicBlock').top);
+        assert.equals(596, at(withIntel, 'ScoutRiskBlock').top);
+        assert.equals(838, at(withIntel, 'ScoutLoadoutBlock').top);
+        assert.isTrue(withIntel.every((b) => b.name !== 'ScoutNoIntelBlock' && b.name !== 'ScoutNoIntelFoot'));
+
+        // 同一個控制器：沒情報 → 有情報，位置還原
+        const ctrl = new ScoutPanelController();
+        void ctrl.ask(buildLobbyScout(bare, null, [], TAGS, undefined, 3));
+        const before = visible(ctrl.getView());
+        void ctrl.ask(buildLobbyScout(SIEGE, LU_BU, [], TAGS, undefined, 3));
+        const back = visible(ctrl.getView());
+        assert.equals(JSON.stringify(withIntel), JSON.stringify(back));
+        assert.isTrue(before.some((b) => b.name === 'ScoutNoIntelBlock'));
     });
 
     suite.test('已具備或缺少：按出征直接出發', async () => {

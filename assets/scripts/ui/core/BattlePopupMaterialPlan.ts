@@ -44,7 +44,7 @@ export const SCOUT_LINES: readonly string[] = [
 export const SCOUT_PLATES: readonly PopupPlate[] = [
     {
         id: 'scoutCard', kind: 'panel', lines: SCOUT_LINES,
-        keep: ['BtnScoutCancel', 'BtnScoutSortie', 'BtnScoutQuick', 'BtnScoutAutofill', 'ScoutLoadoutReady', 'ScoutLoadoutMissing', 'ScoutLoadoutRisk', 'ScoutTroopWarn'],
+        keep: ['BtnScoutCancel', 'BtnScoutSortie', 'BtnScoutQuick', 'BtnScoutAutofill', 'ScoutLoadoutReady', 'ScoutLoadoutMissing', 'ScoutLoadoutRisk', 'ScoutTroopWarn', 'ScoutNoIntelFoot'],
     },
     button('btnScoutSortie', 'main'),
     button('btnScoutCancel', 'sub'),

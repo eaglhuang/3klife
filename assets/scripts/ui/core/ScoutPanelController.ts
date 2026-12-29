@@ -355,20 +355,28 @@ export class ScoutPanelController {
         const state = scout?.hasRecommendation ? intel?.loadoutState ?? null : null;
         const tx = (key: keyof typeof SCOUT_PANEL_TEXTS): string => this._text(key);
         const autofill = this._autofillView();
-        const slotLine = this._slotLine(scout?.slots);
+        // 沒推薦對策就不列槽位提示（與「未指定」行一起收起）
+        const slotLine = scout?.hasRecommendation ? this._slotLine(scout.slots) : '';
         const ratio = scoutTroopRatio(this._troops);
+        // 核心機制與風險都沒資料（沒情報）：兩欄收起，「尚未偵查」只說一次（接在敵首後）
+        const noColumns = (intel?.coreMechanics.length ?? 0) === 0 && (intel?.riskTags.length ?? 0) === 0;
+        const noIntelLine = noColumns ? '' : tx('noIntel');
         return {
             texts: {
                 scoutTitle: tx('title'),
                 scoutEnemyHeading: tx('enemyHeading'),
-                scoutEnemyBody: intel?.enemyLeader ? enemyText(intel.enemyLeader) : tx('noIntel'),
+                // 沒情報時「尚未偵查」由中段置中區一次說完，敵首欄只留敵將名
+                scoutEnemyBody: intel?.enemyLeader
+                    ? enemyText(intel.enemyLeader)
+                    : (noColumns ? '' : tx('noIntel')),
                 // 本場天氣接在標題後同一行（沿用既有欄位，不動版面；機制內文已經很長，放內文會被縮到看不清）
                 scoutMechanicHeading: scout?.weatherLine ? `${tx('mechanicHeading')}　${scout.weatherLine}` : tx('mechanicHeading'),
-                scoutMechanicBody: intel && intel.coreMechanics.length > 0 ? intel.coreMechanics.join('、') : tx('noIntel'),
+                scoutMechanicBody: intel && intel.coreMechanics.length > 0 ? intel.coreMechanics.join('、') : noIntelLine,
                 scoutRiskHeading: tx('riskHeading'),
-                scoutRiskBody: intel && intel.riskTags.length > 0 ? intel.riskTags.map((tag) => `【${tag}】`).join(' ') : tx('noIntel'),
+                scoutRiskBody: intel && intel.riskTags.length > 0 ? intel.riskTags.map((tag) => `【${tag}】`).join(' ') : noIntelLine,
                 // 槽位提示接在標題後同一行（沿用既有欄位，不動版面）
                 scoutLoadoutHeading: slotLine ? `${tx('loadoutHeading')}　${slotLine}` : tx('loadoutHeading'),
+                scoutNoIntelBody: noColumns ? tx('noIntel') : '',
                 scoutLoadoutHelp: this._loadoutHelpText(intel, scout),
                 scoutLoadoutReady: tx('loadoutReady'),
                 scoutLoadoutMissing: this._text('loadoutMissing', gaps),
@@ -385,8 +393,14 @@ export class ScoutPanelController {
                 scoutLoadoutReady: state === 'ready',
                 scoutLoadoutMissing: state === 'missing',
                 scoutLoadoutRisk: state === 'high-risk',
-                scoutLoadoutNone: state === null,
+                // 本關未指定推薦對策：收起這一行（不是玩家能處理的資訊）
+                scoutLoadoutNone: false,
                 scoutTroopWarn: ratio !== null,
+                scoutNoIntelBlock: noColumns,
+                // 沒情報時底部補一塊，填掉推薦說明到按鈕之間的空段（有情報不出現）
+                scoutNoIntelFoot: noColumns,
+                scoutMechanicBlock: !noColumns,
+                scoutRiskBlock: !noColumns,
                 btnScoutQuick: this._quick?.allowed === true,
                 btnScoutAutofill: autofill.show,
             },

@@ -103,6 +103,36 @@
           },
           {
             "type": "panel",
+            "name": "ScoutNoIntelBlock",
+            "id": "scoutNoIntelBlock",
+            "widget": {
+              "top": 354,
+              "left": 48,
+              "right": 48
+            },
+            "height": 484,
+            "skinSlot": "scout.block.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "ScoutNoIntelBody",
+                "id": "scoutNoIntelBody",
+                "widget": {
+                  "vCenter": true,
+                  "left": 24,
+                  "right": 24
+                },
+                "height": 144,
+                "text": "",
+                "styleSlot": "scout.label.body",
+                "fontSize": 42,
+                "lineHeight": 50,
+                "horizontalAlign": "CENTER"
+              }
+            ]
+          },
+          {
+            "type": "panel",
             "name": "ScoutMechanicBlock",
             "id": "scoutMechanicBlock",
             "widget": {
@@ -277,6 +307,18 @@
                 "lineHeight": 50
               }
             ]
+          },
+          {
+            "type": "panel",
+            "name": "ScoutNoIntelFoot",
+            "id": "scoutNoIntelFoot",
+            "widget": {
+              "top": 1300,
+              "left": 48,
+              "right": 48
+            },
+            "height": 228,
+            "skinSlot": "scout.block.bg"
           },
           {
             "type": "button",
