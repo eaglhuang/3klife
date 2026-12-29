@@ -1,0 +1,286 @@
+From ab648900a3c16cc99c0c0d748070566bc679d2e3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 05:02:04 +0000
+Subject: [PATCH] =?UTF-8?q?test(r46):=20v65=20=E8=88=8A=E5=AD=98=E6=AA=94?=
+ =?UTF-8?q?=E8=AE=80=E9=80=B2=20r43=E3=80=81=E9=96=8B=E9=97=9C=20cityTribu?=
+ =?UTF-8?q?te=20=E5=90=84=208=20=E5=AD=A3=EF=BC=886=20=E9=A0=85=E5=85=A8?=
+ =?UTF-8?q?=E9=81=8E=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKVdTTrnfmcnpdgvZgv
+---
+ tests/CityExpR46OldSave.test.ts | 263 ++++++++++++++++++++++++++++++++
+ 1 file changed, 263 insertions(+)
+ create mode 100644 tests/CityExpR46OldSave.test.ts
+
+diff --git a/tests/CityExpR46OldSave.test.ts b/tests/CityExpR46OldSave.test.ts
+new file mode 100644
+index 000000000..ec8220857
+--- /dev/null
++++ b/tests/CityExpR46OldSave.test.ts
+@@ -0,0 +1,263 @@
++/**
++ * CityExpR46OldSave.test.ts — r46 城市經驗：v65 舊存檔（沒有 cityExtra／cityDev／saveVersion）
++ * (1) 讀入新 session 不丟錯；
++ * (2) 讀入後 ?cityTribute=1 推 8 季、=0 推 8 季、=1 再推 8 季；
++ * (3) 每季：不拋錯、金粮兵名聲為非負有限數、玩家城清單非空且不重複、cityDev 不含 NaN、家城 exp 為非負整數；
++ * (4) 第 24 季後 createSnapshot → JSON 往返 → applySnapshot 再讀，玩家城清單與家城 exp 相同；
++ * (5) 反面對照：同一份舊存檔在旗標關閉時讀入也正常。
++ * 舊存檔由新開局的快照刪欄位模擬（不讀外部檔案）。
++ */
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
++import { decodeCityDevFull } from '../assets/scripts/core/systems/CityDevelopment';
++import { homeCityId } from '../assets/scripts/core/world/CityStartOwners';
++import * as fs from 'fs';
++
++const ROOT = path.join(__dirname, '..');
++const SEED = 46;
++const SEASONS_PER_PHASE = 8;
++/** r43 之後才加的城欄位；v65 存檔沒有 */
++const NEWER_CITY_KEYS = ['cityExtra', 'cityDev'] as const;
++
++type SnapshotIn = Parameters<GameSession['applySnapshot']>[0];
++
++const readJson = (file: string): unknown => JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'resources', 'data', `${file}.json`), 'utf8'));
++const generals = readJson('generals') as GeneralConfig[];
++
++function makeSession(save: PlayerSaveService): GameSession {
++    const session = new GameSession(5);
++    session.setRosterStore(new InMemoryRosterStore());
++    session.setSaveService(save);
++    session.setAutoSave(false);
++    session.setGeneralTemplates(generals);
++    session.configureFamily(readJson('family-config') as never);
++    return session;
++}
++
++/** 開關用網址參數切換（預覽模式）；結束後還原網址與預覽開關 */
++async function withCityTribute<T>(on: boolean, run: () => Promise<T>): Promise<T> {
++    const g = globalThis as { location?: unknown };
++    const before = g.location;
++    try {
++        setPreviewUrlSwitches(true);
++        g.location = { search: on ? '?cityTribute=1' : '?cityTribute=0' };
++        return await run();
++    } finally {
++        setPreviewUrlSwitches(false);
++        g.location = before;
++    }
++}
++
++/** 開新局、存檔快照、刪掉 r43 之後的欄位與 saveVersion，模擬 v65 存檔（經 JSON 往返） */
++function makeOldV65Snapshot(): SnapshotIn {
++    const fresh = makeSession(new PlayerSaveService(new MemoryStorageAdapter()));
++    fresh.startNewGame(SEED);
++    const snap = JSON.parse(JSON.stringify(fresh.createSnapshot())) as Record<string, unknown>;
++    for (const key of NEWER_CITY_KEYS) delete snap[key];
++    delete snap.saveVersion;
++    return snap as unknown as SnapshotIn;
++}
++
++/** 把快照套進全新 session（與讀檔路徑相同：applySnapshot） */
++async function readInto(snap: SnapshotIn): Promise<GameSession> {
++    const session = makeSession(new PlayerSaveService(new MemoryStorageAdapter()));
++    await session.applySnapshot(snap);
++    return session;
++}
++
++/** 玉家城清單（GameSession 私有方法，測試用讀取） */
++function playerCities(session: GameSession): string[] {
++    return (session as unknown as { _playerCityList(): string[] })._playerCityList();
++}
++
++/** 家城 exp（從 cityDev 字串解碼；沒有紀錄回 null） */
++function homeExpOf(session: GameSession): number | null {
++    const raw = session.createSnapshot().cityDev;
++    const { state } = decodeCityDevFull(raw);
++    const entry = state[homeCityId(session.playerHallMapSeat)];
++    return entry ? entry.exp : null;
++}
++
++interface PhaseLog {
++    readonly name: string;
++    readonly failures: string[];
++}
++
++interface SequenceResult {
++    readonly phases: PhaseLog[];
++    readonly afterCities: string[];
++    readonly afterHomeExp: number | null;
++    readonly reloadCities: string[];
++    readonly reloadHomeExp: number | null;
++    readonly reloadError: string;
++    readonly offError: string;
++    readonly offCities: string[];
++}
++
++/** 每季檢查（第 3 項）；問題收進 failures，不中斷 */
++function checkSeason(session: GameSession, label: string, failures: string[]): void {
++    const values: Array<[string, number]> = [
++        ['金', session.silverLedger.silverBalance()],
++        ['粮', session.military.food],
++        ['兵', session.military.cityTroops],
++        ['名聲', session.fame],
++    ];
++    for (const [name, v] of values) {
++        if (!Number.isFinite(v)) failures.push(`${label}：${name} 非有限數（${v}）`);
++        else if (v < 0) failures.push(`${label}：${name} 為負（${v}）`);
++    }
++    const cities = playerCities(session);
++    if (cities.length === 0) failures.push(`${label}：玩家城清單為空`);
++    if (new Set(cities).size !== cities.length) failures.push(`${label}：玩家城清單有重複（${cities.join(',')}）`);
++    const raw = session.createSnapshot().cityDev;
++    if (typeof raw === 'string' && raw.includes('NaN')) failures.push(`${label}：cityDev 字串含 NaN`);
++    const exp = homeExpOf(session);
++    if (exp === null) failures.push(`${label}：家城沒有 cityDev 紀錄`);
++    else if (!Number.isInteger(exp) || exp < 0) failures.push(`${label}：家城 exp 非非負整數（${exp}）`);
++}
++
++/** 推一季；拋錯收進 failures */
++async function stepSeason(session: GameSession, label: string, failures: string[]): Promise<boolean> {
++    try {
++        await session.advanceSeason();
++        return true;
++    } catch (e) {
++        failures.push(`${label}：advanceSeason 拋錯：${(e as Error).message ?? String(e)}`);
++        return false;
++    }
++}
++
++async function runPhase(session: GameSession, name: string, on: boolean): Promise<PhaseLog> {
++    const failures: string[] = [];
++    await withCityTribute(on, async () => {
++        for (let k = 1; k <= SEASONS_PER_PHASE; k += 1) {
++            const label = `${name}第${k}季`;
++            const ok = await stepSeason(session, label, failures);
++            if (!ok) break;
++            checkSeason(session, label, failures);
++        }
++    });
++    return { name, failures };
++}
++
++async function runSequence(): Promise<SequenceResult> {
++    const snap = makeOldV65Snapshot();
++    const session = await readInto(snap);
++    const phases: PhaseLog[] = [];
++    phases.push(await runPhase(session, '開', true));
++    phases.push(await runPhase(session, '關', false));
++    phases.push(await runPhase(session, '再開', true));
++
++    // (4) 第 24 季後存讀往返（在旗標開的狀態下做）
++    let afterCities: string[] = [];
++    let afterHomeExp: number | null = null;
++    let reloadCities: string[] = [];
++    let reloadHomeExp: number | null = null;
++    let reloadError = '';
++    await withCityTribute(true, async () => {
++        afterCities = playerCities(session);
++        afterHomeExp = homeExpOf(session);
++        try {
++            const json = JSON.stringify(session.createSnapshot());
++            const reloaded = await readInto(JSON.parse(json) as SnapshotIn);
++            reloadCities = playerCities(reloaded);
++            reloadHomeExp = homeExpOf(reloaded);
++        } catch (e) {
++            reloadError = (e as Error).message ?? String(e);
++        }
++    });
++
++    // (5) 反面對照：同一份舊存檔，旗標關閉讀入
++    let offError = '';
++    let offCities: string[] = [];
++    await withCityTribute(false, async () => {
++        try {
++            const off = await readInto(makeOldV65Snapshot());
++            offCities = playerCities(off);
++            await off.advanceSeason();
++            off.createSnapshot();
++        } catch (e) {
++            offError = (e as Error).message ?? String(e);
++        }
++    });
++
++    return { phases, afterCities, afterHomeExp, reloadCities, reloadHomeExp, reloadError, offError, offCities };
++}
++
++export function createCityExpR46OldSaveSuite(): TestSuite {
++    const suite = new TestSuite('CityExpR46OldSave');
++    let cached: Promise<SequenceResult> | null = null;
++    const sequence = (): Promise<SequenceResult> => {
++        if (!cached) cached = runSequence();
++        return cached;
++    };
++    const phase = async (name: string): Promise<string[]> => {
++        const seq = await sequence();
++        const found = seq.phases.find((p) => p.name === name);
++        assert.isTrue(!!found, `找不到階段 ${name}`);
++        return found!.failures;
++    };
++
++    suite.test('(1) 舊存檔（去掉 cityExtra／cityDev／saveVersion）讀進新 session 不丟錯', async () => {
++        const snap = makeOldV65Snapshot() as unknown as Record<string, unknown>;
++        for (const key of NEWER_CITY_KEYS) assert.isTrue(!(key in snap), `舊存檔不應有 ${key}`);
++        assert.isTrue(!('saveVersion' in snap), '舊存檔不應有 saveVersion');
++        let err = '';
++        let session: GameSession | null = null;
++        try {
++            session = await readInto(snap as unknown as SnapshotIn);
++        } catch (e) {
++            err = (e as Error).message ?? String(e);
++        }
++        assert.equals('', err, `applySnapshot 拋錯：${err}`);
++        assert.isTrue(session !== null, '讀入後 session 應存在');
++        assert.isTrue(Number.isFinite(session!.fame), `讀入後名聲應為有限數（實際 ${session!.fame}）`);
++    });
++
++    suite.test('(2)(3) 開 8 季：每季不拋錯、金粮兵名聲非負有限、玩家城非空不重複、cityDev 不 NaN、家城 exp 非負整數', async () => {
++        const failures = await phase('開');
++        assert.equals(0, failures.length, `開啟階段失敗 ${failures.length} 項：\n${failures.join('\n')}`);
++    });
++
++    suite.test('(2)(3) 關 8 季（接著推）：同上各項檢查', async () => {
++        const failures = await phase('關');
++        assert.equals(0, failures.length, `關閉階段失敗 ${failures.length} 項：\n${failures.join('\n')}`);
++    });
++
++    suite.test('(2)(3) 再開 8 季（接著推，累計第 24 季）：同上各項檢查', async () => {
++        const failures = await phase('再開');
++        assert.equals(0, failures.length, `再開階段失敗 ${failures.length} 項：\n${failures.join('\n')}`);
++    });
++
++    suite.test('(4) 第 24 季後 createSnapshot → JSON 往返 → applySnapshot：玩家城清單與家城 exp 相同', async () => {
++        const seq = await sequence();
++        assert.equals('', seq.reloadError, `往返讀入拋錯：${seq.reloadError}`);
++        assert.equals(JSON.stringify(seq.afterCities), JSON.stringify(seq.reloadCities), `玉家城清單不同：前 ${seq.afterCities.join(',')} ／ 後 ${seq.reloadCities.join(',')}`);
++        assert.equals(seq.afterHomeExp, seq.reloadHomeExp, `家城 exp 不同：前 ${seq.afterHomeExp} ／ 後 ${seq.reloadHomeExp}`);
++    });
++
++    suite.test('(5) 反面對照：舊存檔在旗標關閉時讀入、推一季、存檔都正常', async () => {
++        const seq = await sequence();
++        assert.equals('', seq.offError, `旗標關閉時拋錯：${seq.offError}`);
++        assert.isTrue(seq.offCities.length > 0, '旗標關閉讀入後玩家城清單應非空');
++    });
++
++    return suite;
++}
++
++if (require.main === module) {
++    createCityExpR46OldSaveSuite().run().then((results) => {
++        let failed = 0;
++        for (const r of results) {
++            if (!r.passed) failed += 1;
++            console.log(`${r.passed ? 'PASS' : 'FAIL'} ${r.caseName}${r.passed ? '' : `\n    ${r.error ?? ''}`}`);
++        }
++        console.log(`合計 ${results.length}，失敗 ${failed}`);
++        process.exitCode = failed > 0 ? 1 : 0;
++    });
++}
