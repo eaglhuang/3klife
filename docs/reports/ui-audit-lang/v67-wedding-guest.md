@@ -26,17 +26,24 @@
 |---|---|---|
 | 畫面（賓客小窗版面） | 已有 | `ui/coreux/WeddingGuestLayout.ts`（`weddingGuestWindow`、`weddingGuestActions`，LifeProtoScene.ts:348 匯入） |
 | Q 版頭像素材 | 已有（4 張 png） | `assets/resources/life/wedding/guest_qheads/*.png`；常數 LifeProtoScene.ts:517 |
-| 文字（i18n） | 鍵已存在於四種語言 | `assets/resources/i18n/{zh-TW,zh-CN,en,ja}.json` 含 `life.wedding_guest.*`；未逐鍵核對是否齊全 |
+| 文字（i18n） | 四語齊全 | `assets/resources/i18n/{zh-TW,zh-CN,en,ja}.json` 各含 8 個 `life.wedding_guest.*` 鍵（title、bless、bless_line、toast、toast_line、chat、chat_line、leave），與程式用到的 8 鍵逐一相符 |
 | 喜酒台詞 | 已有 | `assets/resources/data/antigravity-1217/wedding-lines.json`；LifeProtoScene.ts:3588 `banquetLines` |
 | 少年界線 | 已有閘門 | LifeProtoScene.ts:3535、3549 以 `isAdultHousehold()` 判斷；`weddingGuestActions(..., isAdultHousehold())` 於 3642 傳入 |
 | 測試 | 已有兩份 | `tests/StreetChatAndWeddingGuest.test.ts`、`tests/WeddingGuestQHeads.test.ts`；未跑 |
-| 存檔 | 本功能不寫新欄位 | 未查：`openWeddingGuest` 內只有 UI 與 onDone，未見存檔寫入 |
+| 存檔 | 無寫入 | `openWeddingGuest`（LifeProtoScene.ts:3626–3654）只改自身文字並重繪，沒有任何 session 呼叫、存檔寫入或獎勵入帳；三個動作（祝賀、敬酒、聊天）只換台詞 |
 
-## 4. 結論與未決
+## 4. 測試與驗證結果
 
-- 程式、素材、文字鍵、測試都已在 c1282c30 內，旗標是唯一的開關。翻成 true 前，需要：
-  1. 跑 `WeddingGuestQHeads` 與 `StreetChatAndWeddingGuest` 兩份測試（未跑）。
-  2. 核對四語 `life.wedding_guest.*` 鍵是否齊全（未核）。
-  3. 實機看一次（未做）：小窗版面、少年家戶的按鈕呈現。
+- 基準（旗標 false）：`WeddingGuestQHeads` 1/1 通過；`StreetChatAndWeddingGuest` 2/2 通過，共 3 過 0 敗。
+- 旗標臨時改 true（僅一次性工作樹，未提交）：同樣 3 過 0 敗。
+- **注意：這個結果沒有證明功能可用。** 兩份測試都不引用 LifeProtoScene，旗標對它們沒有影響，綠燈等於沒測到賓客小窗本身。要驗證需要新測試，直接驅動 LifeProtoScene 的喜酒流程。
+- 測試檔只匯出 suite 工廠、不能直接執行，本次以一次性 runner 註冊後執行，runner 已刪，未入庫。
+- 工作樹已還原（checkout 後乾淨）並移除。
+
+## 5. 結論與未決
+
+- 程式、素材、文字鍵、測試都已在 c1282c30 內，旗標是唯一的開關。
+- 歷史：本機為淺層複製（shallow），d07f1687 是本地歷史的最底端（根提交）。它是否為整包合併提交、真正加入時間可能更早，**查不到**。
 - 與「走過去聊」（第一段註解）是否共用入口，註解疑似錯位，需 PM 確認。
+- 翻 true 前還需要：實機看一次（未做）：小窗版面、少年家戶的按鈕呈現；以及能真正驅動喜酒流程的測試（目前沒有）。
 - 開旗標屬功能決策，不由我改；本報告不建議直接翻 true。
