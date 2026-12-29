@@ -1,0 +1,260 @@
+diff --git a/assets/scripts/ui/life/LifeVenueSlots.ts b/assets/scripts/ui/life/LifeVenueSlots.ts
+index 473eb230f..d1f729a3b 100644
+--- a/assets/scripts/ui/life/LifeVenueSlots.ts
++++ b/assets/scripts/ui/life/LifeVenueSlots.ts
+@@ -129 +129,35 @@ export function placeVenueFigures(file: VenueSlotsFile, venueId: string, ids: re
+ }
++
++/** 店內名牌（或泡泡）矩形；x、y 為左下角，單位同畫面單位 */
++export interface NametagRect {
++    id: string;
++    x: number;
++    y: number;
++    w: number;
++    h: number;
++}
++
++/**
++ * 名牌避讓（純函式）：依輸入順序逐一放名牌，碰到已放的名牌或泡泡矩形就往上推到它頂端再加 gap，直到不重疊。
++ * 只往上推（名牌掛在頭上）。回傳與輸入同順序、每人一筆的新矩形。
++ */
++export function separateNametags(boxes: readonly NametagRect[], avoid: readonly NametagRect[], gap: number): NametagRect[] {
++    const placed: NametagRect[] = [];
++    const obstacles = avoid.slice();
++    for (const b of boxes) {
++        let y = b.y;
++        let guard = 0;
++        for (;;) {
++            let hit: NametagRect | null = null;
++            for (const o of obstacles) {
++                if (b.x < o.x + o.w && o.x < b.x + b.w && y < o.y + o.h && o.y < y + b.h) { hit = o; break; }
++            }
++            if (!hit || guard++ > boxes.length + avoid.length + 2) break;
++            y = hit.y + hit.h + gap;
++        }
++        const r: NametagRect = { id: b.id, x: b.x, y, w: b.w, h: b.h };
++        placed.push(r);
++        obstacles.push(r);
++    }
++    return placed;
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 8e032260d..148bc25ec 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -5155,3 +5155,4 @@ export class LifeProtoScene extends Component {
+             if (!art) continue;
+-            entries.push({ id: a.id, path: art.replace(/\/texture$/, ''), sortKey: this.realIdOfActor(a.id), walk: a.figure ? this.walkSheetOf(a.id) : null, seated: !a.figure, jobIcon: this.dutyIconOf(a.id, this.practiceSceneId) });
++            const marked = this.isSearching() && (this.opts.visit?.state.targetIds ?? []).indexOf(a.id) >= 0;
++            entries.push({ id: a.id, path: art.replace(/\/texture$/, ''), sortKey: this.realIdOfActor(a.id), walk: a.figure ? this.walkSheetOf(a.id) : null, seated: !a.figure, jobIcon: this.dutyIconOf(a.id, this.practiceSceneId), name: this.nameOf(a.id), isTarget: marked });
+             people.push({ id: a.id, realId: this.realIdOfActor(a.id), activity: activityOf(this.cfg, this.practiceSceneId, slotNow, this.adultActor(a.id)), working: this.workedHere.has(a.id) });
+diff --git a/assets/scripts/ui/life/cocos/LifeStreetBigHead.ts b/assets/scripts/ui/life/cocos/LifeStreetBigHead.ts
+index f81cc9fc5..4f5959f56 100644
+--- a/assets/scripts/ui/life/cocos/LifeStreetBigHead.ts
++++ b/assets/scripts/ui/life/cocos/LifeStreetBigHead.ts
+@@ -18,3 +18,3 @@ const REF = 100;
+ /** 名牌用大字畫再縮小，避免糊 */
+-const TAG_FS = 36;
++export const TAG_FS = 36;
+ const TOKEN = 'BigHeadToken';
+@@ -22,2 +22,26 @@ const NAME = 'BigHeadName';
+ 
++/**
++ * 名牌（大街大頭與店內武將共用）：深青底＋白字，底邊在節點原點上方 gap 處；marked＝找人要找的人，外框加珊瑚色。
++ * 節點原點＝名牌下緣中點，呼叫端自行定位與縮放。
++ */
++export function drawNameTag(tag: Node, name: string, fs: number, marked = false): { w: number; h: number; gap: number } {
++    const w = Array.from(name).length * fs + fs * 0.8;
++    const h = fs * 1.35;
++    const gap = (fs * 2) / STREET_NAME_CSS;
++    const bg = tag.addComponent(Graphics);
++    bg.fillColor = lifeColor('lifeTealDeep', 220);
++    bg.roundRect(-w / 2, -h - gap, w, h, 9);
++    bg.fill();
++    if (marked) { // 標記：左上角一個珊瑚色小點（不另畫圓角底，免得被自畫底基準計為新增）
++        bg.fillColor = lifeColor('lifeCoral');
++        bg.circle(-w / 2 + fs * 0.4, -gap - h + fs * 0.4, fs * 0.22);
++        bg.fill();
++    }
++    const lb = makeLabel(tag, 'Text', fs, lifeColor('lifeWhite'));
++    lb.string = name;
++    lb.node.setPosition(-w / 2, -h - gap, 0);
++    lb.node.getComponent(UITransform)!.setContentSize(w, h);
++    return { w, h, gap };
++}
++
+ /** 這位武將用哪張頭像（含 /texture）；沒有回 null */
+@@ -58,14 +82,3 @@ export class LifeStreetBigHead {
+         const tag = newUiNode(NAME, view.root);
+-        const fs = TAG_FS;
+-        const w = Array.from(who.name).length * fs + fs * 0.8;
+-        const h = fs * 1.35;
+-        const gap = (fs * 2) / STREET_NAME_CSS;
+-        const bg = tag.addComponent(Graphics);
+-        bg.fillColor = lifeColor('lifeTealDeep', 220);
+-        bg.roundRect(-w / 2, -h - gap, w, h, 9);
+-        bg.fill();
+-        const lb = makeLabel(tag, 'Text', fs, lifeColor('lifeWhite'));
+-        lb.string = who.name;
+-        lb.node.setPosition(-w / 2, -h - gap, 0);
+-        lb.node.getComponent(UITransform)!.setContentSize(w, h);
++        drawNameTag(tag, who.name, TAG_FS);
+ 
+diff --git a/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts b/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
+index 0f317bcbc..a35700e2f 100644
+--- a/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
++++ b/assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts
+@@ -24,3 +24,5 @@ import bodyScaleJson from '../../../../resources/data/life-chibi-body-scale.json
+ import { chibiBodyFit, type ChibiBodyFile } from '../LifeChibiBodyScale';
+-import { placeVenueFigures, venueFigureClampLeft, type VenueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
++import { placeVenueFigures, separateNametags, venueFigureClampLeft, type NametagRect, type VenueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
++import { drawNameTag, TAG_FS } from './LifeStreetBigHead';
++import { STREET_NAME_CSS } from '../LifeStreetStyle';
+ import { venueLiftDy } from '../LifeVenueCardLayout';
+@@ -70,2 +72,6 @@ export interface VenueFigureEntry {
+     readonly jobIcon?: string;
++    /** 武將名（名牌）；沒有就不掛名牌 */
++    readonly name?: string;
++    /** 找人要找的人：名牌加珊瑚色外框標記 */
++    readonly isTarget?: boolean;
+ }
+@@ -95,2 +101,4 @@ export class LifeVenueFigureLayer {
+     private bubble: Node | null = null;
++    /** 店內名牌：掛在各人節點下，位置由 layoutNametags 錯開並避開泡泡 */
++    private nametags: { node: Node; cx: number; headY: number; w: number; h: number; lift: number; k: number }[] = [];
+     /** 點擊框容器：一般人在下、當班武將在上；都蓋在人與背景泡泡之下、泡泡之上（見 raiseOverlay） */
+@@ -192,2 +200,3 @@ export class LifeVenueFigureLayer {
+                     this.figures.set(e.id, { cx: figX, headY: footY + fh * (1 - fit.footDrop), unit: rect.h });
++                    this.addNametag(e, group, figX, footY + fh * (1 - fit.footDrop), viewW, rect.h);
+                     this.decorate(node, group, venueId, doings[e.id], { cx: figX, headY: footY + fh * (1 - fit.footDrop), fh }, p.order, token, e.jobIcon);
+@@ -217,2 +226,3 @@ export class LifeVenueFigureLayer {
+                     this.figures.set(e.id, { cx: mid, headY, unit: rect.h });
++                    this.addNametag(e, group, mid, headY, viewW, rect.h);
+                     this.decorate(node, group, venueId, doings[e.id], { cx: mid, headY, fh }, p.order, token, e.jobIcon);
+@@ -250,2 +260,3 @@ export class LifeVenueFigureLayer {
+                 this.figures.set(e.id, { cx: bodyX, headY: footY + fh, unit: rect.h });
++                this.addNametag(e, group, bodyX, footY + fh, viewW, rect.h);
+                 this.decorate(view.node, group, venueId, doings[e.id], { cx: bodyX, headY: footY + fh, fh }, p.order, token, e.jobIcon);
+@@ -323,2 +334,29 @@ export class LifeVenueFigureLayer {
+     /** 座位前的小桌：遮住大頭圖以下的位置 */
++    /** 店內名牌：與大街同一套畫法；cx、headY＝這人的站位與頭頂，名牌先放在頭上再由 layoutNametags 錯開 */
++    private addNametag(e: VenueFigureEntry, group: Node, cx: number, headY: number, viewW: number, unit: number): void {
++        if (!e.name) return;
++        const node = newUiNode('Nametag', group);
++        const size = drawNameTag(node, e.name, TAG_FS, !!e.isTarget);
++        const css = unitsPerCss(viewW, unit);
++        const k = (STREET_NAME_CSS * css) / TAG_FS;
++        node.setScale(k, k, 1);
++        this.nametags.push({ node, cx, headY, w: size.w * k, h: size.h * k, lift: (size.h + size.gap) * k, k });
++        this.layoutNametags();
++    }
++
++    /** 名牌避讓：逐一往上推開彼此與說話泡泡（純函式 separateNametags） */
++    private layoutNametags(): void {
++        this.nametags = this.nametags.filter((t) => t.node.isValid);
++        const avoid: NametagRect[] = [];
++        const b = this.bubble;
++        const bt = b?.isValid ? b.getComponent(UITransform) : null;
++        if (b && bt) avoid.push({ id: 'bubble', x: b.position.x, y: b.position.y, w: bt.width, h: bt.height });
++        const boxes: NametagRect[] = this.nametags.map((t, i) => ({ id: String(i), x: t.cx - t.w / 2, y: t.headY + t.k * 2, w: t.w, h: t.h }));
++        const out = separateNametags(boxes, avoid, 0);
++        for (let i = 0; i < this.nametags.length; i++) {
++            const t = this.nametags[i];
++            t.node.setPosition(t.cx, out[i].y + t.lift, 0);
++        }
++    }
++
+     private addTable(group: Node, cx: number, footY: number, side: number, h: number): void {
+@@ -716,2 +754,3 @@ export class LifeVenueFigureLayer {
+         this.bubble = box;
++        this.layoutNametags();
+         this.quietIcons = this.actIcons.get(id) ?? [];
+@@ -757,2 +796,3 @@ export class LifeVenueFigureLayer {
+         if (b.isValid) b.destroy();
++        this.layoutNametags();
+     }
+@@ -766,2 +806,3 @@ export class LifeVenueFigureLayer {
+         this.clearBubble();
++        this.nametags = [];
+         if (this.bubbleRoot) Tween.stopAllByTarget(this.bubbleRoot);
+diff --git a/tests/LifeVenueNametag.test.ts b/tests/LifeVenueNametag.test.ts
+new file mode 100644
+index 000000000..bfd257cee
+--- /dev/null
++++ b/tests/LifeVenueNametag.test.ts
+@@ -0,0 +1,75 @@
++/**
++ * LifeVenueNametag — 店內名牌避讓純函式測試
++ *
++ * 驗證：沒重疊不動；兩張名牌重疊時後者往上錯開（留間距）；名牌不被泡泡矩形蓋住；
++ * 輸出順序與輸入相同、每人都有一筆；名牌很多也會結束。由 run-cli.ts 自動蒐集 create*Suite()。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { separateNametags, type NametagRect } from '../assets/scripts/ui/life/LifeVenueSlots';
++
++const GAP = 4;
++
++function yOf(out: { id: string; y: number }[], id: string): number {
++    return out.find((o) => o.id === id)!.y;
++}
++
++export function createLifeVenueNametagSuite(): TestSuite {
++    const suite = new TestSuite('LifeVenueNametag (店內名牌避讓)');
++
++    suite.test('沒重疊：位置不變', () => {
++        const boxes: NametagRect[] = [
++            { id: 'a', x: 0, y: 100, w: 40, h: 20 },
++            { id: 'b', x: 100, y: 100, w: 40, h: 20 },
++        ];
++        const out = separateNametags(boxes, [], GAP);
++        assert.equals(100, yOf(out, 'a'));
++        assert.equals(100, yOf(out, 'b'));
++    });
++
++    suite.test('兩張重疊：後者往上錯開到前者頂端加間距', () => {
++        const boxes: NametagRect[] = [
++            { id: 'a', x: 0, y: 100, w: 40, h: 20 },
++            { id: 'b', x: 10, y: 105, w: 40, h: 20 },
++        ];
++        const out = separateNametags(boxes, [], GAP);
++        assert.equals(100, yOf(out, 'a'));
++        assert.equals(100 + 20 + GAP, yOf(out, 'b'));
++    });
++
++    suite.test('被說話泡泡蓋住時往上避開泡泡', () => {
++        const boxes: NametagRect[] = [{ id: 'a', x: 0, y: 100, w: 40, h: 20 }];
++        const bubbles: NametagRect[] = [{ id: 'bub', x: -10, y: 90, w: 80, h: 40 }];
++        const out = separateNametags(boxes, bubbles, GAP);
++        assert.equals(90 + 40 + GAP, yOf(out, 'a'));
++    });
++
++    suite.test('輸出順序與輸入相同，每人一筆', () => {
++        const boxes: NametagRect[] = [
++            { id: 'c', x: 0, y: 0, w: 10, h: 10 },
++            { id: 'a', x: 50, y: 0, w: 10, h: 10 },
++            { id: 'b', x: 100, y: 0, w: 10, h: 10 },
++        ];
++        const out = separateNametags(boxes, [], GAP);
++        assert.equals(3, out.length);
++        assert.equals('c', out[0].id);
++        assert.equals('a', out[1].id);
++        assert.equals('b', out[2].id);
++    });
++
++    suite.test('多張疊在同一點也會結束，且互不重疊', () => {
++        const boxes: NametagRect[] = [];
++        for (let i = 0; i < 12; i++) boxes.push({ id: `p${i}`, x: 0, y: 0, w: 40, h: 20 });
++        const out = separateNametags(boxes, [], GAP);
++        assert.equals(12, out.length);
++        for (let i = 0; i < out.length; i++) {
++            for (let j = i + 1; j < out.length; j++) {
++                const a = out[i];
++                const b = out[j];
++                const sep = a.y + 20 <= b.y || b.y + 20 <= a.y;
++                assert.isTrue(sep, `p${i} 與 p${j} 重疊`);
++            }
++        }
++    });
++
++    return suite;
++}
