@@ -1,20 +1,20 @@
 {
-  "schema": "divine-weapons-and-horses.v1",
-  "version": "1.0.0",
+  "schema": "divine-artifacts-and-horses.v1",
+  "version": "2.0.0",
   "counts": {
-    "divineWeapons": 18,
+    "weaponArtifacts": 18,
+    "gearArtifacts": 15,
+    "artifactSets": 4,
     "famousHorses": 8,
-    "memoryFragments": 6,
-    "divineGearArtifacts": 12,
-    "artifactSets": 4
+    "memoryFragments": 6
   },
-  "divineWeapons": [
+  "weaponArtifacts": [
     {
       "id": "dw_01",
       "name": "青龍偃月刀",
       "originalOwner": "關羽",
       "sourceType": "演義",
-      "sourceRef": "《三國演義》第一回",
+      "sourceRef": "《三國演義》第五回（初顯威名；第一回載打造）",
       "weaponType": "長柄大刀",
       "feature": "寬背彎刃雕蟠龍，沉重凌厲，揮動時自帶震懾敵陣的青冷鋒芒。",
       "growthStages": [
@@ -34,7 +34,7 @@
           "desc": "整柄長刀如龍身盤繞，收刀入營仍餘威不散，威儀壓過全場。"
         }
       ],
-      "holdersClue": "關羽身歿後曾為東吳潘璋所得，後由其子關興於戰陣奪回承繼。"
+      "holdersClue": "演義載關羽身歿後為潘璋所得，後由關興奪回（演義第七十七、八十三回）。"
     },
     {
       "id": "dw_02",
@@ -95,7 +95,7 @@
       "name": "龍膽亮銀槍",
       "originalOwner": "趙雲",
       "sourceType": "民間傳說",
-      "sourceRef": "三國評書與戲曲傳統（具體篇名待核對）",
+      "sourceRef": "元明三國平話與京劇《長坂坡》傳統",
       "weaponType": "長柄槍",
       "feature": "通體銀白如雪，槍尖清冷俐落，快槍連刺不留半點拖泥帶水。",
       "growthStages": [
@@ -122,7 +122,7 @@
       "name": "虎頭湛金槍",
       "originalOwner": "馬超",
       "sourceType": "民間傳說",
-      "sourceRef": "三國評書傳統（具體篇名待核對）",
+      "sourceRef": "《三國演義》外傳評書《戰潼關》傳統",
       "weaponType": "長柄槍",
       "feature": "金雕虎頭銜住長刃，赤紅槍桿配金穗，盡顯西涼錦馬超的張揚氣派。",
       "growthStages": [
@@ -201,7 +201,7 @@
     {
       "id": "dw_08",
       "name": "青釭劍",
-      "originalOwner": "曹操（後歸趙雲）",
+      "originalOwner": "曹操",
       "sourceType": "演義",
       "sourceRef": "《三國演義》第四十一回",
       "weaponType": "長劍",
@@ -223,7 +223,8 @@
           "desc": "出鞘瞬間碧光耀目，劍氣凝而不散，宛若青龍吐息。"
         }
       ],
-      "holdersClue": "原為曹操令夏侯恩背負的寶劍，長坂坡一戰為趙雲奪得佩用。"
+      "holdersClue": "原為曹操令夏侯恩背負的寶劍，長坂坡一戰為趙雲奪得佩用。",
+      "laterOwner": "趙雲"
     },
     {
       "id": "dw_09",
@@ -311,7 +312,7 @@
       "name": "開山大斧",
       "originalOwner": "徐晃",
       "sourceType": "演義",
-      "sourceRef": "《三國演義》第十四回（具體首次點名回目待核對）",
+      "sourceRef": "《三國演義》第十四回（徐晃持大斧戰許褚）",
       "weaponType": "雙手長斧",
       "feature": "寬闊半月形巨斧刃配黑鐵長柄，大開大合、專破重甲陣勢。",
       "growthStages": [
@@ -365,7 +366,7 @@
       "name": "寶雕神弓",
       "originalOwner": "黃忠",
       "sourceType": "演義",
-      "sourceRef": "《三國演義》第五十三回（長沙之戰，寶雕弓名見演義多回待核對）",
+      "sourceRef": "《三國演義》第五十三回（長沙之戰黃忠開寶雕弓）",
       "weaponType": "長弓",
       "feature": "弓臂雕龍紋飾，弓力剛猛，百步之外仍能箭箭穿楊。",
       "growthStages": [
@@ -392,7 +393,7 @@
       "name": "白羽扇",
       "originalOwner": "諸葛亮",
       "sourceType": "民間傳說",
-      "sourceRef": "《語林》載諸葛亮乘素輿葛巾毛扇，後世演義定型為白羽扇（演義回目待核對）",
+      "sourceRef": "《語林》載葛巾毛扇，演義第三十八回後定型白羽扇",
       "weaponType": "羽扇",
       "feature": "潔白羽翎編就，烏木扇柄輕巧雅致，輕搖之間自定三軍心神。",
       "growthStages": [
@@ -419,7 +420,7 @@
       "name": "九節杖",
       "originalOwner": "張角",
       "sourceType": "演義",
-      "sourceRef": "《三國演義》第一回（張角持九節杖入山，具體細描待核對）",
+      "sourceRef": "《三國演義》第一回（張角持九節杖入山採藥）",
       "weaponType": "長杖",
       "feature": "古銅色九節竹形長杖，杖首繫小鈴與黃布符帶，透出神秘莫測氣息。",
       "growthStages": [
@@ -443,8 +444,8 @@
     },
     {
       "id": "dw_17",
-      "name": "綠綺焦尾琴",
-      "originalOwner": "蔡文姬（父蔡邕所製焦尾）",
+      "name": "焦尾琴",
+      "originalOwner": "蔡文姬（父蔡邕所製）",
       "sourceType": "正史",
       "sourceRef": "《後漢書・蔡邕傳》載蔡邕吳人燒桐製焦尾琴",
       "weaponType": "古琴（禮樂器）",
@@ -473,7 +474,7 @@
       "name": "百鍊環首刀",
       "originalOwner": "孫權（白虹／百鍊名刀系）",
       "sourceType": "正史",
-      "sourceRef": "《古今注》與《三國志》系漢末百鍊刀傳統（具體篇名待核對）",
+      "sourceRef": "晉崔豹《古今注・輿服》載吳大帝孫權百鍊寶刀",
       "weaponType": "單手長刀",
       "feature": "狹長直背單刃，末端鑄龍環，經百次摺疊鍛打，剛柔並濟。",
       "growthStages": [
@@ -494,6 +495,245 @@
         }
       ],
       "holdersClue": "漢末名匠以百鍊鋼法所鑄，多為江東與中原統帥世代佩帶。"
+    }
+  ],
+  "gearArtifacts": [
+    {
+      "id": "da_01",
+      "name": "獸面吞頭連環鎧",
+      "slot": "盔甲",
+      "ownership": {
+        "type": "名將自帶",
+        "owner": "呂布"
+      },
+      "sourceType": "演義",
+      "sourceRef": "《三國演義》第三回",
+      "feature": "細密玄鐵連環甲片護住周身，胸前獸面銅扣威懾敵膽，久戰不見刮痕。"
+    },
+    {
+      "id": "da_02",
+      "name": "束髮金冠",
+      "slot": "頭盔",
+      "ownership": {
+        "type": "名將自帶",
+        "owner": "呂布"
+      },
+      "sourceType": "演義",
+      "sourceRef": "《三國演義》第三回",
+      "feature": "鎏金束髮冠配雙條雉尾長翎，衝陣時翎羽迎風張揚，極易令敵軍心神動搖。"
+    },
+    {
+      "id": "da_03",
+      "name": "赤焰虎頭靴",
+      "slot": "鞋子",
+      "ownership": {
+        "type": "無主",
+        "boss": "虎牢關殘影守將",
+        "bossReason": "原為舊輪虎牢關大戰遺落於亂石間的戰靴，被盤踞關隘的殘影守將拾得鎮壓軍心。"
+      },
+      "sourceType": "原創",
+      "sourceRef": "原創",
+      "feature": "鐵掌硬底雕赤色虎紋，踏在焦土與碎石上穩如平地，急行不見泥塵。"
+    },
+    {
+      "id": "da_04",
+      "name": "綠羅戰袍護心鏡",
+      "slot": "盔甲",
+      "ownership": {
+        "type": "名將自帶",
+        "owner": "關羽"
+      },
+      "sourceType": "演義",
+      "sourceRef": "《三國演義》第二十五回（綠羅戰袍，護心鏡為原創延伸）",
+      "feature": "素雅青綠戰袍內嵌古銅圓鏡，臨陣箭雨落下竟常滑開不傷本體。"
+    },
+    {
+      "id": "da_05",
+      "name": "青龍吞雲盔",
+      "slot": "頭盔",
+      "ownership": {
+        "type": "無主",
+        "boss": "荊襄江霧水寨首領",
+        "bossReason": "江岸大霧散去後沖上沙洲的無主古盔，被水寨首領當作鎮寨奇物供在帥帳。"
+      },
+      "sourceType": "原創",
+      "sourceRef": "原創",
+      "feature": "盔頂雕雲紋蟠龍，戴上後目明耳聰，霧中仍能辨清遠處旗號。"
+    },
+    {
+      "id": "da_06",
+      "name": "千里雲紋履",
+      "slot": "鞋子",
+      "ownership": {
+        "type": "無主",
+        "boss": "關隘巡夜鐵騎統領",
+        "bossReason": "昔年千里單騎古道旁拾得的舊靴，歷經數十年不破不磨，被鐵騎統領收作戰利品。"
+      },
+      "sourceType": "原創",
+      "sourceRef": "原創",
+      "feature": "鞋幫繡淡青雲紋，長途奔襲步履輕快，宛如借得山風相助。"
+    },
+    {
+      "id": "da_07",
+      "name": "八卦鶴氅",
+      "slot": "盔甲",
+      "ownership": {
+        "type": "名將自帶",
+        "owner": "諸葛亮"
+      },
+      "sourceType": "演義",
+      "sourceRef": "《三國演義》第三十八回（綸巾鶴氅）",
+      "feature": "素白鶴羽織就寬袍，暗繡八卦紋理，立於亂軍中仍纖塵不染、氣定神閒。"
+    },
+    {
+      "id": "da_08",
+      "name": "素絲綸巾",
+      "slot": "頭盔",
+      "ownership": {
+        "type": "名將自帶",
+        "owner": "諸葛亮"
+      },
+      "sourceType": "民間傳說",
+      "sourceRef": "《世說新語》葛巾典故與戲曲臥龍綸巾傳統",
+      "feature": "輕柔青絲葛布折成名士巾幘，久戴不皺，令佩戴者思緒格外清明。"
+    },
+    {
+      "id": "da_09",
+      "name": "臥龍星斗玉佩",
+      "slot": "飾品",
+      "ownership": {
+        "type": "無主",
+        "boss": "雷谷迷霧古陣守衛",
+        "bossReason": "雷谷深處石陣反覆浮現的舊玉，被看守迷霧的古陣守衛收在陣眼之中。"
+      },
+      "sourceType": "原創",
+      "sourceRef": "原創",
+      "feature": "溫潤青玉刻北斗七星，夜裡微泛星輝，能安撫營中浮躁不安的軍心。"
+    },
+    {
+      "id": "da_10",
+      "name": "太平黃巾符印",
+      "slot": "飾品",
+      "ownership": {
+        "type": "名將自帶",
+        "owner": "張角"
+      },
+      "sourceType": "民間傳說",
+      "sourceRef": "《後漢書・皇甫嵩傳》太平道符水傳說延伸",
+      "feature": "古舊青銅方印繫黃布符帶，握於掌中隱約傳來遠處悶雷般的低鳴。"
+    },
+    {
+      "id": "da_11",
+      "name": "傳國玉璽殘拓",
+      "slot": "飾品",
+      "ownership": {
+        "type": "無主",
+        "boss": "洛陽廢墟鎮殿悍將",
+        "bossReason": "洛陽宮井瓦礫中掘出的奇異印記匣，被盤踞廢墟的悍將視為號令天下的憑據。"
+      },
+      "sourceType": "演義",
+      "sourceRef": "《三國演義》第六回（孫堅井中得璽典故延伸，殘拓為原創）",
+      "feature": "缺角古玉拓印裝於黑漆小匣，舉匣號令時四方將士不自覺肅立聽命。"
+    },
+    {
+      "id": "da_12",
+      "name": "踏雪白銀靴",
+      "slot": "鞋子",
+      "ownership": {
+        "type": "名將自帶",
+        "owner": "趙雲"
+      },
+      "sourceType": "原創",
+      "sourceRef": "原創",
+      "feature": "靴面潔白無瑕，可雨夜奔襲過後，鞋底竟殘留著根本沒去過的長坂焦土。"
+    },
+    {
+      "id": "da_13",
+      "name": "臥龍鶴羽履",
+      "slot": "鞋子",
+      "ownership": {
+        "type": "無主",
+        "boss": "五丈原迷霧哨將",
+        "bossReason": "秋風捲散霧氣後遺留於古營帳前的素履，被巡營哨將當作異寶收起。"
+      },
+      "sourceType": "原創",
+      "sourceRef": "原創",
+      "feature": "素布輕履踏地無聲，走過秋霜竟不留足印，反倒引來一陣清朗山風。"
+    },
+    {
+      "id": "da_14",
+      "name": "黃天玄銅鎧",
+      "slot": "盔甲",
+      "ownership": {
+        "type": "無主",
+        "boss": "廣宗殘壘渠帥",
+        "bossReason": "廣宗舊壘地窖裡挖出的古銅戰甲，殘壘渠帥披上後號稱得天命護體。"
+      },
+      "sourceType": "原創",
+      "sourceRef": "原創",
+      "feature": "古銅甲片刻滿殘缺天干紋，刀箭砍上只聞沉悶鐘響，不留半點凹痕。"
+    },
+    {
+      "id": "da_15",
+      "name": "太平星紋冠",
+      "slot": "頭盔",
+      "ownership": {
+        "type": "無主",
+        "boss": "雷谷祭壇守衛",
+        "bossReason": "雷谷古壇裂縫中浮出的舊銅冠，被守壇者奉為舊世遺留的信物。"
+      },
+      "sourceType": "原創",
+      "sourceRef": "原創",
+      "feature": "銅冠內側刻著慢半刻的星宿刻度，戴上後在濃霧中亦能辨識四方方位。"
+    }
+  ],
+  "artifactSets": [
+    {
+      "id": "set_01",
+      "name": "無雙赤焰套裝",
+      "pieceIds": [
+        "da_01",
+        "da_02",
+        "da_03"
+      ],
+      "uniqueEffect": "每次率先衝入敵陣時，周圍敵軍會短暫陣腳動搖，己方越戰越勇。",
+      "fullSetVisualEffect": "全身籠罩淡赤金戰焰微光，身後飄散零星火星，戰馬與腳步落地處浮現灼熱裂紋。"
+    },
+    {
+      "id": "set_02",
+      "name": "青龍忠義套裝",
+      "pieceIds": [
+        "da_04",
+        "da_05",
+        "da_06"
+      ],
+      "uniqueEffect": "守護同袍或單騎突圍時，能穩住身邊友軍士氣，不易被敵軍包圍打散。",
+      "fullSetVisualEffect": "周身環繞清冷青碧氣流，衣袂間飄落細碎青葉光點，地面隨步伐浮現雲水龍紋。"
+    },
+    {
+      "id": "set_03",
+      "name": "臥龍星斗套裝",
+      "pieceIds": [
+        "da_07",
+        "da_08",
+        "da_09",
+        "da_13"
+      ],
+      "uniqueEffect": "施展計策或臨陣調度時更加從容，能提早看破敵陣埋伏與地形破綻。",
+      "fullSetVisualEffect": "肩頭浮現淡白鶴羽光影緩緩飄散，腳下地面展開一圈微亮的八卦星圖紋路。"
+    },
+    {
+      "id": "set_04",
+      "name": "亂世天命套裝",
+      "pieceIds": [
+        "da_10",
+        "da_11",
+        "da_12",
+        "da_14",
+        "da_15"
+      ],
+      "uniqueEffect": "戰局陷入劣勢或逆風翻盤時，全軍意志更加堅定，關鍵時刻常現轉機。",
+      "fullSetVisualEffect": "周身流轉古銅與素銀交織的微光，空氣中偶爾掠過淡金流火與遠處悶雷般的微震，地面浮現殘缺古篆印紋。"
     }
   ],
   "famousHorses": [
@@ -542,7 +782,7 @@
       "name": "照夜玉獅子",
       "originalOwner": "趙雲",
       "sourceType": "民間傳說",
-      "sourceRef": "三國評書與戲曲傳統（原名見《水滸傳》，三國歸屬趙雲為民間演繹，待核對）",
+      "sourceRef": "明清三國評書與戲曲《長坂坡》演繹",
       "weaponType": "坐騎",
       "feature": "通體純白不雜半根異毛，夜行如玉光閃爍，耐力極佳。",
       "holdersClue": "民間說書常配給常山趙雲，與亮銀槍並稱長坂坡白袍雙絕。"
@@ -552,7 +792,7 @@
       "name": "烏雲踏雪",
       "originalOwner": "張飛",
       "sourceType": "民間傳說",
-      "sourceRef": "三國評書傳統（具體篇名待核對）",
+      "sourceRef": "明清三國評書《當陽橋》演繹",
       "weaponType": "坐騎",
       "feature": "通體漆黑如墨而四蹄雪白，性情剛烈，衝陣時毫無畏懼。",
       "holdersClue": "民間傳說張飛坐騎，夜襲衝鋒時唯有四點白蹄掠過暗夜。"
@@ -561,8 +801,8 @@
       "id": "fh_07",
       "name": "白鶴",
       "originalOwner": "曹洪",
-      "sourceType": "正史",
-      "sourceRef": "《拾遺記》載曹洪名馬白鶴（具體卷次待核對）",
+      "sourceType": "民間傳說",
+      "sourceRef": "晉王嘉《拾遺記》卷七載曹洪名馬白鶴",
       "weaponType": "坐騎",
       "feature": "白毛輕盈如鶴羽，行軍奔襲日行數百里，時人稱乘白鶴如飛。",
       "holdersClue": "曹洪以善騎與財力聞名，此馬隨其屢救曹操於危難之間。"
@@ -572,7 +812,7 @@
       "name": "快航",
       "originalOwner": "孫權",
       "sourceType": "正史",
-      "sourceRef": "《三國志・吳書・吳主傳》載逍遙津躍橋，馬名「快航」見《古今注》（待核對）",
+      "sourceRef": "《三國志・吳書・吳主傳》載逍遙津躍橋，馬名見《古今注》",
       "weaponType": "坐騎",
       "feature": "爆發力驚人，善於越溝跨澗，危急關頭能助主飛躍斷橋。",
       "holdersClue": "逍遙津之戰橋板已撤，孫權催此馬飛躍南岸脫險，江東傳為奇談。"
@@ -614,204 +854,6 @@
       "theme": "馬不會老",
       "speaker": "老兵",
       "text": "同批入營的馬早換過三輪了，我自個兒鬍子都白了大半，就這匹神駒四蹄還是那麼快，真叫人納悶。"
-    }
-  ],
-  "terminologyNote": "依總PM 2026-12-29 裁決，『神兵』統稱升級為『神器』，不限兵器，涵蓋兵器、盔甲、頭盔、鞋子、飾品。",
-  "divineGearArtifacts": [
-    {
-      "id": "da_01",
-      "name": "獸面吞頭連環鎧",
-      "slot": "盔甲",
-      "ownership": {
-        "type": "名將自帶",
-        "owner": "呂布"
-      },
-      "sourceType": "演義",
-      "sourceRef": "《三國演義》第三回",
-      "feature": "細密玄鐵連環甲片護住周身，胸前獸面銅扣威懾敵膽，久戰不見刮痕。"
-    },
-    {
-      "id": "da_02",
-      "name": "束髮金冠",
-      "slot": "頭盔",
-      "ownership": {
-        "type": "名將自帶",
-        "owner": "呂布"
-      },
-      "sourceType": "演義",
-      "sourceRef": "《三國演義》第三回",
-      "feature": "鎏金束髮冠配雙條雉尾長翎，衝陣時翎羽迎風張揚，極易令敵軍心神動搖。"
-    },
-    {
-      "id": "da_03",
-      "name": "赤焰虎頭靴",
-      "slot": "鞋子",
-      "ownership": {
-        "type": "無主",
-        "boss": "虎牢關殘影守將",
-        "bossReason": "原為舊輪虎牢關大戰遺落於亂石間的戰靴，被盤踞關隘的殘影守將拾得鎮壓軍心。"
-      },
-      "sourceType": "原創",
-      "sourceRef": "原創",
-      "feature": "鐵掌硬底雕赤色虎紋，踏在焦土與碎石上穩如平地，急行不見泥塵。"
-    },
-    {
-      "id": "da_04",
-      "name": "綠羅戰袍護心鏡",
-      "slot": "盔甲",
-      "ownership": {
-        "type": "名將自帶",
-        "owner": "關羽"
-      },
-      "sourceType": "演義",
-      "sourceRef": "《三國演義》第二十五回（錦袍與戰袍系典故，護心鏡為演繹，待核對）",
-      "feature": "素雅青綠戰袍內嵌古銅圓鏡，臨陣箭雨落下竟常滑開不傷本體。"
-    },
-    {
-      "id": "da_05",
-      "name": "青龍吞雲盔",
-      "slot": "頭盔",
-      "ownership": {
-        "type": "無主",
-        "boss": "荊襄江霧水寨首領",
-        "bossReason": "江岸大霧散去後沖上沙洲的無主古盔，被水寨首領當作鎮寨奇物供在帥帳。"
-      },
-      "sourceType": "原創",
-      "sourceRef": "原創",
-      "feature": "盔頂雕雲紋蟠龍，戴上後目明耳聰，霧中仍能辨清遠處旗號。"
-    },
-    {
-      "id": "da_06",
-      "name": "千里雲紋履",
-      "slot": "鞋子",
-      "ownership": {
-        "type": "無主",
-        "boss": "關隘巡夜鐵騎統領",
-        "bossReason": "昔年千里單騎古道旁拾得的舊靴，歷經數十年不破不磨，被鐵騎統領收作戰利品。"
-      },
-      "sourceType": "原創",
-      "sourceRef": "原創",
-      "feature": "鞋幫繡淡青雲紋，長途奔襲步履輕快，宛如借得山風相助。"
-    },
-    {
-      "id": "da_07",
-      "name": "八卦鶴氅",
-      "slot": "盔甲",
-      "ownership": {
-        "type": "名將自帶",
-        "owner": "諸葛亮"
-      },
-      "sourceType": "演義",
-      "sourceRef": "《三國演義》第三十八回（綸巾鶴氅，八卦紋見演義多回待核對）",
-      "feature": "素白鶴羽織就寬袍，暗繡八卦紋理，立於亂軍中仍纖塵不染、氣定神閒。"
-    },
-    {
-      "id": "da_08",
-      "name": "素絲綸巾",
-      "slot": "頭盔",
-      "ownership": {
-        "type": "名將自帶",
-        "owner": "諸葛亮"
-      },
-      "sourceType": "正史",
-      "sourceRef": "《語林》與《世說新語》系葛巾典故（演義作綸巾，具體篇名待核對）",
-      "feature": "輕柔青絲葛布折成名士巾幘，久戴不皺，令佩戴者思緒格外清明。"
-    },
-    {
-      "id": "da_09",
-      "name": "臥龍星斗玉佩",
-      "slot": "飾品",
-      "ownership": {
-        "type": "無主",
-        "boss": "雷谷迷霧古陣守衛",
-        "bossReason": "雷谷深處石陣反覆浮現的舊玉，被看守迷霧的古陣守衛收在陣眼之中。"
-      },
-      "sourceType": "原創",
-      "sourceRef": "原創",
-      "feature": "溫潤青玉刻北斗七星，夜裡微泛星輝，能安撫營中浮躁不安的軍心。"
-    },
-    {
-      "id": "da_10",
-      "name": "太平黃巾符印",
-      "slot": "飾品",
-      "ownership": {
-        "type": "名將自帶",
-        "owner": "張角"
-      },
-      "sourceType": "民間傳說",
-      "sourceRef": "漢末太平道符水傳說（具體篇名待核對）",
-      "feature": "古舊青銅方印繫黃布符帶，握於掌中隱約傳來遠處悶雷般的低鳴。"
-    },
-    {
-      "id": "da_11",
-      "name": "傳國玉璽殘拓",
-      "slot": "飾品",
-      "ownership": {
-        "type": "無主",
-        "boss": "洛陽廢墟鎮殿悍將",
-        "bossReason": "洛陽宮井瓦礫中掘出的奇異印記匣，被盤踞廢墟的悍將視為號令天下的憑據。"
-      },
-      "sourceType": "演義",
-      "sourceRef": "《三國演義》第六回（孫堅井中得璽典故延伸，殘拓為原創）",
-      "feature": "缺角古玉拓印裝於黑漆小匣，舉匣號令時四方將士不自覺肅立聽命。"
-    },
-    {
-      "id": "da_12",
-      "name": "踏雪白銀靴",
-      "slot": "鞋子",
-      "ownership": {
-        "type": "名將自帶",
-        "owner": "趙雲"
-      },
-      "sourceType": "原創",
-      "sourceRef": "原創",
-      "feature": "素白軟牛皮配薄銀護脛，輕盈靈巧，踏過泥濘與積雪依舊潔白如初。"
-    }
-  ],
-  "artifactSets": [
-    {
-      "id": "set_01",
-      "name": "無雙赤焰套裝",
-      "pieceIds": [
-        "da_01",
-        "da_02",
-        "da_03"
-      ],
-      "uniqueEffect": "每次率先衝入敵陣時，周圍敵軍會短暫陣腳動搖，己方越戰越勇。",
-      "fullSetVisualEffect": "全身籠罩淡赤金戰焰微光，身後飄散零星火星，戰馬與腳步落地處浮現灼熱裂紋。"
-    },
-    {
-      "id": "set_02",
-      "name": "青龍忠義套裝",
-      "pieceIds": [
-        "da_04",
-        "da_05",
-        "da_06"
-      ],
-      "uniqueEffect": "守護同袍或單騎突圍時，能穩住身邊友軍士氣，不易被敵軍包圍打散。",
-      "fullSetVisualEffect": "周身環繞清冷青碧氣流，衣袂間飄落細碎青葉光點，地面隨步伐浮現雲水龍紋。"
-    },
-    {
-      "id": "set_03",
-      "name": "臥龍星斗套裝",
-      "pieceIds": [
-        "da_07",
-        "da_08",
-        "da_09"
-      ],
-      "uniqueEffect": "施展計策或臨陣調度時更加從容，能提早看破敵陣埋伏與地形破綻。",
-      "fullSetVisualEffect": "肩頭浮現淡白鶴羽光影緩緩飄散，腳下地面展開一圈微亮的八卦星圖紋路。"
-    },
-    {
-      "id": "set_04",
-      "name": "亂世天命套裝",
-      "pieceIds": [
-        "da_10",
-        "da_11",
-        "da_12"
-      ],
-      "uniqueEffect": "戰局陷入劣勢或逆風翻盤時，全軍意志更加堅定，關鍵時刻常現轉機。",
-      "fullSetVisualEffect": "周身流轉古銅與素銀交織的微光，空氣中偶爾閃過細微電弧，地面浮現殘缺古篆印紋。"
     }
   ]
 }

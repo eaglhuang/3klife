@@ -1,0 +1,354 @@
+{
+  "schema": "academy-and-expedition-anomalies.v1",
+  "version": "1.0.0",
+  "counts": {
+    "academyStage4": 12,
+    "expeditionStage3": 12,
+    "total": 24
+  },
+  "rules": {
+    "noAIWord": true,
+    "under18NoAlcohol": true,
+    "noRomance": true
+  },
+  "academyStage4": [
+    {
+      "id": "aca_01",
+      "level": 4,
+      "role": "教官",
+      "trigger": "chat",
+      "line": "奇怪，我明明剛把今年新生名冊收進櫃裡，怎麼翻開一看，連前年畢業的批註都還在同一個格子裡？",
+      "anomaly_word": "重複的名冊批註",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "教官，會不會這批日子咱們已經過過一遍了？" },
+        { "id": "normal1", "isSuspect": false, "text": "許是書吏拿錯舊冊子了吧。" },
+        { "id": "normal2", "isSuspect": false, "text": "我幫您重新抄一份新的。" }
+      ],
+      "reaction_if_questioned": "教官手指一頓，盯著墨跡看了許久，低聲道：「墨還沒乾呢，不可能是舊冊。」"
+    },
+    {
+      "id": "aca_02",
+      "level": 4,
+      "role": "教官",
+      "trigger": "chat",
+      "line": "這堂兵法課我才剛講到第三段，外頭鐘聲就準點敲響，可我怎麼覺得這一段我已經對同一批臉孔講了不下十回？",
+      "anomaly_word": "對同一批臉孔講了十回",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "教官，您也覺得這堂課似曾相識嗎？" },
+        { "id": "normal1", "isSuspect": false, "text": "這篇兵法本來就是必修課嘛。" },
+        { "id": "normal2", "isSuspect": false, "text": "您講得太生動了，我們都愛聽。" }
+      ],
+      "reaction_if_questioned": "教官皺眉望向窗外：「不只課文一樣，連剛剛飛過窗台的那隻燕子都飛得一模一樣。」"
+    },
+    {
+      "id": "aca_03",
+      "level": 4,
+      "role": "教官",
+      "trigger": "chat",
+      "line": "昨晚我打算走後山小路去城外巡一圈，結果繞了半個時辰，路霧濃得像堵牆，怎麼走都拐回學府大門。",
+      "anomaly_word": "走不出學府範圍",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "後山路您走慣了，怎麼可能拐回原地？" },
+        { "id": "normal1", "isSuspect": false, "text": "夜裡霧大，走迷路很正常。" },
+        { "id": "normal2", "isSuspect": false, "text": "下回帶盞亮點的燈籠吧。" }
+      ],
+      "reaction_if_questioned": "教官搖搖頭：「那霧裡連蟲鳴都沒有，就像界線外頭根本沒鋪路一樣。」"
+    },
+    {
+      "id": "aca_04",
+      "level": 4,
+      "role": "教官",
+      "trigger": "chat",
+      "line": "校場那根木樁我昨天明明劈裂了一道口子，今早一來卻完好無損，連木紋都跟開學第一天分毫不差。",
+      "anomaly_word": "復原的木樁",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "沒人換新木樁，它自己變回原樣了？" },
+        { "id": "normal1", "isSuspect": false, "text": "大概是木匠連夜換了新的吧。" },
+        { "id": "normal2", "isSuspect": false, "text": "木樁結實正好方便練槍。" }
+      ],
+      "reaction_if_questioned": "教官拍拍木樁：「連我去年刻在底下的小記號都還在，可昨天的裂痕卻不見了。」"
+    },
+    {
+      "id": "aca_05",
+      "level": 4,
+      "role": "同窗",
+      "trigger": "chat",
+      "line": "喂，我昨天才在書房打翻墨硯弄髒了桌角，今天一早來桌子乾乾淨淨，連擦過的痕跡都沒有，是我作夢嗎？",
+      "anomaly_word": "消失的墨跡",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "你確定昨天真的打翻了，不是今天重來一遍？" },
+        { "id": "normal1", "isSuspect": false, "text": "大概是值日生幫你刷乾淨了。" },
+        { "id": "normal2", "isSuspect": false, "text": "下次小心點別再打翻囉。" }
+      ],
+      "reaction_if_questioned": "同窗愣住，低頭看自己袖口：「怪了，我袖口上昨天的墨點竟然還在啊！」"
+    },
+    {
+      "id": "aca_06",
+      "level": 4,
+      "role": "同窗",
+      "trigger": "chat",
+      "line": "你有沒有發現，每次下課走到學府西牆外那棵老槐樹下，腳步就莫名想往回轉，好像再往前走就不太對勁。",
+      "anomaly_word": "出不了老槐樹界線",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "你也出不去那棵老槐樹外頭？" },
+        { "id": "normal1", "isSuspect": false, "text": "西牆外頭本來就沒什麼好逛的。" },
+        { "id": "normal2", "isSuspect": false, "text": "怕遲到所以自然回頭了吧。" }
+      ],
+      "reaction_if_questioned": "同窗壓低聲音：「不是怕遲到，是我伸手往前摸，風好像停在樹影外面不動了。」"
+    },
+    {
+      "id": "aca_07",
+      "level": 4,
+      "role": "同窗",
+      "trigger": "chat",
+      "line": "好怪喔，膳堂大叔這三天每天都說『今天剛巧燉了蘿蔔湯』，連舀湯時掉一滴在桌上的位置都一模一樣。",
+      "anomaly_word": "重複三天的蘿蔔湯",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "連湯滴的位置都一樣？那不是巧合吧。" },
+        { "id": "normal1", "isSuspect": false, "text": "大概最近蘿蔔便宜嘛。" },
+        { "id": "normal2", "isSuspect": false, "text": "好喝就行，別管那麼多啦。" }
+      ],
+      "reaction_if_questioned": "同窗眨眨眼：「而且大叔今天問我的話，跟昨天前天一字不差呢。」"
+    },
+    {
+      "id": "aca_08",
+      "level": 4,
+      "role": "同窗",
+      "trigger": "chat",
+      "line": "我剛才背詩背到一半突然卡住，結果還沒翻書，腦子裡就自己冒出教官下一句要點誰起來回答的名字。",
+      "anomaly_word": "預知課堂順序",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "你怎麼會先知道教官要點誰？" },
+        { "id": "normal1", "isSuspect": false, "text": "你太了解教官的習慣了吧。" },
+        { "id": "normal2", "isSuspect": false, "text": "快專心背書，別被點到啦。" }
+      ],
+      "reaction_if_questioned": "同窗小聲嘟囔：「不是猜的，就像這一整天我已經背過一遍了。」"
+    },
+    {
+      "id": "aca_09",
+      "level": 4,
+      "role": "門房",
+      "trigger": "chat",
+      "line": "怪了，老漢守這學府大門二十年，怎麼覺得外頭那輛載柴的牛車，每天都在同一個時辰壞在同一個車輪？",
+      "anomaly_word": "天天壞同一個車輪",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "老伯，那輛車天天在同個地方壞輪子？" },
+        { "id": "normal1", "isSuspect": false, "text": "那車夫也該換新輪子了。" },
+        { "id": "normal2", "isSuspect": false, "text": "您守門辛苦了。" }
+      ],
+      "reaction_if_questioned": "門房撓撓頭：「不只輪子，連車夫罵的那兩句粗話都一個字沒換過。」"
+    },
+    {
+      "id": "aca_10",
+      "level": 4,
+      "role": "門房",
+      "trigger": "chat",
+      "line": "前天我休沐想回三十里外的老家探親，走出城門十里路，忽然一片白霧迎面壓下來，再一睜眼我人還在學府門口。",
+      "anomaly_word": "走不出十里白霧",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "一睜眼就回到門口？這太不尋常了。" },
+        { "id": "normal1", "isSuspect": false, "text": "老伯您是不是累得走神了？" },
+        { "id": "normal2", "isSuspect": false, "text": "改天找個伴一起回去吧。" }
+      ],
+      "reaction_if_questioned": "門房神色凝重：「我手裡的包袱都沒落地，鞋底卻一點泥也沒沾，像根本沒跨出去過。」"
+    },
+    {
+      "id": "aca_11",
+      "level": 4,
+      "role": "門房",
+      "trigger": "chat",
+      "line": "每回黃昏鎖門，我都覺得門栓木頭摸起來跟昨天一模一樣的涼，好像這一年過了三百天，其實只有同一天在打轉。",
+      "anomaly_word": "只有同一天在打轉",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "老伯，您也覺得日子在原地打轉？" },
+        { "id": "normal1", "isSuspect": false, "text": "日子平靜才顯得每天差不多嘛。" },
+        { "id": "normal2", "isSuspect": false, "text": "天晚了您早點歇著吧。" }
+      ],
+      "reaction_if_questioned": "門房嘆口氣：「連門檻上那隻螞蟻走的路線都沒變過，老漢眼睛還沒花呢。」"
+    },
+    {
+      "id": "aca_12",
+      "level": 4,
+      "role": "門房",
+      "trigger": "chat",
+      "line": "今早明明是初九，我翻門房日曆卻寫著初八，可我清清楚楚記得昨天已經撕掉初八那頁了。",
+      "anomaly_word": "撕不掉的初八",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "昨天已經撕過初八了，今天又回到初八？" },
+        { "id": "normal1", "isSuspect": false, "text": "許是昨兒忙忘了撕吧。" },
+        { "id": "normal2", "isSuspect": false, "text": "現在補撕一頁就是了。" }
+      ],
+      "reaction_if_questioned": "門房指著竹簍：「你看，竹簍裡明明躺著昨天撕下來的初八啊！」"
+    }
+  ],
+  "expeditionStage3": [
+    {
+      "id": "exp_01",
+      "level": 3,
+      "role": "冒險團",
+      "trigger": "chat",
+      "line": "這處山谷我們明明頭一回來探路，我怎麼清楚記得轉過前頭那塊巨石，底下埋著半截生鏽鐵矛？",
+      "anomaly_word": "記得未曾來過的山谷",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "你從沒來過這裡，怎麼會知道石下有鐵矛？" },
+        { "id": "normal1", "isSuspect": false, "text": "許是聽前輩探子說過吧。" },
+        { "id": "normal2", "isSuspect": false, "text": "走過去瞧瞧不就知道了。" }
+      ],
+      "reaction_if_questioned": "探員拔出鐵矛愣在原地：「真有！可我入團前從沒出過本郡啊！」"
+    },
+    {
+      "id": "exp_02",
+      "level": 3,
+      "role": "冒險團",
+      "trigger": "chat",
+      "line": "怪了，隊裡明明沒帶那位獨眼嚮導出門，可剛才過獨木橋時我竟然下意識回頭喊了他一聲。",
+      "anomaly_word": "記得不存在的嚮導",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "咱們隊裡有過獨眼嚮導嗎？" },
+        { "id": "normal1", "isSuspect": false, "text": "你是不是昨晚沒睡飽記混了？" },
+        { "id": "normal2", "isSuspect": false, "text": "小心腳下，先過橋再說。" }
+      ],
+      "reaction_if_questioned": "探員揉揉眉心：「但我連他總愛在腰間掛個破銅壺都記得清清楚楚……」"
+    },
+    {
+      "id": "exp_03",
+      "level": 3,
+      "role": "冒險團",
+      "trigger": "chat",
+      "line": "我一直記得上個月咱們在這片林子裡躲過一場山火，可翻開行軍日誌，上個月整月都在下連綿細雨。",
+      "anomaly_word": "記得沒發生過的山火",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "連日誌都記著下雨，你哪來的山火記憶？" },
+        { "id": "normal1", "isSuspect": false, "text": "大概是把別處的傳聞記成自己經歷了。" },
+        { "id": "normal2", "isSuspect": false, "text": "林子裡沒起火最好。" }
+      ],
+      "reaction_if_questioned": "探員摸著手背：「可我手背上這塊焦黑的燙疤，又是什麼時候留下的？」"
+    },
+    {
+      "id": "exp_04",
+      "level": 3,
+      "role": "冒險團",
+      "trigger": "chat",
+      "line": "這座荒廢驛站不是早就塌了嗎？怎麼我們遠遠瞧見屋頂還好端端的，連煙囪都沒缺一塊磚？",
+      "anomaly_word": "記得還沒塌的驛站",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "你怎麼知道這驛站將來會塌？" },
+        { "id": "normal1", "isSuspect": false, "text": "許是官府最近剛修好吧。" },
+        { "id": "normal2", "isSuspect": false, "text": "有地方遮風避雨再好不過。" }
+      ],
+      "reaction_if_questioned": "探員怔怔望著屋脊：「我記得很清楚，它是被明年的一場大雷劈塌的……」"
+    },
+    {
+      "id": "exp_05",
+      "level": 3,
+      "role": "冒險團",
+      "trigger": "chat",
+      "line": "剛才在溪邊補水，我差點對大夥喊『別喝這潭水，前頭有死鹿』，結果走上去一看，溪水清澈見底什麼也沒有。",
+      "anomaly_word": "記得不存在的死鹿",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "水明明乾淨得很，你怎麼會這樣記著？" },
+        { "id": "normal1", "isSuspect": false, "text": "出門在外謹慎點總是好的。" },
+        { "id": "normal2", "isSuspect": false, "text": "沒事就好，快裝滿水囊吧。" }
+      ],
+      "reaction_if_questioned": "探員低聲道：「可我嘴裡彷彿還記得上次喝壞肚子的苦味，真見鬼了。」"
+    },
+    {
+      "id": "exp_06",
+      "level": 3,
+      "role": "冒險團",
+      "trigger": "chat",
+      "line": "這面石壁上的刻字還沒刻完，但我居然一眼就背出了後半段還沒刻上去的句子，連落款人名都說得出來。",
+      "anomaly_word": "背出還沒刻完的碑文",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "石匠都還沒刻完，你怎麼可能背得出後半段？" },
+        { "id": "normal1", "isSuspect": false, "text": "許是大家都熟讀的古詩吧。" },
+        { "id": "normal2", "isSuspect": false, "text": "你記性真好。" }
+      ],
+      "reaction_if_questioned": "探員搖頭：「這不是古詩，是我記得十年後一位過客題在這裡的遺言。」"
+    },
+    {
+      "id": "exp_07",
+      "level": 3,
+      "role": "貿易團",
+      "trigger": "chat",
+      "line": "奇怪，這趟是我們頭一回跑武威這條商路，我怎麼對沿途每家客棧掌櫃的乳名都脫口而出？",
+      "anomaly_word": "知道陌生掌櫃乳名",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "頭一回跑這條路，你怎麼全認得他們？" },
+        { "id": "normal1", "isSuspect": false, "text": "做生意人脈廣嘛。" },
+        { "id": "normal2", "isSuspect": false, "text": "熟門熟路正好方便議價。" }
+      ],
+      "reaction_if_questioned": "商隊管事擦擦汗：「剛剛那掌櫃也嚇壞了，說他乳名只有他娘叫過！」"
+    },
+    {
+      "id": "exp_08",
+      "level": 3,
+      "role": "貿易團",
+      "trigger": "chat",
+      "line": "我帳本上記著去年在廣陵賣出一批蜀錦賺了大錢，可夥伴們都說去年商隊根本沒往江南走過。",
+      "anomaly_word": "記著沒跑過的商路帳目",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "沒去過廣陵，帳本怎麼會有這筆紀錄？" },
+        { "id": "normal1", "isSuspect": false, "text": "是不是把別家商號的帳抄混了？" },
+        { "id": "normal2", "isSuspect": false, "text": "改天真去廣陵跑一趟吧。" }
+      ],
+      "reaction_if_questioned": "管事翻開帳頁：「這確確實實是我親筆字跡，可銀兩卻一文也沒進過庫房。」"
+    },
+    {
+      "id": "exp_09",
+      "level": 3,
+      "role": "貿易團",
+      "trigger": "chat",
+      "line": "進城前我提醒夥計把鹽包蓋雙層油布防暴雨，結果這座城聽說已經大旱三個月，半滴雨都沒見過。",
+      "anomaly_word": "記得大旱之城下暴雨",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "這裡大旱三個月，你怎麼記成會下暴雨？" },
+        { "id": "normal1", "isSuspect": false, "text": "防雨總比淋濕強。" },
+        { "id": "normal2", "isSuspect": false, "text": "多虧你細心照看貨物。" }
+      ],
+      "reaction_if_questioned": "管事納悶道：「我明明記得上回進這座城，泥水淹到車軸、鹽包化了半車啊。」"
+    },
+    {
+      "id": "exp_10",
+      "level": 3,
+      "role": "貿易團",
+      "trigger": "chat",
+      "line": "剛剛那位胡商還沒報價，我就順口還了他一個整數，他愣了半天問我怎麼知道他底價一文不差。",
+      "anomaly_word": "脫口說出陌生胡商底價",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "你之前跟他做過生意嗎？" },
+        { "id": "normal1", "isSuspect": false, "text": "你估價的眼光太準啦！" },
+        { "id": "normal2", "isSuspect": false, "text": "這下咱們可省了不少銀兩。" }
+      ],
+      "reaction_if_questioned": "管事搖頭：「他今天頭一回進關，可我腦子裡已經跟他吵過三回價了。」"
+    },
+    {
+      "id": "exp_11",
+      "level": 3,
+      "role": "貿易團",
+      "trigger": "chat",
+      "line": "我一直以為這座渡口的木橋去年就被洪水沖斷了，還特地多租了兩條渡船，結果橋好端端架在河上。",
+      "anomaly_word": "記得沒斷過的木橋",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "橋一直好好的，你哪來的洪水記憶？" },
+        { "id": "normal1", "isSuspect": false, "text": "許是記成別條河的渡口了。" },
+        { "id": "normal2", "isSuspect": false, "text": "橋還在就能省下過河時間。" }
+      ],
+      "reaction_if_questioned": "管事望著橋墩：「可連岸邊那塊斷橋警告木牌的字樣，我都記得一清二楚。」"
+    },
+    {
+      "id": "exp_12",
+      "level": 3,
+      "role": "貿易團",
+      "trigger": "chat",
+      "line": "剛卸貨時我隨手從箱底摸出一張寫著『明年糧價大漲』的字條，筆跡是我自己的，但我發誓我從沒寫過。",
+      "anomaly_word": "自己寫的未知字條",
+      "choices": [
+        { "id": "suspect", "isSuspect": true, "text": "你自己的筆跡，卻不記得什麼時候寫的？" },
+        { "id": "normal1", "isSuspect": false, "text": "大概是忙昏頭隨手記的備忘吧。" },
+        { "id": "normal2", "isSuspect": false, "text": "先收好，留著參考也不虧。" }
+      ],
+      "reaction_if_questioned": "管事盯著字條發呆：「字條用的紙是我們還沒去過的那座城才產的桑皮紙。」"
+    }
+  ]
+}
