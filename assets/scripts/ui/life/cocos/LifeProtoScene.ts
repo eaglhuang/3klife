@@ -645,6 +645,11 @@ interface PracticeSpot {
 /** 店家入口（舊對話框與店門頁共用）：play＝進店玩一次、look＝進店看看、extra＝其他入口、close＝關閉 */
 type ShopEntry = { id?: string; kind: 'play' | 'look' | 'extra' | 'close'; label: string; onTap?: () => void };
 
+/** 店內「這裡能做什麼」清單的「免費練習」鈕：與店門頁同一判定（有小玩法），且只給打工店（字樣同 playButtonKey） */
+export function shouldShowFreePractice(venueId: string): boolean {
+    return shopEntryFlags(venueId).game && isWorkVenue(venueId) && playButtonKey(venueId) === 'life.shop_game.free_practice';
+}
+
 /** 手指移動超過這麼多（設計單位）就當拖曳 */
 const TAP_SLOP = 30;
 
@@ -4912,7 +4917,9 @@ export class LifeProtoScene extends Component {
         const work = this.workListed ? this.workLabel?.string.replace('\n', '　') ?? '' : '';
         const anchor = this.spotListRect;
         if (!anchor) return;
-        const S = venueMenuSheet(w, h, this.spotListRest.length + (work ? 1 : 0), anchor);
+        const venueId = this.practiceSceneId;
+        const free = shouldShowFreePractice(venueId);
+        const S = venueMenuSheet(w, h, this.spotListRest.length + (work ? 1 : 0) + (free ? 1 : 0), anchor);
         const font = Math.round(18 * unitOf(w, h));
         const u = unitOf(w, h);
         const panel = newUiNode(SHOP_PANEL, this.node);
@@ -4981,7 +4988,8 @@ export class LifeProtoScene extends Component {
             if (cap) { cap.fontSize = capFont; cap.lineHeight = Math.ceil(capFont * 1.3); }
         };
         this.spotListRest.forEach((sp, i) => addSpotRow(i, this.t(sp.labelKey), () => this.openSpot(sp)));
-        if (work) addSpotRow(this.spotListRest.length, work, () => this.onWorkTap());
+        if (free) addSpotRow(this.spotListRest.length, this.tOrZh(playButtonKey(venueId), '免費練習'), () => this.openShopGame(venueId));
+        if (work) addSpotRow(this.spotListRest.length + (free ? 1 : 0), work, () => this.onWorkTap());
         if (S.scrollable) {
             // 拖曳捲動（卡上任何位置都可拖）；位置夾在 0～maxScroll
             card.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => {
@@ -5046,7 +5054,8 @@ export class LifeProtoScene extends Component {
         this.spotKey = key;
         this.spotListRest = spots.map((p) => p.spot);
         const u = unitOf(this.w, this.h);
-        this.placeSpotListButton(spots.length > 0 || this.workListed ? venueListButtonRect(this.w, this.h, mail, buttons, 68 * u, 6 * u, figures) : null);
+        const free = shouldShowFreePractice(this.practiceSceneId);
+        this.placeSpotListButton(spots.length > 0 || this.workListed || free ? venueListButtonRect(this.w, this.h, mail, buttons, 68 * u, 6 * u, figures) : null);
     }
 
     /** 店內直橫都不在場景上擺熱點字牌（會蓋到道具和小人），全收進清單 */
