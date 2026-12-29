@@ -481,7 +481,8 @@
                     "fontSize": 36,
                     "lineHeight": 44,
                     "styleSlot": "bml.label.button",
-                    "text": "返回"
+                    "text": "返回",
+                    "textKey": "ui.back"
                   }
                 ]
               }

@@ -1,0 +1,18 @@
+{
+  "task": "PROG-r60-title-i18n",
+  "note": "標題畫面 2 個新鍵（公告、帳號）的譯文，四語皆缺。en／ja／zh-CN 為本次提議譯文，待總PM 過目後再入 i18n。",
+  "translations": {
+    "en": {
+      "auto.title-screen.title-screen-div-15": "News",
+      "auto.title-screen.title-screen-div-21": "Account"
+    },
+    "ja": {
+      "auto.title-screen.title-screen-div-15": "お知らせ",
+      "auto.title-screen.title-screen-div-21": "アカウント"
+    },
+    "zh-CN": {
+      "auto.title-screen.title-screen-div-15": "公告",
+      "auto.title-screen.title-screen-div-21": "账号"
+    }
+  }
+}

@@ -264,6 +264,7 @@
                     "width": 88,
                     "height": 25,
                     "text": "公告",
+                    "textKey": "auto.title-screen.title-screen-div-15",
                     "styleSlot": "auto.title-screen.titlescreen_div_15"
                   }
                 ]
@@ -307,6 +308,7 @@
                     "width": 88,
                     "height": 25,
                     "text": "設定",
+                    "textKey": "ui.settings",
                     "styleSlot": "auto.title-screen.titlescreen_div_18"
                   }
                 ]
@@ -350,6 +352,7 @@
                     "width": 88,
                     "height": 25,
                     "text": "帳號",
+                    "textKey": "auto.title-screen.title-screen-div-21",
                     "styleSlot": "auto.title-screen.titlescreen_div_21"
                   }
                 ]

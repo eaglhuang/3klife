@@ -1,0 +1,21 @@
+{
+  "task": "PROG-r60-title-i18n",
+  "status": "待總PM 過目",
+  "note": "標題畫面 2 個 layout 寫死文字改走 textKey（PROG-r60，issue 5475 第 2 種）：公告、帳號。兩鍵四語主檔皆缺，只收新鍵；譯文見 PROG-r60-title-i18n.translations.json。「設定」改指向既有 ui.settings；「返回」（bloodline-mirror-loading-main*）改指向既有 ui.back，皆不在本申請內。",
+  "requests": [
+    {
+      "key": "auto.title-screen.title-screen-div-15",
+      "zhTW": "公告",
+      "screen": "標題畫面 公告鈕（layouts/title-screen.json、title-screen.layout.json）",
+      "maxWidth": 4,
+      "note": "title-screen layout；PROG-r60"
+    },
+    {
+      "key": "auto.title-screen.title-screen-div-21",
+      "zhTW": "帳號",
+      "screen": "標題畫面 帳號鈕（layouts/title-screen.json、title-screen.layout.json）",
+      "maxWidth": 6,
+      "note": "title-screen layout；PROG-r60"
+    }
+  ]
+}

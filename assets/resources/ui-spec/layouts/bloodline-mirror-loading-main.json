@@ -129,7 +129,7 @@
                 "height": 48,
                 "skinSlot": "bml.button.primary",
                 "children": [
-                  { "type": "label", "name": "PrimaryActionLabel", "widget": { "vCenter": true, "left": 0, "right": 0 }, "height": 20, "styleSlot": "bml.label.button", "text": "返回" }
+                  { "type": "label", "name": "PrimaryActionLabel", "widget": { "vCenter": true, "left": 0, "right": 0 }, "height": 20, "styleSlot": "bml.label.button", "text": "返回", "textKey": "ui.back" }
                 ]
               }
             ]
