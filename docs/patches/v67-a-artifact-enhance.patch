@@ -1,0 +1,373 @@
+From 3e3e5bdba7d82cdc08965648a058619e76441726 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 02:53:14 +0000
+Subject: [PATCH 1/2] =?UTF-8?q?feat(artifact):=20=E7=A5=9E=E5=99=A8?=
+ =?UTF-8?q?=E5=BC=B7=E5=8C=96=E8=A8=88=E7=AE=97=E7=B4=94=E9=82=8F=E8=BC=AF?=
+ =?UTF-8?q?=E8=88=87=20provisional=20=E8=A8=AD=E5=AE=9A=EF=BC=88v67=20?=
+ =?UTF-8?q?=E9=A0=90=E5=81=9A=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- 新增 core/systems/ArtifactEnhance.ts：成功率（上限 0.95）、暴擊率（技能等級×4%）、
+  成功與失敗結果；亂數由呼叫端傳入，固定順序（先成功、後暴擊）。
+- 失敗只扣材料，不掉級、不壞；成功升一級；暴擊退一半材料（向下取整，實際消耗向上取整）。
+- 數字全放 artifact-enhance.provisional.json；總PM 未給的數字為暫定值，待裁。
+- 非法輸入回 invalid_input，已達最高級回 max_level，不丟錯。
+- 新增 tests/ArtifactEnhance.test.ts（14 項）。新 .ts 與 .json 未附 .meta。
+
+Claude-Session: https://claude.ai/code/session_01BQsUKVdTTrnfmcnpdgvZgv
+---
+ .../data/artifact-enhance.provisional.json    |  13 ++
+ .../scripts/core/systems/ArtifactEnhance.ts   | 149 ++++++++++++++++
+ tests/ArtifactEnhance.test.ts                 | 162 ++++++++++++++++++
+ 3 files changed, 324 insertions(+)
+ create mode 100644 assets/resources/data/artifact-enhance.provisional.json
+ create mode 100644 assets/scripts/core/systems/ArtifactEnhance.ts
+ create mode 100644 tests/ArtifactEnhance.test.ts
+
+diff --git a/assets/resources/data/artifact-enhance.provisional.json b/assets/resources/data/artifact-enhance.provisional.json
+new file mode 100644
+index 000000000..f67a59101
+--- /dev/null
++++ b/assets/resources/data/artifact-enhance.provisional.json
+@@ -0,0 +1,13 @@
++{
++  "schemaVersion": 1,
++  "_note": "神器強化數字（provisional，暫定，待總PM 裁）。成功率上限 0.95、暴擊率（技能等級×0.04）為總PM 指定；其餘數字為暫定值。亂數由呼叫端傳入，不在此檔。",
++  "maxArtifactLevel": 5,
++  "maxSkillLevel": 10,
++  "maxShopLevel": 5,
++  "successCap": 0.95,
++  "baseSuccessByLevel": [0.9, 0.75, 0.6, 0.45, 0.3],
++  "skillSuccessBonusPerLevel": 0.01,
++  "shopSuccessBonusByLevel": [0, 0.03, 0.06, 0.09, 0.12, 0.15],
++  "critPerSkillLevel": 0.04,
++  "materialCostByLevel": [10, 20, 30, 45, 60]
++}
+diff --git a/assets/scripts/core/systems/ArtifactEnhance.ts b/assets/scripts/core/systems/ArtifactEnhance.ts
+new file mode 100644
+index 000000000..04453c306
+--- /dev/null
++++ b/assets/scripts/core/systems/ArtifactEnhance.ts
+@@ -0,0 +1,149 @@
++/**
++ * ArtifactEnhance — 神器強化計算（純邏輯，不依賴 cc，不接畫面、不寫存檔）。
++ *
++ * 輸入：神器等級、武將對應技能等級、店鋪等級。
++ * 輸出：成功率（上限 successCap）、暴擊率（技能等級 × critPerSkillLevel）、成功／失敗結果。
++ *
++ * 規則（v67 預做，數字全在 assets/resources/data/artifact-enhance.provisional.json）：
++ * - 成功率 = clamp(基礎成功率[神器等級] + 技能等級 × skillSuccessBonusPerLevel + 店鋪加成[店鋪等級], 0, successCap)。
++ * - 暴擊率 = 技能等級 × critPerSkillLevel（總PM 指定）。
++ * - 每次強化消耗材料 materialCostByLevel[神器等級]。
++ * - 亂數由呼叫端傳入，順序固定：先擲成功（r < 成功率 即成功），再擲暴擊（r < 暴擊率 即暴擊）。
++ * - 成功：神器等級 +1（不超過最高級）。失敗：等級不變，不掉級、不壞。
++ * - 暴擊：退回材料 floor(材料 ÷ 2)，實際消耗 = 材料 − 退回量（即 ceil(材料 ÷ 2)）。暴擊與成功／失敗獨立，兩種結果都適用。
++ * - 已達最高級的神器不能再強化（reason: 'max_level'）。
++ * - 非法輸入（NaN、非整數、負數、超過上限）回 reason: 'invalid_input'，不丟錯。
++ */
++import artifactEnhanceJson from '../../../resources/data/artifact-enhance.provisional.json';
++
++export interface ArtifactEnhanceConfig {
++    readonly maxArtifactLevel: number;
++    readonly maxSkillLevel: number;
++    readonly maxShopLevel: number;
++    readonly successCap: number;
++    /** 下標 = 目前神器等級（0 ～ maxArtifactLevel − 1） */
++    readonly baseSuccessByLevel: readonly number[];
++    readonly skillSuccessBonusPerLevel: number;
++    /** 下標 = 店鋪等級（0 ～ maxShopLevel） */
++    readonly shopSuccessBonusByLevel: readonly number[];
++    readonly critPerSkillLevel: number;
++    /** 下標 = 目前神器等級（0 ～ maxArtifactLevel − 1） */
++    readonly materialCostByLevel: readonly number[];
++}
++
++export interface ArtifactEnhanceInput {
++    /** 神器目前等級，整數 0 ～ maxArtifactLevel */
++    readonly artifactLevel: number;
++    /** 武將對應技能等級，整數 0 ～ maxSkillLevel */
++    readonly skillLevel: number;
++    /** 店鋪等級，整數 0 ～ maxShopLevel */
++    readonly shopLevel: number;
++}
++
++export type ArtifactEnhanceRejectReason = 'invalid_input' | 'max_level';
++
++export type ArtifactEnhanceRejected = { ok: false; reason: ArtifactEnhanceRejectReason; message: string };
++
++export type ArtifactEnhanceChanceResult =
++    | { ok: true; successRate: number; critRate: number }
++    | ArtifactEnhanceRejected;
++
++export type ArtifactEnhanceResult =
++    | ArtifactEnhanceRejected
++    | {
++          ok: true;
++          successRate: number;
++          critRate: number;
++          success: boolean;
++          crit: boolean;
++          levelBefore: number;
++          levelAfter: number;
++          materialCost: number;
++          materialRefund: number;
++          materialSpent: number;
++      };
++
++/** 預設設定（來自 artifact-enhance.provisional.json）。 */
++export const ARTIFACT_ENHANCE_CONFIG = artifactEnhanceJson as unknown as ArtifactEnhanceConfig;
++
++function isInt(v: unknown, min: number, max: number): v is number {
++    return typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max;
++}
++
++/** 四捨五入到小數第四位，避免浮點誤差（0.04 × 3 = 0.12000000000000001）。 */
++function round4(x: number): number {
++    return Math.round(x * 10000) / 10000;
++}
++
++function checkInput(input: ArtifactEnhanceInput, config: ArtifactEnhanceConfig): ArtifactEnhanceRejected | null {
++    if (!isInt(input.artifactLevel, 0, config.maxArtifactLevel)) {
++        return { ok: false, reason: 'invalid_input', message: `神器等級須為 0～${config.maxArtifactLevel} 的整數，收到 ${input.artifactLevel}` };
++    }
++    if (!isInt(input.skillLevel, 0, config.maxSkillLevel)) {
++        return { ok: false, reason: 'invalid_input', message: `技能等級須為 0～${config.maxSkillLevel} 的整數，收到 ${input.skillLevel}` };
++    }
++    if (!isInt(input.shopLevel, 0, config.maxShopLevel)) {
++        return { ok: false, reason: 'invalid_input', message: `店鋪等級須為 0～${config.maxShopLevel} 的整數，收到 ${input.shopLevel}` };
++    }
++    if (input.artifactLevel === config.maxArtifactLevel) {
++        return { ok: false, reason: 'max_level', message: '神器已達最高級，不能再強化' };
++    }
++    return null;
++}
++
++/** 只算機率，不擲骰。 */
++export function enhanceChance(
++    input: ArtifactEnhanceInput,
++    config: ArtifactEnhanceConfig = ARTIFACT_ENHANCE_CONFIG,
++): ArtifactEnhanceChanceResult {
++    const bad = checkInput(input, config);
++    if (bad) return bad;
++    const base = config.baseSuccessByLevel[input.artifactLevel];
++    const shop = config.shopSuccessBonusByLevel[input.shopLevel];
++    const raw = base + input.skillLevel * config.skillSuccessBonusPerLevel + shop;
++    const successRate = round4(Math.min(config.successCap, Math.max(0, raw)));
++    const critRate = round4(input.skillLevel * config.critPerSkillLevel);
++    return { ok: true, successRate, critRate };
++}
++
++function checkRoll(r: number): number {
++    if (typeof r !== 'number' || !Number.isFinite(r) || r < 0 || r >= 1) {
++        throw new Error(`enhanceArtifact：亂數必須在 [0, 1) 之間，收到 ${r}`);
++    }
++    return r;
++}
++
++/**
++ * 強化一次。rng 每次呼叫回傳 [0, 1)；本函式固定呼叫兩次（先成功、後暴擊）。
++ * 同一組 rng 輸出與同一輸入必得同一結果（可重現）。
++ */
++export function enhanceArtifact(
++    input: ArtifactEnhanceInput,
++    rng: () => number,
++    config: ArtifactEnhanceConfig = ARTIFACT_ENHANCE_CONFIG,
++): ArtifactEnhanceResult {
++    const chance = enhanceChance(input, config);
++    if (!chance.ok) return chance;
++
++    const success = checkRoll(rng()) < chance.successRate;
++    const crit = checkRoll(rng()) < chance.critRate;
++
++    const materialCost = config.materialCostByLevel[input.artifactLevel];
++    const materialRefund = crit ? Math.floor(materialCost / 2) : 0;
++    const materialSpent = materialCost - materialRefund;
++    const levelBefore = input.artifactLevel;
++    const levelAfter = success ? Math.min(config.maxArtifactLevel, levelBefore + 1) : levelBefore;
++
++    return {
++        ok: true,
++        successRate: chance.successRate,
++        critRate: chance.critRate,
++        success,
++        crit,
++        levelBefore,
++        levelAfter,
++        materialCost,
++        materialRefund,
++        materialSpent,
++    };
++}
+diff --git a/tests/ArtifactEnhance.test.ts b/tests/ArtifactEnhance.test.ts
+new file mode 100644
+index 000000000..52b22c391
+--- /dev/null
++++ b/tests/ArtifactEnhance.test.ts
+@@ -0,0 +1,162 @@
++/**
++ * ArtifactEnhance — 神器強化計算純邏輯測試。
++ * 數字為 provisional（除成功率上限 0.95 與暴擊率 ×0.04 外），本測試驗證規則與邊界，不驗數值是否合理。
++ */
++import { assert, TestSuite } from './TestRunner';
++import {
++    ARTIFACT_ENHANCE_CONFIG,
++    enhanceArtifact,
++    enhanceChance,
++    type ArtifactEnhanceConfig,
++} from '../assets/scripts/core/systems/ArtifactEnhance';
++import artifactEnhanceJson from '../assets/resources/data/artifact-enhance.provisional.json';
++
++/** 依序吐出固定亂數的 rng。 */
++function seq(vals: number[]): () => number {
++    let i = 0;
++    return () => {
++        const v = vals[i];
++        i += 1;
++        return v;
++    };
++}
++
++const CFG = ARTIFACT_ENHANCE_CONFIG;
++
++export function createArtifactEnhanceSuite(): TestSuite {
++    const suite = new TestSuite('ArtifactEnhance (神器強化計算)');
++
++    suite.test('設定檔格式：陣列長度與上限一致，成功率上限為 0.95，暴擊係數為 0.04', () => {
++        assert.equals(CFG.maxArtifactLevel, (artifactEnhanceJson as unknown as ArtifactEnhanceConfig).maxArtifactLevel, '讀入值');
++        assert.equals(CFG.maxArtifactLevel, CFG.baseSuccessByLevel.length, '基礎成功率表長度應等於神器最高級');
++        assert.equals(CFG.maxArtifactLevel, CFG.materialCostByLevel.length, '材料表長度應等於神器最高級');
++        assert.equals(CFG.maxShopLevel + 1, CFG.shopSuccessBonusByLevel.length, '店鋪表應含 0～最高級');
++        assert.equals(0.95, CFG.successCap, '成功率上限');
++        assert.equals(0.04, CFG.critPerSkillLevel, '暴擊每級 4%');
++    });
++
++    suite.test('暴擊率 = 技能等級 × 4%', () => {
++        const r = enhanceChance({ artifactLevel: 0, skillLevel: 3, shopLevel: 0 });
++        assert.isTrue(r.ok, '應成功計算');
++        if (r.ok) assert.equals(0.12, r.critRate, '技能 3 應為 12%');
++        const r10 = enhanceChance({ artifactLevel: 0, skillLevel: 10, shopLevel: 0 });
++        if (r10.ok) assert.equals(0.4, r10.critRate, '技能 10 應為 40%');
++    });
++
++    suite.test('成功率組成：基礎 + 技能加成 + 店鋪加成', () => {
++        // 等級 1 基礎 0.75；技能 2 → +0.02；店鋪 3 → +0.09；合計 0.86
++        const r = enhanceChance({ artifactLevel: 1, skillLevel: 2, shopLevel: 3 });
++        assert.isTrue(r.ok, '應成功計算');
++        if (r.ok) assert.equals(0.86, r.successRate, '成功率組成');
++    });
++
++    suite.test('成功率上限 0.95（高技能高店鋪不超過上限）', () => {
++        const r = enhanceChance({ artifactLevel: 0, skillLevel: 10, shopLevel: 5 });
++        if (r.ok) assert.equals(0.95, r.successRate, '應被上限截住');
++    });
++
++    suite.test('非法輸入回 invalid_input，不丟錯（NaN、非整數、負數、超過上限）', () => {
++        const bad: { artifactLevel: number; skillLevel: number; shopLevel: number }[] = [
++            { artifactLevel: NaN, skillLevel: 0, shopLevel: 0 },
++            { artifactLevel: 1.5, skillLevel: 0, shopLevel: 0 },
++            { artifactLevel: -1, skillLevel: 0, shopLevel: 0 },
++            { artifactLevel: 0, skillLevel: -2, shopLevel: 0 },
++            { artifactLevel: 0, skillLevel: 11, shopLevel: 0 },
++            { artifactLevel: 0, skillLevel: 0, shopLevel: 6 },
++            { artifactLevel: 0, skillLevel: Infinity, shopLevel: 0 },
++            { artifactLevel: 6, skillLevel: 0, shopLevel: 0 },
++        ];
++        for (const input of bad) {
++            const r = enhanceChance(input);
++            assert.isFalse(r.ok, `應拒絕 ${JSON.stringify(input)}`);
++            if (!r.ok) assert.equals('invalid_input', r.reason, `原因應為 invalid_input：${JSON.stringify(input)}`);
++        }
++    });
++
++    suite.test('已達最高級回 max_level，不可強化', () => {
++        const input = { artifactLevel: CFG.maxArtifactLevel, skillLevel: 5, shopLevel: 2 };
++        const r = enhanceChance(input);
++        assert.isFalse(r.ok, '最高級應拒絕');
++        if (!r.ok) assert.equals('max_level', r.reason, '原因應為 max_level');
++        const e = enhanceArtifact(input, seq([0, 0]));
++        assert.isFalse(e.ok, '強化也應拒絕');
++    });
++
++    suite.test('rng 超出 [0, 1) 丟錯（呼叫端錯誤）', () => {
++        assert.throws(() => enhanceArtifact({ artifactLevel: 0, skillLevel: 0, shopLevel: 0 }, seq([1, 0])), 'rng 回傳 1 應丟錯');
++        assert.throws(() => enhanceArtifact({ artifactLevel: 0, skillLevel: 0, shopLevel: 0 }, seq([NaN, 0])), 'rng 回傳 NaN 應丟錯');
++    });
++
++    suite.test('擲骰順序：先成功、後暴擊；r < 機率 即命中', () => {
++        // 等級 0、技能 0、店鋪 0：成功率 0.9，暴擊率 0
++        const input = { artifactLevel: 0, skillLevel: 0, shopLevel: 0 };
++        const hit = enhanceArtifact(input, seq([0.89, 0.99]));
++        assert.isTrue(hit.ok && hit.success, '0.89 < 0.9 應成功');
++        const miss = enhanceArtifact(input, seq([0.9, 0.0]));
++        assert.isTrue(miss.ok && !miss.success, '0.9 不小於 0.9 應失敗');
++        assert.isTrue(hit.ok && !hit.crit, '暴擊率 0 時不應暴擊');
++    });
++
++    suite.test('成功：等級 +1，不超過最高級', () => {
++        const r = enhanceArtifact({ artifactLevel: 2, skillLevel: 0, shopLevel: 0 }, seq([0, 0.99]));
++        assert.isTrue(r.ok, '應成功');
++        if (r.ok) {
++            assert.isTrue(r.success, '應成功');
++            assert.equals(2, r.levelBefore, '強化前等級');
++            assert.equals(3, r.levelAfter, '成功後 +1');
++        }
++    });
++
++    suite.test('失敗：只扣材料，不掉級、不壞', () => {
++        const r = enhanceArtifact({ artifactLevel: 3, skillLevel: 0, shopLevel: 0 }, seq([0.99, 0.99]));
++        assert.isTrue(r.ok, '應回傳結果');
++        if (r.ok) {
++            assert.isFalse(r.success, '應失敗');
++            assert.equals(3, r.levelAfter, '失敗等級不變');
++            assert.equals(CFG.materialCostByLevel[3], r.materialSpent, '失敗扣全額材料（無暴擊）');
++            assert.equals(0, r.materialRefund, '無暴擊不退材料');
++        }
++    });
++
++    suite.test('暴擊退一半材料：偶數材料', () => {
++        // 等級 0 材料 10；技能 5 → 暴擊 20%；第二次擲 0.1 < 0.2 暴擊
++        const r = enhanceArtifact({ artifactLevel: 0, skillLevel: 5, shopLevel: 0 }, seq([0.99, 0.1]));
++        assert.isTrue(r.ok && r.crit, '應暴擊');
++        if (r.ok) {
++            assert.equals(10, r.materialCost, '材料 10');
++            assert.equals(5, r.materialRefund, '退回 5');
++            assert.equals(5, r.materialSpent, '實際消耗 5');
++        }
++    });
++
++    suite.test('暴擊退一半材料：奇數材料向下取整（退 floor，消耗 ceil）', () => {
++        // 等級 3 材料 45 → 退 22、消耗 23
++        const r = enhanceArtifact({ artifactLevel: 3, skillLevel: 10, shopLevel: 0 }, seq([0.99, 0.0]));
++        assert.isTrue(r.ok && r.crit, '應暴擊');
++        if (r.ok) {
++            assert.equals(45, r.materialCost, '材料 45');
++            assert.equals(22, r.materialRefund, '奇數退回向下取整為 22');
++            assert.equals(23, r.materialSpent, '實際消耗 23');
++            assert.equals(45, r.materialRefund + r.materialSpent, '退回加消耗應等於材料');
++        }
++    });
++
++    suite.test('暴擊與成功可同時發生：成功升級，且仍退一半材料', () => {
++        const r = enhanceArtifact({ artifactLevel: 1, skillLevel: 10, shopLevel: 5 }, seq([0.0, 0.0]));
++        assert.isTrue(r.ok, '應回傳結果');
++        if (r.ok) {
++            assert.isTrue(r.success && r.crit, '兩者皆發生');
++            assert.equals(2, r.levelAfter, '成功升級');
++            assert.equals(10, r.materialRefund, '材料 20 退 10');
++        }
++    });
++
++    suite.test('同一組輸入與亂數必得同一結果（可重現）', () => {
++        const input = { artifactLevel: 2, skillLevel: 4, shopLevel: 2 };
++        const a = enhanceArtifact(input, seq([0.42, 0.07]));
++        const b = enhanceArtifact(input, seq([0.42, 0.07]));
++        assert.equals(JSON.stringify(a), JSON.stringify(b), '相同輸入應相同輸出');
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
