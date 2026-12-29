@@ -57,9 +57,7 @@ export class LobbyRecordsPanels {
     /** 開啟圖鑑。版本表與已擁有集合由呼叫端傳入（正式版本資料由企劃提供後接來源）。 */
     openGeneralVersionGallery(table: GeneralVersionRecord[], owned: ReadonlySet<string>): void {
         const host = this.galleryHost;
-        if (!host) {
-            return;
-        }
+        if (!host) { this.ctx.showNotOpenYet(); return; }
         this._gallery.open(table, owned);
         host.node.active = true;
         this.ctx.bringNodeToFront(host.node);
