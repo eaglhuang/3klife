@@ -68,7 +68,7 @@ function scan(o: any, p: string, season: number) { if (typeof o === 'number') { 
     const done: string[] = [], todo: string[] = [];
     const tryStep = async (label: string, f: () => Promise<string | null>) => { try { const why = await f(); if (why === null) done.push(label); else todo.push(label + '：' + why); } catch (e) { todo.push(label + '：例外 ' + (e as Error).message.slice(0, 120)); } };
     const pool: string[] = S.roster.filter((g: any) => g.status !== 'dead' && !g.isMentorCard).map((g: any) => g.id);
-    const [gAppoint, gRider, gTutor, gRetire] = pool;
+    const [gAppoint, gRider, gTutor] = pool;
     const city: any = S.officerPostCities()[0]; const post: any = city ? officialPostsOfCity(city)[0] : undefined;
     await tryStep('任命官職', async () => { if (!post) return '無可任官職的城'; const r: any = S.setOfficerAppointment(city.cityId, post.id, gAppoint); return r?.ok ? null : String(r?.reasonKey ?? r?.reason ?? '被拒'); });
     const own = new Set(S.officerPostCities().map((c: any) => c.cityId));
@@ -82,8 +82,9 @@ function scan(o: any, p: string, season: number) { if (typeof o === 'number') { 
       for (const row of S.mountState.list) { const a: any = await S.assignMountTo(row.id, gRider, true); if (a?.ok) return null; reasons.push(String(a?.reason ?? a?.code ?? '無理由')); }
       return '配馬全被拒（' + (reasons.join('、') || '無馬') + '）';
     });
-    const elder = pool.find((id: string) => ![gAppoint, gRider, gTutor].includes(id) && S.actualAgeOf(id) >= 60);
-    await tryStep('教官卡（retireGeneral）', async () => { if (!elder) return '無滿 60 歲武將可退役'; return (await S.retireGeneral(elder)) ? null : '無教官卡'; });
+    // 教官卡：照 tests/HeirUnificationSave1231 的寫法，以正式入冊入口（addGenerals）加入一位 70 歲武將再退役
+    const elderFixture = { id: 'xp-elder', name: 'xp-elder', faction: 'shu', gender: '男', age: 70, hp: 1000, vitality: 100, maxVitality: 100, str: 80, int: 60, lea: 70, pol: 50, cha: 60, luk: 40, isHistorical: true, maxLifespan: 90 };
+    await tryStep('教官卡（retireGeneral）', async () => { await S.addGenerals([elderFixture as any]); return (await S.retireGeneral('xp-elder')) ? null : '無教官卡'; });
     await S.save();
     process.stderr.write(`甲局正式函式 完成：${done.join('、') || '無'}\n甲局未做：${todo.join('；') || '無'}\n`);
   }
