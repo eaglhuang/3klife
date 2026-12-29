@@ -14,18 +14,16 @@ import type {
 } from '../../core/systems/riding/FamousHorseEvents';
 import type { CaptureFamousHorseReason } from '../../core/systems/riding/HorseStable';
 
-/** 收服失敗的提示：鍵 → 缺譯時的中文備援（四語由翻譯管理員補，見 i18n-requests） */
-const CAPTURE_HINT: Record<Exclude<CaptureFamousHorseReason, 'ok'>, [string, string]> = {
-    already_owned: ['life.horse.capture_owned', '這匹名駒已在馬廄裡，不必再收。'],
-    not_found: ['life.horse.capture_missing', '這次沒能把牠收進馬廄。'],
+/** 收服失敗的提示鍵（中文備援不在這裡，見 cocos/LifeHorseCaptureZh.ts） */
+const CAPTURE_HINT_KEY: Record<Exclude<CaptureFamousHorseReason, 'ok'>, string> = {
+    already_owned: 'life.horse.capture_owned',
+    not_found: 'life.horse.capture_missing',
 };
 
-/** 收服結果轉成一句提示；成功回 null（不提示）。t 缺譯時回傳鍵名，這裡退回中文。 */
-export function captureHorseFeedback(reason: CaptureFamousHorseReason, t: (key: string) => string): string | null {
+/** 收服結果轉成提示鍵；成功回 null（不提示）。 */
+export function captureHorseHintKey(reason: CaptureFamousHorseReason): string | null {
     if (reason === 'ok') return null;
-    const [key, zh] = CAPTURE_HINT[reason];
-    const v = t(key);
-    return v === key ? zh : v;
+    return CAPTURE_HINT_KEY[reason];
 }
 
 export type HorseQuestStatus = 'none' | 'running' | 'captured' | 'failed';

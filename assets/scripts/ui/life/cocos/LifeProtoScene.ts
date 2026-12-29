@@ -288,7 +288,8 @@ import { openLifeMarketBoard } from './LifeMarketBoardPanel';
 import { MARKET_BOARD_ENABLED } from '../LifeMarketBoardModel';
 import { MARKET_BOARD_ZH, fillMarketBoardArgs } from './LifeMarketBoardZh';
 import { LifeHorseEventPanel } from './LifeHorseEventPanel';
-import { captureHorseFeedback } from '../LifeHorseEventModel';
+import { captureHorseHintKey } from '../LifeHorseEventModel';
+import { LIFE_HORSE_CAPTURE_ZH } from './LifeHorseCaptureZh';
 import { LifeStablePanel } from './LifeStablePanel';
 import { parseFamousHorseData } from '../../../core/systems/riding/FamousHorseEvents';
 import { ownedFamousHorseIds } from '../../../core/systems/riding/HorseStable';
@@ -6435,7 +6436,8 @@ export class LifeProtoScene extends Component {
             onCaptured: (id) => {
                 let hint: string | null = null;
                 try {
-                    hint = captureHorseFeedback(services().session.captureFamousHorseReason(id, parseFamousHorseData(horseJson)), (k) => this.t(k));
+                    const key = captureHorseHintKey(services().session.captureFamousHorseReason(id, parseFamousHorseData(horseJson)));
+                    if (key) hint = this.tOrZh(key, LIFE_HORSE_CAPTURE_ZH[key] ?? key);
                 } catch { /* 存檔失敗不擋面板 */ }
                 if (hint) services().event.emit('SHOW_TOAST', { message: hint, duration: 2.5 });
             },
