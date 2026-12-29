@@ -1,0 +1,59 @@
+diff --git a/tests/BondSpouseEnrollHint.test.ts b/tests/BondSpouseEnrollHint.test.ts
+new file mode 100644
+index 000000000..70d8027f2
+--- /dev/null
++++ b/tests/BondSpouseEnrollHint.test.ts
+@@ -0,0 +1,53 @@
++/**
++ * BondSpouseEnrollHint.test.ts — 結緣提親「點頭後仍未納入家眷」要給玩家看到原因（r46-d）
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { announceBondSpouseEnrollFailure, BOND_SPOUSE_ENROLL_HINT_KEY } from '../assets/scripts/core/life/BondSpouseEnrollHint';
++
++const read = (rel: string): string => fs.readFileSync(path.resolve(__dirname, '..', rel), 'utf8');
++const tr = (key: string, fallback: string, ...args: string[]): string => `[${key}]${args.reduce((s, v, i) => s.replace(`{${i}}`, v), fallback)}`;
++
++function run(outcome: { ok: boolean; reason?: string }): { hit: boolean; texts: string[] } {
++    const texts: string[] = [];
++    const hit = announceBondSpouseEnrollFailure(outcome, '小芳', tr, (t) => texts.push(t));
++    return { hit, texts };
++}
++
++export function createBondSpouseEnrollHintSuite(): TestSuite {
++    const suite = new TestSuite('BondSpouseEnrollHint (結緣納入家眷失敗提示)');
++
++    suite.test('好感不足、名額已滿：跳出說明（用既有 enrollBlocked 鍵，帶上人名）', () => {
++        for (const reason of ['affinity-low', 'cap-reached']) {
++            const r = run({ ok: false, reason });
++            assert.isTrue(r.hit, reason);
++            assert.equals(1, r.texts.length, reason);
++            assert.isTrue(r.texts[0].startsWith(`[${BOND_SPOUSE_ENROLL_HINT_KEY}]`), reason);
++            assert.isTrue(r.texts[0].includes('小芳'), reason);
++            assert.isTrue(r.texts[0].includes('好感或家族名額未達標'), reason);
++        }
++    });
++
++    suite.test('成功納入：不跳', () => {
++        const r = run({ ok: true });
++        assert.isFalse(r.hit);
++        assert.equals(0, r.texts.length);
++    });
++
++    suite.test('不符資格、重複、無設定：不跳（前面已擋，玩家點不到；跳了會說錯原因）', () => {
++        for (const reason of ['not-eligible', 'duplicate', 'no-config']) {
++            const r = run({ ok: false, reason });
++            assert.isFalse(r.hit, reason);
++            assert.equals(0, r.texts.length, reason);
++        }
++    });
++
++    suite.test('LifeProtoScene 接線：提親送出後呼叫 enrollBondSpouse 並把失敗原因交給 announce', () => {
++        const src = read('assets/scripts/ui/life/cocos/LifeProtoScene.ts');
++        assert.isTrue(src.includes('session.enrollBondSpouse(realId)'));
++        assert.isTrue(src.includes('announceBondSpouseEnrollFailure('));
++    });
++
++    return suite;
++}

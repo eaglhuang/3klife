@@ -1,0 +1,62 @@
+diff --git a/tests/RivalGiftFailureHint.test.ts b/tests/RivalGiftFailureHint.test.ts
+new file mode 100644
+index 000000000..ed697d29a
+--- /dev/null
++++ b/tests/RivalGiftFailureHint.test.ts
+@@ -0,0 +1,56 @@
++/**
++ * RivalGiftFailureHint.test.ts — 外交附拜帖送禮失敗時，原因要說給玩家聽（R46-B）
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import { sendLetterGiftHinted } from '../assets/scripts/ui/scenes/lobby/LobbyRivalModel';
++
++const read = (rel: string): string => fs.readFileSync(path.resolve(__dirname, '..', rel), 'utf8');
++
++type Result = { ok: boolean; message: string };
++const fakeSession = (result: Result) => ({
++    calls: 0,
++    sendRivalGiftWithLetter: async function (_id: string, _w: { gold: number; spend: (n: number) => void }): Promise<Result> {
++        this.calls++;
++        return result;
++    },
++});
++
++export function createRivalGiftFailureHintSuite(): TestSuite {
++    const suite = new TestSuite('RivalGiftFailureHint (外交拜帖送禮失敗提示)');
++    const wallet = { gold: 0, spend: (_n: number) => undefined };
++
++    suite.test('失敗：回 false，並把 GameSession 給的原因交給 announce', async () => {
++        const said: string[] = [];
++        const session = fakeSession({ ok: false, message: '沒有外交拜帖錦囊' });
++        const ok = await sendLetterGiftHinted(session as never, 'WEI', wallet, (m) => said.push(m));
++        assert.equals(false, ok);
++        assert.equals(1, session.calls);
++        assert.equals(JSON.stringify(['沒有外交拜帖錦囊']), JSON.stringify(said));
++    });
++
++    suite.test('倉庫類或本季次數類原因也照樣說出來（不改判定）', async () => {
++        for (const message of ['本季對 魏 已用過 2 次外交拜帖', '黃金不足，送禮需要 1000']) {
++            const said: string[] = [];
++            const ok = await sendLetterGiftHinted(fakeSession({ ok: false, message }) as never, 'WEI', wallet, (m) => said.push(m));
++            assert.equals(false, ok);
++            assert.equals(message, said[0]);
++        }
++    });
++
++    suite.test('成功：回 true，不出提示', async () => {
++        const said: string[] = [];
++        const ok = await sendLetterGiftHinted(fakeSession({ ok: true, message: '向 魏 送禮並附拜帖' }) as never, 'WEI', wallet, (m) => said.push(m));
++        assert.equals(true, ok);
++        assert.equals(0, said.length);
++    });
++
++    suite.test('接線：letterPortOf 走 sendLetterGiftHinted，預設 announce 走 SHOW_TOAST', () => {
++        const src = read('assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts');
++        assert.isTrue(src.includes('return await sendLetterGiftHinted(ctx.session(), nationId'));
++        assert.isTrue(src.includes("services().event.emit('SHOW_TOAST', { message, duration: 3 })"));
++    });
++
++    return suite;
++}

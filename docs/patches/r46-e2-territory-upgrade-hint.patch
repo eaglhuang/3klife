@@ -1,0 +1,54 @@
+diff --git a/assets/scripts/ui/core/GovernorHallController.ts b/assets/scripts/ui/core/GovernorHallController.ts
+index a7582dbfd..fcb415a5c 100644
+--- a/assets/scripts/ui/core/GovernorHallController.ts
++++ b/assets/scripts/ui/core/GovernorHallController.ts
+@@ -41,7 +41,7 @@ export const GOLD_HINT_KEY = 'ui.governor.goldHint';
+ /** 語系表未載入或沒有該 key 時的 zh-TW 預設 */
+ export const GOLD_HINT_FALLBACK = '城庫空空如也？去內政牆接個商業任務，錢就進來啦！';
+ 
+-const UPGRADE_REJECT_TEXT: Record<TerritoryUpgradeRejectReason, string> = {
++export const UPGRADE_REJECT_TEXT: Record<TerritoryUpgradeRejectReason, string> = {
+     'max-level': '已達最高等級',
+     'upgrade-pending': '已有待生效的升級',
+     'insufficient-food': '糧草不足',
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+index 1c7bb730e..490b2c20e 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+@@ -226,7 +226,7 @@ export function governorHostOf(ctx: LobbyRivalContext, openCampaign: () => void)
+     return {
+         state: () => governorStateOf(ctx.session(), ctx.gold(), ctx.lookup),
+         // 黃金由大廳錢包扣，糧草與待生效狀態由 GameSession 處理；成功才存檔
+-        upgrade: () => { territoryUpgradeOf(ctx.session(), (amount) => ctx.spendGold(amount)); },
++        upgrade: () => { territoryUpgradeOf(ctx.session(), (amount) => ctx.spendGold(amount), (message) => { services().event.emit('SHOW_TOAST', { message, duration: 2.5 }); }); },
+         openDomestic: () => ctx.openDomestic(),
+         openCampaign,
+         lookup: ctx.lookup,
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyRivalUpgrade.ts b/assets/scripts/ui/scenes/lobby/LobbyRivalUpgrade.ts
+index d9c3896ab..0ffdf48a7 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyRivalUpgrade.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyRivalUpgrade.ts
+@@ -1,9 +1,19 @@
+ // @spec-source → 太守府新畫面接大廳（PROG-2-12441）
+-/** 太守府升級下單：黃金由呼叫端的錢包扣，成功才存檔（與舊太守府 _onUpgradeTerritory 相同做法）。 */
++/** 太守府升級下單：黃金由呼叫端的錢包扣，成功才存檔（與舊太守府 _onUpgradeTerritory 相同做法）。被拒時把既有拒絕文案交給 onRejected（r46-e2）。 */
+ import type { GameSession } from '../../../core/managers/GameSession';
++import { UPGRADE_REJECT_TEXT } from '../../core/GovernorHallController';
+ 
+-export function territoryUpgradeOf(session: Pick<GameSession, 'orderTerritoryUpgrade' | 'save'>, spendGold: (amount: number) => boolean): boolean {
++export function territoryUpgradeOf(
++    session: Pick<GameSession, 'orderTerritoryUpgrade' | 'save'>,
++    spendGold: (amount: number) => boolean,
++    onRejected?: (message: string) => void,
++): boolean {
+     const plan = session.orderTerritoryUpgrade(spendGold);
+-    if (plan.ok) void session.save().catch(() => undefined);
+-    return plan.ok;
++    if (plan.ok) {
++        void session.save().catch(() => undefined);
++        return true;
++    }
++    const text = plan.reason ? UPGRADE_REJECT_TEXT[plan.reason] : undefined;
++    if (text) onRejected?.(text);
++    return false;
+ }

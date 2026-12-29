@@ -1,0 +1,65 @@
+diff --git a/assets/scripts/core/life/BondSpouseEnrollHint.ts b/assets/scripts/core/life/BondSpouseEnrollHint.ts
+new file mode 100644
+index 000000000..ea5b935dd
+--- /dev/null
++++ b/assets/scripts/core/life/BondSpouseEnrollHint.ts
+@@ -0,0 +1,26 @@
++/**
++ * BondSpouseEnrollHint.ts — 結緣提親「點頭了，但還不能納入家眷」的玩家提示（r46-d）
++ *
++ * 只有玩家點得到的兩種原因才說話：好感不足（affinity-low）、家族名額已滿（cap-reached）。
++ * 其餘（不符資格、重複、無設定）前面已擋住，不跳，免得說錯原因。
++ * 文字沿用既有鍵 ui.bonding.proposal.result.enrollBlocked（四語系已有，內容即「好感或家族名額未達標」）。
++ */
++
++export const BOND_SPOUSE_ENROLL_HINT_KEY = 'ui.bonding.proposal.result.enrollBlocked';
++export const BOND_SPOUSE_ENROLL_HINT_FALLBACK = '{0}點頭了，但目前還不能納入家眷（好感或家族名額未達標）';
++
++const HINTED_REASONS: ReadonlySet<string> = new Set(['affinity-low', 'cap-reached']);
++
++export type BondSpouseEnrollTr = (key: string, fallback: string, ...args: string[]) => string;
++
++/** 納入家眷失敗時，若原因屬玩家可見者，把提示交給 announce；回傳是否已提示 */
++export function announceBondSpouseEnrollFailure(
++    outcome: { ok: boolean; reason?: string },
++    name: string,
++    tr: BondSpouseEnrollTr,
++    announce: (text: string) => void,
++): boolean {
++    if (outcome.ok || !outcome.reason || !HINTED_REASONS.has(outcome.reason)) return false;
++    announce(tr(BOND_SPOUSE_ENROLL_HINT_KEY, BOND_SPOUSE_ENROLL_HINT_FALLBACK, name));
++    return true;
++}
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 1ec5ee93d..59c042c4a 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -51,6 +51,7 @@ import { encounterTimeOfDay } from '../../../core/life/StreetEncounterPlay';
+ import { homeCityId, homeCityName } from '../../../core/world/CityStartOwners';
+ import { sceneArtPath } from '../../../core/life/LifeSceneArt';
+ import { greetMoodKeyOf, greetMoodOf, greetStoryFlagsOf, pickGreetText, usableGreetText } from '../../../core/life/LifeGreetLine';
++import { announceBondSpouseEnrollFailure } from '../../../core/life/BondSpouseEnrollHint';
+ import type { GreetMood } from '../../../core/life/LifeGreetLine';
+ import { PROTAGONIST_PRACTICE_ID } from '../../../core/life/LifeSkills';
+ import { applyStreetEventOutcome } from '../LifeStreetEventApply';
+@@ -3505,7 +3506,10 @@ export class LifeProtoScene extends Component {
+                     sent = true;
+                     const res = BondingSuccessService.attemptBondingProposal(state, { ...when, compatibilityK: 0, matchmakerBonus: bonus, rollPercent: Math.floor(Math.random() * 100) });
+                     runtime.commitProposal(realId, res.nextState);
+-                    const joined = res.success && session.enrollBondSpouse(realId).ok;
++                    const enroll = res.success ? session.enrollBondSpouse(realId) : null;
++                    const joined = enroll?.ok === true;
++                    const enrollNotes: string[] = [];
++                    if (enroll) announceBondSpouseEnrollFailure(enroll, name, (k, f, ...a) => this.tr(k, f, ...a), (t) => enrollNotes.push(t));
+                     if (!res.success && !res.isMatchmakerFallback) session.giftFemale(realId, bondingConfig.rejectFavorDelta);
+                     if (joined && session.hasSaveService) void session.save().catch(() => undefined);
+                     const weddingLines = banquetLines((k: string): string | undefined => this.tr(k, '') || undefined);
+@@ -3534,7 +3538,7 @@ export class LifeProtoScene extends Component {
+                         line: res.success
+                             ? this.tr('life.marriage.no_room', '家裡現在住不下，改天再說吧。')
+                             : this.tr('life.marriage.declined', '我還想再看看。下次可別又空著手來！'),
+-                        notes: res.success || res.isMatchmakerFallback ? [] : [this.tr('life.marriage.lost', '交情少了 {0}', String(-bondingConfig.rejectFavorDelta))],
++                        notes: [...(res.success || res.isMatchmakerFallback ? [] : [this.tr('life.marriage.lost', '交情少了 {0}', String(-bondingConfig.rejectFavorDelta))]), ...enrollNotes],
+                         primary: { title: this.tr('life.marriage.ok', '知道了'), onTap: close },
+                     });
+                     if (joined && LIFE_NEW_WEDDING_GUEST) this.openWeddingGuest(name, weddingLines.blessing, showResult);

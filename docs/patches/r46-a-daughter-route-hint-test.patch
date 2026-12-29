@@ -1,0 +1,78 @@
+diff --git a/tests/DaughterRouteFailureHint.test.ts b/tests/DaughterRouteFailureHint.test.ts
+new file mode 100644
+index 000000000..704908ba0
+--- /dev/null
++++ b/tests/DaughterRouteFailureHint.test.ts
+@@ -0,0 +1,72 @@
++/**
++ * DaughterRouteFailureHint.test.ts — 女兒擇路失敗時，彈窗要有一句原因（r46-a）
++ *
++ * 鎖住：NOT_OF_AGE／ALREADY_ROUTED 會在 drNotice 顯示原因；NOT_FOUND 不跳（正常不可能發生）；
++ * 成功仍顯示擇定文字；文案鍵與申請檔一致。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { assert, TestSuite } from './TestRunner';
++import { DaughterRoutePopupController, DAUGHTER_ROUTE_HINT } from '../assets/scripts/ui/core/DaughterRoutePopupController';
++
++const REQUEST_FILE = path.join(__dirname, '..', 'i18n-requests', 'PROG-r46-daughter-route.json');
++
++type Reason = 'NOT_OF_AGE' | 'ALREADY_ROUTED' | 'NOT_FOUND';
++
++function controllerWith(reason: Reason | null): DaughterRoutePopupController {
++    const session = {
++        daughtersAwaitingChoice: [{ id: 'd1', name: '阿青' }],
++        assignDaughterRouteFor: async () => (reason === null ? { ok: true } : { ok: false, reason }),
++    };
++    return new DaughterRoutePopupController({ session: session as never });
++}
++
++export function createDaughterRouteFailureHintSuite(): TestSuite {
++    const suite = new TestSuite('DaughterRouteFailureHint (擇路失敗要有提示 r46-a)');
++
++    suite.test('NOT_OF_AGE：回傳 false，drNotice 顯示未到年齡原因', async () => {
++        const c = controllerWith('NOT_OF_AGE');
++        assert.equals(false, await c.choose('frontline'));
++        assert.equals(DAUGHTER_ROUTE_HINT.NOT_OF_AGE.text, c.getView().texts.drNotice);
++    });
++
++    suite.test('ALREADY_ROUTED：回傳 false，drNotice 顯示已擇路原因', async () => {
++        const c = controllerWith('ALREADY_ROUTED');
++        assert.equals(false, await c.choose('palace'));
++        assert.equals(DAUGHTER_ROUTE_HINT.ALREADY_ROUTED.text, c.getView().texts.drNotice);
++    });
++
++    suite.test('NOT_FOUND：回傳 false，且不跳提示（正常流程不會出現）', async () => {
++        const c = controllerWith('NOT_FOUND');
++        assert.equals(false, await c.choose('instructor'));
++        assert.equals('', c.getView().texts.drNotice);
++    });
++
++    suite.test('成功：仍顯示擇定文字，不顯示失敗原因', async () => {
++        const c = controllerWith(null);
++        assert.isTrue(await c.choose('frontline'));
++        const notice = c.getView().texts.drNotice;
++        assert.isTrue(notice.includes('擇定前路'), '成功要顯示擇定文字');
++    });
++
++    suite.test('提示文案不用「失敗」兩字，鍵帶 _r46 後綴', () => {
++        for (const hint of [DAUGHTER_ROUTE_HINT.NOT_OF_AGE, DAUGHTER_ROUTE_HINT.ALREADY_ROUTED]) {
++            assert.isTrue(hint.key.endsWith('_r46'), `鍵要帶 _r46：${hint.key}`);
++            assert.equals(false, hint.text.includes("失敗"), '文案不可寫「失敗」');
++        }
++    });
++
++    suite.test('i18n 申請檔：兩個鍵存在，zhTW 與常數原文完全相同', () => {
++        assert.isTrue(fs.existsSync(REQUEST_FILE), '申請檔須存在：i18n-requests/PROG-r46-daughter-route.json');
++        const doc = JSON.parse(fs.readFileSync(REQUEST_FILE, 'utf8'));
++        const reqs = doc.requests as Array<{ key: string; zhTW: string; maxWidth: number }>;
++        for (const hint of [DAUGHTER_ROUTE_HINT.NOT_OF_AGE, DAUGHTER_ROUTE_HINT.ALREADY_ROUTED]) {
++            const req = reqs.find((r) => r.key === hint.key);
++            assert.isTrue(req !== undefined, `申請檔缺少鍵：${hint.key}`);
++            assert.equals(hint.text, req!.zhTW);
++            assert.isTrue(req!.maxWidth >= hint.text.length, 'maxWidth 須容得下原文');
++        }
++    });
++
++    return suite;
++}

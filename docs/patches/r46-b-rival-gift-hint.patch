@@ -1,0 +1,32 @@
+diff --git a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+index 1c7bb730e..04e388dc4 100644
+--- a/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
++++ b/assets/scripts/ui/scenes/lobby/LobbyRivalModel.ts
+@@ -128,6 +128,18 @@ export function diplomacyHostOf(ctx: LobbyRivalContext, openCampaign: (nationId:
+     };
+ }
+ 
++/** 附拜帖送禮：送不成就把 GameSession 給的原因說給玩家（只加提示；判定與存檔照舊） */
++export async function sendLetterGiftHinted(
++    session: Pick<GameSession, 'sendRivalGiftWithLetter'>,
++    nationId: string,
++    wallet: { gold: number; spend: (n: number) => void },
++    announce: (message: string) => void = (message) => services().event.emit('SHOW_TOAST', { message, duration: 3 }),
++): Promise<boolean> {
++    const result = await session.sendRivalGiftWithLetter(nationId, wallet);
++    if (!result.ok) announce(result.message);
++    return result.ok;
++}
++
+ function letterPortOf(ctx: LobbyRivalContext): NonNullable<DiplomacyDeps['letter']> {
+     let sending = false;
+     return {
+@@ -136,7 +148,7 @@ function letterPortOf(ctx: LobbyRivalContext): NonNullable<DiplomacyDeps['letter
+             if (sending) return false;
+             sending = true;
+             try {
+-                return (await ctx.session().sendRivalGiftWithLetter(nationId, { gold: ctx.gold(), spend: (n) => { ctx.spendGold(n); } })).ok;
++                return await sendLetterGiftHinted(ctx.session(), nationId, { gold: ctx.gold(), spend: (n) => { ctx.spendGold(n); } });
+             } finally {
+                 sending = false;
+             }

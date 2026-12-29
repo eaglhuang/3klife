@@ -1,0 +1,54 @@
+diff --git a/assets/scripts/ui/core/DaughterRoutePopupController.ts b/assets/scripts/ui/core/DaughterRoutePopupController.ts
+index 18de8ad97..a94771016 100644
+--- a/assets/scripts/ui/core/DaughterRoutePopupController.ts
++++ b/assets/scripts/ui/core/DaughterRoutePopupController.ts
+@@ -18,7 +18,7 @@ export interface DaughterRoutePopupView {
+ export interface DaughterRoutePopupDeps {
+     session: {
+         readonly daughtersAwaitingChoice: ReadonlyArray<{ id: string; name: string }>;
+-        assignDaughterRouteFor(daughterId: string, route: DaughterRoute): Promise<{ ok: boolean }>;
++        assignDaughterRouteFor(daughterId: string, route: DaughterRoute): Promise<{ ok: boolean; reason?: string }>;
+     };
+ }
+ 
+@@ -28,6 +28,18 @@ const ROUTE_TEXT: Readonly<Record<DaughterRoute, string>> = {
+     instructor: '教官儲備',
+ };
+ 
++/** 擇路被擋時的原因文案（r46-a）；鍵見 i18n-requests/PROG-r46-daughter-route.json。NOT_FOUND 正常流程不會出現，不跳提示。 */
++export const DAUGHTER_ROUTE_HINT = {
++    NOT_OF_AGE: { key: 'ui.daughter_route.not_of_age_r46', text: '女兒尚未到及笄之年（14 歲），還不能擇路。' },
++    ALREADY_ROUTED: { key: 'ui.daughter_route.already_routed_r46', text: '這位女兒已擇定前路，不能再改。' },
++} as const;
++
++function routeRefusalHint(reason: string | undefined): string {
++    if (reason === 'NOT_OF_AGE') return DAUGHTER_ROUTE_HINT.NOT_OF_AGE.text;
++    if (reason === 'ALREADY_ROUTED') return DAUGHTER_ROUTE_HINT.ALREADY_ROUTED.text;
++    return '';
++}
++
+ export class DaughterRoutePopupController {
+     private _targetId: string | null = null;
+     private _notice = '';
+@@ -54,7 +66,7 @@ export class DaughterRoutePopupController {
+         const current = this._resolve();
+         if (!current) return false;
+         const result = await this._deps.session.assignDaughterRouteFor(current.id, route);
+-        if (result.ok) this._notice = `${current.name} 擇定前路：${ROUTE_TEXT[route]}。`;
++        this._notice = result.ok ? `${current.name} 擇定前路：${ROUTE_TEXT[route]}。` : routeRefusalHint(result.reason);
+         return result.ok;
+     }
+ 
+diff --git a/i18n-requests/PROG-r46-daughter-route.json b/i18n-requests/PROG-r46-daughter-route.json
+new file mode 100644
+index 000000000..d5f48ceb7
+--- /dev/null
++++ b/i18n-requests/PROG-r46-daughter-route.json
+@@ -0,0 +1,7 @@
++{
++  "task": "PROG-r46-daughter-route",
++  "requests": [
++    { "key": "ui.daughter_route.not_of_age_r46", "zhTW": "女兒尚未到及笄之年（14 歲），還不能擇路。", "screen": "daughter-route", "maxWidth": 30, "note": "女兒及笄彈窗：選路線被擋（未滿 14 歲）時顯示原因；原本只回傳 false、畫面無提示。目前彈窗列表只含已滿 14 歲者，屬防禦性提示。" },
++    { "key": "ui.daughter_route.already_routed_r46", "zhTW": "這位女兒已擇定前路，不能再改。", "screen": "daughter-route", "maxWidth": 30, "note": "女兒及笄彈窗：選路線被擋（已擇路）時顯示原因；原本只回傳 false、畫面無提示。目前彈窗列表只含未擇路者，屬防禦性提示。" }
++  ]
++}

@@ -1,0 +1,35 @@
+diff --git a/assets/scripts/ui/core/LineageMilestonePopupController.ts b/assets/scripts/ui/core/LineageMilestonePopupController.ts
+index 7a1f91de7..75ddaa06a 100644
+--- a/assets/scripts/ui/core/LineageMilestonePopupController.ts
++++ b/assets/scripts/ui/core/LineageMilestonePopupController.ts
+@@ -22,6 +22,10 @@ export const GRASP_BUTTONS: Readonly<Record<GraspItemId, { buttonId: string; lab
+ 
+ export type PendingLineageMilestone = LineageMilestone & { generalName: string };
+ 
++/** 抓周沒定下（chooseGrasp ok:false）時的提示；沒有現成鍵，見 i18n-requests/PROG-r46-grasp.json */
++export const GRASP_NOT_SETTLED_KEY = 'ui.lineage.grasp.not_settled_r46';
++export const GRASP_NOT_SETTLED_ZH = '抓周暫時沒能定下，畫面已更新為目前的進度，請再看一次。';
++
+ type TranslateOr = (key: string, zhTW: string) => string;
+ 
+ export function lineageMilestoneView(milestone: PendingLineageMilestone, translate: TranslateOr = (_key, zhTW) => zhTW): LineageMilestoneView {
+@@ -88,6 +92,7 @@ export class LineageMilestonePopupController<H extends MentorHoldingsHostLike> {
+         await this._run(async () => {
+             const result = await this._deps.chooseGrasp(itemId);
+             if (result.ok) this._deps.toast(result.line);
++            else this._deps.toast((this._deps.translate ?? ((_key, zhTW) => zhTW))(GRASP_NOT_SETTLED_KEY, GRASP_NOT_SETTLED_ZH));
+         });
+     }
+ 
+diff --git a/i18n-requests/PROG-r46-grasp.json b/i18n-requests/PROG-r46-grasp.json
+new file mode 100644
+index 000000000..e54243725
+--- /dev/null
++++ b/i18n-requests/PROG-r46-grasp.json
+@@ -0,0 +1,6 @@
++{
++  "task": "PROG-r46-grasp",
++  "requests": [
++    { "key": "ui.lineage.grasp.not_settled_r46", "zhTW": "抓周暫時沒能定下，畫面已更新為目前的進度，請再看一次。", "screen": "lineage-milestone", "maxWidth": 400, "note": "抓周三選一沒定下時（例如畫面停在舊的一位、或這位已抓過）彈的一句 toast；原因是畫面與存檔進度不同步，不寫「失敗」" }
++  ]
++}

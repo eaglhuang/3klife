@@ -1,0 +1,68 @@
+diff --git a/tests/LineageGraspFailureHint.test.ts b/tests/LineageGraspFailureHint.test.ts
+new file mode 100644
+index 000000000..7da499a20
+--- /dev/null
++++ b/tests/LineageGraspFailureHint.test.ts
+@@ -0,0 +1,62 @@
++// @spec-source → 子嗣五歲抓周揭曉與及冠入學直通學府代際傳承規格書.md (doc_spec_1172) §三-1；PROG-2-2204（LOOP-04）；r46-e1
++/**
++ * LineageGraspFailureHint.test.ts — 抓周三選一若沒定下（chooseGrasp 回 ok:false），彈窗要給一句提示，不可靜默。
++ *
++ * Unity 對照：EditMode Test，只驗控制器與 toast 接線，不開 Scene。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { LineageMilestonePopupController } from '../assets/scripts/ui/core/LineageMilestonePopupController';
++
++const HINT_KEY = 'ui.lineage.grasp.not_settled_r46';
++
++function setup(chooseGrasp: () => Promise<{ ok: true; line: string } | { ok: false; reason: 'none' }>) {
++    const host = { node: { active: false }, binder: null };
++    const queue = [{ kind: 'grasp' as const, generalId: 'a', season: 1, generalName: '甲' }];
++    const toasts: string[] = [];
++    const keys: string[] = [];
++    const popup = new LineageMilestonePopupController({
++        mountHost: async () => host as never,
++        apply: () => undefined,
++        next: () => queue[0] ?? null,
++        chooseGrasp,
++        dismissComingOfAge: async () => null,
++        openAcademy: () => undefined,
++        translate: (key, zhTW) => { keys.push(key); return zhTW; },
++        toast: (message) => { toasts.push(message); },
++    });
++    return { popup, host, toasts, keys };
++}
++
++export function createLineageGraspFailureHintSuite(): TestSuite {
++    const suite = new TestSuite('LineageGraspFailureHint');
++
++    suite.test('抓周沒定下（ok:false）時彈窗要 toast 一句提示，不靜默，且仍停在抓周窗', async () => {
++        const { popup, host, toasts, keys } = setup(async () => ({ ok: false, reason: 'none' }));
++        await popup.mount();
++        assert.isTrue(popup.tryOpen());
++        await popup.grasp('WOODEN_SWORD');
++        assert.equals(1, toasts.length, '失敗時要有 toast');
++        assert.isTrue(keys.includes(HINT_KEY), '提示要走 i18n 鍵');
++        assert.isTrue(host.node.active, '仍停在抓周窗');
++    });
++
++    suite.test('提示文字不寫「失敗」，且非空', async () => {
++        const { popup, toasts } = setup(async () => ({ ok: false, reason: 'none' }));
++        await popup.mount();
++        assert.isTrue(popup.tryOpen());
++        await popup.grasp('BAMBOO_SLIP');
++        assert.isTrue(toasts.length === 1 && toasts[0].length > 0, '提示非空');
++        assert.isFalse(toasts[0].includes('失敗'), '不寫失敗');
++    });
++
++    suite.test('抓周成功仍只 toast 結果行，不多跳提示', async () => {
++        const { popup, toasts, keys } = setup(async () => ({ ok: true, line: '甲抓了木劍' }));
++        await popup.mount();
++        assert.isTrue(popup.tryOpen());
++        await popup.grasp('WOODEN_SWORD');
++        assert.equals('甲抓了木劍', toasts.join('|'));
++        assert.isFalse(keys.includes(HINT_KEY), '成功時不用提示鍵');
++    });
++
++    return suite;
++}

@@ -1,0 +1,71 @@
+diff --git a/tests/TerritoryUpgradeFailureHint.test.ts b/tests/TerritoryUpgradeFailureHint.test.ts
+new file mode 100644
+index 000000000..de6622e29
+--- /dev/null
++++ b/tests/TerritoryUpgradeFailureHint.test.ts
+@@ -0,0 +1,65 @@
++// @spec-source → 領地治理系統.md；太守府升級（GOV-08，PROG-2-12441）；r46-e2
++/**
++ * TerritoryUpgradeFailureHint.test.ts — 太守府升級下單被拒（ok:false）時，大廳要給一句提示，不靜默。
++ *
++ * Unity 對照：EditMode Test，只驗包裝函式的回呼，不開 Scene。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { territoryUpgradeOf } from '../assets/scripts/ui/scenes/lobby/LobbyRivalUpgrade';
++
++type Reject = 'insufficient-gold' | 'insufficient-food' | 'max-level' | 'upgrade-pending';
++
++function fakeSession(result: { ok: true } | { ok: false; reason?: Reject }, spend: (n: number) => boolean = () => true) {
++    let saved = 0;
++    const session = {
++        orderTerritoryUpgrade: (spendGold: (n: number) => boolean) => {
++            if (result.ok) { spendGold(1); return { ok: true, targetLevel: 2, cost: { gold: 1, food: 1 } }; }
++            return { ok: false, reason: result.reason, targetLevel: 2, cost: { gold: 1, food: 1 } };
++        },
++        save: () => { saved++; return Promise.resolve(); },
++    };
++    return { session, savedOf: () => saved, spend };
++}
++
++export function createTerritoryUpgradeFailureHintSuite(): TestSuite {
++    const suite = new TestSuite('TerritoryUpgradeFailureHint');
++
++    suite.test('錢不夠（spendGold false）時回 false 並給一句提示，不靜默', () => {
++        const { session, savedOf } = fakeSession({ ok: false, reason: 'insufficient-gold' });
++        const toasts: string[] = [];
++        assert.isFalse(territoryUpgradeOf(session as never, () => false, (m) => toasts.push(m)));
++        assert.equals('黃金不足', toasts.join('|'), '提示文字沿用太守府既有的拒絕文案');
++        assert.equals(0, savedOf(), '沒下單不存檔');
++    });
++
++    suite.test('糧草不足、已達最高、已有待生效：各給對應提示', () => {
++        const cases: Array<[Reject, string]> = [
++            ['insufficient-food', '糧草不足'],
++            ['max-level', '已達最高等級'],
++            ['upgrade-pending', '已有待生效的升級'],
++        ];
++        for (const [reason, text] of cases) {
++            const { session } = fakeSession({ ok: false, reason });
++            const toasts: string[] = [];
++            assert.isFalse(territoryUpgradeOf(session as never, () => true, (m) => toasts.push(m)));
++            assert.equals(text, toasts.join('|'), reason);
++        }
++    });
++
++    suite.test('下單成功：回 true、存檔、不跳提示', () => {
++        const { session, savedOf } = fakeSession({ ok: true });
++        const toasts: string[] = [];
++        assert.isTrue(territoryUpgradeOf(session as never, () => true, (m) => toasts.push(m)));
++        assert.equals(1, savedOf());
++        assert.equals(0, toasts.length);
++    });
++
++    suite.test('沒有 reason 的拒絕（舊呼叫端）不丟錯、不跳提示', () => {
++        const { session } = fakeSession({ ok: false });
++        const toasts: string[] = [];
++        assert.isFalse(territoryUpgradeOf(session as never, () => true, (m) => toasts.push(m)));
++        assert.equals(0, toasts.length);
++    });
++
++    return suite;
++}
