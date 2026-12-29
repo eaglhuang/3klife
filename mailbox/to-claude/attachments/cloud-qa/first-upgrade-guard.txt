@@ -1,0 +1,45 @@
+diff --git a/tests/CityUpgradeCard.test.ts b/tests/CityUpgradeCard.test.ts
+index 687653736a..a126cc2898 100644
+--- a/tests/CityUpgradeCard.test.ts
++++ b/tests/CityUpgradeCard.test.ts
+@@ -3,7 +3,6 @@
+  * 只有小卡畫面（EventModalView.show）與確認框的按鍵用替身。
+  */
+ import { services } from '../assets/scripts/core/managers/ServiceLoader';
+-import { CITY_DEV_TUNING } from '../assets/scripts/core/systems/CityDevelopment';
+ import { setPreviewUrlSwitches } from '../assets/scripts/core/systems/PreviewUrl';
+ import { LobbyWindowQueue } from '../assets/scripts/core/systems/LobbyWindowQueue';
+ import { homeCityId } from '../assets/scripts/core/world/CityStartOwners';
+@@ -24,8 +23,6 @@ async function scenario(search: string, run: (ctx: any) => Promise<void>): Promi
+     const view = require('../assets/scripts/ui/components/EventModalView').EventModalView.prototype;
+     const page = require('../assets/scripts/ui/city-tribute/CityTributePage');
+     const original = { show: view.show, dismiss: view.dismiss, active: Object.getOwnPropertyDescriptor(view, 'active')!, confirm: page.askCityUpgradeConfirm };
+-    const tuning = CITY_DEV_TUNING as unknown as { playerSeasonExp: number };
+-    const exp = tuning.playerSeasonExp;
+     const cards: Shown[] = [];
+     const confirms: string[] = [];
+     const director = require('cc').director;
+@@ -40,7 +37,6 @@ async function scenario(search: string, run: (ctx: any) => Promise<void>): Promi
+     page.askCityUpgradeConfirm = async (_p: unknown, v: { cityId: string }) => { confirms.push(v.cityId); return true; };
+     try {
+         await withFirstYear(true, async () => {
+-            tuning.playerSeasonExp = 10;
+             const session = await newGame();
+             await nextSeason(session);
+             await nextSeason(session);
+@@ -63,7 +59,6 @@ async function scenario(search: string, run: (ctx: any) => Promise<void>): Promi
+             await run({ session, cards, confirms, open, lobby, home: homeCityId(session.playerHallMapSeat) });
+         });
+     } finally {
+-        tuning.playerSeasonExp = exp;
+         director.on = hooks.on; director.off = hooks.off;
+         view.show = original.show; view.dismiss = original.dismiss;
+         Object.defineProperty(view, 'active', original.active);
+@@ -78,6 +73,7 @@ const scaleOf = (s: any, id: string): string => s.cityExpView(id).currentTier.id
+ export function createCityUpgradeCardSuite(): TestSuite {
+     const suite = new TestSuite('CityUpgradeCard (大廳可以升級小卡)');
+ 
++    // 首升門檻與每季固定經驗（city-exp.provisional.json）綁在一起：什麼都不練的新玩家也要升得了，任一個改壞這條就紅
+     suite.test('第一年秋天第一戰後回大廳有卡；按升級、確認後真的升小城', () => scenario('?cityTribute=1', async ({ session, cards, confirms, lobby, home }) => {
+         lobby()._offerCityUpgrade();
+         await settle();
