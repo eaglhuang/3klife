@@ -8,7 +8,7 @@
   "save.restart.fail.NO_SAVE": "There is no progress yet, so there is nothing to restart.",
   "save.restart.fail.BACKUP_FAILED": "Backup failed (storage may be full). Your current progress was not touched. Free up space, or keep a copy with \"Export Save\", then try again.",
   "save.restart.fail.CLEAR_FAILED": "The backup is done, but clearing old progress went wrong. Please close the game, reopen it and try again.",
-  "save.restore.btn": "Restore old run",
+  "save.restore.btn": "Restore run",
   "save.restore.confirm.title": "Restore old run?",
   "save.restore.confirm.body": "This swaps your current game (Year {0}, Season {1}, {2} generals) with the backed-up one (Year {3}, Season {4}, {5} generals, backed up {6}).\nYour current game goes into the backup slot instead, so the two trade places and nothing is lost.",
   "save.restore.confirm.body_nocur": "There is no current progress, so the backed-up game (Year {3}, Season {4}, {5} generals, backed up {6}) will be loaded directly.",

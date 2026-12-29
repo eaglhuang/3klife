@@ -19,7 +19,7 @@
   "ui.gacha.ten.reroll_new": "{0} new generals",
   "ui.gacha.ten.reroll_yes": "Reroll",
   "ui.gacha.ten.reroll_foot": "Free, unlimited rerolls",
-  "ui.gacha.ten.leave_title": "Keep and Leave?",
+  "ui.gacha.ten.leave_title": "Keep & Leave?",
   "ui.gacha.ten.leave_message": "You'll keep all {0}",
   "ui.gacha.ten.leave_warning": "Leaving ends rerolls",
   "ui.gacha.ten.leave_stay": "Stay here",

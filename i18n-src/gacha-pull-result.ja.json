@@ -19,7 +19,7 @@
   "ui.gacha.ten.reroll_new": "新しい{0}人に交代",
   "ui.gacha.ten.reroll_yes": "引き直す",
   "ui.gacha.ten.reroll_foot": "引き直しは無料・無制限",
-  "ui.gacha.ten.leave_title": "受け取って戻る？",
+  "ui.gacha.ten.leave_title": "受取って戻る？",
   "ui.gacha.ten.leave_message": "この{0}人を全員受け取る",
   "ui.gacha.ten.leave_warning": "戻ると引き直せません",
   "ui.gacha.ten.leave_stay": "ここに残る",

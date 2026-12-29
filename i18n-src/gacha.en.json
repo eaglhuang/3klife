@@ -7,7 +7,7 @@
   "gacha.support.rates.exchange": "Every 200 pulls: pick 1 SSR, repeatable. Page not open yet",
   "gacha.support.rates.oldpulls.title": "Past pulls",
   "gacha.support.rates.oldpulls": "Only early logged pulls count, not later pre-update ones",
-  "ui.support_exchange.title": "Instructor Trade",
+  "ui.support_exchange.title": "Trade",
   "ui.support_exchange.total": "{0} pulls total",
   "ui.support_exchange.cost": "{0} pulls",
   "ui.support_exchange.need": "{0} more pulls",

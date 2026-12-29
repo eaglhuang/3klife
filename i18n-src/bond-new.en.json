@@ -1,11 +1,11 @@
 {
   "ui.bondpair.close": "Close",
-  "ui.bondpair.title": "Match Setup",
+  "ui.bondpair.title": "Matching",
   "ui.bondpair.tabDetail": "Detail",
   "ui.bondpair.tabAncestors": "Ancestors",
   "ui.bondpair.tabPotential": "Potential",
   "ui.bondpair.confirm": "Confirm Bond",
-  "ui.bondpair.confirmTitle": "Confirm Bond",
+  "ui.bondpair.confirmTitle": "Bond",
   "ui.bondpair.confirmNo": "Rethink",
   "ui.bondpair.confirmYes": "Confirm Bond",
   "ui.bondpair.oracle": "Sage Oracle",

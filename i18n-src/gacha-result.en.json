@@ -2,7 +2,7 @@
   "ui.gacha.dup.auto_star_up": "{0} duplicate, up from {1} to {2} stars",
   "ui.gacha.dup.auto_card": "{0} duplicate, same-name cards {1}/{2}, star up when full",
   "ui.gacha.dup.auto_rebirth": "{0} duplicate, already 5 stars, goes to Rebirth instead",
-  "ui.gacha.result.title": "Recruit Results",
+  "ui.gacha.result.title": "Recruits",
   "ui.gacha.result.count_new": "{0} new generals",
   "ui.gacha.result.count_dup": "{0} duplicates",
   "ui.gacha.result.badge_new": "New",

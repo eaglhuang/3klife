@@ -1,11 +1,11 @@
 {
   "ui.bondpair.close": "閉じる",
-  "ui.bondpair.title": "縁組設定",
+  "ui.bondpair.title": "縁組の設定",
   "ui.bondpair.tabDetail": "詳細",
   "ui.bondpair.tabAncestors": "祖先を見る",
   "ui.bondpair.tabPotential": "素質を見る",
   "ui.bondpair.confirm": "縁組を確定",
-  "ui.bondpair.confirmTitle": "縁組の確認",
+  "ui.bondpair.confirmTitle": "縁組確定",
   "ui.bondpair.confirmNo": "考え直す",
   "ui.bondpair.confirmYes": "縁組を確定",
   "ui.bondpair.oracle": "有識者の占い",

@@ -1,9 +1,9 @@
 {
-  "TEABREW.title": "Tea Brewing",
+  "TEABREW.title": "Tea",
   "TEABREW.leaf.green.name": "Green Tea",
   "TEABREW.leaf.oolong.name": "Oolong Tea",
   "TEABREW.leaf.black.name": "Black Tea",
-  "TEABREW.step.leaf.title": "Pick the Leaves",
+  "TEABREW.step.leaf.title": "Pick Leaves",
   "TEABREW.step.leaf.hint": "Pick one kind of tea leaf",
   "TEABREW.step.water.title": "Water Temp",
   "TEABREW.step.water.hint": "Stop in the bright zone so the water matches the leaves",

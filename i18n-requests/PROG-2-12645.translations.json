@@ -3,7 +3,7 @@
   "note": "Translator-ready zh-CN/en/ja texts for PROG-2-12645.json. zhTW stays in the request file.",
   "translations": {
     "en": {
-      "instructor.album.title": "Mentor Album",
+      "instructor.album.title": "Instructors",
       "instructor.album.sub": "Tap for details",
       "instructor.album.progress": "{0} / {1}",
       "instructor.album.shards": "Shards",

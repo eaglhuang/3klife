@@ -7,7 +7,7 @@
   "world.map.card.back": "戻る",
   "world.map.card.history": "領有と国境の記録",
   "world.map.card.older": "以前の{n}件は省略",
-  "world.map.card.ev.title": "直近3季の出来事",
+  "world.map.card.ev.title": "3季の出来事",
   "world.map.card.ev.player": "君",
   "world.map.card.ev.captured": "{1}が{2}から奪取",
   "world.map.card.ev.defection": "{1}に寝返り（元{2}）",

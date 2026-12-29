@@ -2,7 +2,7 @@
   "ui.bag.title": "Bag",
   "ui.bag.sub": "{0} item types",
   "ui.bag.wishReady": "Wishes: {0} ready to claim",
-  "ui.bag.tab.consumable": "Consumables",
+  "ui.bag.tab.consumable": "Items",
   "ui.bag.tab.material": "Materials",
   "ui.bag.tab.special": "Special",
   "ui.bag.tab.currency": "Currency",
