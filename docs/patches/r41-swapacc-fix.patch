@@ -1,0 +1,62 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index fb7a3f8464..d37a242a84 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -14855,6 +14855,10 @@ export class GameSession implements AcademyRecordPort {
+      * 舊檔缺 npcPlayerId 時會寫回一次存檔。
+      */
+     public async applySnapshot(snapshot: PlayerSaveSnapshot): Promise<void> {
++        // 記憶體裡的進度是哪一局：同一局才沿用本次遊玩已達成的一次性旗標，換了別局就以讀入的存檔為準
++        const prevNpcPlayerId = this._npcPlayerId;
++        const incomingNpcPlayerId = normalizeNpcPlayerId(snapshot.npcPlayerId);
++        const sameGame = incomingNpcPlayerId !== null && incomingNpcPlayerId === prevNpcPlayerId;
+         // 套用到一半丟錯就一直維持「不可落盤」，下次讀檔成功才解除
+         this._applying += 1;
+         // 換了一份進度：上一份還沒結束的戰鬥結算不再壓存檔
+@@ -15014,14 +15018,14 @@ export class GameSession implements AcademyRecordPort {
+         this._autoNurtureTickets = normalizeAutoNurtureTickets(snapshot.resources?.autoNurtureTickets);
+         this._mainlineNurtureClearedOnce = normalizeFlag(snapshot.resources?.mainlineNurtureClearedOnce);
+         // 舊檔沒有旗標：已有通關紀錄視為打過首戰，否則 false
+-        // 本次遊玩已打贏首戰就不可被較舊的存檔洗回 false：戰後存檔還在寫、玩家就回大廳時，大廳讀到的是戰前舊檔，
+-        // 會讓「出去逛逛」打贏後仍上鎖（PROG-2-11004）。新局由 startNewGame 重置，不受此影響。
+-        this._firstBattleCleared = this._firstBattleCleared
++        // 同一局內已打贏首戰就不可被較舊的存檔洗回 false：戰後存檔還在寫、玩家就回大廳時，大廳讀到的是戰前舊檔，
++        // 會讓「出去逛逛」打贏後仍上鎖（PROG-2-11004）。換了別局（npcPlayerId 不同）則不沿用，以讀入的存檔為準。新局由 startNewGame 重置。
++        this._firstBattleCleared = (sameGame && this._firstBattleCleared)
+             || normalizeFlag(snapshot.resources?.firstBattleCleared) || this._clearedStageIds.length > 0;
+         this._openingRedFaceShown = normalizeFlag(snapshot.resources?.openingRedFaceShown)
+             || (snapshot.resources?.firstBattleCleared === undefined && this._clearedStageIds.length > 0);
+         this._mentorGuideDone = normalizeFlag(snapshot.resources?.mentorGuideDone);
+-        this._firstBattleTicketGranted = this._firstBattleTicketGranted || normalizeFlag(snapshot.resources?.firstBattleTicketGranted);
++        this._firstBattleTicketGranted = (sameGame && this._firstBattleTicketGranted) || normalizeFlag(snapshot.resources?.firstBattleTicketGranted);
+         this._yearEndDefenseYear = normalizeYearEndDefenseYear(snapshot.resources?.yearEndDefenseYear);
+         this._yearEndDefenseResult = normalizeYearEndDefenseResult(snapshot.resources?.yearEndDefenseResult);
+         this._mentorUnlockPromptShown = normalizeFlag(snapshot.resources?.mentorUnlockPromptShown);
+diff --git a/tests/StreetUnlockAfterFirstBattle.test.ts b/tests/StreetUnlockAfterFirstBattle.test.ts
+index 339782c3f6..95670a2c6b 100644
+--- a/tests/StreetUnlockAfterFirstBattle.test.ts
++++ b/tests/StreetUnlockAfterFirstBattle.test.ts
+@@ -72,6 +72,23 @@ export function createStreetUnlockAfterFirstBattleSuite(): TestSuite {
+         assert.isFalse(session.firstBattleCleared);
+     });
+ 
++    suite.test('讀進另一局的存檔：首戰旗標與首戰門票不可沿用上一局的記憶（缺欄或 false 都不沿用）', async () => {
++        const session = await freshSession(new MemoryStorageAdapter());
++        const other = new GameSession(3);
++        other.setRosterStore(new InMemoryRosterStore([]));
++        other.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++        other.setRandomSource(() => 0.99);
++        await other.startNewGameWithStarters(2, generals);
++        const otherSave = JSON.parse(JSON.stringify(other.createSnapshot()));
++        await session.recordBattle(['zhang-fei'], 'player-win');
++        (session as unknown as { _firstBattleTicketGranted: boolean })._firstBattleTicketGranted = true;
++        assert.isTrue(session.firstBattleCleared);
++        await session.applySnapshot(otherSave);
++        assert.isFalse(session.firstBattleCleared, '另一局沒打過首戰，旗標不可被上一局洗成 true');
++        assert.isFalse(session.firstBattleTicketGranted, '另一局沒領過首戰門票，不可沿用上一局的記憶');
++        assert.isFalse(entryOf(session).open);
++    });
++
+     suite.test('鎖定提示分「未打首戰」與「季數未到」', () => {
+         const first = streetEntryState({ firstBattleDone: false, seasonIndex: 1 });
+         assert.isFalse(first.open);
