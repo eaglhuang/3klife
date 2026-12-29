@@ -1,23 +1,155 @@
-# 畫面審核 1～39 issue 逐點狀態
+# 畫面審核 1～43 issue 逐點狀態
 
-資料底版：cloud/v66-r56（535ec419d）。已讀 issue 留言、r46～r56 提交、尚未進 r56 的 r57 候選補丁；審核 38、39（issue 5471、5472）內文已讀，留言 0 則。
+資料底版：cloud/v66-r56（535ec419d）；r60（4285f195cd）補審核 40～43。已讀 issue 留言、r46～r56 提交、尚未進 r56 的 r57 候選補丁；審核 38、39（issue 5471、5472）內文已讀，留言 0 則。
 
-## 計數（共 185 列、39 張；含留言新增的點）
+## 計數（共 192 列、43 張；含留言新增的點，腳本統計）
 
 | 狀態 | 列數 |
 |---|---|
-| 已修 | 29 |
+| 疑似 | 76 |
+| 還沒人做 | 39 |
+| 要美術或要裁 | 30 |
+| 已修 | 22 |
 | 已備補丁未進 | 8 |
 | 製作中 | 7 |
-| 還沒人做 | 35 |
-| 要美術或要裁 | 30 |
-| 疑似 | 76 |
+| 已修（r54 a04de543b fix(street): the back button always works and closes the open window first） | 3 |
+| 已修（r56 b980b1b23 fix(lobby): the street button leaves room for the more button in landscape） | 1 |
+| 已修（留言＋r56 bf610c91c test(lobby): the honor wall says the hall is getting ready when opened early） | 1 |
+| 已修（r54 796b73677 fix(nurture): only one speech bubble shows at a time） | 1 |
+| 已修（r54 7d53cb21a fix(roster): the back button no longer covers the list header） | 1 |
+| 已修（r56 83c4defb1 fix(street): the find-people bar no longer covers the date） | 1 |
+| 已備補丁未進（cloud/E-proto docs/patches/r56-tally-passive-unblock.patch，184927d0e） | 1 |
+| 已修（r52 d7117038d fix(sortie): the suggested lineup never picks a card that cannot be used） | 1 |
 
 ## 讀表前先看
 
 - 只讀程式、提交與留言，沒有開畫面實看；「已修」實機效果未驗。
+- 逐點表審核 1～39 底版是 r56（40～43 是 r60）；和上面 r60 逐張盤點不一致時，以逐張盤點為準。
 - 「疑似」不可當已修。證據欄「看：…」寫要看的畫面、尺寸或直橫屏、看什麼算好，下個測試包照表核對。
 - 「已備補丁未進」的補丁未進 r56，進版前仍算沒修到玩家手上。
+
+## r60（4285f195cd）逐張盤點 5431～5476
+
+底版 4285f195cd（repo /home/user/3klife，只用 git show／git grep 4285f195cd）。一張一列，狀態只用已修／部分修／未修／進行中。進行中：5469 泡泡、5468 第②點桌子（F2）；5442 不可賣提示（D2）。
+
+| issue｜標題短 | 狀態 | 證據 | 剩下什麼 | 誰改 | 最小修法 | 檔數 |
+|---|---|---|---|---|---|---|
+| 5431｜大廳右下出去逛逛蓋☰、字偏右、教學提示壓推進一季 | 部分修 | pt1 已修：b980b1b23(r56) HallLandscapeChrome.ts hallStreetRightInset 不分門檻讓出☰寬（需 1280×720 橫屏看畫面確認）；pt2 文字偏右：同鈕，未核（看 1280×720 橫屏）；pt3 教學提示壓字：無提交，FirstYearOnboardingCard.ts:18 未動 | pt3 提示移到按鈕上方或左側；pt2 文字置中；1280×720 確認☰可點 | 雲端可修 | pt3 調 LobbyEntryLayout.ts 位置數值把提示移上方；pt2 鈕內文字 align 置中 | 2 |
+| 5432｜許願祭壇黑底紅格、子選單未收、補貼拆行、空位 | 未修 | r46–r60 無許願頁或大廳子選單提交；wish-altar-main.json 未動 | pt1 風格重做；pt2 開祭壇時收子選單；pt3 補貼「黃金」換行；pt4 空位去留 | UIUX（pt3 雲端可修：wish-altar-main.json:12） | pt3 補貼改固定兩行「今日已補」「地窖保底」；pt2 開頁前收子選單 | 3 |
+| 5433｜歷年榮譽牆黑底、狀態重複、前三名只有「-」 | 部分修 | 留1 早點沒反應已修：bf610c91c 測試鎖住 LobbyScene.openHonorWall 經 LobbyRecordsPanels 走「大廳還在準備」；pt2 重複未改：HonorWallCollectionController.ts detailHeader 與 yearCard0Label 同用 current_year_preview；pt3 未改：topThreeBody 無資料回 '-'；pt1 風格未動（看 390×844 直屏） | pt2 狀態列只留一處；pt3 空狀態說明句；pt1 版面重做 | 雲端可修（pt2、pt3）；pt1 UIUX | pt2 detailHeader 或 yearCard0Label 其一改空；pt3 無資料時回說明句 | 2 |
+| 5434｜大廳武將子選單擠行、未開放鈕三行字、紅點被蓋 | 未修 | 留言 12:10 UTC 於 v65 實測 1280×720 仍換行、季報信箱壓道場總覽；r46–r60 無子選單提交（b980b1b23 只動逛逛鈕）；LobbyCityHubController.ts 未動；季報信箱在 LobbyOverlayRules.ts（非 LobbyScene.ts） | pt1 超 5 顆排兩列；pt2 未開放鈕留名稱加鎖；pt3 紅點層級；信箱位置 | 雲端可修 | 超過 5 顆分兩列（LobbyCityHubController.ts:42 排版）；未開放鈕只留名稱加🔒 | 2 |
+| 5435｜培育院氣泡疊、底列蓋氣泡、頂黑、底列不同 | 部分修 | pt1 已修：796b73677(r54) NurtureHubModel.ts 段上有狀態條時不帶 NPC 氣泡（留言 11:51 UTC 360×800 確認已修）；pt2 先祖氣泡被底列蓋：796b73677 只改顯示條件，未改位置（看 390×844 培育院）；pt3 頂黑、pt4 底列不同：無培育院版面提交；留言補充「700」被選單鈕蓋：未修 | pt2 氣泡避開底列；pt3 頂端背景補滿；pt4 底列與大廳共用；資源列 700 被蓋 | 學府組 | 氣泡位置上移避開底列高度（NurtureHubModel.ts:112 附近）；頂端背景補滿 | 3 |
+| 5436｜春末相遇畫風、頭像列空白、頭像不齊 | 未修 | r46–r60 無 YouthMeet／FirstYearMeetPage 提交；F-conquest first-year-popup-queue-1228b.patch 不在 repo | pt1 風格（UIUX）；pt2 頭像與按鈕間對白框（看 390×844）；pt3 六張頭像大小與位置 | UIUX | 六張頭像統一 cell 大小與基線（版面 json）；對白框填空白 | 2 |
+| 5437｜結緣配置白底青綠鈕、按鈕散落、停用字淡 | 部分修 | 8ae497b5b(r56) 只調求籤令一列（bottom 6→60、label 寬 180→130、right 220→408）；其餘鈕未動；停用字色未動（看 390×844 結緣配置） | pt1 整頁風格；pt2 其餘鈕對齊；pt3 停用字色 | UIUX | 停用鈕字色改對比色（bonding-setup-main 版面 json）；其餘鈕依同一 row 規格對齊 | 2 |
+| 5438｜武將列表返回蓋排序鈕、風格、少項留白 | 部分修 | pt1 已修：7d53cb21a(r54) general-list-main.portrait.json 欄頭 top 16→138、GeneralListLayout.ts 直屏 header 改 138；測試 GeneralListBackSortOverlap.test.ts；pt2 風格未改（UIUX）；pt3 少項留白無提交（看 390×844 武將 3～5 位） | pt2 風格；pt3 少項版面（看 390×844） | UIUX（pt3 雲端可修） | 少項時列表區域收縮或置頂（GeneralListLayout.ts） | 2 |
+| 5439｜極限任務榜消失跳天下征鋒小視窗、羊皮風、字小 | 未修 | r46–r60 無極限任務／任務榜提交；「天下征鋒」只見 extreme-task-main.json、hall-board-main.json；GameSession.ts 無跳轉改動 | pt1 關閉任務榜的跳轉來源未查；pt2 風格（UIUX）；pt3 字級與深字對比（看 390×844） | pt1 雲端可修（先查跳轉呼叫點）；pt2 UIUX | 關極限後保留任務榜不跳小視窗（找出 close 呼叫點後改） | 2 |
+| 5440｜戰報黑框暗紅鈕、字極小、無紀錄時翻頁鈕 | 未修 | battle-review-main.json、JournalTexts、OfflineBattleSnapshot 在 r46–r60 無提交 | pt1 風格（UIUX）；pt2 字級（看 390×844 戰報頁）；pt3 0 筆仍顯示翻頁鈕 | UIUX（pt3 雲端可修） | 0 筆時隱藏翻頁鈕（battle-review-main.json「上一頁」節點） | 2 |
+| 5441｜風雲榜標題壓頂列、深藍風格、無內容整頁空白 | 未修 | r46–r60 無風雲榜、三國日報提交；DailyReading.ts 仍用 ui.daily.none | pt1 標題與關閉鈕位置（看 1280×720 橫屏）；pt2 風格（UIUX）；pt3 無名次／無新消息的空狀態設計（UIUX 決定內容） | pt1 雲端可修；pt2、pt3 UIUX | pt1 面板頂距避開頂列高度（橫屏版面 json）；pt3 空狀態補一句說明 | 2 |
+| 5442｜雜貨鋪收購與掛單看板像測試畫面、字未置中、找人浮上、視窗蓋標題 | 進行中 | pt3 找人浮上已修：a04de543b(r54) LifeProtoScene.ts placeFindLayer 與 FIND_BUTTON_SHOW_PAGES 含 GroceryShopPanel、LifeListingBoard；留1 返回沒反應已修：a04de543b closeTopPage 先關最上層；pt1 風格、pt2 鈕字置中、pt4 視窗蓋大街標題：無提交（看 1280×720 橫屏）；「不可賣提示」由 D2 製作中 | （D2） pt1 風格（UIUX）；pt2 鈕字置中；pt4 標題露出；「不可賣提示」D2 完成後驗收 | D2（進行中）；pt2、pt4 雲端可修 | pt2 鈕字 align 置中（GroceryShopPanel 鈕 json）；pt4 視窗頂距避開大街標題 | 3 |
+| 5443｜茶館直屏字小、藍綠底留白、粉紅綠鈕不成套 | 未修 | r46–r60 無茶館版面提交；pt3 配色屬美術 | pt1 字級（看 390×844 茶館）；pt2 版面比例與留白（看 390×844）；pt3 配色與按鈕大小（UIUX／美術） | pt1、pt2 雲端可修；pt3 UIUX | pt1 說明與鈕字級提到可讀下限；pt2 版面高度縮減留白（茶館 ui-spec json） | 2 |
+| 5444｜客棧室內信箱蓋返回、小狗浮空、空店白橫幅 | 部分修 | pt1 已修：a04de543b(r54) LifeVenueCardLayout.ts:188 venueEnvelopeClearOfBack 讓信封避開返回鈕（實機未驗，看 390×844 直屏客棧室內）；pt2 小狗浮空：無提交，StreetCrowdPlacement 與 LifeBubblePlace 在 r46–r60 未動（看 390×844、1280×720 店內二樓窗邊）；pt3 白橫幅：LifeProtoScene.ts:5208 仍 showHint(life.shop.empty_hint)，文字與版面未改 | pt2 小狗腳落地；pt3 空店提示改小條或移到底部 | 雲端可修 | pt3 空店提示改用不跨中央的小條（LifeProtoScene.ts:5208 showHint 參數）；pt2 狗的落點檔 StreetCrowdPlacement.ts 補店內二樓條件 | 3 |
+| 5445｜大街平板路人泡泡超大、找人條蓋日期、信箱變大方塊 | 部分修 | pt2 已修：83c4defb1(r56) LifeStreetFigure.ts 任務條頂緣至少在頂欄底緣下；測試 LifeStreetChipBelowTopBar.test.ts；pt1 泡泡蓋店招：3d65ab073(r56) AvatarTalk.ts 避讓上限，泡泡寬未縮（看 390×844 大街路人泡泡與店招）；pt3 平板信箱大方塊：無提交（看 820×1180 大街信箱） | pt1 泡泡寬縮或避讓店招；pt3 平板信箱尺寸與字級 | 雲端可修（pt1、pt3） | pt3 信箱尺寸用直屏同一縮放係數（大街信箱版面 json）；pt1 AvatarTalk.ts 寬上限加 cap | 3 |
+| 5446｜客棧排房間小遊戲咖啡色塊、規則字小、無客人插圖 | 部分修 | pt2 部分修：471f910c5(r56) LifeProtoScene.ts 店內動作彈窗字放大到 18css 並加關閉鈕（測試 LifeVenueSpotPopup.test.ts；看 390×844 或平板客棧規則說明字級）；pt1 風格與 pt3 插圖：無提交（美術） | pt1 風格（UIUX）；pt3 客人與房間圖（美術）；pt2 字級實機確認 | pt2 雲端可修；pt1、pt3 UIUX／美術 | pt2 規則說明字級另加到 18css 下限（LifeProtoScene.ts 店內說明段） | 1 |
+| 5447｜祠堂整頁白底青綠粉紅鈕、停用字淡、找人浮在祠堂上、中間空白 | 未修 | clan-shrine-main.json 與 r46–r60 無祠堂提交；pt3：a04de543b(r54) placeFindLayer 只對 LifeFindButtonPages.ts:28 清單內頁生效，祠堂頁不在清單內（看 390×844 培育→祠堂開啟時找人鈕） | pt1 風格、pt4 留白與祠堂感（UIUX／美術）；pt2 停用字色；pt3 找人鈕蓋祠堂 | pt2、pt3 雲端可修；pt1、pt4 UIUX | pt3 在 LifeFindButtonPages.ts:28 加祠堂頁名（需先確認頁名字串）；pt2 停用字色（clan-shrine-main.json） | 2 |
+| 5448｜第一場教學戰鐵戟死士灰掉不能出陣、效果待補、推薦選灰卡 | 部分修 | pt1 已修：93f0045b6 TallyPendingEffect.ts:14-27 有被動的虎符放行（TallyPassive.ts:154 tiger-tally-e-lai-fu 有被動）；6f1578c83 TigerTallyComposite.ts:930 灰卡不發拖曳、改開說明（測試 BattleGreyCardDrag.test.ts）；pt3 已修：d7117038d 推薦排除不能用的卡（測試 SortieTallyPending.test.ts）；pt2 效果待補未改：TallyCardStyle.ts:114、zh-TW.json:2520 仍在，南蠻三張仍擋（看 1280×720 教學戰編制頁） | pt2 效果待補字的去向與南蠻三張規格（UIUX 與使用者裁定） | pt2 UIUX（主翻譯檔由總PM） | pt2 TallyCardStyle.ts:114 文字改玩家看得懂的說明；不改規則 | 2 |
+| 5449｜戰場橫屏兵卡字壓框、四卡同圖、頂列空鈕、守住字跑框外 | 未修 | TallyCardPainter.ts、battle-log-main.json、BattleController.ts、battle.hud.hold_win（zh-TW.json:10469 未改）在 r46–r60 無提交；tally-list-shared-art-1231r 未核 | pt1 字壓框、pt2 同圖、pt3 空白鈕用途、pt4 守住字框外（看 1280×720 戰場橫屏） | pt1、pt4 雲端可修（版面）；pt2 美術；pt3 UIUX 查用途 | pt4 hold_win 字串改短或字級縮（主翻譯檔由總PM）；pt1 兵卡字位上移（TallyCardPainter 版面數值） | 3 |
+| 5450｜出征編制天氣說明被切、敵將黑影、教學戰一鍵最佳只出提示 | 未修 | pt1 無提交（看 1280×720 編制頁敵將欄）；pt2 張寧頭像無提交（美術）；pt3 SortieSetupController.ts:918 仍 t(sortie.best.disabled.tutorial)，d7117038d 只動推薦過濾，未動此分支 | pt1 天氣字整行可見；pt2 敵將頭像（美術）；pt3 教學戰一鍵說明看不懂 | pt1 雲端可修；pt2 美術；pt3 UIUX（文案） | pt1 天氣 label 高度加到整行（編制版面數值）；pt3 改教學戰專用說明句（需主翻譯檔） | 3 |
+| 5451｜英文版大廳中英混雜（主鈕、子選單、教學、背包、武將名） | 進行中 | pt1、pt4、pt5 製作中：留言 11:17:38Z 指版面文字只有 text 無 textKey（UILabelText.ts:14-24 不查翻譯）；補鍵補丁（cloud/D-quality a0ee7c3d）未進 repo；pt2 部分修：繁中 year1.first.learn.errand_guild_v3 已換（FirstYearGoals.ts:50、:92；b49bfd489 r57），英文 v3 譯文在 assets 與 i18n-requests 內無（只有 v2）；pt6、pt7、pt8 未修（ItemDef.ts、LordLineService.ts、LifeLocalResidents.ts 無提交）；pt3 開場教學標題英文未找到來源 | 補 textKey 與四語譯文（主翻譯檔由總PM）；pt2 補 v3 英文譯文；pt6、pt7 物品與地名譯名 | UIUX（主翻譯檔由總PM） | 補 textKey 進 UILabelText 查譯路徑或把 473 筆 text 改 textKey（分批）；英文譯文 PROG 申請 v3 鍵 | 8+ |
+| 5452｜勝利結算看不出武將成長、功業無說明、戰報蓋主將名 | 部分修 | pt1 已修：e90b66a79(r54) VictoryResultPresenter.ts +68 行，參謀與後勤列入（測試 VictoryResultTrio.test.ts）；pt2 部分：78952177b(r54) GeneralDetailUxText.ts 與藍底頁加「功業 n/max」一行，無說明與進度條（測試 GeneralDetailCareerEpLine.test.ts）；pt3 兵種熟練與等級變化未做（留言 v65 實測）；pt4 軍令狀無圖無用途：ItemDef.ts 未動；pt5 文字條蓋主將名、pt6 按鈕字過長：疑似未修（看 1280×720 戰報結算） | pt2 進度條與說明；pt3 成長數值列（規則設計）；pt4 道具圖與用途；pt5、pt6 版面（看 1280×720） | pt5、pt6 雲端可修；pt2 雲端可修（GeneralDetailUxText 加說明）；pt3、pt4 UIUX／規則組 | pt5 結算文字條上移或縮（ResultPopupComposite.ts 版面）；pt2 功業一行加 tooltip 文字（GeneralDetailUxText.ts） | 4 |
+| 5453｜武將詳情新舊兩套、舊頁又暗又小、運氣未知與 80、功業缺 | 部分修 | pt2 已修：09e09a122(r54) CharacterDs3StatsChild.ts buildDs3LukView 未揭曉時列「未知」、條長歸零（測試 CharacterDs3LukHidden.test.ts）；0be316bfa(r55) 藍底統一、dcdbbf66c(r56) 雷達不列未揭曉運氣；pt7 部分：藍底頁有功業行（78952177b），深褐舊頁無功業字（看 1280×720 舊頁）；pt1 兩套並存、pt3 字小暗色（看 1280×720 深褐舊頁）、pt5 名聲「—」未追、pt6 將階疊（看 1280×720 藍底頁）：未修或未核；pt4 送禮蓋切換箭頭：未核；新1 武將日誌鈕點了無反應：未修 | pt1 並存去留（總PM 決定）；pt3 舊頁字級字色；pt5 名聲數字來源；pt6 將階標籤位置；pt7 舊頁功業行；新1 日誌鈕 | pt3、pt5、pt6、pt7 雲端可修（CharacterDs3*）；pt1 總PM 決定；新1 UIUX | pt7 CharacterDs3StatsChild.ts 加功業一列（同 09e09a122 的寫法） | 3 |
+| 5454｜天下大地圖橫屏：北邊切掉、豫州米黃、返回貼邊 | 未修 | r57–r60 無大地圖提交（4285f195cd 無 sandtable 變更）；底 r56 表：北邊「還沒人做」 | 北邊幾州被標題列切、返回貼邊、標題列風格、找不到玩家城；豫州米黃是玩家地盤（留言） | 大地圖組 | 開圖時對準玩家城並縮到放得下；返回鈕左移留邊 | 2 |
+| 5455｜大廳武將對話框兩種樣式、趙雲頭像消失 | 未修 | AvatarTalk.ts:3 共用選句；r46–r60 無頭像或對話框提交；留言 12:10:15Z 本人複現空白頭像 | 兩入口樣式不一、頭像缺失無重試或佔位；需直橫各實測 | UIUX | 頭像未載入時退回被選武將既有頭像，不留空圈 | 2 |
+| 5456｜戰場行動演出時隱藏全部操作 UI | 未修 | r46–r60 無戰場 UI 隱藏提交；git grep 4285f195cd 無對應隱藏函式 | 我軍或敵軍行動時非我方 HUD 全部要藏，恢復操作階段後回復 | UIUX | 行動階段把非 HUD 節點設為不可見，恢復後還原 | 2 |
+| 5457｜道場「傳承」頁空框、無頭像無連線 | 未修 | LineageTreePageModel.ts:36、:187 寫死「前輩未知」；r46–r60 無連線或頭像提交 | 空框、無頭像、無連線線、卡片貼邊、三鈕擠 | UIUX | 先放自己武將頭像與未知剪影，卡片留邊 | 2 |
+| 5458｜圍城視窗樣式、推薦陣容帶未持有 UR | 部分修 | 8e90b52a0（推薦只取玩家擁有，SortieRecommendOwnedPool 測試）；8c860d1a9（進編制移出未持有卡）皆在 4285f195cd | 第 5 點已修；圍城視窗樣式、敵守兵數與剩餘季數、大廳無警示、編制晴天字被壓 仍未修（看：圍城視窗／橫屏 1280×720） | UIUX | 圍城視窗改玉石底、補三項數字 | 3 |
+| 5459｜進店畫面：對白蓋進去鈕、面板露店景、店主矛盾 | 部分修 | 3d65ab073（對白避讓按鈕）、49ab5a986（面板底板）、02c5109ed（「沒有熟人」文案）皆在 4285f195cd；第 4 點已撤回；第 6 點要美術 | 看：醫館店內／橫屏 1280×720／對白不蓋「進去」、面板無露出店景；第 5 點店內右上返回鈕（a04de543b 只動大街，店內未見）仍缺 | UIUX | 店內補右上返回鈕，文字統一 | 2 |
+| 5460｜大街橫屏：上排店面切掉、任務條蓋布莊、對白疊 | 部分修 | bc56bc726（找人條避店名）、b610e0ac3（打烊字放大）、3e6378155（一次一個對白）皆在 4285f195cd | 看：大街／橫屏 1280×720／上排店面屋頂完整（第 1 點未修）；右側陳伯餅、信箱常駐蓋街景（第 5 點）未見修正 | UIUX | 橫屏鏡頭下移露出上排店面 | 2 |
+| 5461｜設定頁開著時橫直切換，保留小版面 | 未修 | UxPage.ts:29 已監聽 SIZE_CHANGED 重繪（讀碼）；r46–r60 無設定頁或 UxPage 提交；實機未驗 | 看：設定頁／1280×720 開著轉 390×844／三欄是否重排填滿 | UIUX | 確認 resize 後 _draw 用新尺寸重排，加切換測試 | 2 |
+| 5462｜守城戰：開場五塊黑框、第四張兵卡空白、結算缺糧草 | 部分修 | d7117038d（推薦不選殼卡，第四張空白來源已除）；DefenseGuide.ts:11 文字、BattleScene.ts:791–799 掛載 | 未修：開場五塊黑框疊（第 1 點）、鐵戟死士遮罩太黑看不到卡名（新 1）、「返回首頁」字（第 5 點）、敗北結算未寫糧草損失（第 4 點）；標題「年終守城」是規則文案（要裁） | 雲端可修 | 說明一次只出一塊，戰功清單預設收起 | 3 |
+| 5463｜平板武將列表：運氣外洩、卡片偏左、返回小 | 部分修 | 7fee89ef8（未揭曉不列運、不可排序）皆在 4285f195cd；7d53cb21a 只改返回鈕位置 | 第 1 點已修；看：名冊／平板 820×1180／卡片與排序列撐滿、「運」不漏到卡外（第 2、3 點）；返回鈕字級仍小（第 5 點，還沒人做） | 雲端可修 | 卡片與排序列撐滿容器，返回鈕放大 | 2 |
+| 5464｜橫屏結緣配置：求籤令被蓋、找人鈕浮、白底綠鈕 | 部分修 | 8ae497b5b（求籤令重排 bonding-setup-main.json） | 第 1 點已修；找人鈕未收起（LobbyScene.ts:4333 一帶，r46–r60 未動）；白底綠鈕要美術或要裁；不能按的鈕字淡（還沒人做） | 本機LobbyScene | 開結緣時收起找人鈕（本機改） | 2 |
+| 5465｜平板大街與藥鋪：針灸、按鈕字小、日期被蓋 | 部分修 | 471f910c5（店內動作彈窗字放大＋關閉鈕）、83c4defb1（任務條不蓋日期）、0d08f5816（人物不互蓋）、fa8a0a330（打工條件文案）皆在 4285f195cd | 未修：針灸找穴整頁（第 1 點，還沒人做，要美術）、布莊兩張縮圖一樣（第 6 點，還沒人做）；其餘需看平板 820×1180 確認 | 雲端可修 | 布莊第二張換不同縮圖（需素材則改要美術） | 2 |
+| 5466｜橫屏商城：商店黑底、召喚字超框、詳情小、傭兵透字 | 部分修 | 178369590（詳情橫屏字級）、1cda1fdcc（字不超框）、ac9aa5ad6（傭兵不透底）皆在 4285f195cd；實機未驗 | 未修：商店整頁近全黑（第 1 點，疑似，來源未定）；看：商店／橫屏 1280×720／面板與背景可辨 | UIUX | 先找商店黑底來源，補面板底色 | 2 |
+| 5467｜平板編制：推薦卡拿不出、敵將字被蓋、後勤字小、載入灰 | 部分修 | 8e90b52a0 與 8c860d1a9 皆在 4285f195cd（推薦只取玩家池；進編制移出未持有卡） | 第 1 點已修；第 2 點（同 5458.4）看：編制頁敵將欄；第 3 點後勤奧義與戰法字太小（還沒人做）；第 4 點載入畫面灰（疑似） | 雲端可修 | 後勤字級與參謀官一致，放不下只顯示奧義 | 2 |
+| 5468｜新玩家逛街直屏：信箱壓返回、人物無名牌、車夫偏右 | 部分修 | a04de543b（店內信封避開返回鈕）在 4285f195cd；第 2 點桌子與名牌為 F2 進行中；第 3 點製作中 | 第 2 點進行中（F2）；第 3 點車夫頁版面製作中；第 4 點木工拖曳提示疑似；第 5 點任務「已找到」不因店內找到而動（還沒人做，StreetFirstVisit.ts） | 雲端可修 | 找人在店內找到時也計入任務 | 2 |
+| 5469｜新玩家第一年橫屏：草圖城區、免費練習、地圖店名 | 部分修 | 24ba93d53（店內「免費練習」鈕，LifeProtoScene.ts:650、:4999）、b49bfd489（任務文案寫明鐵匠鋪，FirstYearGoals.ts:92、:98）、44a6d024c（地圖店名與店內一致）、260d1b96a／e29d489e1（對白不露代號）皆在 4285f195cd | 未修：城區 6 張草圖（第 1 點，要美術）；泡泡被牌子蓋與疊字（第 5 點）F2 進行中；外交提示蓋分頁（第 6 點，疑似）；看：城市地圖→前往→店內／橫屏 1280×720／免費練習鈕可見 | 雲端可修 | 第 6 點改提示位置；第 1 點先隱藏草圖改列地點清單（需 UI製作組） | 3 |
+| 5470｜第 1 年秋黃巾後前往、推進一季點不動（卡關） | 部分修 | 296737771（UiPopup.ts:66–86 hallCovers／raiseAboveHall；:161–163 CHILD_ADDED 與每幀檢查覆蓋 setSiblingIndex 不發事件的情況；tests/UiPopupStaysOnTop.test.ts 17 項） | 看：大廳／橫屏 1280×720／第 1 年秋黃巾後，錦囊在大廳之上，前往與推進一季可按（實機未驗）；ui.lobby.hint.window_open 在 4285f195cd 找不到（第 5 點，還沒人做）；直屏未驗 | 雲端可修 | 已在 UiPopup.ts；提示鍵補上需主翻譯檔，請總PM | 1 |
+| 5471｜新玩家第一年直屏：換季框、偵查空白、軍勢 3000 vs 5000 | 未修 | scouting、sortie.summary 仍原字串（zh-TW.json:2034）；535ec419d 與 r46–r60 無提交 | 第 1 點換季框要美術或要裁（共用 showConfirmModal）；第 2 點偵查空段、第 4 點補兵建議、第 7 點軍勢說明還沒人做；第 3 點名字重複疑似 | 雲端可修 | 偵查沒情報時只留一行，兵力對比放最上 | 3 |
+| 5472｜新訪客前十分鐘直屏：木工、勝利章、諫言頭像、吵架 | 部分修 | 976e04e8e（木工與打鐵，r57）點一下才計時、開局說明卡（讀碼，未實機）；FirstYearGoals.ts:92 改寫為鐵匠鋪（第 10 點已修） | 未修：打鐵說明泛用（第 2 點）、關閉鈕未置中（第 1 點）、諫言頭像空白（第 5 點，要美術）、吵架自動開始（第 6 點疑似）、找人清單位置會換（第 7 點疑似）；第 9 點名牌 F2 補丁未進；車夫版面製作中；勝利章疑似（第 3 點） | 雲端可修 | 木工說明句寫清從哪抓、放哪、何時敲 | 2 |
+| 5473｜學府期中三選一：確認鈕在畫面外（卡死） | 部分修 | 945a16624（AcademyInterruptFit.ts:74–81 只對直式 Stroke 重排）；007a85b08（橫屏五種尺寸測試）皆在 4285f195cd。issue 內註的 c1282c30f 不是此修（該 hash 為生活測試） | 看：學府期中三選一／橫屏 1280×720 新局首次掛載／確認鈕在畫面內（實機未驗）；「回學府繼續」沒寫剩幾回合（還沒人做） | 學府組 | 已修程式，補剩餘回合文字 | 2 |
+| 5474｜橫屏出征子選單：季報信箱蓋洪戰、外交・征伐 | 未修 | LobbyScene.ts:6529 _hideMailboxForOpening 只看開場；LobbyScene.ts:3704 子選單 gate 只管「出去逛逛」 | 看：大廳→出征／橫屏 1280×720／信箱收起不蓋洪戰鈕 | 本機LobbyScene | 子選單開著時信箱收起，開關後重整 | 1 |
+| 5475｜英文標題與載入：按鈕、說明仍中文 | 部分修 | 07518e6c4、10c33fe3d、bc20389d4 補 textKey 與載入 i18n（4285f195cd）；i18n-requests/PROG-r59-title-i18n.json 與 PROG-r60 申請檔在 4285f195cd；zh-TW／en／ja 主翻譯檔只有 auto.title-screen.title-screen-div-9 | 8 鍵未登記進主翻譯檔（需總PM 登記）；title-screen.json:266「公告」仍寫死；看：英文標題／橫屏 1280×720／按鈕字不超出 | UIUX | 申請檔登記進翻譯總表；公告改 textKey | 2 |
+| 5476｜大街「我的作品」「來信」仍深褐 | 未修 | LifePageBase.ts:10–16 深褐色常數為兩頁共用；r57–r60 無提交 | 看：大街→我的作品／橫屏 1280×720／仍深褐底 | 雲端可修 | LifePageBase 色常數換大廳白玉色，先確認共用頁 | 2 |
+
+## 雲端可修前 8 張（依玩家受影響程度）
+
+核實說明：以下每條都已讀 4285f195cd 原始碼（只用 git show／git grep 4285f195cd）。禁改檔（LobbyScene.ts、AcademyMobile*、AcademyLessonTimeline、AcademySessionPage、AcademyWideSessionLayout、RuleVersion.ts、主翻譯檔、守門基準檔）均未列入修改範圍。不改規則與數值，不需新美術。影響：高＝卡任務或流程；中＝玩家常遇到、明顯可見；低＝文字或版面瑕疵。
+
+1. 5468 第 5 點：店內找到目標不計「已找到」（高，新玩家首訪任務會卡）【已核實】
+- 檔:行：`assets/scripts/ui/life/cocos/LifeProtoScene.ts:4096`（店內點人走 `onVenueFigureTap`，不走街上的 `onPersonTapped`）；`:5213` 為 `onVenueFigureTap` 本體；`markFound` 目前只在 `:3147`。
+- 改哪幾行：`onVenueFigureTap` 開頭加與 `:3140–3160` 同規則的首訪找人分支（searching＋目標＋未找到 → `markFound`、`hud.showLine`、`hud.refresh`、`saveStreetFirstVisit`，完成時走 `onVisitCompleted`）。
+- 會先紅的測試：源碼掃描測試，斷言 `onVenueFigureTap` 本體含 `markFound`（目前紅）。草案原寫的「純類別加一案」不會紅，因 `StreetFirstVisit.markFound` 本身已正確，不採。
+- 不碰：LobbyScene.ts 與禁改檔。
+
+2. 5444 第 3 點：空店「店裡暫時沒人」白橫幅橫過畫面中央（中）【已核實，檔案比草案更正】
+- 檔:行：呼叫端 `assets/scripts/ui/life/cocos/LifeProtoScene.ts:5208`（不改）；實際繪製在 `assets/scripts/ui/life/cocos/LifeVenueFigureLayer.ts:699–712`（`showHint` 把框放在 `rect` 中央、寬到 0.8×rect.w）。
+- 改哪幾行：`:709` 的 `placeBox` 改為底部小條（y 靠近下緣），`:700` 寬上限改小。字串 `life.shop.empty_hint` 不變。
+- 會先紅的測試：先把框位計算抽成純函式 `hintBoxRect(rect, text)`（`LifeVenueFigureLayer` 依賴 cc，不抽不好測），新測試斷言框在下四分之一、寬 ≤ 0.6×rect.w。函式未抽前即紅。
+- 不碰：禁改檔；主翻譯檔。
+
+3. 5471 第 2、4 點：戰前偵查無情報時整段只剩「尚未偵查」（中，新玩家第一年）【已核實】
+- 檔:行：`assets/scripts/ui/core/ScoutPanelController.ts:188`（無首領回 `noIntel`）、`:364`、`:367`、`:369`（敵首／機制／風險三欄各填 `noIntel`）、`:218`（`slotGap`／`slotInfo`）、`:90`（`loadoutNone`）。
+- 改哪幾行：無情報時三欄只留一行 `noIntel`；隱藏「建議對策槽」「本關未指定推薦對策」；兵力對比放最上（組版位置於實作時確認）。文字用既有 i18n 鍵，不改主翻譯檔。
+- 會先紅的測試：`tests` 新增一案，無情報時面板 body 中 `noIntel` 只出現一次，且不含 `slotInfo`、`loadoutNone`（目前紅）。
+- 注意：4 點「補兵建議」需新字，屬主翻譯檔，不在本修法內。
+
+4. 5434 第 2 點：未開放鈕「名稱／階位／開放」擠成三行（低，階位字去留需總PM 定）【已核實】
+- 檔:行：`assets/scripts/core/systems/OfficerFeatureUnlocks.ts:137`（`lockedActionLabel` 回 `name\nrequiredTitle\n🔒開放` 三行）；呼叫端 `assets/scripts/ui/core/LobbyCityHubController.ts:280`（不改）。
+- 改哪幾行：`:137` 改為單行 `🔒${name}`；或兩行 `${name}\n🔒開放`。取捨：`requiredTitle`（階位名）不再顯示，需總PM 定。
+- 會先紅的測試：`lockedActionLabel` 輸出不含換行（目前含兩個 `\n`，紅）。
+- 不碰：LobbyScene.ts（子選單渲染在禁改檔）、主翻譯檔。
+
+5. 5433 第 2 點：「進行中：第 1 年」出現兩次（低）【已核實，草案行號修正】
+- 檔:行：`assets/scripts/ui/core/HonorWallCollectionController.ts:110`（`detailHeader`，預覽年用 `ui.honor_wall.current_year_preview`）與 `:136`（年卡，同鍵）。草案寫的 `yearCard0Label` 在 4285f195cd 不存在，作廢。
+- 改哪幾行：`:110` 在 `selected.isPreview` 時回空字串，保留年卡那一處。
+- 會先紅的測試：預覽紀錄下 `detailHeader` 與年卡 label 不得相同（目前相同，紅）。
+- 不碰：禁改檔。
+
+6. 5433 第 3 點：「本屆前三名」只有一個「-」（低）【已核實，有取捨】
+- 檔:行：`HonorWallCollectionController.ts:114–116`。
+- 改哪幾行：無排名時 `topThreeBody` 回空字串，不新增字串。玩家看不懂的說明句需新鍵，屬主翻譯檔，請總PM。
+- 會先紅的測試：無 `topThree` 時 `topThreeBody !== '-'`（目前紅）。
+
+7. 5440 第 3 點：戰報 0 筆仍顯示翻頁列（低）【已核實】
+- 檔:行：`assets/scripts/ui/core/BattleReviewController.ts:97`（`actives` 目前只有 `reviewEmptyLabel`）；翻頁列節點 id 為 `reviewNavRow`（`assets/resources/ui-spec/layouts/battle-review-main.json` 約 `:48–50`）；`:105` 的 `enabled` 只管可否按，不會隱藏。
+- 改哪幾行：`:97` 的物件加 `reviewNavRow: total > 0`。`applyFlowView` 會把 actives 套到節點（`NurtureFlowViewApplier.ts:24`）。
+- 會先紅的測試：`tests/BattleReviewController.test.ts` 空狀態案（約 `:69–75`）加 `assert.isFalse(view.actives.reviewNavRow)`，目前為 undefined，紅。
+- 不碰：LobbyScene.ts（`:4881` 呼叫端不改）。
+
+8. 5476 大街「我的作品」「來信」仍深褐底（低，色值需總PM 定）【已核實，影響範圍已限定】
+- 檔:行：`assets/scripts/ui/life/cocos/LifePageBase.ts:11`（`C_BG` 深褐，`:30` 的 Bg 底框）。`LifeLettersPage.ts`（來信）、`LifeWorksPanel.ts`（我的作品）繼承此底。另有 LifeChildBornPage、LifeFindPage、LifeProfilePage、LifeWorkSendPage 也繼承，不能動到。
+- 改哪幾行：`LifePageBase.ts:30` 的 `C_BG` 改為 `this.backdropColor()`；基底加 `protected backdropColor(): Color { return C_BG; }`；只在 LifeLettersPage.ts 與 LifeWorksPanel.ts 覆寫為淺色。頁名依檔名判斷，實機待確認。
+- 會先紅的測試：源碼掃描，斷言 LifeLettersPage.ts 與 LifeWorksPanel.ts 含 `backdropColor` 覆寫且不回 `C_BG`（目前紅）。
+- 注意：淺色值需對齊大廳白玉色；沒有現成常數時要總PM 點頭。不算新美術。
+- 不碰：禁改檔；其餘 4 個子頁不改。
+
+已換下、未收入 8 張（核不實、要改禁改檔、或只核一部分）：
+- 5434 第 1 點（子選單超過 5 顆排兩列）：排版在 `LobbyScene.ts:3764` 套用（`computeSubMenuLayout`），LobbyScene 禁改，核不成。
+- 5431 第 3 點（「▲出去逛逛」提示字疊在「推進一季」）：只核一部分。`OnboardingTargetHighlight.ts:4–7` 只看視窗底決定上下，不知道「推進一季」位置；呼叫端 `LobbyScene.ts:4987`、`:4999` 禁改，避讓矩形傳不進來。
+- 5463 第 2、3 點（卡片偏左、未撐滿）：`GeneralListLayout.ts:51–54` 雙欄以中心對稱，撐滿要重排列內版面，不是小改。未收。
+- 5440 第 1、2 點（風格、字級）：UIUX，無單一可改位置。
+- 5443 茶館：版面檔在 ui-spec 找不到，茶館程式位置未定。
+- 5452 第 5 點（結算文字條蓋主將名）：文字條節點未找到。
+- 5467 第 3 點（後勤奧義與戰法字小）：字級來源未找到。
+- 5441 第 1 點（風雲榜標題壓頂列）：`lobby-ranking-board-main.json` 頂距換算未定，未收。
+
+## 要先查（一行一張）
+
+- 5456 戰場行動演出時隱藏全部操作 UI（高）：4285f195cd 找不到行動階段隱藏 HUD 的函式，先找 HUD 根節點與行動事件。
+- 5455 大廳武將對話框兩種樣式、趙雲頭像消失（高）：`AvatarTalk.ts` 共用，先查頭像載入失敗路徑。
+- 5466 第 1 點 商店整頁黑底（高）：來源未定，先找商店頁背景節點。
+- 5439 第 1 點 極限後任務榜消失（高）：先找「天下征鋒」小視窗的呼叫點。
+- 5462 第 1 點 開場五塊黑框（高）：草案不成立，先查 `first-battle-guide` 事件與 `DefenseDeployGuide` 橫幅的疊層來源。
 
 ## 逐點
 
@@ -208,3 +340,10 @@
 | 39 | 5472 | 8 | 「找人」清單每次左右位置會換，點錯會直接關清單 | 疑似 | 看：大街「找人」清單開兩次／直屏 390×844／同一人位置固定，點錯不關清單。清單排序程式未追。 |
 | 39 | 5472 | 9 | 鐵匠鋪人物沒名牌（issue「已在 v66-r57 處理」段） | 已備補丁未進 | cloud/F-conquest badfeb1fb docs/reports/ui-audit-street/patches/f2-35-3-nametag.patch（店內人物名牌；pending.tsv 列；未進 r56）。同 35.2。 |
 | 39 | 5472 | 10 | 免費練習的說明寫「到鐵匠鋪」（issue「已在 v66-r57 處理」段） | 已備補丁未進 | cloud/C-resource e5e9e1cec docs/patches/r57-first-year-free-practice.patch（pending.tsv 列；未進 r56；改 FirstYearGoals.ts）。535ec419d 的 FirstYearGoals.ts:92、98 無「到鐵匠鋪」字樣。 |
+| 40 | 5473 | 1 | 橫屏首次掛載期中三選一，確認鈕超出畫面 | 已修 | 945a16624 AcademyInterruptFit.ts:74–81 只對直式 Stroke 重排；007a85b08 橫屏五尺寸測試。看：學府期中三選一／橫屏 1280×720 新局首次掛載／確認鈕在畫面內（實機未驗） |
+| 40 | 5473 | 2 | 擋推進一季的視窗沒寫還剩幾回合 | 還沒人做 | issue 內文「建議補上」；535ec419d..4285f195cd 無相關提交 |
+| 41 | 5474 | 1 | 季報信箱蓋住出征子選單「洪戰」「外交・征伐」 | 還沒人做 | LobbyScene.ts:6529 _hideMailboxForOpening 只看開場；LobbyScene.ts:3704 gate 只管「出去逛逛」（本機）。看：大廳→出征／橫屏 1280×720／信箱未收起 |
+| 42 | 5475 | 1 | 英文標題 8 個鍵不在四語主翻譯檔 | 已備補丁未進 | i18n-requests/PROG-r59-title-i18n.json、PROG-r60-title-i18n.json 存在；zh-TW／en／ja 只有 auto.title-screen.title-screen-div-9 |
+| 42 | 5475 | 2a | 版面與載入頁寫死的「設定」「帳號」「返回」「載入中」 | 已修 | 07518e6c4、10c33fe3d、bc20389d4 改走 textKey／i18n；3616f5c39 測試。看：英文標題／橫屏 1280×720／字是否超出按鈕（實機未驗） |
+| 42 | 5475 | 2b | 「公告」仍寫死中文 | 還沒人做 | assets/resources/ui-spec/layouts/title-screen.json:266 仍為 "text": "公告" |
+| 43 | 5476 | 1 | 大街「我的作品」「來信」仍深褐底 | 還沒人做 | LifePageBase.ts:10–16 深褐常數為兩頁共用；r57–r60 無提交。看：大街→我的作品／橫屏 1280×720／仍深褐 |
