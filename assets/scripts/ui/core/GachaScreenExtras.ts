@@ -33,7 +33,7 @@ export function createGachaPlainButton(parent: Node, name: string, text: string,
     widget.isAlignTop = true;
     widget.top = 24;
     widget.alignMode = Widget.AlignMode.ALWAYS;
-    node.addComponent(SolidBackground).color = new Color(36, 44, 62, 235);
+    node.addComponent(SolidBackground).color = new Color(36, 44, 62, 255);
     node.addComponent(Button).transition = Button.Transition.NONE;
     const labelNode = new Node('Label');
     labelNode.layer = node.layer;
