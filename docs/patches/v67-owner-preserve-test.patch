@@ -1,0 +1,92 @@
+From b5e1297633d325b387d83ada1007c1fc3840e682 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 06:51:58 +0000
+Subject: [PATCH] =?UTF-8?q?test(v67):=20=E5=9F=8E=E4=B8=BB=E5=AD=97?=
+ =?UTF-8?q?=E4=B8=B2=E8=A7=A3=E4=B8=8D=E9=96=8B=E6=99=82=E4=BF=9D=E7=95=99?=
+ =?UTF-8?q?=E5=8E=9F=E5=AD=97=E4=B8=B2=E7=9A=84=E7=B4=85=E6=B8=AC=E8=A9=A6?=
+ =?UTF-8?q?=E8=88=87=E8=8D=89=E7=A8=BF=EF=BC=88=E6=9C=AA=E6=A0=B8=E5=87=86?=
+ =?UTF-8?q?=E4=BD=B5=E5=85=A5=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01BQsUKVdTTrnfmcnpdgvZgv
+---
+ tests/WorldOwnerCodePreserve.test.ts | 66 ++++++++++++++++++++++++++++
+ 1 file changed, 66 insertions(+)
+ create mode 100644 tests/WorldOwnerCodePreserve.test.ts
+
+diff --git a/tests/WorldOwnerCodePreserve.test.ts b/tests/WorldOwnerCodePreserve.test.ts
+new file mode 100644
+index 000000000..c4761740f
+--- /dev/null
++++ b/tests/WorldOwnerCodePreserve.test.ts
+@@ -0,0 +1,66 @@
++/**
++ * WorldOwnerCodePreserve.test.ts — 城主字串解不開時保留原字串（v67 草稿紅測試，未核准併入）
++ * 模擬流程：讀檔（GameSession.ts:15058-15059，gate 關）→ 存檔（GameSession.ts:14391，worldCityOwnersField）。
++ * (b)(c)(d) 預期紅：目前解不開會回 null，存檔改用開局表覆寫原字串。
++ */
++import { assert, TestSuite } from './TestRunner';
++import {
++    captureOwnerOnly, decodeCityOwners, resolveCityOwnersOnLoad, startCityOwners, worldCityOwnersField,
++} from '../assets/scripts/core/world/WorldCityOwnerCode';
++
++const SILI_STRING = 'W1:PaaPaPbbbbccccdeefggghhhhiiiiijjjjjjkkkkkllllllmmmmmfbfffnnnn';
++const TOO_LONG = SILI_STRING + 'a';
++const UNKNOWN_CHAR = 'W1:z' + SILI_STRING.slice(4);
++
++/** 一次「讀→存」：照 GameSession 的讀檔與存檔組裝，回存檔後的 worldCityOwners 欄 */
++function loadThenSave(raw: string, seat = 'sili'): string | undefined {
++    const decoded = decodeCityOwners(raw, startCityOwners(seat));
++    const loaded = resolveCityOwnersOnLoad({}, decoded, () => ({}), false);
++    return worldCityOwnersField(loaded.worldCities, seat, loaded.ownerCode);
++}
++
++function preserveMessage(raw: string, saved: string | undefined): string {
++    return `實際：存檔後字串變成 ${saved ?? 'undefined'}（解不開時被開局表覆寫）\n預期：原字串 ${raw} 保留不變`;
++}
++
++export function createWorldOwnerCodePreserveSuite(): TestSuite {
++    const suite = new TestSuite('WorldOwnerCodePreserve (解不開的城主字串保留)');
++
++    suite.test('(a) 正常字串：讀存檔→存檔，字串與城主不變（綠）', () => {
++        const saved = loadThenSave(SILI_STRING);
++        assert.isTrue(saved === SILI_STRING, `實際：存檔後字串為 ${saved ?? 'undefined'}\n預期：與原字串 ${SILI_STRING} 相同`);
++        const decoded = decodeCityOwners(SILI_STRING, startCityOwners('sili'));
++        const back = decodeCityOwners(saved, startCityOwners('sili'));
++        assert.equals(JSON.stringify(decoded), JSON.stringify(back));
++    });
++
++    suite.test('(b) 太長字串（超過 61 城上限）：讀入後存檔，原字串保留（預期紅）', () => {
++        const saved = loadThenSave(TOO_LONG);
++        assert.isTrue(saved === TOO_LONG, preserveMessage(TOO_LONG, saved));
++    });
++
++    suite.test('(c) 含不認得字元（W1:z…）：讀入後存檔，原字串保留（預期紅）', () => {
++        const saved = loadThenSave(UNKNOWN_CHAR);
++        assert.isTrue(saved === UNKNOWN_CHAR, preserveMessage(UNKNOWN_CHAR, saved));
++    });
++
++    suite.test('(d) 存讀兩輪：(c) 的壞字串經過兩次讀→存後仍保留原字串（預期紅）', () => {
++        const first = loadThenSave(UNKNOWN_CHAR);
++        const second = loadThenSave(first ?? '');
++        assert.isTrue(second === UNKNOWN_CHAR, `實際：第一輪存檔為 ${first ?? 'undefined'}，第二輪為 ${second ?? 'undefined'}\n預期：兩輪後仍為原字串 ${UNKNOWN_CHAR}`);
++    });
++
++    suite.test('(e) 正常占城後存檔：玩家城主寫進字串，讀回仍正確（綠，合併做法基準）', () => {
++        const seat = 'sili';
++        const captured = captureOwnerOnly(startCityOwners(seat), 'wei');
++        assert.isTrue(captured.cityId !== undefined, '實際：占城沒有打下任何城\n預期：應打下一城');
++        const s = worldCityOwnersField(undefined, seat, captured.owners);
++        assert.isTrue(s !== undefined, `實際：存檔字串為 undefined\n預期：有效字串`);
++        const back = decodeCityOwners(s, startCityOwners(seat));
++        assert.isTrue(back !== null, `實際：剛寫出的字串 ${s} 解不開\n預期：可解回城主表`);
++        assert.equals(JSON.stringify(captured.owners), JSON.stringify(back));
++        assert.equals('player', back![captured.cityId!]);
++    });
++
++    return suite;
++}
+-- 
+2.43.0
