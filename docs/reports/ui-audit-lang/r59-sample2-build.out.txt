@@ -1,0 +1,49 @@
+[r59-sample2 build]
+ROOT=/home/user/cloud-sim-work/r89-wt-r58
+HEAD=447e590adcbc683c59f3b6e4c69f3d27c75580a8
+status --porcelain：乾淨
+[ok] ServiceLoader.initialize()（bindSaveStorage 已組 store）
+isLifeBondsEnabled()（預設）=false
+[ok] startNewGameWithStarters
+[ok] enrollGenerals（child-a、child-b）
+[ok] enrollGenerals（張飛、魏延）
+[ok] enrollGenerals（補至 5 人以上）
+名冊人數：14
+登記兵符候選 18 張（目錄 40 張；候選不在目錄：無）
+[ok] registerTallyCards（18）
+[ok] setDeck（4）
+setDeck 回傳卡組：["tiger-tally-dan-yang","tiger-tally-tie-qi","tiger-tally-cavalry-shock","tiger-tally-infantry-wall"]
+[ok] equipTally tiger-tally-dan-yang -> zhang-fei
+[ok] equipTally tiger-tally-cavalry-shock -> wei-yan
+[ok] grantSlainGeneralGear（zhang-fei）
+[ok] grantSlainGeneralGear（wei-yan）
+[ok] grantSlainGeneralGear（xiahou-dun）
+[ok] grantSlainGeneralGear（zhang-he）
+[ok] grantSlainGeneralGear（sun-ce）
+[ok] grantSlainGeneralGear（gan-ning）
+[ok] grantSlainGeneralGear（zhao-yun）
+[ok] grantSlainGeneralGear（child_starter_seedling）
+[ok] grantSlainGeneralGear（child-a）
+[ok] grantSlainGeneralGear（child-b）
+[ok] equipGear gear:prisoner:child-b -> child-b
+equipGear 結果：{"ok":true,"records":[{"Inventory_ID":"r59s2:tiger-tally-bai-er","Item_Type":"TALLY","Slot_Type":"TALLY","Bound_General_UID":null,"Quantity":1,"Quality":"R","Source_Type":"Recruitment","Display_Bucket":"TALLY","Is_Displayed":false,"Attributes":{"TigerTallyScore":0,"Star":1,"Star_Exp":0,"Source_Template_ID":"tiger-tally-bai-er","Source_General_UID":"","Acquired_Season":0,"Troop_Type":"shield"}},{"Inventory_ID":"r59s2:tiger-tally-cavalry-shock","Item_Type":"TALLY","Slot_Type":"TALLY","Bound_General_UID":"wei-yan","Quantity":1,"Quality":"R","Source_Type":"Recruitment","Display_Bucket":"TALLY","Is_Displayed":false,"Attributes":{"TigerTallyScore":0,"Star":1,"Star_Exp":0,"Source_Template_ID":"tiger-tally-cavalry-shock","Source_General_UID":"","Acquired_Season":0,"Troop_Type":"cavalry"}},{"Inventory_ID":"r59s2:tiger-tally-changshan-nu","Item_Type":"TALLY","Slot_Type":"TALLY","Bound_General_UID":null,"Quantity":1,"Quality":"R","Source_Type":"Recruitment","Display_Bucket":"TALLY","Is_Displayed":false,"Attributes":{"TigerTallyScore":0,"Star":1,"Star_Exp":0,"Source_Template_ID":"tiger-tally-changshan-nu","Source_General_UID":"","Acquired_Season":0,"Troop_Type":"cavalry"}},{"Inventory_ID":"r59s2:tiger-tally-da-qiao","Item_Type":"TALLY","Slot_Type":"TALLY","Bound_General_UID":null,"Quantity":1,"Quality":"R","Source_Type":"Recruitment","Display_Bucket":"TALLY","Is_Displayed":false,"Attributes":{"TigerTallyScore":0,"Star":1,"Star_Exp":0,"Source_Template_ID":"tiger-tally-da-qiao","Source_General_UID":"","Acquired_Season":0,"Troop_Type":"archer"}},{"Inventory_ID":"r59s2:tiger-tally-dan-yang","Item_Type":"TALLY","Slot_Type":"TALLY","Bound_General_UID":"zhang-fei","Quantity":1,"Quality":"R","Source_Type":"Recruitment","Display_Bucket":"TALLY","Is_Displayed":false,"Attributes":{"TigerTallyScore":0,"Star":1,"Star_Exp":0,"Source_Template_ID":"tiger-tally-dan-yang","Source_General_UID":"","Acquired_Season":0,"Troop_Type":"infantry"}},{"Inventory_ID":"r59s2:tiger-tally-e-lai-fu","Item_Type":"TALLY","Slot_Type":"TALLY","Bound_General_UID":null,"Quantity":1,"Quality":"R","Source_Type":"Recruitment","Display_Bucket":"TALLY","Is_Displayed":false,"Attributes":{"TigerTallyScore":0,"Star":1,"Star_Exp":0,"Source_Template_ID":"tiger-tally-e-lai-fu","Source_General_UID":"","Acquired_Season":0,"Troop_Type":"infantry"}},{"Inventory_ID":"r59s2:tiger-tally-feng-xiao-fu","Item_Type":"TALLY","Slot_Type":"TALLY","Bound_General_UID":null,"Quantity":1,"Quality":"R","Source_Type":"Recruitment","Display_Bucket":"TALLY","Is_Displayed":false,"Attributes":{"TigerTallyScore":0,"Star":1,"Star_Exp":0,"Source_Template_ID":"tiger-tally-feng-xiao-fu","Source_General_UID":"","Acquired_Season":0,"Troop_Type":"archer"}},{"Inventory_ID":"r59s2:tiger-tally-hu-chi-fu","Item_Type":"TALLY","Slot_Type":"TALLY","Bound_General_UID":null,"Quantity":1,"Quality":"R","Source_Type":"Recruitment","Display_Bucket":"TALLY","Is_Displayed":false,"Attributes":{"TigerTallyScore":0,"Star":1,"Star_Exp":0,"Source_Template_ID":"tiger-tally-hu-chi-fu","Source_General_UID":"","Acquired_Season":0,"Troop_Type":"infantry"}},{"Inventory_ID":"r59s2:tiger-tally-infantry-wall","Item_Type":"TALLY","Slot_Type":"TALLY","Bound_General_UID":null,"Quantity":1,"Quality":"R","Source_Type":"Recruitment","Display_Bucket":"TALLY","Is_Displayed":false,"Attributes":{"TigerTallyScore":0,"Star":1,"Star_Exp":0,"Source_Template_ID":"tiger-tally-infantry-wall","Source_General_UID":"","Acquired_Season":0,"Troop_Type":"infantry"}},{"Inventory_ID":"r59s2:tiger-tally-jie-fan","Item_Type":"TALLY","Slot_Type":"TALLY","Bound_General_UID":null,"Quantity":1,"Quality":"R","Source_Type":"Recruitment","Display_Bucket":"TALLY","Is_Displayed":false,"Attributes":{"TigerTallyScore":0,"Star":1,"Star_Exp":0,"Source_Template_ID":"tiger-tally-jie-fan","Source_General_UID":"","Acquired_Season":0,"Troop_Type":"infantry"}},{"Inventory_ID":"r59s2:tiger-tally-jin-fan","Item_Type":"TALLY","Slot_Type":"TALLY","Bound_General_UID":null,"Quantity":1,"Quality":"R","Source_Type":"Recruitment","Display_Bucket":"TALLY","Is_Displayed":false,"Attributes":{"TigerTallyScore":0,"Star":1,"Star_Exp":0,"Source_Template_ID":"tiger-tally-jin-fan","Source_General_UID":"","Acquired_Season":0,"Troop_Type":"infantry"}},{"Inventory_ID":"r59s2:tiger-tally-lang-gu-fu","Item_Type":"TALLY","Slot_Type":"TALLY","Bound_General_UID":null,"Quantity":1,"Quality":"R","Source_Type":"Recruitment","Display_Bucket":"TALLY","Is_Displayed":false,"Attributes":{"TigerTallyScore":0,"Star":1,"Star_Exp":0,"Source_Template_ID":"tiger-tally-lang-gu-fu","Source_General_UID":"","Acquired_Season":0,"Troop_Type":"archer"}},{"Inventory_ID":"r59s2:tiger-tally-long-dan","Item_Type":"TALLY","Slot_Type":"TALLY","Bound_General_UID":null,"Quantity":1,"Quality":"R","Source_Type":"Recruitment","Display_Bucket":"TALLY","Is_Displayed":false,"Attributes":{"TigerTallyScore":0,"Star":1,"Star_Exp":0,"Source_Template_ID":"tiger-tally-long-dan","Source_General_UID":"","Acquired_Season":0,"Troop_Type":"cavalry"}},{"Inventory_ID":"r59s2:tiger-tally-teng-jia","Item_Type":"TALLY","Slot_Type":"TALLY","Bound_General_UID":null,"Quantity":1,"Quality":"R","Source_Type":"Recruitment","Display_Bucket":"TALLY","Is_Displayed":false,"Attributes":{"TigerTallyScore":0,"Star":1,"Star_Exp":0,"Source_Template_ID":"tiger-tally-teng-jia","Source_General_UID":"","Acquired_Season":0,"Troop_Type":"infantry"}},{"Inventory_ID":"r59s2:tiger-tally-tie-qi","Item_Type":"TALLY","Slot_Type":"TALLY","Bound_General_UID":null,"Quantity":1,"Quality":"R","Source_Type":"Recruitment","Display_Bucket":"TALLY","Is_Displayed":false,"Attributes":{"TigerTallyScore":0,"Star":1,"Star_Exp":0,"Source_Template_ID":"tiger-tally-tie-qi","Source_General_UID":"","Acquired_Season":0,"Troop_Type":"cavalry"}},{"Inventory_ID":"r59s2:tiger-tally-wu-guo","Item_Type":"TALLY","Slot_Type":"TALLY","Bound_General_UID":null,"Quantity":1,"Quality":"R","Source_Type":"Recruitment","Display_Bucket":"TALLY","Is_Displayed":false,"Attributes":{"TigerTallyScore":0,"Star":1,"Star_Exp":0,"Source_Template_ID":"tiger-tally-wu-guo","Source_General_UID":"","Acquired_Season":0,"Troop_Type":"navy"}},{"Inventory_ID":"r59s2:tiger-tally-xian-deng","Item_Type":"TALLY","Slot_Type":"TALLY","Bound_General_UID":null,"Quantity":1,"Quality":"R","Source_Type":"Recruitment","Display_Bucket":"TALLY","Is_Displayed":false,"Attributes":{"TigerTallyScore":0,"Star":1,"Star_Exp":0,"Source_Template_ID":"tiger-tally-xian-deng","Source_General_UID":"","Acquired_Season":0,"Troop_Type":"archer"}},{"Inventory_ID":"r59s2:tiger-tally-yuan-rong","Item_Type":"TALLY","Slot_Type":"TALLY","Bound_General_UID":null,"Quantity":1,"Quality":"R","Source_Type":"Recruitment","Display_Bucket":"TALLY","Is_Displayed":false,"Attributes":{"TigerTallyScore":0,"Star":1,"Star_Exp":0,"Source_Template_ID":"tiger-tally-yuan-rong","Source_General_UID":"","Acquired_Season":0,"Troop_Type":"archer"}},{"Inventory_ID":"gear:prisoner:child-b","Item_Type":"OTHER","Slot_Type":"GEAR","Bound_General_UID":null,"Quantity":1,"Quality":"SR","Source_Type":"Prisoner","Display_Bucket":"GENERAL_BAG","Is_Displayed":true,"Attributes":{"Acquired_Season":1},"Gear_ID":"GEAR_WEAPON_TWIN_SWORDS","equippedBy":"child-b","slotId":"WEAPON"}]}
+[ok] captureFamousHorse mount_chitu
+captureFamousHorse 回傳：true（false＝已擁有或 not_found）
+[ok] graduateFromAcademy child-a
+[ok] setAcademyRecord child-b（在學）
+[ok] becomeLifeConfidants zhang-fei + wei-yan
+becomeLifeConfidants 結果：{"ok":false,"reason":"disabled"}
+[ok] session.save（via localApi.api save.full）
+save.load 快照頂層鍵數：62
+
+── 計數（save.load 讀回）──
+卡組 deck：4  ["tiger-tally-dan-yang","tiger-tally-tie-qi","tiger-tally-cavalry-shock","tiger-tally-infantry-wall"]
+兵符 tallyCards：18；已上身（tallyHoldings 非空）：2  {"r59s2:tiger-tally-dan-yang":"zhang-fei","r59s2:tiger-tally-cavalry-shock":"wei-yan"}
+裝備 gear 紀錄：1（已穿：1）
+坐騎 stable：1  {"famousHorseIds":["mount_chitu"]}
+學府 academy committed childId：child-b；lastAcademyGraduate：{"titleId":"academy-graduate:child-a","grade":"C","mentorGratitudeLevel":0,"topMentorId":null}
+婚配 lifeBonds：0
+讀回 snapshot 含 commandOutbox：否（正常，已拿掉）
+
+匯出 /home/user/cloud-sim-work/r43-wt/docs/reports/ui-audit-lang/r59-sample2.json
+sha256 r59-sample2.json 1b895a9d21576ba1bcebb1cd8af26bace50204b157abc02e5c6ff4a14c0c9899
