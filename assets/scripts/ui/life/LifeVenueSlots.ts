@@ -127,3 +127,37 @@ export function placeVenueFigures(file: VenueSlotsFile, venueId: string, ids: re
     placed.sort((a, b) => a.y - b.y || (a.id < b.id ? -1 : 1));
     return placed.map((p, order) => ({ ...p, order }));
 }
+
+/** 店內名牌（或泡泡）矩形；x、y 為左下角，單位同畫面單位 */
+export interface NametagRect {
+    id: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+}
+
+/**
+ * 名牌避讓（純函式）：依輸入順序逐一放名牌，碰到已放的名牌或泡泡矩形就往上推到它頂端再加 gap，直到不重疊。
+ * 只往上推（名牌掛在頭上）。回傳與輸入同順序、每人一筆的新矩形。
+ */
+export function separateNametags(boxes: readonly NametagRect[], avoid: readonly NametagRect[], gap: number): NametagRect[] {
+    const placed: NametagRect[] = [];
+    const obstacles = avoid.slice();
+    for (const b of boxes) {
+        let y = b.y;
+        let guard = 0;
+        for (;;) {
+            let hit: NametagRect | null = null;
+            for (const o of obstacles) {
+                if (b.x < o.x + o.w && o.x < b.x + b.w && y < o.y + o.h && o.y < y + b.h) { hit = o; break; }
+            }
+            if (!hit || guard++ > boxes.length + avoid.length + 2) break;
+            y = hit.y + hit.h + gap;
+        }
+        const r: NametagRect = { id: b.id, x: b.x, y, w: b.w, h: b.h };
+        placed.push(r);
+        obstacles.push(r);
+    }
+    return placed;
+}

@@ -22,7 +22,9 @@ import { lifeColor, lifeWoodColor } from './LifeLayerUi';
 import { assignVenueDoings, venueDoingIcon, venueDoingProp, type VenueDoing, type VenueDoingProp } from '../LifeVenueDoings';
 import bodyScaleJson from '../../../../resources/data/life-chibi-body-scale.json';
 import { chibiBodyFit, type ChibiBodyFile } from '../LifeChibiBodyScale';
-import { placeVenueFigures, venueFigureClampLeft, type VenueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
+import { placeVenueFigures, separateNametags, venueFigureClampLeft, type NametagRect, type VenueArtRect, type VenueSlotsFile } from '../LifeVenueSlots';
+import { drawNameTag, TAG_FS } from './LifeStreetBigHead';
+import { STREET_NAME_CSS } from '../LifeStreetStyle';
 import { venueLiftDy } from '../LifeVenueCardLayout';
 import { unitsPerCss } from '../StreetPanelLayout';
 import faceBoxJson from '../../../../resources/data/life-chibi-face-box.json';
@@ -68,6 +70,10 @@ export interface VenueFigureEntry {
     readonly seated?: boolean;
     /** 當班工作圖（resources 路徑）；有值時取代頭上的動作圖示 */
     readonly jobIcon?: string;
+    /** 武將名（名牌）；沒有就不掛名牌 */
+    readonly name?: string;
+    /** 找人要找的人：名牌加珊瑚色外框標記 */
+    readonly isTarget?: boolean;
 }
 
 export interface VenueFigureRect { readonly x: number; readonly y: number; readonly w: number; readonly h: number; /** 可見畫面寬（venueArtRect 會給）；直式要有它才用直式站位 */ readonly viewW?: number }
@@ -93,6 +99,8 @@ export class LifeVenueFigureLayer {
     private readonly figures = new Map<string, ShownFigure>();
     private bubbleRoot: Node | null = null;
     private bubble: Node | null = null;
+    /** 店內名牌：掛在各人節點下，位置由 layoutNametags 錯開並避開泡泡 */
+    private nametags: { node: Node; cx: number; headY: number; w: number; h: number; lift: number; k: number }[] = [];
     /** 點擊框容器：一般人在下、當班武將在上；都蓋在人與背景泡泡之下、泡泡之上（見 raiseOverlay） */
     private hitNormal: Node | null = null;
     private hitDuty: Node | null = null;
@@ -190,6 +198,7 @@ export class LifeVenueFigureLayer {
                     this.bodies.push(node);
                     this.breathe(node, p.order * 0.35);
                     this.figures.set(e.id, { cx: figX, headY: footY + fh * (1 - fit.footDrop), unit: rect.h });
+                    this.addNametag(e, group, figX, footY + fh * (1 - fit.footDrop), viewW, rect.h);
                     this.decorate(node, group, venueId, doings[e.id], { cx: figX, headY: footY + fh * (1 - fit.footDrop), fh }, p.order, token, e.jobIcon);
                     this.actIcons.set(e.id, group.children.filter((c) => c.name.indexOf('ActIcon') === 0));
                     if (bubble && e.id === speaker) this.chatter(e.id, tr ? tr(bubble.key, bubble.zh) : bubble.zh, token);
@@ -215,6 +224,7 @@ export class LifeVenueFigureLayer {
                     group.active = true;
                     const headY = tableTop + side * 0.88;
                     this.figures.set(e.id, { cx: mid, headY, unit: rect.h });
+                    this.addNametag(e, group, mid, headY, viewW, rect.h);
                     this.decorate(node, group, venueId, doings[e.id], { cx: mid, headY, fh }, p.order, token, e.jobIcon);
                     this.actIcons.set(e.id, group.children.filter((c) => c.name.indexOf('ActIcon') === 0));
                     if (bubble && e.id === speaker) this.chatter(e.id, tr ? tr(bubble.key, bubble.zh) : bubble.zh, token);
@@ -248,6 +258,7 @@ export class LifeVenueFigureLayer {
                 this.walkViews.push(view);
                 group.active = true;
                 this.figures.set(e.id, { cx: bodyX, headY: footY + fh, unit: rect.h });
+                this.addNametag(e, group, bodyX, footY + fh, viewW, rect.h);
                 this.decorate(view.node, group, venueId, doings[e.id], { cx: bodyX, headY: footY + fh, fh }, p.order, token, e.jobIcon);
                     this.actIcons.set(e.id, group.children.filter((c) => c.name.indexOf('ActIcon') === 0));
                 if (bubble && e.id === speaker) this.chatter(e.id, tr ? tr(bubble.key, bubble.zh) : bubble.zh, token);
@@ -321,6 +332,33 @@ export class LifeVenueFigureLayer {
     }
 
     /** 座位前的小桌：遮住大頭圖以下的位置 */
+    /** 店內名牌：與大街同一套畫法；cx、headY＝這人的站位與頭頂，名牌先放在頭上再由 layoutNametags 錯開 */
+    private addNametag(e: VenueFigureEntry, group: Node, cx: number, headY: number, viewW: number, unit: number): void {
+        if (!e.name) return;
+        const node = newUiNode('Nametag', group);
+        const size = drawNameTag(node, e.name, TAG_FS, !!e.isTarget);
+        const css = unitsPerCss(viewW, unit);
+        const k = (STREET_NAME_CSS * css) / TAG_FS;
+        node.setScale(k, k, 1);
+        this.nametags.push({ node, cx, headY, w: size.w * k, h: size.h * k, lift: (size.h + size.gap) * k, k });
+        this.layoutNametags();
+    }
+
+    /** 名牌避讓：逐一往上推開彼此與說話泡泡（純函式 separateNametags） */
+    private layoutNametags(): void {
+        this.nametags = this.nametags.filter((t) => t.node.isValid);
+        const avoid: NametagRect[] = [];
+        const b = this.bubble;
+        const bt = b?.isValid ? b.getComponent(UITransform) : null;
+        if (b && bt) avoid.push({ id: 'bubble', x: b.position.x, y: b.position.y, w: bt.width, h: bt.height });
+        const boxes: NametagRect[] = this.nametags.map((t, i) => ({ id: String(i), x: t.cx - t.w / 2, y: t.headY + t.k * 2, w: t.w, h: t.h }));
+        const out = separateNametags(boxes, avoid, 0);
+        for (let i = 0; i < this.nametags.length; i++) {
+            const t = this.nametags[i];
+            t.node.setPosition(t.cx, out[i].y + t.lift, 0);
+        }
+    }
+
     private addTable(group: Node, cx: number, footY: number, side: number, h: number): void {
         const n = newUiNode('Table', group);
         n.setPosition(cx, footY, 0);
@@ -714,6 +752,7 @@ export class LifeVenueFigureLayer {
         lb.string = text;
         fitLabel(lb, w, h, font * 0.5);
         this.bubble = box;
+        this.layoutNametags();
         this.quietIcons = this.actIcons.get(id) ?? [];
         for (const n of this.quietIcons) if (n.isValid) n.active = false;
         box.on?.(Node.EventType.TOUCH_START, (e: EventTouch) => { e.propagationStopped = true; });
@@ -755,6 +794,7 @@ export class LifeVenueFigureLayer {
         if (!b) return;
         Tween.stopAllByTarget(b);
         if (b.isValid) b.destroy();
+        this.layoutNametags();
     }
 
     public hide(): void {
@@ -764,6 +804,7 @@ export class LifeVenueFigureLayer {
         const alive = this.root.isValid;
         if (alive) this.root.active = false;
         this.clearBubble();
+        this.nametags = [];
         if (this.bubbleRoot) Tween.stopAllByTarget(this.bubbleRoot);
         this.bubbleRoot = null;
         this.hitNormal = null;

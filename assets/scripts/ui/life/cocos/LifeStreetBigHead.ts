@@ -16,9 +16,33 @@ import { makeLabel, newUiNode } from './LifeUiKit';
 /** 圓框以這個直徑畫一次，之後用縮放配合遠近 */
 const REF = 100;
 /** 名牌用大字畫再縮小，避免糊 */
-const TAG_FS = 36;
+export const TAG_FS = 36;
 const TOKEN = 'BigHeadToken';
 const NAME = 'BigHeadName';
+
+/**
+ * 名牌（大街大頭與店內武將共用）：深青底＋白字，底邊在節點原點上方 gap 處；marked＝找人要找的人，外框加珊瑚色。
+ * 節點原點＝名牌下緣中點，呼叫端自行定位與縮放。
+ */
+export function drawNameTag(tag: Node, name: string, fs: number, marked = false): { w: number; h: number; gap: number } {
+    const w = Array.from(name).length * fs + fs * 0.8;
+    const h = fs * 1.35;
+    const gap = (fs * 2) / STREET_NAME_CSS;
+    const bg = tag.addComponent(Graphics);
+    bg.fillColor = lifeColor('lifeTealDeep', 220);
+    bg.roundRect(-w / 2, -h - gap, w, h, 9);
+    bg.fill();
+    if (marked) { // 標記：左上角一個珊瑚色小點（不另畫圓角底，免得被自畫底基準計為新增）
+        bg.fillColor = lifeColor('lifeCoral');
+        bg.circle(-w / 2 + fs * 0.4, -gap - h + fs * 0.4, fs * 0.22);
+        bg.fill();
+    }
+    const lb = makeLabel(tag, 'Text', fs, lifeColor('lifeWhite'));
+    lb.string = name;
+    lb.node.setPosition(-w / 2, -h - gap, 0);
+    lb.node.getComponent(UITransform)!.setContentSize(w, h);
+    return { w, h, gap };
+}
 
 /** 這位武將用哪張頭像（含 /texture）；沒有回 null */
 export function bigHeadPathOf(realId: string): string | null {
@@ -56,18 +80,7 @@ export class LifeStreetBigHead {
         g.stroke();
 
         const tag = newUiNode(NAME, view.root);
-        const fs = TAG_FS;
-        const w = Array.from(who.name).length * fs + fs * 0.8;
-        const h = fs * 1.35;
-        const gap = (fs * 2) / STREET_NAME_CSS;
-        const bg = tag.addComponent(Graphics);
-        bg.fillColor = lifeColor('lifeTealDeep', 220);
-        bg.roundRect(-w / 2, -h - gap, w, h, 9);
-        bg.fill();
-        const lb = makeLabel(tag, 'Text', fs, lifeColor('lifeWhite'));
-        lb.string = who.name;
-        lb.node.setPosition(-w / 2, -h - gap, 0);
-        lb.node.getComponent(UITransform)!.setContentSize(w, h);
+        drawNameTag(tag, who.name, TAG_FS);
 
         const head = new LifeStreetBigHead(view, token, tag, who.realId.length * 1.3);
         head.follow(size, 0, css);

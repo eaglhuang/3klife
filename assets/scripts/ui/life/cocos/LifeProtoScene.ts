@@ -5176,7 +5176,8 @@ export class LifeProtoScene extends Component {
             const own = a.figure ? null : this.headPickOf(a.id); // 沒全身圖：本人大頭坐桌後（借來的臉不用）
             const art = a.figure ?? (own && !own.borrowed ? own.path : null);
             if (!art) continue;
-            entries.push({ id: a.id, path: art.replace(/\/texture$/, ''), sortKey: this.realIdOfActor(a.id), walk: a.figure ? this.walkSheetOf(a.id) : null, seated: !a.figure, jobIcon: this.dutyIconOf(a.id, this.practiceSceneId) });
+            const marked = this.isSearching() && (this.opts.visit?.state.targetIds ?? []).indexOf(a.id) >= 0;
+            entries.push({ id: a.id, path: art.replace(/\/texture$/, ''), sortKey: this.realIdOfActor(a.id), walk: a.figure ? this.walkSheetOf(a.id) : null, seated: !a.figure, jobIcon: this.dutyIconOf(a.id, this.practiceSceneId), name: this.nameOf(a.id), isTarget: marked });
             people.push({ id: a.id, realId: this.realIdOfActor(a.id), activity: activityOf(this.cfg, this.practiceSceneId, slotNow, this.adultActor(a.id)), working: this.workedHere.has(a.id) });
         }
         const duoLines = (duoLinesJson as unknown as { lines: DuoLine[] }).lines;
