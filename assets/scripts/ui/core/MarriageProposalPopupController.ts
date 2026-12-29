@@ -130,6 +130,8 @@ export class MarriageProposalPopupController {
             },
             actives: {
                 mpPanel: proposal !== null,
+                // 提示優先：有提示時嫁妝列隱藏，提示框佔它的位置（見 marriageNoticeSlot）
+                mpGift: proposal !== null && !(this._notice || fullNotice),
                 mpEmptyHint: proposal === null && this._notice === '',
                 btnCycleMpStat: probeVisible,
                 btnProbeMpStat: probeVisible,

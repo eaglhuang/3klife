@@ -1,7 +1,7 @@
 // @spec-source → 見 docs/cross-reference-index.md
 /** MarriageProposalReflow — 把 MarriageProposalLayout 套到版面節點上（View）。 */
 import { Label, Node, UITransform, Widget } from 'cc';
-import { marriageProposalLayout, type MpBox } from '../core/MarriageProposalLayout';
+import { marriageNoticeSlot, marriageProposalLayout, type MpBox } from '../core/MarriageProposalLayout';
 
 const BUTTON_LABELS: ReadonlyArray<readonly [string, string]> = [
     ['btnCloseMp', 'closeMpLabel'], ['btnCycleMpStat', 'cycleMpStatLabel'], ['btnProbeMpStat', 'probeMpStatLabel'],
@@ -30,6 +30,9 @@ export function reflowMarriageProposal(host: Node, getNode: (id: string) => Node
         const node = getNode(id);
         if (node) place(node, box);
     }
+    // 提示優先：有提親、嫁妝列被隱藏時，提示框佔嫁妝列的位置
+    const notice = getNode('mpNotice');
+    if (notice) place(notice, marriageNoticeSlot(layout, !!getNode('mpPanel')?.active && !getNode('mpGift')?.active));
     for (const [button, labelId] of BUTTON_LABELS) {
         const label = getNode(labelId);
         const box = layout.boxes[button];

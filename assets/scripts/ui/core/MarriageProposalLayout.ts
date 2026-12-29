@@ -14,6 +14,11 @@ const PAD_Y = 48;
 const GAP = 12;
 const BUTTON_H = 130;
 
+/** 提示框的位置：有提親又有提示（嫁妝列隱藏）時，提示佔嫁妝列的位置；否則維持原來的 mpNotice 框 */
+export function marriageNoticeSlot(layout: MarriageProposalLayout, noticeInGiftRow: boolean): MpBox {
+    return noticeInGiftRow ? layout.boxes.mpGift : layout.boxes.mpNotice;
+}
+
 export function marriageProposalLayout(visibleW: number, visibleH: number): MarriageProposalLayout {
     const portrait = visibleH > visibleW;
     const w = Math.min(MAX_W, visibleW - MARGIN * 2);
