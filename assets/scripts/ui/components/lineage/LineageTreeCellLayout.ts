@@ -67,6 +67,11 @@ export interface LineagePageMetrics {
     cell: LineageCellSize;
 }
 
+/** 直拿一排四格的寬（佔宿主寬）：留出外框邊距後四格仍不互蓋 */
+export const LINEAGE_PORTRAIT_CELL_W_FRAC = 0.22;
+/** 卡緣離外框的最小距離（設計像素）；傳承頁卡片中心會被夾回這條邊界內 */
+export const LINEAGE_CARD_EDGE_PAD = 12;
+
 /** 直拿的最低字級（360 寬手機上 40 設計單位約 13～14px） */
 export const LINEAGE_PORTRAIT_MIN_FONT = 44;
 
@@ -89,7 +94,7 @@ export function lineagePageMetrics(width: number, height: number, findRow = fals
             footerH, footerButtonH: 180 * k, footerButtonY: buttonBar / 2, clanY: buttonBar + clanRow / 2,
             footerFont: LINEAGE_PORTRAIT_MIN_FONT, hintFont: LINEAGE_PORTRAIT_MIN_FONT,
             pagerH: 180 * k,
-            cell: { width: width * 0.232, height: Math.min(340, bodyH * 0.2), nameFont: 56, subFont: LINEAGE_PORTRAIT_MIN_FONT },
+            cell: { width: width * LINEAGE_PORTRAIT_CELL_W_FRAC, height: Math.min(340, bodyH * 0.2), nameFont: 56, subFont: LINEAGE_PORTRAIT_MIN_FONT },
         };
     }
     // 橫拿：手機高度的畫面（≥900）把分頁鈕與頁尾鈕墊高到好按
@@ -145,4 +150,93 @@ export function lineageHouseRows(
     const childY = take(cardH);
     const childPagerY = take(childPager ? pagerH : 0);
     return { cardH, parentY, selfY, spousePagerY, childY, childPagerY, candidatesY: take(candidatesH) };
+}
+
+/** 卡片中心夾回外框邊距內（卡不貼框）；卡比可用寬還寬時置中。 */
+export function lineageClampCardCenter(x: number, y: number, width: number, height: number, hostWidth: number, hostHeight: number): { x: number; y: number } {
+    const clamp = (v: number, size: number, span: number): number => {
+        const lo = -span / 2 + LINEAGE_CARD_EDGE_PAD + size / 2;
+        const hi = span / 2 - LINEAGE_CARD_EDGE_PAD - size / 2;
+        return lo > hi ? 0 : Math.min(hi, Math.max(lo, v));
+    };
+    return { x: clamp(x, width, hostWidth), y: clamp(y, height, hostHeight) };
+}
+
+/** 一張卡裡頭像與三行字的位置（卡中心為原點）；寬不小於高為橫式（頭像在左），否則直式（頭像在上）。 */
+export interface LineageCardArtLayout {
+    size: number;
+    avatarX: number;
+    avatarY: number;
+    textX: number;
+    textY: number;
+    textW: number;
+    textH: number;
+}
+
+export function lineageCardArtLayout(width: number, height: number): LineageCardArtLayout {
+    const pad = Math.min(width, height) * 0.06;
+    if (width >= height) {
+        const size = Math.max(0, Math.min(height - 2 * pad, width * 0.4));
+        const textL = -width / 2 + 2 * pad + size;
+        const textR = width / 2 - pad;
+        return {
+            size, avatarX: -width / 2 + pad + size / 2, avatarY: 0,
+            textX: (textL + textR) / 2, textY: 0, textW: Math.max(0, textR - textL), textH: Math.max(0, height - 2 * pad),
+        };
+    }
+    const size = Math.max(0, Math.min(width - 2 * pad, (height - 2 * pad) * 0.5));
+    const avatarY = height / 2 - pad - size / 2;
+    const textTop = height / 2 - 2 * pad - size;
+    const textBottom = -height / 2 + pad;
+    return {
+        size, avatarX: 0, avatarY,
+        textX: 0, textY: (textTop + textBottom) / 2, textW: Math.max(0, width - 2 * pad), textH: Math.max(0, textTop - textBottom),
+    };
+}
+
+/** 字寬估算（em）：ASCII 字母數字 0.55、空白 0.3、其餘（CJK、假名、全形）1.0；純字元計數，不依賴字型量測。 */
+export function lineageTextEm(text: string): number {
+    let em = 0;
+    for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        if (code === 0x20) em += 0.3;
+        else if (code < 0x80) em += 0.55;
+        else em += 1;
+    }
+    return em;
+}
+
+/** 直拿頁尾一列鈕的排法：鈕寬、中心 x（相對宿主中心）與共用字級。 */
+export interface LineageFooterButtonRow {
+    widths: number[];
+    xs: number[];
+    font: number;
+    /** 每顆字都放得進鈕（字級不低於 minFont） */
+    fits: boolean;
+}
+
+/**
+ * 直拿頁尾一列鈕：鈕寬依各鈕字串的字寬（lineageTextEm）比例分配，字多的鈕較寬；鈕距 gap、離框 edge。
+ * 三鈕共用一個字級：取「基準字級」與「最窄放得下的字級」較小者；放不下時不低於 minFont，fits 回傳 false。
+ * pad 為鈕內左右總留白（與 paintButton 的 label 寬 −12 一致）。
+ */
+export function lineageFooterButtons(
+    labels: readonly string[], hostWidth: number, baseFont: number, minFont: number,
+    edge: number = 24, gap: number = 16, pad: number = 12,
+): LineageFooterButtonRow {
+    const n = labels.length;
+    const avail = Math.max(0, hostWidth - 2 * edge - (n - 1) * gap);
+    const em = labels.map((s) => Math.max(0.01, lineageTextEm(s)));
+    const sum = em.reduce((a, b) => a + b, 0);
+    const widths = em.map((e) => (sum > 0 ? avail * e / sum : 0));
+    let maxFont = Infinity;
+    for (let i = 0; i < n; i++) maxFont = Math.min(maxFont, (widths[i] - pad) / em[i]);
+    const font = Math.max(minFont, Math.min(baseFont, Math.floor(maxFont)));
+    const xs: number[] = [];
+    let left = -hostWidth / 2 + edge;
+    for (let i = 0; i < n; i++) {
+        xs.push(left + widths[i] / 2);
+        left += widths[i] + gap;
+    }
+    return { widths, xs, font, fits: n === 0 || maxFont >= minFont };
 }

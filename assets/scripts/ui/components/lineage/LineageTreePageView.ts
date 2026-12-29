@@ -5,12 +5,15 @@
  * 資料來自 LineageTreePageModel 的 ViewModel；本檔只負責把 7 格畫成節點。
  * 節點用程式建在宿主節點下（與 Ds3BloodlineTree 同一做法），重複呼叫只更新文字與顏色，不重建節點。
  * 版面用宿主尺寸的錨點比例換算，不寫死橫式座標。性別框色：女粉紅、男淺藍。
- * 頭像不在本檔載入（不新增圖檔）；缺頭像時格內只顯示名字。
+ * 頭像：有人的格放共用武將圖（GeneralArtView，缺圖自動回剪影＋名字）；未知格放未知剪影。卡片中心夾回外框邊距內。
  */
-import { Color, Graphics, Label, Node, UITransform } from 'cc';
+import { Color, Graphics, Label, Node, Sprite, UITransform } from 'cc';
 import type { LineageTreeCell, LineageTreePageViewModel, LineageTreeText } from '../../../core/systems/LineageTreePageModel';
 import { lifeColor } from '../../life/cocos/LifeLayerUi';
-import { lineageCellCenter, lineageCellSize, type LineageCellSize } from './LineageTreeCellLayout';
+import { lineageCardArtLayout, lineageCellCenter, lineageCellSize, lineageClampCardCenter, type LineageCellSize } from './LineageTreeCellLayout';
+import { avatarPlaceholderPath } from '../../../core/systems/GeneralArtPaths';
+import { services } from '../../../core/managers/ServiceLoader';
+import { GeneralArtView } from '../GeneralArtView';
 import { resolveMaterialScope, type MaterialKind } from '../../core/MaterialPlateLogic';
 import { MaterialPlate } from '../MaterialPlate';
 
@@ -94,12 +97,15 @@ export interface LineageCardContent {
     name: string;
     title: string;
     summary: string;
+    /** 頭像：有 id 放共用武將圖；id 為 null（未知格）放性別未知剪影。沒有此欄位則不畫頭像（道場卡）。 */
+    art?: { id: string | null; gender: 'male' | 'female' };
 }
 
 /** 把一張卡寫進節點（節點已存在則只改內容）；傳承頁與道場頁共用。 */
 export function paintLineageCard(root: Node, nodeName: string, content: LineageCardContent, x: number, y: number, size: LineageCellSize): Node {
     const { width, height, nameFont, subFont } = size;
     const cellNode = addLineageNode(root, nodeName, x, y, width, height);
+    if (content.art) return paintArtCard(root, cellNode, content, size, content.art);
     const frameColor = content.empty ? FRAME_EMPTY : content.gender === 'female' ? FRAME_FEMALE : FRAME_MALE;
     const frame = addLineageNode(cellNode, 'Frame', 0, 0, width, height);
     // 寶藍底板的畫面只留性別框線，底色由材質提供
@@ -122,6 +128,42 @@ export function paintLineageCard(root: Node, nodeName: string, content: LineageC
     return cellNode;
 }
 
+/** 有頭像的卡：頭像在左（橫卡）或上（直卡），三行字在剩下的區域。 */
+function paintArtCard(root: Node, cellNode: Node, content: LineageCardContent, size: LineageCellSize, art: NonNullable<LineageCardContent['art']>): Node {
+    const { width, height, nameFont, subFont } = size;
+    const frame = addLineageNode(cellNode, 'Frame', 0, 0, width, height);
+    const titan = resolveMaterialScope(root) === 'titan';
+    const frameColor = content.empty ? FRAME_EMPTY : content.gender === 'female' ? FRAME_FEMALE : FRAME_MALE;
+    drawLineageFrame(frame, width, height, titan ? CLEAR : content.empty ? EMPTY_FILL : CELL_FILL, frameColor);
+
+    const lay = lineageCardArtLayout(width, height);
+    const avatar = addLineageNode(cellNode, 'Art', lay.avatarX, lay.avatarY, lay.size, lay.size);
+    paintAvatar(avatar, art);
+
+    const rowH = lay.textH / 3;
+    const name = lineageLabel(cellNode, 'Name', lay.textX, lay.textY + rowH, lay.textW, rowH, nameFont, content.empty ? TEXT_EMPTY : TEXT_MAIN);
+    name.string = content.empty ? '' : content.name;
+    const title = lineageLabel(cellNode, 'Title', lay.textX, lay.textY, lay.textW, rowH, subFont, TEXT_TITLE);
+    title.string = content.title;
+    const summary = lineageLabel(cellNode, 'Summary', lay.textX, lay.textY - rowH, lay.textW, rowH, subFont, content.empty ? TEXT_EMPTY : TEXT_SUB);
+    summary.string = content.summary;
+    dressLineageTitan(cellNode, 'plate', ['Frame']);
+    return cellNode;
+}
+
+/** 頭像：有 id 走共用讀取器；無 id 放未知剪影（依性別挑男女版）。 */
+function paintAvatar(avatar: Node, art: NonNullable<LineageCardContent['art']>): void {
+    if (art.id) {
+        const view = avatar.getComponent(GeneralArtView) ?? avatar.addComponent(GeneralArtView);
+        void view.show(art.id, 'avatar');
+        return;
+    }
+    const sprite = avatar.getComponent(Sprite) ?? avatar.addComponent(Sprite);
+    void services().resource.loadSpriteFrame(avatarPlaceholderPath(art.gender)).then((frame) => {
+        if (frame && avatar.isValid) sprite.spriteFrame = frame;
+    }).catch(() => undefined);
+}
+
 /** 傳承頁的一格 → 卡片內容。 */
 function paintCell(root: Node, cell: LineageTreeCell, x: number, y: number, size: LineageCellSize, translate: LineageTextTranslator): void {
     paintLineageCard(root, `LineageCell_${cell.slot}`, {
@@ -130,6 +172,7 @@ function paintCell(root: Node, cell: LineageTreeCell, x: number, y: number, size
         name: cell.name ?? '',
         title: cell.title ? formatLineageText(cell.title, translate) : '',
         summary: formatLineageText(cell.summary, translate),
+        art: { id: cell.id, gender: cell.gender },
     }, x, y, size);
 }
 
@@ -144,7 +187,8 @@ export function paintLineageTreePage(host: Node, vm: LineageTreePageViewModel, t
     const size = layout?.size ?? lineageCellSize(hostW, hostH);
 
     for (const cell of vm.cells) {
-        const { x, y } = lineageCellCenter(cell.xFrac, cell.yFrac, hostW, hostH, layout?.reserve);
+        const raw = lineageCellCenter(cell.xFrac, cell.yFrac, hostW, hostH, layout?.reserve);
+        const { x, y } = lineageClampCardCenter(raw.x, raw.y, size.width, size.height, hostW, hostH);
         paintCell(root, cell, x, y, size, translate);
     }
     return root;

@@ -24,7 +24,8 @@ import { buildLineageTreePageViewModel, lineageTreeInputFromGeneral, type Lineag
 import { graduationTitleNameKeyOf } from '../../../core/systems/nurture/AcademyGraduationTitle';
 import { readTeacherGratitude } from '../../../core/systems/nurture/AcademyTeacherGratitude';
 import { buildHousePageLayout, HOUSE_CARD_NAMES, type HousePager } from './LineageHousePageLayout';
-import { lineageCellCenter, lineageHouseRows, lineagePageMetrics, type LineageCellSize, type LineagePageMetrics } from './LineageTreeCellLayout';
+import { lineageCellCenter, lineageFooterButtons, lineageHouseRows, lineagePageMetrics, type LineageCellSize, type LineagePageMetrics } from './LineageTreeCellLayout';
+import { PHONE_MIN_FONT } from '../../life/cocos/LifeUiKit';
 import { resolveMaterialScope } from '../../core/MaterialPlateLogic';
 import { lineageCardDrawEntry } from './LineageCardDrawEntry';
 import { dojoCandidateLines, dojoCandidateRowsFromSession, paintDojoCandidates } from './LineageDojoCandidates';
@@ -169,11 +170,11 @@ function ensureButton(parent: Node, name: string, onClick: () => void): Node {
     return node;
 }
 
-function paintButton(node: Node, text: string, x: number, y: number, width: number, height: number, selected: boolean): void {
+function paintButton(node: Node, text: string, x: number, y: number, width: number, height: number, selected: boolean, font?: number): void {
     node.setPosition(x, y, 0);
     node.getComponent(UITransform)?.setContentSize(width, height);
     drawLineageFrame(node, width, height, selected ? TAB_FILL_ON : TAB_FILL_OFF, selected ? TAB_BORDER_ON : TAB_BORDER_OFF);
-    const label = lineageLabel(node, 'Text', 0, 0, width - 12, height - 6, Math.round(Math.min(height * 0.45, 60)), selected ? TEXT_ON : TEXT_OFF);
+    const label = lineageLabel(node, 'Text', 0, 0, width - 12, height - 6, font ?? Math.round(Math.min(height * 0.45, 60)), selected ? TEXT_ON : TEXT_OFF);
     label.string = text;
     dressLineageTitan(node, selected ? 'main' : 'sub');
 }
@@ -578,17 +579,22 @@ function render(root: Node): void {
     const third = (width - 64) / 3;
     const footerY = -height / 2 + metrics.footerButtonY;
     const buttonW = portrait ? third : width * (findShown ? 0.16 : 0.22);
+    // 直拿三鈕：依字數分配鈕寬（返回最窄），三鈕同一字級，字級不低於 PHONE_MIN_FONT
+    const pRow = portrait ? lineageFooterButtons([translate('common.back'), drawEntry.label, translate('lineage.dojo.browse')], width, 60, PHONE_MIN_FONT) : null;
+    const pFont = pRow?.font;
     // 找人鈕固定在右下角：橫拿時另外兩顆往左讓位
     const find = findButtonSize(width, height);
     const beside = findShown && !portrait;
-    const browseX = beside ? width / 2 - 14 * unitOf(width, height) - find.w - 16 - buttonW / 2 : portrait ? third + 16 : width * 0.36;
-    const drawX = beside ? browseX - buttonW - 16 : portrait ? 0 : width * 0.12;
-    const backW = portrait ? third : width * 0.16;
-    const backX = portrait ? -third - 16 : -width / 2 + 24 + backW / 2;
-    if (backButton.active) paintButton(backButton, translate('common.back'), backX, footerY, backW, metrics.footerButtonH, false);
-    if (showBrowse) paintButton(browseButton, translate('lineage.dojo.browse'), browseX, footerY, buttonW, metrics.footerButtonH, false);
+    const browseW = pRow ? pRow.widths[2] : buttonW;
+    const drawW = pRow ? pRow.widths[1] : buttonW;
+    const browseX = beside ? width / 2 - 14 * unitOf(width, height) - find.w - 16 - buttonW / 2 : pRow ? pRow.xs[2] : width * 0.36;
+    const drawX = beside ? browseX - buttonW - 16 : pRow ? pRow.xs[1] : width * 0.12;
+    const backW = pRow ? pRow.widths[0] : width * 0.16;
+    const backX = pRow ? pRow.xs[0] : -width / 2 + 24 + backW / 2;
+    if (backButton.active) paintButton(backButton, translate('common.back'), backX, footerY, backW, metrics.footerButtonH, false, pFont);
+    if (showBrowse) paintButton(browseButton, translate('lineage.dojo.browse'), browseX, footerY, browseW, metrics.footerButtonH, false, pFont);
     // 抽傳承卡在「看其他道場」左邊，避免重疊
-    if (drawEntry.visible) paintButton(drawNode, drawEntry.label, drawX, footerY, buttonW, metrics.footerButtonH, false);
+    if (drawEntry.visible) paintButton(drawNode, drawEntry.label, drawX, footerY, drawW, metrics.footerButtonH, false, pFont);
     // 找人切磋：橫拿放在抽傳承卡左邊，直拿放在頁尾上一列（三顆已佔滿頁尾）
     if (sparShown) {
         const sparLabel = sparTranslate('life.qduel.dojo.button');
