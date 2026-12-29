@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "_note": "學府開放門檻（總PM 派工 1040 給定）。第 k 級需同時達到：學府聲望 ≥ reputation[k−1] 且佔有城數 ≥ cities[k−1]。依序開放，開了不回收。",
+  "maxLevel": 5,
+  "reputation": [0, 40, 100, 150, 200],
+  "cities": [0, 0, 2, 4, 7]
+}
