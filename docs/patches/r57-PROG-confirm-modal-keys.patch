@@ -1,0 +1,49 @@
+diff --git a/i18n-requests/PROG-r57-confirm-modal-keys.json b/i18n-requests/PROG-r57-confirm-modal-keys.json
+new file mode 100644
+index 0000000..7292377
+--- /dev/null
++++ b/i18n-requests/PROG-r57-confirm-modal-keys.json
+@@ -0,0 +1,19 @@
++{
++  "task": "PROG-r57-confirm-modal-keys",
++  "requests": [
++    {
++      "key": "ui.battle_resume.saving",
++      "zhTW": "正在記下上一場戰果，請稍候…",
++      "screen": "battle",
++      "maxWidth": 20,
++      "note": "譯名待總PM 過目。戰鬥重播等待存檔時的彈窗內文（BattleUIBridge.ts:2999，waiting 狀態、無按鈕）。"
++    },
++    {
++      "key": "battle.lordwar.body",
++      "zhTW": "打贏敵軍就退。輸了城不會丟，只會被掠走一些軍糧。不理會，敵軍久了也會自己收兵。",
++      "screen": "lobby",
++      "maxWidth": 60,
++      "note": "譯名待總PM 過目。諸侯來攻、非城池圍城版本的迎戰彈窗內文（LobbyScene.ts:10391，siegeCityFallOn() 為假時使用）。"
++    }
++  ]
++}
+diff --git a/i18n-requests/PROG-r57-confirm-modal-keys.translations.json b/i18n-requests/PROG-r57-confirm-modal-keys.translations.json
+new file mode 100644
+index 0000000..c68f5af
+--- /dev/null
++++ b/i18n-requests/PROG-r57-confirm-modal-keys.translations.json
+@@ -0,0 +1,18 @@
++{
++  "task": "PROG-r57-confirm-modal-keys",
++  "note": "譯名待總PM 過目（本側檔 en／ja／zh-CN 全部譯名待總PM 過目）。兩鍵皆為 ConfirmModal 改版缺的內文鍵；其餘缺鍵已見他份申請，未重複。",
++  "translations": {
++    "zh-CN": {
++      "ui.battle_resume.saving": "正在记下上一场战果，请稍候…",
++      "battle.lordwar.body": "打赢敌军就退。输了城不会丢，只会被掠走一些军粮。不理会，敌军久了也会自己收兵。"
++    },
++    "en": {
++      "ui.battle_resume.saving": "Recording the last battle's result, please wait…",
++      "battle.lordwar.body": "Win and the enemy withdraws. A loss does not cost the city; only some grain is seized. If ignored, the enemy eventually withdraws on its own."
++    },
++    "ja": {
++      "ui.battle_resume.saving": "前の戦いの結果を記録しています。少々お待ちください…",
++      "battle.lordwar.body": "勝てば敵軍は退く。負けても城は失われず、兵糧を少し奪われるだけ。放置すれば、敵軍はしばらくして自ら兵を引く。"
++    }
++  }
++}
