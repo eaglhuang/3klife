@@ -1,0 +1,106 @@
+diff --git a/tools_node/cloud-sim/real-city-growth.ts b/tools_node/cloud-sim/real-city-growth.ts
+index 4d840b8dd..ca4078bc2 100644
+--- a/tools_node/cloud-sim/real-city-growth.ts
++++ b/tools_node/cloud-sim/real-city-growth.ts
+@@ -13,11 +13,9 @@
+ // 未接（見 results.md）：academy、academy_class、outing、trading、sparring、mishap_duel、dom_*、work、locals、pop。
+ // 每筆經驗歸來源：activity id；名目＝exp（或 playerExp）×repeatMul[k]，k＝同人同活動本季第幾次；
+ //   實際＝呼叫前後城市經驗差；上限削減＝名目−實際。上限＝seasonCapOfActivity（與遊戲同一函式）。
+-// 學府開放（同一輪）：每年年底記錄 fame 與玩家城數，以 evaluateAcademyOpenGate（cloud/v67-pure-1）逐年判定；輸出 academy-open-years.md。
+-//   名聲與城數在本量測中沒有來源（見報告），結果僅代表量測情境。
+ // 執行：
+ //   TS_NODE_TRANSPILE_ONLY=1 TS_NODE_PROJECT=tsconfig.test.json node -r ts-node/register -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js tools_node/cloud-sim/real-city-growth.ts
+-// 環境變數：RUNS（20）、SEASONS（40）、OUT（results.md 路徑）、OUT_ACADEMY（academy-open-years.md 路徑）。
++// 環境變數：RUNS（20）、SEASONS（40）、OUT（results.md 路徑）。
+ 
+ import * as fs from 'fs';
+ import * as path from 'path';
+@@ -40,6 +38,7 @@ const RUNS = Number(process.env.RUNS ?? 20);
+ const SEASONS = Number(process.env.SEASONS ?? 40);
+ const OUT = process.env.OUT ?? '/tmp/claude-0/s/107717947674/scratchpad/r43-sim/results.md';
+ const OUT_ACADEMY = process.env.OUT_ACADEMY ?? '/tmp/claude-0/s/107717947674/scratchpad/r43-sim/academy-open-years.md';
++const OUT_CAPITAL = process.env.OUT_CAPITAL ?? '/tmp/claude-0/s/107717947674/scratchpad/r43-sim/capital-gate.md';
+ const STRATS = ['battle_only', 'occasional', 'full'] as const;
+ type Strat = typeof STRATS[number];
+ const TIERS = ['small', 'middle', 'large', 'capital'] as const;
+@@ -174,6 +173,10 @@ interface RunResult {
+     firstSeason: Partial<Record<string, number>>;
+     /** 每年年底（第 4、8…季結算後）記下的名聲 fame 與玩家城數 */
+     yearly: Array<{ year: number; fame: number; cities: number }>;
++    /** 最後一季（第 40 季）玩家城的升級條件逐項（cityUpgradeCheck.conditions）與城級、大城類型 */
++    endConds: Array<{ code: string; current: number; required: number; met: boolean }>;
++    endScale: string;
++    endLargeType: string | null;
+     finalTier: string;
+     gross: number;
+     startExp: number;
+@@ -265,7 +268,10 @@ async function runOne(seed: number, strat: Strat): Promise<RunResult> {
+     for (const u of ctx.upgrades) if (firstSeason[u.scale] === undefined) firstSeason[u.scale] = u.season;
+     const endExp = expOf(s, cityId);
+     ctx.spentTotal = spent;
+-    return { firstSeason, yearly, finalTier: scaleOf(s, cityId), gross: endExp - startExp + spent, startExp, endExp, spent, ctx };
++    const endCheck: any = s.cityScreen.cityUpgradeCheck(cityId);
++    const endConds = (endCheck.conditions ?? []).map((c: any) => ({ code: String(c.code), current: Number(c.current), required: Number(c.required), met: Boolean(c.met) }));
++    const endLargeType = String((s as any)._cityDev?.[cityId]?.largeType ?? '');
++    return { firstSeason, yearly, endConds, endScale: scaleOf(s, cityId), endLargeType: endLargeType || null, finalTier: scaleOf(s, cityId), gross: endExp - startExp + spent, startExp, endExp, spent, ctx };
+ }
+ 
+ /** 學府開放：依年底名聲與城數逐年判定（開了不回收）。回傳每級首次開放年（未開為 null）與卡住原因。 */
+@@ -322,6 +328,33 @@ function academySection(strat: Strat, results: RunResult[]): string[] {
+     return lines;
+ }
+ 
++/** 都城條件表（全力經營）：第 10 年底（第 40 季結算後）每項條件現值中位／最高對門檻，與是否達標局數 */
++function capitalSection(results: RunResult[]): string[] {
++    const lines: string[] = [];
++    const out = (line = ''): void => { lines.push(line); };
++    const N = results.length;
++    const scales: Record<string, number> = {};
++    const types: Record<string, number> = {};
++    for (const r of results) { scales[r.endScale] = (scales[r.endScale] ?? 0) + 1; const t = r.endLargeType ?? '-'; types[t] = (types[t] ?? 0) + 1; }
++    out('# 都城 0/20 原因（全力經營，第 10 年底）');
++    out('');
++    out(`局數 ${N}（seed 1..${N}）。第 40 季結束城級：${JSON.stringify(scales)}；大城類型：${JSON.stringify(types)}`);
++    out('');
++    const codes = Array.from(new Set(results.flatMap((r) => r.endConds.map((c) => c.code))));
++    out('| 條件 code | 現值中位 | 現值最高 | 門檻（required 中位） | 達標局數 |');
++    out('|---|---|---|---|---|');
++    for (const code of codes) {
++        const rows = results.map((r) => r.endConds.find((c) => c.code === code)).filter((c): c is { code: string; current: number; required: number; met: boolean } => !!c);
++        const cur = rows.map((c) => c.current);
++        const req = rows.map((c) => c.required);
++        const met = rows.filter((c) => c.met).length;
++        out(`| ${code} | ${median(cur)} | ${Math.max(...cur)} | ${median(req)} | ${met}/${rows.length} |`);
++    }
++    if (codes.length === 0) out('（無條件列出：城已是都城或未達可列階段）');
++    out('');
++    return lines;
++}
++
+ const median = (xs: number[]): number => {
+     if (xs.length === 0) return NaN;
+     const v = [...xs].sort((a, b) => a - b);
+@@ -340,6 +373,7 @@ async function main(): Promise<void> {
+     out('');
+     out(`局數 ${RUNS}（seed 1..${RUNS}）｜季數 ${SEASONS}（${SEASONS / 4} 年）｜玩家城＝homeCityId(playerHallMapSeat)`);
+     out('');
++    const capital: string[] = [];
+     for (const strat of STRATS) {
+         const results: RunResult[] = [];
+         const skipped: Array<{ seed: number; reason: string }> = [];
+@@ -349,6 +383,7 @@ async function main(): Promise<void> {
+         }
+         const N = Math.max(1, results.length);
+         acad.push(...academySection(strat, results));
++        if (strat === 'full') capital.push(...capitalSection(results));
+         out(`## ${STRAT_NAME[strat]}`);
+         out('');
+         out(`有效 ${results.length}/${RUNS} 局${skipped.length ? `；略過 ${skipped.length} 局（首例：seed ${skipped[0].seed}：${skipped[0].reason}）` : ''}`);
+@@ -410,6 +445,7 @@ async function main(): Promise<void> {
+         if (anomalies.length > 12) out(`  - …另 ${anomalies.length - 12} 筆`);
+         out('');
+     }
++    fs.writeFileSync(OUT_CAPITAL, capital.join('\n') + '\n');
+     out(`耗時 ${((Date.now() - t0) / 1000).toFixed(1)} 秒`);
+     fs.mkdirSync(path.dirname(OUT), { recursive: true });
+     fs.writeFileSync(OUT, lines.join('\n') + '\n');
