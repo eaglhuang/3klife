@@ -25,7 +25,7 @@ diff --git a/assets/scripts/core/systems/ImprisonedPrisoner.ts b/assets/scripts/
  }
  
  /** 探望加成（百分點）；次數為負或非數字視為 0，超過上限不再加 */
- diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
 --- a/assets/scripts/core/managers/GameSession.ts
 +++ b/assets/scripts/core/managers/GameSession.ts
 @@ -501,7 +501,7 @@
@@ -47,3 +47,258 @@ diff --git a/assets/scripts/core/systems/ImprisonedPrisoner.ts b/assets/scripts/
          if (roll < rate) {
              const before = this._prison;
              this._prison = { ...this._prison, prisoners: this._prison.prisoners.filter((p) => p.targetUid !== targetUid) };
+diff --git a/tests/ImprisonedPrisoner.test.ts b/tests/ImprisonedPrisoner.test.ts
+--- a/tests/ImprisonedPrisoner.test.ts
++++ b/tests/ImprisonedPrisoner.test.ts
+@@ -24,6 +24,7 @@
+     visitRateBonusOf,
+ } from '../assets/scripts/core/systems/ImprisonedPrisoner';
+ import { persuadeRate } from '../assets/scripts/core/systems/PrisonerOfWar';
++import type { ImprisonedPersuadeResult } from '../assets/scripts/core/systems/ImprisonedPrisoner';
+ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+ 
+ function captive(id: string, faction = 'wei'): GeneralConfig {
+@@ -31,7 +32,7 @@
+ }
+ 
+ async function build(random: () => number = () => 0.99): Promise<GameSession> {
+-    const session = new GameSession();
++    const session = new GameSession(20261105); // 固定種子：勸降擲點由種子決定，測試須可重現
+     session.setRosterStore(new InMemoryRosterStore([]));
+     session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
+     session.setRandomSource(random);
+@@ -41,11 +42,36 @@
+ }
+ 
+ /** 俘虜先被俘、再關進監獄（與既有流程一致） */
+-async function imprisonedSession(random: () => number = () => 0.99, id = 'p'): Promise<GameSession> {
++async function imprisonedSession(random: () => number = () => 0.99, id = 'p', target: GeneralConfig = captive(id)): Promise<GameSession> {
+     const session = await build(random);
+-    await session.capturePrisoner(captive(id));
++    await session.capturePrisoner(target);
+     await session.resolvePrisoner(id, 'imprison');
+     return session;
++}
++
++/** 找一位首勸即成功的俘虜（擲點由 id 固定，逐一試；成功即離監，不會重骰） */
++async function succeedingPrisoner(): Promise<{ session: GameSession; id: string; result: ImprisonedPersuadeResult; before: number }> {
++    for (let i = 0; i < 80; i++) {
++        const id = `p${i}`;
++        // 低 cha、低忠誠的俘虜：基礎率約 20%（否則被夾在下限 1%，探望加成不起作用）
++        const session = await imprisonedSession(() => 0, id, { ...captive(id), cha: 0, loyalty: 0 } as unknown as GeneralConfig);
++        const before = nationRelation(session, 'wei');
++        for (let v = 0; v < IMPRISONED_VISIT_RATE_CAP; v++) await session.visitPrisoner(id); // 探望封頂加成，提高可搜到成功的機率
++        const result = await session.persuadeImprisoned(id);
++        if (result && result.ok) return { session, id, result, before };
++    }
++    throw new Error('找不到首勸成功的俘虜（測試資料需調整）');
++}
++
++/** 找一位「不先探望就首勸即失敗」的俘虜 */
++async function firstTryFailsWithoutVisit(): Promise<{ session: GameSession; id: string }> {
++    for (let i = 0; i < 20; i++) {
++        const id = `p${i}`;
++        const session = await imprisonedSession(() => 0.999, id);
++        const r = await session.persuadeImprisoned(id);
++        if (r && !r.ok && r.reason === 'PERSUADE_FAILED') return { session, id };
++    }
++    throw new Error('找不到首勸失敗的俘虜（測試資料需調整）');
+ }
+ 
+ function nationRelation(session: GameSession, id: string): number {
+@@ -89,18 +115,17 @@
+     });
+ 
+     suite.test('招降成功：離開監獄、入名冊、勢力改玩家、可出戰派工、原勢力邦交小扣', async () => {
+-        const session = await imprisonedSession(() => 0);
+-        const before = nationRelation(session, 'wei');
+-        const result = await session.persuadeImprisoned('p');
+-        assert.isTrue(result!.ok);
+-        assert.isTrue(result!.line.length > 0);
++        // 擲點由存檔種子＋俘虜＋季數固定算出，這裡先找一位會勸成功的俘虜（每位只試一次，不重骰）
++        const { session, id, result, before } = await succeedingPrisoner();
++        assert.isTrue(result.ok);
++        assert.isTrue(result.line.length > 0);
+         assert.equals(0, session.prison.prisoners.length);
+-        const joined = session.roster.find((g) => g.id === 'p');
++        const joined = session.roster.find((g) => g.id === id);
+         assert.isTrue(joined !== undefined);
+         assert.equals(Faction.Player, joined!.faction);
+-        assert.isTrue(session.getDeployableGenerals().some((g) => g.id === 'p'));
++        assert.isTrue(session.getDeployableGenerals().some((g) => g.id === id));
+         assert.equals(relationAfterPersuade(before), nationRelation(session, 'wei'));
+-        assert.equals(IMPRISONED_PERSUADE_RELATION_PENALTY, result!.relationLoss!);
++        assert.equals(IMPRISONED_PERSUADE_RELATION_PENALTY, result.relationLoss!);
+     });
+ 
+     suite.test('招降成功扣邦交比釋放、贖金都輕', () => {
+@@ -181,16 +206,14 @@
+         assert.equals(0, result!.relationGain);
+     });
+ 
+-    suite.test('第一次勸降不必先探望；失敗後不探望不能再勸、不擲骰', async () => {
+-        let rolls = 0;
+-        const session = await imprisonedSession(() => { rolls++; return 0.999; });
+-        const before = rolls;
+-        assert.equals('PERSUADE_FAILED', (await session.persuadeImprisoned('p'))!.reason!);
+-        assert.equals(before + 1, rolls);
+-        assert.equals('NEEDS_VISIT', (await session.persuadeImprisoned('p'))!.reason!);
+-        assert.equals(before + 1, rolls, '沒有再擲');
+-        await session.visitPrisoner('p');
+-        assert.equals('PERSUADE_FAILED', (await session.persuadeImprisoned('p'))!.reason!);
++    suite.test('第一次勸降不必先探望；失敗後不探望不能再勸，且 NEEDS_VISIT 不擲骰（roll、rate 皆為 0）', async () => {
++        const { session, id } = await firstTryFailsWithoutVisit();
++        const blocked = await session.persuadeImprisoned(id);
++        assert.equals('NEEDS_VISIT', blocked!.reason!);
++        assert.equals(0, blocked!.roll, '沒有擲骰');
++        assert.equals(0, blocked!.rate);
++        await session.visitPrisoner(id);
++        assert.equals('PERSUADE_FAILED', (await session.persuadeImprisoned(id))!.reason!);
+     });
+ 
+     return suite;
+diff --git a/tests/CaptiveJoinedClears.test.ts b/tests/CaptiveJoinedClears.test.ts
+--- a/tests/CaptiveJoinedClears.test.ts
++++ b/tests/CaptiveJoinedClears.test.ts
+@@ -11,7 +11,7 @@
+     ({ id, name: id, gender, age: 25, faction: 'wei', hp: 1000, rarityTier: 'common', cha: 60, luk: 30, int: 70, pol: 50 }) as unknown as GeneralConfig;
+ 
+ async function held(target: GeneralConfig, where: '大牢' | '待處置', random = 0.99): Promise<GameSession> {
+-    const s = new GameSession();
++    const s = new GameSession(11); // 固定種子：勸降擲點由種子決定，測試須可重現
+     s.setRosterStore(new InMemoryRosterStore([]));
+     s.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
+     s.startNewGame(11);
+@@ -57,9 +57,18 @@
+         });
+     }
+     suite.test('勸降成功與俘虜當場招降照舊', async () => {
+-        const jailed = await held(captive('p'), '大牢', 0);
+-        assert.isTrue((await jailed.persuadeImprisoned('p'))!.ok);
+-        cleared(jailed, 'p');
++        // 擲點由 id 固定：逐一找一位首勸即成功的俘虜（成功即離監，不重骰）
++        let jailed: GameSession | null = null;
++        let jailedId = '';
++        for (let i = 0; i < 80 && !jailed; i++) {
++            const id = `p${i}`;
++            // 低 cha、低忠誠：基礎率約 20%，探望加成才有作用
++            const s = await held({ ...captive(id), cha: 0, loyalty: 0 } as unknown as GeneralConfig, '大牢', 0);
++            for (let v = 0; v < 5; v++) await s.visitPrisoner(id);
++            if ((await s.persuadeImprisoned(id))!.ok) { jailed = s; jailedId = id; }
++        }
++        assert.isTrue(jailed !== null, '前提：找得到首勸成功的俘虜');
++        cleared(jailed!, jailedId);
+         const fresh = await held(captive('q'), '待處置', 0);
+         assert.isTrue((await fresh.resolvePrisoner('q', 'persuade'))!.joined, '前提：招降成功');
+         cleared(fresh, 'q');
+diff --git a/tests/ImprisonedPersuadeReroll.test.ts b/tests/ImprisonedPersuadeReroll.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/ImprisonedPersuadeReroll.test.ts
+@@ -0,0 +1,106 @@
++/**
++ * ImprisonedPersuadeReroll.test.ts — 監獄勸降不可白拿重骰（v67 B）
++ *
++ * 規則：勸降擲點由「存檔種子＋俘虜＋季數」固定算出，同季內重勸、讀舊備份重勸、
++ * 讀檔後先做別的事再勸，擲點都相同；換季才有新擲點；機率不變（抽樣仍等於原機率）。
++ * 不加存檔欄位、不升存檔版本。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { imprisonedPersuadeRoll } from '../assets/scripts/core/systems/ImprisonedPrisoner';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++function captive(id: string): GeneralConfig {
++    return { id, name: `${id}名`, gender: '男', faction: 'wei', cha: 60, luk: 30, int: 70, pol: 50 } as unknown as GeneralConfig;
++}
++
++/** 每次呼叫都不同的隨機源（舊實作靠它產生不同擲點；新實作不應再讀它） */
++function varyingRandom(): () => number {
++    let n = 0;
++    return () => ((++n) * 0.618034) % 1;
++}
++
++async function imprisonedSession(id: string): Promise<GameSession> {
++    const session = new GameSession(20261105);
++    session.setRosterStore(new InMemoryRosterStore([]));
++    session.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
++    session.setRandomSource(varyingRandom());
++    session.startNewGame(20261105);
++    session.setRandomSource(varyingRandom());
++    await session.capturePrisoner(captive(id));
++    await session.resolvePrisoner(id, 'imprison');
++    return session;
++}
++
++/** 找一位「兩次探望後首勸即失敗」的俘虜（失敗才會留在監獄、才有重勸的問題） */
++async function failingPrisoner(): Promise<{ session: GameSession; id: string; first: { roll: number } }> {
++    for (let i = 0; i < 10; i++) {
++        const id = `p${i}`;
++        const session = await imprisonedSession(id);
++        await session.visitPrisoner(id);
++        await session.visitPrisoner(id);
++        const first = await session.persuadeImprisoned(id);
++        if (first && !first.ok && first.reason === 'PERSUADE_FAILED') return { session, id, first };
++    }
++    throw new Error('找不到首勸失敗的俘虜（測試資料需調整）');
++}
++
++export function createImprisonedPersuadeRerollSuite(): TestSuite {
++    const suite = new TestSuite('ImprisonedPersuadeReroll (勸降不可同季重骰、讀檔不可白拿)');
++
++    suite.test('同季連勸 20 次（每次先探望）擲點相同，且仍失敗', async () => {
++        const { session, id, first } = await failingPrisoner();
++        for (let i = 0; i < 19; i++) {
++            await session.visitPrisoner(id);
++            const again = await session.persuadeImprisoned(id);
++            assert.equals(first.roll, again!.roll, `第 ${i + 2} 次勸降擲點不應改變`);
++            assert.equals('PERSUADE_FAILED', again!.reason!, `同季重勸不應翻盤（第 ${i + 2} 次）`);
++        }
++    });
++
++    suite.test('讀舊備份重勸：倒回亂數狀態、再探望再勸，擲點與第一次相同', async () => {
++        const { session, id, first } = await failingPrisoner();
++        const oldBackupRng = session.omenSeed();
++        // 模擬讀到失敗前的備份後，先做了別的事（亂數狀態已不同），再重勸
++        session.restoreRandomState((oldBackupRng + 4242) >>> 0);
++        await session.visitPrisoner(id);
++        const afterDrift = await session.persuadeImprisoned(id);
++        assert.equals(first.roll, afterDrift!.roll, '亂數狀態不同，擲點仍須相同');
++        // 亂數倒回原值，再探望再勸：同樣擲點
++        session.restoreRandomState(oldBackupRng);
++        await session.visitPrisoner(id);
++        const restored = await session.persuadeImprisoned(id);
++        assert.equals(first.roll, restored!.roll, '讀舊備份重勸擲點須相同');
++    });
++
++    suite.test('換季擲點會變（同一俘虜不會每季都是同一擲點）', async () => {
++        const { session, id } = await failingPrisoner();
++        const rolls = new Set<number>();
++        for (let season = 0; season < 6; season++) {
++            if (!session.prison.prisoners.some((p) => p.targetUid === id)) break;
++            await session.advanceSeason(0);
++            if (!session.prison.prisoners.some((p) => p.targetUid === id)) break;
++            await session.visitPrisoner(id);
++            const r = await session.persuadeImprisoned(id);
++            if (r && (r.reason === 'PERSUADE_FAILED' || r.ok)) rolls.add(r.roll);
++        }
++        assert.isTrue(rolls.size >= 2, `換季後擲點應有變化，實得 ${rolls.size} 種`);
++    });
++
++    suite.test('擲點函式：同鍵同值、落在 [0,100]（與舊公式同範圍）、抽樣 P(擲點<30) 約等於 30%（機率不變）', () => {
++        assert.equals(imprisonedPersuadeRoll('k-a'), imprisonedPersuadeRoll('k-a'), '同鍵同值');
++        let hit = 0;
++        const N = 4000;
++        for (let i = 0; i < N; i++) {
++            const r = imprisonedPersuadeRoll(`clan|target-${i}|${i % 37}`);
++            assert.isTrue(r >= 0 && r <= 100, `擲點越界：${r}`);
++            if (r < 30) hit++;
++        }
++        const freq = hit / N;
++        assert.isTrue(Math.abs(freq - 0.3) < 0.03, `抽樣機率 ${freq.toFixed(3)} 偏離 0.30 太多`);
++    });
++
++    return suite;
++}
