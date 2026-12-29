@@ -1,0 +1,225 @@
+diff --git a/assets/scripts/ui/life/cocos/LifeProfilePage.ts b/assets/scripts/ui/life/cocos/LifeProfilePage.ts
+index 3444306fd..b36120ef8 100644
+--- a/assets/scripts/ui/life/cocos/LifeProfilePage.ts
++++ b/assets/scripts/ui/life/cocos/LifeProfilePage.ts
+@@ -67,2 +67,4 @@ export interface LifeProfileHost {
+     find?: () => void;
++    /** 首訪找人中為 true：不顯示送禮鈕（找人鈕佔滿整列）；非找人時不給或回 false */
++    giftHidden?: () => boolean;
+     openOther: (realId: string) => void;
+@@ -255,6 +257,9 @@ export class LifeProfilePage extends LifePageBase {
+         const by = -h / 2 + gap;
+-        const giftW = cw * 0.36;
+-        this.pill('Gift', this.zh('life.file.gift'), left, by, giftW, btnH, false, () => this.openGift(d.realId), 'heart');
++        // 首訪找人中不放送禮：送禮鈕不畫，找人鈕佔滿整列；非找人時版面與原來相同
++        const giftOn = this.host.giftHidden?.() !== true;
++        const giftW = giftOn ? cw * 0.36 : 0;
++        const gapW = giftOn ? gap : 0;
++        if (giftOn) this.pill('Gift', this.zh('life.file.gift'), left, by, giftW, btnH, false, () => this.openGift(d.realId), 'heart');
+         const find = this.host.find;
+-        if (find) this.pill('Find', this.zh('life.file.find'), left + giftW + gap, by, cw - giftW - gap, btnH, true, () => { this.close(); find(); }, 'exclaim');
++        if (find) this.pill('Find', this.zh('life.file.find'), left + giftW + gapW, by, cw - giftW - gapW, btnH, true, () => { this.close(); find(); }, 'exclaim');
+     }
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index 9ba143377..c646f5037 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -2389,2 +2389,3 @@ export class LifeProtoScene extends Component {
+             find: this.actors.some((a) => a.id === lifeId) ? () => { this.visitLife(lifeId); } : undefined,
++            giftHidden: () => this.opts.visit?.phase === 'searching',
+             openOther: (otherId) => {
+@@ -5275,2 +5276,3 @@ export class LifeProtoScene extends Component {
+             onOutside: (e) => this.switchFigure(e),
++            giftHidden: () => this.opts.visit?.phase === 'searching',
+             say: (id, text) => { this.venueCard?.hideCard(); this.venueFigures?.say(id, text); },
+diff --git a/assets/scripts/ui/life/cocos/LifeRadialMenuHost.ts b/assets/scripts/ui/life/cocos/LifeRadialMenuHost.ts
+index ea8cb16da..9d420914d 100644
+--- a/assets/scripts/ui/life/cocos/LifeRadialMenuHost.ts
++++ b/assets/scripts/ui/life/cocos/LifeRadialMenuHost.ts
+@@ -44,2 +44,4 @@ export interface LifeRadialMenuDeps {
+     onOutside?: (e: EventTouch) => boolean;
++    /** 首訪找人中為 true：不放送禮鈕、點不開送禮窗（非找人時不給或回 false，行為不變） */
++    giftHidden?: () => boolean;
+ }
+@@ -80,3 +82,4 @@ export class LifeRadialMenuHost {
+         const layout = fixed ?? radialLayout(at);
+-        for (const b of layout.buttons) if (b.id !== 'file' || this.o.onFile) this.addButton(root, b.id, b.x, b.y, layout.d);
++        const giftOff = this.o.giftHidden?.() === true;
++        for (const b of layout.buttons) if ((b.id !== 'file' || this.o.onFile) && !(b.id === 'gift' && giftOff)) this.addButton(root, b.id, b.x, b.y, layout.d);
+         this.unsubLocale = services().i18n.onLocaleChanged(() => this.relabel());
+@@ -134,3 +137,3 @@ export class LifeRadialMenuHost {
+         if (lifeId === null) return;
+-        if (id === 'gift') { this.openGift(); return; }
++        if (id === 'gift') { if (this.o.giftHidden?.() !== true) this.openGift(); return; }
+         this.close();
+diff --git a/assets/scripts/ui/life/cocos/LifeVenueCardHost.ts b/assets/scripts/ui/life/cocos/LifeVenueCardHost.ts
+index f35a8dff7..8129ae72d 100644
+--- a/assets/scripts/ui/life/cocos/LifeVenueCardHost.ts
++++ b/assets/scripts/ui/life/cocos/LifeVenueCardHost.ts
+@@ -74,2 +74,4 @@ export interface LifeVenueCardDeps {
+     say: (id: string, text: string) => void;
++    /** 首訪找人中不放送禮（見 LifeRadialMenuDeps.giftHidden） */
++    giftHidden?: () => boolean;
+     openFile?: (id: string) => void;
+@@ -106,2 +108,3 @@ export class LifeVenueCardHost {
+             onOutside: o.onOutside,
++            giftHidden: o.giftHidden,
+         });
+diff --git "a/docs/\351\201\212\346\210\262\350\246\217\346\240\274\346\226\207\344\273\266/\347\263\273\347\265\261\350\246\217\346\240\274\346\233\270/Q\347\211\210\347\244\276\346\234\203\347\270\275\350\246\217\346\240\274\346\233\270.md" "b/docs/\351\201\212\346\210\262\350\246\217\346\240\274\346\226\207\344\273\266/\347\263\273\347\265\261\350\246\217\346\240\274\346\233\270/Q\347\211\210\347\244\276\346\234\203\347\270\275\350\246\217\346\240\274\346\233\270.md"
+index a1d9f58a0..25d309ba8 100644
+--- "a/docs/\351\201\212\346\210\262\350\246\217\346\240\274\346\226\207\344\273\266/\347\263\273\347\265\261\350\246\217\346\240\274\346\233\270/Q\347\211\210\347\244\276\346\234\203\347\270\275\350\246\217\346\240\274\346\233\270.md"
++++ "b/docs/\351\201\212\346\210\262\350\246\217\346\240\274\346\226\207\344\273\266/\347\263\273\347\265\261\350\246\217\346\240\274\346\233\270/Q\347\211\210\347\244\276\346\234\203\347\270\275\350\246\217\346\240\274\346\233\270.md"
+@@ -322,3 +322,3 @@ v2 圖上可辨認的店面（照 v2 的密度與招牌）：客棧、酒館、
+ 
+-**進度提示 UI**：右上角文字「已找到 n/3」（i18n `life.street_first.progress`，`{0}` 已找到、`{1}` 目標數），只在尋找中顯示；完成後出一行完成提示（約 3 秒自動消失）。位置用錨點＋相對偏移，不寫死螢幕大小。掛點：`cocos/StreetFirstVisitHud.ts`。
++**進度提示 UI**：左上角文字「已找到 n/3」（i18n `life.street_first.progress`，`{0}` 已找到、`{1}` 目標數），只在尋找中顯示；完成後出一行完成提示（約 3 秒自動消失）。位置用錨點＋相對偏移，不寫死螢幕大小。掛點：`cocos/StreetFirstVisitHud.ts`。
+ 
+diff --git a/tests/LifeGiftHiddenWhileSearching.test.ts b/tests/LifeGiftHiddenWhileSearching.test.ts
+new file mode 100644
+index 000000000..0f42da6b9
+--- /dev/null
++++ b/tests/LifeGiftHiddenWhileSearching.test.ts
+@@ -0,0 +1,143 @@
++/**
++ * LifeGiftHiddenWhileSearching.test.ts — 大街找人階段（phase==='searching'）不顯示送禮入口
++ * 鎖住：店內頭像環（LifeRadialMenuHost）與人物檔案（LifeProfilePage）在找人中沒有送禮；非找人時照常有。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { LifeRadialMenuHost } from '../assets/scripts/ui/life/cocos/LifeRadialMenuHost';
++import { LifeVenueCardHost } from '../assets/scripts/ui/life/cocos/LifeVenueCardHost';
++import { LifeProfilePage } from '../assets/scripts/ui/life/cocos/LifeProfilePage';
++import { Node, UITransform } from 'cc';
++
++type Fake = Record<string, any>;
++
++/** 把 openGift 換成記錄器；跑完還原 */
++function withOpenGiftSpy(run: (calls: string[]) => void): void {
++    const proto = LifeRadialMenuHost.prototype as unknown as Fake;
++    const original = proto.openGift;
++    const calls: string[] = [];
++    proto.openGift = () => { calls.push('gift'); };
++    try { run(calls); } finally { proto.openGift = original; }
++}
++
++function radialHost(giftHidden?: () => boolean): LifeRadialMenuHost {
++    return new LifeRadialMenuHost({
++        parent: new Node('Parent'),
++        t: (key: string) => key,
++        realIdOf: (id: string) => id,
++        onChat: () => undefined,
++        perform: () => undefined,
++        say: () => undefined,
++        giftHidden,
++    } as unknown as ConstructorParameters<typeof LifeRadialMenuHost>[0]);
++}
++
++/**
++ * 假的人物檔案 this：把所有繪圖相關方法換成空函式（只留 render 本身），pill 記下每顆按鈕的名字與位置。
++ * render 真的跑，所以送禮鈕有沒有出現是真的過 render 的判斷。
++ */
++function renderProfile(giftHidden: boolean): Array<{ name: string; x: number; w: number }> {
++    const proto = LifeProfilePage.prototype as unknown as Fake;
++    const self: Fake = Object.create(proto);
++    const seen = new Set<string>(['render', 'constructor']);
++    for (let p: Fake | null = proto; p && p !== Object.prototype; p = Object.getPrototypeOf(p)) {
++        for (const k of Object.getOwnPropertyNames(p)) {
++            if (seen.has(k)) continue;
++            seen.add(k);
++            const d = Object.getOwnPropertyDescriptor(p, k)!;
++            if (typeof d.value === 'function') self[k] = () => undefined;
++        }
++    }
++    const pills: Array<{ name: string; x: number; w: number }> = [];
++    self.pill = (name: string, _title: string, x: number, _y: number, w: number) => { pills.push({ name, x, w }); };
++    Object.defineProperty(self, 'colW', { value: 600, configurable: true });
++    self.w = 750;
++    self.h = 1334;
++    self.root = new Node('Page');
++    Object.defineProperty(self.root, 'isValid', { value: true, configurable: true });
++    (self.root as unknown as Fake).addChild = () => undefined; // newUiNode 掛子節點用
++    self.picked = -1;
++    self.whyOpen = false;
++    self.allEvents = false;
++    self.said = '';
++    self.me = '';
++    self.host = {
++        t: (key: string) => key,
++        data: () => ({
++            realId: 'x', name: 'X', moodKey: null, moodZh: '', place: null, awayText: '', figure: null,
++            daily: null, timeline: [], timelineNeed: null, events: [], eventsNeed: null,
++            best: null, bestNeed: null, worst: null, worstNeed: null,
++        }),
++        thought: () => undefined,
++        find: () => undefined,
++        giftHidden: () => giftHidden,
++        openOther: () => undefined,
++        onClose: () => undefined,
++    };
++    // 測試樁的 UITransform 沒有 setAnchorPoint；只在這個案例內補上，跑完還原
++    const uiProto = UITransform.prototype as unknown as Fake;
++    const hadAnchor = typeof uiProto.setAnchorPoint === 'function';
++    if (!hadAnchor) uiProto.setAnchorPoint = function setAnchorPoint(): void { /* 測試樁：不需要錨點 */ };
++    try {
++        (proto.render as (this: Fake) => void).call(self);
++    } finally {
++        if (!hadAnchor) delete uiProto.setAnchorPoint;
++    }
++    return pills;
++}
++
++export function createLifeGiftHiddenWhileSearchingSuite(): TestSuite {
++    const suite = new TestSuite('LifeGiftHiddenWhileSearching (找人階段不顯示送禮入口)');
++
++    suite.test('店內頭像環：找人中點送禮不開送禮窗', () => {
++        withOpenGiftSpy((calls) => {
++            const h = radialHost(() => true);
++            h.targetId = 'x';
++            h.pick('gift');
++            assert.equals(0, calls.length, '找人中不開送禮窗');
++        });
++    });
++
++    suite.test('店內頭像環：非找人時點送禮照常開送禮窗', () => {
++        withOpenGiftSpy((calls) => {
++            const h = radialHost(() => false);
++            h.targetId = 'x';
++            h.pick('gift');
++            assert.equals(1, calls.length, '非找人照常開');
++        });
++    });
++
++    suite.test('店內頭像環：giftHidden 原樣轉給圓形選單的相依', () => {
++        const card = new LifeVenueCardHost({
++            parent: new Node('Parent'),
++            tr: (key: string) => key,
++            realIdOf: (id: string) => id,
++            perform: () => undefined,
++            say: () => undefined,
++            openStory: () => undefined,
++            storyOpen: () => false,
++            giftHidden: () => true,
++        } as unknown as ConstructorParameters<typeof LifeVenueCardHost>[0]);
++        const radial = (card as unknown as Fake).radial as Fake;
++        assert.isTrue(typeof radial.o.giftHidden === 'function' && radial.o.giftHidden() === true, '店內頭像環要收到找人旗標');
++    });
++
++    suite.test('人物檔案：找人中沒有送禮鈕，找人鈕佔滿整列', () => {
++        const pills = renderProfile(true);
++        assert.isFalse(pills.some((p) => p.name === 'Gift'), '找人中不顯示送禮');
++        const find = pills.find((p) => p.name === 'Find');
++        assert.isTrue(!!find, '找人鈕還在');
++        assert.equals(-300, find!.x, '找人鈕從左緣開始');
++        assert.equals(600, find!.w, '找人鈕佔滿整列');
++    });
++
++    suite.test('人物檔案：非找人時送禮鈕照常在左、找人鈕在右', () => {
++        const pills = renderProfile(false);
++        const gift = pills.find((p) => p.name === 'Gift');
++        const find = pills.find((p) => p.name === 'Find');
++        assert.isTrue(!!gift, '非找人有送禮鈕');
++        assert.isTrue(!!find, '非找人有找人鈕');
++        assert.isTrue(find!.x > gift!.x, '找人鈕在送禮鈕右邊');
++    });
++
++    return suite;
++}
