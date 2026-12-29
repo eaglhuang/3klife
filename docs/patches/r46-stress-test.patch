@@ -32,7 +32,7 @@ index 000000000..6d23d1069
 + * (b) 每季總上限：所有活動各灌到上限，全城該季增量 ≤ Σcap × itemSeasonCapShare；CITY_DEV_TUNING 與資料一致。
 + * (c) 同季存讀：灌到上限 → createSnapshot → applySnapshot 到新 session，同季再灌，增量仍為 0。
 + * (d) 跨季：推進一季後，同活動可再加到上限。
-+ * (e) 30 座城：玩家城 30 座（經 _worldSave.worldCities 的真實 _playerCityList 路e徑），(a)(b) 仍成立、無 NaN。
++ * (e) 30 座城：玩家城 30 座（經 _worldSave.worldCities 的真實 _playerCityList 路徑），(a)(b) 仍成立、無 NaN。
 + */
 +import { assert, TestSuite } from './TestRunner';
 +import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
@@ -103,7 +103,7 @@ index 000000000..6d23d1069
 +}
 +
 +/**
-+ * 把某活動在某城灌到超過 cap：每次用新的 personId（mul 恖為 1），單數次走 playerExp、雙數次走 exp。
++ * 把某活動在某城灌到超過 cap：每次用新的 personId（mul 恆為 1），單數次走 playerExp、雙數次走 exp。
 + * 回傳本次呼叫期間的經驗增量。
 + */
 +function fillActivity(api: StressApi, cityId: string, act: DataActivity, tag: string): number {
