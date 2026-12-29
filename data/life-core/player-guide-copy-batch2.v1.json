@@ -1,0 +1,241 @@
+{
+  "version": "1.0",
+  "generated_at": "2026-12-29",
+  "author": "Antigravity",
+  "description": "正式遊戲玩家說明文字第二批（守城8＋負傷10＋生活成品6＋雷鳴谷20＝44句）",
+  "counts": {
+    "siege_defense": 8,
+    "injury_recovery": 10,
+    "craft_pickup": 6,
+    "thunder_valley_gacha": 20,
+    "total": 44
+  },
+  "siege_defense": [
+    {
+      "slot": "siege_no_fighter_reason",
+      "max_chars": 24,
+      "text": "城裡目前沒有可出戰的武將，暫時無法迎敵。"
+    },
+    {
+      "slot": "siege_no_fighter_reason",
+      "max_chars": 24,
+      "text": "人手都已外派或負傷休養，此刻無人能守城。"
+    },
+    {
+      "slot": "siege_no_fighter_reason",
+      "max_chars": 24,
+      "text": "帳下暫無空閒戰將，只能緊閉城門硬撐一陣。"
+    },
+    {
+      "slot": "siege_morale_penalty",
+      "max_chars": 24,
+      "text": "無人出戰迎敵，城中百姓不安，民心將減 3。"
+    },
+    {
+      "slot": "siege_morale_penalty",
+      "max_chars": 24,
+      "text": "棄戰固守雖保住兵力，但本城民心會降 3 點。"
+    },
+    {
+      "slot": "siege_morale_penalty",
+      "max_chars": 24,
+      "text": "這一退讓民心減 3，日後記得多安撫百姓。"
+    },
+    {
+      "slot": "siege_return_eta",
+      "max_chars": 24,
+      "text": "外派武將還需數季才會歸城，請先撐住防線。"
+    },
+    {
+      "slot": "siege_return_eta",
+      "max_chars": 24,
+      "text": "休養中的將領將於下季康復，屆時即可上陣。"
+    }
+  ],
+  "injury_recovery": [
+    {
+      "slot": "injury_status_notice",
+      "max_chars": 24,
+      "text": "這位武將身上帶傷，現在需要靜養幾季。"
+    },
+    {
+      "slot": "injury_status_notice",
+      "max_chars": 24,
+      "text": "激戰過後受了輕傷，先回府包紮調養吧。"
+    },
+    {
+      "slot": "injury_status_notice",
+      "max_chars": 24,
+      "text": "傷口尚未癒合，暫時無法像平常一樣出力。"
+    },
+    {
+      "slot": "injury_seasons_left",
+      "max_chars": 24,
+      "text": "傷勢正在好轉，再休養 1 季就能重回戰場。"
+    },
+    {
+      "slot": "injury_seasons_left",
+      "max_chars": 24,
+      "text": "這次傷得不輕，還得靜養幾季才能痊癒。"
+    },
+    {
+      "slot": "injury_seasons_left",
+      "max_chars": 24,
+      "text": "去醫館照料可加快復原，省下等待的季數。"
+    },
+    {
+      "slot": "injury_forced_deploy",
+      "max_chars": 24,
+      "text": "帶傷上陣戰力大減，傷勢也可能變得更重。"
+    },
+    {
+      "slot": "injury_forced_deploy",
+      "max_chars": 24,
+      "text": "若非危急關頭，別讓負傷將領勉強出戰。"
+    },
+    {
+      "slot": "injury_all_wounded",
+      "max_chars": 24,
+      "text": "帳下全員皆負傷休養，這季先休兵整頓吧。"
+    },
+    {
+      "slot": "injury_all_wounded",
+      "max_chars": 24,
+      "text": "所有將領都掛彩了，暫時無法派兵出征。"
+    }
+  ],
+  "craft_pickup": [
+    {
+      "slot": "craft_pickup_failed",
+      "max_chars": 24,
+      "text": "行囊空間已滿，這件成品暫時領不下來。"
+    },
+    {
+      "slot": "craft_pickup_failed",
+      "max_chars": 24,
+      "text": "領取沒成功，請先清出空位再試一次。"
+    },
+    {
+      "slot": "craft_pickup_retry",
+      "max_chars": 24,
+      "text": "成品還好好留在工坊，整理好行囊再領吧。"
+    },
+    {
+      "slot": "craft_pickup_retry",
+      "max_chars": 24,
+      "text": "點這裡可再領一次，不會弄丟你的心血。"
+    },
+    {
+      "slot": "craft_leave_reminder",
+      "max_chars": 24,
+      "text": "還有做好的成品沒拿，確定現在要離開嗎？"
+    },
+    {
+      "slot": "craft_leave_reminder",
+      "max_chars": 24,
+      "text": "離開前別忘了帶走成品，免得白忙一場。"
+    }
+  ],
+  "thunder_valley_gacha": [
+    {
+      "slot": "thunder_before_summon",
+      "max_chars": 14,
+      "text": "山谷無風，雲層卻在倒流。"
+    },
+    {
+      "slot": "thunder_before_summon",
+      "max_chars": 14,
+      "text": "這道雷聲，不像天時該有的。"
+    },
+    {
+      "slot": "thunder_before_summon",
+      "max_chars": 14,
+      "text": "裂縫微亮，彷彿誰在另一端。"
+    },
+    {
+      "slot": "thunder_before_summon",
+      "max_chars": 14,
+      "text": "世道出了岔子，舊影正歸來。"
+    },
+    {
+      "slot": "thunder_before_summon",
+      "max_chars": 14,
+      "text": "雷光落下前，時間慢了一拍。"
+    },
+    {
+      "slot": "thunder_before_summon",
+      "max_chars": 14,
+      "text": "谷底迴響著遠方的馬蹄聲。"
+    },
+    {
+      "slot": "thunder_before_summon",
+      "max_chars": 14,
+      "text": "斷裂的星象裡，有人應聲而來。"
+    },
+    {
+      "slot": "thunder_before_summon",
+      "max_chars": 14,
+      "text": "雷鳴未散，霧中已現人影。"
+    },
+    {
+      "slot": "thunder_before_summon",
+      "max_chars": 14,
+      "text": "這方天地漏了一道舊年氣息。"
+    },
+    {
+      "slot": "thunder_before_summon",
+      "max_chars": 14,
+      "text": "靜候雷歇，故人將踏光而出。"
+    },
+    {
+      "slot": "thunder_after_summon",
+      "max_chars": 14,
+      "text": "雷聲收束，英靈已立於谷前。"
+    },
+    {
+      "slot": "thunder_after_summon",
+      "max_chars": 14,
+      "text": "跨越錯亂時序，此人回來了。"
+    },
+    {
+      "slot": "thunder_after_summon",
+      "max_chars": 14,
+      "text": "電光散盡，留下一段未完名號。"
+    },
+    {
+      "slot": "thunder_after_summon",
+      "max_chars": 14,
+      "text": "天地歸靜，唯有戰意仍在燃燒。"
+    },
+    {
+      "slot": "thunder_after_summon",
+      "max_chars": 14,
+      "text": "他望向你的眼神，像久別重逢。"
+    },
+    {
+      "slot": "thunder_after_summon",
+      "max_chars": 14,
+      "text": "雷鳴谷的迴音，替你喚來了人。"
+    },
+    {
+      "slot": "thunder_after_summon",
+      "max_chars": 14,
+      "text": "世間雖有裂痕，豪傑依舊赴約。"
+    },
+    {
+      "slot": "thunder_after_summon",
+      "max_chars": 14,
+      "text": "雲開霧散，新同伴已入帳下。"
+    },
+    {
+      "slot": "thunder_after_summon",
+      "max_chars": 14,
+      "text": "這一聲驚雷，改寫了今日命數。"
+    },
+    {
+      "slot": "thunder_after_summon",
+      "max_chars": 14,
+      "text": "舊夢未醒，英靈已隨你同行。"
+    }
+  ]
+}

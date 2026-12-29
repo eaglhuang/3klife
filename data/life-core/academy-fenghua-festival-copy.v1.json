@@ -6,9 +6,10 @@
   "schema_guide": {
     "enter_titles": "進場標題（5 個版本）",
     "turn_countdowns": "每回合倒數（5 個版本）",
-    "ending_lines": "四回合結束語（5 個版本）"
+    "ending_lines": "四回合結束語（5 個版本）",
+    "extra_lines": "風華祭補充 24 句（彩圈觸發6、名師指點6、同窗互勉6、體力提醒6，每筆含 slot 與 max_chars）"
   },
-  "total_lines": 15,
+  "total_lines": 39,
   "enter_titles": [
     "學府風華祭開鑼！全科滿級、彩圈四回合衝刺！",
     "風華祭典登場！名師齊聚，四回合全力衝刺！",
@@ -29,5 +30,127 @@
     "風華祭閉幕！同窗切磋收穫滿滿，前路更穩健！",
     "四回合全力以赴無怨無悔，帶上成果再啟新程！",
     "學府風華祭收官！今日磨出的鋒芒，來日必派上用場！"
+  ],
+  "extra_lines": [
+    {
+      "slot": "festival_rainbow_trigger",
+      "max_chars": 24,
+      "text": "名師親自下場指點，這堂課收穫翻倍。"
+    },
+    {
+      "slot": "festival_rainbow_trigger",
+      "max_chars": 24,
+      "text": "彩圈亮起，正是突破瓶頸的絕佳時機。"
+    },
+    {
+      "slot": "festival_rainbow_trigger",
+      "max_chars": 24,
+      "text": "同窗齊聚演練，這回進境比平常快得多。"
+    },
+    {
+      "slot": "festival_rainbow_trigger",
+      "max_chars": 24,
+      "text": "教官傾囊相授，把握這道難得的好機緣。"
+    },
+    {
+      "slot": "festival_rainbow_trigger",
+      "max_chars": 24,
+      "text": "眾人切磋激盪出火花，屬性大幅看漲。"
+    },
+    {
+      "slot": "festival_rainbow_trigger",
+      "max_chars": 24,
+      "text": "全科滿級加上彩圈，這回合絕對不能錯過。"
+    },
+    {
+      "slot": "festival_mentor_tip",
+      "max_chars": 24,
+      "text": "教官提醒：盯緊自己最想拉高的那門課。"
+    },
+    {
+      "slot": "festival_mentor_tip",
+      "max_chars": 24,
+      "text": "基本功紮實了，這四回合才能衝出好成績。"
+    },
+    {
+      "slot": "festival_mentor_tip",
+      "max_chars": 24,
+      "text": "趁各科都升到頂階，把短板一併補齊吧。"
+    },
+    {
+      "slot": "festival_mentor_tip",
+      "max_chars": 24,
+      "text": "心浮氣躁容易出錯，穩住呼吸再出手。"
+    },
+    {
+      "slot": "festival_mentor_tip",
+      "max_chars": 24,
+      "text": "名師點評一針見血，讓你少走半年彎路。"
+    },
+    {
+      "slot": "festival_mentor_tip",
+      "max_chars": 24,
+      "text": "看準彩圈落點，這四回合抵得上平常一年。"
+    },
+    {
+      "slot": "festival_peer_cheer",
+      "max_chars": 24,
+      "text": "同窗相約比拚進度，誰都不願落於人後。"
+    },
+    {
+      "slot": "festival_peer_cheer",
+      "max_chars": 24,
+      "text": "場上汗水未乾，彼此拱手互道一聲加油。"
+    },
+    {
+      "slot": "festival_peer_cheer",
+      "max_chars": 24,
+      "text": "看見對手這般拚命，你也忍不住熱血沸騰。"
+    },
+    {
+      "slot": "festival_peer_cheer",
+      "max_chars": 24,
+      "text": "書院燈火通明，這幾日人人都在全力衝刺。"
+    },
+    {
+      "slot": "festival_peer_cheer",
+      "max_chars": 24,
+      "text": "同窗遞來一杯清茶，笑著說下回合再比。"
+    },
+    {
+      "slot": "festival_peer_cheer",
+      "max_chars": 24,
+      "text": "少年志氣正盛，這回定要交出亮眼答卷。"
+    },
+    {
+      "slot": "festival_stamina_hint",
+      "max_chars": 24,
+      "text": "衝刺雖好，體力見底時仍要先歇一回。"
+    },
+    {
+      "slot": "festival_stamina_hint",
+      "max_chars": 24,
+      "text": "精神飽滿再去點彩圈，才不會白白失手。"
+    },
+    {
+      "slot": "festival_stamina_hint",
+      "max_chars": 24,
+      "text": "精力還算充沛，這回合放手去衝吧。"
+    },
+    {
+      "slot": "festival_stamina_hint",
+      "max_chars": 24,
+      "text": "稍微喘口氣調息，下回合更能全力發揮。"
+    },
+    {
+      "slot": "festival_stamina_hint",
+      "max_chars": 24,
+      "text": "留得青山在，別為了貪一回合弄傷身子。"
+    },
+    {
+      "slot": "festival_stamina_hint",
+      "max_chars": 24,
+      "text": "狀態正處巔峰，快把這回合的彩圈收下。"
+    }
   ]
 }
