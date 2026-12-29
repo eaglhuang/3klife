@@ -18,6 +18,9 @@ diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/m
                      .map((g) => {
                          const raw = percentView(g) as unknown as Record<string, unknown>;
                          const stats: Record<string, number> = {};
+diff --git a/tests/IdleProposals.test.ts b/tests/IdleProposals.test.ts
+--- a/tests/IdleProposals.test.ts
++++ b/tests/IdleProposals.test.ts
 @@ -257,5 +257,20 @@
          assert.equals('阿明練習了武藝', quiet[0].lines[0]);
      });
