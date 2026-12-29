@@ -1,0 +1,141 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index acb7099c2..0e656d7d5 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -12864,13 +12864,23 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /**
+      * 離開的人（名冊沒有、陣亡、被俘、轉教官卡）不再掛主事、縣令、出征支援與官職。
+-     * vacatePosts 關著時不動舊欄位；城池新玩法（cityTribute）開著仍清新官職，但被俘的人保留，等使用者決定。
++     * vacatePosts 關著時：城池新玩法（cityTribute）開著仍清新官職，被俘的人保留；cityTribute 關著時照 vacateDeadPosts（預設開）只清陣亡、退役、離隊、轉教官，被俘保留。
+      */
+     private _vacateGonePosts(): void {
+         if (!v66On('vacatePosts')) {
+-            if (!cityTributeFlagged()) return;
+             const captive = new Set(this._roster.getAll().filter((g) => isCaptive(g) && !isGeneralDead(g)).map((g) => g.id));
+-            this._dropAppointments((generalId) => !captive.has(generalId) && this._isLeadGone(generalId));
++            if (cityTributeFlagged()) {
++                this._dropAppointments((generalId) => !captive.has(generalId) && this._isLeadGone(generalId));
++                return;
++            }
++            // 公開版（vacateDeadPosts）：只清陣亡、退役、離隊、轉教官；被擒者不動
++            if (!v66On('vacateDeadPosts')) return;
++            const gone = (id: string | null): boolean => !!id && !captive.has(id) && this._isLeadGone(id);
++            this._governance = this._governance.filter((a) => !gone(a.generalUid));
++            if (gone(this._magistrateUid)) this._magistrateUid = null;
++            if (gone(this._sortieSupport.strategistUid)) this._sortieSupport = { ...this._sortieSupport, strategistUid: null };
++            if (gone(this._sortieSupport.deputyUid)) this._sortieSupport = { ...this._sortieSupport, deputyUid: null };
++            this._dropAppointments((generalId) => gone(generalId));
+             return;
+         }
+         const keep = (id: string | null): string | null => (id && !this._isLeadGone(id) ? id : null);
+diff --git a/assets/scripts/core/systems/V66Switches.ts b/assets/scripts/core/systems/V66Switches.ts
+index 8987783e1..85978b6e0 100644
+--- a/assets/scripts/core/systems/V66Switches.ts
++++ b/assets/scripts/core/systems/V66Switches.ts
+@@ -4,7 +4,7 @@
+  */
+ import { previewSearch } from './PreviewUrl';
+ 
+-export type V66Switch = 'rumorHold' | 'eraCities' | 'tallyReclaim' | 'vacatePosts' | 'cityTribute' | 'siegeCityFall';
++export type V66Switch = 'rumorHold' | 'eraCities' | 'tallyReclaim' | 'vacateDeadPosts' | 'vacatePosts' | 'cityTribute' | 'siegeCityFall';
+ 
+ export const V66_DEFAULTS: Readonly<Record<V66Switch, boolean>> = Object.freeze({
+     /** 上了假消息當的勢力，這一季的來犯撲空 */
+@@ -13,7 +13,9 @@ export const V66_DEFAULTS: Readonly<Record<V66Switch, boolean>> = Object.freeze(
+     eraCities: false,
+     /** 退役武將身上的虎符收回倉庫 */
+     tallyReclaim: false,
+-    /** 陣亡、離隊、退役、被擒的人卸下主事、縣令、出征支援與官職 */
++    /** 陣亡、退役、離隊（名冊沒有）、轉教官的人卸下主事、縣令、出征支援與官職；被擒者不動（總PM 2026-12-29 只同意這一半） */
++    vacateDeadPosts: true,
++    /** 陣亡、離隊、退役、被擒的人卸下主事、縣令、出征支援與官職（被擒也清，總PM 尚未裁） */
+     vacatePosts: false,
+     /** 各城收益總表、城市經驗、城市升級等城市系統（正式開關，預設關；網址 ?cityTribute=1 開、=0 關，網址優先） */
+     cityTribute: false,
+diff --git a/tests/V66Switches.test.ts b/tests/V66Switches.test.ts
+index 8e2e8df3f..1a92d794a 100644
+--- a/tests/V66Switches.test.ts
++++ b/tests/V66Switches.test.ts
+@@ -55,8 +55,10 @@ async function withSwitch(name: V66Switch, run: () => Promise<void>): Promise<vo
+ export function createV66SwitchesSuite(): TestSuite {
+     const suite = new TestSuite('V66Switches (併入前先關著的行為)');
+ 
+-    suite.test('四個都預設關（siegeCityFall 例外：預設開）；網址只在預覽版有效', () => {
++    suite.test('四個都預設關（vacateDeadPosts、siegeCityFall 例外，預設開）；網址只在預覽版有效', () => {
++        assert.isTrue(V66_DEFAULTS.vacateDeadPosts, 'vacateDeadPosts 公開預設開');
+         for (const name of Object.keys(V66_DEFAULTS) as V66Switch[]) {
++            if (name === 'vacateDeadPosts') continue;
+             if (name === 'siegeCityFall') {
+                 assert.isTrue(v66On(name, ''), '預設開');
+                 assert.isFalse(v66On(name, `?a=1&${name}=0`), '=0 關');
+diff --git a/tests/VacateDeadPosts.test.ts b/tests/VacateDeadPosts.test.ts
+new file mode 100644
+index 000000000..2d710c0b3
+--- /dev/null
++++ b/tests/VacateDeadPosts.test.ts
+@@ -0,0 +1,64 @@
++/**
++ * VacateDeadPosts.test.ts — 陣亡、退役、離隊的人卸下縣令等職務（vacateDeadPosts 公開預設開）；
++ * 被擒者保留原行為；vacatePosts 開時被擒也清。
++ */
++import { TestSuite, assert } from './TestRunner';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { setV66Switch } from '../assets/scripts/core/systems/V66Switches';
++import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
++
++function makeRoster(): GeneralConfig[] {
++    const base = {
++        faction: 'shu', gender: '男', age: 30, hp: 1000, ep: 10, vitality: 100, maxVitality: 100,
++        str: 80, int: 60, lea: 70, pol: 50, cha: 60, luk: 40,
++    };
++    return [
++        { id: 'lead-1', name: 'lead-1', ...base },
++        { id: 'dead-1', name: 'dead-1', ...base, status: 'dead' },
++        { id: 'cap-1', name: 'cap-1', ...base, captivity: { captorFaction: 'enemy', captorGeneralId: 'lu-bu', seasonsLeft: 3, cause: 'troop' } },
++    ] as unknown as GeneralConfig[];
++}
++
++function open(): GameSession {
++    const session = new GameSession(3);
++    session.setRosterStore(new InMemoryRosterStore(makeRoster()));
++    session.setRandomSource(() => 0.5);
++    return session;
++}
++
++/** 直接指定縣令，並呼叫換季時的卸職（私有方法，和 YearEndDefense 測試一樣用轉型） */
++function magistrateAfterVacate(session: GameSession, uid: string): { uid: string | null; bonus: number; before: number } {
++    (session as unknown as { _magistrateUid: string | null })._magistrateUid = uid;
++    const before = session.magistrateGoldBonus;
++    (session as unknown as { _vacateGonePosts: () => void })._vacateGonePosts();
++    return { uid: session.magistrateUid, bonus: session.magistrateGoldBonus, before };
++}
++
++export function createVacateDeadPostsSuite(): TestSuite {
++    const suite = new TestSuite('VacateDeadPosts');
++
++    suite.test('公開預設：死人的縣令卸職、不再有黃金加成；被擒的縣令照舊', () => {
++        const dead = magistrateAfterVacate(open(), 'dead-1');
++        assert.isTrue(dead.before > 0, '先確認死人縣令確實有加成');
++        assert.equals(null, dead.uid, '陣亡的縣令要卸職');
++        assert.equals(0, dead.bonus, '死人不再有黃金加成');
++
++        const captive = magistrateAfterVacate(open(), 'cap-1');
++        assert.isTrue(captive.before > 0, '先確認被擒縣令有加成');
++        assert.equals('cap-1', captive.uid, '被擒者保留縣令（原行為）');
++        assert.isTrue(captive.bonus > 0, '被擒縣令的加成照舊');
++    });
++
++    suite.test('vacatePosts 開：被擒的縣令也卸職', () => {
++        setV66Switch('vacatePosts', true);
++        try {
++            const captive = magistrateAfterVacate(open(), 'cap-1');
++            assert.equals(null, captive.uid, '開了 vacatePosts 被擒也清');
++            assert.equals(0, captive.bonus);
++        } finally {
++            setV66Switch('vacatePosts', null);
++        }
++    });
++
++    return suite;
++}
