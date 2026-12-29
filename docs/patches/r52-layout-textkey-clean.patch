@@ -1,0 +1,3559 @@
+From 31f77518ef25379ef31a22984d3b6600060876ba Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 11:48:41 +0000
+Subject: [PATCH] =?UTF-8?q?=E7=89=88=E9=9D=A2=20label=20=E8=A3=9C=20textKe?=
+ =?UTF-8?q?y=EF=BC=88r52=20=E9=87=8D=E5=81=9A=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- 版面 json 的 label 節點補上 textKey，文字內容不變
+- 新增 tests/LayoutTextKeyZh.test.ts：zh-TW 有定義的 textKey 值必須等於原 text
+- 例外保留：strategist-hud-main#WisdomText、tiger-tally-detail-panel-main#SectionTitle1
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01BQsUKSzApSXk14vLDmcm78
+---
+ .../academy-graduation-result-main.json       |  2 +
+ .../ui-spec/layouts/battle-hud-main.json      |  1 +
+ .../ui-spec/layouts/battle-hud-screen.json    | 14 ++++
+ .../layouts/battle-hud-screen.layout.json     | 14 ++++
+ ...loodline-mirror-loading-main.portrait.json |  1 +
+ .../layouts/bonding-proposal-main.json        |  2 +
+ .../ui-spec/layouts/bonding-setup-main.json   |  6 ++
+ .../layouts/bonding-setup-main.portrait.json  |  6 ++
+ .../ui-spec/layouts/character-ds3-main.json   |  4 ++
+ .../layouts/character-ds3-main.layout.json    |  4 ++
+ .../ui-spec/layouts/character-ds3.json        |  4 ++
+ .../ui-spec/layouts/character-ds3.layout.json |  4 ++
+ .../layouts/child-growth-popup-main.json      |  2 +
+ .../ui-spec/layouts/clan-shrine-main.json     |  4 ++
+ .../layouts/clan-shrine-main.portrait.json    |  4 ++
+ .../ui-spec/layouts/daily-report-main.json    |  5 ++
+ .../ui-spec/layouts/daughter-route-main.json  |  2 +
+ .../ui-spec/layouts/destiny-opening-main.json |  2 +
+ .../destiny-opening-main.portrait.json        |  2 +
+ .../ui-spec/layouts/destiny-shop-main.json    |  3 +
+ .../layouts/destiny-shop-main.portrait.json   |  2 +
+ .../ui-spec/layouts/domestic-main.json        | 17 +++++
+ .../layouts/domestic-main.portrait.json       | 17 +++++
+ .../layouts/duplicate-pull-popup-main.json    |  1 +
+ .../layouts/elite-troop-codex-main.json       |  2 +
+ .../ui-spec/layouts/extreme-task-main.json    |  1 +
+ .../resources/ui-spec/layouts/gacha-ds3.json  |  1 +
+ .../ui-spec/layouts/gacha-ds3.layout.json     |  1 +
+ .../ui-spec/layouts/gacha-pull-result.json    | 21 ++++++
+ .../layouts/gacha-pull-result.layout.json     | 21 ++++++
+ .../layouts/gacha-pull-result.portrait.json   | 21 ++++++
+ .../general-bloodline-vignette-main.json      |  2 +
+ .../ui-spec/layouts/general-detail-main.json  |  3 +
+ .../ui-spec/layouts/general-journal-main.json |  2 +
+ .../ui-spec/layouts/general-list-main.json    |  7 ++
+ .../layouts/general-list-main.portrait.json   |  3 +
+ .../layouts/honor-wall-panel-main.json        |  1 +
+ .../honor-wall-panel-main.portrait.json       |  1 +
+ .../layouts/initial-showcase-main.json        |  1 +
+ .../initial-showcase-main.portrait.json       |  1 +
+ .../ui-spec/layouts/item-bag-main.json        | 10 +++
+ .../ui-spec/layouts/jealousy-popup-main.json  |  1 +
+ .../ui-spec/layouts/journal-hub-main.json     |  1 +
+ .../ui-spec/layouts/lobby-city-hub-main.json  |  6 ++
+ .../layouts/lobby-deck-select-main.json       |  2 +
+ .../ui-spec/layouts/lobby-hall-screen.json    |  9 +++
+ .../layouts/lobby-hall-screen.layout.json     |  9 +++
+ .../lobby-hall-screen.layout.portrait.json    |  9 +++
+ .../layouts/lobby-leaderboard-main.json       |  5 ++
+ .../layouts/lobby-officer-hud-main.json       |  3 +
+ .../lobby-officer-hud-main.portrait.json      |  3 +
+ .../layouts/lobby-officer-page-main.json      |  2 +
+ .../layouts/lobby-ranking-board-main.json     |  5 ++
+ .../layouts/marriage-proposal-main.json       |  1 +
+ .../ui-spec/layouts/mentor-borrow-main.json   |  2 +
+ .../ui-spec/layouts/mercenary-panel-main.json |  9 +++
+ .../layouts/need-deploy-hint-main.json        |  1 +
+ .../ui-spec/layouts/nurture-flow-main.json    |  1 +
+ .../layouts/nurture-graduation-main.json      |  2 +
+ .../ui-spec/layouts/oath-hall-main.json       | 11 ++++
+ .../layouts/onboarding-tutorial-main.json     |  1 +
+ .../onboarding-tutorial-main.portrait.json    |  1 +
+ .../ui-spec/layouts/opening-intro-main.json   |  1 +
+ .../layouts/opening-intro-main.portrait.json  |  1 +
+ .../ui-spec/layouts/opening-offer-main.json   |  1 +
+ .../layouts/opening-offer-main.portrait.json  |  1 +
+ .../ui-spec/layouts/prison-choose-main.json   |  4 ++
+ .../layouts/prison-choose-main.portrait.json  |  4 ++
+ .../layouts/prisoner-disposal-main.json       |  4 ++
+ .../prisoner-disposal-main.portrait.json      |  4 ++
+ .../ui-spec/layouts/prisoner-popup-main.json  |  4 ++
+ .../ui-spec/layouts/rank-progress-main.json   |  1 +
+ .../ui-spec/layouts/relation-graph-main.json  |  1 +
+ .../ui-spec/layouts/rival-diplomacy-main.json |  4 ++
+ .../ui-spec/layouts/sage-oracle-main.json     |  3 +
+ .../ui-spec/layouts/scout-panel-main.json     |  9 +++
+ .../layouts/scout-panel-main.portrait.json    |  9 +++
+ .../ui-spec/layouts/season-report-main.json   |  1 +
+ .../ui-spec/layouts/spirit-codex-main.json    |  6 ++
+ .../ui-spec/layouts/title-screen.json         |  1 +
+ .../ui-spec/layouts/title-screen.layout.json  |  1 +
+ .../ui-spec/layouts/tournament-main.json      |  1 +
+ .../ui-spec/layouts/wish-altar-main.json      |  7 ++
+ .../layouts/year-end-ceremony-main.json       |  2 +
+ .../ui-spec/layouts/year-report-main.json     |  1 +
+ .../ui-spec/layouts/year1-goals-main.json     |  1 +
+ .../layouts/year1-goals-main.portrait.json    |  1 +
+ tests/LayoutTextKeyZh.test.ts                 | 65 +++++++++++++++++++
+ 88 files changed, 444 insertions(+)
+ create mode 100644 tests/LayoutTextKeyZh.test.ts
+
+diff --git a/assets/resources/ui-spec/layouts/academy-graduation-result-main.json b/assets/resources/ui-spec/layouts/academy-graduation-result-main.json
+index 1e1090f03..59dca7a89 100644
+--- a/assets/resources/ui-spec/layouts/academy-graduation-result-main.json
++++ b/assets/resources/ui-spec/layouts/academy-graduation-result-main.json
+@@ -40,6 +40,7 @@
+               "right": 24
+             },
+             "height": 40,
++            "textKey": "ui.academy.graduation.title",
+             "text": "學府結業",
+             "styleSlot": "academy.graduation.label.title"
+           },
+@@ -356,6 +357,7 @@
+                   "right": 8
+                 },
+                 "height": 28,
++                "textKey": "ui.academy.flow.settle.confirm",
+                 "text": "確認",
+                 "styleSlot": "academy.graduation.label.button"
+               }
+diff --git a/assets/resources/ui-spec/layouts/battle-hud-main.json b/assets/resources/ui-spec/layouts/battle-hud-main.json
+index f7cf045e5..11ead805f 100644
+--- a/assets/resources/ui-spec/layouts/battle-hud-main.json
++++ b/assets/resources/ui-spec/layouts/battle-hud-main.json
+@@ -145,6 +145,7 @@
+                     "widget": { "hCenter": 0, "vCenter": 0 },
+                     "width": 168,
+                     "height": 18,
++                    "textKey": "battle.gambit.default.label",
+                     "text": "場景戰法",
+                     "styleSlot": "hud.label.sceneGambitBadge"
+                   }
+diff --git a/assets/resources/ui-spec/layouts/battle-hud-screen.json b/assets/resources/ui-spec/layouts/battle-hud-screen.json
+index 8164dda50..b12f06948 100644
+--- a/assets/resources/ui-spec/layouts/battle-hud-screen.json
++++ b/assets/resources/ui-spec/layouts/battle-hud-screen.json
+@@ -812,6 +812,7 @@
+                     "id": "PlayerNameLabel",
+                     "width": 23,
+                     "height": 16,
++                    "textKey": "life.duel.name.guanyu",
+                     "text": "關羽",
+                     "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_58"
+                   },
+@@ -878,6 +879,7 @@
+                     "name": "BattleHudScreen_div_63",
+                     "width": 23,
+                     "height": 16,
++                    "textKey": "life.street.name.zhao_yun",
+                     "text": "趙雲",
+                     "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_63"
+                   },
+@@ -1011,6 +1013,7 @@
+                     "name": "BattleHudScreen_div_73",
+                     "width": 23,
+                     "height": 16,
++                    "textKey": "life.find.name.zhenji",
+                     "text": "甄姬",
+                     "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_73"
+                   },
+@@ -1078,6 +1081,7 @@
+                     "id": "EnemyNameLabel",
+                     "width": 23,
+                     "height": 16,
++                    "textKey": "life.find.name.lubu",
+                     "text": "呂布",
+                     "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_78"
+                   },
+@@ -1144,6 +1148,7 @@
+                     "name": "BattleHudScreen_div_83",
+                     "width": 23,
+                     "height": 16,
++                    "textKey": "life.street.name.cao_cao",
+                     "text": "曹操",
+                     "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_83"
+                   },
+@@ -1210,6 +1215,7 @@
+                     "name": "BattleHudScreen_div_88",
+                     "width": 35,
+                     "height": 16,
++                    "textKey": "life.find.name.xiahoudun",
+                     "text": "夏侯惇",
+                     "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_88"
+                   },
+@@ -1276,6 +1282,7 @@
+                     "name": "BattleHudScreen_div_93",
+                     "width": 23,
+                     "height": 16,
++                    "textKey": "life.street.name.zhang_liao",
+                     "text": "張遼",
+                     "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_93"
+                   },
+@@ -1442,12 +1449,14 @@
+                       {
+                         "type": "label",
+                         "name": "BattleHudScreen_span_2",
++                        "textKey": "life.duel.name.guanyu",
+                         "text": "關羽",
+                         "styleSlot": "auto.battle-hud-screen.battlehudscreen_span_2"
+                       },
+                       {
+                         "type": "label",
+                         "name": "BattleHudScreen_b_1",
++                        "textKey": "ultimate.name.ult_guan_yu_1",
+                         "text": "青龍偃月",
+                         "styleSlot": "auto.battle-hud-screen.battlehudscreen_b_1"
+                       }
+@@ -1469,6 +1478,7 @@
+                       {
+                         "type": "label",
+                         "name": "BattleHudScreen_span_3",
++                        "textKey": "life.find.name.lubu",
+                         "text": "呂布",
+                         "styleSlot": "auto.battle-hud-screen.battlehudscreen_span_3"
+                       },
+@@ -1497,6 +1507,7 @@
+                       {
+                         "type": "label",
+                         "name": "BattleHudScreen_span_5",
++                        "textKey": "life.find.name.xiahoudun",
+                         "text": "夏侯惇",
+                         "styleSlot": "auto.battle-hud-screen.battlehudscreen_span_5"
+                       },
+@@ -1525,6 +1536,7 @@
+                       {
+                         "type": "label",
+                         "name": "BattleHudScreen_span_7",
++                        "textKey": "life.find.name.zhenji",
+                         "text": "甄姬",
+                         "styleSlot": "auto.battle-hud-screen.battlehudscreen_span_7"
+                       },
+@@ -1552,6 +1564,7 @@
+                       {
+                         "type": "label",
+                         "name": "BattleHudScreen_span_8",
++                        "textKey": "life.street.name.zhao_yun",
+                         "text": "趙雲",
+                         "styleSlot": "auto.battle-hud-screen.battlehudscreen_span_8"
+                       }
+@@ -1868,6 +1881,7 @@
+                         "name": "BattleHudScreen_div_117",
+                         "width": 274,
+                         "height": 21,
++                        "textKey": "ultimate.name.ult_guan_yu_1",
+                         "text": "青龍偃月",
+                         "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_117"
+                       },
+diff --git a/assets/resources/ui-spec/layouts/battle-hud-screen.layout.json b/assets/resources/ui-spec/layouts/battle-hud-screen.layout.json
+index 66af39b1c..d761d21cc 100644
+--- a/assets/resources/ui-spec/layouts/battle-hud-screen.layout.json
++++ b/assets/resources/ui-spec/layouts/battle-hud-screen.layout.json
+@@ -232,6 +232,7 @@
+                     "name": "BattleHudScreen_div_58",
+                     "width": 23,
+                     "height": 16,
++                    "textKey": "life.duel.name.guanyu",
+                     "text": "關羽",
+                     "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_58",
+                     "id": "PlayerNameLabel"
+@@ -299,6 +300,7 @@
+                     "name": "BattleHudScreen_div_63",
+                     "width": 23,
+                     "height": 16,
++                    "textKey": "life.street.name.zhao_yun",
+                     "text": "趙雲",
+                     "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_63"
+                   },
+@@ -432,6 +434,7 @@
+                     "name": "BattleHudScreen_div_73",
+                     "width": 23,
+                     "height": 16,
++                    "textKey": "life.find.name.zhenji",
+                     "text": "甄姬",
+                     "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_73"
+                   },
+@@ -498,6 +501,7 @@
+                     "name": "BattleHudScreen_div_78",
+                     "width": 23,
+                     "height": 16,
++                    "textKey": "life.find.name.lubu",
+                     "text": "呂布",
+                     "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_78",
+                     "id": "EnemyNameLabel"
+@@ -565,6 +569,7 @@
+                     "name": "BattleHudScreen_div_83",
+                     "width": 23,
+                     "height": 16,
++                    "textKey": "life.street.name.cao_cao",
+                     "text": "曹操",
+                     "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_83"
+                   },
+@@ -631,6 +636,7 @@
+                     "name": "BattleHudScreen_div_88",
+                     "width": 35,
+                     "height": 16,
++                    "textKey": "life.find.name.xiahoudun",
+                     "text": "夏侯惇",
+                     "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_88"
+                   },
+@@ -697,6 +703,7 @@
+                     "name": "BattleHudScreen_div_93",
+                     "width": 23,
+                     "height": 16,
++                    "textKey": "life.street.name.zhang_liao",
+                     "text": "張遼",
+                     "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_93"
+                   },
+@@ -1426,12 +1433,14 @@
+                       {
+                         "type": "label",
+                         "name": "BattleHudScreen_span_2",
++                        "textKey": "life.duel.name.guanyu",
+                         "text": "關羽",
+                         "styleSlot": "auto.battle-hud-screen.battlehudscreen_span_2"
+                       },
+                       {
+                         "type": "label",
+                         "name": "BattleHudScreen_b_1",
++                        "textKey": "ultimate.name.ult_guan_yu_1",
+                         "text": "青龍偃月",
+                         "styleSlot": "auto.battle-hud-screen.battlehudscreen_b_1"
+                       }
+@@ -1453,6 +1462,7 @@
+                       {
+                         "type": "label",
+                         "name": "BattleHudScreen_span_3",
++                        "textKey": "life.find.name.lubu",
+                         "text": "呂布",
+                         "styleSlot": "auto.battle-hud-screen.battlehudscreen_span_3"
+                       },
+@@ -1481,6 +1491,7 @@
+                       {
+                         "type": "label",
+                         "name": "BattleHudScreen_span_5",
++                        "textKey": "life.find.name.xiahoudun",
+                         "text": "夏侯惇",
+                         "styleSlot": "auto.battle-hud-screen.battlehudscreen_span_5"
+                       },
+@@ -1509,6 +1520,7 @@
+                       {
+                         "type": "label",
+                         "name": "BattleHudScreen_span_7",
++                        "textKey": "life.find.name.zhenji",
+                         "text": "甄姬",
+                         "styleSlot": "auto.battle-hud-screen.battlehudscreen_span_7"
+                       },
+@@ -1536,6 +1548,7 @@
+                       {
+                         "type": "label",
+                         "name": "BattleHudScreen_span_8",
++                        "textKey": "life.street.name.zhao_yun",
+                         "text": "趙雲",
+                         "styleSlot": "auto.battle-hud-screen.battlehudscreen_span_8"
+                       }
+@@ -1854,6 +1867,7 @@
+                         "name": "BattleHudScreen_div_117",
+                         "width": 274,
+                         "height": 21,
++                        "textKey": "ultimate.name.ult_guan_yu_1",
+                         "text": "青龍偃月",
+                         "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_117"
+                       },
+diff --git a/assets/resources/ui-spec/layouts/bloodline-mirror-loading-main.portrait.json b/assets/resources/ui-spec/layouts/bloodline-mirror-loading-main.portrait.json
+index e3cb7a27e..d418fd69c 100644
+--- a/assets/resources/ui-spec/layouts/bloodline-mirror-loading-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/bloodline-mirror-loading-main.portrait.json
+@@ -481,6 +481,7 @@
+                     "fontSize": 36,
+                     "lineHeight": 44,
+                     "styleSlot": "bml.label.button",
++                    "textKey": "ui.back",
+                     "text": "返回"
+                   }
+                 ]
+diff --git a/assets/resources/ui-spec/layouts/bonding-proposal-main.json b/assets/resources/ui-spec/layouts/bonding-proposal-main.json
+index ef162c3f8..bff397cbe 100644
+--- a/assets/resources/ui-spec/layouts/bonding-proposal-main.json
++++ b/assets/resources/ui-spec/layouts/bonding-proposal-main.json
+@@ -177,6 +177,7 @@
+                     "id": "btnProposeLabel",
+                     "width": 200,
+                     "height": 40,
++                    "textKey": "ui.bonding.proposal.propose",
+                     "text": "提親",
+                     "styleSlot": "bp.label.button"
+                   }
+@@ -200,6 +201,7 @@
+                     "id": "btnCloseLabel",
+                     "width": 200,
+                     "height": 40,
++                    "textKey": "ui.bonding.proposal.close",
+                     "text": "關閉",
+                     "styleSlot": "bp.label.button"
+                   }
+diff --git a/assets/resources/ui-spec/layouts/bonding-setup-main.json b/assets/resources/ui-spec/layouts/bonding-setup-main.json
+index d7b9692f0..817d1c613 100644
+--- a/assets/resources/ui-spec/layouts/bonding-setup-main.json
++++ b/assets/resources/ui-spec/layouts/bonding-setup-main.json
+@@ -52,6 +52,7 @@
+             },
+             "width": 520,
+             "height": 40,
++            "textKey": "ui.bondpair.title",
+             "text": "結緣配置",
+             "styleSlot": "bonding.label.title"
+           },
+@@ -77,6 +78,7 @@
+                   "right": 0
+                 },
+                 "height": 40,
++                "textKey": "ui.bonding.proposal.close",
+                 "text": "關閉",
+                 "styleSlot": "bonding.label.button"
+               }
+@@ -212,6 +214,7 @@
+                   "right": 0
+                 },
+                 "height": 40,
++                "textKey": "ui.bondpair.oracle",
+                 "text": "名士占卜",
+                 "styleSlot": "bonding.label.button"
+               }
+@@ -239,6 +242,7 @@
+                   "right": 0
+                 },
+                 "height": 40,
++                "textKey": "ui.bonding.proposal.open",
+                 "text": "提親機率",
+                 "styleSlot": "bonding.label.button"
+               }
+@@ -279,6 +283,7 @@
+                   "right": 8
+                 },
+                 "height": 40,
++                "textKey": "ui.breed.go_beauty_gacha",
+                 "text": "前往【紅顏天香】延攬",
+                 "styleSlot": "bonding.label.button"
+               }
+@@ -782,6 +787,7 @@
+                       "right": 0
+                     },
+                     "height": 48,
++                    "textKey": "ui.bondpair.confirm",
+                     "text": "確認結緣",
+                     "styleSlot": "bonding.label.button"
+                   }
+diff --git a/assets/resources/ui-spec/layouts/bonding-setup-main.portrait.json b/assets/resources/ui-spec/layouts/bonding-setup-main.portrait.json
+index c06132fd9..e691237b7 100644
+--- a/assets/resources/ui-spec/layouts/bonding-setup-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/bonding-setup-main.portrait.json
+@@ -52,6 +52,7 @@
+             },
+             "width": 600,
+             "height": 70,
++            "textKey": "ui.bondpair.title",
+             "text": "結緣配置",
+             "styleSlot": "bonding.label.title",
+             "fontSize": 52
+@@ -78,6 +79,7 @@
+                   "right": 4
+                 },
+                 "height": 60,
++                "textKey": "ui.bonding.proposal.close",
+                 "text": "關閉",
+                 "styleSlot": "bonding.label.button",
+                 "fontSize": 34
+@@ -218,6 +220,7 @@
+                   "right": 4
+                 },
+                 "height": 60,
++                "textKey": "ui.bondpair.oracle",
+                 "text": "名士占卜",
+                 "styleSlot": "bonding.label.button",
+                 "fontSize": 34
+@@ -246,6 +249,7 @@
+                   "right": 4
+                 },
+                 "height": 60,
++                "textKey": "ui.bonding.proposal.open",
+                 "text": "提親機率",
+                 "styleSlot": "bonding.label.button",
+                 "fontSize": 30
+@@ -288,6 +292,7 @@
+                   "right": 4
+                 },
+                 "height": 60,
++                "textKey": "ui.breed.go_beauty_gacha",
+                 "text": "前往【紅顏天香】延攬",
+                 "styleSlot": "bonding.label.button",
+                 "fontSize": 34
+@@ -810,6 +815,7 @@
+                       "right": 4
+                     },
+                     "height": 60,
++                    "textKey": "ui.bondpair.confirm",
+                     "text": "確認結緣",
+                     "styleSlot": "bonding.label.button",
+                     "fontSize": 44
+diff --git a/assets/resources/ui-spec/layouts/character-ds3-main.json b/assets/resources/ui-spec/layouts/character-ds3-main.json
+index a0249d70f..b630b00bf 100644
+--- a/assets/resources/ui-spec/layouts/character-ds3-main.json
++++ b/assets/resources/ui-spec/layouts/character-ds3-main.json
+@@ -194,6 +194,7 @@
+                 "name": "CharacterDs3Main_span_3",
+                 "width": 32,
+                 "height": 46,
++                "textKey": "season_show.stamp.rumor",
+                 "text": "傳",
+                 "styleSlot": "auto.character-ds3-main.characterds3main_span_3"
+               },
+@@ -292,6 +293,7 @@
+                         "name": "CharacterDs3Main_span_7",
+                         "width": 32,
+                         "height": 32,
++                        "textKey": "battle.unit.general_tag",
+                         "text": "將",
+                         "styleSlot": "auto.character-ds3-main.characterds3main_span_7"
+                       },
+@@ -386,6 +388,7 @@
+                         "name": "CharacterDs3Main_span_11",
+                         "width": 32,
+                         "height": 32,
++                        "textKey": "battle.glyph.hp",
+                         "text": "命",
+                         "styleSlot": "auto.character-ds3-main.characterds3main_span_11"
+                       },
+@@ -634,6 +637,7 @@
+                 "name": "CharacterDs3Main_span_6",
+                 "width": 25,
+                 "height": 16,
++                "textKey": "ui.back",
+                 "text": "返回",
+                 "styleSlot": "auto.character-ds3-main.characterds3main_span_6"
+               }
+diff --git a/assets/resources/ui-spec/layouts/character-ds3-main.layout.json b/assets/resources/ui-spec/layouts/character-ds3-main.layout.json
+index a0249d70f..b630b00bf 100644
+--- a/assets/resources/ui-spec/layouts/character-ds3-main.layout.json
++++ b/assets/resources/ui-spec/layouts/character-ds3-main.layout.json
+@@ -194,6 +194,7 @@
+                 "name": "CharacterDs3Main_span_3",
+                 "width": 32,
+                 "height": 46,
++                "textKey": "season_show.stamp.rumor",
+                 "text": "傳",
+                 "styleSlot": "auto.character-ds3-main.characterds3main_span_3"
+               },
+@@ -292,6 +293,7 @@
+                         "name": "CharacterDs3Main_span_7",
+                         "width": 32,
+                         "height": 32,
++                        "textKey": "battle.unit.general_tag",
+                         "text": "將",
+                         "styleSlot": "auto.character-ds3-main.characterds3main_span_7"
+                       },
+@@ -386,6 +388,7 @@
+                         "name": "CharacterDs3Main_span_11",
+                         "width": 32,
+                         "height": 32,
++                        "textKey": "battle.glyph.hp",
+                         "text": "命",
+                         "styleSlot": "auto.character-ds3-main.characterds3main_span_11"
+                       },
+@@ -634,6 +637,7 @@
+                 "name": "CharacterDs3Main_span_6",
+                 "width": 25,
+                 "height": 16,
++                "textKey": "ui.back",
+                 "text": "返回",
+                 "styleSlot": "auto.character-ds3-main.characterds3main_span_6"
+               }
+diff --git a/assets/resources/ui-spec/layouts/character-ds3.json b/assets/resources/ui-spec/layouts/character-ds3.json
+index f074f18f8..4ab9dc917 100644
+--- a/assets/resources/ui-spec/layouts/character-ds3.json
++++ b/assets/resources/ui-spec/layouts/character-ds3.json
+@@ -127,6 +127,7 @@
+               {
+                 "type": "label",
+                 "name": "CharacterDs3_span_1",
++                "textKey": "season_show.stamp.rumor",
+                 "text": "傳",
+                 "styleSlot": "auto.character-ds3.characterds3_span_1"
+               },
+@@ -181,6 +182,7 @@
+               {
+                 "type": "label",
+                 "name": "CharacterDs3_span_4",
++                "textKey": "ui.back",
+                 "text": "返回",
+                 "styleSlot": "auto.character-ds3.characterds3_span_4"
+               }
+@@ -242,6 +244,7 @@
+                       {
+                         "type": "label",
+                         "name": "CharacterDs3_span_5",
++                        "textKey": "battle.unit.general_tag",
+                         "text": "將",
+                         "styleSlot": "auto.character-ds3.characterds3_span_5"
+                       },
+@@ -332,6 +335,7 @@
+                       {
+                         "type": "label",
+                         "name": "CharacterDs3_span_11",
++                        "textKey": "battle.glyph.hp",
+                         "text": "命",
+                         "styleSlot": "auto.character-ds3.characterds3_span_11"
+                       },
+diff --git a/assets/resources/ui-spec/layouts/character-ds3.layout.json b/assets/resources/ui-spec/layouts/character-ds3.layout.json
+index f074f18f8..4ab9dc917 100644
+--- a/assets/resources/ui-spec/layouts/character-ds3.layout.json
++++ b/assets/resources/ui-spec/layouts/character-ds3.layout.json
+@@ -127,6 +127,7 @@
+               {
+                 "type": "label",
+                 "name": "CharacterDs3_span_1",
++                "textKey": "season_show.stamp.rumor",
+                 "text": "傳",
+                 "styleSlot": "auto.character-ds3.characterds3_span_1"
+               },
+@@ -181,6 +182,7 @@
+               {
+                 "type": "label",
+                 "name": "CharacterDs3_span_4",
++                "textKey": "ui.back",
+                 "text": "返回",
+                 "styleSlot": "auto.character-ds3.characterds3_span_4"
+               }
+@@ -242,6 +244,7 @@
+                       {
+                         "type": "label",
+                         "name": "CharacterDs3_span_5",
++                        "textKey": "battle.unit.general_tag",
+                         "text": "將",
+                         "styleSlot": "auto.character-ds3.characterds3_span_5"
+                       },
+@@ -332,6 +335,7 @@
+                       {
+                         "type": "label",
+                         "name": "CharacterDs3_span_11",
++                        "textKey": "battle.glyph.hp",
+                         "text": "命",
+                         "styleSlot": "auto.character-ds3.characterds3_span_11"
+                       },
+diff --git a/assets/resources/ui-spec/layouts/child-growth-popup-main.json b/assets/resources/ui-spec/layouts/child-growth-popup-main.json
+index 6cbe46a05..e3fe5a23d 100644
+--- a/assets/resources/ui-spec/layouts/child-growth-popup-main.json
++++ b/assets/resources/ui-spec/layouts/child-growth-popup-main.json
+@@ -41,6 +41,7 @@
+               "right": 32
+             },
+             "height": 68,
++            "textKey": "ui.child.growth.title",
+             "text": "孩子的成長小事",
+             "styleSlot": "cg.label.title"
+           },
+@@ -376,6 +377,7 @@
+                   "right": 12
+                 },
+                 "height": 60,
++                "textKey": "ui.child.growth.close",
+                 "text": "稍後再說",
+                 "styleSlot": "cg.label.button"
+               }
+diff --git a/assets/resources/ui-spec/layouts/clan-shrine-main.json b/assets/resources/ui-spec/layouts/clan-shrine-main.json
+index 63acca162..0a53fa672 100644
+--- a/assets/resources/ui-spec/layouts/clan-shrine-main.json
++++ b/assets/resources/ui-spec/layouts/clan-shrine-main.json
+@@ -40,6 +40,7 @@
+               "right": 24
+             },
+             "height": 40,
++            "textKey": "ui.hub.nurture.shrine",
+             "text": "祠堂",
+             "styleSlot": "clan.shrine.label.title"
+           },
+@@ -142,6 +143,7 @@
+                   "right": 8
+                 },
+                 "height": 28,
++                "textKey": "ui.child.talk.next",
+                 "text": "換一位",
+                 "styleSlot": "clan.shrine.label.button"
+               }
+@@ -183,6 +185,7 @@
+                   "right": 8
+                 },
+                 "height": 28,
++                "textKey": "ui.child.talk_btn",
+                 "text": "親子談話",
+                 "styleSlot": "clan.shrine.label.button"
+               }
+@@ -223,6 +226,7 @@
+                   "right": 8
+                 },
+                 "height": 28,
++                "textKey": "ui.bloodline.infant_pat_btn",
+                 "text": "摸摸頭",
+                 "styleSlot": "clan.shrine.label.button"
+               }
+diff --git a/assets/resources/ui-spec/layouts/clan-shrine-main.portrait.json b/assets/resources/ui-spec/layouts/clan-shrine-main.portrait.json
+index e18fa2bd5..9398f959a 100644
+--- a/assets/resources/ui-spec/layouts/clan-shrine-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/clan-shrine-main.portrait.json
+@@ -41,6 +41,7 @@
+             },
+             "height": 80,
+             "fontSize": 52,
++            "textKey": "ui.hub.nurture.shrine",
+             "text": "祠堂",
+             "styleSlot": "clan.shrine.label.title"
+           },
+@@ -161,6 +162,7 @@
+                 },
+                 "height": 72,
+                 "fontSize": 40,
++                "textKey": "ui.child.talk.next",
+                 "text": "換一位",
+                 "styleSlot": "clan.shrine.label.button"
+               }
+@@ -203,6 +205,7 @@
+                 },
+                 "height": 72,
+                 "fontSize": 40,
++                "textKey": "ui.child.talk_btn",
+                 "text": "親子談話",
+                 "styleSlot": "clan.shrine.label.button"
+               }
+@@ -245,6 +248,7 @@
+                 },
+                 "height": 72,
+                 "fontSize": 40,
++                "textKey": "ui.bloodline.infant_pat_btn",
+                 "text": "摸摸頭",
+                 "styleSlot": "clan.shrine.label.button"
+               }
+diff --git a/assets/resources/ui-spec/layouts/daily-report-main.json b/assets/resources/ui-spec/layouts/daily-report-main.json
+index 488db6978..8daaa74fb 100644
+--- a/assets/resources/ui-spec/layouts/daily-report-main.json
++++ b/assets/resources/ui-spec/layouts/daily-report-main.json
+@@ -39,6 +39,7 @@
+             "id": "reportTitle",
+             "width": 944,
+             "height": 48,
++            "textKey": "UI_DAILY_REPORT_NEWS_HEADER",
+             "text": "三國日報",
+             "styleSlot": "dr.label.title"
+           },
+@@ -48,6 +49,7 @@
+             "id": "newsHeader",
+             "width": 944,
+             "height": 40,
++            "textKey": "UI_DAILY_REPORT_NEWS_HEADER",
+             "text": "三國日報",
+             "styleSlot": "dr.label.body"
+           },
+@@ -159,6 +161,7 @@
+             "id": "morningHeader",
+             "width": 944,
+             "height": 40,
++            "textKey": "UI_DAILY_REPORT_MORNING_TITLE",
+             "text": "晨報",
+             "styleSlot": "dr.label.body"
+           },
+@@ -210,6 +213,7 @@
+                     "id": "btnOpenJournalHubLabel",
+                     "width": 280,
+                     "height": 40,
++                    "textKey": "UI_DAILY_REPORT_OPEN_HUB",
+                     "text": "晨報派遣板 ▶",
+                     "styleSlot": "dr.label.body"
+                   }
+@@ -233,6 +237,7 @@
+                     "id": "btnRevengeLabel",
+                     "width": 280,
+                     "height": 40,
++                    "textKey": "UI_DAILY_REPORT_REVENGE",
+                     "text": "復仇取回 ▶",
+                     "styleSlot": "dr.label.body"
+                   }
+diff --git a/assets/resources/ui-spec/layouts/daughter-route-main.json b/assets/resources/ui-spec/layouts/daughter-route-main.json
+index 1c0696d80..82f78562a 100644
+--- a/assets/resources/ui-spec/layouts/daughter-route-main.json
++++ b/assets/resources/ui-spec/layouts/daughter-route-main.json
+@@ -89,6 +89,7 @@
+                   "right": 0
+                 },
+                 "height": 40,
++                "textKey": "ui.officer.promotion.hall_later",
+                 "text": "稍後",
+                 "styleSlot": "dr.label.button"
+               }
+@@ -180,6 +181,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "sortie.next",
+                     "text": "下一位",
+                     "styleSlot": "dr.label.button"
+                   }
+diff --git a/assets/resources/ui-spec/layouts/destiny-opening-main.json b/assets/resources/ui-spec/layouts/destiny-opening-main.json
+index d555d2bd1..6720c3cde 100644
+--- a/assets/resources/ui-spec/layouts/destiny-opening-main.json
++++ b/assets/resources/ui-spec/layouts/destiny-opening-main.json
+@@ -1023,6 +1023,7 @@
+                   "right": 0
+                 },
+                 "height": 40,
++                "textKey": "UI_NAV_GACHA",
+                 "text": "轉蛋",
+                 "styleSlot": "do.label.button"
+               }
+@@ -1050,6 +1051,7 @@
+                   "right": 0
+                 },
+                 "height": 40,
++                "textKey": "battle.skill_category.reset",
+                 "text": "重置",
+                 "styleSlot": "do.label.button"
+               }
+diff --git a/assets/resources/ui-spec/layouts/destiny-opening-main.portrait.json b/assets/resources/ui-spec/layouts/destiny-opening-main.portrait.json
+index 99d82f86b..f52ba715d 100644
+--- a/assets/resources/ui-spec/layouts/destiny-opening-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/destiny-opening-main.portrait.json
+@@ -1023,6 +1023,7 @@
+                   "right": 0
+                 },
+                 "height": 40,
++                "textKey": "UI_NAV_GACHA",
+                 "text": "轉蛋",
+                 "styleSlot": "do.label.button",
+                 "fontSize": 28
+@@ -1051,6 +1052,7 @@
+                   "right": 0
+                 },
+                 "height": 40,
++                "textKey": "battle.skill_category.reset",
+                 "text": "重置",
+                 "styleSlot": "do.label.button",
+                 "fontSize": 28
+diff --git a/assets/resources/ui-spec/layouts/destiny-shop-main.json b/assets/resources/ui-spec/layouts/destiny-shop-main.json
+index 7c757bae4..2568d36d7 100644
+--- a/assets/resources/ui-spec/layouts/destiny-shop-main.json
++++ b/assets/resources/ui-spec/layouts/destiny-shop-main.json
+@@ -142,6 +142,7 @@
+                   "right": 220
+                 },
+                 "height": 40,
++                "textKey": "destiny.shop.targetNone",
+                 "text": "兌換對象：－",
+                 "styleSlot": "dshop.label.name"
+               },
+@@ -193,6 +194,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "sortie.next",
+                     "text": "下一位",
+                     "styleSlot": "dshop.label.button"
+                   }
+@@ -234,6 +236,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "destiny.shop.exchange",
+                     "text": "兌換",
+                     "styleSlot": "dshop.label.button"
+                   }
+diff --git a/assets/resources/ui-spec/layouts/destiny-shop-main.portrait.json b/assets/resources/ui-spec/layouts/destiny-shop-main.portrait.json
+index 6e00b00a7..e2dd0602b 100644
+--- a/assets/resources/ui-spec/layouts/destiny-shop-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/destiny-shop-main.portrait.json
+@@ -308,6 +308,7 @@
+                   "right": 0
+                 },
+                 "height": 90,
++                "textKey": "destiny.shop.exchange",
+                 "text": "兌換",
+                 "styleSlot": "dshop.p.label.button"
+               }
+@@ -349,6 +350,7 @@
+             },
+             "width": 190,
+             "height": 60,
++            "textKey": "sortie.next",
+             "text": "下一位",
+             "styleSlot": "dshop.p.label.meta"
+           }
+diff --git a/assets/resources/ui-spec/layouts/domestic-main.json b/assets/resources/ui-spec/layouts/domestic-main.json
+index bf5d581f7..faa2c3b04 100644
+--- a/assets/resources/ui-spec/layouts/domestic-main.json
++++ b/assets/resources/ui-spec/layouts/domestic-main.json
+@@ -126,6 +126,7 @@
+                 },
+                 "width": 150,
+                 "height": 40,
++                "textKey": "battle.grain",
+                 "text": "糧草",
+                 "styleSlot": "domestic.label.stockName"
+               },
+@@ -185,6 +186,7 @@
+                 },
+                 "width": 150,
+                 "height": 40,
++                "textKey": "UI_SHOP_TAB_GOLD",
+                 "text": "黃金",
+                 "styleSlot": "domestic.label.stockName"
+               },
+@@ -244,6 +246,7 @@
+                 },
+                 "width": 150,
+                 "height": 40,
++                "textKey": "mission.proj.res.fame",
+                 "text": "名聲",
+                 "styleSlot": "domestic.label.stockName"
+               },
+@@ -303,6 +306,7 @@
+                 },
+                 "width": 150,
+                 "height": 40,
++                "textKey": "ui.domestic.res.cityTroops",
+                 "text": "兵源",
+                 "styleSlot": "domestic.label.stockName"
+               },
+@@ -346,6 +350,7 @@
+             },
+             "width": 300,
+             "height": 50,
++            "textKey": "ui.domestic.auto.title",
+             "text": "自動治理",
+             "styleSlot": "domestic.label.autoTitle"
+           },
+@@ -671,6 +676,7 @@
+                     },
+                     "width": 296,
+                     "height": 68,
++                    "textKey": "ui.domestic.task.farming",
+                     "text": "農耕",
+                     "styleSlot": "domestic.label.tileTitle"
+                   },
+@@ -814,6 +820,7 @@
+                     },
+                     "width": 96,
+                     "height": 44,
++                    "textKey": "ui.domestic.tile.suggested",
+                     "text": "建議",
+                     "styleSlot": "domestic.label.rib"
+                   }
+@@ -909,6 +916,7 @@
+                     },
+                     "width": 296,
+                     "height": 68,
++                    "textKey": "ui.domestic.task.commerce",
+                     "text": "商業",
+                     "styleSlot": "domestic.label.tileTitle"
+                   },
+@@ -1052,6 +1060,7 @@
+                     },
+                     "width": 96,
+                     "height": 44,
++                    "textKey": "ui.domestic.tile.suggested",
+                     "text": "建議",
+                     "styleSlot": "domestic.label.rib"
+                   }
+@@ -1147,6 +1156,7 @@
+                     },
+                     "width": 296,
+                     "height": 68,
++                    "textKey": "ui.domestic.task.diplomacy",
+                     "text": "外交",
+                     "styleSlot": "domestic.label.tileTitle"
+                   },
+@@ -1290,6 +1300,7 @@
+                     },
+                     "width": 96,
+                     "height": 44,
++                    "textKey": "ui.domestic.tile.suggested",
+                     "text": "建議",
+                     "styleSlot": "domestic.label.rib"
+                   }
+@@ -1385,6 +1396,7 @@
+                     },
+                     "width": 296,
+                     "height": 68,
++                    "textKey": "ui.domestic.task.arms",
+                     "text": "軍備",
+                     "styleSlot": "domestic.label.tileTitle"
+                   },
+@@ -1528,6 +1540,7 @@
+                     },
+                     "width": 96,
+                     "height": 44,
++                    "textKey": "ui.domestic.tile.suggested",
+                     "text": "建議",
+                     "styleSlot": "domestic.label.rib"
+                   }
+@@ -1623,6 +1636,7 @@
+                     },
+                     "width": 296,
+                     "height": 68,
++                    "textKey": "ui.domestic.task.scouting",
+                     "text": "偵查",
+                     "styleSlot": "domestic.label.tileTitle"
+                   },
+@@ -1766,6 +1780,7 @@
+                     },
+                     "width": 96,
+                     "height": 44,
++                    "textKey": "ui.domestic.tile.suggested",
+                     "text": "建議",
+                     "styleSlot": "domestic.label.rib"
+                   }
+@@ -1861,6 +1876,7 @@
+                     },
+                     "width": 296,
+                     "height": 68,
++                    "textKey": "ui.domestic.magistrate.title",
+                     "text": "郡城縣令",
+                     "styleSlot": "domestic.label.tileTitle"
+                   },
+@@ -1918,6 +1934,7 @@
+                     },
+                     "width": 96,
+                     "height": 44,
++                    "textKey": "ui.domestic.tile.suggested",
+                     "text": "建議",
+                     "styleSlot": "domestic.label.rib"
+                   }
+diff --git a/assets/resources/ui-spec/layouts/domestic-main.portrait.json b/assets/resources/ui-spec/layouts/domestic-main.portrait.json
+index 1d0882a14..33bd9491b 100644
+--- a/assets/resources/ui-spec/layouts/domestic-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/domestic-main.portrait.json
+@@ -129,6 +129,7 @@
+                 },
+                 "width": 150,
+                 "height": 42,
++                "textKey": "battle.grain",
+                 "text": "糧草",
+                 "styleSlot": "domestic.label.stockName",
+                 "fontSize": 32
+@@ -190,6 +191,7 @@
+                 },
+                 "width": 150,
+                 "height": 42,
++                "textKey": "UI_SHOP_TAB_GOLD",
+                 "text": "黃金",
+                 "styleSlot": "domestic.label.stockName",
+                 "fontSize": 32
+@@ -251,6 +253,7 @@
+                 },
+                 "width": 150,
+                 "height": 42,
++                "textKey": "mission.proj.res.fame",
+                 "text": "名聲",
+                 "styleSlot": "domestic.label.stockName",
+                 "fontSize": 32
+@@ -312,6 +315,7 @@
+                 },
+                 "width": 150,
+                 "height": 42,
++                "textKey": "ui.domestic.res.cityTroops",
+                 "text": "兵源",
+                 "styleSlot": "domestic.label.stockName",
+                 "fontSize": 32
+@@ -358,6 +362,7 @@
+             },
+             "width": 300,
+             "height": 52,
++            "textKey": "ui.domestic.auto.title",
+             "text": "自動治理",
+             "styleSlot": "domestic.label.autoTitle",
+             "fontSize": 38
+@@ -696,6 +701,7 @@
+                     },
+                     "width": 460,
+                     "height": 70,
++                    "textKey": "ui.domestic.task.farming",
+                     "text": "農耕",
+                     "styleSlot": "domestic.label.tileTitleCenter",
+                     "fontSize": 54
+@@ -844,6 +850,7 @@
+                     },
+                     "width": 96,
+                     "height": 44,
++                    "textKey": "ui.domestic.tile.suggested",
+                     "text": "建議",
+                     "styleSlot": "domestic.label.rib",
+                     "fontSize": 34
+@@ -942,6 +949,7 @@
+                     },
+                     "width": 460,
+                     "height": 70,
++                    "textKey": "ui.domestic.task.commerce",
+                     "text": "商業",
+                     "styleSlot": "domestic.label.tileTitleCenter",
+                     "fontSize": 54
+@@ -1090,6 +1098,7 @@
+                     },
+                     "width": 96,
+                     "height": 44,
++                    "textKey": "ui.domestic.tile.suggested",
+                     "text": "建議",
+                     "styleSlot": "domestic.label.rib",
+                     "fontSize": 34
+@@ -1188,6 +1197,7 @@
+                     },
+                     "width": 460,
+                     "height": 70,
++                    "textKey": "ui.domestic.task.diplomacy",
+                     "text": "外交",
+                     "styleSlot": "domestic.label.tileTitleCenter",
+                     "fontSize": 54
+@@ -1336,6 +1346,7 @@
+                     },
+                     "width": 96,
+                     "height": 44,
++                    "textKey": "ui.domestic.tile.suggested",
+                     "text": "建議",
+                     "styleSlot": "domestic.label.rib",
+                     "fontSize": 34
+@@ -1434,6 +1445,7 @@
+                     },
+                     "width": 460,
+                     "height": 70,
++                    "textKey": "ui.domestic.task.arms",
+                     "text": "軍備",
+                     "styleSlot": "domestic.label.tileTitleCenter",
+                     "fontSize": 54
+@@ -1582,6 +1594,7 @@
+                     },
+                     "width": 96,
+                     "height": 44,
++                    "textKey": "ui.domestic.tile.suggested",
+                     "text": "建議",
+                     "styleSlot": "domestic.label.rib",
+                     "fontSize": 34
+@@ -1680,6 +1693,7 @@
+                     },
+                     "width": 460,
+                     "height": 70,
++                    "textKey": "ui.domestic.task.scouting",
+                     "text": "偵查",
+                     "styleSlot": "domestic.label.tileTitleCenter",
+                     "fontSize": 54
+@@ -1828,6 +1842,7 @@
+                     },
+                     "width": 96,
+                     "height": 44,
++                    "textKey": "ui.domestic.tile.suggested",
+                     "text": "建議",
+                     "styleSlot": "domestic.label.rib",
+                     "fontSize": 34
+@@ -1926,6 +1941,7 @@
+                     },
+                     "width": 460,
+                     "height": 70,
++                    "textKey": "ui.domestic.magistrate.title",
+                     "text": "郡城縣令",
+                     "styleSlot": "domestic.label.tileTitleCenter",
+                     "fontSize": 54
+@@ -1986,6 +2002,7 @@
+                     },
+                     "width": 96,
+                     "height": 44,
++                    "textKey": "ui.domestic.tile.suggested",
+                     "text": "建議",
+                     "styleSlot": "domestic.label.rib",
+                     "fontSize": 34
+diff --git a/assets/resources/ui-spec/layouts/duplicate-pull-popup-main.json b/assets/resources/ui-spec/layouts/duplicate-pull-popup-main.json
+index 2d4f12241..2ea342a50 100644
+--- a/assets/resources/ui-spec/layouts/duplicate-pull-popup-main.json
++++ b/assets/resources/ui-spec/layouts/duplicate-pull-popup-main.json
+@@ -667,6 +667,7 @@
+                       "left": 0,
+                       "right": 0
+                     },
++                    "textKey": "sortie.match.recommend",
+                     "text": "推薦",
+                     "styleSlot": "dup.label.recommend"
+                   }
+diff --git a/assets/resources/ui-spec/layouts/elite-troop-codex-main.json b/assets/resources/ui-spec/layouts/elite-troop-codex-main.json
+index ecd5e237c..fc5ed4834 100644
+--- a/assets/resources/ui-spec/layouts/elite-troop-codex-main.json
++++ b/assets/resources/ui-spec/layouts/elite-troop-codex-main.json
+@@ -49,6 +49,7 @@
+                 "name": "RailTitle",
+                 "width": "100%",
+                 "height": 34,
++                "textKey": "UI_TALLY_CODEX",
+                 "text": "虎符圖鑑",
+                 "styleSlot": "etc.label.rail.title"
+               },
+@@ -636,6 +637,7 @@
+             "widget": { "top": 8, "left": 24 },
+             "width": 320,
+             "height": 30,
++            "textKey": "UI_TALLY_CODEX",
+             "text": "虎符圖鑑",
+             "styleSlot": "widget.header.plaque.title"
+           },
+diff --git a/assets/resources/ui-spec/layouts/extreme-task-main.json b/assets/resources/ui-spec/layouts/extreme-task-main.json
+index 779c936b0..59306646c 100644
+--- a/assets/resources/ui-spec/layouts/extreme-task-main.json
++++ b/assets/resources/ui-spec/layouts/extreme-task-main.json
+@@ -39,6 +39,7 @@
+             "id": "etTitle",
+             "width": 744,
+             "height": 48,
++            "textKey": "ui.hall.board.btn.extreme",
+             "text": "天下征鋒",
+             "styleSlot": "et.label.title"
+           },
+diff --git a/assets/resources/ui-spec/layouts/gacha-ds3.json b/assets/resources/ui-spec/layouts/gacha-ds3.json
+index 17ee5e24c..4aed74677 100644
+--- a/assets/resources/ui-spec/layouts/gacha-ds3.json
++++ b/assets/resources/ui-spec/layouts/gacha-ds3.json
+@@ -625,6 +625,7 @@
+                         "name": "GachaDs3_div_31",
+                         "width": 54,
+                         "height": 36,
++                        "textKey": "UI_SHOP_TAB_GOLD",
+                         "text": "黃金",
+                         "styleSlot": "auto.gacha-ds3.gachads3_div_31"
+                       },
+diff --git a/assets/resources/ui-spec/layouts/gacha-ds3.layout.json b/assets/resources/ui-spec/layouts/gacha-ds3.layout.json
+index 17ee5e24c..4aed74677 100644
+--- a/assets/resources/ui-spec/layouts/gacha-ds3.layout.json
++++ b/assets/resources/ui-spec/layouts/gacha-ds3.layout.json
+@@ -625,6 +625,7 @@
+                         "name": "GachaDs3_div_31",
+                         "width": 54,
+                         "height": 36,
++                        "textKey": "UI_SHOP_TAB_GOLD",
+                         "text": "黃金",
+                         "styleSlot": "auto.gacha-ds3.gachads3_div_31"
+                       },
+diff --git a/assets/resources/ui-spec/layouts/gacha-pull-result.json b/assets/resources/ui-spec/layouts/gacha-pull-result.json
+index 72787ef91..acf7825dd 100644
+--- a/assets/resources/ui-spec/layouts/gacha-pull-result.json
++++ b/assets/resources/ui-spec/layouts/gacha-pull-result.json
+@@ -107,6 +107,7 @@
+                         },
+                         "width": 1788,
+                         "height": 44,
++                        "textKey": "fun.os.prefix",
+                         "text": "（心想）",
+                         "styleSlot": "auto.gacha-pull-result.gachapullresult_hero_os",
+                         "fontSize": 22
+@@ -272,6 +273,7 @@
+                             },
+                             "width": 210,
+                             "height": 34,
++                            "textKey": "life.street.name.zhao_yun",
+                             "text": "趙雲",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_0_name"
+                           },
+@@ -309,6 +311,7 @@
+                             },
+                             "width": 60,
+                             "height": 28,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 18
+@@ -418,6 +421,7 @@
+                             },
+                             "width": 210,
+                             "height": 34,
++                            "textKey": "life.duel.name.zhangfei",
+                             "text": "張飛",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_1_name"
+                           },
+@@ -455,6 +459,7 @@
+                             },
+                             "width": 60,
+                             "height": 28,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 18
+@@ -564,6 +569,7 @@
+                             },
+                             "width": 210,
+                             "height": 34,
++                            "textKey": "life.duel.name.guanyu",
+                             "text": "關羽",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_2_name"
+                           },
+@@ -601,6 +607,7 @@
+                             },
+                             "width": 60,
+                             "height": 28,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 18
+@@ -748,6 +755,7 @@
+                             },
+                             "width": 60,
+                             "height": 28,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 18
+@@ -857,6 +865,7 @@
+                             },
+                             "width": 210,
+                             "height": 34,
++                            "textKey": "life.find.name.lubu",
+                             "text": "呂布",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_4_name"
+                           },
+@@ -894,6 +903,7 @@
+                             },
+                             "width": 60,
+                             "height": 28,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 18
+@@ -1003,6 +1013,7 @@
+                             },
+                             "width": 210,
+                             "height": 34,
++                            "textKey": "life.find.name.sunce",
+                             "text": "孫策",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_5_name"
+                           },
+@@ -1040,6 +1051,7 @@
+                             },
+                             "width": 60,
+                             "height": 28,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 18
+@@ -1149,6 +1161,7 @@
+                             },
+                             "width": 210,
+                             "height": 34,
++                            "textKey": "life.find.name.zhouyu",
+                             "text": "周瑜",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_6_name"
+                           },
+@@ -1186,6 +1199,7 @@
+                             },
+                             "width": 60,
+                             "height": 28,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 18
+@@ -1295,6 +1309,7 @@
+                             },
+                             "width": 210,
+                             "height": 34,
++                            "textKey": "life.street.name.cao_cao",
+                             "text": "曹操",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_7_name"
+                           },
+@@ -1332,6 +1347,7 @@
+                             },
+                             "width": 60,
+                             "height": 28,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 18
+@@ -1479,6 +1495,7 @@
+                             },
+                             "width": 60,
+                             "height": 28,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 18
+@@ -1588,6 +1605,7 @@
+                             },
+                             "width": 210,
+                             "height": 34,
++                            "textKey": "life.find.name.pangtong",
+                             "text": "龐統",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_9_name"
+                           },
+@@ -1625,6 +1643,7 @@
+                             },
+                             "width": 60,
+                             "height": 28,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 18
+@@ -1807,6 +1826,7 @@
+                 },
+                 "width": 400,
+                 "height": 48,
++                "textKey": "ui.gacha.result.tap_hint",
+                 "text": "點「新」武將的頭像，聽他說話",
+                 "styleSlot": "auto.gacha-pull-result.gachapullresult_tap_hint"
+               },
+@@ -1842,6 +1862,7 @@
+                     },
+                     "width": 136,
+                     "height": 40,
++                    "textKey": "ui.gacha.result.view_star_up",
+                     "text": "看升星",
+                     "styleSlot": "auto.gacha-pull-result.gachapullresult_view_star_up"
+                   }
+diff --git a/assets/resources/ui-spec/layouts/gacha-pull-result.layout.json b/assets/resources/ui-spec/layouts/gacha-pull-result.layout.json
+index 72787ef91..acf7825dd 100644
+--- a/assets/resources/ui-spec/layouts/gacha-pull-result.layout.json
++++ b/assets/resources/ui-spec/layouts/gacha-pull-result.layout.json
+@@ -107,6 +107,7 @@
+                         },
+                         "width": 1788,
+                         "height": 44,
++                        "textKey": "fun.os.prefix",
+                         "text": "（心想）",
+                         "styleSlot": "auto.gacha-pull-result.gachapullresult_hero_os",
+                         "fontSize": 22
+@@ -272,6 +273,7 @@
+                             },
+                             "width": 210,
+                             "height": 34,
++                            "textKey": "life.street.name.zhao_yun",
+                             "text": "趙雲",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_0_name"
+                           },
+@@ -309,6 +311,7 @@
+                             },
+                             "width": 60,
+                             "height": 28,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 18
+@@ -418,6 +421,7 @@
+                             },
+                             "width": 210,
+                             "height": 34,
++                            "textKey": "life.duel.name.zhangfei",
+                             "text": "張飛",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_1_name"
+                           },
+@@ -455,6 +459,7 @@
+                             },
+                             "width": 60,
+                             "height": 28,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 18
+@@ -564,6 +569,7 @@
+                             },
+                             "width": 210,
+                             "height": 34,
++                            "textKey": "life.duel.name.guanyu",
+                             "text": "關羽",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_2_name"
+                           },
+@@ -601,6 +607,7 @@
+                             },
+                             "width": 60,
+                             "height": 28,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 18
+@@ -748,6 +755,7 @@
+                             },
+                             "width": 60,
+                             "height": 28,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 18
+@@ -857,6 +865,7 @@
+                             },
+                             "width": 210,
+                             "height": 34,
++                            "textKey": "life.find.name.lubu",
+                             "text": "呂布",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_4_name"
+                           },
+@@ -894,6 +903,7 @@
+                             },
+                             "width": 60,
+                             "height": 28,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 18
+@@ -1003,6 +1013,7 @@
+                             },
+                             "width": 210,
+                             "height": 34,
++                            "textKey": "life.find.name.sunce",
+                             "text": "孫策",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_5_name"
+                           },
+@@ -1040,6 +1051,7 @@
+                             },
+                             "width": 60,
+                             "height": 28,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 18
+@@ -1149,6 +1161,7 @@
+                             },
+                             "width": 210,
+                             "height": 34,
++                            "textKey": "life.find.name.zhouyu",
+                             "text": "周瑜",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_6_name"
+                           },
+@@ -1186,6 +1199,7 @@
+                             },
+                             "width": 60,
+                             "height": 28,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 18
+@@ -1295,6 +1309,7 @@
+                             },
+                             "width": 210,
+                             "height": 34,
++                            "textKey": "life.street.name.cao_cao",
+                             "text": "曹操",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_7_name"
+                           },
+@@ -1332,6 +1347,7 @@
+                             },
+                             "width": 60,
+                             "height": 28,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 18
+@@ -1479,6 +1495,7 @@
+                             },
+                             "width": 60,
+                             "height": 28,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 18
+@@ -1588,6 +1605,7 @@
+                             },
+                             "width": 210,
+                             "height": 34,
++                            "textKey": "life.find.name.pangtong",
+                             "text": "龐統",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_9_name"
+                           },
+@@ -1625,6 +1643,7 @@
+                             },
+                             "width": 60,
+                             "height": 28,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 18
+@@ -1807,6 +1826,7 @@
+                 },
+                 "width": 400,
+                 "height": 48,
++                "textKey": "ui.gacha.result.tap_hint",
+                 "text": "點「新」武將的頭像，聽他說話",
+                 "styleSlot": "auto.gacha-pull-result.gachapullresult_tap_hint"
+               },
+@@ -1842,6 +1862,7 @@
+                     },
+                     "width": 136,
+                     "height": 40,
++                    "textKey": "ui.gacha.result.view_star_up",
+                     "text": "看升星",
+                     "styleSlot": "auto.gacha-pull-result.gachapullresult_view_star_up"
+                   }
+diff --git a/assets/resources/ui-spec/layouts/gacha-pull-result.portrait.json b/assets/resources/ui-spec/layouts/gacha-pull-result.portrait.json
+index 9a6443c00..47f57e0b6 100644
+--- a/assets/resources/ui-spec/layouts/gacha-pull-result.portrait.json
++++ b/assets/resources/ui-spec/layouts/gacha-pull-result.portrait.json
+@@ -106,6 +106,7 @@
+                         },
+                         "width": 964,
+                         "height": 72,
++                        "textKey": "fun.os.prefix",
+                         "text": "（心想）",
+                         "styleSlot": "auto.gacha-pull-result.gachapullresult_hero_os",
+                         "fontSize": 28
+@@ -311,6 +312,7 @@
+                             },
+                             "width": 190,
+                             "height": 40,
++                            "textKey": "life.street.name.zhao_yun",
+                             "text": "趙雲",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_0_name",
+                             "fontSize": 32
+@@ -350,6 +352,7 @@
+                             },
+                             "width": 60,
+                             "height": 34,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 28
+@@ -460,6 +463,7 @@
+                             },
+                             "width": 190,
+                             "height": 40,
++                            "textKey": "life.duel.name.zhangfei",
+                             "text": "張飛",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_1_name",
+                             "fontSize": 32
+@@ -499,6 +503,7 @@
+                             },
+                             "width": 60,
+                             "height": 34,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 28
+@@ -609,6 +614,7 @@
+                             },
+                             "width": 190,
+                             "height": 40,
++                            "textKey": "life.duel.name.guanyu",
+                             "text": "關羽",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_2_name",
+                             "fontSize": 32
+@@ -648,6 +654,7 @@
+                             },
+                             "width": 60,
+                             "height": 34,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 28
+@@ -798,6 +805,7 @@
+                             },
+                             "width": 60,
+                             "height": 34,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 28
+@@ -908,6 +916,7 @@
+                             },
+                             "width": 190,
+                             "height": 40,
++                            "textKey": "life.find.name.lubu",
+                             "text": "呂布",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_4_name",
+                             "fontSize": 32
+@@ -947,6 +956,7 @@
+                             },
+                             "width": 60,
+                             "height": 34,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 28
+@@ -1057,6 +1067,7 @@
+                             },
+                             "width": 190,
+                             "height": 40,
++                            "textKey": "life.find.name.sunce",
+                             "text": "孫策",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_5_name",
+                             "fontSize": 32
+@@ -1096,6 +1107,7 @@
+                             },
+                             "width": 60,
+                             "height": 34,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 28
+@@ -1206,6 +1218,7 @@
+                             },
+                             "width": 190,
+                             "height": 40,
++                            "textKey": "life.find.name.zhouyu",
+                             "text": "周瑜",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_6_name",
+                             "fontSize": 32
+@@ -1245,6 +1258,7 @@
+                             },
+                             "width": 60,
+                             "height": 34,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 28
+@@ -1355,6 +1369,7 @@
+                             },
+                             "width": 190,
+                             "height": 40,
++                            "textKey": "life.street.name.cao_cao",
+                             "text": "曹操",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_7_name",
+                             "fontSize": 32
+@@ -1394,6 +1409,7 @@
+                             },
+                             "width": 60,
+                             "height": 34,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 28
+@@ -1544,6 +1560,7 @@
+                             },
+                             "width": 60,
+                             "height": 34,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 28
+@@ -1654,6 +1671,7 @@
+                             },
+                             "width": 190,
+                             "height": 40,
++                            "textKey": "life.find.name.pangtong",
+                             "text": "龐統",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_9_name",
+                             "fontSize": 32
+@@ -1693,6 +1711,7 @@
+                             },
+                             "width": 60,
+                             "height": 34,
++                            "textKey": "ui.season_digest.unread",
+                             "text": "新",
+                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
+                             "fontSize": 28
+@@ -1878,6 +1897,7 @@
+                 },
+                 "width": 996,
+                 "height": 36,
++                "textKey": "ui.gacha.result.tap_hint",
+                 "text": "點「新」武將的頭像，聽他說話",
+                 "styleSlot": "auto.gacha-pull-result.gachapullresult_tap_hint",
+                 "fontSize": 28
+@@ -1915,6 +1935,7 @@
+                     },
+                     "width": 176,
+                     "height": 64,
++                    "textKey": "ui.gacha.result.view_star_up",
+                     "text": "看升星",
+                     "styleSlot": "auto.gacha-pull-result.gachapullresult_view_star_up",
+                     "fontSize": 28
+diff --git a/assets/resources/ui-spec/layouts/general-bloodline-vignette-main.json b/assets/resources/ui-spec/layouts/general-bloodline-vignette-main.json
+index e94e5dfd3..8c051e615 100644
+--- a/assets/resources/ui-spec/layouts/general-bloodline-vignette-main.json
++++ b/assets/resources/ui-spec/layouts/general-bloodline-vignette-main.json
+@@ -40,6 +40,7 @@
+               "right": 20
+             },
+             "height": 34,
++            "textKey": "ui.bloodline.vignette.open",
+             "text": "血統小傳",
+             "styleSlot": "vignette.label.title"
+           },
+@@ -169,6 +170,7 @@
+                   "right": 0
+                 },
+                 "height": 24,
++                "textKey": "ui.bloodline.vignette.close",
+                 "text": "關閉",
+                 "styleSlot": "vignette.label.button"
+               }
+diff --git a/assets/resources/ui-spec/layouts/general-detail-main.json b/assets/resources/ui-spec/layouts/general-detail-main.json
+index 8a03656eb..cf3cb96c7 100644
+--- a/assets/resources/ui-spec/layouts/general-detail-main.json
++++ b/assets/resources/ui-spec/layouts/general-detail-main.json
+@@ -299,6 +299,7 @@
+                 },
+                 "height": 22,
+                 "styleSlot": "detail.label.circleTabLabel",
++                "textKey": "ui.academy.ux.grad_col_stat",
+                 "text": "屬性"
+               }
+             ],
+@@ -370,6 +371,7 @@
+                 },
+                 "height": 22,
+                 "styleSlot": "detail.label.circleTabLabel",
++                "textKey": "ui.bloodline.vignette.slot.bloodline",
+                 "text": "血脈"
+               }
+             ],
+@@ -512,6 +514,7 @@
+                 },
+                 "height": 22,
+                 "styleSlot": "detail.label.circleTabLabel",
++                "textKey": "ui.general.ux.info_sub_apt",
+                 "text": "適性"
+               }
+             ],
+diff --git a/assets/resources/ui-spec/layouts/general-journal-main.json b/assets/resources/ui-spec/layouts/general-journal-main.json
+index c6b9bad53..b6d6526bb 100644
+--- a/assets/resources/ui-spec/layouts/general-journal-main.json
++++ b/assets/resources/ui-spec/layouts/general-journal-main.json
+@@ -39,6 +39,7 @@
+             "id": "journalTitle",
+             "width": 944,
+             "height": 48,
++            "textKey": "UI_JOURNAL_TITLE",
+             "text": "武將日誌",
+             "styleSlot": "gj.label.title"
+           },
+@@ -116,6 +117,7 @@
+             "id": "journalOpeningLabel",
+             "width": 944,
+             "height": 40,
++            "textKey": "UI_JOURNAL_STORY_LOG_REVIEW",
+             "text": "卷軸展開，往日行止歷歷在目。",
+             "styleSlot": "gj.label.body"
+           },
+diff --git a/assets/resources/ui-spec/layouts/general-list-main.json b/assets/resources/ui-spec/layouts/general-list-main.json
+index 11e42926e..0532863d9 100644
+--- a/assets/resources/ui-spec/layouts/general-list-main.json
++++ b/assets/resources/ui-spec/layouts/general-list-main.json
+@@ -66,6 +66,7 @@
+                   "top": 0,
+                   "left": 24
+                 },
++                "textKey": "ui.lobby.general_list",
+                 "text": "武將列表",
+                 "styleSlot": "general.header.title",
+                 "fontSize": 50
+@@ -182,6 +183,7 @@
+                     "name": "ColName",
+                     "width": 125,
+                     "height": 122,
++                    "textKey": "ui.general.ux.id_name",
+                     "text": "姓名",
+                     "styleSlot": "general.label.headerCenter",
+                     "fontSize": 38
+@@ -236,6 +238,7 @@
+                     "name": "ColLuk",
+                     "width": 125,
+                     "height": 122,
++                    "textKey": "ui.nurture.stat.luk",
+                     "text": "運氣",
+                     "styleSlot": "general.label.headerCenter",
+                     "fontSize": 38
+@@ -245,6 +248,7 @@
+                     "name": "ColAge",
+                     "width": 125,
+                     "height": 122,
++                    "textKey": "ui.general.age",
+                     "text": "年齡",
+                     "styleSlot": "general.label.headerCenter",
+                     "fontSize": 38
+@@ -254,6 +258,7 @@
+                     "name": "ColTroop",
+                     "width": 125,
+                     "height": 122,
++                    "textKey": "ui.general.ux.apt_head_troop",
+                     "text": "兵種",
+                     "styleSlot": "general.label.headerCenter",
+                     "fontSize": 38
+@@ -263,6 +268,7 @@
+                     "name": "ColFaction",
+                     "width": 125,
+                     "height": 122,
++                    "textKey": "ui.general.faction",
+                     "text": "陣營",
+                     "styleSlot": "general.label.headerCenter",
+                     "fontSize": 38
+@@ -272,6 +278,7 @@
+                     "name": "SortInfo",
+                     "width": 125,
+                     "height": 122,
++                    "textKey": "ui.academy.mobile.help",
+                     "text": "說明",
+                     "styleSlot": "general.label.headerCenter",
+                     "fontSize": 38
+diff --git a/assets/resources/ui-spec/layouts/general-list-main.portrait.json b/assets/resources/ui-spec/layouts/general-list-main.portrait.json
+index 65ba9c74f..28941f9da 100644
+--- a/assets/resources/ui-spec/layouts/general-list-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/general-list-main.portrait.json
+@@ -55,6 +55,7 @@
+               "vCenter": 0
+             },
+             "height": 64,
++            "textKey": "ui.lobby.general_list",
+             "text": "武將列表",
+             "styleSlot": "general.header.title",
+             "width": 600,
+@@ -168,6 +169,7 @@
+                     "name": "ColName",
+                     "width": 135,
+                     "height": 122,
++                    "textKey": "ui.general.ux.id_name",
+                     "text": "姓名",
+                     "styleSlot": "general.label.headerCenter",
+                     "fontSize": 36
+@@ -222,6 +224,7 @@
+                     "name": "ColAge",
+                     "width": 135,
+                     "height": 122,
++                    "textKey": "ui.general.age",
+                     "text": "年齡",
+                     "styleSlot": "general.label.headerCenter",
+                     "fontSize": 36
+diff --git a/assets/resources/ui-spec/layouts/honor-wall-panel-main.json b/assets/resources/ui-spec/layouts/honor-wall-panel-main.json
+index ff125e6a4..050f88094 100644
+--- a/assets/resources/ui-spec/layouts/honor-wall-panel-main.json
++++ b/assets/resources/ui-spec/layouts/honor-wall-panel-main.json
+@@ -52,6 +52,7 @@
+               "right": 180
+             },
+             "height": 52,
++            "textKey": "ui.honor_wall.title",
+             "text": "歷年榮譽牆",
+             "styleSlot": "nurture.label.title"
+           },
+diff --git a/assets/resources/ui-spec/layouts/honor-wall-panel-main.portrait.json b/assets/resources/ui-spec/layouts/honor-wall-panel-main.portrait.json
+index 2c95d98fc..90f92fcdf 100644
+--- a/assets/resources/ui-spec/layouts/honor-wall-panel-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/honor-wall-panel-main.portrait.json
+@@ -53,6 +53,7 @@
+             },
+             "height": 80,
+             "fontSize": 48,
++            "textKey": "ui.honor_wall.title",
+             "text": "歷年榮譽牆",
+             "styleSlot": "nurture.label.title"
+           },
+diff --git a/assets/resources/ui-spec/layouts/initial-showcase-main.json b/assets/resources/ui-spec/layouts/initial-showcase-main.json
+index 8a381d3e8..b835fa1b1 100644
+--- a/assets/resources/ui-spec/layouts/initial-showcase-main.json
++++ b/assets/resources/ui-spec/layouts/initial-showcase-main.json
+@@ -602,6 +602,7 @@
+                   "right": 0
+                 },
+                 "height": 40,
++                "textKey": "ui.opening.showcase.btn",
+                 "text": "前往宿命轉蛋",
+                 "styleSlot": "oi.label.button"
+               }
+diff --git a/assets/resources/ui-spec/layouts/initial-showcase-main.portrait.json b/assets/resources/ui-spec/layouts/initial-showcase-main.portrait.json
+index 74844fd0e..9f20f80d4 100644
+--- a/assets/resources/ui-spec/layouts/initial-showcase-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/initial-showcase-main.portrait.json
+@@ -635,6 +635,7 @@
+                   "right": 0
+                 },
+                 "height": 48,
++                "textKey": "ui.opening.showcase.btn",
+                 "text": "前往宿命轉蛋",
+                 "styleSlot": "oi.label.button",
+                 "fontSize": 32
+diff --git a/assets/resources/ui-spec/layouts/item-bag-main.json b/assets/resources/ui-spec/layouts/item-bag-main.json
+index be2d2a991..70c6a3c90 100644
+--- a/assets/resources/ui-spec/layouts/item-bag-main.json
++++ b/assets/resources/ui-spec/layouts/item-bag-main.json
+@@ -106,6 +106,7 @@
+                       "right": 0
+                     },
+                     "height": 32,
++                    "textKey": "ui.academy.ux.deck_filter_all",
+                     "text": "全部",
+                     "styleSlot": "mp.label.button"
+                   }
+@@ -133,6 +134,7 @@
+                       "right": 0
+                     },
+                     "height": 32,
++                    "textKey": "ui.bag.tab.consumable",
+                     "text": "消耗品",
+                     "styleSlot": "mp.label.button"
+                   }
+@@ -160,6 +162,7 @@
+                       "right": 0
+                     },
+                     "height": 32,
++                    "textKey": "ui.bag.tab.material",
+                     "text": "材料",
+                     "styleSlot": "mp.label.button"
+                   }
+@@ -214,6 +217,7 @@
+                       "right": 0
+                     },
+                     "height": 32,
++                    "textKey": "ui.bag.tab.currency",
+                     "text": "貨幣",
+                     "styleSlot": "mp.label.button"
+                   }
+@@ -241,6 +245,7 @@
+                       "right": 0
+                     },
+                     "height": 32,
++                    "textKey": "ui.bag.tab.treasure",
+                     "text": "寶物",
+                     "styleSlot": "mp.label.button"
+                   }
+@@ -621,6 +626,7 @@
+                   "right": 0
+                 },
+                 "height": 40,
++                "textKey": "combo.prev",
+                 "text": "上一頁",
+                 "styleSlot": "mp.label.button"
+               }
+@@ -661,6 +667,7 @@
+                   "right": 0
+                 },
+                 "height": 40,
++                "textKey": "combo.next",
+                 "text": "下一頁",
+                 "styleSlot": "mp.label.button"
+               }
+@@ -739,6 +746,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "ui.bag.use",
+                     "text": "使用",
+                     "styleSlot": "mp.label.button"
+                   }
+@@ -766,6 +774,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "UI_OK",
+                     "text": "確定",
+                     "styleSlot": "mp.label.button"
+                   }
+@@ -793,6 +802,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "ui.cancel",
+                     "text": "取消",
+                     "styleSlot": "mp.label.button"
+                   }
+diff --git a/assets/resources/ui-spec/layouts/jealousy-popup-main.json b/assets/resources/ui-spec/layouts/jealousy-popup-main.json
+index 2ac0b06a2..0c3af88cd 100644
+--- a/assets/resources/ui-spec/layouts/jealousy-popup-main.json
++++ b/assets/resources/ui-spec/layouts/jealousy-popup-main.json
+@@ -156,6 +156,7 @@
+                     "id": "btnJealousyCloseLabel",
+                     "width": 200,
+                     "height": 40,
++                    "textKey": "ui.jealousy.popup.close",
+                     "text": "關閉",
+                     "styleSlot": "jp.label.button"
+                   }
+diff --git a/assets/resources/ui-spec/layouts/journal-hub-main.json b/assets/resources/ui-spec/layouts/journal-hub-main.json
+index bc1cc1631..01be1c4c1 100644
+--- a/assets/resources/ui-spec/layouts/journal-hub-main.json
++++ b/assets/resources/ui-spec/layouts/journal-hub-main.json
+@@ -39,6 +39,7 @@
+             "id": "morningTitle",
+             "width": 944,
+             "height": 48,
++            "textKey": "UI_DAILY_REPORT_MORNING_TITLE",
+             "text": "晨報",
+             "styleSlot": "jh.label.title"
+           },
+diff --git a/assets/resources/ui-spec/layouts/lobby-city-hub-main.json b/assets/resources/ui-spec/layouts/lobby-city-hub-main.json
+index cc8cefb90..5daede380 100644
+--- a/assets/resources/ui-spec/layouts/lobby-city-hub-main.json
++++ b/assets/resources/ui-spec/layouts/lobby-city-hub-main.json
+@@ -350,6 +350,7 @@
+                   "right": 0
+                 },
+                 "height": 30,
++                "textKey": "ui.cityHub.switch",
+                 "text": "換城",
+                 "styleSlot": "hub.label.small"
+               }
+@@ -620,6 +621,7 @@
+                   "right": 0
+                 },
+                 "height": 40,
++                "textKey": "ui.hub.nurture.dock_sortie",
+                 "text": "出征",
+                 "styleSlot": "hub.label.cat"
+               }
+@@ -647,6 +649,7 @@
+                   "right": 0
+                 },
+                 "height": 40,
++                "textKey": "ui.hub.nurture.dock_generals",
+                 "text": "武將",
+                 "styleSlot": "hub.label.cat"
+               }
+@@ -674,6 +677,7 @@
+                   "right": 0
+                 },
+                 "height": 40,
++                "textKey": "ui.hall.btn.domestic",
+                 "text": "內政",
+                 "styleSlot": "hub.label.cat"
+               }
+@@ -701,6 +705,7 @@
+                   "right": 0
+                 },
+                 "height": 40,
++                "textKey": "lobby.city.cat.nurture",
+                 "text": "培育",
+                 "styleSlot": "hub.label.cat"
+               }
+@@ -728,6 +733,7 @@
+                   "right": 0
+                 },
+                 "height": 40,
++                "textKey": "ui.lobby.shop",
+                 "text": "商城",
+                 "styleSlot": "hub.label.cat"
+               }
+diff --git a/assets/resources/ui-spec/layouts/lobby-deck-select-main.json b/assets/resources/ui-spec/layouts/lobby-deck-select-main.json
+index 42115ac18..63cabcd85 100644
+--- a/assets/resources/ui-spec/layouts/lobby-deck-select-main.json
++++ b/assets/resources/ui-spec/layouts/lobby-deck-select-main.json
+@@ -40,6 +40,7 @@
+               "right": 56
+             },
+             "height": 30,
++            "textKey": "lobby.deck.select.title",
+             "text": "手動已選 0/4",
+             "styleSlot": "deck.select.label.title"
+           },
+@@ -65,6 +66,7 @@
+                   "right": 0
+                 },
+                 "height": 20,
++                "textKey": "lobby.deck.select.close",
+                 "text": "關閉",
+                 "styleSlot": "deck.select.label.card"
+               }
+diff --git a/assets/resources/ui-spec/layouts/lobby-hall-screen.json b/assets/resources/ui-spec/layouts/lobby-hall-screen.json
+index 43d75ee7d..308d711ff 100644
+--- a/assets/resources/ui-spec/layouts/lobby-hall-screen.json
++++ b/assets/resources/ui-spec/layouts/lobby-hall-screen.json
+@@ -186,6 +186,7 @@
+                         "name": "LobbyHallScreen_b_1",
+                         "width": 20,
+                         "height": 29,
++                        "textKey": "ui.resource.gold",
+                         "text": "金",
+                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_b_1"
+                       },
+@@ -218,6 +219,7 @@
+                         "name": "LobbyHallScreen_silver_name",
+                         "width": 40,
+                         "height": 29,
++                        "textKey": "ui.resource.silver",
+                         "text": "銀兩",
+                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_b_1"
+                       },
+@@ -388,6 +390,7 @@
+                       "left": 12,
+                       "top": 2
+                     },
++                    "textKey": "life.duel.name.guanyu",
+                     "text": "關羽",
+                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_32",
+                     "width": 38,
+@@ -462,6 +465,7 @@
+                       "left": 12,
+                       "top": 2
+                     },
++                    "textKey": "life.street.name.liu_bei",
+                     "text": "劉備",
+                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_35",
+                     "width": 38,
+@@ -536,6 +540,7 @@
+                       "left": 12,
+                       "top": 2
+                     },
++                    "textKey": "life.duel.name.zhangfei",
+                     "text": "張飛",
+                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_38",
+                     "width": 38,
+@@ -702,6 +707,7 @@
+                       "left": 12,
+                       "top": 2
+                     },
++                    "textKey": "life.street.name.huang_zhong",
+                     "text": "黃忠",
+                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_46",
+                     "width": 38,
+@@ -863,6 +869,7 @@
+                       "left": 0,
+                       "top": 0
+                     },
++                    "textKey": "ui.lobby.shop",
+                     "text": "商城",
+                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_66",
+                     "width": 196,
+@@ -885,6 +892,7 @@
+                       "left": 0,
+                       "top": 0
+                     },
++                    "textKey": "lobby.city.cat.nurture",
+                     "text": "培育",
+                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_65",
+                     "width": 196,
+@@ -979,6 +987,7 @@
+               {
+                 "type": "label",
+                 "name": "LobbyHallScreen_span_5",
++                "textKey": "lobby.season.hud.advance",
+                 "text": "推進一季",
+                 "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_5",
+                 "width": 200,
+diff --git a/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json b/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json
+index 43d75ee7d..308d711ff 100644
+--- a/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json
++++ b/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.json
+@@ -186,6 +186,7 @@
+                         "name": "LobbyHallScreen_b_1",
+                         "width": 20,
+                         "height": 29,
++                        "textKey": "ui.resource.gold",
+                         "text": "金",
+                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_b_1"
+                       },
+@@ -218,6 +219,7 @@
+                         "name": "LobbyHallScreen_silver_name",
+                         "width": 40,
+                         "height": 29,
++                        "textKey": "ui.resource.silver",
+                         "text": "銀兩",
+                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_b_1"
+                       },
+@@ -388,6 +390,7 @@
+                       "left": 12,
+                       "top": 2
+                     },
++                    "textKey": "life.duel.name.guanyu",
+                     "text": "關羽",
+                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_32",
+                     "width": 38,
+@@ -462,6 +465,7 @@
+                       "left": 12,
+                       "top": 2
+                     },
++                    "textKey": "life.street.name.liu_bei",
+                     "text": "劉備",
+                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_35",
+                     "width": 38,
+@@ -536,6 +540,7 @@
+                       "left": 12,
+                       "top": 2
+                     },
++                    "textKey": "life.duel.name.zhangfei",
+                     "text": "張飛",
+                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_38",
+                     "width": 38,
+@@ -702,6 +707,7 @@
+                       "left": 12,
+                       "top": 2
+                     },
++                    "textKey": "life.street.name.huang_zhong",
+                     "text": "黃忠",
+                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_46",
+                     "width": 38,
+@@ -863,6 +869,7 @@
+                       "left": 0,
+                       "top": 0
+                     },
++                    "textKey": "ui.lobby.shop",
+                     "text": "商城",
+                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_66",
+                     "width": 196,
+@@ -885,6 +892,7 @@
+                       "left": 0,
+                       "top": 0
+                     },
++                    "textKey": "lobby.city.cat.nurture",
+                     "text": "培育",
+                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_65",
+                     "width": 196,
+@@ -979,6 +987,7 @@
+               {
+                 "type": "label",
+                 "name": "LobbyHallScreen_span_5",
++                "textKey": "lobby.season.hud.advance",
+                 "text": "推進一季",
+                 "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_5",
+                 "width": 200,
+diff --git a/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json b/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json
+index 505a79796..db7399c69 100644
+--- a/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json
++++ b/assets/resources/ui-spec/layouts/lobby-hall-screen.layout.portrait.json
+@@ -209,6 +209,7 @@
+                         "name": "LobbyHallScreen_b_1",
+                         "width": 28,
+                         "height": 48,
++                        "textKey": "ui.resource.gold",
+                         "text": "金",
+                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_b_1",
+                         "fontSize": 36
+@@ -243,6 +244,7 @@
+                         "name": "LobbyHallScreen_silver_name",
+                         "width": 60,
+                         "height": 35,
++                        "textKey": "ui.resource.silver",
+                         "text": "銀兩",
+                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_b_1",
+                         "fontSize": 28
+@@ -426,6 +428,7 @@
+                       "left": 12,
+                       "top": 2
+                     },
++                    "textKey": "life.duel.name.guanyu",
+                     "text": "關羽",
+                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_32",
+                     "width": 56,
+@@ -502,6 +505,7 @@
+                       "left": 12,
+                       "top": 2
+                     },
++                    "textKey": "life.street.name.liu_bei",
+                     "text": "劉備",
+                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_35",
+                     "width": 56,
+@@ -578,6 +582,7 @@
+                       "left": 12,
+                       "top": 2
+                     },
++                    "textKey": "life.duel.name.zhangfei",
+                     "text": "張飛",
+                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_38",
+                     "width": 56,
+@@ -749,6 +754,7 @@
+                       "left": 12,
+                       "top": 2
+                     },
++                    "textKey": "life.street.name.huang_zhong",
+                     "text": "黃忠",
+                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_46",
+                     "width": 56,
+@@ -917,6 +923,7 @@
+                       "left": 0,
+                       "top": 0
+                     },
++                    "textKey": "ui.lobby.shop",
+                     "text": "商城",
+                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_66",
+                     "width": 204,
+@@ -940,6 +947,7 @@
+                       "left": 0,
+                       "top": 0
+                     },
++                    "textKey": "lobby.city.cat.nurture",
+                     "text": "培育",
+                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_65",
+                     "width": 204,
+@@ -1038,6 +1046,7 @@
+               {
+                 "type": "label",
+                 "name": "LobbyHallScreen_span_5",
++                "textKey": "lobby.season.hud.advance",
+                 "text": "推進一季",
+                 "styleSlot": "auto.lobby-hall-screen.portrait.advance_label",
+                 "width": 470,
+diff --git a/assets/resources/ui-spec/layouts/lobby-leaderboard-main.json b/assets/resources/ui-spec/layouts/lobby-leaderboard-main.json
+index c3b494fb3..a6d19b6a4 100644
+--- a/assets/resources/ui-spec/layouts/lobby-leaderboard-main.json
++++ b/assets/resources/ui-spec/layouts/lobby-leaderboard-main.json
+@@ -78,6 +78,7 @@
+                 "width": 680,
+                 "height": 56,
+                 "styleSlot": "leaderboard.text.title",
++                "textKey": "lobby.leaderboard.title",
+                 "text": "戰績排行榜"
+               },
+               {
+@@ -131,6 +132,7 @@
+                     "width": "100%",
+                     "height": "100%",
+                     "styleSlot": "leaderboard.text.primary",
++                    "textKey": "lobby.leaderboard.metric.damage",
+                     "text": "傷害總量"
+                   }
+                 ]
+@@ -150,6 +152,7 @@
+                     "width": "100%",
+                     "height": "100%",
+                     "styleSlot": "leaderboard.text.primary",
++                    "textKey": "lobby.leaderboard.metric.kills",
+                     "text": "擊殺數"
+                   }
+                 ]
+@@ -169,6 +172,7 @@
+                     "width": "100%",
+                     "height": "100%",
+                     "styleSlot": "leaderboard.text.primary",
++                    "textKey": "lobby.leaderboard.metric.guardian",
+                     "text": "守護力"
+                   }
+                 ]
+@@ -202,6 +206,7 @@
+                     "width": "100%",
+                     "height": 56,
+                     "styleSlot": "leaderboard.text.secondary",
++                    "textKey": "lobby.leaderboard.empty",
+                     "text": "尚無戰績"
+                   },
+                   {
+diff --git a/assets/resources/ui-spec/layouts/lobby-officer-hud-main.json b/assets/resources/ui-spec/layouts/lobby-officer-hud-main.json
+index 746562fed..e2bc946ae 100644
+--- a/assets/resources/ui-spec/layouts/lobby-officer-hud-main.json
++++ b/assets/resources/ui-spec/layouts/lobby-officer-hud-main.json
+@@ -40,6 +40,7 @@
+               "right": 12
+             },
+             "height": 26,
++            "textKey": "ui.general.ux.id_title",
+             "text": "官職",
+             "styleSlot": "officer.hud.label.title"
+           },
+@@ -53,6 +54,7 @@
+               "right": 12
+             },
+             "height": 36,
++            "textKey": "ui.officer.tier_1.title",
+             "text": "鄉里義士",
+             "styleSlot": "officer.hud.label.rank"
+           },
+@@ -91,6 +93,7 @@
+                   "right": 0
+                 },
+                 "height": 24,
++                "textKey": "lobby.officer.page.title",
+                 "text": "官職詳情",
+                 "styleSlot": "officer.hud.label.button"
+               }
+diff --git a/assets/resources/ui-spec/layouts/lobby-officer-hud-main.portrait.json b/assets/resources/ui-spec/layouts/lobby-officer-hud-main.portrait.json
+index c02670b17..b613eac91 100644
+--- a/assets/resources/ui-spec/layouts/lobby-officer-hud-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/lobby-officer-hud-main.portrait.json
+@@ -40,6 +40,7 @@
+             },
+             "width": 240,
+             "height": 40,
++            "textKey": "ui.general.ux.id_title",
+             "text": "官職",
+             "styleSlot": "officer.hud.label.title",
+             "fontSize": 28
+@@ -54,6 +55,7 @@
+             },
+             "width": 440,
+             "height": 48,
++            "textKey": "ui.officer.tier_1.title",
+             "text": "鄉里義士",
+             "styleSlot": "officer.hud.label.rank",
+             "fontSize": 36
+@@ -94,6 +96,7 @@
+                   "right": 0
+                 },
+                 "height": 40,
++                "textKey": "lobby.officer.page.title",
+                 "text": "官職詳情",
+                 "styleSlot": "officer.hud.label.button",
+                 "fontSize": 32
+diff --git a/assets/resources/ui-spec/layouts/lobby-officer-page-main.json b/assets/resources/ui-spec/layouts/lobby-officer-page-main.json
+index e838d299a..2709da41d 100644
+--- a/assets/resources/ui-spec/layouts/lobby-officer-page-main.json
++++ b/assets/resources/ui-spec/layouts/lobby-officer-page-main.json
+@@ -40,6 +40,7 @@
+               "right": 16
+             },
+             "height": 34,
++            "textKey": "lobby.officer.page.title",
+             "text": "官職詳情",
+             "styleSlot": "officer.page.label.title"
+           },
+@@ -78,6 +79,7 @@
+                   "right": 0
+                 },
+                 "height": 24,
++                "textKey": "ui.officer.rank.open",
+                 "text": "階位總覽",
+                 "styleSlot": "officer.page.label.button"
+               }
+diff --git a/assets/resources/ui-spec/layouts/lobby-ranking-board-main.json b/assets/resources/ui-spec/layouts/lobby-ranking-board-main.json
+index 2597aea35..cb41a1bf9 100644
+--- a/assets/resources/ui-spec/layouts/lobby-ranking-board-main.json
++++ b/assets/resources/ui-spec/layouts/lobby-ranking-board-main.json
+@@ -39,6 +39,7 @@
+             "id": "lrbTitle",
+             "width": 944,
+             "height": 48,
++            "textKey": "ui.lobbyranking.title",
+             "text": "天下風雲榜・即時風向",
+             "styleSlot": "lrb.label.title"
+           },
+@@ -66,6 +67,7 @@
+             "id": "lrbNotice",
+             "width": 944,
+             "height": 40,
++            "textKey": "ui.lobbyranking.notice",
+             "text": "平時只顯示各榜前三名與你的最佳名次，完整名次留待年終揭曉。",
+             "styleSlot": "lrb.label.line"
+           },
+@@ -140,6 +142,7 @@
+                     "id": "btnPrevBoardLabel",
+                     "width": 280,
+                     "height": 40,
++                    "textKey": "ui.lobbyranking.prev",
+                     "text": "上一榜",
+                     "styleSlot": "lrb.label.body"
+                   }
+@@ -159,6 +162,7 @@
+                     "id": "btnNextBoardLabel",
+                     "width": 280,
+                     "height": 40,
++                    "textKey": "ui.lobbyranking.next",
+                     "text": "下一榜",
+                     "styleSlot": "lrb.label.body"
+                   }
+@@ -178,6 +182,7 @@
+                     "id": "btnCloseLabel",
+                     "width": 280,
+                     "height": 40,
++                    "textKey": "lobby.deck.select.close",
+                     "text": "關閉",
+                     "styleSlot": "lrb.label.body"
+                   }
+diff --git a/assets/resources/ui-spec/layouts/marriage-proposal-main.json b/assets/resources/ui-spec/layouts/marriage-proposal-main.json
+index 339fc3c28..b48d08cb3 100644
+--- a/assets/resources/ui-spec/layouts/marriage-proposal-main.json
++++ b/assets/resources/ui-spec/layouts/marriage-proposal-main.json
+@@ -77,6 +77,7 @@
+                   "right": 0
+                 },
+                 "height": 110,
++                "textKey": "ui.officer.promotion.hall_later",
+                 "text": "稍後",
+                 "styleSlot": "mp.label.button"
+               }
+diff --git a/assets/resources/ui-spec/layouts/mentor-borrow-main.json b/assets/resources/ui-spec/layouts/mentor-borrow-main.json
+index 840f44544..3900f1781 100644
+--- a/assets/resources/ui-spec/layouts/mentor-borrow-main.json
++++ b/assets/resources/ui-spec/layouts/mentor-borrow-main.json
+@@ -345,6 +345,7 @@
+                       "right": 8
+                     },
+                     "height": 28,
++                    "textKey": "combo.prev",
+                     "text": "上一頁",
+                     "styleSlot": "mentor.borrow.label.button"
+                   }
+@@ -387,6 +388,7 @@
+                       "right": 8
+                     },
+                     "height": 28,
++                    "textKey": "combo.next",
+                     "text": "下一頁",
+                     "styleSlot": "mentor.borrow.label.button"
+                   }
+diff --git a/assets/resources/ui-spec/layouts/mercenary-panel-main.json b/assets/resources/ui-spec/layouts/mercenary-panel-main.json
+index 0ff46942e..29347457a 100644
+--- a/assets/resources/ui-spec/layouts/mercenary-panel-main.json
++++ b/assets/resources/ui-spec/layouts/mercenary-panel-main.json
+@@ -41,6 +41,7 @@
+               "left": 32
+             },
+             "height": 40,
++            "textKey": "oath.panelTitle",
+             "text": "傭兵・結義",
+             "styleSlot": "mp.label.title",
+             "width": 700
+@@ -94,6 +95,7 @@
+                   "right": 0
+                 },
+                 "height": 40,
++                "textKey": "oathHall.title",
+                 "text": "結義堂",
+                 "styleSlot": "mp.label.button"
+               }
+@@ -172,6 +174,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "oath.select",
+                     "text": "選取",
+                     "styleSlot": "mp.label.button"
+                   }
+@@ -239,6 +242,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "oath.select",
+                     "text": "選取",
+                     "styleSlot": "mp.label.button"
+                   }
+@@ -306,6 +310,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "oath.select",
+                     "text": "選取",
+                     "styleSlot": "mp.label.button"
+                   }
+@@ -373,6 +378,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "oath.select",
+                     "text": "選取",
+                     "styleSlot": "mp.label.button"
+                   }
+@@ -440,6 +446,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "oath.select",
+                     "text": "選取",
+                     "styleSlot": "mp.label.button"
+                   }
+@@ -507,6 +514,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "oath.select",
+                     "text": "選取",
+                     "styleSlot": "mp.label.button"
+                   }
+@@ -678,6 +686,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "oath.bondButtonIdle",
+                     "text": "結義",
+                     "styleSlot": "mp.label.button"
+                   }
+diff --git a/assets/resources/ui-spec/layouts/need-deploy-hint-main.json b/assets/resources/ui-spec/layouts/need-deploy-hint-main.json
+index 47601b444..db82d948d 100644
+--- a/assets/resources/ui-spec/layouts/need-deploy-hint-main.json
++++ b/assets/resources/ui-spec/layouts/need-deploy-hint-main.json
+@@ -13,6 +13,7 @@
+       {
+         "type": "label",
+         "name": "NeedDeployText",
++        "textKey": "ui.battle.end_turn.need_deploy",
+         "text": "尚未部署部隊，請先部署再結束回合",
+         "width": 300,
+         "height": 40,
+diff --git a/assets/resources/ui-spec/layouts/nurture-flow-main.json b/assets/resources/ui-spec/layouts/nurture-flow-main.json
+index bd1d6842d..5320431ce 100644
+--- a/assets/resources/ui-spec/layouts/nurture-flow-main.json
++++ b/assets/resources/ui-spec/layouts/nurture-flow-main.json
+@@ -1589,6 +1589,7 @@
+                           "right": 0
+                         },
+                         "height": 56,
++                        "textKey": "sortie.close",
+                         "text": "完成",
+                         "styleSlot": "nurture.label.button"
+                       }
+diff --git a/assets/resources/ui-spec/layouts/nurture-graduation-main.json b/assets/resources/ui-spec/layouts/nurture-graduation-main.json
+index 6e10b9b14..1f721df8f 100644
+--- a/assets/resources/ui-spec/layouts/nurture-graduation-main.json
++++ b/assets/resources/ui-spec/layouts/nurture-graduation-main.json
+@@ -206,6 +206,7 @@
+                       "right": 8
+                     },
+                     "height": 28,
++                    "textKey": "combo.prev",
+                     "text": "上一頁",
+                     "styleSlot": "nurture.graduation.label.button"
+                   }
+@@ -245,6 +246,7 @@
+                       "right": 8
+                     },
+                     "height": 28,
++                    "textKey": "combo.next",
+                     "text": "下一頁",
+                     "styleSlot": "nurture.graduation.label.button"
+                   }
+diff --git a/assets/resources/ui-spec/layouts/oath-hall-main.json b/assets/resources/ui-spec/layouts/oath-hall-main.json
+index 5c36ddef0..138894249 100644
+--- a/assets/resources/ui-spec/layouts/oath-hall-main.json
++++ b/assets/resources/ui-spec/layouts/oath-hall-main.json
+@@ -41,6 +41,7 @@
+               "left": 32
+             },
+             "height": 40,
++            "textKey": "oathHall.title",
+             "text": "結義堂",
+             "styleSlot": "mp.label.title",
+             "width": 700
+@@ -67,6 +68,7 @@
+                   "right": 0
+                 },
+                 "height": 40,
++                "textKey": "oath.close",
+                 "text": "關閉",
+                 "styleSlot": "mp.label.button"
+               }
+@@ -158,6 +160,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "oath.select",
+                     "text": "選取",
+                     "styleSlot": "mp.label.button"
+                   }
+@@ -225,6 +228,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "oath.select",
+                     "text": "選取",
+                     "styleSlot": "mp.label.button"
+                   }
+@@ -292,6 +296,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "oath.select",
+                     "text": "選取",
+                     "styleSlot": "mp.label.button"
+                   }
+@@ -359,6 +364,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "oath.select",
+                     "text": "選取",
+                     "styleSlot": "mp.label.button"
+                   }
+@@ -426,6 +432,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "oath.select",
+                     "text": "選取",
+                     "styleSlot": "mp.label.button"
+                   }
+@@ -493,6 +500,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "oath.select",
+                     "text": "選取",
+                     "styleSlot": "mp.label.button"
+                   }
+@@ -599,6 +607,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "oathHall.btnWine",
+                     "text": "換酒",
+                     "styleSlot": "mp.label.button"
+                   }
+@@ -626,6 +635,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "oathHall.btnBanquet",
+                     "text": "名酒宴飲",
+                     "styleSlot": "mp.label.button"
+                   }
+@@ -653,6 +663,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "oath.ritualTitle",
+                     "text": "桃園結義",
+                     "styleSlot": "mp.label.button"
+                   }
+diff --git a/assets/resources/ui-spec/layouts/onboarding-tutorial-main.json b/assets/resources/ui-spec/layouts/onboarding-tutorial-main.json
+index a64053571..c3c72a1f3 100644
+--- a/assets/resources/ui-spec/layouts/onboarding-tutorial-main.json
++++ b/assets/resources/ui-spec/layouts/onboarding-tutorial-main.json
+@@ -91,6 +91,7 @@
+                   "right": 0
+                 },
+                 "height": 56,
++                "textKey": "ui.onboarding.next",
+                 "text": "下一步",
+                 "styleSlot": "tutorial.label.button"
+               }
+diff --git a/assets/resources/ui-spec/layouts/onboarding-tutorial-main.portrait.json b/assets/resources/ui-spec/layouts/onboarding-tutorial-main.portrait.json
+index bcd63e37f..db557413c 100644
+--- a/assets/resources/ui-spec/layouts/onboarding-tutorial-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/onboarding-tutorial-main.portrait.json
+@@ -92,6 +92,7 @@
+                 },
+                 "height": 56,
+                 "fontSize": 28,
++                "textKey": "ui.onboarding.next",
+                 "text": "下一步",
+                 "styleSlot": "tutorial.label.button"
+               }
+diff --git a/assets/resources/ui-spec/layouts/opening-intro-main.json b/assets/resources/ui-spec/layouts/opening-intro-main.json
+index ebdb3ed6f..0b2dd40fe 100644
+--- a/assets/resources/ui-spec/layouts/opening-intro-main.json
++++ b/assets/resources/ui-spec/layouts/opening-intro-main.json
+@@ -70,6 +70,7 @@
+               "right": 0
+             },
+             "height": 40,
++            "textKey": "ui.opening.intro.skip",
+             "text": "略過",
+             "styleSlot": "oi.label.button"
+           }
+diff --git a/assets/resources/ui-spec/layouts/opening-intro-main.portrait.json b/assets/resources/ui-spec/layouts/opening-intro-main.portrait.json
+index a34e228fe..2fe05dc22 100644
+--- a/assets/resources/ui-spec/layouts/opening-intro-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/opening-intro-main.portrait.json
+@@ -71,6 +71,7 @@
+             },
+             "height": 40,
+             "fontSize": 28,
++            "textKey": "ui.opening.intro.skip",
+             "text": "略過",
+             "styleSlot": "oi.label.button"
+           }
+diff --git a/assets/resources/ui-spec/layouts/opening-offer-main.json b/assets/resources/ui-spec/layouts/opening-offer-main.json
+index 5b4a06aa8..6977c9886 100644
+--- a/assets/resources/ui-spec/layouts/opening-offer-main.json
++++ b/assets/resources/ui-spec/layouts/opening-offer-main.json
+@@ -155,6 +155,7 @@
+                   "right": 8
+                 },
+                 "height": 28,
++                "textKey": "ui.hub.nurture.coming",
+                 "text": "敬請期待",
+                 "styleSlot": "opening.offer.label.button"
+               }
+diff --git a/assets/resources/ui-spec/layouts/opening-offer-main.portrait.json b/assets/resources/ui-spec/layouts/opening-offer-main.portrait.json
+index ba248cfea..dbdd33310 100644
+--- a/assets/resources/ui-spec/layouts/opening-offer-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/opening-offer-main.portrait.json
+@@ -157,6 +157,7 @@
+                 },
+                 "height": 40,
+                 "fontSize": 28,
++                "textKey": "ui.hub.nurture.coming",
+                 "text": "敬請期待",
+                 "styleSlot": "opening.offer.label.button"
+               }
+diff --git a/assets/resources/ui-spec/layouts/prison-choose-main.json b/assets/resources/ui-spec/layouts/prison-choose-main.json
+index 365a0d97d..3308157a9 100644
+--- a/assets/resources/ui-spec/layouts/prison-choose-main.json
++++ b/assets/resources/ui-spec/layouts/prison-choose-main.json
+@@ -537,6 +537,7 @@
+                           "right": 16
+                         },
+                         "height": 40,
++                        "textKey": "prisonChoose.badge",
+                         "text": "選這個",
+                         "styleSlot": "pow2.label.badge",
+                         "width": 150
+@@ -602,6 +603,7 @@
+                           "right": 16
+                         },
+                         "height": 40,
++                        "textKey": "prisonChoose.badge",
+                         "text": "選這個",
+                         "styleSlot": "pow2.label.badge",
+                         "width": 150
+@@ -667,6 +669,7 @@
+                           "right": 16
+                         },
+                         "height": 40,
++                        "textKey": "prisonChoose.badge",
+                         "text": "選這個",
+                         "styleSlot": "pow2.label.badge",
+                         "width": 150
+@@ -732,6 +735,7 @@
+                           "right": 16
+                         },
+                         "height": 40,
++                        "textKey": "prisonChoose.badge",
+                         "text": "選這個",
+                         "styleSlot": "pow2.label.badge",
+                         "width": 150
+diff --git a/assets/resources/ui-spec/layouts/prison-choose-main.portrait.json b/assets/resources/ui-spec/layouts/prison-choose-main.portrait.json
+index 45935a2c2..1e38b6585 100644
+--- a/assets/resources/ui-spec/layouts/prison-choose-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/prison-choose-main.portrait.json
+@@ -527,6 +527,7 @@
+                       "right": 16
+                     },
+                     "height": 40,
++                    "textKey": "prisonChoose.badge",
+                     "text": "選這個",
+                     "styleSlot": "pow2.label.badge",
+                     "width": 150
+@@ -592,6 +593,7 @@
+                       "right": 16
+                     },
+                     "height": 40,
++                    "textKey": "prisonChoose.badge",
+                     "text": "選這個",
+                     "styleSlot": "pow2.label.badge",
+                     "width": 150
+@@ -657,6 +659,7 @@
+                       "right": 16
+                     },
+                     "height": 40,
++                    "textKey": "prisonChoose.badge",
+                     "text": "選這個",
+                     "styleSlot": "pow2.label.badge",
+                     "width": 150
+@@ -722,6 +725,7 @@
+                       "right": 16
+                     },
+                     "height": 40,
++                    "textKey": "prisonChoose.badge",
+                     "text": "選這個",
+                     "styleSlot": "pow2.label.badge",
+                     "width": 150
+diff --git a/assets/resources/ui-spec/layouts/prisoner-disposal-main.json b/assets/resources/ui-spec/layouts/prisoner-disposal-main.json
+index df83f37fe..b4aff3869 100644
+--- a/assets/resources/ui-spec/layouts/prisoner-disposal-main.json
++++ b/assets/resources/ui-spec/layouts/prisoner-disposal-main.json
+@@ -323,6 +323,7 @@
+                           "right": 16
+                         },
+                         "height": 40,
++                        "textKey": "prisonChoose.badge",
+                         "text": "選這個",
+                         "styleSlot": "pow2.label.badge",
+                         "width": 150
+@@ -388,6 +389,7 @@
+                           "right": 16
+                         },
+                         "height": 40,
++                        "textKey": "prisonChoose.badge",
+                         "text": "選這個",
+                         "styleSlot": "pow2.label.badge",
+                         "width": 150
+@@ -453,6 +455,7 @@
+                           "right": 16
+                         },
+                         "height": 40,
++                        "textKey": "prisonChoose.badge",
+                         "text": "選這個",
+                         "styleSlot": "pow2.label.badge",
+                         "width": 150
+@@ -518,6 +521,7 @@
+                           "right": 16
+                         },
+                         "height": 40,
++                        "textKey": "prisonChoose.badge",
+                         "text": "選這個",
+                         "styleSlot": "pow2.label.badge",
+                         "width": 150
+diff --git a/assets/resources/ui-spec/layouts/prisoner-disposal-main.portrait.json b/assets/resources/ui-spec/layouts/prisoner-disposal-main.portrait.json
+index 1581dada3..7a1e07a3e 100644
+--- a/assets/resources/ui-spec/layouts/prisoner-disposal-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/prisoner-disposal-main.portrait.json
+@@ -340,6 +340,7 @@
+                       "right": 16
+                     },
+                     "height": 40,
++                    "textKey": "prisonChoose.badge",
+                     "text": "選這個",
+                     "styleSlot": "pow2.label.badge",
+                     "width": 150
+@@ -405,6 +406,7 @@
+                       "right": 16
+                     },
+                     "height": 40,
++                    "textKey": "prisonChoose.badge",
+                     "text": "選這個",
+                     "styleSlot": "pow2.label.badge",
+                     "width": 150
+@@ -470,6 +472,7 @@
+                       "right": 16
+                     },
+                     "height": 40,
++                    "textKey": "prisonChoose.badge",
+                     "text": "選這個",
+                     "styleSlot": "pow2.label.badge",
+                     "width": 150
+@@ -535,6 +538,7 @@
+                       "right": 16
+                     },
+                     "height": 40,
++                    "textKey": "prisonChoose.badge",
+                     "text": "選這個",
+                     "styleSlot": "pow2.label.badge",
+                     "width": 150
+diff --git a/assets/resources/ui-spec/layouts/prisoner-popup-main.json b/assets/resources/ui-spec/layouts/prisoner-popup-main.json
+index 80ac395f9..7ceb9c5a2 100644
+--- a/assets/resources/ui-spec/layouts/prisoner-popup-main.json
++++ b/assets/resources/ui-spec/layouts/prisoner-popup-main.json
+@@ -89,6 +89,7 @@
+                   "right": 0
+                 },
+                 "height": 40,
++                "textKey": "ui.officer.promotion.hall_later",
+                 "text": "稍後",
+                 "styleSlot": "pow.label.button"
+               }
+@@ -230,6 +231,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "sortie.next",
+                     "text": "下一位",
+                     "styleSlot": "pow.label.button"
+                   }
+@@ -258,6 +260,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "prisonChoose.opt.recruit",
+                     "text": "勸降",
+                     "styleSlot": "pow.label.button"
+                   }
+@@ -366,6 +369,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "prisonerDisposal.opt.release",
+                     "text": "放走",
+                     "styleSlot": "pow.label.button"
+                   }
+diff --git a/assets/resources/ui-spec/layouts/rank-progress-main.json b/assets/resources/ui-spec/layouts/rank-progress-main.json
+index 7fc74a5f3..e941f74a7 100644
+--- a/assets/resources/ui-spec/layouts/rank-progress-main.json
++++ b/assets/resources/ui-spec/layouts/rank-progress-main.json
+@@ -40,6 +40,7 @@
+               "right": 20
+             },
+             "height": 34,
++            "textKey": "ui.officer.rank.title",
+             "text": "官職進度",
+             "styleSlot": "rank.label.title"
+           },
+diff --git a/assets/resources/ui-spec/layouts/relation-graph-main.json b/assets/resources/ui-spec/layouts/relation-graph-main.json
+index 0c6a49ef2..580ca8b29 100644
+--- a/assets/resources/ui-spec/layouts/relation-graph-main.json
++++ b/assets/resources/ui-spec/layouts/relation-graph-main.json
+@@ -41,6 +41,7 @@
+               "left": 32
+             },
+             "height": 40,
++            "textKey": "ui.hub.nurture.relation",
+             "text": "關係圖鑑",
+             "styleSlot": "mp.label.title",
+             "width": 220
+diff --git a/assets/resources/ui-spec/layouts/rival-diplomacy-main.json b/assets/resources/ui-spec/layouts/rival-diplomacy-main.json
+index bdea3c017..c1a4176e1 100644
+--- a/assets/resources/ui-spec/layouts/rival-diplomacy-main.json
++++ b/assets/resources/ui-spec/layouts/rival-diplomacy-main.json
+@@ -717,6 +717,7 @@
+                   "right": 0
+                 },
+                 "height": 40,
++                "textKey": "ui.rival.ux.alliance",
+                 "text": "結盟",
+                 "styleSlot": "rival.label.button"
+               }
+@@ -744,6 +745,7 @@
+                   "right": 0
+                 },
+                 "height": 40,
++                "textKey": "ui.rival.ux.war",
+                 "text": "宣戰",
+                 "styleSlot": "rival.label.button"
+               }
+@@ -771,6 +773,7 @@
+                   "right": 0
+                 },
+                 "height": 40,
++                "textKey": "ui.rival.ux.sortie",
+                 "text": "出征",
+                 "styleSlot": "rival.label.button"
+               }
+@@ -835,6 +838,7 @@
+                       "right": 0
+                     },
+                     "height": 40,
++                    "textKey": "ui.rival.proposal.accept_envoy",
+                     "text": "接受",
+                     "styleSlot": "rival.label.button"
+                   }
+diff --git a/assets/resources/ui-spec/layouts/sage-oracle-main.json b/assets/resources/ui-spec/layouts/sage-oracle-main.json
+index e4a1faba8..f108d87a9 100644
+--- a/assets/resources/ui-spec/layouts/sage-oracle-main.json
++++ b/assets/resources/ui-spec/layouts/sage-oracle-main.json
+@@ -52,6 +52,7 @@
+             },
+             "width": 360,
+             "height": 40,
++            "textKey": "ui.bondpair.oracle",
+             "text": "名士占卜",
+             "styleSlot": "oracle.label.title"
+           },
+@@ -218,6 +219,7 @@
+                           "right": 0
+                         },
+                         "height": 40,
++                        "textKey": "sortie.next",
+                         "text": "下一位",
+                         "styleSlot": "oracle.label.button"
+                       }
+@@ -324,6 +326,7 @@
+                           "right": 0
+                         },
+                         "height": 40,
++                        "textKey": "sortie.next",
+                         "text": "下一位",
+                         "styleSlot": "oracle.label.button"
+                       }
+diff --git a/assets/resources/ui-spec/layouts/scout-panel-main.json b/assets/resources/ui-spec/layouts/scout-panel-main.json
+index 838904f21..29c128171 100644
+--- a/assets/resources/ui-spec/layouts/scout-panel-main.json
++++ b/assets/resources/ui-spec/layouts/scout-panel-main.json
+@@ -52,6 +52,7 @@
+               "right": 72
+             },
+             "height": 64,
++            "textKey": "scout.title",
+             "text": "戰前偵查",
+             "styleSlot": "scout.label.title",
+             "fontSize": 52,
+@@ -78,6 +79,7 @@
+                   "right": 24
+                 },
+                 "height": 52,
++                "textKey": "scout.enemyHeading",
+                 "text": "敵首情報",
+                 "styleSlot": "scout.label.heading",
+                 "fontSize": 42,
+@@ -122,6 +124,7 @@
+                   "right": 24
+                 },
+                 "height": 52,
++                "textKey": "scout.mechanicHeading",
+                 "text": "核心機制",
+                 "styleSlot": "scout.label.heading",
+                 "fontSize": 42,
+@@ -166,6 +169,7 @@
+                   "right": 24
+                 },
+                 "height": 52,
++                "textKey": "scout.riskHeading",
+                 "text": "風險標籤",
+                 "styleSlot": "scout.label.heading",
+                 "fontSize": 42,
+@@ -210,6 +214,7 @@
+                   "right": 24
+                 },
+                 "height": 52,
++                "textKey": "scout.loadoutHeading",
+                 "text": "推薦檢核",
+                 "styleSlot": "scout.label.heading",
+                 "fontSize": 42,
+@@ -300,6 +305,7 @@
+                   "right": 0
+                 },
+                 "height": 54,
++                "textKey": "scout.cancel",
+                 "text": "暫不出征",
+                 "styleSlot": "scout.label.button",
+                 "fontSize": 42,
+@@ -329,6 +335,7 @@
+                   "right": 0
+                 },
+                 "height": 104,
++                "textKey": "scout.quick",
+                 "text": "極速決戰",
+                 "styleSlot": "scout.label.button",
+                 "fontSize": 42,
+@@ -358,6 +365,7 @@
+                   "right": 0
+                 },
+                 "height": 54,
++                "textKey": "scout.sortie",
+                 "text": "出征",
+                 "styleSlot": "scout.label.button",
+                 "fontSize": 42,
+@@ -432,6 +440,7 @@
+                   "right": 0
+                 },
+                 "height": 54,
++                "textKey": "scout.autofillBtn",
+                 "text": "幫我換上",
+                 "styleSlot": "scout.label.button",
+                 "fontSize": 42,
+diff --git a/assets/resources/ui-spec/layouts/scout-panel-main.portrait.json b/assets/resources/ui-spec/layouts/scout-panel-main.portrait.json
+index cbcc19729..f31633a54 100644
+--- a/assets/resources/ui-spec/layouts/scout-panel-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/scout-panel-main.portrait.json
+@@ -52,6 +52,7 @@
+               "right": 48
+             },
+             "height": 64,
++            "textKey": "scout.title",
+             "text": "戰前偵查",
+             "styleSlot": "scout.label.title",
+             "fontSize": 52,
+@@ -79,6 +80,7 @@
+                   "right": 24
+                 },
+                 "height": 52,
++                "textKey": "scout.enemyHeading",
+                 "text": "敵首情報",
+                 "styleSlot": "scout.label.heading",
+                 "fontSize": 42,
+@@ -123,6 +125,7 @@
+                   "right": 24
+                 },
+                 "height": 52,
++                "textKey": "scout.mechanicHeading",
+                 "text": "核心機制",
+                 "styleSlot": "scout.label.heading",
+                 "fontSize": 42,
+@@ -167,6 +170,7 @@
+                   "right": 24
+                 },
+                 "height": 52,
++                "textKey": "scout.riskHeading",
+                 "text": "風險標籤",
+                 "styleSlot": "scout.label.heading",
+                 "fontSize": 42,
+@@ -211,6 +215,7 @@
+                   "right": 24
+                 },
+                 "height": 52,
++                "textKey": "scout.loadoutHeading",
+                 "text": "推薦檢核",
+                 "styleSlot": "scout.label.heading",
+                 "fontSize": 42,
+@@ -300,6 +305,7 @@
+                   "right": 0
+                 },
+                 "height": 54,
++                "textKey": "scout.cancel",
+                 "text": "暫不出征",
+                 "styleSlot": "scout.label.button",
+                 "fontSize": 42,
+@@ -329,6 +335,7 @@
+                   "right": 0
+                 },
+                 "height": 104,
++                "textKey": "scout.quick",
+                 "text": "極速決戰",
+                 "styleSlot": "scout.label.button",
+                 "fontSize": 42,
+@@ -358,6 +365,7 @@
+                   "right": 0
+                 },
+                 "height": 54,
++                "textKey": "scout.sortie",
+                 "text": "出征",
+                 "styleSlot": "scout.label.button",
+                 "fontSize": 42,
+@@ -432,6 +440,7 @@
+                   "right": 0
+                 },
+                 "height": 54,
++                "textKey": "scout.autofillBtn",
+                 "text": "幫我換上",
+                 "styleSlot": "scout.label.button",
+                 "fontSize": 42,
+diff --git a/assets/resources/ui-spec/layouts/season-report-main.json b/assets/resources/ui-spec/layouts/season-report-main.json
+index 14d007a30..acbeb4239 100644
+--- a/assets/resources/ui-spec/layouts/season-report-main.json
++++ b/assets/resources/ui-spec/layouts/season-report-main.json
+@@ -78,6 +78,7 @@
+                 "width": 180,
+                 "height": 56,
+                 "styleSlot": "season-report.text.title",
++                "textKey": "ui.season_report.title",
+                 "text": "季度戰報"
+               },
+               {
+diff --git a/assets/resources/ui-spec/layouts/spirit-codex-main.json b/assets/resources/ui-spec/layouts/spirit-codex-main.json
+index f0ea0796d..de0a682d3 100644
+--- a/assets/resources/ui-spec/layouts/spirit-codex-main.json
++++ b/assets/resources/ui-spec/layouts/spirit-codex-main.json
+@@ -117,6 +117,7 @@
+                   "right": 0
+                 },
+                 "height": 24,
++                "textKey": "ui.hall.board.btn.detail",
+                 "text": "詳情",
+                 "styleSlot": "codex.label.button"
+               }
+@@ -144,6 +145,7 @@
+                   "right": 0
+                 },
+                 "height": 24,
++                "textKey": "ui.hall.board.btn.detail",
+                 "text": "詳情",
+                 "styleSlot": "codex.label.button"
+               }
+@@ -171,6 +173,7 @@
+                   "right": 0
+                 },
+                 "height": 24,
++                "textKey": "ui.hall.board.btn.detail",
+                 "text": "詳情",
+                 "styleSlot": "codex.label.button"
+               }
+@@ -198,6 +201,7 @@
+                   "right": 0
+                 },
+                 "height": 24,
++                "textKey": "ui.hall.board.btn.detail",
+                 "text": "詳情",
+                 "styleSlot": "codex.label.button"
+               }
+@@ -225,6 +229,7 @@
+                   "right": 0
+                 },
+                 "height": 24,
++                "textKey": "ui.hall.board.btn.detail",
+                 "text": "詳情",
+                 "styleSlot": "codex.label.button"
+               }
+@@ -252,6 +257,7 @@
+                   "right": 0
+                 },
+                 "height": 24,
++                "textKey": "ui.hall.board.btn.detail",
+                 "text": "詳情",
+                 "styleSlot": "codex.label.button"
+               }
+diff --git a/assets/resources/ui-spec/layouts/title-screen.json b/assets/resources/ui-spec/layouts/title-screen.json
+index bcee02ec3..4935c6e14 100644
+--- a/assets/resources/ui-spec/layouts/title-screen.json
++++ b/assets/resources/ui-spec/layouts/title-screen.json
+@@ -81,6 +81,7 @@
+                         "name": "TitleScreen_span_4",
+                         "width": 57,
+                         "height": 57,
++                        "textKey": "season_show.stamp.rumor",
+                         "text": "傳",
+                         "styleSlot": "auto.title-screen.titlescreen_span_4"
+                       }
+diff --git a/assets/resources/ui-spec/layouts/title-screen.layout.json b/assets/resources/ui-spec/layouts/title-screen.layout.json
+index bcee02ec3..4935c6e14 100644
+--- a/assets/resources/ui-spec/layouts/title-screen.layout.json
++++ b/assets/resources/ui-spec/layouts/title-screen.layout.json
+@@ -81,6 +81,7 @@
+                         "name": "TitleScreen_span_4",
+                         "width": 57,
+                         "height": 57,
++                        "textKey": "season_show.stamp.rumor",
+                         "text": "傳",
+                         "styleSlot": "auto.title-screen.titlescreen_span_4"
+                       }
+diff --git a/assets/resources/ui-spec/layouts/tournament-main.json b/assets/resources/ui-spec/layouts/tournament-main.json
+index cb0dc563a..8b1309851 100644
+--- a/assets/resources/ui-spec/layouts/tournament-main.json
++++ b/assets/resources/ui-spec/layouts/tournament-main.json
+@@ -39,6 +39,7 @@
+             "id": "trnTitle",
+             "width": 944,
+             "height": 48,
++            "textKey": "ui.more.item.tournament",
+             "text": "名將挑戰賽",
+             "styleSlot": "trn.label.title"
+           },
+diff --git a/assets/resources/ui-spec/layouts/wish-altar-main.json b/assets/resources/ui-spec/layouts/wish-altar-main.json
+index 1ede95159..c5d0ada69 100644
+--- a/assets/resources/ui-spec/layouts/wish-altar-main.json
++++ b/assets/resources/ui-spec/layouts/wish-altar-main.json
+@@ -39,6 +39,7 @@
+             "id": "waTitle",
+             "width": 944,
+             "height": 48,
++            "textKey": "UI_HALL_WISH_ALTAR",
+             "text": "許願祭壇",
+             "styleSlot": "wa.label.title"
+           },
+@@ -83,6 +84,7 @@
+                 "id": "waSlotLabel0",
+                 "width": 900,
+                 "height": 40,
++                "textKey": "ui.hall.slot.empty",
+                 "text": "空位",
+                 "styleSlot": "wa.label.line",
+                 "widget": {
+@@ -106,6 +108,7 @@
+                 "id": "waSlotLabel1",
+                 "width": 900,
+                 "height": 40,
++                "textKey": "ui.hall.slot.empty",
+                 "text": "空位",
+                 "styleSlot": "wa.label.line",
+                 "widget": {
+@@ -129,6 +132,7 @@
+                 "id": "waSlotLabel2",
+                 "width": 900,
+                 "height": 40,
++                "textKey": "ui.hall.slot.empty",
+                 "text": "空位",
+                 "styleSlot": "wa.label.line",
+                 "widget": {
+@@ -152,6 +156,7 @@
+                 "id": "waSlotLabel3",
+                 "width": 900,
+                 "height": 40,
++                "textKey": "ui.hall.slot.empty",
+                 "text": "空位",
+                 "styleSlot": "wa.label.line",
+                 "widget": {
+@@ -175,6 +180,7 @@
+                 "id": "waSlotLabel4",
+                 "width": 900,
+                 "height": 40,
++                "textKey": "ui.hall.slot.empty",
+                 "text": "空位",
+                 "styleSlot": "wa.label.line",
+                 "widget": {
+@@ -282,6 +288,7 @@
+                     "id": "btnWishLabel",
+                     "width": 280,
+                     "height": 40,
++                    "textKey": "ui.portrait.hud.wish",
+                     "text": "許願",
+                     "styleSlot": "wa.label.body"
+                   }
+diff --git a/assets/resources/ui-spec/layouts/year-end-ceremony-main.json b/assets/resources/ui-spec/layouts/year-end-ceremony-main.json
+index 5307bebc5..94ea4c142 100644
+--- a/assets/resources/ui-spec/layouts/year-end-ceremony-main.json
++++ b/assets/resources/ui-spec/layouts/year-end-ceremony-main.json
+@@ -110,6 +110,7 @@
+                     "id": "btnYcSkipLabel",
+                     "width": 200,
+                     "height": 40,
++                    "textKey": "ui.ceremony.skip",
+                     "text": "跳過典禮",
+                     "styleSlot": "yc.label.button"
+                   }
+@@ -133,6 +134,7 @@
+                     "id": "btnYcCloseLabel",
+                     "width": 200,
+                     "height": 40,
++                    "textKey": "ui.ceremony.close",
+                     "text": "收下賞賜",
+                     "styleSlot": "yc.label.button"
+                   }
+diff --git a/assets/resources/ui-spec/layouts/year-report-main.json b/assets/resources/ui-spec/layouts/year-report-main.json
+index f4ac86db1..38d47d2f7 100644
+--- a/assets/resources/ui-spec/layouts/year-report-main.json
++++ b/assets/resources/ui-spec/layouts/year-report-main.json
+@@ -55,6 +55,7 @@
+             "id": "yearReportIntro",
+             "widget": { "top": 110, "left": 48, "right": 48 },
+             "height": 60,
++            "textKey": "ui.year_report.intro",
+             "text": "一年將盡，回首今年……",
+             "styleSlot": "yr.label.body"
+           },
+diff --git a/assets/resources/ui-spec/layouts/year1-goals-main.json b/assets/resources/ui-spec/layouts/year1-goals-main.json
+index 25c3f3f62..236390bbb 100644
+--- a/assets/resources/ui-spec/layouts/year1-goals-main.json
++++ b/assets/resources/ui-spec/layouts/year1-goals-main.json
+@@ -164,6 +164,7 @@
+                   "vCenter": true
+                 },
+                 "height": 30,
++                "textKey": "year1.panel.go",
+                 "text": "前往",
+                 "styleSlot": "y1.label.button",
+                 "width": 120
+diff --git a/assets/resources/ui-spec/layouts/year1-goals-main.portrait.json b/assets/resources/ui-spec/layouts/year1-goals-main.portrait.json
+index b7f975ab6..bc664738e 100644
+--- a/assets/resources/ui-spec/layouts/year1-goals-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/year1-goals-main.portrait.json
+@@ -106,6 +106,7 @@
+                   "vCenter": true
+                 },
+                 "height": 44,
++                "textKey": "year1.panel.go",
+                 "text": "前往",
+                 "styleSlot": "y1.label.button",
+                 "width": 190,
+diff --git a/tests/LayoutTextKeyZh.test.ts b/tests/LayoutTextKeyZh.test.ts
+new file mode 100644
+index 000000000..3c116463e
+--- /dev/null
++++ b/tests/LayoutTextKeyZh.test.ts
+@@ -0,0 +1,65 @@
++/**
++ * LayoutTextKeyZh.test.ts — 版面 label 補 textKey 後，中文畫面不變（r51）
++ *
++ * 版面 json 的節點若有 textKey，執行時會查 i18n[textKey]。
++ * 保證：zh-TW 有定義 textKey 時，其值必須等於該節點原本的 text（中文），
++ * 所以補 textKey 之後，繁中畫面一個字都不會變。
++ * zh-TW 沒有該鍵時，resolveLabelText（ui/core/UILabelText.ts）退回 text，畫面同樣不變，不列入失敗。
++ */
++import { assert, TestSuite } from './TestRunner';
++
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const fs = require('fs') as typeof import('fs');
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const path = require('path') as typeof import('path');
++
++const ROOT = path.resolve(__dirname, '..');
++const LAYOUT_DIR = path.join(ROOT, 'assets', 'resources', 'ui-spec', 'layouts');
++
++// 基底 b7e8e6c1 即已存在的不一致（非本批次改動），列為例外，避免測試對舊資料紅燈。
++const PRE_EXISTING = new Set<string>([
++    'assets/resources/ui-spec/layouts/strategist-hud-main.json#WisdomText',
++    'assets/resources/ui-spec/layouts/tiger-tally-detail-panel-main.json#SectionTitle1',
++]);
++
++function walkJson(dir: string, out: string[]): string[] {
++    for (const e of fs.readdirSync(dir, { withFileTypes: true }) as import('fs').Dirent[]) {
++        const p = path.join(dir, e.name);
++        if (e.isDirectory()) walkJson(p, out);
++        else if (e.name.endsWith('.json')) out.push(p);
++    }
++    return out;
++}
++
++interface Hit { file: string; node: string; textKey: string; text: string }
++
++function collect(value: unknown, file: string, out: Hit[]): void {
++    if (Array.isArray(value)) {
++        for (const v of value) collect(v, file, out);
++        return;
++    }
++    if (value === null || typeof value !== 'object') return;
++    const obj = value as Record<string, unknown>;
++    if (typeof obj.textKey === 'string' && typeof obj.text === 'string') {
++        out.push({ file, node: String(obj.name ?? ''), textKey: obj.textKey, text: obj.text });
++    }
++    for (const k of Object.keys(obj)) collect(obj[k], file, out);
++}
++
++export function createLayoutTextKeyZhSuite(): TestSuite {
++    const suite = new TestSuite('LayoutTextKeyZh');
++
++    suite.test('版面 textKey 的 zh-TW 值等於原 text（中文畫面不變）', () => {
++        const zh = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'resources', 'i18n', 'zh-TW.json'), 'utf8')) as Record<string, string>;
++        const hits: Hit[] = [];
++        for (const f of walkJson(LAYOUT_DIR, [])) {
++            collect(JSON.parse(fs.readFileSync(f, 'utf8')), path.relative(ROOT, f), hits);
++        }
++        assert.isTrue(hits.length > 0, '應掃到有 textKey 的版面節點');
++        const bad = hits.filter((h) => zh[h.textKey] !== undefined && zh[h.textKey] !== h.text && !PRE_EXISTING.has(`${h.file}#${h.node}`))
++            .map((h) => `${h.file}#${h.node}: ${h.textKey} → ${JSON.stringify(zh[h.textKey])} ≠ ${JSON.stringify(h.text)}`);
++        assert.equals(0, bad.length, `zh-TW 有定義但與原 text 不符：\n${bad.slice(0, 20).join('\n')}`);
++    });
++
++    return suite;
++}
+-- 
+2.43.0
+
