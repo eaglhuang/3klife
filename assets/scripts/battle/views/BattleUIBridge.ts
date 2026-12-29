@@ -300,6 +300,14 @@ function generalSideLabelOf(faction: Faction): string {
   return faction === Faction.Player ? hlTranslate('battle.log.general_player', '我方主將') : hlTranslate('battle.log.general_enemy', '敵方主將');
 }
 
+/** 守城引導卡保底時限（issue 5462 r64）：建立後這麼久仍未定案，視為沒有卡（可調） */
+export const DEFENSE_GUIDE_SETTLE_TIMEOUT_MS = 8000;
+/** 保底計時器的排程介面（預設 setTimeout；測試可換假時鐘） */
+export const defenseGuideClock: { set: (fn: () => void, ms: number) => unknown; clear: (handle: unknown) => void } = {
+  set: (fn, ms) => setTimeout(fn, ms),
+  clear: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
+};
+
 /** 勝利結算新增文字的繁中備用（四語由翻譯管理員補） */
 const VICTORY_TEXT_FALLBACK: Readonly<Record<string, string>> = {
   'ui.result.victory.exp.career': '功業 {n}',
@@ -403,6 +411,8 @@ export class BattleUIBridge {
   /** 收到第一次開合回報（面板排版完成）才算定案；定案前卡還在建立中 */
   private _defenseGuideSettled = false;
   private _defenseGuideUp = false;
+  /** 保底計時器（issue 5462 r64）：建立後時限內未定案即視為沒有卡 */
+  private _defenseGuideTimer: unknown = null;
   public onGuideCardChanged: (() => void) | null = null;
   /** 守城進場 toast（issue 5462）：引導卡在畫面上時先壓著，卡關掉後補出一次；一場只出一次 */
   private _defenseEntryPending: { text: string; duration: number } | null = null;
@@ -3658,7 +3668,26 @@ export class BattleUIBridge {
     this._defenseGuideArmed = true;
     this._defenseGuideSettled = false;
     this._defenseGuideUp = false;
+    this._clearDefenseGuideTimer();
+    this._defenseGuideTimer = defenseGuideClock.set(() => this._onDefenseGuideSettleTimeout(), DEFENSE_GUIDE_SETTLE_TIMEOUT_MS);
     this.onGuideCardChanged?.();
+  }
+
+  private _clearDefenseGuideTimer(): void {
+    if (this._defenseGuideTimer == null) return;
+    defenseGuideClock.clear(this._defenseGuideTimer);
+    this._defenseGuideTimer = null;
+  }
+
+  /** 保底（issue 5462 r64）：時限內卡永遠沒定案就視為沒有卡，拖兵條放行、進場 toast 補出一次；卡遲到開啟照一般開合處理 */
+  private _onDefenseGuideSettleTimeout(): void {
+    this._defenseGuideTimer = null;
+    if (this._defenseGuideArmed !== true || this._defenseGuideSettled === true) return;
+    if (this._defenseEntryCancelled || this.ctx?.ctrl?.state?.battleEndAnnounced === true) return;
+    this._defenseGuideSettled = true;
+    this._defenseGuideUp = false;
+    this.onGuideCardChanged?.();
+    this._flushDefenseEntryToast();
   }
 
   /** 守城引導卡是否還在畫面上（含建立中）；非守城戰一律 false */
@@ -3669,6 +3698,7 @@ export class BattleUIBridge {
 
   private _onGuideCardOpenEvent(open: boolean): void {
     if (this._defenseGuideArmed !== true) return;
+    this._clearDefenseGuideTimer();
     this._defenseGuideSettled = true;
     this._defenseGuideUp = open;
     this.onGuideCardChanged?.();
@@ -3683,6 +3713,7 @@ export class BattleUIBridge {
 
   /** 戰場拆台（dispose）前呼叫：之後的卡片關閉不再補出進場 toast */
   public cancelDefenseEntryToast(): void {
+    this._clearDefenseGuideTimer();
     this._defenseEntryCancelled = true;
     this._defenseEntryPending = null;
   }
