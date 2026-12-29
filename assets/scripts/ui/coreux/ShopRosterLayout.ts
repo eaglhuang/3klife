@@ -203,6 +203,8 @@ export function shopRosterScreen(width: number, height: number, view: ShopRoster
         const rw = (col.w - between * (bottomRow.length - 1)) / bottomRow.length;
         bottomRow.forEach((d, i) => out.push({ k: 'button', name: d.name, action: d.action, style: 'dark', label: d.label, size: css(16), x: col.x + i * (rw + between), y: closeY, w: rw, h: closeH }));
     } else if (direct) {
+        // 示意圖與按鈕底下先鋪一塊底板（清單框底到按鈕頂），縮圖與框之間不露出底圖
+        if (heroes.length > 0) out.push({ k: 'box', style: 'panel', x: col.x - 14, y: iconY - gap, w: col.w + 28, h: btnY - (iconY - gap) });
         // 大按鈕（有示意圖）左右並排；其他入口與關閉並排在最下一列，字 ≥14 CSS px
         const hbw = heroes.length === 2 ? (col.w - between) / 2 : col.w;
         heroes.forEach((d, i) => {
