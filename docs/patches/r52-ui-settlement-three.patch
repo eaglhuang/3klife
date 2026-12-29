@@ -1,0 +1,248 @@
+diff --git a/assets/scripts/battle/views/BattleUIBridge.ts b/assets/scripts/battle/views/BattleUIBridge.ts
+index 6524ecc9b..6931052da 100644
+--- a/assets/scripts/battle/views/BattleUIBridge.ts
++++ b/assets/scripts/battle/views/BattleUIBridge.ts
+@@ -138,7 +138,7 @@ import { lostTroopsRateOf, newBattleRewardSeed, payableRewards, rewardsAsGranted
+ import { CAREER_EP_MAX, CAREER_EP_PER_WIN } from '../../core/systems/CareerEp';
+ import { nextStepFactsFromDefeat, nextStepFactsFromRewards, resolveNextStepHint, type NextStepFacts } from '../../core/systems/VictoryNextStepHint';
+ import { buildVictoryBattleResult } from '../../core/systems/BattleVictoryFacts';
+-import { buildVictoryResultPresentation, resolveItemDisplayName, type VictoryResultPresentation } from '../../ui/components/VictoryResultPresenter';
++import { buildVictoryResultPresentation, resolveItemDisplayName, type VictoryResultPresentation, type VictoryTrioInput } from '../../ui/components/VictoryResultPresenter';
+ import { itemDefOf } from '../../core/systems/ItemDef';
+ 
+ import { isHeavyHit, BATTLE_TURN_FLOW_TIMING, BATTLE_VISUAL_TIMING } from './BattlePresentationTiming';
+@@ -421,6 +421,8 @@ export class BattleUIBridge {
+   public onFreeRetryStarted: (() => void) | null = null;
+   public restoreFreeRetry(): void { this._freeRetryActive = true; }
+   private _careerEpBefore: number | null = null;
++  /** 結算三人區段：參謀官、後勤官的 id 與精力戰前／戰後值（戰前拿不到就不記） */
++  private _sortieTrio: { staff: string | null; logistics: string | null; vitality: Record<string, { before: number; after: number }> } = { staff: null, logistics: null, vitality: {} };
+   /** 這一場是不是阿米的免費重打（PROG-2-10322）：戰敗不扣體力資源、不記統計；打贏照常結算 */
+   private _freeRetryActive = false;
+   /** 本場是否已提示過「剛部署的部隊下回合才行動」（PROG-2-9302，只提示一次避免洗版） */
+@@ -2716,6 +2718,14 @@ export class BattleUIBridge {
+       const battle = services().battle;
+       const roster = services().session.roster.find((g) => g.id === pg?.id);
+       this._careerEpBefore = typeof roster?.ep === 'number' ? roster.ep : null;
++      // 結算三人區段：參謀官（strategist）、後勤官（deputy）；精力戰後值取自戰場副將寫回表，沒寫回就與戰前相同
++      const support = pg ? services().session.getSortieSupportSummary(pg.id) : null;
++      const deputyAfter = this.ctx.ctrl?.getDeputyVitalityAfterBattle() ?? {};
++      this._sortieTrio = { staff: support?.strategist?.id ?? null, logistics: support?.deputy?.id ?? null, vitality: {} };
++      for (const id of [this._sortieTrio.staff, this._sortieTrio.logistics]) {
++        const before = id ? services().session.roster.find((g) => g.id === id)?.vitality : undefined;
++        if (id && typeof before === 'number') this._sortieTrio.vitality[id] = { before, after: deputyAfter[id] ?? before };
++      }
+       const facts = buildVictoryBattleResult({
+         outcome: 'win',
+         commanderId: pg?.id,
+@@ -2764,7 +2774,11 @@ export class BattleUIBridge {
+       // 沒有功業資料的武將沒有可入帳的成長，經驗列不顯示
+       const before = this._careerEpBefore;
+       const careerEp = pg && before !== null && epAfter !== null ? { [pg.id]: { before, after: epAfter } } : {};
+-      return buildVictoryResultPresentation({ ...rewards, exp: rewards.exp.filter((e) => careerEp[e.generalId]) }, config, names, t, pg?.id ?? null, { careerEp, capped });
++      const trio: VictoryTrioInput[] = pg ? [{ generalId: pg.id, role: 'commander' }] : [];
++      const sup = this._sortieTrio;
++      if (sup.staff) trio.push({ generalId: sup.staff, role: 'staff', vitality: sup.vitality[sup.staff] });
++      if (sup.logistics) trio.push({ generalId: sup.logistics, role: 'logistics', vitality: sup.vitality[sup.logistics] });
++      return buildVictoryResultPresentation({ ...rewards, exp: rewards.exp.filter((e) => careerEp[e.generalId]) }, config, names, t, pg?.id ?? null, { careerEp, capped, trio });
+     } catch (error) {
+       UCUFLogger.error(LogCategory.BATTLE, '[BattleUIBridge] 勝利結算資料組裝失敗，改走舊版結算', error);
+       return null;
+diff --git a/assets/scripts/ui/components/VictoryResultPresenter.ts b/assets/scripts/ui/components/VictoryResultPresenter.ts
+index cb9adc5b0..a5b10e6ac 100644
+--- a/assets/scripts/ui/components/VictoryResultPresenter.ts
++++ b/assets/scripts/ui/components/VictoryResultPresenter.ts
+@@ -34,6 +34,25 @@ export interface VictoryPresentationContext {
+     careerEp?: Readonly<Record<string, { before: number; after: number }>>;
+     /** 被倉庫上限截掉的貨幣 id，數量後面加「（已滿）」 */
+     capped?: ReadonlySet<string>;
++    /** 結算三人區段（主將、參謀官、後勤官）；沒有就不傳。精力只在拿得到戰前值時傳，沒有就只列職務 */
++    trio?: ReadonlyArray<VictoryTrioInput>;
++}
++
++export type VictoryTrioRole = 'commander' | 'staff' | 'logistics';
++
++export interface VictoryTrioInput {
++    generalId: string;
++    role: VictoryTrioRole;
++    /** 參謀官、後勤官的精力戰前／戰後值（主將不用，主將看功業） */
++    vitality?: { before: number; after: number };
++}
++
++export interface VictoryTrioCellView {
++    generalId: string;
++    name: string;
++    roleText: string;
++    /** 主將：功業變化；參謀、後勤：精力變化；沒有可用的數值為 null */
++    lineText: string | null;
+ }
+ 
+ export const VICTORY_EXP_VISIBLE_MAX = 4;
+@@ -90,6 +109,7 @@ export interface VictoryResultPresentation {
+     heroName: string | null;
+     exp: VictoryExpCellView[];
+     expMoreText: string | null;
++    trio: VictoryTrioCellView[];
+     loot: VictoryLootCellView[];
+     /** 「全部」格文字（超過可見格數時才顯示） */
+     lootAllText: string | null;
+@@ -179,6 +199,31 @@ function buildPrestige(
+  * @param heroGeneralId 主將（左欄立繪）；沒有就傳 null
+  * @param context    可選的將階、城池、勢力資訊
+  */
++const TRIO_ROLE_KEY: Record<VictoryTrioRole, string> = {
++    commander: 'prebattle.role.commander',
++    staff: 'battle.support.role.staff',
++    logistics: 'battle.support.role.logistics',
++};
++
++/** 三人區段：只用已有的數值；主將列功業變化，參謀與後勤只列精力變化，拿不到值就只列職務 */
++function buildTrio(
++    members: ReadonlyArray<VictoryTrioInput>,
++    names: VictoryNameResolver,
++    t: VictoryTranslate,
++    careerEp: VictoryPresentationContext['careerEp'],
++): VictoryTrioCellView[] {
++    return members.map((m): VictoryTrioCellView => {
++        let lineText: string | null = null;
++        if (m.role === 'commander') {
++            const ep = careerEp?.[m.generalId];
++            if (ep) lineText = t('ui.result.victory.exp.career_gain', { n: ep.after - ep.before });
++        } else if (m.vitality) {
++            lineText = `${t('ui.general.vitality')} ${m.vitality.before}→${m.vitality.after}`;
++        }
++        return { generalId: m.generalId, name: names.general(m.generalId), roleText: t(TRIO_ROLE_KEY[m.role]), lineText };
++    });
++}
++
+ export function buildVictoryResultPresentation(
+     rewards: VictoryRewards,
+     config: BattleVictoryResultConfig,
+@@ -207,6 +252,7 @@ export function buildVictoryResultPresentation(
+         heroName: heroGeneralId ? names.general(heroGeneralId) : null,
+         exp,
+         expMoreText: expMore > 0 ? t('ui.result.victory.exp.more', { n: expMore }) : null,
++        trio: buildTrio(context.trio ?? [], names, t, context.careerEp),
+         loot: visibleLoot.map((drop) => {
+             const name = names.item(drop.id);
+             return {
+diff --git a/tests/VictoryResultTrio.test.ts b/tests/VictoryResultTrio.test.ts
+new file mode 100644
+index 000000000..a6903f1b9
+--- /dev/null
++++ b/tests/VictoryResultTrio.test.ts
+@@ -0,0 +1,114 @@
++// @spec-source → 戰鬥勝利結算畫面規格書.md (doc_spec_1605) §4；派工單 r52 結算三人（主將、參謀官、後勤官）
++/**
++ * VictoryResultTrio.test.ts — 勝利結算「三人區段」資料（純邏輯，不跑 cc）。
++ * 驗證：三人依主將、參謀官、後勤官排列，每人有名字與職務；主將顯示功業變化；
++ * 參謀與後勤只顯示精力變化、不含功業；拿不到戰前精力就只列職務（不估算）。
++ */
++import { assert, TestSuite } from './TestRunner';
++import {
++    BattleVictoryResultConfig,
++    VictoryBattleResult,
++    VictoryParticipant,
++    computeVictoryRewards,
++} from '../assets/scripts/core/systems/BattleVictoryRewards';
++import {
++    VictoryNameResolver,
++    VictoryTranslate,
++    buildVictoryResultPresentation,
++} from '../assets/scripts/ui/components/VictoryResultPresenter';
++import { readFileSync } from 'fs';
++import { join } from 'path';
++
++const ROOT = join(__dirname, '..');
++const cfg = JSON.parse(readFileSync(join(ROOT, 'assets/resources/data/battle-victory-result.json'), 'utf8')) as BattleVictoryResultConfig;
++
++function winRewards(participants: VictoryParticipant[]) {
++    const battle: VictoryBattleResult = {
++        outcome: 'win',
++        participants,
++        ourAvgLevel: 10,
++        enemyAvgLevel: 10,
++        lostTroopsRate: 0.3,
++        commanderAlive: true,
++        roundsUsedRatio: 0.5,
++        generalsFallen: 0,
++        enemyCommandersSlain: 1,
++        cityCaptured: true,
++    };
++    return computeVictoryRewards(battle, cfg, { random: () => 0.99 });
++}
++
++/** 假翻譯：key 加參數值，方便斷言用到哪些鍵 */
++const t: VictoryTranslate = (key, params) => (params ? `${key}:${Object.values(params).join('|')}` : key);
++const names: VictoryNameResolver = {
++    general: (id) => `名_${id}`,
++    item: (id) => `物_${id}`,
++};
++
++const commander: VictoryParticipant = { generalId: 'g_zhao', role: 'commander', level: 12, expInLevel: 60 };
++const staff: VictoryParticipant = { generalId: 'g_sun', role: 'deployed', level: 5, expInLevel: 0 };
++const logistics: VictoryParticipant = { generalId: 'g_li', role: 'deployed', level: 5, expInLevel: 0 };
++
++const SUITE = 'VictoryResultTrio';
++const suite = new TestSuite(SUITE);
++
++suite.test('三人區段：依主將、參謀官、後勤官排列，每人有名字與職務', () => {
++    const rewards = winRewards([commander, staff, logistics]);
++    const view = buildVictoryResultPresentation(rewards, cfg, names, t, 'g_zhao', {
++        trio: [
++            { generalId: 'g_zhao', role: 'commander' },
++            { generalId: 'g_sun', role: 'staff' },
++            { generalId: 'g_li', role: 'logistics' },
++        ],
++    });
++    assert.equals('g_zhao,g_sun,g_li', view.trio.map((c) => c.generalId).join(','));
++    assert.equals('prebattle.role.commander,battle.support.role.staff,battle.support.role.logistics', view.trio.map((c) => c.roleText).join(','));
++    assert.equals('名_g_zhao,名_g_sun,名_g_li', view.trio.map((c) => c.name).join(','));
++});
++
++suite.test('三人區段：主將顯示功業變化（careerEp）', () => {
++    const rewards = winRewards([commander]);
++    const view = buildVictoryResultPresentation(rewards, cfg, names, t, 'g_zhao', {
++        careerEp: { g_zhao: { before: 100, after: 112 } },
++        trio: [{ generalId: 'g_zhao', role: 'commander' }],
++    });
++    assert.equals('ui.result.victory.exp.career_gain:12', view.trio[0].lineText ?? '');
++});
++
++suite.test('三人區段：參謀與後勤只顯示精力變化，不含功業', () => {
++    const rewards = winRewards([commander, staff, logistics]);
++    const view = buildVictoryResultPresentation(rewards, cfg, names, t, 'g_zhao', {
++        careerEp: { g_zhao: { before: 100, after: 112 } },
++        trio: [
++            { generalId: 'g_zhao', role: 'commander' },
++            { generalId: 'g_sun', role: 'staff', vitality: { before: 80, after: 70 } },
++            { generalId: 'g_li', role: 'logistics', vitality: { before: 60, after: 60 } },
++        ],
++    });
++    assert.equals('ui.general.vitality 80→70', view.trio[1].lineText ?? '');
++    assert.equals('ui.general.vitality 60→60', view.trio[2].lineText ?? '');
++    assert.isTrue(!(view.trio[1].lineText ?? '').includes('career'), '參謀不應顯示功業');
++    assert.isTrue(!(view.trio[2].lineText ?? '').includes('career'), '後勤不應顯示功業');
++});
++
++suite.test('三人區段：拿不到戰前精力就只列職務，不估算', () => {
++    const rewards = winRewards([commander, staff]);
++    const view = buildVictoryResultPresentation(rewards, cfg, names, t, 'g_zhao', {
++        trio: [
++            { generalId: 'g_zhao', role: 'commander' },
++            { generalId: 'g_sun', role: 'staff' },
++        ],
++    });
++    assert.equals(null, view.trio[1].lineText);
++    assert.equals('battle.support.role.staff', view.trio[1].roleText);
++});
++
++suite.test('三人區段：沒有傳 trio 時為空陣列（既有呼叫不受影響）', () => {
++    const rewards = winRewards([commander]);
++    const view = buildVictoryResultPresentation(rewards, cfg, names, t, 'g_zhao');
++    assert.equals(0, view.trio.length);
++});
++
++export function createVictoryResultTrioSuite(): TestSuite {
++    return suite;
++}
