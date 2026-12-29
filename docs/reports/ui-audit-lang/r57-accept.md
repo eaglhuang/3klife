@@ -125,3 +125,16 @@ _backupKey 位置：PlayerSaveService.ts:2286（getter，回傳 `${_key}.bak`）
 - mergeRoster 規則（FuMergeMigration.ts:370）：名冊內無 fu-tong 時，取傅肜整筆為底、改 id／名稱為傅彤，數值依 :38–39 的 SHOU_BASE→TONG_BASE 加上固定差值平移（asTong :340–349）；已有傅彤時以在世者為底（:366–369）。戰法格中 tactic-tpl-tally-hundred-steps、tactic-tpl-you-qi-counter 改為 inborn 對應 id，並併入 learnedTactics。
 - 既有資料遺失問題：本樣本無。玩家只有傅肜，傅肜數值即 SHOU_BASE 初始值（ep 59 等），轉後為 TONG_BASE 初始值，平移不丟養成增量；不列為遺失。此判定不影響 r57 判定。
 - 與上文「刪改 5」的關係：上文是鍵級比對；本段是葉級比對，葉級數量較多，兩者計法不同，皆以本段為準的葉級證據。
+
+## 步驟 4 bak 三條斷言（小腳本重跑）
+
+結論：綠。步驟 4 通過。
+
+- 腳本：`/home/user/cloud-sim-work/r43-wt/docs/reports/ui-audit-lang/r57-bak-check.ts`（檔頭有計法與判準）
+- 輸出：`/home/user/cloud-sim-work/r43-wt/docs/reports/ui-audit-lang/r57-bak-check.out.txt`
+- 範圍：樣本 `stuck-save.json`（refs/remotes/origin/cloud/B-intel）；r57 = 17e50a1d1b69837603b3484789927bc5703b5293，r56 = 535ec419d 的 PlayerSaveService.ts（兩者該檔內容相同）。雙向四段：[1] r57 存、[2] r56 讀、[3] r56 存、[4] r57 讀。四段①②③皆綠，bak 份數 1（上限 1）。
+- 限制：plain 模式；cc 以空桩代替；不走 GameSession；不測 slot 鍵。
+
+## 結論：r57 驗收通過
+
+步驟 1、2、3、5 綠；步驟 4 首次讀入差異為既有傅肜併入傅彤轉換（逐葉 249 項，見 r57-stuck-leafdiff.out.txt），bak 三條斷言雙向綠（r57-bak-check.out.txt）。判定：通過。
