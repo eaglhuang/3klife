@@ -31,6 +31,7 @@ import {
     type GrantOrder, type GrantResult, type ReclaimResult, type SaveFullResponse, type SavePullResponse,
 } from '../../../assets/scripts/shared/api/ServerProtocol';
 import { SqlWalletPort } from './ports/SqlWalletPort';
+import { progressRejectReason } from './SaveProgressGuard';
 import { SqlSaveStore, type SnapshotRow } from './ports/SqlSaveStore';
 import { SqlBStateStore } from './BStateStore';
 import { B_REPLAYERS, runBReplays, type BReplayer } from '../commands/BReplayRunner';
@@ -669,6 +670,17 @@ export class PlayerAuthority extends DurableObject<Env> {
         const bstate = new SqlBStateStore(this.ctx.storage.sql);
         if (bstate.isStale(ackSeq)) {
             return fail(API_ERRORS.CHECKPOINT_STALE, `檢查點 ackSeq ${ackSeq} 早於伺服器水位 ${bstate.baseSeq()}，整份忽略`);
+        }
+
+        // 有進度時拒收會弄丟較新進度的存檔：剛開的新局、別的一局、流水號倒退（PROG-2-12723）
+        const latest = new SqlSaveStore(this.ctx.storage.sql).latest();
+        let cloudBody: unknown = null;
+        try { cloudBody = latest ? JSON.parse(latest.body) as unknown : null; } catch { cloudBody = null; }
+        const regress = progressRejectReason(cloudBody, snapshot);
+        if (regress) {
+            await this.env.DB.prepare('INSERT INTO anomaly_log (player_id, code, detail_json, created_at) VALUES (?, ?, ?, ?)')
+                .bind(req.playerId, 'SAVE_PROGRESS_REJECTED', JSON.stringify({ reason: regress }), now).run();
+            return fail(API_ERRORS.CHECKPOINT_STALE, `雲端已有較新進度（${regress}），這份存檔不收`);
         }
 
         const hash = hashSnapshot(snapshot);
