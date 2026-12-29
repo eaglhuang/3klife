@@ -1,23 +1,23 @@
 # 畫面審核 1～36 issue 逐點狀態
 
-資料底版：cloud/v66-r55（674c624c53）；r56 之後的修正未列。origin 沒有 r53 分支，其內容含在 r54 範圍。
+資料底版：cloud/v66-r56（535ec419d21bd3915925f233129f67abbd2dff79）。origin 沒有 r53 分支，其內容含在 r54 範圍。
 
 ## 計數（共 152 點、36 張）
 
 | 狀態 | 點數 |
 |---|---|
-| 已修 | 15 |
+| 已修 | 26 |
 | 已備補丁未進 | 0 |
-| 還沒人做 | 31 |
+| 還沒人做 | 27 |
 | 要美術或要裁 | 22 |
-| 疑似 | 55 |
-| 疑似（需看畫面） | 29 |
+| 疑似 | 50 |
+| 疑似（需看畫面） | 27 |
 
 ## 讀表前先看
 
 - 只讀程式與提交，沒有開畫面實看。「已修」＝看到提交改到該點；實機效果未驗。
 - 「疑似」不可當已修；多數版面、字級、留白類要看畫面才能定。
-- 「還沒人做」＝依列出的關鍵字／檔案查 r51..r55 沒有相關改動，不保證其他寫法沒改到。
+- 「還沒人做」＝依列出的關鍵字／檔案查 r51..r56 沒有相關改動，不保證其他寫法沒改到。
 - issue 只讀內文拆點，留言沒讀。
 - 「已備補丁未進」0 點：有未進的補丁，但沒有能確認對到某一點的。
 
@@ -25,8 +25,8 @@
 
 | 審核 | issue | 點 | 問題 | 狀態 | 證據 |
 |---|---|---|---|---|---|
-| 1 | 5431 | 1 | ☰ 選單鈕被「出去逛逛」蓋住 | 疑似 | r55 有 tests/LobbyLandscapeOverlap1228.test.ts（信箱與出去逛逛不重疊）與 HallLandscapeChrome.ts，但只管信箱不管 ☰；C-resource docs/patches/hall-landscape-1227c.patch 自註「沒涵蓋 ☰」。r51..r55 範圍內無相關提交。 |
-| 1 | 5431 | 2 | 「出去逛逛」文字偏右、左側空白 | 疑似 | 版面置中屬畫面判定；r51..r55 無大廳提交；C-resource hall-landscape-1227c.patch 動到出去逛逛位置，未在 r55 確認。待確認，需看畫面。 |
+| 1 | 5431 | 1 | ☰ 選單鈕被「出去逛逛」蓋住 | 已修 | r56 b980b1b23 fix(lobby): the street button leaves room for the more button in landscape；HallLandscapeChrome.ts hallStreetRightInset 不分放大門檻，一律讓出 ☰ 寬度（HallMoreButtonClear1280 測試）。依標題判定，實機未驗。 |
+| 1 | 5431 | 2 | 「出去逛逛」文字偏右、左側空白 | 疑似 | C-resource hall-landscape-1227c.patch 動到出去逛逛位置，未在 r55 確認；r56 b980b1b23 同改逛逛鈕右側讓位，對「文字偏右」的影響未確認。待確認，需看畫面。 |
 | 1 | 5431 | 3 | 教學提示字疊在「推進一季」字上 | 疑似 | C-resource docs/patches/hall-landscape-1227c.patch 有「推進一季」位置改動（up('推進一季',…)），與 r55 衝突，未確認是否解掉疊字。 |
 | 2 | 5432 | 1 | 許願祭壇整頁黑底紅塊，不套大廳風 | 要美術或要裁 | 風格問題；wish-altar-main.json 在 r55 未見改動。 |
 | 2 | 5432 | 2 | 開祭壇時底下「武將」子選單仍開著 | 疑似 | r55 LobbyScene.ts 已有 _syncSubpage（3 處）；C-resource docs/patches/hall-hide-on-subpage-1228b.patch 針對子頁收合，與 r55 衝突，未確認是否涵蓋許願祭壇。 |
@@ -71,7 +71,7 @@
 | 14 | 5444 | 2 | 小狗站在二樓窗邊半空，沒踩地板 | 疑似 | r55 的 ui-spec 與 scripts 查無「小狗」字串，位置屬版面。待確認，需看畫面。 |
 | 14 | 5444 | 3 | 「店裡暫時沒人，等會兒再來看看。」全寬白橫幅切過畫面中央 | 還沒人做 | 查過 life.shop.empty_hint（LifeShopSceneZh.ts）與 r51..r55 提交；原字串與版面未改。02c5109ed 只改標頭文字。 |
 | 15 | 5445 | 1 | 路人泡泡比店面大，蓋住鐵匠鋪，「陳伯餅攤」疊在泡泡上 | 疑似 | r55 3d65ab073（泡泡避讓按鈕、高上限 45%）與 3e6378155（一次一句）有改；未見縮小泡泡寬度，「陳伯餅」疊字未查。 |
-| 15 | 5445 | 2 | 「已找到 0/3」黑條蓋住標題下的季節字 | 疑似 | r55 bc56bc726 讓任務條避開店名牌（chipClearOfPlates），不是避季節字；未確認。 |
+| 15 | 5445 | 2 | 「已找到 0/3」黑條蓋住標題下的季節字 | 疑似 | r55 bc56bc726 讓任務條避開店名牌（chipClearOfPlates），不是避季節字；r56 83c4defb1 fix(street): the find-people bar no longer covers the date（任務條頂緣至少在頂欄底緣下，LifeStreetChipBelowTopBar 測試）。待確認：季節字是否即頂欄日期行，未實測。 |
 | 15 | 5445 | 3 | 平板「信箱」變成大方塊、字很小 | 疑似 | 平板信箱大小屬版面；a04de543b 改的是店內信封，未見平板信箱處理。待確認，需看畫面。 |
 | 16 | 5446 | 1 | 客棧咖啡底、純色塊、藍色關閉鈕，不套風 | 要美術或要裁 | 風格問題。 |
 | 16 | 5446 | 2 | 規則說明與「客人要安靜的房」字太小 | 疑似 | 規則字級屬版面；LifeShopGameLogic.ts 有「客人要」字串，r51..r55 無相關提交。待確認，需看畫面。 |
@@ -105,7 +105,7 @@
 | 22 | 5452 | 5 | 戰報文字條蓋住主將「趙雲」 | 疑似 | C-resource result-veil-battle-1230c.patch 已在 r55（ResultVeilBeneath 測試存在，引入版本未追）；未核對是否同一元素 |
 | 22 | 5452 | 6 | 戰報按鈕字過長、「首功」貼標題 | 疑似（待確認，需看畫面） | ResultPopupComposite.ts 無 r51..r55 提交；VictoryResultPresenter.ts 僅 e90b66a79 動三人區段，按鈕字未改 |
 | 23 | 5453 | 1 | 新頁藍底、按「更多」換到深褐舊頁 | 要美術或要裁 | 兩頁並存屬版面決策；r51..r55 未合併 |
-| 23 | 5453 | 2 | 同一武將運氣新頁「未知」、舊頁 80 | 已修 | 09e09a122（r54）fix(general): hidden luck stays hidden on the older detail page；0be316bfa（r55）fix(general): hidden luck reads the same everywhere |
+| 23 | 5453 | 2 | 同一武將運氣新頁「未知」、舊頁 80 | 已修 | 09e09a122（r54）fix(general): hidden luck stays hidden on the older detail page；0be316bfa（r55）fix(general): hidden luck reads the same everywhere；r56 dcdbbf66c fix(general): the ability radar leaves out hidden luck（CharacterDs3StatsChild.ts 雷達不列未揭曉運氣） |
 | 23 | 5453 | 3 | 舊頁字小又暗 | 還沒人做 | 查 character-ds3 相關 fragment json：r51..r55 無提交；CharacterDs3StatsChild.ts 只 09e09a122 動 LUK 列 |
 | 23 | 5453 | 4 | 舊頁「送禮」蓋在切換箭頭上 | 疑似（待確認，需看畫面） | 「送禮」字樣未在深褐頁 layout 找到；切換箭頭位置需看畫面 |
 | 23 | 5453 | 5 | 舊頁名聲「名將」數字「—」 | 疑似（待確認，需看畫面） | 「名將」未在深褐頁 layout 找到；需看畫面確認「—」來源 |
@@ -125,7 +125,7 @@
 | 26 | 5458 | 2 | 圍城視窗缺敵軍／守軍數與剩餘季數 | 疑似（待確認，需看畫面） | 圍城視窗欄位未在程式找到；SiegeText.ts、GameSession.ts 之 r51..r55 提交未涉及視窗內容 |
 | 26 | 5458 | 3 | 大廳無被圍城警示 | 疑似（待確認，需看畫面） | LobbyScene.ts 在 r51..r55 無提交；F-conquest siege-notice-2-mark-r42.patch 未核對是否已進 r55 |
 | 26 | 5458 | 4 | 編制頁「晴天」字被敵將框壓住 | 疑似 | 同 20.1：E-proto sortie-weather-label-1228b.patch 已在 r55 |
-| 26 | 5458 | 5 | 第一年推薦三張 UR，未檢查是否持有 | 疑似 | d7117038d（r52）只排除殼卡（pendingEffect）；推薦池來源是否含未持有卡未逐行確認；e7b5378d3（r54）只改替補卡 |
+| 26 | 5458 | 5 | 第一年推薦三張 UR，未檢查是否持有 | 已修 | r52 d7117038d 只排除殼卡；r56 8c860d1a9 fix(sortie): 進編制頁自動移出未持有的卡（選卡池看不到即移出）與 8e90b52a0 fix(sortie): recommend only cards and generals the player owns（推薦只取持有的卡與武將）。依標題與程式判定，實機未驗。 |
 | 27 | 5459 | 1 | 醫館對白條壓「進去」鈕；頭像圈空 | 已修 | 3d65ab073（r55）fix(street): the speech bubble keeps clear of the shop buttons（對白條避讓）；頭像圈空未查 |
 | 27 | 5459 | 2 | 店內人物列與按鈕間露出縮小店內背景 | 已修 | 49ab5a986（r55）fix(street): the shop panel has a solid backing（ShopRosterLayout.ts 加底板） |
 | 27 | 5459 | 3 | 「店裡沒人」與「店主：正在搗藥」矛盾 | 疑似 | 02c5109ed（r55）改店內標題副字（no acquaintance）；店主行 LifeShopKeeperText.ts 未在 r51..r55 改動 |
@@ -134,7 +134,7 @@
 | 27 | 5459 | 6 | 店內深褐平面風與大街不同 | 要美術或要裁 | — |
 | 28 | 5460 | 1 | 上排店面被標題列切掉 | 疑似（待確認，需看畫面） | 店面房屋被標題列切：LifeProtoScene.ts 有 r51..r55 提交但未涉及上排店面版面；需看畫面 |
 | 28 | 5460 | 2 | 「已找到 0/3」黑條蓋住布莊招牌 | 已修 | bc56bc726（r55）fix(street): the find-people bar no longer covers shop signs |
-| 28 | 5460 | 3 | 人物聚攏時對白框、名牌、好感+1 疊在一起 | 疑似 | 3e6378155（r55）fix(street): one street speech bubble at a time 只排隊大對白；名牌與「好感」浮字疊未驗 |
+| 28 | 5460 | 3 | 人物聚攏時對白框、名牌、好感+1 疊在一起 | 疑似 | 3e6378155（r55）fix(street): one street speech bubble at a time 只排隊大對白；名牌與「好感+1」浮字疊未驗。r56 0d08f5816 改走動間距（人與人不互蓋），未涉對白框與浮字。待確認，需看畫面。 |
 | 28 | 5460 | 4 | 打烊店招牌字太小 | 已修 | b610e0ac3（r55）fix(street): closed signs are easier to read（打烊字放大、加外框） |
 | 28 | 5460 | 5 | 右側「陳伯餅攤」「信箱」常駐蓋街景 | 疑似（待確認，需看畫面） | FirstYearPancakeEntry.ts 無 r51..r55 提交；a04de543b 只處理返回鈕避讓，未涉及陳伯餅攤與信箱常駐位置 |
 | 29 | 5462 | 1 | 開場五塊黑框互疊 | 還沒人做 | zh-TW.json 與 DefenseGuide.ts、NeedDeployHintComposite.ts 有對應字串；r51..r55 無這些檔提交 |
@@ -147,22 +147,22 @@
 | 30 | 5463 | 3 | 卡片只佔約八成寬 | 疑似 | C-resource roster-chip-layout-1231z.patch 已在 r55（GeneralRosterLayoutBounds 測試）；未實測寬度 |
 | 30 | 5463 | 4 | 「武將列表」標題未置中 | 疑似（待確認，需看畫面） | general-list-main.portrait.json 只 7d53cb21a 動位置；標題對齊需看畫面 |
 | 30 | 5463 | 5 | 返回鍵小、字看不清 | 還沒人做 | 7d53cb21a（r54）只改返回鈕與欄頭位置（top 16→138），未改尺寸 |
-| 31 | 5464 | 1 | 求籤令數字被提親機率鈕蓋住 | 還沒人做 | 查 bonding-setup-main(.portrait).json、gacha-main.json：r51..r55 無提交 |
+| 31 | 5464 | 1 | 求籤令數字被提親機率鈕蓋住 | 已修 | r56 8ae497b5b fix: 求籤令重排（bonding-setup-main.json 底列由右到左排列，求籤令字靠右、緊貼提親機率左邊；BondingOracleBottomRow 測試）。依標題與測試判定，實機未驗。 |
 | 31 | 5464 | 2 | 大廳找人鈕浮在視窗外、蓋住出去逛逛 | 疑似 | a04de543b（r54）只處理大街找人鈕層級；大廳未核對 |
 | 31 | 5464 | 3 | 無對象時中間大片白 | 疑似（待確認，需看畫面） | 「沒有對象」空狀態字樣在 KaimengFlowController 等處；求籤頁版面需看畫面 |
 | 31 | 5464 | 4 | 白底、綠鈕、藍關閉 | 要美術或要裁 | — |
 | 31 | 5464 | 5 | 不可按的鈕字太淡、無說明 | 還沒人做 | 「路線：不限」在 bonding-setup-main*.json；r51..r55 無提交 |
 | 32 | 5465 | 1 | 針灸找穴整頁像沒做完 | 還沒人做 | AcupuncturePlay.ts、LifeVenueSpotLayout.ts 在 r51..r55 無提交 |
-| 32 | 5465 | 2 | 「這裡能做什麼」大鈕小字、無關閉鈕 | 疑似（待確認，需看畫面） | LifeVenueSpotLayout.ts 無 r51..r55 提交；LifeProtoScene.ts 有提交但未見此鈕；需看畫面 |
-| 32 | 5465 | 3 | 日期被「已找到 0/3」條蓋住 | 疑似 | bc56bc726（r55）找人條避讓店名牌；日期條未核對 |
-| 32 | 5465 | 4 | 武將站一起時頭像與名字互蓋 | 疑似（待確認，需看畫面） | 3d65ab073 只改對白泡泡避讓按鈕；頭像與名字互蓋需看畫面 |
-| 32 | 5465 | 5 | 打工條件沒到只說「店裡暫時沒人」 | 還沒人做 | LifeShopSceneZh.ts 字串未改；r51..r55 無該檔提交 |
+| 32 | 5465 | 2 | 「這裡能做什麼」大鈕小字、無關閉鈕 | 已修 | r56 471f910c5 fix(street): larger text and a close button in the shop action popup（LifeProtoScene.ts 項目字放大到至少 18 css px、加右上關閉鈕；LifeVenueSpotPopup 測試）。依標題與程式判定，實機未驗。 |
+| 32 | 5465 | 3 | 日期被「已找到 0/3」條蓋住 | 已修 | r56 83c4defb1 fix(street): the find-people bar no longer covers the date（LifeStreetFigure.ts 任務條頂緣至少在頂欄底緣下）；bc56bc726（r55）先避店名牌。依標題判定，實機未驗。 |
+| 32 | 5465 | 4 | 武將站一起時頭像與名字互蓋 | 已修 | r56 0d08f5816 fix(street): people on the street no longer cover each other（LifeStreetMotion.ts portraitHeadField：直拿大頭身寬改用頭寬、兩排都算擠；LifeStreetPortraitOverlap 測試）。依標題判定，實機未驗。 |
+| 32 | 5465 | 5 | 打工條件沒到只說「店裡暫時沒人」 | 已修 | r56 fa8a0a330 fix(street): the work button says what is missing（LifeWorkButtonPlan.ts 改用 need_hand 文案「要先派一位家臣進店」，店裡無自家家臣時打工鈕灰階；LifeWorkEnterHand 測試）。 |
 | 32 | 5465 | 6 | 布莊兩張縮圖一樣 | 還沒人做 | 查 LifeShopGamePanel.ts、LifeShopGameLogic.ts：r51..r55 無提交 |
 | 33 | 5466 | 1 | 商店整頁近全黑 | 疑似（待確認，需看畫面） | 49ab5a986 只改街上店內人物面板底板（ShopRosterLayout.ts）；「商店整頁近全黑」來源需看畫面 |
-| 33 | 5466 | 2 | 手機橫屏「詳情」太小 | 還沒人做 | 查 ui-spec/contracts/detail-split-content.schema.json 等：r51..r55 無提交 |
-| 33 | 5466 | 3 | 召喚頁多處字超框 | 還沒人做 | 查 gacha-ds3-general/legendary fragment json：r51..r55 無提交 |
-| 33 | 5466 | 4 | 傭兵面板透出底字、蓋人物 | 疑似 | 49ab5a986（r55）為 ShopRosterLayout 加底板；是否同一面板未核對 |
-| 34 | 5467 | 1 | 推薦進來的卡在選卡視窗找不到 | 疑似 | d7117038d（r52）、e7b5378d3（r54）改推薦與替補；C-resource tally-pick-filter-1231q.patch 已在 r55，選卡視窗未核對 |
+| 33 | 5466 | 2 | 手機橫屏「詳情」太小 | 已修 | r56 178369590 fix: 召喚詳情橫屏字級（GachaListModalSize.ts；GachaInfoLandscapeFont 測試）。依標題判定，實機未驗。 |
+| 33 | 5466 | 3 | 召喚頁多處字超框 | 已修 | r56 1cda1fdcc fix(gacha): pity, balance and price texts stay inside their frames（GachaFrameFit.ts、GachaTextFit.ts；GachaTextInFrame 測試）。依標題判定，實機未驗。 |
+| 33 | 5466 | 4 | 傭兵面板透出底字、蓋人物 | 已修 | r56 ac9aa5ad6 fix: 傭兵面板不透底（GachaScreenExtras.ts；GachaMercenaryPanelOpaque 測試）。依標題判定，實機未驗。 |
+| 34 | 5467 | 1 | 推薦進來的卡在選卡視窗找不到 | 已修 | r56 8c860d1a9 進編制頁自動移出選卡視窗看不到的卡（SortieSetupController.ts；SortieUnownedDeck 測試）；8e90b52a0 推薦只取持有的卡（SortieRecommendOwnedPool 測試）。依程式與標題判定，實機未驗。 |
 | 34 | 5467 | 2 | 敵將欄下方一行字被蓋 | 疑似 | 同 20.1：E-proto sortie-weather-label-1228b.patch 已在 r55 |
 | 34 | 5467 | 3 | 後勤官奧義與戰法字太小 | 還沒人做 | 查 character-ds3-tactics-content.json、ultimate-select-popup-content.schema.json：r51..r55 無提交 |
 | 34 | 5467 | 4 | 開戰載入畫面整片灰 | 疑似（待確認，需看畫面） | 開戰載入畫面未找到對應提交；sortie-load-fail-1228a 補丁與載入無直接關係，需看畫面 |
