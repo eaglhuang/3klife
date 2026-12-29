@@ -42,6 +42,8 @@ const BREATH_SCALE = 1.018;
 /** 店內泡泡：出現秒數與間隔秒數 */
 const BUBBLE_SEC = 2.2;
 const BUBBLE_GAP_SEC = 3.5;
+/** 店內桌子色：桌面＝生活套木邊色（lifeWoodColor）；金線＝UiTokens 金色；桌身、深色桌沿沿用示意圖配色，桌身比示意圖亮一階 */
+export const TABLE_HEX = { top: '#d9aa6a', body: '#7a4f2e', edge: '#4a2e1a', gold: String(tokens.colors.accentGold) } as const;
 const SHADOW = new Color(0, 0, 0, 95);
 const BUBBLE_FILL = lifeColor('lifeWhite');
 const BUBBLE_EDGE = lifeWoodColor();
@@ -364,14 +366,28 @@ export class LifeVenueFigureLayer {
         n.setPosition(cx, footY, 0);
         const g = n.addComponent(Graphics);
         const w = side * 1.15;
-        g.fillColor = hexToColor(String(tokens.colors.surfaceMidGray));
+        g.fillColor = hexToColor(TABLE_HEX.body);
         g.roundRect(-w * 0.36, 0, w * 0.72, h * 0.8, h * 0.12);
         g.fill();
-        g.fillColor = hexToColor(String(tokens.colors.surfaceControl));
-        g.strokeColor = hexToColor(String(tokens.colors.textMidGray));
-        g.lineWidth = 2;
+        g.fillColor = hexToColor(TABLE_HEX.top);
+        g.strokeColor = hexToColor(TABLE_HEX.edge);
+        g.lineWidth = 3;
         g.roundRect(-w / 2, h * 0.68, w, h * 0.32, h * 0.12);
         g.fill();
+        g.stroke();
+        g.strokeColor = hexToColor(TABLE_HEX.gold);
+        g.lineWidth = 1.5;
+        // 金線：桌面內側一圈細線（只描邊、不算自畫底；圓角用 quadraticCurveTo 畫）
+        const gx0 = -w / 2 + 3, gx1 = w / 2 - 3, gy0 = h * 0.68 + 3, gy1 = h - 3, gr = h * 0.1;
+        g.moveTo(gx0 + gr, gy0);
+        g.lineTo(gx1 - gr, gy0);
+        g.quadraticCurveTo(gx1, gy0, gx1, gy0 + gr);
+        g.lineTo(gx1, gy1 - gr);
+        g.quadraticCurveTo(gx1, gy1, gx1 - gr, gy1);
+        g.lineTo(gx0 + gr, gy1);
+        g.quadraticCurveTo(gx0, gy1, gx0, gy1 - gr);
+        g.lineTo(gx0, gy0 + gr);
+        g.quadraticCurveTo(gx0, gy0, gx0 + gr, gy0);
         g.stroke();
     }
 
