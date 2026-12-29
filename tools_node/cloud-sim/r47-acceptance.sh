@@ -1,6 +1,7 @@
 #!/bin/bash
 # r47-acceptance.sh <SHA>　r47 驗收總腳本（帶 SHA）。
 # 段：1 accept.sh 完整（①～⑤＋onoff，不設 ONLY_ONOFF）｜2 r45 往返（讀入→存→再讀）｜3 r46 往返（r46 新產樣本）｜4 四情境（a3／b／c／d，於 <SHA> 工作樹）｜5 彙總
+# 第 4 段的 a3／b／c 改讀 r45 固定樣本（samples/r45-scen/，只讀，本腳本不重產）；d 仍每次產生。
 # 結束碼：任一紅→1；無紅但有失敗／略過→2；全綠→0。
 # 產物：$WORK/r47-acc/<SHA前8碼>/（summary.md 與各段 log）。工作樹與暫存用後即移除（只移除本腳本所建）。
 set -u
@@ -94,32 +95,46 @@ else echo "  r46 樣本產生失敗（$R3OUT/gen.log）" | tee -a "$SUM"; r3=2; 
 seg "3 r46→SHA 往返" $r3 $(( $(date +%s) - t ))
 
 # ---- 4. 四情境（於 SHA 工作樹；用後刪）----
+# 固定樣本（r45 SHA 88c3175289 重產，存於 samples/r45-fixed/，見 SOURCE.txt；只讀）：a3＝剩 1 季快照；b＝守城年份前存檔；c＝zhao-yun 任太守（年 16）
 t=$(date +%s); r4=0; D=$OUT/seg4; mkdir -p "$D"
+FIX_A3=$U/samples/r45-fixed/siege-seed1001-left1.json
+FIX_B=$U/samples/r45-fixed/siege-pre.json
+FIX_C=$U/samples/r45-fixed/c-r49.json
 sub() { echo "  情境 $1：$(lab "$2")" | tee -a "$SUM"; [ "$2" -gt "$r4" ] && r4=$2; }
 if [ $WTOK = 1 ]; then
-  # a3：攻城存讀（siege-play 產快照）→ siege-rt-r49（存→讀→存→再讀）；BASE 由 SIEGE_BASE 指定（預設不變）
-  mkdir -p "$WT/tests/r47"; cp "$U/scen-r49-a3.ts" "$WT/tests/r47/zzScenA3.ts"; cp "$U/siege-rt-r49.ts" "$WT/tests/zzSiegeRt.ts"
-  (cd "$WT" && timeout 900 node "${EXEC_ARGS[@]}" tests/r47/zzScenA3.ts --save-at=3,1 --outdir="$D/a3") > "$D/a3.log" 2>&1
-  snap=$(ls "$D"/a3/siege-seed*-left*.json 2>/dev/null | head -1)
-  if [ -n "$snap" ]; then
-    (cd "$WT" && SIEGE_BASE="$WT/assets/scripts" timeout 300 node "${EXEC_ARGS[@]}" tests/zzSiegeRt.ts "$snap" "$D/a3-rt" a3) > "$D/a3-rt.out" 2>>"$D/a3.log"
+  echo "  固定樣本（r45，只讀）sha256：" | tee -a "$SUM"; sha256sum "$FIX_A3" "$FIX_B" "$FIX_C" | sed 's/^/    /' | tee -a "$SUM"
+  cp "$U/swap.ts" "$WT/tests/zzSwap.ts"; mkdir -p "$WT/tests/r47"
+  # a3-rt（既有判準）：固定剩 1 季快照 → siege-rt-r49（存→讀→存→再讀）
+  cp "$U/siege-rt-r49.ts" "$WT/tests/zzSiegeRt.ts"
+  if [ -s "$FIX_A3" ]; then
+    (cd "$WT" && SIEGE_BASE="$WT/assets/scripts" timeout 300 node "${EXEC_ARGS[@]}" tests/zzSiegeRt.ts "$FIX_A3" "$D/a3-rt" a3) > "$D/a3-rt.out" 2>>"$D/a3.log"
     if grep -q '"verdict":"綠"' "$D/a3-rt.out"; then a3c=0; elif grep -q '"verdict":"紅"' "$D/a3-rt.out"; then a3c=1; else a3c=2; fi
-    sub "a3（快照 $(basename "$snap")）" $a3c
-  else sub a3 2; fi
-  # b：守城年份（正式流程 → 存→讀→存→再讀）；b.py 綠 0／紅 1／未跑 2
-  cp "$U/scen-r49-b.ts" "$WT/tests/zzScenB.ts"
-  (cd "$WT" && SAMPLE_OUT="$D/b" timeout 900 node "${EXEC_ARGS[@]}" tests/zzScenB.ts) > "$D/b.log" 2>&1
-  python3 -I "$U/scen-r49-b.py" "$D/b/siege-pre.json" "$D/b/save1.json" "$D/b/save2.json" > "$D/b.judge" 2>&1; b=$?
-  sub b $([ $b = 0 ] && echo 0 || { [ $b = 1 ] && echo 1 || echo 2; })
-  # c：未成年任官（gen→load→reload）
-  # gen 段 node 寫完不退出：以 PATH 掛 node 殼，只有帶 --out= 的 gen 呼叫套 timeout 60（退出碼不採信）；
-  # 成功條件＝輸出檔存在且可解析（判定邏輯仍在 scen-r49-c.py，未改）
-  CSH=$D/c-shim; mkdir -p "$CSH"; REAL_NODE=$(command -v node)
-  printf '#!/bin/bash\nfor a in "$@"; do case $a in --out=*) exec timeout 60 "%s" "$@";; esac; done\nexec "%s" "$@"\n' "$REAL_NODE" "$REAL_NODE" > "$CSH/node"; chmod +x "$CSH/node"
-  PATH="$CSH:$PATH" python3 -I "$U/scen-r49-c.py" "$WT" "$D/c" > "$D/c.judge" 2>&1; c=$?
-  python3 -I -c 'import json,sys; json.load(open(sys.argv[1]))' "$D/c/c-r49/c-r49.json" >/dev/null 2>&1 || c=2
-  sub c $([ $c = 0 ] && echo 0 || { [ $c = 1 ] && echo 1 || echo 2; })
-  # d：待命盟軍（gen → load → reload → probe 兩次 → d.py）
+    sub "a3-rt 存讀往返（r45 剩1季快照，既有判準）" $a3c
+    # a3-1／a3-2（新增）：剩 1 季 → r47 推進一季城仍在（綠）→ 再推進一季城丟（綠）；公開 applySnapshot／advanceSeason
+    cp "$U/r47-fixed-a3.ts" "$WT/tests/r47/zzFixedA3.ts"
+    (cd "$WT" && timeout 300 node "${EXEC_ARGS[@]}" tests/r47/zzFixedA3.ts "$FIX_A3" "$D/a3-adv.json") > "$D/a3-adv.out" 2>>"$D/a3.log"
+    read -r a31 a32 a33 < <(python3 -I -c 'import json,sys; m={"綠":0,"紅":1}; d=json.loads(open(sys.argv[1],encoding="utf8").read().splitlines()[-1]); print(m.get(d["a1"],2), m.get(d["a2"],2), m.get(d["a3"],2))' "$D/a3-adv.out" 2>/dev/null)
+    sub "a3-① 讀入後城仍為玩家、倒數 1、有應戰入口（新增）" ${a31:-2}
+    sub "a3-② 不應戰換一季後才丟、丟城清單有值（新增）" ${a32:-2}
+    sub "a3-③ 讀入後應戰守住，換季後城仍在（新增）" ${a33:-2}
+  else sub "a3-rt" 2; sub "a3-① 讀入後城仍為玩家、倒數 1、有應戰入口（新增）" 2; sub "a3-② 不應戰換一季後才丟（新增）" 2; sub "a3-③ 應戰守住換季後城仍在（新增）" 2; fi
+  # b（樣本來源 r45）：固定 r45 守城前存檔 → r47 讀→存→再讀 → scen-r49-b.py 判定（讀入前＝固定樣本）
+  mkdir -p "$D/b"
+  if [ -s "$FIX_B" ] && swap_run "$WT" load "$FIX_B" "$D/b/save1.json" "$D/b.log" && swap_run "$WT" reload "$D/b/save1.json" "$D/b/save2.json" "$D/b.log"; then
+    python3 -I "$U/scen-r49-b.py" "$FIX_B" "$D/b/save1.json" "$D/b/save2.json" > "$D/b.judge" 2>&1; b=$?
+  else b=2; fi
+  sub "b 守城年份（樣本來源 r45）" $([ $b = 0 ] && echo 0 || { [ $b = 1 ] && echo 1 || echo 2; })
+  # c（樣本來源 r45）：c-1 既有判準（讀→存→再讀，官職三段保留）；c-2／c-3 新增：r47 讀入後未滿 18 不生效，公開 advanceSeason 推進至 18 歲後生效
+  mkdir -p "$D/c"; cp "$U/r47-fixed-c.ts" "$WT/tests/zzFixedC.ts"
+  if [ -s "$FIX_C" ] && swap_run "$WT" load "$FIX_C" "$D/c/saved.json" "$D/c.log" && swap_run "$WT" reload "$D/c/saved.json" "$D/c/reread.json" "$D/c.log" \
+     && (cd "$WT" && timeout 300 node "${EXEC_ARGS[@]}" tests/zzFixedC.ts "$FIX_C" "$D/c/adv.json") >> "$D/c.log" 2>&1; then
+    python3 -I "$U/r47-fixed-judge.py" c "$FIX_C" "$D/c/saved.json" "$D/c/reread.json" "$D/c/adv.json" > "$D/c.judge" 2>&1
+    read -r c1 c2 c3 < <(tail -1 "$D/c.judge")
+  fi
+  sub "c-1 官職保留（既有判準）" ${c1:-2}
+  sub "c-2 未滿18不生效（新增）" ${c2:-2}
+  sub "c-3 滿18後恢復生效（新增）" ${c3:-2}
+  # d：待命盟軍（gen → load → reload → probe 兩次 → d.py）；未改，仍每次產生
   cp "$U/scen-r49-d.ts" "$WT/tests/zzScenD.ts"
   (cd "$WT" && timeout 900 node "${EXEC_ARGS[@]}" tests/zzScenD.ts --out="$D/d") > "$D/d.log" 2>&1
   if [ -s "$D/d/d.json" ]; then
@@ -130,7 +145,7 @@ if [ $WTOK = 1 ]; then
     python3 -I "$U/scen-r49-d.py" "$D/d" > "$D/d.judge" 2>&1; dd=$?
     sub d $([ $dd = 0 ] && echo 0 || { [ $dd = 1 ] && echo 1 || echo 2; })
   else sub d 2; fi
-  rm -f "$WT/tests/r47/zzScenA3.ts" "$WT/tests/zzSiegeRt.ts" "$WT/tests/zzScenB.ts" "$WT/tests/zzScenD.ts" "$WT/tests/zzSwap.ts"
+  rm -f "$WT/tests/r47/zzFixedA3.ts" "$WT/tests/zzSiegeRt.ts" "$WT/tests/zzFixedC.ts" "$WT/tests/zzScenD.ts" "$WT/tests/zzSwap.ts"
 else sub "全部" 2; fi
 seg "4 四情境（a3／b／c／d）" $r4 $(( $(date +%s) - t ))
 
