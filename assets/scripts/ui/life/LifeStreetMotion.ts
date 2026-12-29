@@ -87,6 +87,13 @@ export function streetMotionField(layout: StreetLayout, viewW: number, viewH: nu
     };
 }
 
+/** 直拿大頭的走動場：身寬改用大頭；不設 depth，所以兩排之間不論前後錯開多少都算擠，身寬要扣（不然會疊到另一排的頭上） */
+export function portraitHeadField(base: MotionField, headW: number): MotionField {
+    const out: MotionField = { ...base, bodyW: () => headW };
+    delete out.depth;
+    return out;
+}
+
 export interface ChatState {
     aId: string;
     bId: string;

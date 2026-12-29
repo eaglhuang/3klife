@@ -179,7 +179,7 @@ import type { HabitEvent } from '../LifeStreetHabits';
 import { pickFigureAt, spreadStreetPeople, STREET_FIGURE_FRAC, STAGE_GAP_BODY, STREET_PASSERBY_READY, streetFigureHeight } from '../LifeStreetFigure';
 import { landscapeHeadBand, spreadLandscapeFigures, spreadLandscapeHeads, spreadPortraitHeads, PORTRAIT_HEAD_GAP_REL } from '../LifeStreetSpread';
 import { MaterialPlate } from '../../components/MaterialPlate';
-import { CHAT_BYE_SEC, createMotionState, fillViewTargets, planStrolls, settleStopped, streetMotionField, tickChat } from '../LifeStreetMotion';
+import { CHAT_BYE_SEC, createMotionState, fillViewTargets, planStrolls, portraitHeadField, settleStopped, streetMotionField, tickChat } from '../LifeStreetMotion';
 import { shouldAvoidEachOther } from '../../../core/life/LifeQuarrelAvoid';
 import type { ChatEvent, MotionField, MotionPerson } from '../LifeStreetMotion';
 import { LifeDailyActsRunner } from '../LifeDailyActsRunner';
@@ -3953,12 +3953,8 @@ export class LifeProtoScene extends Component {
 
     private motionField(): ReturnType<typeof streetMotionField> {
         const field = streetMotionField(this.layout, this.w, this.h, this.panX, this.camK());
-        // 直拿大頭比全身寬：走動、聊天的間距改用大頭算
-        if (this.isStreetPortrait() && this.isBigHeadStreet()) {
-            field.bodyW = () => bigHeadSize(this.h) * PORTRAIT_HEAD_GAP_REL;
-            const band = this.feetBand(this.streetWorldW());
-            if (band) field.depth = band.top - band.bottom - 1; // 前後兩排錯開的兩人不算擠，進街不必走開
-        }
+        // 直拿大頭比全身寬：走動、聊天的間距改用大頭算；兩排都算擠（不設 depth），走動才不會疊到另一排的頭上
+        if (this.isStreetPortrait() && this.isBigHeadStreet()) return portraitHeadField(field, bigHeadSize(this.h) * PORTRAIT_HEAD_GAP_REL);
         return field;
     }
 
