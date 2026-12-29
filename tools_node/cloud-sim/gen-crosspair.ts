@@ -6,7 +6,9 @@
  *   SAMPLE_OUT=<輸出目錄> SAMPLE_TAG=<版本> node -r <本目錄>/tscache.js -r ./tests/register-cc-test-stub.js \
  *     -r ./tests/register-tsconfig-test-paths.js tests/zzCross.ts --phase=A --seed=1 --name=xp-A
  *   同上，--phase=B --seed=2 --name=xp-B
- * 只寫樣本，不做判定；做不到的欄位（官職、坐騎、打探、活教官、升級城）本腳本不寫，不偽造。
+ * 甲局另走正式函式補內容：任命官職、購買打探、活教官（makeLivingInstructor）、坐騎（商隊邀約→收下→配馬）、教官卡（retireGeneral）。
+ *   做不到的會印在 stderr「甲局未做」，不偽造。乙局不補內容（只開同樣旗標）。
+ * 只寫樣本，不做判定。
  */
 
 // 十年長跑：走 ServiceLoader＋GameSession 正式組裝與大廳換季順序（LobbyScene._advanceSeasonWithSalaries）
@@ -31,6 +33,9 @@ let clock = Date.UTC(2026, 11, 25, 4); const realNow = Date.now.bind(Date); Date
 const { services } = require(A + '/core/managers/ServiceLoader'); const { GameSession, InMemoryRosterStore } = require(A + '/core/managers/GameSession');
 const { LocalGachaService } = require(A + '/core/services/LocalGachaService'); const { PlayerSaveService } = require(A + '/core/services/PlayerSaveService');
 const { MemoryStorageAdapter } = require(A + '/core/storage/MemoryStorageAdapter');
+// 驗收網址參數（預覽模式才讀）：甲、乙兩局都開，讓官職、打探、活教官、坐騎的正式分支都在
+const { setPreviewUrlSwitches } = require(A + '/core/systems/PreviewUrl'); const { cityTributeCatalog } = require(A + '/core/systems/CityTribute'); const { officialPostsOfCity } = require(A + '/core/systems/OfficerPostSuggest');
+setPreviewUrlSwitches(true); (globalThis as { location?: unknown }).location = { search: '?cityTribute=1&powFour=1&mount=1' };
 const { parseSeasonPayrollConfig } = require(A + '/core/economy/SeasonPayrollRule'); const { DOMESTIC_TASK_IDS } = require(A + '/core/systems/DomesticTasks');
 const { isYearEndDefenseDue } = require(A + '/core/systems/YearEndDefense');
 if (process.argv.includes('--fast')) { const L = require(A + '/core/systems/LifespanSave'), J = require(A + '/core/systems/JournalLog'); L.normalizeJournalEntries = (raw: any) => { const ids = new Set(), o: any[] = []; if (!Array.isArray(raw)) return o; for (const x of raw) { if (!x || typeof x !== 'object' || ids.has(x.entryId)) continue; const r = J.appendJournalEntry({ entries: [] }, x); if (r.ok) { ids.add(x.entryId); o.push(r.state.entries[0]); } } return o; }; if (L.normalizeJournalEntries.length !== 1) throw 0; }
@@ -58,6 +63,29 @@ function scan(o: any, p: string, season: number) { if (typeof o === 'number') { 
     const r: any = await S.recordBattle(ids, 'player-win', { battleClaimId: 'xp-first-win', ...(stage ? { stageId: stage } : {}) });
     if (!S.firstBattleCleared) { process.stderr.write('FAIL 正式入口未設首戰旗標\n'); process.exit(3); }
     process.stderr.write(`甲局：recordBattle ok=${r?.ok ?? 'n/a'} firstBattleCleared=${S.firstBattleCleared}\n`);
+  }
+  if (phase === 'A') { // 甲局補內容：只走正式函式；做不到的記入 todo，不偽造
+    const done: string[] = [], todo: string[] = [];
+    const tryStep = async (label: string, f: () => Promise<string | null>) => { try { const why = await f(); if (why === null) done.push(label); else todo.push(label + '：' + why); } catch (e) { todo.push(label + '：例外 ' + (e as Error).message.slice(0, 120)); } };
+    const pool: string[] = S.roster.filter((g: any) => g.status !== 'dead' && !g.isMentorCard).map((g: any) => g.id);
+    const [gAppoint, gRider, gTutor, gRetire] = pool;
+    const city: any = S.officerPostCities()[0]; const post: any = city ? officialPostsOfCity(city)[0] : undefined;
+    await tryStep('任命官職', async () => { if (!post) return '無可任官職的城'; const r: any = S.setOfficerAppointment(city.cityId, post.id, gAppoint); return r?.ok ? null : String(r?.reasonKey ?? r?.reason ?? '被拒'); });
+    const own = new Set(S.officerPostCities().map((c: any) => c.cityId));
+    const foreign: string = [...cityTributeCatalog(S.cityTributeHome()).keys()].find((id: string) => !own.has(id)) as string;
+    await tryStep('購買打探', async () => { if (!foreign) return '目錄內無外城'; const r: any = S.scoutCity(foreign, 1); return r?.ok ? null : String(r?.reasonKey ?? '被拒'); });
+    await tryStep('活教官（makeLivingInstructor）', async () => (await S.makeLivingInstructor(gTutor)) ? null : '不符教官資格');
+    await tryStep('坐騎（商隊邀約→收下→配馬）', async () => {
+      await S._offerMount('caravan'); const nt = S.peekMountNotice(true); if (!nt) return '本季無邀約';
+      const res = await S.takeMountOffer(nt); S.dropMountNotice(nt); if (res !== 'ok') return '取馬結果 ' + res;
+      const reasons: string[] = []; // 逐匹試配：前主是非自家人的馬會被拒（not_owned），換下一匹
+      for (const row of S.mountState.list) { const a: any = await S.assignMountTo(row.id, gRider, true); if (a?.ok) return null; reasons.push(String(a?.reason ?? a?.code ?? '無理由')); }
+      return '配馬全被拒（' + (reasons.join('、') || '無馬') + '）';
+    });
+    const elder = pool.find((id: string) => ![gAppoint, gRider, gTutor].includes(id) && S.actualAgeOf(id) >= 60);
+    await tryStep('教官卡（retireGeneral）', async () => { if (!elder) return '無滿 60 歲武將可退役'; return (await S.retireGeneral(elder)) ? null : '無教官卡'; });
+    await S.save();
+    process.stderr.write(`甲局正式函式 完成：${done.join('、') || '無'}\n甲局未做：${todo.join('；') || '無'}\n`);
   }
   await S.save();
   dumpSample(name, 0);
