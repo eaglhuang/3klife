@@ -88,3 +88,12 @@ export function resolveTallyDeployBadges(input: TallyDeployBadgeInput): TallyDep
     const grayed = blocked && !(state === 'Downgrade');
     return { state, reasonCode, tags, grayed };
 }
+
+/**
+ * 卡面是否灰（＝不可拖曳）的單一判定：卡列灰遮罩、編制頁灰、拖曳守門都走這裡。
+ * 灰 = 停用（isDisabled）、殼戰法待補（pendingEffect），或 resolveTallyDeployBadges 判灰（鎖定、糧草不足、精銳滿且不降級）。
+ */
+export function isTallyCardGreyed(input: TallyDeployBadgeInput & { isDisabled?: boolean; pendingEffect?: boolean }): boolean {
+    if (input.isDisabled || input.pendingEffect) return true;
+    return resolveTallyDeployBadges(input).grayed;
+}

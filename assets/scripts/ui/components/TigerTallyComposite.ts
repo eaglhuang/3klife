@@ -45,7 +45,7 @@ import {
     withTallyCardTextFallback,
     Rgba,
 } from '../../core/systems/TallyCardStyle';
-import { resolveTallyDeployBadges, type TallyBadgeTone } from '../../core/systems/TallyCardDeployBadge';
+import { isTallyCardGreyed, resolveTallyDeployBadges, type TallyBadgeTone } from '../../core/systems/TallyCardDeployBadge';
 import { isTallyCardPendingEffect } from '../shared/TallyPendingEffect';
 import { battleUnitLabel } from '../../battle/shared/BattleLogLabel';
 import { localizeTallyCard } from '../../battle/shared/TallyCardLabel';
@@ -927,6 +927,18 @@ export class TigerTallyComposite extends CompositePanel {
             if (action === 'show-peek') this._showPeek(cardNode, data);
             else if (action === 'hide-peek') this._hidePeek();
             else if (ev) {
+                // 灰卡不可拖（與卡面灰遮罩同一判定）：不發拖曳事件，改開說明面板（與點灰卡同一條路）
+                if (isTallyCardGreyed({
+                    shortfall: this._statusOf(data),
+                    downgradeAllowed: this._downgradeAllowed,
+                    setActive: !!data.tallyTemplateId && this._setActiveTemplateIds.has(data.tallyTemplateId),
+                    lockReason: data.deployLock ?? null,
+                    isDisabled: data.isDisabled,
+                    pendingEffect: isTallyCardPendingEffect(data),
+                })) {
+                    services().event.emit(UI_EVENTS.CardShortTapped, { index: i, data });
+                    continue;
+                }
                 // begin-drag：交給 DeployComposite 啟動拖曳殘影（全場只重用一個殘影節點）
                 emitDeployDragDebug('TigerTallyComposite', 'emit-card-drag-start', { index: i, unitType: data.unitType });
                 // 拖曳中的卡不搬：先把這張卡的文字搬回卡上，放手（TOUCH_END／CANCEL）時再搬回文字層
