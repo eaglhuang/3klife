@@ -114,7 +114,8 @@ import { weatherPreBattleLine } from '../../core/systems/WeatherEffectText';
 import { BattleTactic } from '../../core/config/Constants';
 import { GeneralListComposite } from '../components/GeneralListComposite';
 import { showConfirmModal } from '../components/ConfirmModal';
-import { reloadApp } from '../../core/services/SaveRestartRunner';
+import { RELOAD_BUSY_TEXT_KEY } from '../../core/services/SaveReloadFailPrompt';
+import { reloadWithWatchdog } from '../dev/SaveReloadFailOverlay';
 import { installSavePausedHint } from '../components/SavePausedHint';
 import { EVENT_SAVE_APPLY_FAILED } from '../../core/managers/CloudSaveSync';
 import { isLoadTimeoutError, SESSION_LOAD_TIMEOUT_MS, withTimeout } from '../../core/utils/LoadTimeout';
@@ -1133,7 +1134,7 @@ export class LobbyScene extends Component {
         installSavePausedHint(() => services().saveBlocked, () => this._savePausedText(), {
             stale: () => services().saveStaleTab,
             copy: () => ({ body: this._saveLoadText('ui.save_paused.other_tab', '另一個分頁有較新的進度，請重新整理'), button: this._saveLoadText('ui.save_paused.reload', '重新整理') }),
-            reload: () => { reloadApp((globalThis as { location?: { reload?: () => void } }).location, () => { (game as unknown as { restart(): void }).restart(); }); },
+            reload: () => { this._reloadGame(); },
         });
         this._isNewPlayer = !(await this._loadPlayerSave());
         if (!this.node?.isValid) return; // PROG-2-9196: scene already destroyed (switched away), stop quietly
@@ -1640,16 +1641,17 @@ export class LobbyScene extends Component {
         if (!(await services().abandonUnreadableSave())) return false;
         PlayerRosterService.clear();
         services().session.setAutoSave(false);
-        if (!reloadApp((globalThis as { location?: { reload?: () => void } }).location, () => { (game as unknown as { restart(): void }).restart(); })) {
-            showConfirmModal(this.node, {
-                touch: true,
-                key: 'lobby.save-load-reload-fail',
-                title: this._saveLoadText('ui.save_load_failed.confirm_title_done', '請重新開啟遊戲'),
-                body: this._saveLoadText('save.reload.fail', '重新載入沒有成功，請重新開啟遊戲。'),
-                buttons: [],
-            });
-        }
+        this._reloadGame();
         return new Promise<boolean>(() => { /* 舊記憶體不可再往下跑 */ });
+    }
+
+    /** 重新載入遊戲（PROG-2-12718）：先蓋遮罩擋連點；失敗或 3 秒後頁面還在就顯示「請重新開啟」 */
+    private _reloadGame(): void {
+        reloadWithWatchdog(
+            this._saveLoadText(RELOAD_BUSY_TEXT_KEY, '重新載入中…'),
+            this._saveLoadText('save.reload.fail', '重新載入沒有成功，請重新開啟遊戲。'),
+            () => { (game as unknown as { restart(): void }).restart(); },
+        );
     }
 
     /** 同步衝突套用失敗：存檔已停，請玩家重試；仍失敗就再問一次 */

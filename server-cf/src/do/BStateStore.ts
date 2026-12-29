@@ -45,6 +45,7 @@ const byteLength = (text: string): number => new TextEncoder().encode(text).leng
  */
 export const KEEP_WHEN_ABSENT: readonly string[] = Object.freeze([
     'world_cities', 'world_wars', 'world_pacts', 'world_lord_plans', 'world_officers', 'world_rulers', 'academy_year',
+    'battle_claim', // PROG-2-12715
 ]);
 
 export class SqlBStateStore {

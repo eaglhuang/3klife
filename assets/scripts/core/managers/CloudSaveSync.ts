@@ -28,6 +28,18 @@ function cloneSave<T extends object>(value: T): T {
     return JSON.parse(JSON.stringify(value)) as T;
 }
 
+/**
+ * 命令佇列（commandOutbox）只留本機，另走命令上傳；雲端存檔不帶它（PROG-2-12716，總PM 12/27 23:20）。
+ * 伺服器回來的存檔若還帶著舊佇列，也不套進記憶體，免得蓋掉本機佇列。
+ */
+const LOCAL_ONLY_ROOTS: readonly string[] = ['commandOutbox'];
+
+function withoutLocalOnly<T extends object>(value: T): T {
+    const out = cloneSave(value) as Record<string, unknown>;
+    for (const root of LOCAL_ONLY_ROOTS) delete out[root];
+    return out as T;
+}
+
 export class CloudSaveSync {
     /** 上一次交給伺服器的存檔（delta 的基準）；讀檔後設為讀到的存檔 */
     private baseSave: object | null = null;
@@ -56,14 +68,14 @@ export class CloudSaveSync {
     public onLoaded(snapshot: PlayerSaveSnapshot): void {
         this._failed = null; // 記憶體已完整換成一份存檔，舊的重試作廢
         if (!this.sync.isServerConfigured()) return;
-        this.baseSave = cloneSave(snapshot);
+        this.baseSave = withoutLocalOnly(snapshot);
         this.lastLocal = cloneSave(snapshot) as unknown as Record<string, unknown>;
     }
 
     /** 存檔完成：有伺服器才送 delta。被略過（同步進行中）時基準不前進，下次一起送。 */
     public async onSaved(snapshot: PlayerSaveSnapshot): Promise<void> {
         if (!this.sync.isServerConfigured()) return;
-        const current = cloneSave(snapshot);
+        const current = withoutLocalOnly(snapshot);
         this.lastLocal = current as unknown as Record<string, unknown>;
         const base = this.baseSave ?? {};
         const outcome = await this.sync.syncDelta(base, current);
@@ -74,7 +86,7 @@ export class CloudSaveSync {
     /** 同步衝突已解決：伺服器（或合併後）存檔取代記憶體存檔，並告知玩家 */
     public async onConflictResolved(outcome: SaveSyncOutcome): Promise<void> {
         if (outcome.status !== 'merged' && outcome.status !== 'server-wins') return;
-        const snapshot = { ...(outcome.snapshot as PlayerSaveSnapshot) } as PlayerSaveSnapshot & Record<string, unknown>;
+        const snapshot = withoutLocalOnly(outcome.snapshot as PlayerSaveSnapshot) as PlayerSaveSnapshot & Record<string, unknown>;
         // 旗標關閉的欄位從不上傳，伺服器版本必然沒有；把本機既有的值補回，不被衝突處理清掉
         for (const root of this.heldBackRoots()) {
             if (snapshot[root] === undefined && this.lastLocal?.[root] !== undefined) snapshot[root] = cloneSave(this.lastLocal[root] as object);
