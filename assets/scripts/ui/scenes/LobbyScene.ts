@@ -430,7 +430,7 @@ import { playTitleFreeze } from '../core/TitleFreezeOverlay';
 import type { LobbyHub } from '../../core/systems/LobbyHubSchema';
 import { HALL_EMPTY_THEME_CATALOG, resolveHallTheme, type HallThemeFrame } from '../../core/systems/LobbyThemeResolver';
 import type { HallBoardKey } from '../../core/systems/HallMissionBoard';
-import { MercenaryPanelController, MERC_PANEL_MAX_ROWS, fallenOwnerLabel } from '../core/MercenaryPanelController';
+import { MercenaryPanelController, MERC_PANEL_MAX_ROWS, announceBondFailure, fallenOwnerLabel } from '../core/MercenaryPanelController';
 import { OathHallController, OATH_HALL_MAX_ROWS, oathHallText } from '../core/OathHallController';
 import { rivalRulerIds } from '../../core/systems/FallenOfficerMarket';
 import { rarityOfTemplate } from '../../core/systems/MercenaryRoster';
@@ -5254,6 +5254,8 @@ export class LobbyScene extends Component {
                 const template = this._generals.find(g => g.id === state?.generalId);
                 if (!template) return false;
                 const result = await services().session.bondMercenaryToRoster(uid, template, allowWine);
+                // 失敗要說原因（未成年、點數不足、名酒不足），免得玩家以為按了沒反應（r45）
+                if (!result.ok) announceBondFailure(result.reason, (message) => this._showToast(message), (key, zhTWSource) => services().i18n.tr(key, zhTWSource));
                 return result.ok;
             },
             trialTickets: () => services().session.itemCount(ITEM_TRIAL_TICKET),

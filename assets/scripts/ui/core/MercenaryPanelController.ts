@@ -15,7 +15,8 @@ import type { BondPayPlan } from '../../core/systems/WineBanquet';
 import { MercenaryState } from '../../core/systems/MercenaryBond';
 import { buildMercenaryPanelView, MercenaryPanelView } from '../../core/systems/MercenaryPanelView';
 import { femalePoolHireLabel } from '../../core/systems/FemalePoolRefresh';
-import { oathText, oathWineText, type OathTextLookup } from '../../core/systems/MercenaryOath';
+import { oathText, oathWineText, OATH_TEXTS, OATH_WINE_TEXTS, type OathTextLookup } from '../../core/systems/MercenaryOath';
+import { MERCENARY_UNDERAGE_KEY, MERCENARY_UNDERAGE_TEXT } from '../../core/systems/AdultGate';
 import { buildMercenaryNameplateRows, MERC_PANEL_MAX_ROWS } from './MercenaryNameplateRows';
 
 export { MERC_PANEL_MAX_ROWS };
@@ -29,6 +30,16 @@ export interface MercenaryPanelFlowView {
 /** 原主欄：滅亡國殘部顯示舊國，其餘沿用暫定字（PROG-2-1848） */
 export function fallenOwnerLabel(nationName: string | null): string {
     return nationName ? `${nationName}舊部` : '原主未定';
+}
+
+/**
+ * 結義失敗時跳出原因（r45）：未成年、點數不足、名酒不足有現成文案就跳；其餘原因面板已有提示（不可結義／結義失敗），不另跳。
+ * tr 沿用 i18n.tr(key, 原文)：有譯文用譯文，沒有用原文。
+ */
+export function announceBondFailure(reason: string | undefined, show: (message: string) => void, tr: (key: string, zhTWSource: string) => string): void {
+    if (reason === 'underage') show(tr(MERCENARY_UNDERAGE_KEY, MERCENARY_UNDERAGE_TEXT));
+    else if (reason === 'insufficient-points') show(tr('oath.noteNoPoints', OATH_TEXTS.noteNoPoints));
+    else if (reason === 'insufficient-wine') show(tr('oath.noteNoWine', OATH_WINE_TEXTS.noteNoWine));
 }
 
 /** 呼叫端提供的武將顯示資料；原主與稀有度尚無正式來源時由呼叫端給預設值。 */
