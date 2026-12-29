@@ -495,7 +495,7 @@ import { outingBoxBundleId, outingBoxGrantKey, type BoxRewardType } from '../out
 import { OUTING_BOX_ALREADY_CLAIMED } from '../outing/OutingBoxGate';
 import { firstBattleTicketClaim, FIRST_BATTLE_TICKET_AMOUNT, graduationTicketClaim, loginTicketClaim, termTicketClaims, type SupportTicketClaim } from '../systems/SupportTicketSources';
 import { awakenHiddenFactors } from '../systems/HiddenFactorAwakening';
-import { captiveFemaleSourceOf, createPowRecord, createPrisonState, normalizePrisonState, captureMetaFields, prisonCapacityOf, prisonYieldOneSeason, resolvePowDecision, rollFutureReturns, rollPrisonTreasureDonors, powRarityOf, POW_FAIL_TEXT, type PowRarity, type PowDecision, type PowRecord, type PowResolution, type PrisonState } from '../systems/PrisonerOfWar';
+import { captiveFemaleSourceOf, createPowRecord, createPrisonState, normalizePrisonState, captureMetaFields, prisonCapacityOf, prisonYieldOneSeason, resolvePowDecision, rollFutureReturns, rollPrisonTreasureDonors, supersedeReleasedPrisoner, powRarityOf, POW_FAIL_TEXT, type PowRarity, type PowDecision, type PowRecord, type PowResolution, type PrisonState } from '../systems/PrisonerOfWar';
 import { createFemaleSource, normalizeFemaleSource, normalizeFemaleSourcesMap, type FemaleSource } from '../systems/FemaleSource';
 import { normalizeGachaPityBook, type GachaPityBook } from '../systems/GachaDraw';
 import { withFamousClanBonus } from '../systems/FamousClan';
@@ -6292,6 +6292,8 @@ export class GameSession implements AcademyRecordPort {
             factionId: typeof target.faction === 'string' ? target.faction : undefined,
         });
         this._prison = { ...this._prison, everCaptured: true, pending: [...this._prison.pending, { record: this._releaseFameOnce(record), target: { ...target }, ...(tallyId ? { tallyId } : {}), ...(nativeTacticId ? { nativeTacticId } : {}), ...captureMeta }] };
+        // 再被俘：舊放走紀錄作廢，不可之後又因來投把他放回名冊（裝備／名聲的一次性紀錄保留）
+        this._prison = supersedeReleasedPrisoner(this._prison, target.id);
         this._applyCaptureFriendship(target);
         // 裝備卸不下來（?gearBind=1）：只抓到不給，要斬首或戰場擊殺
         if (prisonerGear && !gearBindOn()) this._grantPrisonerGear(target.id);
@@ -13370,6 +13372,8 @@ export class GameSession implements AcademyRecordPort {
             }
         }
         if (added.length > 0) {
+            // 任何途徑入冊：此人既有的放走紀錄作廢，之後死亡移出名冊也不會因來投復活
+            this._prison = added.reduce((state, g) => supersedeReleasedPrisoner(state, g.id), this._prison);
             this._roster.replaceAll([...this._roster.getAll(), ...added]);
             this._seasonActivity.recruits.push(...added.map((general) => general.name ?? general.id));
         }
