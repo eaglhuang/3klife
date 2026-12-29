@@ -1,0 +1,116 @@
+diff --git a/tests/SuspectR46Bugs.test.ts b/tests/SuspectR46Bugs.test.ts
+new file mode 100644
+index 000000000..119623401
+--- /dev/null
++++ b/tests/SuspectR46Bugs.test.ts
+@@ -0,0 +1,110 @@
++/**
++ * SuspectR46Bugs.test.ts — r43 痑點驗證（A 買賣庫存、B 守城扣粮、C 傷兵讀檔）
++ *
++ * 用 GameSession 實際路徑。痑點成立的案例會紅；未成立的案例綠。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { createRivalWorld, type RivalWorld } from '../assets/scripts/core/systems/RivalNations';
++import { lordDefenseFoodLoss } from '../assets/scripts/core/systems/LordWarDefense';
++import { GameSession, InMemoryRosterStore } from '../assets/scripts/core/managers/GameSession';
++import { PlayerSaveService } from '../assets/scripts/core/services/PlayerSaveService';
++import { MemoryStorageAdapter } from '../assets/scripts/core/storage/MemoryStorageAdapter';
++
++function withNation(id: string, patch: Record<string, unknown>): RivalWorld {
++    const base = createRivalWorld();
++    return { nations: base.nations.map((n) => (n.id === id ? { ...n, ...patch } : n)) } as unknown as RivalWorld;
++}
++
++async function newSession(adapter: MemoryStorageAdapter, service?: PlayerSaveService): Promise<GameSession> {
++    const session = new GameSession();
++    session.setRosterStore(new InMemoryRosterStore([]));
++    session.setSaveService(service ?? new PlayerSaveService(adapter));
++    session.setAutoSave(false);
++    return session;
++}
++
++function setMilitary(session: GameSession, patch: Record<string, number>): void {
++    (session as any)._military = { ...session.military, ...patch };
++}
++
++/** 存檔後把 military 欄位竄改，再用 GameSession.load() 讀回（真正的讀檔路徑） */
++async function loadTampered(patch: (military: Record<string, unknown>) => void): Promise<GameSession> {
++    const adapter = new MemoryStorageAdapter();
++    const svc = new PlayerSaveService(adapter);
++    const writer = await newSession(adapter, svc);
++    writer.startNewGame(1);
++    await writer.save();
++    const orig = svc.load.bind(svc);
++    svc.load = async () => {
++        const snap: any = await orig();
++        if (snap?.military) patch(snap.military);
++        return snap;
++    };
++    const reader = await newSession(adapter, svc);
++    const ok = await reader.load();
++    assert.isTrue(ok, '讀檔應成功');
++    return reader;
++}
++
++export function createSuspectR46BugsSuite(): TestSuite {
++    const suite = new TestSuite('SuspectR46Bugs (r43 痑點驗證)');
++
++    // (A) 買賣：給出端庫存不足時不得變負、不得懑空得貨
++    suite.test('A1 買兵缺粮：粮 2 買 10 兵（要 30 粮）應拒絕，粮與兵不變、粮不為負', async () => {
++        const session = await newSession(new MemoryStorageAdapter());
++        session.startNewGame(1);
++        await session.setRivals(withNation('shu', { relation: 50, allied: true }));
++        setMilitary(session, { food: 2 });
++        const troops0 = session.military.cityTroops;
++        const r = await session.tradeWithRival('shu', 'foodToTroops', 10, { gold: 0, spend: () => {}, grant: () => {} });
++        assert.isFalse(r.ok, '粮不足應拒絕');
++        assert.equals(2, session.military.food, '粮不應被扣');
++        assert.equals(troops0, session.military.cityTroops, '兵不得懑空增加');
++        assert.isTrue(session.military.food >= 0, '粮不為負');
++    });
++
++    suite.test('A2 買粮缺金：金 4 買 10 粮（結盟要 5 金）應拒絕，金與粮不變；金足時為正對照', async () => {
++        const session = await newSession(new MemoryStorageAdapter());
++        session.startNewGame(1);
++        await session.setRivals(withNation('shu', { relation: 50, allied: true }));
++        setMilitary(session, { food: 100 });
++        let gold = 4;
++        let spent = 0;
++        let granted = 0;
++        const wallet = { get gold() { return gold; }, spend: (n: number) => { spent += n; gold -= n; }, grant: (n: number) => { granted += n; gold += n; } };
++        const r = await session.tradeWithRival('shu', 'goldToFood', 10, wallet);
++        assert.isFalse(r.ok, '金不足應拒絕');
++        assert.equals(100, session.military.food, '粮不得懑空增加');
++        assert.equals(0, spent, '金不得被扣');
++        assert.equals(0, granted, '不得入帳');
++        assert.isTrue(gold >= 0, '金不為負');
++        // 正對照：金足時交易成功，粮確實 +10（確認測試路徑有效）
++        const ok = await session.tradeWithRival('shu', 'goldToFood', 10, { gold: 100, spend: () => {}, grant: () => {} });
++        assert.isTrue(ok.ok, ok.message);
++        assert.equals(110, session.military.food, '正對照：粮 +10');
++    });
++
++    // (B) 守城扣粮：粮不足時扣到 0 為止
++    suite.test('B 守城扣粮：粮 3 或 0 或負數時，扣粮後結果皆 ≥ 0 且扣量不超過現有粮', () => {
++        const cases: Array<[number, number]> = [[3, 1], [0, 1], [-5, 1], [3, 0.5]];
++        for (const [food, ratio] of cases) {
++            const loss = lordDefenseFoodLoss(food, ratio, 1000);
++            assert.isTrue(loss >= 0, `food=${food} ratio=${ratio} 扣量不可為負，得 ${loss}`);
++            assert.isTrue(food - loss >= 0 || food <= 0, `food=${food} ratio=${ratio} 扣後不可為負，得 ${food - loss}`);
++            assert.isTrue(loss <= Math.max(0, food), `food=${food} 扣量 ${loss} 不可超過現有粮`);
++        }
++    });
++
++    // (C) 傷兵讀檔：負數夹 0、超大值夹在合理範圍
++    suite.test('C1 傷兵讀檔：存檔 woundedCamp = -5 讀入後應為 0（非負）', async () => {
++        const s = await loadTampered((m) => { m.woundedCamp = -5; });
++        assert.isTrue(s.military.woundedCamp >= 0, `傷兵不可為負，讀入得 ${s.military.woundedCamp}`);
++    });
++
++    suite.test('C2 傷兵讀檔：存檔 woundedCamp = 1e300 讀入後應為合理整數（不超過安全整數上限）', async () => {
++        const s = await loadTampered((m) => { m.woundedCamp = 1e300; });
++        assert.isTrue(Number.isSafeInteger(s.military.woundedCamp), `傷兵超大值應被夾住，讀入得 ${s.military.woundedCamp}`);
++    });
++
++    return suite;
++}
