@@ -1,0 +1,92 @@
+diff --git a/tools_node/cloud-sim/accept.sh b/tools_node/cloud-sim/accept.sh
+index 9d36af77..c9a4034e 100644
+--- a/tools_node/cloud-sim/accept.sh
++++ b/tools_node/cloud-sim/accept.sh
+@@ -61,7 +61,10 @@ IGNORE='avatarFramePicker bondCeremonyQa bondCeremonyShot gfxSmallBuffer instruc
+ HERE=$(cd "$(dirname "$0")" && pwd)
+ WT=$(cd "$1" && pwd) || exit 2
+ [ -e "$WT/node_modules/ts-node" ] || { echo "$WT 沒有 node_modules，跑不了" >&2; exit 2; }
+-SHA=$(git -C "$WT" rev-parse --short=10 HEAD) || exit 2
++REV=$(git -C "$WT" rev-parse --short=10 HEAD) || exit 2
++# 版本指紋＝提交＋未提交的改動＋本腳本。只看提交號的話，改了程式沒提交會沿用舊結果、照樣報通過
++STAMP=$( { git -C "$WT" diff HEAD --binary; git -C "$WT" ls-files --others --exclude-standard -- . ':!tools_node/cloud-sim' | (cd "$WT" && xargs -r -d '\n' cat); cat "$HERE/accept.sh" "$HERE/all-flags-driver.ts" "$HERE/summarize.js"; } | sha1sum | cut -c1-8 )
++SHA=$REV-$STAMP
+ OUT=${2:-$HOME/cloud-sim-accept/$SHA}; mkdir -p "$OUT" "$WT/tools_node/cloud-sim" || exit 2; OUT=$(cd "$OUT" && pwd)
+ # 同一輸出目錄不混兩個版本
+ [ -f "$OUT/sha" ] && [ "$(cat "$OUT/sha")" != "$SHA" ] && { echo "$OUT 是 $(cat "$OUT/sha") 的結果，換一個輸出目錄" >&2; exit 2; }
+@@ -72,7 +75,7 @@ JOBS=${JOBS:-$CORES}
+ export WT OUT YEARS="${YEARS:-10}" FLAGS_LINE="$(echo $FLAG_LIST)"
+ START=$(date +%s)
+ for c in ${CONFIGS:-off on}; do for s in ${SEEDS:-$(seq 1 20)}; do echo "$c $s"; done; done |
+-xargs -P "$JOBS" -n 2 sh -c '
++xargs -r -P "$JOBS" -n 2 sh -c '
+ c=$0; s=$1; f="$OUT/$c-$s.json"
+ [ -s "$f" ] && { echo "$c 種子$s 已完成，略過"; exit 0; }
+ flags=1; [ "$c" = off ] && flags=0
+diff --git a/tools_node/cloud-sim/all-flags-driver.ts b/tools_node/cloud-sim/all-flags-driver.ts
+index 25aa7977..50babe7e 100644
+--- a/tools_node/cloud-sim/all-flags-driver.ts
++++ b/tools_node/cloud-sim/all-flags-driver.ts
+@@ -785,13 +785,15 @@ export async function playTenYears(): Promise<any> {
+         worldIds = key;
+     };
+ 
+-    const stable = (o: any) => JSON.stringify(o, (k, v) => /savedAt|updatedAt|timestamp|lastSeen|At$/i.test(k) ? undefined : v);
++    // 只略過存檔時刻；其他 *At／*Chat 之類的欄位都是資料，要比
++    const stable = (o: any) => JSON.stringify(o, (k, v) => k === 'savedAt' ? undefined : v);
+     let guard = 0;
+     // 動作被接住記在 blocked 的程式錯誤（不是規則擋下）也算例外
+     const crashLike = /TypeError|ReferenceError|RangeError|is not a function|Cannot read|is not defined|is not iterable/;
+     try {
+         while (session.gameTime.currentYear <= YEARS && !stuck && guard++ < YEARS * 4 + 8) {
+             const year = session.gameTime.currentYear;
++            const errorsBefore = errors.length;
+             let timer: any;
+             stuck = await Promise.race([playSeason(), new Promise<string>((r) => { timer = setTimeout(() => r(`Y${year} 單季超過 90 秒沒有回應`), 90000); })]) as any;
+             clearTimeout(timer);
+@@ -800,6 +802,7 @@ export async function playTenYears(): Promise<any> {
+                 await session.save();
+                 const a = session.createSnapshot(new Date(0));
+                 const okLoad = await session.load();
++                if (!okLoad) errors.push(`存讀差異[Y${year}] load() 回傳沒讀到存檔`);
+                 const b = session.createSnapshot(new Date(0));
+                 const diff: string[] = [];
+                 const walk = (x: any, y: any, path: string) => {
+@@ -836,8 +839,10 @@ export async function playTenYears(): Promise<any> {
+                 keySizes.push(Object.fromEntries(Object.entries(a as any).map(([k, v]) => [k, (stable(v) ?? '').length]).filter(([, n]) => (n as number) > 1500)));
+                 saveChecks.push({ year, loaded: okLoad, diff });
+             }
++            // 每條錯誤標出發生在哪一季（放在前 260 字內，總表才看得到）
++            for (let i = errorsBefore; i < errors.length; i++) errors[i] = `${errors[i].slice(0, 230)} 〔${where}〕`;
+         }
+-    } catch (e: any) { stuck = `腳本例外 ${String(e.stack ?? e).slice(0, 600)}`; }
++    } catch (e: any) { stuck = `腳本例外[${where}] ${String(e.stack ?? e).slice(0, 600)}`; }
+ 
+     const family = session.roster.filter((g: any) => isNextGen(g.id)).map((g: any) => ({ id: g.id, name: g.name, age: g.age, check: session.checkSortieDeployable(g.id), rating: g.graduationRating ?? null }));
+     const map = MAP ? { on: require('../../assets/scripts/core/world/CityStartOwners').worldTableOn(), invasions, warsOnPlayer: mapWarsOnPlayer, lordWars: session.peekLordWorldWars().length, rel: process.env.TEN_REL || null } : undefined;
+diff --git a/tools_node/cloud-sim/summarize.js b/tools_node/cloud-sim/summarize.js
+index 4bc1d136..fe934421 100644
+--- a/tools_node/cloud-sim/summarize.js
++++ b/tools_node/cloud-sim/summarize.js
+@@ -10,6 +10,8 @@ for (const c of configs.split(/\s+/).filter(Boolean)) for (const s of seeds.spli
+     if (!r) { missing++; rows.push(`| ${c === 'on' ? '全開' : '全關'} | ${s} | **沒有結果**（見 ${key}.log） | | | |`); continue; }
+     const errs = [...(r.stuck ? [`卡死 ${String(r.stuck).split('\n').slice(0, 3).join(' ')}`] : []), ...r.errors];
+     if (!r.stuck && r.seasons.length < Number(process.env.YEARS || 10) * 4) errs.push(`卡死 只走了 ${r.seasons.length} 季`);
++    const years = Number(process.env.YEARS || 10);
++    if (!r.stuck && (r.saveChecks || []).length < years) errs.push(`存讀差異 只做了 ${(r.saveChecks || []).length}／${years} 年的往返檢查`);
+     const count = {};
+     for (const e of errs) {
+         const k = (kinds.find(([, re]) => re.test(e)) || ['其他'])[0];
+@@ -36,10 +38,10 @@ const known = new Set(`${flags} ${ignore}`.split(/\s+/));
+ const extra = [...found].filter((n) => !known.has(n)).sort();
+ const sha = fs.readFileSync(path.join(out, 'sha'), 'utf8').trim();
+ const wall = Number(fs.readFileSync(path.join(out, 'wall'), 'utf8'));
+-const code = missing ? 2 : bad ? 1 : 0;
++const code = missing || !rows.length ? 2 : bad ? 1 : 0;
+ const text = [
+     `# 十年驗收總表：${sha}`, '',
+-    `結果：**${code === 0 ? '通過' : code === 1 ? `${bad} 局有問題` : `${missing} 局沒有結果`}**（結束碼 ${code}）。共 ${rows.length} 局，同時 ${jobs} 局，累計耗時 ${Math.round(wall / 60)} 分鐘。`,
++    `結果：**${code === 0 ? '通過' : code === 1 ? `${bad} 局有問題` : missing ? `${missing} 局沒有結果` : '一局都沒有跑'}**（結束碼 ${code}）。共 ${rows.length} 局，同時 ${jobs} 局，累計耗時 ${Math.round(wall / 60)} 分鐘。`,
+     `清單外的開關：${extra.join('、') || '無'}`, '',
+     '## 錯誤分類', '', ...(classes.size ? ['| 次數 | 局數 | 例 |', '|---|---|---|', ...[...classes.values()].sort((a, b) => b.games.size - a.games.size).slice(0, 15).map((x) => `| ${x.n} | ${x.games.size}（${[...x.games].slice(0, 4).join(' ')}） | ${x.sample.replace(/\|/g, '/').replace(/\n/g, ' ')} |`)] : ['無']),
+     ...(classes.size > 15 ? [`另有 ${classes.size - 15} 類，見各局 json 的 errors。`] : []), '',
