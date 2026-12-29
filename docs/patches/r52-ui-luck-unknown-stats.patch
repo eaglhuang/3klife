@@ -1,0 +1,98 @@
+diff --git a/assets/scripts/ui/components/general-detail/GeneralDetailStatsChild.ts b/assets/scripts/ui/components/general-detail/GeneralDetailStatsChild.ts
+index ce0f70541..04dba0def 100644
+--- a/assets/scripts/ui/components/general-detail/GeneralDetailStatsChild.ts
++++ b/assets/scripts/ui/components/general-detail/GeneralDetailStatsChild.ts
+@@ -302,7 +302,7 @@ export class GeneralDetailStatsChild extends ChildPanelBase {
+             this._setLabel(row.english, def.englishLabel, this._tokenColor('gdv3TextMetaDim'));
+             // LUK 未設為可見時（LUK-08）不洩漏數值：列內改顯示「???」與解鎖提示，條長歸零
+             const lukHidden = def.key === 'luk' && !isLukVisible({ isVisible: cfg.lukVisible });
+-            this._setLabel(row.talent, lukHidden ? '???' : talentCurrent === undefined ? '—' : `${Math.round(talentCurrent)}`, this._tokenColor('accent.gold.light'));
++            this._setLabel(row.talent, lukHidden ? services().i18n.tr('ui.general.ux.id_unknown', '未知') : talentCurrent === undefined ? '—' : `${Math.round(talentCurrent)}`, this._tokenColor('accent.gold.light'));
+             this._setLabel(row.arrow, '→', this._tokenColor('outline'));
+             this._setLabel(
+                 row.prowess,
+diff --git a/tests/GeneralDetailStatsChildLukHidden.test.ts b/tests/GeneralDetailStatsChildLukHidden.test.ts
+new file mode 100644
+index 000000000..8bdb5621e
+--- /dev/null
++++ b/tests/GeneralDetailStatsChildLukHidden.test.ts
+@@ -0,0 +1,79 @@
++// 武將詳情屬性頁：LUK 未設為可見時，天賦欄不得顯示「???」，改用通用「未知」鍵 ui.general.ux.id_unknown（與深褐頁、藍底頁一致）
++import { TestSuite, assert } from './TestRunner';
++
++/* eslint-disable @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any */
++
++const fs = require('fs') as typeof import('fs');
++const path = require('path') as typeof import('path');
++
++const ZH_TW: Record<string, string> = JSON.parse(
++    fs.readFileSync(path.join(__dirname, '..', 'assets/resources/i18n/zh-TW.json'), 'utf8'),
++);
++const UNKNOWN_KEY = 'ui.general.ux.id_unknown';
++const UNKNOWN_TEXT = ZH_TW[UNKNOWN_KEY];
++
++const STAT_KEYS = ['str', 'int', 'lea', 'pol', 'cha', 'luk'];
++
++function fakeLabel(): { string: string; color?: unknown } {
++    return { string: '' };
++}
++
++/**
++ * 不經建構子（會碰 ChildPanelBase 與 binder）：用 Object.create 取得實例，
++ * 只替換 _setLabel／_setBarWidth／_tokenColor，直接跑 _syncStatsRows 的文字組裝邏輯。
++ * 實際走的是真實 services().i18n，只把 t／tr 換成 zh-TW 表查值。
++ */
++function syncRows(lukVisible: boolean): Array<{ talent: string; prowess: string }> {
++    const { GeneralDetailStatsChild } = require('../assets/scripts/ui/components/general-detail/GeneralDetailStatsChild');
++    const { services } = require('../assets/scripts/core/managers/ServiceLoader');
++    const i18n = services().i18n as any;
++    const origT = i18n.t;
++    const origTr = i18n.tr;
++    try {
++        i18n.t = (key: string) => ZH_TW[key] ?? key;
++        i18n.tr = (key: string, fallback: string) => ZH_TW[key] ?? fallback;
++
++        const inst: any = Object.create(GeneralDetailStatsChild.prototype);
++        inst._statRows = STAT_KEYS.map(() => ({
++            label: fakeLabel(), english: fakeLabel(), talent: fakeLabel(),
++            arrow: fakeLabel(), prowess: fakeLabel(), barFill: {},
++        }));
++        inst._metrics = { statBarMaxWidth: 100, statBarHeight: 8, statBarFillAlpha: 255 };
++        inst._tokenColor = () => '#ffffff';
++        inst._setLabel = (label: { string: string }, text: string) => { label.string = text; };
++        inst._setBarWidth = () => { /* 條長不在本測試範圍 */ };
++
++        const dualLayerStats: Record<string, { base: number; current: number }> = {};
++        for (const k of STAT_KEYS) dualLayerStats[k] = { base: 50, current: 50 };
++        const cfg: any = { dualLayerStats, lukVisible };
++
++        inst._syncStatsRows(cfg);
++        return inst._statRows.map((r: any) => ({ talent: r.talent.string, prowess: r.prowess.string }));
++    } finally {
++        i18n.t = origT;
++        i18n.tr = origTr;
++    }
++}
++
++export function createGeneralDetailStatsChildLukHiddenSuite(): TestSuite {
++    const suite = new TestSuite('GeneralDetailStatsChildLukHidden');
++
++    suite.test('ui.general.ux.id_unknown 在 zh-TW 表中為「未知」', () => {
++        assert.equals('未知', UNKNOWN_TEXT);
++    });
++
++    suite.test('LUK 未可見時，LUK 列天賦欄為「未知」且不含「???」', () => {
++        const rows = syncRows(false);
++        const luk = rows[STAT_KEYS.indexOf('luk')];
++        assert.equals(UNKNOWN_TEXT, luk.talent);
++        assert.isFalse(luk.talent.includes('???'));
++    });
++
++    suite.test('LUK 可見時，天賦欄仍顯示數值（不被隱藏分支誤吞）', () => {
++        const rows = syncRows(true);
++        const luk = rows[STAT_KEYS.indexOf('luk')];
++        assert.equals('50', luk.talent);
++    });
++
++    return suite;
++}
