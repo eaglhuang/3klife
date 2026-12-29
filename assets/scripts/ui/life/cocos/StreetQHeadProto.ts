@@ -59,6 +59,7 @@ import type { PersonaVenueConfig } from '../StreetPersonaVenue';
 import personaVenueJson from '../../../../resources/data/life-persona-venue.json';
 import { StreetNeedBook, satisfyNeedsAtVenue } from '../StreetNeedBook';
 import { isWishBadgeVisible, wishBadgeIcon, wishStatsOf } from '../StreetWishBadge';
+import { announceWishClaimFailure } from '../StreetWishClaimHint';
 import type { StreetNeedConfig } from '../StreetNeedBook';
 import needJson from '../../../../resources/data/life-need.json';
 import { DEFAULT_LIFE_SKILLS, LifeSkillBook } from '../../../core/life/LifeSkills';
@@ -700,7 +701,12 @@ export class StreetQHeadProto extends Component {
             friendIds: s.roster.map((x) => x.id),
         }, (amount) => services().wallet.credit('gold', amount));
         this.refreshWish();
-        if (!r.ok) return;
+        if (!r.ok) {
+            announceWishClaimFailure(r.reason, (k, zh) => this.tOrZh(k, zh), (msg) => {
+                services().event.emit('SHOW_TOAST', { message: msg, duration: 2.5 });
+            });
+            return;
+        }
         const text = this.tOrZh('life.wish.claimed', '金+{0} 糧+{1}')
             .replace('{0}', String(r.gold ?? 0))
             .replace('{1}', String(r.grain ?? 0));

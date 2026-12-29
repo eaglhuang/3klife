@@ -1,0 +1,7 @@
+{
+  "task": "PROG-r45-life-wish",
+  "requests": [
+    { "key": "life.wish.already_claimed_r45", "zhTW": "這位武將的心願已經領過了。", "screen": "街上武將頭上", "maxWidth": 360, "note": "領過的心願再點一次時的說明（toast）" },
+    { "key": "life.wish.not_done_r45", "zhTW": "心願條件還沒達成，先把它完成再來領。", "screen": "街上武將頭上", "maxWidth": 360, "note": "點到心願圖示但條件未達成（狀態過期）時的說明（toast）" }
+  ]
+}
