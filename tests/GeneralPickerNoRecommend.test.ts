@@ -22,7 +22,9 @@ function loadSheet(): { cc: any; GeneralPickerSheet: any; services: () => any } 
     }
     // cc.mock 的 Color.WHITE 只有宣告沒有值；頭像上色要用，這裡補上
     class Color extends base.Color { static WHITE = new base.Color(255, 255, 255, 255); }
-    const cc = { ...base, Color, Node, Sprite, ScrollView } as any;
+    // ResourceManager 重試後會走 assetManager.loadAny；少了它，400ms 計時器會在之後的測試中丟例外、中斷整組測試
+    const assetManager = { loadAny: (...args: any[]) => { args[args.length - 1](new Error('測試環境不載資源')); } };
+    const cc = { ...base, Color, Node, Sprite, ScrollView, assetManager } as any;
     const load = Module._load;
     const ours = (k: string) => /[\\/]assets[\\/]scripts[\\/]/.test(k);
     const cached: Record<string, unknown> = {};
