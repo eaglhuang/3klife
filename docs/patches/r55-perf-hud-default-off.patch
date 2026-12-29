@@ -1,0 +1,79 @@
+diff --git a/assets/scripts/core/dev/PerfHudFormat.ts b/assets/scripts/core/dev/PerfHudFormat.ts
+index 120f4a2e3..cde73e7c7 100644
+--- a/assets/scripts/core/dev/PerfHudFormat.ts
++++ b/assets/scripts/core/dev/PerfHudFormat.ts
+@@ -104,3 +104,11 @@ export function perfHudEnabled(search: string | null | undefined, defaultOn: boo
+     if (m) return m[1] !== '0';
+     return defaultOn;
+ }
++
++/**
++ * r55：正式版（isRelease = true）預設關；開發版預設開（原預設）。
++ * 網址 ?perf=1 仍可開，?perf=0 關。
++ */
++export function perfHudEnabledForBuild(search: string | null | undefined, isRelease: boolean): boolean {
++    return perfHudEnabled(search, !isRelease);
++}
+diff --git a/assets/scripts/core/managers/ServiceLoader.ts b/assets/scripts/core/managers/ServiceLoader.ts
+index d3129b752..7eb42c662 100644
+--- a/assets/scripts/core/managers/ServiceLoader.ts
++++ b/assets/scripts/core/managers/ServiceLoader.ts
+@@ -45,6 +45,7 @@ import type { RosterStore, HallMissionWallet } from "./GameSession";
+ import { loadMissionDataBundle } from "../mission/MissionLoader";
+ import type { IMissionService } from "../mission/service/IMissionService";
+ import { startPerfHud } from '../dev/PerfHud';
++import { perfHudEnabledForBuild } from '../dev/PerfHudFormat';
+ import { PlayerSaveService } from "../services/PlayerSaveService";
+ import type { PlayerSaveSnapshot } from "../services/PlayerSaveService";
+ import { ApiSaveGateway } from "../api/localserver/ApiSaveGateway";
+@@ -305,7 +306,9 @@ export class ServiceLoader {
+             return;
+         }
+ 
+-        startPerfHud(); // 效能觀察 HUD（左下角，?perf=0 關）；只在首次初始化接一次
++        // 效能觀察 HUD（左下角）：正式版預設關，?perf=1 開、?perf=0 關；只在首次初始化接一次
++        const hudSearch = typeof location !== 'undefined' ? location.search : null;
++        if (perfHudEnabledForBuild(hudSearch, !DEV)) startPerfHud();
+         this.battle.setEventSystem(this.event);
+         this.game.setEventSystem(this.event);
+         // 戰場招式名走 i18n（battle.skill_name.<id>）；語系切換後 t() 即時反映
+diff --git a/tests/PerfHudDefaultOff.test.ts b/tests/PerfHudDefaultOff.test.ts
+new file mode 100644
+index 000000000..3b12c067a
+--- /dev/null
++++ b/tests/PerfHudDefaultOff.test.ts
+@@ -0,0 +1,34 @@
++/**
++ * PerfHud 預設開關測試（r55）：正式版預設關，網址 ?perf=1 仍可開，?perf=0 維持關；開發版維持原預設（開）。
++ *
++ * 判斷式走 PerfHudFormat 的純函式（不 import cc），由 ServiceLoader.initialize 首次初始化時呼叫。
++ */
++import { assert, TestSuite } from './TestRunner';
++import { perfHudEnabledForBuild } from '../assets/scripts/core/dev/PerfHudFormat';
++
++export function createPerfHudDefaultOffSuite(): TestSuite {
++    const suite = new TestSuite('PerfHud 預設關（正式版）');
++
++    suite.test('(a) 正式版無參數 → 關', () => {
++        assert.isFalse(perfHudEnabledForBuild('', true));
++        assert.isFalse(perfHudEnabledForBuild(null, true));
++    });
++
++    suite.test('(b) 正式版 ?perf=1 → 開', () => {
++        assert.isTrue(perfHudEnabledForBuild('?perf=1', true));
++        assert.isTrue(perfHudEnabledForBuild('?x=1&perf=1', true));
++    });
++
++    suite.test('(c) 正式版 ?perf=0 → 關', () => {
++        assert.isFalse(perfHudEnabledForBuild('?perf=0', true));
++    });
++
++    suite.test('(d) 開發版無參數 → 維持原預設（開，PERF_HUD_DEFAULT_ON = true）', () => {
++        assert.isTrue(perfHudEnabledForBuild('', false));
++        // null = 非網頁環境，既有規則一律關（見 PerfHudFormat.perfHudEnabled）
++        assert.isFalse(perfHudEnabledForBuild(null, false));
++        assert.isFalse(perfHudEnabledForBuild('?perf=0', false));
++    });
++
++    return suite;
++}
