@@ -8,15 +8,12 @@ import { join } from 'path';
 import { assert, TestSuite } from './TestRunner';
 import {
     CONFIRM_SKIN,
-    confirmButtonFloorCss,
     confirmSkinLayout,
     confirmSurface,
     estimateTextLines,
 } from '../assets/scripts/ui/components/ConfirmModalLogic';
-import { MIN_TOUCH_TARGET } from '../assets/scripts/ui/core/TouchTargetMath';
 
 const PORTRAIT_SIZES: ReadonlyArray<readonly [number, number]> = [[390, 844], [360, 800], [820, 1180]];
-const COMPONENT_SRC = join(__dirname, '..', 'assets', 'scripts', 'ui', 'components', 'ConfirmModal.ts');
 
 const near = (a: number, b: number): boolean => Math.abs(a - b) < 0.01;
 
@@ -171,35 +168,18 @@ export function createConfirmModalResponsiveSuite(): TestSuite {
         }
     });
 
-    suite.test('(5483) 直屏鈕高 ≥ 88 設計單位（TouchTargetMath）；橫屏下限仍 44 CSS', () => {
-        assert.equals(88, MIN_TOUCH_TARGET);
-        for (const css of [0.2, 0.36, 0.5, 0.76, 1]) {
-            for (const [w, h] of PORTRAIT_SIZES) {
-                const floor = confirmButtonFloorCss(w * css, h * css, css);
-                assert.isTrue(floor >= MIN_TOUCH_TARGET * css - 0.001, `${w}×${h} css=${css} floor=${floor}`);
-                const L = confirmSkinLayout(w, h, 2, '標題', '內文', ['A', 'B'], floor);
-                for (const b of L.buttons) assert.isTrue(b.h >= MIN_TOUCH_TARGET * css - 0.001, `${w}×${h} css=${css} h=${b.h}`);
-            }
-        }
-        assert.equals(44, confirmButtonFloorCss(1280, 720, 0.5));
-        assert.equals(44, confirmButtonFloorCss(844, 390, 0.5));
-    });
-
     suite.test('(5483) 直屏長內文＋1／2／3 鈕：全部都在面板與畫面內', () => {
         const long = '長內文，學府修業中外界時間靜止。'.repeat(40);
-        for (const css of [0.36, 1]) {
-            for (const [w, h] of PORTRAIT_SIZES) {
-                for (let n = 1; n <= 3; n++) {
-                    const labels = Array.from({ length: n }, (_, i) => `很長的按鈕文字第${i + 1}顆`);
-                    const floor = confirmButtonFloorCss(w * css, h * css, css);
-                    const L = confirmSkinLayout(w, h, n, '還在學府修業中', long, labels, floor);
-                    const tag = `${w}×${h} css=${css} n=${n}`;
-                    assert.isTrue(L.panelW <= w && L.panelH <= h * CONFIRM_SKIN.maxHeightRatio + 0.001 || L.clipped, `${tag} panel ${L.panelW}×${L.panelH}`);
-                    assert.equals(n, L.buttons.length);
-                    for (const b of L.buttons) {
-                        assert.isTrue(Math.abs(b.x) + b.w / 2 <= L.panelW / 2 + 0.001, `${tag} x out`);
-                        assert.isTrue(Math.abs(b.y) + b.h / 2 <= L.panelH / 2 + 0.001, `${tag} y out`);
-                    }
+        for (const [w, h] of PORTRAIT_SIZES) {
+            for (let n = 1; n <= 3; n++) {
+                const labels = Array.from({ length: n }, (_, i) => `很長的按鈕文字第${i + 1}顆`);
+                const L = confirmSkinLayout(w, h, n, '還在學府修業中', long, labels);
+                const tag = `${w}×${h} n=${n}`;
+                assert.isTrue(L.panelW <= w && L.panelH <= h * CONFIRM_SKIN.maxHeightRatio + 0.001 || L.clipped, `${tag} panel ${L.panelW}×${L.panelH}`);
+                assert.equals(n, L.buttons.length);
+                for (const b of L.buttons) {
+                    assert.isTrue(Math.abs(b.x) + b.w / 2 <= L.panelW / 2 + 0.001, `${tag} x out`);
+                    assert.isTrue(Math.abs(b.y) + b.h / 2 <= L.panelH / 2 + 0.001, `${tag} y out`);
                 }
             }
         }
@@ -221,11 +201,6 @@ export function createConfirmModalResponsiveSuite(): TestSuite {
 
         const d = confirmSkinLayout(844, 390, 1, 'T', '內文'.repeat(200), ['知道了']);
         assert.isTrue(near(d.panelH, 273) && d.clipped && d.body.font === 18);
-    });
-
-    suite.test('(5483) 元件接線：ConfirmModal.ts 有呼叫 confirmButtonFloorCss', () => {
-        const src = readFileSync(COMPONENT_SRC, 'utf8');
-        assert.isTrue(src.includes('confirmButtonFloorCss('), 'ConfirmModal.ts 未呼叫 confirmButtonFloorCss');
     });
 
     return suite;

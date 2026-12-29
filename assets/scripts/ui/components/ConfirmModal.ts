@@ -6,7 +6,7 @@
  * - 同一個 key 的視窗已經開著時，直接回傳既有節點，不會疊兩層。
  * - 面板底用玉石瓷（MaterialPlate，同大廳彈窗）＋細金框；材質沒載到時退回不透明底色。
  * - 尺寸依視窗換算（confirmSkinLayout）：直屏寬約 90%、橫屏寬約 84%（封頂 560）；直屏內文 17 CSS px（放不下縮到 15）；
- *   直屏鈕高 ≥ 88 設計單位（confirmButtonFloorCss），橫屏鈕高 ≥44 CSS px；總高封頂 70%。
+ *   鈕高 ≥44 CSS px；總高封頂 70%。
  * - 轉向（canvas-resize）一律重排，不分 touch 與否（rebuildOnResize）。
  *
  * 純邏輯（寬度、字級、排版、防重複）在 ConfirmModalLogic.ts，這裡只管畫面。
@@ -19,7 +19,6 @@ import { currentScreenCssScale } from '../core/ReadableText';
 import {
     ConfirmOnce,
     CONFIRM_SKIN,
-    confirmButtonFloorCss,
     confirmModalNodeName,
     confirmPanelScale,
     confirmSkinLayout,
@@ -108,7 +107,6 @@ export function showConfirmModal(parent: Node, options: ConfirmModalOptions): No
     const L = confirmSkinLayout(
         screenW * css, screenH * css, count, options.title, options.body,
         options.buttons.map((b) => b.label),
-        confirmButtonFloorCss(screenW * css, screenH * css, css),
     );
     const surface = confirmSurface(CONFIRM_SKIN.material);
 
