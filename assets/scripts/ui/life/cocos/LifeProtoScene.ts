@@ -156,6 +156,7 @@ import { LifeMiniPlayer, type MiniPanelHost, type MiniStageActor } from './LifeM
 import { LifeDuo100Player } from './LifeDuo100Player';
 import { setMaterialScope } from '../../core/MaterialPlateLogic';
 import { mountUiButton, type UiButtonHandle } from '../../kit/UiButton';
+import { currentScreenCssScale } from '../../core/ReadableText';
 import type { UiButtonId, UiButtonView } from '../../kit/UiKitTypes';
 import { uiNode } from '../../kit/UiKitNodes';
 import { LifeChatter, pickPairLines, sceneLineText, unwrapPairFile, type ChatterLine, type LifeChatterHost } from '../../../core/life/LifeChatter';
@@ -2661,6 +2662,15 @@ export class LifeProtoScene extends Component {
         if (this.mailUnread === unread) return;
         this.mailUnread = unread;
         this.mailUi.update(this.mailView(unread));
+        this.readableButtonCaption(this.mailUi);
+    }
+
+    /** kit 按鈕字級偏小（平板約 12px）：放大到至少 18 CSS px；kit 每次 draw 會重設，所以 place／update 後都要重套 */
+    private readableButtonCaption(handle: UiButtonHandle): void {
+        const cap = handle.node.getChildByName('Caption')?.getComponent(Label);
+        if (!cap) return;
+        cap.fontSize = Math.ceil(18 / Math.max(0.01, currentScreenCssScale()));
+        cap.lineHeight = Math.ceil(cap.fontSize * 1.3);
     }
 
     private mailView(unread: boolean): UiButtonView {
@@ -2682,6 +2692,7 @@ export class LifeProtoScene extends Component {
             this.mailKey = key;
             // kit 的 place 以中心為原點，box 是左下角
             this.mailUi?.place(box.x + box.w / 2, box.y + box.h / 2, box.w, box.h);
+            if (this.mailUi) this.readableButtonCaption(this.mailUi);
         }
         const toggled = btn.active !== show;
         if (toggled) btn.active = show;
@@ -4930,6 +4941,18 @@ export class LifeProtoScene extends Component {
         fitLabel(title, S.title.w, S.title.h, 0);
         title.node.setPosition(S.title.x - S.panel.x - edge, S.title.y - S.panel.y - edge, 0); // newUiNode 錨點在左下角，要給左下角座標，不是中心
         title.string = this.tr('life.venue_hotspot.what_here', LIFE_VENUE_HOTSPOT_ZH['life.venue_hotspot.what_here']);
+        // 右上關閉鈕（卡的座標原點在左下；鈕的錨點在中心）；按了走同一個 close
+        const cardW = S.panel.w - edge * 2;
+        const cardH = S.panel.h - edge * 2;
+        const closeW = Math.round(96 * u);
+        const closeH = Math.round(44 * u);
+        const closeMargin = Math.round(10 * u);
+        const closeBtn = mountUiButton(card, { id: 'life.venue_spot.close', role: 'secondary', text: { key: 'ui.close', zhTW: '關閉' } }, (ev) => {
+            if (ev.type === 'press') close();
+        });
+        closeBtn.place(cardW - closeMargin - closeW / 2, cardH - closeMargin - closeH / 2, closeW, closeH);
+        // 項目字：kit 預設 14 css px 在平板上太小，放大到 18 css px（超出框仍由 SHRINK 收）
+        const capFont = Math.ceil(18 / Math.max(0.01, currentScreenCssScale()));
         // 項目放在可視窗裡：clip 只露出可視窗，content 的中心在可視窗中心，超過時拖曳上下捲
         const clip = newUiNode('Clip', card);
         placeBox(clip, S.view.x - S.panel.x - edge, S.view.y - S.panel.y - edge, S.view.w, S.view.h);
@@ -4954,6 +4977,8 @@ export class LifeProtoScene extends Component {
             });
             // kit 的位置以父節點中心為原點；content 中心＝可視窗中心
             btn.place(r.x + r.w / 2 - S.view.x - cx, r.y + r.h / 2 - S.view.y - cy, r.w, r.h);
+            const cap = btn.node.getChildByName('Caption')?.getComponent(Label);
+            if (cap) { cap.fontSize = capFont; cap.lineHeight = Math.ceil(capFont * 1.3); }
         };
         this.spotListRest.forEach((sp, i) => addSpotRow(i, this.t(sp.labelKey), () => this.openSpot(sp)));
         if (work) addSpotRow(this.spotListRest.length, work, () => this.onWorkTap());
