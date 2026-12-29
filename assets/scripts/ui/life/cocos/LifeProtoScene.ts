@@ -2390,6 +2390,7 @@ export class LifeProtoScene extends Component {
                 else { this.closeTalk(); this.enterScene(sceneId); }
             },
             find: this.actors.some((a) => a.id === lifeId) ? () => { this.visitLife(lifeId); } : undefined,
+            giftHidden: () => this.opts.visit?.phase === 'searching',
             openOther: (otherId) => {
                 if (otherId === realId) return;
                 close();
@@ -2928,6 +2929,7 @@ export class LifeProtoScene extends Component {
                 realIdOf: (id) => this.realIdOfActor(id),
                 showLeads: () => this.showSpots().map((s) => s.leadLifeId),
                 watchShow: this.opts.visit ? (id) => this.watchShow(id) : undefined,
+                giftHidden: () => this.opts.visit?.phase === 'searching',
                 openFile: (id) => this.openProfile(id),
                 chat: (id) => {
                     const who = this.actors.find((a) => a.id === id);
@@ -5282,6 +5284,7 @@ export class LifeProtoScene extends Component {
             cardX: () => this.venueCardLeftX(),
             onCard: (at) => this.onVenueCard(at),
             onOutside: (e) => this.switchFigure(e),
+            giftHidden: () => this.opts.visit?.phase === 'searching',
             say: (id, text) => { this.venueCard?.hideCard(); this.venueFigures?.say(id, text); },
             perform: (id, act) => { this.venueFigures?.playPair(id, act); },
             openStory: (id, line) => {

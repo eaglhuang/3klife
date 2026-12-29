@@ -42,6 +42,8 @@ export interface LifeRadialMenuDeps {
     say: (lifeId: string, text: string) => void;
     /** 點到選單以外：自己處理掉回 true（例如直接換人）；沒給或回 false 就只關選單 */
     onOutside?: (e: EventTouch) => boolean;
+    /** 首訪找人中為 true：不放送禮鈕、點不開送禮窗（非找人時不給或回 false，行為不變） */
+    giftHidden?: () => boolean;
 }
 
 /** 按鈕上的現成手繪圖示（城市地圖表情圖） */
@@ -78,7 +80,8 @@ export class LifeRadialMenuHost {
         scrim.on(Node.EventType.TOUCH_MOVE, stop);
         scrim.on(Node.EventType.TOUCH_END, (e: EventTouch) => { stop(e); this.onScrimEnd(e); });
         const layout = fixed ?? radialLayout(at);
-        for (const b of layout.buttons) if (b.id !== 'file' || this.o.onFile) this.addButton(root, b.id, b.x, b.y, layout.d);
+        const giftOff = this.o.giftHidden?.() === true;
+        for (const b of layout.buttons) if ((b.id !== 'file' || this.o.onFile) && !(b.id === 'gift' && giftOff)) this.addButton(root, b.id, b.x, b.y, layout.d);
         this.unsubLocale = services().i18n.onLocaleChanged(() => this.relabel());
     }
 
@@ -132,7 +135,7 @@ export class LifeRadialMenuHost {
     public pick(id: RadialAction): void {
         const lifeId = this.targetId;
         if (lifeId === null) return;
-        if (id === 'gift') { this.openGift(); return; }
+        if (id === 'gift') { if (this.o.giftHidden?.() !== true) this.openGift(); return; }
         this.close();
         if (id === 'spar' && this.o.onDuelSpar?.(lifeId)) return;
         if (id === 'chat') this.o.onChat(lifeId);

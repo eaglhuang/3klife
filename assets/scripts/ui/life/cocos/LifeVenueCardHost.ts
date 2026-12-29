@@ -72,6 +72,8 @@ export interface LifeVenueCardDeps {
     /** 開卡傳版面（人物鏡頭上移讓位），收卡傳 null */
     onCard: (layout: VenueCardLayout | null) => void;
     say: (id: string, text: string) => void;
+    /** 首訪找人中不放送禮（見 LifeRadialMenuDeps.giftHidden） */
+    giftHidden?: () => boolean;
     openFile?: (id: string) => void;
     /** 選單開著時點到選單以外（見 LifeRadialMenuDeps.onOutside） */
     onOutside?: (e: EventTouch) => boolean;
@@ -104,6 +106,7 @@ export class LifeVenueCardHost {
             onFile: o.openFile,
             say: o.say,
             onOutside: o.onOutside,
+            giftHidden: o.giftHidden,
         });
     }
 

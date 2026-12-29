@@ -65,6 +65,8 @@ export interface LifeProfileHost {
     /** 去那一處看他；不能去（沒接場景）就不給 */
     go?: (sceneId: string) => void;
     find?: () => void;
+    /** 首訪找人中為 true：不顯示送禮鈕（找人鈕佔滿整列）；非找人時不給或回 false */
+    giftHidden?: () => boolean;
     openOther: (realId: string) => void;
     onClose: () => void;
 }
@@ -253,10 +255,13 @@ export class LifeProfilePage extends LifePageBase {
         // 底部大按鈕：常用的「去找他」放右下
         const btnH = h * 0.075;
         const by = -h / 2 + gap;
-        const giftW = cw * 0.36;
-        this.pill('Gift', this.zh('life.file.gift'), left, by, giftW, btnH, false, () => this.openGift(d.realId), 'heart');
+        // 首訪找人中不放送禮：送禮鈕不畫，找人鈕佔滿整列；非找人時版面與原來相同
+        const giftOn = this.host.giftHidden?.() !== true;
+        const giftW = giftOn ? cw * 0.36 : 0;
+        const gapW = giftOn ? gap : 0;
+        if (giftOn) this.pill('Gift', this.zh('life.file.gift'), left, by, giftW, btnH, false, () => this.openGift(d.realId), 'heart');
         const find = this.host.find;
-        if (find) this.pill('Find', this.zh('life.file.find'), left + giftW + gap, by, cw - giftW - gap, btnH, true, () => { this.close(); find(); }, 'exclaim');
+        if (find) this.pill('Find', this.zh('life.file.find'), left + giftW + gapW, by, cw - giftW - gapW, btnH, true, () => { this.close(); find(); }, 'exclaim');
     }
 
     private doingOf(sceneId: string, realId: string): VenueDoing {

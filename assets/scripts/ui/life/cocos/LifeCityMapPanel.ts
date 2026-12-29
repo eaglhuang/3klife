@@ -116,6 +116,8 @@ export interface CityLayerHost {
     /** 有戲可看的人（生活 id）與點了泡泡之後；沒給就不放 */
     showLeads?: () => string[];
     watchShow?: (id: string) => void;
+    /** 首訪找人中為 true：圓形選單不放送禮（見 LifeRadialMenuDeps.giftHidden） */
+    giftHidden?: () => boolean;
 }
 
 const { ccclass } = _decorator;
@@ -570,6 +572,7 @@ export class LifeCityMapPanel extends Component {
             },
             realIdOf: (id) => layer.realIdOf(id),
             onChat: (id) => { if (!layer.chat(id)) this.market?.pokePerson(id); },
+            giftHidden: layer.giftHidden,
             onFile: layer.openFile ? (id) => layer.openFile?.(id) : undefined,
             perform: (id) => { this.market?.pokePerson(id); },
             onDuelSpar: qDuelEnabled(PREVIEW, typeof location === 'undefined' ? '' : location.search) ? (id) => this.startSpar(layer, id) : undefined,
