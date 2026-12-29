@@ -635,6 +635,7 @@
                   "right": 0
                 },
                 "height": 48,
+                "textKey": "ui.opening.showcase.btn",
                 "text": "前往宿命轉蛋",
                 "styleSlot": "oi.label.button",
                 "fontSize": 32

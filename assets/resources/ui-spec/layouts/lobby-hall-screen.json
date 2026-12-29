@@ -186,6 +186,7 @@
                         "name": "LobbyHallScreen_b_1",
                         "width": 20,
                         "height": 29,
+                        "textKey": "ui.resource.gold",
                         "text": "金",
                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_b_1"
                       },
@@ -218,6 +219,7 @@
                         "name": "LobbyHallScreen_silver_name",
                         "width": 40,
                         "height": 29,
+                        "textKey": "ui.resource.silver",
                         "text": "銀兩",
                         "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_b_1"
                       },
@@ -388,6 +390,7 @@
                       "left": 12,
                       "top": 2
                     },
+                    "textKey": "life.duel.name.guanyu",
                     "text": "關羽",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_32",
                     "width": 38,
@@ -462,6 +465,7 @@
                       "left": 12,
                       "top": 2
                     },
+                    "textKey": "life.street.name.liu_bei",
                     "text": "劉備",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_35",
                     "width": 38,
@@ -536,6 +540,7 @@
                       "left": 12,
                       "top": 2
                     },
+                    "textKey": "life.duel.name.zhangfei",
                     "text": "張飛",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_38",
                     "width": 38,
@@ -702,6 +707,7 @@
                       "left": 12,
                       "top": 2
                     },
+                    "textKey": "life.street.name.huang_zhong",
                     "text": "黃忠",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_46",
                     "width": 38,
@@ -863,6 +869,7 @@
                       "left": 0,
                       "top": 0
                     },
+                    "textKey": "ui.lobby.shop",
                     "text": "商城",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_66",
                     "width": 196,
@@ -885,6 +892,7 @@
                       "left": 0,
                       "top": 0
                     },
+                    "textKey": "lobby.city.cat.nurture",
                     "text": "培育",
                     "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_65",
                     "width": 196,
@@ -979,6 +987,7 @@
               {
                 "type": "label",
                 "name": "LobbyHallScreen_span_5",
+                "textKey": "lobby.season.hud.advance",
                 "text": "推進一季",
                 "styleSlot": "auto.lobby-hall-screen.lobbyhallscreen_span_5",
                 "width": 200,

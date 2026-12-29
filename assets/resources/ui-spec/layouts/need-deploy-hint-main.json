@@ -13,6 +13,7 @@
       {
         "type": "label",
         "name": "NeedDeployText",
+        "textKey": "ui.battle.end_turn.need_deploy",
         "text": "尚未部署部隊，請先部署再結束回合",
         "width": 300,
         "height": 40,

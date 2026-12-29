@@ -55,6 +55,7 @@
               "vCenter": 0
             },
             "height": 64,
+            "textKey": "ui.lobby.general_list",
             "text": "武將列表",
             "styleSlot": "general.header.title",
             "width": 600,
@@ -168,6 +169,7 @@
                     "name": "ColName",
                     "width": 135,
                     "height": 122,
+                    "textKey": "ui.general.ux.id_name",
                     "text": "姓名",
                     "styleSlot": "general.label.headerCenter",
                     "fontSize": 36
@@ -222,6 +224,7 @@
                     "name": "ColAge",
                     "width": 135,
                     "height": 122,
+                    "textKey": "ui.general.age",
                     "text": "年齡",
                     "styleSlot": "general.label.headerCenter",
                     "fontSize": 36

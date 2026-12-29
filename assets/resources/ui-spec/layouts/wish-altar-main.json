@@ -39,6 +39,7 @@
             "id": "waTitle",
             "width": 944,
             "height": 48,
+            "textKey": "UI_HALL_WISH_ALTAR",
             "text": "許願祭壇",
             "styleSlot": "wa.label.title"
           },
@@ -83,6 +84,7 @@
                 "id": "waSlotLabel0",
                 "width": 900,
                 "height": 40,
+                "textKey": "ui.hall.slot.empty",
                 "text": "空位",
                 "styleSlot": "wa.label.line",
                 "widget": {
@@ -106,6 +108,7 @@
                 "id": "waSlotLabel1",
                 "width": 900,
                 "height": 40,
+                "textKey": "ui.hall.slot.empty",
                 "text": "空位",
                 "styleSlot": "wa.label.line",
                 "widget": {
@@ -129,6 +132,7 @@
                 "id": "waSlotLabel2",
                 "width": 900,
                 "height": 40,
+                "textKey": "ui.hall.slot.empty",
                 "text": "空位",
                 "styleSlot": "wa.label.line",
                 "widget": {
@@ -152,6 +156,7 @@
                 "id": "waSlotLabel3",
                 "width": 900,
                 "height": 40,
+                "textKey": "ui.hall.slot.empty",
                 "text": "空位",
                 "styleSlot": "wa.label.line",
                 "widget": {
@@ -175,6 +180,7 @@
                 "id": "waSlotLabel4",
                 "width": 900,
                 "height": 40,
+                "textKey": "ui.hall.slot.empty",
                 "text": "空位",
                 "styleSlot": "wa.label.line",
                 "widget": {
@@ -282,6 +288,7 @@
                     "id": "btnWishLabel",
                     "width": 280,
                     "height": 40,
+                    "textKey": "ui.portrait.hud.wish",
                     "text": "許願",
                     "styleSlot": "wa.label.body"
                   }

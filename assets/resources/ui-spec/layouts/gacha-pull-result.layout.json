@@ -107,6 +107,7 @@
                         },
                         "width": 1788,
                         "height": 44,
+                        "textKey": "fun.os.prefix",
                         "text": "（心想）",
                         "styleSlot": "auto.gacha-pull-result.gachapullresult_hero_os",
                         "fontSize": 22
@@ -272,6 +273,7 @@
                             },
                             "width": 210,
                             "height": 34,
+                            "textKey": "life.street.name.zhao_yun",
                             "text": "趙雲",
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_0_name"
                           },
@@ -309,6 +311,7 @@
                             },
                             "width": 60,
                             "height": 28,
+                            "textKey": "ui.season_digest.unread",
                             "text": "新",
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
                             "fontSize": 18
@@ -418,6 +421,7 @@
                             },
                             "width": 210,
                             "height": 34,
+                            "textKey": "life.duel.name.zhangfei",
                             "text": "張飛",
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_1_name"
                           },
@@ -455,6 +459,7 @@
                             },
                             "width": 60,
                             "height": 28,
+                            "textKey": "ui.season_digest.unread",
                             "text": "新",
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
                             "fontSize": 18
@@ -564,6 +569,7 @@
                             },
                             "width": 210,
                             "height": 34,
+                            "textKey": "life.duel.name.guanyu",
                             "text": "關羽",
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_2_name"
                           },
@@ -601,6 +607,7 @@
                             },
                             "width": 60,
                             "height": 28,
+                            "textKey": "ui.season_digest.unread",
                             "text": "新",
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
                             "fontSize": 18
@@ -748,6 +755,7 @@
                             },
                             "width": 60,
                             "height": 28,
+                            "textKey": "ui.season_digest.unread",
                             "text": "新",
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
                             "fontSize": 18
@@ -857,6 +865,7 @@
                             },
                             "width": 210,
                             "height": 34,
+                            "textKey": "life.find.name.lubu",
                             "text": "呂布",
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_4_name"
                           },
@@ -894,6 +903,7 @@
                             },
                             "width": 60,
                             "height": 28,
+                            "textKey": "ui.season_digest.unread",
                             "text": "新",
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
                             "fontSize": 18
@@ -1003,6 +1013,7 @@
                             },
                             "width": 210,
                             "height": 34,
+                            "textKey": "life.find.name.sunce",
                             "text": "孫策",
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_5_name"
                           },
@@ -1040,6 +1051,7 @@
                             },
                             "width": 60,
                             "height": 28,
+                            "textKey": "ui.season_digest.unread",
                             "text": "新",
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
                             "fontSize": 18
@@ -1149,6 +1161,7 @@
                             },
                             "width": 210,
                             "height": 34,
+                            "textKey": "life.find.name.zhouyu",
                             "text": "周瑜",
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_6_name"
                           },
@@ -1186,6 +1199,7 @@
                             },
                             "width": 60,
                             "height": 28,
+                            "textKey": "ui.season_digest.unread",
                             "text": "新",
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
                             "fontSize": 18
@@ -1295,6 +1309,7 @@
                             },
                             "width": 210,
                             "height": 34,
+                            "textKey": "life.street.name.cao_cao",
                             "text": "曹操",
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_7_name"
                           },
@@ -1332,6 +1347,7 @@
                             },
                             "width": 60,
                             "height": 28,
+                            "textKey": "ui.season_digest.unread",
                             "text": "新",
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
                             "fontSize": 18
@@ -1479,6 +1495,7 @@
                             },
                             "width": 60,
                             "height": 28,
+                            "textKey": "ui.season_digest.unread",
                             "text": "新",
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
                             "fontSize": 18
@@ -1588,6 +1605,7 @@
                             },
                             "width": 210,
                             "height": 34,
+                            "textKey": "life.find.name.pangtong",
                             "text": "龐統",
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_9_name"
                           },
@@ -1625,6 +1643,7 @@
                             },
                             "width": 60,
                             "height": 28,
+                            "textKey": "ui.season_digest.unread",
                             "text": "新",
                             "styleSlot": "auto.gacha-pull-result.gachapullresult_card_badge_text",
                             "fontSize": 18
@@ -1807,6 +1826,7 @@
                 },
                 "width": 400,
                 "height": 48,
+                "textKey": "ui.gacha.result.tap_hint",
                 "text": "點「新」武將的頭像，聽他說話",
                 "styleSlot": "auto.gacha-pull-result.gachapullresult_tap_hint"
               },
@@ -1842,6 +1862,7 @@
                     },
                     "width": 136,
                     "height": 40,
+                    "textKey": "ui.gacha.result.view_star_up",
                     "text": "看升星",
                     "styleSlot": "auto.gacha-pull-result.gachapullresult_view_star_up"
                   }

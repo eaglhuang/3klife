@@ -41,6 +41,7 @@
               "right": 32
             },
             "height": 68,
+            "textKey": "ui.child.growth.title",
             "text": "孩子的成長小事",
             "styleSlot": "cg.label.title"
           },
@@ -376,6 +377,7 @@
                   "right": 12
                 },
                 "height": 60,
+                "textKey": "ui.child.growth.close",
                 "text": "稍後再說",
                 "styleSlot": "cg.label.button"
               }

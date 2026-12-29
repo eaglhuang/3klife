@@ -110,6 +110,7 @@
                     "id": "btnYcSkipLabel",
                     "width": 200,
                     "height": 40,
+                    "textKey": "ui.ceremony.skip",
                     "text": "跳過典禮",
                     "styleSlot": "yc.label.button"
                   }
@@ -133,6 +134,7 @@
                     "id": "btnYcCloseLabel",
                     "width": 200,
                     "height": 40,
+                    "textKey": "ui.ceremony.close",
                     "text": "收下賞賜",
                     "styleSlot": "yc.label.button"
                   }

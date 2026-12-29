@@ -40,6 +40,7 @@
             },
             "width": 240,
             "height": 40,
+            "textKey": "ui.general.ux.id_title",
             "text": "官職",
             "styleSlot": "officer.hud.label.title",
             "fontSize": 28
@@ -54,6 +55,7 @@
             },
             "width": 440,
             "height": 48,
+            "textKey": "ui.officer.tier_1.title",
             "text": "鄉里義士",
             "styleSlot": "officer.hud.label.rank",
             "fontSize": 36
@@ -94,6 +96,7 @@
                   "right": 0
                 },
                 "height": 40,
+                "textKey": "lobby.officer.page.title",
                 "text": "官職詳情",
                 "styleSlot": "officer.hud.label.button",
                 "fontSize": 32

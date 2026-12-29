@@ -81,6 +81,7 @@
                         "name": "TitleScreen_span_4",
                         "width": 57,
                         "height": 57,
+                        "textKey": "season_show.stamp.rumor",
                         "text": "傳",
                         "styleSlot": "auto.title-screen.titlescreen_span_4"
                       }

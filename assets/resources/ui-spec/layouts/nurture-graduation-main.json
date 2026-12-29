@@ -206,6 +206,7 @@
                       "right": 8
                     },
                     "height": 28,
+                    "textKey": "combo.prev",
                     "text": "上一頁",
                     "styleSlot": "nurture.graduation.label.button"
                   }
@@ -245,6 +246,7 @@
                       "right": 8
                     },
                     "height": 28,
+                    "textKey": "combo.next",
                     "text": "下一頁",
                     "styleSlot": "nurture.graduation.label.button"
                   }

@@ -39,6 +39,7 @@
             "id": "reportTitle",
             "width": 944,
             "height": 48,
+            "textKey": "UI_DAILY_REPORT_NEWS_HEADER",
             "text": "三國日報",
             "styleSlot": "dr.label.title"
           },
@@ -48,6 +49,7 @@
             "id": "newsHeader",
             "width": 944,
             "height": 40,
+            "textKey": "UI_DAILY_REPORT_NEWS_HEADER",
             "text": "三國日報",
             "styleSlot": "dr.label.body"
           },
@@ -159,6 +161,7 @@
             "id": "morningHeader",
             "width": 944,
             "height": 40,
+            "textKey": "UI_DAILY_REPORT_MORNING_TITLE",
             "text": "晨報",
             "styleSlot": "dr.label.body"
           },
@@ -210,6 +213,7 @@
                     "id": "btnOpenJournalHubLabel",
                     "width": 280,
                     "height": 40,
+                    "textKey": "UI_DAILY_REPORT_OPEN_HUB",
                     "text": "晨報派遣板 ▶",
                     "styleSlot": "dr.label.body"
                   }
@@ -233,6 +237,7 @@
                     "id": "btnRevengeLabel",
                     "width": 280,
                     "height": 40,
+                    "textKey": "UI_DAILY_REPORT_REVENGE",
                     "text": "復仇取回 ▶",
                     "styleSlot": "dr.label.body"
                   }

@@ -49,6 +49,7 @@
                 "name": "RailTitle",
                 "width": "100%",
                 "height": 34,
+                "textKey": "UI_TALLY_CODEX",
                 "text": "虎符圖鑑",
                 "styleSlot": "etc.label.rail.title"
               },
@@ -636,6 +637,7 @@
             "widget": { "top": 8, "left": 24 },
             "width": 320,
             "height": 30,
+            "textKey": "UI_TALLY_CODEX",
             "text": "虎符圖鑑",
             "styleSlot": "widget.header.plaque.title"
           },

@@ -40,6 +40,7 @@
               "right": 56
             },
             "height": 30,
+            "textKey": "lobby.deck.select.title",
             "text": "手動已選 0/4",
             "styleSlot": "deck.select.label.title"
           },
@@ -65,6 +66,7 @@
                   "right": 0
                 },
                 "height": 20,
+                "textKey": "lobby.deck.select.close",
                 "text": "關閉",
                 "styleSlot": "deck.select.label.card"
               }

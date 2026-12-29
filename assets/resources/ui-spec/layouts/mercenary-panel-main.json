@@ -41,6 +41,7 @@
               "left": 32
             },
             "height": 40,
+            "textKey": "oath.panelTitle",
             "text": "傭兵・結義",
             "styleSlot": "mp.label.title",
             "width": 700
@@ -94,6 +95,7 @@
                   "right": 0
                 },
                 "height": 40,
+                "textKey": "oathHall.title",
                 "text": "結義堂",
                 "styleSlot": "mp.label.button"
               }
@@ -172,6 +174,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "oath.select",
                     "text": "選取",
                     "styleSlot": "mp.label.button"
                   }
@@ -239,6 +242,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "oath.select",
                     "text": "選取",
                     "styleSlot": "mp.label.button"
                   }
@@ -306,6 +310,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "oath.select",
                     "text": "選取",
                     "styleSlot": "mp.label.button"
                   }
@@ -373,6 +378,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "oath.select",
                     "text": "選取",
                     "styleSlot": "mp.label.button"
                   }
@@ -440,6 +446,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "oath.select",
                     "text": "選取",
                     "styleSlot": "mp.label.button"
                   }
@@ -507,6 +514,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "oath.select",
                     "text": "選取",
                     "styleSlot": "mp.label.button"
                   }
@@ -678,6 +686,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "oath.bondButtonIdle",
                     "text": "結義",
                     "styleSlot": "mp.label.button"
                   }

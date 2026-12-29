@@ -177,6 +177,7 @@
                     "id": "btnProposeLabel",
                     "width": 200,
                     "height": 40,
+                    "textKey": "ui.bonding.proposal.propose",
                     "text": "提親",
                     "styleSlot": "bp.label.button"
                   }
@@ -200,6 +201,7 @@
                     "id": "btnCloseLabel",
                     "width": 200,
                     "height": 40,
+                    "textKey": "ui.bonding.proposal.close",
                     "text": "關閉",
                     "styleSlot": "bp.label.button"
                   }

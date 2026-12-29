@@ -308,6 +308,7 @@
                   "right": 0
                 },
                 "height": 90,
+                "textKey": "destiny.shop.exchange",
                 "text": "兌換",
                 "styleSlot": "dshop.p.label.button"
               }
@@ -349,6 +350,7 @@
             },
             "width": 190,
             "height": 60,
+            "textKey": "sortie.next",
             "text": "下一位",
             "styleSlot": "dshop.p.label.meta"
           }

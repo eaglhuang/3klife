@@ -55,6 +55,7 @@
             "id": "yearReportIntro",
             "widget": { "top": 110, "left": 48, "right": 48 },
             "height": 60,
+            "textKey": "ui.year_report.intro",
             "text": "一年將盡，回首今年……",
             "styleSlot": "yr.label.body"
           },

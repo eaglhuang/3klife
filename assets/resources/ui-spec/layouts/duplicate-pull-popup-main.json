@@ -667,6 +667,7 @@
                       "left": 0,
                       "right": 0
                     },
+                    "textKey": "sortie.match.recommend",
                     "text": "推薦",
                     "styleSlot": "dup.label.recommend"
                   }

@@ -92,6 +92,7 @@
                 },
                 "height": 56,
                 "fontSize": 28,
+                "textKey": "ui.onboarding.next",
                 "text": "下一步",
                 "styleSlot": "tutorial.label.button"
               }

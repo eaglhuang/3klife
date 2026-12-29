@@ -156,6 +156,7 @@
                     "id": "btnJealousyCloseLabel",
                     "width": 200,
                     "height": 40,
+                    "textKey": "ui.jealousy.popup.close",
                     "text": "關閉",
                     "styleSlot": "jp.label.button"
                   }

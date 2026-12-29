@@ -40,6 +40,7 @@
               "right": 24
             },
             "height": 40,
+            "textKey": "ui.hub.nurture.shrine",
             "text": "祠堂",
             "styleSlot": "clan.shrine.label.title"
           },
@@ -142,6 +143,7 @@
                   "right": 8
                 },
                 "height": 28,
+                "textKey": "ui.child.talk.next",
                 "text": "換一位",
                 "styleSlot": "clan.shrine.label.button"
               }
@@ -183,6 +185,7 @@
                   "right": 8
                 },
                 "height": 28,
+                "textKey": "ui.child.talk_btn",
                 "text": "親子談話",
                 "styleSlot": "clan.shrine.label.button"
               }
@@ -223,6 +226,7 @@
                   "right": 8
                 },
                 "height": 28,
+                "textKey": "ui.bloodline.infant_pat_btn",
                 "text": "摸摸頭",
                 "styleSlot": "clan.shrine.label.button"
               }

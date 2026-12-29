@@ -40,6 +40,7 @@
               "right": 12
             },
             "height": 26,
+            "textKey": "ui.general.ux.id_title",
             "text": "官職",
             "styleSlot": "officer.hud.label.title"
           },
@@ -53,6 +54,7 @@
               "right": 12
             },
             "height": 36,
+            "textKey": "ui.officer.tier_1.title",
             "text": "鄉里義士",
             "styleSlot": "officer.hud.label.rank"
           },
@@ -91,6 +93,7 @@
                   "right": 0
                 },
                 "height": 24,
+                "textKey": "lobby.officer.page.title",
                 "text": "官職詳情",
                 "styleSlot": "officer.hud.label.button"
               }

@@ -323,6 +323,7 @@
                           "right": 16
                         },
                         "height": 40,
+                        "textKey": "prisonChoose.badge",
                         "text": "選這個",
                         "styleSlot": "pow2.label.badge",
                         "width": 150
@@ -388,6 +389,7 @@
                           "right": 16
                         },
                         "height": 40,
+                        "textKey": "prisonChoose.badge",
                         "text": "選這個",
                         "styleSlot": "pow2.label.badge",
                         "width": 150
@@ -453,6 +455,7 @@
                           "right": 16
                         },
                         "height": 40,
+                        "textKey": "prisonChoose.badge",
                         "text": "選這個",
                         "styleSlot": "pow2.label.badge",
                         "width": 150
@@ -518,6 +521,7 @@
                           "right": 16
                         },
                         "height": 40,
+                        "textKey": "prisonChoose.badge",
                         "text": "選這個",
                         "styleSlot": "pow2.label.badge",
                         "width": 150

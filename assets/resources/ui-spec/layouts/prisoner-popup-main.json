@@ -89,6 +89,7 @@
                   "right": 0
                 },
                 "height": 40,
+                "textKey": "ui.officer.promotion.hall_later",
                 "text": "稍後",
                 "styleSlot": "pow.label.button"
               }
@@ -230,6 +231,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "sortie.next",
                     "text": "下一位",
                     "styleSlot": "pow.label.button"
                   }
@@ -258,6 +260,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "prisonChoose.opt.recruit",
                     "text": "勸降",
                     "styleSlot": "pow.label.button"
                   }
@@ -366,6 +369,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "prisonerDisposal.opt.release",
                     "text": "放走",
                     "styleSlot": "pow.label.button"
                   }

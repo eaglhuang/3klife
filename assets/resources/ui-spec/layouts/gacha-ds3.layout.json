@@ -625,6 +625,7 @@
                         "name": "GachaDs3_div_31",
                         "width": 54,
                         "height": 36,
+                        "textKey": "UI_SHOP_TAB_GOLD",
                         "text": "黃金",
                         "styleSlot": "auto.gacha-ds3.gachads3_div_31"
                       },

@@ -129,6 +129,7 @@
                 },
                 "width": 150,
                 "height": 42,
+                "textKey": "battle.grain",
                 "text": "糧草",
                 "styleSlot": "domestic.label.stockName",
                 "fontSize": 32
@@ -190,6 +191,7 @@
                 },
                 "width": 150,
                 "height": 42,
+                "textKey": "UI_SHOP_TAB_GOLD",
                 "text": "黃金",
                 "styleSlot": "domestic.label.stockName",
                 "fontSize": 32
@@ -251,6 +253,7 @@
                 },
                 "width": 150,
                 "height": 42,
+                "textKey": "mission.proj.res.fame",
                 "text": "名聲",
                 "styleSlot": "domestic.label.stockName",
                 "fontSize": 32
@@ -312,6 +315,7 @@
                 },
                 "width": 150,
                 "height": 42,
+                "textKey": "ui.domestic.res.cityTroops",
                 "text": "兵源",
                 "styleSlot": "domestic.label.stockName",
                 "fontSize": 32
@@ -358,6 +362,7 @@
             },
             "width": 300,
             "height": 52,
+            "textKey": "ui.domestic.auto.title",
             "text": "自動治理",
             "styleSlot": "domestic.label.autoTitle",
             "fontSize": 38
@@ -696,6 +701,7 @@
                     },
                     "width": 460,
                     "height": 70,
+                    "textKey": "ui.domestic.task.farming",
                     "text": "農耕",
                     "styleSlot": "domestic.label.tileTitleCenter",
                     "fontSize": 54
@@ -844,6 +850,7 @@
                     },
                     "width": 96,
                     "height": 44,
+                    "textKey": "ui.domestic.tile.suggested",
                     "text": "建議",
                     "styleSlot": "domestic.label.rib",
                     "fontSize": 34
@@ -942,6 +949,7 @@
                     },
                     "width": 460,
                     "height": 70,
+                    "textKey": "ui.domestic.task.commerce",
                     "text": "商業",
                     "styleSlot": "domestic.label.tileTitleCenter",
                     "fontSize": 54
@@ -1090,6 +1098,7 @@
                     },
                     "width": 96,
                     "height": 44,
+                    "textKey": "ui.domestic.tile.suggested",
                     "text": "建議",
                     "styleSlot": "domestic.label.rib",
                     "fontSize": 34
@@ -1188,6 +1197,7 @@
                     },
                     "width": 460,
                     "height": 70,
+                    "textKey": "ui.domestic.task.diplomacy",
                     "text": "外交",
                     "styleSlot": "domestic.label.tileTitleCenter",
                     "fontSize": 54
@@ -1336,6 +1346,7 @@
                     },
                     "width": 96,
                     "height": 44,
+                    "textKey": "ui.domestic.tile.suggested",
                     "text": "建議",
                     "styleSlot": "domestic.label.rib",
                     "fontSize": 34
@@ -1434,6 +1445,7 @@
                     },
                     "width": 460,
                     "height": 70,
+                    "textKey": "ui.domestic.task.arms",
                     "text": "軍備",
                     "styleSlot": "domestic.label.tileTitleCenter",
                     "fontSize": 54
@@ -1582,6 +1594,7 @@
                     },
                     "width": 96,
                     "height": 44,
+                    "textKey": "ui.domestic.tile.suggested",
                     "text": "建議",
                     "styleSlot": "domestic.label.rib",
                     "fontSize": 34
@@ -1680,6 +1693,7 @@
                     },
                     "width": 460,
                     "height": 70,
+                    "textKey": "ui.domestic.task.scouting",
                     "text": "偵查",
                     "styleSlot": "domestic.label.tileTitleCenter",
                     "fontSize": 54
@@ -1828,6 +1842,7 @@
                     },
                     "width": 96,
                     "height": 44,
+                    "textKey": "ui.domestic.tile.suggested",
                     "text": "建議",
                     "styleSlot": "domestic.label.rib",
                     "fontSize": 34
@@ -1926,6 +1941,7 @@
                     },
                     "width": 460,
                     "height": 70,
+                    "textKey": "ui.domestic.magistrate.title",
                     "text": "郡城縣令",
                     "styleSlot": "domestic.label.tileTitleCenter",
                     "fontSize": 54
@@ -1986,6 +2002,7 @@
                     },
                     "width": 96,
                     "height": 44,
+                    "textKey": "ui.domestic.tile.suggested",
                     "text": "建議",
                     "styleSlot": "domestic.label.rib",
                     "fontSize": 34

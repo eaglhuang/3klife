@@ -78,6 +78,7 @@
                 "width": 180,
                 "height": 56,
                 "styleSlot": "season-report.text.title",
+                "textKey": "ui.season_report.title",
                 "text": "季度戰報"
               },
               {

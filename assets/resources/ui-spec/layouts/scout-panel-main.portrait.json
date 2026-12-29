@@ -52,6 +52,7 @@
               "right": 48
             },
             "height": 64,
+            "textKey": "scout.title",
             "text": "戰前偵查",
             "styleSlot": "scout.label.title",
             "fontSize": 52,
@@ -79,6 +80,7 @@
                   "right": 24
                 },
                 "height": 52,
+                "textKey": "scout.enemyHeading",
                 "text": "敵首情報",
                 "styleSlot": "scout.label.heading",
                 "fontSize": 42,
@@ -123,6 +125,7 @@
                   "right": 24
                 },
                 "height": 52,
+                "textKey": "scout.mechanicHeading",
                 "text": "核心機制",
                 "styleSlot": "scout.label.heading",
                 "fontSize": 42,
@@ -167,6 +170,7 @@
                   "right": 24
                 },
                 "height": 52,
+                "textKey": "scout.riskHeading",
                 "text": "風險標籤",
                 "styleSlot": "scout.label.heading",
                 "fontSize": 42,
@@ -211,6 +215,7 @@
                   "right": 24
                 },
                 "height": 52,
+                "textKey": "scout.loadoutHeading",
                 "text": "推薦檢核",
                 "styleSlot": "scout.label.heading",
                 "fontSize": 42,
@@ -300,6 +305,7 @@
                   "right": 0
                 },
                 "height": 54,
+                "textKey": "scout.cancel",
                 "text": "暫不出征",
                 "styleSlot": "scout.label.button",
                 "fontSize": 42,
@@ -329,6 +335,7 @@
                   "right": 0
                 },
                 "height": 104,
+                "textKey": "scout.quick",
                 "text": "極速決戰",
                 "styleSlot": "scout.label.button",
                 "fontSize": 42,
@@ -358,6 +365,7 @@
                   "right": 0
                 },
                 "height": 54,
+                "textKey": "scout.sortie",
                 "text": "出征",
                 "styleSlot": "scout.label.button",
                 "fontSize": 42,
@@ -432,6 +440,7 @@
                   "right": 0
                 },
                 "height": 54,
+                "textKey": "scout.autofillBtn",
                 "text": "幫我換上",
                 "styleSlot": "scout.label.button",
                 "fontSize": 42,

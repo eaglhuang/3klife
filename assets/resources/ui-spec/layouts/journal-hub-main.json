@@ -39,6 +39,7 @@
             "id": "morningTitle",
             "width": 944,
             "height": 48,
+            "textKey": "UI_DAILY_REPORT_MORNING_TITLE",
             "text": "晨報",
             "styleSlot": "jh.label.title"
           },

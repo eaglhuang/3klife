@@ -155,6 +155,7 @@
                   "right": 8
                 },
                 "height": 28,
+                "textKey": "ui.hub.nurture.coming",
                 "text": "敬請期待",
                 "styleSlot": "opening.offer.label.button"
               }

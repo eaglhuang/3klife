@@ -78,6 +78,7 @@
                 "width": 680,
                 "height": 56,
                 "styleSlot": "leaderboard.text.title",
+                "textKey": "lobby.leaderboard.title",
                 "text": "戰績排行榜"
               },
               {
@@ -131,6 +132,7 @@
                     "width": "100%",
                     "height": "100%",
                     "styleSlot": "leaderboard.text.primary",
+                    "textKey": "lobby.leaderboard.metric.damage",
                     "text": "傷害總量"
                   }
                 ]
@@ -150,6 +152,7 @@
                     "width": "100%",
                     "height": "100%",
                     "styleSlot": "leaderboard.text.primary",
+                    "textKey": "lobby.leaderboard.metric.kills",
                     "text": "擊殺數"
                   }
                 ]
@@ -169,6 +172,7 @@
                     "width": "100%",
                     "height": "100%",
                     "styleSlot": "leaderboard.text.primary",
+                    "textKey": "lobby.leaderboard.metric.guardian",
                     "text": "守護力"
                   }
                 ]
@@ -202,6 +206,7 @@
                     "width": "100%",
                     "height": 56,
                     "styleSlot": "leaderboard.text.secondary",
+                    "textKey": "lobby.leaderboard.empty",
                     "text": "尚無戰績"
                   },
                   {

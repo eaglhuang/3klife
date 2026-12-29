@@ -89,6 +89,7 @@
                   "right": 0
                 },
                 "height": 40,
+                "textKey": "ui.officer.promotion.hall_later",
                 "text": "稍後",
                 "styleSlot": "dr.label.button"
               }
@@ -180,6 +181,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "sortie.next",
                     "text": "下一位",
                     "styleSlot": "dr.label.button"
                   }

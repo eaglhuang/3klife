@@ -40,6 +40,7 @@
               "right": 20
             },
             "height": 34,
+            "textKey": "ui.officer.rank.title",
             "text": "官職進度",
             "styleSlot": "rank.label.title"
           },

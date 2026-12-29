@@ -117,6 +117,7 @@
                   "right": 0
                 },
                 "height": 24,
+                "textKey": "ui.hall.board.btn.detail",
                 "text": "詳情",
                 "styleSlot": "codex.label.button"
               }
@@ -144,6 +145,7 @@
                   "right": 0
                 },
                 "height": 24,
+                "textKey": "ui.hall.board.btn.detail",
                 "text": "詳情",
                 "styleSlot": "codex.label.button"
               }
@@ -171,6 +173,7 @@
                   "right": 0
                 },
                 "height": 24,
+                "textKey": "ui.hall.board.btn.detail",
                 "text": "詳情",
                 "styleSlot": "codex.label.button"
               }
@@ -198,6 +201,7 @@
                   "right": 0
                 },
                 "height": 24,
+                "textKey": "ui.hall.board.btn.detail",
                 "text": "詳情",
                 "styleSlot": "codex.label.button"
               }
@@ -225,6 +229,7 @@
                   "right": 0
                 },
                 "height": 24,
+                "textKey": "ui.hall.board.btn.detail",
                 "text": "詳情",
                 "styleSlot": "codex.label.button"
               }
@@ -252,6 +257,7 @@
                   "right": 0
                 },
                 "height": 24,
+                "textKey": "ui.hall.board.btn.detail",
                 "text": "詳情",
                 "styleSlot": "codex.label.button"
               }

@@ -106,6 +106,7 @@
                       "right": 0
                     },
                     "height": 32,
+                    "textKey": "ui.academy.ux.deck_filter_all",
                     "text": "全部",
                     "styleSlot": "mp.label.button"
                   }
@@ -133,6 +134,7 @@
                       "right": 0
                     },
                     "height": 32,
+                    "textKey": "ui.bag.tab.consumable",
                     "text": "消耗品",
                     "styleSlot": "mp.label.button"
                   }
@@ -160,6 +162,7 @@
                       "right": 0
                     },
                     "height": 32,
+                    "textKey": "ui.bag.tab.material",
                     "text": "材料",
                     "styleSlot": "mp.label.button"
                   }
@@ -214,6 +217,7 @@
                       "right": 0
                     },
                     "height": 32,
+                    "textKey": "ui.bag.tab.currency",
                     "text": "貨幣",
                     "styleSlot": "mp.label.button"
                   }
@@ -241,6 +245,7 @@
                       "right": 0
                     },
                     "height": 32,
+                    "textKey": "ui.bag.tab.treasure",
                     "text": "寶物",
                     "styleSlot": "mp.label.button"
                   }
@@ -621,6 +626,7 @@
                   "right": 0
                 },
                 "height": 40,
+                "textKey": "combo.prev",
                 "text": "上一頁",
                 "styleSlot": "mp.label.button"
               }
@@ -661,6 +667,7 @@
                   "right": 0
                 },
                 "height": 40,
+                "textKey": "combo.next",
                 "text": "下一頁",
                 "styleSlot": "mp.label.button"
               }
@@ -739,6 +746,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "ui.bag.use",
                     "text": "使用",
                     "styleSlot": "mp.label.button"
                   }
@@ -766,6 +774,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "UI_OK",
                     "text": "確定",
                     "styleSlot": "mp.label.button"
                   }
@@ -793,6 +802,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "ui.cancel",
                     "text": "取消",
                     "styleSlot": "mp.label.button"
                   }

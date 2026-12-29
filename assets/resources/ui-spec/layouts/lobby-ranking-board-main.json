@@ -39,6 +39,7 @@
             "id": "lrbTitle",
             "width": 944,
             "height": 48,
+            "textKey": "ui.lobbyranking.title",
             "text": "天下風雲榜・即時風向",
             "styleSlot": "lrb.label.title"
           },
@@ -66,6 +67,7 @@
             "id": "lrbNotice",
             "width": 944,
             "height": 40,
+            "textKey": "ui.lobbyranking.notice",
             "text": "平時只顯示各榜前三名與你的最佳名次，完整名次留待年終揭曉。",
             "styleSlot": "lrb.label.line"
           },
@@ -140,6 +142,7 @@
                     "id": "btnPrevBoardLabel",
                     "width": 280,
                     "height": 40,
+                    "textKey": "ui.lobbyranking.prev",
                     "text": "上一榜",
                     "styleSlot": "lrb.label.body"
                   }
@@ -159,6 +162,7 @@
                     "id": "btnNextBoardLabel",
                     "width": 280,
                     "height": 40,
+                    "textKey": "ui.lobbyranking.next",
                     "text": "下一榜",
                     "styleSlot": "lrb.label.body"
                   }
@@ -178,6 +182,7 @@
                     "id": "btnCloseLabel",
                     "width": 280,
                     "height": 40,
+                    "textKey": "lobby.deck.select.close",
                     "text": "關閉",
                     "styleSlot": "lrb.label.body"
                   }

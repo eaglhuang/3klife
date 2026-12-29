@@ -194,6 +194,7 @@
                 "name": "CharacterDs3Main_span_3",
                 "width": 32,
                 "height": 46,
+                "textKey": "season_show.stamp.rumor",
                 "text": "傳",
                 "styleSlot": "auto.character-ds3-main.characterds3main_span_3"
               },
@@ -292,6 +293,7 @@
                         "name": "CharacterDs3Main_span_7",
                         "width": 32,
                         "height": 32,
+                        "textKey": "battle.unit.general_tag",
                         "text": "將",
                         "styleSlot": "auto.character-ds3-main.characterds3main_span_7"
                       },
@@ -386,6 +388,7 @@
                         "name": "CharacterDs3Main_span_11",
                         "width": 32,
                         "height": 32,
+                        "textKey": "battle.glyph.hp",
                         "text": "命",
                         "styleSlot": "auto.character-ds3-main.characterds3main_span_11"
                       },
@@ -634,6 +637,7 @@
                 "name": "CharacterDs3Main_span_6",
                 "width": 25,
                 "height": 16,
+                "textKey": "ui.back",
                 "text": "返回",
                 "styleSlot": "auto.character-ds3-main.characterds3main_span_6"
               }

@@ -77,6 +77,7 @@
                   "right": 0
                 },
                 "height": 110,
+                "textKey": "ui.officer.promotion.hall_later",
                 "text": "稍後",
                 "styleSlot": "mp.label.button"
               }

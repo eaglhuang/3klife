@@ -812,6 +812,7 @@
                     "id": "PlayerNameLabel",
                     "width": 23,
                     "height": 16,
+                    "textKey": "life.duel.name.guanyu",
                     "text": "關羽",
                     "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_58"
                   },
@@ -878,6 +879,7 @@
                     "name": "BattleHudScreen_div_63",
                     "width": 23,
                     "height": 16,
+                    "textKey": "life.street.name.zhao_yun",
                     "text": "趙雲",
                     "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_63"
                   },
@@ -1011,6 +1013,7 @@
                     "name": "BattleHudScreen_div_73",
                     "width": 23,
                     "height": 16,
+                    "textKey": "life.find.name.zhenji",
                     "text": "甄姬",
                     "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_73"
                   },
@@ -1078,6 +1081,7 @@
                     "id": "EnemyNameLabel",
                     "width": 23,
                     "height": 16,
+                    "textKey": "life.find.name.lubu",
                     "text": "呂布",
                     "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_78"
                   },
@@ -1144,6 +1148,7 @@
                     "name": "BattleHudScreen_div_83",
                     "width": 23,
                     "height": 16,
+                    "textKey": "life.street.name.cao_cao",
                     "text": "曹操",
                     "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_83"
                   },
@@ -1210,6 +1215,7 @@
                     "name": "BattleHudScreen_div_88",
                     "width": 35,
                     "height": 16,
+                    "textKey": "life.find.name.xiahoudun",
                     "text": "夏侯惇",
                     "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_88"
                   },
@@ -1276,6 +1282,7 @@
                     "name": "BattleHudScreen_div_93",
                     "width": 23,
                     "height": 16,
+                    "textKey": "life.street.name.zhang_liao",
                     "text": "張遼",
                     "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_93"
                   },
@@ -1442,12 +1449,14 @@
                       {
                         "type": "label",
                         "name": "BattleHudScreen_span_2",
+                        "textKey": "life.duel.name.guanyu",
                         "text": "關羽",
                         "styleSlot": "auto.battle-hud-screen.battlehudscreen_span_2"
                       },
                       {
                         "type": "label",
                         "name": "BattleHudScreen_b_1",
+                        "textKey": "ultimate.name.ult_guan_yu_1",
                         "text": "青龍偃月",
                         "styleSlot": "auto.battle-hud-screen.battlehudscreen_b_1"
                       }
@@ -1469,6 +1478,7 @@
                       {
                         "type": "label",
                         "name": "BattleHudScreen_span_3",
+                        "textKey": "life.find.name.lubu",
                         "text": "呂布",
                         "styleSlot": "auto.battle-hud-screen.battlehudscreen_span_3"
                       },
@@ -1497,6 +1507,7 @@
                       {
                         "type": "label",
                         "name": "BattleHudScreen_span_5",
+                        "textKey": "life.find.name.xiahoudun",
                         "text": "夏侯惇",
                         "styleSlot": "auto.battle-hud-screen.battlehudscreen_span_5"
                       },
@@ -1525,6 +1536,7 @@
                       {
                         "type": "label",
                         "name": "BattleHudScreen_span_7",
+                        "textKey": "life.find.name.zhenji",
                         "text": "甄姬",
                         "styleSlot": "auto.battle-hud-screen.battlehudscreen_span_7"
                       },
@@ -1552,6 +1564,7 @@
                       {
                         "type": "label",
                         "name": "BattleHudScreen_span_8",
+                        "textKey": "life.street.name.zhao_yun",
                         "text": "趙雲",
                         "styleSlot": "auto.battle-hud-screen.battlehudscreen_span_8"
                       }
@@ -1868,6 +1881,7 @@
                         "name": "BattleHudScreen_div_117",
                         "width": 274,
                         "height": 21,
+                        "textKey": "ultimate.name.ult_guan_yu_1",
                         "text": "青龍偃月",
                         "styleSlot": "auto.battle-hud-screen.battlehudscreen_div_117"
                       },

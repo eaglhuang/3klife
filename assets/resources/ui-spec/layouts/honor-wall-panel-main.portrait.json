@@ -53,6 +53,7 @@
             },
             "height": 80,
             "fontSize": 48,
+            "textKey": "ui.honor_wall.title",
             "text": "歷年榮譽牆",
             "styleSlot": "nurture.label.title"
           },

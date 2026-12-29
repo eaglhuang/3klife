@@ -40,6 +40,7 @@
               "right": 24
             },
             "height": 40,
+            "textKey": "ui.academy.graduation.title",
             "text": "學府結業",
             "styleSlot": "academy.graduation.label.title"
           },
@@ -356,6 +357,7 @@
                   "right": 8
                 },
                 "height": 28,
+                "textKey": "ui.academy.flow.settle.confirm",
                 "text": "確認",
                 "styleSlot": "academy.graduation.label.button"
               }

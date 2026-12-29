@@ -39,6 +39,7 @@
             "id": "trnTitle",
             "width": 944,
             "height": 48,
+            "textKey": "ui.more.item.tournament",
             "text": "名將挑戰賽",
             "styleSlot": "trn.label.title"
           },

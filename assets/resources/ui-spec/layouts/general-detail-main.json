@@ -299,6 +299,7 @@
                 },
                 "height": 22,
                 "styleSlot": "detail.label.circleTabLabel",
+                "textKey": "ui.academy.ux.grad_col_stat",
                 "text": "屬性"
               }
             ],
@@ -370,6 +371,7 @@
                 },
                 "height": 22,
                 "styleSlot": "detail.label.circleTabLabel",
+                "textKey": "ui.bloodline.vignette.slot.bloodline",
                 "text": "血脈"
               }
             ],
@@ -512,6 +514,7 @@
                 },
                 "height": 22,
                 "styleSlot": "detail.label.circleTabLabel",
+                "textKey": "ui.general.ux.info_sub_apt",
                 "text": "適性"
               }
             ],

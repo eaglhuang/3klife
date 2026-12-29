@@ -106,6 +106,7 @@
                   "vCenter": true
                 },
                 "height": 44,
+                "textKey": "year1.panel.go",
                 "text": "前往",
                 "styleSlot": "y1.label.button",
                 "width": 190,

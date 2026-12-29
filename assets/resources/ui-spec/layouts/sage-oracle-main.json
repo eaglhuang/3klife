@@ -52,6 +52,7 @@
             },
             "width": 360,
             "height": 40,
+            "textKey": "ui.bondpair.oracle",
             "text": "名士占卜",
             "styleSlot": "oracle.label.title"
           },
@@ -218,6 +219,7 @@
                           "right": 0
                         },
                         "height": 40,
+                        "textKey": "sortie.next",
                         "text": "下一位",
                         "styleSlot": "oracle.label.button"
                       }
@@ -324,6 +326,7 @@
                           "right": 0
                         },
                         "height": 40,
+                        "textKey": "sortie.next",
                         "text": "下一位",
                         "styleSlot": "oracle.label.button"
                       }

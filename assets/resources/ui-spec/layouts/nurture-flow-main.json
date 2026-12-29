@@ -1589,6 +1589,7 @@
                           "right": 0
                         },
                         "height": 56,
+                        "textKey": "sortie.close",
                         "text": "完成",
                         "styleSlot": "nurture.label.button"
                       }

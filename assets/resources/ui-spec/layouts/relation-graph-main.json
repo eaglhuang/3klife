@@ -41,6 +41,7 @@
               "left": 32
             },
             "height": 40,
+            "textKey": "ui.hub.nurture.relation",
             "text": "關係圖鑑",
             "styleSlot": "mp.label.title",
             "width": 220

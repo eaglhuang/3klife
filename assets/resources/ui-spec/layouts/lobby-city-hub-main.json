@@ -350,6 +350,7 @@
                   "right": 0
                 },
                 "height": 30,
+                "textKey": "ui.cityHub.switch",
                 "text": "換城",
                 "styleSlot": "hub.label.small"
               }
@@ -620,6 +621,7 @@
                   "right": 0
                 },
                 "height": 40,
+                "textKey": "ui.hub.nurture.dock_sortie",
                 "text": "出征",
                 "styleSlot": "hub.label.cat"
               }
@@ -647,6 +649,7 @@
                   "right": 0
                 },
                 "height": 40,
+                "textKey": "ui.hub.nurture.dock_generals",
                 "text": "武將",
                 "styleSlot": "hub.label.cat"
               }
@@ -674,6 +677,7 @@
                   "right": 0
                 },
                 "height": 40,
+                "textKey": "ui.hall.btn.domestic",
                 "text": "內政",
                 "styleSlot": "hub.label.cat"
               }
@@ -701,6 +705,7 @@
                   "right": 0
                 },
                 "height": 40,
+                "textKey": "lobby.city.cat.nurture",
                 "text": "培育",
                 "styleSlot": "hub.label.cat"
               }
@@ -728,6 +733,7 @@
                   "right": 0
                 },
                 "height": 40,
+                "textKey": "ui.lobby.shop",
                 "text": "商城",
                 "styleSlot": "hub.label.cat"
               }

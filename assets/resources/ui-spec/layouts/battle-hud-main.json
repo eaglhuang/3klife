@@ -145,6 +145,7 @@
                     "widget": { "hCenter": 0, "vCenter": 0 },
                     "width": 168,
                     "height": 18,
+                    "textKey": "battle.gambit.default.label",
                     "text": "場景戰法",
                     "styleSlot": "hud.label.sceneGambitBadge"
                   }

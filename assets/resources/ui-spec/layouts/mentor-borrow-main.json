@@ -345,6 +345,7 @@
                       "right": 8
                     },
                     "height": 28,
+                    "textKey": "combo.prev",
                     "text": "上一頁",
                     "styleSlot": "mentor.borrow.label.button"
                   }
@@ -387,6 +388,7 @@
                       "right": 8
                     },
                     "height": 28,
+                    "textKey": "combo.next",
                     "text": "下一頁",
                     "styleSlot": "mentor.borrow.label.button"
                   }

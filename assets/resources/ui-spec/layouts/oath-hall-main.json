@@ -41,6 +41,7 @@
               "left": 32
             },
             "height": 40,
+            "textKey": "oathHall.title",
             "text": "結義堂",
             "styleSlot": "mp.label.title",
             "width": 700
@@ -67,6 +68,7 @@
                   "right": 0
                 },
                 "height": 40,
+                "textKey": "oath.close",
                 "text": "關閉",
                 "styleSlot": "mp.label.button"
               }
@@ -158,6 +160,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "oath.select",
                     "text": "選取",
                     "styleSlot": "mp.label.button"
                   }
@@ -225,6 +228,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "oath.select",
                     "text": "選取",
                     "styleSlot": "mp.label.button"
                   }
@@ -292,6 +296,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "oath.select",
                     "text": "選取",
                     "styleSlot": "mp.label.button"
                   }
@@ -359,6 +364,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "oath.select",
                     "text": "選取",
                     "styleSlot": "mp.label.button"
                   }
@@ -426,6 +432,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "oath.select",
                     "text": "選取",
                     "styleSlot": "mp.label.button"
                   }
@@ -493,6 +500,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "oath.select",
                     "text": "選取",
                     "styleSlot": "mp.label.button"
                   }
@@ -599,6 +607,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "oathHall.btnWine",
                     "text": "換酒",
                     "styleSlot": "mp.label.button"
                   }
@@ -626,6 +635,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "oathHall.btnBanquet",
                     "text": "名酒宴飲",
                     "styleSlot": "mp.label.button"
                   }
@@ -653,6 +663,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "oath.ritualTitle",
                     "text": "桃園結義",
                     "styleSlot": "mp.label.button"
                   }

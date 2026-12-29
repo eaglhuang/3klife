@@ -71,6 +71,7 @@
             },
             "height": 40,
             "fontSize": 28,
+            "textKey": "ui.opening.intro.skip",
             "text": "略過",
             "styleSlot": "oi.label.button"
           }

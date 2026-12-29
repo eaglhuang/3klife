@@ -39,6 +39,7 @@
             "id": "journalTitle",
             "width": 944,
             "height": 48,
+            "textKey": "UI_JOURNAL_TITLE",
             "text": "武將日誌",
             "styleSlot": "gj.label.title"
           },
@@ -116,6 +117,7 @@
             "id": "journalOpeningLabel",
             "width": 944,
             "height": 40,
+            "textKey": "UI_JOURNAL_STORY_LOG_REVIEW",
             "text": "卷軸展開，往日行止歷歷在目。",
             "styleSlot": "gj.label.body"
           },

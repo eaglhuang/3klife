@@ -52,6 +52,7 @@
             },
             "width": 520,
             "height": 40,
+            "textKey": "ui.bondpair.title",
             "text": "結緣配置",
             "styleSlot": "bonding.label.title"
           },
@@ -77,6 +78,7 @@
                   "right": 0
                 },
                 "height": 40,
+                "textKey": "ui.bonding.proposal.close",
                 "text": "關閉",
                 "styleSlot": "bonding.label.button"
               }
@@ -212,6 +214,7 @@
                   "right": 0
                 },
                 "height": 40,
+                "textKey": "ui.bondpair.oracle",
                 "text": "名士占卜",
                 "styleSlot": "bonding.label.button"
               }
@@ -239,6 +242,7 @@
                   "right": 0
                 },
                 "height": 40,
+                "textKey": "ui.bonding.proposal.open",
                 "text": "提親機率",
                 "styleSlot": "bonding.label.button"
               }
@@ -279,6 +283,7 @@
                   "right": 8
                 },
                 "height": 40,
+                "textKey": "ui.breed.go_beauty_gacha",
                 "text": "前往【紅顏天香】延攬",
                 "styleSlot": "bonding.label.button"
               }
@@ -782,6 +787,7 @@
                       "right": 0
                     },
                     "height": 48,
+                    "textKey": "ui.bondpair.confirm",
                     "text": "確認結緣",
                     "styleSlot": "bonding.label.button"
                   }

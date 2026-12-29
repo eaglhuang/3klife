@@ -40,6 +40,7 @@
               "right": 16
             },
             "height": 34,
+            "textKey": "lobby.officer.page.title",
             "text": "官職詳情",
             "styleSlot": "officer.page.label.title"
           },
@@ -78,6 +79,7 @@
                   "right": 0
                 },
                 "height": 24,
+                "textKey": "ui.officer.rank.open",
                 "text": "階位總覽",
                 "styleSlot": "officer.page.label.button"
               }

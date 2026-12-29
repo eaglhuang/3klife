@@ -1023,6 +1023,7 @@
                   "right": 0
                 },
                 "height": 40,
+                "textKey": "UI_NAV_GACHA",
                 "text": "轉蛋",
                 "styleSlot": "do.label.button"
               }
@@ -1050,6 +1051,7 @@
                   "right": 0
                 },
                 "height": 40,
+                "textKey": "battle.skill_category.reset",
                 "text": "重置",
                 "styleSlot": "do.label.button"
               }

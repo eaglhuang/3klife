@@ -39,6 +39,7 @@
             "id": "etTitle",
             "width": 744,
             "height": 48,
+            "textKey": "ui.hall.board.btn.extreme",
             "text": "天下征鋒",
             "styleSlot": "et.label.title"
           },

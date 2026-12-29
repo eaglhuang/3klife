@@ -66,6 +66,7 @@
                   "top": 0,
                   "left": 24
                 },
+                "textKey": "ui.lobby.general_list",
                 "text": "武將列表",
                 "styleSlot": "general.header.title",
                 "fontSize": 50
@@ -182,6 +183,7 @@
                     "name": "ColName",
                     "width": 125,
                     "height": 122,
+                    "textKey": "ui.general.ux.id_name",
                     "text": "姓名",
                     "styleSlot": "general.label.headerCenter",
                     "fontSize": 38
@@ -236,6 +238,7 @@
                     "name": "ColLuk",
                     "width": 125,
                     "height": 122,
+                    "textKey": "ui.nurture.stat.luk",
                     "text": "運氣",
                     "styleSlot": "general.label.headerCenter",
                     "fontSize": 38
@@ -245,6 +248,7 @@
                     "name": "ColAge",
                     "width": 125,
                     "height": 122,
+                    "textKey": "ui.general.age",
                     "text": "年齡",
                     "styleSlot": "general.label.headerCenter",
                     "fontSize": 38
@@ -254,6 +258,7 @@
                     "name": "ColTroop",
                     "width": 125,
                     "height": 122,
+                    "textKey": "ui.general.ux.apt_head_troop",
                     "text": "兵種",
                     "styleSlot": "general.label.headerCenter",
                     "fontSize": 38
@@ -263,6 +268,7 @@
                     "name": "ColFaction",
                     "width": 125,
                     "height": 122,
+                    "textKey": "ui.general.faction",
                     "text": "陣營",
                     "styleSlot": "general.label.headerCenter",
                     "fontSize": 38
@@ -272,6 +278,7 @@
                     "name": "SortInfo",
                     "width": 125,
                     "height": 122,
+                    "textKey": "ui.academy.mobile.help",
                     "text": "說明",
                     "styleSlot": "general.label.headerCenter",
                     "fontSize": 38

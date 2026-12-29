@@ -717,6 +717,7 @@
                   "right": 0
                 },
                 "height": 40,
+                "textKey": "ui.rival.ux.alliance",
                 "text": "結盟",
                 "styleSlot": "rival.label.button"
               }
@@ -744,6 +745,7 @@
                   "right": 0
                 },
                 "height": 40,
+                "textKey": "ui.rival.ux.war",
                 "text": "宣戰",
                 "styleSlot": "rival.label.button"
               }
@@ -771,6 +773,7 @@
                   "right": 0
                 },
                 "height": 40,
+                "textKey": "ui.rival.ux.sortie",
                 "text": "出征",
                 "styleSlot": "rival.label.button"
               }
@@ -835,6 +838,7 @@
                       "right": 0
                     },
                     "height": 40,
+                    "textKey": "ui.rival.proposal.accept_envoy",
                     "text": "接受",
                     "styleSlot": "rival.label.button"
                   }
