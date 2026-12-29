@@ -7,9 +7,10 @@
 
 ## A 級（會卡死流程）
 
-| 名稱 | 檔:行 | 開啟條件（直接返回） | 重現（讀碼推得） | 最小修法 | 狀態 |
-|---|---|---|---|---|---|
-| 季報佇列 SeasonPopupQueue.pump | core/systems/SeasonPopupQueue.ts:198 | `_current?.isOpen()` 為真就整個 pump 早退 | 若某步 isOpen() 回傳 true 但視窗已關（node.active 未置 false），佇列永不前進，擋後續季報 | 關閉時強制 active=false；或 pump 加逃生（isOpen 與 node 有效性雙重確認） | **候選，未驗**：需逐一確認各 step 的 isOpen 實作與關閉路徑 |
+本輪核對後：**讀碼未發現 A 級**。
+- 季報佇列 pump 實際在 core/systems/SeasonPopupQueue.ts:178–215（AutoPopupRun）；step 定義在 ui/scenes/LobbyScene.ts:10600–10626。各 step 的 isOpen 與關閉路徑逐一核對（lordAttack、yearEnd、daughter／marriage／lineage／jealousy、childGrowth）皆能回到 false；yearEnd 的年報書關閉路徑走 onClose 清旗標（YearWrapBook.ts:22–26）。
+- 唯一需加固處：childGrowth 的 isOpen 讀 node.active，無 isValid 防護（ChildGrowthPopupController.ts:128–129）。最小修法：`this._childGrowthPopup?.host?.node?.isValid === true && …isOpen`。目前無紅測試需求。
+- 讀碼判斷，未實機。
 
 ## B 級（看不到但不擋；或需要特定順序才會發生）
 
@@ -24,6 +25,10 @@
 | 季報虎符總覽 openSortieTallyOverview | ui/scenes（LobbySortieSetup.ts:344） | 模組變數 tallyOverviewView?.isOpen | 直接返回 | isOpen 陳舊則開不回 | 關窗時把變數置 null（待確認） |
 | 大街 openStreet | ui/life/cocos/LifeStreetEntry.ts:348 | opened 或同名 LAYER 節點存在 | 直接返回 | 見下方核對 | 見下方核對 |
 | 找人鈕 _mountFindPersonButton | LobbyScene.ts:8814 | host 下已有 LifeFindButton | 回 null（不建） | 殘留鈕時新彈窗無找人鈕，不擋推進 | 先移除舊鈕 |
+| battleResumePending 旗標殘留 | LobbyScene.ts:1633 設、:8095 清；_askBattleResume 的 _unfinishedGate() 丟例外時旗標留真 | _openWindowIds（約 :7840–7866）永久塞 'battleResume'，使 daughter／marriage／lineage／jealousy 的 isWaiting 永真，這些彈窗排隊不出 | 旗標在 gate 例外路徑復位 | B（待實機確認是否真的卡） |
+| _unificationOpen 旗標 | LobbyScene.ts:7828–7830 | 只在 openUnification 的 onClose 清；其他關閉路徑未查 | 所有關閉路徑都清 | B（未查完） |
+| LifeProtoScene tell（同 key） | ui/life/cocos/LifeProtoScene.ts:3345 | 固定 key 'life-sworn-note'，每次文案不同、無閘門 | 同畫面第二次 tell 拿到第一次結果，第二份文案不顯示 | B（只說明框，不擋推進；不是「按了別件」，故不升級） |
+| BattleResumePrompt（ask／abandon／rejected／failed） | ui/core/BattleResumePrompt.ts:18–52 | 各用 uiConfirm，key 各不相同；waiting 用 mountUiPopup 回傳的 destroy | 關閉後可再開 | C（安全） |
 
 ### 大街 openStreet 核對（主 agent 親自讀碼）
 - 關閉路徑（LifeStreetEntry.ts 約 :394–398 的 onClose 回呼）會 destroy 大街層並把 `opened = false`，正常路徑安全。
@@ -50,7 +55,7 @@
 | UiOverlayGate（附註） | ui/kit/UiKitLogic.ts:126–175 | 無去重，依 kind 排隊；若某 confirm 永不關，後續 popup 全部等待。**觀察，未推出具體步驟** |
 
 ## 未覆蓋／未完成
+- 同 key 比對：uiConfirm 17 處已看（安全）；mountUiPopup 約 30 處只抽查；MountCards.ts:77 的 key 組成未確認（若同 key 不同內容即為升級候選）。
 - ui/battle 彈窗細讀、OutingPanel、WorldReportOverlay、IdleProposalHost、EventModalCoordinator、OpeningOfferPopupController、LobbyOpeningPanels、FirstDefeatReinforcementOverlay、FactorInheritFeedbackPopupController 的 open 後段未細讀。
-- SeasonPopupQueue 的各 step isOpen 實作與關閉路徑未逐一確認（A 級候選的關鍵）。
 - LobbyScene 掛載層未確認。
 - 讀碼判斷，未實機；不改程式，只交表與最小修法。
