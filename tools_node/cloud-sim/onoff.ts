@@ -229,6 +229,23 @@ export async function run(outF: string): Promise<void> {
             if (changed.length || added.length) notes.push(`${n.phase} 官職差異（換季自然變動，不算紅）：換人 [${changed.join(', ')}] 新增 [${added.join(', ')}]`);
         }
     }
+    // 官職不掉（記憶體即時任命）：基準為 P2-appoint 的 officeCells（即時任命）；P2-adv1、P2-adv2、P3-load、P3-adv1、P3-adv2 的即時任命都必須包含基準每一格。
+    // 缺格即紅（記憶體清掉官職、存檔仍在的情況由此抓到）；換人、新增只列 notes。
+    if (p2a) {
+        const memBase = p2a.officeCells as { city: string; post: string; gid: string }[];
+        if (memBase.length === 0) red.push('官職基準為空（記憶體即時任命）：P2-appoint 即時任命 0 格，未判定');
+        const gidMem = (cs: any[]) => new Map<string, string>(cs.map((c: any) => [cellKey(c), c.gid]));
+        const gb = gidMem(memBase);
+        for (const n of nodes.filter((x) => ['P2-adv1', 'P2-adv2', 'P3-load', 'P3-adv1', 'P3-adv2'].includes(x.phase))) {
+            const have = new Set<string>(n.officeCells.map(cellKey));
+            const missing = [...gb.keys()].filter((k) => !have.has(k));
+            if (missing.length) red.push(`${n.phase} 官職少格（記憶體即時任命）：${missing.join(',')}`);
+            const gn = gidMem(n.officeCells);
+            const changed = [...gb.keys()].filter((k) => gn.has(k) && gn.get(k) !== gb.get(k)).map((k) => `${k}:${gb.get(k)}→${gn.get(k)}`);
+            const added = [...gn.keys()].filter((k) => !gb.has(k)).map((k) => `${k}=${gn.get(k)}`);
+            if (changed.length || added.length) notes.push(`${n.phase} 官職即時差異（換人／新增，不算紅）：換人 [${changed.join(', ')}] 新增 [${added.join(', ')}]`);
+        }
+    }
     // P3 上繳快照不得以旗標開的計算寫入：P3 各節點快照必須與 P2-adv2 相同（或 null）
     if (p2e && p2e.tributeSnapshot) {
         for (const n of nodes.filter((x) => x.phase.startsWith('P3-'))) {

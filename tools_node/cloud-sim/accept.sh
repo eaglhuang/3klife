@@ -1,5 +1,6 @@
 #!/bin/bash
-# accept.sh <SHA｜工作樹路徑>　換存檔驗收（①～⑤）。結束碼：0 無紅項；1 有紅項；2 執行失敗（缺 SHA、缺存檔、worktree 失敗）
+# accept.sh <SHA｜工作樹路徑>　換存檔驗收（①～⑤）＋ onoff（cityTribute 關→開→關，onoff.ts 判定，綠才過）。結束碼：0 無紅項；1 有紅項；2 執行失敗（缺 SHA、缺存檔、worktree 失敗）
+#   ONOFF_WT    onoff 被測工作樹（預設 /home/user/cloud-sim-work/cs-onoff-wt）；腳本把 onoff.ts 複製為其 tests/zzOnOff.ts
 # 環境變數：
 #   REPO        倉庫（預設：本腳本所在倉庫）
 #   OLD         舊版代理提交（預設 d485a21e5e，即 v65）
@@ -8,6 +9,8 @@
 #   UB_SAVES    既有真實存檔目錄（可省略）
 #   WORK        產物目錄（預設 倉庫的上一層/cloud-sim-work；不進版控）
 #   CASE        情境（可用第二參數或環境變數）；未設＝現行行為；cityTribute＝只開 cityTribute 單開（V66_ONLY），總表尾端檢查 info.cityTributeOn
+#   SHA         onoff 驗收指定的提交（環境變數；未設則取 $1 解析出的 SHA）。有 SHA：於 $WORK/onoff-wt-<前8碼> 建乾淨 detach 工作樹（node_modules 以 cp -al 硬連結），跑完即移除；無 SHA：沿用 ONOFF_WT 並印「非指定 SHA，結果不算數」
+#   ONLY_ONOFF  設任意值＝只跑 onoff 段（略過 ①～⑤、語料與樣本重產）
 set -u
 U=$(cd "$(dirname "$0")" && pwd)
 REPO=${REPO:-$(git -C "$U" rev-parse --show-toplevel)}; OLD=${OLD:-d485a21e5e}
@@ -16,6 +19,7 @@ GEN=${GEN:-$U/samples}; WORK=${WORK:-$(dirname "$REPO")/cloud-sim-work}
 CASE=${CASE:-${2:-}}
 case "$CASE" in ""|cityTribute) ;; *) echo "未知情境 CASE=$CASE（只支援 cityTribute）"; exit 2 ;; esac
 [ "$CASE" = cityTribute ] && export V66_ONLY=cityTribute
+ONOFF_SHA=${SHA:-}  # 須在下方 SHA 變數被覆寫前保存
 XP_PRODUCER=${XP_PRODUCER:-559b4b5f87b259311893d02d81a6126ee9d3a983}  # 換局樣本的產生基底（固定 r42，兩個被測基底共用同一份樣本）
 SKIPPED=()
 regen_xp() { # 缺 $GEN/xp 換局樣本時，於 XP_PRODUCER 工作樹重產；成功回 0
@@ -57,6 +61,7 @@ WT= ; OWT= ; ADDED=()
 cleanup() {
   [ -n "$WT" ] && [ -z "${KEEP_WT:-}" ] && git -C "$REPO" worktree remove --force "$WT" 2>/dev/null
   [ -n "$OWT" ] && git -C "$REPO" worktree remove --force "$OWT" 2>/dev/null
+  [ -n "${ONOFF_DIR:-}" ] && git -C "$REPO" worktree remove --force "$ONOFF_DIR" 2>/dev/null
   rm -rf "$TMP"
 }
 trap cleanup EXIT
@@ -71,10 +76,12 @@ if [ -d "$1" ]; then
   cp "$U/swap.ts" "$WT/tests/zzSwap.ts"; ADDED+=("$WT/tests/zzSwap.ts")
   trap 'for f in "${ADDED[@]}"; do rm -rf "$f"; done; rm -rf "$TMP"' EXIT
 else
-  SHA=$(resolve "$1") || { echo "找不到 $1"; exit 2; }
+  SHA=$(resolve "$1") || { echo "找不到 $1"; exit 2; }; ONOFF_SHA=${ONOFF_SHA:-$SHA}
   NAME=${SHA:0:10}; WT=$TMP/wt; mkwt "$SHA" "$WT" || { echo "worktree 失敗 $SHA"; WT=; exit 2; }
 fi
 RUN=$WORK/runs/$NAME; rm -rf "$RUN"; mkdir -p "$RUN/corpus" "$RUN/old"
+FAIL=0
+if [ -z "${ONLY_ONOFF:-}" ]; then
 OLDSHA=$(resolve "$OLD") || { echo "找不到舊版 $OLD，① 與 ④ 無法比對"; OLDSHA=; }
 if [ -n "$OLDSHA" ]; then OWT=$TMP/old; mkwt "$OLDSHA" "$OWT" || { echo "舊版 worktree 失敗"; OWT=; }; fi
 echo "目標 $NAME 舊版代理 ${OLDSHA:0:10}"
@@ -134,6 +141,43 @@ if [ -n "$OWT" ]; then # 舊版：同一批語料的 load／reload／off（①�
 fi
 echo "node 執行完畢（失敗旗標 $FAIL；記錄見 $RUN/node.log）"
 python3 -I "$U/analyze.py" "$RUN" "$WT" "${OWT:--}" > "$RUN/summary.md"; RC=$?
+else RC=0; fi
+ONOFF_WT=${ONOFF_WT:-/home/user/cloud-sim-work/cs-onoff-wt}  # onoff 的被測工作樹（與本次 SHA 無關；見腳本頭註）
+ONOFF_SAMPLE_F=$GEN/131458dc39/Y10S1.json
+ONOFF_DIR=
+onoff_rm() { [ -n "$ONOFF_DIR" ] && { git -C "$REPO" worktree remove --force "$ONOFF_DIR" 2>/dev/null || echo "移除 onoff 工作樹失敗：$ONOFF_DIR" >&2; }; ONOFF_DIR=; }
+run_onoff() { # cityTribute 關→開→關（onoff.ts）；綠回 0、紅回 1、略過或執行失敗回 2（記入 SKIPPED）；結果寫 $RUN/onoff-out.json
+  if [ ! -s "$ONOFF_SAMPLE_F" ]; then SKIPPED+=("onoff（缺樣本 $ONOFF_SAMPLE_F，重產亦失敗）"); return 2; fi
+  local T
+  if [ -n "$ONOFF_SHA" ]; then # 指定 SHA：乾淨工作樹於 $WORK 下，跑完即移除
+    ONOFF_DIR=$WORK/onoff-wt-${ONOFF_SHA:0:8}; T=$ONOFF_DIR
+    [ -e "$ONOFF_DIR" ] && { ONOFF_DIR=; SKIPPED+=("onoff（路徑已存在 $T）"); return 2; }
+    git -C "$REPO" worktree add --detach -q "$ONOFF_DIR" "$ONOFF_SHA" || { ONOFF_DIR=; SKIPPED+=("onoff（建立 ${ONOFF_SHA:0:10} 工作樹失敗）"); return 2; }
+    if [ -d "$REPO/node_modules" ]; then cp -al "$REPO/node_modules" "$T/node_modules" || { onoff_rm; SKIPPED+=("onoff（掛載 node_modules 失敗）"); return 2; }
+    else echo "無 $REPO/node_modules，略過 node_modules 掛載（onoff 可能無法執行）" >&2; fi
+  else
+    T=$ONOFF_WT; echo "非指定 SHA，結果不算數（onoff 工作樹：$T）" | tee -a "$RUN/summary.md"
+  fi
+  if [ ! -d "$T/tests" ]; then onoff_rm; SKIPPED+=("onoff（缺工作樹 $T）"); return 2; fi
+  cp "$U/onoff.ts" "$T/tests/zzOnOff.ts" || { onoff_rm; SKIPPED+=("onoff（複製 zzOnOff.ts 失敗）"); return 2; }
+  local t1; t1=$(date +%s)
+  rm -f "$RUN/onoff-out.json"
+  (cd "$T" && env -u V66_ONLY ONOFF_SAMPLE="$ONOFF_SAMPLE_F" timeout 600 node -r "$U/tscache.js" -r ./tests/register-cc-test-stub.js -r ./tests/register-tsconfig-test-paths.js tests/zzOnOff.ts "$RUN/onoff-out.json") >>"$RUN/onoff.log" 2>&1
+  onoff_rm
+  if [ ! -s "$RUN/onoff-out.json" ]; then SKIPPED+=("onoff（執行失敗，記錄見 $RUN/onoff.log）"); echo "onoff 執行失敗" >&2; return 2; fi
+  python3 -I - "$RUN/onoff-out.json" >> "$RUN/summary.md" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1])); v = d.get('verdict') or {}
+color = v.get('color'); reasons = v.get('reasons') or []
+lines = ['', '## onoff（cityTribute 關→開→關，樣本 Y10S1）', f'- 判定：{color}（紅項 {len(reasons)} 條）']
+lines += [f'- 紅：{r}' for r in reasons[:20]]
+print('\n'.join(lines))
+sys.exit(0 if color == '綠' else 1)
+PY
+  local orc=$?; echo "onoff 判定：$([ $orc = 0 ] && echo 綠 || echo 紅)；耗時 $(( $(date +%s) - t1 )) 秒" >&2; return $orc
+}
+run_onoff; ON_RC=$?
+[ $ON_RC = 1 ] && RC=1
 if [ ${#SKIPPED[@]} -gt 0 ]; then # 有項目沒跑：總表列明，結束碼一律 2（不因綠燈而過關）
   { echo; echo "## 未執行項目（略過＝失敗）"; for s in "${SKIPPED[@]}"; do echo "- $s"; done; } >> "$RUN/summary.md"
   RC=2
