@@ -1,0 +1,15 @@
+{
+  "task": "r61c-picker-no-recommend",
+  "note": "內政選人列無推薦對象提示",
+  "translations": {
+    "zh-CN": {
+      "ui.domestic.pick.noBetter": "目前没有更擅长的人选"
+    },
+    "en": {
+      "ui.domestic.pick.noBetter": "No one better suited for this right now."
+    },
+    "ja": {
+      "ui.domestic.pick.noBetter": "今のところ、もっと向いている人はいません。"
+    }
+  }
+}

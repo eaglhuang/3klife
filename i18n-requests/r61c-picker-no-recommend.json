@@ -1,0 +1,6 @@
+{
+  "task": "r61c-picker-no-recommend",
+  "requests": [
+    { "key": "ui.domestic.pick.noBetter", "zhTW": "目前沒有更擅長的人選", "screen": "內政選人列：推薦對象為空時點對話框的提示 toast", "maxWidth": 320, "note": "點對話框但沒有更適合的人選時說明原因，不選人" }
+  ]
+}
