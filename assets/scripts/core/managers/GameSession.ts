@@ -495,7 +495,7 @@ import { outingBoxBundleId, outingBoxGrantKey, type BoxRewardType } from '../out
 import { OUTING_BOX_ALREADY_CLAIMED } from '../outing/OutingBoxGate';
 import { firstBattleTicketClaim, FIRST_BATTLE_TICKET_AMOUNT, graduationTicketClaim, loginTicketClaim, termTicketClaims, type SupportTicketClaim } from '../systems/SupportTicketSources';
 import { awakenHiddenFactors } from '../systems/HiddenFactorAwakening';
-import { captiveFemaleSourceOf, createPowRecord, createPrisonState, normalizePrisonState, captureMetaFields, prisonCapacityOf, prisonYieldOneSeason, resolvePowDecision, rollFutureReturns, rollPrisonTreasureDonors, powRarityOf, POW_FAIL_TEXT, type PowRarity, type PowDecision, type PowRecord, type PowResolution, type PrisonState } from '../systems/PrisonerOfWar';
+import { captiveFemaleSourceOf, createPowRecord, createPrisonState, normalizePrisonState, captureMetaFields, prisonCapacityOf, prisonYieldOneSeason, resolvePowDecision, rollFutureReturns, rollPrisonTreasureDonors, supersedeReleasedPrisoner, powRarityOf, POW_FAIL_TEXT, type PowRarity, type PowDecision, type PowRecord, type PowResolution, type PrisonState } from '../systems/PrisonerOfWar';
 import { createFemaleSource, normalizeFemaleSource, normalizeFemaleSourcesMap, type FemaleSource } from '../systems/FemaleSource';
 import { normalizeGachaPityBook, type GachaPityBook } from '../systems/GachaDraw';
 import { withFamousClanBonus } from '../systems/FamousClan';
@@ -6276,6 +6276,8 @@ export class GameSession implements AcademyRecordPort {
             factionId: typeof target.faction === 'string' ? target.faction : undefined,
         });
         this._prison = { ...this._prison, everCaptured: true, pending: [...this._prison.pending, { record: this._releaseFameOnce(record), target: { ...target }, ...(tallyId ? { tallyId } : {}), ...(nativeTacticId ? { nativeTacticId } : {}), ...captureMeta }] };
+        // 再被俘：舊放走紀錄作廢，不可之後又因來投把他放回名冊（裝備／名聲的一次性紀錄保留）
+        this._prison = supersedeReleasedPrisoner(this._prison, target.id);
         this._applyCaptureFriendship(target);
         // 裝備卸不下來（?gearBind=1）：只抓到不給，要斬首或戰場擊殺
         if (prisonerGear && !gearBindOn()) this._grantPrisonerGear(target.id);
@@ -11547,10 +11549,13 @@ export class GameSession implements AcademyRecordPort {
             this._recordGain(beforeTreasure, 'DROP');
         }
         // 放走俘虜的未來來投（5%）：依 uid 查配置以初始狀態入冊；查不到配置就略過並記警告
+        await this._syncLocalDeadIds();
         const futureReturns = rollFutureReturns(this._prison, advance.current.totalSeasonsElapsed, this._random);
         this._prison = futureReturns.state;
         const returning: GeneralConfig[] = [];
         for (const entry of futureReturns.returned) {
+            // 待歸隊期間已故（老死、陣亡）：不復活；紀錄已由 rollFutureReturns 移除，不發通知與好感
+            if (this.isLocallyDead(entry.targetUid)) continue;
             const template = this._generalTemplates.find((general) => general.id === entry.targetUid);
             if (template) returning.push({ ...template });
             else console.warn(`[prison] 來投武將 ${entry.targetUid} 查無配置，略過`);
@@ -13245,6 +13250,30 @@ export class GameSession implements AcademyRecordPort {
         return result;
     }
 
+    /** 本局英靈卡記下的陣亡者 id（老死、戰死）；只讀靈卡快取，換季／戰死歸檔後與讀檔後重算 */
+    private _localDeadIds: Set<string> | null = null;
+
+    /** 本局已陣亡（有老死或戰死的英靈卡）：死者不回招募池、不能再試用招募、待歸隊者到期不復活。快取未建好時不擋 */
+    public isLocallyDead(generalId: string): boolean {
+        return this._localDeadIds?.has(generalId) ?? false;
+    }
+
+    /** 從英靈卡重算陣亡快取；卡上帶來源局的只認本局，沒帶來源的卡本機清單即本局（重新開始會清掉） */
+    private async _syncLocalDeadIds(): Promise<void> {
+        const archiver = this._lifecycle?.getArchiver?.();
+        if (!archiver) return;
+        const owner = this._npcPlayerId;
+        const cards = await archiver.getAllSpiritCards();
+        this._localDeadIds = new Set(cards
+            .filter((card) => {
+                const cause = card.deathContext?.cause;
+                if (cause !== 'age' && cause !== 'battle') return false;
+                const source = (card as { sourceGameId?: string }).sourceGameId;
+                return source === undefined || source === owner;
+            })
+            .map((card) => card.uid));
+    }
+
     /**
      * 同步入冊（不存檔）：轉蛋要把「扣款、保底、入冊」併進同一次存檔時使用，呼叫端負責存檔。
      * 入冊有新武將時發出 RosterChanged。
@@ -13304,6 +13333,8 @@ export class GameSession implements AcademyRecordPort {
             }
         }
         if (added.length > 0) {
+            // 任何途徑入冊：此人既有的放走紀錄作廢，之後死亡移出名冊也不會因來投復活
+            this._prison = added.reduce((state, g) => supersedeReleasedPrisoner(state, g.id), this._prison);
             this._roster.replaceAll([...this._roster.getAll(), ...added]);
             this._seasonActivity.recruits.push(...added.map((general) => general.name ?? general.id));
         }

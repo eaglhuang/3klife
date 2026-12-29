@@ -383,6 +383,9 @@ export interface PrisonReleaseEntry {
     releasedSeason: number;
 }
 
+/** 作廢紀錄的哨兵季：永遠不小於任何季，rollFutureReturns 不會命中；JSON 安全整數，存讀後保留 */
+export const SUPERSEDED_RELEASE_SEASON = Number.MAX_SAFE_INTEGER;
+
 export interface PrisonState<T = unknown> {
     pending: PendingPrisoner<T>[];
     prisoners: PrisonEntry<T>[];
@@ -457,6 +460,12 @@ export function normalizePrisonState<T = unknown>(raw: unknown): PrisonState<T> 
 /** 放走俘虜：加入未來來投名單（回傳新狀態，不改原物件） */
 export function addReleasedPrisoner<T = unknown>(state: PrisonState<T>, entry: PrisonReleaseEntry): PrisonState<T> {
     return { ...state, released: [...state.released, entry] };
+}
+
+/** 此人再次進入玩家手中（再俘或入冊）時，把他既有的放走紀錄作廢：releasedSeason 改為哨兵（不加欄位，不刪紀錄，供裝備／名聲一次性判定） */
+export function supersedeReleasedPrisoner<T = unknown>(state: PrisonState<T>, targetUid: string): PrisonState<T> {
+    if (!state.released.some((p) => p.targetUid === targetUid && p.releasedSeason !== SUPERSEDED_RELEASE_SEASON)) return state;
+    return { ...state, released: state.released.map((p) => (p.targetUid === targetUid ? { ...p, releasedSeason: SUPERSEDED_RELEASE_SEASON } : p)) };
 }
 
 /**
