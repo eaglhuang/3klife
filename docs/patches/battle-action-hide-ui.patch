@@ -125,10 +125,10 @@ index 000000000..e360dc96c
 +}
 diff --git a/assets/scripts/battle/views/BattleActionVeilPolicy.ts b/assets/scripts/battle/views/BattleActionVeilPolicy.ts
 new file mode 100644
-index 000000000..af544fe10
+index 000000000..5d5362efb
 --- /dev/null
 +++ b/assets/scripts/battle/views/BattleActionVeilPolicy.ts
-@@ -0,0 +1,138 @@
+@@ -0,0 +1,139 @@
 +// @spec-source → issue 5456（戰場行動演出時藏操作介面）
 +/**
 + * BattleActionVeilPolicy — 行動演出期間「藏哪些、何時藏／還原」的純邏輯（不依賴 cc，可單元測試）。
@@ -251,8 +251,9 @@ index 000000000..af544fe10
 +    if (actionVeilWanted(flags)) {
 +      if (canvas == null) return;
 +      setBattleActionVeiled(true);
-+      this.veil.hide(canvas);
++      // 先記為藏著：hide 中途丟例外時，之後的還原仍會被呼叫（節點不會永遠關著）
 +      this._hidden = true;
++      this.veil.hide(canvas);
 +      return;
 +    }
 +    setBattleActionVeiled(false);
@@ -506,10 +507,10 @@ index c956e059c..a39a1acb3 100644
          const old = base.getChildByName('TimeLimit');
 diff --git a/tests/BattleActionVeil.test.ts b/tests/BattleActionVeil.test.ts
 new file mode 100644
-index 000000000..68e9159b1
+index 000000000..55534346b
 --- /dev/null
 +++ b/tests/BattleActionVeil.test.ts
-@@ -0,0 +1,245 @@
+@@ -0,0 +1,305 @@
 +/**
 + * BattleActionVeil.test.ts — 戰場行動演出（回合推進＋戰鬥動畫佇列）期間只藏清單上的操作節點，
 + * 戰場、單位、戰鬥演出、TurnBanner、結算、教學、確認框一律不碰（issue 5456）。
@@ -519,7 +520,10 @@ index 000000000..68e9159b1
 +import {
 +    ActionVeilDriver,
 +    actionVeilWanted,
++    CANVAS_HIDE_NAMES,
++    HUD_HIDE_NAMES,
 +    isBattleActionVeiled,
++    PHONE_BASE_HIDE_NAMES,
 +    type ActionVeilFlags,
 +} from '../assets/scripts/battle/views/BattleActionVeilPolicy';
 +import { BattleActiveVeil } from '../assets/scripts/battle/views/BattleActionVeil';
@@ -751,6 +755,63 @@ index 000000000..68e9159b1
 +        assert.isTrue(find(canvas, 'Status').active);
 +        assert.isFalse(find(canvas, 'TimeLimit').active);
 +        assert.isTrue(find(canvas, 'Bars').active);
++    });
++
++    suite.test('依真實掛載：Canvas > BattlePhoneBase > Bars／Officer；行動中血條格與主將頭像仍 active，其餘清單節點被藏', () => {
++        // 照 BattlePhoneHud.ts:951-958（_root 直屬 Canvas）與 :272-288（Bars、Officer 掛在 base 下）
++        const canvas = node('Canvas', [
++            node('BattleScene'),
++            node('BattlePhoneBase', [node('Bars'), node('Officer'), node('SpBar'), node('Status'), node('Menu'), node('Home')]),
++            node('ActionCommandPanel'),
++        ]);
++        new BattleActiveVeil().hide(canvas as any);
++        assert.isTrue(find(canvas, 'BattlePhoneBase').active);
++        assert.isTrue(find(canvas, 'Bars').active);
++        assert.isTrue(find(canvas, 'Officer').active);
++        assert.isTrue(find(canvas, 'BattleScene').active);
++        assert.isFalse(find(canvas, 'SpBar').active);
++        assert.isFalse(find(canvas, 'Status').active);
++        assert.isFalse(find(canvas, 'Menu').active);
++        assert.isFalse(find(canvas, 'Home').active);
++        assert.isFalse(find(canvas, 'ActionCommandPanel').active);
++    });
++
++    suite.test('BattleScene 與掛計時器的節點永遠不在任何藏清單內（常數檢查）；假樹中它們與祖先行動中都 active', () => {
++        const timerHosts = [
++            'Canvas', 'BattleScene', 'TurnBanner', 'SkillBanner', 'DuelStageOverlay', 'Popup', 'BattleScenePanel',
++            'ConfirmModal', 'BattleActionVeilSync', 'BattlePhoneBase', 'HUD', 'Camera', 'EventSystem',
++        ];
++        const all = [...CANVAS_HIDE_NAMES, ...HUD_HIDE_NAMES, ...PHONE_BASE_HIDE_NAMES];
++        for (const host of timerHosts) {
++            assert.isFalse(all.some((n) => n === host || n.startsWith(host)), `清單不得含 ${host}`);
++        }
++        const canvas = node('Canvas', [
++            node('BattleScene', [node('TurnBanner'), node('SkillBanner')]),
++            node('HUD', [node('BattleHUDRoot', [node('TopBar', [node('PlayerInfoPlate')])])]),
++            node('BattlePhoneBase', [node('Status'), node('Bars')]),
++            node('Popup', [node('ConfirmModal:end')]),
++            node('ActionCommandPanel'),
++        ]);
++        new BattleActiveVeil().hide(canvas as any);
++        for (const name of ['Canvas', 'BattleScene', 'TurnBanner', 'SkillBanner', 'Popup', 'ConfirmModal:end']) {
++            assert.isTrue(find(canvas, name).active, `${name} 不應被藏`);
++        }
++        assert.isFalse(find(canvas, 'PlayerInfoPlate').active);
++        assert.isFalse(find(canvas, 'Status').active);
++    });
++
++    suite.test('行動結束後一定回到可操作：中途 hide 丟例外時，之後的 IDLE 同步仍還原', () => {
++        let shows = 0;
++        let throwNext = true;
++        const driver = new ActionVeilDriver<any>({
++            hide: () => { if (throwNext) { throwNext = false; throw new Error('boom'); } },
++            show: () => { shows++; },
++        }, 0);
++        let threw = false;
++        try { driver.sync({} as any, ACTING); } catch { threw = true; }
++        assert.isTrue(threw);
++        driver.sync({} as any, IDLE);
++        assert.equals(shows, 1);
 +    });
 +
 +    return suite;
