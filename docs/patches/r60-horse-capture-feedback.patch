@@ -1,0 +1,136 @@
+diff --git a/assets/scripts/core/managers/GameSession.ts b/assets/scripts/core/managers/GameSession.ts
+index e5958c1bc7..9565c2f196 100644
+--- a/assets/scripts/core/managers/GameSession.ts
++++ b/assets/scripts/core/managers/GameSession.ts
+@@ -672,7 +672,7 @@ import { commitAidStart, loadAllyAidFlowTuning, settleAid, type AidAllyStatus, t
+ import { createDefaultAllyAidSave, isAllyAidSaveEmpty, normalizeAllyAidSave, type AllyAidSave, type AllyAidTuning } from '../systems/AllyAidDecision';
+ import allyAidTuningData from '../../../resources/data/world-stage/ally-aid-tuning.json';
+ import { EMPTY_GROCERY_MARKET, normalizeGroceryMarket, type GroceryMarketSave } from '../economy/GroceryShopModel';
+-import { EMPTY_STABLE, addFamousHorse, isEmptyStable, normalizeStableSave, type StableSave } from '../systems/riding/HorseStable';
++import { EMPTY_STABLE, addFamousHorse, isEmptyStable, normalizeStableSave, type CaptureFamousHorseReason, type StableSave } from '../systems/riding/HorseStable';
+ import type { FamousHorseData } from '../systems/riding/FamousHorseEvents';
+ import { addPercentBonus, battleStatOf, battleView, percentStatOf, percentView, statLayerOf, type LayeredStatKey } from '../systems/StatLayers';
+ 
+@@ -3466,11 +3466,16 @@ export class GameSession implements AcademyRecordPort {
+ 
+     /** 收服名駒寫進馬廄：已擁有或資料表沒有此馬回 false；新收進且有自動存檔就存一次。 */
+     public captureFamousHorse(horseId: string, data: FamousHorseData): boolean {
++        return this.captureFamousHorseReason(horseId, data) === 'ok';
++    }
++
++    /** 同 captureFamousHorse，但回原因（ok／already_owned／not_found），供畫面給提示。規則與寫入方式不變。 */
++    public captureFamousHorseReason(horseId: string, data: FamousHorseData): CaptureFamousHorseReason {
+         const r = addFamousHorse(this._stable, horseId, data);
+-        if (!r.ok) return false;
++        if (!r.ok) return r.reason === 'already_owned' ? 'already_owned' : 'not_found';
+         this._stable = r.save;
+         if (this._autoSave && this._save) this._saveQuietly();
+-        return true;
++        return 'ok';
+     }
+ 
+     /** 雜貨鋪市場狀態（季價、近期成交紀錄）：存檔欄位 groceryMarket，舊檔缺值讀回空市場 */
+diff --git a/assets/scripts/core/systems/riding/HorseStable.ts b/assets/scripts/core/systems/riding/HorseStable.ts
+index 30a53f998a..78eb48ecce 100644
+--- a/assets/scripts/core/systems/riding/HorseStable.ts
++++ b/assets/scripts/core/systems/riding/HorseStable.ts
+@@ -34,6 +34,9 @@ export function isEmptyStable(s: StableSave): boolean {
+     return s.famousHorseIds.length === 0;
+ }
+ 
++/** 收服結果原因：ok 新收進；already_owned 已擁有；not_found 資料表沒有此馬 */
++export type CaptureFamousHorseReason = 'ok' | 'already_owned' | 'not_found';
++
+ export type AddFamousHorseResult =
+     | { ok: true; save: StableSave }
+     | { ok: false; reason: 'already_owned' | 'unknown_horse' };
+diff --git a/assets/scripts/ui/life/LifeHorseEventModel.ts b/assets/scripts/ui/life/LifeHorseEventModel.ts
+index ae06f6ffcc..682f569076 100644
+--- a/assets/scripts/ui/life/LifeHorseEventModel.ts
++++ b/assets/scripts/ui/life/LifeHorseEventModel.ts
+@@ -12,6 +12,21 @@ import {
+ import type {
+     FamousHorseData, FamousHorseDef, HorseEventProgress, HorseEventStep, HorseEventTrigger,
+ } from '../../core/systems/riding/FamousHorseEvents';
++import type { CaptureFamousHorseReason } from '../../core/systems/riding/HorseStable';
++
++/** 收服失敗的提示：鍵 → 缺譯時的中文備援（四語由翻譯管理員補，見 i18n-requests） */
++const CAPTURE_HINT: Record<Exclude<CaptureFamousHorseReason, 'ok'>, [string, string]> = {
++    already_owned: ['life.horse.capture_owned', '這匹名駒已在馬廄裡，不必再收。'],
++    not_found: ['life.horse.capture_missing', '這次沒能把牠收進馬廄。'],
++};
++
++/** 收服結果轉成一句提示；成功回 null（不提示）。t 缺譯時回傳鍵名，這裡退回中文。 */
++export function captureHorseFeedback(reason: CaptureFamousHorseReason, t: (key: string) => string): string | null {
++    if (reason === 'ok') return null;
++    const [key, zh] = CAPTURE_HINT[reason];
++    const v = t(key);
++    return v === key ? zh : v;
++}
+ 
+ export type HorseQuestStatus = 'none' | 'running' | 'captured' | 'failed';
+ 
+diff --git a/assets/scripts/ui/life/cocos/LifeProtoScene.ts b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+index c5b57db891..1df84f493d 100644
+--- a/assets/scripts/ui/life/cocos/LifeProtoScene.ts
++++ b/assets/scripts/ui/life/cocos/LifeProtoScene.ts
+@@ -288,6 +288,7 @@ import { openLifeMarketBoard } from './LifeMarketBoardPanel';
+ import { MARKET_BOARD_ENABLED } from '../LifeMarketBoardModel';
+ import { MARKET_BOARD_ZH, fillMarketBoardArgs } from './LifeMarketBoardZh';
+ import { LifeHorseEventPanel } from './LifeHorseEventPanel';
++import { captureHorseFeedback } from '../LifeHorseEventModel';
+ import { LifeStablePanel } from './LifeStablePanel';
+ import { parseFamousHorseData } from '../../../core/systems/riding/FamousHorseEvents';
+ import { ownedFamousHorseIds } from '../../../core/systems/riding/HorseStable';
+@@ -6425,7 +6426,13 @@ export class LifeProtoScene extends Component {
+         } catch { tier = 0; }
+         root.addComponent(LifeHorseEventPanel).open({
+             t: this.t, onClose: () => undefined, riderTier: tier, facts: [], force: horseQaOn(), owned,
+-            onCaptured: (id) => { try { services().session.captureFamousHorse(id, parseFamousHorseData(horseJson)); } catch { /* 存檔失敗不擋面板 */ } },
++            onCaptured: (id) => {
++                let hint: string | null = null;
++                try {
++                    hint = captureHorseFeedback(services().session.captureFamousHorseReason(id, parseFamousHorseData(horseJson)), (k) => this.t(k));
++                } catch { /* 存檔失敗不擋面板 */ }
++                if (hint) services().event.emit('SHOW_TOAST', { message: hint, duration: 2.5 });
++            },
+         });
+     }
+ 
+diff --git a/i18n-requests/r60-horse-capture-feedback.json b/i18n-requests/r60-horse-capture-feedback.json
+new file mode 100644
+index 0000000000..50e0431f87
+--- /dev/null
++++ b/i18n-requests/r60-horse-capture-feedback.json
+@@ -0,0 +1,7 @@
++{
++  "task": "r60-horse-capture-feedback",
++  "requests": [
++    { "key": "life.horse.capture_owned", "zhTW": "這匹名駒已在馬廄裡，不必再收。", "screen": "生活圈馬市名駒面板（收服提示 toast）", "maxWidth": 320, "note": "已擁有的名駒再次收服" },
++    { "key": "life.horse.capture_missing", "zhTW": "這次沒能把牠收進馬廄。", "screen": "生活圈馬市名駒面板（收服提示 toast）", "maxWidth": 320, "note": "收服失敗：資料表沒有此馬" }
++  ]
++}
+diff --git a/i18n-requests/r60-horse-capture-feedback.translations.json b/i18n-requests/r60-horse-capture-feedback.translations.json
+new file mode 100644
+index 0000000000..28b243e202
+--- /dev/null
++++ b/i18n-requests/r60-horse-capture-feedback.translations.json
+@@ -0,0 +1,18 @@
++{
++  "task": "r60-horse-capture-feedback",
++  "note": "馬市名駒收服失敗提示",
++  "translations": {
++    "zh-CN": {
++      "life.horse.capture_owned": "这匹名驹已在马厩里，不必再收。",
++      "life.horse.capture_missing": "这次没能把它收进马厩。"
++    },
++    "en": {
++      "life.horse.capture_owned": "This famous steed is already in your stable.",
++      "life.horse.capture_missing": "Couldn't bring this steed into the stable this time."
++    },
++    "ja": {
++      "life.horse.capture_owned": "この名馬はすでに厩舎にいます。",
++      "life.horse.capture_missing": "今回は、この馬を厩舎に迎えられませんでした。"
++    }
++  }
++}
