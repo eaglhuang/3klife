@@ -72,6 +72,23 @@ export function createStreetUnlockAfterFirstBattleSuite(): TestSuite {
         assert.isFalse(session.firstBattleCleared);
     });
 
+    suite.test('讀進另一局的存檔：首戰旗標與首戰門票不可沿用上一局的記憶（缺欄或 false 都不沿用）', async () => {
+        const session = await freshSession(new MemoryStorageAdapter());
+        const other = new GameSession(3);
+        other.setRosterStore(new InMemoryRosterStore([]));
+        other.setSaveService(new PlayerSaveService(new MemoryStorageAdapter()));
+        other.setRandomSource(() => 0.99);
+        await other.startNewGameWithStarters(2, generals);
+        const otherSave = JSON.parse(JSON.stringify(other.createSnapshot()));
+        await session.recordBattle(['zhang-fei'], 'player-win');
+        (session as unknown as { _firstBattleTicketGranted: boolean })._firstBattleTicketGranted = true;
+        assert.isTrue(session.firstBattleCleared);
+        await session.applySnapshot(otherSave);
+        assert.isFalse(session.firstBattleCleared, '另一局沒打過首戰，旗標不可被上一局洗成 true');
+        assert.isFalse(session.firstBattleTicketGranted, '另一局沒領過首戰門票，不可沿用上一局的記憶');
+        assert.isFalse(entryOf(session).open);
+    });
+
     suite.test('鎖定提示分「未打首戰」與「季數未到」', () => {
         const first = streetEntryState({ firstBattleDone: false, seasonIndex: 1 });
         assert.isFalse(first.open);

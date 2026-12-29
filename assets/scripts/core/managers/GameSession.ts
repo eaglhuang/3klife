@@ -14855,6 +14855,10 @@ export class GameSession implements AcademyRecordPort {
      * 舊檔缺 npcPlayerId 時會寫回一次存檔。
      */
     public async applySnapshot(snapshot: PlayerSaveSnapshot): Promise<void> {
+        // 記憶體裡的進度是哪一局：同一局才沿用本次遊玩已達成的一次性旗標，換了別局就以讀入的存檔為準
+        const prevNpcPlayerId = this._npcPlayerId;
+        const incomingNpcPlayerId = normalizeNpcPlayerId(snapshot.npcPlayerId);
+        const sameGame = incomingNpcPlayerId !== null && incomingNpcPlayerId === prevNpcPlayerId;
         // 套用到一半丟錯就一直維持「不可落盤」，下次讀檔成功才解除
         this._applying += 1;
         // 換了一份進度：上一份還沒結束的戰鬥結算不再壓存檔
@@ -15014,14 +15018,14 @@ export class GameSession implements AcademyRecordPort {
         this._autoNurtureTickets = normalizeAutoNurtureTickets(snapshot.resources?.autoNurtureTickets);
         this._mainlineNurtureClearedOnce = normalizeFlag(snapshot.resources?.mainlineNurtureClearedOnce);
         // 舊檔沒有旗標：已有通關紀錄視為打過首戰，否則 false
-        // 本次遊玩已打贏首戰就不可被較舊的存檔洗回 false：戰後存檔還在寫、玩家就回大廳時，大廳讀到的是戰前舊檔，
-        // 會讓「出去逛逛」打贏後仍上鎖（PROG-2-11004）。新局由 startNewGame 重置，不受此影響。
-        this._firstBattleCleared = this._firstBattleCleared
+        // 同一局內已打贏首戰就不可被較舊的存檔洗回 false：戰後存檔還在寫、玩家就回大廳時，大廳讀到的是戰前舊檔，
+        // 會讓「出去逛逛」打贏後仍上鎖（PROG-2-11004）。換了別局（npcPlayerId 不同）則不沿用，以讀入的存檔為準。新局由 startNewGame 重置。
+        this._firstBattleCleared = (sameGame && this._firstBattleCleared)
             || normalizeFlag(snapshot.resources?.firstBattleCleared) || this._clearedStageIds.length > 0;
         this._openingRedFaceShown = normalizeFlag(snapshot.resources?.openingRedFaceShown)
             || (snapshot.resources?.firstBattleCleared === undefined && this._clearedStageIds.length > 0);
         this._mentorGuideDone = normalizeFlag(snapshot.resources?.mentorGuideDone);
-        this._firstBattleTicketGranted = this._firstBattleTicketGranted || normalizeFlag(snapshot.resources?.firstBattleTicketGranted);
+        this._firstBattleTicketGranted = (sameGame && this._firstBattleTicketGranted) || normalizeFlag(snapshot.resources?.firstBattleTicketGranted);
         this._yearEndDefenseYear = normalizeYearEndDefenseYear(snapshot.resources?.yearEndDefenseYear);
         this._yearEndDefenseResult = normalizeYearEndDefenseResult(snapshot.resources?.yearEndDefenseResult);
         this._mentorUnlockPromptShown = normalizeFlag(snapshot.resources?.mentorUnlockPromptShown);
