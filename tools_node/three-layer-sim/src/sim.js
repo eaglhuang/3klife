@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const F = require('./formula.js');
 const S = require('./strategy.js');
+const B = require('./blockers.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const DATA = path.join(ROOT, 'data');
@@ -105,7 +106,9 @@ function run(opts = {}) {
     rng: makeRng(params.strategy.randomSeed), games: params.strategy.randomGames,
   });
 
-  return { pairs, aptRows, neverUlt, neverTac, budgets, nUlt: ultimates.length, nTac: tactics.length, nPeople: teachers.people.length, strategy };
+  const blockers = B.analyze({ people: teachers.people, cats: CATS, ultimates, byId, pairs, buildPedigree });
+
+  return { pairs, aptRows, neverUlt, neverTac, budgets, nUlt: ultimates.length, nTac: tactics.length, nPeople: teachers.people.length, strategy, blockers };
 }
 
 function toMarkdown(r) {
@@ -155,7 +158,7 @@ function toMarkdown(r) {
   L.push('');
   L.push(st.verdict.ok ? `結論：有明顯最強解：${st.verdict.strongest}。` : '結論：無明顯最強解（沒有一種打法在四個天數都領先第二名至少 1 項）。');
   L.push('');
-  return L.join('\n') + '\n';
+  return L.join('\n') + '\n' + B.blockersMarkdown(r.blockers, r.nUlt);
 }
 
 function main() {
