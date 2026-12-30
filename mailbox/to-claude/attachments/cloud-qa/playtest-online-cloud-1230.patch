@@ -1,0 +1,56 @@
+diff --git a/tools_node/playtest-online.js b/tools_node/playtest-online.js
+index 54d28c55e7..d115352ccb 100644
+--- a/tools_node/playtest-online.js
++++ b/tools_node/playtest-online.js
+@@ -749,6 +749,11 @@ async function main() {
+         if (perfProbe) await perfProbe.begin().catch(() => {});
+         rm.takeBlocked(); // 清掉前一步殘留的「被擋住」紀錄
+         if (await ensurePageAlive(`步驟 ${name} 開始前頁面已失效`)) rec.detail.pageRecovered = true;
++        // 每日補給等獎勵畫面：像玩家一樣點一下收下（「點畫面任何地方收下」）
++        for (let i = 0; i < 4 && await page.evaluate(() => Boolean(window.__pt) && window.__pt.activeNodeNames('^RewardScreen$').length > 0).catch(() => false); i++) {
++            await page.mouse.click(Math.round(viewport.width / 2), Math.round(viewport.height * 0.82));
++            await delay(1500);
++        }
+         const clearedPopups = await clearBlockingPopups(name).catch((e) => { console.log(`[playtest] 清除擋路彈窗失敗（${name}）：${String(e && e.message).split('\n')[0]}`); return []; });
+         if (clearedPopups.length) rec.detail.clearedPopups = clearedPopups.map((c) => c.kind);
+         try {
+@@ -924,7 +929,7 @@ async function main() {
+             executablePath: browserPath,
+             headless: true,
+             defaultViewport: viewport,
+-            args: [...(args['no-gpu'] ? ['--disable-gpu'] : ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist']), '--no-sandbox', '--disable-dev-shm-usage', '--disable-http-cache', '--allow-file-access-from-files'],
++            args: [...(args['no-gpu'] ? ['--disable-gpu'] : ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']), '--no-sandbox', '--disable-dev-shm-usage', '--disable-http-cache', '--allow-file-access-from-files'],
+         });
+         liveBrowser = browser;
+         // 每次執行都是全新情境：沒有舊的 localStorage／IndexedDB／快取，等同新玩家
+@@ -996,7 +1001,7 @@ async function main() {
+             const REPEATABLE = ['BtnNextTutorial']; // 多頁「繼續」鈕，可重複點直到消失（教學 3 頁）
+             const openingT0 = Date.now();
+             const clickLog = []; // 每次點擊的相對秒數與目標（點擊數與耗時的取證）
+-            const logClick = (what) => clickLog.push({ sec: Math.round((Date.now() - openingT0) / 100) / 10, what });
++            const logClick = (what) => (console.log('[click]', what), 0) || clickLog.push({ sec: Math.round((Date.now() - openingT0) / 100) / 10, what });
+             const shot = new Set();
+             const retries = {};
+             const deadline = Date.now() + stuckMs;
+@@ -1031,13 +1036,19 @@ async function main() {
+                     // 連續 45 秒沒有任何規格中的按鈕可按，視為開場結束；沒出現的步驟記為缺漏（不默默略過）
+                     if (idleSince === null) idleSince = Date.now();
+                     // 規格外但實際出現的收尾按鈕（抽卡結果的關閉）：先點它，並記入 extraClicked
+-                    const extra = visible.find((n) => /^GachaPullResult_(close|back)$/i.test(n));
++                    const extra = visible.find((n) => /^BtnConfirmYes$/.test(n)) || visible.find((n) => /^GachaPullResult_(close|back)$|^BtnRegionSettle$|^BtnOriginConfirm$/i.test(n));
+                     if (extra && await clickButton('^' + extra + '$')) {
+-                        (rec.detail.extraClicked = rec.detail.extraClicked || []).push(extra);
++                        (rec.detail.extraClicked = rec.detail.extraClicked || []).push(extra); logClick(extra); await delay(2500); await page.screenshot({ path: path.join(outDir, `02x-${clickLog.length}-${extra}.png`) }); console.log('[after]', (await listButtons()).join(','));
+                         idleSince = null;
+                         await delay(1500);
+                         continue;
+                     }
++                    if (await page.evaluate(() => window.__pt.activeNodeNames('^TenPullCard:9$').length > 0)) {
++                        await page.mouse.click(Math.round(viewport.width * (viewport.width < viewport.height ? 0.7 : 0.578)), Math.round(viewport.height * (viewport.width < viewport.height ? 0.9 : 0.961)));
++                        logClick('十連全收'); done.add('GachaPullResult_close'); idleSince = null; await delay(3000);
++                        await page.screenshot({ path: path.join(outDir, '02y-after-tenpull.png') }); console.log('[after]', (await listButtons()).join(','));
++                        continue;
++                    }
+                     // 亮相／過場等沒有按鈕、靠點畫面推進的畫面：閒置超過 5 秒就像玩家一樣點視窗中央
+                     if (Date.now() - idleSince > 5000) {
+                         await page.mouse.click(Math.round(viewport.width / 2), Math.round(viewport.height / 2));
