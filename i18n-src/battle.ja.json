@@ -281,7 +281,7 @@
   "battle.strategist.wisdom_meter": "智謀 {0}/{1}",
   "battle.awakening.reveal_line": "🔓 鎖が砕けた！【覚醒】{0}",
   "battle.awakening.freeze_title": "🔓 {0} 覚醒！",
-  "battle.blackbox.contextLost": "画面が途切れた。タップで続行",
+  "battle.blackbox.contextLost": "中断しました。タップで再開",
   "battle.portrait.recenter": "自軍へ戻る",
   "battle.bighead.mode.front": "正面",
   "battle.bighead.mode.angled": "斜め",

@@ -281,7 +281,7 @@
   "battle.strategist.wisdom_meter": "Wisdom {0}/{1}",
   "battle.awakening.reveal_line": "🔓 Chains shattered! [Awakened] {0}",
   "battle.awakening.freeze_title": "🔓 {0} Awakened!",
-  "battle.blackbox.contextLost": "Screen lost. Tap to continue.",
+  "battle.blackbox.contextLost": "Paused. Tap to resume",
   "battle.portrait.recenter": "Back to Allies",
   "battle.bighead.mode.front": "Front",
   "battle.bighead.mode.angled": "Angled",
