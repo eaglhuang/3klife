@@ -32,6 +32,7 @@ import type { AuthorityResponse } from './do/PlayerAuthority';
 import { GooglePlayHttpApi, type GooglePlayApi } from './iap/GooglePlayApi';
 import { GooglePlayService } from './iap/GooglePlayService';
 import { runAlertChecks } from './ops/Alerts';
+import { crashIngestEnabled, ingestCrash, opsTokenOk, purgeOldCrashes, topCrashes, validateCrashBatch } from './crash/CrashIntake';
 
 export { PlayerAuthority } from './do/PlayerAuthority';
 import { CRON_REGRANT, SERVICE_NAME } from './constants';
@@ -240,6 +241,36 @@ export async function route(req: Request, env: Env, deps: WorkerDeps = defaultDe
     return withCors(await routeInner(req, env, deps), origin);
 }
 
+const CRASH_ROUTE = '/api/v1/crash';
+const CRASH_TOP_ROUTE = '/api/v1/ops/crash/top';
+const CRASH_MAX_BODY = 8 * 1024;
+
+/** 錯誤收件口：格式錯回 400；其他一律 202（開關關、超額、資料庫壞都不讓遊戲端重試或卡住） */
+async function handleCrash(req: Request, env: Env, now: number): Promise<Response> {
+    const text = await req.text();
+    if (text.length > CRASH_MAX_BODY) return json({ ok: false, errorCode: 'E100', message: 'too large' }, 400);
+    let body: unknown;
+    try { body = JSON.parse(text); } catch { return json({ ok: false, errorCode: 'E100', message: 'bad json' }, 400); }
+    const check = validateCrashBatch(body);
+    if (!check.ok) return json({ ok: false, errorCode: 'E100', message: check.reason }, 400);
+    if (!crashIngestEnabled(env.CRASH_INGEST) || !env.CRASH_DB) return json({ ok: true, accepted: 0 }, 202);
+    try {
+        const out = await ingestCrash(env.CRASH_DB, check.items, check.anon, now);
+        return json({ ok: true, accepted: out.counted }, 202);
+    } catch (error) {
+        safeLog('error', 'crash.ingest_failed', { error });
+        return json({ ok: true, accepted: 0 }, 202);
+    }
+}
+
+/** 錯誤統計：要營運權杖；依版本回次數最多、影響裝置最多的前 20 種 */
+async function handleCrashTop(url: URL, req: Request, env: Env, now: number): Promise<Response> {
+    if (!opsTokenOk(env.OPS_TOKEN, req.headers.get('authorization'))) return json({ ok: false, errorCode: 'E790', message: 'unauthorized' }, 401);
+    const ver = url.searchParams.get('ver') ?? '';
+    if (!/^[A-Za-z0-9._-]{1,32}$/.test(ver) || !env.CRASH_DB) return json({ ok: false, errorCode: 'E100', message: 'ver' }, 400);
+    return json({ ok: true, result: await topCrashes(env.CRASH_DB, ver), serverTime: now });
+}
+
 async function routeInner(req: Request, env: Env, deps: WorkerDeps): Promise<Response> {
     const now = deps.clock.now();
     const url = new URL(req.url);
@@ -252,6 +283,9 @@ async function routeInner(req: Request, env: Env, deps: WorkerDeps): Promise<Res
         if (!path.startsWith('/api/v1/')) return json({ ok: false, errorCode: 'E001', message: 'not found' }, 404);
         // 玩家資料匯出的一次性下載（PROG-2-12340）：代碼本身就是憑證，不需權杖
         if (path === EXPORT_DOWNLOAD_ROUTE && req.method === 'GET') return await handleExportDownload(env, url.searchParams.get('t'), now);
+        // 嚴重錯誤收件口與統計（PROG-2-12725）：不需玩家權杖；自己吞錯，不影響主服務
+        if (path === CRASH_ROUTE && req.method === 'POST') return await handleCrash(req, env, now);
+        if (path === CRASH_TOP_ROUTE && req.method === 'GET') return await handleCrashTop(url, req, env, now);
         if (req.method !== 'POST' && !(req.method === 'GET' && (path === '/api/v1/events' || path === '/api/v1/rank/board'))) {
             return json({ ok: false, errorCode: 'E001', message: 'method not allowed' }, 405);
         }
@@ -293,6 +327,13 @@ export async function runScheduled(cron: string, env: Env, deps: Pick<WorkerDeps
     const purged = await purgeDueAccounts(env, now);
     if (purged.purged > 0) safeLog('info', 'cron', { task: 'account.purge', ...purged });
     const anomalies = await purgeOldAnomalies(env.DB, now);
+    if (env.CRASH_DB) {
+        try {
+            await purgeOldCrashes(env.CRASH_DB, now);
+        } catch (error) {
+            safeLog('error', 'crash.purge_failed', { error });
+        }
+    }
     let r2Expired = 0;
     for (const prefix of R2_ARCHIVE_PREFIXES) r2Expired += await sweepR2(env.CONTENT, env.HOT, prefix, now, DEFAULT_RETENTION.archiveDays);
     r2Expired += await sweepR2(env.CONTENT, env.HOT, DO_BACKUP_PREFIX, now, DO_BACKUP_DAYS);
