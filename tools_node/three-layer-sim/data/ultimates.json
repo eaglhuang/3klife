@@ -1,0 +1,277 @@
+{
+  "_假資料": "假資料；名稱、門檻、天數皆為試算用。",
+  "_格式": "id, name, owner(祖師 id 或 null), category(六類悟性之一), need(所需悟性), days(學成天數，採用值), daysDraft(初稿值，僅留紀錄)",
+  "items": [
+    {
+      "id": "ult-fake-01",
+      "name": "假奧義01",
+      "owner": "F23",
+      "category": "謀略",
+      "need": 65,
+      "daysDraft": 24,
+      "days": 14
+    },
+    {
+      "id": "ult-fake-02",
+      "name": "假奧義02",
+      "owner": "F51",
+      "category": "謀略",
+      "need": 79,
+      "daysDraft": 32,
+      "days": 19
+    },
+    {
+      "id": "ult-fake-03",
+      "name": "假奧義03",
+      "owner": "F04",
+      "category": "謀略",
+      "need": 80,
+      "daysDraft": 28,
+      "days": 17
+    },
+    {
+      "id": "ult-fake-04",
+      "name": "假奧義04",
+      "owner": "F03",
+      "category": "猛攻",
+      "need": 52,
+      "daysDraft": 32,
+      "days": 19
+    },
+    {
+      "id": "ult-fake-05",
+      "name": "假奧義05",
+      "owner": "F36",
+      "category": "疾行",
+      "need": 41,
+      "daysDraft": 32,
+      "days": 19
+    },
+    {
+      "id": "ult-fake-06",
+      "name": "假奧義06",
+      "owner": "F25",
+      "category": "謀略",
+      "need": 59,
+      "daysDraft": 28,
+      "days": 17
+    },
+    {
+      "id": "ult-fake-07",
+      "name": "假奧義07",
+      "owner": "F01",
+      "category": "統御",
+      "need": 40,
+      "daysDraft": 40,
+      "days": 24
+    },
+    {
+      "id": "ult-fake-08",
+      "name": "假奧義08",
+      "owner": "F18",
+      "category": "守備",
+      "need": 43,
+      "daysDraft": 32,
+      "days": 19
+    },
+    {
+      "id": "ult-fake-09",
+      "name": "假奧義09",
+      "owner": "F80",
+      "category": "疾行",
+      "need": 66,
+      "daysDraft": 40,
+      "days": 24
+    },
+    {
+      "id": "ult-fake-10",
+      "name": "假奧義10",
+      "owner": "F15",
+      "category": "猛攻",
+      "need": 46,
+      "daysDraft": 32,
+      "days": 19
+    },
+    {
+      "id": "ult-fake-11",
+      "name": "假奧義11",
+      "owner": "F02",
+      "category": "統御",
+      "need": 54,
+      "daysDraft": 36,
+      "days": 22
+    },
+    {
+      "id": "ult-fake-12",
+      "name": "假奧義12",
+      "owner": "F23",
+      "category": "守備",
+      "need": 60,
+      "daysDraft": 20,
+      "days": 12
+    },
+    {
+      "id": "ult-fake-13",
+      "name": "假奧義13",
+      "owner": "F09",
+      "category": "猛攻",
+      "need": 73,
+      "daysDraft": 36,
+      "days": 22
+    },
+    {
+      "id": "ult-fake-14",
+      "name": "假奧義14",
+      "owner": "F48",
+      "category": "疾行",
+      "need": 52,
+      "daysDraft": 36,
+      "days": 22
+    },
+    {
+      "id": "ult-fake-15",
+      "name": "假奧義15",
+      "owner": "F01",
+      "category": "統御",
+      "need": 46,
+      "daysDraft": 20,
+      "days": 12
+    },
+    {
+      "id": "ult-fake-16",
+      "name": "假奧義16",
+      "owner": "F60",
+      "category": "內政",
+      "need": 72,
+      "daysDraft": 40,
+      "days": 24
+    },
+    {
+      "id": "ult-fake-17",
+      "name": "假奧義17",
+      "owner": "F37",
+      "category": "疾行",
+      "need": 75,
+      "daysDraft": 40,
+      "days": 24
+    },
+    {
+      "id": "ult-fake-18",
+      "name": "假奧義18",
+      "owner": "F67",
+      "category": "統御",
+      "need": 60,
+      "daysDraft": 40,
+      "days": 24
+    },
+    {
+      "id": "ult-fake-19",
+      "name": "假奧義19",
+      "owner": "F19",
+      "category": "內政",
+      "need": 61,
+      "daysDraft": 32,
+      "days": 19
+    },
+    {
+      "id": "ult-fake-20",
+      "name": "假奧義20",
+      "owner": "F20",
+      "category": "統御",
+      "need": 79,
+      "daysDraft": 20,
+      "days": 12
+    },
+    {
+      "id": "ult-fake-21",
+      "name": "假奧義21",
+      "owner": "F15",
+      "category": "守備",
+      "need": 49,
+      "daysDraft": 32,
+      "days": 19
+    },
+    {
+      "id": "ult-fake-22",
+      "name": "假奧義22",
+      "owner": "F12",
+      "category": "守備",
+      "need": 58,
+      "daysDraft": 28,
+      "days": 17
+    },
+    {
+      "id": "ult-fake-23",
+      "name": "假奧義23",
+      "owner": "F53",
+      "category": "統御",
+      "need": 71,
+      "daysDraft": 28,
+      "days": 17
+    },
+    {
+      "id": "ult-fake-24",
+      "name": "假奧義24",
+      "owner": "F22",
+      "category": "謀略",
+      "need": 69,
+      "daysDraft": 36,
+      "days": 22
+    },
+    {
+      "id": "ult-fake-25",
+      "name": "假奧義25",
+      "owner": "F26",
+      "category": "猛攻",
+      "need": 41,
+      "daysDraft": 36,
+      "days": 22
+    },
+    {
+      "id": "ult-fake-26",
+      "name": "假奧義26",
+      "owner": "F01",
+      "category": "猛攻",
+      "need": 45,
+      "daysDraft": 32,
+      "days": 19
+    },
+    {
+      "id": "ult-fake-27",
+      "name": "假奧義27",
+      "owner": "F75",
+      "category": "統御",
+      "need": 71,
+      "daysDraft": 20,
+      "days": 12
+    },
+    {
+      "id": "ult-fake-28",
+      "name": "假奧義28",
+      "owner": "F60",
+      "category": "猛攻",
+      "need": 41,
+      "daysDraft": 40,
+      "days": 24
+    },
+    {
+      "id": "ult-fake-29",
+      "name": "假奧義29",
+      "owner": "F57",
+      "category": "統御",
+      "need": 68,
+      "daysDraft": 32,
+      "days": 19
+    },
+    {
+      "id": "ult-fake-30",
+      "name": "假奧義30",
+      "owner": "F41",
+      "category": "謀略",
+      "need": 40,
+      "daysDraft": 32,
+      "days": 19
+    }
+  ],
+  "_調整": "days 由 daysDraft（初稿）×0.6 取整得出，為達 50/70 天目標之假設調整（見 README）。"
+}

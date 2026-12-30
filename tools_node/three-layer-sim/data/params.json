@@ -1,0 +1,28 @@
+{
+  "_假資料": "試算用可調數值。公式定義在 src/formula.js，這裡只放數值。",
+  "_說明": "tacticLv1Days 取自規格 §F2 範例（普通 4 天、稀有 ×1.5 = 6 天）。discount 依 §F2 A/3：悟性超出需求，天數減少，最多減半；級數與每級折扣為待模擬的假設值。",
+  "seed": 20261230,
+  "samplePairs": 200,
+  "budgetsDays": [
+    50,
+    60,
+    70,
+    100
+  ],
+  "tacticLv1Days": {
+    "普通": 6,
+    "稀有": 12
+  },
+  "discount": {
+    "stepPoints": 10,
+    "perLevel": 0.1,
+    "maxLevel": 5,
+    "maxDiscount": 0.5
+  },
+  "_調整": "tacticLv1Days 由規格範例 普通 4／稀有 6 調為 普通 6／稀有 12（假設值，見 README）。",
+  "strategy": {
+    "randomGames": 30,
+    "randomSeed": 20261231,
+    "_說明": "玩家打法比較：隨便選的局數與種子（假資料，見 src/strategy.js）"
+  }
+}

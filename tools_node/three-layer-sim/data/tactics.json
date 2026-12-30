@@ -1,0 +1,174 @@
+{
+  "_假資料": "假資料；名稱、門檻為試算用。",
+  "_格式": "id, name, category, rarity(普通|稀有), need(所需悟性)。Lv1 天數由 params.json 的 tacticLv1Days 依 rarity 決定。",
+  "items": [
+    {
+      "id": "tac-fake-01",
+      "name": "假戰法01",
+      "category": "猛攻",
+      "rarity": "普通",
+      "need": 21
+    },
+    {
+      "id": "tac-fake-02",
+      "name": "假戰法02",
+      "category": "疾行",
+      "rarity": "稀有",
+      "need": 48
+    },
+    {
+      "id": "tac-fake-03",
+      "name": "假戰法03",
+      "category": "內政",
+      "rarity": "稀有",
+      "need": 66
+    },
+    {
+      "id": "tac-fake-04",
+      "name": "假戰法04",
+      "category": "守備",
+      "rarity": "普通",
+      "need": 37
+    },
+    {
+      "id": "tac-fake-05",
+      "name": "假戰法05",
+      "category": "內政",
+      "rarity": "普通",
+      "need": 37
+    },
+    {
+      "id": "tac-fake-06",
+      "name": "假戰法06",
+      "category": "疾行",
+      "rarity": "稀有",
+      "need": 21
+    },
+    {
+      "id": "tac-fake-07",
+      "name": "假戰法07",
+      "category": "統御",
+      "rarity": "普通",
+      "need": 42
+    },
+    {
+      "id": "tac-fake-08",
+      "name": "假戰法08",
+      "category": "疾行",
+      "rarity": "普通",
+      "need": 24
+    },
+    {
+      "id": "tac-fake-09",
+      "name": "假戰法09",
+      "category": "守備",
+      "rarity": "稀有",
+      "need": 48
+    },
+    {
+      "id": "tac-fake-10",
+      "name": "假戰法10",
+      "category": "統御",
+      "rarity": "普通",
+      "need": 34
+    },
+    {
+      "id": "tac-fake-11",
+      "name": "假戰法11",
+      "category": "猛攻",
+      "rarity": "稀有",
+      "need": 29
+    },
+    {
+      "id": "tac-fake-12",
+      "name": "假戰法12",
+      "category": "疾行",
+      "rarity": "普通",
+      "need": 27
+    },
+    {
+      "id": "tac-fake-13",
+      "name": "假戰法13",
+      "category": "守備",
+      "rarity": "普通",
+      "need": 20
+    },
+    {
+      "id": "tac-fake-14",
+      "name": "假戰法14",
+      "category": "疾行",
+      "rarity": "稀有",
+      "need": 20
+    },
+    {
+      "id": "tac-fake-15",
+      "name": "假戰法15",
+      "category": "守備",
+      "rarity": "普通",
+      "need": 53
+    },
+    {
+      "id": "tac-fake-16",
+      "name": "假戰法16",
+      "category": "內政",
+      "rarity": "稀有",
+      "need": 69
+    },
+    {
+      "id": "tac-fake-17",
+      "name": "假戰法17",
+      "category": "謀略",
+      "rarity": "稀有",
+      "need": 62
+    },
+    {
+      "id": "tac-fake-18",
+      "name": "假戰法18",
+      "category": "疾行",
+      "rarity": "稀有",
+      "need": 52
+    },
+    {
+      "id": "tac-fake-19",
+      "name": "假戰法19",
+      "category": "統御",
+      "rarity": "普通",
+      "need": 40
+    },
+    {
+      "id": "tac-fake-20",
+      "name": "假戰法20",
+      "category": "內政",
+      "rarity": "稀有",
+      "need": 69
+    },
+    {
+      "id": "tac-fake-21",
+      "name": "假戰法21",
+      "category": "內政",
+      "rarity": "稀有",
+      "need": 44
+    },
+    {
+      "id": "tac-fake-22",
+      "name": "假戰法22",
+      "category": "統御",
+      "rarity": "稀有",
+      "need": 22
+    },
+    {
+      "id": "tac-fake-23",
+      "name": "假戰法23",
+      "category": "守備",
+      "rarity": "普通",
+      "need": 63
+    },
+    {
+      "id": "tac-fake-24",
+      "name": "假戰法24",
+      "category": "內政",
+      "rarity": "稀有",
+      "need": 38
+    }
+  ]
+}
