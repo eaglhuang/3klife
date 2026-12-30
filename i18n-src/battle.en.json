@@ -275,5 +275,6 @@
   "settle.lordwar.raided": "Raided, but city held | Grain -{0}",
   "battle.stage.engineer_hint": "Sappers are tearing down the camp. Stop them first!",
   "ui.battle_resume.saving": "Saving the last battle’s result…",
-  "ui.battle_resume.stuck": "Result not saved yet. Reopen the game to continue this battle."
+  "ui.battle_resume.stuck": "Result not saved yet. Reopen the game to continue this battle.",
+  "battle.personal_sortie.name": "{0} Sortie"
 }

@@ -1,5 +1,6 @@
 {
   "intel.err.silver": "Not enough silver to ask around.",
   "intel.err.unavailable": "No intel: fallen or gone.",
-  "intel.err.nothing_new": "Nothing new to learn."
+  "intel.err.nothing_new": "Nothing new to learn.",
+  "ui.intel.echo_domestic": "Scout report: {0} is coming for you next season"
 }

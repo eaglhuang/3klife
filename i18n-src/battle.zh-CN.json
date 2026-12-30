@@ -275,5 +275,6 @@
   "settle.lordwar.raided": "敌军掠粮收兵，城没丢｜军粮 -{0}",
   "battle.stage.engineer_hint": "工兵在拆寨，先拦住他们！",
   "ui.battle_resume.saving": "正在记下上一场战果，请稍候…",
-  "ui.battle_resume.stuck": "战果还没记好，请重新打开游戏，这一场可以接着打。"
+  "ui.battle_resume.stuck": "战果还没记好，请重新打开游戏，这一场可以接着打。",
+  "battle.personal_sortie.name": "{0}之战"
 }

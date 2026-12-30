@@ -1,0 +1,5 @@
+{
+  "ui.campaign.rumor_believed_auto": "他們信了假消息，防備鬆了（親自指揮不受影響）。",
+  "ui.campaign.rumor_exposed_auto": "他們識破假消息，嚴陣以待（親自指揮不受影響）。",
+  "ui.campaign.intel": "探子：{0}"
+}

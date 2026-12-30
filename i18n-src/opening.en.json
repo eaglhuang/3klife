@@ -9,5 +9,6 @@
   "ui.opening.intro.p2_first_year": "Reliving that old Three Kingdoms game again?\nRegrets can be rewritten.\nWe readied a dream deck and holo helmet; six youths await you.",
   "ui.opening.intro.p4_first_year": "Light swirls; old souls are drawn into the rift.",
   "ui.opening.intro.p4_button": "Start the draw",
-  "ui.opening.intro.p4_button_first_year": "Open the Gate"
+  "ui.opening.intro.p4_button_first_year": "Open the Gate",
+  "ui.opening.letter.close": "Accept"
 }

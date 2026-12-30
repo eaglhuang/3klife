@@ -275,5 +275,6 @@
   "settle.lordwar.raided": "兵糧を奪われ撤兵、城は無事｜兵糧 -{0}",
   "battle.stage.engineer_hint": "工兵が寨を壊している。まず止めよ！",
   "ui.battle_resume.saving": "前回の戦果を記録中です…",
-  "ui.battle_resume.stuck": "戦果を記録中です。ゲームを開き直せば、この戦いを続けられます。"
+  "ui.battle_resume.stuck": "戦果を記録中です。ゲームを開き直せば、この戦いを続けられます。",
+  "battle.personal_sortie.name": "{0}出陣"
 }

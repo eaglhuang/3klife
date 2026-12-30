@@ -1,0 +1,5 @@
+{
+  "ui.campaign.rumor_believed_auto": "偽の情報を信じ、警戒が緩みました（自ら指揮する場合は影響なし）。",
+  "ui.campaign.rumor_exposed_auto": "偽の情報を見抜き、警戒を固めました（自ら指揮する場合は影響なし）。",
+  "ui.campaign.intel": "間者：{0}"
+}

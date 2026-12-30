@@ -1,5 +1,6 @@
 {
   "intel.err.silver": "银两不够，先凑齐再打听",
   "intel.err.unavailable": "这家打听不到（已灭亡或不在）",
-  "intel.err.nothing_new": "再看也没有新消息"
+  "intel.err.nothing_new": "再看也没有新消息",
+  "ui.intel.echo_domestic": "探子回报：{0}下一季冲着你来"
 }

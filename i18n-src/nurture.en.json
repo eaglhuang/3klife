@@ -1,4 +1,5 @@
 {
   "ui.nurture.flow_empty_hint": "No heirs to tend. Fate is chosen at 5; training starts at 15.",
-  "ui.nurture.rite.enrollment_age_note": " (After academy)"
+  "ui.nurture.rite.enrollment_age_note": " (After academy)",
+  "ui.nurture.flow_empty_first_year": "Only your own heirs can be nurtured here, and none are ready yet. The youths around you start studying at the Academy in spring of Year 2."
 }

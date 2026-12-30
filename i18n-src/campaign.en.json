@@ -1,0 +1,5 @@
+{
+  "ui.campaign.rumor_believed_auto": "They believed the false rumor and let their guard down. (Your personal command is unaffected.)",
+  "ui.campaign.rumor_exposed_auto": "They saw through the false rumor and stood ready. (Your personal command is unaffected.)",
+  "ui.campaign.intel": "Scout: {0}"
+}

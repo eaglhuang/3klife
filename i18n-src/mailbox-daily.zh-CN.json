@@ -71,5 +71,6 @@
   "ui.mailbox.note.chronicleSub": "天下和街上的消息",
   "ui.mailbox.note.dailySub": "今天的消息",
   "ui.mailbox.note.offer": "红颜来信",
-  "ui.mailbox.note.offerSub": "有人写信给你"
+  "ui.mailbox.note.offerSub": "有人写信给你",
+  "ui.mailbox.note.letter": "红颜书信"
 }
