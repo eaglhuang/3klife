@@ -1,0 +1,54 @@
+diff --git a/tests/CommandRating.test.ts b/tests/CommandRating.test.ts
+index 9095a893..15faf162 100644
+--- a/tests/CommandRating.test.ts
++++ b/tests/CommandRating.test.ts
+@@ -17,7 +17,7 @@ import type { GeneralConfig } from '../assets/scripts/core/models/GeneralUnit';
+ import { Weather } from '../assets/scripts/shared/CommonEnums';
+ import { TROOP_COMMAND_CONFIG, TROOP_COMMAND_SOURCE_IDS, calculateTroopCommandMultiplier, type TroopCommandConfig } from '../assets/scripts/core/systems/TroopCommandBonus';
+ import { setTroopCommandConfigOverride, setTroopCommandOverride } from '../assets/scripts/core/config/TroopCommandSwitch';
+-import { troopCommandInputOfGeneral } from '../assets/scripts/battle/shared/TroopCommandInputs';
++import { troopCommandGateProblems, troopCommandInputOfGeneral } from '../assets/scripts/battle/shared/TroopCommandInputs';
+ import { BattleController } from '../assets/scripts/battle/controllers/BattleController';
+ import { GeneralUnit } from '../assets/scripts/core/models/GeneralUnit';
+ import { Faction } from '../assets/scripts/core/config/Constants';
+@@ -260,6 +260,40 @@ export function createCommandRatingSuite(): TestSuite {
+         }
+     });
+ 
++    suite.test('統軍來源：裝備、戰法、奧義、世家、道具、人脈、學府、虎符都在公式裡；未實裝者權重 0 且守門無問題', () => {
++        for (const id of ['academy', 'equipment', 'tactic', 'ultimate', 'family', 'tally', 'item', 'network'] as const) {
++            assert.isTrue(TROOP_COMMAND_SOURCE_IDS.includes(id), `${id} 不在公式來源裡`);
++            assert.isTrue(!!TROOP_COMMAND_CONFIG.sources[id], `${id} 沒有權重`);
++        }
++        for (const id of ['tactic', 'family', 'item', 'network'] as const) {
++            assert.equals(0, TROOP_COMMAND_CONFIG.sources[id].coef, `${id} 尚未實裝，權重應為 0`);
++        }
++        assert.equals('', troopCommandGateProblems((id) => TROOP_COMMAND_CONFIG.sources[id].coef).join(), '係數>0 卻戰場讀不到的來源');
++    });
++
++    suite.test('統軍加成關閉：沒有統軍輸入時，帶正式權重表與不帶統軍設定的評價逐位元相同', () => {
++        const g = officer({ luk: 50 });
++        assert.equals(1, commandMultiplier(g, { troopCommand: TROOP_COMMAND_CONFIG }), '沒有統軍輸入時乘數應為 1');
++        for (const troop of COMMAND_TROOPS) {
++            assert.equals(JSON.stringify(rateCommand(g, troop)), JSON.stringify(rateCommand(g, troop, { troopCommand: TROOP_COMMAND_CONFIG })), troop);
++        }
++    });
++
++    suite.test('只影響評價顯示：戰鬥目錄不引用評價模組；戰鬥乘數不讀評價的分級或原因', () => {
++        const fs = require('fs') as typeof import('fs');
++        const path = require('path') as typeof import('path');
++        const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (
++            e.isDirectory() ? walk(path.join(dir, e.name)) : e.name.endsWith('.ts') ? [path.join(dir, e.name)] : []));
++        const battleDir = path.join(__dirname, '..', 'assets', 'scripts', 'battle');
++        const hits = walk(battleDir).filter((f) => /CommandRating/.test(fs.readFileSync(f, 'utf8')));
++        assert.equals('', hits.map((f) => path.relative(battleDir, f)).join(), '戰鬥端不應引用評價');
++        const g = sample();
++        const cfg = weighted(1);
++        const before = calculateTroopCommandMultiplier(commandTroopInputOf(g), cfg).multiplier;
++        rateCommand(g, 'infantry', { troopCommand: cfg });
++        assert.isTrue(Object.is(before, calculateTroopCommandMultiplier(commandTroopInputOf(g), cfg).multiplier), '評價不應改變乘數');
++    });
++
+     suite.test('大廳接線：開關開著時出征編制掛上小牌、敵將顯示問號；沒有主將就收掉', () => withNodes(() => {
+         // eslint-disable-next-line @typescript-eslint/no-require-imports
+         const Module = require('module') as { _load: (request: string, ...rest: unknown[]) => unknown };
