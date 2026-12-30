@@ -2,7 +2,7 @@
   "ver": "1.0.27",
   "importer": "image",
   "imported": true,
-  "uuid": "561dc1ef-694f-4051-a2c9-f52afaf1ba36",
+  "uuid": "9b7fe508-cfcd-44ed-8927-e2b9dd88e066",
   "files": [
     ".json",
     ".png"
@@ -10,7 +10,7 @@
   "subMetas": {
     "6c48a": {
       "importer": "texture",
-      "uuid": "561dc1ef-694f-4051-a2c9-f52afaf1ba36@6c48a",
+      "uuid": "9b7fe508-cfcd-44ed-8927-e2b9dd88e066@6c48a",
       "displayName": "teahouse_hotspots",
       "id": "6c48a",
       "name": "texture",
@@ -22,7 +22,7 @@
         "mipfilter": "none",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "561dc1ef-694f-4051-a2c9-f52afaf1ba36",
+        "imageUuidOrDatabaseUri": "9b7fe508-cfcd-44ed-8927-e2b9dd88e066",
         "visible": false
       },
       "ver": "1.0.22",
@@ -34,19 +34,19 @@
     },
     "f9941": {
       "importer": "sprite-frame",
-      "uuid": "561dc1ef-694f-4051-a2c9-f52afaf1ba36@f9941",
+      "uuid": "9b7fe508-cfcd-44ed-8927-e2b9dd88e066@f9941",
       "displayName": "teahouse_hotspots",
       "id": "f9941",
       "name": "spriteFrame",
       "userData": {
         "trimThreshold": 1,
         "rotated": false,
-        "offsetX": 0,
-        "offsetY": 0,
-        "trimX": 0,
-        "trimY": 0,
-        "width": 1024,
-        "height": 768,
+        "offsetX": -3,
+        "offsetY": 34,
+        "trimX": 22,
+        "trimY": 6,
+        "width": 974,
+        "height": 688,
         "rawWidth": 1024,
         "rawHeight": 768,
         "borderTop": 0,
@@ -60,17 +60,17 @@
         "meshType": 0,
         "vertices": {
           "rawPosition": [
-            -512,
-            -384,
+            -487,
+            -344,
             0,
-            512,
-            -384,
+            487,
+            -344,
             0,
-            -512,
-            384,
+            -487,
+            344,
             0,
-            512,
-            384,
+            487,
+            344,
             0
           ],
           "indexes": [
@@ -82,38 +82,38 @@
             3
           ],
           "uv": [
-            0,
-            768,
-            1024,
-            768,
-            0,
-            0,
-            1024,
-            0
+            22,
+            762,
+            996,
+            762,
+            22,
+            74,
+            996,
+            74
           ],
           "nuv": [
-            0,
-            0,
-            1,
-            0,
-            0,
-            1,
-            1,
-            1
+            0.021484375,
+            0.09635416666666667,
+            0.97265625,
+            0.09635416666666667,
+            0.021484375,
+            0.9921875,
+            0.97265625,
+            0.9921875
           ],
           "minPos": [
-            -512,
-            -384,
+            -487,
+            -344,
             0
           ],
           "maxPos": [
-            512,
-            384,
+            487,
+            344,
             0
           ]
         },
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "561dc1ef-694f-4051-a2c9-f52afaf1ba36@6c48a",
+        "imageUuidOrDatabaseUri": "9b7fe508-cfcd-44ed-8927-e2b9dd88e066@6c48a",
         "atlasUuid": "",
         "trimType": "auto"
       },
@@ -129,7 +129,7 @@
     "type": "sprite-frame",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": true,
-    "redirect": "561dc1ef-694f-4051-a2c9-f52afaf1ba36@f9941",
+    "redirect": "9b7fe508-cfcd-44ed-8927-e2b9dd88e066@6c48a",
     "compressSettings": {
       "useCompressTexture": true
     }

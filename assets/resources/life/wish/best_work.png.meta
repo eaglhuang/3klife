@@ -41,12 +41,12 @@
       "userData": {
         "trimThreshold": 1,
         "rotated": false,
-        "offsetX": 0,
-        "offsetY": 0,
+        "offsetX": -9,
+        "offsetY": -2,
         "trimX": 0,
-        "trimY": 0,
-        "width": 512,
-        "height": 512,
+        "trimY": 14,
+        "width": 494,
+        "height": 488,
         "rawWidth": 512,
         "rawHeight": 512,
         "borderTop": 0,
@@ -60,17 +60,17 @@
         "meshType": 0,
         "vertices": {
           "rawPosition": [
-            -256,
-            -256,
+            -247,
+            -244,
             0,
-            256,
-            -256,
+            247,
+            -244,
             0,
-            -256,
-            256,
+            -247,
+            244,
             0,
-            256,
-            256,
+            247,
+            244,
             0
           ],
           "indexes": [
@@ -83,32 +83,32 @@
           ],
           "uv": [
             0,
-            512,
-            512,
-            512,
+            498,
+            494,
+            498,
             0,
-            0,
-            512,
-            0
+            10,
+            494,
+            10
           ],
           "nuv": [
             0,
+            0.01953125,
+            0.96484375,
+            0.01953125,
             0,
-            1,
-            0,
-            0,
-            1,
-            1,
-            1
+            0.97265625,
+            0.96484375,
+            0.97265625
           ],
           "minPos": [
-            -256,
-            -256,
+            -247,
+            -244,
             0
           ],
           "maxPos": [
-            256,
-            256,
+            247,
+            244,
             0
           ]
         },
@@ -129,7 +129,7 @@
     "type": "sprite-frame",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": true,
-    "redirect": "e5668a84-1c89-4769-89df-637d7ebd187e@f9941",
+    "redirect": "e5668a84-1c89-4769-89df-637d7ebd187e@6c48a",
     "compressSettings": {
       "useCompressTexture": true
     }

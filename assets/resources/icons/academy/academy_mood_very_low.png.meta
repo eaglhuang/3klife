@@ -22,7 +22,7 @@
         "mipfilter": "none",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "5d7ba3bf-d1f2-406a-a45b-5f700ae95c5f",
+        "imageUuidOrDatabaseUri": "b3a5b563-4cba-4baa-a94d-3b3514b9bc65",
         "visible": false
       },
       "ver": "1.0.22",
@@ -41,12 +41,12 @@
       "userData": {
         "trimThreshold": 1,
         "rotated": false,
-        "offsetX": 0,
-        "offsetY": 0,
-        "trimX": 0,
-        "trimY": 0,
-        "width": 256,
-        "height": 256,
+        "offsetX": 0.5,
+        "offsetY": -1.5,
+        "trimX": 27,
+        "trimY": 3,
+        "width": 203,
+        "height": 253,
         "rawWidth": 256,
         "rawHeight": 256,
         "borderTop": 0,
@@ -60,17 +60,17 @@
         "meshType": 0,
         "vertices": {
           "rawPosition": [
-            -128,
-            -128,
+            -101.5,
+            -126.5,
             0,
-            128,
-            -128,
+            101.5,
+            -126.5,
             0,
-            -128,
-            128,
+            -101.5,
+            126.5,
             0,
-            128,
-            128,
+            101.5,
+            126.5,
             0
           ],
           "indexes": [
@@ -82,33 +82,33 @@
             3
           ],
           "uv": [
+            27,
+            253,
+            230,
+            253,
+            27,
             0,
-            256,
-            256,
-            256,
-            0,
-            0,
-            256,
+            230,
             0
           ],
           "nuv": [
+            0.10546875,
             0,
+            0.8984375,
             0,
-            1,
-            0,
-            0,
-            1,
-            1,
-            1
+            0.10546875,
+            0.98828125,
+            0.8984375,
+            0.98828125
           ],
           "minPos": [
-            -128,
-            -128,
+            -101.5,
+            -126.5,
             0
           ],
           "maxPos": [
-            128,
-            128,
+            101.5,
+            126.5,
             0
           ]
         },

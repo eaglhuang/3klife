@@ -22,7 +22,7 @@
         "mipfilter": "none",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "5d7ba3bf-d1f2-406a-a45b-5f700ae95c5f",
+        "imageUuidOrDatabaseUri": "08dcfa44-6922-4319-aea1-aa56ddb83832",
         "visible": false
       },
       "ver": "1.0.22",
@@ -41,12 +41,12 @@
       "userData": {
         "trimThreshold": 1,
         "rotated": false,
-        "offsetX": 0,
-        "offsetY": 0,
-        "trimX": 0,
-        "trimY": 0,
-        "width": 256,
-        "height": 256,
+        "offsetX": -8,
+        "offsetY": -14,
+        "trimX": 1,
+        "trimY": 28,
+        "width": 238,
+        "height": 228,
         "rawWidth": 256,
         "rawHeight": 256,
         "borderTop": 0,
@@ -60,17 +60,17 @@
         "meshType": 0,
         "vertices": {
           "rawPosition": [
-            -128,
-            -128,
+            -119,
+            -114,
             0,
-            128,
-            -128,
+            119,
+            -114,
             0,
-            -128,
-            128,
+            -119,
+            114,
             0,
-            128,
-            128,
+            119,
+            114,
             0
           ],
           "indexes": [
@@ -82,33 +82,33 @@
             3
           ],
           "uv": [
+            1,
+            228,
+            239,
+            228,
+            1,
             0,
-            256,
-            256,
-            256,
-            0,
-            0,
-            256,
+            239,
             0
           ],
           "nuv": [
+            0.00390625,
             0,
+            0.93359375,
             0,
-            1,
-            0,
-            0,
-            1,
-            1,
-            1
+            0.00390625,
+            0.890625,
+            0.93359375,
+            0.890625
           ],
           "minPos": [
-            -128,
-            -128,
+            -119,
+            -114,
             0
           ],
           "maxPos": [
-            128,
-            128,
+            119,
+            114,
             0
           ]
         },

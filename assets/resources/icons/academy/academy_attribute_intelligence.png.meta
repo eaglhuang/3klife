@@ -22,7 +22,7 @@
         "mipfilter": "none",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "5d7ba3bf-d1f2-406a-a45b-5f700ae95c5f",
+        "imageUuidOrDatabaseUri": "d77ce325-202e-4be9-b527-7bbb3b6e6a9d",
         "visible": false
       },
       "ver": "1.0.22",
@@ -42,11 +42,11 @@
         "trimThreshold": 1,
         "rotated": false,
         "offsetX": 0,
-        "offsetY": 0,
-        "trimX": 0,
-        "trimY": 0,
-        "width": 256,
-        "height": 256,
+        "offsetY": -0.5,
+        "trimX": 12,
+        "trimY": 36,
+        "width": 232,
+        "height": 185,
         "rawWidth": 256,
         "rawHeight": 256,
         "borderTop": 0,
@@ -60,17 +60,17 @@
         "meshType": 0,
         "vertices": {
           "rawPosition": [
-            -128,
-            -128,
+            -116,
+            -92.5,
             0,
-            128,
-            -128,
+            116,
+            -92.5,
             0,
-            -128,
-            128,
+            -116,
+            92.5,
             0,
-            128,
-            128,
+            116,
+            92.5,
             0
           ],
           "indexes": [
@@ -82,33 +82,33 @@
             3
           ],
           "uv": [
-            0,
-            256,
-            256,
-            256,
-            0,
-            0,
-            256,
-            0
+            12,
+            220,
+            244,
+            220,
+            12,
+            35,
+            244,
+            35
           ],
           "nuv": [
-            0,
-            0,
-            1,
-            0,
-            0,
-            1,
-            1,
-            1
+            0.046875,
+            0.13671875,
+            0.953125,
+            0.13671875,
+            0.046875,
+            0.859375,
+            0.953125,
+            0.859375
           ],
           "minPos": [
-            -128,
-            -128,
+            -116,
+            -92.5,
             0
           ],
           "maxPos": [
-            128,
-            128,
+            116,
+            92.5,
             0
           ]
         },

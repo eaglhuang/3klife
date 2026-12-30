@@ -22,7 +22,7 @@
         "mipfilter": "none",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "5d7ba3bf-d1f2-406a-a45b-5f700ae95c5f",
+        "imageUuidOrDatabaseUri": "bc418f3f-c9da-4e36-ace0-a24461faa50a",
         "visible": false
       },
       "ver": "1.0.22",
@@ -41,11 +41,11 @@
       "userData": {
         "trimThreshold": 1,
         "rotated": false,
-        "offsetX": 0,
+        "offsetX": -7.5,
         "offsetY": 0,
-        "trimX": 0,
+        "trimX": 25,
         "trimY": 0,
-        "width": 256,
+        "width": 191,
         "height": 256,
         "rawWidth": 256,
         "rawHeight": 256,
@@ -60,16 +60,16 @@
         "meshType": 0,
         "vertices": {
           "rawPosition": [
-            -128,
-            -128,
-            0,
-            128,
+            -95.5,
             -128,
             0,
+            95.5,
             -128,
+            0,
+            -95.5,
             128,
             0,
-            128,
+            95.5,
             128,
             0
           ],
@@ -82,32 +82,32 @@
             3
           ],
           "uv": [
+            25,
+            256,
+            216,
+            256,
+            25,
             0,
-            256,
-            256,
-            256,
-            0,
-            0,
-            256,
+            216,
             0
           ],
           "nuv": [
+            0.09765625,
             0,
+            0.84375,
             0,
+            0.09765625,
             1,
-            0,
-            0,
-            1,
-            1,
+            0.84375,
             1
           ],
           "minPos": [
-            -128,
+            -95.5,
             -128,
             0
           ],
           "maxPos": [
-            128,
+            95.5,
             128,
             0
           ]

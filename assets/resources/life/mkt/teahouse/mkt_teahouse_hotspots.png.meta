@@ -41,12 +41,12 @@
       "userData": {
         "trimThreshold": 1,
         "rotated": false,
-        "offsetX": 0,
-        "offsetY": 0,
-        "trimX": 0,
-        "trimY": 0,
-        "width": 1024,
-        "height": 768,
+        "offsetX": -3,
+        "offsetY": 34,
+        "trimX": 22,
+        "trimY": 6,
+        "width": 974,
+        "height": 688,
         "rawWidth": 1024,
         "rawHeight": 768,
         "borderTop": 0,
@@ -60,17 +60,17 @@
         "meshType": 0,
         "vertices": {
           "rawPosition": [
-            -512,
-            -384,
+            -487,
+            -344,
             0,
-            512,
-            -384,
+            487,
+            -344,
             0,
-            -512,
-            384,
+            -487,
+            344,
             0,
-            512,
-            384,
+            487,
+            344,
             0
           ],
           "indexes": [
@@ -82,33 +82,33 @@
             3
           ],
           "uv": [
-            0,
-            768,
-            1024,
-            768,
-            0,
-            0,
-            1024,
-            0
+            22,
+            762,
+            996,
+            762,
+            22,
+            74,
+            996,
+            74
           ],
           "nuv": [
-            0,
-            0,
-            1,
-            0,
-            0,
-            1,
-            1,
-            1
+            0.021484375,
+            0.09635416666666667,
+            0.97265625,
+            0.09635416666666667,
+            0.021484375,
+            0.9921875,
+            0.97265625,
+            0.9921875
           ],
           "minPos": [
-            -512,
-            -384,
+            -487,
+            -344,
             0
           ],
           "maxPos": [
-            512,
-            384,
+            487,
+            344,
             0
           ]
         },
@@ -129,7 +129,7 @@
     "type": "sprite-frame",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": true,
-    "redirect": "561dc1ef-694f-4051-a2c9-f52afaf1ba36@f9941",
+    "redirect": "561dc1ef-694f-4051-a2c9-f52afaf1ba36@6c48a",
     "compressSettings": {
       "useCompressTexture": true
     }

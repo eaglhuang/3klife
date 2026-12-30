@@ -4,8 +4,8 @@
   "imported": true,
   "uuid": "5760939d-9d39-4fee-bfcd-4aec99738bac",
   "files": [
-    ".json",
-    ".jpg"
+    ".jpg",
+    ".json"
   ],
   "subMetas": {
     "6c48a": {
@@ -129,7 +129,7 @@
     "type": "sprite-frame",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": false,
-    "redirect": "5760939d-9d39-4fee-bfcd-4aec99738bac@f9941",
+    "redirect": "5760939d-9d39-4fee-bfcd-4aec99738bac@6c48a",
     "compressSettings": {
       "useCompressTexture": true
     }

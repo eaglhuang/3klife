@@ -3,7 +3,9 @@
   "importer": "json",
   "imported": true,
   "uuid": "a0249d53-d2c9-4d99-8ce4-7bdc7ab8e6f5",
-  "files": [],
+  "files": [
+    ".json"
+  ],
   "subMetas": {},
   "userData": {}
 }

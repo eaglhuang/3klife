@@ -41,11 +41,11 @@
       "userData": {
         "trimThreshold": 1,
         "rotated": false,
-        "offsetX": 0,
+        "offsetX": -3.5,
         "offsetY": 0,
         "trimX": 0,
         "trimY": 0,
-        "width": 512,
+        "width": 505,
         "height": 512,
         "rawWidth": 512,
         "rawHeight": 512,
@@ -60,16 +60,16 @@
         "meshType": 0,
         "vertices": {
           "rawPosition": [
-            -256,
-            -256,
-            0,
-            256,
+            -252.5,
             -256,
             0,
+            252.5,
             -256,
+            0,
+            -252.5,
             256,
             0,
-            256,
+            252.5,
             256,
             0
           ],
@@ -84,30 +84,30 @@
           "uv": [
             0,
             512,
-            512,
+            505,
             512,
             0,
             0,
-            512,
+            505,
             0
           ],
           "nuv": [
             0,
             0,
-            1,
+            0.986328125,
             0,
             0,
             1,
-            1,
+            0.986328125,
             1
           ],
           "minPos": [
-            -256,
+            -252.5,
             -256,
             0
           ],
           "maxPos": [
-            256,
+            252.5,
             256,
             0
           ]
@@ -129,7 +129,7 @@
     "type": "sprite-frame",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": true,
-    "redirect": "b1b50aed-5c72-4ac3-b6f8-bd42dc813e06@f9941",
+    "redirect": "b1b50aed-5c72-4ac3-b6f8-bd42dc813e06@6c48a",
     "compressSettings": {
       "useCompressTexture": true
     }

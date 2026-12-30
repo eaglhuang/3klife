@@ -22,7 +22,7 @@
         "mipfilter": "linear",
         "anisotropy": 0,
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "1bc3001b-9851-4c29-8eb1-61366d5bbb60@6c48a",
+        "imageUuidOrDatabaseUri": "1bc3001b-9851-4c29-8eb1-61366d5bbb60",
         "visible": false
       },
       "ver": "1.0.22",
@@ -129,6 +129,6 @@
     "type": "sprite-frame",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": false,
-    "redirect": "1bc3001b-9851-4c29-8eb1-61366d5bbb60@f9941"
+    "redirect": "1bc3001b-9851-4c29-8eb1-61366d5bbb60@6c48a"
   }
 }
