@@ -149,6 +149,7 @@ export const SYNC_PATCH_ROOT_KEYS: readonly string[] = [
     'playerOriginId',
     'playerSeatId',
     'hallMapOwners',
+    'worldCityOwners',
     'mercenaries',
     'swornPacts',
     'commandOutbox',
@@ -241,6 +242,8 @@ export function validateSyncFullSaveKeys(saveData: unknown): string | null {
     for (const key of Object.keys(saveData as Record<string, unknown>)) {
         if (FORBIDDEN_SEGMENTS.has(key)) return `saveData field "${key}" is forbidden.`;
         if (!ROOT_KEY_SET.has(key)) return `saveData field "${key}" is outside the save whitelist.`;
+        const formatIssue = rootFormatIssue(key, (saveData as Record<string, unknown>)[key]);
+        if (formatIssue) return `saveData ${formatIssue}`;
     }
     return null;
 }
@@ -381,6 +384,7 @@ export const SYNC_ROOT_KEY_KINDS: Readonly<Record<string, SyncRootValueKind>> = 
     playerOriginId: 'string',
     playerSeatId: 'string',
     hallMapOwners: 'object',
+    worldCityOwners: 'string',
     mercenaries: 'object',
     femaleSystem: 'object',
     onboarding: 'object',
@@ -428,6 +432,21 @@ export const SYNC_ROOT_KEY_KINDS: Readonly<Record<string, SyncRootValueKind>> = 
     lordSum: 'object',
     lifeProfile: 'object',
 };
+
+/**
+ * 頂層字串欄位的格式（PROG-2-12719）：不合格式就擋。
+ * worldCityOwners：版本碼 "W1:" 加 1～256 字元（每座城一字元），不得含控制字元。
+ * 以大地圖組 WorldCityOwnerCode 為準（總PM 12/28 13:00、12/30 01:58）：城只會往後加，短字串尾端照開局表，所以不鎖死城數。
+ */
+const ROOT_STRING_FORMATS: Readonly<Record<string, (value: string) => boolean>> = {
+    worldCityOwners: (v) => v.startsWith('W1:') && v.length > 3 && v.length <= 3 + 256 && !/[\u0000-\u001f\u007f]/.test(v),
+};
+
+function rootFormatIssue(key: string, value: unknown): string | null {
+    const check = ROOT_STRING_FORMATS[key];
+    if (!check || value === null) return null;
+    return typeof value === 'string' && check(value) ? null : `field "${key}" has an invalid format.`;
+}
 
 /** 宣告為必填的頂層欄位：不得被設成 null（其餘選填欄位允許 null＝清空）。 */
 const REQUIRED_ROOT_KEYS = new Set(['schemaVersion', 'savedAt', 'gameTime', 'roster', 'deck', 'discoveryLevel']);
@@ -504,6 +523,8 @@ export function validateSyncPatchValues(patches: readonly unknown[]): string | n
             } else if (kind !== rootKind) {
                 return `Patch #${index} value for "${segments[0]}" must be ${rootKind}.`;
             }
+            const formatIssue = rootFormatIssue(segments[0], patch.value);
+            if (formatIssue) return `Patch #${index} ${formatIssue}`;
         }
     }
     return null;

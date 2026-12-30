@@ -45,6 +45,7 @@ const byteLength = (text: string): number => new TextEncoder().encode(text).leng
  */
 export const KEEP_WHEN_ABSENT: readonly string[] = Object.freeze([
     'world_cities', 'world_wars', 'world_pacts', 'world_lord_plans', 'world_officers', 'world_rulers', 'academy_year',
+    'world_city_owners', // PROG-2-12719：大地圖開關打開後一定寫，缺了只代表舊版
     'battle_claim', // PROG-2-12715
 ]);
 

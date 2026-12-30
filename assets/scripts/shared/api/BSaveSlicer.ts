@@ -33,6 +33,8 @@ export const B_FIXED_SLICES: Readonly<Record<string, readonly string[]>> = Objec
     academy_year: ['pendingAcademyYearSeasons'],
     // 他國兵糧與名冊：既有欄位，伺服器之後核對戰事兩邊兵力用
     rivals: ['rivals'],
+    // 每座城的主人（PROG-2-12719；總PM 12/28 02:00）
+    world_city_owners: ['worldCityOwners'],
     // 最後一場已結算戰鬥的編號（PROG-2-12715）
     battle_claim: ['lastBattleClaimId'],
 });
@@ -65,6 +67,7 @@ export const B_SLICE_OWNERSHIP: Readonly<Record<string, BSliceOwnership>> = Obje
     world_rulers: 'mirror',
     academy_year: 'mirror',
     rivals: 'mirror',
+    world_city_owners: 'mirror',
     battle_claim: 'mirror',
 });
 
