@@ -1,8 +1,0 @@
-{
-  "task": "PROG-2-12394-joinery",
-  "requests": [
-    { "key": "life.play.carpentry2.hint", "zhTW": "把凳腳和橫檔拖進榫眼（點一下零件可轉向），游標走到綠區時按「敲槌」敲緊。", "screen": "life_skill_practice", "maxWidth": 44, "note": "榫卯玩法說明" },
-    { "key": "life.play.carpentry2.status", "zhTW": "敲緊 {0}/3　失誤 {1}/{2}", "screen": "life_skill_practice", "maxWidth": 20, "note": "狀態列" },
-    { "key": "life.play.carpentry2.knock", "zhTW": "敲槌", "screen": "life_skill_practice", "maxWidth": 4, "note": "按鈕" }
-  ]
-}

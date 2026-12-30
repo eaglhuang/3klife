@@ -1,8 +1,0 @@
-{
-  "task": "PROG-2-12394-herbal-weigh",
-  "requests": [
-    { "key": "life.play.herbal2.hint", "zhTW": "照藥籤抓藥：把秤砣拖到錢數，再把藥拖上秤盤，秤桿持平就按「包起來」。劃叉的藥碰不得。", "screen": "life_skill_practice", "maxWidth": 44, "note": "藥草秤重玩法說明" },
-    { "key": "life.play.herbal2.status", "zhTW": "已包 {0}/{1}　失誤 {2}/{3}", "screen": "life_skill_practice", "maxWidth": 20, "note": "狀態列" },
-    { "key": "life.play.herbal2.wrap", "zhTW": "包起來", "screen": "life_skill_practice", "maxWidth": 4, "note": "按鈕" }
-  ]
-}

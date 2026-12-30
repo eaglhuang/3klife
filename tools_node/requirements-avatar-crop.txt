@@ -1,2 +1,0 @@
-Pillow>=10.0
-opencv-python-headless>=4.10,<6

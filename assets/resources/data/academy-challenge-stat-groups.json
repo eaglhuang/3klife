@@ -1,8 +1,0 @@
-{
-  "groups": {
-    "martial": ["str", "lea"],
-    "strategy": ["int", "pol"],
-    "life": ["cha"],
-    "all": ["str", "lea", "int", "pol", "cha"]
-  }
-}
