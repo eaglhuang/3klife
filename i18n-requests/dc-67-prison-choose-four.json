@@ -1,0 +1,34 @@
+{
+  "task": "dc-67-prison-choose-four",
+  "note": "?powFour=1 監獄四選一（PrisonChoosePanel）新增文字",
+  "requests": [
+    {
+      "key": "prison.recruitTutor",
+      "zhTW": "{name}改當教官，到學府教書，不上陣。",
+      "screen": "prison",
+      "maxWidth": 12,
+      "note": "監獄四選一勸降成功當教官後的回饋句"
+    },
+    {
+      "key": "prisonChoose.kept",
+      "zhTW": "{0}繼續關在牢裡。",
+      "screen": "prison",
+      "maxWidth": 10,
+      "note": "監獄四選一選關押後的回饋句"
+    },
+    {
+      "key": "prisonChoose.sub.keep",
+      "zhTW": "繼續關著　每季情報、資源照領",
+      "screen": "prison",
+      "maxWidth": 16,
+      "note": "監獄四選一關押格小字"
+    },
+    {
+      "key": "prisonChoose.ransom_gold",
+      "zhTW": "黃金 +{0}",
+      "screen": "prison",
+      "maxWidth": 8,
+      "note": "監獄四選一收贖金小鈕的黃金數"
+    }
+  ]
+}

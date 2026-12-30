@@ -32,6 +32,9 @@ export function powFourFlagged(search: string = previewSearch()): boolean {
     return /[?&]powFour=1(&|$)/.test(search);
 }
 
+/** 四選一的固定順序：勸降、關押、斬首、放走（戰後俘虜窗與監獄畫面共用） */
+export const POW_FOUR_ORDER = ['persuade', 'imprison', 'behead', 'release'] as const;
+
 /** 送禮後的勸降成功率：加固定值，加到上限為止；原本就高過上限的不往下扣 */
 export function rateAfterCaptiveGift(rate: number, tuning: PowFourTuning = POW_FOUR_TUNING): number {
     return Math.max(rate, Math.min(tuning.giftRateMax, Math.round((rate + tuning.giftRateBonus) * 10) / 10));

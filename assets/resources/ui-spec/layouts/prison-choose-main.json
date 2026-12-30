@@ -769,6 +769,60 @@
               },
               {
                 "type": "button",
+                "name": "BtnPrisonExtraVisit",
+                "id": "btnPrisonExtraVisit",
+                "widget": {
+                  "top": 612,
+                  "left": 0
+                },
+                "width": 500,
+                "height": 90,
+                "skinSlot": "pow2.secondary.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "BtnPrisonExtraVisitLabel",
+                    "id": "btnPrisonExtraVisitLabel",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 8,
+                      "right": 8
+                    },
+                    "height": 44,
+                    "text": "",
+                    "styleSlot": "pow2.label.btn"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "name": "BtnPrisonExtraRansom",
+                "id": "btnPrisonExtraRansom",
+                "widget": {
+                  "top": 612,
+                  "right": 0
+                },
+                "width": 500,
+                "height": 90,
+                "skinSlot": "pow2.secondary.bg",
+                "children": [
+                  {
+                    "type": "label",
+                    "name": "BtnPrisonExtraRansomLabel",
+                    "id": "btnPrisonExtraRansomLabel",
+                    "widget": {
+                      "vCenter": true,
+                      "left": 8,
+                      "right": 8
+                    },
+                    "height": 44,
+                    "text": "",
+                    "styleSlot": "pow2.label.btn"
+                  }
+                ]
+              },
+              {
+                "type": "button",
                 "name": "BtnPrisonCancel",
                 "id": "btnPrisonCancel",
                 "widget": {

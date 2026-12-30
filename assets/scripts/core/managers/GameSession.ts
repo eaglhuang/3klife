@@ -6461,14 +6461,7 @@ export class GameSession implements AcademyRecordPort {
         const target = entry.target as GeneralConfig | undefined;
         if (!target) return { ok: false, reason: 'NO_SNAPSHOT', rate: 0, roll: 0, line: '' };
         if (needsVisitBeforePersuade(entry.visits)) return { ok: false, reason: 'NEEDS_VISIT', rate: 0, roll: 0, line: '' };
-        const persuaderId = this._leadGeneralId ?? this.getDeployableGenerals()[0]?.id ?? null;
-        const persuader = persuaderId ? this._percentGeneral(persuaderId) : undefined;
-        const rate = persuadeRate(
-            { cha: persuader?.cha ?? persuader?.stats?.cha ?? 0, luk: persuader?.luk ?? persuader?.stats?.luk ?? 0 },
-            { ...target, cha: target.cha ?? target.stats?.cha, luk: target.luk ?? target.stats?.luk, int: target.int ?? target.stats?.int, pol: target.pol ?? target.stats?.pol } as PowTarget,
-            0,
-            visitRateBonusOf(entry.visits),
-        );
+        const rate = this._imprisonedRate(target, entry.visits);
         const hostile = powFourFlagged() && this.holdsGrudgeAgainstPlayer(targetUid);
         // 擲點固定（存檔種子＋俘虜＋季數）：同季重勸、讀舊備份重勸都不會白拿一次新擲點
         const roll = hostile ? 100 : imprisonedPersuadeRoll(`prison-persuade|${this.clanUuid}|${targetUid}|${this._clock.state.totalSeasonsElapsed}`);
@@ -6497,6 +6490,25 @@ export class GameSession implements AcademyRecordPort {
             await this.save();
         }
         return { ok: false, reason: 'PERSUADE_FAILED', rate, roll, line: hostile ? `${entry.targetName}：${POW_FAIL_TEXT.PERSUADE_GRUDGE}` : imprisonedPersuadeFailLine(entry.targetName) };
+    }
+
+    private _imprisonedRate(target: GeneralConfig, visits: number | undefined): number {
+        const persuaderId = this._leadGeneralId ?? this.getDeployableGenerals()[0]?.id ?? null;
+        const persuader = persuaderId ? this._percentGeneral(persuaderId) : undefined;
+        return persuadeRate(
+            { cha: persuader?.cha ?? persuader?.stats?.cha ?? 0, luk: persuader?.luk ?? persuader?.stats?.luk ?? 0 },
+            { ...target, cha: target.cha ?? target.stats?.cha, luk: target.luk ?? target.stats?.luk, int: target.int ?? target.stats?.int, pol: target.pol ?? target.stats?.pol } as PowTarget,
+            0,
+            visitRateBonusOf(visits),
+        );
+    }
+
+    /** 畫面顯示用：已關押俘虜目前的勸降成功率（%），和擲骰同一公式；沒有武將快照回 null，有仇回 0。只讀 */
+    public imprisonedPersuadeRateOf(targetUid: string): number | null {
+        const entry = this._prison.prisoners.find((p) => p.targetUid === targetUid);
+        const target = entry?.target as GeneralConfig | undefined;
+        if (!entry || !target) return null;
+        return powFourFlagged() && this.holdsGrudgeAgainstPlayer(targetUid) ? 0 : this._imprisonedRate(target, entry.visits);
     }
 
     /**

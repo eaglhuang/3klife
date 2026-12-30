@@ -1,6 +1,8 @@
 /**
  * PrisonCellPanel — 監獄列表彈窗的掛載與刷新（cc 相關，但不寫規則）
  *
+ * ?powFour=1：open() 改開四選一畫面（PrisonChoosePanel），列表畫面不掛。
+ *
  * 規則與文字都在 PrisonCellController；這裡只負責：
  *   - 依 mountHost 掛上 prison-cell-screen，綁關閉、換頁、每列探望
  *   - 每列的招降／釋放／贖金按鈕由 PrisonActionButtons 動態建立，點擊後交給 controller 並刷新
@@ -13,6 +15,8 @@ import { applyFlowView } from './NurtureFlowViewApplier';
 import type { UITemplateBinder } from './UITemplateBinder';
 import { mountPrisonActionButtons, type PrisonActionButtons } from './PrisonActionButtons';
 import { PRISON_PAGE_SIZE, PrisonCellController, type PrisonCellDeps } from './PrisonCellController';
+import { powFourFlagged } from '../../core/systems/PowFour';
+import { PrisonChoosePanel } from './PrisonChoosePanel';
 
 export const PRISON_CELL_HOST_NAME = 'PrisonCellHost';
 export const PRISON_CELL_SCREEN_ID = 'prison-cell-screen';
@@ -29,6 +33,9 @@ export interface PrisonCellHost {
 }
 
 export interface PrisonCellPanelDeps<H extends PrisonCellHost> extends PrisonCellDeps {
+    /** 以下兩項只有 ?powFour=1 的四選一畫面用，沒給也能玩 */
+    readonly wallet?: { gold(): number };
+    readonly territoryLevel?: () => number;
     /** 掛上畫面（宿主實作，通常是 LobbyScene 的 _mountPreviewScreenHost） */
     mountHost(hostName: string, screenId: string, bindings: PrisonCellButtonBinding[]): Promise<H | null>;
     /** Optional dressing of a freshly built layout (portrait premium skin) */
@@ -44,6 +51,8 @@ export class PrisonCellPanel<H extends PrisonCellHost = PrisonCellHost> {
     private _host: H | null = null;
     private _rowActions: PrisonActionButtons | null = null;
 
+    private _choose: PrisonChoosePanel<H> | null = null;
+
     constructor(private readonly _deps: PrisonCellPanelDeps<H>) {
         this._controller = new PrisonCellController(_deps);
     }
@@ -55,6 +64,11 @@ export class PrisonCellPanel<H extends PrisonCellHost = PrisonCellHost> {
 
     /** 開啟彈窗；第一次開會先掛畫面 */
     async open(): Promise<void> {
+        if ((this._deps.powFour ?? powFourFlagged)()) {
+            this._choose ??= new PrisonChoosePanel<H>(this._deps);
+            await this._choose.open();
+            return;
+        }
         if (!this._host) await this._mount();
         if (!this._host) return;
         this._host.node.active = true;
@@ -63,11 +77,13 @@ export class PrisonCellPanel<H extends PrisonCellHost = PrisonCellHost> {
     }
 
     close(): void {
+        this._choose?.close();
         if (this._host) this._host.node.active = false;
     }
 
     /** The layout was rebuilt (rotation): the row buttons went with the old nodes, create them again */
     relayout(): void {
+        if (this._choose) { this._choose.refresh(); return; }
         this._mountRows();
         this.refresh();
     }

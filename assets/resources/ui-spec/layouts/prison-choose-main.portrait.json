@@ -466,7 +466,7 @@
               "left": 24,
               "right": 24
             },
-            "height": 560,
+            "height": 480,
             "children": [
               {
                 "type": "button",
@@ -477,7 +477,7 @@
                   "left": 0
                 },
                 "width": 496,
-                "height": 270,
+                "height": 230,
                 "skinSlot": "pow2.option.bg",
                 "children": [
                   {
@@ -542,7 +542,7 @@
                   "right": 0
                 },
                 "width": 496,
-                "height": 270,
+                "height": 230,
                 "skinSlot": "pow2.option.bg",
                 "children": [
                   {
@@ -603,11 +603,11 @@
                 "name": "BtnOptRansom",
                 "id": "btnOptRansom",
                 "widget": {
-                  "top": 290,
+                  "top": 250,
                   "left": 0
                 },
                 "width": 496,
-                "height": 270,
+                "height": 230,
                 "skinSlot": "pow2.option.bg",
                 "children": [
                   {
@@ -668,11 +668,11 @@
                 "name": "BtnOptRelease",
                 "id": "btnOptRelease",
                 "widget": {
-                  "top": 290,
+                  "top": 250,
                   "right": 0
                 },
                 "width": 496,
-                "height": 270,
+                "height": 230,
                 "skinSlot": "pow2.option.bg",
                 "children": [
                   {
@@ -754,6 +754,60 @@
                 "height": 240,
                 "text": "",
                 "styleSlot": "pow2.label.resultText"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnPrisonExtraVisit",
+            "id": "btnPrisonExtraVisit",
+            "widget": {
+              "top": 1460,
+              "left": 24
+            },
+            "width": 504,
+            "height": 104,
+            "skinSlot": "pow2.secondary.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnPrisonExtraVisitLabel",
+                "id": "btnPrisonExtraVisitLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 44,
+                "text": "",
+                "styleSlot": "pow2.label.btn"
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "name": "BtnPrisonExtraRansom",
+            "id": "btnPrisonExtraRansom",
+            "widget": {
+              "top": 1460,
+              "right": 24
+            },
+            "width": 504,
+            "height": 104,
+            "skinSlot": "pow2.secondary.bg",
+            "children": [
+              {
+                "type": "label",
+                "name": "BtnPrisonExtraRansomLabel",
+                "id": "btnPrisonExtraRansomLabel",
+                "widget": {
+                  "vCenter": true,
+                  "left": 8,
+                  "right": 8
+                },
+                "height": 44,
+                "text": "",
+                "styleSlot": "pow2.label.btn"
               }
             ]
           },

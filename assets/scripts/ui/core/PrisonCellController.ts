@@ -46,6 +46,7 @@ export const PRISON_TEXT = {
     joinFailed: '{name}想投誠，但名冊放不下，先放著。',
     notFound: '找不到這位俘虜。',
     ransomNoOffer: '{name}的原勢力已不在，沒有人來贖。',
+    recruitTutor: '{name}改當教官，到學府教書，不上陣。',
 } as const;
 
 export interface PrisonCellSession {
@@ -57,7 +58,8 @@ export interface PrisonCellSession {
     releaseImprisoned(targetUid: string, tr?: ImprisonedTr): Promise<ImprisonedReleaseResult | null>;
     ransomOfferOf(targetUid: string): { gold: number; nationId: string; nationName: string | undefined } | null;
     acceptRansom(targetUid: string, grantGold: (amount: number) => void): Promise<ImprisonedRansomResult | null>;
-    /** 以下兩支只有 ?powFour=1 會用到 */
+    /** 以下三支只有 ?powFour=1 會用到 */
+    imprisonedPersuadeRateOf?(targetUid: string): number | null;
     beheadPreview?(targetUid: string): { name: string; block: BeheadBlock | null; fameLoss: number; relationLoss: number; nationName: string | undefined; haters: string[] } | null;
     beheadImprisoned?(targetUid: string): Promise<{ line: string; gearLines: string[] } | null>;
 }
@@ -162,7 +164,8 @@ export class PrisonCellController {
         else if (res.reason === 'JOIN_FAILED') this._notice = fill(this._text('joinFailed'), { name });
         else {
             this._notice = res.line;
-            if (res.ok) await this._deps.askInstructor?.(targetUid, name);
+            // 選了當教官（或忠於舊主只肯教書）：畫面要說清楚去了哪裡
+            if (res.ok && await this._deps.askInstructor?.(targetUid, name)) this._notice = fill(this._text('recruitTutor'), { name });
         }
         return this._notice;
     }

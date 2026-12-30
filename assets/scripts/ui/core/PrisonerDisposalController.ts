@@ -16,7 +16,7 @@ import { PRISONER_GIFT_AFFECTION } from '../../core/systems/PrisonerGift';
 import { seasonFullGiftLine, seasonPartialGiftLine } from './SeasonGiftLines';
 import { withSavesHeld } from '../../core/systems/SavesHeld';
 import { rosterFactionDisplayName } from './FactionDisplay';
-import { BEHEAD_BLOCK_TEXT, POW_FOUR_TUNING, powFourFlagged, rateAfterCaptiveGift, type BeheadBlock } from '../../core/systems/PowFour';
+import { BEHEAD_BLOCK_TEXT, POW_FOUR_ORDER, POW_FOUR_TUNING, powFourFlagged, rateAfterCaptiveGift, type BeheadBlock } from '../../core/systems/PowFour';
 import { settleEpiphanyOffer } from './PrisonerEpiphanyAsk';
 import { prisonerGiftFailLine, prisonerGiftLine, PRISONER_GIFT_GOLD, type PrisonerGiftResult } from '../../core/systems/PrisonerGift';
 import type { MilitaryReserve } from '../../core/systems/MilitaryReserve';
@@ -35,7 +35,7 @@ export type DisposalPhase = 'choose' | 'result';
 export const DISPOSAL_OPTIONS: readonly PowDecision[] = ['persuade', 'recruit', 'imprison', 'release'];
 
 /** ?powFour=1：四格依序是勸降、關押、斬首、放走（節點沿用原來四格） */
-const POW_FOUR_OPTIONS: readonly PowDecision[] = ['persuade', 'imprison', 'behead', 'release'];
+const POW_FOUR_OPTIONS: readonly PowDecision[] = POW_FOUR_ORDER;
 
 /** 節點 id 後綴：persuade → Persuade */
 const cap = (d: PowDecision): string => d.charAt(0).toUpperCase() + d.slice(1);
