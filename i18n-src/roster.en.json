@@ -4,11 +4,11 @@
   "ui.roster.retire.next": "Next",
   "ui.roster.retire.catalyst_none": "Catalyst: None",
   "ui.roster.retire.heir_none": "Heir: None",
-  "ui.roster.retire.start": "Retire to Instructor",
+  "ui.roster.retire.start": "To Instructor",
   "ui.roster.retire.target": "Retirable: {0} (age {1})",
   "ui.roster.retire.none": "No retirable generals in your roster (from age 60)",
   "ui.roster.retire.busy": "Retiring…",
-  "ui.roster.retire.confirm": "Confirm Retirement",
+  "ui.roster.retire.confirm": "Confirm",
   "ui.roster.retire.catalyst": "Catalyst: {0}",
   "ui.roster.retire.heir": "Heir: {0}"
 }

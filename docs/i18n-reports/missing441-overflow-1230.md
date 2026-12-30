@@ -143,3 +143,15 @@
 | world.season_report.ongoing | {0}攻打{1}的{2} | {0} is attacking {2} of {1} | {0}が{1}の{2}を攻撃中 |
 | world.season_report.ongoing_one | {0}與{1}的戰事仍在進行 | The war between {0} and {1} continues | {0}と{1}の戦いは続いている |
 | world.season_report.headline | 本季大事 | Season Highlights | 今季の大事 |
+
+## 縮短後仍超寬（需改版面）：7 處
+
+| 鍵 | 繁 | 語 | 現行 | 寬 | 限 |
+|---|---|---|---|---|---|
+| ui.lobby.pool.mentor | 教官池 | en | Instructors | 5.5 | 4.7 |
+| ui.mailbox.note.letter | 紅顏書信 | en | Letters from a Lady | 9.5 | 6.2 |
+| ui.mailbox.note.letter | 紅顏書信 | ja | 佳人からの手紙 | 7 | 6.2 |
+| ui.general.skills.primary_head | 主戰技 | en | Main Skill | 5.0 | 4.7 |
+| ui.tutor.as_tutor | 當教官 | en | Instructor | 5.0 | 4.7 |
+| ui.hegemon.destroyed | {0}被{1}所滅 | ja | {1}が{0}を滅ぼした | 8 | 7.8 |
+| world.season_report.alliance_broken | 斷盟 | en | broke pact | 5.0 | 3.1 |

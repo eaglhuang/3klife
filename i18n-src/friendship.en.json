@@ -3,6 +3,6 @@
   "ui.friendship.season_partial_prisoner": "This will only add {0}. Press again to send anyway.",
   "ui.friendship.season_full_badge": "Season Max",
   "ui.friendship.season_partial_gift": "Nearly maxed this season. This will only add {0}.",
-  "ui.friendship.gift_send": "Send Anyway",
+  "ui.friendship.gift_send": "Send",
   "ui.friendship.gift_hold": "Hold"
 }

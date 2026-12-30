@@ -281,7 +281,7 @@
   "ui.general.basics.lifespan_title": "寿命",
   "ui.general.basics.vitality_title": "気力",
   "ui.general.bloodline.pick_insert": "英霊カードを挿入",
-  "ui.general.bloodline.pick_replace": "英霊カードを差し替え",
+  "ui.general.bloodline.pick_replace": "英霊差替え",
   "ui.general.fmt.unrevealed": "🔒 未公開",
   "ui.general.fmt.unclassified": "🔒 未分類",
   "ui.general.fmt.role_unjudged": "🔒 未判定",
@@ -293,6 +293,6 @@
   "ui.general.fmt.tactic_default": "戦法",
   "ui.general.fmt.aptitude_unset": "🔒 適性データ未作成",
   "ui.general.skills.ult_lock_head": "奥義の解放条件",
-  "ui.general.skills.ult_lock_empty": "• 解放待ちの奥義枠はありません",
+  "ui.general.skills.ult_lock_empty": "• 解放待ちなし",
   "ui.general.stats.rank_text": "逸材"
 }

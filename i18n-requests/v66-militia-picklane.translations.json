@@ -1,0 +1,13 @@
+{
+  "translations": {
+    "en": {
+      "battle.deploy.militia.pickLane": "Pick a lane to send Militia"
+    },
+    "ja": {
+      "battle.deploy.militia.pickLane": "進路を選ぶと郷勇が出撃"
+    },
+    "zh-CN": {
+      "battle.deploy.militia.pickLane": "先点一条路，乡勇才出得去"
+    }
+  }
+}

@@ -7,7 +7,7 @@
   "ui.shrine.benefit.daily_pill": "毎日の祠堂供え",
   "ui.shrine.benefit.none": "まだ加護なし",
   "ui.shrine.claim.ready": "供え物を受け取る（補元散 ×{0}）",
-  "ui.shrine.claim.done": "今日の供え物は受け取り済み",
+  "ui.shrine.claim.done": "本日は受取済み",
   "ui.shrine.claim.locked": "名声Lv.5で毎日の供え物が解放",
   "ui.shrine.prestige": "家の名声 {0}",
   "ui.shrine.tier_line": "Lv.{0}　{1}",

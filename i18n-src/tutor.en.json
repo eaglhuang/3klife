@@ -1,13 +1,13 @@
 {
-  "ui.tutor.recall_hint": "(Currently teaching at the academy only)",
-  "ui.tutor.recall_btn": "Persuade to Deploy",
+  "ui.tutor.recall_hint": "(Academy teaching only)",
+  "ui.tutor.recall_btn": "Deploy?",
   "ui.tutor.recall_no": "Not Now",
   "ui.tutor.recall_ok": "{0} agreed to deploy.",
-  "ui.tutor.recall_fail": "{0} isn't ready to deploy. Try again next season.",
-  "ui.tutor.ask_title": "{0} is willing to pledge allegiance",
+  "ui.tutor.recall_fail": "{0} won't deploy. Try next season.",
+  "ui.tutor.ask_title": "{0} will join",
   "ui.tutor.loyal_body": "Still loyal to a former lord. Will teach, but will not take the field.",
   "ui.tutor.loyal_ok": "Understood",
   "ui.tutor.ask_body": "As a General, they can go on Sortie. As an Instructor, they only teach and serve as Literary Clerk, on half pay.",
   "ui.tutor.as_general": "As General",
-  "ui.tutor.as_tutor": "As Instructor"
+  "ui.tutor.as_tutor": "Instructor"
 }

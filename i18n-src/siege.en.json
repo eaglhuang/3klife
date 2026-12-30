@@ -1,9 +1,9 @@
 {
-  "ui.siege.lost_report": "{0} was taken by {1}; retake it in Campaign",
+  "ui.siege.lost_report": "{1} took {0}; retake in Campaign",
   "ui.siege.report": "{0} is under siege by {1}: {2} seasons left. Refuse battle and you lose the city.",
   "ui.siege.lost_card": "Taken by {0} this season; retake it in Campaign",
   "ui.siege.card": "Under siege ({0}): {1} seasons left. Refuse battle and you lose the city.",
-  "ui.siege.map_title": "{0} under siege, {1} seasons left",
+  "ui.siege.map_title": "{0} besieged: {1} seasons",
   "ui.siege.ok": "Got it",
   "ui.siege.lost_title": "City Lost",
   "ui.siege.retake": "Retake"

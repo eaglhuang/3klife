@@ -8,7 +8,7 @@
   "ui.tenYearTrial.fx.line": "{0}. Result: {1}",
   "ui.tenYearTrial.roll.limit": "Turn {0} reached: head to the finish",
   "ui.tenYearTrial.event.risky_note": "On the risky road, a gamble fails {0}% of the time.",
-  "ui.tenYearTrial.event.treasure_note": "Gambling also has a {0}% chance of treasure.",
+  "ui.tenYearTrial.event.treasure_note": "{0}% extra treasure on Gamble.",
   "ui.tenYearTrial.event.cross_note": "Each event has a {0}% chance to give the other path +{1}.",
   "ui.tenYearTrial.event.opt_steady": "Safe (+{0})",
   "ui.tenYearTrial.event.opt_gamble": "Gamble ({0}% +{1}, {2}% +{3})",

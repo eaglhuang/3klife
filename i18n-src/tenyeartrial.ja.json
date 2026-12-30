@@ -8,7 +8,7 @@
   "ui.tenYearTrial.fx.line": "{0}。結果：{1}",
   "ui.tenYearTrial.roll.limit": "第{0}ターンに到達。そのまま終点へ",
   "ui.tenYearTrial.event.risky_note": "険しい道の出来事では、賭けの失敗率は{0}%です。",
-  "ui.tenYearTrial.event.treasure_note": "賭けると{0}%の確率で宝物も得られます。",
+  "ui.tenYearTrial.event.treasure_note": "賭けは{0}%で宝物も。",
   "ui.tenYearTrial.event.cross_note": "出来事ごとに{0}%の確率で、もう一方の道が+{1}。",
   "ui.tenYearTrial.event.opt_steady": "堅実（+{0}）",
   "ui.tenYearTrial.event.opt_gamble": "賭け（{0}% +{1}、{2}% +{3}）",

@@ -1,0 +1,12 @@
+{
+  "task": "v66-militia-picklane",
+  "requests": [
+    {
+      "key": "battle.deploy.militia.pickLane",
+      "zhTW": "先點一條路，鄉勇才出得去",
+      "screen": "battle",
+      "maxWidth": 20,
+      "note": "鄉勇出戰前要先選路"
+    }
+  ]
+}

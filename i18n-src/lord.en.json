@@ -1,4 +1,4 @@
 {
-  "ui.lord.stat.relation": "Relation with {0}",
-  "ui.lord.already": "Active since season change: {0}"
+  "ui.lord.stat.relation": "{0} relation",
+  "ui.lord.already": "In effect: {0}"
 }

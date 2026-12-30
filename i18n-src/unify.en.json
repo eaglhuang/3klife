@@ -1,11 +1,11 @@
 {
-  "ui.unify.years": "After {0} years, the realm is unified.",
-  "ui.unify.heroes": "[Distinguished Heroes]",
+  "ui.unify.years": "Realm united in {0} years.",
+  "ui.unify.heroes": "[Heroes]",
   "ui.unify.hero": "{0}: Merit {1} · Wins {2} · Kills {3}",
   "ui.unify.battles": "[Major Battles]",
   "ui.unify.held": "Year {0} {1}: Held off {2}, both sides lost {3}",
   "ui.unify.lost": "Year {0} {1}: Taken by {2}, both sides lost {3}",
   "ui.unify.attacked": "Year {0} {1}: Campaign against {2}, both sides lost {3}",
   "ui.unify.title": "Unification",
-  "ui.unify.continue": "Keep Defending the Realm"
+  "ui.unify.continue": "Keep Guard"
 }

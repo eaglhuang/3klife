@@ -17728,5 +17728,6 @@
   "world.season_report.headline": "本季大事",
   "world.season_report.rest": "其他战事",
   "world.season_report.empty": "本季没有战事",
-  "ui.nurture.legendary.no_roster_general": "这位先生只当教官，不能传道"
+  "ui.nurture.legendary.no_roster_general": "这位先生只当教官，不能传道",
+  "battle.deploy.militia.pickLane": "先点一条路，乡勇才出得去"
 }

@@ -7,5 +7,5 @@
   "ui.unify.lost": "第{0}年 {1}：{2}に攻め落とされた、双方の損害 {3}",
   "ui.unify.attacked": "第{0}年 {1}：{2}征討、双方の損害 {3}",
   "ui.unify.title": "天下統一",
-  "ui.unify.continue": "天下を守り続ける"
+  "ui.unify.continue": "天下を守る"
 }

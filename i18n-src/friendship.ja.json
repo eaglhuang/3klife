@@ -3,6 +3,6 @@
   "ui.friendship.season_partial_prisoner": "今回は {0} のみ増加。もう一度押すと贈ります",
   "ui.friendship.season_full_badge": "今季上限",
   "ui.friendship.season_partial_gift": "今季はほぼ上限。今回は {0} のみ増加",
-  "ui.friendship.gift_send": "それでも贈る",
+  "ui.friendship.gift_send": "贈る",
   "ui.friendship.gift_hold": "とっておく"
 }

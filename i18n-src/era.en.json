@@ -1,5 +1,5 @@
 {
-  "ui.era.anti": "Warlords unite against {0} and declare a truce",
+  "ui.era.anti": "Warlords unite vs {0}; truce",
   "ui.era.shuffle": "Chaos: {0}'s territory crumbles; lords declare a temporary truce",
-  "ui.era.revived": "{0} rises again amid chaos"
+  "ui.era.revived": "{0} rises again"
 }

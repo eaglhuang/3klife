@@ -1,13 +1,13 @@
 {
   "ui.tutor.recall_hint": "（現在は学府で教えるのみ）",
-  "ui.tutor.recall_btn": "上陣を勧める",
+  "ui.tutor.recall_btn": "出陣要請",
   "ui.tutor.recall_no": "今はやめる",
   "ui.tutor.recall_ok": "{0} は上陣に同意した",
-  "ui.tutor.recall_fail": "{0} はまだ上陣する気がない。次の季節にまた",
-  "ui.tutor.ask_title": "{0} が帰順を望んでいる",
+  "ui.tutor.recall_fail": "{0} は出陣を拒否。次季に再挑戦",
+  "ui.tutor.ask_title": "{0} が帰順希望",
   "ui.tutor.loyal_body": "旧主への忠義が厚く、教えることしか応じない。",
   "ui.tutor.loyal_ok": "承知した",
   "ui.tutor.ask_body": "武将なら出陣できる。教官になると教えるのみで、文学掾として半給。",
   "ui.tutor.as_general": "武将として",
-  "ui.tutor.as_tutor": "教官として"
+  "ui.tutor.as_tutor": "教官に"
 }

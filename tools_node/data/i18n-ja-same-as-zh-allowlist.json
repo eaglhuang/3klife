@@ -951,6 +951,7 @@
     "ui.rival.detail.leader",
     "ui.rival.detail.allied",
     "ui.rival.detail.troops_territory",
-    "world.season_report.title"
+    "world.season_report.title",
+    "ui.lobby.err.op_failed"
   ]
 }
