@@ -1,0 +1,791 @@
+diff --git a/assets/resources/ui-spec/layouts/job-change-main.json b/assets/resources/ui-spec/layouts/job-change-main.json
+index d8e946b88..3053ac72b 100644
+--- a/assets/resources/ui-spec/layouts/job-change-main.json
++++ b/assets/resources/ui-spec/layouts/job-change-main.json
+@@ -274,16 +274,16 @@
+                   "left": 16,
+                   "right": 16
+                 },
+-                "height": 30,
++                "height": 60,
+                 "text": "",
+-                "styleSlot": "job.label.stats",
++                "styleSlot": "empty.label.wrap",
+                 "id": "blockedLabel"
+               },
+               {
+                 "type": "button",
+                 "name": "BtnConfirmJob",
+                 "widget": {
+-                  "top": 436,
++                  "top": 464,
+                   "hCenter": true
+                 },
+                 "width": 240,
+@@ -311,7 +311,7 @@
+                 "name": "BtnBuyOrder",
+                 "id": "btnBuyOrder",
+                 "widget": {
+-                  "top": 508,
++                  "top": 536,
+                   "hCenter": true
+                 },
+                 "width": 320,
+diff --git a/assets/resources/ui-spec/layouts/mercenary-panel-main.json b/assets/resources/ui-spec/layouts/mercenary-panel-main.json
+index 0ff46942e..550680401 100644
+--- a/assets/resources/ui-spec/layouts/mercenary-panel-main.json
++++ b/assets/resources/ui-spec/layouts/mercenary-panel-main.json
+@@ -51,7 +51,7 @@
+             "id": "btnClose",
+             "widget": {
+               "top": 16,
+-              "left": 1250
++              "right": 24
+             },
+             "width": 110,
+             "height": 48,
+@@ -107,9 +107,9 @@
+               "top": 110,
+               "left": 32
+             },
+-            "height": 40,
++            "height": 64,
+             "text": "",
+-            "styleSlot": "mp.label.body",
++            "styleSlot": "empty.label.wrap",
+             "width": 560
+           },
+           {
+diff --git a/assets/resources/ui-spec/layouts/oath-hall-main.json b/assets/resources/ui-spec/layouts/oath-hall-main.json
+index 6c3f084d5..bc323cf1e 100644
+--- a/assets/resources/ui-spec/layouts/oath-hall-main.json
++++ b/assets/resources/ui-spec/layouts/oath-hall-main.json
+@@ -93,9 +93,9 @@
+               "top": 130,
+               "left": 32
+             },
+-            "height": 40,
++            "height": 64,
+             "text": "",
+-            "styleSlot": "mp.label.body",
++            "styleSlot": "empty.label.wrap",
+             "width": 560
+           },
+           {
+diff --git a/assets/resources/ui-spec/layouts/relation-graph-main.json b/assets/resources/ui-spec/layouts/relation-graph-main.json
+index 0c6a49ef2..d7f829c1d 100644
+--- a/assets/resources/ui-spec/layouts/relation-graph-main.json
++++ b/assets/resources/ui-spec/layouts/relation-graph-main.json
+@@ -750,9 +750,9 @@
+                   "hCenter": true,
+                   "bottom": 280
+                 },
+-                "height": 36,
++                "height": 64,
+                 "text": "",
+-                "styleSlot": "mp.label.bodyCenter",
++                "styleSlot": "empty.label.wrap",
+                 "width": 600,
+                 "horizontalAlign": "CENTER"
+               },
+diff --git a/assets/resources/ui-spec/layouts/spirit-codex-main.json b/assets/resources/ui-spec/layouts/spirit-codex-main.json
+index f0ea0796d..c5a47d750 100644
+--- a/assets/resources/ui-spec/layouts/spirit-codex-main.json
++++ b/assets/resources/ui-spec/layouts/spirit-codex-main.json
+@@ -49,7 +49,7 @@
+             "widget": {
+               "top": 24,
+               "left": 40,
+-              "right": 40
++              "right": 240
+             },
+             "height": 40,
+             "text": "",
+@@ -262,8 +262,8 @@
+             "name": "BtnCloseSpiritCodex",
+             "id": "btnCloseSpiritCodex",
+             "widget": {
+-              "bottom": 24,
+-              "hCenter": true
++              "top": 16,
++              "right": 24
+             },
+             "width": 200,
+             "height": 48,
+@@ -278,7 +278,7 @@
+                   "left": 0,
+                   "right": 0
+                 },
+-                "height": 24,
++                "height": 40,
+                 "text": "",
+                 "styleSlot": "codex.label.button"
+               }
+diff --git a/assets/resources/ui-spec/layouts/wish-altar-main.json b/assets/resources/ui-spec/layouts/wish-altar-main.json
+index 1ede95159..af2adaa82 100644
+--- a/assets/resources/ui-spec/layouts/wish-altar-main.json
++++ b/assets/resources/ui-spec/layouts/wish-altar-main.json
+@@ -313,8 +313,11 @@
+                   "hCenter": true,
+                   "vCenter": true
+                 }
+-              },
+-              {
++              }
++            ]
++          }
++        ]
++      },{
+                 "type": "button",
+                 "name": "BtnClose",
+                 "id": "btnClose",
+@@ -332,15 +335,8 @@
+                     "styleSlot": "wa.label.body"
+                   }
+                 ],
+-                "widget": {
+-                  "right": 0,
+-                  "vCenter": true
+-                }
++                "widget": {"top": 16, "right": 48}
+               }
+-            ]
+-          }
+-        ]
+-      }
+     ]
+   }
+ }
+diff --git a/assets/resources/ui-spec/layouts/wish-altar-main.portrait.json b/assets/resources/ui-spec/layouts/wish-altar-main.portrait.json
+index 53c08cc3a..1906df55b 100644
+--- a/assets/resources/ui-spec/layouts/wish-altar-main.portrait.json
++++ b/assets/resources/ui-spec/layouts/wish-altar-main.portrait.json
+@@ -9,5 +9,5 @@
+     "designWidth": 1080,
+     "designHeight": 1920
+   },
+-  "root": {"type":"container","name":"WishAltarRoot","id":"wishAltarRoot","width":1080,"height":1920,"children":[{"type":"panel","name":"WishAltarCard","id":"wishAltarCard","widget":{"top":32,"hCenter":true},"width":1016,"height":1456,"skinSlot":"wa.card.bg","layout":{"type":"vertical","justifyContent":"start","spacingY":12,"paddingTop":24,"paddingRight":24,"paddingBottom":24,"paddingLeft":24},"children":[{"type":"label","name":"WaTitle","id":"waTitle","width":968,"height":88,"fontSize":52,"text":"許願祭壇","styleSlot":"wa.label.title"},{"type":"label","name":"WaRoundLabel","id":"waRoundLabel","width":968,"height":72,"fontSize":36,"text":"許願池——第 1 巡（06:00）｜本巡剩 3 項","styleSlot":"wa.label.body"},{"type":"label","name":"WaStatusLabel","id":"waStatusLabel","width":968,"height":72,"fontSize":36,"text":"進行中 0/5｜加速卡 ×0（每張 -2 小時）","styleSlot":"wa.label.line"},{"type":"label","name":"WaSubsidyLabel","id":"waSubsidyLabel","width":968,"height":104,"fontSize":36,"text":"每日補貼：今日未觸發（低於門檻登入時自動補）｜地窖保底：糧草 1500、黃金 600","styleSlot":"wa.label.lineWrap"},{"type":"button","name":"WaSlot0","id":"waSlot0","width":968,"height":120,"skinSlot":"wa.button.bg","children":[{"type":"label","name":"WaSlotLabel0","id":"waSlotLabel0","width":920,"height":72,"fontSize":36,"text":"空位","styleSlot":"wa.label.line","widget":{"left":16,"vCenter":true}}]},{"type":"button","name":"WaSlot1","id":"waSlot1","width":968,"height":120,"skinSlot":"wa.button.bg","children":[{"type":"label","name":"WaSlotLabel1","id":"waSlotLabel1","width":920,"height":72,"fontSize":36,"text":"空位","styleSlot":"wa.label.line","widget":{"left":16,"vCenter":true}}]},{"type":"button","name":"WaSlot2","id":"waSlot2","width":968,"height":120,"skinSlot":"wa.button.bg","children":[{"type":"label","name":"WaSlotLabel2","id":"waSlotLabel2","width":920,"height":72,"fontSize":36,"text":"空位","styleSlot":"wa.label.line","widget":{"left":16,"vCenter":true}}]},{"type":"button","name":"WaSlot3","id":"waSlot3","width":968,"height":120,"skinSlot":"wa.button.bg","children":[{"type":"label","name":"WaSlotLabel3","id":"waSlotLabel3","width":920,"height":72,"fontSize":36,"text":"空位","styleSlot":"wa.label.line","widget":{"left":16,"vCenter":true}}]},{"type":"button","name":"WaSlot4","id":"waSlot4","width":968,"height":120,"skinSlot":"wa.button.bg","children":[{"type":"label","name":"WaSlotLabel4","id":"waSlotLabel4","width":920,"height":72,"fontSize":36,"text":"空位","styleSlot":"wa.label.line","widget":{"left":16,"vCenter":true}}]},{"type":"container","name":"WaPickRow","id":"waPickRow","width":968,"height":120,"children":[{"type":"button","name":"BtnPrevItem","id":"btnPrevItem","width":120,"height":120,"skinSlot":"wa.button.bg","children":[{"type":"label","name":"BtnPrevItemLabel","id":"btnPrevItemLabel","width":120,"height":72,"fontSize":40,"text":"◀","styleSlot":"wa.label.body"}],"widget":{"left":0,"vCenter":true}},{"type":"label","name":"WaPickLabel","id":"waPickLabel","width":700,"height":72,"fontSize":36,"text":"補元散 ×1｜8 小時","styleSlot":"wa.label.body","widget":{"hCenter":true,"vCenter":true}},{"type":"button","name":"BtnNextItem","id":"btnNextItem","width":120,"height":120,"skinSlot":"wa.button.bg","children":[{"type":"label","name":"BtnNextItemLabel","id":"btnNextItemLabel","width":120,"height":72,"fontSize":40,"text":"▶","styleSlot":"wa.label.body"}],"widget":{"right":0,"vCenter":true}}]},{"type":"label","name":"WaResultLabel","id":"waResultLabel","width":968,"height":72,"fontSize":36,"text":"","styleSlot":"wa.label.line"},{"type":"container","name":"WaButtonRow","id":"waButtonRow","width":968,"height":120,"children":[{"type":"button","name":"BtnWish","id":"btnWish","width":280,"height":120,"skinSlot":"wa.button.bg","children":[{"type":"label","name":"BtnWishLabel","id":"btnWishLabel","width":280,"height":72,"fontSize":40,"text":"許願","styleSlot":"wa.label.body"}],"widget":{"left":0,"vCenter":true}},{"type":"button","name":"BtnClaim","id":"btnClaim","width":280,"height":120,"skinSlot":"wa.button.bg","children":[{"type":"label","name":"BtnClaimLabel","id":"btnClaimLabel","width":280,"height":72,"fontSize":40,"text":"領取","styleSlot":"wa.label.body"}],"widget":{"hCenter":true,"vCenter":true}},{"type":"button","name":"BtnClose","id":"btnClose","width":280,"height":120,"skinSlot":"wa.button.bg","children":[{"type":"label","name":"BtnCloseLabel","id":"btnCloseLabel","width":280,"height":72,"fontSize":40,"text":"關閉","styleSlot":"wa.label.body"}],"widget":{"right":0,"vCenter":true}}]}]}]}
++  "root": {"type":"container","name":"WishAltarRoot","id":"wishAltarRoot","width":1080,"height":1920,"children":[{"type":"panel","name":"WishAltarCard","id":"wishAltarCard","widget":{"top":32,"hCenter":true},"width":1016,"height":1456,"skinSlot":"wa.card.bg","layout":{"type":"vertical","justifyContent":"start","spacingY":12,"paddingTop":24,"paddingRight":24,"paddingBottom":24,"paddingLeft":24},"children":[{"type":"label","name":"WaTitle","id":"waTitle","width":800,"height":88,"fontSize":52,"text":"許願祭壇","styleSlot":"wa.label.title"},{"type":"label","name":"WaRoundLabel","id":"waRoundLabel","width":968,"height":72,"fontSize":36,"text":"許願池——第 1 巡（06:00）｜本巡剩 3 項","styleSlot":"wa.label.body"},{"type":"label","name":"WaStatusLabel","id":"waStatusLabel","width":968,"height":72,"fontSize":36,"text":"進行中 0/5｜加速卡 ×0（每張 -2 小時）","styleSlot":"wa.label.line"},{"type":"label","name":"WaSubsidyLabel","id":"waSubsidyLabel","width":968,"height":104,"fontSize":36,"text":"每日補貼：今日未觸發（低於門檻登入時自動補）｜地窖保底：糧草 1500、黃金 600","styleSlot":"wa.label.lineWrap"},{"type":"button","name":"WaSlot0","id":"waSlot0","width":968,"height":120,"skinSlot":"wa.button.bg","children":[{"type":"label","name":"WaSlotLabel0","id":"waSlotLabel0","width":920,"height":72,"fontSize":36,"text":"空位","styleSlot":"wa.label.line","widget":{"left":16,"vCenter":true}}]},{"type":"button","name":"WaSlot1","id":"waSlot1","width":968,"height":120,"skinSlot":"wa.button.bg","children":[{"type":"label","name":"WaSlotLabel1","id":"waSlotLabel1","width":920,"height":72,"fontSize":36,"text":"空位","styleSlot":"wa.label.line","widget":{"left":16,"vCenter":true}}]},{"type":"button","name":"WaSlot2","id":"waSlot2","width":968,"height":120,"skinSlot":"wa.button.bg","children":[{"type":"label","name":"WaSlotLabel2","id":"waSlotLabel2","width":920,"height":72,"fontSize":36,"text":"空位","styleSlot":"wa.label.line","widget":{"left":16,"vCenter":true}}]},{"type":"button","name":"WaSlot3","id":"waSlot3","width":968,"height":120,"skinSlot":"wa.button.bg","children":[{"type":"label","name":"WaSlotLabel3","id":"waSlotLabel3","width":920,"height":72,"fontSize":36,"text":"空位","styleSlot":"wa.label.line","widget":{"left":16,"vCenter":true}}]},{"type":"button","name":"WaSlot4","id":"waSlot4","width":968,"height":120,"skinSlot":"wa.button.bg","children":[{"type":"label","name":"WaSlotLabel4","id":"waSlotLabel4","width":920,"height":72,"fontSize":36,"text":"空位","styleSlot":"wa.label.line","widget":{"left":16,"vCenter":true}}]},{"type":"container","name":"WaPickRow","id":"waPickRow","width":968,"height":120,"children":[{"type":"button","name":"BtnPrevItem","id":"btnPrevItem","width":120,"height":120,"skinSlot":"wa.button.bg","children":[{"type":"label","name":"BtnPrevItemLabel","id":"btnPrevItemLabel","width":120,"height":72,"fontSize":40,"text":"◀","styleSlot":"wa.label.body"}],"widget":{"left":0,"vCenter":true}},{"type":"label","name":"WaPickLabel","id":"waPickLabel","width":700,"height":72,"fontSize":36,"text":"補元散 ×1｜8 小時","styleSlot":"wa.label.body","widget":{"hCenter":true,"vCenter":true}},{"type":"button","name":"BtnNextItem","id":"btnNextItem","width":120,"height":120,"skinSlot":"wa.button.bg","children":[{"type":"label","name":"BtnNextItemLabel","id":"btnNextItemLabel","width":120,"height":72,"fontSize":40,"text":"▶","styleSlot":"wa.label.body"}],"widget":{"right":0,"vCenter":true}}]},{"type":"label","name":"WaResultLabel","id":"waResultLabel","width":968,"height":72,"fontSize":36,"text":"","styleSlot":"wa.label.line"},{"type":"container","name":"WaButtonRow","id":"waButtonRow","width":968,"height":120,"children":[{"type":"button","name":"BtnWish","id":"btnWish","width":280,"height":120,"skinSlot":"wa.button.bg","children":[{"type":"label","name":"BtnWishLabel","id":"btnWishLabel","width":280,"height":72,"fontSize":40,"text":"許願","styleSlot":"wa.label.body"}],"widget":{"left":0,"vCenter":true}},{"type":"button","name":"BtnClaim","id":"btnClaim","width":280,"height":120,"skinSlot":"wa.button.bg","children":[{"type":"label","name":"BtnClaimLabel","id":"btnClaimLabel","width":280,"height":72,"fontSize":40,"text":"領取","styleSlot":"wa.label.body"}],"widget":{"hCenter":true,"vCenter":true}}]}]},{"type":"button","name":"BtnClose","id":"btnClose","width": 160,"height": 120,"skinSlot":"wa.button.bg","children":[{"type":"label","name":"BtnCloseLabel","id":"btnCloseLabel","width": 160,"height": 72,"fontSize": 36,"text":"關閉","styleSlot":"wa.label.body"}],"widget": {"top": 8, "right": 40}}]}
+ }
+diff --git a/assets/resources/ui-spec/skins/job-change-screen.skin.json b/assets/resources/ui-spec/skins/job-change-screen.skin.json
+index ac9140d84..4250573b4 100644
+--- a/assets/resources/ui-spec/skins/job-change-screen.skin.json
++++ b/assets/resources/ui-spec/skins/job-change-screen.skin.json
+@@ -105,6 +105,14 @@
+       "color": "secondaryLight",
+       "isBold": true,
+       "overflow": "CLAMP"
++    },
++    "empty.label.wrap": {
++      "kind": "label-style",
++      "font": "fonts/notosans_tc/notosans_tc",
++      "fontSize": 22,
++      "lineHeight": 28,
++      "color": "secondaryLight",
++      "overflow": "RESIZE_HEIGHT"
+     }
+   }
+ }
+diff --git a/assets/resources/ui-spec/skins/mercenary-panel-screen.skin.json b/assets/resources/ui-spec/skins/mercenary-panel-screen.skin.json
+index 3e3d2e60c..b95d0dda6 100644
+--- a/assets/resources/ui-spec/skins/mercenary-panel-screen.skin.json
++++ b/assets/resources/ui-spec/skins/mercenary-panel-screen.skin.json
+@@ -61,6 +61,14 @@
+       "lineHeight": 30,
+       "color": "secondaryLight",
+       "overflow": "SHRINK"
++    },
++    "empty.label.wrap": {
++      "kind": "label-style",
++      "font": "fonts/notosans_tc/notosans_tc",
++      "fontSize": 24,
++      "lineHeight": 30,
++      "color": "secondaryLight",
++      "overflow": "RESIZE_HEIGHT"
+     }
+   }
+ }
+diff --git a/assets/resources/ui-spec/skins/oath-hall-screen.skin.json b/assets/resources/ui-spec/skins/oath-hall-screen.skin.json
+index bbbc30ce7..af95b397d 100644
+--- a/assets/resources/ui-spec/skins/oath-hall-screen.skin.json
++++ b/assets/resources/ui-spec/skins/oath-hall-screen.skin.json
+@@ -61,6 +61,14 @@
+       "lineHeight": 30,
+       "color": "secondaryLight",
+       "overflow": "SHRINK"
++    },
++    "empty.label.wrap": {
++      "kind": "label-style",
++      "font": "fonts/notosans_tc/notosans_tc",
++      "fontSize": 24,
++      "lineHeight": 30,
++      "color": "secondaryLight",
++      "overflow": "RESIZE_HEIGHT"
+     }
+   }
+ }
+diff --git a/assets/resources/ui-spec/skins/relation-graph-screen.skin.json b/assets/resources/ui-spec/skins/relation-graph-screen.skin.json
+index edefae42f..afac5915b 100644
+--- a/assets/resources/ui-spec/skins/relation-graph-screen.skin.json
++++ b/assets/resources/ui-spec/skins/relation-graph-screen.skin.json
+@@ -102,6 +102,15 @@
+       "color": "secondaryLight",
+       "overflow": "SHRINK",
+       "horizontalAlign": "CENTER"
++    },
++    "empty.label.wrap": {
++      "kind": "label-style",
++      "font": "fonts/notosans_tc/notosans_tc",
++      "fontSize": 24,
++      "lineHeight": 30,
++      "color": "secondaryLight",
++      "overflow": "RESIZE_HEIGHT",
++      "horizontalAlign": "CENTER"
+     }
+   }
+ }
+diff --git a/assets/resources/ui-spec/skins/spirit-codex-screen.skin.json b/assets/resources/ui-spec/skins/spirit-codex-screen.skin.json
+index 3269b812d..fda22dea0 100644
+--- a/assets/resources/ui-spec/skins/spirit-codex-screen.skin.json
++++ b/assets/resources/ui-spec/skins/spirit-codex-screen.skin.json
+@@ -66,7 +66,7 @@
+     "codex.label.body": {
+       "kind": "label-style",
+       "font": "fonts/notosans_tc/notosans_tc",
+-      "fontSize": 22,
++      "fontSize": 24,
+       "lineHeight": 30,
+       "color": "secondaryLight",
+       "overflow": "RESIZE_HEIGHT"
+diff --git a/assets/scripts/ui/components/UIScreenPreviewHost.ts b/assets/scripts/ui/components/UIScreenPreviewHost.ts
+index adadedb38..1efaff142 100644
+--- a/assets/scripts/ui/components/UIScreenPreviewHost.ts
++++ b/assets/scripts/ui/components/UIScreenPreviewHost.ts
+@@ -13,6 +13,7 @@ import { hostRebuildsInPlace, orientationReloadHandlesCurrentScene } from '../co
+ import { ensureTopmostPopupGuard } from './TopmostPopupGuard';
+ import { LazySlotSerialQueue } from '../core/LazySlotSerialQueue';
+ import { dressPorcelainReskin } from '../core/LobbyMaterialSkin';
++import { reskinTickStep } from '../core/MaterialPlateLogic';
+ import { peekOrientation, peekOrientationManager } from '../core/OrientationManager';
+ import { applyNodeOverrides, needsOrientationRebuild, remountIfOrientationMoved, pickNodeOverrides, type Orientation } from '../core/OrientationRegions';
+ 
+@@ -331,14 +332,11 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
+         });
+     }
+ 
+-    private _reskinClock = 0;
+-    /** 列表重繪會把黃字寫回節點（節點重用、不觸發加子節點）：白名單頁每 0.5 秒重掛一次換皮，非白名單頁立即返回 */
++    private _reskinTick = { clock: 0 };
++    /** 列表重繪會把黃字寫回節點（節點重用、不觸發加子節點）：白名單頁每 0.5 秒重掛一次換皮；非白名單、頁關閉、節點停用或銷毀即停且不累計 */
+     protected update(dt: number): void {
+-        if (!this._currentScreenId) return;
+-        this._reskinClock += dt;
+-        if (this._reskinClock < 0.5) return;
+-        this._reskinClock = 0;
+-        void dressPorcelainReskin(this._currentScreenId, this.node);
++        const alive = this.isValid && this.node.isValid && this.node.activeInHierarchy;
++        if (reskinTickStep(this._reskinTick, dt, this._currentScreenId, alive)) void dressPorcelainReskin(this._currentScreenId, this.node);
+     }
+ 
+     onDestroy(): void {
+diff --git a/assets/scripts/ui/core/JobChangeController.ts b/assets/scripts/ui/core/JobChangeController.ts
+index 043d15cad..0ce8c176b 100644
+--- a/assets/scripts/ui/core/JobChangeController.ts
++++ b/assets/scripts/ui/core/JobChangeController.ts
+@@ -27,6 +27,13 @@ import {
+ import { primaryAbilityOf, JobWiringGeneral, resolvePrimaryClass } from '../../core/systems/JobChangeWiring';
+ import { canAffordOffer, JOB_CHANGE_ORDER_OFFER } from '../../core/systems/ItemShopPricing';
+ 
++/** 查 i18n 服務；服務未就緒（測試、啟動前）用 zh-TW 備援 */
++function jobChangeHint(key: string, zhTW: string): string {
++    // eslint-disable-next-line @typescript-eslint/no-require-imports
++    const { I18nSystem } = require('../../core/systems/I18nSystem') as { I18nSystem: { instance?: { tr(key: string, zh: string): string } } };
++    return I18nSystem.instance?.tr(key, zhTW) ?? zhTW;
++}
++
+ /** 轉職畫面標題：成人禮入口與詳情頁入口各一個 */
+ export const JOB_CHANGE_TITLE_CEREMONY = '成人禮・轉職';
+ export const JOB_CHANGE_TITLE_FOCUSED = '轉職';
+@@ -203,7 +210,7 @@ export class JobChangeController {
+             const focused = this._deps.roster.getAll().find((g) => g.id === this._focusId) as JobWiringGeneral | undefined;
+             if (focused && (focused.subClass ?? null) !== null) return JOB_CHANGE_DONE_TEXT;
+         }
+-        return '目前沒有可轉職的武將';
++        return `目前沒有可轉職的武將\n${jobChangeHint('ui.job_change.empty_hint', '本家子嗣、滿 20 歲、還沒有副職、有轉職令，才能轉職。')}`;
+     }
+ 
+     public getFlowView(): JobChangeFlowView {
+diff --git a/assets/scripts/ui/core/LobbyMaterialSkin.ts b/assets/scripts/ui/core/LobbyMaterialSkin.ts
+index e85bbeaa8..1dd3aa277 100644
+--- a/assets/scripts/ui/core/LobbyMaterialSkin.ts
++++ b/assets/scripts/ui/core/LobbyMaterialSkin.ts
+@@ -11,7 +11,7 @@ import { premiumSprite, PremiumKit } from '../components/PremiumKit';
+ import { SolidBackground } from '../components/SolidBackground';
+ import { MISSION_ICON_SHEET_PATH, missionIconRect, MissionIcon } from '../mission/MissionIconModel';
+ import {
+-    isPorcelainReskinScreen, isReskinBackdropName, MaterialSpec, reskinButtonKind, reskinColorRole, reskinKeepChild, reskinLabelInk, RESKIN_MATERIAL, setMaterialScope,
++    hexToRgb, isPorcelainReskinScreen, isReskinBackdropName, MaterialSpec, reskinButtonKind, reskinColorRole, reskinKeepChild, reskinLabelInk, reskinLabelNeedsInk, RESKIN_MATERIAL, setMaterialScope,
+ } from './MaterialPlateLogic';
+ import { findUcufNode } from './UcufNodeLookup';
+ import { SEASON_PLATE_HIT_NODE } from './SeasonPlateHit';
+@@ -246,10 +246,11 @@ function reskinVisit(node: Node, root: Node, spec: MaterialSpec): void {
+         MaterialPlate.attach(node, { kind: 'panel', material: RESKIN_MATERIAL, keep: reskinKeepNames(node) });
+     }
+     const label = node.getComponent(Label);
+-    if (label && reskinColorRole({ r: label.color.r, g: label.color.g, b: label.color.b }) === 'gold') {
+-        // 黃字依最近底板換字色；暗幕上（沒有底板）保留原色
+-        const ink = reskinLabelInk(nearestPlateKind(node), spec);
+-        if (ink) label.color = Color.fromHEX(new Color(), ink);
++    if (label) {
++        // 黃字依最近底板換字色；只有黃字被寫回且與底板字色不同時才寫，其餘不碰節點（暗幕上沒有底板則保留原色）
++        const inkHex = reskinLabelInk(nearestPlateKind(node), spec);
++        const ink = inkHex ? hexToRgb(inkHex) : null;
++        if (reskinLabelNeedsInk({ r: label.color.r, g: label.color.g, b: label.color.b }, ink) && inkHex) label.color = Color.fromHEX(new Color(), inkHex);
+     }
+     for (const child of [...node.children]) reskinVisit(child, root, spec);
+ }
+diff --git a/assets/scripts/ui/core/MaterialPlateLogic.ts b/assets/scripts/ui/core/MaterialPlateLogic.ts
+index 5d1ee5844..008aa06b0 100644
+--- a/assets/scripts/ui/core/MaterialPlateLogic.ts
++++ b/assets/scripts/ui/core/MaterialPlateLogic.ts
+@@ -269,6 +269,36 @@ export function reskinLabelInk(plateKind: string | null, spec: MaterialSpec): st
+     return materialInk(spec, kind, 'normal').color;
+ }
+ 
++/** 重掛節流：白名單頁每累計 0.5 秒觸發一輪（issue 5484） */
++export const RESKIN_TICK_SECONDS = 0.5;
++
++/**
++ * 每幀呼叫一次：只有白名單 screenId 且節點仍有效才累計；否則歸零、不累計、不觸發。
++ * 回傳 true 表示這一幀該跑一輪重掛。
++ */
++export function reskinTickStep(state: { clock: number }, dt: number, screenId: string | null, alive: boolean): boolean {
++    if (!alive || !isPorcelainReskinScreen(screenId ?? '')) {
++        state.clock = 0;
++        return false;
++    }
++    state.clock += dt;
++    if (state.clock < RESKIN_TICK_SECONDS) return false;
++    state.clock = 0;
++    return true;
++}
++
++export function hexToRgb(hex: string): { r: number; g: number; b: number } {
++    const n = parseInt(hex.replace('#', ''), 16);
++    return { r: (n >> 16) & 0xff, g: (n >> 8) & 0xff, b: n & 0xff };
++}
++
++/** 黃字要不要寫回底板字色：必須是黃字、有字色可用、且與現值不同。相同就不碰節點。 */
++export function reskinLabelNeedsInk(current: { r: number; g: number; b: number }, ink: { r: number; g: number; b: number } | null): boolean {
++    if (!ink) return false;
++    if (reskinColorRole(current) !== 'gold') return false;
++    return current.r !== ink.r || current.g !== ink.g || current.b !== ink.b;
++}
++
+ /** 板上保留可見的子節點：有圖、沒有文字、底色不是黑／紅（頭像等）。其餘非標籤子節點照舊被底板停用（issue 5484：關係圖頭像被藏掉） */
+ export function reskinKeepChild(child: { hasLabel: boolean; hasImage: boolean; role: ReskinColorRole | null }): boolean {
+     return !child.hasLabel && child.hasImage && child.role === null;
+diff --git a/assets/scripts/ui/core/MercenaryPanelController.ts b/assets/scripts/ui/core/MercenaryPanelController.ts
+index eb37ac418..251067305 100644
+--- a/assets/scripts/ui/core/MercenaryPanelController.ts
++++ b/assets/scripts/ui/core/MercenaryPanelController.ts
+@@ -85,6 +85,12 @@ export class MercenaryPanelController {
+         return oathText(this._deps.lookup, key, ...args);
+     }
+ 
++    /** 空狀態「怎樣才會有」句：先查 i18n 鍵，沒有用 zh-TW 備援 */
++    private _hint(key: string, zhTW: string): string {
++        const found = this._deps.lookup?.(key);
++        return found && found !== key ? found : zhTW;
++    }
++
+     private _wine(key: Parameters<typeof oathWineText>[1], ...args: Array<string | number>): string {
+         return oathWineText(this._deps.lookup, key, ...args);
+     }
+@@ -203,7 +209,7 @@ export class MercenaryPanelController {
+         const femalePool = this._deps.femalePool?.();
+         const texts: Record<string, string> = {
+             mercPanelTitle: this._t('panelTitle'),
+-            mercEmptyLabel: rows.length === 0 ? this._t('empty') : '',
++            mercEmptyLabel: rows.length === 0 ? `${this._t('empty')}\n${this._hint('oath.empty_hint', '試用招募：年滿 18 歲、持有試用券即可招募。')}` : '',
+             mercCountdown: view?.countdownText ?? '',
+             mercBond: view ? `${view.bondText}　${view.illustrationText}` : '',
+             mercAffection: view?.affectionText ?? '',
+diff --git a/assets/scripts/ui/core/OathHallController.ts b/assets/scripts/ui/core/OathHallController.ts
+index ff6b63329..bbddf788b 100644
+--- a/assets/scripts/ui/core/OathHallController.ts
++++ b/assets/scripts/ui/core/OathHallController.ts
+@@ -300,7 +300,7 @@ export class OathHallController {
+             oathHallTitle: this.t('title'),
+             btnCloseLabel: this.t('close'),
+             oathLead: lead ? this.t('lead', this.deps.nameOf(lead)) : this.t('leadNone'),
+-            oathEmpty: rows.length === 0 ? this.t('noCandidate') : '',
++            oathEmpty: rows.length === 0 ? `${this.t('noCandidate')}\n${this.adultText('oathHall.noCandidate_hint', '需要主將以外的在世武將；結義 2～3 人（含主將），彼此好感 ≥60 且皆成年。')}` : '',
+             btnOathPactLabel: this.t('btnPact'),
+             btnOathWineLabel: this.t('btnWine'),
+             btnOathBanquetLabel: this.t('btnBanquet'),
+diff --git a/assets/scripts/ui/core/RelationGraphController.ts b/assets/scripts/ui/core/RelationGraphController.ts
+index 19a9e1fae..dd69d9255 100644
+--- a/assets/scripts/ui/core/RelationGraphController.ts
++++ b/assets/scripts/ui/core/RelationGraphController.ts
+@@ -19,6 +19,13 @@ import type { DynamicRelation } from '../../core/systems/KinRelation';
+ 
+ export const RELATION_GRAPH_SLOTS = 16;
+ 
++/** 查 i18n 服務；服務未就緒（測試、啟動前）用 zh-TW 備援 */
++function relationHint(key: string, zhTW: string): string {
++    // eslint-disable-next-line @typescript-eslint/no-require-imports
++    const { I18nSystem } = require('../../core/systems/I18nSystem') as { I18nSystem: { instance?: { tr(key: string, zh: string): string } } };
++    return I18nSystem.instance?.tr(key, zhTW) ?? zhTW;
++}
++
+ /** 簡卡與節點之間的空隙 */
+ const PEEK_GAP = 8;
+ 
+@@ -102,7 +109,7 @@ export class RelationGraphController {
+             relationTitle: '關係圖鑑',
+             relationHint: '點選武將看情誼，再按一次改以該武將為中心',
+             relationCenterName: this._centerId ? this._deps.nameOf(this._centerId) : '',
+-            relationEmpty: '這位武將目前沒有可顯示的關係',
++            relationEmpty: `這位武將目前沒有可顯示的關係\n${relationHint('ui.relation_graph.empty_hint', '有史實關係，或出征共鬥、結義、結緣／親子後，會出現在這裡。')}`,
+             relationOverflow: this._hiddenCount > 0 ? `另有 ${this._hiddenCount} 位未顯示` : '',
+         };
+         const actives: Record<string, boolean> = {
+diff --git a/i18n-requests/empty-state-hints-r67.json b/i18n-requests/empty-state-hints-r67.json
+new file mode 100644
+index 000000000..51a2b9509
+--- /dev/null
++++ b/i18n-requests/empty-state-hints-r67.json
+@@ -0,0 +1,33 @@
++{
++  "task": "empty-state-hints-r67",
++  "requests": [
++    {
++      "key": "oath.empty_hint",
++      "zhTW": "試用招募：年滿 18 歲、持有試用券即可招募。",
++      "screen": "mercenary-panel",
++      "maxWidth": 60,
++      "note": "傭兵面板空狀態第二行：怎樣才會有傭兵（ADULT_ONLY_AGE=18 + 試用券）。"
++    },
++    {
++      "key": "oathHall.noCandidate_hint",
++      "zhTW": "需要主將以外的在世武將；結義 2～3 人（含主將），彼此好感 ≥60 且皆成年。",
++      "screen": "oath-hall",
++      "maxWidth": 80,
++      "note": "結義堂無候選時第二行（oath-config.json pact 2~3、affinityThreshold 60；SwornPact.checkPactFormation）。"
++    },
++    {
++      "key": "ui.job_change.empty_hint",
++      "zhTW": "本家子嗣、滿 20 歲、還沒有副職、有轉職令，才能轉職。",
++      "screen": "job-change",
++      "maxWidth": 60,
++      "note": "成人禮・轉職無可選武將時第二行（JobChangeController.eligibleGenerals；JOB_CHANGE_MIN_AGE=20；checkJobChange no-order）。"
++    },
++    {
++      "key": "ui.relation_graph.empty_hint",
++      "zhTW": "有史實關係，或出征共鬥、結義、結緣／親子後，會出現在這裡。",
++      "screen": "relation-graph",
++      "maxWidth": 60,
++      "note": "關係圖鑑無關係時第二行（RelationGraph 來源：historical、battle-comrade、mercenary-oath／sworn-pact、bonding、parentage）。"
++    }
++  ]
++}
+diff --git a/i18n-requests/empty-state-hints-r67.translations.json b/i18n-requests/empty-state-hints-r67.translations.json
+new file mode 100644
+index 000000000..a211ccdf1
+--- /dev/null
++++ b/i18n-requests/empty-state-hints-r67.translations.json
+@@ -0,0 +1,24 @@
++{
++  "task": "empty-state-hints-r67",
++  "note": "空狀態「怎樣才會有」第二行",
++  "translations": {
++    "zh-CN": {
++      "oath.empty_hint": "试用招募：年满 18 岁、持有试用券即可招募。",
++      "oathHall.noCandidate_hint": "需要主将以外的在世武将；结义 2～3 人（含主将），彼此好感 ≥60 且皆成年。",
++      "ui.job_change.empty_hint": "本家子嗣、满 20 岁、还没有副职、有转职令，才能转职。",
++      "ui.relation_graph.empty_hint": "有史实关系，或出征共斗、结义、结缘／亲子后，会出现在这里。"
++    },
++    "en": {
++      "oath.empty_hint": "Trial hire: age 18+ and a trial ticket is enough to recruit.",
++      "oathHall.noCandidate_hint": "Needs living generals besides the lead: 2–3 sworn members including the lead, pairwise affinity ≥60, all adults.",
++      "ui.job_change.empty_hint": "Only main-line heirs aged 20+ with no sub-class yet and a job order can change jobs.",
++      "ui.relation_graph.empty_hint": "Historical ties, joint sorties, oath bonds, marriages and parent-child ties appear here."
++    },
++    "ja": {
++      "oath.empty_hint": "試用招募：満18歳以上で試用券があれば招募できます。",
++      "oathHall.noCandidate_hint": "主将以外の存命武将が必要。結義は2〜3人（主将を含む）、全員の好感度60以上、全員成年。",
++      "ui.job_change.empty_hint": "本家の嗣子で満20歳、副職がまだなく転職令を持つ武将が対象です。",
++      "ui.relation_graph.empty_hint": "史実の関係、出征の共闘、結義、結縁・親子の関係がここに表示されます。"
++    }
++  }
++}
+diff --git a/tests/CloseTopRightSixScreens.test.ts b/tests/CloseTopRightSixScreens.test.ts
+new file mode 100644
+index 000000000..fac6b0af1
+--- /dev/null
++++ b/tests/CloseTopRightSixScreens.test.ts
+@@ -0,0 +1,144 @@
++/**
++ * 六個頁面的關閉鈕在右上角（issue 5484 ②）：job-change、mercenary-panel、relation-graph、
++ * wish-altar 不在此列（見回報）、spirit-codex、honor-wall-panel（含直屏）。
++ * 鎖住：錨在右上（top + right，無 left／bottom／中心錨）；關閉鈕矩形不蓋到同卡的按鈕與標題。
++ * 英靈圖鑑字級：引用大廳 token（mp.label.title 32/40、mp.label.body 24/30、mp.label.button 22/28）。
++ */
++import { assert, TestSuite } from './TestRunner';
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const fs = require('fs') as typeof import('fs');
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const path = require('path') as typeof import('path');
++
++interface Box { id?: string; widget?: Record<string, number | boolean>; width?: number; height?: number; children?: Box[] }
++interface Rect { x0: number; x1: number; y0: number; y1: number }
++
++const UI = path.join(__dirname, '..', 'assets', 'resources', 'ui-spec');
++
++function readLayout(file: string): Box {
++    const json = JSON.parse(fs.readFileSync(path.join(UI, 'layouts', file), 'utf8')) as { root: Box };
++    return json.root;
++}
++
++function findById(node: Box, id: string): { node: Box; parent: Box } | null {
++    for (const child of node.children ?? []) {
++        if (child.id === id) return { node: child, parent: node };
++        const hit = findById(child, id);
++        if (hit) return hit;
++    }
++    return null;
++}
++
++function rectIn(node: Box, parentWidth: number, parentHeight: number): Rect {
++    const w = node.widget ?? {};
++    const width = node.width ?? 0;
++    const height = node.height ?? 0;
++    const x0 = typeof w.left === 'number' ? w.left : typeof w.right === 'number' ? parentWidth - w.right - width : (parentWidth - width) / 2;
++    const y0 = typeof w.top === 'number' ? w.top : typeof w.bottom === 'number' ? parentHeight - w.bottom - height : (parentHeight - height) / 2;
++    return { x0, x1: x0 + width, y0, y1: y0 + height };
++}
++
++function overlaps(a: Rect, b: Rect): boolean {
++    return a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
++}
++
++/** 關閉鈕：錨在右上，且不蓋到同一父層的其他子節點（按鈕與標題）。 */
++function assertTopRightClose(file: string, closeId: string, siblingIds: string[]): void {
++    const root = readLayout(file);
++    const hit = findById(root, closeId);
++    assert.isTrue(hit !== null, `${file} 應有 ${closeId}`);
++    const w = hit!.node.widget ?? {};
++    assert.isTrue(typeof w.top === 'number' && typeof w.right === 'number', `${file} ${closeId} 應錨右上`);
++    assert.isTrue(w.left === undefined && w.bottom === undefined && w.hCenter === undefined && w.vCenter === undefined, `${file} ${closeId} 不應再錨其他邊`);
++    const parent = hit!.parent;
++    const pw = parent.width ?? 0;
++    const ph = parent.height ?? 0;
++    if (!pw || !ph) return;
++    const close = rectIn(hit!.node, pw, ph);
++    for (const id of siblingIds) {
++        const sib = findById(root, id);
++        if (!sib) continue;
++        assert.isFalse(overlaps(close, rectIn(sib.node, pw, ph)), `${file}：關閉鈕不應蓋到 ${id}`);
++    }
++}
++
++export function createCloseTopRightSixScreensSuite(): TestSuite {
++    const suite = new TestSuite('CloseTopRightSixScreens (關閉鈕右上，issue 5484)');
++
++    suite.test('job-change 關閉鈕在右上（不動）', () => {
++        assertTopRightClose('job-change-main.json', 'btnCloseJob', []);
++    });
++
++    suite.test('relation-graph 關閉鈕在右上（已在右上，不動）', () => {
++        assertTopRightClose('relation-graph-main.json', 'btnClose', []);
++    });
++
++    suite.test('mercenary-panel 關閉鈕由左錨改右上，不蓋到「前往結義堂」與標題', () => {
++        assertTopRightClose('mercenary-panel-main.json', 'btnClose', ['btnOpenOathHall', 'mercPanelTitle', 'btnMercHire', 'btnMercHireFemale']);
++    });
++
++    suite.test('spirit-codex 關閉鈕由底中移到右上，不蓋到標題與詳情按鈕', () => {
++        assertTopRightClose('spirit-codex-main.json', 'btnCloseSpiritCodex', [
++            'spiritCodexTitle', 'btnSpiritDetail0', 'btnSpiritDetail1', 'btnSpiritDetail2', 'btnSpiritDetail3', 'btnSpiritDetail4', 'btnSpiritDetail5',
++        ]);
++    });
++
++    suite.test('honor-wall 關閉鈕在右上（橫屏與直屏，不動）', () => {
++        assertTopRightClose('honor-wall-panel-main.json', 'btnCloseHonorWall', []);
++        assertTopRightClose('honor-wall-panel-main.portrait.json', 'btnCloseHonorWall', []);
++    });
++
++    suite.test('英靈圖鑑字級引用大廳 token（mp.label.title 32/40、mp.label.body 24/30、mp.label.button 22/28）', () => {
++        const skin = JSON.parse(fs.readFileSync(path.join(UI, 'skins', 'spirit-codex-screen.skin.json'), 'utf8')) as { slots: Record<string, { fontSize: number; lineHeight: number }> };
++        assert.equals(32, skin.slots['codex.label.title'].fontSize);
++        assert.equals(40, skin.slots['codex.label.title'].lineHeight);
++        assert.equals(24, skin.slots['codex.label.body'].fontSize);
++        assert.equals(30, skin.slots['codex.label.body'].lineHeight);
++        assert.equals(22, skin.slots['codex.label.button'].fontSize);
++        assert.equals(28, skin.slots['codex.label.button'].lineHeight);
++    });
++
++    suite.test('英靈圖鑑關閉鈕文字框高度與大廳關閉鈕相同（40）', () => {
++        const hit = findById(readLayout('spirit-codex-main.json'), 'closeSpiritCodexLabel');
++        assert.equals(40, hit!.node.height);
++    });
++
++    suite.test('wish-altar 關閉鈕移出 waButtonRow，錨右上（橫屏），不蓋到許願祭壇卡片的按鈕列', () => {
++        const file = 'wish-altar-main.json';
++        const root = readLayout(file);
++        const hit = findById(root, 'btnClose');
++        assert.isTrue(hit !== null, '橫屏應有 btnClose');
++        assert.equals('wishAltarRoot', root.id as string);
++        assert.isTrue(findById(findById(root, 'waButtonRow')!.node, 'btnClose') === null, 'btnClose 不應仍在 waButtonRow 內');
++        assert.isTrue(hit!.parent === root, 'btnClose 應是 wishAltarRoot 的直屬子節點（controller 以節點名取用）');
++        assertTopRightClose(file, 'btnClose', ['wishAltarCard']);
++        const w = hit!.node.widget ?? {};
++        assert.equals(16, w.top as number);
++        assert.equals(48, w.right as number);
++        // 橫屏：關閉鈕矩形不與置中卡片（1000×768）重疊
++        const close = rectIn(hit!.node, 1920, 1080);
++        const card = rectIn(findById(root, 'wishAltarCard')!.node, 1920, 1080);
++        assert.isFalse(overlaps(close, card), '橫屏關閉鈕不應蓋到卡片');
++    });
++
++    suite.test('wish-altar 直屏關閉鈕錨右上，不蓋到標題（標題寬 800）與按鈕列', () => {
++        const file = 'wish-altar-main.portrait.json';
++        const root = readLayout(file);
++        const hit = findById(root, 'btnClose');
++        assert.isTrue(hit !== null, '直屏應有 btnClose');
++        assert.isTrue(findById(findById(root, 'waButtonRow')!.node, 'btnClose') === null, '直屏 btnClose 不應仍在 waButtonRow 內');
++        assert.isTrue(hit!.parent === root, '直屏 btnClose 應是 wishAltarRoot 的直屬子節點');
++        const w = hit!.node.widget ?? {};
++        assert.isTrue(typeof w.top === 'number' && typeof w.right === 'number' && w.left === undefined, '直屏應錨右上');
++        // 卡片 top 32 + paddingTop 24 = 標題列起點 56；關閉鈕 y1 = top + height 需 ≤ 56
++        // 標題寬 800（x 56..856）：關閉鈕（寬 160，x 880..1040）不與標題重疊
++        const titleX1 = 32 + 24 + 800;
++        const close = rectIn(hit!.node, 1080, 1920);
++        assert.isTrue(close.x0 >= titleX1, `直屏關閉鈕 x0=${close.x0} 不應蓋到標題（x1 ${titleX1}）`);
++        assert.equals(160, hit!.node.width as number);
++        assert.equals(120, hit!.node.height as number);
++        assert.isTrue(close.x1 <= 1080 - 40 && close.x0 >= 0, '直屏關閉鈕在畫面內');
++    });
++
++    return suite;
++}
+diff --git a/tests/JobChangeEntry.test.ts b/tests/JobChangeEntry.test.ts
+index 85c05d15e..a182edf54 100644
+--- a/tests/JobChangeEntry.test.ts
++++ b/tests/JobChangeEntry.test.ts
+@@ -106,7 +106,7 @@ export function createJobChangeEntrySuite(): TestSuite {
+         assert.equals('已完成轉職', controller.getFlowView().texts.emptyHint);
+         assert.equals('gongsun 已追加副職：文官', controller.getFlowView().texts.noticeLabel);
+         controller.focusGeneral('kid');
+-        assert.equals('目前沒有可轉職的武將', controller.getFlowView().texts.emptyHint);
++        assert.equals('目前沒有可轉職的武將\n本家子嗣、滿 20 歲、還沒有副職、有轉職令，才能轉職。', controller.getFlowView().texts.emptyHint);
+     });
+ 
+     return suite;
+diff --git a/tests/MercenaryPanelController.test.ts b/tests/MercenaryPanelController.test.ts
+index ce2a68393..f6e5970bb 100644
+--- a/tests/MercenaryPanelController.test.ts
++++ b/tests/MercenaryPanelController.test.ts
+@@ -86,7 +86,7 @@ export function createMercenaryPanelControllerSuite(): TestSuite {
+     suite.test('沒有傭兵時列為空，面板不顯示細節', () => {
+         const controller = new MercenaryPanelController(makeDeps({ mercenaries: () => [] }));
+         const view = controller.getFlowView();
+-        assert.equals('目前沒有傭兵', view.texts.mercEmptyLabel);
++        assert.equals('目前沒有傭兵\n試用招募：年滿 18 歲、持有試用券即可招募。', view.texts.mercEmptyLabel);
+         assert.isFalse(view.actives.mercDetail);
+         assert.isFalse(view.actives.mercRow0);
+         assert.isFalse(view.enabled.btnMercBond);
+diff --git a/tests/PorcelainReskinTick.test.ts b/tests/PorcelainReskinTick.test.ts
+new file mode 100644
+index 000000000..03afc896f
+--- /dev/null
++++ b/tests/PorcelainReskinTick.test.ts
+@@ -0,0 +1,74 @@
++/**
++ * PorcelainReskinTick — 白瓷換皮的 0.5 秒重掛（issue 5484）
++ * 鎖住：只在白名單 screenId 開著、節點仍有效時累計；非白名單／停用／銷毀即停且歸零不累計；
++ * 每輪只在黃字被寫回時才寫色，第二輪零寫入。
++ */
++import { assert, TestSuite } from './TestRunner';
++import {
++    RESKIN_TICK_SECONDS, reskinLabelNeedsInk, reskinTickStep, hexToRgb,
++} from '../assets/scripts/ui/core/MaterialPlateLogic';
++
++export function createPorcelainReskinTickSuite(): TestSuite {
++    const suite = new TestSuite('PorcelainReskinTick (0.5 秒重掛，issue 5484)');
++
++    suite.test('重掛間隔為 0.5 秒', () => {
++        assert.equals(0.5, RESKIN_TICK_SECONDS);
++    });
++
++    suite.test('白名單頁每累計 0.5 秒觸發一輪，觸發後歸零', () => {
++        const s = { clock: 0 };
++        const fires: number[] = [];
++        for (let i = 0; i < 12; i++) if (reskinTickStep(s, 0.1, 'oath-hall-screen', true)) fires.push(i);
++        assert.equals(2, fires.length, `12 幀 0.1 秒應觸發 2 次，實際 ${fires.length}`);
++        assert.equals(0, fires[0] - 4, '第 5 幀（0.5 秒）觸發');
++    });
++
++    suite.test('非白名單 screen 不累計、不觸發（連跑 10 秒）', () => {
++        const s = { clock: 0 };
++        let fires = 0;
++        for (let i = 0; i < 100; i++) if (reskinTickStep(s, 0.1, 'season-pass-screen', true)) fires++;
++        assert.equals(0, fires);
++        assert.equals(0, s.clock, '非白名單不得累計時間');
++    });
++
++    suite.test('沒有 screenId（頁面關閉）即停、歸零，重開不沿用舊時間', () => {
++        const s = { clock: 0 };
++        reskinTickStep(s, 0.4, 'job-change-screen', true);
++        assert.isTrue(s.clock > 0.39, '累計中');
++        assert.isFalse(reskinTickStep(s, 0.4, null, true), '關閉後不觸發');
++        assert.equals(0, s.clock, '關閉即歸零');
++        assert.isFalse(reskinTickStep(s, 0.4, 'job-change-screen', true), '重開後從零起算');
++    });
++
++    suite.test('節點停用或銷毀（alive=false）即停且歸零', () => {
++        const s = { clock: 0 };
++        reskinTickStep(s, 0.4, 'relation-graph-screen', true);
++        assert.isFalse(reskinTickStep(s, 5, 'relation-graph-screen', false), '節點失效不觸發');
++        assert.equals(0, s.clock, '失效時不累計');
++    });
++
++    suite.test('連跑兩輪：第二輪零寫入（黃字只在被寫回時才改）', () => {
++        const gold = hexToRgb('#E8C060');
++        const ink = hexToRgb('#3A2A1A');
++        let color = { ...gold };
++        const round = (): number => {
++            if (!reskinLabelNeedsInk(color, ink)) return 0;
++            color = { ...ink };
++            return 1;
++        };
++        assert.equals(1, round(), '第一輪寫入一次');
++        assert.equals(0, round(), '第二輪不寫');
++        // 列表重繪把黃字寫回後，下一輪才寫一次
++        color = { ...gold };
++        assert.equals(1, round(), '被寫回黃字後再寫一次');
++        assert.equals(0, round(), '再下一輪零寫入');
++    });
++
++    suite.test('非黃字或沒有字色可用時不寫', () => {
++        const ink = hexToRgb('#3A2A1A');
++        assert.isFalse(reskinLabelNeedsInk(hexToRgb('#FFFFFF'), ink), '白字不換');
++        assert.isFalse(reskinLabelNeedsInk(hexToRgb('#E8C060'), null), '沒有底板字色不換');
++    });
++
++    return suite;
++}
+diff --git a/tests/PorcelainScreenReskin.test.ts b/tests/PorcelainScreenReskin.test.ts
+index 458566a2a..f7e9d6a1f 100644
+--- a/tests/PorcelainScreenReskin.test.ts
++++ b/tests/PorcelainScreenReskin.test.ts
+@@ -125,7 +125,7 @@ export function createPorcelainScreenReskinSuite(): TestSuite {
+         assert.isTrue(logic.includes('node.parent?.getComponent(Button)'), '子節點紅底要換到父按鈕');
+         const host = fs.readFileSync(path.join(process.cwd(), 'assets/scripts/ui/components/UIScreenPreviewHost.ts'), 'utf8');
+         assert.isTrue(host.includes('protected update(dt: number)'), '缺少 update 週期重掛');
+-        assert.isTrue(host.includes('this._reskinClock < 0.5'), '重掛間隔應為 0.5 秒');
++        assert.isTrue(host.includes('reskinTickStep('), '重掛節流應走 reskinTickStep（間隔 0.5 秒見 PorcelainReskinTick）');
+     });
+ 
+     suite.test('黃字依最近底板換字色：按鈕板用該 kind 的 ink，panel 板用 panel ink，暗幕（無板）保留原色', () => {

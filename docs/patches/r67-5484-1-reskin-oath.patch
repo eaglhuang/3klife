@@ -1,0 +1,747 @@
+diff --git a/assets/resources/ui-spec/layouts/oath-hall-main.json b/assets/resources/ui-spec/layouts/oath-hall-main.json
+index 5c36ddef0..6c3f084d5 100644
+--- a/assets/resources/ui-spec/layouts/oath-hall-main.json
++++ b/assets/resources/ui-spec/layouts/oath-hall-main.json
+@@ -51,7 +51,7 @@
+             "id": "btnClose",
+             "widget": {
+               "top": 16,
+-              "left": 1250
++              "right": 24
+             },
+             "width": 110,
+             "height": 48,
+diff --git a/assets/scripts/ui/components/MaterialPlate.ts b/assets/scripts/ui/components/MaterialPlate.ts
+index 7a53a6983..4714374e6 100644
+--- a/assets/scripts/ui/components/MaterialPlate.ts
++++ b/assets/scripts/ui/components/MaterialPlate.ts
+@@ -73,6 +73,9 @@ export class MaterialPlate extends Component {
+         void this.refresh();
+     }
+ 
++    /** 底板種類（黃字依最近底板決定字色用） */
++    get plateKind(): PlateKind { return this._opts.kind; }
++
+     get state(): MaterialState {
+         if (this._opts.disabled) return 'disabled';
+         return this._pressed ? 'pressed' : 'normal';
+diff --git a/assets/scripts/ui/components/UIScreenPreviewHost.ts b/assets/scripts/ui/components/UIScreenPreviewHost.ts
+index d17f3896b..adadedb38 100644
+--- a/assets/scripts/ui/components/UIScreenPreviewHost.ts
++++ b/assets/scripts/ui/components/UIScreenPreviewHost.ts
+@@ -12,6 +12,7 @@ import { UCUFLogger, LogCategory } from '../core/UCUFLogger';
+ import { hostRebuildsInPlace, orientationReloadHandlesCurrentScene } from '../core/OrientationSceneReload';
+ import { ensureTopmostPopupGuard } from './TopmostPopupGuard';
+ import { LazySlotSerialQueue } from '../core/LazySlotSerialQueue';
++import { dressPorcelainReskin } from '../core/LobbyMaterialSkin';
+ import { peekOrientation, peekOrientationManager } from '../core/OrientationManager';
+ import { applyNodeOverrides, needsOrientationRebuild, remountIfOrientationMoved, pickNodeOverrides, type Orientation } from '../core/OrientationRegions';
+ 
+@@ -264,6 +265,8 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
+             if (!this._isHostUsable()) return;
+             await this._loadDefaultFragments(screen);
+             if (!this._isHostUsable()) return;
++            // 深色 skin 頁（白名單 screenId）在節點建好後換白瓷皮；之後列表重繪、翻頁也由 LobbyMaterialSkin 監聽補掛
++            void dressPorcelainReskin(screenId, this.node);
+             await this._installSyncedInteractionSidecars(screenId, screen);
+             if (!this._isHostUsable()) return;
+             this._currentScreenId = screenId;
+@@ -328,6 +331,16 @@ export class UIScreenPreviewHost extends UIPreviewBuilder {
+         });
+     }
+ 
++    private _reskinClock = 0;
++    /** 列表重繪會把黃字寫回節點（節點重用、不觸發加子節點）：白名單頁每 0.5 秒重掛一次換皮，非白名單頁立即返回 */
++    protected update(dt: number): void {
++        if (!this._currentScreenId) return;
++        this._reskinClock += dt;
++        if (this._reskinClock < 0.5) return;
++        this._reskinClock = 0;
++        void dressPorcelainReskin(this._currentScreenId, this.node);
++    }
++
+     onDestroy(): void {
+         this._unsubOrientation?.();
+         this._unsubOrientation = null;
+diff --git a/assets/scripts/ui/core/LobbyMaterialSkin.ts b/assets/scripts/ui/core/LobbyMaterialSkin.ts
+index 64229da19..e85bbeaa8 100644
+--- a/assets/scripts/ui/core/LobbyMaterialSkin.ts
++++ b/assets/scripts/ui/core/LobbyMaterialSkin.ts
+@@ -3,13 +3,16 @@
+  * LobbyMaterialSkin — which lobby nodes wear the lobby material, and the resource icons.
+  * The lobby decides its own material here; change LOBBY_MATERIAL to reskin it.
+  */
+-import { Label, Layout, Node, Rect, Size, Sprite, SpriteFrame, UITransform, Vec2, Widget } from 'cc';
++import { Button, Color, Label, Layout, Node, Rect, Size, Sprite, SpriteFrame, UITransform, Vec2, Widget } from 'cc';
+ import { services } from '../../core/managers/ServiceLoader';
+ import { MaterialPlate, MaterialPlateOptions } from '../components/MaterialPlate';
+ import { PlateRow } from '../components/PlateRow';
+-import { premiumSprite } from '../components/PremiumKit';
++import { premiumSprite, PremiumKit } from '../components/PremiumKit';
++import { SolidBackground } from '../components/SolidBackground';
+ import { MISSION_ICON_SHEET_PATH, missionIconRect, MissionIcon } from '../mission/MissionIconModel';
+-import { setMaterialScope } from './MaterialPlateLogic';
++import {
++    isPorcelainReskinScreen, isReskinBackdropName, MaterialSpec, reskinButtonKind, reskinColorRole, reskinKeepChild, reskinLabelInk, RESKIN_MATERIAL, setMaterialScope,
++} from './MaterialPlateLogic';
+ import { findUcufNode } from './UcufNodeLookup';
+ import { SEASON_PLATE_HIT_NODE } from './SeasonPlateHit';
+ 
+@@ -172,3 +175,96 @@ export function dressShopMainContent(getNode: (name: string) => Node | null): Ma
+     if (!content) return null;
+     return MaterialPlate.attach(content, { kind: 'panel', material: LOBBY_MATERIAL, keep: [SHOP_MAIN_KEEP_OFFERS] });
+ }
++
++/* ---- 深色 skin 頁換白瓷（issue 5484）：白名單頁在節點建好後統一換皮，列表重繪、翻頁也跟著換 ---- */
++
++function hasLabelDeep(node: Node): boolean {
++    return !!node.getComponent(Label) || node.children.some(hasLabelDeep);
++}
++
++/** 掛板時要保留可見的子節點名（頭像等圖）；MaterialPlate 會停用其餘沒有文字的子節點 */
++function reskinKeepNames(node: Node): string[] {
++    // MaterialPlate 的保留名單對每一層子孫都生效，所以圖在巢狀容器裡也要列進來
++    const names: string[] = [];
++    const visit = (parent: Node): void => {
++        for (const child of parent.children) {
++            const color = reskinColorOf(child);
++            if (reskinKeepChild({ hasLabel: hasLabelDeep(child), hasImage: !!child.getComponent(Sprite), role: color ? reskinColorRole(color) : null })) names.push(child.name);
++            else visit(child);
++        }
++    };
++    visit(node);
++    return names;
++}
++
++/** 最近的底板種類（往上找第一個掛了 MaterialPlate 的節點）；沒有就 null */
++function nearestPlateKind(node: Node): string | null {
++    for (let cur: Node | null = node; cur; cur = cur.parent) {
++        const plate = cur.getComponent(MaterialPlate);
++        if (plate) return plate.plateKind;
++    }
++    return null;
++}
++
++const reskinRootScreen = new WeakMap<Node, string>();
++const reskinWatched = new WeakSet<Node>();
++const reskinPending = new WeakSet<Node>();
++
++function reskinColorOf(node: Node): { r: number; g: number; b: number } | null {
++    const color = node.getComponent(SolidBackground)?.color ?? node.getComponent(Sprite)?.color ?? null;
++    return color ? { r: color.r, g: color.g, b: color.b } : null;
++}
++
++/** 換皮掛在 root 上：screenId 不在白名單就什麼都不做；呼叫端每次掛載都要給 root 與 screenId。 */
++export function dressPorcelainReskin(screenId: string, root: Node | null): Promise<void> {
++    if (!root) return Promise.resolve();
++    reskinRootScreen.set(root, screenId);
++    if (!isPorcelainReskinScreen(screenId)) return Promise.resolve();
++    return dressPorcelainReskinNow(screenId, root);
++}
++
++async function dressPorcelainReskinNow(screenId: string, root: Node): Promise<void> {
++    const kit = await PremiumKit.load();
++    if (!kit || !root.isValid) return;
++    const spec = kit.material(RESKIN_MATERIAL);
++    if (!spec) return;
++    reskinVisit(root, root, spec);
++}
++
++function reskinVisit(node: Node, root: Node, spec: MaterialSpec): void {
++    if (!node.isValid) return;
++    watchChildren(node, root);
++    const isButton = !!node.getComponent(Button);
++    const color = reskinColorOf(node);
++    const role = color ? reskinColorRole(color) : null;
++    if (role === 'red') {
++        // 紅色底可能在按鈕的子節點（標籤背景）：換到按鈕本身，子節點的底由 MaterialPlate 一併隱藏
++        const button = isButton ? node : (node.parent?.getComponent(Button) ? node.parent : null);
++        if (button && !button.getComponent(MaterialPlate)) MaterialPlate.attach(button, { kind: reskinButtonKind(button.name), material: RESKIN_MATERIAL, keep: reskinKeepNames(button) });
++    } else if (role === 'dark' && !isReskinBackdropName(node.name) && !node.getComponent(MaterialPlate)) {
++        // 全螢幕遮罩（backdrop）保留暗色，只換卡片與按鈕的底板
++        MaterialPlate.attach(node, { kind: 'panel', material: RESKIN_MATERIAL, keep: reskinKeepNames(node) });
++    }
++    const label = node.getComponent(Label);
++    if (label && reskinColorRole({ r: label.color.r, g: label.color.g, b: label.color.b }) === 'gold') {
++        // 黃字依最近底板換字色；暗幕上（沒有底板）保留原色
++        const ink = reskinLabelInk(nearestPlateKind(node), spec);
++        if (ink) label.color = Color.fromHEX(new Color(), ink);
++    }
++    for (const child of [...node.children]) reskinVisit(child, root, spec);
++}
++
++/** 列表項後來才加進來時重掛一次（同一幀多次加入合併成一次）；節點銷毀時監聽一起消失，不會重複掛。 */
++function watchChildren(node: Node, root: Node): void {
++    if (reskinWatched.has(node)) return;
++    reskinWatched.add(node);
++    node.on(Node.EventType.CHILD_ADDED, () => {
++        if (reskinPending.has(root)) return;
++        reskinPending.add(root);
++        void Promise.resolve().then(() => {
++            reskinPending.delete(root);
++            const screenId = reskinRootScreen.get(root);
++            if (screenId && root.isValid && isPorcelainReskinScreen(screenId)) void dressPorcelainReskinNow(screenId, root);
++        });
++    });
++}
+diff --git a/assets/scripts/ui/core/MaterialPlateLogic.ts b/assets/scripts/ui/core/MaterialPlateLogic.ts
+index 10db6f60d..5d1ee5844 100644
+--- a/assets/scripts/ui/core/MaterialPlateLogic.ts
++++ b/assets/scripts/ui/core/MaterialPlateLogic.ts
+@@ -220,3 +220,56 @@ export function detailWindowLayout(wantedBodyHeight: number, hostHeight: number,
+         bodyHeight: Math.min(wantedBodyHeight, height - head - foot),
+     };
+ }
++
++/**
++ * 深色 skin 頁（黑底＋黃字＋紅鈕）換白瓷皮的白名單，只比 screenId 全字相等（issue 5484）。
++ * 榮譽牆的 nurture-flow-default 也被其他 screen 共用：那些不在此表，不受影響。
++ */
++export const PORCELAIN_RESKIN_SCREENS: ReadonlySet<string> = new Set([
++    'job-change-screen',
++    'spirit-codex-screen',
++    'mercenary-panel-screen',
++    'oath-hall-screen',
++    'relation-graph-screen',
++    'wish-altar-screen',
++    'honor-wall-panel-screen',
++]);
++
++/** 換皮一律明確指定白瓷（傭兵頁的 screen scope 是 titan，不能沿用） */
++export const RESKIN_MATERIAL = 'porcelain';
++
++export function isPorcelainReskinScreen(screenId: string): boolean {
++    return !!screenId && PORCELAIN_RESKIN_SCREENS.has(screenId);
++}
++
++export type ReskinColorRole = 'dark' | 'red' | 'gold';
++
++/** 依畫好的顏色判斷角色：黑底（每通道 ≤ 0x2A）、紅鈕（紅色系）、黃字（secondaryLight 類）；其他回 null */
++export function reskinColorRole(c: { r: number; g: number; b: number }): ReskinColorRole | null {
++    if (Math.max(c.r, c.g, c.b) <= 0x2a) return 'dark';
++    if (c.r >= 0x80 && c.g * 2 <= c.r && c.b * 2 <= c.r) return 'red';
++    if (c.r >= 0xd0 && c.g >= 0xb0 && c.b <= 0x90) return 'gold';
++    return null;
++}
++
++/** 紅鈕依節點名分底板：關閉、取消、返回等次要鈕用 sub，其餘用 main */
++export function reskinButtonKind(nodeName: string): 'main' | 'sub' {
++    return /close|cancel|back|dismiss|secondary|(^|[-_.])sub($|[-_.])/i.test(nodeName) ? 'sub' : 'main';
++}
++
++/** 全螢幕遮罩、背景幕不換白瓷（只留半透明暗幕），依節點名排除（issue 5484） */
++export function isReskinBackdropName(nodeName: string): boolean {
++    return /backdrop|mask|overlay|scrim|dimmer|shade/i.test(nodeName);
++}
++
++/** 黃字（或深字）要換成「最近底板」的字色：按鈕板用該 kind 的 ink，panel 板用 panel ink；不在任何板上（暗幕）回 null＝保留原色 */
++export function reskinLabelInk(plateKind: string | null, spec: MaterialSpec): string | null {
++    if (!plateKind) return null;
++    const kind = plateKind as MaterialKind;
++    return materialInk(spec, kind, 'normal').color;
++}
++
++/** 板上保留可見的子節點：有圖、沒有文字、底色不是黑／紅（頭像等）。其餘非標籤子節點照舊被底板停用（issue 5484：關係圖頭像被藏掉） */
++export function reskinKeepChild(child: { hasLabel: boolean; hasImage: boolean; role: ReskinColorRole | null }): boolean {
++    return !child.hasLabel && child.hasImage && child.role === null;
++}
+diff --git a/tests/OathHallCloseTopRight.test.ts b/tests/OathHallCloseTopRight.test.ts
+new file mode 100644
+index 000000000..ea56d7b20
+--- /dev/null
++++ b/tests/OathHallCloseTopRight.test.ts
+@@ -0,0 +1,69 @@
++/**
++ * 結義堂關閉鈕：右上角（含直屏共用版面）且不蓋住其他按鈕（issue 5484 第二提交，③ 先做結義堂）
++ *
++ * 鎖住：btnClose 錨在右上（right、top，無 left）；卡片寬 1400 內，關閉鈕矩形與標題、
++ * 面板名單與右側詳情區不重疊。
++ */
++import { assert, TestSuite } from './TestRunner';
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const fs = require('fs') as typeof import('fs');
++// eslint-disable-next-line @typescript-eslint/no-require-imports
++const path = require('path') as typeof import('path');
++
++interface Box { id?: string; widget?: Record<string, number | boolean>; width?: number; height?: number; children?: Box[] }
++
++function readLayout(file: string): Box {
++    const abs = path.join(__dirname, '..', 'assets', 'resources', 'ui-spec', 'layouts', file);
++    const json = JSON.parse(fs.readFileSync(abs, "utf8")) as { root: Box };
++    return json.root;
++}
++
++function findById(node: Box, id: string): Box | null {
++    if (node.id === id) return node;
++    for (const child of node.children ?? []) {
++        const hit = findById(child, id);
++        if (hit) return hit;
++    }
++    return null;
++}
++
++function rect(node: Box, cardWidth: number): { x0: number; x1: number; y0: number; y1: number } {
++    const w = node.widget ?? {};
++    const width = node.width ?? 0;
++    const height = node.height ?? 0;
++    const x0 = typeof w.left === 'number' ? w.left : cardWidth - (typeof w.right === 'number' ? w.right : 0) - width;
++    const y0 = typeof w.top === 'number' ? w.top : 0;
++    return { x0, x1: x0 + width, y0, y1: y0 + height };
++}
++
++function overlaps(a: { x0: number; x1: number; y0: number; y1: number }, b: { x0: number; x1: number; y0: number; y1: number }): boolean {
++    return a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
++}
++
++export function createOathHallCloseTopRightSuite(): TestSuite {
++    const suite = new TestSuite('OathHallCloseTopRight');
++
++    suite.test('結義堂關閉鈕錨在右上角（無 left）', () => {
++        const close = findById(readLayout('oath-hall-main.json'), 'btnClose');
++        assert.isTrue(close !== null, '應有 btnClose');
++        const w = close!.widget ?? {};
++        assert.equals(w.top, 16);
++        assert.equals(w.right, 24);
++        assert.isTrue(w.left === undefined, '不應再錨左');
++    });
++
++    suite.test('結義堂關閉鈕不蓋住標題、名單、詳情區與其他按鈕', () => {
++        const root = readLayout('oath-hall-main.json');
++        const card = findById(root, 'oathHallCard');
++        assert.isTrue(card !== null, '應有卡片');
++        const cardWidth = card!.width ?? 0;
++        const close = rect(findById(root, 'btnClose')!, cardWidth);
++        for (const id of ['oathHallTitle', 'oathLead', 'oathEmpty', 'oathRow0', 'oathRow5', 'oathDetail', 'btnOathBanquet', 'oathNotice']) {
++            const node = findById(root, id);
++            assert.isTrue(node !== null, `應有 ${id}`);
++            assert.isFalse(overlaps(close, rect(node!, cardWidth)), `關閉鈕不應蓋到 ${id}`);
++        }
++    });
++
++    return suite;
++}
+diff --git a/tests/PorcelainReskinPages.test.ts b/tests/PorcelainReskinPages.test.ts
+new file mode 100644
+index 000000000..eea8f7292
+--- /dev/null
++++ b/tests/PorcelainReskinPages.test.ts
+@@ -0,0 +1,267 @@
++/**
++ * PorcelainReskinPages — 白名單 7 頁（含直屏變體）逐頁走 ui-spec，套換皮分類，檢查（issue 5484）：
++ * (1) 每個文字對「最近可見底」對比 ≥ 4.5（暗幕上保留原色，對暗幕算）
++ * (2) 沒有剩下的可見黑底（遮罩除外）與紅色塊
++ * (3) 遮罩（backdrop／mask…）不掛板
++ * (4) 不被分類到的可見底色逐一列出
++ * (5) 板上的圖（頭像等）不被底板的 _strip 隱藏
++ * 以 spec 還原 UIPreviewBuilder 的建法：panel／button 底＝SolidBackground 色塊（color-rect 的 token 色），
++ * label 字色＝style 的 color；art 類 skin 是貼圖，不是色塊。不啟動 cc，分類與掛板規則與 LobbyMaterialSkin.reskinVisit 一致。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import {
++    PORCELAIN_RESKIN_SCREENS, RESKIN_MATERIAL, ReskinColorRole, isReskinBackdropName, reskinButtonKind, reskinColorRole,
++    reskinKeepChild, reskinLabelInk, MaterialSpec,
++} from '../assets/scripts/ui/core/MaterialPlateLogic';
++
++type Rgb = { r: number; g: number; b: number };
++interface SpecSlot { kind: string; color?: string; alpha?: number; }
++interface SpecNode { name: string; type: string; skinSlot?: string; styleSlot?: string; children?: SpecNode[]; }
++
++interface Mn {
++    name: string;
++    type: string;
++    parent: Mn | null;
++    children: Mn[];
++    active: boolean;
++    /** SolidBackground 色塊（color-rect／fallback）；貼圖 skin 為 null */
++    bg: Rgb | null;
++    bgArt: string | null;
++    bgHidden: boolean;
++    labelRgb: Rgb | null;
++    hasSprite: boolean;
++    plate: string | null;
++    keep: string[];
++    labelInk: string | null;
++}
++
++const ROOT = process.cwd();
++const SPEC = path.join(ROOT, 'assets/resources/ui-spec');
++const readJson = (rel: string): any => JSON.parse(fs.readFileSync(path.join(SPEC, rel), 'utf8'));
++const FALLBACK: Rgb = { r: 0x1e, g: 0x23, b: 0x28 };
++const WHITE: Rgb = { r: 255, g: 255, b: 255 };
++/** 板面近似色：main 板是深青面（取其 shadow），其餘板是白瓷面；與既有 PorcelainScreenReskin 測試同一假設 */
++const PLATE_FACE: Record<string, string> = { main: '#0F4256' };
++const PORCELAIN_PAPER = '#FFFFFF';
++
++function hex(h: string): Rgb {
++    const n = parseInt(h.replace('#', '').slice(0, 6), 16);
++    return { r: (n >> 16) & 0xff, g: (n >> 8) & 0xff, b: n & 0xff };
++}
++
++function resolveColor(colors: Record<string, string>, key: string): Rgb {
++    const value = key.startsWith('#') ? key : colors[key];
++    if (!value || !value.startsWith('#')) throw new Error(`token「${key}」解析不到`);
++    return hex(value);
++}
++
++function channel(v: number): number {
++    const s = v / 255;
++    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
++}
++
++function contrast(a: Rgb, b: Rgb): number {
++    const lum = (c: Rgb) => 0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b);
++    const la = lum(a);
++    const lb = lum(b);
++    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
++}
++
++function hasLabelDeep(n: Mn): boolean {
++    return n.type === 'label' || n.children.some(hasLabelDeep);
++}
++
++function roleOf(n: Mn): ReskinColorRole | null {
++    return n.bg ? reskinColorRole(n.bg) : null;
++}
++
++function build(sn: SpecNode, parent: Mn | null, skin: Record<string, SpecSlot>, colors: Record<string, string>): Mn {
++    const n: Mn = {
++        name: sn.name, type: sn.type, parent, children: [], active: true, bg: null, bgArt: null, bgHidden: false,
++        labelRgb: null, hasSprite: sn.type === 'image', plate: null, keep: [], labelInk: null,
++    };
++    // SolidBackground 自帶 Sprite，所以有色塊或貼圖 skin 的節點也算有 Sprite
++    if (sn.type === 'label' && sn.skinSlot) throw new Error(`label ${sn.name} 帶 skinSlot，本測試未建模`);
++    if (sn.type === 'panel' || sn.type === 'button') {
++        const slot = sn.skinSlot ? skin[sn.skinSlot] : undefined;
++        if (sn.skinSlot && !slot) throw new Error(`${sn.name} 的 skinSlot「${sn.skinSlot}」不在 skin 內`);
++        if (!slot) n.bg = FALLBACK; // buildPanel 沒有 skin 時的佔位 SolidBackground
++        else if (slot.kind === 'color-rect' || slot.kind === 'color') n.bg = resolveColor(colors, slot.color ?? '');
++        else n.bgArt = slot.kind; // 貼圖 skin：Sprite 的 color 是白，換皮抓不到
++    }
++    if (sn.type === 'label') {
++        const style = sn.styleSlot ? skin[sn.styleSlot] : undefined;
++        if (sn.styleSlot && !style) throw new Error(`${sn.name} 的 styleSlot「${sn.styleSlot}」不在 skin 內`);
++        n.labelRgb = style?.color ? resolveColor(colors, style.color) : WHITE;
++    }
++    n.hasSprite = n.hasSprite || n.bg !== null || n.bgArt !== null;
++    n.children = (sn.children ?? []).map((c) => build(c, n, skin, colors));
++    return n;
++}
++
++/** 與 LobbyMaterialSkin.reskinVisit 同一套分類；keepOn 為 true 時套用 reskinKeepChild 的保留名單 */
++function dress(n: Mn, spec: MaterialSpec, keepOn: boolean): void {
++    const role = roleOf(n);
++    if (role === 'red') {
++        const btn = n.type === 'button' ? n : (n.parent?.type === 'button' ? n.parent : null);
++        if (btn && !btn.plate) plateOn(btn, reskinButtonKind(btn.name), keepOn);
++    } else if (role === 'dark' && !isReskinBackdropName(n.name) && !n.plate) {
++        plateOn(n, 'panel', keepOn);
++    }
++    if (n.labelRgb && reskinColorRole(n.labelRgb) === 'gold') {
++        const ink = reskinLabelInk(nearestPlate(n), spec);
++        if (ink) n.labelInk = ink;
++    }
++    for (const c of n.children) dress(c, spec, keepOn);
++}
++
++function plateOn(n: Mn, kind: string, keepOn: boolean): void {
++    n.plate = kind;
++    n.keep = keepOn ? keepNames(n) : [];
++    // MaterialPlate._strip：隱藏自己的底；非標籤子節點整個停用（keep 內的除外）；有標籤的子節點往下剝
++    stripPlate(n);
++}
++
++/** 與 reskinKeepNames 相同：保留名單對每一層子孫生效，有圖、無字、非黑紅的節點不停用 */
++function keepNames(n: Mn): string[] {
++    const names: string[] = [];
++    const visit = (p: Mn): void => {
++        for (const c of p.children) {
++            if (reskinKeepChild({ hasLabel: hasLabelDeep(c), hasImage: c.hasSprite, role: roleOf(c) })) names.push(c.name);
++            else visit(c);
++        }
++    };
++    visit(n);
++    return names;
++}
++
++function stripPlate(n: Mn): void {
++    n.bgHidden = true;
++    for (const c of n.children) {
++        if (n.keep.includes(c.name)) continue;
++        if (hasLabelDeep(c)) stripChild(c, n.keep);
++        else c.active = false;
++    }
++}
++
++function stripChild(c: Mn, keep: string[]): void {
++    c.bgHidden = true;
++    for (const d of c.children) {
++        if (keep.includes(d.name)) continue;
++        if (hasLabelDeep(d)) stripChild(d, keep);
++        else d.active = false;
++    }
++}
++
++function nearestPlate(n: Mn): string | null {
++    for (let c: Mn | null = n; c; c = c.parent) if (c.plate) return c.plate;
++    return null;
++}
++
++function visible(n: Mn): boolean {
++    for (let c: Mn | null = n; c; c = c.parent) if (!c.active) return false;
++    return true;
++}
++
++function walk(n: Mn, out: Mn[] = []): Mn[] {
++    out.push(n);
++    for (const c of n.children) walk(c, out);
++    return out;
++}
++
++interface Report { contrast: string[]; dark: string[]; red: string[]; maskPlated: string[]; imageHidden: string[]; unclassified: string[]; checkedLabels: number; }
++
++function audit(root: Mn): Report {
++    const all = walk(root);
++    const report: Report = { contrast: [], dark: [], red: [], maskPlated: [], imageHidden: [], unclassified: [], checkedLabels: 0 };
++    for (const n of all) {
++        const shown = visible(n) && !n.bgHidden && !!n.bg;
++        if (shown && n.bg) {
++            const role = reskinColorRole(n.bg);
++            if (role === 'dark' && !isReskinBackdropName(n.name)) report.dark.push(n.name);
++            if (role === 'red') report.red.push(n.name);
++            if (role === null) report.unclassified.push(`${n.name}(#${[n.bg.r, n.bg.g, n.bg.b].map((v) => v.toString(16).padStart(2, '0')).join('')})`);
++        }
++        if (shown && n.bgArt) report.unclassified.push(`${n.name}(art:${n.bgArt})`);
++        if (n.plate && isReskinBackdropName(n.name)) report.maskPlated.push(n.name);
++        if (n.type === 'image' && !visible(n)) report.imageHidden.push(n.name);
++    }
++    for (const l of all) {
++        if (l.type !== 'label' || !visible(l)) continue;
++        const surface = surfaceOf(l);
++        if (!surface) continue;
++        report.checkedLabels++;
++        const ink = l.labelInk ? hex(l.labelInk) : (l.labelRgb ?? WHITE);
++        const ratio = contrast(ink, surface.rgb);
++        if (ratio < 4.5) report.contrast.push(`${l.name} ${ratio.toFixed(2)} on ${surface.name}`);
++    }
++    return report;
++}
++
++function surfaceOf(l: Mn): { rgb: Rgb; name: string } | null {
++    for (let c = l.parent; c; c = c.parent) {
++        if (c.plate) return { rgb: hex(c.plate === 'main' ? PLATE_FACE.main : PORCELAIN_PAPER), name: `${c.name}[plate:${c.plate}]` };
++        if (c.bg && !c.bgHidden && visible(c)) return { rgb: c.bg, name: c.name };
++    }
++    return null;
++}
++
++function loadScreen(screenId: string, keepOn: boolean, layoutName: string): Report {
++    const screen = readJson(`screens/${screenId}.json`);
++    const skinFile = `skins/${screen.skin}.json`;
++    const skin: Record<string, SpecSlot> = readJson(skinFile).slots ?? {};
++    const colors: Record<string, string> = readJson('ui-design-tokens.json').colors;
++    const spec: MaterialSpec = readJson('skins/premium-kit-default.json').kit.materials[RESKIN_MATERIAL];
++    const layout = readJson(`layouts/${layoutName}.json`);
++    const root = build(layout.root, null, skin, colors);
++    dress(root, spec, keepOn);
++    return audit(root);
++}
++
++/** 白名單頁與其版面：直屏變體（layoutPortrait）有檔就另跑一次；portraitOverrides 只改尺寸與位置，沿用同一棵樹 */
++function layoutsOf(screenId: string): Array<{ label: string; layout: string }> {
++    const screen = readJson(`screens/${screenId}.json`);
++    const out = [{ label: '橫屏', layout: screen.layout }];
++    if (screen.layoutPortrait) out.push({ label: '直屏', layout: screen.layoutPortrait });
++    else if (screen.portraitOverrides) out.push({ label: '直屏（overrides 同樹）', layout: screen.layout });
++    return out;
++}
++
++export function createPorcelainReskinPagesSuite(): TestSuite {
++    const suite = new TestSuite('PorcelainReskinPages (白名單 7 頁逐頁換皮，issue 5484)');
++    // keepOn＝true：與 LobbyMaterialSkin.reskinVisit 一樣，掛板時帶 reskinKeepChild 保留名單
++    const KEEP_ON = true;
++
++    const screens = [...PORCELAIN_RESKIN_SCREENS];
++    suite.test('白名單 7 頁都有 screen／skin 與版面檔', () => {
++        assert.equals(screens.length, 7, '白名單數量');
++        for (const id of screens) {
++            const screen = readJson(`screens/${id}.json`);
++            assert.isTrue(fs.existsSync(path.join(SPEC, `skins/${screen.skin}.json`)), `${id} skin 缺檔`);
++            assert.isTrue(fs.existsSync(path.join(SPEC, `layouts/${screen.layout}.json`)), `${id} layout 缺檔`);
++        }
++    });
++
++    for (const id of screens) {
++        for (const { label, layout } of layoutsOf(id)) {
++            suite.test(`${id} ${label}（${layout}）：對比、黑底、紅塊、遮罩、圖`, () => {
++                const r = loadScreen(id, KEEP_ON, layout);
++                assert.isTrue(r.checkedLabels > 0, '沒有可檢查的文字');
++                assert.isTrue(r.contrast.length === 0, `對比不足 ${r.contrast.length}：${r.contrast.join('；')}`);
++                assert.isTrue(r.dark.length === 0, `殘留黑底：${r.dark.join('、')}`);
++                assert.isTrue(r.red.length === 0, `殘留紅塊：${r.red.join('、')}`);
++                assert.isTrue(r.maskPlated.length === 0, `遮罩被掛板：${r.maskPlated.join('、')}`);
++                assert.isTrue(r.imageHidden.length === 0, `板上的圖被隱藏：${r.imageHidden.join('、')}`);
++            });
++
++            suite.test(`${id} ${label}：不被分類到的底色（列出）`, () => {
++                const r = loadScreen(id, KEEP_ON, layout);
++                assert.isTrue(r.unclassified.length === 0, `未分類底色：${r.unclassified.join('、')}`);
++            });
++        }
++    }
++
++    return suite;
++}
+diff --git a/tests/PorcelainScreenReskin.test.ts b/tests/PorcelainScreenReskin.test.ts
+new file mode 100644
+index 000000000..458566a2a
+--- /dev/null
++++ b/tests/PorcelainScreenReskin.test.ts
+@@ -0,0 +1,146 @@
++/**
++ * PorcelainScreenReskin — 深色 skin 頁（白名單 screenId）在節點建好後統一換白瓷皮（issue 5484）
++ * 鎖住：白名單只比 screenId、榮譽牆共用的其他 screen 不受影響、顏色分類、黃字換大廳深字色、對比 ≥ 4.5、掛點在 UIScreenPreviewHost。
++ */
++import * as fs from 'fs';
++import * as path from 'path';
++import { TestSuite, assert } from './TestRunner';
++import {
++    PORCELAIN_RESKIN_SCREENS, RESKIN_MATERIAL, isPorcelainReskinScreen, reskinButtonKind, reskinColorRole, isReskinBackdropName, reskinLabelInk, MaterialSpec,
++} from '../assets/scripts/ui/core/MaterialPlateLogic';
++
++type Rgb = { r: number; g: number; b: number };
++
++function hex(h: string): Rgb {
++    const n = parseInt(h.replace('#', ''), 16);
++    return { r: (n >> 16) & 0xff, g: (n >> 8) & 0xff, b: n & 0xff };
++}
++
++function channel(v: number): number {
++    const s = v / 255;
++    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
++}
++
++function relLuminance(c: Rgb): number {
++    return 0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b);
++}
++
++function contrastRatio(a: Rgb, b: Rgb): number {
++    const la = relLuminance(a);
++    const lb = relLuminance(b);
++    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
++}
++
++const WHITELIST = [
++    'job-change-screen', 'spirit-codex-screen', 'mercenary-panel-screen', 'oath-hall-screen',
++    'relation-graph-screen', 'wish-altar-screen', 'honor-wall-panel-screen',
++];
++/** 與榮譽牆共用 nurture-flow-default 的其他 screen：不可受影響 */
++const NURTURE_SHARED_OTHERS = ['academy-enroll-screen', 'general-version-gallery-screen', 'mentor-card-detail-screen', 'nurture-flow-screen'];
++
++function readKitPorcelainInk(): string {
++    const file = path.join(process.cwd(), 'assets/resources/ui-spec/skins/premium-kit-default.json');
++    const kit = JSON.parse(fs.readFileSync(file, 'utf8'));
++    return kit.kit.materials.porcelain.inks.panel.color as string;
++}
++
++export function createPorcelainScreenReskinSuite(): TestSuite {
++    const suite = new TestSuite('PorcelainScreenReskin (深色 skin 頁白瓷換皮，issue 5484)');
++
++    suite.test('白名單恰為七個 screenId（通行證不在內）', () => {
++        assert.equals(PORCELAIN_RESKIN_SCREENS.size, WHITELIST.length, `白名單數量 ${PORCELAIN_RESKIN_SCREENS.size}`);
++        for (const id of WHITELIST) assert.isTrue(isPorcelainReskinScreen(id), `${id} 應在白名單`);
++        assert.isFalse(isPorcelainReskinScreen('season-pass-screen'), '通行證不做');
++    });
++
++    for (const id of NURTURE_SHARED_OTHERS) {
++        suite.test(`榮譽牆共用的 ${id} 不在白名單（只比 screenId，不動共用 skin）`, () => {
++            assert.isFalse(isPorcelainReskinScreen(id), `${id} 不可受影響`);
++        });
++    }
++
++    suite.test('比對是 screenId 全字相等，不做子字串或前綴比對', () => {
++        assert.isFalse(isPorcelainReskinScreen('honor-wall'), '不可前綴比對');
++        assert.isFalse(isPorcelainReskinScreen('job-change-screen-2'), '不可子字串比對');
++        assert.isFalse(isPorcelainReskinScreen(''), '空字串');
++    });
++
++    suite.test('換皮材質一律明確指定 porcelain（傭兵頁 scope 是 titan）', () => {
++        assert.equals(RESKIN_MATERIAL, 'porcelain');
++    });
++
++    suite.test('顏色分類：黑底、紅鈕、黃字；白與深字不屬於任一類', () => {
++        assert.equals(reskinColorRole(hex('#0A0A0A')), 'dark');
++        assert.equals(reskinColorRole(hex('#B22222')), 'red');
++        assert.equals(reskinColorRole(hex('#FFE088')), 'gold');
++        assert.equals(reskinColorRole(hex('#FFFFFF')), null);
++        assert.equals(reskinColorRole(hex('#17445A')), null);
++    });
++
++    suite.test('紅鈕依節點名分：關閉／取消／返回為 sub，其餘為 main', () => {
++        assert.equals(reskinButtonKind('btn-close'), 'sub');
++        assert.equals(reskinButtonKind('CancelButton'), 'sub');
++        assert.equals(reskinButtonKind('back'), 'sub');
++        assert.equals(reskinButtonKind('confirm'), 'main');
++        assert.equals(reskinButtonKind('job-change-submit'), 'main');
++    });
++
++    suite.test('黃字換成 porcelain panel 的現成深字色（kit token，不自訂色）', () => {
++        const ink = readKitPorcelainInk();
++        assert.equals(ink.toUpperCase(), '#17445A');
++    });
++
++    suite.test('深字色疊在白瓷底（#FFFFFF 與 #FFFAF0）對比 ≥ 4.5', () => {
++        const ink = hex(readKitPorcelainInk());
++        for (const surface of ['#FFFFFF', '#FFFAF0']) {
++            const ratio = contrastRatio(ink, hex(surface));
++            assert.isTrue(ratio >= 4.5, `ink on ${surface} = ${ratio.toFixed(2)}`);
++        }
++    });
++
++    suite.test('掛點：UIScreenPreviewHost.showScreen 在 buildScreen 之後以 screenId 呼叫換皮', () => {
++        const src = fs.readFileSync(path.join(process.cwd(), 'assets/scripts/ui/components/UIScreenPreviewHost.ts'), 'utf8');
++        const build = src.indexOf('await this.buildScreen(layout, skin, i18n, tokens);');
++        const dress = src.indexOf('dressPorcelainReskin(screenId');
++        assert.isTrue(build >= 0, '找不到 buildScreen 呼叫');
++        assert.isTrue(dress > build, `換皮呼叫應在 buildScreen 之後（build=${build}, dress=${dress}）`);
++    });
++
++    suite.test('動態列表項：子節點加入時補掛（CHILD_ADDED），同一容器只掛一次監聽', () => {
++        const src = fs.readFileSync(path.join(process.cwd(), 'assets/scripts/ui/core/LobbyMaterialSkin.ts'), 'utf8');
++        assert.isTrue(src.includes('Node.EventType.CHILD_ADDED'), '缺少 CHILD_ADDED 監聽');
++        assert.isTrue(src.includes('if (reskinWatched.has(node)) return;'), '同一節點重複掛監聽');
++        assert.isTrue(src.includes('!node.getComponent(MaterialPlate)'), '已掛底板不重掛');
++    });
++
++    suite.test('全螢幕遮罩（CodexBackdrop 等）不換白瓷；卡片與按鈕仍換', () => {
++        assert.isTrue(isReskinBackdropName('CodexBackdrop'), 'backdrop 應排除');
++        assert.isTrue(isReskinBackdropName('OverlayMask'), 'mask/overlay 應排除');
++        assert.isFalse(isReskinBackdropName('CodexCard'), '卡片要換');
++        assert.isFalse(isReskinBackdropName('BtnSpiritDetail0'), '按鈕要換');
++    });
++
++    suite.test('紅色底在按鈕子節點時換到父按鈕；列表重繪每 0.5 秒重掛（寫回黃字會被蓋回）', () => {
++        const logic = fs.readFileSync(path.join(process.cwd(), 'assets/scripts/ui/core/LobbyMaterialSkin.ts'), 'utf8');
++        assert.isTrue(logic.includes('node.parent?.getComponent(Button)'), '子節點紅底要換到父按鈕');
++        const host = fs.readFileSync(path.join(process.cwd(), 'assets/scripts/ui/components/UIScreenPreviewHost.ts'), 'utf8');
++        assert.isTrue(host.includes('protected update(dt: number)'), '缺少 update 週期重掛');
++        assert.isTrue(host.includes('this._reskinClock < 0.5'), '重掛間隔應為 0.5 秒');
++    });
++
++    suite.test('黃字依最近底板換字色：按鈕板用該 kind 的 ink，panel 板用 panel ink，暗幕（無板）保留原色', () => {
++        const kit = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'assets/resources/ui-spec/skins/premium-kit-default.json'), 'utf8'));
++        const spec = kit.kit.materials.porcelain as MaterialSpec;
++        assert.equals(reskinLabelInk('panel', spec), '#17445A', 'panel 板字色');
++        assert.equals(reskinLabelInk('main', spec), '#FFFAF0', 'main 板字色');
++        assert.equals(reskinLabelInk('sub', spec), '#17445A', 'sub 板字色');
++        assert.equals(reskinLabelInk(null, spec), null, '暗幕上保留原色');
++    });
++
++    suite.test('main 板上的字（#FFFAF0）對深色面對比 ≥ 4.5（面色以 shadow 色近似）', () => {
++        const ratio = contrastRatio(hex('#FFFAF0'), hex('#0F4256'));
++        assert.isTrue(ratio >= 4.5, `main ink on main face(shadow proxy) = ${ratio.toFixed(2)}`);
++    });
++
++    return suite;
++}
