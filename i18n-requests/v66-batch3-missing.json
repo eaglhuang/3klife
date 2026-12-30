@@ -1421,6 +1421,13 @@
       "screen": "world",
       "maxWidth": 12,
       "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.nurture.legendary.no_roster_general",
+      "zhTW": "這位先生只當教官，不能傳道",
+      "screen": "nurture",
+      "maxWidth": 26,
+      "note": "v66 四語缺鍵補齊"
     }
   ]
 }

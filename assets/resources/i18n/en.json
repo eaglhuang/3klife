@@ -17727,5 +17727,6 @@
   "world.season_report.ongoing_many": "{0} and {1}, plus {2} other wars, continue",
   "world.season_report.headline": "Season Highlights",
   "world.season_report.rest": "Other Wars",
-  "world.season_report.empty": "No wars this season"
+  "world.season_report.empty": "No wars this season",
+  "ui.nurture.legendary.no_roster_general": "Instructor only: cannot pass on the Way"
 }

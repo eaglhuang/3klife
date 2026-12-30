@@ -17727,5 +17727,6 @@
   "world.season_report.ongoing_many": "{0}与{1}等 {2} 场战事仍在进行",
   "world.season_report.headline": "本季大事",
   "world.season_report.rest": "其他战事",
-  "world.season_report.empty": "本季没有战事"
+  "world.season_report.empty": "本季没有战事",
+  "ui.nurture.legendary.no_roster_general": "这位先生只当教官，不能传道"
 }

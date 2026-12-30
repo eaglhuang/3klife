@@ -1,5 +1,6 @@
 {
   "ui.nurture.flow_empty_hint": "今は対象の子がいません。5歳で宿命を選び、15歳から育成できます。",
   "ui.nurture.rite.enrollment_age_note": "（学府卒業後に出陣）",
-  "ui.nurture.flow_empty_first_year": "ここで育てられるのは自家の子嗣です。今は育成できる者がいません。周りの少年は2年目の春から「学府」で学びます。"
+  "ui.nurture.flow_empty_first_year": "ここで育てられるのは自家の子嗣です。今は育成できる者がいません。周りの少年は2年目の春から「学府」で学びます。",
+  "ui.nurture.legendary.no_roster_general": "この先生は教官専任で、伝授はできません"
 }

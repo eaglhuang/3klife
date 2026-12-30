@@ -203,7 +203,8 @@
       "world.season_report.ongoing_many": "{0}与{1}等 {2} 场战事仍在进行",
       "world.season_report.headline": "本季大事",
       "world.season_report.rest": "其他战事",
-      "world.season_report.empty": "本季没有战事"
+      "world.season_report.empty": "本季没有战事",
+      "ui.nurture.legendary.no_roster_general": "这位先生只当教官，不能传道"
     },
     "en": {
       "battle.skill_banner.more": "{0} +{1} more",
@@ -408,7 +409,8 @@
       "world.season_report.ongoing_many": "{0} and {1}, plus {2} other wars, continue",
       "world.season_report.headline": "Season Highlights",
       "world.season_report.rest": "Other Wars",
-      "world.season_report.empty": "No wars this season"
+      "world.season_report.empty": "No wars this season",
+      "ui.nurture.legendary.no_roster_general": "Instructor only: cannot pass on the Way"
     },
     "ja": {
       "battle.skill_banner.more": "{0}ほか {1}技",
@@ -613,7 +615,8 @@
       "world.season_report.ongoing_many": "{0}と{1}など計{2}件の戦いが続いている",
       "world.season_report.headline": "今季の大事",
       "world.season_report.rest": "その他の戦い",
-      "world.season_report.empty": "今季は戦いなし"
+      "world.season_report.empty": "今季は戦いなし",
+      "ui.nurture.legendary.no_roster_general": "この先生は教官専任で、伝授はできません"
     }
   }
 }

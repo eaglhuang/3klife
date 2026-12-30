@@ -17727,5 +17727,6 @@
   "world.season_report.ongoing_many": "{0}と{1}など計{2}件の戦いが続いている",
   "world.season_report.headline": "今季の大事",
   "world.season_report.rest": "その他の戦い",
-  "world.season_report.empty": "今季は戦いなし"
+  "world.season_report.empty": "今季は戦いなし",
+  "ui.nurture.legendary.no_roster_general": "この先生は教官専任で、伝授はできません"
 }
