@@ -4837,7 +4837,7 @@ export class LobbyScene extends Component {
         }
         const clock = session.gameTime;
         const roll = Math.floor(Math.random() * 100);
-        if (!session.isAdultGeneral(targetId)) { setMessage(this._panelT('ui.bonding.proposal.result.enrollBlocked', name)); return; }
+        if (!session.isRomanceAgeGeneral(targetId)) { setMessage(this._panelT('ui.bonding.proposal.result.enrollBlocked', name)); return; }
         const res = panel.onClickPropose(clock.currentYear, clock.currentSeason, roll);
         this._bondingJealousy.commitProposal(targetId, panel.proposalState);
         let text: string;

@@ -66,6 +66,26 @@ export function createFamilyCommandsSuite(): TestSuite {
         assert.isTrue(isApiFail(full) && full.errorCode === 'E362');
     });
 
+    suite.test('bond 另一方 partnerId（總PM 12/28 選 A）：可帶；型別錯 E363；未滿 18、已婚、親屬、同一人回 E364', async () => {
+        const { api, session } = await newBundle();
+        const girlCfg = generals.find((g) => g.id === 'diao-chan') as GeneralConfig;
+        const girl = girlCfg.id;
+        const boys = generals.filter((g) => g.gender !== '女' && g.id !== girl).slice(0, 3).map((g) => ({ ...g, age: 25 }) as GeneralConfig);
+        const [ok, young, brother] = boys;
+        session.enrollGenerals([{ ...girlCfg, age: 22, fatherId: 'papa-x' } as GeneralConfig, ok, { ...young, age: 17 } as GeneralConfig, { ...brother, fatherId: 'papa-x' } as GeneralConfig]);
+        const t = session as unknown as { _bondAffinityOf(id: string): number };
+        t._bondAffinityOf = () => 999;
+        const call = (args: Record<string, unknown>, k: string) => api.cmd('family.enrollSpouse', { source: 'bond', generalId: girl, ...args }, { idemKey: k });
+        const bad = await call({ partnerId: 7 }, 'p1');
+        assert.equals('E363', isApiFail(bad) ? bad.errorCode : 'ok', '型別錯');
+        for (const [pid, label] of [[young.id, '未滿 18'], [girl, '同一人'], [brother.id, '同父親屬']] as const) {
+            const out = await call({ partnerId: pid }, `p-${label}`);
+            assert.equals('E364', isApiFail(out) ? out.errorCode : 'ok', label);
+        }
+        const good = await call({ partnerId: ok.id }, 'p-ok');
+        assert.equals(false, isApiFail(good), '滿 18、未婚、非親屬可以');
+    });
+
     suite.test('QA 快進網址解析：沒帶／未知情境回 null', () => {
         assert.equals('spouse', parseQaFamilyParams('?qaFamily=spouse'));
         assert.equals('nursing', parseQaFamilyParams('?a=1&qaFamily=nursing'));
@@ -103,7 +123,7 @@ export function createFamilyCommandsSuite(): TestSuite {
             family: '潁川荀氏',
             giftGold: 650,
             fromHighClanProposal: true,
-            suitor: { id: 'suitor-clan-1', name: '荀氏千金', gender: '女' as const, age: 18, str: 45, int: 82, lea: 60, pol: 85, cha: 88, luk: 60, ep: 72 },
+            suitor: { id: 'suitor-clan-1', name: '荀氏千金', gender: '女' as const, age: 20, str: 45, int: 82, lea: 60, pol: 85, cha: 88, luk: 60, ep: 72 },
         };
         (session as unknown as { _marriageProposal: unknown })._marriageProposal = proposal;
         const ok = await api.cmd<{ generalId: string; created: boolean }>('family.enrollSpouse', { source: 'clan', proposalId: 'prop-clan-1' }, { idemKey: 'clan:2' });

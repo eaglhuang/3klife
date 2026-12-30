@@ -3047,7 +3047,7 @@ export class LifeProtoScene extends Component {
     /** 提親頁：送出後照結緣公式擲一次；答應就接喜酒頁，沒答應扣交情 */
     private openProposal(a: Actor, realId: string): void {
         const session = services().session;
-        if (!session.isAdultGeneral(realId)) return; // 提親與喜酒只給成年人
+        if (!session.isRomanceAgeGeneral(realId)) return; // 提親與喜酒雙方滿 18（使用者 12/28）
         const name = this.nameOf(a.id);
         const file = realId.replace(/-/g, '_');
         this.closeTalk();

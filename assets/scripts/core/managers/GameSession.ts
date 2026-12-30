@@ -24,6 +24,7 @@
  */
 import { InFlightLock } from '../systems/InFlightLock';
 import { isAdultAge, setActualAgeSource, WINE_GIFT_TAG } from '../systems/AdultGate';
+import { isKin, isRomanceAge } from '../../shared/AdultAge';
 import { normalizeLordDeedState, resolveLordBondId, record as lordBondRecordFn, recent as lordBondRecentFn, summary as lordBondSummaryFn, exportText as lordBondExportFn, type LordDeedInput, type LordDeedRecordResult, type LordDeedState, type LordDeedSummary } from '../../shared/LordDeedsStore';
 import type { LordDeedRecord } from '../../shared/LordDeedsCodec';
 import { addLifeEvent, applyLifeDeaths, inheritGrudges, lifeTierFor, normalizeLifeProfileSave, putNewbornSnapshot, putRelation, readLifeEncounters, readNewbornSnapshot, readLifeProfile, recordLifeEncounters, lifeEventsOfHappening, isFirstBigWinDue, topInteractionIds, updateLifeProfile, theaterBondOf, theaterKillKin, type KinContext, type LifeProfileState, type TheaterBondSource } from '../../shared/LifeProfileStore';
@@ -2231,7 +2232,8 @@ export class GameSession implements AcademyRecordPort {
     public enrollSpouse(general: GeneralConfig, options: { hallLevel?: number } = {}): { ok: boolean; reason?: 'no-config' | 'duplicate' | 'cap-reached' | 'not-eligible' } {
         const config = this._familyConfig;
         if (!config) return { ok: false, reason: 'no-config' };
-        if (!isAdultAge(general.age)) return { ok: false, reason: 'not-eligible' };
+        // 首子系統配偶、媒人、高門求親都算談婚事：雙方滿 18（使用者 12/28 21:04）
+        if (!isRomanceAge(general.age)) return { ok: false, reason: 'not-eligible' };
         if (this._family.get(general.id) || this._rosterRead().some((g) => g.id === general.id)) return { ok: false, reason: 'duplicate' };
         if (!this._family.canAddSpouse(config, options.hallLevel ?? 1)) return { ok: false, reason: 'cap-reached' };
         this._enrollingSpouse = true;
@@ -2288,10 +2290,15 @@ export class GameSession implements AcademyRecordPort {
         return isAdultAge(this.actualAgeOf(generalId));
     }
 
+    /** 能不能提親（浪漫類）：雙方都要滿 18，年齡不明不放行（使用者 12/28 21:04） */
+    public isRomanceAgeGeneral(generalId: string): boolean {
+        return isRomanceAge(this.actualAgeOf(generalId));
+    }
+
     /** 說話頁要不要出提親：回傳 null＝走不了結緣；否則回傳門檻 */
     public bondMarriageThreshold(generalId: string): number | null {
         const config = this._familyConfig;
-        if (!config || isMarriageBlocked(generalId) || this._family.get(generalId) || this.isLifeBondMarried(generalId) || !this.isAdultGeneral(generalId)) return null;
+        if (!config || isMarriageBlocked(generalId) || this._family.get(generalId) || this.isLifeBondMarried(generalId) || !this.isRomanceAgeGeneral(generalId)) return null;
         let general: GeneralConfig | undefined = this._roster.getAll().find((g) => g.id === generalId);
         if (!general && this._rivalOfficerOrigin(generalId)) general = this._generalTemplates.find((g) => g.id === generalId);
         return general?.gender === '女' ? config.bondAffinityToMarry : null;
@@ -2302,7 +2309,7 @@ export class GameSession implements AcademyRecordPort {
      * 對象可以是名冊上的女性，也可以是他國仕官的女性武將（Q-SP1）：成婚時自動辭官——從原屬國名冊移除、
      * 以原型入我方名冊（記 homeNationId＝母國，供開戰牽掛判定），入冊後可出征。
      */
-    public enrollBondSpouse(generalId: string, options: { hallLevel?: number } = {}): SpouseSourceOutcome {
+    public enrollBondSpouse(generalId: string, options: { hallLevel?: number; partnerId?: string } = {}): SpouseSourceOutcome {
         const config = this._familyConfig;
         if (!config) return { ok: false, reason: 'no-config' };
         if (isMarriageBlocked(generalId)) return { ok: false, reason: 'not-eligible' };
@@ -2314,8 +2321,9 @@ export class GameSession implements AcademyRecordPort {
             rivalOrigin = this._rivalOfficerOrigin(generalId);
             general = rivalOrigin ? this._generalTemplates.find((g) => g.id === generalId) : undefined;
         }
-        if (!general || general.gender !== '女' || !isAdultAge(general.age)) return { ok: false, reason: 'not-eligible' };
+        if (!general || general.gender !== '女' || !isRomanceAge(general.age)) return { ok: false, reason: 'not-eligible' };
         if (this._family.get(generalId)) return { ok: false, reason: 'duplicate', generalId };
+        if (options.partnerId !== undefined && !this._bondPartnerOk(general, options.partnerId)) return { ok: false, reason: 'not-eligible' };
         if (!bondAffinityMet(this._bondAffinityOf(generalId), config)) return { ok: false, reason: 'affinity-low' };
         const hallLevel = options.hallLevel ?? 1;
         if (!this._family.canAddSpouse(config, hallLevel)) return { ok: false, reason: 'cap-reached' };
@@ -2328,6 +2336,22 @@ export class GameSession implements AcademyRecordPort {
         this._noteLifeEvent([generalId], 'married');
         this.reportYear1Goal({ type: 'spouse-count', count: this._family.spouseCount() });
         return { ok: true, generalId };
+    }
+
+    /**
+     * 提親另一方（總PM 12/28 選 A）：當家以外的我方武將，滿 18、未婚、和對象不是親屬、不是同一人。
+     * 伺服器用同一份 isKin／isRomanceAge 再驗一次。
+     */
+    private _bondPartnerOk(target: GeneralConfig, partnerId: string): boolean {
+        if (!partnerId || partnerId === target.id) return false;
+        const partner = this._roster.getAll().find((g) => g.id === partnerId);
+        if (!partner || !isRomanceAge(partner.age)) return false;
+        if (this.isLifeBondMarried(partnerId) || this._family.get(partnerId)?.kind === 'spouse') return false;
+        const parentsOf = (g: GeneralConfig): string[] => {
+            const kin = g as { fatherId?: string; motherId?: string };
+            return [kin.fatherId, kin.motherId, ...(this._family.get(g.id)?.parentIds ?? [])].filter((p): p is string => typeof p === 'string' && p.length > 0);
+        };
+        return !isKin(target.id, { parentIds: parentsOf(target) }, partnerId, { parentIds: parentsOf(partner) });
     }
 
     /** 配偶的母國勢力：他國仕官移籍者看 homeNationId，聯姻配偶由 id 反推；其他回 null（Q-SP2） */
@@ -2568,7 +2592,7 @@ export class GameSession implements AcademyRecordPort {
                 if (out.ok && this._autoSave && this._save) void this.save();
                 return out;
             },
-            enrollBond: (generalId) => this._savedSpouse(this.enrollBondSpouse(generalId)),
+            enrollBond: (generalId, partnerId) => this._savedSpouse(this.enrollBondSpouse(generalId, partnerId === undefined ? {} : { partnerId })),
             enrollDiplomatic: (nationId) => this._savedSpouse(this.enrollDiplomaticSpouse(nationId)),
             matchmakerOffer: () => this.matchmakerOffer(),
             enrollMatchmaker: (pick) => this._savedSpouse(this.enrollMatchmakerSpouse(pick)),

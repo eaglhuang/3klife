@@ -28,6 +28,8 @@ const json = (name: string): Record<string, unknown> => JSON.parse(read(`assets/
 
 /** 17 擋、18 過、不明擋 */
 const AGES: ReadonlyArray<readonly [number | undefined, boolean]> = [[17, false], [18, true], [undefined, false]];
+/** 提親與所有婚配雙方滿 18：17 擋、18 過、不明擋（使用者 12/28 21:04，PROG-2-12717） */
+const ROMANCE_AGES: ReadonlyArray<readonly [number | undefined, boolean]> = [[17, false], [18, true], [undefined, false]];
 
 const GIRL = 'diao-chan';
 
@@ -64,8 +66,8 @@ export function createAdultGateSuite(): TestSuite {
         assert.equals(false, isAdultAge('30'));
     });
 
-    suite.test('提親門檻、結緣納配偶、本機命令', async () => {
-        for (const [age, ok] of AGES) {
+    suite.test('提親門檻、結緣納配偶、本機命令（滿 18）', async () => {
+        for (const [age, ok] of ROMANCE_AGES) {
             const session = await newSession(age);
             assert.equals(ok, session.bondMarriageThreshold(GIRL) !== null, `門檻 ${age}`);
             const bundle = createLocalApi(new PlayerSaveService(new MemoryStorageAdapter()), { now: () => 1_000 });
@@ -77,8 +79,8 @@ export function createAdultGateSuite(): TestSuite {
         }
     });
 
-    suite.test('生成型／求親配偶的寫入點 enrollSpouse', async () => {
-        for (const [age, ok] of AGES) {
+    suite.test('生成型／求親配偶的寫入點 enrollSpouse（滿 18，使用者 12/28 21:04）', async () => {
+        for (const [age, ok] of ROMANCE_AGES) {
             const session = await newSession(30);
             const spouse = { ...(generals.find((g) => g.id === GIRL) as GeneralConfig), id: `spouse-${age}`, age } as GeneralConfig;
             assert.equals(ok, session.enrollSpouse(spouse).ok, String(age));
@@ -219,7 +221,7 @@ export function createAdultGateSuite(): TestSuite {
             for (let at = source.indexOf('.addSpouse('); at >= 0; at = source.indexOf('.addSpouse(', at + 1)) {
                 found += 1;
                 const start = Math.max(source.lastIndexOf('\n    public ', at), source.lastIndexOf('\n    private ', at));
-                if (rel !== 'core/managers/GameSession.ts' || !/isAdultAge\(|isAdultGeneral\(/.test(source.slice(start, at))) bad.push(`${rel}@${at}`);
+                if (rel !== 'core/managers/GameSession.ts' || !/isAdultAge\(|isAdultGeneral\(|isRomanceAge\(|isRomanceAgeGeneral\(/.test(source.slice(start, at))) bad.push(`${rel}@${at}`);
             }
         }
         assert.isTrue(found >= 2, '找不到寫入點，掃描條件失效');
@@ -228,9 +230,9 @@ export function createAdultGateSuite(): TestSuite {
 
     suite.test('畫面端入口有接上判定', () => {
         const must: ReadonlyArray<readonly [string, string]> = [
-            ['ui/life/cocos/LifeProtoScene.ts', 'if (!session.isAdultGeneral(realId)) return;'],
+            ['ui/life/cocos/LifeProtoScene.ts', 'if (!session.isRomanceAgeGeneral(realId)) return;'],
             ['ui/life/cocos/LifeProtoScene.ts', 'session.actualAgeOf(realId)'],
-            ['ui/scenes/LobbyScene.ts', 'if (!session.isAdultGeneral(targetId))'],
+            ['ui/scenes/LobbyScene.ts', 'if (!session.isRomanceAgeGeneral(targetId))'],
             ['ui/scenes/LobbyScene.ts', 'isAdult: (id) => session().isAdultGeneral(id)'],
             ['ui/core/OathHallController.ts', 'members.every((id) => this.deps.isAdult(id))'],
             ['ui/core/HallPairTalkRunner.ts', 'isAdultId(a) && isAdultId(b)'],
