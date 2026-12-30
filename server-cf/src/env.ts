@@ -36,4 +36,10 @@ export interface Env {
     TURNSTILE_ENABLED?: string;
     /** Turnstile widget 的 secret key（secret，`wrangler secret put TURNSTILE_SECRET_KEY`）；開關打開卻沒設時，新 Web 帳號回 E104 */
     TURNSTILE_SECRET_KEY?: string;
+    /** 嚴重錯誤紀錄的獨立 D1（PROG-2-12725）；跟玩家資料庫 DB 分開。沒綁定＝收件口只回 202 不寫 */
+    CRASH_DB?: D1Database;
+    /** 錯誤收件口總開關：on／true／1 才收；預設關 */
+    CRASH_INGEST?: string;
+    /** 錯誤統計查詢的營運權杖（secret，`wrangler secret put OPS_TOKEN`）；沒設＝查詢一律 401 */
+    OPS_TOKEN?: string;
 }

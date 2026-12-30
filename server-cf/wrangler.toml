@@ -22,6 +22,8 @@ CONTENT_CDN_BASE = ""
 TURNSTILE_ENABLED = "false"
 # 允許跨來源的網頁來源（逗號分隔、逐字比對）；空白＝不放行。Web 版上線網址定了再填（PROG-2-12501）
 CORS_ORIGINS = ""
+# 嚴重錯誤收件口（PROG-2-12725）；"on" 才收，預設關。查詢權杖用 wrangler secret put OPS_TOKEN
+CRASH_INGEST = "off"
 
 [[durable_objects.bindings]]
 name = "PLAYER_AUTHORITY"
@@ -36,6 +38,13 @@ binding = "DB"
 database_name = "3klife-prod"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations/d1"
+
+# 嚴重錯誤紀錄的獨立 D1（PROG-2-12725）：不跟玩家資料放一起；id 由使用者建立後填入
+[[d1_databases]]
+binding = "CRASH_DB"
+database_name = "3klife-crash-prod"
+database_id = "00000000-0000-0000-0000-000000000010"
+migrations_dir = "migrations/crash"
 
 [[kv_namespaces]]
 binding = "HOT"
@@ -79,6 +88,7 @@ CONTENT_CDN_BASE = ""
 # Web 訪客建立帳號時驗 Cloudflare Turnstile；"false"＝關閉（預設）。密鑰用 wrangler secret put TURNSTILE_SECRET_KEY
 TURNSTILE_ENABLED = "false"
 CORS_ORIGINS = ""
+CRASH_INGEST = "off"
 
 [[env.staging.durable_objects.bindings]]
 name = "PLAYER_AUTHORITY"
@@ -89,6 +99,12 @@ binding = "DB"
 database_name = "3klife-staging"
 database_id = "00000000-0000-0000-0000-000000000001"
 migrations_dir = "migrations/d1"
+
+[[env.staging.d1_databases]]
+binding = "CRASH_DB"
+database_name = "3klife-crash-staging"
+database_id = "00000000-0000-0000-0000-000000000011"
+migrations_dir = "migrations/crash"
 
 [[env.staging.kv_namespaces]]
 binding = "HOT"

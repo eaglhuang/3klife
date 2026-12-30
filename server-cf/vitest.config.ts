@@ -8,6 +8,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig(async () => {
     const migrations = await readD1Migrations('./migrations/d1');
+    const crashMigrations = await readD1Migrations('./migrations/crash');
     const keys = JSON.parse(readFileSync('./test/fixtures/jwt-keys.test-only.json', 'utf8')) as Record<string, string>;
     return {
         // repo 根目錄的 tsconfig.json 繼承 Cocos 產生的 temp/tsconfig.cocos.json（CI 上沒有），共用檔一律改用本工作區的設定
@@ -18,6 +19,7 @@ export default defineConfig(async () => {
                 miniflare: {
                     bindings: {
                         TEST_MIGRATIONS: migrations,
+                        TEST_CRASH_MIGRATIONS: crashMigrations,
                         JWT_SIGNING_KEY: keys.JWT_SIGNING_KEY,
                         JWT_SIGNING_KEY_PREV: keys.JWT_SIGNING_KEY_PREV,
                         ENV: 'test',
