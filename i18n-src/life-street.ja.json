@@ -155,5 +155,6 @@
   "life.street.pair.cooldown": "また今度ね",
   "life.street.pair.noChange": "関係は不変",
   "life.street.popup.greet": "挨拶",
-  "life.street.popup.look": "様子を見る"
+  "life.street.popup.look": "様子を見る",
+  "life.street_entry.failed": "大通りに入れない。もう一度お試しください。"
 }

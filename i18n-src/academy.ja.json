@@ -386,5 +386,6 @@
   "ui.academy.flow.enroll.ami_hint_youth": "阿米：少年と教官を選んで「入学」。毎ターン訓練か休息、36ターンで卒業。",
   "ui.academy.deck.effect_next": "専門は{0}の授業。同席で収穫が増え、他の授業では人数と絆の効果のみ。",
   "ui.academy.mobile.ami_name": "アミ",
-  "life.find.name.ami": "アミ"
+  "life.find.name.ami": "アミ",
+  "ui.academy.int.midterm.rival_pending": "第18ターン終了時に宿敵と対決"
 }

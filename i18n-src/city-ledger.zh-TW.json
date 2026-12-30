@@ -1,0 +1,12 @@
+{
+  "city_ledger.title": "各城總表",
+  "city_ledger.season_label": "本季：{0}",
+  "city_ledger.col.pop": "人口",
+  "city_ledger.next_estimate": "下季預估（若無天災）",
+  "city_ledger.badge.besieged": "被圍",
+  "city_ledger.badge.just_taken": "剛打下",
+  "city_ledger.badge.no_governor": "沒太守",
+  "city_ledger.troops_value": "兵 {0}",
+  "city_ledger.btn.back": "返回",
+  "city_ledger.btn.auto_appoint": "全部自動任命"
+}

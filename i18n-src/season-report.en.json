@@ -191,5 +191,9 @@
   "life.workevent.wk_hnt_2.title": "Mushroom Jackpot",
   "life.workevent.wk_hnt_2.summary": "Game was scarce, but I picked a whole basket of fresh mushrooms on the way. Not empty-handed!",
   "life.workevent.wk_hnt_3.title": "Snap! And It's Gone",
-  "life.workevent.wk_hnt_3.summary": "Crept breathless for ages. Last step: CRACK. The pheasant left without so much as a shadow."
+  "life.workevent.wk_hnt_3.summary": "Crept breathless for ages. Last step: CRACK. The pheasant left without so much as a shadow.",
+  "ui.payroll.city_tribute": "City tribute ({0} cities): Grain {1}, Gold {2}",
+  "ui.payroll.city_besieged": "{0} cities besieged; no tribute this season",
+  "ui.payroll.city_grain_overflow": "Granary full; {0} Grain overflowed unstored",
+  "ui.payroll.city_forecast": "Next season ({0}), if no disasters, estimated tribute: Grain {1}, Gold {2}"
 }

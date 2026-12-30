@@ -1,0 +1,11 @@
+{
+  "tournament.card.recommend": "まずはこれを育成：",
+  "tournament.prep.lineupNone": "今回は推奨兵種なし。陣容は戦力順に並べる。",
+  "tournament.prep.lineupHit": "陣容に推奨兵種あり：{0}（適性A／Bの武将がいる）。次回もこの方向で",
+  "tournament.prep.lineupMiss": "陣容に推奨兵種がない。次回の参加登録前に、{0}適性A／Bの武将を育成しておこう",
+  "tournament.card.recommendShort": "今回の主軸：{0}",
+  "tournament.prep.mark": "今回の推奨",
+  "tournament.card.prepSubtitle": "まもなく開幕！競技期間まであと{0}日",
+  "tournament.card.compSubtitle": "開幕！残り{0}日",
+  "tournament.card.btnPrepare": "育成へ"
+}

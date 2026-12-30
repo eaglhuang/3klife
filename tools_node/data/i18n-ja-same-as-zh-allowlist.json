@@ -930,6 +930,27 @@
     "ui.academy.ceremony.stat.lea",
     "ui.academy.ceremony.stat.pol",
     "ui.academy.prayer.stat.lea",
-    "ui.academy.prayer.stat.pol"
+    "ui.academy.prayer.stat.pol",
+    "ui.lobby.res.gold",
+    "ui.lobby.name.heir",
+    "ui.lobby.name.mercenary",
+    "ui.lobby.invader.unknown",
+    "ui.gacha.brief.entry",
+    "ui.gacha.chip.period",
+    "ui.general.fmt.unrevealed",
+    "ui.roster.retire.busy",
+    "ui.roster.retire.catalyst",
+    "battle.strategist.wisdom_meter",
+    "battle.bighead.mode.front",
+    "ui.unify.heroes",
+    "city_ledger.col.pop",
+    "city_ledger.troops_value",
+    "city.status.pop",
+    "ui.shrine.tier_line",
+    "ui.rival.nation_btn",
+    "ui.rival.detail.leader",
+    "ui.rival.detail.allied",
+    "ui.rival.detail.troops_territory",
+    "world.season_report.title"
   ]
 }

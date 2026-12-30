@@ -1,0 +1,11 @@
+{
+  "ui.unify.years": "歷經 {0} 年，天下歸一。",
+  "ui.unify.heroes": "【功臣】",
+  "ui.unify.hero": "{0}：功勳 {1}・勝 {2} 場・斬獲 {3}",
+  "ui.unify.battles": "【大戰回顧】",
+  "ui.unify.held": "第 {0} 年 {1}：擋下{2}，雙方折損 {3}",
+  "ui.unify.lost": "第 {0} 年 {1}：被{2}攻下，雙方折損 {3}",
+  "ui.unify.attacked": "第 {0} 年 {1}：征討{2}，雙方折損 {3}",
+  "ui.unify.title": "統一天下",
+  "ui.unify.continue": "繼續守天下"
+}

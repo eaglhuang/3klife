@@ -1,0 +1,1426 @@
+{
+  "task": "v66-batch3-missing",
+  "requests": [
+    {
+      "key": "battle.skill_banner.more",
+      "zhTW": "{0} 等 {1} 招",
+      "screen": "battle",
+      "maxWidth": 11,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "battle.strategist.wisdom_meter",
+      "zhTW": "智謀 {0}/{1}",
+      "screen": "battle",
+      "maxWidth": 10,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "battle.awakening.reveal_line",
+      "zhTW": "🔓 鎖頭碎裂！【覺醒】{0}",
+      "screen": "battle",
+      "maxWidth": 23,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "battle.awakening.freeze_title",
+      "zhTW": "🔓 {0} 覺醒！",
+      "screen": "battle",
+      "maxWidth": 12,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "battle.blackbox.contextLost",
+      "zhTW": "畫面中斷，點一下繼續",
+      "screen": "battle",
+      "maxWidth": 20,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "battle.portrait.recenter",
+      "zhTW": "回到我方",
+      "screen": "battle",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "battle.bighead.mode.front",
+      "zhTW": "正面",
+      "screen": "battle",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "battle.bighead.mode.angled",
+      "zhTW": "斜角",
+      "screen": "battle",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "battle.bighead.view",
+      "zhTW": "視角 {0}",
+      "screen": "battle",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "battle.autoplay.skip_need_auto",
+      "zhTW": "開著代打才能跳過演出",
+      "screen": "battle",
+      "maxWidth": 20,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "battle.restart.failed_title",
+      "zhTW": "重新開戰失敗",
+      "screen": "battle",
+      "maxWidth": 12,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "battle.pow.escaped",
+      "zhTW": "敵將脫身走了，這一仗沒抓到人",
+      "screen": "battle",
+      "maxWidth": 28,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.diplo_letter.year_end",
+      "zhTW": "年終獎勵：外交拜帖錦囊 ×{0}",
+      "screen": "diplo_letter",
+      "maxWidth": 27,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.diplo_letter.envoy",
+      "zhTW": "使者隨行帶來一份外交拜帖錦囊。",
+      "screen": "diplo_letter",
+      "maxWidth": 30,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.payroll.city_tribute",
+      "zhTW": "各城上繳（{0} 城）：軍糧 {1}、府庫黃金 {2}",
+      "screen": "payroll",
+      "maxWidth": 39,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.payroll.city_besieged",
+      "zhTW": "{0} 座城被圍，本季沒有上繳",
+      "screen": "payroll",
+      "maxWidth": 25,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.payroll.city_grain_overflow",
+      "zhTW": "糧倉已滿，{0} 糧溢出未入庫",
+      "screen": "payroll",
+      "maxWidth": 25,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.payroll.city_forecast",
+      "zhTW": "下季（{0}）若無天災，各城預估上繳：軍糧 {1}、府庫黃金 {2}",
+      "screen": "payroll",
+      "maxWidth": 54,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.era.anti",
+      "zhTW": "群雄聯手對抗{0}，彼此停戰",
+      "screen": "era",
+      "maxWidth": 24,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.era.shuffle",
+      "zhTW": "天下大亂：{0}的版圖分崩離析，諸侯暫時停戰",
+      "screen": "era",
+      "maxWidth": 40,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.era.revived",
+      "zhTW": "{0}趁亂再起",
+      "screen": "era",
+      "maxWidth": 10,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.hegemon.rise",
+      "zhTW": "天下大事：{0}已占天下 {1}% 的城，離你最近的是{2}",
+      "screen": "hegemon",
+      "maxWidth": 45,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.hegemon.rise_far",
+      "zhTW": "天下大事：{0}已占天下 {1}% 的城",
+      "screen": "hegemon",
+      "maxWidth": 29,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.hegemon.border",
+      "zhTW": "{0}已和你接壤，下一個可能就是你：可打探虛實，或找盟友",
+      "screen": "hegemon",
+      "maxWidth": 52,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.hegemon.destroyed",
+      "zhTW": "{0}被{1}所滅",
+      "screen": "hegemon",
+      "maxWidth": 10,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.intel.rumor_lapsed",
+      "zhTW": "時機過了，{0}重新戒備。",
+      "screen": "intel",
+      "maxWidth": 22,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.intel.came",
+      "zhTW": "果然，{0}出兵打來了。",
+      "screen": "intel",
+      "maxWidth": 20,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.intel.preempted",
+      "zhTW": "{0}原本要打過來，被你搶先一擊，沒能出兵。",
+      "screen": "intel",
+      "maxWidth": 40,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.intel.stayed",
+      "zhTW": "{0}原本有意出兵，這一季按兵不動。",
+      "screen": "intel",
+      "maxWidth": 32,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rumor.exposed",
+      "zhTW": "{0}識破了你的假消息，如今嚴陣以待。",
+      "screen": "rumor",
+      "maxWidth": 34,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rumor.attack",
+      "zhTW": "來犯",
+      "screen": "rumor",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rumor.foiled",
+      "zhTW": "{0}信了假消息，原本衝著你的{1}撲空。",
+      "screen": "rumor",
+      "maxWidth": 34,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rumor.fooled",
+      "zhTW": "{0}信了假消息，防備鬆了。",
+      "screen": "rumor",
+      "maxWidth": 24,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.siege.lost_report",
+      "zhTW": "{0}被{1}拿下；可到征伐奪回",
+      "screen": "siege",
+      "maxWidth": 24,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.siege.report",
+      "zhTW": "{0}被{1}圍攻：還剩 {2} 季，不應戰會丟城",
+      "screen": "siege",
+      "maxWidth": 36,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.siege.lost_card",
+      "zhTW": "本季被{0}拿下；可到征伐奪回",
+      "screen": "siege",
+      "maxWidth": 26,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.siege.card",
+      "zhTW": "圍城中（{0}）：還剩 {1} 季，不應戰會丟城",
+      "screen": "siege",
+      "maxWidth": 38,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "battle.lordwar.body_siege",
+      "zhTW": "打贏敵軍就退；打輸不丟城，只被掠走一些軍糧，敵軍收兵。{0}須在 {1} 季內應戰，到期沒守會丟這座城。",
+      "screen": "battle",
+      "maxWidth": 94,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "battle.lordwar.body_siege_safe",
+      "zhTW": "打贏敵軍就退；打輸不丟城，只被掠走一些軍糧，敵軍收兵。{0}是主城或最後一座城，不應戰也不會丟，到期敵軍自己收兵。",
+      "screen": "battle",
+      "maxWidth": 110,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.siege.map_title",
+      "zhTW": "{0}城被圍・剩{1}季",
+      "screen": "siege",
+      "maxWidth": 16,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tenYearTrial.fx.attr",
+      "zhTW": "{0} +{1} 點",
+      "screen": "tenYearTrial",
+      "maxWidth": 9,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tenYearTrial.fx.specialty",
+      "zhTW": "專長{0} +{1} 點",
+      "screen": "tenYearTrial",
+      "maxWidth": 13,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tenYearTrial.fx.treasure",
+      "zhTW": "得到{0}",
+      "screen": "tenYearTrial",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tenYearTrial.fx.control",
+      "zhTW": "得到{0}",
+      "screen": "tenYearTrial",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tenYearTrial.roll.end",
+      "zhTW": "抽到 {0} 步，已到終點",
+      "screen": "tenYearTrial",
+      "maxWidth": 20,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tenYearTrial.roll.move",
+      "zhTW": "抽到 {0} 步，停在{1}",
+      "screen": "tenYearTrial",
+      "maxWidth": 18,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tenYearTrial.fx.line",
+      "zhTW": "{0}，結果{1}",
+      "screen": "tenYearTrial",
+      "maxWidth": 10,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tenYearTrial.roll.limit",
+      "zhTW": "已到第 {0} 回合，直接前往終點",
+      "screen": "tenYearTrial",
+      "maxWidth": 28,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tenYearTrial.event.risky_note",
+      "zhTW": "險路上的事件，搏的失敗機率是 {0}%。",
+      "screen": "tenYearTrial",
+      "maxWidth": 34,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tenYearTrial.event.treasure_note",
+      "zhTW": "搏另有 {0}% 機率得寶物。",
+      "screen": "tenYearTrial",
+      "maxWidth": 23,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tenYearTrial.event.cross_note",
+      "zhTW": "每次事件有 {0}% 機率讓另一路 +{1}。",
+      "screen": "tenYearTrial",
+      "maxWidth": 33,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tenYearTrial.event.opt_steady",
+      "zhTW": "穩（+{0}）",
+      "screen": "tenYearTrial",
+      "maxWidth": 9,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tenYearTrial.event.opt_gamble",
+      "zhTW": "搏（{0}% +{1}，{2}% +{3}）",
+      "screen": "tenYearTrial",
+      "maxWidth": 22,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tenYearTrial.ending.opt",
+      "zhTW": "{0}（+{1} 點）",
+      "screen": "tenYearTrial",
+      "maxWidth": 12,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tenYearTrial.fx.ending",
+      "zhTW": "終點：{0}，評級 {1}",
+      "screen": "tenYearTrial",
+      "maxWidth": 17,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "tournament.card.recommend",
+      "zhTW": "先練這些：",
+      "screen": "tournament",
+      "maxWidth": 10,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "tournament.prep.lineupNone",
+      "zhTW": "本屆沒有兵種推薦，陣容照戰力排。",
+      "screen": "tournament",
+      "maxWidth": 32,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "tournament.prep.lineupHit",
+      "zhTW": "陣容有推薦兵種：{0}（有武將適性 A／B），下次維持這個方向。",
+      "screen": "tournament",
+      "maxWidth": 57,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "tournament.prep.lineupMiss",
+      "zhTW": "陣容沒有推薦兵種，下次報名前可先培育{0}適性 A／B 的武將。",
+      "screen": "tournament",
+      "maxWidth": 56,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "tournament.card.recommendShort",
+      "zhTW": "這屆主打：{0}",
+      "screen": "tournament",
+      "maxWidth": 12,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.unify.years",
+      "zhTW": "歷經 {0} 年，天下歸一。",
+      "screen": "unify",
+      "maxWidth": 22,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.unify.heroes",
+      "zhTW": "【功臣】",
+      "screen": "unify",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.unify.hero",
+      "zhTW": "{0}：功勳 {1}・勝 {2} 場・斬獲 {3}",
+      "screen": "unify",
+      "maxWidth": 30,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.unify.battles",
+      "zhTW": "【大戰回顧】",
+      "screen": "unify",
+      "maxWidth": 12,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.unify.held",
+      "zhTW": "第 {0} 年 {1}：擋下{2}，雙方折損 {3}",
+      "screen": "unify",
+      "maxWidth": 32,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.unify.lost",
+      "zhTW": "第 {0} 年 {1}：被{2}攻下，雙方折損 {3}",
+      "screen": "unify",
+      "maxWidth": 34,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.unify.attacked",
+      "zhTW": "第 {0} 年 {1}：征討{2}，雙方折損 {3}",
+      "screen": "unify",
+      "maxWidth": 32,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.city_upgrade.pick_first",
+      "zhTW": "先選類型",
+      "screen": "city_upgrade",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city_ledger.col.pop",
+      "zhTW": "人口",
+      "screen": "city_ledger",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city_ledger.badge.besieged",
+      "zhTW": "被圍",
+      "screen": "city_ledger",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city_ledger.badge.just_taken",
+      "zhTW": "剛打下",
+      "screen": "city_ledger",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city_ledger.badge.no_governor",
+      "zhTW": "沒太守",
+      "screen": "city_ledger",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city_ledger.btn.back",
+      "zhTW": "返回",
+      "screen": "city_ledger",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city_ledger.btn.auto_appoint",
+      "zhTW": "全部自動任命",
+      "screen": "city_ledger",
+      "maxWidth": 12,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city.status.scene_placeholder",
+      "zhTW": "城景示意",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city.status.pop",
+      "zhTW": "人口 {0}",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city.status.tab.overview",
+      "zhTW": "城況",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city.status.tab.officials",
+      "zhTW": "官員",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city.status.exp",
+      "zhTW": "城市經驗 {0}／{1}",
+      "screen": "city",
+      "maxWidth": 15,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city.status.hide",
+      "zhTW": "收合",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city.status.who",
+      "zhTW": "看做事的人",
+      "screen": "city",
+      "maxWidth": 10,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city.status.go",
+      "zhTW": "去做",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city.status.cost.silver",
+      "zhTW": "銀兩",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city.status.cost.grain",
+      "zhTW": "糧草",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city.status.after_prefix",
+      "zhTW": "升後：",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city.status.max",
+      "zhTW": "已是最高規模",
+      "screen": "city",
+      "maxWidth": 12,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city.status.weak",
+      "zhTW": "可加強",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city.status.upgrade",
+      "zhTW": "升為大城",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city.status.paused",
+      "zhTW": "暫停成長",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city.upgrade.skip",
+      "zhTW": "點一下跳過",
+      "screen": "city",
+      "maxWidth": 10,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city.upgrade.gained",
+      "zhTW": "多了",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city.upgrade.none",
+      "zhTW": "（無新增）",
+      "screen": "city",
+      "maxWidth": 10,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "battle.quickview.load_failed",
+      "zhTW": "武將資料載入失敗，重新載入中",
+      "screen": "battle",
+      "maxWidth": 28,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.save_failed.hint",
+      "zhTW": "進度還沒存好，請清出儲存空間",
+      "screen": "save_failed",
+      "maxWidth": 28,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.save_failed.season_body",
+      "zhTW": "已經換季，但還沒存好。清出儲存空間後再存一次。",
+      "screen": "save_failed",
+      "maxWidth": 46,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.save_failed.retry",
+      "zhTW": "再存一次",
+      "screen": "save_failed",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.save_failed.saved",
+      "zhTW": "已經存好了",
+      "screen": "save_failed",
+      "maxWidth": 10,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.save_resumed.toast",
+      "zhTW": "已接回第 {0} 年{1}季的進度",
+      "screen": "save_resumed",
+      "maxWidth": 24,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.save_volatile.body",
+      "zhTW": "這個環境不會保存進度，關掉遊戲就會重來。",
+      "screen": "save_volatile",
+      "maxWidth": 40,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "lineage.dojo.visit.failed",
+      "zhTW": "這次沒拜訪成，再試一次",
+      "screen": "lineage",
+      "maxWidth": 22,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.academy.int.midterm.rival_pending",
+      "zhTW": "第 18 回合結束時與宿敵比試",
+      "screen": "academy",
+      "maxWidth": 26,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.shrine.benefit.stat_bonus",
+      "zhTW": "子嗣五維 +{0}%",
+      "screen": "shrine",
+      "maxWidth": 13,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.shrine.benefit.start_rank",
+      "zhTW": "子嗣起始將階 {0}",
+      "screen": "shrine",
+      "maxWidth": 15,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.shrine.benefit.vitality_max",
+      "zhTW": "學府精力上限 {0}",
+      "screen": "shrine",
+      "maxWidth": 15,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.shrine.benefit.purple_factor",
+      "zhTW": "子嗣保證紫因子",
+      "screen": "shrine",
+      "maxWidth": 14,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.shrine.benefit.mentor_slot",
+      "zhTW": "教官欄位 +1",
+      "screen": "shrine",
+      "maxWidth": 11,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.shrine.benefit.daily_pill",
+      "zhTW": "每日祠堂供奉",
+      "screen": "shrine",
+      "maxWidth": 12,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.shrine.benefit.none",
+      "zhTW": "尚無福祉",
+      "screen": "shrine",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.shrine.claim.ready",
+      "zhTW": "領取供奉（補元散 ×{0}）",
+      "screen": "shrine",
+      "maxWidth": 23,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.shrine.claim.done",
+      "zhTW": "今日供奉已領取",
+      "screen": "shrine",
+      "maxWidth": 14,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.shrine.claim.locked",
+      "zhTW": "聲望達 Lv.5 解鎖每日供奉",
+      "screen": "shrine",
+      "maxWidth": 24,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.shrine.prestige",
+      "zhTW": "家族聲望 {0}",
+      "screen": "shrine",
+      "maxWidth": 11,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.shrine.tier_line",
+      "zhTW": "Lv.{0}　{1}",
+      "screen": "shrine",
+      "maxWidth": 9,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.shrine.progress.max",
+      "zhTW": "已達最高階",
+      "screen": "shrine",
+      "maxWidth": 10,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.shrine.progress.next",
+      "zhTW": "距 Lv.{0}「{1}」還差 {2}",
+      "screen": "shrine",
+      "maxWidth": 21,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.shrine.benefit.head",
+      "zhTW": "目前福祉",
+      "screen": "shrine",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "tournament.prep.mark",
+      "zhTW": "本屆推薦",
+      "screen": "tournament",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rival.alliance.unknown_nation",
+      "zhTW": "找不到勢力 {0}",
+      "screen": "rival",
+      "maxWidth": 13,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rival.alliance.already_allied",
+      "zhTW": "已與 {0} 結盟",
+      "screen": "rival",
+      "maxWidth": 12,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rival.alliance.refuses",
+      "zhTW": "{0} 不與任何人結盟",
+      "screen": "rival",
+      "maxWidth": 17,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rival.alliance.fallen",
+      "zhTW": "{0} 已滅亡，無法結盟",
+      "screen": "rival",
+      "maxWidth": 19,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rival.alliance.at_war",
+      "zhTW": "正與 {0} 交戰，無法結盟",
+      "screen": "rival",
+      "maxWidth": 22,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rival.alliance.relation_low",
+      "zhTW": "邦交需達 {0} 才能結盟（目前 {1}）",
+      "screen": "rival",
+      "maxWidth": 31,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rival.alliance.full",
+      "zhTW": "盟友已滿 {0} 個，無法再結盟",
+      "screen": "rival",
+      "maxWidth": 26,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rival.alliance.proposal_blocked",
+      "zhTW": "{0} 近期不願再議結盟",
+      "screen": "rival",
+      "maxWidth": 19,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rival.alliance.rejoin_blocked",
+      "zhTW": "{0} 曾遭毀約，暫不願重新結盟",
+      "screen": "rival",
+      "maxWidth": 27,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rival.alliance.not_allied",
+      "zhTW": "{0} 並未結盟",
+      "screen": "rival",
+      "maxWidth": 11,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rival.intro",
+      "zhTW": "選一個勢力，送禮拉近邦交、結盟，或直接出征。",
+      "screen": "rival",
+      "maxWidth": 44,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rival.gift.no_gold",
+      "zhTW": "黃金不足（需要 {0}）",
+      "screen": "rival",
+      "maxWidth": 19,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rival.alliance.refused",
+      "zhTW": "{0} 婉拒結盟，{1} 季內不再提議",
+      "screen": "rival",
+      "maxWidth": 28,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rival.campaign.header",
+      "zhTW": "【出征結算】",
+      "screen": "rival",
+      "maxWidth": 12,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rival.nation_btn",
+      "zhTW": "{0}{1}（{2}）",
+      "screen": "rival",
+      "maxWidth": 10,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rival.detail.leader",
+      "zhTW": "{0}　君主：{1}",
+      "screen": "rival",
+      "maxWidth": 12,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rival.detail.relation",
+      "zhTW": "邦交 {0}（{1}）{2}{3}",
+      "screen": "rival",
+      "maxWidth": 17,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rival.detail.at_war",
+      "zhTW": "　交戰中",
+      "screen": "rival",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rival.detail.allied",
+      "zhTW": "　同盟",
+      "screen": "rival",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rival.detail.troops_territory",
+      "zhTW": "兵力 {0}　領地 {1}",
+      "screen": "rival",
+      "maxWidth": 16,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rival.gold_squad",
+      "zhTW": "黃金 {0}　出征陣容：{1}",
+      "screen": "rival",
+      "maxWidth": 21,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.rival.squad_none",
+      "zhTW": "無",
+      "screen": "rival",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.opening.upgrade_btn",
+      "zhTW": "升級",
+      "screen": "opening",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tenYearTrial.head",
+      "zhTW": "{0}（{1} 歲）的歷練",
+      "screen": "tenYearTrial",
+      "maxWidth": 17,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tenYearTrial.turn",
+      "zhTW": "第 {0} 回合",
+      "screen": "tenYearTrial",
+      "maxWidth": 10,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tenYearTrial.posline",
+      "zhTW": "{0}　目前在：{1}",
+      "screen": "tenYearTrial",
+      "maxWidth": 14,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tenYearTrial.fix_steps",
+      "zhTW": "定籤：走 {0} 步",
+      "screen": "tenYearTrial",
+      "maxWidth": 14,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tenYearTrial.roll_range",
+      "zhTW": "抽籤走步（1～{0} 步）",
+      "screen": "tenYearTrial",
+      "maxWidth": 20,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tenYearTrial.item_label",
+      "zhTW": "{0}（剩{1}）：{2}",
+      "screen": "tenYearTrial",
+      "maxWidth": 14,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tenYearTrial.result_line",
+      "zhTW": "{0}：{1}　{2}為{3}",
+      "screen": "tenYearTrial",
+      "maxWidth": 14,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tenYearTrial.kv",
+      "zhTW": "{0}為{1}",
+      "screen": "tenYearTrial",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "tournament.card.prepSubtitle",
+      "zhTW": "快開打了！還有 {0} 天進入競賽期",
+      "screen": "tournament",
+      "maxWidth": 30,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "tournament.card.compSubtitle",
+      "zhTW": "開打啦！還剩 {0} 天",
+      "screen": "tournament",
+      "maxWidth": 18,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "tournament.card.btnPrepare",
+      "zhTW": "去培育",
+      "screen": "tournament",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.hegemon.border_title",
+      "zhTW": "強鄰壓境",
+      "screen": "hegemon",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.hegemon.go",
+      "zhTW": "去打探・結盟",
+      "screen": "hegemon",
+      "maxWidth": 12,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.siege.ok",
+      "zhTW": "知道了",
+      "screen": "siege",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.intel.mid_downgrade",
+      "zhTW": "方向沒打聽到，只收 {0} 銀兩。",
+      "screen": "intel",
+      "maxWidth": 28,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.intel.upgraded",
+      "zhTW": "探子回報更詳細的消息",
+      "screen": "intel",
+      "maxWidth": 20,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.intel.earlier",
+      "zhTW": "先前聽到的：",
+      "screen": "intel",
+      "maxWidth": 12,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.intel.dir_moving",
+      "zhTW": "下一季會有動靜",
+      "screen": "intel",
+      "maxWidth": 14,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.intel.scale",
+      "zhTW": "這一季共 {0} 件動作",
+      "screen": "intel",
+      "maxWidth": 18,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.siege.lost_title",
+      "zhTW": "城池失守",
+      "screen": "siege",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.siege.retake",
+      "zhTW": "去奪回",
+      "screen": "siege",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.unify.title",
+      "zhTW": "統一天下",
+      "screen": "unify",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.unify.continue",
+      "zhTW": "繼續守天下",
+      "screen": "unify",
+      "maxWidth": 10,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "life.cooking.howto.goal",
+      "zhTW": "照訂單做菜：上方會列出客人點的菜，依序按「切」「下鍋」，鍋裡煮好了就快按「上菜」；上得慢或漏單會扣評價。",
+      "screen": "life",
+      "maxWidth": 104,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "life.player_list.empty",
+      "zhTW": "庫房裡沒有可上架的成品",
+      "screen": "life",
+      "maxWidth": 22,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "life.player_list.row",
+      "zhTW": "{0}　單價 {1} 銀兩　庫房 {2}",
+      "screen": "life",
+      "maxWidth": 25,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "life.player_list.listed",
+      "zhTW": "已上架 {0} × {1}",
+      "screen": "life",
+      "maxWidth": 15,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "life.player_list.title",
+      "zhTW": "上架成品",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "life.player_list.list_btn",
+      "zhTW": "上架",
+      "screen": "life",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "life.shop.tea.nobody",
+      "zhTW": "店裡沒有人在場，沒法品茶。",
+      "screen": "life",
+      "maxWidth": 26,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "life.find.busy",
+      "zhTW": "手邊的事做完，才能找人",
+      "screen": "life",
+      "maxWidth": 22,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "life.ring.blocked",
+      "zhTW": "先處理眼前的事",
+      "screen": "life",
+      "maxWidth": 14,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "life.shop.consume.failed",
+      "zhTW": "這次沒付成，再試一次。",
+      "screen": "life",
+      "maxWidth": 22,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "life.tea.invite.thanks",
+      "zhTW": "他喝完茶，好感 +{0}",
+      "screen": "life",
+      "maxWidth": 18,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "life.street_entry.failed",
+      "zhTW": "大街一時進不去，請再試一次",
+      "screen": "life",
+      "maxWidth": 26,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "life.tea.invite.failed",
+      "zhTW": "這次沒請成，下次再試",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "life.tea.season.granted",
+      "zhTW": "本季第一杯：在場的人好感 +{0}",
+      "screen": "life",
+      "maxWidth": 28,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "life.tea.season.noGuest",
+      "zhTW": "店裡沒有人，好感留到有人在再加",
+      "screen": "life",
+      "maxWidth": 30,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "life.tea.season.used",
+      "zhTW": "本季的泡茶好感已經給過了",
+      "screen": "life",
+      "maxWidth": 24,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "life.tea.invite.done",
+      "zhTW": "已請 {0} 喝茶",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "life.tea.invite.wait",
+      "zhTW": "等他回話…",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "life.tea.invite.prompt",
+      "zhTW": "請店裡的人喝杯茶？選一位吧",
+      "screen": "life",
+      "maxWidth": 26,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "life.tea.invite.none",
+      "zhTW": "店裡現在沒有人可以請",
+      "screen": "life",
+      "maxWidth": 20,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "life.tea.want",
+      "zhTW": "客人想喝：{0}",
+      "screen": "life",
+      "maxWidth": 12,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "life.tea.temp",
+      "zhTW": "水溫 {0}°C",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "life.tea.steeping",
+      "zhTW": "浸泡 {0} 秒",
+      "screen": "life",
+      "maxWidth": 10,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "world.season_report.alliance",
+      "zhTW": "與",
+      "screen": "world",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "world.season_report.alliance_end",
+      "zhTW": "結盟",
+      "screen": "world",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "world.season_report.alliance_broken",
+      "zhTW": "斷盟",
+      "screen": "world",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "world.season_report.lord_fell",
+      "zhTW": "此戰有主君倒下",
+      "screen": "world",
+      "maxWidth": 14,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "world.season_report.calm",
+      "zhTW": "天下平靜",
+      "screen": "world",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "world.season_report.title",
+      "zhTW": "天下季報",
+      "screen": "world",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "world.season_report.city_more",
+      "zhTW": "{0}、{1}等 {2} 城",
+      "screen": "world",
+      "maxWidth": 14,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "world.season_report.captured",
+      "zhTW": "{0}攻下了{1}的{2}",
+      "screen": "world",
+      "maxWidth": 14,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "world.season_report.repelled",
+      "zhTW": "{0}攻打{1}的{2}，被擋了回去",
+      "screen": "world",
+      "maxWidth": 24,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "world.season_report.withdrawn",
+      "zhTW": "{0}攻打{1}的{2}，撤兵了",
+      "screen": "world",
+      "maxWidth": 20,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "world.season_report.peace",
+      "zhTW": "{0}攻打{1}的{2}，議和收兵",
+      "screen": "world",
+      "maxWidth": 22,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "world.season_report.ongoing",
+      "zhTW": "{0}攻打{1}的{2}",
+      "screen": "world",
+      "maxWidth": 12,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "world.season_report.ongoing_one",
+      "zhTW": "{0}與{1}的戰事仍在進行",
+      "screen": "world",
+      "maxWidth": 20,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "world.season_report.ongoing_many",
+      "zhTW": "{0}與{1}等 {2} 場戰事仍在進行",
+      "screen": "world",
+      "maxWidth": 26,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "world.season_report.headline",
+      "zhTW": "本季大事",
+      "screen": "world",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "world.season_report.rest",
+      "zhTW": "其他戰事",
+      "screen": "world",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "world.season_report.empty",
+      "zhTW": "本季沒有戰事",
+      "screen": "world",
+      "maxWidth": 12,
+      "note": "v66 四語缺鍵補齊"
+    }
+  ]
+}

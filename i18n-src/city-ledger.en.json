@@ -1,0 +1,12 @@
+{
+  "city_ledger.title": "City Ledger",
+  "city_ledger.season_label": "This season: {0}",
+  "city_ledger.col.pop": "Population",
+  "city_ledger.next_estimate": "Next season estimate (no disasters)",
+  "city_ledger.badge.besieged": "Besieged",
+  "city_ledger.badge.just_taken": "Just taken",
+  "city_ledger.badge.no_governor": "No Governor",
+  "city_ledger.troops_value": "Troops {0}",
+  "city_ledger.btn.back": "Back",
+  "city_ledger.btn.auto_appoint": "Auto-appoint All"
+}

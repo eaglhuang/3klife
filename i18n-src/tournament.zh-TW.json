@@ -1,0 +1,11 @@
+{
+  "tournament.card.recommend": "先練這些：",
+  "tournament.prep.lineupNone": "本屆沒有兵種推薦，陣容照戰力排。",
+  "tournament.prep.lineupHit": "陣容有推薦兵種：{0}（有武將適性 A／B），下次維持這個方向。",
+  "tournament.prep.lineupMiss": "陣容沒有推薦兵種，下次報名前可先培育{0}適性 A／B 的武將。",
+  "tournament.card.recommendShort": "這屆主打：{0}",
+  "tournament.prep.mark": "本屆推薦",
+  "tournament.card.prepSubtitle": "快開打了！還有 {0} 天進入競賽期",
+  "tournament.card.compSubtitle": "開打啦！還剩 {0} 天",
+  "tournament.card.btnPrepare": "去培育"
+}

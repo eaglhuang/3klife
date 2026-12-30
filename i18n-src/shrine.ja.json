@@ -1,0 +1,17 @@
+{
+  "ui.shrine.benefit.stat_bonus": "子の五能力 +{0}%",
+  "ui.shrine.benefit.start_rank": "子の初期階級 {0}",
+  "ui.shrine.benefit.vitality_max": "学府の気力上限 {0}",
+  "ui.shrine.benefit.purple_factor": "子に紫因子を確定付与",
+  "ui.shrine.benefit.mentor_slot": "教官枠 +1",
+  "ui.shrine.benefit.daily_pill": "毎日の祠堂供え",
+  "ui.shrine.benefit.none": "まだ加護なし",
+  "ui.shrine.claim.ready": "供え物を受け取る（補元散 ×{0}）",
+  "ui.shrine.claim.done": "今日の供え物は受け取り済み",
+  "ui.shrine.claim.locked": "名声Lv.5で毎日の供え物が解放",
+  "ui.shrine.prestige": "家の名声 {0}",
+  "ui.shrine.tier_line": "Lv.{0}　{1}",
+  "ui.shrine.progress.max": "最高段階に到達",
+  "ui.shrine.progress.next": "Lv.{0}「{1}」まであと {2}",
+  "ui.shrine.benefit.head": "現在の加護"
+}

@@ -386,5 +386,6 @@
   "ui.academy.flow.enroll.ami_hint_youth": "阿米：选好少年和教官，按“入学”就能开始。每回合训练或休息，36 回合后结业。",
   "ui.academy.deck.effect_next": "专长是{0}课，到场时能让该课收获更多；在其他课出现时只有人数与羁绊效果。",
   "ui.academy.mobile.ami_name": "阿米",
-  "life.find.name.ami": "阿米"
+  "life.find.name.ami": "阿米",
+  "ui.academy.int.midterm.rival_pending": "第 18 回合结束时与宿敌比试"
 }

@@ -24,5 +24,22 @@
   "event_show.stamp.raided": "Raided",
   "event_show.stamp.repelled": "Repelled",
   "season_show.parade.price_surge": "{goods} price up in {city}",
-  "season_show.parade.price_surge_plain": "{city} prices up"
+  "season_show.parade.price_surge_plain": "{city} prices up",
+  "world.season_report.alliance": "with",
+  "world.season_report.alliance_end": "allied",
+  "world.season_report.alliance_broken": "alliance broken",
+  "world.season_report.lord_fell": "A lord fell in this battle",
+  "world.season_report.calm": "The realm is calm",
+  "world.season_report.title": "Realm Seasonal Report",
+  "world.season_report.city_more": "{0}, {1} and {2} more cities",
+  "world.season_report.captured": "{0} captured {2} from {1}",
+  "world.season_report.repelled": "{0} attacked {2} of {1} but was repelled",
+  "world.season_report.withdrawn": "{0} attacked {2} of {1} and withdrew",
+  "world.season_report.peace": "{0} attacked {2} of {1}, then made peace",
+  "world.season_report.ongoing": "{0} is attacking {2} of {1}",
+  "world.season_report.ongoing_one": "The war between {0} and {1} continues",
+  "world.season_report.ongoing_many": "{0} and {1}, plus {2} other wars, continue",
+  "world.season_report.headline": "Season Highlights",
+  "world.season_report.rest": "Other Wars",
+  "world.season_report.empty": "No wars this season"
 }

@@ -155,5 +155,6 @@
   "life.street.pair.cooldown": "過陣子再說吧",
   "life.street.pair.noChange": "關係沒有變化",
   "life.street.popup.greet": "打招呼",
-  "life.street.popup.look": "看看他在做什麼"
+  "life.street.popup.look": "看看他在做什麼",
+  "life.street_entry.failed": "大街一時進不去，請再試一次"
 }

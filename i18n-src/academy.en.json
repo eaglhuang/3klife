@@ -386,5 +386,6 @@
   "ui.academy.flow.enroll.ami_hint_youth": "Ami: Pick a youth and an Instructor, press Enroll. Train or rest each turn; 36 to graduate.",
   "ui.academy.deck.effect_next": "Specialty: {0}. That class gains more; elsewhere only headcount and bonds.",
   "ui.academy.mobile.ami_name": "Ami",
-  "life.find.name.ami": "Ami"
+  "life.find.name.ami": "Ami",
+  "ui.academy.int.midterm.rival_pending": "Duel with your Rival at the end of turn 18"
 }

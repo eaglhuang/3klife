@@ -1,0 +1,8 @@
+{
+  "ui.hegemon.rise": "天下の大事：{0}が天下の城の{1}%を占拠。最も近いのは{2}",
+  "ui.hegemon.rise_far": "天下の大事：{0}が天下の城の{1}%を占拠",
+  "ui.hegemon.border": "{0}と国境が接した。次はあなたかもしれない。偵察するか、同盟者を探そう",
+  "ui.hegemon.destroyed": "{0}は{1}に滅ぼされた",
+  "ui.hegemon.border_title": "強国が国境に迫る",
+  "ui.hegemon.go": "偵察・同盟へ"
+}

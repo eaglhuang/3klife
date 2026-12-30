@@ -1,0 +1,11 @@
+{
+  "tournament.card.recommend": "Train these first:",
+  "tournament.prep.lineupNone": "No troop type recommended this round; lineup sorted by power.",
+  "tournament.prep.lineupHit": "Lineup includes recommended troops: {0} (heroes with A/B aptitude). Keep this direction next time.",
+  "tournament.prep.lineupMiss": "No recommended troops in lineup. Before the next entry, train heroes with {0} aptitude A/B.",
+  "tournament.card.recommendShort": "Focus this round: {0}",
+  "tournament.prep.mark": "Recommended",
+  "tournament.card.prepSubtitle": "Almost time! {0} days until competition begins",
+  "tournament.card.compSubtitle": "It's on! {0} days left",
+  "tournament.card.btnPrepare": "Train"
+}

@@ -276,5 +276,20 @@
   "battle.stage.engineer_hint": "Sappers are tearing down the camp. Stop them first!",
   "ui.battle_resume.saving": "Saving the last battle’s result…",
   "ui.battle_resume.stuck": "Result not saved yet. Reopen the game to continue this battle.",
-  "battle.personal_sortie.name": "{0} Sortie"
+  "battle.personal_sortie.name": "{0} Sortie",
+  "battle.skill_banner.more": "{0} +{1} more",
+  "battle.strategist.wisdom_meter": "Wisdom {0}/{1}",
+  "battle.awakening.reveal_line": "🔓 Chains shattered! [Awakened] {0}",
+  "battle.awakening.freeze_title": "🔓 {0} Awakened!",
+  "battle.blackbox.contextLost": "Screen lost. Tap to continue.",
+  "battle.portrait.recenter": "Back to Allies",
+  "battle.bighead.mode.front": "Front",
+  "battle.bighead.mode.angled": "Angled",
+  "battle.bighead.view": "View {0}",
+  "battle.autoplay.skip_need_auto": "Skip requires Auto-battle on",
+  "battle.restart.failed_title": "Restart failed",
+  "battle.pow.escaped": "The enemy general escaped. No prisoners taken.",
+  "battle.lordwar.body_siege": "Win and the enemy retreats. Lose and the city stays, though some grain is taken and the enemy withdraws. {0} must be defended within {1} seasons, or the city is lost.",
+  "battle.lordwar.body_siege_safe": "Win and the enemy retreats. Lose and the city stays, though some grain is taken and the enemy withdraws. {0} is your main or last city: it won't fall even without battle, and the enemy will withdraw when time runs out.",
+  "battle.quickview.load_failed": "Hero data failed to load; reloading"
 }

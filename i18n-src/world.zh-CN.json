@@ -24,5 +24,22 @@
   "event_show.stamp.raided": "遭掠",
   "event_show.stamp.repelled": "击退",
   "season_show.parade.price_surge": "{city}的{goods}涨价了",
-  "season_show.parade.price_surge_plain": "{city}物价上涨"
+  "season_show.parade.price_surge_plain": "{city}物价上涨",
+  "world.season_report.alliance": "与",
+  "world.season_report.alliance_end": "结盟",
+  "world.season_report.alliance_broken": "断盟",
+  "world.season_report.lord_fell": "此战有主君倒下",
+  "world.season_report.calm": "天下平静",
+  "world.season_report.title": "天下季报",
+  "world.season_report.city_more": "{0}、{1}等 {2} 城",
+  "world.season_report.captured": "{0}攻下了{1}的{2}",
+  "world.season_report.repelled": "{0}攻打{1}的{2}，被挡了回去",
+  "world.season_report.withdrawn": "{0}攻打{1}的{2}，撤兵了",
+  "world.season_report.peace": "{0}攻打{1}的{2}，议和收兵",
+  "world.season_report.ongoing": "{0}攻打{1}的{2}",
+  "world.season_report.ongoing_one": "{0}与{1}的战事仍在进行",
+  "world.season_report.ongoing_many": "{0}与{1}等 {2} 场战事仍在进行",
+  "world.season_report.headline": "本季大事",
+  "world.season_report.rest": "其他战事",
+  "world.season_report.empty": "本季没有战事"
 }

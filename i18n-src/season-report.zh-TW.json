@@ -191,5 +191,9 @@
   "life.workevent.wk_hnt_2.title": "採回滿滿蘑菇",
   "life.workevent.wk_hnt_2.summary": "獵物沒遇上幾隻，倒是順路摘了一整籃鮮菇，也算沒空手而歸。",
   "life.workevent.wk_hnt_3.title": "踩斷枯枝嚇跑",
-  "life.workevent.wk_hnt_3.summary": "屏息潛行了足足半里地，最後一步清脆咔嚓，山雞飛得連影都沒。"
+  "life.workevent.wk_hnt_3.summary": "屏息潛行了足足半里地，最後一步清脆咔嚓，山雞飛得連影都沒。",
+  "ui.payroll.city_tribute": "各城上繳（{0} 城）：軍糧 {1}、府庫黃金 {2}",
+  "ui.payroll.city_besieged": "{0} 座城被圍，本季沒有上繳",
+  "ui.payroll.city_grain_overflow": "糧倉已滿，{0} 糧溢出未入庫",
+  "ui.payroll.city_forecast": "下季（{0}）若無天災，各城預估上繳：軍糧 {1}、府庫黃金 {2}"
 }

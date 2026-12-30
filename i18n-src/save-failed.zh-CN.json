@@ -1,0 +1,6 @@
+{
+  "ui.save_failed.hint": "进度还没存好，请清出存储空间",
+  "ui.save_failed.season_body": "已经换季，但还没存好。清出存储空间后再存一次。",
+  "ui.save_failed.retry": "再存一次",
+  "ui.save_failed.saved": "已经存好了"
+}

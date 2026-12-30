@@ -1,0 +1,8 @@
+{
+  "ui.hegemon.rise": "Affairs of state: {0} holds {1}% of the realm's cities. Nearest to you: {2}",
+  "ui.hegemon.rise_far": "Affairs of state: {0} holds {1}% of the realm's cities",
+  "ui.hegemon.border": "{0} now borders you, and you may be next. Scout them or seek allies.",
+  "ui.hegemon.destroyed": "{0} was destroyed by {1}",
+  "ui.hegemon.border_title": "Powerful Neighbor",
+  "ui.hegemon.go": "Scout or Ally"
+}

@@ -1,0 +1,6 @@
+{
+  "ui.save_failed.hint": "Progress not saved yet. Please free up storage.",
+  "ui.save_failed.season_body": "The season has changed, but progress isn't saved yet. Free up storage, then save again.",
+  "ui.save_failed.retry": "Save Again",
+  "ui.save_failed.saved": "Saved"
+}

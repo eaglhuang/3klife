@@ -1,0 +1,17 @@
+{
+  "ui.shrine.benefit.stat_bonus": "子嗣五維 +{0}%",
+  "ui.shrine.benefit.start_rank": "子嗣起始將階 {0}",
+  "ui.shrine.benefit.vitality_max": "學府精力上限 {0}",
+  "ui.shrine.benefit.purple_factor": "子嗣保證紫因子",
+  "ui.shrine.benefit.mentor_slot": "教官欄位 +1",
+  "ui.shrine.benefit.daily_pill": "每日祠堂供奉",
+  "ui.shrine.benefit.none": "尚無福祉",
+  "ui.shrine.claim.ready": "領取供奉（補元散 ×{0}）",
+  "ui.shrine.claim.done": "今日供奉已領取",
+  "ui.shrine.claim.locked": "聲望達 Lv.5 解鎖每日供奉",
+  "ui.shrine.prestige": "家族聲望 {0}",
+  "ui.shrine.tier_line": "Lv.{0}　{1}",
+  "ui.shrine.progress.max": "已達最高階",
+  "ui.shrine.progress.next": "距 Lv.{0}「{1}」還差 {2}",
+  "ui.shrine.benefit.head": "目前福祉"
+}

@@ -1,0 +1,6 @@
+{
+  "ui.save_failed.hint": "進行状況の保存に失敗。ストレージの空き容量を確保してください",
+  "ui.save_failed.season_body": "季節は進んだが、まだ保存されていません。空き容量を確保して、もう一度保存してください。",
+  "ui.save_failed.retry": "再保存",
+  "ui.save_failed.saved": "保存しました"
+}

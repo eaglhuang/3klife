@@ -1,0 +1,12 @@
+{
+  "city_ledger.title": "城一覧",
+  "city_ledger.season_label": "今季：{0}",
+  "city_ledger.col.pop": "人口",
+  "city_ledger.next_estimate": "次季の見込み（天災なし）",
+  "city_ledger.badge.besieged": "包囲中",
+  "city_ledger.badge.just_taken": "攻略直後",
+  "city_ledger.badge.no_governor": "太守なし",
+  "city_ledger.troops_value": "兵 {0}",
+  "city_ledger.btn.back": "戻る",
+  "city_ledger.btn.auto_appoint": "全員自動任命"
+}

@@ -1,0 +1,6 @@
+{
+  "ui.rumor.exposed": "{0}は偽情報を見破り、今は厳戒態勢だ。",
+  "ui.rumor.attack": "侵攻",
+  "ui.rumor.foiled": "{0}は偽情報を信じ、あなたを狙った{1}は空振りに終わった。",
+  "ui.rumor.fooled": "{0}は偽情報を信じ、警戒を緩めた。"
+}

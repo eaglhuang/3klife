@@ -1,0 +1,10 @@
+{
+  "ui.siege.lost_report": "{0}被{1}拿下；可到征伐奪回",
+  "ui.siege.report": "{0}被{1}圍攻：還剩 {2} 季，不應戰會丟城",
+  "ui.siege.lost_card": "本季被{0}拿下；可到征伐奪回",
+  "ui.siege.card": "圍城中（{0}）：還剩 {1} 季，不應戰會丟城",
+  "ui.siege.map_title": "{0}城被圍・剩{1}季",
+  "ui.siege.ok": "知道了",
+  "ui.siege.lost_title": "城池失守",
+  "ui.siege.retake": "去奪回"
+}

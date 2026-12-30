@@ -1,0 +1,10 @@
+{
+  "ui.siege.lost_report": "{0}は{1}に奪われた。征伐で奪還できる",
+  "ui.siege.report": "{0}が{1}に包囲された。残り{2}季。応戦しなければ城を失う",
+  "ui.siege.lost_card": "今季{0}に奪われた。征伐で奪還できる",
+  "ui.siege.card": "包囲中（{0}）：残り{1}季。応戦しなければ城を失う",
+  "ui.siege.map_title": "{0}城 包囲中・残り{1}季",
+  "ui.siege.ok": "了解",
+  "ui.siege.lost_title": "城が陥落",
+  "ui.siege.retake": "奪還へ"
+}

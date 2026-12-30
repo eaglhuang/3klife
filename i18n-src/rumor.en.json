@@ -1,0 +1,6 @@
+{
+  "ui.rumor.exposed": "{0} saw through your false rumor and is now on high alert.",
+  "ui.rumor.attack": "Attack",
+  "ui.rumor.foiled": "{0} fell for the rumor, and their {1} aimed at you came to nothing.",
+  "ui.rumor.fooled": "{0} fell for the rumor and let its guard down."
+}

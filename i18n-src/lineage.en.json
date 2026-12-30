@@ -20,5 +20,6 @@
   "lineage.trait.unrefined.desc": "Raw talent. Academy or dojo fixes it.",
   "lineage.dojo.candidates.title": "Waitlist",
   "lineage.dojo.candidates.row": "{a} & {b}'s heir　{n}S",
-  "ui.lineage.academy_note": "Enroll to pick ancestor mentors."
+  "ui.lineage.academy_note": "Enroll to pick ancestor mentors.",
+  "lineage.dojo.visit.failed": "Visit failed. Try again."
 }

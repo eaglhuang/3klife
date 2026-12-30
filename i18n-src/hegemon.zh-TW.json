@@ -1,0 +1,8 @@
+{
+  "ui.hegemon.rise": "天下大事：{0}已占天下 {1}% 的城，離你最近的是{2}",
+  "ui.hegemon.rise_far": "天下大事：{0}已占天下 {1}% 的城",
+  "ui.hegemon.border": "{0}已和你接壤，下一個可能就是你：可打探虛實，或找盟友",
+  "ui.hegemon.destroyed": "{0}被{1}所滅",
+  "ui.hegemon.border_title": "強鄰壓境",
+  "ui.hegemon.go": "去打探・結盟"
+}

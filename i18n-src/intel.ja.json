@@ -2,5 +2,14 @@
   "intel.err.silver": "銀が足りません。集めてから探りましょう",
   "intel.err.unavailable": "この勢力は探れません（滅亡または不在）",
   "intel.err.nothing_new": "新しい情報はありません",
-  "ui.intel.echo_domestic": "間者の報告：{0}が次の季節にあなたを狙っています"
+  "ui.intel.echo_domestic": "間者の報告：{0}が次の季節にあなたを狙っています",
+  "ui.intel.rumor_lapsed": "好機は過ぎ、{0}は再び警戒を強めた。",
+  "ui.intel.came": "案の定、{0}が兵を出して攻めてきた。",
+  "ui.intel.preempted": "{0}は攻めてくるはずだったが、先制攻撃を受けて出兵できなかった。",
+  "ui.intel.stayed": "{0}は出兵を考えていたが、今季は動かなかった。",
+  "ui.intel.mid_downgrade": "進路は探れず、{0}銀両のみ受け取った。",
+  "ui.intel.upgraded": "斥候から、より詳しい情報が届いた",
+  "ui.intel.earlier": "以前の情報：",
+  "ui.intel.dir_moving": "次季に動きあり",
+  "ui.intel.scale": "今季の動き：計{0}件"
 }

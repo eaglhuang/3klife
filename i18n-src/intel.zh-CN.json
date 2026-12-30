@@ -2,5 +2,14 @@
   "intel.err.silver": "银两不够，先凑齐再打听",
   "intel.err.unavailable": "这家打听不到（已灭亡或不在）",
   "intel.err.nothing_new": "再看也没有新消息",
-  "ui.intel.echo_domestic": "探子回报：{0}下一季冲着你来"
+  "ui.intel.echo_domestic": "探子回报：{0}下一季冲着你来",
+  "ui.intel.rumor_lapsed": "时机过了，{0}重新戒备。",
+  "ui.intel.came": "果然，{0}出兵打来了。",
+  "ui.intel.preempted": "{0}原本要打过来，被你抢先一击，没能出兵。",
+  "ui.intel.stayed": "{0}原本有意出兵，这一季按兵不动。",
+  "ui.intel.mid_downgrade": "方向没打听到，只收 {0} 银两。",
+  "ui.intel.upgraded": "探子回报更详细的消息",
+  "ui.intel.earlier": "先前听到的：",
+  "ui.intel.dir_moving": "下一季会有动静",
+  "ui.intel.scale": "这一季共 {0} 件动作"
 }

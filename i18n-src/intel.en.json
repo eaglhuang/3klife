@@ -2,5 +2,14 @@
   "intel.err.silver": "Not enough silver to ask around.",
   "intel.err.unavailable": "No intel: fallen or gone.",
   "intel.err.nothing_new": "Nothing new to learn.",
-  "ui.intel.echo_domestic": "Scout report: {0} is coming for you next season"
+  "ui.intel.echo_domestic": "Scout report: {0} is coming for you next season",
+  "ui.intel.rumor_lapsed": "The moment passed; {0} is on guard again.",
+  "ui.intel.came": "As expected, {0} marched to attack.",
+  "ui.intel.preempted": "{0} meant to attack, but you struck first and they could not march.",
+  "ui.intel.stayed": "{0} considered attacking but held back this season.",
+  "ui.intel.mid_downgrade": "Direction not found. Only {0} Silver charged.",
+  "ui.intel.upgraded": "Scouts report more detailed intel",
+  "ui.intel.earlier": "Earlier reports:",
+  "ui.intel.dir_moving": "Movement expected next season",
+  "ui.intel.scale": "{0} movements this season"
 }

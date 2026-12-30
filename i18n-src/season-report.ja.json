@@ -191,5 +191,9 @@
   "life.workevent.wk_hnt_2.title": "きのこがどっさり",
   "life.workevent.wk_hnt_2.summary": "獲物はほとんど出ず、道すがら採ったきのこは籠いっぱい。手ぶらではないのでよし。",
   "life.workevent.wk_hnt_3.title": "枝を踏んで逃げられ",
-  "life.workevent.wk_hnt_3.summary": "息を殺して延々と忍び寄り、最後の一歩でパキッ。山鳥は影も残さず飛び去った。"
+  "life.workevent.wk_hnt_3.summary": "息を殺して延々と忍び寄り、最後の一歩でパキッ。山鳥は影も残さず飛び去った。",
+  "ui.payroll.city_tribute": "各城の上納（{0}城）：兵糧 {1}、府庫の黄金 {2}",
+  "ui.payroll.city_besieged": "{0}城が包囲中のため、今季の上納はなし",
+  "ui.payroll.city_grain_overflow": "兵糧庫が満杯。{0}の兵糧があふれ、収納されず",
+  "ui.payroll.city_forecast": "次季（{0}）に天災がなければ、各城の見込み上納：兵糧 {1}、府庫の黄金 {2}"
 }

@@ -276,5 +276,20 @@
   "battle.stage.engineer_hint": "工兵在拆寨，先攔住他們！",
   "ui.battle_resume.saving": "正在記下上一場戰果，請稍候…",
   "ui.battle_resume.stuck": "戰果還沒記好，請重新開啟遊戲，這一場可以接著打。",
-  "battle.personal_sortie.name": "{0}之戰"
+  "battle.personal_sortie.name": "{0}之戰",
+  "battle.skill_banner.more": "{0} 等 {1} 招",
+  "battle.strategist.wisdom_meter": "智謀 {0}/{1}",
+  "battle.awakening.reveal_line": "🔓 鎖頭碎裂！【覺醒】{0}",
+  "battle.awakening.freeze_title": "🔓 {0} 覺醒！",
+  "battle.blackbox.contextLost": "畫面中斷，點一下繼續",
+  "battle.portrait.recenter": "回到我方",
+  "battle.bighead.mode.front": "正面",
+  "battle.bighead.mode.angled": "斜角",
+  "battle.bighead.view": "視角 {0}",
+  "battle.autoplay.skip_need_auto": "開著代打才能跳過演出",
+  "battle.restart.failed_title": "重新開戰失敗",
+  "battle.pow.escaped": "敵將脫身走了，這一仗沒抓到人",
+  "battle.lordwar.body_siege": "打贏敵軍就退；打輸不丟城，只被掠走一些軍糧，敵軍收兵。{0}須在 {1} 季內應戰，到期沒守會丟這座城。",
+  "battle.lordwar.body_siege_safe": "打贏敵軍就退；打輸不丟城，只被掠走一些軍糧，敵軍收兵。{0}是主城或最後一座城，不應戰也不會丟，到期敵軍自己收兵。",
+  "battle.quickview.load_failed": "武將資料載入失敗，重新載入中"
 }

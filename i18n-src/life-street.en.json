@@ -155,5 +155,6 @@
   "life.street.pair.cooldown": "Maybe later",
   "life.street.pair.noChange": "No change",
   "life.street.popup.greet": "Greet",
-  "life.street.popup.look": "See what's up"
+  "life.street.popup.look": "See what's up",
+  "life.street_entry.failed": "Can't enter the street right now. Try again."
 }

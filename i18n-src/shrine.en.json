@@ -1,0 +1,17 @@
+{
+  "ui.shrine.benefit.stat_bonus": "Heir's five stats +{0}%",
+  "ui.shrine.benefit.start_rank": "Heir's starting rank {0}",
+  "ui.shrine.benefit.vitality_max": "Academy Energy cap {0}",
+  "ui.shrine.benefit.purple_factor": "Heir guaranteed a purple factor",
+  "ui.shrine.benefit.mentor_slot": "Instructor slot +1",
+  "ui.shrine.benefit.daily_pill": "Daily shrine offering",
+  "ui.shrine.benefit.none": "No blessings yet",
+  "ui.shrine.claim.ready": "Claim offering (Restorative Powder ×{0})",
+  "ui.shrine.claim.done": "Today's offering claimed",
+  "ui.shrine.claim.locked": "Reach Prestige Lv.5 to unlock daily offering",
+  "ui.shrine.prestige": "Family Prestige {0}",
+  "ui.shrine.tier_line": "Lv.{0}  {1}",
+  "ui.shrine.progress.max": "Max tier reached",
+  "ui.shrine.progress.next": "{2} more to Lv.{0} “{1}”",
+  "ui.shrine.benefit.head": "Current blessings"
+}
