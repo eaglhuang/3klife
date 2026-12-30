@@ -1,0 +1,307 @@
+{
+  "version": "3.0",
+  "generated_at": "2026-12-30",
+  "author": "Antigravity",
+  "description": "紅顏書信尋寶追加（城市無人區 12 個＋野外 12 個＝24 個，含畫面需求、開放條件建議、早／中／晚三時段氛圍暗示〔神祕不恐怖〕）＋次數階梯與寄信規則",
+  "rules": {
+    "daily_count_by_known_adult_heroines": {
+      "1_to_2": 3,
+      "3_to_5": 6,
+      "6_or_more": 9
+    },
+    "time_slot_distribution": "早（晨霧露水）、中（日影）、晚（燈火月光）三時段平均分配",
+    "affinity_gain_cap": "每位紅顏每天最多 +1，全體合計每日上限 +6",
+    "sender_rule": "擴充至更多已成年紅顏（依個性發信），同一人同一天不寄超過一封；未滿 18 歲角色不進池"
+  },
+  "total_spots": 24,
+  "spots": [
+    {
+      "spot_id": "uninh_01",
+      "zone": "城市無人區",
+      "location": "城南廢棄老宅",
+      "visual_requirement": "破落青磚庭院配殘缺木門與枯藤",
+      "unlock_condition": "開局即可進入",
+      "hints_by_time": {
+        "morning": "晨霧漫過城南老宅院牆，露水沾濕的石階旁有微光閃動。",
+        "noon": "正午日影斜照老宅破窗，照亮門檻旁一點清亮微光。",
+        "evening": "夜裡月光落進城南廢宅空院，殘廊柱腳正泛著柔光。"
+      }
+    },
+    {
+      "spot_id": "uninh_02",
+      "zone": "城市無人區",
+      "location": "西隅舊米倉",
+      "visual_requirement": "空置木樑大倉與半開木窗",
+      "unlock_condition": "開局即可進入",
+      "hints_by_time": {
+        "morning": "清晨霧氣繞著舊米倉屋簷，草露旁的舊木箱角閃著微光。",
+        "noon": "午時陽光從倉頂破瓦漏下，正好映出空米斗旁一絲亮光。",
+        "evening": "入夜後遠處燈火映上舊倉門，門環底下正透出淡淡微光。"
+      }
+    },
+    {
+      "spot_id": "uninh_03",
+      "zone": "城市無人區",
+      "location": "北城荒廢古井",
+      "visual_requirement": "長滿青苔的舊石井與枯木架",
+      "unlock_condition": "開局即可進入",
+      "hints_by_time": {
+        "morning": "薄霧籠罩北城荒井，井欄青苔上的露珠旁有團微光。",
+        "noon": "正午日頭高懸，古井石壁陰影裡藏著一點亮晶晶的物事。",
+        "evening": "月色照亮北城古井石圈，井台角落正靜靜泛著微光。"
+      }
+    },
+    {
+      "spot_id": "uninh_04",
+      "zone": "城市無人區",
+      "location": "東巷空置織坊",
+      "visual_requirement": "停擺的舊木織機與散落線軸",
+      "unlock_condition": "第 1 年秋後開放",
+      "hints_by_time": {
+        "morning": "晨露打濕空織坊窗紙，舊織機踏板旁正閃著一抹亮光。",
+        "noon": "午間日影橫過空織坊木樑，線軸堆邊透出淡淡光點。",
+        "evening": "晚間月光灑在靜悄悄的織機上，木架底下微微發亮。"
+      }
+    },
+    {
+      "spot_id": "uninh_05",
+      "zone": "城市無人區",
+      "location": "城牆內側舊箭垛",
+      "visual_requirement": "無人駐守的青磚角樓與殘梯",
+      "unlock_condition": "開局即可進入",
+      "hints_by_time": {
+        "morning": "清晨城頭霧氣未散，舊箭垛石階露水邊有東西在發亮。",
+        "noon": "正午烈日把角樓陰影拉短，陰涼磚縫旁藏著一點微光。",
+        "evening": "夜風拂過城牆角樓，月光照出舊箭垛旁一團清亮光點。"
+      }
+    },
+    {
+      "spot_id": "uninh_06",
+      "zone": "城市無人區",
+      "location": "廢園假山石洞",
+      "visual_requirement": "爬滿常春藤的太湖石假山",
+      "unlock_condition": "第 1 年夏後開放",
+      "hints_by_time": {
+        "morning": "晨霧纏繞廢園假山，沾滿露水的石洞口正閃著微光。",
+        "noon": "正午陽光穿過石縫，照出假山陰影裡一處柔和亮點。",
+        "evening": "夜裡月華灑滿假山石階，洞口石座旁泛起神祕微光。"
+      }
+    },
+    {
+      "spot_id": "uninh_07",
+      "zone": "城市無人區",
+      "location": "舊書院後荒亭",
+      "visual_requirement": "斑駁紅柱六角涼亭與舊石桌",
+      "unlock_condition": "開局即可進入",
+      "hints_by_time": {
+        "morning": "薄霧漫過舊書院荒亭，石桌晨露旁似乎落了發光小物。",
+        "noon": "午時日影覆在荒亭一角，石凳底下正透出一點亮光。",
+        "evening": "夜色裡月光落在荒亭紅柱間，石桌邊角微微發亮。"
+      }
+    },
+    {
+      "spot_id": "uninh_08",
+      "zone": "城市無人區",
+      "location": "城西乾涸舊渠",
+      "visual_requirement": "石砌乾河道與小石拱橋",
+      "unlock_condition": "第 1 年秋後開放",
+      "hints_by_time": {
+        "morning": "晨霧沉在城西舊渠底，露濕的青石板旁閃出一絲微光。",
+        "noon": "正午日光照進乾渠石壁，橋影底下藏著亮晶晶的東西。",
+        "evening": "入夜遠街燈火微映舊渠，石拱橋腳邊正泛著柔和光點。"
+      }
+    },
+    {
+      "spot_id": "uninh_09",
+      "zone": "城市無人區",
+      "location": "無人老茶寮",
+      "visual_requirement": "竹編半塌茶棚與舊陶壺",
+      "unlock_condition": "開局即可進入",
+      "hints_by_time": {
+        "morning": "清晨霧水凝在老茶寮竹簾上，舊木桌角旁有光在閃。",
+        "noon": "午間日影透過破竹頂灑下，舊陶爐旁正亮著一點微光。",
+        "evening": "晚間月色照進空蕩老茶寮，竹凳底下靜靜泛起微光。"
+      }
+    },
+    {
+      "spot_id": "uninh_10",
+      "zone": "城市無人區",
+      "location": "城北舊鐘樓下",
+      "visual_requirement": "木構高台與生鏽銅鐘陰影",
+      "unlock_condition": "第 2 年春後開放",
+      "hints_by_time": {
+        "morning": "晨霧輕繞北城舊鐘樓，石台露水邊似乎藏著發光物事。",
+        "noon": "正午陽光斜切過鐘樓飛簷，木柱陰影裡閃出一點光。",
+        "evening": "月光映上靜默的舊鐘樓，樓梯石階旁透出神祕微光。"
+      }
+    },
+    {
+      "spot_id": "uninh_11",
+      "zone": "城市無人區",
+      "location": "荒廢藥圃圍欄",
+      "visual_requirement": "雜草叢生的舊藥田與竹籬",
+      "unlock_condition": "開局即可進入",
+      "hints_by_time": {
+        "morning": "清晨露珠掛滿荒廢藥圃草尖，竹籬轉角旁正微微發亮。",
+        "noon": "午時日影照暖舊藥圃，石塊陰影下藏著一點清亮微光。",
+        "evening": "夜裡月華輕覆荒圃竹籬，舊木牌腳邊泛起柔和亮光。"
+      }
+    },
+    {
+      "spot_id": "uninh_12",
+      "zone": "城市無人區",
+      "location": "城東空置船塢",
+      "visual_requirement": "靠岸舊木船與朽木棧橋",
+      "unlock_condition": "第 1 年夏後開放",
+      "hints_by_time": {
+        "morning": "水霧瀰漫城東舊船塢，露濕的船頭木樁旁有光在閃。",
+        "noon": "正午日影映在空船艙邊，船舷陰影裡透出一絲亮光。",
+        "evening": "夜色下月光灑滿靜水船塢，舊棧橋盡頭正泛著微光。"
+      }
+    },
+    {
+      "spot_id": "wild_01",
+      "zone": "野外",
+      "location": "郊外古斷橋",
+      "visual_requirement": "半截青石拱橋與蘆葦河岸",
+      "unlock_condition": "開局即可前往",
+      "hints_by_time": {
+        "morning": "晨霧籠罩郊外斷橋，沾露的蘆葦叢石墩旁正閃著微光。",
+        "noon": "正午陽光灑在斷橋青石上，橋墩陰影裡藏著一點亮光。",
+        "evening": "月光映照水面與古斷橋，橋頭殘石旁泛起清幽微光。"
+      }
+    },
+    {
+      "spot_id": "wild_02",
+      "zone": "野外",
+      "location": "翠微竹林深處",
+      "visual_requirement": "高聳青竹小徑與石凳",
+      "unlock_condition": "開局即可前往",
+      "hints_by_time": {
+        "morning": "清晨竹林霧氣氤氳，滴著露水的石凳腳邊有光在閃。",
+        "noon": "午間日影穿過竹葉灑落斑駁，石階旁透出一點亮光。",
+        "evening": "夜裡月華穿過竹梢，林間小石桌邊靜靜泛著柔和微光。"
+      }
+    },
+    {
+      "spot_id": "wild_03",
+      "zone": "野外",
+      "location": "山腰古廟前階",
+      "visual_requirement": "紅牆斑駁小廟與舊石香爐",
+      "unlock_condition": "開局即可前往",
+      "hints_by_time": {
+        "morning": "山間晨霧繞過古廟紅牆，石階露水旁藏著一抹微光。",
+        "noon": "正午日光照亮古廟香爐，爐座陰影裡閃出一點亮晶晶。",
+        "evening": "晚間遠處燈火微明、月照古廟，石階側邊正泛起柔光。"
+      }
+    },
+    {
+      "spot_id": "wild_04",
+      "zone": "野外",
+      "location": "青石山澗溪畔",
+      "visual_requirement": "清澈溪流、圓石與木跳板",
+      "unlock_condition": "開局即可前往",
+      "hints_by_time": {
+        "morning": "清晨山澗霧氣輕浮，濕潤溪石旁正閃著一點細碎微光。",
+        "noon": "午時日光映得溪水波光粼粼，大圓石影下藏著亮光。",
+        "evening": "月色倒映在山澗清溪中，溪畔木跳板旁泛起清亮微光。"
+      }
+    },
+    {
+      "spot_id": "wild_05",
+      "zone": "野外",
+      "location": "荒丘舊烽火台",
+      "visual_requirement": "夯土高台與殘留木梯",
+      "unlock_condition": "第 1 年夏後開放",
+      "hints_by_time": {
+        "morning": "薄霧裹住荒丘舊烽火台，草露石梯旁有東西在發亮。",
+        "noon": "正午日影縮在烽火台腳下，土牆陰涼處透出一點光。",
+        "evening": "夜裡星月映照孤高烽火台，台階轉角正閃著神祕微光。"
+      }
+    },
+    {
+      "spot_id": "wild_06",
+      "zone": "野外",
+      "location": "官道十里長亭",
+      "visual_requirement": "路旁送別木亭與拴馬石",
+      "unlock_condition": "開局即可前往",
+      "hints_by_time": {
+        "morning": "晨霧漫過官道十里長亭，沾露的拴馬石旁正閃著微光。",
+        "noon": "午間日頭照暖官道木亭，亭柱陰影裡藏著發光小物。",
+        "evening": "入夜月光灑進空無一人的長亭，木欄角邊泛起柔和光點。"
+      }
+    },
+    {
+      "spot_id": "wild_07",
+      "zone": "野外",
+      "location": "西山老松林坡",
+      "visual_requirement": "盤根錯節古松與巨石",
+      "unlock_condition": "第 1 年秋後開放",
+      "hints_by_time": {
+        "morning": "清晨松林霧重露濃，老松樹根旁的青石邊有光在閃。",
+        "noon": "正午陽光穿透松針灑下，巨石陰影裡透出一絲亮光。",
+        "evening": "月光映出老松蒼勁枝影，樹根苔石旁正靜靜發亮。"
+      }
+    },
+    {
+      "spot_id": "wild_08",
+      "zone": "野外",
+      "location": "城外荒廢窯場",
+      "visual_requirement": "圓頂舊磚窯與散落陶片",
+      "unlock_condition": "第 1 年秋後開放",
+      "hints_by_time": {
+        "morning": "晨霧輕覆郊外舊磚窯，沾露的陶片堆旁閃出一點微光。",
+        "noon": "午時日影斜切舊窯口，陰涼磚牆邊藏著亮晶晶物事。",
+        "evening": "夜色下月光照亮荒廢窯場，窯口石墩旁泛起淡淡柔光。"
+      }
+    },
+    {
+      "spot_id": "wild_09",
+      "zone": "野外",
+      "location": "北郊蘆花淺灘",
+      "visual_requirement": "大片白蘆葦與淺水木樁",
+      "unlock_condition": "開局即可前往",
+      "hints_by_time": {
+        "morning": "清晨水霧漫過蘆花淺灘，露水木樁旁有團微光一閃。",
+        "noon": "正午日光把蘆花照得雪白，淺灘石塊陰影下藏著亮光。",
+        "evening": "月華灑滿隨風搖曳的蘆葦灘，岸邊木樁旁正微微發亮。"
+      }
+    },
+    {
+      "spot_id": "wild_10",
+      "zone": "野外",
+      "location": "山谷舊採石場",
+      "visual_requirement": "層疊巨岩與廢棄木滑輪",
+      "unlock_condition": "第 2 年春後開放",
+      "hints_by_time": {
+        "morning": "山谷晨霧未消，露濕的巨岩台階旁透出一點清亮微光。",
+        "noon": "午間日影落在舊木滑輪下，岩縫陰涼處正閃著亮光。",
+        "evening": "夜裡月光照亮靜謐山谷巨岩，滑輪木架旁泛起神祕光點。"
+      }
+    },
+    {
+      "spot_id": "wild_11",
+      "zone": "野外",
+      "location": "南郊野梅林徑",
+      "visual_requirement": "蜿蜒泥徑與老梅樹群",
+      "unlock_condition": "第 1 年冬後開放",
+      "hints_by_time": {
+        "morning": "清晨薄霧穿過梅林小徑，沾滿露水的樹根石旁有光在閃。",
+        "noon": "正午日影斑駁落在梅樹下，樹幹陰涼處藏著一點微光。",
+        "evening": "夜風輕拂、月照梅枝，林徑轉角的石塊旁泛起柔光。"
+      }
+    },
+    {
+      "spot_id": "wild_12",
+      "zone": "野外",
+      "location": "東嶺觀星石台",
+      "visual_requirement": "山頂平石台與刻紋石碑",
+      "unlock_condition": "第 2 年夏後開放",
+      "hints_by_time": {
+        "morning": "山頂晨霧如海，沾露的舊石碑底座旁正閃著清幽微光。",
+        "noon": "正午陽光直射觀星石台，石碑短影裡藏著亮晶晶小物。",
+        "evening": "月朗星稀的東嶺石台上，刻紋石碑旁泛起柔和亮光。"
+      }
+    }
+  ]
+}
