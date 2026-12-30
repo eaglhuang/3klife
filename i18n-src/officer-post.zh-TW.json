@@ -1,0 +1,4 @@
+{
+  "ui.officer_post.empty.none": "{0}{1}由當地官吏代管：沒有尚未任職的可派武將。",
+  "ui.officer_post.reason.assigned": "{0}的{1}與{2}合計適合度 {3}%，適合擔任{4}{5}。"
+}

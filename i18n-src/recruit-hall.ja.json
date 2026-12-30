@@ -21,5 +21,15 @@
   "ui.recruit.locked.sub": "未開放",
   "ui.recruit.locked.title": "「{0}」昇進で開放",
   "ui.recruit.locked.note": "開放後は金で名将を一人選んで迎えられます。",
-  "ui.recruit.locked.go": "官職の進み具合へ"
+  "ui.recruit.locked.go": "官職の進み具合へ",
+  "ui.recruit.hall.stat_line": "武勇 {0}  知力 {1}  統率 {2}  政治 {3}  魅力 {4}",
+  "ui.recruit.hall.intro": "1 人 {0} ゴールド。募集後すぐに名簿入りし、出陣・縁結び・上陣が可能。",
+  "ui.recruit.hall.owned": "名簿登録済み",
+  "ui.recruit.hall.cost_short": "{0} ゴールド",
+  "ui.recruit.hall.notice_held": "{0} は投獄中のため募集できません",
+  "ui.recruit.hall.notice_owned": "{0} は名簿に登録済みです",
+  "ui.recruit.hall.notice_no_gold": "ゴールド不足。{0} の募集には {1} 必要です",
+  "ui.recruit.hall.notice_joined": "{0} が配下に加わった！",
+  "ui.recruit.hall.gold_label": "ゴールド {0}　名将 {1} 人（募集済み {2}）",
+  "ui.recruit.hall.btn_recruit": "募集（{0} ゴールド）"
 }

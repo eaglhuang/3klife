@@ -21,5 +21,15 @@
   "ui.recruit.locked.sub": "Not Open Yet",
   "ui.recruit.locked.title": "Opens at rank \"{0}\"",
   "ui.recruit.locked.note": "Then spend Gold to recruit a general you pick.",
-  "ui.recruit.locked.go": "View Rank Path"
+  "ui.recruit.locked.go": "View Rank Path",
+  "ui.recruit.hall.stat_line": "Strength {0}  Intellect {1}  Leadership {2}  Politics {3}  Charm {4}",
+  "ui.recruit.hall.intro": "Each costs {0} Gold. Recruits join your roster immediately and can go on Sortie, build Rapport, or take the field.",
+  "ui.recruit.hall.owned": "In Roster",
+  "ui.recruit.hall.cost_short": "{0} Gold",
+  "ui.recruit.hall.notice_held": "{0} is currently imprisoned and cannot be recruited",
+  "ui.recruit.hall.notice_owned": "{0} is already in your roster",
+  "ui.recruit.hall.notice_no_gold": "Not enough Gold. Recruiting {0} requires {1}",
+  "ui.recruit.hall.notice_joined": "{0} has joined your ranks!",
+  "ui.recruit.hall.gold_label": "Gold {0}  Generals {1} (Recruited {2})",
+  "ui.recruit.hall.btn_recruit": "Recruit ({0} Gold)"
 }

@@ -1,0 +1,8 @@
+{
+  "ui.friendship.season_full_gift": "这一季已经很熟了，礼物先留着",
+  "ui.friendship.season_partial_prisoner": "这次只会加 {0}，再按一次送出",
+  "ui.friendship.season_full_badge": "本季已满",
+  "ui.friendship.season_partial_gift": "这一季快满了，这次只会加 {0}",
+  "ui.friendship.gift_send": "还是送",
+  "ui.friendship.gift_hold": "先留着"
+}

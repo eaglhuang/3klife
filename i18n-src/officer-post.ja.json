@@ -1,0 +1,4 @@
+{
+  "ui.officer_post.empty.none": "{0}{1}は現地の役人が代行中：未就任で派遣できる武将がいません。",
+  "ui.officer_post.reason.assigned": "{0}の{1}と{2}の合計適性 {3}%。{4}{5}に適任。"
+}

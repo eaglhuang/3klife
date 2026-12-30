@@ -21,5 +21,15 @@
   "ui.recruit.locked.sub": "还没开放",
   "ui.recruit.locked.title": "升到“{0}”就开放",
   "ui.recruit.locked.note": "开放后，可以花黄金挑一位名将加入。",
-  "ui.recruit.locked.go": "去看官职进度"
+  "ui.recruit.locked.go": "去看官职进度",
+  "ui.recruit.hall.stat_line": "武{0} 智{1} 统{2} 政{3} 魅{4}",
+  "ui.recruit.hall.intro": "每位 {0} 黄金，招募后直接进名册，可出征、结缘、上阵。",
+  "ui.recruit.hall.owned": "已在名册",
+  "ui.recruit.hall.cost_short": "{0} 金",
+  "ui.recruit.hall.notice_held": "{0} 正被关押，不能招募",
+  "ui.recruit.hall.notice_owned": "{0} 已在名册",
+  "ui.recruit.hall.notice_no_gold": "黄金不足，招募 {0} 需要 {1}",
+  "ui.recruit.hall.notice_joined": "{0} 加入麾下！",
+  "ui.recruit.hall.gold_label": "黄金 {0}　名将 {1} 位（已招 {2}）",
+  "ui.recruit.hall.btn_recruit": "招募（{0} 金）"
 }

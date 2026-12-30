@@ -6,5 +6,6 @@
   "ui.officer.tier_5.title": "霸府重臣",
   "ui.lobby.officer.lead_line": "官職 {0} · 主將 {1}",
   "ui.season.day": "晝",
-  "ui.season.night": "夜"
+  "ui.season.night": "夜",
+  "ui.officer.blocked.other": "不可任職"
 }

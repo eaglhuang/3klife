@@ -6,5 +6,6 @@
   "ui.officer.tier_5.title": "Grand Minister",
   "ui.lobby.officer.lead_line": "{0} · Lead: {1}",
   "ui.season.day": "Day",
-  "ui.season.night": "Night"
+  "ui.season.night": "Night",
+  "ui.officer.blocked.other": "Cannot serve"
 }

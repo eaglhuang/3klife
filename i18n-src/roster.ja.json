@@ -1,4 +1,14 @@
 {
   "firstYear.zumaoChild.name_male": "祖念",
-  "firstYear.zumaoChild.name_female": "祖晴"
+  "firstYear.zumaoChild.name_female": "祖晴",
+  "ui.roster.retire.next": "次へ",
+  "ui.roster.retire.catalyst_none": "媒介：なし",
+  "ui.roster.retire.heir_none": "継承先：なし",
+  "ui.roster.retire.start": "退役して教官へ",
+  "ui.roster.retire.target": "退役可能：{0}（{1} 歳）",
+  "ui.roster.retire.none": "名簿に退役可能な武将がいません（60歳から）",
+  "ui.roster.retire.busy": "退役中…",
+  "ui.roster.retire.confirm": "退役を確定",
+  "ui.roster.retire.catalyst": "媒介：{0}",
+  "ui.roster.retire.heir": "継承先：{0}"
 }

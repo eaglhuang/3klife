@@ -1,0 +1,761 @@
+{
+  "task": "v66-batch2-missing",
+  "requests": [
+    {
+      "key": "ui.gacha.summon.title",
+      "zhTW": "黃金召喚／召喚券",
+      "screen": "gacha",
+      "maxWidth": 16,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.summon.pity",
+      "zhTW": "第 {0} 抽必出 SSR，兩種共用、與上面的保底分開算；目前 {1} / {0}，再抽 {2} 次必出",
+      "screen": "gacha",
+      "maxWidth": 76,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.summon.rate_title",
+      "zhTW": "黃金召喚／召喚券機率",
+      "screen": "gacha",
+      "maxWidth": 20,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.summon.rate",
+      "zhTW": "SSR {0}%（含保底約 {1}%）　SR {2}%　其餘 R；累計每 {3} 抽至少 SR，距上一張 SSR 第 {4} 抽必出 SSR",
+      "screen": "gacha",
+      "maxWidth": 91,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.officer.blocked.other",
+      "zhTW": "不可任職",
+      "screen": "officer",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.officer_post.empty.none",
+      "zhTW": "{0}{1}由當地官吏代管：沒有尚未任職的可派武將。",
+      "screen": "officer_post",
+      "maxWidth": 44,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.officer_post.reason.assigned",
+      "zhTW": "{0}的{1}與{2}合計適合度 {3}%，適合擔任{4}{5}。",
+      "screen": "officer_post",
+      "maxWidth": 40,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.skills.primary_head",
+      "zhTW": "主戰技",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.skills.primary_unbound",
+      "zhTW": "尚未綁定主戰技",
+      "screen": "general",
+      "maxWidth": 14,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.skills.ult_unlock_turn",
+      "zhTW": "{0}：{1} 轉解鎖",
+      "screen": "general",
+      "maxWidth": 13,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.skills.tactic_head",
+      "zhTW": "天賦戰法",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.skills.tactic_empty",
+      "zhTW": "• 尚未配置天賦戰法",
+      "screen": "general",
+      "maxWidth": 19,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.skills.ult_head",
+      "zhTW": "已定義奧義",
+      "screen": "general",
+      "maxWidth": 10,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.skills.ult_empty",
+      "zhTW": "• 此武將目前無專屬奧義",
+      "screen": "general",
+      "maxWidth": 23,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.skills.note_with_ult",
+      "zhTW": "{0} 目前已配置 {1} 個天賦戰法（槽位 {2}/{3}，依智力），{4} 個奧義定義，{5} 個轉生解鎖節點。奧義依 1~5 轉逐步開放。",
+      "screen": "general",
+      "maxWidth": 108,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.skills.note_no_ult",
+      "zhTW": "{0} 目前已配置 {1} 個天賦戰法（槽位 {2}/{3}，依智力），{4} 個奧義定義，{5} 個轉生解鎖節點。此武將目前仍走一般戰法成長線。",
+      "screen": "general",
+      "maxWidth": 115,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city.officials.local",
+      "zhTW": "當地官吏",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city.officials.after",
+      "zhTW": "升為",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city.officials.open_later",
+      "zhTW": "後開放",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city.officials.auto",
+      "zhTW": "全部自動任命",
+      "screen": "city",
+      "maxWidth": 12,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "city.officials.back",
+      "zhTW": "返回",
+      "screen": "city",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.roster.retire.next",
+      "zhTW": "下一位",
+      "screen": "roster",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.roster.retire.catalyst_none",
+      "zhTW": "媒介：無",
+      "screen": "roster",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.roster.retire.heir_none",
+      "zhTW": "接收：無",
+      "screen": "roster",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.roster.retire.start",
+      "zhTW": "退役轉教官",
+      "screen": "roster",
+      "maxWidth": 10,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.roster.retire.target",
+      "zhTW": "可退役：{0}（{1} 歲）",
+      "screen": "roster",
+      "maxWidth": 19,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.roster.retire.none",
+      "zhTW": "自有名冊沒有可退役的武將（60 歲起）",
+      "screen": "roster",
+      "maxWidth": 35,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.roster.retire.busy",
+      "zhTW": "退役中…",
+      "screen": "roster",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.roster.retire.confirm",
+      "zhTW": "確認退役",
+      "screen": "roster",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.roster.retire.catalyst",
+      "zhTW": "媒介：{0}",
+      "screen": "roster",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.roster.retire.heir",
+      "zhTW": "接收：{0}",
+      "screen": "roster",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gear_bind.no_gear",
+      "zhTW": "倉庫裡沒有這一格能用的裝備。穿在別人身上的裝備拿不下來。",
+      "screen": "gear_bind",
+      "maxWidth": 56,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gear_screen.no_gear",
+      "zhTW": "倉庫裡沒有這一格能用的裝備。穿在別人身上的，要先到那位武將卸下。",
+      "screen": "gear_screen",
+      "maxWidth": 64,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.family.branch_hint_uid",
+      "zhTW": "已形成世家分支，可前往英靈陳列室管理（{0}）。",
+      "screen": "general",
+      "maxWidth": 44,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.family.branch_hint",
+      "zhTW": "已形成世家分支，可前往英靈陳列室管理。",
+      "screen": "general",
+      "maxWidth": 38,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.family.entry",
+      "zhTW": "查看世家",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.basics.lifespan_over",
+      "zhTW": "壽命 · 已超過天年",
+      "screen": "general",
+      "maxWidth": 18,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.basics.lifespan_title",
+      "zhTW": "壽命",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.basics.vitality_title",
+      "zhTW": "精力",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.bloodline.pick_insert",
+      "zhTW": "插入英靈卡",
+      "screen": "general",
+      "maxWidth": 10,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.bloodline.pick_replace",
+      "zhTW": "替換英靈卡",
+      "screen": "general",
+      "maxWidth": 10,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.fmt.unrevealed",
+      "zhTW": "🔒 未公開",
+      "screen": "general",
+      "maxWidth": 9,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.fmt.unclassified",
+      "zhTW": "🔒 未分流",
+      "screen": "general",
+      "maxWidth": 9,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.fmt.role_unjudged",
+      "zhTW": "🔒 尚未判定",
+      "screen": "general",
+      "maxWidth": 11,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.fmt.gene.unknown",
+      "zhTW": "因子槽 {0}：🔒 未知因子",
+      "screen": "general",
+      "maxWidth": 22,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.fmt.gene.slot",
+      "zhTW": "因子槽 {0}：{1}",
+      "screen": "general",
+      "maxWidth": 13,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.fmt.gene.discovery",
+      "zhTW": "（發現等級 {0}）",
+      "screen": "general",
+      "maxWidth": 15,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.fmt.gene.locked",
+      "zhTW": "因子槽 {0}：🔒 {1}{2}",
+      "screen": "general",
+      "maxWidth": 18,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.fmt.source_none",
+      "zhTW": "未註記",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.fmt.tactic_default",
+      "zhTW": "戰法",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.fmt.aptitude_unset",
+      "zhTW": "🔒 尚未建立適性資料",
+      "screen": "general",
+      "maxWidth": 19,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.skills.ult_lock_head",
+      "zhTW": "奧義解鎖條件",
+      "screen": "general",
+      "maxWidth": 12,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.skills.ult_lock_empty",
+      "zhTW": "• 無待解鎖奧義槽",
+      "screen": "general",
+      "maxWidth": 17,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.general.stats.rank_text",
+      "zhTW": "良才美質",
+      "screen": "general",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.remain.dh",
+      "zhTW": "剩 {0} 天 {1} 時",
+      "screen": "gacha",
+      "maxWidth": 14,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.remain.h",
+      "zhTW": "剩 {0} 時",
+      "screen": "gacha",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.brief.tag",
+      "zhTW": "▸ {0}說明",
+      "screen": "gacha",
+      "maxWidth": 9,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.brief.entry",
+      "zhTW": " ・ {0}",
+      "screen": "gacha",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.tier.above",
+      "zhTW": "{0} 以上",
+      "screen": "gacha",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.ten.pity",
+      "zhTW": "第 {0} 抽必出 {1}",
+      "screen": "gacha",
+      "maxWidth": 15,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.wallet.owned",
+      "zhTW": "持有 {0}",
+      "screen": "gacha",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.brief.toSupport",
+      "zhTW": "點此兌換教官卡",
+      "screen": "gacha",
+      "maxWidth": 14,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.brief.toDestiny",
+      "zhTW": "點此開天命商店",
+      "screen": "gacha",
+      "maxWidth": 14,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.brief.up",
+      "zhTW": "本期 UP：{0}　機率提升",
+      "screen": "gacha",
+      "maxWidth": 21,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.pity.destiny",
+      "zhTW": "天命值",
+      "screen": "gacha",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.chip.limited",
+      "zhTW": "★ 本期限定 · {0}",
+      "screen": "gacha",
+      "maxWidth": 17,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.chip.period",
+      "zhTW": "期間限定",
+      "screen": "gacha",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.chip.up",
+      "zhTW": "本期 UP",
+      "screen": "gacha",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.summon.line",
+      "zhTW": "金／券保底 {0} / {1}",
+      "screen": "gacha",
+      "maxWidth": 18,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.hero.limited",
+      "zhTW": "本期限定 · 限定 SSR",
+      "screen": "gacha",
+      "maxWidth": 20,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.hero.support",
+      "zhTW": "培育後盾 · SSR 教官卡",
+      "screen": "gacha",
+      "maxWidth": 22,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.loading",
+      "zhTW": "載入中…",
+      "screen": "gacha",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.pull.single",
+      "zhTW": "單抽",
+      "screen": "gacha",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.pull.ten",
+      "zhTW": "十連抽",
+      "screen": "gacha",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.banner.limited",
+      "zhTW": "★ 限定召喚 · 本期限定",
+      "screen": "gacha",
+      "maxWidth": 23,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.gacha.banner.redFace",
+      "zhTW": "★ 紅顏系列 · 常設",
+      "screen": "gacha",
+      "maxWidth": 19,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.lord.stat.relation",
+      "zhTW": "與{0}關係",
+      "screen": "lord",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.lord.already",
+      "zhTW": "換季時已生效：{0}",
+      "screen": "lord",
+      "maxWidth": 16,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.recruit.hall.stat_line",
+      "zhTW": "武{0} 智{1} 統{2} 政{3} 魅{4}",
+      "screen": "recruit",
+      "maxWidth": 24,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.recruit.hall.intro",
+      "zhTW": "每位 {0} 黃金，招募後直接進名冊，可出征、結緣、上陣。",
+      "screen": "recruit",
+      "maxWidth": 52,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.recruit.hall.owned",
+      "zhTW": "已在名冊",
+      "screen": "recruit",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.recruit.hall.cost_short",
+      "zhTW": "{0} 金",
+      "screen": "recruit",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.recruit.hall.notice_held",
+      "zhTW": "{0} 正被關押，不能招募",
+      "screen": "recruit",
+      "maxWidth": 21,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.recruit.hall.notice_owned",
+      "zhTW": "{0} 已在名冊",
+      "screen": "recruit",
+      "maxWidth": 11,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.recruit.hall.notice_no_gold",
+      "zhTW": "黃金不足，招募 {0} 需要 {1}",
+      "screen": "recruit",
+      "maxWidth": 25,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.recruit.hall.notice_joined",
+      "zhTW": "{0} 加入麾下！",
+      "screen": "recruit",
+      "maxWidth": 13,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.recruit.hall.gold_label",
+      "zhTW": "黃金 {0}　名將 {1} 位（已招 {2}）",
+      "screen": "recruit",
+      "maxWidth": 30,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.recruit.hall.btn_recruit",
+      "zhTW": "招募（{0} 金）",
+      "screen": "recruit",
+      "maxWidth": 13,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.friendship.season_full_gift",
+      "zhTW": "這一季已經很熟了，禮物先留著",
+      "screen": "friendship",
+      "maxWidth": 28,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.friendship.season_partial_prisoner",
+      "zhTW": "這次只會加 {0}，再按一次送出",
+      "screen": "friendship",
+      "maxWidth": 27,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.character.spirit_origin",
+      "zhTW": "來自雷鳴谷",
+      "screen": "character",
+      "maxWidth": 10,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.friendship.season_full_badge",
+      "zhTW": "本季已滿",
+      "screen": "friendship",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.friendship.season_partial_gift",
+      "zhTW": "這一季快滿了，這次只會加 {0}",
+      "screen": "friendship",
+      "maxWidth": 27,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.friendship.gift_send",
+      "zhTW": "還是送",
+      "screen": "friendship",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.friendship.gift_hold",
+      "zhTW": "先留著",
+      "screen": "friendship",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tutor.recall_hint",
+      "zhTW": "（目前只在學府教書）",
+      "screen": "tutor",
+      "maxWidth": 20,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tutor.recall_btn",
+      "zhTW": "勸上陣",
+      "screen": "tutor",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tutor.recall_no",
+      "zhTW": "先不勸",
+      "screen": "tutor",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tutor.recall_ok",
+      "zhTW": "{0}答應上陣了",
+      "screen": "tutor",
+      "maxWidth": 12,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tutor.recall_fail",
+      "zhTW": "{0}還不想上陣，下一季再說",
+      "screen": "tutor",
+      "maxWidth": 24,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.matchmaker.full",
+      "zhTW": "家中眷屬已滿，這回沒能成親",
+      "screen": "matchmaker",
+      "maxWidth": 26,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.matchmaker.none",
+      "zhTW": "這回沒有合適的人選，改日再來",
+      "screen": "matchmaker",
+      "maxWidth": 28,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tutor.ask_title",
+      "zhTW": "{0}願意歸順",
+      "screen": "tutor",
+      "maxWidth": 10,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tutor.loyal_body",
+      "zhTW": "心繫舊主，只肯教書，不肯上陣。",
+      "screen": "tutor",
+      "maxWidth": 30,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tutor.loyal_ok",
+      "zhTW": "知道了",
+      "screen": "tutor",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tutor.ask_body",
+      "zhTW": "當武將能出征；當教官只能教書、任文學掾，領半薪。",
+      "screen": "tutor",
+      "maxWidth": 48,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tutor.as_general",
+      "zhTW": "當武將",
+      "screen": "tutor",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    },
+    {
+      "key": "ui.tutor.as_tutor",
+      "zhTW": "當教官",
+      "screen": "tutor",
+      "maxWidth": 8,
+      "note": "v66 四語缺鍵補齊"
+    }
+  ]
+}
