@@ -1,0 +1,506 @@
+{
+  "version": "1.0",
+  "status": "draft-for-user-review",
+  "generated_at": "2026-12-30",
+  "author": "Antigravity",
+  "description": "武將起始年齡表草案（最常見 60 位；依開局黃巾之亂 184 年與史書生年，保留輩分順序、6 位同窗維持 15 歲、其餘成年 ≥18 歲、每 5 歲一格皆 ≤30%）",
+  "total_generals": 60,
+  "age_distribution_5yr": {
+    "15-19": {
+      "count": 15,
+      "pct": "25.0%"
+    },
+    "20-24": {
+      "count": 10,
+      "pct": "16.7%"
+    },
+    "25-29": {
+      "count": 12,
+      "pct": "20.0%"
+    },
+    "30-34": {
+      "count": 9,
+      "pct": "15.0%"
+    },
+    "35-39": {
+      "count": 3,
+      "pct": "5.0%"
+    },
+    "40-44": {
+      "count": 4,
+      "pct": "6.7%"
+    },
+    "45-49": {
+      "count": 2,
+      "pct": "3.3%"
+    },
+    "50-54": {
+      "count": 5,
+      "pct": "8.3%"
+    }
+  },
+  "aging_watch_within_10_years_age_50_plus": [
+    {
+      "id": "huang-zhong",
+      "name": "黃忠",
+      "starting_age": 52,
+      "age_after_10y": 62,
+      "basis_type": "推估",
+      "basis_note": "史書未載生年，著名老當益壯名將，取 52 歲（開局 10 年內高齡名單）。"
+    },
+    {
+      "id": "yan-yan",
+      "name": "嚴顏",
+      "starting_age": 54,
+      "age_after_10y": 64,
+      "basis_type": "推估",
+      "basis_note": "史書未載生年，巴郡「斷頭將軍」老將，取 54 歲（開局 10 年內高齡名單）。"
+    },
+    {
+      "id": "tao-qian",
+      "name": "陶謙",
+      "starting_age": 52,
+      "age_after_10y": 62,
+      "basis_type": "史書",
+      "basis_note": "史書生於 132 年，184 年實為 52 歲，徐州老牧（開局 10 年內高齡名單）。"
+    },
+    {
+      "id": "huangfu-song",
+      "name": "皇甫嵩",
+      "starting_age": 51,
+      "age_after_10y": 61,
+      "basis_type": "推估",
+      "basis_note": "史書未載生年，東漢平定黃巾宿將，取 51 歲（開局 10 年內高齡名單）。"
+    },
+    {
+      "id": "liao-hua",
+      "name": "廖化",
+      "starting_age": 50,
+      "age_after_10y": 60,
+      "basis_type": "推估",
+      "basis_note": "依總PM指定老將形象給 50 歲（開局 10 年內高齡名單，供使用者裁決）。"
+    }
+  ],
+  "items": [
+    {
+      "id": "zhao-yun",
+      "name": "趙雲",
+      "starting_age": 15,
+      "basis_type": "推估",
+      "basis_note": "學府同窗固定 15 歲；史書未載生年，約 168 年生，開局 184 年近少年。"
+    },
+    {
+      "id": "guo-jia",
+      "name": "郭嘉",
+      "starting_age": 15,
+      "basis_type": "推估",
+      "basis_note": "學府同窗固定 15 歲；史書生於 170 年，184 年實為 14 歲，對齊學府設定。"
+    },
+    {
+      "id": "lu-su",
+      "name": "魯肅",
+      "starting_age": 15,
+      "basis_type": "推估",
+      "basis_note": "學府同窗固定 15 歲；史書生於 172 年，184 年實為 12 歲，對齊學府設定。"
+    },
+    {
+      "id": "huang-yueying",
+      "name": "黃月英",
+      "starting_age": 15,
+      "basis_type": "推估",
+      "basis_note": "學府同窗固定 15 歲；史書未載生年，配合學府同窗設定。"
+    },
+    {
+      "id": "cai-yan",
+      "name": "蔡琰",
+      "starting_age": 15,
+      "basis_type": "推估",
+      "basis_note": "學府同窗固定 15 歲；史書約 177 年生，配合學府同窗設定。"
+    },
+    {
+      "id": "sun-shangxiang",
+      "name": "孫尚香",
+      "starting_age": 15,
+      "basis_type": "推估",
+      "basis_note": "學府同窗固定 15 歲；史書未載生年，配合學府同窗設定。"
+    },
+    {
+      "id": "zhuge-liang",
+      "name": "諸葛亮",
+      "starting_age": 18,
+      "basis_type": "推估",
+      "basis_note": "史書生於 181 年，遊戲成年登場保底 18 歲，小於兄長諸葛瑾。"
+    },
+    {
+      "id": "sima-yi",
+      "name": "司馬懿",
+      "starting_age": 18,
+      "basis_type": "推估",
+      "basis_note": "史書生於 179 年，遊戲成年登場保底 18 歲。"
+    },
+    {
+      "id": "sun-quan",
+      "name": "孫權",
+      "starting_age": 18,
+      "basis_type": "推估",
+      "basis_note": "史書生於 182 年，遊戲成年登場保底 18 歲，小於兄長孫策。"
+    },
+    {
+      "id": "cao-pi",
+      "name": "曹丕",
+      "starting_age": 18,
+      "basis_type": "推估",
+      "basis_note": "史書生於 187 年，遊戲成年登場保底 18 歲，小於父曹操。"
+    },
+    {
+      "id": "lu-xun",
+      "name": "陸遜",
+      "starting_age": 18,
+      "basis_type": "推估",
+      "basis_note": "史書生於 183 年，遊戲成年登場保底 18 歲。"
+    },
+    {
+      "id": "jiang-wei",
+      "name": "姜維",
+      "starting_age": 18,
+      "basis_type": "推估",
+      "basis_note": "史書生於 202 年，遊戲成年登場保底 18 歲。"
+    },
+    {
+      "id": "deng-ai",
+      "name": "鄧艾",
+      "starting_age": 19,
+      "basis_type": "推估",
+      "basis_note": "史書約 197 年生，遊戲成年登場取 19 歲，略長於鍾會。"
+    },
+    {
+      "id": "ma-chao",
+      "name": "馬超",
+      "starting_age": 19,
+      "basis_type": "推估",
+      "basis_note": "史書生於 176 年，遊戲成年登場取 19 歲，小於父馬騰。"
+    },
+    {
+      "id": "sun-ce",
+      "name": "孫策",
+      "starting_age": 21,
+      "basis_type": "推估",
+      "basis_note": "史書生於 175 年，保留長兄輩分取 21 歲，大於弟孫權、小於父孫堅。"
+    },
+    {
+      "id": "zhou-yu",
+      "name": "周瑜",
+      "starting_age": 21,
+      "basis_type": "推估",
+      "basis_note": "史書生於 175 年，與孫策同年（總角之交），取 21 歲。"
+    },
+    {
+      "id": "da-qiao",
+      "name": "大喬",
+      "starting_age": 20,
+      "basis_type": "推估",
+      "basis_note": "史書未載生年，江東名門長姊，取 20 歲，略長於妹小喬。"
+    },
+    {
+      "id": "xiao-qiao",
+      "name": "小喬",
+      "starting_age": 19,
+      "basis_type": "推估",
+      "basis_note": "史書未載生年，江東名門次女，取 19 歲，小於姊大喬。"
+    },
+    {
+      "id": "zhen-ji",
+      "name": "甄姬",
+      "starting_age": 20,
+      "basis_type": "推估",
+      "basis_note": "史書生於 183 年，遊戲成年紅顏取 20 歲，小於長姊甄姜。"
+    },
+    {
+      "id": "diao-chan",
+      "name": "貂蟬",
+      "starting_age": 20,
+      "basis_type": "推估",
+      "basis_note": "演義人物，依成年紅顏定位取 20 歲。"
+    },
+    {
+      "id": "pang-tong",
+      "name": "龐統",
+      "starting_age": 22,
+      "basis_type": "推估",
+      "basis_note": "史書生於 179 年，取 22 歲，略長於諸葛亮。"
+    },
+    {
+      "id": "xu-shu",
+      "name": "徐庶",
+      "starting_age": 23,
+      "basis_type": "推估",
+      "basis_note": "史書約 170 年前後生，略長於諸葛亮與龐統，取 23 歲。"
+    },
+    {
+      "id": "zhang-liao",
+      "name": "張遼",
+      "starting_age": 22,
+      "basis_type": "推估",
+      "basis_note": "史書生於 169 年，184 年 15 歲，遊戲成年名將取 22 歲。"
+    },
+    {
+      "id": "gan-ning",
+      "name": "甘寧",
+      "starting_age": 23,
+      "basis_type": "推估",
+      "basis_note": "史書未載生年，江東壯年悍將，取 23 歲。"
+    },
+    {
+      "id": "wei-yan",
+      "name": "魏延",
+      "starting_age": 23,
+      "basis_type": "推估",
+      "basis_note": "史書未載生年，蜀漢中生代大將，取 23 歲。"
+    },
+    {
+      "id": "liu-bei",
+      "name": "劉備",
+      "starting_age": 25,
+      "basis_type": "史書",
+      "basis_note": "史書生於 161 年，184 年實為 23 歲，取 25 歲以彰長兄領袖輩分。"
+    },
+    {
+      "id": "guan-yu",
+      "name": "關羽",
+      "starting_age": 26,
+      "basis_type": "推估",
+      "basis_note": "史書未載生年，傳統略長於張飛、與劉備相仿，取 26 歲。"
+    },
+    {
+      "id": "zhang-fei",
+      "name": "張飛",
+      "starting_age": 25,
+      "basis_type": "推估",
+      "basis_note": "史書未載生年，傳統小於劉備與關羽，取 25 歲。"
+    },
+    {
+      "id": "lv-bu",
+      "name": "呂布",
+      "starting_age": 27,
+      "basis_type": "推估",
+      "basis_note": "史書約 160 年前後生，壯年猛將，取 27 歲。"
+    },
+    {
+      "id": "xun-yu",
+      "name": "荀彧",
+      "starting_age": 25,
+      "basis_type": "推估",
+      "basis_note": "史書生於 163 年，184 年 21 歲，取 25 歲以利早年出仕王佐定位。"
+    },
+    {
+      "id": "dian-wei",
+      "name": "典韋",
+      "starting_age": 28,
+      "basis_type": "推估",
+      "basis_note": "史書未載生年，曹操壯年護衛猛將，取 28 歲。"
+    },
+    {
+      "id": "xu-chu",
+      "name": "許褚",
+      "starting_age": 26,
+      "basis_type": "推估",
+      "basis_note": "史書未載生年，與典韋相仿略輕，取 26 歲。"
+    },
+    {
+      "id": "tai-shi-ci",
+      "name": "太史慈",
+      "starting_age": 26,
+      "basis_type": "推估",
+      "basis_note": "史書生於 166 年，江東壯年名將，取 26 歲。"
+    },
+    {
+      "id": "zhang-he",
+      "name": "張郃",
+      "starting_age": 27,
+      "basis_type": "推估",
+      "basis_note": "史書未載生年，河北轉曹魏歷戰名將，取 27 歲。"
+    },
+    {
+      "id": "xu-huang",
+      "name": "徐晃",
+      "starting_age": 28,
+      "basis_type": "推估",
+      "basis_note": "史書未載生年，沉穩宿將形象，取 28 歲。"
+    },
+    {
+      "id": "xiahou-yuan",
+      "name": "夏侯淵",
+      "starting_age": 29,
+      "basis_type": "推估",
+      "basis_note": "史書未載生年，曹操族弟，小於曹操與夏侯惇，取 29 歲。"
+    },
+    {
+      "id": "cao-ren",
+      "name": "曹仁",
+      "starting_age": 26,
+      "basis_type": "推估",
+      "basis_note": "史書生於 168 年，曹操從弟，取 26 歲，小於曹操。"
+    },
+    {
+      "id": "cao-cao",
+      "name": "曹操",
+      "starting_age": 30,
+      "basis_type": "史書",
+      "basis_note": "史書生於 155 年，184 年實為 29 歲，取 30 歲（大於曹丕、曹仁）。"
+    },
+    {
+      "id": "sun-jian",
+      "name": "孫堅",
+      "starting_age": 30,
+      "basis_type": "史書",
+      "basis_note": "史書生於 155 年，184 年實為 29 歲，取 30 歲（大於孫策、孫權）。"
+    },
+    {
+      "id": "xiahou-dun",
+      "name": "夏侯惇",
+      "starting_age": 31,
+      "basis_type": "推估",
+      "basis_note": "史書未載生年，曹操元從族兄，取 31 歲（大於夏侯淵）。"
+    },
+    {
+      "id": "yuan-shao",
+      "name": "袁紹",
+      "starting_age": 32,
+      "basis_type": "推估",
+      "basis_note": "史書約 154 年生，184 年約 30 歲，四世三公盟主取 32 歲。"
+    },
+    {
+      "id": "yuan-shu",
+      "name": "袁術",
+      "starting_age": 31,
+      "basis_type": "推估",
+      "basis_note": "史書約 155 年生，袁紹之弟，取 31 歲。"
+    },
+    {
+      "id": "gongsun-zan",
+      "name": "公孫瓚",
+      "starting_age": 33,
+      "basis_type": "推估",
+      "basis_note": "史書約 150 年前後生，幽州名將，略長於同門師弟劉備，取 33 歲。"
+    },
+    {
+      "id": "chen-gong",
+      "name": "陳宮",
+      "starting_age": 32,
+      "basis_type": "推估",
+      "basis_note": "史書未載生年，東郡名士、呂布謀主，取 32 歲。"
+    },
+    {
+      "id": "ju-shou",
+      "name": "沮授",
+      "starting_age": 34,
+      "basis_type": "推估",
+      "basis_note": "史書未載生年，袁紹資深謀臣，取 34 歲。"
+    },
+    {
+      "id": "tian-feng",
+      "name": "田豐",
+      "starting_age": 34,
+      "basis_type": "推估",
+      "basis_note": "史書未載生年，河北剛直老成謀士，取 34 歲。"
+    },
+    {
+      "id": "jia-xu",
+      "name": "賈詡",
+      "starting_age": 37,
+      "basis_type": "史書",
+      "basis_note": "史書生於 147 年，184 年實為 37 歲，老謀深算毒士。"
+    },
+    {
+      "id": "cheng-yu",
+      "name": "程昱",
+      "starting_age": 43,
+      "basis_type": "史書",
+      "basis_note": "史書生於 141 年，184 年實為 43 歲，沉穩老成謀臣。"
+    },
+    {
+      "id": "xun-you",
+      "name": "荀攸",
+      "starting_age": 35,
+      "basis_type": "推估",
+      "basis_note": "史書生於 157 年，實為荀彧從姪但年長於彧，取 35 歲。"
+    },
+    {
+      "id": "ma-teng",
+      "name": "馬騰",
+      "starting_age": 38,
+      "basis_type": "推估",
+      "basis_note": "史書約 156 年生，西涼群雄、馬超之父，取 38 歲以拉開父子輩分。"
+    },
+    {
+      "id": "liu-biao",
+      "name": "劉表",
+      "starting_age": 42,
+      "basis_type": "史書",
+      "basis_note": "史書生於 142 年，184 年實為 42 歲，荊州牧長者。"
+    },
+    {
+      "id": "cheng-pu",
+      "name": "程普",
+      "starting_age": 41,
+      "basis_type": "推估",
+      "basis_note": "史書未載生年，孫堅元從老將，江東軍中尊稱「程公」，取 41 歲。"
+    },
+    {
+      "id": "huang-gai",
+      "name": "黃蓋",
+      "starting_age": 40,
+      "basis_type": "推估",
+      "basis_note": "史書未載生年，歷仕孫氏三代老將，取 40 歲。"
+    },
+    {
+      "id": "dong-zhuo",
+      "name": "董卓",
+      "starting_age": 46,
+      "basis_type": "推估",
+      "basis_note": "史書約 139 年生，184 年約 45 歲，涼州軍閥老將取 46 歲。"
+    },
+    {
+      "id": "huang-zhong",
+      "name": "黃忠",
+      "starting_age": 52,
+      "basis_type": "推估",
+      "basis_note": "史書未載生年，著名老當益壯名將，取 52 歲（開局 10 年內高齡名單）。"
+    },
+    {
+      "id": "yan-yan",
+      "name": "嚴顏",
+      "starting_age": 54,
+      "basis_type": "推估",
+      "basis_note": "史書未載生年，巴郡「斷頭將軍」老將，取 54 歲（開局 10 年內高齡名單）。"
+    },
+    {
+      "id": "tao-qian",
+      "name": "陶謙",
+      "starting_age": 52,
+      "basis_type": "史書",
+      "basis_note": "史書生於 132 年，184 年實為 52 歲，徐州老牧（開局 10 年內高齡名單）。"
+    },
+    {
+      "id": "lu-zhi",
+      "name": "盧植",
+      "starting_age": 49,
+      "basis_type": "推估",
+      "basis_note": "史書約 139 年生，劉備與公孫瓚之師，取 49 歲以顯師長輩分。"
+    },
+    {
+      "id": "huangfu-song",
+      "name": "皇甫嵩",
+      "starting_age": 51,
+      "basis_type": "推估",
+      "basis_note": "史書未載生年，東漢平定黃巾宿將，取 51 歲（開局 10 年內高齡名單）。"
+    },
+    {
+      "id": "liao-hua",
+      "name": "廖化",
+      "starting_age": 50,
+      "basis_type": "推估",
+      "basis_note": "依總PM指定老將形象給 50 歲（開局 10 年內高齡名單，供使用者裁決）。"
+    }
+  ]
+}
